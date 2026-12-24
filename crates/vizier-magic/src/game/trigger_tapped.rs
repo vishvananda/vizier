@@ -71,7 +71,13 @@ pub(super) fn state_mutation(
         return None;
     }
     if !tapped
-        && let Some(event) = super::stun::replacement(query, object, before.tapped, tapped, pending)
+        && let Some(event) = super::counter_replacement::untap_replacement(
+            query,
+            object,
+            before.tapped,
+            tapped,
+            pending,
+        )
     {
         return Some(event);
     }

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MMQ.lithophage";
+case = "In its controller's upkeep Lithophage stays because a Mountain is sacrificed instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Lithophage"];
+covers = ["603.2b", "118.12a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b4eb3d7e-a234-4ed5-8611-fcb818686fcf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mtn;
+}

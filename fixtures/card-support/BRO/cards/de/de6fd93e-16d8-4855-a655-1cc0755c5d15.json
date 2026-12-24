@@ -5,8 +5,18 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.effects.activated_controller_draws_card"
+  ],
+  "set_cases": [
+    "set.BRO.battery-bearer",
+    "set.BRO.battery-bearer-artifact",
+    "set.BRO.battery-bearer-kind",
+    "set.BRO.battery-bearer-nonartifact",
+    "set.BRO.battery-bearer-other",
+    "set.BRO.battery-bearer-own"
+  ]
 }

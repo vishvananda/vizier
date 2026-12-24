@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.hylda-s-crown-of-winter-their-turn";
+case = "On the turn of the opponent the tap ability of the Crown costs one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Hylda's Crown of Winter"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "a8291d04-240e-456b-8c86-1fb4eb460476" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $ox1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $ox1;
+}

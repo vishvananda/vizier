@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$fodder.zone = A.graveyard;
+$red.zone = battlefield;
+$theirs.zone = battlefield;
+$spider.zone = battlefield;
+$spider.controller = A;
+$giant.zone = A.library;
+$spell.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

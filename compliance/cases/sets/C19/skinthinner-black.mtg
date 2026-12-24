@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C19.skinthinner-black";
+case = "A black creature is not a legal target for the trigger of Skinthinner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Skinthinner"];
+covers = ["603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "c4dee5fe-36f0-4155-9437-2c0504feba2c" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $black;
+}

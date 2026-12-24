@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.cycling_events.aven";
+case = "After Windcaller Aven cycles the Giant is a legal target for Plummet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-aven"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 1, green: 1 };
+  card oracle "1da1aa95-b587-4bc3-8bc1-7daa1fc33f00" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $kill targeting $target;
+}

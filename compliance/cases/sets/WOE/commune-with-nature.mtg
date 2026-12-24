@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.WOE.commune-with-nature";
+case = "Commune with Nature takes a creature card from the top five cards and puts the four others under the sixth card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Commune with Nature"];
+covers = ["701.20a", "608.2c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "d4ed4260-5f38-4b55-ba6e-9f54f04d2360" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $sixth;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c5;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c4;
+    card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $c3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pick;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+  A choose for $card choice 0 = $c1;
+  A choose for $card choice 0 = $c3;
+  A choose for $card choice 0 = $c4;
+  A cast $reach;
+}

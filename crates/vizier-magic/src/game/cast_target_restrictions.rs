@@ -15,10 +15,15 @@ pub(super) fn filter(
     let Some(definition) = engine.card_definition(object) else {
         return;
     };
-    if !engine.pack.has_casting_restriction(
-        definition,
+    // The creature form is on an Aura of a creature only, so its untapped
+    // permanent targets are its untapped creature targets.
+    if ![
         CardCastingRestriction::NoUntappedPermanentTargets,
-    ) {
+        CardCastingRestriction::NoUntappedCreatureTargets,
+    ]
+    .into_iter()
+    .any(|restriction| engine.pack.has_casting_restriction(definition, restriction))
+    {
         return;
     }
     for group in groups {

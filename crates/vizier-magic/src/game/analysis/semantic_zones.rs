@@ -25,6 +25,8 @@ pub struct SemanticOpeningEmblem {
     pub handle: AnalysisHandle,
     pub owner: PlayerId,
     pub definition: vizier_content_magic::CardDefId,
+    /// The layer time of the emblem's static abilities (rule 613.7).
+    pub created_at: crate::SemanticTimestamp,
 }
 
 pub(super) fn export(
@@ -96,6 +98,7 @@ pub(super) fn export(
                     handle: closure.context.bound_object(*object)?,
                     owner: *owner,
                     definition: *definition,
+                    created_at: namespaces.history.timestamp(state.created_at)?,
                 });
             } else {
                 objects.push(object);

@@ -11,13 +11,19 @@ pub(super) fn object_cost_label(
     costs: Option<&[AdditionalCostDefinition]>,
     choices: &StackChoices,
     static_count: usize,
+    open: Option<&AdditionalCostDefinition>,
 ) -> &'static str {
     let Some(costs) = costs else {
         // Static sacrifice taxes need not have a printed ability.
         return "Sacrifice";
     };
-    if matches!(costs, [AdditionalCostDefinition::Behold { .. }])
-        && choices.ordered_objects.is_empty()
+    if matches!(
+        costs,
+        [AdditionalCostDefinition::Behold {
+            hand_only: false,
+            ..
+        }]
+    ) && choices.ordered_objects.is_empty()
     {
         return if static_count == 0 {
             "Behold"
@@ -30,7 +36,9 @@ pub(super) fn object_cost_label(
         // presentation must never invent a different operation for future data.
         return "Choose for cost";
     };
-    let Some(cost) = costs.first() else {
+    // A list of several components is labelled by the component that the
+    // next choice pays.
+    let Some(cost) = open.or_else(|| costs.first()) else {
         return "Sacrifice";
     };
     // Variable-size costs use their own stopping condition rather than the
@@ -43,17 +51,25 @@ pub(super) fn object_cost_label(
             | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
             | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
             | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+            | AdditionalCostDefinition::Alternatives { .. }
     ) && choices.ordered_objects.len() >= count
     {
         return "Sacrifice";
     }
     match cost {
+        // The assembled list holds each counted part by its counted form.
         AdditionalCostDefinition::CollectEvidence(_) => "Collect evidence",
         AdditionalCostDefinition::PutSourceCounters { .. } => "Put counters",
         AdditionalCostDefinition::Flash(_) => "Pay for flash",
-        AdditionalCostDefinition::ForecastReveal { .. } => "Reveal",
         AdditionalCostDefinition::Waterbend(_) => "Waterbend",
+        AdditionalCostDefinition::ForecastReveal { .. }
+        | AdditionalCostDefinition::RevealCardsFromHand { .. }
+        | AdditionalCostDefinition::Behold {
+            hand_only: true, ..
+        } => "Reveal",
         AdditionalCostDefinition::Behold { .. } => "Behold",
+        AdditionalCostDefinition::Counted { .. }
+        | AdditionalCostDefinition::Alternatives { .. } => "Choose for cost",
         AdditionalCostDefinition::SacrificePermanentOrPay { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. } => "Sacrifice or pay",
         AdditionalCostDefinition::SacrificePermanent(_)
@@ -64,7 +80,9 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
         | AdditionalCostDefinition::SacrificePermanents { .. }
         | AdditionalCostDefinition::SacrificeAnyNumber(_)
-        | AdditionalCostDefinition::SacrificeTokenSubtype(_) => "Sacrifice",
+        | AdditionalCostDefinition::SacrificeTokenSubtype(_)
+        | AdditionalCostDefinition::SacrificeGrantingObject => "Sacrifice",
+        AdditionalCostDefinition::UnattachGrantingObject => "Unattach",
         AdditionalCostDefinition::ExileXCardsFromYourGraveyard
         | AdditionalCostDefinition::CraftMaterials(_)
         | AdditionalCostDefinition::ExilePermanent(_)
@@ -72,14 +90,18 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::ExileCardFromHand { .. }
         | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard => "Exile",
+        AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => "Put into graveyard",
         AdditionalCostDefinition::ReturnUnblockedAttacker
         | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker
         | AdditionalCostDefinition::ReturnPermanentsToHand { .. } => "Return to hand",
         AdditionalCostDefinition::DiscardPermanentsOfType { .. }
         | AdditionalCostDefinition::DiscardChosenCard
+        | AdditionalCostDefinition::BlightX
+        | AdditionalCostDefinition::DiscardXCards(_)
         | AdditionalCostDefinition::DiscardCard { .. }
         | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
-        | AdditionalCostDefinition::DiscardRandomCards(_) => "Discard",
+        | AdditionalCostDefinition::DiscardRandomCards(_)
+        | AdditionalCostDefinition::DiscardMatching { .. } => "Discard",
         AdditionalCostDefinition::TapPermanent(_)
         | AdditionalCostDefinition::TapPermanentCount { .. }
         | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
@@ -88,10 +110,30 @@ pub(super) fn object_cost_label(
         AdditionalCostDefinition::UntapPermanentCount { .. } => "Untap",
         AdditionalCostDefinition::GainLife { .. } => "Grant life",
         AdditionalCostDefinition::PayLife(_) => "Pay life",
+        AdditionalCostDefinition::DiscardHand => "Discard hand",
+        AdditionalCostDefinition::MoveLibraryTop {
+            destination: vizier_content_magic::LibraryTopDestination::Exile,
+            ..
+        } => "Exile from library",
+        AdditionalCostDefinition::MoveLibraryTop {
+            destination: vizier_content_magic::LibraryTopDestination::Graveyard,
+            ..
+        } => "Mill",
+        AdditionalCostDefinition::PayPlayerCounters { .. } => "Pay energy",
         AdditionalCostDefinition::Blight(_) => "Blight",
         AdditionalCostDefinition::RemoveSourceCounters { .. }
-        | AdditionalCostDefinition::RemoveCounters { .. } => "Remove counter",
+        | AdditionalCostDefinition::RemoveCounters { .. }
+        | AdditionalCostDefinition::RemoveCountersExact { .. }
+        | AdditionalCostDefinition::RemoveAnyCounters { .. } => "Remove counter",
     }
+}
+
+/// The label of one offer of a counter of any kind.
+pub(super) fn counter_label(kind: crate::state::CounterKindId) -> String {
+    format!(
+        "Remove one {} counter",
+        crate::game::value_choice::counter_name(kind)
+    )
 }
 
 #[cfg(test)]
@@ -111,14 +153,14 @@ mod tests {
         )];
         let mut material_choices = StackChoices::default();
         assert_eq!(
-            object_cost_label(Some(&craft), &material_choices, 0),
+            object_cost_label(Some(&craft), &material_choices, 0, None),
             "Exile"
         );
         material_choices
             .ordered_objects
             .push(ObjectReference::Live(ObjectId::from_parts(3, 1)));
         assert_eq!(
-            object_cost_label(Some(&craft), &material_choices, 0),
+            object_cost_label(Some(&craft), &material_choices, 0, None),
             "Exile"
         );
         let costs = [AdditionalCostDefinition::ExileCardsFromSingleGraveyard {
@@ -126,16 +168,19 @@ mod tests {
             card_types: Vec::new(),
         }];
         let mut choices = StackChoices::default();
-        assert_eq!(object_cost_label(Some(&costs), &choices, 0), "Exile");
+        assert_eq!(object_cost_label(Some(&costs), &choices, 0, None), "Exile");
         choices
             .ordered_objects
             .push(ObjectReference::Live(ObjectId::from_parts(1, 1)));
-        assert_eq!(object_cost_label(Some(&costs), &choices, 0), "Exile");
+        assert_eq!(object_cost_label(Some(&costs), &choices, 0, None), "Exile");
         choices
             .ordered_objects
             .push(ObjectReference::Live(ObjectId::from_parts(2, 1)));
-        assert_eq!(object_cost_label(Some(&costs), &choices, 0), "Sacrifice");
-        assert_eq!(object_cost_label(None, &choices, 0), "Sacrifice");
+        assert_eq!(
+            object_cost_label(Some(&costs), &choices, 0, None),
+            "Sacrifice"
+        );
+        assert_eq!(object_cost_label(None, &choices, 0, None), "Sacrifice");
     }
 
     #[test]
@@ -145,10 +190,10 @@ mod tests {
             exclude_source: false,
         }];
         let mut choices = StackChoices::default();
-        assert_eq!(object_cost_label(Some(&costs), &choices, 0), "Tap");
+        assert_eq!(object_cost_label(Some(&costs), &choices, 0, None), "Tap");
         choices
             .ordered_objects
             .push(ObjectReference::Live(ObjectId::from_parts(1, 1)));
-        assert_eq!(object_cost_label(Some(&costs), &choices, 0), "Tap");
+        assert_eq!(object_cost_label(Some(&costs), &choices, 0, None), "Tap");
     }
 }

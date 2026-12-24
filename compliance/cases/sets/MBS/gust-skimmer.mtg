@@ -8,7 +8,7 @@ tags = ["set:MBS", "Gust-Skimmer", "activated-ability", "flying", "combat"];
 covers = ["509.1b", "602.2b", "611.2a", "702.9b"];
 
 state {
-  mana B = { blue: 1 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   card "Gust-Skimmer" as $skimmer {
     owner = B; controller = B; zone = battlefield;
     controlled_since = before_current_turn;

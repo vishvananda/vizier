@@ -5,8 +5,16 @@
   "collector_numbers": [
     "1930"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.destroy-gain-life.invoke-indestructible"
+  ],
+  "set_cases": [
+    "set.MKC.toski-bearer-of-secrets",
+    "set.MKC.toski-bearer-of-secrets-attacks",
+    "set.MKC.toski-bearer-of-secrets-counter",
+    "set.MKC.toski-bearer-of-secrets-must"
+  ]
 }

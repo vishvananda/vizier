@@ -1,0 +1,17 @@
+legal;
+A.cards_drawn = 2;
+A.lands_played = 0;
+$first.zone = battlefield;
+$first.tapped = false;
+$second.zone = A.hand;
+$keep.zone = A.library;
+$nonland.zone = A.hand;
+stack.objects = [];
+$g1.tapped = true;
+$g2.tapped = true;
+$g3.tapped = true;
+$g4.tapped = true;
+$u1.tapped = true;
+$u2.tapped = true;
+$u3.tapped = true;
+$u4.tapped = true;

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "121"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.target",
+    "foundation.player_events.opponent_gains_life"
+  ],
+  "set_cases": [
+    "set.TDC.wall-of-limbs",
+    "set.TDC.wall-of-limbs-bear",
+    "set.TDC.wall-of-limbs-defender"
+  ]
 }

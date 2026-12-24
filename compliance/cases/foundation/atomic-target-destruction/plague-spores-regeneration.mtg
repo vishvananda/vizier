@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.atomic_target_destruction.plague_spores_regeneration";
+case = "Plague Spores prevents regeneration of its creature target while destroying its land target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:atomic-target-destruction", "target-group", "regeneration"];
+covers = ["115.3", "608.2b", "701.8", "701.19"];
+
+state {
+  mana A = { colorless: 4, black: 1, red: 1, green: 1 };
+  card oracle "f79f5cb7-d238-41ab-85f0-eb21cc6bf561" as $spell { owner = A; zone = hand; }
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $troll { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $troll ability printed 1;
+  A cast $spell choosing { target_group 1 = [$troll]; target_group 2 = [$land]; };
+}

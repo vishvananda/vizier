@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ELD.fell-the-pheasant";
+case = "Fell the Pheasant deals exactly five damage to a creature with flying and creates a Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Fell the Pheasant"];
+covers = ["115.1a", "120.3e", "702.9a", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c78c8f7d-45fd-46c0-9ed4-4d0e85aada2e" as $card { owner = A; zone = hand; }
+  card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $dragon;
+}

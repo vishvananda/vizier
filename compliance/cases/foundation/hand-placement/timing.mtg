@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.hand_placement.timing";
+case = "Skyshroud Ranger cannot be activated with a spell on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "hand-placement"];
+covers = ["305.4", "400.7", "602.2", "608.2d", "307.5"];
+
+state {
+  card oracle "8f47a230-7500-4afb-97cd-dbd444c307c8" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $chosen { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $free { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $free hold;
+  A activate $source ability printed 1 hold;
+}

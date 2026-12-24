@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.GPT.revenant-patriarch";
+case = "With white mana spent the target player skips combat, so passing in the first main phase leads to the second one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Revenant Patriarch"];
+covers = ["603.4", "500.11", "614.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "942f6260-055e-4cc7-bec6-3a46fd4b048e" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $div;
+}

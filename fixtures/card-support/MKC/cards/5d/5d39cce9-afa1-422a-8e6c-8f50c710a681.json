@@ -6,8 +6,20 @@
     "43",
     "353"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.additional_combat",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.MKC.take-the-bait",
+    "set.MKC.take-the-bait-goad",
+    "set.MKC.take-the-bait-main",
+    "set.MKC.take-the-bait-opp",
+    "set.MKC.take-the-bait-others",
+    "set.MKC.take-the-bait-own-turn",
+    "set.MKC.take-the-bait-phase",
+    "set.MKC.take-the-bait-untap"
+  ]
 }

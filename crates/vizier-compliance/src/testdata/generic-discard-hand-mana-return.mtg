@@ -1,0 +1,25 @@
+compliance = 3;
+id = "node.activation.discard_hand_mana_return";
+case = "A mana source returned to hand is included in the subsequent discard-hand cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "discard", "replacement", "boundary:recipient-root-order"];
+covers = ["118.3", "602.2", "701.8"];
+definitions {
+  card @source { name = "Generic Discard Hand Source"; types = [artifact]; mana_cost = [generic 0]; oracle_text = "{2}, {T}, Discard your hand: Draw a card."; }
+  card @mana { name = "Generic Returning Mana Creature"; types = [creature]; subtypes = [elf]; power = 2; toughness = 2; mana_cost = [generic 0]; oracle_text = "Sacrifice this creature: Add {C}{C}."; }
+  card @aura { name = "Generic Mana Return Aura"; types = [enchantment]; subtypes = [aura]; mana_cost = [generic 0]; oracle_text = "Enchant creature\nCreatures you control that are enchanted get +1/+1.\nIf a creature you control that's enchanted would die, return it to its owner's hand instead."; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @mana as $mana { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $discard { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast @aura as $aura targeting $mana;
+  checkpoint;
+  A activate $source ability printed 1;
+  checkpoint;
+}

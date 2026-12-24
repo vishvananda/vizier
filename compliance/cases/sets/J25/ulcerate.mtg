@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.ulcerate";
+case = "Ulcerate shrinks a creature by three and three and its caster loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ulcerate"];
+covers = ["611.2a", "119.3", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

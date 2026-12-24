@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.crystalline-giant";
+case = "On its controller's turn the Giant gets one counter of a kind it lacks, and nothing on the other turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Crystalline Giant"];
+seed = 2;
+covers = ["507.1", "603.2", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49a46cfa-f2e9-4718-a6cb-47dbb0792b56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"flying": 1, "first strike": 1, "deathtouch": 1, "hexproof": 1, "lifelink": 1, "menace": 1, "reach": 1, "trample": 1}; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl0; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $al0; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

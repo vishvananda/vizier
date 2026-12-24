@@ -5,8 +5,14 @@
   "collector_numbers": [
     "29"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker"
+  ],
+  "set_cases": [
+    "set.CHK.kitsune-riftwalker",
+    "set.CHK.kitsune-riftwalker-arcane",
+    "set.CHK.kitsune-riftwalker-shock"
+  ]
 }

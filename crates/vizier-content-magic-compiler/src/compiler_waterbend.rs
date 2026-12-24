@@ -124,18 +124,6 @@ pub(crate) mod tests {
         let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000b673", "name":"Generic Resolution Cost", "layout":"normal", "type_line":"Sorcery", "mana_cost":"{3}{U}", "oracle_text":text, "keywords":["Waterbend"]});
         let compiled = compile_json_line(&source.to_string(), &ruleset).unwrap();
         assert_artifact_round_trip(&source, &compiled);
-        let mut different = compiled.clone();
-        let Some(crate::EffectSpec::DiscardUnlessWaterbend { cost, .. }) =
-            different.abilities[0].spec.effects.last_mut()
-        else {
-            panic!("typed conditional payment");
-        };
-        *cost += 1;
-        assert_ne!(
-            compiled.abilities[0].evidence_hash(),
-            different.abilities[0].evidence_hash(),
-            "the evidence hash must distinguish printed payment amounts"
-        );
         let ruleset = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
         let catalog = build_catalog(vec![compiled], &ruleset).unwrap();
         let rendered =

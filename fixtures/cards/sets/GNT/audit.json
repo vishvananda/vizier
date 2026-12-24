@@ -1,33 +1,22 @@
 {
   "schema_version": 3,
-  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 101,
+    "cardpack_artifact": 108,
     "evidence_manifest": 1
   },
   "card_count": 63,
   "status_counts": {
-    "parsed": 39,
-    "unsupported": 24
+    "parsed": 63
   },
   "cards": [
     {
       "name": "Advanced Stitchwing",
       "oracle_id": "7e5d2801-873f-4318-9c23-9a73e00e31a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aerial Responder",
@@ -53,19 +42,9 @@
     {
       "name": "Avatar of Growth",
       "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Benalish Marshal",
@@ -119,19 +98,9 @@
     {
       "name": "Cruel Revival",
       "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dragon Fodder",
@@ -143,36 +112,16 @@
     {
       "name": "Eager Construct",
       "oracle_id": "39363190-7f79-4fae-bcfc-b17ec4e07bfe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Everdawn Champion",
       "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Fan Bearer",
@@ -184,19 +133,9 @@
     {
       "name": "Favorable Winds",
       "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Filigree Familiar",
@@ -208,19 +147,9 @@
     {
       "name": "Fleshbag Marauder",
       "oracle_id": "4b1bf05e-753e-4350-a913-894cf3cecc0c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Forest",
@@ -232,70 +161,30 @@
     {
       "name": "Ghalta, Primal Hunger",
       "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Goblin Goliath",
       "oracle_id": "131069a6-8f30-4caf-8934-3588837b5f7f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Gruesome Fate",
       "oracle_id": "cf874feb-00fe-4e48-b57a-cf8b9855c057",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Howling Golem",
       "oracle_id": "75269a31-3819-4410-8bb7-10de16810a5e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hydrolash",
@@ -314,19 +203,9 @@
     {
       "name": "Inspired Sphinx",
       "oracle_id": "61cceb14-9568-4a5e-9b56-07afa6407df2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Inspiring Captain",
@@ -373,19 +252,9 @@
     {
       "name": "Lord of the Accursed",
       "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Manalith",
@@ -404,19 +273,9 @@
     {
       "name": "Militant Angel",
       "oracle_id": "ad645324-204a-49d2-b128-f98eee7c9bb9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mountain",
@@ -428,19 +287,9 @@
     {
       "name": "Nissa's Revelation",
       "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Overcome",
@@ -466,36 +315,16 @@
     {
       "name": "Reckless Scholar",
       "oracle_id": "604aded2-64c2-4474-b5b7-8c83e0e3fe76",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rhonas's Monument",
       "oracle_id": "b9a7c722-6b24-4383-ac6e-2a30f7834269",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rolling Thunder",
@@ -507,19 +336,9 @@
     {
       "name": "Rot Hulk",
       "oracle_id": "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seek the Wilds",
@@ -531,19 +350,9 @@
     {
       "name": "Seismic Elemental",
       "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Serra Angel",
@@ -576,19 +385,9 @@
     {
       "name": "Subjugator Angel",
       "oracle_id": "88b1e06c-5899-4e83-8204-e2c32c0c6aff",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -600,19 +399,9 @@
     {
       "name": "Tattered Mummy",
       "oracle_id": "066e7379-d439-41cb-a8c9-60964040b110",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thallid Soothsayer",
@@ -645,503 +434,25 @@
     {
       "name": "Whirler Rogue",
       "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zahid, Djinn of the Lamp",
       "oracle_id": "89b07037-64df-4e66-acd8-87d97df61e3a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zulaport Cutthroat",
       "oracle_id": "76b003e0-15af-4f22-bdf2-1ade5430964a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
-  "ranked_gaps": [
-    {
-      "rank": 1,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast operands",
-      "semantic_fragments": [
-        "ability:unsupported_syntax"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 24,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 26395,
-      "blocked_cards": [
-        {
-          "name": "Advanced Stitchwing",
-          "oracle_id": "7e5d2801-873f-4318-9c23-9a73e00e31a4"
-        },
-        {
-          "name": "Avatar of Growth",
-          "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18"
-        },
-        {
-          "name": "Cruel Revival",
-          "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5"
-        },
-        {
-          "name": "Eager Construct",
-          "oracle_id": "39363190-7f79-4fae-bcfc-b17ec4e07bfe"
-        },
-        {
-          "name": "Everdawn Champion",
-          "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7"
-        },
-        {
-          "name": "Favorable Winds",
-          "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d"
-        },
-        {
-          "name": "Fleshbag Marauder",
-          "oracle_id": "4b1bf05e-753e-4350-a913-894cf3cecc0c"
-        },
-        {
-          "name": "Ghalta, Primal Hunger",
-          "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3"
-        },
-        {
-          "name": "Goblin Goliath",
-          "oracle_id": "131069a6-8f30-4caf-8934-3588837b5f7f"
-        },
-        {
-          "name": "Gruesome Fate",
-          "oracle_id": "cf874feb-00fe-4e48-b57a-cf8b9855c057"
-        },
-        {
-          "name": "Howling Golem",
-          "oracle_id": "75269a31-3819-4410-8bb7-10de16810a5e"
-        },
-        {
-          "name": "Inspired Sphinx",
-          "oracle_id": "61cceb14-9568-4a5e-9b56-07afa6407df2"
-        },
-        {
-          "name": "Lord of the Accursed",
-          "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae"
-        },
-        {
-          "name": "Militant Angel",
-          "oracle_id": "ad645324-204a-49d2-b128-f98eee7c9bb9"
-        },
-        {
-          "name": "Nissa's Revelation",
-          "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9"
-        },
-        {
-          "name": "Reckless Scholar",
-          "oracle_id": "604aded2-64c2-4474-b5b7-8c83e0e3fe76"
-        },
-        {
-          "name": "Rhonas's Monument",
-          "oracle_id": "b9a7c722-6b24-4383-ac6e-2a30f7834269"
-        },
-        {
-          "name": "Rot Hulk",
-          "oracle_id": "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4"
-        },
-        {
-          "name": "Seismic Elemental",
-          "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a"
-        },
-        {
-          "name": "Subjugator Angel",
-          "oracle_id": "88b1e06c-5899-4e83-8204-e2c32c0c6aff"
-        },
-        {
-          "name": "Tattered Mummy",
-          "oracle_id": "066e7379-d439-41cb-a8c9-60964040b110"
-        },
-        {
-          "name": "Whirler Rogue",
-          "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596"
-        },
-        {
-          "name": "Zahid, Djinn of the Lamp",
-          "oracle_id": "89b07037-64df-4e66-acd8-87d97df61e3a"
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "oracle_id": "76b003e0-15af-4f22-bdf2-1ade5430964a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Advanced Stitchwing",
-          "oracle_id": "7e5d2801-873f-4318-9c23-9a73e00e31a4"
-        },
-        {
-          "name": "Avatar of Growth",
-          "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18"
-        },
-        {
-          "name": "Cruel Revival",
-          "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5"
-        },
-        {
-          "name": "Eager Construct",
-          "oracle_id": "39363190-7f79-4fae-bcfc-b17ec4e07bfe"
-        },
-        {
-          "name": "Everdawn Champion",
-          "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7"
-        },
-        {
-          "name": "Favorable Winds",
-          "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d"
-        },
-        {
-          "name": "Fleshbag Marauder",
-          "oracle_id": "4b1bf05e-753e-4350-a913-894cf3cecc0c"
-        },
-        {
-          "name": "Ghalta, Primal Hunger",
-          "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3"
-        },
-        {
-          "name": "Goblin Goliath",
-          "oracle_id": "131069a6-8f30-4caf-8934-3588837b5f7f"
-        },
-        {
-          "name": "Gruesome Fate",
-          "oracle_id": "cf874feb-00fe-4e48-b57a-cf8b9855c057"
-        },
-        {
-          "name": "Howling Golem",
-          "oracle_id": "75269a31-3819-4410-8bb7-10de16810a5e"
-        },
-        {
-          "name": "Inspired Sphinx",
-          "oracle_id": "61cceb14-9568-4a5e-9b56-07afa6407df2"
-        },
-        {
-          "name": "Lord of the Accursed",
-          "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae"
-        },
-        {
-          "name": "Militant Angel",
-          "oracle_id": "ad645324-204a-49d2-b128-f98eee7c9bb9"
-        },
-        {
-          "name": "Nissa's Revelation",
-          "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9"
-        },
-        {
-          "name": "Reckless Scholar",
-          "oracle_id": "604aded2-64c2-4474-b5b7-8c83e0e3fe76"
-        },
-        {
-          "name": "Rhonas's Monument",
-          "oracle_id": "b9a7c722-6b24-4383-ac6e-2a30f7834269"
-        },
-        {
-          "name": "Rot Hulk",
-          "oracle_id": "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4"
-        },
-        {
-          "name": "Seismic Elemental",
-          "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a"
-        },
-        {
-          "name": "Subjugator Angel",
-          "oracle_id": "88b1e06c-5899-4e83-8204-e2c32c0c6aff"
-        },
-        {
-          "name": "Tattered Mummy",
-          "oracle_id": "066e7379-d439-41cb-a8c9-60964040b110"
-        },
-        {
-          "name": "Whirler Rogue",
-          "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596"
-        },
-        {
-          "name": "Zahid, Djinn of the Lamp",
-          "oracle_id": "89b07037-64df-4e66-acd8-87d97df61e3a"
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "oracle_id": "76b003e0-15af-4f22-bdf2-1ade5430964a"
-        }
-      ]
-    }
-  ],
-  "semantic_clusters": [
-    {
-      "rank": 1,
-      "semantic_fragments": [
-        "ability:unsupported_syntax"
-      ],
-      "ability_clauses": [
-        "unsupported oracle ast operands"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 24,
-      "score": 26401,
-      "blocked_cards": [
-        {
-          "name": "Advanced Stitchwing",
-          "oracle_id": "7e5d2801-873f-4318-9c23-9a73e00e31a4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Avatar of Growth",
-          "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cruel Revival",
-          "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eager Construct",
-          "oracle_id": "39363190-7f79-4fae-bcfc-b17ec4e07bfe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Everdawn Champion",
-          "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Favorable Winds",
-          "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Fleshbag Marauder",
-          "oracle_id": "4b1bf05e-753e-4350-a913-894cf3cecc0c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ghalta, Primal Hunger",
-          "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Goblin Goliath",
-          "oracle_id": "131069a6-8f30-4caf-8934-3588837b5f7f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gruesome Fate",
-          "oracle_id": "cf874feb-00fe-4e48-b57a-cf8b9855c057",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Howling Golem",
-          "oracle_id": "75269a31-3819-4410-8bb7-10de16810a5e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Inspired Sphinx",
-          "oracle_id": "61cceb14-9568-4a5e-9b56-07afa6407df2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lord of the Accursed",
-          "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Militant Angel",
-          "oracle_id": "ad645324-204a-49d2-b128-f98eee7c9bb9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nissa's Revelation",
-          "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reckless Scholar",
-          "oracle_id": "604aded2-64c2-4474-b5b7-8c83e0e3fe76",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rhonas's Monument",
-          "oracle_id": "b9a7c722-6b24-4383-ac6e-2a30f7834269",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rot Hulk",
-          "oracle_id": "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Seismic Elemental",
-          "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Subjugator Angel",
-          "oracle_id": "88b1e06c-5899-4e83-8204-e2c32c0c6aff",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tattered Mummy",
-          "oracle_id": "066e7379-d439-41cb-a8c9-60964040b110",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Whirler Rogue",
-          "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zahid, Djinn of the Lamp",
-          "oracle_id": "89b07037-64df-4e66-acd8-87d97df61e3a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "oracle_id": "76b003e0-15af-4f22-bdf2-1ade5430964a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Advanced Stitchwing",
-          "oracle_id": "7e5d2801-873f-4318-9c23-9a73e00e31a4"
-        },
-        {
-          "name": "Avatar of Growth",
-          "oracle_id": "07db0374-3297-49c3-886d-a6bb42f7bb18"
-        },
-        {
-          "name": "Cruel Revival",
-          "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5"
-        },
-        {
-          "name": "Eager Construct",
-          "oracle_id": "39363190-7f79-4fae-bcfc-b17ec4e07bfe"
-        },
-        {
-          "name": "Everdawn Champion",
-          "oracle_id": "964e065f-380d-491b-9225-244c5f9edda7"
-        },
-        {
-          "name": "Favorable Winds",
-          "oracle_id": "2361ca87-6352-4ba3-8d91-b3d71242914d"
-        },
-        {
-          "name": "Fleshbag Marauder",
-          "oracle_id": "4b1bf05e-753e-4350-a913-894cf3cecc0c"
-        },
-        {
-          "name": "Ghalta, Primal Hunger",
-          "oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3"
-        },
-        {
-          "name": "Goblin Goliath",
-          "oracle_id": "131069a6-8f30-4caf-8934-3588837b5f7f"
-        },
-        {
-          "name": "Gruesome Fate",
-          "oracle_id": "cf874feb-00fe-4e48-b57a-cf8b9855c057"
-        },
-        {
-          "name": "Howling Golem",
-          "oracle_id": "75269a31-3819-4410-8bb7-10de16810a5e"
-        },
-        {
-          "name": "Inspired Sphinx",
-          "oracle_id": "61cceb14-9568-4a5e-9b56-07afa6407df2"
-        },
-        {
-          "name": "Lord of the Accursed",
-          "oracle_id": "3f372107-6c52-4f1f-8bf0-7b3fa21b2cae"
-        },
-        {
-          "name": "Militant Angel",
-          "oracle_id": "ad645324-204a-49d2-b128-f98eee7c9bb9"
-        },
-        {
-          "name": "Nissa's Revelation",
-          "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9"
-        },
-        {
-          "name": "Reckless Scholar",
-          "oracle_id": "604aded2-64c2-4474-b5b7-8c83e0e3fe76"
-        },
-        {
-          "name": "Rhonas's Monument",
-          "oracle_id": "b9a7c722-6b24-4383-ac6e-2a30f7834269"
-        },
-        {
-          "name": "Rot Hulk",
-          "oracle_id": "36117e99-a2bc-46f9-8e17-bd2e2a9c31f4"
-        },
-        {
-          "name": "Seismic Elemental",
-          "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a"
-        },
-        {
-          "name": "Subjugator Angel",
-          "oracle_id": "88b1e06c-5899-4e83-8204-e2c32c0c6aff"
-        },
-        {
-          "name": "Tattered Mummy",
-          "oracle_id": "066e7379-d439-41cb-a8c9-60964040b110"
-        },
-        {
-          "name": "Whirler Rogue",
-          "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596"
-        },
-        {
-          "name": "Zahid, Djinn of the Lamp",
-          "oracle_id": "89b07037-64df-4e66-acd8-87d97df61e3a"
-        },
-        {
-          "name": "Zulaport Cutthroat",
-          "oracle_id": "76b003e0-15af-4f22-bdf2-1ade5430964a"
-        }
-      ]
-    }
-  ]
+  "ranked_gaps": [],
+  "semantic_clusters": []
 }

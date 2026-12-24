@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFC.sunblast-angel-ground-block";
+case = "A creature without flying cannot block Sunblast Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Sunblast Angel"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b34d1df-4024-497d-bd28-a7caa8c3fa24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $card];
+}

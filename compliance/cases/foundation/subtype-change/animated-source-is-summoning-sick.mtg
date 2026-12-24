@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.subtype_change.animated_source_is_summoning_sick";
+case = "Stuffed Bear cannot attack on the turn it was cast, although it is now a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "subtype-change", "illegal", "persistence:subtype-change-animated-source-is-summoning-sick"];
+covers = ["302.6", "508.1a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1402c116-194e-49ca-a8c1-09ca659c220c" as $bear { owner = A; zone = hand; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast $bear;
+  A activate $bear ability printed 1;
+  checkpoint;
+  A attack [$bear] at B;
+}

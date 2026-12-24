@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WTH.null-rod-without";
+case = "Without Null Rod on the battlefield, the artifact ability can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Null Rod"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "2f83ca86-e23d-40f7-8085-6928d8cfef9b" as $card { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A activate $goblet ability printed 1 targeting B;
+}

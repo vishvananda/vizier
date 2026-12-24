@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOC.witherbloom-command";
+case = "Two Witherbloom Commands use all four modes with their printed numbers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Witherbloom Command"];
+covers = ["700.2d", "701.17a", "701.8a", "613.4c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2 };
+  mana B = {};
+  card oracle "7cc81fb3-495c-47cd-8c56-96197d87e9e0" as $first { owner = A; zone = hand; }
+  card oracle "7cc81fb3-495c-47cd-8c56-96197d87e9e0" as $second { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $beard { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [B]; target_group 2 = [$stone]; };
+  A choose for $first choice 0 = $land;
+  A cast $second choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$beard]; target_group 2 = [B]; };
+}

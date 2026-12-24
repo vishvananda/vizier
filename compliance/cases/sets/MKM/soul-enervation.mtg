@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.MKM.soul-enervation";
+case = "Soul Enervation is cast during an attack, shrinks the attacker by four, and drains when a creature card leaves the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Soul Enervation"];
+covers = ["702.8a", "603.6a", "611.2a", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b4508a3-1d21-46ec-8a50-cd3171a7348a" as $card { owner = A; zone = hand; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $reclaim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$atk] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $atk;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $reclaim ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

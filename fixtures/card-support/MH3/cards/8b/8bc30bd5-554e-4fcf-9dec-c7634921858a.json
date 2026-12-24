@@ -5,8 +5,18 @@
   "collector_numbers": [
     "139"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.draw_life.fixed_source_attacks"
+  ],
+  "set_cases": [
+    "set.MH3.smelted-chargebug",
+    "set.MH3.smelted-chargebug-decline",
+    "set.MH3.smelted-chargebug-menace",
+    "set.MH3.smelted-chargebug-menace-granted",
+    "set.MH3.smelted-chargebug-other",
+    "set.MH3.smelted-chargebug-self"
+  ]
 }

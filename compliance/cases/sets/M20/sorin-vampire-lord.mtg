@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M20.sorin-vampire-lord";
+case = "Sorin gives one creature plus two power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Sorin, Vampire Lord"];
+covers = ["606.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "753dcc18-3697-49c5-80c6-2d8dc8ee8c9a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bear;
+}

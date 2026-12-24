@@ -5,8 +5,15 @@
   "collector_numbers": [
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.counted_tap.clock"
+  ],
+  "set_cases": [
+    "set.LRW.benthicore",
+    "set.LRW.benthicore-open",
+    "set.LRW.benthicore-shroud"
+  ]
 }

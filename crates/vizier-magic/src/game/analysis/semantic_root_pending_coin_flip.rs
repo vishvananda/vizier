@@ -52,17 +52,7 @@ pub(super) fn restore(
     if spell_state.controller != choice.controller
         || targets.len() != 1
         || targets[0] != &TargetRef::Player(choice.target)
-        || !matches!(
-            program.operations.as_slice(),
-            [
-                Operation::ConstBool { value: true, .. },
-                Operation::ApplyAction {
-                    kind: ActionKind::ResolveRandomBinaryOutcome,
-                    ..
-                },
-                Operation::Return
-            ]
-        )
+        || !repeating_life_stakes(program)
     {
         return Err(Error::InvalidObservation);
     }
@@ -97,4 +87,39 @@ pub(super) fn restore(
         .ok_or(Error::InvalidObservation)?;
     record_pending(engine, meta, MagicOutcome::SuspendedValueChoice(pending));
     Ok(())
+}
+
+/// A generic flip or an unrelated validation must never reconstruct a
+/// pending decision about the next stake.
+fn repeating_life_stakes(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ProgramKind, ValueType};
+    if program.kind != ProgramKind::Resolution || !program.captures.is_empty() {
+        return false;
+    }
+    let (ability, tail) = match (program.parameters.as_slice(), program.operations.as_slice()) {
+        // Older packs validate the opponent at the spell boundary.
+        ([ability], tail) => (ability, tail),
+        (
+            [opponent, controller, ability],
+            [
+                Operation::ValidateTarget {
+                    target,
+                    target_spec: 1,
+                },
+                tail @ ..,
+            ],
+        ) if target == opponent
+            && opponent.value_type == ValueType::Player
+            && controller.value_type == ValueType::Player =>
+        {
+            (ability, tail)
+        }
+        _ => return false,
+    };
+    ability.value_type == ValueType::Ability
+        && matches!(tail,[
+        Operation::ConstBool{out,value:true},
+        Operation::ApplyAction{kind:ActionKind::ResolveRandomBinaryOutcome,inputs,continuation_slot:None,item_bound:1},
+        Operation::Return
+    ] if inputs.as_slice()==[*ability,*out])
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sacrifice_observer.controller";
+case = "Sacrificing a borrowed enchantment rewards its controller and leaves creature observers idle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "persistence:sacrifice-observer-controller"];
+covers = ["603.2", "603.10a", "701.21a", "602.2b"];
+
+state {
+  player B { life = 20; }
+  card oracle "7aef2a40-ae18-46d6-9873-0e5056345b81" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "7aef2a40-ae18-46d6-9873-0e5056345b81" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "dc5c4a38-a415-466a-a7ea-dc04eee7f691" as $beetle { owner = B; controller = B; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $seal ability printed 1 hold targeting B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

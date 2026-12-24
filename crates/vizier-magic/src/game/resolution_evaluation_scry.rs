@@ -6,8 +6,8 @@ use crate::game::command::BoundaryPlan;
 use crate::game::in_flight::{InFlightAction, InFlightStage, ObjectGroupChoiceSpec};
 use crate::game::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::state::{
-    CauseRef, EvaluationRequest, MagicEventKind, ProgramEvaluation, RegionReorderEvent,
-    ScryInstruction, ZoneKind,
+    CauseRef, EvaluationRequest, MagicEventKind, PerformedKeywordAction, ProgramEvaluation,
+    RegionReorderEvent, ScryInstruction, ZoneKind,
 };
 
 use super::{Step, stage_prepared};
@@ -52,6 +52,9 @@ pub(in crate::game) fn visible_library_objects(
             engine, viewer,
         )
     {
+        return Some(window);
+    }
+    if let Some(window) = super::entry_recorded::visible_library_objects(engine, viewer) {
         return Some(window);
     }
     let cursor = engine.in_flight.as_ref()?;
@@ -186,7 +189,10 @@ pub(super) fn step(
     let destination = super::top_destination::destination(view, evaluation, request)?;
     let mut plan = super::resolution_prefix(view, object);
     if choice.candidates.is_empty() {
-        if destination.is_some() {
+        if destination.is_none() {
+            // The count is positive, so the player scried (CR 701.22d).
+            plan.after.push(scried(view, request.player, 0));
+        } else {
             plan.after
                 .push(super::super::library_top_reorder::surveil_receipt(
                     view.rules_query(),
@@ -305,8 +311,10 @@ pub(super) fn apply_answer(
         .identity_epoch
         .checked_add(1)
         .ok_or(EngineFault::ProgramEvaluation)?;
+    let scried = scried(engine, request.player, inspected.len());
     evaluation.requests.pop_front();
     Ok(BoundaryPlan {
+        after: vec![scried],
         before: vec![MagicEventKind::RegionReordered(RegionReorderEvent {
             game: engine.state.active_game_id(),
             region: region_id,
@@ -318,6 +326,15 @@ pub(super) fn apply_answer(
         })],
         ..BoundaryPlan::default()
     })
+}
+
+fn scried(engine: &MagicEngine, player: PlayerId, looked: usize) -> MagicEventKind {
+    MagicEventKind::KeywordActionPerformed {
+        game: engine.state.active_game_id(),
+        player,
+        action: PerformedKeywordAction::Scry,
+        amount: u64::try_from(looked).unwrap_or(u64::MAX),
+    }
 }
 
 fn evaluation_source(engine: &MagicEngine) -> Result<ObjectId, EngineFault> {

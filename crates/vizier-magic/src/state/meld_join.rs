@@ -154,7 +154,9 @@ pub fn propose_meld_join(
     });
     object.counters.clear();
     object.keyword_counter_stamps = None;
-    object.designations.clear();
+    object
+        .designations
+        .retain(|row| super::perpetual::is_record(row.kind));
     object.created_at = timestamp;
     object.entered_location_at = timestamp;
     // The template is the selected partner. Its physical lineage continues

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.night-scythe";
+case = "Night Scythe creates a black 2/2 Necron Warrior that can crew it at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Night Scythe"];
+covers = ["603.6a", "111.4", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "dea9741a-3360-4a17-aeea-a854e2174d25" as $scythe { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scythe;
+  A activate $scythe ability printed 3 choosing { sacrifice = $created_token_1; };
+}

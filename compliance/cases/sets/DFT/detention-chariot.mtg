@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DFT.detention-chariot";
+case = "Two Detention Chariots exile an artifact and a creature until they leave, one is crewed and a third is cycled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Detention Chariot"];
+covers = ["603.6a", "610.3", "702.122a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, red: 1, colorless: 8 };
+  mana B = {};
+  card oracle "0ea2c5ad-2982-4041-8c9d-a1d31ced11aa" as $card { owner = A; zone = hand; }
+  card oracle "0ea2c5ad-2982-4041-8c9d-a1d31ced11aa" as $second { owner = A; zone = hand; }
+  card oracle "0ea2c5ad-2982-4041-8c9d-a1d31ced11aa" as $cycle { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $libA1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $topcard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bauble;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A cast $smelt targeting $card;
+  A activate $second ability printed 2 choosing { sacrifice = $giant; };
+  A activate $cycle ability printed 3;
+}

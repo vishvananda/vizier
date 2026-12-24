@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.cycling_events.stifle";
+case = "Countering the cycling ability leaves the life trigger intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-stifle"];
+covers = ["602.2b", "603.3", "701.6a", "702.29a", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, white: 1 };
+  card oracle "aa4ecefa-808e-4706-af16-4ea5af9743fc" as $cycler { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $undrawn { owner = A; zone = library; }
+  mana B = { blue: 1 };
+  card oracle "b3b00911-ece7-4484-bc36-f211ce72b6cc" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $cycler ability printed 2 creating $activation hold;
+  checkpoint;
+  A pass priority;
+  B cast $counter targeting $activation hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $cycler choice 0 = true;
+}

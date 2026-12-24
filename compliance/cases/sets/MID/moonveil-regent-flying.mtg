@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.moonveil-regent-flying";
+case = "The flying Regent can be blocked by a creature that blocks only creatures with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Moonveil Regent"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "61c2a2cb-6424-4a20-81fb-f8e15a8f95ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

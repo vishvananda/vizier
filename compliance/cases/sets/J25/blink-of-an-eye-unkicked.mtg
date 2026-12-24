@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.blink-of-an-eye-unkicked";
+case = "Blink of an Eye not kicked returns the permanent to its owner and draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Blink of an Eye"];
+covers = ["702.33a", "702.33d", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "51acd176-e84d-42c2-acb2-cceeb28a9fec" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card targeting $t choosing { choice 0 = false; };
+}

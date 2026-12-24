@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.conditional_rule.land_play_with_elf";
+case = "Another Elf permits an additional land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "conditional-rule"];
+covers = ["305.2", "305.2a", "611.3a"];
+
+state {
+  player A { lands_played = 1; }
+  card oracle "2c195485-83f9-424f-854a-50c4f5b04182" as $company { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $company choice 0 = $elf;
+}

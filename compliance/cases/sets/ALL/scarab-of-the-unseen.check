@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$mine.zone = A.hand;
+$theirs.zone = B.hand;
+$stays.zone = battlefield;
+$bear.power = 2;
+$other.power = 3;
+$first.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

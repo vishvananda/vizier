@@ -32,6 +32,7 @@ fn prospective_mana_pick(
             }),
             ability_ordinal: draft.ability_ordinal,
             mana_kind: draft.mana_kind,
+            mana_combination: draft.mana_combination,
             triggered_mana,
         }),
     }
@@ -280,6 +281,7 @@ impl ClientKernel {
         let kind = match domain {
             "creature_type" => mtg::decision_value::Kind::CreatureType(mtg::SubtypeId { value }),
             "counter_kind" => mtg::decision_value::Kind::CounterKind(mtg::CounterKindId { value }),
+            "player" => mtg::decision_value::Kind::Player(mtg::DecisionPlayerId { value }),
             "land_type" => mtg::decision_value::Kind::LandType(
                 i32::try_from(value).map_err(|_| KernelError::StaleOffer)?,
             ),

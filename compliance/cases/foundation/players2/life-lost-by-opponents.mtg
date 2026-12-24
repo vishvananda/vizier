@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.players2.life_lost_by_opponents";
+case = "Cryptborn Horror counts only the life that its opponents lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "players2", "persistence:players2-life-lost-by-opponents"];
+covers = ["102.2", "119.3", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $face { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  card oracle "f5d62baa-648d-4030-87f9-e795ed665084" as $horror { owner = A; zone = hand; }
+  mana A = { red: 5 };
+}
+
+actions {
+  checkpoint;
+  A cast $face targeting B;
+  A cast $own targeting A;
+  A cast $horror;
+}

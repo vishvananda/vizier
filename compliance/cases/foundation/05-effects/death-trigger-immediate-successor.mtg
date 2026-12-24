@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.effects.death_trigger_immediate_successor";
+case = "Whippoorwill cannot exile a creature card returned to hand before the death trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Whippoorwill", "delayed-trigger", "graveyard", "exile", "boundary:recipient-root-order", "persistence:death-trigger-immediate-successor"];
+covers = ["400.7", "603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  mana A = { green: 2, red: 1, black: 2 };
+  card oracle "84050a10-e1f1-413e-aa21-5c1f47bb2a64" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $return { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $damage { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $bird ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A cast $damage targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A activate $return ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

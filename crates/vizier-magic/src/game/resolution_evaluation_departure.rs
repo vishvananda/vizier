@@ -7,9 +7,11 @@ use crate::game::command::faulted;
 use crate::game::in_flight::InFlightStage;
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    CauseRef, CoordinatedLandSelectionPhase, EvaluationRequest, LastKnownId, MagicEventKind,
+    CauseRef, CoordinatedLandSelectionPhase, EvaluationRequest, EvaluationValue, LastKnownId,
+    MagicEventKind, ManaPaymentSettlement, ProgramEvaluation,
 };
 use vizier_core::ObjectId;
+use vizier_rules::ScalarChoiceKind;
 
 pub(in crate::game) fn concede(
     engine: &mut MagicEngine,
@@ -18,6 +20,21 @@ pub(in crate::game) fn concede(
 ) -> Option<MagicOutcome> {
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
+    if let Some(answered) = loop_answer(engine, meta, cursor, evaluation) {
+        let object = cursor.subject.object();
+        if let Err(error) = validate(engine, cursor) {
+            return Some(faulted(error));
+        }
+        let mut plan = super::resolution_prefix(engine, object);
+        plan.before.extend_from_slice(departure);
+        return Some(run(
+            engine,
+            meta,
+            object,
+            answered,
+            Some(Prefix::RefreshRequest(plan)),
+        ));
+    }
     if let Some(request) = super::public_library_piles::request(evaluation)
         && cursor.address == engine.state.active_flow_address()
     {
@@ -61,6 +78,32 @@ pub(in crate::game) fn concede(
             engine, meta, departure, cursor,
         ));
     }
+    if super::players_selection::pending(engine)
+        && cursor.address == engine.state.active_flow_address()
+    {
+        let cursor = cursor.clone();
+        return Some(super::players_selection::concede(
+            engine, meta, departure, cursor,
+        ));
+    }
+    // A payment instruction can wait on a player who does not control the
+    // resolving object. Its controller's departure ends the resolution; its
+    // payer's departure answers "not paid" when the request refreshes (CR
+    // 800.4a and 800.4f).
+    let instruction_payment = matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::ManaPayment(request))
+            if matches!(request.settlement, ManaPaymentSettlement::Answer(_))
+    );
+    if instruction_payment
+        && cursor.address == engine.state.active_flow_address()
+        && engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
+    {
+        return Some(match validate(engine, cursor) {
+            Ok(()) => commit_departure(engine, meta, departure),
+            Err(error) => faulted(error),
+        });
+    }
     if (evaluation.requests.is_empty()
         && !matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. }))
         || cursor.address != engine.state.active_flow_address()
@@ -69,6 +112,7 @@ pub(in crate::game) fn concede(
                 evaluation.requests.front(),
                 Some(EvaluationRequest::Vote(_) | EvaluationRequest::ResourcePayment(_))
             )
+            && !instruction_payment
             && departure.iter().any(|event| {
                 matches!(event, MagicEventKind::ParticipationChanged { player, .. }
                     if *player == cursor.decision_player)
@@ -201,6 +245,80 @@ pub(in crate::game) fn concede(
     ))
 }
 
+/// A player who leaves while a visit of a loop asks them does nothing more
+/// (rules 800.4a and 800.4f): they decline what they may do and pay no
+/// amount, and the loop goes on to the next player. `None` is another wait.
+fn loop_answer(
+    engine: &MagicEngine,
+    meta: MagicCommandMeta,
+    cursor: &crate::game::in_flight::InFlightAction,
+    evaluation: &ProgramEvaluation,
+) -> Option<ProgramEvaluation> {
+    let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front() else {
+        return None;
+    };
+    let in_loop = evaluation
+        .continuation
+        .cursor
+        .frames
+        .iter()
+        .any(|frame| frame.iteration.is_some());
+    if !in_loop
+        || request.player != meta.player
+        || cursor.decision_player != meta.player
+        || cursor.address != engine.state.active_flow_address()
+        || engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
+    {
+        return None;
+    }
+    let answer = match request.domain {
+        ScalarChoiceKind::Boolean => EvaluationValue::Bool(false),
+        ScalarChoiceKind::LifeAmount | ScalarChoiceKind::EnergyAmount => EvaluationValue::Int(0),
+        // Another player makes these choices (rule 800.4f); none is made here.
+        ScalarChoiceKind::CounterKind
+        | ScalarChoiceKind::VoteOption
+        | ScalarChoiceKind::Player
+        | ScalarChoiceKind::RandomPlayer
+        | ScalarChoiceKind::Opponent
+        | ScalarChoiceKind::OtherPlayer
+        | ScalarChoiceKind::RandomOpponent
+        | ScalarChoiceKind::Branch(_)
+        | ScalarChoiceKind::BranchSubset(_)
+        | ScalarChoiceKind::Color
+        | ScalarChoiceKind::ColorSubset(_)
+        | ScalarChoiceKind::CreatureType
+        | ScalarChoiceKind::BasicLandType
+        | ScalarChoiceKind::LandType
+        | ScalarChoiceKind::CardName => return None,
+    };
+    let mut answered = evaluation.clone();
+    *answered
+        .continuation
+        .registers
+        .values
+        .get_mut(usize::from(request.result))? = Some(answer);
+    answered.requests.pop_front();
+    Some(answered)
+}
+
+/// The departure removes the resolving object, so no instruction continues.
+fn commit_departure(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+) -> MagicOutcome {
+    let interrupted = engine.in_flight.take();
+    let outcome = engine.commit(
+        meta,
+        crate::state::RulesSource::Rule(crate::state::RuleTag(104)),
+        departure.to_vec(),
+    );
+    if outcome.refused() {
+        engine.in_flight = interrupted;
+    }
+    outcome
+}
+
 fn concede_simultaneous_sacrifice(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -212,16 +330,7 @@ fn concede_simultaneous_sacrifice(
     }
     let object = cursor.subject.object();
     if engine.rules_query().controller(object) == Some(meta.player) {
-        let interrupted = engine.in_flight.take();
-        let outcome = engine.commit(
-            meta,
-            crate::state::RulesSource::Rule(crate::state::RuleTag(104)),
-            departure.to_vec(),
-        );
-        if outcome.refused() {
-            engine.in_flight = interrupted;
-        }
-        return outcome;
+        return commit_departure(engine, meta, departure);
     }
     let mut plan = super::resolution_prefix(engine, object);
     plan.before.extend_from_slice(departure);
@@ -269,7 +378,7 @@ fn concede_simultaneous_sacrifice(
     outcome
 }
 
-fn preview_departure(
+pub(super) fn preview_departure(
     engine: &mut MagicEngine,
     object: ObjectId,
     cause: CauseRef,

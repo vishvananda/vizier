@@ -34,30 +34,6 @@ pub(super) fn hash_source_counter_effect(
                 hash_number(hash, Some(count));
             }
         }
-        crate::EffectSpec::EntersWithCounters {
-            counter,
-            count: crate::EntryCounterAmount::Counted { count, offset },
-        } => {
-            use crate::EntryCounterCountSpec;
-            crate::semantic_tag::hash_extended_tag(
-                hash,
-                crate::semantic_tag::objects::EFFECT_ENTERS_WITH_COUNTED_COUNTERS,
-            );
-            hash.i64(counter.runtime_tag());
-            match count {
-                EntryCounterCountSpec::Creatures => hash.tag(1),
-                EntryCounterCountSpec::Subtype(subtype) => {
-                    hash.tag(2);
-                    hash.bytes(subtype.as_bytes());
-                }
-                EntryCounterCountSpec::CreaturesWithCounter(counter) => {
-                    hash.tag(3);
-                    hash.i64(counter.runtime_tag());
-                }
-                EntryCounterCountSpec::CreaturesDiedThisTurn => hash.tag(4),
-            }
-            hash.u32(*offset);
-        }
         crate::EffectSpec::EntersWithVariableCounters { counter } => {
             hash.tag(89);
             hash.i64(counter.runtime_tag());

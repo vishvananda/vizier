@@ -5,8 +5,14 @@
   "collector_numbers": [
     "18"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.LCC.radiant-destiny",
+    "set.LCC.radiant-destiny-no-blessing"
+  ]
 }

@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.THB.serpent-of-yawning-depths";
+case = "A Serpent of the opponent is blocked by a Bear, and a lured Kraken of yours is blocked by all four kinds while a Bear blocks another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Serpent of Yawning Depths"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d31c6043-e005-4efe-9aa7-d82cb122eebe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $ak { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $ao { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7" as $al { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $aguard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $bo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $bs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$aguard -> $theirs];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $lure targeting $ak;
+  A attack [$card, $ak, $ao, $al, $abear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bk -> $ak, $bo -> $ak, $bs -> $ak, $bl -> $ak, $bbear -> $abear];
+}

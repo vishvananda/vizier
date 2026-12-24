@@ -30,6 +30,20 @@ pub(in crate::game) fn rebuild(
     {
         return result;
     }
+    if origin == SemanticDiscardPlacementOrigin::EvaluatedDiscard
+        && let Some(held) = super::held_discard::rebuild(engine, object, cards)
+    {
+        if cards.iter().any(|card| {
+            !crate::game::discard_replacement::card_in_hand(
+                engine.rules_query(),
+                decision_player,
+                *card,
+            )
+        }) {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        return Ok(held.evaluation);
+    }
     let mut evaluation = match origin {
         SemanticDiscardPlacementOrigin::EvaluatedDiscard => {
             super::request_prefix::rebuild_discard_request(engine, object)?
@@ -47,6 +61,23 @@ pub(in crate::game) fn rebuild(
             if origin == SemanticDiscardPlacementOrigin::EvaluatedDiscard =>
         {
             let (_, required) = super::discard::candidates(engine, request, cards)?;
+            if request.player != decision_player || required != cards.len() {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            request.player
+        }
+        // A conniving permanent's controller discards from their own hand.
+        Some(EvaluationRequest::ConniveDiscard(request))
+            if origin == SemanticDiscardPlacementOrigin::EvaluatedDiscard =>
+        {
+            let discard = crate::state::DiscardInstruction {
+                player: request.player,
+                chooser: request.player,
+                count: request.count,
+                only_if_drawn: false,
+                revealed_spell_types: None,
+            };
+            let (_, required) = super::discard::candidates(engine, discard, cards)?;
             if request.player != decision_player || required != cards.len() {
                 return Err(EngineFault::InvalidInFlightChoices);
             }

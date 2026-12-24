@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.scythe-leopard";
+case = "Scythe Leopard gets +1/+1 when its controller plays a land, and the other player's Leopard does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Scythe Leopard"];
+covers = ["305.2a", "603.2", "603.6a", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ab539b16-d2a0-404d-8ad3-7ff33f2f1abe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab539b16-d2a0-404d-8ad3-7ff33f2f1abe" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

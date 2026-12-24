@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C19.thespian-s-stage-chain";
+case = "Thespian's Stage becomes a Mountain that keeps the copy ability, a second Stage copies that Mountain, and the first one then copies an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Thespian's Stage"];
+covers = ["602.2b", "707.2", "707.9a", "613.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b01e698b-608a-4fc7-8073-b01d044743ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b01e698b-608a-4fc7-8073-b01d044743ec" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $m;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $f1 ability printed 1;
+  A activate $f2 ability printed 1;
+  A activate $other ability printed 2 targeting $card;
+  A activate $f3 ability printed 1;
+  A activate $f4 ability printed 1;
+  A activate $card ability printed 2 targeting $i;
+}

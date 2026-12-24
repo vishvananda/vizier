@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.LEG.hazezon-tamar-their-upkeep";
+case = "No token comes in the upkeep of the opponent, and two lands are counted at the next upkeep of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Hazezon Tamar"];
+covers = ["603.7b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, red: 1, green: 1, white: 1 };
+  mana B = {};
+  card oracle "d298df4e-7b60-4495-9773-cc81954b7dd9" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1 { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land3 { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $sw1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $sw2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab" as $sink { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $sink targeting $land3;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

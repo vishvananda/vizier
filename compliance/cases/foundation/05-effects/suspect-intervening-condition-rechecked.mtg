@@ -9,7 +9,15 @@ covers = ["701.60a", "701.60b", "701.60c", "701.60d"];
 
 
 state {
-  mana A = { blue: 4, colorless: 5 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
   card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $pending { owner = A; zone = hand; }
   card oracle "020503f5-0915-4cd5-a617-1c7bde045e10" as $mark { owner = A; zone = hand; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }

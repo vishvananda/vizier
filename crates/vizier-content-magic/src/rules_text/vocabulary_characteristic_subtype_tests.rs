@@ -10,5 +10,5 @@ pub(crate) fn symbiote_characteristic_subtype_round_trips_with_new_stable_tag() 
     assert_eq!(characteristic_subtype_tag("Symbiote"), Some(33));
     assert_eq!(characteristic_subtype_name(33), Some("Symbiote"));
     assert_eq!(characteristic_subtype_name(30), Some("Ooze"));
-    assert_eq!(characteristic_subtype_name(35), None);
+    assert_eq!(characteristic_subtype_name(999_999), None);
 }

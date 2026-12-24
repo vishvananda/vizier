@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DSC.arcane-sanctum";
+case = "Arcane Sanctum enters tapped and each of three untapped copies pays for a spell of one printed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Arcane Sanctum"];
+covers = ["106.1", "605.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "7d7cf15c-06b9-4062-a1eb-32614c458a3b" as $entered { owner = A; zone = hand; }
+  card oracle "7d7cf15c-06b9-4062-a1eb-32614c458a3b" as $land_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $spell_white { owner = A; zone = hand; }
+  card oracle "7d7cf15c-06b9-4062-a1eb-32614c458a3b" as $land_blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_blue { owner = A; zone = hand; }
+  card oracle "7d7cf15c-06b9-4062-a1eb-32614c458a3b" as $land_black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_black { owner = A; zone = hand; }
+}
+
+actions {
+  A play $entered;
+  A cast $spell_white;
+  A cast $spell_blue;
+  A cast $spell_black;
+}

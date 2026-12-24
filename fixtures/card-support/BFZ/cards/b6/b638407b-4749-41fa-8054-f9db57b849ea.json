@@ -5,8 +5,14 @@
   "collector_numbers": [
     "149"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.BFZ.ondu-champion",
+    "set.BFZ.ondu-champion-ally"
+  ]
 }

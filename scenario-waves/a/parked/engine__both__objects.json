@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/objects",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/objects",
+   "kind": "engine",
+   "card": "0fbec99f-0e49-4211-a06e-edd783cf47da",
+   "name": "Sparkspitter",
+   "case": "set.FUT.sparkspitter-end",
+   "task": "A314",
+   "kit": "K08",
+   "catalog_hash": "1650caaad71568b3b50840d43e306c9a0d0efd7bdf418b8b3e576020356c6ee9",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "The Spark Elemental token must be sacrificed by its trigger at the beginning of the end step. No trigger goes on the stack in the end step and the token is still on the battlefield in the next upkeep.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1')), False)); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1')), False)); ",
+   "check_sha": "9356e59178df47eb",
+   "mtg_sha": "fff37254262d643f",
+   "state": "open"
+  }
+ ]
+}

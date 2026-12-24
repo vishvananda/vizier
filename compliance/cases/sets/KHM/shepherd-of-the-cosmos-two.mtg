@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.shepherd-of-the-cosmos-two";
+case = "A card with mana value 2 can be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Shepherd of the Cosmos"];
+covers = ["115.1", "202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "2c5aa155-646c-47f6-ba5c-6e1b41fd4bb2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $big { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $small;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.paid_properties.discard";
+case = "Mercurial Chemister deals damage equal to the discarded card’s mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "paid-properties", "persistence:paid-properties-discard"];
+covers = ["601.2h", "602.2b", "608.2h", "701.9a"];
+
+state {
+  card oracle "4243baf6-9ac2-4f87-988d-3ebf5e177f3b" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ac9116f-36bc-4d71-b696-d6ee064e1d58" as $paid { owner = A; zone = hand; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $source ability printed 2 targeting $target hold choosing { discard = $paid; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

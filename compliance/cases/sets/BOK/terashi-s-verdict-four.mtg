@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BOK.terashi-s-verdict-four";
+case = "Terashi's Verdict cannot target an attacking creature with power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Terashi's Verdict"];
+covers = ["508.1k", "115.1a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "28ea1f58-3310-4cf1-a834-40f2cc3b6898" as $card { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$giant, $air] at B hold;
+  A pass priority;
+  B cast $card targeting $air;
+}

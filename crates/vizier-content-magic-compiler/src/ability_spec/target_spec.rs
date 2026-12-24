@@ -46,6 +46,8 @@ pub enum TargetChooser {
     AbilityController,
     /// Repeat a controller-chosen group once for each opponent, bound to that player.
     AbilityControllerForEachOpponent,
+    /// The same for each player, the controller included.
+    AbilityControllerForEachPlayer,
     /// An opponent chooses the group; the ability controller chooses which
     /// opponent when more than one is available.
     OpponentChosenByAbilityController,
@@ -80,6 +82,7 @@ pub enum TargetSpecObjectRole {
 pub enum TargetSpecNumericValue {
     ManaValue,
     Power,
+    Toughness,
     Counter(crate::CounterKind),
 }
 
@@ -92,14 +95,151 @@ pub struct TargetSpecNumericComparison {
     pub operand: NumberExpr,
 }
 
+/// A value of the announcing ability that an input atom of a target's
+/// object predicate reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TargetSpecPredicateInput {
+    /// The source of the announcing ability, including its generation.
+    Source,
+    /// The object that the departed source became (rule 400.7).
+    SourceSuccessor,
+    Controller,
+    Subtype(String),
+    /// The X that the ability announces.
+    ChosenX,
+    /// The count that a read-only program of the source and the controller
+    /// leaves in a register.
+    Counted(Box<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>),
+    /// The player of the event that the trigger observed.
+    EventPlayer,
+    /// The amount of the event that the trigger observed. Only a count of
+    /// targets reads it.
+    EventAmount,
+    /// The defending player of the source's attack (rules 508.5 and
+    /// 508.5a). Without one, nothing is a legal target.
+    DefendingPlayer,
+    /// The player whose turn it is (rule 102.1).
+    ActivePlayer,
+    /// A number of the object of the event that the trigger observed, as it
+    /// is or was last known (rules 603.7c and 608.2h): the first object that
+    /// the ability stored.
+    EventObject(vizier_rules::ObjectNumber),
+}
+
+impl TargetSpecPredicate {
+    /// The read-only program that accepts a player, inside its wrappers.
+    pub(crate) fn player_program(&self) -> Option<&vizier_rules::Program> {
+        let mut predicate = self;
+        loop {
+            if let Self::UpToCount { inner, .. }
+            | Self::Related { inner, .. }
+            | Self::SameController(inner)
+            | Self::SameOwner(inner) = predicate
+            {
+                predicate = inner;
+            } else if let Self::PlayerHolding(program) = predicate {
+                return Some(program);
+            } else {
+                return None;
+            }
+        }
+    }
+
+    /// The read-only programs that the predicate states, in the order of the
+    /// catalog rows: its computed bounds, then its test of a player.
+    pub(crate) fn read_programs(&self) -> impl Iterator<Item = &vizier_rules::Program> {
+        self.computed_bounds()
+            .map(|value| &value.program)
+            .chain(self.player_program())
+    }
+
+    /// The computed bounds that the object predicate states, in order.
+    pub(crate) fn computed_bounds(
+        &self,
+    ) -> impl Iterator<Item = &vizier_content_magic::StaticContributionValue<vizier_rules::Program>>
+    {
+        let mut predicate = self;
+        let mut group_inputs = Vec::new();
+        loop {
+            match predicate {
+                Self::UpToCount { count, inner } => {
+                    group_inputs.push(count);
+                    predicate = inner;
+                }
+                Self::Related { relation, inner } => {
+                    group_inputs.extend(relation.input());
+                    predicate = inner;
+                }
+                Self::SameController(inner) | Self::SameOwner(inner) => predicate = inner,
+                _ => break,
+            }
+        }
+        let inputs = if let Self::ObjectMatching { inputs, .. }
+        | Self::SpellOrPermanentMatching { inputs, .. } = predicate
+        {
+            inputs.as_slice()
+        } else if let Self::StackObject {
+            matching: Some(matching),
+            ..
+        } = predicate
+        {
+            matching.inputs.as_slice()
+        } else {
+            &[]
+        };
+        group_inputs
+            .into_iter()
+            .chain(inputs)
+            .filter_map(|input| match input {
+                TargetSpecPredicateInput::Counted(value) => Some(value.as_ref()),
+                TargetSpecPredicateInput::Source
+                | TargetSpecPredicateInput::Controller
+                | TargetSpecPredicateInput::Subtype(_)
+                | TargetSpecPredicateInput::ChosenX
+                | TargetSpecPredicateInput::EventPlayer
+                | TargetSpecPredicateInput::SourceSuccessor
+                | TargetSpecPredicateInput::DefendingPlayer
+                | TargetSpecPredicateInput::ActivePlayer
+                | TargetSpecPredicateInput::EventObject(_)
+                | TargetSpecPredicateInput::EventAmount => None,
+            })
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TargetSpecPredicate {
     SameController(Box<TargetSpecPredicate>),
+    SameOwner(Box<TargetSpecPredicate>),
+    /// The chosen targets hold the relation.
+    Related {
+        relation: vizier_content_magic::TargetRelation<TargetSpecPredicateInput>,
+        inner: Box<TargetSpecPredicate>,
+    },
+    /// The group holds at most the number that `count` reads.
+    UpToCount {
+        count: TargetSpecPredicateInput,
+        inner: Box<TargetSpecPredicate>,
+    },
+    /// An object in a specified domain that satisfies the engine's predicate, lowered
+    /// from an Oracle object filter.
+    ObjectMatching {
+        domain: vizier_content_magic::TargetObjectDomain,
+        predicate: vizier_rules::ObjectPredicate,
+        inputs: Vec<TargetSpecPredicateInput>,
+    },
+    /// One target over a spell and a permanent, each with its own predicate.
+    SpellOrPermanentMatching {
+        spell: Box<vizier_rules::ObjectPredicate>,
+        permanent: Box<vizier_rules::ObjectPredicate>,
+        inputs: Vec<TargetSpecPredicateInput>,
+    },
     Any,
     Player,
     CreatureOrPlaneswalker,
     PlayerOrPlaneswalker,
     PlayerAttackedThisTurn,
+    /// A player whom the read-only program accepts.
+    PlayerHolding(Box<vizier_rules::Program>),
     OpponentPlayer,
     OpponentPlayerOrPlaneswalker,
     Spell,
@@ -122,6 +262,16 @@ pub enum TargetSpecPredicate {
         subtypes: Vec<String>,
     },
     ActivatedOrTriggeredAbility,
+    /// A spell or an ability on the stack; see [`crate::StackObjectTarget`].
+    StackObject {
+        kinds: vizier_content_magic::StackKinds,
+        spell_types: Vec<String>,
+        sole: Option<vizier_content_magic::SoleTarget>,
+        controller: Option<vizier_content_magic::StackController>,
+        source_types: Vec<String>,
+        /// What the shared object predicate says beyond the fields above.
+        matching: Option<Box<crate::ability_spec::SelectionPredicateSpec>>,
+    },
     ActivatedAbilityFromSourceTypes(Vec<PermanentType>),
     PermanentTypes(Vec<PermanentType>),
     Historic,
@@ -230,7 +380,7 @@ pub enum TargetSpecPredicate {
         types: Vec<PermanentType>,
         maximum: i64,
     },
-    SpellColor(ManaColor),
+    SpellColors(Vec<ManaColor>),
     SpellTargetingSource,
     SpellOrPermanent,
     SpellOrPermanentColor(ManaColor),
@@ -238,6 +388,7 @@ pub enum TargetSpecPredicate {
     SpellOrCreatureColor(ManaColor),
     /// A card in the controller's library with the source's mana value (CR 702.53).
     SourceControllerLibraryCardWithSourceManaValue,
+    SourceControllerLibraryCreatureCardWithSourceManaValue,
     SourceControllerGraveyardCreatureWithMutate,
     /// Named card types include nonpermanent types; lowers to the same zone-card predicate.
     SourceControllerZoneCardTypes {
@@ -290,4 +441,11 @@ pub enum TargetSpecPredicate {
     CapturedCombatDamageGraveyardSpell,
     CapturedDamageRecipientCreature,
     AnteCard,
+}
+
+impl TargetSpecPredicate {
+    #[must_use]
+    pub fn spell_color(color: ManaColor) -> Self {
+        Self::SpellColors(vec![color])
+    }
 }

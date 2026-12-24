@@ -15,7 +15,7 @@ state {
   card "Krosan Archer" as $flyer_archer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Krosan Archer" as $ground_archer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $discard { owner = B; zone = B.hand; }
-  mana B = { green: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

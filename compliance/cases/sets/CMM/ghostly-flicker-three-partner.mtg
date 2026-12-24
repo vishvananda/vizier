@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.ghostly-flicker-three-partner";
+case = "Ghostly Flicker takes exactly two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Ghostly Flicker"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ad0070db-6454-41cb-861f-8f5b8fc2a3b8" as $one { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A cast $one choosing { target_group 1 = [$x, $y]; };
+}

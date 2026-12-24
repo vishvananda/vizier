@@ -5,8 +5,17 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.events.targeted_by_your_own_spell"
+  ],
+  "set_cases": [
+    "set.LCC.departed-deckhand-bear-block",
+    "set.LCC.departed-deckhand-grant-lure",
+    "set.LCC.departed-deckhand-grant-lure-bear-both",
+    "set.LCC.departed-deckhand-spirit-block",
+    "set.LCC.departed-deckhand-target"
+  ]
 }

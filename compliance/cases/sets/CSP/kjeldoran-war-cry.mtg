@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CSP.kjeldoran-war-cry";
+case = "Kjeldoran War Cry gives its caster's creatures plus three with one more War Cry in each graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Kjeldoran War Cry"];
+covers = ["611.2c", "613.4c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e45a1626-d659-4eda-bc6b-bd8119ce7386" as $card { owner = A; zone = hand; }
+  card oracle "e45a1626-d659-4eda-bc6b-bd8119ce7386" as $mine { owner = A; zone = graveyard; }
+  card oracle "e45a1626-d659-4eda-bc6b-bd8119ce7386" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_operations.counter_to_exile";
+case = "A spell countered by Dissipate is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations", "persistence:object-operations-counter-to-exile"];
+covers = ["701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4b2e9aa9-6f91-41de-84b6-e9a89be06a53" as $counter { owner = B; zone = hand; }
+  mana A = { red: 1 };
+  mana B = { blue: 2, colorless: 1 };
+}
+
+actions {
+  A cast $shock targeting B hold;
+  checkpoint;
+  A pass priority;
+  B cast $counter targeting $shock;
+}

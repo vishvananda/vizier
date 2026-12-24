@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.relic-runner";
+case = "Relic Runner cannot be blocked after its controller casts an artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Relic Runner"];
+covers = ["509.1b", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69e4e5bf-f0e2-4ed1-8b17-c8c7a9381551" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

@@ -1,6 +1,8 @@
+use super::payment_sacrifices::offered_in_order;
 use super::{
     ActionStatus, ComplianceError, Driver, MagicCommand, MagicEngine, MagicOutcome,
-    ManaPaymentChoice, PlayerId, chosen_x, outcome_status, proto,
+    ManaPaymentChoice, OpenDecision, PlayerId, chosen_x, outcome_status, primitive_outcome, proto,
+    require_answer, waiting,
 };
 use vizier_core::CheckedI64;
 
@@ -50,8 +52,10 @@ impl Driver {
                 std::ops::ControlFlow::Continue(outcome) => outcome,
                 std::ops::ControlFlow::Break(status) => return Ok(status),
             };
-        if let MagicOutcome::SuspendedObjectGroup(choice) = outcome {
-            return self.defer_cast_group(choice, cast.hold, next);
+        if matches!(outcome, MagicOutcome::SuspendedObjectGroup(_)) {
+            self.settle_after_payment = !cast.hold;
+            require_answer(engine, next)?;
+            return Ok(ActionStatus::Suspended);
         }
         if let MagicOutcome::SuspendedVariables(decision) = outcome {
             let value = chosen_x(cast.choices.as_ref())?;
@@ -62,16 +66,17 @@ impl Driver {
             };
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
-        if let MagicOutcome::Suspended(decision) = outcome {
+        if let MagicOutcome::Suspended(decision) = &outcome {
             if decision.spell != object {
-                return self.defer_trigger_target(decision, next);
+                require_answer(engine, next)?;
+                return Ok(ActionStatus::Suspended);
             }
-            let command = self.target_command(engine, &decision, cast.choices.as_ref())?;
+            let command = self.target_command(engine, decision, cast.choices.as_ref())?;
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
         if let MagicOutcome::SuspendedPayment(payment) = outcome {
             if self.hands_over(engine, &payment, false) {
-                self.pending_payment = Some(payment);
+                self.keep_named_sacrifices(engine, &payment, cast.choices.as_ref())?;
                 self.settle_after_payment = !cast.hold;
                 return Ok(ActionStatus::Suspended);
             }
@@ -95,6 +100,43 @@ impl Driver {
                         },
                     },
                 )?;
+                // "Kicker {X}" announces X with the election (rule 601.2b).
+                // The cast names it, or the next action does.
+                if let MagicOutcome::SuspendedVariables(decision) = &outcome {
+                    if cast
+                        .choices
+                        .as_ref()
+                        .is_none_or(|choices| choices.variables.is_empty())
+                    {
+                        require_answer(engine, next)?;
+                        return Ok(ActionStatus::Suspended);
+                    }
+                    let value = chosen_x(cast.choices.as_ref())?;
+                    let Some(command) = decision.choose_x(CheckedI64::new(value)) else {
+                        return Ok(ActionStatus::Rejected(
+                            "chosen X is not payable for this spell".to_owned(),
+                        ));
+                    };
+                    outcome =
+                        self.submit(engine, Self::meta(engine, actor, command_id), command)?;
+                }
+                let MagicOutcome::SuspendedPayment(next) = outcome else {
+                    return outcome_status(&outcome);
+                };
+                payment = next;
+            }
+            if payment.second_kicker_available
+                && super::execute_cast_kicker::second(cast.choices.as_ref())
+            {
+                outcome = self.submit(
+                    engine,
+                    Self::meta(engine, actor, command_id),
+                    MagicCommand::ChoosePayment {
+                        decision_id: payment.id,
+                        decision_revision: payment.expected_revision,
+                        choice: ManaPaymentChoice::KickSecond,
+                    },
+                )?;
                 let MagicOutcome::SuspendedPayment(next) = outcome else {
                     return outcome_status(&outcome);
                 };
@@ -113,13 +155,12 @@ impl Driver {
                 .and_then(|choices| choices.payment.as_ref())
                 .map_or(&[][..], |payment| payment.sacrifices.as_slice())
             {
-                let object = self.object(engine, alias)?;
-                if !payment.sacrifices.contains(&object) {
-                    return Ok(ActionStatus::Rejected(
-                        "chosen object cannot pay the additional cost".to_owned(),
-                    ));
-                }
-                sacrifices.push(object);
+                sacrifices.push(self.object(engine, alias)?);
+            }
+            if !offered_in_order(engine, &payment, &sacrifices) {
+                return Ok(ActionStatus::Rejected(
+                    "chosen object cannot pay the additional cost".to_owned(),
+                ));
             }
             outcome = self.submit(
                 engine,
@@ -131,79 +172,73 @@ impl Driver {
                 },
             )?;
         }
-        if matches!(outcome, MagicOutcome::SuspendedModes(_)) {
-            return self.finish_payment_action(engine, outcome, !cast.hold, next);
+        if let MagicOutcome::SuspendedModes(decision) = &outcome {
+            if decision.player != actor {
+                // The payment that follows the answer settles this spell.
+                self.settle_after_payment = !cast.hold;
+            }
+            return self.finish_payment_action(engine, &outcome, !cast.hold, next);
         }
         if matches!(outcome, MagicOutcome::Committed(_))
-            && self.suspend_for_committed_target_choice(engine, next)?
+            && matches!(
+                engine.open_decision(),
+                Some(OpenDecision::Targets(_) | OpenDecision::ObjectChoice(_))
+            )
         {
-            return Ok(ActionStatus::Suspended);
+            return waiting(engine, &outcome, next);
         }
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && self.suspend_for_committed_object_choice(engine, next)?
-        {
-            return Ok(ActionStatus::Suspended);
+        match primitive_outcome(&outcome)? {
+            ActionStatus::Committed if !cast.hold => self.settle_cast(engine, next),
+            ActionStatus::Committed => waiting(engine, &outcome, next),
+            status @ ActionStatus::Suspended => {
+                require_answer(engine, next)?;
+                Ok(status)
+            }
+            status @ (ActionStatus::Cancelled | ActionStatus::Rejected(_)) => Ok(status),
         }
-        match outcome_status(&outcome)? {
-            ActionStatus::Committed if !cast.hold => {
-                self.settle_stack(engine)?;
-                if Self::requires_trigger_order_action(engine, next)? {
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_variables.is_some() {
-                    if !matches!(
-                        next,
-                        Some(
-                            proto::action::Kind::ChooseVariables(_)
-                                | proto::action::Kind::Choose(_)
-                                | proto::action::Kind::Runner(_)
-                        )
-                    ) {
-                        return Err(ComplianceError::invalid(
-                            "cast settlement suspended for variables with no following variable action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_payment.is_some() {
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_basic_land_type.is_some() || self.pending_text_word.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "cast settlement suspended for a word choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_modes.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "cast settlement suspended for a mode choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_replacement.is_some()
-                    || self.pending_damage_order.is_some()
-                    || self.pending_object_group.is_some()
-                    || self.pending_venture.is_some()
-                    || self.pending_proliferate.is_some()
-                    || self.pending_component.is_some()
-                    || self.pending_discard_placement.is_some()
-                {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "cast settlement suspended for a rules choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
+    }
+
+    /// Resolve the spell. A choice of the resolution itself leaves the cast
+    /// committed; every other open choice suspends it.
+    fn settle_cast(
+        &mut self,
+        engine: &mut MagicEngine,
+        next: Option<&proto::action::Kind>,
+    ) -> Result<ActionStatus, ComplianceError> {
+        self.settle_stack(engine)?;
+        match engine.open_decision() {
+            None
+            | Some(
+                OpenDecision::Targets(_)
+                | OpenDecision::ObjectChoice(_)
+                | OpenDecision::Value(_)
+                | OpenDecision::TapState(_)
+                | OpenDecision::ManaAbility(_),
+            ) => {
                 self.settle_open_combat(engine)?;
                 Ok(ActionStatus::Committed)
             }
-            ActionStatus::Committed => self.defer_pending_trigger_target(engine, next),
-            status => Ok(status),
+            Some(OpenDecision::TriggerOrder(_)) => {
+                Self::requires_trigger_order_action(engine, next)?;
+                Ok(ActionStatus::Suspended)
+            }
+            Some(
+                OpenDecision::Modes(_)
+                | OpenDecision::Variables(_)
+                | OpenDecision::ObjectGroup(_)
+                | OpenDecision::Payment(_)
+                | OpenDecision::BasicLandType(_)
+                | OpenDecision::TextWord(_)
+                | OpenDecision::DamageOrder(_)
+                | OpenDecision::Replacement(_)
+                | OpenDecision::Proliferate(_)
+                | OpenDecision::Venture(_)
+                | OpenDecision::Component(_)
+                | OpenDecision::DiscardPlacement(_),
+            ) => {
+                require_answer(engine, next)?;
+                Ok(ActionStatus::Suspended)
+            }
         }
     }
 }

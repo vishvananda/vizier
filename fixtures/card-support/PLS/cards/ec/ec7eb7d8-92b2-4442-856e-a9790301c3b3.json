@@ -6,7 +6,15 @@
     "125"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.PLS.silver-drake",
+    "set.PLS.silver-drake-blue",
+    "set.PLS.silver-drake-flying",
+    "set.PLS.silver-drake-nothing"
+  ]
 }

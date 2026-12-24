@@ -1,0 +1,11 @@
+legal;
+$card.controller = B;
+$card.zone = battlefield;
+$bears.controller = A;
+$a2.zone = A.hand;
+A.library.objects = [$a1, $a3];
+$b2.zone = B.hand;
+B.library.objects = [$b1, $b3];
+turn.active_player = B;
+turn.phase = precombat_main;
+stack.objects = [];

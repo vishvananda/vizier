@@ -6,8 +6,16 @@
     "122",
     "497"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.keyword_actions.blocked_by_effect"
+  ],
+  "set_cases": [
+    "set.CMM.stormsurge-kraken",
+    "set.CMM.stormsurge-kraken-alone",
+    "set.CMM.stormsurge-kraken-hexproof",
+    "set.CMM.stormsurge-kraken-target"
+  ]
 }

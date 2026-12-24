@@ -1,0 +1,16 @@
+legal;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black, green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Pest"];
+$created_token_1.controller = A;
+A.life = 19;
+B.life = 20;
+$top.zone = A.hand;
+$below.zone = A.library;
+A.cards_drawn = 1;
+$theirs.zone = exile;
+$theirs2.zone = exile;
+$mine.zone = A.graveyard;
+stack.objects = [];

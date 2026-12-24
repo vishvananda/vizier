@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.unchained-berserker-red-block";
+case = "A red creature can block Unchained Berserker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Unchained Berserker"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32e7befb-c083-4e17-aaeb-7247f317bbcf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$piker -> $card];
+}

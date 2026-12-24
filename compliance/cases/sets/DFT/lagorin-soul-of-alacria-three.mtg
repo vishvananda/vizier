@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.lagorin-soul-of-alacria-three";
+case = "Up to two Mounts or Vehicles are targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Lagorin, Soul of Alacria"];
+covers = ["115.1d", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f7b6f5d4-b122-4ab4-a2c2-449ac781359a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mount2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $bear; };
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$mount, $boat, $mount2];
+}

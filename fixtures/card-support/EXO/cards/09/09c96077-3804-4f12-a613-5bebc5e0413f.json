@@ -5,8 +5,17 @@
   "collector_numbers": [
     "139"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.EXO.sphere-of-resistance",
+    "set.EXO.sphere-of-resistance-opponent",
+    "set.EXO.sphere-of-resistance-opponent-partner",
+    "set.EXO.sphere-of-resistance-short",
+    "set.EXO.sphere-of-resistance-short-partner"
+  ]
 }

@@ -34,13 +34,20 @@ pub(super) fn lower_condition(
     condition: &EffectCondition,
     negated: bool,
 ) -> Option<crate::PermanentSetCondition> {
-    matches!(condition, EffectCondition::SourceControllerHandEmpty).then_some(
-        crate::PermanentSetCondition {
-            quantifier: crate::PermanentSetQuantifier::SourceControllerHandEmpty,
-            predicate: crate::PermanentSetPredicate::default(),
-            negated,
-        },
-    )
+    let quantifier = match condition {
+        EffectCondition::SourceControllerHandEmpty => {
+            crate::PermanentSetQuantifier::SourceControllerHandEmpty
+        }
+        EffectCondition::SourceControllerHandSizeAtLeast(minimum) if *minimum > 0 => {
+            crate::PermanentSetQuantifier::SourceControllerHandSizeAtLeast(*minimum)
+        }
+        _ => return None,
+    };
+    Some(crate::PermanentSetCondition {
+        quantifier,
+        predicate: crate::PermanentSetPredicate::default(),
+        negated,
+    })
 }
 
 pub(super) fn guard_operations(

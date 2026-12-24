@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.glister-bairn-self";
+case = "Glister Bairn cannot be the target of its own ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Glister Bairn"];
+covers = ["115.1d", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6a7229a8-1634-4278-ab50-0ec2b51edac1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $wk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+}

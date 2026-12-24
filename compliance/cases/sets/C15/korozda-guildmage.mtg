@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C15.korozda-guildmage";
+case = "Korozda Guildmage pumps a creature that an artifact creature blocks and sacrifices a toughness three creature for three Saprolings";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Korozda Guildmage"];
+covers = ["702.13b", "602.2b", "701.21a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b209b4ae-ceba-4a98-b307-222d3c78f8a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wood { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $tang { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bear;
+  A activate $card ability printed 2 choosing { sacrifice = $wood; };
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$tang -> $bear];
+  A pass priority;
+  B pass priority;
+}

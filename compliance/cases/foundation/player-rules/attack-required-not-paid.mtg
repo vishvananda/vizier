@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.player_rules.attack_required_not_paid";
+case = "Alluring Siren does not make a player pay a cost to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "persistence:player-rules-attack-required-not-paid"];
+covers = ["508.1d", "508.1g"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "5f358544-7319-4f8e-9d60-a410c4feb774" as $siren { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { controlled_since = before_current_turn; owner = B; controller = B; zone = battlefield; }
+  card oracle "5a81755f-bc44-47ac-8039-8847a5e37922" as $brainwash { owner = B; zone = hand; }
+  mana B = { white: 1, colorless: 3 };
+}
+
+actions {
+  B cast $brainwash targeting $bears;
+  B pass priority;
+  A activate $siren ability printed 1 targeting $bears;
+  B attack [] at A hold;
+  checkpoint;
+  B pass priority;
+}

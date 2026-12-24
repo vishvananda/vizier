@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_looks.zero";
+case = "Machinate looks at nothing when only the opponent controls an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-zone", "boundary:recipient-root-order", "persistence:library-looks-zero"];
+covers = ["608.2h", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "545399a0-f1f5-40bc-bd40-038946df8ad7" as $spell { owner = A; zone = A.hand; }
+  card oracle "16e555f2-5aa8-4100-a036-eed48db0e84a" as $opposing { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $lower;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $upper;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.sage-of-the-unknowable";
+case = "Two Sages pay for a colorless artifact spell and for an equip ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Sage of the Unknowable"];
+covers = ["106.6", "605.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "359a570e-92a7-4954-9a05-89cc75df57e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "359a570e-92a7-4954-9a05-89cc75df57e7" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sword;
+  A activate $sword ability printed 2 targeting $card;
+}

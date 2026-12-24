@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TDC.shattered-landscape";
+case = "Shattered Landscape cycles for its three colors, fetches each of its three basic land types tapped and no other card, and pays a colorless cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Shattered Landscape"];
+covers = ["602.2b", "605.1a", "701.23a", "701.24a", "702.29a", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, black: 1, blue: 1 };
+  mana B = {};
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $colorless { owner = A; controller = A; zone = battlefield; }
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $fourth { owner = A; controller = A; zone = battlefield; }
+  card oracle "7fbad3f2-66f6-4e3a-b9e0-1ddbcd94d42a" as $cycled { owner = A; zone = hand; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wrong; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A activate $cycled ability printed 3;
+  A activate $first ability printed 2;
+  A choose for $first choice 0 = $mountain;
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = $plains;
+  A activate $third ability printed 2;
+  A choose for $third choice 0 = $swamp;
+  A activate $fourth ability printed 2;
+  A cast $spell targeting $bear;
+}

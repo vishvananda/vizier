@@ -57,6 +57,7 @@ pub(in crate::game) fn assert_global_entry_tap_matches_both_controllers_and_only
         .expect("artifact values"),
         copied_from: ObjectReference::Live(artifact),
         established_at: engine.state.next_timestamp,
+        beneath: Vec::new(),
     };
     assert!(
         query

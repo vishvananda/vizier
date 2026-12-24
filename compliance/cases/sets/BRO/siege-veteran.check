@@ -1,0 +1,11 @@
+legal;
+$bear.counter["+1/+1"] = 1;
+$bear.power = 3;
+$envoy.zone = A.graveyard;
+$card.zone = A.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+battlefield.objects = [$bear, $m1, $m2, $created_token_1];

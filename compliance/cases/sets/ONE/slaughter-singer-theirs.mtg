@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ONE.slaughter-singer-theirs";
+case = "A toxic creature of the opponent gets nothing from Slaughter Singer when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Slaughter Singer"];
+covers = ["702.164c", "603.2", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c832491-6b78-49c6-baf2-63f17847f5f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A attack [$card, $ally] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$theirs] at A;
+}

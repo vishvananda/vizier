@@ -7,7 +7,10 @@ defaults = isolated_action_v3;
 tags = ["foundation:7", "meld", "persistence:layout-meld-departure-history", "boundary:recipient-root-order"];
 covers = ["701.42"];
 state {
-  mana A = { colorless: 2, black: 2 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card oracle "26a623a1-60c9-47e3-af96-616e29551865" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

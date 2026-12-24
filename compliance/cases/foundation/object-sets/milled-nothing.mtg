@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.object_sets.milled_nothing";
+case = "Heed the Mists with an empty library mills nothing and draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-sets", "persistence:object-sets-milled-nothing"];
+covers = ["608.2h", "701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "49330aaf-c005-4e07-ae3a-2579bea3c326" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

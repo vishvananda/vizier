@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LRW.battlewand-oak";
+case = "Battlewand Oak gets two and two for its controller's Treefolk spell, and nothing for a Mountain or a spell that is no Treefolk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Battlewand Oak"];
+covers = ["603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "98d3d1f1-ac72-4b1e-87da-b4c1e4f03d08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $tree { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+A play $mtn;
+A cast $tree;
+A cast $m;
+}

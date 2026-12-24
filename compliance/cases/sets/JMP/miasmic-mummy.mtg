@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JMP.miasmic-mummy";
+case = "Miasmic Mummy makes each player discard one card of their choice when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Miasmic Mummy"];
+covers = ["603.6a", "101.4", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b5b049d4-242a-48ec-85d1-1ef66c8cfa4c" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a1];
+  B choose for $card choice 0 = [$b1];
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOR.brighthearth-banneret";
+case = "Banneret reduces a Warrior spell and an Elemental spell by one and not a Giant spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Brighthearth Banneret"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "04120095-74a5-4284-bfba-aeb0b509dc84" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; zone = hand; }
+  card oracle "3912d21e-1ebc-4a81-9dc9-f404248d564a" as $elem { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l9 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $warrior;
+  A cast $elem;
+  A cast $giant;
+}

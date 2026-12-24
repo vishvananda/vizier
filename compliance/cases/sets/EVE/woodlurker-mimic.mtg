@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.EVE.woodlurker-mimic";
+case = "A black and green spell makes Woodlurker Mimic base 4/5 with wither for that turn only and mono spells do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Woodlurker Mimic"];
+covers = ["603.2", "613.4b", "702.80a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 3 };
+  mana B = { red: 2 };
+  card oracle "5f4ddd52-4940-4557-8531-40c66857d4cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4704ce78-b287-4038-abdd-ddb20116874d" as $gold { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock0 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib1; }
+}
+
+actions {
+  A cast $gold;
+  A pass priority;
+  B cast $bshock0 targeting $card;
+  A pass priority;
+  B cast $bshock1 targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ritual;
+  A cast $bear;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+}

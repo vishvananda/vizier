@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FDN.crash-through";
+case = "Crash Through gives trample to the creature its caster has, not to one taken from the opponent afterwards, and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Crash Through"];
+covers = ["702.19b", "611.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "41c15160-ee8c-42e3-bc6c-593b8c8ae335" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $thief { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $taken { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A activate $thief ability printed 2 targeting $taken;
+  A attack [$mine, $taken] at B hold;
+  A pass priority; B pass priority;
+  B block [$first -> $mine, $other -> $taken];
+  A pass priority; B pass priority;
+  A assign combat_damage from $mine = [$first: 2, B: 4];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZNR.swarm-shambler-tapped";
+case = "Swarm Shambler is tapped by its counter ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Swarm Shambler"];
+covers = ["602.1a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "f46c72b8-e2e8-42e6-a2e7-ffa5810a9bf3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "20"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.ALL.unlikely-alliance",
+    "set.ALL.unlikely-alliance-attacking",
+    "set.ALL.unlikely-alliance-attacking-partner",
+    "set.ALL.unlikely-alliance-blocking",
+    "set.ALL.unlikely-alliance-blocking-partner"
+  ]
 }

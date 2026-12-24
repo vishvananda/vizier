@@ -1,29 +1,5 @@
 //! Oracle recognition of the reversible Aura form, independent of card identity.
-use crate::{AbilityAst, ActivationSpec, AdditionalCostSpec, EffectSpec, ManaKind, PermanentType};
-
-pub(crate) fn form(
-    activation: ActivationSpec,
-    additional_costs: Vec<AdditionalCostSpec>,
-    end_cost: ManaKind,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            mode_choice: None,
-            targets: vec![crate::ability_spec::one(
-                crate::TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-            )],
-            effects: vec![EffectSpec::ReversibleAuraForm {
-                end_cost,
-                enchant_ability_ordinal: 0,
-            }],
-            duration: None,
-        },
-        "activated.become_aura_until_paid",
-        "attachment.become_aura_until_paid",
-    )
-}
+use crate::{AbilityAst, EffectSpec, PermanentType};
 
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     let [

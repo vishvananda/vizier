@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.mana3.axebane_more_than_defenders";
+case = "Axebane Guardian cannot add more mana than its defenders";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["605.3b", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "060e0378-e335-4b3d-82aa-ae36639339f6" as $guardian { owner = A; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $guardian ability printed 2 producing green white;
+}

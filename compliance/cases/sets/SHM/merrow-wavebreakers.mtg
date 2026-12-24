@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SHM.merrow-wavebreakers";
+case = "Merrow Wavebreakers untaps as a cost, gains flying and attacks past a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Merrow Wavebreakers"];
+covers = ["107.6", "602.2b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f6c325e8-b9bd-44ab-9370-196a40c71e1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

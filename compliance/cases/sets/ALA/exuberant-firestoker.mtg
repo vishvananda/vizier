@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALA.exuberant-firestoker";
+case = "With a creature of power five the Firestoker deals two damage to a player at the end step, after its mana paid for Sol Ring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Exuberant Firestoker"];
+covers = ["603.2", "603.4", "120.3a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "f8c0c555-c750-4842-8924-d634206bbb81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ring;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.scenario_faults3.token_opponent_enters_tapped";
+case = "Imposing Sovereign makes an opponent's creature tokens enter tapped, and not the tokens of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "create-token", "enters-tapped"];
+covers = ["111.1", "111.2", "614.1d", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4bba3663-7f3c-4589-88aa-cf0bfe36b171" as $sovereign { owner = B; controller = B; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+}

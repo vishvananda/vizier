@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MID.angelfire-ignition";
+case = "Angelfire Ignition from hand and by flashback gives counters and five keywords to each target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Angelfire Ignition"];
+covers = ["702.34a", "702.19b", "702.15b", "702.20b", "702.12b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "29e1c6e3-d76e-4388-b4e9-f732fdec4338" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $card targeting $cadet;
+  A attack [$bear, $cadet] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$chump -> $bear, $big -> $cadet];
+  A assign combat_damage from $bear = [$chump: 2, B: 2];
+}

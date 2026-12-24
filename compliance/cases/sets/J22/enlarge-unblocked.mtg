@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J22.enlarge-unblocked";
+case = "Enlarge makes a block of the creature required, so no block is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Enlarge"];
+covers = ["509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "405cd74a-6b44-4a80-b53c-ff1406d8ff45" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

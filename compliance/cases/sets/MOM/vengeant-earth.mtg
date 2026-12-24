@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.vengeant-earth";
+case = "A land played this turn becomes a hasty 4/4 Elemental that attacks and is blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Vengeant Earth"];
+covers = ["611.2a", "613.1d", "702.10b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "237b8528-a199-45f4-8efc-96d67119f738" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $earth { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $earth;
+  A cast $card targeting $earth;
+  A attack [$earth] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $earth];
+}

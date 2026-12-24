@@ -79,8 +79,8 @@ fn instruction(cursor: &InFlightAction) -> Option<DiscardInstruction> {
         EvaluationRequest::Draw(_)
         | EvaluationRequest::ConniveCounter(_)
         | EvaluationRequest::SourceChoice(_)
-        | EvaluationRequest::LearnLesson(_)
-        | EvaluationRequest::Waterbend(_)
+        | EvaluationRequest::OutsideCard(_)
+        | EvaluationRequest::ManaPayment(_)
         | EvaluationRequest::CounterPayment(_)
         | EvaluationRequest::AttackingCopies(_)
         | EvaluationRequest::ValueChoice(_)
@@ -105,6 +105,7 @@ fn instruction(cursor: &InFlightAction) -> Option<DiscardInstruction> {
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)
         | EvaluationRequest::SimultaneousSacrifice(_)
+        | EvaluationRequest::PlayersObjectSelection(_)
         | EvaluationRequest::PhaseOutSubset(_)
         | EvaluationRequest::MiracleReveal { .. }
         | EvaluationRequest::PerformBlight(_)
@@ -440,6 +441,9 @@ pub(in crate::game) fn resume_placement(
     {
         return Some(faulted(EngineFault::InvalidInFlightChoices));
     }
+    if evaluation.awaits_discard_placement {
+        return Some(run(engine, meta, object, evaluation, None));
+    }
     if super::shuffle_hands::discard_bonus(engine, &evaluation).is_some() {
         return Some(run(
             engine,
@@ -515,5 +519,9 @@ pub(super) fn valid_spell_placement_cursor(
         cards,
         crate::SemanticDiscardPlacementOrigin::EvaluatedDiscard,
     )
-    .is_ok_and(|expected| cursor.evaluation.as_ref() == Some(&expected))
+    .is_ok_and(|expected| {
+        cursor.evaluation.as_ref().is_some_and(|evaluation| {
+            super::same_held_discard_point(engine, object, &expected, evaluation)
+        })
+    })
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LGN.unstable-hulk-stats";
+case = "Unstable Hulk turned face up is an eight by eight creature this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Unstable Hulk"];
+covers = ["702.37e", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "8d01c85c-5f83-4514-b81c-4165051d5722" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ZNC.military-intelligence";
+case = "An attack with one creature draws nothing, and on the next turn an attack with two creatures draws exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNC", "Military Intelligence"];
+covers = ["508.1m", "603.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "464bfcdb-a82b-4573-92a4-c5e463724fbe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d3; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d1; }
+}
+
+actions {
+  A attack [$x] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$x, $y] at B;
+}

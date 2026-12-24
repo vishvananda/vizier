@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.object_moments.two_blockers_shrink_attacker";
+case = "Rampaging Cyclops deals two damage when two creatures block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "object-moments", "persistence:object-moments-two-blockers-shrink-attacker"];
+covers = ["510.1c", "613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cee8ad22-12a7-4da6-a7d9-e205ada16489" as $cyclops { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$cyclops] at B hold;
+  checkpoint;
+  B block [$one -> $cyclops, $two -> $cyclops];
+  A assign combat_damage from $cyclops = [$one: 2, $two: 0];
+}

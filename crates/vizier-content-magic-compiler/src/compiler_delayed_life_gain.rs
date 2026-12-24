@@ -5,29 +5,7 @@ use vizier_rules::{
     Operation, Program, ProgramKind, QueryKind, Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, ActivationSpec, EffectDuration, EffectRecipient, EffectSpec, ObjectNumericValue,
-    TargetSpecPredicate,
-};
-
-pub(crate) fn activate(
-    activation: ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    target: TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: vec![crate::ability_spec::one(target)],
-            mode_choice: None,
-            effects: delayed_effects(),
-            duration: Some(EffectDuration::UntilEndOfTurn),
-        },
-        "activated.delayed_target_life_gain",
-        "combat.delayed_target_attacker_life_gain",
-    )
-}
+use crate::{EffectDuration, EffectRecipient, EffectSpec, ObjectNumericValue};
 
 pub(super) fn delayed_effects() -> Vec<EffectSpec> {
     vec![

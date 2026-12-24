@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MMQ.reverent-mantra";
+case = "Reverent Mantra, paid with a white card, gives all creatures protection from white and their white Auras fall off";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Reverent Mantra"];
+covers = ["118.9", "702.16c", "704.5m", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "b4f7b1eb-6cd4-40f9-b259-3c39291edf27" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $pale { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $leaf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $h1 targeting $mine;
+  A cast $h2 targeting $theirs;
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $pale; };
+  A choose for $card choice 0 = 1;
+}

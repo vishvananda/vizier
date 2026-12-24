@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.trial-of-strength-aura";
+case = "The Trial creates a 4/2 green Beast and stays when an Aura that is no Cartouche enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Trial of Strength"];
+covers = ["603.2", "205.3h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, white: 1 }; mana B = {  };
+  card oracle "b272cb56-dcba-479e-9fba-5b31e616a95f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $aura targeting $mine;
+}

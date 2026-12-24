@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.life_amount.zero";
+case = "A zero life gain raises no Sanguine Bond target decision";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-amount"];
+covers = ["119.3", "603.2", "603.3", "119.9"];
+
+state {
+  card oracle "73089a39-a2f6-4aa2-a058-e6551475153d" as $source { owner = A; zone = battlefield; }
+  card oracle "9eb2912d-2130-49f2-9529-b58fa5a97a15" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $spell choosing { variable x = 0; target_group 1 = [A]; };
+}

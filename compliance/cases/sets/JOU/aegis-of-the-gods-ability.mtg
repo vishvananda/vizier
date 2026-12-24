@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JOU.aegis-of-the-gods-ability";
+case = "The opponent cannot target you with an ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Aegis of the Gods"];
+covers = ["702.11c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5bfc1b9-a55d-4608-a6f7-bb62cb8dc3c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B activate $goblet ability printed 1 targeting A;
+}

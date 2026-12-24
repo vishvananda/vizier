@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.DMC.greensleeves-maro-sorcerer";
+case = "A's land makes one 3/3 green Badger and Greensleeves is as large as A's lands; a nonland artifact and B's land make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Greensleeves, Maro-Sorcerer"];
+covers = ["604.3", "613.4a", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ac2d483-2d2a-4912-8db4-04a5a2080831" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alnd { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blnd { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+}
+
+actions {
+  B play $blnd;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $alnd;
+  A pass priority;
+  B pass priority;
+  A cast $orni;
+}

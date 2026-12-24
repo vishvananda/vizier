@@ -3,6 +3,35 @@ use crate::{CatalogError, DefinitionCatalog, SemanticRegistries, SemanticRegistr
 use vizier_core::DenseId;
 
 impl<K> SemanticRegistry<K> {
+    /// A registry that holds each name at its position, as a ledger states it.
+    /// # Errors
+    /// Refuses a repeated name or exhausted IDs.
+    #[doc(hidden)]
+    pub fn from_ordered_names(names: &[String]) -> Result<Self, CatalogError> {
+        let mut entries = Vec::with_capacity(names.len());
+        let mut by_external_id = std::collections::BTreeMap::new();
+        for (index, name) in names.iter().enumerate() {
+            let index = u32::try_from(index).map_err(|_| CatalogError::Capacity)?;
+            if by_external_id
+                .insert(name.clone(), DenseId::from_index(index))
+                .is_some()
+            {
+                return Err(CatalogError::InvalidReference);
+            }
+            entries.push(crate::model::RegistryEntry {
+                external_id: name.clone(),
+                schema_version: 1,
+            });
+        }
+        Ok(Self {
+            storage: std::sync::Arc::new(crate::registry_storage::RegistryStorage::new(
+                entries,
+                by_external_id,
+            )),
+            marker: std::marker::PhantomData,
+        })
+    }
+
     /// Build the ruleset vocabulary while preserving an optional parent's IDs.
     /// Unchanged entries retain their immutable storage and derived lookups.
     /// # Errors

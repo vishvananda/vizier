@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M11.magma-phoenix-ground";
+case = "A creature without flying or reach cannot block the flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Magma Phoenix"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c6edb99-2625-4d80-a2e8-1b6039c0a960" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g -> $card];
+}

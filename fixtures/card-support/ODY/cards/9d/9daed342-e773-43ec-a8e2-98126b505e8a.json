@@ -5,8 +5,14 @@
   "collector_numbers": [
     "263"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.keyword_actions.blocked_by_effect"
+  ],
+  "set_cases": [
+    "set.ODY.rabid-elephant",
+    "set.ODY.rabid-elephant-ends"
+  ]
 }

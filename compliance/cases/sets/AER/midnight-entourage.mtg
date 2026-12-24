@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.AER.midnight-entourage";
+case = "Other Aetherborn you control are bigger, and only the death of your own Aetherborn draws a card and costs one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Midnight Entourage"];
+covers = ["613.4c", "700.4", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "02d6b7f6-1fe0-4a93-8385-69ab160ab732" as $card { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $d2;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $d1;
+  }
+  card oracle "fb9af562-7384-4575-93bb-34f1ada23735" as $strangler_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "fb9af562-7384-4575-93bb-34f1ada23735" as $strangler_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other_bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "9c5f130d-5972-449e-83db-41fb8cf76004" as $theirs_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "9c5f130d-5972-449e-83db-41fb8cf76004" as $theirs_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder_1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder_2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder_3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder_1 targeting $theirs_1;
+  A cast $murder_2 targeting $bear;
+  A cast $murder_3 targeting $strangler_1;
+}

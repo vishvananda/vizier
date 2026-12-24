@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RTR.treasured-find";
+case = "Treasured Find returns a land card from the own graveyard and exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Treasured Find"];
+covers = ["400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "e99d6c5c-b029-4cd1-bd7a-6f8ea91eb4a7" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $g1;
+}

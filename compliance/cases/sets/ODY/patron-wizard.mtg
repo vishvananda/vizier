@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ODY.patron-wizard";
+case = "Patron Wizard taps a Wizard to counter a spell unless its controller pays one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Patron Wizard"];
+covers = ["602.2a", "118.12a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "2d70b4fe-7aaf-4ffd-920c-023b44707e1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $b1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $b1 choosing { sacrifice = $card; };
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $b2 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $b2 choosing { sacrifice = $wiz; };
+  B payment cancel;
+}

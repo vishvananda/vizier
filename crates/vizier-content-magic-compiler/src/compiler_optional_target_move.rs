@@ -6,7 +6,7 @@ use vizier_rules::{
     QueryKind, RegionKind, Register, ValueType,
 };
 
-pub(super) fn lower(destination: ZoneMoveDestination) -> Option<Program> {
+pub(crate) fn lower(destination: ZoneMoveDestination) -> Option<Program> {
     if !matches!(
         destination,
         ZoneMoveDestination::OwnerHand | ZoneMoveDestination::SourceControllerBattlefield

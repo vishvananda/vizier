@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRF.grim-contest";
+case = "Grim Contest makes the two chosen creatures deal damage equal to their toughness to each other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Grim Contest"];
+covers = ["601.2c", "120.1", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "3b78f940-f840-4d4d-a09b-147202963367" as $card { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+}

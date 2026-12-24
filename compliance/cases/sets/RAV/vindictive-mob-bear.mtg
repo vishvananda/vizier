@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RAV.vindictive-mob-bear";
+case = "A Bear can block Vindictive Mob";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Vindictive Mob"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af55096c-af6b-479f-8257-144e596e89d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0cebb09-d10d-4b70-96be-82df0e5d52d3" as $sap { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

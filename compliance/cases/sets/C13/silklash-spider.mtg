@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C13.silklash-spider";
+case = "Silklash Spider pays X of three and deals three damage to each creature with flying of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Silklash Spider"];
+covers = ["602.2b", "107.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2d0c73da-ed8c-44fc-abd9-7c344b1f890d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3; };
+}

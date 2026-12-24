@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.cunning-survivor-blocked";
+case = "After a discard Cunning Survivor cannot be blocked this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Cunning Survivor"];
+covers = ["509.1b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6dfac7c-72ed-4db8-97b0-371ed9108b00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $x; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+}

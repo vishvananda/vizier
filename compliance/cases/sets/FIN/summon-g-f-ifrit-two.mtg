@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FIN.summon-g-f-ifrit-two";
+case = "Chapter II discards one card and draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: G.F. Ifrit"];
+covers = ["714.3b", "118.12"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96d1bfc1-b80f-466f-b07d-df1ab361e8e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $x;
+}

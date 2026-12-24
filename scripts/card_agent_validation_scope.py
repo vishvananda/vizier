@@ -35,6 +35,7 @@ TRUSTED_INPUTS = (
     'scripts/release_binding.py',
     'scripts/card_agent_git_objects.py',
     'scripts/card_agent_integrator_narrow_reuse.py',   # which narrow passes a gate stage may stand on
+    'scripts/supported_pack.py',                       # which pack the gate's stages read
 )
 # What `verify.reused_result` adds to a stage's configuration when a narrow pass stood in for its run.
 REUSE_CLAIM = ('reused_from_commit', 'narrow_stage', 'reuse_evidence')

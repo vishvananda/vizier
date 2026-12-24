@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.venom-evil-unleashed";
+case = "Venom in the graveyard gives a creature two counters and deathtouch, and Venom on the battlefield has deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Venom, Evil Unleashed"];
+covers = ["602.2b", "702.2b", "704.5h", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6731d861-cc52-4a2e-8c33-154681fd50e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6731d861-cc52-4a2e-8c33-154681fd50e4" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $dead ability printed 2 targeting $target;
+  A attack [$card, $target] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card, $c2 -> $target];
+}

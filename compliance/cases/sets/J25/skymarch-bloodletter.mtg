@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.skymarch-bloodletter";
+case = "When Skymarch Bloodletter enters, the target opponent loses 1 life and its controller gains 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Skymarch Bloodletter"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "41684707-5118-45cf-892d-46b66045d026" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

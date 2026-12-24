@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.object_moments.equal_arrival_does_not_trigger";
+case = "Pelt Collector does not trigger for a creature with equal power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-moments", "persistence:object-moments-equal-arrival-does-not-trigger"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2348f3d4-02cc-4611-a7e0-b77604d5f2e8" as $pelt { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $arrival { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $arrival hold;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

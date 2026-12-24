@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.JOU.mogis-s-warhound-bestow-idle";
+case = "The host of a bestowed Mogis's Warhound may not stay back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Mogis's Warhound"];
+covers = ["702.103b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "bb87917f-33fb-4024-9317-0992c2f8f55e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A attack [] at B hold;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.yarok-s-fenlurker";
+case = "Yarok's Fenlurker makes only the opponent exile a chosen card and then gets +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Yarok's Fenlurker"];
+covers = ["603.6a", "608.2c", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "6bb60f1f-9295-41ce-bdcd-3fe67f8e175c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$gone];
+  A activate $card ability printed 2;
+}

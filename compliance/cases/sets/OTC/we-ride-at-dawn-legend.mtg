@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.we-ride-at-dawn-legend";
+case = "A legendary creature spell of the same cost is paid with one land and one convoking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "We Ride at Dawn"];
+covers = ["702.51a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5675ac63-b69b-41b9-a7ed-4085a4e431b2" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A cast $spell;
+}

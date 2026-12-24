@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ACR.layla-hassan";
+case = "Layla Hassan returns a Saga card as it enters, and two Assassins that deal combat damage return one legendary card only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Layla Hassan"];
+covers = ["603.2c", "603.6a", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e27feb69-3120-4e8d-8ee6-0f87b58e2ae3" as $card { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $widow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8481d91e-0242-4edc-8f4a-ffa47cf2e097" as $sting { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea58fb10-3d70-4c25-b317-615dfb20a48d" as $saga { owner = A; zone = A.graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $tooth { owner = A; zone = A.graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $kept { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $saga;
+  A pass priority;
+  B pass priority;
+  A attack [$widow, $sting] at B;
+  A choose for $card choice 0 = $tooth;
+  A pass priority;
+  B pass priority;
+}

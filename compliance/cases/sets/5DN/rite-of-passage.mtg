@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.5DN.rite-of-passage";
+case = "Rite of Passage puts one counter on an own creature that is dealt damage and none on a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Rite of Passage"];
+covers = ["120.3e", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "4b8d7d30-a97f-4169-a860-02783ca622ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $first { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $mine;
+  A cast $second targeting $theirs;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BFZ.eyeless-watcher";
+case = "Eyeless Watcher is colorless and makes two Scions, one of which is sacrificed for the mana of a second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Eyeless Watcher"];
+covers = ["702.114a", "603.6a", "111.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ba047b0b-d451-4566-8656-00b00611de8c" as $card { owner = A; zone = hand; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $wall;
+}

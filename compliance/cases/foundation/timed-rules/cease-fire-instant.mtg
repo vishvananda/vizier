@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.timed_rules.cease_fire_instant";
+case = "The target of Cease-Fire can cast a spell that is not a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-cease-fire-instant"];
+covers = ["601.3", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "9e48eb8e-ec62-4d73-ac80-31e6fe74ec31" as $cease { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $cease targeting B;
+  checkpoint;
+  B cast $shock targeting A;
+}

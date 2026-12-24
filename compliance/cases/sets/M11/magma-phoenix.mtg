@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M11.magma-phoenix";
+case = "The dying Phoenix deals three damage to each creature and player and later returns from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Magma Phoenix"];
+covers = ["603.6c", "120.3a", "120.3e", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "9c6edb99-2625-4d80-a2e8-1b6039c0a960" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+  A activate $card ability printed 3;
+}

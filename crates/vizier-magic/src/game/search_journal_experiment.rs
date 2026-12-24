@@ -122,7 +122,9 @@ struct Metadata {
     boundary_work: Option<BoundaryWork>,
     work_budget: u32,
     assumed_unbounded_mana: BTreeMap<PlayerId, ManaLoopAssumption>,
+    resolution_progress: Option<super::resolution_evaluation::ResolutionRecord>,
     cost_query_regions: Option<Arc<super::cost_query_regions::CostQueryRegions>>,
+    count_order: Vec<vizier_core::ObjectId>,
 }
 
 impl Metadata {
@@ -145,7 +147,9 @@ impl Metadata {
             boundary_work,
             work_budget,
             assumed_unbounded_mana,
+            resolution_progress,
             cost_query_regions,
+            count_order,
         } = engine;
         Self {
             idempotency: idempotency.clone(),
@@ -156,7 +160,9 @@ impl Metadata {
             boundary_work: boundary_work.clone(),
             work_budget: *work_budget,
             assumed_unbounded_mana: assumed_unbounded_mana.clone(),
+            resolution_progress: resolution_progress.clone(),
             cost_query_regions: cost_query_regions.clone(),
+            count_order: count_order.clone(),
         }
     }
 
@@ -178,6 +184,11 @@ impl Metadata {
             &mut self.assumed_unbounded_mana,
             &mut engine.assumed_unbounded_mana,
         );
+        std::mem::swap(
+            &mut self.resolution_progress,
+            &mut engine.resolution_progress,
+        );
         std::mem::swap(&mut self.cost_query_regions, &mut engine.cost_query_regions);
+        std::mem::swap(&mut self.count_order, &mut engine.count_order);
     }
 }

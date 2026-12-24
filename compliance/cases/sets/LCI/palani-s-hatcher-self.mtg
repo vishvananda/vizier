@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCI.palani-s-hatcher-self";
+case = "Palani's Hatcher gives itself no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Palani's Hatcher"];
+covers = ["302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ce6b6869-e4d7-4156-b66d-57fc224e4b20" as $card { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $raptor;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$created_token_1];
+  A attack [$card] at B;
+}

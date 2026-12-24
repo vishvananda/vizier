@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMC.oketra-s-monument";
+case = "Oketra's Monument makes a white creature spell one cheaper and gives a Warrior for each of its controller's creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Oketra's Monument"];
+covers = ["601.2f", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2, green: 1 };
+  mana B = { white: 1 };
+  card oracle "0370afa0-07d3-4787-8a5b-10272cb3a486" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $unicorn { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $unicorn;
+  A cast $bears;
+  A pass priority;
+  B cast $theirs;
+}

@@ -2,11 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use crate::ability_spec::{one, spell_effects};
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-    TargetSpecPredicate,
-};
+#[cfg(test)]
+use crate::TargetSpecPredicate;
+use crate::{AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, NumberVariable};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
     Register, ValueType,
@@ -14,103 +12,6 @@ use vizier_rules::{
 
 #[path = "compiler_player_life_loss_opponents.rs"]
 mod opponents;
-
-fn effects(amount: NumberExpr, gains_life: bool) -> Vec<EffectSpec> {
-    let mut effects = vec![EffectSpec::LoseLife {
-        amount: amount.clone(),
-        recipient: EffectRecipient::Target,
-    }];
-    if gains_life {
-        effects.push(EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-            amount,
-            recipient: EffectRecipient::AbilityController,
-        }));
-    }
-    effects
-}
-
-pub(super) fn spell(
-    amount: NumberExpr,
-    gains_life: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::Player)],
-            effects(amount, gains_life),
-            None,
-        ),
-        "spell.target_player_loses_life",
-        if gains_life {
-            "life.targeted_loss_and_controller_gain"
-        } else {
-            "life.targeted_loss"
-        },
-    )
-}
-
-pub(crate) fn activated(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    predicate: TargetSpecPredicate,
-    amount: NumberExpr,
-    gains_life: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: vec![one(predicate)],
-            mode_choice: None,
-            effects: effects(amount, gains_life),
-            duration: None,
-        },
-        "activated.target_player_loses_life",
-        if gains_life {
-            "life.targeted_loss_and_controller_gain"
-        } else {
-            "life.targeted_loss"
-        },
-    )
-}
-
-pub(crate) fn controller_draw(
-    predicate: TargetSpecPredicate,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    use crate::{AbilityZone, TriggerControllerScope, TriggerEventKind, TriggerSubject};
-
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(crate::compiler_class::trigger(
-                TriggerEventKind::DrawCard,
-                TriggerControllerScope::SourceController,
-                TriggerSubject::Any,
-            )),
-            active_zones: vec![AbilityZone::Battlefield],
-            targets: vec![one(predicate)],
-            mode_choice: None,
-            effects: effects(NumberExpr::Constant(amount), true),
-            duration: None,
-        },
-        "trigger.draw_card",
-        "life.targeted_loss_and_controller_gain",
-    )
-}
-
-pub(crate) fn source_entry(
-    predicate: TargetSpecPredicate,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::trigger_ast_with_targets(
-            crate::compiler_triggers::entry_damage::entry_trigger(None),
-            vec![one(predicate)],
-            effects(NumberExpr::Constant(amount), true),
-        ),
-        "trigger.source_enters",
-        "life.targeted_loss_and_controller_gain",
-    )
-}
 
 fn lower(amount: &NumberExpr, gains_life: bool) -> Program {
     let target = Register::new(0, ValueType::Player);
@@ -386,7 +287,10 @@ pub(crate) mod tests {
             let source = serde_json::json!({
                 "oracle_id": "00000000-0000-4000-8000-000000000991",
                 "name": "Generic Life Probe", "layout": "normal",
-                "type_line": "Creature — Cleric", "power": "1", "toughness": "1",
+                "mana_cost": if text.contains('X') { "{X}{B}" } else { "{B}" },
+                "type_line": if text.contains(':') { "Creature — Cleric" } else { "Sorcery" },
+                "power": text.contains(':').then_some("1"),
+                "toughness": text.contains(':').then_some("1"),
                 "oracle_text": text,
             });
             let compiled =
@@ -406,12 +310,11 @@ pub(crate) mod tests {
                 })
                 .count();
             assert_eq!(proposals, if gain { 2 } else { 1 }, "{text}");
-            assert!(
-                program
-                    .operations
-                    .iter()
-                    .any(|op| matches!(op, Operation::CheckedNegate { .. }))
-            );
+            // A fixed loss may fold into a negative constant.
+            assert!(program.operations.iter().any(|op| matches!(
+                op,
+                Operation::CheckedNegate { .. } | Operation::ConstInt { value: ..0, .. }
+            )));
         }
     }
 }

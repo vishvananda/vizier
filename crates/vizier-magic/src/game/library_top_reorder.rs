@@ -11,8 +11,8 @@ use super::{
     EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingObjectChoiceDecision,
 };
 use crate::state::{
-    MagicEventKind, ObjectLocation, ObjectReference, RegionId, RegionReorderEvent, RulesSource,
-    SpellState, StackAbilityState, TargetRef,
+    MagicEventKind, ObjectLocation, ObjectReference, PerformedKeywordAction, RegionId,
+    RegionReorderEvent, RulesSource, SpellState, StackAbilityState, TargetRef,
 };
 
 #[path = "library_top_choice_plan.rs"]
@@ -984,6 +984,18 @@ fn finish_with_bottom(
             Ok(event) => mutations.extend(event),
             Err(error) => return faulted(error),
         }
+    }
+    // Scry 0 is no scry event (CR 701.22b). An empty library is one.
+    if matches!(choice.mode, ChoiceMode::Scry)
+        && choice.count > 0
+        && choice.target == choice.controller
+    {
+        mutations.push(MagicEventKind::KeywordActionPerformed {
+            game: query.address().game,
+            player: choice.controller,
+            action: PerformedKeywordAction::Scry,
+            amount: u64::try_from(choice.top.len()).unwrap_or(u64::MAX),
+        });
     }
     finish_reorder_tail(engine, meta, stack_object, choice, mutations, false)
 }

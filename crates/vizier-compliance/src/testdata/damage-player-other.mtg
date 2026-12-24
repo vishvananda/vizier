@@ -1,0 +1,19 @@
+compliance = 5;
+id = "node.damage_player.other";
+case = "Hydra Omnivore damages the other opponent and spares its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "damage", "multiplayer", "boundary:recipient-root-order"];
+covers = ["102.2", "510.2", "603.2", "603.3a", "608.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8f504855-f3df-4284-a189-e799bcddf620" as $source { owner = C; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$source] at B;
+  checkpoint;
+}

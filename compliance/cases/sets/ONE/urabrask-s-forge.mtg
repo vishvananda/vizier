@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONE.urabrask-s-forge";
+case = "The second oil counter makes a 2/1 Phyrexian Horror that attacks at once and tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Urabrask's Forge"];
+covers = ["603.2", "702.19b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c4b2203-a937-4d91-8e39-2283fe686b45" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$orn -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$orn: 2, B: 1];
+}

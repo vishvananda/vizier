@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THB.heroes-of-the-revel-other";
+case = "A spell that targets another creature of the controller gives no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Heroes of the Revel"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d4f72eac-2161-4fe8-8590-436e241c3b22" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $mine;
+}

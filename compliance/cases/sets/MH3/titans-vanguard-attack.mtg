@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.titans-vanguard-attack";
+case = "Attacking with Titans' Vanguard puts a +1/+1 counter on each colorless creature of its controller, and it tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Titans' Vanguard"];
+covers = ["508.3a", "122.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3da6d24b-ecbd-4a41-a37e-84a19b243414" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$chump -> $card];
+  A assign combat_damage from $card = [$chump: 1, B: 5];
+}

@@ -3,9 +3,9 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, CompiledCard, CounterKind, EffectSpec, ManaColor, ReminderPolicy,
-    ResolutionNumberExpression, RulesTextRenderer, StaticRestriction, UntapRestrictionSubject,
-    build_catalog, decode_static_restriction, default_ruleset, ruleset_for_cards,
+    CompiledCard, CounterKind, ManaColor, ReminderPolicy, RulesTextRenderer, StaticRestriction,
+    UntapRestrictionSubject, build_catalog, decode_static_restriction, default_ruleset,
+    ruleset_for_cards,
 };
 
 /// The four Ice Age depletion lands differ only in the two colors their mana
@@ -74,32 +74,18 @@ fn depletion_land_clauses_lower_to_typed_counter_and_mana_programs() {
     for (oracle_id, name, colors) in DEPLETION_LANDS {
         let source = source_line(oracle_id, name, colors);
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("depletion land");
-
         let restriction = compiled
             .abilities
             .iter()
             .find(|ability| {
-                matches!(
-                    &ability.ast,
-                    AbilityAst::StaticEffects { effects, .. }
-                        if matches!(
-                            effects.as_slice(),
-                            [EffectSpec::StaticUntapRestriction(
-                                UntapRestrictionSubject::SourceIfCounter { counter }
-                            )] if *counter == CounterKind::Depletion
-                        )
-                )
+                decode_static_restriction(&ability.program)
+                    == Ok(StaticRestriction::DoesNotUntapDuringControllersUntapStep {
+                        subject: UntapRestrictionSubject::SourceIfCounter {
+                            counter: CounterKind::Depletion,
+                        },
+                    })
             })
             .expect("conditional untap restriction");
-        assert_eq!(
-            decode_static_restriction(&restriction.program),
-            Ok(StaticRestriction::DoesNotUntapDuringControllersUntapStep {
-                subject: UntapRestrictionSubject::SourceIfCounter {
-                    counter: CounterKind::Depletion,
-                },
-            }),
-            "{name} decodes one conditional untap prohibition"
-        );
         // The counter condition is dataflow over the source, so the prohibition
         // reuses the shared untap restriction instead of a kind of its own.
         let [
@@ -134,24 +120,6 @@ fn depletion_land_clauses_lower_to_typed_counter_and_mana_programs() {
                 }
             )
         }));
-
-        assert!(
-            compiled.abilities.iter().any(|ability| {
-                matches!(
-                    &ability.ast,
-                    AbilityAst::TriggeredEffects { effects, .. }
-                        if matches!(
-                            effects.as_slice(),
-                            [EffectSpec::ChangeSourceCounters {
-                                counter,
-                                amount: ResolutionNumberExpression::Constant(-1),
-                                ..
-                            }] if *counter == CounterKind::Depletion
-                        )
-                )
-            }),
-            "{name} removes one depletion counter at upkeep"
-        );
 
         let mana = compiled
             .abilities
@@ -210,10 +178,6 @@ fn depletion_land_clauses_lower_to_typed_counter_and_mana_programs() {
     )
     .expect("High Tide");
     let ability = high_tide.abilities.first().expect("High Tide ability");
-    assert_eq!(
-        ability.syntax_form,
-        "spell.temporary_basic_land_mana_addition"
-    );
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -228,14 +192,6 @@ fn depletion_land_clauses_lower_to_typed_counter_and_mana_programs() {
         &ruleset,
     )
     .expect("generic temporary basic-land mana addition");
-    assert_eq!(
-        generic
-            .abilities
-            .first()
-            .expect("generic mana ability")
-            .syntax_form,
-        "spell.temporary_basic_land_mana_addition"
-    );
     assert_eq!(
         rendered_text(generic, &ruleset),
         "Until end of turn, whenever a player taps a Forest for mana, that player adds an additional {R}."

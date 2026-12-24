@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MAT.animist-s-might";
+case = "Animist's Might is discounted for your legendary creature, costs full for another one, and bites a creature or a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Animist's Might"];
+covers = ["601.2f", "120.3c", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4940783f-2534-41c1-b614-5dabb0dff405" as $first { owner = A; zone = hand; }
+  card oracle "4940783f-2534-41c1-b614-5dabb0dff405" as $second { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { target_group 1 = [$legend]; target_group 2 = [$theirs]; };
+  A cast $second choosing { target_group 1 = [$plain]; target_group 2 = [$walker]; };
+}

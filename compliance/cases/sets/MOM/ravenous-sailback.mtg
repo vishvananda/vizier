@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.ravenous-sailback";
+case = "One mode gives haste so it attacks at once; the other destroys an artifact or an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ravenous Sailback"];
+covers = ["603.6a", "700.2b", "702.10b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 12 };
+  mana B = {};
+  card oracle "17e74c4b-435c-469e-a9a4-32bf0cb7634c" as $rush { owner = A; zone = hand; }
+  card oracle "17e74c4b-435c-469e-a9a4-32bf0cb7634c" as $smash { owner = A; zone = hand; }
+  card oracle "17e74c4b-435c-469e-a9a4-32bf0cb7634c" as $dispel { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $rush;
+  A choose for $rush choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $smash;
+  A choose for $smash choice 0 = 2;
+  A choose for $smash choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A cast $dispel;
+  A choose for $dispel choice 0 = 2;
+  A choose for $dispel choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+  A attack [$rush] at B;
+}

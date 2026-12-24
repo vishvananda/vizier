@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.trigger_rule.wrong_cause_once";
+case = "A rule about dying creatures does not add a time to an entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger-rule", "trigger", "foundation:5"];
+covers = ["603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "644eeefd-e684-4ca8-8aef-a892ca130c07" as $rule { owner = A; controller = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $visionary { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_drawn; }
+}
+
+actions {
+  A cast $visionary hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

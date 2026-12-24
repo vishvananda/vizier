@@ -282,6 +282,7 @@ impl SemanticReferenceGraph {
                 | SemanticPendingSubject::RetainedResolutionAbility(_)
                 | SemanticPendingSubject::SpecialAction(_)
                 | SemanticPendingSubject::ActivatedAbility { .. }
+                | SemanticPendingSubject::ReturnEntry(_)
                 | SemanticPendingSubject::TurnBoundary
                 | SemanticPendingSubject::CombatDeclaration => return None,
             };
@@ -318,6 +319,24 @@ impl SemanticReferenceGraph {
         if definition.is_some() && face.is_none() {
             return false;
         }
+        // The top card shows its default face, with the values that effects
+        // on the cards of a library give it.
+        let default_face =
+            !back && definition.is_some_and(|definition| pack.split_halves(definition).is_none());
+        let shown = face.filter(|_| default_face).and_then(|face| {
+            crate::game::recipient_zone_card::values(
+                self,
+                pack,
+                owner,
+                vizier_content_magic::StaticZones::LIBRARY,
+                face.id,
+            )
+        });
+        let type_line = if default_face {
+            shown.as_ref().map(|shown| &shown.type_line)
+        } else {
+            face.map(|face| &face.type_line)
+        };
         self.battlefield
             .iter()
             .filter(|row| {
@@ -337,8 +356,8 @@ impl SemanticReferenceGraph {
             .any(|permission| match permission {
                 vizier_content_magic::StaticLibraryTopPermission::Look
                 | vizier_content_magic::StaticLibraryTopPermission::Reveal => false,
-                vizier_content_magic::StaticLibraryTopPermission::PlayTypes { types, .. } => face
-                    .is_none_or(|face| {
+                vizier_content_magic::StaticLibraryTopPermission::PlayTypes { types, .. } => {
+                    type_line.is_none_or(|type_line| {
                         [
                             vizier_content_magic::PermanentType::Artifact,
                             vizier_content_magic::PermanentType::Creature,
@@ -350,17 +369,28 @@ impl SemanticReferenceGraph {
                             types & u32::from(kind.runtime_bit()) != 0
                                 && pack
                                     .permanent_type_id(kind)
-                                    .is_some_and(|id| face.type_line.card_types.contains(&id))
+                                    .is_some_and(|id| type_line.card_types.contains(&id))
                         })
-                    }),
-                vizier_content_magic::StaticLibraryTopPermission::CastSubtype(subtype) => face
-                    .is_none_or(|face| {
+                    })
+                }
+                vizier_content_magic::StaticLibraryTopPermission::CastSubtype(subtype) => type_line
+                    .is_none_or(|type_line| {
                         catalog
                             .registries
                             .subtypes
                             .id_for(subtype)
-                            .is_some_and(|subtype| face.type_line.subtypes.contains(&subtype))
+                            .is_some_and(|subtype| type_line.subtypes.contains(&subtype))
                     }),
             })
+            || crate::game::play_permission::recipient_allows(
+                self,
+                pack,
+                owner,
+                definition,
+                vizier_rules::PlayZone::LibraryTop,
+                back,
+                false,
+                shown.as_ref(),
+            )
     }
 }

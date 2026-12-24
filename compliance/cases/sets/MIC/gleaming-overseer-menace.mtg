@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MIC.gleaming-overseer-menace";
+case = "Two Bears can block the Zombie Army with menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Gleaming Overseer"];
+covers = ["702.111b", "509.1b", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f7716dff-5de7-4b52-966e-72ee3adc8d9a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $r1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $r2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $created_token_1, $b2 -> $created_token_1];
+}

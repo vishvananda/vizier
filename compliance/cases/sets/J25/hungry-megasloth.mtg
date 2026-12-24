@@ -13,7 +13,8 @@ state {
   card "Aven Envoy" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Hungry Megasloth" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Hungry Megasloth" as $activated_sloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { colorless: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

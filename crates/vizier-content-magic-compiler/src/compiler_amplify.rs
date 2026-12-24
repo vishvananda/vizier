@@ -2,16 +2,6 @@
 use std::collections::BTreeSet;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
 
-pub(super) fn amplify(multiplier: u32) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(crate::EffectSpec::ReplacementEffect(
-            crate::ReplacementEffectSpec::Amplify { multiplier },
-        )),
-        "keyword.amplify",
-        "amplify.entry",
-    )
-}
-
 pub(super) fn program(multiplier: u32) -> Program {
     let incoming = Register::new(0, ValueType::Target);
     let count = Register::new(1, ValueType::Int);

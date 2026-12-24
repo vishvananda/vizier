@@ -20,7 +20,15 @@ pub(crate) fn independent_grant_instances(
     ability: AbilityDefId,
 ) -> Result<Vec<crate::state::EffectId>, CharacteristicError> {
     let mut instances = Vec::new();
+    let mut removal = state
+        .objects()
+        .get(object)
+        .and_then(|object| crate::state::perpetual::lost_all_abilities(&object.designations));
     for part in layer_order::ordered_applicable_effects(state, object)? {
+        if removal.is_some_and(|removal| part.timestamp > removal) {
+            instances.clear();
+            removal = None;
+        }
         match rules.effect_operation(part.operation) {
             Some(CharacteristicEffectOperation::GrantAbilityInstance {
                 target_capture,
@@ -35,6 +43,9 @@ pub(crate) fn independent_grant_instances(
             Some(CharacteristicEffectOperation::RemoveAllAbilities) => instances.clear(),
             _ => {}
         }
+    }
+    if removal.is_some() {
+        instances.clear();
     }
     Ok(instances)
 }

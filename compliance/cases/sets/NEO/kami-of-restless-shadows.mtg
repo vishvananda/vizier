@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.NEO.kami-of-restless-shadows";
+case = "One mode returns a Ninja or a Rogue card to the hand, the other puts a creature card on top of the library, where it is drawn next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kami of Restless Shadows"];
+covers = ["603.6a", "700.2b", "400.7", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 3, colorless: 12 };
+  mana B = {};
+  card oracle "7e770c08-910e-4394-88c5-79c874750b6a" as $ninja_kami { owner = A; zone = hand; }
+  card oracle "7e770c08-910e-4394-88c5-79c874750b6a" as $rogue_kami { owner = A; zone = hand; }
+  card oracle "7e770c08-910e-4394-88c5-79c874750b6a" as $top_kami { owner = A; zone = hand; }
+  card oracle "9e187d43-ae75-4589-81fc-476ae95ba5b9" as $ninja { owner = A; zone = graveyard; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; }
+}
+
+actions {
+  A cast $ninja_kami;
+  A choose for $ninja_kami choice 0 = 1;
+  A choose for $ninja_kami choice 0 = $ninja;
+  A pass priority;
+  B pass priority;
+  A cast $rogue_kami;
+  A choose for $rogue_kami choice 0 = 1;
+  A choose for $rogue_kami choice 0 = $rogue;
+  A pass priority;
+  B pass priority;
+  A cast $top_kami;
+  A choose for $top_kami choice 0 = 2;
+  A choose for $top_kami choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

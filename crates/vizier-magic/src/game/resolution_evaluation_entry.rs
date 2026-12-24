@@ -201,11 +201,22 @@ pub(in crate::game) fn begin(
         return None;
     }
 
+    // One copy for each new target is a whole effect of
+    // `copy_spell::resolve_ability`, which asks for the order of the copies.
+    if program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::CoreAction(
+            vizier_rules::ActionKind::CopyStackObjectForEach,
+        ))
+    {
+        return None;
+    }
+
     if definition.resolution_object_choice.is_some() && ability.choices.ordered_objects.is_empty() {
         return None;
     }
     if definition.mode_choice.is_none()
-        && !super::handles(program)
+        && !super::handles_ability(program)
         && !crate::game::miracle::draw::needed(engine)
     {
         return None;
@@ -263,10 +274,13 @@ pub(in crate::game) fn begin_after_payment(
     let Some((program, _)) = engine.pack.verified_program(program_id) else {
         return faulted(crate::game::EngineFault::AbilityProgram);
     };
-    if !super::supports_invocation(definition, program) {
+    if !super::supports_invocation(definition, program)
+        && !super::asks_after_decision(definition, program_id, program)
+    {
         return faulted(crate::game::EngineFault::AbilityProgram);
     }
     let mut choices = std::mem::take(&mut payment.choices);
+    let moves_objects = !payment.zone_change_requests.is_empty();
     let prefix = match crate::game::triggers::payment_prefix(engine, object, payment) {
         Ok(value) => value,
         Err(error) => return faulted(error),
@@ -302,9 +316,28 @@ pub(in crate::game) fn begin_after_payment(
             return faulted(error);
         }
     }
+    let mut prefix = prefix;
+    let mut ability = ability.clone();
+    // A recipient root starts the evaluation from the choices of the stack
+    // ability. Keep there what the earlier decision chose, so that the root
+    // and this resolution start from the same parameters.
+    if super::requirements::asks_attacked(program) {
+        let decided = decided_choices(&ability.choices, &choices, moves_objects);
+        if decided != ability.choices {
+            prefix
+                .before
+                .push(crate::state::MagicEventKind::StackChoicesChanged {
+                    object,
+                    before: ability.choices.clone(),
+                    after: Box::new(decided.clone()),
+                });
+            ability.choices = decided;
+        }
+        choices = ability.choices.clone();
+    }
     let evaluation = match crate::game::triggers::new_stack_evaluation_with_choices(
         engine.rules_query(),
-        ability,
+        &ability,
         &choices,
     ) {
         Ok(value) => value,
@@ -317,6 +350,24 @@ pub(in crate::game) fn begin_after_payment(
         evaluation,
         Some(super::Prefix::FinishRequest(prefix)),
     )
+}
+
+/// The announced choices with the numbers and the objects that a decision of
+/// this resolution chose. An object that the decision moves is not kept: its
+/// reference ends with the move (CR 400.7).
+fn decided_choices(
+    announced: &crate::state::StackChoices,
+    decision: &crate::state::StackChoices,
+    moves_objects: bool,
+) -> crate::state::StackChoices {
+    let mut choices = announced.clone();
+    choices.variables.extend(decision.variables.clone());
+    if !moves_objects {
+        choices
+            .ordered_objects
+            .extend(decision.ordered_objects.iter().cloned());
+    }
+    choices
 }
 
 pub(in crate::game) fn is_resolving(engine: &MagicEngine, object: ObjectId) -> bool {
@@ -337,49 +388,6 @@ pub(in crate::game) fn clear_completed_cursor(engine: &mut MagicEngine) -> Optio
     } else {
         None
     }
-}
-
-/// Continue the typed instruction tail after the counter's payment was decided. The
-/// evaluator retains the paid prefix once, so replacements cannot ask it again.
-pub(in crate::game) fn begin_after_counter_payment(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-    object: ObjectId,
-    mut prefix: crate::game::command::BoundaryPlan,
-) -> MagicOutcome {
-    let source = crate::state::RulesSource::Object(crate::state::ObjectReference::Live(object));
-    if crate::game::mana_damage::has_damage(engine, &prefix) {
-        prefix = match crate::game::mana_damage::prepare(engine, meta, &source, prefix) {
-            Ok(crate::game::mana_damage::Plan::Complete(plan)) => *plan,
-            Ok(crate::game::mana_damage::Plan::Choice(choice, progress)) => {
-                return crate::game::mana_damage::suspend(engine, meta, &choice, progress);
-            }
-            Err(error) => return faulted(error),
-        };
-    }
-    let prepared = (|| {
-        let context = super::context::Context::load(engine.rules_query(), object)?;
-        let mut evaluation = context.new_evaluation(engine.rules_query())?;
-        let chunk = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
-        if chunk.complete || !matches!(chunk.effects.as_slice(), [
-            crate::game::evaluator::ProgramEffect::CounterTargetUnlessControllerPays { .. }
-            | crate::game::evaluator::ProgramEffect::CounterTargetUnlessControllerPaysAlternatives { .. }
-        ]) {
-            return Err(crate::game::EngineFault::InvalidResolutionEffect);
-        }
-        Ok(evaluation)
-    })();
-    let evaluation = match prepared {
-        Ok(evaluation) => evaluation,
-        Err(error) => return faulted(error),
-    };
-    super::run(
-        engine,
-        meta,
-        object,
-        evaluation,
-        Some(super::Prefix::FinishRequest(prefix)),
-    )
 }
 
 /// Preserve a resolved object choice before a staged entry instruction can pause.

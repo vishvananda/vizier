@@ -2,17 +2,10 @@ use super::super::{ArtifactError, decode, encode};
 use crate::{CostExprId, FaceDefId, Layout};
 
 pub(crate) fn disturb_codec_preserves_legacy_bytes_and_commits_the_printed_cost() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap()
-    .catalog;
-    let bytes = encode(&original, false).unwrap();
+    let original = crate::test_packs::slice().catalog;
+    let bytes = encode(&original, true).unwrap();
     assert_ne!(bytes.get(..4), Some(super::MARKER.to_le_bytes().as_slice()));
-    assert_eq!(
-        encode(&decode(&bytes, false).unwrap(), false).unwrap(),
-        bytes
-    );
+    assert_eq!(encode(&decode(&bytes, true).unwrap(), true).unwrap(), bytes);
     let mut changed = original.clone();
     let front_id = changed.cards[0].default_face;
     let front_index = usize::try_from(front_id.index()).unwrap();
@@ -23,7 +16,7 @@ pub(crate) fn disturb_codec_preserves_legacy_bytes_and_commits_the_printed_cost(
     changed.cards[0].layout = Layout::Transform;
     changed.cards[0].faces = vec![front_id, back_id];
     changed.faces[front_index].disturb_cost = Some(changed.faces[front_index].mana_cost);
-    let decoded = decode(&encode(&changed, false).unwrap(), false).unwrap();
+    let decoded = decode(&encode(&changed, true).unwrap(), true).unwrap();
     assert_eq!(decoded.faces, changed.faces);
     assert_eq!(decoded.cards, changed.cards);
     assert_ne!(changed.canonical_hash(), original.canonical_hash());
@@ -31,25 +24,21 @@ pub(crate) fn disturb_codec_preserves_legacy_bytes_and_commits_the_printed_cost(
     changed.faces[front_index].disturb_cost = Some(CostExprId::from_index(u32::MAX));
     assert_ne!(changed.canonical_hash(), hash);
     assert_eq!(
-        decode(&encode(&changed, false).unwrap(), false),
+        decode(&encode(&changed, true).unwrap(), true),
         Err(ArtifactError::InvalidReference)
     );
     changed.faces[front_index].disturb_cost = None;
     changed.faces[usize::try_from(back_id.index()).unwrap()].disturb_cost =
         Some(changed.faces[front_index].mana_cost);
     assert_eq!(
-        decode(&encode(&changed, false).unwrap(), false),
+        decode(&encode(&changed, true).unwrap(), true),
         Err(ArtifactError::InvalidReference)
     );
 }
 
 #[test]
 fn disturb_extensions_coexist_with_splice_and_sneak() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap()
-    .catalog;
+    let original = crate::test_packs::slice().catalog;
     let mut changed = original.clone();
     let front_id = changed.cards[0].default_face;
     let index = usize::try_from(front_id.index()).unwrap();
@@ -76,13 +65,13 @@ fn disturb_extensions_coexist_with_splice_and_sneak() {
         face.keyword_ordinals.clear();
     }
     assert_eq!(
-        decode(&encode(&without_ordinals, false).unwrap(), false).unwrap(),
+        decode(&encode(&without_ordinals, true).unwrap(), true).unwrap(),
         without_ordinals
     );
-    let bytes = encode(&changed, false).unwrap();
-    let restored = decode(&bytes, false).unwrap();
+    let bytes = encode(&changed, true).unwrap();
+    let restored = decode(&bytes, true).unwrap();
     assert_eq!(restored, changed);
-    assert_eq!(encode(&restored, false).unwrap(), bytes);
+    assert_eq!(encode(&restored, true).unwrap(), bytes);
     let mut sneak_only = original.clone();
     sneak_only.faces[index].sneak_cost = Some(cost);
     let mut disturb_only = original;
@@ -93,8 +82,4 @@ fn disturb_extensions_coexist_with_splice_and_sneak() {
         100
     );
     assert_eq!(vizier_rules::RestrictionKind::SplitSecond.tag(), 102);
-    assert_eq!(
-        vizier_rules::RestrictionKind::ExileSourceInsteadOfGraveyard.tag(),
-        103
-    );
 }

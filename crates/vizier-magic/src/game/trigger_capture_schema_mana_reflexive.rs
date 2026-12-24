@@ -23,10 +23,13 @@ pub(super) fn companion(ability: &AbilityDefinition, catalog: &DefinitionCatalog
                         }
                         ResolutionPaymentCost::PlayerCounters { .. }
                         | ResolutionPaymentCost::Fixed(_)
+                        | ResolutionPaymentCost::CostList { .. }
                         | ResolutionPaymentCost::AnyAmount
+                        | ResolutionPaymentCost::AnyLife { .. }
                         | ResolutionPaymentCost::DynamicGeneric(_)
                         | ResolutionPaymentCost::SourceCounters { .. }
                         | ResolutionPaymentCost::MoveSelectedPermanents { .. }
+                        | ResolutionPaymentCost::MoveSelectedCards { .. }
                         | ResolutionPaymentCost::PerSelectedPermanent { .. }
                         | ResolutionPaymentCost::PerSourceCounter { .. }
                         | ResolutionPaymentCost::PerSourceCounterLife { .. }
@@ -34,6 +37,7 @@ pub(super) fn companion(ability: &AbilityDefinition, catalog: &DefinitionCatalog
                         | ResolutionPaymentCost::PerSourceCounterAndLife { .. }
                         | ResolutionPaymentCost::DiscardCards { .. }
                         | ResolutionPaymentCost::MillCards { .. }
+                        | ResolutionPaymentCost::FixedPlayerCounters { .. }
                         | ResolutionPaymentCost::Life { .. }
                         | ResolutionPaymentCost::CollectEvidence { .. }
                         | ResolutionPaymentCost::AnteTopCardOfLibrary => false,

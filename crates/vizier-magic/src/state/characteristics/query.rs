@@ -20,6 +20,9 @@ pub(crate) struct CharacteristicQuery<'a> {
     pub(super) rules: &'a CharacteristicRules,
     conditions: BTreeMap<ObjectId, Vec<(PermanentSetCondition, bool)>>,
     mode: Mode,
+    /// Set while this query derives what an object lends to a borrower: what
+    /// that object borrows itself is left out.
+    pub(super) lending: bool,
 }
 
 impl<'a> CharacteristicQuery<'a> {
@@ -35,6 +38,7 @@ impl<'a> CharacteristicQuery<'a> {
             rules,
             conditions: BTreeMap::new(),
             mode: if checked { Mode::Checked } else { Mode::Cached },
+            lending: false,
         }
     }
 

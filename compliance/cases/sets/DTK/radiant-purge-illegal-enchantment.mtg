@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DTK.radiant-purge-illegal-enchantment";
+case = "Radiant Purge cannot target a one-color enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Radiant Purge"];
+covers = ["105.2a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b61718ad-7102-4ed2-b884-733bc46df715" as $card { owner = A; zone = hand; }
+  card oracle "b61718ad-7102-4ed2-b884-733bc46df715" as $card2 { owner = A; zone = hand; }
+  card oracle "8be11473-6edf-4f45-b541-11858655fb5f" as $jackal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d52c4a5-e5c8-4fb4-be50-78d5482dd1ae" as $estate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $jackal;
+  A cast $card2 targeting $anthem;
+}

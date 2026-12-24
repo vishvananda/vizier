@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.deadly-rollick-no-commander";
+case = "Deadly Rollick has no free cost when its caster controls no commander, although an opponent controls one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Deadly Rollick"];
+covers = ["118.9", "903.3", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0456ec64-2c81-4763-a352-8ff64a4c3d6b" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = hand; }
+}
+
+actions {
+  A play $swamp;
+  A cast $card targeting $bear choosing { mode_group 1 = [mode 2]; };
+}

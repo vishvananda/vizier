@@ -93,6 +93,7 @@ pub(super) fn run(
 
 fn build_engine(pack: &CardPack, state: &MagicState) -> Result<MagicEngine, PerformanceError> {
     let mut state = state.clone();
+    // Restoration replays against the pinned pack.
     state.header.cardpack_hash = pack.canonical_hash();
     state.header.ruleset_hash = pack.ruleset().hash();
     let revision = state.revision;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.jan-jansen-chaos-crafter-construct-wrong-kind";
+case = "Ability 3 cannot sacrifice the other kind of artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Jan Jansen, Chaos Crafter"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, black: 1 };
+  mana B = {};
+  card oracle "cb491d8a-2e9f-46fe-9590-44c3b4a25f1b" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 choosing { sacrifice = $thopter; };
+}

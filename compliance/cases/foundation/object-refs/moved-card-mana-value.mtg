@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object-refs.moved-card-mana-value";
+case = "Reanimate costs life equal to the mana value of the card that it moved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-refs", "persistence:object-refs-moved-card-mana-value"];
+covers = ["202.3", "400.7j", "608.2h"];
+
+state {
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $reanimate { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $reanimate targeting $wurm hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

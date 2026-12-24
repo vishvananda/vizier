@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TDM.ambling-stormshell-ward";
+case = "The ward of Ambling Stormshell counters a Shock unless its controller pays 2 mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Ambling Stormshell"];
+covers = ["702.21a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75070eaf-c931-46e5-9aa1-b849e33580c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mo1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mo2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mo3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mo4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

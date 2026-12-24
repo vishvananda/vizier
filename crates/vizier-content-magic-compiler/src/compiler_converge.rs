@@ -1,22 +1,6 @@
 //! Converge is an ability word; its shared value is actual casting payment history.
-use crate::{AbilityAst, AbilitySpec, EffectSpec};
+use crate::{AbilitySpec, EffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, QueryKind, Register, ValueType};
-
-pub(crate) fn bind_first_effect(
-    mut ast: AbilityAst,
-    mechanic: &'static str,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let effects = match &mut ast {
-        AbilityAst::StaticEffects { effects, .. } => effects,
-        AbilityAst::SpellEffects(spell) => &mut spell.effects,
-        _ => return None,
-    };
-    let effect = effects.first_mut()?;
-    *effect = EffectSpec::ManaColorsSpent {
-        effect: Box::new(effect.clone()),
-    };
-    Some((ast, "mana.colors_spent", mechanic))
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if let Some(program) = crate::compiler_converge_entry_draw::lower(spec) {

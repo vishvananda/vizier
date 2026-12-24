@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.tomb-of-the-spirit-dragon";
+case = "The Tomb gains one life for each of two colorless creatures of its controller and none for a black one or one of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Tomb of the Spirit Dragon"];
+covers = ["602.2b", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "22f6391e-2634-440f-af1b-9581d1bff818" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,7 +1,5 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{EffectRecipient, EffectSpec};
-
     pub(crate) fn aura_entry_mills_its_controllers_cards_and_renders_without_card_identity() {
         let oracle = "Enchant creature\nWhen this Aura enters, mill two cards.";
         let source = serde_json::json!({
@@ -12,15 +10,8 @@ pub(crate) mod tests {
             "oracle_text": oracle,
         });
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let compiled =
-            crate::compile_json_line(&source.to_string(), &ruleset).expect("Aura trigger compiles");
-        assert!(compiled.abilities.iter().any(|ability| matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::Primitive(crate::EffectPrimitive::Mill {
-                count: crate::NumberExpr::Constant(2),
-                recipient: EffectRecipient::AbilityController,
-            })]
-        )));
+        let compiled = crate::compiler::compile_oracle_fixture(&source.to_string(), &ruleset)
+            .expect("Aura trigger compiles");
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("linked ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

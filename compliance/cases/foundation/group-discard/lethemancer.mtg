@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.group_discard.lethemancer";
+case = "Cunning Lethemancer makes each player discard in its controller’s upkeep before the draw step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-lethemancer"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b", "503.1"];
+
+state {
+  card oracle "d696aba9-ef3e-4f81-821a-c1df51431b8a" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = [$a];
+  checkpoint;
+  B choose for $source choice 0 = [$b];
+}

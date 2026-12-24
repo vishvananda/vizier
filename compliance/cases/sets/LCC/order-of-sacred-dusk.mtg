@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.order-of-sacred-dusk";
+case = "Convoked Order survives Fault Line by flying, attacks at once alone, gets one exalted bonus and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Order of Sacred Dusk"];
+covers = ["702.51a", "702.9", "702.15b", "702.10b", "702.83a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 4 };
+  mana B = { red: 2, colorless: 1 };
+  card oracle "0cb41c3f-5e6a-4c63-80b5-c9ab84b4e4bf" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+  A attack [$card] at B;
+}

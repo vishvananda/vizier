@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_events2.dwarven_shrine_caster";
+case = "Dwarven Shrine deals twice the count to the player who cast the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.2", "603.3", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ecf613a7-a3df-4da6-b3db-4626b5ae8df6" as $shrine { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $yard1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $yard2 { owner = A; zone = graveyard; }
+  mana A = {};
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast $shock targeting A;
+}

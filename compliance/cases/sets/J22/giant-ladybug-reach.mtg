@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.giant-ladybug-reach";
+case = "Giant Ladybug blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Giant Ladybug"];
+covers = ["702.17b", "509.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "abfe31f1-7c6d-4a7a-9f44-7f3e4166d9f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

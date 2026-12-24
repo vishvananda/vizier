@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSC.black-widow-agile-avenger";
+case = "Only an opponent's second card of a turn gives Black Widow one counter and you one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Black Widow, Agile Avenger"];
+covers = ["603.2", "121.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "df7abfb0-21df-4359-be81-0f3c09e1425e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $qa { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $qb { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $qa;
+  A pass priority;
+  B cast $qb;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

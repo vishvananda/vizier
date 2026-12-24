@@ -5,6 +5,7 @@ use super::{
     ZoneKind,
 };
 use crate::state::TargetRef;
+use vizier_content_magic::{CounterKind, TargetPredicate};
 use vizier_core::ObjectId;
 use vizier_engine::counter_cost::{CounterCostRules, plan};
 
@@ -23,12 +24,7 @@ impl CounterCostRules for Rules<'_> {
         let ObjectReference::Live(object) = choice else {
             return None;
         };
-        let AdditionalCostDefinition::RemoveCounters {
-            predicate, counter, ..
-        } = self.cost
-        else {
-            return None;
-        };
+        let (predicate, counter) = removal(self.cost)?;
         let target = TargetRef::Object(*object);
         let state = self.engine.state.objects().get(*object)?;
         if state.location != self.engine.location(ZoneKind::Battlefield, None)
@@ -49,7 +45,7 @@ impl CounterCostRules for Rules<'_> {
             &target,
             counter.runtime_tag(),
         )?;
-        let kind = source_counter::kind_id(*counter);
+        let kind = source_counter::kind_id(counter);
         let current = self
             .prior
             .iter()
@@ -65,6 +61,74 @@ impl CounterCostRules for Rules<'_> {
             })
             .unwrap_or(current);
         Some((*object, u64::try_from(current).ok()?))
+    }
+}
+
+/// The permanents and the counter kind of a chosen-permanent removal.
+fn removal(cost: &AdditionalCostDefinition) -> Option<(&TargetPredicate, CounterKind)> {
+    match cost {
+        AdditionalCostDefinition::RemoveCounters {
+            predicate, counter, ..
+        }
+        | AdditionalCostDefinition::RemoveCountersExact {
+            predicate, counter, ..
+        } => Some((predicate, *counter)),
+        AdditionalCostDefinition::Flash(_)
+        | AdditionalCostDefinition::Waterbend(_)
+        | AdditionalCostDefinition::Behold { .. }
+        | AdditionalCostDefinition::CraftMaterials(_)
+        | AdditionalCostDefinition::ReturnUnblockedAttacker
+        | AdditionalCostDefinition::ForecastReveal { .. }
+        | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker
+        | AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(_)
+        | AdditionalCostDefinition::SacrificeAttachedCreature
+        | AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken
+        | AdditionalCostDefinition::SacrificePermanent(_)
+        | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
+        | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+        | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
+        | AdditionalCostDefinition::ExilePermanent(_)
+        | AdditionalCostDefinition::ExileCardFromHand { .. }
+        | AdditionalCostDefinition::RevealCardsFromHand { .. }
+        | AdditionalCostDefinition::SacrificeGrantingObject
+        | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
+        | AdditionalCostDefinition::SacrificePermanents { .. }
+        | AdditionalCostDefinition::SacrificeAnyNumber(_)
+        | AdditionalCostDefinition::ReturnPermanentsToHand { .. }
+        | AdditionalCostDefinition::SacrificeTokenSubtype(_)
+        | AdditionalCostDefinition::TapAttachedPermanent
+        | AdditionalCostDefinition::PutSourceCounters { .. }
+        // The payment names these counters and their kinds (`any_counters`).
+        | AdditionalCostDefinition::RemoveAnyCounters { .. }
+        | AdditionalCostDefinition::RemoveSourceCounters { .. }
+        | AdditionalCostDefinition::Blight(_)
+        | AdditionalCostDefinition::ExertSource
+        | AdditionalCostDefinition::CollectEvidence(_)
+        | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+        | AdditionalCostDefinition::BlightX
+        | AdditionalCostDefinition::DiscardXCards(_)
+        | AdditionalCostDefinition::Counted { .. }
+        | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
+        | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
+        | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+        | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+        | AdditionalCostDefinition::TapPermanent(_)
+        | AdditionalCostDefinition::TapPermanentCount { .. }
+        | AdditionalCostDefinition::UntapPermanentCount { .. }
+        | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
+        | AdditionalCostDefinition::DiscardChosenCard
+        | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
+        | AdditionalCostDefinition::DiscardMatching { .. }
+        | AdditionalCostDefinition::Alternatives { .. }
+        | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
+        | AdditionalCostDefinition::DiscardRandomCards(_)
+        | AdditionalCostDefinition::DiscardCard { .. }
+        | AdditionalCostDefinition::GainLife { .. }
+        | AdditionalCostDefinition::DiscardHand
+        | AdditionalCostDefinition::MoveLibraryTop { .. }
+        | AdditionalCostDefinition::PayPlayerCounters { .. }
+        | AdditionalCostDefinition::PayLife(_) => None,
     }
 }
 
@@ -146,8 +210,14 @@ pub(super) fn satisfied(
     cost: &AdditionalCostDefinition,
     choices: &StackChoices,
 ) -> bool {
-    let AdditionalCostDefinition::RemoveCounters { minimum, .. } = cost else {
-        return false;
+    // An exact removal takes its printed number. A variable one takes at
+    // least its minimum, and the announced number bounded its choices.
+    let (minimum, maximum) = match cost {
+        AdditionalCostDefinition::RemoveCounters { minimum, .. } => (*minimum, usize::MAX),
+        AdditionalCostDefinition::RemoveCountersExact { count, .. } => {
+            (*count, usize::from(*count))
+        }
+        _ => return false,
     };
     plan(
         &Rules {
@@ -157,8 +227,8 @@ pub(super) fn satisfied(
             prior: &[],
         },
         &choices.ordered_objects,
-        *minimum,
-        usize::MAX,
+        minimum,
+        maximum,
     )
     .is_some()
 }
@@ -171,9 +241,7 @@ pub(super) fn append(
     prior: &[MagicEventKind],
     mutations: &mut Vec<MagicEventKind>,
 ) -> Option<()> {
-    let AdditionalCostDefinition::RemoveCounters { counter, .. } = cost else {
-        return None;
-    };
+    let (_, counter) = removal(cost)?;
     let grouped = plan(
         &Rules {
             engine,

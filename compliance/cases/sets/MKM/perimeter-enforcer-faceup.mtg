@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.perimeter-enforcer-faceup";
+case = "A Detective that its controller turns face up pumps Perimeter Enforcer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Perimeter Enforcer"];
+covers = ["708.8", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "be8d3788-709b-4d10-861c-a6f27d4b63a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05ac866d-0405-4d25-986a-c10fcfc097e6" as $mask { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 1; };
+  A choose for $mask choice 0 = $auto;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting $auto;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DOM.jousting-lance-other-turn";
+case = "In the other player turn the bearer has no first strike and trades with a 3/3 attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Jousting Lance"];
+covers = ["702.7b", "613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "ab747483-2aa1-4b25-b2fa-cf7372a1b1dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $attacker];
+}

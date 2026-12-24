@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NPH.furnace-scamp-decline";
+case = "Furnace Scamp keeps itself when its controller declines, and no extra damage is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Furnace Scamp"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0868a52-5b19-4429-acf1-399f3ae8308c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cancel decision;
+}

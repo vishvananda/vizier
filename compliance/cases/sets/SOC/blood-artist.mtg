@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOC.blood-artist";
+case = "Blood Artist drains one for each creature of either player that dies and for itself, not for an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Blood Artist"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 1 };
+  mana B = {};
+  card oracle "310f141c-7f37-4729-aed6-dd9c09db448d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $theirs;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $s2 targeting $mine;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $shatter targeting $bauble;
+  A cast $s3 targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

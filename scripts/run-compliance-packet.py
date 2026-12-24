@@ -13,6 +13,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "compliance/runner"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import supported_pack
 from mtg_compliance.cli import _record_results
 from mtg_compliance.corpus import (
     Corpus,
@@ -292,10 +294,10 @@ def main():
             print(f"Parsed {len(suite.case_ids)} cases in {time.monotonic() - started:.2f} s")
             return 0
         adapter = (args.adapter or root / "target/fast/vizier-compliance-adapter").resolve()
-        pack = (args.oracle_pack or root / "fixtures/cardpacks/supported-playtest.vzc").resolve()
+        pack = (args.oracle_pack or root / supported_pack.pack_path(root)).resolve()
         if not adapter.is_file():
             raise CorpusError(f"prebuilt adapter is missing: {adapter}")
-        if not pack.is_file():
+        if not pack.exists():
             raise CorpusError(f"Oracle pack is missing: {pack}")
         config = ExecutionConfig((str(adapter), "--oracle-pack", str(pack)), args.jobs, "batch", args.timeout)
         native, recipient = run_paired_suite(corpus, suite, config)

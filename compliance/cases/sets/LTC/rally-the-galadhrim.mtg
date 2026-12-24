@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LTC.rally-the-galadhrim";
+case = "Rally the Galadhrim conspired with a green and a blue creature makes a copy of the targeted creature and a copy of the newly chosen one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Rally the Galadhrim"];
+covers = ["702.78a", "707.2", "707.10", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "84b2d0f6-ad98-4a71-a3d5-645b0f2db6c6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$crab]; choice 0 = 1; sacrifice = $green; sacrifice = $blue; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $drake;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

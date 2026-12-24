@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.GPT.siege-of-towers";
+case = "Siege of Towers and its copy make two Mountains into 3/1 creatures that are still lands, past the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Siege of Towers"];
+covers = ["702.56a", "613.1d", "613.4b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d8eb0897-0d2f-4f2d-a09b-87d57d5a0fa9" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$m1]; choice 0 = 1; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $m2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$m1] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

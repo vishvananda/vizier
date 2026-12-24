@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SLD.hansk-slayer-zealot-damage";
+case = "Hansk taps to deal exactly two damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Hansk, Slayer Zealot"];
+covers = ["602.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "d818f863-17ee-4387-94bf-d7e6e8ab590c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $crab;
+}

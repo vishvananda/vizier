@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.amounts3.chosen_source_prevents_its_damage_only";
+case = "Pay No Heed prevents the damage of the chosen spell and of no other source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3", "persistence:amounts3-chosen-source-prevents-its-damage-only", "prevention"];
+covers = ["609.7", "609.7a", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "71da5acb-78bc-453a-ae28-d22faa5a4e43" as $heed { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+}
+
+actions {
+  A pass priority;
+  B cast $first targeting A hold;
+  B pass priority;
+  A cast $heed hold;
+  A pass priority;
+  B pass priority;
+  A choose for $heed choice 0 = $first;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $second targeting A;
+}

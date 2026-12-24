@@ -33,6 +33,14 @@ pub(super) fn parse_payment(
             }
         }
         "activate_special" => proto::choose_payment_action::Choice::ActivateSpecial(true),
+        "remove" => {
+            let counter = cursor.string()?.to_owned();
+            cursor.expect_word("from")?;
+            proto::choose_payment_action::Choice::RemoveCounter(proto::CounterPayment {
+                permanent: cursor.object_ref()?,
+                counter,
+            })
+        }
         "spend" => {
             let span = cursor.span().clone();
             let kind = floating_kind(cursor.word()?, &span)?;

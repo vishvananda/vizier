@@ -42,25 +42,4 @@ impl CardPack {
             None => None,
         }
     }
-
-    pub(crate) fn locked_activation_cost_paying_phyrexian_life(
-        &self,
-        ability: &AbilityDefinition,
-        variables: &BTreeMap<crate::state::VariableId, crate::state::GameInt>,
-        object_mana_cost: Option<vizier_content_magic::CostExprId>,
-    ) -> Option<(Vec<crate::state::ManaRequirement>, u32)> {
-        let activation = ability.activation.as_ref()?;
-        let cost = if matches!(
-            activation.dynamic_mana_cost,
-            Some(
-                vizier_content_magic::ActivationManaCost::AttachedObjectManaCost
-                    | vizier_content_magic::ActivationManaCost::SourceObjectManaCost
-            )
-        ) {
-            object_mana_cost?
-        } else {
-            activation.mana_cost?
-        };
-        self.locked_cost_paying_phyrexian_life(cost, variables)
-    }
 }

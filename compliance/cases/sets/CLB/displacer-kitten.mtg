@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.displacer-kitten";
+case = "A noncreature spell makes Displacer Kitten blink the chosen permanent back under its owner, and a creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Displacer Kitten"];
+covers = ["603.2", "400.7", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "09ef446c-a13d-49d9-a94c-cd5f5a2d440b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { counters = {"+1/+1": 2}; owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $y { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14a21d8a-2097-4150-8af5-8c155049477a" as $art { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $cre { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $art;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $cre;
+}

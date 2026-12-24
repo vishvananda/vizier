@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.STX.closing-statement-their-end";
+case = "Closing Statement cannot be paid with three mana in the end step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Closing Statement"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "79ac7b6a-1c25-45f6-84b4-5c4a78d6fd6e" as $first { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $first choosing { target_group 1 = [$creature]; target_group 2 = []; };
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.the-walls-of-ba-sing-se";
+case = "The Walls make only the other permanents of their controller indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Walls of Ba Sing Se"];
+covers = ["702.12b", "701.8b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "af7d7da5-aff5-48e1-901a-f81257a85f71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m3 targeting $theirs;
+  A pass priority;
+  B cast $m1 targeting $mine;
+  A pass priority;
+  B cast $m2 targeting $card;
+}

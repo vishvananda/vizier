@@ -9,12 +9,18 @@ covers = ["303.4", "613.4"];
 
 
 state {
-  mana A = { white: 3, colorless: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Fresh Volunteers" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Fresh Volunteers" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Hill Giant" as $other { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Oppressive Rays" as $aura { owner = A; zone = hand; }
-  mana B = { colorless: 3 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

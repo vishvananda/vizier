@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOK.skull-collector-regenerate";
+case = "Skull Collector pays one generic and one black mana to regenerate and survives a Lightning Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Skull Collector"];
+covers = ["701.19a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "42ec62b1-c899-4ebd-b786-28edf76ce8e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

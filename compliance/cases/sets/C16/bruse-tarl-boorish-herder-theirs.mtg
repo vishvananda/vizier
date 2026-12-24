@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C16.bruse-tarl-boorish-herder-theirs";
+case = "Bruse Tarl's ability is aimed at a creature of foe side";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Bruse Tarl, Boorish Herder"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  card oracle "e39a1f6b-6b13-4a8b-ac0c-63ede4636812" as $bruse { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $bruse;
+  A choose for $bruse choice 0 = $foe;
+}

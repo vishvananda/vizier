@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AER.aether-herder-declined";
+case = "Declining the energy payment keeps the energy and creates no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Aether Herder"];
+covers = ["107.14", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  player A { counters = {"energy": 2}; }
+  card oracle "be89a032-8ade-4048-b95d-76e958dca330" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.lunatic-pandora-destroy";
+case = "Lunatic Pandora pays six, taps and sacrifices itself to destroy a nonland permanent that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Lunatic Pandora"];
+covers = ["602.2b", "115.1", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "34c65c7f-33ab-4f91-84ce-d0c8f4fc5832" as $card { owner = A; controller = A; zone = battlefield;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $card ability printed 2 targeting $anthem;
+}

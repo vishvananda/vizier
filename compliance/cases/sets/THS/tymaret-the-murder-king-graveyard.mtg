@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THS.tymaret-the-murder-king-graveyard";
+case = "Tymaret returns from the graveyard by sacrificing a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Tymaret, the Murder King"];
+covers = ["120.3a", "120.3c", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0a029c61-b1de-427b-a8e8-36f3a23f001b" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $bears; };
+}

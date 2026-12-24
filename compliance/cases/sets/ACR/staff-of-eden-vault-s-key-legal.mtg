@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ACR.staff-of-eden-vault-s-key-legal";
+case = "A legendary card with another name is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Staff of Eden, Vault's Key"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "c4fe63e7-bb4c-4aff-b74f-d385d0128def" as $card { owner = A; zone = hand; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = B; zone = graveyard; }
+  card oracle "c4fe63e7-bb4c-4aff-b74f-d385d0128def" as $other { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $thalia;
+  A pass priority;
+  B pass priority;
+}

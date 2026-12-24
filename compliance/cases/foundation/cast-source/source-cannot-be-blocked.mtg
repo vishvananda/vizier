@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_source.source_cannot_be_blocked";
+case = "Razzle-Dazzler cannot be blocked after the second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "cast-source"];
+covers = ["113.7", "509.1b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a1ac6d5c-b2d0-4ca4-8af8-16fd3dd3b3b5" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  mana A = { red: 2 };
+  mana B = {};
+}
+
+actions {
+  A cast $first targeting B;
+  A cast $second targeting B;
+  A attack [$wizard] at B hold;
+  B block [$bears -> $wizard];
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "12"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.GPT.martyred-rusalka",
+    "set.GPT.martyred-rusalka-ends",
+    "set.GPT.martyred-rusalka-stopped"
+  ]
 }

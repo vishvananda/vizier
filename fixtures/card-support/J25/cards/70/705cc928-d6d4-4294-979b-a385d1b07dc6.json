@@ -5,8 +5,15 @@
   "collector_numbers": [
     "6"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.number_readers.reduction_locked_before_mana_sacrifice"
+  ],
+  "set_cases": [
+    "set.J25.delightful-discovery",
+    "set.J25.delightful-discovery-one",
+    "set.J25.delightful-discovery-two"
+  ]
 }

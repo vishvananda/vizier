@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.created_triggers.declined_pump_no_sacrifice";
+case = "Declining Hazoret's Favor creates no delayed trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-triggers", "persistence:created-triggers-declined-pump-no-sacrifice"];
+covers = ["603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2071b712-2539-4797-8359-f9adb31889ae" as $favor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $favor choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $favor choice 0 = false;
+  A attack [] at B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

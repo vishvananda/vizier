@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TOR.pardic-arsonist";
+case = "With six cards no damage happens; after a Shock makes seven the second Arsonist deals 3 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Pardic Arsonist"];
+covers = ["603.6a", "611.3a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 4 };
+  mana B = {  };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g5 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g6 { owner = A; zone = graveyard; }
+  card oracle "9ece4b78-9554-4e4e-8491-68a6091f9c6a" as $first { owner = A; zone = hand; }
+  card oracle "9ece4b78-9554-4e4e-8491-68a6091f9c6a" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far0 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far1 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far2 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far3 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far4 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far5 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far6 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far7 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $first;
+  A cast $shock targeting B;
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

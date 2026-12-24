@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ZNR.shadow-stinger-deathtouch";
+case = "Shadow Stinger with deathtouch destroys a 2/4 blocker and does not mill for damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Shadow Stinger"];
+covers = ["602.2b", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "214562b1-fdf0-4d5d-93f0-594b31b80bb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine;
+  }
+
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $rogue; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

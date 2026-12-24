@@ -1,0 +1,14 @@
+legal;
+$card.tapped = true;
+$h1.zone = A.graveyard;
+$h2.zone = A.graveyard;
+$h3.zone = A.hand;
+$theirs.card_types = ["Creature", "Land"];
+$theirs.power = 3;
+$theirs.toughness = 3;
+$theirs2.card_types = ["Creature", "Land"];
+$theirs2.power = 3;
+$theirs2.toughness = 3;
+$mine.card_types = ["Land"];
+$foe.power = 2;
+stack.objects = [];

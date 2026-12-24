@@ -5,8 +5,14 @@
   "collector_numbers": [
     "76"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M15.quickling",
+    "set.M15.quickling-alone"
+  ]
 }

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TLA.crescent-island-temple";
+case = "Crescent Island Temple makes a Monk for each of two Shrines and one more for another Shrine, and the Monks have prowess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Crescent Island Temple"];
+covers = ["603.6a", "702.108a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "2886f95e-c4e8-4770-b7de-40985f336cfb" as $card { owner = A; zone = hand; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $new { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+  A choose for $created_token_1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $s1 targeting B;
+  A choose for $created_token_1 choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,12 +1,22 @@
 //! A granted ability is identified by its donor incarnation, not just its definition.
 use super::{AbilityActivation, MagicEngine};
 use crate::state::{
-    DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, MagicEventKind,
-    ObjectReference, RulesSource, TurnIdRef, TypedValue,
+    CharacteristicError, CharacteristicRules, DesignationKindId, DesignationOccurrenceId,
+    DesignationState, Duration, MagicEventKind, MagicState, ObjectReference, RulesSource,
+    TurnIdRef, TypedValue,
 };
-use vizier_content_magic::{AbilityDefinition, StaticOperation};
+use vizier_content_magic::{AbilityDefId, AbilityDefinition, DefinitionCatalog, StaticOperation};
+use vizier_core::ObjectId;
 
 pub(in crate::game) const USED: DesignationKindId = DesignationKindId(27);
+
+/// The abilities of a once-each-turn collection with the object of each.
+type Collection = fn(
+    &MagicState,
+    &DefinitionCatalog,
+    &CharacteristicRules,
+    ObjectId,
+) -> Result<Vec<(AbilityDefId, ObjectReference)>, CharacteristicError>;
 
 fn donor(
     engine: &MagicEngine,
@@ -15,19 +25,24 @@ fn donor(
 ) -> Option<ObjectReference> {
     let source = activation.source;
     let current = engine.characteristic_query().derive_shared(source).ok()?;
-    if !current
+    let collection = current
         .abilities
         .iter()
         .filter_map(|id| engine.pack.catalog().ability(*id))
         .flat_map(|ability| &ability.static_contributions)
         .filter_map(|part| engine.pack.catalog().program(part.program))
-        .any(|program| {
-            vizier_content_magic::decode_static_operation(program)
-                == Ok(StaticOperation::GrantActivatedAbilitiesFromCraftedExile)
-        })
-    {
-        return None;
-    }
+        .find_map(
+            |program| match vizier_content_magic::decode_static_operation(program) {
+                Ok(StaticOperation::GrantActivatedAbilitiesFromCraftedExile) => {
+                    Some(crate::state::craft::granted_abilities as Collection)
+                }
+                Ok(StaticOperation::GrantActivatedAbilitiesFromSet {
+                    once_each_turn: true,
+                    ..
+                }) => Some(crate::state::characteristics::lent_once as Collection),
+                _ => None,
+            },
+        )?;
     let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
         engine.pack.catalog(),
         &engine.state.active_object(source)?.representation,
@@ -43,7 +58,7 @@ fn donor(
                 && !(intrinsic.contains(&definition.id) && *ordinal == definition.ordinal)
         })
         .position(|(ordinal, _)| ordinal == activation.ability_ordinal)?;
-    crate::state::craft::granted_abilities(
+    collection(
         &engine.state,
         engine.pack.catalog(),
         &engine.characteristic_rules,

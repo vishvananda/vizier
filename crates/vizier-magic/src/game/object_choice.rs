@@ -646,7 +646,7 @@ impl MagicEngine {
                 outcome,
                 MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::SuspendedBasicLandType(_)
             )
-            && super::resolution_evaluation::draw_cast::normal_play(self);
+            && super::resolution_evaluation::draw_cast::repeats(self);
         if (outcome.accepted_boundary() || entry_target_suspended || next_exile_play)
             && let Some(transaction_meta) = staged_transaction_meta
             && let Some(next) = self.in_flight.as_mut()
@@ -665,6 +665,8 @@ impl MagicEngine {
             next.refresh_hash();
         }
         let resolution_choice_suspended = resolution_choice_suspended(context, &outcome);
+        let entry_question_suspended =
+            super::resolution_evaluation::entry_integer_pending(self) && !outcome.refused();
         // A committed boundary can also open a rules-owned decision of its own,
         // such as the legend-rule survivor choice. It is installed under the
         // answering actor, but its transaction still belongs to the command
@@ -672,6 +674,7 @@ impl MagicEngine {
         // idempotency, checkpoint restore and replay find the same record.
         if (outcome.accepted_boundary()
             || entry_target_suspended
+            || entry_question_suspended
             || (context == ObjectChoiceContext::Optional && resolution_choice_suspended))
             && staged_transaction_meta.is_none()
             && self.in_flight.as_ref().is_some_and(|next| {
@@ -709,6 +712,8 @@ impl MagicEngine {
             // The instructed cast installed its own normal cast continuation.
         } else if resolution_choice_suspended || attacker_payment_suspended {
             // The selection continuation or its payment boundary is already installed.
+        } else if entry_question_suspended {
+            // The finished plan waits behind an entry question.
         } else if context == ObjectChoiceContext::Untap
             && matches!(outcome, MagicOutcome::SuspendedTapState(_))
         {
@@ -1279,4 +1284,25 @@ fn resolution_choice_suspended(context: ObjectChoiceContext, outcome: &MagicOutc
 pub(super) fn payment_object_choice_pending(engine: &MagicEngine, object: ObjectId) -> bool {
     super::combat_target_payment::order::pending_order(engine, object)
         || super::destruction_life_payment::choice::pending(engine, object)
+}
+
+/// Whether the pending choice offers a set of objects and no positions. The
+/// view of the player and the recipient graph then both list the handles in
+/// their own order, so that one rule makes the two lists equal.
+pub(super) fn offers_a_set(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    chosen: &[ObjectId],
+) -> bool {
+    engine
+        .in_flight
+        .as_ref()
+        .is_some_and(|cursor| cursor.evaluation.is_some())
+        || super::resolution_object_choice::current_object_choice(engine, stack_object).is_some()
+        || super::aura_reattachment::current_choice(engine, stack_object).is_some()
+        || super::linked_exile_mana::current_choice(engine.rules_query(), stack_object).is_some()
+        || super::resolution_opponent_control::upkeep::creature_choice(engine, stack_object)
+            .is_some()
+        || super::target_hand_search::current_hand_choice(engine, stack_object, chosen).is_some()
+        || payment_object_choice_pending(engine, stack_object)
 }

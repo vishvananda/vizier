@@ -153,10 +153,17 @@ fn build_index(state: &MagicState, game: GameInstanceId) -> Vec<EffectId> {
 }
 
 fn is_conditional(effect: &EffectState) -> bool {
+    if matches!(effect.duration, super::Duration::WhileSourceControlled(_)) {
+        return true;
+    }
     match &effect.kind {
         EffectKind::Continuous(effect) => !effect.duration_conditions.is_empty(),
         EffectKind::Replacement(effect) => {
             effect.predicate == Some(super::UNTAP_STEP_RESTRICTION_WHILE_COUNTER_PREDICATE)
+        }
+        EffectKind::Query(rule) => {
+            rule.query == super::PLAY_GRANTED_CARD
+                && matches!(effect.duration, super::Duration::WhileSource(_))
         }
         _ => false,
     }

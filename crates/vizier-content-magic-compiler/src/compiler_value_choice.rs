@@ -360,65 +360,79 @@ fn record_color() -> Program {
     )
 }
 
-fn set_target_color() -> Program {
-    let target = Register::new(0, ValueType::Target);
+pub(crate) fn set_target_color() -> Program {
+    color_choice(EffectRecipient::Target, DurationKind::Permanent).expect("target color choice")
+}
+
+/// Only an announced target needs validation. A source grant captures the
+/// original object and never turns the activation into a targeted ability.
+pub(crate) fn color_choice(recipient: EffectRecipient, lifetime: DurationKind) -> Option<Program> {
+    let subject = crate::compiler_continuous_captures::recipient_capture(recipient)?;
+    let target = Register::new(0, subject.value_type);
     let player = Register::new(1, ValueType::Player);
     let ability = Register::new(2, ValueType::Ability);
     let options = Register::new(3, ValueType::DecisionOptionSet);
     let chosen = Register::new(4, ValueType::Color);
     let duration = Register::new(5, ValueType::Duration);
-    Program {
+    let mut capabilities = BTreeSet::from([
+        Capability::CandidateSelection,
+        Capability::PlayerDecision,
+        Capability::CoreAction(ActionKind::CreateContinuousEffect),
+    ]);
+    let mut operations = Vec::new();
+    if subject.kind == CaptureKind::LockedTarget {
+        capabilities.insert(Capability::TargetValidation);
+        operations.push(Operation::ValidateTarget {
+            target,
+            target_spec: 1,
+        });
+    }
+    operations.extend([
+        Operation::Select {
+            out: options,
+            selector: SelectorKind::ColorOptions,
+            inputs: vec![],
+            maximum: 5,
+        },
+        Operation::Choose {
+            out: chosen,
+            player,
+            options,
+            kind: DecisionKind::Color,
+            continuation_slot: 0,
+            maximum: 1,
+        },
+        Operation::Capture {
+            capture_tag: crate::compiler_continuous_effect::TARGET_CAPTURE,
+            value: target,
+        },
+        Operation::Capture {
+            capture_tag: SOURCE_CHOSEN_COLOR_CAPTURE,
+            value: chosen,
+        },
+        Operation::ConstDuration {
+            out: duration,
+            value: lifetime,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::CreateContinuousEffect,
+            inputs: vec![ability, duration],
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ]);
+    let mut captures = source_chosen_color_effect_captures();
+    captures[0] = subject;
+    Some(Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
         parameters: vec![target, player, ability],
-        captures: source_chosen_color_effect_captures(),
-        required_capabilities: BTreeSet::from([
-            Capability::TargetValidation,
-            Capability::CandidateSelection,
-            Capability::PlayerDecision,
-            Capability::CoreAction(ActionKind::CreateContinuousEffect),
-        ]),
-        operations: vec![
-            Operation::ValidateTarget {
-                target,
-                target_spec: 1,
-            },
-            Operation::Select {
-                out: options,
-                selector: SelectorKind::ColorOptions,
-                inputs: vec![],
-                maximum: 5,
-            },
-            Operation::Choose {
-                out: chosen,
-                player,
-                options,
-                kind: DecisionKind::Color,
-                continuation_slot: 0,
-                maximum: 1,
-            },
-            Operation::Capture {
-                capture_tag: crate::compiler_continuous_effect::TARGET_CAPTURE,
-                value: target,
-            },
-            Operation::Capture {
-                capture_tag: SOURCE_CHOSEN_COLOR_CAPTURE,
-                value: chosen,
-            },
-            Operation::ConstDuration {
-                out: duration,
-                value: DurationKind::Permanent,
-            },
-            Operation::ApplyAction {
-                kind: ActionKind::CreateContinuousEffect,
-                inputs: vec![ability, duration],
-                continuation_slot: None,
-                item_bound: 1,
-            },
-            Operation::Return,
-        ],
-    }
+        captures,
+        required_capabilities: capabilities,
+        operations,
+    })
 }
 
 fn record_basic_land_type() -> Program {
@@ -456,7 +470,7 @@ fn record_basic_land_type() -> Program {
     )
 }
 
-fn compare_top_card(missed_damage: i64) -> Program {
+pub(crate) fn compare_top_card(missed_damage: i64) -> Program {
     let player = Register::new(0, ValueType::Player);
     let options = Register::new(1, ValueType::DecisionOptionSet);
     let chosen = Register::new(2, ValueType::CardName);

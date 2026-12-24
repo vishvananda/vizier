@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.STX.pillardrop-rescuer";
+case = "Pillardrop Rescuer returns a creature card with mana value three, and it flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Pillardrop Rescuer"];
+covers = ["603.3d", "202.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "5cf9002d-6c04-420b-8c3b-0a17f674bb09" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $three { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

@@ -49,7 +49,7 @@ pub(super) fn cycling_discards_its_hand_source_as_a_cost_before_drawing() {
     );
     object_in(&engine, Some(p1), ZoneKind::Graveyard, CYCLER);
     assert!(engine.batches().iter().flat_map(|batch| &batch.events).any(|event| {
-        matches!(&event.kind, MagicEventKind::ZoneChanged(batch) if batch.transitions.iter().any(|transition| transition.reason == ZoneMoveReason::Discard(DiscardCause::Cost)))
+        matches!(&event.kind, MagicEventKind::ZoneChanged(batch) if batch.transitions.iter().any(|transition| transition.reason == ZoneMoveReason::Discard(DiscardCause::Cycling)))
     }));
     driver.pass_window(&mut engine);
     assert_eq!(

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.llanowar-loamspeaker-land";
+case = "The Loamspeaker makes a land played this turn a 3/3 creature with haste that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Llanowar Loamspeaker"];
+covers = ["602.2b", "611.2a", "613.1d", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "08377424-619e-48ae-bc3c-fb199cd77cf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 2 targeting $land;
+  A attack [$land] at B;
+}

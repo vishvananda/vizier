@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.repeated_player_coins.tails_damage";
+case = "Mana Clash damages the target when their coin is tails";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "coin-flip", "damage", "boundary:recipient-root-order"];
+covers = ["608.2c", "704.5a", "705.2"];
+
+state {
+  player A { life = 100; }
+  player B { life = 1; }
+  mana A = { red: 1 };
+  card oracle "a2f5a5fd-14dc-48e8-bdb0-984a83288023" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject targeting B;
+}

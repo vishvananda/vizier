@@ -49,12 +49,32 @@ pub(super) fn decode_captured_source_chosen_color(
         return Ok(None);
     };
     if program.kind != ProgramKind::ContinuousContribution
-        || target_capture.kind != CaptureKind::LockedTarget
-        || target_capture.value_type != ValueType::Target
+        || !program.parameters.is_empty()
+        || !super::valid_object_capture(*target_capture)
         || color_capture.kind != CaptureKind::ChosenValue
         || color_capture.value_type != ValueType::Color
     {
         return Ok(None);
+    }
+    if let [
+        Operation::LoadCapture { out, capture_tag },
+        Operation::EmitContribution {
+            kind: ContributionKind::ProtectionFromCapturedColor,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        if *capture_tag != color_capture.tag
+            || out.value_type != ValueType::Color
+            || inputs.as_slice() != [*out]
+        {
+            return Err(StaticProgramError);
+        }
+        return Ok(Some(StaticOperation::ProtectionFromCapturedColors {
+            target_capture: target_capture.tag,
+            colors_capture: color_capture.tag,
+        }));
     }
     let [
         Operation::EmitContribution {

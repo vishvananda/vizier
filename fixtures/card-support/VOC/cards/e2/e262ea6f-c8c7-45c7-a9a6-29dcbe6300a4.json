@@ -6,8 +6,14 @@
     "26",
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.J25.markov-enforcer",
+    "set.J25.markov-enforcer-opponent"
+  ]
 }

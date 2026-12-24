@@ -5,8 +5,17 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.MSC.whispersilk-cloak",
+    "set.MSC.whispersilk-cloak-block",
+    "set.MSC.whispersilk-cloak-other",
+    "set.MSC.whispersilk-cloak-shroud",
+    "set.MSC.whispersilk-cloak-unblocked"
+  ]
 }

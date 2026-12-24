@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.stone-giant-of-high-pass-enters";
+case = "Casting Stone-Giant creates one Stone Boulder token as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Stone-Giant of High Pass"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "cfaa8b7b-7bfc-4660-bbc7-a717e05df6ef" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCC.zacama-primal-calamity-enchantment";
+case = "The green ability of Zacama destroys an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Zacama, Primal Calamity"];
+covers = ["602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "23270e4a-a222-4ffb-a946-d0e20d665187" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $seal;
+}

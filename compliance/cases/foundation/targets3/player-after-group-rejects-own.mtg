@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.targets3.player_after_group_rejects_own";
+case = "A creature of the caster is no target of Roiling Waters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "sorcery", "illegal"];
+covers = ["115.1", "601.2c"];
+
+state {
+  card oracle "77fef82d-e8d0-444b-8d76-68e9b533f38b" as $roil { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = library; }
+  mana A = { blue: 7 };
+}
+
+actions {
+  A cast $roil choosing { target_group 1 = [$mine]; target_group 2 = [A]; };
+}

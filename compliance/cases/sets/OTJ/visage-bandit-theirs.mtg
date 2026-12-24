@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.OTJ.visage-bandit-theirs";
+case = "Visage Bandit cannot copy a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Visage Bandit"];
+covers = ["718.1", "707.2", "707.9b", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "db11596a-6704-427b-aaef-0211e7822127" as $card { owner = A; zone = hand; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $tusk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $uni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $uni;
+}

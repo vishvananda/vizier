@@ -224,15 +224,16 @@ impl<'a, 'b> Rules<'a, 'b> {
             .plan_activation_source_symbol(activation.source, ability, Some(self.player), plan)
             .map_err(|_| CommandRejection::CannotPay)?;
         self.engine
-            .apply_mana_ability_counter_changes(*activation, &mut plan.mutations)
+            .apply_mana_ability_counter_changes(*activation, None, &mut plan.mutations)
             .map_err(|_| CommandRejection::ManaSourceUnavailable)?;
-        if ability.source_disposition.leaves_battlefield() {
+        let disposition = self
+            .engine
+            .mana_source_disposition(*activation, ability.source_disposition)
+            .map_err(|_| CommandRejection::ManaSourceUnavailable)?;
+        if disposition.leaves_battlefield() {
             let request = self
                 .engine
-                .activation_source_disposition_request(
-                    activation.source,
-                    ability.source_disposition,
-                )
+                .activation_source_disposition_request(activation.source, disposition)
                 .ok()
                 .flatten()
                 .ok_or(CommandRejection::ManaSourceUnavailable)?;
@@ -327,6 +328,9 @@ impl SourceRules for Rules<'_, '_> {
             .engine
             .mana_activation_requirements(*activation)
             .ok_or(CommandRejection::ManaSourceUnavailable)?;
+        if requirements.is_empty() {
+            return Ok(pool.to_vec());
+        }
         super::super::mana::spend_mana(
             pool,
             &requirements,
@@ -414,6 +418,12 @@ pub(super) fn prepare(
         .transpose()
         .map_err(|_| CommandRejection::ManaSourceUnavailable)?
         .flatten();
+    if sources.is_empty() && forecast_capture.is_none() {
+        engine
+            .player(player)
+            .ok_or(CommandRejection::UnknownPlayer)?;
+        return Ok(ManaSourcePaymentPlan::default());
+    }
     let mut scratch = payment_scratch(engine, sources);
     prepare_sources(
         engine,
@@ -424,7 +434,7 @@ pub(super) fn prepare(
         pool,
         SourcePlanOptions {
             prepare: true,
-            dependent_delve: subject.is_some_and(|subject| delve::applies(engine, subject)),
+            dependent_delve: subject.is_some_and(|subject| delve::applies(engine, player, subject)),
             scratch: scratch.as_mut(),
             forecast_capture,
             ..Default::default()
@@ -618,7 +628,7 @@ impl<'a> CountedPlanProbe<'a> {
             rewards,
             SourcePlanOptions {
                 prepare: false,
-                dependent_delve: delve::applies(self.engine, self.subject),
+                dependent_delve: delve::applies(self.engine, self.player, self.subject),
                 scratch: Some(&mut self.scratch),
                 ..Default::default()
             },

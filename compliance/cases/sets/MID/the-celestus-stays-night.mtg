@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MID.the-celestus-stays-night";
+case = "A second Celestus that enters while it is night leaves it night, so no life is gained for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "The Celestus"];
+covers = ["730.2a", "730.1", "704.5j", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9 };
+  mana B = {};
+  card oracle "c0ad2b5f-066b-424b-bddf-d3014731e599" as $card { owner = A; zone = hand; }
+  card oracle "c0ad2b5f-066b-424b-bddf-d3014731e599" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A cast $second;
+  A choose for $card choice 0 = $second;
+}

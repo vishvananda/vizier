@@ -1,0 +1,188 @@
+//! A number of the first ability that its reflexive ability reads: "that
+//! card's mana value", "the exiled card's toughness", the X that was paid,
+//! "that many" times or energy that were paid (rules 603.12 and 608.2h). The
+//! reflexive ability reads a parameter. The creating program reads the one
+//! object of the receipt, its own X or the paid amount, and captures the
+//! number.
+//!
+//! Work: one read and one capture for each read of the reflexive ability, at
+//! most `REFLEXIVE_VALUE_CAPTURES`.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, ObjectNumber, ObjectReduction,
+    Operation, Register, ValueType,
+};
+
+use super::bindings::Scope;
+use super::context::Lowering;
+
+/// One number that the creating program captures.
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Lifted {
+    Object(ObjectNumber),
+    /// The X that the creator announced or paid (rule 107.3).
+    X,
+    /// The register that holds the paid amount.
+    Paid(Register),
+    /// How many objects the instruction moved: the creating program reads
+    /// the expression at this place of `Lifting::counts`.
+    Count(usize),
+}
+
+/// The reads that the reflexive ability being lowered makes of one result.
+#[derive(Debug)]
+pub(super) struct Lifting {
+    /// The result whose object the reflexive ability can read.
+    result: Option<u32>,
+    /// The result of the creator's payment that chose its X.
+    paid_x: Option<u32>,
+    /// The payments whose paid amounts the ability can read.
+    paid: Vec<(u32, Register)>,
+    pub(super) numbers: Vec<Lifted>,
+    pub(super) counts: Vec<ir::Expr>,
+}
+
+impl Lifting {
+    pub(super) fn new(
+        result: Option<u32>,
+        paid_x: Option<u32>,
+        paid: Vec<(u32, Register)>,
+    ) -> Self {
+        Self {
+            result,
+            paid_x,
+            paid,
+            numbers: Vec::new(),
+            counts: Vec::new(),
+        }
+    }
+}
+
+/// The parameter for `expr`, if it is a number of the receipt's object.
+pub(super) fn read(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+) -> Option<Register> {
+    let lifting = lowering.lifting.as_mut()?;
+    if let ir::Expr::Performed(result) = expr
+        && let Some(&(_, amount)) = lifting.paid.iter().find(|(id, _)| *id == result.0)
+    {
+        lifting.numbers.push(Lifted::Paid(amount));
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    // A reflexive ability has no X of its own.
+    let x = matches!(expr, ir::Expr::AnnouncedX)
+        || matches!(expr, ir::Expr::BoundValue(named)
+            if [lifting.result, lifting.paid_x].contains(&Some(named.0)));
+    if x {
+        lifting.numbers.push(Lifted::X);
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    if let ir::Expr::CountObjects(objects) = expr
+        && lifting
+            .result
+            .is_some_and(|result| counts_receipt(objects, result))
+    {
+        lifting.numbers.push(Lifted::Count(lifting.counts.len()));
+        lifting.counts.push(expr.clone());
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    let ir::Expr::ObjectProperty {
+        object,
+        property,
+        information: ir::Information::CurrentOrLastKnown,
+    } = expr
+    else {
+        return None;
+    };
+    if !lifting
+        .result
+        .is_some_and(|result| names_receipt(object, result))
+    {
+        return None;
+    }
+    let number = if matches!(property, ir::Property::ManaValue) {
+        ObjectNumber::ManaValue
+    } else if matches!(property, ir::Property::Power) {
+        ObjectNumber::Power
+    } else if matches!(property, ir::Property::Toughness) {
+        ObjectNumber::Toughness
+    } else {
+        return None;
+    };
+    lifting.numbers.push(Lifted::Object(number));
+    Some(scope.emitter.parameter(ValueType::Int))
+}
+
+/// "The first object of what that instruction moved."
+fn names_receipt(object: &ir::ObjectRef, result: u32) -> bool {
+    if let ir::ObjectRef::Result {
+        result: named,
+        index: 0,
+        ..
+    } = object
+    {
+        return named.0 == result;
+    }
+    let ir::ObjectRef::Query { objects, index: 0 } = object else {
+        return false;
+    };
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::Transition { result: named, .. } if named.0 == result
+    )
+}
+
+/// "The number of cards discarded this way": what that instruction moved, or
+/// those of them that pass a filter.
+fn counts_receipt(objects: &ir::ObjectSet, result: u32) -> bool {
+    if let ir::ObjectSet::Matching { objects, .. } = objects {
+        return counts_receipt(objects, result);
+    }
+    matches!(objects, ir::ObjectSet::Transition { result: named, .. } if named.0 == result)
+}
+
+/// Read each number and capture it, in the order of the reflexive ability's
+/// parameters. The caller has the receipt's object for each number of an
+/// object, and the X for each read of X.
+pub(super) fn capture(
+    scope: &mut Scope,
+    object: Option<Register>,
+    x: Option<Register>,
+    numbers: &[Lifted],
+) {
+    for (tag, number) in (vizier_rules::REFLEXIVE_VALUE_CAPTURE_BASE..).zip(numbers) {
+        let value = match (number, object, x) {
+            (Lifted::Paid(amount), _, _) => *amount,
+            (Lifted::X, _, Some(x)) => x,
+            (Lifted::Object(number), Some(object), _) => {
+                let value = scope.emitter.register(ValueType::Int);
+                scope.emitter.require(Capability::StateQuery);
+                scope.emitter.push(Operation::AggregateObjects {
+                    out: value,
+                    objects: object,
+                    measure: vizier_rules::ObjectMeasure::Number(*number),
+                    reduction: ObjectReduction::Sum,
+                    maximum: MAXIMUM_BOUNDED_ITEMS,
+                });
+                value
+            }
+            // The caller has made each count a paid amount.
+            (Lifted::Count(_), _, _) | (Lifted::X, _, None) | (Lifted::Object(_), None, _) => {
+                continue;
+            }
+        };
+        scope.emitter.capture(CaptureSpec {
+            tag,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Int,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: tag,
+            value,
+        });
+    }
+}

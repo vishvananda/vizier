@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSC.black-widow-deadly-hunter";
+case = "Each creature with deathtouch of the controller that deals combat damage to a player draws one card and costs one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Black Widow, Deadly Hunter"];
+covers = ["702.2a", "510.1b", "603.2c", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "12a7bf3c-5194-48ad-be0b-553b8ad67671" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $hull { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $bhull { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  B attack [$bhull] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $hull, $bear] at B;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

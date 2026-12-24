@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NEO.touch-the-spirit-realm-later";
+case = "The channelled creature stays exiled before the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Touch the Spirit Realm"];
+covers = ["603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+}

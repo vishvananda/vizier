@@ -1,0 +1,9 @@
+legal;
+$match.zone = A.graveyard;
+$next.zone = A.hand;
+$bottom.zone = A.library;
+A.cards_drawn = 1;
+$card.tapped = true;
+$second.tapped = true;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -282,10 +282,23 @@ pub(crate) fn flying_block_pumps_deal_boosted_damage_and_expire() {
     }
 }
 
+/// Replace a land line of a case and make sure that the text changes.
+fn edit(source: &str, old: &str, new: &str) -> String {
+    assert!(source.contains(old), "missing {old}\n{source}");
+    source.replace(old, new)
+}
+
 pub(crate) fn archer_requires_green_and_discard_stacks_without_tapping_and_expires() {
     let body = "A pass priority; B activate $flyer_archer ability printed 2 choosing { discard = $discard; };";
     run(
-        &actions(&ARCHER.0.replace("green: 1", "colorless: 1"), body),
+        &actions(
+            &edit(
+                ARCHER.0,
+                "card \"Forest\" as $b_forest_1",
+                "card \"Wastes\" as $b_forest_1",
+            ),
+            body,
+        ),
         CaseCategory::Illegal,
     );
     run(
@@ -295,9 +308,10 @@ pub(crate) fn archer_requires_green_and_discard_stacks_without_tapping_and_expir
         ),
         CaseCategory::Illegal,
     );
-    let stacked = ARCHER.0.replace("green: 1", "green: 2").replace(
+    let stacked = edit(
+        ARCHER.0,
         "state {",
-        "state { card \"Urza's Bauble\" as $second { owner = B; zone = B.hand; }",
+        "state { card \"Urza's Bauble\" as $second { owner = B; zone = B.hand; } card \"Forest\" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }",
     );
     let stacked = actions(
         &stacked,
@@ -326,13 +340,24 @@ pub(crate) fn archer_requires_green_and_discard_stacks_without_tapping_and_expir
 pub(crate) fn sloth_requires_two_mana_ready_untapped_source_and_keeps_counter() {
     let body = "A pass priority; B activate $activated_sloth ability printed 2;";
     run(
-        &actions(&SLOTH.0.replace("colorless: 2", "colorless: 1"), body),
+        &actions(
+            &edit(
+                SLOTH.0,
+                "card \"Wastes\" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }",
+                "",
+            ),
+            body,
+        ),
         CaseCategory::Illegal,
     );
     let fresh = SLOTH.0.replace("card \"Hungry Megasloth\" as $activated_sloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }", "card \"Hungry Megasloth\" as $activated_sloth { owner = B; controller = B; zone = battlefield; controlled_since = 1; }");
     run(&actions(&fresh, body), CaseCategory::Illegal);
     let repeat = actions(
-        &SLOTH.0.replace("colorless: 2", "colorless: 4"),
+        &edit(
+            SLOTH.0,
+            "state {",
+            "state { card \"Wastes\" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; } card \"Wastes\" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }",
+        ),
         &format!("{body} A pass priority; B activate $activated_sloth ability printed 2;"),
     );
     run(&repeat, CaseCategory::Illegal);
@@ -361,7 +386,11 @@ pub(crate) fn guide_pays_each_color_and_refuses_only_the_paid_repeat() {
             &format!("A.mana[0].kind = {color};\nA.mana[0].amount = 1;\n$guide.tapped = false;"),
         );
     }
-    let paid = GUIDE.0.replace("colorless: 1", "colorless: 2");
+    let paid = edit(
+        GUIDE.0,
+        "state {",
+        "state { card \"Wastes\" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }",
+    );
     let repeat = actions(
         &paid,
         "B pass priority; A activate $guide ability printed 2 producing red; A activate $guide ability printed 2 producing blue;",
@@ -380,7 +409,11 @@ pub(crate) fn guide_pays_each_color_and_refuses_only_the_paid_repeat() {
     );
     run(
         &actions(
-            &GUIDE.0.replace("colorless: 1", "colorless: 0"),
+            &edit(
+                GUIDE.0,
+                "card \"Wastes\" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }",
+                "",
+            ),
             "B pass priority; A activate $guide ability printed 2 producing red;",
         ),
         CaseCategory::Illegal,

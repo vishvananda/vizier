@@ -10,10 +10,30 @@ import platform
 from pathlib import Path
 import statistics
 import subprocess
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 OTHER = ROOT.parent / "cantrip-rs"
+
+
+def check_environment():
+    overrides = sorted(key for key, value in os.environ.items() if value and (
+        key in {"RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_BUILD_RUSTFLAGS",
+                "LD_PRELOAD", "DYLD_INSERT_LIBRARIES", "GLIBC_TUNABLES"}
+        or key.startswith(("CARGO_PROFILE_RELEASE_", "MALLOC_"))
+        or (key.startswith("CARGO_TARGET_") and key.endswith(("_RUSTFLAGS", "_LINKER")))
+    ))
+    if overrides:
+        raise ValueError(f"Unset build and allocator overrides for comparison: {overrides}")
+
+
+def release_profile():
+    comparison = tomllib.loads((HERE / "Cargo.toml").read_text())["profile"]["release"]
+    cantrip = tomllib.loads((OTHER / "Cargo.toml").read_text())["profile"]["release"]
+    if comparison != cantrip:
+        raise ValueError(f"Release profiles differ: harness {comparison}, Cantrip {cantrip}")
+    return comparison
 
 
 def output(*args, cwd=ROOT):
@@ -111,6 +131,8 @@ def main():
                         help="Also measure macOS process instructions/cycles; require supported counters")
     parser.add_argument("--output", type=Path, default=ROOT / "target/engine-comparison/results")
     args = parser.parse_args()
+    check_environment()
+    profile = release_profile()
     destination = args.output.resolve()
     destination.mkdir(parents=True, exist_ok=True)
     target = ROOT / "target/engine-comparison"
@@ -121,7 +143,7 @@ def main():
         "cpu": output("sysctl", "-n", "machdep.cpu.brand_string") if platform.system() == "Darwin" else platform.processor(),
         "logical_cpus": os.cpu_count(),
         "load_average_at_start": os.getloadavg(),
-        "profile": "release; opt-level=3; codegen-units=16; debug=0; incremental=false",
+        "profile": {"release": profile},
         "scenario_sha256": digest(HERE / "scenario.json"),
         "cargo_lock_sha256": digest(HERE / "Cargo.lock"),
         "harness_sources": {str(p.relative_to(HERE)): digest(p) for p in sorted((HERE / "src").glob("*.rs"))},

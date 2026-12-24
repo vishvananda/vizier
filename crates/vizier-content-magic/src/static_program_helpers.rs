@@ -8,12 +8,6 @@ pub(super) fn basic_land_type(value: i64) -> Result<BasicLandType, StaticProgram
         .ok_or(StaticProgramError)
 }
 
-pub(super) fn permanent_type_from_runtime_bit(value: i64) -> Option<crate::PermanentType> {
-    crate::PermanentType::ALL
-        .into_iter()
-        .find(|permanent_type| i64::from(permanent_type.runtime_bit()) == value)
-}
-
 pub(super) fn granted_keyword(value: i64) -> Result<GrantedKeyword, StaticProgramError> {
     GrantedKeyword::from_runtime_tag(value).ok_or(StaticProgramError)
 }

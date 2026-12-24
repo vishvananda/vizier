@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.laser-screwdriver-goad";
+case = "A goaded creature must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Laser Screwdriver"];
+covers = ["701.15b", "508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "9602b5f7-65f9-4447-815e-f60d3e4f7290" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 4 targeting $bear;
+  B attack [$bear] at A;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BNG.vanguard-of-brimaz";
+case = "Vanguard makes one vigilant Cat Soldier for its controllers Aura spell only, and both attack without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Vanguard of Brimaz"];
+covers = ["702.20b", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "4a4f6e85-df16-49a4-8fc6-149a28c2cb42" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_b { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $holy targeting $card;
+  A pass priority;
+  B cast $shock_b targeting $card;
+  A attack [$card, $created_token_1] at B;
+}

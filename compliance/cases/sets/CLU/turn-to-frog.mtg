@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.turn-to-frog";
+case = "Turn to Frog removes flying and makes the target a blue Frog with base 1/1 under its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Turn to Frog"];
+covers = ["613.1d", "613.1e", "613.1f", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $gryff;
+  A cast $fault choosing { variable x = 1; };
+}

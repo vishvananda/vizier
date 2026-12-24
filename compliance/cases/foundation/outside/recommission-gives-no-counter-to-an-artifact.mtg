@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.outside.recommission_gives_no_counter_to_an_artifact";
+case = "An artifact that Recommission returns enters with no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "outside", "entry"];
+covers = ["614.12"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e43e8c00-f1e7-49d2-bb27-f1c16d85cc22" as $recommission { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $returned { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $recommission targeting $returned;
+}

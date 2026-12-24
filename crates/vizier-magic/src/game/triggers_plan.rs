@@ -73,36 +73,10 @@ pub(super) fn payment_preview(
         .rules_query()
         .resolution_reference(object)
         .ok_or(EngineFault::StackObject)?;
-    let mut before = (engine.active_flow().stack.resolving.as_ref() != Some(&reference))
-        .then(|| start_resolving(engine, object))
-        .into_iter()
-        .collect::<Vec<_>>();
-    before.extend(context.source_plan.mutations.iter().cloned());
-    let (payment_before, payment_after) =
-        crate::game::collect_evidence::payment_events(context.payment_change.clone());
     let (state, events) = engine.preview_boundary_prefix_events(
         meta,
         RulesSource::Object(reference),
-        BoundaryPlan {
-            payment_prefix: Vec::new(),
-            before,
-            before_zone_change_batches: context.source_plan.zone_change_batches.clone(),
-            middle: payment_before,
-            middle_zone_change_batches: (!context.payment_zone_changes.is_empty())
-                .then(|| context.payment_zone_changes.clone())
-                .into_iter()
-                .collect(),
-            post_middle: payment_after,
-            conditional_zone_moves: Vec::new(),
-            library_edits: Vec::new(),
-            ordered_draws: Vec::new(),
-            draws: Vec::new(),
-            random_discards: Vec::new(),
-            zone_change_batches: Vec::new(),
-            post_zone_change_library_edits: Vec::new(),
-            after: Vec::new(),
-            mana_activations: context.source_plan.mana_activations.clone(),
-        },
+        payment_plan(engine, object, context)?,
     )?;
     crate::game::resolution_object_payment::record_performed_count(
         definition,
@@ -111,6 +85,47 @@ pub(super) fn payment_preview(
         &mut context.choices,
     )?;
     Ok(Some(state))
+}
+
+/// The mutations of a resolution payment alone, before the effects.
+pub(super) fn payment_plan(
+    engine: &MagicEngine,
+    object: ObjectId,
+    context: &ResolutionContext,
+) -> Result<BoundaryPlan, EngineFault> {
+    let reference = engine
+        .rules_query()
+        .resolution_reference(object)
+        .ok_or(EngineFault::StackObject)?;
+    let mut before = (engine.active_flow().stack.resolving.as_ref() != Some(&reference))
+        .then(|| start_resolving(engine, object))
+        .into_iter()
+        .collect::<Vec<_>>();
+    before.extend(context.source_plan.mutations.iter().cloned());
+    let (payment_before, payment_after) =
+        crate::game::collect_evidence::payment_events(context.payment_change.clone());
+    Ok(BoundaryPlan {
+        lifelink: None,
+        reveal_grants: Vec::new(),
+        payment_prefix: Vec::new(),
+        before,
+        before_zone_change_batches: context.source_plan.zone_change_batches.clone(),
+        middle: payment_before,
+        middle_zone_change_batches: (!context.payment_zone_changes.is_empty())
+            .then(|| context.payment_zone_changes.clone())
+            .into_iter()
+            .collect(),
+        post_middle: payment_after,
+        conditional_zone_moves: Vec::new(),
+        library_edits: Vec::new(),
+        ordered_draws: Vec::new(),
+        draws: Vec::new(),
+        random_discards: Vec::new(),
+        zone_change_batches: Vec::new(),
+        post_zone_change_library_edits: Vec::new(),
+        after: Vec::new(),
+        mana_activations: context.source_plan.mana_activations.clone(),
+    })
 }
 
 pub(in crate::game) fn payment_prefix(
@@ -140,6 +155,7 @@ pub(in crate::game) fn payment_prefix(
             .into_iter()
             .collect(),
         mana_activations: source_plan.mana_activations,
+        random_discards: source_plan.random_discards,
         ..BoundaryPlan::default()
     })
 }
@@ -179,6 +195,8 @@ impl MagicEngine {
         let choices = &context.choices;
         let mut before_requests = Vec::new();
         let mut effect_ids = next_effect_ids(self, &effects)?;
+        let mut reveal_grants = Vec::new();
+        let mut arrivals = Vec::new();
         let mut mutations = random_mutations;
         mutations.extend(context.progress_change);
         let (mut after, mut recipients, mut conditional_zone_moves) =
@@ -186,6 +204,7 @@ impl MagicEngine {
         let (mut draws, mut random_discards, mut source_assignments) =
             (Vec::new(), Vec::new(), Vec::new());
         let (mut library_edits, mut requests) = (Vec::new(), context.zone_change_requests);
+        random_discards.append(&mut source_plan.random_discards);
         let mut turn_after = self.active_flow().turn.clone();
         if plan_returned_object_watcher(
             self,
@@ -202,6 +221,7 @@ impl MagicEngine {
                 ability,
                 &effect,
                 &mut mutations,
+                &mut reveal_grants,
                 &mut recipients,
                 &mut draws,
             )? {
@@ -298,13 +318,26 @@ impl MagicEngine {
                     },
                 )?,
                 ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(movement)) => {
-                    push_zone_move(self, &movement, &mut after, &mut requests)?;
+                    push_zone_move(self, &arrivals, &movement, &mut after, &mut requests)?;
                 }
                 ProgramEffect::Proposal(EvaluatedProposal::ZoneMoveBatch { moves }) => {
-                    requests.extend(super::super::zone_move::plan_batch(self, moves)?);
+                    requests.extend(super::super::entry_effects::plan_batch(
+                        self.rules_query(),
+                        &arrivals,
+                        moves,
+                    )?);
                 }
+                effect @ ProgramEffect::EntryContinuousEffect { .. } => push_entry_effect(
+                    self,
+                    object,
+                    ability,
+                    effect,
+                    &mut effect_ids,
+                    &mut arrivals,
+                    &mut mutations,
+                )?,
                 effect @ ProgramEffect::ZoneMoveThen { .. } => {
-                    super::super::conditional_zone_move::plan_effect(self, &effect)
+                    super::super::conditional_zone_move::plan_effect(self, &arrivals, &effect)
                         .map(|plan| conditional_zone_moves.extend(plan))?;
                 }
                 ProgramEffect::PhaseOutUntilSourceLeaves {
@@ -330,6 +363,7 @@ impl MagicEngine {
                         destination,
                         controller,
                         followups: &followups,
+                        arrivals: &arrivals,
                     };
                     if let Some(plan) =
                         super::super::zone_move_followups::plan(self, &relocation, &mut effect_ids)?
@@ -350,8 +384,16 @@ impl MagicEngine {
                     &mut mutations,
                     &mut conditional_zone_moves,
                 )?,
+                ProgramEffect::ChangeSpell(requested) => mutations.extend(plan_spell_change(
+                    self,
+                    ability,
+                    context.program,
+                    choices,
+                    &mut effect_ids,
+                    &requested,
+                )?),
                 effect if creates_rule_effect(&effect) => {
-                    super::super::effect_creation::push_created_effect(
+                    super::super::reflexive_creation::push_created_effect(
                         self,
                         &mut effect_ids,
                         object,
@@ -377,6 +419,7 @@ impl MagicEngine {
                 .and_then(|attacker| self.rules_query().information_reference(attacker))
                 .unwrap_or_else(|| ability.source.clone());
         Ok(StackEffectCommit {
+            reveal_grants,
             finalize: context.finalize,
             source_plan,
             payment_change,
@@ -408,7 +451,6 @@ fn plan_returned_object_watcher(
     let [
         ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(movement)),
         ProgramEffect::CreateDelayedTriggeredAbility {
-            next_spell: false,
             ability: creator,
             subject,
             duration: vizier_rules::DurationKind::Permanent,
@@ -458,6 +500,7 @@ fn creates_rule_effect(effect: &ProgramEffect) -> bool {
     matches!(
         effect,
         ProgramEffect::CombatShield
+            | ProgramEffect::GrantPlay(_)
             | ProgramEffect::CreatePreventionShield { .. }
             | ProgramEffect::CreateSourceDamagePreventionShield
             | ProgramEffect::PreventControllerDamageFromFlyingCreatures
@@ -471,9 +514,13 @@ fn creates_rule_effect(effect: &ProgramEffect) -> bool {
             | ProgramEffect::ScheduleCancellableProgram { .. }
             | ProgramEffect::CreateDelayedTriggeredAbility { .. }
             | ProgramEffect::CreateRuleEffect { .. }
+            | ProgramEffect::ForbidDamagePrevention { .. }
             | ProgramEffect::CreateObjectCombatDamagePrevention { .. }
             | ProgramEffect::CreateSourceCombatDamagePrevention { .. }
             | ProgramEffect::CreateObjectDamagePrevention { .. }
+            | ProgramEffect::CreateDamageEffect(_)
+            | ProgramEffect::CreateDepartureExileReplacement { .. }
+            | ProgramEffect::CreateDyingCreatureExileReplacement { .. }
             | ProgramEffect::CreatePreventionPaymentPermission {
                 source_only: true,
                 ..
@@ -563,6 +610,18 @@ fn plan_linked_exile_effect(
             *include_attached_auras_and_untap_release,
             *require_live_source,
         )?),
+        ProgramEffect::ExileSetUntilSourceLeaves {
+            objects,
+            until_monarch,
+        } => {
+            mutations.extend(super::super::linked_exile::begin_set(
+                engine,
+                effect_ids,
+                ability,
+                objects,
+                *until_monarch,
+            )?);
+        }
         ProgramEffect::ImprintExiledTarget { target } => {
             mutations.extend(super::super::imprint::begin(
                 engine, effect_ids, ability, target,
@@ -607,6 +666,7 @@ fn plan_preliminary_effect(
     ability: &StackAbilityState,
     effect: &ProgramEffect,
     mutations: &mut Vec<MagicEventKind>,
+    reveal_grants: &mut Vec<Vec<MagicEventKind>>,
     recipients: &mut Vec<crate::state::DamageRecipient>,
     draws: &mut Vec<crate::state::DrawInstruction>,
 ) -> Result<bool, EngineFault> {
@@ -618,13 +678,19 @@ fn plan_preliminary_effect(
         )?);
         return Ok(true);
     }
+    let start = mutations.len();
     if super::super::value_effect::plan(
         engine,
         &RulesSource::Object(ability.source.clone()),
         effect,
         mutations,
-    )? || super::super::combat_effect::plan(engine, effect, mutations)
-    {
+    )? {
+        if matches!(effect, ProgramEffect::RevealObjects { .. }) && start < mutations.len() {
+            reveal_grants.push(mutations[start..].to_vec());
+        }
+        return Ok(true);
+    }
+    if super::super::combat_effect::plan(engine, effect, mutations)? {
         return Ok(true);
     }
     basic_effect::plan(
@@ -681,13 +747,54 @@ fn plan_linked_exile_mana(
     )
 }
 
+fn push_entry_effect(
+    engine: &MagicEngine,
+    object: &ObjectReference,
+    ability: &StackAbilityState,
+    effect: ProgramEffect,
+    effect_ids: &mut std::vec::IntoIter<EffectId>,
+    arrivals: &mut Vec<crate::state::EffectState>,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let ProgramEffect::EntryContinuousEffect {
+        movement,
+        resolution,
+        ability: definition,
+        duration,
+        captures,
+    } = effect
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    super::super::entry_effects::plan(
+        engine.rules_query(),
+        super::super::effect_creation::ContinuousEffectContext::for_stack_ability(
+            engine.pack.catalog(),
+            object,
+            ability,
+        ),
+        &movement,
+        &super::super::effect_creation::ContinuousEffectRequest {
+            ability: definition,
+            resolution,
+            duration,
+            captures: &captures,
+        },
+        effect_ids,
+        arrivals,
+        mutations,
+    )
+}
+
 fn push_zone_move(
     engine: &MagicEngine,
+    arrivals: &[crate::state::EffectState],
     movement: &crate::state::EvaluatedZoneMove,
     after: &mut Vec<MagicEventKind>,
     requests: &mut Vec<crate::state::ZoneChangeRequest>,
 ) -> Result<(), EngineFault> {
-    if let Some(request) = super::super::zone_move::plan_evaluated(engine, movement)? {
+    let request = super::super::entry_effects::plan_move(engine.rules_query(), arrivals, movement)?;
+    if let Some(request) = request {
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
             &request,
@@ -791,4 +898,28 @@ fn append_library_search(
     requests.extend(search.requests);
     after.extend(search.after);
     Ok(())
+}
+
+/// The record of a change that a resolving ability makes to a spell.
+fn plan_spell_change(
+    engine: &MagicEngine,
+    ability: &StackAbilityState,
+    program: Option<vizier_content_magic::ProgramId>,
+    choices: &crate::state::StackChoices,
+    effect_ids: &mut impl Iterator<Item = crate::state::EffectId>,
+    requested: &crate::game::spell_change::Requested,
+) -> Result<Option<MagicEventKind>, EngineFault> {
+    let definition = engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let origin = crate::game::spell_change::Origin {
+        source: &ability.source,
+        controller: ability.controller,
+        program: program
+            .unwrap_or_else(|| super::selected_resolution_program(definition, ability, choices)),
+        ability: Some(definition),
+    };
+    crate::game::spell_change::create(engine.rules_query(), effect_ids, &origin, requested)
 }

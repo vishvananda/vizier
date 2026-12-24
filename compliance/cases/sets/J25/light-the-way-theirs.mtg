@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.light-the-way-theirs";
+case = "Light the Way cannot return a permanent that the caster does not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Light the Way"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "39bfe194-1662-4c0e-a7c6-ea7764d29b65" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "83917116-d2d8-4701-a79f-af17486706ae" as $card { owner = A; zone = hand; }
+  card oracle "83917116-d2d8-4701-a79f-af17486706ae" as $second { owner = A; zone = hand; }
+  card oracle "83917116-d2d8-4701-a79f-af17486706ae" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A cast $third choosing { mode_group 1 = [mode 2]; target_group 1 = [$theirs]; };
+}

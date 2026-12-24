@@ -1,0 +1,23 @@
+compliance = 5;
+id = "trigger.created-token-upkeep-of-its-controller";
+case = "A token that an opponent creates triggers at that opponent's own upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "trigger", "token"];
+covers = ["109.5", "111.2", "603.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "85eafa00-51df-4070-9b2d-247457ba3364" as $robber { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A attack [$robber] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

@@ -430,6 +430,15 @@ impl RecipientHistoryBindings {
                 }
             }
         }
+        // A move keeps its public characteristics without an identity the
+        // recipient was not shown.
+        if let HistoryObservationKind::Moved { object, .. } = &mut disclosed.kind
+            && object
+                .as_ref()
+                .is_some_and(|object| !self.reference_visible(engine, object))
+        {
+            *object = None;
+        }
         let flow = self.bind_flow(observation.flow)?;
         let turn = self.bind_turn(observation.flow, observation.turn)?;
         let ending = if let HistoryObservationKind::TurnBegan { ending, .. } = disclosed.kind {

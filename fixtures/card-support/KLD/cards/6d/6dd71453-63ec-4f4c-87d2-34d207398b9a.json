@@ -5,8 +5,15 @@
   "collector_numbers": [
     "121"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.created_at_end.three"
+  ],
+  "set_cases": [
+    "set.KLD.lathnu-hellion",
+    "set.KLD.lathnu-hellion-broke",
+    "set.KLD.lathnu-hellion-decline"
+  ]
 }

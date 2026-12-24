@@ -25,6 +25,7 @@ pub(crate) fn extend(
             match ability.mechanic_id.as_str() {
                 "keyword.training" => Some("Training".to_owned()),
                 "keyword.decayed" => Some("Decayed".to_owned()),
+                "keyword.prowess" => Some("Prowess".to_owned()),
                 _ => None,
             }
         }));

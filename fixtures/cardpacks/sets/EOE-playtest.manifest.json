@@ -1,290 +1,1280 @@
 {
-  "-1": {
+  "-7": {
+    "name": "Sliver Token",
+    "cost": "",
+    "type": "Token Creature — Sliver",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Robot Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Robot",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Munitions",
+    "cost": "",
+    "type": "Token Artifact",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Lander Token",
+    "cost": "",
+    "type": "Token Artifact — Lander",
+    "rules_text": ""
+  },
+  "-3": {
     "name": "Human Soldier Token",
     "cost": "",
     "type": "Token Creature — Human Soldier",
     "rules_text": ""
   },
+  "-2": {
+    "name": "Drone Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Drone",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Seedship Agrarian",
+    "cost": "3G",
+    "type": "Creature — Insect Scientist",
+    "rules_text": "Whenever this creature becomes tapped, create a Lander token.\nLandfall — Whenever a land you control enters, put a +1/+1 counter on this creature."
+  },
+  "1": {
+    "name": "Wedgelight Rammer",
+    "cost": "3W",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, create a 2/2 colorless Robot artifact creature token.\nStation\n9+ | Flying, first strike"
+  },
+  "2": {
+    "name": "Drill Too Deep",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Put five charge counters on target Spacecraft or Planet you control.\n• Destroy target artifact."
+  },
+  "3": {
+    "name": "Meltstrider Eulogist",
+    "cost": "2G",
+    "type": "Creature — Insect Soldier",
+    "rules_text": "Whenever a creature you control with a +1/+1 counter on it dies, draw a card."
+  },
+  "4": {
+    "name": "Atomic Microsizer",
+    "cost": "U",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+0.\nWhenever equipped creature attacks, choose up to one target creature. That creature can't be blocked this turn and has base power and toughness 1/1 until end of turn.\nEquip {2}"
+  },
+  "5": {
     "name": "Nutrient Block",
     "cost": "1",
     "type": "Artifact — Food",
     "rules_text": "Indestructible\n{2}, {T}, Sacrifice this artifact: You gain 3 life.\nWhen this artifact is put into a graveyard from the battlefield, draw a card."
   },
-  "1": {
+  "6": {
+    "name": "Thrumming Hivepool",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "Affinity for Slivers\nSlivers you control have double strike and haste.\nAt the beginning of your upkeep, create two 1/1 colorless Sliver creature tokens."
+  },
+  "7": {
+    "name": "Rig for War",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+0 and gains reach and first strike until end of turn."
+  },
+  "8": {
     "name": "Starbreach Whale",
     "cost": "4U",
     "type": "Creature — Whale",
     "rules_text": "Flying\nWhen this creature enters, surveil 2.\nWarp {1}{U}"
   },
-  "2": {
+  "9": {
+    "name": "Thawbringer",
+    "cost": "2G",
+    "type": "Creature — Insect Scout",
+    "rules_text": "When this creature enters or dies, surveil 1."
+  },
+  "10": {
     "name": "Gene Pollinator",
     "cost": "G",
     "type": "Artifact Creature — Robot Insect",
     "rules_text": "{T}, Tap an untapped permanent you control: Add one mana of any color."
   },
-  "3": {
+  "11": {
     "name": "Monoist Sentry",
     "cost": "B",
     "type": "Artifact Creature — Robot",
     "rules_text": "Defender"
   },
-  "4": {
+  "12": {
+    "name": "Comet Crawler",
+    "cost": "2B",
+    "type": "Creature — Insect Horror",
+    "rules_text": "Lifelink\nWhenever this creature attacks, you may sacrifice another creature or artifact. If you do, this creature gets +2/+0 until end of turn."
+  },
+  "13": {
+    "name": "Squire's Lightblade",
+    "cost": "W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. That creature gains first strike until end of turn.\nEquipped creature gets +1/+0.\nEquip {3}"
+  },
+  "14": {
+    "name": "Tezzeret, Cruel Captain",
+    "cost": "3",
+    "type": "Legendary Planeswalker — Tezzeret",
+    "rules_text": "Whenever an artifact you control enters, put a loyalty counter on Tezzeret.\n0: Untap target artifact or creature. If it's an artifact creature, put a +1/+1 counter on it.\n−3: Search your library for an artifact card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\n−7: You get an emblem with \"At the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it's not a creature, it becomes a 0/0 Robot artifact creature.\""
+  },
+  "15": {
     "name": "Harmonious Grovestrider",
     "cost": "3GG",
     "type": "Creature — Beast",
     "rules_text": "Ward {2}\nHarmonious Grovestrider's power and toughness are each equal to the number of lands you control."
   },
-  "5": {
+  "16": {
+    "name": "Embrace Oblivion",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDestroy target creature or Spacecraft."
+  },
+  "17": {
+    "name": "Hemosymbic Mite",
+    "cost": "G",
+    "type": "Creature — Mite",
+    "rules_text": "Whenever this creature becomes tapped, another target creature you control gets +X/+X until end of turn, where X is this creature's power."
+  },
+  "18": {
+    "name": "Cryogen Relic",
+    "cost": "1U",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters or leaves the battlefield, draw a card.\n{1}{U}, Sacrifice this artifact: Put a stun counter on up to one target tapped creature."
+  },
+  "19": {
+    "name": "Icetill Explorer",
+    "cost": "2GG",
+    "type": "Creature — Insect Scout",
+    "rules_text": "You may play an additional land on each of your turns.\nYou may play lands from your graveyard.\nLandfall — Whenever a land you control enters, mill a card."
+  },
+  "20": {
+    "name": "Memorial Vault",
+    "cost": "3R",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice another artifact: Exile the top X cards of your library, where X is one plus the mana value of the sacrificed artifact. You may play those cards this turn."
+  },
+  "21": {
+    "name": "Rescue Skiff",
+    "cost": "5W",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, return target creature or enchantment card from your graveyard to the battlefield.\nStation\n10+ | Flying"
+  },
+  "22": {
     "name": "Knight Luminary",
     "cost": "3W",
     "type": "Creature — Human Knight",
     "rules_text": "When this creature enters, create a 1/1 white Human Soldier creature token.\nWarp {1}{W}"
   },
-  "6": {
+  "23": {
+    "name": "Umbral Collar Zealot",
+    "cost": "1B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Sacrifice another creature or artifact: Surveil 1."
+  },
+  "24": {
+    "name": "Sunstar Lightsmith",
+    "cost": "3W",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast your second spell each turn, put a +1/+1 counter on this creature and draw a card."
+  },
+  "25": {
     "name": "Dual-Sun Adepts",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Double strike\n{5}: Creatures you control get +1/+1 until end of turn."
   },
-  "7": {
+  "26": {
+    "name": "Gravkill",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Exile target creature or Spacecraft."
+  },
+  "27": {
+    "name": "Seedship Broodtender",
+    "cost": "BG",
+    "type": "Creature — Insect Citizen",
+    "rules_text": "When this creature enters, mill three cards.\n{3}{B}{G}, Sacrifice this creature: Return target creature or Spacecraft card from your graveyard to the battlefield. Activate only as a sorcery."
+  },
+  "28": {
+    "name": "Stomping Ground",
+    "cost": "",
+    "type": "Land — Mountain Forest",
+    "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {R} or {G}.)"
+  },
+  "29": {
+    "name": "Radiant Strike",
+    "cost": "3W",
+    "type": "Instant",
+    "rules_text": "Destroy target artifact or tapped creature. You gain 3 life."
+  },
+  "30": {
+    "name": "Fell Gravship",
+    "cost": "2B",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, mill three cards, then return a creature or Spacecraft card from your graveyard to your hand.\nStation\n8+ | Flying, lifelink"
+  },
+  "31": {
+    "name": "Chrome Companion",
+    "cost": "2",
+    "type": "Artifact Creature — Dog",
+    "rules_text": "Whenever this creature becomes tapped, you gain 1 life.\n{2}, {T}: Put target card from a graveyard on the bottom of its owner's library."
+  },
+  "32": {
     "name": "Mechanozoa",
     "cost": "4UU",
     "type": "Artifact Creature — Robot Jellyfish",
     "rules_text": "When this creature enters, tap target artifact or creature an opponent controls and put a stun counter on it.\nWarp {2}{U}"
   },
-  "8": {
+  "33": {
     "name": "Bygone Colossus",
     "cost": "9",
     "type": "Artifact Creature — Robot Giant",
     "rules_text": "Warp {3}"
   },
-  "9": {
+  "34": {
     "name": "Meltstrider's Gear",
     "cost": "G",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +2/+1 and has reach.\nEquip {5}"
   },
-  "10": {
+  "35": {
+    "name": "Breeding Pool",
+    "cost": "",
+    "type": "Land — Forest Island",
+    "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {G}.)"
+  },
+  "36": {
+    "name": "Space-Time Anomaly",
+    "cost": "2WU",
+    "type": "Sorcery",
+    "rules_text": "Target player mills cards equal to your life total."
+  },
+  "37": {
+    "name": "Reroute Systems",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Target artifact or creature gains indestructible until end of turn.\n• Reroute Systems deals 2 damage to target tapped creature."
+  },
+  "38": {
+    "name": "Syr Vondam, the Lucent",
+    "cost": "2WBB",
+    "type": "Legendary Creature — Human Knight",
+    "rules_text": "Deathtouch, lifelink\nWhenever Syr Vondam enters or attacks, other creatures you control get +1/+0 and gain deathtouch until end of turn."
+  },
+  "39": {
+    "name": "Mechan Assembler",
+    "cost": "4U",
+    "type": "Artifact Creature — Robot Artificer",
+    "rules_text": "Whenever another artifact you control enters, create a 2/2 colorless Robot artifact creature token. This ability triggers only once each turn."
+  },
+  "40": {
+    "name": "Desculpting Blast",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Return target nonland permanent to its owner's hand. If it was attacking, create a 1/1 colorless Drone artifact creature token with flying and \"This token can block only creatures with flying.\""
+  },
+  "41": {
     "name": "Illvoi Operative",
     "cost": "1U",
     "type": "Creature — Jellyfish Rogue",
     "rules_text": "Whenever you cast your second spell each turn, put a +1/+1 counter on this creature."
   },
-  "11": {
+  "42": {
+    "name": "Devastating Onslaught",
+    "cost": "XXR",
+    "type": "Sorcery",
+    "rules_text": "Create X tokens that are copies of target artifact or creature you control. Those tokens gain haste until end of turn. Sacrifice them at the beginning of the next end step."
+  },
+  "43": {
+    "name": "Eusocial Engineering",
+    "cost": "3GG",
+    "type": "Enchantment",
+    "rules_text": "Landfall — Whenever a land you control enters, create a 2/2 colorless Robot artifact creature token.\nWarp {1}{G}"
+  },
+  "44": {
+    "name": "Glacier Godmaw",
+    "cost": "5GG",
+    "type": "Creature — Leviathan",
+    "rules_text": "Trample\nWhen this creature enters, create a Lander token.\nLandfall — Whenever a land you control enters, creatures you control get +1/+1 and gain vigilance and haste until end of turn."
+  },
+  "45": {
+    "name": "Illvoi Infiltrator",
+    "cost": "2U",
+    "type": "Creature — Jellyfish Rogue",
+    "rules_text": "This creature can't be blocked if you've cast two or more spells this turn.\nWhenever this creature deals combat damage to a player, draw a card."
+  },
+  "46": {
+    "name": "Brightspear Zealot",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Vigilance\nThis creature gets +2/+0 as long as you've cast two or more spells this turn."
+  },
+  "47": {
+    "name": "Wurmwall Sweeper",
+    "cost": "2",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, surveil 2.\nStation\n4+ | Flying"
+  },
+  "48": {
+    "name": "Pull Through the Weft",
+    "cost": "3GG",
+    "type": "Sorcery",
+    "rules_text": "Return up to two target nonland permanent cards from your graveyard to your hand, then return up to two target land cards from your graveyard to the battlefield tapped."
+  },
+  "49": {
     "name": "Lumen-Class Frigate",
     "cost": "1W",
     "type": "Artifact — Spacecraft",
     "rules_text": "Station\n2+ | Other creatures you control get +1/+1.\n12+ | Flying, lifelink"
   },
-  "12": {
+  "50": {
+    "name": "Biosynthic Burst",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on target creature you control. It gains reach, trample, and indestructible until end of turn. Untap it."
+  },
+  "51": {
     "name": "Timeline Culler",
     "cost": "BB",
     "type": "Creature — Drix Warlock",
     "rules_text": "Haste\nYou may cast this card from your graveyard using its warp ability.\nWarp—{B}, Pay 2 life."
   },
-  "13": {
+  "52": {
+    "name": "Kavaron Turbodrone",
+    "cost": "2R",
+    "type": "Artifact Creature — Robot Scout",
+    "rules_text": "{T}: Target creature you control gets +1/+1 and gains haste until end of turn. Activate only as a sorcery."
+  },
+  "53": {
+    "name": "Decode Transmissions",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "You draw two cards and lose 2 life.\nVoid — If a nonland permanent left the battlefield this turn or a spell was warped this turn, instead you draw two cards and each opponent loses 2 life."
+  },
+  "54": {
+    "name": "Starfield Shepherd",
+    "cost": "3WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhen this creature enters, search your library for a basic Plains card or a creature card with mana value 1 or less, reveal it, put it into your hand, then shuffle.\nWarp {1}{W}"
+  },
+  "55": {
+    "name": "Mental Modulation",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "This spell costs {1} less to cast during your turn.\nTap target artifact or creature.\nDraw a card."
+  },
+  "56": {
+    "name": "Sacred Foundry",
+    "cost": "",
+    "type": "Land — Mountain Plains",
+    "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {R}.)"
+  },
+  "57": {
+    "name": "Sami, Ship's Engineer",
+    "cost": "2RW",
+    "type": "Legendary Creature — Human Artificer",
+    "rules_text": "At the beginning of your end step, if you control two or more tapped creatures, create a tapped 2/2 colorless Robot artifact creature token."
+  },
+  "58": {
     "name": "Honor",
     "cost": "W",
     "type": "Sorcery",
     "rules_text": "Put a +1/+1 counter on target creature.\nDraw a card."
   },
-  "14": {
+  "59": {
+    "name": "Starfield Vocalist",
+    "cost": "3U",
+    "type": "Creature — Human Bard",
+    "rules_text": "If a permanent entering the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nWarp {1}{U}"
+  },
+  "60": {
+    "name": "Selfcraft Mechan",
+    "cost": "3U",
+    "type": "Artifact Creature — Robot Artificer",
+    "rules_text": "When this creature enters, you may sacrifice an artifact. When you do, put a +1/+1 counter on target creature and draw a card."
+  },
+  "61": {
+    "name": "Invasive Maneuvers",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Invasive Maneuvers deals 3 damage to target creature. It deals 5 damage instead if you control a Spacecraft."
+  },
+  "62": {
+    "name": "Weftblade Enhancer",
+    "cost": "5W",
+    "type": "Creature — Drix Artificer",
+    "rules_text": "When this creature enters, put a +1/+1 counter on each of up to two target creatures.\nWarp {2}{W}"
+  },
+  "63": {
+    "name": "Susurian Voidborn",
+    "cost": "2B",
+    "type": "Creature — Vampire Soldier",
+    "rules_text": "Whenever this creature or another creature or artifact you control dies, target opponent loses 1 life and you gain 1 life.\nWarp {B}"
+  },
+  "64": {
+    "name": "Kavaron, Memorial World",
+    "cost": "",
+    "type": "Land — Planet",
+    "rules_text": "This land enters tapped.\n{T}: Add {R}.\nStation\n12+ | {1}{R}, {T}, Sacrifice a land: Create a 2/2 colorless Robot artifact creature token, then creatures you control get +1/+0 and gain haste until end of turn."
+  },
+  "65": {
+    "name": "Ruinous Rampage",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Ruinous Rampage deals 3 damage to each opponent.\n• Exile all artifacts with mana value 3 or less."
+  },
+  "66": {
+    "name": "Ouroboroid",
+    "cost": "2GG",
+    "type": "Creature — Plant Wurm",
+    "rules_text": "At the beginning of combat on your turn, put X +1/+1 counters on each creature you control, where X is this creature's power."
+  },
+  "67": {
+    "name": "Pinnacle Emissary",
+    "cost": "1UR",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Whenever you cast an artifact spell, create a 1/1 colorless Drone artifact creature token with flying and \"This token can block only creatures with flying.\"\nWarp {U/R}"
+  },
+  "68": {
+    "name": "Atmospheric Greenhouse",
+    "cost": "4G",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, put a +1/+1 counter on each creature you control.\nStation\n8+ | Flying, trample"
+  },
+  "69": {
+    "name": "Survey Mechan",
+    "cost": "4",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Flying, Hexproof\n{10}, Sacrifice this creature: It deals 3 damage to any target. Target player draws three cards and gains 3 life. This ability costs {X} less to activate, where X is the number of differently named lands you control."
+  },
+  "70": {
+    "name": "Starport Security",
+    "cost": "W",
+    "type": "Artifact Creature — Robot Soldier",
+    "rules_text": "{3}{W}, {T}: Tap another target creature. This ability costs {2} less to activate if you control a creature with a +1/+1 counter on it."
+  },
+  "71": {
+    "name": "Lashwhip Predator",
+    "cost": "4GG",
+    "type": "Creature — Plant Beast",
+    "rules_text": "This spell costs {2} less to cast if your opponents control three or more creatures.\nReach"
+  },
+  "72": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "15": {
+  "73": {
+    "name": "Flight-Deck Coordinator",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "At the beginning of your end step, if you control two or more tapped creatures, you gain 2 life."
+  },
+  "74": {
+    "name": "Diplomatic Relations",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +1/+0 and gains vigilance until end of turn. It deals damage equal to its power to target creature an opponent controls."
+  },
+  "75": {
+    "name": "The Endstone",
+    "cost": "7",
+    "type": "Legendary Artifact",
+    "rules_text": "Whenever you play a land or cast a spell, draw a card.\nAt the beginning of your end step, your life total becomes half your starting life total, rounded up."
+  },
+  "76": {
     "name": "Drix Fatemaker",
     "cost": "3G",
     "type": "Creature — Drix Wizard",
     "rules_text": "When this creature enters, put a +1/+1 counter on target creature.\nEach creature you control with a +1/+1 counter on it has trample.\nWarp {1}{G}"
   },
-  "16": {
+  "77": {
+    "name": "Sami's Curiosity",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "You gain 2 life. Create a Lander token."
+  },
+  "78": {
+    "name": "Frontline War-Rager",
+    "cost": "2R",
+    "type": "Creature — Kavu Soldier",
+    "rules_text": "At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on this creature."
+  },
+  "79": {
+    "name": "Hylderblade",
+    "cost": "B",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +3/+1.\nVoid — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, attach this Equipment to target creature you control.\nEquip {4}"
+  },
+  "80": {
     "name": "Gravblade Heavy",
     "cost": "3B",
     "type": "Creature — Human Soldier",
     "rules_text": "As long as you control an artifact, this creature gets +1/+0 and has deathtouch."
   },
-  "17": {
+  "81": {
+    "name": "Haliya, Ascendant Cadet",
+    "cost": "2GWW",
+    "type": "Legendary Creature — Human Soldier",
+    "rules_text": "Whenever Haliya enters or attacks, put a +1/+1 counter on target creature you control.\nWhenever one or more creatures you control with +1/+1 counters on them deal combat damage to a player, draw a card."
+  },
+  "82": {
+    "name": "Honored Knight-Captain",
+    "cost": "1W",
+    "type": "Creature — Human Advisor Knight",
+    "rules_text": "When this creature enters, create a 1/1 white Human Soldier creature token.\n{4}{W}{W}, Sacrifice this creature: Search your library for an Equipment card, put it onto the battlefield, then shuffle."
+  },
+  "83": {
+    "name": "Dubious Delicacy",
+    "cost": "2B",
+    "type": "Artifact — Food",
+    "rules_text": "Flash\nWhen this artifact enters, up to one target creature gets -3/-3 until end of turn.\n{2}, {T}, Sacrifice this artifact: You gain 3 life.\n{2}, {T}, Sacrifice this artifact: Target opponent loses 3 life."
+  },
+  "84": {
+    "name": "Dawnstrike Vanguard",
+    "cost": "5W",
+    "type": "Creature — Human Knight",
+    "rules_text": "Lifelink\nAt the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on each creature you control other than this creature."
+  },
+  "85": {
     "name": "Insatiable Skittermaw",
     "cost": "2B",
     "type": "Creature — Insect Horror",
     "rules_text": "Menace\nVoid — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature."
   },
-  "18": {
+  "86": {
+    "name": "Remnant Elemental",
+    "cost": "1R",
+    "type": "Creature — Elemental",
+    "rules_text": "Reach\nLandfall — Whenever a land you control enters, this creature gets +2/+0 until end of turn."
+  },
+  "87": {
     "name": "Skystinger",
     "cost": "2G",
     "type": "Creature — Insect Warrior",
     "rules_text": "Reach\nWhenever this creature blocks a creature with flying, this creature gets +5/+0 until end of turn."
   },
-  "19": {
+  "88": {
+    "name": "Mm'menon, Uthros Exile",
+    "cost": "1UR",
+    "type": "Legendary Creature — Jellyfish Advisor",
+    "rules_text": "Flying\nWhenever an artifact you control enters, put a +1/+1 counter on target creature."
+  },
+  "89": {
+    "name": "Focus Fire",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Focus Fire deals X damage to target attacking or blocking creature, where X is 2 plus the number of creatures and/or Spacecraft you control."
+  },
+  "90": {
     "name": "Zookeeper Mechan",
     "cost": "1R",
     "type": "Artifact Creature — Robot",
     "rules_text": "{T}: Add {R}.\n{6}{R}: Target creature you control gets +4/+0 until end of turn. Activate only as a sorcery."
   },
-  "20": {
+  "91": {
+    "name": "Meltstrider's Resolve",
+    "cost": "G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature you control\nWhen this Aura enters, enchanted creature fights up to one target creature an opponent controls.\nEnchanted creature gets +0/+2 and can't be blocked by more than one creature."
+  },
+  "92": {
+    "name": "Shattered Wings",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact, enchantment, or creature with flying. Surveil 1."
+  },
+  "93": {
+    "name": "Scrounge for Eternity",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nReturn target creature or Spacecraft card with mana value 5 or less from your graveyard to the battlefield. Then create a Lander token."
+  },
+  "94": {
     "name": "Nebula Dragon",
     "cost": "6R",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhen this creature enters, it deals 3 damage to any target."
   },
-  "21": {
+  "95": {
+    "name": "Oreplate Pangolin",
+    "cost": "1R",
+    "type": "Artifact Creature — Robot Pangolin",
+    "rules_text": "Whenever another artifact you control enters, you may pay {1}. If you do, put a +1/+1 counter on this creature."
+  },
+  "96": {
+    "name": "Godless Shrine",
+    "cost": "",
+    "type": "Land — Plains Swamp",
+    "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {B}.)"
+  },
+  "97": {
+    "name": "Ragost, Deft Gastronaut",
+    "cost": "RW",
+    "type": "Legendary Creature — Lobster Citizen",
+    "rules_text": "Artifacts you control are Foods in addition to their other types and have \"{2}, {T}, Sacrifice this artifact: You gain 3 life.\"\n{1}, {T}, Sacrifice a Food: Ragost deals 3 damage to each opponent.\nAt the beginning of each end step, if you gained life this turn, untap Ragost."
+  },
+  "98": {
+    "name": "Divert Disaster",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {2}. If they do, you create a Lander token."
+  },
+  "99": {
+    "name": "Steelswarm Operator",
+    "cost": "1U",
+    "type": "Artifact Creature — Robot Soldier",
+    "rules_text": "Flying\n{T}: Add {U}. Spend this mana only to cast an artifact spell.\n{T}: Add {U}{U}. Spend this mana only to activate abilities of artifact sources."
+  },
+  "100": {
+    "name": "Biotech Specialist",
+    "cost": "RG",
+    "type": "Creature — Insect Scientist",
+    "rules_text": "When this creature enters, create a Lander token.\nWhenever you sacrifice an artifact, this creature deals 2 damage to target opponent."
+  },
+  "101": {
+    "name": "Rayblade Trooper",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "When this creature enters, put a +1/+1 counter on target creature you control.\nWhenever a nontoken creature you control with a +1/+1 counter on it dies, create a 1/1 white Human Soldier creature token.\nWarp {1}{W}"
+  },
+  "102": {
+    "name": "Uthros Scanship",
+    "cost": "3U",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, draw two cards, then discard a card.\nStation\n8+ | Flying"
+  },
+  "103": {
     "name": "Cloudsculpt Technician",
     "cost": "2U",
     "type": "Creature — Jellyfish Artificer",
     "rules_text": "Flying\nAs long as you control an artifact, this creature gets +1/+0."
   },
-  "22": {
+  "104": {
+    "name": "Virulent Silencer",
+    "cost": "3",
+    "type": "Artifact Creature — Robot Assassin",
+    "rules_text": "Whenever a nontoken artifact creature you control deals combat damage to a player, that player gets two poison counters."
+  },
+  "105": {
+    "name": "Emissary Escort",
+    "cost": "1U",
+    "type": "Artifact Creature — Robot Soldier",
+    "rules_text": "This creature gets +X/+0, where X is the greatest mana value among other artifacts you control."
+  },
+  "106": {
     "name": "Vote Out",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Convoke\nDestroy target creature."
   },
-  "23": {
+  "107": {
+    "name": "Slagdrill Scrapper",
+    "cost": "R",
+    "type": "Artifact Creature — Robot Scout",
+    "rules_text": "{2}, {T}, Sacrifice another artifact or land: Draw a card."
+  },
+  "108": {
+    "name": "Pulsar Squadron Ace",
+    "cost": "1W",
+    "type": "Creature — Human Pilot",
+    "rules_text": "When this creature enters, look at the top five cards of your library. You may reveal a Spacecraft card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. If you didn't put a card into your hand this way, put a +1/+1 counter on this creature."
+  },
+  "109": {
     "name": "Hardlight Containment",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact you control\nWhen this Aura enters, exile target creature an opponent controls until this Aura leaves the battlefield.\nEnchanted permanent has ward {1}."
   },
-  "24": {
+  "110": {
+    "name": "Evendo, Waking Haven",
+    "cost": "",
+    "type": "Land — Planet",
+    "rules_text": "This land enters tapped.\n{T}: Add {G}.\nStation\n12+ | {G}, {T}: Add {G} for each creature you control."
+  },
+  "111": {
+    "name": "Mouth of the Storm",
+    "cost": "6U",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nWard {2}\nWhen this creature enters, creatures your opponents control get -3/-0 until your next turn."
+  },
+  "112": {
     "name": "Cryoshatter",
     "cost": "U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -5/-0.\nWhen enchanted creature becomes tapped or is dealt damage, destroy it."
   },
-  "25": {
+  "113": {
+    "name": "Galactic Wayfarer",
+    "cost": "2G",
+    "type": "Creature — Human Scout",
+    "rules_text": "When this creature enters, create a Lander token."
+  },
+  "114": {
+    "name": "Melded Moxite",
+    "cost": "1R",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, you may discard a card. If you do, draw two cards.\n{3}, Sacrifice this artifact: Create a tapped 2/2 colorless Robot artifact creature token."
+  },
+  "115": {
     "name": "Germinating Wurm",
     "cost": "4G",
     "type": "Creature — Plant Wurm",
     "rules_text": "When this creature enters, you gain 2 life.\nWarp {1}{G}"
   },
-  "26": {
+  "116": {
+    "name": "Command Bridge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you tap an untapped permanent you control.\n{T}: Add one mana of any color."
+  },
+  "117": {
+    "name": "Dual-Sun Technique",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature you control gains double strike until end of turn. If it has a +1/+1 counter on it, draw a card."
+  },
+  "118": {
+    "name": "Exosuit Savior",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Flying\nWhen this creature enters, return up to one other target permanent you control to its owner's hand."
+  },
+  "119": {
+    "name": "Mightform Harmonizer",
+    "cost": "2GG",
+    "type": "Creature — Insect Druid",
+    "rules_text": "Landfall — Whenever a land you control enters, double the power of target creature you control until end of turn.\nWarp {2}{G}"
+  },
+  "120": {
     "name": "Eumidian Terrabotanist",
     "cost": "1G",
     "type": "Creature — Insect Druid",
     "rules_text": "Landfall — Whenever a land you control enters, you gain 1 life."
   },
-  "27": {
+  "121": {
+    "name": "Weftstalker Ardent",
+    "cost": "2R",
+    "type": "Creature — Drix Artificer",
+    "rules_text": "Whenever another creature or artifact you control enters, this creature deals 1 damage to each opponent.\nWarp {R}"
+  },
+  "122": {
     "name": "Hullcarver",
     "cost": "B",
     "type": "Artifact Creature — Robot Assassin",
     "rules_text": "Deathtouch"
   },
-  "28": {
+  "123": {
     "name": "Intrepid Tenderfoot",
     "cost": "1G",
     "type": "Creature — Insect Citizen",
     "rules_text": "{3}: Put a +1/+1 counter on this creature. Activate only as a sorcery."
   },
-  "29": {
+  "124": {
+    "name": "Sunstar Expansionist",
+    "cost": "1W",
+    "type": "Creature — Human Knight",
+    "rules_text": "When this creature enters, if an opponent controls more lands than you, create a Lander token.\nLandfall — Whenever a land you control enters, this creature gets +1/+0 until end of turn."
+  },
+  "125": {
     "name": "Red Tiger Mechan",
     "cost": "3R",
     "type": "Artifact Creature — Robot Cat",
     "rules_text": "Haste\nWarp {1}{R}"
   },
-  "30": {
+  "126": {
+    "name": "Station Monitor",
+    "cost": "WU",
+    "type": "Creature — Lizard Artificer",
+    "rules_text": "Whenever you cast your second spell each turn, create a 1/1 colorless Drone artifact creature token with flying and \"This token can block only creatures with flying.\""
+  },
+  "127": {
+    "name": "Nova Hellkite",
+    "cost": "3RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, Haste\nWhen this creature enters, it deals 1 damage to target creature an opponent controls.\nWarp {2}{R}"
+  },
+  "128": {
+    "name": "Rust Harvester",
+    "cost": "R",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Menace\n{2}, {T}, Exile an artifact card from your graveyard: Put a +1/+1 counter on this creature, then it deals damage equal to its power to any target."
+  },
+  "129": {
+    "name": "Haliya, Guided by Light",
+    "cost": "2W",
+    "type": "Legendary Creature — Human Soldier",
+    "rules_text": "Whenever Haliya or another creature or artifact you control enters, you gain 1 life.\nAt the beginning of your end step, draw a card if you've gained 3 or more life this turn.\nWarp {W}"
+  },
+  "130": {
+    "name": "Gravpack Monoist",
+    "cost": "2B",
+    "type": "Creature — Human Scout",
+    "rules_text": "Flying\nWhen this creature dies, create a tapped 2/2 colorless Robot artifact creature token."
+  },
+  "131": {
+    "name": "Thaumaton Torpedo",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{6}, {T}, Sacrifice this artifact: Destroy target nonland permanent. This ability costs {3} less to activate if you attacked with a Spacecraft this turn."
+  },
+  "132": {
+    "name": "Synthesizer Labship",
+    "cost": "U",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "Station\n2+ | At the beginning of combat on your turn, up to one other target artifact you control becomes an artifact creature with base power and toughness 2/2 and gains flying until end of turn.\n9+ | Flying, vigilance"
+  },
+  "133": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "31": {
+  "134": {
+    "name": "The Seriema",
+    "cost": "1WW",
+    "type": "Legendary Artifact — Spacecraft",
+    "rules_text": "When The Seriema enters, search your library for a legendary creature card, reveal it, put it into your hand, then shuffle.\nStation\n7+ | Flying\nOther tapped legendary creatures you control have indestructible."
+  },
+  "135": {
+    "name": "Swarm Culler",
+    "cost": "3B",
+    "type": "Creature — Insect Warrior",
+    "rules_text": "Flying\nWhenever this creature becomes tapped, you may sacrifice another creature or artifact. If you do, draw a card."
+  },
+  "136": {
+    "name": "Dockworker Drone",
+    "cost": "1W",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "This creature enters with a +1/+1 counter on it.\nWhen this creature dies, put its counters on target creature you control."
+  },
+  "137": {
+    "name": "Hymn of the Faller",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Surveil 1, then you draw a card and lose 1 life.\nVoid — If a nonland permanent left the battlefield this turn or a spell was warped this turn, draw another card."
+  },
+  "138": {
+    "name": "Blooming Stinger",
+    "cost": "1G",
+    "type": "Creature — Plant Scorpion",
+    "rules_text": "Deathtouch\nWhen this creature enters, another target creature you control gains deathtouch until end of turn."
+  },
+  "139": {
+    "name": "Depressurize",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -3/-0 until end of turn. Then if that creature's power is 0 or less, destroy it."
+  },
+  "140": {
     "name": "Plasma Bolt",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Plasma Bolt deals 2 damage to any target.\nVoid — Plasma Bolt deals 3 damage instead if a nonland permanent left the battlefield this turn or a spell was warped this turn."
   },
-  "32": {
+  "141": {
+    "name": "Pinnacle Kill-Ship",
+    "cost": "7",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, it deals 10 damage to up to one target creature.\nStation\n7+ | Flying"
+  },
+  "142": {
+    "name": "Codecracker Hound",
+    "cost": "2U",
+    "type": "Creature — Dog",
+    "rules_text": "When this creature enters, look at the top two cards of your library. Put one into your hand and the other into your graveyard.\nWarp {2}{U}"
+  },
+  "143": {
+    "name": "Dawnsire, Sunstar Dreadnought",
+    "cost": "5",
+    "type": "Legendary Artifact — Spacecraft",
+    "rules_text": "Station\n10+ | Whenever you attack,Dawnsire deals 100 damage to up to one target creature or planeswalker.\n20+ | Flying"
+  },
+  "144": {
+    "name": "Lightless Evangel",
+    "cost": "1B",
+    "type": "Creature — Vampire Cleric",
+    "rules_text": "Whenever you sacrifice another creature or artifact, put a +1/+1 counter on this creature."
+  },
+  "145": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "33": {
+  "146": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "34": {
+  "147": {
+    "name": "Biomechan Engineer",
+    "cost": "GU",
+    "type": "Creature — Insect Artificer",
+    "rules_text": "When this creature enters, create a Lander token.\n{8}: Draw two cards and create a 2/2 colorless Robot artifact creature token."
+  },
+  "148": {
+    "name": "Edge Rover",
+    "cost": "G",
+    "type": "Artifact Creature — Robot Scout",
+    "rules_text": "Reach\nWhen this creature dies, each player creates a Lander token."
+  },
+  "149": {
+    "name": "Icecave Crasher",
+    "cost": "3G",
+    "type": "Creature — Beast",
+    "rules_text": "Trample\nLandfall — Whenever a land you control enters, this creature gets +1/+0 until end of turn."
+  },
+  "150": {
+    "name": "Beamsaw Prospector",
+    "cost": "1B",
+    "type": "Creature — Human Artificer",
+    "rules_text": "When this creature dies, create a Lander token."
+  },
+  "151": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "35": {
+  "152": {
+    "name": "Sledge-Class Seedship",
+    "cost": "2G",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "Station\n7+ | Flying\nWhenever this Spacecraft attacks, you may put a creature card from your hand onto the battlefield."
+  },
+  "153": {
     "name": "Sinister Cryologist",
     "cost": "2U",
     "type": "Creature — Jellyfish Wizard",
     "rules_text": "When this creature enters, target creature an opponent controls gets -3/-0 until end of turn.\nWarp {U}"
   },
-  "36": {
+  "154": {
+    "name": "Genemorph Imago",
+    "cost": "GU",
+    "type": "Creature — Insect Druid",
+    "rules_text": "Flying\nLandfall — Whenever a land you control enters, target creature has base power and toughness 3/3 until end of turn. If you control six or more lands, that creature has base power and toughness 6/6 until end of turn instead."
+  },
+  "155": {
     "name": "Bombard",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Bombard deals 4 damage to target creature."
   },
-  "37": {
+  "156": {
+    "name": "Terrapact Intimidator",
+    "cost": "1R",
+    "type": "Creature — Kavu Scout",
+    "rules_text": "When this creature enters, target opponent may have you create two Lander tokens. If they don't, put two +1/+1 counters on this creature."
+  },
+  "157": {
     "name": "Kavaron Skywarden",
     "cost": "4R",
     "type": "Creature — Kavu Soldier",
     "rules_text": "Reach\nVoid — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature."
   },
-  "38": {
+  "158": {
+    "name": "Sunset Saboteur",
+    "cost": "1B",
+    "type": "Creature — Human Rogue",
+    "rules_text": "Menace\nWard—Discard a card.\nWhenever this creature attacks, put a +1/+1 counter on target creature an opponent controls."
+  },
+  "159": {
+    "name": "Seedship Impact",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Destroy target artifact or enchantment. If its mana value was 2 or less, create a Lander token."
+  },
+  "160": {
+    "name": "Memorial Team Leader",
+    "cost": "3R",
+    "type": "Creature — Kavu Soldier",
+    "rules_text": "During your turn, other creatures you control get +1/+0.\nWarp {1}{R}"
+  },
+  "161": {
+    "name": "Warmaker Gunship",
+    "cost": "2R",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, it deals damage equal to the number of artifacts you control to target creature an opponent controls.\nStation\n6+ | Flying"
+  },
+  "162": {
+    "name": "Beyond the Quiet",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "Exile all creatures and Spacecraft."
+  },
+  "163": {
+    "name": "Illvoi Light Jammer",
+    "cost": "1U",
+    "type": "Artifact — Equipment",
+    "rules_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. That creature gains hexproof until end of turn.\nEquipped creature gets +1/+2.\nEquip {3}"
+  },
+  "164": {
+    "name": "Extinguisher Battleship",
+    "cost": "8",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, destroy target noncreature permanent. Then this Spacecraft deals 4 damage to each creature.\nStation\n5+ | Flying, trample"
+  },
+  "165": {
+    "name": "Infinite Guideline Station",
+    "cost": "WUBRG",
+    "type": "Legendary Artifact — Spacecraft",
+    "rules_text": "When Infinite Guideline Station enters, create a tapped 2/2 colorless Robot artifact creature token for each multicolored permanent you control.\nStation\n12+ | Flying\nWhenever Infinite Guideline Station attacks, draw a card for each multicolored permanent you control."
+  },
+  "166": {
+    "name": "Fungal Colossus",
+    "cost": "6G",
+    "type": "Creature — Fungus Beast",
+    "rules_text": "This spell costs {X} less to cast, where X is the number of differently named lands you control."
+  },
+  "167": {
+    "name": "Lost in Space",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "Target artifact or creature's owner puts it on their choice of the top or bottom of their library. Surveil 1."
+  },
+  "168": {
+    "name": "All-Fates Scroll",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color.\n{7}, {T}, Sacrifice this artifact: Draw X cards, where X is the number of differently named lands you control."
+  },
+  "169": {
+    "name": "Cut Propulsion",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Target creature deals damage to itself equal to its power. If that creature has flying, it deals twice that much damage to itself instead."
+  },
+  "170": {
+    "name": "Mechan Shieldmate",
+    "cost": "1U",
+    "type": "Artifact Creature — Robot Soldier",
+    "rules_text": "Defender\nAs long as an artifact entered the battlefield under your control this turn, this creature can attack as though it didn't have defender."
+  },
+  "171": {
     "name": "Annul",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Counter target artifact or enchantment spell."
   },
-  "39": {
+  "172": {
+    "name": "Molecular Modifier",
+    "cost": "2R",
+    "type": "Creature — Kavu Artificer",
+    "rules_text": "At the beginning of combat on your turn, target creature you control gets +1/+0 and gains first strike until end of turn."
+  },
+  "173": {
     "name": "Illvoi Galeblade",
     "cost": "U",
     "type": "Creature — Jellyfish Warrior",
     "rules_text": "Flash, Flying\n{2}, Sacrifice this creature: Draw a card."
   },
-  "40": {
+  "174": {
+    "name": "Emergency Eject",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Destroy target nonland permanent. Its controller creates a Lander token."
+  },
+  "175": {
+    "name": "Scour for Scrap",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "Choose one or both —\n• Search your library for an artifact card, reveal it, put it into your hand, then shuffle.\n• Return target artifact card from your graveyard to your hand."
+  },
+  "176": {
+    "name": "All-Fates Stalker",
+    "cost": "3W",
+    "type": "Creature — Drix Assassin",
+    "rules_text": "When this creature enters, exile up to one target non-Assassin creature until this creature leaves the battlefield.\nWarp {1}{W}"
+  },
+  "177": {
+    "name": "Debris Field Crusher",
+    "cost": "4R",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, it deals 3 damage to any target.\nStation\n8+ | Flying\n{1}{R}: This Spacecraft gets +2/+0 until end of turn."
+  },
+  "178": {
+    "name": "Mm'menon, the Right Hand",
+    "cost": "3UU",
+    "type": "Legendary Creature — Jellyfish Advisor",
+    "rules_text": "Flying\nYou may look at the top card of your library any time.\nYou may cast artifact spells from the top of your library.\nArtifacts you control have \"{T}: Add {U}. Spend this mana only to cast a spell from anywhere other than your hand.\""
+  },
+  "179": {
+    "name": "Sunstar Chaplain",
+    "cost": "1W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "At the beginning of your end step, if you control two or more tapped creatures, put a +1/+1 counter on target creature you control.\n{2}, Remove a +1/+1 counter from a creature you control: Tap target artifact or creature."
+  },
+  "180": {
+    "name": "Monoist Circuit-Feeder",
+    "cost": "4BB",
+    "type": "Artifact Creature — Nautilus",
+    "rules_text": "Flying\nWhen this creature enters, until end of turn, target creature you control gets +X/+0 and target creature an opponent controls gets -0/-X, where X is the number of artifacts you control."
+  },
+  "181": {
+    "name": "Interceptor Mechan",
+    "cost": "2BR",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Flying\nWhen this creature enters, return target artifact or creature card from your graveyard to your hand.\nVoid — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, put a +1/+1 counter on this creature."
+  },
+  "182": {
+    "name": "Dark Endurance",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "This spell costs {1} less to cast if it targets a blocking creature.\nTarget creature gets +2/+0 and gains indestructible until end of turn."
+  },
+  "183": {
     "name": "Uthros, Titanic Godcore",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\n{T}: Add {U}.\nStation\n12+ | {U}, {T}: Add {U} for each artifact you control."
   },
-  "41": {
+  "184": {
+    "name": "Seam Rip",
+    "cost": "W",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, exile target nonland permanent an opponent controls with mana value 2 or less until this enchantment leaves the battlefield."
+  },
+  "185": {
     "name": "Galvanizing Sawship",
     "cost": "5R",
     "type": "Artifact — Spacecraft",
     "rules_text": "Station\n3+ | Flying, haste"
   },
-  "42": {
+  "186": {
+    "name": "Perigee Beckoner",
+    "cost": "4B",
+    "type": "Creature — Horror",
+    "rules_text": "When this creature enters, until end of turn, another target creature you control gets +2/+0 and gains \"When this creature dies, return it to the battlefield tapped under its owner's control.\"\nWarp {1}{B}"
+  },
+  "187": {
+    "name": "Luxknight Breacher",
+    "cost": "3W",
+    "type": "Creature — Human Knight",
+    "rules_text": "This creature enters with a +1/+1 counter on it for each other creature and/or artifact you control."
+  },
+  "188": {
+    "name": "Vaultguard Trooper",
+    "cost": "4R",
+    "type": "Creature — Kavu Soldier",
+    "rules_text": "At the beginning of your end step, if you control two or more tapped creatures, you may discard your hand. If you do, draw two cards."
+  },
+  "189": {
     "name": "Virus Beetle",
     "cost": "1B",
     "type": "Artifact Creature — Insect",
     "rules_text": "When this creature enters, each opponent discards a card."
   },
-  "43": {
+  "190": {
+    "name": "Weapons Manufacturing",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a nontoken artifact you control enters, create a colorless artifact token named Munitions with \"When this token leaves the battlefield, it deals 2 damage to any target.\""
+  },
+  "191": {
+    "name": "Alpharael, Dreaming Acolyte",
+    "cost": "1UB",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "When Alpharael enters, draw two cards. Then discard two cards unless you discard an artifact card.\nDuring your turn, Alpharael has deathtouch."
+  },
+  "192": {
+    "name": "Tragic Trajectory",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "Target creature gets -2/-2 until end of turn.\nVoid — That creature gets -10/-10 until end of turn instead if a nonland permanent left the battlefield this turn or a spell was warped this turn."
+  },
+  "193": {
     "name": "Tractor Beam",
     "cost": "2UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature or Spacecraft\nWhen this Aura enters, tap enchanted permanent.\nYou control enchanted permanent.\nEnchanted permanent doesn't untap during its controller's untap step."
   },
-  "44": {
+  "194": {
+    "name": "Archenemy's Charm",
+    "cost": "BBB",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Exile target creature or planeswalker.\n• Return one or two target creature and/or planeswalker cards from your graveyard to your hand.\n• Put two +1/+1 counters on target creature you control. It gains lifelink until end of turn."
+  },
+  "195": {
+    "name": "Gigastorm Titan",
+    "cost": "4U",
+    "type": "Creature — Elemental",
+    "rules_text": "This spell costs {3} less to cast if you've cast another spell this turn."
+  },
+  "196": {
+    "name": "Susurian Dirgecraft",
+    "cost": "4B",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "When this Spacecraft enters, each opponent sacrifices a nontoken creature of their choice.\nStation\n7+ | Flying"
+  },
+  "197": {
     "name": "Banishing Light",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield."
   },
-  "45": {
+  "198": {
     "name": "Voidforged Titan",
     "cost": "4B",
     "type": "Artifact Creature — Robot Warrior",
     "rules_text": "Void — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, you draw a card and lose 1 life."
   },
-  "46": {
+  "199": {
+    "name": "Elegy Acolyte",
+    "cost": "2BB",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Lifelink\nWhenever one or more creatures you control deal combat damage to a player, you draw a card and lose 1 life.\nVoid — At the beginning of your end step, if a nonland permanent left the battlefield this turn or a spell was warped this turn, create a 2/2 colorless Robot artifact creature token."
+  },
+  "200": {
+    "name": "Mechan Navigator",
+    "cost": "1U",
+    "type": "Artifact Creature — Robot Pilot",
+    "rules_text": "Whenever this creature becomes tapped, draw a card, then discard a card."
+  },
+  "201": {
+    "name": "Starwinder",
+    "cost": "5UU",
+    "type": "Creature — Leviathan",
+    "rules_text": "Whenever a creature you control deals combat damage to a player, you may draw that many cards.\nWarp {2}{U}{U}"
+  },
+  "202": {
     "name": "Specimen Freighter",
     "cost": "5U",
     "type": "Artifact — Spacecraft",
     "rules_text": "When this Spacecraft enters, return up to two target non-Spacecraft creatures to their owners' hands.\nStation\n9+ | Flying\nWhenever this Spacecraft attacks, defending player mills four cards."
+  },
+  "203": {
+    "name": "Watery Grave",
+    "cost": "",
+    "type": "Land — Island Swamp",
+    "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {B}.)"
+  },
+  "204": {
+    "name": "Starfighter Pilot",
+    "cost": "1W",
+    "type": "Creature — Human Pilot",
+    "rules_text": "Whenever this creature becomes tapped, surveil 1."
+  },
+  "205": {
+    "name": "Tezzeret, Cruel Captain Emblem",
+    "cost": "",
+    "type": "",
+    "rules_text": "At the beginning of combat on your turn, put three +1/+1 counters on target artifact you control. If it's not a creature, it becomes a 0/0 Robot artifact creature."
   }
 }

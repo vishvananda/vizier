@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MSC.vibranium-mining-mech-artifact-spell";
+case = "The Vibranium mana casts an artifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Vibranium Mining Mech"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "1bea6d02-186e-46d8-b788-d4cc37dbb480" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $spell hold;
+  A payment activate $created_token_1;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

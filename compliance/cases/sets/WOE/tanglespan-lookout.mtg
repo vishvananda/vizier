@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.WOE.tanglespan-lookout";
+case = "Tanglespan Lookout draws one card for an Aura of its controller, and none for another enchantment or an Aura of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Tanglespan Lookout"];
+covers = ["603.6a", "603.2", "121.1", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bplains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6a767c2-8bc8-4686-899a-0ba3a525977a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $theiraura { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $stays; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A cast $aura targeting $bear;
+  A cast $anthem;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theiraura targeting $bear;
+}

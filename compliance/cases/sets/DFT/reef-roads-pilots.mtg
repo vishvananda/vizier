@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DFT.reef-roads-pilots";
+case = "The Pilot tokens of Reef Roads crew a Vehicle of crew 3 and saddle a Mount of saddle 2 alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Reef Roads"];
+covers = ["111.3", "702.122a", "702.171a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32438050-5ae7-4c19-bcaf-5a07a673e0e0" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32438050-5ae7-4c19-bcaf-5a07a673e0e0" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $veh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a1ad848-6fda-46dd-aad8-2f6a5c71a696" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $r1 ability printed 3;
+  A payment activate $l1;
+  A payment activate $w1;
+  A payment commit;
+  A activate $r2 ability printed 3;
+  A activate $veh ability printed 1 choosing { sacrifice = $created_token_1; };
+  A activate $mount ability printed 3 choosing { sacrifice = $created_token_2; };
+  A attack [$mount] at B;
+}

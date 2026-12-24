@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.pili-pala";
+case = "Two tapped Pili-Palas untap to make red and white mana that pays for two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Pili-Pala"];
+covers = ["107.6", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ad97333e-733c-402f-8ca3-e836c96b843c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ad97333e-733c-402f-8ca3-e836c96b843c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $trader;
+  A cast $hero;
+}

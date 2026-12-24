@@ -5,8 +5,17 @@
   "collector_numbers": [
     "211"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.NEO.tamiyo-s-safekeeping",
+    "set.NEO.tamiyo-s-safekeeping-hexproof",
+    "set.NEO.tamiyo-s-safekeeping-mine",
+    "set.NEO.tamiyo-s-safekeeping-other",
+    "set.NEO.tamiyo-s-safekeeping-theirs"
+  ]
 }

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AVR.scroll-of-griselbrand";
+case = "Each Scroll makes the opponent discard one card, and only the one used with a Demon takes three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Scroll of Griselbrand"];
+covers = ["602.2b", "608.2c", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "c961373a-be0e-467c-92e0-33a0c953736a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c961373a-be0e-467c-92e0-33a0c953736a" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $demon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  B choose for $card choice 0 = $h1;
+  A cast $auto;
+  A activate $second ability printed 1 targeting B;
+  B choose for $second choice 0 = $h2;
+}

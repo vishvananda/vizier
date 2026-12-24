@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.wallop-ground";
+case = "Wallop cannot target: a black creature without flying does not qualify";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Wallop"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e939ef5e-ebe1-48cd-9e9f-eb3fd516165c" as $w1 { owner = A; zone = hand; }
+  card oracle "e939ef5e-ebe1-48cd-9e9f-eb3fd516165c" as $w2 { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; controller = B; zone = battlefield; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $w1 targeting $crow;
+  A cast $w2 targeting $guard;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.JMP.pyroclastic-elemental";
+case = "The ability deals one damage to the target player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Pyroclastic Elemental"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1f37e3a6-ce3a-472f-ac45-0d9b23a31a11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

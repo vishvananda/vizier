@@ -3,7 +3,7 @@ use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Regi
 // Saga frames compile their chapter bodies through the ordinary effect owner.
 #[cfg(test)]
 use crate::CardCoverage;
-use crate::{AbilityAst, EffectSpec};
+use crate::EffectSpec;
 
 pub(crate) fn chapter_line(clause: &str) -> Option<(u32, &str)> {
     let (symbols, body) = clause.split_once(" — ")?;
@@ -31,85 +31,6 @@ pub(crate) fn comparison_line(clause: &str) -> Option<String> {
     let (symbols, _) = clause.split_once(" — ")?;
     let (_, body) = chapter_line(clause)?;
     Some(format!("{symbols} — {body}"))
-}
-
-pub(crate) fn read_ahead(final_chapter: u32) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let choice = vizier_content_magic::read_ahead::choice(final_chapter)?;
-    Some((
-        crate::ability_spec::static_effect_ast(EffectSpec::Primitive(
-            crate::EffectPrimitive::ChooseStoredInteger {
-                timing: crate::StoredIntegerTiming::Entry,
-                recipient: crate::EffectRecipient::Source,
-                slot: choice.slot,
-                minimum: choice.minimum,
-                maximum: choice.maximum,
-                optional: false,
-            },
-        )),
-        "static.saga_read_ahead",
-        "layout.saga_read_ahead",
-    ))
-}
-
-pub(crate) fn chapter_trigger(chapters: u32) -> Option<crate::TriggerSpec> {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        crate::TriggerControllerScope::Any,
-        crate::SourceTapCondition::Any,
-    );
-    let mut numbers = (1..=32).filter(|chapter| chapters & (1 << (chapter - 1)) != 0);
-    trigger.event = crate::TriggerEventKind::SagaChapter(numbers.next()?);
-    trigger.additional_events = numbers.map(crate::TriggerEventKind::SagaChapter).collect();
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    Some(trigger)
-}
-
-pub(crate) fn chapter_from_spell(
-    trigger: crate::TriggerSpec,
-    lowered: (AbilityAst, &'static str, &'static str),
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let (AbilityAst::SpellEffects(spec), syntax, mechanic) = lowered else {
-        return None;
-    };
-    // Chapter triggers cannot inherit spell-only announcement or resolution metadata.
-    if !spec.additional_costs.is_empty()
-        || spec.target_count_cost_increase.is_some()
-        || spec.casting_restriction.is_some()
-        || spec.variable_mana_requirement.is_some()
-        || spec.variable_maximum.is_some()
-        || spec.variable_definition.is_some()
-        || spec.resolution_payment.is_some()
-        || spec.resolution_sacrifice.is_some()
-        || spec.resolution_object_choice.is_some()
-        || spec.mode_choice.is_some()
-    {
-        return None;
-    }
-    let ast = AbilityAst::TriggeredEffects {
-        trigger: Box::new(trigger),
-        active_zones: vec![crate::AbilityZone::Battlefield],
-        targets: spec.targets,
-        mode_choice: spec.mode_choice,
-        effects: spec.effects,
-        duration: spec.duration,
-    };
-    // Parsing a spell body does not prove that the same composition has a
-    // trigger lowering. Reject it before the infallible ordinary lowerer.
-    crate::compiler::lower_one_effect_spec(&AbilitySpec::from_ast(&ast))?;
-    Some((ast, syntax, mechanic))
-}
-
-pub(crate) fn transformed_return(trigger: crate::TriggerSpec) -> AbilityAst {
-    crate::ability_spec::trigger_ast(
-        trigger,
-        vec![EffectSpec::Primitive(
-            crate::EffectPrimitive::ManageLinkedExile {
-                recipient: crate::EffectRecipient::Source,
-                kind: vizier_rules::LinkedExileProcedureKind::ExileAndReturnTransformed,
-            },
-        )],
-    )
 }
 
 fn roman(mut number: u32) -> String {

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.didn-t-say-please";
+case = "Didnt Say Please counters a spell and its controller mills three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Didn't Say Please"];
+covers = ["701.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "b90bc464-a95a-42e4-9d9a-4b0882eb57ba" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $o { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B cast $o hold;
+  B pass priority;
+  A cast $card targeting $o;
+}

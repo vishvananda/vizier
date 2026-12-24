@@ -6,8 +6,15 @@
     "109",
     "298"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MIC.liliana-s-devotee",
+    "set.MIC.liliana-s-devotee-decline",
+    "set.MIC.liliana-s-devotee-nodeath"
+  ]
 }

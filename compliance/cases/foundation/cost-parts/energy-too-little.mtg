@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cost_parts.energy_too_little";
+case = "Four energy cannot pay a mana value of six and nothing is offered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "cost-parts", "near-miss"];
+covers = ["107.14", "118.3", "608.2d"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "c246cdb4-2fd8-487e-944e-3e52fbd1bbaa" as $coup { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $coup targeting $wurm hold;
+  A pass priority;
+  B pass priority;
+}

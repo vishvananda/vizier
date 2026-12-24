@@ -1,31 +1,3 @@
-use super::ParsedClause;
-use crate::{CardTypeChangeMode, StaticPermanentEffect};
-
-pub(crate) fn base_keyword_subtype(
-    selector: crate::StaticPermanentSelector,
-    power: i64,
-    toughness: i64,
-    keyword: crate::GrantedKeyword,
-    subtype: &str,
-) -> Vec<ParsedClause> {
-    vec![
-        super::change_types(
-            selector.clone(),
-            Vec::new(),
-            Some(subtype.to_owned()),
-            CardTypeChangeMode::RetainExisting,
-        ),
-        super::selected_characteristics(
-            selector.clone(),
-            vec![StaticPermanentEffect::SetBasePowerToughness { power, toughness }],
-        ),
-        super::selected_characteristics(
-            selector,
-            vec![StaticPermanentEffect::GrantKeyword(keyword)],
-        ),
-    ]
-}
-
 #[cfg(test)]
 pub(crate) fn assert_support() {
     tests::generic_assassin_aura_compiles_and_renders_all_three_characteristic_changes();

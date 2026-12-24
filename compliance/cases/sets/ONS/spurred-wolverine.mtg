@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONS.spurred-wolverine";
+case = "602.2b, 702.7b: the Wolverine and another new Beast are tapped, and the attacking 2/2 with first strike kills the blocking 2/2 before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Spurred Wolverine"];
+covers = ["602.2b", "601.2h", "701.26a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "245b62a8-b606-4106-87c3-a60ce3e16906" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 choosing { target_group 1 = [$attacker]; sacrifice = $card; sacrifice = $second; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $attacker];
+}

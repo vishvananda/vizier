@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MOR.lunk-errant";
+case = "Lunk Errant gets its bonus when it attacks alone and not when another creature attacks with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Lunk Errant"];
+covers = ["508.1a", "506.5", "603.2", "611.2a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c2445b4-e8be-452c-950d-f42e549daf9a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A attack [$card, $pal] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$foe -> $card];
+  A assign combat_damage from $card = [$foe: 2, B: 3];
+}

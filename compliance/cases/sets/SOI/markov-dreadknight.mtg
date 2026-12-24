@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOI.markov-dreadknight";
+case = "Markov Dreadknight discards a card for two counters and flies into a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Markov Dreadknight"];
+covers = ["602.2b", "122.1a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "73e2d8aa-3a23-4458-8cae-e9209a102197" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; zone = hand; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $fodder; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

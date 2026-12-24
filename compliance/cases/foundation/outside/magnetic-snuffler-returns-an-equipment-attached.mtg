@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.outside.magnetic_snuffler_returns_an_equipment_attached";
+case = "Magnetic Snuffler returns an Equipment card attached to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "outside", "entry", "persistence:outside-magnetic-snuffler-returns-an-equipment-attached"];
+covers = ["301.5", "303.4h", "603.3d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "8f85088c-256d-4925-a4dd-aafcc2632282" as $snuffler { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $snuffler hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $snuffler choice 0 = $splitter;
+  A pass priority;
+  B pass priority;
+}

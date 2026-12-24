@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NCC.woodfall-primus-trample";
+case = "Woodfall Primus assigns lethal damage to a 1/1 blocker and the rest to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Woodfall Primus"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f70f1bb-29fa-4abb-afc2-653acd0a08b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$dwarf -> $card];
+  A assign combat_damage from $card = [$dwarf: 1, B: 5];
+}

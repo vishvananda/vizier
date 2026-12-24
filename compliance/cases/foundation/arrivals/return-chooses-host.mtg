@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.arrivals.return_chooses_host";
+case = "A returned Aura card enchants the creature that its controller chooses as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals", "persistence:arrivals-return-chooses-host"];
+covers = ["303.4f", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "0f7c70c4-9795-4c76-8b27-043942a963c6" as $ox { owner = A; controller = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = graveyard; }
+  card oracle "f3be91ce-e99b-4a51-a0f7-a000fd9d0e14" as $spell { owner = A; zone = hand; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell targeting $strength hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = $ox;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.OGW.unnatural-endurance";
+case = "The colorless instant gives plus two power and the creature survives a later destroy effect by regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Unnatural Endurance"];
+covers = ["702.114a", "611.2a", "701.19a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "63701aa6-d3b8-4af2-96a4-2dec27d6a661" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bears;
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $bears];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $bears;
+}

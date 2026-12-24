@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.cosmic-epiphany";
+case = "Cosmic Epiphany draws one card for each instant and sorcery card in its controller's graveyard only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Cosmic Epiphany"];
+covers = ["608.2c", "608.2h", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fad32e19-2eda-46b7-8d3c-b95a7dbeabc2" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $i1 { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $i2 { owner = A; zone = graveyard; }
+  card oracle "925b3d1b-98cd-44f5-8aa0-e2b17df2808a" as $s1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+}

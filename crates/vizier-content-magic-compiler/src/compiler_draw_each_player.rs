@@ -1,19 +1,10 @@
 //! Counted draws for every player use the canonical draw proposal.
-use crate::{
-    AbilityKind, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-};
+use crate::{AbilityKind, EffectRecipient, EffectSpec, NumberExpr, NumberVariable};
 use std::collections::BTreeSet;
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, IterationAuthority, MAXIMUM_BOUNDED_ITEMS,
     Operation, Program, ProgramKind, ProposalKind, Register, SelectorKind, ValueType,
 };
-
-pub(crate) fn effect(count: NumberExpr) -> EffectSpec {
-    EffectSpec::Primitive(EffectPrimitive::Draw {
-        count,
-        recipient: EffectRecipient::AllPlayers,
-    })
-}
 
 pub(super) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::Draw {

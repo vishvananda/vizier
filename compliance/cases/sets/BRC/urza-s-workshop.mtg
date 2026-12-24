@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BRC.urza-s-workshop";
+case = "With three artifacts the Workshop adds one colorless mana for each of the three Urza's lands of its controller, and another copy adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Urza's Workshop"];
+covers = ["605.1a", "602.5b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "71099427-e110-488f-ab29-7867241fc7f0" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "71099427-e110-488f-ab29-7867241fc7f0" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32fbb638-ab14-4e8b-a07a-d4c44e3496f2" as $tower { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33e85a8a-86df-4cdc-a9cc-8cbabe92c3c0" as $b_mine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b_orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $w2 ability printed 1;
+  A activate $w1 ability printed 2;
+}

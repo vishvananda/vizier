@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GTC.assemble-the-legion";
+case = "Assemble the Legion adds a second muster counter and creates two red and white Soldiers that attack at once with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Assemble the Legion"];
+covers = ["503.1a", "122.1", "111.3", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6f81bef3-6ca0-4cf4-aa99-7b2813eeef04" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"muster": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_top; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1, $created_token_2] at B;
+}

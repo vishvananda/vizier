@@ -6,8 +6,15 @@
     "227",
     "492"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.FIN.ignis-scientia",
+    "set.FIN.ignis-scientia-exile",
+    "set.FIN.ignis-scientia-noncreature"
+  ]
 }

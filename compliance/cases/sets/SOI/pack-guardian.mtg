@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOI.pack-guardian";
+case = "One Pack Guardian declines and makes no token, the other discards a land card and makes one 2/2 green Wolf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Pack Guardian"];
+covers = ["702.8a", "603.6a", "608.2c", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 4, colorless: 4 };
+  mana B = {};
+  card oracle "61ad6bd2-c079-44e7-a1d9-8089f086ec69" as $card { owner = A; zone = hand; }
+  card oracle "61ad6bd2-c079-44e7-a1d9-8089f086ec69" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = false;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $land;
+}

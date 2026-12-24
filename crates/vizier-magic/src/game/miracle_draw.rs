@@ -51,29 +51,33 @@ pub(in crate::game) fn offered(
     events: &[CommittedEvent],
     player: PlayerId,
 ) -> Option<ObjectId> {
+    // A replaced draw can draw several cards at once. Only the first card of
+    // the turn has miracle.
+    let mut drawn = events
+        .iter()
+        .filter_map(|e| match &e.kind {
+            MagicEventKind::CardsDrawn {
+                player: drawer,
+                cards,
+                ..
+            } if *drawer == player => Some(cards),
+            _ => None,
+        })
+        .flat_map(|cards| &cards.transitions)
+        .peekable();
+    let first = *drawn.peek()?;
+    let in_these_events = i64::try_from(drawn.count()).ok()?;
     if crate::game::query::active_game(state)
         .players
         .get(&player)?
         .turn_usage
         .cards_drawn
         .get()
-        != 1
+        != in_these_events
     {
         return None;
     }
-    let card = events.iter().find_map(|e| match &e.kind {
-        MagicEventKind::CardsDrawn {
-            player: drawer,
-            cards,
-            ..
-        } if *drawer == player => cards
-            .transitions
-            .iter()
-            .flat_map(|t| &t.successors)
-            .map(|s| s.object.id)
-            .next(),
-        _ => None,
-    })?;
+    let card = first.successors.iter().map(|s| s.object.id).next()?;
     let object = state.objects().get(card)?;
     let definition = object.representation.card_like()?.card_definition()?;
     (object.location == crate::game::query::location(state, ZoneKind::Hand, Some(player))

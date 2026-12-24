@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.sparktongue-dragon";
+case = "Sparktongue Dragon enters, its controller pays and the reflexive ability deals three damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sparktongue Dragon"];
+covers = ["603.6a", "603.12", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "1817acd5-5ed0-47b8-8e56-4715a488867e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A payment auto;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

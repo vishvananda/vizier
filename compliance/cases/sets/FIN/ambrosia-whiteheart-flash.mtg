@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.ambrosia-whiteheart-flash";
+case = "Ambrosia Whiteheart is cast with flash on the opposing turn and the return may be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ambrosia Whiteheart"];
+covers = ["702.8a", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "2bcc9f11-5b12-433e-9680-0f4b18aa521c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

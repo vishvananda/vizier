@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CHK.swallowing-plague";
+case = "Swallowing Plague deals 3 damage to the target creature only and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Swallowing Plague"];
+covers = ["120.3e", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91cac048-90ca-41bc-9177-56c78453c4a2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$victim]; };
+}

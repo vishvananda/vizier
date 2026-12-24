@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PCY.chimeric-idol-ends";
+case = "Chimeric Idol stops being a creature when the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Chimeric Idol"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78b364b7-d180-484c-a1d9-9d7a4e8abb57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $high; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blow; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bhigh; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

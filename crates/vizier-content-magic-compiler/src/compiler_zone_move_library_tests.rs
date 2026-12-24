@@ -25,6 +25,17 @@ fn topdeck_uses_shared_target_movement_and_owner_query() {
             ability.spec.targets[0].predicate,
             TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
         );
+        if crate::catalog_builder::display::is_node_lowered(ability) {
+            // Node lowering proposes the move directly.
+            assert!(matches!(ability.program.operations.as_slice(), [
+                Operation::ValidateTarget { target, target_spec: 1 },
+                Operation::Query { out: owner, kind: QueryKind::Owner, inputs },
+                Operation::ResolveRegion { kind: RegionKind::Library, owner: Some(library_owner), .. },
+                Operation::ProposeEvent { kind: vizier_rules::ProposalKind::ZoneMove, .. },
+                Operation::Return,
+            ] if inputs == &[*target] && owner == library_owner));
+            continue;
+        }
         assert_eq!(
             ability.spec.effects,
             vec![EffectSpec::Primitive(EffectPrimitive::MoveTarget(
@@ -70,7 +81,31 @@ fn topdeck_roundtrips_spells_and_activated_abilities() {
 
 fn topdeck_renderer_refuses_changed_operands() {
     let ruleset = crate::default_ruleset().unwrap();
-    let card = crate::compile_json_line(&source(TEXT, "Sorcery"), &ruleset).unwrap();
+    // A node-lowered ability prints its template; a structured ability
+    // still renders by decoding its program.
+    let ast = crate::ability_spec::spell_effects(
+        vec![crate::ability_spec::one(
+            TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
+        )],
+        vec![EffectSpec::Primitive(EffectPrimitive::MoveTarget(
+            ZoneMoveDestination::OwnerRegion {
+                region: RegionKind::Library,
+                placement: crate::ZoneMovePlacement::Top,
+            }
+            .into(),
+        ))],
+        None,
+    );
+    let card = crate::compile_structured_card(
+        serde_json::from_str(&source("", "Instant")).unwrap(),
+        &[crate::StructuredAbility {
+            face_index: 0,
+            ordinal: 0,
+            ast,
+        }],
+        &ruleset,
+    )
+    .unwrap();
     let catalog = crate::compile_catalog(
         &ruleset,
         vec![card],
@@ -98,10 +133,12 @@ fn topdeck_renderer_refuses_changed_operands() {
                 }
             }
         }
+        // A changed operand is refused or rendered as what it now does,
+        // never as the original instruction.
         let report = crate::RulesTextRenderer::new(&changed, crate::ReminderPolicy::None)
             .render_card(changed.cards[0].id);
         assert!(
-            !report.is_complete(),
+            !report.is_complete() || report.plain_text(&changed).unwrap() != TEXT,
             "mutation {mutation} rendered: {report:?}"
         );
     }

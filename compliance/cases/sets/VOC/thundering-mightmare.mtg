@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOC.thundering-mightmare";
+case = "Each creature paired with Thundering Mightmare gets one counter when an opponent casts a spell, but not when its controller casts one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Thundering Mightmare"];
+covers = ["702.95a", "702.95b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "bf9a6242-b608-46ef-a059-7e757dd52e9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mite;
+  A choose for $card choice 0 = $mite;
+  A pass priority;
+  B cast $shock targeting A hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

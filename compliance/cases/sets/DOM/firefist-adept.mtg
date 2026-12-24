@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.firefist-adept";
+case = "Firefist Adept deals damage equal to the number of Wizards its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Firefist Adept"];
+covers = ["603.6a", "608.2h", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0f513242-b175-4b4d-a05f-78b1b457a020" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $scholar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $bwiz { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "243"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.number_readers.entry_count_of_times_kicked",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.ELD.dwarven-mine",
+    "set.ELD.dwarven-mine-tapped"
+  ]
 }

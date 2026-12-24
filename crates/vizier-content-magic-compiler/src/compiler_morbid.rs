@@ -21,7 +21,12 @@ pub(super) fn lower_entry(effect: &EffectSpec, kind: AbilityKind) -> Option<vizi
     ) {
         return None;
     }
-    let mut program = crate::compiler_source_counters::lower_effect(effect, kind)?;
+    let program = crate::compiler_source_counters::lower_effect(effect, kind)?;
+    Some(guard_entry(program))
+}
+
+/// Apply the turn's creature-death guard to an entry-counter program.
+pub(super) fn guard_entry(mut program: vizier_rules::Program) -> vizier_rules::Program {
     let count = Register::new(3, ValueType::Int);
     let zero = Register::new(4, ValueType::Int);
     let holds = Register::new(5, ValueType::Bool);
@@ -51,7 +56,7 @@ pub(super) fn lower_entry(effect: &EffectSpec, kind: AbilityKind) -> Option<vizi
         },
         Operation::Return,
     ];
-    Some(program)
+    program
 }
 
 #[cfg(test)]

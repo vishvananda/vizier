@@ -5,8 +5,13 @@
   "collector_numbers": [
     "121"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.ULG.angel-s-trumpet"
+  ]
 }

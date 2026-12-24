@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.SPM.mary-jane-watson";
+case = "A Bear draws nothing, two Spiders in one turn draw one card, and a Spider of the opponent draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Mary Jane Watson"];
+covers = ["603.2", "603.2h", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6d44c87b-8945-4c39-b034-7690cf483992" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; zone = hand; }
+  card oracle "241ec1fc-cc50-468e-8ee3-f95a82a3e07b" as $one { owner = A; zone = hand; }
+  card oracle "241ec1fc-cc50-468e-8ee3-f95a82a3e07b" as $two { owner = A; zone = hand; }
+  card oracle "241ec1fc-cc50-468e-8ee3-f95a82a3e07b" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A cast $bears;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $one;
+  A cast $two;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs;
+}

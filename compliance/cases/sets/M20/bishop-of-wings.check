@@ -1,0 +1,12 @@
+legal;
+A.life = 24;
+$angel.zone = A.graveyard;
+$theirold.zone = B.graveyard;
+$theirnew.zone = battlefield;
+$envoy.damage = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Spirit"];
+battlefield.objects = [$card, $theirnew, $envoy, $p1, $p2, $p3, $p4, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOC.shacklegeist-noblock";
+case = "Shacklegeist cannot block a creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Shacklegeist"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7a1e4880-9abb-4018-84bd-91b5ec702c51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+}

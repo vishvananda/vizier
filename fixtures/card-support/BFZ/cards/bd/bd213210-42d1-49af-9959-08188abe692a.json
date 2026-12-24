@@ -5,8 +5,16 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.BFZ.ulamog-s-nullifier",
+    "set.BFZ.ulamog-s-nullifier-attack",
+    "set.BFZ.ulamog-s-nullifier-declined",
+    "set.BFZ.ulamog-s-nullifier-ground"
+  ]
 }

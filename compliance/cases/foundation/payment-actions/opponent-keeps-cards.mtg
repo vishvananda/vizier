@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.payment_actions.opponent_keeps_cards";
+case = "The casting opponent declines and loses five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "payment-actions", "persistence:payment-actions-opponent-keeps-cards", "near-miss"];
+covers = ["118.12", "118.12a", "608.2d", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "c37051cc-6683-4dbb-b5ff-5c3a5bdab1df" as $quandary { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grizzly { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B choose for $quandary choice 0 = false;
+  B pass priority;
+  A pass priority;
+}

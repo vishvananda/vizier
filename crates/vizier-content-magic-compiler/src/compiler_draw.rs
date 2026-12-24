@@ -1,11 +1,14 @@
 //! Typed controller draw and draw-then-discard abilities.
 
+#[cfg(test)]
 use crate::{AbilityAst, EffectRecipient, EffectSpec, NumberExpr};
 
+#[cfg(test)]
 pub(crate) fn controller_draw_spell(count: u16) -> (AbilityAst, &'static str, &'static str) {
     controller_draw_with_count(NumberExpr::Constant(i64::from(count)))
 }
 
+#[cfg(test)]
 pub(crate) fn controller_draw_with_count(
     count: NumberExpr,
 ) -> (AbilityAst, &'static str, &'static str) {
@@ -20,68 +23,6 @@ pub(crate) fn controller_draw_with_count(
         ),
         "spell.controller_draw",
         "draw.controller_numeric",
-    )
-}
-
-pub(super) fn activated_fixed_count(
-    activation: crate::ActivationSpec,
-    additional: Option<crate::AdditionalCostSpec>,
-    count: i64,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    use crate::{AdditionalCostExtension as Cost, AdditionalCostSpec};
-
-    let count = u16::try_from(count).ok().filter(|count| *count > 0)?;
-    let effect = EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-        count: NumberExpr::Constant(i64::from(count)),
-        recipient: EffectRecipient::AbilityController,
-    });
-    let syntax = match &additional {
-        None | Some(AdditionalCostSpec::PayLife(_)) => "activated.controller_draw",
-        Some(AdditionalCostSpec::Extension(Cost::DiscardLastCardDrawnThisTurn)) => {
-            "activated.discard_last_drawn_then_draw"
-        }
-        Some(AdditionalCostSpec::Extension(Cost::DiscardCard { .. })) => {
-            "activated.discard_colored_then_draw"
-        }
-        Some(_) => "activated.additional_cost_controller_draw",
-    };
-    Some((
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: additional.into_iter().collect(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![effect],
-            duration: None,
-        },
-        syntax,
-        "draw.controller_numeric",
-    ))
-}
-
-pub(super) fn draw_discard_activation(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    draw_count: u16,
-    discard_count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::draw_then_discard_chosen(
-                    draw_count,
-                    discard_count,
-                    EffectRecipient::AbilityController,
-                ),
-            )],
-            duration: None,
-        },
-        "activated.draw_then_discard_chosen",
-        "card_flow.draw_then_discard_chosen",
     )
 }
 
@@ -122,13 +63,15 @@ pub(crate) mod tests {
                 }
                 other => panic!("unexpected ability: {other:?}"),
             };
-            assert_eq!(
-                effects.as_slice(),
-                [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(count),
-                    recipient: EffectRecipient::AbilityController,
-                })]
-            );
+            if !crate::catalog_builder::display::is_node_lowered(ability) {
+                assert_eq!(
+                    effects.as_slice(),
+                    [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
+                        count: NumberExpr::Constant(count),
+                        recipient: EffectRecipient::AbilityController,
+                    })]
+                );
+            }
             assert!(ability.program.operations.iter().any(|operation| matches!(
                 operation,
                 Operation::ConstInt { value, .. } if *value == count

@@ -5,8 +5,21 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.SOI.kessig-forgemaster-back",
+    "set.SOI.kessig-forgemaster-blocked",
+    "set.SOI.kessig-forgemaster-blocks",
+    "set.SOI.kessig-forgemaster-one-each",
+    "set.SOI.kessig-forgemaster-own-upkeep",
+    "set.SOI.kessig-forgemaster-stays",
+    "set.SOI.kessig-forgemaster-transform",
+    "set.SOI.kessig-forgemaster-werewolf-blocked",
+    "set.SOI.kessig-forgemaster-werewolf-blocks"
+  ]
 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.archon-of-cruelty-enters";
+case = "Entering makes the opponent sacrifice a planeswalker, discard one and lose three, while you draw one and gain three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Archon of Cruelty"];
+covers = ["603.6a", "701.21a", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "aa1a6646-c1e6-4bff-9092-43ee3e137914" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $h1;
+}

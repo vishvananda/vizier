@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.trip-up-bottom";
+case = "The owner of a noncreature artifact puts it on the bottom of their library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Trip Up"];
+covers = ["608.2c", "401.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bac52ae6-24ee-4c4f-a32c-3eb9859dc025" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bu;
+  }
+}
+
+actions {
+  A cast $card targeting $jar;
+  B choose for $card choice 0 = false;
+}

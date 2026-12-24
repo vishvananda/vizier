@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.CMM.skyline-despot-lost";
+case = "Skyline Despot creates no Dragon after an opponent has taken the crown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Skyline Despot"];
+covers = ["603.4", "720.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "c0ce54a1-14a1-45f3-91d0-c57b581afc63" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,13 @@
+legal;
+B.life = 15;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.subtypes = ["Soldier"];
+$m1.tapped = true;
+$m2.tapped = true;
+$m3.tapped = true;
+$p1.tapped = true;
+$p2.tapped = true;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $m1, $m2, $m3, $p1, $p2];

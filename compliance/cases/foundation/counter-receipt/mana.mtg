@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.counter_receipt.mana";
+case = "Bounty of the Luxa removes all flood counters and produces one set of mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-receipt", "persistence:counter-receipt-mana"];
+covers = ["122.1", "608.2c", "505.1", "603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e6b20c30-88c2-4cb0-a5e4-46f1df924a7c" as $source { owner = A; zone = battlefield; counters = {"charge": 1, "flood": 2}; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

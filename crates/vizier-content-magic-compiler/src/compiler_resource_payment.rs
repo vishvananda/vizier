@@ -1,20 +1,12 @@
 //! Lower printed resource instructions into issued choices in execution order.
 #[path = "compiler_resource_payment_condition.rs"]
 mod condition;
-use crate::{AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec};
-pub(crate) use condition::controlled_subtype_gain;
+use crate::{EffectPrimitive, EffectRecipient, EffectSpec};
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProgramKind, Register, ResourcePaymentKind as Kind,
     ValueType,
 };
 
-pub(crate) fn payment_spell(effects: Vec<EffectSpec>) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(Vec::new(), effects, None),
-        "spell.resource_payment",
-        "resource.payment",
-    )
-}
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
     if matches!(spec.effects.last(), Some(EffectSpec::Conditional { .. })) {
         let mut base = spec.clone();
@@ -23,6 +15,41 @@ pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
         return condition::append(program, &conditional);
     }
     if spec.effects.is_empty() || !spec.targets.is_empty() {
+        return None;
+    }
+    let phases = spec
+        .effects
+        .iter()
+        .map(|effect| {
+            let EffectSpec::Primitive(EffectPrimitive::ResourcePayment {
+                resource,
+                life_loss,
+                optional,
+                recipient,
+            }) = effect
+            else {
+                return None;
+            };
+            Some(Payment {
+                resource: *resource,
+                life_loss: *life_loss,
+                optional: *optional,
+                recipient: *recipient,
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    program(&phases)
+}
+
+pub(crate) struct Payment {
+    pub resource: Kind,
+    pub life_loss: i64,
+    pub optional: bool,
+    pub recipient: EffectRecipient,
+}
+
+pub(crate) fn program(phases: &[Payment]) -> Option<Program> {
+    if phases.is_empty() {
         return None;
     }
     let player = Register::new(0, ValueType::Player);
@@ -34,7 +61,7 @@ pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
         Capability::ZoneMoveProposal,
         Capability::LifeChangeProposal,
     ]);
-    for (ordinal, effect) in spec.effects.iter().enumerate() {
+    for (ordinal, effect) in phases.iter().enumerate() {
         let base = u16::try_from(ordinal)
             .ok()?
             .checked_mul(5)?
@@ -44,15 +71,12 @@ pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
         let resource_reg = Register::new(base + 2, ValueType::Int);
         let loss = Register::new(base + 3, ValueType::Int);
         let optional_reg = Register::new(base + 4, ValueType::Bool);
-        let EffectSpec::Primitive(EffectPrimitive::ResourcePayment {
+        let Payment {
             resource,
             life_loss,
             optional,
             recipient,
-        }) = effect
-        else {
-            return None;
-        };
+        } = effect;
         if !resource.allows_terms(*life_loss, *optional)
             || (*resource == Kind::SacrificeArtifactCreatureAndLand
                 && *recipient != EffectRecipient::AbilityController)
@@ -65,7 +89,7 @@ pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
         {
             return None;
         }
-        if *recipient == EffectRecipient::OpponentsOfAbilityController && spec.effects.len() != 1 {
+        if *recipient == EffectRecipient::OpponentsOfAbilityController && phases.len() != 1 {
             return None;
         }
         let each_player = *recipient == EffectRecipient::AllPlayers;

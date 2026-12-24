@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.player_sets.upkeep_no_opposing_creature";
+case = "Kezzerdrix damages its controller when no opponent controls a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-sets", "persistence:player-sets-upkeep-no-opposing-creature"];
+covers = ["102.2", "603.4", "120.3"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
+  priority { holder = B; started_with = C; passed = [C, A]; }
+  card oracle "1523671c-0cf4-442c-a5f8-c74ae31016e6" as $rabbit { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

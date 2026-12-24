@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.GRN.tajic-legion-s-edge-prevent";
+case = "Noncombat damage is prevented for the other creature of the player, not for Tajic and not for the creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Tajic, Legion's Edge"];
+covers = ["615.1a", "615.6", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {red: 3};
+  card oracle "ae6f21a2-e6b6-4793-8343-e27310c0bea1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $mine;
+  A pass priority;
+  B cast $s2 targeting $theirs;
+  A pass priority;
+  B cast $s3 targeting $card;
+}

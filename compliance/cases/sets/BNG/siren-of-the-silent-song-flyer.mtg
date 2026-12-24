@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BNG.siren-of-the-silent-song-flyer";
+case = "A flying creature can block the Siren";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Siren of the Silent Song"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "abb9a164-34cd-41d7-8e89-5700fff336dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$thop -> $card];
+}

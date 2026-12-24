@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.ambitious-dragonborn";
+case = "Ambitious Dragonborn enters with four counters, the greatest power of a creature card in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Ambitious Dragonborn"];
+covers = ["614.12", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "934094d6-c897-4ae2-89cd-08d106600d3c" as $card { owner = A; zone = hand; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $four { owner = A; zone = A.graveyard; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $vehicle { owner = A; zone = A.graveyard; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $theirgy { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $card;
+}

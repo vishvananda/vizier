@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C13.deathbringer-thoctar-itself";
+case = "Deathbringer Thoctar gets a counter for another creature and does not trigger when it dies itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Deathbringer Thoctar"];
+covers = ["603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2500a811-2435-4915-ac83-9bfe2887621a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $one;
+  A choose for $card choice 0 = true;
+  A cast $murder targeting $card hold;
+  A pass priority;
+  B pass priority;
+}

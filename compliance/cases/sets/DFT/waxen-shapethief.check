@@ -1,0 +1,14 @@
+legal;
+$thief1.zone = battlefield;
+$thief1.name = "Fortress Crab";
+$thief1.toughness = 6;
+$thief1.subtypes = ["Crab"];
+$thief2.zone = battlefield;
+$thief2.name = "Short Sword";
+$thief2.card_types = ["Artifact"];
+$thief3.zone = A.graveyard;
+$cycler.zone = A.graveyard;
+$top.zone = A.hand;
+$deep.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

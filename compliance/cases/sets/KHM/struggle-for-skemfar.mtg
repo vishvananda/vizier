@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.struggle-for-skemfar";
+case = "Struggle for Skemfar puts one +1/+1 counter on your creature and it then fights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Struggle for Skemfar"];
+covers = ["701.14a", "608.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a3bdb026-e09d-443f-ba02-fe0d5412fc97" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$foe]; };
+}

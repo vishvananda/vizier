@@ -1,0 +1,12 @@
+legal;
+$elf.zone = A.graveyard;
+$enemy.zone = battlefield;
+$other.zone = battlefield;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$created_token_1.name = "Dreadfeast Demon";
+$created_token_1.power = 6;
+$created_token_1.toughness = 6;
+$created_token_1.subtypes = ["Demon"];
+battlefield.objects = [$card, $second, $other, $enemy, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EOE.blooming-stinger";
+case = "The enter trigger gives another own creature deathtouch, so its two damage destroys a 1/6 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Blooming Stinger"];
+covers = ["603.6a", "702.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ab282bb1-900e-40b8-9821-8e2de88927bc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $mine];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.ooze-spill";
+case = "Ooze Spill counters a Lightning Bolt and makes a Mutagen token whose ability puts a counter on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Ooze Spill"];
+covers = ["701.6a", "111.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "c1c5f9da-1396-4406-b803-b64f66b8e49d" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt;
+  A activate $created_token_1 ability printed 1 targeting $crab;
+}

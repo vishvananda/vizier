@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.INV.goham-djinn";
+case = "Goham Djinn is 5/5 while green is most common, 3/3 once black ties it, and regenerates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Goham Djinn"];
+covers = ["613.4c", "611.3a", "602.2b", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e9db02fb-78e2-44b3-9e1b-ef0148234337" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $x1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $x2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $x3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $b1;
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $murder targeting $card;
+}

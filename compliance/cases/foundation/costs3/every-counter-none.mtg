@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.costs3.every_counter_none";
+case = "Removing every counter from an Essence Bottle with none is a payment of zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "costs3", "persistence:costs3-every-counter-none"];
+covers = ["118.5", "118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "76f839b0-1d4c-4ad9-b44f-a8a13d6d109f" as $bottle { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A activate $bottle ability printed 2 hold choosing { variable x = 0; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

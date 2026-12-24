@@ -1,0 +1,12 @@
+legal;
+A.life = 21;
+B.life = 20;
+$m.tapped = true;
+$bolt.zone = B.graveyard;
+$created_token_1.subtypes = ["Pest"];
+$created_token_1.colors = [black, green];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $m, $created_token_1];
+stack.objects = [];

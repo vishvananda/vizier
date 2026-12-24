@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.avengers-tower-hero-spell";
+case = "Colored tower mana casts a Hero spell and colorless tower mana pays the generic part";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Avengers Tower"];
+covers = ["106.6", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5fc8e7c-a87e-4586-a13c-d30e0a3aafbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5fc8e7c-a87e-4586-a13c-d30e0a3aafbf" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $hero;
+}

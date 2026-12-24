@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.hargilde-kindly-runechanter";
+case = "Hargilde's two colorless mana cast a two-mana artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Hargilde, Kindly Runechanter"];
+covers = ["106.6", "605.1a", "702.124a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "747009e7-da07-48c7-b838-687f19b884ea" as $harg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $first { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d; }
+}
+
+actions {
+  A cast $first;
+  A cast $spell;
+}

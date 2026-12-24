@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.snapback";
+case = "One Snapback is paid with mana and one by exiling a blue card, and each returns a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Snapback"];
+covers = ["118.9", "601.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "e88de17c-086d-4e2a-b5b2-2f9f57ca7c0f" as $paid { owner = A; zone = hand; }
+  card oracle "e88de17c-086d-4e2a-b5b2-2f9f57ca7c0f" as $free { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $paid targeting $bear choosing { mode_group 1 = [mode 1]; };
+  A cast $free targeting $giant choosing { mode_group 1 = [mode 2]; exile = $blue; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.alquist-proft-master-sleuth-draw";
+case = "The vigilant Alquist attacks and then taps and sacrifices a Clue to draw two cards and gain two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Alquist Proft, Master Sleuth"];
+covers = ["702.20b", "602.2b", "107.3a", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dd79a994-7dad-49d4-8d8f-62dbedde4a38" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $clue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $k2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $k1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $card ability printed 3 choosing { variable x = 2; sacrifice = $clue; };
+}

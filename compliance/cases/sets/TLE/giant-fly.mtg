@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLE.giant-fly";
+case = "Giant Fly gets +1/+0 when its controller sacrifices another permanent and not when the opponent does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Giant Fly"];
+covers = ["603.2", "701.21a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "439ae30b-348d-480c-8d3d-fe105167bdc4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 1 targeting B;
+  A pass priority;
+  B activate $theirs ability printed 1 targeting A;
+}

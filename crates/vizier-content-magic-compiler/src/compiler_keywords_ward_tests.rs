@@ -1,7 +1,7 @@
 //! Costed ward in a keyword list uses the standalone ward trigger and payment.
 use crate::{
-    AbilityAst, EffectSpec, ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line,
-    default_ruleset, normalize_oracle_for_comparison, ruleset_for_cards,
+    ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line, default_ruleset,
+    normalize_oracle_for_comparison, ruleset_for_cards,
 };
 
 fn source(text: &str) -> String {
@@ -46,13 +46,8 @@ pub(crate) fn keyword_lists_preserve_standalone_ward_costs_and_roundtrip() {
                 compiled.abilities[0].program,
                 standalone.abilities[0].program
             );
-            let AbilityAst::TriggeredEffects { effects, .. } = &compiled.abilities[0].ast else {
-                panic!("ward is a targeting trigger");
-            };
-            assert_eq!(
-                effects,
-                &[EffectSpec::CounterTarget(crate::EffectRecipient::Target)]
-            );
+            assert!(compiled.abilities[0].spec.resolution_payment.is_some());
+            let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
             let keywords = compiled.card.keywords.clone();
             let linked = ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();
             let catalog = build_catalog(vec![compiled], &linked).unwrap();
@@ -64,9 +59,6 @@ pub(crate) fn keyword_lists_preserve_standalone_ward_costs_and_roundtrip() {
                 normalize_oracle_for_comparison(&rendered, &keywords),
                 normalize_oracle_for_comparison(&text, &keywords),
             );
-            let evidence =
-                crate::draft_evidence(&[compile_json_line(&source(&text), &base).unwrap()])
-                    .unwrap();
             let bytes = crate::compile_cardpack_artifact(&source(&text), &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
             let loaded_report = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None)

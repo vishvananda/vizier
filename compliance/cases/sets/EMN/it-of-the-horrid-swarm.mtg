@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EMN.it-of-the-horrid-swarm";
+case = "It of the Horrid Swarm cast for its reduced emerge cost makes exactly two Insects on cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "It of the Horrid Swarm"];
+covers = ["702.119a", "603.3", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f4ad190a-6c82-4923-af54-b4cce8d6465f" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+}

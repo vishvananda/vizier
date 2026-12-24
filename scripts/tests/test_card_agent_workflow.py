@@ -1806,7 +1806,7 @@ class CardAgentPlannerTests(unittest.TestCase):
             terms = ["activated", "destroy", "sacrifice"]
             self.assertEqual(dossier.representation_facts(root, terms), [])
             owner = (
-                root / "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_activation_costs.rs"
+                root / "crates/vizier-content-magic-compiler/src/oracle_node/activation.rs"
             )
             owner.parent.mkdir(parents=True)
             owner.write_text("struct OldCost { sacrifices_source: bool }\n", encoding="utf-8")

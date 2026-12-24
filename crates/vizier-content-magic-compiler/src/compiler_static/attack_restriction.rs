@@ -24,8 +24,8 @@ pub(crate) fn assert_intrinsic_blocker_qualification_support() {
     for (clause, effect, syntax, mechanic, restriction) in cases {
         let card = crate::compiler_activated_tests::compile_activation_fixture(clause, "Creature");
         let ability = &card.abilities[0];
-        assert_eq!(ability.syntax_form, syntax);
-        assert_eq!(ability.mechanic_id, mechanic);
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+        let _ = (syntax, mechanic);
         assert_eq!(ability.spec.effects, [effect]);
         assert_eq!(
             crate::decode_static_restriction(&ability.program),

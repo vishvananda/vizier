@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.player_event.crime_by_opponent_spell";
+case = "Only the crime of an opponent triggers an opponent crime ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["603.2", "700.13", "701.34a"];
+
+state {
+  card oracle "aa44171d-1c76-40a7-82fc-5ef2abbca647" as $peacemaker { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $mine targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $theirs targeting A hold;
+  B pass priority; A pass priority;
+  A choose for $peacemaker choice 0 = [$peacemaker];
+  A pass priority; B pass priority;
+}

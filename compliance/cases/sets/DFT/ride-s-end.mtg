@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.ride-s-end";
+case = "Ride's End exiles a tapped uncrewed Vehicle for two mana and an untapped creature for the full five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Ride's End"];
+covers = ["601.2f", "601.2c", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "89e209f3-c474-453f-9659-ccebfc88bc0f" as $card { owner = A; zone = hand; }
+  card oracle "89e209f3-c474-453f-9659-ccebfc88bc0f" as $card2 { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $vehicle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $vehicle;
+  A cast $card2 targeting $bear;
+}

@@ -13,7 +13,7 @@ job_arguments=()
 player_view=false
 oracle_pack=
 usage() {
-  printf 'usage: %s [fast|fast-prebuilt|fast-optimized-prebuilt|framework|scheduled] [--player-view] [--oracle-ids] [--jobs N] [--oracle-pack PACK.vzc] [--pending-set-case CASE_ID]...\n' "$0" >&2
+  printf 'usage: %s [fast|fast-prebuilt|fast-optimized-prebuilt|framework|scheduled] [--player-view] [--oracle-ids] [--jobs N] [--oracle-pack PACK] [--pending-set-case CASE_ID]...\n' "$0" >&2
 }
 while [[ $# != 0 ]]; do
   case $1 in
@@ -65,9 +65,12 @@ if [[ "$lane" == framework ]]; then
     exit 2
   fi
 else
-  oracle_pack=${oracle_pack:-"$repo_root/fixtures/cardpacks/supported-playtest.vzc"}
-  if [[ ! -f $oracle_pack ]]; then
-    printf 'Published Oracle pack is not a regular file: %s\n' "$oracle_pack" >&2
+  # The pack is a release directory; a checkout from before the switch has one artifact.
+  published_pack="$repo_root/fixtures/cardpacks/supported-playtest"
+  [[ -d $published_pack ]] || published_pack="$published_pack.vzc"
+  oracle_pack=${oracle_pack:-"$published_pack"}
+  if [[ ! -f $oracle_pack && ! -d $oracle_pack ]]; then
+    printf 'Published Oracle pack is neither a file nor a directory: %s\n' "$oracle_pack" >&2
     exit 2
   fi
 fi
@@ -132,7 +135,8 @@ run_prebuilt() {
   "$selected_adapter" capabilities >/dev/null
   # Pin the exact bytes for every worker and re-measurement in this run.
   local published_base="$derived_root/oracle-base.vzc"
-  cp -- "$oracle_pack" "$published_base"
+  if [[ -d $oracle_pack ]]; then published_base="$derived_root/oracle-base"; fi
+  cp -R -- "$oracle_pack" "$published_base"
   "$selected_adapter" --oracle-pack "$published_base" check-published-pack
   adapter_arguments=(--adapter-arg=--oracle-pack --adapter-arg="$published_base")
   mkdir -p "$repo_root/target/verify"

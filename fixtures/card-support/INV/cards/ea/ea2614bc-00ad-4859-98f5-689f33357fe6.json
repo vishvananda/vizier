@@ -5,8 +5,15 @@
   "collector_numbers": [
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.INV.empress-galina",
+    "set.INV.empress-galina-plain",
+    "set.INV.empress-galina-plain-partner",
+    "set.INV.empress-galina-tapped"
+  ]
 }

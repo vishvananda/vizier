@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.replacements3.vesuva_enters_tapped_as_a_copy";
+case = "Vesuva is played tapped as a copy of the chosen land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "replacement-effect", "enters-battlefield", "persistence:land-entry-copy", "boundary:recipient-root-order"];
+covers = ["614.12a", "707.5"];
+
+state {
+  card oracle "4001b868-ada1-43f4-92e2-27ab0e80c913" as $vesuva { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = battlefield; }
+}
+
+actions {
+  A play $vesuva;
+  checkpoint;
+  A choose for $vesuva choice 0 = $forest;
+}

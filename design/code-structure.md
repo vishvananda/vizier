@@ -24,6 +24,19 @@ authoring binaries. It reuses and reexports the runtime types instead of
 copying them. Source-compilation dependencies must not leak back into
 `vizier-content-magic`.
 
+Oracle lowering has one owner module per Oracle AST type under the
+[lowering reset](oracle-lowering-reset.md#one-owner-per-ast-type). An owner
+emits `ProgramIr` and catalog definitions directly and matches its enum
+exhaustively under `#![forbid(clippy::wildcard_enum_match_arm)]`.
+The whole-ability matcher modules are gone. Unsupported Oracle readings
+return refusals. The remaining `AbilityAst`, `AbilitySpec` and `EffectSpec` builders serve
+structured inputs and shared program construction. Migrate those callers to
+the Oracle AST or direct IR before deleting the builders. The rest of
+[phase 3](oracle-lowering-reset.md#3-retire-the-matcher-pipeline) removes
+`vizier-content-text`. The few pieces of that crate that still have a
+vizier consumer move into the crate that uses them. A game that pins a
+vizier commit takes over what it still needs when it moves its pin.
+
 Base and overlay preparation belongs to `CatalogCompiler` in the compiler
 package. The compliance adapter admits its finished typed catalog through
 `CardPack::from_compiled_catalog` and retains the verified base pack for empty

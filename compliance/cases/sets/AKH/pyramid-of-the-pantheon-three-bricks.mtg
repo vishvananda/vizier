@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AKH.pyramid-of-the-pantheon-three-bricks";
+case = "The second ability with 3 brick counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Pyramid of the Pantheon"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "efc66685-94cf-4d3f-82e0-9967c6ab2e5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"brick": 3}; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+  A activate $card ability printed 2 producing white;
+}

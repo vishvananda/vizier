@@ -23,6 +23,9 @@ impl CardPack {
                 optional: false,
             });
         }
+        if let Some(choice) = crate::game::entry_counter_choice::declaration(self, abilities) {
+            return Some(choice.declaration(riot_instances));
+        }
         if riot_instances > 0 {
             return Some(vizier_content_magic::riot::choice(riot_instances));
         }

@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.NEO.okiba-reckoner-raid-menace-two";
+case = "Two creatures can block Nezumi Road Captain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Okiba Reckoner Raid // Nezumi Road Captain"];
+covers = ["702.111b", "712.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54257132-c67a-4c19-bada-08e7025c2929" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d4; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $e1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $e2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOS.strife-scholar";
+case = "It enters prepared, and Awaken the Ages creates two 2/2 red and white Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Strife Scholar // Awaken the Ages"];
+covers = ["722.3c", "614.12", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {};
+  card oracle "e85c6bd2-db15-4052-88c0-3ae25414f0ca" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+}

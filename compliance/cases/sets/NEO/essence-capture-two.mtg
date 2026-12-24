@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEO.essence-capture-two";
+case = "Essence Capture cannot choose two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Essence Capture"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "0f730bd9-2060-46b1-9208-0ac6562e8b2a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$spell]; target_group 2 = [$mine, $idle]; };
+}

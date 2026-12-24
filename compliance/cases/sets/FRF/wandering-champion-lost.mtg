@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FRF.wandering-champion-lost";
+case = "The second Wandering Champion trigger does nothing when the only red permanent has died before it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Wandering Champion"];
+covers = ["603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54af9e23-459e-470d-9b0e-e91a0fa45c98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54af9e23-459e-470d-9b0e-e91a0fa45c98" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $f1;
+  A pass priority;
+  B cast $bolt targeting $red hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

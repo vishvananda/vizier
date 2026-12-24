@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.pigment-wrangler";
+case = "Striking Palette copies the next instant once with a new target and not the spell after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Pigment Wrangler // Striking Palette"];
+covers = ["722.3a", "603.7a", "707.10", "115.7d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 4 };
+  mana B = {};
+  card oracle "c008d60a-ee06-4411-b8e7-c2df13616105" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A cast $s1 targeting B;
+  A choose for $created_ability_1 choice 0 = $foe;
+  A cast $s2 targeting B;
+}

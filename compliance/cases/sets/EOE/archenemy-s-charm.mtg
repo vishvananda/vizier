@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.EOE.archenemy-s-charm";
+case = "The modes exile a creature and a planeswalker, return a creature card and a planeswalker card, and give your creature two counters and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Archenemy's Charm"];
+covers = ["700.2a", "406.2", "400.3", "122.1a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 12 };
+  mana B = {};
+  card oracle "edcb0248-e7c9-4df9-8dba-982048654fd2" as $kill { owner = A; zone = hand; }
+  card oracle "edcb0248-e7c9-4df9-8dba-982048654fd2" as $walk { owner = A; zone = hand; }
+  card oracle "edcb0248-e7c9-4df9-8dba-982048654fd2" as $back { owner = A; zone = hand; }
+  card oracle "edcb0248-e7c9-4df9-8dba-982048654fd2" as $grow { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gbear { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $gjace { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gthird { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $kill choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+  A cast $walk choosing { mode_group 1 = [mode 1]; target_group 1 = [$walker]; };
+  A cast $back choosing { mode_group 1 = [mode 2]; target_group 1 = [$gbear, $gjace]; };
+  A cast $grow choosing { mode_group 1 = [mode 3]; target_group 1 = [$mine]; };
+  A attack [$mine] at B;
+}

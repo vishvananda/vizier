@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.squee-goblin-nabob";
+case = "Squee returns from the graveyard to the hand in the upkeep of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC"];
+covers = ["113.6b", "603.5", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0ef760f4-bbec-4735-8d60-fc24d973452a" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

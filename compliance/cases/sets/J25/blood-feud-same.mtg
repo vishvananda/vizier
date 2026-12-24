@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.blood-feud-same";
+case = "Blood Feud cannot target the same creature twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Blood Feud"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fc401d42-80fa-4a17-937a-c230e9317543" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $m;
+  A cast $card choosing { target_group 1 = [$g]; target_group 2 = [$g]; };
+}

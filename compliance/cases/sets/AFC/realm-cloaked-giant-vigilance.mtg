@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFC.realm-cloaked-giant-vigilance";
+case = "The Giant attacks without becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Realm-Cloaked Giant // Cast Off"];
+covers = ["702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a1d17244-9c92-4094-9843-d7ee31c85ea4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

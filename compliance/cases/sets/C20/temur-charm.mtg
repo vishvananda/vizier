@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.C20.temur-charm";
+case = "A pumps and fights with one copy, then B pays three to save one Shock and declines for the second one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Temur Charm"];
+covers = ["701.14a", "701.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, blue: 3, red: 3 };
+  mana B = { red: 2, colorless: 6 };
+  card oracle "418bc6c8-972b-4f07-aac0-8d003b9c1b17" as $d1 { owner = A; zone = hand; }
+  card oracle "418bc6c8-972b-4f07-aac0-8d003b9c1b17" as $d2 { owner = A; zone = hand; }
+  card oracle "418bc6c8-972b-4f07-aac0-8d003b9c1b17" as $d3 { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $d1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $d2 hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$s1]; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A cast $d3 hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$s2]; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

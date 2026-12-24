@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.next_spell.protect_ends_with_turn";
+case = "Overmaster does not protect an instant cast on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "next-spell", "persistence:next-spell-protect-ends-with-turn"];
+covers = ["514.2", "611.2a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "acc842a4-26e8-435a-b717-c1043b581ff8" as $overmaster { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $turn_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $overmaster;
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A hold;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B activate $first ability printed 1;
+  B activate $second ability printed 1;
+  B cast $counter targeting $shock hold;
+  B pass priority;
+  A pass priority;
+}

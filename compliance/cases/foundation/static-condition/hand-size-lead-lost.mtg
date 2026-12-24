@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_condition.hand_size_lead_lost";
+case = "Secretkeeper shrinks at once when its controller no longer has more cards in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-condition"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "709a8bf0-bd0b-4ee0-9c06-98b7551447b5" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$keeper] at B;
+  A play $first;
+}

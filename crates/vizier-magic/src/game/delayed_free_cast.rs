@@ -55,6 +55,16 @@ pub(super) fn cast_context(
     .then_some(stack_object)
 }
 
+/// Whether a cast of the card pays no mana cost. An instruction can offer a
+/// card that another player owns to its player (rule 608.2g).
+pub(super) fn waives_mana_cost(engine: &MagicEngine, card: ObjectId, owner: PlayerId) -> bool {
+    use super::resolution_evaluation::draw_cast;
+    cast_context(engine, card, owner).is_some()
+        || (!draw_cast::normal_play(engine)
+            && draw_cast::request_player(engine)
+                .is_some_and(|player| draw_cast::cast_context(engine, card, player).is_some()))
+}
+
 pub(super) fn is_free_cast(engine: &MagicEngine, card: ObjectId) -> bool {
     if super::resolution_evaluation::draw_cast::request_player(engine)
         .is_some_and(|player| cast_context(engine, card, player).is_some())
@@ -126,7 +136,7 @@ pub(super) fn current_candidates(
         .is_some_and(|state| state.location == engine.location(ZoneKind::Exile, None))
         && engine.card_definition(card).is_some_and(|definition| {
             !engine.pack.is_land(definition)
-                && engine.card_casting_restrictions_allow(player, definition)
+                && engine.card_casting_restrictions_allow(player, definition, None)
                 && engine.original_expansion_action_allowed(definition).ok() == Some(true)
                 && cast_has_completion(engine, card, player)
         });

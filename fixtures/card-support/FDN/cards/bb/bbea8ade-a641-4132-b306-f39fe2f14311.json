@@ -7,7 +7,16 @@
     "758"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.FDN.vampire-soulcaller",
+    "set.FDN.vampire-soulcaller-cant-block",
+    "set.FDN.vampire-soulcaller-flying",
+    "set.FDN.vampire-soulcaller-flying-block",
+    "set.FDN.vampire-soulcaller-no-block"
+  ]
 }

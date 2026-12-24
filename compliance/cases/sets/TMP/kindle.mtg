@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.kindle";
+case = "With one Kindle in each graveyard it deals four damage, counting neither itself, a Kindle in hand nor another card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Kindle"];
+covers = ["608.2h", "120.3a", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9397a23b-770a-43fc-8bc2-2c3abb0683c5" as $card { owner = A; zone = hand; }
+  card oracle "9397a23b-770a-43fc-8bc2-2c3abb0683c5" as $mine { owner = A; zone = graveyard; }
+  card oracle "9397a23b-770a-43fc-8bc2-2c3abb0683c5" as $theirs { owner = B; zone = graveyard; }
+  card oracle "9397a23b-770a-43fc-8bc2-2c3abb0683c5" as $held { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+}

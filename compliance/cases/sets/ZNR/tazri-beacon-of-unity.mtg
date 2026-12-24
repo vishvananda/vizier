@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ZNR.tazri-beacon-of-unity";
+case = "Tazri costs two less with a party of Cleric and Rogue, then takes two party cards from the top six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Tazri, Beacon of Unity"];
+covers = ["601.2f", "700.8", "602.2b", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2, blue: 2, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "ce703e1d-b7b2-4b8b-a12c-714fc152d0a5" as $card { owner = A; zone = hand; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $nonparty { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $seventh; card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz; card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rog; card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $war; card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $libbear; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $libplains; card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cle; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$cle, $wiz];
+  A cast $mists;
+}

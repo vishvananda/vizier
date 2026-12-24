@@ -5,8 +5,16 @@
   "collector_numbers": [
     "245"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MOC.workshop-elders",
+    "set.MOC.workshop-elders-decline",
+    "set.MOC.workshop-elders-flyblock",
+    "set.MOC.workshop-elders-opponent"
+  ]
 }

@@ -15,50 +15,83 @@ use crate::{
     TextWordDomain, UntapRestrictionSubject,
 };
 impl AbilitySpec {
-    pub(crate) fn changes_text_words(&self, domain: TextWordDomain) -> bool {
-        self.effects
-            .iter()
-            .chain(
-                self.mode_choice
-                    .iter()
-                    .flat_map(|choice| choice.modes.iter().flat_map(|mode| &mode.effects)),
-            )
-            .any(|effect| matches!(effect, EffectSpec::ChangeTextWords(value) if *value == domain))
+    /// The cost parts that the ability and its resolution payment name.
+    fn paid_costs(&self) -> impl Iterator<Item = &crate::AdditionalCostSpec> {
+        self.additional_costs.iter().chain(
+            self.resolution_payment
+                .iter()
+                .flat_map(|payment| payment.cost.parts()),
+        )
     }
-    pub(crate) fn referenced_permanent_types(&self) -> impl Iterator<Item = PermanentType> + '_ {
+
+    fn object_choices(&self) -> impl Iterator<Item = &crate::ResolutionObjectChoiceSpec> {
+        self.resolution_object_choice
+            .iter()
+            .chain(self.mode_choice.iter().flat_map(|choice| {
+                choice
+                    .extension
+                    .object_choices
+                    .iter()
+                    .filter_map(Option::as_deref)
+            }))
+    }
+    fn mana_restriction_specs(&self) -> impl Iterator<Item = crate::ManaSpendRestrictionSpec> + '_ {
         self.activation
             .iter()
             .flat_map(|activation| &activation.mana_spend_restrictions)
-            .filter_map(|restriction| match restriction {
-                crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(permanent_type)
-                | crate::ManaSpendRestrictionSpec::CastSpellWithPermanentTypeOrNonSpellCosts(permanent_type)
-                | crate::ManaSpendRestrictionSpec::ActivateAbilityOfPermanentType(permanent_type) => {
-                    Some(*permanent_type)
+            .chain(&self.resolution_mana_spend_restrictions)
+            .copied()
+    }
+
+    /// The qualities of predicate terms and riders, each with the card type
+    /// that a rider conjoins.
+    fn mana_qualities(
+        &self,
+    ) -> impl Iterator<Item = (crate::ManaSpendQualitySpec, Option<crate::RegionCardType>)> + '_
+    {
+        self.mana_restriction_specs()
+            .filter_map(|restriction| {
+                if let crate::ManaSpendRestrictionSpec::Predicate(predicate) = restriction {
+                    Some(predicate)
+                } else {
+                    None
                 }
-                crate::ManaSpendRestrictionSpec::PayCumulativeUpkeep
-                | crate::ManaSpendRestrictionSpec::CastEquipmentOrActivateEquip
-                | crate::ManaSpendRestrictionSpec::NotForGenericCosts
-                | crate::ManaSpendRestrictionSpec::CastAnySpell
-                | crate::ManaSpendRestrictionSpec::ActivateAbility => None,
             })
-            .chain(
-                self.resolution_mana_spend_restrictions.iter().filter_map(
-                    |restriction| match restriction {
-                        crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(
-                            permanent_type,
-                        )
-                        | crate::ManaSpendRestrictionSpec::CastSpellWithPermanentTypeOrNonSpellCosts(permanent_type)
-                        | crate::ManaSpendRestrictionSpec::ActivateAbilityOfPermanentType(
-                            permanent_type,
-                        ) => Some(*permanent_type),
-                        crate::ManaSpendRestrictionSpec::PayCumulativeUpkeep
-                | crate::ManaSpendRestrictionSpec::CastEquipmentOrActivateEquip
-                | crate::ManaSpendRestrictionSpec::NotForGenericCosts
-                | crate::ManaSpendRestrictionSpec::CastAnySpell
-                | crate::ManaSpendRestrictionSpec::ActivateAbility => None,
-                    },
-                ),
-            )
+            .flat_map(|predicate| {
+                let terms = predicate.terms.into_iter().flatten().filter_map(|term| {
+                    if let crate::ManaSpendAtom::Quality(quality) = term.atom {
+                        Some((quality, None))
+                    } else {
+                        None
+                    }
+                });
+                let riders = predicate
+                    .riders
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|rider| rider.spell)
+                    .map(|spell| (spell.quality, spell.card_type));
+                terms.chain(riders)
+            })
+    }
+
+    fn mana_restriction_types(&self) -> impl Iterator<Item = crate::RegionCardType> + '_ {
+        self.mana_qualities().flat_map(|(quality, card_type)| {
+            let quality = if let crate::ManaSpendQualitySpec::CardType(kind) = quality {
+                Some(kind)
+            } else {
+                None
+            };
+            [quality, card_type].into_iter().flatten()
+        })
+    }
+
+    pub(crate) fn referenced_permanent_types(&self) -> impl Iterator<Item = PermanentType> + '_ {
+        self.mana_restriction_types()
+            .filter_map(|kind| match kind {
+                crate::RegionCardType::Permanent(permanent) => Some(permanent),
+                crate::RegionCardType::Instant | crate::RegionCardType::Sorcery | crate::RegionCardType::Battle => None,
+            })
             .chain(
                 self.targets
                     .iter()
@@ -66,8 +99,7 @@ impl AbilitySpec {
             )
             .chain(self.trigger.iter().flat_map(|trigger| {
                 trigger
-                    .object_filter
-                    .iter()
+                    .event_filters()
                     .flat_map(TargetSpecPredicate::permanent_types)
                     .chain(trigger.intervening_condition.iter().flat_map(
                         |condition| match condition {
@@ -88,7 +120,9 @@ impl AbilitySpec {
                             | crate::TriggerConditionSpec::DepartedObjectHadCounters
                             | crate::TriggerConditionSpec::EnteringCreatureGreaterPowerOrToughness
                             | crate::TriggerConditionSpec::SourceWasCast
+                            | crate::TriggerConditionSpec::CastFact(_)
                             | crate::TriggerConditionSpec::SourceWasEvoked
+                            | crate::TriggerConditionSpec::SourceImpending
                             | crate::TriggerConditionSpec::SourceWasWebSlung
                             | crate::TriggerConditionSpec::SourceSpectaclePaid
                             | crate::TriggerConditionSpec::SourceProwlPaid
@@ -127,8 +161,11 @@ impl AbilitySpec {
                             selection.permanent_types.clone()
                         }
                         ResolutionPaymentCostSpec::Fixed(_)
+                        | ResolutionPaymentCostSpec::MoveSelectedCards { .. }
+| ResolutionPaymentCostSpec::CostList { .. }
                         | ResolutionPaymentCostSpec::FixedReflexive { .. }
                         | ResolutionPaymentCostSpec::AnyAmount
+                        | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
@@ -136,6 +173,7 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
                         | ResolutionPaymentCostSpec::DiscardCards { .. }
                         | ResolutionPaymentCostSpec::MillCards { .. }
+                        | ResolutionPaymentCostSpec::FixedPlayerCounters { .. }
                         | ResolutionPaymentCostSpec::Life { .. }
                         | ResolutionPaymentCostSpec::SourceCounters { .. }
                         | ResolutionPaymentCostSpec::PlayerCounters { .. }
@@ -149,8 +187,7 @@ impl AbilitySpec {
                     .flat_map(|sacrifice| sacrifice.predicate.permanent_types()),
             )
             .chain(
-                self.resolution_object_choice
-                    .iter()
+                self.object_choices()
                     .flat_map(|choice| choice.predicate.permanent_types()),
             )
             .chain(self.effects.iter().flat_map(EffectSpec::permanent_types))
@@ -174,17 +211,28 @@ impl AbilitySpec {
                 })
             }))
             .chain(self.mode_choice.iter().filter(|choice| choice.extension.awaken.is_some()).flat_map(|_| [PermanentType::Land, PermanentType::Creature]))
-            .chain(self.additional_costs.iter().chain(self.mode_choice.iter().flat_map(|choice| [choice.extension.entwine.as_ref(), choice.extension.escalate.as_ref()].into_iter().flatten()).flat_map(|cost| &cost.additional_costs)).flat_map(costs::permanent_types))
+            .chain(self.paid_costs().chain(self.mode_choice.iter().flat_map(|choice| choice.extension.optional_costs()).flat_map(|cost| &cost.additional_costs)).flat_map(costs::permanent_types))
     }
 
-    pub(crate) fn referenced_card_type_names(&self) -> impl Iterator<Item = &str> {
-        self.targets
-            .iter()
-            .flat_map(|target| target.predicate.card_type_names())
+    pub(crate) fn referenced_card_type_names<'a>(&'a self) -> impl Iterator<Item = &'a str> {
+        self.mana_restriction_types()
+            .filter(|kind| !matches!(kind, crate::RegionCardType::Permanent(_)))
+            .map(|kind| -> &'a str { kind.oracle_name() })
+            .chain(self.effects.iter().flat_map(|effect| {
+                let types = match effect {
+                    EffectSpec::Conditional { condition, .. } => condition.graveyard_card_types(),
+                    _ => &[],
+                };
+                types.iter().map(|ty| ty.oracle_name())
+            }))
+            .chain(
+                self.targets
+                    .iter()
+                    .flat_map(|target| target.predicate.card_type_names()),
+            )
             .chain(self.trigger.iter().flat_map(|trigger| {
                 trigger
-                    .object_filter
-                    .iter()
+                    .event_filters()
                     .flat_map(TargetSpecPredicate::card_type_names)
             }))
             .chain(
@@ -193,8 +241,7 @@ impl AbilitySpec {
                     .flat_map(|sacrifice| sacrifice.predicate.card_type_names()),
             )
             .chain(
-                self.resolution_object_choice
-                    .iter()
+                self.object_choices()
                     .flat_map(|choice| choice.predicate.card_type_names()),
             )
             .chain(self.mode_choice.iter().flat_map(|choice| {
@@ -204,6 +251,7 @@ impl AbilitySpec {
                         .flat_map(|target| target.predicate.card_type_names())
                 })
             }))
+            .chain(self.paid_costs().flat_map(paid_card_type_names))
     }
 
     pub(crate) fn referenced_card_names(&self) -> impl Iterator<Item = &str> {
@@ -261,18 +309,14 @@ impl AbilitySpec {
             .chain(
                 self.trigger
                     .iter()
-                    .flat_map(|trigger| trigger.object_filter.iter()),
+                    .flat_map(crate::TriggerSpec::event_filters),
             )
             .chain(
                 self.resolution_sacrifice
                     .iter()
                     .map(|sacrifice| &sacrifice.predicate),
             )
-            .chain(
-                self.resolution_object_choice
-                    .iter()
-                    .map(|choice| &choice.predicate),
-            )
+            .chain(self.object_choices().map(|choice| &choice.predicate))
             .flat_map(TargetSpecPredicate::subtypes)
             .chain(
                 self.trigger
@@ -297,11 +341,14 @@ impl AbilitySpec {
                     .filter_map(|payment| match &payment.cost {
                         ResolutionPaymentCostSpec::PerSelectedPermanent { selection, .. }
                         | ResolutionPaymentCostSpec::MoveSelectedPermanents { selection, .. } => {
-                            Some(selection.required_subtypes.as_slice())
+                            Some(selection)
                         }
                         ResolutionPaymentCostSpec::Fixed(_)
+                        | ResolutionPaymentCostSpec::MoveSelectedCards { .. }
+                        | ResolutionPaymentCostSpec::CostList { .. }
                         | ResolutionPaymentCostSpec::FixedReflexive { .. }
                         | ResolutionPaymentCostSpec::AnyAmount
+                        | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
@@ -309,13 +356,14 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
                         | ResolutionPaymentCostSpec::DiscardCards { .. }
                         | ResolutionPaymentCostSpec::MillCards { .. }
+                        | ResolutionPaymentCostSpec::FixedPlayerCounters { .. }
                         | ResolutionPaymentCostSpec::Life { .. }
                         | ResolutionPaymentCostSpec::SourceCounters { .. }
                         | ResolutionPaymentCostSpec::PlayerCounters { .. }
                         | ResolutionPaymentCostSpec::CollectEvidence { .. }
                         | ResolutionPaymentCostSpec::AnteTopCardOfLibrary => None,
                     })
-                    .flat_map(|subtypes| subtypes.iter().map(String::as_str)),
+                    .flat_map(crate::ability_spec::ResolutionPermanentSelectionSpec::subtypes),
             )
             .chain(
                 self.mode_choice
@@ -328,15 +376,13 @@ impl AbilitySpec {
                 match &payment.cost {
                     ResolutionPaymentCostSpec::PerSelectedPermanent { selection, .. }
                     | ResolutionPaymentCostSpec::MoveSelectedPermanents { selection, .. } => {
-                        selection
-                            .required_subtypes
-                            .iter()
-                            .map(String::as_str)
-                            .collect()
+                        selection.subtypes().collect()
                     }
-                    ResolutionPaymentCostSpec::Fixed(_)
+                    ResolutionPaymentCostSpec::CostList { .. }
+                    | ResolutionPaymentCostSpec::Fixed(_)
                     | ResolutionPaymentCostSpec::FixedReflexive { .. }
                     | ResolutionPaymentCostSpec::AnyAmount
+                    | ResolutionPaymentCostSpec::AnyLife { .. }
                     | ResolutionPaymentCostSpec::DynamicGeneric(_)
                     | ResolutionPaymentCostSpec::PerSourceCounter { .. }
                     | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
@@ -344,11 +390,16 @@ impl AbilitySpec {
                     | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
                     | ResolutionPaymentCostSpec::DiscardCards { .. }
                     | ResolutionPaymentCostSpec::MillCards { .. }
+                    | ResolutionPaymentCostSpec::FixedPlayerCounters { .. }
                     | ResolutionPaymentCostSpec::Life { .. }
                     | ResolutionPaymentCostSpec::PlayerCounters { .. }
                     | ResolutionPaymentCostSpec::CollectEvidence { .. }
                     | ResolutionPaymentCostSpec::AnteTopCardOfLibrary
                     | ResolutionPaymentCostSpec::SourceCounters { .. } => Vec::new(),
+                    ResolutionPaymentCostSpec::MoveSelectedCards { object, .. } => object
+                        .iter()
+                        .flat_map(crate::ability_spec::SelectionPredicateSpec::subtypes)
+                        .collect(),
                 }
             }))
             .chain(
@@ -365,19 +416,11 @@ impl AbilitySpec {
                     }),
             )
             .chain(
-                self.additional_costs
-                    .iter()
+                self.paid_costs()
                     .chain(
                         self.mode_choice
                             .iter()
-                            .flat_map(|choice| {
-                                [
-                                    choice.extension.entwine.as_ref(),
-                                    choice.extension.escalate.as_ref(),
-                                ]
-                                .into_iter()
-                                .flatten()
-                            })
+                            .flat_map(|choice| choice.extension.optional_costs())
                             .flat_map(|cost| &cost.additional_costs),
                     )
                     .filter_map(costs::token_subtype),
@@ -391,23 +434,22 @@ impl AbilitySpec {
                 })
             }))
             .chain(
-                self.additional_costs
-                    .iter()
+                self.paid_costs()
                     .chain(
                         self.mode_choice
                             .iter()
-                            .flat_map(|choice| {
-                                [
-                                    choice.extension.entwine.as_ref(),
-                                    choice.extension.escalate.as_ref(),
-                                ]
-                                .into_iter()
-                                .flatten()
-                            })
+                            .flat_map(|choice| choice.extension.optional_costs())
                             .flat_map(|cost| &cost.additional_costs),
                     )
                     .flat_map(costs::subtypes),
             )
+            .chain(self.mana_qualities().filter_map(|(quality, _)| {
+                if let crate::ManaSpendQualitySpec::Subtype(name) = quality {
+                    Some(name)
+                } else {
+                    None
+                }
+            }))
     }
 
     pub(crate) fn referenced_supertypes(&self) -> impl Iterator<Item = &str> {
@@ -417,19 +459,22 @@ impl AbilitySpec {
             .chain(
                 self.trigger
                     .iter()
-                    .flat_map(|trigger| trigger.object_filter.iter()),
+                    .flat_map(crate::TriggerSpec::event_filters),
             )
             .chain(
                 self.resolution_sacrifice
                     .iter()
                     .map(|sacrifice| &sacrifice.predicate),
             )
-            .chain(
-                self.resolution_object_choice
-                    .iter()
-                    .map(|choice| &choice.predicate),
-            )
+            .chain(self.object_choices().map(|choice| &choice.predicate))
             .flat_map(TargetSpecPredicate::supertypes)
+            .chain(self.mana_qualities().filter_map(|(quality, _)| {
+                if let crate::ManaSpendQualitySpec::Supertype(kind) = quality {
+                    Some(kind.oracle_name())
+                } else {
+                    None
+                }
+            }))
             .chain(self.mode_choice.iter().flat_map(|choice| {
                 choice.modes.iter().flat_map(|mode| {
                     mode.targets
@@ -438,19 +483,11 @@ impl AbilitySpec {
                 })
             }))
             .chain(
-                self.additional_costs
-                    .iter()
+                self.paid_costs()
                     .chain(
                         self.mode_choice
                             .iter()
-                            .flat_map(|choice| {
-                                [
-                                    choice.extension.entwine.as_ref(),
-                                    choice.extension.escalate.as_ref(),
-                                ]
-                                .into_iter()
-                                .flatten()
-                            })
+                            .flat_map(|choice| choice.extension.optional_costs())
                             .flat_map(|cost| &cost.additional_costs),
                     )
                     .flat_map(costs::supertypes),
@@ -473,8 +510,7 @@ impl AbilitySpec {
             .flat_map(|target| target.predicate.keywords())
             .chain(self.trigger.iter().flat_map(|trigger| {
                 trigger
-                    .object_filter
-                    .iter()
+                    .event_filters()
                     .flat_map(TargetSpecPredicate::keywords)
             }))
             .chain(
@@ -483,8 +519,7 @@ impl AbilitySpec {
                     .flat_map(|sacrifice| sacrifice.predicate.keywords()),
             )
             .chain(
-                self.resolution_object_choice
-                    .iter()
+                self.object_choices()
                     .flat_map(|choice| choice.predicate.keywords()),
             )
             .chain(
@@ -496,8 +531,11 @@ impl AbilitySpec {
                             selection.excluded_keywords.clone()
                         }
                         ResolutionPaymentCostSpec::Fixed(_)
+                        | ResolutionPaymentCostSpec::MoveSelectedCards { .. }
+| ResolutionPaymentCostSpec::CostList { .. }
                         | ResolutionPaymentCostSpec::FixedReflexive { .. }
                         | ResolutionPaymentCostSpec::AnyAmount
+                        | ResolutionPaymentCostSpec::AnyLife { .. }
                         | ResolutionPaymentCostSpec::DynamicGeneric(_)
                         | ResolutionPaymentCostSpec::PerSourceCounter { .. }
                         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
@@ -505,6 +543,7 @@ impl AbilitySpec {
                         | ResolutionPaymentCostSpec::PerSourceCounterAndLife { .. }
                         | ResolutionPaymentCostSpec::DiscardCards { .. }
                         | ResolutionPaymentCostSpec::MillCards { .. }
+                        | ResolutionPaymentCostSpec::FixedPlayerCounters { .. }
                         | ResolutionPaymentCostSpec::Life { .. }
                         | ResolutionPaymentCostSpec::PlayerCounters { .. }
                         | ResolutionPaymentCostSpec::CollectEvidence { .. }
@@ -534,12 +573,11 @@ impl AbilitySpec {
                 })
             }))
             .chain(
-                self.additional_costs
-                    .iter()
+                self.paid_costs()
                     .chain(
                         self.mode_choice
                             .iter()
-                            .flat_map(|choice| [choice.extension.entwine.as_ref(), choice.extension.escalate.as_ref()].into_iter().flatten())
+                            .flat_map(|choice| choice.extension.optional_costs())
                             .flat_map(|cost| &cost.additional_costs),
                     )
                     .flat_map(costs::keywords),
@@ -566,7 +604,9 @@ impl AbilitySpec {
                             | crate::TriggerConditionSpec::DepartedObjectHadCounters
                             | crate::TriggerConditionSpec::EnteringCreatureGreaterPowerOrToughness
                             | crate::TriggerConditionSpec::SourceWasCast
+                            | crate::TriggerConditionSpec::CastFact(_)
                             | crate::TriggerConditionSpec::SourceWasEvoked
+                            | crate::TriggerConditionSpec::SourceImpending
                             | crate::TriggerConditionSpec::SourceWasWebSlung
                             | crate::TriggerConditionSpec::SourceSpectaclePaid
                             | crate::TriggerConditionSpec::SourceProwlPaid
@@ -616,6 +656,11 @@ impl AbilitySpec {
                     .flat_map(|choice| choice.modes.iter().flat_map(|mode| mode.effects.iter())),
             )
             .flat_map(EffectSpec::tokens)
+            .chain(
+                self.mode_choice
+                    .iter()
+                    .flat_map(|choice| choice.extension.tokens.iter().flatten()),
+            )
     }
 }
 
@@ -639,8 +684,7 @@ impl EffectSpec {
             EffectSpec::Primitive(crate::EffectPrimitive::AssignDesignation { designation: crate::ObjectDesignation::Suspected, .. } | crate::EffectPrimitive::RemoveDesignation { designation: crate::ObjectDesignation::Suspected, .. }) => vec![GrantedKeyword::Menace],
             EffectSpec::ChangeSourceCounters { counter, .. }
             | EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters { counter: Some(counter), .. }) => {
-                GrantedKeyword::COUNTERS.iter().find_map(|(kind, keyword)|
-                    (kind == counter).then_some(*keyword)).into_iter().collect()
+                GrantedKeyword::from_counter(*counter).into_iter().collect()
             }
             EffectSpec::StaticUntapRestriction(
                 UntapRestrictionSubject::CreatureWithoutKeyword { keyword }
@@ -668,6 +712,7 @@ impl EffectSpec {
                     | crate::StaticPermanentEffect::ControlByMonarch
                     | crate::StaticPermanentEffect::RequireAttackEachCombatIfAble
                     | crate::StaticPermanentEffect::RestrictAttackOfSourceController
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers
                     | crate::StaticPermanentEffect::RemoveAllAbilities
                     | crate::StaticPermanentEffect::SetCardName(_)
                     | crate::StaticPermanentEffect::SetColors(_)
@@ -690,8 +735,12 @@ impl EffectSpec {
                     | crate::StaticPermanentEffect::RestrictTargetingUnlessAttackedOrBlocked
                     | crate::StaticPermanentEffect::RestrictBlockUnlessControllerPays { .. }
                     | crate::StaticPermanentEffect::RestrictAttackUnlessControllerPays { .. }
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid { .. }
                     | crate::StaticPermanentEffect::RestrictTargetingByColor { .. }
                     | crate::StaticPermanentEffect::SetBasePowerToughness { .. }
+                    | crate::StaticPermanentEffect::SetBasePower(_)
+                    | crate::StaticPermanentEffect::SourceChosenSubtype { .. }
+                    | crate::StaticPermanentEffect::SetBaseToughness(_)
                     | crate::StaticPermanentEffect::ModifyPowerToughness { .. }
                                         | crate::StaticPermanentEffect::ModifyPowerToughnessSnowLands
                     | crate::StaticPermanentEffect::RestrictAttackersToAlone
@@ -778,9 +827,22 @@ impl EffectSpec {
 }
 
 impl TargetSpecPredicate {
+    /// The predicate of each target, without what the group states about
+    /// the targets together. Each name that a catalog resolves is inside it.
+    fn individual(&self) -> &Self {
+        let mut predicate = self;
+        while let Self::SameController(inner)
+        | Self::SameOwner(inner)
+        | Self::Related { inner, .. }
+        | Self::UpToCount { inner, .. } = predicate
+        {
+            predicate = inner;
+        }
+        predicate
+    }
+
     fn excluded_targeting_source_name(&self) -> Option<&str> {
-        match self {
-            Self::SameController(inner) => inner.excluded_targeting_source_name(),
+        match self.individual() {
             Self::SpellCharacteristics {
                 excluding_abilities_from_other_sources: Some((_, name)),
                 ..
@@ -790,7 +852,7 @@ impl TargetSpecPredicate {
     }
 
     fn permanent_types(&self) -> Vec<PermanentType> {
-        match self {
+        match self.individual() {
             Self::FaceDownCreature | Self::NonCommanderCreature => vec![PermanentType::Creature],
             Self::ActivatedAbilityFromSourceTypes(types)
             | Self::OpponentPermanentTypes(types)
@@ -799,6 +861,7 @@ impl TargetSpecPredicate {
             | Self::PermanentTypesOtherThanTarget {
                 card_types: types, ..
             }
+            | Self::PermanentTypesOtherThanAttachedObject(types)
             | Self::SourceControllerPermanentTypes(types)
             | Self::SourceControllerZoneCards {
                 card_types: types, ..
@@ -871,7 +934,7 @@ impl TargetSpecPredicate {
     }
 
     fn card_type_names(&self) -> Vec<&str> {
-        match self {
+        match self.individual() {
             Self::ZonePermanentCards { .. } => {
                 vizier_content_magic::MAGIC_PERMANENT_CARD_TYPES.to_vec()
             }
@@ -886,14 +949,46 @@ impl TargetSpecPredicate {
             | Self::SpellCardTypesTargetingSourceControllerPermanent { card_types, .. } => {
                 card_types.iter().map(String::as_str).collect()
             }
+            // The catalog resolves these names, so the pack must declare them.
+            Self::StackObject {
+                spell_types,
+                source_types,
+                ..
+            } => spell_types
+                .iter()
+                .chain(source_types)
+                .map(String::as_str)
+                .collect(),
             _ => Vec::new(),
         }
     }
 
     fn subtypes(&self) -> Vec<&str> {
-        match self {
+        match self.individual() {
             Self::PermanentSubtype(subtype) | Self::PermanentWithoutSubtype(subtype) => {
                 vec![subtype]
+            }
+            Self::StackObject {
+                matching: Some(matching),
+                ..
+            } => matching.subtypes().collect(),
+            Self::ObjectMatching { inputs, .. } | Self::SpellOrPermanentMatching { inputs, .. } => {
+                inputs
+                    .iter()
+                    .filter_map(|input| match input {
+                        crate::TargetSpecPredicateInput::Subtype(subtype) => Some(subtype.as_str()),
+                        crate::TargetSpecPredicateInput::Controller
+                        | crate::TargetSpecPredicateInput::Source
+                        | crate::TargetSpecPredicateInput::ChosenX
+                        | crate::TargetSpecPredicateInput::Counted(_)
+                        | crate::TargetSpecPredicateInput::EventPlayer
+                        | crate::TargetSpecPredicateInput::SourceSuccessor
+                        | crate::TargetSpecPredicateInput::DefendingPlayer
+                        | crate::TargetSpecPredicateInput::ActivePlayer
+                        | crate::TargetSpecPredicateInput::EventObject(_)
+                        | crate::TargetSpecPredicateInput::EventAmount => None,
+                    })
+                    .collect()
             }
             Self::SpellSubtypes(subtypes)
             | Self::PermanentSubtypes(subtypes)
@@ -942,7 +1037,7 @@ impl TargetSpecPredicate {
     }
 
     fn supertypes(&self) -> Vec<&str> {
-        match self {
+        match self.individual() {
             Self::PermanentCharacteristics {
                 required_supertypes,
                 excluded_supertypes,
@@ -961,7 +1056,7 @@ impl TargetSpecPredicate {
     }
 
     fn keywords(&self) -> Vec<GrantedKeyword> {
-        match self {
+        match self.individual() {
             Self::PermanentCharacteristics {
                 required_keywords,
                 excluded_keywords,
@@ -980,6 +1075,39 @@ impl TargetSpecPredicate {
 }
 
 impl EffectSpec {
+    /// The permanents that a continuous effect describes. The catalog and the
+    /// registries read the same description.
+    pub(crate) fn static_selector(&self) -> Option<&crate::StaticPermanentSelector> {
+        match self {
+            Self::StaticPowerToughness { selector, .. }
+            | Self::Primitive(
+                crate::EffectPrimitive::ScaleCharacteristics { selector, .. }
+                | crate::EffectPrimitive::ScaleCharacteristicsByCounters { selector, .. },
+            )
+            | Self::DistinctLandTypePowerToughness { selector, .. }
+            | Self::StaticGrantAbility { selector, .. }
+            | Self::StaticControl { selector }
+            | Self::StaticBasicLandType { selector, .. }
+            | Self::BasicLandManaReplacement { selector, .. }
+            | Self::StaticAttachedChosenBasicLandType { selector }
+            | Self::StaticAnimateBasicLand { selector, .. }
+            | Self::StaticAnimateNoncreatureArtifactManaValue { selector, .. }
+            | Self::StaticRemoveAllAbilities { selector, .. }
+            | Self::StaticSelectedPermanentEffects { selector, .. }
+            | Self::StaticAttachedProtectionFromColor { selector, .. }
+            | Self::StaticAttachedBlockableOnlyByWalls { selector }
+            | Self::StaticAttachedMustBeBlockedByAllAble { selector, .. }
+            | Self::CanAttackAsThoughNoDefenderUntilEndOfTurn {
+                selector: Some(selector),
+            }
+            | Self::StaticAttachedCanAttackAsThoughHaste { selector, .. }
+            | Self::StaticAttachedPowerToughnessHalfControllerBasicLands { selector, .. } => {
+                Some(selector)
+            }
+            _ => None,
+        }
+    }
+
     fn supertypes(&self) -> Vec<&str> {
         let mut supertypes = Vec::new();
         crate::effect_structure::walk_effects(self, &mut |effect| match effect {
@@ -990,14 +1118,6 @@ impl EffectSpec {
             }) => {
                 supertypes.extend(selector.supertype.map(crate::Supertype::oracle_name));
                 supertypes.extend(count.supertype.map(crate::Supertype::oracle_name));
-            }
-            Self::StaticPowerToughness { selector, .. }
-            | Self::Primitive(crate::EffectPrimitive::ScaleCharacteristicsByCounters {
-                selector,
-                ..
-            })
-            | Self::StaticAnimateBasicLand { selector, .. } => {
-                supertypes.extend(selector.supertype.map(crate::Supertype::oracle_name));
             }
             Self::StaticSelectedPermanentEffects { selector, effects } => {
                 supertypes.extend(supertype_references::selected(selector, effects));
@@ -1014,7 +1134,12 @@ impl EffectSpec {
                     supertypes.push("Snow");
                 }
             }
-            _ => {}
+            _ => {
+                let selected = effect
+                    .static_selector()
+                    .and_then(|selector| selector.supertype);
+                supertypes.extend(selected.map(crate::Supertype::oracle_name));
+            }
         });
         supertypes
     }
@@ -1033,8 +1158,6 @@ impl EffectSpec {
             | Self::Primitive(crate::EffectPrimitive::MoveSource(crate::SourceMovement {
                 followup: Some(crate::SourceMovementFollowup::AttachOrBecomeNonAura { .. }), ..
             })) => vec![PermanentType::Enchantment],
-            Self::EntersAsCopy { permanent_type, add_card_type, .. } =>
-                std::iter::once(*permanent_type).chain(*add_card_type).collect(),
             Self::Earthbend { .. } => vec![PermanentType::Land, PermanentType::Creature],
             Self::PublicObjectChoice { selection, .. } => selection.filters.iter().filter_map(|filter| {
                 use vizier_content_magic::public_object_selection::Filter;
@@ -1076,7 +1199,8 @@ impl EffectSpec {
             ) => {
                 permanent_types.clone()
             }
-            Self::ObjectSetZoneChange {
+            Self::EntersAsCopy { permanent_type, .. }
+            | Self::ObjectSetZoneChange {
                 selection: crate::ObjectSetZoneChangeSelection::DamageDeathArrivalsThisTurn {
                     permanent_type, ..
                 },
@@ -1159,6 +1283,7 @@ impl EffectSpec {
                     | crate::StaticPermanentEffect::GrantKeyword(_)
                     | crate::StaticPermanentEffect::RequireAttackEachCombatIfAble
                     | crate::StaticPermanentEffect::RestrictAttackOfSourceController
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers
                     | crate::StaticPermanentEffect::SetCardName(_)
                     | crate::StaticPermanentEffect::SetColors(_)
                     | crate::StaticPermanentEffect::AddColor(_)
@@ -1176,8 +1301,12 @@ impl EffectSpec {
                     | crate::StaticPermanentEffect::RestrictTargetingUnlessAttackedOrBlocked
                     | crate::StaticPermanentEffect::RestrictBlockUnlessControllerPays { .. }
                     | crate::StaticPermanentEffect::RestrictAttackUnlessControllerPays { .. }
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid { .. }
                     | crate::StaticPermanentEffect::RestrictAttackUnlessControllerSacrificesBasicLands { .. }
                     | crate::StaticPermanentEffect::SetBasePowerToughness { .. }
+                    | crate::StaticPermanentEffect::SetBasePower(_)
+                    | crate::StaticPermanentEffect::SourceChosenSubtype { .. }
+                    | crate::StaticPermanentEffect::SetBaseToughness(_)
                     | crate::StaticPermanentEffect::ModifyPowerToughness { .. }
                     | crate::StaticPermanentEffect::ModifyPowerToughnessSnowLands
                     | crate::StaticPermanentEffect::RestrictAttackersToAlone
@@ -1314,14 +1443,6 @@ impl EffectSpec {
             Self::TargetPumpThenOptionalEquipment { subtype, .. } => {
                 return EitherSubtypeIter::Many(vec![subtype.as_str(), "Equipment"].into_iter());
             }
-            Self::EntersWithCounters {
-                count:
-                    crate::EntryCounterAmount::Counted {
-                        count: crate::EntryCounterCountSpec::Subtype(subtype),
-                        ..
-                    },
-                ..
-            } => return EitherSubtypeIter::One(Some(subtype)),
             Self::DestroyAll {
                 selector: PermanentSelector::BasicLandTypes(subtypes),
                 ..
@@ -1524,11 +1645,24 @@ impl EffectSpec {
             }
             _ => return EitherSubtypeIter::Empty,
         };
-        EitherSubtypeIter::Named(selector.subtypes.iter())
+        // A predicate of a selector can name a type that no printed card
+        // of the release has, as "historic" names Saga.
+        let mut named = selector
+            .subtypes
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        named.extend(
+            selector
+                .predicate
+                .iter()
+                .flat_map(|predicate| predicate.subtypes()),
+        );
+        EitherSubtypeIter::Many(named.into_iter())
     }
 }
 
-fn condition_subtypes(condition: &crate::EffectCondition) -> Vec<&str> {
+pub(crate) fn condition_subtypes(condition: &crate::EffectCondition) -> Vec<&str> {
     let mut subtypes = Vec::new();
     subtypes.extend(condition.referenced_subtype());
     if let Some(selector) = condition.object_set() {
@@ -1568,7 +1702,134 @@ fn object_set_subtypes<'a>(
 
 include!("ability_characteristic_references.rs");
 
-fn condition_permanent_types(condition: &crate::EffectCondition) -> Vec<PermanentType> {
+impl crate::CompiledAbility {
+    /// Node-defined characteristics retain their vocabulary in their typed program.
+    pub(crate) fn node_characteristic_vocabulary(
+        &self,
+    ) -> (Vec<PermanentType>, Vec<String>, Vec<&'static str>) {
+        if !self.spec.effects.is_empty() {
+            return (Vec::new(), Vec::new(), Vec::new());
+        }
+        if vizier_content_magic::licid::decode_resolution(&self.program).is_some() {
+            return (
+                vec![PermanentType::Enchantment],
+                vec!["Aura".to_owned()],
+                Vec::new(),
+            );
+        }
+        if let Ok(
+            crate::StaticRestriction::LandwalkSubtype { subtype }
+            | crate::StaticRestriction::DamageInterception {
+                source: crate::StaticDamageSource::Subtype(subtype),
+                ..
+            },
+        ) = crate::decode_static_restriction(&self.program)
+        {
+            return (vec![PermanentType::Land], vec![subtype], Vec::new());
+        }
+        if let Ok(
+            crate::StaticOperation::SetBasicLandType(land)
+            | crate::StaticOperation::SetNonbasicLandType(land),
+        ) = crate::decode_static_operation(&self.program)
+        {
+            return (
+                vec![PermanentType::Land],
+                vec![land.oracle_name().to_owned()],
+                Vec::new(),
+            );
+        }
+        if !self.spec.active_zones.contains(&crate::AbilityZone::Any) {
+            // A static ability or a resolving spell can introduce a type
+            // absent from every printed face, including in just one mode.
+            let mut types = Vec::new();
+            let mut subtypes = Vec::new();
+            for program in std::iter::once(&self.program)
+                .chain(&self.continuous_programs)
+                .chain(self.modes.iter().flat_map(|mode| &mode.continuous_programs))
+            {
+                let Ok(operations) = vizier_content_magic::decode_static_operations(program) else {
+                    continue;
+                };
+                for operation in operations {
+                    if let crate::StaticOperation::ChangeSelectedCardTypes {
+                        card_types,
+                        subtype,
+                        ..
+                    }
+                    | crate::StaticOperation::ChangeCapturedCardTypes {
+                        card_types,
+                        subtype,
+                        ..
+                    } = operation
+                    {
+                        types.extend(card_types.into_iter().flatten());
+                        subtypes.extend(subtype.map(str::to_owned));
+                    }
+                }
+            }
+            return (types, subtypes, Vec::new());
+        }
+        if let Ok(crate::StaticOperation::DefineCharacteristics {
+            choice, subtypes, ..
+        }) = crate::decode_static_operation(&self.program)
+        {
+            let every = (choice == Some(vizier_content_magic::DefinedChoice::EveryCreatureType))
+                .then(|| vizier_content_magic::CREATURE_SUBTYPES.lines());
+            let subtypes = subtypes
+                .into_iter()
+                .flatten()
+                .chain(every.into_iter().flatten())
+                .map(str::to_owned);
+            return (Vec::new(), subtypes.collect(), Vec::new());
+        }
+        if let Ok(crate::StaticOperation::DefinePowerToughness { power, toughness }) =
+            crate::decode_static_operation(&self.program)
+        {
+            let types = characteristic_permanent_types(power.as_ref(), toughness.as_ref());
+            let subtypes = characteristic_subtypes(power.as_ref(), toughness.as_ref())
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+            let mut spells = false;
+            for expression in power.iter().chain(toughness.iter()) {
+                for_each_characteristic_count(expression, &mut |count| {
+                    spells |= count
+                        == CharacteristicCount::SourceControllerGraveyardInstantOrSorceryCards;
+                });
+            }
+            let spell_types = if spells {
+                vec!["Instant", "Sorcery"]
+            } else {
+                Vec::new()
+            };
+            return (types, subtypes, spell_types);
+        }
+        (Vec::new(), Vec::new(), Vec::new())
+    }
+}
+
+/// The card types that a cost names beside its permanent predicate. A
+/// counted cost names those of the part it repeats.
+fn paid_card_type_names(cost: &crate::AdditionalCostSpec) -> Vec<&str> {
+    if let crate::AdditionalCostSpec::Exile(predicate) = cost {
+        predicate.card_type_names()
+    } else if let crate::AdditionalCostSpec::Extension(
+        crate::AdditionalCostExtension::ExileCardsFromYourGraveyard { card_types, .. },
+    ) = cost
+    {
+        card_types.iter().map(|kind| kind.oracle_name()).collect()
+    } else if let crate::AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Counted {
+        each,
+        ..
+    }) = cost
+    {
+        paid_card_type_names(each)
+    } else {
+        Vec::new()
+    }
+}
+
+pub(crate) fn condition_permanent_types(condition: &crate::EffectCondition) -> Vec<PermanentType> {
     let mut types = Vec::new();
     if let Some(selector) = condition.object_set() {
         types.extend(&selector.permanent_types);
@@ -1584,6 +1845,9 @@ fn condition_permanent_types(condition: &crate::EffectCondition) -> Vec<Permanen
     ) {
         types.push(PermanentType::Land);
     }
+    if let crate::EffectCondition::AttachedObjectHasPermanentType(kind) = condition {
+        types.push(*kind);
+    }
     types
 }
 
@@ -1595,9 +1859,259 @@ fn implicit_effect_subtypes(effect: &EffectSpec) -> Option<EitherSubtypeIter<'_>
         EffectSpec::AuraAttachment | EffectSpec::ReversibleAuraForm { .. } => {
             EitherSubtypeIter::Many(vec!["Aura"].into_iter())
         }
+        EffectSpec::StaticEffectDiscardMayTopdeck(crate::StaticRuleEffect::Trigger(rule)) => {
+            EitherSubtypeIter::Many(rule.subtypes().collect::<Vec<_>>().into_iter())
+        }
         EffectSpec::Conditional { condition, .. } => {
             EitherSubtypeIter::Many(condition_subtypes(condition).into_iter())
         }
         _ => return None,
     })
+}
+
+impl crate::CompiledAbility {
+    /// Node resolution contributions can name a supertype absent from every
+    /// printed face. Both semantic registries must include that typed name.
+    pub(crate) fn node_constant_supertypes(&self) -> impl Iterator<Item = &'static str> + '_ {
+        let mut snow_count = false;
+        if let Ok(crate::StaticOperation::DefinePowerToughness { power, toughness }) =
+            crate::decode_static_operation(&self.program)
+        {
+            for expression in power.iter().chain(toughness.iter()) {
+                for_each_characteristic_count(expression, &mut |count| {
+                    snow_count |= count == CharacteristicCount::SourceControllerSnowLands;
+                });
+            }
+        }
+        snow_count.then_some("Snow").into_iter().chain(
+            self.continuous_programs
+                .iter()
+                .chain(self.modes.iter().flat_map(|mode| &mode.continuous_programs))
+                .filter_map(|program| {
+                    if !self.spec.effects.is_empty() {
+                        return None;
+                    }
+                    let Ok(crate::StaticOperation::GrantSupertype { supertype, .. }) =
+                        crate::decode_static_operation(program)
+                    else {
+                        return None;
+                    };
+                    Some(supertype.oracle_name())
+                }),
+        )
+    }
+}
+
+impl crate::CompiledAbility {
+    /// A restriction can name a subtype even when the printed faces do
+    /// not include an object of that type.
+    pub(crate) fn referenced_subtypes(&self) -> impl Iterator<Item = &str> {
+        let flagbearer = self.program.operations.iter().any(|op| {
+            matches!(
+                op,
+                vizier_rules::Operation::EmitRestriction {
+                    kind: vizier_rules::RestrictionKind::OpponentsMustChooseFlagbearer,
+                    ..
+                }
+            )
+        });
+        // A spell filter can name the only occurrence of a creature type
+        // in the whole pack. Changeling uses this same registry in all zones.
+        let mut costs = Vec::new();
+        let modifier = vizier_content_magic::decode_static_cost_modifier(&self.program);
+        if let Ok(vizier_content_magic::StaticCostModifier::SpellSubtypeReduction {
+            first,
+            second,
+            ..
+        }) = modifier
+        {
+            costs.extend(std::iter::once(first).chain(second));
+        } else if let Ok(
+            vizier_content_magic::StaticCostModifier::FilteredSpellAdjustment { words, .. }
+            | vizier_content_magic::StaticCostModifier::ActivationAdjustment { words, .. },
+        ) = modifier
+        {
+            costs.extend(words.iter());
+        }
+        // A protection quality or a prohibited filter can name a type that
+        // no printed card has.
+        let protections = std::iter::once(&self.program)
+            .chain(&self.continuous_programs)
+            .filter(|program| {
+                program.operations.iter().any(|op| {
+                    matches!(
+                        op,
+                        vizier_rules::Operation::ChangeSpell { .. }
+                            | vizier_rules::Operation::EmitProtection { .. }
+                            | vizier_rules::Operation::EmitProhibition { .. }
+                            | vizier_rules::Operation::EmitGraveyardExile { .. }
+                            | vizier_rules::Operation::EmitDamageRule { .. }
+                            | vizier_rules::Operation::EmitRestriction {
+                                kind: vizier_rules::RestrictionKind::SpellCostOffer,
+                                ..
+                            }
+                            | vizier_rules::Operation::ApplyAction {
+                                kind: vizier_rules::ActionKind::PerpetualSubtype,
+                                ..
+                            }
+                    )
+                })
+            })
+            .flat_map(|program| &program.operations)
+            .filter_map(|op| {
+                if let vizier_rules::Operation::ConstSubtype { value, .. } = op {
+                    Some(value.as_str())
+                } else {
+                    None
+                }
+            });
+        self.spec
+            .referenced_subtypes()
+            .chain(flagbearer.then_some("Flagbearer"))
+            .chain(costs)
+            .chain(protections)
+    }
+
+    /// Face-down profiles and animated lands are creatures even in a
+    /// catalog whose printed faces do not include that card type.
+    pub(crate) fn needs_implicit_creature_type(&self) -> bool {
+        use vizier_rules::{ActionKind, Capability};
+        std::iter::once(&self.program)
+            .chain(self.modes.iter().map(|mode| &mode.program))
+            .any(|program| {
+                [
+                    ActionKind::ManifestFromInspectedLibraryTop,
+                    ActionKind::ManifestCards,
+                    ActionKind::Cloak,
+                    ActionKind::Earthbend,
+                ]
+                .into_iter()
+                .any(|action| {
+                    program
+                        .required_capabilities
+                        .contains(&Capability::CoreAction(action))
+                })
+            })
+    }
+
+    /// The token definitions this ability creates, in the order its program
+    /// binds them.
+    pub(crate) fn referenced_tokens(&self) -> impl Iterator<Item = &crate::TokenSpec> {
+        self.spec.referenced_tokens().chain(&self.tokens)
+    }
+
+    /// The keywords this ability names: in its effects and filters, or
+    /// granted by its node-lowered program.
+    pub(crate) fn referenced_keywords(&self) -> impl Iterator<Item = GrantedKeyword> + '_ {
+        use vizier_rules::{ActionKind, Capability};
+        // Suspecting an object grants menace via its designation, even if
+        // no printed face in the catalog has the keyword.
+        let suspect = std::iter::once(&self.program)
+            .chain(self.modes.iter().map(|mode| &mode.program))
+            .any(|program| {
+                program
+                    .required_capabilities
+                    .contains(&Capability::CoreAction(ActionKind::SuspectObject))
+            });
+        self.spec
+            .referenced_keywords()
+            .chain(self.keywords.iter().copied())
+            .chain(suspect.then_some(GrantedKeyword::Menace))
+    }
+}
+
+#[cfg(test)]
+impl crate::CompiledAbility {
+    /// Each fixed count and token definition this ability creates, from its
+    /// effect list or from its node-lowered program.
+    pub(crate) fn created_tokens(&self) -> Vec<(i64, &crate::TokenSpec)> {
+        use vizier_rules::{Operation, ProposalKind};
+        let constants: std::collections::BTreeMap<_, _> = self
+            .program
+            .operations
+            .iter()
+            .filter_map(|operation| match operation {
+                Operation::ConstInt { out, value } => Some((*out, *value)),
+                _ => None,
+            })
+            .collect();
+        let node = self
+            .program
+            .operations
+            .iter()
+            .filter_map(|operation| match operation {
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CreateToken,
+                    inputs,
+                } => inputs
+                    .get(2)
+                    .and_then(|count| constants.get(count))
+                    .copied(),
+                _ => None,
+            })
+            .zip(&self.tokens);
+        self.spec
+            .effects
+            .iter()
+            .filter_map(|effect| match effect {
+                EffectSpec::CreateToken {
+                    count: crate::ResolutionNumberExpression::Constant(count),
+                    token,
+                } => Some((*count, token)),
+                _ => None,
+            })
+            .chain(node)
+            .collect()
+    }
+
+    /// The conjuncts of the predicate a node-lowered program selects a set
+    /// with: the members of a conjunction, or the one predicate.
+    pub(crate) fn selection_conjuncts(&self) -> &[vizier_rules::ObjectPredicate] {
+        use vizier_rules::{ObjectPredicate, Operation};
+        let predicate = self
+            .program
+            .operations
+            .iter()
+            .find_map(|operation| match operation {
+                Operation::SelectMatching { predicate, .. } => Some(predicate),
+                _ => None,
+            })
+            .expect("a node-lowered set selection");
+        match predicate {
+            ObjectPredicate::All(members) => members,
+            _ => std::slice::from_ref(predicate),
+        }
+    }
+}
+
+impl crate::CompiledAbility {
+    pub(crate) fn changes_text_words(&self, domain: TextWordDomain) -> bool {
+        use vizier_rules::{ActionKind, Capability};
+        // Node abilities carry the choice domain in the decision program.
+        // Both symbol collection passes must include the words it can name.
+        let kind = ActionKind::ChooseTextWordSubstitution;
+        if self
+            .program
+            .required_capabilities
+            .contains(&Capability::CoreAction(kind))
+            && (self.program
+                == crate::compiler_effects::public_target_decision_program(
+                    kind,
+                    Some(domain as i64),
+                )
+                || self.program == crate::compiler_effects::text_change_and_grant(domain))
+        {
+            return true;
+        }
+        self.spec
+            .effects
+            .iter()
+            .chain(
+                self.spec
+                    .mode_choice
+                    .iter()
+                    .flat_map(|choice| choice.modes.iter().flat_map(|mode| &mode.effects)),
+            )
+            .any(|effect| matches!(effect, EffectSpec::ChangeTextWords(value) if *value == domain))
+    }
 }

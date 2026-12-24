@@ -1,230 +1,734 @@
 {
-  "-4": {
+  "-23": {
+    "name": "Thopter Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Thopter",
+    "rules_text": ""
+  },
+  "-22": {
     "name": "Spirit Token",
     "cost": "",
     "type": "Token Creature — Spirit",
     "rules_text": ""
   },
-  "-3": {
+  "-21": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-20": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-19": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-18": {
+    "name": "Rebel Token",
+    "cost": "",
+    "type": "Token Creature — Rebel",
+    "rules_text": ""
+  },
+  "-17": {
     "name": "Phyrexian Insect Token",
     "cost": "",
     "type": "Token Creature — Phyrexian Insect",
     "rules_text": ""
   },
-  "-2": {
+  "-16": {
+    "name": "Phyrexian Horror Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Phyrexian Horror",
+    "rules_text": ""
+  },
+  "-15": {
+    "name": "Myr Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Myr",
+    "rules_text": ""
+  },
+  "-14": {
     "name": "Kobolds of Kher Keep",
     "cost": "",
     "type": "Token Creature — Kobold",
     "rules_text": ""
   },
-  "-1": {
+  "-13": {
+    "name": "Knight Token",
+    "cost": "",
+    "type": "Token Creature — Knight",
+    "rules_text": ""
+  },
+  "-12": {
+    "name": "Human Token",
+    "cost": "",
+    "type": "Token Creature — Human",
+    "rules_text": ""
+  },
+  "-11": {
+    "name": "Golem Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Golem",
+    "rules_text": ""
+  },
+  "-10": {
     "name": "Goblin Token",
     "cost": "",
     "type": "Token Creature — Goblin",
     "rules_text": ""
   },
+  "-9": {
+    "name": "Elephant Token",
+    "cost": "",
+    "type": "Token Creature — Elephant",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Eldrazi Token",
+    "cost": "",
+    "type": "Token Creature — Eldrazi",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Dragon Token",
+    "cost": "",
+    "type": "Token Creature — Dragon",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Cat Token",
+    "cost": "",
+    "type": "Token Creature — Cat",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Bird Token",
+    "cost": "",
+    "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Beast Token",
+    "cost": "",
+    "type": "Token Creature — Beast",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Angel Token",
+    "cost": "",
+    "type": "Token Creature — Angel",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Angel Token",
+    "cost": "",
+    "type": "Token Creature — Angel",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Solemn Simulacrum",
+    "cost": "4",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card."
+  },
+  "1": {
     "name": "Plague Stinger",
     "cost": "1B",
     "type": "Creature — Phyrexian Insect Horror",
     "rules_text": "Flying, Infect"
   },
-  "1": {
+  "2": {
+    "name": "Bojuka Bog",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, exile target player's graveyard.\n{T}: Add {B}."
+  },
+  "3": {
+    "name": "Chain Reaction",
+    "cost": "2RR",
+    "type": "Sorcery",
+    "rules_text": "Chain Reaction deals X damage to each creature, where X is the number of creatures on the battlefield."
+  },
+  "4": {
+    "name": "Maul of the Skyclaves",
+    "cost": "2W",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +2/+2 and has flying and first strike.\nEquip {2}{W}{W}"
+  },
+  "5": {
+    "name": "Sungrass Prairie",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{1}, {T}: Add {G}{W}."
+  },
+  "6": {
+    "name": "Monumental Corruption",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "Target player draws X cards and loses X life, where X is the number of artifacts you control."
+  },
+  "7": {
+    "name": "Glistening Sphere",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "This artifact enters tapped.\nWhen this artifact enters, proliferate.\n{T}: Add one mana of any color.\nCorrupted — {T}: Add three mana of any one color. Activate only if an opponent has three or more poison counters."
+  },
+  "8": {
+    "name": "Golgari Signet",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{1}, {T}: Add {B}{G}."
+  },
+  "9": {
+    "name": "Scavenging Ooze",
+    "cost": "1G",
+    "type": "Creature — Ooze",
+    "rules_text": "{G}: Exile target card from a graveyard. If it was a creature card, put a +1/+1 counter on this creature and you gain 1 life."
+  },
+  "10": {
+    "name": "Boros Charm",
+    "cost": "RW",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Boros Charm deals 4 damage to target player or planeswalker.\n• Permanents you control gain indestructible until end of turn.\n• Target creature gains double strike until end of turn."
+  },
+  "11": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "2": {
+  "12": {
+    "name": "Mirage Mockery",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Create a token that's a copy of target artifact creature you control.\n• Create a token that's a copy of target nonartifact creature you control.\nEntwine {2}{U}"
+  },
+  "13": {
+    "name": "Martial Coup",
+    "cost": "XWW",
+    "type": "Sorcery",
+    "rules_text": "Create X 1/1 white Soldier creature tokens. If X is 5 or more, destroy all other creatures."
+  },
+  "14": {
+    "name": "Slayers' Stronghold",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{R}{W}, {T}: Target creature gets +2/+0 and gains vigilance and haste until end of turn."
+  },
+  "15": {
     "name": "Plague Myr",
     "cost": "2",
     "type": "Artifact Creature — Phyrexian Myr",
     "rules_text": "Infect\n{T}: Add {C}."
   },
-  "3": {
+  "16": {
     "name": "Buried Ruin",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Return target artifact card from your graveyard to your hand."
   },
-  "4": {
+  "17": {
     "name": "Forgotten Cave",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R}.\nCycling {R}"
   },
-  "5": {
+  "18": {
+    "name": "Hour of Reckoning",
+    "cost": "4WWW",
+    "type": "Sorcery",
+    "rules_text": "Convoke\nDestroy all nontoken creatures."
+  },
+  "19": {
+    "name": "Merciless Eviction",
+    "cost": "4WB",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Exile all artifacts.\n• Exile all creatures.\n• Exile all enchantments.\n• Exile all planeswalkers."
+  },
+  "20": {
+    "name": "Goldnight Commander",
+    "cost": "3W",
+    "type": "Creature — Human Cleric Soldier",
+    "rules_text": "Whenever another creature you control enters, creatures you control get +1/+1 until end of turn."
+  },
+  "21": {
+    "name": "Boros Signet",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{1}, {T}: Add {R}{W}."
+  },
+  "22": {
+    "name": "Tainted Field",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {B}. Activate only if you control a Swamp."
+  },
+  "23": {
+    "name": "Contagion Clasp",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, put a -1/-1 counter on target creature.\n{4}, {T}: Proliferate."
+  },
+  "24": {
+    "name": "Prava of the Steel Legion",
+    "cost": "2W",
+    "type": "Legendary Creature — Cat Soldier",
+    "rules_text": "During your turn, creature tokens you control get +1/+4.\n{3}{W}: Create a 1/1 white Soldier creature token.\nPartner"
+  },
+  "25": {
+    "name": "Flawless Maneuver",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "If you control a commander, you may cast this spell without paying its mana cost.\nCreatures you control gain indestructible until end of turn."
+  },
+  "26": {
+    "name": "Chromatic Lantern",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color."
+  },
+  "27": {
+    "name": "Sandsteppe Citadel",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {W}, {B}, or {G}."
+  },
+  "28": {
+    "name": "Fortified Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Forest or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {W}."
+  },
+  "29": {
     "name": "Painful Truths",
     "cost": "2B",
     "type": "Sorcery",
-    "rules_text": "Converge — You draw X cards and you lose X life, where X is the number of colors of mana spent to cast this spell."
+    "rules_text": "Converge — You draw X cards and lose X life, where X is the number of colors of mana spent to cast this spell."
   },
-  "6": {
+  "30": {
+    "name": "Elspeth Tirel",
+    "cost": "3WW",
+    "type": "Legendary Planeswalker — Elspeth",
+    "rules_text": "+2: You gain 1 life for each creature you control.\n−2: Create three 1/1 white Soldier creature tokens.\n−5: Destroy all other permanents except for lands and tokens."
+  },
+  "31": {
+    "name": "Urtet, Remnant of Memnarch",
+    "cost": "3",
+    "type": "Legendary Artifact Creature — Myr",
+    "rules_text": "Whenever you cast a Myr spell, create a 1/1 colorless Myr artifact creature token.\nAt the beginning of combat on your turn, untap each Myr you control.\n{W}{U}{B}{R}{G}, {T}: Put three +1/+1 counters on each Myr you control. Activate only during your turn."
+  },
+  "32": {
+    "name": "Furycalm Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Mountain or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {W}."
+  },
+  "33": {
+    "name": "Finale of Glory",
+    "cost": "XWW",
+    "type": "Sorcery",
+    "rules_text": "Create X 2/2 white Soldier creature tokens with vigilance. If X is 10 or more, also create X 4/4 white Angel creature tokens with flying and vigilance."
+  },
+  "34": {
+    "name": "Moldervine Reclamation",
+    "cost": "3BG",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control dies, you gain 1 life and draw a card."
+  },
+  "35": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "7": {
+  "36": {
     "name": "Talisman of Conviction",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This artifact deals 1 damage to you."
   },
-  "8": {
+  "37": {
+    "name": "Phyrexian Rebirth",
+    "cost": "4WW",
+    "type": "Sorcery",
+    "rules_text": "Destroy all creatures, then create an X/X colorless Phyrexian Horror artifact creature token, where X is the number of creatures destroyed this way."
+  },
+  "38": {
     "name": "Temple of Triumph",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {R} or {W}."
   },
-  "9": {
+  "39": {
+    "name": "Assemble the Legion",
+    "cost": "3RW",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, put a muster counter on this enchantment. Then create a 1/1 red and white Soldier creature token with haste for each muster counter on this enchantment."
+  },
+  "40": {
+    "name": "Necroblossom Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Swamp or Forest card from your hand. If you don't, this land enters tapped.\n{T}: Add {B} or {G}."
+  },
+  "41": {
+    "name": "Beast Within",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token."
+  },
+  "42": {
     "name": "Kher Keep",
     "cost": "",
     "type": "Legendary Land",
     "rules_text": "{T}: Add {C}.\n{1}{R}, {T}: Create a 0/1 red Kobold creature token named Kobolds of Kher Keep."
   },
-  "10": {
+  "43": {
+    "name": "Increasing Devotion",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "Create five 1/1 white Human creature tokens. If this spell was cast from a graveyard, create ten of those tokens instead.\nFlashback {7}{W}{W}"
+  },
+  "44": {
     "name": "Jor Kadeen, the Prevailer",
     "cost": "3RW",
     "type": "Legendary Creature — Human Warrior",
     "rules_text": "First strike\nMetalcraft — Creatures you control get +3/+0 as long as you control three or more artifacts."
   },
-  "11": {
+  "45": {
+    "name": "Loyal Apprentice",
+    "cost": "1R",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Haste\nLieutenant — At the beginning of combat on your turn, if you control your commander, create a 1/1 colorless Thopter artifact creature token with flying. That token gains haste until end of turn."
+  },
+  "46": {
+    "name": "Night's Whisper",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "You draw two cards and lose 2 life."
+  },
+  "47": {
     "name": "Caress of Phyrexia",
     "cost": "3BB",
     "type": "Sorcery",
     "rules_text": "Target player draws three cards, loses 3 life, and gets three poison counters."
   },
-  "12": {
+  "48": {
     "name": "Ichorclaw Myr",
     "cost": "2",
     "type": "Artifact Creature — Phyrexian Myr",
     "rules_text": "Infect\nWhenever this creature becomes blocked, it gets +2/+2 until end of turn."
   },
-  "13": {
+  "49": {
+    "name": "Mace of the Valiant",
+    "cost": "2W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1 for each charge counter on this Equipment and has vigilance.\nWhenever a creature you control enters, put a charge counter on this Equipment.\nEquip {3}"
+  },
+  "50": {
     "name": "Viridian Corrupter",
     "cost": "1GG",
     "type": "Creature — Phyrexian Elf Shaman",
     "rules_text": "Infect\nWhen this creature enters, destroy target artifact."
   },
-  "14": {
+  "51": {
     "name": "Secluded Steppe",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\nCycling {W}"
   },
-  "15": {
+  "52": {
     "name": "Carrion Call",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Create two 1/1 green Phyrexian Insect creature tokens with infect."
   },
-  "16": {
+  "53": {
     "name": "Boros Garrison",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {R}{W}."
   },
-  "17": {
+  "54": {
+    "name": "Castle Embereth",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Mountain.\n{T}: Add {R}.\n{1}{R}{R}, {T}: Creatures you control get +1/+0 until end of turn."
+  },
+  "55": {
     "name": "Fellwar Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "18": {
+  "56": {
+    "name": "Noxious Revival",
+    "cost": "G/P",
+    "type": "Instant",
+    "rules_text": "Put target card from a graveyard on top of its owner's library."
+  },
+  "57": {
     "name": "Putrefy",
     "cost": "1BG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or creature. It can't be regenerated."
   },
-  "19": {
+  "58": {
     "name": "Karn's Bastion",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{4}, {T}: Proliferate."
   },
-  "20": {
+  "59": {
     "name": "Hordeling Outburst",
     "cost": "1RR",
     "type": "Sorcery",
     "rules_text": "Create three 1/1 red Goblin creature tokens."
   },
-  "21": {
+  "60": {
     "name": "Midnight Haunting",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Create two 1/1 white Spirit creature tokens with flying."
   },
-  "22": {
+  "61": {
+    "name": "Collective Effort",
+    "cost": "1WW",
+    "type": "Sorcery",
+    "rules_text": "Escalate—Tap an untapped creature you control.\nChoose one or more —\n• Destroy target creature with power 4 or greater.\n• Destroy target enchantment.\n• Put a +1/+1 counter on each creature target player controls."
+  },
+  "62": {
+    "name": "Otharri, Suns' Glory",
+    "cost": "3RW",
+    "type": "Legendary Creature — Phoenix",
+    "rules_text": "Flying, lifelink, Haste\nWhenever Otharri attacks, you get an experience counter. Then create a 2/2 red Rebel creature token that's tapped and attacking for each experience counter you have.\n{2}{R}{W}, Tap an untapped Rebel you control: Return this card from your graveyard to the battlefield tapped."
+  },
+  "63": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "23": {
+  "64": {
+    "name": "Fumigate",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "Destroy all creatures. You gain 1 life for each creature destroyed this way."
+  },
+  "65": {
+    "name": "Evolution Sage",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Landfall — Whenever a land you control enters, proliferate."
+  },
+  "66": {
+    "name": "Dragonmaster Outcast",
+    "cost": "R",
+    "type": "Creature — Human Shaman",
+    "rules_text": "At the beginning of your upkeep, if you control six or more lands, create a 5/5 red Dragon creature token with flying."
+  },
+  "67": {
+    "name": "Phantom General",
+    "cost": "3W",
+    "type": "Creature — Spirit Soldier",
+    "rules_text": "Creature tokens you control get +1/+1."
+  },
+  "68": {
+    "name": "Mentor of the Meek",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card."
+  },
+  "69": {
+    "name": "Contaminant Grafter",
+    "cost": "4G",
+    "type": "Creature — Phyrexian Druid",
+    "rules_text": "Trample, toxic 1\nWhenever one or more creatures you control deal combat damage to one or more players, proliferate.\nCorrupted — At the beginning of your end step, if an opponent has three or more poison counters, draw a card, then you may put a land card from your hand onto the battlefield."
+  },
+  "70": {
+    "name": "Silverwing Squadron",
+    "cost": "5W",
+    "type": "Creature — Human Knight",
+    "rules_text": "Flying, Vigilance\nSilverwing Squadron's power and toughness are each equal to the number of creatures you control.\nWhenever this creature attacks, create a number of 2/2 white Knight creature tokens with vigilance equal to the number of opponents you have."
+  },
+  "71": {
+    "name": "Norn's Choirmaster",
+    "cost": "3WW",
+    "type": "Creature — Phyrexian Angel",
+    "rules_text": "Flying, First strike\nWhenever a commander you control enters or attacks, proliferate."
+  },
+  "72": {
+    "name": "Kemba's Banner",
+    "cost": "3W",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +1/+1 for each creature you control.\nEquip {2}{W}"
+  },
+  "73": {
+    "name": "Idol of Oblivion",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}: Draw a card. Activate only if you created a token this turn.\n{8}, {T}, Sacrifice this artifact: Create a 10/10 colorless Eldrazi creature token."
+  },
+  "74": {
+    "name": "Heroic Reinforcements",
+    "cost": "2RW",
+    "type": "Sorcery",
+    "rules_text": "Create two 1/1 white Soldier creature tokens. Until end of turn, creatures you control get +1/+1 and gain haste."
+  },
+  "75": {
+    "name": "Vulshok Factory",
+    "cost": "2R",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {R}. Put a charge counter on this artifact.\n{2}{R}, {T}, Sacrifice this artifact: Create an X/X colorless Golem artifact creature token with haste, where X is the number of charge counters on Vulshok Factory. Activate only as a sorcery."
+  },
+  "76": {
     "name": "Mind Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
   },
-  "24": {
+  "77": {
+    "name": "Shineshadow Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Plains or Swamp card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {B}."
+  },
+  "78": {
     "name": "Rip Apart",
     "cost": "RW",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Rip Apart deals 3 damage to target creature or planeswalker.\n• Destroy target artifact or enchantment."
   },
-  "25": {
+  "79": {
+    "name": "Temple of the False God",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}{C}. Activate only if you control five or more lands."
+  },
+  "80": {
+    "name": "Intangible Virtue",
+    "cost": "1W",
+    "type": "Enchantment",
+    "rules_text": "Creature tokens you control get +1/+1 and have vigilance."
+  },
+  "81": {
     "name": "Loxodon Warhammer",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}"
   },
-  "26": {
+  "82": {
     "name": "Temple of Malady",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {B} or {G}."
   },
-  "27": {
+  "83": {
+    "name": "Canopy Vista",
+    "cost": "",
+    "type": "Land — Forest Plains",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {W} or {G}.)"
+  },
+  "84": {
     "name": "Siege-Gang Commander",
     "cost": "3RR",
     "type": "Creature — Goblin",
     "rules_text": "When this creature enters, create three 1/1 red Goblin creature tokens.\n{1}{R}, Sacrifice a Goblin: This creature deals 2 damage to any target."
   },
-  "28": {
+  "85": {
     "name": "Adriana, Captain of the Guard",
     "cost": "3RW",
     "type": "Legendary Creature — Human Knight",
     "rules_text": "Melee\nOther creatures you control have melee."
   },
-  "29": {
+  "86": {
     "name": "Blight Mamba",
     "cost": "1G",
     "type": "Creature — Phyrexian Snake",
     "rules_text": "Infect\n{1}{G}: Regenerate this creature."
   },
-  "30": {
+  "87": {
     "name": "Temple of Plenty",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {G} or {W}."
   },
-  "31": {
+  "88": {
     "name": "Temple of Silence",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {B}."
   },
-  "32": {
+  "89": {
     "name": "Mycosynth Fiend",
     "cost": "2G",
     "type": "Creature — Phyrexian Horror",
     "rules_text": "This creature gets +1/+1 for each poison counter your opponents have."
   },
-  "33": {
+  "90": {
+    "name": "White Sun's Zenith",
+    "cost": "XWWW",
+    "type": "Instant",
+    "rules_text": "Create X 2/2 white Cat creature tokens. Shuffle White Sun's Zenith into its owner's library."
+  },
+  "91": {
+    "name": "Emeria Angel",
+    "cost": "2WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nLandfall — Whenever a land you control enters, you may create a 1/1 white Bird creature token with flying."
+  },
+  "92": {
+    "name": "Grateful Apparition",
+    "cost": "1W",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player or planeswalker, proliferate."
+  },
+  "93": {
+    "name": "Court of Grace",
+    "cost": "2WW",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, you become the monarch.\nAt the beginning of your upkeep, create a 1/1 white Spirit creature token with flying. If you're the monarch, create a 4/4 white Angel creature token with flying instead."
+  },
+  "94": {
+    "name": "Ichor Rats",
+    "cost": "1BB",
+    "type": "Creature — Phyrexian Rat",
+    "rules_text": "Infect\nWhen this creature enters, each player gets a poison counter."
+  },
+  "95": {
+    "name": "Castle Ardenvale",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Plains.\n{T}: Add {W}.\n{2}{W}{W}, {T}: Create a 1/1 white Human creature token."
+  },
+  "96": {
+    "name": "Tainted Wood",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {G}. Activate only if you control a Swamp."
+  },
+  "97": {
     "name": "Mortify",
     "cost": "1WB",
     "type": "Instant",
     "rules_text": "Destroy target creature or enchantment."
+  },
+  "98": {
+    "name": "Generous Gift",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent. Its controller creates a 3/3 green Elephant creature token."
   }
 }

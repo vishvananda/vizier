@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSK.horrid-vigor-ends";
+case = "On the next turn the creature that had destroyed a larger one with deathtouch is destroyed by a destroy effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Horrid Vigor"];
+covers = ["514.2", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bef3f0a9-4d5c-4469-81df-adbeedeed768" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $hatch { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3 { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b_top; }
+}
+
+actions {
+  A cast $card targeting $sorc;
+  A activate $sorc ability printed 1 targeting $hatch;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast $murder targeting $sorc;
+}

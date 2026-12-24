@@ -6,8 +6,16 @@
     "1519",
     "1519★"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.SLD.circular-logic",
+    "set.SLD.circular-logic-declined",
+    "set.SLD.circular-logic-madness",
+    "set.SLD.circular-logic-opponent-graveyard"
+  ]
 }

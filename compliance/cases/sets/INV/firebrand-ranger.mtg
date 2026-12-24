@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.INV.firebrand-ranger";
+case = "Firebrand Ranger puts a basic land onto the battlefield after the land play, and may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Firebrand Ranger"];
+covers = ["602.2b", "305.4", "608.2c", "205.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "4ceb49f3-a997-468d-9653-8ca5ceb2bcfb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ceb49f3-a997-468d-9653-8ca5ceb2bcfb" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = false;
+}

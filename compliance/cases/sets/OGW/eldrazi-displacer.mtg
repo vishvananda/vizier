@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.OGW.eldrazi-displacer";
+case = "Colorless Displacer blinks another creature, which returns tapped under its owner without its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Eldrazi Displacer"];
+covers = ["702.114a", "400.7", "602.2b", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  card oracle "9b1f552a-bddc-4fcb-ac67-b4a65b2f48ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+}

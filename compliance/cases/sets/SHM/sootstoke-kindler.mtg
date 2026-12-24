@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SHM.sootstoke-kindler";
+case = "Sootstoke Kindler taps at once and gives a new red creature haste to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Sootstoke Kindler"];
+covers = ["702.10b", "702.10c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  card oracle "16a96727-c53a-4563-8151-f8b7abb7e534" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $piker;
+  A cast $card;
+  A activate $card ability printed 2 targeting $piker;
+  A attack [$piker] at B;
+}

@@ -71,6 +71,7 @@ fn trigger_order_queue_requires_schema_49_and_trigger_payloads() {
             definition: 1,
             owner: 1,
             controller: 1,
+            color_words: Vec::new(),
             captures: Vec::new(),
         }),
         ..Default::default()
@@ -107,6 +108,7 @@ fn trigger_order_queue_requires_schema_49_and_trigger_payloads() {
         definition: 1,
         owner: 1,
         controller: 1,
+        color_words: Vec::new(),
         captures: Vec::new(),
     });
     entry.choices = Some(proto::Choices::default());

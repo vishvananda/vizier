@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.leyline-of-anticipation";
+case = "Leyline of Anticipation begins on the battlefield from the opening hand and lets its controller cast a creature on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Leyline of Anticipation"];
+covers = ["103.6a", "702.8a", "601.3b"];
+
+state {
+  turn { number = 1; active = B; phase = beginning; step = untap; upcoming = [A, B]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "9dc65ffe-17fc-4280-b4bd-78073ac7e12b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B keep opening_hand;
+  A keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+}

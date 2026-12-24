@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.wavesifter";
+case = "Wavesifter cast for its evoke cost is sacrificed and investigates twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Wavesifter"];
+covers = ["702.74a", "701.16a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "d1ec1e4e-faa6-4afc-9e00-a3327105c11b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

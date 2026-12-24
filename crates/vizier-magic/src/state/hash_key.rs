@@ -1105,12 +1105,13 @@ fn walk_with<H: StateHasher>(
 }
 
 /// What refers to each object, as identity-free content: the mana it has
-/// floating, the payments it made, the spells targeting it, its relations
+/// floating, the payments it made for spells and abilities on the stack and
+/// for remembered spells, the spells targeting it, its relations
 /// and its part in combat. An object's signature carries these, since two
 /// otherwise identical objects differ by which of them was tapped for a
 /// spell or is being targeted, and a signature sees only what the entity
 /// itself refers to.
-fn referrers(state: &MagicState) -> SlotTable<Vec<Hash256>> {
+fn referrers(state: &MagicState, reachable: &BTreeSet<u32>) -> SlotTable<Vec<Hash256>> {
     let mut features: SlotTable<Vec<Hash256>> =
         SlotTable::new(state.object_directory.slots().len());
     let mut add = |object: ObjectId, encode: &dyn Fn(&mut SignSink)| {
@@ -1194,6 +1195,26 @@ fn referrers(state: &MagicState) -> SlotTable<Vec<Hash256>> {
                         hash.u32(id.slot);
                     });
                 }
+            }
+        }
+    }
+    // A spell that has left the stack keeps its payments in its snapshot, so
+    // the sources that paid for it still differ by what each one paid.
+    for (id, snapshot) in state.last_known.iter() {
+        let ObjectRole::Spell(spell) = &snapshot.object.role else {
+            continue;
+        };
+        if !reachable.contains(&id.index()) {
+            continue;
+        }
+        for payment in &spell.payment.payments {
+            if let Some(source) = source_object(&payment.source) {
+                add(source, &|hash| {
+                    hash.tag(8);
+                    hash.u32(payment.requirement.0);
+                    hash.tag(mana_kind_tag(payment.kind));
+                    hash.i64(payment.amount.get());
+                });
             }
         }
     }
@@ -1297,7 +1318,7 @@ impl Labels {
         };
         drop(span_ranks);
         let span_referrers = crate::state::profile::span("key_referrers");
-        let referrers = referrers(state);
+        let referrers = referrers(state, &reachable);
         drop(span_referrers);
         let span_sign = crate::state::profile::span("key_sign");
         let mut previous: Option<Signatures> = None;

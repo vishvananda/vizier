@@ -5,8 +5,14 @@
   "collector_numbers": [
     "114"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.SOS.expressive-firedancer",
+    "set.SOS.expressive-firedancer-five"
+  ]
 }

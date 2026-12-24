@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLC.the-odd-acorn-gang-squirrel";
+case = "A Squirrel of the controller has the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "The Odd Acorn Gang"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d9d8028-d946-4245-ae0c-7508023f619a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $noid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $noid ability printed 1 targeting $noid;
+}

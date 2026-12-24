@@ -17,7 +17,9 @@ state {
   card "Prodigal Sorcerer" as $chosen_source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Seeker of Skybreak" as $untapper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Mountain" as $red_source { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

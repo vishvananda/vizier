@@ -5,8 +5,15 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.C13.guard-gomazoa",
+    "set.C13.guard-gomazoa-attack",
+    "set.C13.guard-gomazoa-attack-partner"
+  ]
 }

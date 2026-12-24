@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.captured_sacrifice_ability_controller";
+case = "The delayed ability controller cannot sacrifice a captured creature controlled by an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delayed-trigger", "sacrifice", "control"];
+covers = ["603.7b", "603.7d", "609.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "43e6fc44-8b23-4bff-91da-936019efe84b" as $elementalist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cce84cf1-5574-43b0-9d75-72e6451403a7" as $stealer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A activate $elementalist ability printed 2 targeting $creature;
+  A pass priority;
+  B activate $stealer ability printed 2 targeting $creature hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

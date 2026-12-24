@@ -6,8 +6,18 @@
     "237",
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.LCI.palani-s-hatcher",
+    "set.LCI.palani-s-hatcher-bear",
+    "set.LCI.palani-s-hatcher-no-egg",
+    "set.LCI.palani-s-hatcher-opponent",
+    "set.LCI.palani-s-hatcher-opponent-own",
+    "set.LCI.palani-s-hatcher-self"
+  ]
 }

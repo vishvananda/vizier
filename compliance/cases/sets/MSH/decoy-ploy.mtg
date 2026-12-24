@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.decoy-ploy";
+case = "Both modes return a Villain card and a Hero card and leave another creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Decoy Ploy"];
+covers = ["700.2d", "601.2c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "035cddbc-39c9-42af-9e26-c88419b43b49" as $card { owner = A; zone = hand; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $villain { owner = A; zone = graveyard; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$villain]; target_group 2 = [$hero]; };
+}

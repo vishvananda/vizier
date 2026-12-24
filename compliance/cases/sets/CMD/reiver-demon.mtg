@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMD.reiver-demon";
+case = "Cast from hand, Reiver Demon destroys both players' nonartifact nonblack creatures even through regeneration, and spares artifact and black creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Reiver Demon"];
+covers = ["603.4", "701.8a", "701.19a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "7dcb95a9-c114-4333-8b45-4380f92d9695" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $boa ability printed 2;
+  A cast $fault choosing { variable x = 1; };
+}

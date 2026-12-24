@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.blood-hustler";
+case = "Blood Hustler drains one twice by targeting an opponent and gets only one counter for the two crimes of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Blood Hustler"];
+covers = ["700.13", "603.2", "602.2b", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "bb02e64c-0c4a-41ae-972e-ce83e6fc4cb9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  A activate $card ability printed 2 targeting B;
+}

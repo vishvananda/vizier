@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.DST.chimeric-egg";
+case = "Chimeric Egg counts only nonartifact spells of the opponent and pays three charge counters to become a 6/6 trampling Construct";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Chimeric Egg"];
+covers = ["603.2", "122.1", "602.2b", "613.1d", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4 };
+  card oracle "3fd23519-ef40-4c84-9407-2626d0c0d792" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s3 { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $s4 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d1; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d2; }
+}
+
+actions {
+  B cast $memnite;
+  B cast $s1 targeting A;
+  B cast $s2 targeting A;
+  B cast $s3 targeting A;
+  B cast $s4 targeting A;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A cast $mine targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirbear -> $card];
+  A assign combat_damage from $card = [$theirbear: 2, B: 4];
+}

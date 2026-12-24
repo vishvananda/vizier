@@ -115,6 +115,10 @@ fn main() -> Result<(), BuildError> {
         r#"#[expect(clippy::struct_excessive_bools, reason = "independent projected facts are not mutually exclusive states")]"#);
     prost.type_attribute(".vizier.mtg.v2.ManaPaymentRequest",
         r#"#[expect(clippy::struct_excessive_bools, reason = "several payment options can be available at the same time")]"#);
+    prost.type_attribute(".vizier.mtg.v2.HistoryMove",
+        r#"#[expect(clippy::struct_excessive_bools, reason = "independent facts of one zone change are not mutually exclusive states")]"#);
+    prost.type_attribute(".vizier.mtg.private.v2.EvaluationObjectSelection",
+        r#"#[expect(clippy::struct_excessive_bools, reason = "independent facts of one selection are not mutually exclusive states")]"#);
     prost.compile_fds(descriptor_set)?;
 
     Ok(())

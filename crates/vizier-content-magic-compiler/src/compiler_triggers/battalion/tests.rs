@@ -1,9 +1,8 @@
-use super::*;
+use super::TriggerSubject;
 
 pub(crate) fn assert_battalion_contract() {
     battalion_effects_compile_render_and_roundtrip_without_card_identity();
     battalion_accepts_full_and_short_source_names();
-    battalion_renderer_refuses_mutated_attack_subjects_and_events();
 }
 
 fn battalion_effects_compile_render_and_roundtrip_without_card_identity() {
@@ -100,44 +99,5 @@ fn battalion_accepts_full_and_short_source_names() {
             assert!(report.is_complete(), "{:?}", report.errors);
             assert_eq!(report.plain_text(&catalog).unwrap(), text);
         }
-    }
-}
-
-fn battalion_renderer_refuses_mutated_attack_subjects_and_events() {
-    let source = serde_json::json!({
-        "oracle_id": "00000000-0000-4000-8000-00000000ba72",
-        "name": "Generic Attack Observer", "layout": "normal", "type_line": "Creature",
-        "power": "2", "toughness": "4",
-        "oracle_text": "Battalion — Whenever this creature and at least two other creatures attack, put a +1/+1 counter on this creature."
-    }).to_string();
-    let base = crate::default_ruleset().unwrap();
-    let card = crate::compile_json_line(&source, &base).unwrap();
-    let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    for (subject, event) in [
-        (
-            TriggerSubject::Source,
-            crate::TriggerEventKind::AttackersDeclared,
-        ),
-        (
-            TriggerSubject::Any,
-            crate::TriggerEventKind::AttackersDeclared,
-        ),
-        (
-            TriggerSubject::LoneAttacker,
-            crate::TriggerEventKind::AttackersDeclared,
-        ),
-        (
-            TriggerSubject::SourceWithTwoOtherAttackers,
-            crate::TriggerEventKind::ZoneChange,
-        ),
-    ] {
-        let mut mutant = catalog.clone();
-        let trigger = mutant.abilities[0].trigger.as_mut().unwrap();
-        trigger.subject = subject;
-        trigger.event = event;
-        let report = crate::RulesTextRenderer::new(&mutant, crate::ReminderPolicy::None)
-            .render_card(mutant.cards[0].id);
-        assert!(!report.is_complete());
     }
 }

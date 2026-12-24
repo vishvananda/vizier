@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THS.kragma-warcaller-minotaur";
+case = "A Minotaur cast this turn may attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Kragma Warcaller"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "da04b438-aa49-4736-b0ed-131bbe70b566" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $fresh { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fresh;
+  A attack [$fresh] at B;
+}

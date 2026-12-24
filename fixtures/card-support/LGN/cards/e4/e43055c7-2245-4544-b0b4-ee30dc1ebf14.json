@@ -5,8 +5,15 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.life_amount.nested_gains"
+  ],
+  "set_cases": [
+    "set.LGN.wall-of-hope",
+    "set.LGN.wall-of-hope-defender",
+    "set.LGN.wall-of-hope-defender-partner"
+  ]
 }

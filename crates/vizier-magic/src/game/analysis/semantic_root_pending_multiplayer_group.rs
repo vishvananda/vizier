@@ -143,7 +143,7 @@ pub(super) fn restore_prefix(
     Err(Error::WorkBudget)
 }
 
-fn concealed_answer(
+pub(super) fn concealed_answer(
     engine: &MagicEngine,
     hypothesis: &SemanticRootHypothesis,
     ordinal: u32,
@@ -192,7 +192,9 @@ fn concealed_answer(
     let upper = usize::try_from(spec.maximum)
         .map_err(|_| Error::InvalidObservation)?
         .min(spec.candidates.len());
-    if lower > upper || spec.ordered {
+    // An ordered answer arranges every candidate, so each permutation of them
+    // is a possible answer.
+    if lower > upper || spec.ordered && lower != spec.candidates.len() {
         return Err(Error::InvalidObservation);
     }
     let range = u64::try_from(upper - lower + 1).map_err(|_| Error::WorkBudget)?;

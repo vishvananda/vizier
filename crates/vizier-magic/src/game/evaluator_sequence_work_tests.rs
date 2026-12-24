@@ -254,3 +254,118 @@ fn work_pauses_inside_groups_do_not_emit_partial_results() {
         }
     }
 }
+
+#[test]
+fn counter_receipt_stops_once_and_only_resumes_with_the_staged_quantity() {
+    let target = Register::new(0, ValueType::Target);
+    let kind = Register::new(1, ValueType::Int);
+    let amount = Register::new(2, ValueType::Int);
+    let player = Register::new(3, ValueType::Player);
+    let receipt = Register::new(4, ValueType::Int);
+    let program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::Resolution,
+        parameters: vec![target, kind, amount, player],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::from([
+            Capability::CounterChangeProposal,
+            Capability::LifeChangeProposal,
+        ]),
+        operations: vec![
+            Operation::ProposeEventWithResult {
+                out: receipt,
+                kind: ProposalKind::CounterChange,
+                inputs: vec![target, kind, amount],
+            },
+            life_change(player, receipt),
+            Operation::Return,
+        ],
+    };
+    let mut builder = RulesetBuilder::default();
+    for capability in &program.required_capabilities {
+        builder.provide_capability(*capability);
+    }
+    let ruleset = builder.freeze().unwrap();
+    let report = ruleset.verify(&program).unwrap();
+    let target = TargetRef::Player(PlayerId(2));
+    let tag = vizier_rules::CounterKind::Poison.runtime_tag();
+    let mut cursor = Continuation::new(
+        &program,
+        vec![
+            RuntimeValue::Target(target.clone()),
+            RuntimeValue::Int(tag),
+            RuntimeValue::Int(-5),
+            RuntimeValue::Player(PlayerId(1)),
+        ],
+        report.register_count,
+        report.worst_case_work,
+    )
+    .unwrap();
+    assert!(
+        cursor
+            .clone()
+            .resume(&NoQueries, &ruleset, &program, Mode::Drain)
+            .is_err()
+    );
+    let start = cursor.clone();
+    let stopped = cursor
+        .resume(
+            &NoQueries,
+            &ruleset,
+            &program,
+            Mode::SliceUntilEffect { work: 0 },
+        )
+        .unwrap();
+    assert_eq!(
+        stopped.stop,
+        Stop::Work {
+            required: work_price::PROPOSAL_WITH_RESULT
+        }
+    );
+    assert_eq!(cursor, start);
+    let change = cursor
+        .resume(
+            &NoQueries,
+            &ruleset,
+            &program,
+            Mode::SliceUntilEffect {
+                work: work_price::PROPOSAL_WITH_RESULT,
+            },
+        )
+        .unwrap();
+    assert_eq!(change.stop, Stop::Effect);
+    assert_eq!(
+        change.effects,
+        vec![ProgramEffect::CounterChange {
+            target,
+            counter_kind: tag,
+            amount: -5
+        }]
+    );
+    assert!(
+        cursor
+            .clone()
+            .resume(&NoQueries, &ruleset, &program, Mode::UntilEffect)
+            .is_err()
+    );
+    for actual in [0, 2, 5] {
+        let mut resumed = cursor.clone();
+        resumed
+            .registers
+            .insert(receipt.index, RuntimeValue::Int(actual));
+        resumed.validate_for_program(&program, report).unwrap();
+        let suffix = resumed
+            .resume(&NoQueries, &ruleset, &program, Mode::Drain)
+            .unwrap();
+        assert_eq!(suffix.stop, Stop::Complete);
+        assert_eq!(
+            suffix.effects,
+            vec![ProgramEffect::LifeChange {
+                player: PlayerId(1),
+                amount: actual
+            }]
+        );
+        assert_eq!(resumed.remaining_work(), 0);
+    }
+}

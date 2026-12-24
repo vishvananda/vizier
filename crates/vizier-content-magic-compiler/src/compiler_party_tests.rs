@@ -19,7 +19,8 @@ pub(crate) fn party_variants_compile_render_and_artifact_round_trip() {
         let report = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
             .render_card(pack.catalog.cards[0].id);
         assert!(report.is_complete(), "{:?}", report.errors);
-        let expected = text.replace(" (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.)", "");
+        let expected = text
+            .replace(" (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.)", "");
         assert_eq!(report.plain_text(&pack.catalog).unwrap(), expected);
     }
 }

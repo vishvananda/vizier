@@ -5,8 +5,19 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.WTH.abeyance",
+    "set.WTH.abeyance-ability",
+    "set.WTH.abeyance-ability-self",
+    "set.WTH.abeyance-instant",
+    "set.WTH.abeyance-instant-self",
+    "set.WTH.abeyance-sorcery",
+    "set.WTH.abeyance-sorcery-other"
+  ]
 }

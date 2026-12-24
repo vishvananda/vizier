@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.DOM.d-avenant-trapper";
+case = "An artifact, a legendary creature and a Saga spell each tap a creature of the opponent, a plain creature spell taps none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "D'Avenant Trapper"];
+covers = ["603.2", "700.6", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "745d37dd-d18e-47cc-81d0-8e61a07342f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $legend { owner = A; zone = hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $artifact;
+  A choose for $card choice 0 = $b1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $legend;
+  A choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $saga;
+  A choose for $card choice 0 = $b3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $plain;
+}

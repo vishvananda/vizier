@@ -8,8 +8,9 @@ use crate::state::{
     CardSubstrate, CharacteristicError, CharacteristicQuery, CharacteristicRules,
     CurrentCharacteristics, FlowAccessError, FlowAddress, FlowContext, GameFlowState,
     GameInstanceState, LastKnownId, LastKnownState, MagicState, ObjectLocation, ObjectReference,
-    ObjectRole, ObjectState, PlayerState, RelationEndpoint, RelationKind, TargetRef, Timestamp,
-    TurnId, ZoneKind, derive_characteristics, derive_controller, derive_controller_since,
+    ObjectRole, ObjectState, PlayerState, RelationEndpoint, RelationKind, TargetRef,
+    TextWordSubstitution, Timestamp, TurnId, ZoneKind, derive_characteristics, derive_controller,
+    derive_controller_since, derive_for_guard,
 };
 
 /// Read-only rules queries expose one game/flow and immutable definitions.
@@ -21,6 +22,24 @@ pub(in crate::game) struct RulesQuery<'a> {
     pub(in crate::game) pack: &'a CardPack,
     pub(in crate::game) characteristic_rules: &'a CharacteristicRules,
     pub(in crate::game) cost_regions: Option<&'a crate::game::cost_query_regions::CostQueryRegions>,
+    /// Set while the guard of a static ability is read: the text changes of
+    /// its source. Every characteristic then stops before layer 6, so the
+    /// guard cannot depend on what it guards.
+    guard: Option<&'a [TextWordSubstitution]>,
+    /// Set for a guard that the engine asks only at a declaration, which
+    /// reads characteristics after every layer.
+    declared: bool,
+    /// Set while the cost of this spell is counted. The spell has left the
+    /// zone that it is cast from (rule 601.2a), but the engine moves it only
+    /// as the casting completes, so no zone lists it for the count.
+    announced_spell: Option<ObjectId>,
+    /// Set while the number of counters that a permanent enters with is read.
+    /// The spell that becomes it is still resolving, and its payment is the
+    /// one that the number asks for (rules 601.2h and 614.12).
+    entering_spell: Option<ObjectId>,
+    /// The payment of the activated ability whose program is read before the
+    /// flow names it as the resolving one (rule 602.2b).
+    activation_payment: Option<&'a crate::state::PaymentRecord>,
 }
 
 #[path = "query_ability_instances.rs"]
@@ -31,6 +50,9 @@ mod entry_characteristics;
 
 #[path = "query_entry_permanent_threshold.rs"]
 mod entry_permanent_threshold;
+
+#[path = "query_context_static_guard.rs"]
+mod static_guard;
 
 #[path = "query_context_echo.rs"]
 pub(in crate::game) mod echo;
@@ -60,6 +82,28 @@ impl MagicEngine {
 }
 
 impl<'a> RulesQuery<'a> {
+    pub(in crate::game) fn has_stable_battlefield(&self) -> bool {
+        self.state.has_stable_battlefield(
+            self.address().game,
+            self.pack.catalog(),
+            self.characteristic_rules,
+        )
+    }
+
+    /// Candidate permanents for triggered and continuous abilities. This
+    /// filter never applies to activated abilities or other zones.
+    pub(in crate::game) fn battlefield_ability_sources(
+        &self,
+        battlefield: ObjectLocation,
+    ) -> &'a [ObjectId] {
+        debug_assert_eq!(battlefield, self.location(ZoneKind::Battlefield, None));
+        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+            &[]
+        } else {
+            self.objects_in(battlefield)
+        }
+    }
+
     pub(in crate::game) fn has_face_down_rule(&self, rule: crate::state::RuleTag) -> bool {
         self.state.has_face_down_rule(rule)
     }
@@ -176,7 +220,81 @@ impl<'a> RulesQuery<'a> {
             pack,
             characteristic_rules,
             cost_regions: None,
+            guard: None,
+            declared: false,
+            announced_spell: None,
+            entering_spell: None,
+            activation_payment: None,
         })
+    }
+
+    /// The same flow, as the guard of a static ability reads it.
+    pub(in crate::game) fn for_guard(self, words: &'a [TextWordSubstitution]) -> Self {
+        Self {
+            guard: Some(words),
+            ..self
+        }
+    }
+
+    /// The same guard, asked at a declaration.
+    pub(in crate::game) fn after_every_layer(self) -> Self {
+        Self {
+            declared: true,
+            ..self
+        }
+    }
+
+    /// Whether the guard of a static ability asks.
+    pub(in crate::game) fn reads_as_guard(&self) -> bool {
+        self.guard.is_some()
+    }
+
+    /// The same flow, as the count for this spell's own cost reads it.
+    pub(in crate::game) fn without_announced_spell(self, spell: ObjectId) -> Self {
+        Self {
+            announced_spell: Some(spell),
+            ..self
+        }
+    }
+
+    /// The same flow, as the program of one stack ability reads the mana
+    /// that paid for its activation.
+    pub(in crate::game) fn of_activation_paid_by(
+        self,
+        payment: &'a crate::state::PaymentRecord,
+    ) -> Self {
+        Self {
+            activation_payment: Some(payment),
+            ..self
+        }
+    }
+
+    pub(in crate::game) fn activation_payment(&self) -> Option<&'a crate::state::PaymentRecord> {
+        self.activation_payment
+    }
+
+    /// The same flow, as an entry reads the payment of the object that
+    /// enters. An object that no mana paid for has spent none.
+    pub(in crate::game) fn of_entering(self, object: ObjectId) -> Self {
+        Self {
+            entering_spell: Some(object),
+            ..self
+        }
+    }
+
+    /// The payment that an entry reads. `None` outside an entry.
+    pub(in crate::game) fn entering_spell(&self) -> Option<ObjectId> {
+        self.entering_spell
+    }
+
+    /// Whether the zone lists the spell that this query leaves out of it.
+    pub(in crate::game) fn lists_announced_spell(&self, location: ObjectLocation) -> bool {
+        self.announced_spell
+            .is_some_and(|spell| self.objects_in(location).contains(&spell))
+    }
+
+    pub(in crate::game) fn guard_words(&self) -> &'a [TextWordSubstitution] {
+        self.guard.unwrap_or_default()
     }
 
     pub(in crate::game) fn qualified_land_mana_kinds(
@@ -189,6 +307,19 @@ impl<'a> RulesQuery<'a> {
             (self.address(), controller, scope),
             || crate::game::payment::qualification::solve(*self, controller, scope),
         )
+    }
+
+    pub(in crate::game) fn tapped_mana_multiplier(
+        &self,
+        source: vizier_core::ObjectId,
+    ) -> Result<i64, EngineFault> {
+        crate::state::mana_multiplier(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            source,
+        )
+        .map_err(|_| EngineFault::Characteristics)
     }
 
     pub(in crate::game) fn land_tap_mana_replacements(
@@ -282,6 +413,15 @@ impl<'a> RulesQuery<'a> {
             .filter(|known| known.game == self.address().game)
     }
 
+    /// The retained record of an object that left the battlefield or another
+    /// zone, for a reference that still names it live.
+    pub(in crate::game) fn latest_last_known(
+        &self,
+        object: vizier_core::ObjectId,
+    ) -> Option<LastKnownId> {
+        self.state.last_known.latest_for(object)
+    }
+
     pub(in crate::game) fn reference_object(
         &self,
         reference: &ObjectReference,
@@ -325,6 +465,10 @@ impl<'a> RulesQuery<'a> {
         self.state.next_event
     }
 
+    pub(in crate::game) fn next_trigger(&self) -> crate::state::TriggerId {
+        self.state.next_trigger
+    }
+
     pub(in crate::game) fn next_transaction(&self) -> crate::state::TransactionId {
         self.state.next_transaction
     }
@@ -346,6 +490,34 @@ impl<'a> RulesQuery<'a> {
         self.context.effect(effect)
     }
 
+    /// The query effects of this game with one tag, in the order of
+    /// `effects`. The index is built once for all readers of a state. A
+    /// permission that names one card is under `granted_effects` only.
+    pub(in crate::game) fn rule_effects(
+        &self,
+        tag: crate::state::RuleTag,
+    ) -> impl Iterator<Item = (crate::state::EffectId, &'a crate::state::EffectState)> + use<'a>
+    {
+        let query = *self;
+        self.state
+            .rule_effect_candidates(self.address().game, tag)
+            .into_iter()
+            .filter_map(move |id| Some((id, query.effect(id)?)))
+    }
+
+    /// The permissions of this game that name one card.
+    pub(in crate::game) fn granted_effects(
+        &self,
+        card: ObjectId,
+    ) -> impl Iterator<Item = (crate::state::EffectId, &'a crate::state::EffectState)> + use<'a>
+    {
+        let query = *self;
+        self.state
+            .granted_effect_candidates(self.address().game, card)
+            .into_iter()
+            .filter_map(move |id| Some((id, query.effect(id)?)))
+    }
+
     pub(in crate::game) fn granted_ability_instances(
         &self,
         object: ObjectId,
@@ -357,6 +529,15 @@ impl<'a> RulesQuery<'a> {
             object,
             ability,
         )
+    }
+
+    /// The created watchers of this game whose ability `observes` accepts.
+    pub(in crate::game) fn created_watcher_candidates<E>(
+        &self,
+        observes: impl FnMut(vizier_content_magic::AbilityDefId) -> Result<bool, E>,
+    ) -> Result<Vec<crate::state::EffectId>, E> {
+        self.state
+            .created_watcher_candidates(self.address().game, observes)
     }
 
     #[cfg_attr(feature = "scan-profiling", track_caller)]
@@ -373,12 +554,13 @@ impl<'a> RulesQuery<'a> {
             Duration::UntilEndOfTurn(reference) | Duration::UntilEndOfCombat(reference) => {
                 reference.game == self.address().game
             }
-            Duration::UntilNextTurn { game, .. } | Duration::UntilNextStep { game, .. } => {
-                *game == self.address().game
-            }
+            Duration::UntilNextTurn { game, .. }
+            | Duration::DuringNextTurn { game, .. }
+            | Duration::UntilNextStep { game, .. } => *game == self.address().game,
             Duration::ForecastReveal { source, .. }
             | Duration::UntilControllerUntap(source)
             | Duration::WhileSource(source)
+            | Duration::WhileSourceControlled(source)
             | Duration::WhileSourceRemainsTapped { source, .. }
             | Duration::MiracleReveal { source, .. } => self.reference_object(source).is_some(),
             Duration::Permanent | Duration::UntilEvent(_) | Duration::Uses(_) => true,
@@ -465,19 +647,12 @@ impl<'a> RulesQuery<'a> {
         })
     }
 
+    /// The object `source` is attached to, by the attachment lookup: a
+    /// selection asks this once for each candidate.
     pub(in crate::game) fn attached_object(&self, source: ObjectId) -> Option<ObjectId> {
         self.object(source)?;
-        self.context.relations().find_map(|(_, relation)| {
-            if relation.kind != RelationKind::Attachment
-                || relation.from != RelationEndpoint::Object(source)
-            {
-                return None;
-            }
-            let RelationEndpoint::Object(object) = relation.to else {
-                return None;
-            };
-            self.object(object).map(|_| object)
-        })
+        let host = self.state.attachment_host(self.address().game, source)?;
+        self.object(host).map(|_| host)
     }
 
     pub(in crate::game) fn attached_player(&self, source: ObjectId) -> Option<PlayerId> {
@@ -626,14 +801,20 @@ impl<'a> RulesQuery<'a> {
         location: ObjectLocation,
     ) -> impl Iterator<Item = ObjectId> + '_ {
         self.objects_in(location).iter().copied().filter(|object| {
-            self.object(*object).is_some_and(|object| {
-                !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
-            })
+            self.announced_spell != Some(*object)
+                && self.object(*object).is_some_and(|object| {
+                    !matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.phased_out)
+                })
         })
     }
 
     pub(in crate::game) fn controller(&self, object: ObjectId) -> Option<PlayerId> {
         match &self.object(object)?.role {
+            ObjectRole::Permanent(permanent)
+                if !crate::state::verifying_memos() && self.has_stable_battlefield() =>
+            {
+                Some(permanent.base_controller)
+            }
             ObjectRole::Permanent(_) => self.current_controller(object).ok()?,
             ObjectRole::Spell(value) => Some(value.controller),
             ObjectRole::StackAbility(value) => Some(value.controller),
@@ -687,8 +868,14 @@ impl<'a> RulesQuery<'a> {
         object: ObjectId,
         player: PlayerId,
     ) -> Result<Option<Timestamp>, CharacteristicError> {
-        if self.object(object).is_none() {
+        let Some(record) = self.object(object) else {
             return Ok(None);
+        };
+        if let ObjectRole::Permanent(permanent) = &record.role
+            && !crate::state::verifying_memos()
+            && self.has_stable_battlefield()
+        {
+            return Ok((permanent.base_controller == player).then_some(permanent.controlled_since));
         }
         derive_controller_since(
             self.state,
@@ -703,10 +890,19 @@ impl<'a> RulesQuery<'a> {
         self.object(object)?;
         super::owner(self.state, object)
     }
+    /// The state that the query reads, for the readers of recorded choices.
+    pub(in crate::game) const fn magic_state(&self) -> &'a MagicState {
+        self.state
+    }
     pub(in crate::game) fn current_characteristics(
         &self,
         object: ObjectId,
     ) -> Result<CurrentCharacteristics, CharacteristicError> {
+        if self.guard.is_some() && !self.declared {
+            return self
+                .current_characteristics_shared(object)
+                .map(|current| (*current).clone());
+        }
         self.object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
         derive_characteristics(
@@ -725,6 +921,14 @@ impl<'a> RulesQuery<'a> {
     ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
         self.object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
+        if self.guard.is_some() && !self.declared {
+            return derive_for_guard(
+                self.state,
+                self.pack.catalog(),
+                self.characteristic_rules,
+                object,
+            );
+        }
         crate::state::derive_characteristics_shared(
             self.state,
             self.pack.catalog(),
@@ -732,6 +936,32 @@ impl<'a> RulesQuery<'a> {
             object,
         )
     }
+    /// The characteristics that answer a power or a toughness. A guard stops
+    /// before the layers that set them, which run for a permanent. A card in
+    /// exile takes no change from them that depends on the guard, so a guard
+    /// reads it whole.
+    pub(in crate::game) fn measured_characteristics(
+        &self,
+        object: ObjectId,
+    ) -> Result<std::sync::Arc<CurrentCharacteristics>, CharacteristicError> {
+        let exiled = self.object(object).is_some_and(|object| {
+            self.state
+                .instances
+                .get(object.game)
+                .and_then(|game| game.regions.get(object.location.region))
+                .is_some_and(|region| region.kind == crate::state::ZoneKind::Exile)
+        });
+        if self.guard.is_some() && !self.declared && exiled {
+            return crate::state::derive_characteristics_shared(
+                self.state,
+                self.pack.catalog(),
+                self.characteristic_rules,
+                object,
+            );
+        }
+        self.current_characteristics_shared(object)
+    }
+
     pub(in crate::game) fn current_controller(
         &self,
         object: ObjectId,
@@ -745,9 +975,8 @@ impl<'a> RulesQuery<'a> {
             object,
         )
     }
-    pub(in crate::game) fn stack_objects(&self) -> Vec<ObjectId> {
+    pub(in crate::game) fn stack_objects(&self) -> &'a [ObjectId] {
         self.objects_in(self.location(ZoneKind::Stack, None))
-            .to_vec()
     }
     pub(in crate::game) fn active_player(&self) -> Option<PlayerId> {
         self.active_flow().turn.player.active()
@@ -781,6 +1010,8 @@ mod death_history;
 mod commander;
 #[path = "commander_draw_life.rs"]
 mod commander_draw_life;
+#[path = "query_object_state.rs"]
+mod object_state;
 #[path = "query_context_references.rs"]
 mod references;
 #[path = "query_context_runtime.rs"]

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.vibrant-outburst";
+case = "It deals three damage to one creature and taps another one, and no third one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Vibrant Outburst"];
+covers = ["601.2c", "120.3e", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "a0cbb1ba-73b1-4418-bbe3-5d1a02007c08" as $card { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$c]; target_group 2 = [$d]; };
+}

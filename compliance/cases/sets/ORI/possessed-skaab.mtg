@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ORI.possessed-skaab";
+case = "Three Possessed Skaabs return an instant, a sorcery and a creature card, and a Skaab that would die is exiled instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Possessed Skaab"];
+covers = ["603.6a", "608.2b", "614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 3, red: 1, colorless: 9 };
+  mana B = {};
+  card oracle "a42b567d-6bfc-49e7-8f91-917e2bb3046c" as $k1 { owner = A; zone = hand; }
+  card oracle "a42b567d-6bfc-49e7-8f91-917e2bb3046c" as $k2 { owner = A; zone = hand; }
+  card oracle "a42b567d-6bfc-49e7-8f91-917e2bb3046c" as $k3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $k1;
+  A choose for $k1 choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A cast $k2;
+  A choose for $k2 choice 0 = $div;
+  A pass priority;
+  B pass priority;
+  A cast $k3;
+  A choose for $k3 choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $k1;
+}

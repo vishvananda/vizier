@@ -1,46 +1,7 @@
 //! Reflexive follow-up definitions belong to the creating spell, not its token.
 use crate::compiler_collect_evidence::ReflexiveSpec;
-use crate::{AbilityAst, AbilitySpec, EffectRecipient, EffectSpec};
+use crate::{AbilityAst, AbilitySpec, EffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, Register, ValueType};
-
-pub(crate) fn attach_fight(
-    mut spell: crate::SpellEffectSpec,
-    target: crate::TargetSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let (mut followup, ..) = crate::compiler_fight::entry(target.predicate.clone(), false);
-    let AbilityAst::TriggeredEffects {
-        targets, trigger, ..
-    } = &mut followup
-    else {
-        return None;
-    };
-    targets[0] = target;
-    trigger.subject = crate::TriggerSubject::Any;
-    trigger.from_zone = None;
-    trigger.to_zone = Some(crate::AbilityZone::Battlefield);
-    trigger.object_filter = None;
-    let [
-        EffectSpec::Primitive(crate::EffectPrimitive::TokenCreationAttached {
-            recipient: EffectRecipient::Target,
-            trigger,
-            ..
-        }),
-    ] = spell.effects.as_mut_slice()
-    else {
-        return None;
-    };
-    *trigger = Some(Box::new(ReflexiveSpec {
-        ordinal: 0,
-        ability: Box::new(followup),
-        syntax: "internal.attached_creation_fight",
-        mechanic: "fight.source_entry",
-    }));
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.attached_creation_reflexive",
-        "object.create_attached_token",
-    ))
-}
 
 pub(crate) fn prepare(
     ast: &mut AbilityAst,
@@ -86,6 +47,13 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     };
     *trigger = None;
     let mut program = crate::compiler_role_token::lower(&primary)?;
+    link(&mut program, ordinal);
+    Some(program)
+}
+
+/// The caller supplies the single targeted creation program with
+/// target, definition and controller parameters.
+pub(crate) fn link(program: &mut Program, ordinal: u32) {
     let register = Register::new(3, ValueType::Int);
     program.operations.insert(
         0,
@@ -108,7 +76,6 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     program.required_capabilities.insert(Capability::CoreAction(
         ActionKind::ReflexiveAttachedCreation,
     ));
-    Some(program)
 }
 
 pub(crate) fn hash_trigger(

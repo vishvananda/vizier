@@ -3,22 +3,22 @@ use crate::{AbilityKind, default_ruleset};
 pub(crate) fn verdant_embrace_compiles_its_granted_upkeep_token_trigger() {
     let source = r#"{"oracle_id":"f0bbd988-50b7-476c-9183-dfabd4a95079","name":"Verdant Embrace","layout":"normal","mana_cost":"{3}{G}{G}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets +3/+3 and has \"At the beginning of each upkeep, create a 1/1 green Saproling creature token.\"","keywords":["Enchant"]}"#;
     crate::compiler::assert_packet_artifact_round_trip(source);
-    let compiled =
-        crate::compile_oracle_fixture(source, &default_ruleset().expect("default ruleset"))
-            .expect("Verdant Embrace compiles");
+    let compiled = crate::compiler::compile_oracle_fixture(
+        source,
+        &default_ruleset().expect("default ruleset"),
+    )
+    .expect("Verdant Embrace compiles");
+    assert!(compiled.tokens.iter().any(|token| {
+        token.spec.subtypes == ["Saproling"]
+            && token.spec.colors == [crate::ManaColor::Green]
+            && (token.spec.power, token.spec.toughness) == (1, 1)
+    }));
     assert!(compiled.abilities.iter().any(|ability| {
         ability.spec.kind == AbilityKind::Triggered
             && ability.spec.trigger.as_ref().is_some_and(|trigger| {
                 trigger.step == Some(crate::TriggerStep::Upkeep)
                     && trigger.controller_scope == crate::TriggerControllerScope::Any
             })
-            && matches!(
-                ability.spec.effects.as_slice(),
-                [crate::EffectSpec::CreateToken {
-                    count: crate::ResolutionNumberExpression::Constant(1),
-                    token,
-                }] if token.subtypes == ["Saproling"]
-            )
             && ability.program.operations.iter().any(|operation| {
                 matches!(
                     operation,

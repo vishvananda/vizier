@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.swarming-goblins";
+case = "A d20 result of 9 or less creates one 1/1 red Goblin token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Swarming Goblins"];
+seed = 1;
+covers = ["706.2", "706.3", "603.6a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "6a038dec-2d9c-4422-a0f3-94bf70e55217" as $goblins { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $goblins;
+}

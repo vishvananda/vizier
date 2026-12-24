@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.big-game-hunter-declined";
+case = "The discarded card is not cast for its madness cost and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Big Game Hunter"];
+covers = ["702.35a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab55834f-c935-4773-89c6-bec9712284eb" as $card { owner = A; zone = hand; }
+  card oracle "d9b6656d-d71f-4359-bf6f-b76089741e29" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

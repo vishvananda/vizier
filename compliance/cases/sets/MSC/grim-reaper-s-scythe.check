@@ -1,0 +1,15 @@
+legal;
+$theirs.zone = exile;
+$twice.zone = exile;
+$sac1.zone = exile;
+$sac2.zone = exile;
+$ret.zone = exile;
+$card.tapped = true;
+$card.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_2.subtypes = ["Zombie"];
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+stack.objects = [];

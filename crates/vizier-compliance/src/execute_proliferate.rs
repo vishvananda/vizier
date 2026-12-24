@@ -1,8 +1,8 @@
 use vizier_core::PlayerId;
-use vizier_magic::{MagicEngine, MagicOutcome};
+use vizier_magic::MagicEngine;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, outcome_status};
+use super::{ActionStatus, Driver, answered};
 use crate::ComplianceError;
 
 impl Driver {
@@ -12,13 +12,9 @@ impl Driver {
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingProliferateDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_proliferate
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("no pending proliferate decision"))?;
         if pending.authority != actor || action.occurrence != 0 {
-            self.pending_proliferate = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "proliferate authority or occurrence is invalid".into(),
             ));
@@ -64,23 +60,6 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        // Proliferation can commit a counter change that opens another typed
-        // decision, such as a Saga chapter's targets. Retain that continuation
-        // through the same owner used by other committed commands.
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && self.suspend_for_committed_choice(engine, next)?
-        {
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedProliferate(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "proliferate repeated with no following choice action",
-                ));
-            }
-            self.pending_proliferate = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        outcome_status(&outcome)
+        answered(engine, &outcome, next)
     }
 }

@@ -130,8 +130,15 @@ pub(super) fn emblem_recipe(
 ) -> Option<VisibleTextRecipe> {
     let (_, template) = engine.public_emblem_source(viewer, source)?;
     let face = engine.card_pack().default_face(template)?;
-    face.abilities
-        .contains(&ability)
+    // A delayed ability of the emblem belongs to the face without being one
+    // of its printed abilities (rule 603.7).
+    engine
+        .card_pack()
+        .catalog()
+        .ability(ability)
+        .is_some_and(|definition| {
+            definition.owner == vizier_content_magic::AbilityOwner::Face(face.id)
+        })
         .then(|| VisibleTextRecipe {
             face: face.id,
             effective_name: face.name,

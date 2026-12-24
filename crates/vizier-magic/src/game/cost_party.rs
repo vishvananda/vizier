@@ -1,58 +1,41 @@
-//! Magic's maximum party (CR 700.8) supplies a count to the shared cost pipeline.
-use super::MagicEngine;
-use crate::state::ObjectRole;
-use vizier_content_magic::StaticGenericCostModification;
+//! Magic's maximum party (CR 700.8) for casting costs and effects.
+use super::query::RulesQuery;
+use crate::state::ZoneKind;
 use vizier_core::PlayerId;
 
 const ROLES: [&str; 4] = ["Cleric", "Rogue", "Warrior", "Wizard"];
 
-pub(super) fn modification(
-    engine: &MagicEngine,
-    generic: u32,
-    caster: PlayerId,
-) -> Option<StaticGenericCostModification> {
-    let mut members = Vec::new();
-    let creature = engine.pack.creature_type()?;
-    let catalog = engine.pack.catalog();
-    for (id, object) in engine.state.objects().iter() {
-        if object.game != engine.rules_query().active_game().id {
-            continue;
+pub(super) fn count(query: RulesQuery<'_>, player: PlayerId) -> Option<u32> {
+    query.player(player)?;
+    let creature = query.pack.creature_type()?;
+    let subtypes = &query.pack.catalog().registries.subtypes;
+    let roles = ROLES.map(|name| subtypes.id_for(name));
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    maximum(query.rules_objects_in(battlefield).map(|id| {
+        let current = query.current_characteristics_shared(id).ok()?;
+        if current.controller != Some(player) || !current.type_line.card_types.contains(&creature) {
+            return Some(0);
         }
-        let ObjectRole::Permanent(permanent) = &object.role else {
-            continue;
-        };
-        if permanent.phased_out {
-            continue;
-        }
-        let current = engine.current_characteristics_shared(id).ok()?;
-        if current.controller != Some(caster) || !current.type_line.card_types.contains(&creature) {
-            continue;
-        }
-        let mut roles = 0;
-        for (index, name) in ROLES.iter().enumerate() {
-            if catalog
-                .registries
-                .subtypes
-                .id_for(name)
-                .is_some_and(|subtype| current.type_line.subtypes.contains(&subtype))
-            {
-                roles |= 1 << index;
+        let mut mask = 0;
+        for (index, role) in roles.iter().enumerate() {
+            if role.is_some_and(|subtype| current.type_line.subtypes.contains(&subtype)) {
+                mask |= 1 << index;
             }
         }
-        members.push(roles);
-    }
-    Some(StaticGenericCostModification::Reduce {
-        amount: generic.checked_mul(party_size(members))?,
-        minimum_total_mana: 0,
-    })
+        Some(mask)
+    }))
 }
 
 /// Each mask is one creature's eligible roles. An iteration uses only the
 /// previous reachable masks, so that creature can fill at most one role.
-fn party_size(members: impl IntoIterator<Item = u8>) -> u32 {
+fn maximum(members: impl Iterator<Item = Option<u8>>) -> Option<u32> {
     let mut reachable = [false; 16];
     reachable[0] = true;
     for roles in members {
+        let roles = roles?;
+        if roles == 0 {
+            continue;
+        }
         let previous = reachable;
         for (assigned, possible) in previous.into_iter().enumerate() {
             if possible {
@@ -65,7 +48,7 @@ fn party_size(members: impl IntoIterator<Item = u8>) -> u32 {
             }
         }
         if reachable[15] {
-            return 4;
+            return Some(4);
         }
     }
     reachable
@@ -73,7 +56,6 @@ fn party_size(members: impl IntoIterator<Item = u8>) -> u32 {
         .enumerate()
         .filter_map(|(mask, possible)| possible.then_some(mask.count_ones()))
         .max()
-        .unwrap_or(0)
 }
 
 #[cfg(test)]

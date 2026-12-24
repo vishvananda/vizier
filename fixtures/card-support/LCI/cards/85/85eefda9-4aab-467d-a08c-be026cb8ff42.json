@@ -6,8 +6,14 @@
     "221",
     "299"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.sequence_decisions.explore_twice_keeps_the_card"
+  ],
+  "set_cases": [
+    "set.LCI.amalia-benavides-aguirre",
+    "set.LCI.amalia-benavides-aguirre-over"
+  ]
 }

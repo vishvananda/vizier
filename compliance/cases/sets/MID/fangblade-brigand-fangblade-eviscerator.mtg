@@ -8,7 +8,10 @@ tags = ["set:MID", "Fangblade Brigand", "Fangblade Eviscerator", "daybound", "ni
 covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g", "602.2b", "611.2a"];
 
 state {
-  mana B = { white: 2, colorless: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
   card "Urza's Bauble" as $wine_draw1 { owner = B; zone = library; }
   card "Urza's Bauble" as $wine_draw2 { owner = B; zone = library; }
   card "Mountain" as $draw_a { owner = A; zone = A.library; }
@@ -27,7 +30,8 @@ state {
   card "Mountain" as $mountain_5 { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $mountain_6 { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $mountain_7 { owner = A; controller = A; zone = battlefield; }
-  mana A = { red: 1, colorless: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

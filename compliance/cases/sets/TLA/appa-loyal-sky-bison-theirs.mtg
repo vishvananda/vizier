@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.appa-loyal-sky-bison-theirs";
+case = "Appa cannot airbend a permanent of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Appa, Loyal Sky Bison"];
+covers = ["508.1m", "700.2b", "701.65a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c6e28cf0-81c7-4f52-a29b-988cc6fd31ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $bell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $foe;
+}

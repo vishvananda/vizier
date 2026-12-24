@@ -19,6 +19,7 @@ state {
 actions {
   A attack [$source -> B, $other_attacker -> C] at B hold;
   B block [];
+  C block [];
   checkpoint;
   A choose for $source choice 0 = $other_defender_creature;
 }

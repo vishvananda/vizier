@@ -19,6 +19,10 @@ pub(super) fn render(
     let program = resolution_program(catalog, ability)?;
     let crafted_attacker = crate::crafted_attacker_program::matches(program);
     let (pair, damage) = decode(program).ok_or_else(invalid)?;
+    // The printed templates name one permanent for each domain.
+    if pair.count != 1 {
+        return Err(invalid());
+    }
     let mut output = TokenBuilder::default();
     match ability.kind {
         AbilityKind::Spell if ability.trigger.is_none() => {}
@@ -47,7 +51,7 @@ pub(super) fn render(
         | AbilityKind::Triggered => return Err(invalid()),
     }
     match pair.scope {
-        SacrificeScope::TargetPlayer => {
+        SacrificeScope::Player => {
             let [target] = ability.targets.as_slice() else {
                 return Err(invalid());
             };
@@ -61,6 +65,7 @@ pub(super) fn render(
             }
             output.text("Target player sacrifices ");
         }
+        SacrificeScope::Players => return Err(invalid()),
         SacrificeScope::Opponents => {
             if !ability.targets.is_empty() {
                 return Err(invalid());
@@ -102,5 +107,6 @@ const fn permanent(domain: SacrificeDomain) -> &'static str {
         SacrificeDomain::Land => "a land",
         SacrificeDomain::ArtifactCreature => "an artifact creature",
         SacrificeDomain::NonartifactCreature => "a nonartifact creature",
+        SacrificeDomain::Permanent => "a permanent",
     }
 }

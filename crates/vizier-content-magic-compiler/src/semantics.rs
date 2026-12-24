@@ -14,6 +14,9 @@ pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Rules
     let mut names = SemanticNames::default();
     for card in cards {
         names.card_names.insert(card.card.name.clone());
+        names
+            .card_names
+            .extend(card.selection_names.iter().cloned());
         names.keywords.extend(card.card.keywords.iter().cloned());
         crate::token_vocabulary::extend(
             &card.tokens,
@@ -39,6 +42,10 @@ pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Rules
             names.collect_ability(ability);
         }
         for face in &card.card.faces {
+            // Bestow adds the Aura subtype only while bestowed (702.103).
+            if face.bestow_cost.is_some() {
+                names.subtypes.insert("Aura".to_owned());
+            }
             crate::compiler_splice::collect(
                 &face.splice,
                 &mut names.card_types,
@@ -46,6 +53,18 @@ pub fn ruleset_for_cards(base: &Ruleset, cards: &[CompiledCard]) -> Result<Rules
                 &mut names.supertypes,
             );
             crate::compiler_suspend::collect_keywords(face.suspend.as_ref(), &mut names.keywords);
+            crate::compiler_buyback::collect_costs(
+                &face.kicker_additional_costs,
+                &mut names.card_types,
+                &mut names.subtypes,
+                &mut names.supertypes,
+            );
+            crate::compiler_buyback::collect_costs(
+                &face.flashback_additional_costs,
+                &mut names.card_types,
+                &mut names.subtypes,
+                &mut names.supertypes,
+            );
             crate::compiler_buyback::collect(
                 face.buyback.as_ref(),
                 &mut names.card_types,
@@ -168,6 +187,27 @@ struct SemanticNames {
 
 impl SemanticNames {
     fn collect_ability(&mut self, ability: &crate::CompiledAbility) {
+        self.subtypes.extend(ability.entry_subtype.iter().cloned());
+        if let Ok(Some(steps)) = vizier_content_magic::decode_entry_program(&ability.program) {
+            self.subtypes
+                .extend(steps.subtype_names().into_iter().map(str::to_owned));
+        }
+        if let Ok(vizier_content_magic::StaticOperation::EntersAsCopy { pool, .. }) =
+            vizier_content_magic::decode_static_operation(&ability.program)
+        {
+            self.subtypes
+                .extend(pool.subtype_names().into_iter().map(str::to_owned));
+        }
+        if let Ok(Some(choice)) =
+            vizier_content_magic::decode_entry_characteristics(&ability.program)
+        {
+            self.subtypes.extend(
+                choice
+                    .options
+                    .into_iter()
+                    .filter_map(|option| option.add_subtype),
+            );
+        }
         match ability.mechanic_id.as_str() {
             "keyword.increment" => {
                 self.keywords.insert("Increment".to_owned());
@@ -180,7 +220,25 @@ impl SemanticNames {
             }
             _ => {}
         }
-        if ability.spec.effects.iter().any(|effect| {
+        self.subtypes.extend(
+            ability
+                .display
+                .iter()
+                .flat_map(crate::catalog_builder::display::subtypes)
+                .map(str::to_owned),
+        );
+        if ability.program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ConstEntryValueDomain {
+                    value: vizier_rules::EntryValueKind::CreatureType,
+                    ..
+                } | vizier_rules::Operation::Choose {
+                    kind: vizier_rules::DecisionKind::CreatureType,
+                    ..
+                }
+            )
+        }) || ability.spec.effects.iter().any(|effect| {
             matches!(
                 effect,
                 crate::EffectSpec::ScalarValueChoice(crate::ability_spec::ValueChoiceSpec {
@@ -189,16 +247,13 @@ impl SemanticNames {
                 })
             ) || matches!(effect,
         crate::EffectSpec::EntersChooseValues { choices: crate::ability_spec::EntryChoiceSpec::Values(choices) }
-            if choices.contains(&crate::EntryValueKind::CreatureType))
+            if choices.iter().any(|choice| choice.quality() == crate::EntryValueKind::CreatureType))
         }) {
             self.subtypes
                 .extend(vizier_content_magic::CREATURE_SUBTYPES.lines().map(str::to_owned));
         }
 
-        if ability
-            .spec
-            .changes_text_words(TextWordDomain::BasicLandType)
-        {
+        if ability.changes_text_words(TextWordDomain::BasicLandType) {
             self.subtypes
                 .extend(["Plains", "Island", "Swamp", "Mountain", "Forest"].map(str::to_owned));
             self.keywords.extend(
@@ -212,17 +267,12 @@ impl SemanticNames {
                 .map(str::to_owned),
             );
         }
-        self.card_names.extend(
-            ability
-                .spec
-                .referenced_tokens()
-                .map(|token| token.name.clone()),
-        );
+        self.card_names
+            .extend(ability.referenced_tokens().map(|token| token.name.clone()));
         self.card_names
             .extend(ability.spec.referenced_card_names().map(str::to_owned));
         self.keywords.extend(
             ability
-                .spec
                 .referenced_keywords()
                 .map(|keyword| keyword.oracle_name().to_owned()),
         );
@@ -234,10 +284,72 @@ impl SemanticNames {
         );
         self.card_types
             .extend(ability.spec.referenced_card_type_names().map(str::to_owned));
+        let (characteristic_types, characteristic_subtypes, spell_types) =
+            ability.node_characteristic_vocabulary();
+        self.card_types.extend(
+            characteristic_types
+                .into_iter()
+                .map(|kind| kind.oracle_name().to_owned()),
+        );
+        self.card_types
+            .extend(spell_types.into_iter().map(str::to_owned));
+        self.subtypes.extend(characteristic_subtypes);
+        if let Some(selector) = &ability.static_selector {
+            self.card_types.extend(
+                selector
+                    .permanent_types
+                    .iter()
+                    .chain(&selector.excluded_permanent_types)
+                    .map(|kind| kind.oracle_name().to_owned()),
+            );
+            self.subtypes.extend(selector.subtypes.iter().cloned());
+            self.subtypes.extend(
+                selector
+                    .predicate
+                    .iter()
+                    .flat_map(|predicate| predicate.subtypes())
+                    .map(str::to_owned),
+            );
+            self.supertypes
+                .extend(selector.supertype.map(|kind| kind.oracle_name().to_owned()));
+        }
+        if let Some(condition) = &ability.static_condition {
+            self.card_types.extend(
+                condition
+                    .graveyard_card_types()
+                    .iter()
+                    .map(|ty| ty.oracle_name().to_owned()),
+            );
+            self.card_types.extend(
+                crate::ability_references::condition_permanent_types(condition)
+                    .into_iter()
+                    .map(|kind| kind.oracle_name().to_owned()),
+            );
+            self.subtypes.extend(
+                crate::ability_references::condition_subtypes(condition)
+                    .into_iter()
+                    .map(str::to_owned),
+            );
+            let mut current = condition;
+            while let crate::EffectCondition::Not(inner) = current {
+                current = inner;
+            }
+            if matches!(
+                current,
+                crate::EffectCondition::SourceControllerControlsSnowLand
+            ) {
+                self.supertypes.insert("Snow".to_owned());
+            }
+        }
+        if ability.needs_implicit_creature_type() {
+            self.card_types.insert("Creature".to_owned());
+        }
         self.subtypes
-            .extend(ability.spec.referenced_subtypes().map(str::to_owned));
+            .extend(ability.referenced_subtypes().map(str::to_owned));
         self.supertypes
             .extend(ability.spec.referenced_supertypes().map(str::to_owned));
+        self.supertypes
+            .extend(ability.node_constant_supertypes().map(str::to_owned));
         if let Some(cleave) = ability
             .spec
             .mode_choice

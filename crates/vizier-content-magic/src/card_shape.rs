@@ -277,33 +277,6 @@ fn one_target(predicate: TargetPredicate) -> TargetGroupDefinition {
     }
 }
 
-/// Decode an untargeted spell that boosts the creatures its controller
-/// controls at resolution, for exactly the existing until-end-of-turn duration.
-#[must_use]
-pub fn decode_spell_pump_controlled(
-    catalog: &DefinitionCatalog,
-    ability: &AbilityDefinition,
-) -> Option<SpellPumpTarget> {
-    if ability.kind != AbilityKind::Spell
-        || !unstaged_metadata(ability)
-        || ability.active_zones.zones.as_slice() != [AbilityZone::Stack]
-        || ability.traits != BTreeSet::from([AbilityTrait::SpellAbility])
-        || ability.trigger.is_some()
-        || !ability.static_contributions.is_empty()
-        || !ability.targets.is_empty()
-        || ability.programs
-            != (AbilityPrograms {
-                resolution: ability.programs.resolution,
-                continuous: ability.programs.continuous.clone(),
-                ..AbilityPrograms::default()
-            })
-    {
-        return None;
-    }
-    let (power, toughness) = crate::rules_text::decode_controlled_pump(catalog, ability)?;
-    Some(SpellPumpTarget { power, toughness })
-}
-
 /// Decode the target-pump spell shape from typed definitions: one target
 /// creature and a resolution whose one continuous contribution changes its
 /// power and toughness by constants until end of turn. Anything else returns

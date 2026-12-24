@@ -1,0 +1,11 @@
+legal;
+$dead.zone = A.hand;
+$card.zone = battlefield;
+$card.name = "Ghost Lantern";
+$host.counter["+1/+1"] = 1;
+$host.power = 2;
+$host.toughness = 7;
+$victim.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

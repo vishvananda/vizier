@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C14.whirlwind";
+case = "Whirlwind destroys the flying creatures of both players and spares a creature with reach and a creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Whirlwind"];
+covers = ["701.8a", "702.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d3946df7-cb24-47c0-a8b0-1bdf95d99926" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

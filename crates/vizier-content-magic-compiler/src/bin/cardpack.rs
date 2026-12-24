@@ -11,6 +11,9 @@ use std::process::ExitCode;
 
 use serde::Serialize;
 
+use vizier_content_magic::content_parts::{
+    PartsError, check_release, load_pack, read_release_directory,
+};
 #[cfg(feature = "oracle-grammar")]
 use vizier_content_magic_compiler::ScryfallSetImportError;
 #[cfg(feature = "oracle-grammar")]
@@ -19,7 +22,7 @@ use vizier_content_magic_compiler::{
 };
 use vizier_content_magic_compiler::{
     CardDeckRestriction, DefinitionCatalog, ManaKind, ManaSymbol, ReminderPolicy,
-    RulesTextRenderer, TypeLine, load_cardpack,
+    RulesTextRenderer, TypeLine,
 };
 
 #[cfg(feature = "oracle-grammar")]
@@ -64,6 +67,9 @@ fn run(arguments: impl Iterator<Item = OsString>) -> Result<(), ToolError> {
     if command == "manifest" {
         return manifest_command(&mut arguments);
     }
+    if command == "release-check" {
+        return release_check_command(&mut arguments);
+    }
     #[cfg(feature = "oracle-grammar")]
     {
         if arguments
@@ -76,6 +82,17 @@ fn run(arguments: impl Iterator<Item = OsString>) -> Result<(), ToolError> {
     }
     #[cfg(not(feature = "oracle-grammar"))]
     Err(ToolError::OracleGrammarFeatureRequired)
+}
+
+/// Reads a release directory, checks each file against the descriptor and
+/// admits the release that the files hold. Prints the release root.
+fn release_check_command(arguments: &mut impl Iterator<Item = OsString>) -> Result<(), ToolError> {
+    let directory = path_argument(arguments.next())?;
+    require_end(arguments)?;
+    let release = read_release_directory(&directory)?;
+    check_release(&release)?;
+    println!("{}", format_hash(release.root.0.0));
+    Ok(())
 }
 
 #[derive(Serialize)]
@@ -103,7 +120,7 @@ fn manifest_command(arguments: &mut impl Iterator<Item = OsString>) -> Result<()
     let artifact = path_argument(arguments.next())?;
     let output = path_argument(arguments.next())?;
     require_end(arguments)?;
-    let loaded = load_cardpack(&fs::read(artifact)?)?;
+    let loaded = load_pack(&artifact)?;
     let renderer = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None);
     let mut cards = BTreeMap::new();
     for card in &loaded.catalog.cards {
@@ -313,7 +330,6 @@ fn print_audit(report: &CoverageReport, compiler_hash: [u8; 32]) {
     }
 }
 
-#[cfg(feature = "oracle-grammar")]
 fn format_hash(value: [u8; 32]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut output = String::with_capacity(64);
@@ -395,6 +411,9 @@ enum ToolError {
     #[cfg(feature = "oracle-grammar")]
     Evidence(vizier_content_magic_compiler::EvidenceError),
     Artifact(vizier_content_magic_compiler::ArtifactError),
+    Release(PartsError),
+    #[cfg(feature = "oracle-grammar")]
+    Ledger(vizier_content_magic_compiler::LedgerError),
     #[cfg(feature = "oracle-grammar")]
     ArtifactCompilation(vizier_content_magic_compiler::CardPackCompileError),
     #[cfg(feature = "oracle-grammar")]
@@ -428,6 +447,8 @@ impl fmt::Display for ToolError {
                  cardpack catalog-identity --published-faces ARCHIVE BASE SOURCE OUTPUT | \
                  cardpack evidence [--published-faces ARCHIVE] SOURCE EVIDENCE | \
                  cardpack build|verify [--published-faces ARCHIVE] SOURCE EVIDENCE ARTIFACT | \
+                 cardpack release-write [--published-faces ARCHIVE] [--first-release] SOURCE \
+                 EVIDENCE LEDGER DIRECTORY | cardpack release-check DIRECTORY | \
                  cardpack manifest ARTIFACT OUTPUT",
             ),
             Self::Io(error) => write!(formatter, "I/O error: {error}"),
@@ -436,6 +457,9 @@ impl fmt::Display for ToolError {
             #[cfg(feature = "oracle-grammar")]
             Self::Evidence(error) => write!(formatter, "evidence error: {error}"),
             Self::Artifact(error) => write!(formatter, "artifact error: {error}"),
+            Self::Release(error) => write!(formatter, "release error: {error}"),
+            #[cfg(feature = "oracle-grammar")]
+            Self::Ledger(error) => write!(formatter, "ID ledger error: {error}"),
             #[cfg(feature = "oracle-grammar")]
             Self::ArtifactCompilation(error) => {
                 write!(formatter, "artifact compilation error: {error}")
@@ -478,6 +502,19 @@ impl Error for ToolError {
             Self::Json(error) => Some(error),
             _ => None,
         }
+    }
+}
+
+impl From<PartsError> for ToolError {
+    fn from(error: PartsError) -> Self {
+        Self::Release(error)
+    }
+}
+
+#[cfg(feature = "oracle-grammar")]
+impl From<vizier_content_magic_compiler::LedgerError> for ToolError {
+    fn from(error: vizier_content_magic_compiler::LedgerError) -> Self {
+        Self::Ledger(error)
     }
 }
 

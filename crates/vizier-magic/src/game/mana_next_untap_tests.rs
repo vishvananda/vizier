@@ -51,7 +51,7 @@ fn activate(
             activation: ManaAbilityActivation {
                 source,
                 ability_ordinal: u32::from(color.is_some()),
-                mana_kind: color,
+                mana_kind: color.map(Into::into),
                 sacrifice: None,
                 counters_removed: None,
             },
@@ -66,6 +66,7 @@ pub(crate) fn chosen_mana_skips_one_untap_while_colorless_recovers_with_replay()
         driver.checkpoint(&engine);
         activate(&mut engine, &mut driver, sources[0], Some(color));
         activate(&mut engine, &mut driver, sources[1], None);
+        crate::game::test_support::assert_recipient_roots(&engine);
         assert!(tapped(&engine, sources[0]));
         assert!(
             engine
@@ -88,6 +89,7 @@ pub(crate) fn chosen_mana_skips_one_untap_while_colorless_recovers_with_replay()
         driver.enter_main(&mut engine);
         assert!(tapped(&engine, sources[0]));
         assert!(!tapped(&engine, sources[1]));
+        crate::game::test_support::assert_recipient_roots(&engine);
         driver.finish_turn(&mut engine);
         driver.finish_turn(&mut engine);
         driver.enter_main(&mut engine);

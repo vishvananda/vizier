@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOU.jace-s-defeat";
+case = "The counter of a blue planeswalker that is not Jace gives no scry, and the counter of Jace Beleren gives scry two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Jace's Defeat"];
+covers = ["701.6a", "701.22a", "205.3j"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = { blue: 4, colorless: 5 };
+  card oracle "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af" as $card { owner = A; zone = hand; }
+  card oracle "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af" as $second { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand; }
+  card oracle "34e1477a-c0fb-4364-bb93-04a85c0c2517" as $yanling { owner = B; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B cast $yanling hold;
+  B pass priority;
+  A cast $card targeting $yanling;
+  B cast $jace hold;
+  B pass priority;
+  A cast $second targeting $jace;
+  A choose for $second choice 0 = ordered [$l1, $l2];
+  B pass priority;
+  A cast $draw;
+}

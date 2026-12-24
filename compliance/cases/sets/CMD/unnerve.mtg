@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMD.unnerve";
+case = "Unnerve makes the opponent discard two cards and leaves its controller's hand alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Unnerve"];
+covers = ["701.9a", "608.2c", "102.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8386f43f-8106-415c-a9a6-7fd3f5b060f3" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $x1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $x2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $x3 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $m1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$x1, $x2];
+}

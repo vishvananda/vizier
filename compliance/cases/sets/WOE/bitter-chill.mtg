@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.WOE.bitter-chill";
+case = "Bitter Chill taps its creature and keeps it tapped, and when it dies its controller pays 1 to scry 1 and draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Bitter Chill"];
+covers = ["303.4", "603.6a", "502.3", "603.6c", "603.12", "701.22a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "be0dcad2-8e84-4e9f-b69c-837b40b8fb83" as $card { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $dis targeting $card;
+  A payment activate $p1;
+  A payment activate $p2;
+  A payment commit;
+  A payment activate $p3;
+  A payment commit;
+  A choose for $card choice 0 = ordered [$d1];
+}

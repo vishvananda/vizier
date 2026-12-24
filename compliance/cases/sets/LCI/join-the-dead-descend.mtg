@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCI.join-the-dead-descend";
+case = "With four permanent cards in the graveyard the creature gets minus ten instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Join the Dead"];
+covers = ["207.2c", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b153fc70-0312-4856-befd-bb6b9a04a26e" as $card { owner = A; zone = hand; }
+  card oracle "5114f3e0-339d-46d6-9d44-97fa0afbd7c5" as $slag { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $slag;
+}

@@ -270,10 +270,17 @@ fn autotap_keeps_manual_fallback_when_opportunity_limit_is_exceeded() {
     hand.push("Small Artifact");
     let engine = engine(&["Island", "Plains"], &hand);
     let selected = plan(&engine, cast(&engine, "Small Artifact"));
+    // Equal sources tie by their place in the zone, which a recipient sees
+    // too. Object identities are no such order.
+    let battlefield = engine.objects_in(engine.location(ZoneKind::Battlefield, None));
     let first = engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .min_by_key(|activation| activation.source)
+        .min_by_key(|activation| {
+            battlefield
+                .iter()
+                .position(|object| *object == activation.source)
+        })
         .unwrap();
     assert_eq!(
         selected,

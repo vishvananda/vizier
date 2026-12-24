@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.VOC.imperious-mindbreaker";
+case = "Paired with a Bear, the Mindbreaker and the Bear each mill the opponent by their own toughness when they attack, and an unpaired attacker mills nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Imperious Mindbreaker"];
+covers = ["702.95a", "702.95c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "95157a46-6e0a-4800-93d3-46d2842464db" as $card { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b7; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b6; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b5; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b4; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b3; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$card, $bear, $crab] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

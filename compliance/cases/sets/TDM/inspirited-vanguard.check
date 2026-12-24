@@ -1,0 +1,13 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.power = 5;
+$card.toughness = 4;
+$old.counter["+1/+1"] = absent;
+$old.power = 3;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.card_types = ["Creature"];
+battlefield.objects = [$old, $card, $created_token_1];
+stack.objects = [];

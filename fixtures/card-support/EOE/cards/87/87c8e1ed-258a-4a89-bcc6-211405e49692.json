@@ -5,8 +5,15 @@
   "collector_numbers": [
     "252"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.land-qualified-mana.basic-land"
+  ],
+  "set_cases": [
+    "set.EOE.command-bridge",
+    "set.EOE.command-bridge-mana",
+    "set.EOE.command-bridge-none"
+  ]
 }

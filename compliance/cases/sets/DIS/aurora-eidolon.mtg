@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DIS.aurora-eidolon";
+case = "Aurora Eidolon prevents three damage to a player and returns from the graveyard for a multicolored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Aurora Eidolon"];
+covers = ["615.7", "602.2b", "603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, red: 2 };
+  mana B = {};
+  card oracle "4fc8a155-4eb8-4b86-8ccc-2569630d3bfa" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $out { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A cast $bolt targeting B;
+  A cast $shock targeting B;
+  A cast $out;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

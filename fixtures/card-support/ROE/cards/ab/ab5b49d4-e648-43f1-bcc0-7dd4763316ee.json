@@ -5,8 +5,17 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_before_counters",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.ROE.rage-nimbus",
+    "set.ROE.rage-nimbus-defender",
+    "set.ROE.rage-nimbus-defender-legal",
+    "set.ROE.rage-nimbus-forced",
+    "set.ROE.rage-nimbus-forced-legal"
+  ]
 }

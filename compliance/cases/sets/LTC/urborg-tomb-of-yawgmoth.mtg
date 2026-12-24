@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTC.urborg-tomb-of-yawgmoth";
+case = "Each land on the battlefield, also itself and the land of the opponent, is a Swamp that makes black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Urborg, Tomb of Yawgmoth"];
+covers = ["305.6", "305.7", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "db6174d7-211d-4817-b8e4-8384594c83f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $held { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $w1 { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $w2 { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $rit { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $w1;
+  A cast $w2;
+  A pass priority;
+  B cast $rit;
+}

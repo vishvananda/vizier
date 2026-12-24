@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTJ.rustler-rampage";
+case = "Rustler Rampage untaps only the target player's creatures and gives one creature double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Rustler Rampage"];
+covers = ["702.172a", "601.2f", "702.4b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ef0c0f28-e1ee-42a1-9878-95a0ceb0a9fa" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [A]; target_group 2 = [$striker]; };
+  A attack [$striker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

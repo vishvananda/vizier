@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.BBD.game-plan";
+case = "A player helps pay Game Plan, then each player shuffles hand and graveyard into the library and draws seven, and Game Plan is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Game Plan"];
+covers = ["702.132a", "701.24a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { colorless: 5 };
+  card oracle "02746b0e-3ef9-46c0-9517-6c52c2905d0b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ahand { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $agy { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bhand { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bgy { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $perm { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 5;
+  A payment auto;
+}

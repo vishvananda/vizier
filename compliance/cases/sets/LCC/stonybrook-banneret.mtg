@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LCC.stonybrook-banneret";
+case = "Stonybrook Banneret reduces a Merfolk spell and a Wizard spell but not a Bear spell, and a player with an Island cannot block it.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Stonybrook Banneret"];
+covers = ["601.2f", "702.14c", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 3, colorless: 4 };
+  mana B = {};
+  card oracle "0d6202c7-b19c-429a-85c4-332024381dd7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03ce2235-50d9-4f67-b588-166b9b37c664" as $merfolk { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wizard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $merfolk;
+  A cast $wizard;
+  A cast $mine;
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  B block [];
+}

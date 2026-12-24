@@ -1,0 +1,243 @@
+//! The static block rules over the shared object predicate (rule 509.1b).
+//! Each program is one `EmitProhibition` without a captured object. With
+//! `BlockAffected` the selector of the contribution names the attackers, and
+//! the engine tests the predicate on each blocker. With `BlockByAffected` it
+//! names the blockers, and the engine tests the predicate on each attacker.
+//! With `RequireBlockBy` it names the attackers, and the predicate the
+//! creatures that must block them (rule 509.1c).
+//! The predicate reads its inputs as the rule is applied: a subtype word,
+//! the controller of the source of the rule, or a number of the source or of
+//! its host.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_rules::{
+    Capability, ObjectPredicate, Operation, PlayerCombatRule, Program, ProgramKind, ProhibitedAct,
+    QueryKind, Register, TargetedBy, ValueType,
+};
+
+use crate::StaticOperation;
+
+/// One input of the predicate of a block rule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RuleOperand {
+    /// A subtype word.
+    Word(String),
+    /// The controller of the source of the rule.
+    You,
+    SourcePower,
+    SourceToughness,
+    /// The power of the permanent that the source is attached to.
+    HostPower,
+    HostToughness,
+    /// A count that the card states.
+    Number(i64),
+}
+
+/// What a register of the program holds.
+enum Held {
+    Operand(RuleOperand),
+    Source,
+    Host,
+}
+
+/// `None` is every other program, which keeps its own owner.
+pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
+    if program.kind != ProgramKind::ContinuousContribution
+        || !program.captures.is_empty()
+        || program
+            .required_capabilities
+            .iter()
+            .any(|capability| *capability != Capability::StateQuery)
+    {
+        return None;
+    }
+    let [
+        reads @ ..,
+        Operation::EmitProhibition {
+            act,
+            predicate,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if let ProhibitedAct::ByPlayer(rule) = *act {
+        return by_player(program, reads, rule, predicate.as_ref(), inputs);
+    }
+    if let ProhibitedAct::BeTargeted(by) = *act {
+        return targeted(program, reads, by, predicate.as_ref(), inputs);
+    }
+    if !matches!(
+        act,
+        ProhibitedAct::BlockAffected
+            | ProhibitedAct::BlockByAffected
+            | ProhibitedAct::RequireBlockBy { .. }
+    ) {
+        return None;
+    }
+    let predicate = predicate.as_ref()?;
+    let operands = operands(program, reads, inputs)?;
+    if !crate::related_predicate_is_supported(predicate, &operands) {
+        return None;
+    }
+    Some(if let ProhibitedAct::RequireBlockBy { each } = *act {
+        StaticOperation::RequiredBlockers {
+            each,
+            blockers: predicate.clone(),
+            operands,
+        }
+    } else if *act == ProhibitedAct::BlockByAffected {
+        StaticOperation::CantBlockDescribed {
+            attackers: predicate.clone(),
+            operands,
+        }
+    } else {
+        StaticOperation::CantBeBlockedByDescribed {
+            blockers: predicate.clone(),
+            operands,
+        }
+    })
+}
+
+/// A rule about what a player controls or is. Its permanents are described
+/// by subtype words and the facts of each permanent alone.
+fn by_player(
+    program: &Program,
+    reads: &[Operation],
+    rule: PlayerCombatRule,
+    predicate: Option<&ObjectPredicate>,
+    inputs: &[Register],
+) -> Option<StaticOperation> {
+    let operands = operands(program, reads, inputs)?;
+    let stated = if rule.reads_number() {
+        matches!(operands.as_slice(), [RuleOperand::Number(_)])
+    } else {
+        operands
+            .iter()
+            .all(|operand| matches!(operand, RuleOperand::Word(_)))
+    };
+    if !stated || predicate.is_some() != rule.reads_permanents() {
+        return None;
+    }
+    if predicate
+        .is_some_and(|predicate| !crate::related_predicate_is_supported(predicate, &operands))
+    {
+        return None;
+    }
+    Some(StaticOperation::ByPlayer {
+        rule,
+        predicate: predicate.cloned(),
+        operands,
+    })
+}
+
+/// A rule about the spells and abilities that can target the object (rules
+/// 115.4 and 702.11b). Their sources are described by subtype words and the
+/// facts of each object alone.
+fn targeted(
+    program: &Program,
+    reads: &[Operation],
+    by: TargetedBy,
+    predicate: Option<&ObjectPredicate>,
+    inputs: &[Register],
+) -> Option<StaticOperation> {
+    let operands = operands(program, reads, inputs)?;
+    if operands
+        .iter()
+        .any(|operand| !matches!(operand, RuleOperand::Word(_)))
+        || predicate
+            .is_some_and(|predicate| !crate::related_predicate_is_supported(predicate, &operands))
+    {
+        return None;
+    }
+    Some(StaticOperation::CantBeTargetedBy {
+        by,
+        predicate: predicate.cloned(),
+        operands,
+    })
+}
+
+/// The operand in each input register. Any other operation refuses the
+/// program.
+pub(crate) fn operands(
+    program: &Program,
+    reads: &[Operation],
+    inputs: &[Register],
+) -> Option<Vec<RuleOperand>> {
+    let mut held = Vec::with_capacity(program.parameters.len() + reads.len());
+    for parameter in &program.parameters {
+        let value = if parameter.value_type == ValueType::Object {
+            Held::Source
+        } else if parameter.value_type == ValueType::Player {
+            Held::Operand(RuleOperand::You)
+        } else {
+            return None;
+        };
+        held.push((*parameter, value));
+    }
+    for operation in reads {
+        if let Operation::ConstSubtype { out, value } = operation
+            && out.value_type == ValueType::Subtype
+            && !value.is_empty()
+        {
+            held.push((*out, Held::Operand(RuleOperand::Word(value.clone()))));
+        } else if let Operation::ConstInt { out, value } = operation
+            && out.value_type == ValueType::Int
+        {
+            held.push((*out, Held::Operand(RuleOperand::Number(*value))));
+        } else if let Operation::Query { out, kind, inputs } = operation
+            && let [object] = inputs.as_slice()
+        {
+            let value = read(*kind, find(&held, *object)?)?;
+            held.push((*out, value));
+        } else {
+            return None;
+        }
+    }
+    inputs
+        .iter()
+        .map(|input| {
+            if let Held::Operand(operand) = find(&held, *input)? {
+                Some(operand.clone())
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+fn find(held: &[(Register, Held)], register: Register) -> Option<&Held> {
+    held.iter()
+        .find(|(candidate, _)| *candidate == register)
+        .map(|(_, value)| value)
+}
+
+fn read(kind: QueryKind, object: &Held) -> Option<Held> {
+    let host = match object {
+        Held::Source => false,
+        Held::Host => true,
+        Held::Operand(_) => return None,
+    };
+    if kind == QueryKind::AttachedObject {
+        return (!host).then_some(Held::Host);
+    }
+    let operand = if kind == QueryKind::ObjectPower {
+        if host {
+            RuleOperand::HostPower
+        } else {
+            RuleOperand::SourcePower
+        }
+    } else if kind == QueryKind::ObjectToughness {
+        if host {
+            RuleOperand::HostToughness
+        } else {
+            RuleOperand::SourceToughness
+        }
+    } else {
+        return None;
+    };
+    Some(Held::Operand(operand))
+}

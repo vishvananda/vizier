@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.okiba-salvage-noncreature-legal";
+case = "Okiba Salvage returns a creature card from the same graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Okiba Salvage"];
+covers = ["601.2c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "142409ce-1187-4554-bc07-6432c4d22dbc" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

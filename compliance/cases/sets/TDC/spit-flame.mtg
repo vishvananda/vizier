@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.spit-flame";
+case = "Spit Flame deals four damage, stays for a non-Dragon and a declined payment, and returns when the red is paid for a Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Spit Flame"];
+covers = ["120.3e", "603.6a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 15 };
+  mana B = {};
+  card oracle "f63278e0-3c67-421d-87ce-67725e5e74df" as $card { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $monster { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $chard { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $monster;
+  A cast $bear;
+  A cast $scion;
+  A payment cancel;
+  A cast $chard;
+  A payment auto;
+}

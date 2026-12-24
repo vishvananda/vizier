@@ -10,12 +10,13 @@
 //! `CurrentCharacteristics`. Copy effects, name-changing effects and control
 //! changes therefore participate without a second characteristic path.
 
-use vizier_engine::uniqueness::Groups;
-
+use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
+use vizier_engine::uniqueness::Groups;
+use vizier_rules::ProhibitedAct;
 
 use super::EngineFault;
-use super::query::{location, objects_in};
+use super::query::{RulesQuery, location, objects_in};
 use crate::CardPack;
 use crate::state::{
     CharacteristicQuery, CharacteristicRules, MagicState, ObjectRole, RuleTag, ZoneKind,
@@ -90,14 +91,69 @@ pub(in crate::game) fn groups(
         };
         collected.insert((controller, characteristics.name), *object);
     }
-    Ok(collected
-        .conflicts()
-        .map(|((controller, name), permanents)| LegendGroup {
-            controller,
-            name,
-            permanents,
-        })
-        .collect())
+    let mut groups = Vec::new();
+    for ((controller, name), mut permanents) in collected.conflicts() {
+        // Only the members of a conflict are asked for an exemption, so the
+        // work is linear in them.
+        let mut counted = Vec::with_capacity(permanents.len());
+        for object in permanents.drain(..) {
+            if !exempt(state, pack, rules, object)? {
+                counted.push(object);
+            }
+        }
+        if counted.len() > 1 {
+            groups.push(LegendGroup {
+                controller,
+                name,
+                permanents: counted,
+            });
+        }
+    }
+    Ok(groups)
+}
+
+/// Whether a rule says that the legend rule does not apply to `object`: a
+/// rule that selects it, or one of its own.
+fn exempt(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<bool, EngineFault> {
+    let exempts = |restriction: &StaticRestriction| {
+        matches!(
+            restriction,
+            StaticRestriction::Prohibition {
+                act: ProhibitedAct::LegendRule,
+                ..
+            }
+        )
+    };
+    if crate::state::combat_participation_restrictions(state, pack.catalog(), rules, object)
+        .map_err(|_| EngineFault::Characteristics)?
+        .iter()
+        .any(exempts)
+    {
+        return Ok(true);
+    }
+    let query = RulesQuery::new(state, pack, rules);
+    let current = query
+        .current_characteristics_shared(object)
+        .map_err(|_| EngineFault::Characteristics)?;
+    for ability in current
+        .abilities
+        .iter()
+        .filter_map(|ability| pack.catalog().ability(*ability))
+    {
+        if pack
+            .ability_static_restrictions(ability)
+            .any(|(_, restriction)| exempts(restriction))
+            && query.static_guard_holds(object, ability.programs.condition)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 // The public boundary entry points retain their historical names. Their owner

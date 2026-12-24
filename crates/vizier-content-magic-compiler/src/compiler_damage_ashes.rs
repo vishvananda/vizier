@@ -1,8 +1,8 @@
 use super::{
-    AbilityAst, BTreeSet, CONTINUATION_VERSION, Capability, EffectRecipient, EffectSpec,
-    IR_VERSION, IterationAuthority, NumberExpr, Operation, Program, ProgramKind, ProposalKind,
-    RegionKind, Register, SelectorKind, TargetMoveSpec, TargetSpec, TargetSpecPredicate, ValueType,
-    ZoneMoveDestination, ZoneMovePlacement,
+    BTreeSet, CONTINUATION_VERSION, Capability, EffectRecipient, EffectSpec, IR_VERSION,
+    IterationAuthority, NumberExpr, Operation, Program, ProgramKind, ProposalKind, RegionKind,
+    Register, SelectorKind, TargetMoveSpec, TargetSpecPredicate, ValueType, ZoneMoveDestination,
+    ZoneMovePlacement,
 };
 pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target] = spec.targets.as_slice() else {
@@ -36,40 +36,6 @@ pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
                 }
     };
     is_exile(move_targets).then_some(program())
-}
-
-pub(crate) fn exile_two_then_damage_controller() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 2,
-                maximum: 2,
-                predicate: nonartifact_creature_predicate(),
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(TargetMoveSpec {
-                    destination: ZoneMoveDestination::SharedRegion {
-                        region: RegionKind::Exile,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    granted: None,
-                    optional: false,
-                    exile_on_departure: false,
-                })),
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(5),
-                    recipient: EffectRecipient::AbilityController,
-                }),
-            ],
-            None,
-        ),
-        "spell.exile_two_nonartifact_creatures_damage_controller",
-        "zone.exile_two_nonartifact_creatures_damage_controller",
-    )
 }
 
 fn nonartifact_creature_predicate() -> TargetSpecPredicate {

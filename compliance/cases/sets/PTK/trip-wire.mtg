@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.trip-wire";
+case = "Trip Wire cannot target a creature without horsemanship";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Trip Wire"];
+covers = ["115.1a", "601.2c", "702.31a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5751df7a-aa9a-4a27-b7ab-445ec4bcbdee" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "e705ec38-b8f7-4f99-8cb9-8448dc3e50ec" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9180f63-c745-41a1-9f01-273e7ee13176" as $rider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $forest;
+  A cast $card targeting $plain;
+}

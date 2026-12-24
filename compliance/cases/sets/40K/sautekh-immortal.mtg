@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.40K.sautekh-immortal";
+case = "Sautekh Immortal is cast on the turn of the opponent and counts only the creatures that died that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sautekh Immortal"];
+covers = ["702.8a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7388a797-d40d-4783-a281-d17bc159b856" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $a1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $b1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $b2 { owner = B; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $early { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $as5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bs5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $a1 targeting $early;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $b1 targeting $victim;
+  B cast $b2 targeting $own;
+  B cast $smelt targeting $jar;
+  B pass priority;
+  A cast $card;
+}

@@ -5,8 +5,13 @@
   "collector_numbers": [
     "80"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.J25.tolarian-kraken"
+  ]
 }

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FIN.sabotender";
+case = "Sabotender deals one damage to the opponent for a land of its controller only and blocks a flyer with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Sabotender"];
+covers = ["603.6a", "120.3a", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "65385311-1158-4e94-892a-683997706ca8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A play $forest;
+  A pass priority;
+  B pass priority;
+  A cast $orni;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $theirs;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $drake];
+}

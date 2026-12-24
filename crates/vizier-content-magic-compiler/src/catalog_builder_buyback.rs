@@ -6,7 +6,7 @@ pub(super) fn add(
     spec: Option<&BuybackSpec>,
 ) -> Result<Option<BuybackDefinition>, CatalogError> {
     spec.map(|spec| {
-        let id: CostExprId = super::dense_id(catalog.cost_count())?;
+        let id: CostExprId = catalog.next_cost_id()?;
         catalog.push_cost(spec.mana_cost.clone());
         Ok(BuybackDefinition {
             mana_cost: id,

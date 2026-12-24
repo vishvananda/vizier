@@ -61,7 +61,7 @@ class PreparationTests(unittest.TestCase):
         self.source = self.commit('Repair runtime')
         def generate(command, **_):
             self.assertEqual(command, preparation.PUBLICATION)
-            self.write('fixtures/cardpacks/supported-playtest.json', '{"pack":"new"}\n')
+            self.write('fixtures/cardpacks/supported-playtest/release.bin', '{"pack":"new"}\n')
         result, commands = self.run_prepare(generate)
         self.assertEqual(commands, [preparation.PUBLICATION])
         self.assertEqual(result['status'], 'prepared')
@@ -69,7 +69,7 @@ class PreparationTests(unittest.TestCase):
         self.assertFalse(result['validation_credit'])
         self.assertEqual(result, json.loads(self.report.read_text()))
         self.assertEqual(self.git('rev-parse', 'HEAD'), self.source)
-        self.assertIn('new', (self.root / 'fixtures/cardpacks/supported-playtest.json').read_text())
+        self.assertIn('new', (self.root / 'fixtures/cardpacks/supported-playtest/release.bin').read_text())
 
     def test_bench_board_keys_are_refreshed_against_the_target_and_recorded(self):
         import bench_board_keys

@@ -116,7 +116,7 @@ fn recorded_colors_do_not_follow_a_reentered_source() {
     use vizier_core::{MatchId, PlayerId};
     const ID: &str = "00000000-0000-4000-8000-000000001903";
     super::chosen_color_mana_choice_tests::fixed_and_recorded_choices_offer_only_current_source_outputs();
-    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000001903","name":"Generic Color Vessel","layout":"normal","type_line":"Artifact","oracle_text":"{T}: Add one mana of the chosen color."}"#;
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000001903","name":"Generic Color Vessel","layout":"normal","type_line":"Artifact","oracle_text":"As this artifact enters, choose a color.\n{T}: Add one mana of the chosen color."}"#;
     let (mut engine, _, _, objects, _) = setup_battlefield(
         MatchId(*b"color-lifecycle-"),
         &format!("{}\n{source}", crate::game::test_support::CARDS),

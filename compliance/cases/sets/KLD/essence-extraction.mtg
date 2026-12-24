@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.essence-extraction";
+case = "Essence Extraction deals 3 damage to one creature and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Essence Extraction"];
+covers = ["120.3e", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "14363df6-ac0f-476a-bbd8-ce351de0babf" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

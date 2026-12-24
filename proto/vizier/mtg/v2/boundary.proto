@@ -53,6 +53,9 @@ message ManaAbilityCommand {
   uint32 ability_ordinal = 2;
   optional ManaKind mana_kind = 3;
   optional ManaTriggeredSelections triggered_mana = 4;
+  // The counts of a combination of colors, in place of mana_kind: six bits
+  // for each of white, blue, black, red and green, white lowest.
+  optional uint32 mana_combination = 5;
 }
 
 // An explicit empty selection declines every optional reward.
@@ -204,6 +207,8 @@ enum PaymentChoiceKind {
   // REPLICATE carries exactly one ability ID in payment_offer_ids.
   PAYMENT_CHOICE_KIND_REPLICATE = 13;
   PAYMENT_CHOICE_KIND_TEAMWORK = 16;
+  // Choose the second printed kicker cost (rule 702.33c).
+  PAYMENT_CHOICE_KIND_KICK_SECOND = 17;
   // Pay Phyrexian symbols with life, using only the named mana offers.
   PAYMENT_CHOICE_KIND_PAY_PHYREXIAN_LIFE = 11;
   PAYMENT_CHOICE_KIND_ASSIST = 15;
@@ -561,6 +566,8 @@ message ActionOffer {
   repeated ManaTriggeredSelection triggered_mana_options = 16;
   // Catalog definition, which remains the same for distinct grants.
   optional uint32 ability_definition = 17;
+  // In place of mana_kind, as in ManaAbilityCommand.
+  optional uint32 mana_combination = 18;
 }
 
 message DamageDefault {
@@ -579,9 +586,35 @@ message TargetGroupRequest {
   string prompt = 8;
   optional sint64 division_total = 9;
   repeated ViewerTargetPartition candidate_partitions = 10;
+  repeated ViewerTargetRelation relations = 11;
 }
 
 message ViewerTargetPartition { repeated ViewerTarget candidates = 1; }
+
+// How the chosen targets of one group must relate to each other.
+enum TargetRelationRule {
+  TARGET_RELATION_RULE_UNSPECIFIED = 0;
+  TARGET_RELATION_RULE_DISTINCT = 1;
+  TARGET_RELATION_RULE_SHARED = 2;
+  TARGET_RELATION_RULE_ONE_PER_KEY = 3;
+  TARGET_RELATION_RULE_TOTAL_AT_MOST = 4;
+  TARGET_RELATION_RULE_OTHER_THAN_GROUP = 5;
+  TARGET_RELATION_RULE_CONTROLLED_BY_CHOSEN_OF = 6;
+}
+
+message ViewerTargetRelation {
+  TargetRelationRule rule = 1;
+  // Present for a total limit only.
+  sint64 limit = 2;
+  // Present for a rule over another group only.
+  uint32 other_group = 3;
+  repeated ViewerTargetRelationMember members = 4;
+}
+
+message ViewerTargetRelationMember {
+  ViewerTarget target = 1;
+  repeated sint64 values = 2;
+}
 
 message TargetSelectionRequest {
   repeated TargetGroupRequest groups = 1;
@@ -607,6 +640,8 @@ message ManaSourceOffer {
   optional uint32 counter_payment_limit = 11;
   uint32 counter_payment_base = 12;
   optional vizier.core.v1.ViewHandle sacrifice = 13;
+  // In place of mana_kind, as in ManaAbilityCommand.
+  optional uint32 mana_combination = 14;
 }
 
 // One floating mana a payment may spend, not yet chosen. A payment spends
@@ -628,6 +663,8 @@ message SacrificeOffer {
   ManaSourceOfferId offer_id = 1;
   vizier.core.v1.ViewHandle object = 2;
   string label = 3;
+  // Set on an offer that removes one counter of this kind from the object.
+  CounterKindId counter = 4;
 }
 
 message ManaPaymentRequest {
@@ -646,6 +683,7 @@ message ManaPaymentRequest {
   repeated vizier.core.v1.ViewHandle suggested_sources = 5;
   repeated FloatingManaOffer floating = 6;
   bool kicker_available = 7;
+  bool second_kicker_available = 17;
   uint32 bargain_available = 10; // 0 unavailable, 1 offered; other values refused.
   bool buyback_available = 8;
   uint32 phyrexian_life_available = 9; // 0 unavailable, 1 available; other values refused.
@@ -744,6 +782,15 @@ enum ReplacementChoiceKind {
   REPLACEMENT_CHOICE_KIND_UMBRA_ARMOR = 8;
   REPLACEMENT_CHOICE_KIND_AURA_INDESTRUCTIBLE = 9;
   REPLACEMENT_CHOICE_KIND_DESTRUCTION_REMOVE_DAMAGE = 10;
+  REPLACEMENT_CHOICE_KIND_SHIELD_COUNTER = 11;
+  REPLACEMENT_CHOICE_KIND_DEATH_TO_LIBRARY = 12;
+  REPLACEMENT_CHOICE_KIND_LIFE_GAIN_AS_LOSS = 13;
+  REPLACEMENT_CHOICE_KIND_LIFE_GAIN_PREVENTED = 14;
+  // The order of the rules that change a number of counters (CR 616.1).
+  REPLACEMENT_CHOICE_KIND_COUNT_MULTIPLIED = 21;
+  REPLACEMENT_CHOICE_KIND_COUNT_INCREASED = 22;
+  REPLACEMENT_CHOICE_KIND_COUNT_HALVED = 23;
+  REPLACEMENT_CHOICE_KIND_COUNT_OF_TOKENS = 24;
 }
 
 message ReplacementOption {
@@ -903,11 +950,30 @@ message VisibleHistoryFact {
     vizier.core.v1.PlayerId turn_ended = 8;
     vizier.core.v1.PlayerId permanent_left_controller = 9;
     vizier.core.v1.PlayerId life_gained_player = 13;
+    VisibleHistoryLifeGain life_gained = 17;
+    VisibleHistoryPlayerTally tallied = 18;
     vizier.core.v1.PlayerId nonland_permanent_entered_controller = 14;
     VisibleHistoryDiscarded discarded = 10;
     bool nonland_permanent_left = 11;
     bool spell_warped = 12;
+    VisibleHistoryMoved moved = 19;
   }
+}
+
+message VisibleHistoryMoved {
+  VisibleHistoryObject object = 1;
+  HistoryMove change = 2;
+}
+
+message VisibleHistoryPlayerTally {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 tally = 2;
+  sint64 amount = 3;
+}
+
+message VisibleHistoryLifeGain {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 amount = 2;
 }
 
 message VisibleHistoryControlAcquisition {
@@ -977,6 +1043,22 @@ message ActionPreview {
   repeated TargetGroupRequest targets = 1;
   repeated AttackOption attacks = 2;
   repeated BlockOption blocks = 3;
+  repeated AttackLimit attack_limits = 5;
+  // The creatures that can still be declared as blockers.
+  optional uint32 block_limit = 6;
+  // The sum of the requirement counts that a limited attack must reach.
+  uint32 attack_requirement_count = 7;
+  repeated AttackDemand attack_demands = 8;
+}
+message AttackDemand {
+  // Absent is any attack; else this player or their planeswalkers.
+  vizier.core.v1.PlayerId defender = 1;
+  uint32 count = 2;
+}
+message AttackLimit {
+  // Absent limits all attackers.
+  AttackDefender defender = 1;
+  uint32 most = 2;
 }
 message AttackOption {
   uint64 attacker = 1;
@@ -984,6 +1066,8 @@ message AttackOption {
   bool required = 3;
   repeated uint64 blockers = 4;
   repeated AttackDefender defender_choices = 5;
+  uint32 requirement_count = 6;
+  uint32 other_requirement_count = 7;
 }
 message BlockOption {
   uint64 blocker = 1;

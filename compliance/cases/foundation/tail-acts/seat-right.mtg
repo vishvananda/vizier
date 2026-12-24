@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.tail_acts.seat_right";
+case = "Bucknard's Everfull Purse gives control to the player on the right, the last in turn order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tail-acts", "persistence:tail-acts-seat-right"];
+covers = ["101.4", "103.1", "800.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card oracle "f70b9eee-3874-4391-8df8-e10bbd19307e" as $purse { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  checkpoint;
+  A activate $purse ability printed 1;
+}

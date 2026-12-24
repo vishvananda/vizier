@@ -1,6 +1,13 @@
-//! Resolution of an effect that replaces one target of a spell.
+//! New targets for a spell or ability on the stack (rule 115.7).
+//!
+//! One effect names the object, who chooses, and the rule. The legal targets
+//! are those of the object itself, for its own controller. The object keeps
+//! its number of targets and each division among them.
+//!
+//! Work: linear in the legal targets of the object.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefinition, ColorSet, TargetPredicate};
+use vizier_content_magic::{AbilityDefinition, RetargetChange, RetargetRule, TargetPredicate};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted};
@@ -10,7 +17,7 @@ use super::resolve::{start_resolving, stop_resolving};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup, Target};
 use crate::state::{
     GameInt, MagicEventKind, ObjectReference, ObjectRole, RulesSource, SpellState,
-    StackAbilityState, StackChoices, TargetRef, ZoneChangeRequest, derive_copiable_values,
+    StackAbilityState, StackChoices, TargetRef, ZoneChangeRequest,
 };
 
 pub(super) fn spell_target_defines_x(definition: &AbilityDefinition) -> bool {
@@ -35,35 +42,61 @@ pub(super) fn spell_target_cost(
         .map(GameInt::new)
 }
 
-struct ReassignmentContext {
+/// The parts of the effect, and what the resolving ability adds to them.
+struct Request<'a> {
     controller: PlayerId,
-    target: ObjectId,
-    target_spell: SpellState,
+    target: &'a ObjectReference,
+    chooser: Option<PlayerId>,
+    rule: RetargetRule,
+    named: Option<&'a ObjectReference>,
+    /// The X-defining form changes a target only if it is "you" (115.7a).
+    player_only_x: bool,
+}
+
+/// One target of the object, by group and position.
+#[derive(Clone, Copy)]
+struct Slot {
+    group: usize,
+    position: usize,
+}
+
+/// What the answer of the chooser changes.
+enum Change {
+    /// No target can change.
+    Nothing,
+    /// Each selected group takes its selection; an empty one keeps (115.7d).
+    Each,
+    /// Every offered group takes its selection, or no group does (115.7a).
+    All,
+    /// One of these targets becomes the named one (115.7b).
+    One { slots: Vec<Slot>, named: TargetRef },
+}
+
+struct ReassignmentContext {
+    chooser: PlayerId,
+    target: Option<ObjectId>,
+    before: StackChoices,
     groups: Vec<PendingTargetGroup>,
     base_choices: StackChoices,
     is_ability: bool,
+    change: Change,
 }
 
 pub(super) fn resolve_spell(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     stack_object: ObjectId,
-    spell: &SpellState,
-    target: &TargetRef,
 ) -> MagicOutcome {
     let Some(context) = context(engine, stack_object) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
-    if context.controller != spell.controller || target != &TargetRef::Object(context.target) {
-        return faulted(EngineFault::ProgramEvaluation);
-    }
     if context.groups.is_empty() {
         finish(engine, meta, stack_object, &context, None)
     } else {
         engine.suspend_spell_resolution_for_targets(
             meta,
             stack_object,
-            context.controller,
+            context.chooser,
             context.groups,
             context.base_choices,
         )
@@ -78,13 +111,13 @@ pub(super) fn resolve_ability(
     definition: &AbilityDefinition,
     effects: &[ProgramEffect],
 ) -> Option<MagicOutcome> {
-    let [ProgramEffect::ReassignSpellTarget { target }] = effects else {
+    let [effect @ ProgramEffect::RetargetStackObject { .. }] = effects else {
         return None;
     };
-    let Some(context) = context_for_target(
+    let Some(context) = context_for_effect(
         engine,
         ability.controller,
-        target,
+        effect,
         target_is_player_only(definition),
         true,
     ) else {
@@ -96,7 +129,7 @@ pub(super) fn resolve_ability(
         engine.suspend_resolution_ability_for_targets(
             meta,
             stack_object,
-            context.controller,
+            context.chooser,
             context.groups,
             context.base_choices,
         )
@@ -127,74 +160,336 @@ fn context(engine: &MagicEngine, stack_object: ObjectId) -> Option<ReassignmentC
     let role = engine.state.objects().get(stack_object)?.role.clone();
     match role {
         ObjectRole::Spell(effect_spell) => {
-            let ProgramEffect::ReassignSpellTarget { target } =
-                reassignment_effect(engine, stack_object, &effect_spell)?
-            else {
-                return None;
-            };
-            context_for_target(engine, effect_spell.controller, &target, false, false)
+            let effect = reassignment_effect(engine, stack_object, &effect_spell)?;
+            context_for_effect(engine, effect_spell.controller, &effect, false, false)
         }
         ObjectRole::StackAbility(ability) => {
             let definition = engine.pack.catalog().ability(ability.definition)?;
-            let ProgramEffect::ReassignSpellTarget { target } =
-                reassignment_effect_for_ability(engine, &ability, definition)?
-            else {
-                return None;
-            };
-            context_for_target(
+            let effect = reassignment_effect_for_ability(engine, &ability, definition)?;
+            context_for_effect(
                 engine,
                 ability.controller,
-                &target,
+                &effect,
                 target_is_player_only(definition),
                 true,
             )
         }
-        _ => None,
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => None,
     }
 }
 
-fn context_for_target(
+fn context_for_effect(
     engine: &MagicEngine,
     controller: PlayerId,
-    target: &TargetRef,
-    player_only: bool,
+    effect: &ProgramEffect,
+    player_only_x: bool,
     is_ability: bool,
 ) -> Option<ReassignmentContext> {
-    let TargetRef::Object(target) = target else {
+    let ProgramEffect::RetargetStackObject {
+        target,
+        chooser,
+        rule,
+        named,
+    } = effect
+    else {
         return None;
     };
-    let ObjectRole::Spell(target_spell) = &engine.state.objects().get(*target)?.role else {
-        return None;
+    let request = Request {
+        controller,
+        target,
+        chooser: *chooser,
+        rule: *rule,
+        named: named.as_ref(),
+        player_only_x,
     };
-    if target_spell.choices.targets().count() != 1 {
-        return None;
-    }
-    let (groups, base_choices) = if player_only
-        && !target_spell
-            .choices
-            .targets()
-            .any(|target| *target == TargetRef::Player(controller))
-    {
-        (Vec::new(), StackChoices::default())
-    } else {
-        let target_colors = derive_copiable_values(
-            &engine.state,
-            engine.pack.catalog(),
-            &engine.characteristic_rules,
-            *target,
+    context_for_request(engine, &request, is_ability)
+}
+
+fn context_for_request(
+    engine: &MagicEngine,
+    request: &Request<'_>,
+    is_ability: bool,
+) -> Option<ReassignmentContext> {
+    let chooser = request.chooser.unwrap_or(request.controller);
+    let nothing = ReassignmentContext {
+        chooser,
+        target: None,
+        before: StackChoices::default(),
+        groups: Vec::new(),
+        base_choices: StackChoices::default(),
+        is_ability,
+        change: Change::Nothing,
+    };
+    // An object that left the stack keeps no target to change.
+    let ObjectReference::Live(target) = request.target else {
+        return Some(nothing);
+    };
+    if !engine.state.objects().get(*target).is_some_and(|object| {
+        matches!(
+            object.role,
+            ObjectRole::Spell(_) | ObjectRole::StackAbility(_)
         )
-        .ok()?
-        .colors;
-        replacement_target_context(engine, *target, target_spell, target_colors, player_only)?
+    }) {
+        return Some(nothing);
+    }
+    let owner = engine.rules_query().controller(*target)?;
+    let (payload, mut groups, base_choices) =
+        super::copy_spell::offered_targets(engine, owner, request.target)?;
+    let before = payload.choices().clone();
+    // An object on the stack cannot target itself (rule 115.5).
+    for group in &mut groups {
+        group
+            .legal_targets
+            .retain(|candidate| *candidate != Target::Object(*target));
+    }
+    if request.player_only_x
+        && !before
+            .targets()
+            .any(|target| *target == TargetRef::Player(request.controller))
+    {
+        return Some(nothing);
+    }
+    if request.rule.players_only {
+        for group in &mut groups {
+            group
+                .legal_targets
+                .retain(|candidate| matches!(candidate, Target::Player(_)));
+        }
+    }
+    if request.rule.creatures_only {
+        // "The target" is one target (rule 115.7a).
+        if before.targets().count() != 1 {
+            return Some(nothing);
+        }
+        let creature = engine.pack.creature_type();
+        // "Other than this creature" names it (rule 115.7a).
+        let excluded = match request.named {
+            Some(ObjectReference::Live(object)) => Some(*object),
+            Some(ObjectReference::LastKnown(_)) | None => None,
+        };
+        for group in &mut groups {
+            group.legal_targets.retain(|candidate| {
+                matches!(candidate, Target::Object(object)
+                    if Some(*object) != excluded
+                        && super::query::object_has_type(engine.rules_query(), *object, creature))
+            });
+        }
+    }
+    let change = match request.rule.change {
+        RetargetChange::MayKeep => {
+            keep_places(&mut groups, &before)?;
+            for group in &mut groups {
+                // A group of several targets is chosen again as a whole.
+                if group.maximum == 1 {
+                    group.minimum = 0;
+                }
+            }
+            Change::Each
+        }
+        RetargetChange::All => {
+            keep_places(&mut groups, &before)?;
+            change_all(&mut groups, &before, request.rule.may_decline)
+        }
+        RetargetChange::One => {
+            let ObjectReference::Live(named) = request.named? else {
+                return Some(nothing);
+            };
+            change_one(
+                &mut groups,
+                &before,
+                TargetRef::Object(*named),
+                request.rule.may_decline,
+            )
+        }
     };
     Some(ReassignmentContext {
-        controller,
-        target: *target,
-        target_spell: target_spell.as_ref().clone(),
+        chooser,
+        target: Some(*target),
+        before,
         groups,
         base_choices,
         is_ability,
+        change,
     })
+}
+
+/// The targets that one group of the object now has.
+fn current<'a>(before: &'a StackChoices, group: &PendingTargetGroup) -> &'a [TargetRef] {
+    before
+        .target_groups
+        .iter()
+        .find(|chosen| chosen.restriction.0 == group.id)
+        .map_or(&[], |chosen| chosen.targets.as_slice())
+}
+
+/// Each new set names as many targets as the group now has (rule 115.7a).
+/// Targets keep their places, so a division stays with its place (115.7f).
+/// A group that chose no target has none to change.
+fn keep_places(groups: &mut Vec<PendingTargetGroup>, before: &StackChoices) -> Option<()> {
+    groups.retain(|group| !current(before, group).is_empty());
+    for group in groups.iter_mut() {
+        let held = u32::try_from(current(before, group).len()).ok()?;
+        group.maximum = held;
+        group.minimum = group.minimum.min(held);
+        group.ordered |= held > 1;
+    }
+    Some(())
+}
+
+/// Each target changes to another legal target, or none does (rule 115.7a).
+/// A new set can name an old target of the group in another place: only the
+/// final set is judged (rule 115.7e).
+fn change_all(
+    groups: &mut Vec<PendingTargetGroup>,
+    before: &StackChoices,
+    may_decline: bool,
+) -> Change {
+    let mut possible = true;
+    for group in groups.iter_mut() {
+        let original = current(before, group);
+        let held = group.maximum;
+        if held == 1 {
+            group.legal_targets.retain(|candidate| {
+                !original.contains(&super::actions::target_reference(*candidate))
+            });
+        }
+        possible &= u32::try_from(group.legal_targets.len()).is_ok_and(|n| n >= held);
+        group.minimum = if may_decline { 0 } else { held };
+    }
+    if !possible {
+        groups.clear();
+        return Change::Nothing;
+    }
+    Change::All
+}
+
+/// The chooser picks which current target becomes the named one. The new
+/// target must be legal where it goes (rule 115.7b).
+fn change_one(
+    groups: &mut Vec<PendingTargetGroup>,
+    before: &StackChoices,
+    named: TargetRef,
+    may_decline: bool,
+) -> Change {
+    let mut slots = Vec::new();
+    let mut offered = Vec::new();
+    let mut id = None;
+    for group in groups.iter() {
+        let original = current(before, group);
+        let legal = group
+            .legal_targets
+            .iter()
+            .any(|candidate| super::actions::target_reference(*candidate) == named);
+        if !legal || original.contains(&named) {
+            continue;
+        }
+        let Some(index) = before
+            .target_groups
+            .iter()
+            .position(|chosen| chosen.restriction.0 == group.id)
+        else {
+            continue;
+        };
+        id.get_or_insert(group.id);
+        for (position, target) in original.iter().enumerate() {
+            slots.push(Slot {
+                group: index,
+                position,
+            });
+            let candidate = match target {
+                TargetRef::Player(player) => Target::Player(*player),
+                TargetRef::Object(object) => Target::Object(*object),
+                TargetRef::Team(_) => continue,
+            };
+            if !offered.contains(&candidate) {
+                offered.push(candidate);
+            }
+        }
+    }
+    groups.clear();
+    let Some(id) = id else {
+        return Change::Nothing;
+    };
+    // With one target that can change and no "may", there is no choice.
+    if may_decline || offered.len() > 1 {
+        groups.push(PendingTargetGroup {
+            id,
+            minimum: u32::from(!may_decline),
+            maximum: 1,
+            ordered: false,
+            allow_repeated: false,
+            legal_targets: offered,
+            candidate_partitions: Vec::new(),
+            relations: Vec::new(),
+        });
+    }
+    Change::One { slots, named }
+}
+
+/// The choices of the object after the answer, or `None` for a bad answer.
+fn changed_choices(
+    context: &ReassignmentContext,
+    selected: Option<&StackChoices>,
+) -> Option<StackChoices> {
+    let mut choices = context.before.clone();
+    if selected.is_some_and(|selected| selected.target_groups.len() != context.groups.len()) {
+        return None;
+    }
+    let answers = selected.map_or(&[][..], |selected| selected.target_groups.as_slice());
+    match &context.change {
+        Change::Nothing => {}
+        Change::Each | Change::All => {
+            let declined = matches!(context.change, Change::All)
+                && answers.iter().any(|group| group.targets.is_empty());
+            for answer in answers
+                .iter()
+                .filter(|group| !declined && !group.targets.is_empty())
+            {
+                let original = choices
+                    .target_groups
+                    .iter_mut()
+                    .find(|group| group.restriction == answer.restriction)?;
+                if original.targets.len() != answer.targets.len()
+                    || (matches!(context.change, Change::All)
+                        && original
+                            .targets
+                            .iter()
+                            .zip(&answer.targets)
+                            .any(|(old, new)| old == new))
+                {
+                    return None;
+                }
+                original.targets.clone_from(&answer.targets);
+            }
+        }
+        Change::One { slots, named } => {
+            let picked = answers.iter().flat_map(|group| &group.targets).next();
+            let target_at = |slot: &Slot| {
+                context
+                    .before
+                    .target_groups
+                    .get(slot.group)
+                    .and_then(|group| group.targets.get(slot.position))
+            };
+            let slot = match picked {
+                Some(picked) => slots.iter().find(|slot| target_at(slot) == Some(picked)),
+                // Without a question, the one candidate changes.
+                None if context.groups.is_empty() => slots.first(),
+                None => None,
+            };
+            if let Some(slot) = slot {
+                *choices
+                    .target_groups
+                    .get_mut(slot.group)?
+                    .targets
+                    .get_mut(slot.position)? = named.clone();
+            }
+        }
+    }
+    Some(choices)
 }
 
 fn reassignment_effect(
@@ -250,57 +545,6 @@ fn target_is_player_only(definition: &AbilityDefinition) -> bool {
     })
 }
 
-fn replacement_target_context(
-    engine: &MagicEngine,
-    target: ObjectId,
-    target_spell: &SpellState,
-    source_colors: ColorSet,
-    player_only: bool,
-) -> Option<(Vec<PendingTargetGroup>, StackChoices)> {
-    let ability = engine.spell_ability(target)?;
-    let mut groups = engine.legal_target_groups_for_ability(
-        ability,
-        target_spell.controller,
-        &ObjectReference::Live(target),
-        super::actions::TargetOfferBindings {
-            observation: crate::game::query::TargetObservation::default(),
-            variables: Some(&target_spell.choices.variables),
-            modes: Some(&target_spell.choices.modes),
-            choices: Some(&target_spell.choices),
-            source_colors: Some(source_colors),
-        },
-    );
-    if groups.len() != target_spell.choices.target_groups.len() {
-        return None;
-    }
-    for (group, original) in groups.iter_mut().zip(&target_spell.choices.target_groups) {
-        if original.restriction.0 != group.id {
-            return None;
-        }
-        let count = u32::try_from(original.targets.len()).ok()?;
-        group.minimum = count;
-        group.maximum = count;
-        // CR 115.7b: each target may be changed only to another legal target,
-        // so the target the spell already has is not a candidate. A group with
-        // no other legal target keeps its original target and is not offered.
-        group.legal_targets.retain(|candidate| {
-            !original
-                .targets
-                .contains(&super::actions::target_reference(*candidate))
-        });
-        if player_only {
-            group
-                .legal_targets
-                .retain(|candidate| matches!(candidate, Target::Player(_)));
-        }
-    }
-    groups.retain(|group| group.maximum != 0 && !group.legal_targets.is_empty());
-    let mut base_choices = target_spell.choices.clone();
-    base_choices.target_groups.clear();
-    base_choices.divisions.clear();
-    Some((groups, base_choices))
-}
-
 fn finish(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -308,23 +552,9 @@ fn finish(
     context: &ReassignmentContext,
     selected: Option<&StackChoices>,
 ) -> MagicOutcome {
-    let mut choices = context.target_spell.choices.clone();
-    if let Some(selected) = selected {
-        if selected.target_groups.len() != context.groups.len() {
-            return faulted(EngineFault::ProgramEvaluation);
-        }
-        for replacement in &selected.target_groups {
-            let Some(original) = choices
-                .target_groups
-                .iter_mut()
-                .find(|group| group.restriction == replacement.restriction)
-            else {
-                return faulted(EngineFault::ProgramEvaluation);
-            };
-            original.targets.clone_from(&replacement.targets);
-        }
-    }
-    let changed = choices != context.target_spell.choices;
+    let Some(choices) = changed_choices(context, selected) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
     let stack_exit = if context.is_ability {
         ZoneChangeRequest::retire(stack_object)
     } else {
@@ -337,10 +567,12 @@ fn finish(
         }
     };
     let mut after = Vec::new();
-    if changed {
+    if let Some(target) = context.target
+        && choices != context.before
+    {
         after.push(MagicEventKind::StackChoicesChanged {
-            object: context.target,
-            before: context.target_spell.choices.clone(),
+            object: target,
+            before: context.before.clone(),
             after: Box::new(choices),
         });
     }
@@ -349,6 +581,8 @@ fn finish(
         meta,
         RulesSource::Object(ObjectReference::Live(stack_object)),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![start_resolving(engine, stack_object)],
             before_zone_change_batches: Vec::new(),

@@ -6,8 +6,19 @@
     "102",
     "426"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.MSC.avengers-quinjet",
+    "set.MSC.avengers-quinjet-attack",
+    "set.MSC.avengers-quinjet-blocked",
+    "set.MSC.avengers-quinjet-crew",
+    "set.MSC.avengers-quinjet-crew-short",
+    "set.MSC.avengers-quinjet-hero-target",
+    "set.MSC.avengers-quinjet-not-hero"
+  ]
 }

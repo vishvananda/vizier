@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keywords4.turn_face_down";
+case = "Wall of Deceit turns itself face down and attacks as a 2/2 creature without defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4"];
+covers = ["702.37e", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "73714a40-5e8d-4aea-87fe-5aa0db53d6ff" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A activate $wall ability printed 2;
+  A attack [$wall] at B;
+}

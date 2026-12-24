@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.rest_acts.an_exiled_god_goes_third_from_the_top";
+case = "God-Eternal Bontu put into exile may go third from the top of its library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts", "persistence:rest-acts-an-exiled-god-goes-third-from-the-top"];
+covers = ["603.6c", "400.7e", "701.14"];
+
+state {
+  mana A = { white: 1 };
+  card oracle "183891b0-b5ec-47f4-8d09-b9d3cfc4e7f1" as $bontu { owner = A; controller = A; zone = battlefield; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $middle;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $swords targeting $bontu hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $bontu choice 0 = true;
+}

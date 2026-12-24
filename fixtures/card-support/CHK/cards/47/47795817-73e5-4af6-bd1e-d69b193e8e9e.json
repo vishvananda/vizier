@@ -5,8 +5,15 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.CHK.akki-lavarunner",
+    "set.CHK.akki-lavarunner-bear",
+    "set.CHK.akki-lavarunner-red"
+  ]
 }

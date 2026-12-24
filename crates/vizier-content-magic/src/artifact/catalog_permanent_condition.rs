@@ -114,6 +114,34 @@ pub(super) fn encode(
                 Ok(())
             })?;
         }
+        PermanentSetQuantifier::SourceControllerHandSizeAtLeast(minimum) => {
+            encoder.option(Some(&minimum), |encoder, minimum| {
+                encoder.u8(25);
+                encoder.u32(*minimum);
+                Ok(())
+            })?;
+        }
+        PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(qualifier, minimum) => {
+            encoder.option(Some(&minimum), |encoder, minimum| {
+                encoder.u8(28);
+                encoder.u8(qualifier.map_or(0, crate::SpellCastQualifier::tag));
+                encoder.u32(*minimum);
+                Ok(())
+            })?;
+        }
+        PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(minimum) => {
+            encoder.option(Some(&minimum), |encoder, minimum| {
+                encoder.u8(27);
+                encoder.u32(*minimum);
+                Ok(())
+            })?;
+        }
+        PermanentSetQuantifier::SourceEquipped => {
+            encoder.option(Some(&()), |encoder, ()| {
+                encoder.u8(26);
+                Ok(())
+            })?;
+        }
         PermanentSetQuantifier::SourceControllerMaxSpeed => {
             encoder.option(Some(&()), |encoder, ()| {
                 encoder.u8(10);
@@ -194,6 +222,13 @@ pub(super) fn encode(
             encoder.option(Some(&color), |encoder, color| {
                 encoder.u8(23);
                 encoder.u8(super::values::mana_color_tag(*color));
+                Ok(())
+            })?;
+        }
+        PermanentSetQuantifier::Program(program) => {
+            encoder.option(Some(&program), |encoder, program| {
+                encoder.u8(29);
+                encoder.u32(program.index());
                 Ok(())
             })?;
         }
@@ -385,6 +420,34 @@ pub(super) fn decode_with_tag(
             PermanentSetColor::Constant(ManaColor::Colorless),
             PermanentSetQuantifier::SourceControllerHandEmpty,
         )),
+        25 => Ok((
+            PermanentSetColor::Constant(ManaColor::Colorless),
+            PermanentSetQuantifier::SourceControllerHandSizeAtLeast(decoder.u32()?),
+        )),
+        28 => {
+            let qualifier = match decoder.u8()? {
+                0 => None,
+                tag => Some(
+                    crate::SpellCastQualifier::from_tag(tag)
+                        .ok_or_else(|| unknown("spell cast qualifier", tag))?,
+                ),
+            };
+            Ok((
+                PermanentSetColor::Constant(ManaColor::Colorless),
+                PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(
+                    qualifier,
+                    decoder.u32()?,
+                ),
+            ))
+        }
+        27 => Ok((
+            PermanentSetColor::Constant(ManaColor::Colorless),
+            PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(decoder.u32()?),
+        )),
+        26 => Ok((
+            PermanentSetColor::Constant(ManaColor::Colorless),
+            PermanentSetQuantifier::SourceEquipped,
+        )),
         23 => Ok((
             PermanentSetColor::Constant(ManaColor::Colorless),
             PermanentSetQuantifier::AttachedObjectHasColor(super::values::decode_mana_color(
@@ -396,6 +459,10 @@ pub(super) fn decode_with_tag(
             PermanentSetQuantifier::AttachedObjectControllerControlsAnother(
                 crate::CardTypeId::from_index(decoder.u32()?),
             ),
+        )),
+        29 => Ok((
+            PermanentSetColor::Constant(ManaColor::Colorless),
+            PermanentSetQuantifier::Program(crate::ProgramId::from_index(decoder.u32()?)),
         )),
         tag => Err(unknown("permanent-set color", tag)),
     })?;
@@ -458,10 +525,23 @@ fn validate_condition_values(condition: &PermanentSetCondition) -> Result<(), Ar
             | PermanentSetQuantifier::SourceControllerControlsOwnCommander
             | PermanentSetQuantifier::SourceControllerCelebration
             | PermanentSetQuantifier::SourceControllerHandEmpty
+            | PermanentSetQuantifier::SourceControllerHandSizeAtLeast(_)
+            | PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(_)
+            | PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(_, _)
+            | PermanentSetQuantifier::SourceEquipped
             | PermanentSetQuantifier::SourceControllerLifeAtMost(_)
             | PermanentSetQuantifier::SourceControllerGainedLifeThisTurn
+            | PermanentSetQuantifier::Program(_)
     ) && condition.predicate != PermanentSetPredicate::default()
     {
+        return Err(ArtifactError::InvalidReference);
+    }
+    if matches!(
+        condition.quantifier,
+        PermanentSetQuantifier::SourceControllerHandSizeAtLeast(0)
+            | PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(0)
+            | PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(_, 0)
+    ) {
         return Err(ArtifactError::InvalidReference);
     }
     if condition.quantifier == PermanentSetQuantifier::UniqueMostCommonColor
@@ -485,11 +565,29 @@ fn validate_condition_values(condition: &PermanentSetCondition) -> Result<(), Ar
         condition.quantifier,
         PermanentSetQuantifier::SourceControllerMaxSpeed
             | PermanentSetQuantifier::SourceCounterCountExact { .. }
-            | PermanentSetQuantifier::SourceCounterCountAtLeast { .. }
-            | PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(_)
-            | PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(_)
-            | PermanentSetQuantifier::SourceControllerGraveyardCardTypesAtLeast(_)
     ) && (condition.negated || condition.predicate.constrains_permanents())
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
+    // The opposite of a minimum is "N or fewer counters" (CR 603.8). A minimum
+    // of zero always holds.
+    if let PermanentSetQuantifier::SourceCounterCountAtLeast { count, .. } = condition.quantifier
+        && (count == 0 || condition.predicate.constrains_permanents())
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
+    // A graveyard threshold may be inverted, but it cannot also select
+    // permanents. Zero is never emitted for a positive threshold.
+    if let PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(count) =
+        condition.quantifier
+        && (count == 0 || !condition.predicate.valid_graveyard_filter())
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
+    if let PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(count)
+    | PermanentSetQuantifier::SourceControllerGraveyardCardTypesAtLeast(count) =
+        condition.quantifier
+        && (count == 0 || condition.predicate != PermanentSetPredicate::default())
     {
         return Err(ArtifactError::InvalidReference);
     }
@@ -535,6 +633,17 @@ fn validate(
 ) -> Result<(), ArtifactError> {
     let predicate = &condition.predicate;
     validate_condition_values(condition)?;
+    if let PermanentSetQuantifier::Program(program) = condition.quantifier
+        && (ability.programs.condition != Some(program)
+            || ability.kind != crate::AbilityKind::Static
+            || !catalog.program(program).is_some_and(|definition| {
+                crate::guards_static_ability(definition)
+                    || crate::guards_declared_rule(definition)
+                        && guards_declared_rules_only(catalog, ability, program)
+            }))
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
     validate_choice_bindings(catalog, ability.owner, predicate)?;
     validate_canonical_ids(
         &predicate.card_types,
@@ -565,8 +674,37 @@ fn validate(
     )
 }
 
+#[path = "catalog_combat_condition.rs"]
+mod combat;
+#[path = "catalog_layer_condition.rs"]
+mod layer_guard;
 #[path = "catalog_turn_type_condition.rs"]
 pub(crate) mod turn_type;
+
+/// Whether every contribution that `program` guards states a rule that the
+/// engine asks only at a declaration.
+fn guards_declared_rules_only(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    program: crate::ProgramId,
+) -> bool {
+    let mut guarded = ability
+        .static_contributions
+        .iter()
+        .filter(|contribution| {
+            contribution.condition.as_ref().is_some_and(|condition| {
+                condition.quantifier == PermanentSetQuantifier::Program(program)
+            })
+        })
+        .peekable();
+    guarded.peek().is_some()
+        && guarded.all(|contribution| {
+            catalog
+                .program(contribution.program)
+                .and_then(|definition| crate::decode_static_operations(definition).ok())
+                .is_some_and(|operations| operations.iter().all(crate::asked_only_at_declaration))
+        })
+}
 
 pub(super) fn validate_static(
     catalog: &DefinitionCatalog,
@@ -577,6 +715,15 @@ pub(super) fn validate_static(
         return Ok(());
     };
     validate(catalog, ability, condition)?;
+    // Only a state trigger states "N or fewer counters".
+    if condition.negated
+        && matches!(
+            condition.quantifier,
+            PermanentSetQuantifier::SourceCounterCountAtLeast { .. }
+        )
+    {
+        return Err(ArtifactError::InvalidReference);
+    }
     let operations = catalog
         .program(contribution.program)
         .and_then(|program| crate::decode_static_operations(program).ok());
@@ -591,8 +738,20 @@ pub(super) fn validate_static(
                             | crate::StaticOperation::GrantAbility { .. }
                             | crate::StaticOperation::GrantSelectedKeyword(_)
                             | crate::StaticOperation::AnimateBasicLand { .. }
+                            | crate::StaticOperation::ModifyPowerToughnessByValue { .. }
                     ) && !turn_type::permits(condition, contribution, operation)
-                        && !permits_graveyard_blocker_limit(
+                        && !layer_guard::permits(catalog, condition, operation)
+                        // Layer 7b reads the guard where it sets the base
+                        // (rules 611.3a and 613.4b). A guard program reads
+                        // only layers 1 to 5, so it can name any object.
+                        && !(matches!(
+                            operation,
+                            crate::StaticOperation::SetConstantBasePowerToughness { .. }
+                        ) && (contribution.selector.object_relation
+                            == crate::StaticObjectRelation::Source
+                            || matches!(condition.quantifier, PermanentSetQuantifier::Program(_))))
+                        && !permits_attached_type_condition(condition, contribution, operation)
+                        && !combat::permits(
                             condition,
                             contribution,
                             operation,
@@ -612,34 +771,147 @@ pub(super) fn validate_static(
     Ok(())
 }
 
-// A source-local combat restriction guarded only by its controller's graveyard
-// cannot recursively depend on the affected battlefield characteristics.
-fn permits_graveyard_blocker_limit(
+// The attached object's types and colors are established in layers 4 and 5,
+// before ability removal and constant base power and toughness (CR 613.1d,
+// 613.1e, 613.4b).
+fn permits_attached_type_condition(
     condition: &PermanentSetCondition,
     contribution: &StaticContribution,
     operation: &crate::StaticOperation,
-    creature: Option<crate::CardTypeId>,
 ) -> bool {
     matches!(
-        operation,
-        crate::StaticOperation::CantBeBlockedByMoreThanOne
-    ) && matches!(
-        condition.quantifier,
-        PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(_)
+        (operation, &condition.quantifier),
+        (
+            crate::StaticOperation::RemoveSelectedKeyword(_)
+                | crate::StaticOperation::SetConstantBasePowerToughness { .. },
+            PermanentSetQuantifier::AttachedObjectHasCardType(_)
+        ) | (
+            crate::StaticOperation::RemoveAllAbilities { .. },
+            PermanentSetQuantifier::AttachedObjectHasColor(_)
+        )
     ) && !condition.negated
-        && condition.predicate == PermanentSetPredicate::default()
-        && contribution.selector.object_relation == crate::StaticObjectRelation::Source
-        && (contribution.selector.permanent_types.is_empty()
-            || creature.is_some_and(|id| contribution.selector.permanent_types == [id]))
-        && contribution.selector.excluded_permanent_types.is_empty()
-        && contribution.selector.subtypes.is_empty()
-        && contribution.selector.supertype.is_none()
-        && contribution.selector.color.is_none()
-        && contribution.selector.with_counter.is_none()
-        && contribution.selector.tapped.is_none()
-        && contribution.selector.source_tapped.is_none()
-        && !contribution.selector.attacking
-        && !contribution.selector.blocking
+        && contribution.selector.object_relation == crate::StaticObjectRelation::AttachedToSource
+}
+
+/// A zone change that excludes one zone leaves that side of the change open.
+fn excluded_zone_change(
+    condition: &crate::TriggerObservationCondition,
+    trigger: &TriggerDefinition,
+) -> bool {
+    let (from, to) = if *condition == crate::TriggerObservationCondition::LeavesWithoutDying {
+        (Some(crate::AbilityZone::Battlefield), None)
+    } else if *condition == crate::TriggerObservationCondition::Exploited {
+        if trigger.zone_change_reason != crate::ZoneChangeReasonFilter::Sacrifice {
+            return false;
+        }
+        (Some(crate::AbilityZone::Battlefield), None)
+    } else {
+        (None, Some(crate::AbilityZone::Graveyard))
+    };
+    trigger.event == crate::TriggerEventKind::ZoneChange
+        && trigger.from_zone == from
+        && trigger.to_zone == to
+}
+
+/// Whether the trigger has no program but a condition of its event. The
+/// observation condition narrows the same event, so both may apply.
+fn only_event_condition(catalog: &DefinitionCatalog, trigger: &TriggerDefinition) -> bool {
+    trigger.condition_program.is_none_or(|id| {
+        catalog
+            .program(id)
+            .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerEventCondition)
+    })
+}
+
+/// An observer of a card play watches a land play or a spell, and no more.
+fn card_play_observer(ability: &crate::AbilityDefinition, trigger: &TriggerDefinition) -> bool {
+    ability.kind == crate::AbilityKind::Triggered
+        && matches!(
+            trigger.event,
+            crate::TriggerEventKind::LandPlayed | crate::TriggerEventKind::SpellCast
+        )
+        && trigger.additional_events.is_empty()
+        && trigger.step.is_none()
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.subject == crate::TriggerSubject::Any
+        && !trigger.exclude_source
+        && trigger.captures.is_empty()
+        && trigger.condition_program.is_none()
+        && trigger.intervening_condition.is_none()
+}
+
+/// "Whenever this permanent becomes untapped", once in each turn.
+fn limited_untap(ability: &crate::AbilityDefinition, trigger: &TriggerDefinition) -> bool {
+    ability.kind == crate::AbilityKind::Triggered
+        && trigger.event == crate::TriggerEventKind::BecomesUntapped
+        && trigger.subject == crate::TriggerSubject::Source
+        && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+        && trigger.additional_events.is_empty()
+        && trigger.condition_program.is_none()
+        && trigger.intervening_condition.is_none()
+}
+
+/// Whether the ability is a state trigger whose only other test is an
+/// intervening-if program (rules 603.4 and 603.8).
+fn plain_state_trigger(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+) -> bool {
+    !(ability.kind != crate::AbilityKind::Triggered
+        || trigger.event != crate::TriggerEventKind::StateTrigger
+        || !trigger.additional_events.is_empty()
+        || trigger.step.is_some()
+        || trigger.source_tap_condition != crate::SourceTapCondition::Any
+        || trigger.activation_cost_filter != crate::TriggerActivationCostFilter::Any
+        || trigger.activation_kind_filter != crate::TriggerActivationKindFilter::Any
+        || trigger.from_zone.is_some()
+        || trigger.to_zone.is_some()
+        || trigger.zone_change_reason != crate::ZoneChangeReasonFilter::Any
+        || trigger.object_filter.is_some()
+        || trigger.controller_scope != crate::TriggerControllerScope::SourceController
+        || trigger.exclude_source
+        || trigger.subject != crate::TriggerSubject::Any
+        || trigger.intervening_condition.is_some()
+        || trigger.condition_program.is_some_and(|id| {
+            catalog.program(id).is_none_or(|program| {
+                !matches!(
+                    program.kind,
+                    vizier_rules::ProgramKind::TriggerCondition
+                        | vizier_rules::ProgramKind::TriggerEventCondition
+                )
+            })
+        })
+        || !trigger.captures.is_empty())
+}
+
+/// Whether the ability is a state trigger that tests only a keyword of its
+/// source.
+fn keyword_state_trigger(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+    keyword: crate::KeywordAbilityId,
+) -> bool {
+    catalog.registries.keywords.get(keyword).is_some()
+        && ability.kind == crate::AbilityKind::Triggered
+        && trigger.event == crate::TriggerEventKind::StateTrigger
+        && trigger.subject == crate::TriggerSubject::Any
+        && trigger.additional_events.is_empty()
+        && trigger.step.is_none()
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.object_filter.is_none()
+        && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+        && trigger.source_tap_condition == crate::SourceTapCondition::Any
+        && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
+        && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
+        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Any
+        && !trigger.exclude_source
+        && trigger.captures.is_empty()
+        && trigger.condition_program.is_none()
+        && trigger.intervening_condition.is_none()
 }
 
 pub(super) fn validate_trigger(
@@ -651,26 +923,9 @@ pub(super) fn validate_trigger(
         return Ok(());
     };
     if let crate::TriggerObservationCondition::SourceHasKeyword(keyword) = condition {
-        return (catalog.registries.keywords.get(*keyword).is_some()
-            && ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::StateTrigger
-            && trigger.subject == crate::TriggerSubject::Any
-            && trigger.additional_events.is_empty()
-            && trigger.step.is_none()
-            && trigger.from_zone.is_none()
-            && trigger.to_zone.is_none()
-            && trigger.object_filter.is_none()
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && trigger.source_tap_condition == crate::SourceTapCondition::Any
-            && trigger.activation_cost_filter == crate::TriggerActivationCostFilter::Any
-            && trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Any
-            && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Any
-            && !trigger.exclude_source
-            && trigger.captures.is_empty()
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
-        .then_some(())
-        .ok_or(ArtifactError::InvalidReference);
+        return keyword_state_trigger(catalog, ability, trigger, *keyword)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
     }
     if let crate::TriggerObservationCondition::HauntedCreatureDies = condition {
         return (ability.kind == crate::AbilityKind::Triggered
@@ -734,44 +989,82 @@ pub(super) fn validate_trigger(
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
-    if matches!(
-        condition,
-        crate::TriggerObservationCondition::SpellManaValueParity { .. }
-            | crate::TriggerObservationCondition::SpellManaValueAtMost(_)
-            | crate::TriggerObservationCondition::SpellCastOutsideHand
-    ) {
+    if let Some(watches) = cast_or_target_observer(catalog, ability, trigger, condition)? {
+        return watches.then_some(()).ok_or(ArtifactError::InvalidReference);
+    }
+    if let crate::TriggerObservationCondition::ManaSpentReaches(amount) = condition {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::SpellCast
-            && trigger.condition_program.is_none()
+            && trigger.event
+                == crate::TriggerEventKind::PlayerAction(crate::PlayerAction::Expend)
+            && *amount > 0
+            && trigger.additional_events.is_empty()
+            && only_event_condition(catalog, trigger)
             && trigger.intervening_condition.is_none())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
-    if matches!(
-        condition,
-        crate::TriggerObservationCondition::SpellCardProperty(_)
-    ) {
+    if let crate::TriggerObservationCondition::LeavesWithoutDying
+    | crate::TriggerObservationCondition::OriginNotBattlefield
+    | crate::TriggerObservationCondition::Exploited = condition
+    {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::SpellCast
-            && trigger.additional_events.is_empty())
+            && excluded_zone_change(condition, trigger)
+            && only_event_condition(catalog, trigger)
+            && trigger.intervening_condition.is_none())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
-    if let crate::TriggerObservationCondition::FriendlyTargetOrdinal(ordinal) = condition {
+    // The observation reads the attacks of this turn. An intervening "if" is
+    // a separate test of the trigger (rule 603.4), so both can apply.
+    if let crate::TriggerObservationCondition::FirstAttackThisTurn = condition {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::BecomesTarget
+            && trigger.event == crate::TriggerEventKind::AttackersDeclared
+            && trigger.subject == crate::TriggerSubject::Source)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+    }
+    // The observation reads the cause of the discard. An intervening "if" is
+    // a separate test of the trigger, at the event and again at resolution
+    // (rule 603.4), so both can apply.
+    if let crate::TriggerObservationCondition::CausedByOpponent = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.event == crate::TriggerEventKind::ZoneChange
+            && trigger.from_zone == Some(crate::AbilityZone::Hand)
+            && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Discard)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+    }
+    if let crate::TriggerObservationCondition::CountersBy(scope) = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.watches_counters()
+            && matches!(
+                scope,
+                crate::TriggerControllerScope::SourceController
+                    | crate::TriggerControllerScope::OpponentOfSourceController
+            )
+            && only_event_condition(catalog, trigger)
+            && trigger.intervening_condition.is_none())
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
+    }
+    if let crate::TriggerObservationCondition::CounterTotalReaches(total) = condition {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && matches!(trigger.event, crate::TriggerEventKind::CountersPlaced(_))
             && trigger.subject == crate::TriggerSubject::Source
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && *ordinal > 0
+            && *total > 0
             && trigger.additional_events.is_empty()
+            && only_event_condition(catalog, trigger)
+            && trigger.intervening_condition.is_none())
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
+    }
+    if *condition == crate::TriggerObservationCondition::ExceptFirstDrawOfDrawStep {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.observes(crate::TriggerEventKind::DrawCard)
             && trigger.step.is_none()
             && trigger.from_zone.is_none()
             && trigger.to_zone.is_none()
-            && trigger.object_filter.is_none()
-            && !trigger.exclude_source
-            && trigger.captures.is_empty()
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
+            && trigger.object_filter.is_none())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
@@ -786,82 +1079,189 @@ pub(super) fn validate_trigger(
             && trigger.object_filter.is_none()
             && trigger.subject == crate::TriggerSubject::Any
             && !trigger.exclude_source
-            && trigger.captures.is_empty()
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
-        .then_some(())
-        .ok_or(ArtifactError::InvalidReference);
-    }
-    if let crate::TriggerObservationCondition::SpellTargetsPermanentTypes(types) = condition {
-        validate_canonical_ids(types, catalog.registries.card_types.entries().len(), true)?;
-        return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::SpellCast
-            && trigger.additional_events.is_empty()
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
-        .then_some(())
-        .ok_or(ArtifactError::InvalidReference);
-    }
-    if let crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { ordinal, .. } = condition
-    {
-        return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::SpellCast
-            && trigger.additional_events.is_empty()
-            && trigger.object_filter.is_none()
             && matches!(
-                trigger.controller_scope,
-                crate::TriggerControllerScope::SourceController
-                    | crate::TriggerControllerScope::OpponentOfSourceController
+                trigger.captures.as_slice(),
+                [] | [crate::TriggerCapture::DrawingPlayer]
             )
-            && *ordinal > 0)
+            && only_event_condition(catalog, trigger)
+            && trigger.intervening_condition.is_none())
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference);
+    }
+    if condition.marks_card_play() {
+        return card_play_observer(ability, trigger)
             .then_some(())
             .ok_or(ArtifactError::InvalidReference);
     }
-    if let crate::TriggerObservationCondition::SpellCastOrdinal(ordinal) = condition {
+    if *condition == crate::TriggerObservationCondition::OnlyOnceEachTurn {
+        return limited_untap(ability, trigger)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+    }
+    // The subject admission owns the group and its predicate.
+    if let crate::TriggerObservationCondition::DeclaredAttackers { .. }
+    | crate::TriggerObservationCondition::AttackGroup { .. } = condition
+    {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::SpellCast
-            && *ordinal > 0
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
+            && trigger.event == crate::TriggerEventKind::AttackersDeclared
+            && trigger.subject == crate::TriggerSubject::SimultaneousMatching)
+            .then_some(())
+            .ok_or(ArtifactError::InvalidReference);
+    }
+    // Only the tap of a permanent can be the tap of a declared attacker.
+    if *condition == crate::TriggerObservationCondition::NotDeclaredAsAttacker {
+        return (ability.kind == crate::AbilityKind::Triggered
+            && trigger.event == crate::TriggerEventKind::PermanentTapped
+            && trigger.additional_events.is_empty())
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
-    if *condition == crate::TriggerObservationCondition::OnlyOnceEachTurn {
+    // The subject admission owns the watch and its predicate.
+    if let crate::TriggerObservationCondition::DamagedPermanent(_) = condition {
         return (ability.kind == crate::AbilityKind::Triggered
-            && trigger.event == crate::TriggerEventKind::BecomesUntapped
-            && trigger.subject == crate::TriggerSubject::Source
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && trigger.additional_events.is_empty()
-            && trigger.condition_program.is_none()
-            && trigger.intervening_condition.is_none())
+            && matches!(trigger.subject, crate::TriggerSubject::MatchingDamage(watch) if watch.permanents))
         .then_some(())
         .ok_or(ArtifactError::InvalidReference);
     }
     let crate::TriggerObservationCondition::PermanentSet(condition) = condition else {
-        unreachable!("all observation conditions are covered");
+        // A condition without an arm here has no admission, so no pack holds it.
+        return Err(ArtifactError::InvalidReference);
     };
     validate(catalog, ability, condition)?;
-    if ability.kind != crate::AbilityKind::Triggered
-        || trigger.event != crate::TriggerEventKind::StateTrigger
-        || !trigger.additional_events.is_empty()
-        || trigger.step.is_some()
-        || trigger.source_tap_condition != crate::SourceTapCondition::Any
-        || trigger.activation_cost_filter != crate::TriggerActivationCostFilter::Any
-        || trigger.activation_kind_filter != crate::TriggerActivationKindFilter::Any
-        || trigger.from_zone.is_some()
-        || trigger.to_zone.is_some()
-        || trigger.zone_change_reason != crate::ZoneChangeReasonFilter::Any
-        || trigger.object_filter.is_some()
-        || trigger.controller_scope != crate::TriggerControllerScope::SourceController
-        || trigger.exclude_source
-        || trigger.subject != crate::TriggerSubject::Any
-        || trigger.intervening_condition.is_some()
-        || trigger.condition_program.is_some()
-        || !trigger.captures.is_empty()
-    {
-        return Err(ArtifactError::InvalidReference);
+    plain_state_trigger(catalog, ability, trigger)
+        .then_some(())
+        .ok_or(ArtifactError::InvalidReference)
+}
+
+/// Whether a condition on the cast spell or on a target watches that event, if it is one.
+fn cast_or_target_observer(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+    condition: &crate::TriggerObservationCondition,
+) -> Result<Option<bool>, ArtifactError> {
+    if matches!(
+        condition,
+        crate::TriggerObservationCondition::SpellManaValueParity { .. }
+            | crate::TriggerObservationCondition::SpellManaValueAtMost(_)
+            | crate::TriggerObservationCondition::SpellManaValueAtLeast(_)
+            | crate::TriggerObservationCondition::SpellCastOutsideHand
+    ) {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && only_event_condition(catalog, trigger)
+                && trigger.intervening_condition.is_none(),
+        ));
     }
-    Ok(())
+    if matches!(
+        condition,
+        crate::TriggerObservationCondition::SpellCardProperty(_)
+    ) {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.additional_events.is_empty(),
+        ));
+    }
+    if let crate::TriggerObservationCondition::FriendlyTargetOrdinal(ordinal) = condition {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::BecomesTarget
+                && trigger.subject == crate::TriggerSubject::Source
+                && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+                && *ordinal > 0
+                && trigger.additional_events.is_empty()
+                && trigger.step.is_none()
+                && trigger.from_zone.is_none()
+                && trigger.to_zone.is_none()
+                && trigger.object_filter.is_none()
+                && !trigger.exclude_source
+                && trigger.captures.is_empty()
+                && trigger.condition_program.is_none()
+                && trigger.intervening_condition.is_none(),
+        ));
+    }
+    if let crate::TriggerObservationCondition::SpellTargetsPermanentTypes(types) = condition {
+        validate_canonical_ids(types, catalog.registries.card_types.entries().len(), true)?;
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.additional_events.is_empty()
+                && only_event_condition(catalog, trigger)
+                && trigger.intervening_condition.is_none(),
+        ));
+    }
+    if let crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { ordinal, .. } = condition
+    {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.additional_events.is_empty()
+                && trigger.object_filter.is_none()
+                && matches!(
+                    trigger.controller_scope,
+                    crate::TriggerControllerScope::SourceController
+                        | crate::TriggerControllerScope::OpponentOfSourceController
+                )
+                && *ordinal > 0,
+        ));
+    }
+    if let crate::TriggerObservationCondition::TurnSpellOrdinal { ordinal, .. } = condition {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && trigger.additional_events.is_empty()
+                && trigger.object_filter.is_none()
+                && trigger.controller_scope == crate::TriggerControllerScope::Any
+                && *ordinal > 0,
+        ));
+    }
+    // The targeting observers test the cause of the target.
+    if let crate::TriggerObservationCondition::TargetedBy {
+        spells_only,
+        controller,
+        spell,
+    } = condition
+    {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::BecomesTarget
+                && trigger.additional_events.is_empty()
+                && matches!(
+                    trigger.subject,
+                    crate::TriggerSubject::Source | crate::TriggerSubject::Any
+                )
+                && trigger.controller_scope == crate::TriggerControllerScope::Any
+                && matches!(
+                    controller,
+                    crate::TriggerControllerScope::Any
+                        | crate::TriggerControllerScope::SourceController
+                        | crate::TriggerControllerScope::OpponentOfSourceController
+                )
+                && spell.as_deref().is_none_or(|predicate| {
+                    *spells_only
+                        && matches!(
+                            predicate,
+                            crate::TargetPredicate::ObjectMatching {
+                                domain: crate::TargetObjectDomain::Spell,
+                                ..
+                            }
+                        )
+                })
+                && trigger.condition_program.is_none(),
+        ));
+    }
+    if let crate::TriggerObservationCondition::SpellCastOrdinal(ordinal) = condition {
+        return Ok(Some(
+            ability.kind == crate::AbilityKind::Triggered
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && *ordinal > 0
+                && only_event_condition(catalog, trigger)
+                && trigger.intervening_condition.is_none(),
+        ));
+    }
+    Ok(None)
 }
 
 fn validate_choice_bindings(
@@ -888,13 +1288,14 @@ fn validate_choice_bindings(
         let ability = catalog
             .ability(*id)
             .ok_or(ArtifactError::InvalidReference)?;
-        if let Some(crate::StaticOperation::EntersChooseValues { choices }) = ability
+        let choices = ability
             .programs
             .replacement
             .and_then(|id| catalog.program(id))
             .and_then(|program| crate::decode_static_operation(program).ok())
-            && declarations.replace(choices).is_some()
-        {
+            .map(|operation| operation.entry_value_choices())
+            .unwrap_or_default();
+        if !choices.is_empty() && declarations.replace(choices).is_some() {
             return Err(ArtifactError::InvalidReference);
         }
     }

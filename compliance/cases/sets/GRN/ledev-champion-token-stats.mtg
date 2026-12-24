@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.GRN.ledev-champion-token-stats";
+case = "The activated ability of Ledev Champion creates one white one one Soldier creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Ledev Champion"];
+covers = ["602.2b", "111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, green: 1, white: 1 };
+  mana B = {};
+  card oracle "97b2aa77-122f-41e3-ba28-c7040dae0f01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

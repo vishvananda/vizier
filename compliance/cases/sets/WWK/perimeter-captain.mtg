@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.WWK.perimeter-captain";
+case = "Blocking creatures with defender of the controller each may give two life and a blocker without defender does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Perimeter Captain"];
+covers = ["509.1", "603.2", "603.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "05608055-d97a-4c8f-833d-47b3dd1ea255" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$a1, $a2, $a3, $a4] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $a1, $wall -> $a2, $wall2 -> $a3, $bear -> $a4];
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = false;
+}

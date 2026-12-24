@@ -1,0 +1,14 @@
+legal;
+$new.zone = battlefield;
+A.counter["energy"] = absent;
+$blk.zone = B.graveyard;
+$a1.zone = battlefield;
+$a1.damage = 0;
+B.life = 18;
+$created_token_1.name = "Servo Token";
+$created_token_1.subtypes = ["Servo"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.colors = [];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$a1, $a2, $new, $created_token_1];

@@ -104,7 +104,14 @@ fn damage_observation_disambiguates_the_same_player_in_parent_and_child() {
         (base.rules_query(), b, 5),
     ] {
         let mut observed = Vec::new();
-        damage_triggers::collect(query, &damage, base.state.next_event, &mut observed).unwrap();
+        damage_triggers::collect(
+            query,
+            &damage,
+            &std::collections::BTreeMap::default(),
+            base.state.next_event,
+            &mut observed,
+        )
+        .unwrap();
         assert_eq!(observed.len(), 1);
         assert_eq!(observed[0].address, query.address());
         assert_eq!(observed[0].source, ObjectReference::Live(source));
@@ -202,6 +209,7 @@ fn tap_observation_requires_the_sources_game_and_excludes_phased_out_cards() {
         before: &before,
         after: &after,
         caused_by: engine.state.next_event,
+        declaration: false,
     };
     assert_eq!(
         permanent_tap_triggers::collect_in_flow(engine.rules_query(), &observation, &mut observed),

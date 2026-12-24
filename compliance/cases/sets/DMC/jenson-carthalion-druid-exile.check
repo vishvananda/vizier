@@ -1,0 +1,17 @@
+legal;
+$white.zone = battlefield;
+$two.zone = battlefield;
+$five.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_2.zone = absent;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Angel"];
+$created_token_1.tapped = false;
+$hawk.zone = B.graveyard;
+B.life = 16;
+$a3.zone = A.hand;
+A.library.objects = [$a2, $a1, $a4];
+turn.active_player = A;
+stack.objects = [];

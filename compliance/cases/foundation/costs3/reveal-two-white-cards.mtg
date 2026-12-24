@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.costs3.reveal_two_white_cards";
+case = "Martyr of Sands reveals two white cards and they stay in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "costs3", "persistence:costs3-reveal-two-white-cards"];
+covers = ["107.3a", "601.2b", "601.2h", "602.2b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "f2048140-b691-4753-8239-1aa75059e389" as $martyr { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $first { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $second { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $martyr ability printed 1 hold choosing { variable x = 2; exile = $first; exile = $second; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AER.sly-requisitioner";
+case = "Only a nontoken artifact of A dying makes a Servo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Sly Requisitioner"];
+covers = ["603.6c", "111.4", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "15ea4698-86b4-47c5-a9a7-60af16063a61" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $x1 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $x2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting $bear;
+  A cast $x1 targeting $theirs;
+  A cast $x2 targeting $mine;
+}

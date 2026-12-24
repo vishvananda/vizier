@@ -1,4 +1,5 @@
 use super::*;
+use crate::game::mana::ManaSpendKind;
 use crate::game::test_support::{Driver, engine_with_card_source_and_opening, move_to_zone};
 use crate::state::{ManaExpiry, ManaKind, ManaRestrictionId, ManaUnit, ObjectRole};
 use vizier_core::{EventSeq, MatchId};
@@ -136,7 +137,9 @@ fn manifest_special_action_keeps_activation_mana_restricted_after_source_moves()
         .id_for("Creature")
         .unwrap();
     let restriction = ManaRestrictionId::from_definition(
-        vizier_content_magic::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(creature),
+        vizier_content_magic::ManaSpendRestrictionDefinition::activate_permanent_card_type(
+            creature,
+        ),
     )
     .unwrap();
     fund(&mut engine, object, Some(restriction));

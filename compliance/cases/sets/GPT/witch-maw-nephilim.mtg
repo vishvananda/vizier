@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GPT.witch-maw-nephilim";
+case = "A cast spell adds two counters for power ten, and the attack then has trample over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Witch-Maw Nephilim"];
+covers = ["603.2", "122.1a", "702.19b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "26edbbb8-331e-42a6-a550-acc7e9efb32c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 7}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$wall: 2, B: 8];
+}

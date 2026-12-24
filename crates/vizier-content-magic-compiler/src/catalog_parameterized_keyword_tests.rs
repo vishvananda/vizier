@@ -1,6 +1,7 @@
 //! Parameterized keyword programs and printed flags bind through the Oracle AST.
-use super::*;
-use crate::{CatalogRulesTextPolicy, compile_catalog, compile_oracle_fixture, default_ruleset};
+use crate::{
+    CatalogRulesTextPolicy, CompiledCard, compile_catalog, compile_oracle_fixture, default_ruleset,
+};
 const FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/cards/registered-parameterized-keywords.jsonl"
@@ -31,11 +32,6 @@ fn parameterized_keyword_sources_keep_typed_programs_and_runtime_bytes() {
     let cards = FIXTURE.lines().map(compile).collect::<Vec<_>>();
     assert_eq!(cards.len(), 13);
     for card in &cards {
-        assert!(
-            card.frame_syntax
-                .iter()
-                .all(|origin| { matches!(origin.value().subject, FrameSyntaxSubject::Keyword(_)) })
-        );
         assert!(!card.abilities.is_empty(), "{}", card.card.name);
         let mut missing = card.clone();
         missing.abilities.remove(0);
@@ -52,18 +48,11 @@ fn parameterized_keyword_sources_keep_typed_programs_and_runtime_bytes() {
 fn parameterized_membership_and_behavior_are_independently_bound() {
     let line = FIXTURE.lines().nth(5).unwrap();
     let card = compile(line);
-    let result = catalog(card.clone());
-    let mut missing = result.catalog.clone();
-    missing.cards[0].keywords.clear();
-    assert!(bind(prepare(std::slice::from_ref(&card)).unwrap(), &missing).is_err());
+    assert_eq!(card.declared_keywords(), [(0, "Flying"), (0, "Toxic")]);
+    let mut without_flag = card.clone();
+    without_flag.card.keywords.retain(|name| name != "Flying");
+    assert!(without_flag.validate_sources().is_err());
     let changed = compile(&line.replace("toxic 2", "toxic 3"));
-    assert!(
-        bind(
-            prepare(std::slice::from_ref(&card)).unwrap(),
-            &catalog(changed.clone()).catalog
-        )
-        .is_ok()
-    );
     assert!(matches!(
         crate::decode_static_operation(&changed.abilities[0].program),
         Ok(crate::StaticOperation::Toxic { amount: 3 })

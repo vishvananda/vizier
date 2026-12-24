@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PLS.sparkcaster-red";
+case = "Sparkcaster returns a red creature and deals one damage to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Sparkcaster"];
+covers = ["603.6a", "603.3b", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "84c912e8-6a92-47f7-88b6-e777bd0bb424" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $back { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $back;
+}

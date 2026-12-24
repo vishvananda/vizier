@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GTC.psychic-strike";
+case = "Psychic Strike counters the creature spell and its controller mills two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Psychic Strike"];
+covers = ["701.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1, black: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "17694111-5623-48b3-8c54-c383418e8d2b" as $card { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B cast $card targeting $bears;
+}

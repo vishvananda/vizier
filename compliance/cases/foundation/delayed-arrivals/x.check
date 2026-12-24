@@ -1,0 +1,11 @@
+legal;
+$spell.zone = A.graveyard;
+$target.zone = battlefield;
+$target.controller = B;
+$target.tapped = false;
+$target.counter["+1/+1"] = absent;
+$second.zone = battlefield;
+$second.controller = A;
+$second.tapped = false;
+$second.counter["+1/+1"] = absent;
+stack.objects = [];

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "26"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.SOS.primary-research",
+    "set.SOS.primary-research-four",
+    "set.SOS.primary-research-three"
+  ]
 }

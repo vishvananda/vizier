@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cycling_events.basri";
+case = "Cycling Basri protects a Cat from lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-basri"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1, red: 1 };
+  card oracle "d8e1e9ba-708c-4f54-abc3-817004a2f2ac" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $burn { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+  A cast $burn targeting $target;
+}

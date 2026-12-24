@@ -1,34 +1,10 @@
 //! A recorded color is an output of the source, never an activation choice.
 
-use crate::{AbilityAst, ManaColor};
+use crate::ManaColor;
 use vizier_rules::{
     ActionKind, Capability, IntegerComparison, Operation, Program, ProgramKind, QueryKind,
     Register, ValueType,
 };
-
-pub(crate) fn produce(
-    mut activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.mana_ability = true;
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::ProduceResources {
-                    choices: Vec::new(),
-                    recipient: crate::ResourceRecipient::ActivatingPlayer,
-                    stored_kind: Some(crate::ManaKindSource::ChosenColor),
-                    dynamic_count: None,
-                    validation: false,
-                },
-            )],
-            None,
-        ),
-        "activated.add_chosen_color_mana",
-        "mana.add_chosen_color",
-    )
-}
 
 pub(crate) fn lower() -> Program {
     let player = Register::new(0, ValueType::Player);

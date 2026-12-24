@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.2X2.empyrial-archangel";
+case = "A Shock and an attack at its controller damage the Archangel instead, and a Shock at the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Empyrial Archangel"];
+covers = ["614.9", "702.18a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "3a105959-dfce-4202-b37f-ae635dfcb30b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $theirs targeting A;
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

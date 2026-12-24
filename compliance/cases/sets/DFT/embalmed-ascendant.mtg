@@ -1,0 +1,56 @@
+compliance = 5;
+id = "set.DFT.embalmed-ascendant";
+case = "It makes a black Zombie, and only at max speed does the death of a creature of A drain B for one and give A one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Embalmed Ascendant"];
+covers = ["603.6a", "111.4", "702.179d", "702.179e", "119.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { white: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2f4d7988-3f5b-45d7-9838-02897d7180be" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $early { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $early;
+  A attack [$mem] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$mem] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$mem] at B;
+  A cast $s2 targeting $foe;
+  A cast $s3 targeting $late;
+}

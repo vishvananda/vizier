@@ -101,7 +101,7 @@ fn private_cost_root_keeps_a_locked_growth_with_retained_mana() {
         .engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|ability| ability.mana_kind == Some(ManaKind::Green))
+        .find(|ability| ability.mana_kind == Some(ManaKind::Green.into()))
         .unwrap();
     assert!(matches!(
         submit(
@@ -421,7 +421,7 @@ fn fixture() -> Fixture {
         .engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|source| source.mana_kind == Some(ManaKind::Green))
+        .find(|source| source.mana_kind == Some(ManaKind::Green.into()))
         .unwrap();
     assert!(matches!(
         submit(

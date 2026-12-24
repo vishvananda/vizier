@@ -106,7 +106,14 @@ pub(crate) fn trigger_object(
             },
             definition: *ability,
             source: source.clone(),
-            captured: observed.captured.clone(),
+            captured: observed
+                .captured
+                .iter()
+                .cloned()
+                .chain(super::super::activation_announcement::trigger_color_words(
+                    query, *ability, source,
+                ))
+                .collect(),
             program: *program,
             choices: StackChoices::default(),
             activation_cost: None,

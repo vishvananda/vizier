@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.thopter-architect";
+case = "The creature that the trigger targets flies and takes no damage from Fault Line, which damages the others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Thopter Architect"];
+covers = ["603.2", "702.9a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "3194fe3d-57d3-4dab-ab39-3778b75150fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $one;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $fault choosing { variable x = 2; };
+}

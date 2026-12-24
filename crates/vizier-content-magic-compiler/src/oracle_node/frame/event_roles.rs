@@ -1,0 +1,563 @@
+//! Each input of a trigger body has one role (CR 603.2, 608.2h).
+//!
+//! The engine reads the stored values of an event in order by type, and gives
+//! a player or object parameter with no stored value the controller or the
+//! source (rules 109.5 and 113.7a). That binds a body of event values, "you",
+//! targets and definitions. A body that also reads its source as an object
+//! names each event value by role, since the source could take the event's
+//! object. The work is bounded by the program, not by the game.
+
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{EventRole, event_parameter, stored_event_values, tag_event_parameter};
+use vizier_rules::{ActionKind, Operation, Register, ValueType};
+
+use super::{Frame, Lowered, Lowering, NodeBody, NodeCapability, TYPE, bind_controller};
+use crate::oracle_node::bindings::{EventAmount, EventPlayer, Scope};
+use crate::oracle_node::event_subject::ObservedPermanent;
+use crate::oracle_node::trigger::NodeTrigger;
+
+/// What the frame bound for the event of one body.
+#[derive(Clone, Copy)]
+pub(super) struct Bound {
+    player: EventPlayer,
+    cancellable_payer: Option<Register>,
+    object: Option<Register>,
+    observed: Option<ObservedPermanent>,
+    /// The spell of a cast trigger, if the body reads it.
+    cast: Option<Register>,
+    /// The card that the event moved, if the body reads it.
+    card: Option<Register>,
+    /// The spell or ability that chose the target, which the observer stores
+    /// as the event's object.
+    targeting_stack: Option<Register>,
+    amount: Option<Register>,
+    source_object: Option<Register>,
+    source_information: Option<Register>,
+    controller: Option<Register>,
+    /// The event stores its amount only for a program that names it.
+    counted_amount: bool,
+    /// The event of an entry actor stores only that player.
+    stores_no_object: bool,
+    /// The event stores its player only for a program that names it.
+    requested_player: bool,
+}
+
+impl Bound {
+    pub(super) fn read(scope: &Scope, frame: Frame) -> Self {
+        Self {
+            player: scope.event_player,
+            cancellable_payer: scope.cancellable_payer,
+            object: scope.observed_object,
+            observed: scope.observed_permanent,
+            // A copy of the observed spell reads it too. A cast trigger of
+            // the source reads it as the source.
+            cast: scope.cast_spell.or_else(|| {
+                scope
+                    .observed_stack_object
+                    .filter(|spell| scope.bindings.bound_source_object() != Some(*spell))
+            }),
+            card: scope.event_card.parameter(),
+            targeting_stack: scope.targeting_stack,
+            amount: match scope.damage_amount {
+                EventAmount::Read(amount) => Some(amount),
+                EventAmount::Prevented { read, .. } => read,
+                EventAmount::Unavailable
+                | EventAmount::Available
+                | EventAmount::Counted
+                | EventAmount::SeveralPlayers
+                | EventAmount::Unstored(_) => None,
+            },
+            source_object: scope.bindings.bound_source_object(),
+            source_information: scope.bindings.bound_information_target(),
+            controller: scope.bindings.bound_controller(),
+            counted_amount: matches!(
+                frame,
+                Frame::Triggered {
+                    damage_amount: EventAmount::Counted | EventAmount::Prevented { .. },
+                    ..
+                }
+            ),
+            stores_no_object: matches!(
+                frame,
+                Frame::Triggered {
+                    event_player: EventPlayer::EntryActor,
+                    ..
+                }
+            ),
+            requested_player: matches!(
+                frame,
+                Frame::Triggered {
+                    event_player: EventPlayer::Requested,
+                    ..
+                }
+            ),
+        }
+    }
+}
+
+/// Bind the event values that the body read. Each input of such a body needs
+/// one role that the engine can bind.
+pub(super) fn finish(
+    lowering: &mut Lowering,
+    program: &ir::Program,
+    bound: Bound,
+    body: &mut NodeBody,
+) -> Lowered<()> {
+    let observed = bound.object.is_some();
+    // The creator of a reflexive trigger reads this to capture the object.
+    if observed && bound.observed == Some(ObservedPermanent::Inherited) {
+        body.observed_permanent = bound.observed;
+    }
+    // An entry or a departure stores its object, and a player only when the
+    // program names it by role.
+    if observed
+        && !bound.requested_player
+        && matches!(
+            bound.observed,
+            Some(ObservedPermanent::Arrival | ObservedPermanent::Departure)
+        )
+        && matches!(bound.player, EventPlayer::Read(_))
+    {
+        return Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Engine("the player of an entry or a departure that no role names"),
+        ));
+    }
+    if observed {
+        crate::oracle_node::event_subject::bind_observed_permanent(
+            lowering,
+            program,
+            body,
+            bound.observed,
+        )?;
+    }
+    let player_read = finish_event_player(
+        lowering,
+        program,
+        bound.player,
+        bound.cancellable_payer,
+        body,
+    )?;
+    // A cast trigger stores its spell. The source that the body also reads as
+    // an object would take it by order, so the spell is named by its role.
+    // A source that tag 0 already marks keeps the program as it is.
+    let cast_beside_source = bound.cast.is_some()
+        && bound.source_object.is_some_and(|source| {
+            !body.program.operations.iter().any(|operation| {
+                matches!(operation, Operation::Capture { capture_tag: 0, value } if *value == source)
+            })
+        });
+    let counted = bound.counted_amount && bound.amount.is_some();
+    if !(observed || player_read || cast_beside_source || counted) {
+        return Ok(());
+    }
+    // A watched tap stores the tapping player, and a hit its recipient.
+    // Neither need be "you". A body with targets binds "you" by its own rule.
+    let stored_player = match bound.observed {
+        Some(ObservedPermanent::Tapped) => true,
+        Some(ObservedPermanent::Host | ObservedPermanent::DealingHost) => body.targets.is_empty(),
+        Some(
+            ObservedPermanent::Arrival
+            | ObservedPermanent::StepHost
+            | ObservedPermanent::Other
+            | ObservedPermanent::Departure
+            | ObservedPermanent::DamagedHost
+            | ObservedPermanent::CombatDealer
+            | ObservedPermanent::DamagedPermanent
+            | ObservedPermanent::DealingPermanent
+            | ObservedPermanent::DealingSource
+            | ObservedPermanent::DealingPair
+            | ObservedPermanent::DamagedCounterpart
+            | ObservedPermanent::Inherited,
+        )
+        | None => false,
+    };
+    if stored_player
+        && !player_read
+        && body
+            .program
+            .parameters
+            .iter()
+            .any(|parameter| parameter.value_type == ValueType::Player)
+    {
+        bind_controller(lowering, body)?;
+    }
+    let capability = if player_read {
+        "event player"
+    } else if observed {
+        "observed permanent"
+    } else {
+        "cast spell beside the source"
+    };
+    bind(lowering, program, &bound, capability, body)
+}
+
+/// Name the event player of a body. The answer says whether the body read
+/// it through a parameter, whose role the caller then checks.
+fn finish_event_player(
+    lowering: &mut Lowering,
+    program: &ir::Program,
+    event_player: EventPlayer,
+    cancellable_payer: Option<vizier_rules::Register>,
+    body: &mut NodeBody,
+) -> Lowered<bool> {
+    match event_player {
+        EventPlayer::ManaRecipient(player) => {
+            body.event_player = Some(player);
+        }
+        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Declined)
+            if body.payment.as_ref().is_some_and(|payment| {
+                payment.payer == crate::TriggerPlayer::SubjectController
+            }) =>
+        {
+            bind_controller(lowering, body)?;
+        }
+        EventPlayer::Unavailable
+        | EventPlayer::SpellCaster(_)
+        | EventPlayer::CaptureOnRead
+        | EventPlayer::Requested
+        | EventPlayer::EntryActor
+        | EventPlayer::Defender(None)
+        | EventPlayer::GroupDefender(None) => {}
+        EventPlayer::Available | EventPlayer::TurnPlayer | EventPlayer::ManaActivator { .. } => {
+            bind_controller(lowering, body)?;
+        }
+        EventPlayer::Read(player)
+        | EventPlayer::Defender(Some(player))
+        | EventPlayer::GroupDefender(Some(player)) => {
+            if body.observed_permanent == Some(ObservedPermanent::StepHost)
+                && body.payment.as_ref().is_some_and(|payment| {
+                    payment.payer == crate::TriggerPlayer::ActivePlayer
+                        && payment.effect_on == crate::ResolutionPaymentOutcome::Declined
+                })
+                && crate::oracle_node::flow::payment::step_host_damage_and_tap(&body.program)
+            {
+                body.event_player = Some(player);
+                return Ok(false);
+            }
+            // These two owners keep a resolution object choice beside the
+            // event player.
+            let selection = (vizier_content_magic::public_object_selection::decode(&body.program)
+                .is_some()
+                && body.program.parameters.get(1) == Some(&player))
+                || (crate::oracle_node::flow::payment::entry_counter_amount(&body.program)
+                    .is_some()
+                    && body.program.parameters.first() == Some(&player)
+                    && body.object_choice.as_deref()
+                        == Some(&crate::compiler_land_counter_choice::resolution_object_choice())
+                    && body.targets.is_empty());
+            // Only the schedule owner can bind this payer. Its ability
+            // parameter names the registration, not a second player.
+            let cancellable = cancellable_payer == Some(player)
+                && body.scheduled.is_some()
+                && matches!(body.program.parameters.as_slice(), [ability, recipient]
+                    if ability.value_type == vizier_rules::ValueType::Ability && *recipient == player)
+                && body.program.captures.is_empty();
+            // These parts read the parameters again.
+            if (body.object_choice.is_some() && !selection)
+                || body.payment.as_ref().is_some_and(|payment| {
+                    payment.payer != crate::TriggerPlayer::SubjectController
+                        && !(payment.payer == crate::TriggerPlayer::ActivePlayer
+                            && body.payment_alternate.is_some())
+                })
+                || (body.scheduled.is_some() && !cancellable)
+            {
+                return Err(lowering.refuse(
+                    "Program",
+                    program,
+                    NodeCapability::Engine(
+                        "a payment, choice or schedule beside the player of the event",
+                    ),
+                ));
+            }
+            body.event_player = Some(player);
+            bind_controller(lowering, body)?;
+            // The engine knows a selection by its exact program, so it has
+            // no roles to add.
+            return Ok(!selection);
+        }
+    }
+    Ok(false)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Input {
+    /// A value of the event.
+    Event(EventRole),
+    /// The source as an object, which the event's object could displace.
+    SourceObject,
+    /// Bound alike with and without roles.
+    Own,
+    /// A flag or a count that the event stores after its values.
+    Stored,
+}
+
+/// Refuse a body with an input that has no role, and name the event values of
+/// a body whose ordinary binding could give one to another input.
+fn bind(
+    lowering: &mut Lowering,
+    program: &ir::Program,
+    inputs: &Bound,
+    capability: &'static str,
+    body: &mut NodeBody,
+) -> Lowered<()> {
+    let classified = body
+        .program
+        .parameters
+        .iter()
+        .map(|parameter| classify(body, inputs, *parameter).map(|input| (*parameter, input)))
+        .collect::<Option<Vec<_>>>();
+    let refused = |lowering: &mut Lowering| {
+        let gap = if capability == "observed permanent" {
+            NodeCapability::Engine(
+                "the permanent of the event beside the other inputs of a program",
+            )
+        } else {
+            NodeCapability::Binding(capability)
+        };
+        lowering.refuse("Program", program, gap)
+    };
+    let Some(classified) = classified else {
+        return Err(refused(lowering));
+    };
+    if exports_player(&body.program) {
+        return Err(refused(lowering));
+    }
+    // Some events also store an object or a player only for a program that
+    // names it.
+    let requested = (inputs.object.is_some()
+        && inputs.observed.is_some_and(ObservedPermanent::is_watched))
+        || (inputs.requested_player && body.event_player.is_some());
+    // A combat hit stores its dealer by order only for a body that takes the
+    // dealer, or the dealer and the damage, and nothing else.
+    // A program with captures of its own names the dealer too.
+    let beside_dealer = inputs.observed == Some(ObservedPermanent::CombatDealer)
+        && inputs.object.is_some()
+        && (!body.program.captures.is_empty()
+            || !classified.iter().all(|(_, input)| {
+                matches!(input, Input::Event(EventRole::Object | EventRole::Amount))
+            }));
+    // The card that the event moved says nothing of the player who
+    // controlled it, so a body that reads both names each by role.
+    let card_beside_player = inputs.card.is_some() && body.event_player.is_some();
+    let by_role = !inputs.stores_no_object
+        && (requested
+            || (inputs.counted_amount && inputs.amount.is_some())
+            || card_beside_player
+            || beside_dealer
+            || classified
+                .iter()
+                .any(|(_, input)| *input == Input::SourceObject));
+    if !by_role {
+        return Ok(());
+    }
+    let named = classified
+        .iter()
+        .filter_map(|(parameter, input)| {
+            if let Input::Event(role) = input {
+                Some((*role, *parameter))
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    // A second program or a mode would read the parameters again.
+    if named.is_empty()
+        || classified.iter().any(|(_, input)| *input == Input::Stored)
+        || body.modes.is_some()
+        || body.payment_alternate.is_some()
+        || body.payment_branches.is_some()
+    {
+        return Err(refused(lowering));
+    }
+    for (role, parameter) in named {
+        tag_event_parameter(&mut body.program, role, parameter);
+    }
+    Ok(())
+}
+
+/// Whether an object parameter could take a stored object by its position.
+fn takes_another_object(program: &vizier_rules::Program) -> bool {
+    let event = event_parameter(program, EventRole::Object);
+    program
+        .parameters
+        .iter()
+        .any(|parameter| parameter.value_type == ValueType::Object && Some(*parameter) != event)
+}
+
+/// A replacement, a schedule or a delayed trigger receives every capture of
+/// its creator, and the engine cannot export a player such as "you".
+pub(super) fn exports_player(program: &vizier_rules::Program) -> bool {
+    program
+        .captures
+        .iter()
+        .any(|capture| capture.value_type == ValueType::Player)
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateReplacementEffect
+                        | ActionKind::ScheduleProgram
+                        | ActionKind::ProgramForObjectControllerSchedule
+                        | ActionKind::ScheduleCancellableProgram
+                        | ActionKind::CreateDelayedTriggeredAbility,
+                    ..
+                }
+            )
+        })
+}
+
+fn classify(body: &NodeBody, inputs: &Bound, parameter: Register) -> Option<Input> {
+    let is = |register: Option<Register>| register == Some(parameter);
+    if is(body.event_player) {
+        return Some(Input::Event(EventRole::Player));
+    }
+    if is(inputs.object) && parameter.value_type == ValueType::Object {
+        let dealer = inputs.observed.is_some_and(ObservedPermanent::names_dealer);
+        return Some(Input::Event(if dealer {
+            EventRole::Dealer
+        } else {
+            EventRole::Object
+        }));
+    }
+    if (is(inputs.cast) || is(inputs.card) || is(inputs.targeting_stack))
+        && parameter.value_type == ValueType::Object
+    {
+        return Some(Input::Event(EventRole::Object));
+    }
+    if is(inputs.amount) {
+        return Some(Input::Event(EventRole::Amount));
+    }
+    let validated = || {
+        body.program.operations.iter().any(|operation| {
+            matches!(operation, Operation::ValidateTarget { target, .. } if *target == parameter)
+        })
+    };
+    if matches!(
+        parameter.value_type,
+        ValueType::Definition | ValueType::Ability
+    ) {
+        Some(Input::Own)
+    } else if parameter.value_type == ValueType::Player {
+        (is(inputs.controller)
+            || is(vizier_content_magic::trigger_controller_parameter(
+                &body.program,
+            ))
+            || validated())
+        .then_some(Input::Own)
+    } else if parameter.value_type == ValueType::Object {
+        if is(inputs.source_object) {
+            Some(Input::SourceObject)
+        } else {
+            // The sacrifice of an attached permanent reads the host that
+            // the step observed.
+            (body.observed_permanent == Some(ObservedPermanent::StepHost)
+                && body.controller_sacrifice.is_some())
+            .then_some(Input::Own)
+        }
+    } else if parameter.value_type == ValueType::Target {
+        (validated() || (is(inputs.source_information) && !body.uses_attached_object))
+            .then_some(Input::Own)
+    } else if parameter.value_type == ValueType::Int {
+        (body.turn_start_untapped_lands == Some(parameter) || body.payment_alternate.is_some())
+            .then_some(Input::Stored)
+    } else {
+        None
+    }
+}
+
+/// "Whenever one or more cards are ...": the grouped collector stores the
+/// number of the matching changes. A trigger that limits its uses and looks
+/// at departures is collected apart and stores no number.
+fn counts_members(trigger: &NodeTrigger, limited: bool) -> bool {
+    let spec = &trigger.spec;
+    trigger.alternatives.is_empty()
+        && spec.event == crate::TriggerEventKind::ZoneChange
+        && spec.subject == crate::TriggerSubject::SimultaneousMatching
+        && spec.additional_events.is_empty()
+        && trigger.captures.as_ref().is_none_or(Vec::is_empty)
+        && !(limited && spec.event.observes_battlefield_departure(spec.from_zone))
+}
+
+/// Every event that can put the ability on the stack stores each named value.
+pub(super) fn check_event(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &NodeTrigger,
+    body: &NodeBody,
+    condition: Option<&vizier_rules::Program>,
+    limited: bool,
+) -> Lowered<()> {
+    // The condition of an intervening "if" reads the event's object, which a
+    // capture of the body must not displace. A hit that keeps its dealer for
+    // the condition keeps no damaged player for the body.
+    if condition.is_some_and(|program| event_parameter(program, EventRole::Object).is_some())
+        && (!crate::oracle_node::trigger::supplies_event_object(trigger)
+            || crate::oracle_node::trigger::hits_a_player(&trigger.spec)
+                && (body.event_player.is_some() || takes_another_object(&body.program)))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("a value that the event of this trigger does not store"),
+        ));
+    }
+    let captures = trigger.captures.as_deref().unwrap_or_default();
+    let supplied = |role| {
+        std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                let damaged_players = matches!(
+                    spec.object_filter,
+                    Some(
+                        crate::TargetSpecPredicate::Player
+                            | crate::TargetSpecPredicate::PlayerOrPlaneswalker
+                            | crate::TargetSpecPredicate::OpponentPlayer
+                    )
+                );
+                std::iter::once(&spec.event)
+                    .chain(&spec.additional_events)
+                    .all(|event| {
+                        stored_event_values(
+                            *event,
+                            spec.subject,
+                            captures,
+                            damaged_players,
+                            crate::oracle_node::group_trigger::is_described(spec),
+                        )
+                        .holds(role)
+                    })
+            })
+    };
+    let modes = body.modes.iter().flat_map(|modes| &modes.modes);
+    let programs = std::iter::once(&body.program).chain(modes.map(|mode| &mode.program));
+    let named = |role| {
+        programs
+            .clone()
+            .any(|program| event_parameter(program, role).is_some())
+    };
+    let counted = counts_members(trigger, limited);
+    if EventRole::ALL
+        .into_iter()
+        .any(|role| named(role) && !(supplied(role) || (role == EventRole::Amount && counted)))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("a value that the event of this trigger does not store"),
+        ));
+    }
+    // A program that reads event values by role takes no untagged number, so
+    // it cannot read the mana spent on the spell too.
+    if body.spell_payment.is_some() && EventRole::ALL.into_iter().any(named) {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine(
+                "the mana spent on a triggering spell beside another value of the event",
+            ),
+        ));
+    }
+    Ok(())
+}

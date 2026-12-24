@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_restriction.legendary_spell";
+case = "Untaidake mana casts a legendary spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "mana-restriction"];
+covers = ["106.6", "601.2h", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "362f25a6-01ff-4c53-be52-c6346a9b0065" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "942407bf-862a-4a0b-b19d-b9f8ee833026" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 2;
+  A cast $spell hold;
+}

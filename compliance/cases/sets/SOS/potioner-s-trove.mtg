@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.potioner-s-trove";
+case = "Potioner's Trove gains two life after an instant was cast, paid with another Trove";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Potioner's Trove"];
+covers = ["602.5", "605.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d604c75e-9d81-49de-80bc-08f4ef3ee975" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d604c75e-9d81-49de-80bc-08f4ef3ee975" as $pay { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $pay ability printed 1 producing red;
+  A cast $spell targeting B;
+  A activate $card ability printed 2;
+}

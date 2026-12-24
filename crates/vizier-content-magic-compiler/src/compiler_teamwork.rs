@@ -1,9 +1,11 @@
 //! Teamwork's keyword supplies an optional cost, not a resolution instruction.
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec, StaticRuleEffect};
 #[path = "compiler_teamwork_lower.rs"]
 mod lower;
 pub(super) use lower::{lower, primary};
 
+#[cfg(test)]
 pub(crate) fn declaration(threshold: u16) -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::static_effect_ast(EffectSpec::StaticEffectDiscardMayTopdeck(

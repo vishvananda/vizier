@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.J22.miraculous-recovery";
+case = "Miraculous Recovery returns a creature card and puts one +1/+1 counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Miraculous Recovery"];
+covers = ["608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  card oracle "cea73a4b-e10a-4517-a92b-24a08321009f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

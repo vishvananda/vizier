@@ -5,8 +5,20 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.MH2.said",
+    "set.MH2.said-creature",
+    "set.MH2.said-done",
+    "set.MH2.said-done-later",
+    "set.MH2.said-done-one",
+    "set.MH2.said-done-three",
+    "set.MH2.said-opponent",
+    "set.MH2.said-partner"
+  ]
 }

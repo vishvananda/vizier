@@ -5,8 +5,14 @@
   "collector_numbers": [
     "165"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.SHM.gravelgill-duo",
+    "set.SHM.gravelgill-duo-fear"
+  ]
 }

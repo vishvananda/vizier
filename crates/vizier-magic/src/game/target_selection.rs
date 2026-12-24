@@ -2,6 +2,7 @@ use super::{PendingTargetGroup, TargetSelection};
 use crate::state::{
     DivisionAssignment, StackChoices, TargetGroup, TargetOccurrenceId, TargetSpecId,
 };
+use vizier_engine::target_relation::answer_holds;
 
 pub(super) fn validate(
     expected: &[PendingTargetGroup],
@@ -36,6 +37,24 @@ pub(super) fn validate(
             return None;
         }
         append(selection, &mut target_groups, &mut divisions)?;
+    }
+    let answered = expected
+        .iter()
+        .filter_map(|group| {
+            actual
+                .iter()
+                .find(|selection| selection.group_id == group.id)
+                .map(|selection| {
+                    (
+                        group.id,
+                        group.relations.as_slice(),
+                        selection.targets.as_slice(),
+                    )
+                })
+        })
+        .collect::<Vec<_>>();
+    if !answer_holds(&answered) {
+        return None;
     }
     Some(StackChoices {
         target_groups,

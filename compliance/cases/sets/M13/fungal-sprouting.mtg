@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M13.fungal-sprouting";
+case = "Fungal Sprouting creates four Saprolings for the greatest power four among its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Fungal Sprouting"];
+covers = ["111.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "303d4533-0c6b-4f93-80e8-b1f5926f4cd4" as $card { owner = A; zone = hand; }
+  card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $ranger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "75a20db5-5ce8-4e5d-a815-e69bc3dd8d4c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

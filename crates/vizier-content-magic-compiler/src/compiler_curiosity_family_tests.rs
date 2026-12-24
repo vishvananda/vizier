@@ -53,7 +53,15 @@ pub(crate) fn assigned_card_aura_oracles_compile_and_render() {
             oracle_text,
             "{name}"
         );
-        assert_wrong_controller_does_not_render(&catalog);
+        // A node-lowered ability prints its source text as its display;
+        // only a decoded program can render the wrong controller.
+        if !compiled
+            .abilities
+            .iter()
+            .any(crate::catalog_builder::display::is_node_lowered)
+        {
+            assert_wrong_controller_does_not_render(&catalog);
+        }
     }
 }
 

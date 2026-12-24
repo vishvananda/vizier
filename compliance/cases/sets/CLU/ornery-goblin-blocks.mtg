@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLU.ornery-goblin-blocks";
+case = "Ornery Goblin blocks a creature and deals one damage to it before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Ornery Goblin"];
+covers = ["509.3a", "509.3b", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cbd4e160-9eb1-42de-aee8-6f1d1398f633" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5ac983-a7a5-4b9d-a25c-727a7de6c465" as $badger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5ac983-a7a5-4b9d-a25c-727a7de6c465" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$badger] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $badger];
+  B pass priority;
+  A pass priority;
+}

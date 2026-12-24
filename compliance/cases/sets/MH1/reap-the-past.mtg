@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.reap-the-past";
+case = "With X two, two random cards of the own graveyard return to the hand and the spell is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Reap the Past"];
+seed = 4;
+covers = ["107.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "27bc0219-3fc1-4c84-92cc-da2273a5fd16" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

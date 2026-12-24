@@ -1,0 +1,14 @@
+legal;
+$art.zone = B.graveyard;
+$anthem.zone = B.graveyard;
+$bear.zone = battlefield;
+$s1.zone = A.graveyard;
+$s2.zone = A.graveyard;
+$created_token_1.subtypes = ["Saproling"];
+$created_token_2.subtypes = ["Saproling"];
+$created_token_3.subtypes = ["Saproling"];
+$created_token_3.power = 1;
+$created_token_3.colors = [green];
+battlefield.objects = [$bear, $created_token_1, $created_token_2, $created_token_3];
+A.mana[0].amount = absent;
+stack.objects = [];

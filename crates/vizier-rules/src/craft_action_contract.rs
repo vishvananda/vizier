@@ -19,3 +19,16 @@ pub(crate) const fn contract(kind: ActionKind) -> ActionContract {
         per_item_work: 1,
     }
 }
+
+/// Operands: the card, the entry controller and whether it enters tapped.
+pub(crate) const fn transformed_return() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Player, ValueType::Bool],
+        required_capabilities: &[Capability::ZoneMoveProposal],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}

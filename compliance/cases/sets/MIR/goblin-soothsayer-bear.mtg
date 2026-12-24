@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MIR.goblin-soothsayer-bear";
+case = "Goblin Soothsayer cannot sacrifice a creature that is not a Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Goblin Soothsayer"];
+covers = ["602.2b", "611.2c", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a9277df9-1417-45bc-bebf-d9a7595f54c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $fed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $green; };
+}

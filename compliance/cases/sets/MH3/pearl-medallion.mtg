@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.pearl-medallion";
+case = "Pearl Medallion takes one off a white spell of its controller and nothing off a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Pearl Medallion"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "19015380-1332-4960-8cc6-0732009525a2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kami;
+  A cast $bear;
+}

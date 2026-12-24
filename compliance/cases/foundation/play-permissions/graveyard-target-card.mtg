@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.play_permissions.graveyard_target_card";
+case = "A targeted card is cast from the graveyard this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permissions"];
+covers = ["115.1d", "601.2a", "601.3", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0dc78b1e-581e-4f28-bf35-e2082553d6a9" as $silas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  zone A.graveyard bottom_to_top {
+    card oracle "16e555f2-5aa8-4100-a036-eed48db0e84a" as $saw;
+    card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt;
+  }
+}
+
+actions {
+  A attack [$silas] at B;
+  A choose for $silas choice 0 = $saw;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $saw;
+}

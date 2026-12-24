@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MRD.lumengrid-sentinel";
+case = "An artifact of the controller entering lets Lumengrid Sentinel tap a permanent, and the controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Lumengrid Sentinel"];
+covers = ["603.3d", "603.5", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "ede92fb6-dfd6-40b4-b58f-af1f7a155efc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $art1 { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $art2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonart { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $art1;
+  A choose for $card choice 0 = $t1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $art2;
+  A choose for $card choice 0 = $t2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A cast $nonart;
+}

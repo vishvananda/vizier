@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KTK.sultai-flayer";
+case = "Sultai Flayer gains four life when a creature of its controller with toughness four dies, not for toughness three or an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Sultai Flayer"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "df621822-c811-40fa-99c1-ea9920bcd2e2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $four;
+  A cast $k2 targeting $three;
+  A cast $k3 targeting $theirs;
+}

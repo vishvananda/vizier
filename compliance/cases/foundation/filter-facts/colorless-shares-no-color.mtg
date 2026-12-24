@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filter_facts.colorless_shares_no_color";
+case = "A colorless creature that enters shares no color with any creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-colorless-shares-no-color"];
+covers = ["105.2c", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6c134ef7-5c2f-4e4c-ae40-ef338fbf41e6" as $plague { owner = A; controller = A; zone = battlefield; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $automaton { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A cast $memnite hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

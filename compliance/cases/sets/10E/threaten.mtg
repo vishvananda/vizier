@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.10E.threaten";
+case = "Threaten untaps and steals a creature that attacks with haste, and control returns after the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Threaten"];
+covers = ["613.1b", "702.10b", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3dc8d15a-3ca7-4d1f-a819-c1b7f947a59e" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bd1; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

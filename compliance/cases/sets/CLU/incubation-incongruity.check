@@ -1,0 +1,11 @@
+legal;
+$v.zone = exile;
+$idle.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Frog", "Lizard"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$card.zone = A.graveyard;
+battlefield.objects = [$idle, $g, $u, $w, $created_token_1];

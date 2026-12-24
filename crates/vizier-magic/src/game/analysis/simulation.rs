@@ -106,13 +106,15 @@ pub struct SimulationPaymentSelection {
     pub floating: Vec<u32>,
     pub floating_assignments: Vec<crate::FloatingManaAssignment>,
     pub sacrifices: Vec<AnalysisHandle>,
+    /// Counters named for a cost of counters of any kind.
+    pub counters: Vec<super::SemanticCounterOffer>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SimulationManaActivation {
     pub source: AnalysisHandle,
     pub ordinal: u32,
-    pub mana: Option<crate::state::ManaKind>,
+    pub mana: Option<crate::state::ManaPick>,
     pub counters_removed: Option<u32>,
     pub sacrifice: Option<AnalysisHandle>,
 }

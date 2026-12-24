@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DKA.curse-of-thirst";
+case = "Curse of Thirst deals damage to the enchanted player for each Curse on that player, in that player's upkeep only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Curse of Thirst"];
+covers = ["303.4a", "503.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, colorless: 10 };
+  card oracle "ffe3ad06-50d8-4ca3-a1f7-aa31dc2c486e" as $card { owner = A; zone = hand; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $h1 { owner = A; zone = hand; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $h2 { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $h1 targeting B;
+  A cast $h2 targeting A;
+  A cast $card targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

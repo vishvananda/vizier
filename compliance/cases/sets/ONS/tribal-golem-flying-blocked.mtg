@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONS.tribal-golem-flying-blocked";
+case = "A ground creature can block the Golem only while you control no Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Tribal Golem"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9027d519-2e89-404f-b357-22799aee1874" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ground -> $card];
+}

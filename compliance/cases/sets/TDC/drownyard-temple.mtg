@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.drownyard-temple";
+case = "Drownyard Temple returns from the graveyard to the battlefield tapped for three, and another one makes colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Drownyard Temple"];
+covers = ["602.1", "113.6m", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "c30f9be4-c274-4ad0-b5d7-7d3421aa4277" as $card { owner = A; zone = graveyard; }
+  card oracle "c30f9be4-c274-4ad0-b5d7-7d3421aa4277" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $second ability printed 1;
+}

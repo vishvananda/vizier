@@ -13,7 +13,8 @@ state {
   card "Vindictive Warden" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Aegis Turtle" as $first { owner = B; zone = battlefield; }
   card "Aegis Turtle" as $second { owner = B; zone = battlefield; }
-  mana A = { colorless: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
 }
 actions {
   A attack [$subject] at B hold;

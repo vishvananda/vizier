@@ -1,0 +1,13 @@
+legal;
+$h.zone = A.graveyard;
+$created_token_1.name = "Goldmeadow Harrier";
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Kithkin", "Soldier"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+$bear.tapped = true;
+$p.tapped = true;
+battlefield.objects = [$card, $p, $bear, $created_token_1];

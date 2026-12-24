@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.replacements2.escape_reanimated";
+case = "A card put onto the battlefield without a cast did not escape";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacements2", "escape", "persistence:replacements2-escape-reanimated"];
+covers = ["614.12", "702.138b", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "39694a3f-536e-41e0-adf6-d49de721aabd" as $subject { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$subject]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

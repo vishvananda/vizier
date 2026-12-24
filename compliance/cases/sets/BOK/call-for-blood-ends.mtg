@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BOK.call-for-blood-ends";
+case = "Call for Blood lowers an attacker until end of turn only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Call for Blood"];
+covers = ["514.2", "611.2a", "510.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f2782c21-ed99-4821-8938-cc539e783ec7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$wurm]; sacrifice = $bear; };
+  A attack [$wurm] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

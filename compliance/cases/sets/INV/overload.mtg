@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.INV.overload";
+case = "Unkicked it destroys an artifact of mana value 2 but not 3, and kicked one of mana value 5 but not 6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Overload"];
+covers = ["702.33a", "702.33d", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 4 };
+  mana B = {};
+  card oracle "07159efc-c69f-4164-a8ca-9da641dbf702" as $o1 { owner = A; zone = hand; }
+  card oracle "07159efc-c69f-4164-a8ca-9da641dbf702" as $o2 { owner = A; zone = hand; }
+  card oracle "07159efc-c69f-4164-a8ca-9da641dbf702" as $o3 { owner = A; zone = hand; }
+  card oracle "07159efc-c69f-4164-a8ca-9da641dbf702" as $o4 { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $o1 choosing { choice 0 = false; target_group 1 = [$two]; };
+  A cast $o2 choosing { choice 0 = false; target_group 1 = [$three]; };
+  A cast $o3 choosing { choice 0 = true; target_group 1 = [$five]; };
+  A cast $o4 choosing { choice 0 = true; target_group 1 = [$six]; };
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1590"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.SLD.jace-unraveler-of-secrets",
+    "set.SLD.jace-unraveler-of-secrets-bounce",
+    "set.SLD.jace-unraveler-of-secrets-emblem"
+  ]
 }

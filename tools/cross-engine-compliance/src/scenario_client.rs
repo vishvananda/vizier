@@ -282,8 +282,11 @@ pub(super) fn read(scenario: &mut Scenario, expectation: &Expectation) -> Result
     let (player, observation) =
         Observation::parse(expectation).expect("validated client assertion");
     if let Observation::ManaAssignmentMenu = observation {
-        return Ok(scenario.mana_assignment_menu.as_ref()
-            .filter(|(authority, _)| *authority == player).map(|(_, menu)| menu.clone()));
+        return Ok(scenario
+            .mana_assignment_menu
+            .as_ref()
+            .filter(|(authority, _)| *authority == player)
+            .map(|(_, menu)| menu.clone()));
     }
     let declaring_attackers = matches!(
         observation,
@@ -1025,7 +1028,7 @@ fn mana_caption(recipient: &PlayerView, pack: &CardPack) -> Option<String> {
         }
         let restriction = match unit.restrictions.as_slice() {
             [] => "",
-            [restriction] if restriction.definition() == Some(Restriction::PayCumulativeUpkeep) => {
+            [restriction] if restriction.definition() == Some(Restriction::cumulative_upkeep()) => {
                 " (cumulative upkeep)"
             }
             _ => return None,

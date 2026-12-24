@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOS.colorstorm-stallion";
+case = "Ward counters a Shock, haste lets it attack, a four mana instant only pumps it, a five mana sorcery also makes a copy, and a creature spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Colorstorm Stallion"];
+covers = ["702.21a", "702.10b", "601.2h", "603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47ee6837-2e2f-4344-ab9f-6b8887874f77" as $card { owner = A; zone = hand; }
+  card oracle "2fcb2342-202d-4baa-82ad-66d782142264" as $fire { owner = A; zone = hand; }
+  card oracle "9f693483-f4df-497a-a6c7-fc269fc60ea8" as $vision { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l5; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A cast $fire targeting $bear;
+  A cast $vision;
+  A cast $memnite;
+  A attack [$card] at B;
+}

@@ -9,7 +9,9 @@ covers = ["603.4", "608.2a"];
 
 
 state {
-  mana A = { white: 1, colorless: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   turn {
     number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
   }

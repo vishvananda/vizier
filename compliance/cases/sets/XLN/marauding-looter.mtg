@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.XLN.marauding-looter";
+case = "Over three turns of A the raid draw is declined, is absent without an attack, and draws one then discards one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Marauding Looter"];
+covers = ["508.1", "603.4", "513.1a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "427bf4eb-3dfd-4747-be92-4a4a3d96a228" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+}

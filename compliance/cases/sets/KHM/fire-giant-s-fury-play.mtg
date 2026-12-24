@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.KHM.fire-giant-s-fury-play";
+case = "The Giant tramples three damage over, and the exiled land and creature are played on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Fire Giant's Fury"];
+covers = ["702.19b", "613.4c", "603.7a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e5f83bfc-ff74-4bb9-82c8-a07fedc6e916" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $e2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $e1; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A attack [$giant] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $giant];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $giant = [$blocker: 2, B: 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $e1;
+  A cast $e2;
+}

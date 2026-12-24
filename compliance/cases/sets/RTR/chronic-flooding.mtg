@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RTR.chronic-flooding";
+case = "When the enchanted land becomes tapped its controller mills three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Chronic Flooding"];
+covers = ["603.2e", "701.17a", "303.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "474db5db-914e-474d-b0c2-7987d5986dc3" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A pass priority;
+  B cast $bolt targeting A;
+}

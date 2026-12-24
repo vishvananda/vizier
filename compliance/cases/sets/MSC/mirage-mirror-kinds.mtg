@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.mirage-mirror-kinds";
+case = "Three Mirrors become an enchantment, an artifact and a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Mirage Mirror"];
+covers = ["115.1", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33c722cf-b4bf-431f-aefd-ee96241a7fbf" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $ench;
+  A activate $m2 ability printed 1 targeting $art;
+  A activate $m3 ability printed 1 targeting $land;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WWK.fledgling-griffin";
+case = "A nonland creature and an opposing land give no flying, a land of its controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Fledgling Griffin"];
+covers = ["603.6a", "603.2", "702.9b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "314748a6-4e7f-4afb-b77e-5ef366e02b90" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $theirs_scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $first { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $second { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $orn;
+  A pass priority;
+  B activate $theirs_scout ability printed 1;
+  B choose for $theirs_scout choice 0 = true;
+  B choose for $theirs_scout choice 0 = $theirs;
+  A cast $first;
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+}

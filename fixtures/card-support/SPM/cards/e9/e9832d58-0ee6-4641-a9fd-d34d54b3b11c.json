@@ -5,8 +5,17 @@
   "collector_numbers": [
     "170"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.SPM.passenger-ferry",
+    "set.SPM.passenger-ferry-blocked",
+    "set.SPM.passenger-ferry-declined",
+    "set.SPM.passenger-ferry-itself",
+    "set.SPM.passenger-ferry-other"
+  ]
 }

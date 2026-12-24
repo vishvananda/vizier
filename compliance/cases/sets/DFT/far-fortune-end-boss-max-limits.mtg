@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.DFT.far-fortune-end-boss-max-limits";
+case = "At maximum speed the extra damage is only for sources of A and only against an opponent and their permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Far Fortune, End Boss"];
+covers = ["614.1a", "702.178a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "8b9734c1-7185-40f6-8582-9f87109e3a09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirshock { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; }
+}
+
+actions {
+  A activate $goblet ability printed 1 targeting B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $goblet ability printed 1 targeting B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $goblet ability printed 1 targeting B;
+  A cast $shock targeting $card;
+  A pass priority;
+  B cast $theirshock targeting $crab;
+  A attack [$bear] at B;
+}

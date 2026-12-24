@@ -1,0 +1,23 @@
+compliance = 3;
+id = "node.activation.discard_hand_multiple";
+case = "All cards in hand pay a discard-hand activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "discard", "boundary:recipient-root-order"];
+covers = ["118.3", "602.2", "701.8"];
+definitions {
+  card @source { name = "Generic Discard Hand Source"; types = [artifact]; mana_cost = [generic 0]; oracle_text = "{2}, {T}, Discard your hand: Draw a card."; }
+}
+state {
+  mana A = { colorless: 2 };
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $first { owner = A; zone = hand; }
+  card "Forest" as $second { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+actions {
+  checkpoint;
+  A activate $source ability printed 1;
+  checkpoint;
+}

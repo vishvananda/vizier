@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EMA.honden-of-life-s-web";
+case = "Honden of Life's Web makes two colorless 1/1 Spirits for two Shrines of its controller and none for the opponent's Shrine";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Honden of Life's Web"];
+covers = ["503.1a", "603.2b", "111.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a1fdfcc6-4b3c-40f8-a9e4-dff9ace74a59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1d8fcb9-26b2-4d09-9db7-e644294749f8" as $fangs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1d8fcb9-26b2-4d09-9db7-e644294749f8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.intrepid-ace";
+case = "Only the Ace that neither attacks nor blocks keeps the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Intrepid Ace"];
+covers = ["611.3a", "613.4c", "508.1k", "509.1g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cb8889c8-8ee3-4e27-9f47-ad1021ff61bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb8889c8-8ee3-4e27-9f47-ad1021ff61bb" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb8889c8-8ee3-4e27-9f47-ad1021ff61bb" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$block -> $card];
+  A pass priority;
+}

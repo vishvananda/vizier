@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSC.kefnet-the-mindful-block-six";
+case = "With six cards in hand Kefnet cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Kefnet the Mindful"];
+covers = ["509.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "caf626a8-7abc-496b-9d3a-23194ce70e01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h0 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h3 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h4 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h5 { owner = A; zone = hand; }
+}
+
+actions {
+  B attack [$atk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $atk];
+}

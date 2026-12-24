@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WAR.ral-storm-conduit";
+case = "Casting an instant makes Ral deal exactly one damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Ral, Storm Conduit"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "b7da26c9-78a6-41c5-a5ef-6555e8274d7a" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

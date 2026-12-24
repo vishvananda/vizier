@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.10E.aven-fisher";
+case = "Aven Fisher draws one card for its controller when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Aven Fisher"];
+covers = ["603.6c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "69a72414-d02f-4a5c-b5c9-8941bb181f61" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = true;
+}

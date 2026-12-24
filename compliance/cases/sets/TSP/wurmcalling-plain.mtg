@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TSP.wurmcalling-plain";
+case = "Without buyback Wurmcalling makes a 2/2 Wurm and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Wurmcalling"];
+covers = ["702.27a", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8dd0f86d-6f9e-47e3-97dd-3a3fc075ea93" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { choice 0 = false; variable x = 2; };
+}

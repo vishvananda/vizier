@@ -1,0 +1,9 @@
+legal;
+$crab.power = 2;
+$crab.toughness = 6;
+$other.power = 1;
+B.life = 17;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $crab, $other, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,18 @@
+legal;
+$card1.zone = A.graveyard;
+$card2.zone = A.graveyard;
+$card3.zone = A.graveyard;
+$f1.zone = battlefield;
+$f1.tapped = true;
+$f1.controller = A;
+$f2.zone = battlefield;
+$f2.tapped = true;
+$f2.controller = A;
+$f3.zone = battlefield;
+$f3.tapped = true;
+$f3.controller = A;
+$wrong.zone = A.library;
+$nonbasic.zone = A.library;
+A.life = 23;
+A.library.identity_epoch = 3;
+stack.objects = [];

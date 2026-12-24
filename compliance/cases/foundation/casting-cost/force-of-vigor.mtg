@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.casting_cost.force_of_vigor";
+case = "Force of Vigor exiles a green card on an opposing turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost", "persistence:casting-cost-force-of-vigor"];
+covers = ["118.9", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "5f627e45-deee-4a4f-8128-57b0d8ebc553" as $vigor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pitch { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  B pass priority;
+  A cast $vigor hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$ring]; exile = $pitch; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -8,7 +8,7 @@ tags = ["set:RAV", "Shambling Shell", "sacrifice", "counter", "target", "dredge"
 covers = ["701.17a", "122.1", "702.52a", "702.52b", "121.2"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }

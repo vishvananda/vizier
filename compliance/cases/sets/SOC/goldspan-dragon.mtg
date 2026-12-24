@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SOC.goldspan-dragon";
+case = "Goldspan Dragon makes a Treasure when it attacks and when a spell targets it, and each Treasure gives two mana of one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Goldspan Dragon"];
+covers = ["702.10b", "603.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "716b3ea2-45b7-4a8f-af72-de7f4e510eff" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A activate $created_token_1 ability printed 2 producing red;
+  A cast $fault choosing { variable x = 0; };
+}

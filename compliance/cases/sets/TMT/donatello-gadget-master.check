@@ -1,0 +1,12 @@
+legal;
+$ninja.zone = A.hand;
+$card.zone = battlefield;
+$card.tapped = true;
+B.life = 17;
+$i1.tapped = true;
+$i2.tapped = true;
+$created_token_1.name = "Short Sword";
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+battlefield.objects = [$card, $sword, $jar, $i1, $i2, $created_token_1];
+stack.objects = [];

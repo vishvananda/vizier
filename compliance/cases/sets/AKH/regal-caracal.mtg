@@ -10,7 +10,17 @@ covers = ["603.2", "604.1", "611.3b", "613.4c", "702.15a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { white: 5, black: 2, colorless: 1, red: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
   card "Regal Caracal" as $caracal { owner = A; controller = A; zone = hand; }
   card "Savannah Lions" as $ally_cat { counters = {"-1/-1": 1, "+0/+1": 1}; owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Dwarven Trader" as $ally_scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

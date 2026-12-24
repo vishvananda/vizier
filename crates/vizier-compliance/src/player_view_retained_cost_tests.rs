@@ -323,6 +323,14 @@ fn printed_alchemists_retrieval_modes_agree_through_predefined_oracle_ids() {
     ]);
 }
 
+/// The root-order audit forces `PlayerView` in both offer probes. Keep the
+/// audit on the recipient run and use the same actions without it on Native.
+pub(super) fn native_case(source: &[u8]) -> String {
+    std::str::from_utf8(source)
+        .unwrap()
+        .replace("\"boundary:recipient-root-order\"", "\"proof:native\"")
+}
+
 /// Synthetic emitted-cost fixtures are retained privately when no card prints
 /// the cost shape. Check their original facts as well as boundary parity.
 pub(super) fn compare_private_cases(cases: &[(&str, &[u8], &str)]) {
@@ -339,7 +347,7 @@ pub(super) fn compare_private_cases(cases: &[(&str, &[u8], &str)]) {
             Some("illegal;") => 1,
             other => panic!("{name}: unexpected private expectation {other:?}"),
         };
-        let native = run(source, name, ExecutionPath::Native);
+        let native = run(native_case(source).as_bytes(), name, ExecutionPath::Native);
         let recipient = run(source, name, ExecutionPath::PlayerView);
         for outcome in [&native, &recipient] {
             assert_eq!(

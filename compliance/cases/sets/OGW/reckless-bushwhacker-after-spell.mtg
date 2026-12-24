@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OGW.reckless-bushwhacker-after-spell";
+case = "The surge cost needs another spell cast earlier this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Reckless Bushwhacker"];
+covers = ["702.117a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4fb83127-00cf-4ce7-aedf-cb0b2740c66f" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

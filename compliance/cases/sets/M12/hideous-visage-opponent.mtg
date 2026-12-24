@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M12.hideous-visage-opponent";
+case = "A creature of the opponent gains no intimidate, so after a change of control a white creature can block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Hideous Visage"];
+covers = ["611.2c", "702.13b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "bd9c5b53-9666-45ee-8f9d-ee1ae74111b6" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $l { owner = A; zone = hand; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $mer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $l targeting $att;
+  A cast $card;
+  A activate $mer ability printed 2 targeting $stolen;
+  A attack [$att, $stolen] at B hold;
+  A pass priority; B pass priority;
+  B block [$art -> $att, $white -> $stolen];
+}

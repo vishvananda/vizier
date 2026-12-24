@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CHK.candles-glow-splice";
+case = "Candles' Glow spliced onto an Arcane spell shields its caster for three damage and stays in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Candles' Glow"];
+covers = ["702.47a", "702.47b", "615.7", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 1 };
+  mana B = { red: 2 };
+  card oracle "7509b934-6fbc-42fd-9040-cdf16bbfff42" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A begin_cast $mists;
+  A payment splice $card;
+  A choose for $mists choice 0 = A;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s1 targeting A;
+  A pass priority;
+  B cast $s2 targeting A;
+}

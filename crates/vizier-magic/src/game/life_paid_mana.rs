@@ -340,6 +340,8 @@ pub(super) fn activate(
         meta,
         permission.source,
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: Vec::new(),
             before_zone_change_batches: Vec::new(),

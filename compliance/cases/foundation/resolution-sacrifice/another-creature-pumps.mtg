@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.resolution_sacrifice.another_creature_pumps";
+case = "Brawl-Bash Ogre gets its bonus when its controller sacrifices another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sacrifice", "payment", "persistence:resolution-sacrifice-another-creature-pumps"];
+covers = ["118.12", "608.2d", "701.21a", "508.1m", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0156bfbc-26bc-4699-a7ff-437f7c043716" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$ogre] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $ogre choice 0 = [$bear];
+}

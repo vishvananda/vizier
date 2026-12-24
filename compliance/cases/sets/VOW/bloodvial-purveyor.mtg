@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.VOW.bloodvial-purveyor";
+case = "Two opposing spells give two Blood tokens, the attacking Purveyor gets two more power, and it tramples over the only creature that can block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Bloodvial Purveyor"];
+covers = ["702.9b", "702.19b", "603.2", "111.10g", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = { red: 2 };
+  card oracle "7292272d-6511-466b-aadd-c4fe7ed8df09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A pass priority;
+  B cast $s1 targeting A;
+  A pass priority;
+  B cast $s2 targeting A;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$drake: 2, B: 5];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.scheming-aspirant";
+case = "Scheming Aspirant drains two life when its controller proliferates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Scheming Aspirant"];
+covers = ["701.34a", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "cf4a3b1a-4b87-473e-be1f-3aa3da45c28e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c99896a8-8b58-4946-8f2d-b4e2562f278a" as $hulk { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $hulk;
+  A choose for $hulk choice 0 = [$b];
+  A pass priority; B pass priority;
+}

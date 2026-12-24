@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOC.titania-protector-of-argoth";
+case = "Titania returns a land from the graveyard and makes one Elemental for her controller's land only when two lands die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Titania, Protector of Argoth"];
+covers = ["603.6a", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d0ade00d-a496-441d-9b7e-7dc033d3292c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $back { owner = A; zone = graveyard; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $back;
+  A pass priority;
+  B pass priority;
+  A activate $mine ability printed 2 targeting $bland;
+}

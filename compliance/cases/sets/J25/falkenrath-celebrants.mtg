@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.J25.falkenrath-celebrants";
+case = "Entering creates exactly two Blood artifact tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Falkenrath Celebrants"];
+covers = ["603.6a", "701.7a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3c0be888-0d66-4bad-84f4-90c3934915d7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

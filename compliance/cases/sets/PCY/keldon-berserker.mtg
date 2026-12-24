@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.PCY.keldon-berserker";
+case = "Keldon Berserker gets plus three with its lands tapped and nothing with an untapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Keldon Berserker"];
+covers = ["603.4", "508.1m", "613.4c" ];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e0b9e67-3103-4299-934b-46d8fe96f553" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_top; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

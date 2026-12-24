@@ -1,5 +1,6 @@
 //! CR 701.68 cost selection and counter placement share the ordinary payment plan.
 use super::MagicEngine;
+use super::evaluator::RuntimeQueries;
 use crate::state::{MagicEventKind, ObjectReference, TargetRef, ZoneKind};
 use vizier_content_magic::TargetPredicate;
 use vizier_core::{ObjectId, PlayerId};
@@ -41,6 +42,18 @@ pub(super) fn objects(engine: &MagicEngine, player: PlayerId, amount: u16) -> Ve
         .copied()
         .filter(|object| matches(engine, player, amount, *object))
         .collect()
+}
+
+/// The greatest toughness among creatures that the player controls, or zero.
+/// One pass over the battlefield.
+pub(super) fn greatest_toughness(engine: &MagicEngine, player: PlayerId) -> i64 {
+    let query = engine.rules_query();
+    objects(engine, player, 1)
+        .into_iter()
+        .filter_map(|object| {
+            RuntimeQueries::object_toughness(&query, &ObjectReference::Live(object))
+        })
+        .fold(0, i64::max)
 }
 
 pub(super) fn plan(

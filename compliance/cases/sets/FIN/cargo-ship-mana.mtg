@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.cargo-ship-mana";
+case = "The mana ability gives one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cargo Ship"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "93e336e3-2be7-4581-8ab3-9bea422d81c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

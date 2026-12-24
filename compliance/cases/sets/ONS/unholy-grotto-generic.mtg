@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.unholy-grotto-generic";
+case = "The land's mana pays a generic cost but not a white one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Unholy Grotto"];
+covers = ["106.1b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c28211c6-a5ee-40c3-bb6a-da3e7e73fd95" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $first { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $spell;
+}

@@ -1,8 +1,8 @@
 #[cfg(test)]
 pub(crate) mod tests {
     use crate::{
-        ReminderPolicy, RulesTextRenderer, TargetSpecPredicate, build_catalog, compile_json_line,
-        default_ruleset, ruleset_for_cards,
+        ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line, default_ruleset,
+        ruleset_for_cards,
     };
 
     pub(crate) fn power_limited_enchant_compiles_to_a_target_filter_and_renders() {
@@ -11,7 +11,7 @@ pub(crate) mod tests {
             .expect("power-limited Aura compiles");
         assert_eq!(
             compiled.abilities[0].spec.targets[0].predicate,
-            TargetSpecPredicate::CreaturePowerAtMost(3)
+            crate::oracle_node::bindings_tests::creature_with_power_at_most(3)
         );
         let base = default_ruleset().unwrap();
         let ruleset = ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();

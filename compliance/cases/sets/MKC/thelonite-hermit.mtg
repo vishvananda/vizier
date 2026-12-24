@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKC.thelonite-hermit";
+case = "Thelonite Hermit cast face down and turned face up makes four Saprolings and gives every Saproling one extra power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Thelonite Hermit"];
+covers = ["702.37a", "702.37e", "708.8", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "69d2e5f3-2f4d-4a36-bcd5-181164ecd894" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0cebb09-d10d-4b70-96be-82df0e5d52d3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A pass priority;
+  B pass priority;
+}

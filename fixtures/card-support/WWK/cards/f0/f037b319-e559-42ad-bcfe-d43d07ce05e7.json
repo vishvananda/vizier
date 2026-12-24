@@ -5,8 +5,18 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.WWK.permafrost-trap",
+    "set.WWK.permafrost-trap-own",
+    "set.WWK.permafrost-trap-own-full",
+    "set.WWK.permafrost-trap-partner",
+    "set.WWK.permafrost-trap-red",
+    "set.WWK.permafrost-trap-three"
+  ]
 }

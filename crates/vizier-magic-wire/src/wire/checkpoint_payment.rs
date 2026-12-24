@@ -18,6 +18,7 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::Pay(_)
             | crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -40,6 +41,7 @@ pub(super) fn encode_stored_payment(
             | crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::PayLife
@@ -56,6 +58,7 @@ pub(super) fn encode_stored_payment(
             | crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::PayLife
@@ -72,6 +75,7 @@ pub(super) fn encode_stored_payment(
             | crate::ManaPaymentChoice::Pay(_)
             | crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -86,6 +90,7 @@ pub(super) fn encode_stored_payment(
             | crate::ManaPaymentChoice::Pay(_)
             | crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -104,6 +109,7 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -127,6 +133,7 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -146,6 +153,29 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
+            | crate::ManaPaymentChoice::Bargain
+            | crate::ManaPaymentChoice::Buyback
+            | crate::ManaPaymentChoice::Splice { .. }
+            | crate::ManaPaymentChoice::PayLife
+            | crate::ManaPaymentChoice::Assist { .. }
+            | crate::ManaPaymentChoice::Teamwork
+            | crate::ManaPaymentChoice::Cancel => Vec::new(),
+        },
+        counters: match choice {
+            crate::ManaPaymentChoice::Pay(selection)
+            | crate::ManaPaymentChoice::Contribute {
+                payment: selection, ..
+            } => selection
+                .counters
+                .iter()
+                .copied()
+                .map(encode_counter_pick)
+                .collect(),
+            crate::ManaPaymentChoice::AutoPay { .. }
+            | crate::ManaPaymentChoice::Replicate { .. }
+            | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -165,6 +195,7 @@ pub(super) fn encode_stored_payment(
             }
             crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -186,6 +217,7 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -202,6 +234,7 @@ pub(super) fn encode_stored_payment(
             crate::ManaPaymentChoice::AutoPay { .. }
             | crate::ManaPaymentChoice::Replicate { .. }
             | crate::ManaPaymentChoice::Kick
+            | crate::ManaPaymentChoice::KickSecond
             | crate::ManaPaymentChoice::Bargain
             | crate::ManaPaymentChoice::Buyback
             | crate::ManaPaymentChoice::Splice { .. }
@@ -246,6 +279,11 @@ pub(super) fn decode_stored_payment(
         .into_iter()
         .map(decode_object_id)
         .collect::<Result<Vec<_>, _>>()?;
+    let counters = value
+        .counters
+        .into_iter()
+        .map(decode_counter_pick)
+        .collect::<Result<Vec<_>, _>>()?;
     match wire::PaymentChoiceKind::try_from(value.choice)
         .map_err(|_| WireError::new(super::WireErrorKind::InvalidEnum, "stored.payment.choice"))?
     {
@@ -271,6 +309,7 @@ pub(super) fn decode_stored_payment(
                     floating: value.floating_units,
                     floating_assignments,
                     sacrifices,
+                    counters,
                     phyrexian_life: value.phyrexian_life,
                 },
             })
@@ -285,6 +324,7 @@ pub(super) fn decode_stored_payment(
         wire::PaymentChoiceKind::Teamwork => Ok(crate::ManaPaymentChoice::Teamwork),
         wire::PaymentChoiceKind::Bargain => Ok(crate::ManaPaymentChoice::Bargain),
         wire::PaymentChoiceKind::Kick => Ok(crate::ManaPaymentChoice::Kick),
+        wire::PaymentChoiceKind::KickSecond => Ok(crate::ManaPaymentChoice::KickSecond),
         wire::PaymentChoiceKind::Replicate => Ok(crate::ManaPaymentChoice::Replicate {
             ability: vizier_content_magic::AbilityDefId::from_index(required(
                 value.replicate_ability,
@@ -307,6 +347,7 @@ pub(super) fn decode_stored_payment(
                 floating: value.floating_units,
                 floating_assignments,
                 sacrifices,
+                counters,
             }))
         }
         wire::PaymentChoiceKind::AutoPay => Ok(crate::ManaPaymentChoice::AutoPay { sacrifices }),

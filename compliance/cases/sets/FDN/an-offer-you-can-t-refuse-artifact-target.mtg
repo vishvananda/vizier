@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.an-offer-you-can-t-refuse-artifact-target";
+case = "An artifact spell that is no creature is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "An Offer You Can't Refuse"];
+covers = ["115.1a", "601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $spell { owner = A; zone = hand; }
+  card oracle "234a734b-ba28-4f1b-9d01-3c3e7d516590" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $card targeting $spell;
+}

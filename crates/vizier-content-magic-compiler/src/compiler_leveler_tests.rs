@@ -8,7 +8,17 @@ pub(crate) fn level_frames_compile_render_and_round_trip() {
     let text = "Level up {2}{G}\nLEVEL 1-3\n4/4\nLEVEL 4+\n6/6\nTrample";
     let ruleset = crate::default_ruleset().unwrap();
     let source = source(text, "leveler");
-    let compiled = crate::compile_json_line(&source, &ruleset).unwrap();
+    let (path, compiled) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&serde_json::from_str(&source).unwrap(), &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{compiled:?}");
+    let compiled = compiled.unwrap();
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .all(|ability| ability.spec.effects.is_empty())
+    );
     assert!(compiled.card.keywords.is_empty());
     assert_eq!(
         compiled

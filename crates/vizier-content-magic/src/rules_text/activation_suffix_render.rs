@@ -5,6 +5,9 @@ use super::{
 };
 use crate::{ActivationAuthority, ActivationTiming, ActivationTracking, DefinitionCatalog};
 
+#[path = "activation_suffix_mana_spend.rs"]
+mod mana_spend;
+
 pub(super) fn render(
     catalog: &DefinitionCatalog,
     face: AbilitySource<'_>,
@@ -91,7 +94,7 @@ pub(super) fn render(
         super::boast_render::append_timing(&mut output, catalog, face, activation);
     }
     for condition in &activation.conditions {
-        if super::activation_count_render::append(&mut output, *condition, counted_once) {
+        if super::activation_count_render::append(&mut output, catalog, *condition, counted_once) {
             continue;
         }
         if condition.value == crate::ActivationConditionValue::SourceAttackedThisTurn {
@@ -154,9 +157,25 @@ pub(super) fn render(
             continue;
         }
         if let crate::ActivationConditionValue::SourceCounterCount(counter) = condition.value {
-            output.text(" Activate only if there are no ");
-            output.text(crate::rules_text::token::counter_text(counter));
-            output.text("s on this artifact.");
+            output.text(" Activate only if ");
+            if condition.comparison == vizier_rules::IntegerComparison::Equal
+                && condition.operand == 0
+            {
+                output.text("there are no ");
+                output.text(crate::rules_text::token::counter_text(counter));
+                output.text("s on ");
+                output.extend(object_subject(catalog, face, false));
+            } else {
+                output.extend(object_subject(catalog, face, false));
+                output.text(" has ");
+                append_bound(&mut output, *condition);
+                output.text(" ");
+                output.text(crate::rules_text::token::counter_text(counter));
+                if condition.operand != 1 {
+                    output.text("s");
+                }
+            }
+            output.text(".");
             continue;
         }
         if matches!(
@@ -177,18 +196,60 @@ pub(super) fn render(
             output.text(" Activate only if you have no cards in hand.");
             continue;
         }
-        output.text(" Activate only if you have ");
-        output.text(match condition.comparison {
-            vizier_rules::IntegerComparison::Equal => "exactly ",
-            vizier_rules::IntegerComparison::NotEqual => "not exactly ",
-            vizier_rules::IntegerComparison::LessThan => "fewer than ",
-            vizier_rules::IntegerComparison::LessThanOrEqual => "no more than ",
-            vizier_rules::IntegerComparison::GreaterThan => "more than ",
-            vizier_rules::IntegerComparison::GreaterThanOrEqual => "at least ",
-        });
-        output.token(number(condition.operand, NumberStyle::Word));
         match condition.value {
+            crate::ActivationConditionValue::AbilityConditionProgram => {
+                output.text(" Activate only if its condition is met.");
+            }
+            crate::ActivationConditionValue::SourcePower => {
+                output.text(" Activate only if this creature has power ");
+                output.token(number(condition.operand, NumberStyle::Digits));
+                output.text(" or greater.");
+            }
+            crate::ActivationConditionValue::SourceIsAttacking => {
+                output.text(" Activate only if this creature is attacking.");
+            }
+            crate::ActivationConditionValue::CreaturesDiedThisTurn => {
+                output.text(" Activate only if a creature died this turn.");
+            }
+            crate::ActivationConditionValue::ActivatorAttackedThisTurn => {
+                output.text(" Activate only if you attacked this turn.");
+            }
+            crate::ActivationConditionValue::ActivatorGraveyardCardTypes => {
+                output.text(" Activate only if there are ");
+                append_bound(&mut output, *condition);
+                output.text(" card types among cards in your graveyard.");
+            }
+            crate::ActivationConditionValue::MaximumOpponentPoison => {
+                output.text(" Activate only if an opponent has ");
+                append_bound(&mut output, *condition);
+                output.text(" poison counters.");
+            }
+            crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier) => {
+                use crate::SpellCastQualifier as Q;
+                output.text(" Activate only if you've cast ");
+                append_bound(&mut output, *condition);
+                let singular = condition.operand == 1;
+                output.text(match qualifier {
+                    None | Some(Q::ManaCostContainsX) => "",
+                    Some(Q::Noncreature) => " noncreature",
+                    Some(Q::Instant) => " instant",
+                    Some(Q::InstantOrSorcery) => " instant or sorcery",
+                    Some(Q::Enchantment) => " enchantment",
+                    Some(Q::Multicolored) => " multicolored",
+                });
+                output.text(if singular { " spell" } else { " spells" });
+                if qualifier == Some(Q::ManaCostContainsX) {
+                    output.text(if singular {
+                        " with X in its mana cost"
+                    } else {
+                        " with X in their mana costs"
+                    });
+                }
+                output.text(" this turn.");
+            }
             crate::ActivationConditionValue::ActivatorHandSize => {
+                output.text(" Activate only if you have ");
+                append_bound(&mut output, *condition);
                 output.text(if condition.operand == 1 {
                     " card in hand."
                 } else {
@@ -196,6 +257,8 @@ pub(super) fn render(
                 });
             }
             crate::ActivationConditionValue::CreatureCardsAboveSource => {
+                output.text(" Activate only if you have ");
+                append_bound(&mut output, *condition);
                 output.text(" creature cards above this card.");
             }
             crate::ActivationConditionValue::ActivatorGraveyardSubtype(_)
@@ -227,7 +290,25 @@ pub(super) fn render(
     } else if activation.authority == ActivationAuthority::OpponentsOfSourceController {
         output.text(" Only your opponents may activate this ability.");
     }
+    if let Some(adjustment) = activation.cost_adjustment {
+        append_cost_adjustment(&mut output, adjustment);
+    }
     output.finish()
+}
+
+fn append_cost_adjustment(output: &mut TokenBuilder, adjustment: crate::ActivationCostAdjustment) {
+    output.text(" This ability costs ");
+    output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(
+        adjustment.per,
+    )));
+    output.text(match adjustment.direction {
+        crate::ActivationCostDirection::Increase => " more to activate",
+        crate::ActivationCostDirection::Reduction => " less to activate",
+    });
+    output.text(match adjustment.count {
+        crate::ActivationCostCount::Condition => " if its condition is met.",
+        crate::ActivationCostCount::Register(_) => " for each one it counts.",
+    });
 }
 
 fn append_mana_spend_restrictions(
@@ -235,55 +316,39 @@ fn append_mana_spend_restrictions(
     catalog: &DefinitionCatalog,
     restrictions: &[crate::ManaSpendRestrictionDefinition],
 ) {
+    // All terms together are one predicate and print one sentence, before
+    // what the mana does to what it pays for.
+    let mut terms = Vec::new();
+    let mut riders = Vec::new();
     for restriction in restrictions {
         match restriction {
-            crate::ManaSpendRestrictionDefinition::CastSpellWithCardType(card_type) => {
-                let card_type = catalog
-                    .registries
-                    .card_types
-                    .get(*card_type)
-                    .map_or("unsupported", |entry| entry.external_id.as_str());
-                output.text(" Spend this mana only to cast ");
-                output.text(card_type.to_ascii_lowercase());
-                output.text(" spells.");
-            }
-            crate::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(card_type) => {
-                let card_type = catalog
-                    .registries
-                    .card_types
-                    .get(*card_type)
-                    .map_or("unsupported", |entry| entry.external_id.as_str());
-                output.text(" Spend this mana only to activate abilities of ");
-                output.text(card_type.to_ascii_lowercase());
-                output.text("s.");
-            }
-            crate::ManaSpendRestrictionDefinition::CastSpellWithCardTypeOrNonSpellCosts(
-                card_type,
-            ) => {
-                let kind = catalog
-                    .registries
-                    .card_types
-                    .get(*card_type)
-                    .map_or("unsupported", |entry| entry.external_id.as_str());
-                output.text(" This mana can't be spent to cast non");
-                output.text(kind.to_ascii_lowercase());
-                output.text(" spells.");
-            }
-            crate::ManaSpendRestrictionDefinition::PayCumulativeUpkeep => {
-                output.text(" Spend this mana only to pay cumulative upkeep costs.");
-            }
-            crate::ManaSpendRestrictionDefinition::ActivateAbility => {
-                output.text(" Spend this mana only to activate abilities.");
-            }
             crate::ManaSpendRestrictionDefinition::NotForGenericCosts => {
                 output.text(" This mana can't be spent to pay generic mana costs.");
             }
-            crate::ManaSpendRestrictionDefinition::CastEquipmentOrActivateEquip => {
-                output.text(" Spend this mana only to cast an Equipment spell or activate an equip ability.");
-            }
-            crate::ManaSpendRestrictionDefinition::CastAnySpell => {
-                output.text(" Spend this mana only to cast spells.");
-            }
+            crate::ManaSpendRestrictionDefinition::Term(term) => terms.push(*term),
+            crate::ManaSpendRestrictionDefinition::Rider(rider) => riders.push(*rider),
         }
     }
+    if !terms.is_empty() {
+        mana_spend::append(output, catalog, &terms);
+    }
+    for rider in riders {
+        let wording = rider.wording(&catalog.registries);
+        output.text(format!(
+            " Rider: {}.",
+            wording.as_deref().unwrap_or("unsupported")
+        ));
+    }
+}
+
+fn append_bound(output: &mut TokenBuilder, condition: crate::ActivationCondition) {
+    output.text(match condition.comparison {
+        vizier_rules::IntegerComparison::Equal => "exactly ",
+        vizier_rules::IntegerComparison::NotEqual => "not exactly ",
+        vizier_rules::IntegerComparison::LessThan => "fewer than ",
+        vizier_rules::IntegerComparison::LessThanOrEqual => "no more than ",
+        vizier_rules::IntegerComparison::GreaterThan => "more than ",
+        vizier_rules::IntegerComparison::GreaterThanOrEqual => "at least ",
+    });
+    output.token(number(condition.operand, NumberStyle::Word));
 }

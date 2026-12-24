@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.ORI.shadows-of-the-past";
+case = "An opposing creature dying makes its controller scry, and with four creature cards in the graveyard the activation drains two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Shadows of the Past"];
+covers = ["603.6c", "701.22a", "602.2b", "602.5b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5ba544f-b223-47c8-a408-b00512772107" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g2 { owner = A; zone = graveyard; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $g3 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g4 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o3 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o4 { owner = B; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $low;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $shock targeting $trader;
+  A choose for $card choice 0 = ordered [$top];
+  A activate $card ability printed 2;
+}

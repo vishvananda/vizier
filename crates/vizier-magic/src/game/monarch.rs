@@ -89,6 +89,15 @@ pub(super) fn after_event(
     ) {
         return Ok(Vec::new());
     }
+    if state.instances.len() == 1
+        && state
+            .active_instance()
+            .players
+            .values()
+            .all(|player| player.designations.is_empty())
+    {
+        return Ok(Vec::new());
+    }
     let mut address = state.active_flow_address();
     let mut changes = Vec::new();
     let mut next = prior
@@ -272,7 +281,8 @@ pub(super) fn resolve(
         }
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::TakeInitiative(_)
-        | InherentAbilityKind::VentureIntoUndercity => {
+        | InherentAbilityKind::VentureIntoUndercity
+        | InherentAbilityKind::Radiation => {
             return super::command::faulted(EngineFault::ProgramEvaluation);
         }
     }

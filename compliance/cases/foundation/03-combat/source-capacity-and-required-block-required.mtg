@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.combat.source_capacity_and_required_block_required";
+case = "A creature able to block must block the attacker with a blocking requirement";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "blocking", "illegal", "boundary:recipient-root-order"];
+covers = ["509.1c", "604.1", "611.3b"];
+state {
+  card oracle "280d5601-802c-4607-9655-75cc83248210" as $attacker { owner = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+}

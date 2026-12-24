@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.geothermal-kami-none";
+case = "The first Geothermal Kami may return nothing while only the opponent controls an enchantment, and the second returns its controller's Seal of Fire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Geothermal Kami"];
+covers = ["608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "fbf8fdf5-0d7d-41a3-a6b9-27bb7a644c20" as $k1 { owner = A; zone = hand; }
+  card oracle "fbf8fdf5-0d7d-41a3-a6b9-27bb7a644c20" as $k2 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $mine { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $k1;
+  A cast $mine;
+  A cast $k2;
+  A choose for $k2 choice 0 = true;
+  A choose for $k2 choice 0 = $mine;
+}

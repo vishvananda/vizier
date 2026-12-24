@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.skyblade-s-boon-graveyard";
+case = "The Boon returns from the graveyard to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Skyblade's Boon"];
+covers = ["113.6m", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a03a9ddb-595a-4dff-b7cb-7ad60655f1ee" as $card { owner = A; zone = A.graveyard; }
+  card oracle "a03a9ddb-595a-4dff-b7cb-7ad60655f1ee" as $other { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.CMM.composer-of-spring";
+case = "Composer of Spring puts only a land with five enchantments and a creature or a land with six or more, always tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Composer of Spring"];
+covers = ["603.6a", "608.2c", "110.5b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6b5d1b0a-544c-41e6-bc32-c2b0c9bb4576" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $e3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $e4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_land { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal5 { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal6 { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal7 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $bseal { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib3; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $seal5;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A cast $seal6;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $a_bear;
+  A cast $seal7;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $c_land;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $bseal;
+}

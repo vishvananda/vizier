@@ -69,6 +69,7 @@ fn graveyard_grant_selector_checks_owner_zone_and_card_type() {
         .unwrap();
     let selector = StaticSelectorDefinition {
         permanent_types: vec![creature],
+        type_match: vizier_content_magic::StaticTypeMatch::Any,
         excluded_permanent_types: vec![],
         subtypes: vec![],
         supertype: None,
@@ -77,10 +78,11 @@ fn graveyard_grant_selector_checks_owner_zone_and_card_type() {
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::CardsInSourceControllerGraveyard,
+        predicate: None,
     };
     for (object, expected) in [
         (own, true),
@@ -93,27 +95,29 @@ fn graveyard_grant_selector_checks_owner_zone_and_card_type() {
         assert_eq!(
             crate::state::characteristics::static_selector_matches(
                 &engine.state,
-                object,
-                source,
+                engine.pack.catalog(),
+                &engine.characteristic_rules,
+                (object, &current),
+                (source, a),
                 &selector,
-                a,
-                &current,
-                false,
-            ),
+            )
+            .unwrap(),
             expected
         );
     }
     move_card(&mut engine, source, ZoneKind::Graveyard);
     let current = engine.current_characteristics(own).unwrap();
-    assert!(!crate::state::characteristics::static_selector_matches(
-        &engine.state,
-        own,
-        source,
-        &selector,
-        a,
-        &current,
-        false,
-    ));
+    assert!(
+        !crate::state::characteristics::static_selector_matches(
+            &engine.state,
+            engine.pack.catalog(),
+            &engine.characteristic_rules,
+            (own, &current),
+            (source, a),
+            &selector,
+        )
+        .unwrap()
+    );
 }
 
 #[test]

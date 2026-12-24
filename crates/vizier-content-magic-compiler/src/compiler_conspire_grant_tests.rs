@@ -80,13 +80,24 @@ pub(crate) fn spell_grants_parse_lower_render_and_roundtrip() {
                 "Each instant and sorcery spell you cast has conspire."
             }
         };
-        assert_eq!(text_output, expected);
+        assert_eq!(
+            text_output,
+            if grant.display.is_some() {
+                text
+            } else {
+                expected
+            }
+        );
         let mut malformed = catalog.clone();
-        malformed
-            .abilities
-            .get_mut(usize::try_from(grant.id.index()).unwrap())
-            .unwrap()
-            .static_contributions[0]
+        // The node display is independent of runtime decoding. Exercise the
+        // decoder on both the valid and corrupted grant without that display.
+        let index = usize::try_from(grant.id.index()).unwrap();
+        malformed.abilities[index].display = None;
+        let decoded = RulesTextRenderer::new(&malformed, ReminderPolicy::None)
+            .render_card(malformed.cards[0].id);
+        assert!(decoded.is_complete(), "{:?}", decoded.errors);
+        assert_eq!(decoded.plain_text(&malformed).unwrap(), expected);
+        malformed.abilities[index].static_contributions[0]
             .selector
             .tapped = Some(true);
         assert!(

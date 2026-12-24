@@ -19,9 +19,10 @@ pub(crate) mod tests {
                 "Swamp".to_owned()
             ))
         );
-        assert_eq!(
-            crate::compiler_triggers::attached_zone_change_return::optional(&ability.spec),
-            Some(true)
-        );
+        assert!(ability.trigger_optional);
+        assert!(vizier_content_magic::attached_source_return::is_program(
+            &ability.program,
+            true
+        ));
     }
 }

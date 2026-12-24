@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.library_order.order_before_draw";
+case = "The draw that follows takes the card that the player put on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-order", "persistence:library-order-order-before-draw"];
+covers = ["121.1", "401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0a35df9d-80a0-4b6f-91d5-dad980af47e1" as $spell { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$bears, $giant]; };
+  checkpoint;
+  A choose for $spell choice 0 = ordered [$giant, $bears];
+}

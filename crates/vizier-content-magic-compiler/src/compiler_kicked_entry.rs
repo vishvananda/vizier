@@ -1,28 +1,6 @@
 //! Kicker guards the existing entry replacement, including its printed keyword rider.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectCondition, EffectRecipient, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectCondition, EffectRecipient, EffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, QueryKind, Register, ValueType};
-
-pub(crate) fn guarded_entry(
-    effects: Vec<EffectSpec>,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut effects = effects.into_iter();
-    let mut ast = crate::ability_spec::static_effect_ast(effects.next()?);
-    let AbilityAst::StaticEffects {
-        effects: guarded, ..
-    } = &mut ast
-    else {
-        return None;
-    };
-    guarded.extend(effects);
-    for effect in guarded {
-        *effect = EffectSpec::Conditional {
-            condition: EffectCondition::SpellWasKicked,
-            effect: Box::new(effect.clone()),
-            otherwise: None,
-        };
-    }
-    Some((ast, "static.kicked_entry", "replacement.kicked_entry"))
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     if spec.kind != AbilityKind::Static {
@@ -46,16 +24,58 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     ) {
         return None;
     }
-    let mut program = crate::compiler_source_counters::lower_effect(entry, spec.kind)?;
-    program.operations.pop();
-    if let Some(effect) = effects.next() {
-        let EffectSpec::GrantKeyword {
+    let program = crate::compiler_source_counters::lower_effect(entry, spec.kind)?;
+    let rider = match effects.next() {
+        None => None,
+        Some(Some(EffectSpec::GrantKeyword {
             keyword,
             recipient: EffectRecipient::Source,
-        } = effect?
-        else {
-            return None;
-        };
+        })) => Some(*keyword),
+        _ => return None,
+    };
+    if effects.next().is_some() {
+        return None;
+    }
+    Some(guard(program, rider))
+}
+
+/// The payment guards every change to the entering object, including
+/// a keyword granted alongside the counters.
+pub(crate) fn guard(
+    program: vizier_rules::Program,
+    rider: Option<crate::GrantedKeyword>,
+) -> vizier_rules::Program {
+    let mut program = with_rider(program, rider);
+    program.operations.pop();
+    let entry = std::mem::take(&mut program.operations);
+    let kicked = Register::new(3, ValueType::Bool);
+    program.required_capabilities.insert(Capability::StateQuery);
+    program.operations = vec![
+        Operation::Query {
+            out: kicked,
+            kind: QueryKind::SpellWasKicked,
+            inputs: Vec::new(),
+        },
+        Operation::If {
+            condition: kicked,
+            then_operations: entry,
+            else_operations: Vec::new(),
+        },
+        Operation::Return,
+    ];
+    program
+}
+
+/// The entry program with the keyword that it also grants.
+pub(crate) fn with_rider(
+    mut program: vizier_rules::Program,
+    rider: Option<crate::GrantedKeyword>,
+) -> vizier_rules::Program {
+    if rider.is_none() {
+        return program;
+    }
+    program.operations.pop();
+    if let Some(keyword) = rider {
         let keyword_value = Register::new(4, ValueType::Int);
         program
             .required_capabilities
@@ -73,26 +93,8 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
             },
         ]);
     }
-    if effects.next().is_some() {
-        return None;
-    }
-    let entry = std::mem::take(&mut program.operations);
-    let kicked = Register::new(3, ValueType::Bool);
-    program.required_capabilities.insert(Capability::StateQuery);
-    program.operations = vec![
-        Operation::Query {
-            out: kicked,
-            kind: QueryKind::SpellWasKicked,
-            inputs: Vec::new(),
-        },
-        Operation::If {
-            condition: kicked,
-            then_operations: entry,
-            else_operations: Vec::new(),
-        },
-        Operation::Return,
-    ];
-    Some(program)
+    program.operations.push(Operation::Return);
+    program
 }
 
 #[cfg(test)]

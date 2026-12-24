@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CMM.obscuring-haze";
+case = "Cast for free with a commander, Obscuring Haze prevents all damage from opposing creatures and no other damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Obscuring Haze"];
+covers = ["118.9", "615.1a", "903.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0a31db0-69db-405c-99a3-945617900c54" as $card { owner = A; zone = hand; }
+  card oracle "496ab82e-24a9-4a74-ba4b-992c7309b44a" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  B activate $pinger ability printed 1 targeting A;
+  B pass priority;
+  A activate $mine ability printed 1 targeting B;
+  B cast $bolt targeting $blocker;
+  B attack [$attacker, $free] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$blocker -> $attacker];
+}

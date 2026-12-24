@@ -158,6 +158,8 @@ fn draw_ordinals_include_redacted_and_departed_cards_without_hidden_linkage() {
             | HistoryFactKind::Discarded { .. }
             | HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
+            | HistoryFactKind::Moved { .. }
+            | HistoryFactKind::Tallied { .. }
             | HistoryFactKind::TappedForAbility { .. }
             | HistoryFactKind::TurnEnded { .. } => None,
         })
@@ -217,6 +219,8 @@ fn turn_expiry_keeps_other_flows_and_replaces_each_players_last_completed_turn()
             | HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
             | HistoryFactKind::Drew { .. }
+            | HistoryFactKind::Moved { .. }
+            | HistoryFactKind::Tallied { .. }
             | HistoryFactKind::TappedForAbility { .. } => None,
         })
         .collect::<Vec<_>>();
@@ -271,6 +275,13 @@ fn invalid_evidence_leaves_the_summary_unchanged() {
                 amount: GameInt::ZERO,
             },
             HistoryObservationError::NonpositiveDamage,
+        ),
+        (
+            HistoryObservationKind::LifeGained {
+                player: PlayerId(1),
+                amount: GameInt::ZERO,
+            },
+            HistoryObservationError::NonpositiveLifeGain,
         ),
         (
             HistoryObservationKind::TurnBegan {

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M21.leafkin-avenger";
+case = "Leafkin Avenger adds one green for each creature of its controller with power four or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Leafkin Avenger"];
+covers = ["605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "adff8c13-8909-47d0-acad-ba63597f2e96" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

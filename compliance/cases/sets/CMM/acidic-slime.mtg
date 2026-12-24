@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.CMM.acidic-slime";
+case = "Acidic Slime destroys an artifact, an enchantment and a land as each copy enters, and its deathtouch kills a 1/6 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Acidic Slime"];
+covers = ["603.6a", "608.2b", "701.8a", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "21f45043-5419-4019-8b6c-e5294bd5f549" as $s1 { owner = A; zone = hand; }
+  card oracle "21f45043-5419-4019-8b6c-e5294bd5f549" as $s2 { owner = A; zone = hand; }
+  card oracle "21f45043-5419-4019-8b6c-e5294bd5f549" as $s3 { owner = A; zone = hand; }
+  card oracle "21f45043-5419-4019-8b6c-e5294bd5f549" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s1;
+  A choose for $s1 choice 0 = $bauble;
+  A pass priority;
+  B pass priority;
+  A cast $s2;
+  A choose for $s2 choice 0 = $seal;
+  A pass priority;
+  B pass priority;
+  A cast $s3;
+  A choose for $s3 choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $old];
+}

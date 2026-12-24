@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.krotiq-nestguard-defender";
+case = "Krotiq Nestguard cannot attack without its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Krotiq Nestguard"];
+covers = ["508.1a", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "33117d34-ea70-4566-92a3-5dec9bfe529a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

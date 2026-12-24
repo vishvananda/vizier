@@ -18,7 +18,10 @@ state {
   card "Urza's Bauble" as $other { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
   card "Urza's Bauble" as $unmarked { owner = A; controller = A; zone = battlefield; }
   card "Wrath of God" as $wrath { owner = A; controller = A; zone = hand; }
-  mana A = { white: 4 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

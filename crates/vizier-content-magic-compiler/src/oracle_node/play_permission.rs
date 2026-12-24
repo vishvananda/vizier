@@ -1,0 +1,829 @@
+//! Owner of the static `PlayerRule::PlayPermission` forms that keep the
+//! normal costs and timing (rules 116.2a, 305.1 and 601.3): the card's own
+//! permission in its zone, the controller's graveyard, the top card of the
+//! controller's library and the cards in exile on the source's record (rule
+//! 607.2a).
+//!
+//! The permissions that have a program of their own keep it, in
+//! `library_access` and `graveyard_permission`. `play_terms` reads the terms.
+//! A cost that a permission adds is the additional cost of the ability that
+//! states it. Every other term is refused by the engine gap it needs.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{
+    PlayPermissionSpec, decode_static_play_permissions, play_permission_program,
+    spell_cost_predicate_is_supported, with_permission_price,
+};
+use vizier_rules::{
+    EntryTerm, GrantMana, ObjectPredicate, PlayActions, PlayFrequency, PlayPermission,
+    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, Program,
+};
+
+use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::frame::NodeAbility;
+use crate::oracle_node::group::NodePart;
+use crate::oracle_node::rule_change::offered_cost;
+use crate::oracle_node::{casting, exile_record, filter, play_terms};
+use crate::{AbilityZone, AdditionalCostSpec, PermanentType};
+
+fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
+    lowering.refuse("PlayerRule", rule, NodeCapability::Engine(gap))
+}
+
+/// One static permission: its program, and the costs that a cast by it adds.
+pub(super) struct StaticPermission {
+    pub program: Program,
+    pub added: Vec<AdditionalCostSpec>,
+}
+
+/// Lower one `PlayPermission` of the ability's controller.
+pub(super) fn lower(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<StaticPermission> {
+    let ir::PlayerRule::PlayPermission {
+        cards,
+        origins,
+        action,
+        filter,
+        terms,
+        cast_effects,
+        counter_payment,
+    } = rule
+    else {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission reader for this player rule",
+        ));
+    };
+    if counter_payment.is_some() {
+        return Err(gap(
+            lowering,
+            rule,
+            "counters paid to play under a permission",
+        ));
+    }
+    let read = play_terms::read(terms.as_deref(), cast_effects.as_deref())
+        .map_err(|name| gap(lowering, rule, name))?;
+    let stated = Stated {
+        cards,
+        origins: Some(&origins.0),
+        action,
+        filter,
+    };
+    permitted(lowering, rule, &stated, &read)
+}
+
+/// "Once during each of your turns, you may cast a spell from your
+/// graveyard": the text of a permission with a use limit is an action that
+/// the player may take while the ability applies. The action is one play of a
+/// card, so it is the same permission.
+pub(super) fn special_action(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+) -> Lowered<StaticPermission> {
+    let Some((operation, limit, during)) = offered_play(rule) else {
+        return Err(refuse(lowering, rule, "no special action of this form"));
+    };
+    let ir::Operation::PlayCards {
+        actor,
+        action,
+        cards,
+        count,
+        terms,
+        group,
+    } = operation
+    else {
+        return Err(refuse(lowering, rule, "no special action of this form"));
+    };
+    let one = matches!(
+        count,
+        ir::Count::UpTo(ir::Expr::Constant(1)) | ir::Count::Exactly(ir::Expr::Constant(1))
+    );
+    if !matches!(
+        actor,
+        ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController)
+    ) || !one
+        || group.is_some()
+    {
+        return Err(refuse(lowering, rule, "no special action of this form"));
+    }
+    let mut read =
+        play_terms::read(Some(terms.as_ref()), None).map_err(|name| gap(lowering, rule, name))?;
+    if read.limit.is_some() || read.during.is_some() {
+        return Err(refuse(lowering, rule, "no special action of this form"));
+    }
+    read.limit = limit;
+    read.during = during;
+    let stated = Stated {
+        cards,
+        origins: None,
+        action,
+        filter: &ir::ObjectFilter::Any,
+    };
+    permitted(lowering, rule, &stated, &read)
+}
+
+pub(in crate::oracle_node) type OfferedPlay<'a> = (
+    &'a ir::Operation,
+    Option<&'a ir::PlayLimit>,
+    Option<&'a ir::PlayerSet>,
+);
+
+/// The one play of a special action that costs nothing to take.
+pub(in crate::oracle_node) fn offered_play(rule: &ir::PlayerRule) -> Option<OfferedPlay<'_>> {
+    let ir::PlayerRule::SpecialAction {
+        body,
+        cost: None,
+        limit,
+        during,
+        instant_speed: false,
+    } = rule
+    else {
+        return None;
+    };
+    let body = if let ir::Operand::List(members) = body.as_ref() {
+        let [member] = members.as_slice() else {
+            return None;
+        };
+        member
+    } else {
+        body.as_ref()
+    };
+    let ir::Operand::Program(program) = body else {
+        return None;
+    };
+    let [ir::Instruction::Effect { operation, .. }] = program.instructions.as_slice() else {
+        return None;
+    };
+    Some((operation, limit.as_ref(), during.as_ref()))
+}
+
+/// What a permission states beside its terms. The origins are absent where
+/// the set of cards alone names the zone.
+struct Stated<'a> {
+    cards: &'a ir::ObjectSet,
+    origins: Option<&'a [ir::EventZone]>,
+    action: &'a ir::CardPlayAction,
+    filter: &'a ir::ObjectFilter,
+}
+
+fn permitted(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    stated: &Stated<'_>,
+    read: &play_terms::Read<'_>,
+) -> Lowered<StaticPermission> {
+    let &Stated {
+        cards,
+        origins,
+        action,
+        filter,
+    } = stated;
+    if let ir::ObjectSet::Zone {
+        scope:
+            ir::ZoneScope::Players {
+                players:
+                    ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController),
+                zone: ir::EventZone::Hand,
+            },
+        kind: ir::ObjectKind::Card,
+        filter: held,
+    } = cards
+    {
+        if origins.is_some_and(|origins| !matches!(origins, [ir::EventZone::Hand]))
+            || matches!(action, ir::CardPlayAction::PlayLand)
+        {
+            return Err(refuse(
+                lowering,
+                rule,
+                "permission of this kind over the hand",
+            ));
+        }
+        return Ok(StaticPermission {
+            program: offered_cost::hand_permission(lowering, rule, [held, filter], read)?,
+            added: Vec::new(),
+        });
+    }
+    let (frequency, window) = timing(read).map_err(|name| gap(lowering, rule, name))?;
+    let (zone, permitted, selected) =
+        cards_of(lowering, cards).map_err(|name| gap(lowering, rule, name))?;
+    let origin = match zone {
+        PlayZone::Graveyard => ir::EventZone::Graveyard,
+        PlayZone::Exile => ir::EventZone::Exile,
+        PlayZone::LibraryTop => ir::EventZone::Library,
+    };
+    if let Some(origins) = origins
+        && !matches!(origins, [named] if std::mem::discriminant(named) == std::mem::discriminant(&origin))
+    {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission for cards in these zones",
+        ));
+    }
+    let actions = match action {
+        ir::CardPlayAction::CastSpell => PlayActions::Spells,
+        ir::CardPlayAction::PlayLand => PlayActions::Lands,
+        ir::CardPlayAction::Either => PlayActions::LandsAndSpells,
+    };
+    let cast_filter = read.cast_filter;
+    if cast_filter.is_some() && actions != PlayActions::Spells {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission reads a cast filter beside a land play",
+        ));
+    }
+    let mut conjuncts = Vec::new();
+    for filter in selected.iter().chain([filter]).chain(cast_filter) {
+        conjoin(&mut conjuncts, filter, zone);
+    }
+    if permitted == PlayPermissionCards::OwnCard && !conjuncts.is_empty() {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission of a card filters that card",
+        ));
+    }
+    let (predicate, words) = predicate(lowering, rule, conjuncts)?;
+    if let Some(predicate) = &predicate {
+        if actions == PlayActions::Lands && !lands_only(predicate) {
+            return Err(refuse(
+                lowering,
+                rule,
+                "no land play permission reads this filter",
+            ));
+        }
+        if actions == PlayActions::Spells && requires_land(predicate) {
+            return Err(refuse(
+                lowering,
+                rule,
+                "no permission to cast reads a filter of lands only",
+            ));
+        }
+    }
+    if read.terms.free {
+        return Err(gap(lowering, rule, play_terms::FREE));
+    }
+    // Only a cast from exile under a record's permission reads a mana term.
+    if read.terms.mana != GrantMana::Normal && permitted != PlayPermissionCards::ExiledWith {
+        return Err(gap(lowering, rule, play_terms::MANA));
+    }
+    let mut terms = read.terms;
+    // A play of a land casts no spell. A change that names no spells could be
+    // about that land too.
+    let casts_only = actions == PlayActions::Spells;
+    if terms.entry != EntryTerm::None
+        && !casts_only
+        && (terms.entry == EntryTerm::Tapped || read.entry_spells.is_none())
+    {
+        return Err(gap(
+            lowering,
+            rule,
+            "entry change of a land that a permission plays",
+        ));
+    }
+    if let Some(spells) = read.entry_spells {
+        terms.entry = entry_of(
+            lowering,
+            rule,
+            terms.entry,
+            spells,
+            permitted,
+            predicate.as_ref(),
+        )?;
+    }
+    let mut added = match read.added {
+        Some(cost) => added_cost(lowering, rule, cost)?,
+        None => Vec::new(),
+    };
+    let price = match read.alternate {
+        None => None,
+        Some(cost) => {
+            // The engine prices a cast from the graveyard or the library top.
+            if zone == PlayZone::Exile || actions != PlayActions::Spells {
+                return Err(gap(lowering, rule, play_terms::ALTERNATE));
+            }
+            let ir::Operand::Cost(cost) = cost else {
+                return Err(gap(lowering, rule, play_terms::ALTERNATE));
+            };
+            let Some((mana, others)) = offered_cost::permission_price(cost) else {
+                return Err(gap(lowering, rule, play_terms::ALTERNATE));
+            };
+            if !others.is_empty() {
+                if !added.is_empty() {
+                    return Err(gap(lowering, rule, play_terms::ALTERNATE));
+                }
+                added = added_cost(
+                    lowering,
+                    rule,
+                    &ir::Operand::Cost(ir::Cost { parts: others }),
+                )?;
+            }
+            Some(mana)
+        }
+    };
+    // The engine adds no cost to a cast from exile.
+    if zone == PlayZone::Exile && !added.is_empty() {
+        return Err(gap(lowering, rule, "added cost of a cast from exile"));
+    }
+    if actions == PlayActions::Lands && (terms != PlayTerms::NORMAL || !added.is_empty()) {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission gives cast terms to a land play",
+        ));
+    }
+    let permission = PlayPermission {
+        zone,
+        cards: permitted,
+        actions,
+        frequency,
+        window,
+        terms,
+    };
+    place(lowering, permission).map_err(|name| gap(lowering, rule, name))?;
+    let program = play_permission_program(&[PlayPermissionSpec {
+        permission,
+        predicate,
+        words,
+    }])
+    .and_then(|program| match price {
+        Some(mana) => with_permission_price(program, mana),
+        None => Some(program),
+    })
+    .ok_or_else(|| refuse(lowering, rule, "no play permission has these operands"))?;
+    Ok(StaticPermission { program, added })
+}
+
+fn gap(lowering: &mut Lowering, rule: &ir::PlayerRule, name: &'static str) -> Refused {
+    lowering.refuse("PlayerRule", rule, NodeCapability::Engine(name))
+}
+
+/// The use limit and the turns of the permission.
+fn timing(read: &play_terms::Read<'_>) -> Result<(PlayFrequency, PlayWindow), &'static str> {
+    let frequency = if read.limit.is_none() {
+        PlayFrequency::Unlimited
+    } else if matches!(read.limit, Some(ir::PlayLimit::EachTurn(1))) {
+        PlayFrequency::OnceEachTurn
+    } else {
+        return Err(play_terms::USE_LIMIT);
+    };
+    let window = if read.during.is_none() {
+        PlayWindow::AnyTurn
+    } else if matches!(
+        read.during,
+        Some(ir::PlayerSet::One(
+            ir::PlayerRef::Affected | ir::PlayerRef::AbilityController
+        ))
+    ) {
+        PlayWindow::OwnTurn
+    } else {
+        return Err(play_terms::TURNS);
+    };
+    Ok((frequency, window))
+}
+
+/// The entry term for the spells that the permission casts. The counters can
+/// name every such spell, or the creature spells alone.
+fn entry_of(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    entry: EntryTerm,
+    spells: &ir::ObjectFilter,
+    permitted: PlayPermissionCards,
+    permission: Option<&ObjectPredicate>,
+) -> Lowered<EntryTerm> {
+    // A card's own permission casts the card that the counters name.
+    if permitted == PlayPermissionCards::OwnCard {
+        return Ok(entry);
+    }
+    let mut conjuncts = Vec::new();
+    conjoin(&mut conjuncts, spells, PlayZone::Exile);
+    if conjuncts.is_empty() {
+        return Ok(entry);
+    }
+    let (named, _) = predicate(lowering, rule, conjuncts)?;
+    let Some(named) = named else {
+        return Ok(entry);
+    };
+    let holds = atoms(permission);
+    if atoms(Some(&named)).iter().all(|atom| holds.contains(atom)) {
+        return Ok(entry);
+    }
+    if entry == EntryTerm::PlusOne
+        && named == ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit())
+    {
+        return Ok(EntryTerm::PlusOneCreature);
+    }
+    Err(gap(
+        lowering,
+        rule,
+        "entry counters for some of the spells that a permission casts",
+    ))
+}
+
+/// The conjuncts of a predicate.
+fn atoms(predicate: Option<&ObjectPredicate>) -> Vec<&ObjectPredicate> {
+    let mut found = Vec::new();
+    let mut waiting: Vec<_> = predicate.into_iter().collect();
+    while let Some(next) = waiting.pop() {
+        if let ObjectPredicate::All(members) = next {
+            waiting.extend(members.iter());
+        } else {
+            found.push(next);
+        }
+    }
+    found
+}
+
+/// The components of an added cost, which one payment fills (rule 601.2h).
+fn added_cost(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    cost: &ir::Operand,
+) -> Lowered<Vec<AdditionalCostSpec>> {
+    let sacrificed;
+    let parts = if let ir::Operand::Cost(cost) = cost {
+        cost.parts.as_slice()
+    } else if let Some(part) = sacrificed_permanent(cost) {
+        sacrificed = [part];
+        &sacrificed
+    } else {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission adds a cost of this amount",
+        ));
+    };
+    let mut added = Vec::new();
+    for part in parts {
+        match casting::components::lower(lowering, part)? {
+            Some(components) => added.extend(components),
+            None => {
+                return Err(lowering.refuse(
+                    "CostPart",
+                    part,
+                    NodeCapability::Engine("this component in an added cost of a permission"),
+                ));
+            }
+        }
+    }
+    if added.is_empty() || !casting::components::combinable(&added) {
+        return Err(lowering.refuse("PlayerRule", rule, casting::components::UNPAYABLE_LIST));
+    }
+    Ok(added)
+}
+
+/// "By sacrificing a creature" can be read as an action of one instruction.
+/// The cost part of the same sacrifice pays it (rule 601.2h).
+fn sacrificed_permanent(cost: &ir::Operand) -> Option<ir::CostPart> {
+    let ir::Operand::List(items) = cost else {
+        return None;
+    };
+    let [ir::Operand::Program(program)] = items.as_slice() else {
+        return None;
+    };
+    let [ir::Instruction::Effect { operation, .. }] = program.instructions.as_slice() else {
+        return None;
+    };
+    let ir::Operation::Sacrifice {
+        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        objects,
+        choose: Some(ir::Count::AsManyAsCan(ir::Expr::Constant(1))),
+    } = operation
+    else {
+        return None;
+    };
+    Some(ir::CostPart::Sacrifice {
+        objects: objects.clone(),
+        choose: Some(ir::Count::Exactly(ir::Expr::Constant(1))),
+    })
+}
+
+type Selected = (PlayZone, PlayPermissionCards, Vec<ir::ObjectFilter>);
+
+/// The zone, and the filters of the zone's cards: the card itself, the
+/// controller's graveyard, the top card of the controller's library or the
+/// cards of the source's exile record.
+fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'static str> {
+    if let Some(filters) = exile_record::zone(cards) {
+        // The record takes only the cards that an instruction exiles.
+        if lowering.exile.has_unrecorded_writer() {
+            return Err("record of the cards that a cost or a replacement exiles");
+        }
+        return Ok((PlayZone::Exile, PlayPermissionCards::ExiledWith, filters));
+    }
+    if matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source)) {
+        let zone = match lowering.zones.as_deref() {
+            Some([AbilityZone::Graveyard]) => PlayZone::Graveyard,
+            Some([AbilityZone::Exile]) => PlayZone::Exile,
+            Some(_) | None => return Err("own card permission scope"),
+        };
+        return Ok((zone, PlayPermissionCards::OwnCard, Vec::new()));
+    }
+    if let ir::ObjectSet::Zone {
+        scope:
+            ir::ZoneScope::Players {
+                players:
+                    ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController),
+                zone: ir::EventZone::Graveyard,
+            },
+        kind: ir::ObjectKind::Card,
+        filter,
+    } = cards
+    {
+        return Ok((
+            PlayZone::Graveyard,
+            PlayPermissionCards::ZoneCards,
+            vec![filter.clone()],
+        ));
+    }
+    if matches!(
+        crate::oracle_node::objects::prefix(cards),
+        Ok((ir::PlayerRef::Affected, 1))
+    ) {
+        return Ok((
+            PlayZone::LibraryTop,
+            PlayPermissionCards::ZoneCards,
+            Vec::new(),
+        ));
+    }
+    Err(play_terms::card_set_gap(cards))
+}
+
+/// The engine reads an own card's permission in that card's zone, and every
+/// other permission from a permanent on the battlefield (rule 113.6).
+fn place(lowering: &Lowering, permission: PlayPermission) -> Result<(), &'static str> {
+    if !permission.is_supported() {
+        return Err("limited or unsupported play permission");
+    }
+    if permission.cards == PlayPermissionCards::OwnCard {
+        return Ok(());
+    }
+    // An emblem's permission is read from the command zone. It has no use
+    // limit, because the engine counts uses of a permanent's ability.
+    if lowering.origin == AbilityOrigin::Emblem {
+        return if lowering.zones.is_none()
+            && permission.cards == PlayPermissionCards::ZoneCards
+            && permission.frequency == PlayFrequency::Unlimited
+        {
+            Ok(())
+        } else {
+            Err("limited permission of an emblem")
+        };
+    }
+    // A permanent's granted ability is read as a printed one.
+    if !matches!(
+        lowering.zones.as_deref(),
+        None | Some([AbilityZone::Battlefield])
+    ) {
+        return Err("permission outside the battlefield");
+    }
+    Ok(())
+}
+
+/// Add the atoms of `filter` to the conjunction. A filter that only repeats
+/// the zone of the permission adds nothing.
+fn conjoin<'a>(
+    conjuncts: &mut Vec<&'a ir::ObjectFilter>,
+    filter: &'a ir::ObjectFilter,
+    zone: PlayZone,
+) {
+    if let ir::ObjectFilter::AllOf(members) = filter {
+        for member in members {
+            conjoin(conjuncts, member, zone);
+        }
+        return;
+    }
+    let repeats_zone = zone == PlayZone::Graveyard
+        && matches!(
+            filter,
+            ir::ObjectFilter::InZone(ir::ZoneScope::Players {
+                players: ir::PlayerSet::One(
+                    ir::PlayerRef::Affected | ir::PlayerRef::AbilityController
+                ),
+                zone: ir::EventZone::Graveyard,
+            })
+        );
+    if !repeats_zone && !matches!(filter, ir::ObjectFilter::Any) {
+        conjuncts.push(filter);
+    }
+}
+
+/// The shared object predicate over the conjunction, and the subtype words it
+/// reads. It may read only characteristics that a card has while it is played.
+pub(in crate::oracle_node) fn predicate(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    conjuncts: Vec<&ir::ObjectFilter>,
+) -> Lowered<(Option<ObjectPredicate>, Vec<String>)> {
+    if conjuncts.is_empty() {
+        return Ok((None, Vec::new()));
+    }
+    let combined = if let [single] = conjuncts.as_slice() {
+        (*single).clone()
+    } else {
+        ir::ObjectFilter::AllOf(conjuncts.into_iter().cloned().gather())
+    };
+    let mut scope = Scope::default();
+    let lowered = lowering.field("filter", |lowering| {
+        filter::lower_reading(
+            lowering,
+            &mut scope,
+            filter::Reads {
+                zone: false,
+                exile: false,
+                source: false,
+                names: false,
+                card_subtypes: true,
+                computed: false,
+                arrivals: false,
+                stack: false,
+                on_stack: false,
+                spell_or_permanent: false,
+                caster_is_controller: false,
+                target: false,
+                rule_numbers: false,
+            },
+            &combined,
+        )
+    })?;
+    let words = lowered
+        .inputs
+        .into_iter()
+        .map(|input| match input {
+            filter::Input::Subtype(word) => Some(word),
+            filter::Input::Source
+            | filter::Input::Controller
+            | filter::Input::Register(_)
+            | filter::Input::ChosenX
+            | filter::Input::Counted(_)
+            | filter::Input::SourceSuccessor
+            | filter::Input::DefendingPlayer
+            | filter::Input::ActivePlayer
+            | filter::Input::EventObject(_)
+            | filter::Input::EventPlayer => None,
+        })
+        .gather::<Option<Vec<_>>>();
+    match words {
+        Some(words)
+            if lowered
+                .predicate
+                .as_ref()
+                .is_none_or(spell_cost_predicate_is_supported) =>
+        {
+            Ok((lowered.predicate, words))
+        }
+        Some(_) | None => Err(refuse(
+            lowering,
+            rule,
+            "no play permission reads this filter",
+        )),
+    }
+}
+
+/// A land is named by its type, subtypes and supertypes alone here, so that a
+/// filter of another kind of card is never read as "lands".
+fn lands_only(predicate: &ObjectPredicate) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
+            members.iter().all(lands_only)
+        }
+        ObjectPredicate::CardTypes(mask) => *mask == PermanentType::Land.runtime_bit(),
+        ObjectPredicate::Subtype(_) | ObjectPredicate::Supertype(_) => true,
+        ObjectPredicate::Not(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Token
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => false,
+    }
+}
+
+/// Whether no card but a land can satisfy the predicate, as far as its card
+/// type atoms say. A land is never cast (rule 305.1).
+fn requires_land(predicate: &ObjectPredicate) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) => members.iter().any(requires_land),
+        ObjectPredicate::Any(members) => members.iter().all(requires_land),
+        ObjectPredicate::CardTypes(mask) => *mask == PermanentType::Land.runtime_bit(),
+        ObjectPredicate::Not(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Token
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => false,
+    }
+}
+
+/// The permissions of one printed line in one program, so that they share the
+/// line's ability.
+pub(super) fn joined(parts: &[NodePart]) -> Option<Program> {
+    let mut specs = Vec::with_capacity(parts.len());
+    for part in parts {
+        let NodeAbility::Static(node) = &part.ability else {
+            return None;
+        };
+        // An added cost belongs to the ability of one permission.
+        if !node.additional_costs.is_empty() {
+            return None;
+        }
+        for row in decode_static_play_permissions(&node.program)? {
+            specs.push(PlayPermissionSpec {
+                permission: row.permission,
+                predicate: row.predicate.cloned(),
+                words: row.words.iter().map(str::to_owned).collect(),
+            });
+        }
+    }
+    play_permission_program(&specs)
+}
+
+/// Whether a permission of the program can be used only so often.
+pub(super) fn is_limited(program: &Program) -> bool {
+    decode_static_play_permissions(program).is_some_and(|rows| {
+        rows.iter()
+            .any(|row| row.permission.frequency != PlayFrequency::Unlimited)
+    })
+}

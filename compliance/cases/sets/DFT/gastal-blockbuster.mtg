@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DFT.gastal-blockbuster";
+case = "Gastal Blockbuster destroys an opposing artifact after its controller sacrifices a creature or a Vehicle, and nothing happens when the player declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Gastal Blockbuster"];
+covers = ["603.12", "608.2d", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "3b601721-90ca-45d3-9a3a-19c719799bfa" as $card { owner = A; zone = hand; }
+  card oracle "3b601721-90ca-45d3-9a3a-19c719799bfa" as $second { owner = A; zone = hand; }
+  card oracle "3b601721-90ca-45d3-9a3a-19c719799bfa" as $third { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $last { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$bear];
+  A choose for $card choice 0 = $ring;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = [$schooner];
+  A choose for $second choice 0 = $bauble;
+  A pass priority; B pass priority;
+  A cast $third;
+  A choose for $third choice 0 = false;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LRW.wanderwine-prophets-decline";
+case = "The controller declines to sacrifice a Merfolk and gets no extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Wanderwine Prophets"];
+covers = ["603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9ab36915-b600-4970-961a-403f5da0dba1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $e1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $e2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

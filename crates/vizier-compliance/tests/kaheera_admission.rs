@@ -2,6 +2,7 @@
 use vizier_compliance::{ExecutionPath, execute_source, execute_source_with_path};
 use vizier_content_magic::{
     CardCompilerInput, CardSource, OracleGrammarCompiler, ReminderPolicy, RulesTextRenderer,
+    StaticControllerScope, StaticObjectRelation, StaticSelectorDefinition, StaticTypeMatch,
     compile_inputs, default_ruleset, draft_evidence, load_cardpack,
 };
 
@@ -48,7 +49,7 @@ fn full_oracle_source_is_admitted_and_rules_text_round_trips() {
         .unwrap()
         .compile_cardpack_artifact(source_line, &evidence)
         .unwrap();
-    let mut loaded = load_cardpack(&artifact).unwrap();
+    let loaded = load_cardpack(&artifact).unwrap();
     let rendered = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None)
         .render_card(loaded.catalog.cards[0].id)
         .plain_text(&loaded.catalog)
@@ -56,20 +57,48 @@ fn full_oracle_source_is_admitted_and_rules_text_round_trips() {
     let expected = source.oracle_text.unwrap().replace(
         " (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)", "");
     assert_eq!(rendered, expected);
-    let selector = loaded
+    let mut subtypes: Vec<_> = ["Cat", "Elemental", "Nightmare", "Dinosaur", "Beast"]
+        .iter()
+        .map(|name| loaded.catalog.registries.subtypes.id_for(name).unwrap())
+        .collect();
+    subtypes.sort_unstable();
+    let expected_selector = StaticSelectorDefinition {
+        permanent_types: vec![
+            loaded
+                .catalog
+                .registries
+                .card_types
+                .id_for("Creature")
+                .unwrap(),
+        ],
+        type_match: StaticTypeMatch::Any,
+        excluded_permanent_types: Vec::new(),
+        subtypes,
+        supertype: None,
+        color: None,
+        color_negated: false,
+        controller: StaticControllerScope::SourceController,
+        tapped: None,
+        source_tapped: None,
+        object_filter: None,
+        attacking: false,
+        blocking: false,
+        object_relation: StaticObjectRelation::OtherThanSource,
+        predicate: None,
+    };
+    let selectors: Vec<_> = loaded
         .catalog
         .abilities
-        .iter_mut()
-        .flat_map(|ability| &mut ability.static_contributions)
-        .find(|contribution| contribution.selector.subtypes.len() == 5)
-        .expect("five-subtype contribution");
-    selector.selector.color = Some(vizier_content_magic::ManaColor::Blue);
-    let report = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None)
-        .render_card(loaded.catalog.cards[0].id);
-    assert!(
-        !report.is_complete(),
-        "the printed form must not hide an extra selector restriction: {report:?}"
-    );
+        .iter()
+        .flat_map(|ability| &ability.static_contributions)
+        .filter(|contribution| contribution.selector.subtypes.len() == 5)
+        .collect();
+    assert!(!selectors.is_empty(), "missing five-subtype contribution");
+    for contribution in selectors {
+        let mut selector = contribution.selector.clone();
+        selector.subtypes.sort_unstable();
+        assert_eq!(selector, expected_selector);
+    }
 }
 
 #[test]

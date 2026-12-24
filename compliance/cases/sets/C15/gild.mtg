@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C15.gild";
+case = "Gild exiles an opposing creature and gives its caster a Gold token that is sacrificed for red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Gild"];
+covers = ["111.10c", "605.1a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a5530fac-0bae-451d-921d-0dd4865ec91d" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $created_token_1 ability printed 1 producing red;
+  A cast $bolt targeting B;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOK.deathmask-nezumi";
+case = "With seven cards in hand the Nezumi hits for four, and with six after a land play it is a 2/2 again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Deathmask Nezumi"];
+covers = ["611.3a", "611.3b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "fede7174-261c-4724-b6b0-f2a71f8ff53f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h1 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h2 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h3 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h4 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h5 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h6 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h7 { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A play $h1;
+}

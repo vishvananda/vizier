@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.KTK.raiders-spoils";
+case = "Your creatures get plus one power, and each Warrior that hits a player lets you pay one life to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Raiders' Spoils"];
+covers = ["613.4c", "510.3a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "45fd14b9-d66a-452d-add4-36f512fff9c2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $top; }
+}
+
+actions {
+  A attack [$w1, $w2, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

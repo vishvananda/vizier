@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entry_changes.no_abilities";
+case = "A creature that enters with no abilities has no entry ability to trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-changes"];
+covers = ["205.1b", "603.6a", "611.2e", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "39e32fdf-93bf-4390-8275-0d7d10ad7360" as $xu { owner = A; controller = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $visionary { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = library; }
+}
+
+actions {
+  A activate $xu ability printed 1 targeting $visionary;
+  A pass priority;
+  B pass priority;
+}

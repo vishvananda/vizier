@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.object_sets.discarded_card_types";
+case = "Occult Epiphany counts the card types of the cards it discarded only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-sets", "persistence:object-sets-discarded-card-types"];
+covers = ["205.2a", "608.2h", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6df1c314-b97b-4bbc-8b7e-a07785347a49" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1;
+  }
+}
+
+actions {
+  A cast $spell choosing { variable x = 2; };
+  checkpoint;
+  A choose for $spell choice 0 = $arbor;
+  A choose for $spell choice 0 = $divination;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.timed_sets.cant_phase_out_lasts_through_the_untap_step";
+case = "A phasing creature that cannot phase out stays through the next untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["101.2", "502.1", "702.26a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "711cd80d-c58d-4c2a-87db-d2e4c75f60d3" as $familiar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $familiar ability printed 3 hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

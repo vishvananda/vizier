@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BRO.aeronaut-cavalry";
+case = "Aeronaut Cavalry puts one counter on another Soldier of its controller when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Aeronaut Cavalry"];
+covers = ["603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "153292f9-e0d1-43a7-a083-275c49d0554a" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $cadet;
+  A pass priority;
+  B pass priority;
+}

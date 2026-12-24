@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.endless-cockroaches";
+case = "Endless Cockroaches that another player controls dies and returns to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Endless Cockroaches"];
+covers = ["603.6c", "400.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "9f31dbb1-c350-46f8-bd1d-9f23a073d2f1" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+}

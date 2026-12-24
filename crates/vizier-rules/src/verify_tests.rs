@@ -1004,7 +1004,7 @@ fn core_action_tags_and_contracts_are_complete() {
     );
     assert_eq!(
         ActionKind::LoseGame.contract().allowed_program_kinds,
-        &[ProgramKind::TriggerResolution]
+        &[ProgramKind::Resolution, ProgramKind::TriggerResolution]
     );
 }
 #[test]
@@ -1401,12 +1401,8 @@ fn rule_level_actions_verify_exact_operands_and_scope() {
             Operation::Return,
         ],
     };
-    assert_eq!(
-        verify(&loss, &NativeRegistry::default())
-            .expect_err("direct loss is trigger-resolution only")
-            .kind,
-        VerificationErrorKind::ActionProgramKindMismatch
-    );
+    // An activated ability or a chosen mode can make a player lose.
+    verify(&loss, &NativeRegistry::default()).expect("a resolution can make a player lose");
 }
 
 #[test]
@@ -1632,3 +1628,66 @@ fn semantic_operands_verify_types_and_scope() {
 
 #[path = "verify_action_contract_tests.rs"]
 mod action_contract_tests;
+
+#[test]
+fn counter_receipts_are_integer_results_of_individual_resolution_steps() {
+    let target = Register::new(0, ValueType::Target);
+    let kind = Register::new(1, ValueType::Int);
+    let delta = Register::new(2, ValueType::Int);
+    let flag = Register::new(3, ValueType::Bool);
+    let out = Register::new(4, ValueType::Int);
+    let propose = |out| Operation::ProposeEventWithResult {
+        kind: ProposalKind::CounterChange,
+        out,
+        inputs: vec![target, kind, delta],
+    };
+    let registry = NativeRegistry::default();
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::Resolution,
+        parameters: vec![target, kind, delta, flag],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::from([Capability::CounterChangeProposal]),
+        operations: vec![propose(out), Operation::Return],
+    };
+    let work = crate::work_price::PROPOSAL_WITH_RESULT;
+    assert_eq!(
+        crate::work_price::operation(&registry, &program.operations[0]),
+        Ok(work)
+    );
+    for kind in [ProgramKind::Resolution, ProgramKind::TriggerResolution] {
+        program.kind = kind;
+        assert_eq!(
+            verify(&program, &registry).unwrap().worst_case_work,
+            work + crate::work_price::TERMINATOR
+        );
+    }
+    program.kind = ProgramKind::ActivatedCost;
+    assert_eq!(
+        verify(&program, &registry).unwrap_err().kind,
+        VerificationErrorKind::ProposalNotAllowed
+    );
+    program.kind = ProgramKind::Resolution;
+    program.operations[0] = propose(Register::new(out.index, ValueType::DamageResult));
+    assert_eq!(
+        verify(&program, &registry).unwrap_err().kind,
+        VerificationErrorKind::OutputTypeMismatch
+    );
+    program.operations[0] = propose(delta);
+    assert!(verify(&program, &registry).is_err());
+    program.operations[0] = Operation::If {
+        condition: flag,
+        then_operations: vec![propose(out)],
+        else_operations: Vec::new(),
+    };
+    verify(&program, &registry).expect("a receipt in a branch is its own step");
+    program.operations[0] = Operation::Simultaneous {
+        maximum: 1,
+        operations: vec![propose(out)],
+    };
+    assert_eq!(
+        verify(&program, &registry).unwrap_err().kind,
+        VerificationErrorKind::InvalidSimultaneousOperation
+    );
+}

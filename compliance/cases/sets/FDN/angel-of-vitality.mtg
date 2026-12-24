@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.angel-of-vitality";
+case = "Angel of Vitality adds one to a life gain and at exactly 25 life is a flying 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Angel of Vitality"];
+covers = ["614.1a", "611.3a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 19; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "635fe908-6f58-4c9e-ac55-0775a7c6f278" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $blessing;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

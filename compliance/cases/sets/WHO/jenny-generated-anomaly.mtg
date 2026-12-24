@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WHO.jenny-generated-anomaly";
+case = "Jenny deals combat damage twice with double strike and explores a nonland card and then a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Jenny, Generated Anomaly"];
+covers = ["702.4b", "701.44a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbddb6a4-f817-4f3d-bf75-63a98e71954b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$top];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

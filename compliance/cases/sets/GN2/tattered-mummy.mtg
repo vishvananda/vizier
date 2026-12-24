@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GN2.tattered-mummy";
+case = "Tattered Mummy dies and each of two opponents loses two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GN2", "Tattered Mummy"];
+covers = ["603.6c", "119.3", "102.2", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player B { life = 20; }
+  player C { life = 20; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = { red: 1 };
+  mana C = {};
+  card oracle "066e7379-d439-41cb-a8c9-60964040b110" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

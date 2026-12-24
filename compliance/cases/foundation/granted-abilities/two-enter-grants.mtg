@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.granted_abilities.two_enter_grants";
+case = "A creature that enters with two instances of one enters trigger triggers twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "zone-change", "persistence:granted-abilities-two-enter-grants"];
+covers = ["113.2c", "603.2", "603.3b", "603.6a", "613.1f"];
+
+state {
+  card oracle "3a68915d-3e8b-4ede-bdd9-6c138ca63220" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "3a68915d-3e8b-4ede-bdd9-6c138ca63220" as $second { owner = A; zone = hand; }
+  mana A = { white: 4 };
+}
+
+actions {
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

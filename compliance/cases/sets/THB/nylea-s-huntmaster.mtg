@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.THB.nylea-s-huntmaster";
+case = "Nylea's Huntmaster takes only a creature of its controller and gives it +4/+0 for that player's devotion to green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Nylea's Huntmaster"];
+covers = ["603.6a", "700.5", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ce273f2-a865-4934-afd4-cf6d5c4f1a4f" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $bwurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

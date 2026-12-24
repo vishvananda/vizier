@@ -49,6 +49,7 @@ impl MagicEngine {
             .map_err(|_| EngineFault::EffectIdentity)?;
         let turn = self.active_flow().turn.clone();
         let mut plan = SpellResolutionPlan {
+            reveal_grants: Vec::new(),
             mutations: Vec::new(),
             after: Vec::new(),
             before_requests: Vec::new(),
@@ -62,6 +63,7 @@ impl MagicEngine {
             source_assignments: Vec::new(),
             fight_after_modifier: None,
             effect_ids: effect_ids.into_iter(),
+            arrivals: Vec::new(),
             turn_before: turn.clone(),
             turn_after: turn,
         };
@@ -114,6 +116,8 @@ impl MagicEngine {
             after.push(stop_resolving(self, spell_object));
         }
         Ok(BoundaryPlan {
+            lifelink: None,
+            reveal_grants: plan.reveal_grants,
             payment_prefix: Vec::new(),
             before,
             before_zone_change_batches: prelude.zone_change_batches,

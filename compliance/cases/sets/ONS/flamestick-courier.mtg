@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONS.flamestick-courier";
+case = "A Goblin cast this turn gets haste and +2/+2, attacks, and keeps the bonus in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Flamestick Courier"];
+covers = ["502.3", "602.2b", "611.2b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ea56ca6e-721d-43c7-9a30-4be7c85c67d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $gob;
+  A activate $card ability printed 2 targeting $gob;
+  A attack [$gob] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = tap;
+}

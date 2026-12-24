@@ -20,6 +20,8 @@ pub(super) struct TapObservation<'a> {
     pub(super) before: &'a PermanentState,
     pub(super) after: &'a PermanentState,
     pub(super) caused_by: EventSeq,
+    /// The change is part of a declaration of attackers.
+    pub(super) declaration: bool,
 }
 
 #[cfg(test)]
@@ -93,6 +95,9 @@ pub(super) fn collect_in_flow_with_removals(
     } else {
         vizier_content_magic::TriggerEventKind::BecomesUntapped
     };
+    // Rule 508.1f taps a creature in the change that declares it.
+    let declared_attacker = observation.declaration
+        && observation.after.last_declared_attacker_turn == Some(query.active_flow().turn.turn);
     let tapped = observation.object;
     let tapped_current = query
         .current_characteristics_shared(tapped)
@@ -103,7 +108,7 @@ pub(super) fn collect_in_flow_with_removals(
     let battlefield = query
         .optional_location(ZoneKind::Battlefield, None)
         .ok_or(EngineFault::ZoneTriggerRegion)?;
-    for source in query.objects_in(battlefield) {
+    for source in query.battlefield_ability_sources(battlefield) {
         let Some(object) = query.object(*source) else {
             continue;
         };
@@ -136,6 +141,9 @@ pub(super) fn collect_in_flow_with_removals(
             {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
+            if declared_attacker && excludes_declaration(trigger) {
+                continue;
+            }
             if !super::trigger_condition::boundary_holds(
                 query,
                 &ObjectReference::Live(*source),
@@ -152,53 +160,67 @@ pub(super) fn collect_in_flow_with_removals(
                     predicate,
                 )
             });
-            let matches = match (trigger.controller_scope, trigger.subject, filter.as_deref()) {
-                (TriggerControllerScope::SourceController, TriggerSubject::Source, None) => {
-                    *source == tapped
-                }
-                (
-                    TriggerControllerScope::Any,
-                    TriggerSubject::AttachedObject | TriggerSubject::DamageRecipientAttachedObject,
-                    None,
-                ) => {
-                    ability.traits.contains(&AbilityTrait::UsesAttachedObject)
-                        && query.attached_object(*source) == Some(tapped)
-                }
-                (
-                    TriggerControllerScope::Any,
-                    TriggerSubject::AttachedObject | TriggerSubject::DamageRecipientAttachedObject,
-                    Some(predicate),
-                ) => {
-                    ability.traits.contains(&AbilityTrait::UsesAttachedObject)
-                        && query.attached_object(*source) == Some(tapped)
-                        && permanent_filter_matches(predicate, &tapped_current)
+            let watcher =
+                super::described_subjects::Watcher::of(query, *source, controller, ability);
+            let matches = if let Some(watcher) = &watcher {
+                watcher.describes(tapped)
+            } else {
+                match (trigger.controller_scope, trigger.subject, filter.as_deref()) {
+                    (TriggerControllerScope::SourceController, TriggerSubject::Source, None) => {
+                        *source == tapped
+                    }
+                    (
+                        TriggerControllerScope::Any,
+                        TriggerSubject::AttachedObject
+                        | TriggerSubject::DamageRecipientAttachedObject,
+                        None,
+                    ) => {
+                        ability.traits.contains(&AbilityTrait::UsesAttachedObject)
+                            && query.attached_object(*source) == Some(tapped)
+                    }
+                    (
+                        TriggerControllerScope::Any,
+                        TriggerSubject::AttachedObject
+                        | TriggerSubject::DamageRecipientAttachedObject,
+                        Some(predicate),
+                    ) => {
+                        ability.traits.contains(&AbilityTrait::UsesAttachedObject)
+                            && query.attached_object(*source) == Some(tapped)
+                            && permanent_filter_matches(predicate, &tapped_current)
+                                .ok_or(EngineFault::TriggerConditionProgramUnhandled)?
+                    }
+                    (TriggerControllerScope::Any, TriggerSubject::Any, None) => true,
+                    (TriggerControllerScope::Any, TriggerSubject::Any, Some(predicate)) => {
+                        permanent_filter_matches(predicate, &tapped_current)
                             .ok_or(EngineFault::TriggerConditionProgramUnhandled)?
+                    }
+                    (
+                        TriggerControllerScope::OpponentOfSourceController,
+                        TriggerSubject::Any,
+                        Some(predicate),
+                    ) => {
+                        query.players_are_opponents(controller, tapped_controller)
+                            && permanent_filter_matches(predicate, &tapped_current)
+                                .ok_or(EngineFault::TriggerConditionProgramUnhandled)?
+                    }
+                    _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
                 }
-                (TriggerControllerScope::Any, TriggerSubject::Any, None) => true,
-                (TriggerControllerScope::Any, TriggerSubject::Any, Some(predicate)) => {
-                    permanent_filter_matches(predicate, &tapped_current)
-                        .ok_or(EngineFault::TriggerConditionProgramUnhandled)?
-                }
-                (
-                    TriggerControllerScope::OpponentOfSourceController,
-                    TriggerSubject::Any,
-                    Some(predicate),
-                ) => {
-                    query.players_are_opponents(controller, tapped_controller)
-                        && permanent_filter_matches(predicate, &tapped_current)
-                            .ok_or(EngineFault::TriggerConditionProgramUnhandled)?
-                }
-                _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
             };
             if !matches {
                 continue;
             }
-            let captured_player = match trigger.controller_scope {
-                TriggerControllerScope::Any => tapped_controller,
-                TriggerControllerScope::OpponentOfSourceController
-                | TriggerControllerScope::SourceController => controller,
-                TriggerControllerScope::AttachedController
-                | TriggerControllerScope::ChosenPlayer => unreachable!("validated shape"),
+            // A described subject supplies no event player. An unbound
+            // "you" reads this value.
+            let captured_player = if watcher.is_some() {
+                controller
+            } else {
+                match trigger.controller_scope {
+                    TriggerControllerScope::Any => tapped_controller,
+                    TriggerControllerScope::OpponentOfSourceController
+                    | TriggerControllerScope::SourceController => controller,
+                    TriggerControllerScope::AttachedController
+                    | TriggerControllerScope::ChosenPlayer => unreachable!("validated shape"),
+                }
             };
             let mut captured = vec![TypedValue::Player(captured_player)];
             let captures_subject = ability
@@ -220,18 +242,96 @@ pub(super) fn collect_in_flow_with_removals(
             {
                 captured.push(TypedValue::Object(ObjectReference::Live(tapped)));
             }
-            let count = limit::admit(query, *source, ability, removals)?;
-            for _ in 0..count {
-                output.push(ObservedTrigger {
-                    address: query.address(),
-                    ability: ability.clone(),
-                    source: ObjectReference::Live(*source),
-                    controller,
-                    caused_by: observation.caused_by,
-                    captured: captured.clone(),
-                });
+            let candidate = ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: ObjectReference::Live(*source),
+                controller,
+                caused_by: observation.caused_by,
+                captured,
+            };
+            // Only a trigger whose event condition holds spends a use limit
+            // (rule 603.2h).
+            if limit::uses_limit(ability)
+                && !super::trigger_condition::event::holds_in(query, &candidate)?
+            {
+                continue;
+            }
+            for _ in 0..limit::admit(query, *source, ability, removals)? {
+                output.push(candidate.clone());
             }
         }
+    }
+    collect_created(
+        query,
+        (event, tapped, tapped_controller),
+        declared_attacker,
+        observation,
+        output,
+    )
+}
+
+fn excludes_declaration(trigger: &vizier_content_magic::TriggerDefinition) -> bool {
+    trigger.observation_condition
+        == Some(vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker)
+}
+
+/// The created abilities that observe this tap or untap (rule 603.7). A
+/// described subject supplies no event player.
+fn collect_created(
+    query: RulesQuery<'_>,
+    (event, tapped, tapped_controller): (
+        vizier_content_magic::TriggerEventKind,
+        ObjectId,
+        vizier_core::PlayerId,
+    ),
+    declared_attacker: bool,
+    observation: &TapObservation<'_>,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    for created in super::created_watchers::watching(query, event)? {
+        let trigger = created
+            .ability
+            .trigger
+            .as_ref()
+            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        if declared_attacker && excludes_declaration(trigger) {
+            continue;
+        }
+        let described = super::described_subjects::Watcher::of_created(query, &created);
+        let player = if let Some(watcher) = &described {
+            if !watcher.describes(tapped) {
+                continue;
+            }
+            created.controller
+        } else if trigger.subject == TriggerSubject::Any && trigger.object_filter.is_none() {
+            tapped_controller
+        } else {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        };
+        let mut captured = vec![TypedValue::Player(player)];
+        if created
+            .ability
+            .programs
+            .resolution
+            .and_then(|program| query.pack.catalog().program(program))
+            .is_some_and(|program| {
+                program
+                    .parameters
+                    .iter()
+                    .any(|parameter| parameter.value_type == ValueType::Object)
+            })
+        {
+            captured.push(TypedValue::Object(ObjectReference::Live(tapped)));
+        }
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: created.ability.clone(),
+            source: created.source.clone(),
+            controller: created.controller,
+            caused_by: observation.caused_by,
+            captured,
+        });
     }
     Ok(())
 }

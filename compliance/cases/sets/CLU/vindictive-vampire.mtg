@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLU.vindictive-vampire";
+case = "Vindictive Vampire drains for your other creature that dies, not for an opposing creature and not for its own death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Vindictive Vampire"];
+covers = ["603.6c", "603.10a", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "11ad664e-36d3-4d5b-8a87-59ea715877e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $own;
+  A cast $m2 targeting $theirs;
+  A cast $m3 targeting $card;
+}

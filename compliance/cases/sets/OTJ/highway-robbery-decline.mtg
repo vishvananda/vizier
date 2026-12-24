@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTJ.highway-robbery-decline";
+case = "Highway Robbery draws nothing when its controller declines to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Highway Robbery"];
+covers = ["608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "df020a47-1784-479b-9882-be77b7f30950" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $keep { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

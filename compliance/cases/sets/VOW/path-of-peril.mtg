@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.path-of-peril";
+case = "Path of Peril destroys only the creatures with mana value two or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Path of Peril"];
+covers = ["701.8a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d41987b0-2ea0-4cc7-8608-70c486db76eb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ECL.stratosoarer";
+case = "Landcycling finds a basic land, and the enters trigger gives the Bears flying, so a blocker of only fliers blocks them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Stratosoarer"];
+covers = ["702.29e", "603.3d", "702.9a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "36ab41b7-bcfb-4618-bbfb-70d608dba15a" as $cyc { owner = A; zone = hand; }
+  card oracle "36ab41b7-bcfb-4618-bbfb-70d608dba15a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; }
+}
+
+actions {
+  A activate $cyc ability printed 3;
+  A choose for $cyc choice 0 = $plains;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $bear];
+}

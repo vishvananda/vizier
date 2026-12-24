@@ -1,7 +1,110 @@
-use vizier_rules::OperationIr as Operation;
+use vizier_rules::{
+    DamageChange, DamageCounters, DamageMatch, DamageParty, DamageRule, DamageSourceKind,
+    OperationIr as Operation, PreventedDamage, ProtectedPlayers, Register,
+};
 // Stable typed rule metadata and scalar-object collection construction.
 
 use super::{CodecError, Decoder, Encoder, decode_register, encode_register, unknown};
+use crate::encode_vec;
+use crate::program_predicate::{decode_predicate, encode_predicate};
+use crate::program_values::encode_registers;
+
+pub(crate) fn encode_damage_rule<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    rule: &DamageRule<Register>,
+) -> Result<(), E> {
+    let (change, value) = rule.change.tags();
+    // The high bit of the change tag says that counters follow the events.
+    encoder.u8(change | if rule.counters.is_some() { 0x80 } else { 0 });
+    encoder.u32(value);
+    encode_vec(encoder, &rule.events, |encoder, event| {
+        encoder.i64(event.damage.tag());
+        encoder.u8(event.source_kind.tag());
+        encode_damage_party(encoder, &event.source)?;
+        encoder.i64(event.players.tag());
+        encoder.option(event.objects.as_ref(), encode_damage_party)
+    })?;
+    if let Some(counters) = rule.counters {
+        let (kind, remove, form, count) = counters.tags();
+        encoder.i64(kind);
+        encoder.u8(remove);
+        encoder.u8(form);
+        encoder.u32(count);
+    }
+    Ok(())
+}
+
+fn encode_damage_party<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    party: &DamageParty<Register>,
+) -> Result<(), E> {
+    match party {
+        DamageParty::Any => encoder.u8(0),
+        DamageParty::Host => encoder.u8(1),
+        DamageParty::Described { predicate, inputs } => {
+            encoder.u8(2);
+            encode_predicate(encoder, predicate)?;
+            encode_registers(encoder, inputs)?;
+        }
+    }
+    Ok(())
+}
+
+fn decode_damage_rule<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<DamageRule<Register>, E> {
+    let tag = decoder.u8()?;
+    let (tag, counted) = (tag & 0x7f, tag & 0x80 != 0);
+    let change = DamageChange::from_tags(tag, decoder.u32()?)
+        .ok_or_else(|| unknown::<E>("damage_change", tag))?;
+    let events = decoder.vec(|decoder| {
+        let damage = PreventedDamage::from_tag(decoder.i64()?)
+            .ok_or_else(|| unknown::<E>("damage_kind", u8::MAX))?;
+        let tag = decoder.u8()?;
+        let source_kind = DamageSourceKind::from_tag(tag)
+            .ok_or_else(|| unknown::<E>("damage_source_kind", tag))?;
+        let source = decode_damage_party(decoder)?;
+        let players = ProtectedPlayers::from_tag(decoder.i64()?)
+            .ok_or_else(|| unknown::<E>("damage_players", u8::MAX))?;
+        Ok(DamageMatch {
+            damage,
+            source_kind,
+            source,
+            players,
+            objects: decoder.option(decode_damage_party)?,
+        })
+    })?;
+    let counters = if counted {
+        let kind = decoder.i64()?;
+        let remove = decoder.u8()?;
+        let form = decoder.u8()?;
+        Some(
+            DamageCounters::from_tags(kind, remove, form, decoder.u32()?)
+                .ok_or_else(|| unknown::<E>("damage_counters", form))?,
+        )
+    } else {
+        None
+    };
+    Ok(DamageRule {
+        events,
+        change,
+        counters,
+    })
+}
+
+fn decode_damage_party<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<DamageParty<Register>, E> {
+    Ok(match decoder.u8()? {
+        0 => DamageParty::Any,
+        1 => DamageParty::Host,
+        2 => DamageParty::Described {
+            predicate: decode_predicate(decoder)?,
+            inputs: decoder.vec(decode_register)?,
+        },
+        tag => return Err(unknown("damage_party", tag)),
+    })
+}
 
 pub(crate) fn encode<Q, A, C, E: From<CodecError>>(
     encoder: &mut Encoder<E>,
@@ -61,6 +164,15 @@ pub(crate) fn decode<Q, A, C, E: From<CodecError>>(
                 vizier_rules::CombatMembershipKind::from_tag(tag)
                     .ok_or_else(|| unknown("combat_membership", tag))?
             },
+        },
+        51 => Operation::EmitGraveyardExile {
+            predicate: decoder.option(crate::program_predicate::decode_predicate)?,
+            inputs: decoder.vec(crate::program_values::decode_register)?,
+            cards_only: decoder.bool()?,
+            from_battlefield: decoder.bool()?,
+        },
+        49 => Operation::EmitDamageRule {
+            rule: Box::new(decode_damage_rule(decoder)?),
         },
         39 => Operation::AsObjectSet {
             out: decode_register(decoder)?,

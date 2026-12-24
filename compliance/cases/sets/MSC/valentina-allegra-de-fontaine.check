@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$card.subtypes = ["Human", "Spy", "Villain"];
+$villain.subtypes = ["Human", "Mercenary", "Villain", "Hero"];
+$theirs.subtypes = ["Human", "Mercenary", "Villain"];
+$villain.counter["+1/+1"] = 1;
+$villain.power = 3;
+$villain.toughness = 2;
+$drawn.zone = A.graveyard;
+$undrawn.zone = A.library;
+A.cards_drawn = 1;
+stack.objects = [];

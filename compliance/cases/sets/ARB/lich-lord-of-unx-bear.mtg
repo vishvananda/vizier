@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ARB.lich-lord-of-unx-bear";
+case = "A creature that is no Zombie is not counted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Lich Lord of Unx"];
+covers = ["608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2 };
+  mana B = {};
+  card oracle "6643fc8e-548e-48db-9f67-ffbca9e57016" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

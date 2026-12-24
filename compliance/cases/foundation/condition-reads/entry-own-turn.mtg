@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.condition_reads.entry_own_turn";
+case = "A permanent spell reads whose turn it is as it enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "condition-reads"];
+covers = ["614.1c", "614.12"];
+
+state {
+  mana A = { blue: 6 };
+  card oracle "adca3929-4ecc-45bc-932e-604bcc32550a" as $whale { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $whale choosing { mode_group 1 = [mode 1]; };
+}

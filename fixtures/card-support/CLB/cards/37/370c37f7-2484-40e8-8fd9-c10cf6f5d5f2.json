@@ -5,8 +5,15 @@
   "collector_numbers": [
     "319"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.CLB.manifold-key",
+    "set.CLB.manifold-key-other",
+    "set.CLB.manifold-key-self"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.player_rules.defender_while_condition";
+case = "Ogre Jailbreaker attacks while its controller has a Gate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "persistence:player-rules-defender-while-condition"];
+covers = ["609.4", "702.3b", "611.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "08d27af8-7178-4694-8621-fabac54c8f0a" as $ogre { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "e8705df9-6439-4930-91b6-229f818559af" as $gate { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$ogre] at B hold;
+  checkpoint;
+  B block [];
+}

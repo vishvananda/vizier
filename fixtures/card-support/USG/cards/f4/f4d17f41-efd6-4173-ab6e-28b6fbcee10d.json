@@ -5,8 +5,14 @@
   "collector_numbers": [
     "226"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.combat_pair_regeneration_restriction",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.USG.viashino-weaponsmith",
+    "set.USG.viashino-weaponsmith-ends"
+  ]
 }

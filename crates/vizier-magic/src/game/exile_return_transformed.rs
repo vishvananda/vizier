@@ -1,13 +1,17 @@
-//! Exile and return uses the successor of the committed exile, never a stale ID.
+//! Transformed returns. Exile and return uses the successor of the committed
+//! exile, never a stale ID. A graveyard return moves only the named card.
 use super::command::{ConditionalZoneMoveFollowup, ConditionalZoneMovePlan};
 use super::{EngineFault, query::RulesQuery};
-use crate::state::{CardSubstrate, ObjectRole, TargetRef, ZoneChangeRequest, ZoneKind};
+use crate::state::{
+    CardSubstrate, ObjectLocation, ObjectRole, TargetRef, ZoneChangeRequest, ZoneKind,
+};
 use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn plan(
     query: RulesQuery<'_>,
     target: &TargetRef,
     controller: PlayerId,
+    under_owner: bool,
 ) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
     let TargetRef::Object(source) = target else {
         return Ok(None);
@@ -17,6 +21,14 @@ pub(super) fn plan(
     ) {
         return Ok(None);
     }
+    let returning_controller = if under_owner {
+        let Some(owner) = query.owner(*source) else {
+            return Ok(None);
+        };
+        owner
+    } else {
+        controller
+    };
     let Some(request) = super::zone_move::plan(
         query,
         target,
@@ -28,8 +40,34 @@ pub(super) fn plan(
     };
     Ok(Some(ConditionalZoneMovePlan::Single {
         request,
-        then: vec![ConditionalZoneMoveFollowup::ReturnTransformed { controller }],
+        then: vec![ConditionalZoneMoveFollowup::ReturnTransformed {
+            controller: returning_controller,
+        }],
     }))
+}
+
+/// The card moves only while it is still in its owner's graveyard (400.7).
+pub(super) fn plan_from_graveyard(
+    query: RulesQuery<'_>,
+    target: &TargetRef,
+    controller: PlayerId,
+    tapped: bool,
+) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
+    let TargetRef::Object(card) = target else {
+        return Ok(None);
+    };
+    let Some(owner) = query.owner(*card) else {
+        return Ok(None);
+    };
+    let graveyard = query.location(ZoneKind::Graveyard, Some(owner));
+    Ok(
+        transformed_entry_request(query, *card, graveyard, controller, tapped)?.map(|request| {
+            ConditionalZoneMovePlan::Single {
+                request,
+                then: Vec::new(),
+            }
+        }),
+    )
 }
 
 pub(super) fn return_request(
@@ -37,10 +75,23 @@ pub(super) fn return_request(
     object: ObjectId,
     controller: PlayerId,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let exile = query.location(ZoneKind::Exile, None);
+    transformed_entry_request(query, object, exile, controller, false)
+}
+
+/// A card without a permanent back face stays where it is (712.14a and
+/// 712.14b). Tokens and copies have no back face to show.
+fn transformed_entry_request(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    origin: ObjectLocation,
+    controller: PlayerId,
+    tapped: bool,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
     let Some(state) = query.object(object) else {
         return Ok(None);
     };
-    if state.location != query.location(ZoneKind::Exile, None) {
+    if state.location != origin {
         return Ok(None);
     }
     let Some(card) = state.representation.card_like() else {
@@ -61,11 +112,15 @@ pub(super) fn return_request(
     let [_, back] = definition.faces.as_slice() else {
         return Ok(None);
     };
+    if !query.pack.is_permanent_face(*back) {
+        return Ok(None);
+    }
     super::zone_move::plan_with_face(
         query,
         &TargetRef::Object(object),
         query.location(ZoneKind::Battlefield, None),
         controller,
         *back,
+        tapped,
     )
 }

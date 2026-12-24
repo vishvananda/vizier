@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.draw_discard.target_new";
+case = "The targeted opponent discards the card they just drew";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "draw-discard"];
+covers = ["608.2c", "121.2", "701.9a"];
+
+state {
+  card oracle "412294bf-a25f-47c2-8043-12eb3e142b9e" as $looter { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  A activate $looter ability printed 1 targeting B;
+  B choose for $looter choice 0 = $drawn;
+}

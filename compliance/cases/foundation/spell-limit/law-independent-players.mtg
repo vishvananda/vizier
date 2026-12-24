@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.spell_limit.law_independent_players";
+case = "Each player can cast one spell in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2e", "601.2i", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53e88e64-6f82-4154-a66e-6aeb0154b368" as $law { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b { owner = B; zone = hand; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $a targeting B hold;
+  A pass priority;
+  B cast $b targeting A hold;
+  B pass priority;
+  A pass priority;
+  A pass priority; B pass priority;
+}

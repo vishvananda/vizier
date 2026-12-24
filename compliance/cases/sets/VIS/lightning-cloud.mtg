@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.VIS.lightning-cloud";
+case = "A red spell of any player lets the controller pay red to deal one damage to any target, and declining deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Lightning Cloud"];
+covers = ["603.2", "603.3d", "118.12", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "4a574140-0657-4f49-b497-331447f17b29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 hold targeting $big;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 hold targeting $big;
+  A choose for $card choice 0 = $big;
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

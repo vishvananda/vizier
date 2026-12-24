@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.wall-of-putrid-flesh-attacks";
+case = "Another creature can attack in the same state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Wall of Putrid Flesh"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e31d4be7-cd24-4287-b8ca-66f8612731a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A attack [$bear] at B;
+}

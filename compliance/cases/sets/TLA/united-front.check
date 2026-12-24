@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Ally"];
+$created_token_1.counter["+1/+1"] = 1;
+$created_token_2.counter["+1/+1"] = 1;
+$mine.counter["+1/+1"] = 1;
+$theirs.counter["+1/+1"] = absent;
+battlefield.objects = [$mine, $theirs, $created_token_1, $created_token_2];

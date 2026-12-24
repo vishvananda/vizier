@@ -1,82 +1,11 @@
 use vizier_rules::Program;
 
 use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, PermanentType, SourceTapCondition, TargetChooser,
-    TargetSpec, TargetSpecPredicate, TriggerControllerScope, TriggerEventKind, TriggerSpec,
+    EffectRecipient, EffectSpec, PermanentType, TargetSpecPredicate, TriggerEventKind,
     TriggerSubject, UnblockedDamageAmount,
 };
 
-type ParsedTrigger = (AbilityAst, &'static str, &'static str);
-
-pub(crate) fn source(amount: i64) -> ParsedTrigger {
-    ability(
-        TriggerSubject::Source,
-        UnblockedDamageAmount::Fixed(amount),
-        "trigger.source_unblocked_optional_damage_and_prevention",
-        "combat.unblocked_optional_damage_prevention",
-    )
-}
-
-pub(crate) fn attached(amount: i64) -> ParsedTrigger {
-    ability(
-        TriggerSubject::AttachedObject,
-        UnblockedDamageAmount::PowerPlus(amount),
-        "trigger.attached_unblocked_optional_power_damage_and_prevention",
-        "combat.attached_unblocked_optional_power_damage_prevention",
-    )
-}
-
-fn ability(
-    subject: TriggerSubject,
-    amount: UnblockedDamageAmount,
-    syntax: &'static str,
-    mechanic: &'static str,
-) -> ParsedTrigger {
-    let trigger = TriggerSpec {
-        event: TriggerEventKind::AttackerUnblocked,
-        additional_events: Vec::new(),
-        step: None,
-        source_tap_condition: SourceTapCondition::Any,
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        observation_condition: None,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: None,
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter: None,
-        controller_scope: TriggerControllerScope::Any,
-        exclude_source: false,
-        subject,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    };
-    (
-        crate::ability_spec::trigger_ast_with_targets(
-            trigger,
-            vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 1,
-                maximum: 1,
-                predicate: target_predicate(subject),
-                distinct: true,
-                chooser: TargetChooser::AbilityController,
-            }],
-            vec![EffectSpec::OptionalUnblockedDamage {
-                amount,
-                subject: if subject == TriggerSubject::AttachedObject {
-                    EffectRecipient::AttachedObject
-                } else {
-                    EffectRecipient::Source
-                },
-            }],
-        ),
-        syntax,
-        mechanic,
-    )
-}
-
-fn target_predicate(subject: TriggerSubject) -> TargetSpecPredicate {
+pub(crate) fn target_predicate(subject: TriggerSubject) -> TargetSpecPredicate {
     if subject != TriggerSubject::AttachedObject {
         return TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]);
     }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers.base_change_applies_after_the_definition";
+case = "A base power and toughness effect replaces the defined value and a later modifier adds to the new base";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "characteristic-defining-ability"];
+covers = ["613.4a", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0191a93a-f304-4c20-9af4-7cdea82c07cf" as $uurg { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = graveyard; }
+  card oracle "3e554ab4-8179-4d3e-84ba-9a67b51cff7f" as $diminish { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  mana A = { blue: 1, green: 1 };
+}
+
+actions {
+  A cast $diminish targeting $uurg;
+  A cast $growth targeting $uurg;
+}

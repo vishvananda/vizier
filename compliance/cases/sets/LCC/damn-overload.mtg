@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.damn-overload";
+case = "Damn with overload destroys every creature of both players despite a regeneration shield and leaves other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Damn"];
+covers = ["702.96a", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1, colorless: 2 };
+  card oracle "b01d61cc-9844-4191-86a0-f2db6d42d6e5" as $card { owner = A; zone = hand; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $mend { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mend targeting $bear;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

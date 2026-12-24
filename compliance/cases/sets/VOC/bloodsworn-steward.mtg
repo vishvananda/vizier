@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOC.bloodsworn-steward";
+case = "The Steward flies and gives only the commander creature of its controller two extra power and toughness and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Bloodsworn Steward"];
+covers = ["903.3", "613.4c", "702.10b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a5ec7ccd-d1fe-4ca6-b019-d4616c233771" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c0c39f80-cf12-482e-a7c4-757db85125b0" as $cmd { owner = A; zone = hand; commander = A; }
+  card oracle "c0c39f80-cf12-482e-a7c4-757db85125b0" as $bcmd { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A cast $cmd;
+  A attack [$card, $cmd] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $cmd];
+}

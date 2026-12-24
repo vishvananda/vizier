@@ -40,14 +40,43 @@ actions {}
     )
     .expect("compile Oracle input");
 
-    assert_eq!(
-        local.card.casting_restrictions,
-        oracle.card.casting_restrictions
+    // The local operation stores its window on the card; printed text lowers
+    // to a casting condition of the spell.
+    assert!(
+        local
+            .card
+            .casting_restrictions
+            .contains(&vizier_content_magic::CardCastingRestriction::BeforeCombatDamage)
     );
-    assert_eq!(local.abilities.len(), oracle.abilities.len());
-    for (local, oracle) in local.abilities.iter().zip(&oracle.abilities) {
-        assert_eq!(local.spec, oracle.spec);
+    let oracle_abilities = oracle
+        .abilities
+        .iter()
+        .filter(|ability| ability.mechanic_id != "casting.condition")
+        .collect::<Vec<_>>();
+    assert_eq!(oracle_abilities.len() + 1, oracle.abilities.len());
+    assert_eq!(local.abilities.len(), oracle_abilities.len());
+    for (local, oracle) in local.abilities.iter().zip(oracle_abilities) {
+        // Effect specs are compiler-side input to the legacy lowering; node
+        // lowering carries those effects in its programs instead. Compare the
+        // remaining spell contract as well as the complete executable programs.
+        let mut local_frame = local.spec.clone();
+        let mut oracle_frame = oracle.spec.clone();
+        local_frame.effects.clear();
+        oracle_frame.effects.clear();
+        local_frame.duration = None;
+        oracle_frame.duration = None;
+        assert_eq!(local_frame, oracle_frame);
         assert_eq!(local.program, oracle.program);
-        assert_eq!(local.continuous_programs, oracle.continuous_programs);
+        // The independent keyword and power modification apply in layers
+        // 6 and 7 respectively, regardless of their order in the sentence.
+        let mut remaining = oracle.continuous_programs.clone();
+        for program in &local.continuous_programs {
+            let index = remaining
+                .iter()
+                .position(|other| program == other)
+                .expect("same contribution");
+            remaining.swap_remove(index);
+        }
+        assert!(remaining.is_empty());
     }
 }

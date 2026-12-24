@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMC.sword-of-the-chosen";
+case = "Sword of the Chosen taps to give a legendary creature exactly two power and two toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Sword of the Chosen"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3c756eda-4fc1-4766-99be-32d8c9f35262" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $azusa;
+}

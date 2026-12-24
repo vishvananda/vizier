@@ -1,0 +1,550 @@
+//! The bodies and costs that an activated mana ability can have.
+use super::{
+    ActionKind, Lowered, Lowering, NodeActivation, NodeBody, NodeCapability, Operation, Program,
+    ProgramKind, ProposalKind, TYPE, ir,
+};
+
+/// What a mana ability may change or pay, and what only a mana ability may
+/// choose.
+pub(super) fn admit(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    mana_ability: bool,
+    counter_mana: bool,
+    activation: &NodeActivation,
+    body: &mut NodeBody,
+) -> Lowered<()> {
+    if mana_ability {
+        bind_player_first(&mut body.program);
+    }
+    if mana_ability
+        && body
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CounterChangeProposal)
+        && (activation.source_disposition != crate::ActivationSourceDisposition::None
+            || activation.source_counter_cost.is_some()
+            || activation
+                .zones
+                .as_deref()
+                .is_some_and(|zones| zones != [crate::AbilityZone::Battlefield]))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("mana source counter after source cost"),
+        ));
+    }
+    if mana_ability && let Some(reason) = unsupported_mana_cost(activation) {
+        return Err(lowering.refuse(TYPE, ability, NodeCapability::Engine(reason)));
+    }
+    // A loyalty or targeted ability may still restrict the fixed mana that
+    // its resolution adds (rule 106.6).
+    if !mana_ability
+        && !counter_mana
+        && (!body.mana_kinds.is_empty() || body.program.kind == ProgramKind::ActivatedCost)
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("mana choice outside a mana ability"),
+        ));
+    }
+    Ok(())
+}
+
+/// Immediate mana production has a narrower payment path than a
+/// stack activation. Keep its refusals together at the frame boundary.
+pub(super) fn unsupported_mana_cost(activation: &NodeActivation) -> Option<&'static str> {
+    use crate::{AdditionalCostExtension as Cost, AdditionalCostSpec as Spec};
+    let costs = &activation.additional_costs;
+    if costs
+        .iter()
+        .any(|cost| matches!(cost, Spec::Extension(Cost::Blight(_))))
+    {
+        return Some("blight mana ability");
+    }
+    // A mana ability is activated inside a payment, which announces no X.
+    if costs
+        .iter()
+        .any(|cost| matches!(cost, Spec::Extension(Cost::Counted { .. })))
+    {
+        return Some("a cost with a number that the payer fixes in a mana ability");
+    }
+    // A mana ability is activated inside a payment, which names no counters.
+    if costs
+        .iter()
+        .any(|cost| matches!(cost, Spec::Extension(Cost::RemoveAnyCounters { .. })))
+    {
+        return Some("a counter removal of a kind the payer chooses in a mana ability");
+    }
+    if activation.dynamic_mana_cost.is_some() {
+        return Some("dynamic payment on a mana ability");
+    }
+    if costs
+        .iter()
+        .any(|cost| matches!(cost, Spec::PutSourceCounters { .. }))
+        && !matches!(costs.as_slice(), [Spec::PutSourceCounters { .. }])
+    {
+        return Some("source counter placement mana ability");
+    }
+    if costs.contains(&Spec::Extension(Cost::DiscardHand)) {
+        return Some("discard hand mana ability");
+    }
+    if costs.contains(&Spec::Extension(Cost::TapAttachedPermanent)) {
+        return Some("tap attached permanent mana ability");
+    }
+    if costs.contains(&Spec::Extension(Cost::ExertSource))
+        && !matches!(costs.as_slice(), [Spec::Extension(Cost::ExertSource)])
+    {
+        return Some("exert mana ability");
+    }
+    None
+}
+
+fn conditional_mana_ops(operations: &[Operation]) -> bool {
+    operations.iter().all(|operation| {
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            return conditional_mana_ops(then_operations) && conditional_mana_ops(else_operations);
+        }
+        matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::ConstSubtype { .. }
+                | Operation::ResolveRegion { .. }
+                | Operation::Select { .. }
+                | Operation::SelectMatching { .. }
+                | Operation::CountMoves { .. }
+                | Operation::Query { .. }
+                | Operation::AggregateObjects { .. }
+                | Operation::CheckedAdd { .. }
+                | Operation::CheckedSubtract { .. }
+                | Operation::CheckedSubtractFloorZero { .. }
+                | Operation::CheckedMultiply { .. }
+                | Operation::CheckedDivide { .. }
+                | Operation::CompareInt { .. }
+                | Operation::Return
+                | Operation::ApplyAction {
+                    kind: ActionKind::AddResource | ActionKind::AddValidatedResource,
+                    ..
+                }
+        )
+    })
+}
+
+fn adds_mana_ops(operations: &[Operation]) -> bool {
+    operations.iter().any(|operation| {
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            adds_mana_ops(then_operations) || adds_mana_ops(else_operations)
+        } else if let Operation::ForEach { operations, .. } = operation {
+            adds_mana_ops(operations)
+        } else {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::AddResource | ActionKind::AddValidatedResource,
+                    ..
+                }
+            )
+        }
+    })
+}
+
+/// A payment binds the player of a mana ability first. A test of the source,
+/// such as "if a card is exiled with this land", reads the source before the
+/// production names the player.
+pub(super) fn bind_player_first(program: &mut Program) {
+    if let Some(at) = program
+        .parameters
+        .iter()
+        .position(|parameter| parameter.value_type == vizier_rules::ValueType::Player)
+    {
+        program.parameters[..=at].rotate_right(1);
+    }
+}
+
+/// An activated ability that announces no target and adds mana is a mana
+/// ability (rule 605.1a). Both program kinds resolve immediately. A
+/// production that also deals damage to the controller runs through
+/// resolution so replacements can apply to the damage (rule 605.3a).
+pub(super) fn mana_program_kind(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    activation: &NodeActivation,
+    body: &NodeBody,
+) -> Lowered<Option<ProgramKind>> {
+    use vizier_rules::{Operation, ValueType};
+    if body.restores_linked_exile_mana {
+        return Ok(Some(ProgramKind::Resolution));
+    }
+    if super::depletion::payable(ability, activation)
+        && body.targets.is_empty()
+        && body.modes.is_none()
+    {
+        return Ok(Some(ProgramKind::Resolution));
+    }
+    // The ordinary activation payment supplies the sacrificed object's
+    // last-known snapshot to a resolution program. The mana payment path
+    // has this contract only for one mandatory sacrifice and one fixed
+    // production whose amount is that object's mana value.
+    if matches!(
+        activation.additional_costs.as_slice(),
+        [crate::AdditionalCostSpec::Sacrifice(_)
+            | crate::AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::SacrificeAnotherPermanent(_)
+            )]
+    ) && activation.source_disposition == crate::ActivationSourceDisposition::None
+        && body.targets.is_empty()
+        && body.modes.is_none()
+        && body.mana_kinds.is_empty()
+        && let [player, object] = body.program.parameters.as_slice()
+        && player.value_type == ValueType::Player
+        && object.value_type == ValueType::Object
+        && let [
+            Operation::ConstInt { out: resource, .. },
+            Operation::Query {
+                out: amount,
+                kind: vizier_rules::QueryKind::ObjectManaValue,
+                inputs,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::AddResource,
+                inputs: action,
+                ..
+            },
+            Operation::Return,
+        ] = body.program.operations.as_slice()
+        && inputs.as_slice() == [*object]
+        && action.as_slice() == [*player, *resource, *amount]
+    {
+        return Ok(Some(ProgramKind::Resolution));
+    }
+    // Drawing from a library excludes a mana ability (605.1a).
+    if body
+        .program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::DrawProposal)
+    {
+        return Ok(None);
+    }
+    // A mana ability has no stack object (605.3b). Its program is evaluated
+    // once, before its cost is paid, so no test can read what an earlier
+    // instruction or the cost left.
+    // Adding mana changes no object, so a later test reads the same game. A
+    // cost that only taps changes nothing that the test of a mana ability
+    // names. With another cost, the single early reading would be stale.
+    let taps_only = activation.additional_costs.is_empty()
+        && activation.source_disposition == crate::ActivationSourceDisposition::None
+        && activation.source_counter_cost.is_none();
+    let mut tested = body.program.clone();
+    if taps_only {
+        tested
+            .operations
+            .retain(|operation| !adds_mana_ops(std::slice::from_ref(operation)));
+    }
+    // A test of one object is read before the cost removes a counter.
+    if (vizier_rules::choice_prefix::tests_after_effect(&tested)
+        || vizier_rules::choice_prefix::reads_fact_after_change(&tested)
+        || activation.source_counter_cost.is_some()
+            && vizier_rules::choice_prefix::tests_object(&tested))
+        && body.targets.is_empty()
+        && (!body.mana_kinds.is_empty() || adds_mana_ops(&body.program.operations))
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("object test after an effect of a mana ability"),
+        ));
+    }
+    // The production owner can supply a complete, guarded mana program
+    // whose addition occurs inside a branch.
+    if body.program.kind == ProgramKind::ActivatedCost {
+        return Ok(Some(ProgramKind::ActivatedCost));
+    }
+    let adds_mana = |program: &Program| adds_mana_ops(&program.operations);
+    let modes = body.modes.iter().flat_map(|modes| &modes.modes);
+    // A choice adds its mana within a branch of the program.
+    if body.mana_kinds.is_empty()
+        && !adds_mana(&body.program)
+        && !modes.clone().any(|mode| adds_mana(&mode.program))
+    {
+        return Ok(None);
+    }
+    // An ability that announces a target is not a mana ability (rule
+    // 605.1a). It uses the stack, and its body is ordinary.
+    if body.modes.is_none() && !body.targets.is_empty() {
+        return Ok(None);
+    }
+    if let Some(modes) = &body.modes
+        && !modes.modes.is_empty()
+        && modes.modes.iter().all(|m| {
+            m.program.kind == ProgramKind::ActivatedCost
+                && m.targets.is_empty()
+                && adds_mana(&m.program)
+        })
+    {
+        return Ok(Some(ProgramKind::ActivatedCost));
+    }
+    let chooses = !body.mana_kinds.is_empty();
+    let parameters = &body.program.parameters;
+    // The scheduler receives the ability definition after the mana choice.
+    // Its linked program executes later, under the delayed trigger's controller.
+    let schedules = body.scheduled.is_some();
+    let skips_untap = chooses
+        && body
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(
+                ActionKind::RestrictObjectUntap,
+            ));
+    // Without a cost that names an object, an object of the body is the
+    // source, which the payment binds (rule 605.3b). The payment reads the
+    // program before it pays, so a source that the cost moves is still there.
+    let reads_source = activation.additional_costs.is_empty()
+        && matches!(
+            activation.source_disposition,
+            crate::ActivationSourceDisposition::None
+                | crate::ActivationSourceDisposition::Sacrifice
+                | crate::ActivationSourceDisposition::Exile
+        );
+    // The payment applies production and then, in order, damage, untap
+    // restrictions, source counters, life changes and schedules. It takes
+    // the mana from the leading effects, so no mana may follow another one.
+    // A test can read the source before the program names its controller.
+    let controller = parameters
+        .iter()
+        .find(|parameter| parameter.value_type == ValueType::Player);
+    let ordered = mana_then_effects(&body.program.operations, controller, &mut false);
+    let changes_life = body
+        .program
+        .required_capabilities
+        .contains(&vizier_rules::Capability::LifeChangeProposal);
+    if changes_life && (chooses || adds_mana(&body.program)) && !ordered {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("life change in a mana ability"),
+        ));
+    }
+    let fixed = body.modes.is_none()
+        && parameters.iter().all(|parameter| {
+            (reads_source && parameter.value_type == ValueType::Object)
+                || parameter.value_type == ValueType::Player
+                || (chooses && parameter.value_type == ValueType::Int)
+                || (skips_untap && parameter.value_type == ValueType::Target)
+                || (schedules && parameter.value_type == ValueType::Ability)
+        })
+        && (!schedules
+            || parameters
+                .last()
+                .is_some_and(|p| p.value_type == ValueType::Ability));
+    let supported = conditional_mana_ops(&body.program.operations)
+        || ordered
+        || body.program.operations.iter().all(|operation| {
+            if let Operation::ProposeEvent {
+                kind: ProposalKind::Damage,
+                inputs,
+            } = operation
+            {
+                return matches!(inputs.as_slice(), [player, _]
+                if controller == Some(player));
+            }
+            if skips_untap
+                && matches!(
+                    operation,
+                    Operation::ConstDuration {
+                        value: vizier_rules::CONTROLLER_UNTAP_PLACEHOLDER_DURATION,
+                        ..
+                    } | Operation::ApplyAction {
+                        kind: ActionKind::RestrictObjectUntap,
+                        ..
+                    }
+                )
+            {
+                return true;
+            }
+            if schedules
+                && matches!(
+                    operation,
+                    Operation::ConstScheduleBoundary { .. }
+                        | Operation::ApplyAction {
+                            kind: ActionKind::ScheduleProgram,
+                            ..
+                        }
+                )
+            {
+                return true;
+            }
+            matches!(
+                operation,
+                Operation::ConstInt { .. }
+                    | Operation::Return
+                    | Operation::ApplyAction {
+                        kind: ActionKind::AddResource,
+                        ..
+                    }
+            ) || (chooses
+                // The choice compares the chosen kind with each alternative.
+                && matches!(
+                    operation,
+                    Operation::CompareInt { .. }
+                        | Operation::If { .. }
+                        | Operation::ApplyAction {
+                            kind: ActionKind::AddValidatedResource,
+                            ..
+                        }
+                ))
+        });
+    if fixed && supported {
+        let damage = body
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::DamageProposal);
+        Ok(Some(if damage || skips_untap || changes_life {
+            ProgramKind::Resolution
+        } else {
+            ProgramKind::ActivatedCost
+        }))
+    } else {
+        Err(lowering.refuse(TYPE, ability, NodeCapability::Engine("mana ability body")))
+    }
+}
+
+/// Whether the program only reads, adds mana and then changes life totals or
+/// deals damage to its controller. A loop visits players or objects and asks
+/// nothing.
+fn mana_then_effects(
+    operations: &[Operation],
+    controller: Option<&vizier_rules::Register>,
+    changed: &mut bool,
+) -> bool {
+    operations.iter().all(|operation| {
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            return mana_then_effects(then_operations, controller, changed)
+                && mana_then_effects(else_operations, controller, changed);
+        }
+        if let Operation::ForEach { operations, .. } = operation {
+            // A second pass would add mana after the change of the first.
+            let before = *changed;
+            return mana_then_effects(operations, controller, changed)
+                && (before || !*changed || !adds_mana_ops(operations));
+        }
+        if let Operation::ProposeEvent { kind, inputs } = operation {
+            *changed = true;
+            return *kind == ProposalKind::LifeChange
+                || *kind == ProposalKind::Damage
+                    && matches!(inputs.as_slice(), [player, _] if Some(player) == controller);
+        }
+        if adds_mana_ops(std::slice::from_ref(operation)) {
+            return !*changed;
+        }
+        matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::ConstSubtype { .. }
+                | Operation::ResolveRegion { .. }
+                | Operation::CompareInt { .. }
+                | Operation::Query { .. }
+                | Operation::Select { .. }
+                | Operation::SelectMatching { .. }
+                | Operation::CountMoves { .. }
+                | Operation::AggregateObjects { .. }
+                | Operation::CheckedAdd { .. }
+                | Operation::CheckedSubtract { .. }
+                | Operation::CheckedSubtractFloorZero { .. }
+                | Operation::CheckedMultiply { .. }
+                | Operation::CheckedDivide { .. }
+                | Operation::Return
+        )
+    })
+}
+
+/// A mana ability that triggers resolves as the mana is paid (rule 605.4a),
+/// so it cannot wait for a color.
+pub(super) fn check_mana_trigger(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &super::trigger::NodeTrigger,
+    body: &NodeBody,
+) -> Lowered<()> {
+    if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+        && body
+            .program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::PlayerDecision)
+        && body.targets.is_empty()
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("decision in a triggered mana ability"),
+        ));
+    }
+    // A read of intensity waits for the instructions before it to commit,
+    // which a mana ability cannot.
+    if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+        && vizier_content_magic::any_operation(&body.program.operations, &|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::Query {
+                    kind: vizier_rules::QueryKind::IntensityAdded,
+                    ..
+                }
+            )
+        })
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("intensity in a triggered mana ability"),
+        ));
+    }
+    // An immediate mana ability receives the player who tapped. Where only an
+    // opponent's taps are observed it receives its own controller, unless the
+    // program names the player of the event by role (rule 106.12a).
+    if trigger.spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+        && trigger.spec.controller_scope
+            == crate::TriggerControllerScope::OpponentOfSourceController
+        && body.event_player.is_some()
+        && vizier_content_magic::event_parameter(
+            &body.program,
+            vizier_content_magic::EventRole::Player,
+        )
+        .is_none()
+        && body.targets.is_empty()
+        && [
+            vizier_rules::ActionKind::AddResource,
+            vizier_rules::ActionKind::ProduceColoredMana,
+        ]
+        .into_iter()
+        .any(|kind| {
+            body.program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(kind))
+        })
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("mana for the opponent who tapped"),
+        ));
+    }
+    Ok(())
+}

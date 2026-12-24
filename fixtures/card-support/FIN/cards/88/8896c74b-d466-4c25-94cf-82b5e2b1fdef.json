@@ -6,8 +6,16 @@
     "237",
     "502"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.FIN.rinoa-heartilly",
+    "set.FIN.rinoa-heartilly-attack",
+    "set.FIN.rinoa-heartilly-attack-opponent",
+    "set.FIN.rinoa-heartilly-attack-self"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZEN.highland-berserker";
+case = "Highland Berserker gives first strike to its controller's Allies only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Highland Berserker"];
+covers = ["603.6a", "702.7b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "633849f6-fad7-49d7-8bf5-2a3a4510965f" as $card { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $foe_ally { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe_bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A attack [$ally, $plain] at B hold;
+  A pass priority; B pass priority;
+  B block [$foe_ally -> $ally, $foe_bear -> $plain];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

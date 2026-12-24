@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.history3.the_starting_player_gets_no_bonus";
+case = "The starting player makes no Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["103.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea2662ce-36dd-44f4-8772-46daaae56b7a" as $smite { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $smite targeting $bears;
+}

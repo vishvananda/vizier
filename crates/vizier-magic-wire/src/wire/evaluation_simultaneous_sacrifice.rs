@@ -1,9 +1,7 @@
 //! Durable uncommitted choices for simultaneous sacrifices.
 use std::collections::BTreeSet;
 
-use vizier_content_magic::simultaneous_sacrifice::{
-    SacrificeDomain, SacrificePair, SacrificeScope,
-};
+use vizier_content_magic::simultaneous_sacrifice::SacrificePair;
 use vizier_core::ObjectId;
 use vizier_protocol::vizier::mtg::private::v2 as private;
 
@@ -22,7 +20,7 @@ pub(super) fn encode(
     let [first, second] = value.pair.domains;
     private::EvaluationSimultaneousSacrifice {
         player: Some(encode_player(value.player)),
-        scope: u32::try_from(value.pair.scope.tag()).expect("known scope"),
+        scope: u32::try_from(value.pair.scope_operand()).expect("known scope"),
         first_domain: u32::try_from(first.tag()).expect("known first domain"),
         second_domain: u32::try_from(second.tag()).expect("known second domain"),
         maximum: u32::from(value.maximum),
@@ -73,24 +71,21 @@ pub(super) fn decode(
         .ok()
         .filter(|bound| (1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(bound))
         .ok_or_else(super::super::invalid)?;
-    let scope =
-        SacrificeScope::from_tag(i64::from(value.scope)).ok_or_else(super::super::invalid)?;
-    let first = SacrificeDomain::from_tag(i64::from(value.first_domain))
-        .ok_or_else(super::super::invalid)?;
-    let second = SacrificeDomain::from_tag(i64::from(value.second_domain))
-        .ok_or_else(super::super::invalid)?;
-    let pair = SacrificePair {
-        scope,
-        domains: [first, second],
-    };
+    let pair = SacrificePair::from_operands(
+        i64::from(value.scope),
+        i64::from(value.first_domain),
+        i64::from(value.second_domain),
+    )
+    .ok_or_else(super::super::invalid)?;
     let roles = pair.role_count().ok_or_else(super::super::invalid)?;
+    let slots = pair.slot_count().ok_or_else(super::super::invalid)?;
     Ok(SimultaneousSacrificeInstruction {
         player: decode_player(required(value.player, "evaluation.sacrifice.player")?),
         pair,
         maximum,
         preparation: value
             .preparation
-            .map(|prepared| decode_preparation(prepared, maximum, roles))
+            .map(|prepared| decode_preparation(prepared, maximum, roles, slots))
             .transpose()?,
     })
 }
@@ -99,16 +94,17 @@ fn decode_preparation(
     prepared: private::SimultaneousSacrificePreparation,
     maximum: u16,
     roles: usize,
+    slots: usize,
 ) -> Result<SacrificePreparation, WireError> {
     let invalid = super::super::invalid;
     if prepared.players.len() > usize::from(maximum)
-        || prepared.completed.len() > prepared.players.len() * roles
+        || prepared.completed.len() > prepared.players.len() * slots
         || prepared
             .completed
             .iter()
             .map(|row| row.newly_eligible.len())
             .fold(0usize, usize::saturating_add)
-            > usize::from(maximum) * roles
+            > usize::from(maximum) * slots
         || prepared
             .players
             .iter()
@@ -186,6 +182,7 @@ fn decode_unique(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use vizier_content_magic::simultaneous_sacrifice::{SacrificeDomain, SacrificeScope};
     use vizier_core::PlayerId;
 
     #[test]
@@ -195,6 +192,7 @@ mod tests {
             pair: SacrificePair {
                 scope: SacrificeScope::Opponents,
                 domains: [SacrificeDomain::Creature, SacrificeDomain::Absent],
+                count: 1,
             },
             maximum: 8,
             preparation: Some(SacrificePreparation {
@@ -223,9 +221,12 @@ mod tests {
         let mut wire = encode(&request);
         wire.scope = 99;
         assert!(decode(wire).is_err());
-        let mut wire = encode(&request);
-        wire.scope = 1;
-        assert!(decode(wire).is_err());
+        let mut single = request.clone();
+        single.pair.scope = SacrificeScope::Player;
+        single.preparation.as_mut().unwrap().players[0].player = single.player;
+        let encoded = encode(&single);
+        assert_eq!(encoded.scope, 1);
+        assert_eq!(decode(encoded).unwrap(), single);
         let mut wire = encode(&request);
         let phantom = ObjectId::try_from_parts(4, 1).unwrap();
         wire.preparation.as_mut().unwrap().players[0]
@@ -242,6 +243,36 @@ mod tests {
     }
 
     #[test]
+    fn a_counted_domain_wire_keeps_one_slot_for_each_permanent() {
+        let request = SimultaneousSacrificeInstruction {
+            player: PlayerId(1),
+            pair: SacrificePair {
+                scope: SacrificeScope::Players,
+                domains: [SacrificeDomain::Land, SacrificeDomain::Absent],
+                count: 3,
+            },
+            maximum: 8,
+            preparation: Some(SacrificePreparation {
+                players: vec![SacrificeDomains {
+                    player: PlayerId(2),
+                    candidates: [vec![], vec![]],
+                }],
+                completed: vec![SacrificeAnswer::default(); 3],
+            }),
+        };
+        let wire = encode(&request);
+        assert_eq!(wire.scope, 3 + 2 * 256);
+        assert_eq!(decode(wire).unwrap(), request);
+        let mut long = encode(&request);
+        long.preparation
+            .as_mut()
+            .unwrap()
+            .completed
+            .push(private::simultaneous_sacrifice_preparation::CompletedRole::default());
+        assert!(decode(long).is_err());
+    }
+
+    #[test]
     fn two_domain_wire_preserves_its_prior_roles_and_candidates() {
         let artifact_creature = ObjectId::try_from_parts(4, 1).unwrap();
         let another_creature = ObjectId::try_from_parts(7, 2).unwrap();
@@ -253,6 +284,7 @@ mod tests {
                     SacrificeDomain::ArtifactCreature,
                     SacrificeDomain::NonartifactCreature,
                 ],
+                count: 1,
             },
             maximum: 8,
             preparation: Some(SacrificePreparation {

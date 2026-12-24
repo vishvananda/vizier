@@ -1,7 +1,4 @@
-use crate::{
-    EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate, build_catalog, default_ruleset,
-    ruleset_for_cards,
-};
+use crate::{TargetSpecPredicate, build_catalog, default_ruleset, ruleset_for_cards};
 
 pub(crate) fn assert_activated_fixed_damage_targets_opponent_and_renders() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -18,18 +15,10 @@ pub(crate) fn assert_activated_fixed_damage_targets_opponent_and_renders() {
     let spec = &compiled.abilities[0].spec;
     assert!(spec.activation.is_some());
     let targets = &spec.targets;
-    let effects = &spec.effects;
+    check_proposal(&compiled.abilities[0]);
     assert!(
         matches!(targets.as_slice(), [target] if target.predicate == TargetSpecPredicate::OpponentPlayer)
     );
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-            kind: (),
-            amount: NumberExpr::Constant(1),
-            recipient: EffectRecipient::Target
-        })]
-    ));
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
     let catalog = build_catalog(vec![compiled], &linked).unwrap();
     let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
@@ -58,7 +47,7 @@ pub(crate) fn assert_fixed_opponent_damage_triggers_compile_and_render() {
         let spec = &compiled.abilities[0].spec;
         assert!(spec.trigger.is_some());
         assert!(matches!(spec.targets.as_slice(), [target] if target.predicate == TargetSpecPredicate::OpponentPlayer));
-        assert!(matches!(spec.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { recipient: EffectRecipient::Target, .. })]));
+        check_proposal(&compiled.abilities[0]);
         let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
         let catalog = build_catalog(vec![compiled], &linked).unwrap();
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
@@ -66,4 +55,14 @@ pub(crate) fn assert_fixed_opponent_damage_triggers_compile_and_render() {
         assert!(rendered.errors.is_empty(), "{:#?}", rendered.errors);
         assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
     }
+}
+
+fn check_proposal(ability: &crate::CompiledAbility) {
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
+            ..
+        }
+    )));
 }

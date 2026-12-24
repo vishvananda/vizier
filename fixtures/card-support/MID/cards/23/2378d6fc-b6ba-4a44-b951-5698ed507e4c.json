@@ -6,7 +6,14 @@
     "50"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.MID.drownyard-amalgam",
+    "set.MID.drownyard-amalgam-blocked",
+    "set.MID.drownyard-amalgam-unblocked"
+  ]
 }

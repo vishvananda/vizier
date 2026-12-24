@@ -126,9 +126,16 @@ fn pending(scene: Scene, hidden_twin: bool) -> MagicEngine {
 pub(super) fn graph_and_bindings(
     engine: &MagicEngine,
 ) -> (SemanticReferenceGraph, BTreeMap<AnalysisHandle, ObjectId>) {
-    let mut projection = ViewerProjection::for_player_view(PlayerId(1), 7);
-    let view = try_projected_view_with_projection(engine, PlayerId(1), &mut projection)
-        .unwrap_or_else(|error| {
+    graph_and_bindings_for(engine, PlayerId(1))
+}
+
+pub(super) fn graph_and_bindings_for(
+    engine: &MagicEngine,
+    viewer: PlayerId,
+) -> (SemanticReferenceGraph, BTreeMap<AnalysisHandle, ObjectId>) {
+    let mut projection = ViewerProjection::for_player_view(viewer, 7);
+    let view = try_projected_view_with_projection(engine, viewer, &mut projection).unwrap_or_else(
+        |error| {
             let cursor = engine.in_flight.as_ref().expect("cursor");
             let rebuilt = crate::game::resolution_evaluation::rebuild_library_choice_prefix(
                 engine,
@@ -137,7 +144,8 @@ pub(super) fn graph_and_bindings(
                 &cursor.object_group_selections,
             );
             panic!("inspection view: {error:?}; cursor: {cursor:?}; rebuilt: {rebuilt:?}");
-        });
+        },
+    );
     let graph = view.recipient().graph().clone();
     let bindings = graph
         .battlefield
@@ -177,6 +185,15 @@ pub(super) fn graph_and_bindings(
 pub(super) fn independent(
     engine: &MagicEngine,
     graph: &SemanticReferenceGraph,
+) -> HypotheticalPosition {
+    independent_from(engine, graph, &truth(engine, graph))
+}
+
+/// `independent` with the true hidden facts that `actual` states.
+pub(super) fn independent_from(
+    engine: &MagicEngine,
+    graph: &SemanticReferenceGraph,
+    actual: &crate::SemanticRootHypothesis,
 ) -> HypotheticalPosition {
     let view = projected_view(engine, graph.viewer);
     let decks = engine
@@ -225,7 +242,7 @@ pub(super) fn independent(
         [234; 32],
         engine.card_pack().clone(),
         graph,
-        &truth(engine, graph),
+        actual,
     )
     .expect("independent inspection root");
     let (context, _) = Context::semantic_seed(&root, &bindings, graph.viewer).expect("context");
@@ -466,6 +483,7 @@ fn evaluated_scry_hides_other_cards_and_rejects_forged_window_history() {
                     definition: engine.card_pack().id_for_name("Forest").unwrap(),
                     owner: PlayerId(1),
                     depth: 3,
+                    perpetual: Vec::new(),
                 }),
             _ => unreachable!(),
         }

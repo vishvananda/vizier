@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CN2.keepsake-gorgon";
+case = "Keepsake Gorgon becomes monstrous, destroys a non-Gorgon of the opponent, and its deathtouch kills a blocker with high toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Keepsake Gorgon"];
+covers = ["702.2b", "701.37a", "603.2", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3aa58e5a-1b5e-4fb3-bf2d-9bad8126b6e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4704ce78-b287-4038-abdd-ddb20116874d" as $snake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+}

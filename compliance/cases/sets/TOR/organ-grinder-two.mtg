@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TOR.organ-grinder-two";
+case = "With only two cards in its own graveyard the cost cannot be paid, whatever the opponent's graveyard holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Organ Grinder"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a9f279a5-c35f-4703-a583-050f2dffb28e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b0 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { exile = $g0; exile = $g1; };
+}

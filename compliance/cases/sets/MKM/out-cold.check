@@ -1,0 +1,11 @@
+legal;
+$c1.tapped = true;
+$c2.tapped = true;
+$c3.tapped = false;
+$c1.counter["stun"] = 1;
+$c2.counter["stun"] = 1;
+$c3.counter["stun"] = absent;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Clue"];
+$card.zone = A.graveyard;
+$counter.zone = B.graveyard;

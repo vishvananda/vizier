@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.timed_sets.black_attacker_dodges_a_nonblack_blocker";
+case = "A black creature cannot be blocked by a green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["509.1b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6b7933b3-821a-4d64-9a10-af8a69fa008e" as $charge { owner = A; zone = hand; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $corpse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $charge;
+  A attack [$corpse] at B hold;
+  B block [$bears -> $corpse];
+}

@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 3;
+$al1.zone = A.hand;
+$al2.zone = A.hand;
+$al3.zone = A.hand;
+$al4.zone = A.library;
+A.counter["rad"] = 2;
+B.counter["rad"] = absent;
+B.cards_drawn = 0;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

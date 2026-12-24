@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOM.glint-hawk-idol-activate";
+case = "Glint Hawk Idol does not trigger for its own entry, and its white activation makes it a two-power Bird";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Glint Hawk Idol"];
+covers = ["602.2b", "603.6a", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1 };
+  mana B = {};
+  card oracle "575f032a-6ae8-4f4f-ab0b-983e7c76ad7f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

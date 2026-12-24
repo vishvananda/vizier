@@ -75,8 +75,8 @@ fn setup() -> (MagicEngine, Driver, ObjectId, ObjectId) {
 
 #[test]
 fn cost_query_refuses_to_choose_an_unobserved_outside_game_card() {
-    crate::game::resolution_evaluation::learn::tests::lesson_choice_refuses_an_unobserved_outside_inventory();
-    crate::game::resolution_evaluation::learn::tests::lesson_candidates_exclude_nonlessons_other_owners_and_cards_in_the_game();
+    crate::game::resolution_evaluation::outside_card::tests::lesson_choice_refuses_an_unobserved_outside_inventory();
+    crate::game::resolution_evaluation::outside_card::tests::lesson_candidates_exclude_nonlessons_other_owners_and_cards_in_the_game();
     let (mut engine, _, _, _) = setup();
     let player = PlayerId(2);
     engine
@@ -109,7 +109,7 @@ fn give_priority(engine: &mut MagicEngine, driver: &mut Driver, player: PlayerId
 
 #[test]
 fn outside_game_draw_replacement_is_private_and_materializes_the_selected_component() {
-    crate::game::resolution_evaluation::learn::tests::learned_lesson_is_revealed_to_both_players_and_keeps_its_physical_component();
+    crate::game::resolution_evaluation::outside_card::tests::learned_lesson_is_revealed_to_both_players_and_keeps_its_physical_component();
     let (mut engine, mut driver, initial, decision) = pending_choice();
     let player_view = verify_choice_view(&engine, &decision);
     verify_independent_root(&engine);

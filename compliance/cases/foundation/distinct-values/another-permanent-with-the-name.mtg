@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.distinct_values.another_permanent_with_the_name";
+case = "Winnow keeps a permanent whose name no other permanent has and destroys a paired one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values"];
+covers = ["201.2a", "608.2c", "701.8a"];
+
+state {
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $lone { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "1b2ad355-3f1e-4c8b-93ee-848934646b23" as $first_winnow { owner = A; zone = hand; }
+  card oracle "1b2ad355-3f1e-4c8b-93ee-848934646b23" as $second_winnow { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $first_draw { owner = A; zone = library; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second_draw { owner = A; zone = library; }
+  mana A = { white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $first_winnow targeting $lone;
+  A cast $second_winnow targeting $target;
+}

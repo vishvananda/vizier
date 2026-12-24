@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.live-fast";
+case = "Live Fast draws two cards, takes two life and gives its controller two energy counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Live Fast"];
+covers = ["608.2c", "121.1", "119.3", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "04d02394-e17f-43cd-932f-f58e8cc56629" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+}
+
+actions {
+  A cast $card;
+}

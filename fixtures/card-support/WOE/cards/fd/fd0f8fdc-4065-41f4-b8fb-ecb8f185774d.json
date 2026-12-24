@@ -5,8 +5,17 @@
   "collector_numbers": [
     "183"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.attached-ward-paid",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.WOE.royal-treatment",
+    "set.WOE.royal-treatment-hexproof",
+    "set.WOE.royal-treatment-hexproof-partner",
+    "set.WOE.royal-treatment-theirs",
+    "set.WOE.royal-treatment-theirs-partner"
+  ]
 }

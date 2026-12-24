@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EOE.reroute-systems";
+case = "One mode protects an artifact or a creature from destruction and the other deals two damage to a tapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Reroute Systems"];
+covers = ["700.2", "702.12b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2, red: 1, colorless: 2 };
+  card oracle "26d2762b-4346-40d0-b93d-b0dbfeb6e2bc" as $first { owner = A; zone = hand; }
+  card oracle "26d2762b-4346-40d0-b93d-b0dbfeb6e2bc" as $second { owner = A; zone = hand; }
+  card oracle "26d2762b-4346-40d0-b93d-b0dbfeb6e2bc" as $third { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $break { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $tap { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$relic]; };
+  A cast $break targeting $relic;
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A cast $kill targeting $mine;
+  A cast $third choosing { mode_group 1 = [mode 2]; target_group 1 = [$tap]; };
+}

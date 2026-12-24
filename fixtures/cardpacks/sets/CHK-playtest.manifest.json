@@ -1,539 +1,1319 @@
 {
+  "-6": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Snake Token",
+    "cost": "",
+    "type": "Token Creature — Snake",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Rat Token",
+    "cost": "",
+    "type": "Token Creature — Rat",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Illusion Token",
+    "cost": "",
+    "type": "Token Creature — Illusion",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Shizo, Death's Storehouse",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {B}.\n{B}, {T}: Target legendary creature gains fear until end of turn."
+  },
+  "1": {
+    "name": "Akki Rockspeaker",
+    "cost": "1R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "When this creature enters, add {R}."
+  },
+  "2": {
     "name": "Numai Outcast",
     "cost": "3B",
     "type": "Creature — Human Samurai",
-    "rules_text": "Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)\n{B}, Pay 5 life: Regenerate this creature."
+    "rules_text": "Bushido 2\n{B}, Pay 5 life: Regenerate this creature."
   },
-  "1": {
+  "3": {
+    "name": "Soratami Mirror-Mage",
+    "cost": "3U",
+    "type": "Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{3}, Return three lands you control to their owner's hand: Return target creature to its owner's hand."
+  },
+  "4": {
+    "name": "Seizan, Perverter of Truth",
+    "cost": "3BB",
+    "type": "Legendary Creature — Demon Spirit",
+    "rules_text": "At the beginning of each player's upkeep, that player loses 2 life and draws two cards."
+  },
+  "5": {
     "name": "Rend Flesh",
     "cost": "2B",
     "type": "Instant — Arcane",
     "rules_text": "Destroy target non-Spirit creature."
   },
-  "2": {
+  "6": {
     "name": "Orochi Leafcaller",
     "cost": "G",
     "type": "Creature — Snake Shaman",
     "rules_text": "{G}: Add one mana of any color."
   },
-  "3": {
+  "7": {
+    "name": "Honden of Infinite Rage",
+    "cost": "2R",
+    "type": "Legendary Enchantment — Shrine",
+    "rules_text": "At the beginning of your upkeep, Honden of Infinite Rage deals damage to any target equal to the number of Shrines you control."
+  },
+  "8": {
+    "name": "Ethereal Haze",
+    "cost": "W",
+    "type": "Instant — Arcane",
+    "rules_text": "Prevent all damage that would be dealt by creatures this turn."
+  },
+  "9": {
+    "name": "Deathcurse Ogre",
+    "cost": "5B",
+    "type": "Creature — Ogre Warrior",
+    "rules_text": "When this creature dies, each player loses 3 life."
+  },
+  "10": {
+    "name": "Sachi, Daughter of Seshiro",
+    "cost": "2GG",
+    "type": "Legendary Creature — Snake Shaman",
+    "rules_text": "Other Snake creatures you control get +0/+1.\nShamans you control have \"{T}: Add {G}{G}.\""
+  },
+  "11": {
     "name": "Order of the Sacred Bell",
     "cost": "3G",
     "type": "Creature — Human Monk",
     "rules_text": ""
   },
-  "4": {
+  "12": {
     "name": "Zo-Zu the Punisher",
     "cost": "1RR",
     "type": "Legendary Creature — Goblin Warrior",
     "rules_text": "Whenever a land enters, Zo-Zu deals 2 damage to that land's controller."
   },
-  "5": {
+  "13": {
     "name": "Azami, Lady of Scrolls",
     "cost": "2UUU",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Tap an untapped Wizard you control: Draw a card."
   },
-  "6": {
+  "14": {
     "name": "Nezumi Ronin",
     "cost": "2B",
     "type": "Creature — Rat Samurai",
-    "rules_text": "Bushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)"
+    "rules_text": "Bushido 1"
   },
-  "7": {
+  "15": {
     "name": "Hundred-Talon Kami",
     "cost": "4W",
     "type": "Creature — Spirit",
-    "rules_text": "Flying\nSoulshift 4 (When this creature dies, you may return target Spirit card with mana value 4 or less from your graveyard to your hand.)"
+    "rules_text": "Flying\nSoulshift 4"
   },
-  "8": {
+  "16": {
+    "name": "Journeyer's Kite",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle."
+  },
+  "17": {
     "name": "Imi Statue",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Players can't untap more than one artifact during their untap steps."
   },
-  "9": {
+  "18": {
+    "name": "Sensei's Divining Top",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}: Look at the top three cards of your library, then put them back in any order.\n{T}: Draw a card, then put this artifact on top of its owner's library."
+  },
+  "19": {
+    "name": "Soul of Magma",
+    "cost": "3RR",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, this creature deals 1 damage to target creature."
+  },
+  "20": {
     "name": "Kodama of the North Tree",
     "cost": "2GGG",
     "type": "Legendary Creature — Spirit",
     "rules_text": "Trample, Shroud"
   },
-  "10": {
+  "21": {
+    "name": "Honden of Cleansing Fire",
+    "cost": "3W",
+    "type": "Legendary Enchantment — Shrine",
+    "rules_text": "At the beginning of your upkeep, you gain 2 life for each Shrine you control."
+  },
+  "22": {
+    "name": "Minamo, School at Water's Edge",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {U}.\n{U}, {T}: Untap target legendary permanent."
+  },
+  "23": {
     "name": "Cage of Hands",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block.\n{1}{W}: Return this Aura to its owner's hand."
   },
-  "11": {
+  "24": {
     "name": "Wandering Ones",
     "cost": "U",
     "type": "Creature — Spirit",
     "rules_text": ""
   },
-  "12": {
+  "25": {
     "name": "Hold the Line",
     "cost": "1WW",
     "type": "Instant",
     "rules_text": "Blocking creatures get +7/+7 until end of turn."
   },
-  "13": {
+  "26": {
     "name": "Kitsune Diviner",
     "cost": "W",
     "type": "Creature — Fox Cleric",
     "rules_text": "{T}: Tap target Spirit."
   },
-  "14": {
+  "27": {
     "name": "Cursed Ronin",
     "cost": "3B",
     "type": "Creature — Human Samurai",
-    "rules_text": "Bushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)\n{B}: This creature gets +1/+1 until end of turn."
+    "rules_text": "Bushido 1\n{B}: This creature gets +1/+1 until end of turn."
   },
-  "15": {
+  "28": {
+    "name": "Shinka, the Bloodsoaked Keep",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {R}.\n{R}, {T}: Target legendary creature gains first strike until end of turn."
+  },
+  "29": {
+    "name": "Blood Speaker",
+    "cost": "3B",
+    "type": "Creature — Ogre Shaman",
+    "rules_text": "At the beginning of your upkeep, you may sacrifice this creature. If you do, search your library for a Demon card, reveal that card, put it into your hand, then shuffle.\nWhenever a Demon you control enters, return this card from your graveyard to your hand."
+  },
+  "30": {
     "name": "Eye of Nowhere",
     "cost": "UU",
     "type": "Sorcery — Arcane",
     "rules_text": "Return target permanent to its owner's hand."
   },
-  "16": {
+  "31": {
     "name": "Lava Spike",
     "cost": "R",
     "type": "Sorcery — Arcane",
     "rules_text": "Lava Spike deals 3 damage to target player or planeswalker."
   },
-  "17": {
+  "32": {
+    "name": "Junkyo Bell",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "At the beginning of your upkeep, you may have target creature you control get +X/+X until end of turn, where X is the number of creatures you control. If you do, sacrifice that creature at the beginning of the next end step."
+  },
+  "33": {
+    "name": "Jushi Apprentice",
+    "cost": "1U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{2}{U}, {T}: Draw a card. If you have nine or more cards in hand, flip this creature."
+  },
+  "34": {
+    "name": "Marrow-Gnawer",
+    "cost": "3BB",
+    "type": "Legendary Creature — Rat Rogue",
+    "rules_text": "All Rats have fear.\n{T}, Sacrifice a Rat: Create X 1/1 black Rat creature tokens, where X is the number of Rats you control."
+  },
+  "35": {
     "name": "Kitsune Blademaster",
     "cost": "2W",
     "type": "Creature — Fox Samurai",
-    "rules_text": "First strike\nBushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)"
+    "rules_text": "First strike\nBushido 1"
   },
-  "18": {
+  "36": {
     "name": "Thousand-legged Kami",
     "cost": "6GG",
     "type": "Creature — Spirit",
-    "rules_text": "Soulshift 7 (When this creature dies, you may return target Spirit card with mana value 7 or less from your graveyard to your hand.)"
+    "rules_text": "Soulshift 7"
   },
-  "19": {
+  "37": {
+    "name": "Unearthly Blizzard",
+    "cost": "2R",
+    "type": "Sorcery — Arcane",
+    "rules_text": "Up to three target creatures can't block this turn."
+  },
+  "38": {
+    "name": "Villainous Ogre",
+    "cost": "2B",
+    "type": "Creature — Ogre Warrior",
+    "rules_text": "This creature can't block.\nAs long as you control a Demon, this creature has \"{B}: Regenerate this creature.\""
+  },
+  "39": {
+    "name": "Gale Force",
+    "cost": "4G",
+    "type": "Sorcery",
+    "rules_text": "Gale Force deals 5 damage to each creature with flying."
+  },
+  "40": {
+    "name": "Soratami Savant",
+    "cost": "2UU",
+    "type": "Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{3}, Return a land you control to its owner's hand: Counter target spell unless its controller pays {3}."
+  },
+  "41": {
+    "name": "Crushing Pain",
+    "cost": "1R",
+    "type": "Instant — Arcane",
+    "rules_text": "Crushing Pain deals 6 damage to target creature that was dealt damage this turn."
+  },
+  "42": {
     "name": "Desperate Ritual",
     "cost": "1R",
     "type": "Instant — Arcane",
     "rules_text": "Add {R}{R}{R}.\nSplice onto Arcane {1}{R}"
   },
-  "20": {
+  "43": {
+    "name": "Untaidake, the Cloud Keeper",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "Untaidake enters tapped.\n{T}, Pay 2 life: Add {C}{C}. Spend this mana only to cast legendary spells."
+  },
+  "44": {
+    "name": "Boseiju, Who Shelters All",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "Boseiju enters tapped.\n{T}, Pay 2 life: Add {C}. If that mana is spent on an instant or sorcery spell, that spell can't be countered."
+  },
+  "45": {
+    "name": "Jade Idol",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, this artifact becomes a 4/4 Spirit artifact creature until end of turn."
+  },
+  "46": {
     "name": "Mothrider Samurai",
     "cost": "3W",
     "type": "Creature — Human Samurai",
-    "rules_text": "Flying\nBushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)"
+    "rules_text": "Flying\nBushido 1"
   },
-  "21": {
+  "47": {
     "name": "Venerable Kumo",
     "cost": "4G",
     "type": "Creature — Spirit",
-    "rules_text": "Reach\nSoulshift 4 (When this creature dies, you may return target Spirit card with mana value 4 or less from your graveyard to your hand.)"
+    "rules_text": "Reach\nSoulshift 4"
   },
-  "22": {
+  "48": {
+    "name": "Horizon Seed",
+    "cost": "4W",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, regenerate target creature."
+  },
+  "49": {
     "name": "Battle-Mad Ronin",
     "cost": "1R",
     "type": "Creature — Human Samurai",
-    "rules_text": "Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)\nThis creature attacks each combat if able."
+    "rules_text": "Bushido 2\nThis creature attacks each combat if able."
   },
-  "23": {
+  "50": {
+    "name": "Okina, Temple to the Grandfathers",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {G}.\n{G}, {T}: Target legendary creature gets +1/+1 until end of turn."
+  },
+  "51": {
+    "name": "Meloku the Clouded Mirror",
+    "cost": "4U",
+    "type": "Legendary Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{1}, Return a land you control to its owner's hand: Create a 1/1 blue Illusion creature token with flying."
+  },
+  "52": {
+    "name": "Floating-Dream Zubera",
+    "cost": "1U",
+    "type": "Creature — Zubera Spirit",
+    "rules_text": "When this creature dies, draw a card for each Zubera that died this turn."
+  },
+  "53": {
     "name": "Moss Kami",
     "cost": "5G",
     "type": "Creature — Spirit",
     "rules_text": "Trample"
   },
-  "24": {
+  "54": {
     "name": "Waterveil Cavern",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This land doesn't untap during your next untap step."
   },
-  "25": {
+  "55": {
     "name": "Quiet Purity",
     "cost": "W",
     "type": "Instant — Arcane",
     "rules_text": "Destroy target enchantment."
   },
-  "26": {
+  "56": {
     "name": "No-Dachi",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0 and has first strike.\nEquip {3}"
   },
-  "27": {
+  "57": {
+    "name": "Horobi, Death's Wail",
+    "cost": "2BB",
+    "type": "Legendary Creature — Spirit",
+    "rules_text": "Flying\nWhenever a creature becomes the target of a spell or ability, destroy that creature."
+  },
+  "58": {
+    "name": "Honden of Seeing Winds",
+    "cost": "4U",
+    "type": "Legendary Enchantment — Shrine",
+    "rules_text": "At the beginning of your upkeep, draw a card for each Shrine you control."
+  },
+  "59": {
+    "name": "Iname, Death Aspect",
+    "cost": "4BB",
+    "type": "Legendary Creature — Spirit",
+    "rules_text": "When Iname enters, you may search your library for any number of Spirit cards, put them into your graveyard, then shuffle."
+  },
+  "60": {
+    "name": "Akki Lavarunner",
+    "cost": "3R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Haste\nWhenever this creature deals damage to an opponent, flip it."
+  },
+  "61": {
+    "name": "Otherworldly Journey",
+    "cost": "1W",
+    "type": "Instant — Arcane",
+    "rules_text": "Exile target creature. At the beginning of the next end step, return that card to the battlefield under its owner's control with a +1/+1 counter on it."
+  },
+  "62": {
+    "name": "Painwracker Oni",
+    "cost": "3BB",
+    "type": "Creature — Demon Spirit",
+    "rules_text": "Fear\nAt the beginning of your upkeep, sacrifice a creature if you don't control an Ogre."
+  },
+  "63": {
+    "name": "Field of Reality",
+    "cost": "2U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature can't be blocked by Spirits.\n{1}{U}: Return this Aura to its owner's hand."
+  },
+  "64": {
+    "name": "Time of Need",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a legendary creature card, reveal it, put it into your hand, then shuffle."
+  },
+  "65": {
+    "name": "Keiga, the Tide Star",
+    "cost": "5U",
+    "type": "Legendary Creature — Dragon Spirit",
+    "rules_text": "Flying\nWhen Keiga dies, gain control of target creature."
+  },
+  "66": {
+    "name": "Ember-Fist Zubera",
+    "cost": "1R",
+    "type": "Creature — Zubera Spirit",
+    "rules_text": "When this creature dies, it deals damage to any target equal to the number of Zubera that died this turn."
+  },
+  "67": {
     "name": "Kabuto Moth",
     "cost": "2W",
     "type": "Creature — Spirit",
     "rules_text": "Flying\n{T}: Target creature gets +1/+2 until end of turn."
   },
-  "28": {
+  "68": {
+    "name": "Strange Inversion",
+    "cost": "2R",
+    "type": "Instant — Arcane",
+    "rules_text": "Switch target creature's power and toughness until end of turn.\nSplice onto Arcane {1}{R}"
+  },
+  "69": {
     "name": "Devoted Retainer",
     "cost": "W",
     "type": "Creature — Human Samurai",
-    "rules_text": "Bushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)"
+    "rules_text": "Bushido 1"
   },
-  "29": {
+  "70": {
+    "name": "Seshiro the Anointed",
+    "cost": "4GG",
+    "type": "Legendary Creature — Snake Monk",
+    "rules_text": "Other Snake creatures you control get +2/+2.\nWhenever a Snake you control deals combat damage to a player, you may draw a card."
+  },
+  "71": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "30": {
+  "72": {
     "name": "Kami of Old Stone",
     "cost": "3W",
     "type": "Creature — Spirit",
     "rules_text": ""
   },
-  "31": {
+  "73": {
+    "name": "Brutal Deceiver",
+    "cost": "2R",
+    "type": "Creature — Spirit",
+    "rules_text": "{1}: Look at the top card of your library.\n{2}: Reveal the top card of your library. If it's a land card, this creature gets +1/+0 and gains first strike until end of turn. Activate only once each turn."
+  },
+  "74": {
+    "name": "Eerie Procession",
+    "cost": "2U",
+    "type": "Sorcery — Arcane",
+    "rules_text": "Search your library for an Arcane card, reveal that card, put it into your hand, then shuffle."
+  },
+  "75": {
     "name": "Student of Elements",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature has flying, flip it."
   },
-  "32": {
+  "76": {
     "name": "Akki Avalanchers",
     "cost": "R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "Sacrifice a land: This creature gets +2/+0 until end of turn. Activate only once each turn."
   },
-  "33": {
+  "77": {
+    "name": "Initiate of Blood",
+    "cost": "3R",
+    "type": "Creature — Ogre Shaman",
+    "rules_text": "{T}: This creature deals 1 damage to target creature that was dealt damage this turn. When that creature dies this turn, flip this creature."
+  },
+  "78": {
     "name": "Kami of Lunacy",
     "cost": "4BB",
     "type": "Creature — Spirit",
-    "rules_text": "Flying\nSoulshift 5 (When this creature dies, you may return target Spirit card with mana value 5 or less from your graveyard to your hand.)"
+    "rules_text": "Flying\nSoulshift 5"
   },
-  "34": {
+  "79": {
+    "name": "Ryusei, the Falling Star",
+    "cost": "5R",
+    "type": "Legendary Creature — Dragon Spirit",
+    "rules_text": "Flying\nWhen Ryusei dies, it deals 5 damage to each creature without flying."
+  },
+  "80": {
     "name": "Soulless Revival",
     "cost": "1B",
     "type": "Instant — Arcane",
     "rules_text": "Return target creature card from your graveyard to your hand.\nSplice onto Arcane {1}{B}"
   },
-  "35": {
+  "81": {
+    "name": "Glimpse of Nature",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Whenever you cast a creature spell this turn, draw a card."
+  },
+  "82": {
+    "name": "Hisoka's Guard",
+    "cost": "1U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "You may choose not to untap this creature during your untap step.\n{1}{U}, {T}: Target creature you control other than this creature has shroud for as long as this creature remains tapped."
+  },
+  "83": {
+    "name": "Strength of Cedars",
+    "cost": "4G",
+    "type": "Instant — Arcane",
+    "rules_text": "Target creature gets +X/+X until end of turn, where X is the number of lands you control."
+  },
+  "84": {
+    "name": "Nagao, Bound by Honor",
+    "cost": "3W",
+    "type": "Legendary Creature — Human Samurai",
+    "rules_text": "Bushido 1\nWhenever Nagao attacks, Samurai creatures you control get +1/+1 until end of turn."
+  },
+  "85": {
     "name": "Counsel of the Soratami",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Draw two cards."
   },
-  "36": {
+  "86": {
+    "name": "Soratami Rainshaper",
+    "cost": "2U",
+    "type": "Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{3}, Return a land you control to its owner's hand: Target creature you control gains shroud until end of turn."
+  },
+  "87": {
+    "name": "Terashi's Cry",
+    "cost": "3W",
+    "type": "Sorcery — Arcane",
+    "rules_text": "Tap up to three target creatures."
+  },
+  "88": {
+    "name": "The Unspeakable",
+    "cost": "6UUU",
+    "type": "Legendary Creature — Spirit",
+    "rules_text": "Flying, Trample\nWhenever The Unspeakable deals combat damage to a player, you may return target Arcane card from your graveyard to your hand."
+  },
+  "89": {
+    "name": "Kodama of the South Tree",
+    "cost": "2GG",
+    "type": "Legendary Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, each other creature you control gets +1/+1 and gains trample until end of turn."
+  },
+  "90": {
+    "name": "Orochi Hatchery",
+    "cost": "XX",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with X charge counters on it.\n{5}, {T}: Create a 1/1 green Snake creature token for each charge counter on this artifact."
+  },
+  "91": {
     "name": "Dance of Shadows",
     "cost": "3BB",
     "type": "Sorcery — Arcane",
     "rules_text": "Creatures you control get +1/+0 and gain fear until end of turn."
   },
-  "37": {
+  "92": {
     "name": "Graceful Adept",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "You have no maximum hand size."
   },
-  "38": {
+  "93": {
+    "name": "Sire of the Storm",
+    "cost": "4UU",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\nWhenever you cast a Spirit or Arcane spell, you may draw a card."
+  },
+  "94": {
     "name": "Blood Rites",
     "cost": "3RR",
     "type": "Enchantment",
     "rules_text": "{1}{R}, Sacrifice a creature: This enchantment deals 2 damage to any target."
   },
-  "39": {
+  "95": {
     "name": "Ronin Houndmaster",
     "cost": "2R",
     "type": "Creature — Human Samurai",
-    "rules_text": "Haste\nBushido 1 (Whenever this creature blocks or becomes blocked, it gets +1/+1 until end of turn.)"
+    "rules_text": "Haste\nBushido 1"
   },
-  "40": {
+  "96": {
+    "name": "Konda's Hatamoto",
+    "cost": "1W",
+    "type": "Creature — Human Samurai",
+    "rules_text": "Bushido 1\nAs long as you control a legendary Samurai, this creature gets +1/+2 and has vigilance."
+  },
+  "97": {
     "name": "Azusa, Lost but Seeking",
     "cost": "2G",
     "type": "Legendary Creature — Human Monk",
     "rules_text": "You may play two additional lands on each of your turns."
   },
-  "41": {
+  "98": {
+    "name": "Samurai of the Pale Curtain",
+    "cost": "WW",
+    "type": "Creature — Fox Samurai",
+    "rules_text": "Bushido 1\nIf a permanent would be put into a graveyard, exile it instead."
+  },
+  "99": {
+    "name": "Uncontrollable Anger",
+    "cost": "2RR",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature gets +2/+2 and attacks each combat if able."
+  },
+  "100": {
     "name": "Stone Rain",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Destroy target land."
   },
-  "42": {
+  "101": {
     "name": "Vigilance",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has vigilance."
   },
-  "43": {
+  "102": {
+    "name": "Dosan the Falling Leaf",
+    "cost": "1GG",
+    "type": "Legendary Creature — Human Monk",
+    "rules_text": "Players can cast spells only during their own turns."
+  },
+  "103": {
+    "name": "Guardian of Solitude",
+    "cost": "1U",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, target creature gains flying until end of turn."
+  },
+  "104": {
     "name": "Lantern-Lit Graveyard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This land doesn't untap during your next untap step."
   },
-  "44": {
+  "105": {
+    "name": "Gutwrencher Oni",
+    "cost": "3BB",
+    "type": "Creature — Demon Spirit",
+    "rules_text": "Trample\nAt the beginning of your upkeep, discard a card if you don't control an Ogre."
+  },
+  "106": {
+    "name": "Candles' Glow",
+    "cost": "1W",
+    "type": "Instant — Arcane",
+    "rules_text": "Prevent the next 3 damage that would be dealt to any target this turn. You gain life equal to the damage prevented this way.\nSplice onto Arcane {1}{W}"
+  },
+  "107": {
+    "name": "Dripping-Tongue Zubera",
+    "cost": "1G",
+    "type": "Creature — Zubera Spirit",
+    "rules_text": "When this creature dies, create a 1/1 colorless Spirit creature token for each Zubera that died this turn."
+  },
+  "108": {
     "name": "Lure",
     "cost": "1GG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nAll creatures able to block enchanted creature do so."
   },
-  "45": {
+  "109": {
+    "name": "Hana Kami",
+    "cost": "G",
+    "type": "Creature — Spirit",
+    "rules_text": "{1}{G}, Sacrifice this creature: Return target Arcane card from your graveyard to your hand."
+  },
+  "110": {
+    "name": "Soratami Seer",
+    "cost": "4U",
+    "type": "Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{4}, Return two lands you control to their owner's hand: Discard all the cards in your hand, then draw that many cards."
+  },
+  "111": {
+    "name": "Vassal's Duty",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "{1}: The next 1 damage that would be dealt to target legendary creature you control this turn is dealt to you instead."
+  },
+  "112": {
+    "name": "Pain Kami",
+    "cost": "2R",
+    "type": "Creature — Spirit",
+    "rules_text": "{X}{R}, Sacrifice this creature: It deals X damage to target creature."
+  },
+  "113": {
     "name": "Cleanfall",
     "cost": "2W",
     "type": "Sorcery — Arcane",
     "rules_text": "Destroy all enchantments."
   },
-  "46": {
+  "114": {
+    "name": "Bushi Tenderfoot",
+    "cost": "W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "When a creature dealt damage by this creature this turn dies, flip this creature."
+  },
+  "115": {
+    "name": "Akki Underminer",
+    "cost": "3R",
+    "type": "Creature — Goblin Rogue Shaman",
+    "rules_text": "Whenever this creature deals combat damage to a player, that player sacrifices a permanent of their choice."
+  },
+  "116": {
     "name": "Consuming Vortex",
     "cost": "1U",
     "type": "Instant — Arcane",
     "rules_text": "Return target creature to its owner's hand.\nSplice onto Arcane {3}{U}"
   },
-  "47": {
+  "117": {
+    "name": "Shisato, Whispering Hunter",
+    "cost": "3G",
+    "type": "Legendary Creature — Snake Warrior",
+    "rules_text": "At the beginning of your upkeep, sacrifice a Snake.\nWhenever Shisato deals combat damage to a player, that player skips their next untap step."
+  },
+  "118": {
+    "name": "Kitsune Riftwalker",
+    "cost": "1WW",
+    "type": "Creature — Fox Wizard",
+    "rules_text": "Protection from Spirits and from Arcane"
+  },
+  "119": {
+    "name": "Eiganjo Castle",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {W}.\n{W}, {T}: Prevent the next 2 damage that would be dealt to target legendary creature this turn."
+  },
+  "120": {
+    "name": "Long-Forgotten Gohei",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Arcane spells you cast cost {1} less to cast.\nSpirit creatures you control get +1/+1."
+  },
+  "121": {
     "name": "Gibbering Kami",
     "cost": "3B",
     "type": "Creature — Spirit",
-    "rules_text": "Flying\nSoulshift 3 (When this creature dies, you may return target Spirit card with mana value 3 or less from your graveyard to your hand.)"
+    "rules_text": "Flying\nSoulshift 3"
   },
-  "48": {
+  "122": {
+    "name": "Soilshaper",
+    "cost": "1G",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, target land becomes a 3/3 creature until end of turn. It's still a land."
+  },
+  "123": {
+    "name": "Silent-Chant Zubera",
+    "cost": "1W",
+    "type": "Creature — Zubera Spirit",
+    "rules_text": "When this creature dies, you gain 2 life for each Zubera that died this turn."
+  },
+  "124": {
+    "name": "Joyous Respite",
+    "cost": "3G",
+    "type": "Sorcery — Arcane",
+    "rules_text": "You gain 1 life for each land you control."
+  },
+  "125": {
     "name": "Cloudcrest Lake",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This land doesn't untap during your next untap step."
   },
-  "49": {
+  "126": {
     "name": "Night of Souls' Betrayal",
     "cost": "2BB",
     "type": "Legendary Enchantment",
     "rules_text": "All creatures get -1/-1."
   },
-  "50": {
+  "127": {
+    "name": "Swallowing Plague",
+    "cost": "XBB",
+    "type": "Sorcery — Arcane",
+    "rules_text": "Swallowing Plague deals X damage to target creature and you gain X life."
+  },
+  "128": {
     "name": "Sokenzan Bruiser",
     "cost": "4R",
     "type": "Creature — Ogre Warrior",
     "rules_text": "Mountainwalk"
   },
-  "51": {
+  "129": {
+    "name": "Uyo, Silent Prophet",
+    "cost": "4UU",
+    "type": "Legendary Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{2}, Return two lands you control to their owner's hand: Copy target instant or sorcery spell. You may choose new targets for the copy."
+  },
+  "130": {
+    "name": "Earthshaker",
+    "cost": "4RR",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, this creature deals 2 damage to each creature without flying."
+  },
+  "131": {
     "name": "Humble Budoka",
     "cost": "1G",
     "type": "Creature — Human Monk",
     "rules_text": "Shroud"
   },
-  "52": {
+  "132": {
+    "name": "Akki Coalflinger",
+    "cost": "1RR",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "First strike\n{R}, {T}: Attacking creatures gain first strike until end of turn."
+  },
+  "133": {
+    "name": "Kami of the Hunt",
+    "cost": "2G",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, this creature gets +1/+1 until end of turn."
+  },
+  "134": {
+    "name": "Bloodthirsty Ogre",
+    "cost": "2B",
+    "type": "Creature — Ogre Warrior Shaman",
+    "rules_text": "{T}: Put a devotion counter on this creature.\n{T}: Target creature gets -X/-X until end of turn, where X is the number of devotion counters on this creature. Activate only if you control a Demon."
+  },
+  "135": {
+    "name": "Blind with Anger",
+    "cost": "3R",
+    "type": "Instant — Arcane",
+    "rules_text": "Untap target nonlegendary creature and gain control of it until end of turn. That creature gains haste until end of turn."
+  },
+  "136": {
+    "name": "Nature's Will",
+    "cost": "2GG",
+    "type": "Enchantment",
+    "rules_text": "Whenever one or more creatures you control deal combat damage to a player, tap all lands that player controls and untap all lands you control."
+  },
+  "137": {
+    "name": "Kiku, Night's Flower",
+    "cost": "BB",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "{2}{B}{B}, {T}: Target creature deals damage to itself equal to its power."
+  },
+  "138": {
+    "name": "Kitsune Healer",
+    "cost": "3W",
+    "type": "Creature — Fox Cleric",
+    "rules_text": "{T}: Prevent the next 1 damage that would be dealt to any target this turn.\n{T}: Prevent all damage that would be dealt to target legendary creature this turn."
+  },
+  "139": {
+    "name": "Rootrunner",
+    "cost": "2GG",
+    "type": "Creature — Spirit",
+    "rules_text": "{G}{G}, Sacrifice this creature: Put target land on top of its owner's library.\nSoulshift 3"
+  },
+  "140": {
     "name": "Samurai Enforcers",
     "cost": "4WW",
     "type": "Creature — Human Samurai",
-    "rules_text": "Bushido 2 (Whenever this creature blocks or becomes blocked, it gets +2/+2 until end of turn.)"
+    "rules_text": "Bushido 2"
   },
-  "53": {
+  "141": {
+    "name": "Honden of Life's Web",
+    "cost": "4G",
+    "type": "Legendary Enchantment — Shrine",
+    "rules_text": "At the beginning of your upkeep, create a 1/1 colorless Spirit creature token for each Shrine you control."
+  },
+  "142": {
+    "name": "Orbweaver Kumo",
+    "cost": "4GG",
+    "type": "Creature — Spirit",
+    "rules_text": "Reach\nWhenever you cast a Spirit or Arcane spell, this creature gains forestwalk until end of turn."
+  },
+  "143": {
     "name": "Nezumi Cutthroat",
     "cost": "1B",
     "type": "Creature — Rat Warrior",
     "rules_text": "Fear\nThis creature can't block."
   },
-  "54": {
+  "144": {
+    "name": "Kiki-Jiki, Mirror Breaker",
+    "cost": "2RRR",
+    "type": "Legendary Creature — Goblin Shaman",
+    "rules_text": "Haste\n{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. Sacrifice it at the beginning of the next end step."
+  },
+  "145": {
+    "name": "Soratami Mirror-Guard",
+    "cost": "3U",
+    "type": "Creature — Moonfolk Wizard",
+    "rules_text": "Flying\n{2}, Return a land you control to its owner's hand: Target creature with power 2 or less can't be blocked this turn."
+  },
+  "146": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "55": {
+  "147": {
+    "name": "Peer Through Depths",
+    "cost": "1U",
+    "type": "Instant — Arcane",
+    "rules_text": "Look at the top five cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "148": {
     "name": "Jukai Messenger",
     "cost": "G",
     "type": "Creature — Human Monk",
     "rules_text": "Forestwalk"
   },
-  "56": {
+  "149": {
+    "name": "Call to Glory",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Untap all creatures you control. Samurai creatures you control get +1/+1 until end of turn."
+  },
+  "150": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "57": {
+  "151": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "58": {
+  "152": {
+    "name": "Hisoka, Minamo Sensei",
+    "cost": "2UU",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "{2}{U}, Discard a card: Counter target spell if it has the same mana value as the discarded card."
+  },
+  "153": {
     "name": "Pull Under",
     "cost": "5B",
     "type": "Instant — Arcane",
     "rules_text": "Target creature gets -5/-5 until end of turn."
   },
-  "59": {
+  "154": {
+    "name": "Honor-Worn Shaku",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {C}.\nTap an untapped legendary permanent you control: Untap this artifact."
+  },
+  "155": {
     "name": "Serpent Skin",
     "cost": "2G",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nEnchanted creature gets +1/+1.\n{G}: Regenerate enchanted creature."
   },
-  "60": {
+  "156": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "61": {
+  "157": {
     "name": "Lantern Kami",
     "cost": "W",
     "type": "Creature — Spirit",
     "rules_text": "Flying"
   },
-  "62": {
+  "158": {
     "name": "Wear Away",
     "cost": "GG",
     "type": "Instant — Arcane",
     "rules_text": "Destroy target artifact or enchantment.\nSplice onto Arcane {3}{G}"
   },
-  "63": {
+  "159": {
     "name": "Kodama's Might",
     "cost": "G",
     "type": "Instant — Arcane",
     "rules_text": "Target creature gets +2/+2 until end of turn.\nSplice onto Arcane {G}"
   },
-  "64": {
+  "160": {
+    "name": "Ragged Veins",
+    "cost": "1B",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nWhenever enchanted creature is dealt damage, its controller loses that much life."
+  },
+  "161": {
+    "name": "Kami of Fire's Roar",
+    "cost": "3R",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, target creature can't block this turn."
+  },
+  "162": {
+    "name": "Feral Deceiver",
+    "cost": "3G",
+    "type": "Creature — Spirit",
+    "rules_text": "{1}: Look at the top card of your library.\n{2}: Reveal the top card of your library. If it's a land card, this creature gets +2/+2 and gains trample until end of turn. Activate only once each turn."
+  },
+  "163": {
+    "name": "Kami of the Waning Moon",
+    "cost": "2B",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\nWhenever you cast a Spirit or Arcane spell, target creature gains fear until end of turn."
+  },
+  "164": {
+    "name": "Befoul",
+    "cost": "2BB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land or nonblack creature. It can't be regenerated."
+  },
+  "165": {
+    "name": "Nezumi Bone-Reader",
+    "cost": "1B",
+    "type": "Creature — Rat Shaman",
+    "rules_text": "{B}, Sacrifice a creature: Target player discards a card. Activate only as a sorcery."
+  },
+  "166": {
+    "name": "Kuro, Pitlord",
+    "cost": "6BBB",
+    "type": "Legendary Creature — Demon Spirit",
+    "rules_text": "At the beginning of your upkeep, sacrifice Kuro unless you pay {B}{B}{B}{B}.\nPay 1 life: Target creature gets -1/-1 until end of turn."
+  },
+  "167": {
     "name": "Reach Through Mists",
     "cost": "U",
     "type": "Instant — Arcane",
     "rules_text": "Draw a card."
   },
-  "65": {
+  "168": {
+    "name": "Part the Veil",
+    "cost": "3U",
+    "type": "Instant — Arcane",
+    "rules_text": "Return all creatures you control to their owner's hand."
+  },
+  "169": {
+    "name": "Teller of Tales",
+    "cost": "3UU",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\nWhenever you cast a Spirit or Arcane spell, you may tap or untap target creature."
+  },
+  "170": {
+    "name": "Iname, Life Aspect",
+    "cost": "4GG",
+    "type": "Legendary Creature — Spirit",
+    "rules_text": "When Iname dies, you may exile it. If you do, return any number of target Spirit cards from your graveyard to your hand."
+  },
+  "171": {
+    "name": "Budoka Gardener",
+    "cost": "1G",
+    "type": "Creature — Human Monk",
+    "rules_text": "{T}: You may put a land card from your hand onto the battlefield. If you control ten or more lands, flip this creature."
+  },
+  "172": {
     "name": "Indomitable Will",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nEnchanted creature gets +1/+2."
   },
-  "66": {
+  "173": {
     "name": "Rend Spirit",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Destroy target Spirit."
   },
-  "67": {
+  "174": {
+    "name": "General's Kabuto",
+    "cost": "4",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature has shroud.\nPrevent all combat damage that would be dealt to equipped creature.\nEquip {2}"
+  },
+  "175": {
+    "name": "Kokusho, the Evening Star",
+    "cost": "4BB",
+    "type": "Legendary Creature — Dragon Spirit",
+    "rules_text": "Flying\nWhen Kokusho dies, each opponent loses 5 life. You gain life equal to the life lost this way."
+  },
+  "176": {
     "name": "Isamaru, Hound of Konda",
     "cost": "W",
     "type": "Legendary Creature — Dog",
     "rules_text": ""
   },
-  "68": {
+  "177": {
+    "name": "Forbidden Orchard",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add one mana of any color.\nWhenever you tap this land for mana, target opponent creates a 1/1 colorless Spirit creature token."
+  },
+  "178": {
     "name": "Aura of Dominion",
     "cost": "UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\n{1}, Tap an untapped creature you control: Untap enchanted creature."
   },
-  "69": {
+  "179": {
     "name": "Orochi Sustainer",
     "cost": "1G",
     "type": "Creature — Snake Shaman",
     "rules_text": "{T}: Add {G}."
   },
-  "70": {
+  "180": {
+    "name": "Thief of Hope",
+    "cost": "2B",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, target opponent loses 1 life and you gain 1 life.\nSoulshift 2"
+  },
+  "181": {
+    "name": "Commune with Nature",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top five cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "182": {
+    "name": "Harsh Deceiver",
+    "cost": "3W",
+    "type": "Creature — Spirit",
+    "rules_text": "{1}: Look at the top card of your library.\n{2}: Reveal the top card of your library. If it's a land card, untap this creature and it gets +1/+1 until end of turn. Activate only once each turn."
+  },
+  "183": {
     "name": "Pinecrest Ridge",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This land doesn't untap during your next untap step."
   },
-  "71": {
+  "184": {
     "name": "Tranquil Garden",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {G} or {W}. This land doesn't untap during your next untap step."
   },
-  "72": {
+  "185": {
+    "name": "Innocence Kami",
+    "cost": "3WW",
+    "type": "Creature — Spirit",
+    "rules_text": "{W}, {T}: Tap target creature.\nWhenever you cast a Spirit or Arcane spell, untap this creature."
+  },
+  "186": {
     "name": "Oni Possession",
     "cost": "2B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nAt the beginning of your upkeep, sacrifice a creature.\nEnchanted creature gets +3/+3 and has trample.\nEnchanted creature is a Demon Spirit."
   },
-  "73": {
+  "187": {
+    "name": "Sakura-Tribe Elder",
+    "cost": "1G",
+    "type": "Creature — Snake Shaman",
+    "rules_text": "Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "188": {
+    "name": "Callous Deceiver",
+    "cost": "2U",
+    "type": "Creature — Spirit",
+    "rules_text": "{1}: Look at the top card of your library.\n{2}: Reveal the top card of your library. If it's a land card, this creature gets +1/+0 and gains flying until end of turn. Activate only once each turn."
+  },
+  "189": {
+    "name": "Orochi Eggwatcher",
+    "cost": "2G",
+    "type": "Creature — Snake Shaman",
+    "rules_text": "{2}{G}, {T}: Create a 1/1 green Snake creature token. If you control ten or more creatures, flip this creature."
+  },
+  "190": {
+    "name": "Ore Gorger",
+    "cost": "3RR",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever you cast a Spirit or Arcane spell, you may destroy target nonbasic land."
+  },
+  "191": {
+    "name": "Ben-Ben, Akki Hermit",
+    "cost": "2RR",
+    "type": "Legendary Creature — Goblin Shaman",
+    "rules_text": "{T}: Ben-Ben deals damage to target attacking creature equal to the number of untapped Mountains you control."
+  },
+  "192": {
     "name": "Glacial Ray",
     "cost": "1R",
     "type": "Instant — Arcane",
     "rules_text": "Glacial Ray deals 2 damage to any target.\nSplice onto Arcane {1}{R}"
   },
-  "74": {
+  "193": {
     "name": "Vine Kami",
     "cost": "6G",
     "type": "Creature — Spirit",
-    "rules_text": "Menace\nSoulshift 6 (When this creature dies, you may return target Spirit card with mana value 6 or less from your graveyard to your hand.)"
+    "rules_text": "Menace\nSoulshift 6"
   },
-  "75": {
+  "194": {
+    "name": "Blessed Breath",
+    "cost": "W",
+    "type": "Instant — Arcane",
+    "rules_text": "Target creature you control gains protection from the color of your choice until end of turn.\nSplice onto Arcane {W}"
+  },
+  "195": {
     "name": "Kami of the Palace Fields",
     "cost": "5W",
     "type": "Creature — Spirit",
-    "rules_text": "Flying, First strike\nSoulshift 5 (When this creature dies, you may return target Spirit card with mana value 5 or less from your graveyard to your hand.)"
+    "rules_text": "Flying, First strike\nSoulshift 5"
   },
-  "76": {
+  "196": {
     "name": "Hideous Laughter",
     "cost": "2BB",
     "type": "Instant — Arcane",
     "rules_text": "All creatures get -2/-2 until end of turn.\nSplice onto Arcane {3}{B}{B}"
   },
-  "77": {
+  "197": {
     "name": "Kami of Ancient Law",
     "cost": "1W",
     "type": "Creature — Spirit",
     "rules_text": "Sacrifice this creature: Destroy target enchantment."
   },
-  "78": {
+  "198": {
+    "name": "Reito Lantern",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{3}: Put target card from a graveyard on the bottom of its owner's library."
+  },
+  "199": {
     "name": "Burr Grafter",
     "cost": "3G",
     "type": "Creature — Spirit",
-    "rules_text": "Sacrifice this creature: Target creature gets +2/+2 until end of turn.\nSoulshift 3 (When this creature dies, you may return target Spirit card with mana value 3 or less from your graveyard to your hand.)"
+    "rules_text": "Sacrifice this creature: Target creature gets +2/+2 until end of turn.\nSoulshift 3"
   },
-  "79": {
+  "200": {
+    "name": "Soratami Cloudskater",
+    "cost": "1U",
+    "type": "Creature — Moonfolk Rogue",
+    "rules_text": "Flying\n{2}, Return a land you control to its owner's hand: Draw a card, then discard a card."
+  },
+  "201": {
     "name": "River Kaijin",
     "cost": "2U",
     "type": "Creature — Spirit",
     "rules_text": ""
   },
-  "80": {
+  "202": {
     "name": "Lifted by Clouds",
     "cost": "2U",
     "type": "Instant — Arcane",
     "rules_text": "Target creature gains flying until end of turn.\nSplice onto Arcane {1}{U}"
   },
-  "81": {
+  "203": {
     "name": "Mystic Restraints",
     "cost": "2UU",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "82": {
+  "204": {
     "name": "Konda, Lord of Eiganjo",
     "cost": "5WW",
     "type": "Legendary Creature — Human Samurai",
-    "rules_text": "Vigilance, Indestructible\nBushido 5 (Whenever this creature blocks or becomes blocked, it gets +5/+5 until end of turn.)"
+    "rules_text": "Vigilance, Indestructible\nBushido 5"
   },
-  "83": {
+  "205": {
     "name": "Heartbeat of Spring",
     "cost": "2G",
     "type": "Enchantment",
     "rules_text": "Whenever a player taps a land for mana, that player adds one mana of any type that land produced."
   },
-  "84": {
+  "206": {
     "name": "Kami of Twisted Reflection",
     "cost": "1UU",
     "type": "Creature — Spirit",
     "rules_text": "Sacrifice this creature: Return target creature you control to its owner's hand."
   },
-  "85": {
+  "207": {
     "name": "Midnight Covenant",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{B}: This creature gets +1/+1 until end of turn.\""
   },
-  "86": {
+  "208": {
     "name": "Waking Nightmare",
     "cost": "2B",
     "type": "Sorcery — Arcane",
     "rules_text": "Target player discards two cards."
   },
-  "87": {
+  "209": {
+    "name": "Hair-Strung Koto",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "Tap an untapped creature you control: Target player mills a card."
+  },
+  "210": {
+    "name": "Tenza, Godo's Maul",
+    "cost": "3",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1. As long as it's legendary, it gets an additional +2/+2. As long as it's red, it has trample.\nEquip {1}"
+  },
+  "211": {
     "name": "Scuttling Death",
     "cost": "4B",
     "type": "Creature — Spirit",
-    "rules_text": "Sacrifice this creature: Target creature gets -1/-1 until end of turn.\nSoulshift 4 (When this creature dies, you may return target Spirit card with mana value 4 or less from your graveyard to your hand.)"
+    "rules_text": "Sacrifice this creature: Target creature gets -1/-1 until end of turn.\nSoulshift 4"
   },
-  "88": {
+  "212": {
     "name": "Dampen Thought",
     "cost": "1U",
     "type": "Instant — Arcane",
     "rules_text": "Target player mills four cards.\nSplice onto Arcane {1}{U}"
   },
-  "89": {
+  "213": {
     "name": "Unnatural Speed",
     "cost": "R",
     "type": "Instant — Arcane",

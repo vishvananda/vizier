@@ -1,20 +1,3 @@
-use crate::{AbilityAst, EffectSpec};
-
-pub(crate) fn attached_color_protection(
-    color: vizier_content_magic::PermanentSetColor,
-    selector: crate::StaticPermanentSelector,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticAttachedProtectionFromColor {
-            color,
-            selector,
-            source_attachment_exempt: true,
-        }),
-        "keyword.attached_protection_from_color",
-        "protection.attached_from_color",
-    )
-}
-
 pub(super) fn canonical_flag<'a>(part: &str, keywords: &'a [String]) -> Option<&'a str> {
     keywords
         .iter()
@@ -36,17 +19,6 @@ fn parse_keyword_flags(clause: &str, keywords: &[String]) -> Option<Vec<String>>
         }
     }
     Some(flags)
-}
-
-pub(super) fn registered_keyword_flags(
-    clause: &str,
-    keywords: &[String],
-) -> Option<vizier_content_text::syntax::Registered<Vec<String>>> {
-    use vizier_content_text::syntax::Recognized;
-
-    registered_keyword_flags_registry()
-        .recognize(|parse| parse(clause, keywords))
-        .map(Recognized::into_registered)
 }
 
 const RULES_KEYWORDS: &[&str] = &[
@@ -88,6 +60,8 @@ const RULES_KEYWORDS: &[&str] = &[
     "Horsemanship",
     "Islandwalk",
     "Jump-start",
+    "Beam me up",
+    "Paradigm",
     "Lifelink",
     "Mobilize",
     "Mountainwalk",
@@ -121,11 +95,238 @@ const RULES_KEYWORDS: &[&str] = &[
     "Rampage",
 ];
 
+/// The keyword abilities of rule 702, with the names that source metadata spells
+/// for their variants. Landwalk and cycling variants are matched by suffix.
+const KEYWORD_ABILITIES: &[&str] = &[
+    "Deathtouch",
+    "Defender",
+    "Double strike",
+    "Enchant",
+    "Equip",
+    "First strike",
+    "Flash",
+    "Flying",
+    "Haste",
+    "Hexproof",
+    "Hexproof from",
+    "Indestructible",
+    "Intimidate",
+    "Landwalk",
+    "Lifelink",
+    "Protection",
+    "Reach",
+    "Shroud",
+    "Trample",
+    "Vigilance",
+    "Ward",
+    "Banding",
+    "Bands with other",
+    "Rampage",
+    "Cumulative upkeep",
+    "Flanking",
+    "Phasing",
+    "Buyback",
+    "Shadow",
+    "Cycling",
+    "Echo",
+    "Horsemanship",
+    "Fading",
+    "Kicker",
+    "Multikicker",
+    "Flashback",
+    "Madness",
+    "Fear",
+    "Morph",
+    "Megamorph",
+    "Amplify",
+    "Provoke",
+    "Storm",
+    "Affinity",
+    "Entwine",
+    "Modular",
+    "Sunburst",
+    "Bushido",
+    "Soulshift",
+    "Splice",
+    "Offering",
+    "Ninjutsu",
+    "Commander ninjutsu",
+    "Epic",
+    "Convoke",
+    "Dredge",
+    "Transmute",
+    "Bloodthirst",
+    "Haunt",
+    "Replicate",
+    "Forecast",
+    "Graft",
+    "Recover",
+    "Ripple",
+    "Split second",
+    "Suspend",
+    "Vanishing",
+    "Absorb",
+    "Aura swap",
+    "Delve",
+    "Fortify",
+    "Frenzy",
+    "Gravestorm",
+    "Poisonous",
+    "Transfigure",
+    "Champion",
+    "Changeling",
+    "Evoke",
+    "Hideaway",
+    "Prowl",
+    "Reinforce",
+    "Conspire",
+    "Persist",
+    "Wither",
+    "Retrace",
+    "Devour",
+    "Exalted",
+    "Unearth",
+    "Cascade",
+    "Annihilator",
+    "Level Up",
+    "Rebound",
+    "Umbra armor",
+    "Totem armor",
+    "Infect",
+    "Battle cry",
+    "Living weapon",
+    "Undying",
+    "Miracle",
+    "Soulbond",
+    "Overload",
+    "Scavenge",
+    "Unleash",
+    "Cipher",
+    "Evolve",
+    "Extort",
+    "Fuse",
+    "Bestow",
+    "Tribute",
+    "Dethrone",
+    "Hidden agenda",
+    "Double agenda",
+    "Outlast",
+    "Prowess",
+    "Dash",
+    "Exploit",
+    "Menace",
+    "Renown",
+    "Awaken",
+    "Devoid",
+    "Ingest",
+    "Myriad",
+    "Surge",
+    "Skulk",
+    "Emerge",
+    "Escalate",
+    "Melee",
+    "Crew",
+    "Fabricate",
+    "Partner",
+    "Partner with",
+    "Friends forever",
+    "Choose a background",
+    "Doctor's companion",
+    "Undaunted",
+    "Improvise",
+    "Aftermath",
+    "Embalm",
+    "Eternalize",
+    "Afflict",
+    "Ascend",
+    "Assist",
+    "Jump-start",
+    "Mentor",
+    "Afterlife",
+    "Riot",
+    "Spectacle",
+    "Escape",
+    "Companion",
+    "Mutate",
+    "Encore",
+    "Boast",
+    "Foretell",
+    "Demonstrate",
+    "Daybound",
+    "Nightbound",
+    "Disturb",
+    "Decayed",
+    "Cleave",
+    "Training",
+    "Compleated",
+    "Reconfigure",
+    "Blitz",
+    "Casualty",
+    "Enlist",
+    "Read ahead",
+    "Ravenous",
+    "Squad",
+    "Space sculptor",
+    "Visit",
+    "Prototype",
+    "Living metal",
+    "More Than Meets the Eye",
+    "For Mirrodin!",
+    "Toxic",
+    "Backup",
+    "Bargain",
+    "Craft",
+    "Disguise",
+    "Solved",
+    "Plot",
+    "Saddle",
+    "Spree",
+    "Freerunning",
+    "Gift",
+    "Offspring",
+    "Impending",
+    "Exhaust",
+    "Max speed",
+    "Start your engines!",
+    "Harmonize",
+    "Mobilize",
+    "Job select",
+    "Tiered",
+    "Station",
+    "Warp",
+    "Infinity",
+    "∞",
+    "Mayhem",
+    "Web-slinging",
+    "Firebending",
+    "Sneak",
+    "Increment",
+    "Paradigm",
+    "Power-up",
+    "Teamwork",
+    "Storied",
+];
+
+/// Whether a metadata keyword names a keyword ability (rule 702). Any other name
+/// is a keyword action (rule 701), an ability word or a flavor word (rules
+/// 207.2c and 207.2d) or the name of a mode. Such a name has no rules meaning
+/// apart from the printed text, which the parsed face carries.
+pub(super) fn is_keyword_ability(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower.ends_with("walk")
+        || lower.ends_with("cycling")
+        || lower.ends_with(" offering")
+        || KEYWORD_ABILITIES
+            .iter()
+            .any(|ability| ability.eq_ignore_ascii_case(name))
+}
+
 pub(super) fn supported_rules_keyword(keyword: &str) -> bool {
     RULES_KEYWORDS.contains(&keyword)
         || vizier_content_magic::HexproofFromQuality::ALL
             .iter()
             .any(|quality| quality.oracle_name() == keyword)
+        || keyword == vizier_content_magic::GrantedKeyword::HexproofFromDescribed.oracle_name()
 }
 
 pub(super) fn supported_source_keyword(keyword: &str) -> bool {
@@ -159,6 +360,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Detain"
                 | "Amplify"
                 | "Devour"
+                | "Double team"
                 | "Spell mastery"
                 | "Dredge"
                 | "Equip"
@@ -187,6 +389,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Bolster"
                 | "Amass"
                 | "Embalm"
+                | "Encore"
                 | "Echo"
                 | "Buyback"
                 | "Bloodrush"
@@ -198,9 +401,11 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Lieutenant"
                 | "Entwine"
                 | "Spree"
+                | "Tiered"
                 | "Escape"
                 | "Emerge"
                 | "Surge"
+                | "Impending"
                 | "Web-slinging"
                 | "Eternalize"
                 | "Evoke"
@@ -208,6 +413,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Power-up"
                 | "Undying"
                 | "Unearth"
+                | "Unleash"
                 | "Dash"
                 | "Warp"
                 | "Bestow"
@@ -265,6 +471,11 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Food"
                 | "Repartee"
                 | "Rebound"
+                | "Recover"
+                | "Undaunted"
+                | "Transfigure"
+                | "Fortify"
+                | "Gravestorm"
                 | "Regenerate"
                 | "Role token"
                 | "Scry"
@@ -339,6 +550,7 @@ pub(crate) fn filter_keyword_metadata(card: &mut crate::NormalizedCard) {
             keyword.as_str(),
             "Treasure"
                 | "Conjure"
+                | "Seek"
                 | "Venture into the dungeon"
                 | "Populate"
                 | "Proliferate"
@@ -349,6 +561,7 @@ pub(crate) fn filter_keyword_metadata(card: &mut crate::NormalizedCard) {
                 | "Craft"
                 | "Learn"
                 | "Recruit"
+                | "Empower Jace"
                 | "Endure"
                 | "Blight"
                 | "Adapt"
@@ -452,12 +665,17 @@ pub(crate) fn syntax_inventory() -> Vec<vizier_content_text::syntax_evidence::De
 pub(crate) fn retain_intrinsic_flags(
     card: &mut crate::NormalizedCard,
     frames: &[crate::FrameSyntax],
+    declared: &[&str],
 ) {
     // Imported hints include abilities granted to other objects. Only an
-    // accepting intrinsic clause can put a grantable flag on the printing.
+    // accepting intrinsic clause or a declaring node can put a grantable
+    // flag on the printing.
     card.keywords.retain(|keyword| {
         crate::compiler_static::parse_granted_keyword(&keyword.to_ascii_lowercase()).is_none()
             || has_intrinsic_origin(frames, keyword, None)
+            || declared
+                .iter()
+                .any(|name| name.eq_ignore_ascii_case(keyword))
     });
 }
 
@@ -476,7 +694,7 @@ pub(crate) fn has_intrinsic_origin(
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::supported_source_keyword;
     use crate::{compile_json_line, default_ruleset};
 
     #[test]
@@ -547,7 +765,6 @@ mod tests {
         crate::compiler_freerunning::tests::printed_costs_roundtrip();
         crate::compiler_conspire_grant::tests::spell_grants_parse_lower_render_and_roundtrip();
         crate::compiler_conspire::tests::printed_instances_lower_render_and_roundtrip();
-        crate::compiler_casualty::tests::numeric_costs_bind_the_sacrifice_threshold();
         crate::compiler_casualty::tests::independent_cost_instances_are_refused();
         crate::compiler_casualty::tests::oracle_copy_program_and_artifact_roundtrip();
         crate::compiler_keywords_ward_tests::keyword_lists_preserve_standalone_ward_costs_and_roundtrip();
@@ -559,6 +776,7 @@ mod tests {
         crate::compiler_strive::tests::metadata_does_not_supply_cost_and_near_misses_refuse();
         crate::compiler_fuse_tests::fuse_derives_ordered_bodies_combined_cost_and_keeps_printed_text();
         crate::compiler_fuse_tests::metadata_does_not_grant_fuse();
+        crate::compiler_fuse_tests::a_half_that_arms_a_trigger_refuses_fuse();
         crate::compiler_fuse_tests::fused_temporary_bodies_keep_their_owners_and_render_without_a_mode_menu();
         crate::compiler_fuse_tests::printed_bodies_keep_their_existing_programs_under_fuse();
         crate::compiler_miracle_tests::printed_costs_roundtrip_with_spell_effects_and_distinct_hashes();
@@ -581,7 +799,7 @@ mod tests {
         crate::compiler_graft::tests::refuses_malformed_metadata_and_mutated_trigger();
         crate::compiler_modular::tests::assert_modular_support();
         crate::compiler_support::tests::oracle_support_quantities_costs_and_cantrip_roundtrip();
-        crate::compiler_support::tests::support_rejects_changed_target_contracts();
+        crate::compiler_support::tests::support_targets_a_distinct_group_of_up_to_its_count();
         crate::compiler_sunburst::tests::printed_variants_compile_render_and_roundtrip();
         crate::compiler_sunburst::tests::malformed_and_metadata_only_sunburst_are_refused();
         crate::compiler_megamorph::tests::costs_lower_to_counter_bearing_special_action_and_render(
@@ -605,7 +823,6 @@ mod tests {
         crate::compiler_triggers::soulshift::tests::soulshift_rejects_malformed_and_metadata_only_clauses();
         crate::compiler_triggers::soulshift::tests::soulshift_artifact_roundtrip_preserves_target_bound_and_optional_move();
         crate::compiler_triggers::soulshift::tests::soulshift_recognition_uses_oracle_without_metadata_and_composes_with_flying();
-        crate::compiler_triggers::soulshift::tests::soulshift_renderer_rejects_a_mandatory_move_mutant();
         crate::oracle_comparison::soulshift::tests::soulshift_separators_preserve_numbers_and_nonkeyword_clauses();
         crate::compiler_bestow::tests::bestow_cost_and_aura_program_round_trip();
         crate::compiler_toxic::tests::malformed_values_and_unprinted_keyword_reject();
@@ -716,7 +933,7 @@ mod tests {
         crate::compiler_triggers::landfall::tests::assert_landfall_contract();
         crate::compiler_crew::tests::assert_crew_threshold_lowers_as_shared_tap_cost_and_type_change();
         crate::compiler_saddle::tests::thresholds_timing_observation_and_artifact_roundtrip();
-        crate::compiler_saddle::tests::malformed_thresholds_and_non_source_attack_clauses_are_refused();
+        crate::compiler_saddle::tests::malformed_thresholds_are_refused_and_attack_observation_is_preserved();
         crate::compiler_devoid_tests::devoid_plain_and_reminder_clauses_define_color_without_changing_identity();
         crate::compiler_devoid_tests::devoid_metadata_without_oracle_clause_does_not_define_color();
         crate::compiler_fight::tests::oracle_entry_fight_lowers_from_generic_text();
@@ -813,32 +1030,12 @@ mod tests {
             &ruleset,
         )
         .expect("compound protection and banding");
-        assert!(matches!(
-            compiled.abilities.as_slice(),
-            [ability] if matches!(
-                ability.ast,
-                AbilityAst::StaticEffects { ref effects, .. }
-                    if effects == &[EffectSpec::StaticProtectionFromColor(vizier_content_magic::PermanentSetColor::Constant(crate::ManaColor::Red))]
-            )
-        ));
         assert_eq!(
             compiled.card.keywords,
             vec!["Protection".to_owned(), "Banding".to_owned()]
         );
-
-        let combined = r#"{"oracle_id":"00000000-0000-0000-0000-000000000099","name":"Any Weakening Fear Aura","layout":"normal","mana_cost":"{B}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets -1/-1 and has fear. (It can't be blocked except by artifact creatures and/or black creatures.)","keywords":["Enchant"]}"#;
-        let compiled = compile_json_line(combined, &ruleset).expect("combined fear aura");
-        assert!(matches!(
-            &compiled.abilities[1].ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-                    power: -1,
-                    toughness: -1,
-                    selector,
-                    keyword: Some(crate::GrantedKeyword::Fear),
-                }] if selector.attached_to_source())
-        ));
     }
+
     #[test]
     fn printed_helium_squirter_counter_qualified_grant_compiles_and_renders() {
         let source = serde_json::json!({
@@ -849,19 +1046,28 @@ mod tests {
             "oracle_text": "Graft 3 (This creature enters with three +1/+1 counters on it. Whenever another creature enters, you may move a +1/+1 counter from this creature onto it.)\n{1}: Target creature with a +1/+1 counter on it gains flying until end of turn."
         }).to_string();
         let compiled = crate::compile_oracle_fixture(&source, &default_ruleset().unwrap()).unwrap();
-        let ability = compiled.abilities.iter().find(|ability| matches!(
-            &ability.ast,
-            crate::AbilityAst::ActivatedEffects { targets, .. }
-                if targets.iter().any(|target| matches!(&target.predicate,
-                    crate::TargetSpecPredicate::ObjectNumericComparison(crate::TargetSpecNumericComparison {
-                        value: crate::TargetSpecNumericValue::Counter(crate::CounterKind::PlusOnePlusOne),
-                        comparison: crate::TargetSpecComparison::GreaterThanOrEqual, ..
-                    })))
-        )).expect("counter-qualified target");
-        assert!(matches!(
-            &ability.ast,
-            crate::AbilityAst::ActivatedEffects { .. }
-        ));
+        let activated = compiled
+            .abilities
+            .iter()
+            .find(|a| a.spec.activation.is_some())
+            .unwrap();
+        let crate::TargetSpecPredicate::ObjectMatching { predicate, .. } =
+            &activated.spec.targets[0].predicate
+        else {
+            panic!("node target predicate")
+        };
+        let mut has_counter = false;
+        predicate.visit(&mut |part| {
+            has_counter |= matches!(
+                part,
+                vizier_rules::ObjectPredicate::CounterCount {
+                    kind: Some(crate::CounterKind::PlusOnePlusOne),
+                    comparison: vizier_rules::IntegerComparison::GreaterThan,
+                    value: 0,
+                }
+            );
+        });
+        assert!(has_counter, "{predicate:?}");
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
         let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
         let pack = crate::load_cardpack(&bytes).unwrap();

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CMM.jeweled-lotus";
+case = "Five Lotuses each give three mana of one color, and each pays the whole cost of a commander of that color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Jeweled Lotus"];
+covers = ["605.1a", "106.6", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $white { owner = A; zone = hand; commander = A; }
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus_blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $blue { owner = A; zone = hand; commander = A; }
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus_red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f2f8847d-17a8-4c26-8a7a-1bb6c02f2b39" as $red { owner = A; zone = hand; commander = A; }
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus_black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "04e575d1-f843-4330-972f-e77b264073e0" as $black { owner = A; zone = hand; commander = A; }
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $green { owner = A; zone = hand; commander = A; }
+}
+
+actions {
+  A cast $white;
+  A cast $blue;
+  A cast $red;
+  A choose for $red choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $red choice 0 = false;
+  A cast $black;
+  A cast $green;
+}

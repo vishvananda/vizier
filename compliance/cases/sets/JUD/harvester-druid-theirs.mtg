@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JUD.harvester-druid-theirs";
+case = "A Mountain lets Harvester Druid make red only when its controller controls it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Harvester Druid"];
+covers = ["106.7", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2b4f43a-6609-43ca-ad0d-897b6f8cb22f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; zone = hand; }
+}
+
+actions {
+  A play $island;
+  A cast $gob;
+}

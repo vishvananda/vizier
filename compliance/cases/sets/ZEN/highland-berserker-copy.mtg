@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZEN.highland-berserker-copy";
+case = "A second Highland Berserker entering gives exactly one trigger to each Berserker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Highland Berserker"];
+covers = ["603.2", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "633849f6-fad7-49d7-8bf5-2a3a4510965f" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "633849f6-fad7-49d7-8bf5-2a3a4510965f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $old choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $old choice 0 = true;
+  A attack [$old] at B;
+}

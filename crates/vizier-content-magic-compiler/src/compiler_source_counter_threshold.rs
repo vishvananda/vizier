@@ -1,42 +1,4 @@
-pub(crate) fn upkeep_counter_then_destroy(
-    counter: CounterKind,
-    threshold: u32,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(crate::ability_spec::step_trigger_spec(
-                TriggerStep::Upkeep,
-                TriggerControllerScope::SourceController,
-                SourceTapCondition::Any,
-            )),
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::ChangeSourceCounters {
-                    counter,
-                    amount: crate::ResolutionNumberExpression::Constant(1),
-                    maximum: None,
-                },
-                EffectSpec::Conditional {
-                    condition: crate::EffectCondition::SourceCounterCountAfterChangeAtLeast {
-                        counter,
-                        change: 1,
-                        threshold,
-                    },
-                    effect: Box::new(EffectSpec::DestroyObject {
-                        recipient: EffectRecipient::Source,
-                        regeneration_allowed: true,
-                    }),
-                    otherwise: None,
-                },
-            ],
-            duration: None,
-        },
-        "trigger.upkeep_counter_then_destroy_at_threshold",
-        "counter.change_source_then_destroy_at_threshold",
-    )
-}
+
 
 fn counter_then_destroy_program(counter: CounterKind, amount: u32, threshold: u32) -> Program {
     let source = Register::new(0, ValueType::Target);
@@ -104,7 +66,7 @@ fn counter_then_destroy_program(counter: CounterKind, amount: u32, threshold: u3
     }
 }
 
-fn counter_removal_then_sacrifice_program(counter: CounterKind) -> Program {
+pub(crate) fn counter_removal_then_sacrifice_program(counter: CounterKind) -> Program {
     let source = Register::new(0, ValueType::Target);
     let counter_kind = Register::new(1, ValueType::Int);
     let current = Register::new(2, ValueType::Int);

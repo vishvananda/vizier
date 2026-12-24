@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOU.chandra-s-defeat";
+case = "It deals five damage to a Chandra planeswalker, and its caster discards and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Chandra's Defeat"];
+covers = ["120.3c", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a57ad23b-cff3-45e5-98b3-1b20224aaa19" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "1cdba3c1-19e1-43c3-a0d8-5fb2b88060d8" as $w { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card targeting $w;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+}

@@ -39,6 +39,7 @@ pub(super) fn face(value: &FaceDefinition, add: &mut impl FnMut(DefinitionRow)) 
         name: _,
         mana_cost,
         kicker_cost,
+        kicker_additional_costs: _,
         gift: _,
         bestow_cost,
         buyback,
@@ -46,6 +47,8 @@ pub(super) fn face(value: &FaceDefinition, add: &mut impl FnMut(DefinitionRow)) 
         evoke_additional_costs: _,
         sneak_cost,
         flashback_cost,
+        // Cost parts hold no catalog rows.
+        flashback_additional_costs: _,
         harmonize_cost,
         mayhem,
         freerunning_cost,
@@ -93,6 +96,7 @@ pub(super) fn face(value: &FaceDefinition, add: &mut impl FnMut(DefinitionRow)) 
         *madness_cost,
         *miracle_cost,
         kicker_cost.as_ref().map(|c| c.mana_cost),
+        kicker_cost.as_ref().and_then(|c| c.second),
         buyback.as_ref().map(|c| c.mana_cost),
         mayhem.as_ref().and_then(|c| c.cost),
         escape.as_ref().map(|c| c.cost),
@@ -123,10 +127,12 @@ pub(super) fn token(value: &TokenDefinition, add: &mut impl FnMut(DefinitionRow)
         type_line: _,
         power: _,
         toughness: _,
+        loyalty: _,
         abilities,
         keywords: _,
         abilities_as_sentence: _,
         self_reference_is_creature: _,
+        copy_changes: _,
     } = value;
     add(DefinitionRow::Cost(*mana_cost));
     if let Some(back) = transform_into {

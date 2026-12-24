@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.stack_copies.reflexive_reads_the_entering_creature";
+case = "Halana reads the power of the creature that entered after that creature left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "persistence:stack-copies-reflexive-reads-the-entering-creature"];
+covers = ["603.12", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "f5aa7385-12ea-4ecb-86eb-e8622ebb6908" as $halana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $halana choice 0 = $theirs;
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $mine hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

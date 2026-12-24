@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOI.behold-the-beyond";
+case = "Behold the Beyond discards the hand, then fetches three cards from the library into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Behold the Beyond"];
+covers = ["701.9a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "b2402ac0-8ab8-413c-bac4-9f4ba2163c58" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $h1 { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $e; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a, $b, $d];
+}

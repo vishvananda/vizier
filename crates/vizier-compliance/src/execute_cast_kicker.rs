@@ -21,3 +21,12 @@ pub(super) fn elections(
         _ => Ok(0),
     }
 }
+
+/// Whether the fixture elects the second kicker: choice 1 = true.
+pub(super) fn second(choices: Option<&proto::ChoiceSet>) -> bool {
+    choices
+        .and_then(|choices| choices.choices.iter().find(|choice| choice.occurrence == 1))
+        .and_then(|choice| choice.value.as_ref())
+        .and_then(|value| value.kind.as_ref())
+        == Some(&proto::value::Kind::Boolean(true))
+}

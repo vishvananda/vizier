@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.10E.stampeding-wildebeests-self";
+case = "With no other green creature of its controller it must return itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Stampeding Wildebeests"];
+covers = ["603.2", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c270c770-91ed-4540-b281-c4b60b943b34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+}

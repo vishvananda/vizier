@@ -56,6 +56,10 @@ impl RulesQuery<'_> {
         source: &ObjectReference,
     ) -> Result<ColorSet, EngineFault> {
         let (source, role) = self.damage_source_reference(source)?;
+        // An emblem that deals damage has no colors (rule 114.3).
+        if matches!(role, ObjectRole::Emblem { .. }) {
+            return Ok(ColorSet::default());
+        }
         let colors = match source {
             ObjectReference::Live(id) => {
                 self.current_characteristics_shared(id)
@@ -71,8 +75,8 @@ impl RulesQuery<'_> {
         };
         if colors != ColorSet::default()
             && matches!(role, ObjectRole::Permanent(_) | ObjectRole::Spell(_))
-            && self.live_static_restrictions()?.into_iter().any(|rule| {
-                matches!(rule.restriction, StaticRestriction::DamageSourceColorOverride { colors: overridden }
+            && self.live_static_restrictions()?.iter().any(|rule| {
+                matches!(rule.restriction, StaticRestriction::DamageSourceColorOverride { colors: ref overridden }
                     if overridden.iter().any(|color| colors.contains(*color)))
             })
         {
@@ -261,7 +265,19 @@ impl RulesQuery<'_> {
         &self,
         source: &ObjectReference,
     ) -> Result<CurrentCharacteristics, EngineFault> {
-        match self.damage_source_reference(source)?.0 {
+        let (source, role) = self.damage_source_reference(source)?;
+        if matches!(role, ObjectRole::Emblem { .. }) {
+            let ObjectReference::Live(id) = source else {
+                return Err(EngineFault::Characteristics);
+            };
+            return self
+                .object(id)
+                .and_then(|object| {
+                    crate::state::emblem::retained_metadata(self.pack.catalog(), object)
+                })
+                .ok_or(EngineFault::Characteristics);
+        }
+        match source {
             ObjectReference::Live(id) => self
                 .current_characteristics(id)
                 .map_err(|_| EngineFault::Characteristics),
@@ -352,13 +368,15 @@ pub(super) mod tests {
         use vizier_rules::ChosenSourceFilterKind as Kind;
         for (kind, mask) in [
             (99, 1),
-            (Kind::Color.runtime_tag(), 0),
             (Kind::Color.runtime_tag(), 32),
             (Kind::PermanentType.runtime_tag(), 0),
             (Kind::Any.runtime_tag(), 1),
         ] {
             assert_eq!(ChosenSourceFilter::from_operands(kind, mask), None);
         }
+        // A permanent without a chosen color offers no source.
+        let none = ChosenSourceFilter::from_operands(Kind::Color.runtime_tag(), 0);
+        assert_eq!(none, Some(ChosenSourceFilter::Color(0)));
         let multiple = ChosenSourceFilter::Color(
             vizier_content_magic::ManaColor::Black.runtime_bit()
                 | vizier_content_magic::ManaColor::Red.runtime_bit(),

@@ -96,3 +96,58 @@ fn changed_prefix_or_verifier_inputs_take_full_admission() {
         total_abilities
     );
 }
+
+#[test]
+fn graveyard_cast_index_checks_each_face_once_across_extensions() {
+    let parent = CardPack::from_json_lines(CARD).unwrap();
+    let source: CardSource = serde_json::from_str(
+        r#"{"oracle_id":"76164af1-275e-4d68-9df5-9801768512ef","name":"Lingering Phantom","layout":"normal","mana_cost":"{5}{B}","type_line":"Creature — Spirit","oracle_text":"Whenever you cast a historic spell, you may pay {B}. If you do, return this card from your graveyard to your hand. (Artifacts, legendaries, and Sagas are historic.)","power":"5","toughness":"4"}"#,
+    ).unwrap();
+    let compiled = CatalogCompiler::append_to_catalog(
+        parent.catalog(),
+        parent.ruleset(),
+        &[CardCompilerInput::Oracle(source)],
+        None,
+    )
+    .unwrap();
+    let pack = CardPack::from_compiled_catalog_extending(
+        &parent,
+        compiled.catalog,
+        compiled.ruleset,
+        compiled.canonical_hash,
+    )
+    .unwrap();
+    assert!(parent.graveyard_cast_triggers.is_empty());
+    assert_eq!(pack.graveyard_cast_triggers.len(), 1);
+    assert_eq!(
+        pack.graveyard_cast_triggers,
+        CardPack::graveyard_cast_index(pack.catalog(), None)
+    );
+    let face = |name| {
+        pack.catalog()
+            .card(pack.id_for_name(name).unwrap())
+            .unwrap()
+            .default_face
+    };
+    let ordinary = face("Original Guide");
+    let observer = face("Lingering Phantom");
+    let expected = pack
+        .spell_cast_trigger_definitions(pack.id_for_name("Lingering Phantom").unwrap())
+        .next()
+        .unwrap()
+        .id;
+    for n in [50, 200, 800] {
+        let mut visits = 0;
+        let cards = (0..n).map(|i| {
+            visits += 1;
+            (i, if i % 5 == 0 { observer } else { ordinary })
+        });
+        let mut hits = 0;
+        for (i, ids) in pack.graveyard_cast_sources(cards) {
+            assert_eq!(i, hits * 5);
+            assert_eq!(ids, [expected]);
+            hits += 1;
+        }
+        assert_eq!((visits, hits), (n, n / 5));
+    }
+}

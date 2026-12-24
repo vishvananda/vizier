@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_rules.attack_required_met";
+case = "A creature lured by Alluring Siren attacks the controller of the Siren";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "persistence:player-rules-attack-required-met"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "5f358544-7319-4f8e-9d60-a410c4feb774" as $siren { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { controlled_since = before_current_turn; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A activate $siren ability printed 1 targeting $bears;
+  B attack [$bears] at A hold;
+  checkpoint;
+  A block [];
+}

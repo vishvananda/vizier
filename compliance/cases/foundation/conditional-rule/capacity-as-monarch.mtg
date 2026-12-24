@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.conditional_rule.capacity_as_monarch";
+case = "Entourage of Trest blocks two creatures once its controller is the monarch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "conditional-rule"];
+covers = ["509.1a", "611.3a", "725.1"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "27b0bd3f-2c11-474a-8512-fe035a514905" as $entourage { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9684447a-5955-4bc7-8ad0-8bb8b316873b" as $throne { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$one, $two] at B hold;
+  A pass priority;
+  B activate $throne ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+  B block [$entourage -> $one, $entourage -> $two];
+}

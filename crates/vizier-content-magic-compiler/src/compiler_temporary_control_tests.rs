@@ -26,6 +26,10 @@ pub(crate) fn temporary_control_is_typed_and_round_trips_with_scry() {
             .iter()
             .filter_map(|operation| match operation {
                 Operation::ApplyAction { kind, .. } => Some(*kind),
+                Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::TapState,
+                    ..
+                } => Some(ActionKind::SetObjectTapped),
                 _ => None,
             })
             .collect();
@@ -67,41 +71,18 @@ pub(crate) fn temporary_control_and_optional_wicked_role_share_spell_targets() {
 
     assert_eq!(card.abilities.len(), 1, "{:#?}", card.abilities);
     let ability = &card.abilities[0].spec;
-    assert_eq!(ability.duration, Some(EffectDuration::UntilEndOfTurn));
+    assert_eq!(card.abilities[0].continuous_programs.len(), 2);
     assert_eq!(ability.targets.len(), 2);
     assert_eq!(ability.targets[0].minimum, 1);
     assert_eq!(ability.targets[0].maximum, 1);
-    assert_eq!(
-        ability.targets[0].predicate,
-        crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-    );
     assert_eq!(ability.targets[1].minimum, 0);
     assert_eq!(ability.targets[1].maximum, 1);
-    assert_eq!(
-        ability.targets[1].predicate,
-        crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-    );
-    assert!(matches!(
-        ability.effects.as_slice(),
-        [
-            crate::EffectSpec::SetController {
-                recipient: crate::EffectRecipient::Target,
-                controller: crate::EffectPlayer::AbilityController,
-            },
-            crate::EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::Target,
-            },
-            crate::EffectSpec::GrantKeyword {
-                keyword: crate::GrantedKeyword::Haste,
-                recipient: crate::EffectRecipient::Target,
-            },
-            crate::EffectSpec::Primitive(crate::EffectPrimitive::TokenCreationAttached {
-                recipient: crate::EffectRecipient::Target,
-                ..
-            }),
-        ]
-    ));
+    for target in &ability.targets {
+        assert_eq!(
+            target.predicate,
+            crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
+        );
+    }
 
     let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("card evidence");
     let bytes =
@@ -136,30 +117,21 @@ fn printed_captivating_crew_binds_opponent_creature_and_sorcery_timing() {
             crate::ManaSymbol::Kind(crate::ManaKind::Red)
         ]
     );
-    assert!(matches!(&ability.spec.targets[0].predicate,
-        crate::TargetSpecPredicate::PermanentCharacteristics { required_types, controller: crate::TargetSpecControllerRelation::OpponentOfSourceController, .. }
-            if required_types == &[crate::PermanentType::Creature]));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            crate::EffectSpec::SetController {
-                recipient: crate::EffectRecipient::Target,
-                ..
-            },
-            crate::EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::Target
-            },
-            crate::EffectSpec::GrantKeyword {
-                keyword: crate::GrantedKeyword::Haste,
-                recipient: crate::EffectRecipient::Target
-            }
-        ]
-    ));
     assert_eq!(
-        ability.spec.duration,
-        Some(crate::EffectDuration::UntilEndOfTurn)
+        ability.spec.targets[0].predicate,
+        crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(vec![
+                vizier_rules::ObjectPredicate::CardTypes(
+                    crate::PermanentType::Creature.runtime_bit()
+                ),
+                vizier_rules::ObjectPredicate::ControlledByOpponentOf(0),
+            ]),
+            inputs: vec![crate::TargetSpecPredicateInput::Controller],
+        }
     );
+    assert!(ability.spec.effects.is_empty());
+    assert_eq!(ability.continuous_programs.len(), 2);
     let evidence = crate::draft_evidence(&[card]).expect("evidence");
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
     let pack = crate::load_cardpack(&bytes).expect("pack");

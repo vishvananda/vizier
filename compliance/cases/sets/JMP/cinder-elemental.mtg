@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.JMP.cinder-elemental";
+case = "Cinder Elemental is sacrificed and deals X damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Cinder Elemental"];
+covers = ["107.3a", "602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "01805d0d-3a72-4d26-9475-3e68c278b7fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; target_group 1 = [B]; };
+}

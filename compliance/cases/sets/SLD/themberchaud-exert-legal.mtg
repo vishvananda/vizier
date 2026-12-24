@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SLD.themberchaud-exert-legal";
+case = "The exerted flyer can be left unblocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Themberchaud"];
+covers = ["509.1a", "701.43a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a422a5b0-1aff-4d07-bcc5-edfbda09dc44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

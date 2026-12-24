@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.history_trigger.no_spells";
+case = "Nightpack Ambusher creates a Wolf when its controller cast no spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history-trigger"];
+covers = ["603.4", "601.2i", "608.2a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4d67357c-5939-45c8-a656-aaf76728a5a6" as $wolf { owner = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

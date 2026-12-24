@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.repeated-region-choice.forgotten-lore";
+case = "Forgotten Lore repeats an opponent's graveyard choice after green payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Forgotten Lore", "choice", "graveyard", "hand", "may", "payment", "repeat", "targeting"];
+covers = ["400.3", "401.4", "601.2c", "608.2c"];
+
+state {
+  card oracle "ca9f538d-4191-448a-870d-f645b7c37c1b" as $lore { owner = A; zone = hand; }
+  mana A = { green: 2 };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $second { owner = A; zone = graveyard; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $third { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $lore choosing {
+    target_group 1 = [B];
+  };
+  B choose for $lore choice 0 = $first;
+  A payment auto;
+  B choose for $lore choice 0 = $second;
+  A payment cancel;
+}

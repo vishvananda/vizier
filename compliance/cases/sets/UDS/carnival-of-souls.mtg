@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.UDS.carnival-of-souls";
+case = "Each entering creature costs the controller of Carnival of Souls one life and gives one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Carnival of Souls"];
+covers = ["603.6a", "119.3", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "95b10ca7-7360-4da5-bd93-686ae3051833" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A pass priority;
+  B cast $alarm;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

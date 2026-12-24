@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers.protection_holds_with_its_artifact_count";
+case = "A creature with the three artifacts of its condition has protection from red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "conditional-static"];
+covers = ["604.1", "611.3a", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7cd7102d-6413-4f46-9434-9130aefa2f88" as $champion { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $champion;
+}

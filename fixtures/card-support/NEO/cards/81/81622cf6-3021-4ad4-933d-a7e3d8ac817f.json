@@ -7,8 +7,19 @@
     "356",
     "462"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.NEO.tribute-to-horobi",
+    "set.NEO.tribute-to-horobi-alone",
+    "set.NEO.tribute-to-horobi-block",
+    "set.NEO.tribute-to-horobi-decline",
+    "set.NEO.tribute-to-horobi-noblock",
+    "set.NEO.tribute-to-horobi-owner",
+    "set.NEO.tribute-to-horobi-rats"
+  ]
 }

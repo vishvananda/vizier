@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.continuous-rebinding.whiteout";
+case = "Whiteout removes Flying through end of turn and returns itself from the graveyard for a snow land sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ICE", "Whiteout", "flying", "graveyard", "sacrifice", "snow", "temporary", "zone-change"];
+covers = ["400.7", "509.1b", "602.2b", "608.2c", "611.2a", "701.16a", "701.21a", "702.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "9e8de3e1-1159-460f-99b7-1043e5814597" as $whiteout { owner = A; controller = A; zone = hand; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $payment { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast $whiteout hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $whiteout ability printed 2 hold choosing { sacrifice = $payment; };
+  A block [$ground -> $flyer];
+}

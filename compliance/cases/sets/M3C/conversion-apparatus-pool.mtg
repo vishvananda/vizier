@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M3C.conversion-apparatus-pool";
+case = "The first ability gives one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Conversion Apparatus"];
+covers = ["106.1b", "605.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "931d3dcb-4bbb-4f1a-95e2-7e315faf4158" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDC.deceptive-frostkite";
+case = "One Frostkite copies a creature with power four as a flying Dragon Giant, a second declines the copy, and Fault Line hits neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Deceptive Frostkite"];
+covers = ["614.1c", "707.9b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "96d7b761-b0b2-4ba3-98bd-3a9191ba544e" as $card { owner = A; zone = hand; }
+  card oracle "96d7b761-b0b2-4ba3-98bd-3a9191ba544e" as $plain { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $giant;
+  A cast $plain;
+  A cancel decision;
+  A cast $fault choosing { variable x = 1; };
+}

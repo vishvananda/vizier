@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONC.urtet-remnant-of-memnarch-combat";
+case = "At combat on its controller's turn each of its controller's Myr untaps and no other permanent does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Urtet, Remnant of Memnarch"];
+covers = ["507.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "6222fccf-fc08-4190-8d40-a56d6d1423df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "fd1b237a-7132-4875-b738-8ec65b85ea28" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "fd1b237a-7132-4875-b738-8ec65b85ea28" as $bmyr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [] at B;
+}

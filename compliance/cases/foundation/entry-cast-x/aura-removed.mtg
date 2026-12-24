@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entry_cast_x.aura_removed";
+case = "The original base returns and the counters remain when Awakened Awareness leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-aura-removed"];
+covers = ["107.3m", "400.7", "603.3", "303.4", "613.1d", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6629e5f3-ac59-48f8-b09c-3b98f59b9922" as $source { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $host { owner = B; zone = battlefield; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $remove { owner = A; zone = hand; }
+  mana A = { blue: 4, white: 2 };
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; target_group 1 = [$host]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $remove targeting $source;
+}

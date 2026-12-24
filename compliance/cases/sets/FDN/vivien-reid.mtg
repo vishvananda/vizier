@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.vivien-reid";
+case = "Vivien looks at four cards, puts a creature card into the hand and the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Vivien Reid"];
+covers = ["606.4", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b5f20a6d-8c3e-452f-9d98-4886f0fa052a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $d; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $a1;
+  A cast $r;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.exile_links.keen_curator_four_types";
+case = "Keen-Eyed Curator grows once four card types are on its record";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "exile-links", "persistence:exile-record-characteristic"];
+covers = ["607.1", "607.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "46ce3698-e4e6-44e9-8b99-2b12a703e91e" as $curator { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = B; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = B; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $unrecorded { owner = A; zone = exile; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $curator ability printed 2 targeting $land;
+  A activate $curator ability printed 2 targeting $instant;
+  A activate $curator ability printed 2 targeting $sorcery;
+  checkpoint;
+  A activate $curator ability printed 2 targeting $bears;
+}

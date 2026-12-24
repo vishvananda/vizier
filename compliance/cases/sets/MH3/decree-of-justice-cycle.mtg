@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH3.decree-of-justice-cycle";
+case = "Cycling Decree of Justice creates no Soldier when the player declines and three 1/1 white Soldiers when the player pays three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Decree of Justice"];
+covers = ["702.29a", "702.29c", "603.12", "107.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 7 };
+  mana B = {};
+  card oracle "67a98359-6f02-4556-ad47-c01b643686d6" as $card { owner = A; zone = hand; }
+  card oracle "67a98359-6f02-4556-ad47-c01b643686d6" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 2;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = 3;
+  A pass priority;
+  B pass priority;
+}

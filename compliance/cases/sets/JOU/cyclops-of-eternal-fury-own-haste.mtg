@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JOU.cyclops-of-eternal-fury-own-haste";
+case = "The Cyclops and a creature cast after it both attack in the turn in which they enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Cyclops of Eternal Fury"];
+covers = ["702.10b", "302.6", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 7 };
+  mana B = {};
+  card oracle "f7875f87-d774-4811-a4a7-349ec01bf95b" as $card { owner = A; zone = hand; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $gob;
+  A attack [$card, $gob] at B;
+}

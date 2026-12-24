@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSC.recurring-insight";
+case = "Recurring Insight draws as many cards as the opponent holds, is exiled and draws again from exile in the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Recurring Insight"];
+covers = ["601.2c", "608.2h", "702.88a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "c6815bbb-24a5-4c9f-bf30-6190bc766d05" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own_1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

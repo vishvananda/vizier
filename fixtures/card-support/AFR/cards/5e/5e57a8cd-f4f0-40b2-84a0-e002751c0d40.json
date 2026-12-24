@@ -6,8 +6,15 @@
     "33",
     "398"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.AFR.portable-hole",
+    "set.AFR.portable-hole-big",
+    "set.AFR.portable-hole-small"
+  ]
 }

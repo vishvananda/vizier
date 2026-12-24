@@ -4,7 +4,7 @@ use vizier_core::{CheckedI64, ClientCommandId, ObjectId, PlayerId};
 use vizier_magic::state::ObjectLineageId;
 use vizier_magic::{
     AbilityActivation, BlockAssignment, CombatDamageChoice, CombatDamageTarget, MagicCommand,
-    MagicEngine, MagicOutcome, ManaPaymentChoice, Target, VisibleActionKind,
+    MagicEngine, MagicOutcome, ManaPaymentChoice, OpenDecision, Target, VisibleActionKind,
 };
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 #[path = "execute_activation_choices.rs"]
@@ -13,8 +13,6 @@ mod activation_choices;
 mod activation_offer_probe;
 #[path = "execute_attack_defenders.rs"]
 mod attack_defenders;
-#[path = "execute_cast_group.rs"]
-mod cast_group;
 #[path = "execute_cast_mode_groups.rs"]
 mod cast_mode_groups;
 #[cfg(test)]
@@ -36,8 +34,6 @@ mod basic_land_type;
 mod card_name_choice;
 #[path = "execute_cast_spell.rs"]
 mod cast_spell;
-#[path = "execute_cast_target.rs"]
-mod cast_target;
 #[path = "execute_cast_teamwork.rs"]
 mod cast_teamwork;
 #[path = "execute_combat_progress.rs"]
@@ -64,10 +60,14 @@ mod mana_choice;
 mod mode_choice;
 #[path = "execute_object_choice.rs"]
 mod object_choice;
+#[path = "execute_open_decision.rs"]
+mod open_decision;
 #[path = "execute_outcome.rs"]
 mod outcome;
 #[path = "execute_replicate.rs"]
 mod replicate;
+#[path = "execute_script_errors.rs"]
+mod script_errors;
 use outcome::{action_outcome, committed, terminal_replay_covers_fixture};
 #[path = "execute_payment.rs"]
 mod payment;
@@ -94,15 +94,19 @@ mod target_choice;
 pub(crate) use target_choice::assert_bounded_target_list_contract;
 #[path = "execute_text_word.rs"]
 mod text_word;
+#[cfg(test)]
+#[path = "execute_tribute_tests.rs"]
+mod tribute_tests;
 #[path = "execute_trigger_order.rs"]
 mod trigger_order;
 #[path = "execute_variable_choice.rs"]
 mod variable_choice;
-#[path = "execute_variable_continuation.rs"]
-mod variable_continuation;
 const MAXIMUM_AUTOMATIC_COMMANDS: usize = 128;
-use mana_choice::first_mana_kind;
+const NO_COMBAT: &str = "the turn has no combat phase left for this attack";
+use mana_choice::named_mana_pick;
+use open_decision::{answered, require_answer, taken_over, waiting};
 pub(super) use outcome::outcome_status;
+use outcome::primitive_outcome;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CaseCategory {
     Legal,
@@ -191,12 +195,6 @@ pub fn execute_fixture_with_path(
         &fixture.engine,
         root_order_audit || driver.payment_audit.assist_windows,
     )?;
-    // Fixture construction can start an upkeep trigger before the first
-    // declarative action.  Retain its projected object-group decision just as
-    // a committed command would, so the first action can answer it.
-    driver.pending_object_group = fixture.engine.pending_object_group_decision();
-    driver.pending_proliferate = fixture.engine.pending_proliferate_decision();
-    driver.pending_venture = fixture.engine.pending_venture_decision();
     let mut outcomes = Vec::with_capacity(input.actions.len());
     for (index, action) in input.actions.iter().enumerate() {
         if cast_offer_probe::at_boundary(
@@ -226,7 +224,10 @@ pub fn execute_fixture_with_path(
                 let actor = driver.players.get(next.actor.as_deref()?).copied()?;
                 let spends = matches!(
                     payment.choice,
-                    Some(proto::choose_payment_action::Choice::Spend(_))
+                    Some(
+                        proto::choose_payment_action::Choice::Spend(_)
+                            | proto::choose_payment_action::Choice::RemoveCounter(_)
+                    )
                 );
                 Some((actor, spends))
             }
@@ -256,18 +257,32 @@ pub fn execute_fixture_with_path(
                 _ => None,
             });
         let paying = action_pays(action)
-            || driver.pending_payment.as_ref().is_some_and(|payment| {
-                driver.activates_resolution_mana(&fixture.engine, payment, action)
+            || fixture.engine.pending_payment().is_some_and(|payment| {
+                driver.activates_resolution_mana(&fixture.engine, &payment, action)
             });
-        let mut status = driver.execute(&mut fixture.engine, action, next)?;
+        if let Some(kind) = &action.kind {
+            Driver::require_block_window(&fixture.engine, index + 1, kind)?;
+        }
+        let mut status = driver
+            .execute(&mut fixture.engine, action, next)
+            .map_err(|error| match &action.kind {
+                Some(kind) => Driver::name_unanswered_choice(
+                    &fixture.engine,
+                    index,
+                    kind,
+                    next.is_none(),
+                    error,
+                ),
+                None => error,
+            })?;
         // A payment the action opened that the next action does not answer
         // is paid automatically, as the payer's auto-tapper would; a player
         // may concede rather than pay.
         while matches!(status, ActionStatus::Suspended)
             && !matches!(next, Some(proto::action::Kind::Concede(_)))
-            && let Some(payer) = driver
-                .pending_payment
-                .as_ref()
+            && let Some(payer) = fixture
+                .engine
+                .pending_payment()
                 .filter(|payment| {
                     !driver.hands_over(&fixture.engine, payment, paying)
                         && !next_action.is_some_and(|action| {
@@ -292,6 +307,10 @@ pub fn execute_fixture_with_path(
                 outcomes.push(action_outcome(index, proto::ActionResult::Suspended, None));
             }
             ActionStatus::Rejected(reason) => {
+                let reason = match driver.activation_refusal {
+                    Some(rule) if reason == "cannot_pay" => rule.to_owned(),
+                    Some(_) | None => reason,
+                };
                 outcomes.push(action_outcome(
                     index,
                     proto::ActionResult::Rejected,
@@ -362,33 +381,18 @@ struct Driver {
     players: BTreeMap<String, PlayerId>,
     lineages: BTreeMap<String, ObjectLineageId>,
     next_command: u64,
-    pending_variables: Option<vizier_magic::PendingVariableDecision>,
-    pending_modes: Option<vizier_magic::PendingModeDecision>,
-    pending_object_choice: Option<vizier_magic::PendingObjectChoiceDecision>,
-    pending_target_choice: Option<vizier_magic::PendingTargetDecision>,
     staged_target_choices: Option<(vizier_core::DecisionId, Vec<vizier_magic::TargetSelection>)>,
     settle_after_target_choice: bool,
-    pending_tap_state: Option<vizier_magic::PendingTapStateDecision>,
-    pending_basic_land_type: Option<vizier_magic::PendingBasicLandTypeDecision>,
-    pending_text_word: Option<vizier_magic::PendingTextWordDecision>,
-    pending_value: Option<vizier_magic::PendingValueDecision>,
-    pending_mana_ability: Option<vizier_magic::PendingManaAbilityDecision>,
-    pending_payment: Option<vizier_magic::PendingManaPaymentDecision>,
     /// The sources and floating mana a case has named for the pending
     /// payment, by its decision: sent as one payment when the case commits.
     staged_payment: Option<(vizier_core::DecisionId, vizier_magic::PaymentSelection)>,
-    pending_replacement: Option<vizier_magic::PendingReplacementDecision>,
-    pending_object_group: Option<vizier_magic::PendingObjectGroupDecision>,
-    pending_proliferate: Option<vizier_magic::PendingProliferateDecision>,
-    pending_venture: Option<vizier_magic::PendingVentureDecision>,
-    pending_component: Option<vizier_magic::PendingComponentDecision>,
-    pending_discard_placement: Option<vizier_magic::PendingDiscardPlacementDecision>,
-    pending_damage_order: Option<vizier_magic::PendingDamageOrderDecision>,
     settle_after_payment: bool,
     /// Who answers the next action when it is a payment, and whether it
     /// names floating mana to spend.
     next_payment: Option<(PlayerId, bool)>,
     next_payment_objects: Option<(PlayerId, Vec<String>)>,
+    /// The rule besides its cost that stops the latest activation.
+    activation_refusal: Option<&'static str>,
 }
 
 impl Driver {
@@ -402,29 +406,13 @@ impl Driver {
             players,
             lineages,
             next_command: 1,
-            pending_variables: None,
-            pending_modes: None,
-            pending_object_choice: None,
-            pending_target_choice: None,
             staged_target_choices: None,
             settle_after_target_choice: false,
-            pending_tap_state: None,
-            pending_basic_land_type: None,
-            pending_text_word: None,
-            pending_value: None,
-            pending_mana_ability: None,
-            pending_payment: None,
             staged_payment: None,
-            pending_replacement: None,
-            pending_object_group: None,
-            pending_proliferate: None,
-            pending_venture: None,
-            pending_component: None,
-            pending_discard_placement: None,
-            pending_damage_order: None,
             settle_after_payment: false,
             next_payment: None,
             next_payment_objects: None,
+            activation_refusal: None,
         }
     }
 
@@ -506,8 +494,10 @@ impl Driver {
             proto::action::Kind::PassPriority(_) => self.pass_priority(engine, actor, next),
             proto::action::Kind::TakeSpecialAction(_) => self.take_special_action(engine, actor),
             proto::action::Kind::DeclareAttackers(action) => {
-                self.advance_to_attack_declaration(engine)?;
-                if !matches!(self.combat_choice_status(engine), ActionStatus::Committed) {
+                if !self.advance_to_attack_declaration(engine, actor)? {
+                    return Ok(ActionStatus::Rejected(NO_COMBAT.to_owned()));
+                }
+                if !matches!(Self::combat_choice_status(engine), ActionStatus::Committed) {
                     return Ok(ActionStatus::Suspended);
                 }
                 let command = self.declare_attackers(engine, action)?;
@@ -521,21 +511,17 @@ impl Driver {
                     .0;
                 let status = self.one(engine, actor, command)?;
                 let status = self.pay_declaration(engine, status, next)?;
-                if matches!(status, ActionStatus::Rejected(_))
-                    && self.capture_pending_rule_choice(engine)
-                {
+                if matches!(status, ActionStatus::Rejected(_)) && self.rule_choice_waits(engine) {
                     return Ok(ActionStatus::Suspended);
                 }
-                if matches!(status, ActionStatus::Committed)
-                    && self.suspend_for_committed_choice(engine, next)?
-                {
+                if matches!(status, ActionStatus::Committed) && require_answer(engine, next)? {
                     return Ok(ActionStatus::Suspended);
                 }
                 if action.hold || !matches!(status, ActionStatus::Committed) {
                     return Ok(status);
                 }
                 self.finish_unblocked_combat(engine, actor, defender)?;
-                Ok(self.combat_choice_status(engine))
+                Ok(Self::combat_choice_status(engine))
             }
             proto::action::Kind::DeclareBlockers(action) => {
                 self.advance_to_blocker_declaration(engine)?;
@@ -589,195 +575,9 @@ impl Driver {
         let outcome = self.submit_new(engine, actor, MagicCommand::PassPriority)?;
         if matches!(next, Some(proto::action::Kind::Concede(_))) {
             // A concession may interrupt the choice instead of answering it.
-            return self.primitive_outcome(outcome);
+            return primitive_outcome(&outcome);
         }
-        let variables = match &outcome {
-            MagicOutcome::SuspendedVariables(variables) => Some(variables.clone()),
-            MagicOutcome::Committed(_) => engine.pending_variable_decision(),
-            _ => None,
-        };
-        if let Some(variables) = variables {
-            if !matches!(
-                next,
-                Some(
-                    proto::action::Kind::ChooseVariables(_)
-                        | proto::action::Kind::Choose(_)
-                        | proto::action::Kind::CancelDecision(_)
-                        | proto::action::Kind::Runner(_)
-                )
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for variables with no following variable action",
-                ));
-            }
-            self.pending_variables = Some(variables);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedPayment(payment) = outcome {
-            self.pending_payment = Some(payment);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedReplacement(replacement) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for a replacement with no following choice action",
-                ));
-            }
-            self.pending_replacement = Some(replacement);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedDamageOrder(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for damage replacement choice with no following choice action",
-                ));
-            }
-            self.pending_damage_order = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedObjectGroup(choice) = outcome {
-            if !matches!(
-                next,
-                Some(proto::action::Kind::Choose(_) | proto::action::Kind::CancelDecision(_))
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for an object group with no following choice action",
-                ));
-            }
-            self.pending_object_group = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedVenture(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "venture suspended with no following choice action",
-                ));
-            }
-            self.pending_venture = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedProliferate(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for proliferate with no following choice action",
-                ));
-            }
-            self.pending_proliferate = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedComponent(choice) = outcome {
-            if !matches!(
-                next,
-                Some(proto::action::Kind::Choose(_) | proto::action::Kind::Runner(_))
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for a component with no following choice action",
-                ));
-            }
-            self.pending_component = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedDiscardPlacement(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for discard placement with no following choice action",
-                ));
-            }
-            self.pending_discard_placement = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedValueChoice(choice) = outcome {
-            self.pending_value = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedModes(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for modes with no following choice action",
-                ));
-            }
-            self.pending_modes = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedObjectChoice(choice) = outcome {
-            if !matches!(
-                next,
-                Some(
-                    proto::action::Kind::Choose(_)
-                        | proto::action::Kind::CancelDecision(_)
-                        | proto::action::Kind::ChoosePayment(_)
-                )
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for an object choice with no following choice action",
-                ));
-            }
-            self.pending_object_choice = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::Suspended(choice) = outcome {
-            if !matches!(
-                next,
-                Some(proto::action::Kind::Choose(_) | proto::action::Kind::CancelDecision(_))
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for targets with no following choice action",
-                ));
-            }
-            self.pending_target_choice = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedTapState(choice) = outcome {
-            if !matches!(
-                next,
-                Some(proto::action::Kind::Choose(_) | proto::action::Kind::CancelDecision(_))
-            ) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for a tap-state choice with no following choice action",
-                ));
-            }
-            self.pending_tap_state = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedBasicLandType(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for a basic-land-type choice with no following choice action",
-                ));
-            }
-            self.pending_basic_land_type = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedTextWord(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "priority pass suspended for a text-word choice with no following choice action",
-                ));
-            }
-            self.pending_text_word = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if let MagicOutcome::SuspendedManaAbility(choice) = outcome {
-            return self.await_mana_ability(choice, next);
-        }
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && let Some(choice) = engine.pending_value_decision()
-        {
-            self.pending_value = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && let Some(payment) = engine.pending_payment()
-        {
-            self.pending_payment = Some(payment);
-            return Ok(ActionStatus::Suspended);
-        }
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && self.suspend_for_committed_choice(engine, next)?
-        {
-            return Ok(ActionStatus::Suspended);
-        }
-        outcome_status(&outcome)
+        waiting(engine, &outcome, next)
     }
 
     fn take_special_action(
@@ -802,11 +602,7 @@ impl Driver {
             ));
         }
         let outcome = self.submit_new(engine, actor, MagicCommand::TakeSpecialAction { effect })?;
-        if let MagicOutcome::SuspendedPayment(payment) = outcome {
-            self.pending_payment = Some(payment);
-            return Ok(ActionStatus::Suspended);
-        }
-        outcome_status(&outcome)
+        taken_over(engine, &outcome)
     }
 
     fn choose(
@@ -816,58 +612,63 @@ impl Driver {
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        if engine.pending_trigger_order_decision().is_some() {
-            return self.choose_trigger_order(engine, actor, action, next);
+        let Some(open) = engine.open_decision() else {
+            return Err(ComplianceError::invalid(
+                "general choice action has no pending object choice",
+            ));
+        };
+        match open {
+            OpenDecision::TriggerOrder(pending) => {
+                self.choose_trigger_order(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Variables(pending) => {
+                self.choose_integer(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Replacement(pending) => {
+                self.choose_replacement(engine, actor, action, next, &pending)
+            }
+            OpenDecision::DamageOrder(pending) => {
+                self.choose_damage_order(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Modes(pending) => self.choose_mode(engine, actor, action, next, &pending),
+            OpenDecision::ObjectGroup(pending) => {
+                self.choose_object_group(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Venture(pending) => {
+                self.choose_venture(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Proliferate(pending) => {
+                self.choose_proliferate(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Component(pending) => {
+                self.choose_component(engine, actor, action, next, &pending)
+            }
+            OpenDecision::DiscardPlacement(pending) => {
+                self.choose_discard_placement(engine, actor, action, next, &pending)
+            }
+            OpenDecision::TapState(pending) => {
+                self.choose_tap_state(engine, actor, action, next, &pending)
+            }
+            OpenDecision::BasicLandType(pending) => {
+                self.choose_basic_land_type(engine, actor, action, next, &pending)
+            }
+            OpenDecision::TextWord(pending) => {
+                self.choose_text_word(engine, actor, action, &pending)
+            }
+            OpenDecision::ManaAbility(pending) => {
+                self.choose_mana_ability(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Value(pending) => self.choose_card_name(engine, actor, action, &pending),
+            OpenDecision::Targets(pending) => {
+                self.choose_target(engine, actor, action, next, &pending)
+            }
+            OpenDecision::Payment(pending) => {
+                self.choose_payment_sacrifices(engine, actor, action, &pending)
+            }
+            OpenDecision::ObjectChoice(pending) => {
+                self.choose_object(engine, actor, action, next, &pending)
+            }
         }
-        if self.pending_variables.is_some() {
-            return self.choose_integer(engine, actor, action, next);
-        }
-        if self.pending_replacement.is_some() {
-            return self.choose_replacement(engine, actor, action, next);
-        }
-        if self.pending_damage_order.is_some() {
-            return self.choose_damage_order(engine, actor, action, next);
-        }
-        if self.pending_modes.is_some() {
-            return self.choose_mode(engine, actor, action, next);
-        }
-        if self.pending_object_group.is_some() {
-            return self.choose_object_group(engine, actor, action, next);
-        }
-        if self.pending_venture.is_some() {
-            return self.choose_venture(engine, actor, action, next);
-        }
-        if self.pending_proliferate.is_some() {
-            return self.choose_proliferate(engine, actor, action, next);
-        }
-        if self.pending_component.is_some() {
-            return self.choose_component(engine, actor, action, next);
-        }
-        if self.pending_discard_placement.is_some() {
-            return self.choose_discard_placement(engine, actor, action, next);
-        }
-        if self.pending_tap_state.is_some() {
-            return self.choose_tap_state(engine, actor, action);
-        }
-        if self.pending_basic_land_type.is_some() {
-            return self.choose_basic_land_type(engine, actor, action, next);
-        }
-        if self.pending_text_word.is_some() {
-            return self.choose_text_word(engine, actor, action);
-        }
-        if self.pending_mana_ability.is_some() {
-            return self.choose_mana_ability(engine, actor, action, next);
-        }
-        if self.pending_value.is_some() {
-            return self.choose_card_name(engine, actor, action);
-        }
-        if self.pending_target_choice.is_some() {
-            return self.choose_target(engine, actor, action, next);
-        }
-        if self.pending_payment.is_some() {
-            return self.choose_payment_sacrifices(engine, actor, action);
-        }
-        self.choose_object(engine, actor, action, next)
     }
 
     fn cancel_decision(
@@ -876,51 +677,53 @@ impl Driver {
         actor: PlayerId,
         next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        if self.pending_variables.is_some() {
-            return self.cancel_variable_choice(engine, actor);
-        }
-        if self.pending_object_group.is_some() {
-            return self.cancel_object_group(engine, actor, next);
-        }
-        if self.pending_venture.is_some()
-            || self.pending_proliferate.is_some()
-            || self.pending_component.is_some()
-            || self.pending_discard_placement.is_some()
-        {
-            return Ok(ActionStatus::Rejected(
-                "proliferate, component, and discard-placement choices are mandatory".to_owned(),
-            ));
-        }
-        if self.pending_basic_land_type.is_some() || self.pending_text_word.is_some() {
-            return Ok(ActionStatus::Rejected(
-                "word choice is mandatory".to_owned(),
-            ));
-        }
-        if self.pending_value.is_some() {
-            return Ok(ActionStatus::Rejected(
-                "card-name choice is mandatory".to_owned(),
-            ));
-        }
-        if self.pending_target_choice.is_some() {
-            return self.cancel_target_choice(engine, actor);
-        }
-        if let Some(pending) = self.pending_tap_state.take() {
-            if pending.authority != actor {
-                self.pending_tap_state = Some(pending);
-                return Ok(ActionStatus::Rejected(
-                    "cancel actor is not the decision authority".to_owned(),
-                ));
+        let no_choice = || ComplianceError::invalid("no pending object choice");
+        match engine.open_decision().ok_or_else(no_choice)? {
+            OpenDecision::Variables(pending) => {
+                self.cancel_variable_choice(engine, actor, &pending)
             }
-            let command_id = engine.pending_command_id().ok_or_else(|| {
-                ComplianceError::fault("tap-state choice lost its suspended command")
-            })?;
-            return outcome_status(&self.submit(
-                engine,
-                Self::decision_meta(engine, actor, pending.player, command_id),
-                pending.cancel(),
-            )?);
+            OpenDecision::ObjectGroup(pending) => {
+                self.cancel_object_group(engine, actor, next, &pending)
+            }
+            OpenDecision::Venture(_)
+            | OpenDecision::Proliferate(_)
+            | OpenDecision::Component(_)
+            | OpenDecision::DiscardPlacement(_) => Ok(ActionStatus::Rejected(
+                "proliferate, component, and discard-placement choices are mandatory".to_owned(),
+            )),
+            OpenDecision::BasicLandType(_) | OpenDecision::TextWord(_) => Ok(
+                ActionStatus::Rejected("word choice is mandatory".to_owned()),
+            ),
+            OpenDecision::Value(_) => Ok(ActionStatus::Rejected(
+                "card-name choice is mandatory".to_owned(),
+            )),
+            OpenDecision::Targets(pending) => self.cancel_target_choice(engine, actor, &pending),
+            OpenDecision::TapState(pending) => {
+                if pending.authority != actor {
+                    return Ok(ActionStatus::Rejected(
+                        "cancel actor is not the decision authority".to_owned(),
+                    ));
+                }
+                let command_id = engine.pending_command_id().ok_or_else(|| {
+                    ComplianceError::fault("tap-state choice lost its suspended command")
+                })?;
+                let outcome = self.submit(
+                    engine,
+                    Self::decision_meta(engine, actor, pending.player, command_id),
+                    pending.cancel(),
+                )?;
+                taken_over(engine, &outcome)
+            }
+            OpenDecision::ObjectChoice(pending) => {
+                self.cancel_object_choice(engine, actor, next, &pending)
+            }
+            OpenDecision::Modes(_)
+            | OpenDecision::Payment(_)
+            | OpenDecision::ManaAbility(_)
+            | OpenDecision::DamageOrder(_)
+            | OpenDecision::Replacement(_)
+            | OpenDecision::TriggerOrder(_) => Err(no_choice()),
         }
-        self.cancel_object_choice(engine, actor, next)
     }
 
     fn activate(
@@ -972,6 +775,13 @@ impl Driver {
                 ));
             }
         };
+        self.activation_refusal = engine.activation_refusal(
+            actor,
+            AbilityActivation {
+                source,
+                ability_ordinal: ordinal,
+            },
+        );
         if let Some(status) = self.activate_mana(engine, actor, source, ordinal, action, next)? {
             return Ok(status);
         }
@@ -1004,28 +814,15 @@ impl Driver {
             };
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
-        if let MagicOutcome::Suspended(decision) = outcome {
-            if decision.authority != actor {
-                if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                    return Err(ComplianceError::invalid(
-                        "activation suspended for another target chooser with no following choice action",
-                    ));
-                }
-                self.pending_target_choice = Some(decision);
-                self.settle_after_target_choice = !action.hold;
-                return Ok(ActionStatus::Suspended);
-            }
-            let command = self.target_command(engine, &decision, action.choices.as_ref())?;
+        if let MagicOutcome::Suspended(decision) = &outcome
+            && decision.authority == actor
+        {
+            let command = self.target_command(engine, decision, action.choices.as_ref())?;
             outcome = self.submit(engine, Self::meta(engine, actor, command_id), command)?;
         }
-        if let MagicOutcome::Suspended(decision) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "activation suspended for another target chooser with no following choice action",
-                ));
-            }
-            self.pending_target_choice = Some(decision);
+        if matches!(outcome, MagicOutcome::Suspended(_)) {
             self.settle_after_target_choice = !action.hold;
+            require_answer(engine, next)?;
             return Ok(ActionStatus::Suspended);
         }
         outcome = match self
@@ -1034,91 +831,46 @@ impl Driver {
             activation_choices::ActivationChoiceProgress::Outcome(outcome) => outcome,
             activation_choices::ActivationChoiceProgress::Status(status) => return Ok(status),
         };
-        match outcome_status(&outcome)? {
-            ActionStatus::Committed if !action.hold => {
-                if engine.pending_target_decision().is_some() {
-                    return self.defer_pending_trigger_target(engine, next);
+        match primitive_outcome(&outcome)? {
+            ActionStatus::Committed if action.hold => {
+                if let Some(alias) = action.created_alias.as_deref() {
+                    created::register_stack_ability(&mut self.lineages, engine, alias, source)?;
+                }
+                // The activation can cause a trigger that chooses its targets now.
+                taken_over(engine, &outcome)
+            }
+            ActionStatus::Committed => {
+                if matches!(engine.open_decision(), Some(OpenDecision::Targets(_))) {
+                    return waiting(engine, &outcome, next);
                 }
                 self.settle_stack(engine)?;
-                if self.pending_object_choice.is_some() {
-                    if !matches!(
-                        next,
-                        Some(
-                            proto::action::Kind::Choose(_)
-                                | proto::action::Kind::CancelDecision(_)
-                                | proto::action::Kind::ChoosePayment(_)
-                                | proto::action::Kind::Concede(_)
-                        )
-                    ) {
-                        return Err(ComplianceError::invalid(
-                            "activation suspended for an object choice with no following choice action",
-                        ));
+                match engine.open_decision() {
+                    None
+                    | Some(
+                        OpenDecision::Targets(_)
+                        | OpenDecision::ManaAbility(_)
+                        | OpenDecision::TriggerOrder(_),
+                    ) => {}
+                    Some(
+                        OpenDecision::Modes(_)
+                        | OpenDecision::Variables(_)
+                        | OpenDecision::Value(_)
+                        | OpenDecision::ObjectChoice(_)
+                        | OpenDecision::ObjectGroup(_)
+                        | OpenDecision::Payment(_)
+                        | OpenDecision::TapState(_)
+                        | OpenDecision::BasicLandType(_)
+                        | OpenDecision::TextWord(_)
+                        | OpenDecision::DamageOrder(_)
+                        | OpenDecision::Replacement(_)
+                        | OpenDecision::Proliferate(_)
+                        | OpenDecision::Venture(_)
+                        | OpenDecision::Component(_)
+                        | OpenDecision::DiscardPlacement(_),
+                    ) => {
+                        require_answer(engine, next)?;
+                        return Ok(ActionStatus::Suspended);
                     }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_tap_state.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "activation suspended for a tap-state choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_basic_land_type.is_some() || self.pending_text_word.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "activation suspended for a word choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_modes.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "activation settlement suspended for a mode choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_value.is_some() {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "activation settlement suspended for a card-name choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_replacement.is_some()
-                    || self.pending_object_group.is_some()
-                    || self.pending_venture.is_some()
-                    || self.pending_proliferate.is_some()
-                    || self.pending_component.is_some()
-                    || self.pending_discard_placement.is_some()
-                {
-                    if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                        return Err(ComplianceError::invalid(
-                            "cast settlement suspended for a rules choice with no following choice action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_variables.is_some() {
-                    if !matches!(
-                        next,
-                        Some(
-                            proto::action::Kind::ChooseVariables(_)
-                                | proto::action::Kind::Choose(_)
-                                | proto::action::Kind::Runner(_)
-                        )
-                    ) {
-                        return Err(ComplianceError::invalid(
-                            "activation suspended for a variable choice with no following variable action",
-                        ));
-                    }
-                    return Ok(ActionStatus::Suspended);
-                }
-                if self.pending_payment.is_some() {
-                    return Ok(ActionStatus::Suspended);
                 }
                 self.settle_open_combat(engine)?;
                 if let Some(alias) = action.created_alias.as_deref()
@@ -1128,15 +880,11 @@ impl Driver {
                 }
                 Ok(ActionStatus::Committed)
             }
-            status => {
-                if action.hold
-                    && matches!(status, ActionStatus::Committed)
-                    && let Some(alias) = action.created_alias.as_deref()
-                {
-                    created::register_stack_ability(&mut self.lineages, engine, alias, source)?;
-                }
+            status @ ActionStatus::Suspended => {
+                require_answer(engine, next)?;
                 Ok(status)
             }
+            status @ (ActionStatus::Cancelled | ActionStatus::Rejected(_)) => Ok(status),
         }
     }
 
@@ -1147,8 +895,10 @@ impl Driver {
         attack: &proto::AttackAction,
         next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        self.advance_to_attack_declaration(engine)?;
-        if !matches!(self.combat_choice_status(engine), ActionStatus::Committed) {
+        if !self.advance_to_attack_declaration(engine, actor)? {
+            return Ok(ActionStatus::Rejected(NO_COMBAT.to_owned()));
+        }
+        if !matches!(Self::combat_choice_status(engine), ActionStatus::Committed) {
             return Ok(ActionStatus::Suspended);
         }
         let attackers = attack
@@ -1173,14 +923,14 @@ impl Driver {
             },
         )?;
         let status = self.pay_declaration(engine, status, next)?;
-        if matches!(status, ActionStatus::Rejected(_)) && self.capture_pending_rule_choice(engine) {
+        if matches!(status, ActionStatus::Rejected(_)) && self.rule_choice_waits(engine) {
             return Ok(ActionStatus::Suspended);
         }
         if !matches!(status, ActionStatus::Committed) {
             return Ok(status);
         }
         self.finish_unblocked_combat(engine, actor, defender)?;
-        Ok(self.combat_choice_status(engine))
+        Ok(Self::combat_choice_status(engine))
     }
     fn settle_declared_combat(
         &mut self,
@@ -1192,12 +942,17 @@ impl Driver {
         if !matches!(status, ActionStatus::Committed) {
             return Ok(status);
         }
+        // The next defending player can declare after this one (rule 509.1).
         if next.is_some_and(|kind| {
             attack_defenders::uses_post_block_priority(kind)
-                || matches!(kind, proto::action::Kind::Choose(_))
+                || matches!(
+                    kind,
+                    proto::action::Kind::Choose(_)
+                        | proto::action::Kind::Block(_)
+                        | proto::action::Kind::DeclareBlockers(_)
+                )
         }) {
-            if let Some(choice) = engine.pending_target_decision() {
-                self.pending_target_choice = Some(choice);
+            if matches!(engine.open_decision(), Some(OpenDecision::Targets(_))) {
                 return Ok(ActionStatus::Suspended);
             }
             return Ok(ActionStatus::Committed);
@@ -1207,7 +962,10 @@ impl Driver {
             .active_player
             .ok_or_else(|| ComplianceError::fault("declared combat has no active player"))?;
         self.finish_unblocked_combat(engine, attacker, defender)?;
-        self.retain_combat_settlement_target_choice(engine, next)?;
+        // A trigger can choose its targets while combat settles.
+        if matches!(engine.open_decision(), Some(OpenDecision::Targets(_))) {
+            require_answer(engine, next)?;
+        }
         Ok(ActionStatus::Committed)
     }
     fn settle_open_combat(&mut self, engine: &mut MagicEngine) -> Result<(), ComplianceError> {
@@ -1370,7 +1128,7 @@ impl Driver {
         command: MagicCommand,
     ) -> Result<ActionStatus, ComplianceError> {
         let outcome = self.submit_new(engine, actor, command)?;
-        self.primitive_outcome(outcome)
+        primitive_outcome(&outcome)
     }
     fn object(&self, engine: &MagicEngine, alias: &str) -> Result<ObjectId, ComplianceError> {
         if let Some(id) = crate::observe::live_aliases(engine, &self.lineages).get(alias) {

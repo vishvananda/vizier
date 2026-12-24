@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.eye-collector";
+case = "One Eye Collector is blocked by a flyer-only blocker and the unblocked one makes each player mill one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Eye Collector"];
+covers = ["702.9b", "510.1b", "603.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "553c2006-e123-406e-ab4a-1d1f67c7468c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "553c2006-e123-406e-ab4a-1d1f67c7468c" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_mill; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_mill; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $other];
+}

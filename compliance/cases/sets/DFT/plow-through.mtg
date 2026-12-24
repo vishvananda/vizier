@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.plow-through";
+case = "Plow Through makes two creatures fight with one mode and destroys a Vehicle with the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Plow Through"];
+covers = ["700.2", "701.14a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "a5492d28-b1bf-408d-a048-8f200158d6b1" as $c1 { owner = A; zone = hand; }
+  card oracle "a5492d28-b1bf-408d-a048-8f200158d6b1" as $c2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $v { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$m]; target_group 2 = [$o]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$v]; };
+}

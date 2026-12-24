@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.far-fortune-end-boss";
+case = "Far Fortune deals one damage to the opponent when its controller attacks and adds nothing below max speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Far Fortune, End Boss"];
+covers = ["508.1m", "603.2", "702.179a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "8b9734c1-7185-40f6-8582-9f87109e3a09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

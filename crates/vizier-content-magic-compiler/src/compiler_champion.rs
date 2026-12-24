@@ -1,44 +1,8 @@
 //! CR 702.72: one parameterized keyword expands into two linked triggers.
 use crate::{
-    AbilityKind, AbilityLink, AbilityLinkRole, AbilitySpec, AbilityZone, EffectRecipient,
-    EffectSpec, LinkedExileProcedureKind, PermanentType, TargetSpecPredicate,
+    AbilityKind, AbilityLink, AbilityLinkRole, AbilitySpec, EffectRecipient, EffectSpec,
+    LinkedExileProcedureKind, TargetSpecPredicate,
 };
-
-pub(super) fn champion(
-    types: Vec<PermanentType>,
-    subtypes: Vec<String>,
-) -> Option<Vec<(crate::AbilityAst, &'static str, &'static str)>> {
-    if types.is_empty() && subtypes.is_empty() {
-        return None;
-    }
-    let predicate = if types.is_empty() {
-        TargetSpecPredicate::PermanentSubtypes(subtypes)
-    } else if subtypes.is_empty() {
-        TargetSpecPredicate::PermanentTypes(types)
-    } else {
-        TargetSpecPredicate::PermanentTypesOrSubtypes {
-            card_types: types,
-            subtypes,
-        }
-    };
-    let entry = crate::compiler_triggers::source_zone_change_effect_ast(
-        None,
-        Some(AbilityZone::Battlefield),
-        EffectSpec::Champion(predicate),
-    );
-    let leave = crate::compiler_triggers::source_zone_change_effect_ast(
-        Some(AbilityZone::Battlefield),
-        None,
-        EffectSpec::Primitive(crate::EffectPrimitive::ManageLinkedExile {
-            recipient: EffectRecipient::Source,
-            kind: LinkedExileProcedureKind::ReturnChampion,
-        }),
-    );
-    Some(vec![
-        (entry, "keyword.champion", "keyword.champion_entry"),
-        (leave, "keyword.champion", "keyword.champion_leave"),
-    ])
-}
 
 pub(super) fn resolution_choice(
     predicate: TargetSpecPredicate,

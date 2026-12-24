@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.number_readers.amass_zero_still_makes_the_army";
+case = "Amass 0 still creates the Army, which dies and is seen to die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-amass-zero-still-makes-the-army"];
+covers = ["701.47a", "704.5f", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "583a4744-89fb-4bd6-8d4c-c3d845e2e19c" as $invade { owner = A; zone = hand; }
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $cutthroat { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $invade hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

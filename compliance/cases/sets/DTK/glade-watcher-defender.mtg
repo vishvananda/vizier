@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DTK.glade-watcher-defender";
+case = "Without the ability the defender cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Glade Watcher"];
+covers = ["702.3b", "602.5", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "f696b727-083e-4825-80d9-4bac35289958" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a6649a99-c9cd-474e-91f2-cc8e75496864" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

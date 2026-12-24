@@ -5,8 +5,17 @@
   "collector_numbers": [
     "43"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.NEO.when-we-were-young",
+    "set.NEO.when-we-were-young-no-artifact",
+    "set.NEO.when-we-were-young-no-enchantment",
+    "set.NEO.when-we-were-young-three",
+    "set.NEO.when-we-were-young-two"
+  ]
 }

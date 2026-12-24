@@ -20,7 +20,6 @@ pub enum ResourceRecipient {
 
 impl vizier_content_text::effect::EffectVocabulary for MagicEffectVocabulary {
     type CountedRevealReward = crate::compiler_parley::RevealReward;
-    type Voting = crate::compiler_voting::VotingSpec;
     type ResourcePaymentKind = vizier_rules::ResourcePaymentKind;
     type ResourceKindSource = crate::ManaKindSource;
     type ResourceKind = crate::ManaColor;

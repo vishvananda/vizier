@@ -29,13 +29,31 @@ fn definitions(
         .collect())
 }
 
+/// Whether a rule permits exerting the attacker, with no ability of its own
+/// on the exert (rule 701.43a).
+fn permitted(engine: &MagicEngine, object: ObjectId) -> Result<bool, EngineFault> {
+    Ok(engine
+        .static_restrictions(object)
+        .ok_or(EngineFault::Characteristics)?
+        .iter()
+        .any(|restriction| {
+            matches!(
+                restriction,
+                vizier_content_magic::StaticRestriction::Prohibition {
+                    act: vizier_rules::ProhibitedAct::MayExert,
+                    ..
+                }
+            )
+        }))
+}
+
 fn choice(
     engine: &MagicEngine,
     attackers: &[ObjectId],
 ) -> Result<ObjectGroupChoiceSpec, EngineFault> {
     let mut candidates = Vec::new();
     for object in attackers {
-        if !definitions(engine, *object)?.is_empty() {
+        if !definitions(engine, *object)?.is_empty() || permitted(engine, *object)? {
             candidates.push(*object);
         }
     }

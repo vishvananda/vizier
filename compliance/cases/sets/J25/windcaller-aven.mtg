@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.J25.windcaller-aven";
+case = "Cycling a second Aven gives a ground creature flying, and both it and the Aven are blocked by Sprites that block only flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Windcaller Aven"];
+covers = ["702.9b", "702.29c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "1da1aa95-b587-4bc3-8bc1-7daa1fc33f00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1da1aa95-b587-4bc3-8bc1-7daa1fc33f00" as $cycled { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn; }
+}
+
+actions {
+  A activate $cycled ability printed 2;
+  A choose for $cycled choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$s1 -> $card, $s2 -> $bear];
+}

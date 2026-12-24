@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.second-breakfast";
+case = "Second Breakfast gives two target creatures plus 2 and plus 1 and creates a Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Second Breakfast"];
+covers = ["115.1a", "611.2a", "613.4c", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "bf5f68b8-8ae2-4d08-b86c-4e6d3b653fec" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $orn;
+  A cast $card choosing { target_group 1 = [$one, $two]; };
+}

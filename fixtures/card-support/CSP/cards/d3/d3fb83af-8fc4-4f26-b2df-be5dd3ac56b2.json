@@ -5,8 +5,16 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.CSP.ronom-hulk",
+    "set.CSP.ronom-hulk-plain-block",
+    "set.CSP.ronom-hulk-snow-block",
+    "set.CSP.ronom-hulk-unpaid"
+  ]
 }

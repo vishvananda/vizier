@@ -288,7 +288,7 @@ pub(crate) fn greeting_madness_casts_a_sorcery_on_the_opponents_turn() {
          B pass priority; A pass priority;\n\
          A choose for $spell choice 0 = $spell;\n\
          A choose for $spell choice 0 = $target;\n\
-         A pass priority; B pass priority;",
+         B pass priority; A pass priority;",
             ),
             CaseCategory::Legal,
         ),

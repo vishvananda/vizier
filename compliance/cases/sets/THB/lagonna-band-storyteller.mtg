@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.THB.lagonna-band-storyteller";
+case = "The first Storyteller declines, the second puts an enchantment card on top of the library and its controller gains four life and draws it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Lagonna-Band Storyteller"];
+covers = ["603.6a", "608.2c", "202.3", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "0d208c1e-c273-437f-9aea-136400e450e1" as $first { owner = A; zone = hand; }
+  card oracle "0d208c1e-c273-437f-9aea-136400e450e1" as $card { owner = A; zone = hand; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $ench { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $stays { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+  }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = false;
+  A cast $card;
+  A choose for $card choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

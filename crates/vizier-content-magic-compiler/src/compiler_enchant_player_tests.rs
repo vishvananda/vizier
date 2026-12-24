@@ -1,7 +1,7 @@
 use super::default_ruleset;
 use crate::{
-    AbilityAst, CoverageStatus, EffectSpec, ReminderPolicy, RulesTextRenderer,
-    StaticControllerScope, TargetSpecPredicate, build_catalog, ruleset_for_cards,
+    CoverageStatus, ReminderPolicy, RulesTextRenderer, StaticControllerScope, TargetSpecPredicate,
+    build_catalog, ruleset_for_cards,
 };
 use vizier_rules::Operation;
 
@@ -16,20 +16,14 @@ pub(super) fn assert_enchant_player_compiles_to_player_target_and_attached_contr
         card.abilities[0].spec.targets.as_slice(),
         [target] if target.predicate == TargetSpecPredicate::Player
     ));
-    assert!(matches!(
-        card.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::AuraAttachment]
-    ));
-    assert!(matches!(
-        card.abilities[1].ast,
-        AbilityAst::StaticEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-                power: -1,
-                toughness: -1,
-                selector,
-                keyword: None,
-            }] if selector.controller == StaticControllerScope::EnchantedPlayer)
-    ));
+    assert_eq!(
+        card.abilities[1]
+            .static_selector
+            .as_ref()
+            .unwrap()
+            .controller,
+        StaticControllerScope::EnchantedPlayer
+    );
     assert!(card.abilities.iter().all(|ability| {
         ability
             .program

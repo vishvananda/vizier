@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOC.rionya-fire-dancer";
+case = "After an instant and a sorcery Rionya makes three hasty copies that attack and are exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rionya, Fire Dancer"];
+covers = ["603.2", "707.2", "702.10b", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 }; mana B = {};
+  card oracle "be4f47e9-1bd2-4aa9-bc85-3f203ad21639" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $bless;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1, $created_token_2, $created_token_3] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

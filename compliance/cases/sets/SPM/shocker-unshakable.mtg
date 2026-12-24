@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SPM.shocker-unshakable";
+case = "Shocker deals two damage to a creature and two to its controller and strikes first in its controller turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Shocker, Unshakable"];
+covers = ["603.6a", "702.7b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "564dac59-97f7-4988-9f30-d82a891e29ef" as $card { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $turtle;
+  A pass priority;
+  B pass priority;
+  A cast $boots;
+  A activate $boots ability printed 2 targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

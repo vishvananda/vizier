@@ -237,6 +237,7 @@ pub(crate) mod entry {
             None,
             None,
             permanent.base_controller,
+            Some(exiled_front),
         )?;
         crate::game::riot::apply_entry(
             riot_instances,
@@ -257,24 +258,59 @@ pub(crate) mod entry {
 
 pub(crate) mod token_attacking {
     //! Created attackers use the same combat-entry owner as meld and ninjutsu.
+    use crate::game::evaluator::TokenAttack;
     use crate::game::{EngineFault, MagicEngine};
-    use crate::state::{AttackingEntry, MagicEventKind, ObjectReference, TargetRef};
+    use crate::state::{AttackOrigin, AttackingEntry, MagicEventKind, TargetRef};
     use vizier_core::PlayerId;
-    pub(crate) fn plan(
+    pub(in crate::game) fn plan(
         engine: &MagicEngine,
-        _source: &ObjectReference,
         controller: PlayerId,
+        attack: TokenAttack,
+        pending: &[MagicEventKind],
         creations: &[MagicEventKind],
     ) -> Result<Vec<MagicEventKind>, EngineFault> {
         let query = engine.rules_query();
-        let Some(combat) = query.active_flow().combat.as_ref() else {
+        // Several creations of one instruction share the combat record.
+        let combat = pending
+            .iter()
+            .rev()
+            .find_map(|event| {
+                if let MagicEventKind::CombatChanged { after, .. } = event {
+                    Some(after.as_ref())
+                } else {
+                    None
+                }
+            })
+            .unwrap_or_else(|| query.active_flow().combat.as_ref());
+        let Some(combat) = combat else {
             return Ok(Vec::new());
         };
-        let Some(defending_player) = engine.legal_defenders(controller).first().copied() else {
+        // Tokens of a player who is not attacking enter outside combat (rule
+        // 506.3b).
+        if !combat.attacking_players.contains(&controller) {
+            return Ok(Vec::new());
+        }
+        let defenders = engine.legal_defenders(controller);
+        // A stated player who is no defending player leaves the tokens out of
+        // combat (rule 508.4a).
+        let (defending_player, origin) = match attack {
+            TokenAttack::Not => return Ok(Vec::new()),
+            TokenAttack::Chosen => (defenders.first().copied(), None),
+            TokenAttack::Stated(player) => (
+                defenders.contains(&player).then_some(player),
+                Some(AttackOrigin::PutAttackingStated),
+            ),
+            TokenAttack::Side(player) => (
+                defenders.contains(&player).then_some(player),
+                Some(AttackOrigin::PutAttackingSide),
+            ),
+        };
+        let Some(defending_player) = defending_player else {
             return Ok(Vec::new());
         };
-        // A placeholder in the frozen mutation; effect-entry asks independently
-        // for each created attacker whenever more than one defender exists.
+        // For a choice, a placeholder in the frozen mutation; effect-entry asks
+        // independently for each created attacker whenever more than one
+        // defender exists.
         let defender = TargetRef::Player(defending_player);
         let entry = AttackingEntry {
             controller,
@@ -295,6 +331,12 @@ pub(crate) mod token_attacking {
                 ] = events.as_slice()
                 {
                     after = changed.clone();
+                    if let Some(origin) = origin
+                        && let Some(assignment) = after.attackers.last_mut()
+                        && assignment.attacker == object.id
+                    {
+                        assignment.origin = origin;
+                    }
                 }
             }
         }

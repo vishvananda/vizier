@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.the-flux-three";
+case = "Chapter three exiles the top card and its controller casts it in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Flux"];
+covers = ["714.2c", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8beaaf55-e05d-49c3-9320-c222c4d8ad12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $top targeting B;
+}

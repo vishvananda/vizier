@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.ichor-shade-creature";
+case = "Ichor Shade gets one counter after a creature of the opponent dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ichor Shade"];
+covers = ["513.1", "603.4", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "083ea8b0-ff2a-406e-90f1-668f33443747" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

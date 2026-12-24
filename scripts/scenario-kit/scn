@@ -1,0 +1,1237 @@
+#!/usr/bin/env python3
+"""scn -- show, run, check and park card scenarios. Run it through the `scn` file of a task directory.
+
+Writer   show CARD | helper WORD... | like WORD... | rule NUMBER-or-WORDS | run CARD-or-CASE | trace CASE | seeds CASE | check [CARD]
+         park CASE --kind K --rule N --note TEXT | status
+Reader   ask CARD | answer CARD | review CARD | verdict CARD ok|problem TEXT
+Lead     collect | reveal CASE | accept CARD TEXT | unpark CASE TEXT | renew [TASK...] (run it with the new kit)
+CARD is a name, a file name without its ending, or an Oracle ID.
+"""
+import base64
+import collections
+from dataclasses import replace
+import datetime
+import difflib
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import shutil
+import subprocess
+import sys
+import zlib
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import engine as E  # noqa: E402
+import lint as L  # noqa: E402
+import twin as T  # noqa: E402
+
+KIT = Path(__file__).resolve().parent
+HOME = Path(os.environ.get("SCN_HOME") or KIT.parents[1])      # .../scenarios
+USED = {"activated", "triggered", "static", "spell", "keyword", "mode"}
+LIMITS = ("other", "another", "you-control", "effect-if", "while",      # more than half of today's cards prove these (depth.md)
+          "turn", "spell-kind", "scope-kind", "scope-with", "token-ability", "token-first", "token-second", "alone", "leaves", "scope-all", "scope-object",
+          "nontoken", "token-scope", "or2-first", "or2-second", "mana-W", "mana-U", "mana-B", "mana-R", "mana-G", "mana-C", "unless", "or-first", "or-second", "or-third",
+          "scope-player", "trigger-if", "activate-limit", "for-each", "x-one", "one-earlier", "later", "event-kind", "event-with", "event-player", "cost-tap",
+          "event-attacker", "event-zone", "your-next", "count-owner", "own-choice", "cond-kind", "x-power", "x-toughness", "once")    # the briefs ask for these
+RENAMED = {"trigger-kind": ("event-kind",), "trigger-adj": ("event-kind",), "trigger-with": ("event-with",), "trigger-owner": ("event-player", "event-attacker"),
+           "trigger-zone": ("event-zone",), "tap-cost": ("cost-tap",), "or-ability": ("or-second",)}      # a proof row of an older kit can name these
+
+
+def sha(data):
+    return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()[:16]
+
+
+def seal(text):
+    return base64.b64encode(zlib.compress(text.encode())).decode()
+
+
+def unseal(text):
+    return zlib.decompress(base64.b64decode(text)).decode()
+
+
+class Log:
+    """runs.jsonl: only this tool writes it, only at the end. Each row holds the hash of the row before it."""
+
+    def __init__(self, path):
+        self.path, self.rows, self.last = path, [], "start"
+        self.read(path.read_text().splitlines() if path.exists() else ())
+
+    def read(self, lines):
+        for line in lines:
+            row = json.loads(line)
+            if row["prev"] != self.last:
+                raise SystemExit(f"runs.jsonl was edited by hand (row {len(self.rows) + 1}). Tell the lead.")
+            self.rows.append(row)
+            self.last = sha(line)
+
+    def add(self, **row):
+        """Add one row. The lock and the second read let the lead and an agent use one task at the same time."""
+        with open(self.path, "a+") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            self.read(f.read().splitlines()[len(self.rows):])
+            line = E.dumps({"t": datetime.datetime.now().isoformat(timespec="seconds"), **row, "prev": self.last})
+            f.write(line + "\n")
+            f.flush()
+            self.read([line])
+
+
+class Task:
+    def __init__(self, path):
+        self.dir = Path(path).resolve()
+        self.id = self.dir.name
+        self.ids = json.loads((self.dir / "task.json").read_text())["cards"]
+        self.cards = {r["oracle_id"]: r for r in map(json.loads, open(KIT / "cards.jsonl")) if r["oracle_id"] in self.ids}
+        self.kit = {"rules": (KIT / "rules.txt").read_text(errors="replace"), "taken": dict(line.split() for line in (KIT / "taken-ids.txt").read_text().splitlines())}
+        self.kit_hash = json.loads((KIT / "KIT.json").read_text())["kit_hash"][:16]
+        self.log = Log(self.dir / "runs.jsonl")
+        self.names = {r["oracle_id"]: r["name"] for r in map(json.loads, open(KIT / "wave.jsonl"))}
+        self.kit["names"] = self.names
+
+    def card(self, key):
+        key = key.lower().strip()
+        hits = [c for c in self.cards.values() if key in (c["oracle_id"], c["slug"], c["source"]["name"].lower())]
+        hits = hits or [c for c in self.cards.values() if key in c["source"]["name"].lower() or c["slug"].startswith(key) or key.startswith(c["slug"] + "-")]
+        if len(hits) != 1:
+            raise SystemExit(f"{len(hits)} cards of {self.id} match {key!r}: " + ", ".join(c["source"]["name"] for c in self.cards.values()))
+        return hits[0]
+
+    def folder(self, card):
+        return self.dir / "cases/sets" / str(card["set"])
+
+    def paths(self, card):
+        return [p for p in sorted(self.folder(card).glob(card["slug"] + "*.mtg")) if p.stem == card["slug"] or p.stem.startswith(card["slug"] + "-")]
+
+    def find(self, key):
+        """A case by id or file name, or all cases of a card."""
+        stem = key.removesuffix(".mtg").split("/")[-1]
+        stem = stem.split(".", 2)[-1] if stem.startswith("set.") else stem
+        for card in self.cards.values():
+            for p in self.paths(card):
+                if p.stem == stem and stem != card["slug"]:
+                    return card, [p]
+        for card in self.cards.values():                                       # the first letters of a case name: all cases that start so
+            if stem.startswith(card["slug"] + "-") and (found := [p for p in self.paths(card) if p.stem.startswith(stem)]):
+                return card, found
+        card = self.card(stem if any(stem == c["slug"] for c in self.cards.values()) else key)
+        found = self.paths(card)
+        if not found:
+            raise SystemExit(f"no script yet. Write {self.folder(card)}/{card['slug']}.mtg and .check")
+        return card, found
+
+    def one(self, key):
+        """Exactly one case. The full id also names the case that has the file name of the card."""
+        stem = key.removesuffix(".mtg").split("/")[-1]
+        exact = [(c, p) for c in self.cards.values() for p in self.paths(c) if stem in (f"set.{c['set']}.{p.stem}", p.stem)]
+        if exact:
+            return exact[0]
+        card, found = self.find(key)
+        if len(found) != 1:
+            raise SystemExit("name one case: " + ", ".join(f"set.{card['set']}.{p.stem}" for p in found))
+        return card, found[0]
+
+    def load(self, path):
+        if not path.with_suffix(".check").exists():
+            raise SystemExit(f"{path.with_suffix('.check')} is missing. Write the expected facts before the first run.")
+        try:
+            return E.load(self.dir, path)
+        except (E.C.CorpusError, E.syntax.SyntaxFailure, KeyError, IndexError) as error:
+            raise SystemExit(f"{path.name}: {error}")
+
+
+# ---- writer ----------------------------------------------------------------------------------------------------------
+
+def points(card):
+    row = card["source"]
+    if row.get("card_faces") or "//" in row["name"]:
+        return []
+    return [v for v in T.variants(row) if v["key"] not in ("full", "blank")]
+
+
+def numbered_text(paragraphs):
+    """(label, paragraph): the numbers that `ability printed N` uses. A paragraph that is only a reminder, "({T}: Add {U}.)", has none."""
+    n = 0
+    for para in paragraphs:
+        if re.fullmatch(r"\([^()]*\)", para.strip()):
+            yield "reminder ", para
+        else:
+            n += 1
+            yield f"printed {n}", para
+
+
+def show(task, key):
+    card = task.card(key)
+    row = card["source"]
+    faces = row.get("card_faces") or [row]
+    print(f"{row['name']}   Oracle ID {card['oracle_id']}   layout {row['layout']}")
+    for n, face in enumerate(faces):
+        stats = f"  {face['power']}/{face['toughness']}" if face.get("power") is not None else ""
+        print(f"\n[{face.get('name') or row['name']}]  {face.get('mana_cost') or 'no cost'}  {face.get('type_line') or row['type_line']}{stats}")
+        for number, para in numbered_text(T.paragraphs({**row, **face})):
+            print(f"  {number}: " + para.replace("\n", "\n             "))
+    if card["rulings"]:
+        print("\nRulings")
+        for r in card["rulings"]:
+            print("  " + r)
+    print("\nAST (compare it with the text; a wrong AST is a fault of kind `grammar`)")
+    for a in card["ast"]:
+        body = a["abilities"] if isinstance(a["abilities"], list) else a["abilities"].get("abilities", a["abilities"])
+        for n, ability in enumerate(body if isinstance(body, list) else [body], 1):
+            print(f"  {a['face']} {n}: {compact(ability)}")
+    todo = points(card)
+    print("\nPoints. `scn check` takes each text part away and looks for a case that then fails")
+    if not todo:
+        print("  The removal control cannot do this card (two faces). Use each face and each ability in a case. The reader checks this.")
+    for v in todo:
+        if required(v):
+            print(f"  must   {v['key']:<24} {describe(v)}")
+    extra = [v["key"] for v in todo if not required(v)]
+    if extra:
+        print("  report " + ", ".join(extra) + "   (not required; `scn check` reports them)")
+    print(f"""
+Files: {task.folder(card)}/{card['slug']}.mtg and .check. A second case is {card['slug']}-WHAT.mtg
+compliance = 5;
+id = "set.{card['set']}.{card['slug']}";
+case = "ONE SENTENCE: WHAT THIS CASE PROVES";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:{card['set']}", {json.dumps(row['name'], ensure_ascii=False)}];
+covers = ["RULE", "RULE"];
+
+state {{
+  turn {{ number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }}
+  mana A = {{}};
+  mana B = {{}};
+  card oracle "{card['oracle_id']}" as $card {{ {'owner = A; zone = hand;' if T.is_spell(faces[0]) or T.is_spell(row) else 'owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;'} }}
+}}""")
+    for s in card.get("similar", [])[:2]:
+        print(f"\nA verified case of a similar card ({s["why"]}). Old cases use names and `compliance = 3`; you use Oracle IDs and 5")
+        print("  " + s["mtg"].strip().replace("\n", "\n  "))
+        print("  --- .check\n  " + s["check"].strip().replace("\n", "\n  "))
+
+
+def describe(v):
+    if v["key"].endswith("effect") or v["key"] == "effect":
+        return "the effect, with the cost or event kept"
+    if ":step-" in v["key"]:
+        return "one step of the effect: a fact that is wrong without it"
+    if v["kind"] == "limit":
+        return "the limit: show something that it leaves out"
+    if v["kind"] == "amount":
+        return "the exact number: one more must make a fact wrong"
+    return v.get("kind", "")
+
+
+def compact(value):
+    """The AST without its empty fields."""
+    if isinstance(value, dict):
+        if set(value) == {"kind"}:
+            return value["kind"]
+        if set(value) == {"kind", "args"}:
+            inner = compact(value["args"])
+            return f"{value['kind']}({inner})"
+        return "{" + ", ".join(f"{k}: {compact(v)}" for k, v in value.items() if v not in (None, [], {}, False) and not (k == "result" and isinstance(v, int) and v > 1 << 31)) + "}"
+    if isinstance(value, list):
+        return "[" + ", ".join(map(compact, value)) + "]"
+    return str(value)
+
+
+def required(v):
+    """The rule of the pilot: a part is required if more than half of today's verified cards prove it (depth.md)."""
+    return v.get("kind") in USED or v.get("kind") == "amount" or v["kind"] == "limit" and (v["key"].split(":")[-1] in LIMITS or ":step-" in v["key"])
+
+
+def helper(words):
+    """Cards whose name, type, cost or text has all words. Whole words of the type line come first, then whole words anywhere: "Bat" is a creature type before it is a part of "combat"."""
+    words, found = [w.lower() for w in words], []
+    for n, r in enumerate(map(json.loads, open(KIT / "helpers.jsonl"))):
+        text = " ".join(str(r[k]) for k in ("name", "type_line", "mana_cost", "oracle_text")) + (f" {r['power']}/{r['toughness']}" if r["power"] else "")
+        text += "" if r["oracle_text"] else " no text vanilla"
+        if all(w in text.lower() for w in words):
+            whole = [re.compile(rf"(?<!\w){re.escape(w)}(?!\w)") for w in words]
+            rank = 0 if all(w.search(r["type_line"].lower()) for w in whole) else 1 if all(w.search(text.lower()) for w in whole) else 2
+            found.append((rank, n, r))
+    for _, _, r in sorted(found, key=lambda x: x[:2])[:15]:
+        stats = f" {r['power']}/{r['toughness']}" if r["power"] else ""
+        print(f"card oracle \"{r['oracle_id']}\"  {r['name']} {r['mana_cost'] or ''} {r['type_line']}{stats}: " + (r["oracle_text"] or "no text").replace("\n", " / ")[:160])
+    if len(found) > 15:
+        print("... more. Add a word.")
+    if not found:
+        print("no helper card. Use other words: a name, a type, a word of the text, 2/2, {R}")
+
+
+def like(words):
+    """The shortest verified cases whose card text, layout or script has all words. This is the syntax reference.
+    If no case has all words, the cases with the most words come first."""
+    words, found = list(dict.fromkeys(w.lower() for w in words)), []
+    for n, r in enumerate(map(json.loads, open(KIT / "corpus.jsonl"))):          # the shortest scripts come first
+        body = re.sub(r"(?s).*?(?=state\s*\{)", "", r["mtg"], count=1).strip()
+        text = " ".join((r["layout"], r["type"], r["text"], body)).lower()
+        has = [w for w in words if w in text]
+        if has and not r["check"].lstrip().startswith("illegal"):
+            found = sorted([*found, (-len(has), n, has, r, body)], key=lambda x: x[:2])[:3]
+    if not found:
+        return print("nothing. Try a keyword (flashback), a layout (adventure, split, transform, modal_dfc) or a script word (mode_group, divisions)")
+    if len(found[0][2]) < len(words):
+        print("No script has all words. These have the most.\n")
+    for _, _, has, r, body in found:
+        if len(has) == len(words) or len(found[0][2]) < len(words):
+            print(f"=== {r['name']} ({r['type']}): " + r["text"].replace("\n", " / ")[:300] + ("" if len(has) == len(words) else f"\n    has: {', '.join(has)}") +
+                  f"\n{body}\n--- .check\n{r['check'].strip()}\n")
+
+
+def rule(task, words):
+    words = words[1:] if words[:1] == ["words"] and len(words) > 1 else words
+    key, lines = " ".join(words), task.kit["rules"].splitlines()
+    hits = [x for x in lines if x.startswith(key)] if key[:3].isdigit() else [x for x in lines if key.lower() in x.lower() and x[:3].isdigit()]
+    print("\n".join(h[:700] for h in hits[:12]) or "not found")
+    if len(hits) > 12:
+        print(f"... {len(hits) - 12} more")
+
+
+def right_id(card, path, case):
+    """Before the first freeze: a copied file that kept its old id would log its facts as changes of the other case."""
+    want = f"set.{card['set']}.{path.stem}"
+    if case.case_id != want:
+        raise SystemExit(f"L2-name: {path.name}: the id is {case.case_id}, it must be {want}. Nothing was run.")
+
+
+def freeze(task, case, why):
+    """The .check is fixed at the first run. Later changes are logged, and a changed value needs a reason with a rule."""
+    text = case.expected_source.decode()
+    old = next((r for r in reversed(task.log.rows) if r.get("case") == case.case_id and r["e"] == "freeze"), None)
+    if old and old["check"] == sha(text):
+        return
+    if old:
+        before, after = facts_of(unseal(old["text"])), facts_of(text)
+        gone = [k for k in before if k not in after]
+        new = [k for k in after if k in before and after[k] != before[k]]
+        if gone or new:
+            number = L.RULE.search(why or "")
+            if not number or not L.rule_exists(task.kit, number[0]):
+                raise SystemExit(f"{case.case_id}: the expected facts changed after the first run ({', '.join(new + ['-' + g for g in gone])}).\n"
+                                 "If your first value was wrong by the rules, run again with --why \"RULE-NUMBER reason\". If the rules did not change your mind, put the old value back and park the case.")
+            task.log.add(e="changed", case=case.case_id, why=why, facts=new, removed=gone, old=old["check"], check=sha(text))
+            print(f"{case.case_id}: change of {', '.join(new + gone)} is logged. The reader predicts the new value without seeing it.")
+    task.log.add(e="freeze", case=case.case_id, check=sha(text), text=seal(text))
+
+
+def facts_of(text):
+    e = E.expectation(text)
+    out = {"result": e.result.value}
+    for p in e.final_assertions:
+        out[E.fact_name(p)] = repr(p)
+    return out
+
+
+def waits_for(acts, n, code, payload):
+    """`choice` or `payment` if the first n actions stop only because the next action, which answers, is cut off. Else None."""
+    if not code or n >= len(acts):
+        return None
+    text = E.diagnostic(payload)
+    if "payment" in E.words(acts[n])[:2] and (WAITING.search(text) or re.search(r"^cannot_pay$|^illegal_payment_decision$|ChoosePayment", text)):
+        return "payment"
+    return "choice" if WAITING.search(text) else None
+
+
+# The adapter's words for a script that ends at an open decision, for example
+# "priority pass suspended for targets with no following choice action".
+WAITING = re.compile(r"no following (?:[a-z]+ )?(?:action|answer)|needs a following|choice absent from the case|omitted a required decision response")
+
+
+def where_refused(adapter, case):
+    """The first action after which the script does not run. An action that waits for the next one is not it."""
+    acts = E.actions(case.input_document)
+    for n in range(1, len(acts) + 1):
+        code, payload = adapter.run(E.with_actions(case.input_document, acts[:n]))
+        if code and not waits_for(acts, n, code, payload):
+            return n, E.text_of(acts[n - 1]), code, E.diagnostic(payload)
+    return None
+
+
+def open_decision(adapter, source, boundary):
+    """True if the engine waits for an answer after the last action. One more pass then stops with `decision_pending`."""
+    at = source.rindex("}")
+    return any("decision_pending" in E.diagnostic(adapter.run(f"{source[:at]}  {player} pass priority;\n{source[at:]}", boundary)[1]) for player in "AB")
+
+
+MEANING = {1: "REFUSED action", 2: "SETUP or syntax error", 3: "UNSUPPORTED", 4: "ENGINE FAULT"}
+
+
+def execute(task, card, path, adapter, why=None, quiet=False):
+    """Run one case on both boundaries with the final checkpoint and replay. Returns True for a pass."""
+    case, limits = task.load(path)
+    right_id(card, path, case)
+    freeze(task, case, why)
+    source, result, ok, seen = E.with_policy(case, limits), {}, True, []
+    for boundary in E.BOUNDARIES:
+        code, payload = adapter.run(source, boundary)
+        failures = E.compare_case_result(case.expected_document, code, payload)
+        names = E.differing(case.expected_document, code, payload)
+        ok &= not failures
+        result[boundary] = {"code": code, "ok": not failures, "facts": names}
+        seen.append(f"{boundary}: " + "; ".join([f.message for f in failures] + [E.diagnostic(payload)]))
+        if quiet:
+            continue
+        if not failures:
+            print(f"  {boundary:<12} PASS" + (f"   refused: {E.diagnostic(payload)[:110]}" if code and boundary == "native" else ""))
+        elif names:
+            print(f"  {boundary:<12} DIFFERS in {', '.join(names)}. The value is hidden")
+        elif code == 0:
+            print(f"  {boundary:<12} DIFFERS: you expect `illegal`, the engine accepts the script")
+        else:
+            print(f"  {boundary:<12} {MEANING[code]}: {E.diagnostic(payload)}")
+    if not ok and not quiet and result["native"]["code"]:
+        single = E.Adapter()
+        found = where_refused(single, case)
+        single.close()
+        if found:
+            print(f"  stops at action {found[0]}: `{found[1]}` ({found[3]})")
+            if mana_is_gone(case, *found):
+                print("  the mana of the state block is gone: a pool empties at the end of each step (500.5), and an `attack` ends the main phase. Give that player untapped lands")
+            elif cost := unnamed_cost(card["source"], *found):
+                print(f"  the cost has an object that the action does not name: \"{cost}\". Name it, also if only one object fits: `choosing {{ sacrifice = $x; }}`, `discard = $x;`, `exile = $x;`, or a list for a return, `return = [$x];`")
+    for player in () if quiet else L.free_mana(case, case.source.decode() if isinstance(case.source, bytes) else case.source):
+        print(f"  `mana {player} = {{}};` is missing in the state block, so the engine pays for {player} with sources of its own ($default_mana_source_{player}_1, also in `battlefield.objects`), and the lands stay untapped")
+    open_end = not result["native"]["code"] and open_decision(adapter, E.syntax.print_document(case.input_document), "native")
+    waiting = open_end and not ok
+    if open_end and ok and not quiet:
+        print("  the script ends at a question that no line answers, and the reader cannot see that: answer it, or write `hold` at the last action if only the activation or the cast is the point")
+    if waiting and not quiet:
+        print("  at the end the engine waits for an answer, so nothing after it has happened. Two triggers of one player at the same time need `A choose for $source choice 0 = ordered [1, 2];`,"
+              " then the passes that resolve them")
+    task.log.add(e="run", card=card["oracle_id"], case=case.case_id, mtg=sha(case.source), check=sha(case.expected_source), kit=task.kit_hash,
+                 **{"native": result["native"], "player": result["player-view"]}, sealed=seal("\n".join(seen)), cpu=cpu(), **({"waiting": True} if waiting else {}))
+    return ok
+
+
+def mana_is_gone(case, n, action, code, text):
+    """True if a player cannot pay after an attack or a new turn, with mana in the state block that emptied before."""
+    player = action.split()[0]
+    pool = re.search(rf"^\s*mana {re.escape(player)} = \{{\s*\w", E.syntax.print_document(case.input_document), re.M)
+    return bool("cannot_pay" in text and pool and any(E.words(a)[1:2] == ["attack"] for a in E.actions(case.input_document)[:n - 1]))
+
+
+OBJECT_COST = re.compile(r"(?m)^[^:\n\"]*?\b((?:Sacrifice (?:an?|another|two|three) |Return (?:an?|this|another|two) |Discard (?:an?|two) |Exile (?:an?|another|two) )[^,:\n\"]*)[^:\n\"]*:")
+
+
+def unnamed_cost(row, n, action, code, text):
+    """The part of an activation cost that takes an object, if a refused activation names none."""
+    if "cannot_pay" not in text or " activate " not in f" {action} " or re.search(r"\b(?:sacrifice|discard|exile|return) = ", action):
+        return None
+    for text in [f.get("oracle_text") or "" for f in row.get("card_faces") or [row]]:
+        if found := OBJECT_COST.search(text):
+            return found[1]
+    return None
+
+
+def cpu():
+    a, b = resource.getrusage(resource.RUSAGE_CHILDREN), resource.getrusage(resource.RUSAGE_SELF)
+    return round(a.ru_utime + a.ru_stime + b.ru_utime + b.ru_stime, 2)
+
+
+def run(task, key, why):
+    card, found = task.find(key)
+    adapter, good = E.Adapter(paired=True), True
+    for path in found:
+        print(path.stem)
+        good &= execute(task, card, path, adapter, why)
+    adapter.close()
+    return good
+
+
+def trace(task, key):
+    """The course of the game after each action, without the facts that the .check names."""
+    print("Each step runs the script up to that action. A last `attack` or `block` runs on to the end of combat.")
+    card, found = task.find(key)
+    adapter = E.Adapter()
+    for path in found:
+        case, _ = task.load(path)
+        right_id(card, path, case)
+        freeze(task, case, None)
+        hidden = {E.fact_name(p) for p in case.expected_document.final_assertions}
+        print(path.stem)
+        acts = E.actions(case.input_document)
+        for n in range(len(acts) + 1):
+            code, payload = adapter.run(E.with_actions(case.input_document, acts[:n]))
+            label = E.text_of(acts[n - 1]) if n else "start"
+            if code:
+                wait = waits_for(acts, n, code, payload)
+                print(f"  {n}. {label}" + (f"\n       waits for a {wait}, the next action answers" if wait else f"\n       {MEANING[code]}: {E.diagnostic(payload)}" if n else ""))
+                continue
+            text = payload.decode()
+            want = ("turn.phase", "turn.step", "priority.holder", "stack.objects", "stack.pending_triggers")
+            got = {k: re.search(r"(?m)^%s = (.*);$" % re.escape(k), text) for k in want}
+            print(f"  {n}. {label}\n       " + "  ".join(f"{k}={'(hidden, a fact of your .check)' if k in hidden and n == len(acts) else m[1]}" for k, m in got.items() if m))
+    adapter.close()
+
+
+def seeds(task, key):
+    """Seeds with which the case and its copy with the full text pass. The facts are frozen first, so a seed cannot change them."""
+    card, path = task.one(key)
+    case, _ = task.load(path)
+    right_id(card, path, case)
+    freeze(task, case, None)
+    raw, check, row, found, adapter = path.read_text(), case.expected_source.decode(), card["source"], [], E.Adapter()
+    broken = 0
+    if not re.search(r"(?m)^seed = \d+;", raw):
+        raise SystemExit("write a line `seed = 1;` in the header first, above `covers`")
+    for n in range(1, 3001):
+        text = re.sub(r"(?m)^seed = \d+;", f"seed = {n};", raw)
+        code, payload = adapter.run(text)
+        broken += code == 2      # a later action may name a token that only a won flip creates: one seed is no proof of a wrong script
+        if broken == n == 64:
+            raise SystemExit("syntax or setup error with each of the first 64 seeds: " + E.diagnostic(payload))
+        if E.judge(check, code, payload):
+            continue
+        if points(card):
+            script, facts = T.twin(text, check, row, "\n".join(T.paragraphs(row)), task.names, "x")
+            code, payload = adapter.run(script)
+            if E.judge(facts, code, payload) and b"compile local card" not in payload:
+                continue
+        found.append(n)
+        if len(found) == 3:
+            break
+    adapter.close()
+    print(f"seeds that give your facts: {', '.join(map(str, found))}. Write one of them into the header, then `scn run`" if found
+          else "no seed from 1 to 3000 gives your facts. Read the script again: is the result possible?")
+
+
+# ---- check -----------------------------------------------------------------------------------------------------------
+
+def controls(task, card, cases, partners, agreed=()):
+    """Removed-text, removed-part and dropped-action controls on the native boundary. Returns (findings, report)."""
+    out, report = [], []
+    adapter, row = E.Adapter(), card["source"]
+    proof = L.read_proof(task.dir / "proof.jsonl").get(card["oracle_id"]) or {}
+    legal = {n: c for n, c in cases.items() if c.expected_document.result is not E.ExpectedResult.ILLEGAL}
+    for name, case in cases.items():
+        acts = E.actions(case.input_document)
+        if name in legal:
+            text = case.expected_source.decode()
+            aliases = {"$" + a for a in re.findall(r'oracle\s+"%s"\s+as\s+\$(\w+)' % card["oracle_id"], case.source.decode())}
+            uses = [n for n, a in enumerate(acts) if len(a.head) > 2 and E.words(a)[1] in ("cast", "activate", "play", "begin_cast") and
+                    (E.syntax._token_text(a.head[2]) in aliases or card["oracle_id"] in E.text_of(a))]
+            event = uses or [n for n, a in enumerate(acts) if len(a.head) > 1 and E.words(a)[1] not in ("pass", "choose", "block") and E.words(a)[0] != "payment"][-1:]
+            for drop in event:
+                code, payload = adapter.run(E.with_actions(case.input_document, acts[:drop] + acts[drop + 1:]))
+                if not E.judge(text, code, payload):
+                    out.append(("C3-action", f"{name}: passes without `{E.text_of(acts[drop])}`. Add a fact that needs this action, or remove the action"
+                                " (if a later step has to be reached, keep it and add a fact from after that step, such as the next draw: without it the script stops earlier)"))
+            spare = {}
+            for player, kind, less in E.less_mana(case.input_document):
+                code, payload = adapter.run(less)
+                if not E.judge(text, code, payload):
+                    spare.setdefault(player, []).append(kind)
+            for player, kinds in spare.items():
+                out.append(("C6-spare", f"{name}: passes also when {player} has one {' or one '.join(kinds)} mana less, so a wrong cost could hide. Declare exactly the mana that the script spends"))
+        else:
+            if len(acts) < 2:
+                continue                                    # nothing comes before the refused action
+            code, payload = adapter.run(E.with_actions(case.input_document, acts[:-1]))
+            if code and not waits_for(acts, len(acts) - 1, code, payload):
+                out.append(("C4-refusal", f"{name}: the script already stops before its last action ({E.diagnostic(payload)}). Only the last action may be refused"))
+                continue
+            gone = [] if code else [p for p in ("A", "B") if not E.judge(f"legal;\n{p}.participation = lost;\n", code, payload)]
+            if gone:
+                out.append(("C4-refusal", f"{name}: {' and '.join(gone)} has lost the game before the last action, so any action is refused. Give the player cards in the library for each "
+                            "draw step (704.5b), or start later in the turn"))
+                continue
+            code, payload = adapter.run(E.with_actions(case.input_document, acts))
+            reason = str((proof.get("cases") or {}).get(name) or "").lower()
+            if "unknown_ability" in E.diagnostic(payload):
+                report.append(f"{name}: the engine says that the object has no ability with this number (`unknown_ability`). The reader must check that the number is right and that only the rule of the case takes the ability away")
+            if "cannot_pay" in E.diagnostic(payload) and not re.search(r"cannot pay|can't pay|not enough mana|118\.3|119\.4", reason):
+                if "602.5" in reason:    # the engine gives this answer also for a used-up "Activate only once each turn" and for "can't be activated"
+                    report.append(f"{name}: the proof says that a limit or a prohibition refuses the last action (602.5), the engine only says `cannot_pay`. The reader must check that the player can pay for it")
+                    continue
+                out.append(("C5-payment", f"{name}: the last action is refused because it cannot be paid. Give the player the mana or the lands, so that the rule of the case refuses it. If the "
+                            "payment is the point, write `cannot pay` in the line of `proof.jsonl`. If a limit such as \"Activate only once each turn\" or \"can't be activated\" refuses it, name rule 602.5 there"))
+    todo = points(card)
+    if not todo:
+        if row.get("card_faces") or "//" in row["name"]:
+            report.append("no removal control for a card with two faces: the reader must check that each face and ability is used")
+        adapter.close()
+        return out, report
+    variants = list(T.variants(row))
+    live = {}
+    for name, case in cases.items():
+        raw = Path(case.input_path).read_text()
+        check = case.expected_source.decode()
+        first = None
+        for plain in T.plain_costs(row):
+            copy = {**row, "mana_cost": plain}
+            script, facts = T.twin(raw, check, copy, variants[0]["text"], task.names, "x")
+            code, payload = adapter.run(script)
+            if not E.judge(facts, code, payload):
+                live[name] = (raw, check, copy)
+                break
+            first = first or E.diagnostic(payload)[:120]
+        else:
+            report.append(f"{name}: the copy with the full text does not pass, so the removal control says nothing ({first})")
+
+    def ask(name, v):
+        """(none: no answer | same: passes without the part | refused, kill: fails without it, result code)"""
+        raw, check, copy = live[name]
+        for text in dict.fromkeys((v["text"], T.bare(v["text"]))):
+            script, facts = T.twin(raw, check, copy, text, task.names, "x", v.get("strip"))
+            code, payload = adapter.run(script)
+            if not (code == 2 and b"compile local card" in payload):
+                break
+        if code >= 3 or (code == 2 and b"compile local card" in payload):
+            why.setdefault(v["key"], "the engine cannot read the text without it" if code == 2 else f"without it the script stops: {E.diagnostic(payload)[:90]}")
+            return "none", code
+        if not E.judge(facts, code, payload):
+            return "same", code
+        if code == 2 and name not in legal and b"with no following choice action" in payload:
+            code = 0                        # the refused action is accepted now, and its trigger waits for a target
+        return "refused" if code and v.get("strip") is not None else "kill", code
+
+    parts, unproved, why = [], [], {}
+    for v in todo if live else ():
+        best, proved = "none", False
+        for name in live:
+            effect = name not in legal and v["key"].endswith("effect")
+            if effect and "target" in (T.paragraphs(row)[v["i"]] if "i" in v else row.get("oracle_text") or ""):
+                continue                                    # without its target the refused cast is legal, and that says nothing about the effect
+            got, code = ask(name, v)
+            if effect and got == "kill" and code:
+                continue                                    # still refused, for another reason
+            best = max(best, got, key=("none", "same", "refused", "kill").index)
+            proved |= got in ("refused", "kill") and (name in legal or code == 0)
+            if best == "kill" and proved:
+                break
+        if required(v) and not proved and best != "none" and v["key"] not in agreed:      # without an answer the reader checks the point (reported below)
+            unproved.append(v["key"])
+        if best == "same" and required(v):
+            parts.append(("C2-" + (v["kind"] if v["kind"] in ("amount", "limit") else "point"), f"{v['key']}: no case fails when this part is {'made larger by one' if v['kind'] == 'amount' else 'taken away'}: {short(v, row)}"))
+        elif best == "same":
+            report.append(f"not proved (not required): {v['key']}: {short(v, row)}")
+        elif best == "none":
+            report.append(f"no answer for {v['key']} ({why.get(v['key'], 'no case can show it')}): the reader must check it: {short(v, row)}")
+    for name in live:
+        if name not in legal or ask(name, variants[1])[0] != "same":
+            continue
+        # A legal partner may pass without the text, if its refused case then becomes legal and the cases together prove each required part.
+        mate = next((i for i in live if i not in legal and partners.get(i) == name and ask(i, variants[1]) == ("kill", 0)), None)
+        if mate and not unproved:
+            report.append(f"{name}: passes when the card has no text. It is the legal partner of {mate}, which becomes legal without the text")
+        else:
+            out.append(("C1-blank", f"{name}: passes when the card has no text" + (f". It is a legal partner, but the control does not prove {', '.join(unproved)}" if mate else "")))
+    out += parts + silent(row, [(Path(cases[n].input_path).read_text(), cases[n].expected_source.decode()) for n in legal])
+    adapter.close()
+    return out, report
+
+
+PLACES = {w: n for n, w in enumerate("zero one two three four five six seven eight nine ten".split())} | {"twenty": 20}
+
+
+def silent(row, texts):
+    """Words that the engine cannot read in another form, so that `controls` gets no answer. The facts of the legal cases must show them: texts = [(script, check)]"""
+    said, out = re.sub(r"\([^()]*\)", "", "\n".join(T.paragraphs(row))), []
+    if re.search(r"\brest on the bottom of", said):
+        top = re.search(r"\btop (\w+) cards", said)
+        seen = PLACES.get(top[1], 0) if top else 0
+
+        def below(script, check):
+            """a card from below the ones that were looked at has been drawn, or the order of the library is stated"""
+            piles = [re.findall(r"as (\$\w+)", z)[::-1] for z in re.findall(r"(?s)zone \w+\.library bottom_to_top \{(.*?)\n?\s*\}", script)]
+            return ".library.objects" in check or any(re.search(re.escape(x) + r"\.zone = \w+\.(hand|graveyard);", check) for pile in piles for x in pile[seen:])
+
+        if not any(below(*x) for x in texts):
+            out.append(("C7-bottom", "the text puts the rest on the bottom, but the facts would also hold if the rest stayed on top. Put one more card with a name of its own below "
+                        f"{'the ' + top[1] + ' cards' if seen else 'them'} in the library, let the player draw afterwards (for example Reach Through Mists), and state that this card is in the hand"))
+    if "tapped and attacking" in said:
+        def tapped(script, check):
+            declared = set(re.findall(r"\$\w+", " ".join(re.findall(r"attack \[(.*?)\]", script))))
+            return any(x not in declared for x in re.findall(r"(?m)^(\$\w+)\.tapped = true;", check))
+
+        if not any(tapped(*x) for x in texts):
+            out.append(("C8-tapped", "the text says \"tapped and attacking\", but no fact shows \"tapped\". Stop a case while the attack is going on and state `.tapped = true` for an object that was not declared as an attacker"))
+    made = re.search(r"\d+/\d+ ((?:white|blue|black|red|green|colorless)\b[^.\"]*?)((?:artifact |enchantment )?)creature tokens?\b[^.]*", said)
+    if made and "changeling" not in made[0]:                 # "every creature type" is no list that a fact can state
+        facts = "\n".join(check for _, check in texts)
+        wants = [("colors", True), ("card_types", bool(made[2])), ("subtypes", bool(re.search(r"\b[A-Z][a-z]+", made[1])))]
+        gone = [f"`.{w}`" for w, needed in wants if needed and not re.search(r"\$created_token_\w+\." + w + r"\b", facts)]
+        if gone:
+            out.append(("C9-token", f"the text prints what the token is ({made[1]}{made[2]}creature), but no fact states its " + " and ".join(gone) + ". State it for `$created_token_1` (`[]` for a colorless token)"))
+    return out
+
+
+def short(v, row):
+    if "i" not in v:
+        return "the effect of the spell"
+    part = T.paragraphs(row)[v["i"]].replace("\n", " / ")
+    if v.get("kind") == "limit":
+        old, new = "\n".join(T.paragraphs(row)).split(), v["text"].split()
+        gone = [" ".join(old[a:b]) for tag, a, b, _, _ in difflib.SequenceMatcher(None, old, new, False).get_opcodes() if tag in ("replace", "delete")]
+        if gone:
+            return "the words " + ", ".join(f'"{x[:60]}"' for x in gone[:3]) + f' in "{part[:110]}"'
+    return (v["key"].split(":", 1)[1] + " in " if ":" in v["key"] else "") + '"' + part[:110] + '"'
+
+
+def renamed(skip, known):
+    """The skips of a proof row with the present names of the limits."""
+    out = {}
+    for key, reason in skip.items():
+        p, _, limit = key.partition(":limit:")
+        new = [k for k in (f"{p}:limit:{n}" for n in RENAMED.get(limit, ())) if k in known and k not in skip] if key not in known else []
+        out.update({k: reason for k in new or [key]})
+    return out
+
+
+def check(task, key, quiet=False, log=True):
+    card = task.card(key)
+    found = task.paths(card)
+    if not found:
+        raise SystemExit("no script yet")
+    cases = {}
+    for p in found:
+        case, _ = task.load(p)
+        cases[case.case_id] = case
+    row = L.read_proof(task.dir / "proof.jsonl").get(card["oracle_id"])
+    out = [f for p in found for f in L.lint_case(task.kit, card, task.load(p)[0], p)] + L.lint_proof(task.kit, card, row, cases)
+    if not any(c.expected_document.result is not E.ExpectedResult.ILLEGAL for c in cases.values()):
+        out.append(("L7-legal", "the card has no legal case"))
+    adapter = E.Adapter(paired=True)
+    for p in found:
+        if not execute(task, card, p, adapter, quiet=True):
+            out.append(("R1-run", f"{p.stem} does not pass on both boundaries. Use `scn run`"))
+    adapter.close()
+    report = []
+    known = [v["key"] for v in points(card)]
+    skip = renamed((row or {}).get("skip") or {}, known)
+    if not any(r == "R1-run" for r, _ in out):
+        found_out, report = controls(task, card, cases, (row or {}).get("partner") or {}, {k for k, reason in skip.items() if len(reason.split()) >= 5})
+        out += found_out
+    left, used = [], set()
+    for rule_name, text in out:
+        key = text.split(": no case")[0]
+        reason = skip.get(key)
+        if rule_name.startswith("C2") and reason and len(reason.split()) >= 5:
+            used.add(key)
+            report.append(f"skipped by the writer, the reader must agree: {key}: {reason}")
+        else:
+            left.append((rule_name, text))
+    for key in skip:
+        p, _, limit = key.partition(":limit:")
+        if key not in known and limit in (*LIMITS, *RENAMED) and any(k.startswith(p + ":") for k in known):
+            report.append(f"the skip of {key} is not needed: this kit does not ask for it")    # an older kit did
+        elif key not in known:
+            left.append(("L8-skip", f"skip {key}: the card has no such point. It has {', '.join(known) or 'none'}"))
+        elif key not in used and len(skip[key].split()) >= 5 and not any(r == "R1-run" for r, _ in out):
+            report.append(f"the skip of {key} is not needed: a case proves it, or the point is not required")
+    if log:
+        task.log.add(e="check", card=card["oracle_id"], ok=not left, cases={n: [sha(c.source), sha(c.expected_source)] for n, c in cases.items()},
+                     proof=sha(E.dumps(row)), hash=card["catalog_hash"], kit=task.kit_hash, tool=sha(Path(__file__).read_bytes()), findings=left, report=report, cpu=cpu())
+    if not quiet:
+        for rule_name, text in left:
+            print(f"  {rule_name:<12} {text}")
+        for text in report:
+            print(f"  report       {text}")
+        print("CHECK PASSED. The card goes to the reader." if not left else f"NOT READY: {len(left)} finding(s)")
+    return not left
+
+
+def check_all(task):
+    """`scn check` without a name: every card of the task that has a script and is not parked."""
+    good = True
+    for oid, card in task.cards.items():
+        if state(task, card)[0] not in ("not started", "parked"):
+            print(card["source"]["name"])
+            good &= check(task, oid)
+    return good
+
+
+# ---- parking ---------------------------------------------------------------------------------------------------------
+
+KINDS = ("engine", "lowering", "grammar", "harness", "unsure")
+
+
+def park(task, key, options):
+    kind, number, note = options.get("kind"), options.get("rule") or "", options.get("note") or ""
+    if kind not in KINDS:
+        raise SystemExit("--kind is one of " + ", ".join(KINDS))
+    if not L.rule_exists(task.kit, number) or len(note.split()) < 6:
+        raise SystemExit("--rule must be a rule number that makes your expected result right, and --note a full sentence")
+    card, path = task.one(key)
+    case_id, sources = f"set.{card['set']}.{path.stem}", [sha(q.read_bytes()) if q.exists() else None for q in (path, path.with_suffix(".check"))]
+    try:
+        case, _ = task.load(path)
+        case_id = case.case_id
+    except SystemExit as error:                             # the loader refuses the script, so there is no run in the log
+        if kind != "harness":
+            raise
+        observed, facts = f"native: loader: {error}", []
+    else:
+        last = next((r for r in reversed(task.log.rows) if r["e"] == "run" and r.get("case") == case_id), None)
+        if last is None or [last["mtg"], last["check"]] != sources:
+            raise SystemExit("run the case first. The script or the facts changed after the last run")
+        observed, facts = unseal(last["sealed"]), last["native"]["facts"] or last["player"]["facts"]
+        if last.get("waiting") and kind == "engine":
+            raise SystemExit("the engine waits for an answer at the end of this script. Give the answer and the passes after it, then run again. If the script language has no answer for it, use --kind harness")
+        if last["native"]["ok"] and last["player"]["ok"] and kind != "grammar":
+            done = next((r for r in reversed(task.log.rows) if r["e"] == "check" and r["card"] == card["oracle_id"]), None)
+            if kind != "harness":
+                raise SystemExit("this case passes. There is nothing to park. If `scn check` has a finding that no script can repair, use --kind harness")
+            if not done or done["cases"].get(case_id) != sources or done["ok"]:
+                raise SystemExit("this case passes. Run `scn check` first. If it has a finding that no script can repair, park the case with --kind harness")
+            facts = sorted({"check-" + r for r, _ in done["findings"]})
+            observed = "native: the case passes, and `scn check` finds: " + "; ".join(f"{r} {t}" for r, t in done["findings"])
+        elif 2 in (last["native"]["code"], last["player"]["code"]) and kind != "harness":
+            raise SystemExit("code 2 is a setup or syntax error of the script. Repair the script. If the script language cannot say it, park the case with --kind harness")
+    side = "both"
+    if observed.startswith("native: ") and "\nplayer-view: " in observed and last["native"]["ok"] != last["player"]["ok"]:
+        side = "player" if last["native"]["ok"] else "native"
+    stage = re.sub(r"\$\w+", "$x", re.sub(r"\d+", "N", observed.split("native: ", 1)[-1] if side != "player" else observed.split("player-view: ", 1)[-1]))
+    fact = ",".join(sorted({re.sub(r"^\$?\w+\.", "", f) for f in facts}))
+    diag = fact or re.sub(r"expected (?:il)?legal; adapter returned category N; ?", "", stage).split("\n")[0][:80]
+    group = "/".join([kind, side, re.sub(r"[^\w.,]+", "-", diag).strip("-") or "accepted"])
+    entry = {"key": group, "kind": kind, "card": card["oracle_id"], "name": card["source"]["name"], "case": case_id, "task": task.id, "kit": KIT.name,
+             "catalog_hash": card["catalog_hash"], "boundary": side, "rule": number, "note": note, "observed": observed,
+             "check_sha": sources[1], "mtg_sha": sources[0], "state": "open"}
+    with open(task.dir / "parked.jsonl", "a") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    task.log.add(e="park", card=card["oracle_id"], case=case_id, key=group)
+    print(f"parked as {group}. Leave the files as they are and go to the next card.")
+
+
+# ---- reader ----------------------------------------------------------------------------------------------------------
+
+def numbered(task, card):
+    """The cases of a card in an order that says nothing: {label: path}. The label comes from the name alone, so it stays when another case is added."""
+    paths = sorted(task.paths(card), key=lambda p: sha(p.stem))
+    labels = {sha(p.stem)[:5]: p for p in paths}
+    if len(labels) != len(paths):
+        raise SystemExit("two cases of this card have the same label. Rename one of them")
+    return labels
+
+
+def answered(task, case):
+    """The first answer to this case with this script and these facts, or None."""
+    return next((r for r in task.log.rows if r["e"] == "answer" and r["case"] == case.case_id and r["check"] == sha(case.expected_source) and r["mtg"] == sha(case.source)), None)
+
+
+def ask(task, key):
+    card = task.card(key)
+    row = card["source"]
+    for face in row.get("card_faces") or [row]:
+        print(f"[{face.get('name') or row['name']}] {face.get('mana_cost') or 'no cost'} {face.get('type_line') or row['type_line']}" +
+              (f" {face['power']}/{face['toughness']}" if face.get("power") is not None else ""))
+        for number, para in numbered_text(T.paragraphs({**row, **face})):
+            print(f"  {number}: " + para.replace("\n", "\n             "))
+    for r in card["rulings"]:
+        print("  ruling " + r)
+    folder = task.dir / "answers"
+    folder.mkdir(exist_ok=True)
+    cases = {n: task.load(p)[0] for n, p in numbered(task, card).items()}
+    names = {n: [E.fact_name(p) for p in c.expected_document.final_assertions] for n, c in cases.items()}
+    for n, path in numbered(task, card).items():
+        script = re.sub(r"(?m)^\s*(?:compliance|id|rules|oracle|defaults|tags|case|covers)\s*=[^\n]*\n", "", path.read_text())
+        script = re.sub(r"#[^\n]*", "", script)
+        for o in set(re.findall(r'oracle\s+"([0-9a-f-]{36})"', script)):
+            script = script.replace(f'oracle "{o}"', f'"{task.names.get(o, o)}"')
+        facts = names[n] or sorted({f for m in names.values() for f in m if not f.startswith("$") or f.split(".")[0] in script})
+        print(f"\n=== case {n}" + (" (answered before and not changed since: nothing to write)" if answered(task, cases[n]) else "") + f"\n{script.strip()}")
+        print(f"\nWrite {folder / card['slug']}.{n}.check. If the rules refuse one of the actions: only `illegal;`.")
+        print("Else `legal;` and then a line `NAME = VALUE;` for each of: " + ", ".join(facts))
+    helpers = {o for p in task.paths(card) for o in re.findall(r'"([0-9a-f-]{36})"', p.read_text())} - {card["oracle_id"]}
+    print("\nOther cards")
+    for r in map(json.loads, open(KIT / "wave.jsonl")):
+        if r["oracle_id"] in helpers:
+            stats = f" {r['power']}/{r['toughness']}" if r.get("power") else ""
+            text = "\n//\n".join(f.get("oracle_text") or "no text" for f in r.get("card_faces") or [r])
+            print(f"  {r['name']} {r.get('mana_cost') or ''} {r['type_line']}{stats}: {text}".replace("\n", " / "))
+
+
+def answer(task, key):
+    """Compare the reader's prediction with the .check. Prints names only. The first answer counts."""
+    card, good = task.card(key), True
+    for n, path in numbered(task, card).items():
+        case, _ = task.load(path)
+        target = task.dir / "answers" / f"{card['slug']}.{n}.check"
+        before = answered(task, case)
+        if not target.exists():
+            if not before:
+                raise SystemExit(f"{target} is missing")
+            print(f"case {n}: " + ("AGREES" if before["ok"] else "DISAGREES in " + ", ".join(before["differs"])) + " (answered before and not changed since)")
+            good &= before["ok"]
+            continue
+        try:
+            mine = E.deserialize_check(target.read_bytes(), target.name, aliases=E.C._input_aliases(case.input_document))
+        except E.syntax.SyntaxFailure as error:
+            raise SystemExit(f"{target.name}: {error}. If this answer belongs to an older script of the case, write it again after `scn ask`")
+        theirs = case.expected_document
+        a = {E.fact_name(p): p for p in mine.final_assertions}
+        b = {E.fact_name(p): p for p in theirs.final_assertions}
+        wrong = ["legal or illegal"] if mine.result is not theirs.result else [n for n in b if n not in a or not same(a[n], b[n])]
+        first = not before
+        task.log.add(e="answer", card=card["oracle_id"], case=case.case_id, mtg=sha(case.source), check=sha(case.expected_source), ok=not wrong, first=first,
+                     differs=wrong, sealed=seal(target.read_text()))
+        print(f"case {n}: " + ("AGREES" if not wrong else "DISAGREES in " + ", ".join(wrong)) + ("" if first else " (not the first answer)"))
+        good &= not wrong
+    if not good:
+        print("Do not open the .check. Read the rule again. If you made a mistake, say so in `scn verdict`; the lead decides.")
+
+
+def no_counter(p):
+    """`$x.counter["K"] = absent` and `= 0` say the same."""
+    return ".counter[" in E.fact_name(p) and (getattr(p.expected, "value", None) == 0 or getattr(p.expected, "name", "") == "ABSENT")
+
+
+def same(a, b):
+    if no_counter(a) and no_counter(b):
+        return True
+    if type(a) is not type(b):
+        return False
+    if hasattr(a, "fact") and hasattr(a, "operator"):
+        return a.operator is b.operator and E_equal(b.expected, a.expected)
+    return a == b
+
+
+def E_equal(expected, observed):
+    from mtg_compliance.expectation import _values_equal
+    if getattr(expected, "kind", None) == "list" and getattr(observed, "kind", None) == "list":
+        items, ordered = expected.value
+        if ordered and any(item.kind == "object" for item in items):      # library, stack, waiting triggers: the order is part of the fact
+            return _values_equal(expected, observed)
+        # subtypes, colors, zones without an order: compare as sets of items
+        return sorted(map(repr, items)) == sorted(map(repr, observed.value[0]))
+    return _values_equal(expected, observed)
+
+
+def review(task, key):
+    """What the reader may see after the answer: the writer's claims, the open questions, the AST and the Cantrip scenarios."""
+    card = task.card(key)
+    done = {r["case"] for r in task.log.rows if r["e"] == "answer"}
+    cases = {task.load(p)[0].case_id: n for n, p in numbered(task, card).items()}
+    if not set(cases) <= done:
+        raise SystemExit("answer first, then review")
+    proof = L.read_proof(task.dir / "proof.jsonl").get(card["oracle_id"]) or {}
+    for name, n in cases.items():
+        print(f"case {n} is {name}. The writer: {(proof.get('cases') or {}).get(name)}")
+    last = next((r for r in reversed(task.log.rows) if r["e"] == "check" and r["card"] == card["oracle_id"]), None)
+    for text in (last or {}).get("report") or ["the removal control found a case for each printed part"]:
+        print("tool: " + text)
+    for r in task.log.rows:
+        if r["e"] == "changed" and r["case"] in cases:
+            print(f"changed after a run, case {cases[r['case']]}: {', '.join(r['facts'] + ['removed: ' + f for f in r['removed']])}. Reason: {r['why']}")
+    print("\nThe writer about the AST: " + str(proof.get("ast")))
+    for a in card["ast"]:
+        print(f"  AST {a['face']}: {compact(a['abilities'] if isinstance(a['abilities'], list) else a['abilities'].get('abilities', a['abilities']))}")
+    print("\nCantrip, another engine: " + ("no scenario for this card" if not card["cantrip"] else "does it say the same about each ability?"))
+    for name in card["cantrip"][:4]:
+        print(f"=== {name}\n{(KIT / 'cantrip' / name).read_text().strip()}\n")
+
+
+def verdict(task, key, value, text):
+    if value not in ("ok", "problem") or len(text.split()) < 6:
+        raise SystemExit("verdict CARD ok|problem \"at least one full sentence\"")
+    card = task.card(key)
+    task.log.add(e="verdict", card=card["oracle_id"], ok=value == "ok", text=text, cases={p.stem: [sha(task.load(p)[0].source), sha(task.load(p)[0].expected_source)] for p in task.paths(card)})
+    print("logged")
+
+
+# ---- lead ------------------------------------------------------------------------------------------------------------
+
+def parked_cases(task, oid=None):
+    """{case: how many park rows of it are no longer in force}, for the cases that are parked now."""
+    old, new = collections.Counter(), collections.Counter()
+    for r in task.log.rows:
+        if r["e"] == "park" and oid in (None, r["card"]):
+            new[r["case"]] += 1
+        elif r["e"] == "unpark":
+            old[r["case"]] += new.pop(r["case"], 0)
+    return {c: old[c] for c in new}
+
+
+def parked_rows(task):
+    """The rows of parked.jsonl that are in force. The file itself keeps all rows."""
+    path, live, seen = task.dir / "parked.jsonl", parked_cases(task), collections.Counter()
+    for row in map(json.loads, path.read_text().splitlines() if path.exists() else ()):
+        seen[row["case"]] += 1
+        if row["case"] in live and seen[row["case"]] > live[row["case"]]:
+            yield row
+
+
+def state(task, card, any_kit=False):
+    """(state, details) of a card, from the log and the present files. A check counts for the kit that made it, and for a kit
+    that carried it over (`renew`). With any_kit, the kit does not matter."""
+    oid, rows = card["oracle_id"], task.log.rows
+    paths = task.paths(card)
+    parked = set(parked_cases(task, oid)) & {f"set.{card['set']}.{p.stem}" for p in paths}
+    if not paths:
+        return "not started", ""
+    if parked:
+        return "parked", ", ".join(sorted(parked))
+    try:
+        now = {c.case_id: [sha(c.source), sha(c.expected_source)] for c in (task.load(p)[0] for p in paths)}
+    except SystemExit as error:
+        return "script error", str(error)
+    done = next((r for r in reversed(rows) if r["e"] == "check" and r["card"] == oid), None)
+    kits = {done["kit"] if done else None} | {r["kit"] for r in rows if r["e"] == "carry" and r["card"] == oid and r["cases"] == now}
+    if not done or not done["ok"] or done["cases"] != now or not (any_kit or task.kit_hash in kits):
+        return "not checked", "" if not done else "; ".join(r for r, _ in done["findings"])
+    if any(r["e"] == "accept" and r["card"] == oid and r["cases"] == now for r in rows):
+        return "accepted", "by the lead"
+    mine = {n: next((r for r in rows if r["e"] == "answer" and r["case"] == n and r["check"] == v[1] and r["mtg"] == v[0]), None) for n, v in now.items()}
+    if None in mine.values():
+        return "waits for the reader", ""
+    wrong = [f"{n}: {', '.join(r['differs'])}" for n, r in mine.items() if not r["ok"]]
+    word = next((r for r in reversed(rows) if r["e"] == "verdict" and r["card"] == oid), None)
+    # A changed fact has a reason with a rule number. The blind reader predicted the new value, so the card is accepted.
+    # The lead reads each case that lost a fact, and one of ten others.
+    lost = [r["case"] for r in rows if r["e"] == "changed" and r["case"] in now and r["removed"]]
+    changed = {r["case"] for r in rows if r["e"] == "changed" and r["case"] in now} - set(lost)
+    sample = [c for c in sorted(changed) if int(sha(c)[:8], 16) % 10 == 0]
+    look = [f"facts removed after a run: {c}" for c in dict.fromkeys(lost)] + [f"facts changed after a run (sample): {c}" for c in sample]
+    if wrong or not word or not word["ok"] or look:
+        return "for the lead", "; ".join(wrong + look + ([] if word and word["ok"] else ["no verdict yet, the reader writes it" if not word else "reader: " + word["text"]]))
+    return "accepted", f"facts changed after a run, predicted by the reader: {', '.join(sorted(changed))}" if changed else ""
+
+
+def status(task):
+    count = collections.Counter()
+    for card in task.cards.values():
+        s, detail = state(task, card)
+        count[s] += 1
+        print(f"  {card['source']['name']:<36} {s:<22} {detail[:150]}")
+    print(f"{task.id}: " + ", ".join(f"{v} {k}" for k, v in count.items()))
+
+
+def reveal(task, key):
+    card, found = task.find(key)
+    for p in found:
+        case, _ = task.load(p)
+        print(f"=== {p.stem}\n--- expected\n{case.expected_source.decode().strip()}")
+        last = next((r for r in reversed(task.log.rows) if r["e"] == "run" and r["case"] == case.case_id), None)
+        print("--- last run\n" + (unseal(last["sealed"]) if last else "none"))
+        for r in task.log.rows:
+            if r["e"] == "answer" and r["case"] == case.case_id:
+                print(f"--- reader ({'first' if r['first'] else 'later'} answer)\n" + unseal(r["sealed"]).strip())
+            if r["e"] == "changed" and r["case"] == case.case_id:
+                print(f"--- facts changed: {r['facts']} removed {r['removed']}: {r['why']}")
+
+
+def accept(task, key, text):
+    if len(text.split()) < 6:
+        raise SystemExit("give the reason in a full sentence")
+    card = task.card(key)
+    s, detail = state(task, card)
+    if s != "for the lead":
+        raise SystemExit(f"the card is `{s}`, not `for the lead`")
+    task.log.add(e="accept", card=card["oracle_id"], text=text, was=detail, cases={c.case_id: [sha(c.source), sha(c.expected_source)] for c in (task.load(p)[0] for p in task.paths(card))})
+    print("accepted")
+
+
+def unpark(task, key, text):
+    """A parked case counts as an ordinary case again, for example after a repair of its script."""
+    if len(text.split()) < 6:
+        raise SystemExit("give the reason in a full sentence")
+    card, path = task.one(key)
+    case_id = f"set.{card['set']}.{path.stem}"
+    if case_id not in parked_cases(task):
+        raise SystemExit(f"{case_id} is not parked")
+    task.log.add(e="unpark", card=card["oracle_id"], case=case_id, text=text, mtg=sha(path.read_bytes()), check=sha(path.with_suffix(".check").read_bytes()))
+    s, detail = state(task, card)
+    print(f"{case_id} is not parked any more. The card: {s} {detail}".rstrip())
+
+
+def all_tasks(names=()):
+    return [Task(p.parent) for p in sorted((HOME / "task").glob("*/task.json")) if not names or p.parent.name in names]
+
+
+def renew(names):
+    """With a new kit: run the parked cases and all finished cards again. Carry a finished check over if the card has the same catalog hash."""
+    count, adapter, me = collections.Counter(), E.Adapter(paired=True), f"python3 {KIT}/scn --task"
+    print(f"kit {KIT.name}")
+    for task in all_tasks(names):
+        rows = {r["case"]: r for r in parked_rows(task)}
+        lost = [i for i in task.ids if i not in task.cards]
+        if lost:
+            count["cards that this kit does not have"] += len(lost)
+            print(f"  {task.id}: {len(lost)} cards are not in this kit. Build it with the cards of all tasks: {', '.join(lost)}")
+        for card in task.cards.values():
+            name, oid = card["source"]["name"], card["oracle_id"]
+            s, _ = state(task, card, any_kit=True)
+            if card["catalog_hash"] == "verified":
+                count["verified in this kit already, not run"] += 1
+                continue
+            if s == "parked":
+                for path in task.paths(card):
+                    old = rows.get(f"set.{card['set']}.{path.stem}")
+                    if old:
+                        count["parked cases"] += 1
+                        count["parked cases that pass now"] += again(task, card, path, old, adapter, me)
+                continue
+            if s in ("not started", "script error", "not checked"):
+                count["cards without a finished check, not run"] += 1
+                continue
+            cases = {task.load(p)[0].case_id: p for p in task.paths(card)}
+            bad = [c for c, p in cases.items() if not execute(task, card, p, adapter, quiet=True)]
+            done = next(r for r in reversed(task.log.rows) if r["e"] == "check" and r["card"] == oid)
+            count["accepted cards, run again" if s == "accepted" else "other finished cards, run again"] += 1
+            for c in bad:
+                last = next(r for r in reversed(task.log.rows) if r["e"] == "run" and r["case"] == c)
+                facts = last["native"]["facts"] or last["player"]["facts"]
+                count["accepted cases that FAIL now" if s == "accepted" else "other finished cases that fail now"] += 1
+                print(f"  {task.id} FAILS NOW ({s}): {name}, {c}: " + (", ".join(facts) or f"code {last['native']['code']}/{last['player']['code']}") + f". See `{me} {task.dir} reveal {c}`")
+            if bad:
+                continue
+            if task.kit_hash == done["kit"]:
+                count["checks that are valid for this kit already"] += 1
+            elif done["hash"] != card["catalog_hash"]:
+                count["cards with a new program: the check is not carried over"] += 1
+                print(f"  {task.id} new program ({s}): {name}. The cases pass. Run `{me} {task.dir} check {card['slug']}`")
+            elif state(task, card)[0] == "not checked":
+                task.log.add(e="carry", card=oid, cases=done["cases"], hash=done["hash"], kit=task.kit_hash, old=done["kit"])
+                count["checks carried over"] += 1
+            else:
+                count["checks that are valid for this kit already"] += 1
+    adapter.close()
+    print("\n".join(f"{v:>4}  {k}" for k, v in count.items()) or "no cards")
+
+
+def again(task, card, path, old, adapter, me):
+    """Run one parked case with this kit. True if there is something for the lead: it passes, and it did not pass when it was parked."""
+    where = f"{task.id} {old['case']} ({old['key']})"
+    try:
+        good = execute(task, card, path, adapter, quiet=True)
+    except SystemExit as error:
+        print(f"  still parked: {where}: {str(error).splitlines()[0][:150]}")
+        return False
+    files = [sha(path.read_bytes()), sha(path.with_suffix(".check").read_bytes())]
+    edits = "".join(t for t, new, k in ((" The script changed after it was parked.", files[0], "mtg_sha"), (" The expected facts changed after it was parked.", files[1], "check_sha")) if new != old[k])
+    if not good:
+        print(f"  still parked: {where}")
+        return False
+    if old["kind"] == "grammar":
+        same_program = old["catalog_hash"] == card["catalog_hash"]
+        print(f"  {'still parked' if same_program else 'NEW PROGRAM'}: {where}: the case passes, but it is parked for its AST, which is {'the same' if same_program else 'new: read it again'}.{edits}")
+        return not same_program
+    ready = check(task, card["oracle_id"], quiet=True)
+    if "/check-" in old["key"] and not ready:
+        print(f"  still parked: {where}: the case passes, `scn check` still has a finding.{edits}")
+        return False
+    print(f"  PASSES NOW: {where}.{edits} `scn check` {'passes' if ready else 'has findings'}. To release it: `{me} {task.dir} unpark {old['case']} \"REASON\"`")
+    return True
+
+
+def collect(names):
+    """All tasks: copy accepted cards, group parked cases, run the accepted cases again with the project's own runner."""
+    tasks = all_tasks(names)
+    ready, groups, count, cpu_sum, first = [], collections.defaultdict(list), collections.Counter(), 0.0, 0
+    store = HOME / "accepted" / KIT.name
+    for task in tasks:
+        status(task)
+        for card in task.cards.values():
+            s, _ = state(task, card)
+            count[s] += 1
+            if s == "accepted":
+                ready.append((task, card))
+        for row in parked_rows(task):
+            groups[row["key"]].append(row)
+        cpu_sum += sum(r.get("cpu", 0) for r in task.log.rows)
+        times = [r["t"] for r in task.log.rows if r["e"] in ("run", "check", "park", "freeze")]
+        if times:
+            minutes = (datetime.datetime.fromisoformat(max(times)) - datetime.datetime.fromisoformat(min(times))).seconds / 60
+            print(f"  writer time from first to last run: {minutes:.0f} min; tool CPU {sum(r.get('cpu', 0) for r in task.log.rows):.0f} s")
+    if store.exists():                                                     # keep the old collection, delete nothing
+        old = HOME / "old-collections" / f"{store.name}-{datetime.datetime.now():%Y%m%d-%H%M%S}"
+        old.parent.mkdir(parents=True, exist_ok=True)
+        store.rename(old)
+    store.mkdir(parents=True)
+    root = store / "root"
+    for name in ("spec", "catalog", "suites"):
+        shutil.copytree(KIT / "root/compliance" / name, root / "compliance" / name)
+    shutil.copy2(KIT / "root/compliance/corpus.conf", root / "compliance/corpus.conf")
+    listed, promote = [], collections.defaultdict(list)
+    with open(store / "wave.jsonl", "w") as f:
+        for task, card in ready:
+            ids = []
+            for p in task.paths(card):
+                target = root / "compliance/cases/sets" / card["set"] / p.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                for q in (p, p.with_suffix(".check")):
+                    shutil.copy2(q, target.with_suffix(q.suffix))
+                ids.append(f"set.{card['set']}.{p.stem}")
+                listed.append([ids[-1], str(target.relative_to(root))])
+            promote[card["set"]].append(f"{card['oracle_id']}={','.join(ids)}")
+            f.write(json.dumps({"oracle_id": card["oracle_id"], "name": card["source"]["name"], "set": card["set"], "cases": ids, "task": task.id, "kit": KIT.name,
+                                "catalog_hash": card["catalog_hash"], "proof": L.read_proof(task.dir / "proof.jsonl").get(card["oracle_id"])}, ensure_ascii=False) + "\n")
+    folder = HOME / "parked"
+    folder.mkdir(exist_ok=True)
+    full = groups if not names else collections.defaultdict(list)          # the group files always hold the cases of all tasks
+    for task in all_tasks() if names else ():
+        for row in parked_rows(task):
+            full[row["key"]].append(row)
+    files = {key.replace("/", "__") + ".json": (key, rows) for key, rows in full.items()}
+    for name, (key, rows) in files.items():
+        (folder / name).write_text(json.dumps({"key": key, "cards": len({r["card"] for r in rows}), "rows": rows}, indent=1, ensure_ascii=False) + "\n")
+    for path in folder.glob("*__*.json"):                                  # a group without a parked case
+        if path.name not in files:
+            (folder / "old").mkdir(exist_ok=True)
+            path.replace(folder / "old" / path.name)
+    if listed:
+        (store / "packet.jsonl").write_text(json.dumps({"id": "wave", "kind": "packet", "cases": listed}) + "\n")
+        done = subprocess.run([sys.executable, str(KIT / "root/scripts/run-compliance-packet.py"), "wave", "--root", str(root), "--manifest", str(store / "packet.jsonl"),
+                               "--adapter", str(E.ADAPTER), "--oracle-pack", str(E.PACK), "--jobs", str(json.loads((KIT / "KIT.json").read_text()).get("jobs", 4)), "--reports", str(store / "reports")],
+                              capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+        print(f"project runner on {len(listed)} accepted cases, exit {done.returncode}: " + " | ".join((done.stdout + done.stderr).strip().splitlines()[-3:]))
+        (store / "promote.txt").write_text("".join(f"--set-code {s} " + " ".join(f"--promote {x}" for x in v) + "\n" for s, v in sorted(promote.items())))
+    print(f"\n{sum(count.values())} cards: " + ", ".join(f"{v} {k}" for k, v in count.most_common()) + f"; tool CPU {cpu_sum:.0f} s")
+    for key, rows in sorted(groups.items(), key=lambda x: -len(x[1])):
+        print(f"  parked {len({r['card'] for r in rows}):>3}  {key}")
+    print(f"accepted cards: {store}/wave.jsonl")
+
+
+def main(argv):
+    if argv[:1] == ["--task"]:
+        os.environ["SCN_TASK"], argv = argv[1], argv[2:]
+    if not argv or argv[0] in ("-h", "--help", "help"):
+        return print(__doc__)
+    command, rest, options, plain = argv[0], argv[1:], {}, []
+    while rest:
+        x = rest.pop(0)
+        if x.startswith("--"):
+            options[x[2:]] = rest.pop(0) if rest else ""
+        else:
+            plain.append(x)
+    if command in ("collect", "renew"):
+        return {"collect": collect, "renew": renew}[command](plain)
+    if command in ("helper", "like"):
+        return {"helper": helper, "like": like}[command](plain)
+    task = Task(os.environ.get("SCN_TASK") or Path.cwd())
+    joined = " ".join(plain)
+    if command == "rule":
+        return rule(task, plain)
+    if command == "status":
+        return status(task)
+    if command == "check" and not plain:
+        return sys.exit(0 if check_all(task) else 1)
+    if not plain:
+        raise SystemExit(__doc__)
+    if command == "run":
+        return sys.exit(0 if run(task, joined, options.get("why")) else 1)
+    if command == "check":
+        return sys.exit(0 if check(task, joined) else 1)
+    if command == "park":
+        return park(task, joined, options)
+    if command == "unpark":
+        return unpark(task, plain[0], " ".join(plain[1:]))
+    if command in ("verdict", "accept"):
+        return verdict(task, plain[0], plain[1] if len(plain) > 1 else "", " ".join(plain[2:])) if command == "verdict" else accept(task, plain[0], " ".join(plain[1:]))
+    simple = {"show": show, "trace": trace, "seeds": seeds, "ask": ask, "answer": answer, "review": review, "reveal": reveal}
+    if command not in simple:
+        raise SystemExit(__doc__)
+    simple[command](task, joined)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

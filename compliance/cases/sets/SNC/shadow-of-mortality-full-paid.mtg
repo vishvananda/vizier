@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.shadow-of-mortality-full-paid";
+case = "At 18 life Shadow of Mortality costs two less and the same generic mana is one short at 20";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Shadow of Mortality"];
+covers = ["601.2f", "103.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 11 };
+  mana B = {};
+  card oracle "45378874-aa51-4bb6-a161-be336c164778" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting A;
+  A cast $card;
+}

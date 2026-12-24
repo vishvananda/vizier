@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.rewards-of-diversity";
+case = "An opponent's multicolored spell gains four life, and a one-color spell and the controller's own multicolored spell do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Rewards of Diversity"];
+covers = ["603.2", "105.2", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, white: 1 };
+  mana B = { green: 1, white: 2 };
+  card oracle "064c5a14-c2f2-4b7a-8e0b-01b9995e8f89" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = B; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $mono { owner = B; zone = hand; }
+  card oracle "beab66e0-2b6c-478f-ba42-8c0c216a527e" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $wolf;
+  B cast $mono;
+  B pass priority;
+  A cast $own targeting B;
+}

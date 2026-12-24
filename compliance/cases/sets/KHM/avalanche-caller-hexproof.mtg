@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.avalanche-caller-hexproof";
+case = "The opponent cannot target the animated land, which has hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Avalanche Caller"];
+covers = ["702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "c66dc0d3-b98c-40a2-be35-e455b4658828" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $land { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 targeting $land;
+  A pass priority;
+  B cast $shock targeting $land;
+}

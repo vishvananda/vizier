@@ -1,0 +1,106 @@
+//! Rule 603.2c: one trigger of a "one or more" ability for a group that the
+//! engine commits as several events of one change: counters on several
+//! permanents, created tokens, other permanents that enter and the dice of
+//! one roll.
+//!
+//! Work: one pass over the triggers that the change added, and one move of
+//! each value that a later event adds.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
+
+use vizier_content_magic::{AbilityZone, PlayerAction, TriggerEventKind, TriggerSubject};
+use vizier_core::EventSeq;
+
+use super::EngineFault;
+use super::triggers::ObservedTrigger;
+use crate::state::{GameInt, TypedValue};
+
+/// One ability of one source in the change.
+struct Group {
+    /// The first event that it triggered for.
+    first: EventSeq,
+    /// The last event whose values it took.
+    taken: EventSeq,
+    /// Where its triggers are. A rule about triggers can make more than one.
+    kept: Vec<usize>,
+}
+
+/// The triggers of the first event of a group stay, and take the members and
+/// amounts of the later events. `from` is the number of triggers before the
+/// change.
+pub(super) fn merge(triggers: &mut Vec<ObservedTrigger>, from: usize) -> Result<(), EngineFault> {
+    if triggers.len() <= from + 1 {
+        return Ok(());
+    }
+    let mut groups = HashMap::new();
+    for observed in triggers.split_off(from) {
+        if !spans_events(&observed) {
+            triggers.push(observed);
+            continue;
+        }
+        match groups.entry((observed.source.clone(), observed.ability.id)) {
+            Entry::Vacant(slot) => {
+                slot.insert(Group {
+                    first: observed.caused_by,
+                    taken: observed.caused_by,
+                    kept: vec![triggers.len()],
+                });
+                triggers.push(observed);
+            }
+            Entry::Occupied(mut slot) => {
+                let group = slot.get_mut();
+                if observed.caused_by == group.first {
+                    group.kept.push(triggers.len());
+                    triggers.push(observed);
+                } else if observed.caused_by != group.taken {
+                    group.taken = observed.caused_by;
+                    for index in &group.kept {
+                        add(&mut triggers[*index].captured, &observed.captured)?;
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn spans_events(observed: &ObservedTrigger) -> bool {
+    observed.ability.trigger.as_ref().is_some_and(|trigger| {
+        // A trigger on a result has one trigger for each die (rule 706).
+        trigger.event == TriggerEventKind::PlayerAction(PlayerAction::RollDie)
+            && !observed
+                .captured
+                .iter()
+                .any(|value| matches!(value, TypedValue::Integer(_)))
+            || trigger.subject == TriggerSubject::SimultaneousMatching
+                && (trigger.watches_counters()
+                    || trigger.event == TriggerEventKind::ZoneChange
+                        && trigger.to_zone == Some(AbilityZone::Battlefield)
+                    || trigger.event == TriggerEventKind::PlayerAction(PlayerAction::CreateToken))
+    })
+}
+
+/// Sum the amounts, or join the members.
+fn add(kept: &mut Vec<TypedValue>, values: &[TypedValue]) -> Result<(), EngineFault> {
+    if let ([TypedValue::Integer(total)], [TypedValue::Integer(more)]) =
+        (kept.as_mut_slice(), values)
+    {
+        *total = GameInt::new(total.get().saturating_add(more.get()));
+        return Ok(());
+    }
+    let members = |value: &TypedValue| matches!(value, TypedValue::Object(_));
+    if kept.iter().all(members) && values.iter().all(members) {
+        if kept.len() + values.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        kept.extend_from_slice(values);
+        return Ok(());
+    }
+    // Another value, such as the player who acted, is the same for each event.
+    if kept.as_slice() == values {
+        return Ok(());
+    }
+    Err(EngineFault::ProgramEvaluation)
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.GPT.mizzium-transreliquat";
+case = "The Transreliquat becomes a copy of an artifact for three mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Mizzium Transreliquat"];
+covers = ["602.2b", "707.2", "613.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "a1f73421-cda5-4029-9bcf-f2baee179e5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b4aae26a-44a4-4ef0-9a1d-14a07a0865a3" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $art;
+}

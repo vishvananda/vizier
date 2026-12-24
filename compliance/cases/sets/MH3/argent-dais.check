@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.counter["oil"] = 1;
+$card.tapped = true;
+$victim.zone = exile;
+$d1.zone = B.hand;
+$d2.zone = B.hand;
+$d3.zone = B.library;
+$p1.tapped = true; $p2.tapped = true; $p3.tapped = true; $p4.tapped = true;
+B.life = 16;
+stack.objects = [];

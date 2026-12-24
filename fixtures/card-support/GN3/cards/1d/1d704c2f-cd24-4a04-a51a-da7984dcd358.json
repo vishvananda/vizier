@@ -5,8 +5,16 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.death_numeric.sacrifice"
+  ],
+  "set_cases": [
+    "set.GN3.vogar-necropolis-tyrant",
+    "set.GN3.vogar-necropolis-tyrant-menace",
+    "set.GN3.vogar-necropolis-tyrant-their-turn",
+    "set.GN3.vogar-necropolis-tyrant-two"
+  ]
 }

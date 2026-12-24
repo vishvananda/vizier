@@ -1,0 +1,83 @@
+//! The players of a set each choose objects of theirs for one later
+//! instruction (rules 101.4 and 608.2e). The action changes no state.
+use crate::{
+    ActionContract, ActionSuspension, ActionVisibility, Capability, CaptureKind, CaptureSpec,
+    ProgramKind, SELECTED_OBJECTS_CAPTURE, ValueType,
+};
+
+/// The candidates of the choosing players that no answer named.
+pub const UNSELECTED_OBJECTS_CAPTURE: u16 = 65_516;
+/// The most descriptions that one choice is matched against.
+pub const MAXIMUM_DESCRIPTIONS: usize = 32;
+
+/// The players who choose, relative to the player operand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChoosingPlayers {
+    All,
+    Opponents,
+    Others,
+    /// Each owner of a candidate arranges all of its own candidates, for the
+    /// cards that reach a library together (rule 401.4). The minimum, maximum
+    /// and hands operands are not read.
+    Owners,
+}
+
+impl ChoosingPlayers {
+    #[must_use]
+    pub const fn operand(self) -> i64 {
+        match self {
+            Self::All => 0,
+            Self::Opponents => 1,
+            Self::Others => 2,
+            Self::Owners => 3,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_operand(value: i64) -> Option<Self> {
+        match value {
+            0 => Some(Self::All),
+            1 => Some(Self::Opponents),
+            2 => Some(Self::Others),
+            3 => Some(Self::Owners),
+            _ => None,
+        }
+    }
+}
+
+/// Operands: the reference player, the [`ChoosingPlayers`] relation, the
+/// candidates of all players, the minimum and maximum of each player, and 1
+/// when the candidates are cards in the players' hands, or else 0.
+///
+/// Any number of further sets describe the objects (rule 608.2d). Each player
+/// then chooses as many of their candidates as can each stand for a set of its
+/// own, and no other number. The maximum is the number of these sets.
+pub(crate) const fn contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Player,
+            ValueType::Int,
+            ValueType::ObjectSet,
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        required_capabilities: &[Capability::CandidateSelection, Capability::PlayerDecision],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuationWithCaptures(&[
+            CaptureSpec {
+                tag: SELECTED_OBJECTS_CAPTURE,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::ObjectSet,
+            },
+            CaptureSpec {
+                tag: UNSELECTED_OBJECTS_CAPTURE,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::ObjectSet,
+            },
+        ]),
+        base_work: 1,
+        per_item_work: 2,
+    }
+}

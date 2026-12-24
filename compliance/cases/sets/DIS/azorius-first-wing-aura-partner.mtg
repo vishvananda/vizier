@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DIS.azorius-first-wing-aura-partner";
+case = "The same Aura spell can enchant another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Azorius First-Wing"];
+covers = ["303.4a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "08d02fdb-4b3f-4f55-b5fc-6bb4d2a14b1f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura { owner = B; zone = hand; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  B play $land;
+  B cast $aura targeting $bear;
+}

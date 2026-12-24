@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.CMM.entourage-of-trest";
+case = "Entourage of Trest makes its controller monarch, who draws, and then blocks two attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Entourage of Trest"];
+covers = ["725.2", "509.1b", "603.6a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "27b0bd3f-2c11-474a-8512-fe035a514905" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib3; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $blib1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $blib2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $blib3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$c1, $c2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $c1, $card -> $c2];
+  B pass priority;
+  A pass priority;
+  A assign combat_damage from $card = [$c1: 2, $c2: 2];
+}

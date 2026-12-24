@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.open_moves.deathmantle_return";
+case = "Paying for Nim Deathmantle returns the creature and attaches the Equipment to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "open-moves", "persistence:open-moves-deathmantle-return"];
+covers = ["118.12", "400.7j", "608.2c", "701.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "66d41377-626d-4ae6-ba86-17bf0c8b3362" as $mantle { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 5 };
+}
+
+actions {
+  A cast $murder targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

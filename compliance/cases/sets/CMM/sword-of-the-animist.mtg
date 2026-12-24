@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.sword-of-the-animist";
+case = "The equipped creature gets +1/+1 and its attack fetches a basic land that enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sword of the Animist"];
+covers = ["702.6a", "613.4c", "508.1m", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d79cbc61-6c15-48ea-bbba-3cffb819ccba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $basic;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -66,7 +66,6 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::ProgramForObjectControllerSchedule),
         Capability::CoreAction(ActionKind::ScheduleCancellableProgram),
         Capability::CoreAction(ActionKind::CreateDelayedTriggeredAbility),
-        Capability::CoreAction(ActionKind::DeferSpellAbility),
         Capability::CoreAction(ActionKind::ProduceColoredMana),
         Capability::CoreAction(ActionKind::PhaseOutUntilSourceLeaves),
         Capability::CoreAction(ActionKind::PhaseOutAttachedObjectUntilNextUntap),
@@ -116,6 +115,7 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::ChooseTextWordSubstitution),
         Capability::CoreAction(ActionKind::ChooseTappedState),
         Capability::CoreAction(ActionKind::ChooseEntryValue),
+        Capability::CoreAction(ActionKind::ElectEntryCost),
         Capability::CoreAction(ActionKind::ChooseEntryCopy),
         Capability::CoreAction(ActionKind::DefineEntryCharacteristicsOption),
         Capability::CoreAction(ActionKind::ChooseEntryCharacteristics),
@@ -131,6 +131,8 @@ fn build_ruleset(profile: RulesetProfile) -> Result<Ruleset, RulesetError> {
         Capability::CoreAction(ActionKind::EmptyTargetPlayerManaPool),
         Capability::CoreAction(ActionKind::ReassignCombatBlocks),
         Capability::CoreAction(ActionKind::ForceTargetBlocksAllAttackers),
+        // Retired: no program requires it. The hash of the stable base that
+        // the recorded evidence names still holds it.
         Capability::CoreAction(ActionKind::ReassignSpellTarget),
         Capability::CoreAction(ActionKind::AttachTargetToTarget),
         Capability::CoreAction(ActionKind::CombatTargetPaymentChoice),
@@ -208,6 +210,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::RequireAttackAtPlayer));
         builder.provide_capability(Capability::CoreAction(ActionKind::Bolster));
+        builder.provide_capability(Capability::CoreAction(ActionKind::CreateTokensSeparately));
         builder.provide_capability(Capability::CoreAction(ActionKind::Clash));
         builder.provide_capability(Capability::CoreAction(ActionKind::ConductVote));
         builder.provide_capability(Capability::CoreAction(ActionKind::ObjectSelection));
@@ -229,10 +232,25 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         ));
         builder.provide_capability(Capability::CoreAction(ActionKind::BatchSacrifice));
         builder.provide_capability(Capability::CoreAction(ActionKind::SimultaneousSacrifice));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PlayersObjectSelection));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RingTemptation));
+        builder.provide_capability(Capability::CoreAction(ActionKind::BecomeCopy));
         builder.provide_capability(Capability::CoreAction(ActionKind::BindReanimatedAura));
         builder.provide_capability(Capability::CoreAction(ActionKind::Embalm));
         builder.provide_capability(Capability::CoreAction(ActionKind::ProducePhaseMana));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RollDie));
+        builder.provide_capability(Capability::CoreAction(ActionKind::FlipCoins));
+        builder.provide_capability(Capability::CoreAction(ActionKind::FlipCalledCoins));
+        builder.provide_capability(Capability::CoreAction(ActionKind::FlipUntilLoss));
+        builder.provide_capability(Capability::CoreAction(ActionKind::MakeDayOrNight));
+        builder.provide_capability(Capability::CoreAction(ActionKind::TakeAbilityAction));
         builder.provide_capability(Capability::CoreAction(ActionKind::RevealedDraw));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::ForbidDamagePreventionThisTurn,
+        ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::ForbidOwnDamagePrevention,
+        ));
         builder.provide_capability(Capability::CoreAction(
             ActionKind::RevealHandDiscardByChooser,
         ));
@@ -270,6 +288,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::CipherEncode));
         builder.provide_capability(Capability::CoreAction(ActionKind::CipherCastCopy));
         builder.provide_capability(Capability::CoreAction(ActionKind::Discover));
+        builder.provide_capability(Capability::CoreAction(ActionKind::OfferPlays));
         builder.provide_capability(Capability::CoreAction(ActionKind::ReboundChoice));
         builder.provide_capability(Capability::CoreAction(ActionKind::RegionCardSelection));
         builder.provide_capability(Capability::CoreAction(ActionKind::Connive));
@@ -278,19 +297,41 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(ActionKind::AttachSourceToTarget));
         builder.provide_capability(Capability::CoreAction(ActionKind::DetachSource));
         builder.provide_capability(Capability::CoreAction(ActionKind::DetachAttachedObject));
+        builder.provide_capability(Capability::CoreAction(ActionKind::AttachObjects));
+        builder.provide_capability(Capability::CoreAction(ActionKind::CounterStackObjectTo));
         builder.provide_capability(Capability::CoreAction(ActionKind::SubsetPhaseOut));
         builder.provide_capability(Capability::CoreAction(
             ActionKind::PhaseOutControlledPermanents,
         ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PhaseOutObjects));
+        builder.provide_capability(Capability::CoreAction(ActionKind::TurnExiledCardsFaceUp));
+        builder.provide_capability(Capability::CoreAction(ActionKind::GainSuspend));
+        builder.provide_capability(Capability::CoreAction(ActionKind::PlotExiledCards));
         builder.provide_capability(Capability::CoreAction(ActionKind::ZoneMoveWithTapState));
         builder.provide_capability(Capability::CoreAction(ActionKind::Copy));
         builder.provide_capability(Capability::CoreAction(ActionKind::InstantiateCopy));
         builder.provide_capability(Capability::CoreAction(ActionKind::WarpExileSource));
+        // The stable base does not grow: the linker adds an action to a pack
+        // only when a card of the pack requires it.
+        builder.provide_capability(Capability::CoreAction(ActionKind::CopyStackObjectForEach));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::CreateCopiesForEachOpponent,
+        ));
+        builder.provide_capability(Capability::CoreAction(ActionKind::RetargetStackObject));
+        for action in [
+            ActionKind::ExileResolvingSpell,
+            ActionKind::PutResolvingSpellOnLibraryBottom,
+            ActionKind::ShuffleResolvingSpellIntoLibrary,
+        ] {
+            builder.provide_capability(Capability::CoreAction(action));
+        }
     }
     for action in [
         ActionKind::ColorChoice,
         ActionKind::ResolveCoinFlipLifeStakes,
         ActionKind::ManageLinkedExile,
+        ActionKind::ManageLinkedExileSet,
+        ActionKind::ManageMonarchExile,
         ActionKind::RandomHandProcedure,
         ActionKind::AnyPlayerMaySacrificePermanentsOrTakeDamage,
     ] {

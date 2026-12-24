@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.the-shire-tapped";
+case = "The Shire enters tapped with only a nonlegendary creature and a legendary planeswalker, although the opponent has a legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The Shire"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9abf9a0e-8e7d-406b-a01d-d4870b30134e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+}

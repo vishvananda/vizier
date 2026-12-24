@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NPH.numbing-dose";
+case = "Numbing Dose keeps an artifact and a creature tapped in their controller's untap step and drains one life for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Numbing Dose"];
+covers = ["303.4a", "502.3", "503.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 };
+  mana B = {};
+  card oracle "e42d087e-c999-4f9a-bdc5-4327e8ce94b6" as $aura { owner = A; zone = hand; }
+  card oracle "e42d087e-c999-4f9a-bdc5-4327e8ce94b6" as $aura2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; }
+}
+
+actions {
+  A cast $aura targeting $ring;
+  A cast $aura2 targeting $host;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $aura choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

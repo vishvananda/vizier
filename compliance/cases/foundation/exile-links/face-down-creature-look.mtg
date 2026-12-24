@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.exile_links.face_down_creature_look";
+case = "Keeper of the Lens shows its controller a face-down creature of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "exile-links", "persistence:face-down-look-rule"];
+covers = ["708.2", "708.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "84b28100-ad70-4a78-b557-99f5ef6126a3" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49d06291-c8cb-4e22-b178-d0598582b2ee" as $stalker { owner = B; zone = hand; }
+  mana B = { colorless: 3 };
+}
+
+actions {
+  B activate $stalker ability printed 1;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

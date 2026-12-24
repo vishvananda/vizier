@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ROE.reality-spasm";
+case = "Reality Spasm taps three target permanents for X of three, and a second one untaps two for X of two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Reality Spasm"];
+covers = ["700.2a", "107.3a", "601.2c", "701.26a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 5 };
+  card oracle "34a2fc4c-ab56-4ecd-95d9-04316046843c" as $tapper { owner = A; zone = hand; }
+  card oracle "34a2fc4c-ab56-4ecd-95d9-04316046843c" as $untapper { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $tapper choosing { mode_group 1 = [mode 1]; variable x = 3; target_group 1 = [$a, $b, $c]; };
+  A cast $untapper choosing { mode_group 1 = [mode 2]; variable x = 2; target_group 1 = [$a, $b]; };
+}

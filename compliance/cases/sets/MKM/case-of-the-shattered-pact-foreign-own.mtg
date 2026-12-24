@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.MKM.case-of-the-shattered-pact-foreign-own";
+case = "The solved Pact can target your own creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Case of the Shattered Pact"];
+covers = ["603.6a", "701.23a", "719.3a", "719.3c", "507.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, green: 2 }; mana B = {};
+  card oracle "d00a089b-7d0d-4b89-902b-7b914e892178" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $basic; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+  A cast $lure targeting $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority; B pass priority;
+}

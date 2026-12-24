@@ -56,6 +56,8 @@ fn merged_action_and_restriction_tags_remain_stable() {
     );
     assert_eq!(ActionKind::EmblemCreation.tag(), 270);
     assert_eq!(ActionKind::from_tag(270), Some(ActionKind::EmblemCreation));
+    assert_eq!(ActionKind::RepeatProcessCapped.tag(), 966);
+    assert_eq!(ActionKind::ProcessStart.tag(), 967);
     for (tag, action) in [
         (271, ActionKind::ApplySourcePowerDamageToTarget),
         (272, ActionKind::ApplyObjectPowerDamageToSelf),
@@ -72,6 +74,7 @@ fn merged_action_and_restriction_tags_remain_stable() {
         (285, ActionKind::PlaceRandomMissingCounter),
         (286, ActionKind::PlaceTargetAtLibraryBottom),
         (287, ActionKind::MillUntilAndReanimate),
+        (304, ActionKind::PlaceTargetInLibraryFromTop),
     ] {
         assert_eq!(action.tag(), tag);
         assert_eq!(ActionKind::from_tag(tag), Some(action));
@@ -109,8 +112,8 @@ fn merged_action_and_restriction_tags_remain_stable() {
         ActionKind::from_tag(193),
         Some(ActionKind::TokenCopyWithKeywordException)
     );
-    assert_eq!(ActionKind::LearnLesson.tag(), 194);
-    assert_eq!(ActionKind::from_tag(194), Some(ActionKind::LearnLesson));
+    // Learn chooses its Lesson with `Operation::ChooseOutsideCard`.
+    assert_eq!(ActionKind::from_tag(194), None);
     assert_eq!(ActionKind::Devour.tag(), 195);
     assert_eq!(ActionKind::from_tag(195), Some(ActionKind::Devour));
     assert_eq!(ActionKind::Copy.tag(), 196);
@@ -185,13 +188,19 @@ fn merged_action_and_restriction_tags_remain_stable() {
         RestrictionKind::OpponentsCantCastSpellsWithManaValueAtMost.tag(),
         109
     );
-    assert_eq!(
-        RestrictionKind::SelfSpellCostReductionPerControlledColor.tag(),
-        115
-    );
+    // The three closed cost counts are retired. A rule for revealed library
+    // tops has the first of their tags; the others stay unused.
     assert_eq!(
         RestrictionKind::from_tag(115),
-        Some(RestrictionKind::SelfSpellCostReductionPerControlledColor)
+        Some(RestrictionKind::PlayersPlayWithTopCardsRevealed)
+    );
+    for retired in [123, 129] {
+        assert_eq!(RestrictionKind::from_tag(retired), None);
+    }
+    assert_eq!(RestrictionKind::SelfSpellCostReductionByCount.tag(), 159);
+    assert_eq!(
+        RestrictionKind::SelfSpellCostReductionByCountOfFlashback.tag(),
+        200
     );
     assert_eq!(ActionKind::CombatTargetPaymentChoice.tag(), 92);
     assert_eq!(ActionKind::from_tag(260), None);
@@ -330,7 +339,19 @@ fn backlog_action_and_restriction_tags_remain_stable() {
         crate::CapturedRuleKind::from_tag(19),
         Some(crate::CapturedRuleKind::PlayerProtectionFromEverything)
     );
-    assert_eq!(crate::CapturedRuleKind::from_tag(20), None);
+    assert_eq!(
+        crate::CapturedRuleKind::from_tag(20),
+        Some(crate::CapturedRuleKind::MustBeBlockedIfAble)
+    );
+    assert_eq!(
+        crate::CapturedRuleKind::from_tag(21),
+        Some(crate::CapturedRuleKind::MustBeBlockedByAllAble)
+    );
+    assert_eq!(
+        crate::CapturedRuleKind::from_tag(22),
+        Some(crate::CapturedRuleKind::BlockIfAble)
+    );
+    assert_eq!(crate::CapturedRuleKind::from_tag(23), None);
     assert_eq!(ActionKind::from_tag(259), None);
     assert_eq!(ActionKind::from_tag(u16::MAX), None);
 
@@ -353,6 +374,7 @@ fn backlog_action_and_restriction_tags_remain_stable() {
 }
 
 fn query_and_proposal_tags_remain_stable() {
+    use crate::CreatureDeathFilter as Filter;
     let queries = [
         (QueryKind::Permission, 1),
         (QueryKind::Restrictions, 2),
@@ -393,6 +415,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::TargetHasColors, 40),
         (QueryKind::PlayerDamageByPermanentTypeThisTurn, 33),
         (QueryKind::CurrentObject, 35),
+        (QueryKind::ObjectInformation, 183),
         (QueryKind::ObjectSetSize, 36),
         (QueryKind::TargetMatchesCharacteristics, 37),
         (QueryKind::ObjectHasCardName, 38),
@@ -418,6 +441,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::ControlledCreaturesPowerAtLeastCount, 62),
         (QueryKind::GiftWasPromised, 63),
         (QueryKind::GiftRecipient, 64),
+        (QueryKind::ModeChooser, 143),
         (QueryKind::OpponentsDamageThisTurn, 65),
         (QueryKind::ControlledCreatureDistinctPowerCount, 66),
         (QueryKind::ObjectIsSuspected, 67),
@@ -460,6 +484,46 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::DepartedObjectHadCounters, 104),
         (QueryKind::PlayerHasCitysBlessing, 105),
         (QueryKind::RegionObjectCount, 106),
+        (QueryKind::SamePlayer, 107),
+        (QueryKind::OpponentCount, 108),
+        (QueryKind::PlayerLifeGainedThisTurn, 109),
+        (QueryKind::PlayerSpellsCastThisTurn, 110),
+        (QueryKind::PlayerGraveyardCardTypeCount, 111),
+        (QueryKind::PlayerPartySize, 112),
+        (QueryKind::FilteredCreatureDeathsThisTurn, 113),
+        (QueryKind::PlayerStartingLife, 114),
+        (QueryKind::SpellCastTest, 115),
+        (QueryKind::PlayerFact, 116),
+        (QueryKind::TurnWindow, 117),
+        (QueryKind::SpellTimesKicked, 118),
+        (QueryKind::ConjureMark, 119),
+        (QueryKind::ConjuredSince, 120),
+        (QueryKind::IntensityAdded, 121),
+        (QueryKind::SoleObject, 166),
+        (QueryKind::CounterKindTag, 164),
+        (QueryKind::DefendingPlayer, 178),
+        (QueryKind::AttackedRecipient, 173),
+        (QueryKind::PlayerAttacksPlayer, 179),
+        (QueryKind::AttachedPlayer, 180),
+        (QueryKind::ChosenPlayer, 181),
+        (QueryKind::PlayerAttackedPlayerThisTurn, 182),
+        (QueryKind::PlayerExtreme, 190),
+        (QueryKind::PlayerGroupExtreme, 191),
+        (QueryKind::PlayerCounterExtreme, 192),
+        (QueryKind::ChosenAnchorWord, 193),
+        (QueryKind::AbilityActionUntaken, 220),
+        (QueryKind::AbilityResolutionsThisTurn, 196),
+        (QueryKind::AnnouncedShare, 147),
+        (QueryKind::PermanentCastingMana, 197),
+        (QueryKind::PlayerSetSize, 137),
+        (QueryKind::PlayerCopies, 138),
+        (QueryKind::PlayerCount, 139),
+        (QueryKind::DamageUntilLethal, 247),
+        (QueryKind::SpellAnnouncedX, 248),
+        (QueryKind::DamageUntilLethalFromResolving, 241),
+        (QueryKind::PlayerInSet, 253),
+        (QueryKind::StackCopiesOfCards, 251),
+        (QueryKind::PlayerSeatedAfter, 160),
     ];
     assert_eq!(QueryKind::ALL.as_slice(), queries.map(|(kind, _)| kind));
     for (kind, tag) in queries {
@@ -467,6 +531,23 @@ fn query_and_proposal_tags_remain_stable() {
         assert_eq!(QueryKind::from_tag(tag), Some(kind));
     }
     assert_eq!(QueryKind::from_tag(0), None);
+    assert_eq!(QueryKind::from_tag(u8::MAX), None);
+    let death_filters = [
+        Filter::Controlled,
+        Filter::Owned,
+        Filter::Nontoken,
+        Filter::ControlledNontoken,
+        Filter::OwnedNontoken,
+    ];
+    assert_eq!(Filter::ALL.as_slice(), &death_filters);
+    for (tag, filter) in (1u8..).zip(death_filters) {
+        assert_eq!(filter.tag(), tag);
+        assert_eq!(Filter::from_tag(tag), Some(filter));
+    }
+    for tag in [0, 6, 255] {
+        assert_eq!(Filter::from_tag(tag), None);
+    }
+
     assert_eq!(QueryKind::from_tag(u8::MAX), None);
     let proposals = [
         (ProposalKind::Damage, 1),
@@ -499,6 +580,7 @@ fn creature_type_selector_keeps_existing_selector_tags_distinct() {
     use crate::SelectorKind;
     assert_eq!(SelectorKind::ObjectsInSetNotControlledByPlayer.tag(), 37);
     assert_eq!(SelectorKind::CreatureTypeOptions.tag(), 38);
+    assert_eq!(SelectorKind::CounterKindsToRemove.tag(), 215);
     assert_eq!(SelectorKind::ObjectsInSetTargetOrSharedColor.tag(), 39);
     assert_eq!(SelectorKind::TopLibraryCardsOfPlayers.tag(), 40);
     assert_eq!(
@@ -550,6 +632,11 @@ fn creature_type_selector_keeps_existing_selector_tags_distinct() {
         (62, SelectorKind::ObjectsInSetWithCardProperty),
         (63, SelectorKind::ObjectsInGraveyardsOfPlayers),
         (64, SelectorKind::ObjectsInSetByRegionCardType),
+        (65, SelectorKind::ObjectSetUnion),
+        (66, SelectorKind::ObjectsInHandsOfPlayers),
+        (240, SelectorKind::BottomObjectsInRegion),
+        (241, SelectorKind::TopObjectsThroughMatch),
+        (242, SelectorKind::TopObjectsThroughManaValue),
     ] {
         assert_eq!(kind.tag(), tag);
         assert_eq!(SelectorKind::from_tag(tag), Some(kind));
@@ -576,6 +663,16 @@ fn integrated_foundation_restrictions_have_distinct_stable_tags() {
     for (kind, tag) in [
         (RestrictionKind::InstantSorcerySpellCostReduction, 113),
         (RestrictionKind::SpellCostReductionForChosenCardType, 147),
+        (RestrictionKind::SpellCostReductionForCharacteristics, 148),
+        (RestrictionKind::SpellCostReductionForSubtype, 149),
+        (RestrictionKind::SpellCostReductionForEitherSubtype, 150),
+        (RestrictionKind::SpellCostIncreaseForTypes, 151),
+        (RestrictionKind::TapPowerBonus, 152),
+        (RestrictionKind::SpellLimitPerTurn, 153),
+        (
+            RestrictionKind::SelfSpellCostReductionIfControlsSubtype,
+            154,
+        ),
         (RestrictionKind::CantBeBlockedByLowerPower, 122),
         (
             RestrictionKind::SelfSpellCostReductionIfTargetsTappedCreature,
@@ -586,10 +683,7 @@ fn integrated_foundation_restrictions_have_distinct_stable_tags() {
         (RestrictionKind::IncreaseLifeGain, 130),
         (RestrictionKind::ProtectionFromArtifacts, 114),
         (RestrictionKind::ProtectionFromInstants, 144),
-        (
-            RestrictionKind::SelfSpellCostReductionPerControlledColor,
-            115,
-        ),
+        (RestrictionKind::SelfSpellCostReductionByCount, 159),
     ] {
         assert_eq!(kind.tag(), tag);
         assert_eq!(RestrictionKind::from_tag(tag), Some(kind));
@@ -601,9 +695,9 @@ fn integrated_foundation_restrictions_have_distinct_stable_tags() {
 fn integrated_self_cost_and_required_block_tags_do_not_alias() {
     for (kind, tag, inputs) in [
         (
-            RestrictionKind::SelfSpellCostReductionPerPartyCreature,
-            123,
-            &[crate::ValueType::Int][..],
+            RestrictionKind::SelfSpellCostReductionByCount,
+            159,
+            &[crate::ValueType::Int, crate::ValueType::Int][..],
         ),
         (RestrictionKind::MustBeBlockedIfAble, 124, &[][..]),
         (
@@ -619,11 +713,6 @@ fn integrated_self_cost_and_required_block_tags_do_not_alias() {
         (
             RestrictionKind::SelfSpellCostReductionIfTargetsTappedCreature,
             125,
-            &[crate::ValueType::Int][..],
-        ),
-        (
-            RestrictionKind::SelfSpellCostReductionPerGraveyardCreature,
-            129,
             &[crate::ValueType::Int][..],
         ),
     ] {
@@ -692,9 +781,8 @@ fn citys_blessing_query_requires_player_bool_and_state_capability() {
 
 #[test]
 fn graveyard_redirect_restriction_and_ir_refuse_unknown_versions() {
-    let kind = RestrictionKind::ExileInstantOrSorceryCardsInsteadOfGraveyard;
-    assert_eq!(kind.tag(), 141);
-    assert_eq!(RestrictionKind::from_tag(141), Some(kind));
+    let kind = RestrictionKind::ControllerCreatureSpellsCantBeCountered;
+    assert_eq!(RestrictionKind::from_tag(141), None);
     assert_eq!(
         RestrictionKind::from_tag(142),
         Some(RestrictionKind::ControllerCreatureSpellsCantBeCountered)
@@ -712,8 +800,8 @@ fn graveyard_redirect_restriction_and_ir_refuse_unknown_versions() {
     let registry = crate::NativeRegistry::default();
     let mut program = crate::mutate_resolution_program();
     crate::verify(&program, &registry).unwrap();
-    assert_eq!(program.version, 139);
-    for prior_version in [136, 137, 138] {
+    assert_eq!(program.version, 141);
+    for prior_version in [137, 138, 139, 140] {
         program.version = prior_version;
         assert_eq!(
             crate::verify(&program, &registry).unwrap_err().kind,

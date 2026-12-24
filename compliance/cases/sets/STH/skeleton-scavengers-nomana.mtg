@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STH.skeleton-scavengers-nomana";
+case = "With one counter and no mana left Skeleton Scavengers cannot be regenerated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Skeleton Scavengers"];
+covers = ["602.2b", "601.2h", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "88782913-bfba-4300-b26c-405e6a45537c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { variable x = 1; };
+}

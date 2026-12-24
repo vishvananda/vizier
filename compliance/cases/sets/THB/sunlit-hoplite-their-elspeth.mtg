@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.sunlit-hoplite-their-elspeth";
+case = "An Elspeth of the opponent does not raise the Hoplite's power while it strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Sunlit Hoplite"];
+covers = ["611.3a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e99c58bd-b405-4474-bd32-1a993c9f2979" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f815e69-fdd6-4186-9317-25f5c7e0b08e" as $els { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card];
+}

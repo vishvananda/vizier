@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WOE.korvold-and-the-noble-thief";
+case = "Chapter I creates one Treasure token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Korvold and the Noble Thief"];
+covers = ["714.2b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bcae7f20-b601-4669-b3a7-c32ed0c6b9d3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

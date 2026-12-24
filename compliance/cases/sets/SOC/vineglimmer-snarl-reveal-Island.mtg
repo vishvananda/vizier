@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.vineglimmer-snarl-reveal-Island";
+case = "Vineglimmer Snarl: reveal Island as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Vineglimmer Snarl"];
+covers = ["614.1c", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "33f52df8-4b44-4422-8b0a-37fead9c894b" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33f52df8-4b44-4422-8b0a-37fead9c894b" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+  A cast $elf;
+  A cast $wiz;
+}

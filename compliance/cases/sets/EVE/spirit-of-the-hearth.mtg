@@ -8,7 +8,7 @@ seed = 1;
 tags = ["set:EVE", "player-hexproof", "targeting"];
 covers = ["702.11c", "115.1a", "115.1b", "608.2b"];
 state {
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Spirit of the Hearth" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Cloud Sprite" as $ground { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
 }

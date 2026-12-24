@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CHK.akki-rockspeaker";
+case = "Akki Rockspeaker adds one red mana on entering and it pays for Lightning Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Akki Rockspeaker"];
+covers = ["603.6a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "01cd52f9-7fac-4396-bec7-d06bf683e011" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $x1 targeting B;
+}

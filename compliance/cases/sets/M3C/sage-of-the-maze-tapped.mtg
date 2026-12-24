@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M3C.sage-of-the-maze-tapped";
+case = "Sage of the Maze is tapped by the ability that animates a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Sage of the Maze"];
+covers = ["602.1a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d82618e7-494a-46d0-a19e-9cc647f96cfe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $land;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "65"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.MOC.masterful-replication",
+    "set.MOC.masterful-replication-ends",
+    "set.MOC.masterful-replication-golems"
+  ]
 }

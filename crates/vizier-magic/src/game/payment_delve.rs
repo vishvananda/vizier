@@ -33,7 +33,7 @@ pub(super) fn available(
     player: PlayerId,
     subject: InFlightSubject,
 ) -> Vec<ManaAbilityActivation> {
-    if !applies(engine, subject) {
+    if !applies(engine, player, subject) {
         return Vec::new();
     }
     engine
@@ -52,10 +52,21 @@ pub(super) fn available(
         .collect()
 }
 
-pub(in crate::game) fn applies(engine: &MagicEngine, subject: InFlightSubject) -> bool {
+/// Whether the spell has delve, printed or given to it (rule 702.66a).
+pub(in crate::game) fn applies(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> bool {
     matches!(subject, InFlightSubject::Cast(spell)
         if engine.card_definition(spell)
             .is_some_and(|definition| engine.pack.has_keyword(definition, "Delve")))
+        || crate::game::spell_change::grants_while_cast(
+            engine,
+            player,
+            subject,
+            &vizier_rules::SpellAbility::Delve,
+        )
 }
 
 pub(in crate::game) const fn exile(source: ObjectId) -> ManaAbilityActivation {
@@ -210,6 +221,13 @@ pub(in crate::game) fn settle(
                 *id = *successor;
             }
         }
+    }
+    if let Some(host) = crate::game::exile_record::reading_card(
+        &engine.state,
+        engine.pack.catalog(),
+        subject.object(),
+    ) {
+        crate::game::exile_record::mark(&engine.state, &mut requests, host);
     }
     plan.zone_change_batches.push(requests);
     Ok(())

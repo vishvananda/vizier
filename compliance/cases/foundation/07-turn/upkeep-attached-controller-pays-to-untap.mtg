@@ -17,8 +17,11 @@ state {
     controlled_since = before_current_turn;
   }
   card "Mountain" as $draw_card { owner = B; zone = library; }
-  mana A = { black: 1 };
-  mana B = { colorless: 4 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "107"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TLE.giant-fly",
+    "set.TLE.giant-fly-air",
+    "set.TLE.giant-fly-ground",
+    "set.TLE.giant-fly-self"
+  ]
 }

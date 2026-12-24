@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.EOE.susurian-voidborn";
+case = "Susurian Voidborn drains one for a creature, a noncreature artifact and itself dying under its controller, but not for an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Susurian Voidborn"];
+covers = ["603.6c", "603.10a", "119.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4f754f11-3b6d-4a4e-86d7-7495e475ef74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $bear;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $s2 targeting $theirs;
+  A cast $dis targeting $ring;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $kill targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

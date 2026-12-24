@@ -1,0 +1,12 @@
+legal;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Saproling"];
+$other.power = 2;
+$other.toughness = 2;
+$card.power = 4;
+$card.toughness = 5;
+battlefield.objects = [$card, $other, $created_token_1];
+A.mana[0].amount = absent;

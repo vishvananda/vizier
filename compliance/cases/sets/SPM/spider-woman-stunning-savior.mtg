@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.SPM.spider-woman-stunning-savior";
+case = "Only artifacts and creatures of the opponent enter tapped, and Spider-Woman flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Woman, Stunning Savior"];
+covers = ["614.1d", "614.12", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "be2b9c6d-4ecb-49ec-b276-4aa93c5dfc00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mybauble { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $newland { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirbauble { owner = B; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $growth { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bdraw; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $adraw; }
+}
+
+actions {
+  A cast $mybear;
+  A cast $mybauble;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $newland;
+  B cast $theirbear;
+  B cast $theirbauble;
+  B cast $growth targeting $newland;
+}

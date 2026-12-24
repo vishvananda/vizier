@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.the-flux-six";
+case = "Chapter six adds six red mana and the Saga is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Flux"];
+covers = ["714.2b", "106.4", "714.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8beaaf55-e05d-49c3-9320-c222c4d8ad12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 5}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.urza-s-rebuff-two";
+case = "The tap mode takes two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Urza's Rebuff"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "db3b294a-87b1-4dda-b1f6-ea63a9722faf" as $c { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c choosing { mode_group 1 = [mode 2]; target_group 1 = [$a, $b]; };
+}

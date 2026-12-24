@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ODY.engulfing-flames";
+case = "Engulfing Flames deals one damage, and by flashback kills a creature that has a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Engulfing Flames"];
+covers = ["120.3e", "701.19a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { black: 1 };
+  card oracle "88f935ee-7dbb-4c27-8485-f56b4193fa11" as $card { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $turtle;
+  A pass priority;
+  B activate $skel ability printed 1;
+  A cast $card targeting $skel;
+}

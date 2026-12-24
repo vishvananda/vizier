@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SNC.forge-boss";
+case = "Forge Boss deals two damage once in a turn for other sacrificed creatures, and nothing for a sacrificed Jar or for itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Forge Boss"];
+covers = ["603.2", "603.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c234d2ab-21d5-41a9-9ab8-47a8bd53a686" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $g1 ability printed 1;
+  A activate $g2 ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $jar ability printed 1 targeting $altar;
+  B pass priority;
+  A activate $altar ability printed 1 choosing { sacrifice = $card; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ORI.gnarlroot-trapper-noncreature";
+case = "The restricted mana cannot pay for a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Gnarlroot Trapper"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d3cc22ea-2ccf-409b-b471-51adb63c7fda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $growth targeting $card;
+}

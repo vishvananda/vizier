@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.flamebraider-other-ability";
+case = "The mana cannot activate an ability of a permanent that is no Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Flamebraider"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "c552bd73-ce75-40fd-9d80-9e90b6f45274" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 15]; };
+  A activate $wall ability printed 2;
+}

@@ -1,38 +1,9 @@
 //! Warp's printed alternative cost and its linked end-step payload.
-use crate::{AbilityAst, AbilityKind, AbilityZone, AdditionalCostSpec, EffectSpec, NumberExpr};
-use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
+use crate::{AbilityKind, EffectSpec};
 
 #[cfg(test)]
 pub(super) const GRAVEYARD: &str =
     "You may cast this card from your graveyard using its warp ability.";
-
-pub(super) fn ability(
-    mana: crate::ManaCostExpr,
-    life_cost: Option<u32>,
-    graveyard: bool,
-) -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(mana, false);
-    activation.active_zones = Some(if graveyard {
-        vec![AbilityZone::Hand, AbilityZone::Graveyard]
-    } else {
-        vec![AbilityZone::Hand]
-    });
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: life_cost
-            .into_iter()
-            .map(|life| AdditionalCostSpec::PayLife(NumberExpr::Constant(i64::from(life))))
-            .collect(),
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::ScheduleEffect {
-            unless_paid: None,
-            boundary: ScheduleBoundaryKind::any(ScheduleStep::End),
-            effect: crate::ScheduledPayload::Resolve(Box::new(EffectSpec::WarpExileSource)),
-        }],
-        duration: None,
-    }
-}
 
 pub(super) fn payload() -> vizier_rules::Program {
     use std::collections::BTreeSet;

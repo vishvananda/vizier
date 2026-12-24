@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.soaring-hope";
+case = "Soaring Hope gains 3 life, gives flying, and goes to the top of the library to be drawn again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Soaring Hope"];
+covers = ["603.6a", "702.9a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0d09049a-6786-4b69-b448-35efaa926a71" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $below; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $tremor;
+  A activate $card ability printed 4;
+  A cast $mists;
+}

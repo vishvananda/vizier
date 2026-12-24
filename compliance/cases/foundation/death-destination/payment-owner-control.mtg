@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.death_destination.payment_owner_control";
+case = "The controller of a dying Tenacious Dead pays and it returns tapped under its owner's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-destination", "persistence:death-destination-payment-owner-control"];
+covers = ["118.12", "603.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9ae376d5-c68f-4a4b-851c-ebfd385b86dd" as $dead { owner = A; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $murder targeting $dead hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+}

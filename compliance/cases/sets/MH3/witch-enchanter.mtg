@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH3.witch-enchanter";
+case = "Each Witch Enchanter destroys an artifact or an enchantment that an opponent controls, and not the caster's artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Witch Enchanter // Witch-Blessed Meadow"];
+covers = ["603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  card oracle "0355249a-8e4e-41db-9cea-1b901faffbe6" as $card { owner = A; zone = hand; }
+  card oracle "0355249a-8e4e-41db-9cea-1b901faffbe6" as $card2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+  A pass priority;
+  B pass priority;
+  A cast $card2;
+  A choose for $card2 choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+}

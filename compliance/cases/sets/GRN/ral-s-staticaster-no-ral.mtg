@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GRN.ral-s-staticaster-no-ral";
+case = "With only a Jace of its controller and a Ral of the opponent the Staticaster gets no bonus and tramples one damage over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Ral's Staticaster"];
+covers = ["603.4", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eae7dd41-3d5f-49a7-baaa-2c03bb341c3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "f29f4c73-5e5c-4341-8582-2873fbe5c5a3" as $theirpw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blocker: 2, B: 1];
+}

@@ -232,7 +232,7 @@ fn concurrent_aftermath_casts_exile_only_their_own_objects() {
     let mut driver = Driver::new();
     cast(&mut engine, &mut driver);
     cast(&mut engine, &mut driver);
-    let stack = engine.stack_objects().clone();
+    let stack = engine.stack_objects().to_vec();
     assert_eq!(stack.len(), 2);
     driver.checkpoint(&engine);
     driver.resolve(&mut engine);

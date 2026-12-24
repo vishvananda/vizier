@@ -5,8 +5,15 @@
   "collector_numbers": [
     "125"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.modal_trigger_alternatives.attack_choice"
+  ],
+  "set_cases": [
+    "set.TMT.mutant-chain-reaction",
+    "set.TMT.mutant-chain-reaction-ground",
+    "set.TMT.mutant-chain-reaction-ground-partner"
+  ]
 }

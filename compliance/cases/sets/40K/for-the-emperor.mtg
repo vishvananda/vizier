@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.for-the-emperor";
+case = "For the Emperor gives the creatures of its caster plus two, vigilance and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "For the Emperor!"];
+covers = ["702.20b", "702.15b", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "61dd58e0-9879-4e13-b12d-e7401d4cc42e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$attacker] at B;
+}

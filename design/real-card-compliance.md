@@ -1,6 +1,6 @@
 # Printed cards in Magic compliance
 
-Status: normative
+Status: active
 
 Every card in an executable Magic compliance case resolves to a published
 Oracle identity. This applies to authored cases and expanded template
@@ -30,6 +30,15 @@ the possible outcomes and an assertion that would fail if the behavior
 regressed. Set cases prove the selected card's Oracle clauses and meaningful
 combinations. Reuse a foundation rule through a template instance where the
 same obligations and fixture assumptions apply.
+
+A foundation case proves a rule or a lowered form. It does not verify the
+card it uses. A card enters the verified pack only with card-specific
+coverage: set cases or template instances that bind its Oracle ID and
+exercise each of its abilities. A card that serves as a foundation witness
+needs those cases as well before promotion. Promotion also requires a
+review of the card's pinned AST against its printed Oracle text and
+rulings. The [second pass](oracle-lowering-reset.md#second-pass-card-verification)
+of the lowering reset does this work.
 
 Choose cards by semantic preconditions, including type, timing, mana
 payment, controller, target constraints and linked references. An Oracle

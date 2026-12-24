@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MBS.nested-ghoul";
+case = "Nested Ghoul dealt damage by two blockers gets two triggers and two Phyrexian Zombie tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Nested Ghoul"];
+covers = ["510.2", "603.2", "111.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e60b6b71-eea8-42b3-81e2-c8fb1af5e218" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$crow -> $card, $rats -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$crow: 2, $rats: 2];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

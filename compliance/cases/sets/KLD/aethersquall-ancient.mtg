@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KLD.aethersquall-ancient";
+case = "Aethersquall Ancient gives three energy in the upkeep and for eight energy returns every other creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aethersquall Ancient"];
+covers = ["503.1a", "122.1", "602.5d", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; counters = {"energy": 5}; }
+  player B { life = 20; }
+  card oracle "47c685b1-6e1e-4e08-8a52-9da6902df113" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $card ability printed 3;
+}

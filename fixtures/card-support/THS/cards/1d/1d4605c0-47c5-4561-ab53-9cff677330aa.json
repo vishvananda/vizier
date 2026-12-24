@@ -5,8 +5,15 @@
   "collector_numbers": [
     "184"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.THS.warriors-lesson",
+    "set.THS.warriors-lesson-three",
+    "set.THS.warriors-lesson-two"
+  ]
 }

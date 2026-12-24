@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BOK.terashi-s-grasp";
+case = "Terashi's Grasp destroys an enchantment and an artifact and its controller gains life equal to each mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Terashi's Grasp"];
+covers = ["119.3", "202.3", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d4738552-3a5e-43c5-a975-8b77618bacaf" as $t1 { owner = A; zone = hand; }
+  card oracle "d4738552-3a5e-43c5-a975-8b77618bacaf" as $t2 { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $t1 targeting $anthem;
+  A cast $t2 targeting $ring;
+}

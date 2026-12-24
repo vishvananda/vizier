@@ -1,7 +1,5 @@
 #[cfg(test)]
 pub(super) mod tests {
-    use crate::{AbilityAst, EffectCondition, EffectSpec, ManaColor, PermanentSetColor};
-
     pub(crate) fn attached_conditional_keywords_compile_and_render() {
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-000000000927",
@@ -14,18 +12,8 @@ pub(super) mod tests {
         })
         .to_string();
         let rules = crate::default_ruleset().expect("ruleset");
-        let compiled = crate::compile_json_line(&source, &rules).expect("card compiles");
-        assert!(
-            matches!(&compiled.abilities[2].ast, AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: EffectCondition::ObjectSetNonEmpty(predicate),
-                effect, otherwise: None,
-            }] if predicate.color == Some(PermanentSetColor::AnyOfTwo(ManaColor::Green, ManaColor::Blue))
-                && predicate.controller == Some(crate::EffectRecipient::AbilityController)
-                && matches!(effect.as_ref(), EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                    if effects == &[crate::StaticPermanentEffect::GrantKeyword(crate::GrantedKeyword::Deathtouch)])))
-        );
-
+        let compiled =
+            crate::compiler::compile_oracle_fixture(&source, &rules).expect("card compiles");
         crate::compiler::assert_packet_artifact_round_trip(&source);
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("linked ruleset");

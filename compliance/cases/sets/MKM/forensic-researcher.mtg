@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.forensic-researcher";
+case = "Tapping Forensic Researcher untaps another permanent of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Forensic Researcher"];
+covers = ["602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75e7f7c7-fa98-497b-bf5e-8f74571e190c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land;
+}

@@ -8,8 +8,17 @@
     "710",
     "755"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.LTR.rivendell",
+    "set.LTR.rivendell-mana",
+    "set.LTR.rivendell-scry-none",
+    "set.LTR.rivendell-scry-own",
+    "set.LTR.rivendell-tapped"
+  ]
 }

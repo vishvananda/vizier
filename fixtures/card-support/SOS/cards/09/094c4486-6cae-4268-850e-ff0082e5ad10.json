@@ -5,8 +5,15 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.SOS.daydream",
+    "set.SOS.daydream-mine",
+    "set.SOS.daydream-theirs"
+  ]
 }

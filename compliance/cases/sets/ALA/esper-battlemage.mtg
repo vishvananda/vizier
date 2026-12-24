@@ -23,7 +23,8 @@ state {
   card "Balduvian Bears" as $target {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { white: 1, black: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

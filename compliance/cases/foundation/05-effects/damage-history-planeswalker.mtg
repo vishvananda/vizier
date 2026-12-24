@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.damage_history_planeswalker";
+case = "A source remembers the planeswalker it damaged but not another planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "history", "planeswalker", "upkeep"];
+covers = ["120.3c", "503.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "19348c1e-b683-4d2c-b4eb-82e538b314b0" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $other { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$source] at $walker;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

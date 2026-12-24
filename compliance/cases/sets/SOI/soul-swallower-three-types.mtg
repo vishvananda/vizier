@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOI.soul-swallower-three-types";
+case = "With three card types Soul Swallower gets no counter and tramples one damage over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Soul Swallower"];
+covers = ["603.4", "702.19b", "122.1"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6cc99047-91dc-4ef2-99f3-65932b82ca31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g2 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g3 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$block -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$block: 2, B: 1];
+}

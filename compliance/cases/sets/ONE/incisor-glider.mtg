@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ONE.incisor-glider";
+case = "With two poison counters on the opponent the attack gives no bonus; with three, the next attack gives only its controller creatures plus one plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Incisor Glider"];
+covers = ["603.4", "508.1m", "613.4c", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player B { counters = {"poison": 2}; }
+  card oracle "e51f89c8-3d7f-4f1a-bc35-67b92db20e10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f661b58-e8ca-412c-bdac-af151162de12" as $pro { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $pro;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

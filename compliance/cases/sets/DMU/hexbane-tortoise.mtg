@@ -7,6 +7,7 @@ defaults = isolated_action_v3;
 tags = ["set:DMU", "enlist"];
 covers = ["702.154a", "702.154b", "603.12", "702.9", "702.19", "702.21"];
 state {
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   mana B = { red: 1 };
@@ -18,6 +19,7 @@ actions {
   A choose for $subject choice 0 = [$helper];
   A pass priority; B pass priority;
   A pass priority;
+  B activate $b_mountain_1 ability printed 1;
   B cast "Lightning Bolt" as $bolt targeting $subject;
   B payment cancel;
 }

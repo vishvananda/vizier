@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MRD.golem-skin-gauntlets";
+case = "The Gauntlets count themselves and the Short Sword on their creature, not Equipment elsewhere";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Golem-Skin Gauntlets"];
+covers = ["702.6a", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "2a956224-8bdb-40d8-8405-2aa29eb228e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword_other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $loose { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $host;
+  A activate $sword ability printed 2 targeting $host;
+  A activate $sword_other ability printed 2 targeting $other;
+}

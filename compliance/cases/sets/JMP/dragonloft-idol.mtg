@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.dragonloft-idol";
+case = "With a Dragon the Idol is four by four and tramples over a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Dragonloft Idol"];
+covers = ["702.9b", "702.19b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "736ce43b-28cd-4b8b-9936-3e3975a56b6a" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lord] at B hold;
+  B block [$blocker -> $lord];
+  A assign combat_damage from $lord = [$blocker: 2, B: 2];
+}

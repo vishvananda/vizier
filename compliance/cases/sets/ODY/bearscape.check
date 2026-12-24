@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$first.zone = exile;
+$second.zone = exile;
+$kept.zone = A.graveyard;
+$other.zone = B.graveyard;
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Bear"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

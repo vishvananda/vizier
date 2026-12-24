@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GRN.spinal-centipede";
+case = "The death of the Centipede puts one +1/+1 counter on the targeted creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Spinal Centipede"];
+covers = ["603.6c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "43d44a7f-829a-4f4d-9f71-2f4384ddd803" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

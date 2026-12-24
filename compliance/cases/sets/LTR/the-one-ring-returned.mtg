@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.the-one-ring-returned";
+case = "The One Ring that enters without being cast gives no protection";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The One Ring"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "3aa83ed2-f48b-4ce6-a614-2c54ddf50538" as $card { owner = A; zone = graveyard; }
+  card oracle "7f8f46c0-889a-4c9a-9bfa-2b43db608d55" as $fix { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  A cast $fix choosing { variable x = 4; };
+  A pass priority;
+  B cast $bolt targeting A;
+  A activate $card ability printed 4;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THS.destructive-revelry";
+case = "One copy destroys an artifact and one an enchantment, and each deals 2 damage to the controller of that permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Destructive Revelry"];
+covers = ["115.1a", "701.8a", "120.3a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2 };
+  mana B = {};
+  card oracle "7165fade-ea96-4026-bc80-620729b8f70c" as $one { owner = A; zone = hand; }
+  card oracle "7165fade-ea96-4026-bc80-620729b8f70c" as $two { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $art;
+  A cast $two targeting $ench;
+}

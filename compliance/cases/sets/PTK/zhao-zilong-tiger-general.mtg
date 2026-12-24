@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.zhao-zilong-tiger-general";
+case = "Zhao Zilong gets +1/+1 when it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Zhao Zilong, Tiger General"];
+covers = ["509.1i", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "22aa8e7f-b30d-49e2-b99e-9232e1a3bcf3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $carp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$carp] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $carp];
+}

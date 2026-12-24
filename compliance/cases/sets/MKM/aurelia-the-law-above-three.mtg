@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.aurelia-the-law-above-three";
+case = "An opponent attacks with three creatures: the controller of Aurelia draws a card and nothing else happens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Aurelia, the Law Above"];
+covers = ["508.1", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2a800427-ff8c-4b3c-baee-85211b70656d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA3; }
+}
+
+actions {
+  B attack [$b1, $b2, $b3] at A;
+}

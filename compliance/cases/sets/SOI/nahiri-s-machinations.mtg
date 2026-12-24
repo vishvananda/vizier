@@ -10,7 +10,8 @@ covers = ["603.1", "603.2", "608.2c", "611.2a", "702.12b", "702.12c"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { red: 1, colorless: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Nahiri's Machinations" as $machinations {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

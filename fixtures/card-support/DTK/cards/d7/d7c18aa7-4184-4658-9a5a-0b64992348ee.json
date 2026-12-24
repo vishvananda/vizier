@@ -5,8 +5,14 @@
   "collector_numbers": [
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.magmatic_insight",
+    "foundation.effects.draw_then_discard_chosen"
+  ],
+  "set_cases": [
+    "set.DTK.mystic-meditation",
+    "set.DTK.mystic-meditation-decline"
+  ]
 }

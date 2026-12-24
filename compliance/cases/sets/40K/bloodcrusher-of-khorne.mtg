@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.40K.bloodcrusher-of-khorne";
+case = "Bloodcrusher and another creature of its controller both trample over blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Bloodcrusher of Khorne"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ae5b9251-2e2d-4e12-b4b4-da051683f970" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card, $c2 -> $other];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$c1: 1, B: 2];
+  A assign combat_damage from $other = [$c2: 2, B: 4];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PLS.stratadon";
+case = "Stratadon costs {8} with two basic land types among the lands of A; other lands, repeats and lands of B do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Stratadon"];
+covers = ["601.2f", "305.6", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $des { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b78b672-7773-44c6-9a21-f89c058966ff" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

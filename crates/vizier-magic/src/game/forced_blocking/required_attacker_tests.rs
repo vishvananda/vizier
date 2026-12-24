@@ -6,6 +6,16 @@ fn required_search(edges: &[&[(usize, usize)]], capacities: &[usize], groups: us
         group.minimum = 1;
         group.required = 1;
     }
+    // Each group that some blocker can block has one open shared requirement.
+    let open = search
+        .blockers
+        .iter()
+        .flat_map(|blocker| blocker.edges.iter().map(|edge| edge.group))
+        .collect::<std::collections::BTreeSet<_>>();
+    search.pending = open
+        .iter()
+        .map(|group| search.groups[*group].required)
+        .sum();
     // An admissible bound may count the same requirement more than once.
     for index in (0..search.blockers.len()).rev() {
         search.upper[index] = search.upper[index + 1]

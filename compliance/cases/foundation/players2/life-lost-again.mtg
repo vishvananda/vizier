@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.players2.life_lost_again";
+case = "Wound Reflection makes each opponent lose again what that opponent lost this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "players2", "persistence:players2-life-lost-again"];
+covers = ["513.1", "603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b09206a4-8b73-4125-8b79-53f6fd511b16" as $wound { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $face { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  checkpoint;
+  A cast $face targeting B;
+  A cast $own targeting A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

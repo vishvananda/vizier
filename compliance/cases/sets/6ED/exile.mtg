@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.6ED.exile";
+case = "Exile removes a nonwhite attacking creature and its caster gains life equal to its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Exile"];
+covers = ["608.2c", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8c91d50b-bf58-4d06-b3b7-4b6db867bfce" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$crab, $white] at B hold;
+  A pass priority;
+  B cast $card targeting $crab hold;
+  B pass priority;
+  A pass priority;
+}

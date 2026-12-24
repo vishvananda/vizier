@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BOK.unchecked-growth";
+case = "Unchecked Growth gives a Spirit +4/+4 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Unchecked Growth"];
+covers = ["613.4c", "702.19b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea4052bc-cd37-467c-9fba-3f1ed537b781" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $att;
+  A attack [$att] at B hold;
+  B block [$blocker -> $att];
+  A assign combat_damage from $att = [$blocker: 2, B: 5];
+}

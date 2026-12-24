@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.granted_abilities.unearth_from_the_graveyard";
+case = "A creature card uses the unearth it gains and is exiled when it would die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "unearth", "persistence:granted-abilities-unearth-from-the-graveyard"];
+covers = ["113.6", "613.1f", "702.84a"];
+
+state {
+  card oracle "48054407-b5e1-431c-ad03-c12a31d0d9a8" as $sedris { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { black: 6 };
+}
+
+actions {
+  A activate $bears ability granted $sedris slot 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $murder targeting $bears;
+}

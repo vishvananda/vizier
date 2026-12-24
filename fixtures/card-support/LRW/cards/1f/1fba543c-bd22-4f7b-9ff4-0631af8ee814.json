@@ -5,8 +5,16 @@
   "collector_numbers": [
     "80"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.LRW.protective-bubble",
+    "set.LRW.protective-bubble-block",
+    "set.LRW.protective-bubble-shroud",
+    "set.LRW.protective-bubble-shroud-partner"
+  ]
 }

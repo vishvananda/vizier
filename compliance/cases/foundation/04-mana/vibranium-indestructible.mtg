@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.mana_tokens.vibranium_indestructible";
+case = "Destroying Vibranium leaves it on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "tokens"];
+covers = ["106.6", "111.10w"];
+
+template {
+  subject @source from "The Great Mound";
+}
+
+state {
+  card @source as $mound { owner = A; controller = A; zone = battlefield; }
+  card "Disenchant" as $destroy { owner = A; zone = hand; }
+  mana A = { colorless: 4, white: 1 };
+}
+actions {
+  A activate $mound ability printed 2;
+  A cast $destroy targeting $created_token_1;
+}

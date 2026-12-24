@@ -76,8 +76,7 @@ pub fn decode_dies_draw(catalog: &DefinitionCatalog, ability: &AbilityDefinition
 pub(crate) mod tests {
     use super::*;
     use crate::{
-        CatalogRulesTextPolicy, ReminderPolicy, RulesTextRenderer, compile_catalog,
-        compile_oracle_fixture, default_ruleset,
+        CatalogRulesTextPolicy, ReminderPolicy, RulesTextRenderer, compile_catalog, default_ruleset,
     };
     use serde_json::json;
 
@@ -89,7 +88,7 @@ pub(crate) mod tests {
             "type_line": "Creature — Wizard", "power": "2", "toughness": "2",
             "oracle_text": text,
         });
-        let card = compile_oracle_fixture(&source.to_string(), &ruleset).unwrap();
+        let card = crate::compiler::compile_oracle_fixture(&source.to_string(), &ruleset).unwrap();
         compile_catalog(
             &ruleset,
             vec![card],

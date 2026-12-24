@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.weftstalker-ardent-exiled";
+case = "Warped Weftstalker is in exile after the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Weftstalker Ardent"];
+covers = ["702.185a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "926d52a5-4db1-46ce-9567-17c28bf56ae7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

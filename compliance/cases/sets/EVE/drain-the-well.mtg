@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EVE.drain-the-well";
+case = "Drain the Well destroys a land and its controller gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Drain the Well"];
+covers = ["115.1a", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 2};
+  mana B = {};
+  card oracle "84e89aac-439c-4e09-b7d9-2ee047c224c5" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+}

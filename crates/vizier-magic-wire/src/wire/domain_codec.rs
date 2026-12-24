@@ -253,6 +253,18 @@ pub(crate) const fn encode_replacement_choice_kind(value: ReplacementChoiceKind)
         ReplacementChoiceKind::DestructionRemoveDamage => {
             wire::ReplacementChoiceKind::DestructionRemoveDamage as i32
         }
+        ReplacementChoiceKind::ShieldCounter => wire::ReplacementChoiceKind::ShieldCounter as i32,
+        ReplacementChoiceKind::DeathToLibrary => wire::ReplacementChoiceKind::DeathToLibrary as i32,
+        ReplacementChoiceKind::LifeGainAsLoss => wire::ReplacementChoiceKind::LifeGainAsLoss as i32,
+        ReplacementChoiceKind::LifeGainPrevented => {
+            wire::ReplacementChoiceKind::LifeGainPrevented as i32
+        }
+        ReplacementChoiceKind::CountMultiplied => {
+            wire::ReplacementChoiceKind::CountMultiplied as i32
+        }
+        ReplacementChoiceKind::CountIncreased => wire::ReplacementChoiceKind::CountIncreased as i32,
+        ReplacementChoiceKind::CountHalved => wire::ReplacementChoiceKind::CountHalved as i32,
+        ReplacementChoiceKind::CountOfTokens => wire::ReplacementChoiceKind::CountOfTokens as i32,
     }
 }
 
@@ -267,6 +279,23 @@ pub(crate) fn decode_replacement_choice_kind(
         Ok(wire::ReplacementChoiceKind::DeathReturnToHand) => {
             Ok(ReplacementChoiceKind::DeathReturnToHand)
         }
+        Ok(wire::ReplacementChoiceKind::LifeGainAsLoss) => {
+            Ok(ReplacementChoiceKind::LifeGainAsLoss)
+        }
+        Ok(wire::ReplacementChoiceKind::LifeGainPrevented) => {
+            Ok(ReplacementChoiceKind::LifeGainPrevented)
+        }
+        Ok(wire::ReplacementChoiceKind::CountMultiplied) => {
+            Ok(ReplacementChoiceKind::CountMultiplied)
+        }
+        Ok(wire::ReplacementChoiceKind::CountIncreased) => {
+            Ok(ReplacementChoiceKind::CountIncreased)
+        }
+        Ok(wire::ReplacementChoiceKind::CountHalved) => Ok(ReplacementChoiceKind::CountHalved),
+        Ok(wire::ReplacementChoiceKind::CountOfTokens) => Ok(ReplacementChoiceKind::CountOfTokens),
+        Ok(wire::ReplacementChoiceKind::DeathToLibrary) => {
+            Ok(ReplacementChoiceKind::DeathToLibrary)
+        }
         Ok(wire::ReplacementChoiceKind::LifeGainWithDraw) => {
             Ok(ReplacementChoiceKind::LifeGainWithDraw)
         }
@@ -278,6 +307,7 @@ pub(crate) fn decode_replacement_choice_kind(
         Ok(wire::ReplacementChoiceKind::DestructionRemoveDamage) => {
             Ok(ReplacementChoiceKind::DestructionRemoveDamage)
         }
+        Ok(wire::ReplacementChoiceKind::ShieldCounter) => Ok(ReplacementChoiceKind::ShieldCounter),
         Ok(wire::ReplacementChoiceKind::Unspecified) | Err(_) => {
             Err(WireError::new(super::WireErrorKind::UnknownEnum, field))
         }
@@ -514,6 +544,24 @@ scalar_id_codec!(
     TransactionId,
     wire::TransactionId
 );
+
+pub(crate) fn encode_counter_pick(value: vizier_magic::state::CounterPick) -> wire::CounterPick {
+    wire::CounterPick {
+        object: Some(encode_object_id(value.object)),
+        kind: Some(wire::CounterKindId {
+            value: value.kind.0,
+        }),
+    }
+}
+
+pub(crate) fn decode_counter_pick(
+    value: wire::CounterPick,
+) -> Result<vizier_magic::state::CounterPick, WireError> {
+    Ok(vizier_magic::state::CounterPick {
+        object: decode_object_id(required(value.object, "counter_pick.object")?)?,
+        kind: vizier_magic::state::CounterKindId(required(value.kind, "counter_pick.kind")?.value),
+    })
+}
 
 pub(crate) fn encode_object_id(value: ObjectId) -> core::ObjectId {
     core::ObjectId {
@@ -929,6 +977,20 @@ pub(crate) fn encode_duration(value: &Duration) -> wire::Duration {
                 Kind::UntilControllerUntap(encode_reference(target))
             }
             Duration::WhileSource(value) => Kind::WhileSource(encode_reference(value)),
+            Duration::WhileSourceControlled(value) => {
+                Kind::WhileSourceControlled(encode_reference(value))
+            }
+            Duration::DuringNextTurn {
+                game,
+                flow,
+                player,
+                created_during,
+            } => Kind::DuringNextTurn(wire::NextTurnReference {
+                game: Some(encode_game_id(*game)),
+                flow: Some(encode_entity(*flow)),
+                player: Some(encode_player(*player)),
+                created_during: Some(encode_turn_id(*created_during)),
+            }),
             Duration::WhileSourceRemainsTapped {
                 source,
                 tap_state_epoch,
@@ -994,6 +1056,18 @@ pub(crate) fn decode_duration(value: wire::Duration) -> Result<Duration, WireErr
             decode_reference(target).map(Duration::UntilControllerUntap)
         }
         Kind::WhileSource(value) => decode_reference(value).map(Duration::WhileSource),
+        Kind::WhileSourceControlled(value) => {
+            decode_reference(value).map(Duration::WhileSourceControlled)
+        }
+        Kind::DuringNextTurn(value) => Ok(Duration::DuringNextTurn {
+            game: decode_game_id(value.game, "during_next_turn.game")?,
+            flow: decode_entity(required(value.flow, "during_next_turn.flow")?)?,
+            player: decode_player(required(value.player, "during_next_turn.player")?),
+            created_during: decode_turn_id(
+                value.created_during,
+                "during_next_turn.created_during",
+            )?,
+        }),
         Kind::WhileSourceRemainsTapped(value) => Ok(Duration::WhileSourceRemainsTapped {
             source: decode_reference(required(value.source, "tapped_interval_reference.source")?)?,
             tap_state_epoch: Timestamp(value.tap_state_epoch),

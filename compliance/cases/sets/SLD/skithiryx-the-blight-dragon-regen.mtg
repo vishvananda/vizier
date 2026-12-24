@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.skithiryx-the-blight-dragon-regen";
+case = "The regeneration shield saves Skithiryx from Murder and taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Skithiryx, the Blight Dragon"];
+covers = ["701.19a", "602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2};
+  mana B = {black: 2, colorless: 1};
+  card oracle "daf6c421-e7f7-4fc6-967c-65f4ab96fcfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A pass priority;
+  B cast $murder targeting $card;
+}

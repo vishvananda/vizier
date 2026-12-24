@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PLC.sunlance-white";
+case = "Sunlance cannot target a white creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Sunlance"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "3c8cc7e2-7bff-46e0-bb5b-1e721a56a3ef" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $white;
+}

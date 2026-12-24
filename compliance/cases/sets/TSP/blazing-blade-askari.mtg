@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TSP.blazing-blade-askari";
+case = "Askari becomes colorless and its flanking shrinks only a blocker without flanking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Blazing Blade Askari"];
+covers = ["702.25a", "613.1e", "105.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "a298b2aa-02e3-422a-8804-861fd6bb1068" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a298b2aa-02e3-422a-8804-861fd6bb1068" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf619f9-4b19-404c-995f-f23a4b859dd4" as $cav { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card, $idle] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card, $cav -> $idle];
+  A pass priority; B pass priority;
+}

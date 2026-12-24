@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOK.iizuka-the-ruthless-blocked";
+case = "Iizuka gets plus two plus two when it becomes blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Iizuka the Ruthless"];
+covers = ["702.45a", "509.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4f40d66a-1fd8-4b06-b6cb-9cbcf33bc041" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+}

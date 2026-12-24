@@ -1,16 +1,5 @@
 //! Riot is an as-enters replacement, not a triggered ability.
-use crate::{AbilityAst, EffectSpec, ReplacementEffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind};
-
-pub(super) fn riot() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::ReplacementEffect(
-            ReplacementEffectSpec::Riot,
-        )),
-        "keyword.riot",
-        "riot.entry",
-    )
-}
 
 pub(super) fn program() -> Program {
     let mut program = crate::compiler_stored_integer::lower_entry(

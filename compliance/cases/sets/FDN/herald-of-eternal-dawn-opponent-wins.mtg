@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FDN.herald-of-eternal-dawn-opponent-wins";
+case = "An opponent whose Near-Death Experience says that it wins does not win while the Herald is in play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Herald of Eternal Dawn"];
+covers = ["104.2b", "101.2", "603.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 1; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4080f7e3-06d3-4d3d-9929-4e826cb66713" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2afb027f-3c02-46cf-97a1-af0e946ee477" as $neardeath { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

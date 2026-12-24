@@ -1,0 +1,8 @@
+legal;
+battlefield.objects = [$card, $x, $y, $hound, $theirs, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+B.life = 14;
+A.life = 19;
+turn.active_player = B;
+stack.objects = [];

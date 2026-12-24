@@ -70,10 +70,7 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{
-        AbilityAst, EffectRecipient, EffectSpec, NumberExpr, ReminderPolicy, RulesTextRenderer,
-        default_ruleset,
-    };
+    use crate::{ReminderPolicy, RulesTextRenderer, default_ruleset};
     use vizier_rules::{Capability, Operation, ProposalKind};
 
     fn source(name: &str, type_line: &str, amount: i64) -> String {
@@ -102,23 +99,6 @@ pub(crate) mod tests {
                 crate::compile_oracle_fixture(&source, &ruleset).expect("life and draw compile");
             assert_eq!(compiled.abilities.len(), 1, "{name}");
             let ability = &compiled.abilities[0];
-            let AbilityAst::SpellEffects(spell) = &ability.ast else {
-                panic!("{name}: {:?}", ability.ast);
-            };
-            assert_eq!(
-                spell.effects,
-                [
-                    EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                        amount: NumberExpr::Constant(amount),
-                        recipient: EffectRecipient::AbilityController,
-                    }),
-                    EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                        count: NumberExpr::Constant(1),
-                        recipient: EffectRecipient::AbilityController,
-                    }),
-                ],
-                "{name}"
-            );
             let proposals = ability
                 .program
                 .operations

@@ -1,6 +1,6 @@
 use crate::{
-    AbilityAst, AbilityZone, CoverageStatus, EffectSpec, ReminderPolicy, RulesTextRenderer,
-    TriggerControllerScope, TriggerPlayer, TriggerSubject,
+    AbilityZone, CoverageStatus, ReminderPolicy, RulesTextRenderer, TriggerControllerScope,
+    TriggerSubject,
 };
 
 const TEXT: &str = "When this artifact is put into a graveyard from the battlefield, draw a card.";
@@ -16,15 +16,13 @@ pub(super) fn artifact_death_draw_compiles_renders_and_roundtrips() {
         let card =
             crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap()).unwrap();
         assert_eq!(card.coverage.status, CoverageStatus::Parsed);
-        assert!(matches!(&card.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.subject == TriggerSubject::Source
-                && trigger.from_zone == Some(AbilityZone::Battlefield)
-                && trigger.to_zone == Some(AbilityZone::Graveyard)
-                && trigger.controller_scope == TriggerControllerScope::Any
-                && trigger.object_filter.is_none()
-                && effects == &[EffectSpec::TriggerPlayerDraw { player: TriggerPlayer::AbilityController, count: 1 }]
-        ));
+        let ability = &card.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().unwrap();
+        assert_eq!(trigger.subject, TriggerSubject::Source);
+        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.to_zone, Some(AbilityZone::Graveyard));
+        assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
+        assert!(trigger.object_filter.is_none());
         let evidence = crate::draft_evidence(&[card]).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();

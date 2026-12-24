@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M12.crown-of-empires";
+case = "Crown of Empires only taps the target while its controller lacks Throne of Empires";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Crown of Empires"];
+covers = ["602.2b", "608.2c", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "b1298ce8-b318-4d5b-83f2-e274726dfca5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "377d9245-9a70-4e35-9ed1-308565fc1acc" as $scepter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bears;
+}

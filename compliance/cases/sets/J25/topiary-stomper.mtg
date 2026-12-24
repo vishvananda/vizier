@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.topiary-stomper";
+case = "Entering it searches for a basic land, puts it onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Topiary Stomper"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e3fc10d2-2733-4265-8275-112c285fd11a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+}

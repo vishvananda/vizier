@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rule_changes.exert_callback_targets";
+case = "Glorybringer's exert callback chooses a target and deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "exert", "targeting"];
+covers = ["701.43a", "603.12", "603.3d"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "b75c3902-633e-4d24-acde-d7a9cc8f466e" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$dragon] at B hold;
+  A choose for $dragon choice 0 = [$dragon];
+  A choose for $dragon choice 0 = $bear;
+  A pass priority; B pass priority;
+}

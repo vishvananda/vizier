@@ -7,7 +7,7 @@ use crate::state::{
     StackChoices, VirtualObjectKind, ZoneKind,
 };
 use std::collections::BTreeMap;
-use vizier_content_magic::ColorSet;
+use vizier_content_magic::{ColorSet, TokenDefId};
 use vizier_core::{ObjectId, PlayerId};
 pub(super) fn create(
     engine: &MagicEngine,
@@ -71,6 +71,22 @@ pub(super) fn create(
     Some(object)
 }
 
+/// The exceptions of a copy of a spell become part of its copiable values
+/// (rule 707.9a). Only a card-like copy has them.
+pub(super) fn apply_exceptions(
+    engine: &MagicEngine,
+    object: &mut ObjectState,
+    definition: TokenDefId,
+) -> Option<()> {
+    let catalog = engine.pack.catalog();
+    let token = catalog.token(definition)?;
+    let Representation::CardLike(card) = &mut object.representation else {
+        return None;
+    };
+    let values = &mut card.copy.as_mut()?.copiable;
+    super::token_creation::copy_characteristics::apply_changes(values, token, catalog).ok()
+}
+
 /// A copy retains the announced variables and has no casting costs.
 pub(in crate::game) fn spell_copy_cost(choices: &StackChoices) -> LockedCost {
     let mut cost = LockedCost::mana(Vec::new());
@@ -112,6 +128,7 @@ pub(super) fn card_copy(
                 copiable,
                 copied_from: source.clone(),
                 established_at: timestamp,
+                beneath: Vec::new(),
             })),
         }),
         role: ObjectRole::ZoneCard,

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LGN.keeper-of-the-nine-gales-two-birds";
+case = "With two other untapped Birds the Keeper can pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Keeper of the Nine Gales"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39c4357b-6093-486b-8131-041a3f89af75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = false; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+}
+
+actions {
+  A play $island;
+  A activate $card ability printed 2 choosing { target_group 1 = [$target]; sacrifice = $one; sacrifice = $two; };
+}

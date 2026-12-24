@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.cycling_events.channel";
+case = "Channel discards its source without causing a cycling trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-channel"];
+covers = ["602.2b", "701.9a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, white: 1 };
+  card oracle "b6c22cbe-61e0-4d66-a78d-7016e84c303d" as $channel { owner = A; zone = hand; }
+  card oracle "edd1727e-3a6e-4d0e-b7ae-fae2108d2147" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "8fe1e619-f827-43f5-acaf-3b79aa671d1d" as $survivor { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  checkpoint;
+  A activate $channel ability printed 2;
+}

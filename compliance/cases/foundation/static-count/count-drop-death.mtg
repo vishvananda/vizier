@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.static_count.count_drop_death";
+case = "A damaged creature dies when its enchantment's count of Plains drops";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-count", "persistence:static-count-count-drop-death"];
+covers = ["303.4", "613.4c", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $their_plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "916db499-7f0a-45f7-8abe-94818a53e494" as $ascension { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $stone { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, red: 2, colorless: 5 };
+}
+
+actions {
+  A cast $ascension targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A cast $twiddle targeting $bear;
+  A choose for $twiddle choice 0 = tap;
+  checkpoint;
+  A cast $stone targeting $plains hold;
+  A pass priority;
+  B pass priority;
+}

@@ -6,7 +6,8 @@ use super::{
     decode_reference, decode_turn_id, encode_player, encode_reference, encode_turn_id, required,
     wire,
 };
-use vizier_magic::state::TurnPlayer;
+use vizier_magic::state::{TurnPlayer, TurnSkip};
+use vizier_rules::TurnSkipPart;
 
 pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
     let TurnMachineState {
@@ -25,6 +26,8 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         upcoming_turns,
         skipped,
         extra_phases,
+        resume_phase,
+        pending_skips,
     } = value;
     wire::TurnMachineState {
         turn: Some(encode_turn_id(*turn)),
@@ -52,6 +55,15 @@ pub(crate) fn encode_turn(value: &TurnMachineState) -> wire::TurnMachineState {
         upcoming_turns: upcoming_turns.iter().map(encode_turn_grant).collect(),
         skipped: skipped.iter().copied().map(encode_scheduled).collect(),
         extra_phases: extra_phases.iter().map(encode_phase_grant).collect(),
+        resume_phase: resume_phase.map(encode_phase),
+        pending_skips: pending_skips
+            .iter()
+            .map(|(skip, count)| wire::TurnSkip {
+                player: Some(encode_player(skip.player)),
+                part: encode_skip_part(skip.part),
+                count: u32::from(*count),
+            })
+            .collect(),
     }
 }
 
@@ -99,7 +111,67 @@ pub(crate) fn decode_turn(value: wire::TurnMachineState) -> Result<TurnMachineSt
             .into_iter()
             .map(decode_phase_grant)
             .collect::<Result<VecDeque<_>, _>>()?,
+        resume_phase: value.resume_phase.map(decode_phase).transpose()?,
+        pending_skips: decode_pending_skips(value.pending_skips)?,
     })
+}
+
+fn decode_pending_skips(
+    values: Vec<wire::TurnSkip>,
+) -> Result<std::collections::BTreeMap<TurnSkip, u16>, WireError> {
+    let invalid = || {
+        WireError::new(
+            super::super::WireErrorKind::InvalidDomain,
+            "turn.pending_skips",
+        )
+    };
+    let mut result = std::collections::BTreeMap::new();
+    for value in values {
+        let skip = TurnSkip {
+            player: decode_player(required(value.player, "turn_skip.player")?),
+            part: decode_skip_part(value.part)?,
+        };
+        let count = u16::try_from(value.count)
+            .ok()
+            .filter(|count| *count > 0)
+            .ok_or_else(invalid)?;
+        if result.insert(skip, count).is_some() {
+            return Err(invalid());
+        }
+    }
+    Ok(result)
+}
+
+fn encode_skip_part(value: TurnSkipPart) -> i32 {
+    match value {
+        TurnSkipPart::Turn => wire::TurnSkipPart::Turn as i32,
+        TurnSkipPart::UntapStep => wire::TurnSkipPart::UntapStep as i32,
+        TurnSkipPart::DrawStep => wire::TurnSkipPart::DrawStep as i32,
+        TurnSkipPart::CombatPhase => wire::TurnSkipPart::CombatPhase as i32,
+        TurnSkipPart::CombatPhaseThisTurn => wire::TurnSkipPart::CombatPhaseThisTurn as i32,
+        TurnSkipPart::AllCombatPhasesNextTurn => wire::TurnSkipPart::AllCombatPhasesNextTurn as i32,
+        TurnSkipPart::AllCombatPhasesThisTurn => wire::TurnSkipPart::AllCombatPhasesThisTurn as i32,
+    }
+}
+
+fn decode_skip_part(value: i32) -> Result<TurnSkipPart, WireError> {
+    match wire::TurnSkipPart::try_from(value) {
+        Ok(wire::TurnSkipPart::Turn) => Ok(TurnSkipPart::Turn),
+        Ok(wire::TurnSkipPart::UntapStep) => Ok(TurnSkipPart::UntapStep),
+        Ok(wire::TurnSkipPart::DrawStep) => Ok(TurnSkipPart::DrawStep),
+        Ok(wire::TurnSkipPart::CombatPhase) => Ok(TurnSkipPart::CombatPhase),
+        Ok(wire::TurnSkipPart::CombatPhaseThisTurn) => Ok(TurnSkipPart::CombatPhaseThisTurn),
+        Ok(wire::TurnSkipPart::AllCombatPhasesNextTurn) => {
+            Ok(TurnSkipPart::AllCombatPhasesNextTurn)
+        }
+        Ok(wire::TurnSkipPart::AllCombatPhasesThisTurn) => {
+            Ok(TurnSkipPart::AllCombatPhasesThisTurn)
+        }
+        Ok(wire::TurnSkipPart::Unspecified) | Err(_) => Err(WireError::new(
+            super::super::WireErrorKind::UnknownEnum,
+            "turn_skip.part",
+        )),
+    }
 }
 
 fn encode_player_starts(

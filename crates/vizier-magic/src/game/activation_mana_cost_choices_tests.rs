@@ -49,7 +49,7 @@ pub(super) fn verify_sacrifice_mana_ability_requires_creatures_and_can_choose_ea
     let selected = ManaAbilityActivation {
         source: altar,
         ability_ordinal: 0,
-        mana_kind: Some(ManaKind::Green),
+        mana_kind: Some(ManaKind::Green.into()),
         sacrifice: None,
         counters_removed: None,
     };
@@ -109,7 +109,7 @@ pub(super) fn verify_sacrifice_mana_ability_requires_creatures_and_can_choose_ea
     let selected = ManaAbilityActivation {
         source: altar,
         ability_ordinal: 0,
-        mana_kind: Some(ManaKind::Blue),
+        mana_kind: Some(ManaKind::Blue.into()),
         sacrifice: None,
         counters_removed: None,
     };

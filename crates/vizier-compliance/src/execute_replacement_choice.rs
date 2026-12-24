@@ -1,8 +1,8 @@
 use vizier_core::PlayerId;
-use vizier_magic::{MagicCommand, MagicEngine, MagicOutcome};
+use vizier_magic::{MagicCommand, MagicEngine};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, outcome_status};
+use super::{ActionStatus, Driver, answered};
 use crate::ComplianceError;
 
 impl Driver {
@@ -12,31 +12,28 @@ impl Driver {
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingReplacementDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self.pending_replacement.take().ok_or_else(|| {
-            ComplianceError::invalid("general choice action has no pending replacement")
-        })?;
         if pending.authority != actor {
-            self.pending_replacement = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
         }
         if action.occurrence != 0 {
-            self.pending_replacement = Some(pending);
             return Err(ComplianceError::invalid(
                 "replacement choice currently requires occurrence zero",
             ));
         }
         let declared_source = self.object(engine, &action.source)?;
         let answer = action.value.as_ref().and_then(|value| value.kind.as_ref());
+        // Each count rule has its own source, so its order is named as other
+        // replacements are.
         let option = if pending
             .options
             .iter()
-            .all(|option| option.kind.is_destruction_protection())
+            .all(|option| option.kind.is_destruction_protection() && !option.kind.is_count())
         {
             let Some(proto::value::Kind::Integer(ordinal)) = answer else {
-                self.pending_replacement = Some(pending);
                 return Err(ComplianceError::invalid(
                     "destruction replacement choice requires an option ordinal",
                 ));
@@ -47,16 +44,14 @@ impl Driver {
             let Some(selected) =
                 found.filter(|option| option.source.is_none_or(|source| source == declared_source))
             else {
-                self.pending_replacement = Some(pending);
                 return Ok(ActionStatus::Rejected(
                     "destruction replacement choice does not match an offered source".to_owned(),
                 ));
             };
             selected.id
         } else {
-            let result = ordinary_option(&pending, declared_source, answer);
+            let result = ordinary_option(pending, declared_source, answer);
             let Ok(Some(option)) = result else {
-                self.pending_replacement = Some(pending);
                 result?;
                 return Ok(ActionStatus::Rejected(
                     "choice source is not an offered replacement".to_owned(),
@@ -76,31 +71,8 @@ impl Driver {
                 option,
             },
         )?;
-        if matches!(
-            outcome,
-            MagicOutcome::SuspendedReplacement(_)
-                | MagicOutcome::SuspendedObjectChoice(_)
-                | MagicOutcome::SuspendedTapState(_)
-        ) {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "replacement choice suspended for another decision with no following choice action",
-                ));
-            }
-            return self.primitive_outcome(outcome);
-        }
-        if matches!(outcome, MagicOutcome::Committed(_))
-            && let Some(choice) = engine.pending_object_group_decision()
-        {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "replacement choice committed an object group with no following choice action",
-                ));
-            }
-            self.pending_object_group = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        outcome_status(&outcome)
+        // The replaced event can commit before the program asks again.
+        answered(engine, &outcome, next)
     }
 }
 

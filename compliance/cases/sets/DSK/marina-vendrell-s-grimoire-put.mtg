@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.marina-vendrell-s-grimoire-put";
+case = "Grimoire that enters without being cast draws no card, and then draws three for three life gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Marina Vendrell's Grimoire"];
+covers = ["603.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, white: 1 };
+  mana B = {};
+  card oracle "096eac52-00c2-4439-b2f3-ff555d15ec88" as $card { owner = A; zone = library; }
+  card oracle "254878f0-be90-4653-a395-0c41258fceaf" as $tinker { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $trinket { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d9; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d8; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d7; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d6; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $tinker choosing { sacrifice = $trinket; };
+  A choose for $tinker choice 0 = $card;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

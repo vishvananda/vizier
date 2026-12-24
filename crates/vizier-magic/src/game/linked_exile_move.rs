@@ -19,7 +19,7 @@ pub(super) fn begin_group(
             engine,
             effect_ids,
             ability,
-            target,
+            targets: Targets::One(target),
             include_attached_auras,
             event_kind: marker.0,
             operation: marker.1,
@@ -28,44 +28,95 @@ pub(super) fn begin_group(
     )
 }
 
-struct LinkedMove<'a> {
-    engine: &'a MagicEngine,
-    effect_ids: &'a mut std::vec::IntoIter<EffectId>,
-    ability: &'a StackAbilityState,
-    target: &'a TargetRef,
-    include_attached_auras: bool,
-    event_kind: RuleTag,
-    operation: EffectKindId,
+/// What one procedure exiles.
+pub(super) enum Targets<'a> {
+    /// One permanent, with its attached Auras when the procedure asks.
+    One(&'a TargetRef),
+    /// Every permanent of a set, together.
+    Set(&'a [ObjectReference]),
 }
 
-impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
-    type Movement = crate::state::ZoneChangeBatch;
-    type Event = MagicEventKind;
-    type Error = EngineFault;
+pub(super) struct LinkedMove<'a> {
+    pub(super) engine: &'a MagicEngine,
+    pub(super) effect_ids: &'a mut std::vec::IntoIter<EffectId>,
+    pub(super) ability: &'a StackAbilityState,
+    pub(super) targets: Targets<'a>,
+    pub(super) include_attached_auras: bool,
+    pub(super) event_kind: RuleTag,
+    pub(super) operation: EffectKindId,
+}
 
-    fn retain_without_source(&self) -> bool {
-        self.operation == super::delayed::OPERATION && self.event_kind == super::delayed::RULE
+/// The zone that a member of a set leaves, and so returns to.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Origin {
+    Battlefield,
+    Hand,
+    Graveyard,
+}
+
+impl LinkedMove<'_> {
+    /// A permanent that is not phased out, or a card of a hand or of a
+    /// graveyard. No other object can be exiled by a set.
+    fn origin(&self, object: vizier_core::ObjectId) -> Option<Origin> {
+        let state = &self.engine.state;
+        let object = state.objects().get(object)?;
+        if let ObjectRole::Permanent(permanent) = &object.role {
+            return (!permanent.phased_out).then_some(Origin::Battlefield);
+        }
+        if !matches!(object.role, ObjectRole::ZoneCard) {
+            return None;
+        }
+        let kind = state
+            .instances
+            .get(object.game)?
+            .regions
+            .get(object.location.region)?
+            .kind;
+        if kind == ZoneKind::Hand {
+            Some(Origin::Hand)
+        } else if kind == ZoneKind::Graveyard {
+            Some(Origin::Graveyard)
+        } else {
+            None
+        }
     }
 
-    fn source_present(&self) -> bool {
-        matches!(&self.ability.source, ObjectReference::Live(source)
-            if matches!(self.engine.state.objects().get(*source).map(|object| &object.role),
-                Some(ObjectRole::Permanent(_))))
-    }
-
-    fn relocate(&self) -> Result<Option<Self::Movement>, EngineFault> {
-        let target = &crate::game::object_target(self.target)?;
+    /// The permanents that move, the announced one first. One visit of each
+    /// member of a set and of each relation.
+    fn group(&self) -> Result<Vec<vizier_core::ObjectId>, EngineFault> {
+        let target = match self.targets {
+            Targets::One(target) => crate::game::object_target(target)?,
+            Targets::Set(members) => {
+                let mut group = members
+                    .iter()
+                    .filter_map(|member| match member {
+                        ObjectReference::Live(object) => Some(*object),
+                        ObjectReference::LastKnown(_) => None,
+                    })
+                    .filter(|object| self.origin(*object).is_some())
+                    .collect::<Vec<_>>();
+                group.sort_unstable();
+                group.dedup();
+                // One marker returns its cards to one zone.
+                if group
+                    .windows(2)
+                    .any(|pair| self.origin(pair[0]) != self.origin(pair[1]))
+                {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                }
+                return Ok(group);
+            }
+        };
         if !matches!(
             self.engine
                 .state
                 .objects()
-                .get(*target)
+                .get(target)
                 .map(|object| &object.role),
             Some(ObjectRole::Permanent(_))
         ) {
-            return Ok(None);
+            return Ok(Vec::new());
         }
-        let mut group = vec![*target];
         let mut auras = self
             .engine
             .state
@@ -77,7 +128,7 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
                 else {
                     return None;
                 };
-                if relation.to != RelationEndpoint::Object(*target) {
+                if relation.to != RelationEndpoint::Object(target) {
                     return None;
                 }
                 let definition = self.engine.card_definition(aura)?;
@@ -86,7 +137,33 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
             .filter(|_| self.include_attached_auras)
             .collect::<Vec<_>>();
         auras.sort_unstable();
+        let mut group = vec![target];
         group.extend(auras);
+        Ok(group)
+    }
+}
+
+impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
+    type Movement = crate::state::ZoneChangeBatch;
+    type Event = MagicEventKind;
+    type Error = EngineFault;
+
+    fn retain_without_source(&self) -> bool {
+        (self.operation == super::delayed::OPERATION && self.event_kind == super::delayed::RULE)
+            || self.operation == super::MONARCH_EXILE_RETURN_OPERATION
+    }
+
+    fn source_present(&self) -> bool {
+        matches!(&self.ability.source, ObjectReference::Live(source)
+            if matches!(self.engine.state.objects().get(*source).map(|object| &object.role),
+                Some(ObjectRole::Permanent(_))))
+    }
+
+    fn relocate(&self) -> Result<Option<Self::Movement>, EngineFault> {
+        let group = self.group()?;
+        if group.is_empty() {
+            return Ok(None);
+        }
 
         let requests = group
             .iter()
@@ -128,6 +205,36 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
                     .ok_or(EngineFault::ZoneChange)
             })
             .collect::<Result<Vec<_>, _>>()?;
+        let exiled = tracked
+            .iter()
+            .zip(&batch.transitions)
+            .filter(|(_, transition)| !transition.last_known.object.is_token())
+            .filter_map(|(reference, _)| match reference {
+                ObjectReference::Live(card) => Some(*card),
+                ObjectReference::LastKnown(_) => None,
+            })
+            .collect::<Vec<_>>();
+        let origin = batch
+            .transitions
+            .first()
+            .and_then(|transition| self.origin(transition.old_object));
+        let operation = if matches!(self.targets, Targets::Set(_)) {
+            match origin {
+                Some(Origin::Hand) => super::HAND_EXILE_RETURN_OPERATION,
+                Some(Origin::Graveyard) => super::GRAVEYARD_EXILE_RETURN_OPERATION,
+                Some(Origin::Battlefield) | None => self.operation,
+            }
+        } else {
+            self.operation
+        };
+        let record = super::super::exile_record::source_holder(
+            &self.engine.pack,
+            self.ability.definition,
+            &self.ability.source,
+        )
+        .and_then(|holder| {
+            super::super::exile_record::entries(&self.engine.state, holder, &exiled)
+        });
         let mut after_exile = self.engine.state.clone();
         crate::state::apply_zone_change_batch_in_event(&mut after_exile, batch)
             .map_err(|_| EngineFault::ZoneChange)?;
@@ -148,13 +255,14 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedMove<'_> {
             duration: Duration::Permanent,
             program: self.ability.program,
             kind: EffectKind::Scheduled(ScheduledEffect {
-                operation: self.operation,
+                operation,
                 event_kind: self.event_kind,
                 armed_at: self.engine.state.next_event,
                 tracked,
             }),
             captured: vec![TypedValue::Object(ObjectReference::LastKnown(primary_lki))],
         }));
+        mutations.extend(record);
         Ok(mutations)
     }
 

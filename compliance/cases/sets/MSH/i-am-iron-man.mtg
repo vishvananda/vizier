@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.i-am-iron-man";
+case = "An artifact and a creature each become a 4/4 flying artifact creature and each spell draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "I Am Iron Man"];
+covers = ["205.1b", "613.4b", "702.9b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "deb16a9a-2fa9-4ad3-bb20-7c16066e3d14" as $c1 { owner = A; zone = hand; }
+  card oracle "deb16a9a-2fa9-4ad3-bb20-7c16066e3d14" as $c2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $c1 targeting $bauble;
+  A cast $c2 targeting $bear;
+  A attack [$bauble, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

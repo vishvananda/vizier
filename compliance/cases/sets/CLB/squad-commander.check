@@ -1,0 +1,15 @@
+legal;
+$cleric.zone = battlefield;
+$shock.zone = B.graveyard;
+$cleric.damage = 2;
+$m.tapped = true;
+$cleric.power = 3;
+$card.power = 4;
+$rogue.power = 3;
+$wizard.power = 2;
+$foe.power = 2;
+$created_token_4.power = 2;
+$created_token_4.toughness = 1;
+$created_token_4.colors = [white];
+$created_token_4.subtypes = ["Kor", "Warrior"];
+battlefield.objects = [$card, $cleric, $wizard, $rogue, $foe, $m, $p1, $p2, $p3, $p4, $created_token_1, $created_token_2, $created_token_3, $created_token_4];

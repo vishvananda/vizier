@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.zone_groups.entry_choice_in_group";
+case = "Splendid Reclamation asks the color of Thriving Grove as it enters with another land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-groups", "persistence:zone-groups-entry-choice-in-group"];
+covers = ["404.1", "608.2c", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "13fe5e46-77a6-45d8-ac0b-c3d740eccf86" as $spell { owner = A; zone = hand; }
+  card oracle "a8052556-8962-4130-86a8-6fb7b6a324f7" as $grove { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = 2;
+}

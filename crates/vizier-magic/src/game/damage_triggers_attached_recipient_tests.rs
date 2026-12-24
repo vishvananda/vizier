@@ -85,6 +85,7 @@ pub(crate) fn enchanted_creature_damage_captures_the_attached_recipient() {
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         vizier_core::EventSeq(1),
         &mut observed,
     )

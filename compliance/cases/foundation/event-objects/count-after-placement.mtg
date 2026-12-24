@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.event_objects.count_after_placement";
+case = "Vengeance Mission reads the seventh quest counter that it just put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["122.1", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "eae07535-487b-48ac-b99e-b4b62286254c" as $mission { owner = A; controller = A; zone = battlefield; counters = {"quest": 6}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  A choose for $mission choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

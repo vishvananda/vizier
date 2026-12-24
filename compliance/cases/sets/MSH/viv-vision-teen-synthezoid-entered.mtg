@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.viv-vision-teen-synthezoid-entered";
+case = "The power-up costs three less on the turn Viv enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Viv Vision, Teen Synthezoid"];
+covers = ["602.2b", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  card oracle "f67a599c-200a-4831-9e73-126c7435a396" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3;
+}

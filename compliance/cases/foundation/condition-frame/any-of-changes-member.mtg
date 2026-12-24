@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.condition_frame.any_of_changes_member";
+case = "Desert's Hold resolves when its other condition has become the true one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "condition-frame", "persistence:condition-frame-any-of-changes-member"];
+covers = ["603.4", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3639381-e401-409e-8f07-0a3bc736c50d" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, blue: 2, colorless: 2 };
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $field { owner = A; controller = A; zone = battlefield; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $bounce { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $buried { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $source hold targeting $host;
+  A pass priority;
+  B pass priority;
+  A cast $bounce hold targeting $field;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

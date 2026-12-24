@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CON.paleoloth";
+case = "Paleoloth returns a creature card for another creature with power 5 only when accepted, and not for itself or for a creature with power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Paleoloth"];
+covers = ["603.2", "603.6a", "603.3d", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, red: 1, colorless: 16 };
+  mana B = {};
+  card oracle "627de3d8-ad5e-4f9b-b83c-476cc98fea9b" as $card { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big2 { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $small { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $dead2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $small;
+  A cast $big;
+  A choose for $card choice 0 = $dead;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $big2;
+  A choose for $card choice 0 = $dead2;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

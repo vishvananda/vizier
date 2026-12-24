@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.hydro-channeler-blue-creature";
+case = "Spending Hydro-Channeler mana: blue-creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Hydro-Channeler"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "95630a83-3699-4340-b3e5-17e81db1b82f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $spell;
+}

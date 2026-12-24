@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entry_changes.entry_trigger";
+case = "A creature that returns as a Zombie enters as a Zombie, so a Zombie entry trigger sees it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-changes"];
+covers = ["205.1b", "603.6a", "611.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2916f041-f080-450f-ae79-dc09076d971a" as $servant { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = graveyard; }
+  card oracle "4e769107-0f32-4181-9e57-ffebc2228d3a" as $rise { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $rise targeting $bears;
+  A pass priority;
+  B pass priority;
+}

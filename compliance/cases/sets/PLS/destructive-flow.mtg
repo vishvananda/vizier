@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.PLS.destructive-flow";
+case = "Destructive Flow makes each player sacrifice a nonbasic land of their choice in their upkeep and leaves basic lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Destructive Flow"];
+covers = ["503.1a", "701.21a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f7544a96-46b3-4cdc-8b14-c7b6daecdabd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $atrop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aforest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $bmaze { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $bdesert { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = [$bdesert];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

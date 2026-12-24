@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SNC.night-clubber";
+case = "A blitzed Night Clubber shrinks only the creatures of the opponent, attacks at once and is sacrificed for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Night Clubber"];
+covers = ["702.152a", "611.2c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d2abfe1-f5f8-4ed5-915d-bfe98c6321ee" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

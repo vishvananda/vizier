@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.2X2.civic-saber";
+case = "Civic Saber gives a two-color creature two power and no toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Civic Saber"];
+covers = ["613.4c", "702.6a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "79441673-6e43-41bc-936c-958dbb9d92da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bearer;
+}

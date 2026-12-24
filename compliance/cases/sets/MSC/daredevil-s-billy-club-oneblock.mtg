@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.daredevil-s-billy-club-oneblock";
+case = "One creature cannot block the creature equipped with Daredevil's Billy Club";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Daredevil's Billy Club"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "654db13d-c7e4-4ee0-a87a-3635467f2f19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $crab;
+  A attack [$crab] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $crab];
+}

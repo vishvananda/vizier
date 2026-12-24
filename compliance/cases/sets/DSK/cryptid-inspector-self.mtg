@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.cryptid-inspector-self";
+case = "Cryptid Inspector cast face down with Illusionary Mask gets one counter when it is itself turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Cryptid Inspector"];
+covers = ["708.2", "708.8", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "c36f787e-d8d4-4bd5-9790-64766878fe46" as $card { owner = A; zone = hand; }
+  card oracle "05ac866d-0405-4d25-986a-c10fcfc097e6" as $mask { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mask ability printed 1 choosing { variable x = 3; };
+  A choose for $mask choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A cast $twiddle targeting $card;
+  A choose for $twiddle choice 0 = tap;
+  A pass priority;
+  B pass priority;
+}

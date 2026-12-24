@@ -8,6 +8,12 @@ tags = ["set:DFT", "Nesting Bot", "start-your-engines", "speed", "max-speed", "d
 covers = ["702.178", "702.179", "603.2", "700.4", "111.10"];
 
 state {
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   mana A = { white: 7, blue: 0, black: 4, red: 0, green: 0, colorless: 0 };
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
   priority { holder = A; started_with = A; passed = []; }

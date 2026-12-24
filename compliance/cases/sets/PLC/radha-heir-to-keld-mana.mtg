@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PLC.radha-heir-to-keld-mana";
+case = "Radha taps for green mana that pays for a green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Radha, Heir to Keld"];
+covers = ["605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "61d94fe7-b559-4bd4-94a7-f4ed4c853b4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+}

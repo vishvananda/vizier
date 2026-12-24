@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MOC.sandsteppe-war-riders";
+case = "Two Treasures and one Food are two differently named artifact tokens, so bolster puts two counters on a creature with the least toughness in A's combat only, and the Riders trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Sandsteppe War Riders"];
+covers = ["603.2", "701.39a", "702.19b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "461c0c37-7213-4ece-91f7-934e6a1a8d64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "498c10c9-253d-4b15-b48c-1509381b17e8" as $windfall { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; zone = hand; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $ham { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib4; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; }
+}
+
+actions {
+  A cast $ham;
+  A cast $windfall choosing { discard = $spare; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ham;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

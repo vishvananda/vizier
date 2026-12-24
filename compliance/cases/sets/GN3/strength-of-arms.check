@@ -1,0 +1,11 @@
+legal;
+$crab.power = 3;
+$crab.toughness = 8;
+$bear.power = 4;
+$bear.toughness = 4;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Human", "Soldier"];
+$created_token_1.controller = A;
+battlefield.objects = [$crab, $bear, $theirs, $bone, $sword, $created_token_1];

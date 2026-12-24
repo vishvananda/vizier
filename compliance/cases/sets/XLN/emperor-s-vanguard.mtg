@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.XLN.emperor-s-vanguard";
+case = "Emperor's Vanguard explores after it deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Emperor's Vanguard"];
+covers = ["510.3a", "603.2", "701.44a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5007425e-a626-46f7-ab7d-777af97ee724" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+}

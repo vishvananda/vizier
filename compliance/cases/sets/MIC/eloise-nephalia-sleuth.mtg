@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MIC.eloise-nephalia-sleuth";
+case = "Eloise investigates for another creature of its controller only and surveils one when the Clue token is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Eloise, Nephalia Sleuth"];
+covers = ["603.2", "701.16a", "701.25a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 3 };
+  mana B = {  };
+  card oracle "65e65eab-bc3f-4eae-8361-7f0a65fc1673" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $bolt1 targeting $bear;
+  A activate $created_token_1 ability printed 1;
+  A choose for $card choice 0 = ordered [$top];
+  A cast $bolt2 targeting $theirs;
+  A cast $murder targeting $card;
+}

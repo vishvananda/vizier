@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.gravedig-entwine";
+case = "Entwined Gravedig creates a Zombie and returns a creature card for two extra mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Gravedig"];
+covers = ["702.42a", "702.42b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c77c3618-bc12-46a8-a4ef-073e359ff3f9" as $c1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $d { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $e { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [A]; target_group 2 = [$d]; };
+}

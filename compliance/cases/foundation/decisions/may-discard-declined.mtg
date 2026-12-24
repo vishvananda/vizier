@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.decisions.may_discard_declined";
+case = "A declined Ebon Dragon discard asks the opponent nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "decisions", "persistence:decisions-may-discard-declined"];
+covers = ["603.5", "608.2d", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 5 };
+  card oracle "12e4d2bd-83e9-4120-a2e8-0645c0ed2387" as $dragon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; zone = hand; }
+}
+actions {
+  A cast $dragon;
+  A choose for $dragon choice 0 = B;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $dragon choice 0 = false;
+}

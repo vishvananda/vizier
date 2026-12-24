@@ -1,0 +1,14 @@
+legal;
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.colors = [black];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.controller = A;
+$beast.zone = A.graveyard;
+$land.zone = A.graveyard;
+$spell.zone = A.graveyard;
+A.mana[0].amount = 2;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$next.zone = A.library;
+stack.objects = [];

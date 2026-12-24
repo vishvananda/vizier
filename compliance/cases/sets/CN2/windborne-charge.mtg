@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CN2.windborne-charge";
+case = "Windborne Charge gives two creatures its caster controls +2/+2 and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Windborne Charge"];
+covers = ["702.9a", "509.1b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b3ef64ad-a57e-44d9-9797-3f479741c497" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$one, $two]; };
+  A attack [$one, $two, $idle] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w1 -> $one, $w2 -> $two];
+}

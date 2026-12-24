@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.replacements3.anger_exiles_the_damaged";
+case = "Anger of the Gods exiles the creatures of both players that its damage would kill";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "replacement-effect", "boundary:recipient-root-order"];
+covers = ["614.1a", "614.6", "702.12b", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 1 };
+  card oracle "3a7fe095-8278-4b1d-bec4-19b35bdcdd1b" as $anger { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $anger;
+}

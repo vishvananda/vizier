@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.SOM.painsmith";
+case = "An artifact spell may give a creature +2/+0 and deathtouch, so it kills a tough blocker, and a declined trigger changes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Painsmith"];
+covers = ["603.2", "603.5", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fbdbea75-7f80-4704-b2cf-920d00dc1273" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $o;
+  A choose for $card choice 0 = $att;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $m;
+  A choose for $card choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$old -> $att];
+}

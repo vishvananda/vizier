@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+A.life = 24;
+B.life = 17;
+$envoy.damage = 1;
+$bear.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$mine.zone = battlefield;
+battlefield.objects = [$mine, $envoy, $orni, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Gremlin"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;

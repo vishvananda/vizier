@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.stack_copies.copy_after_payment";
+case = "A paid trigger copies the observed spell and the copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-copy-after-payment"];
+covers = ["707.10", "707.10c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "3c067dbb-934b-4ebb-a656-8541349a4b2a" as $golem {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $golem hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  checkpoint;
+  A choose for $golem choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

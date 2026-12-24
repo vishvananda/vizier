@@ -1,0 +1,23 @@
+compliance = 5;
+id = "node.activation.printed_slate_discard_hand";
+case = "Slate of Ancestry discards the hand and draws for controlled creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "discard", "boundary:recipient-root-order"];
+covers = ["118.3", "602.2", "701.8"];
+state {
+  mana A = { colorless: 4 };
+  card oracle "a07483b4-c04f-42a4-b979-8b77c11fa8f5" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_draw { owner = A; zone = library; }
+}
+actions {
+  checkpoint;
+  A activate $source ability printed 1;
+  checkpoint;
+}

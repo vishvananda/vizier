@@ -42,6 +42,7 @@ pub fn inputs(base: &str) -> Vec<CardCompilerInput> {
         resolution_payment: None,
         resolution_object_choice: None,
         resolution_objects: Vec::new(),
+        equip: false,
     };
     let ast = AbilityAst::ActivatedEffects {
         activation,

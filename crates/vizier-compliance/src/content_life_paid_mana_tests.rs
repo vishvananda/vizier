@@ -36,7 +36,16 @@ actions {}
 
     assert_eq!(local.abilities.len(), oracle.abilities.len());
     for (local, oracle) in local.abilities.iter().zip(&oracle.abilities) {
-        assert_eq!(local.spec, oracle.spec);
+        // Effect specs are compiler-side input to the legacy lowering; node
+        // lowering carries those effects in its programs instead. Compare the
+        // remaining spell contract as well as the complete executable programs.
+        let mut local_frame = local.spec.clone();
+        let mut oracle_frame = oracle.spec.clone();
+        local_frame.effects.clear();
+        oracle_frame.effects.clear();
+        local_frame.duration = None;
+        oracle_frame.duration = None;
+        assert_eq!(local_frame, oracle_frame);
         assert_eq!(local.program, oracle.program);
         assert_eq!(local.continuous_programs, oracle.continuous_programs);
     }

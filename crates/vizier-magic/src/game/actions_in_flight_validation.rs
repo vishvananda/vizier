@@ -259,7 +259,7 @@ impl MagicEngine {
                 candidates,
                 chosen,
             } => {
-                if super::super::resolution_evaluation::learn::pending(self) {
+                if super::super::resolution_evaluation::outside_card::pending(self) {
                     super::super::resolution_evaluation::validate(self, in_flight)?;
                 } else {
                     self.validate_in_flight_component_choice(
@@ -283,9 +283,7 @@ impl MagicEngine {
     ) -> Result<(u32, u32, Vec<crate::state::ModeId>), EngineFault> {
         let expected = if let Some(question) = self.active_mana_trigger_question(in_flight)? {
             (1, 1, question.mode_ids())
-        } else if let Some(expected) =
-            crate::game::collect_evidence_cast::mode_contract(self, in_flight)
-        {
+        } else if let Some(expected) = crate::game::offered_cost::mode_contract(self, in_flight) {
             expected
         } else if let Some(expected) = super::super::mutate::mode_contract(self, in_flight) {
             expected
@@ -356,20 +354,18 @@ impl MagicEngine {
         {
             (1, 1, vec![crate::state::ModeId(1), crate::state::ModeId(2)])
         } else {
-            let Some(choice) = self
-                .ability_for_subject(in_flight.subject)
-                .and_then(|ability| ability.mode_choice.as_ref())
-            else {
+            let Some(ability) = self.ability_for_subject(in_flight.subject) else {
                 return Err(EngineFault::InvalidInFlightModes);
             };
+            let Some(choice) = ability.mode_choice.as_ref() else {
+                return Err(EngineFault::InvalidInFlightModes);
+            };
+            let (minimum, maximum) =
+                self.casting_mode_bounds(choice, in_flight.subject, in_flight.decision_player);
             (
-                u32::from(choice.minimum),
-                self.casting_mode_maximum(choice, in_flight.decision_player),
-                choice
-                    .modes
-                    .iter()
-                    .map(|mode| crate::state::ModeId(mode.ordinal))
-                    .collect::<Vec<_>>(),
+                minimum,
+                maximum,
+                self.offered_modes(in_flight.subject, ability),
             )
         };
         Ok(expected)
@@ -399,7 +395,7 @@ impl MagicEngine {
             matches!(
                 evaluation.requests.front(),
                 Some(
-                    crate::state::EvaluationRequest::Waterbend(_)
+                    crate::state::EvaluationRequest::ManaPayment(_)
                         | crate::state::EvaluationRequest::CounterPayment(_)
                 )
             )
@@ -681,6 +677,9 @@ impl MagicEngine {
             super::super::in_flight::InFlightSubject::PlayLand(_) => {
                 return super::super::land_entry_values::validate_cursor(self, in_flight);
             }
+            super::super::in_flight::InFlightSubject::ReturnEntry(_) => {
+                return super::super::linked_exile::entry::validate(self, in_flight);
+            }
             super::super::in_flight::InFlightSubject::TriggerPlacement(_) => {
                 super::super::trigger_order::validate(self, in_flight)?;
             }
@@ -792,6 +791,15 @@ impl MagicEngine {
                                     .is_some()
                                 || super::super::chosen_hand_discard::current_choice(self, object)
                                     .is_some()
+                                || matches!(&in_flight.stage,
+                                    super::super::in_flight::InFlightStage::DiscardPlacementChoice {
+                                        source: Some(source), cards,
+                                    } if super::super::chosen_hand_discard::group::current_placement(self, object)
+                                        .is_some_and(|(player, origin, offered)| {
+                                            player == in_flight.decision_player
+                                                && origin == *source
+                                                && offered == *cards
+                                        }))
                                 || super::super::any_player_sacrifice_damage::current_choice(
                                     self, object,
                                 )
@@ -890,6 +898,7 @@ impl MagicEngine {
             return super::super::morph::valid_cast_cursor(self, in_flight);
         }
         super::super::attached_restriction_ignore::valid_cursor(self, in_flight, activation)
+            || super::super::suspend::valid_cursor(self, in_flight, activation)
             || (matches!(
                 in_flight.stage,
                 super::super::in_flight::InFlightStage::Modes { .. }
@@ -902,7 +911,7 @@ impl MagicEngine {
                     activation.ability_ordinal,
                 )
                 .is_some_and(|ability| {
-                    self.activation_source_can_pay(in_flight.meta.player, activation, ability)
+                    self.begun_activation_can_pay(in_flight.meta.player, activation, ability)
                 })
     }
 
@@ -935,6 +944,9 @@ impl MagicEngine {
         self.object_in_player_region(object, ZoneKind::Hand, player)
             || super::super::commander_cast::can_cast(self, player, object)
             || super::super::delayed_free_cast::casting_player(self, in_flight.subject).is_some()
+            // An offer of a resolving instruction permits the cast itself.
+            || super::super::resolution_evaluation::draw_cast::cast_context(self, object, player)
+                .is_some()
             || super::super::cascade::is_free_cast(self, object)
             || super::super::library_top_permission::can_cast(
                 self,
@@ -945,7 +957,15 @@ impl MagicEngine {
                     super::super::in_flight::InFlightSubject::CastBack(_)
                 ),
             )
-            || super::super::exile_play_permission::allows(self, player, object)
+            || super::super::exile_play_permission::allows_face(
+                self,
+                player,
+                object,
+                matches!(
+                    in_flight.subject,
+                    super::super::in_flight::InFlightSubject::CastBack(_)
+                ),
+            )
             || super::super::graveyard_spell_permission::can_start(
                 self,
                 player,
@@ -1144,6 +1164,13 @@ impl MagicEngine {
             )?
             .ok_or(EngineFault::InvalidInFlightVariables);
         }
+        if let super::super::in_flight::InFlightStage::Variables { choices, .. } = &in_flight.stage
+            && super::super::kicker_variable::awaits(self, in_flight.subject, choices)
+        {
+            return self
+                .elected_x_range(in_flight.decision_player, in_flight.subject, choices)?
+                .ok_or(EngineFault::InvalidInFlightVariables);
+        }
         if super::super::resolution_evaluation::entry_integer_pending(self) {
             return super::super::resolution_evaluation::entry_integer_variable(self, in_flight);
         }
@@ -1201,7 +1228,8 @@ impl MagicEngine {
                     Ok,
                 )
             }
-            super::super::in_flight::InFlightSubject::SpecialAction(_)
+            super::super::in_flight::InFlightSubject::ReturnEntry(_)
+            | super::super::in_flight::InFlightSubject::SpecialAction(_)
             | super::super::in_flight::InFlightSubject::PlayLand(_)
             | super::super::in_flight::InFlightSubject::TurnUntap(_)
             | super::super::in_flight::InFlightSubject::CombatDamage
@@ -1297,7 +1325,7 @@ impl MagicEngine {
                 .get();
             (total, false)
         } else if let Some(amount) =
-            vizier_content_magic::decode_chosen_damage_division(self.pack.catalog(), ability)
+            vizier_content_magic::announced_division_total(self.pack.catalog(), ability)
         {
             let total = super::super::additional_cost::evaluate_number(&amount, choices)
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
@@ -1360,21 +1388,34 @@ impl MagicEngine {
                 Subject::Cast(object) if super::super::bestow::selected(self, object) => {
                     super::super::bestow::valid_variables(self, object, choices)
                 }
+                Subject::Cast(_)
+                    if choices.times_kicked > 0
+                        && super::super::kicker_variable::is_variable(self, subject) =>
+                {
+                    super::super::kicker_variable::valid(choices)
+                }
                 Subject::Cast(object) | Subject::CastBack(object) => {
                     self.card_definition(object).is_some_and(|definition| {
                         let back = matches!(subject, Subject::CastBack(_));
+                        // The half or face that is cast has the cost (rules
+                        // 709.3 and 715.3).
+                        let face = self.selected_spell_face(object);
                         let variable_mana_cost = if back {
                             self.pack.cast_back_has_variable_mana_cost(definition)
                         } else {
                             super::super::madness_variable::has_variable_cost(self, object)
-                                .unwrap_or_else(|| self.pack.has_variable_mana_cost(definition))
+                                .unwrap_or_else(|| {
+                                    face.is_some_and(|face| {
+                                        self.pack.face_has_variable_mana_cost(face)
+                                    })
+                                })
                         };
                         if super::super::cascade::is_free_cast(self, object) {
                             choices.variables.is_empty()
                         } else if variable_mana_cost
-                            && self.owner(object).is_some_and(|owner| {
+                            && (self.owner(object).is_some_and(|owner| {
                                 super::super::airbend::can_cast(self, object, owner)
-                            })
+                            }) || super::super::play_grant::free_subject(self, subject))
                         {
                             choices.variables.len() == 1
                                 && choices.variables.get(&crate::state::VariableId(0))
@@ -1407,12 +1448,14 @@ impl MagicEngine {
                                         .locked_cost_payment_options(cost, &choices.variables)
                                         .is_some()
                                 } else {
-                                    self.pack
-                                        .locked_mana_cost_with_variables(
-                                            definition,
-                                            &choices.variables,
-                                        )
-                                        .is_some()
+                                    face.is_some_and(|face| {
+                                        self.pack
+                                            .locked_face_cost_payment_options(
+                                                face,
+                                                &choices.variables,
+                                            )
+                                            .is_some()
+                                    })
                                 }
                         } else {
                             choices.variables.is_empty()
@@ -1450,6 +1493,7 @@ impl MagicEngine {
                 | Subject::CombatDeclaration
                 | Subject::TriggerPlacement(_)
                 | Subject::TurnBoundary
+                | Subject::ReturnEntry(_)
                 | Subject::OpeningHand => choices.variables.is_empty(),
             };
         if !variables_valid {
@@ -1515,7 +1559,8 @@ impl MagicEngine {
         } else {
             &choices.modes
         };
-        let valid = super::super::decision_modes::valid_choice(mode_choice, modes);
+        let valid = super::super::decision_modes::valid_choice(mode_choice, modes)
+            && super::super::casting_branch::elects_its_modes(self, subject, choices);
         valid.then_some(()).ok_or(EngineFault::InvalidInFlightModes)
     }
 }

@@ -2,10 +2,10 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::state::TypedValue;
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityLinkRole, DefinitionCatalog, GrantedKeyword,
-    TriggerEventKind, TriggerStep,
+    AbilityDefinition, AbilityKind, AbilityLinkRole, DefinitionCatalog, TriggerEventKind,
+    TriggerStep,
 };
-use vizier_rules::{Operation, ScheduleBoundaryKind, ScheduleStep};
+use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
 
 /// An entry-copy exception adds a triggered ability to a permanent's
 /// copiable text. Its upkeep uses the ordinary public step-trigger captures.
@@ -55,6 +55,8 @@ pub(super) fn valid(
             | TriggerStep::DeclareBlockers
             | TriggerStep::FirstMainPhase
             | TriggerStep::SecondMainPhase
+            | TriggerStep::PostcombatMainPhase
+            | TriggerStep::MainPhase
             | TriggerStep::Cleanup,
         )
         | None => return false,
@@ -87,27 +89,5 @@ pub(super) fn valid(
     else {
         return false;
     };
-    let [
-        Operation::ConstInt { value: tag, .. },
-        Operation::ConstBool { value: removed, .. },
-        ..,
-    ] = program.operations.as_slice()
-    else {
-        return false;
-    };
-    let Some(keyword) = GrantedKeyword::from_runtime_tag(*tag) else {
-        return false;
-    };
-    let kind = match caller.kind {
-        AbilityKind::Activated => vizier_rules::ProgramKind::Resolution,
-        AbilityKind::Triggered => vizier_rules::ProgramKind::TriggerResolution,
-        AbilityKind::Spell | AbilityKind::Static => return false,
-    };
-    *program
-        == vizier_content_magic::token_copy_program::program(
-            keyword.runtime_tag(),
-            *removed,
-            boundary,
-            kind,
-        )
+    vizier_content_magic::token_copy_program::decode_keyword(caller, program, boundary).is_some()
 }

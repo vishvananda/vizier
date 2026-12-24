@@ -1,0 +1,9 @@
+legal;
+$first.zone = battlefield;
+$second.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elf", "Warrior"];
+battlefield.objects = [$first, $second, $welf, $created_token_1];
+stack.objects = [];

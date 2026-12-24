@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.restoration-angel-flying-legal";
+case = "The same creature can block the ground attacker beside Restoration Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Restoration Angel"];
+covers = ["702.9b", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dfbd3afc-9905-4cff-a4f4-df08a4d0a7fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $ground] at B hold;
+  A pass priority; B pass priority;
+  B block [$bears -> $ground];
+}

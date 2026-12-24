@@ -1,0 +1,10 @@
+legal;
+$card.power = 3;
+$card.toughness = 2;
+$card.colors = [blue, black];
+$card.card_types = ["Land", "Creature"];
+$card.subtypes = ["Elemental"];
+$card.tapped = true;
+B.life = 17;
+$blocker.zone = B.graveyard;
+$bear.zone = A.graveyard;

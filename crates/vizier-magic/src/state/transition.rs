@@ -17,6 +17,7 @@ mod apply;
 
 #[path = "transition_graveyard_exile.rs"]
 mod graveyard_exile;
+pub(crate) use graveyard_exile::DyingExiles;
 
 #[path = "transition_replacement.rs"]
 mod replacement;
@@ -59,6 +60,8 @@ pub struct LibraryPlacementEvidence {
 pub enum DiscardCause {
     Effect,
     Cost,
+    /// The source card paid for a cycling activation, including typecycling.
+    Cycling,
     TurnBased,
 }
 
@@ -95,6 +98,13 @@ pub struct ZoneChangeRequest {
     pub completed_cast: bool,
     /// A native zone-move operand, never inferred from the zone or card name.
     pub graveyard_cast_grant: Option<GraveyardCastGrant>,
+    /// The object or player that an Aura enters attached to when no spell
+    /// targets it (CR 303.4f). The commit attaches the arrival.
+    pub entry_host: Option<super::TargetRef>,
+    /// The object whose record takes the card that this exile makes, when a
+    /// cost or a replacement of that object exiles (rule 607.2a). A resolving
+    /// instruction needs no mark: its commit names the source.
+    pub exiled_with: Option<ObjectId>,
 }
 
 impl ZoneChangeRequest {
@@ -127,6 +137,8 @@ impl ZoneChangeRequest {
             chosen_split_face: None,
             completed_cast: false,
             graveyard_cast_grant: None,
+            entry_host: None,
+            exiled_with: None,
         }
     }
 
@@ -225,6 +237,7 @@ impl ZoneChangeRequest {
     #[must_use]
     pub const fn retire(object: ObjectId) -> Self {
         Self {
+            exiled_with: None,
             entering_designations: Vec::new(),
             object,
             destination: ZoneDestination::Retire,
@@ -237,6 +250,7 @@ impl ZoneChangeRequest {
             chosen_split_face: None,
             completed_cast: false,
             graveyard_cast_grant: None,
+            entry_host: None,
         }
     }
 }
@@ -350,6 +364,16 @@ pub struct ZoneChangeContext<'a> {
     pub characteristic_rules: &'a CharacteristicRules,
 }
 
+/// The move of each card after the graveyard replacements. A caller that
+/// needs the source of a replacement reads it before the transition.
+pub(crate) fn replace_graveyard_requests<'a>(
+    state: &MagicState,
+    context: &ZoneChangeContext<'_>,
+    requests: &'a [ZoneChangeRequest],
+) -> Result<std::borrow::Cow<'a, [ZoneChangeRequest]>, ZoneChangeError> {
+    graveyard_exile::replace_requests(state, context, requests)
+}
+
 /// Builds a simultaneous zone-change batch from one pre-transition state.
 ///
 /// # Errors
@@ -416,6 +440,9 @@ fn build_transition(
                 ) && card_like.copy.is_some();
                 if copy.is_some() || !intrinsic_spell_copy {
                     card_like.copy.clone_from(copy);
+                } else if let Some(current) = card_like.copy.as_mut() {
+                    // Later copy effects end with the permanent (CR 400.7).
+                    **current = current.oldest();
                 }
                 if let Some(selected) = face {
                     let definition =
@@ -506,7 +533,10 @@ fn build_transition(
                 role: role.as_ref().clone(),
                 keyword_counter_stamps: super::keyword_counter_stamps::initial(counters, timestamp),
                 counters: counters.clone(),
-                designations: request.entering_designations.clone(),
+                designations: super::perpetual::carried(
+                    &old.designations,
+                    request.entering_designations.clone(),
+                ),
                 provenance: super::ObjectProvenance {
                     created_by: event,
                     prior_object: Some(request.object),
@@ -573,7 +603,7 @@ pub(crate) fn capture_object_information(
         object: object.clone(),
         effective_owner,
         characteristics: observed_characteristics(state, catalog, rules, object)?,
-        relations: relation_snapshots(state, object.id),
+        relations: last_known_relations(state, object.id),
         visibility: capture_visibility_scope(state, object, effective_owner)?,
     })
 }
@@ -748,6 +778,29 @@ pub(crate) fn relation_snapshots(state: &MagicState, object: ObjectId) -> Vec<Re
         kind: super::RelationKind::CombatBandmate,
         from: RelationEndpoint::Object(object),
         to: RelationEndpoint::Object(bandmate),
+    }));
+    snapshots
+}
+
+/// The relations that last known information keeps: those of the object now,
+/// and the player that it was attacking.
+pub(super) fn last_known_relations(state: &MagicState, object: ObjectId) -> Vec<RelationSnapshot> {
+    let mut snapshots = relation_snapshots(state, object);
+    let attacked = state
+        .objects()
+        .get(object)
+        .and_then(|found| state.instances.get(found.game))
+        .into_iter()
+        .flat_map(|game| game.flows.iter())
+        .filter_map(|(_, flow)| flow.combat.as_ref())
+        .flat_map(|combat| combat.attackers.iter())
+        .filter(|assignment| assignment.attacker == object)
+        .map(|assignment| assignment.defending_player)
+        .collect::<BTreeSet<_>>();
+    snapshots.extend(attacked.into_iter().map(|player| RelationSnapshot {
+        kind: super::RelationKind::CombatAttacking,
+        from: RelationEndpoint::Object(object),
+        to: RelationEndpoint::Player(player),
     }));
     snapshots
 }

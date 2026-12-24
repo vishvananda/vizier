@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSH.avengers-assemble-each";
+case = "A Hero with flash that enters on the turn of B draws a card at the end step of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Avengers Assemble!"];
+covers = ["603.4", "513.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3477e1cc-46af-46f4-9ea2-bdf0bf1f880e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ad8963b-8091-4787-9147-20a1fe7bf0fb" as $wasp { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B pass priority;
+  A cast $wasp;
+  A choose for $wasp choice 0 = [];
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

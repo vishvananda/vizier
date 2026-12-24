@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.M20.knight-of-the-ebon-legion-three";
+case = "The pumped Knight kills a 1/6 blocker with deathtouch, and a loss of three life gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Knight of the Ebon Legion"];
+covers = ["702.2b", "704.5h", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3b4eaa50-dff6-4825-97da-42b2f5554218" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+  A pass priority;
+  B pass priority;
+}

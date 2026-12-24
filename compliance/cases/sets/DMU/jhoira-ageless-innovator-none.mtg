@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.jhoira-ageless-innovator-none";
+case = "With two counters and only an artifact card of mana value three in hand nothing is put onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Jhoira, Ageless Innovator"];
+covers = ["608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "83b9a734-ee92-44c8-bf47-ca69b6d6405e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $con { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

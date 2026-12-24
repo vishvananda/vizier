@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.rampage-of-the-valkyries-death";
+case = "When the Angel token of Rampage of the Valkyries dies, the opponent sacrifices a creature of their choice and the controller does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Rampage of the Valkyries"];
+covers = ["603.6c", "700.4", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "49039519-62db-4605-b600-cef6f34c893f" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $murder targeting $created_token_1;
+  B choose for $card choice 0 = [$theirs];
+}

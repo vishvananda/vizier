@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.leech-collector-two";
+case = "The first life gain of the turn prepares Leech Collector and Bloodletting takes two life from the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Leech Collector // Bloodletting"];
+covers = ["603.2", "722.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1 };
+  mana B = {};
+  card oracle "84bb960c-c34e-4979-8c0f-893c85cee27d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g1 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g2 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $g1;
+  A cast prepared $card;
+  A cast $g2;
+}

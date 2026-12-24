@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.life_amount.scaled";
+case = "Transcendence restores twice the life lost even after damage reduces the total below zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-amount", "persistence:life-amount-scaled"];
+covers = ["119.3", "603.2", "603.3", "120.3a", "704.5a", "101.2"];
+
+state {
+  player A { life = 1; }
+  card oracle "f9279f8f-3d19-4f5b-b194-cb8c65313b7e" as $source { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $spell hold targeting A;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.M20.thought-distortion";
+case = "Counterspell does not counter Thought Distortion, which exiles only the noncreature, nonland cards of the opponent's hand and graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Thought Distortion"];
+covers = ["101.2", "608.2c", "701.16a", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = { blue: 2 };
+  card oracle "5f089ac6-9e92-4ec2-bf46-a0b08d1e2979" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $ownhand { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $owngrave { owner = A; zone = graveyard; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $hbolt { owner = B; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $hsword { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hbear { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $hthopter { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $hland { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $gsorc { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gland { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority;
+  B cast $counter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

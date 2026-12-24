@@ -5,8 +5,15 @@
   "collector_numbers": [
     "215"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.CMD.numot-the-devastator",
+    "set.CMD.numot-the-devastator-decline",
+    "set.CMD.numot-the-devastator-fault"
+  ]
 }

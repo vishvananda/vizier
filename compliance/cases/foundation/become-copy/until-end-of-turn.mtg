@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.become_copy.until_end_of_turn";
+case = "Mirage Mirror attacks as a Hill Giant and is an artifact again, with its counter, next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy", "persistence:become-copy-until-end-of-turn"];
+covers = ["122.1", "302.6", "514.2", "611.2a", "613.2a", "707.2", "707.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mirror { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A activate $mirror ability printed 1 targeting $giant;
+  checkpoint;
+  A attack [$mirror] at B;
+  B attack [$giant] at A;
+}

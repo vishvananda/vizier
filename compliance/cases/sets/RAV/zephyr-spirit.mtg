@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.zephyr-spirit";
+case = "Zephyr Spirit returns to hand when it blocks, and the blocked attacker deals no damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Zephyr Spirit"];
+covers = ["509.1h", "603.2", "509.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff640343-6980-4668-a41f-0f01b0bbc0f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bears] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bears];
+}

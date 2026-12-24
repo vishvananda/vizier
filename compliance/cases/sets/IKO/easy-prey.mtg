@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.easy-prey";
+case = "Easy Prey destroys a creature with mana value two, and a second copy cycles for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Easy Prey"];
+covers = ["701.8a", "202.3", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b783246a-e00b-4cdf-9111-fe0afb896a8e" as $card { owner = A; zone = hand; }
+  card oracle "b783246a-e00b-4cdf-9111-fe0afb896a8e" as $cycler { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $card targeting $two;
+  A activate $cycler ability printed 2;
+}

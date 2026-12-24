@@ -1,6 +1,6 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{EffectSpec, PermanentType, ResolutionSacrificeOutcome, TargetSpecPredicate};
+    use crate::{PermanentType, ResolutionSacrificeOutcome, TargetSpecPredicate};
 
     const CLAUSE: &str = "When this creature enters, you may sacrifice an artifact. If you do, this creature deals 4 damage divided as you choose among any number of targets.";
 
@@ -24,10 +24,11 @@ pub(crate) mod tests {
         assert_eq!(sacrifice.minimum, 0);
         assert_eq!(sacrifice.effect_on, ResolutionSacrificeOutcome::Sacrificed);
         assert_eq!(ability.spec.targets.len(), 1);
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::DividedDamage { .. }]
-        ));
+        assert!(ability.spec.effects.is_empty());
+        assert_eq!(
+            vizier_content_magic::chosen_damage_division(&ability.program),
+            Some((1, crate::NumberExpr::Constant(4)))
+        );
 
         assert_eq!(
             ability.program.kind,
@@ -49,11 +50,9 @@ pub(crate) mod tests {
             .replace("Kuldotha Flamefiend", "Generic Flame Elemental")
             .replace("deals 4 damage", "deals 2 damage");
         let compiled = crate::compile_oracle_fixture(&sibling, &ruleset).expect("generic sibling");
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::DividedDamage {
-                amount: crate::NumberExpr::Constant(2)
-            }]
-        ));
+        assert_eq!(
+            vizier_content_magic::chosen_damage_division(&compiled.abilities[0].program),
+            Some((1, crate::NumberExpr::Constant(2)))
+        );
     }
 }

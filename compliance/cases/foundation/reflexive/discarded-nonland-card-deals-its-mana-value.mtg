@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.reflexive.discarded_nonland_card_deals_its_mana_value";
+case = "A discarded nonland card causes a reflexive trigger that reads its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "reflexive-trigger", "persistence:reflexive-discarded-nonland-card-deals-its-mana-value"];
+covers = ["603.12", "603.3d", "608.2h", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "921e7f6b-bf49-46f1-9fdd-b0e5fde5a5a1" as $encore { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A cast $encore hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $encore choice 0 = $giant;
+  A choose for $encore choice 0 = $wurm;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

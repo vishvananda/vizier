@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AKH.samut-voice-of-dissent-own-haste";
+case = "A creature that the Samut controller cast this turn has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Samut, Voice of Dissent"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "b1eee275-5106-4c8d-a497-d7945ad81d74" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear;
+  B attack [$bear] at A;
+}

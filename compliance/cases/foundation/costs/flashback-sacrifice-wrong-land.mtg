@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.costs.flashback_sacrifice_wrong_land";
+case = "An Island does not pay a flashback cost that asks for a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "costs", "flashback"];
+covers = ["118.3", "702.34a"];
+
+state {
+  card oracle "e48891e3-30a2-4fc8-a858-cec33c6e4ab5" as $spell { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting B choosing { sacrifice = $land; };
+}

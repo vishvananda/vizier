@@ -34,6 +34,10 @@ pub(super) fn encode(value: &DurationKind) -> private::EvaluationDuration {
             Kind::UntilNextTurn
         }
         DurationKind::Permanent => Kind::Permanent,
+        DurationKind::DuringNextTurn { capture } => {
+            result.capture = u32::from(*capture);
+            Kind::DuringNextTurn
+        }
     } as i32;
     result
 }
@@ -41,13 +45,17 @@ pub(super) fn encode(value: &DurationKind) -> private::EvaluationDuration {
 pub(super) fn decode(value: private::EvaluationDuration) -> Result<DurationKind, WireError> {
     use private::evaluation_duration::Kind;
     let kind = Kind::try_from(value.kind).map_err(|_| invalid())?;
-    if (kind != Kind::WhileConditions && !value.conditions.is_empty())
+    if (kind != Kind::DuringNextTurn && value.capture != 0)
+        || (kind != Kind::WhileConditions && !value.conditions.is_empty())
         || (!matches!(kind, Kind::UntilNextStep | Kind::UntilNextTurn)
             && (value.player != 0 || value.step != 0))
     {
         return Err(invalid());
     }
     Ok(match kind {
+        Kind::DuringNextTurn => DurationKind::DuringNextTurn {
+            capture: u16::try_from(value.capture).map_err(|_| invalid())?,
+        },
         Kind::UntilEndOfTurn => DurationKind::UntilEndOfTurn,
         Kind::UntilEndOfCombat => DurationKind::UntilEndOfCombat,
         Kind::WhileSource => DurationKind::WhileSource,
@@ -97,7 +105,12 @@ mod tests {
     #[test]
     fn next_cleanup_preserves_upkeep_tag_and_refuses_unknown_deadline() {
         let player = DurationPlayer::EffectController;
-        for (step, tag) in [(DurationStep::Upkeep, 1), (DurationStep::Cleanup, 2)] {
+        for (step, tag) in [
+            (DurationStep::Upkeep, 1),
+            (DurationStep::Cleanup, 2),
+            (DurationStep::End, 3),
+            (DurationStep::UpkeepEnd, 4),
+        ] {
             let original = DurationKind::UntilNextStep { player, step };
             let wire = encode(&original);
             assert_eq!(wire.step, tag);
@@ -107,7 +120,7 @@ mod tests {
             player,
             step: DurationStep::Cleanup,
         });
-        for tag in [0, 3, 258] {
+        for tag in [0, 5, 258] {
             malformed.step = tag;
             assert!(decode(malformed.clone()).is_err());
         }

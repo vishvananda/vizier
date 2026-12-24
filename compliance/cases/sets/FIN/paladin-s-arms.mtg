@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FIN.paladin-s-arms";
+case = "Paladin's Arms gives plus two plus one, the Knight type and a ward that counters an unpaid Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Paladin's Arms"];
+covers = ["702.182a", "702.6a", "702.21a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "22076484-e9d5-4f33-8cf3-b9b427436b05" as $first { owner = A; zone = hand; }
+  card oracle "22076484-e9d5-4f33-8cf3-b9b427436b05" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A activate $second ability printed 3 targeting $bearer;
+  A pass priority;
+  B cast $shock targeting $bearer hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

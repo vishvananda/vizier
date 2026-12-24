@@ -5,8 +5,16 @@
   "collector_numbers": [
     "209"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.incubate_entry",
+    "foundation.modifier_and_tap.reach_block"
+  ],
+  "set_cases": [
+    "set.MOM.tangled-skyline",
+    "set.MOM.tangled-skyline-nonphyrexian",
+    "set.MOM.tangled-skyline-own",
+    "set.MOM.tangled-skyline-own-noblock"
+  ]
 }

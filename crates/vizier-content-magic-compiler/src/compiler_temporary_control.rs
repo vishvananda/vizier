@@ -1,39 +1,9 @@
 //! Temporary targeted control, untapping and haste, using the shared effects.
 
 use crate::{
-    AbilityAst, AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec,
-    GrantedKeyword, PermanentType, TargetSpecPredicate,
+    AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec, GrantedKeyword,
 };
 use vizier_rules::{ActionKind, Capability, Operation, Program, Register, ValueType};
-
-pub(super) fn untap_haste_spell(tail: Vec<EffectSpec>) -> (AbilityAst, &'static str, &'static str) {
-    let mut effects = vec![
-        EffectSpec::SetController {
-            recipient: EffectRecipient::Target,
-            controller: EffectPlayer::AbilityController,
-        },
-        EffectSpec::SetTapped {
-            tapped: false,
-            recipient: EffectRecipient::Target,
-        },
-        EffectSpec::GrantKeyword {
-            keyword: GrantedKeyword::Haste,
-            recipient: EffectRecipient::Target,
-        },
-    ];
-    effects.extend(tail);
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(
-                TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-            )],
-            effects,
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.temporary_control_untap_haste",
-        "continuous.temporary_control_untap_haste",
-    )
-}
 
 fn parts(spec: &AbilitySpec) -> Option<(AbilitySpec, &[EffectSpec])> {
     let [

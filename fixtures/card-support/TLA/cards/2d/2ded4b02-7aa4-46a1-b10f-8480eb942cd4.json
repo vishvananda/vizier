@@ -6,7 +6,15 @@
     "121"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.tundra-tank",
+    "set.TLA.tundra-tank-fire",
+    "set.TLA.tundra-tank-own",
+    "set.TLA.tundra-tank-theirs"
+  ]
 }

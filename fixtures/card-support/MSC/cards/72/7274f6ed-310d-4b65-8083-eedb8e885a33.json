@@ -5,8 +5,16 @@
   "collector_numbers": [
     "538"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.MSC.madame-hydra-reanimated",
+    "set.MSC.madame-hydra-reanimated-attack",
+    "set.MSC.madame-hydra-reanimated-no-blocker",
+    "set.MSC.madame-hydra-reanimated-one-blocker"
+  ]
 }

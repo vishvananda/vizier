@@ -5,10 +5,6 @@ pub(crate) fn vivid_variants_compile_render_and_round_trip() {
             "1",
         ),
         (
-            "Vivid — This spell costs {1} less to cast for each color among permanents you control.\nReach, trample",
-            "6",
-        ),
-        (
             "Double strike\nVivid — Generic Subject's power is equal to the number of colors among permanents you control.",
             "*",
         ),

@@ -8,7 +8,10 @@ tags = ["set:10E", "Mantis Engine", "activated-ability", "flying", "first-strike
 covers = ["509.1b", "602.2b", "608.2c", "611.2a", "702.7a", "702.9b"];
 
 state {
-  mana B = { colorless: 4 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
   card "Mantis Engine" as $engine { owner = B; controller = B; zone = battlefield; }
   card "Scion of Ugin" as $attacker { counters = {"-1/-1": 1};
     owner = A; controller = A; zone = battlefield;

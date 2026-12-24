@@ -5,8 +5,18 @@
   "collector_numbers": [
     "217"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.resolution_sacrifice.blood_token_paid",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MMQ.territorial-dispute",
+    "set.MMQ.territorial-dispute-decline",
+    "set.MMQ.territorial-dispute-opponent",
+    "set.MMQ.territorial-dispute-opponent-free",
+    "set.MMQ.territorial-dispute-own",
+    "set.MMQ.territorial-dispute-own-free"
+  ]
 }

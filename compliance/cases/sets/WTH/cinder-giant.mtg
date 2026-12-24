@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WTH.cinder-giant";
+case = "Cinder Giant deals two damage to each other creature of its controller and none to itself or to the opponent's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Cinder Giant"];
+covers = ["503.1a", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a8306ae-3162-4105-95f4-dacd10c7c051" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

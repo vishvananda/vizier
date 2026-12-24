@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.emissary-escort";
+case = "The bonus ignores Emissary Escort itself and opposing artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Emissary Escort"];
+covers = ["613.4c", "611.3a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "7d8b53f4-bdb5-4ba1-b6c0-f4846d8d3565" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

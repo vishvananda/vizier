@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AER.renegade-rallier";
+case = "Revolt ignores the death of a creature of the opponent and returns a mana value 2 card only after an own permanent left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Renegade Rallier"];
+covers = ["603.4", "400.7", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "6fa07b6c-f01a-4416-b0fc-986b0fc4e412" as $r1 { owner = A; zone = hand; }
+  card oracle "6fa07b6c-f01a-4416-b0fc-986b0fc4e412" as $r2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $theirs;
+  A cast $r1;
+  A cast $s2 targeting $own;
+  A cast $r2;
+  A choose for $r2 choice 0 = $dead;
+  A pass priority; B pass priority;
+}

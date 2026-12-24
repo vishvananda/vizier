@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.dramatic-finale-flying";
+case = "The Inkling token has flying and so can block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Dramatic Finale"];
+covers = ["702.9b", "509.1b", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e0155236-13c5-4e01-b4de-b8fa4af846d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting $one;
+  B attack [$hawk] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $hawk];
+}

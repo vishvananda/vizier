@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.wei-night-raiders";
+case = "Wei Night Raiders deals damage to the opponent and that player discards the card of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Wei Night Raiders"];
+covers = ["510.1b", "603.2", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d24ee48a-86a9-4a72-9311-79b6ea3f41f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  B choose for $card choice 0 = $h2;
+}

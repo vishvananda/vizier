@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.10E.stampeding-wildebeests";
+case = "The upkeep trigger returns a green creature of the controller to its owner and the creature tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Stampeding Wildebeests"];
+covers = ["603.2", "608.2d", "400.3", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c270c770-91ed-4540-b281-c4b60b943b34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $borrowed;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$wall: 1, B: 4];
+}

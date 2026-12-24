@@ -127,10 +127,7 @@ pub(super) fn resume(
     };
     let suspended = engine.in_flight.take().expect("validated trigger order");
     let outcome = engine.commit(meta, RulesSource::Rule(RuleTag(603)), vec![event]);
-    if matches!(
-        outcome,
-        MagicOutcome::Committed(_) | MagicOutcome::WorkYield(_)
-    ) {
+    if outcome.accepted_boundary() {
         if let Some(next) = engine.in_flight.as_mut() {
             next.meta.actor = suspended.meta.actor;
             next.meta.player = suspended.meta.player;

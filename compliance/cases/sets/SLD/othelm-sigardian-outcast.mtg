@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.othelm-sigardian-outcast";
+case = "Othelm returns the creature that died this turn, tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Othelm, Sigardian Outcast"];
+covers = ["602.2b", "601.2c", "400.7", "702.124a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4ee401bf-dc86-41a9-84f9-57aa0a314d08" as $oth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $died { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $stale { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $died;
+  A activate $oth ability printed 1 targeting $died;
+}

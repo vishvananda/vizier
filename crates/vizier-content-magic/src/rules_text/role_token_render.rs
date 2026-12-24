@@ -225,10 +225,19 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         | Event::DayNightChanged
         | Event::EvidenceCollected
         | Event::LastCounterRemoved(_)
+        | Event::CounterRemoved(_)
+        | Event::CountersRemoved(_)
+        | Event::CountersPlaced(_)
+        | Event::CounterPlaced(_)
         | Event::MiracleRevealed
         | Event::RoomFullyUnlocked
         | Event::RoomDoorUnlocked
+        | Event::BecomesMonstrous
         | Event::TurnsFaceUp
+        | Event::Transforms
+        | Event::PhasesIn
+        | Event::PhasesOut
+        | Event::Mutates
         | Event::SpellCast
         | Event::AbilityActivated
         | Event::Damage
@@ -254,6 +263,7 @@ fn trigger_prefix(trigger: &crate::TriggerDefinition) -> Result<&'static str, Ru
         | Event::SpellCopied
         | Event::LifeGain
         | Event::SagaChapter(_)
-        | Event::DungeonRoomEntered(_) => Err(invalid()),
+        | Event::DungeonRoomEntered(_)
+        | Event::PlayerAction(_) => Err(invalid()),
     }
 }

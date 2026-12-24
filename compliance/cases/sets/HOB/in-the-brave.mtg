@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOB.in-the-brave";
+case = "With two artifacts Oin gives an enduring story, attacks at once for two, and keeps the bonus after an artifact is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Óin the Brave"];
+covers = ["702.10b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a25ba5cc-6ff8-4215-b70d-7e86e15e3c1a" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B cast $smelt targeting $jar hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

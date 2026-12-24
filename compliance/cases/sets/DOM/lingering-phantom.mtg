@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DOM.lingering-phantom";
+case = "From the graveyard a declined artifact spell leaves the Phantom there and a paid one returns it to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Lingering Phantom"];
+covers = ["603.2", "603.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "76164af1-275e-4d68-9df5-9801768512ef" as $card { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+  A cast $jar;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $memnite;
+  A pass priority; B pass priority;
+}

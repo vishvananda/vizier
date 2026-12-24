@@ -18,6 +18,7 @@ pub(super) fn target(
             value: match comparison.value {
                 crate::TargetSpecNumericValue::ManaValue => TargetNumericValue::ManaValue,
                 crate::TargetSpecNumericValue::Power => TargetNumericValue::Power,
+                crate::TargetSpecNumericValue::Toughness => TargetNumericValue::Toughness,
                 crate::TargetSpecNumericValue::Counter(kind) => TargetNumericValue::Counter(kind),
             },
             comparison: match comparison.comparison {

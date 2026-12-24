@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.C16.burgeoning";
+case = "Burgeoning does nothing for its controller's land and puts a land from hand onto the battlefield when an opponent plays one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Burgeoning"];
+covers = ["305.1", "603.2", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "88cf4c1a-5863-45fc-b76d-7ad33b175b2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $extra { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b0; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; }
+}
+
+actions {
+  A play $mine;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $land;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $extra;
+}

@@ -6,8 +6,16 @@
     "23",
     "366"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.TLA.hakoda-selfless-commander",
+    "set.TLA.hakoda-selfless-commander-ally",
+    "set.TLA.hakoda-selfless-commander-nonally",
+    "set.TLA.hakoda-selfless-commander-sacrifice"
+  ]
 }

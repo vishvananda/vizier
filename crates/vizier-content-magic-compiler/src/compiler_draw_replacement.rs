@@ -10,45 +10,6 @@ use crate::{
     ReplacementEffectSpec,
 };
 
-pub(crate) fn outside_game_draw(
-    activation: crate::ActivationSpec,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::ReplacementEffect(
-                ReplacementEffectSpec::OutsideGameCardDraw {
-                    recipient: EffectRecipient::AbilityController,
-                },
-            )],
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.create_outside_game_draw_replacement",
-        "replacement.outside_game_card_draw",
-    )
-}
-
-pub(crate) fn library_selection_draw(
-    activation: crate::ActivationSpec,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::ReplacementEffect(
-                ReplacementEffectSpec::LibrarySelectionDraw {
-                    count: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::AbilityController,
-                },
-            )],
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.create_library_selection_draw_replacement",
-        "replacement.library_selection_draw",
-    )
-}
-
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if matches!(
         effect,
@@ -137,27 +98,19 @@ fn library_selection_draw_replacement() -> Program {
 
 #[cfg(test)]
 mod tests {
-    use crate::{AbilityAst, EffectSpec, NumberExpr, NumberVariable, ReplacementEffectSpec};
 
     #[test]
     fn next_draw_library_selection_compiles_without_card_identity() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000182","name":"Generic Selection Lamp","layout":"normal","mana_cost":"{10}","type_line":"Artifact","oracle_text":"{X}, {T}: The next time you would draw a card this turn, instead look at the top X cards of your library, put all but one of them on the bottom of your library in a random order, then draw a card. X can't be 0."}"#;
-        let compiled =
-            crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-                .expect("library-selection replacement");
-        let [ability] = compiled.abilities.as_slice() else {
+        let source: crate::CardSource = serde_json::from_str(source).unwrap();
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, artifact) =
+            compiler.compile_with_path(&source, &crate::default_ruleset().expect("ruleset"));
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{artifact:?}");
+        let artifact = artifact.expect("library-selection replacement");
+        let [ability] = artifact.abilities.as_slice() else {
             panic!("one ability");
         };
-        assert!(matches!(ability.ast, AbilityAst::ActivatedEffects { .. }));
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::ReplacementEffect(
-                ReplacementEffectSpec::LibrarySelectionDraw {
-                    count: NumberExpr::Variable(NumberVariable::ChosenX),
-                    ..
-                }
-            )]
-        ));
         assert!(matches!(
             vizier_content_magic::decode_created_replacement(&ability.program),
             Some(vizier_content_magic::CreatedReplacement::LibrarySelectionDraw { .. })
@@ -182,12 +135,6 @@ mod tests {
         let [ability] = compiled.abilities.as_slice() else {
             panic!("one ability");
         };
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::ReplacementEffect(
-                ReplacementEffectSpec::OutsideGameCardDraw { .. }
-            )]
-        ));
         assert!(matches!(
             vizier_content_magic::decode_created_replacement(&ability.program),
             Some(vizier_content_magic::CreatedReplacement::OutsideGameCardDraw)

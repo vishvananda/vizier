@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JMP.scuttlemutt-color";
+case = "Scuttlemutt makes a green creature blue and black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Scuttlemutt"];
+covers = ["602.2b", "105.3", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "564c785b-c2fb-4857-a5bf-a14ae2cf6c93" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $azusa;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = false;
+}

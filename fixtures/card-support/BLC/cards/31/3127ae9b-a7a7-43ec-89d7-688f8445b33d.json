@@ -5,8 +5,16 @@
   "collector_numbers": [
     "219"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.ECC.garruk-s-uprising",
+    "set.ECC.garruk-s-uprising-small",
+    "set.ECC.garruk-s-uprising-theirs",
+    "set.ECC.garruk-s-uprising-theirs-blocked"
+  ]
 }

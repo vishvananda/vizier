@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONS.doom-cannon";
+case = "Doom Cannon chooses Elf and sacrifices an Elf to deal three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Doom Cannon"];
+covers = ["614.12", "602.2b", "701.21a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9 };
+  mana B = {};
+  card oracle "c761af28-d7d8-46d3-9bc7-1e44fdf6d0a0" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A activate $card ability printed 2 targeting B choosing { sacrifice = $elf; };
+}

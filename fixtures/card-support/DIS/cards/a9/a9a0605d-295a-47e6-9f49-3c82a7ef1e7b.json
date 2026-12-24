@@ -5,8 +5,14 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.resolution_color.single"
+  ],
+  "set_cases": [
+    "set.DIS.govern-the-guildless",
+    "set.DIS.govern-the-guildless-colors"
+  ]
 }

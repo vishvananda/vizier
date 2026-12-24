@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.get-lost";
+case = "Get Lost destroys a creature, an enchantment and a planeswalker, and each time their controller creates two Maps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Get Lost"];
+covers = ["701.8a", "111.10", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {};
+  card oracle "522dd417-364b-44ab-8ca9-fb55db5f26a6" as $card { owner = A; zone = hand; }
+  card oracle "522dd417-364b-44ab-8ca9-fb55db5f26a6" as $card2 { owner = A; zone = hand; }
+  card oracle "522dd417-364b-44ab-8ca9-fb55db5f26a6" as $card3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $card2 targeting $anthem;
+  A cast $card3 targeting $jace;
+}

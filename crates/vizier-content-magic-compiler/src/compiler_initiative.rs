@@ -25,26 +25,39 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     Some(program)
 }
 
+/// Adds the programs that a catalog with the initiative needs from the rules.
 pub(crate) fn link_rules(
-    mut catalog: vizier_content_magic::DefinitionCatalog,
-) -> vizier_content_magic::DefinitionCatalog {
-    if catalog.programs.iter().any(|program| {
+    catalog: &mut vizier_content_magic::CatalogAssembler,
+) -> Result<(), vizier_content_magic::CatalogError> {
+    if catalog.programs().iter().any(|program| {
         program
             .required_capabilities
             .contains(&Capability::CoreAction(
                 ActionKind::TakeExclusiveDesignation,
             ))
     }) {
-        for program in [
-            vizier_content_magic::initiative_program::take(),
-            vizier_content_magic::initiative_program::venture(),
+        for (owner, program) in [
+            (
+                "rules:initiative:take",
+                vizier_content_magic::initiative_program::take(),
+            ),
+            (
+                "rules:initiative:venture",
+                vizier_content_magic::initiative_program::venture(),
+            ),
         ] {
-            if !catalog.programs.iter().any(|existing| existing == &program) {
-                catalog.programs.push(program);
+            if !catalog
+                .programs()
+                .iter()
+                .any(|existing| existing == &program)
+            {
+                catalog.begin_owner(owner);
+                catalog.next_program_id()?;
+                catalog.push_program(program);
             }
         }
     }
-    catalog
+    Ok(())
 }
 
 #[cfg(test)]

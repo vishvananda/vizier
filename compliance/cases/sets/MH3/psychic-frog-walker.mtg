@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.psychic-frog-walker";
+case = "The Frog deals combat damage to a planeswalker and its controller draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Psychic Frog"];
+covers = ["510.2", "120.3c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "e157ad1e-be35-47f3-92db-01799f8fb6a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a1; }
+}
+
+actions {
+  A attack [$card] at $pw;
+}

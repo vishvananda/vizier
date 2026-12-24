@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.glaring-fleshraker-spawn";
+case = "The sacrificed Spawn token alone pays for the equip ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Glaring Fleshraker"];
+covers = ["111.3", "605.3b", "701.21a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "0ffce5e0-6b1d-4d1a-9318-1a1a219df532" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sword;
+  A activate $created_token_1 ability printed 1;
+  A activate $sword ability printed 2 targeting $card;
+}

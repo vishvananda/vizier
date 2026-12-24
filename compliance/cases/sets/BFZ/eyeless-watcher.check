@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.colors = [];
+$card.power = 1;
+$card.toughness = 1;
+$wall.zone = battlefield;
+battlefield.objects = [$card, $wall, $created_token_1];
+$created_token_1.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Eldrazi", "Scion"];
+stack.objects = [];

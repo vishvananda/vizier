@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.flare-of-denial";
+case = "Flare of Denial counters a spell for the sacrifice of a blue creature and no mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Flare of Denial"];
+covers = ["118.9", "701.6a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "437cfd16-94bc-43ba-afd8-e9e9d028a4ca" as $card { owner = A; zone = hand; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell choosing { mode_group 1 = [mode 2]; sacrifice = $crow; };
+}

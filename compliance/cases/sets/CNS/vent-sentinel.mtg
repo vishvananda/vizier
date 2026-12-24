@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CNS.vent-sentinel";
+case = "Two Vent Sentinels deal damage to a player and to a planeswalker equal to the number of creatures with defender of their controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Vent Sentinel"];
+covers = ["602.2b", "120.3a", "120.3c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "38013607-dd80-4eb9-b0b6-f07e6023c0d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38013607-dd80-4eb9-b0b6-f07e6023c0d0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wood { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  A activate $second ability printed 2 targeting $jace;
+}

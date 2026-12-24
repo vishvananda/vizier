@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M19.elvish-clancaller";
+case = "Elvish Clancaller pumps its controller's other Elves and fetches another Elvish Clancaller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Elvish Clancaller"];
+covers = ["613.4c", "602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a8f5440e-5d4b-420a-8cfd-27a3c72be0d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lbear; card oracle "a8f5440e-5d4b-420a-8cfd-27a3c72be0d2" as $copy; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $copy;
+}

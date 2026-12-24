@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.NEO.touch-the-spirit-realm";
+case = "Its enters exile takes an artifact or a creature until it leaves, and its channel exiles an artifact or a creature until the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Touch the Spirit Realm"];
+covers = ["603.6c", "610.3", "603.7", "702.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, colorless: 7 };
+  mana B = {};
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $t1 { owner = A; zone = hand; }
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $t2 { owner = A; zone = hand; }
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $c1 { owner = A; zone = hand; }
+  card oracle "52f0dcbd-ccf3-4525-8e55-2d38b4991834" as $c2 { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $t1;
+  A choose for $t1 choice 0 = $bauble;
+  A pass priority; B pass priority;
+  A cast $t2;
+  A choose for $t2 choice 0 = $bear;
+  A pass priority; B pass priority;
+  A cast $dis targeting $t1;
+  A activate $c1 ability printed 2 targeting $sword;
+  A activate $c2 ability printed 2 targeting $ogre;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $c1 choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

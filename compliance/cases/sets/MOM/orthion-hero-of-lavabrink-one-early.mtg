@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.orthion-hero-of-lavabrink-one-early";
+case = "Orthion's one hasty copy tokens attack and are still there before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Orthion, Hero of Lavabrink"];
+covers = ["602.2b", "603.7a", "702.10b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "31895957-5fa8-46dc-a76e-37bbdc6072ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+}
+
+actions {
+  A play $mountain;
+  A activate $card ability printed 1 targeting $bears;
+  A attack [$created_token_1] at B;
+}

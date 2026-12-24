@@ -208,8 +208,14 @@ pub(in crate::state) fn apply_transition(
 }
 
 fn update_designations(state: &mut MagicState, transition: &ZoneTransition) {
-    for (_, component) in Arc::make_mut(&mut state.components).iter_mut() {
-        update_designation_set(&mut component.designations, transition);
+    if state
+        .components
+        .iter()
+        .any(|(_, component)| !component.designations.is_empty())
+    {
+        for (_, component) in Arc::make_mut(&mut state.components).iter_mut() {
+            update_designation_set(&mut component.designations, transition);
+        }
     }
     for id in state.objects_with_designations() {
         let object = state
@@ -234,6 +240,9 @@ fn update_designation_set(
     designations: &mut super::super::DesignationSet,
     transition: &ZoneTransition,
 ) {
+    if designations.is_empty() {
+        return;
+    }
     designation_duration::expire_for_departure(designations, transition.old_object);
     rebind_designation_set(designations, transition);
 }
@@ -244,7 +253,9 @@ fn rebind_designation_set(
 ) {
     for designation in designations {
         match &mut designation.duration {
-            Duration::WhileSource(source) | Duration::WhileSourceRemainsTapped { source, .. } => {
+            Duration::WhileSource(source)
+            | Duration::WhileSourceControlled(source)
+            | Duration::WhileSourceRemainsTapped { source, .. } => {
                 update_object_reference(source, transition);
             }
             _ => {}
@@ -267,6 +278,9 @@ fn rebind_object_information(object: &mut ObjectState, transition: &ZoneTransiti
     if let Representation::CardLike(card_like) = &mut object.representation {
         if let Some(copy) = card_like.copy.as_mut() {
             update_object_reference(&mut copy.copied_from, transition);
+            for layer in &mut copy.beneath {
+                update_object_reference(&mut layer.copied_from, transition);
+            }
         }
         if let CardSubstrate::Token { created_by, .. } = &mut card_like.substrate {
             update_object_reference(created_by, transition);
@@ -430,6 +444,9 @@ fn update_effects(
     state: &mut MagicState,
     transition: &ZoneTransition,
 ) -> Result<(), ZoneChangeError> {
+    if state.effects().is_empty() {
+        return Ok(());
+    }
     let expired = state
         .effects()
         .iter()
@@ -516,6 +533,7 @@ fn effect_expires_with_transition(
         effect.duration,
         Duration::UntilControllerUntap(ObjectReference::Live(source))
             | Duration::WhileSource(ObjectReference::Live(source))
+            | Duration::WhileSourceControlled(ObjectReference::Live(source))
             | Duration::WhileSourceRemainsTapped {
                 source: ObjectReference::Live(source),
                 ..
@@ -907,6 +925,7 @@ pub(in crate::state) fn retain_knowledge_grant(
         || matches!(
             duration,
             super::super::Duration::WhileSource(ObjectReference::Live(object))
+                | super::super::Duration::WhileSourceControlled(ObjectReference::Live(object))
                 | super::super::Duration::WhileSourceRemainsTapped {
                     source: ObjectReference::Live(object),
                     ..

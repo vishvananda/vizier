@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.timed_sets.hunted_creature_cannot_block_another_attacker";
+case = "The hunted creature must block the named attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["509.1c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "29b0f3bd-d9bd-4c54-b4c3-9c2e01720e34" as $hunt { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $hunt choosing { target_group 1 = [$bears]; target_group 2 = [$giant]; };
+  A attack [$giant, $ogre] at B hold;
+  B block [$bears -> $ogre];
+}

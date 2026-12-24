@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.company-commander";
+case = "Company Commander enters with one Soldier token for each of two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Company Commander"];
+covers = ["603.6a", "111.4"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "53643dd7-183b-4062-b7a3-e7723d23bdb0" as $cc { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cc;
+}

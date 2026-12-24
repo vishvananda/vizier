@@ -6,6 +6,8 @@ use vizier_core::ObjectId;
 
 #[path = "static_contribution_source_index_base.rs"]
 mod base;
+#[path = "static_contribution_source_observers.rs"]
+mod observers;
 #[path = "static_contribution_source_cache.rs"]
 mod printed;
 #[path = "static_contribution_source_refresh.rs"]
@@ -17,7 +19,10 @@ mod refresh_tests;
 mod targets;
 use targets::SourceCandidates;
 
-type Scopes = (bool, bool, bool, bool, bool, bool, bool);
+/// Whether an object's abilities make it a source of each query, supply only
+/// itself, grant a static ability that has a contribution, and reach an
+/// object that is not a permanent.
+type Scopes = (bool, bool, bool, bool, bool, bool, bool, bool, bool);
 
 use super::{CharacteristicError, CharacteristicRules, GameInstanceId, MagicState, ObjectRole};
 
@@ -35,6 +40,9 @@ pub(crate) enum StaticContributionSourceScope {
 #[derive(Debug, Default)]
 pub(crate) struct StaticContributionSourceIndexCache {
     index: RefCell<Option<Arc<StaticContributionSourceIndex>>>,
+    /// Fast-path `(object_store_mutation, stable_battlefield)` cache checked by
+    /// `has_stable_battlefield` without borrowing the `RefCell`.
+    stable_cache: std::cell::Cell<Option<(u64, bool)>>,
 }
 
 #[cfg(test)]
@@ -48,6 +56,7 @@ impl Clone for StaticContributionSourceIndexCache {
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
+            stable_cache: std::cell::Cell::new(self.stable_cache.get()),
         }
     }
 }
@@ -71,6 +80,16 @@ struct StaticContributionSourceIndex {
     ability_removal_sources: Vec<ObjectId>,
     keyword_removal_sources: Vec<ObjectId>,
     keyword_grant_sources: SourceCandidates,
+    observer_sources: Vec<ObjectId>,
+    /// Cards that can affect other objects from outside the battlefield. One
+    /// of them can reach such a zone with no change to the battlefield.
+    zone_supplier_cards: Vec<ObjectId>,
+    /// The objects that grant a static ability with a contribution. Its
+    /// recipient is a source that no printed scan finds.
+    static_granters: Vec<ObjectId>,
+    /// The sources with a contribution that can describe a spell or a card
+    /// outside the battlefield. Only they are read for such an object.
+    zone_reaching: Vec<ObjectId>,
 }
 
 impl MagicState {
@@ -138,10 +157,20 @@ impl MagicState {
                     .keyword_grant_sources
                     .covers(&active.keyword_grant_sources)
                     && covers_removal
+                    && (may_grant
+                        || active
+                            .static_granters
+                            .iter()
+                            .all(|id| index.static_granters.binary_search(id).is_ok()))
                     && active
                         .keyword_removal_sources
                         .iter()
                         .all(|id| index.keyword_removal_sources.binary_search(id).is_ok())
+                    && (may_grant
+                        || active
+                            .zone_reaching
+                            .iter()
+                            .all(|id| index.zone_reaching.binary_search(id).is_ok()))
                     && (may_grant
                         || [
                             StaticContributionSourceScope::All,
@@ -153,7 +182,7 @@ impl MagicState {
                         .into_iter()
                         .all(|scope| index.candidates(scope).covers(active.candidates(scope))))
             })?;
-            if !valid {
+            if !valid || !self.validate_observer_sources(game, catalog, rules)? {
                 return Ok(false);
             }
         }
@@ -177,6 +206,7 @@ impl MagicState {
         super::profile::record_static_contribution_source_index_invalidation();
         if let Some(runtime) = self.instances.runtime_mut(game) {
             runtime.indexes.static_sources.index.get_mut().take();
+            runtime.indexes.static_sources.stable_cache.set(None);
         }
     }
 
@@ -186,10 +216,10 @@ impl MagicState {
         scope: StaticContributionSourceScope,
     ) {
         let game = self.active_game_id();
+        let runtime = self.instances.runtime_mut(game).expect("active game");
+        runtime.indexes.static_sources.stable_cache.set(None);
         let index = Arc::make_mut(
-            self.instances
-                .runtime_mut(game)
-                .expect("active game")
+            runtime
                 .indexes
                 .static_sources
                 .index
@@ -236,15 +266,34 @@ impl StaticContributionSourceIndex {
         let mut ability_removal_sources = Vec::new();
         let mut keyword_removal_sources = Vec::new();
         let mut keyword_grant_sources = SourceCandidates::default();
+        let mut observer_sources = Vec::new();
+        let mut zone_supplier_cards = Vec::new();
+        let mut static_granters = Vec::new();
+        let mut zone_reaching = Vec::new();
         let mut printed = printed::PrintedSourceCache::default();
         for (object, value) in state.objects_in_game(game) {
-            let (all, before, land_mana, base, removal, self_only, can_control) =
-                printed.scopes(state, catalog, rules, object, value)?;
+            let entry = printed.entry(state, catalog, rules, object, value)?;
+            let (
+                all,
+                before,
+                land_mana,
+                base,
+                removal,
+                self_only,
+                can_control,
+                grants_static,
+                reaches,
+            ) = entry.scopes;
+            if observers::candidate(state, catalog, rules, object) {
+                observer_sources.push(object);
+            }
+            if entry.supplies_from_a_zone {
+                zone_supplier_cards.push(object);
+            }
             if removal {
                 ability_removal_sources.push(object);
             }
-            let (removes, grants, self_grants) =
-                targets::printed_keyword_changes(state, catalog, object);
+            let (removes, grants, self_grants) = entry.keyword_changes;
             if removes {
                 keyword_removal_sources.push(object);
             }
@@ -265,6 +314,12 @@ impl StaticContributionSourceIndex {
             }
             if land_mana {
                 land_mana_production.insert(object, self_only);
+            }
+            if grants_static {
+                static_granters.push(object);
+            }
+            if reaches {
+                zone_reaching.push(object);
             }
         }
         #[cfg(any(test, feature = "runtime-profiling"))]
@@ -287,6 +342,10 @@ impl StaticContributionSourceIndex {
             ability_removal_sources,
             keyword_removal_sources,
             keyword_grant_sources,
+            observer_sources,
+            zone_supplier_cards,
+            static_granters,
+            zone_reaching,
         })
     }
 
@@ -304,9 +363,28 @@ impl StaticContributionSourceIndex {
         let mut ability_removal_sources = Vec::new();
         let mut keyword_removal_sources = Vec::new();
         let mut keyword_grant_sources = SourceCandidates::default();
+        let mut observer_sources = Vec::new();
+        let mut zone_supplier_cards = Vec::new();
+        let mut static_granters = Vec::new();
+        let mut zone_reaching = Vec::new();
         for (object, _) in state.objects_in_game(game) {
-            let (all, before, land_mana, base, removal, self_only, can_control) =
-                active_static_contribution_scopes(state, catalog, rules, object)?;
+            let (
+                all,
+                before,
+                land_mana,
+                base,
+                removal,
+                self_only,
+                can_control,
+                grants_static,
+                reaches,
+            ) = active_static_contribution_scopes(state, catalog, rules, object)?;
+            if observers::candidate(state, catalog, rules, object) {
+                observer_sources.push(object);
+            }
+            if targets::supplies_from_a_zone(state, catalog, object) {
+                zone_supplier_cards.push(object);
+            }
             if removal {
                 ability_removal_sources.push(object);
             }
@@ -333,6 +411,12 @@ impl StaticContributionSourceIndex {
             if land_mana {
                 land_mana_production.insert(object, self_only);
             }
+            if grants_static {
+                static_granters.push(object);
+            }
+            if reaches {
+                zone_reaching.push(object);
+            }
         }
         #[cfg(any(test, feature = "runtime-profiling"))]
         super::profile::record_static_contribution_source_reference_scan(
@@ -354,6 +438,10 @@ impl StaticContributionSourceIndex {
             ability_removal_sources,
             keyword_removal_sources,
             keyword_grant_sources,
+            observer_sources,
+            zone_supplier_cards,
+            static_granters,
+            zone_reaching,
         })
     }
 }
@@ -367,8 +455,8 @@ impl MagicState {
         if !matches!(object.role, ObjectRole::Permanent(_)) {
             return Ok(false);
         }
-        let abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
-        let (_, _, _, _, _, _, can_control) =
+        let abilities = super::room_doors::candidate_ability_ids(object, catalog, rules)?;
+        let (_, _, _, _, _, _, can_control, _, _) =
             ability_contribution_scopes(catalog, abilities.iter().copied())?;
         Ok(can_control)
     }
@@ -384,16 +472,22 @@ fn base_static_contribution_scopes(
         .objects()
         .get(object)
         .ok_or(CharacteristicError::UnknownObject)?;
+    if matches!(object_state.role, ObjectRole::Emblem { .. }) {
+        return emblem_contribution_scopes(catalog, object_state);
+    }
+    if matches!(object_state.role, ObjectRole::Spell(_)) {
+        return spell_contribution_scopes(state, catalog, rules, object_state);
+    }
     if !matches!(
         object_state.role,
         ObjectRole::Permanent(_) | ObjectRole::ZoneCard
     ) || (matches!(object_state.role, ObjectRole::ZoneCard) && object_state.is_token())
     {
-        return Ok((false, false, false, false, false, true, false));
+        return Ok((false, false, false, false, false, true, false, false, false));
     }
     // Candidate membership must not depend on mutable level or counter gates.
     // Evaluation filters these copiable abilities at the source's current band.
-    let abilities = super::characteristics::copiable_ability_ids(object_state, catalog, rules)?;
+    let abilities = super::room_doors::candidate_ability_ids(object_state, catalog, rules)?;
     ability_contribution_scopes(
         catalog,
         zone_scoped_abilities(state, catalog, object_state, &abilities),
@@ -410,18 +504,66 @@ fn active_static_contribution_scopes(
         .objects()
         .get(object)
         .ok_or(CharacteristicError::UnknownObject)?;
+    if matches!(object_state.role, ObjectRole::Emblem { .. }) {
+        return emblem_contribution_scopes(catalog, object_state);
+    }
+    if matches!(object_state.role, ObjectRole::Spell(_)) {
+        return spell_contribution_scopes(state, catalog, rules, object_state);
+    }
     if !matches!(
         object_state.role,
         ObjectRole::Permanent(_) | ObjectRole::ZoneCard
     ) || (matches!(object_state.role, ObjectRole::ZoneCard) && object_state.is_token())
     {
-        return Ok((false, false, false, false, false, true, false));
+        return Ok((false, false, false, false, false, true, false, false, false));
     }
     let current = super::derive_without_static(state, catalog, rules, object)?;
     ability_contribution_scopes(
         catalog,
         zone_scoped_abilities(state, catalog, object_state, &current.abilities),
     )
+}
+
+/// A spell supplies only the contributions that describe itself on the
+/// stack (rule 113.6).
+fn spell_contribution_scopes(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: &super::ObjectState,
+) -> Result<Scopes, CharacteristicError> {
+    let face_down = object
+        .representation
+        .card_like()
+        .is_none_or(|card| card.face.face_down.is_some());
+    if face_down || state.instances.get(object.game).is_none() {
+        return Ok((false, false, false, false, false, true, false, false, false));
+    }
+    let abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
+    ability_contribution_scopes(
+        catalog,
+        abilities.iter().copied().filter(|id| {
+            catalog.ability(*id).is_some_and(|ability| {
+                ability.static_contributions.iter().any(|contribution| {
+                    let relation = contribution.selector.object_relation;
+                    relation.zone_domain().is_some() && relation.describes_source_alone()
+                })
+            })
+        }),
+    )
+}
+
+/// An emblem has its printed abilities, and no effect changes them (114.5).
+fn emblem_contribution_scopes(
+    catalog: &DefinitionCatalog,
+    object: &super::ObjectState,
+) -> Result<Scopes, CharacteristicError> {
+    let super::Representation::Emblem { definition, .. } = &object.representation else {
+        return Err(CharacteristicError::UnknownObject);
+    };
+    let face = super::emblem::ability_face(catalog, *definition)
+        .ok_or(CharacteristicError::UnknownFace)?;
+    ability_contribution_scopes(catalog, face.abilities.iter().copied())
 }
 
 fn ability_contribution_scopes(
@@ -435,25 +577,32 @@ fn ability_contribution_scopes(
     let mut removal = false;
     let mut self_only = true;
     let mut can_control = false;
+    let mut grants_static = false;
+    let mut reaches = false;
     for ability in abilities {
-        for contribution in &catalog
+        let ability = catalog
             .ability(ability)
-            .ok_or(CharacteristicError::UnknownAbility)?
-            .static_contributions
-        {
+            .ok_or(CharacteristicError::UnknownAbility)?;
+        for contribution in &ability.static_contributions {
             all = true;
-            self_only &= contribution.selector.object_relation
-                == vizier_content_magic::StaticObjectRelation::Source;
+            self_only &= contribution
+                .selector
+                .object_relation
+                .describes_source_alone();
             let operations = catalog
                 .static_operations(contribution.program)
                 .map_err(|_| CharacteristicError::UnknownEffectOperation)?;
-            can_control |= operations.iter().any(|operation| {
-                matches!(
-                    operation,
-                    StaticOperation::SetControllerToSourceController
-                        | StaticOperation::SetControllerToMonarch
-                        | StaticOperation::GrantAbility { .. }
-                )
+            can_control |= operations.iter().any(vizier_content_magic::changes_control);
+            reaches |= reaches_beyond_permanents(contribution, operations);
+            grants_static |= operations.iter().any(|operation| {
+                matches!(operation, StaticOperation::GrantAbility { ordinal, .. }
+                if catalog
+                    .ability_on_owner(ability.owner, *ordinal)
+                    .and_then(|id| catalog.ability(id))
+                    .is_some_and(|granted| {
+                        granted.kind == vizier_content_magic::AbilityKind::Static
+                            && !granted.static_contributions.is_empty()
+                    }))
             });
             removal |= operations.iter().any(|operation| {
                 matches!(operation, StaticOperation::RemoveAllAbilities { .. })
@@ -468,18 +617,31 @@ fn ability_contribution_scopes(
                         | StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(_)
                         | StaticOperation::ModifyAttachedPowerToughnessSnowLands
                         | StaticOperation::SetConstantBasePowerToughness { .. }
+                        | StaticOperation::SetBasePowerToughnessByValue { .. }
+                        | StaticOperation::SetBasePowerByValue { .. }
+                        | StaticOperation::SetBaseToughnessByValue { .. }
+                        | StaticOperation::SetConstantBasePower { .. }
+                        | StaticOperation::SetConstantBaseToughness { .. }
                 )
             });
             base |= operations.iter().any(|operation| {
                 matches!(
                     operation,
                     StaticOperation::SetConstantBasePowerToughness { .. }
+                        | StaticOperation::SetBasePowerToughnessByValue { .. }
+                        | StaticOperation::SetBasePowerByValue { .. }
+                        | StaticOperation::SetBaseToughnessByValue { .. }
+                        | StaticOperation::SetConstantBasePower { .. }
+                        | StaticOperation::SetConstantBaseToughness { .. }
                         | StaticOperation::AnimateBasicLand { .. }
                 )
             });
-            land_mana |= operations
-                .iter()
-                .any(|operation| matches!(operation, StaticOperation::LandManaProduction(_)));
+            land_mana |= operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    StaticOperation::LandManaProduction(_) | StaticOperation::ManaMultiplier(_)
+                )
+            });
         }
     }
     Ok((
@@ -490,10 +652,43 @@ fn ability_contribution_scopes(
         removal,
         self_only,
         can_control,
+        grants_static,
+        reaches,
     ))
 }
 
-// Nonpermanent cards can supply only their own explicitly zone-scoped grants.
+/// Whether a contribution can apply to an object other than its source that
+/// is not a permanent, as the match of a spell or a card admits it.
+fn reaches_beyond_permanents(
+    contribution: &vizier_content_magic::StaticContribution,
+    operations: &[StaticOperation],
+) -> bool {
+    use vizier_content_magic::{StaticObjectRelation, StaticZoneSubject};
+    match contribution.selector.object_relation {
+        StaticObjectRelation::InZones(domain) => {
+            domain.zones.leaves_the_battlefield() && domain.subject != StaticZoneSubject::Source
+        }
+        StaticObjectRelation::SpellsCastBySourceController(_)
+        | StaticObjectRelation::CardsInSourceControllerGraveyard => true,
+        // A color that every object has, in every zone.
+        StaticObjectRelation::Any => operations == [StaticOperation::AddSourceChosenColor],
+        StaticObjectRelation::Source
+        | StaticObjectRelation::OtherThanSource
+        | StaticObjectRelation::Token
+        | StaticObjectRelation::OtherTokenThanSource
+        | StaticObjectRelation::Nontoken
+        | StaticObjectRelation::OtherNontokenThanSource
+        | StaticObjectRelation::AttachedToSource
+        | StaticObjectRelation::ChosenCreatureType
+        | StaticObjectRelation::PairedWithSource
+        | StaticObjectRelation::EnchantedByAnyAura
+        | StaticObjectRelation::EquippedByAnyEquipment
+        | StaticObjectRelation::ChosenColor => false,
+    }
+}
+
+// A card outside the battlefield supplies an ability that states its zone
+// (rule 113.6b). An ability of every zone supplies only its own card there.
 // Ordinary battlefield statics in a hand or library are not index candidates.
 fn zone_scoped_abilities<'a>(
     state: &MagicState,
@@ -510,13 +705,16 @@ fn zone_scoped_abilities<'a>(
             || catalog.ability(*id).is_some_and(|ability| {
                 scope.is_some_and(|(zone, _)| {
                     ability.active_zones.zones.contains(&zone)
-                        || ability
+                        || (ability
                             .active_zones
                             .zones
                             .contains(&vizier_content_magic::AbilityZone::Any)
-                }) && ability.static_contributions.iter().any(|contribution| {
-                    contribution.selector.object_relation
-                        == vizier_content_magic::StaticObjectRelation::Source
+                            && ability.static_contributions.iter().any(|contribution| {
+                                contribution
+                                    .selector
+                                    .object_relation
+                                    .describes_source_alone()
+                            }))
                 })
             })
     })

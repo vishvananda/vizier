@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOK.kemuri-onna-spirit";
+case = "A Spirit spell lets it return to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kemuri-Onna"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "54db986e-cf8a-4d2c-8ce9-13da11b11464" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $ones { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ones;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+}

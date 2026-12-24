@@ -59,7 +59,8 @@ impl DefinitionClosure {
 
 impl DefinitionCatalog {
     /// Derives the transitive definition closure of the declared physical cards.
-    /// Tokens and dungeon choices are shared release-core content. There is no
+    /// Tokens, dungeon choices and the basic lands are shared release-core
+    /// content. There is no
     /// live-state or hidden-zone inspection here. Input and work are bounded by
     /// the selected catalog's actual row count, independent of the largest ID.
     /// # Errors
@@ -76,6 +77,9 @@ impl DefinitionCatalog {
 pub struct DefinitionClosurePlanner<'a> {
     catalog: &'a DefinitionCatalog,
     abilities_by_owner: BTreeMap<crate::AbilityOwner, Vec<AbilityDefId>>,
+    /// The programs that the rules create for the initiative. The engine finds
+    /// each by its value and takes the first row, so every match holds it.
+    inherent_programs: Vec<ProgramId>,
 }
 impl<'a> DefinitionClosurePlanner<'a> {
     #[must_use]
@@ -87,9 +91,19 @@ impl<'a> DefinitionClosurePlanner<'a> {
                 .or_default()
                 .push(ability.id);
         }
+        let inherent_programs = [
+            crate::initiative_program::take(),
+            crate::initiative_program::venture(),
+        ]
+        .iter()
+        .filter_map(|program| catalog.programs.indexed().find(|row| row.1 == program))
+        .filter_map(|(index, _)| u32::try_from(index).ok())
+        .map(ProgramId::from_index)
+        .collect();
         Self {
             catalog,
             abilities_by_owner,
+            inherent_programs,
         }
     }
     /// Derives one closure without rebuilding the release's owner index.
@@ -110,11 +124,21 @@ impl<'a> DefinitionClosurePlanner<'a> {
         for &root in roots {
             add(DefinitionRow::Card(root));
         }
+        for &program in &self.inherent_programs {
+            add(DefinitionRow::Program(program));
+        }
         for token in &catalog.tokens {
             add(DefinitionRow::Token(token.id));
         }
         for &dungeon in catalog.dungeons.keys() {
             add(DefinitionRow::Card(dungeon));
+        }
+        // A game gives each basic land type the mana ability of the card with
+        // that name, whether or not a deck holds the card.
+        for land in crate::BasicLandType::ALL {
+            if let Some(card) = catalog.id_for_name(land.oracle_name()) {
+                add(DefinitionRow::Card(card));
+            }
         }
         while let Some(row) = pending.pop() {
             let mut add = |dependency| {

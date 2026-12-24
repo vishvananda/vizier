@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.replacements3.cursed_mirror_copy_ends_at_cleanup";
+case = "Cursed Mirror is a creature with haste until the turn ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "replacement-effect", "enters-battlefield", "duration", "boundary:recipient-root-order"];
+covers = ["514.2", "611.2a", "707.5"];
+
+state {
+  card oracle "4d67e2a7-4aa7-44cc-853b-500d7aac046d" as $mirror { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $mirror;
+  A choose for $mirror choice 0 = $bears;
+  A attack [$mirror] at B;
+  B attack [$bears] at A;
+}

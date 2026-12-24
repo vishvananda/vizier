@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.optional_fight.spell_foe";
+case = "Primal Might resolves for the remaining target when the second leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-fight", "persistence:optional-fight-spell-foe"];
+covers = ["701.14a", "701.14b", "608.2b", "608.2c", "601.2c"];
+
+state {
+  card oracle "58d7b8b3-ac47-4805-8259-4ba8e70d7dc3" as $source { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; target_group 1 = [$ally]; target_group 2 = [$foe]; };
+  A pass priority;
+  B cast $bounce targeting $foe hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -160,7 +160,8 @@ impl MagicCost for LockedCost {
             vizier_content_magic::ActivationSourceDisposition::Exile => {
                 Some(EXILE_SOURCE_COST_RULE)
             }
-            vizier_content_magic::ActivationSourceDisposition::Discard => {
+            vizier_content_magic::ActivationSourceDisposition::Discard
+            | vizier_content_magic::ActivationSourceDisposition::Cycle => {
                 Some(DISCARD_SOURCE_COST_RULE)
             }
         };

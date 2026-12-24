@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.casting_cost.magmatic_insight";
+case = "Magmatic Insight discards a land card as an additional cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "additional-cost", "persistence:casting-cost-magmatic-insight"];
+covers = ["118.8", "601.2b", "601.2h", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a9031b6-3f4d-4a36-90e1-ac77b8518cee" as $insight { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2 { owner = A; zone = library; }
+  mana A = { red: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $pitch { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $insight hold choosing { discard = $pitch; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

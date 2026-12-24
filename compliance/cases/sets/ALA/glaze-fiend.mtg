@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ALA.glaze-fiend";
+case = "A second Fiend entering pumps the first one by two and two, and does not pump itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Glaze Fiend"];
+covers = ["702.9b", "603.6a", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "6860cde7-ee8e-4a4d-baed-9dc4a1220e36" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6860cde7-ee8e-4a4d-baed-9dc4a1220e36" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $old;
+  A cast $card;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

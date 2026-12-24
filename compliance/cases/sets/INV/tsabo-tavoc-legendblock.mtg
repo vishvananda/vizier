@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.INV.tsabo-tavoc-legendblock";
+case = "A legendary creature cannot block Tsabo Tavoc";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Tsabo Tavoc"];
+covers = ["702.16f", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f98f1f71-99ec-4ffb-9d8e-acbab173f972" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $baloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cabcc2b7-0cdb-4ec2-b6a3-47644335abff" as $eron { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$eron -> $card];
+}

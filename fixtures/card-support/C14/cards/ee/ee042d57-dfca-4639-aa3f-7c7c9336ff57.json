@@ -5,8 +5,15 @@
   "collector_numbers": [
     "109"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.C14.fathom-seer",
+    "set.C14.fathom-seer-short",
+    "set.C14.fathom-seer-theirs"
+  ]
 }

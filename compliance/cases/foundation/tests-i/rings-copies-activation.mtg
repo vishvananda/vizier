@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.tests_i.rings_copies_activation";
+case = "Rings of Brighthearth copies a nonmana activation after its payment, with a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copy", "payment"];
+covers = ["603.4", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 2 };
+  card oracle "bbf9494c-c4bb-4d36-98fe-8387846b342e" as $rings { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tim ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $rings choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

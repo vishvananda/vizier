@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.space-time-anomaly";
+case = "The target player mills as many cards as the life total of the caster, seven and not their own twenty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Space-Time Anomaly"];
+covers = ["701.17a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  player A { life = 7; }
+  player B { life = 12; }
+  card oracle "241117a0-8305-48bb-9cb9-9b01e86e08f7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b14; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b13; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b12; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b11; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b10; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b9; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b8; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card targeting B;
+}

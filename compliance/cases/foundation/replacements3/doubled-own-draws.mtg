@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.replacements3.doubled_own_draws";
+case = "Thought Reflection doubles each card its controller draws and no opponent's card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "replacement-effect", "boundary:recipient-root-order"];
+covers = ["121.2", "614.1a", "614.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { blue: 2, colorless: 3 };
+  card oracle "692a6833-3014-42f6-b1ad-333bb3292c65" as $reflection { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "ce588fd3-642e-4df9-8061-6fcfc6e81270" as $ingenuity { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a5;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a4;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b4;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1;
+  }
+}
+
+actions {
+  A cast $divination;
+  A pass priority;
+  B cast $ingenuity;
+}

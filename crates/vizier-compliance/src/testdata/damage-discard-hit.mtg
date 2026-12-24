@@ -1,0 +1,21 @@
+compliance = 5;
+id = "node.discard_damage.hit";
+case = "The damaged player privately chooses as many cards as the combat damage dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "damage", "discard", "boundary:recipient-root-order"];
+covers = ["603.2", "603.4", "701.9a", "120.3"];
+
+state {
+  card oracle "ea8acbd4-1ace-4634-9e88-7f91401d2b30" as $source { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stay { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pay0 { owner = B; zone = hand; }
+}
+actions {
+  A attack [$source] at B;
+  checkpoint;
+  B choose for $source choice 0 = [$pay0];
+  checkpoint;
+}

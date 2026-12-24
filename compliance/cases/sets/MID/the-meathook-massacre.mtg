@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MID.the-meathook-massacre";
+case = "The Meathook Massacre gives all creatures minus X, drains for its controller's creature and gains for each opposing one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "The Meathook Massacre"];
+covers = ["611.2c", "704.5f", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "127de52b-df75-4342-95a0-20d84c5bf916" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

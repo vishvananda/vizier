@@ -28,7 +28,7 @@ mod tests;
 #[path = "recipient_history_values.rs"]
 mod values;
 
-pub const RECIPIENT_HISTORY_CODEC_VERSION: u32 = 3;
+pub const RECIPIENT_HISTORY_CODEC_VERSION: u32 = 4;
 pub const MAXIMUM_RECIPIENT_HISTORY_BYTES: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

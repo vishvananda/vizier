@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.stack_copies.counted_other_spells";
+case = "Show of Confidence counts the other instant but not itself and its one copy takes a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-counted-other-spells"];
+covers = ["608.2h", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6f7c29ff-955c-496b-9300-2efb9e99ba2d" as $confidence { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $confidence targeting $first hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $confidence choice 0 = $second;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

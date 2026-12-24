@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_top.shuffle_targets";
+case = "Target cards go into the library and it is shuffled once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-top", "persistence:library-top-shuffle-targets"];
+covers = ["701.24a", "701.24c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1bd5fd97-f898-4e17-9e8f-5fa93b9eef71" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1 };
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deck { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$bear, $memnite]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

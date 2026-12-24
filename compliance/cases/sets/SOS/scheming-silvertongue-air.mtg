@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOS.scheming-silvertongue-air";
+case = "An unblocked Scheming Silvertongue deals one damage and its controller gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Scheming Silvertongue // Sign in Blood"];
+covers = ["702.9b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44443716-8356-40cd-a879-35264b29108c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $low; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

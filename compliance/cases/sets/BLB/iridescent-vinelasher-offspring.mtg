@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.iridescent-vinelasher-offspring";
+case = "Paying offspring creates one 1/1 copy, and casting without paying creates none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Iridescent Vinelasher"];
+covers = ["702.175a", "601.2b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4f8c4927-46c2-4c18-b5af-c6288dbaff6d" as $card { owner = A; zone = hand; }
+  card oracle "4f8c4927-46c2-4c18-b5af-c6288dbaff6d" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $other choosing { mode_group 1 = [mode 1]; };
+}

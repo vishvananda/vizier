@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.CMR.ironclad-slayer";
+case = "Ironclad Slayer may return an Aura card or an Equipment card from the graveyard to the hand, and a third one may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ironclad Slayer"];
+covers = ["603.6a", "608.2d", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  mana B = {};
+  card oracle "964e20e2-2947-4d8a-a0a2-b8b5fde27ff8" as $i1 { owner = A; zone = hand; }
+  card oracle "964e20e2-2947-4d8a-a0a2-b8b5fde27ff8" as $i2 { owner = A; zone = hand; }
+  card oracle "964e20e2-2947-4d8a-a0a2-b8b5fde27ff8" as $i3 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $equip { owner = A; zone = graveyard; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $stays { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $i1;
+  A choose for $i1 choice 0 = $aura;
+  A pass priority;
+  B pass priority;
+  A choose for $i1 choice 0 = true;
+  A cast $i2;
+  A choose for $i2 choice 0 = $equip;
+  A pass priority;
+  B pass priority;
+  A choose for $i2 choice 0 = true;
+  A cast $i3;
+  A choose for $i3 choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $i3 choice 0 = false;
+}

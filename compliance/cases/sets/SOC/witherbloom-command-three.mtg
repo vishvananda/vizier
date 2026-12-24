@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.witherbloom-command-three";
+case = "An artifact with mana value three is no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Witherbloom Command"];
+covers = ["700.2d", "202.3", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "7cc81fb3-495c-47cd-8c56-96197d87e9e0" as $first { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 2, mode 4]; target_group 1 = [$chalice]; target_group 2 = [B]; };
+}

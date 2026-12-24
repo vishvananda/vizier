@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MIC.endless-ranks-of-the-dead";
+case = "Five Zombies give two Zombie tokens in the upkeep, and a Zombie of the opponent does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Endless Ranks of the Dead"];
+covers = ["603.2b", "107.1a", "111.2"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69d4ecac-4735-4667-bfc1-c8800b436d08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

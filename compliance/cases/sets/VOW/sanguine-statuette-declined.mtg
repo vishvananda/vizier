@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.sanguine-statuette-declined";
+case = "The controller declines and Statuette stays a noncreature artifact after the Blood token is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Sanguine Statuette"];
+covers = ["111.10g", "603.5", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "35553c2a-0150-49e4-81da-f356c6a17253" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1 choosing { discard = $junk; };
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+}

@@ -8,7 +8,15 @@ tags = ["set:EVE", "persist", "parsed-oracle", "zone-change", "counter"];
 covers = ["702.79", "702.79a", "603.4", "603.10a", "400.7"];
 
 state {
-  mana A = { colorless: 3, black: 4, green: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_2 { owner = A; controller = A; zone = battlefield; }
   card "Lingering Tormentor" as $subject { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Lingering Tormentor" as $returned { owner = B; controller = A; zone = battlefield; }
   card "Tasseled Dromedary" as $white { owner = B; controller = B; zone = battlefield; }

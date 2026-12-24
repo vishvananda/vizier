@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.player_events2.keeper_mana_for_the_tapping_player";
+case = "Keeper of Progenitus adds the extra mana to the player who tapped the Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["106.12a", "605.1b", "605.4a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "a30241b4-5e92-44cd-b19b-7d6d59e95ada" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  B activate $mountain ability printed 1;
+  B cast $first targeting A;
+  B cast $second targeting A;
+}

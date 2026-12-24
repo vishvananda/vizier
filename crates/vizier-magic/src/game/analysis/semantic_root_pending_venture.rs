@@ -381,7 +381,9 @@ pub(in crate::game::analysis) mod graph {
                 cursor.decision_player,
             )
             .map_err(|_| SimulationError::UnsupportedProfile)?;
-            if cursor.evaluation.as_ref() != Some(&rebuilt) {
+            if !cursor.evaluation.as_ref().is_some_and(|waiting| {
+                crate::game::resolution_evaluation::same_pending(engine, &rebuilt, waiting)
+            }) {
                 return Err(SimulationError::UnsupportedProfile);
             }
             let subject =
@@ -425,6 +427,13 @@ pub(in crate::game::analysis) mod graph {
             else {
                 return Ok(None);
             };
+            // The offered cards can be the chooser's information. Another
+            // recipient gets only the pending marker.
+            if request.offer.is_some()
+                && engine.decision_authority(request.player) != Some(context.view.viewer)
+            {
+                return Ok(None);
+            }
             let object = engine
                 .active_flow()
                 .stack
@@ -435,13 +444,16 @@ pub(in crate::game::analysis) mod graph {
                 object,
                 request.drawn.clone(),
                 request.selected,
+                request.count,
             )
             .map_err(|_| SimulationError::InvalidObservation)?;
             let cursor = engine
                 .in_flight
                 .as_ref()
                 .ok_or(SimulationError::InvalidObservation)?;
-            if cursor.evaluation.as_ref() != Some(&rebuilt) {
+            if !cursor.evaluation.as_ref().is_some_and(|waiting| {
+                crate::game::resolution_evaluation::same_pending(engine, &rebuilt, waiting)
+            }) {
                 return Err(SimulationError::InvalidObservation);
             }
             Ok(Some(SemanticDrawCastSource {
@@ -474,8 +486,8 @@ pub(in crate::game::analysis) mod graph {
             let invalid = || SimulationError::InvalidObservation;
             if !graph.pending
                 || source.count == 0
-                || source.count > 1024
-                || source.drawn.len() > usize::from(source.count)
+                || source.count > vizier_rules::MAXIMUM_OFFERED_PLAYS
+                || source.drawn.len() > usize::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)
                 || source.drawn.iter().collect::<BTreeSet<_>>().len() != source.drawn.len()
                 || source
                     .selected
@@ -501,6 +513,7 @@ pub(in crate::game::analysis) mod graph {
                 object,
                 drawn.clone(),
                 selected,
+                source.count,
             )
             .map_err(|_| invalid())?;
             let Some(crate::state::EvaluationRequest::DrawCast(request)) =
@@ -511,13 +524,9 @@ pub(in crate::game::analysis) mod graph {
             if request.copy.is_some() != source.copied
                 || request.player != source.player
                 || request.count != source.count
-                || drawn.iter().any(|id| {
-                    engine.state.active_object(*id).is_none_or(|row| {
-                        row.location
-                            != crate::game::resolution_evaluation::draw_cast::offered_location(
-                                engine, request,
-                            )
-                    })
+                || (request.offer.is_none() && drawn.len() > usize::from(request.count))
+                || drawn.iter().any(|&id| {
+                    !crate::game::resolution_evaluation::draw_cast::offered_at(engine, request, id)
                 })
             {
                 return Err(invalid());

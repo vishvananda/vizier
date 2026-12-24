@@ -1,0 +1,15 @@
+legal;
+B.life = 17;
+$card.counter["+1/+1"] = 5;
+$card.power = 5;
+$card.toughness = 5;
+$drawn.zone = A.hand;
+$old.damage = 2;
+$ground.zone = B.graveyard;
+battlefield.objects = [$card, $old, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Tyranid"];
+$created_token_1.card_types = ["Creature"];
+stack.objects = [];

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.player_batches.effect_blocks_the_unblocked_attacker";
+case = "Fog Patch blocks the unblocked attacker, which deals no damage, while the blocked pair still trades";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-batches", "combat", "timing", "near-miss"];
+covers = ["509.1h", "510.1c", "510.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $mystic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $wall { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "eb8ff6c1-f9b4-4dae-8f46-0f1ad4c05355" as $fog { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$bears, $mystic] at B hold;
+  B block [$wall -> $bears];
+  A pass priority;
+  B cast $fog;
+  A pass priority;
+  B pass priority;
+}

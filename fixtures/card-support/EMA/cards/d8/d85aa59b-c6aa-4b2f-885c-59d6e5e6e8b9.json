@@ -5,8 +5,16 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MH2.braids-cabal-minion",
+    "set.MH2.braids-cabal-minion-artifact",
+    "set.MH2.braids-cabal-minion-creature",
+    "set.MH2.braids-cabal-minion-land"
+  ]
 }

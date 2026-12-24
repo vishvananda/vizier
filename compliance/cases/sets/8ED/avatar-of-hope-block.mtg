@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.8ED.avatar-of-hope-block";
+case = "It blocks a flyer and two ground attackers at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Avatar of Hope"];
+covers = ["509.1a", "702.9b", "510.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e2f22cef-9494-4356-aa5c-619aecd7e74d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $obs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$obs, $c1, $c2] at A hold;
+  B pass priority;
+  A block [$card -> $obs, $card -> $c1, $card -> $c2];
+  B pass priority;
+  A pass priority;
+  A assign combat_damage from $card = [$obs: 2, $c1: 1, $c2: 1];
+}

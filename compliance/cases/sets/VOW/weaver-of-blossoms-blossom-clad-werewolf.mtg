@@ -11,7 +11,7 @@ covers = ["106.1a", "106.3", "605.1a", "702.145b", "702.145c", "702.145d", "702.
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana B = { red: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   card "Wall of Ice" as $witness { owner = B; controller = B; zone = battlefield; }
   card "Mountain" as $extra_a { owner = A; zone = library; }
   card "Mountain" as $extra_b1 { owner = B; zone = library; }

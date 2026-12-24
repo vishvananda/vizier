@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.VOC.field-of-souls";
+case = "Only a nontoken creature its controller owns gives a flying Spirit token when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Field of Souls"];
+covers = ["603.2", "603.6c", "111.2", "702.9b", "404.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4d7a5b14-8fce-41f2-a0d5-fff3d15f41f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $quake { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $s3 targeting $created_token_1;
+  A cast $s1 targeting $stolen;
+  A cast $s2 targeting $borrowed;
+  A cast $quake choosing { variable x = 1; };
+}

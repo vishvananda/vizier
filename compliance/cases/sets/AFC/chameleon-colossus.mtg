@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFC.chameleon-colossus";
+case = "The changeling is a Soldier, doubles its power of five and takes no damage from a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Chameleon Colossus"];
+covers = ["702.73a", "702.16e", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7b8f1458-c638-4907-9363-f7cc22d04605" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9f2af06d-8fb7-4276-bb92-3559a6d1fa18" as $captain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 3;
+  B attack [$zombie] at A hold;
+  A block [$card -> $zombie];
+}

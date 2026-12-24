@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.kazandu-stomper-trample";
+case = "Kazandu Stomper tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Kazandu Stomper"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "121f6c96-2911-4ee3-b14e-d3b143eb14c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 1, B: 5];
+}

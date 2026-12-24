@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.2X2.shattergang-brothers";
+case = "Each ability sacrifices one permanent of its kind as a cost and makes the opponent sacrifice one of the same kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Shattergang Brothers"];
+covers = ["602.2b", "601.2h", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "7fb63d9a-8d90-4b43-8390-924de2d7e32c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear_cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear_keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear_b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear_b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art_cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art_keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art_b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art_b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench_cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench_keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench_b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench_b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear_cost; };
+  B choose for $card choice 0 = [$bear_b1];
+  A activate $card ability printed 2 choosing { sacrifice = $art_cost; };
+  B choose for $card choice 0 = [$art_b1];
+  A activate $card ability printed 3 choosing { sacrifice = $ench_cost; };
+  B choose for $card choice 0 = [$ench_b1];
+}

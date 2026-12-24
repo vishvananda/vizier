@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EXO.culling-the-weak";
+case = "Culling the Weak sacrifices one creature and adds four black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Culling the Weak"];
+covers = ["601.2b", "601.2h", "701.21a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "6385fd0d-256d-4400-9319-afa8170024db" as $card { owner = A; zone = hand; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $p { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $a; };
+  A cast $p;
+}

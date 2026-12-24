@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.minas-tirith-tapped";
+case = "With no legendary creature of its own Minas Tirith enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Minas Tirith"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7b0d7e62-0287-454a-8702-b0bfa7b41245" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

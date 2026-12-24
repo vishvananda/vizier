@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.robe-of-the-archmagi-legal";
+case = "Equip Wizard for one is a legal activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Robe of the Archmagi"];
+covers = ["702.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "570de99a-7c65-4052-bc4b-cfb8caef40b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "019d0013-52fd-4261-9cc8-7efcee5a4616" as $shaman { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $warlock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $under; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $wizard;
+}

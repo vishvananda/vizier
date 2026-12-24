@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.take-the-fall-no-outlaw";
+case = "Take the Fall gives minus one power when only the opponent controls an outlaw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Take the Fall"];
+covers = ["613.4c", "608.2c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "279f3aa5-5807-4797-8cd1-e009984a3691" as $card { owner = A; zone = hand; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $rogue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

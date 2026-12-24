@@ -10,16 +10,27 @@ pub(super) fn spell_cant_be_countered(
     query: RulesQuery<'_>,
     spell: ObjectId,
 ) -> Result<bool, EngineFault> {
+    if super::spell_change::cant_be_countered(query, spell)? {
+        return Ok(true);
+    }
     let characteristics = query
         .current_characteristics_shared(spell)
         .map_err(|_| EngineFault::Characteristics)?;
-    for (program, restriction) in characteristics
+    for (ability, program, restriction) in characteristics
         .abilities
         .iter()
         .filter_map(|id| query.pack.catalog().ability(*id))
-        .flat_map(|ability| query.pack.ability_static_restrictions(ability))
+        .flat_map(|ability| {
+            query
+                .pack
+                .ability_static_restrictions(ability)
+                .map(move |(program, restriction)| (ability, program, restriction))
+        })
     {
-        if *restriction != StaticRestriction::SpellCantBeCountered {
+        // "If X is 5 or more, this spell can't be countered."
+        if *restriction != StaticRestriction::SpellCantBeCountered
+            || !query.static_guard_holds(spell, ability.programs.condition)?
+        {
             continue;
         }
         let program = query
@@ -42,15 +53,22 @@ pub(super) fn spell_cant_be_countered(
         }
         return Ok(true);
     }
+    let is_spell = query
+        .object(spell)
+        .is_some_and(|value| matches!(value.role, crate::state::ObjectRole::Spell(_)));
+    if is_spell
+        && let Some(controller) = query.controller(spell)
+        && super::prohibition::counter_forbidden(query, spell, controller)?
+    {
+        return Ok(true);
+    }
     // Battlefield restrictions apply to an actual creature spell of the
     // source's current controller, not to the spell's owner or to abilities.
     if !query
         .pack
         .creature_type()
         .is_some_and(|creature| characteristics.type_line.card_types.contains(&creature))
-        || !query
-            .object(spell)
-            .is_some_and(|value| matches!(value.role, crate::state::ObjectRole::Spell(_)))
+        || !is_spell
     {
         return Ok(false);
     }
@@ -59,7 +77,7 @@ pub(super) fn spell_cant_be_countered(
     };
     Ok(query.live_static_restrictions()?.iter().any(|live| {
         live.restriction == StaticRestriction::ControllerCreatureSpellsCantBeCountered
-            && query.controller(live.source) == Some(controller)
+            && live.you(query) == Some(controller)
     }))
 }
 
@@ -122,7 +140,7 @@ impl MagicEngine {
         }
         Ok(!self.live_static_restrictions()?.iter().any(|live| {
             live.restriction == StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
-                && query.controller(live.source) == Some(active)
+                && live.you(query) == Some(active)
         }))
     }
 }

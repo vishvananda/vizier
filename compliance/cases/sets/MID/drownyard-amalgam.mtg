@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MID.drownyard-amalgam";
+case = "Drownyard Amalgam enters and the targeted player mills exactly three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Drownyard Amalgam"];
+covers = ["603.6a", "701.17a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2378d6fc-b6ba-4a44-b951-5698ed507e4c" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine;
+  }
+
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

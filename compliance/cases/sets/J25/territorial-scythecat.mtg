@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.J25.territorial-scythecat";
+case = "Territorial Scythecat gets one counter for a land of its controller only and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Territorial Scythecat"];
+covers = ["603.6a", "122.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75d38954-6148-4d95-bf4b-cb82efcbe8df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A play $forest;
+  A pass priority;
+  B pass priority;
+  A cast $orni;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$hawk -> $card];
+  A assign combat_damage from $card = [$hawk: 1, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $theirs;
+  B pass priority;
+  A pass priority;
+}

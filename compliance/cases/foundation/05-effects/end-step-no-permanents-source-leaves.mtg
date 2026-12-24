@@ -13,7 +13,7 @@ state {
     number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
   }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Pestilence" as $source { owner = A; controller = A; zone = battlefield; }
 }
 

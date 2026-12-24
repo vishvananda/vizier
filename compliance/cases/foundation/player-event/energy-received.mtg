@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_event.energy_received";
+case = "Getting an energy counter triggers once for the event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["107.14", "603.2", "603.3d"];
+
+state {
+  card oracle "b057c8ff-f169-41cd-a594-026f1a6cb0f9" as $module { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $module ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $module choice 0 = $bear;
+  A pass priority; B pass priority;
+}

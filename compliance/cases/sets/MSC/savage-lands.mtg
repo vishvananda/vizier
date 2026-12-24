@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.savage-lands";
+case = "Savage Lands enters tapped and adds each of its three printed colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Savage Lands"];
+covers = ["614.1d", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "a3292406-3f49-42d6-a547-e43dd5797f84" as $played { owner = A; zone = hand; }
+  card oracle "a3292406-3f49-42d6-a547-e43dd5797f84" as $source_b { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_b { owner = A; zone = hand; }
+  card oracle "a3292406-3f49-42d6-a547-e43dd5797f84" as $source_r { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_r { owner = A; zone = hand; }
+  card oracle "a3292406-3f49-42d6-a547-e43dd5797f84" as $source_g { owner = A; controller = A; zone = battlefield; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_g { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+  A cast $spell_b;
+  A cast $spell_r;
+  A cast $spell_g;
+}

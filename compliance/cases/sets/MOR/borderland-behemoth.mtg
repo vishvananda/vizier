@@ -12,7 +12,9 @@ covers = ["302.4", "702.19", "613.4"];
 # Existing continuous characteristic query and trample owners are reused.
 # This case excludes self, opposing Giants, graveyard Giants and controlled non-Giants.
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Borderland Behemoth" as $behemoth {

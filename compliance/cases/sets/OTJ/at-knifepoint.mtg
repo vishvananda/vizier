@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTJ.at-knifepoint";
+case = "Only the first crime of the controller creates a Mercenary and only the outlaws of the controller have first strike in the turn of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "At Knifepoint"];
+covers = ["700.13", "702.7b", "700.12", "603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 }; mana B = { red: 1 };
+  card oracle "bddb2064-afdb-4184-ae4a-633745e64a3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b0 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $b0 targeting A;
+  A cast $b1 targeting B;
+  A cast $b2 targeting B;
+  A attack [$rogue] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $rogue];
+}

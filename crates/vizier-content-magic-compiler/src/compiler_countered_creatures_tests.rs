@@ -26,9 +26,30 @@ fn roundtrip(text: &str) -> crate::LoadedCardPack {
 }
 
 pub(crate) fn countered_keyword_checks_controller_and_counter() {
+    use vizier_content_magic::StaticObjectFilter;
     let loaded = roundtrip("Each creature you control with a +1/+1 counter on it has flying.");
     let selector = &loaded.catalog.abilities[0].static_contributions[0].selector;
-    assert_eq!(selector.with_counter, Some(CounterKind::PlusOnePlusOne));
+    assert_eq!(
+        selector.object_filter,
+        Some(StaticObjectFilter::Counter(CounterKind::PlusOnePlusOne))
+    );
+    let loaded = roundtrip("Creatures you control with counters on them have flying.");
+    let selector = &loaded.catalog.abilities[0].static_contributions[0].selector;
+    assert_eq!(selector.object_filter, Some(StaticObjectFilter::AnyCounter));
+    for (text, filter) in [
+        (
+            "Creatures you control with flying get +1/+1.",
+            StaticObjectFilter::HasKeyword(vizier_content_magic::GrantedKeyword::Flying),
+        ),
+        (
+            "Modified creatures you control have lifelink.",
+            StaticObjectFilter::Modified,
+        ),
+    ] {
+        let loaded = roundtrip(text);
+        let selected = &loaded.catalog.abilities[0].static_contributions[0].selector;
+        assert_eq!(selected.object_filter, Some(filter));
+    }
     assert_eq!(selector.controller, StaticControllerScope::SourceController);
 }
 
@@ -40,12 +61,34 @@ pub(crate) fn countered_draw_is_a_typed_counted_proposal() {
         .catalog
         .program(loaded.catalog.abilities[0].programs.resolution.unwrap())
         .unwrap();
+    let selected = program
+        .operations
+        .iter()
+        .find_map(|operation| {
+            let Operation::SelectMatching { predicate, out, .. } = operation else {
+                return None;
+            };
+            let mut has_counter = false;
+            predicate.visit(&mut |part| {
+                has_counter |= matches!(
+                    part,
+                    vizier_rules::ObjectPredicate::CounterCount {
+                        kind: Some(CounterKind::PlusOnePlusOne),
+                        comparison: vizier_rules::IntegerComparison::GreaterThan,
+                        value: 0,
+                    }
+                );
+            });
+            has_counter.then_some(*out)
+        })
+        .expect("selected creatures with a +1/+1 counter");
     assert!(program.operations.iter().any(|operation| matches!(
         operation,
         Operation::Query {
-            kind: QueryKind::ControlledCreaturesWithCounterCount,
+            kind: QueryKind::ObjectSetSize,
+            inputs,
             ..
-        }
+        } if inputs.as_slice() == [selected]
     )));
     vizier_rules::verify(program, &vizier_rules::NativeRegistry::default()).unwrap();
 }

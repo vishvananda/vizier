@@ -5,8 +5,14 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.observed_card_entry_moves_top",
+    "foundation.library_top.land_taken"
+  ],
+  "set_cases": [
+    "set.TDM.traveling-botanist",
+    "set.TDM.traveling-botanist-nonland"
+  ]
 }

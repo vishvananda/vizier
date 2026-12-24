@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casts.grant_of_milled_card";
+case = "The card that Tablet of Discovery mills can be cast this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "casts", "persistence:casts-grant-of-milled-card"];
+covers = ["601.3", "701.17a", "701.17c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  card oracle "19cf5798-4600-4a66-b1c7-de77bde157d0" as $tablet { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+}
+
+actions {
+  A cast $tablet;
+  checkpoint;
+  A cast $shock targeting B;
+}

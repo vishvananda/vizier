@@ -5,8 +5,16 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocker_hits_twice",
+    "foundation.combat.targeted_double_strike_spell_hits_twice"
+  ],
+  "set_cases": [
+    "set.DTK.arashin-foremost",
+    "set.DTK.arashin-foremost-legal",
+    "set.DTK.arashin-foremost-self",
+    "set.DTK.arashin-foremost-theirs"
+  ]
 }

@@ -1,11 +1,14 @@
-//! Observe committed gains and losses for controller life-change triggers.
+//! Observe committed gains and losses for life-change triggers. The scope of
+//! each trigger names the players it watches.
 //!
 //! CR 118.3: damage dealt to a player and a paid or lost life total both cause
 //! that player to lose life. Applying damage lowers the life total inside its
 //! own event, so the boundary reports the loss from the damage assignments,
 //! while every other life change arrives as a `LifeChanged` event.
 
-use vizier_content_magic::{SourceTapCondition, TriggerControllerScope, TriggerSubject};
+use vizier_content_magic::{
+    SourceTapCondition, TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+};
 use vizier_core::{EventSeq, PlayerId};
 
 use super::EngineFault;
@@ -25,33 +28,47 @@ pub(super) fn collect(
     if lost <= GameInt::ZERO || query.player(player).is_none() {
         return Ok(());
     }
-    collect_change(query, player, Some(lost), caused_by, output)
+    collect_change(
+        query,
+        player,
+        TriggerEventKind::LifeChange,
+        lost,
+        caused_by,
+        output,
+    )
 }
 
 /// One observation per gain event, regardless of the number of life gained.
 pub(super) fn collect_gain(
     query: RulesQuery<'_>,
     player: PlayerId,
+    gained: GameInt,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    collect_change(query, player, None, caused_by, output)
+    if gained <= GameInt::ZERO || query.player(player).is_none() {
+        return Ok(());
+    }
+    collect_change(
+        query,
+        player,
+        TriggerEventKind::LifeGain,
+        gained,
+        caused_by,
+        output,
+    )
 }
 
 fn collect_change(
     query: RulesQuery<'_>,
     player: PlayerId,
-    lost: Option<GameInt>,
+    event: TriggerEventKind,
+    amount: GameInt,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let event = if lost.is_some() {
-        vizier_content_magic::TriggerEventKind::LifeChange
-    } else {
-        vizier_content_magic::TriggerEventKind::LifeGain
-    };
     let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.objects_in(battlefield) {
+    for source in query.battlefield_ability_sources(battlefield) {
         let Some(object) = query.object(*source) else {
             continue;
         };
@@ -61,69 +78,124 @@ fn collect_change(
         if permanent.phased_out {
             continue;
         }
-        let Some(definition) = super::trigger_reference::card_definition(object) else {
-            continue;
-        };
         let current = query
             .current_characteristics_shared(*source)
             .map_err(|_| EngineFault::Characteristics)?;
         let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-        if controller != player {
-            continue;
-        }
-        for ability in query.pack.life_change_trigger_definitions(definition) {
-            if !current.abilities.contains(&ability.id) {
+        for ability in super::combat_trigger_definitions::current_instances(
+            query,
+            *source,
+            event,
+            &current.abilities,
+        )? {
+            if !ability
+                .active_zones
+                .zones
+                .contains(&vizier_content_magic::AbilityZone::Battlefield)
+            {
                 continue;
             }
-            let trigger = ability
-                .trigger
-                .as_ref()
-                .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-            if !trigger.observes(event) {
-                continue;
-            }
-            if !trigger.additional_events.is_empty()
-                || trigger.condition_program.is_some()
-                || trigger.intervening_condition.is_some()
-                || trigger.step.is_some()
-                || trigger.from_zone.is_some()
-                || trigger.to_zone.is_some()
-                || trigger.source_tap_condition != SourceTapCondition::Any
-                || trigger.activation_cost_filter
-                    != vizier_content_magic::TriggerActivationCostFilter::Any
-                || trigger.activation_kind_filter
-                    != vizier_content_magic::TriggerActivationKindFilter::Any
-                || trigger.controller_scope != TriggerControllerScope::SourceController
-                || trigger.exclude_source
-                || trigger.subject != TriggerSubject::Any
-                || trigger.object_filter.is_some()
-                || if lost.is_some() {
-                    trigger.captures.as_slice() != [vizier_content_magic::TriggerCapture::LifeLost]
-                } else {
-                    !trigger.captures.is_empty()
-                }
-                || trigger.observation_condition.is_some()
-            {
-                return Err(EngineFault::TriggerConditionProgramUnhandled);
-            }
-            // A payment with the validated LifeLost capture repeats once per point.
-            if ability.resolution_payment.is_some()
-                && lost.is_some_and(|amount| {
-                    amount.get() > i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
-                })
-            {
-                return Err(EngineFault::ProgramEvaluation);
-            }
-            output.push(ObservedTrigger {
-                address: query.address(),
-                ability: ability.clone(),
-                source: ObjectReference::Live(*source),
-                controller,
-                caused_by,
-                captured: lost.map(TypedValue::Integer).into_iter().collect(),
-            });
+            observe(
+                query,
+                (ability, &ObjectReference::Live(*source), controller),
+                (player, event, amount, caused_by),
+                output,
+            )?;
         }
     }
+    for created in super::created_watchers::watching(query, event)? {
+        observe(
+            query,
+            (created.ability, created.source, created.controller),
+            (player, event, amount, caused_by),
+            output,
+        )?;
+    }
+    for watcher in super::graveyard_watchers::watching(query, event)? {
+        observe(
+            query,
+            (watcher.ability, &watcher.source, watcher.controller),
+            (player, event, amount, caused_by),
+            output,
+        )?;
+    }
+    Ok(())
+}
+
+/// Observe one change of a life total for one ability of one source.
+fn observe(
+    query: RulesQuery<'_>,
+    (ability, source, controller): (
+        &vizier_content_magic::AbilityDefinition,
+        &ObjectReference,
+        PlayerId,
+    ),
+    (player, event, amount, caused_by): (PlayerId, TriggerEventKind, GameInt, EventSeq),
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let trigger = ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    let player_watched = match trigger.controller_scope {
+        TriggerControllerScope::Any => true,
+        TriggerControllerScope::SourceController => controller == player,
+        TriggerControllerScope::OpponentOfSourceController => {
+            query.players_are_opponents(controller, player)
+        }
+        TriggerControllerScope::ChosenPlayer | TriggerControllerScope::AttachedController => {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        }
+    };
+    if !player_watched {
+        return Ok(());
+    }
+    // The boundary tests an event condition and an intervening "if" of each
+    // observed trigger (rules 603.2 and 603.4).
+    if !trigger.additional_events.is_empty()
+        || trigger.step.is_some()
+        || trigger.from_zone.is_some()
+        || trigger.to_zone.is_some()
+        || trigger.source_tap_condition != SourceTapCondition::Any
+        || trigger.activation_cost_filter != vizier_content_magic::TriggerActivationCostFilter::Any
+        || trigger.activation_kind_filter != vizier_content_magic::TriggerActivationKindFilter::Any
+        || trigger.exclude_source
+        || trigger.subject != TriggerSubject::Any
+        || trigger.object_filter.is_some()
+        || trigger.observation_condition.is_some()
+    {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    let mut captured = match (event, trigger.captures.as_slice()) {
+        (TriggerEventKind::LifeGain | TriggerEventKind::LifeChange, []) => Vec::new(),
+        (TriggerEventKind::LifeGain, [TriggerCapture::LifeGained])
+        | (TriggerEventKind::LifeChange, [TriggerCapture::LifeLost]) => {
+            vec![TypedValue::Integer(amount)]
+        }
+        _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
+    };
+    super::trigger_event_values::add_event_player(
+        query.pack.catalog(),
+        ability,
+        event,
+        Some(player),
+        &mut captured,
+    )?;
+    // A payment with the validated LifeLost capture repeats once per point.
+    if ability.resolution_payment.is_some()
+        && event == TriggerEventKind::LifeChange
+        && amount.get() > i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+    {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    output.push(ObservedTrigger {
+        address: query.address(),
+        ability: ability.clone(),
+        source: source.clone(),
+        controller,
+        caused_by,
+        captured,
+    });
     Ok(())
 }
 

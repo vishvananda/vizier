@@ -5,8 +5,17 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source_combat_counter.unblocked",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.LRW.wanderwine-prophets",
+    "set.LRW.wanderwine-prophets-champion",
+    "set.LRW.wanderwine-prophets-decline",
+    "set.LRW.wanderwine-prophets-none",
+    "set.LRW.wanderwine-prophets-stay"
+  ]
 }

@@ -10,7 +10,10 @@ covers = ["303.4", "510.1", "614.9", "616.1"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { white: 2, colorless: 2 };
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "2f57a220-9f64-4143-979a-d6aaf63d49b2" as $first { owner = B; controller = B; zone = battlefield; }
   card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $second { owner = B; controller = B; zone = battlefield; }

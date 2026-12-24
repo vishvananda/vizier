@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MMQ.timid-drake-owner";
+case = "An opposing creature entering returns a controlled Timid Drake to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Timid Drake"];
+covers = ["603.6a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "aa8c5467-190a-4c6a-872c-56b8f8d01a2b" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $sailor;
+}

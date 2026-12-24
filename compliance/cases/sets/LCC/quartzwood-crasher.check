@@ -1,0 +1,11 @@
+legal;
+B.life = 5;
+$created_token_1.power = 7;
+$created_token_1.toughness = 7;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dinosaur", "Beast"];
+$created_token_2.power = 6;
+$created_token_2.toughness = 6;
+battlefield.objects = [$card, $hound, $bear, $created_token_1, $created_token_2];
+stack.objects = [];

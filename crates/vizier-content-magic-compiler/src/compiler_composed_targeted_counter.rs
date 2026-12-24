@@ -106,17 +106,20 @@ pub(crate) mod tests {
         let ability = &compiled.abilities[0];
         assert_eq!(ability.spec.targets.len(), 2);
         assert_eq!(ability.spec.targets[0], ability.spec.targets[1]);
-        assert_eq!(ability.spec.effects.len(), 2);
-        assert!(ability.spec.effects.iter().all(|effect| matches!(
-            effect,
-            EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(crate::CounterKind::PlusOnePlusOne),
-                amount: CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Target,
+        let changes = ability
+            .program
+            .operations
+            .iter()
+            .filter_map(|op| match op {
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CounterChange,
+                    inputs,
+                } => Some(inputs[0]),
+                _ => None,
             })
-        )));
-
+            .collect::<Vec<_>>();
+        assert_eq!(changes.len(), 2);
+        assert_ne!(changes[0], changes[1]);
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source.to_string(), &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();

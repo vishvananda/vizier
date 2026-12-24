@@ -9,9 +9,13 @@ use std::{
     path::{Path, PathBuf},
     thread,
 };
+use vizier_content_magic::content_parts::{
+    produce_release, release_files, write_release_directory,
+};
 use vizier_content_magic_compiler::{
-    CardCoverage, CardSource, CompiledCard, CoverageReport, EvidenceManifest,
-    OracleGrammarCompiler, OracleGrammarSnapshot, default_ruleset, load_cardpack,
+    CardCoverage, CardPackCompileError, CardSource, CompiledCard, CoverageReport, EvidenceManifest,
+    IdLedger, LoadedCardPack, OracleGrammarCompiler, OracleGrammarSnapshot, default_ruleset,
+    load_cardpack,
 };
 use vizier_rules::Ruleset;
 
@@ -19,6 +23,9 @@ use super::{
     ToolError, create_parent, format_hash, path_argument, print_audit, read_source, require_end,
     source_evidence, write_evidence,
 };
+
+/// The ID ledger of a release directory that the repository keeps.
+pub(super) const LEDGER_FILE: &str = "ledger.txt";
 
 fn published_snapshot(source: &str, archive: &Path) -> Result<OracleGrammarSnapshot, ToolError> {
     let ids = source_ids(source).collect::<Result<_, _>>()?;
@@ -32,10 +39,32 @@ enum Frontend {
 }
 
 impl Frontend {
+    fn load(source: &str, published_faces: Option<&Path>) -> Result<Self, ToolError> {
+        if let Some(path) = published_faces {
+            return Ok(Self::Published(published_snapshot(source, path)?));
+        }
+        let compiler = OracleGrammarCompiler::load()
+            .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
+        Ok(Self::Live(Box::new(compiler)))
+    }
+
     fn compile(&self, line: &str, ruleset: &Ruleset) -> Result<CompiledCard, Box<CardCoverage>> {
         match self {
             Self::Live(compiler) => compiler.compile_json_line(line, ruleset),
             Self::Published(snapshot) => snapshot.compile_json_line(line, ruleset),
+        }
+    }
+
+    /// Links the release that keeps the IDs of the ledger.
+    fn link(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+        ledger: &mut IdLedger,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        match self {
+            Self::Live(compiler) => compiler.link_ledger_release(source, evidence, ledger),
+            Self::Published(snapshot) => snapshot.link_ledger_release(source, evidence, ledger),
         }
     }
 }
@@ -90,6 +119,9 @@ pub(super) fn command(
         println!("{}", format_hash(OracleGrammarCompiler::compiler_hash().0));
         return Ok(());
     }
+    if command == "release-write" {
+        return release_write(arguments, published_faces.as_deref());
+    }
     if !matches!(command, "evidence" | "build" | "verify") {
         return Err(ToolError::Usage);
     }
@@ -103,13 +135,7 @@ pub(super) fn command(
     require_end(arguments)?;
 
     let source = fs::read_to_string(source)?;
-    let frontend = if let Some(path) = published_faces {
-        Frontend::Published(published_snapshot(&source, &path)?)
-    } else {
-        let compiler = OracleGrammarCompiler::load()
-            .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
-        Frontend::Live(Box::new(compiler))
-    };
+    let frontend = Frontend::load(&source, published_faces.as_deref())?;
     let Some(artifact) = artifact else {
         return write_evidence(&source, &evidence, |line, ruleset| {
             frontend.compile(line, ruleset)
@@ -117,6 +143,9 @@ pub(super) fn command(
         .map(drop);
     };
     let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence)?)?;
+    if command == "verify" && artifact.is_dir() {
+        return verify_release(&source, &evidence, &artifact, &frontend);
+    }
     let expected = match frontend {
         Frontend::Live(compiler) => compiler.compile_cardpack_artifact(&source, &evidence)?,
         Frontend::Published(snapshot) => snapshot.compile_cardpack_artifact(&source, &evidence)?,
@@ -134,6 +163,58 @@ pub(super) fn command(
     Ok(())
 }
 
+/// Links the release that keeps the ledger's IDs, writes its directory and
+/// then the ledger with the new IDs. The ledger file must exist, except with
+/// `--first-release`, which starts it. Prints the release root.
+fn release_write(
+    arguments: &mut Peekable<impl Iterator<Item = OsString>>,
+    published_faces: Option<&Path>,
+) -> Result<(), ToolError> {
+    let first_release = arguments.peek().is_some_and(|arg| arg == "--first-release");
+    if first_release {
+        arguments.next();
+    }
+    let source = path_argument(arguments.next())?;
+    let evidence = path_argument(arguments.next())?;
+    let ledger_path = path_argument(arguments.next())?;
+    let directory = path_argument(arguments.next())?;
+    require_end(arguments)?;
+
+    let mut ledger = IdLedger::read(&ledger_path, first_release)?;
+    let source = fs::read_to_string(source)?;
+    let evidence = EvidenceManifest::from_text(&fs::read_to_string(evidence)?)?;
+    let linked = Frontend::load(&source, published_faces)?.link(&source, &evidence, &mut ledger)?;
+    let release = produce_release(&linked)?;
+    write_release_directory(&release, &directory)?;
+    create_parent(&ledger_path)?;
+    fs::write(ledger_path, ledger.to_text())?;
+    println!("{}", format_hash(release.root.0.0));
+    Ok(())
+}
+
+/// Links the source with the ledger of the directory and compares each file
+/// of that release with the file in the directory. A link that needs a new ID
+/// is out of date.
+fn verify_release(
+    source: &str,
+    evidence: &EvidenceManifest,
+    directory: &Path,
+    frontend: &Frontend,
+) -> Result<(), ToolError> {
+    let ledger = IdLedger::read(&directory.join(LEDGER_FILE), false)?;
+    let mut linked_ledger = ledger.clone();
+    let linked = frontend.link(source, evidence, &mut linked_ledger)?;
+    if linked_ledger != ledger {
+        return Err(ToolError::ArtifactOutOfDate);
+    }
+    for (name, expected) in release_files(&produce_release(&linked)?)? {
+        if fs::read(directory.join(name))? != expected {
+            return Err(ToolError::ArtifactOutOfDate);
+        }
+    }
+    Ok(())
+}
+
 fn source_ids(source: &str) -> impl Iterator<Item = Result<String, serde_json::Error>> {
     source
         .lines()
@@ -147,6 +228,20 @@ pub(super) fn draft_published_artifact(
     archive: &Path,
 ) -> Result<Vec<u8>, ToolError> {
     draft_artifact(source, evidence_path, &published_snapshot(source, archive)?)
+}
+
+/// The release of a source that keeps the IDs of the ledger.
+pub(super) fn draft_published_release(
+    source: &str,
+    evidence_path: &Path,
+    archive: &Path,
+    ledger: &mut IdLedger,
+) -> Result<LoadedCardPack, ToolError> {
+    let snapshot = published_snapshot(source, archive)?;
+    let evidence = write_evidence(source, evidence_path, |line, ruleset| {
+        snapshot.compile_json_line(line, ruleset)
+    })?;
+    Ok(snapshot.link_ledger_release(source, &evidence, ledger)?)
 }
 
 fn draft_artifact(

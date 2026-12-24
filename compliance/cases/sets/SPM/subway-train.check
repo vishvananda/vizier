@@ -1,0 +1,10 @@
+legal;
+$first.zone = battlefield;
+$card.zone = battlefield;
+$card.card_types = ["Artifact", "Creature"];
+$pilot.tapped = true;
+$basic.zone = A.hand;
+$basic2.zone = A.library;
+$dual.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

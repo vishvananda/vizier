@@ -5,8 +5,17 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.shared_proofs.spell_cannot_target_lurker"
+  ],
+  "set_cases": [
+    "set.5ED.anti-magic-aura",
+    "set.5ED.anti-magic-aura-aura",
+    "set.5ED.anti-magic-aura-aura-partner",
+    "set.5ED.anti-magic-aura-spell",
+    "set.5ED.anti-magic-aura-spell-partner"
+  ]
 }

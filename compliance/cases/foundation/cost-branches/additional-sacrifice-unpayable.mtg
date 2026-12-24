@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.cost_branches.additional_sacrifice_unpayable";
+case = "The paid form needs a permanent that can pay its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "near-miss"];
+covers = ["601.2b", "601.2h", "118.8", "118.3"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "1779af8e-38fc-4043-b5fa-ee16a7ea840c" as $spell { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$wurm]; };
+}

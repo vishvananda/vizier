@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLS.dromar-s-cavern-mana";
+case = "Dromar's Cavern taps for each of its three colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Dromar's Cavern"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8b57707-796d-4488-8f91-65bb75bc6281" as $g0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8b57707-796d-4488-8f91-65bb75bc6281" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8b57707-796d-4488-8f91-65bb75bc6281" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $w { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $b { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $pitch { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $w;
+  A cast $u;
+  A cast $b targeting B;
+  B choose for $b choice 0 = $pitch;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.spinner";
+case = "Etherium Spinner creates one flying Thopter above the creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-spinner"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b501128b-2797-401b-8aec-923050081cae" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

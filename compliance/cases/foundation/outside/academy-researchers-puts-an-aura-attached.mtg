@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.outside.academy_researchers_puts_an_aura_attached";
+case = "Academy Researchers puts an Aura from hand onto the battlefield attached to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "outside", "entry", "persistence:outside-academy-researchers-puts-an-aura-attached"];
+covers = ["303.4", "608.2d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "df2d2c52-475b-4057-9cf8-7886700f0fae" as $researchers { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $researchers;
+  checkpoint;
+  A choose for $researchers choice 0 = true;
+  checkpoint;
+  A choose for $researchers choice 0 = [$aura];
+}

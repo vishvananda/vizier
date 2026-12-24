@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ALA.godsire";
+case = "Godsire attacks without tapping and then taps for an 8/8 red, green and white Beast token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Godsire"];
+covers = ["702.20b", "111.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4252d7f4-c582-4a21-b3af-829c84cb0b09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $card ability printed 2;
+}

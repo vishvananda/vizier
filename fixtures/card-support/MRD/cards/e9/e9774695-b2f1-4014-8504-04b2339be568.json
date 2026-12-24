@@ -5,8 +5,14 @@
   "collector_numbers": [
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.MRD.molten-rain",
+    "set.MRD.molten-rain-nonbasic"
+  ]
 }

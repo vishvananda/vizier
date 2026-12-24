@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_domains.target_opponent_sacrifices";
+case = "Blighted Fen makes the target opponent choose the creature to sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-domains", "persistence:player-domains-blighted-fen"];
+covers = ["602.2", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b8f3da11-7c8f-4846-98a6-204bfd8d572b" as $fen { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $a_creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $fen ability printed 2 targeting B;
+  checkpoint;
+  B choose for $fen choice 0 = [$b_giant];
+}

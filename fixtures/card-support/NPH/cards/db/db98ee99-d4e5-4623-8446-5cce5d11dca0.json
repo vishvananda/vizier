@@ -5,8 +5,15 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.NPH.impaler-shrike",
+    "set.NPH.impaler-shrike-ground",
+    "set.NPH.impaler-shrike-ground-none"
+  ]
 }

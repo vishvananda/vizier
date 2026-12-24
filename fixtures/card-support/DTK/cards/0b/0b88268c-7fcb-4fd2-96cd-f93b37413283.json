@@ -5,8 +5,15 @@
   "collector_numbers": [
     "243"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.two_colors",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.DTK.silumgar-monument",
+    "set.DTK.silumgar-monument-blocked",
+    "set.DTK.silumgar-monument-mana"
+  ]
 }

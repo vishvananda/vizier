@@ -33,6 +33,8 @@ pub enum CaptureSlot {
     Recipient,
     Integer,
     Bool,
+    /// A locked player or object, or a number that names a selection.
+    Operand,
 }
 
 impl CaptureSlot {
@@ -43,6 +45,10 @@ impl CaptureSlot {
             (Self::Player | Self::Recipient, TypedValue::Player(_))
                 | (Self::Object | Self::Recipient, TypedValue::Object(_))
                 | (Self::Integer, TypedValue::Integer(_))
+                | (
+                    Self::Operand,
+                    TypedValue::Player(_) | TypedValue::Object(_) | TypedValue::Integer(_)
+                )
                 | (Self::Bool, TypedValue::Bool(_))
                 | (Self::AbilityDefinition, TypedValue::AbilityDefinition(_))
                 | (Self::Component, TypedValue::Component(_))
@@ -85,11 +91,15 @@ impl CaptureLayout {
 pub fn interception_layout<O, T, I, E>(
     kind: &EffectKind<O, T, I, E>,
 ) -> Option<&'static [CaptureSlot]> {
-    use CaptureSlot::{Integer, Object, Player, Recipient};
+    use CaptureSlot::{Bool, Integer, Object, Operand, Player, Recipient};
     match kind {
         EffectKind::Prevention(value) if value.priority == DAMAGE_PREVENTION_REPLACEMENT_CLASS => {
             match value.predicate? {
                 LOCKED_DAMAGE_PREVENTION_PREDICATE => Some(&[Recipient]),
+                super::CREATED_DAMAGE_EFFECT_PREDICATE => Some(&[
+                    Integer, Integer, Integer, Integer, Operand, Operand, Operand, Bool, Integer,
+                    Integer,
+                ]),
                 super::FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE => {
                     Some(&[Player, Object, Integer, Integer])
                 }
@@ -174,6 +184,7 @@ pub fn interception_captures_match<O, T, I, E, V, C>(
 ) -> bool {
     interception_layout(kind).is_some_and(|layout| layout_matches(layout, captured))
         || super::regeneration_receipt::rider(kind, captured).is_some()
+        || chosen_source_damage_effect(kind, captured)
 }
 
 /// Validation form: produced predicate and class pairs must match their layout;
@@ -201,6 +212,34 @@ pub(in crate::state) fn interception_shape_valid<O, T, I, E, V, C>(
         }
     }
     interception_layout(kind).is_none() || interception_captures_match(kind, captured)
+}
+
+/// A created damage effect on a chosen source also holds the kind and the
+/// mask of the properties that the source must have.
+fn chosen_source_damage_effect<O, T, I, E, V, C>(
+    kind: &EffectKind<O, T, I, E>,
+    captured: &[TypedValue<V, C>],
+) -> bool {
+    let EffectKind::Prevention(value) = kind else {
+        return false;
+    };
+    if value.priority != DAMAGE_PREVENTION_REPLACEMENT_CLASS
+        || value.predicate != Some(super::CREATED_DAMAGE_EFFECT_PREDICATE)
+    {
+        return false;
+    }
+    let [
+        created @ ..,
+        TypedValue::Integer(filter_kind),
+        TypedValue::Integer(mask),
+    ] = captured
+    else {
+        return false;
+    };
+    interception_layout(kind).is_some_and(|layout| layout_matches(layout, created))
+        && matches!(created.get(4), Some(TypedValue::Object(_)))
+        && super::ChosenSourceFilter::from_operands(filter_kind.get(), mask.get())
+            .is_some_and(|filter| filter != super::ChosenSourceFilter::Any)
 }
 
 fn layout_matches<V, C>(layout: &[CaptureSlot], captured: &[TypedValue<V, C>]) -> bool {

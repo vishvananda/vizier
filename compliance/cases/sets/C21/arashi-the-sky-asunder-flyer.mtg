@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C21.arashi-the-sky-asunder-flyer";
+case = "A flying creature is a target for the first ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Arashi, the Sky Asunder"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9277b680-a146-4d4f-9649-39cddafdb585" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$big]; variable x = 3; };
+}

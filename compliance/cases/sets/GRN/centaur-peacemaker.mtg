@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.GRN.centaur-peacemaker";
+case = "When Centaur Peacemaker enters each player gains 4 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Centaur Peacemaker"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "495d95cf-dcce-4a15-a544-79aced7ef98d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

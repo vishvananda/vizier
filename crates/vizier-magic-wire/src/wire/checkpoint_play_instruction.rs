@@ -34,7 +34,8 @@ pub(super) fn validate(
         Some(ElectedPlay::Cast(card)) => engine
             .madness_cast_instruction_source(card)
             .or_else(|| engine.controlled_spell_cast_instruction_source(card))
-            .or_else(|| engine.controlled_land_play_instruction_source(card)),
+            .or_else(|| engine.controlled_land_play_instruction_source(card))
+            .or_else(|| engine.evaluated_cast_instruction_source(card)),
         Some(ElectedPlay::Land(card)) => engine.controlled_land_play_instruction_source(card),
     };
     source.map(|_| ()).ok_or_else(|| {

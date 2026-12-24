@@ -15,7 +15,8 @@ pub(crate) fn disguise_costs_compile_with_granted_only_typed_ward() {
     let base = default_ruleset().expect("ruleset");
     for cost in ["{0}", "{U}", "{5}", "{2}{B}", "{4}{R/G}{R/G}", "{X}{3}{W}"] {
         let card =
-            compile_oracle_fixture(&source(&format!("Disguise {cost}")), &base).expect("disguise");
+            crate::compiler::compile_oracle_fixture(&source(&format!("Disguise {cost}")), &base)
+                .expect("disguise");
         let action = &card.abilities[0];
         assert_eq!(action.mechanic_id, "disguise");
         assert!(action.intrinsic);

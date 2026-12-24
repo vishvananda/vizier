@@ -70,6 +70,7 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
             .iter()
             .map(encode_designation)
             .collect(),
+        entry_host: value.entry_host.as_ref().map(super::super::encode_target),
     }
 }
 
@@ -152,6 +153,12 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
             .into_iter()
             .map(decode_designation)
             .collect::<Result<_, _>>()?,
+        entry_host: value
+            .entry_host
+            .map(super::super::decode_target)
+            .transpose()?,
+        // A pending request is an entry. Only an exile carries a record mark.
+        exiled_with: None,
     };
     if request.completed_cast
         && !matches!(&request.destination, ZoneDestination::Move { role, .. }
@@ -166,6 +173,7 @@ pub(super) fn encode_cause(value: DiscardCause) -> i32 {
     match value {
         DiscardCause::Effect => wire::DiscardCause::Effect as i32,
         DiscardCause::Cost => wire::DiscardCause::Cost as i32,
+        DiscardCause::Cycling => wire::DiscardCause::Cycling as i32,
         DiscardCause::TurnBased => wire::DiscardCause::TurnBased as i32,
     }
 }
@@ -173,6 +181,7 @@ pub(super) fn decode_cause(value: i32) -> Result<DiscardCause, WireError> {
     match wire::DiscardCause::try_from(value) {
         Ok(wire::DiscardCause::Effect) => Ok(DiscardCause::Effect),
         Ok(wire::DiscardCause::Cost) => Ok(DiscardCause::Cost),
+        Ok(wire::DiscardCause::Cycling) => Ok(DiscardCause::Cycling),
         Ok(wire::DiscardCause::TurnBased) => Ok(DiscardCause::TurnBased),
         Ok(wire::DiscardCause::Unspecified) | Err(_) => Err(super::invalid()),
     }

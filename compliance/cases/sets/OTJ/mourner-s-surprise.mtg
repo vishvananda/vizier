@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.OTJ.mourner-s-surprise";
+case = "Mourner's Surprise returns a creature card and makes a red Mercenary that pumps a creature you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Mourner's Surprise"];
+covers = ["111.4", "302.6", "602.5a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "567fa6e0-fc7b-4502-9c51-f2538c411003" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $r1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $r2; }
+}
+
+actions {
+  A cast $card targeting $dead;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1 targeting $mine;
+}

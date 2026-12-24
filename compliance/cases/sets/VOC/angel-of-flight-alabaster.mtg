@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOC.angel-of-flight-alabaster";
+case = "Angel of Flight Alabaster returns a Spirit card from its controller graveyard to the hand at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Angel of Flight Alabaster"];
+covers = ["603.2", "603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9b6a74fb-c48f-4d85-b4b3-96eb80b9efc7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spirit { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; zone = graveyard; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $spirit;
+  A pass priority; B pass priority;
+}

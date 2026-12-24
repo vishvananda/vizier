@@ -61,6 +61,7 @@ pub(crate) fn choose_activated_resolution_mode(
     };
     for effect in &mut evaluated.effects {
         if let ProgramEffect::CreateContinuousEffect { resolution, .. }
+        | ProgramEffect::EntryContinuousEffect { resolution, .. }
         | ProgramEffect::AttachmentContinuousEffect { resolution, .. } = effect
         {
             *resolution = Some(program);

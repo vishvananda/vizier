@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EVE.sturdy-hatchling-fizzle";
+case = "Sturdy Hatchling gains shroud in response to a Shock, which then does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Sturdy Hatchling"];
+covers = ["602.2b", "702.18a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+  card oracle "08e95b6c-9f4c-42d9-ad64-2d905d781d49" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A pass priority;
+  B pass priority;
+}

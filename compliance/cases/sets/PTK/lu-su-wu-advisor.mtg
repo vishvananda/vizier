@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PTK.lu-su-wu-advisor";
+case = "Lu Su, Wu Advisor as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Lu Su, Wu Advisor"];
+covers = ["602.5b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "59238ba1-fde4-4e43-9f24-b24125e59de0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

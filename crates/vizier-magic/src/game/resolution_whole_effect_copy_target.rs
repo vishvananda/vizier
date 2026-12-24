@@ -1,52 +1,73 @@
-use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityZone, ProgramId, TargetControllerRelation,
-    TargetPredicate, TriggerConditionDefinition, TriggerEventKind, TriggerSubject,
-};
-use vizier_rules::{ActionKind, Program, ProgramInvocations, ProgramKind};
+//! Which abilities resolve a copy of the spell that they target.
+//!
+//! The owner is `copy_spell::resolve_ability`. It reads one effect, the copy,
+//! and the spell that the effect names: its copiable values, its announced
+//! choices and, for new targets, the targets that its face accepts (rule
+//! 707.10). A copy of a permanent spell enters as a token (rule 707.10f).
+//!
+//! Work: constant.
 
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, ProgramId, StackKinds, StackObjectTarget, TargetObjectDomain,
+    TargetPredicate,
+};
+use vizier_rules::{ActionKind, ProgramInvocations};
+
+/// `supports_context` has already required isolated actions and no resolution
+/// object choice, payment or subgame.
 pub(super) fn supports_ability(
     definition: &AbilityDefinition,
     id: ProgramId,
-    program: &Program,
     invocations: &ProgramInvocations,
 ) -> bool {
-    let activated = definition.kind == AbilityKind::Activated && definition.activation.is_some();
-    let entry = definition.trigger.as_ref().filter(|trigger| {
-        definition.kind == AbilityKind::Triggered
-            && trigger.event == TriggerEventKind::ZoneChange
-            && trigger.additional_events.is_empty()
-            && trigger.subject == TriggerSubject::Source
-            && trigger.from_zone.is_none()
-            && trigger.to_zone == Some(AbilityZone::Battlefield)
-            && matches!(
-                trigger.intervening_condition,
-                None | Some(TriggerConditionDefinition::SourceWasCast)
-            )
-    });
+    // The copy reads the one object that the one target names.
     let [target] = definition.targets.as_slice() else {
         return false;
     };
-    let legal_target = match &target.predicate {
-        TargetPredicate::SpellTypes(types) => {
-            entry.is_some_and(|trigger| trigger.intervening_condition.is_none()) && types.len() == 2
-        }
-        TargetPredicate::SpellCharacteristics {
-            required_types,
-            controller: TargetControllerRelation::SourceController,
-            excluding_abilities_from_other_sources: None,
-        } => (activated || entry.is_some()) && required_types.len() == 2,
-        _ => false,
-    };
-    legal_target
+    target.minimum == 1
+        && target.maximum == 1
+        // An object that is not a spell gives the owner nothing to copy.
+        && names_only_a_spell(&target.predicate)
+        // A spell ability resolves through `copy_spell::resolve_spell`.
+        && matches!(
+            definition.kind,
+            AbilityKind::Activated | AbilityKind::Triggered
+        )
+        // After the choice of new targets the owner evaluates the program
+        // again. It reads no announced mode and no number chosen on the way,
+        // and a sacrifice has its own plan, which cannot hold a copy.
         && definition.programs.resolution == Some(id)
         && definition.mode_choice.is_none()
-        && definition.resolution_sacrifice.is_none()
-        && definition.resolution_object_choice.is_none()
         && definition.resolution_number_choice.is_none()
-        && definition.resolution_payment.is_none()
-        && definition.resolution_subgame.is_none()
-        && program.kind == ProgramKind::Resolution
-        && invocations.actions_are_isolated
+        && definition.resolution_sacrifice.is_none()
+        // The effect list is exactly the copy.
         && invocations.actions.len() == 1
         && invocations.actions[0].kind == ActionKind::CopyTargetSpell
+}
+
+/// Whether every object that the predicate admits is a spell on the stack.
+fn names_only_a_spell(predicate: &TargetPredicate) -> bool {
+    matches!(
+        predicate,
+        TargetPredicate::Spell
+            | TargetPredicate::SpellWithSingleTarget
+            | TargetPredicate::StackObject(StackObjectTarget {
+                kinds: StackKinds::SPELL,
+                ..
+            })
+            | TargetPredicate::SpellNoncreature
+            | TargetPredicate::SpellWithSingleTargetAtChosenXHalfManaValue
+            | TargetPredicate::SpellTypes(_)
+            | TargetPredicate::SpellSubtypes(_)
+            | TargetPredicate::SpellColors(_)
+            | TargetPredicate::GiftConditionalSpellTypes(_)
+            | TargetPredicate::SpellTargetingSource
+            | TargetPredicate::SpellTargetingSourceControllerPermanent { .. }
+            | TargetPredicate::SpellCardTypesTargetingSourceControllerPermanent { .. }
+            | TargetPredicate::SpellCharacteristics { .. }
+            | TargetPredicate::ObjectMatching {
+                domain: TargetObjectDomain::Spell,
+                ..
+            }
+    )
 }

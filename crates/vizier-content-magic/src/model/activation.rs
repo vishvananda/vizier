@@ -1,4 +1,4 @@
-use super::TriggerStep;
+use super::{ProgramId, TriggerStep};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ActivationTiming {
@@ -12,6 +12,8 @@ pub enum ActivationTiming {
     ControllerTurn,
     Sorcery,
     BeforeAttackers,
+    /// The activating player's turn, before attackers have been declared.
+    ActivatorTurnBeforeAttackers,
     OpponentTurnBeforeAttackers,
     Combat,
     ContinuouslyControlledSinceTurnStart,
@@ -47,6 +49,7 @@ impl ActivationTiming {
             Self::Sorcery => 6,
             Self::ContinuouslyControlledSinceTurnStart => 8,
             Self::BeforeAttackers => 10,
+            Self::ActivatorTurnBeforeAttackers => 11,
         }
     }
 
@@ -107,4 +110,34 @@ pub enum ActivationManaCost {
     /// Pay the mana cost of the activating source card itself.
     /// The catalog encoding is provisional until the next versioned wave.
     SourceObjectManaCost,
+}
+
+/// Generic mana that an activated ability's own text adds to or takes from
+/// its total cost. The engine counts it once, as it determines that cost
+/// (rules 601.2f and 602.2b). The program is read-only and reads the
+/// ability's source and the activating player.
+///
+/// The compiler holds the program itself; a catalog holds its ID.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActivationCostAdjustment<P = ProgramId> {
+    pub program: P,
+    pub count: ActivationCostCount,
+    /// Generic mana for each one counted.
+    pub per: u32,
+    pub direction: ActivationCostDirection,
+}
+
+/// What an [`ActivationCostAdjustment`] program counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivationCostCount {
+    /// A condition: one when the program accepts, zero when it refuses.
+    Condition,
+    /// The integer that the program leaves in this register.
+    Register(u16),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ActivationCostDirection {
+    Increase,
+    Reduction,
 }

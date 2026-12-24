@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.subject_predicates.token_enters";
+case = "Anointer Priest gains life for a creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "subject-predicates", "persistence:subject-predicates-token-enters"];
+covers = ["111.1", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4e0b9273-6614-41a8-9738-959349c0717b" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $sprout hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

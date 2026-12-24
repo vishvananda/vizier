@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_rules.defender_metalcraft";
+case = "Spire Serpent attacks with three artifacts and has the larger power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "persistence:player-rules-defender-metalcraft"];
+covers = ["609.4", "702.3b", "611.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6c0c5832-416f-405f-bb44-c24be6f9d081" as $serpent { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $third { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$serpent] at B hold;
+  checkpoint;
+  B block [];
+}

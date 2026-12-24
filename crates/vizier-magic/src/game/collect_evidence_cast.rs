@@ -41,11 +41,10 @@ fn threshold(engine: &MagicEngine, player: PlayerId) -> Option<u16> {
         .min()
 }
 
-pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
-    can_elect_face(engine, object, player, false)
-}
-
-pub(super) fn can_elect_face(
+/// Whether the cast of this card can still take an alternative cost that a
+/// permanent offers: no permission or instruction that sets the cost allows
+/// it (rule 118.9a).
+pub(super) fn alternative_allowed(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
@@ -70,7 +69,15 @@ pub(super) fn can_elect_face(
         && !super::airbend::can_cast(engine, object, player)
         && super::madness::cast_source(engine, object, player).is_none()
         && super::miracle::cast_source(engine, object, player).is_none()
-        && super::miracle::cast_source(engine, object, player).is_none()
+}
+
+pub(super) fn can_elect_face(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    back: bool,
+) -> bool {
+    alternative_allowed(engine, object, player, back)
         && threshold(engine, player).is_some_and(|minimum| {
             super::collect_evidence::valid_selection(
                 engine.rules_query(),
@@ -79,47 +86,6 @@ pub(super) fn can_elect_face(
                 &super::collect_evidence::candidates(engine.rules_query(), player),
             )
         })
-}
-
-pub(super) fn begin(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-    subject: InFlightSubject,
-) -> MagicOutcome {
-    if engine.priority_holder() != Some(meta.player) {
-        return rejected(CommandRejection::NoPriority);
-    }
-    let cursor =
-        match InFlightAction::for_subject_modes(&engine.state, meta, subject, 1, 1, MODES.to_vec())
-        {
-            Ok(cursor) => cursor,
-            Err(error) => return faulted(error),
-        };
-    engine.in_flight = Some(cursor);
-    engine.pending_mode_decision().map_or_else(
-        || faulted(EngineFault::DecisionRouting),
-        MagicOutcome::SuspendedModes,
-    )
-}
-
-pub(super) fn mode_contract(
-    engine: &MagicEngine,
-    cursor: &InFlightAction,
-) -> Option<(u32, u32, Vec<ModeId>)> {
-    let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = cursor.subject else {
-        return None;
-    };
-    let InFlightStage::Modes { modes, .. } = &cursor.stage else {
-        return None;
-    };
-    (modes.as_slice() == MODES
-        && can_elect_face(
-            engine,
-            object,
-            cursor.meta.player,
-            matches!(cursor.subject, InFlightSubject::CastBack(_)),
-        ))
-    .then(|| (1, 1, MODES.to_vec()))
 }
 
 pub(super) fn current_choice(
@@ -143,21 +109,12 @@ pub(super) fn current_choice(
     })
 }
 
-pub(super) fn resume_mode(
+pub(super) fn choose_evidence(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     subject: InFlightSubject,
-    modes: &[ModeId],
 ) -> MagicOutcome {
-    let object = subject.object();
-    if modes == [MODES[0]] {
-        return if matches!(subject, InFlightSubject::CastBack(_)) {
-            engine.begin_cast_selected_face(meta, object, true, StackChoices::default(), false)
-        } else {
-            engine.begin_cast_without_collect_evidence(meta, object)
-        };
-    }
-    let Some(choice) = current_choice(engine, object, meta.player) else {
+    let Some(choice) = current_choice(engine, subject.object(), meta.player) else {
         return rejected(CommandRejection::CannotPay);
     };
     let cursor = match InFlightAction::for_object_group_choice(
@@ -207,9 +164,12 @@ pub(super) fn resume_group(
     let Some(cursor) = engine.in_flight.as_ref() else {
         return rejected(CommandRejection::NoPendingDecision);
     };
-    let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = cursor.subject else {
+    if !matches!(
+        cursor.subject,
+        InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+    ) {
         return rejected(CommandRejection::IllegalObjectDecision);
-    };
+    }
     let subject = cursor.subject;
     let (decision, revision, selected) = match &command {
         MagicCommand::ChooseObjectGroup {
@@ -262,30 +222,7 @@ pub(super) fn resume_group(
         if let Some(cursor) = engine.in_flight.as_mut() {
             cursor.cast_choices = choices.clone();
         }
-        if matches!(subject, InFlightSubject::CastBack(_)) {
-            engine.begin_cast_selected_face(meta, object, true, choices, false)
-        } else if super::adventure_layout::is_hand_cast_choice(engine, object, meta.player) {
-            let mut cursor = match InFlightAction::for_subject_modes(
-                &engine.state,
-                meta,
-                InFlightSubject::Cast(object),
-                1,
-                1,
-                vec![ModeId(1), ModeId(2)],
-            ) {
-                Ok(cursor) => cursor,
-                Err(error) => return faulted(error),
-            };
-            cursor.cast_choices = choices;
-            cursor.refresh_hash();
-            engine.in_flight = Some(cursor);
-            engine.pending_mode_decision().map_or_else(
-                || faulted(EngineFault::DecisionRouting),
-                MagicOutcome::SuspendedModes,
-            )
-        } else {
-            engine.resume_cast_choices(meta, object, choices)
-        }
+        super::offered_cost::proceed(engine, meta, subject, choices)
     } else {
         engine.in_flight = None;
         MagicOutcome::DecisionAborted

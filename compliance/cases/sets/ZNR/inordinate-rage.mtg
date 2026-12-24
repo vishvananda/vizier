@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZNR.inordinate-rage";
+case = "Inordinate Rage changes one target creature by +3/+2 and then its caster scries 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Inordinate Rage"];
+covers = ["613.4c", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "50402103-14ea-49b0-8e66-d2b7f7a69a41" as $spell { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$top];
+}

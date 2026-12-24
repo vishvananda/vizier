@@ -182,6 +182,7 @@ pub(crate) fn copying_a_commander_does_not_copy_its_designation() {
         copiable,
         copied_from: ObjectReference::Live(objects[0]),
         established_at: Timestamp(1),
+        beneath: Vec::new(),
     }));
     assert!(commanders(&state, objects[2]).is_empty());
     assert_eq!(commanders(&state, objects[0]), vec![PlayerId(1)]);

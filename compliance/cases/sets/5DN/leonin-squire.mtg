@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.5DN.leonin-squire";
+case = "Leonin Squire returns the targeted artifact card with mana value one to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Leonin Squire"];
+covers = ["603.6a", "202.3", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fa19c9d7-fe93-4e93-a5ef-9af9c6cd1a5e" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+}

@@ -1,19 +1,5 @@
 //! CR 711 frames reuse ordinary typed abilities and characteristic contributions.
-use crate::{AbilityAst, CardCoverage, EffectSpec};
-
-pub(super) fn level_up(mut activation: crate::ActivationSpec) -> AbilityAst {
-    activation.timing = crate::ActivationTiming::Sorcery;
-    crate::ability_spec::activated_effects(
-        activation,
-        Vec::new(),
-        vec![EffectSpec::ChangeSourceCounters {
-            counter: crate::CounterKind::Level,
-            amount: crate::ResolutionNumberExpression::Constant(1),
-            maximum: None,
-        }],
-        None,
-    )
-}
+use crate::CardCoverage;
 
 pub(super) fn symbol(clause: &str) -> Option<(u32, Option<u32>)> {
     let mut cursor = crate::compiler_clause_parts::ClauseCursor::new(clause);
@@ -28,40 +14,6 @@ pub(super) fn symbol(clause: &str) -> Option<(u32, Option<u32>)> {
     (minimum <= maximum).then_some((minimum, Some(maximum)))
 }
 
-fn selected(effects: Vec<crate::StaticPermanentEffect>) -> AbilityAst {
-    crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-        selector: crate::StaticPermanentSelector {
-            permanent_types: Vec::new(),
-            excluded_permanent_types: Vec::new(),
-            subtypes: Vec::new(),
-            supertype: None,
-            color: None,
-            color_negated: false,
-            controller: crate::StaticControllerScope::Any,
-            tapped: None,
-            source_tapped: None,
-            with_counter: None,
-            attacking: false,
-            blocking: false,
-            object_relation: crate::StaticObjectRelation::Source,
-        },
-        effects,
-    })
-}
-pub(super) fn band_stats(power: i64, toughness: i64) -> AbilityAst {
-    selected(vec![crate::StaticPermanentEffect::SetBasePowerToughness {
-        power,
-        toughness,
-    }])
-}
-pub(super) fn band_flags(flags: Vec<crate::GrantedKeyword>) -> AbilityAst {
-    selected(
-        flags
-            .into_iter()
-            .map(crate::StaticPermanentEffect::GrantKeyword)
-            .collect(),
-    )
-}
 pub(super) fn apply(card: &mut crate::NormalizedCard, coverage: &mut CardCoverage) {
     if card
         .keywords

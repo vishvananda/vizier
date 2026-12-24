@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.scenario-faults2.delayed-draw-after-library-search";
+case = "A delayed draw after a library search receives none of the searched cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Renewal"];
+covers = ["603.7a", "603.7c", "701.23a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8df46910-ee13-416e-8282-dfe85a90e6d5" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sacrificed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $sacrificed; };
+  A choose for $card choice 0 = $found;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

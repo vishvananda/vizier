@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.death_subject.wish_negative";
+case = "Dying Wish gains and loses no life for negative power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-subject", "persistence:death-subject-wish-negative"];
+covers = ["603.3d", "603.6c", "603.10a", "608.2h", "700.4", "107.1b", "704.5f"];
+
+state {
+  card oracle "302407c8-0842-4f8e-a5aa-5c11a69851c4" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = battlefield; }
+  card oracle "494c819d-7d73-432b-8c96-4cb9dcd31094" as $weak { owner = A; zone = hand; }
+  mana A = { black: 3, colorless: 1 };
+}
+
+actions {
+  A cast $source targeting $dead;
+  A cast $weak targeting $dead hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

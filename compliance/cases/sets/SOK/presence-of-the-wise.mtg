@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOK.presence-of-the-wise";
+case = "Presence of the Wise gains two life for each card in its controller's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Presence of the Wise"];
+covers = ["608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "6728064e-1d4e-4d4f-a0ab-127c23478f3b" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $h2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $h3 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $o1 { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $o2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

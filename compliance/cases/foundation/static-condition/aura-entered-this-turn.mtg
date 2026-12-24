@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_condition.aura_entered_this_turn";
+case = "Shardmage's Rescue gives hexproof in the turn the Aura entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-condition"];
+covers = ["303.4b", "611.3a", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "406247ee-2b86-4068-b5fa-65cdc83a82f4" as $rescue { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $rescue targeting $bears;
+  A pass priority;
+  B cast $shock targeting $bears;
+}

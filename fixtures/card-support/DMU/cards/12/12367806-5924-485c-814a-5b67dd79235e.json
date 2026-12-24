@@ -6,8 +6,13 @@
     "93",
     "402"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.DMU.evolved-sleeper"
+  ]
 }

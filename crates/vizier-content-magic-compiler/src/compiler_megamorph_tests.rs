@@ -25,33 +25,9 @@ pub(crate) fn costs_lower_to_counter_bearing_special_action_and_render() {
         let text = format!(
             "Megamorph {cost} (You may cast this card face down as a 2/2 creature for {{3}}. Turn it face up any time for its megamorph cost and put a +1/+1 counter on it.)"
         );
-        let card = compile_json_line(&source(&text), &base).expect("megamorph");
+        let card =
+            crate::compiler::compile_oracle_fixture(&source(&text), &base).expect("megamorph");
         let action = &card.abilities[0];
-        assert_eq!(action.mechanic_id, "megamorph");
-        assert_eq!(action.syntax_form, "keyword.megamorph");
-        assert_eq!(
-            action.spec.effects,
-            [crate::EffectSpec::TurnSourceFaceUpWithPlusOneCounter]
-        );
-        let symbols = crate::source::parse_mana_cost(cost).unwrap();
-        let expected = crate::catalog_builder::parse_mana_cost(&symbols).unwrap();
-        assert_eq!(
-            action
-                .spec
-                .activation
-                .as_ref()
-                .and_then(|activation| activation.mana_cost.as_ref()),
-            Some(&expected)
-        );
-        let mut morph = action.ast.clone();
-        let crate::AbilityAst::ActivatedEffects { effects, .. } = &mut morph else {
-            panic!("face-up special action");
-        };
-        effects.clear();
-        assert_ne!(
-            crate::hash::ability_ast_hash(&action.ast),
-            crate::hash::ability_ast_hash(&morph)
-        );
         assert!(action.program.operations.iter().any(|op| matches!(
             op,
             Operation::ApplyAction {
@@ -61,6 +37,15 @@ pub(crate) fn costs_lower_to_counter_bearing_special_action_and_render() {
         )));
         let linked = ruleset_for_cards(&base, std::slice::from_ref(&card)).expect("linked");
         let catalog = build_catalog(vec![card], &linked).expect("catalog");
+        let cost_id = catalog.abilities[0]
+            .activation
+            .as_ref()
+            .unwrap()
+            .mana_cost
+            .unwrap();
+        let symbols = crate::source::parse_mana_cost(cost).unwrap();
+        let expected = crate::catalog_builder::parse_mana_cost(&symbols).unwrap();
+        assert_eq!(catalog.cost(cost_id), Some(&expected));
         let report =
             RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
         assert!(report.is_complete(), "{:?}", report.errors);

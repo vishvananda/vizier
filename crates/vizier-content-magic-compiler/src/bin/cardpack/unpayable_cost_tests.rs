@@ -50,6 +50,7 @@ fn unpayable_costs_are_route_b_blockers_clustered_by_symbol_family() {
     let audit = serde_json::to_value(machine_audit_with_hash(
         &cards,
         &report,
+        &std::collections::BTreeMap::new(),
         OracleGrammarCompiler::compiler_hash().0,
     ))
     .expect("audit JSON");

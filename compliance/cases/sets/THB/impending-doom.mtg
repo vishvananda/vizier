@@ -14,7 +14,12 @@ state {
   player B { life = 20; }
   card "Impending Doom" as $aura { owner = A; controller = A; zone = A.hand; }
   card "Balduvian Bears" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { colorless: 3, red: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

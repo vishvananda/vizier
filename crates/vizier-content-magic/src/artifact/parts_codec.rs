@@ -1,7 +1,8 @@
 use super::{
-    Core, Decoder, Descriptor, Encoder, IndexEntry, MAGIC, PartsError, ReleaseFlags, ReleaseRoot,
-    hash, prefix, rows, section,
+    Core, Decoder, Descriptor, Encoder, IndexEntry, MAGIC, PartsError, ReleaseRoot, hash, prefix,
+    rows, section,
 };
+use crate::ReleaseFlags;
 use vizier_core::Hash256;
 
 fn header(encoder: &mut Encoder) {
@@ -39,7 +40,10 @@ pub(super) fn descriptor(value: &Descriptor) -> Vec<u8> {
         encoder.hash(hash);
     }
     encoder.hash(value.evidence);
-    encoder.hash(value.artifact);
+    encoder.bool(value.artifact.is_some());
+    if let Some(artifact) = value.artifact {
+        encoder.hash(artifact);
+    }
     encoder.finish()
 }
 pub(super) fn decode_descriptor(bytes: &[u8], root: ReleaseRoot) -> Result<Descriptor, PartsError> {
@@ -57,7 +61,11 @@ pub(super) fn decode_descriptor(bytes: &[u8], root: ReleaseRoot) -> Result<Descr
         core,
         shards,
         evidence: decoder.hash()?,
-        artifact: decoder.hash()?,
+        artifact: if decoder.bool()? {
+            Some(decoder.hash()?)
+        } else {
+            None
+        },
     };
     decoder.finish()?;
     Ok(value)
@@ -69,7 +77,7 @@ pub(super) fn core(value: &Core) -> Result<Vec<u8>, PartsError> {
     for bound in value.bounds {
         encoder.u32(u32::try_from(bound).map_err(|_| PartsError::LimitExceeded)?);
     }
-    encoder.u8(value.flags.0);
+    flags(&mut encoder, value.flags);
     super::super::catalog::encode_registries(&mut encoder, &value.catalog.registries)?;
     encoder.bytes(&super::super::ruleset::encode(&value.ruleset)?)?;
     encoder.bytes(&rows::encode(&value.catalog)?)?;
@@ -90,10 +98,7 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
     for bound in &mut bounds {
         *bound = decoder.length(1_000_000)?;
     }
-    let flags = ReleaseFlags(decoder.u8()?);
-    if flags.0 & !15 != 0 {
-        return Err(PartsError::InvalidFormat);
-    }
+    let flags = decode_flags(&mut decoder)?;
     let registries = super::super::catalog::decode_registries(&mut decoder)?;
     let ruleset = super::super::ruleset::decode(section(&mut decoder)?)?;
     let catalog = rows::decode(section(&mut decoder)?, &registries, &bounds)?;
@@ -109,6 +114,26 @@ pub(super) fn decode_core(bytes: &[u8], expected: Hash256) -> Result<Core, Parts
         bounds,
         flags,
     })
+}
+fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
+    let (bits, player_actions, minimum_spell_limit) = value.parts();
+    encoder.u32(bits);
+    encoder.u32(player_actions);
+    encoder.bool(minimum_spell_limit.is_some());
+    if let Some(limit) = minimum_spell_limit {
+        encoder.u16(limit);
+    }
+}
+fn decode_flags(decoder: &mut Decoder<'_>) -> Result<ReleaseFlags, PartsError> {
+    let bits = decoder.u32()?;
+    let player_actions = decoder.u32()?;
+    let minimum_spell_limit = if decoder.bool()? {
+        Some(decoder.u16()?)
+    } else {
+        None
+    };
+    ReleaseFlags::from_parts(bits, player_actions, minimum_spell_limit)
+        .ok_or(PartsError::InvalidFormat)
 }
 pub(super) fn shard(entries: &[IndexEntry]) -> Result<Vec<u8>, PartsError> {
     let mut encoder = Encoder::default();

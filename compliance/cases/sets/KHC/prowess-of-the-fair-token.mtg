@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KHC.prowess-of-the-fair-token";
+case = "Prowess creates a green one one Elf Warrior token when another Elf of its controller dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHC", "Prowess of the Fair"];
+covers = ["603.6c", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "31324235-8a2b-4ce4-b0d4-6d947489b930" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $elf;
+  A choose for $card choice 0 = true;
+}

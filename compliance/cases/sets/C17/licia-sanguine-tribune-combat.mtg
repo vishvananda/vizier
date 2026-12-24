@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C17.licia-sanguine-tribune-combat";
+case = "Paying five life gives Licia three counters, and it then strikes first and gains life for its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Licia, Sanguine Tribune"];
+covers = ["602.1", "119.4", "702.7b", "702.15b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "57170e91-6ebe-4b14-bf56-96d8cf6a4d03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DTK.atarka-efreet";
+case = "Atarka Efreet is cast face down, turned face up for its megamorph cost with a counter, and deals one damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Atarka Efreet"];
+covers = ["702.37b", "702.37e", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "177c1f2d-abb9-40ea-afe4-141b08fdeabb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

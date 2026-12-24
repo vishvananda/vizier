@@ -8,7 +8,9 @@ tags = ["set:FRF", "bolster", "choice", "counter", "trigger", "dies"];
 covers = ["701.39a", "122.1", "608.2c"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   card "Pincher Beetles" as $low { counters = {"+1/+0": 4, "+0/+1": 1}; owner = B; controller = A; zone = battlefield; }
   card "Ancient Crab" as $high { owner = A; controller = A; zone = battlefield; }
   card "Dwarven Trader" as $foreign { owner = A; controller = B; zone = battlefield; }

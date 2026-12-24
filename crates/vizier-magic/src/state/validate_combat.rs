@@ -87,6 +87,8 @@ pub(in crate::state) fn validate_combat(
         || flow.turn.phase != super::super::PhaseKind::Combat
         || flow.turn.player.id() != combat.phase_owner
         || !combat_stage_matches_step(combat.stage, flow.turn.step)
+        || (!combat.declared_defenders.is_empty()
+            && flow.turn.step != Some(super::super::StepKind::DeclareBlockers))
         || !unique_players(game, &combat.attacking_players)
         || !unique_players(game, &combat.defending_players)
         || !combat.attacking_players.contains(&combat.phase_owner)
@@ -202,13 +204,25 @@ pub(in crate::state) fn validate_combat_stage(
                 || combat.damage_step.is_some()
         }
         super::super::CombatStage::AttackersDeclared => {
-            !combat.blockers.is_empty() || combat.damage_step.is_some()
+            combat
+                .blockers
+                .iter()
+                .any(|blocker| !combat.declared_defenders.contains(&blocker.controller))
+                || combat.damage_step.is_some()
         }
         super::super::CombatStage::BlockersDeclared => combat.damage_step.is_some(),
         super::super::CombatStage::Damage => combat.damage_step.is_none(),
         super::super::CombatStage::Complete => false,
     };
-    if invalid {
+    // Only a partial declaration names who has declared, and someone is left.
+    let partial = !combat.declared_defenders.is_empty()
+        && (combat.stage != super::super::CombatStage::AttackersDeclared
+            || combat.declared_defenders.len() >= combat.defending_players.len()
+            || combat
+                .declared_defenders
+                .iter()
+                .any(|player| !combat.defending_players.contains(player)));
+    if invalid || partial {
         Err(StateValidationError::InvalidCombat)
     } else {
         Ok(())

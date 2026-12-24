@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LEG.triassic-egg";
+case = "Triassic Egg gains a hatchling counter, then one egg puts a creature from the hand and another returns one from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Triassic Egg"];
+covers = ["602.5b", "122.1", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "4f27abe8-3e98-4bb8-afdb-e4b718d83032" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hatchling": 1}; }
+  card oracle "4f27abe8-3e98-4bb8-afdb-e4b718d83032" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hatchling": 2}; }
+  card oracle "4f27abe8-3e98-4bb8-afdb-e4b718d83032" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $three ability printed 1;
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $held;
+  A activate $two ability printed 2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$dead]; };
+}

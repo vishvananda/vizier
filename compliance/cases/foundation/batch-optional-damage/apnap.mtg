@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.batch_optional_damage.apnap";
+case = "Opponents receive their offers in turn order and a later player accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "multiplayer", "optional-payment", "entry-trigger", "damage", "sacrifice", "boundary:recipient-root-order", "persistence:batch-optional-damage-order"];
+covers = ["101.4", "118.12", "603.3", "608.2c", "701.17"];
+
+state {
+  player C { life = 20; }
+  mana A = { red: 1 };
+  card oracle "b582e485-c024-47f0-ad6f-b918d32288ba" as $devil { owner = A; zone = hand; }
+}
+actions {
+  A cast $devil hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B cancel decision;
+  checkpoint;
+  C choose for $devil choice 0 = [];
+}

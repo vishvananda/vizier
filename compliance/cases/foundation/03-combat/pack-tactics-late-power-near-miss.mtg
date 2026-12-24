@@ -8,7 +8,7 @@ tags = ["foundation:3", "pack-tactics", "trigger"];
 covers = ["207.2c", "508.1", "603.4", "608.2c"];
 
 state {
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Gnoll Hunter" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Highland Giant" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Razorfield Thresher" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

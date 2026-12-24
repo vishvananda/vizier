@@ -5,6 +5,59 @@
 use super::*;
 use crate::activated_ability_cards as ability_cards;
 
+fn hash_trigger_rule(hash: &mut CanonicalHasher, rule: &crate::TriggerRuleSpec) {
+    use vizier_content_magic::{TriggerCauseEvent, TriggerRuleEffect};
+    let filter = |hash: &mut CanonicalHasher, filter: Option<&crate::TriggerRuleFilterSpec>| {
+        hash.bool(filter.is_some());
+        let Some(filter) = filter else {
+            return;
+        };
+        vizier_rules::program_hash::hash_predicate(hash, &filter.predicate);
+        hash.u32(u32::try_from(filter.inputs.len()).unwrap_or(u32::MAX));
+        for input in &filter.inputs {
+            match input {
+                crate::TargetSpecPredicateInput::Controller => hash.tag(1),
+                crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                    hash.tag(2);
+                    hash.bytes(subtype.as_bytes());
+                }
+                crate::TargetSpecPredicateInput::Source => hash.tag(3),
+                crate::TargetSpecPredicateInput::ChosenX => hash.tag(4),
+                crate::TargetSpecPredicateInput::EventPlayer => hash.tag(6),
+                crate::TargetSpecPredicateInput::EventAmount => hash.tag(7),
+                crate::TargetSpecPredicateInput::SourceSuccessor => hash.tag(8),
+                crate::TargetSpecPredicateInput::DefendingPlayer => hash.tag(9),
+                crate::TargetSpecPredicateInput::ActivePlayer => hash.tag(10),
+                crate::TargetSpecPredicateInput::EventObject(number) => {
+                    hash.tag(11);
+                    hash.u32(u32::from(number.tag()));
+                }
+                crate::TargetSpecPredicateInput::Counted(value) => {
+                    crate::hash::target_spec::hash_computed_input(hash, value);
+                }
+            }
+        }
+    };
+    hash.bytes(b"static-trigger-rule-v1");
+    hash.tag(match rule.effect {
+        TriggerRuleEffect::AdditionalTime => 1,
+        TriggerRuleEffect::DoesNotTrigger => 2,
+    });
+    filter(hash, rule.abilities.as_ref());
+    match &rule.cause {
+        Some(cause) => {
+            hash.tag(match cause.event {
+                TriggerCauseEvent::Enters => 1,
+                TriggerCauseEvent::Dies => 2,
+                TriggerCauseEvent::LeavesBattlefield => 3,
+                TriggerCauseEvent::Attacks => 4,
+            });
+            filter(hash, cause.object.as_ref());
+        }
+        None => hash.tag(0),
+    }
+}
+
 pub(super) fn hash_static_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) -> bool {
     use crate::EffectSpec;
     if hash_cardpack_static_effect(hash, effect) {
@@ -254,6 +307,7 @@ fn hash_landwalk_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) 
 
 fn hash_static_rule_effect(hash: &mut CanonicalHasher, rule: &crate::StaticRuleEffect) {
     match rule {
+        crate::StaticRuleEffect::Trigger(rule) => hash_trigger_rule(hash, rule),
         crate::StaticRuleEffect::PlayersCantGainLife => {
             hash.bytes(b"players-cant-gain-life-v1");
         }

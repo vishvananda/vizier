@@ -118,12 +118,30 @@ pub(in crate::game) fn exercise_chosen_movement(mut inspect: impl FnMut(&crate::
                 &wrong_live_operand,
                 &rebuilt,
             ));
-            let mut wrong_return_outcome = rebuilt.clone();
-            wrong_return_outcome.continuation.registers.values[14] =
+            // The pending surveil is inside the branch of the successful
+            // return, so no later instruction reads that outcome. Its
+            // position proves it: the other branch is a different resolution.
+            let mut dead_return_outcome = rebuilt.clone();
+            dead_return_outcome.continuation.registers.values[14] =
                 Some(crate::state::EvaluationValue::Bool(false));
+            assert!(super::super::equivalent_region_card_pending(
+                &engine,
+                &dead_return_outcome,
+                &rebuilt,
+            ));
+            let mut other_branch = rebuilt.clone();
+            let step = other_branch
+                .continuation
+                .cursor
+                .frames
+                .last_mut()
+                .and_then(|frame| frame.path.last_mut())
+                .expect("the branch of the successful return");
+            assert_eq!(step.branch, crate::state::EvaluationBranch::Then);
+            step.branch = crate::state::EvaluationBranch::Else;
             assert!(!super::super::equivalent_region_card_pending(
                 &engine,
-                &wrong_return_outcome,
+                &other_branch,
                 &rebuilt,
             ));
             inspect(&engine);

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.MKM.case-of-the-ransacked-lab",
+    "set.MKM.case-of-the-ransacked-lab-creature",
+    "set.MKM.case-of-the-ransacked-lab-instant",
+    "set.MKM.case-of-the-ransacked-lab-sorcery",
+    "set.MKM.case-of-the-ransacked-lab-three",
+    "set.MKM.case-of-the-ransacked-lab-unsolved"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_condition.entered_this_turn_ends";
+case = "Crew Captain is destructible in the turn after it entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-condition"];
+covers = ["604.1", "611.3a", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0cca60c3-f0be-494d-8c2c-9b135ef83165" as $captain { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $captain;
+  A attack [] at B;
+  B attack [$wurm] at A hold;
+  A block [$captain -> $wurm];
+}

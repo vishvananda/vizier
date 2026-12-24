@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M12.aegis-angel";
+case = "Another permanent gains indestructible and survives lethal damage while the flying Angel is not damaged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Aegis Angel"];
+covers = ["603.3d", "702.12b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "5902e074-7154-4fc7-8776-b87e8b1925e7" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 2; };
+}

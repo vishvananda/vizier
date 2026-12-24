@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRF.ruthless-instincts";
+case = "Ruthless Instincts untaps a creature that then blocks a flyer with reach and destroys it with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Ruthless Instincts"];
+covers = ["700.2a", "702.17b", "702.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "b60aff46-2d5a-47e2-9340-39d34a47c3e1" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$elf]; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$elf -> $flyer];
+}

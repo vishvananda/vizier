@@ -241,7 +241,8 @@ versions.
   server MUST reject the pack before match creation when the ruleset lacks one.
 - A rules update MUST produce a semantic manifest diff covering added or
   removed tags, operation contracts, state schemas, ordering rules, migrations,
-  and recompiled card definitions. Removed stable tags remain reserved.
+  and recompiled card definitions. Removed stable tags remain reserved,
+  except tags the lowering reset removes before its baseline.
 - A running match MUST NOT hot-reload rules, card text, native handlers, custom
   modules, or format policy. New content creates a new ruleset hash for new
   matches.
@@ -357,6 +358,18 @@ textual forms are adapters around that model.
   prevent, modify, schedule, branch, and repeat.
 - An IR operation MUST NOT encode a card name, Oracle sentence, set code, or
   benchmark fixture as its matching rule.
+- Each source AST form MUST have one lowering owner. Lowering MUST compose
+  typed operands, instructions and ability frames and emit IR directly. It
+  MUST NOT admit a card by matching a whole ability, and admission MUST NOT
+  depend on the order of alternative lowerings.
+- Each semantic kind MUST have one IR representation. Object selection MUST
+  use one predicate representation for targets, affected sets, event
+  subjects, searches, counts and costs. An operation, query or selector that
+  bundles steps the compiler can order, or that fixes one predicate in its
+  name, is an architecture defect.
+- Predicates, value expressions, references and durations MUST be typed
+  operand trees that the verifier, evaluator and projection read
+  structurally.
 - The compiler MUST resolve self-reference, linked abilities, named tokens,
   predefined objects, face relations, and referenced definitions to typed IDs.
 - The verifier MUST check operation availability, operand types, control-flow
@@ -859,6 +872,16 @@ capability does not authorize hosted state edits or rules hot reload.
 - Match work MUST scale with live objects, active effects, candidate choices,
   and emitted events. A normal action MUST NOT scan the full card catalog or all
   registered extensions.
+- An effect over a set MUST be proposed as one batch unless the pinned rules
+  require sequential events. Per-batch work such as trigger collection,
+  state-based checks and replacement selection MUST NOT be multiplied by the
+  size of the set.
+- A rule program MUST NOT scan a game collection inside an iteration over a
+  game collection unless the outer item bounds the inner candidates. Work
+  that grows faster than linearly in the candidates requires a rule that
+  defines the larger domain.
+- A reusable runtime path MUST carry scaling evidence: structural counters
+  that grow linearly across at least three candidate-set sizes.
 - Long rule-defined work MUST yield through typed continuations. Resource
   exhaustion MUST pause or quarantine the match with a reproducible trace; it
   MUST NOT skip effects, choose for a player, or invent a win, loss, or draw.
@@ -899,6 +922,17 @@ capability does not authorize hosted state edits or rules hot reload.
   a match; shared cardpacks and frozen rulesets use immutable shared ownership.
 
 ## 11. Cardpacks, snapshots, protocols, and compatibility
+
+- The [Oracle lowering reset](oracle-lowering-reset.md#reset-rules) starts a
+  new IR baseline. Until it closes, catalog, program, state and event hashes
+  may change, IR tags are reassigned without reserving removed pre-reset
+  tags, and each affected version moves once per integration batch with no
+  per-step migration record. Readers MUST still reject every version they
+  were not built for. Pre-reset cardpacks, checkpoints, replays and
+  recipient exports MUST be rejected and regenerated; no upcaster, hash
+  adapter or retained evaluator exists for them. Matches in progress stay
+  on their pinned runtime. The rules below apply again from the baseline
+  the reset closes on.
 
 - Rules IR 131 verifies the bounded library walk and the linked top-exile
   play grant. Magic wire and public schema 151 and state codec 159 retain
@@ -1452,7 +1486,8 @@ capability does not authorize hosted state edits or rules hot reload.
   invocation.
 - A representation-only change MUST preserve canonical state hashes and event
   bytes. A deliberate event contract change requires a version change,
-  migration plan, and behavioral tests.
+  migration plan, and behavioral tests. During the lowering reset, behavioral
+  tests and a version change are sufficient.
 
 ## 12. Execution modes, budgets, and performance
 

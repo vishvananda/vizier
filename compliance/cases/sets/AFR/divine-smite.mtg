@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.divine-smite";
+case = "A nonblack creature of the opponent phases out and a black one is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Divine Smite"];
+covers = ["702.26b", "406.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3b06b242-caed-4c8f-b5ab-30e86061286e" as $card { owner = A; zone = hand; }
+  card oracle "3b06b242-caed-4c8f-b5ab-30e86061286e" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A cast $second targeting $black;
+}

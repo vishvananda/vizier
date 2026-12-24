@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZNR.zagras-thief-of-heartbeats-deathtouch";
+case = "Zagras and its controller's other creature have deathtouch and the opposing blockers do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Zagras, Thief of Heartbeats"];
+covers = ["702.2b", "613.1f", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a2375a23-a1f0-4514-87a0-e699f91acd7d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $arach { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $rogue] at B hold;
+  A pass priority;
+  B block [$arach -> $card, $crab -> $rogue];
+}

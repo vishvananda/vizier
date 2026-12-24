@@ -5,8 +5,15 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MBS.spread-the-sickness",
+    "set.MBS.spread-the-sickness-target-bad",
+    "set.MBS.spread-the-sickness-target-ok"
+  ]
 }

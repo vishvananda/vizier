@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.LTR.march-from-the-black-gate";
+case = "March amasses Orcs on entering and when the own Army attacks, not when an opposing Army attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "March from the Black Gate"];
+covers = ["603.2", "603.6a", "508.1m", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9259e918-ace5-4f13-9035-d8bc8c820d25" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $bears] at B;
+}

@@ -10,10 +10,12 @@ covers = ["701.15a", "701.15b", "514.2"];
 
 state {
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy_card { owner = B; zone = hand; }
-  mana B = { black: 3 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { black: 1 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
   card oracle "1eb6c28d-ebac-4016-ad07-c90081ee4983" as $creature { owner = A; controller = A; zone = battlefield; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn { owner = B; zone = library; }
 }

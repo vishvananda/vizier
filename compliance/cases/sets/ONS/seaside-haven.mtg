@@ -17,7 +17,9 @@ state {
   card "Suntail Hawk" as $bird { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $payment_spell_draw { owner = A; zone = library; }
   card "Urza's Bauble" as $haven_draw { owner = A; zone = library; }
-  mana A = { white: 1, blue: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

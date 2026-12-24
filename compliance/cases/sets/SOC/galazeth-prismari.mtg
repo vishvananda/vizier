@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOC.galazeth-prismari";
+case = "Galazeth Prismari creates a Treasure, and artifacts pay for an instant and a sorcery with its granted ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Galazeth Prismari"];
+covers = ["603.6a", "111.10a", "605.1a", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  card oracle "f9217532-f7cf-4436-b476-72d97a3147dc" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $night { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $card;
+  A activate $jar ability printed 2 producing red;
+  A cast $shock targeting B;
+  A activate $crypt ability printed 2 producing black;
+  A cast $night targeting $card;
+}

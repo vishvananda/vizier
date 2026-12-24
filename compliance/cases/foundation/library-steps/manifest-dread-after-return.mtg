@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_steps.manifest_dread_after_return";
+case = "Manifest dread after a return manifests one of the top two cards and mills the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "library-steps", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.62a", "701.40a"];
+
+state {
+  card oracle "7a335332-87ff-42dc-a547-c84295dd8138" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A choose for $spell choice 0 = [$second];
+}

@@ -88,88 +88,43 @@ pub(super) fn creature_token(
             .collect(),
         power,
         toughness,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }
 
-pub(crate) fn artifact_token(name: &str, ability: AbilityAst) -> TokenSpec {
+/// A predefined artifact token of one subtype. An effect that gives no name
+/// names the token after its subtypes and the word "Token" (rule 111.4).
+pub(crate) fn artifact_token(subtype: &str, ability: AbilityAst) -> TokenSpec {
     TokenSpec {
         mana_cost: None,
         entry_mode: crate::TokenEntryMode::Standard,
         transform_into: None,
-        name: name.to_owned(),
+        name: format!("{subtype} Token"),
         copy_target: false,
         colors: Vec::new(),
         supertypes: Vec::new(),
         permanent_types: vec![crate::PermanentType::Artifact],
-        subtypes: vec![name.to_owned()],
+        subtypes: vec![subtype.to_owned()],
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: vec![ability],
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
-}
-
-pub(crate) fn source_entry_nontoken_copy() -> (AbilityAst, &'static str, &'static str) {
-    let target = crate::TargetSpecPredicate::PermanentCharacteristics {
-        required_types: vec![crate::PermanentType::Creature],
-        required_supertypes: Vec::new(),
-        required_subtypes: Vec::new(),
-        required_keywords: Vec::new(),
-        required_colors: Vec::new(),
-        excluded_types: Vec::new(),
-        excluded_colors: Vec::new(),
-        excluded_supertypes: Vec::new(),
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        controller: crate::TargetSpecControllerRelation::Any,
-        owner: crate::TargetSpecOwnerRelation::Any,
-        nontoken: true,
-        attacking: None,
-        exclude_source: false,
-        comparisons: Vec::new(),
-    };
-    let trigger = crate::TriggerSpec {
-        event: crate::TriggerEventKind::ZoneChange,
-        step: None,
-        source_tap_condition: crate::SourceTapCondition::Any,
-        additional_events: Vec::new(),
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        observation_condition: None,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: Some(crate::AbilityZone::Battlefield),
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter: Some(crate::TargetSpecPredicate::PermanentTypes(vec![
-            crate::PermanentType::Enchantment,
-        ])),
-        controller_scope: crate::TriggerControllerScope::SourceController,
-        exclude_source: false,
-        subject: crate::TriggerSubject::Source,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    };
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(trigger),
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            targets: vec![crate::ability_spec::one(target)],
-            mode_choice: None,
-            effects: vec![EffectSpec::CreateToken {
-                count: ResolutionNumberExpression::Constant(1),
-                token: crate::compiler_token_copy::creature_copy_token(),
-            }],
-            duration: None,
-        },
-        "trigger.source_enters_copy_target_nontoken_creature",
-        "object.create_copy_token",
-    )
 }
 
 pub(super) fn lower(count: &ResolutionNumberExpression) -> Program {
@@ -576,7 +531,7 @@ pub(super) fn normalize_ast(ast: &AbilityAst) -> Option<Result<AbilityAst, &'sta
 
 pub(super) fn normalize_token(token: &TokenSpec) -> Result<TokenSpec, &'static str> {
     if token.name.trim().is_empty()
-        || token.permanent_types.is_empty()
+        || (token.permanent_types.is_empty() && !token.named_card)
         || token.colors.contains(&ManaColor::Colorless)
     {
         return Err("token definition is incomplete");
@@ -598,10 +553,15 @@ pub(super) fn normalize_token(token: &TokenSpec) -> Result<TokenSpec, &'static s
         subtypes: normalize_values(&token.subtypes)?,
         power: token.power,
         toughness: token.toughness,
+        loyalty: token.loyalty,
         keywords: normalize_values(&token.keywords)?,
         abilities: token.abilities.clone(),
         abilities_as_sentence: token.abilities_as_sentence,
+        ability_identities: token.ability_identities.clone(),
         self_reference_is_creature: token.self_reference_is_creature,
+        copy_changes: token.copy_changes.clone(),
+        named_card: token.named_card,
+        size_at_creation: token.size_at_creation,
     })
 }
 

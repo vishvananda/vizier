@@ -1,9 +1,10 @@
 use vizier_rules::{OperationIr as Operation, Register};
 
 use super::{
-    CodecError, Decoder, Encoder, decode_register, decode_register_array, encode_registers,
+    CodecError, Decoder, Encoder, decode_register, decode_register_array, encode_register,
+    encode_registers,
 };
-use crate::program_tags::{decode_integer_comparison, decode_integer_division_rounding};
+use crate::program_tags::{decode_integer_comparison, decode_integer_division_rounding, unknown};
 
 pub(crate) fn decode<Q, A, C, E: From<CodecError>>(
     decoder: &mut Decoder<'_, E>,
@@ -50,6 +51,16 @@ pub(crate) fn decode<Q, A, C, E: From<CodecError>>(
         34 => {
             let [out, left, right] = decode_register_array(decoder)?;
             Operation::CheckedSubtract { out, left, right }
+        }
+        57 => {
+            let out = decode_register(decoder)?;
+            let tag = decoder.u8()?;
+            Operation::IntegerFunction {
+                out,
+                function: vizier_rules::IntegerFunction::from_tag(tag)
+                    .ok_or_else(|| unknown::<E>("integer_function", tag))?,
+                inputs: decoder.vec(decode_register)?,
+            }
         }
         _ => return Ok(None),
     };
@@ -100,6 +111,16 @@ pub(crate) fn encode<Q, A, C, E: From<CodecError>>(
         Operation::CheckedSubtract { out, left, right } => {
             encoder.u8(34);
             encode_registers(encoder, &[*out, *left, *right])?;
+        }
+        Operation::IntegerFunction {
+            out,
+            function,
+            inputs,
+        } => {
+            encoder.u8(57);
+            encode_register(encoder, *out)?;
+            encoder.u8(function.tag());
+            encode_registers(encoder, inputs)?;
         }
         _ => unreachable!("checked arithmetic dispatcher only accepts arithmetic operations"),
     }

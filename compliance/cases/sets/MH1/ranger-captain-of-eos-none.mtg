@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH1.ranger-captain-of-eos-none";
+case = "A creature of mana value two is not found by Ranger-Captain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Ranger-Captain of Eos"];
+covers = ["701.23a", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  card oracle "cada3481-cc2b-4412-b9b5-0436af53aad2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.history3.graveyard_payment_bottom";
+case = "A card put on the bottom of the library keeps the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["118.12a", "401.4", "603.2", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "8d4d70c4-0490-4239-ac8f-dd1d1a008f08" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fuel { owner = A; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $giant choice 0 = [$fuel];
+}

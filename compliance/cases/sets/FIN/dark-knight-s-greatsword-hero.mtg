@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.dark-knight-s-greatsword-hero";
+case = "The Hero created by job select is a 4/1 Hero Knight while equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Dark Knight's Greatsword"];
+covers = ["702.182a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "eda09ed4-7509-4d1e-b169-2b7c1c87e936" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sword;
+}

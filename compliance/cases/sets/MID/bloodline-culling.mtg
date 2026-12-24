@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MID.bloodline-culling";
+case = "Bloodline Culling gives one creature minus five and then gives creature tokens of both players minus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Bloodline Culling"];
+covers = ["613.4c", "111.1", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 4, white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $sum { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "0b7fabe8-bc44-47b1-93bb-b895a1bd0aa9" as $one { owner = A; zone = hand; }
+  card oracle "0b7fabe8-bc44-47b1-93bb-b895a1bd0aa9" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sum;
+  A cast $raise;
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$wall]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; };
+}

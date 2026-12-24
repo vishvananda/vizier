@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MIC.diregraf-colossus";
+case = "Diregraf Colossus counts Zombie cards in its controller's graveyard and makes a tapped Zombie only for a Zombie spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Diregraf Colossus"];
+covers = ["614.1c", "122.1a", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, colorless: 4 };
+  card oracle "fd62ad01-601f-4250-bc2a-8ef3982e45c4" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = A; zone = graveyard; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $z2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1e775053-ab50-4cf7-8eef-e19a6eb79e1b" as $skulk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A cast $skulk;
+}

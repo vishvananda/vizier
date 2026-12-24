@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ability_kinds.entry_chooses_mana_color";
+case = "An entry trigger uses the stack and then adds the chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "trigger"];
+covers = ["605.5a", "608.2d", "603.6a"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "70bb2690-653b-4787-bdd1-d1739a8ae545" as $sentinel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sentinel;
+  A choose for $sentinel choice 0 = 4;
+}

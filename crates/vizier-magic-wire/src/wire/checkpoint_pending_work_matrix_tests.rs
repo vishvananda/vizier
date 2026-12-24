@@ -48,6 +48,7 @@ variant_names!(subject_name, SUBJECTS, InFlightSubject, {
     InFlightSubject::ActivatedAbility(_) => activated_ability,
     InFlightSubject::ResolutionAbility(_) => resolution_ability,
     InFlightSubject::ResolutionSpell(_) => resolution_spell,
+    InFlightSubject::ReturnEntry(_) => return_entry,
     InFlightSubject::SpecialAction(_) => special_action,
     InFlightSubject::TurnUntap(_) => turn_untap,
     InFlightSubject::CombatDamage => combat_damage,
@@ -64,12 +65,14 @@ variant_names!(purpose_name, PURPOSES, PlayerChoicePurpose, {
     PlayerChoicePurpose::ResolutionOpponent => resolution_sacrifice,
     PlayerChoicePurpose::TargetChooser(_) => target_chooser,
     PlayerChoicePurpose::ResolutionNumber(_) => resolution_number,
+    PlayerChoicePurpose::ModeChooser(_) => mode_chooser,
 });
 
 variant_names!(proposal_name, PROPOSALS, RuleReplacementProposal, {
     RuleReplacementProposal::Draw { .. } => draw,
     RuleReplacementProposal::Turn { .. } => turn,
     RuleReplacementProposal::LifeGain { .. } => life_gain,
+    RuleReplacementProposal::CountedEvent { .. } => counted_event,
     RuleReplacementProposal::DeathZoneMove { .. } => death_zone_move,
     RuleReplacementProposal::Destruction { .. } => destruction,
 });
@@ -183,6 +186,7 @@ fn stages() -> Vec<InFlightStage> {
                 ordered: true,
                 allow_repeated: false,
                 candidate_partitions: Vec::new(),
+                relations: Vec::new(),
                 legal_targets: vec![Target::Player(PlayerId(2)), Target::Object(id(11))],
             }],
             choices: choices(),
@@ -221,6 +225,10 @@ fn stages() -> Vec<InFlightStage> {
         InFlightStage::PlayerChoice {
             candidates: vec![PlayerId(2)],
             purpose: PlayerChoicePurpose::Clash,
+        },
+        InFlightStage::PlayerChoice {
+            candidates: vec![PlayerId(2)],
+            purpose: PlayerChoicePurpose::ModeChooser(choices()),
         },
         InFlightStage::TapStateChoice {
             target: id(14),
@@ -275,6 +283,13 @@ fn stages() -> Vec<InFlightStage> {
                 occurrence: 1,
             },
             options: vec![replacement_option(ReplacementChoiceKind::LifeGainWithDraw)],
+        },
+        InFlightStage::ReplacementChoice {
+            proposal: RuleReplacementProposal::CountedEvent {
+                player: PlayerId(2),
+                occurrence: 1,
+            },
+            options: vec![replacement_option(ReplacementChoiceKind::CountMultiplied)],
         },
         InFlightStage::ReplacementChoice {
             proposal: RuleReplacementProposal::DeathZoneMove {
@@ -343,6 +358,7 @@ fn subjects() -> Vec<InFlightSubject> {
         InFlightSubject::ResolutionSpell(id(43)),
         InFlightSubject::SpecialAction(EffectId::from_parts(5, 2)),
         InFlightSubject::TurnUntap(id(44)),
+        InFlightSubject::ReturnEntry(id(45)),
         InFlightSubject::CombatDamage,
         InFlightSubject::CombatDamageAssignment,
         InFlightSubject::CombatDeclaration,
@@ -390,7 +406,7 @@ fn populated_in_flight(engine: &MagicEngine) -> InFlightAction {
     value.activated_mana_abilities = vec![ManaAbilityActivation {
         source: id(50),
         ability_ordinal: 1,
-        mana_kind: Some(ManaKind::Red),
+        mana_kind: Some(ManaKind::Red.into()),
         sacrifice: Some(id(51)),
         counters_removed: None,
     }];

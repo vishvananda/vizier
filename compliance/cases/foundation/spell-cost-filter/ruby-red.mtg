@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.generic_reduction_ruby_red";
+case = "A red creature receives the generic discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Ruby Medallion";
+}
+
+state {
+  mana A = { red: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Leopard-Spotted Jiao" as $spell;
+}

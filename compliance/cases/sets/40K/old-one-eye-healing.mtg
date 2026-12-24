@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.40K.old-one-eye-healing";
+case = "Fast Healing discards exactly two cards to return the card, and a second copy stays when only one card is left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Old One Eye"];
+covers = ["603.2", "603.6e", "118.12"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "86ef2ceb-b7e6-4451-92ec-8528ea191d3a" as $first { owner = A; zone = graveyard; }
+  card oracle "86ef2ceb-b7e6-4451-92ec-8528ea191d3a" as $second { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = $h1;
+  A choose for $first choice 0 = $h2;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [];
+}

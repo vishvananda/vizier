@@ -132,7 +132,10 @@ pub(super) fn decode_selected_permanent_effects(
             ] if power_register.value_type == ValueType::Int
                 && toughness_register.value_type == ValueType::Int
                 && inputs.as_slice() == [*power_register, *toughness_register]
-                && has_unambiguous_selected_tail(&program.operations) =>
+                && (operations
+                    .iter()
+                    .any(|prior| matches!(prior, StaticOperation::RemoveAllAbilities { .. }))
+                    || has_unambiguous_selected_tail(&program.operations)) =>
             {
                 operations.push(StaticOperation::ModifyPowerToughness {
                     power: *power,
@@ -306,6 +309,25 @@ fn decode_ice_selected_operation(
         }
         [
             Operation::ConstInt {
+                out: factor_register,
+                value: factor,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::ManaMultiplier,
+                inputs,
+            },
+            ..,
+        ] if inputs.as_slice() == [*factor_register] => Some((
+            StaticOperation::ManaMultiplier(
+                u8::try_from(*factor)
+                    .ok()
+                    .filter(|factor| *factor > 1)
+                    .ok_or(StaticProgramError)?,
+            ),
+            2,
+        )),
+        [
+            Operation::ConstInt {
                 out: permanent_type_register,
                 value: permanent_type,
             },
@@ -416,12 +438,35 @@ fn decode_targeting_color_restriction(
 }
 
 fn has_unambiguous_selected_tail(operations: &[Operation]) -> bool {
+    // No single pump with a keyword has a supertype change.
+    if operations.iter().any(|operation| {
+        matches!(
+            operation,
+            Operation::EmitContribution {
+                kind: ContributionKind::GrantSupertype | ContributionKind::RemoveSupertype,
+                ..
+            }
+        )
+    }) {
+        return true;
+    }
     let Some(tail) = operations.get(3..) else {
         return false;
     };
     if matches!(
         aura::decode(tail),
         Ok(Some((StaticOperation::RemoveSelectedKeyword(_), _)))
+    ) {
+        return true;
+    }
+    // A typed color operation after a pump distinguishes a selected
+    // contribution from the single pump with an optional keyword.
+    if matches!(
+        simple::decode(tail),
+        Ok(Some((
+            StaticOperation::SetColorSet(_) | StaticOperation::AddColorSet(_),
+            _
+        )))
     ) {
         return true;
     }
@@ -434,6 +479,7 @@ fn has_unambiguous_selected_tail(operations: &[Operation]) -> bool {
             Operation::EmitRestriction {
                 kind: RestrictionKind::AttacksAlone
                     | RestrictionKind::CantBeBlockedByMoreThanOne
+                    | RestrictionKind::CantBeBlockedByGreaterPower
                     | RestrictionKind::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent,
                 inputs,
             } if inputs.is_empty()

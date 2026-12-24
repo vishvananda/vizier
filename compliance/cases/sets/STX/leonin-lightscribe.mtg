@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.STX.leonin-lightscribe";
+case = "Each instant cast and each copy pumps the creatures of the controller of Lightscribe by one, and a spell of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Leonin Lightscribe"];
+covers = ["603.2", "707.10", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2 };
+  mana B = { red: 1 };
+  card oracle "14079b33-cf68-4d16-962c-5c40518c4163" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A cast $twin targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $twin choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bshock targeting A;
+}

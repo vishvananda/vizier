@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.SOS.tragedy-feaster";
+case = "Ward makes the opponent discard or lose the spell, the Demon tramples, and only the end step without life gain makes its controller sacrifice a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Tragedy Feaster"];
+covers = ["702.21a", "702.19b", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0c4277ec-aa12-41f5-8896-c83cfc754d6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $disc { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = B; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card hold;
+  B pass priority; A pass priority;
+  B choose for $card choice 0 = $disc;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $s2 targeting $card hold;
+  B pass priority; A pass priority;
+  B cancel decision;
+  A cast $bless;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$cadet -> $card];
+  A assign combat_damage from $card = [$cadet: 1, B: 6];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$p2];
+}

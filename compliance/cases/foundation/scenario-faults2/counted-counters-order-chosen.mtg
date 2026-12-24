@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.scenario_faults2.counted_counters_order_chosen";
+case = "The affected player applies Doubling Season before Hardened Scales, so one counter becomes three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement-effect"];
+covers = ["614.1a", "616.1", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "a1f3da21-af6d-450e-bf0b-985d158418e6" as $scales { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $bears;
+  A choose for $season choice 0 = true;
+}

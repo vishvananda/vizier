@@ -381,12 +381,17 @@ pub struct RenderSacrificeOffer {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each field is one offer of the payment"
+)]
 pub struct RenderPayment {
     pub assist_players: Vec<u32>,
     pub assist_maximum: Option<i64>,
     /// Zero when unavailable, one when a whole Phyrexian life payment is offered.
     pub phyrexian_life_available: u32,
     pub kicker_available: bool,
+    pub second_kicker_available: bool,
     pub replicate_available: Vec<u32>,
     pub bargain_available: u32,
     pub teamwork_available: u32,
@@ -546,6 +551,24 @@ pub struct RenderActionPreview {
     pub targets: Vec<RenderTargetGroup>,
     pub attacks: Vec<RenderAttackOption>,
     pub blocks: Vec<RenderBlockOption>,
+    pub attack_limits: Vec<RenderAttackLimit>,
+    /// The creatures that can still be declared as blockers.
+    pub block_limit: Option<u32>,
+    /// The requirement counts that a limited attack must reach.
+    pub attack_requirement_count: u32,
+    pub attack_demands: Vec<RenderAttackDemand>,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RenderAttackDemand {
+    /// `None` is any attack; else this player or their planeswalkers.
+    pub defender: Option<u32>,
+    pub count: u32,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RenderAttackLimit {
+    /// `None` limits all attackers.
+    pub defender: Option<RenderTarget>,
+    pub most: u32,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RenderAttackOption {
@@ -553,6 +576,8 @@ pub struct RenderAttackOption {
     pub defender: u32,
     pub required: bool,
     pub blockers: Vec<u64>,
+    pub requirement_count: u32,
+    pub other_requirement_count: u32,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RenderBlockOption {

@@ -87,8 +87,9 @@ pub fn draft(
             },
         })?;
         let value = CardEvidence {
-            catalog_hash: compiled.catalog.canonical_hash(),
-            semantic_catalog_hash: semantic_catalog_hash(&compiled.catalog),
+            // Admission bound both sets of receipts to this exact catalog.
+            catalog_hash: compiled.frame_syntax.catalog_hash,
+            semantic_catalog_hash: semantic_catalog_hash(compiled.catalog),
             ruleset_hash: compiled.ruleset.hash(),
             syntax: compiled.syntax_evidence,
         };
@@ -116,8 +117,7 @@ fn compiled_dependency_names(cards: &[CompiledCard]) -> BTreeMap<&str, Option<&C
     names
 }
 
-fn semantic_catalog_hash(catalog: &crate::DefinitionCatalog) -> Hash256 {
-    let mut rules = catalog.clone();
+fn semantic_catalog_hash(mut rules: crate::DefinitionCatalog) -> Hash256 {
     for printing in &mut rules.printings {
         *printing = crate::PrintingDefinition {
             id: printing.id,

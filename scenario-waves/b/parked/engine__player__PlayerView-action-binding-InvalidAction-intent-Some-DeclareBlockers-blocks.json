@@ -1,0 +1,28 @@
+{
+ "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-DeclareBlockers-blocks",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-DeclareBlockers-blocks",
+   "kind": "engine",
+   "card": "f215d0f9-a53e-431a-a70d-9dc4e3caa41e",
+   "name": "Treetop Defense",
+   "case": "set.POR.treetop-defense-share",
+   "task": "B100",
+   "kit": "B06",
+   "catalog_hash": "f77ebe87a2a7826a1367c56f0e726605ef6898abf78b714404d7ece4c74a64fc",
+   "boundary": "player",
+   "rule": "802.4",
+   "note": "Three players, A attacks B and C, C has the only creature that can block. By 509.1a and 802.4 C declares that block. The PlayerView boundary refuses the declaration by C but accepts the same block entered as B's action; native passes. With a B block [] line first, both boundaries fault (turn advance reached unavailable non-block priority). Possibly a harness fault.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareBlockers { blocks: [BlockAssignment { blocker: EntityId { slot: 3, generation: 1 }, attacker: EntityId { slot: 1, generation: 1 } }] })",
+   "check_sha": "763bb1c63a8fbe59",
+   "mtg_sha": "a42e228f957da722",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.POR.treetop-defense-share",
+  "mtg": "compliance = 5;\nid = \"set.POR.treetop-defense-share\";\ncase = \"Treetop Defense lets its caster block after another attacked player declares no block\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:POR\", \"Treetop Defense\"];\ncovers = [\"509.1b\", \"702.17b\", \"802.4\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }\n  player A { life = 20; }\n  player B { life = 20; }\n  player C { life = 20; }\n  mana A = {};\n  mana B = {};\n  mana C = {};\n  card oracle \"f215d0f9-a53e-431a-a70d-9dc4e3caa41e\" as $card { owner = C; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca\" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca\" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $blk { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$d1 -> B, $d2 -> C] at B hold;\n  A pass priority;\n  B pass priority;\n  C cast $card hold;\n  C pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  C pass priority;\n  C block [$blk -> $d2];\n}\n",
+  "check": "legal;\nB.life = 18;\nC.life = 20;\n$d2.damage = 1;\n$blk.damage = 2;\n$card.zone = C.graveyard;\n"
+ }
+}

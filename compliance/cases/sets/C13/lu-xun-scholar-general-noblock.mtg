@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C13.lu-xun-scholar-general-noblock";
+case = "Lu Xun, Scholar General attacks and the creature without horsemanship declares no block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Lu Xun, Scholar General"];
+covers = ["702.31b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ea658352-abef-4201-b20c-f5c5809d1d3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

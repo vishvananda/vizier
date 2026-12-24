@@ -23,8 +23,12 @@ pub(super) fn render(
     let face = catalog
         .face(face_id)
         .ok_or(RulesTextErrorKind::MissingFace)?;
-    if let [crate::AdditionalCostDefinition::ExileCardFromHand { color }] =
-        face.evoke_additional_costs.as_slice()
+    if let [
+        crate::AdditionalCostDefinition::ExileCardFromHand {
+            color: Some(color),
+            mana_value_x: false,
+        },
+    ] = face.evoke_additional_costs.as_slice()
     {
         let color = match color {
             crate::ManaColor::White => "white",

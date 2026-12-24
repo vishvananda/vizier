@@ -27,6 +27,20 @@ fn permanent_return_lowers_to_unrestricted_permanent_and_owner_hand() {
             ability.spec.targets[0].predicate,
             TargetSpecPredicate::Permanent
         );
+        if crate::catalog_builder::display::is_node_lowered(ability) {
+            // Node lowering proposes the move directly.
+            assert!(matches!(
+                ability.program.operations.as_slice(),
+                [
+                    Operation::ValidateTarget { .. },
+                    Operation::Query { kind: QueryKind::Owner, inputs, out: owner },
+                    Operation::ResolveRegion { kind: RegionKind::Hand, owner: Some(hand_owner), .. },
+                    Operation::ProposeEvent { kind: vizier_rules::ProposalKind::ZoneMove, .. },
+                    Operation::Return,
+                ] if inputs.len() == 1 && owner == hand_owner
+            ));
+            continue;
+        }
         assert_eq!(
             ability.spec.effects,
             vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(

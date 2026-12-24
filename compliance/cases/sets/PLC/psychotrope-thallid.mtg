@@ -35,7 +35,7 @@ state {
   card "Mountain" as $b_draw_three { owner = B; zone = library; }
   card "Mountain" as $b_draw_four { owner = B; zone = library; }
   card "Universal Automaton" as $offering { owner = A; controller = A; zone = battlefield; }
-  mana A = { colorless: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

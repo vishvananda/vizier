@@ -20,7 +20,10 @@ state {
   card "Forest" as $draw_b_2 { owner = B; zone = library; }
   card "Forest" as $draw_b_3 { owner = B; zone = library; }
   card "Forest" as $draw_a_3 { owner = A; zone = library; }
-  mana A = { red: 1, colorless: 1, black: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCC.sunfrill-imitator-self";
+case = "Sunfrill Imitator cannot be the target of its own trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Sunfrill Imitator"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f618a4a-8b76-4c87-baa7-fb6a17f6f51c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $frill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+}

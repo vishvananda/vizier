@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.CLU.cosmotronic-wave-flash";
+case = "Cosmotronic Wave cast with flash on the turn of the opponent leaves its caster able to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Cosmotronic Wave"];
+covers = ["120.3e", "509.1a", "510.1c", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+  }
+  card oracle "079ac521-9414-46c1-acd9-2ff2ff047d22" as $card { owner = A; zone = hand; }
+  card oracle "60d640a4-032b-4279-ac75-8f200ca776fb" as $orrery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$att] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$own -> $att];
+}

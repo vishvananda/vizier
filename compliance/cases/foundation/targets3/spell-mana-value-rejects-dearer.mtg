@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.targets3.spell_mana_value_rejects_dearer";
+case = "A permanent dearer than the cast spell is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "triggered", "event-bound", "illegal"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  card oracle "7830f600-c7c7-48f8-8020-3493c5745eed" as $tyrant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bddb6b9b-5120-48d2-a57f-eb5d46d38cec" as $kami { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $large { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $kami;
+  A choose for $tyrant choice 0 = $large;
+}

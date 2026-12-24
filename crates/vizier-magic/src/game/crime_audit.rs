@@ -5,7 +5,7 @@ use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine, SimulationError};
 use crate::state::{
     CastMethod, EventTransaction, MagicEventKind, ObjectReference, ObjectRole, ObjectState,
-    TargetRef, ZoneKind,
+    StackChoices, TargetRef, ZoneKind,
 };
 
 impl MagicEngine {
@@ -93,26 +93,27 @@ fn replay_error(_: crate::state::EventApplyError) -> SimulationError {
     SimulationError::RulesFault(EngineFault::EventApply)
 }
 
-fn committed_crime(
-    query: RulesQuery<'_>,
-    object: &ObjectState,
-    player: PlayerId,
-) -> Result<Option<String>, SimulationError> {
-    let (controller, choices, mut source) = match &object.role {
-        ObjectRole::Spell(spell) if spell.cast_via != CastMethod::Copy => (
-            spell.controller,
-            &spell.choices,
-            ObjectReference::Live(object.id),
-        ),
-        ObjectRole::StackAbility(ability) if !ability.is_copy => {
-            (ability.controller, &ability.choices, ability.source.clone())
+/// The player who put this spell or ability on the stack and the choices made
+/// for it. A copy is not cast or activated.
+pub(super) fn announced(object: &ObjectState) -> Option<(PlayerId, &StackChoices)> {
+    match &object.role {
+        ObjectRole::Spell(spell) if spell.cast_via != CastMethod::Copy => {
+            Some((spell.controller, &spell.choices))
         }
-        _ => return Ok(None),
-    };
-    if controller != player {
-        return Ok(None);
+        ObjectRole::StackAbility(ability) if !ability.is_copy => {
+            Some((ability.controller, &ability.choices))
+        }
+        _ => None,
     }
-    let mut crime = false;
+}
+
+/// CR 700.13: a target is an opponent, something an opponent controls, or a
+/// card in an opponent's graveyard. One pass over the chosen targets.
+pub(super) fn targets_opponent(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    choices: &StackChoices,
+) -> Result<bool, SimulationError> {
     for target in choices.targets() {
         let opponent = match target {
             TargetRef::Player(player) => Some(*player),
@@ -120,13 +121,28 @@ fn committed_crime(
             TargetRef::Team(_) => None,
         };
         if opponent.is_some_and(|target| query.players_are_opponents(player, target)) {
-            crime = true;
-            break;
+            return Ok(true);
         }
     }
-    if !crime {
+    Ok(false)
+}
+
+fn committed_crime(
+    query: RulesQuery<'_>,
+    object: &ObjectState,
+    player: PlayerId,
+) -> Result<Option<String>, SimulationError> {
+    let Some((controller, choices)) = announced(object) else {
+        return Ok(None);
+    };
+    if controller != player || !targets_opponent(query, player, choices)? {
         return Ok(None);
     }
+    let mut source = if let ObjectRole::StackAbility(ability) = &object.role {
+        ability.source.clone()
+    } else {
+        ObjectReference::Live(object.id)
+    };
     query
         .resume_information_reference(&mut source)
         .ok_or(SimulationError::IncompleteKnowledge)?;

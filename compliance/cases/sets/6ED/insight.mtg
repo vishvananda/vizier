@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.6ED.insight";
+case = "Insight draws one card for an opponent's green spell, not for its controller's green spell or an opponent's red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Insight"];
+covers = ["603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { green: 1, red: 1 };
+  card oracle "c77afbeb-cc9b-4770-9a48-e7460562895f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "7e24b4da-9728-43a0-8af4-f513a3e1104b" as $green { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a0; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b0; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $green targeting $mine;
+  A pass priority;
+  B cast $red targeting B;
+}

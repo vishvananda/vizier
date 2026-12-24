@@ -1,49 +1,10 @@
 use std::collections::BTreeSet;
 
-use crate::ability_spec::one;
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec,
-    PermanentType, SpellEffectSpec, TargetSpecPredicate,
-};
+use crate::{AbilityKind, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, IntegerComparison, Operation,
     Program, ProgramKind, QueryKind, Register, ValueType,
 };
-
-pub(crate) fn toughness_pump(
-    threshold: i64,
-    power: i64,
-    high_toughness: i64,
-    low_toughness_subtract: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: vec![one(TargetSpecPredicate::PermanentTypes(vec![
-                PermanentType::Creature,
-            ]))],
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::TargetToughnessConditionalPump {
-                threshold,
-                power,
-                high_toughness,
-                low_toughness_subtract,
-                recipient: EffectRecipient::Target,
-            }],
-            duration: Some(EffectDuration::UntilEndOfTurn),
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.target_toughness_conditional_pump_eot",
-        "continuous.target_toughness_conditional_pump_eot",
-    )
-}
 
 pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
     let [

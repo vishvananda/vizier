@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M10.dread-warlock-refused";
+case = "A black creature can block Dread Warlock, and another creature cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Dread Warlock"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5791710d-c718-4f64-9c14-3668154716f1" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$green -> $a];
+}

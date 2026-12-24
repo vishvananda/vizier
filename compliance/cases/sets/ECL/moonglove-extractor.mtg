@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.moonglove-extractor";
+case = "Attacking draws exactly one card and loses exactly one life for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Moonglove Extractor"];
+covers = ["508.3a", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "980affa7-6308-4acd-af64-f804e574a89b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+}

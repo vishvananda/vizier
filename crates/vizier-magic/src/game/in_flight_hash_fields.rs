@@ -3,7 +3,7 @@ use vizier_core::CanonicalHasher;
 use super::super::replacement;
 use super::super::{
     InFlightAction, InFlightStage, hash_discard_placement_selections, hash_object,
-    hash_object_group_selections, hash_optional_mana_kind,
+    hash_object_group_selections, hash_optional_mana_pick,
 };
 
 pub(super) fn hash_remainder(hash: &mut CanonicalHasher, action: &InFlightAction) {
@@ -24,7 +24,7 @@ pub(super) fn hash_remainder(hash: &mut CanonicalHasher, action: &InFlightAction
     for activation in &action.activated_mana_abilities {
         hash_object(hash, activation.source);
         hash.u32(activation.ability_ordinal);
-        hash_optional_mana_kind(hash, activation.mana_kind);
+        hash_optional_mana_pick(hash, activation.mana_kind);
         activation.hash_cost_choices(hash);
     }
     super::hash_special_mana_and_floating(hash, action);

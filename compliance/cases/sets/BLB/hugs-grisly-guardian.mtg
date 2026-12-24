@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.BLB.hugs-grisly-guardian";
+case = "Hugs exiles X cards that can be played until the end of the next turn, allows a second land and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Hugs, Grisly Guardian"];
+covers = ["603.6a", "601.3b", "305.2", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3c5c227a-335b-4995-9821-d4269a0a233a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hforest { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $xbear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $xshock; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $xmountain; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A play $hforest;
+  A play $xmountain;
+  A cast $xshock targeting B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $xbear;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 1, B: 4];
+}

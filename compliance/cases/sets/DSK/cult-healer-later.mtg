@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSK.cult-healer-later";
+case = "No lifelink from your creature or the enchantment of the opponent, then lifelink on the next turn from your own enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Cult Healer"];
+covers = ["603.2", "611.2a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = A; zone = hand; }
+  card oracle "15934a19-a29e-4728-816f-20b610eec377" as $t { owner = B; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $spare; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $c;
+  A pass priority;
+  B cast $t;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $h targeting $c;
+  A attack [$card] at B;
+}

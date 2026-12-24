@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.tests_i.desire_threshold_unmet";
+case = "Seton's Desire requires no block with six cards in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tests-i", "boundary:recipient-root-order", "foundation:5"];
+covers = ["303.4", "509.1c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "76fe7cfa-c3db-4122-b262-f7c5c90fcdd7" as $aura { owner = A; zone = hand; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y0 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y1 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y2 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y3 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y4 { owner = A; zone = A.graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $y5 { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [];
+}

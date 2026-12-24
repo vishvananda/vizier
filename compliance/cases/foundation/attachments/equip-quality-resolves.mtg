@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.attachments.equip_quality_resolves";
+case = "An equip ability with a quality attaches to a creature with that quality";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-equip-quality-resolves"];
+covers = ["702.6a", "702.6c"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "bfe06fb5-83b5-4212-86f8-947dfba15b26" as $lance { owner = A; controller = A; zone = battlefield; }
+  card oracle "4e6c71e8-aeaf-404e-84c2-c79f2a1cbe4b" as $knight { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $lance ability printed 2 targeting $knight hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

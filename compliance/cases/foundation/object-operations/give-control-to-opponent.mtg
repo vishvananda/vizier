@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.object_operations.give_control_to_opponent";
+case = "The controller chooses which opponent gets the Horse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations", "persistence:object-operations-give-control-to-opponent"];
+covers = ["603.3", "608.2d", "613.1b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "8d0213d7-9e25-49d2-93fa-1d346cb2e869" as $horse { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $horse hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  A choose for $horse choice 0 = C;
+}

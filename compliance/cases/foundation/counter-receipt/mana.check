@@ -1,0 +1,11 @@
+legal;
+turn.phase = precombat_main;
+$source.counter["charge"] = 1;
+$source.counter["flood"] = absent;
+A.cards_drawn = 0;
+$d1.zone = A.library;
+A.mana[0].kind = colorless;
+A.mana[1].kind = green;
+A.mana[2].kind = blue;
+A.mana[3].amount = absent;
+stack.objects = [];

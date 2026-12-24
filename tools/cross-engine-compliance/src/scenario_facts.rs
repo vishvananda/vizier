@@ -926,28 +926,29 @@ pub(super) fn mana_restriction(
     unit: &vizier_magic::SemanticManaUnit,
 ) -> Option<&'static str> {
     use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
-    let [restriction] = unit.restrictions.as_slice() else {
-        return None;
-    };
-    match restriction.definition()? {
-        Restriction::ActivateAbility => Some("Abilities"),
-        Restriction::PayCumulativeUpkeep => Some("CumulativeUpkeep"),
-        Restriction::CastSpellWithCardType(id)
-            if pack.catalog().registries.card_types.id_for("Creature") == Some(id) =>
-        {
-            Some("CreatureSpells")
-        }
-        Restriction::CastSpellWithCardTypeOrNonSpellCosts(id)
-            if pack.catalog().registries.card_types.id_for("Artifact") == Some(id) =>
-        {
-            Some("NotNonartifactSpells")
-        }
-        Restriction::CastSpellWithCardType(id)
-            if pack.catalog().registries.card_types.id_for("Artifact") == Some(id) =>
-        {
-            Some("ArtifactSpells")
-        }
-        _ => None,
+    // The terms of a unit are one predicate. What has no counterpart in the
+    // other engine's vocabulary has no name here.
+    let terms = unit
+        .restrictions
+        .iter()
+        .map(|restriction| restriction.definition())
+        .collect::<Option<Vec<_>>>()?;
+    let card_types = &pack.catalog().registries.card_types;
+    let creature = card_types.id_for("Creature");
+    let artifact = card_types.id_for("Artifact");
+    if terms == [Restriction::activate_any()] {
+        Some("Abilities")
+    } else if terms == [Restriction::cumulative_upkeep()] {
+        Some("CumulativeUpkeep")
+    } else if creature.is_some_and(|id| terms == [Restriction::cast_card_type(id)]) {
+        Some("CreatureSpells")
+    } else if artifact.is_some_and(|id| terms == Restriction::cast_card_type_or_non_spell_costs(id))
+    {
+        Some("NotNonartifactSpells")
+    } else if artifact.is_some_and(|id| terms == [Restriction::cast_card_type(id)]) {
+        Some("ArtifactSpells")
+    } else {
+        None
     }
 }
 

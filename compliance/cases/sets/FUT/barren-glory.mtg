@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.FUT.barren-glory";
+case = "Barren Glory does not win with a card in hand or with another permanent, and wins with neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Barren Glory"];
+covers = ["603.4", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "e0523435-bf0b-4568-879c-cb5dce5e0bc1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0523435-bf0b-4568-879c-cb5dce5e0bc1" as $full_hand { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $held { owner = B; zone = hand; }
+  card oracle "e0523435-bf0b-4568-879c-cb5dce5e0bc1" as $has_land { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [] at C;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  C attack [] at A;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

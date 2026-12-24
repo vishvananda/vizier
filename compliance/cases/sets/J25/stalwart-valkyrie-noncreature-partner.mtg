@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.stalwart-valkyrie-noncreature-partner";
+case = "After a land drop the creature card pays the alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Stalwart Valkyrie"];
+covers = ["118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b6b4c459-9c8b-4b95-8706-05d972b8daea" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $corpse { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spent { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+}
+
+actions {
+  A play $plains;
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $corpse; };
+}

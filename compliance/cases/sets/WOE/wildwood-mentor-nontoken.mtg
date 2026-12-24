@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.wildwood-mentor-nontoken";
+case = "A creature that is no token gives no counter; two tokens give two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Wildwood Mentor"];
+covers = ["603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f4e61b03-e6c8-4751-9720-b91fdecd57da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+A cast $m;
+A cast $alarm;
+A choose for $card choice 0 = ordered [1, 2];
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

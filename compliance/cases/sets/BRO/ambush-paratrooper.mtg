@@ -14,7 +14,13 @@ state {
   card "Aven Skirmisher" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Devoted Hero" as $ally { owner = A; controller = A; zone = battlefield; }
   card "Dwarven Trader" as $observer { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 1, colorless: 6 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

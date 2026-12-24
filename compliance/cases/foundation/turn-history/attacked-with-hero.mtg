@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.turn_history.attacked_with_hero";
+case = "A Hero that died in combat still counts as a Hero that attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-attacked-with-hero"];
+covers = ["508.1a", "603.4", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3477e1cc-46af-46f4-9ea2-bdf0bf1f880e" as $avengers { owner = A; controller = A; zone = battlefield; }
+  card oracle "874bbeb2-aa15-41e8-afad-122ab9b555fd" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68d0b5c0-df6a-4eea-8dea-20358270f916" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A attack [$hero] at B hold;
+  B block [$blocker -> $hero];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

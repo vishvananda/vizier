@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$early.zone = A.graveyard;
+$second.zone = battlefield;
+$second.counter["time"] = 2;
+$created_token_1.power = 6;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Insect"];
+$created_token_1.name = "Insect Token";
+$created_token_1.controller = A;
+$created_token_2.zone = absent;
+stack.objects = [];

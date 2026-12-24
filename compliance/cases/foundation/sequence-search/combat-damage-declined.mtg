@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.sequence_search.combat_damage_declined";
+case = "Declining the offer skips both the search and the shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "optional", "combat", "declined", "boundary:recipient-root-order", "persistence:sequence-search-combat-damage-declined"];
+covers = ["510.2", "603.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8be11473-6edf-4f45-b541-11858655fb5f" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $opposing { owner = B; zone = library; }
+  mana A = {};
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = false;
+}

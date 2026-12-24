@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M13.battleflight-eagle";
+case = "Battleflight Eagle gives a creature two more power and toughness, and it attacks for four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Battleflight Eagle"];
+covers = ["603.6a", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f36e316d-c0ad-414d-8cf0-b1c9ea779e03" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

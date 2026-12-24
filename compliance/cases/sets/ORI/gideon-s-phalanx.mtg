@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ORI.gideon-s-phalanx";
+case = "With an instant and a sorcery in the graveyard four Knights are created and the caster's creatures are indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Gideon's Phalanx"];
+covers = ["111.1", "702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5, red: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9489831-a9a2-47ab-abae-2f389c9fae2c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "f7f32fec-b384-4021-a69f-2dc9220ebc64" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $bear;
+  A cast $s2 targeting $created_token_1;
+  A cast $s3 targeting $theirs;
+}

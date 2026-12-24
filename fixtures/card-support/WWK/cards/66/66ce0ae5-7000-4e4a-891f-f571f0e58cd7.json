@@ -5,8 +5,16 @@
   "collector_numbers": [
     "111"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.attackers",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.WWK.slingbow-trap",
+    "set.WWK.slingbow-trap-full",
+    "set.WWK.slingbow-trap-ground",
+    "set.WWK.slingbow-trap-no-black-flyer"
+  ]
 }

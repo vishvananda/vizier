@@ -7,8 +7,16 @@
     "310",
     "351"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.fixed_token_owners.source_taps"
+  ],
+  "set_cases": [
+    "set.DMU.radha-coalition-warlord",
+    "set.DMU.radha-coalition-warlord-legal",
+    "set.DMU.radha-coalition-warlord-self",
+    "set.DMU.radha-coalition-warlord-theirs"
+  ]
 }

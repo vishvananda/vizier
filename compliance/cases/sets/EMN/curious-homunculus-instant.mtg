@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EMN.curious-homunculus-instant";
+case = "The restricted mana pays for an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Curious Homunculus // Voracious Reader"];
+covers = ["106.6", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c38db10f-c0b7-4391-b49a-77079a4d087c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $spell { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,195 @@
+//! A static replacement of a counted event: counters about to be put, or
+//! tokens about to be created (rules 614.1a, 616.1, 122.6 and 111.2), and the
+//! integer operands that `ProhibitedAct::ReplaceCount` holds.
+//!
+//! The rule changes the number of the event, or the tokens that it creates.
+//! The shared object predicate describes the permanent that gets counters, or
+//! the token that would be created.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+/// The event that a rule replaces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CountEvent {
+    Counters,
+    Tokens,
+}
+
+/// What the event becomes. A token of the rule is one that the ability of the
+/// rule defines.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CountChange {
+    /// That many times as many.
+    Times(u32),
+    /// That many plus a fixed number.
+    Plus(u32),
+    /// Half that many, rounded down.
+    Half,
+    /// Counters: not used. Tokens: those tokens plus that many of the rule's
+    /// token.
+    Also,
+    /// Those tokens plus a fixed number of the rule's token.
+    AlsoFixed(u32),
+    /// That many of the rule's token in place of those tokens.
+    Instead,
+    /// In place of each token, one of each of the rule's tokens.
+    Each,
+}
+
+/// The players of a rule, seen from its controller.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CountPlayers {
+    Any,
+    You,
+    Opponents,
+    /// The controller and the teammates.
+    Team,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CountRule {
+    pub event: CountEvent,
+    pub change: CountChange,
+    /// "An effect would": a cost and a turn-based action do not count.
+    pub effect_only: bool,
+    /// Who puts the counters, or under whose control the tokens would be.
+    pub by: CountPlayers,
+    /// The players whose counters the rule changes, when it names players.
+    pub players: Option<CountPlayers>,
+    /// Whether counters on permanents are changed.
+    pub permanents: bool,
+    /// The runtime tag of the one counter kind, or every kind.
+    pub counter: Option<i64>,
+}
+
+/// The largest factor or addend that a rule states.
+pub const MAXIMUM_COUNT_RULE_AMOUNT: u32 = 16;
+
+impl CountPlayers {
+    const fn tag(self) -> i64 {
+        match self {
+            Self::Any => 1,
+            Self::You => 2,
+            Self::Opponents => 3,
+            Self::Team => 4,
+        }
+    }
+
+    const fn from_tag(tag: i64) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Any),
+            2 => Some(Self::You),
+            3 => Some(Self::Opponents),
+            4 => Some(Self::Team),
+            _ => None,
+        }
+    }
+}
+
+impl CountRule {
+    /// The number of operands that state a rule.
+    pub const OPERANDS: usize = 7;
+
+    #[must_use]
+    pub fn operands(&self) -> [i64; Self::OPERANDS] {
+        let (change, amount) = match self.change {
+            CountChange::Times(amount) => (1, amount),
+            CountChange::Plus(amount) => (2, amount),
+            CountChange::Half => (3, 0),
+            CountChange::Also => (4, 0),
+            CountChange::AlsoFixed(amount) => (5, amount),
+            CountChange::Instead => (6, 0),
+            CountChange::Each => (7, 0),
+        };
+        let event = match self.event {
+            CountEvent::Counters => 1,
+            CountEvent::Tokens => 2,
+        };
+        [
+            event * 16 + change,
+            i64::from(amount),
+            i64::from(self.effect_only),
+            self.by.tag(),
+            self.players.map_or(0, CountPlayers::tag),
+            i64::from(self.permanents),
+            self.counter.unwrap_or(-1),
+        ]
+    }
+
+    /// The rule that `operands` state. Refuses any operand that the rule does
+    /// not hold exactly.
+    #[must_use]
+    pub fn from_operands(operands: &[i64]) -> Option<Self> {
+        let [head, amount, effect_only, by, players, permanents, counter] = *operands else {
+            return None;
+        };
+        let event = match head / 16 {
+            1 => CountEvent::Counters,
+            2 => CountEvent::Tokens,
+            _ => return None,
+        };
+        let amount = u32::try_from(amount)
+            .ok()
+            .filter(|amount| *amount <= MAXIMUM_COUNT_RULE_AMOUNT)?;
+        let change = match (head % 16, amount) {
+            (1, 2..) => CountChange::Times(amount),
+            (2, 1..) => CountChange::Plus(amount),
+            (3, 0) => CountChange::Half,
+            (4, 0) => CountChange::Also,
+            (5, 1..) => CountChange::AlsoFixed(amount),
+            (6, 0) => CountChange::Instead,
+            (7, 0) => CountChange::Each,
+            _ => return None,
+        };
+        let rule = Self {
+            event,
+            change,
+            effect_only: match effect_only {
+                0 => false,
+                1 => true,
+                _ => return None,
+            },
+            by: CountPlayers::from_tag(by)?,
+            players: match players {
+                0 => None,
+                tag => Some(CountPlayers::from_tag(tag)?),
+            },
+            permanents: match permanents {
+                0 => false,
+                1 => true,
+                _ => return None,
+            },
+            counter: (counter != -1).then_some(counter),
+        };
+        rule.is_valid().then_some(rule)
+    }
+
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        match self.event {
+            CountEvent::Counters => {
+                matches!(
+                    self.change,
+                    CountChange::Times(_) | CountChange::Plus(_) | CountChange::Half
+                ) && (self.permanents || self.players.is_some())
+            }
+            CountEvent::Tokens => {
+                self.change != CountChange::Half
+                    && self.players.is_none()
+                    && !self.permanents
+                    && self.counter.is_none()
+            }
+        }
+    }
+
+    /// Whether the rule creates a token that its ability defines.
+    #[must_use]
+    pub const fn names_tokens(&self) -> bool {
+        match self.change {
+            CountChange::Also
+            | CountChange::AlsoFixed(_)
+            | CountChange::Instead
+            | CountChange::Each => true,
+            CountChange::Times(_) | CountChange::Plus(_) | CountChange::Half => false,
+        }
+    }
+}

@@ -24,12 +24,15 @@ pub(super) fn check(
     }
     let hypothesis = known_hypothesis(engine, player_view, projection)?;
 
+    vizier_magic::fault_capture::arm();
     let root = HypotheticalPosition::from_recipient_graph(
         engine.card_pack().clone(),
         &graph,
         &hypothesis,
         [0x85; 32],
     );
+    let notes = vizier_magic::fault_capture::notes();
+    vizier_magic::fault_capture::disarm();
     // The other recipient waits without an executable private continuation.
     // Its wire view was checked by the boundary; the independent root must
     // preserve the explicit refusal rather than inventing that continuation.
@@ -44,14 +47,26 @@ pub(super) fn check(
     }
     let root = root.map_err(|error| {
         ComplianceError::fault(format!(
-            "recipient root rebuild for {} at revision {}: {error:?}",
+            "recipient root rebuild for {} at revision {}: {error:?}; context: {:?} {:?}",
             original.viewer.0,
-            engine.state().revision().0
+            engine.state().revision().0,
+            notes.subject,
+            notes.site
         ))
     })?;
-    let mut rebuilt = root
-        .recipient_graph(original.viewer)
-        .map_err(|error| ComplianceError::fault(format!("recipient root export: {error:?}")))?;
+    vizier_magic::fault_capture::arm();
+    let exported = root.recipient_graph(original.viewer);
+    let notes = vizier_magic::fault_capture::notes();
+    vizier_magic::fault_capture::disarm();
+    let mut rebuilt = exported.map_err(|error| {
+        ComplianceError::fault(format!(
+            "recipient root export for {} at revision {}: {error:?}; context: {:?} {:?}",
+            original.viewer.0,
+            engine.state().revision().0,
+            notes.subject,
+            notes.site
+        ))
+    })?;
     let mut expected = original.clone();
     rebuilt.recipient_hand.sort_by_key(|card| card.handle);
     expected.recipient_hand.sort_by_key(|card| card.handle);
@@ -72,11 +87,34 @@ pub(super) fn check(
         }
     }
     if rebuilt != expected {
-        return Err(ComplianceError::fault(
-            "recipient root changed permitted graph facts",
-        ));
+        let (rebuilt, expected) = (format!("{rebuilt:#?}"), format!("{expected:#?}"));
+        let change = rebuilt
+            .lines()
+            .zip(expected.lines())
+            .enumerate()
+            .find(|(_, (rebuilt, expected))| rebuilt != expected);
+        let place = change.map(|(line, _)| enclosing_fields(&expected, line));
+        return Err(ComplianceError::fault(format!(
+            "recipient root changed permitted graph facts (line, rebuilt, expected): {change:?} in {place:?}"
+        )));
     }
     Ok(())
+}
+
+/// The fields that hold one line of an indented dump, outermost first.
+fn enclosing_fields(dump: &str, line: usize) -> String {
+    let lines: Vec<&str> = dump.lines().take(line + 1).collect();
+    let depth = |text: &str| text.len() - text.trim_start().len();
+    let mut within = lines.last().map_or(0, |text| depth(text));
+    let mut fields = Vec::new();
+    for text in lines.iter().rev() {
+        if depth(text) < within {
+            within = depth(text);
+            fields.push(text.trim());
+        }
+    }
+    fields.reverse();
+    fields.join(" ")
 }
 
 pub(crate) fn known_hypothesis(
@@ -152,6 +190,7 @@ pub(crate) fn known_hypothesis(
     hypothesis.indirect_successors = successors.indirect_successors;
     hypothesis.hidden_successors = successors.hidden_successors;
     hypothesis.retired_successors = successors.retired_successors;
+    hypothesis.concealed_progress = successors.concealed_progress;
 
     Ok(hypothesis)
 }

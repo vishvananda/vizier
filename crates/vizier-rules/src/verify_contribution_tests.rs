@@ -88,3 +88,50 @@ pub(super) fn continuous_contribution_kinds_verify_exact_operands_and_scope() {
         VerificationErrorKind::ArityMismatch
     );
 }
+
+#[test]
+fn switch_contribution_requires_zero_operands_and_continuous_scope() {
+    let register = Register::new(0, ValueType::Int);
+    let mut program = Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters: Vec::new(),
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::new(),
+        operations: vec![
+            Operation::ConstInt {
+                out: register,
+                value: 1,
+            },
+            Operation::EmitContribution {
+                kind: ContributionKind::SwitchPowerToughness,
+                inputs: Vec::new(),
+            },
+            Operation::Return,
+        ],
+    };
+    assert!(verify(&program, &NativeRegistry::default()).is_ok());
+    let Operation::EmitContribution { inputs, .. } = &mut program.operations[1] else {
+        unreachable!()
+    };
+    inputs.push(register);
+    assert_eq!(
+        verify(&program, &NativeRegistry::default())
+            .unwrap_err()
+            .kind,
+        VerificationErrorKind::ArityMismatch
+    );
+    let Operation::EmitContribution { inputs, .. } = &mut program.operations[1] else {
+        unreachable!()
+    };
+    inputs.clear();
+    program.kind = ProgramKind::Resolution;
+    assert_eq!(
+        verify(&program, &NativeRegistry::default())
+            .unwrap_err()
+            .kind,
+        VerificationErrorKind::ContributionProgramKindMismatch
+    );
+    assert_eq!(ContributionKind::from_tag(u8::MAX), None);
+}

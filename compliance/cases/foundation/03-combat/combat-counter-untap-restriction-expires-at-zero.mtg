@@ -15,7 +15,10 @@ state {
   card oracle "d27bb97d-286b-4947-8d7b-443e4df93319" as $grounds { owner = A; zone = battlefield; }
   card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $fuel { owner = A; zone = battlefield; }
   card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $draw { owner = B; zone = library; }
-  mana B = { colorless: 4 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

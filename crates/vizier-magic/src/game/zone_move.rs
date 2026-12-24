@@ -7,7 +7,7 @@ use super::EngineFault;
 use crate::state::{
     CardSubstrate, CommittedEvent, EvaluatedZoneMove, LOYALTY_COUNTER, MagicEventKind,
     ObjectLocation, ObjectRole, RegionPlacement, Representation, TargetRef, VirtualObjectKind,
-    ZoneChangeRequest, ZoneKind, ZoneSuccessor, ZoneTransition,
+    ZoneChangeRequest, ZoneDestination, ZoneKind, ZoneSuccessor, ZoneTransition,
 };
 
 /// The first successor at the requested destination for each matching move.
@@ -108,9 +108,7 @@ pub(super) fn plan_in_owner_library<'a>(
     controller: PlayerId,
     edge: crate::state::LibraryEdge,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
-    use crate::state::{
-        LibraryEdge, LibraryPlacementEvidence, LibraryPlacementOrder, ZoneDestination,
-    };
+    use crate::state::{LibraryEdge, LibraryPlacementEvidence, LibraryPlacementOrder};
 
     let engine = engine.into();
     let object = super::object_target(target)?;
@@ -138,19 +136,54 @@ pub(super) fn plan_in_owner_library<'a>(
     )))
 }
 
+/// Put the object `from_top`th from the top of its owner's library, or on the
+/// bottom of a library with fewer cards than that (rule 401.7). The position
+/// carries no public edge evidence, so a recipient learns membership only.
+pub(super) fn plan_from_library_top<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    target: &TargetRef,
+    destination: ObjectLocation,
+    controller: PlayerId,
+    from_top: u32,
+) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let engine = engine.into();
+    let object = super::object_target(target)?;
+    let Some(owner) = engine.owner(object) else {
+        return Ok(None);
+    };
+    if destination != engine.location(ZoneKind::Library, Some(owner)) {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    let Some(mut request) = plan(engine, target, destination, controller)? else {
+        return Ok(None);
+    };
+    let ZoneDestination::Move { placement, .. } = &mut request.destination else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    // Library positions count from the bottom, and `length` is the top.
+    let above =
+        usize::try_from(from_top.saturating_sub(1)).map_err(|_| EngineFault::ProgramEvaluation)?;
+    let position = engine.objects_in(destination).len().saturating_sub(above);
+    *placement = RegionPlacement::Position(
+        u32::try_from(position).map_err(|_| EngineFault::ProgramEvaluation)?,
+    );
+    Ok(Some(request))
+}
+
 pub(super) fn plan_with_face<'a>(
     engine: impl Into<RulesQuery<'a>>,
     target: &TargetRef,
     destination: ObjectLocation,
     controller: PlayerId,
     face: vizier_content_magic::FaceDefId,
+    tapped: bool,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
     Ok(plan_with_overrides(
         engine,
         target,
         destination,
         controller,
-        false,
+        tapped,
         None,
         Some(face),
     )?
@@ -264,6 +297,14 @@ fn plan_with_overrides<'a>(
         return Ok(None);
     }
     let destination_kind = destination_kind(engine, destination)?;
+    // A card goes to its owner's graveyard or hand, whichever one the
+    // instruction names (CR 400.3). A move of several players' cards names one.
+    let destination = match engine.owner(*object) {
+        Some(owner) if matches!(destination_kind, ZoneKind::Graveyard | ZoneKind::Hand) => {
+            engine.location(destination_kind, Some(owner))
+        }
+        Some(_) | None => destination,
+    };
     if destination_kind == ZoneKind::Stack
         || (enters_tapped && destination_kind != ZoneKind::Battlefield)
     {
@@ -391,7 +432,7 @@ fn to_controller_battlefield<'a>(
     });
     let mut counters = match abilities {
         Some(abilities) => {
-            engine.entry_counters_for_abilities(&abilities, None, None, controller)?
+            engine.entry_counters_for_abilities(&abilities, None, None, controller, Some(object))?
         }
         None => BTreeMap::new(),
     };
@@ -470,8 +511,12 @@ pub(super) fn spell_after_stack<'a>(
     } else if matches!(
         &value.role,
         ObjectRole::Spell(spell)
-            if spell.cast_via
-                == crate::state::CastMethod::Alternative(super::flashback::FLASHBACK_CAST)
+            if [
+                super::flashback::FLASHBACK_CAST,
+                super::cast_method::OFFER_EXILE_CAST,
+            ]
+            .map(crate::state::CastMethod::Alternative)
+            .contains(&spell.cast_via)
     ) {
         Ok(ZoneChangeRequest::move_to(
             object,
@@ -483,6 +528,37 @@ pub(super) fn spell_after_stack<'a>(
     } else {
         to_graveyard(engine, object, owner)
     }
+}
+
+/// The move of a countered spell that an effect sends to another zone (rule
+/// 701.6a). A countered ability and a copy of a spell go to no zone, and a
+/// spell cast with flashback is exiled in any case (rule 702.34a).
+pub(super) fn countered_to(
+    query: RulesQuery<'_>,
+    target: &TargetRef,
+    ordinary: ZoneChangeRequest,
+    destination: vizier_rules::CounterDestination,
+) -> Result<ZoneChangeRequest, EngineFault> {
+    use vizier_rules::CounterDestination as To;
+    let target = crate::game::object_target(target)?;
+    let owner = query.owner(target).ok_or(EngineFault::SpellOwner)?;
+    // The ordinary move of a card goes to the graveyard of its owner.
+    if ordinary != to_graveyard(query, target, owner)? {
+        return Ok(ordinary);
+    }
+    let (zone, player, placement) = match destination {
+        To::Exile => (ZoneKind::Exile, None, RegionPlacement::Top),
+        To::OwnersHand => (ZoneKind::Hand, Some(owner), RegionPlacement::Top),
+        To::LibraryTop => (ZoneKind::Library, Some(owner), RegionPlacement::Top),
+        To::LibraryBottom => (ZoneKind::Library, Some(owner), RegionPlacement::Bottom),
+    };
+    Ok(ZoneChangeRequest::move_to(
+        target,
+        query.address().game,
+        query.location(zone, player),
+        placement,
+        ObjectRole::ZoneCard,
+    ))
 }
 
 pub(super) fn counter_request(

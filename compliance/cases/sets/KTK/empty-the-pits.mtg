@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KTK.empty-the-pits";
+case = "Empty the Pits with X equal to two uses delve for three generic mana and creates two tapped 2/2 black Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Empty the Pits"];
+covers = ["702.66a", "107.3a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 1 };
+  mana B = {};
+  card oracle "089d91cf-ed7a-4859-8967-cad975a5127e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

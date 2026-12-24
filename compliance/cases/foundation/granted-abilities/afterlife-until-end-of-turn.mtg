@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.granted_abilities.afterlife_until_end_of_turn";
+case = "A creature dies with afterlife that a spell gave it and leaves a Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "afterlife", "persistence:granted-abilities-afterlife-until-end-of-turn"];
+covers = ["603.10a", "611.2c", "702.135a"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "05501e88-d4c3-4474-92a9-c02ab15b107b" as $insurance { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  mana A = { white: 1, black: 6 };
+}
+
+actions {
+  A cast $insurance;
+  A cast $murder targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

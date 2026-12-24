@@ -9,7 +9,17 @@ impl MagicEngine {
         player: PlayerId,
         subject: crate::game::in_flight::InFlightSubject,
     ) -> Option<ChosenXCostRange> {
+        if let Some(range) = super::super::surge::hand_value_range(self, player, subject) {
+            return Some(range);
+        }
         let ability = self.ability_for_subject(subject)?;
+        if ability
+            .additional_costs
+            .iter()
+            .any(|cost| matches!(cost, AdditionalCostDefinition::Counted { .. }))
+        {
+            return super::counted::range(self, player, subject, &ability.additional_costs);
+        }
         match ability.additional_costs.as_slice() {
             [
                 AdditionalCostDefinition::RemoveSourceCounters {
@@ -25,6 +35,13 @@ impl MagicEngine {
                 Some(ChosenXCostRange {
                     minimum: i64::from(*minimum),
                     maximum: super::counter_removal::maximum(self, player, cost)?,
+                    values: None,
+                })
+            }
+            [AdditionalCostDefinition::BlightX | AdditionalCostDefinition::DiscardXCards(_)] => {
+                Some(ChosenXCostRange {
+                    minimum: 0,
+                    maximum: super::discard_x::maximum(self, player, subject)?,
                     values: None,
                 })
             }

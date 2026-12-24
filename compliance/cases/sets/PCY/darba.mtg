@@ -14,7 +14,8 @@ state {
   card "Darba" as $paid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Darba" as $declined { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Mountain" as $draw_card { owner = B; zone = library; }
-  mana B = { green: 2 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

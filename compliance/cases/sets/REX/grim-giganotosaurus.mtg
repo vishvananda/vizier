@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.REX.grim-giganotosaurus";
+case = "Grim Giganotosaurus costs two less for the two large creatures of the opponent, gets ten counters and destroys all other artifacts and creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Grim Giganotosaurus"];
+covers = ["602.2b", "118.7a", "701.37a", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 8 };
+  mana B = {};
+  card oracle "1c197b3c-f540-4766-aeaa-ae09d22214cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $big1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $big2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,12 @@
+legal;
+$drawn.zone = A.hand;
+$junk.zone = A.graveyard;
+A.cards_drawn = 1;
+$card.zone = A.hand;
+B.life = 19;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue, red];
+$created_token_1.subtypes = ["Insect"];
+battlefield.objects = [$created_token_1, $bear, $s1, $s2, $s3];
+stack.objects = [];

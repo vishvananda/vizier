@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.created.tapped_trigger_once_each_turn";
+case = "A becomes-tapped trigger with a turn limit triggers only for the first tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created", "trigger-limit", "tapped", "persistence:created-tapped-trigger-once-each-turn"];
+covers = ["603.2", "603.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 3 };
+  card oracle "07155470-c5ab-41ae-ade3-bdc06d357379" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tap { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $untap { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $again { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tap targeting $sentinel;
+  A choose for $tap choice 0 = tap;
+  A choose for $sentinel choice 0 = $first;
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $untap targeting $sentinel;
+  A choose for $untap choice 0 = untap;
+  A cast $again targeting $sentinel;
+  A choose for $again choice 0 = tap;
+}

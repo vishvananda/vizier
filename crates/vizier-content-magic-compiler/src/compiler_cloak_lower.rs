@@ -11,6 +11,10 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [EffectSpec::Cloak(instruction)] = spec.effects.as_slice() else {
         return None;
     };
+    program(instruction, spec.kind)
+}
+
+pub(crate) fn program(instruction: &CloakSpec, kind: AbilityKind) -> Option<Program> {
     let player = Register::new(0, ValueType::Player);
     let cards = Register::new(1, ValueType::ObjectSet);
     let target = Register::new(2, ValueType::Target);
@@ -120,7 +124,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     Some(Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
-        kind: if spec.kind == AbilityKind::Triggered {
+        kind: if kind == AbilityKind::Triggered {
             ProgramKind::TriggerResolution
         } else {
             ProgramKind::Resolution

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.STX.silverquill-apprentice";
+case = "Each instant cast and each copy gives the chosen creature one more power, and a spell of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Silverquill Apprentice"];
+covers = ["603.2", "603.3d", "707.10", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2 };
+  mana B = { red: 1 };
+  card oracle "5ab91144-5eb3-491b-a8be-7e1139d0d6c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $twin targeting $shock hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $twin choice 0 = B;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bshock targeting A;
+}

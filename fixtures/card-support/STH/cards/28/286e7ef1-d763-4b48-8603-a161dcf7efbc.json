@@ -5,8 +5,16 @@
   "collector_numbers": [
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.STH.walking-dream",
+    "set.STH.walking-dream-blocked",
+    "set.STH.walking-dream-one",
+    "set.STH.walking-dream-two"
+  ]
 }

@@ -186,6 +186,7 @@ pub(super) fn hash_numeric(
     match comparison.value {
         crate::TargetNumericValue::ManaValue => hash.tag(1),
         crate::TargetNumericValue::Power => hash.tag(2),
+        crate::TargetNumericValue::Toughness => hash.tag(4),
         crate::TargetNumericValue::Counter(kind) => {
             hash.tag(3);
             hash.tag(kind.tag());

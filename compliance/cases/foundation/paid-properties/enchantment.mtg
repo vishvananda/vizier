@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.paid_properties.enchantment";
+case = "Faith Healer gains life equal to the sacrificed enchantment’s mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "paid-properties", "persistence:paid-properties-enchantment"];
+covers = ["601.2h", "602.2b", "608.2h"];
+
+state {
+  card oracle "c657e110-c204-48df-a396-9822ac48798d" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eb4188bb-62df-4309-bde1-f66318fe2f05" as $paid { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 1 hold choosing { sacrifice = $paid; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

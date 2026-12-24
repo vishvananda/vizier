@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.turn.cumulative_upkeep_mixed_mana_life";
+case = "Cumulative upkeep charges mana and life for each age counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "cumulative-upkeep", "age-counter", "mana-payment", "upkeep"];
+covers = ["118.12", "122.1", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a", "702.24"];
+
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $advance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dd821fca-79a0-48a9-b1cf-5a496bc04f65" as $source { owner = A; controller = A; zone = battlefield; counters = { "age": 1 }; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $pay_forest { owner = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $pay_second { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

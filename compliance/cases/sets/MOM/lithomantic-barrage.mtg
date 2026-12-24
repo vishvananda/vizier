@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MOM.lithomantic-barrage";
+case = "Lithomantic Barrage deals five damage to white and blue targets and one to others, and is not countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Lithomantic Barrage"];
+covers = ["701.6a", "120.3e", "120.3c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = { blue: 2 };
+  card oracle "5e414dc2-d0ff-43e5-9aa2-cd9d96de6d89" as $card { owner = A; zone = hand; }
+  card oracle "5e414dc2-d0ff-43e5-9aa2-cd9d96de6d89" as $second { owner = A; zone = hand; }
+  card oracle "5e414dc2-d0ff-43e5-9aa2-cd9d96de6d89" as $third { owner = A; zone = hand; }
+  card oracle "5e414dc2-d0ff-43e5-9aa2-cd9d96de6d89" as $fourth { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "a55202a9-bddb-40df-b93f-06678ae1e0ea" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $blue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $redwalker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card targeting $white hold;
+  A pass priority;
+  B cast $counter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $blue;
+  A cast $third targeting $green;
+  A cast $fourth targeting $redwalker;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.an-offer-you-can-t-refuse-creature-target";
+case = "A creature spell is not a legal target of An Offer You Can't Refuse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "An Offer You Can't Refuse"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "234a734b-ba28-4f1b-9d01-3c3e7d516590" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $card targeting $spell;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_movement.observed_permanent_cards";
+case = "Storm the Festival offers a land and a creature as permanent cards and leaves a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hidden-information", "library", "zone-move", "boundary:recipient-root-order", "persistence:observed-permanent-cards"];
+covers = ["110.4a", "401.2", "608.2d"];
+
+state {
+  mana A = { green: 3, colorless: 3 };
+  zone A.library bottom_to_top {
+    card oracle "5d03188b-fbc4-4e16-9fe6-db98dbdb7f68" as $sorcery;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast oracle "5d03188b-fbc4-4e16-9fe6-db98dbdb7f68" as $source;
+  checkpoint;
+  A choose for $source choice 0 = [$bears, $forest];
+}

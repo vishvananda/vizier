@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.object_filters.counter_if_kicked";
+case = "Ertais Trickery counters a kicked Burst Lightning";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "persistence:object-filters-counter-if-kicked"];
+covers = ["702.33d", "608.2c", "701.5a"];
+
+state {
+  card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $burst { owner = A; zone = hand; }
+  card oracle "93d0691f-17b8-458b-a624-e182fc481f49" as $counter { owner = B; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $burst hold choosing { choice 0 = true; target_group 1 = [B]; };
+  A pass priority;
+  B cast $counter targeting $burst hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

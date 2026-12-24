@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SNC.obscura-charm";
+case = "Obscura Charm returns a multicolored card tapped, counters a sorcery and an instant, and destroys a creature and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Obscura Charm"];
+covers = ["700.2a", "701.6a", "701.8a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, blue: 5, black: 6, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $raised { owner = A; zone = graveyard; }
+  card oracle "681ca1eb-2ef5-4d60-b834-58bd9b5a47b8" as $big { owner = A; zone = graveyard; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+  card oracle "80405d7a-f533-44bd-ac85-890476cf2b78" as $samut { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c1 { owner = A; zone = hand; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c2 { owner = A; zone = hand; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c3 { owner = A; zone = hand; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c4 { owner = A; zone = hand; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c5 { owner = A; zone = hand; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $fell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$raised]; };
+  A cast $fell targeting $bear hold;
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$fell]; };
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority;
+  A cast $c3 choosing { mode_group 1 = [mode 2]; target_group 1 = [$shock]; };
+  A cast $c4 choosing { mode_group 1 = [mode 3]; target_group 1 = [$victim]; };
+  A cast $c5 choosing { mode_group 1 = [mode 3]; target_group 1 = [$jace]; };
+}

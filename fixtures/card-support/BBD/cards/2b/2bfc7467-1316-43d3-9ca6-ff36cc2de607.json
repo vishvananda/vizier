@@ -5,8 +5,13 @@
   "collector_numbers": [
     "93"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.SOC.kor-spiritdancer"
+  ]
 }

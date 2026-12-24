@@ -9,7 +9,7 @@ covers = ["508.1f", "702.20a", "702.20b", "602.2b", "702.29a", "702.29b", "121.1
 
 state {
   player B { life = 20; }
-  mana A = { colorless: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Imposing Vantasaur" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

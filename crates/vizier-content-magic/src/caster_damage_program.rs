@@ -27,6 +27,7 @@ pub(crate) fn amount(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -
             trigger.observation_condition,
             None | Some(
                 TriggerObservationCondition::SpellManaValueAtMost(_)
+                    | TriggerObservationCondition::SpellManaValueAtLeast(_)
                     | TriggerObservationCondition::SpellCardProperty(_)
                     | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. }
             )

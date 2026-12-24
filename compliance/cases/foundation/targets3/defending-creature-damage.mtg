@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.targets3.defending_creature_damage";
+case = "An attacking Hellkite damages a creature of the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "activated", "combat", "defending-player"];
+covers = ["508.5", "601.2c"];
+
+state {
+  card oracle "de672a4b-07eb-4be8-a03f-23dfbb7ac0fa" as $hellkite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$hellkite] at B hold;
+  A activate $hellkite ability printed 2 targeting $theirs;
+  A pass priority;
+  B pass priority;
+}

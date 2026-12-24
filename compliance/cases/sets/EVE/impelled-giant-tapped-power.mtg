@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EVE.impelled-giant-tapped-power";
+case = "Impelled Giant gets the power of a tapped creature whose power differs from its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Impelled Giant"];
+covers = ["602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb7c9442-7bfa-4bcf-a394-b5de187f224a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $big; };
+}

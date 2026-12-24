@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.tail_reads.no_first_strike_against_an_ogre";
+case = "Sting gives no first strike while an Ogre blocks the equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tail-reads"];
+covers = ["509.1g", "613.1", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "973c49a1-8425-40b9-8bdc-2c2434222314" as $sting { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $vanguard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $sting ability printed 4 targeting $vanguard;
+  A pass priority;
+  B pass priority;
+  A attack [$vanguard] at B hold;
+  B block [$blocker -> $vanguard];
+  A pass priority;
+  B pass priority;
+}

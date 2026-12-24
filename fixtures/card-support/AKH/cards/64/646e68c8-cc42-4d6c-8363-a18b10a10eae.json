@@ -5,8 +5,18 @@
   "collector_numbers": [
     "21"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.double_strike_blocker_hits_twice",
+    "foundation.destroy-gain-life.invoke-indestructible"
+  ],
+  "set_cases": [
+    "set.AKH.oketra-the-true",
+    "set.AKH.oketra-the-true-block",
+    "set.AKH.oketra-the-true-noblock",
+    "set.AKH.oketra-the-true-three",
+    "set.AKH.oketra-the-true-token",
+    "set.AKH.oketra-the-true-two"
+  ]
 }

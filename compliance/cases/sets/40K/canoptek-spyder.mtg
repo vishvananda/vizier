@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.40K.canoptek-spyder";
+case = "Canoptek Spyder draws one card for each other nontoken artifact creature or Vehicle its controller gets and for nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Canoptek Spyder"];
+covers = ["603.2", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 9 };
+  mana B = {};
+  card oracle "bcad5b83-5513-4455-a9c9-716281505eaa" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ring { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A cast $ring;
+  A cast $bear;
+  A cast $boat;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B cast $theirs;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.sidisi-brood-tyrant-lands";
+case = "Three milled lands give no Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sidisi, Brood Tyrant"];
+covers = ["508.1m", "701.17a", "603.2c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3fad7072-21e3-446e-a28f-615038c8bfea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -6,7 +6,15 @@
     "206"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.KLD.demolition-stomper",
+    "set.KLD.demolition-stomper-crew-exact",
+    "set.KLD.demolition-stomper-crew-short",
+    "set.KLD.demolition-stomper-small-blocker"
+  ]
 }

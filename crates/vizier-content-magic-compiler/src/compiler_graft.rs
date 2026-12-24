@@ -1,6 +1,8 @@
 //! Graft (CR 702.58) is an entry replacement paired with an optional counter move.
+#[cfg(test)]
 use crate::{AbilityAst, CounterKind, EffectPrimitive, EffectSpec};
 
+#[cfg(test)]
 pub(super) fn graft(count: u32) -> Vec<(AbilityAst, &'static str, &'static str)> {
     let mut trigger = crate::ability_spec::step_trigger_spec(
         crate::TriggerStep::Upkeep,

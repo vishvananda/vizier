@@ -25,7 +25,11 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { black: 3, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Soulmender" as $paid_creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Soulmender" as $declined_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

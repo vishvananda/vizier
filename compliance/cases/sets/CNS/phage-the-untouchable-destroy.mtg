@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CNS.phage-the-untouchable-destroy";
+case = "Phage destroys the creature it damages in combat despite two regeneration shields";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Phage the Untouchable"];
+covers = ["701.19c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "09d01406-b529-4c3b-900e-d8c889a4c400" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$boa -> $card];
+  A pass priority;
+  B activate $boa ability printed 2 hold;
+  B activate $boa ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $boa choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

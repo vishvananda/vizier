@@ -70,21 +70,10 @@ pub(super) fn keeps_contribution(
 
 // Effects that started in an earlier layer continue after their source loses the
 // ability (CR 613.6). A layer-6 grant or a later rule requires the ability itself.
-pub(super) fn starts_before_ability(operations: &[StaticOperation]) -> bool {
-    operations.iter().any(|operation| {
-        super::static_contribution::is_type_operation(operation)
-            || matches!(
-                operation,
-                StaticOperation::SetCardName(_)
-                    | StaticOperation::SetControllerToSourceController
-                    | StaticOperation::SetControllerToMonarch
-                    | StaticOperation::SetColorSet(_)
-                    | StaticOperation::AddColorSet(_)
-                    | StaticOperation::SetToSourceChosenColor
-                    | StaticOperation::AddSourceChosenColor
-            )
-    })
-}
+
+pub(super) use vizier_content_magic::{
+    applies_from_a_grant, starts_before_ability_layer as starts_before_ability,
+};
 
 pub(super) fn abilities_removed(
     state: &MagicState,
@@ -164,22 +153,12 @@ pub(super) fn abilities_removed(
                 if contribution.condition.is_some()
                     || !static_selector_matches(
                         state,
-                        object,
-                        source,
+                        catalog,
+                        rules,
+                        (object, current),
+                        (source, controller),
                         &contribution.selector,
-                        controller,
-                        current,
-                        contribution.selector.object_relation
-                            == vizier_content_magic::StaticObjectRelation::EnchantedByAnyAura
-                            && contribution
-                                .selector
-                                .permanent_types
-                                .iter()
-                                .any(|kind| current.type_line.card_types.contains(kind))
-                            && super::static_selector::is_enchanted_by_any_aura(
-                                state, catalog, rules, object,
-                            )?,
-                    )
+                    )?
                 {
                     continue;
                 }
@@ -216,6 +195,8 @@ fn starts_in_or_before_type_layer(operations: &[StaticOperation]) -> bool {
             StaticOperation::SetCardName(_)
                 | StaticOperation::SetControllerToSourceController
                 | StaticOperation::ChangeSelectedCardTypes { .. }
+                | StaticOperation::ChangeToSourceChosenSubtype { .. }
+                | StaticOperation::SetCreatureTypesFromSet { .. }
                 | StaticOperation::SetBasicLandType(_)
                 | StaticOperation::SetNonbasicLandType(_)
                 | StaticOperation::SetAttachedChosenBasicLandType

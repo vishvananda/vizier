@@ -5,8 +5,14 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.MOR.offalsnout",
+    "set.MOR.offalsnout-unsummon"
+  ]
 }

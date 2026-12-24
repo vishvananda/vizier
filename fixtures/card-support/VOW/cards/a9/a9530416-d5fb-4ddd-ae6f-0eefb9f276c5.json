@@ -5,8 +5,15 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.events.targeted_by_your_own_spell"
+  ],
+  "set_cases": [
+    "set.VOW.stormchaser-drake",
+    "set.VOW.stormchaser-drake-block",
+    "set.VOW.stormchaser-drake-open"
+  ]
 }

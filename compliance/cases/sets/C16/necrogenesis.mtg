@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C16.necrogenesis";
+case = "Necrogenesis exiles a creature card from the graveyard of the opponent and creates a green Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Necrogenesis"];
+covers = ["602.2b", "111.4", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "ad08952a-bcae-41d6-8093-c18535dad7d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $dead;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.barad-d-r";
+case = "With a legendary creature Barad-dur enters untapped and taps for black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Barad-dûr"];
+covers = ["614.1c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "88159872-d37d-4847-b048-e4a9af6437bd" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2;
+}

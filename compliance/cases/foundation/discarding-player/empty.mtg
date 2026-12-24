@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.discarding_player.empty";
+case = "Megrim does not trigger when Mind Rot finds an empty hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-empty"];
+covers = ["701.9a", "603.2", "603.3", "608.2c"];
+
+state {
+  card oracle "633ad9e2-9f55-4a1c-9248-661ad4b0e1dc" as $source { owner = A; zone = battlefield; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -77,10 +77,6 @@ pub(crate) fn standard_reminder_and_keyword_metadata_are_not_second_abilities() 
     let report = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::Standard)
         .render_card(pack.catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);
-    assert!(
-        report
-            .plain_text(&pack.catalog)
-            .unwrap()
-            .starts_with(reminder)
-    );
+    let rendered = report.plain_text(&pack.catalog).unwrap();
+    assert!(rendered.starts_with(reminder), "{rendered}");
 }

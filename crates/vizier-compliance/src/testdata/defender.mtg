@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.attack.defender";
+case = "The attacked player loses life and the attacking creature's controller gains it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "combat", "multiplayer"];
+covers = ["508.1m", "508.5", "508.5a", "603.3a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "381a3e8e-71dd-48e4-ab62-53478bde4a14" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$attacker] at C hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

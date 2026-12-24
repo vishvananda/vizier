@@ -18,6 +18,9 @@ pub struct ProspectiveManaInput {
     pub source: u64,
     pub ability_ordinal: u32,
     pub mana_kind: Option<i32>,
+    /// A combination of colors, in place of `mana_kind`.
+    #[serde(default)]
+    pub mana_combination: Option<u32>,
     pub triggered_mana: Option<Vec<ProspectiveManaRewardInput>>,
 }
 

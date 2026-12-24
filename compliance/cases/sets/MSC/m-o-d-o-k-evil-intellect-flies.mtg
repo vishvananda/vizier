@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.m-o-d-o-k-evil-intellect-flies";
+case = "M.O.D.O.K. flies and takes no damage from Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "M.O.D.O.K., Evil Intellect"];
+covers = ["702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "59f75a19-95cd-4ac8-94f1-27c1f915c34a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 1; };
+}

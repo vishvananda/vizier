@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.together-as-one";
+case = "Three colors of mana make Together as One draw three, deal three and gain three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Together as One"];
+covers = ["601.2h", "120.3e", "121.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, red: 2 };
+  mana B = {};
+  card oracle "234f1c4b-dd0c-4c4e-b3c1-3b9ccfc42226" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = [$crab]; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.player_events.land_or_spell";
+case = "The Endstone draws once for your land play and once for your spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["601.1a", "603.2", "603.2c"];
+
+state {
+  card oracle "57ee0730-3ac5-4f17-ac82-bd4a6673c2bb" as $endstone { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $played { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $their_shock { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third { owner = A; zone = library; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A play $played;
+  A pass priority; B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $their_shock targeting A hold;
+  B pass priority; A pass priority;
+}

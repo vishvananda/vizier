@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.oracle-s-insight";
+case = "The host taps to scry one card to the bottom and then draws exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Oracle's Insight"];
+covers = ["303.4a", "602.2b", "701.22a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f1f27ca-15e6-4ac6-8bd3-1e6b3ca00857" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A activate $host ability printed 1;
+  A choose for $host choice 0 = ordered [$top];
+}

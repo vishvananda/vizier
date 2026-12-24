@@ -1,0 +1,16 @@
+legal;
+$artifact.zone = battlefield;
+$artifact.tapped = false;
+$artifact.controller = A;
+$creature.zone = battlefield;
+$creature.controller = B;
+$creature.counter["+1/+1"] = absent;
+$creature.power = 2;
+$enchantment.zone = battlefield;
+$enchantment.controller = B;
+$land.tapped = true;
+A.cards_drawn = 3;
+$l1.zone = A.hand;
+$l3.zone = A.hand;
+$l4.zone = A.library;
+stack.objects = [];

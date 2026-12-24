@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sequence_decisions.explore_twice_keeps_the_card";
+case = "A card kept on the first explore is revealed again by the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sequence-decisions", "persistence:sequence-decisions-explore-twice-keeps-the-card"];
+covers = ["608.2c", "701.44a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, colorless: 1 };
+  card oracle "0b5d174c-7d4d-4c31-a582-8169d3bc932a" as $jade { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $jade hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $jade choice 0 = [];
+  checkpoint;
+  A choose for $jade choice 0 = [];
+}

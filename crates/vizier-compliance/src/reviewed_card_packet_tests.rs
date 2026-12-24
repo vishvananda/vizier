@@ -96,12 +96,25 @@ pub(crate) fn modal_lands_enter_tapped_before_any_untap_or_mana_payment() {
 }
 
 pub(crate) fn jwari_requires_exactly_one_from_the_target_spells_controller() {
-    let exact_payment = JWARI.replace("colorless: 2, red: 1", "colorless: 1, red: 1");
+    // B keeps `count` Wastes beside the Mountain. The empty declared pool
+    // keeps default completion from paying for B.
+    let with_wastes = |count: usize| {
+        let mut source = JWARI.replacen("state {", "state {\n  mana B = { red: 0 };", 1);
+        for index in count + 1..=2 {
+            let line = format!(
+                "card \"Wastes\" as $b_wastes_{index} {{ owner = B; controller = B; zone = battlefield; }}"
+            );
+            assert!(source.contains(&line));
+            source = source.replace(&line, "");
+        }
+        source
+    };
+    let exact_payment = with_wastes(1);
     facts(
         &run(&exact_payment, 15, CaseCategory::Legal),
         &["A.life = 17;", "$bolt.zone = B.graveyard;"],
     );
-    let no_payment = JWARI.replace("colorless: 2, red: 1", "colorless: 0, red: 1");
+    let no_payment = with_wastes(0);
     run(&no_payment, 13, CaseCategory::Illegal);
     let permanent_target = JWARI.replace("targeting $bolt hold", "targeting $land hold");
     run(&permanent_target, 10, CaseCategory::Illegal);
@@ -132,7 +145,11 @@ pub(crate) fn elixir_entry_costs_and_each_life_amount_are_distinct() {
         &run(ELIXIR, usize::MAX, CaseCategory::Legal),
         &["A.life = 32;"],
     );
-    let short_payment = ELIXIR.replace("colorless: 12", "colorless: 11");
+    // Eleven Wastes cannot pay the cast and then the last activation.
+    let last = "card \"Wastes\" as $a_wastes_12 { owner = A; controller = A; zone = battlefield; }";
+    assert!(ELIXIR.contains(last));
+    // The empty declared pool keeps default completion from paying the cast.
+    let short_payment = ELIXIR.replace(last, "mana A = { red: 0 };");
     facts(
         &run(&short_payment, 6, CaseCategory::Illegal),
         &["A.life = 24;", "$eight_life.zone = battlefield;"],

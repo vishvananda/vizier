@@ -1,16 +1,7 @@
 //! Numeric devour compiles to a typed as-enters replacement, never a trigger.
 use std::collections::BTreeSet;
+use vizier_content_magic::DevourQuality;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(super) fn devour(multiplier: u32) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(crate::EffectSpec::ReplacementEffect(
-            crate::ReplacementEffectSpec::Devour { multiplier },
-        )),
-        "keyword.devour",
-        "devour.entry",
-    )
-}
 
 pub(super) fn program(multiplier: u32) -> Program {
     let incoming = Register::new(0, ValueType::Target);
@@ -43,6 +34,61 @@ pub(super) fn program(multiplier: u32) -> Program {
     }
 }
 
+/// Devour of a quality other than creature.
+pub(super) fn named_program(multiplier: u32, quality: DevourQuality) -> Program {
+    let incoming = Register::new(0, ValueType::Target);
+    let count = Register::new(1, ValueType::Int);
+    let named = Register::new(2, ValueType::Int);
+    let mut program = program(multiplier);
+    program
+        .required_capabilities
+        .remove(&Capability::CoreAction(ActionKind::Devour));
+    program
+        .required_capabilities
+        .insert(Capability::CoreAction(ActionKind::DevourNamed));
+    program.operations = vec![
+        Operation::ConstInt {
+            out: count,
+            value: i64::from(multiplier),
+        },
+        Operation::ConstInt {
+            out: named,
+            value: quality.code(),
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::DevourNamed,
+            inputs: vec![incoming, count, named],
+            continuation_slot: Some(0),
+            item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Return,
+    ];
+    program
+}
+
+/// "Devour X, where X is the number of creatures devoured this way": the
+/// permanent enters with that many counters for each creature devoured.
+pub(super) fn per_devoured_program() -> Program {
+    let incoming = Register::new(0, ValueType::Target);
+    let mut program = program(0);
+    program
+        .required_capabilities
+        .remove(&Capability::CoreAction(ActionKind::Devour));
+    program
+        .required_capabilities
+        .insert(Capability::CoreAction(ActionKind::DevourPerDevoured));
+    program.operations = vec![
+        Operation::ApplyAction {
+            kind: ActionKind::DevourPerDevoured,
+            inputs: vec![incoming],
+            continuation_slot: Some(0),
+            item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Return,
+    ];
+    program
+}
+
 pub(super) fn validate_source_keyword(
     card: &crate::source::NormalizedCard,
     abilities: &[crate::CompiledAbility],
@@ -52,9 +98,12 @@ pub(super) fn validate_source_keyword(
         .keywords
         .iter()
         .any(|keyword| keyword.eq_ignore_ascii_case("Devour"))
-        && !abilities
-            .iter()
-            .any(|ability| ability.mechanic_id == "devour.entry")
+        && !abilities.iter().any(|ability| {
+            matches!(
+                ability.mechanic_id.as_str(),
+                "devour.entry" | "devour.entry.read"
+            )
+        })
     {
         coverage.diagnostics.push(crate::Diagnostic {
             reason: crate::UnsupportedReason::UnsupportedKeyword,

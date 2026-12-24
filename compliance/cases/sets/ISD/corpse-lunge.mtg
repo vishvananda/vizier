@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ISD.corpse-lunge";
+case = "Corpse Lunge exiles a creature card of power four and deals four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Corpse Lunge"];
+covers = ["601.2b", "601.2h", "608.2h", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "1392cfbc-ea8a-4eb3-8680-ddd12a3bbb6d" as $card { owner = A; zone = hand; }
+  card oracle "1733777d-87fe-4975-b099-1ff803a721e8" as $ogre { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab choosing { exile = $ogre; };
+}

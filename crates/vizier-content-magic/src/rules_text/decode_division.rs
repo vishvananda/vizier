@@ -74,6 +74,22 @@ impl ProgramDecoder<'_> {
                 "typed ability and optional X parameters",
             ));
         }
+        let (group_id, amount) = self.divided_amount(*ability)?;
+        let life_gain = match find_proposal(&self.program.operations, ProposalKind::LifeChange) {
+            Some([_, amount]) => Some(self.number_expression(*amount)?),
+            Some(_) => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "divided-damage life gain operands",
+                ));
+            }
+            None => None,
+        };
+        Ok((group_id, amount, life_gain))
+    }
+
+    /// The group and the total of the damage that the program divides among
+    /// the targets of one group.
+    fn divided_amount(&self, ability: Register) -> Result<(u32, NumberExpr), RulesTextErrorKind> {
         let group = self
             .program
             .operations
@@ -85,7 +101,7 @@ impl ProgramDecoder<'_> {
                     inputs,
                     maximum,
                 } if *maximum == vizier_rules::MAXIMUM_BOUNDED_ITEMS
-                    && inputs.first() == Some(ability)
+                    && inputs.first() == Some(&ability)
                     && inputs.len() == 2 =>
                 {
                     Some(inputs[1])
@@ -95,9 +111,11 @@ impl ProgramDecoder<'_> {
             .ok_or(RulesTextErrorKind::InvalidProgramShape(
                 "selected divided-damage target group",
             ))?;
-        let amount = find_divided_damage_amount(&self.program.operations, *ability, group).ok_or(
-            RulesTextErrorKind::InvalidProgramShape("divided-damage proposal"),
-        )?;
+        let amount = find_divided_damage_amount(&self.program.operations, ability, group)
+            .or_else(|| find_distributed_counter_total(&self.program.operations, group))
+            .ok_or(RulesTextErrorKind::InvalidProgramShape(
+                "divided-damage proposal",
+            ))?;
         let group_id = self
             .core
             .integers()
@@ -109,21 +127,23 @@ impl ProgramDecoder<'_> {
                 "divided-damage group id",
             ))?;
         let amount = self.number_expression(amount)?;
-        if find_proposal(&self.program.operations, ProposalKind::Damage).is_none() {
-            return Err(RulesTextErrorKind::InvalidProgramShape(
-                "divided-damage proposals",
-            ));
-        }
-        let life_gain = match find_proposal(&self.program.operations, ProposalKind::LifeChange) {
-            Some([_, amount]) => Some(self.number_expression(*amount)?),
-            Some(_) => {
-                return Err(RulesTextErrorKind::InvalidProgramShape(
-                    "divided-damage life gain operands",
-                ));
-            }
-            None => None,
-        };
-        Ok((group_id, amount, life_gain))
+        Ok((group_id, amount))
+    }
+
+    /// The total that the announcement of this program divides (rule 601.2d).
+    /// The program can do more than divide: it is no rules text.
+    pub(in crate::rules_text) fn announced_division_total(
+        &self,
+    ) -> Result<NumberExpr, RulesTextErrorKind> {
+        let ability = self
+            .program
+            .parameters
+            .first()
+            .filter(|parameter| parameter.value_type == ValueType::Ability)
+            .ok_or(RulesTextErrorKind::InvalidProgramShape(
+                "ability parameter of a division",
+            ))?;
+        self.divided_amount(*ability).map(|(_, amount)| amount)
     }
 
     fn number_expression(&self, register: Register) -> Result<NumberExpr, RulesTextErrorKind> {
@@ -334,15 +354,41 @@ fn inspect_target_controller_division(
     }
 }
 
+/// The total of the counters that the program distributes among the targets
+/// of one group.
+fn find_distributed_counter_total(operations: &[Operation], group: Register) -> Option<Register> {
+    operations.iter().find_map(|operation| {
+        if let Operation::ApplyAction {
+            kind: ActionKind::DistributeCounters,
+            inputs,
+            ..
+        } = operation
+            && let [_, _, total, named] = inputs.as_slice()
+            && *named == group
+        {
+            Some(*total)
+        } else {
+            None
+        }
+    })
+}
+
 fn find_divided_damage_amount(
     operations: &[Operation],
     ability: Register,
     group: Register,
 ) -> Option<Register> {
     for operation in operations {
+        // The divided effect reads the share in the damage proposal or in a
+        // query of its own.
         if let Operation::ProposeEvent {
             kind: ProposalKind::Damage,
             inputs,
+        }
+        | Operation::Query {
+            kind: QueryKind::AnnouncedShare,
+            inputs,
+            ..
         } = operation
             && inputs.len() == 4
             && inputs[1] == ability

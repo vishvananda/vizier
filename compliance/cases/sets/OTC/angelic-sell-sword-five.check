@@ -1,0 +1,12 @@
+legal;
+$card.power = 5;
+$card.tapped = false;
+B.life = 20;
+$sailor.zone = B.graveyard;
+A.cards_drawn = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Mercenary"];
+$created_token_2.power = 1;
+battlefield.objects = [$card, $bear, $lure, $ground, $f1, $f2, $f3, $created_token_1, $created_token_2];

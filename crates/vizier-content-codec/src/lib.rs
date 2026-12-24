@@ -11,11 +11,14 @@ pub mod program;
 mod program_capabilities;
 mod program_duration;
 mod program_leaf;
+mod program_predicate;
+mod program_spell_change;
 mod program_tags;
 mod program_values;
 
 pub use codec::{Decoder, Encoder, MAX_ARTIFACT_BYTES, MAX_SECTION_BYTES, encode_vec};
 pub use error::CodecError;
+pub use program_predicate::{decode_predicate, encode_predicate};
 
 #[cfg(test)]
 #[path = "codec_tests.rs"]

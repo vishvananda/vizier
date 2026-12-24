@@ -1,0 +1,9 @@
+legal;
+$card.power = 5;
+$card.toughness = 4;
+$created_token_1.subtypes = ["Food"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Food"];
+battlefield.objects = [$card, $f1, $f2, $f3, $mine, $t1, $created_token_1, $created_token_2];
+turn.phase = combat;
+stack.objects = [];

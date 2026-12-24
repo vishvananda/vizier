@@ -6,7 +6,16 @@
     "59"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.SOS.matterbending-mage",
+    "set.SOS.matterbending-mage-block",
+    "set.SOS.matterbending-mage-other",
+    "set.SOS.matterbending-mage-plain-block",
+    "set.SOS.matterbending-mage-self"
+  ]
 }

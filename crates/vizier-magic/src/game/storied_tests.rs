@@ -1,6 +1,6 @@
 use super::*;
 use crate::game::test_support::{self, Driver};
-use crate::state::{RuleTag, ZoneKind, enduring_story::has_story};
+use crate::state::{ObjectRole, RuleTag, ZoneKind, enduring_story::has_story};
 use vizier_core::{MatchId, ObjectId};
 
 const SUBJECT: &str = "00000000-0000-4000-8000-00000000a195";

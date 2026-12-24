@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sacrifice_count.fewer_than_the_count";
+case = "Barter in Blood: a player with one creature sacrifices it and the other player chooses two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "sacrifice-count", "boundary:recipient-root-order", "persistence:sacrifice-count-fewer-than-the-count"];
+covers = ["101.4", "609.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "9167998d-5cac-47d7-99f2-f38122f7b8e7" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_lone { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a_ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_second { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_third { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  B choose for $subject choice 0 = [$b_first, $b_third];
+}

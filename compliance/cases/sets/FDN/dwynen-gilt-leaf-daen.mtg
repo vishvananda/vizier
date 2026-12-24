@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FDN.dwynen-gilt-leaf-daen";
+case = "Dwynen attacks with two other Elves and a Bear, pumps only her controller's other Elves, and gains one life for each of the three attacking Elves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Dwynen, Gilt-Leaf Daen"];
+covers = ["613.4c", "508.3", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30d0d75f-e94c-460b-b957-9f1d655c0f65" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2d425f5d-326f-46f8-ab84-852b01db4adb" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $home { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $e1, $e2, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLU.oust";
+case = "Oust puts the creature second from the top of its owner library and its controller gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Oust"];
+covers = ["401.7", "119.3", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "efc12fda-054b-466a-a863-06cf54878172" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

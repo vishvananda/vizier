@@ -8,8 +8,8 @@ use super::{
 };
 use crate::recipient::ObservationCursor;
 use crate::state::{
-    HistoryFactKind, HistoryObservationError, HistoryObservationKind, HistoryRecipient,
-    HistorySpan, RulesHistoryFamily,
+    HistoryFactKind, HistoryMove, HistoryObservationError, HistoryObservationKind,
+    HistoryRecipient, HistorySpan, RulesHistoryFamily,
 };
 use std::collections::BTreeSet;
 use vizier_core::PlayerId;
@@ -181,6 +181,33 @@ fn player(value: PlayerId, players: &[PlayerId]) -> Result<(), HistoryError> {
     }
     Ok(())
 }
+/// A departure names a snapshot, and every player of a move is at the table.
+fn history_move(
+    object: Option<HistoryReference>,
+    change: &HistoryMove,
+    players: &[PlayerId],
+) -> Result<(), HistoryError> {
+    if let Some(object) = object {
+        if change.departed {
+            snapshot(object)?;
+        } else {
+            reference(object)?;
+        }
+    }
+    if !change.consistent() {
+        return Err(HistoryError::Bound);
+    }
+    player(change.owner, players)?;
+    if let Some(controller) = change.controller {
+        player(controller, players)?;
+    }
+    if change.subtypes.len() > MAX_HISTORY_RECORDS
+        || !change.subtypes.windows(2).all(|pair| pair[0] < pair[1])
+    {
+        return Err(HistoryError::Bound);
+    }
+    Ok(())
+}
 fn recipient(
     value: &HistoryRecipient<HistoryReference>,
     players: &[PlayerId],
@@ -236,7 +263,30 @@ pub(super) fn observation(
                 present(*object)?;
             }
         }
-        HistoryObservationKind::LifeGained { player: gained } => player(*gained, players)?,
+        HistoryObservationKind::LifeGained {
+            player: gained,
+            amount,
+        } => {
+            player(*gained, players)?;
+            if amount.get() <= 0 {
+                return Err(HistoryError::Observation(
+                    HistoryObservationError::NonpositiveLifeGain,
+                ));
+            }
+        }
+        HistoryObservationKind::Moved { object, change } => history_move(*object, change, players)?,
+        HistoryObservationKind::Tallied {
+            player: tallied,
+            amount,
+            ..
+        } => {
+            player(*tallied, players)?;
+            if amount.get() <= 0 {
+                return Err(HistoryError::Observation(
+                    HistoryObservationError::NonpositiveTally,
+                ));
+            }
+        }
         HistoryObservationKind::PermanentLeft { controller }
         | HistoryObservationKind::NonlandPermanentEntered { controller } => {
             player(*controller, players)?;
@@ -406,7 +456,26 @@ fn fact_kind(
             }
             reference(*source)?;
         }
-        HistoryFactKind::LifeGained { player: gained } => player(*gained, players)?,
+        HistoryFactKind::LifeGained {
+            player: gained,
+            amount,
+        } => {
+            player(*gained, players)?;
+            if amount.get() <= 0 {
+                return Err(HistoryError::Fact);
+            }
+        }
+        HistoryFactKind::Moved { object, change } => history_move(*object, change, players)?,
+        HistoryFactKind::Tallied {
+            player: tallied,
+            amount,
+            ..
+        } => {
+            player(*tallied, players)?;
+            if amount.get() <= 0 {
+                return Err(HistoryError::Fact);
+            }
+        }
         HistoryFactKind::PermanentLeft { controller }
         | HistoryFactKind::NonlandPermanentEntered { controller } => player(*controller, players)?,
         HistoryFactKind::Discarded {

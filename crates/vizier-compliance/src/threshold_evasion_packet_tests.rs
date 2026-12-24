@@ -214,7 +214,10 @@ pub(crate) fn waterbend_payments_repeat_and_only_work_during_your_turn() {
             "$both.tapped = true;",
         ],
     );
-    let mana_only = VINEBENDER.replace("colorless: 2", "colorless: 10");
+    // The declared mana ends with the step, so ten lands pay after the attack.
+    let lands = crate::script_permanents::named("A", "Mountain", "a_mountain", 1..=10);
+    let mana_only = VINEBENDER.replace("mana A = { colorless: 2 };", &lands);
+    assert_ne!(mana_only, VINEBENDER);
     let repeated = actions(
         &mana_only,
         "A attack [] at B; A activate $vinebender ability printed 2; A activate $vinebender ability printed 2;",
@@ -230,7 +233,7 @@ pub(crate) fn waterbend_payments_repeat_and_only_work_during_your_turn() {
     let opponents_turn = mana_only
         .replace("active = A", "active = B")
         .replace("upcoming = [B, A]", "upcoming = [A, B]");
-    run(&opponents_turn, usize::MAX, Some("cannot_pay"));
+    run(&opponents_turn, usize::MAX, Some("activation_timing"));
     // Four mana and no available helpers cannot pay {5}. An artifact creature
     // is one helper, never two, even though it has both eligible card types.
     let insufficient = VINEBENDER.replace("colorless: 2", "colorless: 1");

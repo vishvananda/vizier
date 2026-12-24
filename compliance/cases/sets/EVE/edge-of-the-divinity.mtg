@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EVE.edge-of-the-divinity";
+case = "A white creature gets plus one and plus two, a black creature gets plus two and plus one, and a red creature gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Edge of the Divinity"];
+covers = ["613.4c", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = {};
+  card oracle "16ef24ea-4d84-43e5-bd4f-b6efadc87616" as $card { owner = A; zone = hand; }
+  card oracle "16ef24ea-4d84-43e5-bd4f-b6efadc87616" as $second { owner = A; zone = hand; }
+  card oracle "16ef24ea-4d84-43e5-bd4f-b6efadc87616" as $third { owner = A; zone = hand; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $white;
+  A cast $second targeting $black;
+  A cast $third targeting $red;
+}

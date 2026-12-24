@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ONS.daunting-defender";
+case = "The Defender prevents one damage to each Cleric creature of its controller but not to others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Daunting Defender"];
+covers = ["615.1a", "120.3e", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 5 };
+  card oracle "618f29e1-0ea0-4457-91a6-7210f7619c9a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $keepers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s5 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting $card;
+  B cast $s2 targeting $keepers;
+  B cast $s3 targeting $moss;
+  B cast $s4 targeting $theirs;
+  B cast $s5 targeting A;
+}

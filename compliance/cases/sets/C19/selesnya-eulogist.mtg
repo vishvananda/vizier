@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C19.selesnya-eulogist";
+case = "The ability exiles a creature card from the opponent graveyard and copies a creature token of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Selesnya Eulogist"];
+covers = ["602.2b", "608.2c", "701.36a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a0335224-9523-47d5-8944-486f2d4a6b8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $alarm;
+  A activate $card ability printed 1 targeting $dead;
+  A choose for $card choice 0 = $created_token_1;
+}

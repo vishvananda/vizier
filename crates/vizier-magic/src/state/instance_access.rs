@@ -183,7 +183,76 @@ impl<'state> FlowContext<'state> {
     /// Finds a player or shared region, or this flow's stack.
     #[must_use]
     pub fn location(&self, kind: ZoneKind, player: Option<PlayerId>) -> Option<ObjectLocation> {
-        let region = self.runtime.state.regions.iter().find_map(|(id, region)| {
+        let region = match (kind, player) {
+            (ZoneKind::Stack, None) => {
+                let id = self.flow.stack.region;
+                if self.runtime.state.regions.get(id).is_some_and(|region| {
+                    region.kind == ZoneKind::Stack
+                        && region.scope == RegionScope::Flow(self.address.flow)
+                }) {
+                    return Some(ObjectLocation {
+                        region: id,
+                        container: None,
+                    });
+                }
+                self.scan_region(kind, player)?
+            }
+            (ZoneKind::Library | ZoneKind::Hand | ZoneKind::Graveyard, Some(player)) => {
+                if let Some(state) = self.runtime.state.players.get(&player) {
+                    let id = match kind {
+                        ZoneKind::Library => state.regions.library,
+                        ZoneKind::Hand => state.regions.hand,
+                        ZoneKind::Graveyard => state.regions.graveyard,
+                        _ => unreachable!("matched player-owned zone kind"),
+                    };
+                    if self.runtime.state.regions.get(id).is_some_and(|region| {
+                        region.kind == kind && region.scope == RegionScope::Player(player)
+                    }) {
+                        return Some(ObjectLocation {
+                            region: id,
+                            container: None,
+                        });
+                    }
+                }
+                self.scan_region(kind, Some(player))?
+            }
+            (
+                ZoneKind::Battlefield | ZoneKind::Exile | ZoneKind::Command | ZoneKind::Ante,
+                None,
+            ) => {
+                let slot = match kind {
+                    ZoneKind::Battlefield => 0,
+                    ZoneKind::Exile => 1,
+                    ZoneKind::Command => 2,
+                    ZoneKind::Ante => 3,
+                    _ => unreachable!("matched shared zone kind"),
+                };
+                let mut cached = self.runtime.indexes.shared_regions.get();
+                if let Some(id) = cached[slot]
+                    && self.runtime.state.regions.get(id).is_some_and(|region| {
+                        region.kind == kind && region.scope == RegionScope::Shared
+                    })
+                {
+                    return Some(ObjectLocation {
+                        region: id,
+                        container: None,
+                    });
+                }
+                let found = self.scan_region(kind, None)?;
+                cached[slot] = Some(found);
+                self.runtime.indexes.shared_regions.set(cached);
+                found
+            }
+            _ => self.scan_region(kind, player)?,
+        };
+        Some(ObjectLocation {
+            region,
+            container: None,
+        })
+    }
+
+    fn scan_region(&self, kind: ZoneKind, player: Option<PlayerId>) -> Option<super::RegionId> {
+        self.runtime.state.regions.iter().find_map(|(id, region)| {
             let scope_matches = match (region.scope, player) {
                 (RegionScope::Player(actual), Some(expected)) => actual == expected,
                 (RegionScope::Shared, None) => true,
@@ -191,10 +260,6 @@ impl<'state> FlowContext<'state> {
                 _ => false,
             };
             (region.kind == kind && scope_matches).then_some(id)
-        })?;
-        Some(ObjectLocation {
-            region,
-            container: None,
         })
     }
 

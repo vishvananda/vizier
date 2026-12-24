@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLS.dromar-s-cavern";
+case = "Dromar's Cavern stays when its controller returns a non-Lair land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Dromar's Cavern"];
+covers = ["603.6a", "118.12", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8b57707-796d-4488-8f91-65bb75bc6281" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e13289e5-370b-435b-a38e-cf57c3078cec" as $lair { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $pl;
+}

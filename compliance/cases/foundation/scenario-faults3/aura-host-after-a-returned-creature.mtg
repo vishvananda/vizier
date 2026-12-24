@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.scenario-faults3.aura-host-after-a-returned-creature";
+case = "An Aura of the second mode asks for its host after the first mode returned a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:choices", "Rise to Glory"];
+covers = ["700.2", "608.2c", "303.4f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  card oracle "a41297c4-5c2d-475d-b1f5-439df30fbad7" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$crab]; target_group 2 = [$aura]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $card choice 0 = $bear;
+}

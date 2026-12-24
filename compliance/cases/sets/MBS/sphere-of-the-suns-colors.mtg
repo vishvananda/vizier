@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MBS.sphere-of-the-suns-colors";
+case = "Each Sphere pays for a spell of another color with its tap and one charge counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Sphere of the Suns"];
+covers = ["605.1a", "605.3a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $w { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $u { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $b { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $w;
+  A cast $u;
+  A cast $b;
+  A cast $r targeting B;
+  A cast $g;
+}

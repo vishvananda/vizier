@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.hand;
+$o1.zone = B.graveyard;
+$o2.damage = 1;
+$created_token_1.subtypes = ["Thopter"];
+$created_token_2.subtypes = ["Thopter"];
+$created_token_3.subtypes = ["Thopter"];
+$created_token_4.subtypes = ["Thopter"];
+$created_token_5.subtypes = ["Thopter"];
+$created_token_5.colors = [];
+$created_token_5.power = 1;
+$created_token_5.toughness = 1;
+$created_token_5.card_types = ["Artifact", "Creature"];
+battlefield.objects = [$o2, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5];
+stack.objects = [];

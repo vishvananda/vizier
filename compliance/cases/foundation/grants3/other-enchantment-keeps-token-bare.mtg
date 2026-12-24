@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.grants3.other_enchantment_keeps_token_bare";
+case = "Ajani's Chosen offers no attachment for an enchantment that is no Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "attach", "tokens", "near-miss", "persistence:grants3-other-enchantment-keeps-token-bare"];
+covers = ["603.6a", "603.10", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9c77eb0a-543a-41db-ba1f-aa0163837ae0" as $chosen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast $anthem hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

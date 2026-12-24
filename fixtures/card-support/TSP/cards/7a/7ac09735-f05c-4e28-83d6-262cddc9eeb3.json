@@ -6,7 +6,16 @@
     "153"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.TSP.firemaw-kavu",
+    "set.TSP.firemaw-kavu-bounced",
+    "set.TSP.firemaw-kavu-enters",
+    "set.TSP.firemaw-kavu-paid",
+    "set.TSP.firemaw-kavu-second-upkeep"
+  ]
 }

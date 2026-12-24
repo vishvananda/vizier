@@ -3,7 +3,7 @@ mod ability_sources;
 #[path = "compiler_frame_sources.rs"]
 mod frame_sources;
 #[cfg(feature = "oracle-grammar")]
-#[path = "compiler_oracle_grammar_origins.rs"]
+#[path = "oracle_frontend_origins.rs"]
 mod oracle_grammar_origins;
 use super::{
     CardCoverage, CardSource, CompiledAbility, CompiledToken, NormalizedCard, StructuredAbility,
@@ -78,6 +78,11 @@ pub struct CompiledCard {
     pub frame_syntax: Vec<super::FrameSyntax>,
     pub tokens: Vec<CompiledToken>,
     pub coverage: CardCoverage,
+    /// Literal names needed when linking selection predicates. Programs
+    /// carry only their semantic identities, independent of catalog order.
+    pub(crate) selection_names: std::collections::BTreeSet<String>,
+    /// Embedded command-zone programs keyed by creator face and ability ordinal.
+    pub(crate) emblems: crate::compiler_emblem::Definitions,
     // Only the source entry point chooses this contract. Clearing receipts on
     // an Oracle result must not turn it into origin-free structured input.
     pub(super) provenance: InputProvenance,
@@ -96,6 +101,7 @@ pub(super) enum FrameInput {
     #[cfg(feature = "oracle-grammar")]
     OracleGrammar {
         frames: Vec<super::FrameSyntax>,
+        token_links: crate::oracle_node::TokenLinks,
         faces: Vec<AstFace>,
     },
     Structured,
@@ -105,6 +111,18 @@ impl CompiledCard {
     #[cfg(feature = "oracle-grammar")]
     pub(crate) fn uses_oracle_grammar(&self) -> bool {
         matches!(&self.provenance, InputProvenance::OracleGrammar(_))
+    }
+
+    #[cfg(feature = "oracle-grammar")]
+    pub(super) fn node_keyword_position(
+        &self,
+        face: usize,
+        keyword: &str,
+    ) -> Option<(usize, usize)> {
+        let InputProvenance::OracleGrammar(origins) = &self.provenance else {
+            return None;
+        };
+        origins.node_keyword_position(face, keyword, &self.abilities)
     }
 
     #[cfg(feature = "oracle-grammar")]
@@ -130,12 +148,23 @@ impl CompiledCard {
         let _ = (face_index, keyword);
         match &self.provenance {
             #[cfg(feature = "oracle-grammar")]
-            InputProvenance::OracleGrammar(_) => crate::compiler_keywords::has_intrinsic_origin(
-                &self.frame_syntax,
-                keyword,
-                Some(face_index),
-            ),
+            InputProvenance::OracleGrammar(origins) => {
+                crate::compiler_keywords::has_intrinsic_origin(
+                    &self.frame_syntax,
+                    keyword,
+                    Some(face_index),
+                ) || origins.declares(face_index, keyword)
+            }
             InputProvenance::Structured => true,
+        }
+    }
+
+    /// The keywords that node-lowered AST nodes declare, by face.
+    #[cfg(all(test, feature = "oracle-grammar"))]
+    pub(crate) fn declared_keywords(&self) -> Vec<(usize, &'static str)> {
+        match &self.provenance {
+            InputProvenance::OracleGrammar(origins) => origins.declared_keywords().collect(),
+            InputProvenance::Structured => Vec::new(),
         }
     }
 
@@ -225,8 +254,16 @@ impl CompiledCard {
 
     /// Names of ordinary printed definitions this card must link in its pack.
     pub fn named_conjure_dependencies(&self) -> impl Iterator<Item = &str> {
+        // A token that only a name means is the card of that name (rule
+        // 111.11).
         self.all_abilities()
-            .filter_map(|ability| crate::compiler_named_conjure::name(&ability.spec))
+            .filter_map(|ability| ability.named_conjure.as_deref())
+            .chain(
+                self.tokens
+                    .iter()
+                    .filter(|token| token.spec.named_card)
+                    .map(|token| token.spec.name.as_str()),
+            )
     }
 
     pub(crate) fn all_abilities(&self) -> impl Iterator<Item = &CompiledAbility> + Clone {

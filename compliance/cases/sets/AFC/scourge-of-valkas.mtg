@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AFC.scourge-of-valkas";
+case = "Scourge of Valkas deals damage equal to your Dragons when it and another Dragon enter, not for other creatures, and pumps itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Scourge of Valkas"];
+covers = ["603.6a", "608.2h", "120.3a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 1, colorless: 9 };
+  mana B = {};
+  card oracle "0a147009-a57c-4ac1-ab81-d8bd8b737631" as $card { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $cub;
+  A activate $card ability printed 3;
+}

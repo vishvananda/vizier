@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.graveyard_type_count.draw_union";
+case = "Lucid Dreams counts distinct types across multitype and duplicate cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "graveyard-type-count"];
+covers = ["205.2a", "205.2b", "404.1", "608.2h"];
+
+state {
+  card oracle "bd716715-15a4-4356-ad7e-c642fafbfd18" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $creature { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $left { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell;
+}

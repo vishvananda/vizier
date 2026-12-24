@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTC.darkslick-shores";
+case = "Darkslick Shores enters untapped with two other lands and tapped with three, ignoring the opponent's lands, and adds blue or black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Darkslick Shores"];
+covers = ["614.1d", "305.2", "605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2b48695-f7d7-42ce-a8a0-2a723428542a" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2b48695-f7d7-42ce-a8a0-2a723428542a" as $first { owner = A; zone = hand; }
+  card oracle "a2b48695-f7d7-42ce-a8a0-2a723428542a" as $second { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_1 { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A play $second;
+  A cast $spell_1;
+  A cast $spell_2;
+}

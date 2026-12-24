@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.surgical-skullbomb";
+case = "One Surgical Skullbomb draws a card and another returns a creature to its owner and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Surgical Skullbomb"];
+covers = ["602.2b", "400.3", "701.21a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6d364283-617a-4661-865d-abd9c304b2f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d364283-617a-4661-865d-abd9c304b2f9" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $other ability printed 2 targeting $theirs;
+}

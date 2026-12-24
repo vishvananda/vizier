@@ -116,9 +116,9 @@ pub(super) fn validate(
     let mut anonymous = BTreeSet::new();
     let mut count = 0_u64;
     for fact in facts {
-        if !pack.catalog().can_conjure_named(fact.definition)
-            || !graph.players.iter().any(|player| player.id == fact.owner)
-        {
+        let conjurable = pack.catalog().can_conjure_named(fact.definition)
+            || pack.conjures_duplicates() && pack.catalog().card(fact.definition).is_some();
+        if !conjurable || !graph.players.iter().any(|player| player.id == fact.owner) {
             return Err(SimulationError::InvalidObservation);
         }
         count += match fact.knowledge {

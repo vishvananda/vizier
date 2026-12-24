@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.arrivals.group_owner_chooses";
+case = "The player who would control a returned Aura chooses what it enchants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals", "persistence:arrivals-group-owner-chooses"];
+covers = ["303.4f", "608.2f", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "0f7c70c4-9795-4c76-8b27-043942a963c6" as $ox { owner = B; controller = B; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = B; zone = graveyard; }
+  card oracle "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9" as $spell { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 4 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $spell choice 0 = $ox;
+}

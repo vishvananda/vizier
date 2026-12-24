@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.TOR.boneshard-slasher";
+case = "With seven cards in the graveyard Boneshard Slasher is a flying 3/3 that is sacrificed when a spell or an ability targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Boneshard Slasher"];
+covers = ["702.9b", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { blue: 1 };
+  card oracle "1098ff82-8cad-4283-8493-5492f12ea200" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1098ff82-8cad-4283-8493-5492f12ea200" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1098ff82-8cad-4283-8493-5492f12ea200" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $quake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stray { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g1 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g2 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g3 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g4 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g5 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g6 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g7 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $bounce targeting $card;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting $second;
+  A cast $quake choosing { variable x = 3; };
+}

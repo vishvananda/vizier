@@ -10,9 +10,11 @@ covers = ["101.4", "118.3", "608.2c", "800.4a"];
 state {
   player C { life = 20; }
   turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B, C]; }
-  mana A = { black: 1 };
-  mana B = { black: 1 };
-  mana C = { colorless: 3 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $c_wastes_1 { owner = C; controller = C; zone = battlefield; }
+  card "Wastes" as $c_wastes_2 { owner = C; controller = C; zone = battlefield; }
+  card "Wastes" as $c_wastes_3 { owner = C; controller = C; zone = battlefield; }
   card "Island" as $library_a { owner = A; zone = library; }
   card "Island" as $library_b { owner = B; zone = library; }
   card "Island" as $library_c { owner = C; zone = library; }

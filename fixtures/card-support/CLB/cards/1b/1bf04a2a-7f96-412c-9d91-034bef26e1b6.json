@@ -5,8 +5,17 @@
   "collector_numbers": [
     "225"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.CLB.dread-linnorm",
+    "set.CLB.dread-linnorm-block-four",
+    "set.CLB.dread-linnorm-block-three",
+    "set.CLB.dread-linnorm-hexproof",
+    "set.CLB.dread-linnorm-other-target"
+  ]
 }

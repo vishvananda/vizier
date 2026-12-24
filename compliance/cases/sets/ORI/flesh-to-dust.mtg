@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ORI.flesh-to-dust";
+case = "Flesh to Dust destroys a creature although its regeneration ability resolved first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Flesh to Dust"];
+covers = ["701.8a", "701.19a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { black: 1 };
+  card oracle "2f05f3ed-e3b7-4225-b3f2-c12eda335237" as $card { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skeleton { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $skeleton hold;
+  A pass priority;
+  B activate $skeleton ability printed 1;
+  A pass priority;
+  B pass priority;
+}

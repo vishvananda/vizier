@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DFT.pacesetter-paragon";
+case = "Exhaust gives one counter and double strike so the three power creature deals six damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Pacesetter Paragon"];
+covers = ["602.2b", "122.1a", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1acb289f-fb7f-4d83-aaef-4e7b9462c593" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B;
+}

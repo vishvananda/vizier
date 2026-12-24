@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.token_copy.not_legendary";
+case = "A copy that is not legendary has printed values beside its counted and pumped original";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "token-copy", "persistence:token-copy-not-legendary"];
+covers = ["704.5j", "707.2", "707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $pump { owner = A; zone = hand; }
+  card oracle "197582b9-4c86-41a3-ad0c-789a0db8e087" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+}
+
+actions {
+  A cast $pump targeting $original hold;
+  A pass priority; B pass priority;
+  A cast $spell targeting $original hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+}

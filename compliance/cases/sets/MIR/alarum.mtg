@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MIR.alarum";
+case = "Alarum untaps a nonattacking creature and gives it plus one plus three so that it can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Alarum"];
+covers = ["611.2a", "613.4c", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "18e96674-6fd8-4046-a3fe-7ba80138d85d" as $card { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast $card targeting $idle hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$idle -> $attacker];
+}

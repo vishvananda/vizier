@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events.targeted_by_an_opponent";
+case = "Only a spell that an opponent controls triggers the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-targeted-by-an-opponent"];
+covers = ["115.1", "603.2", "603.3"];
+
+state {
+  mana A = { green: 1 };
+  mana B = { green: 1 };
+  card oracle "95cc3652-b78b-473b-84cf-0dd3a7006219" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $own { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $own targeting $dog;
+  A pass priority;
+  B cast $theirs targeting $dog hold;
+  checkpoint;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

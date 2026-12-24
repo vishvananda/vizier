@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLE.unagi-s-spray-octopus";
+case = "Unagi's Spray draws one card while its controller has a creature of the type Octopus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Unagi's Spray"];
+covers = ["608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b8976a-15cb-4604-a65d-ca9735cd6000" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting $target;
+}

@@ -142,7 +142,7 @@ pub(super) fn explicit_contributions(spec: &AbilitySpec) -> Vec<Program> {
     }
 }
 
-pub(super) fn captured_mana_value_power_toughness_contribution(
+pub(crate) fn captured_mana_value_power_toughness_contribution(
     recipient: EffectRecipient,
 ) -> Option<Program> {
     let affected = Register::new(0, ValueType::Object);

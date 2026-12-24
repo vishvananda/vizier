@@ -5,8 +5,15 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.MIR.shauku-endbringer",
+    "set.MIR.shauku-endbringer-alone",
+    "set.MIR.shauku-endbringer-attack"
+  ]
 }

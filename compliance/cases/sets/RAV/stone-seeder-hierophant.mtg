@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.stone-seeder-hierophant";
+case = "The tap ability untaps a land and a nonland entering does not untap the Hierophant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Stone-Seeder Hierophant"];
+covers = ["602.2b", "701.26b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ccaea194-4b21-4485-ba08-d8d030c9418d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $tl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $tl;
+  A cast $thopter;
+}

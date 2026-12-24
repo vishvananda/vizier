@@ -5,8 +5,14 @@
   "collector_numbers": [
     "274"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.CMM.soul-of-new-phyrexia",
+    "set.CMM.soul-of-new-phyrexia-graveyard"
+  ]
 }

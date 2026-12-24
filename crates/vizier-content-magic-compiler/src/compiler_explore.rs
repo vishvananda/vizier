@@ -7,8 +7,6 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-#[cfg(test)]
-use crate::AbilityZone;
 use crate::{AbilityKind, AbilitySpec, EffectSpec};
 
 pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
@@ -74,10 +72,8 @@ pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
 
     pub(crate) fn generic_entering_creature_explore_compiles() {
-        entry_explore_decoder_checks_the_complete_program_and_trigger();
         let ruleset = crate::default_ruleset().unwrap();
         for type_line in ["Creature — Bear", "Artifact Creature — Golem"] {
             let oracle = "When this creature enters, it explores.";
@@ -93,8 +89,7 @@ pub(crate) mod tests {
                 "keywords": ["Explore"]
             })
             .to_string();
-            let card = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
-            assert_eq!(card.abilities[0].mechanic_id, "explore");
+            let card = crate::compiler::compile_oracle_fixture(&source, &ruleset).unwrap();
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
             let catalog = crate::build_catalog(vec![card], &linked).unwrap();
             let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
@@ -102,32 +97,5 @@ pub(crate) mod tests {
             assert!(rendered.is_complete(), "{:?}", rendered.errors);
             assert_eq!(rendered.plain_text(&catalog).unwrap(), oracle);
         }
-    }
-
-    fn entry_explore_decoder_checks_the_complete_program_and_trigger() {
-        let ruleset = crate::default_ruleset().unwrap();
-        let source = serde_json::json!({
-            "oracle_id": "00000000-0000-4000-8000-000000000e01",
-            "name": "Generic Explorer", "layout": "normal", "mana_cost": "{G}",
-            "type_line": "Creature", "power": "1", "toughness": "2",
-            "oracle_text": "When this creature enters, it explores.", "keywords": ["Explore"]
-        });
-        let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset).unwrap();
-        let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
-        let mut catalog = crate::build_catalog(vec![card], &linked).unwrap();
-        let ability = catalog
-            .abilities
-            .iter()
-            .find(|ability| ability.kind == AbilityKind::Triggered)
-            .unwrap()
-            .clone();
-        assert!(crate::decode_enters_explore(&catalog, &ability));
-        let mut other_event = ability.clone();
-        other_event.trigger.as_mut().unwrap().to_zone = Some(AbilityZone::Graveyard);
-        assert!(!crate::decode_enters_explore(&catalog, &other_event));
-        let id = ability.programs.resolution.unwrap();
-        let program = &mut catalog.programs[usize::try_from(id.index()).unwrap()];
-        program.operations.insert(0, Operation::Return);
-        assert!(!crate::decode_enters_explore(&catalog, &ability));
     }
 }

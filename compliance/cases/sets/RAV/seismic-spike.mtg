@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.seismic-spike";
+case = "Seismic Spike destroys a land and its two red mana pay for a Wall of Stone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Seismic Spike"];
+covers = ["106.4", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "25ec6309-0ccb-4f27-80f1-ec6dcc6461fa" as $card { owner = A; zone = hand; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A cast $wall;
+}

@@ -115,7 +115,10 @@ pub(in super::super) fn append_simple_trigger_prefix(
         TriggerEventKind::PermanentTapped => {
             super::append_simple_tapped_prefix(output, catalog, face, ability, trigger)
         }
-        TriggerEventKind::LandPlayed => {
+        TriggerEventKind::LandPlayed
+            if trigger.controller_scope == TriggerControllerScope::SourceController
+                && trigger.observation_condition.is_none() =>
+        {
             output
                 .text("Whenever you play a land, if it wasn't the first land you played this turn");
             Ok(SimpleTriggerContext::LaterLandPlay)

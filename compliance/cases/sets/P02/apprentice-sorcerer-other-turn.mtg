@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.P02.apprentice-sorcerer-other-turn";
+case = "Apprentice Sorcerer cannot be activated during the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Apprentice Sorcerer"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e26bf39f-2d1a-4bc1-aed2-d6d4505f1018" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting B;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.THB.final-flare";
+case = "One Final Flare sacrifices a creature and one an enchantment, and each deals five damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Final Flare"];
+covers = ["601.2b", "701.21a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {};
+  card oracle "34f9a03e-ca95-4d3e-9e63-7297b5513481" as $one { owner = A; zone = hand; }
+  card oracle "34f9a03e-ca95-4d3e-9e63-7297b5513481" as $two { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $c1 choosing { sacrifice = $cost; };
+  A cast $two targeting $c2 choosing { sacrifice = $seal; };
+}

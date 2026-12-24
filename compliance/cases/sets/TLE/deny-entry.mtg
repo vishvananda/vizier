@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLE.deny-entry";
+case = "Deny Entry counters a creature spell, then its caster draws one card and discards one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Deny Entry"];
+covers = ["701.6a", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "a7dad8fe-b0b8-4c6d-ad11-76b402952799" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  B cast $bears hold;
+  B pass priority;
+  A cast $card targeting $bears;
+  A choose for $card choice 0 = $spare;
+}

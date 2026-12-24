@@ -19,6 +19,7 @@ pub(crate) fn encode_target(
     encoder.u8(match target.chooser {
         crate::TargetChooser::AbilityController => 1,
         crate::TargetChooser::AbilityControllerForEachOpponent => 3,
+        crate::TargetChooser::AbilityControllerForEachPlayer => 4,
         crate::TargetChooser::OpponentChosenByAbilityController => 2,
     });
     Ok(())
@@ -47,6 +48,7 @@ pub(crate) fn decode_target(
             1 => crate::TargetChooser::AbilityController,
             2 => crate::TargetChooser::OpponentChosenByAbilityController,
             3 => crate::TargetChooser::AbilityControllerForEachOpponent,
+            4 => crate::TargetChooser::AbilityControllerForEachPlayer,
             tag => return Err(unknown("target_chooser", tag)),
         },
     })

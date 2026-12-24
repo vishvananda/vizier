@@ -5,8 +5,16 @@
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached-keyword-removal-earlier-grant",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.EVE.loyal-gyrfalcon",
+    "set.EVE.loyal-gyrfalcon-block",
+    "set.EVE.loyal-gyrfalcon-partner",
+    "set.EVE.loyal-gyrfalcon-red"
+  ]
 }

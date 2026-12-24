@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$w.tapped = true;
+battlefield.objects = [$card, $w, $crown, $sc, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Soldier"];
+$created_token_5.power = 1;
+$created_token_5.toughness = 1;
+$created_token_5.colors = [white];
+$created_token_5.subtypes = ["Soldier"];

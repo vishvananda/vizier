@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CSP.tamanoa";
+case = "Only damage of a noncreature source of its controller gives that much life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Tamanoa"];
+covers = ["120.3a", "119.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "14440669-ddf0-46ac-b140-13948a8113b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A activate $pro ability printed 1 targeting B;
+  A pass priority;
+  B cast $shock targeting A;
+}

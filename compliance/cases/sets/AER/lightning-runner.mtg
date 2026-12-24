@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.AER.lightning-runner";
+case = "Lightning Runner attacks with haste, pays eight energy for a second combat, and cannot pay again in that second combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Lightning Runner"];
+covers = ["603.2", "508.1a", "702.10b", "500.8", "122.1"];
+
+state {
+  player A { counters = {"energy": 6}; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2f82b232-21ff-44cc-bc35-0999a1d1c52f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tired { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

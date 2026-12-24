@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PTK.cao-ren-wei-commander-unblocked";
+case = "Cao Ren, Wei Commander attacks and is not blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Cao Ren, Wei Commander"];
+covers = ["509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99cbc054-2757-4c07-ad04-9ac67dad4abc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [];
+}

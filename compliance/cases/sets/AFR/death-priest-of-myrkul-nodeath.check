@@ -1,0 +1,8 @@
+legal;
+B.life = 18;
+$zombie.power = 3;
+$swamp.tapped = false;
+$victim.zone = battlefield;
+battlefield.objects = [$card, $zombie, $skeleton, $vampire, $bear, $theirs, $victim, $swamp, $swamp2];
+turn.active_player = B;
+stack.objects = [];

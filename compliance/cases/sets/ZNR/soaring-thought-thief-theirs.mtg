@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZNR.soaring-thought-thief-theirs";
+case = "An attacking Rogue of the opponent mills nothing and gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Soaring Thought-Thief"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ed445c1-8a04-4fab-91ef-4d52db95c3b5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54831951-2cd3-41bb-8326-6cfce48feb34" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb3 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb4 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb5 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb6 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb7 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb8 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $akeep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $asecond; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $afirst; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bkeep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bsecond; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bfirst; }
+}
+
+actions {
+  B attack [$theirs] at A;
+}

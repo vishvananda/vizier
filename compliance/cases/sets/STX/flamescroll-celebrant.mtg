@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.STX.flamescroll-celebrant";
+case = "Flamescroll Celebrant deals one damage to the opponent for an activated ability but not for a mana ability or its own pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Flamescroll Celebrant // Revel in Silence"];
+covers = ["603.2", "605.1a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5f1d3d22-18f7-42b7-8039-ef7aa5d29856" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B activate $goblet ability printed 1 targeting A;
+  A pass priority;
+  B activate $m1 ability printed 1;
+  B cast $shock targeting A;
+}

@@ -7,11 +7,12 @@ use std::sync::Arc;
 use vizier_content_magic::{
     AbilityDefId, AbilityDefinition, AbilityKind, AbilityTrait, ArtifactError,
     CardCastingRestriction, CardCoverage, CardDeckRestriction, CardDefId, CardDefinition,
-    CardTypeId, CatalogError, DefinitionCatalog, EntryValueKind, FaceDefinition,
-    ManaKind as SourceManaKind, ManaSymbol, NumberExpr, PermanentType, ProgramId,
-    RulesTextCoverageError, StaticOperation, StaticRestriction, TriggerEventKind,
-    decode_static_cost_modifier, decode_static_mana_permission, decode_static_operation,
-    decode_static_restriction, is_entry_event_program,
+    CardTypeId, CatalogError, CatalogTable, DefinitionCatalog, EntryCost, EntryProgram,
+    EntryQuestion, EntryValueKind, FaceDefinition, ManaKind as SourceManaKind, ManaSymbol,
+    NumberExpr, ProgramId, ReleaseFlags, RulesTextCoverageError, StaticOperation,
+    StaticRestriction, TriggerEventKind,
+    content_parts::{ClosureHash, LoadedMatchContent, PartsError, ReleaseRoot},
+    decode_static_operation, decode_static_restriction, is_entry_event_program,
 };
 #[cfg(any(test, feature = "compiler"))]
 use vizier_content_magic_compiler::{
@@ -27,15 +28,44 @@ pub type Definition = CardDefinition;
 pub(crate) enum EntryValueChoice {
     Value(EntryValueKind),
     DifferentBasicLandType,
+    /// An offer whose refusal makes the permanent enter tapped.
+    Payment(EntryPayment),
+    /// The object that a land enters as a copy of, or none (CR 614.12a).
+    CopySource,
+}
+
+/// What an entry offer asks of the permanent's controller.
+#[derive(Clone, Copy)]
+pub(crate) enum EntryPayment {
+    Life(u32),
+    /// Reveal one hand card with any of these subtypes. A subtype that no
+    /// card of the pack has is absent.
+    Reveal([Option<vizier_content_magic::SubtypeId>; 2]),
 }
 
 impl EntryValueChoice {
-    pub(crate) fn kind(self) -> EntryValueKind {
+    /// The value domain of a choice; an offer of a payment has none.
+    pub(crate) fn kind(self) -> Option<EntryValueKind> {
         match self {
-            Self::Value(kind) => kind,
-            Self::DifferentBasicLandType => EntryValueKind::BasicLandType,
+            Self::Value(kind) => Some(kind),
+            Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
+            Self::Payment(_) | Self::CopySource => None,
         }
     }
+}
+
+/// What an optional entry copy offers and how the copied values change.
+pub(crate) struct CopyEntryRule {
+    /// The effect is offered only while this program holds.
+    pub condition: Option<ProgramId>,
+    pub pool: vizier_content_magic::EntryCopyPool,
+    /// False when the copy keeps the entering object's colors.
+    pub copy_colors: bool,
+    pub retained_ability: Option<AbilityDefId>,
+    /// The definition that holds the listed exceptions (707.9).
+    pub exceptions: Option<vizier_content_magic::TokenDefId>,
+    /// What the entry does besides the copy.
+    pub changes: vizier_content_magic::EntryCopyChanges,
 }
 
 #[path = "cardpack_companion.rs"]
@@ -48,6 +78,9 @@ mod phyrexian_cost;
 pub(crate) use phyrexian_cost::CostPaymentOption;
 #[path = "cardpack_amplify.rs"]
 mod amplify;
+#[cfg(test)]
+#[path = "cardpack_created_definition_tests.rs"]
+mod created_definition_tests;
 #[path = "cardpack_devour.rs"]
 mod devour;
 #[path = "cardpack_entry_counter_context.rs"]
@@ -62,8 +95,13 @@ mod entry_integer;
 mod extension;
 #[path = "cardpack_flash.rs"]
 mod flash;
+#[path = "cardpack_load.rs"]
+mod load;
 #[path = "cardpack_modal_face.rs"]
 mod modal_face;
+#[cfg(test)]
+#[path = "cardpack_node_admission_tests.rs"]
+mod node_admission_tests;
 #[path = "cardpack_permanent_types.rs"]
 mod permanent_types;
 #[cfg(test)]
@@ -71,47 +109,43 @@ mod permanent_types;
 mod resolution_tests;
 #[path = "cardpack_riot.rs"]
 mod riot;
+#[path = "cardpack_runtime_index.rs"]
+pub(crate) mod runtime_index;
 #[path = "cardpack_split.rs"]
 mod split;
 #[path = "cardpack_static_restrictions.rs"]
 mod static_restrictions;
 #[path = "cardpack_triggers.rs"]
 mod triggers;
+pub(crate) use triggers::{graveyard_departure_observer, graveyard_zone_observer};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CardPack {
     catalog: Arc<DefinitionCatalog>,
     ruleset: Arc<Ruleset>,
-    program_verification: Arc<Vec<VerificationReport>>,
+    program_verification: Arc<CatalogTable<VerificationReport>>,
     /// What each program encodes as a static restriction, decoded once by
     /// program index; most programs encode none.
-    static_restrictions: Arc<Vec<Option<StaticRestriction>>>,
-    /// Whether any program prohibits spells or lands by original expansion.
-    prohibits_expansions: bool,
-    dredge_program: Option<usize>,
-    payment_features: PaymentFeatures,
-    /// Only catalogs with printed prowl can consume damage-time type history.
-    pub(crate) prowl_face: Option<vizier_content_magic::FaceDefId>,
-    pub(crate) has_riot: bool,
+    static_restrictions: Arc<CatalogTable<Option<StaticRestriction>>>,
+    /// What the programs and abilities of the release turn on.
+    flags: ReleaseFlags,
+    runtime_index: Arc<runtime_index::PackRuntimeIndex>,
+    /// The release and closure of a pack that holds the cards of one match.
+    match_content: Option<(ReleaseRoot, ClosureHash)>,
+    pub(crate) graveyard_cast_triggers: triggers::GraveyardTriggers,
+    pub(crate) graveyard_entry_triggers: triggers::GraveyardTriggers,
+    pub(crate) graveyard_watch_triggers: triggers::GraveyardTriggers,
     canonical_hash: Hash256,
     core_types: CoreCardTypes,
     pub(crate) creature_types: Arc<Vec<vizier_content_magic::SubtypeId>>,
+    pub(crate) ascend_keyword: Option<vizier_content_magic::KeywordAbilityId>,
+    pub(crate) storied_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) retrace_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) aftermath_keyword: Option<vizier_content_magic::KeywordAbilityId>,
     pub(crate) bound_keywords: [Option<vizier_content_magic::KeywordAbilityId>; 2],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct PaymentFeatures {
-    static_mana_permissions: bool,
-    static_cost_modifiers: bool,
-    counted_mana_conditions: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct CoreCardTypes {
-    tracks_attack_eligibility: bool,
-    tracks_control_acquisition: bool,
-    limited_death_observers: bool,
     flagbearer: Option<vizier_content_magic::SubtypeId>,
     creature: Option<CardTypeId>,
     companion_creature_subtypes: [Option<vizier_content_magic::SubtypeId>; 5],
@@ -121,23 +155,14 @@ struct CoreCardTypes {
     permanent: [Option<CardTypeId>; 6],
     instant: Option<CardTypeId>,
     sorcery: Option<CardTypeId>,
-    snow: Option<vizier_content_magic::SupertypeId>,
+    kindred: Option<CardTypeId>,
+    supertypes: [Option<vizier_content_magic::SupertypeId>; 5],
+    spend_keywords: [Option<vizier_content_magic::KeywordAbilityId>; 3],
 }
 
 impl CoreCardTypes {
     fn resolve(catalog: &DefinitionCatalog) -> Self {
         Self {
-            tracks_attack_eligibility: catalog
-                .programs
-                .iter()
-                .any(|program| crate::game::uses_attack_eligibility(&program.operations)),
-            tracks_control_acquisition: catalog.programs.iter().any(|program| {
-                crate::game::control_continuity::acquisition::uses_query(&program.operations)
-            }),
-            limited_death_observers: catalog
-                .abilities
-                .iter()
-                .any(crate::game::trigger_once_each_turn::observes_death),
             flagbearer: catalog.registries.subtypes.id_for("Flagbearer"),
             creature: catalog.registries.card_types.id_for("Creature"),
             aura_equipment_subtypes: ["Aura", "Equipment"]
@@ -151,7 +176,15 @@ impl CoreCardTypes {
                 .map(|card_type| catalog.registries.card_types.id_for(card_type)),
             instant: catalog.registries.card_types.id_for("Instant"),
             sorcery: catalog.registries.card_types.id_for("Sorcery"),
-            snow: catalog.registries.supertypes.id_for("Snow"),
+            kindred: catalog.registries.card_types.id_for("Kindred"),
+            supertypes: vizier_content_magic::Supertype::ALL.map(|supertype| {
+                catalog
+                    .registries
+                    .supertypes
+                    .id_for(supertype.oracle_name())
+            }),
+            spend_keywords: ["Devoid", "Flashback", "Freerunning"]
+                .map(|name| catalog.registries.keywords.id_for(name)),
         }
     }
 }
@@ -178,7 +211,66 @@ fn require_dense_catalog(catalog: &DefinitionCatalog) -> Result<(), CardPackErro
 
 impl CardPack {
     pub(crate) fn snow_type(&self) -> Option<vizier_content_magic::SupertypeId> {
-        self.core_types.snow
+        self.core_types.supertypes[0]
+    }
+
+    pub(crate) const fn supertype_id(
+        &self,
+        supertype: vizier_content_magic::Supertype,
+    ) -> Option<vizier_content_magic::SupertypeId> {
+        match supertype {
+            vizier_content_magic::Supertype::Snow => self.core_types.supertypes[0],
+            vizier_content_magic::Supertype::Legendary => self.core_types.supertypes[1],
+            vizier_content_magic::Supertype::Basic => self.core_types.supertypes[2],
+            vizier_content_magic::Supertype::Ongoing => self.core_types.supertypes[3],
+            vizier_content_magic::Supertype::World => self.core_types.supertypes[4],
+        }
+    }
+
+    pub(crate) const fn kindred_type(&self) -> Option<CardTypeId> {
+        self.core_types.kindred
+    }
+
+    pub(crate) const fn aura_subtype(&self) -> Option<vizier_content_magic::SubtypeId> {
+        self.core_types.aura_equipment_subtypes[0]
+    }
+
+    pub(crate) const fn spend_keywords(
+        &self,
+    ) -> [Option<vizier_content_magic::KeywordAbilityId>; 3] {
+        self.core_types.spend_keywords
+    }
+
+    /// Whether an ability of the release reads the record of exiled cards.
+    pub(crate) fn reads_exile_record(&self) -> bool {
+        self.runtime_index.reads_exile_record()
+    }
+
+    pub(crate) fn has_event_bodies(&self) -> bool {
+        self.runtime_index.has_event_bodies()
+    }
+
+    pub(crate) fn has_attachment_information(&self) -> bool {
+        self.runtime_index.has_attachment_information()
+    }
+
+    pub(crate) fn has_draw_card_triggers(&self) -> bool {
+        self.runtime_index.has_draw_card_triggers()
+    }
+
+    pub(crate) fn has_self_cost_reductions(&self) -> bool {
+        self.runtime_index.has_self_cost_reductions()
+    }
+
+    pub(crate) fn has_standing_spell_rules(&self) -> bool {
+        self.runtime_index.has_standing_spell_rules()
+    }
+
+    pub(crate) fn face_spell_info(
+        &self,
+        face: vizier_content_magic::FaceDefId,
+    ) -> Option<runtime_index::FaceSpellInfo> {
+        self.runtime_index.face_spell_info(face)
     }
 
     /// Compiles newline-delimited card sources through the pinned Oracle Grammar.
@@ -271,14 +363,34 @@ impl CardPack {
         canonical_hash: Hash256,
     ) -> Result<Self, CardPackError> {
         require_dense_catalog(&catalog)?;
+        Self::from_release_catalog(catalog, ruleset, canonical_hash)
+    }
+
+    /// As [`Self::from_compiled_catalog`], for a catalog that keeps the
+    /// reserved IDs of a release, so that its tables may have gaps. An
+    /// extension of such a release and an edited copy of its catalog use this.
+    ///
+    /// # Errors
+    /// Returns the first unsupported capability or invalid program.
+    #[doc(hidden)]
+    pub fn from_release_catalog(
+        catalog: DefinitionCatalog,
+        ruleset: Ruleset,
+        canonical_hash: Hash256,
+    ) -> Result<Self, CardPackError> {
         permanent_types::verify(&catalog)?;
         let reports = verify_programs(&catalog, &ruleset)?;
         crate::game::verify_resolution_invocations(&catalog)?;
+        let reports = catalog.programs.indices().zip(reports).collect();
+        let reports = CatalogTable::from_indexed(reports)
+            .map_err(|_| CardPackError::Catalog(CatalogError::InvalidReference))?;
+        let flags = ReleaseFlags::of(&catalog);
         Ok(Self::with_verified_programs(
             catalog,
             ruleset,
             canonical_hash,
             reports,
+            flags,
         ))
     }
 
@@ -290,7 +402,40 @@ impl CardPack {
         catalog: DefinitionCatalog,
         ruleset: Ruleset,
         canonical_hash: Hash256,
-        reports: Vec<VerificationReport>,
+        reports: CatalogTable<VerificationReport>,
+        flags: ReleaseFlags,
+    ) -> Self {
+        let static_restrictions = catalog
+            .programs
+            .map(|program| decode_static_restriction(program).ok());
+        let graveyard = (
+            Self::graveyard_cast_index(&catalog, None),
+            Self::graveyard_entry_index(&catalog, None),
+            Self::graveyard_watch_index(&catalog, None),
+        );
+        Self::assemble(
+            catalog,
+            ruleset,
+            canonical_hash,
+            reports,
+            static_restrictions,
+            flags,
+            graveyard,
+        )
+    }
+
+    fn assemble(
+        catalog: DefinitionCatalog,
+        ruleset: Ruleset,
+        canonical_hash: Hash256,
+        reports: CatalogTable<VerificationReport>,
+        static_restrictions: CatalogTable<Option<StaticRestriction>>,
+        flags: ReleaseFlags,
+        (graveyard_cast_triggers, graveyard_entry_triggers, graveyard_watch_triggers): (
+            triggers::GraveyardTriggers,
+            triggers::GraveyardTriggers,
+            triggers::GraveyardTriggers,
+        ),
     ) -> Self {
         let core_types = CoreCardTypes::resolve(&catalog);
         let creature_types = Arc::new(
@@ -299,63 +444,63 @@ impl CardPack {
                 .filter_map(|name| catalog.registries.subtypes.id_for(name))
                 .collect(),
         );
+        let ascend_keyword = catalog.registries.keywords.id_for("Ascend");
+        let storied_keyword = catalog.registries.keywords.id_for("Storied");
         let retrace_keyword = catalog.registries.keywords.id_for("Retrace");
         let aftermath_keyword = catalog.registries.keywords.id_for("Aftermath");
         let bound_keywords =
             ["Daybound", "Nightbound"].map(|name| catalog.registries.keywords.id_for(name));
-        let static_restrictions = catalog
-            .programs
-            .iter()
-            .map(|program| decode_static_restriction(program).ok())
-            .collect::<Vec<_>>();
-        let dredge_program = static_restrictions
-            .iter()
-            .position(|restriction| matches!(restriction, Some(StaticRestriction::Dredge { .. })));
-        let prohibits_expansions = static_restrictions.iter().flatten().any(|restriction| {
-            matches!(
-                restriction,
-                StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
-            )
-        });
-        let has_static_mana_permissions = catalog
-            .programs
-            .iter()
-            .any(|program| decode_static_mana_permission(program).is_ok());
-        let prowl_face = catalog
-            .faces
-            .iter()
-            .find(|face| face.prowl_cost.is_some())
-            .map(|face| face.id);
-        let has_static_cost_modifiers = catalog
-            .programs
-            .iter()
-            .any(|program| decode_static_cost_modifier(program).is_ok());
-        let has_counted_mana_conditions = catalog.abilities.iter().any(counted_mana_condition);
-        let has_riot = catalog.programs.iter().any(|program| {
-            vizier_content_magic::riot::decode(program)
-                == Some(vizier_content_magic::StaticOperation::Riot)
-        });
+        let runtime_index = Arc::new(runtime_index::PackRuntimeIndex::build(
+            &catalog,
+            &static_restrictions,
+        ));
         Self {
+            graveyard_cast_triggers,
+            graveyard_entry_triggers,
+            graveyard_watch_triggers,
             catalog: Arc::new(catalog),
             ruleset: Arc::new(ruleset),
             program_verification: Arc::new(reports),
             static_restrictions: Arc::new(static_restrictions),
-            prohibits_expansions,
-            dredge_program,
-            payment_features: PaymentFeatures {
-                static_mana_permissions: has_static_mana_permissions,
-                static_cost_modifiers: has_static_cost_modifiers,
-                counted_mana_conditions: has_counted_mana_conditions,
-            },
-            prowl_face,
-            has_riot,
+            flags,
+            runtime_index,
+            match_content: None,
             canonical_hash,
             core_types,
             creature_types,
             bound_keywords,
             aftermath_keyword,
+            ascend_keyword,
+            storied_keyword,
             retrace_keyword,
         }
+    }
+
+    /// Admits the release core and the declared cards of one match.
+    ///
+    /// The rows keep their release-wide IDs, so the tables have gaps. The
+    /// identity of the pack is the closure hash, which commits to the release
+    /// root and the declared definitions. The flags are those of the whole
+    /// release, so a game keeps the same facts as with the whole pack.
+    ///
+    /// # Errors
+    /// Refuses permanent types and program invocations the engine cannot serve.
+    pub fn from_parts(content: LoadedMatchContent) -> Result<Self, CardPackError> {
+        let (catalog, ruleset, reports, flags, release, closure) = content.into_parts();
+        permanent_types::verify(&catalog)?;
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_programs_verified_at_load(catalog.programs.len());
+        crate::game::verify_resolution_invocations(&catalog)?;
+        let mut pack = Self::with_verified_programs(catalog, ruleset, closure.0, reports, flags);
+        pack.match_content = Some((release, closure));
+        Ok(pack)
+    }
+
+    /// The release and closure of a pack that holds the cards of one match.
+    /// A pack that holds a whole catalog has none.
+    #[must_use]
+    pub const fn match_content(&self) -> Option<(ReleaseRoot, ClosureHash)> {
+        self.match_content
     }
 
     /// Loads a bounded, immutable, content-addressed cardpack artifact.
@@ -390,11 +535,13 @@ impl CardPack {
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_programs_verified_at_load(loaded.catalog.programs.len());
         crate::game::verify_resolution_invocations(&loaded.catalog)?;
+        let flags = ReleaseFlags::of(&loaded.catalog);
         let pack = Self::with_verified_programs(
             loaded.catalog,
             loaded.ruleset,
             loaded.artifact_hash,
             reports,
+            flags,
         );
         Ok((pack, loaded.manifest, loaded.coverage))
     }
@@ -434,21 +581,23 @@ impl CardPack {
         let card = self.physical_card(id)?;
         let face = self.default_face(id)?;
         Some(
-            card.deck_restrictions
-                .contains(&CardDeckRestriction::CanBeCommander)
-                || (face.type_line.supertypes.iter().any(|id| {
-                    self.catalog
-                        .registries
-                        .supertypes
-                        .get(*id)
-                        .is_some_and(|entry| entry.external_id == "Legendary")
-                }) && face.type_line.card_types.iter().any(|id| {
-                    self.catalog
-                        .registries
-                        .card_types
-                        .get(*id)
-                        .is_some_and(|entry| entry.external_id == "Creature")
-                })),
+            card.deck_restrictions.iter().any(|restriction| {
+                *restriction == CardDeckRestriction::CanBeCommander
+                    || matches!(restriction, CardDeckRestriction::CommanderPair(pairing)
+                        if pairing.eligible)
+            }) || (face.type_line.supertypes.iter().any(|id| {
+                self.catalog
+                    .registries
+                    .supertypes
+                    .get(*id)
+                    .is_some_and(|entry| entry.external_id == "Legendary")
+            }) && face.type_line.card_types.iter().any(|id| {
+                self.catalog
+                    .registries
+                    .card_types
+                    .get(*id)
+                    .is_some_and(|entry| entry.external_id == "Creature")
+            })),
         )
     }
 
@@ -501,32 +650,77 @@ impl CardPack {
             .as_ref()
     }
 
-    pub(crate) const fn has_dredge(&self) -> bool {
-        self.dredge_program.is_some()
+    /// Whether a draw can be replaced by a rule or a card that one draw at a
+    /// time must be asked about.
+    pub(crate) const fn has_replaceable_draws(&self) -> bool {
+        self.flags.has_replaceable_draws()
+    }
+
+    /// Whether a rule reads which draw of a draw step is the first one.
+    pub(crate) const fn has_first_draw_exceptions(&self) -> bool {
+        self.flags.has_first_draw_exceptions()
+    }
+
+    /// Whether a rule changes a number of counters or of tokens.
+    pub(crate) const fn has_count_rules(&self) -> bool {
+        self.flags.has_count_rules()
+    }
+
+    /// Whether a rule can put a body in place of a draw.
+    pub(crate) const fn replaces_others_life_gain(&self) -> bool {
+        self.flags.replaces_others_life_gain()
+    }
+
+    pub(crate) const fn records_spell_damage_sources(&self) -> bool {
+        self.flags.records_spell_damage_sources()
+    }
+
+    pub(crate) const fn has_draw_bodies(&self) -> bool {
+        self.flags.has_draw_bodies()
+    }
+
+    /// Whether a condition program guards any static ability of the pack.
+    #[must_use]
+    pub(crate) const fn guards_static_abilities(&self) -> bool {
+        self.flags.guards_static_abilities()
     }
 
     /// Whether any program of the pack prohibits casting spells or playing
     /// lands by their original expansion.
     #[must_use]
     pub const fn prohibits_expansions(&self) -> bool {
-        self.prohibits_expansions
+        self.flags.prohibits_expansions()
+    }
+
+    /// Below this count no live source in the pack can prohibit another spell.
+    pub(crate) const fn minimum_spell_limit(&self) -> Option<u16> {
+        self.flags.minimum_spell_limit()
     }
 
     /// Whether any program of the pack lets mana be spent as another kind;
     /// without one, no permanent can, whatever abilities it is granted.
     #[must_use]
     pub const fn has_static_mana_permissions(&self) -> bool {
-        self.payment_features.static_mana_permissions
+        self.flags.has_static_mana_permissions()
     }
 
     /// Whether any program of the pack modifies a cost.
     #[must_use]
     pub const fn has_static_cost_modifiers(&self) -> bool {
-        self.payment_features.static_cost_modifiers
+        self.flags.has_static_cost_modifiers()
     }
 
     pub(crate) const fn has_counted_mana_conditions(&self) -> bool {
-        self.payment_features.counted_mana_conditions
+        self.flags.has_counted_mana_conditions()
+    }
+
+    /// Only a pack with printed prowl consumes damage-time type history.
+    pub(crate) const fn has_prowl(&self) -> bool {
+        self.flags.has_prowl()
+    }
+
+    pub(crate) const fn has_riot(&self) -> bool {
+        self.flags.has_riot()
     }
 
     #[must_use]
@@ -645,9 +839,30 @@ impl CardPack {
 
     #[must_use]
     pub fn enters_tapped(&self, id: CardDefId) -> bool {
-        self.iter_abilities(id).any(|ability| {
-            self.replacement_operation(ability) == Some(StaticOperation::EntersTapped)
-        })
+        self.iter_abilities(id)
+            .any(|ability| self.always_enters_tapped(ability))
+    }
+
+    pub(crate) fn always_enters_tapped(&self, ability: &AbilityDefinition) -> bool {
+        ability.programs.condition.is_none()
+            && self.replacement_operation(ability) == Some(StaticOperation::EntersTapped)
+    }
+
+    /// The condition of an ability whose permanent enters tapped only while
+    /// it holds, asked before the permanent moves (rule 614.12).
+    pub(crate) fn entry_tap_condition(&self, ability: &AbilityDefinition) -> Option<ProgramId> {
+        ability
+            .programs
+            .condition
+            .filter(|_| self.replacement_operation(ability) == Some(StaticOperation::EntersTapped))
+    }
+
+    pub(crate) fn entry_tap_conditions(
+        &self,
+        id: CardDefId,
+    ) -> impl Iterator<Item = ProgramId> + '_ {
+        self.iter_abilities(id)
+            .filter_map(|ability| self.entry_tap_condition(ability))
     }
 
     pub(crate) fn entry_tap_exceptions(
@@ -696,12 +911,20 @@ impl CardPack {
     }
 
     pub(crate) fn abilities_enter_tapped(&self, abilities: &[AbilityDefId]) -> bool {
-        abilities.iter().any(|ability| {
-            self.catalog
-                .ability(*ability)
-                .and_then(|ability| self.replacement_operation(ability))
-                == Some(StaticOperation::EntersTapped)
-        })
+        abilities
+            .iter()
+            .filter_map(|id| self.catalog.ability(*id))
+            .any(|ability| self.always_enters_tapped(ability))
+    }
+
+    pub(crate) fn abilities_entry_tap_conditions<'a>(
+        &'a self,
+        abilities: &'a [AbilityDefId],
+    ) -> impl Iterator<Item = ProgramId> + 'a {
+        abilities
+            .iter()
+            .filter_map(|id| self.catalog.ability(*id))
+            .filter_map(|ability| self.entry_tap_condition(ability))
     }
 
     pub(crate) fn abilities_entry_tap_exceptions<'a>(
@@ -714,24 +937,21 @@ impl CardPack {
             .filter_map(|ability| self.entry_tap_exception(ability))
     }
 
-    pub(crate) fn copy_entry(
-        &self,
-        ability_id: AbilityDefId,
-    ) -> Option<(
-        PermanentType,
-        Option<PermanentType>,
-        bool,
-        Option<AbilityDefId>,
-    )> {
+    pub(crate) fn copy_entry(&self, ability_id: AbilityDefId) -> Option<CopyEntryRule> {
         let ability = self.catalog.ability(ability_id)?;
         let StaticOperation::EntersAsCopy {
-            permanent_type,
-            add_card_type,
+            pool,
             copy_colors,
             retain_companion_ability,
+            changes,
         } = self.replacement_operation(ability)?
         else {
             return None;
+        };
+        let exceptions = match ability.token_definitions.as_slice() {
+            [] => None,
+            [definition] => Some(*definition),
+            [..] => return None,
         };
         let retained_ability = if retain_companion_ability {
             Some(self.catalog.linked_ability_pair(ability_id).or_else(|| {
@@ -761,31 +981,83 @@ impl CardPack {
         } else {
             None
         };
-        Some((permanent_type, add_card_type, copy_colors, retained_ability))
+        Some(CopyEntryRule {
+            condition: ability.programs.condition,
+            pool,
+            changes,
+            copy_colors,
+            retained_ability,
+            exceptions,
+        })
     }
 
     #[must_use]
     pub(crate) fn entry_value_choices(&self, abilities: &[AbilityDefId]) -> Vec<EntryValueChoice> {
-        abilities
-            .iter()
-            .filter_map(|id| self.catalog.ability(*id))
-            .filter_map(|ability| match self.replacement_operation(ability)? {
-                StaticOperation::EntersChooseValues { choices } => Some(choices),
-                _ => None,
-            })
-            .flat_map(|choices| {
+        let mut declarations = Vec::new();
+        for ability in abilities.iter().filter_map(|id| self.catalog.ability(*id)) {
+            let operation = self.replacement_operation(ability);
+            if let Some(StaticOperation::EntersChooseValues { choices }) = &operation {
                 // The two-slot declaration represents one selection of two
                 // types. Keep its scope before joining independent abilities.
-                let pair = choices == [EntryValueKind::BasicLandType; 2];
-                choices.into_iter().enumerate().map(move |(index, kind)| {
+                let pair = *choices == [EntryValueKind::BasicLandType; 2];
+                declarations.extend(choices.iter().enumerate().map(|(index, kind)| {
                     if pair && index == 1 {
                         EntryValueChoice::DifferentBasicLandType
                     } else {
-                        EntryValueChoice::Value(kind)
+                        EntryValueChoice::Value(*kind)
                     }
-                })
+                }));
+            }
+            if let Some(StaticOperation::EntersByProgram(program)) = &operation {
+                let pair = program.value_choices() == [EntryValueKind::BasicLandType; 2];
+                let mut chosen = 0_usize;
+                for question in &program.questions {
+                    declarations.push(match question {
+                        EntryQuestion::Offer(cost) => {
+                            EntryValueChoice::Payment(self.entry_payment(cost))
+                        }
+                        EntryQuestion::Choice(kind) => {
+                            chosen += 1;
+                            if pair && chosen == 2 {
+                                EntryValueChoice::DifferentBasicLandType
+                            } else {
+                                EntryValueChoice::Value(*kind)
+                            }
+                        }
+                    });
+                }
+            }
+        }
+        declarations
+    }
+
+    /// The entry program of each ability that has one, in ability order.
+    pub(crate) fn entry_programs(&self, abilities: &[AbilityDefId]) -> Vec<EntryProgram> {
+        abilities
+            .iter()
+            .filter_map(|id| self.catalog.ability(*id))
+            .filter_map(|ability| {
+                if let Some(StaticOperation::EntersByProgram(program)) =
+                    self.replacement_operation(ability)
+                {
+                    Some(program)
+                } else {
+                    None
+                }
             })
             .collect()
+    }
+
+    pub(crate) fn entry_payment(&self, cost: &EntryCost) -> EntryPayment {
+        match cost {
+            EntryCost::Life(amount) => EntryPayment::Life(*amount),
+            EntryCost::Reveal(names) => {
+                let mut ids = names
+                    .iter()
+                    .map(|name| self.catalog.registries.subtypes.id_for(name));
+                EntryPayment::Reveal([ids.next().flatten(), ids.next().flatten()])
+            }
+        }
     }
 
     #[must_use]
@@ -864,10 +1136,13 @@ impl CardPack {
         let Some(face) = self.default_face(id) else {
             return false;
         };
-        let Some(type_id) = self.catalog.registries.supertypes.id_for(supertype) else {
-            return false;
-        };
-        face.type_line.supertypes.contains(&type_id)
+        face.type_line.supertypes.iter().any(|id| {
+            self.catalog
+                .registries
+                .supertypes
+                .get(*id)
+                .is_some_and(|entry| entry.external_id == supertype)
+        })
     }
 
     #[must_use]
@@ -875,21 +1150,26 @@ impl CardPack {
         let Some(face) = self.default_face(id) else {
             return false;
         };
-        let Some(type_id) = self.catalog.registries.subtypes.id_for(subtype) else {
-            return false;
-        };
-        face.type_line.subtypes.contains(&type_id)
+        face.type_line.subtypes.iter().any(|id| {
+            self.catalog
+                .registries
+                .subtypes
+                .get(*id)
+                .is_some_and(|entry| entry.external_id == subtype)
+        })
     }
 
     #[must_use]
     pub fn has_keyword(&self, id: CardDefId, keyword: &str) -> bool {
-        let Some(keyword_id) = self.catalog.registries.keywords.id_for(keyword) else {
-            return false;
-        };
-        self.catalog
-            .card(id)
-            .and_then(|card| self.catalog.face(card.default_face))
-            .is_some_and(|face| face.keywords.contains(&keyword_id))
+        self.default_face(id).is_some_and(|face| {
+            face.keywords.iter().any(|id| {
+                self.catalog
+                    .registries
+                    .keywords
+                    .get(*id)
+                    .is_some_and(|entry| entry.external_id == keyword)
+            })
+        })
     }
 
     #[must_use]
@@ -1024,8 +1304,17 @@ impl CardPack {
     #[must_use]
     pub(crate) fn variable_mana_requirement_index(&self, id: CardDefId) -> Option<usize> {
         let face = self.default_face(id)?;
+        self.variable_requirement_index_of(face.mana_cost)
+    }
+
+    /// Where the X of one printed cost is among its requirements.
+    #[must_use]
+    pub(crate) fn variable_requirement_index_of(
+        &self,
+        cost: vizier_content_magic::CostExprId,
+    ) -> Option<usize> {
         self.catalog
-            .cost(face.mana_cost)?
+            .cost(cost)?
             .symbols
             .iter()
             .position(|symbol| matches!(symbol, ManaSymbol::Variable))
@@ -1095,6 +1384,10 @@ impl CardPack {
             | vizier_content_magic::ResolutionPaymentCost::FixedReflexive { cost, .. } => {
                 self.locked_cost(*cost, &BTreeMap::new())
             }
+            vizier_content_magic::ResolutionPaymentCost::CostList { mana, .. } => mana.map_or_else(
+                || Some(Vec::new()),
+                |cost| self.locked_cost(cost, &BTreeMap::new()),
+            ),
             vizier_content_magic::ResolutionPaymentCost::AnyAmount => choices
                 .variables
                 .get(&crate::state::VariableId(0))
@@ -1137,9 +1430,12 @@ impl CardPack {
             vizier_content_magic::ResolutionPaymentCost::DynamicGeneric(_)
             | vizier_content_magic::ResolutionPaymentCost::DiscardCards { .. }
             | vizier_content_magic::ResolutionPaymentCost::MillCards { .. }
+            | vizier_content_magic::ResolutionPaymentCost::AnyLife { .. }
             | vizier_content_magic::ResolutionPaymentCost::PlayerCounters { .. }
             | vizier_content_magic::ResolutionPaymentCost::SourceCounters { .. }
             | vizier_content_magic::ResolutionPaymentCost::MoveSelectedPermanents { .. }
+            | vizier_content_magic::ResolutionPaymentCost::MoveSelectedCards { .. }
+            | vizier_content_magic::ResolutionPaymentCost::FixedPlayerCounters { .. }
             | vizier_content_magic::ResolutionPaymentCost::Life { .. }
             | vizier_content_magic::ResolutionPaymentCost::PerSourceCounterLife { .. }
             | vizier_content_magic::ResolutionPaymentCost::PerSourceCounterPlacement { .. }
@@ -1147,18 +1443,6 @@ impl CardPack {
             | vizier_content_magic::ResolutionPaymentCost::AnteTopCardOfLibrary => None,
         }
     }
-}
-
-fn counted_mana_condition(ability: &vizier_content_magic::AbilityDefinition) -> bool {
-    ability.activation.as_ref().is_some_and(|activation| {
-        activation.is_mana_ability
-            && activation.conditions.iter().any(|condition| {
-                matches!(
-                    condition.value,
-                    vizier_content_magic::ActivationConditionValue::ActivatorObjectCount(_)
-                )
-            })
-    })
 }
 
 include!("cardpack_life_change.rs");
@@ -1232,8 +1516,16 @@ pub enum CardPackError {
     Artifact(ArtifactError),
     Catalog(CatalogError),
     Compilation(Box<CardCoverage>),
+    /// A release directory or a list of its cards was refused.
+    Content(PartsError),
     EntryCounterOverflow,
     OracleGrammar(String),
+    /// A condition asks about a resolving spell or ability, and none exists
+    /// when the game reads it.
+    UnansweredCondition {
+        ability: AbilityDefId,
+        program: ProgramId,
+    },
     UnsupportedPermanentType(CardTypeId),
     UnsupportedResolutionInvocation {
         ability: AbilityDefId,
@@ -1261,6 +1553,7 @@ impl fmt::Display for CardPackError {
         match self {
             Self::Artifact(error) => write!(formatter, "cardpack artifact: {error}"),
             Self::Catalog(error) => write!(formatter, "cardpack catalog: {error}"),
+            Self::Content(error) => write!(formatter, "cardpack content: {error}"),
             Self::Compilation(coverage) => write!(
                 formatter,
                 "card {} did not compile: {:?}",
@@ -1275,6 +1568,10 @@ impl fmt::Display for CardPackError {
                 )
             }
             Self::RulesText(error) => write!(formatter, "cardpack rules text: {error}"),
+            Self::UnansweredCondition { ability, program } => write!(
+                formatter,
+                "unanswered condition query for ability {ability:?}, program {program:?}"
+            ),
             Self::UnsupportedResolutionInvocation { ability, program } => write!(
                 formatter,
                 "unsupported resolution staging for ability {ability:?}, program {program:?}"
@@ -1291,9 +1588,11 @@ impl std::error::Error for CardPackError {
             Self::Catalog(error) => Some(error),
             Self::Ruleset(error) => Some(error),
             Self::RulesText(error) => Some(error),
+            Self::Content(error) => Some(error),
             Self::Compilation(_)
             | Self::EntryCounterOverflow
             | Self::OracleGrammar(_)
+            | Self::UnansweredCondition { .. }
             | Self::UnsupportedResolutionInvocation { .. }
             | Self::UnsupportedPermanentType(_) => None,
         }

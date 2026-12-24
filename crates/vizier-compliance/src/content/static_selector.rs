@@ -13,6 +13,7 @@ pub(super) fn power_toughness(
 ) -> Result<(StaticPermanentSelector, Option<GrantedKeyword>), ComplianceError> {
     let mut selector = StaticPermanentSelector {
         permanent_types: permanent_type_operands(std::slice::from_ref(permanent_type))?,
+        type_match: vizier_content_magic::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -21,10 +22,11 @@ pub(super) fn power_toughness(
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::Any,
+        predicate: None,
     };
     let mut keyword = None;
     let (qualifiers, remainder) = qualifiers.as_chunks::<2>();

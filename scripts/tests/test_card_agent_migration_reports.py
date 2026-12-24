@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import card_agent_migration_reports as reports
+import supported_pack
 
 
 def write(root: Path, name: str, text: str) -> None:
@@ -26,7 +27,7 @@ class MigrationReportTests(unittest.TestCase):
         cards = [{"oracle_id": "a", "name": "Anthem", "keywords": [], "card_faces": []},
                  {"oracle_id": "b", "name": "Bolt", "keywords": [], "card_faces": []}]
         write(self.root, reports.SOURCE, "".join(json.dumps(card) + "\n" for card in cards))
-        write(self.root, reports.EVIDENCE, json.dumps({"syntax": {"uses": [
+        write(self.root, supported_pack.ARTIFACT_EVIDENCE, json.dumps({"syntax": {"uses": [
             use("a", "static.subject", "Creatures you control get +1/+1."),
             use("a", "static.subject", "White creatures you control get +1/+1."),
             use("b", "spell.damage", "Bolt deals 3 damage to any target."),
@@ -35,7 +36,7 @@ class MigrationReportTests(unittest.TestCase):
     def test_clause_uses_join_faces_and_skip_nonprimary_bindings(self) -> None:
         context = use("a", "spell.draw", "X can't be greater than the number of snow lands you control.")
         context["subject"]["binding"]["clause_index"] = 1
-        path = self.root / reports.EVIDENCE
+        path = self.root / supported_pack.ARTIFACT_EVIDENCE
         retained = json.loads(path.read_text())
         retained["syntax"]["uses"].append(context)
         path.write_text(json.dumps(retained))

@@ -43,7 +43,10 @@ state {
   player A { life = 15; }
   player B { life = 20; }
   player C { life = 20; }
-  mana A = { blue: 1, black: 1, colorless: 1, white: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Archnemesis" as $aura { owner = A; zone = hand; }
   card "Aegis Turtle" as $a_attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Aegis Turtle" as $c_attacker { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }

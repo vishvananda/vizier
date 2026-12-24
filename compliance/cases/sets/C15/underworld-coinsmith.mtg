@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.C15.underworld-coinsmith";
+case = "Underworld Coinsmith gains one life for itself and for another own enchantment, not for a creature or an opposing enchantment, and drains only the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Underworld Coinsmith"];
+covers = ["603.6a", "119.3", "119.4", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ae06e0e5-8a42-4d1f-a629-94152e5f1fe6" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $theirs { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2; }
+}
+
+actions {
+  A cast $card;
+  A cast $aura targeting $card;
+  A cast $bears;
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs;
+}

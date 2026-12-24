@@ -5,8 +5,14 @@
   "collector_numbers": [
     "73"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.RIX.golden-demise",
+    "set.RIX.golden-demise-blessing"
+  ]
 }

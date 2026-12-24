@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.party_size.changeling";
+case = "Universal Automaton can fill the missing fourth role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "party-size"];
+covers = ["700.8", "608.2h", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f903b76f-d405-427a-b115-5066eb311e10" as $spell { owner = A; zone = hand; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = A; zone = battlefield; }
+  mana A = { green: 1 };
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $wild { owner = A; zone = battlefield; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = A; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = battlefield; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $warrior { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+}

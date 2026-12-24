@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.trigger_rule.attack_twice";
+case = "An attack that causes a trigger makes it trigger twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger-rule", "trigger", "foundation:5"];
+covers = ["508.1a", "603.2d", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "65114758-9a75-43a7-96e8-0aa68faa6b24" as $rule { owner = A; controller = A; zone = battlefield; }
+  card oracle "5905c55a-f1d1-4021-a9af-f85b02ae21f3" as $thief { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_drawn; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_drawn; }
+}
+
+actions {
+  A attack [$thief] at B hold;
+  A choose for $thief choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

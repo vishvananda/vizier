@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$murder.zone = B.graveyard;
+$a1.zone = A.hand;
+$a2.zone = A.library;
+A.life = 19;
+B.life = 20;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Robot", "Villain"];
+$created_token_1.name = "Doombot";
+$created_token_2.power = 3;
+$created_token_2.name = "Doombot";
+battlefield.objects = [$card, $created_token_1, $created_token_2, $land_1, $land_2, $land_3, $land_4, $land_5, $land_6, $land_7, $land_8, $land_9];

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.APC.divine-light";
+case = "Divine Light prevents damage to the creatures of its caster but not to the players or to the opposing creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Divine Light"];
+covers = ["615.1a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "924bf3bb-9f06-4a2c-a17f-3fe11551bcf2" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fl { owner = B; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $fl choosing { variable x = 2; };
+}

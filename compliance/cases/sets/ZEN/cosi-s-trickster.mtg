@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZEN.cosi-s-trickster";
+case = "Cosi's Trickster takes a counter for one shuffle of the opponent, declines another and does not see its controller shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Cosi's Trickster"];
+covers = ["603.2", "603.5", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "372633d9-ac74-4630-a1ae-a1906bb2aed0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $x1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $x2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A activate $mine ability printed 1;
+  A pass priority;
+  B activate $x1 ability printed 1;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B activate $x2 ability printed 1;
+  A choose for $card choice 0 = false;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GPT.crystal-seer";
+case = "Crystal Seer reorders the top four cards, Divination draws the new top two, and the Seer returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Crystal Seer"];
+covers = ["603.6a", "401.4", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 10 };
+  mana B = {};
+  card oracle "58838588-13d5-4948-babf-d09cc59d76a1" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c3;
+  A choose for $card choice 0 = $c4;
+  A choose for $card choice 0 = $c1;
+  A cast $div;
+  A activate $card ability printed 2;
+}

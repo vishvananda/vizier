@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.movement_mana.citadel_two_of_the_chosen_color";
+case = "A land adds two mana of the color chosen as it entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "movement-mana"];
+covers = ["106.6", "614.12", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "508189e1-9cef-4f9c-8ff1-078c99a0f603" as $citadel { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A play $citadel;
+  A choose for $citadel choice 0 = 4;
+  A cast $twiddle targeting $citadel;
+  A choose for $twiddle choice 0 = untap;
+  A activate $citadel ability printed 4;
+}

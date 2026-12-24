@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.XLN.dreamcaller-siren-bear";
+case = "A Bear is no Pirate, so the first Siren taps nothing; the second sees the first and taps two nonland permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Dreamcaller Siren"];
+covers = ["702.8a", "603.4", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {blue: 4, colorless: 4};
+  mana B = {};
+  card oracle "8ed7791d-6d75-4cd7-9428-c731f623b241" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ed7791d-6d75-4cd7-9428-c731f623b241" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $bpirate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = [$t1, $t2];
+  B pass priority;
+  A pass priority;
+}

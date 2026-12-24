@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TLA.seismic-sense";
+case = "Seismic Sense looks as deep as its caster's three lands and takes a creature once and a land once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Seismic Sense"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "9d586c74-b1dd-4fcb-a24a-c703d250fa63" as $card { owner = A; zone = hand; }
+  card oracle "9d586c74-b1dd-4fcb-a24a-c703d250fa63" as $second { owner = A; zone = hand; }
+  card oracle "d137586f-83b0-40af-8100-443460b07ac0" as $archivist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l7; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l6; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $l5; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $l2; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $l3;
+  A cast $second;
+  A choose for $second choice 0 = $l6;
+  A activate $archivist ability printed 1;
+}

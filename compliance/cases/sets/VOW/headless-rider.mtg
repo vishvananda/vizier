@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.VOW.headless-rider";
+case = "Headless Rider makes one Zombie for another nontoken Zombie of its controller and one for itself, none for an opposing Zombie or a Zombie token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Headless Rider"];
+covers = ["603.6c", "603.10a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 4 };
+  mana B = {};
+  card oracle "d4fdacd7-3101-44e2-a880-dde7326137a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $theirs;
+  A cast $m2 targeting $mine;
+  A cast $m3 targeting $created_token_1;
+  A cast $m4 targeting $card;
+}

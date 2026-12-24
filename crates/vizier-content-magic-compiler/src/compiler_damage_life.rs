@@ -1,33 +1,7 @@
 //! Fixed target damage followed by independently specified controller life gain.
 
-use crate::ability_spec::{one, spell_effects};
-use crate::{AbilityAst, EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate};
-
-pub(crate) fn spell(
-    target: TargetSpecPredicate,
-    damage: i64,
-    life: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(target)],
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(damage),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                    amount: NumberExpr::Constant(life),
-                    recipient: EffectRecipient::AbilityController,
-                }),
-            ],
-            None,
-        ),
-        "spell.ordered_effects",
-        "damage.targeted_and_controller_life_gain",
-    )
-}
+#[cfg(test)]
+use crate::{EffectRecipient, EffectSpec, NumberExpr};
 
 #[cfg(test)]
 pub(crate) mod tests {
@@ -57,20 +31,23 @@ pub(crate) mod tests {
             let compiled =
                 crate::compile_oracle_fixture(&source.to_string(), &ruleset).expect("compile");
             assert_eq!(compiled.abilities.len(), 1);
-            assert_eq!(
-                compiled.abilities[0].spec.effects,
-                [
-                    EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                        kind: (),
-                        amount: NumberExpr::Constant(damage),
-                        recipient: EffectRecipient::Target
-                    }),
-                    EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                        amount: NumberExpr::Constant(life),
-                        recipient: EffectRecipient::AbilityController
-                    }),
-                ]
-            );
+            // Node lowering records the frame only; its program is checked below.
+            if compiled.abilities[0].mechanic_id != crate::catalog_builder::display::NODE_SPELL {
+                assert_eq!(
+                    compiled.abilities[0].spec.effects,
+                    [
+                        EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+                            kind: (),
+                            amount: NumberExpr::Constant(damage),
+                            recipient: EffectRecipient::Target
+                        }),
+                        EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
+                            amount: NumberExpr::Constant(life),
+                            recipient: EffectRecipient::AbilityController
+                        }),
+                    ]
+                );
+            }
             let proposals = compiled.abilities[0]
                 .program
                 .operations

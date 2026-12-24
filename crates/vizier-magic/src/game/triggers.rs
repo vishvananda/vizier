@@ -12,7 +12,7 @@ use crate::state::{
 };
 use std::collections::BTreeMap;
 use vizier_content_magic::{
-    AbilityDefinition, ResolutionNumberExpression, ResolutionPaymentOutcome,
+    AbilityDefinition, ModeChooser, ResolutionNumberExpression, ResolutionPaymentOutcome,
     ResolutionSacrificeOutcome, SourceTapCondition, TriggerCapture,
 };
 use vizier_core::{CheckedI64, EventSeq, ObjectId, PlayerId};
@@ -65,6 +65,7 @@ mod step_boundary;
 pub(super) mod step_sources;
 #[path = "triggers_targets.rs"]
 mod targets;
+pub(in crate::game) use targets::all_selected_targets_illegal;
 #[path = "triggers_controller.rs"]
 mod trigger_controller;
 #[path = "triggers_variable.rs"]
@@ -123,6 +124,16 @@ impl MagicEngine {
         if ability.choices.empty_modes_selected {
             return self.resolve_empty_trigger_modes(meta, object, ability, &definition);
         }
+        // Too few modes have a legal target for a raised minimum, so no mode
+        // was chosen and the ability does nothing (rule 603.3c).
+        if !ability.choices.modes_announced()
+            && !definition.chooses_modes_on_resolution()
+            && definition.mode_choice.as_ref().is_some_and(|choice| {
+                choice.maximum_condition.is_some() || choice.chooser == ModeChooser::Random
+            })
+        {
+            return self.finish_without_modes(meta, object, ability, &definition);
+        }
         if let Some(outcome) =
             targets::all_illegal_targets_outcome(self, meta, object, ability, &definition)
         {
@@ -134,65 +145,35 @@ impl MagicEngine {
         {
             return outcome;
         }
+        // An ability whose "if" is false as it resolves does nothing, and no
+        // library choice of it is offered (rule 603.4).
+        if special_resolution::chooses_from_library(self, ability, &definition) {
+            match resolution_condition_holds(self.rules_query(), ability, &definition) {
+                Ok(true) => {}
+                Ok(false) => {
+                    return special_resolution::resolve_without_choice(
+                        self,
+                        meta,
+                        object,
+                        ability,
+                        &definition,
+                    );
+                }
+                Err(error) => return faulted(error),
+            }
+        }
         if let Some(outcome) = special_resolution::begin_stack_ability(self, meta, object, ability)
         {
             return outcome;
         }
-        match super::forced_sacrifice::instruction(self, ability) {
-            Ok(Some(instruction)) => {
-                return super::forced_sacrifice::begin_sacrifice(self, meta, object, instruction);
-            }
-            Ok(None) => {}
-            Err(error) => return faulted(error),
-        }
-        if super::combat_partition::is_ability(self, ability) {
-            return super::combat_partition::begin(self, meta, object, ability);
-        }
-        if let Some((player, candidates)) = super::optional_attachment::choice(self, ability) {
-            if candidates.is_empty() {
-                return super::optional_attachment::finish(self, meta, object, None);
-            }
-            return self.suspend_resolution_for_object_choice(meta, object, player, candidates);
-        }
-        match super::optional_destruction::instruction(self, ability) {
-            Ok(Some(instruction)) => {
-                if instruction.candidates.is_empty() {
-                    return super::optional_destruction::finish(self, meta, object, None);
-                }
-                return self.suspend_resolution_for_object_choice(
-                    meta,
-                    object,
-                    instruction.player,
-                    instruction.candidates,
-                );
-            }
-            Ok(None) => {}
-            Err(error) => return faulted(error),
-        }
-        if let Some(candidates) = super::marked_land::cleanup_candidates(self, ability) {
-            if candidates.is_empty() {
-                return super::marked_land::finish_cleanup(self, meta, object, ability, None);
-            }
-            return self.suspend_resolution_for_object_choice(
-                meta,
-                object,
-                ability.controller,
-                candidates,
-            );
-        }
-        if !super::optional_resolution::draw_after_declined_payment(self, ability, &definition)
-            && let Some((player, candidates)) =
-                super::optional_resolution::choice(self, object, ability)
-        {
-            if candidates.is_empty() {
-                return self.resolve_stack_ability_optional_outcome(meta, object, false, None);
-            }
-            return self.suspend_resolution_for_object_choice(meta, object, player, candidates);
+        if let Some(outcome) = self.begin_object_choice(meta, object, ability, &definition) {
+            return outcome;
         }
         let mut effect_choices = StackChoices::default();
         if let Some(variable) =
             resolve_or_fault!(self.resolution_effect_variable(object)).filter(|_| {
                 !super::player_counter_payment::is_payment(self.rules_query(), object)
+                    && !super::chosen_life_payment::is_payment(self.rules_query(), object)
                     && definition.trigger.as_ref().is_none_or(|trigger| {
                         super::trigger_condition::resolution_holds(
                             self.rules_query(),
@@ -339,6 +320,82 @@ impl MagicEngine {
             },
         )
     }
+    /// The choice of an object that the ability asks for before its effects.
+    fn begin_object_choice(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        ability: &StackAbilityState,
+        definition: &vizier_content_magic::AbilityDefinition,
+    ) -> Option<MagicOutcome> {
+        match super::forced_sacrifice::instruction(self, ability) {
+            Ok(Some(instruction)) => {
+                return Some(super::forced_sacrifice::begin_sacrifice(
+                    self,
+                    meta,
+                    object,
+                    instruction,
+                ));
+            }
+            Ok(None) => {}
+            Err(error) => return Some(faulted(error)),
+        }
+        if super::combat_partition::is_ability(self, ability) {
+            return Some(super::combat_partition::begin(self, meta, object, ability));
+        }
+        if let Some((player, candidates)) = super::optional_attachment::choice(self, ability) {
+            if candidates.is_empty() {
+                return Some(super::optional_attachment::finish(self, meta, object, None));
+            }
+            return Some(
+                self.suspend_resolution_for_object_choice(meta, object, player, candidates),
+            );
+        }
+        match super::optional_destruction::instruction(self, ability) {
+            Ok(Some(instruction)) => {
+                if instruction.candidates.is_empty() {
+                    return Some(super::optional_destruction::finish(
+                        self, meta, object, None,
+                    ));
+                }
+                return Some(self.suspend_resolution_for_object_choice(
+                    meta,
+                    object,
+                    instruction.player,
+                    instruction.candidates,
+                ));
+            }
+            Ok(None) => {}
+            Err(error) => return Some(faulted(error)),
+        }
+        if let Some(candidates) = super::marked_land::cleanup_candidates(self, ability) {
+            if candidates.is_empty() {
+                return Some(super::marked_land::finish_cleanup(
+                    self, meta, object, ability, None,
+                ));
+            }
+            return Some(self.suspend_resolution_for_object_choice(
+                meta,
+                object,
+                ability.controller,
+                candidates,
+            ));
+        }
+        if !super::optional_resolution::draw_after_declined_payment(self, ability, definition)
+            && let Some((player, candidates)) =
+                super::optional_resolution::choice(self, object, ability)
+        {
+            if candidates.is_empty() {
+                return Some(
+                    self.resolve_stack_ability_optional_outcome(meta, object, false, None),
+                );
+            }
+            return Some(
+                self.suspend_resolution_for_object_choice(meta, object, player, candidates),
+            );
+        }
+        None
+    }
     fn resolve_empty_trigger_modes(
         &mut self,
         meta: MagicCommandMeta,
@@ -362,6 +419,17 @@ impl MagicEngine {
         {
             return faulted(EngineFault::InvalidResolutionEffect);
         }
+        self.finish_without_modes(meta, object, ability, definition)
+    }
+
+    /// Retire a modal ability that has no chosen mode.
+    fn finish_without_modes(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        ability: &StackAbilityState,
+        definition: &vizier_content_magic::AbilityDefinition,
+    ) -> MagicOutcome {
         self.resolve_stack_ability_effects(
             meta,
             object,
@@ -396,6 +464,7 @@ impl MagicEngine {
             meta,
             object,
             StackEffectCommit {
+                reveal_grants: Vec::new(),
                 finalize: true,
                 source_plan: super::payment::ManaSourcePaymentPlan::default(),
                 payment_change: Vec::new(),
@@ -677,7 +746,7 @@ impl MagicEngine {
                 &ability.choices,
             ))
             && super::resolution_evaluation::supports_invocation(&definition, program)
-            && (super::resolution_evaluation::handles(program)
+            && (super::resolution_evaluation::handles_ability(program)
                 || super::miracle::draw::needed(self))
         {
             match resolution_condition_holds(self.rules_query(), &ability, &definition) {
@@ -875,6 +944,11 @@ impl MagicEngine {
                 ability,
                 definition
             ));
+        if let Some(outcome) = payment::attacking_entry_after_decision(
+            self, meta, object, ability, definition, &context,
+        ) {
+            return outcome;
+        }
         if let Some(outcome) = resolve_or_fault!(payment::chosen_discard_after_sacrifice(
             self, meta, object, ability, definition, &context,
         )) {
@@ -888,6 +962,22 @@ impl MagicEngine {
             definition,
         ));
         if let Some(state) = preview {
+            // A copy chooses its new targets after the payment.
+            if context.applies
+                && context.program.is_none()
+                && context.zone_change_requests.is_empty()
+                && context.progress_change.is_none()
+                && context.source_plan.random_discards.is_empty()
+                && let Some(outcome) = super::copy_spell::resolve_paid_ability(
+                    self,
+                    meta,
+                    object,
+                    state.clone(),
+                    resolve_or_fault!(plan::payment_plan(self, object, &context)),
+                )
+            {
+                return outcome;
+            }
             let prepared = self.query_staged_state(state, |engine| {
                 let ability = engine
                     .rules_query()
@@ -1408,6 +1498,7 @@ fn marked_land_mutations(
 }
 
 pub(super) struct StackEffectCommit {
+    pub(super) reveal_grants: Vec<Vec<MagicEventKind>>,
     pub(super) finalize: bool,
     pub(super) source_plan: super::payment::ManaSourcePaymentPlan,
     pub(super) payment_change: Vec<MagicEventKind>,
@@ -1473,7 +1564,7 @@ mod created;
 #[path = "triggers_zone.rs"]
 mod zone;
 pub(super) use created::collect_created_triggers;
-pub(super) use created::collect_face_up_triggers;
+pub(super) use created::collect_face_triggers;
 #[path = "triggers_departure_limits.rs"]
 mod departure_limits;
 pub(super) use departure_limits::DepartureLimits;

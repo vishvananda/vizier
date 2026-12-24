@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.gixian-infiltrator-itself";
+case = "Sacrificing one Gixian Infiltrator triggers the other one only, not the sacrificed one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Gixian Infiltrator"];
+covers = ["603.2", "603.10a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "2497926c-b253-4400-b540-776ee2cd807c" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "2497926c-b253-4400-b540-776ee2cd807c" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "eee801ea-e2dc-4b03-a9f9-e87566cb2ae8" as $outlet { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn; }
+}
+
+actions {
+  A activate $outlet ability printed 1 choosing { sacrifice = $second; };
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FRF.rakshasa-s-disdain";
+case = "Rakshasa's Disdain asks one mana for each card in its caster's graveyard and counters only the unpaid spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Rakshasa's Disdain"];
+covers = ["118.12a", "608.2h", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 2, colorless: 7 };
+  card oracle "a8fe6204-9f55-45e5-99b3-43f2761ce8a3" as $c1 { owner = A; zone = hand; }
+  card oracle "a8fe6204-9f55-45e5-99b3-43f2761ce8a3" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt1 targeting A hold;
+  B pass priority;
+  A cast $c1 targeting $bolt1;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $bolt2 targeting A hold;
+  B pass priority;
+  A cast $c2 targeting $bolt2;
+  B payment cancel;
+}

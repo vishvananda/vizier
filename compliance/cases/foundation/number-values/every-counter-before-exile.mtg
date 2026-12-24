@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.number_values.every_counter_before_exile";
+case = "Flay Essence gains life for every kind of counter that the exiled creature had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "number-values", "boundary:recipient-root-order", "persistence:number-values-every-counter-before-exile", "counters", "exile", "last-known-information"];
+covers = ["122.1", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "b233a9e4-0b4c-41e8-a5b8-77824241966b" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $marked { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 2, "stun": 1}; }
+}
+
+actions {
+  A cast $spell targeting $marked hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -134,6 +134,7 @@ fn check_printed_reduction(oracle_text: &str) {
         .unwrap(),
         copied_from: ObjectReference::Live(object),
         established_at: crate::state::Timestamp(1),
+        beneath: Vec::new(),
     }));
     assert!(
         IntrinsicSpellCosts::for_card(&pack, &copied)

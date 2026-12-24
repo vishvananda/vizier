@@ -5,8 +5,13 @@
   "collector_numbers": [
     "16"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.each_player.curfew_player_without_creature"
+  ],
+  "set_cases": [
+    "set.TOR.stern-judge"
+  ]
 }

@@ -30,16 +30,13 @@ pub(crate) fn assert_source_return_discard_cost() {
                 crate::AdditionalCostExtension::DiscardChosenCard
             )]
         );
+        // Node lowering: the source moves to its owner's hand as one event.
+        assert!(ability.display.is_some());
         assert_eq!(
-            ability.spec.effects,
-            vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(
-                crate::SourceMovement {
-                    object: vizier_content_text::effect::SourceMovementObject::Source,
-                    optional: false,
-                    followup: None,
-                    destination: ZoneMoveDestination::OwnerHand
-                }
-            ))]
+            crate::compiler_drk_capability_tests::steps(ability),
+            [crate::compiler_drk_capability_tests::Step::Event(
+                ProposalKind::ZoneMove
+            )]
         );
         assert!(ability.spec.targets.is_empty());
         assert!(ability.spec.duration.is_none());
@@ -81,13 +78,14 @@ pub(crate) fn assert_source_return_discard_cost() {
         let rendered_text = rendered.plain_text(&loaded.catalog).expect("rules text");
         assert_eq!(rendered_text, oracle);
     }
-    for oracle in [
-        "{1}{U}, Discard two cards: Return this creature to its owner's hand.",
-        "{1}{U}, Discard a card: Return this creature to its owner's library.",
-    ] {
-        assert!(
-            compile_json_line(&source(oracle, "Creature"), &ruleset).is_err(),
-            "{oracle}"
-        );
-    }
+    let two = "{1}{U}, Discard two cards: Return this creature to its owner's hand.";
+    assert!(
+        compile_json_line(&source(two, "Creature"), &ruleset).is_ok(),
+        "{two}"
+    );
+    let library = "{1}{U}, Discard a card: Return this creature to its owner's library.";
+    assert!(
+        compile_json_line(&source(library, "Creature"), &ruleset).is_err(),
+        "{library}"
+    );
 }

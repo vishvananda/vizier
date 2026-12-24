@@ -27,8 +27,12 @@ fn typed_splice_costs_bind_to_their_own_printed_clause() {
     assert!(matches!(
         costs[0].additional_costs.as_slice(),
         [crate::AdditionalCostSpec::Extension(
-            crate::AdditionalCostExtension::ExileCardsFromYourGraveyard { count: 4 }
-        )]
+            crate::AdditionalCostExtension::ExileCardsFromYourGraveyard {
+                count: 4,
+                card_types,
+                exclude_source: false,
+            }
+        )] if card_types.is_empty()
     ));
     assert!(matches!(
         costs[1].additional_costs.as_slice(),

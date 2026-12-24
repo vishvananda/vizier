@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ORI.call-of-the-full-moon";
+case = "The enchanted creature gets +3/+2 and trample, and one spell of each player in a turn does not sacrifice the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Call of the Full Moon"];
+covers = ["303.4", "613.4c", "702.19b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "3e34a3de-ae30-4d7b-88f1-03e2b79c4451" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card targeting $bears;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $bears];
+  A assign combat_damage from $bears = [$blocker: 2, B: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

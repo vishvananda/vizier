@@ -5,8 +5,15 @@
   "collector_numbers": [
     "21"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.ARB.illusory-demon",
+    "set.ARB.illusory-demon-ground",
+    "set.ARB.illusory-demon-unblocked"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSP.glass-asp";
+case = "The player damaged by Glass Asp who does not pay loses two life at the next draw step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Glass Asp"];
+covers = ["510.2", "603.7b", "504.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "22abc3e8-49bb-475a-8248-0ce85274913c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

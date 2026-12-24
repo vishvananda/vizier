@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.OTJ.rakdos-joins-up";
+case = "Rakdos Joins Up returns a legendary creature with two counters and deals its power to the opponent when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Rakdos Joins Up"];
+covers = ["603.6a", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 3, colorless: 4 };
+  mana B = {};
+  card oracle "6a47865c-8fa2-4cb2-aebf-8009c065395f" as $card { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bark;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $own;
+  A cast $shock2 targeting $foe;
+  A cast $murder targeting $bark;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

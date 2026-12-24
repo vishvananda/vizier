@@ -46,6 +46,7 @@ pub(super) fn mark_mutations(
             kind: counter_id,
             before,
             after,
+            by: None,
         },
         MagicEventKind::EffectCreated(EffectState {
             id: type_effect,
@@ -96,6 +97,22 @@ pub(super) fn mark_mutations(
                 counter_kind.runtime_tag(),
             ))],
         }));
+        // A placement can resolve after the source's departure trigger.
+        // The marker persists for that incarnation, so a land already
+        // cleaned by this source cannot rejoin the choice on a later mark.
+        for (effect, registered) in engine.state.active_effects() {
+            if cleanup_for(engine, registered, &ability.source, counter_kind) {
+                let mut after = registered.clone();
+                after
+                    .captured
+                    .push(TypedValue::Object(ObjectReference::Live(*target)));
+                mutations.push(MagicEventKind::EffectChanged {
+                    effect,
+                    before: registered.clone(),
+                    after: Box::new(after),
+                });
+            }
+        }
     }
     Ok(mutations)
 }
@@ -118,6 +135,22 @@ fn has_marker(
     })
 }
 
+fn cleanup_for(
+    engine: &MagicEngine,
+    effect: &EffectState,
+    source: &ObjectReference,
+    counter: CounterKind,
+) -> bool {
+    matches!(
+        &effect.kind,
+        EffectKind::DelayedTrigger(DelayedTriggerEffect {
+            event_kind: COUNTER_CLEANUP_UPKEEP,
+            ..
+        })
+    ) && same_source(engine, &effect.source, source)
+        && captured_counter(&effect.captured) == Some(counter)
+}
+
 pub(super) fn arm_mutations(
     engine: &MagicEngine,
     effect_ids: &mut std::vec::IntoIter<EffectId>,
@@ -125,28 +158,27 @@ pub(super) fn arm_mutations(
     counter_kind: CounterKind,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let source = RulesSource::Object(ability.source.clone());
-    let mut markers = Vec::new();
+    // A second registration shares this source's history of removals.
+    // Keep the original placement markers separate from the remaining pool.
     let mut tracked = BTreeSet::new();
-    for (id, effect) in engine.state.active_effects() {
-        if !same_source(engine, &effect.source, &ability.source)
-            || captured_counter(&effect.captured) != Some(counter_kind)
-        {
-            continue;
+    for (_, effect) in engine.state.active_effects() {
+        if cleanup_for(engine, effect, &ability.source, counter_kind) {
+            tracked.clear();
+            for value in &effect.captured {
+                if let TypedValue::Object(reference) = value {
+                    tracked.insert(reference.clone());
+                }
+            }
+            break;
         }
-        let EffectKind::Scheduled(marker) = &effect.kind else {
-            continue;
-        };
-        if marker.operation == MARKED_LAND_OPERATION && marker.event_kind == MARKED_LAND_EVENT {
-            markers.push((id, effect.clone()));
+        if same_source(engine, &effect.source, &ability.source)
+            && captured_counter(&effect.captured) == Some(counter_kind)
+            && let EffectKind::Scheduled(marker) = &effect.kind
+            && marker.operation == MARKED_LAND_OPERATION
+            && marker.event_kind == MARKED_LAND_EVENT
+        {
             tracked.extend(marker.tracked.iter().cloned());
         }
-    }
-    let removals = markers
-        .into_iter()
-        .map(|(effect, before)| MagicEventKind::EffectRemoved { effect, before })
-        .collect::<Vec<_>>();
-    if tracked.is_empty() {
-        return Ok(removals);
     }
     let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     let mut captured = Vec::with_capacity(tracked.len() + 1);
@@ -154,7 +186,7 @@ pub(super) fn arm_mutations(
         counter_kind.runtime_tag(),
     )));
     captured.extend(tracked.into_iter().map(TypedValue::Object));
-    let mut mutations = vec![MagicEventKind::EffectCreated(EffectState {
+    let mutations = vec![MagicEventKind::EffectCreated(EffectState {
         id,
         game: engine.state.active_game_id(),
         flow: Some(engine.active_flow_id()),
@@ -172,7 +204,6 @@ pub(super) fn arm_mutations(
         }),
         captured,
     })];
-    mutations.extend(removals);
     Ok(mutations)
 }
 
@@ -210,9 +241,9 @@ pub(super) fn cleanup_candidates(
     engine: &MagicEngine,
     ability: &StackAbilityState,
 ) -> Option<Vec<ObjectId>> {
-    cleanup_effect(engine, ability)?;
+    let (_, registration) = cleanup_effect(engine, ability)?;
     let land = engine.pack.catalog().registries.card_types.id_for("Land")?;
-    let mut candidates = ability
+    let mut candidates = registration
         .captured
         .iter()
         .filter_map(|value| match value {
@@ -297,7 +328,7 @@ pub(super) fn finish_cleanup(
     ability: &StackAbilityState,
     chosen: Option<ObjectId>,
 ) -> MagicOutcome {
-    let Some((effect_id, before_effect)) = cleanup_effect(engine, ability) else {
+    let Some((_, before_effect)) = cleanup_effect(engine, ability) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
     let Some(counter_kind) = captured_counter(&before_effect.captured) else {
@@ -322,24 +353,30 @@ pub(super) fn finish_cleanup(
                     kind: counter_id,
                     before,
                     after: CheckedI64::ZERO,
+                    by: None,
                 });
             }
         }
-        let mut after_effect = before_effect.clone();
-        after_effect
-            .captured
-            .retain(|value| value != &TypedValue::Object(ObjectReference::Live(chosen)));
-        mutations.push(MagicEventKind::EffectChanged {
-            effect: effect_id,
-            before: before_effect,
-            after: Box::new(after_effect),
-        });
+        // Only a real removal makes this land ineligible at later upkeeps.
+        if mutations.iter().any(|event| matches!(event, MagicEventKind::ObjectCounterChanged { object, .. } if *object == chosen)) {
+            for (effect,before) in engine.state.active_effects() {
+                if cleanup_for(engine,before,&ability.source,counter_kind) {
+                    let mut after = before.clone();
+                    after.captured.retain(|value| value != &TypedValue::Object(ObjectReference::Live(chosen)));
+                    mutations.push(MagicEventKind::EffectChanged {
+                        effect,before: before.clone(),after:Box::new(after),
+                    });
+                }
+            }
+        }
     }
     let requests = vec![ZoneChangeRequest::retire(stack_object)];
     engine.commit_with_state_based_plan(
         meta,
         RulesSource::Object(ability.source.clone()),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: mutations,
             before_zone_change_batches: Vec::new(),

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.WAR.sky-theater-strix";
+case = "Sky Theater Strix gets +1/+0 until end of turn for its controller's noncreature spell and not for a creature spell or an opponent's spell, and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Sky Theater Strix"];
+covers = ["603.2", "611.2a", "702.9b", "509.1c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2 };
+  mana B = { black: 1 };
+  card oracle "99e96711-90ea-4f6b-a92d-d8ddd06e8750" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "99e96711-90ea-4f6b-a92d-d8ddd06e8750" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $cub;
+  A cast $lure targeting $old;
+  A choose for $old choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $theirs;
+  A attack [$old, $card] at B hold;
+  B block [$talon -> $old];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

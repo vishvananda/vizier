@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BRO.emergency-weld";
+case = "Emergency Weld returns an artifact card or a creature card and creates a colorless Soldier artifact creature token each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Emergency Weld"];
+covers = ["111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "86b0e978-5b4e-4bb7-bfda-be899c632d8e" as $card { owner = A; zone = hand; }
+  card oracle "86b0e978-5b4e-4bb7-bfda-be899c632d8e" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $cre { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $art;
+  A cast $second targeting $cre;
+}

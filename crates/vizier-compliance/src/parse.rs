@@ -501,6 +501,8 @@ fn parse_counters(
         .collect()
 }
 
+/// Read the short form of declared mana. The mana expires at the end of the
+/// current step, as rule 106.4 states.
 fn parse_mana(statement: &Statement) -> Result<proto::ManaPoolDescriptor, ComplianceError> {
     let player = token_word(statement.head.get(1))
         .ok_or_else(|| invalid_at(&statement.span, "mana declaration requires a player"))?;
@@ -523,7 +525,7 @@ fn parse_mana(statement: &Statement) -> Result<proto::ManaPoolDescriptor, Compli
                 units.push(proto::ManaUnit {
                     kind: kind.into(),
                     amount,
-                    expires: proto::ManaExpiry::Never.into(),
+                    expires: proto::ManaExpiry::Step.into(),
                     ..proto::ManaUnit::default()
                 });
             }
@@ -533,7 +535,7 @@ fn parse_mana(statement: &Statement) -> Result<proto::ManaPoolDescriptor, Compli
             kind: mana_kind(token_word(values.first()), statement)?.into(),
             amount: token_integer(values.get(1))
                 .ok_or_else(|| invalid_at(&statement.span, "mana amount must be an integer"))?,
-            expires: proto::ManaExpiry::Never.into(),
+            expires: proto::ManaExpiry::Step.into(),
             ..proto::ManaUnit::default()
         });
     } else {
@@ -786,14 +788,7 @@ fn parse_activate(
             }
             Some("producing") if choices.choices.is_empty() => {
                 cursor.expect_word("producing")?;
-                let kind = action_values::activation_mana_kind(cursor)?;
-                choices.choices.push(proto::ChoiceValue {
-                    occurrence: 1,
-                    label: None,
-                    value: Some(proto::Value {
-                        kind: Some(proto::value::Kind::ManaKind(kind.into())),
-                    }),
-                });
+                choices.choices = action_values::produced_kinds(cursor)?;
             }
             Some("hold") if !hold => {
                 cursor.expect_word("hold")?;
@@ -878,7 +873,10 @@ fn parse_cast(
             }
             Some("choosing") if statement.children.is_some() => {
                 cursor.word()?;
-                action.choices = Some(parse_choice_set(statement)?);
+                action.choices = Some(activation_choices::keep_line_targets(
+                    action.choices.take(),
+                    parse_choice_set(statement)?,
+                ));
             }
             Some(value) => {
                 return Err(invalid_at(

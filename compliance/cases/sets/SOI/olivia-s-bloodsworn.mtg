@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOI.olivia-s-bloodsworn";
+case = "Olivias Bloodsworn gives a Vampire cast this turn haste so that it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Olivia's Bloodsworn"];
+covers = ["702.10b", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e2cfbaf5-903c-49fa-b7bf-2c55087f1ffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $vamp;
+  A activate $card ability printed 3 targeting $vamp;
+  A attack [$vamp] at B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.attercop-block";
+case = "Attercop blocks a flying creature with reach and destroys it with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Attercop"];
+covers = ["702.17b", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "45d652c4-188e-4f00-acdd-1be014922cbc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$scion] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $scion];
+}

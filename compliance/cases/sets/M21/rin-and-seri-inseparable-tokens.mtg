@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M21.rin-and-seri-inseparable-tokens";
+case = "The Dog spell makes a green Cat token and the Cat spell makes a white Dog token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Rin and Seri, Inseparable"];
+covers = ["111.1", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "28c46eb7-bdfc-44b9-b7e9-b073260851f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $cat { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dog;
+  A cast $cat;
+}

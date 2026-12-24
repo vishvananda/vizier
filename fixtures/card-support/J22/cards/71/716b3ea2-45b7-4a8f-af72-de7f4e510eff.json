@@ -5,8 +5,19 @@
   "collector_numbers": [
     "550"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.events.targeted_by_your_own_spell"
+  ],
+  "set_cases": [
+    "set.SOC.goldspan-dragon",
+    "set.SOC.goldspan-dragon-b-granted",
+    "set.SOC.goldspan-dragon-b-printed",
+    "set.SOC.goldspan-dragon-ground-block",
+    "set.SOC.goldspan-dragon-no-block",
+    "set.SOC.goldspan-dragon-other-artifact",
+    "set.SOC.goldspan-dragon-own-treasure"
+  ]
 }

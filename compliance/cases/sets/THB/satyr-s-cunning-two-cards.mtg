@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.satyr-s-cunning-two-cards";
+case = "Escape is allowed with two other cards exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Satyr's Cunning"];
+covers = ["702.138a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "46fd9b9e-ef8f-41d6-9f1d-040bb7fe74c1" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g1 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g2 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $card choosing { exile = $g1; exile = $g2; };
+}

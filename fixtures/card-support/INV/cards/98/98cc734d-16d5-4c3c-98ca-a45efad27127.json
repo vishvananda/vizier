@@ -5,8 +5,17 @@
   "collector_numbers": [
     "149"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.INV.kavu-monarch",
+    "set.INV.kavu-monarch-enters-nonkavu",
+    "set.INV.kavu-monarch-kavu",
+    "set.INV.kavu-monarch-nonkavu",
+    "set.INV.kavu-monarch-theirs"
+  ]
 }

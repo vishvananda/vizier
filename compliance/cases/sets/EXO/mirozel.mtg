@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EXO.mirozel";
+case = "A spell and an ability that target Mirozel each return it to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Mirozel"];
+covers = ["603.2", "115.1", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "c35111ce-4325-4547-b954-08275a268060" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c35111ce-4325-4547-b954-08275a268060" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting $card;
+  A activate $seal ability printed 1 targeting $second;
+}

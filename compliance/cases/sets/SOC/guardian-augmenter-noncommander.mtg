@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.guardian-augmenter-noncommander";
+case = "The opponent can target a noncommander creature of the Augmenter player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Guardian Augmenter"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "d925e560-faa1-40a9-b25a-47065ee891e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $crab;
+  B cast $shock2 targeting $crab;
+}

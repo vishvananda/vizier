@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.effects.attached_combat_damage_prevention_to_and_by";
+case = "Combat prevention to and by an enchanted creature leaves noncombat damage intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage", "prevention", "combat"];
+covers = ["115.1a", "303.4", "510.1a", "510.1c", "611.3b", "615.1a"];
+
+state {
+  mana A = { blue: 1, red: 16, colorless: 10 };
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "896af9a9-12a2-4dd6-957c-e52150b5f3a2" as $ward { owner = A; controller = A; zone = hand; }
+  card oracle "8307bfb0-3ab2-467f-b13c-ad4acadf319c" as $enchanted { counters = {"+1/+1": 1, "+0/+2": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8307bfb0-3ab2-467f-b13c-ad4acadf319c" as $other { counters = {"+1/+1": 1, "+0/+2": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $ward targeting $enchanted;
+  A activate $enchanted ability printed 1 targeting B;
+  A activate $enchanted ability printed 1 targeting $other;
+  A activate $other ability printed 1 targeting $enchanted;
+  A attack [$enchanted] at B hold;
+  B block [$blocker -> $enchanted];
+  A pass priority; B pass priority;
+}

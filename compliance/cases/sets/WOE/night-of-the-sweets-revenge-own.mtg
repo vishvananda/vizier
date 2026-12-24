@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.night-of-the-sweets-revenge-own";
+case = "The Food of its controller has the green mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Night of the Sweets' Revenge"];
+covers = ["613.1f", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4bcf4f12-470e-4f73-a19a-643a20084e16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $bagel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $theirfood { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bagel ability printed 3;
+}

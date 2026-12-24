@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_faults.hand_mana_not_on_battlefield";
+case = "A permanent cannot activate the mana ability that works only in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana"];
+covers = ["113.6", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44e0ffa3-8915-4c1f-8f1a-4aeea1365f07" as $guide { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+}

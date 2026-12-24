@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KLD.refurbish-creature";
+case = "Refurbish cannot target a card that is not an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Refurbish"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e4e61fe3-27a4-4149-bdfb-67dcfc8eb32c" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drop { owner = A; zone = hand; }
+}
+
+actions {
+  A play $drop;
+  A cast $card targeting $bears;
+}

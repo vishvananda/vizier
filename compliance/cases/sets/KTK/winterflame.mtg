@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KTK.winterflame";
+case = "Winterflame with both modes taps one creature and deals two damage to another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Winterflame"];
+covers = ["700.2", "601.2c", "701.26a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card oracle "8d3a0b81-1895-47a8-87a3-3e4093cbd951" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$a]; target_group 2 = [$b]; };
+}

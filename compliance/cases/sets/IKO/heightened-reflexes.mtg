@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.IKO.heightened-reflexes";
+case = "The pumped Bears with a first strike counter kill their 2/2 blocker before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Heightened Reflexes"];
+covers = ["611.2a", "702.7b", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "513fd896-ab78-44fb-b136-f7c93288dc63" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A attack [$target] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $target];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

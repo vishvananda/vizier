@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.kulrath-mystic";
+case = "A spell with mana value 4 gives +2/+0 and vigilance, a spell with mana value 3 gives nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Kulrath Mystic"];
+covers = ["603.2", "202.3", "611.2a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "ed428638-181b-47cb-92f4-379db020e634" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ogre;
+  A cast $giant;
+  A attack [$card] at B;
+}

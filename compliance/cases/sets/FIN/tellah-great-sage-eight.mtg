@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.tellah-great-sage-eight";
+case = "Eight mana spent draws two cards, sacrifices Tellah and deals eight damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Tellah, Great Sage"];
+covers = ["603.2", "608.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "1a080b26-c766-4f7c-9198-4974d2133f75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; }
+}
+
+actions {
+  A cast $fault hold choosing { variable x = 6; };
+  A pass priority; B pass priority;
+}

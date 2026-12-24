@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.resolution_sacrifice.creature_or_artifact_not_land";
+case = "Swarm Culler cannot sacrifice a land as a creature or artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sacrifice", "payment", "persistence:resolution-sacrifice-creature-or-artifact-not-land"];
+covers = ["118.12", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a6c28bde-10d9-471b-acd0-32a1c6195805" as $culler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$culler] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $culler choice 0 = [$forest];
+}

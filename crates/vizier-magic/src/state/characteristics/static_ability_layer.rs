@@ -5,6 +5,7 @@ use super::super::{
 };
 use super::{Phase, apply_one};
 use crate::state::ContinuousLayer;
+use vizier_content_magic::KeywordAbilityId;
 use vizier_core::ObjectId;
 
 pub(super) fn apply(
@@ -13,6 +14,50 @@ pub(super) fn apply(
     current: &mut CurrentCharacteristics,
     contributions: &[MatchingStaticContribution<'_>],
     effects: Option<&[layer_order::ApplicableEffectPart<'_>]>,
+) -> Result<(), CharacteristicError> {
+    // A grant that asks for a keyword depends on each effect that gives or
+    // takes it (rule 613.8a). The layer runs first without such grants to
+    // learn what it leaves, and then with those that apply, until the kept
+    // keywords stop changing: one such grant can supply another. Each pass
+    // but the last adds a keyword that a grant asks for, so there are at
+    // most two more passes than such grants.
+    let conditional = contributions
+        .iter()
+        .filter(|contribution| contribution.required_keyword.is_some())
+        .count();
+    if conditional == 0 {
+        return run(query, object, current, contributions, effects, None);
+    }
+    let mut kept = Vec::new();
+    for pass in 0..=conditional {
+        let mut trial = current.clone();
+        run(
+            query,
+            object,
+            &mut trial,
+            contributions,
+            effects,
+            Some(&kept),
+        )?;
+        let left: Vec<_> = trial.keywords.iter().copied().collect();
+        if left == kept || pass == conditional {
+            *current = trial;
+            break;
+        }
+        kept = left;
+    }
+    Ok(())
+}
+
+/// One pass of the layer. `kept` holds the keywords that the pass without the
+/// grants that ask for one left; `None` is a layer with no such grant.
+fn run(
+    query: &mut CharacteristicQuery<'_>,
+    object: ObjectId,
+    current: &mut CurrentCharacteristics,
+    contributions: &[MatchingStaticContribution<'_>],
+    effects: Option<&[layer_order::ApplicableEffectPart<'_>]>,
+    kept: Option<&[KeywordAbilityId]>,
 ) -> Result<(), CharacteristicError> {
     let fallback;
     let effects = if let Some(effects) = effects {
@@ -42,7 +87,15 @@ pub(super) fn apply(
             application.apply_one(effect, current, None)?;
         }
         pending.grant_before(Some(contribution.timestamp), query.catalog, current);
-        if contribution.condition_holds(query)? {
+        if contribution
+            .required_keyword
+            .is_some_and(|required| !kept.is_some_and(|kept| kept.contains(&required)))
+        {
+            continue;
+        }
+        if vizier_content_magic::asked_only_at_declaration(&contribution.operation)
+            || contribution.condition_holds(query)?
+        {
             apply_one(query, object, current, Phase::Ability, contribution)?;
         }
     }

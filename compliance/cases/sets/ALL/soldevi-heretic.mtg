@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALL.soldevi-heretic";
+case = "Two damage of a Bolt is prevented and the target opponent draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Soldevi Heretic"];
+covers = ["615.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  card oracle "eed353a6-757d-47f6-a118-b951ccf95600" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$mine]; target_group 2 = [B]; };
+  B choose for $card choice 0 = true;
+  A pass priority;
+  B cast $bolt targeting $mine;
+}

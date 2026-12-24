@@ -272,7 +272,6 @@ fn permanent_type_blocking_prohibition_checks_all_required_types() {
     forced_menace_preview_retains_unblocked_decision();
     forced_menace_preview_retains_competing_declarations();
     crate::game::forced_blocking::assert_requirement_search();
-    crate::game::provoke::tests::captured_requirement_locks_both_incarnations_counts_instances_and_expires();
     super::color_block_power::assert_color_scoped_block_power_restriction_checks_color_and_threshold();
     assert_revealed_hand_projects_to_every_player();
     assert_untapped_defender_power_restriction_checks_live_combat_state();

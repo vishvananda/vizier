@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AKH.watchers-of-the-dead";
+case = "Each opponent keeps two chosen graveyard cards and exiles the rest while the controller keeps the whole graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Watchers of the Dead"];
+covers = ["602.2b", "608.2c", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9ac46f46-3099-4ad9-ae58-bf25d7270e87" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b4 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $a2 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  B choose for $card choice 0 = [$b1, $b3];
+}

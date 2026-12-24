@@ -124,11 +124,37 @@ actions {}
         )
         .expect("compile Oracle input");
 
+    assert_eq!(local.abilities.len(), 2);
     assert_eq!(local.abilities.len(), oracle.abilities.len());
+    for card in [&local, &oracle] {
+        let group = card.abilities[0]
+            .link
+            .as_ref()
+            .expect("linked ability")
+            .group;
+        assert!(
+            card.abilities
+                .iter()
+                .all(|a| a.link.as_ref().is_some_and(|link| link.group == group))
+        );
+    }
     for (local, oracle) in local.abilities.iter().zip(&oracle.abilities) {
-        assert_eq!(local.spec, oracle.spec);
+        // The local adapter retains its source effects and duration in the
+        // spec; node lowering puts those semantics in the executable programs.
+        let mut local_frame = local.spec.clone();
+        let mut oracle_frame = oracle.spec.clone();
+        local_frame.effects.clear();
+        oracle_frame.effects.clear();
+        local_frame.duration = None;
+        oracle_frame.duration = None;
+        assert_eq!(local_frame, oracle_frame);
         assert_eq!(local.program, oracle.program);
         assert_eq!(local.continuous_programs, oracle.continuous_programs);
+        assert_eq!(
+            local.link.as_ref().map(|l| &l.role),
+            oracle.link.as_ref().map(|l| &l.role)
+        );
+        assert_eq!(local.condition_program, oracle.condition_program);
     }
 }
 
@@ -204,7 +230,12 @@ fn two_color_local_mana_matches_oracle_and_rejects_duplicate_choices() {
         &ruleset,
     ).unwrap();
     assert_eq!(local.abilities.len(), 1);
-    assert_eq!(local.abilities[0].spec, oracle.abilities[0].spec);
+    // The Oracle ability lowers through nodes, which record no typed
+    // effects; its activation and program are the local card's.
+    assert_eq!(
+        local.abilities[0].spec.activation,
+        oracle.abilities[0].spec.activation
+    );
     assert_eq!(local.abilities[0].program, oracle.abilities[0].program);
     assert!(
         parse_input(
@@ -250,9 +281,17 @@ fn generated_unlimited_candidates_use_the_production_compiler() {
         sources.len(),
         "canonical source identities are distinct"
     );
-    // Venture brings its typed dungeon definitions into the linked catalog.
-    // Every other admitted definition must come from the canonical sources.
+    // Venture brings its typed dungeon definitions into the linked catalog, and
+    // a card that makes an emblem brings the emblem's template. Every other
+    // admitted definition must come from the canonical sources.
     expected.extend(pack.catalog().dungeons.keys().copied());
+    expected.extend(
+        pack.catalog()
+            .cards
+            .iter()
+            .filter(|card| card.layout == vizier_content_magic::Layout::Emblem)
+            .map(|card| card.id),
+    );
     let actual = pack
         .catalog()
         .cards

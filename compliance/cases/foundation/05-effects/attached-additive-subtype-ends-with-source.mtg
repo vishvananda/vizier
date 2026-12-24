@@ -8,7 +8,9 @@ tags = ["foundation", "Aura", "attached-characteristics"];
 covers = ["303.4", "613.4"];
 
 state {
-  mana A = { colorless: 1, white: 2 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
   card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "bb4be6b2-507c-4d7c-bea4-010670dce3da" as $aura { owner = A; zone = hand; }
 }

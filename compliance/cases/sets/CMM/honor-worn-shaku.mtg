@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.honor-worn-shaku";
+case = "The Shaku is tapped for mana, untapped by tapping a legend, and tapped again to pay for a two-mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Honor-Worn Shaku"];
+covers = ["605.3a", "602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "babeeaf6-0fe4-491f-bbf5-63a0568b3d6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 choosing { sacrifice = $legend; };
+  A cast $wall;
+}

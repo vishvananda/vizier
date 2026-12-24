@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.WHO.sergeant-john-benton-trample";
+case = "Sergeant John Benton tramples over a blocker and both players draw as many cards as the damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sergeant John Benton"];
+covers = ["702.19b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "987a0b61-2ce4-47bd-8f5e-1e7bf01d0869" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4;
+  }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$imp -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$imp: 1, B: 3];
+}

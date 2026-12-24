@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLE.moku-meandering-drummer-theirs";
+case = "The haste of Moku does not reach a new creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Moku, Meandering Drummer"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "d6e1b1ff-e4e5-4814-9a20-2d527014463f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $elves;
+  B pass priority;
+  A cast $shock targeting B;
+  A payment auto;
+  B activate $elves ability printed 1;
+}

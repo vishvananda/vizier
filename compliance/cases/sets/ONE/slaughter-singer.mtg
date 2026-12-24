@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.slaughter-singer";
+case = "Slaughter Singer gives another attacking toxic creature of its controller +1/+1 and gives two poison counters itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Slaughter Singer"];
+covers = ["702.164b", "702.164c", "603.2", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c832491-6b78-49c6-baf2-63f17847f5f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $ally, $plain] at B;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "467"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.C14.skirsdag-high-priest",
+    "set.C14.skirsdag-high-priest-flying",
+    "set.C14.skirsdag-high-priest-flying-block",
+    "set.C14.skirsdag-high-priest-nodeath"
+  ]
 }

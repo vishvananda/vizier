@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ODY.pardic-miner-blocked";
+case = "The targeted player cannot play a land this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Pardic Miner"];
+covers = ["602.2b", "305.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e1788b54-4cd9-459f-b2c9-06773e68e9e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting B;
+  B play $theirs;
+}

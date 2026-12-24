@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.ROE.gelatinous-genesis";
+case = "Gelatinous Genesis with X equal to three costs seven mana and creates three 3/3 Oozes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Gelatinous Genesis"];
+covers = ["107.3a", "601.2f", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  card oracle "291e4b91-17c7-4b7b-8057-f0d361424016" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

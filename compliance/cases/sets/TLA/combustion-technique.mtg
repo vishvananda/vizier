@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TLA.combustion-technique";
+case = "Combustion Technique deals two plus the Lesson cards of its caster, and its target is exiled instead of dying while another creature dies normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Combustion Technique"];
+covers = ["120.3e", "608.2h", "614.1a", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 2, black: 2 };
+  mana B = {};
+  card oracle "522a04ff-cbfe-47b0-bd29-ef6fc27a6905" as $card { owner = A; zone = hand; }
+  card oracle "522a04ff-cbfe-47b0-bd29-ef6fc27a6905" as $second { owner = A; zone = hand; }
+  card oracle "d685799f-cc1a-40d6-9df6-d05b8b1f5b13" as $kill { owner = A; zone = hand; }
+  card oracle "d685799f-cc1a-40d6-9df6-d05b8b1f5b13" as $killother { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $doomed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $l2 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $nonlesson { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $theirlesson { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $second targeting $doomed;
+  A cast $kill targeting $doomed;
+  A cast $killother targeting $other;
+}

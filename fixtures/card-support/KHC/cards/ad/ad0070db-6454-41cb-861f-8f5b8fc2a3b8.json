@@ -5,8 +5,15 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CMM.ghostly-flicker",
+    "set.CMM.ghostly-flicker-three",
+    "set.CMM.ghostly-flicker-three-partner"
+  ]
 }

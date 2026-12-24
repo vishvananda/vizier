@@ -5,8 +5,16 @@
   "collector_numbers": [
     "7"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.WOE.cheeky-house-mouse",
+    "set.WOE.cheeky-house-mouse-big-blocker",
+    "set.WOE.cheeky-house-mouse-own-target",
+    "set.WOE.cheeky-house-mouse-their-target"
+  ]
 }

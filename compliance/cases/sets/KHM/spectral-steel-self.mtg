@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.spectral-steel-self";
+case = "Spectral Steel in the graveyard can return another copy and not itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Spectral Steel"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "95f74c0d-3f89-4944-997e-1bdc408bae71" as $g1 { owner = A; zone = graveyard; }
+  card oracle "95f74c0d-3f89-4944-997e-1bdc408bae71" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $g1 ability printed 3 targeting $g1;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.PLC.dismal-failure";
+case = "Dismal Failure counters a spell and the controller of that spell discards one card of two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Dismal Failure"];
+covers = ["701.6a", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "1feeb881-ebe6-4afb-ba31-3d116d8ab7a1" as $card { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $mine { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $x { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $y { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt;
+  B choose for $card choice 0 = $x;
+}

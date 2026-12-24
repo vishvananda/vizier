@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.overload.destroy_all";
+case = "Damn's overload destroys creatures on both sides and leaves other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["overload", "casting", "destroy"];
+covers = ["601.2b", "601.2f", "701.8a", "702.96a"];
+state {
+  mana A = { white: 2, colorless: 2 };
+  card oracle "b01d61cc-9844-4191-86a0-f2db6d42d6e5" as $spell { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $two { owner = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = A; zone = battlefield; }
+}
+actions { A cast $spell choosing { mode_group 1 = [mode 2]; }; }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.sylvan-shepherd";
+case = "A die result of 1 to 9 on the attack gains 1 life and the vigilant attacker stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Sylvan Shepherd"];
+seed = 1;
+covers = ["508.1m", "706.3", "702.20b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "ae9f4b85-46ed-4a1a-ada4-54ce56f41815" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EMN.mausoleum-wanderer-sorcery";
+case = "The sacrificed Wanderer counters a sorcery whose controller cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Mausoleum Wanderer"];
+covers = ["602.2b", "701.6a", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "1803850e-9499-4bf7-a4d9-6bf655cbe87d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  B cast $div hold;
+  B pass priority;
+  A activate $card ability printed 3 targeting $div hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

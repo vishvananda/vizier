@@ -12,8 +12,9 @@ use crate::state::{
 };
 use crate::{
     AnalysisHandle, CardPack, MagicEngine, RecipientPaymentFacts, RegionObjectKnowledge,
-    SemanticCostSource, SemanticIncarnation, SemanticObjectReference, SemanticObjectState,
-    SemanticSnapshotHandle, SemanticSnapshotIdentity, SemanticStackReferences, SimulationError,
+    SemanticCostSource, SemanticDesignation, SemanticIncarnation, SemanticObjectReference,
+    SemanticObjectState, SemanticSnapshotHandle, SemanticSnapshotIdentity, SemanticStackReferences,
+    SimulationError,
 };
 use vizier_content_magic::CardDefId;
 use vizier_core::{MatchId, ObjectId, PlayerId};
@@ -99,14 +100,12 @@ impl RootCompletion<'_> {
             // One witness stands for the explicitly shared incarnation. Its
             // additional captures are installed before that witness retires.
             if !incarnations.insert(incarnation) {
-                if snapshot.representation.is_token() || snapshot.representation.is_spell_copy() {
+                if snapshot.representation.leaves_no_card() {
                     return Err(SimulationError::IncompleteKnowledge);
                 }
                 continue;
             }
-            if !snapshot.representation.is_token()
-                && !snapshot.representation.is_spell_copy()
-                && !super::opaque::cost_row(self, snapshot)
+            if !snapshot.representation.leaves_no_card() && !super::opaque::cost_row(self, snapshot)
             {
                 snapshot
                     .representation
@@ -334,37 +333,9 @@ fn require_frozen_source_coverage(
         || graph.pending_trigger_order.is_some()
         || graph.players.iter().any(|player| {
             player.designations.iter().any(|designation| {
-                designation.kind != crate::game::activation::ACTIVATION_MARKER
-                    // Prowl reads a public damage-time type, never the physical
-                    // successor of the creature that dealt that damage.
-                    && !(designation.kind == crate::game::prowl_history::ENTITLEMENT
-                        && designation.slot == 0
-                        && matches!(designation.value, TypedValue::CreatureType(_))
-                        && designation.source
-                            == SemanticCostSource::Rule(crate::game::prowl::RULE)
-                        && matches!(designation.duration, Duration::UntilEndOfTurn(_)))
-                    && !(designation.kind == crate::game::spectacle::ENTITLEMENT
-                        && designation.slot == 0
-                        && designation.value == TypedValue::Bool(true)
-                        && designation.source
-                            == SemanticCostSource::Rule(crate::game::spectacle::RULE)
-                        && matches!(designation.duration, Duration::UntilEndOfTurn(_)))
-                    // The combat damage has already granted the entitlement.
-                    && !(designation.kind == crate::game::freerunning::ENTITLEMENT
-                        && designation.slot == 0
-                        && designation.value == TypedValue::Bool(true)
-                        && designation.source
-                            == SemanticCostSource::Rule(crate::game::freerunning::RULE)
-                        && matches!(designation.duration, Duration::UntilEndOfTurn(_)))
-                    && !(designation.kind
-                        == crate::game::combat_casting_restriction::ATTACKED_DESIGNATION
-                        && designation.slot == 0
-                        && designation.value == TypedValue::Bool(true)
-                        && designation.source
-                            == SemanticCostSource::Rule(
-                                crate::game::combat_casting_restriction::RULE,
-                            )
-                        && matches!(designation.duration, Duration::UntilEndOfCombat(_)))
+                !crate::game::ability_resolutions::per_ability_use(designation.kind)
+                    && !crate::game::analysis::semantic_designations::combat_opponent(designation)
+                    && !source_independent_player_fact(designation)
             })
         })
         || graph
@@ -385,6 +356,27 @@ fn require_frozen_source_coverage(
     Ok(())
 }
 
+/// A fact that a rule gives to a player, such as the monarch (rule 725), the
+/// city's blessing, a prowl type or the player that this player attacked (rule
+/// 508.5), holds a plain value. It never asks for the object that caused it.
+fn source_independent_player_fact(designation: &SemanticDesignation) -> bool {
+    matches!(designation.source, SemanticCostSource::Rule(_))
+        && matches!(
+            designation.value,
+            TypedValue::Bool(_)
+                | TypedValue::Integer(_)
+                | TypedValue::CreatureType(_)
+                | TypedValue::Player(_)
+                // The Ring-bearer (rule 701.54a) is a creature on the
+                // battlefield, bound as any other row of the graph.
+                | TypedValue::Object(SemanticObjectReference::Present(_))
+        )
+        && matches!(
+            designation.duration,
+            Duration::Permanent | Duration::UntilEndOfTurn(_) | Duration::UntilEndOfCombat(_)
+        )
+}
+
 /// Scalar choices read their recorded value and exact source identity. The
 /// binder restores that occurrence (including a resolved ability); neither
 /// Permanent nor turn duration asks for its physical successor. Phasing's
@@ -392,17 +384,42 @@ fn require_frozen_source_coverage(
 /// owner validates that snapshot against this same current incarnation.
 fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bool {
     row.designations.iter().all(|designation| {
-        // Craft reads the exact public material reference and never follows
-        // a departed material to its physical successor.
-        if designation.kind == crate::state::craft::MATERIAL_DESIGNATION
-            && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(702_167))
+        // A perpetual record holds plain values and names a rule.
+        if crate::perpetual_row_admitted(designation) {
+            return true;
+        }
+        // A record of exiled cards names each exact card and never follows a
+        // departed card to its physical successor.
+        // Room doors use the kind of craft materials, with another rule.
+        if let Some(rule) = crate::state::exile_record::entry_rule(designation.kind)
+            && designation.source == SemanticCostSource::Rule(rule)
         {
             return matches!(designation.value, TypedValue::Object(_))
-                && designation.duration == Duration::Permanent
-                && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(702_167));
+                && designation.duration == Duration::Permanent;
         }
-        if designation.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER {
-            return crate::game::analysis::semantic_designations::graveyard_activation(designation);
+        // A prepared copy names the permanent that it copies a face of (rule
+        // 722). A payment reads no value of that permanent.
+        if designation.kind == crate::state::PREPARED_SOURCE_DESIGNATION {
+            return designation.slot == 0
+                && designation.source
+                    == SemanticCostSource::Rule(crate::game::prepared::PREPARATION_RULE)
+                && matches!(designation.value, TypedValue::Object(_))
+                && designation.duration == Duration::Permanent;
+        }
+        // The declaration record of an attacked permanent is read as it is.
+        if crate::game::analysis::semantic_designations::declared_permanent(designation) {
+            return true;
+        }
+        // A source of spent mana is named by its handle and followed nowhere
+        // else (rule 106.7).
+        if crate::game::analysis::semantic_designations::mana_source(designation) {
+            return true;
+        }
+        if designation.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER {
+            return crate::game::analysis::semantic_designations::granted_activation(designation);
+        }
+        if designation.kind == crate::game::modes_chosen::MARKER {
+            return crate::game::analysis::semantic_designations::chosen_mode(designation);
         }
         if designation.kind == crate::game::trigger_once_each_turn::MARKER {
             // An allowance belongs to this recorded ability and grant occurrence.
@@ -431,7 +448,14 @@ fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bo
                 | TypedValue::Bool(_)
         ) && matches!(
             designation.duration,
-            Duration::Permanent | Duration::UntilEndOfTurn(_)
+            // A suspected creature holds its record while it stays (rule
+            // 701.60a).
+            Duration::Permanent
+                | Duration::UntilEndOfTurn(_)
+                // An exerted creature stays tapped in the next untap step
+                // (rule 701.43a).
+                | Duration::UntilNextStep { .. }
+                | Duration::WhileSource(SemanticObjectReference::Present(_))
         )
     })
 }
@@ -518,7 +542,9 @@ fn source_independent_combat_prevention(effect: &crate::SemanticEffectState) -> 
 /// Keep admission at the shared query family, with its typed subject contract,
 /// rather than making each new combat restriction another payment profile.
 fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool {
-    use crate::game::{attack_requirement, regeneration_prohibition, rule_query_effect};
+    use crate::game::{
+        attack_requirement, forced_blocking, regeneration_prohibition, rule_query_effect,
+    };
 
     let EffectKind::Query(query) = &effect.kind else {
         return false;
@@ -533,6 +559,21 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
             effect.captured.as_slice(),
             [TypedValue::Player(_) | TypedValue::Object(_)]
         ),
+        (RuleQueryKind::Restriction, crate::game::live_rules::LIVE_RULE) => {
+            matches!(effect.captured.as_slice(), [TypedValue::Player(_), named @ ..]
+                if named.len() <= 2
+                    && named.iter().all(|value| matches!(
+                        value,
+                        TypedValue::Player(_) | TypedValue::Object(_) | TypedValue::Integer(_)
+                    )))
+        }
+        (
+            RuleQueryKind::Restriction,
+            crate::state::DAMAGE_CANT_BE_PREVENTED
+            | crate::state::SOURCE_DAMAGE_CANT_BE_PREVENTED,
+        ) => {
+            effect.captured.is_empty()
+        }
         (RuleQueryKind::Permission, rule_query_effect::CAST_SPELLS_AS_THOUGH_FLASH) => {
             matches!(effect.captured.as_slice(), [TypedValue::Player(player)]
                 if effect.controller == Some(*player))
@@ -541,17 +582,32 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
         | (
             RuleQueryKind::Restriction,
             rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED
-            | rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
+            | rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING
+            // A rule about players names its player in the capture.
+            | crate::game::player_rule_effect::PLAYER_STATIC_RULE
+            | rule_query_effect::EXILE_DYING_CREATURES
+            | rule_query_effect::EXILE_DYING_OPPOSING_CREATURES
+            | rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD,
         ) => {
             matches!(effect.captured.as_slice(), [TypedValue::Player(_)])
         }
         (
+            RuleQueryKind::Requirement,
+            forced_blocking::BLOCKED_IF_ABLE_REQUIREMENT
+            | forced_blocking::ALL_ABLE_BLOCK_REQUIREMENT
+            | forced_blocking::BLOCK_IF_ABLE_REQUIREMENT
+            | crate::game::unblockable::TIMED_BLOCK_REQUIREMENT,
+        )
+        | (
             RuleQueryKind::Restriction,
             rule_query_effect::CANT_BLOCK
             | rule_query_effect::ASSIGNS_NO_COMBAT_DAMAGE
             | crate::game::unblockable::CANT_BE_BLOCKED
+            | crate::game::unblockable::CANT_BE_BLOCKED_BY_DESCRIBED
+            | crate::game::unblockable::TIMED_OBJECT_RULE
             | rule_query_effect::CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT
             | rule_query_effect::EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING
+            | rule_query_effect::EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING
             | regeneration_prohibition::CANT_BE_REGENERATED
             | regeneration_prohibition::CANT_BE_REGENERATED_BY_SOURCE,
         ) => matches!(effect.captured.as_slice(), [TypedValue::Object(_)]),

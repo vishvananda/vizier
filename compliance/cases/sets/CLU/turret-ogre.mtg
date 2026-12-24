@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLU.turret-ogre";
+case = "The first Ogre finds no other own power 4 creature; the second one sees the first and deals 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Turret Ogre"];
+covers = ["603.4", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 }; mana B = {};
+  card oracle "fb4a044b-f25d-47ff-b272-754e577ce50a" as $card { owner = A; zone = hand; }
+  card oracle "fb4a044b-f25d-47ff-b272-754e577ce50a" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+}

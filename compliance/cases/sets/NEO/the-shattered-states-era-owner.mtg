@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.the-shattered-states-era-owner";
+case = "Chapter III returns the Saga of another owner under the control of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "The Shattered States Era // Nameless Conqueror"];
+covers = ["712.14a", "110.2a", "714.3b"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99473461-3c6f-4f7f-8ba2-d6c090ddb567" as $card { owner = B; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

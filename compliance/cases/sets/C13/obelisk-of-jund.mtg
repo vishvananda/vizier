@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C13.obelisk-of-jund";
+case = "Obelisk of Jund pays for spells that need black, red, green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Obelisk of Jund"];
+covers = ["106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb0be178-55f9-4743-8128-34bc86f134ec" as $source_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_1 { owner = A; zone = hand; }
+  card oracle "eb0be178-55f9-4743-8128-34bc86f134ec" as $source_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_2 { owner = A; zone = hand; }
+  card oracle "eb0be178-55f9-4743-8128-34bc86f134ec" as $source_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell_1;
+  A cast $spell_2;
+  A cast $spell_3;
+}

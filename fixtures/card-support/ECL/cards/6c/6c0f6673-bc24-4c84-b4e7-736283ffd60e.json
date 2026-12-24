@@ -5,8 +5,14 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.fixed_token_owners.source_taps"
+  ],
+  "set_cases": [
+    "set.ECL.wanderwine-distracter",
+    "set.ECL.wanderwine-distracter-own"
+  ]
 }

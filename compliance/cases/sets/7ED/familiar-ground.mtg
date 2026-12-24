@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.7ED.familiar-ground";
+case = "Only one creature blocks a lured creature and a creature of the opponent can be blocked by two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Familiar Ground"];
+covers = ["509.1b", "509.1c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3b92c4dc-2605-42f4-a374-c3be4de3279e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $d1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $d2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; }
+}
+
+actions {
+  A cast $lure targeting $att;
+  A attack [$att, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$d1 -> $att, $d2 -> $second];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$d1] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$g1 -> $d1, $g2 -> $d1];
+}

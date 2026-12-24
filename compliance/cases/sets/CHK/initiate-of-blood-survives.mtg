@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CHK.initiate-of-blood-survives";
+case = "Initiate of Blood does not flip when another creature dies or when its target dies on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Initiate of Blood // Goka the Unjust"];
+covers = ["603.7b", "603.7c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5b18d2fd-bc65-49a2-b812-c217f125571d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82657b8b-de2d-46ab-ab56-e2790e326d95" as $sparrow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $pinger ability printed 1 targeting $sparrow;
+  A activate $card ability printed 1 targeting $sparrow;
+  A cast $shock targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $bolt targeting $sparrow;
+}

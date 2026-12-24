@@ -5,8 +5,21 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.MOM.nezumi-freewheeler",
+    "set.MOM.nezumi-freewheeler-back-menace",
+    "set.MOM.nezumi-freewheeler-back-no-block",
+    "set.MOM.nezumi-freewheeler-back-one-blocker",
+    "set.MOM.nezumi-freewheeler-front-menace",
+    "set.MOM.nezumi-freewheeler-front-no-block",
+    "set.MOM.nezumi-freewheeler-front-one-blocker",
+    "set.MOM.nezumi-freewheeler-instant",
+    "set.MOM.nezumi-freewheeler-mana-value"
+  ]
 }

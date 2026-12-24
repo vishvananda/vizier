@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.blossoming-bogbeast";
+case = "Blossoming Bogbeast gains two life and gives only your creatures trample and plus seven after five life was gained earlier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Blossoming Bogbeast"];
+covers = ["508.1m", "118.9", "119.3", "702.19b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "30f3c3be-0fe9-463d-a245-e44701aec7f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $blessing;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $bear];
+  A assign combat_damage from $bear = [$wall: 2, B: 7];
+}

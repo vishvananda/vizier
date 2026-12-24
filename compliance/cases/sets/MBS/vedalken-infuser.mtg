@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBS.vedalken-infuser";
+case = "Vedalken Infuser puts a charge counter on an artifact in the upkeep of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS"];
+covers = ["603.6a", "603.5", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68cce1e6-1043-41b2-abd6-7e27ae0125e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $art;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

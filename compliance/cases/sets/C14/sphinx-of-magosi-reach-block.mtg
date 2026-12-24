@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.sphinx-of-magosi-reach-block";
+case = "A creature with reach can block Sphinx of Magosi";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Sphinx of Magosi"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c9cf20c-51e4-4a87-b9f8-231b6baf5d6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "671db0d7-b103-4c13-9914-a444f2ecf9d6" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

@@ -1,0 +1,14 @@
+legal;
+B.life = 12;
+A.life = 26;
+$card.counter["+1/+1"] = 2;
+$rogue.counter["+1/+1"] = 2;
+$bear.counter["+1/+1"] = 2;
+$memnite.counter["+1/+1"] = absent;
+$card.power = 5;
+$card.toughness = 5;
+$p1.tapped = true;
+$p2.tapped = true;
+$p3.tapped = true;
+battlefield.objects = [$card, $rogue, $bear, $memnite, $p1, $p2, $p3];
+stack.objects = [];

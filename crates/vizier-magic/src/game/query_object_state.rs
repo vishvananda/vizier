@@ -1,0 +1,305 @@
+//! One read per `ObjectStateFact`, from facts that the engine holds.
+//!
+//! `None` is an unknown object, or last known information that does not keep
+//! the fact.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::game::cast_costs::PaidCost;
+use vizier_content_magic::{SubtypeId, TypeList};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::ObjectStateFact;
+
+use super::RulesQuery;
+use crate::game::evaluator::RuntimeQueries;
+use crate::state::characteristics::{
+    recorded_object_state, settled_object_state, turn_object_state,
+};
+use crate::state::{
+    EffectKind, GOAD_REQUIREMENT, LastKnownId, LastKnownState, ObjectReference, RelationEndpoint,
+    RelationKind, RuleQueryEffect, RuleQueryKind, TypedValue, duration_active,
+    static_combat_requirements,
+};
+
+/// Whether an effect or a static ability goads the creature. The work is the
+/// active effects and one pass over the static abilities that match it.
+fn goaded(query: &RulesQuery<'_>, object: ObjectId) -> Option<bool> {
+    let resolved = query.state.active_effects().any(|(_, effect)| {
+        matches!(
+            &effect.kind,
+            EffectKind::Query(RuleQueryEffect {
+                kind: RuleQueryKind::Requirement,
+                query,
+                ..
+            }) if *query == GOAD_REQUIREMENT
+        ) && duration_active(query.state, &effect.duration)
+            && effect.captured.as_slice() == [TypedValue::Object(ObjectReference::Live(object))]
+    });
+    if resolved {
+        return Some(true);
+    }
+    let stated = static_combat_requirements(
+        query.state,
+        query.pack.catalog(),
+        query.characteristic_rules,
+        object,
+    )
+    .ok()?;
+    Some(!stated.goaders.is_empty())
+}
+
+pub(super) fn holds(
+    query: &RulesQuery<'_>,
+    reference: &ObjectReference,
+    fact: ObjectStateFact,
+) -> Option<bool> {
+    let object = query.reference_object(reference)?;
+    match fact {
+        ObjectStateFact::Commander
+        | ObjectStateFact::FaceDown
+        | ObjectStateFact::Suspected
+        | ObjectStateFact::Prepared
+        | ObjectStateFact::Renowned
+        | ObjectStateFact::Monstrous
+        | ObjectStateFact::Saddled
+        | ObjectStateFact::OneTarget => recorded_object_state(query.state, object, fact),
+        // A departed object is no one's Ring-bearer (rule 701.54a).
+        ObjectStateFact::RingBearer => {
+            let ObjectReference::Live(_) = reference else {
+                return None;
+            };
+            recorded_object_state(query.state, object, fact)
+        }
+        // Last known information keeps the attack mark and the time of the
+        // entry, and the damage records follow the object to it.
+        ObjectStateFact::EnteredThisTurn
+        | ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::DealtDamageThisTurn => {
+            turn_object_state(query.state, object, reference, fact)
+        }
+        // Last known information keeps what was attached (rule 603.10a).
+        ObjectStateFact::Enchanted => attached_subtype(query, reference, "Aura"),
+        ObjectStateFact::Equipped => attached_subtype(query, reference, "Equipment"),
+        ObjectStateFact::Blocked
+        | ObjectStateFact::Unblocked
+        | ObjectStateFact::PutIntoGraveyardThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+        | ObjectStateFact::AttackingAlone => {
+            // A departed object keeps no combat role, attachment types or
+            // place in a graveyard.
+            let ObjectReference::Live(object) = reference else {
+                return None;
+            };
+            settled_object_state(
+                query.state,
+                query.pack.catalog(),
+                query.characteristic_rules,
+                *object,
+                fact,
+            )
+            .ok()?
+        }
+        ObjectStateFact::PowerBelowToughness | ObjectStateFact::PowerEqualsToughness => {
+            let (power, toughness) = match reference {
+                ObjectReference::Live(id) => {
+                    let current = query.current_characteristics_shared(*id).ok()?;
+                    (current.power, current.toughness)
+                }
+                ObjectReference::LastKnown(id) => {
+                    let known = query.last_known(*id)?;
+                    (known.characteristics.power, known.characteristics.toughness)
+                }
+            };
+            // An object with no power or toughness has neither relation.
+            Some(power.zip(toughness).is_some_and(|(power, toughness)| {
+                if fact == ObjectStateFact::PowerBelowToughness {
+                    power.get() < toughness.get()
+                } else {
+                    power.get() == toughness.get()
+                }
+            }))
+        }
+        // A departed object is under no one's control and keeps no damage.
+        ObjectStateFact::ControlledSinceTurnBegan => {
+            let ObjectReference::Live(id) = reference else {
+                return None;
+            };
+            Some(query.controller(*id).is_some_and(|controller| {
+                query.continuously_controlled_since_turn_start(*id, controller)
+            }))
+        }
+        ObjectStateFact::Damaged => {
+            if !matches!(reference, ObjectReference::Live(_)) {
+                return None;
+            }
+            Some(matches!(
+                &object.role,
+                crate::state::ObjectRole::Permanent(permanent)
+                    if permanent.damage.marked > crate::state::GameInt::ZERO
+            ))
+        }
+        ObjectStateFact::Suspended => query.object_is_suspended(reference),
+        // Only a permanent on the battlefield is goaded.
+        ObjectStateFact::Goaded => {
+            let ObjectReference::Live(id) = reference else {
+                return None;
+            };
+            goaded(query, *id)
+        }
+        // The spell and its permanent keep the record (rule 702.33d). A card
+        // has none, so it is not kicked.
+        ObjectStateFact::Kicked => Some(crate::game::kicker_record::times_kicked(object) >= 1),
+        ObjectStateFact::KickedTwice => Some(crate::game::kicker_record::times_kicked(object) >= 2),
+        ObjectStateFact::Warped => Some(crate::game::cast_costs::paid(object, PaidCost::Warp)),
+        ObjectStateFact::Bargained => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::Bargain))
+        }
+        ObjectStateFact::SpectaclePaid => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::Spectacle))
+        }
+        ObjectStateFact::TeamworkPaid => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::Teamwork))
+        }
+        ObjectStateFact::SurgePaid => Some(crate::game::cast_costs::paid(object, PaidCost::Surge)),
+        ObjectStateFact::SneakPaid => Some(crate::game::cast_costs::paid(object, PaidCost::Sneak)),
+        ObjectStateFact::EmergePaid => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::Emerge))
+        }
+        ObjectStateFact::MadnessPaid => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::Madness))
+        }
+        ObjectStateFact::ProwlPaid => Some(crate::game::cast_costs::paid(object, PaidCost::Prowl)),
+        ObjectStateFact::WebSlingingPaid => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::WebSlinging))
+        }
+        ObjectStateFact::AlternativeCostPaid => Some(crate::game::cast_costs::paid(
+            object,
+            PaidCost::PrintedAlternative,
+        )),
+        ObjectStateFact::KickedWithFirst => {
+            Some(crate::game::cast_costs::paid(object, PaidCost::FirstKicker))
+        }
+        ObjectStateFact::KickedWithSecond => Some(crate::game::cast_costs::paid(
+            object,
+            PaidCost::SecondKicker,
+        )),
+        // Only a foretold card in exile has this face-down status
+        // (rule 702.143c).
+        ObjectStateFact::Foretold => Some(object.representation.card_like().is_some_and(|card| {
+            card.face.face_down == Some(crate::game::foretell::FORETELL_FACE_DOWN)
+        })),
+        // An object that was no spell was not cast, so it did not escape
+        // (rule 702.138b).
+        ObjectStateFact::Escaped => Some(crate::game::cast_costs::paid(object, PaidCost::Escape)),
+        // A card shows its Adventure in every zone (rule 715.2). The engine
+        // does not keep it on a copy.
+        ObjectStateFact::HasAdventure => {
+            let card = object.representation.card_like()?;
+            if card.copy.is_some() {
+                return None;
+            }
+            Some(card.card_definition().is_some_and(|definition| {
+                crate::game::adventure_layout::spell_face(query.pack, definition).is_some()
+            }))
+        }
+    }
+}
+
+/// Whether an attachment of this subtype is on the object, or was on it as it
+/// last existed. Each attachment is read where it is now, or as it last was.
+/// The work is linear in the relations of the object.
+fn attached_subtype(
+    query: &RulesQuery<'_>,
+    reference: &ObjectReference,
+    subtype: &str,
+) -> Option<bool> {
+    let ObjectReference::LastKnown(id) = reference else {
+        let ObjectReference::Live(object) = reference else {
+            return None;
+        };
+        let fact = if subtype == "Aura" {
+            ObjectStateFact::Enchanted
+        } else {
+            ObjectStateFact::Equipped
+        };
+        return settled_object_state(
+            query.state,
+            query.pack.catalog(),
+            query.characteristic_rules,
+            *object,
+            fact,
+        )
+        .ok()?;
+    };
+    let snapshot = query.last_known(*id)?;
+    let Some(subtype) = query.pack.catalog().registries.subtypes.id_for(subtype) else {
+        return Some(false);
+    };
+    for attachment in last_known_attachments(snapshot) {
+        let (subtypes, _) = attachment_now(query, attachment)?;
+        if subtypes.contains(&subtype) {
+            return Some(true);
+        }
+    }
+    Some(false)
+}
+
+/// The attachments that were on the object as it last existed. The work is
+/// linear in the relations of the object.
+fn last_known_attachments(snapshot: &LastKnownState) -> impl Iterator<Item = ObjectId> + '_ {
+    let host = RelationEndpoint::Object(snapshot.object.id);
+    snapshot.relations.iter().filter_map(move |relation| {
+        if relation.kind == RelationKind::Attachment
+            && relation.to == host
+            && let RelationEndpoint::Object(attachment) = relation.from
+        {
+            Some(attachment)
+        } else {
+            None
+        }
+    })
+}
+
+/// The subtypes and the controller of an attachment, where it is now or as it
+/// last was.
+fn attachment_now(
+    query: &RulesQuery<'_>,
+    attachment: ObjectId,
+) -> Option<(TypeList<SubtypeId>, Option<PlayerId>)> {
+    if query.object(attachment).is_some() {
+        let current = query.current_characteristics_shared(attachment).ok()?;
+        return Some((current.type_line.subtypes.clone(), current.controller));
+    }
+    let gone = query.latest_last_known(attachment)?;
+    let current = &query.last_known(gone)?.characteristics;
+    Some((current.type_line.subtypes.clone(), current.controller))
+}
+
+/// Whether a departed permanent was modified: it had a counter, an Equipment,
+/// or an Aura of its controller (rule 700.9). The work is linear in its
+/// counters and relations.
+pub(super) fn last_known_modified(query: &RulesQuery<'_>, id: LastKnownId) -> Option<bool> {
+    let snapshot = query.last_known(id)?;
+    if snapshot
+        .object
+        .counters
+        .values()
+        .any(|count| count.get() > 0)
+    {
+        return Some(true);
+    }
+    let subtypes = &query.pack.catalog().registries.subtypes;
+    let (equipment, aura) = (subtypes.id_for("Equipment"), subtypes.id_for("Aura"));
+    let controller = snapshot.characteristics.controller;
+    for attachment in last_known_attachments(snapshot) {
+        let (held, attacher) = attachment_now(query, attachment)?;
+        if equipment.is_some_and(|id| held.contains(&id))
+            || (aura.is_some_and(|id| held.contains(&id))
+                && controller.is_some()
+                && attacher == controller)
+        {
+            return Some(true);
+        }
+    }
+    Some(false)
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.port-town";
+case = "Port Town enters untapped when a land card is revealed and two copies make both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Port Town"];
+covers = ["614.1c", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "458d2b12-f578-4392-98d3-c3bc83f316c4" as $card { owner = A; zone = hand; }
+  card oracle "458d2b12-f578-4392-98d3-c3bc83f316c4" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $show { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $s3 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $s4 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+  A cast $s3 choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $s4;
+}

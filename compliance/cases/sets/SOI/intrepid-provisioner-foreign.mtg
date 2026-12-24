@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOI.intrepid-provisioner-foreign";
+case = "The enters trigger cannot target a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Intrepid Provisioner"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7d84873a-c079-4a0f-8878-c62e4bade20a" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $theirs;
+}

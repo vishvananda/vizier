@@ -88,6 +88,7 @@ pub(super) fn cleanup(
         mutations.extend(finish.mutations);
     }
     Ok(InitialPlan {
+        lifelink: Vec::new(),
         mutations,
         mana_activations: Vec::new(),
     })

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOR.sunflare-shaman";
+case = "Sunflare Shaman deals two damage to a player and two to itself for the two Elemental cards in its controller graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Sunflare Shaman"];
+covers = ["602.2b", "107.3c", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0391691f-6708-481a-93a5-6677e6fa2ff3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; zone = graveyard; }
+  card oracle "3912d21e-1ebc-4a81-9dc9-f404248d564a" as $fire { owner = A; zone = graveyard; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = A; zone = graveyard; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $theirs { owner = B; zone = graveyard; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $live { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

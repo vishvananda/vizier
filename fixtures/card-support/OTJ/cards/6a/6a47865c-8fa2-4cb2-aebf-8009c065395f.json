@@ -6,8 +6,13 @@
     "225",
     "360"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.OTJ.rakdos-joins-up"
+  ]
 }

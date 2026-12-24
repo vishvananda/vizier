@@ -5,8 +5,14 @@
   "collector_numbers": [
     "229"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.entry-target-characteristics.land-pump-first-strike"
+  ],
+  "set_cases": [
+    "set.MMQ.power-matrix",
+    "set.MMQ.power-matrix-ground"
+  ]
 }

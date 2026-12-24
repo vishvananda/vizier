@@ -9,53 +9,8 @@ use vizier_rules::{
     QueryKind, Register, ValueType,
 };
 
-use crate::ability_spec::{BasicLandTypeScaledEffect, TargetSpecPredicate, one, spell_effects};
-use crate::{AbilityAst, EffectRecipient, EffectSpec};
-
-pub(super) fn life_gain(per_type: i64) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::BasicLandTypeScaled {
-                recipient: EffectRecipient::AbilityController,
-                effect: BasicLandTypeScaledEffect::LifeGain { per_type },
-            }],
-            None,
-        ),
-        "spell.domain_life_gain",
-        "domain.basic_land_type_life_gain",
-    )
-}
-
-pub(super) fn target_draw() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::BasicLandTypeScaled {
-                recipient: EffectRecipient::Target,
-                effect: BasicLandTypeScaledEffect::DrawCards { per_type: 1 },
-            }],
-            None,
-        ),
-        "spell.domain_target_draw",
-        "domain.basic_land_type_draw",
-    )
-}
-
-pub(super) fn source_power_toughness(
-    power: i64,
-    toughness: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::DistinctLandTypePowerToughness {
-            power,
-            toughness,
-            selector: crate::compiler_count_scaled::source_creature_selector(),
-        }),
-        "static.domain_power_toughness",
-        "domain.basic_land_type_power_toughness",
-    )
-}
+use crate::ability_spec::BasicLandTypeScaledEffect;
+use crate::{EffectRecipient, EffectSpec};
 
 pub(super) fn lower_player_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::BasicLandTypeScaled { recipient, effect } = effect else {

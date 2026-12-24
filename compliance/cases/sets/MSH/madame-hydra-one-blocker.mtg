@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.madame-hydra-one-blocker";
+case = "A Villain spell makes a 2/1 black Villain token with menace, and other spells make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Madame Hydra"];
+covers = ["603.2", "111.4", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d812c8e3-a475-4ad2-a93f-7208ad873676" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $enf { owner = A; zone = hand; }
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $speed { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $enf;
+  A cast $speed targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $created_token_1];
+}

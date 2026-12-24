@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.temporary_grants.targeting_yourself_leaves_the_opponent_able_to_block";
+case = "Ember Gale binds only the creatures of the targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-targeting-yourself-leaves-the-opponent-able-to-block"];
+covers = ["509.1b", "608.2h", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d93633d6-8433-43c8-9224-a25b411bfd96" as $gale { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gale targeting A;
+  checkpoint;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.SOC.curiosity-crafter";
+case = "Each creature token that deals combat damage draws one card, a nontoken creature draws none, and the player keeps more than seven cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Curiosity Crafter"];
+covers = ["402.2", "514.1", "603.2", "510.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0be907b2-54f9-4c8c-b6af-7c0093892e42" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h4 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h5 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h6 { owner = A; zone = hand; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h7 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h8 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  B pass priority;
+  A cast $raise;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $created_token_2, $bear] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

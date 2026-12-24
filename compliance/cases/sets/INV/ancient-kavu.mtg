@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.INV.ancient-kavu";
+case = "Ancient Kavu as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Ancient Kavu"];
+covers = ["613.1e", "105.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 }; mana B = {};
+  card oracle "598a7347-b772-4839-a02f-b930076c1354" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "598a7347-b772-4839-a02f-b930076c1354" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

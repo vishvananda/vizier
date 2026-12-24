@@ -448,3 +448,40 @@ fn opaque_cost_domain_refuses_reveal_move_and_retirement() {
     }
     assert!(root.validate_cost_query_regions().is_ok());
 }
+
+#[test]
+fn mask_payment_checks_each_printed_type_before_turning_the_spell_face_down() {
+    use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
+    let pack = supported_playtest_pack();
+    let artifact = pack
+        .catalog()
+        .registries
+        .card_types
+        .id_for("Artifact")
+        .unwrap();
+    let restrictions = Restriction::cast_card_type_or_non_spell_costs(artifact)
+        .map(|definition| crate::state::ManaRestrictionId::from_definition(definition).unwrap());
+    let rule = crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS;
+    let mut profile = crate::SemanticOpaqueFaceDown {
+        rule,
+        cast_method: Some(rule),
+        mask_payment: Some(vec![crate::state::FaceDownCastMana {
+            kind: ManaKind::Colorless,
+            amount: 3_i64.into(),
+            restrictions: restrictions.to_vec(),
+            snow: false,
+        }]),
+    };
+    let alloy = pack
+        .id_for_oracle("efb0394c-2a45-4dd8-bca3-08704056fa31")
+        .unwrap();
+    let farfinder = pack
+        .id_for_oracle("7d306de8-a93b-429b-9436-0501be97dc8d")
+        .unwrap();
+    assert!(profile.permits_card(&pack, alloy));
+    assert!(!profile.permits_card(&pack, farfinder));
+    profile.mask_payment.as_mut().unwrap()[0]
+        .restrictions
+        .clear();
+    assert!(profile.permits_card(&pack, farfinder));
+}

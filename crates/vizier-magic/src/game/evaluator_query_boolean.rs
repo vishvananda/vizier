@@ -12,6 +12,9 @@ pub(super) fn evaluate(
     registers: &mut RegisterFile,
 ) -> Result<bool, EvaluationError> {
     let matched = match (kind, inputs) {
+        (QueryKind::AbilityActionUntaken, [ability]) => {
+            queries.ability_action_untaken(super::ability_value(registers, ability.index)?)
+        }
         (QueryKind::DepartedObjectHadCounters, [object]) => {
             queries.departed_object_had_counters(object_value(registers, object.index)?)
         }

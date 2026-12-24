@@ -53,6 +53,9 @@ impl CanonicalEncode for super::ProgramEvaluation {
                 }
             }
         }
+        if self.awaits_discard_placement {
+            hash.bytes(b"held-discard-placement-v1");
+        }
         hash.value(&self.continuation);
         hash_len(hash, self.requests.len());
         for request in &self.requests {
@@ -120,6 +123,10 @@ impl CanonicalEncode for super::EvaluationRequest {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
                 hash.value(request);
             }
+            Self::PlayersObjectSelection(request) => {
+                hash.bytes(b"resolution-players-object-selection-v1");
+                hash.value(request);
+            }
             Self::Vote(request) => {
                 hash.bytes(b"public-vote-v1");
                 hash.value(request.as_ref());
@@ -128,9 +135,15 @@ impl CanonicalEncode for super::EvaluationRequest {
                 hash.tag(23);
                 hash.value(request);
             }
-            Self::LearnLesson(player) => {
+            Self::OutsideCard(request) => {
                 hash.tag(25);
-                hash.u32(player.0);
+                hash.u32(request.player.0);
+                hash.u64(request.candidates.len() as u64);
+                for component in &request.candidates {
+                    hash.value(component);
+                }
+                hash.bool(request.reveal);
+                hash.bool(request.top_of_library);
             }
             Self::Clash(request) => {
                 hash.tag(15);
@@ -161,12 +174,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                     hash.bool(*answer);
                 }
             }
-            Self::Waterbend(request) => {
-                hash.tag(17);
-                hash.u32(request.player.0);
-                hash.u32(request.cost);
-                hash.u32(u32::from(request.discard_count));
-            }
+            Self::ManaPayment(request) => hash_mana_payment(hash, request),
             Self::EntryDevour(request) => {
                 hash.tag(28);
                 hash.value(request);
@@ -375,22 +383,32 @@ impl CanonicalEncode for super::EvaluationRequest {
     }
 }
 
+impl CanonicalEncode for super::ChosenSourceFilter {
+    fn encode_canonical(&self, hash: &mut CanonicalHasher) {
+        match self {
+            Self::Any => hash.tag(0),
+            Self::Color(mask) => {
+                hash.tag(1);
+                hash.tag(*mask);
+            }
+            Self::PermanentTypes(mask) => {
+                hash.tag(2);
+                hash.tag(*mask);
+            }
+        }
+    }
+}
+
 impl CanonicalEncode for super::SourceChoiceInstruction {
     fn encode_canonical(&self, hash: &mut CanonicalHasher) {
         match self {
             Self::Prevention(filter) => {
                 hash.tag(1);
-                match filter {
-                    super::ChosenSourceFilter::Any => hash.tag(0),
-                    super::ChosenSourceFilter::Color(mask) => {
-                        hash.tag(1);
-                        hash.tag(*mask);
-                    }
-                    super::ChosenSourceFilter::PermanentTypes(mask) => {
-                        hash.tag(2);
-                        hash.tag(*mask);
-                    }
-                }
+                hash.value(filter);
+            }
+            Self::Bind(filter) => {
+                hash.tag(7);
+                hash.value(filter);
             }
             Self::HalfPrevention => hash.tag(6),
             Self::Redirection(target) => {
@@ -542,8 +560,35 @@ impl CanonicalEncode for EvaluationValue {
                     hash.value(&recipient.target);
                     hash.i64(recipient.amount);
                     hash.i64(recipient.bound);
+                    hash.i64(recipient.excess);
                 }
             }
+        }
+    }
+}
+
+fn hash_mana_requirements(hash: &mut CanonicalHasher, requirements: &[super::ManaRequirement]) {
+    hash_len(hash, requirements.len());
+    for requirement in requirements {
+        super::hash_entity::hash_mana_requirement(hash, *requirement);
+    }
+}
+
+fn hash_mana_payment(hash: &mut CanonicalHasher, request: &super::ManaPaymentInstruction) {
+    match request.settlement {
+        // A waterbend cost is one generic amount; its encoding predates the
+        // other costs.
+        super::ManaPaymentSettlement::WaterbendOrDiscard(discard_count) => {
+            hash.tag(17);
+            hash.u32(request.player.0);
+            hash.u32(request.generic_amount());
+            hash.u32(u32::from(discard_count));
+        }
+        super::ManaPaymentSettlement::Answer(register) => {
+            hash.bytes(b"resolution-mana-payment-v1");
+            hash.u32(request.player.0);
+            hash_mana_requirements(hash, &request.cost);
+            hash.u32(u32::from(register));
         }
     }
 }
@@ -575,6 +620,10 @@ fn hash_program_duration(hash: &mut CanonicalHasher, value: &DurationKind) {
             });
         }
         DurationKind::Permanent => hash.tag(7),
+        DurationKind::DuringNextTurn { capture } => {
+            hash.tag(9);
+            hash.u32(u32::from(*capture));
+        }
     }
 }
 
@@ -628,6 +677,22 @@ impl CanonicalEncode for EvaluatedProposal {
                 for movement in moves {
                     hash.value(movement);
                 }
+            }
+            Self::LifeChange { player, amount } => {
+                hash.tag(8);
+                hash.u32(player.0);
+                hash.i64(*amount);
+            }
+            Self::CreateToken(creation) => {
+                hash.tag(9);
+                hash.u32(creation.definition.index());
+                hash.bool(creation.creation_x.is_some());
+                if let Some(x) = creation.creation_x {
+                    hash.i64(x);
+                }
+                hash.u32(creation.controller.0);
+                hash.u32(u32::from(creation.count));
+                hash.bool(creation.tapped);
             }
         }
     }
@@ -777,6 +842,17 @@ impl CanonicalEncode for super::DrawCastInstruction {
             hash.tag(1);
             hash.value(&copy.target);
             hash.value(&copy.convert_source);
+        } else if let Some(offer) = self.offer {
+            hash.tag(4);
+            hash.i64(offer.terms.code());
+            hash.u32(u32::from(offer.card_types));
+            match offer.maximum_mana_value {
+                Some(maximum) => {
+                    hash.tag(1);
+                    hash.i64(maximum);
+                }
+                None => hash.tag(0),
+            }
         } else {
             hash.tag(0);
         }

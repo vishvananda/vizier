@@ -5,8 +5,15 @@
   "collector_numbers": [
     "225"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.WAR.tyrant-s-scorn",
+    "set.WAR.tyrant-s-scorn-four",
+    "set.WAR.tyrant-s-scorn-three"
+  ]
 }

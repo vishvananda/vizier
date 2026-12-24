@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.AVR.rotcrown-ghoul";
+case = "Each dying Rotcrown Ghoul makes its targeted player mill exactly five cards, the opponent for one and its controller for the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Rotcrown Ghoul"];
+covers = ["603.6c", "603.3d", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = { red: 2 };
+  card oracle "e9a420d4-a834-4a14-b874-1db96624d8ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e9a420d4-a834-4a14-b874-1db96624d8ef" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt2 targeting $second hold;
+  B pass priority;
+  A pass priority;
+  A choose for $second choice 0 = A;
+  A pass priority;
+  B pass priority;
+}

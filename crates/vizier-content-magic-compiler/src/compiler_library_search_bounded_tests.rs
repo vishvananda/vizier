@@ -1,6 +1,5 @@
 use crate::{
-    AbilityAst, ReminderPolicy, RulesTextRenderer, TargetSpecPredicate, compile_oracle_fixture,
-    default_ruleset,
+    ReminderPolicy, RulesTextRenderer, TargetSpecPredicate, compile_oracle_fixture, default_ruleset,
 };
 
 fn source(subject: &str, limit: u32, cost: &str) -> String {
@@ -14,9 +13,8 @@ fn source(subject: &str, limit: u32, cost: &str) -> String {
 
 #[test]
 fn printed_unbounded_subtype_recruitment_keeps_permanent_card_type_gate() {
-    use crate::ability_spec::{LibrarySelection, SelectedLibraryEffect};
     use vizier_content_magic::RegionCardType;
-    use vizier_content_magic::bound_library_search::SubtypeFilter;
+    use vizier_rules::{ActionKind, Operation, SelectorKind};
 
     let base = default_ruleset().unwrap();
     for (name, id, mana_cost, type_line, article, subtype) in [
@@ -49,50 +47,67 @@ fn printed_unbounded_subtype_recruitment_keeps_permanent_card_type_gate() {
         let [ability] = compiled.abilities.as_slice() else {
             panic!("{name}: expected one ability");
         };
-        let AbilityAst::ActivatedEffects {
-            activation,
-            effects,
-            ..
-        } = &ability.ast
-        else {
-            panic!("{name}: expected an activation");
-        };
-        assert!(activation.taps_source);
+        assert!(ability.spec.activation.as_ref().unwrap().taps_source);
         let [
-            crate::EffectSpec::SelectedLibraryEffects {
-                selection:
-                    LibrarySelection::Instruction {
-                        filter,
-                        count: None,
-                    },
-                steps,
+            Operation::ResolveRegion {
+                out: library,
+                kind: vizier_rules::RegionKind::Library,
                 ..
             },
-        ] = effects.as_slice()
+            Operation::ConstInt { out: mask, value },
+            Operation::Select {
+                out: cards,
+                selector: SelectorKind::ObjectsInRegionByCardType,
+                inputs: types,
+                ..
+            },
+            Operation::ConstSubtype {
+                out: kind,
+                value: name,
+            },
+            Operation::Select {
+                out: candidates,
+                selector: SelectorKind::ObjectsInSetWithSubtype,
+                inputs: subtypes,
+                ..
+            },
+            Operation::ConstInt {
+                out: count,
+                value: 1,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::BindLibrarySelection,
+                inputs,
+                item_bound: 1,
+                ..
+            },
+            Operation::LoadCapture {
+                out: chosen,
+                capture_tag: vizier_rules::SELECTED_OBJECTS_CAPTURE,
+            },
+            Operation::Simultaneous { operations, .. },
+            Operation::ApplyAction {
+                kind: ActionKind::ShuffleLibrary,
+                ..
+            },
+            Operation::Return,
+        ] = ability.program.operations.as_slice()
         else {
-            panic!("{name}: expected a typed library selection");
+            panic!("expected a typed library selection followed by a move and shuffle");
         };
-        assert_eq!(filter.card_types, RegionCardType::PERMANENT_MASK);
-        assert!(!filter.exclude_card_types);
-        assert_eq!(filter.maximum, 1);
-        assert_eq!(filter.mana_value, None);
-        assert_eq!(
-            filter.subtypes,
-            Some(SubtypeFilter::AnyOf(vec![subtype.to_owned()]))
-        );
-        assert!(matches!(
-            steps.as_slice(),
-            [
-                SelectedLibraryEffect::Move {
-                    destination:
-                        vizier_content_magic::bound_library_move::Destination::Battlefield {
-                            tapped: false,
-                        },
-                    ..
-                },
-                SelectedLibraryEffect::Shuffle { .. }
-            ]
-        ));
+        assert_eq!(*value, i64::from(RegionCardType::PERMANENT_MASK));
+        assert_eq!(types, &[*library, *mask]);
+        assert_eq!(name, subtype);
+        assert_eq!(subtypes, &[*cards, *kind]);
+        let player = ability.program.parameters[0];
+        assert_eq!(inputs, &[player, *candidates, *count]);
+        assert!(matches!(operations.as_slice(), [
+            Operation::ResolveRegion { out, kind: vizier_rules::RegionKind::Battlefield, .. },
+            Operation::ForEach { collection, operations: body, maximum: 1, .. },
+        ] if collection == chosen && matches!(body.as_slice(), [
+            Operation::AsTarget { out: target, .. },
+            Operation::ProposeEvent { kind: vizier_rules::ProposalKind::ZoneMove, inputs },
+        ] if inputs == &[*target, *out, player])));
 
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
@@ -115,16 +130,14 @@ pub(crate) fn bounded_recruitment_compiles_renders_and_roundtrips() {
     ] {
         let source = source(subject, limit, cost);
         let compiled = compile_oracle_fixture(&source, &base).unwrap();
-        let AbilityAst::ActivatedEffects {
-            activation,
-            effects,
-            ..
-        } = &compiled.abilities[0].ast
-        else {
-            panic!("recruitment activation");
-        };
+        let ability = &compiled.abilities[0];
+        let activation = ability
+            .spec
+            .activation
+            .as_ref()
+            .expect("recruitment activation");
         assert!(activation.taps_source);
-        let choice = activation.resolution_object_choice.as_ref().unwrap();
+        let choice = ability.spec.resolution_object_choice.as_ref().unwrap();
         assert!(matches!(&choice.predicate,
             TargetSpecPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue {
                 zone: crate::AbilityZone::Library, card_types, required_subtypes, maximum_mana_value,
@@ -136,13 +149,7 @@ pub(crate) fn bounded_recruitment_compiles_renders_and_roundtrips() {
             (choice.minimum, choice.maximum, choice.reveal),
             (0, 1, true)
         );
-        assert!(matches!(
-            effects.as_slice(),
-            [
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet { .. }),
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::ShuffleRegion { .. })
-            ]
-        ));
+        assert_checked_move_and_shuffle(&ability.program);
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();
@@ -220,13 +227,7 @@ pub(crate) fn bounded_search_compiles_shared_moves_and_roundtrips_without_source
             (choice.minimum, choice.maximum, choice.reveal),
             (0, 1, true)
         );
-        assert!(matches!(
-            &ability.spec.effects[..],
-            [
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet { .. }),
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::ShuffleRegion { .. }),
-            ]
-        ));
+        assert_checked_move_and_shuffle(&ability.program);
         let actions: Vec<_> = ability
             .program
             .operations
@@ -284,4 +285,54 @@ pub(crate) fn bounded_search_compiles_shared_moves_and_roundtrips_without_source
         assert!(report.is_complete(), "{:?}", report.errors);
         assert_eq!(report.plain_text(&catalog).unwrap(), text);
     }
+}
+
+fn assert_checked_move_and_shuffle(program: &vizier_rules::Program) {
+    use vizier_rules::{ActionKind, Operation, ProposalKind, QueryKind, RegionKind};
+    let [player, chosen] = program.parameters.as_slice() else {
+        panic!("expected the searcher and chosen set");
+    };
+    let [
+        Operation::ResolveRegion {
+            out: library,
+            kind: RegionKind::Library,
+            owner: Some(owner),
+        },
+        Operation::ResolveRegion {
+            out: destination,
+            kind: RegionKind::Battlefield,
+            owner: None,
+        },
+        Operation::Simultaneous { operations, .. },
+        Operation::ApplyAction {
+            kind: ActionKind::ShuffleLibrary,
+            inputs,
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("expected a library move followed by a shuffle");
+    };
+    assert_eq!(owner, player);
+    assert_eq!(inputs, &[*player]);
+    let [
+        Operation::ForEach {
+            collection,
+            item,
+            operations,
+            ..
+        },
+    ] = operations.as_slice()
+    else {
+        panic!("expected a move of the chosen set");
+    };
+    assert_eq!(chosen, collection);
+    assert!(matches!(operations.as_slice(), [
+        Operation::Query { out, kind: QueryKind::ObjectInRegion, inputs, .. },
+        Operation::If { condition, then_operations, else_operations },
+    ] if inputs == &[*item, *library] && condition == out && else_operations.is_empty() && matches!(then_operations.as_slice(), [
+        Operation::AsTarget { out: target, input },
+        Operation::ProposeEvent { kind: ProposalKind::ZoneMove, inputs },
+    ] if input == item && inputs == &[*target, *destination, *player])));
 }

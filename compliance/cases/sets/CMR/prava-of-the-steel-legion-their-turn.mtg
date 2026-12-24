@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.prava-of-the-steel-legion-their-turn";
+case = "On the turn of the opponent the token of Prava's controller stays 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Prava of the Steel Legion"];
+covers = ["111.3", "613.4c", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4daa7b7d-e410-4bcf-b3e2-2751774bef47" as $prava { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nontoken { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $prava ability printed 2;
+}

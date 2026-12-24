@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONS.wirewood-pride";
+case = "Wirewood Pride counts the Elves of both players on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Wirewood Pride"];
+covers = ["205.3m", "608.2h", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "ff19f10c-777c-4688-b1ab-99e53afaf629" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $e2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $e3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $gy { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

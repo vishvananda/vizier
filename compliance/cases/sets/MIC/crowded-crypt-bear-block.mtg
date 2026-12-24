@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MIC.crowded-crypt-bear-block";
+case = "A creature without decayed can block where Crowded Crypt's Zombie cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Crowded Crypt"];
+covers = ["702.147a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, black: 2 };
+  mana B = {};
+  card oracle "25712827-626a-484d-bc52-f3bd6087857f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"corpse": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$guard -> $attacker];
+}

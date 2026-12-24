@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.palani-s-hatcher-opponent-own";
+case = "A Dinosaur of the player who also controls Palani's Hatcher attacks the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Palani's Hatcher"];
+covers = ["702.10b", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "ce6b6869-e4d7-4156-b66d-57fc224e4b20" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $raptor;
+  B attack [$raptor] at A;
+}

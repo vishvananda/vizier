@@ -47,15 +47,21 @@ pub(super) fn devotion(
     player: PlayerId,
     color: i64,
 ) -> Result<i64, EngineFault> {
-    let kind = match color {
-        1 => ManaKind::White,
-        2 => ManaKind::Blue,
-        4 => ManaKind::Black,
-        8 => ManaKind::Red,
-        16 => ManaKind::Green,
-        _ => return Err(EngineFault::ProgramEvaluation),
-    };
-    aggregate(query, player, |id| {
+    // One bit for each color of the devotion (rule 700.5). A symbol of two of
+    // the colors counts once.
+    let kinds = [
+        (1, ManaKind::White),
+        (2, ManaKind::Blue),
+        (4, ManaKind::Black),
+        (8, ManaKind::Red),
+        (16, ManaKind::Green),
+    ];
+    if !(1..32).contains(&color) {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    // A static ability can change types or colors on this count, so it asks
+    // for controllers alone and derives no type or color (rule 700.5a).
+    aggregate_controlled(query, player, |id| {
         let cost = query.object_reference_mana_cost(&ObjectReference::Live(id));
         let Some(cost) = cost else {
             return Ok(0);
@@ -68,10 +74,48 @@ pub(super) fn devotion(
         i64::try_from(
             cost.symbols
                 .iter()
-                .filter(|symbol| vizier_content_magic::mana_symbol_count::has_color(symbol, kind))
+                .filter(|symbol| {
+                    kinds.iter().any(|(bit, kind)| {
+                        color & bit != 0
+                            && vizier_content_magic::mana_symbol_count::has_color(symbol, *kind)
+                    })
+                })
                 .count(),
         )
         .map_err(|_| EngineFault::ProgramEvaluation)
+    })
+}
+
+/// [`aggregate`] over controllers that layer 2 alone decides.
+fn aggregate_controlled(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    mut value: impl FnMut(vizier_core::ObjectId) -> Result<i64, EngineFault>,
+) -> Result<i64, EngineFault> {
+    query_aggregate::integer(
+        query.objects_in(query.location(ZoneKind::Battlefield, None)),
+        None,
+        Reduction::Sum,
+        |id| {
+            let Some(ObjectRole::Permanent(permanent)) =
+                query.object(*id).map(|object| &object.role)
+            else {
+                return Ok(None);
+            };
+            if permanent.phased_out
+                || query
+                    .current_controller(*id)
+                    .map_err(|_| EngineFault::Characteristics)?
+                    != Some(player)
+            {
+                return Ok(None);
+            }
+            value(*id).map(Some)
+        },
+    )
+    .map_err(|error| match error {
+        Error::Query(error) => error,
+        Error::CollectionBound | Error::Overflow => EngineFault::ProgramEvaluation,
     })
 }
 
@@ -179,6 +223,7 @@ pub(crate) mod tests {
                 copiable: values,
                 copied_from: ObjectReference::Live(from),
                 established_at: Timestamp(1),
+                beneath: Vec::new(),
             }));
         };
         set_copy(&mut engine, copy, black_values.clone(), source);

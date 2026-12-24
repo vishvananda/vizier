@@ -21,6 +21,8 @@ mod conspire;
 mod emerge;
 #[path = "semantic_escape_selection.rs"]
 mod escape;
+#[path = "semantic_kicker_selection.rs"]
+mod kicker;
 #[path = "semantic_meld_selection.rs"]
 mod meld;
 #[path = "semantic_squad_selection.rs"]
@@ -86,9 +88,13 @@ use crate::state::{
     LockedCost, ObjectReference, StackAbilityState, StackChoices, VisibilityPolicy, VisibilityScope,
 };
 use vizier_content_magic::AbilityDefinition;
+use vizier_core::PlayerId;
 
+/// `viewer` is the recipient of the export. `None` asks what every player can
+/// name.
 pub(super) fn public_activation_selection(
     engine: &MagicEngine,
+    viewer: Option<PlayerId>,
     ability: &StackAbilityState,
 ) -> bool {
     if ability.kind != crate::state::StackAbilityKind::Activated {
@@ -123,6 +129,7 @@ pub(super) fn public_activation_selection(
         return original.ordered_objects.is_empty()
             || public_cost_selection(
                 engine,
+                viewer,
                 definition,
                 &original,
                 ability.activation_cost.as_ref(),
@@ -131,6 +138,7 @@ pub(super) fn public_activation_selection(
     ability.activation_cost.is_some()
         && public_cost_selection(
             engine,
+            viewer,
             definition,
             &ability.choices,
             ability.activation_cost.as_ref(),
@@ -157,6 +165,7 @@ fn public_exile_play_selection(engine: &MagicEngine, ability: &StackAbilityState
 
 pub(super) fn public_spell_selection(
     engine: &MagicEngine,
+    viewer: Option<PlayerId>,
     object: &crate::state::ObjectState,
     choices: &StackChoices,
 ) -> bool {
@@ -179,7 +188,7 @@ pub(super) fn public_spell_selection(
     {
         return original.ordered_objects.is_empty()
             || engine.spell_ability(object.id).is_some_and(|definition| {
-                public_cost_selection(engine, definition, &original, Some(&spell.cost))
+                public_cost_selection(engine, viewer, definition, &original, Some(&spell.cost))
             });
     }
     if let crate::state::ObjectRole::Spell(spell) = &object.role
@@ -188,7 +197,7 @@ pub(super) fn public_spell_selection(
     {
         return original.ordered_objects.is_empty()
             || engine.spell_ability(object.id).is_some_and(|definition| {
-                public_cost_selection(engine, definition, &original, Some(&spell.cost))
+                public_cost_selection(engine, viewer, definition, &original, Some(&spell.cost))
             });
     }
     if public_object_selection(engine, object.id)
@@ -197,6 +206,7 @@ pub(super) fn public_spell_selection(
         || casualty::public_selection(engine, object, choices)
         || conspire::public_selection(engine, object, choices)
         || emerge::public_selection(engine, object, choices)
+        || kicker::public_selection(engine, object, choices)
         || web_slinging::public_selection(engine, object, choices)
     {
         return true;
@@ -206,7 +216,9 @@ pub(super) fn public_spell_selection(
         || escape::public_selection(engine, object, choices)
         || super::super::sneak_recipient::public_selection(engine, object, choices)
         || public_evoke_selection(engine, object, choices)
+        || public_alternative_selection(engine, viewer, object, choices)
         || crate::game::blitz_recipient::public_selection(engine, object, choices)
+        || public_added_cost_selection(engine, object, choices)
     {
         return true;
     }
@@ -229,7 +241,7 @@ pub(super) fn public_spell_selection(
                 | crate::state::ObjectRole::InherentAbility(_)
                 | crate::state::ObjectRole::Emblem { .. } => None,
             };
-            public_cost_selection(engine, definition, choices, cost)
+            public_cost_selection(engine, viewer, definition, choices, cost)
                 || crate::game::destruction_life_payment::valid_payment_choices(engine, object.id, choices)
                 || matches!(&object.role, crate::state::ObjectRole::Spell(spell)
                     if crate::game::amass::public_spell_selection(engine, definition, choices, spell.controller))
@@ -265,8 +277,90 @@ fn public_evoke_selection(
         && engine.public_hand_exile_cost_snapshot(*id)
 }
 
+/// The objects that paid a printed alternative cost (CR 118.9). A permanent
+/// spell has no spell ability, so the list comes from the card's alternative.
+fn public_alternative_selection(
+    engine: &MagicEngine,
+    viewer: Option<PlayerId>,
+    object: &crate::state::ObjectState,
+    choices: &StackChoices,
+) -> bool {
+    let crate::state::ObjectRole::Spell(spell) = &object.role else {
+        return false;
+    };
+    if spell.choices != *choices {
+        return false;
+    }
+    let Some(card) = object.representation.card_like() else {
+        return false;
+    };
+    let printed = engine
+        .pack
+        .spell_ability_definition_for_face(card.face.face);
+    let (mut definition, parts) = if spell.choices.surged.is_paid() {
+        let Some(alternative) = card
+            .card_definition()
+            .and_then(|definition| crate::game::surge::ability_of(&engine.pack, definition))
+        else {
+            return false;
+        };
+        (alternative.clone(), alternative.additional_costs.as_slice())
+    } else {
+        let parts =
+            crate::game::flashback::paid_parts(&engine.pack, spell.cast_via, card.face.face);
+        let Some(printed) = printed.filter(|_| !parts.is_empty()) else {
+            return false;
+        };
+        (printed.clone(), parts)
+    };
+    definition.additional_costs = printed
+        .map(|printed| printed.additional_costs.clone())
+        .unwrap_or_default();
+    definition.additional_costs.extend_from_slice(parts);
+    public_cost_selection(engine, viewer, &definition, choices, Some(&spell.cost))
+}
+
+/// The buyback components of the face that owns this spell ability
+/// (rule 702.27a).
+fn buyback_costs<'a>(
+    engine: &'a MagicEngine,
+    definition: &AbilityDefinition,
+) -> &'a [vizier_content_magic::AdditionalCostDefinition] {
+    let face = match definition.owner {
+        vizier_content_magic::AbilityOwner::Face(face) => engine.pack.catalog().face(face),
+        vizier_content_magic::AbilityOwner::Token(_) => None,
+    };
+    face.and_then(|face| face.buyback.as_ref())
+        .map_or(&[], |buyback| buyback.additional_costs.as_slice())
+}
+
+/// A permanent spell without a spell ability has only the costs that a
+/// permission or a rule added to its cast. Each chosen object is then a paid
+/// cost object, and a public one can be named (rule 601.2h).
+fn public_added_cost_selection(
+    engine: &MagicEngine,
+    object: &crate::state::ObjectState,
+    choices: &StackChoices,
+) -> bool {
+    let crate::state::ObjectRole::Spell(spell) = &object.role else {
+        return false;
+    };
+    let selected = &choices.ordered_objects;
+    engine.spell_ability(object.id).is_none()
+        && spell.choices == *choices
+        && !selected.is_empty()
+        && selected.len() <= crate::MAX_ENUMERATED_OBJECT_POSITIONS
+        && spell.cost.additional_object_cost_group_count(
+            vizier_content_magic::ActivationSourceDisposition::None,
+        ) == Some(selected.len())
+        && selected.iter().enumerate().all(|(index, reference)| {
+            !selected[..index].contains(reference) && public_cost_object(engine, reference)
+        })
+}
+
 fn public_cost_selection(
     engine: &MagicEngine,
+    viewer: Option<PlayerId>,
     definition: &AbilityDefinition,
     choices: &StackChoices,
     cost: Option<&LockedCost>,
@@ -280,12 +374,26 @@ fn public_cost_selection(
     {
         additional_costs.extend_from_slice(&cost.additional_costs);
     }
+    if let Some(cost) = definition
+        .mode_choice
+        .as_ref()
+        .and_then(|choice| crate::game::casting_branch::selected_mode_cost(choice, choices))
+    {
+        additional_costs.extend_from_slice(&cost.additional_costs);
+    }
     if let Some(choice) = &definition.mode_choice {
         crate::game::escalate::append_costs(choice, choices, &mut additional_costs);
+    }
+    if choices.buyback_paid {
+        additional_costs.extend_from_slice(buyback_costs(engine, definition));
     }
     if crate::game::splice::append_additional_costs(engine, choices, &mut additional_costs)
         .is_none()
     {
+        return false;
+    }
+    // The payment took the announced number of a counted cost.
+    if crate::game::additional_cost::counted::expand(&mut additional_costs, choices).is_none() {
         return false;
     }
     let printed = crate::game::additional_cost::additional_cost_object_choice_count(
@@ -334,11 +442,20 @@ fn public_cost_selection(
         additional_costs.as_slice(),
         [vizier_content_magic::AdditionalCostDefinition::Behold { .. }]
     );
+    // A revealed card stays in its hand. Every player saw it, and a root that
+    // a recipient graph rebuilt knows that of its viewer alone (rule 701.20a).
+    let reveals = matches!(
+        additional_costs.as_slice(),
+        [vizier_content_magic::AdditionalCostDefinition::RevealCardsFromHand { .. }]
+    );
     // Each occurrence pays one counter, so a public permanent may occur more
     // than once. The exact announced count remains checked above.
     let repeated_counters = matches!(
         additional_costs.as_slice(),
-        [vizier_content_magic::AdditionalCostDefinition::RemoveCounters { .. }]
+        [
+            vizier_content_magic::AdditionalCostDefinition::RemoveCounters { .. }
+                | vizier_content_magic::AdditionalCostDefinition::RemoveCountersExact { .. }
+        ]
     );
     let implicit_attachment = matches!(
         additional_costs.as_slice(),
@@ -353,7 +470,8 @@ fn public_cost_selection(
                 || repeated_counters
                 || (behold && index > 0 && !selected[1..index].contains(reference)))
                 && (public_cost_object(engine, reference)
-                    || (behold && index == 0 && behold::public_revealed_witness(engine, reference)))
+                    || ((reveals || behold && index == 0)
+                        && behold::public_revealed_witness(engine, viewer, reference)))
         })
 }
 
@@ -378,6 +496,7 @@ fn public_cost_object(engine: &MagicEngine, reference: &ObjectReference) -> bool
                 .last_known(id)
                 .is_some_and(|snapshot| snapshot.visibility == VisibilityScope::Public)
                 || engine.public_discard_cost_snapshot(id)
+                || engine.public_printed_hand_cost_snapshot(id)
         }
         ObjectReference::Live(id) => query.object(id).is_some_and(|object| {
             object.location.container.is_none()

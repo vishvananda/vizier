@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.SOC.hall-of-oracles";
+case = "Five copies each pay one and give one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hall of Oracles"];
+covers = ["106.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bb896ba-e15e-43a9-9120-e674d7ba003c" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb896ba-e15e-43a9-9120-e674d7ba003c" as $h2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb896ba-e15e-43a9-9120-e674d7ba003c" as $h3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb896ba-e15e-43a9-9120-e674d7ba003c" as $h4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb896ba-e15e-43a9-9120-e674d7ba003c" as $h5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $chap { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A activate $h1 ability printed 2 producing white;
+  A payment activate $w1;
+  A payment commit;
+  A cast $chap;
+  A activate $h2 ability printed 2 producing blue;
+  A payment activate $w2;
+  A payment commit;
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A activate $h3 ability printed 2 producing black;
+  A payment activate $w3;
+  A payment commit;
+  A cast $crime targeting B;
+  A activate $h4 ability printed 2 producing red;
+  A payment activate $w4;
+  A payment commit;
+  A cast $shock targeting B;
+  A activate $h5 ability printed 2 producing green;
+  A payment activate $w5;
+  A payment commit;
+  A cast $sprout;
+}

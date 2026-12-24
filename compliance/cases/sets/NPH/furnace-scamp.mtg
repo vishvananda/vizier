@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NPH.furnace-scamp";
+case = "Furnace Scamp deals combat damage to a player and is sacrificed to deal three damage to that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Furnace Scamp"];
+covers = ["603.2", "608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0868a52-5b19-4429-acf1-399f3ae8308c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = $card;
+}

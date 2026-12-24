@@ -5,8 +5,15 @@
   "collector_numbers": [
     "138"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.sequences.hand_size_before_draw"
+  ],
+  "set_cases": [
+    "set.OGW.nissa-voice-of-zendikar",
+    "set.OGW.nissa-voice-of-zendikar-counters",
+    "set.OGW.nissa-voice-of-zendikar-ultimate"
+  ]
 }

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CSP.diamond-faerie";
+case = "Diamond Faerie pumps only the snow creatures of its controller and flies into a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Diamond Faerie"];
+covers = ["107.4h", "611.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7a25ccf3-0fe1-447c-bdf4-57ec31b19a0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

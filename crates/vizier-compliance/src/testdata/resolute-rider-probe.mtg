@@ -10,7 +10,14 @@ covers = ["602.2b", "608.2c", "611.2a", "510.1a", "702.12a", "702.15a"];
 state {
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { white: 5, colorless: 1, black: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Resolute Rider" as $rider {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BNG.fated-infatuation";
+case = "On its controller turn it copies the controlled creature and scries two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Fated Infatuation"];
+covers = ["707.2", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "ae771e78-1d29-4b8c-8511-9da196a78dcf" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $low;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mid;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting $drake;
+  A choose for $card choice 0 = ordered [$mid];
+}

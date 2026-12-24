@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.EVE.hag-hedge-mage-forests";
+case = "With two Forests and one Swamp Hag Hedge-Mage puts a card from the graveyard on top of the library, where it is the next card drawn, and nobody discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Hag Hedge-Mage"];
+covers = ["603.4", "603.3d", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "364e8bd6-52e5-4397-8d2a-10c4706e5a45" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+      card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+      card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+    }
+  zone B.library bottom_to_top {
+      card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1;
+      card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2;
+    }
+}
+
+actions {
+  A cast $card hold;
+  A payment activate $l1; A payment activate $l2; A payment activate $l3; A payment commit;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $dead;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $reach;
+}

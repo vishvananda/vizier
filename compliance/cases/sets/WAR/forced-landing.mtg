@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.forced-landing";
+case = "Forced Landing puts creatures with flying on the bottom of their owner libraries";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Forced Landing"];
+covers = ["401.2", "702.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a787b18d-d33f-41ea-a0f8-f05e272d06eb" as $first { owner = A; zone = hand; }
+  card oracle "a787b18d-d33f-41ea-a0f8-f05e272d06eb" as $second { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  A cast $first targeting $drake;
+  A cast $second targeting $hawk;
+}

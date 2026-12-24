@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.wren-s-run-packmaster-champion";
+case = "Champion exiles another Elf, and the Elf returns when the Packmaster leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Wren's Run Packmaster"];
+covers = ["702.72a", "607.2k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d4d27fef-e86b-4dd3-a15e-a0db8d0725ee" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $elf;
+  A cast $murder targeting $card;
+}

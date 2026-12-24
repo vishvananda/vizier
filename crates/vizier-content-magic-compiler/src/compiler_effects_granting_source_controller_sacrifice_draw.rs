@@ -22,11 +22,15 @@ pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
         return None;
     }
 
+    Some(program())
+}
+
+pub(crate) fn program() -> Program {
     let granting_source = Register::new(0, ValueType::Object);
     let granting_controller = Register::new(1, ValueType::Player);
     let count = Register::new(2, ValueType::Int);
     let sacrificed = Register::new(3, ValueType::Target);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -63,7 +67,7 @@ pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 #[cfg(test)]
@@ -80,6 +84,7 @@ pub(crate) mod tests {
             additional_costs: Vec::new(),
             target_count_cost_increase: None,
             variable_mana_requirement: None,
+            variable_mana_life_gain_bound: None,
             variable_maximum: None,
             variable_definition: None,
             targets: Vec::new(),

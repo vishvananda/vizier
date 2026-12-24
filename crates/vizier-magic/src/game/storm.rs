@@ -54,6 +54,13 @@ pub(super) fn cast_captures(
                 .into(),
         ));
     }
+    super::trigger_event_values::add_event_player(
+        query.pack.catalog(),
+        ability,
+        vizier_content_magic::TriggerEventKind::SpellCast,
+        caster,
+        &mut captures,
+    )?;
     Ok(captures)
 }
 

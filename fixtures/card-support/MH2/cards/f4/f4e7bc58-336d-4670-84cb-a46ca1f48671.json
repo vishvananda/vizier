@@ -5,8 +5,17 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MH2.abiding-grace",
+    "set.MH2.abiding-grace-one",
+    "set.MH2.abiding-grace-theirs",
+    "set.MH2.abiding-grace-two",
+    "set.MH2.abiding-grace-zero"
+  ]
 }

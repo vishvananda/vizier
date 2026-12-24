@@ -147,31 +147,25 @@ fn exile_query_layouts_require_exact_card_flags_and_typed_paid_mana() {
 #[test]
 fn scheduled_literals_require_their_complete_pinned_producer() {
     use vizier_rules::{Operation, QueryKind};
-    let pack = crate::CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let ability = pack.abilities(pack.id_for_name("Updraft").unwrap())[0];
     let program = pack
         .catalog()
         .program(ability.programs.resolution.unwrap())
         .unwrap();
-    let captures: Vec<TypedValue<(), ()>> =
-        vec![TypedValue::Object(()), TypedValue::Integer(1.into())];
-    let boundary = scheduled::boundary(program, &captures).unwrap();
-    let kind = crate::game::schedule::schedule_event_kind(boundary);
+    // Updraft currently retains only its target. A reference alone does
+    // not authorize disclosure of a scalar.
+    let target = [TypedValue::<(), ()>::Object(())];
+    assert!(scheduled::retained_boundary(program, &target).is_some());
+    assert!(scheduled::boundary(program, &target).is_none());
     let followup = pack
         .catalog()
         .linked_ability_pair(ability.id)
         .and_then(|id| pack.catalog().ability(id))
         .unwrap();
-    let native_captures = vec![
-        TypedValue::Object(crate::state::ObjectReference::Live(
-            vizier_core::ObjectId::from_parts(13, 1),
-        )),
-        TypedValue::Integer(1.into()),
-    ];
+    let native_captures = vec![TypedValue::Object(crate::state::ObjectReference::Live(
+        vizier_core::ObjectId::from_parts(13, 1),
+    ))];
     assert!(super::super::trigger_capture_schema::valid(
         followup,
         pack.catalog(),
@@ -191,15 +185,41 @@ fn scheduled_literals_require_their_complete_pinned_producer() {
         pack.catalog(),
         &native_captures
     ));
+    // Exercise scalar disclosure with an explicit literal producer, so
+    // the test does not depend on incidental constants of a printed card.
+    let mut catalog = pack.catalog().clone();
+    let id = ability.programs.resolution.unwrap();
+    let producer = &mut catalog.programs[usize::try_from(id.index()).unwrap()];
+    let literal = vizier_rules::Register::new(4, vizier_rules::ValueType::Int);
+    producer.captures.push(vizier_rules::CaptureSpec {
+        tag: 1,
+        kind: vizier_rules::CaptureKind::ChosenValue,
+        value_type: literal.value_type,
+    });
+    producer.operations.splice(
+        2..2,
+        [
+            Operation::ConstInt {
+                out: literal,
+                value: 1,
+            },
+            Operation::Capture {
+                capture_tag: 1,
+                value: literal,
+            },
+        ],
+    );
+    let program = catalog.program(id).unwrap();
+    let captures: Vec<TypedValue<(), ()>> =
+        vec![TypedValue::Object(()), TypedValue::Integer(1.into())];
+    let boundary = scheduled::boundary(program, &captures).unwrap();
+    let kind = crate::game::schedule::schedule_event_kind(boundary);
     assert!(delayed_trigger_captures_disclosable(
-        pack.catalog(),
-        ability.programs.resolution.unwrap(),
-        kind,
-        &captures,
+        &catalog, id, kind, &captures,
     ));
     assert!(!delayed_trigger_captures_disclosable(
-        pack.catalog(),
-        ability.programs.resolution.unwrap(),
+        &catalog,
+        id,
         crate::state::RuleTag(0),
         &captures,
     ));

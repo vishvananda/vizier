@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HOC.eagles-of-the-north";
+case = "Entering Eagles give the own creatures one power and first strike, and another copy plainscycles for a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Eagles of the North"];
+covers = ["603.6a", "702.7b", "702.29e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 }; mana B = {};
+  card oracle "e519cebf-0f09-4da9-abef-82928738514d" as $card { owner = A; zone = hand; }
+  card oracle "e519cebf-0f09-4da9-abef-82928738514d" as $cyc { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $filler; }
+}
+
+actions {
+  A activate $cyc ability printed 3;
+  A choose for $cyc choice 0 = $plains;
+  A cast $card;
+  A attack [$ally] at B hold;
+  A pass priority; B pass priority;
+  B block [$enemy -> $ally];
+}

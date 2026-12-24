@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KLD.glint-nest-crane";
+case = "Glint-Nest Crane takes an artifact from the top four cards and leaves the fifth card on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Glint-Nest Crane"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1983478a-cedb-4053-adab-ac5f1a163296" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fifth; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+  A choose for $card choice 0 = $x1;
+  A choose for $card choice 0 = $x2;
+  A cast $mists;
+}

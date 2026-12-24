@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TLE.mai-and-zuko-flash";
+case = "Its controller casts an artifact creature and an Ally creature on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Mai and Zuko"];
+covers = ["601.3b", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "b86ba0aa-89f3-4924-b3c4-f7ca44468e9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $thopter;
+  B pass priority;
+  A cast $envoy;
+}

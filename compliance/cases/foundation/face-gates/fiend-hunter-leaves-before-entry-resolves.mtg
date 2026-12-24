@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.face_gates.fiend_hunter_leaves_before_entry_resolves";
+case = "A creature exiled after Fiend Hunter has left stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-gates", "linked-exile", "persistence:face-gates-fiend-hunter-leaves-before-entry-resolves"];
+covers = ["603.3b", "603.6c", "607.2a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 2 };
+  card oracle "cb9d557a-fc06-428c-8be6-7d28add33028" as $hunter { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $hunter;
+  A choose for $hunter choice 0 = $bears;
+  checkpoint;
+  A cast $murder targeting $hunter hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $hunter choice 0 = true;
+}

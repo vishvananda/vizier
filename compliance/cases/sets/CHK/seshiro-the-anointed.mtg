@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.CHK.seshiro-the-anointed";
+case = "Seshiro pumps only other Snakes of its controller and each Snake that damages a player may draw one card, a non-Snake does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Seshiro the Anointed"];
+covers = ["613.4c", "510.2", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+mana B = {};
+  card oracle "54fc373e-157f-4157-b7dd-74d689f4c0f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a1cbac1-ee22-44cf-a37f-a58055f5c9bc" as $naga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $theirsnake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d1; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d2; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d3; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d4; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d5; }
+}
+
+actions {
+  A attack [$card, $boa, $naga, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

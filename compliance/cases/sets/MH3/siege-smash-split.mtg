@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.siege-smash-split";
+case = "The opponent cannot cast a spell while Siege Smash is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Siege Smash"];
+covers = ["702.61a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "4e07d30a-d29a-49bc-ab49-41ea4116a18c" as $c1 { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1 hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$stone]; };
+  A pass priority;
+  B cast $shock targeting A;
+}

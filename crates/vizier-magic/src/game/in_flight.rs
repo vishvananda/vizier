@@ -129,6 +129,9 @@ pub enum InFlightSubject {
     ActivatedAbility(AbilityActivation),
     ResolutionAbility(ObjectId),
     ResolutionSpell(ObjectId),
+    /// A card that returns from temporary exile and waits for its entry
+    /// answers.
+    ReturnEntry(ObjectId),
     SpecialAction(EffectId),
     TurnUntap(ObjectId),
     CombatDamage,
@@ -156,6 +159,11 @@ pub enum RuleReplacementProposal {
     LifeGain {
         player: vizier_core::PlayerId,
         amount: i64,
+        occurrence: u32,
+    },
+    /// The order of the rules that change a number of counters.
+    CountedEvent {
+        player: vizier_core::PlayerId,
         occurrence: u32,
     },
     Draw {
@@ -197,6 +205,17 @@ impl RuleReplacementSelection {
                 *amount > 0
                     && option.id != 0
                     && option.kind == crate::ReplacementChoiceKind::LifeGainWithDraw
+                    && option.source.is_some()
+            }
+            (RuleReplacementProposal::CountedEvent { .. }, Some(option), None) => {
+                option.id != 0
+                    && matches!(
+                        option.kind,
+                        crate::ReplacementChoiceKind::CountMultiplied
+                            | crate::ReplacementChoiceKind::CountIncreased
+                            | crate::ReplacementChoiceKind::CountHalved
+                            | crate::ReplacementChoiceKind::CountOfTokens
+                    )
                     && option.source.is_some()
             }
             (
@@ -1259,13 +1278,30 @@ impl InFlightAction {
         let InFlightStage::Payment(choices) = &mut self.stage else {
             return Err(EngineFault::InvalidInFlightCursor);
         };
-        if !repeatable && choices.times_kicked > 0 {
+        if !repeatable && choices.first_kicks() > 0 {
             return Err(EngineFault::InvalidInFlightChoices);
         }
         choices.times_kicked = choices
             .times_kicked
             .checked_add(1)
             .ok_or(EngineFault::InvalidInFlightChoices)?;
+        self.bump_decision_revision()?;
+        self.refresh_hash();
+        Ok(())
+    }
+
+    pub(crate) fn record_second_kicker(&mut self) -> Result<(), EngineFault> {
+        let InFlightStage::Payment(choices) = &mut self.stage else {
+            return Err(EngineFault::InvalidInFlightCursor);
+        };
+        if choices.second_kicker == crate::state::SecondKickerPayment::Paid {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        choices.times_kicked = choices
+            .times_kicked
+            .checked_add(1)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+        choices.second_kicker = crate::state::SecondKickerPayment::Paid;
         self.bump_decision_revision()?;
         self.refresh_hash();
         Ok(())
@@ -1350,6 +1386,32 @@ impl InFlightAction {
         Ok(())
     }
 
+    pub(crate) fn record_counter_pick(
+        &mut self,
+        pick: crate::state::CounterPick,
+    ) -> Result<(), EngineFault> {
+        let InFlightStage::Payment(choices) = &mut self.stage else {
+            return Err(EngineFault::InvalidInFlightSource);
+        };
+        choices.counter_picks.push(pick);
+        self.bump_decision_revision()?;
+        self.refresh_hash();
+        Ok(())
+    }
+
+    /// Puts the chosen cost objects in `ordered`, which holds the same ones.
+    pub(crate) fn order_sacrifices(
+        &mut self,
+        ordered: Vec<crate::state::ObjectReference>,
+    ) -> Result<(), EngineFault> {
+        let InFlightStage::Payment(choices) = &mut self.stage else {
+            return Err(EngineFault::InvalidInFlightSource);
+        };
+        choices.ordered_objects = ordered;
+        self.refresh_hash();
+        Ok(())
+    }
+
     fn bump_decision_revision(&mut self) -> Result<(), EngineFault> {
         self.decision_revision = self
             .decision_revision
@@ -1369,6 +1431,16 @@ impl InFlightAction {
 
     fn calculate_hash(&self) -> Hash256 {
         hash::calculate_hash(self)
+    }
+}
+
+pub(in crate::game) fn hash_optional_mana_pick(
+    hash: &mut CanonicalHasher,
+    value: Option<crate::state::ManaPick>,
+) {
+    match value {
+        None => hash.tag(0),
+        Some(pick) => pick.hash(hash),
     }
 }
 

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BBD.blaring-captain";
+case = "Blaring Captain offers the partner search when it enters and gives attacking Warriors plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Blaring Captain"];
+covers = ["702.124j", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1675476c-25b1-46c2-81ce-fef9a2360bcc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1675476c-25b1-46c2-81ce-fef9a2360bcc" as $second { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $home { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "33e9db5a-986d-4731-88c9-87de6f967db4" as $partner; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $partner;
+  A attack [$card, $warrior, $bear] at B;
+}

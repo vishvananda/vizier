@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BFZ.noyan-dar-roil-shaper";
+case = "A sorcery and an instant each trigger Noyan Dar, the accepted one makes a new Plains a 3/3 hasty attacker, the declined one and a creature spell change nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Noyan Dar, Roil Shaper"];
+covers = ["603.2", "603.5", "702.10b", "205.1b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1 };
+  mana B = {};
+  card oracle "e4190320-5854-479e-be11-a5d5ef3db6a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A play $plains;
+  A cast $blessing;
+  A choose for $card choice 0 = $plains;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $mists;
+  A choose for $card choice 0 = $island;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A cast $thopter;
+  A attack [$plains] at B;
+}

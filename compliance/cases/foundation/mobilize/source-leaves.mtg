@@ -7,6 +7,7 @@ defaults = isolated_action_v3;
 tags = ["foundation", "mobilize", "persistence:mobilize-source-leaves"];
 covers = ["702.181a", "508.4", "603.7", "701.17a"];
 state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   mana A = { blue: 1 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

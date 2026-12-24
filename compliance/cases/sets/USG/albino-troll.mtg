@@ -16,7 +16,20 @@ state {
   }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana B = { green: 2, colorless: 3, black: 2 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_3 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_4 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_5 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_6 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_7 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_5 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_6 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_7 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

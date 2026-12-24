@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.ondu-greathorn-nonland";
+case = "Ondu Greathorn gets +2/+2 once for a land of its controller and nothing for an artifact creature that enters after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Ondu Greathorn"];
+covers = ["603.2", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9d061ec5-1edf-46e7-9e6a-4ddc9ced4114" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+}

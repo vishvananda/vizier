@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.exit-specialist";
+case = "Exit Specialist cast face down and turned face up returns another creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Exit Specialist"];
+covers = ["702.168a", "702.168d", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, blue: 1 };
+  mana B = {};
+  card oracle "79d2efb2-145d-4377-a4e2-832ff2cb5677" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

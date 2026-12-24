@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LTR.oath-of-the-grey-host";
+case = "The first two chapters of Oath of the Grey Host give each player a Food, drain the opponent for three and make a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Oath of the Grey Host"];
+covers = ["714.2b", "111.10a", "111.10b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "228fe7f0-54ad-411b-bedb-65a1bc2a099b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al3; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

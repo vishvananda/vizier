@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DOM.karn-s-temporal-sundering";
+case = "Sundering returns a permanent, exiles itself and gives its caster the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Karn's Temporal Sundering"];
+covers = ["205.4e", "500.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5afbd367-19c7-418f-994d-a7958fb1c4ae" as $card { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A]; target_group 2 = [$theirs]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

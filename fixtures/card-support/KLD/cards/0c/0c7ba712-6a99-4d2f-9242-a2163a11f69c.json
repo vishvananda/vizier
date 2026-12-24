@@ -5,8 +5,16 @@
   "collector_numbers": [
     "59"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.J25.padeem-consul-of-innovation",
+    "set.J25.padeem-consul-of-innovation-hexproof",
+    "set.J25.padeem-consul-of-innovation-opponent-greatest",
+    "set.J25.padeem-consul-of-innovation-own-target"
+  ]
 }

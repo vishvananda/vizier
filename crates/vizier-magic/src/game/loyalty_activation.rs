@@ -5,9 +5,18 @@ use crate::state::{
     GameInt, MagicEventKind, ObjectReference, RulesSource, StackChoices, TypedValue, VariableId,
 };
 use vizier_content_magic::{AbilityDefinition, AbilityTrait, LoyaltyCost};
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::ActivationAllowance;
 
-pub(super) fn allowed(engine: &MagicEngine, source: ObjectId, ability: &AbilityDefinition) -> bool {
+/// Whether `player` can activate this loyalty ability of `source` now: the
+/// loyalty pays it, and the permanent has not used its activations of the
+/// turn (rule 606.3).
+pub(super) fn allowed(
+    engine: &MagicEngine,
+    player: PlayerId,
+    source: ObjectId,
+    ability: &AbilityDefinition,
+) -> bool {
     let Some(cost) = ability
         .activation
         .as_ref()
@@ -30,28 +39,33 @@ pub(super) fn allowed(engine: &MagicEngine, source: ObjectId, ability: &AbilityD
     {
         return false;
     }
-    !query
-        .active_game()
-        .players
-        .values()
-        .flat_map(|player| &player.designations)
-        .any(|designation| {
-            if designation.kind != super::activation::ACTIVATION_MARKER
-                || designation.source != RulesSource::Object(ObjectReference::Live(source))
-                || designation.created_at < engine.active_flow().turn.started_at
-                || !query.duration_active(&designation.duration)
-            {
-                return false;
-            }
-            let TypedValue::AbilityDefinition(id) = designation.value else {
-                return false;
-            };
-            engine
-                .pack
-                .catalog()
-                .ability(id)
-                .is_some_and(|definition| definition.traits.contains(&AbilityTrait::LoyaltyAbility))
-        })
+    let used =
+        query
+            .active_game()
+            .players
+            .values()
+            .flat_map(|player| &player.designations)
+            .filter(|designation| {
+                if designation.kind != super::activation::ACTIVATION_MARKER
+                    || designation.source != RulesSource::Object(ObjectReference::Live(source))
+                    || designation.created_at < engine.active_flow().turn.started_at
+                    || !query.duration_active(&designation.duration)
+                {
+                    return false;
+                }
+                let TypedValue::AbilityDefinition(id) = designation.value else {
+                    return false;
+                };
+                engine.pack.catalog().ability(id).is_some_and(|definition| {
+                    definition.traits.contains(&AbilityTrait::LoyaltyAbility)
+                })
+            })
+            .take(2)
+            .count();
+    // The rules are read only for a permanent that used its one activation.
+    used == 0
+        || (used == 1
+            && engine.activation_limit_lifted(player, source, ActivationAllowance::TwiceLoyalty))
 }
 
 pub(super) fn pay(
@@ -96,6 +110,7 @@ pub(super) fn pay(
             kind: crate::state::LOYALTY_COUNTER,
             before,
             after,
+            by: None,
         });
     }
     Ok(())

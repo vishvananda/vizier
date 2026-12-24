@@ -1,69 +1,17 @@
 //! Will of the council reads typed selections and composes ordinary outcomes.
-use crate::{AbilityAst, AbilitySpec, EffectPrimitive, EffectSpec, PermanentType};
-use vizier_rules::{RegionKind, VoteDomain};
+use crate::PermanentType;
+use vizier_rules::RegionKind;
 
 #[path = "compiler_voting_lower.rs"]
 mod lower;
-pub(super) use lower::{contributions, lower};
+pub(super) use lower::{protection_contribution, select};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VotingSpec {
-    pub(crate) domain: VoteDomain,
-    pub(crate) selection: Option<VotingSelection>,
-    pub(crate) outcome: VotingOutcome,
-}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct VotingSelection {
     pub region: RegionKind,
     pub types: Vec<PermanentType>,
     pub excluded: Vec<PermanentType>,
     pub not_controller: bool,
-}
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum VotingOutcome {
-    OpponentResources {
-        selection: VotingSelection,
-    },
-    VoterTurnsControl {
-        selection: VotingSelection,
-        exile_source: bool,
-    },
-    Move(RegionKind),
-    Protection,
-    Branches {
-        first: Vec<EffectSpec>,
-        second: Vec<EffectSpec>,
-    },
-    PerVote {
-        first: Vec<EffectSpec>,
-        second: Vec<EffectSpec>,
-    },
-}
-
-pub(crate) fn binding(
-    spec: VotingSpec,
-    trigger: bool,
-    per_ballot: bool,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if !spec.domain.is_valid() {
-        return None;
-    }
-    let effect = EffectSpec::Primitive(EffectPrimitive::ConductVote(spec));
-    let ast = if trigger {
-        crate::compiler_triggers::source_zone_change_effect_ast(
-            None,
-            Some(crate::AbilityZone::Battlefield),
-            effect,
-        )
-    } else {
-        crate::ability_spec::spell_effects(Vec::new(), vec![effect], None)
-    };
-    let mechanic = if per_ballot {
-        "voting.councils_dilemma"
-    } else {
-        "voting.will_of_the_council"
-    };
-    Some((ast, mechanic, mechanic))
 }
 #[cfg(test)]
 pub(crate) mod tests {

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSH.viv-vision-teen-synthezoid";
+case = "Viv draws nothing attacking with power two, then two counters make her power four and her attack draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Viv Vision, Teen Synthezoid"];
+covers = ["603.2", "608.2c", "122.1a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f67a599c-200a-4831-9e73-126c7435a396" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A attack [$card] at B;
+  B attack [] at A;
+  B pass priority;
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

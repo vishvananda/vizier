@@ -2,6 +2,11 @@ use super::{CanonicalHasher, hash_len, special};
 
 pub(super) fn hash(hash: &mut CanonicalHasher, condition: Option<&crate::TriggerConditionSpec>) {
     match condition {
+        Some(crate::TriggerConditionSpec::CastFact(test)) => {
+            hash.bool(true);
+            hash.tag(34);
+            hash.u32(u32::from(test.code()));
+        }
         Some(crate::TriggerConditionSpec::SourceCasualtyVariablePaid) => {
             hash.bool(true);
             hash.tag(30);
@@ -52,6 +57,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, condition: Option<&crate::Trigger
         Some(crate::TriggerConditionSpec::SourceWasEvoked) => {
             hash.bool(true);
             hash.tag(11);
+        }
+        Some(crate::TriggerConditionSpec::SourceImpending) => {
+            hash.bool(true);
+            hash.tag(35);
         }
         Some(crate::TriggerConditionSpec::SourceSpectaclePaid) => {
             hash.bool(true);

@@ -1,0 +1,28 @@
+# Neither event is a destruction by an effect.
+compliance = 5;
+id = "foundation.counter_kinds.shield_not_destroy";
+case = "A shield counter does not replace a sacrifice or the loss of all toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-kinds", "persistence:counter-kinds-shield-not-destroy"];
+covers = ["122.1c", "701.21a", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a1cc5e37-b09a-4b7f-afd5-77c1c35aa425" as $feeder { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sacrificed { owner = A; controller = A; zone = battlefield; counters = {"shield": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $shrunk { owner = A; controller = A; zone = battlefield; counters = {"shield": 1}; }
+  card oracle "77eafe49-b9c5-461d-89c5-cec217dd2974" as $disfigure { owner = A; zone = hand; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $disfigure targeting $shrunk hold;
+  A pass priority;
+  B pass priority;
+  A activate $feeder ability printed 2 hold choosing { sacrifice = $sacrificed; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

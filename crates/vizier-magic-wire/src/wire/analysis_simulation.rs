@@ -500,7 +500,8 @@ fn encode_payment(value: &SimulationPayment) -> wire::SimulationPayment {
             .map(|mana| wire::ManaAction {
                 source: mana.source.0,
                 ordinal: mana.ordinal,
-                mana: mana.mana.map(super::encode_mana_kind),
+                mana: super::encode_pick_kind(mana.mana),
+                mana_combination: super::encode_pick_combination(mana.mana),
                 triggered_mana: None,
                 sacrifice: mana.sacrifice.map(|object| object.0),
                 counters_removed: None,
@@ -545,7 +546,7 @@ fn decode_payment(value: wire::SimulationPayment) -> Result<SimulationPayment, W
                 Ok(SimulationManaActivation {
                     source: AnalysisHandle(mana.source),
                     ordinal: mana.ordinal,
-                    mana: mana.mana.map(super::decode_mana_kind).transpose()?,
+                    mana: super::decode_mana_pick(mana.mana, mana.mana_combination)?,
                     sacrifice: mana.sacrifice.map(AnalysisHandle),
                     counters_removed: None,
                 })

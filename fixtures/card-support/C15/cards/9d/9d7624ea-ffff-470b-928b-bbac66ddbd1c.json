@@ -5,8 +5,15 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.C15.act-of-aggression",
+    "set.C15.act-of-aggression-held",
+    "set.C15.act-of-aggression-own"
+  ]
 }

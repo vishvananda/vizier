@@ -5,8 +5,15 @@
   "collector_numbers": [
     "149"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.ONS.frightshroud-courier",
+    "set.ONS.frightshroud-courier-fear",
+    "set.ONS.frightshroud-courier-fear-bear"
+  ]
 }

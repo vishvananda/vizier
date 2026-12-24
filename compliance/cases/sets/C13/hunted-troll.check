@@ -1,0 +1,18 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$card.damage = 0;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Faerie"];
+$created_token_1.colors = [blue];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.controller = B;
+$created_token_3.controller = B;
+$created_token_4.controller = B;
+$created_token_4.zone = battlefield;
+$created_token_5.zone = absent;
+A.life = 16;
+B.life = 16;
+A.mana[0].amount = absent;

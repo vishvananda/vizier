@@ -1,19 +1,9 @@
 use vizier_rules::Ruleset;
 
-use crate::{AbilityAst, CompiledAbility, EffectSpec, StaticPermanentSelector};
+use crate::{AbilityAst, CompiledAbility, EffectSpec};
 
 #[path = "compiler_granted_ability_attached.rs"]
 pub(crate) mod attached;
-
-pub(crate) fn all_graveyard_creature_abilities() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::ActivatedAbilitiesFromCards(
-            crate::activated_ability_cards::Source::AllGraveyardCreatures,
-        )),
-        "static.copy_activated_abilities_from_all_graveyards",
-        "continuous.copy_activated_abilities_from_all_graveyards",
-    )
-}
 
 #[cfg(test)]
 #[path = "compiler_granted_ability_attached_subtype.rs"]
@@ -181,32 +171,10 @@ pub(super) fn regeneration_rider_ordinal(spec: &crate::AbilitySpec) -> Option<u3
     Some(rider.ordinal)
 }
 
-#[path = "compiler_static_attached_forest.rs"]
-pub(crate) mod forest;
 #[path = "compiler_static_attached_transformation.rs"]
 mod transformation;
 
-#[cfg(feature = "oracle-grammar")]
-pub(super) use transformation::attached_with_ability;
 pub(super) use transformation::lower_composed;
-
-pub(crate) fn object_set_grant(
-    selector: StaticPermanentSelector,
-    (granted, granted_syntax, granted_mechanic): (AbilityAst, &'static str, &'static str),
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::StaticGrantAbility {
-            condition: None,
-            selector,
-            granted: Box::new(granted),
-            granted_syntax,
-            granted_mechanic,
-            granted_ability_ordinal: 0,
-        },
-        "static.object_set_grant_ability",
-        "continuous.grant_ability",
-    )
-}
 
 pub(super) fn lower(
     face: usize,
@@ -283,11 +251,29 @@ pub(super) fn lower(
         spec,
         program,
         condition_program,
+        activation_cost_adjustment: None,
+        activation_mana_colors_among: None,
+        static_value: None,
         payment_preparation_program,
         payment_alternate_program,
+        event_body: None,
         continuous_programs,
         verification,
         modes,
+        display: None,
+        tokens: Vec::new(),
+        keywords: Vec::new(),
+        trigger_captures: None,
+        payment_capture: None,
+        entry_subtype: None,
+        trigger_optional: false,
+        uses_attached_object: false,
+        resolution_number_choice: None,
+        resolution_subgame: None,
+        static_selector: None,
+        static_condition: None,
+        named_conjure: None,
+        rampage: mechanic == "trigger.rampage",
     });
     Ok(abilities)
 }

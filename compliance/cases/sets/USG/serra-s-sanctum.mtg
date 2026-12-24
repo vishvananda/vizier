@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.USG.serra-s-sanctum";
+case = "Serra's Sanctum makes one white for each enchantment of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Serra's Sanctum"];
+covers = ["605.1a", "106.4", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "34187c71-6033-4058-aadc-2bc266f762be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $trooper { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $trooper;
+}

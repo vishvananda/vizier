@@ -62,6 +62,7 @@ fn crafted_ability_uses_rebuild_and_keep_the_turn_limit() {
 #[test]
 fn created_token_batch_delayed_exile_rebuilds_exact_incarnations() {
     cases(&[
+        "foundation/planeswalkers/elementals-end-step",
         "foundation/05-effects/power-token-batch-delayed-exile",
         "foundation/05-effects/power-token-batch-excludes-unrelated",
     ]);

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMR.court-of-grace-spirit";
+case = "Without the crown the upkeep of Court of Grace makes a 1/1 white Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court of Grace"];
+covers = ["603.2", "111.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f63c2438-27d4-449a-828f-f0a2ea86ff16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

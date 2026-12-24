@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.CMR.court-of-grace-monarch";
+case = "Court of Grace makes its controller the monarch, who gets a white Angel instead of a Spirit at upkeep, and the Angel can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court of Grace"];
+covers = ["725.1", "603.2", "111.3", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f63c2438-27d4-449a-828f-f0a2ea86ff16" as $card { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a0; }
+  zone B.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b0; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$hawk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $hawk];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

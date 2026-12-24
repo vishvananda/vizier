@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.jadelight-ranger";
+case = "Jadelight Ranger explores twice when it enters, taking a land and then getting one counter for a nonland card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Jadelight Ranger"];
+covers = ["603.6a", "701.44a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "0b5d174c-7d4d-4c31-a582-8169d3bc932a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $third; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$second];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SCG.dragon-fangs-theirs";
+case = "Dragon Fangs returns for a large creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Dragon Fangs"];
+covers = ["603.2", "113.6k", "303.4f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 2, colorless: 4 };
+  card oracle "0131d2ac-d677-45fd-9729-a5428139cb5b" as $card { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $six;
+  A choose for $card choice 0 = true;
+}

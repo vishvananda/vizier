@@ -1,25 +1,5 @@
 //! Fabricate is a source-entry keyword, not a modal spell or an entry replacement.
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, PermanentType, TokenEntryMode, TokenSpec,
-};
-
-pub(super) fn fabricate(amount: i64) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if !(0..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(&amount) {
-        return None;
-    }
-    Some((
-        crate::compiler_triggers::source_entry_trigger_ast(
-            None,
-            None,
-            vec![EffectSpec::Fabricate {
-                amount,
-                token: servo(),
-            }],
-        ),
-        "keyword.fabricate",
-        "keyword.fabricate",
-    ))
-}
+use crate::{AbilityKind, AbilitySpec, EffectSpec, PermanentType, TokenEntryMode, TokenSpec};
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     let [EffectSpec::Fabricate { amount, token }] = spec.effects.as_slice() else {
@@ -43,10 +23,15 @@ fn servo() -> TokenSpec {
         subtypes: vec!["Servo".to_owned()],
         power: 1,
         toughness: 1,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }
 

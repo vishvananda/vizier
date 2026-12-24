@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZNR.risen-riptide";
+case = "Risen Riptide stays 0/5 for an unkicked spell and has base power and toughness 5/5 under its counter after a kicked spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Risen Riptide"];
+covers = ["603.2", "702.33d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e682ad51-001c-4465-951e-43df96b7d3b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "8959a147-75b1-4f4a-a699-cb354ff55e59" as $plain { owner = A; zone = hand; }
+  card oracle "8959a147-75b1-4f4a-a699-cb354ff55e59" as $kick { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = 0; };
+  A attack [$card] at B;
+  A cast $kick choosing { choice 0 = 1; };
+}

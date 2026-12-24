@@ -8,6 +8,7 @@ tags = ["foundation:5", "activated-ability", "choice", "combat", "illegal", "pre
 covers = ["508.1j", "509.1h", "608.2d"];
 
 state {
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Forcefield" as $forcefield { owner = B; controller = B; zone = battlefield; }
   card "Hill Giant" as $unblocked {
     owner = A; controller = A; zone = battlefield;

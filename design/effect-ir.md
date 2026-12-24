@@ -75,6 +75,26 @@ finite typed collection in its declared semantic order, introduces one scoped
 item register, and declares a maximum cardinality plus termination authority.
 General backward jumps are absent from v0.
 
+Predicates, value expressions, references and durations are typed operand
+trees stored with the program. A program MUST NOT open-code them as register
+sequences that a consumer has to recognize by shape.
+
+- Object selection takes one predicate tree: conjunction, disjunction,
+  negation and typed atoms over characteristics, control, ownership, zone,
+  state, relations and bound sets. Evaluation visits each candidate once,
+  short-circuits and builds one result. The evaluator chooses the narrowest
+  candidate source that the conjuncts permit.
+- Targets, affected sets, trigger and replacement subjects, searches, counts
+  and costs MUST use that predicate. A selector or query that fixes one
+  predicate in its name is a defect.
+- Counts, sums, maxima and distinct counts are one aggregate over a selection.
+- Vocabulary operands are registry IDs resolved by the linker. A program
+  MUST NOT carry a subtype, keyword, counter or card name as text, and
+  evaluation MUST NOT look one up by name.
+- An effect over a set MUST use one proposal batch. `ForEach` over
+  single-object proposals MUST declare the rule that requires sequential
+  events.
+
 ## 4. Decisions and suspension
 
 A decision operation declares its deciding-player register, option type,
@@ -146,8 +166,13 @@ The verifier checks before cardpack promotion:
 7. finite iteration authority and stable order;
 8. unique continuation slots and suspension liveness;
 9. legal proposal kinds for the program kind;
-10. capture availability at the ability's creation/resolution time; and
-11. a deterministic worst-slice work bound.
+10. capture availability at the ability's creation/resolution time;
+11. a deterministic worst-slice work bound, including the structural bound
+    of every operand tree;
+12. no selection or aggregate over a game collection inside an iteration
+    over a game collection, unless the outer item bounds the inner candidate
+    source; and
+13. a declared sequencing rule for every proposal inside an iteration.
 
 Unknown operations, values, native IDs, capabilities, or proposal fields fail
 closed. Optimization runs only after verification and the optimized program is
@@ -161,7 +186,8 @@ Work units measure semantic operations, not elapsed time:
 |---|---:|
 | Constant, capture, compare, checked arithmetic | 1 |
 | Typed query | 2 plus query contributor work |
-| Candidate selection/filter | 2 plus 1 per examined item |
+| Candidate selection/filter | 2 plus 1 per examined item and 1 per predicate atom evaluated |
+| Aggregate | 2 plus the selection charge |
 | Target or cost validation | 3 plus typed component work |
 | Decision construction | 3 plus 1 per option |
 | Proposal construction or emission | 2 |
@@ -197,3 +223,11 @@ V0 receives no semantic reinterpretation after a released cardpack uses it.
 New optional metadata may use a new serialized tag. A changed operation meaning,
 value domain, control-flow rule, or work charge requires a new IR version or an
 explicit retained evaluator. Cardpacks pin the IR and native registry versions.
+
+The [lowering reset](oracle-lowering-reset.md#reset-rules) starts a new IR
+baseline. Its operation, query, selector, contribution and action tags are
+assigned for the target vocabulary, and tags of removed pre-reset entries are
+not reserved. No evaluator, upcaster or hash adapter is retained for a
+pre-reset version. Loaders reject pre-reset cardpacks by version, and packs
+are recompiled. The rules of this section apply again from the baseline the
+reset closes on.

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.reflexive.life_paid";
+case = "A life payment comes before the target of its reflexive trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "reflexive-trigger", "persistence:reflexive-life-paid"];
+covers = ["118.4", "118.12", "603.3d", "603.12", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  card oracle "b46351cf-73c7-493c-b8a7-5d7bedc8b205" as $edifice { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $edifice hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $edifice choice 0 = 1;
+  checkpoint;
+  A choose for $edifice choice 0 = $elves;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

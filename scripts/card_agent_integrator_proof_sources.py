@@ -26,6 +26,7 @@ GATE_IN_TREE = (
     'scripts/card_agent_validation_plan.py',             # stage order and prerequisites
     'scripts/card_agent_validation_scope.py',            # card-lane stage selection and its trusted inputs
     'scripts/card_agent_integrator_narrow_reuse.py',     # which narrow passes a gate stage may stand on
+    'scripts/supported_pack.py',                         # which pack the gate's stages read
     'policy/card-validation-lanes.json',                 # the selection policy those two read
     'scripts/release_binding.py',                        # binds the gate report to the tested commit and tree
     'scripts/validation_limits.py', 'scripts/validation_timing.py',   # the gate's time budgets and timeline

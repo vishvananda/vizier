@@ -11,7 +11,6 @@ use std::fmt::Debug;
 /// Unavailable operations can use an uninhabited operand type.
 pub trait EffectVocabulary<const N: usize = 2>: Debug + Clone + PartialEq + Eq {
     type CountedRevealReward: Debug + Clone + PartialEq + Eq;
-    type Voting: Debug + Clone + PartialEq + Eq;
     type ResourcePaymentKind: Debug + Clone + PartialEq + Eq;
     type ResourceKindSource: Debug + Clone + PartialEq + Eq;
     type ResourceKind: Debug + Clone + PartialEq + Eq;
@@ -178,8 +177,6 @@ pub enum EffectPrimitive<G: EffectVocabulary<N>, const N: usize = 2> {
         amount: u16,
         token: G::CreationToken,
     },
-    /// Collect ordered public ballots; the game supplies choices and consequences.
-    ConductVote(G::Voting),
     /// Transfer counters between two game-selected bound subjects.
     /// Games bind incarnations, counter replacement and optional-choice timing.
     TransferCounters {

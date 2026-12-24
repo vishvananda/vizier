@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.counter["time"] = 3;
+$source.tapped = true;
+$source.counter["time"] = 2;
+$other.counter["time"] = 1;
+A.mana[0].amount = 2;
+stack.objects = [];

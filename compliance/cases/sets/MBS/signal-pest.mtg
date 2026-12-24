@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MBS.signal-pest";
+case = "Battle cry pumps only the other attacker, and creatures with reach or flying may block the Pest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Signal Pest"];
+covers = ["702.91a", "509.1b", "702.9b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "724f3d2f-0513-4efd-961f-56a7ea7b5731" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15cc068c-f424-433e-b165-8457c62a4b35" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card, $drake -> $card];
+}

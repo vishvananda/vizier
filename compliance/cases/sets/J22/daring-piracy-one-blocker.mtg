@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J22.daring-piracy-one-blocker";
+case = "The Pirate with menace cannot be blocked by one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Daring Piracy"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "ae74efc6-4649-4783-a3a5-7a34d4667f64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68df4c46-513a-4d75-9d4b-ac95d45be255" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68df4c46-513a-4d75-9d4b-ac95d45be255" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  B block [$w1 -> $created_token_1];
+}

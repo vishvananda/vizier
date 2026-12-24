@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C13.contested-cliffs-red";
+case = "The colorless mana cannot pay for a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Contested Cliffs"];
+covers = ["106.1b", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b891a683-2ebc-4e9c-b402-5dd9c1b42b69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $shock targeting B;
+}

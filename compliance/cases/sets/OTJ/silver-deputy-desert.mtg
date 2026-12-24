@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.silver-deputy-desert";
+case = "Silver Deputy can put a Desert card on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Silver Deputy"];
+covers = ["603.6a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7bbede9a-8981-4435-9854-af61a18c6166" as $second { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $found; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b; card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $c; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $found;
+  A cast $mists;
+}

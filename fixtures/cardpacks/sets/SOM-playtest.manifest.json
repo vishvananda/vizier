@@ -1,8 +1,44 @@
 {
-  "-2": {
+  "-8": {
+    "name": "Wolf Token",
+    "cost": "",
+    "type": "Token Creature — Wolf",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Phyrexian Insect Token",
     "cost": "",
     "type": "Token Creature — Phyrexian Insect",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Myr Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Myr",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Golem Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Golem",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Goblin Token",
+    "cost": "",
+    "type": "Token Creature — Goblin",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
     "rules_text": ""
   },
   "-1": {
@@ -42,561 +78,1125 @@
     "rules_text": "This artifact enters with three charge counters on it.\n{T}, Remove a charge counter from this artifact: Tap target artifact or creature."
   },
   "5": {
+    "name": "Lumengrid Drake",
+    "cost": "3U",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\nMetalcraft — When this creature enters, if you control three or more artifacts, return target creature to its owner's hand."
+  },
+  "6": {
     "name": "Vulshok Heartstoker",
     "cost": "2R",
     "type": "Creature — Human Shaman",
     "rules_text": "When this creature enters, target creature gets +2/+0 until end of turn."
   },
-  "6": {
+  "7": {
     "name": "Trigon of Corruption",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "This artifact enters with three charge counters on it.\n{B}{B}, {T}: Put a charge counter on this artifact.\n{2}, {T}, Remove a charge counter from this artifact: Put a -1/-1 counter on target creature."
   },
-  "7": {
+  "8": {
+    "name": "Indomitable Archangel",
+    "cost": "2WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nMetalcraft — Artifacts you control have shroud as long as you control three or more artifacts."
+  },
+  "9": {
+    "name": "Horizon Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {G}. If you do, draw a card."
+  },
+  "10": {
     "name": "Blackcleave Goblin",
     "cost": "3B",
     "type": "Creature — Phyrexian Goblin Zombie",
     "rules_text": "Haste, Infect"
   },
-  "8": {
+  "11": {
     "name": "Molten-Tail Masticore",
     "cost": "4",
     "type": "Artifact Creature — Masticore",
     "rules_text": "At the beginning of your upkeep, sacrifice this creature unless you discard a card.\n{4}, Exile a creature card from your graveyard: This creature deals 4 damage to any target.\n{2}: Regenerate this creature."
   },
-  "9": {
+  "12": {
+    "name": "Echo Circlet",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature can block an additional creature each combat.\nEquip {1}"
+  },
+  "13": {
+    "name": "Trigon of Mending",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with three charge counters on it.\n{W}{W}, {T}: Put a charge counter on this artifact.\n{2}, {T}, Remove a charge counter from this artifact: Target player gains 3 life."
+  },
+  "14": {
     "name": "Vector Asp",
     "cost": "1",
     "type": "Artifact Creature — Phyrexian Snake",
     "rules_text": "{B}: This creature gains infect until end of turn."
   },
-  "10": {
+  "15": {
     "name": "Scoria Elemental",
     "cost": "4R",
     "type": "Creature — Elemental",
     "rules_text": ""
   },
-  "11": {
+  "16": {
+    "name": "Melt Terrain",
+    "cost": "2RR",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. Melt Terrain deals 2 damage to that land's controller."
+  },
+  "17": {
     "name": "Ferrovore",
     "cost": "2R",
     "type": "Creature — Beast",
     "rules_text": "{R}, Sacrifice an artifact: This creature gets +3/+0 until end of turn."
   },
-  "12": {
+  "18": {
+    "name": "Acid Web Spider",
+    "cost": "3GG",
+    "type": "Creature — Spider",
+    "rules_text": "Reach\nWhen this creature enters, you may destroy target Equipment."
+  },
+  "19": {
     "name": "Plated Seastrider",
     "cost": "UU",
     "type": "Creature — Beast",
     "rules_text": ""
   },
-  "13": {
+  "20": {
+    "name": "Ratchet Bomb",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}: Put a charge counter on this artifact.\n{T}, Sacrifice this artifact: Destroy each nonland permanent with mana value equal to the number of charge counters on this artifact."
+  },
+  "21": {
     "name": "Tower of Calamities",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{8}, {T}: This artifact deals 12 damage to target creature."
   },
-  "14": {
+  "22": {
     "name": "Revoke Existence",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Exile target artifact or enchantment."
   },
-  "15": {
+  "23": {
+    "name": "Molder Beast",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Trample\nWhenever an artifact is put into a graveyard from the battlefield, this creature gets +2/+0 until end of turn."
+  },
+  "24": {
     "name": "Dross Hopper",
     "cost": "1B",
     "type": "Creature — Phyrexian Insect Horror",
     "rules_text": "Sacrifice a creature: This creature gains flying until end of turn."
   },
-  "16": {
+  "25": {
     "name": "Necrotic Ooze",
     "cost": "2BB",
     "type": "Creature — Ooze",
     "rules_text": "As long as this creature is on the battlefield, it has all activated abilities of all creature cards in all graveyards."
   },
-  "17": {
+  "26": {
+    "name": "Vedalken Certarch",
+    "cost": "U",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "Metalcraft — {T}: Tap target artifact, creature, or land. Activate only if you control three or more artifacts."
+  },
+  "27": {
+    "name": "Dissipation Field",
+    "cost": "2UU",
+    "type": "Enchantment",
+    "rules_text": "Whenever a permanent deals damage to you, return it to its owner's hand."
+  },
+  "28": {
     "name": "Putrefax",
     "cost": "3GG",
     "type": "Creature — Phyrexian Horror",
     "rules_text": "Trample, Haste, Infect\nAt the beginning of the end step, sacrifice this creature."
   },
-  "18": {
+  "29": {
     "name": "Trigon of Rage",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters with three charge counters on it.\n{R}{R}, {T}: Put a charge counter on this artifact.\n{2}, {T}, Remove a charge counter from this artifact: Target creature gets +3/+0 until end of turn."
   },
-  "19": {
+  "30": {
     "name": "Ghalma's Warden",
     "cost": "3W",
     "type": "Creature — Elephant Soldier",
     "rules_text": "Metalcraft — This creature gets +2/+2 as long as you control three or more artifacts."
   },
-  "20": {
+  "31": {
     "name": "Darksteel Axe",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Indestructible\nEquipped creature gets +2/+0.\nEquip {2}"
   },
-  "21": {
+  "32": {
+    "name": "Copperhorn Scout",
+    "cost": "G",
+    "type": "Creature — Elf Scout",
+    "rules_text": "Whenever this creature attacks, untap each other creature you control."
+  },
+  "33": {
+    "name": "Origin Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, {T}, Sacrifice this artifact: Create a 1/1 colorless Myr artifact creature token.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {W}. If you do, draw a card."
+  },
+  "34": {
+    "name": "Inexorable Tide",
+    "cost": "3UU",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cast a spell, proliferate."
+  },
+  "35": {
     "name": "Wall of Tanglecord",
     "cost": "2",
     "type": "Artifact Creature — Wall",
     "rules_text": "Defender\n{G}: This creature gains reach until end of turn."
   },
-  "22": {
+  "36": {
+    "name": "Culling Dais",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice a creature: Put a charge counter on this artifact.\n{1}, Sacrifice this artifact: Draw a card for each charge counter on this artifact."
+  },
+  "37": {
+    "name": "Turn to Slag",
+    "cost": "3RR",
+    "type": "Sorcery",
+    "rules_text": "Turn to Slag deals 5 damage to target creature. Destroy all Equipment attached to that creature."
+  },
+  "38": {
     "name": "Snapsail Glider",
     "cost": "3",
     "type": "Artifact Creature — Construct",
     "rules_text": "Metalcraft — This creature has flying as long as you control three or more artifacts."
   },
-  "23": {
+  "39": {
+    "name": "Contagion Clasp",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, put a -1/-1 counter on target creature.\n{4}, {T}: Proliferate."
+  },
+  "40": {
+    "name": "Panic Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice this artifact: Target creature can't block this turn.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {R}. If you do, draw a card."
+  },
+  "41": {
     "name": "Flameborn Hellion",
     "cost": "5R",
     "type": "Creature — Hellion",
     "rules_text": "Haste\nThis creature attacks each combat if able."
   },
-  "24": {
+  "42": {
+    "name": "Contagion Engine",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, put a -1/-1 counter on each creature target player controls.\n{4}, {T}: Proliferate twice."
+  },
+  "43": {
+    "name": "Darksteel Juggernaut",
+    "cost": "5",
+    "type": "Artifact Creature — Juggernaut",
+    "rules_text": "Indestructible\nDarksteel Juggernaut's power and toughness are each equal to the number of artifacts you control.\nThis creature attacks each combat if able."
+  },
+  "44": {
     "name": "Grasp of Darkness",
     "cost": "BB",
     "type": "Instant",
     "rules_text": "Target creature gets -4/-4 until end of turn."
   },
-  "25": {
+  "45": {
     "name": "Saberclaw Golem",
     "cost": "5",
     "type": "Artifact Creature — Golem",
     "rules_text": "{R}: This creature gains first strike until end of turn."
   },
-  "26": {
+  "46": {
+    "name": "Twisted Image",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Switch target creature's power and toughness until end of turn.\nDraw a card."
+  },
+  "47": {
     "name": "Untamed Might",
     "cost": "XG",
     "type": "Instant",
     "rules_text": "Target creature gets +X/+X until end of turn."
   },
-  "27": {
+  "48": {
     "name": "Oxidda Daredevil",
     "cost": "1R",
     "type": "Creature — Goblin Artificer",
     "rules_text": "Sacrifice an artifact: This creature gains haste until end of turn."
   },
-  "28": {
+  "49": {
     "name": "Kemba's Skyguard",
     "cost": "1WW",
     "type": "Creature — Cat Knight",
     "rules_text": "Flying\nWhen this creature enters, you gain 2 life."
   },
-  "29": {
+  "50": {
     "name": "Salvage Scout",
     "cost": "W",
     "type": "Creature — Human Scout",
     "rules_text": "{W}, Sacrifice this creature: Return target artifact card from your graveyard to your hand."
   },
-  "30": {
+  "51": {
+    "name": "Carnifex Demon",
+    "cost": "4BB",
+    "type": "Creature — Phyrexian Demon",
+    "rules_text": "Flying\nThis creature enters with two -1/-1 counters on it.\n{B}, Remove a -1/-1 counter from this creature: Put a -1/-1 counter on each other creature."
+  },
+  "52": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "31": {
+  "53": {
+    "name": "Glint Hawk Idol",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Whenever another artifact you control enters, you may have this artifact become a 2/2 Bird artifact creature with flying until end of turn.\n{W}: This artifact becomes a 2/2 Bird artifact creature with flying until end of turn."
+  },
+  "54": {
+    "name": "Throne of Geth",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice an artifact: Proliferate."
+  },
+  "55": {
+    "name": "Blackcleave Cliffs",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {B} or {R}."
+  },
+  "56": {
+    "name": "Glint Hawk",
+    "cost": "W",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhen this creature enters, sacrifice it unless you return an artifact you control to its owner's hand."
+  },
+  "57": {
+    "name": "Wing Puncture",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature you control deals damage equal to its power to target creature with flying."
+  },
+  "58": {
     "name": "Auriok Sunchaser",
     "cost": "1W",
     "type": "Creature — Human Soldier",
     "rules_text": "Metalcraft — As long as you control three or more artifacts, this creature gets +2/+2 and has flying."
   },
-  "32": {
+  "59": {
+    "name": "Elspeth Tirel",
+    "cost": "3WW",
+    "type": "Legendary Planeswalker — Elspeth",
+    "rules_text": "+2: You gain 1 life for each creature you control.\n−2: Create three 1/1 white Soldier creature tokens.\n−5: Destroy all other permanents except for lands and tokens."
+  },
+  "60": {
     "name": "Moriok Replica",
     "cost": "3",
     "type": "Artifact Creature — Warrior",
     "rules_text": "{1}{B}, Sacrifice this creature: You draw two cards and you lose 2 life."
   },
-  "33": {
+  "61": {
+    "name": "Golem's Heart",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Whenever a player casts an artifact spell, you may gain 1 life."
+  },
+  "62": {
     "name": "Fume Spitter",
     "cost": "B",
     "type": "Creature — Phyrexian Horror",
     "rules_text": "Sacrifice this creature: Put a -1/-1 counter on target creature."
   },
-  "34": {
+  "63": {
+    "name": "Blade-Tribe Berserkers",
+    "cost": "3R",
+    "type": "Creature — Human Berserker",
+    "rules_text": "Metalcraft — When this creature enters, if you control three or more artifacts, this creature gets +3/+3 and gains haste until end of turn."
+  },
+  "64": {
     "name": "Silver Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {U}."
   },
-  "35": {
+  "65": {
+    "name": "Ezuri, Renegade Leader",
+    "cost": "1GG",
+    "type": "Legendary Creature — Elf Warrior",
+    "rules_text": "{G}: Regenerate another target Elf.\n{2}{G}{G}{G}: Elf creatures you control get +3/+3 and gain trample until end of turn."
+  },
+  "66": {
+    "name": "Bleak Coven Vampires",
+    "cost": "3BB",
+    "type": "Creature — Vampire Warrior",
+    "rules_text": "Metalcraft — When this creature enters, if you control three or more artifacts, target player loses 4 life and you gain 4 life."
+  },
+  "67": {
     "name": "Trigon of Infestation",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "This artifact enters with three charge counters on it.\n{G}{G}, {T}: Put a charge counter on this artifact.\n{2}, {T}, Remove a charge counter from this artifact: Create a 1/1 green Phyrexian Insect creature token with infect."
   },
-  "36": {
+  "68": {
+    "name": "Grindclock",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}: Put a charge counter on this artifact.\n{T}: Target player mills X cards, where X is the number of charge counters on this artifact."
+  },
+  "69": {
     "name": "Iron Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {R}."
   },
-  "37": {
+  "70": {
+    "name": "Stoic Rebuttal",
+    "cost": "1UU",
+    "type": "Instant",
+    "rules_text": "Metalcraft — This spell costs {1} less to cast if you control three or more artifacts.\nCounter target spell."
+  },
+  "71": {
+    "name": "Scrapdiver Serpent",
+    "cost": "5UU",
+    "type": "Creature — Serpent",
+    "rules_text": "This creature can't be blocked as long as defending player controls an artifact."
+  },
+  "72": {
+    "name": "Goblin Gaveleer",
+    "cost": "R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Trample\nThis creature gets +2/+0 for each Equipment attached to it."
+  },
+  "73": {
+    "name": "Tel-Jilad Defiance",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature gains protection from artifacts until end of turn.\nDraw a card."
+  },
+  "74": {
+    "name": "Heavy Arbalest",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature doesn't untap during its controller's untap step.\nEquipped creature has \"{T}: This creature deals 2 damage to any target.\"\nEquip {4}"
+  },
+  "75": {
     "name": "Memnite",
     "cost": "0",
     "type": "Artifact Creature — Construct",
     "rules_text": ""
   },
-  "38": {
+  "76": {
+    "name": "Screeching Silcaw",
+    "cost": "1U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nMetalcraft — Whenever this creature deals combat damage to a player, if you control three or more artifacts, that player mills four cards."
+  },
+  "77": {
+    "name": "Grand Architect",
+    "cost": "1UU",
+    "type": "Creature — Vedalken Artificer",
+    "rules_text": "Other blue creatures you control get +1/+1.\n{U}: Target artifact creature becomes blue until end of turn.\nTap an untapped blue creature you control: Add {C}{C}. Spend this mana only to cast artifact spells or activate abilities of artifacts."
+  },
+  "78": {
     "name": "Palladium Myr",
     "cost": "3",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "39": {
+  "79": {
+    "name": "Relic Putrescence",
+    "cost": "2B",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant artifact\nWhenever enchanted artifact becomes tapped, its controller gets a poison counter."
+  },
+  "80": {
+    "name": "Myrsmith",
+    "cost": "1W",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast an artifact spell, you may pay {1}. If you do, create a 1/1 colorless Myr artifact creature token."
+  },
+  "81": {
+    "name": "Exsanguinate",
+    "cost": "XBB",
+    "type": "Sorcery",
+    "rules_text": "Each opponent loses X life. You gain life equal to the life lost this way."
+  },
+  "82": {
     "name": "Cystbearer",
     "cost": "2G",
     "type": "Creature — Phyrexian Beast",
     "rules_text": "Infect"
   },
-  "40": {
+  "83": {
     "name": "Arrest",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated."
   },
-  "41": {
+  "84": {
+    "name": "Myr Reservoir",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {C}{C}. Spend this mana only to cast Myr spells or activate abilities of Myr.\n{3}, {T}: Return target Myr card from your graveyard to your hand."
+  },
+  "85": {
     "name": "Spikeshot Elder",
     "cost": "R",
     "type": "Creature — Goblin Shaman",
     "rules_text": "{1}{R}{R}: This creature deals damage equal to its power to any target."
   },
-  "42": {
+  "86": {
     "name": "Ichorclaw Myr",
     "cost": "2",
     "type": "Artifact Creature — Phyrexian Myr",
     "rules_text": "Infect\nWhenever this creature becomes blocked, it gets +2/+2 until end of turn."
   },
-  "43": {
+  "87": {
     "name": "Chrome Steed",
     "cost": "4",
     "type": "Artifact Creature — Horse",
     "rules_text": "Metalcraft — This creature gets +2/+2 as long as you control three or more artifacts."
   },
-  "44": {
+  "88": {
     "name": "Shatter",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Destroy target artifact."
   },
-  "45": {
+  "89": {
+    "name": "Vigil for the Lost",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control dies, you may pay {X}. If you do, you gain X life."
+  },
+  "90": {
+    "name": "Bloodshot Trainee",
+    "cost": "3R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "{T}: This creature deals 4 damage to target creature. Activate only if this creature's power is 4 or greater."
+  },
+  "91": {
+    "name": "Kuldotha Phoenix",
+    "cost": "2RRR",
+    "type": "Creature — Phoenix",
+    "rules_text": "Flying, Haste\nMetalcraft — {4}: Return this card from your graveyard to the battlefield. Activate only during your upkeep and only if you control three or more artifacts."
+  },
+  "92": {
+    "name": "Tangle Angler",
+    "cost": "3G",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "Infect\n{G}: Target creature blocks this creature this turn if able."
+  },
+  "93": {
     "name": "Trigon of Thought",
     "cost": "5",
     "type": "Artifact",
     "rules_text": "This artifact enters with three charge counters on it.\n{U}{U}, {T}: Put a charge counter on this artifact.\n{2}, {T}, Remove a charge counter from this artifact: Draw a card."
   },
-  "46": {
+  "94": {
+    "name": "Sunblast Angel",
+    "cost": "4WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhen this creature enters, destroy all tapped creatures."
+  },
+  "95": {
     "name": "Copper Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {G}."
   },
-  "47": {
+  "96": {
     "name": "Alpha Tyrranax",
     "cost": "4GG",
     "type": "Creature — Dinosaur Beast",
     "rules_text": ""
   },
-  "48": {
+  "97": {
+    "name": "Golem Foundry",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Whenever you cast an artifact spell, you may put a charge counter on this artifact.\nRemove three charge counters from this artifact: Create a 3/3 colorless Golem artifact creature token."
+  },
+  "98": {
     "name": "Carrion Call",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Create two 1/1 green Phyrexian Insect creature tokens with infect."
   },
-  "49": {
+  "99": {
+    "name": "Corpse Cur",
+    "cost": "4",
+    "type": "Artifact Creature — Phyrexian Dog",
+    "rules_text": "Infect\nWhen this creature enters, you may return target creature card with infect from your graveyard to your hand."
+  },
+  "100": {
+    "name": "Glimmerpost",
+    "cost": "",
+    "type": "Land — Locus",
+    "rules_text": "When this land enters, you gain 1 life for each Locus on the battlefield.\n{T}: Add {C}."
+  },
+  "101": {
     "name": "Asceticism",
     "cost": "3GG",
     "type": "Enchantment",
     "rules_text": "Creatures you control have hexproof.\n{1}{G}: Regenerate target creature."
   },
-  "50": {
+  "102": {
     "name": "Necrogen Scudder",
     "cost": "2B",
     "type": "Creature — Phyrexian Horror",
     "rules_text": "Flying\nWhen this creature enters, you lose 3 life."
   },
-  "51": {
+  "103": {
+    "name": "Razorverge Thicket",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {G} or {W}."
+  },
+  "104": {
     "name": "Tainted Strike",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains infect until end of turn."
   },
-  "52": {
+  "105": {
+    "name": "Lifesmith",
+    "cost": "1G",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast an artifact spell, you may pay {1}. If you do, you gain 3 life."
+  },
+  "106": {
+    "name": "Glimmerpoint Stag",
+    "cost": "2WW",
+    "type": "Creature — Elk",
+    "rules_text": "Vigilance\nWhen this creature enters, exile another target permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "107": {
     "name": "Sylvok Replica",
     "cost": "3",
     "type": "Artifact Creature — Shaman",
     "rules_text": "{G}, Sacrifice this creature: Destroy target artifact or enchantment."
   },
-  "53": {
+  "108": {
     "name": "Moriok Reaver",
     "cost": "2B",
     "type": "Creature — Human Warrior",
     "rules_text": ""
   },
-  "54": {
+  "109": {
     "name": "Assault Strobe",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Target creature gains double strike until end of turn."
   },
-  "55": {
+  "110": {
+    "name": "Livewire Lash",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +2/+0 and has \"Whenever this creature becomes the target of a spell, this creature deals 2 damage to any target.\"\nEquip {2}"
+  },
+  "111": {
     "name": "Disperse",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Return target nonland permanent to its owner's hand."
   },
-  "56": {
+  "112": {
     "name": "Carapace Forger",
     "cost": "1G",
     "type": "Creature — Elf Artificer",
     "rules_text": "Metalcraft — This creature gets +2/+2 as long as you control three or more artifacts."
   },
-  "57": {
+  "113": {
+    "name": "Seachrome Coast",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {W} or {U}."
+  },
+  "114": {
+    "name": "Flight Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice this artifact: Target creature gains flying until end of turn.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {U}. If you do, draw a card."
+  },
+  "115": {
+    "name": "Copperline Gorge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {R} or {G}."
+  },
+  "116": {
     "name": "Bellowing Tanglewurm",
     "cost": "3GG",
     "type": "Creature — Wurm",
     "rules_text": "Intimidate\nOther green creatures you control have intimidate."
   },
-  "58": {
+  "117": {
+    "name": "Darkslick Shores",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}."
+  },
+  "118": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "59": {
+  "119": {
     "name": "Halt Order",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Counter target artifact spell.\nDraw a card."
   },
-  "60": {
+  "120": {
     "name": "Razorfield Thresher",
     "cost": "7",
     "type": "Artifact Creature — Construct",
     "rules_text": ""
   },
-  "61": {
+  "121": {
     "name": "Slice in Twain",
     "cost": "2GG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment.\nDraw a card."
   },
-  "62": {
+  "122": {
     "name": "Ezuri's Brigade",
     "cost": "2GG",
     "type": "Creature — Elf Warrior",
     "rules_text": "Metalcraft — As long as you control three or more artifacts, this creature gets +4/+4 and has trample."
   },
-  "63": {
+  "123": {
+    "name": "Furnace Celebration",
+    "cost": "1RR",
+    "type": "Enchantment",
+    "rules_text": "Whenever you sacrifice another permanent, you may pay {2}. If you do, this enchantment deals 2 damage to any target."
+  },
+  "124": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "64": {
+  "125": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "65": {
+  "126": {
+    "name": "Nihil Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{T}, Sacrifice this artifact: Exile target player's graveyard.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {B}. If you do, draw a card."
+  },
+  "127": {
     "name": "Auriok Edgewright",
     "cost": "WW",
     "type": "Creature — Human Soldier",
     "rules_text": "Metalcraft — This creature has double strike as long as you control three or more artifacts."
   },
-  "66": {
+  "128": {
     "name": "Barbed Battlegear",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +4/-1.\nEquip {2}"
   },
-  "67": {
+  "129": {
     "name": "Darksteel Sentinel",
     "cost": "6",
     "type": "Artifact Creature — Golem",
     "rules_text": "Flash, Vigilance, Indestructible"
   },
-  "68": {
+  "130": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "69": {
+  "131": {
     "name": "Ezuri's Archers",
     "cost": "G",
     "type": "Creature — Elf Archer",
     "rules_text": "Reach\nWhenever this creature blocks a creature with flying, this creature gets +3/+0 until end of turn."
   },
-  "70": {
+  "132": {
+    "name": "Flesh Allergy",
+    "cost": "2BB",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature. Its controller loses life equal to the number of creatures that died this turn."
+  },
+  "133": {
     "name": "Strider Harness",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1 and has haste.\nEquip {1}"
   },
-  "71": {
+  "134": {
     "name": "Gold Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {W}."
   },
-  "72": {
+  "135": {
     "name": "Volition Reins",
     "cost": "3UUU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant permanent\nWhen this Aura enters, if enchanted permanent is tapped, untap it.\nYou control enchanted permanent."
   },
-  "73": {
+  "136": {
     "name": "Soliton",
     "cost": "5",
     "type": "Artifact Creature — Construct",
     "rules_text": "{U}: Untap this creature."
   },
-  "74": {
+  "137": {
+    "name": "Quicksilver Gargantuan",
+    "cost": "5UU",
+    "type": "Creature — Shapeshifter",
+    "rules_text": "You may have this creature enter as a copy of any creature on the battlefield, except it's 7/7."
+  },
+  "138": {
+    "name": "Painful Quandary",
+    "cost": "3BB",
+    "type": "Enchantment",
+    "rules_text": "Whenever an opponent casts a spell, that player loses 5 life unless they discard a card."
+  },
+  "139": {
     "name": "Withstand Death",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gains indestructible until end of turn."
   },
-  "75": {
+  "140": {
+    "name": "Sunspear Shikari",
+    "cost": "1W",
+    "type": "Creature — Cat Soldier",
+    "rules_text": "As long as this creature is equipped, it has first strike and lifelink."
+  },
+  "141": {
     "name": "Skinrender",
     "cost": "2BB",
     "type": "Creature — Phyrexian Zombie",
     "rules_text": "When this creature enters, put three -1/-1 counters on target creature."
   },
-  "76": {
+  "142": {
     "name": "Rust Tick",
     "cost": "3",
     "type": "Artifact Creature — Insect",
     "rules_text": "You may choose not to untap this creature during your untap step.\n{1}, {T}: Tap target artifact. It doesn't untap during its controller's untap step for as long as this creature remains tapped."
   },
-  "77": {
+  "143": {
     "name": "Bladed Pinions",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has flying and first strike.\nEquip {2}"
   },
-  "78": {
+  "144": {
+    "name": "Sky-Eel School",
+    "cost": "3UU",
+    "type": "Creature — Fish",
+    "rules_text": "Flying\nWhen this creature enters, draw a card, then discard a card."
+  },
+  "145": {
     "name": "Loxodon Wayfarer",
     "cost": "2W",
     "type": "Creature — Elephant Monk",
     "rules_text": ""
   },
-  "79": {
+  "146": {
     "name": "Darkslick Drake",
     "cost": "2UU",
     "type": "Creature — Phyrexian Drake",
     "rules_text": "Flying\nWhen this creature dies, draw a card."
   },
-  "80": {
+  "147": {
     "name": "Oxidda Scrapmelter",
     "cost": "3R",
     "type": "Creature — Beast",
     "rules_text": "When this creature enters, destroy target artifact."
   },
-  "81": {
+  "148": {
     "name": "Abuna Acolyte",
     "cost": "1W",
     "type": "Creature — Cat Cleric",
     "rules_text": "{T}: Prevent the next 1 damage that would be dealt to any target this turn.\n{T}: Prevent the next 2 damage that would be dealt to target artifact creature this turn."
   },
-  "82": {
+  "149": {
+    "name": "Hoard-Smelter Dragon",
+    "cost": "4RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\n{3}{R}: Destroy target artifact. This creature gets +X/+0 until end of turn, where X is that artifact's mana value."
+  },
+  "150": {
     "name": "Myr Propagator",
     "cost": "3",
     "type": "Artifact Creature — Myr",
     "rules_text": "{3}, {T}: Create a token that's a copy of this creature."
   },
-  "83": {
+  "151": {
+    "name": "Argentum Armor",
+    "cost": "6",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +6/+6.\nWhenever equipped creature attacks, destroy target permanent.\nEquip {6}"
+  },
+  "152": {
+    "name": "Razor Hippogriff",
+    "cost": "3WW",
+    "type": "Creature — Hippogriff",
+    "rules_text": "Flying\nWhen this creature enters, return target artifact card from your graveyard to your hand. You gain life equal to that card's mana value."
+  },
+  "153": {
+    "name": "Galvanic Blast",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Galvanic Blast deals 2 damage to any target.\nMetalcraft — Galvanic Blast deals 4 damage instead if you control three or more artifacts."
+  },
+  "154": {
     "name": "Steady Progress",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Proliferate.\nDraw a card."
   },
-  "84": {
+  "155": {
     "name": "Barrage Ogre",
     "cost": "3RR",
     "type": "Creature — Ogre Warrior",
     "rules_text": "{T}, Sacrifice an artifact: This creature deals 2 damage to any target."
   },
-  "85": {
+  "156": {
     "name": "Vulshok Replica",
     "cost": "3",
     "type": "Artifact Creature — Berserker",
     "rules_text": "{1}{R}, Sacrifice this creature: It deals 3 damage to target player or planeswalker."
   },
-  "86": {
+  "157": {
+    "name": "Skithiryx, the Blight Dragon",
+    "cost": "3BB",
+    "type": "Legendary Creature — Phyrexian Dragon Skeleton",
+    "rules_text": "Flying, Infect\n{B}: Skithiryx gains haste until end of turn.\n{B}{B}: Regenerate Skithiryx."
+  },
+  "158": {
+    "name": "Blunt the Assault",
+    "cost": "3G",
+    "type": "Instant",
+    "rules_text": "You gain 1 life for each creature on the battlefield. Prevent all combat damage that would be dealt this turn."
+  },
+  "159": {
     "name": "Accorder's Shield",
     "cost": "0",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +0/+3 and has vigilance.\nEquip {3}"
   },
-  "87": {
+  "160": {
+    "name": "Golden Urn",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "At the beginning of your upkeep, you may put a charge counter on this artifact.\n{T}, Sacrifice this artifact: You gain life equal to the number of charge counters on this artifact."
+  },
+  "161": {
+    "name": "Mox Opal",
+    "cost": "0",
+    "type": "Legendary Artifact",
+    "rules_text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts."
+  },
+  "162": {
     "name": "Neurok Replica",
     "cost": "3",
     "type": "Artifact Creature — Wizard",
     "rules_text": "{1}{U}, Sacrifice this creature: Return target creature to its owner's hand."
   },
-  "88": {
+  "163": {
     "name": "Whitesun's Passage",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "You gain 5 life."
   },
-  "89": {
+  "164": {
     "name": "Tel-Jilad Fallen",
     "cost": "2GG",
     "type": "Creature — Phyrexian Elf Warrior",
     "rules_text": "Protection from artifacts\nInfect"
   },
-  "90": {
+  "165": {
+    "name": "Myr Galvanizer",
+    "cost": "3",
+    "type": "Artifact Creature — Myr",
+    "rules_text": "Other Myr creatures you control get +1/+1.\n{1}, {T}: Untap each other Myr you control."
+  },
+  "166": {
     "name": "Blight Mamba",
     "cost": "1G",
     "type": "Creature — Phyrexian Snake",
     "rules_text": "Infect\n{1}{G}: Regenerate this creature."
   },
-  "91": {
+  "167": {
+    "name": "Embersmith",
+    "cost": "1R",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast an artifact spell, you may pay {1}. If you do, this creature deals 1 damage to any target."
+  },
+  "168": {
+    "name": "Tempered Steel",
+    "cost": "1WW",
+    "type": "Enchantment",
+    "rules_text": "Artifact creatures you control get +2/+2."
+  },
+  "169": {
+    "name": "Vault Skyward",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Target creature gains flying until end of turn. Untap it."
+  },
+  "170": {
+    "name": "Riddlesmith",
+    "cost": "1U",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast an artifact spell, you may draw a card. If you do, discard a card."
+  },
+  "171": {
+    "name": "Necropede",
+    "cost": "2",
+    "type": "Artifact Creature — Phyrexian Insect",
+    "rules_text": "Infect\nWhen this creature dies, you may put a -1/-1 counter on target creature."
+  },
+  "172": {
+    "name": "Sylvok Lifestaff",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+0.\nWhenever equipped creature dies, you gain 3 life.\nEquip {1}"
+  },
+  "173": {
+    "name": "Neurok Invisimancer",
+    "cost": "1UU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "This creature can't be blocked.\nWhen this creature enters, target creature can't be blocked this turn."
+  },
+  "174": {
+    "name": "Thrummingbird",
+    "cost": "1U",
+    "type": "Creature — Phyrexian Bird Horror",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player, proliferate."
+  },
+  "175": {
     "name": "Lux Cannon",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{T}: Put a charge counter on this artifact.\n{T}, Remove three charge counters from this artifact: Destroy target permanent."
   },
-  "92": {
+  "176": {
+    "name": "Corrupted Harvester",
+    "cost": "4BB",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "{B}, Sacrifice a creature: Regenerate this creature."
+  },
+  "177": {
     "name": "Perilous Myr",
     "cost": "2",
     "type": "Artifact Creature — Phyrexian Myr",
     "rules_text": "When this creature dies, it deals 2 damage to any target."
   },
-  "93": {
+  "178": {
     "name": "Necrogen Censer",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "This artifact enters with two charge counters on it.\n{T}, Remove a charge counter from this artifact: Target player loses 2 life."
   },
-  "94": {
+  "179": {
+    "name": "Kuldotha Rebirth",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact.\nCreate three 1/1 red Goblin creature tokens."
+  },
+  "180": {
     "name": "Liquimetal Coating",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Target permanent becomes an artifact in addition to its other types until end of turn."
   },
-  "95": {
+  "181": {
+    "name": "Blistergrub",
+    "cost": "2B",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "Swampwalk\nWhen this creature dies, each opponent loses 2 life."
+  },
+  "182": {
+    "name": "Hand of the Praetors",
+    "cost": "3B",
+    "type": "Creature — Phyrexian Zombie",
+    "rules_text": "Infect\nOther creatures you control with infect get +1/+1.\nWhenever you cast a creature spell with infect, target player gets a poison counter."
+  },
+  "183": {
     "name": "Leaden Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {B}."
   },
-  "96": {
+  "184": {
     "name": "Seize the Initiative",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+1 and gains first strike until end of turn."
   },
-  "97": {
+  "185": {
+    "name": "Venser's Journal",
+    "cost": "5",
+    "type": "Artifact — Book",
+    "rules_text": "You have no maximum hand size.\nAt the beginning of your upkeep, you gain 1 life for each card in your hand."
+  },
+  "186": {
+    "name": "Ichor Rats",
+    "cost": "1BB",
+    "type": "Creature — Phyrexian Rat",
+    "rules_text": "Infect\nWhen this creature enters, each player gets a poison counter."
+  },
+  "187": {
     "name": "Darksteel Myr",
     "cost": "3",
     "type": "Artifact Creature — Myr",
     "rules_text": "Indestructible"
+  },
+  "188": {
+    "name": "Sword of Body and Mind",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +2/+2 and has protection from green and from blue.\nWhenever equipped creature deals combat damage to a player, you create a 2/2 green Wolf creature token and that player mills ten cards.\nEquip {2}"
+  },
+  "189": {
+    "name": "Painsmith",
+    "cost": "1B",
+    "type": "Creature — Human Artificer",
+    "rules_text": "Whenever you cast an artifact spell, you may have target creature get +2/+0 and gain deathtouch until end of turn."
+  },
+  "190": {
+    "name": "True Conviction",
+    "cost": "3WWW",
+    "type": "Enchantment",
+    "rules_text": "Creatures you control have double strike and lifelink."
+  },
+  "191": {
+    "name": "Trinket Mage",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, you may search your library for an artifact card with mana value 1 or less, reveal that card, put it into your hand, then shuffle."
   }
 }

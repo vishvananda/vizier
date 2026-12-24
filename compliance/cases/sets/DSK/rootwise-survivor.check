@@ -1,0 +1,11 @@
+legal;
+$wood.counter["+1/+1"] = 3;
+$wood.power = 3;
+$wood.toughness = 3;
+$wood.card_types = ["Land", "Creature"];
+$wood.subtypes = ["Forest", "Elemental"];
+$wood.tapped = true;
+$charge.zone = A.graveyard;
+$idle.tapped = false;
+B.life = 17;
+stack.objects = [];

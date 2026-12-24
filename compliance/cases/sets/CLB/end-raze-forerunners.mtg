@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.end-raze-forerunners";
+case = "Forerunners enters, the other creature of its controller gets two, vigilance and trample, and both attack and trample over blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "End-Raze Forerunners"];
+covers = ["603.6a", "611.2c", "702.10b", "702.19b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 5 };
+  mana B = {};
+  card oracle "69b52907-8aff-4f2a-a391-7d1ab2669b5c" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $mine];
+  A assign combat_damage from $card = [$b1: 1, B: 6];
+  A assign combat_damage from $mine = [$b2: 1, B: 2];
+}

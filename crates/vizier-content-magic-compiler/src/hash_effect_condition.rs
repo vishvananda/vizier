@@ -1,4 +1,4 @@
-pub(super) fn hash_effect_condition(
+pub(crate) fn hash_effect_condition(
     hash: &mut CanonicalHasher,
     condition: &crate::EffectCondition,
 ) {
@@ -7,9 +7,18 @@ pub(super) fn hash_effect_condition(
             hash.tag(255);
             hash.u32(0xadd0);
         }
+        crate::EffectCondition::Program(program) => {
+            hash.tag(255);
+            hash.u32(0x6113_0001);
+            super::hash_programs(hash, std::slice::from_ref(program.as_ref()));
+        }
         crate::EffectCondition::SourceControllerControlsOwnCommander => hash.tag(46),
         crate::EffectCondition::SourceControllerCelebration => hash.tag(49),
         crate::EffectCondition::SourceControllerHandEmpty => hash.tag(41),
+        crate::EffectCondition::SourceEquipped => {
+            hash.tag(255);
+            hash.u32(0x7f45_5151);
+        }
         crate::EffectCondition::SourceControllerHandSizeAtLeast(minimum) => {
             hash.tag(255);
             hash.u32(702_196);
@@ -26,6 +35,15 @@ pub(super) fn hash_effect_condition(
             hash.i64(*threshold);
         }
         crate::EffectCondition::SourceControllerGainedLifeThisTurn => hash.tag(47),
+        crate::EffectCondition::SourceControllerSpellsCastThisTurnAtLeast(qualifier, minimum) => {
+            hash.tag(62);
+            hash.tag(qualifier.map_or(0, vizier_content_magic::SpellCastQualifier::tag));
+            hash.u32(*minimum);
+        }
+        crate::EffectCondition::SourceControllerCardsDrawnThisTurnAtLeast(minimum) => {
+            hash.tag(61);
+            hash.u32(*minimum);
+        }
         crate::EffectCondition::SourceControllerHasCitysBlessing => hash.tag(27),
         crate::EffectCondition::SourceControllerHasEnduringStory => {
             hash.tag(255);
@@ -170,6 +188,23 @@ pub(super) fn hash_effect_condition(
             hash_counter_condition(hash, condition);
         }
         crate::EffectCondition::SourceControllerControlsSnowLand => hash.tag(21),
+        crate::EffectCondition::SourceControllerGraveyardFilteredCountAtLeast {
+            minimum,
+            filter,
+        } => {
+            hash.tag(60);
+            hash.u32(*minimum);
+            match filter {
+                crate::GraveyardCardFilter::Types(types) => {
+                    hash.tag(0);
+                    hash.tag(types.iter().fold(0, |bits, ty| bits | ty.runtime_bit()));
+                }
+                crate::GraveyardCardFilter::Subtype(name) => {
+                    hash.tag(1);
+                    hash.bytes(name.as_bytes());
+                }
+            }
+        }
         crate::EffectCondition::SourceControllerGraveyardCardCountAtLeast(count) => {
             hash.tag(24);
             hash.u32(*count);

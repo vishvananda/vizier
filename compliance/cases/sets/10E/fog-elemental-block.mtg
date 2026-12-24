@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.10E.fog-elemental-block";
+case = "A blocking Fog Elemental deals its damage and is sacrificed at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Fog Elemental"];
+covers = ["509.1i", "511.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b304fcc0-899e-433f-b6df-5cea504dc4ba" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $drake];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

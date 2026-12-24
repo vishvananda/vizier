@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BLB.thornplate-intimidator";
+case = "With offspring paid the creature and its 1/1 copy each make the opponent choose, who sacrifices a nonland permanent once and discards once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Thornplate Intimidator"];
+covers = ["702.175a", "603.6a", "701.21a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "33b6555e-035d-4241-a341-a9b9139ca6f0" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$memnite];
+  A pass priority; B pass priority;
+  A choose for $created_token_1 choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $created_token_1 choice 0 = true;
+  B choose for $created_token_1 choice 0 = $shock;
+}

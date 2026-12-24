@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.eagle-of-deliverance-big";
+case = "Eagle of Deliverance gives another creature an indestructible counter and draws nothing when the chosen creature has power 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Eagle of Deliverance"];
+covers = ["603.6a", "122.1b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "4446e59c-29f7-4722-92be-2625c1d3dab9" as $card { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bystander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $friend;
+  A pass priority;
+  B pass priority;
+}

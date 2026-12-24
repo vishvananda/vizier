@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NEO.tales-of-master-seshiro-third";
+case = "Chapter III returns Master Seshiro as a 5/5 Snake Warrior that attacks at once with haste and stays untapped with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Tales of Master Seshiro // Seshiro's Living Legacy"];
+covers = ["714.2b", "712.14a", "702.10b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "096fbb51-be73-4edc-a051-770a12c09005" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d4; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

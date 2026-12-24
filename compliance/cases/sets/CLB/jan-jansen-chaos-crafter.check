@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$thopter.zone = A.graveyard;
+$bauble.zone = battlefield;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+battlefield.objects = [$card, $bauble, $created_token_1, $created_token_2];
+stack.objects = [];

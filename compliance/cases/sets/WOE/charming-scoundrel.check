@@ -1,0 +1,12 @@
+legal;
+B.life = 18;
+$role.power = 2;
+$role.toughness = 2;
+$junk.zone = A.graveyard;
+$kept.zone = A.hand;
+$top.zone = A.hand;
+$second.zone = A.library;
+$treasure.power = 1;
+$created_token_2.subtypes = ["Treasure"];
+battlefield.objects = [$role, $treasure, $loot, $created_token_1, $created_token_2];
+stack.objects = [];

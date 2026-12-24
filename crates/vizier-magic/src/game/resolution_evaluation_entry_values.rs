@@ -2,7 +2,11 @@
 use crate::cardpack::EntryValueChoice;
 use crate::game::in_flight::{EntryValueProgress, InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicEngine, MagicOutcome};
-use crate::state::{DesignationState, EntryIntegerInstruction, EvaluationRequest, TypedValue};
+use crate::state::{
+    DesignationState, EntryIntegerInstruction, EvaluationRequest, GameInt, MagicEventKind,
+    ResolutionMutation, TypedValue,
+};
+use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::EntryValueKind;
 use vizier_core::{ObjectId, PlayerId};
 
@@ -12,10 +16,133 @@ pub(super) struct Choice {
     pub(super) declarations: Vec<EntryValueChoice>,
     designations: Vec<DesignationState>,
     tribute: bool,
+    /// Life the player agreed to pay for permanents that enter with this one.
+    reserved_life: i64,
+}
+
+/// The life already offered for this entry batch by one player.
+pub(in crate::game) fn reserved_life(
+    view: &MagicEngine,
+    cursor: &InFlightAction,
+    player: PlayerId,
+) -> Result<i64, EngineFault> {
+    let Some(EvaluationRequest::EntryInteger(request)) = cursor
+        .evaluation
+        .as_ref()
+        .and_then(|evaluation| evaluation.requests.front())
+    else {
+        return Ok(0);
+    };
+    reserved_in(view, request, player)
+}
+
+fn reserved_in(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+    player: PlayerId,
+) -> Result<i64, EngineFault> {
+    Ok(amount_of(&super::paid_life(view, request)?, player))
+}
+
+fn amount_of(payments: &BTreeMap<PlayerId, GameInt>, player: PlayerId) -> i64 {
+    payments.get(&player).map_or(0, |amount| amount.get())
+}
+
+/// Run the entry programs of every proposed entrant with the recorded answers:
+/// the accepted offers are paid with the entry. One pass over the entrants.
+/// Each plan that commits is settled exactly once.
+pub(in crate::game) fn settle_offers(
+    view: &MagicEngine,
+    mutations: &mut Vec<ResolutionMutation>,
+) -> Result<(), EngineFault> {
+    super::host::settle(view, mutations)?;
+    let mut reveals = Vec::new();
+    let mut first = None;
+    let face_down = turned_face_down(mutations);
+    super::visit(mutations, &mut |mut operand| {
+        let object = operand.object();
+        if face_down.contains(&object) {
+            return Ok(());
+        }
+        let Some((player, abilities)) = operand.entry(view) else {
+            return Ok(());
+        };
+        let settlement = crate::game::entry_payment::settle(
+            view,
+            player,
+            object,
+            &abilities,
+            operand.designations(),
+        )?;
+        operand.apply_entry_changes(&settlement)?;
+        if !settlement.reveals.is_empty() {
+            first.get_or_insert(object);
+            reveals.extend(settlement.reveals.into_iter().map(|card| (player, card)));
+        }
+        Ok(())
+    })?;
+    if let Some(entrant) = first {
+        let events = crate::game::entry_payment::reveal_events(view, entrant, &reveals)?;
+        mutations.insert(0, ResolutionMutation::Events(events));
+    }
+    Ok(())
+}
+
+/// Admit the entrants of a movement that has no continuation for a question.
+/// A question here is a fault: any answer would take the choice from its
+/// controller. The others have nothing to answer and are settled.
+pub(in crate::game) fn admit_unasked(
+    view: &MagicEngine,
+    mutations: &mut Vec<ResolutionMutation>,
+) -> Result<(), EngineFault> {
+    let request = EntryIntegerInstruction {
+        match_id: view.state.header.match_id,
+        complete: true,
+        mutations: std::mem::take(mutations),
+        answered: Vec::new(),
+        defenders: Vec::new(),
+        values: Vec::new(),
+        recorded: None,
+        copies_settled: false,
+    };
+    let open = super::has_open_choice(view, &request);
+    *mutations = request.mutations;
+    if open? {
+        return Err(EngineFault::UnsupportedSpellProgram);
+    }
+    settle_offers(view, mutations)
+}
+
+/// A card turned face down before it enters has no printed ability to offer
+/// (CR 708.3). One pass over the events of the plan.
+pub(in crate::game) fn turned_face_down(mutations: &[ResolutionMutation]) -> BTreeSet<ObjectId> {
+    mutations
+        .iter()
+        .filter_map(|mutation| {
+            if let ResolutionMutation::Events(events) = mutation {
+                Some(events)
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .filter_map(|event| {
+            if let MagicEventKind::FaceStateChanged { object, after, .. } = event
+                && after.face_down.is_some()
+            {
+                Some(*object)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> Option<Choice> {
     let mut found = None;
+    let face_down = turned_face_down(&request.mutations);
+    // Read once: each entrant below looks up its own player.
+    let payments = super::paid_life(view, request).ok()?;
     super::inspect(&request.mutations, &mut |operand| {
         let object = operand.object();
         if found.is_some()
@@ -23,6 +150,7 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
                 .values
                 .iter()
                 .any(|(answered, _)| *answered == object)
+            || face_down.contains(&object)
         {
             return Ok(());
         }
@@ -33,11 +161,10 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
             } else {
                 view.pack.entry_value_choices(&abilities)
             };
-            let needs_answer = declarations
-                .iter()
-                .any(|choice| choice.kind() != EntryValueKind::Opponent)
-                || !declarations.is_empty()
-                    && !crate::game::entry_values::opponents(view, player).is_empty();
+            let reserved_life = amount_of(&payments, player);
+            let needs_answer = declarations.iter().any(|choice| {
+                !crate::game::entry_payment::skips(view, player, object, *choice, reserved_life)
+            });
             if needs_answer {
                 found = Some(Choice {
                     object,
@@ -45,6 +172,7 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
                     declarations,
                     designations: operand.read_designations().to_vec(),
                     tribute,
+                    reserved_life,
                 });
             }
         }
@@ -80,21 +208,27 @@ pub(in crate::game) fn declarations(
     ))
 }
 
+/// The entrant of the next value question.
+pub(super) fn entrant(view: &MagicEngine, request: &EntryIntegerInstruction) -> Option<ObjectId> {
+    choice(view, request).map(|choice| choice.object)
+}
+
 pub(super) fn stage(
     view: &MagicEngine,
     request: &EntryIntegerInstruction,
 ) -> Option<(PlayerId, InFlightStage)> {
     let Choice {
+        object,
         player,
         declarations,
         designations,
+        reserved_life,
         ..
     } = choice(view, request)?;
     let chosen = declarations
         .iter()
         .take_while(|choice| {
-            choice.kind() == EntryValueKind::Opponent
-                && crate::game::entry_values::opponents(view, player).is_empty()
+            crate::game::entry_payment::skips(view, player, object, **choice, reserved_life)
         })
         .map(|_| None)
         .collect::<Vec<_>>();
@@ -120,8 +254,16 @@ pub(super) fn answer(
         declarations,
         mut designations,
         tribute,
+        reserved_life,
     } = choice(view, request).ok_or(EngineFault::InvalidInFlightCursor)?;
-    crate::game::entry_values::validate_answers(view, player, &declarations, chosen)?;
+    crate::game::entry_values::validate_answers(
+        view,
+        player,
+        object,
+        reserved_life,
+        &declarations,
+        chosen,
+    )?;
     if chosen.len() != declarations.len() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -148,6 +290,7 @@ pub(super) fn answer(
     super::visit(&mut request.mutations, &mut |mut operand| {
         if operand.object() == object {
             operand.designations().clone_from(&designations);
+            operand.add_chosen_counts(view)?;
         }
         Ok(())
     })?;
@@ -182,9 +325,11 @@ pub(super) fn validate(
     request: &EntryIntegerInstruction,
 ) -> Result<(), EngineFault> {
     let Choice {
+        object,
         player,
         declarations,
         designations,
+        reserved_life,
         ..
     } = choice(view, request).ok_or(EngineFault::InvalidInFlightCursor)?;
     let InFlightStage::EntryValues(progress) = &cursor.stage else {
@@ -197,7 +342,14 @@ pub(super) fn validate(
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    crate::game::entry_values::validate_answers(view, player, &declarations, &progress.chosen)
+    crate::game::entry_values::validate_answers(
+        view,
+        player,
+        object,
+        reserved_life,
+        &declarations,
+        &progress.chosen,
+    )
 }
 
 pub(in crate::game) fn prepared_stage(

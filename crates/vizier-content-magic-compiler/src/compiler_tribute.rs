@@ -1,15 +1,4 @@
 //! Tribute is a numbered entry replacement and a history-dependent source trigger.
-use crate::{AbilityAst, EffectSpec, ReplacementEffectSpec};
-
-pub(crate) fn tribute(amount: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::ReplacementEffect(
-            ReplacementEffectSpec::Tribute { amount },
-        )),
-        "keyword.tribute",
-        "tribute.entry",
-    )
-}
 
 pub(super) fn validate_source_keyword(
     card: &crate::NormalizedCard,

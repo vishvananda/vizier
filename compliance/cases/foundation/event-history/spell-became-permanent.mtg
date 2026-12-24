@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.event_history.spell_became_permanent";
+case = "Dream Thief excludes the spell that became it from another blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-history", "persistence:event-history-spell-became-permanent"];
+covers = ["400.7", "601.2i", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "55be0fd0-b371-4b9e-920f-3123bb37a1e0" as $first { owner = A; zone = hand; }
+  card oracle "55be0fd0-b371-4b9e-920f-3123bb37a1e0" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

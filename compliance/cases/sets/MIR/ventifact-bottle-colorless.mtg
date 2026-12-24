@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.ventifact-bottle-colorless";
+case = "The mana that the charge counter of Ventifact Bottle becomes is colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Ventifact Bottle"];
+covers = ["106.1b", "106.4", "505.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f167e2f-7b89-4ae2-8332-7c978f71522e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EMA.aven-riftwatcher";
+case = "Aven Riftwatcher enters with three time counters and gains two life when it enters and again when it returns to a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Aven Riftwatcher"];
+covers = ["702.63a", "603.6a", "603.6c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "a4d22abe-87c5-4f6b-ad14-4a7935883169" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $uns targeting $card;
+}

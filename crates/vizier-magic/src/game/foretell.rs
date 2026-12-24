@@ -94,7 +94,7 @@ pub(super) fn execute(
     let Some(payment) = spend_mana(
         &before_mana,
         &requirements,
-        &super::mana::ManaSpendKind::Other,
+        &super::mana::ManaSpendKind::Foretell,
         &engine.mana_spend_permissions(meta.player),
         engine.unlimited_mana_for(meta.player),
     ) else {
@@ -278,7 +278,7 @@ pub(crate) mod tests {
             .id_for("Creature")
             .expect("creature");
         let restriction = ManaRestrictionId::from_definition(
-            vizier_content_magic::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(
+            vizier_content_magic::ManaSpendRestrictionDefinition::activate_permanent_card_type(
                 creature,
             ),
         )

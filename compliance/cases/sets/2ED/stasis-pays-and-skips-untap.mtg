@@ -20,7 +20,7 @@ state {
     owner = B; controller = B; zone = battlefield; tapped = true;
   }
   card "Mountain" as $draw_card { owner = B; zone = library; }
-  mana B = { blue: 1 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

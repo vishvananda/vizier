@@ -1,0 +1,15 @@
+legal;
+$green.tapped = true;
+$white1.tapped = true;
+$white2.tapped = true;
+$red.tapped = true;
+$land.tapped = true;
+A.life = 21;
+$att.damage = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Soldier"];
+battlefield.objects = [$att, $green, $white1, $white2, $red, $land, $created_token_1];
+$card.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.6ED.goblin-recruiter";
+case = "Goblin Recruiter finds three Goblin cards and puts them on top of the library in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Goblin Recruiter"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "792e1072-00bf-4f63-b956-5f20cdf09f11" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $draw { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker;
+    card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $tarfire;
+    card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raiders;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler1;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler5;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$piker, $tarfire, $raiders];
+  A choose for $card choice 0 = ordered [$tarfire, $piker, $raiders];
+  A cast $draw;
+}

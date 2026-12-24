@@ -7,7 +7,15 @@
     "392"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.J25.aether-channeler",
+    "set.J25.aether-channeler-flying",
+    "set.J25.aether-channeler-other",
+    "set.J25.aether-channeler-self"
+  ]
 }

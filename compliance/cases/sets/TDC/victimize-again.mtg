@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.victimize-again";
+case = "Victimize returns nothing without a creature to sacrifice, and returns the cards once there is one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Victimize"];
+covers = ["608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5, green: 1 };
+  mana B = {};
+  card oracle "240e85d3-e495-4877-8609-4b4056c402f7" as $card { owner = A; zone = hand; }
+  card oracle "240e85d3-e495-4877-8609-4b4056c402f7" as $card2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $third { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$first, $second]; };
+  A cast $victim;
+  A cast $card2 choosing { target_group 1 = [$first, $second]; };
+  A choose for $card2 choice 0 = [$victim];
+}

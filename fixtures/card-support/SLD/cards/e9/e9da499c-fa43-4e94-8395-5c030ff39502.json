@@ -6,8 +6,13 @@
     "1521",
     "1521★"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.EMA.price-of-progress"
+  ]
 }

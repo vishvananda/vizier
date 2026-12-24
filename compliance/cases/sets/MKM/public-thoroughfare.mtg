@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.public-thoroughfare";
+case = "Public Thoroughfare enters tapped and stays when its controller taps an untapped artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Public Thoroughfare"];
+covers = ["614.1d", "603.6a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de5b995c-9691-4555-9070-66bcbc29f955" as $new { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $new;
+  A pass priority;
+  B pass priority;
+  A choose for $new choice 0 = true;
+  A choose for $new choice 0 = [$fit];
+}

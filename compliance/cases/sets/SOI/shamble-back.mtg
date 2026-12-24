@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOI.shamble-back";
+case = "Shamble Back exiles a creature card from a graveyard, creates a 2/2 black Zombie and gains its caster 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Shamble Back"];
+covers = ["115.1a", "406.2", "111.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; zone = graveyard; }
+  card oracle "11a20648-fdb6-4f52-8fda-c66985e0c044" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $dead;
+}

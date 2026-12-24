@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ORI.thornbow-archer";
+case = "An opponent with an Elf loses nothing to the first Thornbow Archer trigger and one life to the second after the Elf has died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Thornbow Archer"];
+covers = ["603.2", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a9b35457-0f1c-495c-a508-6f6693835051" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9b35457-0f1c-495c-a508-6f6693835051" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting $elf hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

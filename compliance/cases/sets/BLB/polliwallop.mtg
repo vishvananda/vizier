@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.polliwallop";
+case = "Polliwallop is one cheaper per own Frog and the own creature deals twice its power to a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Polliwallop"];
+covers = ["702.41a", "601.2f", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "efd2a4ca-1bd0-4762-a997-f099326b1746" as $card { owner = A; zone = hand; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $theirfrog { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$frog]; target_group 2 = [$theirs]; };
+}

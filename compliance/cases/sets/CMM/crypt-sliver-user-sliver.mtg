@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.crypt-sliver-user-sliver";
+case = "A Sliver tries to use the ability that Crypt Sliver grants";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Crypt Sliver"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b0bc2d60-20d0-4ca2-be86-65b297226ac7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $metal ability printed 1 targeting $card;
+}

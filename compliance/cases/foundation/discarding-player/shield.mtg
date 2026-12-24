@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.discarding_player.shield";
+case = "Healing Salve prevents the damage dealt by Megrim";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-shield"];
+covers = ["701.9a", "603.2", "603.3", "608.2c", "120.3a", "615.1a", "119.3"];
+
+state {
+  card oracle "633ad9e2-9f55-4a1c-9248-661ad4b0e1dc" as $source { owner = A; zone = battlefield; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $ward { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $ward choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = [$b];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

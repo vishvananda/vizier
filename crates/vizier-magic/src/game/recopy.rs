@@ -58,6 +58,7 @@ pub(super) fn push_mutation(
             copiable,
             copied_from: ObjectReference::Live(*target),
             established_at: engine.state.next_timestamp,
+            beneath: Vec::new(),
         })),
     });
     Ok(())

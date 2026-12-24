@@ -6,8 +6,18 @@
     "51",
     "83"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.LCC.master-of-dark-rites",
+    "set.LCC.master-of-dark-rites-itself",
+    "set.LCC.master-of-dark-rites-other",
+    "set.LCC.master-of-dark-rites-rats",
+    "set.LCC.master-of-dark-rites-three",
+    "set.LCC.master-of-dark-rites-vampire"
+  ]
 }

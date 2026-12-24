@@ -1,5 +1,4 @@
 use super::default_ruleset;
-use crate::EffectSpec;
 
 pub(super) fn assert_spell_cast_may_pay_untap_target_compiles_for_each_color() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -29,20 +28,13 @@ pub(super) fn assert_spell_cast_may_pay_untap_target_compiles_for_each_color() {
         let trigger = ability.spec.trigger.as_ref().expect("spell-cast trigger");
         assert_eq!(
             trigger.object_filter,
-            Some(crate::TargetSpecPredicate::SpellColor(color))
+            Some(crate::TargetSpecPredicate::spell_color(color))
         );
         assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
         assert_eq!(
             ability.spec.targets[0].predicate,
             crate::TargetSpecPredicate::Permanent
         );
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::Target,
-            }]
-        ));
         let payment = trigger.resolution_payment.as_ref().expect("payment");
         assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
         assert!(matches!(
@@ -66,31 +58,24 @@ pub(super) fn assert_upkeep_may_untap_target_and_source_compiles_as_typed_option
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("upkeep untap trigger");
     assert_eq!(compiled.abilities.len(), 2);
     assert!(matches!(
-        &compiled.abilities[0].spec.effects[..],
-        [EffectSpec::StaticUntapRestriction(
-            crate::UntapRestrictionSubject::Source
-        )]
+        crate::decode_static_restriction(&compiled.abilities[0].program),
+        Ok(
+            crate::StaticRestriction::DoesNotUntapDuringControllersUntapStep {
+                subject: crate::UntapRestrictionSubject::Source
+            }
+        )
     ));
     let ability = &compiled.abilities[1];
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::Target,
-            },
-            EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::Source,
-            },
-        ]
-    ));
-    assert_eq!(
-        ability.spec.targets[0].predicate,
-        crate::TargetSpecPredicate::TappedCreatureControlledBy(
-            crate::TargetSpecControllerRelation::OpponentOfSourceController
-        )
+    assert!(
+        matches!(ability.spec.targets.as_slice(), [crate::TargetSpec{predicate: crate::TargetSpecPredicate::ObjectMatching {
+        domain:vizier_content_magic::TargetObjectDomain::Permanent,
+        predicate:vizier_rules::ObjectPredicate::All(parts),inputs
+    },..}] if inputs.as_slice()==[crate::TargetSpecPredicateInput::Controller]
+        && parts.contains(&vizier_rules::ObjectPredicate::Tapped)
+        && parts.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()))
+        && parts.contains(&vizier_rules::ObjectPredicate::ControlledByOpponentOf(0)))
     );
+    assert!(ability.trigger_optional);
     assert_eq!(
         ability
             .program

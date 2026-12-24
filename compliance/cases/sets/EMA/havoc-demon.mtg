@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EMA.havoc-demon";
+case = "When Havoc Demon dies, all creatures of both players get minus 5 / minus 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Havoc Demon"];
+covers = ["603.6c", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "246d7f6b-7ffa-46dc-b5cb-6959f47a7dc3" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "2f092562-9e17-43cd-aeb8-d0567f99363e" as $throat { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $throat targeting $card;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.memorial-vault-self";
+case = "Memorial Vault cannot sacrifice itself for its own cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Memorial Vault"];
+covers = ["118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10dda10f-2549-47e5-9a8b-fb414cf38d3f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A activate $card ability printed 1 choosing { sacrifice = $card; };
+}

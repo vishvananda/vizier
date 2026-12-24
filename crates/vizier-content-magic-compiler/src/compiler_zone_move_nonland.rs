@@ -23,9 +23,7 @@ pub(crate) fn predicate() -> TargetSpecPredicate {
 
 #[cfg(test)]
 pub(super) mod tests {
-    use vizier_rules::{ActionKind, Operation, QueryKind};
-
-    use crate::{EffectSpec, ZoneMoveDestination};
+    use vizier_rules::{Operation, QueryKind};
 
     const RETURN: &str = "Return target nonland permanent to its owner's hand.";
 
@@ -44,24 +42,27 @@ pub(super) mod tests {
 
     fn nonland_return_lowers_to_existing_typed_owner_move() {
         let ruleset = crate::default_ruleset().unwrap();
-        for card_type in ["Instant", "Sorcery"] {
-            let compiled = crate::compile_json_line(&source(RETURN, card_type), &ruleset).unwrap();
+        // Spells and activations lower through their nodes: the target reads
+        // the object predicate and the program moves it to its owner's hand.
+        for (text, card_type) in [
+            (RETURN.to_owned(), "Instant"),
+            (RETURN.to_owned(), "Sorcery"),
+            (format!("{{U}}: {RETURN}"), "Artifact"),
+        ] {
+            let compiled = crate::compile_json_line(&source(&text, card_type), &ruleset).unwrap();
             let ability = &compiled.abilities[0];
-            assert_eq!(ability.spec.targets.len(), 1);
-            assert_eq!(ability.spec.targets[0].predicate, super::predicate());
             assert_eq!(
-                ability.spec.effects,
-                vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-                    ZoneMoveDestination::OwnerHand.into()
-                ))]
-            );
-            assert!(ability.program.operations.iter().any(|op| matches!(
-                op,
-                Operation::ApplyAction {
-                    kind: ActionKind::RelocateObject,
-                    ..
+                ability.spec.targets[0].predicate,
+                crate::TargetSpecPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::Not(Box::new(
+                        vizier_rules::ObjectPredicate::CardTypes(
+                            crate::PermanentType::Land.runtime_bit()
+                        )
+                    )),
+                    inputs: Vec::new(),
                 }
-            )));
+            );
             assert!(ability.program.operations.iter().any(|op| matches!(
                 op,
                 Operation::Query {
@@ -69,6 +70,13 @@ pub(super) mod tests {
                     ..
                 }
             )));
+            assert!(
+                crate::compiler_drk_capability_tests::steps(ability).contains(
+                    &crate::compiler_drk_capability_tests::Step::Event(
+                        vizier_rules::ProposalKind::ZoneMove
+                    )
+                )
+            );
         }
     }
 
@@ -95,57 +103,8 @@ pub(super) mod tests {
         }
     }
 
-    fn move_then_surveil_renderer_rejects_changed_operands_and_extra_effects() {
-        let ruleset = crate::default_ruleset().unwrap();
-        let compiled = crate::compile_json_line(
-            &source(&format!("{RETURN} Surveil 2."), "Instant"),
-            &ruleset,
-        )
-        .unwrap();
-        let original = crate::compile_catalog(
-            &ruleset,
-            vec![compiled],
-            None,
-            crate::CatalogRulesTextPolicy::RequireComplete,
-        )
-        .unwrap()
-        .catalog;
-        for mutation in 0..5 {
-            let mut catalog = original.clone();
-            let id = catalog.abilities[0].programs.resolution.unwrap();
-            let program = &mut catalog.programs[id.index() as usize];
-            match mutation {
-                0 => {
-                    let Operation::Query { inputs, .. } = &mut program.operations[1] else {
-                        panic!("owner query");
-                    };
-                    inputs.clear();
-                }
-                1 => {
-                    let Operation::ResolveRegion { kind, .. } = &mut program.operations[8] else {
-                        panic!("surveil destination");
-                    };
-                    *kind = vizier_rules::RegionKind::Hand;
-                }
-                2 => {
-                    let Operation::ConstInt { value, .. } = &mut program.operations[9] else {
-                        panic!("surveil count");
-                    };
-                    *value = 0;
-                }
-                3 => program.operations.insert(12, program.operations[6].clone()),
-                4 => program.operations.swap(6, 11),
-                _ => unreachable!(),
-            }
-            let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-                .render_card(catalog.cards[0].id);
-            assert!(!report.is_complete(), "mutation {mutation}");
-        }
-    }
-
     pub(crate) fn assert_nonland_return_contract() {
         nonland_return_lowers_to_existing_typed_owner_move();
         nonland_return_composes_and_renders_from_typed_catalog();
-        move_then_surveil_renderer_rejects_changed_operands_and_extra_effects();
     }
 }

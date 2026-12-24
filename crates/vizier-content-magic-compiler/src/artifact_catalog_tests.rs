@@ -85,3 +85,25 @@ fn aggregate_admission_preserves_ruleset_pins_and_artifact_coverage() {
         Err(CardPackCompileError::Artifact(_))
     ));
 }
+
+#[test]
+fn a_release_comes_from_the_link_result() {
+    use vizier_content_magic::content_parts::{produce_release, reassemble_release};
+    let (evidence, _) = promoted();
+    let linked = link_cardpack_with_rulesets(
+        SOURCE,
+        &evidence,
+        &default_ruleset().unwrap(),
+        &crate::compiler_ruleset::stable_base_ruleset().unwrap(),
+        oracle_fixture_fingerprint(),
+        crate::compile_oracle_fixture,
+        None,
+    )
+    .unwrap();
+    // The producer proves each row against the linked row before it returns.
+    let release = produce_release(&linked).unwrap();
+    assert_eq!(
+        reassemble_release(&release).unwrap(),
+        compile_oracle_fixture_artifact(SOURCE, &evidence).unwrap()
+    );
+}

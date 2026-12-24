@@ -7,7 +7,16 @@
     "444"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.MSH.patriot-shield-wielder",
+    "set.MSH.patriot-shield-wielder-hexproof",
+    "set.MSH.patriot-shield-wielder-hexproof-partner",
+    "set.MSH.patriot-shield-wielder-opponent",
+    "set.MSH.patriot-shield-wielder-self"
+  ]
 }

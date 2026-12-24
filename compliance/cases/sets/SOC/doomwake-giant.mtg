@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.doomwake-giant";
+case = "Doomwake Giant shrinks only opposing creatures when it enters and when another enchantment of its controller enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Doomwake Giant"];
+covers = ["603.6a", "613.4c", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4, white: 1 }; mana B = {};
+  card oracle "ba069664-9f92-47c7-b556-9e5143a22579" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $holy targeting $mine;
+}

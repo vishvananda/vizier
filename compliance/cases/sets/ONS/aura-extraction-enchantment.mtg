@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.aura-extraction-enchantment";
+case = "Aura Extraction targets an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Aura Extraction"];
+covers = ["401.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "84100106-1f97-4859-aadd-a35796ee000f" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $ench;
+}

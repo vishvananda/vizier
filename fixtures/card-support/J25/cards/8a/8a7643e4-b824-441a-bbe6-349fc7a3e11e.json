@@ -5,8 +5,15 @@
   "collector_numbers": [
     "366"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.J25.starlit-mantle",
+    "set.J25.starlit-mantle-foe",
+    "set.J25.starlit-mantle-own"
+  ]
 }

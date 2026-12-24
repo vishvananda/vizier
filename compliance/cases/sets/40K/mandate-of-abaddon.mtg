@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.mandate-of-abaddon";
+case = "Mandate of Abaddon destroys every creature with less power than the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Mandate of Abaddon"];
+covers = ["601.2c", "701.8a", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {  };
+  card oracle "20582c7b-edd3-4189-98ec-8fabd39034b0" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $chosen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $small_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $zero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $equal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $chosen;
+}

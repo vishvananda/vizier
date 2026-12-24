@@ -236,7 +236,8 @@ _domains('card_names', [(owner, 'name', ()) for owner in
 _domains('keywords', [('CardDefinition', 'keywords', ()), ('TokenDefinition', 'keywords', ()),
                       ('PermanentCharacteristics', 'required_keywords', ()), ('AttachedObjectHasKeyword', 'keyword', ())])
 _domains('mechanics', [('AbilityDefinition', 'mechanic', ())])
-_domains('supertypes', [('TypeLine', 'supertypes', ())])
+_domains('supertypes', [('TypeLine', 'supertypes', ()), ('ManaSpendTerm', 'atom', ('Quality', 'Supertype')),
+                        ('ManaRiderSpell', 'quality', ('Supertype',))])
 _domains('costs', [('FaceDefinition', 'mana_cost', ()), ('TokenDefinition', 'mana_cost', ()),
                    ('ActivationDefinition', 'mana_cost', ('Some',)), ('PerSelectedPermanent', 'cost', ()),
                    ('PerSourceCounter', 'cost', ()), ('ResolutionPaymentDefinition', 'cost', ('Fixed',)),
@@ -254,8 +255,9 @@ _domains('card_types', [(owner, field, ()) for owner, field in (
     ('StaticSelectorDefinition', 'excluded_permanent_types'), ('StaticSelectorDefinition', 'permanent_types'),
     ('TargetNumericComparison', 'required_types'), ('TargetPlayerZoneCards', 'card_types'), ('ZoneCards', 'card_types'))]
     + [('AbilityDefinition', 'additional_costs', ('SacrificePermanent', 'PermanentTypes')),
-       ('AbilityDefinition', 'resolution_mana_spend_restrictions', ('CastSpellWithCardType',)),
-       ('ActivationDefinition', 'mana_spend_restrictions', ('CastSpellWithCardType',)),
+       ('ManaSpendTerm', 'atom', ('Quality', 'CardType')),
+       ('ManaRiderSpell', 'quality', ('CardType',)),
+       ('ManaRiderSpell', 'card_type', ('Some',)),
        ('ResolutionSacrificeDefinition', 'predicate', ('PermanentTypes',)),
        ('SpellCharacteristics', 'exclude_if_targeted_by_other_same_name_source_type', ('Some',))]
     + [('TargetGroupDefinition', 'predicate', (variant,)) for variant in
@@ -268,7 +270,8 @@ _domains('subtypes', [(owner, field, ()) for owner, field in (
     + [('TargetGroupDefinition', 'predicate', (variant,)) for variant in
        ('ActivePlayerContinuousCreatureWithoutSubtypes', 'PermanentSubtypes')]
     + [('TriggerDefinition', 'object_filter', ('Some', variant)) for variant in
-       ('PermanentSubtypes', 'PermanentWithoutSubtypes')])
+       ('PermanentSubtypes', 'PermanentWithoutSubtypes')]
+    + [('ManaSpendTerm', 'atom', ('Quality', 'Subtype')), ('ManaRiderSpell', 'quality', ('Subtype',))])
 
 
 def inventory(export):

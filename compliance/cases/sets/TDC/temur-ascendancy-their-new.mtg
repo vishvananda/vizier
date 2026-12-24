@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDC.temur-ascendancy-their-new";
+case = "A creature that came this turn has haste only under the control of the player of the enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Temur Ascendancy"];
+covers = ["302.6", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = { white: 1, colorless: 1 };
+  card oracle "e68dc47c-692f-4420-9799-eee104017273" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $new { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $new;
+  B attack [$new] at A;
+}

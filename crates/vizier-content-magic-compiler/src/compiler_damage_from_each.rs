@@ -77,6 +77,10 @@ fn announced_source_program(spec: &AbilitySpec) -> Option<Program> {
     {
         return None;
     }
+    Some(announced_program())
+}
+
+pub(crate) fn announced_program() -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let source_group = Register::new(1, ValueType::Int);
     let sources = Register::new(2, ValueType::TargetSet);
@@ -84,7 +88,7 @@ fn announced_source_program(spec: &AbilitySpec) -> Option<Program> {
     let recipients = Register::new(4, ValueType::TargetSet);
     let recipient = Register::new(5, ValueType::Target);
     let kind = ActionKind::ApplySourcePowerDamageToTarget;
-    Some(Program {
+    Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -130,10 +134,10 @@ fn announced_source_program(spec: &AbilitySpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
-fn battlefield_source_program() -> Program {
+pub(crate) fn battlefield_source_program() -> Program {
     let battlefield = Register::new(0, ValueType::Region);
     let creature_type = Register::new(1, ValueType::Int);
     let creatures = Register::new(2, ValueType::ObjectSet);

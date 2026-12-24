@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.shocker";
+case = "The player damaged by Shocker discards the whole hand and draws as many cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Shocker"];
+covers = ["603.2", "701.9", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8981d1d1-e102-4a3d-96ad-3904c83d1611" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $h2 { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $mine { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $spare; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A attack [$card] at B;
+}

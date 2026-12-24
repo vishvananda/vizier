@@ -1,0 +1,30 @@
+compliance = 5;
+id = "node.library.prefix";
+case = "Raven Guild Master exiles only the top ten cards of the damaged player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "combat", "library", "exile"];
+covers = ["401.2", "510.2", "603.2", "609.3", "701.13a"];
+
+state {
+  card oracle "1dfaa773-7cd5-4489-9790-661cef4ed6f3" as $raven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $own { owner = A; zone = library; }
+  zone B.library bottom_to_top {
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card0;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card1;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card2;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card3;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card4;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card5;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card6;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card7;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card8;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card9;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card10;
+  }
+}
+actions {
+  A attack [$raven] at B;
+  checkpoint;
+}

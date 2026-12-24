@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.treetop-ambusher-theirs";
+case = "The attack trigger of Treetop Ambusher targets only a creature you control (theirs)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Treetop Ambusher"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "72949d87-76cd-472c-86b3-2b7d5fce3159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $theirs;
+}

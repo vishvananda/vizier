@@ -78,7 +78,7 @@ pub(super) fn assert_competing_land_mana_replacements() {
                 .mana_units(*activation)
                 .expect("replacement mana units")
                 .iter()
-                .all(|unit| unit.kind == selected)
+                .all(|unit| selected.kind() == Some(unit.kind))
         );
     }
     let choices = activations
@@ -86,6 +86,6 @@ pub(super) fn assert_competing_land_mana_replacements() {
         .map(|activation| activation.mana_kind.expect("replacement kind choice"))
         .collect::<Vec<_>>();
     assert_eq!(choices.len(), 2);
-    assert!(choices.contains(&crate::state::ManaKind::Black));
-    assert!(choices.contains(&crate::state::ManaKind::Colorless));
+    assert!(choices.contains(&crate::state::ManaKind::Black.into()));
+    assert!(choices.contains(&crate::state::ManaKind::Colorless.into()));
 }

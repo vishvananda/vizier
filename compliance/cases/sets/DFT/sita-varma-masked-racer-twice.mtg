@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.sita-varma-masked-racer-twice";
+case = "A second activation of the exhaust ability is refused although it can be paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Sita Varma, Masked Racer"];
+covers = ["602.5b", "702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, blue: 2 };
+  mana B = {};
+  card oracle "3b9bc41a-a43f-4be7-9452-f61f5ad5b482" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 0; };
+  A choose for $card choice 0 = false;
+  A activate $card ability printed 1 choosing { variable x = 0; };
+}

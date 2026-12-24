@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.kicker_branch.mana_value_unpaid";
+case = "Overload leaves a mana value three artifact when not kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "kicker", "persistence:kicker-branch-mana-value-unpaid"];
+covers = ["202.3", "608.2c", "702.33d", "702.33e"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "07159efc-c69f-4164-a8ca-9da641dbf702" as $spell { owner = A; zone = hand; }
+  card oracle "645571f1-a775-4834-8b79-8852d38c9587" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

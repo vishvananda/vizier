@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.7ED.goblin-gardener";
+case = "When Goblin Gardener dies, its trigger destroys the targeted land and no other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Goblin Gardener"];
+covers = ["603.6c", "701.8a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "29781b19-0917-4d8f-abe3-df0b7e96d8a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

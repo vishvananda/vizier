@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.GTC.orzhov-charm";
+case = "Orzhov Charm returns your creature with your Aura, destroys a creature for life equal to its toughness, and reanimates a card of mana value one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Orzhov Charm"];
+covers = ["601.2b", "700.2a", "701.8a", "119.3", "704.5m", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2 };
+  card oracle "26f8626a-ce64-450c-bda5-833df2fbb4fb" as $bounce { owner = A; zone = hand; }
+  card oracle "26f8626a-ce64-450c-bda5-833df2fbb4fb" as $kill { owner = A; zone = hand; }
+  card oracle "26f8626a-ce64-450c-bda5-833df2fbb4fb" as $raise { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pacify { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $pacify targeting $mine;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $holy targeting $mine;
+  A cast $bounce choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A cast $kill choosing { mode_group 1 = [mode 2]; target_group 1 = [$victim]; };
+  A cast $raise choosing { mode_group 1 = [mode 3]; target_group 1 = [$one]; };
+}

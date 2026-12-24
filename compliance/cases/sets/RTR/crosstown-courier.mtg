@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.RTR.crosstown-courier";
+case = "Crosstown Courier with Holy Strength deals three combat damage and that player mills three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Crosstown Courier"];
+covers = ["510.2", "603.2", "120.3a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "82184f0a-54a1-4ae0-9b99-2b3450c6e544" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+}
+
+actions {
+  A cast $holy targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

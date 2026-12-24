@@ -5,8 +5,17 @@
   "collector_numbers": [
     "7166"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.OTJ.shoot-the-sheriff",
+    "set.OTJ.shoot-the-sheriff-assassin",
+    "set.OTJ.shoot-the-sheriff-mercenary",
+    "set.OTJ.shoot-the-sheriff-pirate",
+    "set.OTJ.shoot-the-sheriff-rogue",
+    "set.OTJ.shoot-the-sheriff-warlock"
+  ]
 }

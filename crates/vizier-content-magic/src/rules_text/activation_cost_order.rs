@@ -19,7 +19,8 @@ pub(super) fn source_disposition_after_additional_costs(
             additional_costs,
             [crate::AdditionalCostDefinition::DiscardChosenCard
                 | crate::AdditionalCostDefinition::Blight(_)
-                | crate::AdditionalCostDefinition::PayLife(_)]
+                | crate::AdditionalCostDefinition::PayLife(_)
+                | crate::AdditionalCostDefinition::PayPlayerCounters { .. }]
         )
 }
 
@@ -49,7 +50,7 @@ pub(super) fn append_source_disposition(
             }
             *separator = ", ";
         }
-        crate::ActivationSourceDisposition::Discard => {
+        crate::ActivationSourceDisposition::Discard | crate::ActivationSourceDisposition::Cycle => {
             output.text(*separator);
             output.text("Discard this card");
             *separator = ", ";

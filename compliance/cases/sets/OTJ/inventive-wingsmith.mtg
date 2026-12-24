@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTJ.inventive-wingsmith";
+case = "A spell cast from the graveyard does not stop Inventive Wingsmith from getting a flying counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Inventive Wingsmith"];
+covers = ["603.4", "122.1b", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96186b7e-3dd3-44e7-ad23-79638787004c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A cast $twice;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

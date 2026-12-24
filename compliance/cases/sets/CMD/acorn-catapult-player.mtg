@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMD.acorn-catapult-player";
+case = "Acorn Catapult deals one damage to a player and that player gets a Squirrel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Acorn Catapult"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "56d13879-2dc5-4d84-918b-4bd1a5fc2a33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

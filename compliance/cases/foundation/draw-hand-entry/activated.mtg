@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.draw_hand_entry.activated";
+case = "Gretchen Titchwillow puts a land from hand onto the battlefield after drawing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "draw-hand-entry", "persistence:draw-hand-entry-activated"];
+covers = ["608.2c", "608.2d", "121.1", "305.4", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  card oracle "cedeea30-b580-4ea7-bbc3-7358fed8ae61" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $new { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = true;
+  checkpoint;
+  A choose for $source choice 0 = [$new];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.eiganjo-exemplar-alone";
+case = "A Bear attacking alone gets nothing from the Exemplar, a Warrior attacking alone on the next turn gets +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Eiganjo Exemplar"];
+covers = ["506.5", "603.2", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8e0f4e22-0677-4246-a4c5-6fcc74cb54a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$bear] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$piker] at B;
+}

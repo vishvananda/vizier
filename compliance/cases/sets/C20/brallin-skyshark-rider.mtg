@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.C20.brallin-skyshark-rider";
+case = "Brallin fetches Shabraz, grows and pings the opponent when its controller and not the opponent discards, and gives a Shark trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Brallin, Skyshark Rider"];
+covers = ["702.124j", "603.2", "120.3a", "702.19b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "464df46a-079b-47c1-95e7-930160abef2f" as $card { owner = A; zone = hand; }
+  card oracle "7599fe9a-b6a5-491b-a308-aef3bf1e9daf" as $shark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime_b { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_spare { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7599fe9a-b6a5-491b-a308-aef3bf1e9daf" as $found; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare_lib; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A cast $crime targeting A;
+  A choose for $crime choice 0 = $spare;
+  A pass priority;
+  B pass priority;
+  A cast $crime_b targeting B;
+  B choose for $crime_b choice 0 = $b_spare;
+  A activate $card ability printed 3 targeting $shark;
+  A attack [$shark] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$thopter -> $shark];
+  A assign combat_damage from $shark = [$thopter: 2, B: 1];
+}

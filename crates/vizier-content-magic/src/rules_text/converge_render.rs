@@ -31,6 +31,9 @@ fn render_with_ability_word(
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let invalid = || RulesTextErrorKind::InvalidProgramShape("mana colors spent");
     if let Some(id) = ability.programs.replacement {
+        if ability.programs.condition.is_some() {
+            return Err(invalid());
+        }
         let program = catalog.program(id).ok_or_else(invalid)?;
         let StaticOperation::EntersWithManaColorsCounters { counter } =
             crate::decode_static_operation(program).map_err(|_| invalid())?

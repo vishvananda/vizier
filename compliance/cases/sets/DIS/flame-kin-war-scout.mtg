@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DIS.flame-kin-war-scout";
+case = "The Scout stays when it enters itself, then is sacrificed for another creature and deals it exactly four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Flame-Kin War Scout"];
+covers = ["603.2", "608.2c", "701.21a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 7, green: 1 };
+  mana B = {};
+  card oracle "b00171b4-d1be-47e9-9293-ea57092f196b" as $card { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $big;
+}

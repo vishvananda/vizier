@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C15.jareth-leonine-titan";
+case = "Blocking Jareth gets plus seven plus seven and protection from green stops the damage of the green Wurm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Jareth, Leonine Titan"];
+covers = ["509.1i", "603.2", "602.2b", "702.16e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "019aa6a6-7be8-4c3d-8f3e-4ccce2b9c3d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$w] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $w];
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $card ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 5;
+  B pass priority; A pass priority;
+}

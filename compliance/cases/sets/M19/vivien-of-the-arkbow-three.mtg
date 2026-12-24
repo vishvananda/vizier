@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M19.vivien-of-the-arkbow-three";
+case = "Vivien's -3 has a creature deal damage equal to its power to a creature of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Vivien of the Arkbow"];
+covers = ["606.4", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "34fe53c2-8909-4786-b5c0-331de997ff81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$mine]; target_group 2 = [$foe]; };
+}

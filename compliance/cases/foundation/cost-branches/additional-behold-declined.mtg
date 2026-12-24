@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cost_branches.additional_behold_declined";
+case = "Without the behold the spell gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "behold", "near-miss"];
+covers = ["601.2b", "608.2c", "701.4a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $first_plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second_plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "8d84a706-080c-4fb2-b1b9-3dbb3294fb7b" as $spell { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $kept { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$attacker]; };
+}

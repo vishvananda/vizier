@@ -131,10 +131,13 @@ fn append_numeric_target_with_bound(
     output.text(match comparison.value {
         crate::TargetNumericValue::ManaValue => " with mana value ",
         crate::TargetNumericValue::Power => " with power ",
+        crate::TargetNumericValue::Toughness => " with toughness ",
         crate::TargetNumericValue::Counter(_) => unreachable!("counter target rendered above"),
     });
-    let suffix_bound =
-        comparison.value == crate::TargetNumericValue::Power || suffix_mana_value_bound;
+    let suffix_bound = matches!(
+        comparison.value,
+        crate::TargetNumericValue::Power | crate::TargetNumericValue::Toughness
+    ) || suffix_mana_value_bound;
     output.text(match comparison.comparison {
         crate::TargetComparison::LessThan => "less than ",
         crate::TargetComparison::LessThanOrEqual if !suffix_bound => "less than or equal to ",

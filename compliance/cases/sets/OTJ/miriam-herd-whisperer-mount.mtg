@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTJ.miriam-herd-whisperer-mount";
+case = "An opponent cannot target a Mount of Miriam's controller on that player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Miriam, Herd Whisperer"];
+covers = ["702.11b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d88014b-8189-4a88-bee3-c2310d36f6e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $jag { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $boltB { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mb { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B cast $boltB targeting $jag;
+}

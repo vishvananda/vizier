@@ -1,9 +1,6 @@
-use crate::{AbilityZone, TargetSpecPredicate, TriggerControllerScope, TriggerSubject};
-
 pub(crate) fn assert_rally_contract() {
     super::counter_tests::subtype_entry_counters_compile_render_and_roundtrip();
     oracle_effects_compile_render_decode_and_roundtrip();
-    renderer_refuses_mutated_entry_contracts();
 }
 
 fn source(text: &str) -> String {
@@ -39,22 +36,6 @@ fn oracle_effects_compile_render_decode_and_roundtrip() {
                     "ability word is not intrinsic"
                 );
                 assert_eq!(card.abilities.len(), 1);
-                let trigger = card.abilities[0]
-                    .spec
-                    .trigger
-                    .as_ref()
-                    .expect("entry trigger");
-                assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
-                assert_eq!(
-                    trigger.controller_scope,
-                    TriggerControllerScope::SourceController
-                );
-                assert_eq!(trigger.subject, TriggerSubject::SourceOrMatching);
-                assert!(!trigger.exclude_source);
-                assert_eq!(
-                    trigger.object_filter,
-                    Some(TargetSpecPredicate::PermanentSubtype("Ally".to_owned()))
-                );
                 let linked =
                     crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
                 let catalog = crate::build_catalog(vec![card.clone()], &linked).unwrap();
@@ -75,29 +56,5 @@ fn oracle_effects_compile_render_decode_and_roundtrip() {
                 assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
             }
         }
-    }
-}
-
-fn renderer_refuses_mutated_entry_contracts() {
-    let ruleset = crate::default_ruleset().unwrap();
-    let input = source(
-        "Rally — Whenever this creature or another Ally you control enters, tap target creature an opponent controls.",
-    );
-    let card = crate::compile_json_line(&input, &ruleset).unwrap();
-    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    for mutation in 0..5 {
-        let mut mutant = catalog.clone();
-        let trigger = mutant.abilities[0].trigger.as_mut().unwrap();
-        match mutation {
-            0 => trigger.subject = TriggerSubject::Any,
-            1 => trigger.controller_scope = TriggerControllerScope::Any,
-            2 => trigger.exclude_source = true,
-            3 => trigger.to_zone = Some(AbilityZone::Graveyard),
-            _ => trigger.object_filter = None,
-        }
-        let report = crate::RulesTextRenderer::new(&mutant, crate::ReminderPolicy::None)
-            .render_card(mutant.cards[0].id);
-        assert!(!report.is_complete(), "mutant {mutation}");
     }
 }

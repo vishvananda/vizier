@@ -5,8 +5,13 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.EMA.honden-of-seeing-winds"
+  ]
 }

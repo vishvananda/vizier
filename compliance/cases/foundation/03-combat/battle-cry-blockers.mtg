@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.combat.battle-cry-blockers";
+case = "Battle Cry untaps only controlled white creatures and toughens each creature that blocks this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "persistence:battle-cry-blockers", "block", "delayed-trigger", "duration", "instant", "toughness", "untap", "white"];
+covers = ["105.2", "509.1", "603.7", "608.2c", "611.2a", "611.3a", "701.21"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $white_blocker {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green_bystander {
+    owner = A; controller = A; zone = battlefield; tapped = true;
+    controlled_since = before_current_turn;
+  }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast oracle "b92afdba-5aea-42c8-bdd8-6ba5ff6cba4f" as $battle_cry;
+  checkpoint;
+  B attack [$attacker] at A hold;
+  A block [$white_blocker -> $attacker];
+}

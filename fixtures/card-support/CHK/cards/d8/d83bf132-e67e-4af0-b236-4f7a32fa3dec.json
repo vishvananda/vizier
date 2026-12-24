@@ -5,8 +5,16 @@
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.library_top.land_taken"
+  ],
+  "set_cases": [
+    "set.CHK.harsh-deceiver",
+    "set.CHK.harsh-deceiver-look",
+    "set.CHK.harsh-deceiver-nonland",
+    "set.CHK.harsh-deceiver-twice"
+  ]
 }

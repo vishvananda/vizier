@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.village-watch-bear";
+case = "The Reavers give no haste to a new Bear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Village Watch // Village Reavers"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b2ecaae4-41ee-4c61-b5ce-db4364b307fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A attack [$new] at B;
+}

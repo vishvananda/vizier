@@ -1,0 +1,38 @@
+compliance = 3;
+id = "foundation.life_gain_increase.history_total";
+case = "An end step counts each actual gain after replacement despite later life loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "life-gain", "replacement", "mill", "persistence:life-gain-history-total"];
+covers = ["119.3", "119.9", "513.1", "614.1a", "614.5", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { white: 1 };
+  card "Hope Estheim" as $hope { owner = A; controller = A; zone = battlefield; }
+  card "Knight of Dawn's Light" as $rule { owner = A; controller = A; zone = battlefield; }
+  card "Wall of Blood" as $loss { owner = A; controller = A; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card "Mountain" as $remaining;
+    card "Forest" as $one;
+    card "Island" as $two;
+    card "Swamp" as $three;
+    card "Plains" as $four;
+    card "Island" as $five;
+    card "Mountain" as $six;
+  }
+}
+actions {
+  A pass priority;
+  B cast "Reaping the Rewards" as $opponent;
+  A cast "Reaping the Rewards" as $first;
+  A cast "Reaping the Rewards" as $second;
+  A activate $loss ability printed 2;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THS.fanatic-of-mogis";
+case = "Fanatic of Mogis damages the opponent by its controller's devotion to red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Fanatic of Mogis"];
+covers = ["603.6a", "700.5", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f19d06af-6caf-41d8-8d0a-d5d50bd67900" as $card { owner = A; zone = hand; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $dead { owner = A; zone = graveyard; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $held { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

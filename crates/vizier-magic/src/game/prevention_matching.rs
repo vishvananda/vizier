@@ -36,6 +36,9 @@ pub(super) fn prevention_affected(
     effect: &EffectState,
     prevention: &PreventionEffect,
 ) -> Result<Vec<DamageAffected>, EngineFault> {
+    if super::described::is_general(effect) {
+        return super::described::affected(engine, damage, effect);
+    }
     if let Some(
         predicate @ (CHOSEN_SOURCE_DAMAGE_HALF_PREVENTION_PREDICATE
         | CHOSEN_UNBLOCKED_COMBAT_DAMAGE_PREVENTION_PREDICATE),

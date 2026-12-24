@@ -1,33 +1,10 @@
 //! Permanent control of a bounded group of creature targets.
-use crate::{
-    AbilityAst, AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec,
-    PermanentType, TargetSpecPredicate,
-};
+use crate::{AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, Capability, DurationKind, IterationAuthority, Operation, Program, ProgramKind,
     Register, SelectorKind, ValueType,
 };
-
-pub(crate) fn gain_control(maximum: u16) -> (AbilityAst, &'static str, &'static str) {
-    let mut target = crate::ability_spec::one(TargetSpecPredicate::PermanentTypes(vec![
-        PermanentType::Creature,
-    ]));
-    target.minimum = 0;
-    target.maximum = maximum;
-    (
-        crate::ability_spec::spell_effects(
-            vec![target],
-            vec![EffectSpec::SetController {
-                recipient: EffectRecipient::Target,
-                controller: EffectPlayer::AbilityController,
-            }],
-            Some(EffectDuration::Permanent),
-        ),
-        "spell.bounded_gain_control",
-        "continuous.bounded_gain_control",
-    )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [target_spec] = spec.targets.as_slice() else {

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.ability_kinds.group_base_size_spares_source";
+case = "Other creatures have the base size and the source keeps its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds"];
+covers = ["604.1", "613.4b"];
+
+state {
+  card oracle "1ed5751a-4b45-4cd2-b19c-ac84508de4f8" as $godhead { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $bears;
+}

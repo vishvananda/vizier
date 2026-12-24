@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.rise-of-the-ants";
+case = "Rise of the Ants makes two Insects and gains two life from hand and again by flashback, then is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Rise of the Ants"];
+covers = ["111.4", "119.3", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 10 };
+  mana B = {};
+  card oracle "d9d33dcd-3352-478e-afc4-40f2ff369c39" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+}

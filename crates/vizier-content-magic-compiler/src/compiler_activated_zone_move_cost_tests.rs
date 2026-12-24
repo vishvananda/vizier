@@ -1,30 +1,27 @@
 use crate::{
-    AdditionalCostSpec, EffectSpec, PermanentType, TargetSpecPredicate, ZoneMoveDestination,
-    compile_json_line, default_ruleset,
+    AdditionalCostSpec, PermanentType, TargetSpecPredicate, compile_json_line, default_ruleset,
 };
 
 pub(super) fn assert_land_sacrifice_is_preserved_on_source_return() {
     let ruleset = default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000901","name":"Generic Land Sacrifice Flyer","layout":"normal","mana_cost":"{3}{U}","type_line":"Creature — Bird","oracle_text":"Flying\nSacrifice a land: Return this creature to its owner's hand.","power":"2","toughness":"1","keywords":["Flying"]}"#;
     let compiled = compile_json_line(source, &ruleset).expect("activated return compiles");
-    let ability = compiled
-        .abilities
-        .iter()
-        .map(|ability| &ability.spec)
-        .find(|ability| {
-            matches!(
-                ability.effects.as_slice(),
-                [EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(
-                    crate::SourceMovement {
-                        object: vizier_content_text::effect::SourceMovementObject::Source,
-                        optional: false,
-                        followup: None,
-                        destination: ZoneMoveDestination::OwnerHand
-                    }
-                ))]
+    // The keyword line compiles to no ability, and the activated ability
+    // lowers through nodes: its program moves the source.
+    let [compiled_ability] = compiled.abilities.as_slice() else {
+        panic!("one activated ability: {:#?}", compiled.abilities);
+    };
+    assert!(crate::catalog_builder::display::is_node_lowered(
+        compiled_ability
+    ));
+    assert!(
+        crate::compiler_drk_capability_tests::steps(compiled_ability).contains(
+            &crate::compiler_drk_capability_tests::Step::Event(
+                vizier_rules::ProposalKind::ZoneMove
             )
-        })
-        .expect("source-return activation");
+        )
+    );
+    let ability = &compiled_ability.spec;
 
     assert!(
         matches!(

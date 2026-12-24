@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.foreboding-fruit";
+case = "Foreboding Fruit paid with three black mana makes the target draw two and lose two, and gives the caster a Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Foreboding Fruit"];
+covers = ["121.2", "119.3", "111.10b", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "33a162f3-e781-494f-ab8f-12a84801a694" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deep;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting B;
+}

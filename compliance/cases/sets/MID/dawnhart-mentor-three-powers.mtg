@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.dawnhart-mentor-three-powers";
+case = "With a third different power of your own the coven ability can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Dawnhart Mentor"];
+covers = ["602.5b", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e12fb44a-524e-4603-a89c-fad8204fdb2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $mem { owner = A; zone = hand; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mem;
+  A activate $card ability printed 2 targeting $bear;
+}

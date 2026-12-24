@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LCI.oltec-archaeologists";
+case = "One copy returns an artifact card from the graveyard, another scries three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Oltec Archaeologists"];
+covers = ["700.2", "701.22a", "603.6a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 8 };
+  mana B = {};
+  card oracle "b19c4bbf-258f-4436-8ef9-fc905c283776" as $back { owner = A; zone = hand; }
+  card oracle "b19c4bbf-258f-4436-8ef9-fc905c283776" as $scry { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A cast $back;
+  A choose for $back choice 0 = 1;
+  A choose for $back choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A cast $scry;
+  A choose for $scry choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $scry choice 0 = ordered [$c2];
+  A choose for $scry choice 0 = ordered [$c3, $c1];
+}

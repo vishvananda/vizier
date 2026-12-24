@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GTC.illness-in-the-ranks";
+case = "A creature token of the opponent gets minus one and a creature card does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Illness in the Ranks"];
+covers = ["111.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "51abc95c-bd92-46f7-a0a1-6e9f8e0dda87" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $summon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $summon;
+}

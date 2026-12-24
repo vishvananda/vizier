@@ -5,8 +5,15 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.TMT.dream-beavers",
+    "set.TMT.dream-beavers-blocked",
+    "set.TMT.dream-beavers-unblocked"
+  ]
 }

@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card2.zone = battlefield;
+$f1.tapped = true;
+$f2.tapped = true;
+A.mana[0].kind = red;
+A.mana[0].amount = 2;
+A.mana[1].kind = blue;
+A.mana[1].amount = 2;
+$enemy.counter["+1/+1"] = absent;
+$bear.counter["+1/+1"] = 1;
+$boat.counter["+1/+1"] = 1;
+$bear.power = 3;

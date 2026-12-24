@@ -5,8 +5,17 @@
   "collector_numbers": [
     "134"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.TDC.dragon-tempest",
+    "set.TDC.dragon-tempest-new-flyer",
+    "set.TDC.dragon-tempest-no-flying",
+    "set.TDC.dragon-tempest-their-dragon",
+    "set.TDC.dragon-tempest-their-flyer"
+  ]
 }

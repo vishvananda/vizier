@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.AKH.plague-belcher";
+case = "Two counters go on the own Zombie and only another own Zombie dying drains the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Plague Belcher"];
+covers = ["603.6a", "122.1a", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 9, colorless: 6 };
+  mana B = {};
+  card oracle "f086a82d-8dbe-4d02-a076-03789704e9d4" as $card { owner = A; zone = hand; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $z;
+  A pass priority;
+  B pass priority;
+  A cast $m1 targeting $z;
+  A cast $m2 targeting $plain;
+  A cast $m3 targeting $theirs;
+  A cast $m4 targeting $card;
+}

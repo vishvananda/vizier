@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ULG.darkwatch-elves-block";
+case = "A black creature cannot block Darkwatch Elves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Darkwatch Elves"];
+covers = ["702.16f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55ad9924-f217-4844-8a82-48746186bc53" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$guard] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $guard];
+}

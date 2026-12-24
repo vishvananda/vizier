@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entry_subject.mana";
+case = "Doc Ock’s Tentacles attach to an entering creature above the mana value threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-subject", "persistence:entry-subject-mana"];
+covers = ["603.2", "603.6a", "400.7", "701.3a", "301.5", "202.3", "603.5"];
+
+state {
+  card oracle "a5a18764-eb29-4bd8-a2e9-0ce55f4f6c88" as $source { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $new { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 4 };
+}
+
+actions {
+  A cast $new hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+}

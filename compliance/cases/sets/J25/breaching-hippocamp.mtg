@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.breaching-hippocamp";
+case = "Breaching Hippocamp cast on the opponent's turn untaps only the chosen other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Breaching Hippocamp"];
+covers = ["702.8a", "603.6a", "701.26b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5ba04e0d-a3eb-448d-8a97-08c155ef9694" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  B pass priority;
+  A pass priority;
+}

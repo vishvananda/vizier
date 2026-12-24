@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.C19.intangible-virtue";
+case = "Creature tokens of the controller get plus one and vigilance while other creatures do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Intangible Virtue"];
+covers = ["613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "d21c3c8f-d105-4ba9-bf69-e5f26f0f8ec5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1, $bear] at B hold;
+  B block [];
+}

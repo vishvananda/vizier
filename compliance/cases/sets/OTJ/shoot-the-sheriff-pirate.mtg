@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.shoot-the-sheriff-pirate";
+case = "Shoot the Sheriff cannot target a creature of the outlaw type Pirate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Shoot the Sheriff"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2038138e-2e52-41e4-90fc-443fa054c5c0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $assassin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $mercenary { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5791710d-c718-4f64-9c14-3668154716f1" as $warlock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $pirate;
+}

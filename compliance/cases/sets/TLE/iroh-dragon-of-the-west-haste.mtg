@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLE.iroh-dragon-of-the-west-haste";
+case = "Iroh attacks the turn it is cast and gains no firebending without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Iroh, Dragon of the West"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 }; mana B = {};
+  card oracle "98f9b97b-4c15-4d24-895a-a9bebb68e79b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

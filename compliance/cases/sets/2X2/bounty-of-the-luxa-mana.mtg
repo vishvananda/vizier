@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.2X2.bounty-of-the-luxa-mana";
+case = "Bounty of the Luxa with a flood counter removes it, adds colorless, green and blue mana and draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Bounty of the Luxa"];
+covers = ["505.1", "122.1", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6b20c30-88c2-4cb0-a5e4-46f1df924a7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"flood": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+  A cast $tw targeting $bear;
+  A choose for $tw choice 0 = tap;
+}

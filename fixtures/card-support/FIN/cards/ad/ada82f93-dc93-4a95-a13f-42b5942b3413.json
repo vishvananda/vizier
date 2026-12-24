@@ -6,7 +6,15 @@
     "61"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.FIN.magic-damper",
+    "set.FIN.magic-damper-ends",
+    "set.FIN.magic-damper-mine",
+    "set.FIN.magic-damper-theirs"
+  ]
 }

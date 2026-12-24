@@ -1,38 +1,7 @@
 //! Exert is a keyword action, not a creature keyword. Its attack permission
 //! and reflexive trigger are one typed definition; exert activation costs
 //! use the ordinary additional-cost owner.
-use crate::{AbilityAst, EffectSpec, TriggerEventKind};
-
-pub(crate) fn draw_attack(count: u32) -> AbilityAst {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        crate::TriggerControllerScope::Any,
-        crate::SourceTapCondition::Any,
-    );
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    crate::ability_spec::trigger_ast(
-        trigger,
-        vec![EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-            count: crate::NumberExpr::Constant(i64::from(count)),
-            recipient: crate::EffectRecipient::AbilityController,
-        })],
-    )
-}
-
-pub(crate) fn attack_trigger(
-    mut ast: AbilityAst,
-    mechanic: &'static str,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        return None;
-    };
-    if trigger.subject != crate::TriggerSubject::Source || !trigger.additional_events.is_empty() {
-        return None;
-    }
-    trigger.event = TriggerEventKind::ExertedAsAttacker;
-    Some((ast, "trigger.exert_as_attacker", mechanic))
-}
+use crate::EffectSpec;
 
 #[cfg(test)]
 #[path = "compiler_exert_tests.rs"]

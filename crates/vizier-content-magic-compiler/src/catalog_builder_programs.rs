@@ -31,7 +31,7 @@ pub(super) fn push_mode_programs(
             if index == 0 && mode.program == ability.program {
                 Ok(primary)
             } else {
-                let id = dense_id(catalog.program_count())?;
+                let id = catalog.next_program_id()?;
                 catalog.push_program(mode.program.clone());
                 Ok(id)
             }
@@ -45,9 +45,98 @@ pub(super) fn push_optional_program(
 ) -> Result<Option<ProgramId>, CatalogError> {
     program
         .map(|program| {
-            let id = dense_id(catalog.program_count())?;
+            let id = catalog.next_program_id()?;
             catalog.push_program(program.clone());
             Ok(id)
+        })
+        .transpose()
+}
+
+/// Push the program that counts an ability's own cost change and name it on
+/// the activation. Only an activated ability can carry one.
+pub(super) fn push_cost_adjustment(
+    catalog: &mut CatalogAssembler,
+    ability: &CompiledAbility,
+    activation: &mut Option<vizier_content_magic::ActivationDefinition>,
+) -> Result<(), CatalogError> {
+    let Some(adjustment) = &ability.activation_cost_adjustment else {
+        return Ok(());
+    };
+    let activation = activation.as_mut().ok_or(CatalogError::InvalidReference)?;
+    let program = catalog.next_program_id()?;
+    catalog.push_program(adjustment.program.clone());
+    activation.cost_adjustment = Some(vizier_content_magic::ActivationCostAdjustment {
+        program,
+        count: adjustment.count,
+        per: adjustment.per,
+        direction: adjustment.direction,
+    });
+    Ok(())
+}
+
+/// Push the program that counts a static ability's change of power and
+/// toughness, and name it on the one contribution of the ability.
+pub(super) fn push_static_value(
+    catalog: &mut CatalogAssembler,
+    ability: &CompiledAbility,
+    contributions: &mut [vizier_content_magic::StaticContribution],
+) -> Result<(), CatalogError> {
+    let Some(value) = &ability.static_value else {
+        return Ok(());
+    };
+    let [contribution] = contributions else {
+        return Err(CatalogError::InvalidReference);
+    };
+    let program = catalog.next_program_id()?;
+    catalog.push_program(value.program.clone());
+    contribution.value = Some(vizier_content_magic::StaticContributionValue {
+        program,
+        register: value.register,
+    });
+    Ok(())
+}
+
+pub(super) fn selection_predicate(
+    registries: &SemanticRegistries,
+    object: Option<&crate::ability_spec::SelectionPredicateSpec>,
+) -> Result<Option<vizier_content_magic::SelectionPredicateDefinition>, CatalogError> {
+    object
+        .map(|object| {
+            let inputs = object
+                .inputs
+                .iter()
+                .map(|input| {
+                    Ok(match input {
+                        crate::TargetSpecPredicateInput::Source => {
+                            vizier_content_magic::TargetPredicateInput::Source
+                        }
+                        crate::TargetSpecPredicateInput::Controller => {
+                            vizier_content_magic::TargetPredicateInput::Controller
+                        }
+                        crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                            vizier_content_magic::TargetPredicateInput::Subtype(registry_id(
+                                &registries.subtypes,
+                                subtype,
+                            )?)
+                        }
+                        // A selection is made while its ability resolves.
+                        crate::TargetSpecPredicateInput::ChosenX
+                        | crate::TargetSpecPredicateInput::Counted(_)
+                        | crate::TargetSpecPredicateInput::EventPlayer
+                        | crate::TargetSpecPredicateInput::SourceSuccessor
+                        | crate::TargetSpecPredicateInput::DefendingPlayer
+                        | crate::TargetSpecPredicateInput::ActivePlayer
+                        | crate::TargetSpecPredicateInput::EventObject(_)
+                        | crate::TargetSpecPredicateInput::EventAmount => {
+                            return Err(CatalogError::InvalidReference);
+                        }
+                    })
+                })
+                .collect::<Result<_, CatalogError>>()?;
+            Ok(vizier_content_magic::SelectionPredicateDefinition {
+                predicate: object.predicate.clone(),
+                inputs,
+            })
         })
         .transpose()
 }
@@ -61,15 +150,29 @@ pub(super) fn push_resolution_payment_cost(
     };
     let cost = match &payment.cost {
         crate::ResolutionPaymentCostSpec::FixedReflexive { cost, reflexive } => {
-            let id: CostExprId = dense_id(catalog.cost_count())?;
+            let id: CostExprId = catalog.next_cost_id()?;
             catalog.push_cost(cost.clone());
             ResolutionPaymentCost::FixedReflexive {
                 cost: id,
                 reflexive_ordinal: reflexive.ordinal,
             }
         }
+        crate::ability_spec::ResolutionPaymentCostSpec::CostList { mana, parts } => {
+            let mana = mana
+                .as_ref()
+                .map(|cost| {
+                    let id: CostExprId = catalog.next_cost_id()?;
+                    catalog.push_cost(cost.clone());
+                    Ok::<_, CatalogError>(id)
+                })
+                .transpose()?;
+            ResolutionPaymentCost::CostList {
+                mana,
+                parts: super::additional_cost::lower_costs(parts, catalog.registries())?,
+            }
+        }
         crate::ability_spec::ResolutionPaymentCostSpec::Fixed(cost) => {
-            let id: CostExprId = dense_id(catalog.cost_count())?;
+            let id: CostExprId = catalog.next_cost_id()?;
             catalog.push_cost(cost.clone());
             ResolutionPaymentCost::Fixed(id)
         }
@@ -91,6 +194,11 @@ pub(super) fn push_resolution_payment_cost(
         },
         crate::ability_spec::ResolutionPaymentCostSpec::AnyAmount => {
             ResolutionPaymentCost::AnyAmount
+        }
+        crate::ability_spec::ResolutionPaymentCostSpec::AnyLife { optional } => {
+            ResolutionPaymentCost::AnyLife {
+                optional: *optional,
+            }
         }
         crate::ability_spec::ResolutionPaymentCostSpec::AnteTopCardOfLibrary => {
             ResolutionPaymentCost::AnteTopCardOfLibrary
@@ -133,18 +241,32 @@ pub(super) fn push_resolution_payment_cost(
                     .collect::<Result<Vec<_>, _>>()?,
                 controller: selection.controller,
                 creator: selection.creator,
+                object: selection_predicate(catalog.registries(), selection.object.as_ref())?,
             },
             quantity_variable: *quantity_variable,
             minimum: *minimum,
             maximum: *maximum,
             exact_source_counter: *exact_source_counter,
         },
+        crate::ability_spec::ResolutionPaymentCostSpec::MoveSelectedCards {
+            zone,
+            owner,
+            object,
+            count,
+            destination,
+        } => ResolutionPaymentCost::MoveSelectedCards {
+            zone: *zone,
+            owner: *owner,
+            object: selection_predicate(catalog.registries(), object.as_ref())?,
+            count: *count,
+            destination: *destination,
+        },
         crate::ability_spec::ResolutionPaymentCostSpec::PerSelectedPermanent {
             cost,
             selection,
         } => {
             let card_types = card_type_ids(catalog.registries(), &selection.permanent_types)?;
-            let id: CostExprId = dense_id(catalog.cost_count())?;
+            let id: CostExprId = catalog.next_cost_id()?;
             catalog.push_cost(cost.clone());
             ResolutionPaymentCost::PerSelectedPermanent {
                 cost: id,
@@ -166,11 +288,12 @@ pub(super) fn push_resolution_payment_cost(
                         .collect::<Result<Vec<_>, _>>()?,
                     controller: selection.controller,
                     creator: selection.creator,
+                    object: selection_predicate(catalog.registries(), selection.object.as_ref())?,
                 },
             }
         }
         crate::ability_spec::ResolutionPaymentCostSpec::PerSourceCounter { cost, counter } => {
-            let id: CostExprId = dense_id(catalog.cost_count())?;
+            let id: CostExprId = catalog.next_cost_id()?;
             catalog.push_cost(cost.clone());
             ResolutionPaymentCost::PerSourceCounter {
                 cost: id,
@@ -198,7 +321,7 @@ pub(super) fn push_resolution_payment_cost(
             counter,
             life,
         } => {
-            let id: CostExprId = dense_id(catalog.cost_count())?;
+            let id: CostExprId = catalog.next_cost_id()?;
             catalog.push_cost(cost.clone());
             ResolutionPaymentCost::PerSourceCounterAndLife {
                 cost: id,
@@ -211,6 +334,12 @@ pub(super) fn push_resolution_payment_cost(
         }
         crate::ability_spec::ResolutionPaymentCostSpec::MillCards { count } => {
             ResolutionPaymentCost::MillCards { count: *count }
+        }
+        crate::ability_spec::ResolutionPaymentCostSpec::FixedPlayerCounters { counter, amount } => {
+            ResolutionPaymentCost::FixedPlayerCounters {
+                counter: *counter,
+                amount: *amount,
+            }
         }
         crate::ability_spec::ResolutionPaymentCostSpec::Life { amount } => {
             ResolutionPaymentCost::Life { amount: *amount }
@@ -251,6 +380,13 @@ pub(super) fn push_mode_choice(
         .mode_choice
         .as_ref()
         .map(|choice| {
+            let choices = &choice.extension.object_choices;
+            let definitions = &choice.extension.tokens;
+            if (!choices.is_empty() && choices.len() != ability.modes.len())
+                || (!definitions.is_empty() && definitions.len() != ability.modes.len())
+            {
+                return Err(CatalogError::InvalidReference);
+            }
             let modes = ability
                 .modes
                 .iter()
@@ -258,18 +394,23 @@ pub(super) fn push_mode_choice(
                 .map(|(mode, program)| {
                     let index = usize::try_from(mode.ordinal - 1).expect("mode ordinal");
                     let effects = &choice.modes[index].effects;
+                    let values = super::target_values::push(catalog, &mode.targets)?;
                     Ok(ModeDefinition {
                         continuous_programs: mode_continuous[index].clone(),
-                        resolution_object_choice:
-                            crate::compiler_ordered_zones::inspected_hand_choice(effects)
-                                .map(|choice| {
-                                    resolution_object_choice(catalog.registries(), choice)
-                                        .map(Box::new)
-                                })
-                                .transpose()?,
+                        resolution_object_choice: choices
+                            .get(index)
+                            .and_then(Option::as_deref)
+                            .or_else(|| {
+                                crate::compiler_ordered_zones::inspected_hand_choice(effects)
+                            })
+                            .map(|choice| {
+                                resolution_object_choice(catalog.registries(), choice).map(Box::new)
+                            })
+                            .transpose()?,
                         token_definitions: effects
                             .iter()
                             .flat_map(EffectSpec::tokens)
+                            .chain(definitions.get(index).into_iter().flatten())
                             .map(|token| {
                                 token_ids
                                     .get(&TokenKey::new(token))
@@ -278,20 +419,75 @@ pub(super) fn push_mode_choice(
                             })
                             .collect::<Result<Vec<_>, _>>()?,
                         ordinal: mode.ordinal,
-                        targets: target_groups(catalog.registries(), &mode.targets)?,
+                        targets: target_groups(catalog.registries(), &mode.targets, &values)?,
                         program,
                     })
                 })
                 .collect::<Result<Vec<_>, CatalogError>>()?;
             Ok(ModeChoiceDefinition {
+                chooser: choice.extension.chooser,
+                branch: match &choice.extension.branch {
+                    None => None,
+                    Some(crate::CastingBranchSpec::Kicker) => {
+                        Some(vizier_content_magic::CastingBranch::Kicker)
+                    }
+                    Some(crate::CastingBranchSpec::Gift) => {
+                        Some(vizier_content_magic::CastingBranch::Gift)
+                    }
+                    Some(crate::CastingBranchSpec::Teamwork) => {
+                        Some(vizier_content_magic::CastingBranch::Teamwork)
+                    }
+                    Some(crate::CastingBranchSpec::TeamworkBoth) => {
+                        Some(vizier_content_magic::CastingBranch::TeamworkBoth)
+                    }
+                    Some(crate::CastingBranchSpec::KickerModes) => {
+                        Some(vizier_content_magic::CastingBranch::KickerModes)
+                    }
+                    Some(crate::CastingBranchSpec::AdditionalCost(cost)) => {
+                        entwine::add(catalog, Some(cost))?
+                            .map(vizier_content_magic::CastingBranch::AdditionalCost)
+                    }
+                },
+                unchosen: choice.extension.unchosen,
                 commander_both: choice.extension.commander_both,
+                maximum_condition: choice
+                    .extension
+                    .maximum_condition
+                    .as_ref()
+                    .map(|count| {
+                        let mut push = |program: &vizier_rules::Program| {
+                            let id = catalog.next_program_id()?;
+                            catalog.push_program(program.clone());
+                            Ok::<_, CatalogError>(id)
+                        };
+                        let test = match &count.test {
+                            crate::ModeCountTestSpec::Chooser(program) => {
+                                vizier_content_magic::ModeCountTest::Chooser(push(program)?)
+                            }
+                            crate::ModeCountTestSpec::SourceKicked => {
+                                vizier_content_magic::ModeCountTest::SourceKicked
+                            }
+                            crate::ModeCountTestSpec::Value { program, register } => {
+                                vizier_content_magic::ModeCountTest::Value {
+                                    program: push(program)?,
+                                    register: *register,
+                                }
+                            }
+                        };
+                        Ok::<_, CatalogError>(vizier_content_magic::ModeCountCondition {
+                            test,
+                            minimum: count.minimum,
+                            otherwise: count.otherwise,
+                        })
+                    })
+                    .transpose()?,
                 allow_repetition: choice.allow_repetition,
                 spree_costs: choice
                     .extension
                     .spree_costs
                     .iter()
                     .map(|cost| {
-                        let id = dense_id(catalog.cost_count())?;
+                        let id = catalog.next_cost_id()?;
                         catalog.push_cost(cost.clone());
                         Ok::<CostExprId, CatalogError>(id)
                     })
@@ -301,7 +497,7 @@ pub(super) fn push_mode_choice(
                     .awaken
                     .as_ref()
                     .map(|awaken| {
-                        let id = dense_id(catalog.cost_count())?;
+                        let id = catalog.next_cost_id()?;
                         catalog.push_cost(awaken.mana_cost.clone());
                         Ok::<_, CatalogError>(vizier_content_magic::AwakenDefinition {
                             mana_cost: id,
@@ -314,7 +510,7 @@ pub(super) fn push_mode_choice(
                     .cleave
                     .as_ref()
                     .map(|cost| {
-                        let id = dense_id(catalog.cost_count())?;
+                        let id = catalog.next_cost_id()?;
                         catalog.push_cost(cost.mana_cost.clone());
                         Ok::<vizier_content_magic::CleaveDefinition, CatalogError>(
                             vizier_content_magic::CleaveDefinition {
@@ -332,7 +528,7 @@ pub(super) fn push_mode_choice(
                     .overload
                     .as_ref()
                     .map(|cost| {
-                        let id = dense_id(catalog.cost_count())?;
+                        let id = catalog.next_cost_id()?;
                         catalog.push_cost(cost.clone());
                         Ok::<CostExprId, CatalogError>(id)
                     })

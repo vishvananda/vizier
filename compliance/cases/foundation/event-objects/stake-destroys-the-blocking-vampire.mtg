@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_objects.stake_destroys_the_blocking_vampire";
+case = "Wooden Stake destroys a Vampire that blocks the equipped creature before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["509.3d", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "1b26dbb7-0ae5-4279-87b6-1b722c30a386" as $stake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $vampire { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $stake ability printed 3 targeting $bears;
+  A attack [$bears] at B hold;
+  B block [$vampire -> $bears];
+  A pass priority;
+  B pass priority;
+}

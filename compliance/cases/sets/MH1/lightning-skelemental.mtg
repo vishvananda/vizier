@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MH1.lightning-skelemental";
+case = "Lightning Skelemental attacks the turn it is cast, tramples over a blocker, makes the player discard two of three cards and is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lightning Skelemental"];
+covers = ["702.10b", "702.19b", "701.9a", "603.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2 };
+  mana B = {};
+  card oracle "7c3f2b3d-1517-4818-9675-189949175623" as $card { owner = A; zone = hand; }
+  card oracle "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$t -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$t: 4, B: 2];
+  B choose for $card choice 0 = [$h1, $h2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

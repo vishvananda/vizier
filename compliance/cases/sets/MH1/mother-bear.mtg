@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.mother-bear";
+case = "Mother Bear is exiled from the graveyard and creates exactly two 2/2 green Bear tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Mother Bear"];
+covers = ["602.2b", "113.6m", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fe742976-ef13-4c25-972f-254b1ed436de" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

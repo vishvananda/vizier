@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.toughness_damage.boost";
+case = "Live toughness controls the source's combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "combat"];
+covers = ["510.1a", "510.2", "613.4"];
+state {
+  player B { life = 20; }
+  card "Toughness Damage Witness" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Ordinary Damage Witness" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Toughness Boost Witness" as $boost { owner = A; zone = hand; }
+  card "Plains" as $draw_a { owner = A; zone = library; }
+  card "Plains" as $draw_b { owner = B; zone = library; }
+}
+actions { A cast $boost targeting $source; A attack [$source, $other] at B; }

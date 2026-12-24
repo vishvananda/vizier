@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.stop-cold-other";
+case = "The enchanted creature has lost its activated ability, and another creature still has it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Stop Cold"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e0206af2-8034-4351-a797-a1d996f080b5" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $host;
+  B activate $other ability printed 2;
+}

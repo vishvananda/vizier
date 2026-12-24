@@ -5,8 +5,14 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_abilities.afflict_equipment_destroyed",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.HOU.ammit-eternal",
+    "set.HOU.ammit-eternal-blocked"
+  ]
 }

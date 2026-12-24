@@ -2,11 +2,7 @@ use super::{ArtifactError, Decoder, Encoder, decode, encode, static_selector_ver
 use crate::{CostExprId, MutateDefinition, SuspendDefinition};
 
 fn catalog() -> crate::DefinitionCatalog {
-    crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("legacy cardpack")
-    .catalog
+    crate::test_packs::slice().catalog
 }
 
 pub(super) fn mutate_catalog_round_trips_cost_permission_and_other_casting_fields() {
@@ -42,8 +38,8 @@ pub(super) fn mutate_catalog_round_trips_cost_permission_and_other_casting_field
             time_counters: 3,
             cost,
         });
-        let bytes = encode(&changed, false).expect("encode mutate catalog");
-        let decoded = decode(&bytes, false).expect("decode mutate catalog");
+        let bytes = encode(&changed, true).expect("encode mutate catalog");
+        let decoded = decode(&bytes, true).expect("decode mutate catalog");
         assert_eq!(decoded.faces, changed.faces);
         assert_eq!(decoded.cards, changed.cards);
         assert_ne!(original.canonical_hash(), decoded.canonical_hash());
@@ -81,18 +77,15 @@ pub(super) fn mutate_decoder_rejects_unknown_feature_bits_and_invalid_costs() {
     changed.faces[index].mutate.as_mut().expect("mutate").cost = CostExprId::from_index(u32::MAX);
     assert_eq!(
         decode(
-            &encode(&changed, false).expect("encode invalid catalog"),
-            false
+            &encode(&changed, true).expect("encode invalid catalog"),
+            true
         ),
         Err(ArtifactError::InvalidReference)
     );
     changed.faces[index].mutate.as_mut().expect("mutate").cost = cost;
     changed.faces[index].type_line.card_types.clear();
     assert_eq!(
-        decode(
-            &encode(&changed, false).expect("encode invalid type"),
-            false
-        ),
+        decode(&encode(&changed, true).expect("encode invalid type"), true),
         Err(ArtifactError::InvalidReference)
     );
 }

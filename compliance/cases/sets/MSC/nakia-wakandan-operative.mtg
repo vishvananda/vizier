@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.nakia-wakandan-operative";
+case = "When the commander of A enters, A becomes the monarch and draws at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Nakia, Wakandan Operative"];
+covers = ["903.3", "603.6a", "725.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3f2ab9ff-10b8-494a-be7a-2fce172f62a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $boss { owner = A; zone = hand; commander = A; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $boss;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

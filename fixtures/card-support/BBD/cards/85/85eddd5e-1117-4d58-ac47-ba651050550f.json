@@ -5,8 +5,15 @@
   "collector_numbers": [
     "109"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.GN2.steppe-glider",
+    "set.GN2.steppe-glider-granted-flying",
+    "set.GN2.steppe-glider-own-flying"
+  ]
 }

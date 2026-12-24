@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library4.a_kinship_reveal_pumps_its_source";
+case = "A revealed Goblin gives Mudbutton Clanger +1/+1 after both private choices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "library", "reveal", "kinship", "upkeep", "persistence:library4-a-kinship-reveal-pumps-its-source"];
+covers = ["608.2c", "701.16a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "b57e13ac-12fc-4b6a-9ca4-3ffb60c6b6ad" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top { owner = A; zone = library; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bottom; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+}

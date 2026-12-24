@@ -30,7 +30,8 @@ state {
     owner = B; controller = B; zone = battlefield; tapped = true;
     controlled_since = before_current_turn;
   }
-  mana B = { blue: 2 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

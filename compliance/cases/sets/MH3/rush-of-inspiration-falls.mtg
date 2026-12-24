@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH3.rush-of-inspiration-falls";
+case = "Crackling Falls enters tapped and on a later turn two of them make blue and red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Rush of Inspiration // Crackling Falls"];
+covers = ["305.1", "614.1c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762" as $one { owner = A; zone = hand; }
+  card oracle "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762" as $two { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; }
+}
+
+actions {
+  A play $one face back;
+  A play $two face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $turtle;
+  A cast $trader;
+}

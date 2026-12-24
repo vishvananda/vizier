@@ -1,7 +1,9 @@
 //! Damage dealt by an enchanted creature can be reflected to that creature.
 
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec, TriggerEffect, TriggerSubject};
 
+#[cfg(test)]
 pub(crate) fn reflect() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::compiler_triggers::damage_trigger_ast(

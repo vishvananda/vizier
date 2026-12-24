@@ -5,8 +5,14 @@
   "collector_numbers": [
     "86"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.TLA.beetle-headed-merchants",
+    "set.TLA.beetle-headed-merchants-alone"
+  ]
 }

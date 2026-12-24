@@ -21,9 +21,13 @@ state {
 }
 
 actions {
+  A activate $lotus ability printed 1 producing blue;
   A activate $host ability printed 3;
   A payment activate $host;
   A choose for $host choice 0 = [$ballista, $aether, $pyrite, $sextant];
   checkpoint;
-  A payment auto;
+  A payment activate $island1; A payment activate $island2;
+  A payment activate $mountain1; A payment activate $mountain2;
+  A payment spend blue; A payment spend blue; A payment spend blue;
+  A payment commit;
 }

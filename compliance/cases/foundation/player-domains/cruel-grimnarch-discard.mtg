@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_domains.opponent_who_discards";
+case = "Cruel Grimnarch gains no life when the opponent discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-domains", "persistence:player-domains-cruel-grimnarch-discard"];
+covers = ["101.4", "603.3", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4c27b7cd-dcbf-45a7-9e15-a6d8dfd3a087" as $grim { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_giant { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $grim;
+  checkpoint;
+  B choose for $grim choice 0 = [$b_giant];
+}

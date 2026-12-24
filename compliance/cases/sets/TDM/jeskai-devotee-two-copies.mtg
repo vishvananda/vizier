@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.jeskai-devotee-two-copies";
+case = "Another Jeskai Devotee may still make mana in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Jeskai Devotee"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "6dcdd313-6df7-4d44-a4cb-0346a4fdb4e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6dcdd313-6df7-4d44-a4cb-0346a4fdb4e1" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 producing blue;
+  A activate $other ability printed 2 producing red;
+}

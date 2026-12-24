@@ -5,8 +5,16 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_after_counters",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M19.novice-knight",
+    "set.M19.novice-knight-bare",
+    "set.M19.novice-knight-enchanted",
+    "set.M19.novice-knight-other"
+  ]
 }

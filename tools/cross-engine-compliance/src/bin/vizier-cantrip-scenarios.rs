@@ -71,14 +71,9 @@ fn run() -> Result<u8> {
     if let [flag, path] = arguments.as_slice()
         && flag == "--prepare-base"
     {
-        use std::io::Write;
-        let bytes = vizier_compliance::SUPPORTED_ORACLE_PACK;
-        vizier_compliance::check_published_oracle_pack(bytes)?;
-        fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)
-            .and_then(|mut file| file.write_all(bytes))
+        let published = vizier_content_magic::content_parts::supported_playtest_pack();
+        vizier_compliance::check_published_oracle_pack(&published)?;
+        copy_pack(&published, Path::new(path))
             .map_err(|error| ComplianceError::io("prepare the published Oracle cardpack", error))?;
         return Ok(0);
     }
@@ -149,22 +144,34 @@ fn run() -> Result<u8> {
     })
 }
 
+/// Copies a pack, a single artifact or a release directory, to a new path.
+fn copy_pack(source: &Path, target: &Path) -> std::io::Result<()> {
+    if !source.is_dir() {
+        use std::io::Write;
+        let bytes = fs::read(source)?;
+        return fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(target)?
+            .write_all(&bytes);
+    }
+    fs::create_dir(target)?;
+    for entry in fs::read_dir(source)? {
+        let entry = entry?;
+        let copy = target.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_pack(&entry.path(), &copy)?;
+        } else {
+            fs::copy(entry.path(), copy)?;
+        }
+    }
+    Ok(())
+}
+
 /// Admit an explicit candidate for direct Cantrip replay using the pinned grammar.
 fn load_candidate_pack(path: &Path) -> Result<CardPack> {
-    use std::io::Read;
-
-    const MAX_PACK_BYTES: u64 = 16 * 1024 * 1024;
-    let mut bytes = Vec::new();
-    fs::File::open(path)
-        .and_then(|file| file.take(MAX_PACK_BYTES + 1).read_to_end(&mut bytes))
-        .map_err(|error| ComplianceError::io("read the candidate Oracle cardpack", error))?;
-    if bytes.len() as u64 > MAX_PACK_BYTES {
-        return Err(ComplianceError::invalid(
-            "candidate Oracle cardpack exceeds the input limit",
-        ));
-    }
-    vizier_compliance::check_published_oracle_pack(&bytes)?;
-    CardPack::from_artifact(&bytes).map_err(|error| {
+    vizier_compliance::check_published_oracle_pack(path)?;
+    CardPack::load(path, None).map_err(|error| {
         ComplianceError::fault(format!("admit the candidate Oracle cardpack: {error}"))
     })
 }
@@ -1010,7 +1017,7 @@ fn ability_matches(
                         && candidate.source == offer.source
                         && candidate.ability_ordinal == offer.ability_ordinal
                 })
-                .filter_map(|candidate| candidate.mana_kind),
+                .filter_map(|candidate| candidate.mana_kind?.kind()),
         ))
     {
         return true;

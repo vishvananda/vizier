@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSB.shadow-guildmage-own";
+case = "The blue ability takes only a creature its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Shadow Guildmage"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "cdda63d7-e3ea-455c-b7d4-c6cfdda2703c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cdda63d7-e3ea-455c-b7d4-c6cfdda2703c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $extra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $second ability printed 1 targeting $extra;
+  A activate $card ability printed 1 targeting $mine;
+}

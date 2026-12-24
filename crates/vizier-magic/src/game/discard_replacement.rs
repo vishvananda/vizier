@@ -213,9 +213,14 @@ pub(super) fn resume(
         _ => None,
     };
     let previous = direct_spell.map(|_| cursor.clone());
-    if let Err(error) = cursor.select_discard_placement(library_top.clone()) {
+    // The stage and fence were validated above. A duplicate or unoffered
+    // card is an illegal answer. Keep the decision available for a retry.
+    if cursor
+        .select_discard_placement(library_top.clone())
+        .is_err()
+    {
         engine.in_flight = Some(cursor);
-        return faulted(error);
+        return rejected(CommandRejection::IllegalObjectDecision);
     }
     engine.in_flight = Some(cursor);
     // Later choices and work yields retain the originating command's record.
@@ -311,6 +316,14 @@ impl<'a> Planner<'a> {
                 rewrite_batch(self.query, batch, &library_top)?;
             }
             remove_from_virtual_hand(&mut self.virtual_hands, player, &cards);
+        }
+        // A card that any request moves cannot be selected at random later.
+        let moved = batch
+            .iter()
+            .map(|request| request.object)
+            .collect::<Vec<_>>();
+        for player in self.query.players_in_apnap_order_iter() {
+            remove_from_virtual_hand(&mut self.virtual_hands, player, &moved);
         }
         Ok(None)
     }
@@ -442,7 +455,7 @@ pub(super) fn discard_source<'a>(
     let engine = engine.into();
     Ok(engine
         .live_static_restrictions()?
-        .into_iter()
+        .iter()
         .filter(|restriction| {
             restriction.restriction == StaticRestriction::EffectDiscardMayTopdeck
                 && engine.controller(restriction.source) == Some(player)

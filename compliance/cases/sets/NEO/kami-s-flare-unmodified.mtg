@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.kami-s-flare-unmodified";
+case = "Without a modified creature of its caster Kami's Flare deals no damage to the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kami's Flare"];
+covers = ["120.3e", "700.9", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $myjace { counters = {"loyalty": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d76fc3aa-3962-4d64-a082-765e09bcdf25" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $t;
+}

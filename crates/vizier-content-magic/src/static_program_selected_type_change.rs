@@ -1,10 +1,55 @@
 use vizier_rules::{ContributionKind, Operation, ValueType};
 
 use super::super::{StaticOperation, StaticProgramError};
+use crate::CardTypeChangeMode;
+
+/// A subtype chosen for the source: the mode and whether it is a land type.
+fn source_chosen(
+    operations: &[Operation],
+) -> Result<Option<(StaticOperation, usize)>, StaticProgramError> {
+    let [
+        Operation::ConstInt {
+            out: mode_register,
+            value: mode,
+        },
+        Operation::ConstInt {
+            out: land_register,
+            value: land,
+        },
+        Operation::EmitContribution {
+            kind: ContributionKind::SourceChosenSubtype,
+            inputs,
+        },
+        ..,
+    ] = operations
+    else {
+        return Ok(None);
+    };
+    if inputs.as_slice() != [*mode_register, *land_register] {
+        return Err(StaticProgramError);
+    }
+    let type_change = CardTypeChangeMode::from_runtime_tag(*mode).ok_or(StaticProgramError)?;
+    let land = match (*land, type_change) {
+        (
+            0,
+            CardTypeChangeMode::RetainExisting
+            | CardTypeChangeMode::RetainCardTypesReplaceCreatureSubtypes,
+        ) => false,
+        (1, CardTypeChangeMode::RetainExisting) => true,
+        _ => return Err(StaticProgramError),
+    };
+    Ok(Some((
+        StaticOperation::ChangeToSourceChosenSubtype { land, type_change },
+        3,
+    )))
+}
 
 pub(super) fn decode(
     operations: &[Operation],
 ) -> Result<Option<(StaticOperation, usize)>, StaticProgramError> {
+    if let Some(decoded) = source_chosen(operations)? {
+        return Ok(Some(decoded));
+    }
     let [
         Operation::ConstInt {
             out: card_types_register,
@@ -137,7 +182,23 @@ pub(super) mod tests {
             CardTypeChangeMode::from_runtime_tag(3),
             Some(CardTypeChangeMode::ReplaceLandSubtypes)
         );
-        assert_eq!(CardTypeChangeMode::from_runtime_tag(4), None);
+        assert_eq!(
+            CardTypeChangeMode::from_runtime_tag(4),
+            Some(CardTypeChangeMode::ClearCreatureSubtypes)
+        );
+        assert_eq!(
+            CardTypeChangeMode::from_runtime_tag(5),
+            Some(CardTypeChangeMode::RemoveSubtype)
+        );
+        assert_eq!(
+            CardTypeChangeMode::from_runtime_tag(6),
+            Some(CardTypeChangeMode::AllCreatureSubtypes)
+        );
+        assert_eq!(
+            CardTypeChangeMode::from_runtime_tag(7),
+            Some(CardTypeChangeMode::RemoveCardTypes)
+        );
+        assert_eq!(CardTypeChangeMode::from_runtime_tag(8), None);
         for (mask, subtype, valid) in [
             (PermanentType::Land.runtime_bit(), "Mountain", true),
             (PermanentType::Land.runtime_bit(), "Island", true),
@@ -158,7 +219,10 @@ pub(super) mod tests {
         assert!(decode(&operations(0b1_0000, -1)).is_ok());
         assert!(decode(&operations(0b10_0000, -1)).is_err());
         assert!(decode(&operations(0b1_1111, -1)).is_err());
-        assert!(decode(&operations(0, 35)).is_err());
+        let past_the_table = (1..=i64::from(u16::MAX))
+            .find(|tag| crate::characteristic_subtype_name(*tag).is_none())
+            .unwrap();
+        assert!(decode(&operations(0, past_the_table)).is_err());
         assert!(decode(&operations(0, 999_999)).is_err());
     }
 

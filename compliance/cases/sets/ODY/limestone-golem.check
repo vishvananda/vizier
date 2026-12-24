@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$top.zone = B.hand;
+$next.zone = B.library;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+A.mana[0].amount = absent;
+stack.objects = [];

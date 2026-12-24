@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIC.elena-turk-recruit";
+case = "Elena returns a non-Assassin historic card and gets one counter for each historic spell and none for another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Elena, Turk Recruit"];
+covers = ["603.6a", "603.2", "700.6", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f5b6835b-7ebe-4855-8b3e-bffb74fd50ee" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; zone = graveyard; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $assassin { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $legend;
+  A pass priority;
+  B pass priority;
+  A cast $legend;
+  A cast $artifact;
+  A cast $plain;
+}

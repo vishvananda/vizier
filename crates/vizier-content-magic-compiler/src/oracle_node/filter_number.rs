@@ -1,0 +1,93 @@
+//! The bound of a numeric test in the shared predicate. A printed constant
+//! stays in the atom. Each other expression is a value of the instruction and
+//! not of the candidate: the owner of `ir::Expr` computes it once, before the
+//! selection, and the atom reads it as an integer input (rule 608.2h).
+//!
+//! A caller that performs the predicate in the program its scope emits
+//! supplies that input (`filter::Reads::computed`). A target supplies the
+//! announced X or a program that the engine reads at the choice
+//! (`filter::Reads::target`, see `target_bound`). A trigger subject, a cost,
+//! a static ability and a protection quality refuse it.
+//!
+//! Work: one walk of the expression, linear in its nodes.
+
+use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
+use vizier_content_magic::StaticContributionValue;
+use vizier_rules::{Program, Register};
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::filter::Reads;
+use super::{target_bound, values};
+
+/// The right side of a comparison.
+pub(super) enum Bound {
+    Printed(i64),
+    Computed(Register),
+    /// The X that the ability announces, which a target reads.
+    Announced,
+    /// A read-only program of the source and its controller, which a target
+    /// reads.
+    Counted(Box<StaticContributionValue<Program>>),
+    /// A number of the object of the event, which a target reads.
+    EventObject(vizier_rules::ObjectNumber),
+}
+
+pub(super) fn bound(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    reads: Reads,
+    test: &ir::NumberTest,
+    value: &ir::Expr,
+) -> Lowered<Bound> {
+    if let ir::Expr::Constant(value) = value {
+        return Ok(Bound::Printed(*value));
+    }
+    let mut candidate = NamesCandidate(false);
+    value.walk(&mut candidate);
+    if candidate.0 {
+        return Err(lowering.field("value", |lowering| {
+            lowering.refuse(
+                "Expr",
+                value,
+                NodeCapability::Engine("no comparison of two numbers of one candidate"),
+            )
+        }));
+    }
+    if reads.rule_numbers
+        && let Some(register) = super::rule_number::lower(scope, value)
+    {
+        return Ok(Bound::Computed(register));
+    }
+    if !reads.computed && reads.target {
+        return target_bound::lower(lowering, scope, value);
+    }
+    if !reads.computed {
+        return Err(lowering.refuse(
+            "NumberTest",
+            test,
+            NodeCapability::Engine("computed bound in a filter that the engine evaluates alone"),
+        ));
+    }
+    lowering
+        .field("value", |lowering| {
+            values::lower_int(lowering, scope, value)
+        })
+        .map(Bound::Computed)
+}
+
+/// Whether an expression names the object a filter tests, or an object that
+/// only the surrounding row or characteristic change identifies. Such a value
+/// differs from one candidate to the next.
+struct NamesCandidate(bool);
+
+impl Visitor for NamesCandidate {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        self.0 |= matches!(
+            object,
+            ir::ObjectRef::Candidate | ir::ObjectRef::Affected | ir::ObjectRef::Scoped
+        );
+        !self.0
+    }
+}

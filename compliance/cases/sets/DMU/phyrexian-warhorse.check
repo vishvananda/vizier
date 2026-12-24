@@ -1,0 +1,10 @@
+legal;
+$card.power = 5;
+$card.toughness = 4;
+$plain.zone = A.graveyard;
+$bear.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Soldier"];
+battlefield.objects = [$card, $bear, $created_token_1];

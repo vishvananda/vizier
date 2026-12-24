@@ -7,16 +7,13 @@ pub(super) const CORE: Hash256 = Hash256([
     90, 3, 159, 195, 114, 19, 168, 166, 87, 221, 12,
 ]);
 
-/// The frozen stable core plus discard and its existing surveil or amass tail.
+/// The frozen stable core plus a surveil or amass tail. The discard itself
+/// uses ordinary actions of that core.
 pub(super) fn supports_stable_extension(
     pack: &crate::CardPack,
 ) -> Result<bool, super::CombatAnalysisError> {
     use vizier_rules::ActionKind;
-    super::supports_stable_extension(
-        pack,
-        ActionKind::RevealHandDiscardByChooser,
-        &[ActionKind::Amass, ActionKind::InspectLibraryTop],
-    )
+    super::supports_stable_extension(pack, &[ActionKind::Amass, ActionKind::InspectLibraryTop])
 }
 
 #[cfg(test)]

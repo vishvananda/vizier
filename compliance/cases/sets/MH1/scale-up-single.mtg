@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH1.scale-up-single";
+case = "Scale Up cast for its mana cost changes only its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Scale Up"];
+covers = ["702.96a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "2fd025ef-14f5-4621-831d-dd12b7c604dd" as $card { owner = A; zone = hand; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$a]; };
+}

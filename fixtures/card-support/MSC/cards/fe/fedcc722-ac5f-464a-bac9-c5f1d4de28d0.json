@@ -5,8 +5,15 @@
   "collector_numbers": [
     "569"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_death_creates_defined_token",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.MSC.iron-lad-young-avenger",
+    "set.MSC.iron-lad-young-avenger-ground-block",
+    "set.MSC.iron-lad-young-avenger-ground-no-block"
+  ]
 }

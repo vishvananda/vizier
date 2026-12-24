@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOS.quill-blade-laureate";
+case = "Quill-Blade Laureate enters prepared, Twofold Intent gives a Bear one power and double strike, and a second Laureate deals damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Quill-Blade Laureate // Twofold Intent"];
+covers = ["722.3a", "702.4b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "bd9d3a70-faed-4bc6-97d8-1601b36cdb21" as $card { owner = A; zone = hand; }
+  card oracle "bd9d3a70-faed-4bc6-97d8-1601b36cdb21" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $bear;
+  A attack [$bear, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

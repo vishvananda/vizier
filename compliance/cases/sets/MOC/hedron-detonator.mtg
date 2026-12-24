@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MOC.hedron-detonator";
+case = "Hedron Detonator pings for each artifact of its controller only, and two sacrificed artifacts let its controller cast the exiled top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Hedron Detonator"];
+covers = ["603.6a", "120.3a", "602.2b", "608.2c", "601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9221b29b-9351-4f70-9af4-8b9a33b43138" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  B cast $theirs;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $t1;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $t2;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $bears;
+  A activate $card ability printed 2 choosing { sacrifice = $t1; sacrifice = $t2; };
+  A cast $top;
+}

@@ -6,7 +6,7 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, EffectSpec, StaticDamageCardType, StaticDamageCondition, StaticDamageOutcome,
+    EffectSpec, StaticDamageCardType, StaticDamageCondition, StaticDamageOutcome,
     StaticDamageRecipient, StaticDamageSource,
 };
 
@@ -19,16 +19,6 @@ const ATTACHED_OBJECT_DAMAGE_SOURCE_RUNTIME_VALUE: i64 = -3;
 mod attached;
 #[path = "compiler_static_damage_attached_redirect.rs"]
 mod attached_redirect;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use attached_redirect::redirect as attached_redirect_ast;
-
-pub(crate) fn interception(effect: EffectSpec) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(effect),
-        "static.damage_interception",
-        "damage.static_interception",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::StaticDamageInterception {
@@ -89,7 +79,7 @@ pub(crate) fn assert_prismatic_ward_compiles_to_chosen_color_restriction() {
     );
 }
 
-fn program(
+pub(crate) fn program(
     source: &StaticDamageSource,
     recipient: StaticDamageRecipient,
     condition: StaticDamageCondition,

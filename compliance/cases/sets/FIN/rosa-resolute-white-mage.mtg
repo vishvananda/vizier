@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.FIN.rosa-resolute-white-mage";
+case = "Rosa puts a counter and lifelink on a creature and later blocks a flyer with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Rosa, Resolute White Mage"];
+covers = ["603.3d", "702.15b", "702.17b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c4fdd20-0396-40b7-8687-43b1035b6956" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bird { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bird] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bird];
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attached_opponent_optional_draw"
+  ],
+  "set_cases": [
+    "set.CLU.ecstatic-electromancer",
+    "set.CLU.ecstatic-electromancer-decline"
+  ]
 }

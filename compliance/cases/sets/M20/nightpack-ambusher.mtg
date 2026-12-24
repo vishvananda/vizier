@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.M20.nightpack-ambusher";
+case = "Cast with flash on the turn of B, it gives no token until the end step of A and pumps only the other Wolves and Werewolves of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Nightpack Ambusher"];
+covers = ["702.8a", "603.4", "513.1a", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4d67357c-5939-45c8-a656-aaf76728a5a6" as $card { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "485e1d84-2867-4c66-a399-cdc2a22f6fc9" as $were { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

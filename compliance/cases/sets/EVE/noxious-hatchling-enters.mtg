@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EVE.noxious-hatchling-enters";
+case = "Noxious Hatchling enters with four -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Noxious Hatchling"];
+covers = ["614.12", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "36072943-7823-434d-b898-f0a2c4e00af2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

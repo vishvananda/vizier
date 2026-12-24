@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.keywords4.improvise_grant";
+case = "Inspiring Statuary lets its controller tap it to help pay for a nonartifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4"];
+covers = ["601.2h", "613.1f", "702.126a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "78b2b68d-6e27-49f3-8373-6e19faf6f679" as $statuary { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second;
+  }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $divination;
+}

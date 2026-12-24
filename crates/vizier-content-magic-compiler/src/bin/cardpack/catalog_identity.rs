@@ -7,15 +7,16 @@
 //! with freshly drafted evidence and compares that hash with BASE's. When they differ it names the cards whose
 //! definition, faces or abilities differ, after the semantic registry entries one adds or drops: a clause read as
 //! a new subtype or keyword renumbers every card that names one. The drafted evidence stays beside OUTPUT (`.evidence`), so the caller can
-//! read which syntax forms now read each clause.
+//! read which syntax forms now read each clause. BASE is an artifact or a release directory with its ledger.
 
 use std::ffi::OsString;
 use std::{fs, path::Path};
 
 use serde::Serialize;
-use vizier_content_magic_compiler::load_cardpack;
+use vizier_content_magic::content_parts::load_pack;
+use vizier_content_magic_compiler::{IdLedger, load_cardpack};
 
-use super::oracle_grammar::draft_published_artifact;
+use super::oracle_grammar::{LEDGER_FILE, draft_published_artifact, draft_published_release};
 use super::{ToolError, format_hash, path_argument, require_end};
 
 const LISTED: usize = 24;
@@ -38,13 +39,17 @@ pub(super) fn command(
     let source = path_argument(arguments.next())?;
     let output = path_argument(arguments.next())?;
     require_end(arguments)?;
-    let base = load_cardpack(&fs::read(base)?)?;
+    let base_path = base;
+    let base = load_pack(&base_path)?;
     let evidence = output.with_extension("evidence");
-    let candidate = load_cardpack(&draft_published_artifact(
-        &fs::read_to_string(source)?,
-        &evidence,
-        archive,
-    )?)?;
+    let source = fs::read_to_string(source)?;
+    let candidate = if base_path.is_dir() {
+        // The base keeps its IDs, so the candidate links with the same ledger.
+        let mut ledger = IdLedger::read(&base_path.join(LEDGER_FILE), false)?;
+        draft_published_release(&source, &evidence, archive, &mut ledger)?
+    } else {
+        load_cardpack(&draft_published_artifact(&source, &evidence, archive)?)?
+    };
     let identical = base.manifest.catalog_hash == candidate.manifest.catalog_hash;
     let (registry_changes, differing_cards) = if identical {
         (Vec::new(), Vec::new())

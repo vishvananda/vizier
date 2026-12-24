@@ -5,8 +5,16 @@
   "collector_numbers": [
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.combat.turn_first_strike_inactive"
+  ],
+  "set_cases": [
+    "set.2X2.conqueror-s-flail",
+    "set.2X2.conqueror-s-flail-cast",
+    "set.2X2.conqueror-s-flail-cast-ability",
+    "set.2X2.conqueror-s-flail-unattached"
+  ]
 }

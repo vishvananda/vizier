@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana3.khalni_hydra_opponents_green";
+case = "An opponent's green creatures remove nothing from Khalni Hydra";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["118.7b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d4649dd8-9a30-4f7e-8b9d-8edee8b2dbd7" as $hydra { owner = A; zone = hand; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $theirs { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $hydra;
+}

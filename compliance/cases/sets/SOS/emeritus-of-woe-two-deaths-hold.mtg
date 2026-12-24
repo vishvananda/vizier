@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.SOS.emeritus-of-woe-two-deaths-hold";
+case = "After two creatures died it is prepared on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Emeritus of Woe // Demonic Tutor"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "93056597-b964-421f-be2f-e92abef1c2a4" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $k1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $k2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $want2; card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $want1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A choose for $created_copy_1 choice 0 = $want1;
+  A cast $k1 targeting $theirs;
+  A cast $k2 targeting $mine;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast prepared $card hold;
+}

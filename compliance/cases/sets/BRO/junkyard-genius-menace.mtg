@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BRO.junkyard-genius-menace";
+case = "A creature that gained menace cannot be blocked by one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Junkyard Genius"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "68d4d753-5e53-48a6-8ba2-56020893c239" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blk2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $fodder; };
+  A attack [$atk] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $atk];
+}

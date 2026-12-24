@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.VOW.wedding-security";
+case = "With one Blood token, only the Security that sacrifices it gets one counter and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wedding Security"];
+covers = ["508.3a", "111.10g", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "86360908-6b8b-4c1c-9e10-4f3d389aaa3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86360908-6b8b-4c1c-9e10-4f3d389aaa3e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aff9a568-2848-4614-a28b-b1ea84f7f0b7" as $talk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one; }
+}
+
+actions {
+  A cast $talk;
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $other choice 0 = [$created_token_1];
+  A pass priority; B pass priority;
+}

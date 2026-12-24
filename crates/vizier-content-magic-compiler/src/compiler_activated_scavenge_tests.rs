@@ -16,7 +16,6 @@ pub(crate) fn scavenge_compiles_renders_and_roundtrips() {
             let compiled = compile_json_line(&source, &base).unwrap();
             let AbilityAst::ActivatedEffects {
                 activation,
-                effects,
                 targets,
                 ..
             } = &compiled.abilities[0].ast
@@ -31,14 +30,16 @@ pub(crate) fn scavenge_compiles_renders_and_roundtrips() {
             );
             assert_eq!(targets.len(), 1);
             assert!(matches!(
-                &effects[..],
-                [EffectSpec::Primitive(
-                    EffectPrimitive::ChangeObjectCounters {
-                        amount: CounterChangeAmount::SourcePower,
-                        recipient: EffectRecipient::Target,
-                        ..
-                    }
-                )]
+                &compiled.abilities[0].program.operations[..],
+                [vizier_rules::Operation::ValidateTarget { .. },
+                 vizier_rules::Operation::Query { kind: vizier_rules::QueryKind::ObjectPower, .. },
+                 ..,
+                 vizier_rules::Operation::If { then_operations, .. },
+                 vizier_rules::Operation::Return]
+                    if matches!(then_operations.as_slice(),
+                        [vizier_rules::Operation::ProposeEvent {
+                            kind: vizier_rules::ProposalKind::CounterChange, ..
+                        }])
             ));
             let evidence = draft_evidence(std::slice::from_ref(&compiled)).unwrap();
             let bytes = compile_cardpack_artifact(&source, &evidence).unwrap();
@@ -71,34 +72,14 @@ pub(crate) fn scavenge_compiles_renders_and_roundtrips() {
 #[test]
 fn varolz_grants_source_cost_scavenge_to_own_graveyard_creature_cards() {
     let source = include_str!("testdata/varolz-exact.jsonl");
-    let card = compile_oracle_fixture(source, &default_ruleset().unwrap())
-        .expect("complete pinned Varolz source lowers");
-    let AbilityAst::StaticGrantAbility {
-        selector, granted, ..
-    } = &card
+    let rules = default_ruleset().unwrap();
+    let card = compile_oracle_fixture(source, &rules).unwrap();
+    let granted = card
         .abilities
         .iter()
-        .find(|a| a.intrinsic && a.ordinal == 0)
-        .expect("printed static ability")
-        .ast
-    else {
-        panic!("expected static ability grant");
-    };
-    assert_eq!(
-        selector.object_relation,
-        StaticObjectRelation::CardsInSourceControllerGraveyard
-    );
-    assert_eq!(selector.controller, StaticControllerScope::Any);
-    assert_eq!(selector.permanent_types, vec![PermanentType::Creature]);
-    let AbilityAst::ActivatedEffects {
-        activation,
-        effects,
-        targets,
-        ..
-    } = granted.as_ref()
-    else {
-        panic!("expected granted activation");
-    };
+        .find(|ability| !ability.intrinsic && ability.mechanic_id == "keyword.scavenge.reminder")
+        .unwrap();
+    let activation = granted.spec.activation.as_ref().unwrap();
     assert_eq!(
         activation.dynamic_mana_cost,
         Some(ActivationManaCost::SourceObjectManaCost)
@@ -110,44 +91,44 @@ fn varolz_grants_source_cost_scavenge_to_own_graveyard_creature_cards() {
         activation.source_disposition,
         ActivationSourceDisposition::Exile
     );
-    assert_eq!(targets.len(), 1);
-    assert!(matches!(
-        &effects[..],
-        [EffectSpec::Primitive(
-            EffectPrimitive::ChangeObjectCounters {
-                amount: CounterChangeAmount::SourcePower,
-                recipient: EffectRecipient::Target,
-                ..
-            }
-        )]
-    ));
+    assert_eq!(granted.spec.targets.len(), 1);
+    assert!(granted.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::Query {
+            kind: vizier_rules::QueryKind::ObjectPower,
+            ..
+        }
+    )));
     let regeneration = card
         .abilities
         .iter()
         .find(|a| a.intrinsic && a.ordinal == 1)
         .expect("the printed regeneration ability remains present");
-    let AbilityAst::ActivatedEffects {
-        additional_costs,
-        effects,
-        targets,
-        ..
-    } = &regeneration.ast
-    else {
-        panic!("expected regeneration activation");
-    };
     assert!(
-        matches!(&additional_costs[..], [AdditionalCostSpec::Extension(
+        matches!(regeneration.spec.additional_costs.as_slice(), [AdditionalCostSpec::Extension(
         AdditionalCostExtension::SacrificeAnotherPermanent(TargetSpecPredicate::PermanentTypes(types))
     )] if types == &[PermanentType::Creature])
     );
-    assert!(targets.is_empty());
-    assert!(matches!(
-        &effects[..],
-        [EffectSpec::Regenerate {
-            recipient: EffectRecipient::Source,
-            rider: None
-        }]
-    ));
+    assert!(regeneration.spec.targets.is_empty());
+    assert!(regeneration.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::RegenerateObject,
+            ..
+        }
+    )));
+    let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = build_catalog(vec![card], &linked).unwrap();
+    let selector = &catalog.abilities[0].static_contributions[0].selector;
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::CardsInSourceControllerGraveyard
+    );
+    assert_eq!(selector.controller, StaticControllerScope::Any);
+    assert_eq!(
+        selector.permanent_types,
+        [catalog.registries.card_types.id_for("Creature").unwrap()]
+    );
 }
 
 #[cfg(feature = "oracle-grammar")]
@@ -155,10 +136,7 @@ fn varolz_grants_source_cost_scavenge_to_own_graveyard_creature_cards() {
 fn varolz_granted_scavenge_renders_from_typed_operands() {
     let source = include_str!("testdata/varolz-exact.jsonl");
     let original: serde_json::Value = serde_json::from_str(source).unwrap();
-    let expected = original["oracle_text"]
-        .as_str()
-        .unwrap()
-        .replace("Regenerate Varolz.", "Regenerate this creature.");
+    let expected = original["oracle_text"].as_str().unwrap();
     let rules = default_ruleset().unwrap();
     let mut card = compile_oracle_fixture(source, &rules).expect("pinned Varolz compiles");
     for ability in &mut card.abilities {
@@ -188,10 +166,7 @@ fn varolz_granted_scavenge_renders_from_typed_operands() {
     let rendered = RulesTextRenderer::new(&no_reminder_catalog, ReminderPolicy::None)
         .render_card(no_reminder_catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
-    assert_eq!(
-        rendered.plain_text(&no_reminder_catalog).unwrap(),
-        plain.replace("Regenerate Varolz.", "Regenerate this creature.")
-    );
+    assert_eq!(rendered.plain_text(&no_reminder_catalog).unwrap(), plain);
     let mut mutant = catalog.clone();
     let program_id = mutant
         .abilities

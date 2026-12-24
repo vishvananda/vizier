@@ -1,0 +1,178 @@
+//! Exile face down by a resolving instruction (rules 406.3 and 406.3a). Each
+//! card is a new object with no characteristics. One move with a result takes
+//! the whole set, and its last operand names the player who may look at the
+//! cards, or `false` when no player may. The engine writes the record of the
+//! ability that moved them (rule 607.2a).
+//!
+//! The work is constant here; the engine visits each moved card once.
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{ActionKind, Capability, Operation, RegionKind, Register};
+
+use super::super::bindings::Scope;
+use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::objects::Objects;
+use super::arrival::constant_bool;
+use super::resolve_region;
+
+/// Whether this destination is exile with the card face down and nothing else.
+pub(super) fn destination(destination: &ir::MovementDestination) -> bool {
+    let ir::MovementDestination::Exile {
+        visibility,
+        arrival,
+    } = destination
+    else {
+        return false;
+    };
+    if !arrival.counters.is_empty() {
+        return false;
+    }
+    match (visibility, arrival.states.as_slice()) {
+        (ir::ExileVisibility::FaceDown, [] | [ir::ExileState::FaceDown])
+        | (ir::ExileVisibility::FaceUp, [ir::ExileState::FaceDown]) => true,
+        (ir::ExileVisibility::FaceDown | ir::ExileVisibility::FaceUp, _) => false,
+    }
+}
+
+/// Whether the controller looked at hidden cards earlier in this program.
+fn looked(scope: &Scope) -> bool {
+    [
+        ActionKind::InspectHand,
+        ActionKind::InspectLibraryTop,
+        ActionKind::InspectObject,
+        ActionKind::SearchRegion,
+    ]
+    .into_iter()
+    .any(|kind| scope.emitter.requires(Capability::CoreAction(kind)))
+}
+
+/// The cards that one move of this program exiled face down.
+#[derive(Debug, Clone, Copy)]
+pub(in super::super) struct FaceDownMove {
+    pub arrivals: Register,
+    /// Whether the controller may look at them.
+    pub seen: bool,
+}
+
+/// Exile `objects` face down at once.
+pub(super) fn exile(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &Objects,
+    node: &ir::MovementDestination,
+) -> Option<Lowered<()>> {
+    if !destination(node) {
+        return None;
+    }
+    let set = match objects {
+        Objects::Set(set, _) => Some(*set),
+        Objects::One(object) => {
+            let set = super::super::objects::singleton(scope, *object);
+            if set.is_some() {
+                scope.emitter.mark_departure(*object);
+            }
+            set
+        }
+    };
+    let region = resolve_region(scope, RegionKind::Exile, None);
+    let controller = scope.controller();
+    // A player who looked in this resolution keeps what they know.
+    let seen = looked(scope);
+    let viewer = constant_bool(scope, seen);
+    let moved = set.and_then(|set| scope.emitter.move_arrivals(set, region, controller, None));
+    let Some((operations, arrivals)) = moved else {
+        return Some(Err(lowering.refuse(
+            "MovementDestination",
+            node,
+            NodeCapability::Engine("face down exile of this object"),
+        )));
+    };
+    for mut operation in operations {
+        if let Operation::ProposeEventWithResult { inputs, .. } = &mut operation {
+            inputs.push(viewer);
+        }
+        scope.emitter.push(operation);
+    }
+    if let Some(result) = scope.result {
+        scope
+            .face_down_moves
+            .insert(result, FaceDownMove { arrivals, seen });
+        // A later or a delayed instruction moves the same new objects
+        // (rules 400.7 and 603.7c).
+        scope
+            .transitions_after
+            .insert(result, (arrivals, vizier_rules::MAXIMUM_BOUNDED_ITEMS));
+    }
+    Some(Ok(()))
+}
+
+/// "You may look at that card for as long as it remains exiled": the
+/// permission is part of the move that made the card face down (rule 406.3a),
+/// and the knowledge ends when the card leaves exile.
+pub(in super::super) fn look_permission(scope: &mut Scope, operation: &ir::Operation) -> bool {
+    let ir::Operation::CreateContinuousEffect {
+        source: _,
+        affected: ir::EffectSubjects::Players(players),
+        changes,
+        duration,
+        evaluation: _,
+    } = operation
+    else {
+        return false;
+    };
+    let [
+        ir::Change::PlayerRule(ir::PlayerRule::Visibility {
+            objects,
+            audience: ir::VisibilityAudience::AffectedPlayer,
+        }),
+    ] = changes.as_slice()
+    else {
+        return false;
+    };
+    let Some(result) = moved_result(objects) else {
+        return false;
+    };
+    let lasting = if let ir::Duration::WhileExiled(object) = duration {
+        object_result(object) == Some(result)
+    } else if let ir::Duration::WhileAnyExiled(set) = duration {
+        moved_result(set) == Some(result)
+    } else {
+        false
+    };
+    let Some(moved) = scope.face_down_moves.get(&result).copied() else {
+        return false;
+    };
+    if !lasting || !super::super::players::is_controller(players) {
+        return false;
+    }
+    let controller = scope.controller();
+    let set = scope.emitter.set_exile_viewer(moved.arrivals, controller);
+    if set {
+        scope.face_down_moves.insert(
+            result,
+            FaceDownMove {
+                seen: true,
+                ..moved
+            },
+        );
+    }
+    set
+}
+
+fn object_result(object: &ir::ObjectRef) -> Option<u32> {
+    if let ir::ObjectRef::Result { result, .. } = object {
+        Some(result.0)
+    } else {
+        None
+    }
+}
+
+fn moved_result(objects: &ir::ObjectSet) -> Option<u32> {
+    if let ir::ObjectSet::Transition { result, .. } = objects {
+        Some(result.0)
+    } else if let ir::ObjectSet::One(object) = objects {
+        object_result(object)
+    } else {
+        None
+    }
+}

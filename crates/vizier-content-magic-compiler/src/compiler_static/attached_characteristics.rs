@@ -1,6 +1,4 @@
-use super::{
-    AbilityAst, EffectSpec, PermanentType, StaticPermanentEffect, attached_creature_selector,
-};
+use super::{AbilityAst, EffectSpec, StaticPermanentEffect};
 
 #[path = "attached_characteristics/attached_combat_damage_toughness.rs"]
 pub(crate) mod attached_combat_damage_toughness;
@@ -70,116 +68,15 @@ pub(crate) fn fixed_characteristics(
 }
 
 type ParsedClause = (AbilityAst, &'static str, &'static str);
-use crate::{CardTypeChangeMode, GrantedKeyword, ManaColor};
+use crate::GrantedKeyword;
 
 #[path = "attached_base_keyword_subtype.rs"]
 pub(crate) mod base_keyword_subtype;
 
-pub(crate) fn replace_with_artifact_creature(
-    subtype: String,
-    power: i64,
-    toughness: i64,
-    keyword: GrantedKeyword,
-) -> Vec<ParsedClause> {
-    let selector = attached_creature_selector(Vec::new());
-    vec![
-        change_types(
-            selector.clone(),
-            vec![PermanentType::Artifact, PermanentType::Creature],
-            Some(subtype),
-            CardTypeChangeMode::Replace,
-        ),
-        remove_all_abilities(selector.clone()),
-        selected_characteristics(
-            selector.clone(),
-            vec![StaticPermanentEffect::SetBasePowerToughness { power, toughness }],
-        ),
-        selected_characteristics(selector, vec![StaticPermanentEffect::GrantKeyword(keyword)]),
-    ]
-}
-
-pub(crate) fn base_defender_wall(power: i64, toughness: i64) -> Vec<ParsedClause> {
-    let selector = attached_creature_selector(Vec::new());
-    vec![
-        change_types(
-            selector.clone(),
-            vec![PermanentType::Creature],
-            Some("Wall".to_owned()),
-            CardTypeChangeMode::RetainExisting,
-        ),
-        remove_all_abilities(selector.clone()),
-        selected_characteristics(
-            selector.clone(),
-            vec![StaticPermanentEffect::SetBasePowerToughness { power, toughness }],
-        ),
-        selected_characteristics(
-            selector.clone(),
-            vec![StaticPermanentEffect::GrantKeyword(
-                GrantedKeyword::Defender,
-            )],
-        ),
-        selected_characteristics(
-            selector,
-            vec![StaticPermanentEffect::AddColor(ManaColor::Blue)],
-        ),
-    ]
-}
-
-pub(crate) fn attached_pump_without_abilities(power: i64, toughness: i64) -> Vec<ParsedClause> {
-    let selector = attached_creature_selector(Vec::new());
-    vec![
-        remove_all_abilities(selector.clone()),
-        fixed_characteristics(selector, Some((power, toughness)), Vec::new(), None),
-    ]
-}
-
-fn change_types(
-    selector: crate::StaticPermanentSelector,
-    card_types: Vec<PermanentType>,
-    subtype: Option<String>,
-    type_change: CardTypeChangeMode,
-) -> ParsedClause {
-    selected_characteristics(
-        selector,
-        vec![StaticPermanentEffect::ChangeCardTypes {
-            card_types,
-            subtype,
-            type_change,
-        }],
-    )
-}
-
-fn remove_all_abilities(selector: crate::StaticPermanentSelector) -> ParsedClause {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticRemoveAllAbilities {
-            selector,
-            continues_until_end_of_turn_after_source_leaves: false,
-        }),
-        "static.remove_all_abilities",
-        "continuous.remove_all_abilities",
-    )
-}
-
-fn selected_characteristics(
-    selector: crate::StaticPermanentSelector,
-    effects: Vec<StaticPermanentEffect>,
-) -> ParsedClause {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector,
-            effects,
-        }),
-        "static.selected_permanent_effects",
-        "continuous.selected_permanent_effects",
-    )
-}
-
 #[cfg(test)]
 pub(super) mod tests {
-    use crate::{
-        CardTypeChangeMode, EffectSpec, GrantedKeyword, ManaColor, PermanentType,
-        StaticPermanentEffect,
-    };
+    use crate::{CardTypeChangeMode, GrantedKeyword, ManaColor, PermanentType};
+    use vizier_content_magic::{StaticOperation, decode_static_operations};
 
     pub(crate) fn attached_characteristics_compile_and_round_trip() {
         super::super::attached_aura_characteristics::tests::assert_contract();
@@ -198,15 +95,87 @@ pub(super) mod tests {
             let row = serde_json::json!({"oracle_id": "00000000-0000-4000-8000-000000000719", "name": "Generic Characteristic Aura", "layout": "normal", "mana_cost": "{1}{U}", "type_line": "Enchantment — Aura", "oracle_text": format!("Enchant creature\n{text}")});
             let compiled = crate::compile_json_line(&row.to_string(), &ruleset)
                 .expect("full Aura compilation");
-            let effects = compiled.abilities.iter()
-                .flat_map(|ability| &ability.spec.effects)
-                .collect::<Vec<_>>();
             match index {
-                0 => assert_darksteel_mutation(&effects),
-                1 => assert_deep_freeze(&effects),
-                2 => assert_duskmourn_domination(&effects),
-                3 => assert_entangler(&effects),
-                7 => assert_face_of_divinity(&effects),
+                0..=3 => {
+                    let operations: Vec<_> = compiled.abilities[1..]
+                        .iter()
+                        .flat_map(|ability| {
+                            decode_static_operations(&ability.program).expect("static operations")
+                        })
+                        .collect();
+                    let expected = match index {
+                        0 => vec![
+                            StaticOperation::ChangeSelectedCardTypes {
+                                card_types: [
+                                    Some(PermanentType::Artifact),
+                                    Some(PermanentType::Creature),
+                                    None,
+                                    None,
+                                ],
+                                subtype: Some("Insect"),
+                                type_change: CardTypeChangeMode::Replace,
+                            },
+                            StaticOperation::SetConstantBasePowerToughness {
+                                power: 0,
+                                toughness: 1,
+                            },
+                            StaticOperation::GrantSelectedKeyword(GrantedKeyword::Indestructible),
+                            StaticOperation::RemoveAllAbilities {
+                                continues_until_end_of_turn_after_source_leaves: false,
+                            },
+                        ],
+                        1 => vec![
+                            StaticOperation::ChangeSelectedCardTypes {
+                                card_types: [None; 4],
+                                subtype: Some("Wall"),
+                                type_change: CardTypeChangeMode::RetainExisting,
+                            },
+                            StaticOperation::SetConstantBasePowerToughness {
+                                power: 0,
+                                toughness: 4,
+                            },
+                            StaticOperation::GrantSelectedKeyword(GrantedKeyword::Defender),
+                            StaticOperation::AddColorSet(ManaColor::Blue.runtime_bit()),
+                            StaticOperation::RemoveAllAbilities {
+                                continues_until_end_of_turn_after_source_leaves: false,
+                            },
+                        ],
+                        2 => vec![
+                            StaticOperation::ModifyPowerToughness {
+                                power: -3,
+                                toughness: 0,
+                                keyword: None,
+                            },
+                            StaticOperation::RemoveAllAbilities {
+                                continues_until_end_of_turn_after_source_leaves: false,
+                            },
+                        ],
+                        3 => vec![StaticOperation::CanBlockAnyNumber],
+                        _ => unreachable!(),
+                    };
+                    if index == 0 {
+                        assert_eq!(operations.len(), expected.len());
+                    }
+                    for operation in expected {
+                        assert!(
+                            operations.contains(&operation),
+                            "{operation:?} absent from {operations:?}"
+                        );
+                    }
+                }
+                7 => {
+                    let grant = compiled.abilities.last().expect("keyword grant");
+                    assert_eq!(grant.static_condition, Some(crate::EffectCondition::AttachedObjectHasOtherAura));
+                    assert!(grant.static_selector.as_ref().is_some_and(crate::StaticPermanentSelector::attached_to_source));
+                    assert!(grant.spec.effects.is_empty());
+                    for keyword in [GrantedKeyword::FirstStrike, GrantedKeyword::Lifelink] {
+                        assert!(grant.program.operations.windows(2).any(|pair| matches!(pair,
+                            [vizier_rules::Operation::ConstInt { out, value },
+                            vizier_rules::Operation::EmitContribution { kind: vizier_rules::ContributionKind::GrantKeyword, inputs }]
+                            if *value == keyword.runtime_tag() && inputs == &[*out]
+                        )));
+                    }
+                }
                 _ => {}
             }
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
@@ -227,111 +196,5 @@ pub(super) mod tests {
             let rendered = report.plain_text(&catalog).expect("Aura rules text");
             assert_eq!(rendered, format!("Enchant creature\n{text}"));
         }
-    }
-
-    fn assert_darksteel_mutation(effects: &[&EffectSpec]) {
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::ChangeCardTypes {
-                    card_types: vec![PermanentType::Artifact, PermanentType::Creature],
-                    subtype: Some("Insect".to_owned()),
-                    type_change: CardTypeChangeMode::Replace,
-                })
-        )));
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::SetBasePowerToughness {
-                    power: 0,
-                    toughness: 1,
-                })
-        )));
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::GrantKeyword(GrantedKeyword::Indestructible))
-        )));
-        assert!(
-            effects
-                .iter()
-                .any(|effect| matches!(effect, EffectSpec::StaticRemoveAllAbilities { .. }))
-        );
-    }
-
-    fn assert_deep_freeze(effects: &[&EffectSpec]) {
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::ChangeCardTypes {
-                    card_types: vec![PermanentType::Creature],
-                    subtype: Some("Wall".to_owned()),
-                    type_change: CardTypeChangeMode::RetainExisting,
-                })
-        )));
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::SetBasePowerToughness {
-                    power: 0,
-                    toughness: 4,
-                })
-        )));
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::GrantKeyword(GrantedKeyword::Defender))
-        )));
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::AddColor(ManaColor::Blue))
-        )));
-        assert!(
-            effects
-                .iter()
-                .any(|effect| matches!(effect, EffectSpec::StaticRemoveAllAbilities { .. }))
-        );
-    }
-
-    fn assert_duskmourn_domination(effects: &[&EffectSpec]) {
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticPowerToughness {
-                power: -3,
-                toughness: 0,
-                ..
-            }
-        )));
-        assert!(
-            effects
-                .iter()
-                .any(|effect| matches!(effect, EffectSpec::StaticRemoveAllAbilities { .. }))
-        );
-    }
-
-    fn assert_face_of_divinity(effects: &[&EffectSpec]) {
-        for keyword in [GrantedKeyword::FirstStrike, GrantedKeyword::Lifelink] {
-            assert!(effects.iter().any(|effect| matches!(
-                effect,
-                EffectSpec::Conditional {
-                    condition: crate::EffectCondition::AttachedObjectHasOtherAura,
-                    effect,
-                    otherwise: None,
-                } if matches!(effect.as_ref(),
-                    EffectSpec::StaticSelectedPermanentEffects { selector, effects }
-                        if selector.attached_to_source()
-                            && effects.contains(&StaticPermanentEffect::GrantKeyword(keyword))
-                )
-            )));
-        }
-    }
-
-    fn assert_entangler(effects: &[&EffectSpec]) {
-        assert!(effects.iter().any(|effect| matches!(
-            effect,
-            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                if effects.contains(&StaticPermanentEffect::CanBlockAnyNumber)
-        )));
     }
 }

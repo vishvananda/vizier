@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.rockface-village-creature";
+case = "Red mana of Rockface Village pays for a creature spell only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Rockface Village"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e103748-3f76-42ce-a063-d0256b2dce2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

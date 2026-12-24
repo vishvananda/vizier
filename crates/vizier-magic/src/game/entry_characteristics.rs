@@ -116,6 +116,7 @@ pub(super) fn prepared_copy(
             copiable,
             copied_from: ObjectReference::Live(stack_object),
             established_at: engine.state.next_timestamp,
+            beneath: Vec::new(),
         },
     ))
 }

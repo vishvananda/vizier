@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.USG.energy-field-foreign";
+case = "An opponent's Bolt deals no damage and its card in the opponent's graveyard does not cost Energy Field";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Energy Field"];
+covers = ["615.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "fbf7a7f4-9915-4a53-84b3-e55e9f487323" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.POR.noxious-toad";
+case = "When Noxious Toad dies, the opponent discards one chosen card and its controller discards none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Noxious Toad"];
+covers = ["603.6c", "701.9a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "2fdc484e-b3c3-4f4e-99a1-26a1134aa1cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $own { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $gone { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $kept { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  B choose for $card choice 0 = [$gone];
+}

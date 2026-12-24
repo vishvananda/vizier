@@ -5,8 +5,15 @@
   "collector_numbers": [
     "143"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.SNC.elegant-entourage",
+    "set.SNC.elegant-entourage-other",
+    "set.SNC.elegant-entourage-self"
+  ]
 }

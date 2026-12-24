@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ARB.nulltread-gargantuan-alone";
+case = "With no other creature, Nulltread Gargantuan puts itself on top of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Nulltread Gargantuan"];
+covers = ["603.6a", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "acc74d59-f587-46a2-a90b-865f721d494d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+}

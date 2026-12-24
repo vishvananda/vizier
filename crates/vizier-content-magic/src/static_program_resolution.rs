@@ -10,6 +10,7 @@ impl StaticOperation {
     pub fn characteristic_target_capture(&self) -> Result<Option<u16>, StaticProgramError> {
         match *self {
             Self::ProtectionFromCapturedColors { target_capture, .. }
+            | Self::SwitchPowerToughness { target_capture }
             | Self::ModifyCapturedPowerToughness { target_capture, .. }
             | Self::SetCapturedBasePowerToughness { target_capture, .. }
             | Self::SetCapturedBaseToughness { target_capture, .. }
@@ -31,10 +32,15 @@ impl StaticOperation {
             | Self::SetCapturedBasePowerToughnessToManaValue { target_capture }
             | Self::ModifyConstantPowerToughness { target_capture, .. }
             | Self::CantBeBlockedByWallsForTarget { target_capture }
+            | Self::TimedObjectRule { target_capture }
+            | Self::TimedBlockRequirement { target_capture }
+            | Self::CantBeBlockedByObjects { target_capture, .. }
             | Self::CanAttackAsThoughNoDefenderForTarget { target_capture } => {
                 Ok(Some(target_capture))
             }
             Self::PlayersCantCastSpells
+            | Self::RuleMatching { .. }
+            | Self::PlayerRule { .. }
             | Self::RemoveCapturedKeywordFromSourceAttachment { .. }
             | Self::ReplaceManaProduction { .. }
             | Self::AddManaOnTap { .. } => Ok(None),
@@ -89,6 +95,9 @@ pub(super) fn decode_captured_target_restriction(
         return Err(StaticProgramError);
     }
     match kind {
+        ContributionKind::SwitchPowerToughness => Ok(Some(StaticOperation::SwitchPowerToughness {
+            target_capture: target_capture.tag,
+        })),
         ContributionKind::CantBeBlocked => Ok(Some(StaticOperation::CantBeBlocked {
             target_capture: target_capture.tag,
         })),

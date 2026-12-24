@@ -1,0 +1,10 @@
+legal;
+$card.zone = exile;
+$top.zone = battlefield;
+$top.controller = A;
+$held.zone = A.hand;
+$nonland.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+A.lands_played = 0;
+stack.objects = [];

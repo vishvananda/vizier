@@ -5,8 +5,13 @@
   "collector_numbers": [
     "113"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled-entry-counters.overlapping-subtype-entry",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.ECL.nameless-inversion"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.timed_sets.phased_out_creature_escapes_destruction";
+case = "A creature that phased itself out does not exist for a destroy-all spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["702.26a", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7c158405-d3ef-4c10-a504-7b061ef71a74" as $efreet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $judgment { owner = A; zone = hand; }
+  mana A = { blue: 2, white: 2, colorless: 2 };
+}
+
+actions {
+  A activate $efreet ability printed 2;
+  A cast $judgment;
+}

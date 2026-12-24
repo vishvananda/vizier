@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M14.dismiss-into-dream";
+case = "Creatures of the opponent are Illusions and are sacrificed when a spell or an ability targets them, but the creature of the controller is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Dismiss into Dream"];
+covers = ["613.1d", "603.2", "701.21a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  card oracle "b76566a9-f998-4a20-b073-4b60862843c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid_2 { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs_idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $twid targeting $theirs;
+  A activate $seal ability printed 1 targeting $theirs_2;
+  A cast $twid_2 targeting $mine;
+  A choose for $twid_2 choice 0 = tap;
+}

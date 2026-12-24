@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.exile_links.copy_reads_own_record";
+case = "A copy of Cold Storage returns the card that the copy exiled and not the original's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "exile-links"];
+covers = ["607.2a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e23bf6bd-bc97-425d-902a-c6b606e82b65" as $storage { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "6c85271c-c711-49b0-a72e-9e576c33714d" as $steel { owner = A; zone = hand; }
+  mana A = { colorless: 9 };
+}
+
+actions {
+  A cast $steel;
+  A choose for $steel choice 0 = $storage;
+  A activate $steel ability printed 1 targeting $bears;
+  A activate $storage ability printed 1 targeting $giant;
+  A activate $steel ability printed 2;
+}

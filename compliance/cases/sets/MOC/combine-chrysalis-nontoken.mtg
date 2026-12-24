@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOC.combine-chrysalis-nontoken";
+case = "A nontoken creature of the controller has no flying, so Plummet cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Combine Chrysalis"];
+covers = ["702.9a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = { green: 1 };
+  card oracle "a1cee8d7-f619-47b4-ba8c-faf3106d4e41" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $theirs { owner = B; zone = hand; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sprout;
+  A pass priority;
+  B cast $theirs;
+  A cast $plummet targeting $bear;
+}

@@ -116,6 +116,7 @@ pub(in crate::game) fn initial(
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: Vec::new(),
+        awaits_discard_placement: false,
         continuation: crate::state::EvaluationContinuation::new(
             program,
             vec![crate::state::EvaluationValue::Target(TargetRef::Object(
@@ -126,6 +127,8 @@ pub(in crate::game) fn initial(
         )
         .map_err(|_| EngineFault::ProgramEvaluation)?,
         requests: VecDeque::from([EvaluationRequest::EntryInteger(EntryIntegerInstruction {
+            recorded: None,
+            copies_settled: false,
             complete: true,
             match_id: engine.state.header.match_id,
             mutations: vec![ResolutionMutation::ZoneChanges(vec![request])],

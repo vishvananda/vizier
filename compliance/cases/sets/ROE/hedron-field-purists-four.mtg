@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ROE.hedron-field-purists-four";
+case = "At level four the creature is a 1/4 and prevents exactly one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Hedron-Field Purists"];
+covers = ["711.2", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "ecc3e2ac-6534-4350-92f4-2c1f578d854e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 4}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s0 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s0 targeting A;
+}

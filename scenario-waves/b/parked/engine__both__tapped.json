@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/tapped",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/tapped",
+   "kind": "engine",
+   "card": "f6828a87-eebe-48dd-873e-251624107e38",
+   "name": "False Floor",
+   "case": "set.NCC.false-floor",
+   "task": "B146",
+   "kit": "B06",
+   "catalog_hash": "a70048b21a111699a5f2de0ff0209ad817597ca29218abf927c597968f7ba680",
+   "boundary": "both",
+   "rule": "614.1d",
+   "note": "Creature tokens are creatures entering, so the token made by Invasion Reinforcements must enter tapped (614.1d). The cast creatures enter tapped, but the created token is untapped.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); ",
+   "check_sha": "2078acdc63bb515a",
+   "mtg_sha": "e8e19a17e627f842",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NCC.false-floor",
+  "mtg": "compliance = 5;\nid = \"set.NCC.false-floor\";\ncase = \"False Floor and every creature, of either player, enter tapped while a land does not\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NCC\", \"False Floor\"];\ncovers = [\"614.1c\", \"614.1d\", \"614.12\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 4 };\n  mana B = { white: 2 };\n  card oracle \"f6828a87-eebe-48dd-873e-251624107e38\" as $card { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $mem { owner = A; zone = hand; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $land { owner = A; zone = hand; }\n  card oracle \"185316ff-6fb7-4b5c-8a60-3238674562a6\" as $rein { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $card;\n  A cast $mem;\n  A play $land;\n  A pass priority;\n  B cast $rein;\n}\n",
+  "check": "legal;\n$card.tapped = true;\n$mem.tapped = true;\n$rein.tapped = true;\n$created_token_1.tapped = true;\n$land.tapped = false;\n"
+ }
+}

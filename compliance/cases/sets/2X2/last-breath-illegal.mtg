@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.last-breath-illegal";
+case = "Last Breath cannot target a creature with power 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Last Breath"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e6fb4f0d-ce49-4913-a2ef-88365e4916cf" as $card { owner = A; zone = hand; }
+  card oracle "e6fb4f0d-ce49-4913-a2ef-88365e4916cf" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $armodon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $card2 targeting $armodon;
+}

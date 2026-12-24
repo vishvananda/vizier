@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.revel-ruiner";
+case = "Revel Ruiner enters and connives a nonland card into a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Revel Ruiner"];
+covers = ["603.6a", "701.50a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 }; mana B = {};
+  card oracle "adfb28ca-2ba6-4104-b731-f8fd9367f7ec" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $drawn;
+}

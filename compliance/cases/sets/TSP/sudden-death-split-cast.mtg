@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSP.sudden-death-split-cast";
+case = "While Sudden Death is on the stack the opponent cannot cast a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Sudden Death"];
+covers = ["702.61a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = { red: 1 };
+  card oracle "a3475ca6-d88e-4855-a554-1338624d1635" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab hold;
+  A pass priority;
+  B cast $shock targeting A;
+}

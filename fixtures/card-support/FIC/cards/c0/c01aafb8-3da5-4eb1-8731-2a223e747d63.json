@@ -5,8 +5,15 @@
   "collector_numbers": [
     "337"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.CMM.champion-s-helm",
+    "set.CMM.champion-s-helm-hexproof",
+    "set.CMM.champion-s-helm-hexproof-free"
+  ]
 }

@@ -1,8 +1,5 @@
 //! Source damage discard uses the existing damage observer and shared discard primitive.
-use crate::{
-    AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate,
-    TriggerSubject,
-};
+use crate::{TargetSpecPredicate, TriggerSubject};
 
 pub(super) mod tests {
     use super::*;
@@ -23,13 +20,9 @@ pub(super) mod tests {
                 let compiled =
                     crate::compile_oracle_fixture(&source.to_string(), &ruleset).unwrap();
                 let ability = &compiled.abilities[0];
-                assert!(
-                    matches!(&ability.ast, AbilityAst::TriggeredEffects { trigger, effects, .. }
-                    if trigger.subject == subject && trigger.object_filter == Some(TargetSpecPredicate::Player)
-                    && effects == &[EffectSpec::Primitive(EffectPrimitive::ChosenDiscard {
-                        count: NumberExpr::Constant(1), player: EffectRecipient::TriggerEventPlayer,
-                        chooser: EffectRecipient::TriggerEventPlayer })])
-                );
+                let trigger = ability.spec.trigger.as_ref().expect("damage trigger");
+                assert_eq!(trigger.subject, subject);
+                assert_eq!(trigger.object_filter, Some(TargetSpecPredicate::Player));
                 assert_eq!(ability.program.kind, ProgramKind::TriggerResolution);
                 assert!(
                     matches!(ability.program.operations.as_slice(), [Operation::ApplyAction {

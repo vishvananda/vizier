@@ -98,13 +98,15 @@ pub(super) fn return_mutations(
                 continue;
             }
             let owner = engine.owner(*object).ok_or(EngineFault::CreatureOwner)?;
-            requests.push(ZoneChangeRequest::move_to(
+            let request = ZoneChangeRequest::move_to(
                 *object,
                 engine.state.active_game_id(),
                 engine.location(ZoneKind::Battlefield, None),
                 RegionPlacement::Top,
                 super::actions::permanent(owner, engine.state.next_timestamp, false),
-            ));
+            );
+            super::entry_payment::refuse_unasked_request(&engine.pack, &engine.state, &request)?;
+            requests.push(request);
         }
         mutations.push(MagicEventKind::EffectRemoved {
             effect: id,

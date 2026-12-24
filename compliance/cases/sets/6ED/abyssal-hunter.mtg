@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.6ED.abyssal-hunter";
+case = "Abyssal Hunter taps the target and deals damage to it equal to its own power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Abyssal Hunter"];
+covers = ["602.2b", "608.2c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "b96ccc2f-88e5-4522-924e-76fc76dc3b39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $trooper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $trooper;
+}

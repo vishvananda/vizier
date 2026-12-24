@@ -192,8 +192,7 @@ fn nether_shadow_counts_only_creature_cards_above_it_and_returns_on_upkeep() {
     driver.finish_turn(&mut engine);
     driver.finish_turn(&mut engine);
 
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("Nether Shadow upkeep trigger")
     };
     let trigger = *trigger;
@@ -1033,19 +1032,22 @@ fn power_leak_engine() -> (MagicEngine, Driver, Vec<ObjectId>) {
     (engine, driver, sources)
 }
 
-#[test]
-fn attached_controller_pays_variable_amount_from_mana_sources() {
-    let (mut engine, mut driver, sources) = power_leak_engine();
-    driver.finish_turn(&mut engine);
+/// The variable payment that Power Leak offers to the enchanted permanent's
+/// controller.
+fn pending_power_leak_payment(
+    engine: &mut MagicEngine,
+    driver: &mut Driver,
+) -> crate::PendingVariableDecision {
+    driver.finish_turn(engine);
     let PriorityState::Window { holder, .. } = engine.active_flow().priority else {
         panic!("upkeep priority")
     };
-    driver.commit(&mut engine, holder, MagicCommand::PassPriority);
+    driver.commit(engine, holder, MagicCommand::PassPriority);
     let PriorityState::Window { holder, .. } = engine.active_flow().priority else {
         panic!("second upkeep priority")
     };
     let outcome = driver.submit(
-        &mut engine,
+        engine,
         holder,
         MagicCommand::PassPriority,
         "resolve variable-payment trigger".to_owned(),
@@ -1053,6 +1055,13 @@ fn attached_controller_pays_variable_amount_from_mana_sources() {
     let MagicOutcome::SuspendedVariables(variables) = outcome else {
         panic!("variable payment: {outcome:?}")
     };
+    variables
+}
+
+#[test]
+fn attached_controller_pays_variable_amount_from_mana_sources() {
+    let (mut engine, mut driver, sources) = power_leak_engine();
+    let variables = pending_power_leak_payment(&mut engine, &mut driver);
     assert_eq!(variables.player, PlayerId(2));
     assert_eq!(variables.variables[0].minimum, 0_i64.into());
     assert_eq!(
@@ -1060,7 +1069,7 @@ fn attached_controller_pays_variable_amount_from_mana_sources() {
         i64::try_from(sources.len()).expect("source count").into()
     );
     let visible = engine.project(PlayerId(2)).variable.expect("variable view");
-    assert!(!visible.cancelable);
+    assert!(visible.cancelable);
     assert_eq!(visible.prompt, "Choose amount to pay");
     assert!(engine.project(PlayerId(1)).variable.is_none());
 
@@ -1098,6 +1107,27 @@ fn attached_controller_pays_variable_amount_from_mana_sources() {
         })
         .count();
     assert_eq!(tapped_sources, 1);
+}
+
+/// Not paying an offered amount is not paying zero (rule 118.12). No mana
+/// prevents the damage in either case.
+#[test]
+fn attached_controller_declines_the_variable_amount() {
+    let (mut engine, mut driver, sources) = power_leak_engine();
+    let variables = pending_power_leak_payment(&mut engine, &mut driver);
+    let outcome = engine.submit(
+        driver.meta(&engine, PlayerId(2)),
+        MagicCommand::DecisionCancellation {
+            decision_id: variables.id,
+            decision_revision: variables.expected_revision,
+        },
+    );
+    assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    assert_eq!(engine.player(PlayerId(2)).expect("player").life.get(), 18);
+    assert!(sources.into_iter().all(|source| matches!(
+        &engine.state.objects().get(source).expect("source").role,
+        ObjectRole::Permanent(permanent) if !permanent.tapped
+    )));
 }
 
 fn paralyze_engine() -> (MagicEngine, Driver, ObjectId) {
@@ -1227,8 +1257,7 @@ fn attached_controller_upkeep_trigger_precedes_priority_and_locks_player() {
             ..
         }
     ));
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("one upkeep trigger should be on the stack")
     };
     let ObjectRole::StackAbility(ability) = &engine
@@ -1252,8 +1281,7 @@ fn attached_controller_upkeep_trigger_precedes_priority_and_locks_player() {
 
     let (mut granted_engine, mut granted_driver) = attached_engine(FARMSTEAD, FOREST, PlayerId(2));
     granted_driver.finish_turn(&mut granted_engine);
-    let granted_stack = granted_engine.stack_objects();
-    let [granted_trigger] = granted_stack.as_slice() else {
+    let [granted_trigger] = granted_engine.stack_objects() else {
         panic!("one granted upkeep trigger should be on the stack")
     };
     let ObjectRole::StackAbility(granted_ability) = &granted_engine
@@ -1282,8 +1310,7 @@ fn step_trigger_collection_includes_abilities_granted_to_the_source() {
 
     driver.finish_turn(&mut engine);
 
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("one granted upkeep trigger should be on the stack")
     };
     let ObjectRole::StackAbility(ability) = &engine
@@ -1322,8 +1349,7 @@ fn every_upkeep_trigger_captures_and_damages_each_active_player() {
     driver.finish_turn(&mut engine);
 
     assert_eq!(engine.active_player(), Some(PlayerId(2)));
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("player two upkeep trigger")
     };
     let ObjectRole::StackAbility(ability) = &engine
@@ -1345,8 +1371,7 @@ fn every_upkeep_trigger_captures_and_damages_each_active_player() {
     driver.finish_turn(&mut engine);
 
     assert_eq!(engine.active_player(), Some(PlayerId(1)));
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("player one upkeep trigger")
     };
     let ObjectRole::StackAbility(ability) = &engine
@@ -1393,8 +1418,7 @@ fn turn_start_land_count_is_locked_before_untap() {
     driver.finish_turn(&mut engine);
 
     assert_eq!(engine.active_player(), Some(PlayerId(2)));
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("Power Surge trigger")
     };
     let ObjectRole::StackAbility(ability) = &engine

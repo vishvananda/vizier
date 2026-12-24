@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SPM.daily-bugle-building-two";
+case = "Two creatures can block the creature with menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Daily Bugle Building"];
+covers = ["702.111b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "483e0c6c-8131-486c-b482-cc3396c9786b" as $smear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $w ability printed 1;
+  A activate $smear ability printed 3 targeting $azusa;
+  A attack [$azusa] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $azusa, $b2 -> $azusa];
+  A assign combat_damage from $azusa = [$b1: 1, $b2: 0];
+}

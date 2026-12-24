@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOC.hindervines";
+case = "Hindervines prevents combat damage only of creatures without a +1/+1 counter, not noncombat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Hindervines"];
+covers = ["615.1", "510.2", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8d13fabc-1e0f-41f2-8873-9f44b68f7e43" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$plain, $big, $free] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $big];
+  A pass priority;
+  B cast $card;
+  A activate $pyro ability printed 1 targeting B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.observed.death_token";
+case = "A token's death does not charge its owner for a nontoken permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "token", "death", "life"];
+covers = ["111.1", "111.6", "603.10a", "704.5d"];
+
+state {
+  mana A = { colorless: 2, white: 1, black: 2 };
+  card oracle "65f1bebb-6441-4189-b6de-993ec9d24a59" as $liability { owner = B; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $soldiers { owner = A; zone = hand; }
+}
+actions {
+  A cast $soldiers;
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder targeting $created_token_1 hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TOR.llawan-cephalid-empress-blue-creature";
+case = "The opponent cannot cast a blue creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Llawan, Cephalid Empress"];
+covers = ["601.3", "101.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "55f9a9a2-2842-4555-8b54-03aebc8d6fb8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell;
+}

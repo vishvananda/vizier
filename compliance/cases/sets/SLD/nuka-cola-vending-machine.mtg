@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SLD.nuka-cola-vending-machine";
+case = "The machine taps to make a Food, and sacrificing that Food makes a tapped Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Nuka-Cola Vending Machine"];
+covers = ["602.2b", "603.2", "111.10a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "6cfb03e5-aca6-4fe2-a3f1-93e1f0cbf9e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $created_token_1 ability printed 1;
+}

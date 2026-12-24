@@ -1,27 +1,28 @@
-use vizier_content_magic::{AbilityDefId, PermanentType};
+use vizier_content_magic::{AbilityDefId, EntryCopyChanges, EntryCopyZone, EntryInput};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::faulted;
+use super::condition_program::holds_for_entry;
+use super::evaluator::{PredicateInput, predicate_holds};
 use super::in_flight::InFlightAction;
+use super::token_creation::copy_characteristics;
 use super::{
-    EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingObjectChoiceDecision,
+    EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingObjectChoiceDecision, Target,
 };
+use crate::cardpack::CopyEntryRule;
 use crate::state::{
-    CopiableValues, CopyState, ObjectReference, ObjectRole, ZoneKind, derive_copiable_values,
+    CopiableValues, CopyState, ObjectReference, ObjectRole, RegionPlacement, ZoneChangeRequest,
+    ZoneKind, derive_copiable_values,
 };
-
-struct CopyEntryChoice {
-    ability: AbilityDefId,
-    permanent_type: PermanentType,
-    add_card_type: Option<PermanentType>,
-    copy_colors: bool,
-    retained_ability: Option<AbilityDefId>,
-}
 
 struct CopyProgress {
     controller: PlayerId,
     copy: Option<CopyState>,
     next: Option<Vec<ObjectId>>,
+    /// The next choice is the host of an Aura copy, which cannot be declined.
+    host_pending: bool,
+    /// The chosen host of an Aura copy.
+    host: Option<ObjectId>,
 }
 
 fn abilities(
@@ -44,55 +45,91 @@ pub(super) fn applies(engine: &MagicEngine, stack_object: ObjectId) -> bool {
     })
 }
 
+/// The next copy effect that `entrant` can apply, with its pool.
 fn options(
     engine: &MagicEngine,
+    controller: PlayerId,
+    entrant: ObjectId,
     ids: &[AbilityDefId],
     used: &[AbilityDefId],
-) -> Option<(CopyEntryChoice, Vec<ObjectId>)> {
-    ids.iter()
-        .filter(|ability| !used.contains(ability))
-        .find_map(|&ability| {
-            let (permanent_type, add_card_type, copy_colors, retained_ability) =
-                engine.pack.copy_entry(ability)?;
-            let choice = CopyEntryChoice {
-                ability,
-                permanent_type,
-                add_card_type,
-                copy_colors,
-                retained_ability,
-            };
-            let candidates = candidates(engine, &choice)?;
-            (!candidates.is_empty()).then_some((choice, candidates))
-        })
+) -> Result<Option<(AbilityDefId, CopyEntryRule, Vec<ObjectId>)>, EngineFault> {
+    for &ability in ids.iter().filter(|ability| !used.contains(ability)) {
+        let Some(rule) = engine.pack.copy_entry(ability) else {
+            continue;
+        };
+        // The condition is asked before the permanent enters (rule 614.12).
+        if let Some(program) = rule.condition
+            && !holds_for_entry(engine.rules_query(), program, entrant, controller)?
+        {
+            continue;
+        }
+        if let Some(candidates) = candidates(engine, controller, &rule)
+            && !candidates.is_empty()
+        {
+            return Ok(Some((ability, rule, candidates)));
+        }
+    }
+    Ok(None)
 }
 
-fn candidates(engine: &MagicEngine, choice: &CopyEntryChoice) -> Option<Vec<ObjectId>> {
-    let card_type = engine
-        .pack
-        .catalog()
-        .registries
-        .card_types
-        .id_for(choice.permanent_type.oracle_name())?;
-    let mut result = engine
-        .objects_in(engine.location(ZoneKind::Battlefield, None))
+/// The objects of the pool that match its predicate. One visit of each
+/// object in the pool's zone.
+fn candidates(
+    engine: &MagicEngine,
+    controller: PlayerId,
+    rule: &CopyEntryRule,
+) -> Option<Vec<ObjectId>> {
+    let query = engine.rules_query();
+    let inputs = rule
+        .pool
+        .inputs
         .iter()
-        .copied()
-        .filter(|object| {
-            engine.state.objects().get(*object).is_some_and(|state| {
-                matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
-            })
-        })
-        .filter(|object| {
-            engine
-                .current_characteristics(*object)
-                .is_ok_and(|values| values.type_line.card_types.contains(&card_type))
+        .map(|input| match input {
+            EntryInput::Controller => PredicateInput::Player(controller),
+            EntryInput::Subtype(name) => PredicateInput::SubtypeName(name),
         })
         .collect::<Vec<_>>();
+    let zones = match rule.pool.zone {
+        EntryCopyZone::Battlefield => vec![engine.location(ZoneKind::Battlefield, None)],
+        EntryCopyZone::Graveyards => query
+            .participating_players_iter()
+            .map(|player| engine.location(ZoneKind::Graveyard, Some(player)))
+            .collect(),
+        EntryCopyZone::ControllerGraveyard => {
+            vec![engine.location(ZoneKind::Graveyard, Some(controller))]
+        }
+    };
+    let battlefield = rule.pool.zone == EntryCopyZone::Battlefield;
+    let mut result = Vec::new();
+    for zone in zones {
+        for &object in engine.objects_in(zone) {
+            if battlefield
+                && !engine.state.objects().get(object).is_some_and(|state| {
+                    matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+                })
+            {
+                continue;
+            }
+            if let Some(predicate) = &rule.pool.predicate
+                && !predicate_holds(
+                    &query,
+                    &ObjectReference::Live(object),
+                    predicate,
+                    &inputs,
+                    &[],
+                )
+                .ok()?
+            {
+                continue;
+            }
+            result.push(object);
+        }
+    }
     result.sort_unstable();
     Some(result)
 }
 
-fn values(engine: &MagicEngine, object: ObjectId) -> Option<CopiableValues> {
+pub(super) fn values(engine: &MagicEngine, object: ObjectId) -> Option<CopiableValues> {
     derive_copiable_values(
         &engine.state,
         engine.pack.catalog(),
@@ -104,29 +141,20 @@ fn values(engine: &MagicEngine, object: ObjectId) -> Option<CopiableValues> {
 
 fn replacement_values(
     engine: &MagicEngine,
-    choice: &CopyEntryChoice,
+    rule: &CopyEntryRule,
     prospective: &CopiableValues,
     source: ObjectId,
 ) -> Option<CopiableValues> {
     let mut copied = values(engine, source)?;
-    if let Some(add_card_type) = choice.add_card_type {
-        let card_type = engine
-            .pack
-            .catalog()
-            .registries
-            .card_types
-            .id_for(add_card_type.oracle_name())?;
-        copied.type_line.card_types.push(card_type);
-        copied
-            .type_line
-            .card_types
-            .sort_by_key(|card_type| card_type.index());
-        copied.type_line.card_types.dedup();
-    }
-    if !choice.copy_colors {
+    if !rule.copy_colors {
         copied.colors = prospective.colors;
     }
-    if let Some(retained_ability) = choice.retained_ability {
+    if let Some(definition) = rule.exceptions {
+        let catalog = engine.pack.catalog();
+        copy_characteristics::apply_changes(&mut copied, catalog.token(definition)?, catalog)
+            .ok()?;
+    }
+    if let Some(retained_ability) = rule.retained_ability {
         // The added ability may already be present as a separate occurrence.
         copied.abilities.push(retained_ability);
         copied.abilities.sort_by_key(|ability| ability.index());
@@ -134,49 +162,210 @@ fn replacement_values(
     Some(copied)
 }
 
-pub(super) enum ProspectiveCopy {
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one short-lived value for each entrant"
+)]
+pub(super) enum EntrantCopy {
     Pending(Vec<ObjectId>),
-    Ready(Option<CopyState>),
+    /// `answered` counts the leading answers that belong to this entrant.
+    Ready {
+        copy: Option<CopyState>,
+        answered: usize,
+    },
 }
 
-/// Derive the next replacement before creating the token. Each accepted or
-/// declined effect is used once, including effects acquired from a chosen copy.
-pub(super) fn prepare_created(
+/// The first copy effect of `entrant`, if it made `copy` from `source`, with
+/// the program of its replacement. A chain of copy effects has no changes:
+/// `changes_a_chain` refuses one.
+pub(super) fn applied_rule(
     engine: &MagicEngine,
+    entrant: ObjectId,
+    controller: PlayerId,
+    original: &CopiableValues,
+    source: ObjectId,
+    copy: &CopyState,
+) -> Result<Option<(CopyEntryRule, vizier_content_magic::ProgramId)>, EngineFault> {
+    for &ability in &original.abilities {
+        let Some(rule) = engine.pack.copy_entry(ability) else {
+            continue;
+        };
+        if replacement_values(engine, &rule, original, source).as_ref() != Some(&copy.copiable) {
+            continue;
+        }
+        if let Some(program) = rule.condition
+            && !holds_for_entry(engine.rules_query(), program, entrant, controller)?
+        {
+            continue;
+        }
+        let program = engine
+            .pack
+            .catalog()
+            .ability(ability)
+            .and_then(|ability| ability.programs.replacement)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        return Ok(Some((rule, program)));
+    }
+    Ok(None)
+}
+
+/// The changes of an entry copy are read from the first copy effect alone, so
+/// a second effect beside one with changes has no admitted result.
+fn changes_a_chain(engine: &MagicEngine, used: &[AbilityDefId], next: &CopyEntryRule) -> bool {
+    let changes = |rule: &CopyEntryRule| rule.changes != EntryCopyChanges::default();
+    !used.is_empty()
+        && (changes(next)
+            || used
+                .iter()
+                .filter_map(|&ability| engine.pack.copy_entry(ability))
+                .any(|rule| changes(&rule)))
+}
+
+/// The permanents that an Aura copy can be attached to as its spell resolves
+/// (CR 303.4f), or `None` when the arrival needs no host. A player is not an
+/// object choice, so an Aura that can enchant one is refused.
+fn aura_hosts(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    controller: PlayerId,
+    copy: &CopyState,
+) -> Result<Option<Vec<ObjectId>>, EngineFault> {
+    if !is_aura(engine, copy)
+        || super::aura_resolution::attachment_target(engine, stack_object)?.is_some()
+    {
+        return Ok(None);
+    }
+    let request = ZoneChangeRequest::move_to(
+        stack_object,
+        engine.state.active_game_id(),
+        engine.location(ZoneKind::Battlefield, None),
+        RegionPlacement::Top,
+        super::actions::permanent(controller, engine.state.next_timestamp, false),
+    )
+    .with_copy_state(copy.clone());
+    let Some(hosts) = super::aura_entry::hosts(engine, &request)? else {
+        return Ok(None);
+    };
+    hosts
+        .into_iter()
+        .map(|host| match host {
+            Target::Object(object) => Ok(object),
+            Target::Player(_) => Err(EngineFault::UnsupportedSpellProgram),
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Some)
+}
+
+pub(super) fn is_aura(engine: &MagicEngine, copy: &CopyState) -> bool {
+    engine
+        .pack
+        .catalog()
+        .registries
+        .subtypes
+        .id_for("Aura")
+        .is_some_and(|aura| copy.copiable.type_line.subtypes.contains(&aura))
+}
+
+/// The objects that a land of these abilities can be played as a copy of.
+pub(super) fn land_candidates(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    abilities: &[AbilityDefId],
+) -> Result<Option<Vec<ObjectId>>, EngineFault> {
+    Ok(options(engine, player, object, abilities, &[])?.map(|(_, _, candidates)| candidates))
+}
+
+/// The copy state of a land that is played as a copy of `source`. A copied
+/// land with a copy effect of its own is refused: the play asks once.
+pub(super) fn land_copy(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    abilities: &[AbilityDefId],
+    source: ObjectId,
+) -> Result<CopyState, EngineFault> {
+    let Some((ability, rule, candidates)) = options(engine, player, object, abilities, &[])? else {
+        return Err(EngineFault::InvalidInFlightChoices);
+    };
+    if candidates.binary_search(&source).is_err() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let original = values(engine, object).ok_or(EngineFault::Characteristics)?;
+    let copiable =
+        replacement_values(engine, &rule, &original, source).ok_or(EngineFault::Characteristics)?;
+    if options(engine, player, object, &copiable.abilities, &[ability])?.is_some() {
+        return Err(EngineFault::UnsupportedSpellProgram);
+    }
+    Ok(CopyState {
+        established_at: engine.state.next_timestamp,
+        copiable,
+        copied_from: ObjectReference::Live(source),
+        beneath: Vec::new(),
+    })
+}
+
+/// The host that these answers chose for an Aura copy.
+pub(super) fn chosen_host(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    history: &[ObjectId],
+) -> Option<ObjectId> {
+    prepare(engine, stack_object, history)?.host
+}
+
+/// Read one entrant's answers before it enters. Each accepted or declined
+/// effect is used once, including effects acquired from a chosen copy. The
+/// answers that follow belong to the next entrant.
+pub(super) fn prepare_entrant(
+    engine: &MagicEngine,
+    controller: PlayerId,
+    entrant: ObjectId,
     original: &CopyState,
     answers: &[Option<ObjectId>],
-) -> Result<ProspectiveCopy, EngineFault> {
+) -> Result<EntrantCopy, EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
     if answers.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS {
         return Err(invalid);
     }
-    let mut used = Vec::with_capacity(answers.len());
+    let mut used = Vec::new();
     let mut replacement = None::<CopyState>;
-    for &answer in answers {
+    loop {
         let prospective = replacement.as_ref().unwrap_or(original);
-        let (choice, candidates) =
-            options(engine, &prospective.copiable.abilities, &used).ok_or(invalid)?;
+        let Some((ability, rule, candidates)) = options(
+            engine,
+            controller,
+            entrant,
+            &prospective.copiable.abilities,
+            &used,
+        )?
+        else {
+            return Ok(EntrantCopy::Ready {
+                copy: replacement,
+                answered: used.len(),
+            });
+        };
+        if changes_a_chain(engine, &used, &rule) {
+            return Err(EngineFault::UnsupportedSpellProgram);
+        }
+        let Some(&answer) = answers.get(used.len()) else {
+            return Ok(EntrantCopy::Pending(candidates));
+        };
         if let Some(source) = answer {
             if candidates.binary_search(&source).is_err() {
                 return Err(invalid);
             }
-            let copiable = replacement_values(engine, &choice, &prospective.copiable, source)
+            let copiable = replacement_values(engine, &rule, &prospective.copiable, source)
                 .ok_or(EngineFault::Characteristics)?;
             replacement = Some(CopyState {
                 established_at: original.established_at,
                 copiable,
                 copied_from: ObjectReference::Live(source),
+                beneath: Vec::new(),
             });
         }
-        used.push(choice.ability);
+        used.push(ability);
     }
-    let prospective = replacement.as_ref().unwrap_or(original);
-    Ok(
-        match options(engine, &prospective.copiable.abilities, &used) {
-            Some((_, candidates)) => ProspectiveCopy::Pending(candidates),
-            None => ProspectiveCopy::Ready(replacement),
-        },
-    )
 }
 
 /// Replay each announced copy using the characteristics the permanent would
@@ -197,24 +386,72 @@ fn prepare(
     }
     let mut prospective = values(engine, stack_object)?;
     let mut used = Vec::with_capacity(history.len());
-    for &source in history {
-        let (choice, candidates) = options(engine, &prospective.abilities, &used)?;
-        if !candidates.contains(&source) {
+    let mut copied_from = None;
+    let mut host = None;
+    for (index, &source) in history.iter().enumerate() {
+        let Some((ability, rule, candidates)) = options(
+            engine,
+            spell.controller,
+            stack_object,
+            &prospective.abilities,
+            &used,
+        )
+        .ok()?
+        else {
+            // Only the host of an Aura copy follows the last copy.
+            if index + 1 != history.len() {
+                return None;
+            }
+            host = Some(source);
+            break;
+        };
+        if !candidates.contains(&source) || changes_a_chain(engine, &used, &rule) {
             return None;
         }
-        let copied = replacement_values(engine, &choice, &prospective, source)?;
-        used.push(choice.ability);
+        let copied = replacement_values(engine, &rule, &prospective, source)?;
+        used.push(ability);
         prospective = copied;
+        copied_from = Some(source);
     }
-    let next = options(engine, &prospective.abilities, &used).map(|(_, candidates)| candidates);
+    let mut next = options(
+        engine,
+        spell.controller,
+        stack_object,
+        &prospective.abilities,
+        &used,
+    )
+    .ok()?
+    .map(|(_, _, candidates)| candidates);
+    let copy = copied_from.map(|source| CopyState {
+        established_at: engine.state.next_timestamp,
+        copiable: prospective,
+        copied_from: ObjectReference::Live(source),
+        beneath: Vec::new(),
+    });
+    let mut host_pending = false;
+    if next.is_none()
+        && let Some(copy) = &copy
+        && let Some(hosts) = aura_hosts(engine, stack_object, spell.controller, copy).ok()?
+    {
+        match host {
+            Some(host) if hosts.contains(&host) => {}
+            Some(_) => return None,
+            // With no legal host the card does not enter (CR 303.4g).
+            None if hosts.is_empty() => {}
+            None => {
+                host_pending = true;
+                next = Some(hosts);
+            }
+        }
+    } else if host.is_some() {
+        return None;
+    }
     Some(CopyProgress {
         controller: spell.controller,
-        copy: history.last().map(|&source| CopyState {
-            established_at: engine.state.next_timestamp,
-            copiable: prospective,
-            copied_from: ObjectReference::Live(source),
-        }),
+        copy,
         next,
+        host_pending,
+        host,
     })
 }
 
@@ -258,6 +495,11 @@ pub(super) fn finish_suspended(
     history: &[ObjectId],
     continued: &mut InFlightAction,
 ) -> MagicOutcome {
+    if selected.is_none()
+        && prepare(engine, stack_object, history).is_some_and(|progress| progress.host_pending)
+    {
+        return super::command::rejected(super::CommandRejection::IllegalObjectDecision);
+    }
     let mut history = history.to_vec();
     history.extend(selected);
     let Some(progress) = prepare(engine, stack_object, &history) else {

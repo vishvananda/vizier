@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.6ED.resistance-fighter";
+case = "Resistance Fighter prevents the combat damage of one attacker while the other one still deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Resistance Fighter"];
+covers = ["615.1a", "510.1b", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "a95a2d1c-70a9-4eb2-ae30-a07fab26a9c6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$one, $two] at A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $one;
+}

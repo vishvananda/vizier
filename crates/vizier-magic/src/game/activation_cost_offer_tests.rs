@@ -7,17 +7,13 @@ use crate::{AbilityActivation, ManaPaymentChoice, PuzzleCard, PuzzleSetup, Visib
 #[path = "activation_mana_cost_choices_tests.rs"]
 mod mana_ability_cost_choices;
 
-const PACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
 const ATOG: &str = "3095f2cf-05c3-4381-929f-c526b6fc30a7";
 const THOPTER: &str = "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba";
 const SOL_RING: &str = "6ad8011d-3471-4369-9d68-b264cc027487";
 const FOREST: &str = "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6";
 
 fn board(artifact: Option<(PlayerId, ZoneKind, bool)>) -> MagicEngine {
-    let pack = CardPack::from_artifact(PACK).unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = |oracle, owner, zone, tapped| PuzzleCard {
         definition: pack.id_for_oracle(oracle).unwrap(),
         owner,
@@ -127,7 +123,7 @@ fn sacrificing_a_source_whose_mana_is_in_the_pool_still_commits() {
     crate::game::forecast::tests::reveal_survives_resolution_and_checkpoint_then_expires_with_upkeep();
     crate::game::forecast::tests::leaving_hand_forgets_the_revealed_incarnation();
     crate::game::forecast::tests::other_designations_on_a_concealed_source_still_refuse();
-    let pack = CardPack::from_artifact(PACK).unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = |oracle| PuzzleCard {
         definition: pack.id_for_oracle(oracle).unwrap(),
         owner: PlayerId(1),

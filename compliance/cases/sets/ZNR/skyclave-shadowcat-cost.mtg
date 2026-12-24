@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ZNR.skyclave-shadowcat-cost";
+case = "Skyclave Shadowcat sacrifices another creature for its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Skyclave Shadowcat"];
+covers = ["602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "043ded41-2506-4dab-91c4-142d9287e7d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $plain; };
+}

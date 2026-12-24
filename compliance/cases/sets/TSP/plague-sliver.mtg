@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TSP.plague-sliver";
+case = "In the upkeep of B the Sliver of B deals 1 damage to B, and neither the Bear of B nor the Sliver of A deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Plague Sliver"];
+covers = ["503.1a", "603.2", "120.3a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee10dc06-26e1-4f50-a0a6-6d039e71b75f" as $plague { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

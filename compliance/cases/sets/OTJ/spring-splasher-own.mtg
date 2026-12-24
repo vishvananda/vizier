@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTJ.spring-splasher-own";
+case = "A creature of the attacker is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Spring Splasher"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f1136a22-b202-4688-a44c-a9979c91261a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $mine;
+}

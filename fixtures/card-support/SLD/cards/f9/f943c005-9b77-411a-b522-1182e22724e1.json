@@ -5,8 +5,15 @@
   "collector_numbers": [
     "660"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.CMM.cloudshredder-sliver",
+    "set.CMM.cloudshredder-sliver-fly",
+    "set.CMM.cloudshredder-sliver-noblock"
+  ]
 }

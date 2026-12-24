@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.J25.blood-hypnotist";
+case = "Sacrificing a Blood token stops one creature from blocking, only once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Blood Hypnotist"];
+covers = ["603.2", "602.5b", "509.1b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "32845ed6-2328-462e-be3a-579589748588" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cef82674-1f61-407b-801b-a76a3803e598" as $e1 { owner = A; zone = hand; }
+  card oracle "cef82674-1f61-407b-801b-a76a3803e598" as $e2 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h1 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h2 { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $alib3; }
+}
+
+actions {
+  A cast $e1;
+  A activate $created_token_1 ability printed 1 hold choosing { discard = $h1; };
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $e2;
+  A activate $created_token_1 ability printed 1 choosing { discard = $h2; };
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+}

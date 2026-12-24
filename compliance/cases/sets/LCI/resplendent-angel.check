@@ -1,0 +1,12 @@
+legal;
+A.life = 25;
+B.life = 11;
+$card.zone = battlefield;
+$hawk.zone = B.graveyard;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Angel"];
+$created_token_1.tapped = false;
+battlefield.objects = [$card, $p1, $p2, $p3, $p4, $p5, $p6, $bear, $created_token_1];

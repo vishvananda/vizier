@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WWK.smoldering-spires-unblocked";
+case = "The defending player may decline to block with the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Smoldering Spires"];
+covers = ["509.1a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cfa3288d-e521-4a13-bcb3-7950a94e1746" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $new;
+  A choose for $new choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

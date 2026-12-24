@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRF.supplant-form";
+case = "Supplant Form returns a creature and gives its caster an untapped copy without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Supplant Form"];
+covers = ["707.2", "111.1", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7e49f689-996a-477e-a327-32b69fbc0d85" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card targeting $drake;
+}

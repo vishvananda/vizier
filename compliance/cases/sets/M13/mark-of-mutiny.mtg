@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M13.mark-of-mutiny";
+case = "Mark of Mutiny takes, grows and untaps a creature that attacks with haste, and the counter stays when control ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Mark of Mutiny"];
+covers = ["613.1b", "122.1a", "701.26b", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5599ddb6-1404-4884-b6ca-c1852a521079" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A attack [$crab] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

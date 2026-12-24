@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.sequences.counter_then_kicked_draw";
+case = "Spell Contortion draws for its kicker after the target's controller pays, and after a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "persistence:counter-then-kicked-draw", "boundary:recipient-root-order", "counter", "optional-payment", "multikicker", "draw"];
+covers = ["118.12a", "608.2c", "701.6a", "702.33c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "01003192-8927-4e55-8dd9-e9e088a3fbe4" as $paid { owner = B; controller = B; zone = hand; }
+  card oracle "01003192-8927-4e55-8dd9-e9e088a3fbe4" as $declined { owner = B; controller = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first_draw { owner = B; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second_draw { owner = B; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = { colorless: 6, blue: 4 };
+}
+
+actions {
+  B pass priority;
+  A cast $spell targeting B hold;
+  A pass priority;
+  B cast $paid targeting $spell choosing { choice 0 = 1; };
+  checkpoint;
+  A payment auto;
+  B cast $declined targeting $spell choosing { choice 0 = 1; };
+  checkpoint;
+  A payment cancel;
+}

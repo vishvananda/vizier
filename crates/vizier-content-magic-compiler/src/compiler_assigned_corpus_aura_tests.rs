@@ -33,25 +33,28 @@ pub(crate) fn imprison_oracle_compiles_and_renders() {
     })
     .to_string();
     let ruleset = default_ruleset().expect("default ruleset");
-    let compiled = compile_json_line(&source, &ruleset).expect("Imprison Oracle text");
+    let card_source: crate::CardSource = serde_json::from_str(&source).unwrap();
+    let parser = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = parser.compile_with_path(&card_source, &ruleset);
     assert_eq!(
+        path,
+        crate::oracle_node::CompilePath::Node,
+        "{:?}",
+        parser.audit_nodes(&card_source)
+    );
+    let compiled = result.expect("Imprison Oracle text");
+    crate::compiler::assert_packet_artifact_round_trip(&source);
+
+    let activation =
         compiled
             .abilities
             .iter()
-            .filter(|ability| ability.mechanic_id.starts_with("trigger.attached_payment_"))
-            .count(),
-        2
-    );
-    crate::compiler::assert_packet_artifact_round_trip(&source);
-
-    let activation = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.mechanic_id
-                == "trigger.attached_payment_tapped_nonmana_activation_counter_or_destroy"
-        })
-        .expect("activation ability");
+            .find(|ability| {
+                ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.event == crate::TriggerEventKind::AbilityActivated
+                })
+            })
+            .expect("activation ability");
     let activation_trigger = activation
         .spec
         .trigger
@@ -73,12 +76,6 @@ pub(crate) fn imprison_oracle_compiles_and_renders() {
         activation_trigger.subject,
         crate::TriggerSubject::AttachedObject
     );
-    assert!(matches!(
-        activation.spec.effects.as_slice(),
-        [crate::EffectSpec::CounterTarget(
-            crate::EffectRecipient::Target
-        )]
-    ));
     assert_eq!(
         activation
             .program
@@ -121,14 +118,16 @@ pub(crate) fn imprison_oracle_compiles_and_renders() {
             })
     );
 
-    let combat = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.mechanic_id
-                == "trigger.attached_payment_attached_creature_combat_payment_or_destroy"
-        })
-        .expect("combat ability");
+    let combat =
+        compiled
+            .abilities
+            .iter()
+            .find(|ability| {
+                ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.event == crate::TriggerEventKind::AttackersDeclared
+                })
+            })
+            .expect("combat ability");
     let combat_trigger = combat.spec.trigger.as_ref().expect("combat trigger");
     assert_eq!(
         combat_trigger.event,
@@ -142,23 +141,6 @@ pub(crate) fn imprison_oracle_compiles_and_renders() {
         combat_trigger.subject,
         crate::TriggerSubject::AttachedObject
     );
-    assert!(matches!(
-        combat.spec.effects.as_slice(),
-        [
-            crate::EffectSpec::SetTapped {
-                tapped: true,
-                recipient: crate::EffectRecipient::AttachedObject,
-            },
-            crate::EffectSpec::ChangeCombatMembership {
-                kind: vizier_rules::CombatMembershipKind::Remove,
-                ..
-            },
-            crate::EffectSpec::ChangeCombatMembership {
-                kind: vizier_rules::CombatMembershipKind::BecomeUnblocked,
-                ..
-            }
-        ]
-    ));
     assert!(combat.program.operations.iter().any(|operation| matches!(
         operation,
         vizier_rules::Operation::Select {
@@ -181,6 +163,34 @@ pub(crate) fn imprison_oracle_compiles_and_renders() {
             .count(),
         2
     );
+    for ability in [activation, combat] {
+        let payment = ability.spec.resolution_payment.as_ref().unwrap();
+        assert_eq!(payment.payer, crate::TriggerPlayer::AbilityController);
+        assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
+        assert_eq!(
+            payment.cost,
+            crate::ResolutionPaymentCostSpec::Fixed(crate::ManaCostExpr {
+                symbols: vec![crate::ManaSymbol::Generic(1)],
+            })
+        );
+        assert!(ability.payment_alternate_program.is_some());
+    }
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    for expected in [
+        vizier_content_magic::attached_trigger_programs::counter_activated_ability(),
+        vizier_content_magic::attached_trigger_programs::remove_attached_combatant(),
+    ] {
+        assert!(
+            catalog
+                .abilities
+                .iter()
+                .filter_map(|ability| ability.programs.resolution)
+                .filter_map(|id| catalog.program(id))
+                .any(|program| *program == expected)
+        );
+    }
 }
 
 pub(crate) fn quiet_disrepair_oracle_compiles_and_renders() {

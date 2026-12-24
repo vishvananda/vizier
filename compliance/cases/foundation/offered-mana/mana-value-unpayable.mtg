@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.offered_mana.mana_value_unpayable";
+case = "Rethink asks for the mana value of the spell, which one mana cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-mana-value-unpayable"];
+covers = ["118.3", "118.12", "118.12a", "608.2h"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "ede61683-fa78-4103-8248-e0e64162ed49" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B cast $counter targeting $bears hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A payment auto;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MMQ.wall-of-distortion";
+case = "Wall of Distortion makes the target player discard one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Wall of Distortion"];
+covers = ["602.2b", "701.9a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "cc9cbbbc-8b02-42ef-a4d8-e2837e742c88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc9cbbbc-8b02-42ef-a4d8-e2837e742c88" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [B]; };
+  B choose for $card choice 0 = $x;
+}

@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.THS.artisan-of-forms";
+case = "Artisan of Forms becomes a Wind Drake, keeps heroic to become a Craw Wurm, and may decline the third time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Artisan of Forms"];
+covers = ["603.2", "707.2", "707.9a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "3e8abec7-1e18-460a-9d88-30969755ebd2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g2 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g3 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $g1 targeting $card;
+  A choose for $card choice 0 = $drake;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $g2 targeting $card;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $g3 targeting $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "151"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.USG.rain-of-filth",
+    "set.USG.rain-of-filth-own-land",
+    "set.USG.rain-of-filth-their-land"
+  ]
 }

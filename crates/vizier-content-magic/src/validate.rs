@@ -1,6 +1,8 @@
 #[path = "validate_trigger_subject.rs"]
 mod trigger_subject;
-use trigger_subject::{valid_combat_role_trigger_shape, valid_trigger_subject};
+use trigger_subject::{
+    valid_combat_role_trigger_shape, valid_trigger_subject, valid_watch_condition,
+};
 #[path = "validate_dynamic_staging.rs"]
 mod dynamic_staging;
 pub(crate) use dynamic_staging::valid_dynamic_resolution_staging;
@@ -10,14 +12,18 @@ mod activated;
 mod attached_activation_trigger;
 #[path = "validate_attached_combat_sacrifice_capture.rs"]
 mod attached_combat_sacrifice_capture;
+#[path = "validate_block_pair_capture.rs"]
+mod block_pair_capture;
+#[path = "validate_casting_branch.rs"]
+mod casting_branch;
+#[path = "validate_entry_amount.rs"]
+mod entry_amount;
 #[path = "validate_escalate.rs"]
 mod escalate;
 #[path = "validate_gift.rs"]
 mod gift;
 #[path = "validate_hideaway_link.rs"]
 mod hideaway_link;
-#[path = "validate_multikicker.rs"]
-mod multikicker;
 use crate::{
     AbilityDefinition, AbilityKind, AbilityLinkRole, AbilityTrait, AbilityZone, ArtifactError,
     DefinitionCatalog, ManaColor, ManaKind, decode_static_cost_modifier,
@@ -25,7 +31,8 @@ use crate::{
     decode_static_restriction,
 };
 use activated::valid_activated_ability_shape;
-use vizier_rules::{CaptureSpec, ValueType};
+use std::collections::BTreeSet;
+use vizier_rules::{CaptureSpec, PlayActions, ValueType};
 #[cfg(test)]
 #[path = "validate_activated_mana_cost_tests.rs"]
 pub(crate) mod activated_mana_cost_tests;
@@ -81,13 +88,18 @@ pub(crate) fn ability_shapes_from(
                     false
                 }
             })
+            || !valid_added_cast_costs(ability, catalog)
             || !crate::emblem::valid_binding(catalog, ability)
             || !crate::named_conjure::valid_binding(catalog, ability)
             || !crate::opponent_target_groups::valid(ability)
             || !valid_untyped_selected_effects(ability, catalog)
+            || !valid_equivalent_grants(ability, catalog)
             || !valid_activation_program(ability, catalog)
             || !valid_ability_link(ability, catalog)
+            || !crate::combat_pair_keyword::valid_if_pair(catalog, ability)
             || !valid_room_door_trigger_owner(ability, catalog)
+            || !valid_watch_condition(ability, catalog)
+            || !crate::trigger_rule::valid(ability, catalog)
             || !valid_mana_spend_restrictions(ability, catalog)
             || !valid_variable_mana_life_gain_bound(ability)
             || !resolution_number::valid_choice(ability, catalog)
@@ -102,7 +114,144 @@ pub(crate) fn ability_shapes_from(
             return Err(ArtifactError::InvalidAbilityShape(ability.id.index()));
         }
     }
+    one_spell_ability_of_each_face(catalog, start)
+}
+
+/// Rule 608.2c. The engine resolves the first spell ability of a face, and
+/// none after it. Every other form of a spell is data of that one ability, as
+/// a fused or a second half is data of its own face. Only the owners of the
+/// abilities from `start` are read, each once.
+fn one_spell_ability_of_each_face(
+    catalog: &DefinitionCatalog,
+    start: usize,
+) -> Result<(), ArtifactError> {
+    let mut owners = BTreeSet::new();
+    for ability in catalog.abilities.iter().skip(start) {
+        let crate::AbilityOwner::Face(owner) = ability.owner else {
+            continue;
+        };
+        if !owners.insert(owner) {
+            continue;
+        }
+        let mut spells = catalog
+            .face(owner)
+            .into_iter()
+            .flat_map(|face| &face.abilities)
+            .filter_map(|id| catalog.ability(*id))
+            .filter(|ability| {
+                ability.kind == AbilityKind::Spell
+                    && ability.traits.contains(&AbilityTrait::SpellAbility)
+                    && !ability.traits.contains(&AbilityTrait::AuraSpell)
+                    && ability.programs.resolution.is_some()
+            });
+        if let Some(second) = spells.nth(1) {
+            return Err(ArtifactError::SecondSpellAbility(second.id.index()));
+        }
+    }
     Ok(())
+}
+
+/// Each program of the ability that a continuous effect runs: of its
+/// resolution, of its modes and of its static contributions.
+fn continuous_effect_programs(
+    ability: &AbilityDefinition,
+) -> impl Iterator<Item = &crate::ProgramId> {
+    ability
+        .programs
+        .continuous
+        .iter()
+        .chain(ability.mode_choice.iter().flat_map(|choice| {
+            choice
+                .modes
+                .iter()
+                .flat_map(|mode| mode.continuous_programs.iter())
+        }))
+        .chain(
+            ability
+                .static_contributions
+                .iter()
+                .map(|contribution| &contribution.program),
+        )
+}
+
+fn valid_equivalent_grants(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    continuous_effect_programs(ability).all(|id| {
+        let Some(program) = catalog.program(*id) else {
+            return false;
+        };
+        if let Ok(crate::StaticOperation::GrantAbility {
+            ordinal,
+            only_if_no_rampage: true,
+            independent: true,
+        }) = decode_static_operation(program)
+        {
+            return ability.kind == AbilityKind::Activated
+                && ability.mode_choice.is_none()
+                && ability.programs.continuous.len() == 1
+                && ability
+                    .programs
+                    .resolution
+                    .and_then(|id| catalog.program(id))
+                    .is_some_and(valid_equivalent_grant_resolution)
+                && program.captures.as_slice()
+                    == [CaptureSpec {
+                        tag: 0,
+                        kind: vizier_rules::CaptureKind::LockedTarget,
+                        value_type: ValueType::Target,
+                    }]
+                && catalog
+                    .ability_on_owner(ability.owner, ordinal)
+                    .and_then(|id| catalog.ability(id))
+                    .is_some_and(|granted| {
+                        crate::equivalent_counter_payment_trigger(catalog, granted, granted)
+                    });
+        }
+        true
+    })
+}
+
+// Only a counter proposal may precede this resolution-time query. Zone moves
+// and other deferred plans require their own staged-state contract.
+fn valid_equivalent_grant_resolution(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Operation, ProposalKind};
+    let mut counter = false;
+    let mut grant = false;
+    for operation in &program.operations {
+        if let Operation::ProposeEvent {
+            kind: ProposalKind::CounterChange,
+            ..
+        } = operation
+        {
+            if counter || grant {
+                return false;
+            }
+            counter = true;
+        } else if let Operation::ApplyAction {
+            kind: ActionKind::CreateContinuousEffect,
+            continuation_slot: None,
+            ..
+        } = operation
+        {
+            if grant {
+                return false;
+            }
+            grant = true;
+        } else if !matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::ConstDuration { .. }
+                | Operation::Query { .. }
+                | Operation::Select { .. }
+                | Operation::ValidateTarget { .. }
+                | Operation::AsTarget { .. }
+                | Operation::Capture { .. }
+                | Operation::Return
+        ) {
+            return false;
+        }
+    }
+    grant
 }
 
 fn valid_room_door_trigger_owner(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
@@ -149,16 +298,13 @@ fn valid_variable_mana_life_gain_bound(ability: &AbilityDefinition) -> bool {
 fn valid_mana_spend_restrictions(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
     let valid = |restrictions: &[crate::ManaSpendRestrictionDefinition]| {
         restrictions.iter().all(|restriction| match restriction {
-            crate::ManaSpendRestrictionDefinition::CastSpellWithCardType(card_type)
-            | crate::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(card_type)
-            | crate::ManaSpendRestrictionDefinition::CastSpellWithCardTypeOrNonSpellCosts(
-                card_type,
-            ) => catalog.registries.card_types.get(*card_type).is_some(),
-            crate::ManaSpendRestrictionDefinition::PayCumulativeUpkeep
-            | crate::ManaSpendRestrictionDefinition::CastEquipmentOrActivateEquip
-            | crate::ManaSpendRestrictionDefinition::NotForGenericCosts
-            | crate::ManaSpendRestrictionDefinition::CastAnySpell
-            | crate::ManaSpendRestrictionDefinition::ActivateAbility => true,
+            crate::ManaSpendRestrictionDefinition::Term(term) => {
+                term.is_registered(&catalog.registries)
+            }
+            crate::ManaSpendRestrictionDefinition::Rider(rider) => {
+                rider.is_registered(&catalog.registries)
+            }
+            crate::ManaSpendRestrictionDefinition::NotForGenericCosts => true,
         })
     };
     ability
@@ -199,10 +345,21 @@ fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
         return false;
     };
     let intrinsic = intrinsic_abilities.contains(&ability.id);
-    let granted_reference = !intrinsic && link.role == AbilityLinkRole::LinkedReference
-        && catalog.abilities.iter().any(|grant| grant.owner == ability.owner && grant.static_contributions.iter().any(|contribution| {
-            catalog.program(contribution.program).is_some_and(|program| matches!(decode_static_operation(program), Ok(crate::StaticOperation::GrantAbility { ordinal, .. }) if ordinal == ability.ordinal))
-        }));
+    // A static ability or a resolution grants the reference (rule 603.7).
+    let granted_reference = !intrinsic
+        && link.role == AbilityLinkRole::LinkedReference
+        && catalog.abilities.iter().any(|grant| {
+            grant.owner == ability.owner
+                && continuous_effect_programs(grant).any(|id| {
+                    catalog.program(*id).is_some_and(|program| {
+                        crate::decode_static_operations(program).is_ok_and(|operations| {
+                            operations.iter().any(|operation| {
+                                matches!(operation, crate::StaticOperation::GrantAbility { ordinal, .. } if *ordinal == ability.ordinal)
+                            })
+                        })
+                    })
+                })
+        });
     if (link.role == AbilityLinkRole::LinkedReference) != (intrinsic || granted_reference) {
         return false;
     }
@@ -218,6 +375,15 @@ fn valid_ability_link(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
         match candidate_link.role {
             AbilityLinkRole::LinkedReference => references += 1,
             AbilityLinkRole::Pair => pairs += 1,
+            // A created trigger is the payload its producer arms.
+            role @ AbilityLinkRole::Custom(_)
+                if role == crate::CREATED_WATCH_LINK_ROLE
+                    || role == crate::CREATED_NEXT_LINK_ROLE
+                    || role == crate::REFLEXIVE_LINK_ROLE
+                    || role == crate::GRANTED_SPELL_LINK_ROLE =>
+            {
+                pairs += 1;
+            }
             AbilityLinkRole::Exiler | AbilityLinkRole::Imprint | AbilityLinkRole::Custom(_) => {}
         }
     }
@@ -237,13 +403,21 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
         has_zone_pattern
     } else {
         !has_zone_pattern
+            // The zone of the source of an observed activation.
+            || (trigger.event == crate::TriggerEventKind::AbilityActivated
+                && trigger.additional_events.is_empty()
+                && trigger.from_zone == Some(crate::AbilityZone::Battlefield)
+                && trigger.to_zone.is_none())
             || (trigger.event == crate::TriggerEventKind::SpellCast
                 && trigger.additional_events.is_empty()
                 && trigger.from_zone.is_some()
                 && trigger.to_zone.is_none())
     };
     let has_step = trigger.step.is_some();
-    let additional_events_are_canonical = trigger.additional_events.len() <= 3
+    // One chapter ability names every number on its line (CR 714.2). The saga
+    // check bounds those numbers, so the bound here is for other events.
+    let additional_events_are_canonical = (trigger.additional_events.len() <= 3
+        || matches!(trigger.event, crate::TriggerEventKind::SagaChapter(_)))
         && !trigger.additional_events.contains(&trigger.event)
         && trigger
             .additional_events
@@ -265,7 +439,10 @@ fn valid_trigger_shape(ability: &AbilityDefinition, trigger: &crate::TriggerDefi
         && !(trigger.subject == crate::TriggerSubject::Source && trigger.exclude_source)
         && (trigger.controller_scope != crate::TriggerControllerScope::AttachedController
             || ((trigger.observes(crate::TriggerEventKind::StepOrPhase)
-                || trigger.observes(crate::TriggerEventKind::DrawCard))
+                || trigger.observes(crate::TriggerEventKind::DrawCard)
+                || trigger.observes(crate::TriggerEventKind::ZoneChange)
+                || trigger.observes(crate::TriggerEventKind::SpellCast)
+                || matches!(trigger.event, crate::TriggerEventKind::PlayerAction(_)))
                 && ability.traits.contains(&AbilityTrait::UsesAttachedObject)))
 }
 
@@ -334,10 +511,9 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
     if ability.mode_choice.as_ref().is_some_and(|choice| {
         choice.modes.is_empty()
             || (choice.minimum == 0
-                && (ability.kind != AbilityKind::Triggered
+                && (!matches!(ability.kind, AbilityKind::Triggered | AbilityKind::Spell)
                     || ability.chooses_modes_on_resolution()
-                    || choice.maximum != 1
-                    || choice.allow_repetition
+                    || (choice.allow_repetition && ability.kind != AbilityKind::Spell)
                     || choice.commander_both
                     || !choice.spree_costs.is_empty()
                     || choice.awaken.is_some()
@@ -346,6 +522,27 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
                     || choice.escalate.is_some()
                     || choice.entwine.is_some()))
             || choice.minimum >= (1 << 8)
+            || choice.maximum >= (1 << 10)
+            || casting_branch::invalid(ability, choice)
+            || casting_branch::invalid_count(ability, choice)
+            || casting_branch::invalid_draw(ability, choice)
+            || (choice.unchosen.is_some()
+                && (!matches!(
+                    ability.kind,
+                    AbilityKind::Triggered | AbilityKind::Activated
+                ) || ability.chooses_modes_on_resolution()
+                    || ability
+                        .activation
+                        .as_ref()
+                        .is_some_and(|activation| activation.is_mana_ability)
+                    || choice.allow_repetition
+                    || choice.commander_both
+                    || !choice.spree_costs.is_empty()
+                    || choice.awaken.is_some()
+                    || choice.cleave.is_some()
+                    || choice.overload.is_some()
+                    || choice.escalate.is_some()
+                    || choice.entwine.is_some()))
             || (choice.allow_repetition
                 && (choice.overload.is_some()
                     || choice.entwine.is_some()
@@ -353,7 +550,9 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
             || (!choice.spree_costs.is_empty()
                 && (ability.kind != AbilityKind::Spell
                     || choice.minimum != 1
-                    || usize::from(choice.maximum) != choice.modes.len()
+                    // Tiered chooses one mode, spree up to all of them.
+                    || (choice.maximum != 1
+                        && usize::from(choice.maximum) != choice.modes.len())
                     || choice.spree_costs.len() != choice.modes.len()
                     || choice.cleave.is_some()
                     || choice.overload.is_some()
@@ -462,22 +661,47 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
     }
 }
 
+/// A static ability adds costs only to the casts that its permission to cast
+/// spells allows (rule 601.2f). Its one program states nothing else.
+fn valid_added_cast_costs(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    if ability.kind != AbilityKind::Static || ability.additional_costs.is_empty() {
+        return true;
+    }
+    let [program] = ability.programs.continuous.as_slice() else {
+        return false;
+    };
+    ability.static_contributions.is_empty()
+        && (ability.additional_costs.len() == 1
+            || crate::cost_list_payable(&ability.additional_costs))
+        && catalog
+            .program(*program)
+            .and_then(crate::decode_static_play_permissions)
+            .is_some_and(|rows| {
+                rows.iter()
+                    .all(|row| row.permission.actions != PlayActions::Lands)
+            })
+}
+
 fn valid_static_ability_shape(ability: &AbilityDefinition) -> bool {
+    // A body of a replaced event belongs to the rule program that names it.
+    if ability.programs.event_body.is_some() && ability.programs.continuous.is_empty() {
+        return false;
+    }
     let entry_replacement = ability.programs.replacement.is_some()
         && ability.programs.continuous.is_empty()
         && ability.static_contributions.is_empty();
     let continuous = ability.programs.replacement.is_none()
         && (!ability.static_contributions.is_empty() || !ability.programs.continuous.is_empty());
     ability.activation.is_none()
-        && ability.additional_costs.is_empty()
         && ability.trigger.is_none()
         && ability.traits.contains(&AbilityTrait::StaticAbility)
         && (entry_replacement || continuous)
         && ability.static_contributions.iter().all(|contribution| {
-            (contribution.selector.object_relation
-                != crate::StaticObjectRelation::CardsInSourceControllerGraveyard
-                || (contribution.selector.controller == crate::StaticControllerScope::Any
-                    && !contribution.selector.permanent_types.is_empty()))
+            contribution.selector.valid_type_match()
+                && (contribution.selector.object_relation
+                    != crate::StaticObjectRelation::CardsInSourceControllerGraveyard
+                    || (contribution.selector.controller == crate::StaticControllerScope::Any
+                        && !contribution.selector.permanent_types.is_empty()))
                 && (!contribution.selector.permanent_types.is_empty()
                     || matches!(
                         contribution.selector.object_relation,
@@ -485,8 +709,11 @@ fn valid_static_ability_shape(ability: &AbilityDefinition) -> bool {
                             | crate::StaticObjectRelation::Any
                             | crate::StaticObjectRelation::AttachedToSource
                             | crate::StaticObjectRelation::OtherThanSource
+                            | crate::StaticObjectRelation::Token
+                            | crate::StaticObjectRelation::OtherTokenThanSource
                             | crate::StaticObjectRelation::Nontoken
                             | crate::StaticObjectRelation::OtherNontokenThanSource
+                            | crate::StaticObjectRelation::InZones(_)
                     )
                     || contribution.selector.spell_grant_filter().is_some()
                     || !contribution.selector.subtypes.is_empty())
@@ -505,30 +732,251 @@ fn valid_static_ability_shape(ability: &AbilityDefinition) -> bool {
                     .excluded_permanent_types
                     .iter()
                     .all(|excluded| !contribution.selector.permanent_types.contains(excluded))
+                && valid_zone_selector(&contribution.selector)
                 && contribution.selector.color != Some(ManaColor::Colorless)
                 && (!contribution.selector.color_negated || contribution.selector.color.is_some())
+                && contribution
+                    .selector
+                    .predicate
+                    .as_deref()
+                    .is_none_or(valid_selector_predicate)
         })
+}
+
+/// An object outside the battlefield is not tapped, attacking or blocking,
+/// so a zone domain that reaches one states none of those.
+fn valid_zone_selector(selector: &crate::StaticSelectorDefinition) -> bool {
+    selector.object_relation.zone_domain().is_none_or(|domain| {
+        !domain.zones.leaves_the_battlefield()
+            || (selector.tapped.is_none()
+                && !selector.attacking
+                && !selector.blocking
+                && selector.object_filter.is_none())
+    })
+}
+
+/// The shared predicate of a selector is bounded, and each atom reads an
+/// input of its own type.
+fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) -> bool {
+    use vizier_rules::ValueType;
+    let predicate = &definition.predicate;
+    let mut typed = true;
+    predicate.visit(&mut |atom| {
+        typed &= atom.inputs().all(|(index, value_type)| {
+            definition
+                .inputs
+                .get(usize::from(index))
+                .is_some_and(|input| {
+                    // Only a target reads a computed value.
+                    Some(value_type)
+                        == match input {
+                            crate::TargetPredicateInput::Source
+                            | crate::TargetPredicateInput::SourceSuccessor => {
+                                Some(ValueType::Object)
+                            }
+                            crate::TargetPredicateInput::Controller
+                            | crate::TargetPredicateInput::EventPlayer
+                            | crate::TargetPredicateInput::DefendingPlayer
+                            | crate::TargetPredicateInput::ActivePlayer => Some(ValueType::Player),
+                            crate::TargetPredicateInput::Subtype(_) => Some(ValueType::Subtype),
+                            crate::TargetPredicateInput::EventAmount
+                            | crate::TargetPredicateInput::EventObject(_) => Some(ValueType::Int),
+                            crate::TargetPredicateInput::ChosenX
+                            | crate::TargetPredicateInput::Counted { .. } => None,
+                        }
+                })
+        });
+    });
+    typed
+        && predicate.nodes() <= vizier_rules::MAXIMUM_PREDICATE_NODES
+        && predicate.depth() <= vizier_rules::MAXIMUM_PREDICATE_DEPTH
+}
+
+/// Every permanent has a type line and a color set, whatever its card types
+/// are.
+fn changes_shared_characteristic(operation: &crate::StaticOperation) -> bool {
+    matches!(
+        operation,
+        crate::StaticOperation::ChangeSelectedCardTypes { .. }
+            | crate::StaticOperation::GrantSelectedSupertype(_)
+            | crate::StaticOperation::RemoveSelectedSupertype(_)
+            | crate::StaticOperation::SetColorSet(_)
+            | crate::StaticOperation::AddColorSet(_)
+            | crate::StaticOperation::SetToSourceChosenColor
+            | crate::StaticOperation::AddSourceChosenColor
+    )
 }
 
 fn valid_untyped_selected_effects(
     ability: &AbilityDefinition,
     catalog: &DefinitionCatalog,
 ) -> bool {
+    use crate::{StaticObjectFilter, StaticOperation};
     ability.static_contributions.iter().all(|contribution| {
         let selector = &contribution.selector;
-        if !selector.permanent_types.is_empty() || !selector.subtypes.is_empty() {
+        // Power and toughness are of the last layer, so only a rule that the
+        // engine reads from the whole object selects by them (rule 613.11).
+        if matches!(
+            selector.object_filter,
+            Some(StaticObjectFilter::State(
+                vizier_rules::ObjectStateFact::PowerBelowToughness
+                    | vizier_rules::ObjectStateFact::PowerEqualsToughness
+            ))
+        ) {
+            return catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| {
+                    !operations.is_empty() && operations.iter().all(crate::asks_guard_where_read)
+                });
+        }
+        // Hexproof from a described quality is a targeting rule of its
+        // holder, while the holder has the keyword (rule 702.11e). The holder
+        // can have any card type.
+        if selector.object_relation == crate::StaticObjectRelation::Source
+            && selector.permanent_types.is_empty()
+            && selector.object_filter
+                == Some(StaticObjectFilter::HasKeyword(
+                    crate::GrantedKeyword::HexproofFromDescribed,
+                ))
+        {
+            return catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| {
+                    matches!(operations, [StaticOperation::CantBeTargetedBy { .. }])
+                });
+        }
+        // A grant of layer 6 that selects by a keyword waits for what the
+        // layer leaves each object (rule 613.8a), so any set can take it.
+        if matches!(
+            selector.object_filter,
+            Some(StaticObjectFilter::HasKeyword(_))
+        ) && catalog
+            .static_operations(contribution.program)
+            .is_ok_and(|operations| {
+                !operations.is_empty()
+                    && operations.iter().all(|operation| {
+                        matches!(
+                            operation,
+                            StaticOperation::GrantSelectedKeyword(_)
+                                | StaticOperation::ModifyPowerToughness {
+                                    keyword: Some(_),
+                                    ..
+                                }
+                                | StaticOperation::GrantAbility {
+                                    independent: false,
+                                    only_if_no_rampage: false,
+                                    ..
+                                }
+                        )
+                    })
+            })
+        {
             return true;
         }
-        if selector.object_relation == crate::StaticObjectRelation::OtherThanSource {
-            return selector.controller == crate::StaticControllerScope::SourceController
+        if let Some(filter @ (StaticObjectFilter::Modified | StaticObjectFilter::HasKeyword(_))) =
+            selector.object_filter
+        {
+            if catalog
+                .registries
+                .card_types
+                .id_for("Creature")
+                .is_none_or(|id| selector.permanent_types.as_slice() != [id])
+            {
+                return false;
+            }
+            return catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| match filter {
+                    // The grants of layer 6 returned above.
+                    StaticObjectFilter::HasKeyword(_) => matches!(
+                        operations,
+                        [StaticOperation::ModifyPowerToughness { keyword: None, .. }]
+                    ),
+                    StaticObjectFilter::Modified => matches!(
+                        operations,
+                        [StaticOperation::GrantSelectedKeyword(_)
+                            | StaticOperation::ModifyPowerToughness {
+                                power: 0,
+                                toughness: 0,
+                                keyword: Some(_),
+                                ..
+                            }]
+                    ),
+                    StaticObjectFilter::Counter(_)
+                    | StaticObjectFilter::AnyCounter
+                    | StaticObjectFilter::State(_) => false,
+                });
+        }
+        if !selector.permanent_types.is_empty()
+            || !selector.subtypes.is_empty()
+            || selector.predicate.is_some()
+        {
+            return true;
+        }
+        if matches!(selector.object_filter, Some(StaticObjectFilter::State(_))) {
+            return valid_state_selection(selector, contribution.program, catalog);
+        }
+        // "If you tap a permanent for mana" names every permanent.
+        if matches!(
+            catalog.static_operations(contribution.program),
+            Ok([StaticOperation::ManaMultiplier(_)])
+        ) {
+            return true;
+        }
+        // "All nonland permanents are legendary" and "each nonland permanent
+        // you control is all colors" need no card type.
+        if catalog
+            .static_operations(contribution.program)
+            .is_ok_and(|operations| {
+                !operations.is_empty() && operations.iter().all(changes_shared_characteristic)
+            })
+        {
+            return true;
+        }
+        let single_keyword = || {
+            catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| {
+                    matches!(
+                        operations,
+                        [crate::StaticOperation::GrantSelectedKeyword(_)]
+                    )
+                })
+        };
+        // The catalog states a keyword that a condition guards as a change of
+        // power and toughness by zero.
+        let conditional_keyword = || {
+            contribution.condition.is_some()
                 && catalog
                     .static_operations(contribution.program)
                     .is_ok_and(|operations| {
                         matches!(
                             operations,
-                            [crate::StaticOperation::GrantSelectedKeyword(_)]
+                            [StaticOperation::ModifyPowerToughness {
+                                power: 0,
+                                toughness: 0,
+                                keyword: Some(_),
+                                ..
+                            }]
                         )
-                    });
+                    })
+        };
+        // A prohibition is a rule of each permanent that the selection names,
+        // whatever its card types are (rules 502.3 and 704.5j).
+        if catalog
+            .program(contribution.program)
+            .is_some_and(|program| {
+                matches!(
+                    decode_static_restriction(program),
+                    Ok(crate::StaticRestriction::Prohibition { .. })
+                )
+            })
+        {
+            return true;
+        }
+        if selector.object_relation == crate::StaticObjectRelation::OtherThanSource {
+            return selector.controller == crate::StaticControllerScope::SourceController
+                && single_keyword();
         }
         if selector.object_relation != crate::StaticObjectRelation::Any {
             return true;
@@ -537,14 +985,21 @@ fn valid_untyped_selected_effects(
             || selector.supertype.is_some()
             || selector.color.is_some()
             || selector.color_negated
-            || selector.controller != crate::StaticControllerScope::Any
             || selector.tapped.is_some()
             || selector.source_tapped.is_some()
-            || selector.with_counter.is_some()
             || selector.attacking
             || selector.blocking
         {
             return false;
+        }
+        // "Permanents you control have hexproof" selects by controller only.
+        if selector.controller != crate::StaticControllerScope::Any {
+            return selector.controller == crate::StaticControllerScope::SourceController
+                && selector.object_filter.is_none()
+                && (single_keyword() || conditional_keyword());
+        }
+        if selector.object_filter.is_some() {
+            return single_keyword();
         }
         catalog
             .program(contribution.program)
@@ -559,6 +1014,50 @@ fn valid_untyped_selected_effects(
                 })
             })
     })
+}
+
+/// A selection by a state alone names permanents of every card type. It
+/// changes only what each permanent can have: keywords, supertypes, colors,
+/// card types and limits on the creatures that can block it (rule 509.1b).
+/// "Commanders you control have menace" is such a selection.
+fn valid_state_selection(
+    selector: &crate::StaticSelectorDefinition,
+    program: crate::ProgramId,
+    catalog: &DefinitionCatalog,
+) -> bool {
+    matches!(
+        selector.controller,
+        crate::StaticControllerScope::Any | crate::StaticControllerScope::SourceController
+    ) && matches!(
+        selector.object_relation,
+        crate::StaticObjectRelation::Any | crate::StaticObjectRelation::OtherThanSource
+    ) && selector.excluded_permanent_types.is_empty()
+        && selector.supertype.is_none()
+        && selector.color.is_none()
+        && !selector.color_negated
+        && selector.tapped.is_none()
+        && selector.source_tapped.is_none()
+        && !selector.attacking
+        && !selector.blocking
+        && catalog.static_operations(program).is_ok_and(|operations| {
+            !operations.is_empty()
+                && operations.iter().all(|operation| {
+                    changes_shared_characteristic(operation)
+                        || matches!(
+                            operation,
+                            crate::StaticOperation::GrantSelectedKeyword(_)
+                                // Protection is an ability, so a state
+                                // selects its holders as it does keywords'.
+                                | crate::StaticOperation::ProtectionFromColor { .. }
+                                | crate::StaticOperation::ProtectionFromChosenColor { .. }
+                                | crate::StaticOperation::ProtectionFromMulticolored { .. }
+                                | crate::StaticOperation::ProtectionFromObjects { .. }
+                                | crate::StaticOperation::CantBeBlockedByGreaterPower
+                                | crate::StaticOperation::CantBeBlockedByMoreThanOne
+                                | crate::StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }
+                        )
+                })
+        })
 }
 
 fn valid_resolution_staging_shape(ability: &AbilityDefinition) -> bool {
@@ -652,6 +1151,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                     && matches!(
                         choice.predicate,
                         crate::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+                            | crate::TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue
                             | crate::TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
                             | crate::TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
                             | crate::TargetPredicate::ZoneCards { .. }
@@ -691,12 +1191,45 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             || decode_static_mana_permission(program).is_ok()
                             || decode_static_land_play_permission(program).is_ok()
                             || crate::decode_collect_evidence_alternative_cost(program).is_some()
+                            || crate::decode_spell_cost_offer(program).is_some_and(|offer| {
+                                offer
+                                    .words
+                                    .iter()
+                                    .all(|name| catalog.registries.subtypes.id_for(name).is_some())
+                            })
                             || crate::decode_teamwork(program).is_some()
                             || crate::decode_static_library_top_permission(program).is_ok()
+                            || crate::decode_static_look_rule(program).is_some()
                             || vizier_rules::graveyard_cast_permission::decode(program).is_some()
+                            || crate::decode_static_play_permissions(program).is_some()
                             || crate::is_opening_battlefield_program(program)
                             || crate::decode_companion(program).is_some()
-                            || decode_static_cost_modifier(program).is_ok()
+                            || decode_static_cost_modifier(program).is_ok_and(|modifier| {
+                                if let crate::StaticCostModifier::SpellSubtypeReduction {
+                                    first,
+                                    second,
+                                    ..
+                                } = modifier
+                                {
+                                    std::iter::once(first).chain(second).all(|name| {
+                                        catalog.registries.subtypes.id_for(name).is_some()
+                                    })
+                                } else if let crate::StaticCostModifier::FilteredSpellAdjustment {
+                                    words,
+                                    ..
+                                }
+                                | crate::StaticCostModifier::ActivationAdjustment {
+                                    words,
+                                    ..
+                                } = modifier
+                                {
+                                    words.iter().all(|name| {
+                                        catalog.registries.subtypes.id_for(name).is_some()
+                                    })
+                                } else {
+                                    true
+                                }
+                            })
                             || crate::decode_affinity(program).is_some()
                             || crate::decode_static_global_keyword_removal(program).is_some())))
         })
@@ -714,15 +1247,20 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
     let static_replacement_valid = ability.kind != AbilityKind::Static
         || ability.programs.replacement.is_none_or(|program| {
             catalog.program(program).is_some_and(|program| {
-                if let Some(quantity) = crate::entry_counter_quantity::decode(program) {
-                    return match quantity.query {
-                        crate::entry_counter_quantity::EntryCounterQuery::Subtype(subtype) => {
-                            catalog.registries.subtypes.get(subtype).is_some()
-                        }
-                        crate::entry_counter_quantity::EntryCounterQuery::Creatures
-                        | crate::entry_counter_quantity::EntryCounterQuery::CreaturesDiedThisTurn
-                        | crate::entry_counter_quantity::EntryCounterQuery::CreaturesWithCounter(_) => true,
-                    };
+                // Only a tapped entry, entry counters and an entry copy
+                // ask the condition of their ability.
+                if ability.programs.condition.is_some() {
+                    return matches!(
+                        decode_static_operation(program),
+                        Ok(crate::StaticOperation::EntersTapped
+                            | crate::StaticOperation::EntersAsCopy { .. }
+                            | crate::StaticOperation::EntersWithCounters { .. }
+                            // The keyword of one paid kicker cost.
+                            | crate::StaticOperation::EntersWithCountersIfKicked { .. }
+                            | crate::StaticOperation::EntersWithCountersByCount { .. }
+                            | crate::StaticOperation::EntersWithVariableCounters { .. }
+                            | crate::StaticOperation::EntersWithManaColorsCounters { .. })
+                    );
                 }
                 crate::is_entry_event_program(program)
                     || matches!(
@@ -731,6 +1269,8 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::Riot | crate::StaticOperation::Tribute { .. }
                             | crate::StaticOperation::Amplify { .. }
                             | crate::StaticOperation::Devour { .. }
+                            | crate::StaticOperation::DevourPerDevoured
+                            | crate::StaticOperation::TurnedFaceUpCounters { .. }
                             | crate::StaticOperation::InitializeDayAsEnters
                             | crate::StaticOperation::EntersPrepared
                             | crate::StaticOperation::EntersTapped
@@ -739,8 +1279,10 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::EntersTappedUnlessControlledPermanentThreshold(_)
                             | crate::StaticOperation::EntersAsCopy { .. }
                             | crate::StaticOperation::EntersChooseValues { .. }
+                            | crate::StaticOperation::EntersByProgram(_)
                             | crate::StaticOperation::EntersChooseCharacteristics
                             | crate::StaticOperation::EntersChooseStoredInteger { .. }
+                            | crate::StaticOperation::EntersChooseCounters(_)
                             | crate::StaticOperation::EntersPayLifeAndStore { .. }
                             | crate::StaticOperation::EntersWithCountersIfControllerCreaturePowerAtLeast { .. }
                             | crate::StaticOperation::EntersWithCountersIfControllerPermanentLeftThisTurn { .. }
@@ -750,7 +1292,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::Sunburst
                             | crate::StaticOperation::EntersWithManaColorsCounters { .. }
                             | crate::StaticOperation::EntersWithCounters { .. }
-                            | crate::StaticOperation::EntersWithGraveyardCardTypeCounters { .. }
+                            | crate::StaticOperation::EntersWithCountersByCount { .. }
                             | crate::StaticOperation::EntersWithVariableCounters { .. }
                             | crate::StaticOperation::EntersExilesCreatureCardsWithVariableCounters { .. })
                     )
@@ -768,11 +1310,15 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
         && mode_continuous_valid
         && continuous_group_is_valid(catalog, ability)
         && static_replacement_valid
-        && ability.static_contributions.iter().all(|contribution| {
+        && ability.programs.event_body.is_none_or(|program| {
             catalog
-                .program(contribution.program)
-                .is_some_and(static_contribution::valid_program)
+                .program(program)
+                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerResolution)
         })
+        && ability
+            .static_contributions
+            .iter()
+            .all(|contribution| static_contribution::valid(contribution, catalog))
 }
 
 fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
@@ -801,6 +1347,20 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
             }
             crate::ResolutionPaymentCost::Fixed(cost) => catalog.cost(*cost).is_some(),
             crate::ResolutionPaymentCost::AnyAmount => true,
+            crate::ResolutionPaymentCost::AnyLife { .. } => {
+                matches!(
+                    ability.kind,
+                    crate::AbilityKind::Triggered | crate::AbilityKind::Activated
+                ) && payment.payer == crate::TriggerPlayer::AbilityController
+                    && payment.effect_on == crate::ResolutionPaymentOutcome::Paid
+                    && payment.preparation_program.is_none()
+                    && payment.alternate_program.is_none()
+                    && ability.resolution_number_choice.is_none()
+                    && ability.resolution_sacrifice.is_none()
+                    && ability.resolution_object_choice.is_none()
+                    && ability.resolution_objects.is_empty()
+                    && ability.mode_choice.is_none()
+            }
             crate::ResolutionPaymentCost::DynamicGeneric(expression) => {
                 matches!(expression, crate::ResolutionNumberExpression::SourcePower)
                     || valid_resolution_number_expression(expression, 0)
@@ -808,7 +1368,24 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
             crate::ResolutionPaymentCost::PerSelectedPermanent { cost, selection } => {
                 catalog.cost(*cost).is_some()
                     && !selection.card_types.is_empty()
+                    && selection.object.is_none()
                     && resolution_selection::valid(ability, selection, catalog)
+            }
+            crate::ResolutionPaymentCost::FixedPlayerCounters { counter, amount } => {
+                *counter == crate::CounterKind::Energy
+                    && *amount > 0
+                    && ability.kind == crate::AbilityKind::Triggered
+                    && payment.payer == crate::TriggerPlayer::AbilityController
+                    && payment.preparation_program.is_none()
+                    && payment.alternate_program.is_none()
+            }
+            crate::ResolutionPaymentCost::CostList { mana, parts } => {
+                mana.is_none_or(|mana| catalog.cost(mana).is_some())
+                    && !parts.is_empty()
+                    && crate::cost_list_payable(parts)
+                    && ability.kind == crate::AbilityKind::Triggered
+                    && payment.preparation_program.is_none()
+                    && payment.alternate_program.is_none()
             }
             crate::ResolutionPaymentCost::DiscardCards { count } => *count > 0,
             crate::ResolutionPaymentCost::MillCards { count } => {
@@ -877,6 +1454,30 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
                         })
                     })
             }
+            crate::ResolutionPaymentCost::MoveSelectedCards {
+                zone,
+                owner,
+                object,
+                count,
+                destination,
+            } => {
+                resolution_selection::valid_cards(
+                    *zone,
+                    *owner,
+                    *destination,
+                    object.as_ref(),
+                    catalog,
+                ) && (1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(count)
+                    && (*destination != crate::AbilityZone::Library || *count == 1)
+                    && ability.kind == crate::AbilityKind::Triggered
+                    && matches!(
+                        payment.effect_on,
+                        crate::ResolutionPaymentOutcome::Paid
+                            | crate::ResolutionPaymentOutcome::Declined
+                    )
+                    && payment.alternate_program.is_none()
+                    && resolution_number::valid_object_payment(ability, catalog)
+            }
             crate::ResolutionPaymentCost::AnteTopCardOfLibrary => matches!(
                 payment.payer,
                 crate::TriggerPlayer::TargetPlayer { target_group }
@@ -886,10 +1487,21 @@ fn valid_resolution_payment_cost(ability: &AbilityDefinition, catalog: &Definiti
 }
 
 fn continuous_group_is_valid(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    use crate::continuous_group::continuous_group;
     if ability.kind == AbilityKind::Static || ability.programs.continuous.len() <= 1 {
         return true;
     }
-    let mut shared = None;
+    // Each creation of a resolution captures in its own range of tags. The
+    // contributions of one creation share one subject.
+    let grouped = ability.programs.continuous.iter().any(|id| {
+        catalog.program(*id).is_some_and(|program| {
+            program
+                .captures
+                .iter()
+                .any(|capture| continuous_group(capture.tag) > 0)
+        })
+    });
+    let mut shared = std::collections::BTreeMap::new();
     ability.programs.continuous.iter().all(|id| {
         let Some(program) = catalog.program(*id) else {
             return false;
@@ -902,24 +1514,44 @@ fn continuous_group_is_valid(catalog: &DefinitionCatalog, ability: &AbilityDefin
             crate::StaticOperation::ReplaceManaProduction { .. }
                 | crate::StaticOperation::AddManaOnTap { .. }
         ) {
-            return true;
+            return !grouped;
         }
-        let Ok(Some(target)) = operation.characteristic_target_capture_for_program(program) else {
-            return false;
-        };
-        if let Some(previous) = shared {
-            previous == target
-                || ability
-                    .programs
-                    .resolution
-                    .and_then(|id| catalog.program(id))
-                    .is_some_and(|resolution| {
-                        crate::capture_alias::same_target(resolution, previous, target)
-                    })
+        // The engine creates the blocking restriction separately from the
+        // characteristic layers. Both must bind the same object incarnation.
+        let target = if let crate::StaticOperation::CantBeBlocked { target_capture }
+        | crate::StaticOperation::RuleMatching {
+            creation_capture: target_capture,
+            ..
+        }
+        | crate::StaticOperation::PlayerRule {
+            creation_capture: target_capture,
+        } = operation
+        {
+            target_capture
         } else {
-            shared = Some(target);
-            true
+            let Ok(Some(target)) = operation.characteristic_target_capture_for_program(program)
+            else {
+                return false;
+            };
+            target
+        };
+        let group = continuous_group(target);
+        if program
+            .captures
+            .iter()
+            .any(|capture| continuous_group(capture.tag) != group)
+        {
+            return false;
         }
+        let previous = *shared.entry(group).or_insert(target);
+        previous == target
+            || ability
+                .programs
+                .resolution
+                .and_then(|id| catalog.program(id))
+                .is_some_and(|resolution| {
+                    crate::capture_alias::same_target(resolution, previous, target)
+                })
     })
 }
 
@@ -986,16 +1618,12 @@ fn valid_mana_ability_parameters(
         .iter()
         .rev()
         .find(|parameter| parameter.value_type != ValueType::Ability);
+    // A mana ability may read its source for the amount or the kind that it
+    // adds (rule 605.1a). Payment evaluates the program as it asks.
     let has_source_query_access = source_parameter.is_some_and(|source| {
         source.value_type == ValueType::Object
-            && program.operations.iter().any(|operation| {
-                matches!(operation, vizier_rules::Operation::Query {
-                kind: vizier_rules::QueryKind::ObjectCharacteristicCount
-                    | vizier_rules::QueryKind::ObjectChosenColor
-                    | vizier_rules::QueryKind::AbilityActivationsThisTurn,
-                inputs, ..
-            } if inputs.first() == Some(source))
-            })
+            && vizier_rules::register_flow::live_at_start(&program.operations)
+                .contains_key(&source.index)
     });
     remaining.len()
         <= maximum_objects
@@ -1184,6 +1812,7 @@ mod tests {
             variable_mana_life_gain_bound: None,
             variable_maximum: None,
             trigger: None,
+            trigger_rule: None,
             resolution_payment: None,
             resolution_sacrifice: None,
             resolution_object_choice: None,
@@ -1202,6 +1831,7 @@ mod tests {
             emblem_definition: None,
             named_conjure_definition: None,
             token_definitions: Vec::new(),
+            display: None,
         };
         match kind {
             AbilityKind::Spell => {
@@ -1226,6 +1856,8 @@ mod tests {
                     conditions: Vec::new(),
                     tracking: crate::ActivationTracking::None,
                     authority: crate::ActivationAuthority::Controller,
+                    cost_adjustment: None,
+                    mana_colors_among: None,
                 }));
                 ability.traits.insert(AbilityTrait::ManaAbility);
                 ability.programs.resolution = Some(program);
@@ -1255,11 +1887,13 @@ mod tests {
             }
             AbilityKind::Static => {
                 ability.static_contributions.push(StaticContribution {
+                    value: None,
                     program,
                     layer: None,
                     condition: None,
                     selector: crate::StaticSelectorDefinition {
                         permanent_types: vec![DenseId::from_index(0)],
+                        type_match: crate::StaticTypeMatch::Any,
                         excluded_permanent_types: Vec::new(),
                         subtypes: Vec::new(),
                         supertype: None,
@@ -1268,10 +1902,11 @@ mod tests {
                         controller: crate::StaticControllerScope::Any,
                         tapped: None,
                         source_tapped: None,
-                        with_counter: None,
+                        object_filter: None,
                         attacking: false,
                         blocking: false,
                         object_relation: crate::StaticObjectRelation::Any,
+                        predicate: None,
                     },
                 });
                 ability.traits.insert(AbilityTrait::StaticAbility);

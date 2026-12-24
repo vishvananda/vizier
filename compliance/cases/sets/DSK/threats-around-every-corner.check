@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$hidden.zone = battlefield;
+$hidden.face_down = true;
+$hidden.power = 2;
+$binned.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$forest.controller = A;
+$forest2.zone = A.library;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+$memnite.zone = battlefield;
+$b_manifest.zone = battlefield;
+$b_manifest.face_down = true;
+stack.objects = [];

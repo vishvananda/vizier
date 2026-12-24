@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.equipped_subject.move";
+case = "Reequipping during the main phase removes the bonus from the former host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "equipped-subject"];
+covers = ["301.5", "613.1d", "613.1f", "702.4", "702.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "194260af-aba5-4d18-a69b-eedb97ed4a4b" as $source { owner = A; zone = battlefield; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $axe ability printed 2 targeting $host;
+  A activate $axe ability printed 2 targeting $rogue;
+  A attack [$host] at B;
+}

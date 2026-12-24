@@ -5,8 +5,15 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.equipped_creature_type",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.ELD.silverflame-ritual",
+    "set.ELD.silverflame-ritual-stolen",
+    "set.ELD.silverflame-ritual-two-white"
+  ]
 }

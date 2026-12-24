@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.BNG.oracle-of-bones";
+case = "An unpaid tribute lets the controller cast an instant or a sorcery for free, a paid one does not, and the creature has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Oracle of Bones"];
+covers = ["702.10b", "702.104a", "702.104b", "603.4", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6, colorless: 6 };
+  mana B = {};
+  card oracle "0503fc7e-6819-4979-b0df-7de23de4558b" as $paid { owner = A; zone = hand; }
+  card oracle "0503fc7e-6819-4979-b0df-7de23de4558b" as $first { owner = A; zone = hand; }
+  card oracle "0503fc7e-6819-4979-b0df-7de23de4558b" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; }
+}
+
+actions {
+  A cast $paid hold;
+  A pass priority; B pass priority;
+  A choose for $paid choice 0 = B;
+  B choose for $paid choice 0 = 1;
+  A cast $first hold;
+  A pass priority; B pass priority;
+  A choose for $first choice 0 = B;
+  B choose for $first choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $first choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $second hold;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = B;
+  B choose for $second choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = $div;
+  A pass priority; B pass priority;
+  A attack [$paid] at B;
+}

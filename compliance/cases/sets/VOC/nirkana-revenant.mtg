@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOC.nirkana-revenant";
+case = "One Swamp pays for two pumps because Nirkana Revenant adds one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Nirkana Revenant"];
+covers = ["605.1b", "605.4a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6dff1def-5b94-40c8-a942-dea8743ab47c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

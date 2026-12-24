@@ -5,8 +5,15 @@
   "collector_numbers": [
     "502"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.MSC.hulk-always-angry",
+    "set.MSC.hulk-always-angry-attacks",
+    "set.MSC.hulk-always-angry-idle"
+  ]
 }

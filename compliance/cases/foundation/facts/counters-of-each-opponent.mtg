@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.facts.counters_of_each_opponent";
+case = "Phyrexian Swarmlord counts the poison counters of its opponents and not its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "facts", "persistence:facts-counters-of-each-opponent"];
+covers = ["122.1", "603.3", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card oracle "4fc2755c-ae7b-4147-a573-b33679a461e8" as $swarmlord { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

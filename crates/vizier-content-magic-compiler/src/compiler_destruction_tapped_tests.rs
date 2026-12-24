@@ -1,8 +1,8 @@
 use crate::{
-    CoverageStatus, EffectRecipient, EffectSpec, ReminderPolicy, RulesTextRenderer,
-    TargetSpecPredicate, compile_json_line, default_ruleset,
+    CoverageStatus, ReminderPolicy, RulesTextRenderer, TargetSpecPredicate, compile_json_line,
+    default_ruleset,
 };
-use vizier_rules::{ActionKind, Operation};
+use vizier_rules::{ActionKind, ObjectPredicate, Operation};
 
 fn source(name: &str, type_line: &str, text: &str) -> String {
     serde_json::json!({
@@ -38,15 +38,24 @@ pub(super) fn tapped_destruction_compiles_lowers_renders_and_roundtrips() {
                 let ability = &card.abilities[0];
                 assert_eq!(ability.spec.targets.len(), 1);
                 let target = &ability.spec.targets[0];
-                assert_eq!(target.predicate, TargetSpecPredicate::TappedCreature);
                 assert_eq!((target.minimum, target.maximum), (1, 1));
+                // Spells and activations lower through their nodes: the
+                // target reads the object predicate and the program is the
+                // behavior.
                 assert_eq!(
-                    ability.spec.effects,
-                    [EffectSpec::DestroyObject {
-                        recipient: EffectRecipient::Target,
-                        regeneration_allowed,
-                    }]
+                    target.predicate,
+                    TargetSpecPredicate::ObjectMatching {
+                        domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                        predicate: ObjectPredicate::All(vec![
+                            ObjectPredicate::CardTypes(
+                                crate::PermanentType::Creature.runtime_bit()
+                            ),
+                            ObjectPredicate::Tapped,
+                        ]),
+                        inputs: Vec::new(),
+                    }
                 );
+                assert!(ability.spec.effects.is_empty());
                 assert!(matches!(ability.program.operations.as_slice(), [
                     Operation::ValidateTarget { .. },
                     Operation::ConstBool { value, .. },

@@ -94,6 +94,7 @@ pub(super) fn step(engine: &mut MagicEngine, state: &mut u64, command: u64) -> b
         SimulationActionKind::PaySource { .. }
             | SimulationActionKind::SpendFloating(_)
             | SimulationActionKind::SacrificeForPayment(_)
+            | SimulationActionKind::RemoveCounterForPayment(_)
             | SimulationActionKind::CommitPayment
     ) && let Some(payment) = engine.pending_payment()
     {

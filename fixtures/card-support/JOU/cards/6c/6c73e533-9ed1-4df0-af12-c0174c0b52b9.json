@@ -5,8 +5,16 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.C18.whitewater-naiads",
+    "set.C18.whitewater-naiads-enters",
+    "set.C18.whitewater-naiads-partner",
+    "set.C18.whitewater-naiads-theirs"
+  ]
 }

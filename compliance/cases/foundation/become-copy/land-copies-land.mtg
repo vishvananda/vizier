@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.become_copy.land_copies_land";
+case = "Thespian's Stage copies a Mountain and taps for red on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy", "persistence:become-copy-land-copies-land"];
+covers = ["305.6", "611.2a", "707.2", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b01e698b-608a-4fc7-8073-b01d044743ec" as $stage { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A activate $stage ability printed 2 targeting $mountain;
+  checkpoint;
+  A attack [$bears] at B;
+  B attack [$giant] at A;
+  A attack [$bears] at B;
+  A activate $stage ability printed 1;
+  A cast $shock targeting B;
+}

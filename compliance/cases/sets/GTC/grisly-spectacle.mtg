@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.grisly-spectacle";
+case = "Grisly Spectacle destroys a nonartifact creature and its controller mills cards equal to its last power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Grisly Spectacle"];
+covers = ["701.8a", "701.17a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "8c83d21a-6138-409f-8e00-75dcd14388e2" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card targeting $o;
+}

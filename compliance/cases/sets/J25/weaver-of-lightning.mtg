@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.J25.weaver-of-lightning";
+case = "An instant and a sorcery each make Weaver deal one damage to an opposing creature, and a creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Weaver of Lightning"];
+covers = ["603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, red: 1 }; mana B = {};
+  card oracle "28274c39-19e2-4b4c-bd53-d31d6063c2ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $instant { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $sorcery { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $creature;
+  A cast $instant hold;
+  A choose for $card choice 0 = $one;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $sorcery targeting B hold;
+  A choose for $card choice 0 = $two;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

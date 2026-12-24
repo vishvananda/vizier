@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.GPT.spelltithe-enforcer";
+case = "An opponent who does not pay one sacrifices a permanent of their choice, one who pays does not, and the controller's own spell is free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Spelltithe Enforcer"];
+covers = ["603.2", "118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { colorless: 1 };
+  card oracle "0da4988f-47ca-4786-ac33-edbc9cfd6785" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $m1 hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B choose for $card choice 0 = [$bear];
+  B pass priority;
+  A pass priority;
+  B cast $m2 hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $own targeting B;
+}

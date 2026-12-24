@@ -5,8 +5,18 @@
   "collector_numbers": [
     "238"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.CMM.firewake-sliver",
+    "set.CMM.firewake-sliver-bear-ability",
+    "set.CMM.firewake-sliver-bear-haste",
+    "set.CMM.firewake-sliver-sliver-ability",
+    "set.CMM.firewake-sliver-sliver-haste",
+    "set.CMM.firewake-sliver-theirs-haste"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.brimstone-volley";
+case = "Brimstone Volley deals three before any creature died and five after one died this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Brimstone Volley"];
+covers = ["120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  card oracle "d12e374d-ed09-4d5e-bb7a-6c7d9ea80a1e" as $v1 { owner = A; zone = hand; }
+  card oracle "d12e374d-ed09-4d5e-bb7a-6c7d9ea80a1e" as $v2 { owner = A; zone = hand; }
+  card oracle "d12e374d-ed09-4d5e-bb7a-6c7d9ea80a1e" as $v3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $v1 targeting B;
+  A cast $v2 targeting $bear;
+  A cast $v3 targeting B;
+}

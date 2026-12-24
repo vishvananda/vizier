@@ -8,7 +8,9 @@ use crate::state::ObjectRole;
 
 pub(super) fn iter(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_ {
     let battlefield = query.location(ZoneKind::Battlefield, None);
-    query.objects_in(battlefield).iter().copied().chain(
+    // Graveyard, exile and emblem sources still observe the transition.
+    let permanents = query.battlefield_ability_sources(battlefield);
+    permanents.iter().copied().chain(
         query
             .active_game()
             .regions

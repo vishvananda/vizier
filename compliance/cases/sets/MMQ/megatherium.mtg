@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MMQ.megatherium";
+case = "Megatherium stays when its controller pays one for each of three cards, and a second one is sacrificed when the payment is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Megatherium"];
+covers = ["603.6a", "118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 11 };
+  mana B = {};
+  card oracle "b98123b2-c913-41b9-bb24-10a287d24bca" as $card { owner = A; zone = hand; }
+  card oracle "b98123b2-c913-41b9-bb24-10a287d24bca" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A payment auto;
+  A cast $second;
+  A payment cancel;
+}

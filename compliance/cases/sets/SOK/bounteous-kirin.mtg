@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOK.bounteous-kirin";
+case = "Bounteous Kirin gains life equal to the mana value of a Spirit spell and of an Arcane spell and not for another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Bounteous Kirin"];
+covers = ["603.2", "202.3", "119.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, colorless: 0, blue: 1 };
+  mana B = {};
+  card oracle "31d572b8-2c5e-4819-b2a6-e7ef90872d9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $spirit { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $arcane { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+}
+
+actions {
+  A cast $spirit;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $arcane;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $plain;
+}

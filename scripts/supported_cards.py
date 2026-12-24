@@ -13,11 +13,12 @@ sys.path.insert(0, str(SCRIPT_DIR))
 import card_evidence
 import card_set
 import card_support
+import supported_pack
 
 
 ROOT = SCRIPT_DIR.parent
 SOURCE = ROOT / "fixtures" / "cards" / "supported-playtest.jsonl"
-EVIDENCE = ROOT / "fixtures" / "cardpacks" / "supported-playtest.evidence"
+EVIDENCE = ROOT / supported_pack.evidence_path(ROOT)
 ORACLE_REFRESH = ROOT / "fixtures" / "cards" / "oracle-grammar-refresh.jsonl"
 
 

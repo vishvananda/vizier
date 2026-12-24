@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BBD.dragon-breath-return";
+case = "It returns from the graveyard onto a creature of mana value six and not of five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Dragon Breath"];
+covers = ["603.6a", "113.6k", "202.3", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 9 };
+  mana B = {};
+  card oracle "3535daf2-7dce-4fda-92ce-ad2a1ee95197" as $card { owner = A; zone = graveyard; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $five { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $five;
+  A cast $six;
+  A choose for $card choice 0 = true;
+  A attack [$six] at B;
+}

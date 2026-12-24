@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.prohibit.block_filter_read_at_block";
+case = "A blocker that grows before blocks escapes the power filter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-block-filter-read-at-block"];
+covers = ["509.1b", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8fc049e7-a16d-4b48-b930-5c346f6718b9" as $outrider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $outrider ability printed 1;
+  checkpoint;
+  A attack [$outrider] at B hold;
+  A pass priority;
+  B cast $growth targeting $bears hold;
+  B block [$bears -> $outrider];
+}

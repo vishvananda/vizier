@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$phase.phased_out = true;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+$top.zone = B.hand;
+$gy1.zone = exile;
+$gy2.zone = exile;
+$mine.zone = A.graveyard;
+$crab.damage = 2;
+$sword.zone = B.graveyard;
+$seal.zone = battlefield;

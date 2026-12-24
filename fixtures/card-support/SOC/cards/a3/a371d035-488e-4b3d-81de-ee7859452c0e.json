@@ -6,8 +6,19 @@
     "49",
     "97"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.persist.exile"
+  ],
+  "set_cases": [
+    "set.SOC.lorehold-archivist",
+    "set.SOC.lorehold-archivist-creature",
+    "set.SOC.lorehold-archivist-instant-target",
+    "set.SOC.lorehold-archivist-own-target",
+    "set.SOC.lorehold-archivist-their-target",
+    "set.SOC.lorehold-archivist-three-cards",
+    "set.SOC.lorehold-archivist-two-cards"
+  ]
 }

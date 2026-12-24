@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PLS.hunting-drake-green";
+case = "Hunting Drake puts a green creature on top of its owners library and the owner draws it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Hunting Drake"];
+covers = ["603.6a", "401.2", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "d5978943-52fc-4b57-9c1c-d802ade1b014" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

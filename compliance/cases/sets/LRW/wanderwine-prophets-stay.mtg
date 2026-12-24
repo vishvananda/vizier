@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LRW.wanderwine-prophets-stay";
+case = "The championed Merfolk stays in exile while Wanderwine Prophets is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Wanderwine Prophets"];
+covers = ["702.72a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9ab36915-b600-4970-961a-403f5da0dba1" as $card { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $fish;
+}

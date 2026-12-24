@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.M15.illusory-angel-none";
+case = "A spell of the opponent is not one that its controller cast, so the Angel cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Illusory Angel"];
+covers = ["601.3", "702.9b", "509.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 2, colorless: 1 };
+  card oracle "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f" as $card { owner = A; zone = hand; }
+  card oracle "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $lure targeting $old;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $theirs targeting A;
+  A cast $card;
+}

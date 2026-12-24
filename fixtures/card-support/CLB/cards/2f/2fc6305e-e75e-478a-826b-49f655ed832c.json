@@ -5,8 +5,16 @@
   "collector_numbers": [
     "779"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CMM.avatar-of-slaughter",
+    "set.CMM.avatar-of-slaughter-idle",
+    "set.CMM.avatar-of-slaughter-opponent",
+    "set.CMM.avatar-of-slaughter-stay"
+  ]
 }

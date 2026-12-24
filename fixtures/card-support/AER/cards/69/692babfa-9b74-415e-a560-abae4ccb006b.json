@@ -5,8 +5,15 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.AER.yahenni-s-expertise",
+    "set.AER.yahenni-s-expertise-four",
+    "set.AER.yahenni-s-expertise-pick-four"
+  ]
 }

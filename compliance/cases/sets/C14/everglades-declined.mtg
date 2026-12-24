@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.everglades-declined";
+case = "Everglades is sacrificed when its controller does not return the untapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Everglades"];
+covers = ["118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef3b8b0c-cea7-4bae-934c-9c65fd64245d" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

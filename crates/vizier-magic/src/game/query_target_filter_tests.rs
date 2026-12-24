@@ -87,3 +87,33 @@ fn legal_target_queries_keep_order_and_repetition_and_refuse_missing_restriction
         assert_eq!(queries.selected_legal_targets_in_group(ability.id, 0), None);
     }
 }
+
+/// A query that the wrapper does not pass on reaches the default answer of
+/// the trait, "not available", and stops a spell that the plain query serves.
+#[test]
+fn the_target_queries_pass_on_every_rules_query() {
+    fn names(source: &str, header: &str) -> std::collections::BTreeSet<String> {
+        source
+            .split_once(header)
+            .expect("the implementation is in its file")
+            .1
+            .lines()
+            .take_while(|line| *line != "}")
+            .filter_map(|line| line.strip_prefix("    fn ")?.split('(').next())
+            .map(str::to_owned)
+            .collect()
+    }
+    let rules = names(
+        include_str!("query_context_runtime.rs"),
+        "impl RuntimeQueries for RulesQuery<'_> {",
+    );
+    let targets = names(
+        include_str!("query_ability_targets.rs"),
+        "impl RuntimeQueries for AbilityTargetQueries<'_> {",
+    );
+    assert!(rules.len() > 100);
+    assert_eq!(
+        rules.difference(&targets).collect::<Vec<_>>(),
+        Vec::<&String>::new()
+    );
+}

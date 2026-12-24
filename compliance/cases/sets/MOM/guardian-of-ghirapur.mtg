@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.guardian-of-ghirapur";
+case = "One Guardian exiles a creature and the other an artifact, and both return at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Guardian of Ghirapur"];
+covers = ["603.6a", "603.7b", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "2553ab57-ceb6-4654-a59d-bc61735da908" as $card { owner = A; zone = hand; }
+  card oracle "2553ab57-ceb6-4654-a59d-bc61735da908" as $twin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A cast $twin;
+  A choose for $twin choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

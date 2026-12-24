@@ -1,0 +1,11 @@
+legal;
+$ally.counter["+1/+1"] = 2;
+$top.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $ally, $worn, $holy, $sword, $created_token_1];

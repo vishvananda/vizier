@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.jeweled-lotus-not-commander";
+case = "Lotus mana pays only for a spell that is its controller's commander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Jeweled Lotus"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $azusa;
+}

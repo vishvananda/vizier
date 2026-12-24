@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M14.pyromancer-s-gauntlet";
+case = "The Gauntlet adds two damage to my red instant, red sorcery and red planeswalker but to no green spell, opposing red spell or red creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Pyromancer's Gauntlet"];
+covers = ["614.1a", "120.3a", "120.3e", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "5cbb70e7-a52c-4b35-bc31-d9a0a7df893c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "3912d21e-1ebc-4a81-9dc9-f404248d564a" as $fire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $fusion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "57fe941c-a830-4570-afe2-18f93c7a7b84" as $oblit { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A activate $chandra ability printed 3 targeting B;
+  A cast $oblit targeting $fusion;
+  A cast $sting targeting B;
+  A pass priority;
+  B cast $shock targeting A;
+  A attack [$fire] at B;
+}

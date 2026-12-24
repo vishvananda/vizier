@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.combat.grouped_color_blocking";
+case = "Amphibious Kavu grows when it blocks or becomes blocked by blue or black creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "Amphibious Kavu", "combat", "blocking", "color", "until-end-of-turn"];
+covers = ["509.1", "603.2", "611.2a"];
+
+state {
+  card oracle "9c9b1871-e776-4373-ba89-e009131cb6f7" as $qualified {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "9c9b1871-e776-4373-ba89-e009131cb6f7" as $green_only {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $black_attacker { counters = {"-1/-1": 1, "+0/+1": 5};
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "9c9b1871-e776-4373-ba89-e009131cb6f7" as $blocking_kavu {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blue_blocker { counters = {"+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $black_blocker { counters = {"-1/-1": 1, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; }
+  card oracle "4aebea34-a05b-4626-97bc-f15fa177ef05" as $green_blocker { counters = {"-1/-1": 3, "+0/+1": 6}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$qualified, $green_only, $black_attacker] at B hold;
+  B block [$blocking_kavu -> $black_attacker, $blue_blocker -> $qualified, $black_blocker -> $qualified, $green_blocker -> $green_only];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

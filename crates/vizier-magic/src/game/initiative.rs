@@ -20,15 +20,16 @@ pub(super) fn program(
         }
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::MonarchDraw
-        | InherentAbilityKind::MonarchTransfer => return Err(EngineFault::AbilityProgram),
+        | InherentAbilityKind::MonarchTransfer
+        | InherentAbilityKind::Radiation => return Err(EngineFault::AbilityProgram),
     };
     query
         .pack
         .catalog()
         .programs
-        .iter()
-        .position(|p| p == &expected)
-        .and_then(|i| u32::try_from(i).ok())
+        .indexed()
+        .find(|row| row.1 == &expected)
+        .and_then(|(index, _)| u32::try_from(index).ok())
         .map(ProgramId::from_index)
         .ok_or(EngineFault::AbilityProgram)
 }
@@ -39,7 +40,8 @@ pub(super) fn effect_player(ability: &InherentAbilityState) -> PlayerId {
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::MonarchTransfer
-        | InherentAbilityKind::VentureIntoUndercity => ability.controller,
+        | InherentAbilityKind::VentureIntoUndercity
+        | InherentAbilityKind::Radiation => ability.controller,
     }
 }
 
@@ -163,6 +165,13 @@ pub(super) fn after_event(
     let Some(game) = state.instances.get(state.active_game_id()) else {
         return Ok(Vec::new());
     };
+    if game
+        .players
+        .values()
+        .all(|player| player.designations.is_empty())
+    {
+        return Ok(Vec::new());
+    }
     let Some(holder) = crate::state::initiative::holder_in_game(game)
         .map_err(|_| EngineFault::InvalidResolutionEffect)?
     else {
@@ -274,6 +283,7 @@ pub(super) fn new_evaluation(
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: Vec::new(),
+        awaits_discard_placement: false,
         continuation: crate::state::EvaluationContinuation::new(
             program,
             vec![RuntimeValue::Player(effect_player(ability))],

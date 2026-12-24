@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.get-out-artifact-spell";
+case = "Get Out cannot counter an artifact spell that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Get Out"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "b2f3c27e-b646-4449-901a-8b809cdfa84e" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$spell]; };
+}

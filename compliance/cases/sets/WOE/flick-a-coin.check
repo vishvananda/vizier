@@ -1,0 +1,14 @@
+legal;
+B.life = 19;
+A.life = 20;
+$top.zone = A.hand;
+$next.zone = A.library;
+A.cards_drawn = 1;
+$flick.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.colors = [];
+$created_token_2.zone = absent;
+stack.objects = [];

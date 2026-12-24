@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.repeated_investigate.discard";
+case = "Carnage Interpreter discards the hand before creating four Clues";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "repeated-investigate"];
+covers = ["111.1", "111.10f", "608.2c", "701.16a"];
+
+state {
+  card oracle "4bc79fb3-81bb-42ed-9bbb-93f8cede3094" as $source { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $extra { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast $source;
+}

@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 0;
+$bear.zone = B.graveyard;
+$think.zone = exile;
+battlefield.objects = [$card, $i1, $i2, $i3, $created_token_1];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+stack.objects = [];

@@ -4,53 +4,11 @@ use std::collections::BTreeSet;
 
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, IntegerComparison, Operation,
-    Program, ProgramKind, QueryKind, RegionKind, Register, ValueType,
+    Program, ProgramKind, QueryKind, Register, ValueType,
 };
 
 use crate::compiler_object_set::{RegisterAllocator, select_objects};
-use crate::{EffectCondition, EffectRecipient, EffectSpec, ObjectSetSelector};
-
-pub(crate) fn resource_branches(
-    conditions: Vec<ObjectSetSelector>,
-    base: &EffectSpec,
-    result: EffectSpec,
-) -> EffectSpec {
-    conditions
-        .into_iter()
-        .rev()
-        .fold(result, |result, selector| EffectSpec::Conditional {
-            condition: EffectCondition::ObjectSetNonEmpty(Box::new(selector)),
-            effect: Box::new(result),
-            otherwise: Some(Box::new(base.clone())),
-        })
-}
-
-pub(crate) fn controlled_land(subtypes: Vec<String>) -> Option<ObjectSetSelector> {
-    if subtypes.is_empty()
-        || !subtypes
-            .iter()
-            .all(|subtype| crate::compiler_land_subtypes::is_land_subtype(subtype))
-    {
-        return None;
-    }
-    Some(ObjectSetSelector {
-        color: None,
-        color_negated: false,
-        region: RegionKind::Battlefield,
-        region_owner: None,
-        permanent_types: vec![crate::PermanentType::Land],
-        controller: Some(EffectRecipient::AbilityController),
-        owner: None,
-        required_subtypes: subtypes,
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        nontoken: false,
-        tapped: None,
-        tap_history: crate::ObjectSetTapHistory::Any,
-        original_expansion: None,
-        exclude_source: false,
-    })
-}
+use crate::{EffectCondition, EffectRecipient, EffectSpec};
 
 pub(crate) fn lower(effect: &EffectSpec) -> Option<Program> {
     let player = Register::new(0, ValueType::Player);

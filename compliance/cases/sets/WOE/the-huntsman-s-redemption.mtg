@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.the-huntsman-s-redemption";
+case = "Chapter one makes a three three green Beast token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "The Huntsman's Redemption"];
+covers = ["714.3a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ae63fd5c-46ff-41fb-a1f6-6259336525c1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+}

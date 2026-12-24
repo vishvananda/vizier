@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.jarvis-earth-s-mightiest-butler";
+case = "A Hero spell draws one card, a creature that only has Hero in its name draws none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Jarvis, Earth's Mightiest Butler"];
+covers = ["603.2", "121.1", "205.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "63e17cbd-6dae-42d2-a074-7924db1477bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $named { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib3; }
+}
+
+actions {
+  A cast $hero;
+  A cast $named;
+}

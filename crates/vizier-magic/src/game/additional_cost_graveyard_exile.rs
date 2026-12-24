@@ -25,10 +25,19 @@ impl MagicEngine {
                 }
                 (&[][..], None)
             }
-            Cost::ExileCardsFromYourGraveyard { exclude_source, .. } => {
-                (&[][..], Some((player, exclude_source.then_some(subject))))
-            }
-            Cost::ExileXCardsFromYourGraveyard
+            Cost::ExileCardsFromYourGraveyard {
+                card_types,
+                exclude_source,
+                ..
+            } => (
+                card_types.as_slice(),
+                Some((player, exclude_source.then_some(subject))),
+            ),
+            Cost::DiscardXCards(_)
+            | Cost::BlightX
+            | Cost::Counted { .. }
+            | Cost::ExileXCardsFromYourGraveyard
+            | Cost::PutOpponentExiledCardIntoGraveyard
             | Cost::Flash(_)
             | Cost::Waterbend(_)
             | Cost::PutSourceCounters { .. }
@@ -37,6 +46,10 @@ impl MagicEngine {
             | Cost::Behold { .. }
             | Cost::CraftMaterials(_)
             | Cost::DiscardPermanentsOfType { .. }
+            | Cost::DiscardMatching { .. }
+            | Cost::Alternatives { .. }
+            | Cost::RemoveCountersExact { .. }
+            | Cost::RemoveAnyCounters { .. }
             | Cost::ReturnUnblockedAttacker
             | Cost::ForecastReveal { .. }
             | Cost::RevealSourceReturnUnblockedAttacker
@@ -48,6 +61,9 @@ impl MagicEngine {
             | Cost::SacrificePermanentOrPayMana { .. }
             | Cost::SacrificePermanentWithManaValue { .. }
             | Cost::ExileCardFromHand { .. }
+            | Cost::RevealCardsFromHand { .. }
+            | Cost::SacrificeGrantingObject
+            | Cost::UnattachGrantingObject
             | Cost::ExilePermanent(_)
             | Cost::SacrificeAnotherPermanent(_)
             | Cost::SacrificePermanents { .. }
@@ -65,6 +81,9 @@ impl MagicEngine {
             | Cost::DiscardLastCardDrawnThisTurn
             | Cost::DiscardRandomCards(_)
             | Cost::GainLife { .. }
+            | Cost::DiscardHand
+            | Cost::MoveLibraryTop { .. }
+            | Cost::PayPlayerCounters { .. }
             | Cost::PayLife(_)
             | Cost::DiscardCard { .. } => return None,
         };

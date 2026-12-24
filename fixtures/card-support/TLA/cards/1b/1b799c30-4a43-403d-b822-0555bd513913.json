@@ -5,8 +5,15 @@
   "collector_numbers": [
     "16"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.TLA.earth-kingdom-jailer",
+    "set.TLA.earth-kingdom-jailer-large",
+    "set.TLA.earth-kingdom-jailer-small"
+  ]
 }

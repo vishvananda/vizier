@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.offers.once_taken";
+case = "Ancient Cornucopia does not trigger again after its life was gained this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "offers", "persistence:offers-once-taken"];
+covers = ["603.2", "603.2h", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f0950c95-a297-489d-b166-74bba6af5376" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = hand; }
+  player A { life = 20; }
+  mana A = { green: 4 };
+}
+
+actions {
+  A cast $first hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+}

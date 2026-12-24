@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.portal-of-sanctuary-their-turn";
+case = "The ability cannot be activated during the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Portal of Sanctuary"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "c30491b5-08fe-4694-9ac8-53be7b4b92ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $mine;
+}

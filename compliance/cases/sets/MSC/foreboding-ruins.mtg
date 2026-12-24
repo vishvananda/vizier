@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.foreboding-ruins";
+case = "Foreboding Ruins enters untapped when a land card is revealed and two copies make both colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Foreboding Ruins"];
+covers = ["614.1c", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c87e2fa-77f1-4978-b25f-f14d227301d1" as $card { owner = A; zone = hand; }
+  card oracle "5c87e2fa-77f1-4978-b25f-f14d227301d1" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $show { owner = A; zone = hand; }
+  card oracle "5f4ad578-f2c4-47f6-8080-8fbc17383f6f" as $s5 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+  A cast $s5;
+  A cast $s1 targeting B;
+}

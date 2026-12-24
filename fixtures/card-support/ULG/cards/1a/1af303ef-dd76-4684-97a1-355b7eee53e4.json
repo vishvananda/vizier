@@ -5,8 +5,15 @@
   "collector_numbers": [
     "135"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.echo_second_upkeep_no_trigger",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.ULG.thran-weaponry",
+    "set.ULG.thran-weaponry-release",
+    "set.ULG.thran-weaponry-unpaid"
+  ]
 }

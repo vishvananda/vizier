@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 0;
+$mine.zone = battlefield;
+$mine.damage = 1;
+$theirs.zone = battlefield;
+$theirs.damage = 1;
+$ga.zone = battlefield;
+$ga.controller = A;
+$gb.zone = battlefield;
+$gb.controller = B;
+$gb.damage = 1;
+$gs.zone = A.graveyard;
+stack.objects = [];

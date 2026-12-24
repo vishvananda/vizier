@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.crook-of-condemnation";
+case = "The first ability exiles only the targeted card of a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Crook of Condemnation"];
+covers = ["602.2b", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "afc8df6d-7291-400e-b768-0c0c3e3fdc32" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $one;
+}

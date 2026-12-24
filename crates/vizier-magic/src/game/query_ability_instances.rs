@@ -1,10 +1,36 @@
 //! Ability membership is deduplicated by layers, but each active grant is an instance.
 use super::RulesQuery;
 use crate::state::CharacteristicError;
-use vizier_content_magic::AbilityDefId;
+use std::collections::BTreeSet;
+use vizier_content_magic::{AbilityDefId, AbilityDefinition};
 use vizier_core::ObjectId;
 
-impl RulesQuery<'_> {
+impl<'a> RulesQuery<'a> {
+    /// The abilities of `current` that `observes` selects, each one once for
+    /// each of its instances and in layer order (rules 113.2c and 603.2).
+    /// Layers list a static grant once, so a trigger collector asks here. The
+    /// work is linear in the list and in the grants of the selected abilities.
+    pub(in crate::game) fn ability_instances(
+        &self,
+        source: ObjectId,
+        current: &[AbilityDefId],
+        observes: impl Fn(&AbilityDefinition) -> bool,
+    ) -> Result<Vec<&'a AbilityDefinition>, CharacteristicError> {
+        let mut counted = BTreeSet::new();
+        let mut instances = Vec::new();
+        for ability in current
+            .iter()
+            .filter_map(|id| self.pack.catalog().ability(*id))
+            .filter(|ability| observes(ability))
+        {
+            if counted.insert(ability.id) {
+                let count = self.ability_instance_count(source, ability.id, current)?;
+                instances.extend(std::iter::repeat_n(ability, count));
+            }
+        }
+        Ok(instances)
+    }
+
     pub(in crate::game) fn ability_origins(
         &self,
         source: ObjectId,

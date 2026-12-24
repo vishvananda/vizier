@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.back-on-track";
+case = "Back on Track returns a creature card or a Vehicle card and its Pilot token crews with power raised by two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Back on Track"];
+covers = ["111.4", "702.122a", "301.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  card oracle "aaf46eaf-2e01-46ac-b79d-6b70739d11c2" as $first { owner = A; zone = hand; }
+  card oracle "aaf46eaf-2e01-46ac-b79d-6b70739d11c2" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $ship { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $second targeting $ship;
+  A activate $ship ability printed 1 choosing { sacrifice = $created_token_1; };
+}

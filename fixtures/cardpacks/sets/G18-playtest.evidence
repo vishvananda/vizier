@@ -1,8 +1,37 @@
 {
   "version": 1,
   "game": "magic",
-  "base_ruleset_hash": "7142027638378757ce8da6249e9b17be4c65abb5fd32b173ffccd44409b9f3ea",
-  "cards": [],
+  "base_ruleset_hash": "eedbf554d8326aaa380ebf7ad5cd833e3f5a979a67a78a295a0e7664e6202f0b",
+  "cards": [
+    {
+      "oracle_id": "1d8bd391-b133-4c8b-95ad-7f7ab99137c7",
+      "structured_import_hash": "b608f681eb3658a790e21ead654b4153af2cb519f278963194441b4b0d58ed93",
+      "catalog_hash": "280ce324727b27468116492472f091ed79613c48b71a46ff928aede7afe42bde",
+      "semantic_catalog_hash": "ffb25e38b90d9999237b7d7f1a341926be0c0655e621afcf4f64adfbcc3f3a76",
+      "ruleset_hash": "eb562c3390b477c73c1fbdedc0897b4cbac44d6006bb6a5be76c4957ce4eeec1"
+    },
+    {
+      "oracle_id": "a09da13e-f8a3-410e-941a-9912d2cfe7de",
+      "structured_import_hash": "841c3da2ef6f8d93531d4903f85bc6876c5f06b1beaa92c3032858398b48c11d",
+      "catalog_hash": "577a0e1abe1416b71a60499525822a1a406c09356ba615302c8d81faeb4602f0",
+      "semantic_catalog_hash": "8edcca74ead7d53e7e1dd98cacf1d2b7597dcc3bdf4942e3172a9120d999c87d",
+      "ruleset_hash": "304a024796a344d5edc7b139d73c4f7f5a9be69688c1cf8f9403763626cabd54"
+    },
+    {
+      "oracle_id": "bfea2229-a1ca-40c1-aaad-5f97add3f079",
+      "structured_import_hash": "4d120f4ef18f0cd550c1977d1164306c9ad35ba4fc5dcb12ea2c42248c21e295",
+      "catalog_hash": "d33dcfd5840750ee8a1ab4baa17e00aba9da4e4b9391654218f38348e20c2ca2",
+      "semantic_catalog_hash": "13649b7d51d479dfbc0a3c8d054c4ea4ebd067e6cbcfc84826faccae55169b00",
+      "ruleset_hash": "237b183cff53f28d8869e0d14f57669f58a5a80d90e50cd75fe907d3d1aacbc2"
+    },
+    {
+      "oracle_id": "e9f4d669-d915-4984-bd3c-12202c366e9b",
+      "structured_import_hash": "b47d94c076dc0b0a352bff28177c2c00ae431279539cd5391e79f234c849e7a1",
+      "catalog_hash": "dd4dd81137f2a6dd0aeb4dd8fcd3cd58e3d81406da73212d7c6078d317c3e06b",
+      "semantic_catalog_hash": "3d888ea468cb3b535b692930ffbf36d06495a3a0d2d8d5c2239b7e2418e166dc",
+      "ruleset_hash": "15df9f1007408e9df7ccca195b080f74ea0fcaaf05dd6cd80806a4810c366f81"
+    }
+  ],
   "syntax": {
     "registrations": [
       {
@@ -59,6 +88,27 @@
         "mechanic": "deck.can-be-commander",
         "fixtures": [
           "fixtures/cards/registered-commander.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.commander-rule",
+        "mechanic": "deck.commander-rule",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/commander-deck.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.copy-limit",
+        "mechanic": "deck.copy-limit",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/copy-limit.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.partner",
+        "mechanic": "deck.partner",
+        "fixtures": [
+          "compliance/cases/foundation/partner/search.mtg"
         ]
       },
       {

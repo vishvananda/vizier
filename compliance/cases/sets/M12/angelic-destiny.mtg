@@ -18,7 +18,17 @@ state {
   card "Angelic Destiny" as $static_aura { owner = A; controller = A; zone = A.hand; }
   card "Angelic Destiny" as $returning_aura { owner = A; controller = A; zone = A.hand; }
   card "Bilbo's Deadly Slice" as $destroy { owner = A; controller = A; zone = A.hand; }
-  mana A = { white: 4, colorless: 5, black: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

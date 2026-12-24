@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.damage_replacement.prevent_from_each_source";
+case = "Urza's Armor prevents 1 damage from each of two attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-prevent-from-each-source", "prevention", "combat"];
+covers = ["510.2", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e5fa232a-c8f2-4532-88bf-60d1223181b0" as $armor { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$first, $second] at B hold;
+  B block [];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

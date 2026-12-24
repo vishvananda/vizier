@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.10E.highway-robber";
+case = "Highway Robber makes the targeted opponent lose two life and its controller gain two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Highway Robber"];
+covers = ["603.6a", "119.3", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "5de0769e-5141-42d5-aaa6-549cfc154de8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

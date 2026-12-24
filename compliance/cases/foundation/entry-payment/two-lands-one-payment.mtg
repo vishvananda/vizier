@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entry_payment.two_lands_one_payment";
+case = "Two lands that enter together cannot both use the same life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-payment", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-payment-two-lands-one-payment"];
+covers = ["119.4", "118.3", "614.12a"];
+
+state {
+  player A { life = 3; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "376c9d3f-21d3-4251-bb6a-026fa9e1b0e1" as $claim { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $one;
+    card oracle "f413a83d-a40d-434c-b20a-4c707c0527fa" as $two;
+  }
+}
+
+actions {
+  A cast $claim;
+  A choose for $claim choice 0 = [$one, $two];
+  checkpoint;
+  A choose for $claim choice 0 = 2;
+}

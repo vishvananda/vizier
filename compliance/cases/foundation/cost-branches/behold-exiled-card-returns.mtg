@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cost_branches.behold_exiled_card_returns";
+case = "The exiled card returns as the champion leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "behold"];
+covers = ["607.2a", "603.6c", "701.4a"];
+
+state {
+  mana A = { green: 1, colorless: 3, black: 3 };
+  card oracle "9cb7f23f-322d-4a87-b6c6-15b9d446aef3" as $champion { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $champion choosing { sacrifice = $elf; };
+  A cast $murder choosing { target_group 1 = [$champion]; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEM.refreshing-rain-no-swamp";
+case = "Refreshing Rain is not free when only its caster controls a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Refreshing Rain"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c6f69168-71c2-41a2-ab95-cfd7baf0ba68" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mender ability printed 1;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

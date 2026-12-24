@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.neva-stalked-by-nightmares-artifact";
+case = "Neva cannot return an artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Neva, Stalked by Nightmares"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ba5895e1-f12b-43c7-b47c-376588d9d2d2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $art { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+}

@@ -131,6 +131,7 @@ pub(super) fn plan(
     else {
         return Ok(());
     };
+    super::entry_payment::refuse_unasked_request(&engine.pack, &engine.state, &request)?;
     if target.is_none() {
         request.entering_designations.push(DesignationState {
             id: DesignationOccurrenceId(engine.state.next_transaction.0),

@@ -30,6 +30,19 @@ pub(super) fn verify_inputs(
         for input in inputs {
             require_type(*input, ValueType::ObjectSet, registers)?;
         }
+    } else if kind == SelectorKind::PossibleBranchOptions {
+        if !(2..=usize::from(crate::MAXIMUM_POSSIBLE_BRANCHES)).contains(&inputs.len()) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ArityMismatch,
+                "expected a bounded list of possibility tests",
+            ));
+        }
+        for input in inputs {
+            require_type(*input, ValueType::Bool, registers)?;
+        }
+    } else if kind == SelectorKind::PlayerChoiceOptions && !inputs.is_empty() {
+        // "Choose another player" names the chooser, who is left out.
+        require_inputs(inputs, &[ValueType::Player], registers)?;
     } else if kind == SelectorKind::ObjectsInSetByCardNames {
         verify_card_names(inputs, registers)?;
     } else if kind == SelectorKind::ObjectsInSetByManaValue {
@@ -106,14 +119,24 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::Object, ValueType::Object],
             ValueType::ObjectSet,
         ),
-        SelectorKind::ObjectsEnchantableByObject => (&[ValueType::Object], ValueType::ObjectSet),
-        SelectorKind::ObjectsDealtDamage => (&[ValueType::DamageResult], ValueType::ObjectSet),
-        SelectorKind::DeathArrivalsOfCreaturesDamagedBySource => {
+        SelectorKind::ObjectsEnchantableByObject
+        | SelectorKind::ObjectsExiledWithObject
+        | SelectorKind::DeathArrivalsOfCreaturesDamagedBySource => {
             (&[ValueType::Object], ValueType::ObjectSet)
         }
+        SelectorKind::ObjectsDealtDamage => (&[ValueType::DamageResult], ValueType::ObjectSet),
+        SelectorKind::OwnersOfObjects => (&[ValueType::ObjectSet], ValueType::PlayerSet),
+        SelectorKind::ExcessDamageDealt => (
+            &[ValueType::DamageResult, ValueType::ObjectSet],
+            ValueType::Int,
+        ),
         SelectorKind::ObjectsInRegion => (&[ValueType::Region], ValueType::ObjectSet),
         SelectorKind::ObjectsInSetCanMoveToRegion => (
             &[ValueType::ObjectSet, ValueType::Region, ValueType::Player],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::ObjectSetUnion => (
+            &[ValueType::ObjectSet, ValueType::ObjectSet],
             ValueType::ObjectSet,
         ),
         SelectorKind::ObjectsInSetInRegion => (
@@ -121,7 +144,25 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             ValueType::ObjectSet,
         ),
         SelectorKind::PlayersInTurnOrder => (&[], ValueType::PlayerSet),
-        SelectorKind::ObjectsInGraveyardsOfPlayers => {
+        SelectorKind::TargetsByControllerInTurnOrder => {
+            (&[ValueType::TargetSet], ValueType::TargetSet)
+        }
+        SelectorKind::PlayersInTurnOrderFrom => (&[ValueType::Player], ValueType::PlayerSet),
+        SelectorKind::BranchOptions | SelectorKind::ColorSubsetOptions => {
+            (&[ValueType::Int], ValueType::DecisionOptionSet)
+        }
+        SelectorKind::PossibleBranchOptions
+        | SelectorKind::PlayerChoiceOptions
+        | SelectorKind::OpponentChoiceOptions
+        | SelectorKind::EnergyAmountOptions
+        | SelectorKind::LifeAmountOptions
+        | SelectorKind::CardNameOptions
+        | SelectorKind::ColorOptions
+        | SelectorKind::BasicLandTypeOptions
+        | SelectorKind::LandTypeOptions
+        | SelectorKind::CreatureTypeOptions
+        | SelectorKind::BooleanOptions => (&[], ValueType::DecisionOptionSet),
+        SelectorKind::ObjectsInGraveyardsOfPlayers | SelectorKind::ObjectsInHandsOfPlayers => {
             (&[ValueType::PlayerSet], ValueType::ObjectSet)
         }
         SelectorKind::TopLibraryCardsOfPlayers => (
@@ -132,12 +173,10 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::Target, ValueType::Target],
             ValueType::DecisionOptionSet,
         ),
-        SelectorKind::CardNameOptions
-        | SelectorKind::ColorOptions
-        | SelectorKind::BasicLandTypeOptions
-        | SelectorKind::LandTypeOptions
-        | SelectorKind::CreatureTypeOptions
-        | SelectorKind::BooleanOptions => (&[], ValueType::DecisionOptionSet),
+        SelectorKind::CounterKindsToRemove => (
+            &[ValueType::Target, ValueType::Int, ValueType::Int],
+            ValueType::DecisionOptionSet,
+        ),
         SelectorKind::TargetsDamagedBySource => (
             &[ValueType::Object, ValueType::Player],
             ValueType::TargetSet,
@@ -149,7 +188,9 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         SelectorKind::ObjectsInRegionByCardType
         | SelectorKind::ObjectsInRegionWithoutCardType
         | SelectorKind::ObjectsInRegionByBasicLandType
-        | SelectorKind::TopObjectsInRegion => {
+        | SelectorKind::TopObjectsInRegion
+        | SelectorKind::TopObjectsThroughManaValue
+        | SelectorKind::BottomObjectsInRegion => {
             (&[ValueType::Region, ValueType::Int], ValueType::ObjectSet)
         }
         SelectorKind::ObjectsInRegionByCardTypeWithoutColor => (
@@ -201,7 +242,10 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             &[ValueType::ObjectSet, ValueType::Object],
             ValueType::ObjectSet,
         ),
-        SelectorKind::ObjectsInSetWithoutTokens
+        SelectorKind::PresentObjects
+        | SelectorKind::ObjectsByControllerInTurnOrder
+        | SelectorKind::ObjectsInSetInGraveyards
+        | SelectorKind::ObjectsInSetWithoutTokens
         | SelectorKind::ObjectsInSetAttacking
         | SelectorKind::ObjectsInSetBlocking
         | SelectorKind::ObjectsInSetWithBasicLandType
@@ -216,5 +260,13 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         SelectorKind::RelatedObjectsOfObject => {
             (&[ValueType::Object, ValueType::Int], ValueType::ObjectSet)
         }
+        SelectorKind::TopObjectsOfSetInRegion => (
+            &[ValueType::ObjectSet, ValueType::Region, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
+        SelectorKind::TopObjectsThroughMatch => (
+            &[ValueType::Region, ValueType::ObjectSet, ValueType::Int],
+            ValueType::ObjectSet,
+        ),
     }
 }

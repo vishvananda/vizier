@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.chandra-flame-s-fury-ultimate";
+case = "The third ability deals ten damage to the target player and to each creature of that player only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Chandra, Flame's Fury"];
+covers = ["606.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "408966d2-08c0-4531-a3b4-e666840ee95c" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3beba02f-4d50-4a93-a13b-78d4595bfbfc" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $pw ability printed 3 targeting B;
+}

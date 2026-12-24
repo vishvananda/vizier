@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.UDS.powder-keg";
+case = "With two fuse counters the keg destroys each artifact and creature with mana value two and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Powder Keg"];
+covers = ["122.1", "602.2b", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "ca1144c2-49a3-49b4-9085-3094141769ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fuse": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "89b1eab9-4d24-4367-99f7-263349f69c3a" as $idol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MID.falkenrath-perforator";
+case = "The attacking Falkenrath Perforator deals one damage to the defending player and then combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Falkenrath Perforator"];
+covers = ["508.1m", "508.5", "120.3a" ];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e991808-fea4-46a8-9e87-7b5917f33ce8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

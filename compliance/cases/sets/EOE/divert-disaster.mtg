@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.EOE.divert-disaster";
+case = "Paying two saves the spell and gives the caster of Divert Disaster one Lander, and a declined payment counters without a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Divert Disaster"];
+covers = ["118.12", "701.6a", "111.10"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { green: 2, colorless: 6 };
+  card oracle "76fdbc2c-d2b1-466f-9230-06e187bcc9e6" as $card { owner = A; zone = hand; }
+  card oracle "76fdbc2c-d2b1-466f-9230-06e187bcc9e6" as $second { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $spell { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $late { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $late hold;
+  B pass priority;
+  A cast $second targeting $late hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

@@ -3,15 +3,19 @@ use super::command::faulted;
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::cardpack::EntryValueChoice;
-use crate::state::DesignationState;
+use crate::state::{CopyState, DesignationState, ObjectReference, TypedValue};
 use vizier_content_magic::FaceDefId;
 use vizier_core::{ObjectId, PlayerId};
 
+/// The questions of a land play, in order: the object that the land copies,
+/// then the questions of the abilities that it enters with. `chosen` holds the
+/// answers so far.
 pub(super) fn choices(
     engine: &MagicEngine,
     object: ObjectId,
     face: Option<FaceDefId>,
     player: PlayerId,
+    chosen: &[Option<TypedValue>],
 ) -> Option<Vec<EntryValueChoice>> {
     let definition = engine.card_definition(object)?;
     if let Some(face) = face {
@@ -29,7 +33,39 @@ pub(super) fn choices(
         .rules_query()
         .land_entry_abilities(object, player, face)
         .ok()?;
-    Some(engine.pack.entry_value_choices(&abilities))
+    if super::copy_entry::land_candidates(engine, object, player, &abilities)
+        .ok()?
+        .is_none()
+    {
+        return Some(engine.pack.entry_value_choices(&abilities));
+    }
+    let mut choices = vec![EntryValueChoice::CopySource];
+    let copy = chosen_copy(engine, object, face, player, chosen).ok()?;
+    choices.extend(match &copy {
+        Some(copy) => engine.pack.entry_value_choices(&copy.copiable.abilities),
+        None => engine.pack.entry_value_choices(&abilities),
+    });
+    Some(choices)
+}
+
+/// The copy that the first answer chose.
+pub(super) fn chosen_copy(
+    engine: &MagicEngine,
+    object: ObjectId,
+    face: Option<FaceDefId>,
+    player: PlayerId,
+    chosen: &[Option<TypedValue>],
+) -> Result<Option<CopyState>, EngineFault> {
+    let Some(Some(TypedValue::Object(ObjectReference::Live(source)))) = chosen.first() else {
+        return Ok(None);
+    };
+    let abilities = engine
+        .rules_query()
+        .land_entry_abilities(object, player, face)?;
+    if super::copy_entry::land_candidates(engine, object, player, &abilities)?.is_none() {
+        return Ok(None);
+    }
+    super::copy_entry::land_copy(engine, object, player, &abilities, *source).map(Some)
 }
 
 pub(super) fn valid(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
@@ -46,7 +82,7 @@ pub(super) fn valid(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
         cursor.meta.player == player
             && engine.priority_holder() == Some(player)
             && engine.sorcery_timing(player)
-            && engine.can_play_card_from_hand_or_exile(object, player)
+            && super::exile_play_permission::land_origin_allowed(engine, player, object)
     };
     matches!(cursor.stage, InFlightStage::EntryValues(_))
         && authorized
@@ -54,9 +90,10 @@ pub(super) fn valid(engine: &MagicEngine, cursor: &InFlightAction) -> bool {
             engine.original_expansion_action_allowed(definition) == Ok(true)
         })
         && engine.land_play_allowed(player)
+        && !engine.described_land_prohibited(player, object, cursor.cast_face)
         && engine.players_can_play_lands() == Ok(true)
         && engine.lands_can_enter_battlefield() == Ok(true)
-        && choices(engine, object, cursor.cast_face, player).is_some()
+        && choices(engine, object, cursor.cast_face, player, &[]).is_some()
 }
 
 pub(super) fn start(
@@ -65,7 +102,7 @@ pub(super) fn start(
     object: ObjectId,
     face: Option<FaceDefId>,
 ) -> MagicOutcome {
-    let Some(choices) = choices(engine, object, face, meta.player) else {
+    let Some(choices) = choices(engine, object, face, meta.player, &[]) else {
         return faulted(EngineFault::AbilityDefinition);
     };
     let cursor =
@@ -83,8 +120,9 @@ pub(super) fn commit(
     object: ObjectId,
     face: Option<FaceDefId>,
     designations: Vec<DesignationState>,
+    copy: Option<&CopyState>,
 ) -> MagicOutcome {
-    engine.commit_land_entry(meta, object, face, designations)
+    engine.commit_land_entry(meta, object, face, designations, copy)
 }
 
 pub(super) fn validate_cursor(

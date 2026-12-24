@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.sacrifice_count.each_player_two";
+case = "Barter in Blood: the second player chooses after the first and all sacrifices are one event";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "sacrifice-count", "boundary:recipient-root-order", "persistence:sacrifice-count-each-player-two"];
+covers = ["101.4", "101.4b", "603.10a", "608.2d", "701.21a", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "9167998d-5cac-47d7-99f2-f38122f7b8e7" as $subject { owner = A; zone = hand; }
+  card oracle "11ad664e-36d3-4d5b-8a87-59ea715877e0" as $a_vampire { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_spared { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_spared { owner = B; controller = B; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $b_myr { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b_ring { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = [$a_vampire, $a_bears];
+  checkpoint;
+  B choose for $subject choice 0 = [$b_myr, $b_bears];
+  A pass priority; B pass priority;
+}

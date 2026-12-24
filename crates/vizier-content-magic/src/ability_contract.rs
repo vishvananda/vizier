@@ -1,9 +1,10 @@
 //! Shared metadata preconditions for exact typed behavior decoders.
 
 use crate::AbilityDefinition;
+use vizier_rules::{CaptureKind, Operation, Program, Register, ValueType};
 
 impl AbilityDefinition {
-    /// The trigger supplies the defender for its battlefield creature targets.
+    /// The trigger supplies the defender for its battlefield targets.
     #[must_use]
     pub fn source_attack_defender_target_trigger(&self) -> Option<&crate::TriggerDefinition> {
         self.trigger.as_deref().filter(|trigger| {
@@ -14,7 +15,11 @@ impl AbilityDefinition {
                         | crate::TriggerEventKind::AttackerUnblocked
                 )
                 && self.targets.iter().any(|target| {
-                    target.predicate == crate::TargetPredicate::DefendingPlayerCreature
+                    matches!(
+                        target.predicate,
+                        crate::TargetPredicate::DefendingPlayerCreature
+                            | crate::TargetPredicate::DefendingPlayerPermanentTypes(_)
+                    )
                 })
         })
     }
@@ -27,6 +32,14 @@ pub(crate) fn unstaged_metadata(ability: &AbilityDefinition) -> bool {
 }
 
 pub(crate) fn unstaged_metadata_except_activation(ability: &AbilityDefinition) -> bool {
+    unstaged_metadata_with_payment(ability, false)
+}
+
+pub(crate) fn unstaged_metadata_except_payment(ability: &AbilityDefinition) -> bool {
+    ability.activation.is_none() && unstaged_metadata_with_payment(ability, true)
+}
+
+fn unstaged_metadata_with_payment(ability: &AbilityDefinition, allow_payment: bool) -> bool {
     matches!(ability, AbilityDefinition {
         id: _, owner: _, ordinal: _, mechanic: _, kind: _,
         active_zones: _,
@@ -37,7 +50,8 @@ pub(crate) fn unstaged_metadata_except_activation(ability: &AbilityDefinition) -
         variable_mana_life_gain_bound: None,
         variable_maximum: None,
         trigger: _,
-        resolution_payment: None,
+        trigger_rule: None,
+        resolution_payment,
         resolution_sacrifice: None,
         resolution_object_choice: None,
         resolution_number_choice: None,
@@ -52,10 +66,41 @@ pub(crate) fn unstaged_metadata_except_activation(ability: &AbilityDefinition) -
         emblem_definition,
         named_conjure_definition,
         programs: _,
-    } if additional_costs.is_empty()
+        display: _,
+    } if (allow_payment || resolution_payment.is_none())
+        && additional_costs.is_empty()
         && resolution_objects.is_empty()
         && resolution_mana_spend_restrictions.is_empty()
         && token_definitions.is_empty()
         && emblem_definition.is_none()
         && named_conjure_definition.is_none())
 }
+
+/// Identify the player parameter bound to the ability's controller at
+/// creation. Any additional player parameter still reads the event actor.
+#[must_use]
+pub fn trigger_controller_parameter(program: &Program) -> Option<Register> {
+    program.captures.iter().find_map(|capture| {
+        if capture.kind != CaptureKind::ControllerAtCreation
+            || capture.value_type != ValueType::Player
+        {
+            return None;
+        }
+        program
+            .operations
+            .iter()
+            .find_map(|operation| match operation {
+                Operation::Capture { capture_tag, value }
+                    if *capture_tag == capture.tag
+                        && value.value_type == ValueType::Player
+                        && program.parameters.contains(value) =>
+                {
+                    Some(*value)
+                }
+                _ => None,
+            })
+    })
+}
+
+#[path = "marked_land_contract.rs"]
+pub(crate) mod marked_land;

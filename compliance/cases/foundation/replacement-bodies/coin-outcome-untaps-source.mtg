@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.replacement_bodies.coin_outcome_untaps_source";
+case = "Goblin Archaeologist is sacrificed on a lost flip and destroys and untaps on a won flip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement-bodies", "persistence:replacement-bodies-coin-outcome-untaps-source"];
+covers = ["608.2c", "701.8a", "701.21a", "701.26b", "705.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7d61dd63-7c39-4d43-ba8e-a4e1b98c2192" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d61dd63-7c39-4d43-ba8e-a4e1b98c2192" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $kept { owner = B; controller = B; zone = battlefield; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $destroyed { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $first ability printed 1 targeting $kept;
+  checkpoint;
+  A activate $second ability printed 1 targeting $destroyed;
+}

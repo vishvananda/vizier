@@ -37,20 +37,26 @@ fn pack() -> CardPack {
                 let AbilityAst::ActivatedEffects { effects, .. } = &mut ast else {
                     panic!("scheduled activation seed");
                 };
-                let Some(EffectSpec::ScheduleEffect {
-                boundary,
-                unless_paid: None,
-                effect: vizier_content_magic::ScheduledPayload::CapturedObject {
-                    subject: vizier_content_magic::EffectRecipient::Source,
-                    action: vizier_content_magic::ScheduledObjectAction::Destroy { condition: None },
-                },
-            }) = effects.last_mut() else {
-                    panic!("delayed destruction seed");
-                };
-                *boundary = ScheduleBoundaryKind {
-                    step,
-                    player: (scope == "your").then_some(DurationPlayer::EffectController),
-                };
+                // Build the structured companion explicitly. The Oracle seed
+                // provides the activation cost and any-target declaration.
+                *effects = vec![
+                    EffectSpec::Primitive(vizier_content_magic::EffectPrimitive::DealDamage {
+                        kind: (),
+                        amount: vizier_content_magic::NumberExpr::Constant(1),
+                        recipient: vizier_content_magic::EffectRecipient::Target,
+                    }),
+                    EffectSpec::ScheduleEffect {
+                        boundary: ScheduleBoundaryKind {
+                            step,
+                            player: (scope == "your").then_some(DurationPlayer::EffectController),
+                        },
+                        unless_paid: None,
+                        effect: vizier_content_magic::ScheduledPayload::CapturedObject {
+                            subject: vizier_content_magic::EffectRecipient::Source,
+                            action: vizier_content_magic::ScheduledObjectAction::Destroy { condition: None },
+                        },
+                    },
+                ];
                 cards.push(CardCompilerInput::Structured {
                     source,
                     abilities: vec![StructuredAbility { face_index: 0, ordinal: 0, ast }],

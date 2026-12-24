@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.TMT.null-group-biological-assets";
+case = "Null Group strikes first only on its controller's turn and draws only for the discard that is taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Null Group Biological Assets"];
+covers = ["702.7b", "611.3a", "603.2", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49598fd5-2aad-4974-b499-38b60fc371b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49598fd5-2aad-4974-b499-38b60fc371b6" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49598fd5-2aad-4974-b499-38b60fc371b6" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h1 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; }
+}
+
+actions {
+  A attack [$card, $two] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $two choice 0 = true;
+  A choose for $two choice 0 = $h1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  B block [$bear -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bear2] at A hold;
+  B pass priority; A pass priority;
+  A block [$three -> $bear2];
+}

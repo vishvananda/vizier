@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.dark-hatchling";
+case = "Dark Hatchling destroys a nonblack creature although its controller made a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Dark Hatchling"];
+covers = ["603.6a", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "36633b43-855b-4620-8afb-70c39fc07280" as $card { owner = A; zone = hand; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $boa;
+  A pass priority;
+  B activate $boa ability printed 2;
+  A pass priority;
+  B pass priority;
+}

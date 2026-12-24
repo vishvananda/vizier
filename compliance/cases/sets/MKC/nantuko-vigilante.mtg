@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MKC.nantuko-vigilante";
+case = "One Nantuko Vigilante turned face up destroys an artifact and a second one destroys an enchantment.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Nantuko Vigilante"];
+covers = ["702.37e", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "28ea78dc-7ad6-4006-aaf8-4b25057ec019" as $card { owner = A; zone = hand; }
+  card oracle "28ea78dc-7ad6-4006-aaf8-4b25057ec019" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $bauble;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+}

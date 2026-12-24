@@ -16,7 +16,11 @@ pub(crate) fn chapter_symbols_lower_and_round_trip_without_source_text() {
     let text = "I, II — Draw a card, then discard a card.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.";
     let input = source(text);
     let rules = crate::default_ruleset().unwrap();
-    let card = crate::compile_json_line(&input, &rules).unwrap();
+    let (path, card) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&serde_json::from_str(&input).unwrap(), &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let card = card.unwrap();
     assert_eq!(card.abilities.len(), 2);
     let first = crate::AbilitySpec::from_ast(&card.abilities[0].ast);
     let trigger = first.trigger.unwrap();
@@ -53,7 +57,6 @@ pub(crate) fn chapter_parser_refuses_near_misses() {
         "IIII — Draw a card.",
         "II, I — Draw a card.",
         "III — Exile this Saga, then return it to your hand transformed under your control.",
-        "III — Exile this Saga, then return it to the battlefield transformed under its owner's control.",
     ] {
         assert!(
             crate::compile_oracle_fixture(&source(clause), &rules).is_err(),

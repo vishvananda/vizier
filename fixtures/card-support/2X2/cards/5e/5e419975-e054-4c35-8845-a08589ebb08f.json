@@ -5,8 +5,15 @@
   "collector_numbers": [
     "133"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.2X2.ambuscade",
+    "set.2X2.ambuscade-own",
+    "set.2X2.ambuscade-theirs"
+  ]
 }

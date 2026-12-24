@@ -91,7 +91,7 @@ pub(super) fn key(
     for source in &selection.sources {
         let object = context.object(source.source).ok()?;
         bindings.ability(&mut hash, object, source.ordinal)?;
-        hash.tag(source.mana.map_or(0, |kind| kind as u8 + 1));
+        crate::game::in_flight::hash_optional_mana_pick(&mut hash, source.mana);
         requirements(
             &mut hash,
             &root
@@ -177,6 +177,11 @@ pub(super) fn key(
     hash.u64(selection.sacrifices.len() as u64);
     for source in &selection.sacrifices {
         bindings.object(&mut hash, context.object(*source).ok()?)?;
+    }
+    hash.u64(selection.counters.len() as u64);
+    for pick in &selection.counters {
+        bindings.object(&mut hash, context.object(pick.object).ok()?)?;
+        hash.u32(pick.kind.0);
     }
     let after = settled.engine().player(root.payer())?;
     hash.i64(payer.life.get());

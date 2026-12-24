@@ -1,0 +1,11 @@
+legal;
+$card.power = 7;
+$card.toughness = 6;
+B.life = 15;
+A.life = 16;
+$drake.zone = B.graveyard;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Blood"];
+$created_token_2.controller = B;
+$created_token_2.subtypes = ["Blood"];
+battlefield.objects = [$card, $lure, $bear, $created_token_1, $created_token_2];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMP.mongrel-pack";
+case = "A Pack killed before combat gives nothing, and a Pack that dies in combat gives exactly four green Dog tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Mongrel Pack"];
+covers = ["603.6c", "506.1", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e1208d39-86e7-4eae-8dd6-b5bfb29def84" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e1208d39-86e7-4eae-8dd6-b5bfb29def84" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $second;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $card];
+}

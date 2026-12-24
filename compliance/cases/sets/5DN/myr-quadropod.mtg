@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.5DN.myr-quadropod";
+case = "Myr Quadropod switches to 4/1 and attacks for four while another Quadropod stays 1/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Myr Quadropod"];
+covers = ["602.2b", "613.4d", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "f53732d3-d317-4042-a0ad-1a99c7ffc94f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f53732d3-d317-4042-a0ad-1a99c7ffc94f" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B;
+}

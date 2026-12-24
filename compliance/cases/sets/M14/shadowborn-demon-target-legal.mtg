@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M14.shadowborn-demon-target-legal";
+case = "The enters ability may target a non-Demon creature and destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Shadowborn Demon"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7dacc5aa-ea4d-414e-8324-6a7d24bb7671" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+}

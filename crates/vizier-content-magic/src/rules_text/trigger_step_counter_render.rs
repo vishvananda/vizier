@@ -41,6 +41,8 @@ pub(super) fn render(
             TriggerStep::DeclareBlockers
             | TriggerStep::EndOfCombat
             | TriggerStep::SecondMainPhase
+            | TriggerStep::PostcombatMainPhase
+            | TriggerStep::MainPhase
             | TriggerStep::Cleanup,
         )
         | None => return Ok(None),

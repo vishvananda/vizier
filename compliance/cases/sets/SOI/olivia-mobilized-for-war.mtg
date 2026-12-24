@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOI.olivia-mobilized-for-war";
+case = "Olivia does not see itself enter, gives a counter, haste and Vampire after a discard, and nothing after a declined discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Olivia, Mobilized for War"];
+covers = ["603.6a", "608.2d", "122.1a", "702.10b", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1f8d387e-e4bb-4e76-a173-f46f7b107b95" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grizzly { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $fodder { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $grizzly;
+  A choose for $card choice 0 = $fodder;
+  A cast $second;
+  A choose for $card choice 0 = [];
+  A attack [$grizzly] at B;
+}

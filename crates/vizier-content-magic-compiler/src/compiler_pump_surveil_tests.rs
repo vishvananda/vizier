@@ -15,7 +15,10 @@ pub(crate) fn targeted_pump_then_surveil_is_one_ordered_rendered_spell() {
 
     assert_eq!(compiled.abilities.len(), 1);
     let ability = &compiled.abilities[0];
-    assert_eq!(ability.mechanic_id, "modify.power_toughness_eot");
+    assert_eq!(
+        ability.mechanic_id,
+        crate::catalog_builder::display::NODE_SPELL
+    );
     let pump = ability
         .program
         .operations

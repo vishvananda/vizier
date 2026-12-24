@@ -1,8 +1,10 @@
+#[cfg(test)]
 use crate::{
     AbilityAst, AbilityZone, EffectPrimitive, EffectSpec, SourceTapCondition,
     TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject, ZoneMoveDestination,
 };
 
+#[cfg(test)]
 pub(crate) fn return_from_graveyard_or_exile(
     object: u16,
 ) -> (AbilityAst, &'static str, &'static str) {

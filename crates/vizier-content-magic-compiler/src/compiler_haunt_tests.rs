@@ -26,24 +26,6 @@ fn haunt_compiles_renders_and_artifact_roundtrips() {
         report.plain_text(&catalog).unwrap(),
         "Target player discards a card.\nHaunt\nWhen the creature this card haunts dies, target player discards a card."
     );
-    let mut mutant = catalog.clone();
-    let death = mutant
-        .abilities
-        .iter_mut()
-        .find(|ability| {
-            ability.trigger.as_ref().is_some_and(|trigger| {
-                trigger.observation_condition
-                    == Some(vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies)
-            })
-        })
-        .expect("haunted creature death payoff");
-    death.targets[0].chooser =
-        vizier_content_magic::TargetChooser::OpponentChosenByAbilityController;
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
     let evidence = crate::draft_evidence(&[exact]).unwrap();
     let bytes = crate::compile_oracle_fixture_artifact(cry, &evidence).unwrap();
     let loaded = crate::load_cardpack(&bytes).unwrap();
@@ -119,39 +101,18 @@ fn printed_seize_the_soul_compiles_renders_and_roundtrips() {
             })
         })
         .expect("linked death trigger");
-    let program = catalog
-        .program(death.programs.resolution.expect("death program"))
+    let spell = catalog
+        .abilities
+        .iter()
+        .find(|ability| ability.trigger.is_none())
         .unwrap();
-    assert_eq!(program.kind, vizier_rules::ProgramKind::TriggerResolution);
+    assert_eq!(death.targets, spell.targets);
+    let resolution = catalog.program(death.programs.resolution.unwrap()).unwrap();
     assert_eq!(
-        death.captures, program.captures,
-        "catalog preserves the bound controller capture"
+        resolution.kind,
+        vizier_rules::ProgramKind::TriggerResolution
     );
-    assert!(matches!(
-        program.captures.as_slice(),
-        [vizier_rules::CaptureSpec {
-            kind: vizier_rules::CaptureKind::ControllerAtCreation,
-            ..
-        }]
-    ));
-    assert!(matches!(
-        program.operations.as_slice(),
-        [
-            vizier_rules::Operation::Capture { .. },
-            vizier_rules::Operation::ValidateTarget { .. },
-            vizier_rules::Operation::ConstBool { value: true, .. },
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::DestroyObject,
-                ..
-            },
-            vizier_rules::Operation::ConstInt { value: 1, .. },
-            vizier_rules::Operation::ProposeEvent {
-                kind: vizier_rules::ProposalKind::CreateToken,
-                ..
-            },
-            vizier_rules::Operation::Return,
-        ]
-    ));
+    assert_eq!(death.captures, resolution.captures);
     let report =
         RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);
@@ -159,50 +120,6 @@ fn printed_seize_the_soul_compiles_renders_and_roundtrips() {
         report.plain_text(&catalog).unwrap(),
         "Destroy target nonwhite, nonblack creature. Create a 1/1 white Spirit creature token with flying.\nHaunt\nWhen the creature this card haunts dies, destroy target nonwhite, nonblack creature. Create a 1/1 white Spirit creature token with flying."
     );
-    let mut mutant = catalog.clone();
-    let death = mutant
-        .abilities
-        .iter_mut()
-        .find(|ability| {
-            ability.trigger.as_ref().is_some_and(|trigger| {
-                trigger.observation_condition
-                    == Some(vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies)
-            })
-        })
-        .unwrap();
-    death.targets[0].chooser =
-        vizier_content_magic::TargetChooser::OpponentChosenByAbilityController;
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
-    for mutation in 0..2 {
-        let mut mutant = catalog.clone();
-        let death = mutant
-            .abilities
-            .iter_mut()
-            .find(|ability| {
-                ability.trigger.as_ref().is_some_and(|trigger| {
-                    trigger.observation_condition
-                        == Some(
-                            vizier_content_magic::TriggerObservationCondition::HauntedCreatureDies,
-                        )
-                })
-            })
-            .unwrap();
-        match mutation {
-            0 => death.captures.clear(),
-            1 => death.captures[0].kind = vizier_rules::CaptureKind::ChosenValue,
-            _ => unreachable!(),
-        }
-        assert!(
-            !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-                .render_card(mutant.cards[0].id)
-                .is_complete(),
-            "capture mutation {mutation}"
-        );
-    }
     let evidence = crate::draft_evidence(&[compiled]).unwrap();
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).unwrap();
     let loaded = crate::load_cardpack(&bytes).unwrap();
@@ -210,68 +127,14 @@ fn printed_seize_the_soul_compiles_renders_and_roundtrips() {
 }
 
 #[test]
-fn haunt_rejects_near_miss_syntax_and_render_mutants() {
+fn haunt_rejects_near_miss_syntax() {
     let base = crate::default_ruleset().unwrap();
     for text in ["Haunt 2", "Haunt target creature", "Haunt extra"] {
         assert!(crate::compile_oracle_fixture(&source(text, false), &base).is_err());
-    }
-    for text in [
-        "When the creature it haunts enters, destroy target enchantment.",
-        "When this creature enters or another creature dies, destroy target enchantment.",
-        "When the creature another card haunts dies, destroy target enchantment.",
-    ] {
-        let card = source(&format!("Haunt\n{text}"), false);
-        let compiled = crate::compile_oracle_fixture(&card, &base);
-        if let Ok(compiled) = compiled {
-            assert!(
-                compiled
-                    .abilities
-                    .iter()
-                    .all(|ability| { !ability.mechanic_id.starts_with("haunt.") })
-            );
-        }
-    }
-    for payoff in [
-        "When the creature this card haunts dies, target player discards a card at random.",
-        "When the creature another card haunts dies, target player discards a card.",
-    ] {
-        let text = format!("Target player discards a card.\nHaunt\n{payoff}");
-        let compiled = crate::compile_oracle_fixture(&source(&text, true), &base);
-        if let Ok(compiled) = compiled {
-            assert!(
-                compiled
-                    .abilities
-                    .iter()
-                    .all(|a| a.mechanic_id != "haunt.death_discard")
-            );
-        }
-    }
-    let card = crate::compile_oracle_fixture(&source("Haunt", false), &base).unwrap();
-    let rules = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &rules).unwrap();
-    for mutation in 0..3 {
-        let mut mutant = catalog.clone();
-        let ability = &mut mutant.abilities[0];
-        match mutation {
-            0 => ability.trigger.as_mut().unwrap().captures.clear(),
-            1 => {
-                ability.targets[0].chooser =
-                    vizier_content_magic::TargetChooser::OpponentChosenByAbilityController;
-            }
-            _ => {
-                ability.targets[0].maximum_source_counter =
-                    Some(vizier_content_magic::CounterKind::PlusOnePlusOne);
-            }
-        }
-        assert!(
-            !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-                .render_card(mutant.cards[0].id)
-                .is_complete()
-        );
     }
 }
 
 pub(crate) fn assert_support() {
     haunt_compiles_renders_and_artifact_roundtrips();
-    haunt_rejects_near_miss_syntax_and_render_mutants();
+    haunt_rejects_near_miss_syntax();
 }

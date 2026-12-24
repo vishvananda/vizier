@@ -116,7 +116,7 @@ fn simultaneous_zone_moves_verify_an_explicit_bounded_batch() {
     let Operation::ProposeEvent { kind, .. } = &mut operations[0] else {
         unreachable!("zone-move proposal")
     };
-    *kind = ProposalKind::LifeChange;
+    *kind = ProposalKind::Draw;
     assert_eq!(
         verify(&program, &NativeRegistry::default())
             .expect_err("non-batch proposal cannot enter a simultaneous block")

@@ -92,6 +92,7 @@ pub(super) fn decode_program_bindings(
         resolution: decode_option_id(decoder)?,
         replacement: decode_option_id(decoder)?,
         continuous: decode_ids(decoder)?,
+        event_body: None,
     })
 }
 pub(super) fn encode_mana_symbol(
@@ -183,6 +184,7 @@ pub(super) fn encode_trigger(
         crate::TriggerActivationKindFilter::Any => 1,
         crate::TriggerActivationKindFilter::Mana => 2,
         crate::TriggerActivationKindFilter::NonMana => 3,
+        crate::TriggerActivationKindFilter::Loyalty => 4,
     });
     encode_option_id(encoder, trigger.condition_program)?;
     encoder.option(
@@ -206,6 +208,11 @@ pub(super) fn encode_trigger(
     encoder.u8(trigger_subject::tag(trigger.subject));
     if let crate::TriggerSubject::ControlledCreatureSubtypeCombatDamage(subtype) = trigger.subject {
         encode_id(encoder, subtype);
+    }
+    if let crate::TriggerSubject::MatchingDamage(watch) = trigger.subject
+        && watch.fixed_tag().is_none()
+    {
+        encoder.u16(watch.code());
     }
     encode_vec(encoder, &trigger.captures, |encoder, capture| {
         trigger_capture::encode(encoder, capture);
@@ -282,6 +289,7 @@ pub(super) fn decode_trigger(
             1 => crate::TriggerActivationKindFilter::Any,
             2 => crate::TriggerActivationKindFilter::Mana,
             3 => crate::TriggerActivationKindFilter::NonMana,
+            4 => crate::TriggerActivationKindFilter::Loyalty,
             tag => return Err(unknown("trigger activation kind filter", tag)),
         },
         condition_program: decode_option_id(decoder)?,
@@ -295,6 +303,7 @@ pub(super) fn decode_trigger(
             4 => crate::ZoneChangeReasonFilter::Discard,
             5 => crate::ZoneChangeReasonFilter::DiesOrExiled,
             6 => crate::ZoneChangeReasonFilter::ExploitedBySource,
+            7 => crate::ZoneChangeReasonFilter::Cycling,
             tag => return Err(unknown("zone-change reason filter", tag)),
         },
         object_filter: decoder.option(decode_target_predicate)?,
@@ -304,6 +313,10 @@ pub(super) fn decode_trigger(
             let tag = decoder.u8()?;
             if tag == 33 {
                 crate::TriggerSubject::ControlledCreatureSubtypeCombatDamage(decode_id(decoder)?)
+            } else if tag == crate::DamageWatch::CODED_TAG {
+                crate::DamageWatch::from_code(decoder.u16()?)
+                    .map(crate::TriggerSubject::MatchingDamage)
+                    .ok_or(ArtifactError::InvalidReference)?
             } else {
                 trigger_subject::from_tag(tag).ok_or_else(|| unknown("trigger subject", tag))?
             }
@@ -422,17 +435,116 @@ pub(super) fn encode_target_predicate(
     encode_standard_target_predicate(encoder, predicate)
 }
 
+/// The values that the predicate of a target reads, by position.
+fn encode_target_inputs(
+    encoder: &mut Encoder,
+    inputs: &[crate::TargetPredicateInput],
+) -> Result<(), ArtifactError> {
+    encoder.len(inputs.len())?;
+    for input in inputs {
+        match input {
+            crate::TargetPredicateInput::Source => encoder.u8(3),
+            crate::TargetPredicateInput::Controller => encoder.u8(1),
+            crate::TargetPredicateInput::Subtype(subtype) => {
+                encoder.u8(2);
+                encode_id(encoder, *subtype);
+            }
+            crate::TargetPredicateInput::ChosenX => encoder.u8(4),
+            crate::TargetPredicateInput::EventPlayer => encoder.u8(6),
+            crate::TargetPredicateInput::EventAmount => encoder.u8(7),
+            crate::TargetPredicateInput::SourceSuccessor => encoder.u8(8),
+            crate::TargetPredicateInput::DefendingPlayer => encoder.u8(9),
+            crate::TargetPredicateInput::ActivePlayer => encoder.u8(10),
+            crate::TargetPredicateInput::EventObject(number) => {
+                encoder.u8(11);
+                encoder.u8(number.tag());
+            }
+            crate::TargetPredicateInput::Counted { program, register } => {
+                encoder.u8(5);
+                encode_id(encoder, *program);
+                encoder.u32(u32::from(*register));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn decode_target_inputs(
+    decoder: &mut Decoder<'_>,
+) -> Result<Vec<crate::TargetPredicateInput>, ArtifactError> {
+    decoder.vec(|decoder| match decoder.u8()? {
+        1 => Ok(crate::TargetPredicateInput::Controller),
+        3 => Ok(crate::TargetPredicateInput::Source),
+        2 => Ok(crate::TargetPredicateInput::Subtype(decode_id(decoder)?)),
+        4 => Ok(crate::TargetPredicateInput::ChosenX),
+        6 => Ok(crate::TargetPredicateInput::EventPlayer),
+        7 => Ok(crate::TargetPredicateInput::EventAmount),
+        8 => Ok(crate::TargetPredicateInput::SourceSuccessor),
+        9 => Ok(crate::TargetPredicateInput::DefendingPlayer),
+        10 => Ok(crate::TargetPredicateInput::ActivePlayer),
+        11 => vizier_rules::ObjectNumber::from_tag(decoder.u8()?)
+            .map(crate::TargetPredicateInput::EventObject)
+            .ok_or(ArtifactError::InvalidReference),
+        5 => Ok(crate::TargetPredicateInput::Counted {
+            program: decode_id(decoder)?,
+            register: u16::try_from(decoder.u32()?).map_err(|_| ArtifactError::InvalidReference)?,
+        }),
+        tag => Err(unknown("target_predicate_input", tag)),
+    })
+}
+
 fn encode_standard_target_predicate(
     encoder: &mut Encoder,
     predicate: &super::TargetPredicate,
 ) -> Result<(), ArtifactError> {
     match predicate {
-        super::TargetPredicate::SameController(inner) => {
-            if matches!(inner.as_ref(), super::TargetPredicate::SameController(_)) {
+        super::TargetPredicate::UpToCount { count, inner } => {
+            if !matches!(
+                count,
+                crate::TargetPredicateInput::ChosenX
+                    | crate::TargetPredicateInput::Counted { .. }
+                    | crate::TargetPredicateInput::EventAmount
+            ) || matches!(inner.as_ref(), super::TargetPredicate::UpToCount { .. })
+            {
                 return Err(ArtifactError::InvalidReference);
             }
-            encoder.u8(89);
+            encoder.u8(104);
+            encode_target_inputs(encoder, std::slice::from_ref(count))?;
             encode_target_predicate(encoder, inner)?;
+        }
+        super::TargetPredicate::Related { relation, inner } => {
+            if matches!(inner.as_ref(), super::TargetPredicate::UpToCount { .. }) {
+                return Err(ArtifactError::InvalidReference);
+            }
+            encoder.u8(105);
+            encode_target_relation(encoder, relation)?;
+            encode_target_predicate(encoder, inner)?;
+        }
+        super::TargetPredicate::SameController(inner)
+        | super::TargetPredicate::SameOwner(inner) => {
+            // The count of a group wraps its relations.
+            if matches!(inner.as_ref(), super::TargetPredicate::UpToCount { .. }) {
+                return Err(ArtifactError::InvalidReference);
+            }
+            encoder.u8(
+                if matches!(predicate, super::TargetPredicate::SameOwner(_)) {
+                    103
+                } else {
+                    89
+                },
+            );
+            encode_target_predicate(encoder, inner)?;
+        }
+        super::TargetPredicate::ObjectMatching { domain, predicate, inputs } => {
+            encoder.u8(domain.predicate_tag());
+            vizier_content_codec::encode_predicate(encoder, predicate)?;
+            encode_target_inputs(encoder, inputs)?;
+        }
+        super::TargetPredicate::SpellOrPermanentMatching { spell, permanent, inputs } => {
+            encoder.u8(98);
+            vizier_content_codec::encode_predicate(encoder, spell)?;
+            vizier_content_codec::encode_predicate(encoder, permanent)?;
+            encode_target_inputs(encoder, inputs)?;
         }
         super::TargetPredicate::CapturedCombatDamageGraveyardSpell => encoder.u8(78),
         super::TargetPredicate::CapturedDamageRecipientCreature => encoder.u8(86),
@@ -441,6 +553,10 @@ fn encode_standard_target_predicate(
         super::TargetPredicate::CreatureOrPlaneswalker => encoder.u8(70),
         super::TargetPredicate::PlayerOrPlaneswalker => encoder.u8(54),
         super::TargetPredicate::PlayerAttackedThisTurn => encoder.u8(57),
+        super::TargetPredicate::PlayerHolding { program } => {
+            encoder.u8(109);
+            encode_id(encoder, *program);
+        }
         super::TargetPredicate::OpponentPlayer => encoder.u8(20),
         super::TargetPredicate::OpponentPlayerOrPlaneswalker => encoder.u8(38),
         super::TargetPredicate::Spell => encoder.u8(4),
@@ -456,7 +572,7 @@ fn encode_standard_target_predicate(
         super::TargetPredicate::Historic => encoder.u8(87),
         super::TargetPredicate::PermanentTypes(card_types) => target_union::encode_permanent_types(encoder, card_types)?,
         super::TargetPredicate::SnowLand => encoder.u8(65),
-        super::TargetPredicate::ActivatedAbilityFromSourceTypes(_) | super::TargetPredicate::ActivatedOrTriggeredAbility => unreachable!("stack target encoded above"),
+        super::TargetPredicate::ActivatedAbilityFromSourceTypes(_) | super::TargetPredicate::ActivatedOrTriggeredAbility | super::TargetPredicate::StackObject(_) => unreachable!("stack target encoded above"),
         super::TargetPredicate::OpponentPermanentTypes(_) | super::TargetPredicate::GiftConditionalSpellTypes(_) => unreachable!("gift target encoded above"),
         super::TargetPredicate::SpellSubtypes(subtypes) => {
             encoder.u8(82);
@@ -622,6 +738,7 @@ fn encode_standard_target_predicate(
             encoder.u16(*player_target_group);
         }
         super::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue => encoder.u8(79),
+        super::TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => encoder.u8(108),
         super::TargetPredicate::CreatureWithAttachedAura => encoder.u8(84),
         predicate @ (super::TargetPredicate::ZoneCards { .. }
         | super::TargetPredicate::SourceControllerZoneCreatureCardsWithAnySubtype { .. }
@@ -738,13 +855,132 @@ pub(super) fn decode_target_predicate(
     decoder: &mut Decoder<'_>,
 ) -> Result<super::TargetPredicate, ArtifactError> {
     let tag = decoder.u8()?;
-    if tag == 89 {
-        let leaf = decoder.u8()?;
-        return Ok(super::TargetPredicate::SameController(Box::new(
-            decode_target_predicate_leaf(decoder, leaf)?,
-        )));
+    if tag == 104 {
+        let [count] = <[_; 1]>::try_from(decode_target_inputs(decoder)?)
+            .map_err(|_| ArtifactError::InvalidReference)?;
+        if !matches!(
+            count,
+            crate::TargetPredicateInput::ChosenX
+                | crate::TargetPredicateInput::Counted { .. }
+                | crate::TargetPredicateInput::EventAmount
+        ) {
+            return Err(ArtifactError::InvalidReference);
+        }
+        let tag = decoder.u8()?;
+        return Ok(super::TargetPredicate::UpToCount {
+            count,
+            inner: Box::new(decode_group_predicate(decoder, tag, MAXIMUM_RELATIONS)?),
+        });
     }
-    decode_target_predicate_leaf(decoder, tag)
+    decode_group_predicate(decoder, tag, MAXIMUM_RELATIONS)
+}
+
+/// The most relations that wrap the predicate of one group.
+const MAXIMUM_RELATIONS: u8 = 4;
+
+fn decode_group_predicate(
+    decoder: &mut Decoder<'_>,
+    tag: u8,
+    left: u8,
+) -> Result<super::TargetPredicate, ArtifactError> {
+    if !matches!(tag, 89 | 103 | 105) {
+        return decode_target_predicate_leaf(decoder, tag);
+    }
+    let Some(left) = left.checked_sub(1) else {
+        return Err(ArtifactError::InvalidReference);
+    };
+    let relation = if tag == 105 {
+        Some(decode_target_relation(decoder)?)
+    } else {
+        None
+    };
+    let next = decoder.u8()?;
+    let inner = Box::new(decode_group_predicate(decoder, next, left)?);
+    Ok(match relation {
+        Some(relation) => super::TargetPredicate::Related { relation, inner },
+        None if tag == 103 => super::TargetPredicate::SameOwner(inner),
+        None => super::TargetPredicate::SameController(inner),
+    })
+}
+
+fn encode_target_relation(
+    encoder: &mut Encoder,
+    relation: &crate::TargetRelation<crate::TargetPredicateInput>,
+) -> Result<(), ArtifactError> {
+    use crate::TargetRelation as Relation;
+    encoder.u8(relation.tag());
+    match relation {
+        Relation::TotalAtMost { property, limit } => {
+            encoder.u8(property.tag());
+            match limit {
+                crate::TargetLimit::Constant(limit) => {
+                    encoder.u8(1);
+                    encoder.u32(limit.cast_unsigned());
+                }
+                crate::TargetLimit::Input(input) => {
+                    encoder.u8(2);
+                    encode_target_inputs(encoder, std::slice::from_ref(input))?;
+                }
+            }
+        }
+        Relation::OtherThanTargets { target_group }
+        | Relation::ControlledByTargetPlayer { target_group } => {
+            encoder.u32(u32::from(*target_group));
+        }
+        Relation::ExactCount(input) => {
+            encode_target_inputs(encoder, std::slice::from_ref(input))?;
+        }
+        Relation::DifferentNames
+        | Relation::DifferentControllers
+        | Relation::DifferentOwners
+        | Relation::DifferentManaValues
+        | Relation::DifferentPowers
+        | Relation::SharedCardType
+        | Relation::SharedCreatureType
+        | Relation::OneOfEachCardType => {}
+    }
+    Ok(())
+}
+
+fn decode_target_relation(
+    decoder: &mut Decoder<'_>,
+) -> Result<crate::TargetRelation<crate::TargetPredicateInput>, ArtifactError> {
+    use crate::TargetRelation as Relation;
+    let tag = decoder.u8()?;
+    if let Some(relation) = Relation::plain(tag) {
+        return Ok(relation);
+    }
+    match tag {
+        9 => {
+            let tag = decoder.u8()?;
+            let property =
+                crate::TargetTotal::from_tag(tag).ok_or_else(|| unknown("target_total", tag))?;
+            let limit = match decoder.u8()? {
+                1 => crate::TargetLimit::Constant(decoder.u32()?.cast_signed()),
+                2 => {
+                    let [input] = <[_; 1]>::try_from(decode_target_inputs(decoder)?)
+                        .map_err(|_| ArtifactError::InvalidReference)?;
+                    crate::TargetLimit::Input(input)
+                }
+                tag => return Err(unknown("target_limit", tag)),
+            };
+            Ok(Relation::TotalAtMost { property, limit })
+        }
+        10 => Ok(Relation::OtherThanTargets {
+            target_group: u16::try_from(decoder.u32()?)
+                .map_err(|_| ArtifactError::InvalidReference)?,
+        }),
+        11 => {
+            let [input] = <[_; 1]>::try_from(decode_target_inputs(decoder)?)
+                .map_err(|_| ArtifactError::InvalidReference)?;
+            Ok(Relation::ExactCount(input))
+        }
+        12 => Ok(Relation::ControlledByTargetPlayer {
+            target_group: u16::try_from(decoder.u32()?)
+                .map_err(|_| ArtifactError::InvalidReference)?,
+        }),
+        tag => Err(unknown("target_relation", tag)),
+    }
 }
 
 fn decode_target_predicate_leaf(
@@ -753,11 +989,15 @@ fn decode_target_predicate_leaf(
 ) -> Result<super::TargetPredicate, ArtifactError> {
     Ok(match tag {
         80 => super::TargetPredicate::ActivatedOrTriggeredAbility,
+        target_stack::TAG => target_stack::decode(decoder)?,
         1 => super::TargetPredicate::Any,
         2 => super::TargetPredicate::Player,
         70 => super::TargetPredicate::CreatureOrPlaneswalker,
         54 => super::TargetPredicate::PlayerOrPlaneswalker,
         57 => super::TargetPredicate::PlayerAttackedThisTurn,
+        109 => super::TargetPredicate::PlayerHolding {
+            program: decode_id(decoder)?,
+        },
         20 => super::TargetPredicate::OpponentPlayer,
         38 => super::TargetPredicate::OpponentPlayerOrPlaneswalker,
         4 => super::TargetPredicate::Spell,
@@ -847,6 +1087,17 @@ fn decode_target_predicate_leaf(
             colors: decode_mana_colors(decoder)?,
         },
         12 => super::TargetPredicate::PermanentSubtypes(decode_ids(decoder)?),
+        94..=97 | 100..=102 | 106 | 107 => super::TargetPredicate::ObjectMatching {
+            domain: crate::TargetObjectDomain::from_predicate_tag(tag)
+                .ok_or_else(|| unknown("target_predicate", tag))?,
+            predicate: vizier_content_codec::decode_predicate(decoder)?,
+            inputs: decode_target_inputs(decoder)?,
+        },
+        98 => super::TargetPredicate::SpellOrPermanentMatching {
+            spell: Box::new(vizier_content_codec::decode_predicate(decoder)?),
+            permanent: Box::new(vizier_content_codec::decode_predicate(decoder)?),
+            inputs: decode_target_inputs(decoder)?,
+        },
         68 => super::TargetPredicate::PermanentTypesOrSubtypes {
             card_types: decode_ids(decoder)?,
             subtypes: decode_ids(decoder)?,
@@ -884,6 +1135,7 @@ fn decode_target_predicate_leaf(
             value: match decoder.u8()? {
                 1 => crate::TargetNumericValue::ManaValue,
                 2 => crate::TargetNumericValue::Power,
+                4 => crate::TargetNumericValue::Toughness,
                 3 => crate::TargetNumericValue::Counter(super::decode_counter_kind(decoder.u8()?)?),
                 value => return Err(unknown("target numeric value", value)),
             },
@@ -941,6 +1193,7 @@ fn decode_target_predicate_leaf(
         76 => zone_characteristics::decode_any_subtype(decoder)?,
         88 => zone_characteristics::decode_any_zone_subtype(decoder)?,
         79 => super::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue,
+        108 => super::TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue,
         84 => super::TargetPredicate::CreatureWithAttachedAura,
         81 => zone_characteristics::decode_types_and_subtypes(decoder)?,
         71 => zone_characteristics::decode(decoder)?,
@@ -1048,6 +1301,9 @@ pub(super) fn encode_ability_traits(
         if let AbilityTrait::ClassLevel(level) = value {
             encoder.u32(*level);
         }
+        if let AbilityTrait::TriggerTimesEachTurn(uses) = value {
+            encoder.u32(*uses);
+        }
     }
     Ok(())
 }
@@ -1065,6 +1321,12 @@ pub(super) fn decode_ability_traits(
             AbilityTrait::LevelRange { minimum, maximum }
         } else if matches!(value, AbilityTrait::ClassLevel(_)) {
             AbilityTrait::ClassLevel(decoder.u32()?)
+        } else if matches!(value, AbilityTrait::TriggerTimesEachTurn(_)) {
+            let uses = decoder.u32()?;
+            if uses < 2 {
+                return Err(ArtifactError::InvalidReference);
+            }
+            AbilityTrait::TriggerTimesEachTurn(uses)
         } else {
             value
         })

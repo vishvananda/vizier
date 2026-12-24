@@ -1,14 +1,10 @@
 use crate::rules_text::AbilitySource;
-use crate::{AbilityKind, AbilityOwner, ActivationSourceDisposition, load_cardpack};
+use crate::{AbilityKind, AbilityOwner, ActivationSourceDisposition};
 
 use super::append_damage_source;
 
 pub(crate) fn assert_discarded_channel_damage_source_renders_as_it() {
-    let catalog = load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported playtest cardpack")
-    .catalog;
+    let catalog = crate::test_packs::supported().catalog;
     let creature = catalog
         .registries
         .card_types

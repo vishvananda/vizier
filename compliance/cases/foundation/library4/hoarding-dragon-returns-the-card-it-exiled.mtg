@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.library4.hoarding_dragon_returns_the_card_it_exiled";
+case = "Hoarding Dragon searches for an artifact card, exiles it and returns it when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "search", "library", "persistence:library4-hoarding-dragon-returns-the-card-it-exiled"];
+covers = ["607.2a", "608.2d", "701.23a", "701.23b"];
+
+state {
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d36d3c93-ed24-4447-9d15-3071f5c0989b" as $dragon { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+  }
+}
+
+actions {
+  A cast $dragon;
+  checkpoint;
+  A choose for $dragon choice 0 = true;
+  checkpoint;
+  A choose for $dragon choice 0 = [$ring];
+  A cast $murder targeting $dragon;
+  A choose for $dragon choice 0 = true;
+}

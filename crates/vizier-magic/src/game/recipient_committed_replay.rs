@@ -111,5 +111,7 @@ pub(in crate::game) fn capture_engine(base: &MagicEngine) -> MagicEngine {
         rules_text_cache: base.rules_text_cache.clone(),
         assumed_unbounded_mana: BTreeMap::new(),
         cost_query_regions: None,
+        count_order: Vec::new(),
+        resolution_progress: None,
     }
 }

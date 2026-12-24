@@ -6,7 +6,13 @@ use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn allows(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     engine.object_in_player_region(object, ZoneKind::Graveyard, player)
-        && engine
+        && (engine
             .live_land_play_permissions(player)
             .contains(&StaticLandPlayPermission::FromGraveyard)
+            || super::play_permission::land(
+                engine,
+                player,
+                object,
+                vizier_rules::PlayZone::Graveyard,
+            ))
 }

@@ -1,0 +1,15 @@
+legal;
+B.life = 15;
+$cadet.zone = B.graveyard;
+$card.zone = battlefield;
+$card.power = 2;
+$card.toughness = 2;
+$card.damage = 1;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_1.name = "Skitterbeam Battalion";
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;
+stack.objects = [];

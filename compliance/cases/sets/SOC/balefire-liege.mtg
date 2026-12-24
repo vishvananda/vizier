@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SOC.balefire-liege";
+case = "Red and white creatures of the controller grow, two red spells deal 3 to a player and to a planeswalker and a white spell gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Balefire Liege"];
+covers = ["613.4c", "603.2", "603.3d", "120.3a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1 };
+  mana B = {};
+  card oracle "ee35ed62-d5a2-4e65-a7eb-fcdcb3665532" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $tred { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $twhite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0eb11b2d-a397-48da-a0f3-9f0f83f42282" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $rspell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $rspell2 { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $wspell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rspell hold;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $rspell2 targeting $green hold;
+  A choose for $card choice 0 = $walker;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $wspell;
+}

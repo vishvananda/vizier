@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.hobgoblin-mantled-marauder";
+case = "A discard gives Hobgoblin +2/+0, Fault Line misses it in the air and it attacks the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hobgoblin, Mantled Marauder"];
+covers = ["603.2", "701.9a", "613.4c", "702.9a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "1d453331-6b8e-4d3d-b658-683eab2760da" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $tribe ability printed 1 choosing { discard = $spare; };
+  A cast $fault choosing { variable x = 2; };
+  A attack [$card] at B;
+}

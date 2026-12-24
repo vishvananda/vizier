@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.JUD.nantuko-monastery-seven";
+case = "Nantuko Monastery can be activated with exactly seven cards in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Nantuko Monastery"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "c6de0ee9-785d-4cd8-8a7f-5bb715763131" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g1 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g2 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g3 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g4 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g5 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g6 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g7 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A activate $card ability printed 2;
+}

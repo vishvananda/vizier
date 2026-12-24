@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.mana_payment.controller_declines_for_spell";
+case = "The controller of the targeted spell declines, so it is countered without a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-payment", "persistence:mana-payment-controller-declines-for-spell"];
+covers = ["118.12a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "76fdbc2c-d2b1-466f-9230-06e187bcc9e6" as $divert { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ogre hold;
+  A pass priority;
+  B cast $divert targeting $ogre hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A payment cancel;
+}

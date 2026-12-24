@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ACR.assassin-initiate";
+case = "Assassin Initiate gains deathtouch and lifelink by two activations and kills a large blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Assassin Initiate"];
+covers = ["602.2b", "608.2d", "702.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "23be5c68-6530-474d-b677-551da4745b3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 2;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+}

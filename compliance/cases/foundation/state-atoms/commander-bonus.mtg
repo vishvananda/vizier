@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.state_atoms.commander_bonus";
+case = "Bastion Protector raises and protects only commander creatures its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "state-atoms"];
+covers = ["903.3", "903.3d", "611.3", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "858f53ef-3fec-4aa0-867d-b7f040614b3c" as $protector { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $first { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second { owner = A; zone = hand; }
+  mana A = { black: 4, colorless: 2 };
+}
+
+actions {
+  A cast $first targeting $commander;
+  A cast $second targeting $plain;
+}

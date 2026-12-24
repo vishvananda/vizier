@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.10E.avatar-of-might";
+case = "With four more creatures on the side of B, Avatar of Might costs two green mana, and its trample sends six damage past a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Avatar of Might"];
+covers = ["601.2f", "118.7a", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "68d84ffa-5bd0-4ed9-a987-6cef13095438" as $card { owner = A; zone = hand; }
+  card oracle "68d84ffa-5bd0-4ed9-a987-6cef13095438" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $old];
+  A assign combat_damage from $old = [$b1: 2, B: 6];
+}

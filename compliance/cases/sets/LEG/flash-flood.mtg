@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LEG.flash-flood";
+case = "Flash Flood destroys a red permanent with one mode and returns a Mountain to its owner rather than its controller with the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Flash Flood"];
+covers = ["700.2", "701.8a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "c2b5d847-f52a-43e3-a5d2-d53cae3d8936" as $a { owner = A; zone = hand; }
+  card oracle "c2b5d847-f52a-43e3-a5d2-d53cae3d8936" as $b { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $a choosing { mode_group 1 = [mode 1]; target_group 1 = [$red]; };
+  A cast $b choosing { mode_group 1 = [mode 2]; target_group 1 = [$mtn]; };
+}

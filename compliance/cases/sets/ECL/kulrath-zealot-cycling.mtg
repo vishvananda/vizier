@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.kulrath-zealot-cycling";
+case = "Basic landcycling discards Zealot and finds a basic land, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Kulrath Zealot"];
+covers = ["702.29e", "701.20a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d18ca75c-3572-4851-9580-27bafe10edd6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $isl;
+}

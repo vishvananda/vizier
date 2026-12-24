@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.HOU.wretched-camel";
+case = "A Camel that dies with no Desert does nothing and one that dies while its controller has a Desert makes the player discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Wretched Camel"];
+covers = ["603.4", "603.6c", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 4, colorless: 2 };
+  card oracle "525d1562-4fb6-4df3-ab6d-ab6a94c866e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "525d1562-4fb6-4df3-ab6d-ab6a94c866e0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $mine { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $dead { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $drop { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+  A play $mine;
+  A pass priority;
+  B cast $m2 targeting $second;
+  A choose for $second choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $second choice 0 = $drop;
+}

@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.ECL.twinflame-travelers";
+case = "The upkeep trigger of another Elemental its controller controls triggers twice, an opponent's Elemental triggers once, and Twinflame Travelers flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Twinflame Travelers"];
+covers = ["603.2d", "603.3b", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "341cf69a-246c-4eb5-910c-18c13a4c3dce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "77275fc5-5f70-4d7f-938e-f32b5c19c532" as $slum { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "633a0919-9ac3-4645-8f0b-3f00c198db79" as $mongrel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $slum choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

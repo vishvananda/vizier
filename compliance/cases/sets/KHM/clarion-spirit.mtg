@@ -8,6 +8,17 @@ tags = ["set:KHM", "triggered-ability", "second-spell", "token", "flying"];
 covers = ["601.2", "603.2", "110.5", "702.9a"];
 
 state {
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
   mana B = { red: 2, white: 2, colorless: 4 };
   card "Island" as $draw { owner = B; zone = library; }
   mana A = { white: 7 };

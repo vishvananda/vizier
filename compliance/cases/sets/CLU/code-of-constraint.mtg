@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLU.code-of-constraint";
+case = "In the main phase Code of Constraint gives -4/-0, draws one card and taps the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Code of Constraint"];
+covers = ["613.4c", "121.1", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b2f83483-24a4-45db-a04e-42ff732ca98a" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e2; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

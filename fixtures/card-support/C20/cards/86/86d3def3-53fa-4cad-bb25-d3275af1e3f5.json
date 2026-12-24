@@ -5,8 +5,15 @@
   "collector_numbers": [
     "110"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.discarding_player.specter",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.C20.drake-haven",
+    "set.C20.drake-haven-flying",
+    "set.C20.drake-haven-partner"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.voracious-vampire-own";
+case = "With the same state the own Vampire is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Voracious Vampire"];
+covers = ["603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c584bdf2-b328-4e50-81e3-45ca6c2aff7a" as $card { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $reaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $reaver;
+  A pass priority;
+  B pass priority;
+}

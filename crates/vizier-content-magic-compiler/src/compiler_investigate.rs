@@ -38,17 +38,15 @@ pub(crate) fn clue() -> TokenSpec {
         subtypes: vec!["Clue".to_owned()],
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: vec![draw],
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
-    }
-}
-
-pub(super) fn effect() -> EffectSpec {
-    EffectSpec::CreateToken {
-        count: ResolutionNumberExpression::Constant(1),
-        token: clue(),
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }
 
@@ -181,9 +179,16 @@ pub(crate) mod tests {
             let report = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::None)
                 .render_card(pack.catalog.cards[index].id);
             assert!(report.errors.is_empty(), "{:?}", report.errors);
+            // Node lowering prints the text without its reminder.
+            let expected =
+                if crate::catalog_builder::display::is_node_lowered(&cards[index].abilities[0]) {
+                    (*text).to_owned()
+                } else {
+                    format!("{text}{REMINDER}")
+                };
             assert_eq!(
                 report.blocks[0].plain_text(&pack.catalog).expect("text"),
-                format!("{text}{REMINDER}")
+                expected
             );
         }
     }

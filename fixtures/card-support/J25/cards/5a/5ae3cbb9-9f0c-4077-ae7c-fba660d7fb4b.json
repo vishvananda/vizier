@@ -5,8 +5,15 @@
   "collector_numbers": [
     "198"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.skulk.current_blocker_power",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.J25.felidar-sovereign",
+    "set.J25.felidar-sovereign-low",
+    "set.J25.felidar-sovereign-win"
+  ]
 }

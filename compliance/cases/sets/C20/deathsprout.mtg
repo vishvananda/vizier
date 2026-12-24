@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C20.deathsprout";
+case = "Deathsprout destroys a creature, puts a basic land from the library onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Deathsprout"];
+covers = ["701.8a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "793b0c73-601c-41dc-b49a-45fee4970d52" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bear; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A choose for $card choice 0 = $forest;
+}

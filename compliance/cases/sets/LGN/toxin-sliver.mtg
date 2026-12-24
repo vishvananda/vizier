@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LGN.toxin-sliver";
+case = "A creature dealt combat damage by a Sliver is destroyed despite regeneration, a creature dealt damage by a non-Sliver is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Toxin Sliver"];
+covers = ["510.2", "603.2", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96ccad44-7912-4fdb-bb2d-9d16cc3cd68a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $troll { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $anc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$metal, $vamp] at B hold;
+  A pass priority; B pass priority;
+  B block [$troll -> $metal, $anc -> $vamp];
+  A pass priority;
+  B activate $troll ability printed 1 hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

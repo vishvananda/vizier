@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.counter["charge"] = 3;
+$other.counter["charge"] = 4;
+A.cards_drawn = 3;
+$c3.zone = A.hand;
+$c4.zone = A.library;
+A.mana[0].amount = absent;

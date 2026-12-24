@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZEN.lavaball-trap";
+case = "After two lands entered for the opponent, Lavaball Trap is cast for {3}{R}{R}, destroys two lands and deals 4 damage to each creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Lavaball Trap"];
+covers = ["118.9", "601.2b", "120.3e", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a9cdfb6c-6087-4b0d-b8a5-175f3546b23a" as $card { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bcrab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $acrab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  B play $first;
+  B play $second;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$first, $second]; };
+}

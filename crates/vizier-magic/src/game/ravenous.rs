@@ -3,16 +3,15 @@ use super::ObservedZoneChange;
 use crate::game::query::RulesQuery;
 use crate::state::{ObjectReference, ObjectRole, VariableId};
 
-pub(super) fn observed_x_at_least(
+pub(in crate::game::triggers) fn observed_x(
     query: RulesQuery<'_>,
     observation: &ObservedZoneChange,
-    minimum: u32,
-) -> bool {
+) -> crate::state::GameInt {
     let role = observation
         .old_lki
         .and_then(|id| query.reference_object(&ObjectReference::LastKnown(id)))
         .map(|object| &object.role);
-    let x = match role {
+    match role {
         Some(ObjectRole::Spell(spell)) => spell
             .cost
             .chosen_variables
@@ -20,6 +19,5 @@ pub(super) fn observed_x_at_least(
             .copied()
             .unwrap_or(crate::state::GameInt::ZERO),
         _ => crate::state::GameInt::ZERO,
-    };
-    x >= crate::state::GameInt::from(i64::from(minimum))
+    }
 }

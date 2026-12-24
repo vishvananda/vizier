@@ -1,6 +1,7 @@
 //! Special trigger-resolution routing and effect inspection.
 
 use vizier_core::ObjectId;
+use vizier_rules::{ActionKind, Capability};
 
 use super::super::evaluator::{DestroySelection, ProgramEffect};
 use super::super::{MagicCommandMeta, MagicEngine, MagicOutcome};
@@ -25,6 +26,65 @@ pub(super) fn begin_stack_ability(
         return Some(outcome);
     }
     super::super::any_player_sacrifice_damage::begin_optional(engine, meta, object, ability)
+}
+
+/// Whether an ability with a condition can offer a choice of library cards as
+/// it resolves. The condition is tested first (rule 603.4).
+///
+/// Work: one visit of the capabilities of one program.
+pub(super) fn chooses_from_library(
+    engine: &MagicEngine,
+    ability: &StackAbilityState,
+    definition: &vizier_content_magic::AbilityDefinition,
+) -> bool {
+    let conditioned = definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.intervening_condition.is_some() || trigger.condition_program.is_some()
+    });
+    if !conditioned {
+        return false;
+    }
+    let program = super::selected_resolution_program(definition, ability, &ability.choices);
+    super::super::resolution_object_choice::selects_from_library(definition)
+        || engine
+            .pack
+            .verified_program(program)
+            .is_some_and(|(program, _)| {
+                [ActionKind::SearchRegion, ActionKind::InspectLibraryTop]
+                    .into_iter()
+                    .any(|action| {
+                        program
+                            .required_capabilities
+                            .contains(&Capability::CoreAction(action))
+                    })
+            })
+}
+
+/// The resolution of an ability whose condition is false: it does nothing.
+pub(super) fn resolve_without_choice(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    ability: &StackAbilityState,
+    definition: &vizier_content_magic::AbilityDefinition,
+) -> MagicOutcome {
+    engine.resolve_stack_ability_effects(
+        meta,
+        object,
+        ability,
+        definition,
+        super::ResolutionContext {
+            applies: false,
+            program: None,
+            finalize: true,
+            choices: crate::state::StackChoices::default(),
+            optional_destruction_choice: super::OptionalDestructionChoice::NoDecision,
+            source_plan: super::super::payment::ManaSourcePaymentPlan::default(),
+            payment_change: Vec::new(),
+            progress_change: None,
+            zone_change_requests: Vec::new(),
+            payment_zone_changes: Vec::new(),
+        },
+    )
 }
 
 pub(super) fn destroys_object(

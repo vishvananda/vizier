@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH1.alpine-guide";
+case = "Alpine Guide fetches a Mountain onto the battlefield tapped when it enters and makes its controller sacrifice a Mountain when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Alpine Guide"];
+covers = ["603.6a", "603.6c", "701.23a", "701.24a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "55b12241-2495-45e6-b618-3746d5521291" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fetched; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $fetched;
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = [$old];
+}

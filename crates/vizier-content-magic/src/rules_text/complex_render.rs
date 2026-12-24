@@ -174,8 +174,14 @@ fn render_chosen_color_sacrifice_for_mana(
     }
     let additional =
         resolution_decoder(catalog, ability)?.chosen_color_from_first_object_mana_value()?;
-    let [crate::ManaSpendRestrictionDefinition::CastSpellWithCardType(restricted_type)] =
-        ability.resolution_mana_spend_restrictions.as_slice()
+    let [
+        crate::ManaSpendRestrictionDefinition::Term(crate::ManaSpendTerm {
+            payments: crate::ManaPayments::CAST,
+            negated: false,
+            atom: crate::ManaSpendAtom::Quality(crate::ManaSpendQuality::CardType(restricted_type)),
+            ..
+        }),
+    ] = ability.resolution_mana_spend_restrictions.as_slice()
     else {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "one cast-type mana restriction",

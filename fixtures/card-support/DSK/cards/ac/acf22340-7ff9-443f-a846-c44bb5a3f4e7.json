@@ -5,8 +5,16 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.DSK.creeping-peeper",
+    "set.DSK.creeping-peeper-creature",
+    "set.DSK.creeping-peeper-door",
+    "set.DSK.creeping-peeper-face-up"
+  ]
 }

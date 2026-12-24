@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.OTJ.pillage-the-bog";
+case = "Pillage the Bog looks at four cards with two lands, keeps one and puts the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Pillage the Bog"];
+covers = ["608.2h", "401.4", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "91740570-1a97-4513-8af9-b32c363daf15" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fifth;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c4;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

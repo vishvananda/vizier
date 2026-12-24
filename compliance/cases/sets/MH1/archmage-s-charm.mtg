@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH1.archmage-s-charm";
+case = "Each mode of Archmage's Charm: a player draws two, control of a one mana permanent changes, a spell is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Archmage's Charm"];
+covers = ["700.2a", "121.1", "613.1b", "701.6a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 9 };
+  mana B = { red: 1 };
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "85cbb035-25df-43bb-ae06-ab098f448b02" as $card { owner = A; zone = hand; }
+  card oracle "85cbb035-25df-43bb-ae06-ab098f448b02" as $second { owner = A; zone = hand; }
+  card oracle "85cbb035-25df-43bb-ae06-ab098f448b02" as $third { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $stays; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $two; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $second choosing { mode_group 1 = [mode 3]; target_group 1 = [$hawk]; };
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $third choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; };
+}

@@ -14,7 +14,7 @@ state {
   }
   card "Whipstitched Zombie" as $paid_zombie { owner = B; controller = B; zone = battlefield; }
   card "Whipstitched Zombie" as $sacrificed_zombie { owner = B; controller = B; zone = battlefield; }
-  mana B = { black: 1 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

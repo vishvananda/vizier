@@ -6,8 +6,16 @@
     "135",
     "337"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.FIN.the-fire-crystal",
+    "set.FIN.the-fire-crystal-cost",
+    "set.FIN.the-fire-crystal-other",
+    "set.FIN.the-fire-crystal-own"
+  ]
 }

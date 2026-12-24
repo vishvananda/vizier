@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.copy_host.modal_artifact_creature";
+case = "A copy mode takes an artifact creature target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copy-host", "persistence:copy-host-modal-artifact-creature"];
+covers = ["205.2a", "700.2a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $original { owner = A; controller = A; zone = battlefield; }
+  card oracle "2b0c08fb-7c46-484a-a446-b26a94db7172" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$original]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -10,6 +10,22 @@ pin on it, and the porting pass that follows. The shared owners themselves
 are described in [code structure](code-structure.md) and the extraction
 record in [kernel extraction](kernel-extraction.md).
 
+## Lowering reset
+
+Owner direction, 2026-12-11: the
+[Oracle lowering reset](oracle-lowering-reset.md#sharing-with-another-game)
+moves Magic's lowering off `EffectSpec` and `EffectPrimitive`. Lowering
+adds no primitive, and the porting pass at the end of this page stops.
+The reset removes `vizier-content-text` in its
+[phase 3](oracle-lowering-reset.md#3-retire-the-matcher-pipeline), so the
+text test of the rubric no longer has a base crate to place code in. A
+game that pins a vizier commit takes over what it still needs when it
+moves its pin.
+The [placement rubric](#placement-rubric) still decides where a new
+procedure lives. The shared-owner rule for `EffectPrimitive` under
+[rules from the first pin](#rules-from-the-first-pin) stays enforced until
+the gates change in reset phase 0.
+
 ## The merged tree
 
 The integration worker merges three lines in a separate worktree: backend

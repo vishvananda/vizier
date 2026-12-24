@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.P02.kiss-of-death-opponent";
+case = "Kiss of Death may target an opponent and not its caster (opponent)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Kiss of Death"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  card oracle "c2c25406-e84a-47b0-8a46-fe60f9b0cffa" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting B;
+}

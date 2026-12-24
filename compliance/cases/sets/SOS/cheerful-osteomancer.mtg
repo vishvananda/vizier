@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.cheerful-osteomancer";
+case = "Osteomancer enters prepared and Raise Dead returns a creature card to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Cheerful Osteomancer // Raise Dead"];
+covers = ["722.3a", "115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fd01229f-1c4c-4ad1-bc6f-4023f24d8c71" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $gy;
+}

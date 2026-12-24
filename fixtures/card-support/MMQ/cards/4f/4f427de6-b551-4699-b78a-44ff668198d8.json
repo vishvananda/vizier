@@ -5,8 +5,16 @@
   "collector_numbers": [
     "310"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MMQ.puffer-extract",
+    "set.MMQ.puffer-extract-before",
+    "set.MMQ.puffer-extract-partner",
+    "set.MMQ.puffer-extract-theirs"
+  ]
 }

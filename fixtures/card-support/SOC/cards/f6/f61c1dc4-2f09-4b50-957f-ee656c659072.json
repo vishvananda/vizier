@@ -5,8 +5,16 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.SOC.dina-essence-brewer",
+    "set.SOC.dina-essence-brewer-once",
+    "set.SOC.dina-essence-brewer-self",
+    "set.SOC.dina-essence-brewer-self-partner"
+  ]
 }

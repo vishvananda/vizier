@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.dawnhart-geist";
+case = "An enchantment spell gains two life and a creature spell gains none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Dawnhart Geist"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ed7a2ee0-289d-4e5f-92e0-1539395baf33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $seal;
+  A cast $bear;
+  A pass priority; B pass priority;
+}

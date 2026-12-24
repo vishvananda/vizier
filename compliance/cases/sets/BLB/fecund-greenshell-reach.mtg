@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.fecund-greenshell-reach";
+case = "It blocks a flying creature with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Fecund Greenshell"];
+covers = ["702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a090be5a-b0f2-4c17-8f7d-e742f9de8f6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $hawk];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.rootwire-amalgam-prototype";
+case = "Cast as a prototype the Amalgam is a green two three creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Rootwire Amalgam"];
+covers = ["702.160a", "718.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7644148f-3b26-447d-9f52-28c94c111b69" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+}

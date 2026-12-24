@@ -1,11 +1,6 @@
-use vizier_rules::{
-    ActionKind, Capability, IntegerDivisionRounding, Operation, ProposalKind, QueryKind,
-};
+use vizier_rules::{ActionKind, IntegerDivisionRounding, Operation, ProposalKind, QueryKind};
 
-use crate::{
-    AbilityAst, ActivationAuthority, EffectSpec, ManaColor, NumberExpr, NumberVariable,
-    compile_oracle_fixture, default_ruleset,
-};
+use crate::{ActivationAuthority, ManaColor, compile_oracle_fixture, default_ruleset};
 
 #[test]
 fn static_damage_clauses_compile_to_one_identity_independent_contract() {
@@ -67,21 +62,37 @@ fn assert_fem_band_cards_compile_from_oracle_text() {
         &ruleset,
     )
     .expect("Icatian Infantry");
-    for keyword in [
+    assert_eq!(infantry.abilities.len(), 2);
+    for (ability, keyword) in infantry.abilities.iter().zip([
         crate::GrantedKeyword::FirstStrike,
         crate::GrantedKeyword::Banding,
-    ] {
-        assert!(infantry.abilities.iter().any(|ability| {
-            ability.spec.activation.is_some()
-                && ability.spec.duration == Some(crate::EffectDuration::UntilEndOfTurn)
-                && matches!(
-                    ability.spec.effects.as_slice(),
-                    [EffectSpec::GrantKeyword {
-                        keyword: actual,
-                        recipient: crate::EffectRecipient::Source,
-                    }] if *actual == keyword
-                )
-        }));
+    ]) {
+        assert!(ability.spec.activation.is_some());
+        assert!(ability.program.operations.iter().any(|op| matches!(op,
+            Operation::ConstInt { value, .. } if *value == keyword.runtime_tag()
+        )));
+        assert!(
+            ability
+                .continuous_programs
+                .iter()
+                .any(|program| program.operations.iter().any(|op| matches!(
+                    op,
+                    Operation::EmitContribution {
+                        kind: vizier_rules::ContributionKind::GrantKeyword,
+                        ..
+                    }
+                )))
+        );
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ConstDuration {
+                value: vizier_rules::DurationKind::UntilEndOfTurn,
+                ..
+            }
+        )));
+        ruleset
+            .verify(&ability.program)
+            .expect("verified activated program");
     }
 
     let skirmishers = compile_oracle_fixture(
@@ -92,28 +103,42 @@ fn assert_fem_band_cards_compile_from_oracle_text() {
     let ability = skirmishers
         .abilities
         .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::RelatedObjectsGainKeyword {
-                    keyword: crate::GrantedKeyword::FirstStrike,
-                    selector: crate::RelatedObjectSetSelector {
-                        subject: crate::EffectRecipient::Source,
-                        relation: crate::ObjectRelationKind::CombatBandmate,
-                        filters,
-                    },
-                }] if filters.is_empty()
-            )
-        })
+        .find(|ability| ability.spec.trigger.is_some())
         .expect("bandmate trigger");
-    assert_eq!(
-        ability.spec.trigger.as_ref().map(|trigger| trigger.event),
-        Some(crate::TriggerEventKind::AttackersDeclared)
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::AttackersDeclared);
+    assert_eq!(trigger.subject, crate::TriggerSubject::Source);
+    assert!(ability.program.operations.windows(2).any(|ops| matches!(ops, [
+        Operation::ConstInt { out, value },
+        Operation::Select { selector: vizier_rules::SelectorKind::RelatedObjectsOfObject, inputs, .. }
+    ] if *value == crate::ObjectRelationKind::CombatBandmate.runtime_tag() && inputs[1] == *out)));
+    assert!(ability.program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { value, .. } if *value == crate::GrantedKeyword::FirstStrike.runtime_tag()
+    )));
+    assert!(ability.program.operations.iter().any(|op| matches!(op,
+        Operation::ForEach { operations, .. } if operations.iter().any(|inner| matches!(inner,
+            Operation::ConstDuration { value: vizier_rules::DurationKind::UntilEndOfTurn, .. }
+        ))
+    )));
+    assert!(
+        ability
+            .continuous_programs
+            .iter()
+            .any(|program| program.operations.iter().any(|op| matches!(
+                op,
+                Operation::EmitContribution {
+                    kind: vizier_rules::ContributionKind::GrantKeyword,
+                    ..
+                }
+            )))
     );
-    assert_eq!(
-        ability.spec.duration,
-        Some(crate::EffectDuration::UntilEndOfTurn)
-    );
+    ruleset
+        .verify(&ability.program)
+        .expect("verified trigger program");
+    let cards = vec![infantry, skirmishers];
+    let linked = crate::ruleset_for_cards(&ruleset, &cards).unwrap();
+    let catalog = crate::build_catalog(cards, &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
 
 #[test]
@@ -124,17 +149,6 @@ fn guardian_angel_compiles_chosen_x_shield_and_repeatable_payment_permission() {
         &ruleset,
     )
     .expect("Guardian Angel");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::Next(NumberExpr::Variable(NumberVariable::ChosenX)),
-                rider: crate::DamagePreventionRider::RepeatablePayment(
-                    crate::PreventionPaymentSpec { amount: 1, .. }
-                ),
-                ..
-            })])
-    ));
     let native = compiled.abilities[0]
         .program
         .operations
@@ -151,11 +165,10 @@ fn guardian_angel_compiles_chosen_x_shield_and_repeatable_payment_permission() {
         .iter()
         .filter(|operation| matches!(operation, Operation::ApplyAction { .. }))
         .collect::<Vec<_>>();
-    assert!(matches!(actions.as_slice(), [Operation::ApplyAction {
-        kind: ActionKind::CreatePreventionShield,
-        inputs,
-        ..
-    }] if inputs.len() == 4 && inputs[1].value_type == vizier_rules::ValueType::Int));
+    assert!(matches!(actions.as_slice(), [
+        Operation::ApplyAction { kind: ActionKind::CreatePreventionShield, inputs: shield, .. },
+        Operation::ApplyAction { kind: ActionKind::CreatePreventionShield, inputs: permission, .. },
+    ] if shield.len() == 2 && permission.len() == 4 && shield[0] == permission[0]));
 }
 
 #[test]
@@ -166,17 +179,7 @@ fn activated_controller_prevention_compiles_without_a_target_or_card_identity() 
         &ruleset,
     )
     .expect("activated controller prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.taps_source && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::Next(NumberExpr::Constant(2)),
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                ..
-            })])
-    ));
+
     assert!(compiled.abilities[0].spec.targets.is_empty());
     assert!(matches!(
         compiled.abilities[0].program.parameters.as_slice(),
@@ -199,6 +202,26 @@ fn activated_controller_prevention_compiles_without_a_target_or_card_identity() 
                 }
             ))
     );
+    assert!(
+        compiled.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .taps_source
+    );
+    let program = &compiled.abilities[0].program;
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::AsTarget { input, out } if *input == program.parameters[0]
+            && program.operations.iter().any(|action| matches!(action,
+                Operation::ApplyAction { kind: ActionKind::CreatePreventionShield, inputs, .. }
+                    if inputs[0] == *out
+            ))
+    )));
+    assert_action_integer_input(program, ActionKind::CreatePreventionShield, 1, 2);
+    ruleset
+        .verify(&compiled.abilities[0].program)
+        .expect("verified program");
 }
 
 #[test]
@@ -209,17 +232,7 @@ fn activated_targeted_prevention_reuses_the_any_target_shield() {
         &ruleset,
     )
     .expect("activated targeted prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.taps_source && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::Next(NumberExpr::Constant(1)),
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::Target
-                ),
-                ..
-            })])
-    ));
+
     assert_eq!(compiled.abilities[0].spec.targets.len(), 1);
     assert!(
         compiled.abilities[0]
@@ -241,6 +254,27 @@ fn activated_targeted_prevention_reuses_the_any_target_shield() {
             .iter()
             .all(|operation| !matches!(operation, Operation::AsTarget { .. }))
     );
+    assert!(
+        compiled.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .taps_source
+    );
+    assert!(matches!(
+        compiled.abilities[0].spec.targets[0].predicate,
+        crate::TargetSpecPredicate::Any
+    ));
+    let program = &compiled.abilities[0].program;
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ApplyAction { kind: ActionKind::CreatePreventionShield, inputs, .. }
+            if inputs[0] == program.parameters[0]
+    )));
+    assert_action_integer_input(program, ActionKind::CreatePreventionShield, 1, 1);
+    ruleset
+        .verify(&compiled.abilities[0].program)
+        .expect("verified program");
 }
 
 #[test]
@@ -267,54 +301,22 @@ fn fixed_prevention_recipient_phrases_compose_target_filters() {
     assert!(matches!(
         artifact_creature.abilities[0].spec.targets.as_slice(),
         [crate::TargetSpec {
-            predicate: crate::TargetSpecPredicate::PermanentCharacteristics {
-                required_types,
-                ..
-            },
-            ..
-        }] if required_types == &[crate::PermanentType::Artifact, crate::PermanentType::Creature]
+            predicate: crate::TargetSpecPredicate::ObjectMatching {
+                predicate: vizier_rules::ObjectPredicate::All(types), ..
+            }, ..
+        }] if types.len() == 2
+            && types.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Artifact.runtime_bit()))
+            && types.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()))
     ));
 }
 
 #[test]
 fn chosen_source_prevention_compiles_by_color_without_card_identity() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000160","name":"Generic Blue Ward","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment","oracle_text":"{1}: The next time a blue source of your choice would deal damage to you this turn, prevent that damage."}"#,
-        &ruleset,
-    )
-    .expect("chosen-source prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if !activation.taps_source && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                source: crate::DamageSourceSpec::Chosen {
-                    color: Some(ManaColor::Blue),
-                },
-                kind: crate::PreventedDamageKind::Any,
-                rider: crate::DamagePreventionRider::None,
-            })])
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000160","name":"Generic Blue Ward","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment","oracle_text":"{1}: The next time a blue source of your choice would deal damage to you this turn, prevent that damage."}"#;
+    let compiled = compile_oracle_fixture(source, &ruleset).expect("chosen-source prevention");
+
     assert!(compiled.abilities[0].spec.targets.is_empty());
-    assert!(
-        compiled.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| matches!(
-                operation,
-                Operation::ApplyAction {
-                    kind: ActionKind::CreateChosenSourceDamagePrevention,
-                    inputs,
-                    continuation_slot: Some(0),
-                    ..
-                } if inputs.len() == 3
-            ))
-    );
     assert!(
         compiled.abilities[0]
             .program
@@ -323,19 +325,10 @@ fn chosen_source_prevention_compiles_by_color_without_card_identity() {
             .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
     );
 
-    let multicolor = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000161","name":"Generic Black Red Ward","layout":"normal","mana_cost":"{3}{W}","type_line":"Enchantment","oracle_text":"{1}{W}: The next time a black or red source of your choice would deal damage to you this turn, prevent that damage."}"#,
-        &ruleset,
-    )
-    .expect("black-or-red chosen-source prevention");
-    assert!(matches!(
-        &multicolor.abilities[0].ast,
-        AbilityAst::ActivatedEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                source: crate::DamageSourceSpec::ChosenColors(mask),
-                ..
-            })] if *mask == ManaColor::Black.runtime_bit() | ManaColor::Red.runtime_bit())
-    ));
+    let multicolor_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000161","name":"Generic Black Red Ward","layout":"normal","mana_cost":"{3}{W}","type_line":"Enchantment","oracle_text":"{1}{W}: The next time a black or red source of your choice would deal damage to you this turn, prevent that damage."}"#;
+    let multicolor = compile_oracle_fixture(multicolor_source, &ruleset)
+        .expect("black-or-red chosen-source prevention");
+
     assert!(
         multicolor.abilities[0]
             .program
@@ -343,88 +336,78 @@ fn chosen_source_prevention_compiles_by_color_without_card_identity() {
             .iter()
             .any(|operation| matches!(operation, Operation::ConstInt { value: 12, .. }))
     );
+    chosen_source_effect(
+        &compiled.abilities[0].program,
+        (
+            vizier_rules::ChosenSourceFilterKind::Color,
+            i64::from(ManaColor::Blue.runtime_bit()),
+        ),
+        vizier_rules::ProtectedPlayers::Controller,
+        vizier_rules::PreventionRider::None,
+    );
+    vizier_rules::verify(
+        &compiled.abilities[0].program,
+        &vizier_rules::NativeRegistry::default(),
+    )
+    .expect("verified program");
+    chosen_source_effect(
+        &multicolor.abilities[0].program,
+        (
+            vizier_rules::ChosenSourceFilterKind::Color,
+            i64::from(ManaColor::Black.runtime_bit() | ManaColor::Red.runtime_bit()),
+        ),
+        vizier_rules::ProtectedPlayers::Controller,
+        vizier_rules::PreventionRider::None,
+    );
 }
 
 #[test]
 fn chosen_source_prevention_compiles_by_permanent_type_without_card_identity() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000324","name":"Generic Artifact Circle","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment","oracle_text":"{1}: The next time an artifact source of your choice would deal damage to you this turn, prevent that damage."}"#,
-        &ruleset,
-    )
-    .expect("permanent-type chosen-source prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                source: crate::DamageSourceSpec::ChosenPermanentType(
-                    crate::PermanentType::Artifact
-                ),
-                kind: crate::PreventedDamageKind::Any,
-                rider: crate::DamagePreventionRider::None,
-            })])
-    ));
-    assert!(
-        compiled.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| {
-                matches!(
-                    operation,
-                    Operation::ApplyAction {
-                        kind: ActionKind::CreateChosenSourceDamagePrevention,
-                        inputs,
-                        ..
-                    } if inputs.len() == 3
-                )
-            })
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000324","name":"Generic Artifact Circle","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment","oracle_text":"{1}: The next time an artifact source of your choice would deal damage to you this turn, prevent that damage."}"#;
+    let compiled =
+        compile_oracle_fixture(source, &ruleset).expect("permanent-type chosen-source prevention");
+
+    chosen_source_effect(
+        &compiled.abilities[0].program,
+        (
+            vizier_rules::ChosenSourceFilterKind::PermanentType,
+            i64::from(crate::PermanentType::Artifact.runtime_bit()),
+        ),
+        vizier_rules::ProtectedPlayers::Controller,
+        vizier_rules::PreventionRider::None,
     );
+    vizier_rules::verify(
+        &compiled.abilities[0].program,
+        &vizier_rules::NativeRegistry::default(),
+    )
+    .expect("verified program");
 }
 
 #[test]
 fn jade_monolith_compiles_as_targeted_chosen_source_redirection() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"1e105ab7-fb10-4cfd-ac2f-5e11488cf1b0","name":"Jade Monolith","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{1}: The next time a source of your choice would deal damage to target creature this turn, that source deals that damage to you instead."}"#,
-        &ruleset,
-    )
-    .expect("Jade Monolith");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if !activation.taps_source
-                && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::ReplaceDamage {
-                    amount: crate::DamageReplacementAmount::All,
-                    recipient: crate::EffectRecipient::Target,
-                    source: crate::DamageSourceSpec::Chosen { color: None },
-                    outcome: crate::DamageReplacementOutcome::RedirectTo(
-                        crate::EffectPlayer::AbilityController
-                    ),
-                })])
+    let source = r#"{"oracle_id":"1e105ab7-fb10-4cfd-ac2f-5e11488cf1b0","name":"Jade Monolith","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{1}: The next time a source of your choice would deal damage to target creature this turn, that source deals that damage to you instead."}"#;
+    let compiled = compile_oracle_fixture(source, &ruleset).expect("Jade Monolith");
+
+    assert!(
+        !compiled.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .taps_source
+    );
+    assert!(matches!(compiled.abilities[0].spec.targets[0].predicate,
+        crate::TargetSpecPredicate::PermanentTypes(ref types) if types == &[crate::PermanentType::Creature]
     ));
     assert_eq!(compiled.abilities[0].spec.targets.len(), 1);
-    assert!(
-        compiled.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| {
-                matches!(
-                    operation,
-                    Operation::ApplyAction {
-                        kind: ActionKind::CreateChosenSourceDamageRedirection,
-                        inputs,
-                        continuation_slot: Some(0),
-                        ..
-                    } if inputs.len() == 1
-                )
-            })
-    );
+    assert!(moves_to_the_target(&compiled.abilities[0].program));
+    vizier_rules::verify(
+        &compiled.abilities[0].program,
+        &vizier_rules::NativeRegistry::default(),
+    )
+    .expect("verified program");
     assert!(
         compiled.abilities[0]
             .program
@@ -437,25 +420,18 @@ fn jade_monolith_compiles_as_targeted_chosen_source_redirection() {
         &ruleset,
     )
     .expect("opponent-chosen source redirection");
-    assert!(matches!(
-        &opponent_chosen.abilities[0].ast,
-        AbilityAst::ActivatedEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::ReplaceDamage {
-                amount: crate::DamageReplacementAmount::All,
-                recipient: crate::EffectRecipient::AbilityController,
-                source: crate::DamageSourceSpec::Chosen { color: None },
-                outcome: crate::DamageReplacementOutcome::RedirectToOpponentChosenTarget,
-            })])
-    ));
+    let redirect = &opponent_chosen.abilities[0];
+    assert!(redirect.spec.activation.is_some());
+    assert_eq!(redirect.program.parameters.len(), 1);
+    assert_eq!(
+        redirect.program.parameters[0].value_type,
+        vizier_rules::ValueType::Target
+    );
     assert!(matches!(
         opponent_chosen.abilities[0].spec.targets.as_slice(),
         [target] if target.chooser == crate::TargetChooser::OpponentChosenByAbilityController
     ));
-    assert!(
-        vizier_content_magic::is_chosen_source_damage_redirection_to_target(
-            &opponent_chosen.abilities[0].program
-        )
-    );
+    assert!(moves_to_the_target(&redirect.program));
     assert!(
         opponent_chosen.abilities[0]
             .program
@@ -473,122 +449,60 @@ fn personal_incarnation_compiles_redirection_and_owner_life_loss() {
         &ruleset,
     )
     .expect("Personal Incarnation");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.authority == crate::ActivationAuthority::SourceOwner
-                && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::ReplaceDamage {
-                    amount: crate::DamageReplacementAmount::Next(NumberExpr::Constant(1)),
-                    recipient: crate::EffectRecipient::Source,
-                    source: crate::DamageSourceSpec::Any,
-                    outcome: crate::DamageReplacementOutcome::RedirectTo(
-                        crate::EffectPlayer::SourceOwner
-                    ),
-                })])
-    ));
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.subject == crate::TriggerSubject::Source
-                && matches!(effects.as_slice(), [EffectSpec::SourceOwnerLosesHalfLifeRoundedUp])
-    ));
     assert_eq!(
         compiled.abilities[0]
             .spec
             .activation
             .as_ref()
-            .expect("activated ability")
+            .unwrap()
             .authority,
         ActivationAuthority::SourceOwner
     );
-    assert!(
-        compiled
-            .abilities
-            .iter()
-            .flat_map(|ability| &ability.program.operations)
-            .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
-    );
     let redirection = &compiled.abilities[0].program;
-    assert_eq!(
-        redirection.required_capabilities,
-        std::collections::BTreeSet::from([
-            Capability::OwnerQuery,
-            Capability::CoreAction(ActionKind::CreateDamageRedirectionToPlayer),
-        ])
+    assert!(redirection.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateDamageRedirectionToPlayer,
+            ..
+        }
+    )));
+    assert!(
+        redirection
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
     );
-    assert!(matches!(
-        redirection.operations.as_slice(),
-        [
-            Operation::Query {
-                kind: QueryKind::Owner,
-                ..
-            },
-            Operation::ConstInt { value: 1, .. },
-            Operation::ApplyAction {
-                kind: ActionKind::CreateDamageRedirectionToPlayer,
-                ..
-            },
-            Operation::Return,
-        ]
-    ));
     let life_loss = &compiled.abilities[1].program;
-    assert_eq!(
-        life_loss.required_capabilities,
-        std::collections::BTreeSet::from([
-            Capability::OwnerQuery,
-            Capability::StateQuery,
-            Capability::LifeChangeProposal,
-        ])
-    );
-    assert!(matches!(
-        life_loss.operations.as_slice(),
-        [
-            Operation::Query {
-                kind: QueryKind::ObjectOwner,
-                ..
-            },
-            Operation::Query {
-                kind: QueryKind::PlayerLifeTotal,
-                ..
-            },
-            Operation::ConstInt { value: 0, .. },
-            Operation::CheckedSubtractFloorZero { .. },
-            Operation::ConstInt { value: 2, .. },
-            Operation::CheckedDivide {
-                rounding: IntegerDivisionRounding::Ceiling,
-                ..
-            },
-            Operation::CheckedNegate { .. },
-            Operation::ProposeEvent {
-                kind: ProposalKind::LifeChange,
-                ..
-            },
-            Operation::Return,
-        ]
-    ));
+    assert!(life_loss.operations.iter().any(|op| matches!(
+        op,
+        Operation::Query {
+            kind: QueryKind::ObjectOwner,
+            ..
+        }
+    )));
+    assert!(life_loss.operations.iter().any(|op| matches!(
+        op,
+        Operation::CheckedDivide {
+            rounding: IntegerDivisionRounding::Ceiling,
+            ..
+        }
+    )));
+    assert!(life_loss.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: ProposalKind::LifeChange,
+            ..
+        }
+    )));
 }
 
 #[test]
 fn forcefield_compiles_without_card_identity_dispatch() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000169","name":"Generic Forcefield","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{1}: The next time an unblocked creature of your choice would deal combat damage to you this turn, prevent all but 1 of that damage."}"#,
-        &ruleset,
-    )
-    .expect("chosen unblocked combat prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if !activation.taps_source && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::AllBut(NumberExpr::Constant(1)),
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                source: crate::DamageSourceSpec::ChosenUnblockedCreature,
-                kind: crate::PreventedDamageKind::Combat,
-                rider: crate::DamagePreventionRider::None,
-            })])
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000169","name":"Generic Forcefield","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{1}: The next time an unblocked creature of your choice would deal combat damage to you this turn, prevent all but 1 of that damage."}"#;
+    let compiled =
+        compile_oracle_fixture(source, &ruleset).expect("chosen unblocked combat prevention");
+
     assert!(compiled.abilities[0].spec.targets.is_empty());
     assert!(
         compiled.abilities[0]
@@ -614,47 +528,33 @@ fn forcefield_compiles_without_card_identity_dispatch() {
             .iter()
             .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
     );
+    assert!(
+        !compiled.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .taps_source
+    );
+    assert_action_integer_input(
+        &compiled.abilities[0].program,
+        ActionKind::CreateUnblockedCombatDamagePrevention,
+        0,
+        1,
+    );
+    ruleset
+        .verify(&compiled.abilities[0].program)
+        .expect("verified program");
 }
 
 #[test]
 fn chosen_source_prevention_with_life_gain_compiles_without_card_identity() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000161","name":"Generic Reverse Damage","layout":"normal","mana_cost":"{1}{W}{W}","type_line":"Instant","oracle_text":"The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way."}"#,
-        &ruleset,
-    )
-    .expect("chosen-source prevention with life gain");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                source: crate::DamageSourceSpec::Chosen { color: None },
-                kind: crate::PreventedDamageKind::Any,
-                rider: crate::DamagePreventionRider::GainLifeEqualToPrevented,
-            })])
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000161","name":"Generic Reverse Damage","layout":"normal","mana_cost":"{1}{W}{W}","type_line":"Instant","oracle_text":"The next time a source of your choice would deal damage to you this turn, prevent that damage. You gain life equal to the damage prevented this way."}"#;
+    let compiled =
+        compile_oracle_fixture(source, &ruleset).expect("chosen-source prevention with life gain");
+
     assert!(compiled.abilities[0].spec.targets.is_empty());
-    assert!(
-        compiled.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| {
-                matches!(
-                    operation,
-                    Operation::ApplyAction {
-                        kind: ActionKind::CreateChosenSourceDamagePrevention,
-                        inputs,
-                        continuation_slot: Some(0),
-                        ..
-                    } if inputs.len() == 3
-                )
-            })
-    );
     assert!(
         compiled.abilities[0]
             .program
@@ -662,26 +562,26 @@ fn chosen_source_prevention_with_life_gain_compiles_without_card_identity() {
             .iter()
             .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
     );
+    chosen_source_effect(
+        &compiled.abilities[0].program,
+        (vizier_rules::ChosenSourceFilterKind::Any, 0),
+        vizier_rules::ProtectedPlayers::Controller,
+        vizier_rules::PreventionRider::ControllerGainsLife,
+    );
+    vizier_rules::verify(
+        &compiled.abilities[0].program,
+        &vizier_rules::NativeRegistry::default(),
+    )
+    .expect("verified program");
 }
 
 #[test]
 fn chosen_source_damage_reflection_compiles_without_card_identity() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000171","name":"Generic Reprisal","layout":"normal","mana_cost":"{W}{W}","type_line":"Instant","oracle_text":"The next time a source of your choice would deal damage to you this turn, instead that source deals that much damage to you and Generic Reprisal deals that much damage to that source's controller."}"#,
-        &ruleset,
-    )
-    .expect("chosen-source damage reflection");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::ReplaceDamage {
-                amount: crate::DamageReplacementAmount::All,
-                recipient: crate::EffectRecipient::AbilityController,
-                source: crate::DamageSourceSpec::Chosen { color: None },
-                outcome: crate::DamageReplacementOutcome::ReflectToSourceController,
-            })])
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000171","name":"Generic Reprisal","layout":"normal","mana_cost":"{W}{W}","type_line":"Instant","oracle_text":"The next time a source of your choice would deal damage to you this turn, instead that source deals that much damage to you and Generic Reprisal deals that much damage to that source's controller."}"#;
+    let compiled =
+        compile_oracle_fixture(source, &ruleset).expect("chosen-source damage reflection");
+
     assert!(compiled.abilities[0].spec.targets.is_empty());
     assert!(
         compiled.abilities[0]
@@ -724,18 +624,17 @@ fn creature_damage_redirection_replacement_compiles_without_card_identity() {
             .expect("optional creature damage redirection");
         let ability = &compiled.abilities[0];
 
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.effects
-                    == [EffectSpec::ReplacementEffect(
-                        crate::ReplacementEffectSpec::CreatureDamageToController
-                    )]
-        ));
-        assert_eq!(
-            ability.spec.duration,
-            Some(crate::EffectDuration::UntilEndOfTurn)
-        );
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ConstDuration {
+                value: vizier_rules::DurationKind::UntilEndOfTurn,
+                ..
+            }
+        )));
+        default_ruleset()
+            .unwrap()
+            .verify(&ability.program)
+            .expect("verified replacement");
         assert_eq!(
             vizier_content_magic::decode_created_replacement(&ability.program),
             Some(vizier_content_magic::CreatedReplacement::CreatureDamageToController)
@@ -761,17 +660,7 @@ fn combat_damage_prevention_compiles_without_card_identity() {
         &ruleset,
     )
     .expect("combat damage prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::All,
-                source: crate::DamageSourceSpec::Any,
-                kind: crate::PreventedDamageKind::Combat,
-                rider: crate::DamagePreventionRider::None,
-            })])
-    ));
+
     assert!(
         compiled.abilities[0]
             .program
@@ -790,24 +679,18 @@ fn combat_damage_prevention_compiles_without_card_identity() {
 
 fn flying_creature_prevention_compiles_to_typed_source_filtered_action() {
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000263","name":"Generic Flying Ward","layout":"normal","mana_cost":"{4}","type_line":"Artifact Creature — Scarecrow","oracle_text":"{6}, {T}: Prevent all damage that would be dealt to you this turn by creatures with flying.","power":"2","toughness":"3","keywords":[]}"#,
-        &ruleset,
-    )
-    .expect("flying-creature prevention");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::Recipient(
-                    crate::EffectRecipient::AbilityController
-                ),
-                source: crate::DamageSourceSpec::FlyingCreatures,
-                kind: crate::PreventedDamageKind::Any,
-                rider: crate::DamagePreventionRider::None,
-            })])
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000263","name":"Generic Flying Ward","layout":"normal","mana_cost":"{4}","type_line":"Artifact Creature — Scarecrow","oracle_text":"{6}, {T}: Prevent all damage that would be dealt to you this turn by creatures with flying.","power":"2","toughness":"3","keywords":[]}"#;
+    let compiled = compile_oracle_fixture(source, &ruleset).expect("flying-creature prevention");
+    assert!(compiled.abilities[0].program.operations.iter().any(|op| {
+        matches!(
+            op,
+            Operation::ConstInt {
+                value: vizier_rules::SPECIAL_PREVENTION_FLYING_CREATURES,
+                ..
+            }
+        )
+    }));
+
     assert!(
         compiled.abilities[0]
             .program
@@ -832,4 +715,85 @@ fn flying_creature_prevention_compiles_to_typed_source_filtered_action() {
             .iter()
             .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
     );
+}
+
+/// A chosen-source effect is one choice of the source and one created damage
+/// effect that takes it (rules 609.7 and 614.9). Returns the inputs of that
+/// effect.
+pub(super) fn chosen_source_effect(
+    program: &vizier_rules::Program,
+    (kind, mask): (vizier_rules::ChosenSourceFilterKind, i64),
+    players: vizier_rules::ProtectedPlayers,
+    rider: vizier_rules::PreventionRider,
+) -> Vec<vizier_rules::Register> {
+    let action = |wanted| {
+        program.operations.iter().find_map(|op| match op {
+            Operation::ApplyAction { kind, inputs, .. } if *kind == wanted => Some(inputs),
+            _ => None,
+        })
+    };
+    let integer = |register| {
+        program.operations.iter().find_map(|op| match op {
+            Operation::ConstInt { out, value } if *out == register => Some(*value),
+            _ => None,
+        })
+    };
+    let chosen = action(ActionKind::ChooseDamageSource).expect("source choice");
+    assert_eq!(
+        [integer(chosen[0]), integer(chosen[1])],
+        [Some(kind.runtime_tag()), Some(mask)]
+    );
+    let inputs = action(ActionKind::CreateDamageEffect).expect("damage effect");
+    assert_eq!(integer(inputs[3]), Some(players.tag()));
+    // "The next time": one use.
+    assert!(
+        program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstBool { out, value: true } if *out == inputs[5]))
+    );
+    assert_eq!(integer(inputs[6]), Some(rider.tag()));
+    assert_eq!(
+        integer(inputs[8]),
+        Some(vizier_rules::DamageSideForm::Chosen.tag())
+    );
+    inputs.clone()
+}
+
+fn assert_action_integer_input(
+    program: &vizier_rules::Program,
+    kind: ActionKind,
+    index: usize,
+    expected: i64,
+) {
+    let inputs = program
+        .operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::ApplyAction {
+                kind: actual,
+                inputs,
+                ..
+            } if *actual == kind => Some(inputs),
+            _ => None,
+        })
+        .expect("action");
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { out, value } if *out == inputs[index] && *value == expected
+    )));
+}
+
+/// The created damage effect of the chosen source names the target
+/// parameter (rule 614.9).
+fn moves_to_the_target(program: &vizier_rules::Program) -> bool {
+    program.operations.iter().any(|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::CreateDamageEffect,
+                inputs,
+                ..
+            } if inputs.contains(&program.parameters[0])
+        )
+    })
 }

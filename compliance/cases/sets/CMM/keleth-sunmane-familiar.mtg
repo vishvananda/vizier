@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.keleth-sunmane-familiar";
+case = "Keleth puts one counter on an attacking commander of its controller and none on other attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Keleth, Sunmane Familiar"];
+covers = ["603.2", "903.3", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6df7f4b4-a3a8-44d0-845f-84304bf6a3f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $leader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $leader, $plain] at B;
+}

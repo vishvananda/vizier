@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SNC.darling-of-the-masses";
+case = "Darling of the Masses creates a Citizen token when it attacks and pumps only the other Citizens of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Darling of the Masses"];
+covers = ["603.2", "111.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "96818698-c104-48f4-b73f-c8722d1d1be4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

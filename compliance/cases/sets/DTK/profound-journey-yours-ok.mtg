@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DTK.profound-journey-yours-ok";
+case = "Profound Journey can target the card in the graveyard of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Profound Journey"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "070e3224-0f89-4716-b91b-0131eff6146f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A cast $card targeting $mine;
+}

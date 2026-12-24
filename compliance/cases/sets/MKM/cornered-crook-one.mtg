@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.cornered-crook-one";
+case = "With one artifact Cornered Crook sacrifices it and deals three damage to the chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Cornered Crook"];
+covers = ["603.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4477eeab-a51a-4dc2-9c97-83f2551d8b54" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.ioreth-of-the-healing-house-two";
+case = "Ioreth taps to untap two other legendary creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Ioreth of the Healing House"];
+covers = ["602.2b", "701.26b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af6e4c3e-0276-4f72-9a70-25868fe8bba5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "8b21146d-3e92-46e7-b5d9-8240fba5088e" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$one, $two]; };
+}

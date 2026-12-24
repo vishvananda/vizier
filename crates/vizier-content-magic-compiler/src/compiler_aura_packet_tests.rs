@@ -43,7 +43,6 @@ pub(crate) fn aura_oracle_contracts_roundtrip_and_render() {
 }
 
 pub(crate) fn assert_packet_contract() {
-    crate::compiler_aura_characteristics::assert_aura_packet_contract();
     crate::compiler_triggers::upkeep_discard::assert_packet_contract();
     crate::compiler_triggers::attached_player_combat::assert_packet_contract();
     crate::compiler_granted_ability::attached::tests::parses_upkeep_discard_trigger_granted_to_enchanted_creature();

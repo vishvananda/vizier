@@ -1,4 +1,5 @@
-//! Rebuild Learn from verified IR; never copy a host evaluation into the root.
+//! Rebuild a choice from outside the game from verified IR; never copy a host
+//! evaluation into the root.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::super::{pending_meta, record_pending_command};
 use crate::game::analysis::semantic_references::component_definitions;
@@ -40,18 +41,19 @@ pub(super) fn restore(
         return Err(invalid);
     }
     let object = *bindings.get(&handle).ok_or(invalid)?;
-    let candidates =
-        crate::game::resolution_evaluation::learn::candidates(engine, choice.decision_player)
-            .map_err(|_| invalid)?;
-    if component_definitions(engine, &candidates)? != choice.candidates {
-        return Err(invalid);
-    }
-    let evaluation = crate::game::resolution_evaluation::learn::rebuild_component_evaluation(
+    let evaluation = crate::game::resolution_evaluation::outside_card::rebuild(
         engine,
         object,
         choice.decision_player,
     )
     .map_err(|_| invalid)?;
+    let candidates = crate::game::resolution_evaluation::outside_card::request(&evaluation)
+        .map_err(|_| invalid)?
+        .candidates
+        .clone();
+    if component_definitions(engine, &candidates)? != choice.candidates {
+        return Err(invalid);
+    }
     let meta = pending_meta(engine, choice.command_player);
     // Evaluated spell and ability choices both use ResolutionAbility internally.
     let mut cursor = InFlightAction::for_component_choice(

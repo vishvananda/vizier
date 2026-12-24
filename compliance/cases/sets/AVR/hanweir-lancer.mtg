@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AVR.hanweir-lancer";
+case = "A paired partner gets first strike and an unpaired creature does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Hanweir Lancer"];
+covers = ["702.95a", "702.95b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5fa9de04-6b70-4162-9ffb-6334277a4f30" as $card { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $lone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mate;
+  A attack [$mate, $lone] at B hold;
+  A pass priority; B pass priority;
+  B block [$b1 -> $mate, $b2 -> $lone];
+}

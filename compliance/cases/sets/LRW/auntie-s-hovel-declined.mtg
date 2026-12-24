@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LRW.auntie-s-hovel-declined";
+case = "Auntie's Hovel: declined as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Auntie's Hovel"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "245469ff-72b6-4846-8a82-a1d29f4d09bb" as $card { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 1;
+}

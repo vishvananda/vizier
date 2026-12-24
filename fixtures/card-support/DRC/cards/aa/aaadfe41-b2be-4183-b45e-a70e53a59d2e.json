@@ -6,7 +6,15 @@
     "136"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.C18.retrofitter-foundry",
+    "set.C18.retrofitter-foundry-servo",
+    "set.C18.retrofitter-foundry-thopter",
+    "set.C18.retrofitter-foundry-thopter-tap"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.ghost-lit-stalker-channel";
+case = "Channel discards the Stalker and the target discards exactly four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Ghost-Lit Stalker"];
+covers = ["602.2b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  card oracle "90a4c5ed-d268-4216-9b55-0a38406efd74" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h4 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h5 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  B choose for $card choice 0 = [$h1, $h2, $h3, $h4];
+}

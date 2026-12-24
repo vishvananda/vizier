@@ -5,8 +5,15 @@
   "collector_numbers": [
     "250"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.ECL.voracious-tome-skimmer",
+    "set.ECL.voracious-tome-skimmer-ground",
+    "set.ECL.voracious-tome-skimmer-unblocked"
+  ]
 }

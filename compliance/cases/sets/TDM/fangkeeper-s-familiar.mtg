@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.TDM.fangkeeper-s-familiar";
+case = "Three Familiars with flash counter a creature spell, destroy an enchantment, and gain three life with surveil three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Fangkeeper's Familiar"];
+covers = ["702.8a", "700.2b", "701.25a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 3, green: 3, blue: 3, colorless: 3 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "06343800-b555-4a13-ad4d-19e37d200138" as $c1 { owner = A; zone = hand; }
+  card oracle "06343800-b555-4a13-ad4d-19e37d200138" as $c2 { owner = A; zone = hand; }
+  card oracle "06343800-b555-4a13-ad4d-19e37d200138" as $c3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t1; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $c1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $c1 choice 0 = 3;
+  A choose for $c1 choice 0 = $bear;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $c2;
+  A choose for $c2 choice 0 = 2;
+  A choose for $c2 choice 0 = $seal;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $c3;
+  A choose for $c3 choice 0 = 1;
+  B pass priority;
+  A pass priority;
+  A choose for $c3 choice 0 = ordered [$t1];
+  A choose for $c3 choice 0 = $t2;
+}

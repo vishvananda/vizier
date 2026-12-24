@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.white-sun-s-zenith";
+case = "White Sun's Zenith creates X 2/2 white Cats and is shuffled into the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "White Sun's Zenith"];
+covers = ["107.3a", "111.2", "608.2n", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 2 };
+  mana B = {};
+  card oracle "ea4a9299-c2b3-4092-89dd-28142b203d60" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2;
+      card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1;
+    }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

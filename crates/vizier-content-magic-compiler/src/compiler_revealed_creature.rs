@@ -1,21 +1,9 @@
 //! The compound reveal/entry instruction uses the ordinary staged selection owner.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectSpec, LibraryTopAction};
+use crate::{AbilityKind, AbilitySpec, EffectSpec, LibraryTopAction};
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProgramKind, RegionKind, Register, ValueType,
 };
-pub(crate) fn spell(count: u16, counters: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::LibraryTop(
-                LibraryTopAction::RevealCreatureWithCountersAndHexproof { count, counters },
-            )],
-            None,
-        ),
-        "library.reveal_creature_with_counters_and_hexproof",
-        "library.reveal_creature_with_counters_and_hexproof",
-    )
-}
+
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [
         EffectSpec::LibraryTop(LibraryTopAction::RevealCreatureWithCountersAndHexproof {
@@ -34,6 +22,16 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
         AbilityKind::Triggered => ProgramKind::TriggerResolution,
         AbilityKind::Static => return None,
     };
+    program(kind, *count, *counters)
+}
+
+pub(crate) fn program(kind: ProgramKind, count: u16, counters: u16) -> Option<Program> {
+    if ![count, counters]
+        .into_iter()
+        .all(|amount| (1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(&amount))
+    {
+        return None;
+    }
     let player = Register::new(0, ValueType::Player);
     let library = Register::new(1, ValueType::Region);
     let battlefield = Register::new(2, ValueType::Region);
@@ -68,11 +66,11 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
             },
             Operation::ConstInt {
                 out: look,
-                value: i64::from(*count),
+                value: i64::from(count),
             },
             Operation::ConstInt {
                 out: amount,
-                value: i64::from(*counters),
+                value: i64::from(counters),
             },
             Operation::ApplyAction {
                 kind: action,
@@ -99,27 +97,4 @@ pub(crate) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
     hash.u32(u32::from(*count));
     hash.u32(u32::from(*counters));
     true
-}
-
-pub(crate) fn target_counters(
-    predicate: crate::TargetSpecPredicate,
-    counter: crate::CounterKind,
-    amount: crate::CounterChangeAmount,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(predicate)],
-            vec![crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::ChangeObjectCounters {
-                    optional: false,
-                    counter: Some(counter),
-                    amount,
-                    recipient: crate::EffectRecipient::Target,
-                },
-            )],
-            None,
-        ),
-        "spell.target_counter",
-        "counter.change_target",
-    )
 }

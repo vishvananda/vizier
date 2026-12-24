@@ -5,8 +5,15 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.AER.kari-zev-s-expertise",
+    "set.AER.kari-zev-s-expertise-three",
+    "set.AER.kari-zev-s-expertise-two"
+  ]
 }

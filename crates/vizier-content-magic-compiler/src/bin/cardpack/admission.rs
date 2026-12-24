@@ -1,7 +1,7 @@
 //! Set admission: a card is a candidate only when it compiles and a catalog
 //! linked from its set renders the card's public rules text.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{AbilityOwner, CardDefId, DefinitionCatalog};
 use vizier_content_magic_compiler::{
@@ -16,6 +16,9 @@ use super::ToolError;
 pub(super) struct SetAdmission<'a> {
     pub(super) admitted: Vec<&'a CardSource>,
     pub(super) coverage: CoverageReport,
+    /// The cards that an admitted card names and that a pack must hold beside
+    /// it (rule 111.11), as Oracle ID and name.
+    pub(super) named: BTreeMap<String, BTreeSet<(String, String)>>,
 }
 
 /// Compiles every card, links the compiled ones into one catalog and demotes
@@ -27,27 +30,58 @@ pub(super) fn admit_set<'a>(
 ) -> Result<SetAdmission<'a>, ToolError> {
     let grammar = vizier_content_magic_compiler::OracleGrammarCompiler::shared()
         .map_err(|error| ToolError::OracleGrammar(error.to_string()))?;
-    admit_set_with(cards, ruleset, |card, ruleset| {
-        grammar.compile(card, ruleset)
-    })
+    admit_set_with(
+        cards,
+        ruleset,
+        |card, ruleset| grammar.compile(card, ruleset),
+        &mut |name| Err(format!("missing named definition {name:?}")),
+    )
 }
 
 pub(super) fn admit_set_with<'a>(
     cards: &'a [CardSource],
     ruleset: &Ruleset,
     compile: impl Fn(&CardSource, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
+    load: &mut dyn FnMut(&str) -> Result<CompiledCard, String>,
 ) -> Result<SetAdmission<'a>, ToolError> {
     let mut coverage = Vec::with_capacity(cards.len());
     let mut admitted = Vec::with_capacity(cards.len());
     let mut compiled = Vec::new();
-    let mut owners = BTreeMap::new();
+    // A card answers for itself and for each card that it names.
+    let mut owners = BTreeMap::<String, BTreeSet<usize>>::new();
+    let mut linked = Vec::new();
+    let mut named = BTreeMap::new();
     for (index, card) in cards.iter().enumerate() {
         match compile(card, ruleset) {
             Ok(card) => {
-                owners.insert(card.card.oracle_id.clone(), index);
                 coverage.push(card.coverage.clone());
+                let own = card.card.oracle_id.clone();
+                let graph = CompiledCard::with_named_conjure_dependencies(vec![card], &mut *load);
+                let mut graph = match graph {
+                    Ok(graph) => graph.into_iter(),
+                    Err(detail) => {
+                        refuse(
+                            &mut coverage[index],
+                            UnsupportedReason::UnsupportedSyntax,
+                            detail,
+                        );
+                        admitted.push(false);
+                        continue;
+                    }
+                };
+                owners.entry(own.clone()).or_default().insert(index);
                 admitted.push(true);
-                compiled.push(card);
+                compiled.extend(graph.next());
+                let mut dependencies = BTreeSet::new();
+                for card in graph {
+                    let id = card.card.oracle_id.clone();
+                    owners.entry(id.clone()).or_default().insert(index);
+                    dependencies.insert((id, card.card.name.clone()));
+                    linked.push(card);
+                }
+                if !dependencies.is_empty() {
+                    named.insert(own, dependencies);
+                }
             }
             Err(failure) => {
                 coverage.push(*failure);
@@ -55,6 +89,12 @@ pub(super) fn admit_set_with<'a>(
             }
         }
     }
+    let mut present = compiled
+        .iter()
+        .map(|card| card.card.oracle_id.clone())
+        .collect::<BTreeSet<_>>();
+    linked.retain(|card| present.insert(card.card.oracle_id.clone()));
+    compiled.extend(linked);
     let compiled =
         link_catalog_dependencies(compiled, ruleset).map_err(CardPackCompileError::from)?;
     let set_ruleset = ruleset_for_cards(ruleset, &compiled)?;
@@ -63,12 +103,13 @@ pub(super) fn admit_set_with<'a>(
         .err()
         .map_or_else(Vec::new, |failure| failure.errors);
     for error in &errors {
-        let index = printed_definition(&catalog, error.card)
+        let answering = printed_definition(&catalog, error.card)
             .and_then(|card| owners.get(card))
-            .copied()
             .ok_or(ToolError::Catalog(CatalogError::InvalidReference))?;
-        demote(&mut coverage[index], error);
-        admitted[index] = false;
+        for index in answering {
+            demote(&mut coverage[*index], error);
+            admitted[*index] = false;
+        }
     }
     Ok(SetAdmission {
         admitted: cards
@@ -77,6 +118,7 @@ pub(super) fn admit_set_with<'a>(
             .filter_map(|(card, admitted)| admitted.then_some(card))
             .collect(),
         coverage: CoverageReport::from_cards(coverage),
+        named,
     })
 }
 
@@ -98,14 +140,22 @@ fn printed_definition(catalog: &DefinitionCatalog, id: CardDefId) -> Option<&str
 }
 
 fn demote(coverage: &mut CardCoverage, error: &RulesTextError) {
+    refuse(
+        coverage,
+        UnsupportedReason::UnrenderableRulesText,
+        rules_text_detail(error),
+    );
+}
+
+fn refuse(coverage: &mut CardCoverage, reason: UnsupportedReason, detail: String) {
     coverage.status = CoverageStatus::Unsupported;
     coverage.diagnostics.push(Diagnostic {
-        reason: UnsupportedReason::UnrenderableRulesText,
+        reason,
         face: None,
         ability: None,
         source_start: 0,
         source_end: 0,
-        detail: rules_text_detail(error),
+        detail,
     });
 }
 

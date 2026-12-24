@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.gaea-s-protector-block";
+case = "The only able creature blocks Gaea's Protector and not the other attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Gaea's Protector"];
+covers = ["509.1c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d91d5d22-9f94-4a41-9970-0a8ddd2f7711" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  B block [$blocker -> $card];
+}

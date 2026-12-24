@@ -1,0 +1,72 @@
+//! One move of an object, or its declaration as an attacker, as the rules read
+//! it later in the turn. It keeps the public characteristics of its own moment
+//! and names no card.
+
+use vizier_content_magic::{KeywordAbilityId, SubtypeId};
+use vizier_core::PlayerId;
+use vizier_rules::HistoryZone;
+
+/// A change of zone, the creation of a token, a spell put on the stack, or an
+/// attacker declared. A move that both leaves and arrives in public has one
+/// fact for each end.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is an independent fact of the move"
+)]
+pub struct HistoryMove {
+    /// The zone left. None is a created token, or a cast from a hand that is
+    /// not the caster's.
+    pub from: Option<HistoryZone>,
+    /// The zone entered; none when the object ceased to exist.
+    pub to: Option<HistoryZone>,
+    /// The characteristics are the last known ones before the move (603.10a),
+    /// not those of the object that arrived.
+    pub departed: bool,
+    /// Runtime bits of the region card types.
+    pub card_types: u8,
+    /// One bit for each supertype runtime tag, from bit zero for tag one.
+    pub supertypes: u8,
+    /// In ascending order, each once.
+    pub subtypes: Vec<SubtypeId>,
+    /// Runtime color bits.
+    pub colors: u8,
+    pub mana_value: i64,
+    /// An undefined power or toughness reads as zero (rule 208.5).
+    pub power: i64,
+    pub toughness: i64,
+    pub token: bool,
+    /// The permanent was declared as an attacker (rule 508.1a), so it left and
+    /// entered no zone. Only its first declaration of a turn is recorded.
+    pub attacked: bool,
+    /// The Kindred card type, which the region card type bits do not name.
+    pub kindred: bool,
+    /// The departure was a sacrifice (rule 701.21a).
+    pub sacrificed: bool,
+    /// The cast spell was kicked (rule 702.33d). Only a cast records this and
+    /// the two facts that follow it.
+    pub kicked: bool,
+    /// The spell was cast face down (rule 708.4).
+    pub face_down: bool,
+    /// The keywords the spell had as it was cast, in ascending order, each
+    /// once.
+    pub keywords: Vec<KeywordAbilityId>,
+    /// The controller on the battlefield or the stack; a card elsewhere has
+    /// none.
+    pub controller: Option<PlayerId>,
+    pub owner: PlayerId,
+}
+
+impl HistoryMove {
+    /// An attack declaration names no zone and is no departure. Only a
+    /// departure from the battlefield is a sacrifice, and only a move to the
+    /// stack keeps the facts of a cast.
+    #[must_use]
+    pub fn consistent(&self) -> bool {
+        (!self.attacked || !self.departed && self.from.is_none() && self.to.is_none())
+            && (!self.sacrificed || self.departed && self.from == Some(HistoryZone::Battlefield))
+            && (self.to == Some(HistoryZone::Stack)
+                || !self.kicked && !self.face_down && self.keywords.is_empty())
+            && self.keywords.windows(2).all(|pair| pair[0] < pair[1])
+    }
+}

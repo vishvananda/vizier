@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.mind-flayer";
+case = "Each Flayer steals a creature, and the creature returns when its Flayer dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Mind Flayer"];
+covers = ["603.6a", "611.2b", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 }; mana B = { red: 1 };
+  card oracle "8dd473c7-afd9-40f1-bb8e-0a00f4687318" as $card { owner = A; zone = hand; }
+  card oracle "8dd473c7-afd9-40f1-bb8e-0a00f4687318" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $b1;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

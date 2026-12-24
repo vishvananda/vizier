@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.herd-heirloom-theirs";
+case = "The Heirloom can not target a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Herd Heirloom"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78b6dd40-c182-4037-a4d3-9fd012b2c584" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bfcaa0a4-2fc5-4e27-8b79-802e365c71f2" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bfcaa0a4-2fc5-4e27-8b79-802e365c71f2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A activate $card ability printed 2 targeting $theirs;
+}

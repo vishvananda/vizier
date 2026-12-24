@@ -5,8 +5,15 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.attackers",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.RIX.admiral-s-order",
+    "set.RIX.admiral-s-order-full",
+    "set.RIX.admiral-s-order-no-attack"
+  ]
 }

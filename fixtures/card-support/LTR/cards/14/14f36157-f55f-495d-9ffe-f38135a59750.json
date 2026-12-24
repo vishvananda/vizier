@@ -7,8 +7,14 @@
     "441",
     "481"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.LTR.shire-shirriff",
+    "set.LTR.shire-shirriff-leaves"
+  ]
 }

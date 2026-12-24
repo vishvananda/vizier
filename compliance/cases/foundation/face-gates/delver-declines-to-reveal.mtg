@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.face_gates.delver_declines_to_reveal";
+case = "Delver of Secrets does not transform when the reveal is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-gates", "optional-reveal", "persistence:face-gates-delver-declines-to-reveal"];
+covers = ["603.2b", "608.2c", "701.20a", "701.27a", "712.8a"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "edd531b9-f615-4399-8c8c-1c5e18c4acbf" as $delver { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $delver choice 0 = false;
+}

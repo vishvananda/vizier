@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ability_kinds.power_mana_reads_source";
+case = "A mana ability adds mana equal to the current power of its source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "mana-ability"];
+covers = ["605.1a", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "84244aa6-11be-4940-b102-e029f955fc9a" as $joiner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $joiner ability printed 1;
+}

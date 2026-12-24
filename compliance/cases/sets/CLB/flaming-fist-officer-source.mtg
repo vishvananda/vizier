@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.flaming-fist-officer-source";
+case = "When one copy dies only the other copy gets a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Flaming Fist Officer"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "bf06b2a8-2bb5-4eae-8306-d051c5d9f462" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf06b2a8-2bb5-4eae-8306-d051c5d9f462" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $second;
+}

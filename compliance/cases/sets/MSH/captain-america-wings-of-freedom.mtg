@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSH.captain-america-wings-of-freedom";
+case = "Attacking with toughness three gives each other Hero of its controller +3/+3 and nobody else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Captain America, Wings of Freedom"];
+covers = ["508.1m", "611.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "942ac2ac-7528-4768-8398-8520a8ee15e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $str { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $h2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3966c94b-e597-4b3f-a4f5-001d52fff9fe" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $str targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

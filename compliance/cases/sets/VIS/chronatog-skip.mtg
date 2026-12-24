@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.VIS.chronatog-skip";
+case = "The controller skips the next turn, so the opponent takes two turns in a row";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Chronatog"];
+covers = ["500.11", "614.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "bb300e38-32d7-4152-9a82-88d43af99f19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

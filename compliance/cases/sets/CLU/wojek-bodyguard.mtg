@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLU.wojek-bodyguard";
+case = "The Bodyguard attacks with others and mentors the one with lesser power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Wojek Bodyguard"];
+covers = ["702.134a", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8de57b66-cb97-44e4-8c0d-8ecf3202c299" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $giant, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  B block [];
+}

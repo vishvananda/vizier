@@ -14,7 +14,8 @@ pub(super) fn evaluate(
             ActionKind::AttackingTokenBatchWithDelayedSacrifice,
         ));
     };
-    let amount = int_value(registers, count.index)?;
+    // A number that the card defines can be negative (rule 107.1b).
+    let amount = int_value(registers, count.index)?.max(0);
     let count = u16::try_from(amount).map_err(|_| {
         EvaluationError::UnsupportedAction(ActionKind::AttackingTokenBatchWithDelayedSacrifice)
     })?;
@@ -28,6 +29,26 @@ pub(super) fn evaluate(
             definition: token_definition_value(registers, definition.index)?,
             controller: player_value(registers, controller.index)?,
             count,
+            ability: ability_value(registers, ability.index)?,
+            boundary: super::schedule_boundary_value(registers, boundary.index)?,
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn evaluate_copies(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let kind = ActionKind::CreateCopiesForEachOpponent;
+    let [copied, definition, ability, boundary] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::CreateCopiesForEachOpponent {
+            copied: super::object_value(registers, copied.index)?.clone(),
+            definition: token_definition_value(registers, definition.index)?,
             ability: ability_value(registers, ability.index)?,
             boundary: super::schedule_boundary_value(registers, boundary.index)?,
         },
@@ -104,11 +125,25 @@ pub(in crate::game::evaluator) mod tests {
                 )]
             );
         }
-        for count in [
-            -1,
-            i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1,
-            i64::MAX,
-        ] {
+        // A negative number that a card defines creates no token (rule 107.1b).
+        for count in [-1, i64::MIN] {
+            registers.insert(2, RuntimeValue::Int(count));
+            let mut effects = Vec::new();
+            evaluate(&inputs, &registers, &mut effects).unwrap();
+            assert_eq!(
+                effects,
+                vec![ProgramEffect::CoreAction(
+                    CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice {
+                        definition,
+                        controller,
+                        count: 0,
+                        ability,
+                        boundary,
+                    }
+                )]
+            );
+        }
+        for count in [i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1, i64::MAX] {
             registers.insert(2, RuntimeValue::Int(count));
             let mut effects = Vec::new();
             assert!(evaluate(&inputs, &registers, &mut effects).is_err());

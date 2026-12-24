@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LRW.mournwhelk-hard";
+case = "A normally cast Mournwhelk makes the target player discard two and stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Mournwhelk"];
+covers = ["702.74a", "603.6a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "10277cc5-f53b-4b33-bd68-edb0534a2040" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = [$h1, $h2];
+}

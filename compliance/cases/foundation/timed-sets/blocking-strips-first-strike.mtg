@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.timed_sets.blocking_strips_first_strike";
+case = "A creature that a Champion blocks loses first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["611.2a", "613.1f", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ef2a24f5-ce5e-4054-843a-2cae0c66318a" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9352e742-9a22-4463-b41f-3117ff1540ed" as $champion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$knight] at B hold;
+  B block [$champion -> $knight];
+}

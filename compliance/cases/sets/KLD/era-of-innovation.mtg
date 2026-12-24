@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.KLD.era-of-innovation";
+case = "An artifact and an Artificer each give two energy when one is paid, and six energy draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Era of Innovation"];
+covers = ["603.2", "603.5", "118.12", "122.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "355603d1-f62d-407a-8fa9-74e7dca8ecf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02dbb6f8-ef84-4156-87dc-34033e64fdb7" as $engineer { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fourth;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+
+actions {
+  A cast $bear;
+  A cast $engineer hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A cast $memnite hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A cast $bauble hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A cast $thopter hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A activate $card ability printed 2;
+}

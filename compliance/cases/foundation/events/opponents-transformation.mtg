@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events.opponents_transformation";
+case = "A permanent that another player controls does not satisfy a permanent you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-opponents-transformation"];
+covers = ["603.2", "701.27e"];
+
+state {
+  card oracle "4ea5409e-9b39-434c-bdb8-8c798128f199" as $cult { owner = B; controller = B; zone = battlefield; }
+  card oracle "9b5cf592-8385-4115-b27a-98f42bdf6329" as $gargoyle { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A activate $gargoyle ability printed 2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

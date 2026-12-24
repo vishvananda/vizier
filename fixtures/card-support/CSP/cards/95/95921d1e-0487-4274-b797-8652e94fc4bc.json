@@ -5,8 +5,17 @@
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.CSP.kjeldoran-javelineer",
+    "set.CSP.kjeldoran-javelineer-attacker",
+    "set.CSP.kjeldoran-javelineer-declined",
+    "set.CSP.kjeldoran-javelineer-grows",
+    "set.CSP.kjeldoran-javelineer-idle"
+  ]
 }

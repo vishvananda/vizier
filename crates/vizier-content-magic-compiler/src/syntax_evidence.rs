@@ -46,6 +46,8 @@ pub fn inventory() -> Vec<Descriptor> {
         crate::compiler_ante::syntax_inventory(),
         crate::compiler_casting_timing::syntax_inventory(),
         crate::compiler_commander::syntax_inventory(),
+        crate::compiler_partner::syntax_inventory(),
+        crate::compiler_commander_rules::syntax_inventory(),
         crate::compiler_deck_copies::syntax_inventory(),
         crate::compiler_bestow::syntax_inventory(),
         crate::compiler_buyback::syntax_inventory(),
@@ -195,22 +197,13 @@ fn frame_location(subject: &FrameSyntaxSubject) -> String {
         FrameSyntaxSubject::CastingRestriction(value) => format!(
             "casting-restriction.{}",
             match value {
-                CardCastingRestriction::OpponentTurnBeforeAttackers =>
-                    "opponent-turn-before-attackers",
                 CardCastingRestriction::DeclareBlockersStep => "declare-blockers",
                 CardCastingRestriction::CombatBeforeBlockers => "combat-before-blockers",
-                CardCastingRestriction::CombatOnYourTurnBeforeBlockers =>
-                    "your-combat-before-blockers",
                 CardCastingRestriction::BeforeCombatDamage => "before-combat-damage",
-                CardCastingRestriction::DeclareAttackersStep => "declare-attackers",
-                CardCastingRestriction::BeforeBlockers => "before-blockers",
-                CardCastingRestriction::OpponentUpkeep => "opponent-upkeep",
                 CardCastingRestriction::NoPermanentNamedOnBattlefield => "no-named-permanent",
-                CardCastingRestriction::ControlledSnowLand => "controlled-snow-land",
                 CardCastingRestriction::NoUntappedPermanentTargets =>
                     "no-untapped-permanent-targets",
-                CardCastingRestriction::DeclareAttackersStepIfAttacked =>
-                    "declare-attackers-if-attacked",
+                CardCastingRestriction::NoUntappedCreatureTargets => "no-untapped-creature-targets",
             }
         ),
         FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::RequiresAnte) => {
@@ -222,6 +215,19 @@ fn frame_location(subject: &FrameSyntaxSubject) -> String {
         FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::UnlimitedCopies) => {
             "deck-restriction.unlimited-copies".into()
         }
+        FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::Partner(_)) => {
+            "deck-restriction.partner".into()
+        }
+        FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::CommanderPair(_)) => {
+            "deck-restriction.commander-pair".into()
+        }
+        FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::CommanderDeck(_)) => {
+            "deck-restriction.commander-deck".into()
+        }
+        FrameSyntaxSubject::DeckRestriction(CardDeckRestriction::CopyLimit(_)) => {
+            "deck-restriction.copy-limit".into()
+        }
+        FrameSyntaxSubject::PartnerWith(_) => "deck-restriction.partner-with".into(),
         FrameSyntaxSubject::BestowCost => "cost.bestow".into(),
         FrameSyntaxSubject::BuybackCost => "cost.buyback".into(),
         FrameSyntaxSubject::KickerCost => "cost.kicker".into(),

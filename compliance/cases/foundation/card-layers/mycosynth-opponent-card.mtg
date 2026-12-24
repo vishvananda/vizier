@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.card_layers.mycosynth_opponent_card";
+case = "Encroaching Mycosynth leaves a card that its controller does not own unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-mycosynth-opponent-card"];
+covers = ["613.1d", "109.2", "115.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { white: 1 };
+  card oracle "1f0bb053-4967-4289-b2b1-f6309f2eca7d" as $myco { owner = A; controller = A; zone = battlefield; }
+  card oracle "0b6c74a7-d7d3-4c05-84b1-bcb580bb476f" as $find { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  B cast $find targeting $bears;
+}

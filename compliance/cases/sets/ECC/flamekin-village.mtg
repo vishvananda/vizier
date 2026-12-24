@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECC.flamekin-village";
+case = "Flamekin Village gives a creature that came this turn haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Flamekin Village"];
+covers = ["602.2b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "34a1eb04-08f6-49d8-a1d1-b987a76bd8b1" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A activate $land ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+}

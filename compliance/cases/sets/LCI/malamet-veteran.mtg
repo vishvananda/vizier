@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LCI.malamet-veteran";
+case = "With four permanent cards an attacking Malamet Veteran puts one counter on a creature and tramples over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Malamet Veteran"];
+covers = ["603.4", "702.19b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "25a9c864-59c6-4230-a234-bf78bf1ef24c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g2 { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $g3 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  B block [$block -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$block: 2, B: 4];
+}

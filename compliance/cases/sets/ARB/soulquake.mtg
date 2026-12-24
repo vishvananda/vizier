@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ARB.soulquake";
+case = "Soulquake returns all creatures and all creature cards in both graveyards to their owners and leaves other cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Soulquake"];
+covers = ["400.3", "608.2c", "110.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "0b9a477b-f2dd-47b2-8493-eb63f44a2688" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $dead { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dead_b { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gland { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $gjar { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

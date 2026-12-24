@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.event_objects.blocker_destroys_and_gains_toughness";
+case = "Engulfing Slagwurm destroys the creature that blocks it and its controller gains that creature's last known toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["509.3d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0340cfcb-fc96-40d2-8175-31a0093615bb" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$wurm] at B hold;
+  B block [$giant -> $wurm];
+}

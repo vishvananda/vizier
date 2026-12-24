@@ -7,7 +7,7 @@ defaults = isolated_action_v3;
 tags = ["foundation:5", "oracle-parser", "Equipment", "continuous-effect", "other"];
 covers = ["611.3", "613.4c", "109.5", "301.5"];
 state {
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Weapons Trainer" as $trainer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Sanctuary Cat" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Sanctuary Cat" as $opponent { owner = B; controller = B; zone = battlefield; }

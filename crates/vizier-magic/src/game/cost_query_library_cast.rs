@@ -34,6 +34,7 @@ pub(in crate::game) fn announced(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return None,
@@ -62,7 +63,8 @@ impl AnnouncedLibraryCast {
     pub(in crate::game) fn completed(&self, engine: &MagicEngine) -> bool {
         engine
             .stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .filter(|object| {
                 engine
                     .state

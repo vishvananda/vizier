@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.activation_modifier.counters_on_sacrificed_source";
+case = "Quest for the Necropolis counts its quest counters before the cost sacrifices it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "activation-modifier", "persistence:activation-modifier-counters-on-sacrificed-source"];
+covers = ["601.2f", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "407d9d09-3db6-49b0-9e80-4e1538156e44" as $quest { owner = A; controller = A; zone = battlefield; counters = {"quest": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A activate $quest ability printed 2 targeting $dead hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

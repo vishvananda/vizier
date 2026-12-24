@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GPT.rumbling-slum";
+case = "Rumbling Slum deals one damage to each player in the upkeep of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Rumbling Slum"];
+covers = ["503.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "77275fc5-5f70-4d7f-938e-f32b5c19c532" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

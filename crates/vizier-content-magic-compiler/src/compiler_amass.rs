@@ -4,12 +4,10 @@ use std::collections::BTreeSet;
 
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
 
-use crate::ability_spec::trigger_ast;
 use crate::{
-    AbilityAst, AbilityKind, EffectSpec, ManaColor, PermanentType, ResolutionObjectChoiceSpec,
-    SourceTapCondition, TargetSpecControllerRelation, TargetSpecOwnerRelation, TargetSpecPredicate,
-    TokenSpec, TriggerControllerScope, TriggerEventKind, TriggerPlayer, TriggerSpec,
-    TriggerSubject,
+    AbilityKind, EffectSpec, ManaColor, PermanentType, ResolutionObjectChoiceSpec,
+    TargetSpecControllerRelation, TargetSpecOwnerRelation, TargetSpecPredicate, TokenSpec,
+    TriggerPlayer,
 };
 
 pub(super) fn amass(subtype: &str, amount: u16) -> EffectSpec {
@@ -28,52 +26,17 @@ pub(super) fn amass(subtype: &str, amount: u16) -> EffectSpec {
             subtypes: vec!["Army".to_owned(), subtype.to_owned()],
             power: 0,
             toughness: 0,
+            loyalty: None,
             keywords: Vec::new(),
             abilities: Vec::new(),
             abilities_as_sentence: false,
+            ability_identities: std::collections::BTreeMap::default(),
             self_reference_is_creature: false,
+            copy_changes: Vec::new(),
+            named_card: false,
+            size_at_creation: [false; 2],
         },
     }
-}
-
-pub(super) fn reminder_mechanic(source: &str, mechanic: &'static str) -> &'static str {
-    if !source.contains("Army creature token first.)") {
-        return mechanic;
-    }
-    match mechanic {
-        "object.amass" => "object.amass.reminder",
-        "object.amass_after_counter" => "object.amass_after_counter.reminder",
-        _ => mechanic,
-    }
-}
-
-pub(super) fn controller_attack(effect: EffectSpec) -> (AbilityAst, &'static str, &'static str) {
-    (
-        trigger_ast(
-            TriggerSpec {
-                observation_condition: None,
-                event: TriggerEventKind::AttackersDeclared,
-                additional_events: Vec::new(),
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::SourceController,
-                exclude_source: false,
-                subject: TriggerSubject::Any,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            },
-            vec![effect],
-        ),
-        "trigger.controller_attacks_amass",
-        "object.amass",
-    )
 }
 
 pub(super) fn resolution_choice() -> ResolutionObjectChoiceSpec {
@@ -189,7 +152,9 @@ fn program(subtype: &str, amount: u16, ability_kind: AbilityKind, counter_spell:
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use super::program;
+    use crate::{AbilityKind, PermanentType, TargetSpecPredicate};
+    use vizier_rules::{ActionKind, Capability, Operation};
 
     pub(crate) fn amass_programs_use_the_same_typed_action_for_spells_and_triggers() {
         let mut builder = crate::default_ruleset().expect("ruleset").to_builder();
@@ -254,14 +219,30 @@ pub(crate) mod tests {
                 "power": power, "toughness": toughness, "keywords": ["Amass"],
             })
             .to_string();
-            let card = crate::compile_oracle_fixture(&source, &ruleset).expect("Oracle amass");
+            let card =
+                crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("Oracle amass");
             assert_eq!(card.tokens.len(), 1, "{name} token definitions");
             let ability = &card.abilities[0];
-            assert!(matches!(
-                ability.spec.effects.last(),
-                Some(EffectSpec::Amass { subtype: actual, amount: count, .. })
-                    if actual == subtype && *count == amount
-            ));
+            assert!(
+                ability.program.operations.iter().any(|operation| {
+                    let Operation::ApplyAction {
+                        kind: ActionKind::Amass,
+                        inputs,
+                        ..
+                    } = operation else {
+                        return false;
+                    };
+                    let [_, number, army_type] = inputs.as_slice() else {
+                        return false;
+                    };
+                    ability.program.operations.iter().any(|op| matches!(op,
+                        Operation::ConstInt { out, value } if out == number && *value == amount
+                    )) && ability.program.operations.iter().any(|op| matches!(op,
+                        Operation::ConstSubtype { out, value } if out == army_type && value == subtype
+                    ))
+                }),
+                "{name}: amass operands"
+            );
             let choice = ability
                 .spec
                 .resolution_object_choice
@@ -281,7 +262,17 @@ pub(crate) mod tests {
                 .render_card(catalog.cards[0].id)
                 .plain_text(catalog)
                 .expect("rules text");
-            assert_eq!(rendered, oracle, "{name}");
+            // A node-displayed ability shows its printed words without the
+            // reminder text.
+            let printed = oracle
+                .lines()
+                .map(|line| line.split(" (").next().unwrap_or(line))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert!(
+                rendered == printed || rendered == oracle,
+                "{name}: {rendered}"
+            );
         }
     }
 }

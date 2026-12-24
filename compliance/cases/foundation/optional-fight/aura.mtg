@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.optional_fight.aura";
+case = "Warbriar Blessing makes the enchanted creature fight with the toughness bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-fight"];
+covers = ["701.14a", "701.14b", "608.2b", "608.2c", "603.6a", "303.4"];
+
+state {
+  card oracle "4a58954a-1d20-48b8-847c-3615de67e122" as $source { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $source targeting $ally hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+}

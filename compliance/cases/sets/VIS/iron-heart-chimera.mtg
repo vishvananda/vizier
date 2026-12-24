@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VIS.iron-heart-chimera";
+case = "The sacrificed Chimera gives a flying Chimera a counter and vigilance, and another one attacks with its printed vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Iron-Heart Chimera"];
+covers = ["702.20b", "122.1a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe7c70dd-76ff-4958-9973-6452c7f071ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fe7c70dd-76ff-4958-9973-6452c7f071ed" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c338fb29-2dd2-4f76-ba3d-fa6770adcce8" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $sentinel;
+  A attack [$second, $sentinel] at B;
+}

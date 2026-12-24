@@ -1,29 +1,3 @@
-use crate::{ManaColor, PermanentType, TargetSpecPredicate};
-
-pub(crate) fn enchant_nonblack_creature_compiles_to_color_exclusion() {
-    let rules = crate::default_ruleset().expect("ruleset");
-    let source = serde_json::json!({
-        "oracle_id": "00000000-0000-4000-8000-000000000a18",
-        "name": "Generic Nonblack Creature Aura",
-        "layout": "normal",
-        "type_line": "Enchantment — Aura",
-        "oracle_text": "Enchant nonblack creature",
-        "keywords": ["Enchant"]
-    })
-    .to_string();
-    let compiled = crate::compile_json_line(&source, &rules).expect("compile Aura selector");
-    assert!(matches!(
-        compiled.abilities[0].spec.targets.as_slice(),
-        [target]
-            if matches!(
-                &target.predicate,
-                TargetSpecPredicate::PermanentCharacteristics { required_types, excluded_colors, .. }
-                    if required_types == &vec![PermanentType::Creature]
-                        && excluded_colors == &vec![ManaColor::Black]
-            )
-    ));
-}
-
 pub(crate) fn call_to_serve_complete_oracle_text_compiles() {
     assert_packet_roundtrips();
     let rules = crate::default_ruleset().expect("ruleset");

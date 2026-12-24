@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTJ.freestrider-lookout";
+case = "A crime makes Freestrider Lookout look at five cards, put the land among them onto the battlefield tapped and the rest on the bottom, only once in the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Freestrider Lookout"];
+covers = ["702.17b", "603.2h", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1 };
+  mana B = {};
+  card oracle "b7d3e234-0954-4422-96c0-cda91101faa3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $sixth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  A cast $bolt2 targeting B;
+  A cast $mists;
+}

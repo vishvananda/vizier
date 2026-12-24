@@ -23,12 +23,17 @@ fn activation_authority_tags_round_trip() {
         crate::ActivationTiming::ControllerTurn,
         crate::ActivationTiming::Sorcery,
         crate::ActivationTiming::BeforeAttackers,
+        crate::ActivationTiming::ActivatorTurnBeforeAttackers,
         crate::ActivationTiming::OpponentTurnBeforeAttackers,
         crate::ActivationTiming::Combat,
         crate::ActivationTiming::ContinuouslyControlledSinceTurnStart,
     ] {
         assert_timing_round_trip(timing);
     }
+    assert_eq!(
+        assert_timing_round_trip(ActivationTiming::ActivatorTurnBeforeAttackers),
+        [11]
+    );
     for step in [
         TriggerStep::Upkeep,
         TriggerStep::Draw,
@@ -49,6 +54,8 @@ fn activation_authority_tags_round_trip() {
     for bytes in [
         &[][..],
         &[0],
+        &[12],
+        &[255],
         &[9],
         &[9, 4],
         &[9, 0, 0],

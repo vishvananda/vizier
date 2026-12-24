@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LGN.spectral-sliver-ends";
+case = "The pump that Spectral Sliver grants ends at the cleanup step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Spectral Sliver"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "b08d4381-1a75-4c59-9551-b3133f7495a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A activate $mine ability printed 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

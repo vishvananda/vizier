@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MAT.jirina-dauntless-general-nonhuman";
+case = "The opponent can still target the creature that is no Human after Jirina is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Jirina, Dauntless General"];
+covers = ["702.11b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "fda76032-7e6f-416f-8874-2a0642837522" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $shock targeting $bear;
+}

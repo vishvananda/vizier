@@ -1,0 +1,17 @@
+legal;
+$card.tapped = true;
+$other.tapped = true;
+$card.zone = battlefield;
+$other.zone = battlefield;
+$bauble.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$top.zone = A.graveyard;
+$second.zone = A.library;
+$created_token_1.name = "Joo Dee, One of Many";
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_2.name = "Joo Dee, One of Many";
+$created_token_2.zone = battlefield;
+A.mana[0].amount = absent;
+stack.objects = [];

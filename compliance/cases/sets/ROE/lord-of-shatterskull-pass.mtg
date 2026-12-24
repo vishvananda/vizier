@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ROE.lord-of-shatterskull-pass";
+case = "At level six its attack deals six damage to each creature of the defender, at level five it does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Lord of Shatterskull Pass"];
+covers = ["702.87a", "711.2a", "508.1m", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d369a02b-c282-454a-9f89-480f4f5d838c" as $zero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d369a02b-c282-454a-9f89-480f4f5d838c" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d369a02b-c282-454a-9f89-480f4f5d838c" as $five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 5}; }
+  card oracle "d369a02b-c282-454a-9f89-480f4f5d838c" as $six { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $stone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1945e165-7636-4727-89ba-3811251ef175" as $ice { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $one ability printed 1;
+  A activate $six ability printed 1;
+  A attack [$five, $six] at B;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.lutri-the-spellchaser-companion";
+case = "A player pays three to put the companion Lutri into the hand and casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Lutri, the Spellchaser"];
+covers = ["702.139a", "116.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, blue: 2 };
+  mana B = {};
+  player A { outside_game = [oracle "158a6225-a246-4fd6-aa57-0df8067b4383"]; companion = oracle "158a6225-a246-4fd6-aa57-0df8067b4383"; }
+}
+
+actions {
+  A take special_action;
+  A cast oracle "158a6225-a246-4fd6-aa57-0df8067b4383" as $lutri;
+}

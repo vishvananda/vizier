@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.obscura-ascendancy";
+case = "A spell of mana value five gets the fifth soul counter and a Spirit that only its controller's side makes larger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Obscura Ascendancy"];
+covers = ["603.4", "122.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "34ec084d-2c16-452f-8dcc-06641c80f7d1" as $card { owner = A; controller = A; zone = battlefield; counters = {"soul": 4}; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $air;
+}

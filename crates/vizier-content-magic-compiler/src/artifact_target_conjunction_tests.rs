@@ -1,7 +1,61 @@
+/// "Destroy target ... creature." as a structured spell whose target is the
+/// conjunction predicate. Node lowering reads such a printed target as the
+/// object predicate.
+fn conjunction_card(required: &[&str], excluded: &[&str]) -> CompiledCard {
+    let predicate = TargetSpecPredicate::PermanentCharacteristics {
+        required_types: vec![PermanentType::Creature],
+        required_supertypes: vec![],
+        required_subtypes: required.iter().map(|name| (*name).to_owned()).collect(),
+        required_keywords: vec![],
+        required_colors: vec![],
+        excluded_types: vec![],
+        excluded_colors: vec![],
+        excluded_supertypes: vec![],
+        excluded_subtypes: excluded.iter().map(|name| (*name).to_owned()).collect(),
+        excluded_keywords: vec![],
+        controller: crate::TargetSpecControllerRelation::Any,
+        owner: crate::TargetSpecOwnerRelation::Any,
+        nontoken: false,
+        attacking: None,
+        exclude_source: false,
+        comparisons: vec![],
+    };
+    let ast = crate::ability_spec::spell_effects(
+        vec![crate::ability_spec::one(predicate)],
+        vec![EffectSpec::DestroyObject {
+            recipient: EffectRecipient::Target,
+            regeneration_allowed: true,
+        }],
+        None,
+    );
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000009801",
+        "name": "Generic Target Removal", "layout": "normal", "mana_cost": "{W}",
+        "type_line": "Instant",
+    });
+    compile_structured_card(
+        serde_json::from_value(source).unwrap(),
+        &[StructuredAbility {
+            face_index: 0,
+            ordinal: 0,
+            ast,
+        }],
+        &default_ruleset().unwrap(),
+    )
+    .unwrap()
+}
+
+fn conjunction_artifact(required: &[&str], excluded: &[&str]) -> Vec<u8> {
+    crate::artifact::encode_structured_fixture_artifact(
+        vec![conjunction_card(required, excluded)],
+        &default_ruleset().unwrap(),
+    )
+    .unwrap()
+}
+
 #[test]
 fn target_conjunction_catalog_roundtrip_and_versions() {
-    let source = crate::compiler_activated_tests::target_contract_source(Some("Soldier"));
-    let artifact = compile_oracle_fixture_artifact(&source, &evidence_for(&source)).unwrap();
+    let artifact = conjunction_artifact(&["Soldier"], &[]);
     let loaded = load_cardpack(&artifact).unwrap();
     assert_eq!(encode_cardpack(&loaded).unwrap(), artifact);
     assert!(
@@ -76,17 +130,13 @@ fn target_conjunction_catalog_roundtrip_and_versions() {
         .render_card(unrestricted.cards[0].id)
         .plain_text(&unrestricted)
         .unwrap();
-    assert_eq!(
-        rendered,
-        "{1}{W}: Target Soldier gets +1/+0 until end of turn."
-    );
+    assert_eq!(rendered, "Destroy target Soldier.");
     assert_required_color_and_combined_effects_round_trip_and_render();
 }
 
 #[test]
 fn required_and_excluded_target_subtypes_render_from_artifact() {
-    let source = crate::compiler_activated_tests::target_contract_source(Some("non-Wall Soldier"));
-    let artifact = compile_oracle_fixture_artifact(&source, &evidence_for(&source)).unwrap();
+    let artifact = conjunction_artifact(&["Soldier"], &["Wall"]);
     let loaded = load_cardpack(&artifact).unwrap();
     assert_eq!(encode_cardpack(&loaded).unwrap(), artifact);
     let subtypes = &loaded.catalog.registries.subtypes;
@@ -102,17 +152,12 @@ fn required_and_excluded_target_subtypes_render_from_artifact() {
         .render_card(loaded.catalog.cards[0].id)
         .plain_text(&loaded.catalog)
         .unwrap();
-    assert_eq!(
-        text,
-        "{1}{W}: Target non-Wall Soldier creature gets +1/+0 until end of turn."
-    );
+    assert_eq!(text, "Destroy target non-Wall Soldier creature.");
 }
 
 #[test]
 fn target_required_subtypes_hash_distinguishes_semantics() {
-    let source = crate::compiler_activated_tests::target_contract_source(Some("Soldier"));
-    let ruleset = default_ruleset().unwrap();
-    let card = compile_oracle_fixture(&source, &ruleset).unwrap();
+    let card = conjunction_card(&["Soldier"], &[]);
     let original_hash = card.abilities[0].evidence_hash();
     let mut unconstrained = card.clone();
     let TargetSpecPredicate::PermanentCharacteristics {
@@ -123,7 +168,7 @@ fn target_required_subtypes_hash_distinguishes_semantics() {
     };
     required_subtypes.clear();
     assert_ne!(original_hash, unconstrained.abilities[0].evidence_hash());
-    let artifact = compile_oracle_fixture_artifact(&source, &evidence_for(&source)).unwrap();
+    let artifact = conjunction_artifact(&["Soldier"], &[]);
     let loaded = load_cardpack(&artifact).unwrap();
     let original_hash = loaded.catalog.canonical_hash();
     let mut unconstrained = loaded.catalog.clone();

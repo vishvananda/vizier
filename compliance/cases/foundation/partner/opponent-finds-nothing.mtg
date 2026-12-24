@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.partner.opponent_finds_nothing";
+case = "The targeted opponent searches their own library, not the library of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "partner", "search", "boundary:recipient-root-order", "persistence:partner-opponent-search"];
+covers = ["603.5", "701.23", "701.23b", "702.124j"];
+
+state {
+  card oracle "9ad114d8-2123-4267-b30b-6f4e755bb0de" as $mentor { owner = A; zone = hand; }
+  card oracle "a03059dd-f499-407a-9346-6710b0468202" as $partner { owner = A; zone = library; }
+  card oracle "a03059dd-f499-407a-9346-6710b0468202" as $theirs { owner = B; zone = library; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $mentor hold;
+  A pass priority; B pass priority;
+  A choose for $mentor choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $mentor choice 0 = true;
+  checkpoint;
+  B choose for $mentor choice 0 = [];
+}

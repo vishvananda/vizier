@@ -8,7 +8,8 @@ tags = ["foundation", "monarch", "trigger"];
 covers = ["603.2", "508.1b", "608.2h"];
 
 state {
-  mana B = { colorless: 1, blue: 1 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   card oracle "e4ab5ee4-4683-4219-9e15-31975e69efbb" as $subject { owner = B; controller = B; zone = battlefield; }
   card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
   card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

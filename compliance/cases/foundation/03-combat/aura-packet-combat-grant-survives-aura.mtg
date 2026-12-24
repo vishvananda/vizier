@@ -15,7 +15,11 @@ covers = ["303.4a", "509.1b", "603.2", "611.3b", "614.12", "605.1b"];
 # Recipient support is unverified on this base; native proof is not admission.
 
 state {
-  mana A = { white: 1, colorless: 3, green: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card "Dawn Gryff" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
   card "Balduvian Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }

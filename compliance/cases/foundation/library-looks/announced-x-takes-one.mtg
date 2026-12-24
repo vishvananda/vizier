@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_looks.announced_x_takes_one";
+case = "The Mana Rig can take one card of the announced window and bottoms the others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-zone", "boundary:recipient-root-order", "persistence:library-looks-announced-x-takes-one"];
+covers = ["107.3a", "602.2b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9 };
+  card oracle "58678469-77e5-4c1b-88d6-5e6642b0c8ca" as $rig { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $taken;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low;
+  }
+}
+
+actions {
+  A activate $rig ability printed 2 choosing { variable x = 3; };
+  checkpoint;
+  A choose for $rig choice 0 = [$taken];
+}

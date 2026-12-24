@@ -13,10 +13,25 @@ use vizier_protocol::vizier::analysis::v8 as wire;
 
 use super::projection::mana_bonus;
 use super::{
-    WireError, WireErrorKind, decode_basic_land_type, decode_mana_kind,
-    decode_text_word_substitution, encode_basic_land_type, encode_mana_kind,
-    encode_text_word_substitution,
+    WireError, WireErrorKind, decode_basic_land_type, decode_mana_pick,
+    decode_text_word_substitution, encode_basic_land_type, encode_pick_combination,
+    encode_pick_kind, encode_text_word_substitution,
 };
+
+fn encode_counter(pick: vizier_magic::SemanticCounterOffer) -> wire::CounterPayment {
+    wire::CounterPayment {
+        object: pick.object.0,
+        kind: Some(vizier_protocol::vizier::mtg::v2::CounterKindId { value: pick.kind.0 }),
+    }
+}
+
+fn decode_counter_kind(
+    value: Option<vizier_protocol::vizier::mtg::v2::CounterKindId>,
+) -> Result<vizier_magic::state::CounterKindId, WireError> {
+    value
+        .map(|kind| vizier_magic::state::CounterKindId(kind.value))
+        .ok_or_else(|| WireError::new(WireErrorKind::InvalidDomain, "payment.counter.kind"))
+}
 
 fn encode_triggered_mana(
     accepted: &[vizier_magic::SemanticTriggeredManaSelection],
@@ -113,7 +128,8 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
         } => Kind::PaySource(wire::ManaAction {
             source: source.0,
             ordinal: *ordinal,
-            mana: mana.map(encode_mana_kind),
+            mana: encode_pick_kind(*mana),
+            mana_combination: encode_pick_combination(*mana),
             sacrifice: sacrifice.map(|handle| handle.0),
             counters_removed: *counters_removed,
             triggered_mana: accepted.as_deref().map(encode_triggered_mana),
@@ -128,7 +144,8 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
         } => Kind::ActivateMana(wire::ManaAction {
             source: source.0,
             ordinal: *ordinal,
-            mana: mana.map(encode_mana_kind),
+            mana: encode_pick_kind(*mana),
+            mana_combination: encode_pick_combination(*mana),
             sacrifice: None,
             counters_removed: None,
             triggered_mana: accepted.as_deref().map(encode_triggered_mana),
@@ -150,6 +167,7 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
         SimulationActionKind::Teamwork => Kind::Teamwork(wire::EmptyAction {}),
         SimulationActionKind::Bargain => Kind::Bargain(wire::EmptyAction {}),
         SimulationActionKind::Kick => Kind::Kick(wire::EmptyAction {}),
+        SimulationActionKind::KickSecond => Kind::KickSecond(wire::EmptyAction {}),
         SimulationActionKind::Replicate(ability) => Kind::Replicate(ability.index()),
         SimulationActionKind::Buyback => Kind::Buyback(wire::EmptyAction {}),
         SimulationActionKind::Splice { source, ordinal } => Kind::Splice(wire::AbilityAction {
@@ -166,7 +184,8 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
                 .map(|source| wire::ManaAction {
                     source: source.source.0,
                     ordinal: source.ordinal,
-                    mana: source.mana.map(encode_mana_kind),
+                    mana: encode_pick_kind(source.mana),
+                    mana_combination: encode_pick_combination(source.mana),
                     sacrifice: source.sacrifice.map(|handle| handle.0),
                     counters_removed: source.counters_removed,
                     triggered_mana: selection
@@ -185,6 +204,12 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
                 })
                 .collect(),
             sacrifices: selection.sacrifices.iter().map(|card| card.0).collect(),
+            counters: selection
+                .counters
+                .iter()
+                .copied()
+                .map(encode_counter)
+                .collect(),
             special_sources: selection
                 .special_sources
                 .iter()
@@ -228,12 +253,16 @@ pub(super) fn encode(value: &SimulationAction) -> wire::SimulationAction {
         } => Kind::ChooseManaAbility(wire::ManaAction {
             source: source.0,
             ordinal: *ordinal,
-            mana: mana.map(encode_mana_kind),
+            mana: encode_pick_kind(*mana),
+            mana_combination: encode_pick_combination(*mana),
             triggered_mana: None,
             sacrifice: None,
             counters_removed: None,
         }),
         SimulationActionKind::SacrificeForPayment(card) => Kind::SacrificeForPayment(card.0),
+        SimulationActionKind::RemoveCounterForPayment(pick) => {
+            Kind::RemoveCounterForPayment(encode_counter(*pick))
+        }
         SimulationActionKind::ChooseTappedState { target, tapped } => {
             Kind::ChooseTappedState(wire::TappedStateAction {
                 target: target.0,
@@ -341,7 +370,7 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::PaySource(value) => SimulationActionKind::PaySource {
             source: handle(value.source)?,
             ordinal: value.ordinal,
-            mana: value.mana.map(decode_mana_kind).transpose()?,
+            mana: decode_mana_pick(value.mana, value.mana_combination)?,
             accepted: value
                 .triggered_mana
                 .map(decode_triggered_mana)
@@ -356,7 +385,7 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::ActivateMana(value) => SimulationActionKind::ActivateMana {
             source: handle(value.source)?,
             ordinal: value.ordinal,
-            mana: value.mana.map(decode_mana_kind).transpose()?,
+            mana: decode_mana_pick(value.mana, value.mana_combination)?,
             accepted: value
                 .triggered_mana
                 .map(decode_triggered_mana)
@@ -377,6 +406,7 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::Teamwork(_) => SimulationActionKind::Teamwork,
         Kind::Bargain(_) => SimulationActionKind::Bargain,
         Kind::Kick(_) => SimulationActionKind::Kick,
+        Kind::KickSecond(_) => SimulationActionKind::KickSecond,
         Kind::Replicate(ability) => {
             SimulationActionKind::Replicate(vizier_content_magic::AbilityDefId::from_index(ability))
         }
@@ -390,6 +420,7 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
             check_count(value.floating.len())?;
             check_count(value.floating_assignments.len())?;
             check_count(value.sacrifices.len())?;
+            check_count(value.counters.len())?;
             check_count(value.special_sources.len())?;
             let mut triggered_mana = vizier_magic::SemanticPaymentTriggeredMana::new();
             SimulationActionKind::Pay(vizier_magic::SimulationPaymentSelection {
@@ -413,7 +444,7 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
                         Ok(vizier_magic::SimulationManaActivation {
                             source: bound,
                             ordinal: source.ordinal,
-                            mana: source.mana.map(decode_mana_kind).transpose()?,
+                            mana: decode_mana_pick(source.mana, source.mana_combination)?,
                             sacrifice: source.sacrifice.map(handle).transpose()?,
                             counters_removed: source.counters_removed,
                         })
@@ -430,6 +461,16 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
                     })
                     .collect(),
                 sacrifices: handles(value.sacrifices)?,
+                counters: value
+                    .counters
+                    .into_iter()
+                    .map(|pick| {
+                        Ok(vizier_magic::SemanticCounterOffer {
+                            object: handle(pick.object)?,
+                            kind: decode_counter_kind(pick.kind)?,
+                        })
+                    })
+                    .collect::<Result<_, WireError>>()?,
                 special_sources: value
                     .special_sources
                     .into_iter()
@@ -455,9 +496,15 @@ pub(super) fn decode(value: wire::SimulationAction) -> Result<SimulationAction, 
         Kind::ChooseManaAbility(value) => SimulationActionKind::ChooseManaAbility {
             source: handle(value.source)?,
             ordinal: value.ordinal,
-            mana: value.mana.map(decode_mana_kind).transpose()?,
+            mana: decode_mana_pick(value.mana, value.mana_combination)?,
         },
         Kind::SacrificeForPayment(card) => SimulationActionKind::SacrificeForPayment(handle(card)?),
+        Kind::RemoveCounterForPayment(pick) => {
+            SimulationActionKind::RemoveCounterForPayment(vizier_magic::SemanticCounterOffer {
+                object: handle(pick.object)?,
+                kind: decode_counter_kind(pick.kind)?,
+            })
+        }
         Kind::ChooseTappedState(value) => SimulationActionKind::ChooseTappedState {
             target: handle(value.target)?,
             tapped: value.tapped,

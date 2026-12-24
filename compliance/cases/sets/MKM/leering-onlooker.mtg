@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MKM.leering-onlooker";
+case = "Leering Onlooker is exiled from the graveyard for two tapped black flying Bat tokens, and one of them can be blocked by a creature that blocks only fliers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Leering Onlooker"];
+covers = ["602.2b", "113.6k", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "06a37f16-c929-4b89-bf18-1b3f8f472eef" as $card { owner = A; zone = graveyard; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "111"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.EMN.voldaren-pariah",
+    "set.EMN.voldaren-pariah-madness",
+    "set.EMN.voldaren-pariah-three",
+    "set.EMN.voldaren-pariah-two"
+  ]
 }

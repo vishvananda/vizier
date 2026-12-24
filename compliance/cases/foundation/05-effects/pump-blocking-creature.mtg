@@ -9,7 +9,8 @@ covers = ["115.1a", "509.1g", "608.2b", "608.2c", "611.2a", "613.4c"];
 
 state {
   card "Urza's Bauble" as $draw { owner = B; zone = library; }
-  mana B = { white: 1, colorless: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Bonebreaker Giant" as $attacker { counters = {"+1/+1": 1};
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

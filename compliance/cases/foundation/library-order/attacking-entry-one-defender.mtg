@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_order.attacking_entry_one_defender";
+case = "With one possible defender a returned creature attacks that player without a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "boundary:recipient-root-order", "persistence:library-order-attacking-one"];
+covers = ["508.4", "510.1b"];
+
+state {
+  player B { life = 20; }
+  card oracle "7e9d61d3-6ba7-45ac-a55c-a2f36595c5d2" as $nephilim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$nephilim] at B hold;
+  A choose for $nephilim choice 0 = $bears;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "10"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.TMC.baxter-fly-in-the-ointment",
+    "set.TMC.baxter-fly-in-the-ointment-before",
+    "set.TMC.baxter-fly-in-the-ointment-enters",
+    "set.TMC.baxter-fly-in-the-ointment-flying",
+    "set.TMC.baxter-fly-in-the-ointment-ground"
+  ]
 }

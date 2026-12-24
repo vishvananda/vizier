@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.KHC.poison-tip-archer";
+case = "The Archer blocks a flyer and kills it with deathtouch, and each other creature that dies drains the opponent but its own death does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHC", "Poison-Tip Archer"];
+covers = ["702.17b", "702.2b", "603.6c", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0e810bb-5f38-4045-a718-30d423c05659" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mouse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $fell1 { owner = B; zone = hand; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $fell2 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $flyer];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $fell1 targeting $mouse;
+  B cast $fell2 targeting $card;
+}

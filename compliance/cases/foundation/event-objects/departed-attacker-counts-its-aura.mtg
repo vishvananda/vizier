@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.event_objects.departed_attacker_counts_its_aura";
+case = "Wyleth that dies before its attack trigger resolves draws for the Aura that it had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["303.4a", "603.2", "608.2h", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "35bef4d3-4473-4265-86b0-f1393c82fd1d" as $wyleth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_one { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_two { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp_three { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bottom { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $strength targeting $wyleth;
+  A attack [$wyleth] at B hold;
+  A pass priority;
+  B cast $murder targeting $wyleth;
+}

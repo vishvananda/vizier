@@ -192,6 +192,7 @@ fn concurrent_classes_and_monstrosity_keep_independent_designations() {
             meta,
             crate::state::RulesSource::Rule(crate::state::RuleTag(70137)),
             crate::game::command::BoundaryPlan {
+                reveal_grants: Vec::new(),
                 before: changes,
                 ..crate::game::command::BoundaryPlan::default()
             }

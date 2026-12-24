@@ -20,6 +20,7 @@ fn with_counters(
             kind,
             before: 0.into(),
             after: count.into(),
+            by: None,
         })
         .collect();
     committed(&board.engine.commit(

@@ -116,7 +116,7 @@ impl RecipientHistoryBindings {
                     &engine.state,
                     engine.card_pack(),
                     &engine.characteristic_rules,
-                    before,
+                    &before,
                 )
                 .map_err(|_| HistorySourceError::Engine)?;
                 // Enclosing flows have no observations in this recipient stream.

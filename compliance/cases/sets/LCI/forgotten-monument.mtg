@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCI.forgotten-monument";
+case = "Forgotten Monument pays a generic cost itself and lets another own Cave pay one life for white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Forgotten Monument"];
+covers = ["605.1a", "613.1f", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "71393988-ad6f-43fd-9978-c0de15ae8e87" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $cave ability printed 4 producing white;
+  A cast $cadet;
+  A cast $sliver;
+}

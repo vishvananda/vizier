@@ -6,7 +6,16 @@
     "144"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.EOE.memorial-team-leader",
+    "set.EOE.memorial-team-leader-before-end",
+    "set.EOE.memorial-team-leader-own-turn",
+    "set.EOE.memorial-team-leader-recast",
+    "set.EOE.memorial-team-leader-warp"
+  ]
 }

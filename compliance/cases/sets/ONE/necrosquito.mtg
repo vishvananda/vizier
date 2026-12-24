@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.necrosquito";
+case = "Necrosquito enters with two oil counters and gets one for an own artifact and one for an own creature that die, but none for an own enchantment or a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Necrosquito"];
+covers = ["614.1c", "603.6c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3, red: 2 };
+  mana B = {};
+  card oracle "41dd7ec7-a238-4723-a244-9a112d4fbfd2" as $card { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $crypt ability printed 1 targeting B;
+  A cast $bolt1 targeting $bear;
+  A cast $bolt2 targeting $bearb;
+  A activate $seal ability printed 1 targeting B;
+}

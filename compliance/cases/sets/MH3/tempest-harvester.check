@@ -1,0 +1,9 @@
+legal;
+$second.zone = battlefield;
+$card.tapped = true;
+$top.zone = A.hand;
+$next.zone = A.library;
+$keep.zone = A.graveyard;
+A.cards_drawn = 1;
+A.counter["energy"] = 1;
+stack.objects = [];

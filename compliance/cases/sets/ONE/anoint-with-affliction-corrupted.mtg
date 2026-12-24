@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.anoint-with-affliction-corrupted";
+case = "With three poison counters on its controller, Anoint with Affliction exiles a creature of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Anoint with Affliction"];
+covers = ["202.3", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 3}; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "402c3afe-7041-41a3-8fcd-64a060c12d4a" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $four;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GRN.torch-courier";
+case = "Torch Courier attacks on the turn it came, and another copy is sacrificed to give a new creature haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Torch Courier"];
+covers = ["702.10b", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "34e2d6eb-aad4-4776-872e-cebab3938aa0" as $first { owner = A; zone = hand; }
+  card oracle "34e2d6eb-aad4-4776-872e-cebab3938aa0" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $bear;
+  A activate $first ability printed 2 targeting $bear;
+  A attack [$second, $bear] at B;
+}

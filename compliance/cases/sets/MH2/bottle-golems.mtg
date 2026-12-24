@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.bottle-golems";
+case = "Bottle Golems with two counters tramples over its blocker, dies, and gives its controller life equal to its power of five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Bottle Golems"];
+covers = ["702.19b", "603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "46334ae3-e496-4f15-8033-0f42ee0ae375" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 4, B: 1];
+}

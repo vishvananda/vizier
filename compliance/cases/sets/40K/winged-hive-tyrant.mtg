@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.40K.winged-hive-tyrant";
+case = "The new Tyrant and a new creature with a counter attack at once and fly, and a creature without a counter does not fly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Winged Hive Tyrant"];
+covers = ["702.9b", "702.10b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "6f0d8900-8460-4b31-8b67-eb4e470c3317" as $tyrant { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $counted { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $tyrant;
+  A cast $counted choosing { choice 0 = 1; };
+  A attack [$tyrant, $counted, $plain] at B hold;
+  A pass priority; B pass priority;
+  B block [$bw -> $plain];
+}

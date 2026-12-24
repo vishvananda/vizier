@@ -3,31 +3,47 @@
 mod attached_damage_subject;
 use super::{AbilityDefinition, AbilityLinkRole, AbilityTrait, AbilityZone};
 
+/// "When this creature becomes monstrous", with no other test.
+fn becomes_monstrous(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::BecomesMonstrous
+        && trigger.additional_events.is_empty()
+        && ability.active_zones.zones == [AbilityZone::Battlefield]
+        && trigger.subject == crate::TriggerSubject::Source
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.object_filter.is_none()
+        && trigger.observation_condition.is_none()
+        && trigger.intervening_condition.is_none()
+        && trigger.condition_program.is_none()
+        && trigger.captures.is_empty()
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
 ) -> bool {
-    if trigger.observes(crate::TriggerEventKind::RoomDoorUnlocked) {
-        return trigger.event == crate::TriggerEventKind::RoomDoorUnlocked
-            && trigger.additional_events.is_empty()
-            && trigger.subject == crate::TriggerSubject::Source
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && trigger.object_filter.is_none()
-            && trigger.observation_condition.is_none()
-            && trigger.intervening_condition.is_none()
-            && trigger.condition_program.is_none()
-            && trigger.captures.is_empty();
+    if [
+        crate::TriggerEventKind::RoomDoorUnlocked,
+        crate::TriggerEventKind::TurnsFaceUp,
+        crate::TriggerEventKind::Transforms,
+        crate::TriggerEventKind::PhasesIn,
+        crate::TriggerEventKind::PhasesOut,
+        crate::TriggerEventKind::Mutates,
+    ]
+    .into_iter()
+    .any(|event| trigger.observes(event))
+    {
+        return plain_source_event(trigger) || trigger.described_subject().is_some();
     }
-    if trigger.observes(crate::TriggerEventKind::TurnsFaceUp) {
-        return trigger.event == crate::TriggerEventKind::TurnsFaceUp
-            && trigger.additional_events.is_empty()
-            && trigger.subject == crate::TriggerSubject::Source
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && trigger.object_filter.is_none()
-            && trigger.observation_condition.is_none()
-            && trigger.intervening_condition.is_none()
-            && trigger.condition_program.is_none()
-            && trigger.captures.is_empty();
+    if trigger.watches_counters() {
+        return counter_placement(trigger);
+    }
+    if trigger.observes(crate::TriggerEventKind::BecomesMonstrous) {
+        return becomes_monstrous(ability, trigger);
+    }
+    if let Some(valid) = grouping_subject(ability, trigger) {
+        return valid;
     }
     if trigger.subject == crate::TriggerSubject::EnchantedCreatureCombatDamage {
         return trigger.event == crate::TriggerEventKind::Damage
@@ -113,6 +129,7 @@ pub(super) fn valid_trigger_subject(
     if matches!(
         trigger.subject,
         crate::TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+            | crate::TriggerSubject::ControlledCreatureCombatDamage
     ) {
         return trigger.event == crate::TriggerEventKind::Damage
             && trigger.additional_events.is_empty()
@@ -120,8 +137,9 @@ pub(super) fn valid_trigger_subject(
             && trigger.object_filter == Some(crate::TargetPredicate::Player)
             && trigger.captures.is_empty()
             && trigger.observation_condition.is_none()
+            // The engine refuses a condition program that it cannot give
+            // the dealer of the hit.
             && trigger.intervening_condition.is_none()
-            && trigger.condition_program.is_none()
             && !trigger.exclude_source;
     }
     if matches!(
@@ -139,6 +157,7 @@ pub(super) fn valid_trigger_subject(
         crate::TriggerSubject::SourceWithTwoOtherAttackers
             | crate::TriggerSubject::SourceWithGreaterPowerAttacker
             | crate::TriggerSubject::SourceAttackingMostLifePlayer
+            | crate::TriggerSubject::SourceAttackingAlone
     ) {
         return trigger.event == crate::TriggerEventKind::AttackersDeclared
             && trigger.additional_events.is_empty()
@@ -249,16 +268,19 @@ pub(super) fn valid_combat_role_trigger_shape(
     {
         return true;
     }
-    if trigger.condition_program.is_some()
-        || trigger.controller_scope != crate::TriggerControllerScope::Any
-    {
+    // A condition program is tested at the declaration (rule 603.4).
+    if trigger.controller_scope != crate::TriggerControllerScope::Any {
         return false;
     }
     match trigger.event {
         crate::TriggerEventKind::BecomesBlocking | crate::TriggerEventKind::BecomesBlocked => {
             (trigger.subject == crate::TriggerSubject::Source
-                || (trigger.event == crate::TriggerEventKind::BecomesBlocked
-                    && trigger.subject == crate::TriggerSubject::AttachedObject
+                || trigger.described_subject().is_some()
+                // "One or more creatures block" (rule 603.2c).
+                || trigger.subject == crate::TriggerSubject::SimultaneousMatching
+                // The declaration observes the attached creature itself,
+                // blocking or becoming blocked (rules 509.3a and 509.3c).
+                || (trigger.subject == crate::TriggerSubject::AttachedObject
                     && ability.traits.contains(&AbilityTrait::UsesAttachedObject))
                 || (trigger.subject == crate::TriggerSubject::CombatBlocker
                     && ability
@@ -280,4 +302,257 @@ pub(super) fn valid_combat_role_trigger_shape(
         }
         _ => false,
     }
+}
+
+// These events admit only an observation of the source itself. A condition
+// program guards it at the event and at resolution (rule 603.4).
+fn plain_source_event(trigger: &crate::TriggerDefinition) -> bool {
+    trigger.additional_events.is_empty()
+        && trigger.subject == crate::TriggerSubject::Source
+        && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+        && trigger.object_filter.is_none()
+        && trigger.observation_condition.is_none()
+        && trigger.intervening_condition.is_none()
+        && trigger.captures.is_empty()
+}
+
+/// The source, or each permanent that a filter describes, on the battlefield
+/// (rule 603.2).
+fn counter_placement(trigger: &crate::TriggerDefinition) -> bool {
+    // A total is a fact of the source's own counters.
+    let limited = matches!(
+        trigger.observation_condition,
+        None | Some(
+            crate::TriggerObservationCondition::OnlyOnceEachTurn
+                | crate::TriggerObservationCondition::CountersBy(_)
+        )
+    ) || matches!(
+        trigger.observation_condition,
+        Some(crate::TriggerObservationCondition::CounterTotalReaches(total))
+            if total > 0 && trigger.subject == crate::TriggerSubject::Source
+    );
+    limited
+        && trigger.additional_events.is_empty()
+        && trigger.intervening_condition.is_none()
+        && trigger.condition_program.is_none()
+        && trigger.captures.is_empty()
+        && (trigger.described_subject().is_some()
+            || grouped_counters(trigger)
+            || trigger.subject == crate::TriggerSubject::Source
+                && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+                && trigger.object_filter.is_none())
+}
+
+/// One trigger for each change that puts or removes counters on one or more
+/// described permanents (rule 603.2c).
+fn grouped_counters(trigger: &crate::TriggerDefinition) -> bool {
+    trigger.subject == crate::TriggerSubject::SimultaneousMatching
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && !trigger.exclude_source
+        && matches!(
+            trigger.object_filter,
+            Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Permanent,
+                ..
+            })
+        )
+}
+
+/// The subjects that say how the members of one event group.
+fn grouping_subject(
+    ability: &AbilityDefinition,
+    trigger: &crate::TriggerDefinition,
+) -> Option<bool> {
+    if let crate::TriggerSubject::MatchingDamage(watch) = trigger.subject {
+        // Only a created watcher has a record to compare the damage with.
+        let recorded = watch.recorded == crate::DamageRecorded::Nothing
+            || ability
+                .link
+                .is_some_and(|link| link.role == crate::CREATED_WATCH_LINK_ROLE);
+        return Some(recorded && valid_damage_watch(trigger, watch));
+    }
+    (trigger.subject == crate::TriggerSubject::SimultaneousMatching).then(|| {
+        // A card in a graveyard observes a declaration of attackers too
+        // (rule 113.6k). No observer there reads another group.
+        (ability.active_zones.zones == [AbilityZone::Battlefield]
+            || ability.active_zones.zones == [AbilityZone::Graveyard]
+                && trigger.event == crate::TriggerEventKind::AttackersDeclared)
+            && valid_event_group(trigger)
+    })
+}
+
+/// One trigger for each simultaneous event with a described member (rule
+/// 603.2c). These are the events that the engine commits as one event: a zone
+/// change batch and a declaration of attackers or blockers. A permanent that leaves is read by
+/// any trigger filter; a card of a graveyard needs the graveyard domain.
+fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
+    let (from, to) = (trigger.from_zone, trigger.to_zone);
+    let zone_change = trigger.event == crate::TriggerEventKind::ZoneChange;
+    let other_zone = matches!(
+        to,
+        Some(
+            AbilityZone::Graveyard | AbilityZone::Hand | AbilityZone::Library | AbilityZone::Exile
+        )
+    );
+    let departure =
+        zone_change && from == Some(AbilityZone::Battlefield) && (to.is_none() || other_zone);
+    // Cards that leave a graveyard, or arrive from anywhere but the battlefield.
+    let cards = zone_change
+        && ((from == Some(AbilityZone::Graveyard) && (to.is_none() || other_zone))
+            || (other_zone
+                && from != to
+                && matches!(
+                    from,
+                    None | Some(AbilityZone::Hand | AbilityZone::Library | AbilityZone::Exile)
+                )))
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && matches!(
+            trigger.object_filter,
+            Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Graveyard,
+                ..
+            })
+        );
+    // A declaration of blockers is one event for each side of it.
+    let blocked = matches!(
+        trigger.event,
+        crate::TriggerEventKind::BecomesBlocked | crate::TriggerEventKind::BecomesBlocking
+    ) && from.is_none()
+        && to.is_none()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && !trigger.exclude_source
+        && trigger.observation_condition.is_none()
+        && matches!(
+            trigger.object_filter,
+            Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Permanent,
+                ..
+            })
+        );
+    // Permanents that enter, and the tokens that a player creates.
+    let entry = zone_change
+        && to == Some(AbilityZone::Battlefield)
+        && from != Some(AbilityZone::Battlefield);
+    let tokens = trigger.event
+        == crate::TriggerEventKind::PlayerAction(crate::PlayerAction::CreateToken)
+        && from.is_none()
+        && to.is_none();
+    // A discard is one event for each instruction (rule 701.9a). The filter
+    // reads the card where it arrives.
+    let discard = zone_change
+        && from == Some(AbilityZone::Hand)
+        && to.is_none()
+        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Discard
+        && trigger.observation_condition.is_none()
+        && matches!(
+            trigger.object_filter,
+            None | Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Graveyard,
+                ..
+            })
+        );
+    // A declaration of attackers (rule 508.1) is one event.
+    let attack = trigger.event == crate::TriggerEventKind::AttackersDeclared
+        && from.is_none()
+        && to.is_none()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && !trigger.exclude_source
+        && match &trigger.observation_condition {
+            None => true,
+            Some(
+                crate::TriggerObservationCondition::DeclaredAttackers { minimum, .. }
+                | crate::TriggerObservationCondition::AttackGroup { minimum, .. },
+            ) => *minimum > 0,
+            Some(_) => false,
+        }
+        && matches!(
+            trigger.object_filter,
+            Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Permanent,
+                ..
+            })
+        );
+    trigger.additional_events.is_empty()
+        && (trigger.captures.is_empty()
+            || crate::event_members::keeps(trigger)
+            || attack && attack_group_capture(trigger))
+        && (departure || cards || blocked || discard || attack || entry || tokens)
+}
+
+/// A grouped declaration can keep the one player that it names: the attacking
+/// player of any group, or the attacked player of a group by player.
+fn attack_group_capture(trigger: &crate::TriggerDefinition) -> bool {
+    match trigger.captures.as_slice() {
+        [crate::TriggerCapture::AttackingPlayer] => true,
+        [crate::TriggerCapture::DefendingPlayer] => matches!(
+            trigger.observation_condition,
+            Some(crate::TriggerObservationCondition::AttackGroup {
+                planeswalkers: false,
+                defenders: crate::AttackGroupDefenders::Each
+                    | crate::AttackGroupDefenders::Opponents,
+                ..
+            })
+        ),
+        _ => false,
+    }
+}
+
+/// A damage watch keeps a condition of the event itself, or an intervening
+/// "if" that reads no value of the event: the boundary tests that one for
+/// each observed trigger (rule 603.4).
+pub(super) fn valid_watch_condition(
+    ability: &AbilityDefinition,
+    catalog: &crate::DefinitionCatalog,
+) -> bool {
+    ability.trigger.as_ref().is_none_or(|trigger| {
+        !matches!(trigger.subject, crate::TriggerSubject::MatchingDamage(_))
+            || trigger.condition_program.is_none_or(|id| {
+                catalog.program(id).is_some_and(|program| {
+                    program.kind == vizier_rules::ProgramKind::TriggerEventCondition
+                        || program.kind == vizier_rules::ProgramKind::TriggerCondition
+                            && !crate::reads_event_values(program)
+                })
+            })
+    })
+}
+
+/// A watch tests its sources with the object filter, which a watch of the
+/// attached permanent does not need, and a damaged permanent with its
+/// observation condition.
+fn valid_damage_watch(trigger: &crate::TriggerDefinition, watch: crate::DamageWatch) -> bool {
+    trigger.event == crate::TriggerEventKind::Damage
+        && trigger.additional_events.is_empty()
+        && trigger.controller_scope == crate::TriggerControllerScope::Any
+        && match trigger.object_filter {
+            None => true,
+            Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Permanent,
+                ..
+            }) => watch.dealer != crate::DamageDealer::AttachedHost,
+            Some(_) => false,
+        }
+        && trigger.from_zone.is_none()
+        && trigger.to_zone.is_none()
+        && trigger.captures.is_empty()
+        && match &trigger.observation_condition {
+            None => true,
+            Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) => {
+                watch.permanents
+                    && matches!(
+                        predicate.as_ref(),
+                        crate::TargetPredicate::ObjectMatching {
+                            domain: crate::TargetObjectDomain::Permanent,
+                            ..
+                        }
+                    )
+            }
+            Some(_) => false,
+        }
+        && watch.has_recipient()
+        && watch.excess_is_named()
+        && (!watch.watches_excess() || trigger.object_filter.is_none())
+        && (watch.recorded != crate::DamageRecorded::Recipient
+            || watch.permanents && watch.players == crate::DamagedPlayers::Excluded)
+        && trigger.intervening_condition.is_none()
+        && !trigger.exclude_source
 }

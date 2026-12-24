@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$bear.tapped = true;
+$w1.tapped = true;
+$created_token_1.name = "Saproling Token";
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $bear, $w1, $created_token_1];
+stack.objects = [];

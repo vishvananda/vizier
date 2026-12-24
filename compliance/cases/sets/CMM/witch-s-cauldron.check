@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$food.zone = A.graveyard;
+$other.zone = battlefield;
+A.life = 21;
+B.life = 20;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$next.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

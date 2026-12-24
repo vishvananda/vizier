@@ -122,14 +122,14 @@ fn payment_plan(
     if !vizier_content_magic::player_counter_payment::valid_child(child, query.pack.catalog()) {
         return Err(EngineFault::AbilityDefinition);
     }
-    let mut mutations = Vec::new();
-    super::source_counter::change_target(
-        query,
-        &TargetRef::Player(payer),
-        counter.runtime_tag(),
-        -amount,
-        &mut mutations,
-    )?;
+    let mut mutations = super::player_counter_cost::plan(
+        engine,
+        payer,
+        counter,
+        &[u64::try_from(amount).map_err(|_| EngineFault::InvalidInFlightVariables)?],
+        &[],
+    )
+    .ok_or(EngineFault::InvalidInFlightVariables)?;
     mutations.extend(super::triggers::enqueue_triggers(
         &engine.state,
         vec![super::triggers::ObservedTrigger {

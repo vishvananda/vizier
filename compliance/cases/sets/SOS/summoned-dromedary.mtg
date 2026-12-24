@@ -12,7 +12,8 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   card "Summoned Dromedary" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Summoned Dromedary" as $dromedary { owner = A; zone = A.graveyard; }
-  mana A = { white: 1, colorless: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

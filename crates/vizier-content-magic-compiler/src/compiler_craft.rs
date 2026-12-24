@@ -1,59 +1,6 @@
 //! Craft recipes lower to the common typed payment owner.
-use crate::{
-    AbilityAst, AbilitySpec, ActivationSourceDisposition, ActivationTiming, AdditionalCostSpec,
-    EffectSpec,
-};
+use crate::{AbilitySpec, EffectSpec};
 use vizier_content_magic::craft::{CraftMaterial, CraftRecipe};
-
-pub(super) fn crafted_abilities() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::ActivatedAbilitiesFromCards(
-            crate::activated_ability_cards::Source::CraftedExileOnceEachTurn,
-        )),
-        "static.crafted_activated_abilities",
-        "continuous.crafted_activated_abilities",
-    )
-}
-
-pub(super) fn craft_activation(
-    mut activation: crate::ActivationSpec,
-    recipe: CraftRecipe<String>,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.source_disposition = ActivationSourceDisposition::Exile;
-    activation.timing = ActivationTiming::Sorcery;
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: vec![AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::CraftMaterials(recipe),
-            )],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::CraftReturnTransformed],
-            duration: None,
-        },
-        "keyword.craft",
-        "craft.return_transformed",
-    )
-}
-
-pub(super) fn crafted_colors_mana(
-    mut activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.mana_ability = true;
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::CraftColorsMana],
-            duration: None,
-        },
-        "activated.crafted_colors_mana",
-        "craft.colors_mana",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     match spec.effects.as_slice() {

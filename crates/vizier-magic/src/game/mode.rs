@@ -56,11 +56,16 @@ impl MagicEngine {
                 .mana_ability
                 .as_deref()
                 .is_some_and(|ability| ability.next_mana_trigger.is_some())
-        }) && !matches!(
-            subject,
-            super::in_flight::InFlightSubject::ResolutionSpell(_)
-                | super::in_flight::InFlightSubject::ResolutionAbility(_)
-        ) && !super::controlled_play::is_instructed_cast(self, subject)
+        }) && !self
+            .in_flight
+            .as_ref()
+            .is_some_and(super::mode_chooser::handed)
+            && !matches!(
+                subject,
+                super::in_flight::InFlightSubject::ResolutionSpell(_)
+                    | super::in_flight::InFlightSubject::ResolutionAbility(_)
+            )
+            && !super::controlled_play::is_instructed_cast(self, subject)
     }
 
     #[doc(hidden)]
@@ -108,58 +113,65 @@ impl MagicEngine {
         meta: MagicCommandMeta,
         subject: super::in_flight::InFlightSubject,
     ) -> MagicOutcome {
-        let Some(choice) = self
-            .ability_for_subject(subject)
-            .and_then(|ability| ability.mode_choice.as_ref())
-        else {
-            return faulted(EngineFault::AbilityDefinition);
+        if !super::mode_chooser::by_opponent(self, subject) {
+            return self.suspend_modes_chosen_by(meta, subject, None);
+        }
+        match super::mode_chooser::candidates(self, meta.player).as_slice() {
+            &[opponent] => self.suspend_modes_chosen_by(meta, subject, Some(opponent)),
+            _ => super::mode_chooser::elect(self, meta, subject),
+        }
+    }
+
+    /// Suspend for the modes. `chooser` is the other player who chooses them
+    /// as the spell is cast.
+    pub(super) fn suspend_modes_chosen_by(
+        &mut self,
+        meta: MagicCommandMeta,
+        subject: super::in_flight::InFlightSubject,
+        chooser: Option<vizier_core::PlayerId>,
+    ) -> MagicOutcome {
+        let modes = match self.ability_for_subject(subject) {
+            Some(ability) => self.offered_modes(subject, ability),
+            None => return faulted(EngineFault::AbilityDefinition),
         };
-        let minimum = u32::from(choice.minimum);
-        let maximum = self.casting_mode_maximum(choice, meta.player);
-        let modes = choice
-            .modes
-            .iter()
-            .map(|mode| ModeId(mode.ordinal))
-            .collect::<Vec<_>>();
         let decision_player = match subject {
             super::in_flight::InFlightSubject::ResolutionAbility(object)
             | super::in_flight::InFlightSubject::ResolutionSpell(object) => self
                 .controller(object)
                 .ok_or(EngineFault::AbilityDefinition),
-            _ => Ok(meta.player),
+            _ => Ok(chooser.unwrap_or(meta.player)),
         };
         let decision_player = match decision_player {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
-        let in_flight_result = match subject {
-            super::in_flight::InFlightSubject::ResolutionAbility(_)
-            | super::in_flight::InFlightSubject::ResolutionSpell(_) => {
-                super::in_flight::InFlightAction::for_subject_modes_with_player(
-                    &self.state,
-                    meta,
-                    subject,
-                    decision_player,
-                    minimum,
-                    maximum,
-                    modes.clone(),
-                )
-            }
-            _ => super::in_flight::InFlightAction::for_subject_modes(
-                &self.state,
-                meta,
-                subject,
-                minimum,
-                maximum,
-                modes.clone(),
-            ),
+        // A condition on the mode count reads the player who chooses.
+        let Some((minimum, maximum)) = self
+            .ability_for_subject(subject)
+            .and_then(|ability| ability.mode_choice.as_ref())
+            .map(|choice| self.casting_mode_bounds(choice, subject, decision_player))
+        else {
+            return faulted(EngineFault::AbilityDefinition);
         };
+        let in_flight_result = super::in_flight::InFlightAction::for_subject_modes_with_player(
+            &self.state,
+            meta,
+            subject,
+            decision_player,
+            minimum,
+            maximum,
+            modes.clone(),
+        );
         let mut in_flight = match in_flight_result {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
         super::collect_evidence_cast::retain_choices(self, &mut in_flight);
         super::resolution_evaluation::retain_discover_cast(self, &mut in_flight);
+        if chooser.is_some() {
+            in_flight.cast_choices.mode_chooser = chooser;
+            in_flight.refresh_hash();
+        }
         if let Some(previous) = self
             .in_flight
             .as_ref()
@@ -242,7 +254,7 @@ impl MagicEngine {
         outcome
     }
 
-    fn apply_mode_choice(
+    pub(super) fn apply_mode_choice(
         &mut self,
         meta: MagicCommandMeta,
         decision_id: DecisionId,
@@ -276,6 +288,15 @@ impl MagicEngine {
         }
         let subject = in_flight.subject;
         let gift = *gift;
+        if super::mode_chooser::handed(in_flight) {
+            // The other player cannot take the cast back.
+            return match selections {
+                Some(selections) => {
+                    super::mode_chooser::take_back(self, decision_id, decision_revision, selections)
+                }
+                None => rejected(CommandRejection::IllegalModeDecision),
+            };
+        }
         let Some(selections) = selections else {
             if !self.mode_decision_cancelable(subject) {
                 return rejected(CommandRejection::IllegalModeDecision);
@@ -302,8 +323,8 @@ impl MagicEngine {
         {
             return self.resume_mana_trigger(meta, selections[0]);
         }
-        if modes.as_slice() == super::collect_evidence_cast::MODES {
-            return super::collect_evidence_cast::resume_mode(self, meta, subject, selections);
+        if super::offered_cost::is_election(modes) {
+            return super::offered_cost::resume(self, meta, subject, selections);
         }
         if super::controlled_play::land::face_context(
             self,
@@ -355,6 +376,12 @@ impl MagicEngine {
             |cursor| cursor.cast_choices.clone(),
         );
         choices.gift = gift;
+        if let super::in_flight::InFlightSubject::Cast(object) = subject
+            && let Err(code) =
+                super::adventure_layout::timing_allows(self, object, meta.player, selections)
+        {
+            return rejected(code);
+        }
         let split_selected = if let super::in_flight::InFlightSubject::Cast(object) = subject {
             match self.select_split_half_for_mode(object, meta.player, selections) {
                 Ok(value) => value,
@@ -374,8 +401,14 @@ impl MagicEngine {
                 return rejected(CommandRejection::IllegalModeDecision);
             }
             choices.modes = super::decision_modes::printed_order(selections);
+            super::casting_branch::record_choice(self, subject, &mut choices);
+            if (super::casting_branch::has_cost(self, subject) || choices.times_kicked > 0)
+                && !self.additional_costs_have_completion(meta.player, subject, &choices)
+            {
+                return rejected(CommandRejection::CannotPay);
+            }
             if selections.is_empty() {
-                if !self.allows_empty_trigger_modes(subject, object) {
+                if !self.allows_empty_modes(subject, object) {
                     return rejected(CommandRejection::IllegalModeDecision);
                 }
                 choices.empty_modes_selected = true;
@@ -403,48 +436,7 @@ impl MagicEngine {
             return rejected(CommandRejection::NoLegalTargets);
         }
         if groups.is_empty() {
-            if matches!(
-                subject,
-                super::in_flight::InFlightSubject::ResolutionAbility(_)
-            ) {
-                let Some((before, source)) =
-                    self.state
-                        .objects()
-                        .get(object)
-                        .and_then(|value| match &value.role {
-                            crate::state::ObjectRole::StackAbility(ability) => {
-                                Some((ability.choices.clone(), ability.source.clone()))
-                            }
-                            _ => None,
-                        })
-                else {
-                    return faulted(EngineFault::StackObject);
-                };
-                let suspended = self.in_flight.take();
-                let outcome = self.commit(
-                    meta,
-                    crate::state::RulesSource::Object(source),
-                    vec![crate::state::MagicEventKind::StackChoicesChanged {
-                        object,
-                        before,
-                        after: Box::new(choices),
-                    }],
-                );
-                if !matches!(
-                    outcome,
-                    MagicOutcome::Committed(_) | MagicOutcome::WorkYield(_)
-                ) {
-                    self.in_flight = suspended;
-                }
-                return outcome;
-            }
-            return if self.subject_cost_is_free(meta.player, subject, &choices)
-                && !self.subject_requires_cost_choice(subject)
-            {
-                self.finish_paid_subject(meta, meta.player, subject, &choices, &[])
-            } else {
-                self.suspend_subject_for_payment(meta, subject, &choices)
-            };
+            return self.finish_mode_choice_without_targets(meta, (subject, object), choices);
         }
         let transition = self
             .in_flight
@@ -469,29 +461,88 @@ impl MagicEngine {
         }
     }
 
-    fn allows_empty_trigger_modes(
+    /// Finish a mode choice that asks no target: record the modes on the stack
+    /// object, or go on to the payment.
+    fn finish_mode_choice_without_targets(
+        &mut self,
+        meta: MagicCommandMeta,
+        (subject, object): (super::in_flight::InFlightSubject, ObjectId),
+        choices: crate::state::StackChoices,
+    ) -> MagicOutcome {
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::ResolutionAbility(_)
+        ) {
+            let Some((before, source)) =
+                self.state
+                    .objects()
+                    .get(object)
+                    .and_then(|value| match &value.role {
+                        crate::state::ObjectRole::StackAbility(ability) => {
+                            Some((ability.choices.clone(), ability.source.clone()))
+                        }
+                        _ => None,
+                    })
+            else {
+                return faulted(EngineFault::StackObject);
+            };
+            let record = self.ability_for_subject(subject).and_then(|ability| {
+                super::modes_chosen::record(
+                    self.rules_query(),
+                    ability,
+                    &source,
+                    &choices.modes,
+                    &[],
+                )
+            });
+            let suspended = self.in_flight.take();
+            let mut events = vec![crate::state::MagicEventKind::StackChoicesChanged {
+                object,
+                before,
+                after: Box::new(choices),
+            }];
+            events.extend(record);
+            let outcome = self.commit(meta, crate::state::RulesSource::Object(source), events);
+            if !outcome.accepted_boundary() {
+                self.in_flight = suspended;
+            }
+            return outcome;
+        }
+        if self.subject_cost_is_free(meta.player, subject, &choices)
+            && !self.subject_requires_cost_choice(subject)
+        {
+            self.finish_paid_subject(meta, meta.player, subject, &choices, &[])
+        } else {
+            self.suspend_subject_for_payment(meta, subject, &choices)
+        }
+    }
+
+    /// A spell or a trigger that allows a choice of no mode (rule 700.2).
+    fn allows_empty_modes(
         &self,
         subject: super::in_flight::InFlightSubject,
         object: ObjectId,
     ) -> bool {
-        matches!(
-            subject,
-            super::in_flight::InFlightSubject::ResolutionAbility(_)
-        ) && self.state.objects().get(object).is_some_and(|state| {
-            matches!(
-                &state.role,
-                crate::state::ObjectRole::StackAbility(ability)
-                    if matches!(ability.kind,
-                        crate::state::StackAbilityKind::Triggered { .. }
-                            | crate::state::StackAbilityKind::ReflexiveTriggered { .. })
-            )
-        }) && self.ability_for_subject(subject).is_some_and(|definition| {
-            !definition.chooses_modes_on_resolution()
-                && definition
-                    .mode_choice
-                    .as_ref()
-                    .is_some_and(|choice| choice.minimum == 0)
-        })
+        (matches!(subject, super::in_flight::InFlightSubject::Cast(_))
+            || matches!(
+                subject,
+                super::in_flight::InFlightSubject::ResolutionAbility(_)
+            ) && self.state.objects().get(object).is_some_and(|state| {
+                matches!(
+                    &state.role,
+                    crate::state::ObjectRole::StackAbility(ability)
+                        if matches!(ability.kind,
+                            crate::state::StackAbilityKind::Triggered { .. }
+                                | crate::state::StackAbilityKind::ReflexiveTriggered { .. })
+                )
+            }))
+            && self.ability_for_subject(subject).is_some_and(|definition| {
+                !definition.chooses_modes_on_resolution()
+                    && definition
+                        .mode_choice
+                        .as_ref()
+                        .is_some_and(|choice| choice.minimum == 0)
+            })
     }
 
     fn choose_cast_cost(
@@ -570,7 +621,7 @@ impl MagicEngine {
             return Some(super::sneak::resume(self, meta, object, selections));
         }
         if let super::in_flight::InFlightSubject::Cast(object) = subject
-            && modes == super::emerge::CAST_OPTIONS
+            && (modes == super::emerge::CAST_OPTIONS || modes == [super::emerge::CAST_OPTIONS[1]])
             && super::emerge::cost_id(self, object).is_some()
         {
             return Some(super::emerge::resume(self, meta, object, selections));

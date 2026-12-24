@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.event_objects.gearhulk_exiles_the_returned_creature";
+case = "Coalstoke Gearhulk exiles the returned creature at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 2 };
+  card oracle "2cdbaa4e-8907-49dc-9fa9-0df70db3bf23" as $gearhulk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $gearhulk;
+  A choose for $gearhulk choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

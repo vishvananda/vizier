@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.DSC.ob-nixilis-reignited-emblem";
+case = "The opponent's emblem makes its owner lose two life when that player or the other one draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Ob Nixilis Reignited"];
+covers = ["606.4", "606.6", "114.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $q; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting B;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,5 +1,5 @@
 //! Firebending lowers to an ordinary attack trigger with phase-lived mana.
-use crate::{AbilityAst, AbilityZone, EffectSpec, ManaColor, TriggerEffect, TriggerSubject};
+use crate::{EffectSpec, ManaColor, TriggerEffect};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProgramKind, QueryKind, Register, ValueType,
@@ -10,42 +10,6 @@ pub enum ManaAmount {
     Constant(u32),
     SourcePower,
     CapturedDamage,
-}
-
-pub(crate) fn firebending(amount: ManaAmount) -> (AbilityAst, &'static str, &'static str) {
-    let trigger = Box::new(crate::TriggerSpec {
-        event: crate::TriggerEventKind::AttackersDeclared,
-        additional_events: Vec::new(),
-        step: None,
-        source_tap_condition: crate::SourceTapCondition::Any,
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        observation_condition: None,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: None,
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter: None,
-        controller_scope: crate::TriggerControllerScope::SourceController,
-        exclude_source: false,
-        subject: TriggerSubject::Source,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    });
-    let ast = AbilityAst::TriggeredEffects {
-        trigger,
-        active_zones: vec![AbilityZone::Battlefield],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::TriggerPlayerChange {
-            effect: TriggerEffect::AddManaUntilEndOfPhase {
-                color: ManaColor::Red,
-                amount,
-            },
-        }],
-        duration: None,
-    };
-    (ast, "keyword.firebending", "keyword.firebending")
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {

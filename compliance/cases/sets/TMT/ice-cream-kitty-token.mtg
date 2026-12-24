@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.ice-cream-kitty-token";
+case = "Ice Cream Kitty sacrifices a Food token that is no creature and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Ice Cream Kitty"];
+covers = ["602.2b", "602.5d", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f8131dca-ba6e-4ca4-943e-a3d26c75b8b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $ham { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $below; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+}
+
+actions {
+  A cast $ham;
+  A activate $card ability printed 1 choosing { sacrifice = $created_token_1; };
+}

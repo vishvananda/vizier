@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BFZ.beastcaller-savant";
+case = "Beastcaller Savant makes mana of each color for creature spells the turn it arrives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Beastcaller Savant"];
+covers = ["702.10c", "106.6", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e28227eb-b3b5-42fa-b597-1fefd2a70186" as $card { owner = A; zone = hand; }
+  card oracle "e28227eb-b3b5-42fa-b597-1fefd2a70186" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e28227eb-b3b5-42fa-b597-1fefd2a70186" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e28227eb-b3b5-42fa-b597-1fefd2a70186" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e28227eb-b3b5-42fa-b597-1fefd2a70186" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; zone = hand; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raid { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $cadet;
+  A cast $wiz;
+  A cast $rats;
+  A cast $raid;
+  A cast $elf;
+}

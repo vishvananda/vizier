@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.ipnu-rivulet";
+case = "Two other Ipnu Rivulets pay one colorless and one blue with one life, and the third sacrifices itself as a Desert to mill the target player exactly four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ipnu Rivulet"];
+covers = ["602.2b", "605.3b", "119.4", "701.17a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $colorless { owner = A; controller = A; zone = battlefield; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $blue { owner = A; controller = A; zone = battlefield; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $miller { owner = A; controller = A; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $five; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one; }
+}
+
+actions {
+  A activate $miller ability printed 3 choosing { target_group 1 = [B]; sacrifice = $miller; };
+}

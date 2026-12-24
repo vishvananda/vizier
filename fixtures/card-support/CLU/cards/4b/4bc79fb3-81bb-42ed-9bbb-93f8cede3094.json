@@ -5,8 +5,16 @@
   "collector_numbers": [
     "26"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_rider_survive_the_night_expires",
+    "foundation.static_draw_count.menace"
+  ],
+  "set_cases": [
+    "set.CLU.carnage-interpreter",
+    "set.CLU.carnage-interpreter-menace",
+    "set.CLU.carnage-interpreter-menace-two",
+    "set.CLU.carnage-interpreter-while"
+  ]
 }

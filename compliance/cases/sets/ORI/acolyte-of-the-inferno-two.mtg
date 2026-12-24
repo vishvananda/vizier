@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ORI.acolyte-of-the-inferno-two";
+case = "Two blocking creatures each take 2 damage before the combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Acolyte of the Inferno"];
+covers = ["120.3e", "509.3d", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "35bf67e0-8141-4664-b762-2c613353e1eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $egg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $egg2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$egg -> $card, $egg2 -> $card];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

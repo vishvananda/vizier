@@ -352,8 +352,10 @@ pub(crate) fn try_arrange(
                     handle: card.handle,
                     definition: card.definition,
                     owner: card.owner,
+                    depth: Some(card.depth),
+                    perpetual: card.perpetual.clone(),
                 })
-                .chain(pending.inspected.iter().copied())
+                .chain(pending.inspected.iter().cloned())
                 .collect::<Vec<_>>();
             if !group
                 .candidates

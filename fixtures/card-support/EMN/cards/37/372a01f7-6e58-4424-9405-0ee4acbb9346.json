@@ -5,8 +5,17 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.EMN.smoldering-werewolf",
+    "set.EMN.smoldering-werewolf-attack",
+    "set.EMN.smoldering-werewolf-attack-creature",
+    "set.EMN.smoldering-werewolf-one",
+    "set.EMN.smoldering-werewolf-three"
+  ]
 }

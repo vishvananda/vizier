@@ -1,0 +1,13 @@
+legal;
+$three.zone = A.graveyard;
+$enemy.zone = B.graveyard;
+$four.zone = A.graveyard;
+$card.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Army", "Orc"];
+$created_token_1.counter["+1/+1"] = 4;
+$created_token_1.power = 4;
+battlefield.objects = [$created_token_1];
+stack.objects = [];

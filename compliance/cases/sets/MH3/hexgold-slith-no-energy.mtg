@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH3.hexgold-slith-no-energy";
+case = "Without energy Hexgold Slith gets no first strike, and it gets a counter for damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Hexgold Slith"];
+covers = ["603.2", "120.3a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0a467e75-f68d-4ad0-85ff-b8516de8d5bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0a467e75-f68d-4ad0-85ff-b8516de8d5bc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $other];
+}

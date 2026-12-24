@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.dragonloft-idol-no-dragon";
+case = "Without a Dragon, Dragonloft Idol is a 3/3 that a ground creature can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Dragonloft Idol"];
+covers = ["611.3a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "736ce43b-28cd-4b8b-9936-3e3975a56b6a" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lord] at B hold;
+  B block [$blocker -> $lord];
+}

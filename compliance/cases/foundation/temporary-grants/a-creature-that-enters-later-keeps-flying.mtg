@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_creature_that_enters_later_keeps_flying";
+case = "Polymorphist's Jest does not affect a creature that enters after it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-creature-that-enters-later-keeps-flying"];
+covers = ["509.1b", "611.2c", "613.1f", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $elemental { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5bc66b2d-a93c-449d-a090-b61e1613aa15" as $jest { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $jest targeting B;
+  checkpoint;
+  A attack [$elemental] at B hold;
+  A pass priority;
+  B activate $i1 ability printed 1;
+  B cast $sailor hold;
+  B pass priority;
+  A pass priority;
+  B block [$sailor -> $elemental];
+  A pass priority;
+  B pass priority;
+}

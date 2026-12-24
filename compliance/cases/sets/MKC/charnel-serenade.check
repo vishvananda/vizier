@@ -1,0 +1,12 @@
+legal;
+$dead.zone = battlefield;
+$dead.controller = A;
+$dead.counter["finality"] = 1;
+$junk.zone = A.graveyard;
+$keep.zone = A.graveyard;
+$old.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+A.library.objects = [$under];
+$card.zone = exile;
+$card.counter["time"] = 3;
+stack.objects = [];

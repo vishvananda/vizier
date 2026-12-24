@@ -5,8 +5,16 @@
   "collector_numbers": [
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.DOM.karn-s-temporal-sundering",
+    "set.DOM.karn-s-temporal-sundering-legend",
+    "set.DOM.karn-s-temporal-sundering-no-legend",
+    "set.DOM.karn-s-temporal-sundering-other"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.INV.agonizing-demise";
+case = "Unkicked it only destroys, and kicked it destroys despite regeneration and deals the power of the creature to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Agonizing Demise"];
+covers = ["702.33a", "702.33d", "701.19c", "608.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 7 };
+  mana B = { green: 1 };
+  card oracle "41681a1f-0777-4b96-8c7e-d6a5d1b1c8fc" as $first { owner = A; zone = hand; }
+  card oracle "41681a1f-0777-4b96-8c7e-d6a5d1b1c8fc" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { choice 0 = false; target_group 1 = [$x]; };
+  A cast $second hold choosing { choice 0 = true; target_group 1 = [$boa]; };
+  A pass priority;
+  B activate $boa ability printed 2;
+}

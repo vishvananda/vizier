@@ -8,7 +8,7 @@ tags = ["set:ODY", "Timberland Ruins", "land", "enters-tapped", "mana", "activat
 covers = ["106.1a", "106.1b", "106.3", "106.4", "305.2", "602.2b", "605.1a", "605.3a", "605.3b", "614.1c", "701.17a"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

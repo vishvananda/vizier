@@ -6,20 +6,14 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, AbilitySpec, AbilityZone, AdditionalCostSpec, EffectPlayer, EffectSpec,
-    PermanentType, ResolutionObjectChoiceSpec, TargetSpecPredicate, TriggerPlayer,
+    AbilitySpec, AbilityZone, EffectPlayer, EffectSpec, TargetSpecPredicate, TriggerPlayer,
     ZoneMoveDestination, ZoneMovePlacement,
-    ability_spec::{ObjectSetSelector, one, spell_effects},
 };
 
 #[path = "compiler_library_search_basic_land.rs"]
 mod basic_land;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use basic_land::basic_land_spell;
 #[path = "compiler_library_search_bounded.rs"]
 mod bounded;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use bounded::battlefield as bounded_battlefield;
 #[path = "compiler_library_search_optional_attached.rs"]
 pub(crate) mod optional_attached;
 #[path = "compiler_library_search_selected.rs"]
@@ -27,257 +21,6 @@ mod selected;
 pub(super) use selected::choice as selected_choice;
 #[path = "compiler_library_search_shuffle.rs"]
 pub(crate) mod shuffle;
-
-pub(crate) fn target_exile(
-    activation: crate::ActivationSpec,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::Fixed {
-                        owner: EffectPlayer::Target,
-                        count,
-                    },
-                    destination: ZoneMoveDestination::SharedRegion {
-                        region: RegionKind::Exile,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    optional: false,
-                },
-            )],
-            None,
-        ),
-        "activated.target_library_exile",
-        "library.search_target_exile",
-    )
-}
-
-pub(crate) fn target_hand_exchange(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: vec![one(TargetSpecPredicate::OpponentPlayer)],
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::TargetHandSizeAfterMovingHandToLibrary,
-                    destination: ZoneMoveDestination::PlayerRegion {
-                        region: RegionKind::Hand,
-                        player: EffectPlayer::Target,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    optional: false,
-                },
-            )],
-            duration: None,
-        },
-        "activated.target_hand_to_library_then_search",
-        "library.target_hand_exchange_search",
-    )
-}
-
-pub(super) fn consultation(initial_exile: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::ScalarValueChoice(
-                crate::ability_spec::ValueChoiceSpec {
-                    domain: vizier_rules::ScalarChoiceKind::CardName,
-                    chooser: crate::EffectRecipient::AbilityController,
-                    use_value: crate::ability_spec::ChosenValueUse::ConsultLibrary {
-                        initial_exile,
-                    },
-                    optional: false,
-                },
-            )],
-            None,
-        ),
-        "library.consult_for_named_card",
-        "card_flow.named_library_consultation",
-    )
-}
-
-pub(super) fn unrestricted_to_hand() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::Fixed {
-                        owner: EffectPlayer::AbilityController,
-                        count: 1,
-                    },
-                    destination: ZoneMoveDestination::PlayerRegion {
-                        region: RegionKind::Hand,
-                        player: EffectPlayer::AbilityController,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    optional: false,
-                },
-            )],
-            None,
-        ),
-        "library.search_controller_to_hand",
-        "library.search_to_hand",
-    )
-}
-
-pub(crate) fn controller_exile(count: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::Fixed {
-                        owner: EffectPlayer::AbilityController,
-                        count,
-                    },
-                    destination: ZoneMoveDestination::SharedRegion {
-                        region: RegionKind::Exile,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    optional: false,
-                },
-            )],
-            None,
-        ),
-        "library.search_controller_exile",
-        "library.search_controller_exile",
-    )
-}
-
-pub(super) fn battlefield_search_ast(
-    permanent_types: Vec<PermanentType>,
-    required_supertypes: Vec<String>,
-    required_subtypes: Vec<String>,
-) -> AbilityAst {
-    let choice = library_choice(permanent_types, required_supertypes, required_subtypes);
-    let mut ability = spell_effects(
-        Vec::new(),
-        vec![
-            move_library_selection(&choice, ZoneMoveDestination::SourceControllerBattlefield),
-            shuffle_library(EffectPlayer::AbilityController),
-        ],
-        None,
-    );
-    if let AbilityAst::SpellEffects(spec) = &mut ability {
-        spec.resolution_object_choice = Some(Box::new(choice));
-    }
-    ability
-}
-
-pub(super) fn library_choice(
-    card_types: Vec<PermanentType>,
-    required_supertypes: Vec<String>,
-    required_subtypes: Vec<String>,
-) -> ResolutionObjectChoiceSpec {
-    ResolutionObjectChoiceSpec {
-        predicate: TargetSpecPredicate::ZoneCards {
-            zone: AbilityZone::Library,
-            card_types,
-            required_supertypes,
-            required_subtypes,
-        },
-        source_player: TriggerPlayer::AbilityController,
-        chooser: TriggerPlayer::AbilityController,
-        minimum: 0,
-        maximum: 1,
-        reveal: true,
-    }
-}
-
-pub(super) fn move_library_selection(
-    choice: &ResolutionObjectChoiceSpec,
-    destination: ZoneMoveDestination,
-) -> EffectSpec {
-    let TargetSpecPredicate::ZoneCards {
-        card_types,
-        required_subtypes,
-        ..
-    } = &choice.predicate
-    else {
-        unreachable!("library choice constructs a zone-card predicate")
-    };
-    EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet {
-        choice: vizier_content_text::effect::ObjectSetChoice::All,
-        selection: crate::MagicMovementSetSelection {
-            selector: ObjectSetSelector {
-                color: None,
-                color_negated: false,
-                region: RegionKind::Library,
-                region_owner: Some(EffectPlayer::AbilityController),
-                permanent_types: card_types.clone(),
-                controller: None,
-                owner: None,
-                required_subtypes: required_subtypes.clone(),
-                excluded_subtypes: Vec::new(),
-                excluded_keywords: Vec::new(),
-                nontoken: false,
-                tapped: None,
-                tap_history: crate::ObjectSetTapHistory::Any,
-                original_expansion: None,
-                exclude_source: false,
-            },
-            object_owner: None,
-        },
-        destination,
-    })
-}
-
-pub(super) fn shuffle_library(player: EffectPlayer) -> EffectSpec {
-    EffectSpec::Primitive(crate::EffectPrimitive::ShuffleRegion {
-        region: crate::MagicLibraryRegion { player },
-    })
-}
-
-pub(super) fn qualified_to_hand(
-    predicate: TargetSpecPredicate,
-    with_additional_sacrifice: bool,
-) -> AbilityAst {
-    let mut ast = spell_effects(
-        Vec::new(),
-        vec![EffectSpec::Primitive(
-            crate::EffectPrimitive::SearchRegion {
-                plan: crate::LibrarySearchPlan::Fixed {
-                    owner: EffectPlayer::AbilityController,
-                    count: 1,
-                },
-                destination: ZoneMoveDestination::PlayerRegion {
-                    region: RegionKind::Hand,
-                    player: EffectPlayer::AbilityController,
-                    placement: ZoneMovePlacement::Top,
-                },
-                optional: false,
-            },
-        )],
-        None,
-    );
-    let AbilityAst::SpellEffects(spec) = &mut ast else {
-        unreachable!("spell_effects constructs spell AST")
-    };
-    if with_additional_sacrifice {
-        spec.additional_costs.push(AdditionalCostSpec::Sacrifice(
-            TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-        ));
-    }
-    spec.resolution_object_choice = Some(Box::new(ResolutionObjectChoiceSpec {
-        predicate,
-        source_player: TriggerPlayer::AbilityController,
-        chooser: TriggerPlayer::AbilityController,
-        minimum: 0,
-        maximum: 1,
-        reveal: true,
-    }));
-    ast
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if let Some(program) = selected::lower(effect) {
@@ -651,8 +394,8 @@ mod tests {
     use vizier_rules::{ActionKind, Operation};
 
     use crate::{
-        AbilityAst, AdditionalCostSpec, EffectSpec, PermanentType, TargetSpecPredicate,
-        ZoneMoveDestination, compile_oracle_fixture, default_ruleset,
+        AdditionalCostSpec, PermanentType, TargetSpecPredicate, compile_oracle_fixture,
+        default_ruleset,
     };
 
     #[test]
@@ -663,20 +406,8 @@ mod tests {
         let ruleset = default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000181","name":"Any Tutor","layout":"normal","mana_cost":"{1}{B}","type_line":"Sorcery","oracle_text":"Search your library for a card, put that card into your hand, then shuffle.","colors":["B"]}"#;
         let compiled = compile_oracle_fixture(source, &ruleset).expect("library search");
-
-        assert!(matches!(
-            compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if matches!(
-                    spec.effects.as_slice(),
-                    [EffectSpec::Primitive(crate::EffectPrimitive::SearchRegion {
-                        plan: crate::LibrarySearchPlan::Fixed {
-                            owner: crate::EffectPlayer::AbilityController,
-                            count: 1,
-                        },
-                        ..
-                    })]
-                )
+        assert!(crate::catalog_builder::display::is_node_lowered(
+            &compiled.abilities[0]
         ));
         assert_eq!(
             compiled.abilities[0]
@@ -745,7 +476,7 @@ mod tests {
         compiled
             .abilities
             .iter()
-            .find(|ability| matches!(ability.ast, AbilityAst::ActivatedEffects { .. }))
+            .find(|ability| ability.spec.activation.is_some())
             .expect("activated ability")
     }
 
@@ -760,37 +491,39 @@ mod tests {
         )
         .expect("targeted hand exchange");
         let ability = activated(&compiled);
-        let AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets,
-            effects,
-            ..
-        } = &ability.ast
-        else {
-            panic!("activated effects")
-        };
+        let activation = ability.spec.activation.as_ref().unwrap();
         assert!(
             activation.taps_source
                 && activation.source_disposition == crate::ActivationSourceDisposition::Sacrifice
-                && additional_costs.is_empty()
+                && ability.spec.additional_costs.is_empty()
         );
         assert!(matches!(
-            targets.as_slice(),
+            ability.spec.targets.as_slice(),
             [crate::TargetSpec {
                 predicate: TargetSpecPredicate::OpponentPlayer,
                 ..
             }]
         ));
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::TargetHandSizeAfterMovingHandToLibrary,
-                    ..
-                }
-            )]
-        ));
+        // The target owns both regions. The controller selects the new
+        // hand from the library after the hand move sets the bound.
+        assert!(
+            matches!(ability.program.operations.as_slice(), [
+                ..,
+                Operation::ResolveRegion { out: hand, kind: vizier_rules::RegionKind::Hand, owner:Some(player) },
+                Operation::ResolveRegion { out: library, kind: vizier_rules::RegionKind::Library, owner:Some(owner) },
+                Operation::ConstInt { out: count, value },
+                Operation::ApplyAction {
+                    kind: ActionKind::SearchRegion, inputs, continuation_slot: Some(0),
+                    item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                },
+                Operation::Return,
+            ] if owner == player && *value == i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+                && matches!(inputs.as_slice(),[who,chooser,h,l,n] if who == player && chooser != who
+                    && chooser.value_type == vizier_rules::ValueType::Player && h == hand && l == library && n == count)
+            ),
+            "{:?}",
+            ability.program
+        );
         assert!(ability.program.required_capabilities.contains(
             &vizier_rules::Capability::CoreAction(ActionKind::SearchRegion)
         ));
@@ -803,16 +536,10 @@ mod tests {
             &ruleset,
         )
         .expect("targeted hand exchange behind an additional cost");
-        let AbilityAst::ActivatedEffects {
-            additional_costs, ..
-        } = &activated(&compiled).ast
-        else {
-            panic!("activated effects")
-        };
         assert_eq!(
-            additional_costs.as_slice(),
-            [crate::AdditionalCostSpec::Sacrifice(
-                TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Land])
+            activated(&compiled).spec.additional_costs.as_slice(),
+            [AdditionalCostSpec::Sacrifice(
+                TargetSpecPredicate::PermanentTypes(vec![PermanentType::Land])
             )]
         );
     }
@@ -850,16 +577,8 @@ mod tests {
             let source = battlefield_search_card(oracle_id, name, article, subtype);
             let compiled =
                 compile_oracle_fixture(&source, &ruleset).expect("filtered library search");
-            assert!(matches!(
-                compiled.abilities[0].ast,
-                AbilityAst::SpellEffects(ref spec)
-                    if matches!(
-                        spec.effects.as_slice(),
-                        [EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet {
-                choice: vizier_content_text::effect::ObjectSetChoice::All, selection: crate::MagicMovementSetSelection { selector, .. }, destination: ZoneMoveDestination::SourceControllerBattlefield }), EffectSpec::Primitive(crate::EffectPrimitive::ShuffleRegion { region: crate::MagicLibraryRegion { .. } })]
-                        if selector.permanent_types.is_empty()
-                            && selector.required_subtypes == [subtype.to_owned()]
-                    )
+            assert!(crate::catalog_builder::display::is_node_lowered(
+                &compiled.abilities[0]
             ));
             assert_eq!(
                 compiled.abilities[0]
@@ -929,15 +648,6 @@ mod tests {
         let creature_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000182","name":"Altar of Bone","layout":"normal","mana_cost":"{G}","type_line":"Sorcery","oracle_text":"Search your library for a creature card, reveal it, put it into your hand, then shuffle.","colors":["G"]}"#;
         let creature_compiled =
             compile_oracle_fixture(creature_source, &ruleset).expect("library search");
-
-        assert!(matches!(
-            creature_compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if matches!(
-                    spec.effects.as_slice(),
-                    [EffectSpec::Primitive(crate::EffectPrimitive::SearchRegion { .. })]
-                )
-        ));
         assert!(
             creature_compiled.abilities[0]
                 .program
@@ -974,18 +684,15 @@ mod tests {
         let altar_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000183","name":"Altar of Bone","layout":"normal","mana_cost":"{G}{W}","type_line":"Sorcery","oracle_text":"As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a creature card, reveal it, put it into your hand, then shuffle.","colors":["G","W"]}"#;
         let altar_compiled =
             compile_oracle_fixture(altar_source, &ruleset).expect("library search");
-        assert!(matches!(
-            altar_compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if matches!(
-                    spec.additional_costs.as_slice(),
-                    [AdditionalCostSpec::Sacrifice(
-                        TargetSpecPredicate::PermanentTypes(types)
-                    )] if types == &[PermanentType::Creature]
-                ) && matches!(
-                    spec.effects.as_slice(),
-                    [EffectSpec::Primitive(crate::EffectPrimitive::SearchRegion { .. })]
-                )
-        ));
+        assert_eq!(
+            altar_compiled.abilities[0].spec.additional_costs.as_slice(),
+            [AdditionalCostSpec::Sacrifice(
+                TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
+            )]
+        );
+        assert_eq!(
+            altar_compiled.abilities[0].spec.resolution_object_choice,
+            creature_compiled.abilities[0].spec.resolution_object_choice
+        );
     }
 }

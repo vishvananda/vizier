@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C17.kolaghan-the-storm-s-fury-bears";
+case = "An attack of a creature that is no Dragon gives no bonus, and Kolaghan can block a flying Dragon on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Kolaghan, the Storm's Fury"];
+covers = ["603.2", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "f6e160c1-b29f-4f3d-ab55-43ffe3ab4acf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A attack [$ally] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$dragon] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $dragon];
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "281"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.TDC.atarka-world-render",
+    "set.TDC.atarka-world-render-flyer",
+    "set.TDC.atarka-world-render-ground",
+    "set.TDC.atarka-world-render-other"
+  ]
 }

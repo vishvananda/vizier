@@ -10,7 +10,7 @@ covers = ["603.4", "608.2a", "608.2h"];
 state {
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana B = { red: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   player A { life = 20; }
   player B { life = 20; }
   card "Voodoo Doll" as $doll {

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOI.runaway-carriage";
+case = "An attacking Carriage and a blocking Carriage deal combat damage and are each sacrificed at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Runaway Carriage"];
+covers = ["702.19b", "603.7a", "511.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67c16435-54ef-4786-85cd-cacca4f06670" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "67c16435-54ef-4786-85cd-cacca4f06670" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card, $guard -> $bear];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blocker: 2, B: 3];
+}

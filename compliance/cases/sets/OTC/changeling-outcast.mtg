@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTC.changeling-outcast";
+case = "Changeling Outcast attacks and is then destroyed as a Wall by Blaster Mage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Changeling Outcast"];
+covers = ["702.73a", "604.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5b35b54-77d9-4cb0-86a1-efc8e49aea09" as $mage { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B activate $mage ability printed 1 choosing { target_group 1 = [$card]; discard = $pitch; };
+}

@@ -139,6 +139,19 @@ pub(super) fn restore(
             .map_err(|_| Error::InvalidObservation)?,
             false,
         )
+    } else if engine.resolution_progress.is_some() {
+        if !choice.prior.is_empty() || !choice.historical_queries.is_empty() {
+            return Err(Error::InvalidObservation);
+        }
+        (
+            crate::game::resolution_evaluation::rebuild_staged_value(
+                engine,
+                object,
+                choice.decision_player,
+            )
+            .map_err(|_| Error::InvalidObservation)?,
+            true,
+        )
     } else {
         crate::game::resolution_evaluation::rebuild_scalar_prefix(
             engine,

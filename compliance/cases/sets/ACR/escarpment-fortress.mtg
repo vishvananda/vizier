@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ACR.escarpment-fortress";
+case = "Escarpment Fortress pumps the other creatures of its controller and draws one card for an attack with two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Escarpment Fortress"];
+covers = ["613.4c", "508.1", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c3f45cb-d2f0-4dac-b124-18e8f6d7e2dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c2;
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c1;
+  }
+}
+
+actions {
+  A attack [$one, $two] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

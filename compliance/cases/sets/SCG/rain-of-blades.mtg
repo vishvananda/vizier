@@ -9,7 +9,7 @@ covers = ["508.1", "601.2a", "608.2c", "120.1"];
 
 state {
   turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana B = { white: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   card "Gloom Pangolin" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gloom Pangolin" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gloom Pangolin" as $own { owner = B; controller = B; zone = battlefield; }

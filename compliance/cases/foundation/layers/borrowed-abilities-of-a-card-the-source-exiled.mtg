@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers.borrowed_abilities_of_a_card_the_source_exiled";
+case = "A borrower taps with the mana ability of a creature card that it exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["602.1", "605.1a", "607.2a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "74cbe86b-cc8c-4a5f-93c3-f4eaced50393" as $crawler { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $first { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $exiled;
+  }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A activate $crawler ability printed 1 targeting $exiled;
+  A cast $first;
+  A payment activate $crawler;
+  A payment commit;
+}

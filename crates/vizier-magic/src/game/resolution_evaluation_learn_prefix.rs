@@ -5,7 +5,7 @@ use crate::state::{EvaluationRequest, EvaluationValue, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::ScalarChoiceKind;
 
-pub(in crate::game) fn rebuild_component_evaluation(
+pub(super) fn rebuild_component_evaluation(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
@@ -100,7 +100,7 @@ fn rebuild(
                     Some(EvaluationValue::Bool(answer));
             } else if answers.len() == 0
                 && requests.len() == 1
-                && (matches!(requests.front(), Some(EvaluationRequest::LearnLesson(chooser)) if lesson && *chooser == player)
+                && (matches!(requests.front(), Some(EvaluationRequest::OutsideCard(request)) if lesson && request.player == player)
                     || matches!(requests.front(), Some(EvaluationRequest::Discard(request)) if !lesson && request.player == player && request.chooser == player && request.count == 1))
             {
                 evaluation.requests = requests;

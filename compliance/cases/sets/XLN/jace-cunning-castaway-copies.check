@@ -1,0 +1,8 @@
+legal;
+$card.counter["loyalty"] = 1;
+$card.zone = battlefield;
+$created_token_1.counter["loyalty"] = 1;
+$created_token_2.counter["loyalty"] = 3;
+$created_token_2.name = "Jace, Cunning Castaway";
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];
+$created_token_3.subtypes = ["Illusion"];

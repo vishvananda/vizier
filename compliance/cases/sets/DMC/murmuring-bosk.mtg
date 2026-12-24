@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMC.murmuring-bosk";
+case = "Murmuring Bosk enters untapped after a Treefolk reveal and three copies make green, white and black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Murmuring Bosk"];
+covers = ["614.1c", "605.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42b9d383-3fe2-4fc8-ab86-f80a288d502b" as $card { owner = A; zone = hand; }
+  card oracle "42b9d383-3fe2-4fc8-ab86-f80a288d502b" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42b9d383-3fe2-4fc8-ab86-f80a288d502b" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7c0bb85-fb87-4c73-bc1b-7b4dc763c7e8" as $show { owner = A; zone = hand; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $w { owner = A; zone = hand; }
+  card oracle "5f4ad578-f2c4-47f6-8080-8fbc17383f6f" as $b { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+  A cast $w;
+  A cast $b;
+  A cast $g targeting B;
+}

@@ -1,0 +1,11 @@
+legal;
+$wolf.power = 5;
+$wolf.toughness = 5;
+$foe.power = 3;
+A.life = 14;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Wolf"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $wolf, $foe, $m1, $m2, $m3, $created_token_1];

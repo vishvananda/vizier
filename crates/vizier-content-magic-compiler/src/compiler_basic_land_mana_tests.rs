@@ -29,36 +29,21 @@ pub(super) fn nonblank_land_mana_and_nonland_subtypes() {
         assert!(activation.mana_cost.is_none());
         assert_eq!(ability.spec.active_zones, [crate::AbilityZone::Battlefield]);
     }
-    let triome_colors = triome
-        .abilities
-        .iter()
-        .filter_map(|ability| match ability.spec.effects.as_slice() {
-            [
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-                    choices,
-                    ..
-                }),
-            ] if choices.len() == 1 && choices[0].len() == 1 => Some(choices[0][0]),
-            _ => None,
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(triome_colors.len(), 3);
-    assert_eq!(
-        triome_colors
-            .into_iter()
-            .collect::<std::collections::BTreeSet<_>>(),
-        std::collections::BTreeSet::from([ManaColor::Green, ManaColor::Blue, ManaColor::Red])
+    assert_intrinsic_colors(
+        &triome.abilities[2..],
+        &[ManaColor::Blue, ManaColor::Red, ManaColor::Green],
     );
 
     let forest_creature = r#"{"oracle_id":"00000000-0000-4000-8000-000000000e32","name":"Generic Forest Creature","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Forest Beast","oracle_text":"This creature enters tapped.","keywords":[],"power":"2","toughness":"2"}"#;
     let creature =
         crate::compile_oracle_fixture(forest_creature, &ruleset).expect("forest subtype creature");
-    assert!(!creature.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::ProduceResources { .. }
-        )]
-    )));
+    assert!(!creature.abilities.iter().any(|ability| {
+        ability
+            .spec
+            .activation
+            .as_ref()
+            .is_some_and(|cost| cost.mana_ability)
+    }));
 }
 
 pub(super) fn dual_land_contract() {
@@ -67,27 +52,46 @@ pub(super) fn dual_land_contract() {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000006","name":"Dual","layout":"normal","type_line":"Land — Swamp Mountain","color_identity":["B","R"]}"#;
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("dual land");
     assert_eq!(compiled.abilities.len(), 2);
-    let colors = compiled
-        .abilities
-        .iter()
-        .map(|ability| match ability.spec.effects.as_slice() {
-            [
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-                    choices,
-                    recipient: crate::ResourceRecipient::ActivatingPlayer,
-                    stored_kind: None,
-                    dynamic_count: None,
-                    validation: false,
-                }),
-            ] if choices.len() == 1 && choices[0].len() == 1 => choices[0][0],
-            _ => panic!("intrinsic mana ability"),
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(colors, [ManaColor::Black, ManaColor::Red]);
+    assert_intrinsic_colors(&compiled.abilities, &[ManaColor::Black, ManaColor::Red]);
     crate::compiler::blank_text::assert_cycling_dual_intrinsic_mana(&ruleset);
     #[cfg(feature = "oracle-grammar")]
     crate::compiler::blank_text::assert_retained_land_evidence(&ruleset);
 
     nonblank_land_mana_and_nonland_subtypes();
     crate::compiler_ice_tests::adarkar_wastes_activation_compiles_with_controller_damage();
+}
+
+/// The permanent's controller gets exactly one mana of each type's
+/// color, with no deferred selection or validation (rule 305.6).
+fn assert_intrinsic_colors(abilities: &[crate::CompiledAbility], colors: &[ManaColor]) {
+    use vizier_rules::{ActionKind, Operation, ValueType};
+    assert_eq!(abilities.len(), colors.len());
+    for (ability, color) in abilities.iter().zip(colors) {
+        let [player] = ability.program.parameters.as_slice() else {
+            panic!("one controller");
+        };
+        assert_eq!(player.value_type, ValueType::Player);
+        let [
+            Operation::ConstInt { out: kind, value },
+            Operation::ConstInt {
+                out: count,
+                value: 1,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::AddResource,
+                inputs,
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ] = ability.program.operations.as_slice()
+        else {
+            panic!("intrinsic mana program: {:?}", ability.program);
+        };
+        assert_eq!(
+            *value,
+            crate::compiler_mana::mana_kind_tag(crate::catalog_builder::mana_color_kind(*color))
+        );
+        assert_eq!(inputs.as_slice(), [*player, *kind, *count]);
+    }
 }

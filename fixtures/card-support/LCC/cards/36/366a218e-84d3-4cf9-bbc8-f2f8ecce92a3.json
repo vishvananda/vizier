@@ -5,8 +5,14 @@
   "collector_numbers": [
     "158"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.LCC.herald-of-secret-streams",
+    "set.LCC.herald-of-secret-streams-block",
+    "set.LCC.herald-of-secret-streams-block-plain"
+  ]
 }

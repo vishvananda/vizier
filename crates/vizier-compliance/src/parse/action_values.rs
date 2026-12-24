@@ -1,7 +1,7 @@
 use super::{
     ComplianceError, Cursor, Statement, Token, TokenValue, basic_land_type, color, invalid_at,
     mana_kind, parse_zone_ref, proto, scalar_text, single_alias, single_word, token_alias,
-    token_integer, token_word,
+    token_integer, token_string, token_word,
 };
 
 pub(super) fn choice_list(
@@ -134,6 +134,29 @@ pub(super) fn choice_division(
     Ok(Some(proto::DivisionValue { values }))
 }
 
+/// The mana that "producing" names: one kind, or each mana of a combination.
+pub(super) fn produced_kinds(
+    cursor: &mut Cursor<'_>,
+) -> Result<Vec<proto::ChoiceValue>, ComplianceError> {
+    let mut kinds = vec![activation_mana_kind(cursor)?];
+    while matches!(
+        cursor.peek_word(),
+        Some("white" | "blue" | "black" | "red" | "green")
+    ) {
+        kinds.push(activation_mana_kind(cursor)?);
+    }
+    Ok((1..)
+        .zip(kinds)
+        .map(|(occurrence, kind)| proto::ChoiceValue {
+            occurrence,
+            label: None,
+            value: Some(proto::Value {
+                kind: Some(proto::value::Kind::ManaKind(kind.into())),
+            }),
+        })
+        .collect())
+}
+
 pub(super) fn activation_mana_kind(
     cursor: &mut Cursor<'_>,
 ) -> Result<proto::ManaKind, ComplianceError> {
@@ -187,6 +210,9 @@ pub(super) fn parse_value(
         proto::value::Kind::Integer(value)
     } else if let Some(value) = token_alias(tokens.first()).filter(|_| tokens.len() == 1) {
         proto::value::Kind::Object(value.to_owned())
+    } else if let Some(name) = token_string(tokens.first()).filter(|_| tokens.len() == 1) {
+        // A card name has spaces and punctuation, so it is quoted.
+        proto::value::Kind::RuleKey(name.to_owned())
     } else if tokens.len() == 1 {
         match token_word(tokens.first()) {
             Some("true") => proto::value::Kind::Boolean(true),

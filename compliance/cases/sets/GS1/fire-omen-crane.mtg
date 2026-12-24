@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GS1.fire-omen-crane";
+case = "The attack trigger deals one damage to the creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GS1", "Fire-Omen Crane"];
+covers = ["603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2306386d-5913-429e-8d8b-ba780841bf6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+}

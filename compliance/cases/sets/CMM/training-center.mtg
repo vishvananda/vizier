@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.training-center";
+case = "Training Center enters untapped with two opponents and adds either printed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Training Center"];
+covers = ["102.2", "614.1d", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  card oracle "e3570ac7-c593-40e3-bbd6-ec3da6d8158d" as $played { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_u { owner = A; zone = hand; }
+  card oracle "e3570ac7-c593-40e3-bbd6-ec3da6d8158d" as $source_r { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_r { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+  A cast $spell_u;
+  A cast $spell_r;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOB.pinecone-strike";
+case = "Pinecone Strike deals three damage, destroys a Treasure token, and exiles only the damaged creature when it dies later that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Pinecone Strike"];
+covers = ["700.2", "120.3e", "614.6", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 1, colorless: 3 };
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "961e3023-39ea-4141-99b6-738280a2815d" as $card { owner = A; zone = hand; }
+  card oracle "961e3023-39ea-4141-99b6-738280a2815d" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $inn;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$crab]; target_group 2 = [$created_token_1]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$hurt]; };
+  A cast $bolt targeting $hurt;
+  A cast $other targeting $bear;
+}

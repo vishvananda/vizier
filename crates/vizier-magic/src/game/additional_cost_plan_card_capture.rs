@@ -22,13 +22,23 @@ impl MagicEngine {
                     *nonmatching,
                     plan.preceding_zone_changes,
                 )?,
-            AdditionalCostDefinition::ExileCardFromHand { color } => self.plan_hand_exile_cost(
-                player,
-                subject,
-                *color,
-                objects,
-                plan.preceding_zone_changes,
-            )?,
+            AdditionalCostDefinition::ExileCardFromHand {
+                color,
+                mana_value_x,
+            } => {
+                let [ObjectReference::Live(object)] = objects else {
+                    return None;
+                };
+                self.hand_exile_value_matches(*mana_value_x, *object, plan.locked_choices)
+                    .then_some(())?;
+                self.plan_hand_exile_cost(
+                    player,
+                    subject,
+                    *color,
+                    objects,
+                    plan.preceding_zone_changes,
+                )?
+            }
             _ => return None,
         };
         plan.requests.push(vec![request]);

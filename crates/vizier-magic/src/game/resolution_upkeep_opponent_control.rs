@@ -169,13 +169,14 @@ pub(in crate::game) fn unpaid_plan(
         .resolution_ability(object)
         .ok_or(EngineFault::StackObject)?;
     if let Some(source) = live_source(query, &ability) {
-        plan.post_middle
-            .extend(super::super::trigger_tapped::mutation(
-                query,
-                None,
-                &TargetRef::Object(source),
-                true,
-            )?);
+        super::super::trigger_tapped::push_mutation(
+            query,
+            None,
+            &TargetRef::Object(source),
+            true,
+            Some(ability.controller),
+            &mut plan.post_middle,
+        )?;
     }
     let staged = engine.preview_boundary_prefix(meta, source.clone(), plan.clone())?;
     let query = RulesQuery::new(&staged, &engine.pack, &engine.characteristic_rules);

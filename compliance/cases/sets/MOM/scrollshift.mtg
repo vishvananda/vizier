@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.scrollshift";
+case = "Three copies flicker an artifact, a creature and an enchantment, each returns under its owner's control, and each draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Scrollshift"];
+covers = ["400.7", "701.13a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  mana B = {};
+  card oracle "9f762b9f-7525-4ff8-bc1d-fbab66fd4013" as $first { owner = A; zone = hand; }
+  card oracle "9f762b9f-7525-4ff8-bc1d-fbab66fd4013" as $second { owner = A; zone = hand; }
+  card oracle "9f762b9f-7525-4ff8-bc1d-fbab66fd4013" as $third { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $first targeting $artifact;
+  A cast $second targeting $creature;
+  A cast $third targeting $enchantment;
+}

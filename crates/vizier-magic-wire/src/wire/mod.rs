@@ -36,6 +36,7 @@ mod checkpoint_error;
 mod client_history;
 mod client_projection;
 mod client_projection_actions;
+mod history_move;
 #[cfg(test)]
 mod mayhem_history_tests;
 mod trigger_order;
@@ -123,6 +124,7 @@ mod offspring_cost;
 mod phyrexian_payment_tests;
 mod player_view;
 mod prowl_cost;
+mod second_kicker;
 mod spectacle_cost;
 mod surge_cost;
 mod warp_cost;
@@ -219,7 +221,7 @@ pub(crate) use topology::*;
 // reconstructed from private replay data or guessed during checkpoint import.
 mod cast_timing;
 
-pub const MTG_WIRE_SCHEMA_VERSION: u32 = 158;
+pub const MTG_WIRE_SCHEMA_VERSION: u32 = 159;
 pub const MTG_HASH_PROFILE: u32 = 17;
 pub const MAXIMUM_CHECKPOINT_BYTES: usize = 16 * 1024 * 1024;
 pub const MAXIMUM_REPLAY_BATCHES: usize = 1_000_000;
@@ -376,4 +378,5 @@ pub(crate) fn bounded(len: usize, field: &'static str) -> Result<(), WireError> 
     }
 }
 
+mod target_relation_rule;
 mod voting;

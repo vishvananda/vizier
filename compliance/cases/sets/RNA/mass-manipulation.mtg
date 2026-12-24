@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RNA.mass-manipulation";
+case = "Mass Manipulation with X two takes a creature and a planeswalker for good and leaves a third creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Mass Manipulation"];
+covers = ["107.3a", "115.1", "611.2a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 4 };
+  mana B = {};
+  card oracle "68e87559-7cae-4dcf-b7cd-a61f19bcd840" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$crab, $jace]; };
+  A attack [] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

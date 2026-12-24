@@ -26,6 +26,13 @@ pub(super) fn options(choice: &DeathChoice) -> Result<Vec<PendingReplacementOpti
                 DeathReplacement::ReturnToHand(source) => {
                     (ReplacementChoiceKind::DeathReturnToHand, Some(source))
                 }
+                DeathReplacement::FinalityCounter(source)
+                | DeathReplacement::GraveyardExile(source) => {
+                    (ReplacementChoiceKind::DeathExile, Some(source))
+                }
+                DeathReplacement::Library { source, .. } => {
+                    (ReplacementChoiceKind::DeathToLibrary, Some(source))
+                }
             };
             Ok(PendingReplacementOption {
                 id: u32::try_from(index + 1).map_err(|_| EngineFault::InvalidInFlightChoices)?,

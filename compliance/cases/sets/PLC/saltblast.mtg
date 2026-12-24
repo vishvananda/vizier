@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.saltblast";
+case = "Saltblast destroys a nonwhite permanent that is a land and leaves a white one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Saltblast"];
+covers = ["115.1a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a6a9776b-87f4-4a08-8074-d49fbbe417ae" as $card { owner = A; zone = hand; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $spared { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $victim;
+}

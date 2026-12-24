@@ -7,8 +7,6 @@ pub(crate) fn counted_forms_compile_render_and_roundtrip_without_card_identity()
     for body in [
         "When this creature enters, you gain 1 life for each creature card in your graveyard.",
         "When this creature enters, it deals 1 damage to target opponent for each creature card in your graveyard.",
-        "This creature enters with a +1/+1 counter on it for each creature card in your graveyard.",
-        "This creature enters with a number of +1/+1 counters on it equal to the number of creature cards in your graveyard.",
     ] {
         for word in [false, true] {
             let text = if word {

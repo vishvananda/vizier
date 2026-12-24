@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AER.rogue-refiner";
+case = "Rogue Refiner draws exactly one card and gives its controller two energy counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Rogue Refiner"];
+covers = ["603.6a", "121.1", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b2f09e41-0a91-4fb6-8804-874b3a5166b0" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+}

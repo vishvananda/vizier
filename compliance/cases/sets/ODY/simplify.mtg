@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ODY.simplify";
+case = "Each player sacrifices one chosen enchantment and no other permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Simplify"];
+covers = ["101.4", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "853cac98-34dc-471f-af87-1a94b0022b67" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $afire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $astr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $bclean { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $banthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$afire];
+  B choose for $card choice 0 = [$banthem];
+}

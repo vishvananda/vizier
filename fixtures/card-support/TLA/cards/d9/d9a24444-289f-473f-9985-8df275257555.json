@@ -6,8 +6,18 @@
     "270",
     "390"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.TLA.jasmine-dragon-tea-shop-colorless",
+    "set.TLA.jasmine-dragon-tea-shop-colorless-legal",
+    "set.TLA.jasmine-dragon-tea-shop-nonally",
+    "set.TLA.jasmine-dragon-tea-shop-nonally-legal",
+    "set.TLA.jasmine-dragon-tea-shop-pool",
+    "set.TLA.jasmine-dragon-tea-shop-token"
+  ]
 }

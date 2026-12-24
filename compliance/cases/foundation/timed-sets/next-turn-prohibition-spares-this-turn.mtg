@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.timed_sets.next_turn_prohibition_spares_this_turn";
+case = "An opponent may still cast an instant in the turn that the prohibition resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7d615b37-8dc6-4142-bf9a-9815dd99025a" as $decree { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $decree;
+  A pass priority;
+  B cast $shock targeting A;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.giant-s-ire";
+case = "Giant's Ire deals four damage to a planeswalker and its caster, who controls a Giant, draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Giant's Ire"];
+covers = ["115.1a", "120.3c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "73d175b3-f0dc-4599-8702-2967a8ead06a" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mid; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card targeting $walker;
+}

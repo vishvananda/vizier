@@ -5,8 +5,16 @@
   "collector_numbers": [
     "130"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.land-qualified-mana.basic-land"
+  ],
+  "set_cases": [
+    "set.SOC.mana-bloom",
+    "set.SOC.mana-bloom-enters",
+    "set.SOC.mana-bloom-once",
+    "set.SOC.mana-bloom-twice"
+  ]
 }

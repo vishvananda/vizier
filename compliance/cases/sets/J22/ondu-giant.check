@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$forest.controller = A;
+$dual.zone = A.library;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

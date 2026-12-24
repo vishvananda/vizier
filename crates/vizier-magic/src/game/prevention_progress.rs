@@ -63,8 +63,10 @@ pub(super) fn retain_effects(
             | crate::state::DamageInterception::EffectForObject { effect, .. } => effect,
             crate::state::DamageInterception::DeclineForObject { .. }
             | crate::state::DamageInterception::CounterBacked { .. }
+            | crate::state::DamageInterception::ShieldCounter { .. }
             | crate::state::DamageInterception::StaticAbility { .. }
-            | crate::state::DamageInterception::StaticAbilityForOccurrence { .. } => {
+            | crate::state::DamageInterception::StaticAbilityForOccurrence { .. }
+            | crate::state::DamageInterception::StaticAbilityForAffected { .. } => {
                 return Err(EngineFault::ProgramEvaluation);
             }
         };
@@ -115,6 +117,10 @@ pub(super) fn finish(
             }
             _ => return Err(EngineFault::InvalidInFlightCursor),
         }
+        // An effect that prevented nothing keeps its state.
+        if after == *before {
+            continue;
+        }
         mutations.push(MagicEventKind::EffectChanged {
             effect: *effect,
             before: before.clone(),
@@ -140,8 +146,12 @@ pub(super) fn finish(
                 kind: *kind,
                 before: *before,
                 after: *after,
+                by: None,
             });
         }
+    }
+    for (effect, _) in &progress.effects {
+        push_immediate_counter_rider(query, *effect, progress, &mut mutations)?;
     }
     for (player, amount) in &progress.life_gains {
         if query.player_is_playing(*player)
@@ -154,14 +164,11 @@ pub(super) fn finish(
     Ok(mutations)
 }
 
-fn push_counter_rider_progress(
-    query: &RulesQuery<'_>,
-    prevention: &EffectState,
-    effect: EffectId,
+fn prevented_by(
     progress: &DamagePreventionProgress,
-    mutations: &mut Vec<MagicEventKind>,
-) -> Result<(), EngineFault> {
-    let prevented = progress
+    effect: EffectId,
+) -> Result<CheckedI64, EngineFault> {
+    progress
         .damage
         .prevention
         .iter()
@@ -171,8 +178,93 @@ fn push_counter_rider_progress(
             total
                 .checked_add(result.prevented)
                 .map_err(|_| EngineFault::ProgramEvaluation)
-        })?;
-    if prevented <= CheckedI64::ZERO {
+        })
+}
+
+/// Put a +1/+1 counter on the protected permanent for each damage that this
+/// effect prevented, immediately after the prevention (rule 615.5). A rider
+/// that counts the damage itself adds what could not be prevented. The
+/// change follows every counter change already planned for that permanent.
+fn push_immediate_counter_rider(
+    query: &RulesQuery<'_>,
+    effect: EffectId,
+    progress: &DamagePreventionProgress,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let Some(before) = query.effect(effect) else {
+        return Ok(());
+    };
+    if !super::described::is_general(before) {
+        return Ok(());
+    }
+    let Some(object) = super::described::counter_rider(query, before)? else {
+        return Ok(());
+    };
+    let prevented = prevented_by(progress, effect)?
+        .checked_add(super::described::unpreventable_amount(
+            query,
+            &progress.damage,
+            before,
+        )?)
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    if prevented <= CheckedI64::ZERO || query.object(object).is_none() {
+        return Ok(());
+    }
+    let mut change = Vec::new();
+    crate::game::source_counter::change_target(
+        *query,
+        &crate::state::TargetRef::Object(object),
+        vizier_content_magic::CounterKind::PlusOnePlusOne.runtime_tag(),
+        prevented.get(),
+        &mut change,
+    )?;
+    for event in &mut change {
+        if let MagicEventKind::ObjectCounterChanged {
+            object,
+            kind,
+            before,
+            after,
+            ..
+        } = event
+            && let Some(planned) = mutations.iter().rev().find_map(|event| {
+                if let MagicEventKind::ObjectCounterChanged {
+                    object: previous,
+                    kind: counter,
+                    after,
+                    ..
+                } = event
+                    && previous == object
+                    && counter == kind
+                {
+                    Some(*after)
+                } else {
+                    None
+                }
+            })
+        {
+            let delta = after
+                .checked_sub(*before)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+            *before = planned;
+            *after = planned
+                .checked_add(delta)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+        }
+    }
+    mutations.append(&mut change);
+    Ok(())
+}
+
+fn push_counter_rider_progress(
+    query: &RulesQuery<'_>,
+    prevention: &EffectState,
+    effect: EffectId,
+    progress: &DamagePreventionProgress,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let prevented = prevented_by(progress, effect)?;
+    // A general effect carries its rider itself; it has no end-step marker.
+    if prevented <= CheckedI64::ZERO || super::described::is_general(prevention) {
         return Ok(());
     }
     let Some((marker_id, marker_before)) = super::counter_rider_marker(*query, prevention) else {

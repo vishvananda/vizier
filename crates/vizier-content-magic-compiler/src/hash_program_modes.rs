@@ -10,11 +10,63 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
             hash.bool(true);
             hash.u32(u32::from(choice.minimum));
             hash.u32(u32::from(choice.maximum));
+            if !choice.extension.tokens.is_empty() {
+                hash.bytes(b"mode-token-definitions-v1");
+                hash_len(hash, choice.extension.tokens.len());
+                for tokens in &choice.extension.tokens {
+                    hash_len(hash, tokens.len());
+                    for token in tokens {
+                        super::hash_token_entry(hash, token);
+                        super::hash_token_definition(hash, token);
+                    }
+                }
+            }
             if choice.extension.choose_on_resolution {
                 hash.bytes(b"choose-modes-on-resolution-v1");
             }
+            if !choice.extension.object_choices.is_empty() {
+                hash.bytes(b"mode-object-choices-v1");
+                hash_len(hash, choice.extension.object_choices.len());
+                for selection in &choice.extension.object_choices {
+                    hash.bool(selection.is_some());
+                    if let Some(selection) = selection {
+                        super::search_selection::hash_choice(hash, selection);
+                    }
+                }
+            }
+            match choice.extension.unchosen {
+                None => {}
+                Some(crate::ModeHistory::ThisTurn) => hash.bytes(b"mode-unchosen-turn-v1"),
+                Some(crate::ModeHistory::ThisGame) => hash.bytes(b"mode-unchosen-game-v1"),
+            }
+            match choice.extension.chooser {
+                vizier_content_magic::ModeChooser::Controller => {}
+                vizier_content_magic::ModeChooser::Random => {
+                    hash.bytes(b"mode-chooser-random-v1");
+                }
+                vizier_content_magic::ModeChooser::Opponent => {
+                    hash.bytes(b"mode-chooser-opponent-v1");
+                }
+            }
             if choice.extension.commander_both {
                 hash.tag(4);
+            }
+            if let Some(count) = &choice.extension.maximum_condition {
+                hash.bytes(b"mode-count-condition-v2");
+                hash.u32(u32::from(count.minimum));
+                hash.u32(u32::from(count.otherwise));
+                match &count.test {
+                    crate::ModeCountTestSpec::Chooser(program) => {
+                        hash.u32(0);
+                        super::hash_programs(hash, std::slice::from_ref(program));
+                    }
+                    crate::ModeCountTestSpec::SourceKicked => hash.u32(1),
+                    crate::ModeCountTestSpec::Value { program, register } => {
+                        hash.u32(2);
+                        hash.u32(u32::from(*register));
+                        super::hash_programs(hash, std::slice::from_ref(program));
+                    }
+                }
             }
             if choice.extension.choose_on_resolution {
                 hash.bytes(b"mode-resolution-choice-v1");
@@ -39,6 +91,27 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                 hash_mana_cost(hash, &cost.mana_cost);
                 super::costs::hash(hash, &cost.additional_costs);
             }
+            match &choice.extension.branch {
+                None => {}
+                Some(crate::CastingBranchSpec::Kicker) => {
+                    hash.bytes(b"casting-branch-kicker-v1");
+                }
+                Some(crate::CastingBranchSpec::Gift) => hash.bytes(b"casting-branch-gift-v1"),
+                Some(crate::CastingBranchSpec::Teamwork) => {
+                    hash.bytes(b"casting-branch-teamwork-v1");
+                }
+                Some(crate::CastingBranchSpec::TeamworkBoth) => {
+                    hash.bytes(b"casting-branch-teamwork-both-v1");
+                }
+                Some(crate::CastingBranchSpec::KickerModes) => {
+                    hash.bytes(b"casting-branch-kicker-modes-v1");
+                }
+                Some(crate::CastingBranchSpec::AdditionalCost(cost)) => {
+                    hash.bytes(b"casting-branch-cost-v1");
+                    hash_mana_cost(hash, &cost.mana_cost);
+                    super::costs::hash(hash, &cost.additional_costs);
+                }
+            }
             hash_len(hash, choice.modes.len());
             for mode in &choice.modes {
                 hash_len(hash, mode.targets.len());
@@ -51,6 +124,7 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                     hash.tag(match target.chooser {
                         crate::TargetChooser::AbilityController => 1,
                         crate::TargetChooser::AbilityControllerForEachOpponent => 3,
+                        crate::TargetChooser::AbilityControllerForEachPlayer => 4,
                         crate::TargetChooser::OpponentChosenByAbilityController => 2,
                     });
                 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ODY.patriarch-s-desire-threshold";
+case = "The seventh card in the graveyard turns on the additional plus two minus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Patriarch's Desire"];
+covers = ["303.4a", "613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "23b518ab-561f-4551-8270-082cde99b993" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a5 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a6 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A cast $shock targeting B;
+}

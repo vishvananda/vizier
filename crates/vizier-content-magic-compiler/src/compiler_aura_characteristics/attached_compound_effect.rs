@@ -1,65 +1,25 @@
-use crate::{AbilityAst, EffectSpec, GrantedKeyword, StaticPermanentEffect};
-
-pub(crate) fn add_keyword_and_subtype(
-    power: i64,
-    toughness: i64,
-    keyword: GrantedKeyword,
-    subtype: &str,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector: crate::compiler_static::attached_creature_selector(Vec::new()),
-            effects: vec![
-                StaticPermanentEffect::ModifyPowerToughness { power, toughness },
-                StaticPermanentEffect::GrantKeyword(keyword),
-                StaticPermanentEffect::ChangeCardTypes {
-                    card_types: Vec::new(),
-                    subtype: Some(subtype.to_owned()),
-                    type_change: crate::CardTypeChangeMode::RetainExisting,
-                },
-            ],
-        }),
-        "static.attached_composite_characteristics",
-        "continuous.attached_characteristics",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{EffectSpec, GrantedKeyword, PermanentType, StaticPermanentEffect};
-
     pub(crate) fn combines_attached_pump_keyword_and_additive_subtype() {
-        let compiled = crate::compiler_aura::compile_attached_fixture(
-            "creature",
-            "Enchanted creature gets +1/+1, has menace, and is a Symbiote in addition to its other types.",
-        );
-        let crate::AbilityAst::StaticEffects { effects, .. } = &compiled.ast else {
-            panic!("one static effect");
-        };
-        assert_eq!(
-            compiled.syntax_form,
-            "static.attached_composite_characteristics"
-        );
-        assert_eq!(compiled.mechanic_id, "continuous.attached_characteristics");
-        let [EffectSpec::StaticSelectedPermanentEffects { selector, effects }] = effects.as_slice()
-        else {
-            panic!("selected continuous effects");
-        };
-        assert_eq!(selector.permanent_types, [PermanentType::Creature]);
-        assert_eq!(
-            effects,
-            &[
-                StaticPermanentEffect::ModifyPowerToughness {
-                    power: 1,
-                    toughness: 1,
-                },
-                StaticPermanentEffect::GrantKeyword(GrantedKeyword::Menace),
-                StaticPermanentEffect::ChangeCardTypes {
-                    card_types: Vec::new(),
-                    subtype: Some("Symbiote".to_owned()),
-                    type_change: crate::CardTypeChangeMode::RetainExisting,
-                },
-            ]
-        );
+        let text = "Enchant creature\nEnchanted creature gets +1/+1, has menace, and is a Symbiote in addition to its other types.";
+        let source = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000000a46",
+            "name": "Generic Enchant Fixture",
+            "layout": "normal",
+            "type_line": "Enchantment — Aura",
+            "mana_cost": "{2}",
+            "oracle_text": text,
+            "keywords": ["Enchant"],
+        });
+        let ruleset = crate::default_ruleset().expect("ruleset");
+        let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
+            .expect("attached characteristics compile");
+        let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
+            .expect("linked ruleset");
+        let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
+        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+            .render_card(catalog.cards[0].id);
+        assert!(rendered.is_complete(), "{:?}", rendered.errors);
+        assert_eq!(rendered.plain_text(&catalog).expect("rules text"), text);
     }
 }

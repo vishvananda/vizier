@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.namora-the-sea-queen-twice";
+case = "The power-up cannot be activated a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Namora, the Sea Queen"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 8 };
+  mana B = {};
+  card oracle "d0cd3edd-d908-47c5-bff1-2089c22ab41c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

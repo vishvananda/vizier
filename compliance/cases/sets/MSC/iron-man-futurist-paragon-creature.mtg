@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.iron-man-futurist-paragon-creature";
+case = "Iron Man turns a creature that is no artifact into an artifact creature with base five five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Iron Man, Futurist Paragon"];
+covers = ["613.1d", "613.4b", "613.4c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eabe9a02-ea47-4548-8933-e5d1269fab25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

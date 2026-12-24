@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.archmage-s-charm-two";
+case = "Archmage's Charm cannot take a permanent with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Archmage's Charm"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6 };
+  mana B = {};
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "85cbb035-25df-43bb-ae06-ab098f448b02" as $card { owner = A; zone = hand; }
+  card oracle "85cbb035-25df-43bb-ae06-ab098f448b02" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3]; target_group 1 = [$hawk]; };
+  A cast $second choosing { mode_group 1 = [mode 3]; target_group 1 = [$bear]; };
+}

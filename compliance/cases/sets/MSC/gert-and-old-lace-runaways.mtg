@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.gert-and-old-lace-runaways";
+case = "Gert and Old Lace enter, a card is discarded, and a basic land card is put into the hand before a shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Gert and Old Lace, Runaways"];
+covers = ["603.6a", "701.23a", "701.24a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "aaded61e-32c2-4e02-8557-3f8cd927a64e" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $pitch;
+  A choose for $card choice 0 = $basic;
+}

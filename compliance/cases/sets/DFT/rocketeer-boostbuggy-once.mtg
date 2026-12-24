@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DFT.rocketeer-boostbuggy-once";
+case = "The exhaust ability is activated once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Rocketeer Boostbuggy"];
+covers = ["702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "2219e636-74d0-4f82-8704-e6d66c5f7f09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

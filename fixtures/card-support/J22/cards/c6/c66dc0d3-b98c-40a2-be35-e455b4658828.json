@@ -5,8 +5,18 @@
   "collector_numbers": [
     "274"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.two_colors",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.KHM.avalanche-caller",
+    "set.KHM.avalanche-caller-hexproof",
+    "set.KHM.avalanche-caller-nonsnow",
+    "set.KHM.avalanche-caller-shock-caller",
+    "set.KHM.avalanche-caller-snow",
+    "set.KHM.avalanche-caller-theirs"
+  ]
 }

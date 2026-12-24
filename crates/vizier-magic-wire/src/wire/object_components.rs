@@ -19,7 +19,7 @@ use super::{
     encode_region_id, encode_seat_id, encode_source, encode_team_id, encode_text_word_substitution,
     encode_type_line, required, wire,
 };
-use crate::state::ManaCastRestriction;
+use crate::state::{ManaCastRestriction, ManaCombination, ManaPick};
 use vizier_content_magic::LandType;
 #[path = "object_characteristics_mana.rs"]
 mod mana_replacement;
@@ -203,6 +203,38 @@ pub(crate) fn decode_mana(value: wire::ManaUnit) -> Result<ManaUnit, WireError> 
     })
 }
 
+/// The kind field of an activation. A combination leaves it empty.
+pub(crate) fn encode_pick_kind(value: Option<ManaPick>) -> Option<i32> {
+    value.and_then(ManaPick::kind).map(encode_mana_kind)
+}
+
+/// The combination field of an activation.
+pub(crate) fn encode_pick_combination(value: Option<ManaPick>) -> Option<u32> {
+    match value {
+        Some(ManaPick::Combination(combination)) => Some(combination.code()),
+        Some(ManaPick::Kind(_)) | None => None,
+    }
+}
+
+/// An activation names a kind or a combination, never both.
+pub(crate) fn decode_mana_pick(
+    kind: Option<i32>,
+    combination: Option<u32>,
+) -> Result<Option<ManaPick>, WireError> {
+    match (kind, combination) {
+        (kind, None) => Ok(kind.map(decode_mana_kind).transpose()?.map(ManaPick::Kind)),
+        (None, Some(code)) => ManaCombination::from_code(code)
+            .map(|combination| Some(ManaPick::Combination(combination)))
+            .ok_or_else(|| {
+                WireError::new(super::super::WireErrorKind::UnknownEnum, "mana.combination")
+            }),
+        (Some(_), Some(_)) => Err(WireError::new(
+            super::super::WireErrorKind::UnknownEnum,
+            "mana.combination",
+        )),
+    }
+}
+
 pub(crate) const fn encode_mana_kind(value: ManaKind) -> i32 {
     match value {
         ManaKind::White => wire::ManaKind::White as i32,
@@ -296,6 +328,7 @@ pub(crate) const fn encode_relation_kind(value: RelationKind) -> i32 {
         RelationKind::Creator => wire::RelationKind::Creator as i32,
         RelationKind::CombatOpponent => wire::RelationKind::CombatOpponent as i32,
         RelationKind::CombatBandmate => wire::RelationKind::CombatBandmate as i32,
+        RelationKind::CombatAttacking => wire::RelationKind::CombatAttacking as i32,
     }
 }
 
@@ -308,6 +341,7 @@ pub(crate) fn decode_relation_kind(value: i32) -> Result<RelationKind, WireError
         Ok(wire::RelationKind::Creator) => Ok(RelationKind::Creator),
         Ok(wire::RelationKind::CombatOpponent) => Ok(RelationKind::CombatOpponent),
         Ok(wire::RelationKind::CombatBandmate) => Ok(RelationKind::CombatBandmate),
+        Ok(wire::RelationKind::CombatAttacking) => Ok(RelationKind::CombatAttacking),
         Ok(wire::RelationKind::Unspecified) | Err(_) => Err(WireError::new(
             super::super::WireErrorKind::UnknownEnum,
             "relation.kind",

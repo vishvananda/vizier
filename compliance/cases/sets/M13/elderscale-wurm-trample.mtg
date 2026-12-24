@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M13.elderscale-wurm-trample";
+case = "Elderscale Wurm tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Elderscale Wurm"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1e81454a-ce30-4e41-9d09-3256ae30efc2" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$elf -> $wurm];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $wurm = [$elf: 1, B: 6];
+}

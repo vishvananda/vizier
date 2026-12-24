@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sacrifice_count.controller_two_lands";
+case = "Lotus Field: its controller chooses two of their own lands as the entry trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "sacrifice-count", "boundary:recipient-root-order", "persistence:sacrifice-count-controller-two-lands"];
+covers = ["608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  card oracle "134d5b82-7940-4b33-a922-7f9d1f403e50" as $subject { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A play $subject;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = [$a_first, $a_second];
+}

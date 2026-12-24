@@ -37,7 +37,7 @@ pub fn decode_cycling(
         variable_mana_cost_counter: None,
         taps_source: false,
         untaps_source: false,
-        source_disposition: ActivationSourceDisposition::Discard,
+        source_disposition: ActivationSourceDisposition::Cycle,
         source_counter_cost: None,
         is_mana_ability: false,
         notes_mana_kind_slot: None,
@@ -47,6 +47,8 @@ pub fn decode_cycling(
         conditions: Vec::new(),
         tracking: ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     let cost = &catalog.cost(activation.mana_cost?)?.symbols;
     if **activation != expected

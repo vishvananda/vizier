@@ -2,7 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::game::{EngineFault, MagicEngine};
-use crate::state::{EvaluationRequest, ProgramEvaluation, ScryInstruction};
+use crate::state::{EvaluationRequest, ManaPaymentSettlement, ProgramEvaluation, ScryInstruction};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
@@ -25,7 +25,7 @@ pub(in crate::game) fn equivalent(
         || super::ordered_observation::equivalent(engine, left, right)
         || surveil_prefix::equivalent(engine, left, right)
         || super::coordinated_prefix::equivalent_after_departure(engine, left, right)
-        || crate::game::counter_unless_paid_sequence::equivalent(engine, left, right)
+        || super::staged_prefix::equivalent(engine, left, right)
 }
 
 #[derive(Clone, Copy)]
@@ -42,7 +42,8 @@ enum Family {
     CounterDistribution,
     BoundedPlayerDraws,
     Vote,
-    Waterbend,
+    ManaPayment,
+    OutsideCard,
 }
 
 /// Recover the request after its random reveal has already committed. This
@@ -104,12 +105,20 @@ pub(in crate::game) fn rebuild_counter_distribution(
     rebuild(engine, object, Some(chooser), Family::CounterDistribution)
 }
 
-pub(in crate::game) fn rebuild_waterbend(
+pub(in crate::game) fn rebuild_mana_payment(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    rebuild(engine, object, Some(player), Family::Waterbend)
+    rebuild(engine, object, Some(player), Family::ManaPayment)
+}
+
+pub(super) fn rebuild_outside_card(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild(engine, object, Some(player), Family::OutsideCard)
 }
 
 pub(in crate::game) fn rebuild_draw(
@@ -135,7 +144,7 @@ pub(in crate::game) fn rebuild_discard(
     if let Some(result) = super::kinship_prefix::try_rebuild(engine, object, Some(chooser)) {
         return result;
     }
-    if let Some(result) = super::learn::try_rebuild_discard(engine, object, Some(chooser)) {
+    if let Some(result) = super::outside_card::try_rebuild_discard(engine, object, Some(chooser)) {
         return result;
     }
     if let Some(result) = super::teamwork_discard_prefix::try_rebuild(engine, object, Some(chooser))
@@ -164,7 +173,7 @@ pub(super) fn rebuild_discard_request(
     if let Some(result) = super::kinship_prefix::try_rebuild(engine, object, None) {
         return result;
     }
-    if let Some(result) = super::learn::try_rebuild_discard(engine, object, None) {
+    if let Some(result) = super::outside_card::try_rebuild_discard(engine, object, None) {
         return result;
     }
     if let Some(result) = super::teamwork_discard_prefix::try_rebuild(engine, object, None) {
@@ -179,11 +188,26 @@ pub(super) fn rebuild_discard_request(
     rebuild(engine, object, None, Family::Discard)
 }
 
+/// Whether an earlier instruction of a held discard showed its cards, or
+/// `None` for a placement that does not hold a generic discard.
+pub(in crate::game) fn held_discard_revealed(
+    engine: &MagicEngine,
+    object: ObjectId,
+    cards: &[ObjectId],
+) -> Option<bool> {
+    super::held_discard::rebuild(engine, object, cards).map(|held| held.revealed)
+}
+
 /// The hand contents were already revealed before placement was offered.
 pub(in crate::game) fn rebuild_revealed_hand_request(
     engine: &MagicEngine,
     object: ObjectId,
 ) -> Result<Option<crate::state::DiscardInstruction>, EngineFault> {
+    // Whole-hand discard has no selection or reveal request. Placement
+    // restoration proves the complete private hand against its own plan.
+    if super::shuffle_hands::discard_restock(engine, object).is_some() {
+        return Ok(None);
+    }
     let evaluation = rebuild_discard_request(engine, object)?;
     Ok(match evaluation.requests.front() {
         Some(EvaluationRequest::Discard(request)) if request.revealed_spell_types.is_some() => {
@@ -267,6 +291,22 @@ fn rebuild(
     )
 }
 
+/// The library procedures that rebuild their own choices.
+fn library_procedure(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: Option<PlayerId>,
+    program: &vizier_rules::Program,
+) -> Option<Result<ProgramEvaluation, EngineFault>> {
+    optional_search::try_rebuild(engine, object, chooser)
+        .or_else(|| surveil_prefix::try_rebuild(engine, object, chooser))
+        .or_else(|| {
+            vizier_content_magic::decode_entry_mill(program)
+                .is_ok_and(|(_, recovery)| recovery)
+                .then(|| region_card_move_prefix::rebuild(engine, object, chooser))
+        })
+}
+
 fn rebuild_at_mode(
     engine: &MagicEngine,
     object: ObjectId,
@@ -280,11 +320,7 @@ fn rebuild_at_mode(
     let context = super::context::Context::load(engine.rules_query(), object)?;
     if matches!(family, Family::LibraryChoice)
         && let Some(result) = super::attached_choice_prefix::try_rebuild(engine, object, chooser)
-    {
-        return result;
-    }
-    if matches!(family, Family::LibraryChoice)
-        && let Some(result) = super::chosen_movement::try_rebuild(engine, object, chooser)
+            .or_else(|| super::chosen_movement::try_rebuild(engine, object, chooser))
     {
         return result;
     }
@@ -298,12 +334,14 @@ fn rebuild_at_mode(
             return Err(EngineFault::InvalidInFlightChoices);
         }
         super::modal_prefix::rebuild(engine, object, Some(position))?
-    } else if matches!(family, Family::Discard) {
-        super::modal_discard_prefix::start(engine, &context)?
     } else {
-        super::modal_prefix::rebuild(engine, object, mode_position)?
+        let position =
+            super::modal_prefix::position(engine, &context, object, mode_position, &|operation| {
+                terminal_operation(family, operation)
+            })?;
+        super::modal_prefix::rebuild(engine, object, position)?
     };
-    let (program, _) = engine
+    let (program, report) = engine
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
@@ -313,21 +351,16 @@ fn rebuild_at_mode(
         return Err(EngineFault::InvalidInFlightCursor);
     }
     if matches!(family, Family::LibraryChoice)
-        && let Some(result) = optional_search::try_rebuild(engine, object, chooser)
+        && let Some(result) = library_procedure(engine, object, chooser, program)
     {
         return result;
     }
-    if matches!(family, Family::LibraryChoice)
-        && let Some(result) = surveil_prefix::try_rebuild(engine, object, chooser)
-    {
-        return result;
-    }
-    if matches!(family, Family::LibraryChoice)
-        && vizier_content_magic::decode_entry_mill(program).is_ok_and(|(_, recovery)| recovery)
-    {
-        return region_card_move_prefix::rebuild(engine, object, chooser);
-    }
-    if matches!(family, Family::LibraryChoice)
+    let staged =
+        super::staged_prefix::start(engine, &context, object, &mut evaluation, &|operation| {
+            terminal_operation(family, operation)
+        })?;
+    if !staged
+        && matches!(family, Family::LibraryChoice)
         && program.operations.iter().any(|op| {
             matches!(
                 op,
@@ -340,34 +373,30 @@ fn rebuild_at_mode(
     {
         return super::relocation_prefix::rebuild(engine, object, chooser);
     }
-    let mut available = 16_384u64;
+    // A draw request stays in this mode through the pending replacement.
+    let draw_branch = matches!(family, Family::Draw) && library_prefix::stable_draw_branch(program);
+    // The verified bound of the program: a search of two zones for two
+    // descriptions reads more than any fixed small number.
+    let mut available = report.worst_case_work;
     for _ in 0..1024 {
         let (program, _) = engine
             .pack
             .verified_program(evaluation.program)
             .ok_or(EngineFault::AbilityProgram)?;
-        // A completed constant token mode has no historical query outputs or
-        // decisions. Its token is already in the graph; discard its dry
-        // proposal and use the production modal owner to retain work credit.
-        let constant_token_mode = matches!(family, Family::LibraryChoice)
-            && evaluation.mode_ordinal.is_some()
-            && program.operations.iter().all(|operation| {
-                matches!(
-                    operation,
-                    Operation::ConstInt { .. }
-                        | Operation::ProposeEvent {
-                            kind: ProposalKind::CreateToken,
-                            ..
-                        }
-                        | Operation::Return
-                )
-            });
         let before = evaluation.continuation.cursor.clone();
-        let operation = library_prefix::instruction(
-            program,
-            &evaluation,
-            matches!(family, Family::LibraryChoice),
-        )?;
+        let operation = if staged {
+            evaluation
+                .continuation
+                .next_instruction(program)
+                .map_err(|_| EngineFault::InvalidInFlightCursor)?
+        } else {
+            library_prefix::instruction(
+                program,
+                &evaluation,
+                matches!(family, Family::LibraryChoice),
+                draw_branch,
+            )?
+        };
         // This exact typed program makes a public battlefield selection; its
         // selected-set action is the same resumable decision owner as library
         // selection, but does not grant library inspection.
@@ -382,26 +411,12 @@ fn rebuild_at_mode(
                         ..
                     }
                 ));
-        // The canonical counter guard commits its payment/outcome before the
-        // branch query. Reconstruct its output-free instruction without
-        // offering payment or countering an object a second time.
-        let committed_counter = matches!(family, Family::LibraryChoice)
-            && crate::game::counter_unless_paid_sequence::has_tail(program)
-            && evaluation.continuation.cursor.frames.is_empty()
-            && matches!(
-                operation,
-                Operation::ApplyAction {
-                    kind: ActionKind::CounterTargetUnlessControllerPays,
-                    ..
-                }
-            );
         // Plain draw and damage proposals have no output register. Their
         // committed mutations already belong to the graph. Discard these dry
         // proposals instead of applying them again. DamageWithResult stays
         // excluded: its resolved output needs separate historical evidence.
         if !(terminal
-            || committed_counter
-            || constant_token_mode
+            || (draw_branch && matches!(operation, Operation::If { .. }))
             || super::read_only_operation(operation)
             || super::committed_prefix_operation(operation)
             || matches!(
@@ -417,9 +432,7 @@ fn rebuild_at_mode(
         {
             return Err(EngineFault::InvalidInFlightCursor);
         }
-        let work = evaluation
-            .continuation
-            .next_operation_work(engine.pack.ruleset(), program)
+        let work = crate::game::evaluator::operation_work(engine.pack.ruleset(), operation)
             .map_err(|_| EngineFault::ProgramEvaluation)?;
         if work == 0 {
             return Err(EngineFault::ProgramEvaluation);
@@ -429,14 +442,6 @@ fn rebuild_at_mode(
             .ok_or(EngineFault::ProgramEvaluation)?;
         let chunk = context.resume(engine.rules_query(), object, &mut evaluation, work)?;
         let cursor = &evaluation.continuation.cursor;
-        if constant_token_mode && matches!(operation, Operation::Return) {
-            if chunk.fizzled || !chunk.complete || !evaluation.continuation.cursor.complete {
-                return Err(EngineFault::InvalidInFlightCursor);
-            }
-            evaluation = super::modal::next(engine.rules_query(), &context, &evaluation)?
-                .ok_or(EngineFault::InvalidInFlightCursor)?;
-            continue;
-        }
         if chunk.fizzled || chunk.complete || cursor.complete || *cursor == before {
             return Err(EngineFault::InvalidInFlightCursor);
         }
@@ -474,17 +479,21 @@ fn rebuild_at_mode(
                 requests.pop_front();
             }
             if matches!(family, Family::Discard)
-                && let Some(EvaluationRequest::Waterbend(request)) = requests.front().cloned()
+                && let Some(EvaluationRequest::ManaPayment(request)) = requests.front().cloned()
             {
                 requests.pop_front();
-                if request.discard_count == 0 {
+                let discard_count = match request.settlement {
+                    ManaPaymentSettlement::WaterbendOrDiscard(count) => count,
+                    ManaPaymentSettlement::Answer(_) => 0,
+                };
+                if discard_count == 0 {
                     return Err(EngineFault::InvalidInFlightChoices);
                 }
                 requests.push_front(EvaluationRequest::Discard(
                     crate::state::DiscardInstruction {
                         player: request.player,
                         chooser: request.player,
-                        count: i64::from(request.discard_count),
+                        count: i64::from(discard_count),
                         only_if_drawn: false,
                         revealed_spell_types: None,
                     },
@@ -550,6 +559,9 @@ fn request_chooser(
         Some(EvaluationRequest::Discard(request)) if matches!(family, Family::Discard) => {
             request.chooser
         }
+        Some(EvaluationRequest::ConniveDiscard(request)) if matches!(family, Family::Discard) => {
+            request.player
+        }
         Some(EvaluationRequest::RegionCardMove(request))
             if matches!(family, Family::LibraryChoice) =>
         {
@@ -574,7 +586,10 @@ fn request_chooser(
             request.player
         }
         Some(EvaluationRequest::Draw(request)) if matches!(family, Family::Draw) => request.player,
-        Some(EvaluationRequest::Waterbend(request)) if matches!(family, Family::Waterbend) => {
+        Some(EvaluationRequest::OutsideCard(request)) if matches!(family, Family::OutsideCard) => {
+            request.player
+        }
+        Some(EvaluationRequest::ManaPayment(request)) if matches!(family, Family::ManaPayment) => {
             request.player
         }
         Some(EvaluationRequest::RandomHandLife(request))
@@ -608,8 +623,8 @@ fn request_chooser(
             | EvaluationRequest::CloakSubset(_)
             | EvaluationRequest::Populate(_)
             | EvaluationRequest::Proliferate(_)
-            | EvaluationRequest::LearnLesson(_)
-            | EvaluationRequest::Waterbend(_)
+            | EvaluationRequest::OutsideCard(_)
+            | EvaluationRequest::ManaPayment(_)
             | EvaluationRequest::CounterPayment(_)
             | EvaluationRequest::AdjustExistingCounters(_)
             | EvaluationRequest::DrawCast(_)
@@ -624,6 +639,7 @@ fn request_chooser(
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
+            | EvaluationRequest::PlayersObjectSelection(_)
             | EvaluationRequest::PhaseOutSubset(_)
             | EvaluationRequest::MiracleReveal { .. }
             | EvaluationRequest::SourceChoice(_)
@@ -649,6 +665,29 @@ fn validate_inspection(
                 count,
             }),
         ] if *player == controller && *viewer == *player && *count > 0 => Ok(()),
+        // A look at another player's library is authentic if the controller
+        // still knows each card of that window.
+        [
+            ProgramEffect::CoreAction(CoreActionEffect::InspectLibraryTop {
+                player,
+                viewer,
+                count,
+            }),
+        ] if *viewer == controller && *count > 0 => {
+            let library = engine.location(crate::state::ZoneKind::Library, Some(*player));
+            let facts = crate::game::knowledge::ObjectKnowledgeSpec::SELECTED_POSITION.facts;
+            if engine
+                .objects_in(library)
+                .iter()
+                .rev()
+                .take(usize::from(*count))
+                .all(|object| engine.object_knowledge(*viewer, *object).contains(facts))
+            {
+                Ok(())
+            } else {
+                Err(EngineFault::InvalidInFlightCursor)
+            }
+        }
         [
             ProgramEffect::CoreAction(CoreActionEffect::InspectLibraryObjects {
                 player,
@@ -681,12 +720,13 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
                 ..
             }
         ),
-        Family::Waterbend => matches!(
+        Family::ManaPayment => matches!(
             operation,
-            Operation::ApplyAction {
-                kind: ActionKind::WaterbendOrDiscard,
-                ..
-            }
+            Operation::PayCost { .. }
+                | Operation::ApplyAction {
+                    kind: ActionKind::WaterbendOrDiscard,
+                    ..
+                }
         ),
         Family::Vote => matches!(
             operation,
@@ -738,6 +778,7 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
                     | ActionKind::DiscardChosen
                     | ActionKind::Recruit
                     | ActionKind::DrawThenDiscardChosen
+                    | ActionKind::Connive
                     | ActionKind::WaterbendOrDiscard,
                 ..
             }
@@ -770,6 +811,7 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
             } | Operation::ApplyAction {
                 kind: ActionKind::DrawRevealDiscardUnlessCardTypes
                     | ActionKind::Recruit
+                    | ActionKind::Connive
                     | ActionKind::DrawThenDiscardChosen
                     | ActionKind::LibraryTopChoiceAfterDraw,
                 ..
@@ -782,6 +824,7 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
                 ..
             }
         ),
+        Family::OutsideCard => matches!(operation, Operation::ChooseOutsideCard { .. }),
     }
 }
 

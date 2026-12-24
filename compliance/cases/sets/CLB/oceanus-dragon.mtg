@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CLB.oceanus-dragon";
+case = "The goaded creature attacks on its next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Oceanus Dragon"];
+covers = ["603.6a", "701.15b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "bf5d44e7-9ff1-4c9a-a62e-628aa5be720d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $goaded { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $goaded;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$goaded] at A;
+}

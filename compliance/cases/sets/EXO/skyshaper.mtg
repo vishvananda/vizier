@@ -11,8 +11,20 @@ covers = ["602.1", "701.17a", "611.2a", "611.2c", "702.9a"];
 # Recipient admission remains unverified on this pre-cutover base.
 
 state {
-  mana B = { red: 2, colorless: 4 };
-  mana A = { colorless: 5, green: 1, red: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   card "Skyshaper" as $skyshaper { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $friendly { owner = B; controller = A; zone = battlefield; }

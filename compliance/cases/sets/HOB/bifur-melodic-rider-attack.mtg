@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.bifur-melodic-rider-attack";
+case = "Without an enduring story an attacking Bifur puts exactly one counter on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Bifur, Melodic Rider"];
+covers = ["508.3a", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "b8d563e4-e2bc-4e8b-8841-6655beff9138" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $mine;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.filters.named_counter_exile_and_return";
+case = "Livio exiles a creature with an aegis counter and returns it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters", "counters", "persistence:filters-named-counter"];
+covers = ["122.1", "122.2", "400.7"];
+
+state {
+  mana A = { white: 2, colorless: 3 };
+  card oracle "53c6f2cf-ed3e-4c0c-ad42-56a6ce1622b6" as $livio { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $livio ability printed 1 targeting $bears;
+  B choose for $livio choice 0 = true;
+  checkpoint;
+  A activate $livio ability printed 2;
+}

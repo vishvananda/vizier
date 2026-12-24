@@ -1,0 +1,18 @@
+compliance = 5;
+id = "node.aggregate.mana";
+case = "Use the largest controlled mana value despite a more expensive opposing permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aggregate", "boundary:recipient-root-order"];
+covers = ["107.2", "608.2h", "202.3"];
+state {
+  mana A = { colorless: 3, red: 2 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $middle { owner = A; controller = A; zone = battlefield; }
+  card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "00181784-9213-492a-ba8c-2028969b049e" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting B;
+}

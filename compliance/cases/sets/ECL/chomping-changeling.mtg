@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ECL.chomping-changeling";
+case = "Chomping Changeling is a Goblin, and one copy destroys an artifact and another an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Chomping Changeling"];
+covers = ["702.73a", "603.6a", "701.8a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d740dbd9-8e90-4121-8d53-c6ddf5178d58" as $card { owner = A; zone = hand; }
+  card oracle "d740dbd9-8e90-4121-8d53-c6ddf5178d58" as $card2 { owner = A; zone = hand; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+  A pass priority; B pass priority;
+  A cast $card2;
+  A choose for $card2 choice 0 = $ench;
+  A pass priority; B pass priority;
+}

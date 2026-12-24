@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.library_order.dead_card_shuffled";
+case = "A creature that dies is shuffled from the graveyard into its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "zone-change", "boundary:recipient-root-order"];
+covers = ["603.6c", "701.24a", "400.7"];
+
+state {
+  card oracle "2392a41a-59d3-4749-be94-4d9df0af9c4c" as $dragon { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A cast $murder targeting $dragon;
+  A pass priority;
+  B pass priority;
+}

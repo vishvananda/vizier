@@ -6,8 +6,16 @@
     "23",
     "61"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.fiery_confluence_repeated_targets"
+  ],
+  "set_cases": [
+    "set.MIC.tomb-tyrant",
+    "set.MIC.tomb-tyrant-not-your-turn",
+    "set.MIC.tomb-tyrant-three",
+    "set.MIC.tomb-tyrant-two"
+  ]
 }

@@ -67,8 +67,10 @@ impl CharacteristicEffectApplication<'_> {
     ) -> Result<usize, CharacteristicError> {
         let mut pending = (boundary > ContinuousLayer::Ability)
             .then(|| super::rules_grants::Pending::new(self.state, self.object));
+        let mut record = super::perpetual_layers::Pending::all(self.state, self.object);
         for (index, effect) in effects.iter().enumerate() {
             if effect.layer >= boundary {
+                record.apply_before(boundary, Some(Timestamp(0)), self.catalog, current);
                 if let Some(pending) = &mut pending {
                     pending.grant_before(None, self.catalog, current);
                 }
@@ -79,8 +81,10 @@ impl CharacteristicEffectApplication<'_> {
             {
                 pending.grant_before(Some(effect.timestamp), self.catalog, current);
             }
+            record.apply_before(effect.layer, Some(effect.timestamp), self.catalog, current);
             self.apply_one(effect, current, None)?;
         }
+        record.apply_before(boundary, Some(Timestamp(0)), self.catalog, current);
         if let Some(pending) = &mut pending {
             pending.grant_before(None, self.catalog, current);
         }

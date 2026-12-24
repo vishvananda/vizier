@@ -1,7 +1,7 @@
 //! Keep evaluated draw operands live while the shared replacement pipeline asks.
 
 use super::{Choice, Step, observe_draw, run, stage_prepared};
-use crate::game::command::{BoundaryPlan, BoundaryPreparation, faulted};
+use crate::game::command::{BoundaryPlan, BoundaryPreparation, InitialMutation, faulted};
 use crate::game::evaluator::ProgramEffect;
 use crate::game::in_flight::{
     InFlightAction, InFlightStage, InFlightSubject, RuleReplacementProposal,
@@ -75,6 +75,9 @@ pub(super) fn step(
         BoundaryPreparation::Ready(plan) => (*plan, None),
         other => (prefix, Some(choice(view, other)?)),
     };
+    // What the instruction says about "that card" is not said about a card
+    // that a body draws in place of the instructed one (rule 614.11).
+    let instructed = !view.pack.has_draw_bodies() || draws_instructed_card(&plan);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let mut result = Step {
         state,
@@ -109,11 +112,12 @@ pub(super) fn step(
                 .requests
                 .push_front(crate::state::EvaluationRequest::Draw(draw));
         }
-        if request.observation == Some(DrawObservation::RevealOnly) {
+        if instructed && request.observation == Some(DrawObservation::RevealOnly) {
             super::draw_cast::record_drawn(evaluation, &result.events, request.player)?;
         }
     }
     if result.decision.is_none()
+        && instructed
         && let Some(DrawObservation::RevealAndDiscardUnlessCardTypes {
             allowed_type_mask, ..
         }) = request.observation
@@ -121,6 +125,15 @@ pub(super) fn step(
         observe_draw(view, &mut result, request.player, allowed_type_mask)?;
     }
     Ok(result)
+}
+
+/// Whether the plan still draws an instructed card that the instruction says
+/// more about. The planner gives no observation to a draw that a body makes.
+fn draws_instructed_card(plan: &BoundaryPlan) -> bool {
+    plan.draws.iter().any(|draw| draw.observation.is_some())
+        || plan.ordered_draws.iter().any(|mutation| {
+            matches!(mutation, InitialMutation::Draw(draw) if draw.observation.is_some())
+        })
 }
 
 fn preparation(

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "103"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.C19.asylum-visitor",
+    "set.C19.asylum-visitor-declined",
+    "set.C19.asylum-visitor-madness",
+    "set.C19.asylum-visitor-own"
+  ]
 }

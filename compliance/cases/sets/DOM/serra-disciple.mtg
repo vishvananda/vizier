@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DOM.serra-disciple";
+case = "An artifact spell and a legendary spell each give Serra Disciple +1/+1, an instant and a Bear spell do not, and it flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Serra Disciple"];
+covers = ["603.2", "611.2a", "702.9a", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, blue: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0f052d9f-5a40-4eb9-9d8a-e01dec1db191" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $jori { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 1; };
+  A cast $mem;
+  A cast $jori;
+  A cast $bear;
+}

@@ -5,8 +5,13 @@
   "collector_numbers": [
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_batches.effect_blocks_the_unblocked_attacker"
+  ],
+  "set_cases": [
+    "set.MMQ.trap-runner",
+    "set.MMQ.trap-runner-early"
+  ]
 }

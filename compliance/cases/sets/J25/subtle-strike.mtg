@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.subtle-strike";
+case = "Both modes shrink one creature by one and put one counter on another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Subtle Strike"];
+covers = ["700.2d", "611.2a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "08122109-6287-4d78-9242-2da8a25022b0" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$crab]; target_group 2 = [$wurm]; };
+}

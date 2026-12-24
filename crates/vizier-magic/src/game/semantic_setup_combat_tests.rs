@@ -27,6 +27,7 @@ fn prepared(has_history: bool) -> (SemanticSetup, TurnMachineState, PriorityStat
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
+        declared_defenders: std::collections::BTreeSet::new(),
         player_attacks: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: CombatStage::Damage,
@@ -52,13 +53,13 @@ fn prepared(has_history: bool) -> (SemanticSetup, TurnMachineState, PriorityStat
         }],
         blockers: vec![],
         // A first striker that has since lost the ability. No extra hit is due.
-        damage_step: Some(DamageStepState {
+        damage_step: Some(Box::new(DamageStepState {
             kind: DamageStepKind::FirstStrike,
             assignment_phase: DamageAssignmentPhase::default(),
             first_step_occurred: true,
             first_step_non_strikers: vec![],
             assignments: vec![],
-        }),
+        })),
     };
     (setup, turn, priority, combat)
 }

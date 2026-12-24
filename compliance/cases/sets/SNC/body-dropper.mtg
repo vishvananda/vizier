@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SNC.body-dropper";
+case = "Sacrificing another creature gives one counter and menace, and a sacrificed land gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Body Dropper"];
+covers = ["603.2", "602.2b", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "c0c465ea-4242-4737-9c3e-69222bdb8f1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d52c4a5-e5c8-4fb4-be50-78d5482dd1ae" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $fodder; };
+  A activate $ench ability printed 1 choosing { sacrifice = $land; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A assign combat_damage from $card = [$b1: 2, $b2: 1];
+}

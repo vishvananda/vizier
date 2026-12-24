@@ -6,8 +6,19 @@
     "195",
     "312"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.MKM.deadly-complication-both",
+    "set.MKM.deadly-complication-counter",
+    "set.MKM.deadly-complication-destroy",
+    "set.MKM.deadly-complication-kept",
+    "set.MKM.deadly-complication-own",
+    "set.MKM.deadly-complication-theirs",
+    "set.MKM.deadly-complication-unsuspected"
+  ]
 }

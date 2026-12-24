@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.card_layers.rhet_tomb_land_no_cycling";
+case = "A land card in hand gains no cycling from Rhet-Tomb Mystic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-rhet-land"];
+covers = ["702.29a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "e445825a-e70e-4796-99be-4a7c4080b8cc" as $mystic { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $drawn; }
+}
+
+actions {
+  checkpoint;
+  A activate $land ability granted $mystic slot 1;
+}

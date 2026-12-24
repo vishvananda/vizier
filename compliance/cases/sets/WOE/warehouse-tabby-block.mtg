@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WOE.warehouse-tabby-block";
+case = "Warehouse Tabby itself can block where its Rat token cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Warehouse Tabby"];
+covers = ["509.1b", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a7736614-cdd3-43bd-ab3e-461e3e24ed40" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $d1 { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $d1 targeting $own;
+  B attack [$enemy] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $enemy];
+}

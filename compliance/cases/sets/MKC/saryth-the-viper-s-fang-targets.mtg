@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MKC.saryth-the-viper-s-fang-targets";
+case = "Saryth itself, a tapped creature of A and a creature of the opponent have no hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Saryth, the Viper's Fang"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { black: 2, colorless: 1, red: 1 };
+  card oracle "4e07a0b3-f340-4ed1-a8a9-c25fe6f37fb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $down { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mine targeting $theirs;
+  A pass priority;
+  B cast $murder targeting $down;
+  A pass priority;
+  B cast $shock targeting $card;
+  A activate $card ability printed 3 targeting $x;
+}

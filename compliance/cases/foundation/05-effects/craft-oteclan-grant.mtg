@@ -7,8 +7,11 @@ defaults = isolated_action_v3;
 tags = ["foundation:5", "craft", "combat", "flying", "targeting", "boundary:recipient-root-order", "persistence:oteclan-grant"];
 covers = ["115.1d", "508.1", "603.3d", "608.2b", "611.2a", "702.9", "702.167a", "702.167b"];
 state {
-  mana A = { colorless: 2, white: 1 };
-  mana B = { green: 2 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
   card oracle "2420828e-b886-42d3-81ba-8ee81b6e1eb8" as $host { owner = A; controller = A; zone = battlefield; }
   card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $material { owner = A; zone = graveyard; }
   card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $haste { owner = A; controller = A; zone = battlefield; }

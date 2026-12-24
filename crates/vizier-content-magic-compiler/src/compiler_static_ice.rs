@@ -5,7 +5,7 @@ use vizier_rules::{
     Program, ProgramKind, Register, ValueType,
 };
 
-use crate::{AbilityAst, BasicLandType, EffectSpec, ManaColor};
+use crate::{BasicLandType, EffectSpec, ManaColor};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     match effect {
@@ -16,20 +16,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     }
 }
 
-pub(crate) fn basic_land_mana_replacement(
-    replacements: Vec<(BasicLandType, ManaColor)>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::BasicLandManaReplacement {
-            replacements,
-            selector: super::land_selector(Vec::new(), false),
-        }),
-        "static.tapped_for_mana_replacement",
-        "mana.tapped_for_mana_replacement",
-    )
-}
-
-pub(super) fn basic_land_mana_replacement_program(
+pub(crate) fn basic_land_mana_replacement_program(
     replacements: &[(BasicLandType, ManaColor)],
 ) -> Program {
     let mut operations = Vec::with_capacity(replacements.len() * 3 + 1);

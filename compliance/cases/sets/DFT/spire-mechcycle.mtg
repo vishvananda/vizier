@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.spire-mechcycle";
+case = "A freshly cast Mechcycle taps a Mount, gets three counters and attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Spire Mechcycle"];
+covers = ["702.10b", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {  };
+  card oracle "7d347d59-0cd5-4207-86cb-5d6244c7c70a" as $card { owner = A; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $lagac; };
+  A attack [$card] at B;
+}

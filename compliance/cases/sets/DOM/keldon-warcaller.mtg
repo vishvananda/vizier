@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.keldon-warcaller";
+case = "The attack of Keldon Warcaller puts a lore counter on a Saga of its controller and its second chapter triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Keldon Warcaller"];
+covers = ["508.1m", "603.2", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b44d3fe8-b1e2-4abb-ab82-7a516a1db1e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $saga;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

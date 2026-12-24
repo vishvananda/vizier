@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C19.trostani-selesnya-s-voice-self";
+case = "Trostani gains no life from its own entry, only from the creature that follows";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Trostani, Selesnya's Voice"];
+covers = ["603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e94ef397-f5c5-4b8d-ae27-528352fa1d1e" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $crab;
+}

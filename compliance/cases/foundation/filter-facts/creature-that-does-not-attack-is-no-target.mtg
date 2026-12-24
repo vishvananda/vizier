@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.filter_facts.creature_that_does_not_attack_is_no_target";
+case = "Soul Snare cannot target a creature that stays at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-creature-that-does-not-attack-is-no-target"];
+covers = ["508.1a", "115.1", "601.2c"];
+
+state {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "52bd4331-67b6-4eb8-9566-e00359889fc6" as $snare { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  B attack [$lions] at A hold;
+  B pass priority;
+  checkpoint;
+  A activate $snare ability printed 1 targeting $giant;
+}

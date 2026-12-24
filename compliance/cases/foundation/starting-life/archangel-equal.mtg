@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.starting_life.archangel_equal";
+case = "Resolute Archangel leaves the starting life total unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "starting-life", "persistence:starting-life-archangel-equal"];
+covers = ["103.4", "119.1", "608.2h", "119.5", "603.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  card oracle "0d6dc95d-55ce-4ef8-b065-d7203f5bf642" as $source { owner = A; zone = hand; }
+  mana A = { white: 7 };
+}
+
+actions {
+  A cast $source hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

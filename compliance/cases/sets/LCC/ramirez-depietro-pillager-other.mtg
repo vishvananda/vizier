@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.LCC.ramirez-depietro-pillager-other";
+case = "A creature of its controller that is no Pirate and a Pirate of the opponent deal combat damage and no card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Ramirez DePietro, Pillager"];
+covers = ["603.2", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a3b8690e-ac47-444f-924e-ab2a12a85431" as $k { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $bp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bsecond; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $btop; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $asecond; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $atop; }
+}
+
+actions {
+A cast $k;
+  A attack [$g] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bp] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

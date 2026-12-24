@@ -27,7 +27,8 @@ impl MagicEngine {
         };
         let query = self.rules_query();
         self.stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .chain(self.active_flow().stack.live_resolving())
             .any(|object| {
                 query

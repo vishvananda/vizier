@@ -290,6 +290,8 @@ impl MagicEngine {
         after.push(self.reset_priority_mutation(meta.player));
         super::mana_damage::retain_cursor(self, &source_plan.mana_activations, suspended.as_ref());
         let mut plan = BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: source_plan.mutations,
             before_zone_change_batches: Vec::new(),

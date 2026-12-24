@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.maze";
+case = "Mystifying Maze returns an attacking creature tapped under its owner control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-maze"];
+covers = ["400.7", "603.7", "603.7c", "608.2c", "506.4", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card oracle "58bd67a8-1833-4827-aa33-1c141568f481" as $source { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$target] at B hold;
+  A pass priority;
+  B activate $source ability printed 2 targeting $target hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

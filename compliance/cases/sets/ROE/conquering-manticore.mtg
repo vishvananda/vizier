@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ROE.conquering-manticore";
+case = "Conquering Manticore takes a tapped creature, untaps it and lets it attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Conquering Manticore"];
+covers = ["603.6a", "110.2", "702.10b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 5 };
+  mana B = {};
+  card oracle "140b58b9-7e82-4feb-99d7-5e8b707b845c" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $stolen;
+  A cast $fault choosing { variable x = 1; };
+  A attack [$stolen] at B;
+}

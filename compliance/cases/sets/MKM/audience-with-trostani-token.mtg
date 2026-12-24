@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.audience-with-trostani-token";
+case = "The token is a 0/1 green Plant creature and nothing else, and alone it gives one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Audience with Trostani"];
+covers = ["111.3", "111.4", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "cbbb5c0c-e953-410d-88c6-8fedb719e94c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $card;
+}

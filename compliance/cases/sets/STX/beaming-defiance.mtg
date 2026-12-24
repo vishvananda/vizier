@@ -8,7 +8,18 @@ tags = ["set:STX", "Beaming Defiance", "hexproof", "power-toughness", "until-end
 covers = ["115.1a", "608.2c", "611.2a", "613.4c", "702.11b"];
 
 state {
-  mana B = { colorless: 8, black: 4 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_5 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_6 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_7 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_8 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
   card "Plains" as $land_1 { owner = A; controller = A; zone = battlefield; }
   card "Plains" as $land_2 { owner = A; controller = A; zone = battlefield; }
   card "Beaming Defiance" as $second_spell { owner = A; zone = hand; }
@@ -21,7 +32,11 @@ state {
   card "Forest" as $b_draw { owner = B; zone = library; }
   card "Rod of Ruin" as $friendly_pinger { owner = A; controller = A; zone = battlefield; }
   card "Rod of Ruin" as $opponent_pinger { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 1, colorless: 4 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
   card "Beaming Defiance" as $spell { owner = A; zone = hand; }
   card "Armored Warhorse" as $target {
     owner = A; controller = A; zone = battlefield;

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.arrogant-outlaw";
+case = "Arrogant Outlaw does nothing before an opponent lost life and drains two after it, once for each of two later copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Arrogant Outlaw"];
+covers = ["603.4", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f202712d-7cd1-47aa-9664-526a884a1be2" as $first { owner = A; zone = hand; }
+  card oracle "f202712d-7cd1-47aa-9664-526a884a1be2" as $second { owner = A; zone = hand; }
+  card oracle "f202712d-7cd1-47aa-9664-526a884a1be2" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A activate $goblet ability printed 1 targeting B;
+  A cast $second;
+  A cast $third;
+}

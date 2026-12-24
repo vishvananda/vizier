@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.marketback-walker";
+case = "Marketback Walker enters with X counters, gets one more for four mana, and draws a card for each when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Marketback Walker"];
+covers = ["107.3m", "614.1c", "602.2b", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "0405e0a9-6d02-4691-bdb8-59c72b824dab" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib6; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $murder targeting $card;
+}

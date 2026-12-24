@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.krenko-mob-boss";
+case = "Krenko makes one Goblin token for each Goblin of its controller, itself included";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Krenko, Mob Boss"];
+covers = ["602.2b", "111.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68418069-f615-40ef-ae0d-764192acae00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

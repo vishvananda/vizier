@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AKH.naga-vitalist-colorless";
+case = "Naga Vitalist makes colorless mana, a type that a Wastes of its controller could produce";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Naga Vitalist"];
+covers = ["106.1b", "106.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9cea8783-c7d7-49f9-b23d-324309efc140" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 producing colorless;
+}

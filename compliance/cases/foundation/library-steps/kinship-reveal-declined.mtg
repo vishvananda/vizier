@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_steps.kinship_reveal_declined";
+case = "Kinship gives nothing when the looked-at card is not revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "library-steps", "boundary:recipient-root-order", "persistence:library-steps-kinship-reveal-declined"];
+covers = ["207.2c", "503.1", "603.2", "608.2c", "701.20a", "701.20e"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "41618227-a1c9-41e2-b567-7dfb493974c4" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $top { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = false;
+}

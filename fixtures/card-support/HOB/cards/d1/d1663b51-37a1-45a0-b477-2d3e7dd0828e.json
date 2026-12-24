@@ -5,8 +5,15 @@
   "collector_numbers": [
     "139"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.HOB.warg-tactics",
+    "set.HOB.warg-tactics-hexproof",
+    "set.HOB.warg-tactics-other"
+  ]
 }

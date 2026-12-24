@@ -108,14 +108,9 @@ pub(super) fn capture_free_payload(effects: &[EffectSpec]) -> Option<Program> {
                 && selector.relation == crate::ObjectRelationKind::CombatOpponent
                 && selector.filters.is_empty() =>
         {
-            Some(
-                crate::compiler_continuous_effect::related_keyword_resolution(
-                    *keyword,
-                    selector,
-                    &EffectDuration::UntilEndOfTurn,
-                    ProgramKind::TriggerResolution,
-                ),
-            )
+            Some(vizier_content_magic::combat_pair_keyword::resolution(
+                keyword.runtime_tag(),
+            ))
         }
         // A delayed companion has its controller and token definitions, but
         // no original target, resolution variable, or trigger-event object.

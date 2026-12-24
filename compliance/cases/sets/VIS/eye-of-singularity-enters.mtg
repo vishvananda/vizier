@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.VIS.eye-of-singularity-enters";
+case = "A permanent that enters destroys the other one of its name and stays, and a basic land destroys nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Eye of Singularity"];
+covers = ["603.6a", "701.19c", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "e13edf92-cdba-4c24-b81b-088b1554fde6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $uniq { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $new hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $ward targeting $old hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A play $land;
+}

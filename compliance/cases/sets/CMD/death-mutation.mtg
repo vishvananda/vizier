@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMD.death-mutation";
+case = "Death Mutation destroys a creature of mana value 4 through a regeneration shield and gives its caster four green Saprolings";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Death Mutation"];
+covers = ["701.8a", "701.19c", "202.3", "608.2h", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 6 };
+  mana B = { green: 1 };
+  card oracle "6f705338-b00b-4a6d-924f-443e7c5670b7" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $mend { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold targeting $crab;
+  A pass priority;
+  B cast $mend targeting $crab;
+  A pass priority;
+  B pass priority;
+}

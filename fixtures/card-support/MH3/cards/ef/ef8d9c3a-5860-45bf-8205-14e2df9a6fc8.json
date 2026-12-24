@@ -6,8 +6,16 @@
     "13",
     "388"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MH3.nulldrifter",
+    "set.MH3.nulldrifter-annihilator",
+    "set.MH3.nulldrifter-blocked",
+    "set.MH3.nulldrifter-evoke"
+  ]
 }

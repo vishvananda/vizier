@@ -1,4 +1,4 @@
-use crate::{EffectSpec, PermanentSetColor, PermanentType};
+use crate::{EffectSpec, PermanentType};
 
 #[test]
 fn additive_hand_count_reads_cardinality_without_selecting_cards() {
@@ -145,20 +145,21 @@ pub(crate) fn colored_draws_compile_decode_and_render() {
         .to_string();
         let compiled = crate::compile_oracle_fixture(&source, &rules).unwrap();
         assert_eq!(compiled.abilities.len(), 1);
-        let [
-            EffectSpec::CountedObjects {
-                amount: crate::ability_spec::ObjectCountAmount::Count(count),
-                consumer: crate::ability_spec::ObjectCountConsumer::Draw,
-            },
-        ] = compiled.abilities[0].spec.effects.as_slice()
-        else {
-            panic!("battlefield count");
-        };
-        let crate::ability_spec::ObjectCount::Battlefield { selection, .. } = count.as_ref() else {
-            panic!("battlefield count");
-        };
-        assert_eq!(selection.color, Some(PermanentSetColor::Constant(color)));
-        assert_eq!(selection.permanent_types, [PermanentType::Creature]);
+        assert!(compiled.abilities[0].display.is_some());
+        // The grammar can put either the color or the card type first.
+        let terms = [
+            vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+            vizier_rules::ObjectPredicate::Colors(color.runtime_bit()),
+            vizier_rules::ObjectPredicate::ControlledBy(0),
+        ];
+        assert!(
+            compiled.abilities[0].program.operations.iter().any(|op| {
+                matches!(op, vizier_rules::Operation::SelectMatching {
+                predicate: vizier_rules::ObjectPredicate::All(actual), ..
+            } if actual.len() == terms.len() && terms.iter().all(|term| actual.contains(term)))
+            }),
+            "{text}"
+        );
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
         let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
         crate::catalog_ability_shapes(&catalog).unwrap();

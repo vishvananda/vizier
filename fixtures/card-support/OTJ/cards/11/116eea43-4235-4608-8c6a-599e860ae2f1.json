@@ -5,8 +5,14 @@
   "collector_numbers": [
     "168"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.player_event.crime_by_activated_ability"
+  ],
+  "set_cases": [
+    "set.OTJ.hardbristle-bandit",
+    "set.OTJ.hardbristle-bandit-crime"
+  ]
 }

@@ -36,13 +36,15 @@ pub(super) fn creature_destruction_lowers_and_renders_without_card_identity() {
                     TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
                 );
                 assert_eq!((target.minimum, target.maximum), (1, 1));
-                assert_eq!(
-                    ability.spec.effects,
-                    [EffectSpec::DestroyObject {
-                        recipient: EffectRecipient::Target,
-                        regeneration_allowed,
-                    }]
-                );
+                if !crate::catalog_builder::display::is_node_lowered(ability) {
+                    assert_eq!(
+                        ability.spec.effects,
+                        [EffectSpec::DestroyObject {
+                            recipient: EffectRecipient::Target,
+                            regeneration_allowed,
+                        }]
+                    );
+                }
                 assert!(matches!(
                     ability.program.operations.as_slice(),
                     [

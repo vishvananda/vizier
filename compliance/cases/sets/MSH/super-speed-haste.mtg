@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.super-speed-haste";
+case = "A creature cast this turn can attack with Super Speed and deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Super Speed"];
+covers = ["702.10b", "302.6", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "88923ca1-a793-42f0-b9f8-ed9ff9c1185d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIC.the-destined-warrior-party";
+case = "With a Cleric, a Rogue, a Warrior and a Wizard the party is full and creatures of A get three power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "The Destined Warrior"];
+covers = ["603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "393a5d32-fc8e-422b-a957-59e545a54cb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $rog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

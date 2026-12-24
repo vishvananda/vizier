@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M3C.salvation-colossus-unearth";
+case = "Eight energy return Salvation Colossus from the graveyard with haste and it is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Salvation Colossus"];
+covers = ["702.84a", "122.1", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 9}; }
+  card oracle "8b5c6754-36bd-44ac-b0c0-5a3cd2d9f2c3" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

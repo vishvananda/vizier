@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.pillar-of-origins-wrong-type-partner";
+case = "The same mana source chosen for the matching type pays for the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Pillar of Origins"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $p;
+  A choose for $p choice 0 = Merfolk;
+  A cast $x;
+}

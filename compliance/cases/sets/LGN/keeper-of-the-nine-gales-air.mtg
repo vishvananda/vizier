@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LGN.keeper-of-the-nine-gales-air";
+case = "A creature with flying can block Keeper of the Nine Gales";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Keeper of the Nine Gales"];
+covers = ["702.9b", "509.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39c4357b-6093-486b-8131-041a3f89af75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+}

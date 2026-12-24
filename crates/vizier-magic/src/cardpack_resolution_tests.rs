@@ -64,8 +64,12 @@ fn live_mode_rejects_separate_number_staging_at_admission() {
     let ability = &mut catalog.abilities[usize::try_from(source.id.index()).unwrap()];
     ability.programs.resolution = Some(draw);
     ability.mode_choice = Some(Box::new(ModeChoiceDefinition {
+        chooser: vizier_content_magic::ModeChooser::default(),
+        branch: None,
+        unchosen: None,
         allow_repetition: false,
         commander_both: false,
+        maximum_condition: None,
         spree_costs: Vec::new(),
         awaken: None,
         cleave: None,

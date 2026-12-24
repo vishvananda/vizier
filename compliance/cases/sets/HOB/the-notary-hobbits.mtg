@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.the-notary-hobbits";
+case = "The entering card makes two nonlegendary copies and the copies do not copy again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "The Notary Hobbits"];
+covers = ["603.4", "707.2", "707.9", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "dc20b29b-856e-4d45-99cd-5e12cfc2324d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

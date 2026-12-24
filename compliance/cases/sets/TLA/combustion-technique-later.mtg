@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.TLA.combustion-technique-later";
+case = "Combustion Technique counts its own earlier copy, exiles a creature that its damage kills, and the exile effect ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Combustion Technique"];
+covers = ["608.2h", "614.1a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "522a04ff-cbfe-47b0-bd29-ef6fc27a6905" as $card { owner = A; zone = hand; }
+  card oracle "522a04ff-cbfe-47b0-bd29-ef6fc27a6905" as $second { owner = A; zone = hand; }
+  card oracle "d685799f-cc1a-40d6-9df6-d05b8b1f5b13" as $kill { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $volc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $l2 { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l3 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $second targeting $big;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $kill targeting $crab;
+}

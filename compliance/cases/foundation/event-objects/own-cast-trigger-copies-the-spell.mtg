@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.event_objects.own_cast_trigger_copies_the_spell";
+case = "Osgood makes a token copy of itself while it is still a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["603.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "292aafef-8945-4827-90b2-1dd9764e517b" as $osgood { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $osgood;
+}

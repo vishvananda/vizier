@@ -5,8 +5,19 @@
   "collector_numbers": [
     "251"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-qualified-mana.basic-land",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.MH2.power-depot",
+    "set.MH2.power-depot-blue",
+    "set.MH2.power-depot-colorless",
+    "set.MH2.power-depot-red",
+    "set.MH2.power-depot-shock",
+    "set.MH2.power-depot-tapped",
+    "set.MH2.power-depot-wall"
+  ]
 }

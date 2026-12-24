@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MID.liesa-forgotten-archangel-tokens";
+case = "Two tokens and a nontoken creature of Liesa's controller die together, and only the nontoken one triggers and returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Liesa, Forgotten Archangel"];
+covers = ["603.6c", "603.7b", "111.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "efcaadbe-24e3-4dfc-b08c-a910f003d427" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "041e2a01-3652-46c1-a9d1-d38ae7ee0551" as $rain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $rain hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

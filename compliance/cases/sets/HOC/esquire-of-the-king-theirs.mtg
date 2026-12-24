@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOC.esquire-of-the-king-theirs";
+case = "A legendary creature of the opponent does not make the ability cheaper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Esquire of the King"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3ccaa78e-f3e5-4de4-b53c-cecd73a73b9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

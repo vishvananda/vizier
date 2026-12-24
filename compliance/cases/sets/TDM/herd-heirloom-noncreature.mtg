@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.herd-heirloom-noncreature";
+case = "The mana of the Heirloom can not pay for an artifact that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Herd Heirloom"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78b6dd40-c182-4037-a4d3-9fd012b2c584" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A activate $card ability printed 1 producing red;
+  A cast $spell;
+}

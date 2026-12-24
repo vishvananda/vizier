@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTC.hour-of-promise";
+case = "Hour of Promise finds two Deserts tapped and with a third Desert already there creates two black Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Hour of Promise"];
+covers = ["701.23", "701.24", "608.2c", "111.4", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "51ff3e53-90bb-41bf-80e4-bb3fd51d574a" as $card { owner = A; zone = hand; }
+  card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $old { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $ipnu;
+    card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$desert, $ipnu];
+}

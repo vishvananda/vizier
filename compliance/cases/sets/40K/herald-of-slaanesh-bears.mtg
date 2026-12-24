@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.herald-of-slaanesh-bears";
+case = "A creature that is no Demon gets no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Herald of Slaanesh"];
+covers = ["302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ea912e4f-c734-4c7b-9e80-8961ca57cdd3" as $herald { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A attack [$new] at B;
+}

@@ -1,7 +1,7 @@
 //! Magic's vocabulary for the kernel's atomic creation batch planner.
 use super::{
-    CopyEntry, EngineFault, MagicEngine, MagicEventKind, ObjectReference, PlayerId, TokenDefId,
-    create_token,
+    CopyEntry, CounterBag, EngineFault, MagicEngine, MagicEventKind, ObjectReference, PlayerId,
+    TokenDefId, create_token,
 };
 pub(super) struct Hooks<'a> {
     pub engine: &'a MagicEngine,
@@ -9,6 +9,7 @@ pub(super) struct Hooks<'a> {
     pub controller: PlayerId,
     pub definition: TokenDefId,
     pub(super) entry: Option<&'a CopyEntry>,
+    pub(super) own_counters: &'a CounterBag,
 }
 impl vizier_engine::creation_batch::CreationBatchHooks for Hooks<'_> {
     type Identity = vizier_core::ObjectId;
@@ -29,6 +30,7 @@ impl vizier_engine::creation_batch::CreationBatchHooks for Hooks<'_> {
             self.controller,
             self.definition,
             self.entry,
+            self.own_counters,
         ))
     }
     fn capacity_error(&self) -> EngineFault {

@@ -6,7 +6,14 @@
     "136"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.MH3.siege-smash",
+    "set.MH3.siege-smash-after",
+    "set.MH3.siege-smash-split"
+  ]
 }

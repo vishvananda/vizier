@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$other.zone = A.graveyard;
+$land.zone = battlefield;
+$land.power = 3;
+$land.toughness = 3;
+$land.card_types = ["Creature", "Land"];
+$land.tapped = true;
+B.life = 17;
+$top.zone = A.hand;
+$second.zone = A.library;

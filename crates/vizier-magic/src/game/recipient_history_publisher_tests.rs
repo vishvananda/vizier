@@ -39,13 +39,26 @@ fn initial() -> (MagicEngine, RecipientHistoryPublisher, ViewerProjection) {
     (engine, publisher, projection)
 }
 
-fn life(engine: &mut MagicEngine, driver: &mut Driver) {
-    let before = engine.player(PlayerId(1)).unwrap().life;
-    let event = MagicEventKind::LifeChanged {
+/// A public change that is no fact of the turn's history.
+fn mana(engine: &mut MagicEngine, driver: &mut Driver) {
+    let before = engine.player(PlayerId(1)).unwrap().mana.clone();
+    let mut after = before.clone();
+    after.push(crate::state::ManaUnit {
+        kind: crate::state::ManaKind::Blue,
+        amount: 1_i64.into(),
+        source: crate::state::ObjectReference::Live(vizier_core::ObjectId::from_parts(1, 1)),
+        produced_by: vizier_core::EventSeq(0),
+        restrictions: Vec::new(),
+        riders: Vec::new(),
+        snow: false,
+        cast_only: None,
+        expires: crate::state::ManaExpiry::Never,
+    });
+    let event = MagicEventKind::ManaChanged {
         game: engine.state.active_game_id(),
         player: PlayerId(1),
         before,
-        after: crate::state::GameInt::new(before.get() - 1),
+        after,
     };
     assert!(matches!(
         engine.commit(
@@ -62,7 +75,7 @@ fn life(engine: &mut MagicEngine, driver: &mut Driver) {
 fn source_retains_no_journal_and_empty_commits_do_not_count_as_evidence() {
     let (mut engine, mut publisher, mut projection) = initial();
     let initial_fold = publisher.fold.clone();
-    life(&mut engine, &mut Driver::new());
+    mana(&mut engine, &mut Driver::new());
     assert!(
         publisher
             .capture_to(&engine, &mut projection)
@@ -87,7 +100,7 @@ fn source_retains_no_journal_and_empty_commits_do_not_count_as_evidence() {
 fn gaps_rollbacks_bad_hashes_and_tail_bounds_leave_the_source_unchanged() {
     let (base, publisher, projection) = initial();
     let mut next = base.clone();
-    life(&mut next, &mut Driver::new());
+    mana(&mut next, &mut Driver::new());
     let mut gap = next.clone();
     gap.batches.clear();
     let mut hash = next.clone();

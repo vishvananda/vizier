@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MSH.elektra-daughter-of-the-hand";
+case = "Cast for its sneak cost, Elektra returns an unblocked attacker, enters tapped and attacking, and destroys a power three creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Elektra, Daughter of the Hand"];
+covers = ["702.190a", "508.4", "603.6a", "701.8a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b46647a1-0c91-451b-8c0b-be8fe02faee2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ninja { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9daff24-1af8-4133-bff1-e0e4d1042db4" as $horde { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ninja] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $ninja; };
+  A choose for $card choice 0 = $mass;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

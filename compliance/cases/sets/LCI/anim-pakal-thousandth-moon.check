@@ -1,0 +1,13 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.power = 3;
+$created_token_1.subtypes = ["Gnome"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.colors = [];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.tapped = true;
+$created_token_2.tapped = true;
+battlefield.objects = [$card, $bear, $gnome, $created_token_1, $created_token_2];
+B.life = 14;
+stack.objects = [];

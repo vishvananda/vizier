@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DIS.govern-the-guildless-colors";
+case = "Forecast can give a creature two colors that replace its old color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Govern the Guildless"];
+covers = ["702.57a", "105.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a9a0605d-295a-47e6-9f49-3c82a7ef1e7b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = false;
+}

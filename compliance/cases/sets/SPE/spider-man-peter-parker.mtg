@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SPE.spider-man-peter-parker";
+case = "Gaining life puts one counter on the chosen creature and makes it indestructible, and Spider-Man flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "Spider-Man, Peter Parker"];
+covers = ["603.2", "122.1", "702.12b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5be3243a-6840-4601-96c8-ffb756041d49" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $gain { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $gain;
+  A choose for $card choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 3; };
+}

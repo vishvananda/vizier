@@ -8,8 +8,16 @@ tags = ["set:BRO", "Giant Cindermaw", "trample", "life-gain"];
 covers = ["101.2", "119.3", "611.3b", "702.19a"];
 
 state {
-  mana A = { white: 2 };
-  mana B = { colorless: 1, black: 2, white: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
   card "Giant Cindermaw" as $cindermaw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Valiant Guard" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
 }

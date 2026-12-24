@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.statics.selector_power_restriction_pumped_attacker";
+case = "Reverence reads power after the power layer, so a pumped creature can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "statics", "persistence:statics-selector-power-restriction-pumped-attacker"];
+covers = ["508.1c", "611.3a", "613.1g", "613.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "60963292-2dee-4b1c-9c1c-c35cf8ea3496" as $reverence { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $growth targeting $bears;
+  A attack [$bears, $courser] at B hold;
+  checkpoint;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

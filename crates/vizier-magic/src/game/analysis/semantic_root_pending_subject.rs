@@ -41,6 +41,15 @@ pub(super) fn restore_subject(
             .commander_cast_sources()
             .any(|card| card.handle == handle)
     };
+    // A returning card waits face up in its exile zone.
+    let exiled = |handle| {
+        graph.zones.iter().any(|zone| {
+            graph.locations.regions.iter().any(|region| {
+                region.handle == zone.location.region
+                    && region.configuration.kind == crate::state::ZoneKind::Exile
+            }) && zone.cards.iter().any(|card| card.handle == handle)
+        })
+    };
     let (handle, bound) = match subject {
         SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
@@ -48,6 +57,7 @@ pub(super) fn restore_subject(
         | SemanticPendingSubject::CombatDeclaration => {
             return Err(Error::InvalidObservation);
         }
+        SemanticPendingSubject::ReturnEntry(handle) => (handle, exiled(handle)),
         SemanticPendingSubject::Cast(handle) => (
             handle,
             bound_commander_cast(handle)
@@ -181,6 +191,7 @@ pub(super) fn restore_subject(
         SemanticPendingSubject::CastBack(_) => InFlightSubject::CastBack(object),
         SemanticPendingSubject::ResolutionSpell(_) => InFlightSubject::ResolutionSpell(object),
         SemanticPendingSubject::ResolutionAbility(_) => InFlightSubject::ResolutionAbility(object),
+        SemanticPendingSubject::ReturnEntry(_) => InFlightSubject::ReturnEntry(object),
         SemanticPendingSubject::ActivatedAbility {
             ability_ordinal, ..
         } => InFlightSubject::ActivatedAbility(AbilityActivation {
@@ -188,6 +199,40 @@ pub(super) fn restore_subject(
             ability_ordinal,
         }),
     })
+}
+
+/// The cursor subject of an entry question. The resolver of a spell waits as
+/// a resolution ability, except in the procedures that ask as the spell.
+pub(super) fn entry_question_subject(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+) -> InFlightSubject {
+    match subject {
+        InFlightSubject::ResolutionSpell(object) | InFlightSubject::ResolutionAbility(object) => {
+            if crate::game::linked_exile::entry::returns(engine, object) {
+                InFlightSubject::ReturnEntry(object)
+            } else if crate::game::tribute::applicable(engine, object)
+                || crate::game::each_player_put_permanent::is_spell(engine, object)
+            {
+                InFlightSubject::ResolutionSpell(object)
+            } else {
+                InFlightSubject::ResolutionAbility(object)
+            }
+        }
+        InFlightSubject::Cast(_)
+        | InFlightSubject::CastBack(_)
+        | InFlightSubject::ActivatedAbility(_)
+        | InFlightSubject::SpecialAction(_)
+        | InFlightSubject::PlayLand(_)
+        | InFlightSubject::TurnUntap(_)
+        | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::TurnBoundary
+        | InFlightSubject::CombatDamage
+        | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
+        | InFlightSubject::OpeningHand => subject,
+    }
 }
 
 pub(super) fn restore_cast_form(
@@ -223,6 +268,7 @@ pub(super) fn restore_cast_form(
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => {}
     }
@@ -236,7 +282,7 @@ pub(super) fn restore_cast_form(
             .in_flight
             .as_ref()
             .ok_or(SimulationError::InvalidObservation)?;
-        if draw_cast::normal_play(engine)
+        if draw_cast::chooses_face(engine)
             && (prior.meta.player != cursor.meta.player
                 || draw_cast::cast_context(engine, cursor.subject.object(), request.player)
                     .is_none())

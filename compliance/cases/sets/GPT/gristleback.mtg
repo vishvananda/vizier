@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GPT.gristleback";
+case = "Gristleback gains life equal to its power, which bloodthirst raises only after an opponent was dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Gristleback"];
+covers = ["702.54a", "602.2b", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "36f4d359-f46c-4da4-a8c2-1fe1799ac3f7" as $early { owner = A; zone = hand; }
+  card oracle "36f4d359-f46c-4da4-a8c2-1fe1799ac3f7" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $early;
+  A activate $early ability printed 2;
+  A cast $shock targeting B;
+  A cast $card;
+  A activate $card ability printed 2;
+}

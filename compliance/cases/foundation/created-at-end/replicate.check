@@ -1,0 +1,12 @@
+legal;
+$spell.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.subtypes = ["Weird"];
+$created_token_2.zone = battlefield;
+$created_token_2.power = 3;
+$created_token_2.toughness = 3;
+$created_token_2.subtypes = ["Weird"];
+battlefield.objects = [$created_token_1, $created_token_2];
+stack.objects = [];

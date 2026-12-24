@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.starfighter-pilot";
+case = "Starfighter Pilot surveils when it becomes tapped by attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Starfighter Pilot"];
+covers = ["508.1f", "603.2e", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd6afb5e-d99a-44a7-9af4-9f064da95d63" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [$top];
+}

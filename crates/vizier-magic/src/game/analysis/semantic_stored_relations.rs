@@ -38,7 +38,7 @@ pub(super) fn export(
     if relations.len() > 1024 {
         return Err(SimulationError::WorkBudget);
     }
-    let mut mapped = relations
+    let mut endpoints = relations
         .iter()
         .map(|relation| {
             let mut endpoint = |value: &RelationEndpoint| match value {
@@ -51,7 +51,21 @@ pub(super) fn export(
                 | RelationEndpoint::Region(_)
                 | RelationEndpoint::Effect(_) => Err(SimulationError::IncompleteKnowledge),
             };
-            let (from, to) = (endpoint(&relation.from)?, endpoint(&relation.to)?);
+            Ok((endpoint(&relation.from)?, endpoint(&relation.to)?, relation))
+        })
+        .collect::<Result<Vec<_>, SimulationError>>()?;
+    // The history numbers a time when it first sees it. A rebuilt game stores
+    // its relations in another order, so read their times in endpoint order.
+    endpoints.sort_by_key(|(from, to, relation)| {
+        (
+            super::super::semantic_relations::kind_order(relation.kind),
+            *from,
+            *to,
+        )
+    });
+    endpoints
+        .into_iter()
+        .map(|(from, to, relation)| {
             let source = closure.cost_source(&relation.source)?;
             let created_at = history.timestamp(relation.created_at)?;
             let duration = super::super::semantic_designations::duration(
@@ -69,13 +83,5 @@ pub(super) fn export(
                 duration,
             })
         })
-        .collect::<Result<Vec<_>, _>>()?;
-    mapped.sort_by_key(|relation| {
-        (
-            super::super::semantic_relations::kind_order(relation.kind),
-            relation.from,
-            relation.to,
-        )
-    });
-    Ok(mapped)
+        .collect()
 }

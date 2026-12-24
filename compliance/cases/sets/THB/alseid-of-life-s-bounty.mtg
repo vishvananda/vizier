@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.THB.alseid-of-life-s-bounty";
+case = "Protection from red from the sacrificed Alseid prevents the damage of a red blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Alseid of Life's Bounty"];
+covers = ["702.16e", "602.2b", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d371031e-78be-4964-b521-b1eaa22a5480" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $mine];
+  A activate $card ability printed 2 targeting $mine hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 4;
+  A pass priority;
+  B pass priority;
+}

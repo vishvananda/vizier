@@ -1,0 +1,27 @@
+compliance = 3;
+id = "node.resolution.source_counter_source_gone";
+case = "A departed source cannot pay its counter cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["counter", "trigger", "boundary:recipient-root-order"];
+covers = ["113.7a", "118.12", "603.2"];
+definitions {
+  card @source { name = "Generic Source Counter Payment"; types = [enchantment]; mana_cost = [generic 0]; oracle_text = "Whenever you cast a spell, you may remove a charge counter from this enchantment. If you do, draw a card."; }
+  card @remove { name = "Generic Remove Enchantment"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Destroy target enchantment."; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; counters = {"charge": 2}; }
+  card "Memnite" as $spell { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+  card @remove as $remove { owner = B; zone = hand; }
+}
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $remove targeting $source hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+}

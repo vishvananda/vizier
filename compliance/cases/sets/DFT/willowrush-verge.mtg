@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.willowrush-verge";
+case = "With one of the two named land types the Verge makes green mana, and another copy makes blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Willowrush Verge"];
+covers = ["605.1a", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c52eaa87-9251-4a47-83fd-04e582ade612" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c52eaa87-9251-4a47-83fd-04e582ade612" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $s1 { owner = A; zone = hand; }
+  card oracle "998484cc-fefc-4da5-9987-5d6e89599c34" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1;
+  A cast $s2;
+}

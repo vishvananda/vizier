@@ -78,6 +78,7 @@ pub(in crate::game) fn player(engine: &MagicEngine, subject: InFlightSubject) ->
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)
         | EvaluationRequest::SimultaneousSacrifice(_)
+        | EvaluationRequest::PlayersObjectSelection(_)
         | EvaluationRequest::PhaseOutSubset(_)
         | EvaluationRequest::MiracleReveal { .. }
         | EvaluationRequest::SourceChoice(_)
@@ -85,8 +86,8 @@ pub(in crate::game) fn player(engine: &MagicEngine, subject: InFlightSubject) ->
         | EvaluationRequest::CoordinatedLandSelection(_)
         | EvaluationRequest::LibraryTopChoice(_)
         | EvaluationRequest::Scry(_)
-        | EvaluationRequest::LearnLesson(_)
-        | EvaluationRequest::Waterbend(_)
+        | EvaluationRequest::OutsideCard(_)
+        | EvaluationRequest::ManaPayment(_)
         | EvaluationRequest::CounterPayment(_)
         | EvaluationRequest::PerformBlight(_)
         | EvaluationRequest::EntryDevour(_)

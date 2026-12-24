@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.GRN.rampaging-monument";
+case = "Monument enters with three counters, gets one more only for a multicolored spell, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Rampaging Monument"];
+covers = ["614.1c", "603.2", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "3984478b-debb-4a65-ab5b-4bc134e03d82" as $card { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $elf { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l3; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $l4; }
+}
+
+actions {
+  A cast $card;
+  A cast $wolf;
+  A cast $elf;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 1, B: 3];
+}

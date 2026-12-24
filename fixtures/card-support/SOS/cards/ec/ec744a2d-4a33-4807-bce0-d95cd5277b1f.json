@@ -6,8 +6,16 @@
     "23",
     "312"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SOS.joined-researchers",
+    "set.SOS.joined-researchers-cast",
+    "set.SOS.joined-researchers-equal",
+    "set.SOS.joined-researchers-own-turn"
+  ]
 }

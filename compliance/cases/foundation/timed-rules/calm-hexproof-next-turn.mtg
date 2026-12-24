@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.timed_rules.calm_hexproof_next_turn";
+case = "Hexproof until the next turn still protects during the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-calm-hexproof-next-turn"];
+covers = ["702.11c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  card oracle "489a60f1-83f8-465b-918f-7d63d4f76d14" as $calm { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $calm;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B cast $shock targeting A;
+}

@@ -1,0 +1,729 @@
+//! An offer to cast or play cards while an ability resolves (rules 118.9, 305
+//! and 608.2g).
+//!
+//! The offer has parts that are lowered one by one: the offered cards, the
+//! player, the number of plays, whether a land can be played, the cost, the
+//! destination of the spell and the conditions on the spell. The engine asks
+//! once for each play, and declining is the "may" of the text. The frame admits
+//! the offer only where the program can resume.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{PermanentType, RegionCardType};
+use vizier_rules::{
+    ActionKind, Capability, EntryTerm, GrantMana, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
+    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferTerms, Operation, QueryKind,
+    Register, SelectorKind, ValueType,
+};
+
+use super::bindings::{Extent, Scope};
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::flow::Payment;
+use super::objects::Objects;
+use super::{body, filter, move_results, paid, play_grant, play_terms, players, zone_groups};
+
+/// "You may cast ...": the offer asks, so the instruction needs no separate
+/// question.
+pub(super) fn lower_optional(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    decider: &ir::PlayerRef,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    let (operation, caster) = sole_offer(body)?;
+    players::same_player(decider, caster)
+        .then(|| lowering.field("body", |lowering| lower(lowering, scope, operation, true)))
+}
+
+/// "You may cast it. If you don't, ...": a play is possible or not, and the
+/// offer asks only when one is. The branch reads whether a card left the offer.
+pub(super) fn lower_payment(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pair: &Payment<'_>,
+) -> Option<Lowered<()>> {
+    let [ir::CostPart::PlayerAction { player, body }] = pair.cost.parts.as_slice() else {
+        return None;
+    };
+    let (operation, caster) = sole_offer(body)?;
+    if !pair.optional
+        || !players::same_player(pair.player, player)
+        || !players::same_player(player, caster)
+    {
+        return None;
+    }
+    Some(tested(lowering, scope, pair, operation))
+}
+
+/// "You may cast a spell from each opponent's graveyard": one offer of the
+/// cards of all those graveyards, with at most one play of the cards of each
+/// owner. The player sets the order with each play (rule 608.2g). `None` is
+/// another loop.
+pub(super) fn lower_per_owner(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    let ir::Instruction::ForEachPlayerInChosenOrder {
+        players: domain @ ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+        binding,
+        chooser: ir::PlayerRef::AbilityController,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::PlayCards {
+                    actor,
+                    action,
+                    cards,
+                    count: count @ ir::Count::UpTo(ir::Expr::Constant(1)),
+                    terms,
+                    group,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Zone {
+        scope:
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::Bound(owner)),
+            },
+        kind,
+        filter,
+    } = cards
+    else {
+        return None;
+    };
+    (owner.0 == binding.0).then(|| {
+        let joint = ir::Operation::PlayCards {
+            actor: actor.clone(),
+            action: action.clone(),
+            cards: ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Players {
+                    zone: ir::EventZone::Graveyard,
+                    players: domain.clone(),
+                },
+                kind: kind.clone(),
+                filter: filter.clone(),
+            },
+            count: count.clone(),
+            terms: terms.clone(),
+            group: group.clone(),
+        };
+        let mut offer = lowering.field("body", |lowering| read(lowering, scope, &joint, true))?;
+        offer.plays = MAXIMUM_OFFERED_PLAYS;
+        offer.terms.one_per_owner = true;
+        emit(scope, &offer, offer.cards);
+        Ok(())
+    })
+}
+
+/// The one instruction of a program that offers cards to one player.
+fn sole_offer(program: &ir::Program) -> Option<(&ir::Operation, &ir::PlayerRef)> {
+    let [ir::Instruction::Effect { operation, .. }] = program.instructions.as_slice() else {
+        return None;
+    };
+    let ir::Operation::PlayCards {
+        actor: ir::PlayerSet::One(caster),
+        ..
+    } = operation
+    else {
+        return None;
+    };
+    Some((operation, caster))
+}
+
+/// `optional` says that "you may" holds the node.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    optional: bool,
+) -> Lowered<()> {
+    let offer = read(lowering, scope, operation, optional)?;
+    emit(scope, &offer, offer.cards);
+    Ok(())
+}
+
+/// An offer and the two programs that test whether it was taken.
+///
+/// Work: each program is lowered once.
+fn tested(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pair: &Payment<'_>,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let (performed, unperformed) = if pair.negated {
+        (pair.otherwise, pair.then)
+    } else {
+        (pair.then, pair.otherwise)
+    };
+    if paid::named_by(performed, pair.receipt) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Binding("spell that an offer cast"),
+        ));
+    }
+    let offer = read(lowering, scope, operation, true)?;
+    // A play takes a card out of the offer. A copy that is cast leaves its
+    // card where it was, so the test counts the copies on the stack instead
+    // (rule 707.12).
+    let taken = if offer.terms.copies > 0 {
+        let before = stack_copies(scope, offer.cards);
+        emit(scope, &offer, offer.cards);
+        let after = stack_copies(scope, offer.cards);
+        fewer(scope, before, after)
+    } else {
+        let before = present(scope, offer.cards);
+        emit(scope, &offer, before);
+        let after = present(scope, before);
+        let had = size_of(scope, before);
+        let left = size_of(scope, after);
+        fewer(scope, left, had)
+    };
+    let then_operations = branch(lowering, scope, "then", performed)?;
+    let else_operations = branch(lowering, scope, "otherwise", unperformed)?;
+    if !then_operations.is_empty() || !else_operations.is_empty() {
+        scope.emitter.push(Operation::If {
+            condition: taken,
+            then_operations,
+            else_operations,
+        });
+    }
+    Ok(())
+}
+
+fn branch(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    name: &'static str,
+    program: &ir::Program,
+) -> Lowered<Vec<Operation>> {
+    if program.instructions.is_empty() {
+        return Ok(Vec::new());
+    }
+    let extent = std::mem::replace(&mut scope.extent, Extent::Branch);
+    scope.emitter.open_block();
+    let lowered = lowering.field(name, |lowering| {
+        body::lower_program(lowering, scope, program)
+    });
+    let operations = scope.emitter.close_block();
+    scope.extent = extent;
+    lowered?;
+    scope.branch_decision |= !operations
+        .iter()
+        .all(vizier_rules::choice_prefix::completes);
+    Ok(operations)
+}
+
+/// The members of a set that are still the objects it named (rule 400.7).
+fn present(scope: &mut Scope, objects: Register) -> Register {
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out,
+        selector: SelectorKind::PresentObjects,
+        inputs: vec![objects],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    out
+}
+
+fn size_of(scope: &mut Scope, objects: Register) -> Register {
+    let size = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![objects],
+    });
+    size
+}
+
+fn fewer(scope: &mut Scope, left: Register, right: Register) -> Register {
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        comparison: IntegerComparison::LessThan,
+        left,
+        right,
+    });
+    out
+}
+
+/// The spells on the stack that copy a member of the set.
+fn stack_copies(scope: &mut Scope, cards: Register) -> Register {
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::StackCopiesOfCards,
+        inputs: vec![cards],
+    });
+    out
+}
+
+/// The lowered parts of one offer.
+struct Offer {
+    player: Register,
+    cards: Register,
+    terms: OfferTerms,
+    plays: u16,
+    spell: SpellCondition,
+}
+
+fn emit(scope: &mut Scope, offer: &Offer, cards: Register) {
+    let terms = scope.emitter.constant(offer.terms.code());
+    let plays = scope.emitter.constant(i64::from(offer.plays));
+    let card_types = scope
+        .emitter
+        .constant(i64::from(offer.spell.card_types.unwrap_or(0)));
+    let maximum = offer.spell.maximum.map(|bound| match bound {
+        Bound::Printed(value) => scope.emitter.constant(value),
+        Bound::Computed(register) => register,
+        Bound::Below(register) => {
+            let one = scope.emitter.constant(1);
+            let out = scope.emitter.register(ValueType::Int);
+            scope.emitter.push(Operation::CheckedSubtract {
+                out,
+                left: register,
+                right: one,
+            });
+            out
+        }
+    });
+    let mut operands = vec![offer.player, cards, terms, plays, card_types];
+    operands.extend(maximum);
+    super::operation::apply(scope, ActionKind::OfferPlays, operands, 1);
+}
+
+fn read(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    optional: bool,
+) -> Lowered<Offer> {
+    let ir::Operation::PlayCards {
+        actor,
+        action,
+        cards,
+        count,
+        terms,
+        group,
+    } = operation
+    else {
+        return Err(lowering.refuse("Operation", operation, NodeCapability::Lowering));
+    };
+    let copies = scope
+        .offered_copies
+        .clone()
+        .filter(|copies| super::offered_copies::names(cards, copies.result));
+    let ir::PlayerSet::One(caster) = actor else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            actor,
+            NodeCapability::Engine("casts by several players during a resolution"),
+        ));
+    };
+    if copies
+        .as_ref()
+        .is_some_and(|copies| !players::same_player(caster, &copies.maker))
+    {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            actor,
+            NodeCapability::Engine("cast of copies that another player made"),
+        ));
+    }
+    let lands = match action {
+        ir::CardPlayAction::CastSpell => false,
+        ir::CardPlayAction::Either => true,
+        ir::CardPlayAction::PlayLand => {
+            return Err(lowering.refuse(
+                "CardPlayAction",
+                action,
+                NodeCapability::Engine("play of a land only during a resolution"),
+            ));
+        }
+    };
+    let plays = plays(lowering, count, optional)?;
+    if group.is_some() {
+        return Err(lowering.refuse(
+            "Operand",
+            group,
+            NodeCapability::Engine("offer of a card group with its own limit"),
+        ));
+    }
+    let mut offered_terms = offer_terms(lowering, terms)?;
+    let player = lowering.field("actor", |lowering| {
+        players::lower_player(lowering, scope, caster)
+    })?;
+    let mut conditions = Vec::new();
+    let cards = lowering.field("cards", |lowering| {
+        offered_cards(lowering, scope, caster, cards, &mut conditions)
+    })?;
+    let mut spell = SpellCondition::default();
+    for condition in conditions {
+        let lowered = lowering.field("cards", |lowering| {
+            let reads = filter::Reads {
+                computed: true,
+                ..filter::Reads::default()
+            };
+            filter::lower_reading(lowering, scope, reads, condition)
+        })?;
+        if spell
+            .add(lowered.predicate.as_ref(), &lowered.inputs)
+            .is_none()
+        {
+            return Err(lowering.refuse(
+                "ObjectFilter",
+                condition,
+                NodeCapability::Engine("condition on a spell cast during a resolution"),
+            ));
+        }
+    }
+    offered_terms.lands = lands && !spell.excludes_lands;
+    offered_terms.copies = copies.as_ref().map_or(0, |copies| copies.times);
+    // The offer tests the conditions on the face of a spell only.
+    if offered_terms.lands && (spell.card_types.is_some() || spell.maximum.is_some()) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("condition on a land played during a resolution"),
+        ));
+    }
+    Ok(Offer {
+        player,
+        cards,
+        terms: offered_terms,
+        plays,
+        spell,
+    })
+}
+
+/// The offer can always be declined, so a cast that the player must make has no
+/// reading. A count that the game computes has none yet.
+fn plays(lowering: &mut Lowering, count: &ir::Count, optional: bool) -> Lowered<u16> {
+    let plays = match count {
+        ir::Count::AnyNumber => Some(MAXIMUM_OFFERED_PLAYS),
+        ir::Count::UpTo(ir::Expr::Constant(value)) => u16::try_from(*value)
+            .ok()
+            .filter(|value| (1..=MAXIMUM_OFFERED_PLAYS).contains(value)),
+        ir::Count::Exactly(ir::Expr::Constant(1)) if optional => Some(1),
+        ir::Count::Exactly(_) | ir::Count::AsManyAsCan(_) => {
+            return Err(lowering.refuse(
+                "Count",
+                count,
+                NodeCapability::Engine("mandatory cast during a resolution"),
+            ));
+        }
+        ir::Count::PerPlayer { .. } => {
+            return Err(lowering.refuse(
+                "Count",
+                count,
+                NodeCapability::Engine("casts for each player during a resolution"),
+            ));
+        }
+        ir::Count::UpTo(_) | ir::Count::All | ir::Count::AtLeast(_) | ir::Count::Between { .. } => {
+            None
+        }
+    };
+    plays.ok_or_else(|| {
+        lowering.refuse(
+            "Count",
+            count,
+            NodeCapability::Engine("computed number of casts during a resolution"),
+        )
+    })
+}
+
+/// The cost and the destination of a spell that the offer casts. Each other
+/// term has no operand.
+fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferTerms> {
+    let read = play_terms::read(Some(terms), None).and_then(|read| {
+        let gap = [
+            (read.limit.is_some(), play_terms::USE_LIMIT),
+            (read.during.is_some(), play_terms::TURNS),
+            (read.added.is_some(), play_terms::ADDED_COST),
+            (read.alternate.is_some(), play_terms::ALTERNATE),
+            (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
+            (read.cast_filter.is_some(), play_terms::SECOND_FILTER),
+            (read.terms.entry != EntryTerm::None, play_terms::ENTRY),
+            (read.terms.mana != GrantMana::Normal, play_terms::MANA),
+        ]
+        .into_iter()
+        .find_map(|(present, name)| present.then_some(name));
+        gap.map_or(Ok(read.terms), Err)
+    });
+    match read {
+        Ok(terms) => Ok(OfferTerms {
+            copies: 0,
+            lands: false,
+            one_per_owner: false,
+            terms,
+        }),
+        Err(name) => Err(lowering.refuse("PlayTerms", terms, NodeCapability::Engine(name))),
+    }
+}
+
+/// The cards that a copy instruction names.
+pub(super) fn copied_cards(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    caster: &ir::PlayerRef,
+    cards: &ir::ObjectSet,
+) -> Lowered<Register> {
+    let mut conditions = Vec::new();
+    let set = offered_cards(lowering, scope, caster, cards, &mut conditions)?;
+    if conditions
+        .iter()
+        .any(|condition| !matches!(condition, ir::ObjectFilter::Any))
+    {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            cards,
+            NodeCapability::Engine("copies of the cards of a zone that satisfy a condition"),
+        ));
+    }
+    Ok(set)
+}
+
+/// The set of the offered cards. A condition on the cards of a zone or of a
+/// narrowed set reads the face that is cast (rule 601.3e), so it is returned
+/// and not applied to the set.
+///
+/// Work: one visit of each narrowing.
+fn offered_cards<'a>(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    caster: &ir::PlayerRef,
+    cards: &'a ir::ObjectSet,
+    conditions: &mut Vec<&'a ir::ObjectFilter>,
+) -> Lowered<Register> {
+    if let ir::ObjectSet::Matching { objects, filter } = cards {
+        conditions.push(filter);
+        return offered_cards(lowering, scope, caster, objects, conditions);
+    }
+    if let Some(copies) = scope.offered_copies.as_ref()
+        && super::offered_copies::names(cards, copies.result)
+    {
+        return Ok(copies.cards);
+    }
+    // "Those cards" of an exile are read where they arrived: the engine leaves
+    // out a card that a play can no longer take.
+    if !matches!(cards, ir::ObjectSet::One(_))
+        && let Some(result) = play_grant::moved_by(cards)
+        && move_results::arrival_source(cards)
+            .is_none_or(|(_, zone)| matches!(zone, None | Some(ir::EventZone::Exile)))
+        && let Some(arrived) = move_results::exiled_arrivals(scope, result)
+    {
+        return Ok(arrived);
+    }
+    let lowered = if let ir::ObjectSet::Zone {
+        scope: zone,
+        kind: ir::ObjectKind::Card,
+        filter: condition,
+    } = cards
+        // The record names its cards, so its filter selects from them.
+        && !super::exile_record::names(cards)
+    {
+        if let ir::ZoneScope::Players {
+            zone: ir::EventZone::Hand,
+            players: holder,
+        } = zone
+            && !matches!(holder, ir::PlayerSet::One(holder) if players::same_player(holder, caster))
+        {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                cards,
+                NodeCapability::Engine("cast from another player's hand"),
+            ));
+        }
+        conditions.push(condition);
+        let whole = ir::ObjectSet::Zone {
+            scope: zone.clone(),
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        };
+        zone_groups::lower_objects(lowering, scope, &whole)?
+    } else {
+        zone_groups::lower_objects(lowering, scope, cards)?
+    };
+    let object = match lowered {
+        Objects::Set(set, _) => return Ok(set),
+        Objects::One(object) if object.value_type == ValueType::Object => object,
+        // An announced card is read where it is as the ability resolves.
+        Objects::One(target) if target.value_type == ValueType::Target => {
+            super::game_action::target_object(scope, target)
+        }
+        Objects::One(_) => {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                cards,
+                NodeCapability::Binding("offered card"),
+            ));
+        }
+    };
+    let set = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::AsObjectSet {
+        out: set,
+        input: object,
+    });
+    Ok(set)
+}
+
+#[derive(Clone, Copy)]
+enum Bound {
+    Printed(i64),
+    Computed(Register),
+    /// Less than the value of the register.
+    Below(Register),
+}
+
+/// What the spell must be, in the operands of the action.
+#[derive(Default)]
+struct SpellCondition {
+    /// One of these card types; absent accepts every spell.
+    card_types: Option<u8>,
+    maximum: Option<Bound>,
+    /// The text names nonland cards, so no land is played.
+    excludes_lands: bool,
+}
+
+impl SpellCondition {
+    /// The action reads at most one set of card types and one greatest mana
+    /// value, which it tests on the face that is cast. Any other condition has
+    /// no operand. The predicate has a bounded number of members, each read
+    /// once.
+    fn add(&mut self, predicate: Option<&ObjectPredicate>, inputs: &[filter::Input]) -> Option<()> {
+        let members = match predicate {
+            None => &[][..],
+            Some(all @ ObjectPredicate::All(_)) => all.children(),
+            Some(member) => std::slice::from_ref(member),
+        };
+        for member in members {
+            self.add_member(member, inputs)?;
+        }
+        Some(())
+    }
+
+    fn add_member(&mut self, member: &ObjectPredicate, inputs: &[filter::Input]) -> Option<()> {
+        let register = |input: u16| match inputs.get(usize::from(input))? {
+            filter::Input::Register(register) => Some(*register),
+            filter::Input::Source
+            | filter::Input::Controller
+            | filter::Input::Subtype(_)
+            | filter::Input::ChosenX
+            | filter::Input::Counted(_)
+            | filter::Input::SourceSuccessor
+            | filter::Input::DefendingPlayer
+            | filter::Input::ActivePlayer
+            | filter::Input::EventObject(_)
+            | filter::Input::EventPlayer => None,
+        };
+        match member {
+            ObjectPredicate::CardTypes(types) if self.card_types.is_none() => {
+                self.card_types = Some(*types);
+            }
+            ObjectPredicate::Not(inner)
+                if matches!(
+                    inner.as_ref(),
+                    ObjectPredicate::CardTypes(types)
+                        if *types == RegionCardType::Permanent(PermanentType::Land).runtime_bit()
+                ) =>
+            {
+                self.excludes_lands = true;
+            }
+            ObjectPredicate::Compare {
+                number: ObjectNumber::ManaValue,
+                comparison,
+                value,
+            } if self.maximum.is_none() => {
+                let maximum = match comparison {
+                    IntegerComparison::LessThanOrEqual => *value,
+                    IntegerComparison::LessThan => value.checked_sub(1)?,
+                    IntegerComparison::Equal
+                    | IntegerComparison::NotEqual
+                    | IntegerComparison::GreaterThan
+                    | IntegerComparison::GreaterThanOrEqual => return None,
+                };
+                self.maximum = Some(Bound::Printed(maximum));
+            }
+            ObjectPredicate::CompareInput {
+                number: ObjectNumber::ManaValue,
+                comparison,
+                input,
+            } if self.maximum.is_none() => {
+                let value = register(*input)?;
+                self.maximum = Some(match comparison {
+                    IntegerComparison::LessThanOrEqual => Bound::Computed(value),
+                    IntegerComparison::LessThan => Bound::Below(value),
+                    IntegerComparison::Equal
+                    | IntegerComparison::NotEqual
+                    | IntegerComparison::GreaterThan
+                    | IntegerComparison::GreaterThanOrEqual => return None,
+                });
+            }
+            ObjectPredicate::All(_)
+            | ObjectPredicate::Any(_)
+            | ObjectPredicate::Not(_)
+            | ObjectPredicate::CardTypes(_)
+            | ObjectPredicate::Supertype(_)
+            | ObjectPredicate::Subtype(_)
+            | ObjectPredicate::Colors(_)
+            | ObjectPredicate::Colorless
+            | ObjectPredicate::Keyword(_)
+            | ObjectPredicate::ControlledBy(_)
+            | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::OwnedBy(_)
+            | ObjectPredicate::OwnedByOpponentOf(_)
+            | ObjectPredicate::SameObject(_)
+            | ObjectPredicate::Compare { .. }
+            | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::Modified
+            | ObjectPredicate::HasCounter
+            | ObjectPredicate::CounterCount { .. }
+            | ObjectPredicate::Token
+            | ObjectPredicate::Tapped
+            | ObjectPredicate::Attacking
+            | ObjectPredicate::Blocking
+            | ObjectPredicate::CardName(_)
+            | ObjectPredicate::State(_)
+            | ObjectPredicate::ChosenBySource { .. }
+            | ObjectPredicate::HasColorInput(_)
+            | ObjectPredicate::CardProperty(_)
+            | ObjectPredicate::HasCardNameInput(_)
+            | ObjectPredicate::AttachedTo(_)
+            | ObjectPredicate::KeywordFamily(_)
+            | ObjectPredicate::AttackingPlayer { .. }
+            | ObjectPredicate::InSet { .. }
+            | ObjectPredicate::AttachedToPlayer { .. }
+            | ObjectPredicate::HasAttached(_)
+            | ObjectPredicate::InBlockWith { .. }
+            | ObjectPredicate::PairedWith(_)
+            | ObjectPredicate::ManaSpentFrom { .. }
+            | ObjectPredicate::TargetsPermanent(_)
+            | ObjectPredicate::TargetsPlayer(_)
+            | ObjectPredicate::OnStack(_)
+            | ObjectPredicate::AbilityOf(_)
+            | ObjectPredicate::CastFrom { .. }
+            | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::DamagedPlayerThisTurn(_)
+            | ObjectPredicate::NonManaActivatedAbility
+            | ObjectPredicate::HasBasicLandType
+            | ObjectPredicate::BlockRelation { .. }
+            | ObjectPredicate::Shares { .. } => return None,
+        }
+        Some(())
+    }
+}

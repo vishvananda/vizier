@@ -115,6 +115,26 @@ impl RegionObjectKnowledge {
         }
     }
 
+    /// The members nearest the bottom, from the bottom (rule 401.1).
+    #[must_use]
+    pub fn bottom(self, requested: usize) -> Option<Vec<ObjectReference>> {
+        match self.0 {
+            Contents::Complete(objects) => Some(objects.into_iter().take(requested).collect()),
+            Contents::Partial {
+                count, positions, ..
+            } => {
+                let requested = requested.min(usize::try_from(count).ok()?);
+                let size = usize::try_from(count).ok()?;
+                (0..requested)
+                    .map(|height| {
+                        let depth = u32::try_from(size - 1 - height).ok()?;
+                        positions.get(&depth).cloned()
+                    })
+                    .collect()
+            }
+        }
+    }
+
     #[must_use]
     pub fn top(self, requested: usize) -> Option<Vec<ObjectReference>> {
         match self.0 {

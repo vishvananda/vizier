@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PLS.heroic-defiance";
+case = "Heroic Defiance pumps a green creature but not a blue one while blue and white are tied for most common";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Heroic Defiance"];
+covers = ["303.4a", "105.2", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f6209f18-9f40-44b4-9a8c-3445eda89928" as $card { owner = A; zone = hand; }
+  card oracle "f6209f18-9f40-44b4-9a8c-3445eda89928" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $second targeting $drake;
+}

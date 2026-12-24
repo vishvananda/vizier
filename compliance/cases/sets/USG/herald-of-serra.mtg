@@ -13,7 +13,10 @@ state {
   card "Herald of Serra" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Herald of Serra" as $source { owner = B; controller = B; zone = battlefield; }
   card "Aven Envoy" as $flyer { counters = {"+0/+1": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { white: 2, colorless: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

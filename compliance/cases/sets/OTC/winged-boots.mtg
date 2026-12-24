@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTC.winged-boots";
+case = "Ward lets a spell resolve when its controller pays four and counters a second one when no mana is left to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Winged Boots"];
+covers = ["702.21a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { red: 2, colorless: 4 };
+  card oracle "a178a789-1f5f-46ca-a90b-574bd236a671" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $x;
+  A pass priority;
+  B cast $s1 targeting $x hold;
+  B pass priority; A pass priority;
+  B payment auto;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $s2 targeting $x hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

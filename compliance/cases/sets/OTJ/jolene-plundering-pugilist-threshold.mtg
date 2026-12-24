@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.jolene-plundering-pugilist-threshold";
+case = "A power three attacker makes no Treasure, and two attackers of power four make exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Jolene, Plundering Pugilist"];
+covers = ["508.3a", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "fb8efd6e-b8f8-4da8-ac65-5b745c02d2bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d; }
+}
+
+actions {
+  A attack [$small] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $boar] at B;
+}

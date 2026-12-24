@@ -1,26 +1,8 @@
 //! Ferocious has no intrinsic keyword: the printed condition guards ordinary typed effects.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectCondition, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectCondition, EffectSpec};
 use vizier_rules::{
     Capability, IntegerComparison, Operation, Program, QueryKind, Register, ValueType,
 };
-
-pub(crate) fn observed_attack(
-    bound: i64,
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        crate::TriggerControllerScope::Any,
-        crate::SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::AttackersDeclared;
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    trigger.observation_condition =
-        Some(crate::TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(bound));
-    let ast = crate::ability_spec::trigger_ast(trigger, effects);
-    (ast, "trigger.ferocious_attack", "ferocious.attack")
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [

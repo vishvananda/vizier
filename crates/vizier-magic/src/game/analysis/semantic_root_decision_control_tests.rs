@@ -204,6 +204,7 @@ fn public_wait_admission_rejects_missing_foreign_and_conflicting_control() {
     );
     let mut multiple = checkpoint.graph().clone();
     multiple.pending_modes = Some(SemanticPendingModes {
+        offered: None,
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
@@ -347,6 +348,7 @@ fn a_wait_cannot_admit_private_choice_history_or_an_unannounced_subject() {
     let mut unannounced = checkpoint.graph().clone();
     let spell = unannounced.pending_entry_values.take().unwrap().spell;
     unannounced.pending_modes = Some(SemanticPendingModes {
+        offered: None,
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,

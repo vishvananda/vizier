@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTC.hour-of-promise-two";
+case = "With only two Deserts under its controller Hour of Promise creates no Zombie, although the opponent has Deserts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Hour of Promise"];
+covers = ["608.2c", "701.23", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "51ff3e53-90bb-41bf-80e4-bb3fd51d574a" as $card { owner = A; zone = hand; }
+  card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $old { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs_two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$desert, $forest];
+}

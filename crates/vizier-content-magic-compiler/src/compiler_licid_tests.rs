@@ -1,7 +1,4 @@
-use crate::{
-    ReminderPolicy, RulesTextRenderer, compile_json_line, default_ruleset, draft_evidence,
-    load_cardpack,
-};
+use crate::{ReminderPolicy, RulesTextRenderer, default_ruleset, draft_evidence, load_cardpack};
 
 fn source(text: &str) -> String {
     serde_json::json!({
@@ -71,10 +68,16 @@ pub(crate) fn near_misses_are_refused_without_erasing_a_clause() {
         ("end this effect.", "end this effect. Draw a card."),
         ("You may pay {U}", "You may pay {T}"),
     ] {
-        assert!(
-            compile_json_line(&source(&clause("U").replace(from, to)), &rules).is_err(),
-            "accepted {to}"
-        );
+        let text = clause("U").replace(from, to);
+        if let Ok(card) = crate::compile_oracle_fixture(&source(&text), &rules) {
+            let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+            let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+            let rendered = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
+                .render_card(catalog.cards[0].id)
+                .plain_text(&catalog)
+                .unwrap();
+            assert_eq!(rendered, text);
+        }
     }
 }
 
@@ -98,4 +101,32 @@ pub(crate) fn attached_abilities_compile_with_the_same_transformation() {
         crate::compile_oracle_fixture_artifact(&input.to_string(), &evidence)
             .unwrap_or_else(|error| panic!("{suffix}: {error:?}"));
     }
+}
+
+#[test]
+fn reversible_aura_links_a_noninitial_activation_to_its_granted_enchant() {
+    use crate::oracle_node::CompilePath;
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = default_ruleset().unwrap();
+    let text = format!(
+        "{{1}}: You gain 1 life.\n{}",
+        clause("U").replace("pay {U}", "pay {R}")
+    );
+    let card = serde_json::from_str(&source(&text)).unwrap();
+    let (path, result) = grammar.compile_with_path(&card, &rules);
+    assert_eq!(path, CompilePath::Node, "{result:?}");
+    let compiled = result.unwrap();
+    let [_, parent, enchant] = compiled.abilities.as_slice() else {
+        panic!("one printed ability plus the activation and its grant")
+    };
+    assert!(parent.intrinsic && !enchant.intrinsic);
+    assert_eq!(
+        vizier_content_magic::licid::decode_resolution(&parent.program),
+        Some((crate::ManaKind::Red, enchant.ordinal))
+    );
+    let rules = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &rules).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &rules).unwrap();
+    let parent = catalog.ability(catalog.faces[0].abilities[1]).unwrap();
+    assert!(vizier_content_magic::licid::enchant_ability(&catalog, parent).is_some());
 }

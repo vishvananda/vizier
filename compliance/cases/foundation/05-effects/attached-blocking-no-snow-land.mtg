@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.effects.attached-blocking-no-snow-land";
+case = "Snow Devil does not grant first strike without its controller’s snow land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Snow Devil", "aura", "attachment", "blocking", "combat", "flying", "first-strike", "snow"];
+covers = ["303.4", "303.4a", "509.1b", "510.4", "611.3b", "702.7", "702.9"];
+
+state {
+  mana A = { blue: 4, colorless: 4 };
+  card oracle "e743b4ec-65bf-4e8d-ad87-6746a2e6ba73" as $devil { owner = A; zone = hand; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $snow {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A cast $devil targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

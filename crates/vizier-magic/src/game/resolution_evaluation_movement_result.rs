@@ -3,11 +3,11 @@
 use std::collections::BTreeSet;
 use vizier_rules::{Operation, ProposalKind};
 
-use crate::game::evaluator::{ProgramEffect, sequence::block_at};
+use crate::game::evaluator::{CoreActionEffect, ProgramEffect, sequence::block_at};
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
     CommittedEvent, EvaluatedProposal, EvaluatedZoneMove, EvaluationValue, MagicEventKind,
-    ObjectReference, ProgramEvaluation, TargetRef, ZoneMoveReason, ZoneTransition,
+    ObjectReference, ProgramEvaluation, TargetRef, ZoneKind, ZoneMoveReason, ZoneTransition,
 };
 
 pub(super) fn plan(
@@ -20,11 +20,38 @@ pub(super) fn plan(
         destination,
         controller,
         enters_tapped,
+        entry_counters,
+        face_down,
     } = effect
     else {
         return Ok(false);
     };
     let query = engine.rules_query();
+    if let Some(viewer) = *face_down {
+        if *destination != query.location(ZoneKind::Exile, None) {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        *effect = ProgramEffect::CoreAction(CoreActionEffect::ExileSetFaceDown {
+            objects: std::mem::take(objects),
+            viewer,
+        });
+        return Ok(true);
+    }
+    // The countered entry plans the moves with their counters. Its
+    // controller, when it is not each owner, is the controller of the ability.
+    if let Some((counter, amount)) = *entry_counters {
+        if *destination != query.location(ZoneKind::Battlefield, None) {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        *effect = ProgramEffect::CoreAction(CoreActionEffect::ReturnWithCounters {
+            objects: std::mem::take(objects),
+            owners_control: controller.is_none(),
+            tapped: *enters_tapped,
+            counter,
+            amount,
+        });
+        return Ok(true);
+    }
     let moves = objects
         .iter()
         .filter_map(|reference| match reference {
@@ -95,6 +122,7 @@ pub(super) fn observe(
     if !matches!(result, Some(EvaluationValue::ObjectSet(objects)) if objects.is_empty()) {
         return Err(invalid);
     }
+    let graveyard = graveyard_departures(engine, program, events, origins.clone(), *out);
     let mut before = Vec::new();
     let mut after = Vec::new();
     for transition in committed_moves(events, origins) {
@@ -116,7 +144,41 @@ pub(super) fn observe(
         .state
         .captures
         .insert(capture.tag, EvaluationValue::ObjectSet(after));
+    if let Some((tag, objects)) = graveyard {
+        evaluation
+            .continuation
+            .state
+            .captures
+            .insert(tag, EvaluationValue::ObjectSet(objects));
+    }
     Ok(())
+}
+
+/// The capture of the objects that the instruction of `result` put into a
+/// graveyard, with its value, when the program declares it. One pass over the
+/// moves of the instruction.
+pub(super) fn graveyard_departures(
+    engine: &MagicEngine,
+    program: &vizier_rules::Program,
+    events: &[CommittedEvent],
+    origins: BTreeSet<vizier_core::ObjectId>,
+    result: vizier_rules::Register,
+) -> Option<(u16, Vec<ObjectReference>)> {
+    let capture = vizier_rules::graveyard_departures_capture(result)
+        .filter(|capture| program.captures.contains(capture))?;
+    let query = engine.rules_query();
+    let regions = &query.active_game().regions;
+    let objects = committed_moves(events, origins)
+        .filter(|transition| {
+            transition.successors.iter().any(|successor| {
+                regions
+                    .get(successor.to.location.region)
+                    .is_some_and(|region| region.kind == ZoneKind::Graveyard)
+            })
+        })
+        .map(|transition| ObjectReference::LastKnown(transition.last_known.id))
+        .collect();
+    Some((capture.tag, objects))
 }
 
 pub(super) fn committed_before(

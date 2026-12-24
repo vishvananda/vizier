@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cast_costs.condition_other_vampire_refused";
+case = "An opponent's Vampire does not count for Feast of Blood";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "persistence:cast-costs-condition-other-vampire-refused"];
+covers = ["601.3", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "fed05740-01b2-4c7a-8b97-55e64837c07f" as $feast { owner = A; zone = hand; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b753d7dd-4c6b-4472-a009-671572f927eb" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  checkpoint;
+  A cast $feast targeting $victim hold;
+}

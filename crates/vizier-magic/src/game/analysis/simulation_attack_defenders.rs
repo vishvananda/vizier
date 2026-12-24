@@ -33,6 +33,51 @@ pub(super) fn issued(
         .collect()
 }
 
+/// Whether the declaration keeps the attack limits that the offer states.
+/// The preview names view handles; the declaration names analysis handles.
+pub(super) fn within_limits(
+    context: &Context,
+    preview: &crate::VisibleActionPreview,
+    attackers: &[AnalysisHandle],
+    defender: vizier_core::PlayerId,
+    attacker_defenders: &[(AnalysisHandle, SimulationTarget)],
+) -> bool {
+    if !preview.limits.judges_attack() {
+        return true;
+    }
+    let shown = preview
+        .attacks
+        .iter()
+        .flat_map(|option| {
+            std::iter::once(option.attacker).chain(option.defender_choices.iter().filter_map(
+                |target| match target {
+                    VisibleDefender::Planeswalker(handle) => Some(*handle),
+                    VisibleDefender::Player(_) => None,
+                },
+            ))
+        })
+        .filter_map(|handle| Some((context.handle(handle).ok()?, handle)))
+        .collect::<BTreeMap<_, _>>();
+    let chosen = attacker_defenders
+        .iter()
+        .map(|(attacker, target)| (*attacker, target))
+        .collect::<BTreeMap<_, _>>();
+    let declared = attackers
+        .iter()
+        .map(|attacker| {
+            let target = match chosen.get(attacker) {
+                Some(SimulationTarget::Player(player)) => VisibleDefender::Player(*player),
+                Some(SimulationTarget::Card(handle)) => {
+                    VisibleDefender::Planeswalker(*shown.get(handle)?)
+                }
+                None => VisibleDefender::Player(defender),
+            };
+            Some((*shown.get(attacker)?, target))
+        })
+        .collect::<Option<Vec<_>>>();
+    declared.is_some_and(|declared| preview.admits_attack(&declared))
+}
+
 pub(super) fn append(
     attackers: &[AnalysisHandle],
     defender: vizier_core::PlayerId,

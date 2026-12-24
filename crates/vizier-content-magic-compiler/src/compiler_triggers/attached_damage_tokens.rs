@@ -1,73 +1,7 @@
 //! Token creation from damage to or by an enchanted creature.
-use crate::{
-    AbilityAst, EffectSpec, SourceTapCondition, TargetSpecPredicate, TriggerControllerScope,
-    TriggerEffect, TriggerEventKind, TriggerPlayer, TriggerSpec, TriggerSubject,
-};
-
-pub(crate) fn create(
-    combat_to_player: bool,
-    token: crate::TokenSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        trigger_ast(
-            TriggerControllerScope::Any,
-            combat_to_player.then_some(TargetSpecPredicate::Player),
-            if combat_to_player {
-                TriggerPlayer::AbilityController
-            } else {
-                TriggerPlayer::SubjectController
-            },
-            token,
-        ),
-        if combat_to_player {
-            "trigger.enchanted_creature_combat_damage_create_tokens"
-        } else {
-            "trigger.enchanted_creature_dealt_damage_create_tokens"
-        },
-        "trigger.attached_damage_tokens",
-    )
-}
-
-fn trigger_ast(
-    controller_scope: TriggerControllerScope,
-    object_filter: Option<TargetSpecPredicate>,
-    player: TriggerPlayer,
-    token: crate::TokenSpec,
-) -> AbilityAst {
-    let trigger = TriggerSpec {
-        observation_condition: None,
-        event: TriggerEventKind::Damage,
-        additional_events: Vec::new(),
-        step: None,
-        source_tap_condition: SourceTapCondition::Any,
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: None,
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter,
-        controller_scope,
-        exclude_source: false,
-        subject: if player == TriggerPlayer::SubjectController {
-            TriggerSubject::DamageRecipientAttachedObject
-        } else {
-            TriggerSubject::AttachedObjectCombatDamage
-        },
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    };
-    crate::ability_spec::trigger_ast(
-        trigger,
-        vec![EffectSpec::TriggerPlayerChange {
-            effect: TriggerEffect::CreateTokenEqualToCapturedDamage { player, token },
-        }],
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use crate::{TriggerEventKind, TriggerSubject};
 
     pub(crate) fn damage_token_aura_oracles_compile_and_render() {
         let cards = [
@@ -77,7 +11,6 @@ pub(crate) mod tests {
                 "{1}{G}",
                 "Enchant creature\nWhenever enchanted creature is dealt damage, its controller creates that many 1/1 green Squirrel creature tokens.",
                 TriggerSubject::DamageRecipientAttachedObject,
-                TriggerPlayer::SubjectController,
                 "Squirrel",
             ),
             (
@@ -86,12 +19,11 @@ pub(crate) mod tests {
                 "{4}{G}{W}",
                 "Enchant creature\nEnchanted creature has flying.\nWhenever enchanted creature deals combat damage to a player, create that many 1/1 green Saproling creature tokens.",
                 TriggerSubject::AttachedObjectCombatDamage,
-                TriggerPlayer::AbilityController,
                 "Saproling",
             ),
         ];
         let ruleset = crate::default_ruleset().expect("ruleset");
-        for (oracle_id, name, mana_cost, oracle_text, subject, recipient, subtype) in cards {
+        for (oracle_id, name, mana_cost, oracle_text, subject, subtype) in cards {
             let source = serde_json::json!({
                 "oracle_id": oracle_id,
                 "name": name,
@@ -113,12 +45,7 @@ pub(crate) mod tests {
                     })
                 })
                 .expect("attached damage trigger");
-            assert!(matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::CreateTokenEqualToCapturedDamage { player, token },
-                }] if *player == recipient && token.subtypes == [subtype]
-            ));
+            assert_eq!(ability.tokens[0].subtypes, [subtype]);
             let evidence = crate::draft_evidence(&[compiled]).expect("draft evidence");
             let artifact = crate::compile_oracle_fixture_artifact(&source, &evidence)
                 .unwrap_or_else(|error| panic!("{name} cardpack: {error:#?}"));

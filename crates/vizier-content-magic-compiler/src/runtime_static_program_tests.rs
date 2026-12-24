@@ -5,7 +5,10 @@ use vizier_rules::{
     Program, ProgramKind, Register, ValueType,
 };
 
-use super::*;
+use super::{
+    AbilityKind, AbilitySpec, AbilityZone, EffectRecipient, EffectSpec, GrantedKeyword,
+    StaticOperation, StaticProgramError, decode_static_operation,
+};
 
 #[test]
 fn decodes_only_the_canonical_static_program_shape() {
@@ -125,7 +128,7 @@ fn assert_ice_capability_cards_compile_and_render() {
     ];
     let compiled = cards
         .iter()
-        .map(|card| crate::compile_oracle_fixture(card, &ruleset).expect("ICE card"))
+        .map(|card| crate::compiler::compile_oracle_fixture(card, &ruleset).expect("ICE card"))
         .collect::<Vec<_>>();
 
     assert!(compiled.iter().all(|card| {
@@ -137,86 +140,43 @@ fn assert_ice_capability_cards_compile_and_render() {
     let soul = compiled[1]
         .abilities
         .iter()
-        .find(|ability| ability.mechanic_id == "continuous.pump_until_end_of_turn")
-        .expect("Soul Kiss pump ability");
+        .find(|ability| {
+            ability.spec.activation.as_ref().is_some_and(|activation| {
+                activation.tracking == crate::ActivationTracking::AtMostEachTurn(3)
+            })
+        })
+        .expect("Soul Kiss activation");
     assert_eq!(
         soul.spec.additional_costs,
         vec![crate::AdditionalCostSpec::PayLife(
             crate::NumberExpr::Constant(1)
         )]
     );
-    assert_eq!(
-        soul.spec
-            .activation
-            .as_ref()
-            .expect("Soul Kiss activation")
-            .tracking,
-        crate::ActivationTracking::AtMostEachTurn(3)
-    );
-
-    let wall = compiled[2]
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.mechanic_id == "continuous.pump_and_ignore_defender_until_end_of_turn"
-        })
-        .expect("Walking Wall activation");
-    assert_eq!(
-        wall.spec
-            .activation
-            .as_ref()
-            .expect("Wall activation")
-            .tracking,
-        crate::ActivationTracking::OnceEachTurn
-    );
-    assert!(matches!(
-        wall.spec.effects.as_slice(),
-        [
-            crate::EffectSpec::Pump {
-                power: crate::NumberExpr::Constant(3),
-                toughness: crate::NumberExpr::Constant(-1),
-                recipient: crate::EffectRecipient::Source,
-            },
-            crate::EffectSpec::CanAttackAsThoughNoDefenderUntilEndOfTurn { selector: None },
-        ]
-    ));
-    assert!(
+    let wall =
+        compiled[2]
+            .abilities
+            .iter()
+            .find_map(|ability| {
+                ability.spec.activation.as_ref().filter(|activation| {
+                    activation.tracking == crate::ActivationTracking::OnceEachTurn
+                })
+            })
+            .expect("Walking Wall activation");
+    assert_eq!(wall.tracking, crate::ActivationTracking::OnceEachTurn);
+    let hourglass =
         compiled[3]
             .abilities
             .iter()
-            .any(|ability| ability.mechanic_id == "continuous.source_counter_power_toughness")
-    );
-    let hourglass_ability = compiled[3]
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.spec.activation.as_ref().is_some_and(|activation| {
-                activation.authority == crate::ActivationAuthority::AnyPlayer
+            .find_map(|ability| {
+                ability.spec.activation.as_ref().filter(|activation| {
+                    activation.authority == crate::ActivationAuthority::AnyPlayer
+                })
             })
-        })
-        .expect("Infinite Hourglass activation");
-    let hourglass_activation = hourglass_ability
-        .spec
-        .activation
-        .as_ref()
-        .expect("Infinite Hourglass activation cost");
-    assert_eq!(hourglass_activation.source_counter_cost, None);
+            .expect("Infinite Hourglass activation");
     assert_eq!(
-        hourglass_activation.timing,
+        hourglass.timing,
         crate::ActivationTiming::during_step(crate::TriggerStep::Upkeep, false)
     );
-    assert_eq!(
-        hourglass_activation.authority,
-        crate::ActivationAuthority::AnyPlayer
-    );
-    assert!(matches!(
-        hourglass_ability.spec.effects.as_slice(),
-        [crate::EffectSpec::ChangeSourceCounters {
-            counter: crate::CounterKind::Time,
-            amount: crate::ResolutionNumberExpression::Constant(-1),
-            maximum: None,
-        }]
-    ));
     let source = cards.join("\n");
     let evidence = crate::draft_evidence(&compiled).expect("ICE evidence");
     let bytes = crate::OracleGrammarCompiler::shared()
@@ -397,6 +357,7 @@ fn unique_life_leader_controller_program_composes_existing_effect_creation() {
         additional_costs: Vec::new(),
         target_count_cost_increase: None,
         variable_mana_requirement: None,
+        variable_mana_life_gain_bound: None,
         variable_maximum: None,
         variable_definition: None,
         targets: Vec::new(),

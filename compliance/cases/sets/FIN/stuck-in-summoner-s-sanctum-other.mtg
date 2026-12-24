@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.stuck-in-summoner-s-sanctum-other";
+case = "The activated ability of the enchanted creature cannot be activated, and that of another creature can";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Stuck in Summoner's Sanctum"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "84d308ce-c3c5-4612-accc-6e6cc68a33be" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $host;
+  B activate $other ability printed 2;
+}

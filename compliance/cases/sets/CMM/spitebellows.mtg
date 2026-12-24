@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.spitebellows";
+case = "Spitebellows deals six damage when it is sacrificed by evoke and again when another copy returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Spitebellows"];
+covers = ["702.74a", "603.6c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fee18f57-4ae5-4df8-af3b-f82ed2157ac3" as $card { owner = A; zone = hand; }
+  card oracle "fee18f57-4ae5-4df8-af3b-f82ed2157ac3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2];
+  };
+  A choose for $card choice 0 = $c1;
+  A pass priority;
+  B pass priority;
+  A cast $un targeting $second;
+  A choose for $second choice 0 = $c2;
+  A pass priority;
+  B pass priority;
+}

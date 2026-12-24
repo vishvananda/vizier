@@ -1,9 +1,5 @@
 use super::*;
-use crate::game::test_support::structured_fixture_input;
 use crate::{ObjectGroupChoiceKind, PendingObjectGroupDecision};
-use vizier_content_magic_compiler::{
-    AbilityAst, CounterKind, EffectSpec, ResolutionNumberExpression,
-};
 
 const ORACLE: &str = "00000000-0000-4000-8000-000000000954";
 const SOURCE: &str = include_str!("../../../../fixtures/cards/object-payment-quantity.jsonl");
@@ -170,6 +166,7 @@ fn child_object_payments_query_and_resume_only_the_selected_game() {
 
 #[test]
 fn object_payment_zero_is_paid_and_can_run_a_fixed_reward() {
+    use vizier_rules::{Operation, ProposalKind, ValueType};
     crate::game::additional_cost::evidence::activation_tests::activation_validates_and_exiles_evidence_before_resolution_and_replays_payment();
     crate::game::additional_cost::evidence::activation_tests::characteristic_reward_modifies_the_activator_instead_of_its_exiled_evidence();
     crate::game::additional_cost::evidence::activation_tests::granted_static_ability_updates_other_objects_after_their_memo_was_warmed();
@@ -178,22 +175,38 @@ fn object_payment_zero_is_paid_and_can_run_a_fixed_reward() {
     crate::game::collect_evidence::tests::threshold_selection_checks_total_zone_duplicates_and_x_zero();
     crate::game::collect_evidence::tests::ward_payment_resume_rejects_underpayment_and_replays_a_valid_subset();
     crate::game::collect_evidence::tests::collecting_two_cards_triggers_once_for_the_collecting_player_and_replays();
-    let input = structured_fixture_input(SOURCE, |_, abilities| {
-        let AbilityAst::TriggeredEffects { effects, .. } = &mut abilities[1].ast else {
-            panic!("upkeep token payment");
-        };
-        let [
-            EffectSpec::ChangeSourceCounters {
-                counter, amount, ..
-            },
-        ] = effects.as_mut_slice()
-        else {
-            panic!("upkeep source counters");
-        };
-        assert_eq!(*counter, CounterKind::PlusOnePlusOne);
-        *amount = ResolutionNumberExpression::Constant(1);
-    });
-    let pack = CardPack::from_compiler_inputs(vec![input]).unwrap();
+    // A fixed reward distinguishes paying zero from declining. Keep the
+    // actual token payment and replace only the quantity in its program.
+    let original = crate::game::test_support::node_fixture_pack(SOURCE);
+    let definition = original.id_for_oracle(ORACLE).unwrap();
+    let ability = original
+        .abilities(definition)
+        .into_iter()
+        .find(|ability| ability.trigger.is_some())
+        .unwrap();
+    let id = ability.primary_program().unwrap();
+    let mut catalog = original.catalog().clone();
+    let program = &mut catalog.programs[usize::try_from(id.index()).unwrap()];
+    let amount = program.parameters.pop().unwrap();
+    assert_eq!(amount.value_type, ValueType::Int);
+    assert!(
+        program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ProposeEvent {
+        kind: ProposalKind::CounterChange, inputs
+    } if inputs.last() == Some(&amount)))
+    );
+    program.operations.insert(
+        0,
+        Operation::ConstInt {
+            out: amount,
+            value: 1,
+        },
+    );
+    original.ruleset().verify(program).unwrap();
+    let hash = catalog.canonical_hash();
+    let pack = CardPack::from_compiled_catalog(catalog, original.ruleset().clone(), hash).unwrap();
     for decline in [false, true] {
         let (mut engine, source, mut command, choice) =
             pending_with_pack(pack.clone(), false, |_, _, _| {});

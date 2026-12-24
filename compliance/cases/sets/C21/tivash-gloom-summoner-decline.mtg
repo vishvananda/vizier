@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C21.tivash-gloom-summoner-decline";
+case = "If the player does not pay the life, no Demon is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Tivash, Gloom Summoner"];
+covers = ["603.4", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "b5641fcf-135e-43e7-a547-344fac61e279" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

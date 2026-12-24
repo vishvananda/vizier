@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SOK.briarknit-kami";
+case = "A Spirit spell and an Arcane spell each put one +1/+1 counter on the target creature and another creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Briarknit Kami"];
+covers = ["603.2", "603.3d", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "913dcf97-0804-4b21-8daa-f2b481dc0f2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $w { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $bear;
+  A cast $w;
+  A choose for $card choice 0 = $mass;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $r;
+  A choose for $card choice 0 = $mass;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

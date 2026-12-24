@@ -66,8 +66,20 @@ pub(super) fn expanded<'a>(
     let mut result = None;
     for (position, id) in ids.iter().enumerate() {
         let ability = engine.pack.catalog().ability(*id)?;
-        let count = if needs_origin(engine, ability) {
+        let count = if needs_origin(engine, ability)
+            || crate::game::additional_cost::granted::names_grantor(&ability.additional_costs)
+        {
             origins(engine, source, *id)?.len()
+        } else if limited_grant(ability)
+            && !ids[..position].contains(id)
+            && !ids[position + 1..].contains(id)
+        {
+            engine
+                .rules_query()
+                .granted_ability_instances(source, *id)
+                .ok()?
+                .len()
+                .max(1)
         } else {
             1
         };
@@ -81,7 +93,7 @@ pub(super) fn expanded<'a>(
     Some(result.map_or(Cow::Borrowed(ids), Cow::Owned))
 }
 
-pub(super) fn origin(
+pub(in crate::game) fn origin(
     engine: &MagicEngine,
     activation: AbilityActivation,
     ability: &AbilityDefinition,
@@ -116,6 +128,46 @@ fn origins(engine: &MagicEngine, source: ObjectId, ability: AbilityDefId) -> Opt
         ability,
     )
     .ok()
+}
+
+fn limited_grant(ability: &AbilityDefinition) -> bool {
+    ability.activation.as_ref().is_some_and(|activation| {
+        activation.tracking == vizier_content_magic::ActivationTracking::OncePerObject
+    })
+}
+
+/// Each resolving spell grants a separate instance (113.2c, 602.5).
+/// The spell incarnation is already preserved on its continuous effect.
+/// Use the same public reference for the marker on the recipient, so a
+/// later grant cannot inherit a use from an earlier spell.
+pub(in crate::game) fn tracking(
+    engine: &MagicEngine,
+    activation: AbilityActivation,
+    ability: &AbilityDefinition,
+) -> Option<(ObjectReference, Option<crate::state::Duration>)> {
+    if limited_grant(ability) {
+        let query = engine.rules_query();
+        let grants = query
+            .granted_ability_instances(activation.source, ability.id)
+            .ok()?;
+        if !grants.is_empty() {
+            let effective = engine.effective_activated_abilities(activation.source)?;
+            let mut instances = effective
+                .iter()
+                .filter(|(_, candidate)| candidate.id == ability.id);
+            if instances.clone().count() != grants.len() {
+                return None;
+            }
+            let slot = instances.position(|(ordinal, _)| *ordinal == activation.ability_ordinal)?;
+            let effect = query.effect(*grants.get(slot)?)?;
+            if let crate::state::RulesSource::Object(origin) = &effect.source
+                && matches!(effect.duration, crate::state::Duration::UntilEndOfTurn(_))
+            {
+                return Some((origin.clone(), Some(effect.duration.clone())));
+            }
+        }
+    }
+    graveyard(engine, activation, ability).map(|origin| (origin, None))
 }
 
 /// A tracked activated ability copied from one particular graveyard object.

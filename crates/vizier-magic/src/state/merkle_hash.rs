@@ -282,7 +282,8 @@ fn mark_event_sections(kind: &MagicEventKind, dirty: &mut [bool; SECTION_COUNT])
         MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
-        | MagicEventKind::Surveilled { .. } => {}
+        | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. } => {}
         MagicEventKind::RegionReordered(_)
         | MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::OpeningHandChanged { .. }
@@ -461,10 +462,10 @@ mod tests {
         assert_eq!(live.header.state_hash_profile, MTG_STATE_HASH_PROFILE);
         assert_eq!(live.header.state_codec_version, MTG_STATE_CODEC_VERSION);
         assert_eq!(live.header.event_codec_version, MTG_EVENT_CODEC_VERSION);
-        // State codec 166 still uses event codec 123 with hash profile 130.
+        // State 167 and event 124 retain the amount of each life gain.
         let expected = Hash256([
-            13, 96, 68, 212, 21, 51, 26, 164, 92, 161, 21, 191, 194, 118, 131, 135, 72, 232, 156,
-            36, 38, 151, 161, 46, 104, 76, 200, 26, 205, 126, 246, 29,
+            92, 165, 187, 167, 189, 249, 27, 130, 131, 238, 133, 41, 166, 187, 190, 13, 13, 109,
+            248, 2, 107, 181, 166, 135, 210, 194, 94, 94, 246, 234, 160, 247,
         ]);
         assert_eq!(live.canonical_hash(), expected);
         assert_eq!(IncrementalStateHash::from_state(&live).root(), expected);
@@ -472,6 +473,21 @@ mod tests {
 
     #[test]
     fn immediately_previous_hash_profile_keeps_its_frozen_answer_and_is_rejected() {
+        let mut record = state().serialization_record();
+        record.header.state_codec_version = crate::state::CodecVersion(166);
+        record.header.event_codec_version = crate::state::CodecVersion(123);
+        record.header.state_hash_profile = 130;
+        let old = MagicState::from_serialization_record(record);
+        let frozen = Hash256([
+            13, 96, 68, 212, 21, 51, 26, 164, 92, 161, 21, 191, 194, 118, 131, 135, 72, 232, 156,
+            36, 38, 151, 161, 46, 104, 76, 200, 26, 205, 126, 246, 29,
+        ]);
+        assert_eq!(old.canonical_hash(), frozen);
+        assert!(old.validate().is_err());
+    }
+
+    #[test]
+    fn earlier_hash_profile_129_keeps_its_frozen_answer_and_is_rejected() {
         let mut record = state().serialization_record();
         record.header.state_codec_version = crate::state::CodecVersion(165);
         record.header.event_codec_version = crate::state::CodecVersion(123);

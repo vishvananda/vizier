@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.batch_events.dies_group";
+case = "Great Fierce Bee dies with two other creatures and still sees one event of other creatures dying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-dies-group"];
+covers = ["603.2c", "603.10a", "701.22a"];
+
+state {
+  mana A = { white: 2, colorless: 2 };
+  card oracle "37f82ad8-4f0b-4b17-abcc-03f43d4fdf1c" as $bee { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $wrath hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $bee choice 0 = ordered [$top];
+}

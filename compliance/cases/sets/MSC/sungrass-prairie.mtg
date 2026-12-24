@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.sungrass-prairie";
+case = "Sungrass Prairie pays one mana and taps for {G}{W}, which pays for what needs those colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Sungrass Prairie"];
+covers = ["605.1a", "605.3b", "106.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "0a28dff0-2bd6-4105-b73a-b6c4735833fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $leotau { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $leotau;
+}

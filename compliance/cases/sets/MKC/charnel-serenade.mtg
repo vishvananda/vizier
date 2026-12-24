@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKC.charnel-serenade";
+case = "Charnel Serenade surveils three, returns a surveilled creature card with a finality counter and exiles itself with three time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Charnel Serenade"];
+covers = ["608.2c", "701.25a", "122.1h", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "54c3d8ba-ee7c-4f15-8ee3-e5daf860b428" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $old { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$dead, $junk, $keep];
+  A choose for $card choice 0 = $dead;
+}

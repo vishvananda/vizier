@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.abjure";
+case = "Abjure sacrifices one blue permanent and counters the target spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Abjure"];
+covers = ["601.2h", "701.21a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $spell { owner = A; zone = hand; }
+  card oracle "dd97e457-07eb-4918-b780-ae7ff42a37e7" as $card { owner = B; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $card choosing { sacrifice = $wizard; target_group 1 = [$spell]; };
+}

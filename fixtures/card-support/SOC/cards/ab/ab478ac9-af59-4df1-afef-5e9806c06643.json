@@ -5,8 +5,16 @@
   "collector_numbers": [
     "228"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.SOC.veinwitch-coven",
+    "set.SOC.veinwitch-coven-no-blocker",
+    "set.SOC.veinwitch-coven-one-blocker",
+    "set.SOC.veinwitch-coven-two-blockers"
+  ]
 }

@@ -5,7 +5,12 @@ pub(in crate::artifact::catalog) fn encode_class_event(
     event: TriggerEventKind,
 ) {
     encoder.u8(trigger_event_tag(event));
-    if let TriggerEventKind::LastCounterRemoved(counter) = event {
+    if let TriggerEventKind::LastCounterRemoved(counter)
+    | TriggerEventKind::CountersPlaced(counter)
+    | TriggerEventKind::CounterPlaced(counter)
+    | TriggerEventKind::CounterRemoved(counter)
+    | TriggerEventKind::CountersRemoved(counter) = event
+    {
         encoder.u8(counter.tag());
     }
     if let TriggerEventKind::ClassLevel(level) | TriggerEventKind::SagaChapter(level) = event {
@@ -13,6 +18,9 @@ pub(in crate::artifact::catalog) fn encode_class_event(
     }
     if let TriggerEventKind::DungeonRoomEntered(room) = event {
         encoder.u16(room.0);
+    }
+    if let TriggerEventKind::PlayerAction(action) = event {
+        encoder.u8(action.tag());
     }
 }
 pub(in crate::artifact::catalog) fn decode_class_event(
@@ -24,11 +32,30 @@ pub(in crate::artifact::catalog) fn decode_class_event(
             crate::CounterKind::from_runtime_tag(i64::from(decoder.u8()?))
                 .ok_or(ArtifactError::InvalidReference)?,
         ),
+        TriggerEventKind::CountersPlaced(_) => TriggerEventKind::CountersPlaced(
+            crate::CounterKind::from_runtime_tag(i64::from(decoder.u8()?))
+                .ok_or(ArtifactError::InvalidReference)?,
+        ),
+        TriggerEventKind::CounterPlaced(_) => TriggerEventKind::CounterPlaced(
+            crate::CounterKind::from_runtime_tag(i64::from(decoder.u8()?))
+                .ok_or(ArtifactError::InvalidReference)?,
+        ),
+        TriggerEventKind::CounterRemoved(_) => TriggerEventKind::CounterRemoved(
+            crate::CounterKind::from_runtime_tag(i64::from(decoder.u8()?))
+                .ok_or(ArtifactError::InvalidReference)?,
+        ),
+        TriggerEventKind::CountersRemoved(_) => TriggerEventKind::CountersRemoved(
+            crate::CounterKind::from_runtime_tag(i64::from(decoder.u8()?))
+                .ok_or(ArtifactError::InvalidReference)?,
+        ),
         TriggerEventKind::ClassLevel(_) => TriggerEventKind::ClassLevel(decoder.u32()?),
         TriggerEventKind::SagaChapter(_) => TriggerEventKind::SagaChapter(decoder.u32()?),
         TriggerEventKind::DungeonRoomEntered(_) => {
             TriggerEventKind::DungeonRoomEntered(crate::dungeon::DungeonRoomId(decoder.u16()?))
         }
+        TriggerEventKind::PlayerAction(_) => TriggerEventKind::PlayerAction(
+            crate::PlayerAction::from_tag(decoder.u8()?).ok_or(ArtifactError::InvalidReference)?,
+        ),
         _ => event,
     })
 }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THB.lampad-of-death-s-vigil";
+case = "Paying one and sacrificing a creature makes the opponent lose one life and the controller gain one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Lampad of Death's Vigil"];
+covers = ["602.2b", "701.21a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "e0f23e7e-2858-4f5e-9dd5-8a0ba934a048" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; };
+}

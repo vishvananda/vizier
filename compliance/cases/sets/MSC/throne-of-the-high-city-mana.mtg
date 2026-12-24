@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSC.throne-of-the-high-city-mana";
+case = "Throne of the High City taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Throne of the High City"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9684447a-5955-4bc7-8ad0-8bb8b316873b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

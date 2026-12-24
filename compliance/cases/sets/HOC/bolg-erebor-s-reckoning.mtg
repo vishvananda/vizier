@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOC.bolg-erebor-s-reckoning";
+case = "At combat Bolg pumps the other Goblin and Orc of its controller, shrinks the creatures of the opponent, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Bolg, Erebor's Reckoning"];
+covers = ["603.2", "702.19b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "eab096fd-a7e2-4b96-99ec-1039d3a552f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $orc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$theirs: 1, B: 5];
+}

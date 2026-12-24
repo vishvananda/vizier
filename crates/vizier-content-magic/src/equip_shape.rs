@@ -58,7 +58,13 @@ fn attached_bonus(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> O
         || ability.trigger.is_some()
         || !ability.targets.is_empty()
         || !ability.captures.is_empty()
-        || ability.traits != BTreeSet::from([AbilityTrait::StaticAbility])
+        // Node lowering indexes the attached-object dependency as a trait.
+        || (ability.traits != BTreeSet::from([AbilityTrait::StaticAbility])
+            && ability.traits
+                != BTreeSet::from([
+                    AbilityTrait::StaticAbility,
+                    AbilityTrait::UsesAttachedObject,
+                ]))
     {
         return None;
     }
@@ -67,6 +73,7 @@ fn attached_bonus(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> O
     };
     let selector = StaticSelectorDefinition {
         permanent_types: vec![catalog.registries.card_types.id_for("Creature")?],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -75,10 +82,11 @@ fn attached_bonus(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> O
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::AttachedToSource,
+        predicate: None,
     };
     if contribution.selector != selector
         || contribution.layer.is_some()
@@ -115,7 +123,7 @@ fn equip_cost(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
         || ability.trigger.is_some()
         || !ability.static_contributions.is_empty()
         || !ability.captures.is_empty()
-        || !ability.traits.contains(&AbilityTrait::Equip)
+        || ability.traits != BTreeSet::from([AbilityTrait::Equip])
     {
         return None;
     }
@@ -137,6 +145,8 @@ fn equip_cost(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
         conditions: Vec::new(),
         tracking: ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     if *activation != Box::new(plain) {
         return None;
@@ -183,12 +193,15 @@ fn equip_cost(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
     let attaches = matches!(
         program.operations.as_slice(),
         [
-            Operation::ValidateTarget { target: validated, .. },
+            Operation::ValidateTarget {
+                target: validated,
+                target_spec: 1,
+            },
             Operation::ApplyAction {
                 kind: ActionKind::AttachSourceToTarget,
                 inputs,
                 continuation_slot: None,
-                ..
+                item_bound: 1,
             },
             Operation::Return,
         ] if *validated == target && inputs.as_slice() == [target]
@@ -201,10 +214,14 @@ fn equip_cost(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
         return None;
     }
     let cost = catalog.cost(activation.mana_cost?)?.symbols.clone();
-    if cost.is_empty()
-        || cost
-            .iter()
-            .any(|symbol| !matches!(symbol, ManaSymbol::Generic(_) | ManaSymbol::Kind(_)))
+    // The catalog normalizes an explicit {0} to a present cost with no
+    // symbols. An absent cost was already rejected by the lookup above.
+    if cost.is_empty() {
+        return Some(vec![ManaSymbol::Generic(0)]);
+    }
+    if cost
+        .iter()
+        .any(|symbol| !matches!(symbol, ManaSymbol::Generic(_) | ManaSymbol::Kind(_)))
     {
         return None;
     }

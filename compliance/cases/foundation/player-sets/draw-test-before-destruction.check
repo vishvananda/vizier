@@ -1,0 +1,11 @@
+legal;
+A.cards_drawn = 0;
+B.cards_drawn = 1;
+C.cards_drawn = 1;
+$adraw.zone = A.library;
+$bdraw.zone = B.hand;
+$cdraw.zone = C.hand;
+$small.zone = A.graveyard;
+$angel.zone = B.graveyard;
+$wurm.zone = C.graveyard;
+stack.objects = [];

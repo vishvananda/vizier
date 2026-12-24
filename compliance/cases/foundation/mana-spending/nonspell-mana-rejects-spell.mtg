@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.mana_spending.nonspell_mana_rejects_spell";
+case = "Mana that cannot be spent to cast spells cannot pay the generic cost of an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spending"];
+covers = ["106.6", "503.1a", "601.2h"];
+
+state {
+  turn { number = 1; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "6c31f06d-bf02-48a7-9c17-be2a226b8eae" as $turbine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  card oracle "d5ed1233-df87-4b90-8918-13922ec95249" as $sapphire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $turbine choice 0 = true;
+  A activate $sapphire ability printed 1;
+  A cast $twice;
+}

@@ -1,93 +1,5 @@
-use crate::{AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, SpellEffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{Capability, Operation, Program, Register, ValueType};
-
-pub(crate) fn trailing_draw_contract(
-    syntax: &'static str,
-    mechanic: &'static str,
-    inline: bool,
-) -> (&'static str, &'static str) {
-    if syntax == "spell.set_tapped_up_to_two" {
-        (
-            "spell.set_tapped_up_to_two_then_draw",
-            if inline {
-                "permanent.tap_targets_then_draw_inline"
-            } else {
-                "permanent.tap_targets_then_draw"
-            },
-        )
-    } else {
-        (syntax, mechanic)
-    }
-}
-
-pub(crate) fn append_controller_draw(
-    mut first: SpellEffectSpec,
-    draw: SpellEffectSpec,
-) -> Option<SpellEffectSpec> {
-    if !(first.effects.len() == 1
-        || crate::compiler_tap_next_untap::is_pair(&first.effects)
-        || matches!(
-            first.effects.as_slice(),
-            [EffectSpec::Pump { .. }, EffectSpec::GrantKeyword { .. }]
-                | [
-                    EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                        recipient: EffectRecipient::Target,
-                        ..
-                    }),
-                    EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                        recipient: EffectRecipient::AbilityController,
-                        ..
-                    })
-                ]
-                | [
-                    EffectSpec::LoseLife {
-                        recipient: EffectRecipient::Target,
-                        ..
-                    },
-                    EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                        recipient: EffectRecipient::AbilityController,
-                        ..
-                    })
-                ]
-        ))
-        || matches!(
-            first.effects.first(),
-            Some(EffectSpec::Primitive(crate::EffectPrimitive::Draw { .. }))
-        )
-        || first.mode_choice.is_some()
-        || (first.resolution_payment.is_some()
-            && !matches!(
-                first.effects.as_slice(),
-                [EffectSpec::CounterTargetUnlessControllerPays(_)]
-            ))
-        || first.resolution_sacrifice.is_some()
-        || first.resolution_object_choice.is_some()
-        || !draw.additional_costs.is_empty()
-        || !draw.targets.is_empty()
-        || draw.target_count_cost_increase.is_some()
-        || draw.mode_choice.is_some()
-        || draw.duration.is_some()
-        || draw.casting_restriction.is_some()
-        || draw.variable_mana_requirement.is_some()
-        || draw.variable_maximum.is_some()
-        || draw.variable_definition.is_some()
-        || draw.resolution_payment.is_some()
-        || draw.resolution_sacrifice.is_some()
-        || draw.resolution_object_choice.is_some()
-        || !matches!(
-            draw.effects.as_slice(),
-            [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: NumberExpr::Constant(count),
-                recipient: EffectRecipient::AbilityController,
-            })] if *count > 0
-        )
-    {
-        return None;
-    }
-
-    first.effects.extend(draw.effects);
-    Some(first)
-}
 
 pub(crate) fn lower_program(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Spell {
@@ -109,7 +21,7 @@ pub(crate) fn lower_program(spec: &AbilitySpec) -> Option<Program> {
     ) {
         return None;
     }
-    let mut program = super::lower_one_effect_spec(&effect_spec)?;
+    let program = super::lower_one_effect_spec(&effect_spec)?;
     // Interactive primary effects have their own resolution staging owners.
     // Scry suspends within its typed action, so evaluation resumes at this draw.
     // Other interactive primary effects keep their own resolution staging owners.
@@ -136,11 +48,19 @@ pub(crate) fn lower_program(spec: &AbilitySpec) -> Option<Program> {
         return None;
     }
 
+    append_draw(program, &spec.targets, *count)
+}
+
+/// Append a draw after the primary program, including its last decision.
+pub(crate) fn append_draw(
+    mut program: Program,
+    targets: &[crate::TargetSpec],
+    count: i64,
+) -> Option<Program> {
     let mut next_index = next_register_index(&program)?;
     // Runtime binds player parameters to remaining player targets before
     // falling back to the controller. Reuse only a parameter after all targets.
-    let mut remaining_targets = spec
-        .targets
+    let mut remaining_targets = targets
         .iter()
         .map(|target| usize::from(target.maximum))
         .sum::<usize>();
@@ -170,7 +90,7 @@ pub(crate) fn lower_program(spec: &AbilitySpec) -> Option<Program> {
     program.operations.extend([
         Operation::ConstInt {
             out: count_register,
-            value: *count,
+            value: count,
         },
         Operation::ProposeEvent {
             kind: vizier_rules::ProposalKind::Draw,
@@ -264,8 +184,30 @@ fn include_operation_registers(maximum: &mut u16, operations: &[Operation]) -> O
             }
             Operation::Query { out, inputs, .. }
             | Operation::Select { out, inputs, .. }
-            | Operation::ProposeEventWithResult { out, inputs, .. } => {
+            | Operation::CountMoves { out, inputs, .. }
+            | Operation::ProposeEventWithResult { out, inputs, .. }
+            | Operation::IntegerFunction { out, inputs, .. } => {
                 include_maximum_register(maximum, *out);
+                include_registers(maximum, inputs);
+            }
+            Operation::AggregateObjects { out, objects, .. } => {
+                include_maximum_register(maximum, *out);
+                include_maximum_register(maximum, *objects);
+            }
+            Operation::SelectMatching {
+                out,
+                objects,
+                inputs,
+                ..
+            }
+            | Operation::SelectEntering {
+                out,
+                objects,
+                inputs,
+                ..
+            } => {
+                include_maximum_register(maximum, *out);
+                include_maximum_register(maximum, *objects);
                 include_registers(maximum, inputs);
             }
             Operation::ResolveRegion { out, owner, .. } => {
@@ -282,8 +224,25 @@ fn include_operation_registers(maximum: &mut u16, operations: &[Operation]) -> O
             }
             Operation::PayCost { out, cost, payer } => {
                 include_maximum_register(maximum, *out);
-                include_maximum_register(maximum, *cost);
+                if let Some(of) = cost.of {
+                    include_maximum_register(maximum, of);
+                }
+                if let Some(generic) = cost.generic {
+                    include_maximum_register(maximum, generic);
+                }
                 include_maximum_register(maximum, *payer);
+            }
+            Operation::ChooseOutsideCard {
+                player,
+                inputs,
+                also,
+                ..
+            } => {
+                include_maximum_register(maximum, *player);
+                include_registers(maximum, inputs);
+                if let Some(also) = also {
+                    include_maximum_register(maximum, *also);
+                }
             }
             Operation::Choose {
                 out,
@@ -320,7 +279,18 @@ fn include_operation_registers(maximum: &mut u16, operations: &[Operation]) -> O
             Operation::ProposeEvent { inputs, .. }
             | Operation::ApplyAction { inputs, .. }
             | Operation::EmitContribution { inputs, .. }
+            | Operation::EmitSpellCostAdjustment { inputs, .. }
+            | Operation::ChangeSpell { inputs, .. }
+            | Operation::EmitGraveyardExile { inputs, .. }
+            | Operation::EmitPlayPermission { inputs, .. }
+            | Operation::EmitProtection { inputs, .. }
+            | Operation::EmitProhibition { inputs, .. }
             | Operation::EmitRestriction { inputs, .. } => include_registers(maximum, inputs),
+            Operation::EmitDamageRule { rule } => {
+                for register in rule.inputs() {
+                    include_maximum_register(maximum, *register);
+                }
+            }
             Operation::ProposeZoneMoveThen { inputs, operations } => {
                 include_registers(maximum, inputs);
                 include_operation_registers(maximum, operations)?;
@@ -381,7 +351,7 @@ mod tests {
     use vizier_rules::{Operation, ProposalKind};
 
     #[test]
-    fn cantrip_text_refuses_a_redirected_draw_recipient() {
+    fn cantrip_origin_refuses_a_redirected_draw_recipient() {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-00000000ca12",
@@ -389,10 +359,11 @@ mod tests {
             "type_line": "Instant", "oracle_text": "Target player gains 2 life.\nDraw a card.",
         })
         .to_string();
-        let compiled = crate::compile_json_line(&source, &ruleset).expect("compiled");
+        let compiled =
+            crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("compiled");
         let linked =
             crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).expect("linked");
-        let mut catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
+        let mut catalog = crate::build_catalog(vec![compiled.clone()], &linked).expect("catalog");
         let card = catalog.cards[0].id;
         let policy = crate::ReminderPolicy::None;
         assert!(
@@ -419,31 +390,40 @@ mod tests {
             })
             .expect("draw");
         inputs[0] = target_player;
+        // Display is retained independently of the executable program.
         assert!(
-            !crate::RulesTextRenderer::new(&catalog, policy)
+            crate::RulesTextRenderer::new(&catalog, policy)
                 .render_card(card)
                 .is_complete()
         );
+        let mut changed = compiled;
+        let program = &mut changed.abilities[0].program;
+        let target_player = program.parameters[0];
+        let inputs = program
+            .operations
+            .iter_mut()
+            .find_map(|operation| match operation {
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Draw,
+                    inputs,
+                } => Some(inputs),
+                _ => None,
+            })
+            .expect("draw");
+        inputs[0] = target_player;
+        assert!(changed.validate_sources().is_err());
+        assert!(crate::draft_evidence(&[changed]).is_err());
     }
 }
 
 #[cfg(test)]
 pub(crate) mod sequence_tests {
-    use crate::{
-        AbilityAst, EffectRecipient, EffectSpec, NumberExpr, compiler_ruleset::default_ruleset,
-    };
+    use crate::compiler_ruleset::default_ruleset;
     use vizier_rules::{Operation, ProposalKind};
 
     pub(crate) fn assert_controller_draw_sequence_contract() {
         packet_spell_clauses_compose_with_the_controller_draw_in_order();
         composed_primary_and_draw_primary_are_not_swallowed();
-    }
-
-    fn unwrap_spell(ast: AbilityAst) -> crate::SpellEffectSpec {
-        let AbilityAst::SpellEffects(spell) = ast else {
-            panic!("spell")
-        };
-        spell
     }
 
     fn source(type_line: &str, oracle_text: &str) -> String {
@@ -478,16 +458,7 @@ pub(crate) mod sequence_tests {
                 .expect("composed card compiles");
             assert_eq!(compiled.abilities.len(), 1, "{oracle_text}");
             let ability = &compiled.abilities[0];
-            let AbilityAst::SpellEffects(spell) = &ability.ast else {
-                panic!("expected spell effects for {oracle_text}");
-            };
-            assert!(matches!(
-                spell.effects.last(),
-                Some(EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::AbilityController,
-                }))
-            ));
+            assert_eq!(ability.spec.targets.len(), 1, "{oracle_text}");
             assert!(ability.program.operations.iter().any(|operation| matches!(
                 operation,
                 Operation::ProposeEvent {
@@ -518,28 +489,33 @@ pub(crate) mod sequence_tests {
     }
 
     fn composed_primary_and_draw_primary_are_not_swallowed() {
-        let draw = crate::compiler_draw::controller_draw_spell(1).0;
-        let mut primary = draw.clone();
-        let AbilityAst::SpellEffects(spell) = &mut primary else {
-            panic!("spell");
-        };
-        spell.effects = vec![
-            EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                amount: NumberExpr::Constant(4),
-                recipient: EffectRecipient::Target,
-            }),
-            EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: NumberExpr::Constant(1),
-                recipient: EffectRecipient::AbilityController,
-            }),
-        ];
-        assert!(
-            super::append_controller_draw(unwrap_spell(primary), unwrap_spell(draw.clone()))
-                .is_none()
-        );
-        assert!(
-            super::append_controller_draw(unwrap_spell(draw.clone()), unwrap_spell(draw)).is_none()
-        );
+        let ruleset = default_ruleset().unwrap();
+        for (text, expected_draws) in [
+            ("Target player gains 4 life.\nDraw a card.\nDraw a card.", 2),
+            ("Draw a card.\nDraw a card.", 2),
+        ] {
+            let card = crate::compile_oracle_fixture(&source("Sorcery", text), &ruleset).unwrap();
+            let program = &card.abilities[0].program;
+            assert_eq!(
+                program
+                    .operations
+                    .iter()
+                    .filter(|op| matches!(
+                        op,
+                        Operation::ProposeEvent {
+                            kind: ProposalKind::Draw,
+                            ..
+                        }
+                    ))
+                    .count(),
+                expected_draws
+            );
+            let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
+            let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+            let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+                .render_card(catalog.cards[0].id);
+            assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
+        }
     }
 }
 

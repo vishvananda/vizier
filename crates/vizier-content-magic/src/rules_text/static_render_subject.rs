@@ -29,46 +29,19 @@ fn static_quantified_subject(
     include_types: bool,
     each: bool,
 ) -> Result<(Vec<RulesTextToken>, bool), RulesTextErrorKind> {
+    use crate::StaticObjectFilter;
     let selector = selector.ok_or(RulesTextErrorKind::InvalidProgramShape(
         "static contribution selector",
     ))?;
-    let mut output = TokenBuilder::default();
-    if let Some(counter) = selector.with_counter {
-        // Counter-qualified wording below does not yet render token/source
-        // qualifiers. Refuse rather than silently omit them.
-        if matches!(
-            selector.object_relation,
-            StaticObjectRelation::Nontoken | StaticObjectRelation::OtherNontokenThanSource
-        ) {
-            return Err(RulesTextErrorKind::InvalidProgramShape(
-                "counter-qualified nontoken selector",
-            ));
-        }
-        let mut unqualified = selector.clone();
-        unqualified.with_counter = None;
-        output.text(if capitalized { "Each " } else { "each " });
-        append_selector_noun_with_types(
-            catalog,
-            &mut output,
-            &unqualified,
-            false,
-            false,
-            include_types,
-        )?;
-        match selector.controller {
-            StaticControllerScope::SourceController => output.text(" you control"),
-            StaticControllerScope::Any => {}
-            _ => {
-                return Err(RulesTextErrorKind::InvalidProgramShape(
-                    "counter-qualified controller",
-                ));
-            }
-        }
-        output.text(" with a ");
-        output.token(RulesTextToken::Counter(counter));
-        output.text(" on it");
-        return Ok((output.finish(), true));
+    // No phrase states the shared predicate, and a subject without it would
+    // name more objects than the ability affects.
+    if selector.predicate.is_some() {
+        return Err(RulesTextErrorKind::InvalidProgramShape(
+            "static predicate subject",
+        ));
     }
+    let mut output = TokenBuilder::default();
+    let each = each || matches!(selector.object_filter, Some(StaticObjectFilter::Counter(_)));
     if selector.object_relation == StaticObjectRelation::PairedWithSource {
         if selector.controller != StaticControllerScope::Any
             || selector.permanent_types.len() != 1
@@ -98,31 +71,7 @@ fn static_quantified_subject(
         return Ok((output.finish(), true));
     }
     if selector.object_relation == StaticObjectRelation::AttachedToSource {
-        output.text(if capitalized {
-            "Enchanted "
-        } else {
-            "enchanted "
-        });
-        let all_types = selector.permanent_types.len() == crate::PermanentType::ALL.len()
-            && crate::PermanentType::ALL.iter().all(|kind| {
-                catalog
-                    .registries
-                    .card_types
-                    .id_for(kind.oracle_name())
-                    .is_some_and(|id| selector.permanent_types.contains(&id))
-            });
-        if all_types && selector.subtypes.is_empty() {
-            output.text("permanent");
-        } else {
-            append_selector_noun_with_types(
-                catalog,
-                &mut output,
-                selector,
-                false,
-                false,
-                include_types,
-            )?;
-        }
+        append_attached_subject(catalog, &mut output, selector, capitalized, include_types)?;
         return Ok((output.finish(), true));
     }
     if selector.object_relation == StaticObjectRelation::EnchantedByAnyAura {
@@ -140,7 +89,8 @@ fn static_quantified_subject(
             || selector.controller != StaticControllerScope::SourceController
             || selector.tapped.is_some()
             || selector.source_tapped.is_some()
-            || selector.with_counter.is_some()
+            || selector.object_filter.is_some()
+            || selector.predicate.is_some()
             || selector.attacking
             || selector.blocking
         {
@@ -161,7 +111,9 @@ fn static_quantified_subject(
     }
     if matches!(
         selector.object_relation,
-        StaticObjectRelation::OtherThanSource | StaticObjectRelation::OtherNontokenThanSource
+        StaticObjectRelation::OtherThanSource
+            | StaticObjectRelation::OtherNontokenThanSource
+            | StaticObjectRelation::OtherTokenThanSource
     ) {
         output.text(if capitalized && output.is_empty() {
             "Other "
@@ -178,6 +130,29 @@ fn static_quantified_subject(
         } else {
             "nontoken "
         });
+    }
+    if selector.object_relation == StaticObjectRelation::EquippedByAnyEquipment {
+        output.text(if capitalized && output.is_empty() {
+            "Equipped "
+        } else {
+            "equipped "
+        });
+    }
+    if selector.object_filter == Some(StaticObjectFilter::Modified) {
+        output.text(if capitalized && output.is_empty() {
+            "Modified "
+        } else {
+            "modified "
+        });
+    }
+    if let Some(StaticObjectFilter::State(fact)) = selector.object_filter
+        && state_suffix(fact).is_none()
+    {
+        let mut word = state_adjective(fact)?.to_owned();
+        if capitalized && output.is_empty() {
+            word[..1].make_ascii_uppercase();
+        }
+        output.text(word);
     }
     if let Some(tapped) = selector.tapped {
         output.text(match (tapped, capitalized && output.is_empty()) {
@@ -247,7 +222,137 @@ fn static_quantified_subject(
     if selector.object_relation == StaticObjectRelation::ChosenCreatureType {
         output.text(" of the chosen type");
     }
-    Ok((output.finish(), false))
+    if selector.object_relation == StaticObjectRelation::ChosenColor {
+        output.text(" of the chosen color");
+    }
+    match selector.object_filter {
+        Some(StaticObjectFilter::AnyCounter) => output.text(if each {
+            " with a counter on it"
+        } else {
+            " with counters on them"
+        }),
+        Some(StaticObjectFilter::Counter(kind)) => {
+            output.text(" with a ");
+            output.token(RulesTextToken::Counter(kind));
+            output.text(" on it");
+        }
+        Some(StaticObjectFilter::HasKeyword(keyword)) => {
+            output.text(" with ");
+            output.text(keyword.oracle_name().to_ascii_lowercase());
+        }
+        Some(StaticObjectFilter::State(fact)) => {
+            if let Some(words) = state_suffix(fact) {
+                output.text(words);
+            }
+        }
+        Some(StaticObjectFilter::Modified) | None => {}
+    }
+    Ok((output.finish(), each))
+}
+
+/// The words after the noun of a state that compares two characteristics.
+const fn state_suffix(fact: vizier_rules::ObjectStateFact) -> Option<&'static str> {
+    if matches!(fact, vizier_rules::ObjectStateFact::PowerBelowToughness) {
+        Some(" with toughness greater than power")
+    } else if matches!(fact, vizier_rules::ObjectStateFact::PowerEqualsToughness) {
+        Some(" with power equal to toughness")
+    } else {
+        None
+    }
+}
+
+/// The word before the noun of a state that a static ability selects by.
+fn state_adjective(
+    fact: vizier_rules::ObjectStateFact,
+) -> Result<&'static str, RulesTextErrorKind> {
+    use vizier_rules::ObjectStateFact;
+    Ok(match fact {
+        ObjectStateFact::Commander => "commander ",
+        ObjectStateFact::Enchanted => "enchanted ",
+        ObjectStateFact::Equipped => "equipped ",
+        ObjectStateFact::FaceDown => "face-down ",
+        ObjectStateFact::Blocked => "blocked ",
+        ObjectStateFact::Unblocked => "unblocked ",
+        ObjectStateFact::Suspected => "suspected ",
+        ObjectStateFact::Prepared => "prepared ",
+        ObjectStateFact::Renowned => "renowned ",
+        ObjectStateFact::Monstrous => "monstrous ",
+        ObjectStateFact::RingBearer => "Ring-bearer ",
+        ObjectStateFact::Saddled => "saddled ",
+        ObjectStateFact::PowerBelowToughness
+        | ObjectStateFact::PowerEqualsToughness
+        | ObjectStateFact::Suspended
+        | ObjectStateFact::EnteredThisTurn
+        | ObjectStateFact::AttackedThisTurn
+        | ObjectStateFact::WasDealtDamageThisTurn
+        | ObjectStateFact::DealtDamageThisTurn
+        | ObjectStateFact::PutIntoGraveyardThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+        | ObjectStateFact::AttackingAlone
+        | ObjectStateFact::Kicked
+        | ObjectStateFact::KickedTwice
+        | ObjectStateFact::Warped
+        | ObjectStateFact::Bargained
+        | ObjectStateFact::SpectaclePaid
+        | ObjectStateFact::TeamworkPaid
+        | ObjectStateFact::SurgePaid
+        | ObjectStateFact::SneakPaid
+        | ObjectStateFact::EmergePaid
+        | ObjectStateFact::MadnessPaid
+        | ObjectStateFact::ProwlPaid
+        | ObjectStateFact::WebSlingingPaid
+        | ObjectStateFact::AlternativeCostPaid
+        | ObjectStateFact::Foretold
+        | ObjectStateFact::KickedWithFirst
+        | ObjectStateFact::KickedWithSecond
+        | ObjectStateFact::Escaped
+        | ObjectStateFact::HasAdventure
+        | ObjectStateFact::ControlledSinceTurnBegan
+        | ObjectStateFact::OneTarget
+        | ObjectStateFact::Damaged
+        | ObjectStateFact::Goaded => {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "static selector state",
+            ));
+        }
+    })
+}
+
+/// The subject of an attached source names the enchanted object, or any permanent.
+fn append_attached_subject(
+    catalog: &DefinitionCatalog,
+    output: &mut TokenBuilder,
+    selector: &StaticSelectorDefinition,
+    capitalized: bool,
+    include_types: bool,
+) -> Result<(), RulesTextErrorKind> {
+    output.text(if capitalized {
+        "Enchanted "
+    } else {
+        "enchanted "
+    });
+    let all_types = selector.type_match == crate::StaticTypeMatch::Any
+        && selector.permanent_types.len() == crate::PermanentType::ALL.len()
+        && crate::PermanentType::ALL.iter().all(|kind| {
+            catalog
+                .registries
+                .card_types
+                .id_for(kind.oracle_name())
+                .is_some_and(|id| selector.permanent_types.contains(&id))
+        });
+    if all_types && selector.subtypes.is_empty() {
+        output.text("permanent");
+    } else {
+        append_selector_noun_with_types(
+            catalog,
+            output,
+            selector,
+            false,
+            false,
+            include_types,
+        )?;
+    }
+    Ok(())
 }
 
 fn render_attack_power_restriction(
@@ -283,44 +388,52 @@ fn append_selector_noun_with_types(
     capitalized: bool,
     include_types: bool,
 ) -> Result<(), RulesTextErrorKind> {
+    let token = matches!(
+        selector.object_relation,
+        StaticObjectRelation::Token | StaticObjectRelation::OtherTokenThanSource
+    );
+    let noun_plural = plural && !token;
     let qualified_types = include_types && !selector.permanent_types.is_empty();
     for (index, subtype) in selector.subtypes.iter().enumerate() {
         if include_types && index > 0 {
             output.text(" or ");
         }
         let token = RulesTextToken::Subtype(*subtype, TermCase::Canonical);
-        if plural && !qualified_types {
-            let singular = token.plain_text(catalog)?;
-            let plural = super::subtype_plural::plural(&singular);
-            // Preserve semantic tokens for regular plurals and land-type substitutions.
-            if let Some(suffix) = plural.strip_prefix(&singular) {
-                output.token(token);
-                output.text(suffix);
-            } else {
-                output.text(plural);
-            }
+        if noun_plural && !qualified_types {
+            super::subtype_plural::append(catalog, output, token)?;
         } else {
             output.token(token);
         }
     }
     if !selector.subtypes.is_empty() {
         if !qualified_types {
+            if token {
+                output.text(if plural { " tokens" } else { " token" });
+            }
             return Ok(());
         }
         output.text(" ");
     }
     if selector.permanent_types.is_empty() {
-        output.text(if plural { "permanents" } else { "permanent" });
+        output.text(match (token, plural, capitalized && output.is_empty()) {
+            (true, true, true) => "Tokens",
+            (true, true, false) => "tokens",
+            (true, false, true) => "Token",
+            (true, false, false) => "token",
+            (false, true, _) => "permanents",
+            (false, false, _) => "permanent",
+        });
         return Ok(());
     }
-    let count = if include_types {
+    let intersection = selector.type_match == crate::StaticTypeMatch::All;
+    let count = if include_types || intersection {
         selector.permanent_types.len()
     } else {
         1
     };
     for (index, card_type) in selector.permanent_types.iter().take(count).enumerate() {
         if index > 0 {
-            output.text(" or ");
+            output.text(if intersection { " " } else { " or " });
         }
         output.token(RulesTextToken::CardType(
             *card_type,
@@ -330,9 +443,12 @@ fn append_selector_noun_with_types(
                 TermCase::Lowercase
             },
         ));
-        if plural {
+        if noun_plural && (!intersection || index + 1 == count) {
             output.text("s");
         }
+    }
+    if token {
+        output.text(if plural { " tokens" } else { " token" });
     }
     Ok(())
 }

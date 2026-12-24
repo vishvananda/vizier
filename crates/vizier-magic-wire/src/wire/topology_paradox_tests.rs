@@ -5,6 +5,7 @@ pub(crate) fn nonhand_usage_round_trips() {
         turn: vizier_magic::state::TurnId(7),
         lands_played: 0.into(),
         cards_drawn: 1.into(),
+        drew_in_draw_step: false,
         spells_cast: 4.into(),
         previous_turn_spells_cast: 8.into(),
         nonhand_spells_cast: 3.into(),

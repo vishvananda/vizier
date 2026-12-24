@@ -14,7 +14,7 @@ use super::{
     ActivationDefinition, AdditionalCostDefinition, CardDefId, CardDefinition, CatalogAssembler,
     CatalogError, ColorSet, CompiledAbility, CompiledCard, ComponentDefId, ComponentDefinition,
     CostExprId, DefinitionCatalog, FaceDefId, FaceDefinition, ManaColor, ManaCostExpr, ManaKind,
-    ManaSymbol, ModeChoiceDefinition, ModeDefinition, NumberExpr, NumberVariable, PermanentType,
+    ManaSymbol, ModeChoiceDefinition, ModeDefinition, NumberExpr, PermanentType,
     PrintingDefinition, PrintingId, ProgramId, ResolutionNumberExpression,
     ResolutionObjectChoiceDefinition, ResolutionObjectDefinition, ResolutionPaymentCost,
     ResolutionPaymentDefinition, ResolutionSacrificeDefinition, SemanticRegistries,
@@ -24,18 +24,20 @@ use super::{
     TargetOwnerRelation, TargetPredicate, TokenDefId, TokenDefinition, TriggerConditionDefinition,
     TriggerDefinition, TypeLine, ZonePredicate,
 };
+use crate::IdLedger;
 use crate::token_key::TokenKey;
 use crate::{
     AbilityOwner, AbilitySpec, CompiledToken, EffectSpec, TargetSpecPredicate, TextWordDomain,
     TriggerConditionSpec,
 };
 use std::collections::{BTreeMap, BTreeSet};
+use vizier_content_magic::RowIds;
 use vizier_core::DenseId;
-use vizier_rules::{Program, Ruleset, SemanticNamespace};
-#[path = "catalog_builder_entry.rs"]
-mod entry;
+use vizier_rules::{Program, ProgramKind, Ruleset, SemanticNamespace};
 #[path = "catalog_builder_mode_continuous.rs"]
 mod mode_continuous;
+#[path = "catalog_builder_named_tokens.rs"]
+mod named_tokens;
 #[path = "catalog_builder_numbers.rs"]
 mod numbers;
 use numbers::parse_number;
@@ -48,6 +50,8 @@ use programs::{
     push_mode_programs, push_optional_program, push_resolution_payment_cost,
     resolution_object_definitions,
 };
+#[path = "catalog_builder_target_values.rs"]
+mod target_values;
 #[path = "catalog_builder_targets.rs"]
 mod targets;
 #[path = "catalog_builder_trigger_captures.rs"]
@@ -69,6 +73,8 @@ mod buyback;
 mod converted_cast;
 #[path = "catalog_builder_costs.rs"]
 mod costs;
+#[path = "catalog_builder_display.rs"]
+pub(crate) mod display;
 #[path = "catalog_builder_evoke.rs"]
 mod evoke;
 #[path = "catalog_builder_splice.rs"]
@@ -91,18 +97,28 @@ pub fn build_catalog(
     cards: Vec<CompiledCard>,
     ruleset: &Ruleset,
 ) -> Result<DefinitionCatalog, CatalogError> {
-    assemble(cards, ruleset, false).map(|(catalog, _)| catalog)
+    assemble(cards, ruleset, false, None).map(|(catalog, _)| catalog)
 }
 pub(crate) fn build_catalog_with_syntax(
     cards: Vec<CompiledCard>,
     ruleset: &Ruleset,
 ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>), CatalogError> {
-    assemble(cards, ruleset, true)
+    assemble(cards, ruleset, true, None)
+}
+/// Links a release: each row and name keeps the ID that the ledger holds, and
+/// the ledger takes the IDs of the new ones.
+pub(crate) fn build_release_catalog(
+    cards: Vec<CompiledCard>,
+    ruleset: &Ruleset,
+    ledger: &mut IdLedger,
+) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>), CatalogError> {
+    assemble(cards, ruleset, true, Some(ledger))
 }
 fn assemble(
     mut cards: Vec<CompiledCard>,
     ruleset: &Ruleset,
     retain_syntax: bool,
+    ledger: Option<&mut IdLedger>,
 ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>), CatalogError> {
     cards.sort_by(|left, right| {
         crate::card_identity(&left.card.oracle_id, left.card.local_id.as_ref()).cmp(
@@ -113,8 +129,17 @@ fn assemble(
     for card in &cards {
         crate::compiler_meld::validate_abilities(card)?;
     }
-    let registries = collect_registries(&cards, ruleset, None)?;
-    CatalogBuilder::new(registries, retain_syntax).build(cards)
+    let Some(ledger) = ledger else {
+        let registries = collect_registries(&cards, ruleset, None)?;
+        return CatalogBuilder::new(registries, retain_syntax).build(cards);
+    };
+    let kept = ledger.registries()?;
+    let registries = collect_registries(&cards, ruleset, kept.as_ref())?;
+    let assembler = CatalogAssembler::with_row_ids(registries, ledger.rows().clone());
+    let (catalog, syntax, rows) =
+        CatalogBuilder::with_catalog(assembler, retain_syntax).build_with_row_ids(cards)?;
+    *ledger = IdLedger::of(&catalog.registries, rows);
+    Ok((catalog, syntax))
 }
 pub(super) struct CatalogBuilder {
     catalog: CatalogAssembler,
@@ -123,12 +148,38 @@ pub(super) struct CatalogBuilder {
     emblems: BTreeMap<crate::LocalCardId, CardDefId>,
     emblem_bindings: BTreeMap<(FaceDefId, u32), CardDefId>,
     conjure_definitions: BTreeMap<String, CardDefId>,
-    deferred_continuous_programs: Vec<Program>,
-    deferred_condition_programs: Vec<Program>,
-    deferred_linked_abilities: Vec<(CompiledAbility, AbilityOwner, String)>,
+    deferred_continuous_programs: Vec<(ProgramId, Program)>,
+    deferred_condition_programs: Vec<(ProgramId, Program)>,
+    /// Each with its owner, source name and the ledger owner of its rows.
+    deferred_linked_abilities: Vec<(CompiledAbility, AbilityOwner, String, String)>,
     continuous_program_start: usize,
     condition_program_start: usize,
 }
+/// A token's printed number, or the X that its creating instruction gives.
+fn token_stat(printed: i64, at_creation: bool) -> NumberExpr {
+    if at_creation {
+        NumberExpr::Variable(vizier_content_magic::NumberVariable::ChosenX)
+    } else {
+        NumberExpr::Constant(printed)
+    }
+}
+fn defines_own_characteristics(ability: &CompiledAbility) -> bool {
+    ability.spec.active_zones == [crate::AbilityZone::Any]
+        && ability.program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::EmitContribution {
+                    kind: vizier_rules::ContributionKind::DefinePowerToughness
+                        | vizier_rules::ContributionKind::DefinePowerToughnessByValue
+                        | vizier_rules::ContributionKind::DefineCharacteristics
+                        // "All colors" sets the colors of its own source.
+                        | vizier_rules::ContributionKind::SetColorSet,
+                    ..
+                }
+            )
+        })
+}
+
 impl CatalogBuilder {
     pub(super) fn new(registries: SemanticRegistries, retain_syntax: bool) -> Self {
         Self::with_catalog(CatalogAssembler::new(registries), retain_syntax)
@@ -150,10 +201,20 @@ impl CatalogBuilder {
         }
     }
     pub(super) fn build(
-        mut self,
+        self,
         cards: Vec<CompiledCard>,
     ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>), CatalogError> {
-        let tokens = collect_tokens(&cards)?;
+        self.build_with_row_ids(cards)
+            .map(|(catalog, syntax, _)| (catalog, syntax))
+    }
+
+    fn build_with_row_ids(
+        mut self,
+        cards: Vec<CompiledCard>,
+    ) -> Result<(DefinitionCatalog, Vec<crate::AbilityBinding>, RowIds), CatalogError> {
+        let mut tokens = collect_tokens(&cards)?;
+        let named = named_tokens::find(&cards, &tokens)?;
+        named_tokens::bind(&mut tokens, &named);
         let abilities = cards
             .iter()
             .flat_map(|card| &card.abilities)
@@ -167,24 +228,29 @@ impl CatalogBuilder {
                 && let Some(local) = &compiled.card.local_id
                 && self
                     .emblems
-                    .insert(local.clone(), dense_id(self.catalog.card_count() + offset)?)
+                    .insert(
+                        local.clone(),
+                        self.catalog.card_id(&card_owner(&compiled.card), offset)?,
+                    )
                     .is_some()
             {
                 return Err(CatalogError::InvalidReference);
             }
         }
         self.index_conjure_definitions(&cards)?;
-        self.add_tokens(&tokens)?;
+        self.add_tokens(&tokens, &named)?;
         for card in cards {
             self.add_card(card)?;
         }
         if self.catalog.program_count() != self.continuous_program_start {
             return Err(CatalogError::InvalidReference);
         }
-        self.catalog
-            .append_programs(&mut self.deferred_continuous_programs);
+        for (id, program) in std::mem::take(&mut self.deferred_continuous_programs) {
+            self.catalog.push_reserved_program(id, program);
+        }
         let deferred_linked_abilities = std::mem::take(&mut self.deferred_linked_abilities);
-        for (ability, owner, source_name) in deferred_linked_abilities {
+        for (ability, owner, source_name, row_owner) in deferred_linked_abilities {
+            self.catalog.begin_owner(&row_owner);
             if !ability.continuous_programs.is_empty() {
                 return Err(CatalogError::InvalidReference);
             }
@@ -193,18 +259,20 @@ impl CatalogBuilder {
         if self.catalog.program_count() != self.condition_program_start {
             return Err(CatalogError::InvalidReference);
         }
-        self.catalog
-            .append_programs(&mut self.deferred_condition_programs);
-        let catalog = crate::compiler_initiative::link_rules(self.catalog.finish()?);
+        for (id, program) in std::mem::take(&mut self.deferred_condition_programs) {
+            self.catalog.push_reserved_program(id, program);
+        }
+        crate::compiler_initiative::link_rules(&mut self.catalog)?;
+        let (catalog, rows) = self.catalog.finish_with_row_ids()?;
         let syntax =
             crate::catalog_ability_syntax::bind(self.syntax.unwrap_or_default(), &catalog)?;
-        Ok((catalog, syntax))
+        Ok((catalog, syntax, rows))
     }
     fn index_conjure_definitions(&mut self, cards: &[CompiledCard]) -> Result<(), CatalogError> {
         let pending = cards
             .iter()
             .flat_map(CompiledCard::all_abilities)
-            .filter_map(|ability| crate::compiler_named_conjure::name(&ability.spec))
+            .filter_map(|ability| ability.named_conjure.as_deref())
             .collect::<std::collections::BTreeSet<_>>();
         if pending.is_empty() {
             return Ok(());
@@ -216,7 +284,10 @@ impl CatalogBuilder {
                 && card.card.local_id.is_none()
                 && self
                     .conjure_definitions
-                    .insert(name.clone(), dense_id(self.catalog.card_count() + offset)?)
+                    .insert(
+                        name.clone(),
+                        self.catalog.card_id(&card_owner(&card.card), offset)?,
+                    )
                     .is_some()
             {
                 return Err(CatalogError::InvalidReference);
@@ -236,7 +307,9 @@ impl CatalogBuilder {
     }
 
     fn add_card(&mut self, compiled: CompiledCard) -> Result<(), CatalogError> {
-        let card_id: CardDefId = dense_id(self.catalog.card_count())?;
+        let owner = card_owner(&compiled.card);
+        self.catalog.begin_owner(&owner);
+        let card_id: CardDefId = self.catalog.card_id(&owner, 0)?;
         let mut faces = Vec::with_capacity(compiled.card.faces.len());
         for face_index in 0..compiled.card.faces.len() {
             faces.push(self.add_face(&compiled, card_id, face_index)?);
@@ -255,7 +328,7 @@ impl CatalogBuilder {
             .map(|keyword| registry_id(&self.catalog.registries().keywords, keyword))
             .collect::<Result<Vec<_>, _>>()?;
         let components = self.add_components(card_id, &compiled.card.components)?;
-        let printing: PrintingId = dense_id(self.catalog.printing_count())?;
+        let printing: PrintingId = self.catalog.next_printing_id()?;
         self.catalog.push_printing(PrintingDefinition {
             id: printing,
             card: card_id,
@@ -266,6 +339,13 @@ impl CatalogBuilder {
             games: compiled.card.printing.games.clone(),
             source_uri: compiled.card.printing.source_uri.clone(),
         });
+        let mut deck_restrictions = compiled.card.deck_restrictions;
+        if let Some(partner) = &compiled.card.partner_with {
+            let partner = registry_id(&self.catalog.registries().card_names, partner)?;
+            deck_restrictions.insert(vizier_content_magic::CardDeckRestriction::Partner(
+                vizier_content_magic::PartnerAbility::With(partner),
+            ));
+        }
         self.catalog.push_card(CardDefinition {
             id: card_id,
             oracle_id: compiled.card.oracle_id,
@@ -286,7 +366,7 @@ impl CatalogBuilder {
             components,
             printing,
             keywords,
-            deck_restrictions: compiled.card.deck_restrictions,
+            deck_restrictions,
             casting_restrictions: compiled.card.casting_restrictions,
         });
         Ok(())
@@ -298,8 +378,8 @@ impl CatalogBuilder {
         face_index: usize,
     ) -> Result<FaceDefId, CatalogError> {
         let face = &compiled.card.faces[face_index];
-        let face_id: FaceDefId = dense_id(self.catalog.face_count())?;
-        let cost_id: CostExprId = dense_id(self.catalog.cost_count())?;
+        let face_id: FaceDefId = self.catalog.next_face_id()?;
+        let cost_id: CostExprId = self.catalog.next_cost_id()?;
         let mana_cost = parse_mana_cost(&face.mana_symbols)?;
         let colors = face
             .colors
@@ -311,14 +391,26 @@ impl CatalogBuilder {
         let kicker_cost = compiled.kicker_costs[face_index]
             .as_ref()
             .map(|cost| {
-                let id: CostExprId = dense_id(self.catalog.cost_count())?;
+                let id: CostExprId = self.catalog.next_cost_id()?;
                 self.catalog.push_cost(cost.mana_cost.clone());
+                let second = cost
+                    .second
+                    .as_ref()
+                    .map(|second| {
+                        let id: CostExprId = self.catalog.next_cost_id()?;
+                        self.catalog.push_cost(second.clone());
+                        Ok(id)
+                    })
+                    .transpose()?;
                 Ok(crate::KickerCost {
                     mana_cost: id,
                     repeatable: cost.repeatable,
+                    second,
                 })
             })
             .transpose()?;
+        let kicker_additional_costs =
+            additional_cost::lower_costs(&face.kicker_additional_costs, self.catalog.registries())?;
         let bestow_cost = costs::add_typed_mana_cost(&mut self.catalog, face.bestow_cost.as_ref())?;
         let buyback = buyback::add(&mut self.catalog, face.buyback.as_ref())?;
         let sneak_cost = costs::add_typed_mana_cost(&mut self.catalog, face.sneak_cost.as_ref())?;
@@ -332,6 +424,10 @@ impl CatalogBuilder {
             costs::add_typed_mana_cost(&mut self.catalog, face.harmonize_cost.as_ref())?;
         let flashback_cost =
             costs::add_typed_mana_cost(&mut self.catalog, face.flashback_cost.as_ref())?;
+        let flashback_additional_costs = additional_cost::lower_costs(
+            &face.flashback_additional_costs,
+            self.catalog.registries(),
+        )?;
         let freerunning_cost =
             costs::add_typed_mana_cost(&mut self.catalog, face.freerunning_cost.as_ref())?;
         let prowl_cost = costs::add_typed_mana_cost(&mut self.catalog, face.prowl_cost.as_ref())?;
@@ -365,7 +461,10 @@ impl CatalogBuilder {
         let suspend = suspend::add(&mut self.catalog, face.suspend.as_ref())?;
         for ability in compiled.abilities.iter().filter(|ability| {
             usize::try_from(ability.face_index) == Ok(face_index)
-                && crate::compiler_emblem::abilities(&ability.spec).is_some()
+                && (compiled
+                    .emblems
+                    .contains_key(&(ability.face_index, ability.ordinal))
+                    || crate::compiler_emblem::abilities(&ability.spec).is_some())
         }) {
             let identity = crate::compiler_emblem::template_identity(
                 &compiled.card,
@@ -407,6 +506,7 @@ impl CatalogBuilder {
             name: registry_id(&self.catalog.registries().card_names, &face.name)?,
             mana_cost: cost_id,
             kicker_cost,
+            kicker_additional_costs,
             gift: face.gift,
             bestow_cost,
             buyback,
@@ -417,6 +517,7 @@ impl CatalogBuilder {
             converted_cast_cost,
             converted_cast_ordinal,
             flashback_cost,
+            flashback_additional_costs,
             harmonize_cost,
             mayhem,
             freerunning_cost,
@@ -500,12 +601,13 @@ impl CatalogBuilder {
         defer_linked: bool,
     ) -> Result<Vec<AbilityDefId>, CatalogError> {
         if defer_linked {
+            let row_owner = self.catalog.owner().to_owned();
             self.deferred_linked_abilities.extend(
                 abilities
                     .clone()
                     .filter(|ability| is_linked_companion(ability))
                     .cloned()
-                    .map(|ability| (ability, owner, source_name.to_owned())),
+                    .map(|ability| (ability, owner, source_name.to_owned(), row_owner.clone())),
             );
         }
         let definitions = abilities
@@ -515,13 +617,9 @@ impl CatalogBuilder {
                     ability,
                     self.catalog.registries(),
                 )?;
-                let entry_bound = crate::compiler_entry_counter_quantity::registered_ability(
-                    bound.as_ref(),
-                    self.catalog.registries(),
-                )?;
-                let ability = entry_bound.as_ref();
-                let id: AbilityDefId = dense_id(self.catalog.ability_count())?;
-                let program: ProgramId = dense_id(self.catalog.program_count())?;
+                let ability = bound.as_ref();
+                let id: AbilityDefId = self.catalog.next_ability_id()?;
+                let program: ProgramId = self.catalog.next_program_id()?;
                 self.catalog.push_program(ability.program.clone());
                 let mode_programs = push_mode_programs(&mut self.catalog, ability, program)?;
                 let payment_preparation_program = push_optional_program(
@@ -532,14 +630,17 @@ impl CatalogBuilder {
                     &mut self.catalog,
                     ability.payment_alternate_program.as_ref(),
                 )?;
+                let event_body =
+                    push_optional_program(&mut self.catalog, ability.event_body.as_ref())?;
                 let condition_program = ability
                     .condition_program
                     .as_ref()
                     .map(|condition| {
-                        let id: ProgramId = dense_id(
+                        let id = self.catalog.reserve_program_id(
                             self.condition_program_start + self.deferred_condition_programs.len(),
                         )?;
-                        self.deferred_condition_programs.push(condition.clone());
+                        self.deferred_condition_programs
+                            .push((id, condition.clone()));
                         Ok(id)
                     })
                     .transpose()?;
@@ -549,7 +650,7 @@ impl CatalogBuilder {
                     .as_ref()
                     .and_then(|activation| activation.mana_cost.as_ref())
                     .map(|mana_cost| {
-                        let id: CostExprId = dense_id(self.catalog.cost_count())?;
+                        let id: CostExprId = self.catalog.next_cost_id()?;
                         self.catalog.push_cost(mana_cost.clone());
                         Ok(id)
                     })
@@ -563,7 +664,7 @@ impl CatalogBuilder {
                     .target_count_cost_increase
                     .as_ref()
                     .map(|increase| {
-                        let id: CostExprId = dense_id(self.catalog.cost_count())?;
+                        let id: CostExprId = self.catalog.next_cost_id()?;
                         self.catalog.push_cost(increase.cost.clone());
                         Ok(id)
                     })
@@ -572,17 +673,20 @@ impl CatalogBuilder {
                     .continuous_programs
                     .iter()
                     .map(|continuous| {
-                        let id: ProgramId = dense_id(
+                        let id = self.catalog.reserve_program_id(
                             self.continuous_program_start + self.deferred_continuous_programs.len(),
                         )?;
-                        self.deferred_continuous_programs.push(continuous.clone());
+                        self.deferred_continuous_programs
+                            .push((id, continuous.clone()));
                         Ok(id)
                     })
                     .collect::<Result<Vec<_>, CatalogError>>()?;
+                let target_values = target_values::push(&mut self.catalog, &ability.spec.targets)?;
                 let mut shape = ability_shape_from_spec(
-                    &ability.spec,
+                    ability,
                     PrimaryProgramIds {
                         resolution: program,
+                        kind: ability.program.kind,
                         condition: condition_program,
                         payment_preparation: payment_preparation_program,
                         payment_alternate: payment_alternate_program,
@@ -590,35 +694,30 @@ impl CatalogBuilder {
                     activation_cost,
                     resolution_payment_cost,
                     target_count_cost_increase,
-                    &continuous_programs,
+                    (&continuous_programs, &target_values),
                     self.catalog.registries(),
+                )?;
+                shape.programs.event_body = event_body;
+                programs::push_cost_adjustment(&mut self.catalog, ability, &mut shape.activation)?;
+                if let Some(predicate) = &ability.activation_mana_colors_among {
+                    let predicate = target_predicate(self.catalog.registries(), predicate)?;
+                    shape
+                        .activation
+                        .as_mut()
+                        .ok_or(CatalogError::InvalidReference)?
+                        .mana_colors_among = Some(predicate);
+                }
+                programs::push_static_value(
+                    &mut self.catalog,
+                    ability,
+                    &mut shape.static_contributions,
                 )?;
                 crate::compiler::keyword_procedures::register_capture(
                     &mut self.catalog,
-                    &ability.spec,
+                    ability,
                     &mut shape.trigger,
                 )?;
-                if matches!(
-                    ability.mechanic_id.as_str(),
-                    "attachment.reconfigure_attach" | "attachment.reconfigure_detach"
-                ) {
-                    shape.traits.remove(&AbilityTrait::Equip);
-                    shape.traits.insert(AbilityTrait::Reconfigure);
-                }
-                shape
-                    .traits
-                    .extend(card_name_self_reference_trait(ability, source_name));
-                if ability.solved {
-                    shape.traits.insert(AbilityTrait::Solved);
-                }
-                if let Some(level) = ability.class_level {
-                    shape.traits.insert(AbilityTrait::ClassLevel(level));
-                }
-                if let Some((minimum, maximum)) = ability.level_range {
-                    shape
-                        .traits
-                        .insert(AbilityTrait::LevelRange { minimum, maximum });
-                }
+                add_printed_traits(ability, source_name, &mut shape.traits);
                 shape
                     .programs
                     .continuous
@@ -645,15 +744,24 @@ impl CatalogBuilder {
                         crate::compiler_damage::variable_mana_life_gain_bound(&ability.spec),
                     variable_maximum: ability.spec.variable_maximum,
                     trigger: shape.trigger.map(Box::new),
+                    trigger_rule: crate::trigger_rule_spec::rule_of(&ability.spec.effects)
+                        .map(|rule| {
+                            rule.definition(|name| {
+                                registry_id(&self.catalog.registries().subtypes, name)
+                            })
+                            .map(Box::new)
+                        })
+                        .transpose()?,
                     resolution_payment: shape.resolution_payment.map(Box::new),
                     resolution_sacrifice: shape.resolution_sacrifice.map(Box::new),
                     resolution_object_choice: shape.resolution_object_choice.map(Box::new),
-                    resolution_number_choice: crate::compiler_resolution_number::choice(
-                        &ability.spec,
-                    )
-                    .map(Box::new),
+                    resolution_number_choice: ability.resolution_number_choice.clone().or_else(
+                        || crate::compiler_resolution_number::choice(&ability.spec).map(Box::new),
+                    ),
                     resolution_objects: shape.resolution_objects,
-                    resolution_subgame: crate::compiler_subgame::definition(&ability.spec),
+                    resolution_subgame: ability
+                        .resolution_subgame
+                        .or_else(|| crate::compiler_subgame::definition(&ability.spec)),
                     resolution_mana_spend_restrictions: shape.resolution_mana_spend_restrictions,
                     static_contributions: shape.static_contributions,
                     targets: shape.targets,
@@ -667,7 +775,9 @@ impl CatalogBuilder {
                         }
                         AbilityOwner::Token(_) => None,
                     },
-                    named_conjure_definition: crate::compiler_named_conjure::name(&ability.spec)
+                    named_conjure_definition: ability
+                        .named_conjure
+                        .as_deref()
                         .map(|name| {
                             self.conjure_definitions
                                 .get(name)
@@ -676,7 +786,6 @@ impl CatalogBuilder {
                         })
                         .transpose()?,
                     token_definitions: ability
-                        .spec
                         .referenced_tokens()
                         .map(|token| {
                             self.token_ids
@@ -690,12 +799,26 @@ impl CatalogBuilder {
                         &ability.mechanic_id,
                     )?,
                     programs: shape.programs,
+                    display: ability
+                        .display
+                        .as_ref()
+                        .map(|display| {
+                            let registries = self.catalog.registries();
+                            let name = registry_id(&registries.card_names, source_name)?;
+                            display::template(display, name, |subtype| {
+                                registries.subtypes.id_for(subtype)
+                            })
+                            .map(Box::new)
+                            .ok_or(CatalogError::InvalidReference)
+                        })
+                        .transpose()?,
                 };
                 self.record_ability(
                     ability,
                     definition,
                     PrimaryProgramIds {
                         resolution: program,
+                        kind: ability.program.kind,
                         condition: condition_program,
                         payment_preparation: payment_preparation_program,
                         payment_alternate: payment_alternate_program,
@@ -711,15 +834,27 @@ impl CatalogBuilder {
     fn add_tokens(
         &mut self,
         tokens: &BTreeMap<TokenKey, &CompiledToken>,
+        named: &BTreeMap<String, named_tokens::Named<'_>>,
     ) -> Result<(), CatalogError> {
-        for (index, key) in tokens.keys().enumerate() {
-            self.token_ids
-                .insert(key.clone(), dense_id(self.catalog.token_count() + index)?);
+        for (index, (key, compiled)) in tokens.iter().enumerate() {
+            let id = self
+                .catalog
+                .token_id(&crate::token_key::ledger_owner(&compiled.spec), index)?;
+            self.token_ids.insert(key.clone(), id);
         }
         for compiled in tokens.values() {
             let token = &compiled.spec;
-            let id: TokenDefId = dense_id(self.catalog.token_count())?;
-            let mana_cost: CostExprId = dense_id(self.catalog.cost_count())?;
+            let owner = crate::token_key::ledger_owner(token);
+            self.catalog.begin_owner(&owner);
+            let id: TokenDefId = self.catalog.token_id(&owner, 0)?;
+            if token.named_card {
+                let named = named
+                    .get(&token.name)
+                    .ok_or(CatalogError::InvalidReference)?;
+                self.add_named_token(id, named)?;
+                continue;
+            }
+            let mana_cost: CostExprId = self.catalog.next_cost_id()?;
             self.catalog
                 .push_cost(token.mana_cost.clone().unwrap_or_else(|| ManaCostExpr {
                     symbols: Vec::new(),
@@ -737,6 +872,13 @@ impl CatalogBuilder {
             let is_creature = token
                 .permanent_types
                 .contains(&crate::PermanentType::Creature);
+            // A Vehicle has power and toughness while it is not a creature
+            // (rule 301.7).
+            let has_stats = is_creature
+                || token.subtypes.iter().any(|subtype| subtype == "Vehicle")
+                || token.copy_changes.contains(
+                    &vizier_content_magic::token_copy_program::CopyChange::SetPowerToughness,
+                );
             self.catalog.push_token(TokenDefinition {
                 transform_into: token
                     .transform_into
@@ -766,8 +908,12 @@ impl CatalogBuilder {
                         .map(|value| registry_id(&self.catalog.registries().subtypes, value))
                         .collect::<Result<_, _>>()?,
                 },
-                power: is_creature.then_some(NumberExpr::Constant(token.power)),
-                toughness: is_creature.then_some(NumberExpr::Constant(token.toughness)),
+                power: has_stats.then(|| token_stat(token.power, token.size_at_creation[0])),
+                toughness: has_stats
+                    .then(|| token_stat(token.toughness, token.size_at_creation[1])),
+                loyalty: token
+                    .loyalty
+                    .map(vizier_content_magic::NumberExpr::Constant),
                 abilities,
                 keywords: token
                     .keywords
@@ -778,6 +924,7 @@ impl CatalogBuilder {
                     .collect::<Result<Vec<_>, _>>()?,
                 abilities_as_sentence: token.abilities_as_sentence,
                 self_reference_is_creature: token.self_reference_is_creature,
+                copy_changes: token.copy_changes.clone(),
             });
         }
         Ok(())
@@ -791,7 +938,7 @@ impl CatalogBuilder {
         components
             .iter()
             .map(|component| {
-                let id: ComponentDefId = dense_id(self.catalog.component_count())?;
+                let id: ComponentDefId = self.catalog.next_component_id()?;
                 self.catalog.push_component(ComponentDefinition {
                     id,
                     card,
@@ -853,6 +1000,40 @@ fn collect_tokens(
     Ok(tokens)
 }
 
+/// The traits that the ability's mechanic, layer and level range state.
+fn add_printed_traits(
+    ability: &CompiledAbility,
+    source_name: &str,
+    traits: &mut BTreeSet<AbilityTrait>,
+) {
+    // The engine attaches an Aura spell to its target as it
+    // resolves (rule 608.3b).
+    if ability.mechanic_id == crate::catalog_builder::display::NODE_ENCHANT {
+        traits.insert(AbilityTrait::AuraSpell);
+    }
+    if matches!(
+        ability.mechanic_id.as_str(),
+        "attachment.reconfigure_attach" | "attachment.reconfigure_detach"
+    ) {
+        traits.insert(AbilityTrait::Reconfigure);
+    }
+    traits.extend(card_name_self_reference_trait(ability, source_name));
+    // A source characteristic definition applies before other effects in
+    // its layer, including while its source is outside the battlefield.
+    if defines_own_characteristics(ability) {
+        traits.insert(AbilityTrait::CharacteristicDefining);
+    }
+    if ability.solved {
+        traits.insert(AbilityTrait::Solved);
+    }
+    if let Some(level) = ability.class_level {
+        traits.insert(AbilityTrait::ClassLevel(level));
+    }
+    if let Some((minimum, maximum)) = ability.level_range {
+        traits.insert(AbilityTrait::LevelRange { minimum, maximum });
+    }
+}
+
 fn ability_program_count(ability: &CompiledAbility) -> usize {
     1 + ability
         .modes
@@ -860,8 +1041,21 @@ fn ability_program_count(ability: &CompiledAbility) -> usize {
         .enumerate()
         .filter(|(index, mode)| *index != 0 || mode.program != ability.program)
         .count()
+        + usize::from(ability.activation_cost_adjustment.is_some())
+        + usize::from(ability.static_value.is_some())
         + usize::from(ability.payment_preparation_program.is_some())
         + usize::from(ability.payment_alternate_program.is_some())
+        + usize::from(ability.event_body.is_some())
+        + target_values::count(ability)
+        + usize::from(
+            ability
+                .spec
+                .mode_choice
+                .as_ref()
+                .and_then(|choice| choice.extension.maximum_condition.as_ref())
+                .and_then(crate::ModeCountSpec::program)
+                .is_some(),
+        )
 }
 
 fn is_linked_companion(ability: &CompiledAbility) -> bool {
@@ -870,10 +1064,15 @@ fn is_linked_companion(ability: &CompiledAbility) -> bool {
         .is_some_and(|link| link.role == AbilityLinkRole::Pair)
 }
 
-fn dense_id<K>(length: usize) -> Result<DenseId<K>, CatalogError> {
-    u32::try_from(length)
-        .map(DenseId::from_index)
-        .map_err(|_| CatalogError::Capacity)
+/// The ledger owner of a card's rows: its official or authored identity.
+fn card_owner(card: &crate::NormalizedCard) -> String {
+    match &card.local_id {
+        Some(local) => format!(
+            "local:{}:{}:{}",
+            local.namespace, local.card, local.revision
+        ),
+        None => format!("card:{}", card.oracle_id),
+    }
 }
 
 pub(super) fn validate_oracle_ids(cards: &[CompiledCard]) -> Result<(), CatalogError> {
@@ -904,6 +1103,7 @@ pub(super) fn collect_registries(
     let mut card_names = BTreeSet::new();
     for card in cards {
         card_names.insert(card.card.name.clone());
+        card_names.extend(card.selection_names.iter().cloned());
         card_names.extend(
             card.card
                 .components
@@ -924,6 +1124,10 @@ pub(super) fn collect_registries(
                 .map(|ability| ability.mechanic_id.clone()),
         );
         for ability in card.all_abilities() {
+            // A card that gains suspend gets haste as it is cast (702.62a).
+            if ability.mechanic_id == "internal.gained_suspend" {
+                keywords.insert("Haste".to_owned());
+            }
             if let Some(cleave) = ability
                 .spec
                 .mode_choice
@@ -932,10 +1136,7 @@ pub(super) fn collect_registries(
             {
                 mechanics.insert(cleave.mechanic.clone());
             }
-            if ability
-                .spec
-                .changes_text_words(TextWordDomain::BasicLandType)
-            {
+            if ability.changes_text_words(TextWordDomain::BasicLandType) {
                 subtypes
                     .extend(["Plains", "Island", "Swamp", "Mountain", "Forest"].map(str::to_owned));
                 keywords.extend(
@@ -949,15 +1150,9 @@ pub(super) fn collect_registries(
                     .map(str::to_owned),
                 );
             }
-            card_names.extend(
-                ability
-                    .spec
-                    .referenced_tokens()
-                    .map(|token| token.name.clone()),
-            );
+            card_names.extend(ability.referenced_tokens().map(|token| token.name.clone()));
             keywords.extend(
                 ability
-                    .spec
                     .referenced_keywords()
                     .map(|keyword| keyword.oracle_name().to_owned()),
             );
@@ -968,13 +1163,93 @@ pub(super) fn collect_registries(
                     .map(|value| value.oracle_name().to_owned()),
             );
             card_types.extend(ability.spec.referenced_card_type_names().map(str::to_owned));
-            subtypes.extend(ability.spec.referenced_subtypes().map(str::to_owned));
+            let (characteristic_types, characteristic_subtypes, spell_types) =
+                ability.node_characteristic_vocabulary();
+            card_types.extend(
+                characteristic_types
+                    .into_iter()
+                    .map(|kind| kind.oracle_name().to_owned()),
+            );
+            card_types.extend(spell_types.into_iter().map(str::to_owned));
+            subtypes.extend(characteristic_subtypes);
+            if let Some(selector) = &ability.static_selector {
+                card_types.extend(
+                    selector
+                        .permanent_types
+                        .iter()
+                        .chain(&selector.excluded_permanent_types)
+                        .map(|kind| kind.oracle_name().to_owned()),
+                );
+                subtypes.extend(selector.subtypes.iter().cloned());
+                subtypes.extend(
+                    selector
+                        .predicate
+                        .iter()
+                        .flat_map(|predicate| predicate.subtypes())
+                        .map(str::to_owned),
+                );
+                supertypes.extend(selector.supertype.map(|kind| kind.oracle_name().to_owned()));
+            }
+            if let Some(condition) = &ability.static_condition {
+                card_types.extend(
+                    condition
+                        .graveyard_card_types()
+                        .iter()
+                        .map(|ty| ty.oracle_name().to_owned()),
+                );
+                card_types.extend(
+                    crate::ability_references::condition_permanent_types(condition)
+                        .into_iter()
+                        .map(|kind| kind.oracle_name().to_owned()),
+                );
+                subtypes.extend(
+                    crate::ability_references::condition_subtypes(condition)
+                        .into_iter()
+                        .map(str::to_owned),
+                );
+                let mut current = condition;
+                while let crate::EffectCondition::Not(inner) = current {
+                    current = inner;
+                }
+                if matches!(
+                    current,
+                    crate::EffectCondition::SourceControllerControlsSnowLand
+                ) {
+                    supertypes.insert("Snow".to_owned());
+                }
+            }
+            if ability.needs_implicit_creature_type() {
+                card_types.insert("Creature".to_owned());
+            }
+            if let Ok(Some(choice)) =
+                vizier_content_magic::decode_entry_characteristics(&ability.program)
+            {
+                subtypes.extend(
+                    choice
+                        .options
+                        .into_iter()
+                        .filter_map(|option| option.add_subtype),
+                );
+            }
+            subtypes.extend(ability.referenced_subtypes().map(str::to_owned));
+            subtypes.extend(
+                ability
+                    .display
+                    .iter()
+                    .flat_map(display::subtypes)
+                    .map(str::to_owned),
+            );
             if let Some(subtype) = crate::compiler_draw_life::subtype(&ability.spec) {
                 subtypes.insert(subtype.to_owned());
             }
             supertypes.extend(ability.spec.referenced_supertypes().map(str::to_owned));
+            supertypes.extend(ability.node_constant_supertypes().map(str::to_owned));
         }
         for face in &card.card.faces {
+            // Bestow adds the Aura subtype only while bestowed (702.103).
+            if face.bestow_cost.is_some() {
+                subtypes.insert("Aura".to_owned());
+            }
             crate::compiler_splice::collect(
                 &face.splice,
                 &mut card_types,
@@ -982,6 +1257,18 @@ pub(super) fn collect_registries(
                 &mut supertypes,
             );
             crate::compiler_suspend::collect_keywords(face.suspend.as_ref(), &mut keywords);
+            crate::compiler_buyback::collect_costs(
+                &face.kicker_additional_costs,
+                &mut card_types,
+                &mut subtypes,
+                &mut supertypes,
+            );
+            crate::compiler_buyback::collect_costs(
+                &face.flashback_additional_costs,
+                &mut card_types,
+                &mut subtypes,
+                &mut supertypes,
+            );
             crate::compiler_buyback::collect(
                 face.buyback.as_ref(),
                 &mut card_types,
@@ -1133,6 +1420,7 @@ struct AbilityShape {
 #[derive(Clone, Copy)]
 struct PrimaryProgramIds {
     resolution: ProgramId,
+    kind: ProgramKind,
     condition: Option<ProgramId>,
     payment_preparation: Option<ProgramId>,
     payment_alternate: Option<ProgramId>,
@@ -1140,6 +1428,7 @@ struct PrimaryProgramIds {
 
 fn trigger_definition(
     spec: &AbilitySpec,
+    captures: Option<&[crate::TriggerCapture]>,
     condition_program: Option<ProgramId>,
     registries: &SemanticRegistries,
 ) -> Result<Option<TriggerDefinition>, CatalogError> {
@@ -1213,38 +1502,43 @@ fn trigger_definition(
                     }
                     _ => trigger.subject,
                 },
-                captures: trigger_captures::for_spec(spec, trigger),
+                captures: captures.map_or_else(
+                    || trigger_captures::for_spec(spec, trigger),
+                    <[crate::TriggerCapture]>::to_vec,
+                ),
             })
         })
         .transpose()
 }
 
-fn is_rampage_spec(spec: &AbilitySpec) -> bool {
-    spec.kind == AbilityKind::Triggered
-        && spec.trigger.as_ref().is_some_and(|trigger| {
-            trigger.event == crate::TriggerEventKind::BecomesBlocked
-                && trigger.subject == crate::TriggerSubject::Source
+fn static_condition(
+    ability: &CompiledAbility,
+    program: Option<ProgramId>,
+    registries: &SemanticRegistries,
+) -> Result<Option<vizier_content_magic::PermanentSetCondition>, CatalogError> {
+    ability
+        .static_condition
+        .as_ref()
+        .map(|condition| {
+            crate::compiler_permanent_condition::lower_static(registries, condition, program)
         })
-        && matches!(
-            spec.effects.as_slice(),
-            [EffectSpec::CombatCountPowerToughness {
-                power: NumberExpr::Constant(power),
-                toughness: NumberExpr::Constant(toughness),
-                count: crate::CombatCountSpec::BlockersBeyondFirst,
-                recipient: crate::EffectRecipient::Source,
-            }] if power == toughness && *power > 0
-        )
+        .transpose()
 }
 
 fn ability_shape_from_spec(
-    spec: &AbilitySpec,
+    ability: &CompiledAbility,
     programs: PrimaryProgramIds,
     activation_cost: Option<super::CostExprId>,
     resolution_payment_cost: Option<ResolutionPaymentCost>,
     target_count_cost: Option<super::CostExprId>,
-    continuous_programs: &[ProgramId],
+    (continuous_programs, target_values): (&[ProgramId], &[ProgramId]),
     registries: &SemanticRegistries,
 ) -> Result<AbilityShape, CatalogError> {
+    let spec = &ability.spec;
+    let captures = ability.trigger_captures.as_deref();
+    if (captures.is_some() || ability.trigger_optional) && spec.trigger.is_none() {
+        return Err(CatalogError::InvalidReference);
+    }
     let activation = activation_definition(spec.activation.as_ref(), activation_cost, registries)?;
     let additional_costs = additional_cost_definitions(spec, registries)?;
     let target_count_cost_increase = spec.target_count_cost_increase.as_ref().map(|increase| {
@@ -1253,7 +1547,7 @@ fn ability_shape_from_spec(
             cost: target_count_cost.expect("target-count cost was built"),
         }
     });
-    let trigger = trigger_definition(spec, programs.condition, registries)?;
+    let trigger = trigger_definition(spec, captures, programs.condition, registries)?;
     let resolution_payment =
         spec.resolution_payment
             .as_ref()
@@ -1288,9 +1582,35 @@ fn ability_shape_from_spec(
     let resolution_objects = resolution_object_definitions(&spec.resolution_objects);
     let resolution_mana_spend_restrictions =
         mana_spend_restrictions::link(registries, &spec.resolution_mana_spend_restrictions)?;
-    let targets = target_groups(registries, &spec.targets)?;
-    let static_contributions =
-        static_contributions(spec, programs.resolution, continuous_programs, registries)?;
+    let targets = target_groups(registries, &spec.targets, target_values)?;
+    let static_contributions = if let Some(selector) = &ability.static_selector {
+        if spec.kind != AbilityKind::Static
+            || programs.kind != vizier_rules::ProgramKind::ContinuousContribution
+            || !continuous_programs.is_empty()
+            || !spec.effects.is_empty()
+        {
+            return Err(CatalogError::InvalidReference);
+        }
+        vec![StaticContribution {
+            program: programs.resolution,
+            layer: None,
+            // Its program joins the catalog after this shape is built.
+            value: None,
+            condition: static_condition(ability, programs.condition, registries)?,
+            selector: static_selector_definition(registries, selector)?,
+        }]
+    } else {
+        if ability.static_condition.is_some() {
+            return Err(CatalogError::InvalidReference);
+        }
+        static_contributions(
+            spec,
+            programs.resolution,
+            continuous_programs,
+            programs.condition,
+            registries,
+        )?
+    };
     let mut traits = match spec.kind {
         AbilityKind::Spell => BTreeSet::from([AbilityTrait::SpellAbility]),
         AbilityKind::Activated
@@ -1307,20 +1627,25 @@ fn ability_shape_from_spec(
     };
     if spec.trigger.as_ref().is_some_and(|trigger| {
         trigger.event == crate::TriggerEventKind::AbilityActivated
-            && spec.effects.iter().any(|effect| {
-                matches!(
-                    effect,
-                    EffectSpec::TriggerPlayerChange {
-                        effect: crate::TriggerEffect::AddMana { .. }
-                            | crate::TriggerEffect::AddManaOfProducedKind { .. }
-                            | crate::TriggerEffect::AddManaOfSourceChosenColor { .. }
-                            | crate::TriggerEffect::MayAddManaForSnowLand { .. }
-                    } | EffectSpec::ManaProduction {
-                        amount: Some(_),
-                        ..
-                    }
-                )
-            })
+            && ((trigger.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+                && trigger.activation_cost_filter
+                    == crate::TriggerActivationCostFilter::TapsSource
+                && spec.targets.is_empty()
+                && adds_mana_immediately(&ability.program))
+                || spec.effects.iter().any(|effect| {
+                    matches!(
+                        effect,
+                        EffectSpec::TriggerPlayerChange {
+                            effect: crate::TriggerEffect::AddMana { .. }
+                                | crate::TriggerEffect::AddManaOfProducedKind { .. }
+                                | crate::TriggerEffect::AddManaOfSourceChosenColor { .. }
+                                | crate::TriggerEffect::MayAddManaForSnowLand { .. }
+                        } | EffectSpec::ManaProduction {
+                            amount: Some(_),
+                            ..
+                        }
+                    )
+                }))
     }) {
         traits.insert(AbilityTrait::ManaAbility);
     }
@@ -1334,7 +1659,7 @@ fn ability_shape_from_spec(
     if spec.effects.contains(&EffectSpec::AuraAttachment) {
         traits.insert(AbilityTrait::AuraSpell);
     }
-    if spec.uses_attached_object() {
+    if ability.uses_attached_object || spec.uses_attached_object() {
         traits.insert(AbilityTrait::UsesAttachedObject);
     }
     if matches!(
@@ -1349,13 +1674,19 @@ fn ability_shape_from_spec(
         }
         None => {}
     }
-    if spec.effects.iter().any(|effect| {
+    // The distribution action consumes the announced X and group shares
+    // on both compilation paths. Preserve the trait used by 601.2d. A
+    // printed total is read from the program instead.
+    if ability.program.operations.iter().any(|op| {
         matches!(
-            effect,
-            EffectSpec::Primitive(crate::EffectPrimitive::DistributeCounters {
-                amount: NumberExpr::Variable(NumberVariable::ChosenX),
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::DistributeCounters,
+                inputs,
                 ..
-            })
+            } if inputs
+                .get(2)
+                .is_some_and(|total| ability.program.parameters.contains(total))
         )
     }) {
         traits.insert(AbilityTrait::DistributesChosenXAmongTargets);
@@ -1363,10 +1694,14 @@ fn ability_shape_from_spec(
     if spec.effects.as_slice() == [EffectSpec::AttachTargetToTarget] && spec.targets.len() == 2 {
         traits.insert(AbilityTrait::AttachesTargetToTarget);
     }
-    if crate::compiler_equip::is_equip_spec(spec) {
+    if spec
+        .activation
+        .as_ref()
+        .is_some_and(|activation| activation.equip)
+    {
         traits.insert(AbilityTrait::Equip);
     }
-    if has_optional_resolution(spec) {
+    if ability.trigger_optional || has_optional_resolution(spec) {
         traits.insert(AbilityTrait::OptionalResolution);
     }
     if spec
@@ -1376,34 +1711,29 @@ fn ability_shape_from_spec(
     {
         traits.insert(AbilityTrait::ChooseModesOnResolution);
     }
-    if is_rampage_spec(spec) {
+    if ability.rampage {
         traits.insert(AbilityTrait::Rampage);
     }
     if spec.trigger.as_ref().is_some_and(|trigger| {
-        matches!(
-            trigger.observation_condition,
-            Some(crate::TriggerObservationCondition::OnceEachTurn(_))
-        )
+        trigger
+            .observation_condition
+            .as_ref()
+            .is_some_and(crate::TriggerObservationCondition::once_each_turn)
     }) {
         traits.insert(AbilityTrait::TriggerOnceEachTurn);
     }
-    let programs = match spec.kind {
-        AbilityKind::Static if spec.effects.iter().any(entry::is_entry_replacement) => {
-            AbilityPrograms {
-                replacement: Some(programs.resolution),
-                ..AbilityPrograms::default()
-            }
-        }
-        AbilityKind::Static => AbilityPrograms {
-            continuous: vec![programs.resolution],
-            ..AbilityPrograms::default()
-        },
-        AbilityKind::Spell | AbilityKind::Activated | AbilityKind::Triggered => AbilityPrograms {
-            condition: programs.condition,
-            resolution: Some(programs.resolution),
-            ..AbilityPrograms::default()
-        },
-    };
+    if let Some(crate::TriggerObservationCondition::UseLimit(limit, _)) = spec
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.observation_condition.as_ref())
+    {
+        traits.insert(if limit.each_turn {
+            AbilityTrait::TriggerTimesEachTurn(limit.uses)
+        } else {
+            AbilityTrait::TriggerOnlyOnce
+        });
+    }
+    let programs = ability_programs(spec.kind, programs)?;
     Ok(AbilityShape {
         kind: spec.kind,
         active_zones: ZonePredicate {
@@ -1422,6 +1752,56 @@ fn ability_shape_from_spec(
         targets,
         traits,
         programs,
+    })
+}
+
+/// The programs of a shape, by the slot that each kind of ability fills.
+fn ability_programs(
+    kind: AbilityKind,
+    programs: PrimaryProgramIds,
+) -> Result<AbilityPrograms, CatalogError> {
+    Ok(match kind {
+        AbilityKind::Static => match programs.kind {
+            ProgramKind::Replacement => AbilityPrograms {
+                // An entry can ask a condition of its own.
+                condition: programs.condition,
+                replacement: Some(programs.resolution),
+                ..AbilityPrograms::default()
+            },
+            ProgramKind::ContinuousContribution => AbilityPrograms {
+                // A cost rule can ask a condition of its own.
+                condition: programs.condition,
+                continuous: vec![programs.resolution],
+                ..AbilityPrograms::default()
+            },
+            ProgramKind::Resolution
+            | ProgramKind::ActivatedCost
+            | ProgramKind::TriggerCondition
+            | ProgramKind::TriggerResolution
+            | ProgramKind::StateBasedAction
+            | ProgramKind::ProjectionContribution
+            | ProgramKind::TriggerEventCondition => return Err(CatalogError::InvalidReference),
+        },
+        AbilityKind::Spell | AbilityKind::Activated | AbilityKind::Triggered => AbilityPrograms {
+            condition: programs.condition,
+            resolution: Some(programs.resolution),
+            ..AbilityPrograms::default()
+        },
+    })
+}
+
+/// Whether the program of a triggered ability adds mana, of a fixed kind or of
+/// a color that the player names.
+fn adds_mana_immediately(program: &vizier_rules::Program) -> bool {
+    [
+        vizier_rules::ActionKind::AddResource,
+        vizier_rules::ActionKind::ProduceColoredMana,
+    ]
+    .into_iter()
+    .any(|kind| {
+        program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::CoreAction(kind))
     })
 }
 
@@ -1464,6 +1844,8 @@ fn activation_definition(
                 )?,
                 tracking: activation.tracking,
                 authority: activation.authority,
+                cost_adjustment: None,
+                mana_colors_among: None,
             })
         })
         .transpose()

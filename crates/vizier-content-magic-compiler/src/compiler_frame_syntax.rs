@@ -30,6 +30,8 @@ pub enum FrameSyntaxSubject {
     MutateCost,
     MutateGraveyardPermission,
     GraveyardDiscardPermission,
+    /// "Partner with" names the other commander (rule 702.124j).
+    PartnerWith(String),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +55,10 @@ pub(super) fn bind_deck_restriction(
     clause: &str,
     position: (usize, usize, usize),
 ) -> Option<FrameSyntax> {
-    use crate::CardDeckRestriction::{CanBeCommander, RequiresAnte, UnlimitedCopies};
+    use crate::CardDeckRestriction::{
+        CanBeCommander, CommanderDeck, CommanderPair, CopyLimit, Partner, RequiresAnte,
+        UnlimitedCopies,
+    };
     use vizier_content_text::syntax::Recognized;
 
     let registry = match restriction {
@@ -66,7 +71,24 @@ pub(super) fn bind_deck_restriction(
         RequiresAnte if crate::compiler_ante::matches_deck_restriction_source(name, clause) => {
             crate::compiler_ante::registered_deck_restriction_registry()
         }
-        CanBeCommander | RequiresAnte | UnlimitedCopies => return None,
+        Partner(form) if crate::compiler_partner::matches_source(form, clause) => {
+            crate::compiler_partner::registry()
+        }
+        CommanderPair(pairing)
+            if crate::compiler_commander_rules::matches_pair(pairing, clause) =>
+        {
+            crate::compiler_commander_rules::registry()
+        }
+        CommanderDeck(allowance)
+            if crate::compiler_commander_rules::matches_allowance(allowance, clause) =>
+        {
+            crate::compiler_commander_rules::registry()
+        }
+        CopyLimit(limit) if crate::compiler_commander_rules::matches_copy_limit(limit, clause) => {
+            crate::compiler_commander_rules::copy_limit_registry()
+        }
+        CanBeCommander | RequiresAnte | UnlimitedCopies | Partner(_) | CommanderPair(_)
+        | CommanderDeck(_) | CopyLimit(_) => return None,
     };
     let [form] = registry.forms() else {
         return None;
@@ -75,6 +97,29 @@ pub(super) fn bind_deck_restriction(
         Recognized {
             form,
             value: FrameSyntaxSubject::DeckRestriction(restriction),
+        }
+        .into_registered(),
+        clause,
+        position,
+    ))
+}
+
+#[cfg(feature = "oracle-grammar")]
+pub(super) fn bind_partner_with(
+    partner: &str,
+    clause: &str,
+    position: (usize, usize, usize),
+) -> Option<FrameSyntax> {
+    if !crate::compiler_partner::matches_named_source(partner, clause) {
+        return None;
+    }
+    let [form] = crate::compiler_partner::registry().forms() else {
+        return None;
+    };
+    Some(locate(
+        vizier_content_text::syntax::Recognized {
+            form,
+            value: FrameSyntaxSubject::PartnerWith(partner.to_owned()),
         }
         .into_registered(),
         clause,
@@ -94,16 +139,4 @@ pub(crate) fn locate(
         clause: clause.to_owned(),
         subject,
     })
-}
-
-/// Retain the actual accepting registration for each flag in a clause.
-pub(super) fn keyword_flags(
-    parsed: Registered<Vec<String>>,
-    clause: &str,
-    position: (usize, usize, usize),
-) -> Vec<FrameSyntax> {
-    parsed
-        .into_items()
-        .map(|keyword| locate(keyword.map(FrameSyntaxSubject::Keyword), clause, position))
-        .collect()
 }

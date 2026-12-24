@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MID.diregraf-horde";
+case = "Diregraf Horde makes two decayed Zombies and exiles two graveyard cards, and a decayed Zombie that attacks is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Diregraf Horde"];
+covers = ["603.6a", "603.12", "702.147a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "d7947858-f11d-438c-8ad3-991afe950a11" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $y { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $z { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$x, $y];
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

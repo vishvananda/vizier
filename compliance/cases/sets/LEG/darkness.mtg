@@ -8,7 +8,8 @@ tags = ["set:LEG", "Darkness", "combat", "damage", "prevention"];
 covers = ["120.3", "510.1a", "608.2c", "615.1a", "615.7"];
 
 state {
-  mana A = { black: 1, red: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $attacker { counters = {"+1/+1": 1};
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

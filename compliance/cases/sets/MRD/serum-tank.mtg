@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MRD.serum-tank";
+case = "Serum Tank gets a charge counter for itself and for each artifact of either player, none for another creature, and pays one counter to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Serum Tank"];
+covers = ["603.6a", "122.1", "602.2b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = { colorless: 2 };
+  card oracle "62a3f892-11cf-4064-8186-381ae0f9aa23" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A cast $bear;
+  A pass priority;
+  B cast $ramen;
+  A activate $card ability printed 2;
+}

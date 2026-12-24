@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.snarling-warg-orc";
+case = "With an Orc the Warg has four power and can be blocked by two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Snarling Warg"];
+covers = ["702.111b", "509.1b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "978a7a96-ca79-4f73-a4c6-99d662605969" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $orc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$c1 -> $card, $c2 -> $card];
+  A assign combat_damage from $card = [$c1: 4, $c2: 0];
+}

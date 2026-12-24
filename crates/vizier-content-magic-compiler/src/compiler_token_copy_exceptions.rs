@@ -1,51 +1,5 @@
 //! Printed self-copy exceptions lower into copiable values and a delayed companion.
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, TokenSpec, TriggerControllerScope,
-    TriggerEventKind, TriggerStep,
-};
-use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
-
-pub(crate) fn combat_self_copy(
-    keyword: crate::GrantedKeyword,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut ast = crate::compiler_triggers::source_death_trigger_ast(
-        EffectSpec::TokenCopyWithKeywordException {
-            token: TokenSpec {
-                mana_cost: None,
-                supertypes: Vec::new(),
-                transform_into: None,
-                entry_mode: crate::TokenEntryMode::Standard,
-                name: "Copy Token".to_owned(),
-                copy_target: true,
-                colors: Vec::new(),
-                permanent_types: vec![crate::PermanentType::Creature],
-                subtypes: Vec::new(),
-                power: 0,
-                toughness: 0,
-                keywords: vec![keyword],
-                abilities: Vec::new(),
-                abilities_as_sentence: false,
-                self_reference_is_creature: true,
-            },
-            keyword,
-            loses_soulbond: true,
-            boundary: ScheduleBoundaryKind::any(ScheduleStep::EndOfCombat),
-        },
-    );
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        unreachable!()
-    };
-    trigger.event = TriggerEventKind::StepOrPhase;
-    trigger.from_zone = None;
-    trigger.to_zone = None;
-    trigger.step = Some(TriggerStep::BeginningOfCombat);
-    trigger.controller_scope = TriggerControllerScope::SourceController;
-    (
-        ast,
-        "trigger.self_copy_keyword_exception",
-        "object.self_copy_keyword_exception",
-    )
-}
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 
 pub(crate) fn schedule(spec: &AbilitySpec) -> Option<crate::compiler_schedule::ScheduledPlan> {
     if !matches!(spec.kind, AbilityKind::Triggered | AbilityKind::Activated)

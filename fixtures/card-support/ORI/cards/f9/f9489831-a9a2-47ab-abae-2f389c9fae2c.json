@@ -5,8 +5,14 @@
   "collector_numbers": [
     "14"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.ORI.gideon-s-phalanx",
+    "set.ORI.gideon-s-phalanx-one"
+  ]
 }

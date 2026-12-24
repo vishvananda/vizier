@@ -5,8 +5,16 @@
   "collector_numbers": [
     "327"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell"
+  ],
+  "set_cases": [
+    "set.DSC.tainted-peak",
+    "set.DSC.tainted-peak-black",
+    "set.DSC.tainted-peak-colorless",
+    "set.DSC.tainted-peak-kind",
+    "set.DSC.tainted-peak-no-swamp"
+  ]
 }

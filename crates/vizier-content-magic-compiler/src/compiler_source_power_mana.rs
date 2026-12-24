@@ -5,16 +5,6 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-pub(crate) fn source_power_mana(color: crate::ManaColor) -> EffectSpec {
-    EffectSpec::Primitive(EffectPrimitive::ProduceResources {
-        choices: vec![vec![color]],
-        recipient: crate::ResourceRecipient::ActivatingPlayer,
-        stored_kind: None,
-        dynamic_count: Some(ResolutionNumberExpression::SourcePower),
-        validation: false,
-    })
-}
-
 pub(super) fn lower(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::Primitive(EffectPrimitive::ProduceResources {
         choices,

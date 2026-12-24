@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.events.state_trigger_three_loyalty";
+case = "A state trigger does not trigger at three loyalty counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-state-trigger-three-loyalty"];
+covers = ["603.8", "606.3"];
+
+state {
+  card oracle "7cec9021-6f25-4fd8-b40e-adf4ffd3a7b8" as $garruk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $garruk ability printed 2 targeting $bears hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SNC.bootleggers-stash";
+case = "A land has the Treasure ability only for the controller of the Stash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Bootleggers' Stash"];
+covers = ["613.1f", "602.2a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  card oracle "d1deba03-b26a-4a0d-b242-24bb3a3f9ea6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $land ability printed 2;
+}

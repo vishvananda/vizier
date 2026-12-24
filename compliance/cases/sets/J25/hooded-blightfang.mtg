@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.hooded-blightfang";
+case = "Each attacking creature with deathtouch drains one life, a creature without it does not, and deathtouch kills the big blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Hooded Blightfang"];
+covers = ["702.2b", "603.2", "508.1m", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "342eb666-838c-43d0-bf52-2f704f2a80e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50863075-a30b-4238-8e31-5af32a39d886" as $chevill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $chevill, $bear] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+}

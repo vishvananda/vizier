@@ -99,16 +99,26 @@ fn several_production_effect_units_are_not_a_scalar_query_failure() {
     let multiple = classify_mana_production(units.clone());
     assert_eq!(multiple, ManaProductionQuery::Multiple(units.clone()));
     assert_eq!(multiple.units(), units);
-    assert_eq!(
-        engine.mana_units_from_effects(
-            activation,
-            &[ProgramEffect::LifeChange {
-                player: PlayerId(1),
-                amount: 1,
-            }]
-        ),
-        Err(EngineFault::ManaAbilityShape),
-    );
+    let life = || ProgramEffect::LifeChange {
+        player: PlayerId(1),
+        amount: 1,
+    };
+    let damage = |player| ProgramEffect::Damage {
+        target: crate::state::TargetRef::Player(player),
+        amount: 1,
+    };
+    let [red, green] = effects;
+    let of = |effects: &[ProgramEffect]| engine.mana_units_from_effects(activation, effects);
+    // A change of life may follow the mana and adds no unit. It stands alone
+    // when the amount of mana is zero.
+    assert_eq!(of(&[life()]), Ok(Some(Vec::new())));
+    assert_eq!(of(&[red.clone(), green, life()]), Ok(Some(units)));
+    // Mana does not follow another effect, and the ability damages nobody but
+    // its controller.
+    let refused = Err(EngineFault::ManaAbilityShape);
+    assert_eq!(of(&[life(), red.clone()]), refused);
+    assert_eq!(of(&[damage(PlayerId(2))]), refused);
+    assert_eq!(of(&[red, damage(PlayerId(2))]), refused);
 }
 
 #[test]

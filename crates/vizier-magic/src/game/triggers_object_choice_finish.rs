@@ -7,7 +7,14 @@ pub(super) fn finish_ability_object_choice(
     requests: Vec<ZoneChangeRequest>,
     library_edits: Vec<crate::state::LibraryEdit>,
 ) -> MagicOutcome {
-    finish_ability_object_choice_with_draws(engine, meta, object, Vec::new(), requests, library_edits)
+    finish_ability_object_choice_with_draws(
+        engine,
+        meta,
+        object,
+        Vec::new(),
+        requests,
+        library_edits,
+    )
 }
 
 pub(super) fn finish_ability_object_choice_with_draws(
@@ -23,6 +30,7 @@ pub(super) fn finish_ability_object_choice_with_draws(
         meta,
         object,
         StackEffectCommit {
+            reveal_grants: Vec::new(),
             finalize: true,
             source_plan: super::payment::ManaSourcePaymentPlan::default(),
             payment_change: Vec::new(),

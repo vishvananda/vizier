@@ -2,7 +2,7 @@
 mod prepare;
 use prepare::prepare_card;
 #[cfg(feature = "oracle-grammar")]
-#[path = "compiler_oracle_grammar.rs"]
+#[path = "oracle_frontend.rs"]
 mod oracle_grammar;
 #[cfg(feature = "oracle-grammar")]
 pub(crate) use oracle_grammar::keyword_presentation;
@@ -15,14 +15,12 @@ pub(crate) mod frame_syntax;
 pub use frame_syntax::{FrameSource, FrameSyntax, FrameSyntaxSubject};
 #[path = "compiler_spell_cantrip.rs"]
 pub(super) mod spell_cantrip;
-pub use crate::compiler_types::{CompiledAbility, StructuredAbility};
+pub use crate::compiler_types::{CompiledAbility, SourceDisplay, SourceToken, StructuredAbility};
 pub use token_definitions::CompiledToken;
 #[path = "compiler_basic_land_mana.rs"]
 mod basic_land_mana;
 #[path = "compiler_blank_text.rs"]
 mod blank_text;
-#[path = "compiler_triggers/combat_restrictions.rs"]
-pub(crate) mod combat_restrictions;
 #[path = "compiler_composed_draw.rs"]
 pub(crate) mod composed_draw;
 #[path = "compiler_composed_targeted_counter.rs"]
@@ -42,9 +40,8 @@ pub(crate) mod spell_sequence;
 mod token_definitions;
 use crate::source::{CardSource, NormalizedCard};
 use crate::{
-    AbilityAst, CardCoverage, CoverageStatus, Diagnostic, EffectDuration, EffectRecipient,
-    EffectSpec, Layout, ManaColor, NumberExpr, NumberVariable, PermanentSelector,
-    UnsupportedReason,
+    AbilityAst, CardCoverage, CoverageStatus, Diagnostic, EffectRecipient, EffectSpec, Layout,
+    ManaColor, NumberExpr, NumberVariable, PermanentSelector, UnsupportedReason,
 };
 #[cfg(test)]
 use crate::{CoverageReport, GrantedKeyword, KeywordConstraint, PermanentType};
@@ -153,10 +150,14 @@ pub fn compile_structured_card(
     let mut identities = BTreeSet::new();
     #[cfg(feature = "oracle-grammar")]
     if let Some(source) = declaration_source.as_ref() {
-        for request in
-            oracle_grammar::structured_casting::bind(source, &mut card, structured, &mut coverage)
-        {
-            lower_and_record(request, ruleset, &mut abilities, &mut coverage);
+        for compiled in oracle_grammar::structured_casting::bind(
+            source,
+            &mut card,
+            structured,
+            &mut coverage,
+            ruleset,
+        ) {
+            oracle_grammar::node::record(&mut coverage, &mut abilities, compiled);
         }
     }
     crate::compiler_mutate::reject_structured_layout(&card, &mut coverage);
@@ -241,6 +242,30 @@ fn reject_structured_text(coverage: &mut CardCoverage, face: usize, end: usize, 
             "structured behavior input cannot also supply Oracle behavior text: {detail}"
         ),
     });
+}
+
+/// A linked emblem already has verified command-zone programs.
+pub(crate) fn compile_emblem_template(
+    source: CardSource,
+    abilities: Vec<CompiledAbility>,
+    ruleset: &Ruleset,
+) -> Result<CompiledCard, Box<CardCoverage>> {
+    let (card, mut coverage) = prepare_card(source)?;
+    for ability in &abilities {
+        coverage.syntax_forms.insert(ability.syntax_form.clone());
+        coverage.mechanic_ids.insert(ability.mechanic_id.clone());
+        coverage
+            .required_capabilities
+            .extend(ability.program.required_capabilities.iter().copied());
+    }
+    finish::finish_card(
+        card,
+        abilities,
+        vec![None],
+        input::FrameInput::Structured,
+        coverage,
+        ruleset,
+    )
 }
 
 fn normalize_structured_ast(ast: &AbilityAst) -> Result<AbilityAst, &'static str> {
@@ -583,37 +608,27 @@ pub(super) fn lower_resolution_programs(
             linked,
             continuous_programs,
         }) => (primary, Some(linked), continuous_programs),
-        None => (
-            {
-                let mut program = lower_spec(spec);
-                crate::compiler_dungeon::bind_room_context(spec, &mut program);
-                program
-            },
-            None,
-            {
-                let primary = crate::compiler_coven::primary_spec(spec)
-                    .or_else(|| crate::compiler_teamwork::primary(spec))
-                    .or_else(|| crate::compiler_prowl_riders::primary(spec))
-                    .or_else(|| spell_cantrip::primary_spec(spec))
-                    .or_else(|| composed_temporary_pump::primary_spec(spec))
-                    .or_else(|| crate::compiler_temporary_control_role::primary(spec))
-                    .or_else(|| crate::compiler_role_composed::primary(spec))
-                    .or_else(|| crate::compiler_learn::primary_spec(spec))
-                    .or_else(|| crate::compiler_amass_composed::primary_spec(spec))
-                    .or_else(|| crate::compiler_investigate_set::primary_spec(spec))
-                    .or_else(|| crate::compiler_investigate_rider::primary_spec(spec))
-                    .or_else(|| {
-                        crate::compiler_ordered_zones::surveil::composed::primary_spec(spec)
-                    });
-                let spec = primary.as_ref().unwrap_or(spec);
-                let contributions = crate::compiler_continuous_effect::contributions(spec);
-                if contributions.is_empty() {
-                    crate::compiler_random::continuous_contributions(spec)
-                } else {
-                    contributions
-                }
-            },
-        ),
+        None => (lower_spec(spec), None, {
+            let primary = crate::compiler_coven::primary_spec(spec)
+                .or_else(|| crate::compiler_teamwork::primary(spec))
+                .or_else(|| crate::compiler_prowl_riders::primary(spec))
+                .or_else(|| spell_cantrip::primary_spec(spec))
+                .or_else(|| composed_temporary_pump::primary_spec(spec))
+                .or_else(|| crate::compiler_temporary_control_role::primary(spec))
+                .or_else(|| crate::compiler_role_composed::primary(spec))
+                .or_else(|| crate::compiler_learn::primary_spec(spec))
+                .or_else(|| crate::compiler_amass_composed::primary_spec(spec))
+                .or_else(|| crate::compiler_investigate_set::primary_spec(spec))
+                .or_else(|| crate::compiler_investigate_rider::primary_spec(spec))
+                .or_else(|| crate::compiler_ordered_zones::surveil::composed::primary_spec(spec));
+            let spec = primary.as_ref().unwrap_or(spec);
+            let contributions = crate::compiler_continuous_effect::contributions(spec);
+            if contributions.is_empty() {
+                crate::compiler_random::continuous_contributions(spec)
+            } else {
+                contributions
+            }
+        }),
     })
 }
 
@@ -627,7 +642,6 @@ pub(super) fn lower_and_record(
 ) {
     let (face, ability) = (request.face, request.ability);
     let mut compiler = lowering_pipeline::Compiler {
-        implicit_trigger: None,
         ruleset,
         abilities,
         coverage,
@@ -732,8 +746,6 @@ fn record_required_capabilities(
         .extend(programs.flat_map(|program| program.required_capabilities.iter().copied()));
 }
 
-include!("compiler_inline_targeted.rs");
-include!("compiler_simple_composed.rs");
 #[path = "compiler_numeric_effect.rs"]
 pub(crate) mod numeric_effect;
 #[cfg(test)]

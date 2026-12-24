@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.dust-elemental-blocked-by-imp";
+case = "A black flying creature can block Dust Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Dust Elemental"];
+covers = ["702.36b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4d08e822-6535-44b7-a100-e5e1e8f5c3e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

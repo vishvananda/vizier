@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.furious-rise-second";
+case = "Furious Rise lets its controller cast the newest exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Furious Rise"];
+covers = ["513.1", "603.4", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "52b3a979-3b93-4441-9237-0c8a754e5523" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting B;
+}

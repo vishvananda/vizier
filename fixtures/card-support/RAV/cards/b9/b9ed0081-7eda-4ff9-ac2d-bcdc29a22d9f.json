@@ -5,8 +5,16 @@
   "collector_numbers": [
     "38"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.JMP.belltower-sphinx",
+    "set.JMP.belltower-sphinx-flyer",
+    "set.JMP.belltower-sphinx-illegal",
+    "set.JMP.belltower-sphinx-own-source"
+  ]
 }

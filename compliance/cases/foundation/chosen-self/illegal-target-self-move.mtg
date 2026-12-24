@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.chosen_self.illegal_target_self_move";
+case = "A Beacon of Destruction whose target left does not resolve and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "self-move", "fizzle", "near-miss"];
+covers = ["608.2b", "608.2n"];
+
+state {
+  mana A = { red: 2, colorless: 3 };
+  mana B = { blue: 1 };
+  card oracle "15feb59b-bbbe-462a-8d38-d20735bbc2f3" as $beacon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $beacon targeting $bears hold;
+  A pass priority;
+  B cast $unsummon targeting $bears hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

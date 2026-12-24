@@ -212,26 +212,17 @@ impl HypotheticalPosition {
             .copied()
             .filter(|object| engine.controller(*object) == Some(actor))
             .collect::<Vec<_>>();
-        let attackers = engine
+        let attacks = engine
             .active_flow()
             .combat
             .as_ref()
-            .map(|combat| {
-                combat
-                    .attackers
-                    .iter()
-                    .map(|value| value.attacker)
-                    .collect::<Vec<_>>()
-            })
-            .unwrap_or_default();
+            .map(crate::game::combat_blocker_count::AttackIndex::new);
         own.iter().any(|object| {
-            super::super::combat_attack_payment::generic_cost(engine, actor, &[*object])
-                .is_some_and(|cost| cost > 0)
-                || attackers.iter().any(|attacker| {
-                    engine.block_cost(&[crate::BlockAssignment {
-                        blocker: *object,
-                        attacker: *attacker,
-                    }]) > 0
+            super::super::combat_attack_payment::attack_may_cost_mana(engine, actor, *object)
+                || attacks.as_ref().is_some_and(|index| {
+                    index
+                        .groups()
+                        .any(|members| engine.paid_block_cost(*object, members) > 0)
                 })
         })
     }
@@ -244,14 +235,22 @@ impl HypotheticalPosition {
     ) -> Result<bool, SimulationError> {
         Ok(
             match super::simulation_actions::context_command(context, action)? {
-                crate::MagicCommand::DeclareAttackers { attackers, .. } => {
-                    super::super::combat_attack_payment::generic_cost(
-                        &self.engine,
-                        self.actor(),
+                crate::MagicCommand::DeclareAttackers {
+                    attackers,
+                    defender,
+                    attacker_defenders,
+                    ..
+                } => super::super::combat_attack_payment::generic_cost(
+                    &self.engine,
+                    self.actor(),
+                    &attackers,
+                    &super::super::combat_attack_payment::targets(
                         &attackers,
-                    )
-                    .is_some_and(|cost| cost > 0)
-                }
+                        defender,
+                        &attacker_defenders,
+                    ),
+                )
+                .is_some_and(|cost| cost > 0),
                 crate::MagicCommand::DeclareBlockers { blocks } => {
                     self.engine.block_cost(&blocks) > 0
                 }
@@ -706,20 +705,22 @@ fn payment_choices(
         })
         .map(|offer| offer.unit)
         .collect();
-    let output =
-        |source: AnalysisHandle, ordinal: u32, mana: Option<ManaKind>, counters_removed| {
-            let object = context.object(source).ok()?;
-            position
-                .engine
-                .mana_unit(crate::ManaAbilityActivation {
-                    source: object,
-                    ability_ordinal: ordinal,
-                    mana_kind: mana,
-                    counters_removed,
-                    sacrifice: None,
-                })
-                .map(|unit| unit.kind)
-        };
+    let output = |source: AnalysisHandle,
+                  ordinal: u32,
+                  mana: Option<crate::state::ManaPick>,
+                  counters_removed| {
+        let object = context.object(source).ok()?;
+        position
+            .engine
+            .mana_unit(crate::ManaAbilityActivation {
+                source: object,
+                ability_ordinal: ordinal,
+                mana_kind: mana,
+                counters_removed,
+                sacrifice: None,
+            })
+            .map(|unit| unit.kind)
+    };
     Ok(actions
         .iter()
         .filter(|action| match action.kind {
@@ -742,9 +743,9 @@ fn payment_choices(
                     && !omitted.contains(*action)
             }
             SimulationActionKind::PaySpecial(_) => !remaining.is_empty() && !after_ordinary_source,
-            SimulationActionKind::SacrificeForPayment(_) | SimulationActionKind::CommitPayment => {
-                true
-            }
+            SimulationActionKind::SacrificeForPayment(_)
+            | SimulationActionKind::RemoveCounterForPayment(_)
+            | SimulationActionKind::CommitPayment => true,
             SimulationActionKind::SpendFloating(unit) => floating.contains(&unit),
             _ => {
                 !is_cancel(action) && !matches!(action.kind, SimulationActionKind::PaySource { .. })

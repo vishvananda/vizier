@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.offered_mana.sacrificed_source_power";
+case = "Mausoleum Wanderer asks for its power as it last existed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-sacrificed-source-power"];
+covers = ["113.7a", "118.12", "118.12a", "608.2h"];
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+  card oracle "1803850e-9499-4bf7-a4d9-6bf655cbe87d" as $wanderer { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $growth targeting $wanderer hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $wanderer ability printed 3 targeting $shock hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A payment auto;
+}

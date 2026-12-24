@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.filter_facts.cannot_sacrifice_a_creature_with_another_name";
+case = "Bubbling Cauldron refuses a creature that does not have the printed name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-cannot-sacrifice-a-creature-with-another-name"];
+covers = ["118.3", "201.2a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ca9dde44-fdee-4bc1-a2ea-ef171737b9e4" as $cauldron { owner = A; controller = A; zone = battlefield; }
+  card oracle "5887922e-d1fb-44e2-9498-2065ce8ac870" as $newt { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  checkpoint;
+  A activate $cauldron ability printed 2 choosing { sacrifice = $bears; };
+}

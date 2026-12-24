@@ -1,13 +1,5 @@
 //! CR 702.78: one optional casting payment and one cast trigger per instance.
-use crate::{AbilityAst, CatalogError, EffectSpec, SpellCopySpec};
-
-pub(super) fn conspire() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_cast_copy::cast_trigger(SpellCopySpec::SourceForConspirePayment),
-        "keyword.conspire",
-        "keyword.conspire",
-    )
-}
+use crate::{CatalogError, EffectSpec, SpellCopySpec};
 
 pub(super) fn register_capture(
     spec: &crate::AbilitySpec,
@@ -60,7 +52,7 @@ pub(crate) mod tests {
             let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::Standard).render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{:?}", report.errors);
             assert!(report.plain_text(&catalog).unwrap().contains("Conspire"));
-            let mut malformed = catalog.clone();
+            let mut malformed = crate::compiler::keyword_procedures::mutation_catalog(&source, &compiled);
             let a = malformed.abilities.iter_mut().find(|a| a.trigger.as_ref().is_some_and(|t| t.captures == [crate::TriggerCapture::ConspirePaid])).unwrap();
             a.trigger.as_mut().unwrap().controller_scope = crate::TriggerControllerScope::Any;
             assert!(!crate::RulesTextRenderer::new(&malformed, crate::ReminderPolicy::None).render_card(malformed.cards[0].id).is_complete());

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/cards_drawn,zone",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/cards_drawn,zone",
+   "kind": "engine",
+   "card": "d5efba91-8400-41a3-91c6-cb5e81f07976",
+   "name": "Iymrith, Desert Doom",
+   "case": "set.AFR.iymrith-desert-doom",
+   "task": "B174",
+   "kit": "B07",
+   "catalog_hash": "12b337791e7a65c885e42398f5e4d194c4115b261ef905625fd602a2c6294058",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Draw a card, THEN count the hand: from an empty hand Iymrith draws 1+2=3, from a hand of two only 1 (case full-hand). Engine draws one extra in both (the last library card leaves too), as if the hand were counted before the first draw.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=4); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=4); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='l1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); ",
+   "check_sha": "e7d16773ad8d723b",
+   "mtg_sha": "3428f89db9792f02",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.AFR.iymrith-desert-doom",
+  "mtg": "compliance = 5;\nid = \"set.AFR.iymrith-desert-doom\";\ncase = \"With no cards in hand Iymrith draws one card and then two more after damaging a player\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AFR\", \"Iymrith, Desert Doom\"];\ncovers = [\"603.2\", \"120.3a\", \"121.1\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"d5efba91-8400-41a3-91c6-cb5e81f07976\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bh { owner = B; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $l4; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A pass priority;\n  B block [];\n}\n",
+  "check": "legal;\nB.life = 15;\nA.cards_drawn = 3;\n$l4.zone = A.hand;\n$l3.zone = A.hand;\n$l2.zone = A.hand;\n$l1.zone = A.library;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.noxious-revival";
+case = "Noxious Revival puts a card from either graveyard on top of its owner library, paid once with green and once with 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Noxious Revival"];
+covers = ["107.4f", "401.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "97cabeda-9fe3-490d-99b4-4c8d87c17157" as $first { owner = A; zone = hand; }
+  card oracle "97cabeda-9fe3-490d-99b4-4c8d87c17157" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  A cast $first targeting $theirs;
+  A payment activate $forest;
+  A payment commit;
+  A cast $second targeting $own;
+}

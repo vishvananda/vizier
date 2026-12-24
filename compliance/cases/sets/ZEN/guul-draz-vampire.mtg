@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZEN.guul-draz-vampire";
+case = "The Vampire is small while the opponent has eleven life and grows when the life reaches ten";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Guul Draz Vampire"];
+covers = ["613.4c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 11; }
+  card oracle "00d3fcdf-6959-4437-9bad-93a8625510a1" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lord] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.arrivals.group_one_host";
+case = "An Aura in a group entry takes the only creature that was on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals", "persistence:arrivals-group-one-host"];
+covers = ["303.4f", "608.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = graveyard; }
+  card oracle "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9" as $spell { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 4 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

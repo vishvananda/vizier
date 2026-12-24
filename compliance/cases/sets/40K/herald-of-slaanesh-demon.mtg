@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.herald-of-slaanesh-demon";
+case = "The same attack is legal for a Demon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Herald of Slaanesh"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ea912e4f-c734-4c7b-9e80-8961ca57cdd3" as $herald { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A attack [$new] at B;
+}

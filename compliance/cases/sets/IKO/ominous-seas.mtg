@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.IKO.ominous-seas";
+case = "Three drawn cards, two from Divination and one from cycling a second copy, add three counters, and removing eight makes one Kraken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Ominous Seas"];
+covers = ["603.2", "121.2", "602.2b", "111.3", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "58ea9b0a-1bef-4ccb-acb7-f03c8daf3df3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"foreshadow": 7}; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "58ea9b0a-1bef-4ccb-acb7-f03c8daf3df3" as $cycled { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a; }
+}
+
+actions {
+  A cast $div;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $cycled ability printed 3;
+  A activate $card ability printed 2;
+}

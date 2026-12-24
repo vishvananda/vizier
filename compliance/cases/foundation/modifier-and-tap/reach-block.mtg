@@ -8,7 +8,7 @@ tags = ["foundation", "temporary-modifier", "tap-state"];
 covers = ["608.2c", "611.2a", "701.26b", "702.17b"];
 
 state {
-  mana A = { green: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = B; phase = precombat_main; step = none; }
   priority { holder = B; started_with = B; passed = []; }
   card oracle "042cc9d9-ad13-401f-b2f5-c2f1558d7e44" as $spell { owner = A; zone = hand; }

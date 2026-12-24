@@ -6,8 +6,15 @@
     "72",
     "394"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.effects.source_bounded_basic_land_type"
+  ],
+  "set_cases": [
+    "set.MH2.tide-shaper",
+    "set.MH2.tide-shaper-leaves",
+    "set.MH2.tide-shaper-own-land"
+  ]
 }

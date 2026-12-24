@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.shoreline-looter-seven";
+case = "With seven cards in the graveyard Shoreline Looter draws one card and discards none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Shoreline Looter"];
+covers = ["603.2", "510.1b", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c15cad77-e70f-42cc-a9f5-50e1fd8c9c96" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y2 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y3 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y4 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y5 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y6 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $y7 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

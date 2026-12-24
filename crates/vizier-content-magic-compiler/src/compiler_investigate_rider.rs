@@ -1,40 +1,9 @@
 //! Composes an ordinary spell instruction with its trailing Investigate action.
 
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 use vizier_rules::{
     Capability, Operation, Program, ProgramKind, ProposalKind, Register, ValueType,
 };
-
-const SYNTAX: &str = "spell.investigate_rider";
-const MECHANIC: &str = "object.investigate_rider";
-
-fn append_investigate(primary: AbilityAst, rider: AbilityAst) -> Option<AbilityAst> {
-    let AbilityAst::SpellEffects(mut primary) = primary else {
-        return None;
-    };
-    let AbilityAst::SpellEffects(rider) = rider else {
-        return None;
-    };
-    if primary.mode_choice.is_some()
-        || !rider.targets.is_empty()
-        || rider.mode_choice.is_some()
-        || rider.duration.is_some()
-        || rider.effects.len() != 1
-        || !supported_primary(&primary.effects)
-        || !matches!(rider.effects.first(), Some(EffectSpec::CreateToken { token, .. }) if is_clue(token))
-    {
-        return None;
-    }
-    primary.effects.extend(rider.effects);
-    Some(AbilityAst::SpellEffects(primary))
-}
-
-pub(super) fn investigate_rider(
-    primary: AbilityAst,
-    rider: AbilityAst,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    Some((append_investigate(primary, rider)?, SYNTAX, MECHANIC))
-}
 
 fn supported_primary(effects: &[EffectSpec]) -> bool {
     if crate::compiler_tap_next_untap::is_pair(effects) {

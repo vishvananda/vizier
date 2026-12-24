@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SHM.sootwalkers-refused";
+case = "A creature that is not white can block Sootwalkers, and another creature cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Sootwalkers"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1492e778-b85e-4675-b48c-bc0a2eb1d105" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$white -> $a];
+}

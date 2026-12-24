@@ -1,0 +1,17 @@
+compliance = 5;
+id = "node.aggregate.tie";
+case = "Destroy only the target when creatures with different toughness tie for least power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aggregate", "boundary:recipient-root-order"];
+covers = ["608.2h", "701.8a"];
+state {
+  mana A = { black: 1 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "dafd4385-e64f-4a4a-93c4-b0ac6bd30d41" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting $victim;
+}

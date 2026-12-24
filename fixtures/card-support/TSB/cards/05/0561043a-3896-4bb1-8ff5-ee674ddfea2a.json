@@ -5,8 +5,14 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.EMA.sengir-autocrat",
+    "set.EMA.sengir-autocrat-tokens"
+  ]
 }

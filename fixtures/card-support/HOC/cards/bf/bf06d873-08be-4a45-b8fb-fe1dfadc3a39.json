@@ -5,8 +5,16 @@
   "collector_numbers": [
     "103"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_subject.power",
+    "foundation.trigger_rule.entering_rule_source"
+  ],
+  "set_cases": [
+    "set.HOC.chief-of-the-wilds",
+    "set.HOC.chief-of-the-wilds-blocked",
+    "set.HOC.chief-of-the-wilds-two-blockers",
+    "set.HOC.chief-of-the-wilds-unblocked"
+  ]
 }

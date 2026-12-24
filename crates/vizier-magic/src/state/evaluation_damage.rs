@@ -29,10 +29,21 @@ pub enum DamageInterception {
         program: vizier_content_magic::ProgramId,
         occurrence: u32,
     },
+    /// One static damage rule acting on the damage that one player or object
+    /// takes (rules 614.5 and 616.1).
+    StaticAbilityForAffected {
+        source: ObjectId,
+        program: vizier_content_magic::ProgramId,
+        affected: crate::DamageAffected,
+    },
     CounterBacked {
         object: ObjectId,
         ability: vizier_content_magic::AbilityDefId,
         counter: CounterKindId,
+    },
+    /// The shield counters of one permanent (CR 122.1c).
+    ShieldCounter {
+        object: ObjectId,
     },
 }
 
@@ -87,10 +98,34 @@ impl DamagePreventionProgress {
                     DamageInterception::CounterBacked {
                         object, counter, ..
                     } => Some((*object, *counter)),
-                    _ => None,
+                    DamageInterception::ShieldCounter { object } => Some((
+                        *object,
+                        crate::game::source_counter::kind_id(
+                            vizier_content_magic::CounterKind::Shield,
+                        ),
+                    )),
+                    DamageInterception::Effect(_)
+                    | DamageInterception::EffectForObject { .. }
+                    | DamageInterception::DeclineForObject { .. }
+                    | DamageInterception::StaticAbility { .. }
+                    | DamageInterception::StaticAbilityForOccurrence { .. }
+                    | DamageInterception::StaticAbilityForAffected { .. } => None,
                 })
                 .collect()
         };
+        // A damage rule changes the counters of its own source, in either
+        // direction.
+        let rule_sources = self
+            .consumed
+            .iter()
+            .filter_map(|interception| {
+                if let DamageInterception::StaticAbilityForAffected { source, .. } = interception {
+                    Some(*source)
+                } else {
+                    None
+                }
+            })
+            .collect::<BTreeSet<_>>();
         let mut effects = BTreeSet::new();
         bounded
             && self.damage.results.is_empty()
@@ -110,7 +145,9 @@ impl DamagePreventionProgress {
                 | DamageInterception::EffectForObject { .. }
                 | DamageInterception::DeclineForObject { .. }
                 | DamageInterception::StaticAbility { .. }
-                | DamageInterception::CounterBacked { .. } => true,
+                | DamageInterception::StaticAbilityForAffected { .. }
+                | DamageInterception::CounterBacked { .. }
+                | DamageInterception::ShieldCounter { .. } => true,
             })
             && usize::try_from(self.choices_applied).is_ok_and(|count| count <= self.consumed.len())
             && self.effects.iter().all(|(effect, remainder)| {
@@ -129,8 +166,9 @@ impl DamagePreventionProgress {
                 .iter()
                 .all(|((object, counter), (before, after))| {
                     *after >= CheckedI64::ZERO
-                        && after < before
-                        && counters.contains(&(*object, *counter))
+                        && *before >= CheckedI64::ZERO
+                        && (rule_sources.contains(object)
+                            || after < before && counters.contains(&(*object, *counter)))
                 })
             && self
                 .life_gains
@@ -224,6 +262,29 @@ impl CanonicalEncode for DamageInterception {
                 hash.value(source);
                 hash.u32(program.index());
                 hash.u32(*occurrence);
+            }
+            Self::ShieldCounter { object } => {
+                hash.tag(7);
+                hash.value(object);
+            }
+            Self::StaticAbilityForAffected {
+                source,
+                program,
+                affected,
+            } => {
+                hash.tag(8);
+                hash.value(source);
+                hash.u32(program.index());
+                match affected {
+                    crate::DamageAffected::Player(player) => {
+                        hash.tag(1);
+                        hash.u32(player.0);
+                    }
+                    crate::DamageAffected::Object(object) => {
+                        hash.tag(2);
+                        hash.value(object);
+                    }
+                }
             }
         }
     }

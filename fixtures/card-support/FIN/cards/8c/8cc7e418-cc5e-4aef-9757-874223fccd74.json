@@ -6,8 +6,15 @@
     "29",
     "578"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.FIN.phoenix-down",
+    "set.FIN.phoenix-down-exile",
+    "set.FIN.phoenix-down-five"
+  ]
 }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.scenario-faults3.attack-in-a-skipped-combat-phase";
+case = "A creature cannot attack in a turn whose combat phase is skipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Moment of Silence"];
+covers = ["506.1", "614.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "43af5041-a4bd-4b61-b1a1-bdea916afc59" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting A;
+  A attack [$bear] at B;
+}

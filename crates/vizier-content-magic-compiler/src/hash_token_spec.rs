@@ -25,7 +25,7 @@ pub(crate) fn hash_token_spec(
     hash_token_definition(hash, token);
 }
 
-pub(super) fn hash_token_entry(hash: &mut CanonicalHasher, token: &crate::TokenSpec) {
+pub(crate) fn hash_token_entry(hash: &mut CanonicalHasher, token: &crate::TokenSpec) {
     match token.entry_mode {
         crate::TokenEntryMode::Standard => {}
         crate::TokenEntryMode::Tapped => hash.bytes(b"token-enters-tapped-v1"),
@@ -33,7 +33,7 @@ pub(super) fn hash_token_entry(hash: &mut CanonicalHasher, token: &crate::TokenS
     }
 }
 
-pub(super) fn hash_token_definition(hash: &mut CanonicalHasher, token: &crate::TokenSpec) {
+pub(crate) fn hash_token_definition(hash: &mut CanonicalHasher, token: &crate::TokenSpec) {
     if let Some(back) = &token.transform_into {
         hash.tag(255);
         hash_token_spec(hash, &crate::ResolutionNumberExpression::Constant(1), back);
@@ -62,14 +62,26 @@ pub(super) fn hash_token_definition(hash: &mut CanonicalHasher, token: &crate::T
     }
     hash.i64(token.power);
     hash.i64(token.toughness);
+    if let Some(loyalty) = token.loyalty {
+        hash.bytes(b"token-starting-loyalty-v1");
+        hash.i64(loyalty);
+    }
     hash_len(hash, token.keywords.len());
     for keyword in &token.keywords {
         hash.i64(keyword.runtime_tag());
     }
     if !token.abilities.is_empty() {
         hash_len(hash, token.abilities.len());
+        crate::hash::hash_token_identities(hash, token);
         for ast in &token.abilities {
             crate::hash::hash_ability_ast(hash, ast);
+        }
+    }
+    if !token.copy_changes.is_empty() {
+        hash.bytes(b"token-copy-changes-v1");
+        hash_len(hash, token.copy_changes.len());
+        for change in &token.copy_changes {
+            hash.tag(change.tag());
         }
     }
 }

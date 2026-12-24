@@ -60,14 +60,15 @@ pub(super) fn create(
     Ok(id)
 }
 
-/// Stand a departed copy in its recorded zone before native retirement.
-pub(super) fn create_departed_spell_copy(
+/// Stand a departed copy or dungeon in its recorded zone before native
+/// retirement.
+pub(super) fn create_departed(
     setup: &mut SemanticSetup,
     row: &crate::SemanticSnapshotIdentity,
     locations: &SemanticLocationBindings,
     binder: &mut RootBinder<'_>,
 ) -> Result<ObjectId, SimulationError> {
-    if !row.representation.is_spell_copy() {
+    if row.representation.is_token() || !row.representation.leaves_no_card() {
         return Err(SimulationError::InvalidObservation);
     }
     let id = next_object(setup)?;
@@ -122,8 +123,9 @@ fn stage_object<H>(
             }
         }
         VirtualObjectKind::Conjured => {
-            if !engine.pack.catalog().can_conjure_named(definition) || location.container.is_some()
-            {
+            let conjurable = engine.pack.catalog().can_conjure_named(definition)
+                || engine.pack.conjures_duplicates();
+            if !conjurable || location.container.is_some() {
                 return Err(SimulationError::InvalidObservation);
             }
         }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.violent-urge-three-types";
+case = "With only three card types in the graveyard Violent Urge gives no double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Violent Urge"];
+covers = ["608.2c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "0ef80a38-f464-4d1f-9e81-d4087d6ecc9b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gforest { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gring { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $free;
+  A attack [$free] at B;
+}

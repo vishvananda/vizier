@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.effects.equipment_enchantment_count_controller";
+case = "Equipment counts its controller's enchantments rather than the opponent's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "equipment", "attachment", "continuous-effect", "enchantment-count"];
+covers = ["301.5", "611.3a", "613.4c", "702.6a"];
+
+state {
+  mana A = { colorless: 1 };
+  card "Helm of the Gods" as $equipment { owner = A; zone = battlefield; }
+  card "Grizzly Bears" as $creature { owner = A; zone = battlefield; }
+  card "Glorious Anthem" as $ally { owner = A; zone = battlefield; }
+  card "Glorious Anthem" as $foreign { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $equipment ability printed 2 targeting $creature;
+}

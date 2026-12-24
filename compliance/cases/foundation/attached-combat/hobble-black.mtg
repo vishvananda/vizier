@@ -1,0 +1,22 @@
+compliance = 3;
+id = "foundation.attached-combat.hobble-black";
+case = "Hobble stops a black creature from blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "parsed-oracle", "aura", "combat"];
+covers = ["303.4", "509.1b", "611.3b"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  card "Runeclaw Bear" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sengir Vampire" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $draw1 { owner = A; zone = library; }
+  card "Forest" as $draw2 { owner = A; zone = library; }
+  card "Forest" as $draw3 { owner = A; zone = library; }
+}
+actions {
+  A cast "Hobble" as $aura targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

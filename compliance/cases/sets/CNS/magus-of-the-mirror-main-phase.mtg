@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CNS.magus-of-the-mirror-main-phase";
+case = "Magus of the Mirror cannot be activated in the main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Magus of the Mirror"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 17; }
+  mana A = {};
+  mana B = {};
+  card oracle "f587676e-d45f-4b1d-be2c-b404d8f55fb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

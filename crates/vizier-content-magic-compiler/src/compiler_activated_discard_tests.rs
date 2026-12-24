@@ -18,17 +18,14 @@ fn chosen_land_discard_damage_compiles_with_lki_query_and_any_player_authority()
             .authority,
         crate::ActivationAuthority::AnyPlayer
     );
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Conditional {
-            condition: EffectCondition::AdditionalCostObjectHasPermanentType(PermanentType::Land),
-            effect,
-            otherwise: None,
-        }] if matches!(effect.as_ref(), EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (),
-            amount: NumberExpr::Constant(2),
-            recipient: EffectRecipient::Target,
-        }))
-    ));
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op, Operation::If { then_operations, else_operations, .. }
+            if else_operations.is_empty()
+                && then_operations.iter().any(|step| matches!(step,
+                    Operation::ProposeEvent { kind: vizier_rules::ProposalKind::Damage, .. }))
+                && then_operations.iter().any(|step| matches!(step,
+                    Operation::ConstInt { value: 2, .. }))
+    )));
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::Select {

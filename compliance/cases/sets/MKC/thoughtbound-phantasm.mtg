@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.MKC.thoughtbound-phantasm";
+case = "A surveil gives the third counter and the defender can then attack on the next own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Thoughtbound Phantasm"];
+covers = ["702.3b", "701.25", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ca14f1b6-e8c2-4ea5-9375-5ed63f355052" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "8ac23863-0aa7-41bc-b9b7-c5f0566172cf" as $sprite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$sprite] at B hold;
+  A pass priority; B pass priority;
+  A choose for $sprite choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

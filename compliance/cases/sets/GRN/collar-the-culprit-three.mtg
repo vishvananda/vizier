@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GRN.collar-the-culprit-three";
+case = "A creature of toughness three is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Collar the Culprit"];
+covers = ["115.1a", "601.2c", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "adc03c37-33c7-4b92-b9fd-4608e6c372c4" as $first { owner = A; zone = hand; }
+  card oracle "adc03c37-33c7-4b92-b9fd-4608e6c372c4" as $second { owner = A; zone = hand; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $spare { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $four;
+  A cast $second targeting $three;
+}

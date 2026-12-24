@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSC.razorverge-thicket";
+case = "Razorverge Thicket enters untapped with two other lands and tapped with three, ignoring the opponent's lands, and adds green or white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Razorverge Thicket"];
+covers = ["614.1d", "305.2", "605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94f6c407-e665-4032-be13-a01e40c1f306" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94f6c407-e665-4032-be13-a01e40c1f306" as $first { owner = A; zone = hand; }
+  card oracle "94f6c407-e665-4032-be13-a01e40c1f306" as $second { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_1 { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $spell_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A play $second;
+  A cast $spell_1;
+  A cast $spell_2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DGM.obzedat-s-aid";
+case = "Obzedat's Aid puts a creature card and then an artifact card from the graveyard onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Obzedat's Aid"];
+covers = ["110.4", "608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "f3be91ce-e99b-4a51-a0f7-a000fd9d0e14" as $card { owner = A; zone = hand; }
+  card oracle "f3be91ce-e99b-4a51-a0f7-a000fd9d0e14" as $card2 { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $left { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $zombie;
+  A cast $card2 targeting $bauble;
+}

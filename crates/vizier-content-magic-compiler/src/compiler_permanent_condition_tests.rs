@@ -1,4 +1,4 @@
-use crate::{AbilityAst, EffectCondition, EffectRecipient, EffectSpec};
+use crate::{EffectCondition, EffectRecipient};
 use crate::{ReminderPolicy, RulesTextRenderer};
 use crate::{build_catalog, compile_json_line, default_ruleset, ruleset_for_cards};
 
@@ -11,26 +11,14 @@ pub(crate) fn assert_opponent_nontoken_condition_round_trips() {
     let ruleset = default_ruleset().expect("ruleset");
     let compiled = compile_json_line(source, &ruleset).expect("nontoken condition");
     assert!(compiled.abilities.iter().any(|ability| {
-        let AbilityAst::StaticEffects { effects, .. } = &ability.ast else {
-            return false;
-        };
-        matches!(
-            effects.as_slice(),
-            [EffectSpec::Conditional {
-                condition: EffectCondition::ObjectSetNonEmpty(selector),
-                effect,
-                otherwise: None,
-            }] if selector.nontoken
-                && selector.controller == Some(EffectRecipient::TargetController)
-                && matches!(
-                    effect.as_ref(),
-                    EffectSpec::StaticPowerToughness {
-                        power: 1,
-                        toughness: 1,
-                        ..
-                    }
-                )
-        )
+        matches!(&ability.static_condition, Some(EffectCondition::ObjectSetNonEmpty(selector))
+            if selector.nontoken && selector.controller == Some(EffectRecipient::TargetController))
+            && crate::decode_static_operation(&ability.program)
+                == Ok(crate::StaticOperation::ModifyPowerToughness {
+                    power: 1,
+                    toughness: 1,
+                    keyword: None,
+                })
     }));
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).expect("linked");
     let catalog = build_catalog(vec![compiled], &linked).expect("catalog");
@@ -60,16 +48,7 @@ pub(crate) fn compiles_equipment_gate() {
         .condition
         .as_ref()
         .expect("Equipment gate condition");
-    assert_eq!(
-        condition.predicate.card_types,
-        vec![
-            catalog
-                .registries
-                .card_types
-                .id_for("Artifact")
-                .expect("artifact card type")
-        ]
-    );
+    assert!(condition.predicate.card_types.is_empty());
     assert_eq!(
         condition.predicate.required_subtypes,
         vec![
@@ -192,12 +171,9 @@ fn printed_akawalli_group_keeps_both_descend_thresholds_and_renders() {
     })
     .to_string();
     let rules = default_ruleset().unwrap();
-    let mut compiled = compile_json_line(&source, &rules).unwrap();
+    let compiled = compile_json_line(&source, &rules).unwrap();
     crate::card_syntax_evidence::draft(std::slice::from_ref(&compiled), &rules)
         .expect("printed Akawalli passes isolated syntax evidence admission");
-    for ability in &mut compiled.abilities {
-        ability.source.clear();
-    }
     let linked = ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
     let catalog = build_catalog(vec![compiled], &linked).unwrap();
     let face = catalog.face(catalog.cards[0].default_face).unwrap();
@@ -208,6 +184,10 @@ fn printed_akawalli_group_keeps_both_descend_thresholds_and_renders() {
         .flat_map(|ability| ability.static_contributions.iter())
         .collect::<Vec<_>>();
     assert_eq!(contributions.len(), 2);
+    assert!(contributions.iter().any(|contribution| {
+        contribution.condition.as_ref().is_some_and(|condition| matches!(condition.quantifier,
+            vizier_content_magic::PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(4)))
+    }), "Descend 4 contribution");
     let second = contributions.iter().find(|contribution| {
         contribution.condition.as_ref().is_some_and(|condition| matches!(condition.quantifier,
             vizier_content_magic::PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(8)))

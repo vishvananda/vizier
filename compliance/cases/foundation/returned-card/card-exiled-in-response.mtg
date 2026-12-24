@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.returned_card.card_exiled_in_response";
+case = "Edea still draws when the card leaves the graveyard before her trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "returned-card", "persistence:returned-card-card-exiled-in-response"];
+covers = ["400.7", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 1 };
+  card oracle "7beb7505-b765-486d-a205-78325922a10f" as $edea { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "9db5aa54-3deb-45ee-82a2-e88a4367c6d9" as $purge { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $purge targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

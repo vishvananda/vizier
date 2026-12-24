@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AER.scrapper-champion";
+case = "Two entering Champions give four energy, and of two attacking Champions one pays two for a counter and one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Scrapper Champion"];
+covers = ["702.4b", "122.1", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "4fa99dc1-c2d2-4b21-8511-e3d86626609d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4fa99dc1-c2d2-4b21-8511-e3d86626609d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4fa99dc1-c2d2-4b21-8511-e3d86626609d" as $new1 { owner = A; zone = hand; }
+  card oracle "4fa99dc1-c2d2-4b21-8511-e3d86626609d" as $new2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new1;
+  A cast $new2;
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  B block [];
+}

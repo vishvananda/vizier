@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.cease-fire";
+case = "Cease-Fire leaves its target free to cast a noncreature spell and draws its caster a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cease-Fire"];
+covers = ["601.3", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "9e48eb8e-ec62-4d73-ac80-31e6fe74ec31" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting B;
+  B cast $spell targeting A;
+}

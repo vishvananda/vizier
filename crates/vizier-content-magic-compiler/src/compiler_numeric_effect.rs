@@ -4,8 +4,9 @@
 )]
 use super::*;
 
-use crate::ability_spec::spell_effects;
-use crate::{MassDamageSelector, TargetSpecPredicate};
+use crate::MassDamageSelector;
+#[cfg(test)]
+use crate::TargetSpecPredicate;
 
 #[path = "compiler_numeric_effect_chosen_x.rs"]
 pub(crate) mod chosen_x;
@@ -13,33 +14,11 @@ pub(crate) mod chosen_x;
 pub(crate) mod damage_life;
 #[path = "compiler_damage_scry.rs"]
 mod damage_scry;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use damage_scry::append_scry as append_damage_scry;
 pub(crate) use damage_scry::lower as lower_damage_scry;
-#[path = "compiler_numeric_effect_targeted.rs"]
-mod targeted;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use targeted::targeted_damage;
 
 #[cfg(test)]
 #[path = "compiler_numeric_effect_creature_or_planeswalker_tests.rs"]
 pub(crate) mod creature_or_planeswalker_tests;
-
-pub(crate) fn unpreventable_creature_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![crate::ability_spec::one(TargetSpecPredicate::Any)],
-            vec![EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                recipient: EffectRecipient::TargetCannotBePreventedOrRedirectedIfCreature,
-            })],
-            None,
-        ),
-        "spell.unpreventable_creature_damage",
-        "damage.chosen_x_unpreventable_creature",
-    )
-}
 
 #[cfg(test)]
 pub(crate) fn assert_goblin_grenade_compiles_and_renders() {
@@ -47,22 +26,6 @@ pub(crate) fn assert_goblin_grenade_compiles_and_renders() {
     let compiled =
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
             .expect("goblin grenade");
-    assert!(matches!(
-        compiled.abilities[0].spec.additional_costs.as_slice(),
-        [crate::AdditionalCostSpec::Sacrifice(
-            crate::TargetSpecPredicate::PermanentSubtypes(subtypes)
-        )] if subtypes == &["Goblin"]
-    ));
-    assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: crate::NumberExpr::Constant(5),
-                recipient: crate::EffectRecipient::Target,
-            }
-        )]
-    ));
     let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
     let pack = crate::load_cardpack(&bytes).expect("pack");
@@ -75,27 +38,6 @@ pub(crate) fn assert_goblin_grenade_compiles_and_renders() {
             .expect("rules text"),
         "As an additional cost to cast this spell, sacrifice a Goblin.\nGoblin Grenade deals 5 damage to any target."
     );
-}
-
-pub(crate) fn damage_regeneration_prohibition(
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![crate::ability_spec::one(TargetSpecPredicate::Any)],
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(amount),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::CantBeRegeneratedUntilEndOfTurn,
-            ],
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.ordered_effects",
-        "damage.targeted_and_regeneration_prohibition",
-    )
 }
 
 pub(crate) fn lower_numeric_effect(

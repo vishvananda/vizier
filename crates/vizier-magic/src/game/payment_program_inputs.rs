@@ -11,9 +11,9 @@ pub(super) fn mana_program_inputs(
                 .iter()
                 .copied()
                 .map(content_mana_kind)
-                .any(|choice| choice == kind) =>
+                .any(|choice| choice == kind.program_kind()) =>
         {
-            Some(mana_kind_tag(kind))
+            Some(mana_kind_tag(kind.program_kind()))
         }
         _ => return None,
     };

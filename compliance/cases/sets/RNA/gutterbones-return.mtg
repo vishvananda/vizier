@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RNA.gutterbones-return";
+case = "After the opponent lost life Gutterbones returns to the hand on the turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Gutterbones"];
+covers = ["602.2b", "602.5", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "76ae3779-c821-4cd3-8d0f-8c42d1206ce4" as $card { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A activate $card ability printed 2;
+}

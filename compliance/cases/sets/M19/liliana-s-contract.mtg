@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M19.liliana-s-contract";
+case = "Its controller draws four and loses four, then wins at the upkeep with four Demons of different names";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Liliana's Contract"];
+covers = ["603.6a", "603.4", "201.2", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "6858702a-e563-4dcb-a50d-65406cea7c86" as $card { owner = A; zone = hand; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fcae9e87-50af-46b4-ab48-42ed92985e10" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f80f061-6304-4c7b-ab53-f406385e39df" as $d3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "246d7f6b-7ffa-46dc-b5cb-6959f47a7dc3" as $d4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

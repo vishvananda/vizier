@@ -59,7 +59,13 @@ pub(super) fn project_turn_up_actions(
                 0
             });
         }
-        if !crate::game::face_down_cast::is_face_down(engine, object) {
+        if !crate::game::face_down_cast::is_face_down(engine, object)
+            || crate::game::object_change::prohibited(
+                engine.rules_query(),
+                object,
+                vizier_rules::ObjectChange::TurnFaceUp,
+            )
+        {
             continue;
         }
         let Some(ability) = ability(engine, object) else {

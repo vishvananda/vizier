@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TOR.strength-of-isolation";
+case = "The enchanted creature is a 3/4 that a black spell cannot target, while another creature can be destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Strength of Isolation"];
+covers = ["702.16b", "613.4c", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "87aad9fb-e234-4171-a4ae-c686f613d37e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A pass priority;
+  B cast $murder targeting $other;
+}

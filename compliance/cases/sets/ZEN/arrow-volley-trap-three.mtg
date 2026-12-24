@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZEN.arrow-volley-trap-three";
+case = "With three attackers the alternative cost is not available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Arrow Volley Trap"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "131dc114-cd48-43d9-93b3-88df85640e09" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$c1, $c2, $b1] at B hold;
+  A pass priority;
+  B cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$c1, $c2]; divisions 1 = [2, 3]; };
+}

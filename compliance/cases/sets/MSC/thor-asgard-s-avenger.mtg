@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MSC.thor-asgard-s-avenger";
+case = "Other sources of the controller of Thor deal one more damage to the opponent and the permanents of the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Thor, Asgard's Avenger"];
+covers = ["614.1a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = { red: 1 };
+  card oracle "44c2fefb-5de3-4406-955a-3fabc46357d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting $mine;
+  A cast $s3 targeting $theirs;
+  A pass priority;
+  B cast $s4 targeting A;
+  A attack [$card, $ally] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

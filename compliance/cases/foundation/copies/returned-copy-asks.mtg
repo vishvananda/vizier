@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.copies.returned_copy_asks";
+case = "A Clone returned from a graveyard chooses before it enters and takes the entry counters of the copied text";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "copy", "persistence:copies-returned-copy-asks"];
+covers = ["122.2", "614.12a", "707.2", "707.5"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = graveyard; }
+  card oracle "7d404420-e3de-47a8-a159-2f634a73f2c9" as $servant { owner = B; zone = battlefield; counters = {"+1/+1": 3}; }
+}
+
+actions {
+  A cast $zombify targeting $clone;
+  checkpoint;
+  A choose for $zombify choice 0 = $servant;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.tap_cost.artifact_and_creature";
+case = "Sunshot Militia taps itself and a noncreature artifact as one payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tap-cost"];
+covers = ["118.3", "601.2h", "602.2b", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "19afaf35-b420-49e0-bddf-3180bf1dc30f" as $militia { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $militia ability printed 1 choosing { sacrifice = $militia; sacrifice = $splitter; };
+}

@@ -1,6 +1,3 @@
-#[cfg(test)]
-use crate::{EffectSpec, ZoneMoveDestination, ZoneMovePlacement};
-
 #[path = "compiler_activated_aura_attached_return.rs"]
 pub(super) mod attached_return;
 #[path = "compiler_activated_aura/attached_type_pump.rs"]
@@ -23,8 +20,6 @@ pub(super) fn assert_packet_contracts() {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     pub(super) fn compiles_attached_permanent_discard_untap_grant() {
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-000000000901",
@@ -62,28 +57,7 @@ mod tests {
         }).to_string();
         crate::compiler::assert_packet_artifact_round_trip(&source);
         let rules = crate::default_ruleset().unwrap();
-        let compiled = crate::compile_json_line(&source, &rules).expect("compile");
-        let exile = compiled
-            .abilities
-            .iter()
-            .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
-            .expect("Coven exile");
-        assert!(exile.spec.targets.is_empty());
-        assert!(matches!(
-            exile.spec.effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::MoveAttachedObject {
-                    policy: crate::MagicAttachedMovementPolicy {
-                        tapped: false,
-                        shuffle_library: false
-                    },
-                    destination: ZoneMoveDestination::SharedRegion {
-                        region: vizier_rules::RegionKind::Exile,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                }
-            )]
-        ));
+        let compiled = crate::compiler::compile_oracle_fixture(&source, &rules).expect("compile");
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)

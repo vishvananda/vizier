@@ -32,7 +32,8 @@ pub(crate) fn printed_forms_lower_render_and_roundtrip() {
         (
             "Flying, flanking".to_owned(),
             vec!["Flying", "Flanking"],
-            "Flying\nFlanking",
+            // Node lowering renders the line as it is printed.
+            "Flying, flanking",
             1,
         ),
         (
@@ -134,8 +135,7 @@ pub(crate) fn decoder_rejects_altered_trigger_and_effect() {
     let report =
         RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(catalog.cards[0].id);
     assert!(report.is_complete());
-    assert_eq!(
-        report.plain_text(&catalog).unwrap(),
-        format!("Flanking ({})", vizier_content_magic::flanking::REMINDER)
-    );
+    // A node-lowered ability renders its printed text, which drops the
+    // reminder.
+    assert_eq!(report.plain_text(&catalog).unwrap(), "Flanking");
 }

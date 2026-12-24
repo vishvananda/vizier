@@ -79,6 +79,7 @@ impl MagicEngine {
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment
             | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
             | InFlightSubject::OpeningHand => None,
@@ -202,6 +203,21 @@ impl MagicEngine {
                 "Choose a land to attach this Aura to, or choose none"
             }
             ObjectGroupChoiceKind::LibrarySelection
+                if resolution_evaluation::piles::separating(self) =>
+            {
+                "Choose the objects of the first pile; the rest form the second"
+            }
+            ObjectGroupChoiceKind::LibrarySelection
+                if resolution_evaluation::players_selection::orders(self) =>
+            {
+                "Order your cards for your library, from the end of the library inward"
+            }
+            ObjectGroupChoiceKind::LibrarySelection
+                if resolution_evaluation::players_selection::pending(self) =>
+            {
+                "Choose your objects"
+            }
+            ObjectGroupChoiceKind::LibrarySelection
                 if resolution_evaluation::pending_basic_land_search(self) =>
             {
                 "Choose a basic land card to put onto the battlefield"
@@ -253,6 +269,13 @@ impl MagicEngine {
                 "Choose any number of cards to reveal"
             }
             ObjectGroupChoiceKind::LibrarySelection => "Choose a card to draw",
+            ObjectGroupChoiceKind::CostPayment
+                if spell.is_some_and(|object| {
+                    super::super::resolution_card_payment::offers(self.rules_query(), object)
+                }) =>
+            {
+                "Choose cards to pay the cost"
+            }
             ObjectGroupChoiceKind::CostPayment => "Choose permanents to pay the cost",
             ObjectGroupChoiceKind::OpeningHandBottom => {
                 "Put cards on the bottom of your library, top to bottom"

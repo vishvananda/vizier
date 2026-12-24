@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C13.jund-charm";
+case = "Jund Charm exiles a graveyard, deals two damage to each creature, or puts two counters on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Jund Charm"];
+covers = ["700.2", "406.2", "120.3e", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, red: 3, green: 3 };
+  mana B = {  };
+  card oracle "7bd2ac13-d598-4cf1-a483-2a6878aed93b" as $c1 { owner = A; zone = hand; }
+  card oracle "7bd2ac13-d598-4cf1-a483-2a6878aed93b" as $c2 { owner = A; zone = hand; }
+  card oracle "7bd2ac13-d598-4cf1-a483-2a6878aed93b" as $c3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mygy { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; };
+  A cast $c3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$mine]; };
+}

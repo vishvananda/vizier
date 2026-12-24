@@ -495,19 +495,28 @@ fn top_objects_selection_preserves_top_to_bottom_order() {
         ])
     );
 
+    // A number above the size of the region takes all of it (rule 609.3).
     let mut over_bound = program;
     let Operation::ConstInt { value, .. } = &mut over_bound.operations[0] else {
         unreachable!("count constant")
     };
     *value = 3;
+    let inputs = || vec![RuntimeValue::Region(location)];
     assert_eq!(
-        evaluate(
-            &NoQueries,
-            &ruleset,
-            &over_bound,
-            vec![RuntimeValue::Region(location)],
-        ),
-        Err(EvaluationError::InvalidActionCount(3))
+        evaluate(&NoQueries, &ruleset, &over_bound, inputs()).map(|effects| effects.len()),
+        Ok(2)
+    );
+    // The bound limits the cards that are taken.
+    let Operation::Select { maximum, .. } = &mut over_bound.operations[1] else {
+        unreachable!("selection")
+    };
+    *maximum = 1;
+    assert_eq!(
+        evaluate(&NoQueries, &ruleset, &over_bound, inputs()),
+        Err(EvaluationError::SelectionBoundExceeded {
+            actual: 2,
+            maximum: 1
+        })
     );
 }
 

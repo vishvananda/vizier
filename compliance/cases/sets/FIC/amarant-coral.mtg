@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIC.amarant-coral";
+case = "Amarant Coral tramples over its blocker and deals as much damage to the other opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Amarant Coral"];
+covers = ["702.19b", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "322d2407-fa9f-48d0-bdf0-88f6d24cf865" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$b -> $card];
+  A assign combat_damage from $card = [$b: 2, B: 3];
+}

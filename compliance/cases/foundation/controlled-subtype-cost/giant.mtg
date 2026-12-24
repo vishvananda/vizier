@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.controlled_subtype_cost.giant";
+case = "A Giant discounts a damage spell by three generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "54bd7b7c-4052-437d-b2e4-311339e8e16e" as $subject { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $subject targeting $target;
+}

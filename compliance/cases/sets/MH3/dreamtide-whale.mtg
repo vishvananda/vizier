@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MH3.dreamtide-whale";
+case = "Dreamtide Whale enters with two time counters and proliferates on the second spell of each player, not on a first spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Dreamtide Whale"];
+covers = ["702.63a", "603.2", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { white: 2 };
+  card oracle "ee8c0b4c-03c5-4da5-b4f1-028c845384af" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h1 { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $h1 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast $h2 hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+}

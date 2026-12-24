@@ -71,6 +71,7 @@ pub(super) fn restore(
         | SemanticPendingSubject::CastFace { .. }
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => return Ok(false),
     };

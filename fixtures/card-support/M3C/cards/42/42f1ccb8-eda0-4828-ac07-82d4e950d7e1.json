@@ -6,8 +6,15 @@
     "83",
     "135"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.M3C.trenchpost",
+    "set.M3C.trenchpost-forest",
+    "set.M3C.trenchpost-mana"
+  ]
 }

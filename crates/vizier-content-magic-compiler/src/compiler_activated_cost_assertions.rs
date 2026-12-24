@@ -19,17 +19,20 @@ pub(super) fn any_upkeep_counter_compiles_without_card_identity() {
                     == crate::ActivationTiming::during_step(crate::TriggerStep::Upkeep, false)
             })
     );
-    assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(crate::CounterKind::PlusTwoPlusTwo),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Target,
-            }
-        )]
-    ));
+    // Node lowering: the program puts one counter on the target.
+    assert!(compiled.abilities[0].display.is_some());
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(&compiled.abilities[0]),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Int(
+                crate::CounterKind::PlusTwoPlusTwo.runtime_tag()
+            ),
+            crate::compiler_drk_capability_tests::Step::Event(
+                vizier_rules::ProposalKind::CounterChange
+            ),
+        ]
+    );
     assert!(matches!(
         compiled.abilities[0].spec.additional_costs.as_slice(),
         [AdditionalCostSpec::Sacrifice(_)]
@@ -84,13 +87,15 @@ pub(super) fn source_sacrificing_targeted_damage_preserves_costs() {
                     chooser: crate::TargetChooser::AbilityController
                 }]
             );
+            // Node lowering: the source deals 2 damage as one event.
             assert_eq!(
-                ability.spec.effects,
-                vec![EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(2),
-                    recipient: EffectRecipient::Target
-                })]
+                crate::compiler_drk_capability_tests::steps(ability),
+                [
+                    crate::compiler_drk_capability_tests::Step::Int(2),
+                    crate::compiler_drk_capability_tests::Step::Event(
+                        vizier_rules::ProposalKind::Damage
+                    ),
+                ]
             );
             assert_eq!(ability.program, control.abilities[0].program);
         }
@@ -182,12 +187,4 @@ pub(super) fn nature_s_kiss_cost_exiles_only_the_graveyards_top_card() {
             AdditionalCostExtension::ExileTopCardOfYourGraveyard,
         )]
     );
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Pump {
-            power: NumberExpr::Constant(1),
-            toughness: NumberExpr::Constant(1),
-            recipient: EffectRecipient::AttachedObject,
-        }]
-    ));
 }

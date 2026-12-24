@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CN2.guardian-of-the-gateless";
+case = "Guardian of the Gateless blocks two of three attackers and gets plus one for each blocked one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Guardian of the Gateless"];
+covers = ["509.1a", "603.2", "611.2c", "510.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e133605f-9227-42c4-afe9-6613ab095433" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$b1, $b2, $b3] at B hold;
+  A pass priority;
+  B block [$card -> $b1, $card -> $b2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B assign combat_damage from $card = [$b1: 2, $b2: 3];
+}

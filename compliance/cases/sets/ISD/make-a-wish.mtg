@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ISD.make-a-wish";
+case = "Make a Wish returns exactly two random cards from its casters graveyard to their hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Make a Wish"];
+seed = 1;
+covers = ["608.2c", "400.3", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "888ccda6-896f-40f3-93a1-efc48254af34" as $card { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $c1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2 { owner = A; zone = graveyard; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $c3 { owner = A; zone = graveyard; }
+  card oracle "a72f9437-d652-4a64-99df-a307a6dd9a0d" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

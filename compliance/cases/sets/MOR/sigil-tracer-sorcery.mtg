@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOR.sigil-tracer-sorcery";
+case = "Sigil Tracer copies a sorcery and the copy keeps the same target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Sigil Tracer"];
+covers = ["602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "532ff38d-bf52-4e99-bf1c-254074e4d625" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A activate $card ability printed 1 targeting $spell hold choosing { sacrifice = $card; sacrifice = $wizard; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

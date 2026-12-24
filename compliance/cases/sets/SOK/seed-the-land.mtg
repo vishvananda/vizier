@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOK.seed-the-land";
+case = "Each land that enters gives its controller a 1/1 green Snake token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Seed the Land"];
+covers = ["603.6a", "111.2", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75b39a67-6720-482f-935a-c142ca0f7891" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; }
+}
+
+actions {
+  A play $al;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $bl;
+  B pass priority; A pass priority;
+}

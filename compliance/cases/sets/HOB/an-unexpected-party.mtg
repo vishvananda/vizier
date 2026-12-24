@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOB.an-unexpected-party";
+case = "At the Door creates two Dwarves, and the Party cast from exile gives only the caster's Dwarves two more power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "An Unexpected Party // At the Door"];
+covers = ["715.3d", "614.12a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  card oracle "38503d34-f4f9-4eeb-9b1e-4fec1df921b3" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; variable x = 2; };
+  A cast $card;
+  A choose for $card choice 0 = Dwarf;
+}

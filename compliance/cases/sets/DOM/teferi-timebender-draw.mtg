@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DOM.teferi-timebender-draw";
+case = "Teferi gains two life and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Teferi, Timebender"];
+covers = ["606.4", "119.3", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "761bb894-d3f9-4248-af76-1559c502e342" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

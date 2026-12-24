@@ -18,7 +18,11 @@ state {
   }
   card "Urza's Bauble" as $drawn { owner = B; controller = B; zone = library; }
   card "Bright Reprisal" as $reprisal { owner = B; controller = B; zone = hand; }
-  mana B = { white: 5 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_5 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

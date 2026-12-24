@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.40K.skorpekh-destroyer-expires";
+case = "Skorpekh Destroyer no longer has first strike on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Skorpekh Destroyer"];
+covers = ["514.2", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f96fcb37-5f17-4231-b1a2-64f5fe45730b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+  }
+}
+
+actions {
+  A cast $mem;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  B attack [$pede] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $pede];
+}

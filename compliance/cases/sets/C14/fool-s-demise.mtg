@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C14.fool-s-demise";
+case = "When the creature enchanted by Fool's Demise dies it returns under the Aura controller's control and Fool's Demise returns to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Fool's Demise"];
+covers = ["603.10a", "603.3b", "704.5m", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { blue: 1, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d719b761-a35d-4cec-b3fe-f0fc64278677" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $murder targeting $bear;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

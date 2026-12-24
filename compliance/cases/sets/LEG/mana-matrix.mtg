@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LEG.mana-matrix";
+case = "The Matrix takes two from my instant and enchantment spells but nothing from my sorcery or an instant of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Mana Matrix"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, white: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "256cea34-4691-4367-a789-17d15460f664" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $study { owner = A; zone = hand; }
+  card oracle "53e88e64-6f82-4154-a66e-6aeb0154b368" as $law { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $theirstudy { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib4; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; }
+}
+
+actions {
+  A cast $divination;
+  A cast $study;
+  A cast $law;
+  A pass priority;
+  B cast $theirstudy;
+}

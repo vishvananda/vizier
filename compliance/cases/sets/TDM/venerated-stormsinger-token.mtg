@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.venerated-stormsinger-token";
+case = "Attacking with Venerated Stormsinger creates one tapped and attacking red Warrior token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Venerated Stormsinger"];
+covers = ["702.181a", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4aff2f31-619f-406e-b2c9-a2c733c04bc4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

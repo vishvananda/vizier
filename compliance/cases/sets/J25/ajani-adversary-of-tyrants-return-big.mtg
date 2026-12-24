@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.ajani-adversary-of-tyrants-return-big";
+case = "A creature card with mana value three is no target for Ajani's minus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ajani, Adversary of Tyrants"];
+covers = ["115.1", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b25bea73-7444-4ee2-8022-611461506117" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $y { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $y;
+}

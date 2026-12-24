@@ -5,8 +5,19 @@
   "collector_numbers": [
     "178"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell"
+  ],
+  "set_cases": [
+    "set.AFC.nimbus-maze",
+    "set.AFC.nimbus-maze-blue-ok",
+    "set.AFC.nimbus-maze-blue-only-island",
+    "set.AFC.nimbus-maze-blue-other-kind",
+    "set.AFC.nimbus-maze-colorless",
+    "set.AFC.nimbus-maze-white-ok",
+    "set.AFC.nimbus-maze-white-only-plains",
+    "set.AFC.nimbus-maze-white-other-kind"
+  ]
 }

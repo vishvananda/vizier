@@ -152,6 +152,7 @@ fn complete_client_projection_round_trips() {
         allow_standalone_mana_activation: true,
         teamwork_available: false.into(),
         kicker_available: false,
+        second_kicker_available: false,
         replicate_available: Vec::new(),
         bargain_available: false.into(),
         buyback_available: false.into(),
@@ -167,6 +168,7 @@ fn complete_client_projection_round_trips() {
             id: 9_500_001,
             object: 1,
             label: "Sacrifice creature".to_owned(),
+            counter: None,
         }],
         auto_pay_available: false,
         suggested_sources: Vec::new(),
@@ -643,7 +645,7 @@ fn mana_ability_command_round_trips_source_ordinal_and_kind() {
         activation: crate::ManaAbilityActivation {
             source,
             ability_ordinal: 1,
-            mana_kind: Some(crate::state::ManaKind::Red),
+            mana_kind: Some(crate::state::ManaKind::Red.into()),
             sacrifice: None,
             counters_removed: None,
         },
@@ -1042,8 +1044,8 @@ fn emitted_projection_is_accepted_by_public_client_and_prior_versions_are_reject
     assert!(view.priority.grant_id > 0);
     assert_eq!(view.priority.holder, Some(PlayerId(2)));
     let native = encode_view(&view, PROJECTION_EPOCH_INITIAL);
-    assert_eq!(native.schema_version, 158);
-    assert_eq!(vizier_client_protocol::MTG_SCHEMA_VERSION, 158);
+    assert_eq!(native.schema_version, 159);
+    assert_eq!(vizier_client_protocol::MTG_SCHEMA_VERSION, 159);
     let snapshot = client_mtg::MagicViewSnapshot::decode(native.encode_to_vec().as_slice())
         .expect("decode emitted projection with public schema");
     let mut envelope = client_wire::ServerEnvelope {

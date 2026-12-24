@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EMN.thermo-alchemist";
+case = "Thermo-Alchemist pings each opponent, untaps for its controller's instant and not for a creature spell or an opponent's instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Thermo-Alchemist"];
+covers = ["602.2b", "120.3a", "603.2", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, white: 1 };
+  mana B = { red: 1 };
+  mana C = {};
+  card oracle "228fbae1-423e-461d-b8c3-55786938a3cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $shock targeting B;
+  A activate $card ability printed 2;
+  A cast $hawk;
+  A pass priority;
+  B cast $theirs targeting A;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.damage_replacement.half_rounded_down";
+case = "Ghosts of the Innocent halves damage rounded down, so 1 damage becomes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-half-rounded-down", "combat"];
+covers = ["107.1a", "120.8", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9243bd95-5467-490d-9bd2-4d5ce1ebc589" as $ghosts { owner = A; controller = A; zone = battlefield; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $mountain ability printed 1;
+  A cast $bolt targeting B;
+}

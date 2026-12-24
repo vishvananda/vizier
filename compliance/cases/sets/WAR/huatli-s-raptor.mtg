@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.huatli-s-raptor";
+case = "A Raptor that enters proliferates, and a Raptor attacking stays untapped with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Huatli's Raptor"];
+covers = ["603.6a", "701.34a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "999ece12-0f1f-4b20-a600-b7f1a584bbb4" as $card { owner = A; zone = hand; }
+  card oracle "999ece12-0f1f-4b20-a600-b7f1a584bbb4" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$mine];
+  A attack [$old] at B;
+}

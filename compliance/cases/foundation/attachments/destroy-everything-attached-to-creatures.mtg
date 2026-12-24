@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.attachments.destroy_everything_attached_to_creatures";
+case = "A description of the host selects the permanents attached to creatures and no others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-destroy-everything-attached-to-creatures"];
+covers = ["303.4b", "608.2h", "701.8a"];
+
+state {
+  mana A = { white: 3, green: 1, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $growth { owner = A; zone = hand; }
+  card oracle "7b2e2c4b-b8fd-440c-8a79-de6532022745" as $hostilities { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $swamp;
+  A cast $strength targeting $bears;
+  A activate $splitter ability printed 2 targeting $bears;
+  A cast $hostilities hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

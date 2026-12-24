@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M3C.eldrazi-confluence-tokens";
+case = "The token mode chosen three times makes three 1/1 colorless Eldrazi Scions, and one is sacrificed for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Eldrazi Confluence"];
+covers = ["700.2d", "111.1", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "01160cb5-6d83-4317-9522-74083b3a83bb" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 3, mode 3]; };
+  A activate $created_token_1 ability printed 1;
+  A cast $sword;
+}

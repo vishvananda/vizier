@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.dragon-breath";
+case = "A creature of this turn attacks with haste and one activation gives plus one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Dragon Breath"];
+covers = ["702.10b", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3535daf2-7dce-4fda-92ce-ad2a1ee95197" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $host;
+  A cast $card targeting $host;
+  A activate $card ability printed 3;
+  A attack [$host] at B;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "19"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MSC.sudden-strike",
+    "set.MSC.sudden-strike-attacker",
+    "set.MSC.sudden-strike-idle"
+  ]
 }

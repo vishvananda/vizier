@@ -5,8 +5,15 @@
   "collector_numbers": [
     "63"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.resolution_protection.response_white"
+  ],
+  "set_cases": [
+    "set.CLU.gods-willing",
+    "set.CLU.gods-willing-own",
+    "set.CLU.gods-willing-theirs"
+  ]
 }

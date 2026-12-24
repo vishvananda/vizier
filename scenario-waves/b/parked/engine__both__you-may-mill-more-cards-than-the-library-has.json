@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/you-may-mill-more-cards-than-the-library-has",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/you-may-mill-more-cards-than-the-library-has",
+   "kind": "engine",
+   "card": "e5aa32b6-2eaf-4b48-81cc-cd3db976513d",
+   "name": "Mineshaft Spider",
+   "case": "set.LCI.mineshaft-spider-one-card",
+   "task": "B547",
+   "kit": "B13",
+   "catalog_hash": "1e5d6899ce264d0e755f9cff52632e18cc6687dbc41fcec91959af41e44323e4",
+   "boundary": "both",
+   "rule": "701.17b",
+   "note": "With one card in the library the controller cannot choose to mill two, so the enters trigger must resolve without a choice and the card stays in the library. The engine still asks the may question (decision_pending at the next pass).",
+   "observed": "native: expected legal; adapter returned category 1; decision_pending\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PassPriority)",
+   "check_sha": "6f3347110a432dc1",
+   "mtg_sha": "d96c57e905bc1a8f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LCI.mineshaft-spider-one-card",
+  "mtg": "compliance = 5;\nid = \"set.LCI.mineshaft-spider-one-card\";\ncase = \"With only one card in the library the controller of Mineshaft Spider cannot choose to mill two\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LCI\", \"Mineshaft Spider\"];\ncovers = [\"701.17b\", \"603.5\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"e5aa32b6-2eaf-4b48-81cc-cd3db976513d\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; }\n}\n\nactions {\n  A cast $card;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$a1.zone = A.library;\nstack.objects = [];\n"
+ }
+}

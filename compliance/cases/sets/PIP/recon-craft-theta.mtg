@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PIP.recon-craft-theta";
+case = "The entering Vehicle creates a blue Alien token and puts one counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Recon Craft Theta"];
+covers = ["603.6a", "111.1", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "8fba247e-9849-4a06-84ff-242894b0503a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

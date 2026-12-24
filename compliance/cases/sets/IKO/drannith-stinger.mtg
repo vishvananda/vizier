@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.drannith-stinger";
+case = "Drannith Stinger deals one damage to the opponent when its controller cycles another card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Drannith Stinger"];
+covers = ["702.29a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "edd1727e-3a6e-4d0e-b7ae-fae2108d2147" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "edd1727e-3a6e-4d0e-b7ae-fae2108d2147" as $cyc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+}

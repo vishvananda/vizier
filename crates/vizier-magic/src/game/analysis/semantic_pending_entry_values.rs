@@ -1,7 +1,7 @@
 //! Public ordered entry-choice continuation export.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{CommandOrigin, Context, InFlightStage, InFlightSubject, MagicEngine, SimulationError};
-use crate::state::TypedValue;
+use crate::state::{ObjectReference, TypedValue};
 use crate::{SemanticEntryValue, SemanticPendingEntryValues};
 pub(in crate::game::analysis) fn pending_entry_values(
     engine: &MagicEngine,
@@ -14,13 +14,22 @@ pub(in crate::game::analysis) fn pending_entry_values(
         return Ok(None);
     };
     let effect_entry = crate::game::resolution_evaluation::entry_integer_pending(engine);
+    // The question names a card that only its chooser may know yet.
+    if crate::game::resolution_evaluation::entry_question_hidden_from(engine, context.view.viewer) {
+        return Ok(None);
+    }
     let object = match cursor.subject {
         InFlightSubject::ResolutionSpell(object) | InFlightSubject::PlayLand(object) => object,
-        InFlightSubject::ResolutionAbility(object) if effect_entry => object,
+        InFlightSubject::ResolutionAbility(object) | InFlightSubject::ReturnEntry(object)
+            if effect_entry =>
+        {
+            object
+        }
         InFlightSubject::Cast(_)
         | InFlightSubject::CastBack(_)
         | InFlightSubject::ActivatedAbility(_)
         | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::SpecialAction(_)
         | InFlightSubject::TurnUntap(_)
         | InFlightSubject::CombatDamage
@@ -49,10 +58,21 @@ pub(in crate::game::analysis) fn pending_entry_values(
     {
         return Ok(None);
     }
+    // The first answer of a land play may name the object that it copies.
+    let copied = match (cursor.subject, progress.chosen.first()) {
+        (
+            InFlightSubject::PlayLand(_),
+            Some(Some(TypedValue::Object(ObjectReference::Live(source)))),
+        ) => Some(*source),
+        _ => None,
+    };
     let Ok(chosen) = progress
         .chosen
         .iter()
-        .map(|value| encode_choice(value.as_ref()))
+        .enumerate()
+        .map(|(position, value)| {
+            encode_choice(value.as_ref().filter(|_| position > 0 || copied.is_none()))
+        })
         .collect()
     else {
         return Ok(None);
@@ -75,6 +95,9 @@ pub(in crate::game::analysis) fn pending_entry_values(
         prior_choices,
         land_play,
         land_face: land_play.then_some(cursor.cast_face).flatten(),
+        land_copy: copied
+            .map(|source| context.bound_object(source))
+            .transpose()?,
         spell: context.bound_object(object)?,
         command_player: cursor.meta.player,
         decision_player: cursor.decision_player,

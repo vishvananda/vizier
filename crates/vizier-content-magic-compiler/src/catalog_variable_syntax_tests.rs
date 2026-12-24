@@ -15,7 +15,6 @@ fn oracle_binds_only_the_typed_x_clause_to_the_spell() {
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     for (index, line) in FIXTURE.lines().enumerate() {
         let compiled = grammar.compile_json_line(line, &ruleset).unwrap();
-        let dispatched = compile(line);
         let contexts = |card: &CompiledCard| {
             card.abilities
                 .iter()
@@ -24,7 +23,6 @@ fn oracle_binds_only_the_typed_x_clause_to_the_spell() {
         };
         let origins = contexts(&compiled);
         assert_eq!(origins.len(), 1);
-        assert_eq!(origins, contexts(&dispatched));
         assert_eq!(origins[0].value().clause_index, usize::from(index == 0));
         let result = catalog(compiled);
         assert_eq!(
@@ -204,29 +202,39 @@ fn context_bindings_refuse_changed_limits_traits_programs_and_forged_context() {
 #[test]
 fn constraints_stay_on_their_source_face_and_require_a_following_spell() {
     let constraint = "X can't be greater than the number of snow lands you control.";
+    let fixture: serde_json::Value = serde_json::from_str(FIXTURE.lines().next().unwrap()).unwrap();
+    let spell = fixture["oracle_text"]
+        .as_str()
+        .unwrap()
+        .split_once('\n')
+        .unwrap()
+        .1;
     let source = serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-0000000000f2", "name": "Left // Right", "layout": "split",
         "card_faces": [
-            {"name":"Left", "type_line":"Instant", "mana_cost":"{X}{U}", "oracle_text":format!("{constraint}\nYou gain 1 life.")},
+            {"name":"Left", "type_line":"Instant", "mana_cost":"{X}{U}", "oracle_text":spell},
             {"name":"Right", "type_line":"Instant", "mana_cost":"{U}", "oracle_text":"Draw a card."},
         ],
     });
     let card = compile(&source.to_string());
-    assert_eq!(card.abilities.len(), 2);
-    for ability in &card.abilities {
-        if ability.face_index == 0 {
-            assert_eq!(
-                ability
-                    .context_syntax
-                    .iter()
-                    .map(|origin| origin.value().clause_index)
-                    .collect::<Vec<_>>(),
-                [0]
-            );
-        } else {
-            assert!(ability.context_syntax.is_empty());
-        }
-    }
+    // The spell can supply a nonintrinsic delayed ability. Only the
+    // constrained spell on the left face owns the printed context.
+    let mut spells = card
+        .abilities
+        .iter()
+        .filter(|a| a.intrinsic && a.spec.kind == crate::AbilityKind::Spell);
+    let left = spells.next().unwrap();
+    let right = spells.next().unwrap();
+    assert!(spells.next().is_none());
+    assert_eq!((left.face_index, right.face_index), (0, 1));
+    assert_eq!(left.context_syntax.len(), 1);
+    assert_eq!(left.context_syntax[0].value().clause_index, 0);
+    assert!(
+        card.abilities
+            .iter()
+            .filter(|a| !a.intrinsic || a.face_index != 0)
+            .all(|a| a.context_syntax.is_empty())
+    );
     let result = compile_catalog(
         &default_ruleset().unwrap(),
         vec![card],
@@ -244,16 +252,37 @@ fn constraints_stay_on_their_source_face_and_require_a_following_spell() {
     assert_eq!(contexts[0].subject.face_index, 0);
 
     let mut orphan = source;
-    orphan["card_faces"][0]["oracle_text"] =
-        format!("{constraint}\nYou gain 1 life.\n{constraint}").into();
-    let error = crate::compile_oracle_fixture(&orphan.to_string(), &default_ruleset().unwrap())
-        .unwrap_err();
-    assert!(error.diagnostics.iter().any(|diagnostic| {
-        diagnostic.detail == "X constraint needs a matching printed clause and following spell"
-    }));
+    orphan["card_faces"][0]["oracle_text"] = format!("{spell}\n{constraint}").into();
+    crate::compile_oracle_fixture(&orphan.to_string(), &default_ruleset().unwrap())
+        .expect_err("orphan constraint must be rejected");
 }
 #[test]
-fn orphan_invalid_and_structured_constraints_do_not_claim_source_bindings() {
+fn constraint_on_x_in_mana_cost_stays_on_its_face() {
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-0000000000f2", "name": "Left // Right", "layout": "split",
+        "card_faces": [
+            {"name":"Left", "type_line":"Instant", "mana_cost":"{X}{U}", "oracle_text":"X can't be greater than the number of snow lands you control.\nYou gain 1 life."},
+            {"name":"Right", "type_line":"Instant", "mana_cost":"{U}", "oracle_text":"Draw a card."},
+        ],
+    });
+    let result = compile_catalog(
+        &default_ruleset().unwrap(),
+        vec![compile(&source.to_string())],
+        None,
+        CatalogRulesTextPolicy::AllowSyntheticOverlay,
+    )
+    .unwrap();
+    let contexts = result
+        .ability_syntax
+        .records
+        .iter()
+        .filter(|record| record.subject.context.is_some())
+        .collect::<Vec<_>>();
+    assert_eq!(contexts.len(), 1);
+    assert_eq!(contexts[0].subject.face_index, 0);
+}
+#[test]
+fn orphan_and_invalid_constraints_are_rejected() {
     let mut source: crate::CardSource =
         serde_json::from_str(FIXTURE.lines().nth(1).unwrap()).unwrap();
     for text in [
@@ -267,34 +296,5 @@ fn orphan_invalid_and_structured_constraints_do_not_claim_source_bindings() {
                 .compile(&default_ruleset().unwrap())
                 .is_err()
         );
-    }
-    for line in FIXTURE.lines() {
-        let parsed = compile(line);
-        let spell = parsed
-            .abilities
-            .iter()
-            .find(|ability| !ability.context_syntax.is_empty())
-            .unwrap();
-        let mut source: crate::CardSource = serde_json::from_str(line).unwrap();
-        source.oracle_text = None;
-        let card = crate::compile_structured_card(
-            source,
-            &[crate::StructuredAbility {
-                face_index: 0,
-                ordinal: 0,
-                ast: spell.ast.clone(),
-            }],
-            &default_ruleset().unwrap(),
-        )
-        .unwrap();
-        assert!(card.abilities.iter().all(|ability| ability.context_syntax.is_empty() && ability.syntax_origin.is_none()));
-        let result = compile_catalog(
-            &default_ruleset().unwrap(),
-            vec![card],
-            None,
-            CatalogRulesTextPolicy::AllowSyntheticOverlay,
-        )
-        .unwrap();
-        assert!(result.ability_syntax.records.is_empty());
     }
 }

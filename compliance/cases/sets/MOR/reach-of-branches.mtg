@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MOR.reach-of-branches";
+case = "Its Treefolk Shaman is created, and only a Forest of the caster entering lets the card return from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Reach of Branches"];
+covers = ["111.2", "603.2", "603.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "951b59c5-6d5a-4fca-b3ae-e783814e7e7a" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A play $island;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $bforest;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $tropical;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

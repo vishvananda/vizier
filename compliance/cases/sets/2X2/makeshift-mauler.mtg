@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.2X2.makeshift-mauler";
+case = "The cast exiles the creature card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Makeshift Mauler"];
+covers = ["601.2b", "118.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "03025ec0-75fe-439d-b0c1-9bdb0f0ff336" as $lord { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $lord choosing { exile = $dead; };
+}

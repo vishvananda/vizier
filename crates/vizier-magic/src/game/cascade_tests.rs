@@ -33,7 +33,11 @@ fn setup_with_hit(
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let pack = CardPack::from_json_lines(&cards).unwrap();
+    let pack = if hit.is_none() {
+        crate::game::test_support::node_fixture_pack(&cards)
+    } else {
+        CardPack::from_json_lines(&cards).unwrap()
+    };
     let positions = [
         ("Generic Cascade Spell", ZoneKind::Hand),
         ("Generic Untouched Spell", ZoneKind::Library),
@@ -335,4 +339,50 @@ pub(in crate::game) fn cascade_limits_the_selected_face_and_preserves_its_choice
         driver.resolve(&mut engine);
         driver.resolve(&mut engine);
     }
+}
+
+#[test]
+fn each_printed_cascade_triggers_and_resolves_independently() {
+    let player = PlayerId(1);
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000c88","name":"Repeated Cascade","layout":"normal","mana_cost":"{0}","type_line":"Creature — Bear","oracle_text":"Cascade, cascade","keywords":["Cascade"],"power":"2","toughness":"2"}"#;
+    let pack = crate::game::test_support::node_fixture_pack(source);
+    let definition = pack.id_for_name("Repeated Cascade").unwrap();
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId([84; 16]),
+        [84; 32],
+        pack,
+        &PuzzleSetup {
+            life: [20, 20],
+            cards: vec![PuzzleCard {
+                definition,
+                owner: player,
+                zone: ZoneKind::Hand,
+                tapped: false,
+                plus_one_counters: 0,
+                attached_to: None,
+            }],
+        },
+    )
+    .unwrap();
+    let mut driver = Driver::new();
+    crate::game::test_support::assert_recipient_roots(&engine);
+    let object = engine.objects_in(engine.location(ZoneKind::Hand, Some(player)))[0];
+    driver.commit(&mut engine, player, MagicCommand::CastSpell { object });
+    let order = engine
+        .pending_trigger_order_decision()
+        .expect("two cascade triggers");
+    assert_eq!(order.candidates.len(), 2);
+    driver.checkpoint(&engine);
+    driver.commit(
+        &mut engine,
+        order.player,
+        order.choose(order.candidates.clone()).unwrap(),
+    );
+    for remaining in [3, 2, 1] {
+        assert_eq!(engine.stack_objects().len(), remaining);
+        crate::game::test_support::assert_recipient_roots(&engine);
+        driver.resolve(&mut engine);
+    }
+    assert_eq!(engine.creatures().len(), 1);
+    crate::game::test_support::assert_recipient_roots(&engine);
 }

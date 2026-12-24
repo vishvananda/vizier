@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.grants3.granted_value_from_counters";
+case = "Chimeric Mass has the power and toughness that its granted ability reads from its charge counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "granted-static", "layers", "persistence:grants3-granted-value-from-counters"];
+covers = ["611.2c", "613.4b", "604.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "98066238-28f8-41e3-903a-d367927f23ca" as $mass { owner = A; controller = A; zone = battlefield; counters = {"charge": 3}; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $mass ability printed 2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

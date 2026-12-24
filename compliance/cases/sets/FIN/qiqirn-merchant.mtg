@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.qiqirn-merchant";
+case = "Qiqirn Merchant draws then discards, and another pays two less with two Towns and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Qiqirn Merchant"];
+covers = ["602.2b", "121.2", "701.9a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "560cb970-1c1b-4ba7-8352-bc67b4ea7843" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "560cb970-1c1b-4ba7-8352-bc67b4ea7843" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "13fbd525-c9ee-4bd6-b269-94fb264024b6" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "564bdbdd-8392-4ee1-a132-1a17a67b2110" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "13fbd525-c9ee-4bd6-b269-94fb264024b6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $notown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $loot; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $loot;
+  A activate $two ability printed 2;
+}

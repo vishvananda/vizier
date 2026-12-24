@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALL.lim-d-l-s-paladin-unblocked";
+case = "An unblocked Paladin assigns no combat damage and the defending player loses four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Lim-Dûl's Paladin"];
+covers = ["509.3", "510.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c4161335-1150-4f0d-bd2b-9211efb3bea6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -11,6 +11,7 @@ import card_agent_integrator_probe as probes
 import card_agent_reports as reports
 from card_agent_resources import exclusive_check_lock
 from card_agent_paths import ROOT
+import lowering_reset
 
 CONTRACT = 'card-integrator-characterization-refresh-v1'
 BASE_CONTRACT = 'card-integrator-base-probe-v1'
@@ -86,12 +87,13 @@ def boundary(root, base, source, manifest):
     return baseline, current, versions
 
 
-def prove(baseline, base, source):
-    """Preserve commands; expose all other before/after state and event evidence to review."""
+def prove(baseline, base, source, reset=False):
+    """Preserve commands; expose all other before/after state and event evidence to review. While the lowering
+    reset is open (`lowering_reset`) a command trace is re-recorded like an event chain."""
     result = legacy.prove(baseline, base, source, rebaseline=True)
     changed = [old['case'] for old, new in zip(base['cases'], source['cases'], strict=True)
                if old['command_trace_hash'] != new['command_trace_hash']]
-    if changed:
+    if changed and not reset:
         raise ValueError('integration changed retained command traces; repair the behavior, do not re-record: '
                          + ', '.join(changed))
     return result
@@ -128,7 +130,7 @@ def refresh(root, output, *, base_commit, manifest, source_commit=None, cache_ro
                 candidate = pool.submit(probes.probe, root, source, output, 'source')
                 accepted_probe, base_cached = accepted.result()
                 proof = {'key': proof_key, 'base': accepted_probe, 'source': candidate.result()}
-        refreshed = prove(baseline, proof['base'], proof['source'])
+        refreshed = prove(baseline, proof['base'], proof['source'], lowering_reset.open_at(root, base))
         for old, present, proven in zip(baseline['cases'], current['cases'], refreshed['cases'], strict=True):
             if any(present[k] not in {old[k], proven[k]} for k in legacy.HASHES):
                 raise ValueError('integration source contains an unproven characterization hash')

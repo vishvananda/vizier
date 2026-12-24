@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.tough-cookie";
+case = "A new Cookie brings a Food, the old one animates the Bauble and is then eaten for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Tough Cookie"];
+covers = ["603.6a", "602.2b", "613.4b", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "8a1a5862-c027-4c15-99a7-1795d0da96da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a1a5862-c027-4c15-99a7-1795d0da96da" as $new { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $new;
+  A activate $card ability printed 2 targeting $bauble;
+  A activate $card ability printed 3;
+}

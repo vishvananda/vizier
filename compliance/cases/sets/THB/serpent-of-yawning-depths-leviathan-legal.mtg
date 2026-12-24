@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.THB.serpent-of-yawning-depths-leviathan-legal";
+case = "Attacking with the Leviathan and no block is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Serpent of Yawning Depths"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d31c6043-e005-4efe-9aa7-d82cb122eebe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $ak { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $ao { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7" as $al { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$al] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

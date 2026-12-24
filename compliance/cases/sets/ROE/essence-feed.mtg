@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ROE.essence-feed";
+case = "Essence Feed drains three life and creates three Eldrazi Spawn tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Essence Feed"];
+covers = ["119.3", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "c29b997a-5be6-4d51-a81b-d00677ef401d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

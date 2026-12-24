@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.nissa-vital-force";
+case = "Nissa untaps a land played this turn and makes it a 5/5 Elemental creature with haste that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Nissa, Vital Force"];
+covers = ["606.4", "613.1d", "613.4b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "31d4d8ce-36ba-4297-8c7a-34a83ba25255" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A cast $elves;
+  A activate $card ability printed 1 targeting $forest;
+  A attack [$forest] at B;
+}

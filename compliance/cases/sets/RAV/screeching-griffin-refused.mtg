@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.RAV.screeching-griffin-refused";
+case = "The targeted creature cannot block Screeching Griffin.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Screeching Griffin"];
+covers = ["509.1b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "beae83d2-20b8-47ef-83d9-25a7f90d1da2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $dr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $blk;
+  A attack [$card, $dr] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+}

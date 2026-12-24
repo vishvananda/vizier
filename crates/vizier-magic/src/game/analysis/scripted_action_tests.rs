@@ -154,7 +154,7 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
         .actions
         .iter_mut()
         .filter(|offer| offer.kind == VisibleActionKind::ActivateManaAbility)
-        .for_each(|offer| offer.mana_kind = Some(ManaKind::Colorless));
+        .for_each(|offer| offer.mana_kind = Some(ManaKind::Colorless.into()));
     let kind = |source, ordinal, mana| Kind::ActivateMana {
         source,
         ordinal,
@@ -162,11 +162,17 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
         accepted: None,
     };
     assert_eq!(
-        validate_offer(&context, &kind(source, ordinal, Some(ManaKind::Colorless))),
+        validate_offer(
+            &context,
+            &kind(source, ordinal, Some(ManaKind::Colorless.into()))
+        ),
         Ok(())
     );
     assert_eq!(
-        validate_offer(&context, &kind(source, ordinal, Some(ManaKind::Blue))),
+        validate_offer(
+            &context,
+            &kind(source, ordinal, Some(ManaKind::Blue.into()))
+        ),
         Err(SimulationError::InvalidAction)
     );
     // An offer without a fixed kind lets production validate the chosen mana.
@@ -177,11 +183,17 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
         .filter(|offer| offer.kind == VisibleActionKind::ActivateManaAbility)
         .for_each(|offer| offer.mana_kind = None);
     assert_eq!(
-        validate_offer(&context, &kind(source, ordinal, Some(ManaKind::Blue))),
+        validate_offer(
+            &context,
+            &kind(source, ordinal, Some(ManaKind::Blue.into()))
+        ),
         Ok(())
     );
     assert_eq!(
-        validate_offer(&context, &kind(source, ordinal + 1, Some(ManaKind::Blue))),
+        validate_offer(
+            &context,
+            &kind(source, ordinal + 1, Some(ManaKind::Blue.into()))
+        ),
         Err(SimulationError::InvalidAction)
     );
     assert_eq!(
@@ -190,7 +202,7 @@ fn manual_mana_choices_bind_only_the_current_source_and_ordinal() {
             &kind(
                 crate::AnalysisHandle(u64::MAX),
                 ordinal,
-                Some(ManaKind::Blue)
+                Some(ManaKind::Blue.into())
             )
         ),
         Err(SimulationError::InvalidAction)

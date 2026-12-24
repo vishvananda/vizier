@@ -4,39 +4,7 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, ReplacementEffectSpec,
-};
-
-pub(crate) fn with_next_untap(
-    mut ast: AbilityAst,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::ActivatedEffects {
-        activation,
-        effects,
-        ..
-    } = &mut ast
-    else {
-        return None;
-    };
-    if !activation.mana_ability
-        || !matches!(
-            effects.as_slice(),
-            [EffectSpec::Primitive(
-                EffectPrimitive::ProduceResources { .. }
-            )]
-        )
-    {
-        return None;
-    }
-    effects.push(EffectSpec::ReplacementEffect(
-        ReplacementEffectSpec::UntapDuringControllersUntapStep {
-            recipient: EffectRecipient::Source,
-        },
-    ));
-    lower(&AbilitySpec::from_ast(&ast))?;
-    Some((ast, "activated.mana_and_next_untap", "mana.and_next_untap"))
-}
+use crate::{AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, ReplacementEffectSpec};
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [

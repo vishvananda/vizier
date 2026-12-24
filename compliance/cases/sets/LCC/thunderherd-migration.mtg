@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.thunderherd-migration";
+case = "Revealing a Dinosaur card pays for Thunderherd Migration, which fetches a basic land tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Thunderherd Migration"];
+covers = ["601.2b", "701.20a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "006bbd8b-2007-419d-8b84-9ff73f2f95b7" as $card { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $dino; };
+  A choose for $card choice 0 = $forest;
+}

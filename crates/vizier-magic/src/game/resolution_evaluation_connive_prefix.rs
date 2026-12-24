@@ -1,4 +1,6 @@
-//! Recover public connive progress without applying its committed draws or costs.
+//! Recover the progress of connives that a loop over targets makes, without
+//! applying their committed draws or costs. The instruction cursor rebuilds
+//! every other connive as an ordinary discard.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -12,6 +14,18 @@ enum Boundary<'a> {
     Recover(&'a ProgramEvaluation),
     Discard { occurrence: u32, chooser: PlayerId },
     Subset { chooser: PlayerId },
+}
+
+/// Whether a loop over objects holds a connive. The instruction cursor has no
+/// position in such a loop. Work is linear in the program.
+pub(in crate::game) fn looped(program: &vizier_rules::Program) -> bool {
+    program.operations.iter().any(|operation| {
+        matches!(operation, Operation::ForEach { operations, .. }
+        if operations.iter().any(|inner| matches!(
+            inner,
+            Operation::ApplyAction { kind: ActionKind::Connive, .. }
+        )))
+    })
 }
 
 pub(in crate::game) fn recover(
@@ -61,7 +75,10 @@ fn walk(
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if !program.operations.iter().all(permitted) {
+    // Only the discards of a loop come here; the instruction cursor owns all
+    // the others, so no state has two rebuilds.
+    let subset = matches!(boundary, Boundary::Subset { .. });
+    if !(subset || looped(program)) || !program.operations.iter().all(permitted) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let mut occurrence = 0;
@@ -138,6 +155,7 @@ fn walk(
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
+                | EvaluationRequest::PlayersObjectSelection(_)
                 | EvaluationRequest::EntryDevour(_)
                 | EvaluationRequest::EntryInteger(_)
                 | EvaluationRequest::BasicLandSearch(_)
@@ -146,8 +164,8 @@ fn walk(
                 | EvaluationRequest::CloakSubset(_)
                 | EvaluationRequest::Populate(_)
                 | EvaluationRequest::Proliferate(_)
-                | EvaluationRequest::LearnLesson(_)
-                | EvaluationRequest::Waterbend(_)
+                | EvaluationRequest::OutsideCard(_)
+                | EvaluationRequest::ManaPayment(_)
                 | EvaluationRequest::CounterPayment(_)
                 | EvaluationRequest::DrawCast(_)
                 | EvaluationRequest::ResourcePayment(_)
@@ -178,7 +196,7 @@ fn walk(
     Err(EngineFault::InvalidInFlightCursor)
 }
 
-// Only public target selection/controller reads can affect the occurrence
+// Only public target selection and controller reads can affect the occurrence
 // sequence. No private query, branch, random draw or result-bearing mutation
 // may be replayed to guess a continuation from its final battlefield state.
 fn permitted(operation: &Operation) -> bool {
@@ -191,7 +209,7 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::Capture { .. }
         | Operation::Return
         | Operation::Query {
-            kind: QueryKind::TargetController,
+            kind: QueryKind::TargetController | QueryKind::Controller,
             ..
         }
         | Operation::Select {
@@ -220,6 +238,7 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::Select { .. }
         | Operation::CalculateCost { .. }
         | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
         | Operation::Choose { .. }
         | Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedAdd { .. }
@@ -227,6 +246,7 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }
         | Operation::ProposeEvent { .. }
         | Operation::ProposeEventWithResult { .. }
@@ -235,10 +255,21 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::NativeCall { .. }
         | Operation::ApplyAction { .. }
         | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
         | Operation::EmitRestriction { .. }
         | Operation::If { .. }
         | Operation::ForEach { .. }
         | Operation::Simultaneous { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
         | Operation::Fail { .. } => false,
     }
 }

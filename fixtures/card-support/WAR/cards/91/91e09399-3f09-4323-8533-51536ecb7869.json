@@ -6,7 +6,15 @@
     "69"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.WAR.spellkeeper-weird",
+    "set.WAR.spellkeeper-weird-creature",
+    "set.WAR.spellkeeper-weird-partner",
+    "set.WAR.spellkeeper-weird-theirs"
+  ]
 }

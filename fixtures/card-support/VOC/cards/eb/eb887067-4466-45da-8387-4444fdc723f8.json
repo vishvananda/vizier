@@ -6,8 +6,15 @@
     "11",
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.VOC.breath-of-the-sleepless",
+    "set.VOC.breath-of-the-sleepless-other",
+    "set.VOC.breath-of-the-sleepless-spirit"
+  ]
 }

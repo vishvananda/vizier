@@ -10,7 +10,9 @@ covers = ["302.6", "508.1c", "602.2b", "608.2c", "701.11a", "702.9a"];
 state {
   card "Hunting Kavu" as $kavu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { colorless: 1, red: 1, green: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

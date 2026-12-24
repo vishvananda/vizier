@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RAV.savra-queen-of-the-golgari-green";
+case = "Sacrificing a green creature gains its controller two life and costs the other player nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Savra, Queen of the Golgari"];
+covers = ["603.2", "603.5", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "641db975-cf94-44c6-a391-f540a952e0d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eee801ea-e2dc-4b03-a9f9-e87566cb2ae8" as $sooth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  card oracle "4a7a55a3-568c-4c31-9460-5b94dc0121d8" as $ghoul { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sooth ability printed 1 hold choosing { sacrifice = $bear; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+}

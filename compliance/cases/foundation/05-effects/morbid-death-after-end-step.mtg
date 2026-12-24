@@ -8,7 +8,9 @@ tags = ["foundation:5", "morbid", "death-history"];
 covers = ["207.2c", "603.4", "614.12", "700.4"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Deathreap Ritual" as $subject { owner = A; controller = A; zone = battlefield; }

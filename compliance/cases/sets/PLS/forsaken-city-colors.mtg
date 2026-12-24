@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.PLS.forsaken-city-colors";
+case = "Forsaken City makes mana of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Forsaken City"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $c0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = A; zone = hand; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $elf;
+  A cast $hero;
+  A cast $wisp;
+  A cast $sprite;
+}

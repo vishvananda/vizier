@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.cost_branches.revealed_mana_value_gains_life";
+case = "Life equal to the mana value of the revealed creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "reveal"];
+covers = ["601.2b", "701.20a", "608.2h"];
+
+state {
+  mana A = { green: 1, colorless: 3 };
+  card oracle "ba7be3e9-d240-4fed-943d-a405409b13b5" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $shown { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { sacrifice = $shown; };
+}

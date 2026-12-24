@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EOE.perigee-beckoner-dies";
+case = "The pumped creature returns tapped under the control of its owner when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Perigee Beckoner"];
+covers = ["603.10a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "e0a35a44-e56d-434e-8043-43d5031b2e84" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A cast $kill targeting $bear;
+}

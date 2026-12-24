@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JMP.blood-divination";
+case = "Blood Divination sacrifices one creature as a cost and draws exactly 3 cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Blood Divination"];
+covers = ["601.2b", "601.2h", "701.21a", "121.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c1cf9d74-e700-456a-9e5a-1c4df22db268" as $spell { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spared { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c4;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1;
+  }
+}
+
+actions {
+  A cast $spell choosing { sacrifice = $victim; };
+}

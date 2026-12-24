@@ -1,0 +1,9 @@
+legal;
+$enemy.zone = B.graveyard;
+$ally.zone = A.graveyard;
+A.life = 24;
+B.life = 20;
+$created_token_1.subtypes = ["Blood"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+battlefield.objects = [$kamber, $killer, $created_token_1];

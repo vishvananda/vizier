@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKC.river-of-tears";
+case = "River of Tears adds blue before a land is played and black after its controller has played a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "River of Tears"];
+covers = ["305.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a83d284-75a0-4901-b7d9-c4b7586ee327" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a83d284-75a0-4901-b7d9-c4b7586ee327" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $men { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $men;
+  A play $forest;
+  A cast $rats;
+}

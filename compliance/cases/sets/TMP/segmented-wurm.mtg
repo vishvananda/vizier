@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.segmented-wurm";
+case = "Segmented Wurm gets a -1/-1 counter for a spell and for an ability that target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Segmented Wurm"];
+covers = ["603.2", "122.1a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "eb1baf72-4ef6-4967-8a22-2022c633f3d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $ping { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gg targeting $card;
+  A pass priority;
+  B activate $ping ability printed 1 targeting $card;
+}

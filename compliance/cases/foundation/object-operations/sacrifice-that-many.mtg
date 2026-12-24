@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.object_operations.sacrifice_that_many";
+case = "Phyrexian Negator sacrifices as many permanents as the damage it was dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations"];
+covers = ["701.21a", "603.2", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f22fcd17-bc24-41df-81ce-6d11208861b9" as $negator { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $negator hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $negator choice 0 = [$swamp, $forest];
+}

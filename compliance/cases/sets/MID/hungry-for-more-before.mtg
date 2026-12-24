@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.hungry-for-more-before";
+case = "Before the end step the unblocked 3/1 black and red Vampire is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Hungry for More"];
+covers = ["702.10b", "702.15b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3eaf1e6b-bf4c-4ea8-83ea-6827470fd802" as $card { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B;
+}

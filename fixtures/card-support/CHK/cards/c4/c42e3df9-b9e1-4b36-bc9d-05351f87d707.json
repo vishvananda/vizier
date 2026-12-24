@@ -5,8 +5,21 @@
   "collector_numbers": [
     "120"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.CHK.kami-of-the-waning-moon",
+    "set.CHK.kami-of-the-waning-moon-air",
+    "set.CHK.kami-of-the-waning-moon-arcane-black",
+    "set.CHK.kami-of-the-waning-moon-arcane-green",
+    "set.CHK.kami-of-the-waning-moon-arcane-lure",
+    "set.CHK.kami-of-the-waning-moon-ground",
+    "set.CHK.kami-of-the-waning-moon-spirit-black",
+    "set.CHK.kami-of-the-waning-moon-spirit-green",
+    "set.CHK.kami-of-the-waning-moon-spirit-lure"
+  ]
 }

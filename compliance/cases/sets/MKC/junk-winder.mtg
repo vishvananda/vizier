@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MKC.junk-winder";
+case = "Affinity for tokens, and only a token you control entering taps a permanent that then skips one untap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Junk Winder"];
+covers = ["702.41a", "603.2", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, green: 1, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "5b677e88-bcc9-4a55-9c89-8bbd0e2344dc" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $mine { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $theirs { owner = B; zone = hand; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b2; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $card;
+  A cast $mem;
+  A pass priority;
+  B cast $theirs;
+  A cast $mine;
+  A choose for $card choice 0 = $turtle;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

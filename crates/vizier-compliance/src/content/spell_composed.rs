@@ -436,7 +436,16 @@ actions {{}}
                 .compile_json_line(&source.to_string(), &ruleset)
                 .unwrap();
             assert_eq!(local.abilities.len(), 1);
-            assert_eq!(local.abilities[0].spec, oracle.abilities[0].spec, "{typed}");
+            // Node lowering records only the frame in the spec; the program
+            // carries the behavior.
+            assert_eq!(
+                local.abilities[0].spec.kind, oracle.abilities[0].spec.kind,
+                "{typed}"
+            );
+            assert_eq!(
+                local.abilities[0].spec.targets, oracle.abilities[0].spec.targets,
+                "{typed}"
+            );
             assert_eq!(
                 local.abilities[0].program, oracle.abilities[0].program,
                 "{typed}"

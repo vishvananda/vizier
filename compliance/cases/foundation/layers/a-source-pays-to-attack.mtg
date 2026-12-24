@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.layers.a_source_pays_to_attack";
+case = "A creature that states a cost to attack cannot attack while its cost is unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["508.1h", "508.1j", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "636e9863-29ac-476a-86db-d8f73b4adbf4" as $behemoth { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A attack [$behemoth] at B;
+}

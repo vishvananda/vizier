@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MSH.helicarrier-strike";
+case = "Helicarrier Strike deals 2 to an attacking creature without teamwork and 4 to a blocking one with teamwork";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Helicarrier Strike"];
+covers = ["702.194a", "601.2f", "608.2c", "120.3e", "508.1k", "509.1g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca3cda24-0ecd-4edf-b1b3-54311ad58a51" as $s1 { owner = B; zone = hand; }
+  card oracle "ca3cda24-0ecd-4edf-b1b3-54311ad58a51" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $att];
+  A pass priority;
+  B cast $s1 targeting $att hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $s2 hold choosing { choice 0 = true; sacrifice = $helper; target_group 1 = [$blk]; };
+  B pass priority;
+  A pass priority;
+}

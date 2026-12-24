@@ -1,0 +1,10 @@
+legal;
+$urborg.subtypes = ["Swamp"];
+$forest.subtypes = ["Forest", "Swamp"];
+$island.subtypes = ["Island", "Swamp"];
+$elves.subtypes = ["Druid", "Elf"];
+$urborg.tapped = true;
+$forest.tapped = true;
+$elves.zone = battlefield;
+$rats.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,120 @@
+//! "Reveal cards from the top of your library until you reveal N cards that
+//! ..." (CR 701.20): one walk of one library from the top, through the Nth
+//! card that the description admits, or through the whole library when it
+//! holds fewer.
+//!
+//! The walk records two sets: all revealed cards, which later instructions
+//! read as looked-at cards, and the admitted ones, which "that card" names.
+//! The instruction moves no card. The owner of each later instruction lowers
+//! its move, order or shuffle.
+//!
+//! Work: one pass over the library for the description, one walk of the top
+//! cards that the text reveals, and one pass over those.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{Capability, Operation, RegionKind, Register, SelectorKind, ValueType};
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::{card_choice, card_sets, movement, objects, players, scan, values};
+use crate::MAXIMUM_BOUNDED_ITEMS;
+
+/// The operands of one `RevealUntil` node.
+struct Walk<'a> {
+    library: &'a ir::PlayerRef,
+    filter: &'a ir::ObjectFilter,
+    count: &'a ir::Expr,
+    at_most: Option<&'a ir::Expr>,
+}
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::RevealUntil {
+        library,
+        filter,
+        count,
+        at_most,
+    } = operation
+    else {
+        unreachable!("dispatched library walk")
+    };
+    let walk = Walk {
+        library,
+        filter,
+        count,
+        at_most: at_most.as_ref(),
+    };
+    // A walk for each visit of a loop faults in the engine.
+    if scope.loop_object.is_some() || scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("library walk within a loop"),
+        ));
+    }
+    if !scan::order_committed(scope, false) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("zone order after an earlier instruction of the program"),
+        ));
+    }
+    let owner = lowering.field("library", |lowering| {
+        players::lower_player(lowering, scope, walk.library)
+    })?;
+    let amount = lowering.field("count", |lowering| {
+        values::nonnegative(lowering, scope, walk.count)
+    })?;
+    let cap = walk
+        .at_most
+        .map(|cap| {
+            lowering.field("at_most", |lowering| {
+                values::nonnegative(lowering, scope, cap)
+            })
+        })
+        .transpose()?;
+    let test = lowering.field("filter", |lowering| {
+        card_choice::card_filter(lowering, scope, walk.filter)
+    })?;
+    let held = objects::select_region(
+        lowering,
+        scope,
+        objects::Region::Library(owner),
+        test.clone(),
+    )?;
+    let region = movement::resolve_region(scope, RegionKind::Library, Some(owner));
+    let mut revealed = select(
+        scope,
+        SelectorKind::TopObjectsThroughMatch,
+        vec![region, held, amount],
+    );
+    if let Some(cap) = cap {
+        revealed = select(
+            scope,
+            SelectorKind::TopObjectsOfSetInRegion,
+            vec![revealed, region, cap],
+        );
+    }
+    let admitted =
+        objects::select_matching(lowering, scope, revealed, MAXIMUM_BOUNDED_ITEMS, test)?;
+    card_sets::show(scope, revealed);
+    let one = matches!(walk.count, ir::Expr::Constant(1));
+    card_sets::walked(scope, owner, revealed, admitted, one, walk.filter);
+    Ok(())
+}
+
+fn select(scope: &mut Scope, selector: SelectorKind, inputs: Vec<Register>) -> Register {
+    scope.emitter.require(Capability::CandidateSelection);
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::Select {
+        out,
+        selector,
+        inputs,
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    out
+}

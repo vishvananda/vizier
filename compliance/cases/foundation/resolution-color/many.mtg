@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.resolution_color.many";
+case = "Scuttlemutt replaces green with the two selected colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "resolution-color", "persistence:resolution-color-set"];
+covers = ["105.3", "608.2d", "611.2a", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "564c785b-c2fb-4857-a5bf-a14ae2cf6c93" as $scut { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $scut ability printed 2 targeting $bear;
+  A choose for $scut choice 0 = 1;
+  A choose for $scut choice 0 = true;
+  checkpoint;
+  A choose for $scut choice 0 = 4;
+  A choose for $scut choice 0 = false;
+}

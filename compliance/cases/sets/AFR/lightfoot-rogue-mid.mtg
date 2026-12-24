@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.lightfoot-rogue-mid";
+case = "A die result of 10 to 19 gives +1/+0 and deathtouch: the attacker is a 3/1 and kills a 0/4 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Lightfoot Rogue"];
+seed = 16;
+covers = ["508.1m", "706.3", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "8a825e4c-4a87-4b8d-84f7-3e50b896d7cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+}

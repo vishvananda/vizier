@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CNS.barbed-shocker";
+case = "Barbed Shocker attacks the turn it is cast, tramples over a blocker and makes the damaged player discard two cards and draw two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Barbed Shocker"];
+covers = ["702.10b", "702.19b", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ae5cf0da-bea8-4ba7-9fb3-0fcb076257ae" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $keep { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $n3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$wisp -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$wisp: 1, B: 1];
+  A pass priority; B pass priority;
+}

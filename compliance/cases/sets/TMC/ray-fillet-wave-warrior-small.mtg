@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMC.ray-fillet-wave-warrior-small";
+case = "A creature that is not greater in power or toughness gives Ray Fillet no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Ray Fillet, Wave Warrior"];
+covers = ["702.100a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "206913aa-4d73-4465-8311-8054a22c0743" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $thopter;
+}

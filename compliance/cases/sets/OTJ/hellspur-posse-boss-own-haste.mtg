@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.hellspur-posse-boss-own-haste";
+case = "A token of Hellspur Posse Boss attacks on the turn it is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hellspur Posse Boss"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.sleep-cursed-faerie-ward";
+case = "B pays two for the ward and Shock deals two damage to the Faerie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Sleep-Cursed Faerie"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a17633aa-b1a7-4ae5-b051-6747975d8a2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority; A pass priority;
+  B payment activate $w1; B payment activate $w2; B payment commit;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ONE.meldweb-curator";
+case = "Two Meldweb Curators put an instant and then a sorcery from the graveyard on top of the library, where each is drawn next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Meldweb Curator"];
+covers = ["603.6a", "603.3d", "115.1d", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 };
+  mana B = {};
+  card oracle "26d6a089-b867-4b89-be8e-2ad11bff0d64" as $card { owner = A; zone = hand; }
+  card oracle "26d6a089-b867-4b89-be8e-2ad11bff0d64" as $card2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = A.graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = A.graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bolt];
+  A pass priority; B pass priority;
+  A cast $m1;
+  A cast $card2;
+  A choose for $card2 choice 0 = [$div];
+  A pass priority; B pass priority;
+  A cast $m2;
+}

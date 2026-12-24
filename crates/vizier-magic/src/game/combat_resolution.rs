@@ -17,7 +17,11 @@ impl MagicEngine {
         if self.assigns_no_combat_damage(object) {
             return Ok(CheckedI64::ZERO);
         }
-        let uses_toughness = self
+        let uses_toughness = super::super::live_rules::binds(
+            self,
+            object,
+            vizier_rules::LiveRule::AssignsDamageByToughness,
+        ) || self
             .static_restrictions(object)
             .is_some_and(|restrictions| {
                 restrictions.contains(&StaticRestriction::AssignCombatDamageUsingToughness)
@@ -106,9 +110,21 @@ impl MagicEngine {
             }
             let blockers = blockers_for_attacker(combat, attacker.attacker);
             let power = self.combat_damage_assignment_amount(attacker.attacker)?;
+            // Damage of another attacker can be the lethal damage of the one
+            // blocker (rule 702.19b), so the whole power can trample over.
+            let shared = |blocker: ObjectId| {
+                combat.blockers.iter().any(|entry| {
+                    entry.blocker == blocker
+                        && entry
+                            .attackers
+                            .iter()
+                            .any(|other| *other != attacker.attacker && sources.contains(other))
+                })
+            };
             let trample_choice = self.object_has_keyword(attacker.attacker, "Trample")
                 && blockers.len() == 1
-                && power > self.lethal_damage_from(attacker.attacker, blockers[0])?;
+                && (power > self.lethal_damage_from(attacker.attacker, blockers[0])?
+                    || shared(blockers[0]));
             if power == CheckedI64::ZERO {
                 continue;
             }
@@ -402,6 +418,7 @@ impl MagicEngine {
             ));
         }
         let mut assignments = Vec::new();
+        let mut trampled = Vec::new();
         for source in expected {
             if let Some(assignment) =
                 self.chosen_as_unblocked_damage(combat, source, &supplied[&source])
@@ -434,8 +451,8 @@ impl MagicEngine {
                     &supplied[&source],
                 )
                 .map_err(CombatAssignmentError::Rejected)?;
-            } else {
-                self.record_chosen_attacker_damage(
+            } else if self
+                .record_chosen_attacker_damage(
                     &mut assignments,
                     source,
                     &objects,
@@ -443,10 +460,86 @@ impl MagicEngine {
                     power,
                     &supplied[&source],
                 )
-                .map_err(CombatAssignmentError::Rejected)?;
+                .map_err(CombatAssignmentError::Rejected)?
+            {
+                trampled.push((source, objects));
             }
         }
+        self.require_lethal_before_trample(combat, &assignments, &trampled)?;
         Ok(assignments)
+    }
+
+    /// Rule 702.19b: an attacker assigns damage past its blockers only when
+    /// each of them has lethal damage, counting the damage already marked and
+    /// the damage that other attackers assign to it in the same step. A later
+    /// assignment does not count. The work is linear in the assignments.
+    fn require_lethal_before_trample(
+        &self,
+        combat: &crate::state::CombatState,
+        chosen: &[CombatDamageAssignment],
+        trampled: &[(ObjectId, Vec<ObjectId>)],
+    ) -> Result<(), CombatAssignmentError> {
+        if trampled.is_empty() {
+            return Ok(());
+        }
+        // Total damage on each recipient, and whether some of it has deathtouch.
+        let mut dealt = BTreeMap::<ObjectId, (CheckedI64, bool)>::new();
+        let mut deal = |source: ObjectId, object: ObjectId, amount: CheckedI64| {
+            let entry = dealt.entry(object).or_insert((CheckedI64::ZERO, false));
+            entry.0 = entry
+                .0
+                .checked_add(amount)
+                .unwrap_or(CheckedI64::new(i64::MAX));
+            entry.1 |= amount > CheckedI64::ZERO && self.object_has_keyword(source, "Deathtouch");
+        };
+        let assigned = combat
+            .damage_step
+            .iter()
+            .flat_map(|damage| &damage.assignments);
+        for assignment in assigned.chain(chosen) {
+            for division in &assignment.recipients {
+                if let CombatDamageRecipient::Object(ObjectReference::Live(object)) =
+                    division.recipient
+                {
+                    deal(assignment.source, object, division.amount);
+                }
+            }
+        }
+        // An attacker with one blocker and no choice assigns all to it.
+        let choosers = self
+            .combat_damage_authorities(combat)
+            .map_err(CombatAssignmentError::Faulted)?;
+        let sources = self
+            .combat_damage_sources(combat)
+            .map_err(CombatAssignmentError::Faulted)?;
+        for attacker in &combat.attackers {
+            if !sources.contains(&attacker.attacker) || choosers.contains_key(&attacker.attacker) {
+                continue;
+            }
+            if let [blocker] = blockers_for_attacker(combat, attacker.attacker).as_slice() {
+                let power = self
+                    .combat_damage_assignment_amount(attacker.attacker)
+                    .map_err(CombatAssignmentError::Faulted)?;
+                deal(attacker.attacker, *blocker, power);
+            }
+        }
+        for (_, blockers) in trampled {
+            for blocker in blockers {
+                let (total, deathtouch) = dealt
+                    .get(blocker)
+                    .copied()
+                    .unwrap_or((CheckedI64::ZERO, false));
+                let lethal = self
+                    .lethal_damage(*blocker)
+                    .map_err(CombatAssignmentError::Faulted)?;
+                if !deathtouch && total < lethal {
+                    return Err(CombatAssignmentError::Rejected(
+                        CommandRejection::IllegalCombatDamageAssignment,
+                    ));
+                }
+            }
+        }
+        Ok(())
     }
 
     pub(super) fn combat_damage_sources(
@@ -505,7 +598,7 @@ impl MagicEngine {
         defender: Option<&DefenderRef>,
         power: CheckedI64,
         choices: &[&CombatDamageChoice],
-    ) -> Result<(), CommandRejection> {
+    ) -> Result<bool, CommandRejection> {
         let trample = self.object_has_keyword(attacker, "Trample");
         let blocker_set = blockers.iter().copied().collect::<BTreeSet<_>>();
         let mut amounts = BTreeMap::new();
@@ -543,16 +636,6 @@ impl MagicEngine {
         if total != power {
             return Err(CommandRejection::CombatDamageTotal);
         }
-        if defender_amount.is_some_and(|amount| amount > CheckedI64::ZERO) {
-            for blocker in blockers {
-                let lethal = self
-                    .lethal_damage_from(attacker, *blocker)
-                    .map_err(|_| CommandRejection::IllegalCombatDamageAssignment)?;
-                if amounts[blocker] < lethal {
-                    return Err(CommandRejection::IllegalCombatDamageAssignment);
-                }
-            }
-        }
         for blocker in blockers {
             record_combat_division(
                 assignments,
@@ -572,7 +655,7 @@ impl MagicEngine {
                 amount,
             );
         }
-        Ok(())
+        Ok(defender_amount.is_some_and(|amount| amount > CheckedI64::ZERO))
     }
 
     pub(super) fn record_automatic_attacker_damage(
@@ -730,15 +813,16 @@ impl MagicEngine {
         self.can_attack_base(object, player)
             && self.static_restrictions_allow_attack(object, defender)
             && super::super::skip_replacement::attacker_allowed(self, object, defender)
-            && (!matches!(target, DefenderRef::Player(_))
-                || crate::state::cant_attack_source_controller(
-                    &self.state,
-                    self.pack.catalog(),
-                    &self.characteristic_rules,
-                    object,
-                    defender,
-                )
-                .is_ok_and(|prohibited| !prohibited))
+            && !super::super::live_rules::prohibits_defender(self, object, defender, target)
+            && crate::state::cant_attack_source_controller(
+                &self.state,
+                self.pack.catalog(),
+                &self.characteristic_rules,
+                object,
+                defender,
+                matches!(target, DefenderRef::Planeswalker(_)),
+            )
+            .is_ok_and(|prohibited| !prohibited)
     }
 
     fn can_attack_base(&self, object: ObjectId, player: PlayerId) -> bool {
@@ -775,6 +859,11 @@ impl MagicEngine {
             )
             .unwrap_or(false)
             || super::super::unblockable::can_attack_as_though_no_defender(self, object)
+            || super::super::live_rules::binds(
+                self,
+                object,
+                vizier_rules::LiveRule::IgnoresDefender,
+            )
     }
 
     pub(crate) fn can_block(&self, object: ObjectId, player: PlayerId) -> bool {
@@ -808,7 +897,7 @@ impl MagicEngine {
                     self,
                     super::super::rule_query_effect::CANT_BLOCK,
                     object,
-                )
+                ) || super::super::live_rules::prohibits_block(self, object)
             },
         )
     }
@@ -894,7 +983,7 @@ impl MagicEngine {
         if self.is_current_creature(attacker)
             && controller.is_some_and(|controller| {
                 self.live_static_restrictions().is_ok_and(|restrictions| {
-                    restrictions.into_iter().any(|restriction| {
+                    restrictions.iter().any(|restriction| {
                         restriction.restriction == StaticRestriction::CantAttack
                             && self.controller(restriction.source) == Some(controller)
                     })
@@ -915,6 +1004,17 @@ impl MagicEngine {
                     !self.controls_untapped_creature_power_at_least(defending_player, minimum_power)
                 }
                 StaticRestriction::CantAttack => false,
+                StaticRestriction::ByPlayer {
+                    rule,
+                    predicate,
+                    operands,
+                    you,
+                } => !super::super::combat_player_rule::forbids_attack(
+                    self,
+                    (rule, predicate.as_ref(), &operands),
+                    you,
+                    defending_player,
+                ),
                 StaticRestriction::IncreaseLifeGain { .. }
                 | StaticRestriction::Dredge { .. }
                 | StaticRestriction::CantBlock
@@ -934,15 +1034,19 @@ impl MagicEngine {
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtLeast { .. }
                 | StaticRestriction::CantBeBlockedExceptByThreeOrMore
                 | StaticRestriction::CantBeBlockedByMoreThanOne
+                | StaticRestriction::CantBeBlockedByGreaterPower
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
+                | StaticRestriction::TapPowerBonus { .. }
                 | StaticRestriction::AdditionalBlockCapacity { .. }
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::DoesNotUntapDuringControllersUntapStep { .. }
                 | StaticRestriction::MayChooseNotToUntapSource
                 | StaticRestriction::UntapMaximum { .. }
                 | StaticRestriction::PlayersSkipUntapSteps
+                | StaticRestriction::CantPhaseIn
+                | StaticRestriction::CantPhaseOut
                 | StaticRestriction::OptionalSkipTurnWhileTapped
                 | StaticRestriction::OptionalSkipDrawDuringDrawStep
                 | StaticRestriction::SkipDrawDuringDrawStep
@@ -950,7 +1054,12 @@ impl MagicEngine {
                 | StaticRestriction::MaximumHandSize { .. }
                 | StaticRestriction::EffectDiscardMayTopdeck
                 | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::ControllerHasShroud
+                | StaticRestriction::GraveyardCardsCantBeTargeted
+                | StaticRestriction::KeepsUnspentMana { .. }
+                | StaticRestriction::UnspentManaBecomes { .. }
                 | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::ReplaceGameLossWithBody
                 | StaticRestriction::PlayersCantGainLife
                 | StaticRestriction::ReplaceLifeGainWithDraw
                 | StaticRestriction::RedirectUnblockedCombatDamageToSource
@@ -966,73 +1075,46 @@ impl MagicEngine {
                 | StaticRestriction::SnowLandwalkSubtype { .. }
                 | StaticRestriction::LandwalkDoesNotApply
                 | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                | StaticRestriction::SpellLimitPerTurn { .. }
                 | StaticRestriction::PlayersCantPlayLands
                 | StaticRestriction::LandsCantEnterBattlefield
                 | StaticRestriction::SplitSecond
-                | StaticRestriction::ExileSourceInsteadOfGraveyard
-                | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                | StaticRestriction::TriggerRule
+                | StaticRestriction::CastOnlyIf
+                | StaticRestriction::FlashIfCondition
+                | StaticRestriction::GraveyardExile(_)
                 | StaticRestriction::FlashWithCleanupSacrifice
                 | StaticRestriction::SpellCantBeCountered
                 | StaticRestriction::ControllerCreatureSpellsCantBeCountered
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                 | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
                 | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                | StaticRestriction::DescribedBlock { .. }
+                | StaticRestriction::Prohibition { .. }
+                | StaticRestriction::SpellRule { .. }
+                | StaticRestriction::CastingAbility(_)
                 | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
                 | StaticRestriction::PermanentsEnterTapped
                 | StaticRestriction::PermanentTypesEnterTapped { .. }
                 | StaticRestriction::PlayWithHandRevealed
                 | StaticRestriction::ReplaceDrawWithRevealTopCreature
                 | StaticRestriction::PlayersHandsRevealed
+                | StaticRestriction::OpponentsHandsRevealed
+                | StaticRestriction::PlayersTopCardsRevealed
                 | StaticRestriction::RevealedDrawDeniableForLife { .. }
                 | StaticRestriction::DamageSourceColorOverride { .. }
                 | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::DamageRule(_)
+                | StaticRestriction::DrawRule(_)
+                | StaticRestriction::CountRule(_)
+                | StaticRestriction::DyingSourceToLibrary { .. }
+                | StaticRestriction::RollExtraDie
+                | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }
                 | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }
                 | StaticRestriction::AuraSacrificeForIndestructible
                 | StaticRestriction::EnchantedCreatureWouldDieReturnToHand => true,
             })
-    }
-
-    pub(in crate::game) fn intrinsic_attack_requirements_satisfied(
-        &self,
-        player: PlayerId,
-        _defending_player: PlayerId,
-        attackers: &BTreeSet<ObjectId>,
-    ) -> bool {
-        self.state.active_objects().all(|(object, state)| {
-            if !matches!(state.role, ObjectRole::Permanent(_))
-                || self.controller(object) != Some(player)
-            {
-                return true;
-            }
-            let Ok(attacks_alone) = crate::state::attacks_alone(
-                &self.state,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-                object,
-            ) else {
-                return false;
-            };
-            if attacks_alone && attackers.contains(&object) && attackers.len() > 1 {
-                return false;
-            }
-            let Some(restrictions) = self.static_restrictions(object) else {
-                return false;
-            };
-            restrictions.iter().all(|restriction| match restriction {
-                StaticRestriction::AttacksEachCombatIfAble => {
-                    attackers.contains(&object)
-                        || !self.can_attack(object, player)
-                        || super::super::combat_attack_payment::attacker_has_cost(self, object)
-                            .is_ok_and(|has_cost| has_cost)
-                }
-                StaticRestriction::CantAttackUnlessOtherCreaturesAttack { minimum } => {
-                    !attackers.contains(&object)
-                        || attackers.len().saturating_sub(1) >= usize::from(*minimum)
-                }
-                _ => true,
-            })
-        })
     }
 
     pub(in crate::game) fn static_restrictions(
@@ -1048,19 +1130,42 @@ impl MagicEngine {
         player: Option<PlayerId>,
     ) -> Option<Vec<StaticRestriction>> {
         let characteristics = self.current_characteristics_shared(object).ok()?;
-        let mut restrictions = characteristics
-            .abilities
-            .iter()
-            .filter_map(|ability| self.pack.catalog().ability(*ability))
-            .flat_map(|ability| self.pack.ability_static_restrictions(ability))
-            .map(|(_, restriction)| {
+        let mut restrictions = Vec::new();
+        // Each instance of a granted rule, such as a tax to attack, applies.
+        let instances = self
+            .rules_query()
+            .ability_instances(object, &characteristics.abilities, |ability| {
+                self.pack
+                    .ability_static_restrictions(ability)
+                    .next()
+                    .is_some()
+            })
+            .ok()?;
+        for ability in instances {
+            let mut rules = self.pack.ability_static_restrictions(ability).peekable();
+            if rules.peek().is_none()
+                || !self
+                    .rules_query()
+                    .static_guard_holds(object, ability.programs.condition)
+                    .ok()?
+            {
+                continue;
+            }
+            restrictions.extend(rules.map(|(_, restriction)| {
                 crate::game::text_words::static_restriction(
                     self,
                     &ObjectReference::Live(object),
                     restriction.clone(),
                 )
-            })
-            .collect::<Vec<_>>();
+            }));
+        }
+        restrictions.extend(super::super::unblockable::timed_object_rules(
+            self.rules_query(),
+            object,
+        ));
+        if super::super::live_rules::binds(self, object, vizier_rules::LiveRule::CantBeBlocked) {
+            restrictions.push(StaticRestriction::CantBeBlocked);
+        }
         restrictions.extend(
             match player {
                 Some(player) => crate::state::combat_participation_restrictions_for_player(

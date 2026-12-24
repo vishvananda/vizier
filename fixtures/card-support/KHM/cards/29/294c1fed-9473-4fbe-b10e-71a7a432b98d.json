@@ -5,8 +5,16 @@
   "collector_numbers": [
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.KHM.jarl-of-the-forsaken",
+    "set.KHM.jarl-of-the-forsaken-damaged",
+    "set.KHM.jarl-of-the-forsaken-undamaged",
+    "set.KHM.jarl-of-the-forsaken-walker"
+  ]
 }

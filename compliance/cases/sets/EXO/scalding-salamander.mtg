@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EXO.scalding-salamander";
+case = "One attacking Salamander deals one damage to each creature of the defender without flying and the other one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Scalding Salamander"];
+covers = ["508.3a", "603.5", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fcca3c9d-a2b6-4f29-b43c-2f061074a332" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fcca3c9d-a2b6-4f29-b43c-2f061074a332" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $other choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

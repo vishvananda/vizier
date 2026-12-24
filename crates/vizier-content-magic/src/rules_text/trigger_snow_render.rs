@@ -61,7 +61,7 @@ pub(super) fn render_island_mana_conditional_snow_bonus(
     });
     if !has_snow_query
         || ability.resolution_mana_spend_restrictions.as_slice()
-            != [ManaSpendRestrictionDefinition::PayCumulativeUpkeep]
+            != [ManaSpendRestrictionDefinition::cumulative_upkeep()]
     {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "conditional restricted snow mana program",

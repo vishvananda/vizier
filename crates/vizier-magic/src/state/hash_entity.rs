@@ -173,14 +173,19 @@ fn hash_card_substrate<H: StateHasher>(hash: &mut H, value: &CardSubstrate) {
             owner,
             created_by,
             creation_colors,
+            creation_x,
         } => {
-            hash.tag(2);
+            // A created size has its own tag, so other tokens hash as before.
+            hash.tag(if creation_x.is_some() { 4 } else { 2 });
             hash.u32(definition.index());
             hash.u32(owner.0);
             hash_object_reference(hash, created_by);
             hash.bool(creation_colors.is_some());
             if let Some(colors) = creation_colors {
                 hash.tag(colors.bits());
+            }
+            if let Some(value) = creation_x {
+                hash.i64(**value);
             }
         }
         CardSubstrate::Virtual {
@@ -267,6 +272,18 @@ pub(super) fn hash_copy_state<H: StateHasher>(hash: &mut H, value: &CopyState) {
     hash_copiable(hash, &value.copiable);
     hash_object_reference(hash, &value.copied_from);
     hash.provenance_timestamp(value.established_at);
+    // An object without hidden layers keeps its earlier encoding.
+    if !value.beneath.is_empty() {
+        hash.tag(1);
+        // The layer's copy effect ends it by this timestamp.
+        hash.timestamp(value.established_at);
+        hash.u64(value.beneath.len() as u64);
+        for layer in &value.beneath {
+            hash_copiable(hash, &layer.copiable);
+            hash_object_reference(hash, &layer.copied_from);
+            hash.timestamp(layer.established_at);
+        }
+    }
 }
 
 impl CanonicalEncode for CopyState {
@@ -480,6 +497,10 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         if value.surged.is_paid() {
             hash.u32(0x7117);
         }
+        if let Some(ability) = value.offered {
+            hash.u32(0x7159F);
+            hash.u32(ability.index());
+        }
         if value.evoked {
             hash.u32(0xE7);
         }
@@ -494,6 +515,13 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         }
         if value.bargained.is_paid() {
             hash.u32(0xBA166);
+        }
+        if let Some(player) = value.mode_chooser {
+            hash.u32(0x7002E);
+            hash.u32(player.0);
+        }
+        if value.second_kicker == super::SecondKickerPayment::Paid {
+            hash.u32(0x702_33C);
         }
         if value.times_kicked > 0 {
             hash.bool(true);
@@ -555,6 +583,21 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         );
         for object in &value.ordered_objects {
             hash_object_reference(hash, object);
+        }
+        // Appended, so that choices without picks keep their hash.
+        if !value.counter_picks.is_empty() {
+            hash.bytes(b"counter-picks");
+            hash.u64(
+                value
+                    .counter_picks
+                    .len()
+                    .try_into()
+                    .expect("counter pick count"),
+            );
+            for pick in &value.counter_picks {
+                hash_object_reference(hash, &ObjectReference::Live(pick.object));
+                hash.u32(pick.kind.0);
+            }
         }
     }
 }
@@ -686,6 +729,11 @@ pub(in crate::state) fn hash_duration_condition<H: StateHasher>(
             hash.tag(4);
             hash_duration_object(hash, object);
             hash.tag(counter.tag());
+        }
+        vizier_rules::DurationCondition::ObjectInState { object, fact } => {
+            hash.tag(5);
+            hash_duration_object(hash, object);
+            hash.tag(fact.tag());
         }
         vizier_rules::DurationCondition::CompareCharacteristics {
             left_object,
@@ -1065,7 +1113,9 @@ mod tests {
         );
 
         let choices = StackChoices {
+            counter_picks: Vec::new(),
             collect_evidence: None,
+            mode_chooser: None,
             splices: Vec::new(),
             sneak: None,
             sneak_defender: None,
@@ -1073,6 +1123,7 @@ mod tests {
             main_phase_caster: None,
             cast_outside_sorcery_timing: crate::state::CastTiming::Sorcery,
             times_kicked: 0,
+            second_kicker: crate::state::SecondKickerPayment::Unpaid,
             replicate_payments: std::collections::BTreeMap::new(),
             bargained: false.into(),
             teamwork_paid: false.into(),
@@ -1082,6 +1133,7 @@ mod tests {
             evoked: false,
             web_slinging: false,
             surged: false.into(),
+            offered: None,
             emerged: false.into(),
             warped: crate::state::WarpCost::Unpaid,
             blitzed: crate::state::BlitzCost::Unpaid,

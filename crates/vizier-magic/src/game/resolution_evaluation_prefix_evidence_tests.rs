@@ -51,6 +51,7 @@ fn fixture(kind: QueryKind) -> (Program, ProgramEvaluation) {
             clash_replenished_work: 0,
             completed_vote: None,
             entry_copy_answers: Vec::new(),
+            awaits_discard_placement: false,
         },
     )
 }

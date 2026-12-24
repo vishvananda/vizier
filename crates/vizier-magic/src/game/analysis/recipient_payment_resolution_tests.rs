@@ -237,7 +237,8 @@ fn resolution_payment_checkpoints_keep_cost_and_target_choices_separate() {
         if matches!(scene, Scene::Counter) {
             let lower = engine
                 .stack_objects()
-                .into_iter()
+                .iter()
+                .copied()
                 .find(|object| {
                     *object != cursor.subject.object()
                         && matches!(

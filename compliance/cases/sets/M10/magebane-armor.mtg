@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M10.magebane-armor";
+case = "The equipped Drake is a 4/6 without flying, a Bears blocks it, combat damage is dealt and Shock damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Magebane Armor"];
+covers = ["702.6a", "613.4c", "509.1b", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "fc24af7b-f3d0-41d0-aaac-d83424455717" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $drake;
+  A pass priority;
+  B cast $shock targeting $drake;
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $drake];
+}

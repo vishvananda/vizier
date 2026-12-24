@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$next.zone = A.library;
+$giant.counter["+1/+1"] = absent;
+$giant.power = 3;
+$bears.counter["+1/+1"] = 2;
+$bears.power = 4;
+$bears.toughness = 4;
+$viper.counter["+1/+1"] = absent;
+stack.objects = [];
+$viper.zone = battlefield;

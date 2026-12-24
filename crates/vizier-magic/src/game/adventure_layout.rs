@@ -5,7 +5,9 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::query::RulesQuery;
-use super::{CardPack, CommandOrigin, EngineFault, MagicCommandMeta, MagicEngine};
+use super::{
+    CardPack, CommandOrigin, CommandRejection, EngineFault, MagicCommandMeta, MagicEngine,
+};
 use crate::state::{
     ModeId, ObjectRole, RegionPlacement, Representation, RuleTag, StackChoices, ZoneChangeRequest,
     ZoneDestination, ZoneKind,
@@ -31,6 +33,43 @@ pub(super) fn is_hand_cast_choice(
             .card_definition(object)
             .and_then(|definition| spell_face(&engine.pack, definition))
             .is_some()
+}
+
+/// A static rule can give flash to one face of the card only. The player
+/// cannot then choose the other face at a time that this rule alone allows
+/// (rule 601.3e).
+pub(super) fn timing_allows(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+    selections: &[ModeId],
+) -> Result<(), CommandRejection> {
+    if !is_hand_cast_choice(engine, object, player) || engine.sorcery_timing(player) {
+        return Ok(());
+    }
+    let Some(definition) = engine.card_definition(object) else {
+        return Ok(());
+    };
+    let creature = engine
+        .pack
+        .catalog()
+        .card(definition)
+        .map(|card| card.default_face);
+    let adventure = spell_face(&engine.pack, definition);
+    let (chosen, other) = match selections {
+        [ModeId(1)] => (creature, adventure),
+        [ModeId(2)] => (adventure, creature),
+        [..] => return Ok(()),
+    };
+    let allowed = chosen.is_some_and(|face| {
+        engine.pack.can_cast_face_at_instant_speed(face)
+            || engine.flash_permitted(player, object, Some(face))
+    }) || !other.is_some_and(|face| engine.face_has_standing_flash(player, face));
+    if allowed {
+        Ok(())
+    } else {
+        Err(CommandRejection::SorceryTiming)
+    }
 }
 
 pub(super) fn mode_contract(
@@ -166,7 +205,15 @@ pub(super) fn resolved_spell_move<'a>(
     owner: PlayerId,
 ) -> Result<ZoneChangeRequest, EngineFault> {
     let query = query.into();
+    // An instruction that moved the spell leaves no graveyard move for rebound,
+    // buyback or Adventure to replace.
+    if let Some(request) = super::spell_exit::resolved_move(query, object, owner)? {
+        return Ok(request);
+    }
     if let Some(request) = super::rebound::replacement_move(query, object) {
+        return Ok(request);
+    }
+    if let Some(request) = super::paradigm::replacement_move(query, object) {
         return Ok(request);
     }
     let ordinary = super::zone_move::spell_after_stack(query, object, owner)?;

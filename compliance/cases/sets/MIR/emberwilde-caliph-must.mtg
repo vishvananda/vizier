@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIR.emberwilde-caliph-must";
+case = "The Caliph must attack if it is able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Emberwilde Caliph"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8434bdb1-286b-484e-904e-946d074614e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A attack [] at B hold;
+}

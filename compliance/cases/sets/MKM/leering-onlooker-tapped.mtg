@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.leering-onlooker-tapped";
+case = "Leering Onlooker's two Bat tokens enter tapped and the card is exiled as a cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Leering Onlooker"];
+covers = ["602.2b", "110.5b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "06a37f16-c929-4b89-bf18-1b3f8f472eef" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

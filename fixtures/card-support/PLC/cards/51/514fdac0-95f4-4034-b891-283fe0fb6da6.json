@@ -5,8 +5,15 @@
   "collector_numbers": [
     "112"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.PLC.boom",
+    "set.PLC.boom-bust",
+    "set.PLC.boom-two-mine",
+    "set.PLC.boom-two-theirs"
+  ]
 }

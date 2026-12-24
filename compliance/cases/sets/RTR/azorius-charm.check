@@ -1,0 +1,17 @@
+legal;
+A.life = 23;
+B.life = 18;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+A.library.objects = [$bottom, $tucked];
+B.library.objects = [$blib, $btuck];
+$wall.damage = 2;
+$bblock.damage = 1;
+$p1.tapped = true;
+$p2.tapped = true;
+$i1.tapped = true;
+$i2.tapped = true;
+$link.zone = A.graveyard;
+$draw.zone = A.graveyard;
+$tuck.zone = A.graveyard;
+$stop.zone = A.graveyard;

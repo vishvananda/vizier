@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filtered_deaths.multiple";
+case = "Body Count draws once for each of two deaths controlled by its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filtered-deaths", "persistence:filtered-deaths-multiple"];
+covers = ["700.4", "400.7", "608.2h", "121.2"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "9041338d-b660-4fc2-922f-cdf9d1a25993" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+  mana A = { red: 2, black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $shock targeting $victim;
+  A cast $bolt targeting $ally;
+  checkpoint;
+  A cast $spell;
+}

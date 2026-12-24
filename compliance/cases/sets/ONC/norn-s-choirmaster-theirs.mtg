@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONC.norn-s-choirmaster-theirs";
+case = "Commanders of B that enter and attack do not proliferate for A, and the Choirmaster blocks one with first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Norn's Choirmaster"];
+covers = ["603.2", "702.7b", "903.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 2 };
+  card oracle "bad6a5a9-7010-418d-b042-182926aa999d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $az { owner = B; zone = hand; commander = B; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  B cast $az;
+  B attack [$isa] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $isa];
+  B pass priority; A pass priority;
+  B choose for $isa choice 0 = [];
+  B pass priority; A pass priority;
+}

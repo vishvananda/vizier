@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DGM.saruli-gatekeepers";
+case = "Saruli Gatekeepers gains seven life only when its controller has two Gates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Saruli Gatekeepers"];
+covers = ["603.4", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "509ea58a-da0a-4e9a-aafc-15f4f65a7467" as $card { owner = A; zone = hand; }
+  card oracle "509ea58a-da0a-4e9a-aafc-15f4f65a7467" as $second { owner = A; zone = hand; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $new_gate { owner = A; zone = hand; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $their_gate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A play $new_gate;
+  A cast $second;
+}

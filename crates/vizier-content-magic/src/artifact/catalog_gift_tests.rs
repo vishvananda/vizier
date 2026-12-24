@@ -3,16 +3,9 @@ use super::{ArtifactError, decode, encode};
 use crate::{EscapeDefinition, GiftKind};
 
 pub(crate) fn gift_catalog_roundtrip_preserves_other_costs_and_commits_the_kind() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("base pack")
-    .catalog;
-    let bytes = encode(&original, false).expect("legacy encoding");
-    assert_eq!(
-        encode(&decode(&bytes, false).unwrap(), false).unwrap(),
-        bytes
-    );
+    let original = crate::test_packs::slice().catalog;
+    let bytes = encode(&original, true).expect("legacy encoding");
+    assert_eq!(encode(&decode(&bytes, true).unwrap(), true).unwrap(), bytes);
     let mut changed = original.clone();
     changed.faces[0].escape = Some(EscapeDefinition {
         cost: changed.faces[0].mana_cost,
@@ -29,7 +22,7 @@ pub(crate) fn gift_catalog_roundtrip_preserves_other_costs_and_commits_the_kind(
     ] {
         changed.faces[0].gift = Some(kind);
         let decoded =
-            decode(&encode(&changed, false).unwrap(), false).expect("gift and escape together");
+            decode(&encode(&changed, true).unwrap(), true).expect("gift and escape together");
         assert_eq!(decoded.faces, changed.faces);
         assert_ne!(original.canonical_hash(), decoded.canonical_hash());
         assert!(
@@ -40,12 +33,7 @@ pub(crate) fn gift_catalog_roundtrip_preserves_other_costs_and_commits_the_kind(
 }
 
 pub(crate) fn gift_catalog_refuses_unknown_tags_and_noncanonical_sections() {
-    let mut faces = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap()
-    .catalog
-    .faces;
+    let mut faces = crate::test_packs::slice().catalog.faces;
     for tag in [0, 7, 255] {
         let bytes = [1, 0, 0, 0, 1, tag];
         assert_eq!(
@@ -70,11 +58,8 @@ pub(crate) fn gift_catalog_refuses_unknown_tags_and_noncanonical_sections() {
 #[test]
 fn gift_marker_roundtrips_with_and_without_splice_and_keyword_ordinals() {
     super::adventure_keywords::tests::roundtrip_and_refuse_noncanonical_sections();
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap()
-    .catalog;
+    super::adventure_keywords::tests::a_flip_card_keeps_the_keywords_of_each_half();
+    let original = crate::test_packs::slice().catalog;
     for splice in [false, true] {
         for ordinals in [false, true] {
             let mut catalog = original.clone();
@@ -107,9 +92,9 @@ fn gift_marker_roundtrips_with_and_without_splice_and_keyword_ordinals() {
                     face.keyword_ordinals = vec![0; face.keywords.len()];
                 }
             }
-            let bytes = encode(&catalog, false).unwrap();
+            let bytes = encode(&catalog, true).unwrap();
             assert_eq!(
-                decode(&bytes, false).unwrap(),
+                decode(&bytes, true).unwrap(),
                 catalog,
                 "splice={splice}, ordinals={ordinals}"
             );

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.C20.niv-mizzet-the-firemind",
+    "set.C20.niv-mizzet-the-firemind-flyer",
+    "set.C20.niv-mizzet-the-firemind-ground"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "247"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.KHM.spectral-steel",
+    "set.KHM.spectral-steel-other",
+    "set.KHM.spectral-steel-self"
+  ]
 }

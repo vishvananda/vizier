@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.USG.viashino-sandswimmer";
+case = "A won flip returns the Sandswimmer to the hand of its owner and a lost flip sacrifices the other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Viashino Sandswimmer"];
+seed = 36;
+covers = ["705.2", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "1d82f01a-29be-4756-8745-e2c04bf77c61" as $first { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d82f01a-29be-4756-8745-e2c04bf77c61" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $first ability printed 1;
+  A activate $second ability printed 1;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BFZ.part-the-waterveil";
+case = "Part the Waterveil cast for awaken gives an extra turn, is exiled and makes a land a hasty 6/6 Elemental that attacks in both turns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Part the Waterveil"];
+covers = ["702.113a", "500.7", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "54dd35ee-6f89-460d-9370-72bc3fa6840a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+  A attack [$land] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$land] at B;
+}

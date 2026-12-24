@@ -12,21 +12,21 @@ pub(crate) fn sacrifice_source_grants_flying_to_controlled_creatures() {
         .find(|ability| ability.spec.activation.is_some())
         .expect("activated ability");
 
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::ModifyCharacteristicsOfSet {
-                selection: crate::MagicCharacteristicSetSelection {
-                    selector: Some(selector),
-                    ..
-                },
-                rider: Some(vizier_content_magic::GrantedKeyword::Flying),
-                ..
-            }
-        )] if selector.controller == Some(crate::EffectRecipient::AbilityController)
-    ));
+    // Node lowering: the creatures its controller controls as it resolves
+    // gain flying.
     assert_eq!(
-        ability.spec.duration,
-        Some(crate::EffectDuration::UntilEndOfTurn)
+        ability.spec.activation.as_ref().unwrap().source_disposition,
+        crate::ActivationSourceDisposition::Sacrifice
+    );
+    assert_eq!(
+        crate::compiler_drk_capability_tests::selected_set(&compiled),
+        vizier_rules::ObjectPredicate::All(vec![
+            vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()),
+            vizier_rules::ObjectPredicate::ControlledBy(0),
+        ])
+    );
+    assert_eq!(
+        ability.keywords,
+        [vizier_content_magic::GrantedKeyword::Flying]
     );
 }

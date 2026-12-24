@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.phyrexian-rebirth";
+case = "Three creatures are destroyed and an indestructible one is not, so the colorless Horror token is a 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Phyrexian Rebirth"];
+covers = ["701.8a", "702.12b", "608.2c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "6ef3c75d-6af2-4ea0-b98d-96c5d7d3af58" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $third { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

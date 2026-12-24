@@ -16,12 +16,27 @@ pub(super) fn valid_capture(
             .resolution
             .and_then(|id| catalog.program(id))
             .is_some_and(|program| {
-                let parameters = program
-                    .parameters
-                    .iter()
-                    .map(|parameter| parameter.value_type)
-                    .collect::<Vec<_>>();
-                parameters == [ValueType::Object, ValueType::Player]
-                    || parameters == [ValueType::Object, ValueType::Player, ValueType::Ability]
+                // One captured card and one controller. A death trigger can
+                // also announce targets, among them players, and create
+                // tokens beside the move.
+                let count = |kind| {
+                    program
+                        .parameters
+                        .iter()
+                        .filter(|parameter| parameter.value_type == kind)
+                        .count()
+                };
+                count(ValueType::Object) == 1
+                    && (1..=1 + ability.targets.len()).contains(&count(ValueType::Player))
+                    && program.parameters.iter().all(|parameter| {
+                        matches!(
+                            parameter.value_type,
+                            ValueType::Object
+                                | ValueType::Player
+                                | ValueType::Ability
+                                | ValueType::Definition
+                        ) || (parameter.value_type == ValueType::Target
+                            && !ability.targets.is_empty())
+                    })
             })
 }

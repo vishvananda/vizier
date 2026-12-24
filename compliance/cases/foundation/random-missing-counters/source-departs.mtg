@@ -8,7 +8,7 @@ tags = ["combat", "random", "counter-placement", "boundary:recipient-root-order"
 covers = ["122.2", "400.7", "608.2c", "609.3"];
 
 state {
-  mana A = { blue: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card oracle "49a46cfa-f2e9-4718-a6cb-47dbb0792b56" as $giant { owner = A; zone = battlefield; counters = {"vigilance": 1}; }
   card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
 }

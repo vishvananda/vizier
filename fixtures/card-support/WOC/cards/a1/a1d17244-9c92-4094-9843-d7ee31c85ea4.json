@@ -5,8 +5,14 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.exert.vigilance"
+  ],
+  "set_cases": [
+    "set.AFC.realm-cloaked-giant",
+    "set.AFC.realm-cloaked-giant-vigilance"
+  ]
 }

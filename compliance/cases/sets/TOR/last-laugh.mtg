@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TOR.last-laugh";
+case = "A noncreature and then a creature reach the graveyard and Last Laugh deals one damage to each creature and player for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Last Laugh"];
+covers = ["603.2", "603.6c", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5facb256-b993-43f8-b971-b3a59a7434bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $mine;
+}

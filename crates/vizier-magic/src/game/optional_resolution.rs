@@ -3,7 +3,9 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation, Register};
 
 use super::{MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, TypedValue};
+use crate::state::{
+    ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, TargetRef, TypedValue,
+};
 #[path = "optional_resolution_prompt.rs"]
 mod prompt;
 pub(super) use prompt::is_pending;
@@ -17,6 +19,16 @@ pub(super) fn choice(
     let instruction = instruction(engine, ability)?;
     let player = optional_player(engine, ability, instruction)?;
     let available = match instruction {
+        // An intervening "if" that no longer holds offers no copy (603.4).
+        OptionalInstruction::ControllerEffect | OptionalInstruction::ObservedSpellCopy => {
+            let trigger = engine
+                .pack
+                .catalog()
+                .ability(ability.definition)?
+                .trigger
+                .as_ref()?;
+            super::trigger_condition::resolution_holds(engine, ability, trigger)
+        }
         OptionalInstruction::Always
         | OptionalInstruction::Search
         | OptionalInstruction::ThisTurnDrawnCardsLifeSettlement
@@ -25,8 +37,7 @@ pub(super) fn choice(
         | OptionalInstruction::ObjectCombatDamagePrevention
         | OptionalInstruction::Mana
         | OptionalInstruction::SourceCounters
-        | OptionalInstruction::FixedTokens
-        | OptionalInstruction::ObservedSpellCopy => true,
+        | OptionalInstruction::FixedTokens => true,
         OptionalInstruction::LifeGain(_) | OptionalInstruction::DynamicLifeGain => {
             super::life_gain_prohibition::gain_allowed(engine.rules_query(), player).ok()?
         }
@@ -82,10 +93,31 @@ fn optional_player(
     ability: &StackAbilityState,
     instruction: OptionalInstruction,
 ) -> Option<PlayerId> {
-    if instruction == OptionalInstruction::FixedTokens {
+    if matches!(
+        instruction,
+        OptionalInstruction::ControllerEffect | OptionalInstruction::FixedTokens
+    ) {
         return Some(ability.controller);
     }
     let definition = engine.pack.catalog().ability(ability.definition)?;
+    if instruction == OptionalInstruction::Search
+        && engine
+            .pack
+            .catalog()
+            .program(ability.program)
+            .is_some_and(|program| {
+                vizier_content_magic::bound_library_search::announced_player_searches(
+                    engine.pack.catalog(),
+                    definition,
+                    program,
+                )
+            })
+    {
+        let Some(&TargetRef::Player(player)) = ability.choices.targets().next() else {
+            return None;
+        };
+        return Some(player);
+    }
     if instruction == OptionalInstruction::CombatDamage
         && vizier_content_magic::attached_combat_power_damage_program::observes_attached_attacker(
             definition,
@@ -104,7 +136,11 @@ fn optional_player(
         };
     }
     let trigger = definition.trigger.as_ref()?;
-    if trigger.event == vizier_content_magic::TriggerEventKind::AbilityActivated {
+    // An opponent's activation leaves the "may" to the controller (603.5).
+    if trigger.event == vizier_content_magic::TriggerEventKind::AbilityActivated
+        && trigger.controller_scope
+            != vizier_content_magic::TriggerControllerScope::OpponentOfSourceController
+    {
         ability.captured.iter().find_map(|value| match value {
             TypedValue::Player(player) => Some(*player),
             _ => None,
@@ -247,7 +283,9 @@ pub(super) fn prompt(engine: &MagicEngine, stack_object: ObjectId) -> Option<&'s
         OptionalInstruction::DynamicLifeGain => Some("Gain life?"),
         OptionalInstruction::ChooseColor => Some("Choose a color?"),
         OptionalInstruction::LegalRecopyTarget => Some("Become a copy of the target creature?"),
-        OptionalInstruction::ContinuousEffect => Some("Apply this effect?"),
+        OptionalInstruction::ContinuousEffect | OptionalInstruction::ControllerEffect => {
+            Some("Apply this effect?")
+        }
         OptionalInstruction::ConditionedMove | OptionalInstruction::SourceSuccessor(_) => {
             Some("Move this object?")
         }
@@ -288,6 +326,8 @@ pub(super) fn finish(
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum OptionalInstruction {
+    /// The controller chooses whether the entire triggered effect happens.
+    ControllerEffect,
     Search,
     Always,
     ThisTurnDrawnCardsLifeSettlement,
@@ -419,6 +459,26 @@ fn instruction(engine: &MagicEngine, ability: &StackAbilityState) -> Option<Opti
         && vizier_content_magic::attached_combat_power_damage_program::decode(program).is_some()
     {
         return Some(OptionalInstruction::CombatDamage);
+    }
+    // Rule 603.5. Announced targets have passed their legality check
+    // before this prompt. The controller can decline the entire effect
+    // without running its program. Staged actions use their own owners.
+    if optional
+        && program.kind == vizier_rules::ProgramKind::TriggerResolution
+        && (!program
+            .required_capabilities
+            .contains(&vizier_rules::Capability::PlayerDecision)
+            || (definition.is_some_and(|ability| ability.targets.is_empty())
+                && vizier_content_magic::controller_draw_discard::is_program(program)))
+        && definition.is_some_and(|ability| {
+            ability.resolution_payment.is_none()
+                && ability.resolution_object_choice.is_none()
+                && ability.resolution_sacrifice.is_none()
+                && ability.resolution_number_choice.is_none()
+                && ability.mode_choice.is_none()
+        })
+    {
+        return Some(OptionalInstruction::ControllerEffect);
     }
     let mut calls = program
         .operations

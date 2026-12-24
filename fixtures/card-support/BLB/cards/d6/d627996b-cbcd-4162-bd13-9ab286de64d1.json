@@ -5,8 +5,16 @@
   "collector_numbers": [
     "379"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.BLB.bria-riptide-rogue",
+    "set.BLB.bria-riptide-rogue-partner",
+    "set.BLB.bria-riptide-rogue-theirs",
+    "set.BLB.bria-riptide-rogue-unblockable"
+  ]
 }

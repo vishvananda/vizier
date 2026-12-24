@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.JUD.swirling-sandstorm";
+case = "Swirling Sandstorm does nothing with six cards in the graveyard, and a second copy with seven deals five damage to each creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Swirling Sandstorm"];
+covers = ["207.2c", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 9 };
+  mana B = {};
+  card oracle "dc5cb229-82c9-4a87-9a10-490350cbdfc0" as $s1 { owner = A; zone = hand; }
+  card oracle "dc5cb229-82c9-4a87-9a10-490350cbdfc0" as $s2 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g1 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g2 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g3 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g4 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g5 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $g6 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $fly { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $late { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far0 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far1 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far2 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far3 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far4 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far5 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far6 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far7 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $s1;
+  A cast $late;
+  A cast $s2;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "185"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.reflexive.mill_once_then_target_milled_card",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.C17.bladewing-the-risen",
+    "set.C17.bladewing-the-risen-fly",
+    "set.C17.bladewing-the-risen-fly-block"
+  ]
 }

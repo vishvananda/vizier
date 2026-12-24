@@ -192,7 +192,7 @@ fn multikicker_and_replicate_keep_separate_counts_and_reset_on_recast() {
             driver.pass_window(&mut engine);
         }
         assert_eq!(engine.stack_objects().len(), if repeated { 2 } else { 1 });
-        for object in engine.stack_objects() {
+        for &object in engine.stack_objects() {
             let crate::state::ObjectRole::Spell(spell) =
                 &engine.state.objects().get(object).unwrap().role
             else {

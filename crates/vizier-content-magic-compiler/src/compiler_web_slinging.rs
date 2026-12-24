@@ -1,23 +1,5 @@
 //! CR 702.188: alternative mana payment plus returning a tapped creature.
-use crate::{AbilityAst, AbilityZone, CardCoverage};
-
-pub(crate) fn web_slinging(mana: crate::ManaCostExpr) -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(mana, false);
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: vec![crate::AdditionalCostSpec::Extension(
-            crate::ability_spec::AdditionalCostExtension::ReturnPermanentsToHand {
-                predicate: crate::TargetSpecPredicate::TappedCreature,
-                count: crate::NumberExpr::Constant(1),
-            },
-        )],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: Vec::new(),
-        duration: None,
-    }
-}
+use crate::CardCoverage;
 
 pub(super) fn finish(card: &mut crate::source::NormalizedCard, coverage: &mut CardCoverage) {
     if coverage.mechanic_ids.contains("web-slinging") {

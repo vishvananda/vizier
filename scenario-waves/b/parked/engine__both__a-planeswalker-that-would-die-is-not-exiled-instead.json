@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-planeswalker-that-would-die-is-not-exiled-instead",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/a-planeswalker-that-would-die-is-not-exiled-instead",
+   "kind": "engine",
+   "card": "d14f313c-fea6-49c4-8197-5b74ee584a6b",
+   "name": "Scorching Dragonfire",
+   "case": "set.FDN.scorching-dragonfire-walker",
+   "task": "B408",
+   "kit": "B11",
+   "catalog_hash": "1a8d0d2a7be89f857847f2b782f5fd41528454861cd6576c1637e1b7dce9bfae",
+   "boundary": "both",
+   "rule": "704.5i",
+   "note": "Scorching Dragonfire deals 3 to a planeswalker with 3 loyalty. It would be put into the graveyard by 704.5i this turn, so the replacement (614.1a) must exile it. The engine puts it in another zone.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='jace', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='jace', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); ",
+   "check_sha": "13c41fe63c722150",
+   "mtg_sha": "691600d24965ae24",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-planeswalker-that-would-die-is-not-exiled-instead",
+   "kind": "engine",
+   "card": "d2db3f9c-26fe-487b-bbb7-8bc6f33456f1",
+   "name": "Blitz of the Thunder-Raptor",
+   "case": "set.IKO.blitz-of-the-thunder-raptor-walker-dies",
+   "task": "B411",
+   "kit": "B11",
+   "catalog_hash": "2d91f5c140968c4376c64cadbd97076c0cc708ca154c7c9f0f7daf0296dd3c96",
+   "boundary": "both",
+   "rule": "614.6",
+   "note": "Target planeswalker with loyalty 3 takes 3 damage from Blitz; the exile replacement is made in the same resolution, before state-based actions (704.5i), so it must go to exile (700.4). It does not end in exile. The creature case and the loyalty 5 case pass.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='jace', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='jace', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); ",
+   "check_sha": "13c41fe63c722150",
+   "mtg_sha": "437c7a5efab9c7b8",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FDN.scorching-dragonfire-walker",
+  "mtg": "compliance = 5;\nid = \"set.FDN.scorching-dragonfire-walker\";\ncase = \"Scorching Dragonfire exiles a planeswalker that its three damage leaves without loyalty\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FDN\", \"Scorching Dragonfire\"];\ncovers = [\"120.3c\", \"614.1a\", \"704.5i\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"cc2b6e58-2d6f-495e-95f3-9496105c4cba\" as $jace { counters = {\"loyalty\": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d14f313c-fea6-49c4-8197-5b74ee584a6b\" as $card { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $card targeting $jace;\n}\n",
+  "check": "legal;\n$jace.zone = exile;\n$card.zone = A.graveyard;\n"
+ }
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TOR.crazed-firecat";
+case = "Crazed Firecat gets one counter for each of two flips won before the first lost flip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Crazed Firecat"];
+seed = 1;
+covers = ["603.6a", "705.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "ba7cc6be-e575-4592-ada7-bbad3ae2225b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = true;
+}

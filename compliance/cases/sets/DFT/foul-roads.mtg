@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.foul-roads";
+case = "Foul Roads enters untapped with your Vehicle, taps for black, and its Pilot token alone crews a Vehicle with crew 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Foul Roads"];
+covers = ["614.1c", "605.3a", "602.5d", "111.3", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d4e4c8a5-e97b-4295-a403-d17834f73502" as $card { owner = A; zone = hand; }
+  card oracle "d4e4c8a5-e97b-4295-a403-d17834f73502" as $road { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $spell { owner = A; zone = hand; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $vehicle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A activate $road ability printed 3;
+  A activate $vehicle ability printed 1 choosing { sacrifice = $created_token_1; };
+  A cast $spell;
+}

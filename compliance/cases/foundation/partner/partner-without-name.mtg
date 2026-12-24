@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.partner.partner_without_name";
+case = "Yoshimaru with plain partner enters without a search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "partner", "search", "boundary:recipient-root-order"];
+covers = ["702.124h"];
+
+state {
+  card oracle "963834c8-42df-4ee6-9b45-b9de88ce2eac" as $yoshimaru { owner = A; zone = hand; }
+  card oracle "3e0a0276-b640-41c7-95bd-ba3067f5c911" as $commander { owner = A; zone = library; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $yoshimaru hold;
+  A pass priority; B pass priority;
+}

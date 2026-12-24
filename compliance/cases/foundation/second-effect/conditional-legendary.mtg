@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.second_effect.conditional_legendary";
+case = "Gimli's Fury pumps each target once and grants trample only to the legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "second-effect", "persistence:second-effect-conditional-legendary"];
+covers = ["608.2c", "611.2c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1b550c27-14b0-45fb-b17e-fcb061dc6ad0" as $fury_a { owner = A; zone = hand; }
+  card oracle "1b550c27-14b0-45fb-b17e-fcb061dc6ad0" as $fury_b { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $blocker_a { owner = B; controller = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $blocker_b { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $fury_a targeting $legend;
+  A cast $fury_b targeting $plain;
+  checkpoint;
+  A attack [$legend, $plain] at B hold;
+  B block [$blocker_a -> $legend, $blocker_b -> $plain];
+  A assign combat_damage from $legend = [$blocker_a: 1, B: 4];
+}

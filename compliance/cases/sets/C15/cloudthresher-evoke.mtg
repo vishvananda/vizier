@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C15.cloudthresher-evoke";
+case = "Evoked at instant speed it deals two damage and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Cloudthresher"];
+covers = ["702.74a", "702.8a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ab0e2aa0-1ddd-4a4c-b7cd-4063caaa8bcd" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $tal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

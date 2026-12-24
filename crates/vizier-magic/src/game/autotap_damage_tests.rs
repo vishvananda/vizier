@@ -1,6 +1,6 @@
 use super::super::in_flight::InFlightSubject;
 use super::*;
-use crate::state::StackChoices;
+use crate::state::{Color, ManaRequirement, StackChoices};
 
 #[path = "analysis/recipient_payment_tests.rs"]
 mod recipient_payment_tests;
@@ -195,7 +195,7 @@ fn autotap_preserves_life_at_the_lethal_boundary_and_keeps_required_colors() {
     let blue = plan(&engine, "Reconstruction", &[]);
     assert_eq!(blue.len(), 1);
     assert_eq!(blue[0].source, city);
-    assert_eq!(blue[0].mana_kind, Some(ManaKind::Blue));
+    assert_eq!(blue[0].mana_kind, Some(ManaKind::Blue.into()));
 }
 
 #[test]
@@ -426,4 +426,44 @@ fn autotap_avoids_artifact_activation_damage_from_haunting_wind() {
     let ring = named(&engine, ZoneKind::Battlefield, "Sol Ring")[0];
     assert_eq!(payment.len(), 2);
     assert!(!payment.iter().any(|activation| activation.source == ring));
+}
+
+/// Lands of one kind are interchangeable and, without an activation cost, so
+/// are the colors that the cost does not ask for. The plain search then visits
+/// multisets of options, not every sequence of colors.
+#[test]
+fn autotap_searches_multisets_of_twenty_any_color_lands() {
+    let mut board = vec!["City of Brass"; 19];
+    board.push("Safe Spring");
+    let engine = engine(&board, &["Shivan Dragon"]);
+    let subject = InFlightSubject::Cast(named(&engine, ZoneKind::Hand, "Shivan Dragon")[0]);
+    let printed = engine
+        .requirements_for_subject(subject, &StackChoices::default())
+        .unwrap();
+    let five_colors = [
+        Color::White,
+        Color::Blue,
+        Color::Black,
+        Color::Red,
+        Color::Green,
+    ]
+    .map(|color| ManaRequirement::Colored(color, 1_i64.into()))
+    .to_vec();
+    let spring = named(&engine, ZoneKind::Battlefield, "Safe Spring")[0];
+    for (requirements, lands, node_bound) in [(printed, 6, 2_000), (five_colors, 5, 12_000)] {
+        crate::state::profile::begin_transition_counts();
+        let payment = engine
+            .auto_pay_plan_for_subject_with_selected(PlayerId(1), subject, &requirements, &[])
+            .expect("automatic payment");
+        let counts = crate::state::profile::finish_transition_counts();
+        assert_eq!(payment.len(), lands);
+        assert!(payment.iter().any(|activation| activation.source == spring));
+        assert_eq!(counts.payment_limit_exhaustions, 0);
+        assert!(
+            counts.payment_nodes_visited < node_bound,
+            "{}",
+            counts.payment_nodes_visited
+        );
+        assert!(engine.subject_has_plan(PlayerId(1), subject, &requirements));
+    }
 }

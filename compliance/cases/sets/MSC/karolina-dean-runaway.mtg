@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.MSC.karolina-dean-runaway";
+case = "Karolina Dean attacks in the air, then at the next first main phase adds one mana of each color, which pays for one ability of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Karolina Dean, Runaway"];
+covers = ["505.4", "106.4", "702.9b", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "50b5faff-acaa-426b-9f3e-1005c0392e6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00f579f4-2d18-4c7c-91b2-34726b384535" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "744fcf77-b597-48a0-92ec-f3a617c03df1" as $thrull { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "319b4715-c3eb-49bf-b8d2-4d41e601ebe4" as $soul { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $dragon ability printed 2;
+  A activate $boa ability printed 2;
+  A activate $sentinel ability printed 1;
+  A activate $thrull ability printed 1;
+  A activate $soul ability printed 2;
+}

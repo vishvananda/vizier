@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ROE.zulaport-enforcer-black";
+case = "A black creature can block the level three Enforcer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Zulaport Enforcer"];
+covers = ["509.1b", "711.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0ab5fde8-e7db-4265-81c6-2a6488ba56c4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "72e9a207-dad9-4c51-8040-e90a36bd35e6" as $rats { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$rats -> $card];
+}

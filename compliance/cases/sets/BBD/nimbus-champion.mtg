@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BBD.nimbus-champion";
+case = "Two attacking Nimbus Champions count two Warriors, so a creature of power two returns and one of power three stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Nimbus Champion"];
+covers = ["508.1m", "608.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a536065-d62a-44c9-886b-84209b6bce57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3a536065-d62a-44c9-886b-84209b6bce57" as $copy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $copy] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $giant;
+  A choose for $created_ability_2 choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $copy choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

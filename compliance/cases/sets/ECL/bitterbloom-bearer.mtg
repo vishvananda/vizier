@@ -1,0 +1,60 @@
+compliance = 5;
+id = "set.ECL.bitterbloom-bearer";
+case = "Bitterbloom Bearer is cast with flash, blocks a flyer, and its upkeep costs one life and makes a flying Faerie that blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Bitterbloom Bearer"];
+covers = ["702.8a", "702.9b", "503.1a", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5effb651-f9e0-4c14-8192-bd0e132b8d5d" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e { owner = B; zone = library; }
+}
+
+actions {
+  B attack [$t] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $t];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$t] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $t];
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.choice_sequence.random_discard_then_choice";
+case = "A random discard is settled before the choice of the second card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choice-sequence"];
+covers = ["608.2c", "701.9a", "701.9b"];
+
+state {
+  card oracle "c19e3560-d304-4d91-aa2a-463d7dbb35bb" as $stupor { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $one { owner = B; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $stupor targeting B;
+}

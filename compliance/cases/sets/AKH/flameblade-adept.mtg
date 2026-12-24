@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AKH.flameblade-adept";
+case = "Cycling and discarding a card each give +1/+0, and the discard of the opponent gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Flameblade Adept"];
+covers = ["603.2", "702.29d", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, black: 2 };
+  mana B = {};
+  card oracle "b1c721e6-d0b1-4443-937d-89f7c3a459e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $serp { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirs2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn; }
+}
+
+actions {
+  A activate $serp ability printed 1;
+  A cast $c1 targeting A;
+  A choose for $c1 choice 0 = $keep;
+  A pass priority;
+  B pass priority;
+  A cast $c2 targeting B;
+  B choose for $c2 choice 0 = $theirs;
+}

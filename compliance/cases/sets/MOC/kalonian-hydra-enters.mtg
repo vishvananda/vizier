@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.kalonian-hydra-enters";
+case = "Kalonian Hydra enters with four +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Kalonian Hydra"];
+covers = ["614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7bd36106-04fe-481f-b16e-e076dcbb183b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

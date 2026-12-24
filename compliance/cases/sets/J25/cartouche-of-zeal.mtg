@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.cartouche-of-zeal";
+case = "A creature cast this turn attacks with haste and +1/+1 while the targeted creature does not block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Cartouche of Zeal"];
+covers = ["702.10b", "603.6a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; zone = hand; }
+  card oracle "4fa23be3-a192-45ab-bdf6-646d4be305e1" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $held { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $host;
+  A cast $card targeting $host;
+  A choose for $card choice 0 = $held;
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $host];
+}

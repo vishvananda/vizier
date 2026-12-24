@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ODY.cursed-monstrosity";
+case = "Targeted Cursed Monstrosity stays when its controller discards a land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Cursed Monstrosity"];
+covers = ["603.2", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "16e03598-30bf-4b6c-9b88-36c3c5c010dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonland { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

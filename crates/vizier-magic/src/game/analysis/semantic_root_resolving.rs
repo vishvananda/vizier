@@ -129,6 +129,7 @@ fn install_live(
         observed_draw_floor: graph.resolving_draw_floor,
     }];
     if !above.is_empty() {
+        use crate::game::resolution_evaluation::exile_play;
         let source = graph
             .draw_cast_source
             .as_ref()
@@ -140,12 +141,8 @@ fn install_live(
             .collect::<Option<Vec<_>>>()
             .ok_or(SimulationError::InvalidObservation)?;
         if graph.priority != crate::SemanticPriorityState::Unavailable
-            || !crate::game::resolution_evaluation::exile_play::proves_suspended_casts(
-                engine,
-                object,
-                source.player,
-                &above,
-            )
+            || !(exile_play::proves_suspended_casts(engine, object, source.player, &above)
+                || exile_play::proves_offered_casts(engine, object, source.player, &above))
         {
             return Err(SimulationError::InvalidObservation);
         }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOK.into-the-fray-splice-stay";
+case = "The spliced effect makes the creature attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Into the Fray"];
+covers = ["702.47a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "3d165dec-1821-4d3f-8407-8ce8bb347f8b" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a; }
+}
+
+actions {
+  A begin_cast $mists;
+  A payment splice $card;
+  A choose for $mists choice 0 = $bear;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+}

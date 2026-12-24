@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.lunatic-pandora";
+case = "Lunatic Pandora pays two and taps to surveil one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Lunatic Pandora"];
+covers = ["602.2b", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "34c65c7f-33ab-4f91-84ce-d0c8f4fc5832" as $card { owner = A; controller = A; zone = battlefield;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $top;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "251"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.counted_tap.clock"
+  ],
+  "set_cases": [
+    "set.NEO.network-terminal",
+    "set.NEO.network-terminal-alone",
+    "set.NEO.network-terminal-mana",
+    "set.NEO.network-terminal-untapped"
+  ]
 }

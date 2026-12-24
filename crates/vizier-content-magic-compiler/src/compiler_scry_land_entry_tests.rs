@@ -1,4 +1,4 @@
-use crate::{AbilityAst, AbilityZone, TriggerEventKind, TriggerSubject};
+use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
 use vizier_rules::{ActionKind, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind};
 
 pub(super) fn check_land_entry_scry() {
@@ -24,23 +24,22 @@ fn land_entry_scry_compiles_renders_and_roundtrips_without_identity() {
                 "keywords": ["Scry"]
             })
             .to_string();
-            let compiled = crate::compile_json_line(&source, &ruleset).expect("compiled land");
+            let compiled =
+                crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("compiled land");
             let ability = compiled
                 .abilities
                 .iter()
                 .find(|ability| ability.program.kind == ProgramKind::TriggerResolution)
                 .expect("entry trigger");
-            assert_eq!(ability.syntax_form, "trigger.source_enters_scry");
-            assert_eq!(ability.mechanic_id, ability.syntax_form);
-            assert!(matches!(
-                &ability.ast,
-                AbilityAst::TriggeredEffects { trigger, effects, .. }
-                    if trigger.event == TriggerEventKind::ZoneChange
-                        && trigger.subject == TriggerSubject::Source
-                        && trigger.from_zone.is_none()
-                        && trigger.to_zone == Some(AbilityZone::Battlefield)
-                        && effects.as_slice() == [super::super::scry_effect(count)]
-            ));
+            let trigger = ability
+                .spec
+                .trigger
+                .as_ref()
+                .expect("entry trigger metadata");
+            assert_eq!(trigger.event, TriggerEventKind::ZoneChange);
+            assert_eq!(trigger.subject, TriggerSubject::Source);
+            assert_eq!(trigger.from_zone, None);
+            assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
             assert!(
                 ability
                     .program
@@ -50,6 +49,8 @@ fn land_entry_scry_compiles_renders_and_roundtrips_without_identity() {
                 Operation::ApplyAction { kind: ActionKind::ReorderRegionTop, item_bound, .. }
                     if *item_bound == count))
             );
+            // The artifact compiles through the default pipeline.
+            let compiled = crate::compile_json_line(&source, &ruleset).expect("default pipeline");
             let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
             let bytes = crate::compile_cardpack_artifact(&source, &evidence).expect("artifact");
             let pack = crate::load_cardpack(&bytes).expect("decoded artifact");

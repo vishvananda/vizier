@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.play_cards.hand_cast_adventure_face";
+case = "An instant or sorcery offer casts the Adventure of a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-cards", "persistence:play-cards-hand-cast-adventure-face"];
+covers = ["601.3e", "608.2g", "715.3a", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b575449b-591d-4357-92b7-55137fc7966a" as $adept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1080c5b5-6651-4c6a-93e6-099fbe389e26" as $rider { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $adept ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $adept choice 0 = $rider;
+  A choose for $rider choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+}

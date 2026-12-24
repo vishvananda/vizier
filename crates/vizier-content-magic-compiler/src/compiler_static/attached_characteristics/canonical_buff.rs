@@ -1,32 +1,5 @@
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec, StaticPermanentEffect};
-
-pub(crate) fn typed_buff(
-    selector: crate::StaticPermanentSelector,
-    power: i64,
-    toughness: i64,
-    keywords: Vec<crate::GrantedKeyword>,
-    subtype: &str,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut effects = vec![StaticPermanentEffect::ModifyPowerToughness { power, toughness }];
-    effects.extend(
-        keywords
-            .into_iter()
-            .map(StaticPermanentEffect::GrantKeyword),
-    );
-    effects.push(StaticPermanentEffect::ChangeCardTypes {
-        card_types: Vec::new(),
-        subtype: Some(subtype.to_owned()),
-        type_change: crate::CardTypeChangeMode::RetainExisting,
-    });
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector,
-            effects,
-        }),
-        "static.attached_creature_characteristics",
-        "continuous.attached_characteristics",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

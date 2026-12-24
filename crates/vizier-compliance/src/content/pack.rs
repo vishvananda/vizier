@@ -7,7 +7,8 @@ use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use super::oracle_pack::{OraclePackCompiler, reference_filter};
 use super::{base_sources, candidate_sources};
-use crate::{ComplianceError, SUPPORTED_ORACLE_PACK};
+use crate::ComplianceError;
+use vizier_content_magic::content_parts::supported_playtest_pack;
 
 #[cfg(test)]
 #[path = "pack_test_sources.rs"]
@@ -67,7 +68,7 @@ impl CasePackCompiler {
         let compiler = match base.as_ref() {
             Some(compiler) => compiler,
             None => base.insert(Self(Arc::new(Mutex::new(OraclePackCompiler::new(
-                SUPPORTED_ORACLE_PACK,
+                &supported_playtest_pack(),
             )?)))),
         };
         Ok(compiler.clone())
@@ -190,7 +191,7 @@ mod tests {
     fn empty_overlays_reuse_the_admitted_base_catalog() {
         let compiler = CasePackCompiler::new().unwrap();
         let independent = CasePackCompiler::new().unwrap();
-        let cold = OraclePackCompiler::new(SUPPORTED_ORACLE_PACK)
+        let cold = OraclePackCompiler::new(&supported_playtest_pack())
             .unwrap()
             .compile(&[], &[], &[])
             .unwrap();

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.turn-the-earth";
+case = "Turn the Earth shuffles three cards of two owners and gains 2 life, then does it again with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Turn the Earth"];
+covers = ["601.2c", "702.34a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ebb445f7-75da-4af4-9153-93d419c838e0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g2 { owner = A; zone = graveyard; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $g3 { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g4 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$g1, $g2, $g3]; };
+  A cast $card choosing { target_group 1 = [$g4]; };
+}

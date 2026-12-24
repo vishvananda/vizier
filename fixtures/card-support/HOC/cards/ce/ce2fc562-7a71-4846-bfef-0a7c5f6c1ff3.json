@@ -5,8 +5,15 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.destroy-gain-life.invoke-indestructible"
+  ],
+  "set_cases": [
+    "set.HOC.smaug-the-impenetrable",
+    "set.HOC.smaug-the-impenetrable-drake",
+    "set.HOC.smaug-the-impenetrable-ground"
+  ]
 }

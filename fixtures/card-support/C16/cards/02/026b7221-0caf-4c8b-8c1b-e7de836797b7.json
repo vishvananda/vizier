@@ -5,8 +5,13 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn"
+  ],
+  "set_cases": [
+    "set.C16.mirrorweave",
+    "set.C16.mirrorweave-ends"
+  ]
 }

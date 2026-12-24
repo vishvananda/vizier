@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MRD.heartwood-shard";
+case = "Heartwood Shard is paid with one green mana and gives an attacker trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Heartwood Shard"];
+covers = ["602.2b", "702.19b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "64d4bdc5-ff40-469d-bb25-82de0a49dfa4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $wurm;
+  A attack [$wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $wurm];
+  A assign combat_damage from $wurm = [$blocker: 1, B: 5];
+}

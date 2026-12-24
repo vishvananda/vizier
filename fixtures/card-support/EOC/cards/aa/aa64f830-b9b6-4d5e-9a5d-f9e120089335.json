@@ -6,8 +6,18 @@
     "16",
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.EOC.scouring-swarm",
+    "set.EOC.scouring-swarm-block",
+    "set.EOC.scouring-swarm-nonland",
+    "set.EOC.scouring-swarm-open",
+    "set.EOC.scouring-swarm-token",
+    "set.EOC.scouring-swarm-token-open"
+  ]
 }

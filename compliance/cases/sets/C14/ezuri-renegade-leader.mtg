@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.C14.ezuri-renegade-leader";
+case = "Ezuri regenerates another Elf through a Shock and gives only his controllers Elves plus three, plus three and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Ezuri, Renegade Leader"];
+covers = ["602.2b", "701.19a", "611.2c", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "6734497c-16f0-4c4b-ba24-337333511fc6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $willow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+
+}
+
+actions {
+  A activate $card ability printed 1 targeting $willow;
+  A pass priority;
+  B cast $shock targeting $willow;
+  A activate $card ability printed 2;
+  A attack [$warrior] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $warrior];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $warrior = [$blocker: 2, B: 3];
+}

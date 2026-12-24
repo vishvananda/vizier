@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MIC.gravespawn-sovereign";
+case = "602.2b, 110.2a: five own Zombies are tapped and the creature card from the graveyard of the opponent enters under the control of the player who activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Gravespawn Sovereign"];
+covers = ["602.2b", "601.2h", "701.26a", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4235c99b-50de-4190-8938-3ce5ec5c5248" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $z3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $z4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $z5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $spare { owner = A; controller = A; zone = battlefield; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 choosing { target_group 1 = [$target]; sacrifice = $card; sacrifice = $z2; sacrifice = $z3; sacrifice = $z4; sacrifice = $z5; };
+}

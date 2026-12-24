@@ -1,0 +1,12 @@
+legal;
+$one.zone = A.graveyard;
+$two.zone = A.graveyard;
+$card.zone = battlefield;
+$first.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+battlefield.objects = [$card, $created_token_1];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+A.mana[0].amount = absent;
+stack.objects = [];

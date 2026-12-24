@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.become_copy.no_enter_trigger";
+case = "Becoming a copy of Elvish Visionary does not enter and draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy"];
+covers = ["603.6a", "707.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mirror { owner = A; controller = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $visionary { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  mana A = { colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A activate $mirror ability printed 1 targeting $visionary;
+}

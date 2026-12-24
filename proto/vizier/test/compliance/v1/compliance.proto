@@ -653,7 +653,14 @@ message ChoosePaymentAction {
     string assist = 8;
     int64 contribute = 9;
     SacrificingManaPayment activate_sacrificing = 10;
+    CounterPayment remove_counter = 11;
   }
+}
+
+// One counter named for a cost of counters of any kind.
+message CounterPayment {
+  string permanent = 1;
+  string counter = 2;
 }
 
 message SacrificingManaPayment {

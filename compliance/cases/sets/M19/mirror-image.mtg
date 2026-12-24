@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M19.mirror-image";
+case = "Mirror Image enters as a copy of the controller's creature, not the opponent's, and the controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Mirror Image"];
+covers = ["614.12a", "707.2", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7275fb8c-571a-4c4c-889a-829419332e51" as $card { owner = A; zone = hand; }
+  card oracle "7275fb8c-571a-4c4c-889a-829419332e51" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $second;
+  A cancel decision;
+}

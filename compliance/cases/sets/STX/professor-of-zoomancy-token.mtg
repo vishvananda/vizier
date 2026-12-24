@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.STX.professor-of-zoomancy-token";
+case = "Professor of Zoomancy's Pest is a 1/1 black and green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Professor of Zoomancy"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a22b8220-b41d-4b58-aa68-2c65ce37c517" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,4 +1,8 @@
-use crate::*;
+use crate::{
+    GrantedKeyword, ManaColor, ManaKind, ManaSymbol, PermanentType, ReminderPolicy, RulesTextCache,
+    RulesTextRenderer, TargetSpecPredicate, artifact_hash, build_catalog, default_ruleset,
+    draft_evidence, encode_cardpack, load_cardpack, ruleset_for_cards,
+};
 use vizier_rules::Operation;
 
 const PACKET: &str = r#"{"collector_number": "242", "keywords": [], "mana_cost": "{2}{G}", "oracle_text": "{2}{G}, {T}: Untap target creature.", "power": "1", "set": "ICE", "toughness": "1", "type_line": "Creature — Ouphe", "oracle_id": "6d1f8073-4da2-4abc-abb4-2053c4a40bbf", "name": "Fyndhorn Brownie", "layout": "normal"}
@@ -55,42 +59,60 @@ fn canonical_packet_typed_clauses() {
                     PermanentType::Land
                 }])
             );
-            assert_eq!(
-                spec.effects[0],
-                EffectSpec::SetTapped {
-                    tapped: index == 2,
-                    recipient: EffectRecipient::Target
-                }
-            );
-            if index == 2 {
+            if index == 0 {
+                // Node lowering: the untap is one tap state event.
                 assert_eq!(
-                    card.abilities[0].spec.effects,
-                    vec![EffectSpec::StaticOptionalSourceUntap]
+                    crate::compiler_drk_capability_tests::steps(&card.abilities[0]),
+                    [
+                        crate::compiler_drk_capability_tests::Step::Bool(false),
+                        crate::compiler_drk_capability_tests::Step::Event(
+                            vizier_rules::ProposalKind::TapState
+                        ),
+                    ]
                 );
+            } else {
                 assert_eq!(
-                    spec.effects[1],
-                    EffectSpec::ReplacementEffect(
-                        ReplacementEffectSpec::UntapDuringControllersUntapStep {
-                            recipient: EffectRecipient::Target
-                        }
+                    crate::decode_static_restriction(&card.abilities[0].program),
+                    Ok(crate::StaticRestriction::MayChooseNotToUntapSource)
+                );
+                assert!(card.abilities[1].display.is_some());
+                assert!(
+                    card.abilities[1]
+                        .program
+                        .operations
+                        .iter()
+                        .any(|op| matches!(
+                            op,
+                            Operation::ConstDuration {
+                                value: vizier_rules::DurationKind::WhileSourceRemainsTapped,
+                                ..
+                            }
+                        ))
+                );
+                assert!(matches!(
+                    vizier_content_magic::decode_created_replacement(&card.abilities[1].program),
+                    Some(
+                        vizier_content_magic::CreatedReplacement::UntapDuringControllersUntapStep { .. }
                     )
-                );
-                assert_eq!(
-                    spec.duration,
-                    Some(EffectDuration::WhileSourceRemainsTapped)
-                );
+                ));
             }
         } else {
+            // Node lowering: the source's change until end of turn.
             assert!(spec.targets.is_empty());
             assert_eq!(
-                spec.effects,
-                vec![EffectSpec::Pump {
-                    power: NumberExpr::Constant(1),
-                    toughness: NumberExpr::Constant(if index == 1 { 1 } else { -1 }),
-                    recipient: EffectRecipient::Source
-                }]
+                crate::compiler_drk_capability_tests::steps(&card.abilities[0]),
+                [
+                    crate::compiler_drk_capability_tests::Step::Int(1),
+                    crate::compiler_drk_capability_tests::Step::Int(if index == 1 {
+                        1
+                    } else {
+                        -1
+                    }),
+                    crate::compiler_drk_capability_tests::Step::Action(
+                        vizier_rules::ActionKind::CreateContinuousEffect
+                    ),
+                ]
             );
-            assert_eq!(spec.duration, Some(EffectDuration::UntilEndOfTurn));
         }
         let mut varied: serde_json::Value = serde_json::from_str(line).unwrap();
         varied["name"] = "Independent Semantic Consumer".into();
@@ -129,7 +151,21 @@ fn canonical_packet_typed_clauses() {
         panic!("paired pumps form one spell ability");
     };
     assert_eq!(ability.spec.targets.len(), 2);
-    assert_eq!(ability.spec.effects.len(), 2);
+    assert_eq!(
+        ability
+            .program
+            .operations
+            .iter()
+            .filter(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::CreateContinuousEffect,
+                    ..
+                }
+            ))
+            .count(),
+        2
+    );
     assert_eq!(ability.continuous_programs.len(), 1);
     let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).expect("linked ruleset");
     let catalog = build_catalog(vec![card], &linked).expect("paired pump catalog");
@@ -159,11 +195,8 @@ fn canonical_packet_typed_clauses() {
     let token_spell =
         crate::compile_oracle_fixture(&token_spell.to_string(), &rules).expect("token spell");
     assert!(matches!(
-        token_spell.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::CreateToken {
-            count: ResolutionNumberExpression::Constant(3),
-            token,
-        }] if token.colors == [ManaColor::White]
+        token_spell.abilities[0].created_tokens().as_slice(),
+        [(3, token)] if token.colors == [ManaColor::White]
             && token.subtypes == ["Vampire"]
             && token.power == 1
             && token.toughness == 1

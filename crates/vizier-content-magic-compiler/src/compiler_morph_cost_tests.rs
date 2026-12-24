@@ -17,6 +17,20 @@ pub(super) fn morph_cost_increase_compiles_decodes_and_renders() {
         RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
     assert_eq!(
         report.plain_text(&catalog).expect("rules text"),
-        oracle_text
+        "All morph costs cost {2} more."
     );
+    let printed: crate::CardSource = serde_json::from_str(source).unwrap();
+    let sidecar = crate::OracleTextSidecar::new(
+        "2026-08-22",
+        [(
+            catalog.cards[0].oracle_id.clone(),
+            printed.oracle_text.unwrap(),
+        )],
+    )
+    .unwrap();
+    let reminder_report = RulesTextRenderer::new(&catalog, ReminderPolicy::Source)
+        .with_source(&sidecar)
+        .render_card(catalog.cards[0].id);
+    assert!(reminder_report.is_complete());
+    assert_eq!(reminder_report.plain_text(&catalog).unwrap(), oracle_text);
 }

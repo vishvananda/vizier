@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOC.sunscorch-regent";
+case = "The Regent gets one counter and its controller one life for a spell of the opponent and nothing for an own spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Sunscorch Regent"];
+covers = ["603.2", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = { black: 1 };
+  card oracle "c8ff464f-0059-4055-a2f2-556fe6db8fbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $mine { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+}

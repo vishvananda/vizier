@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.RNA.cindervines";
+case = "Cindervines damages an opponent for a noncreature spell only and destroys an artifact and an enchantment, dealing 2 to the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Cindervines"];
+covers = ["603.2", "120.3a", "602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = { green: 2, colorless: 1 };
+  card oracle "92d95e12-fa51-4360-88e4-9078ccc5d8d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "92d95e12-fa51-4360-88e4-9078ccc5d8d3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $shrine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $instant { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $creature;
+  B cast $instant hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $card ability printed 2 targeting $rock;
+  B pass priority;
+  A activate $second ability printed 2 targeting $shrine;
+}

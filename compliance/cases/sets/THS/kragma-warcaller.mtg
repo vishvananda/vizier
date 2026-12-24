@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THS.kragma-warcaller";
+case = "A Minotaur cast this turn attacks with haste and it and Kragma Warcaller get +2/+0, another attacker does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Kragma Warcaller"];
+covers = ["702.10b", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "da04b438-aa49-4736-b0ed-131bbe70b566" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $fresh { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $fresh;
+  A attack [$card, $fresh, $bears] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

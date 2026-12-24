@@ -8,6 +8,7 @@ tags = ["foundation:3", "blocking", "combat", "illegal", "requirement"];
 covers = ["509.1", "509.1c"];
 
 state {
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   card "Balduvian Bears" as $first_attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

@@ -90,6 +90,20 @@ fn hash_event_kind(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             hash.u64(*requested);
             hash.u64(*looked);
         }
+        MagicEventKind::KeywordActionPerformed {
+            game,
+            player,
+            action,
+            amount,
+        } => {
+            hash.tag(57);
+            hash.u32(game.index());
+            hash.u32(player.0);
+            hash.tag(action.tag());
+            if *amount > 0 {
+                hash.u64(*amount);
+            }
+        }
         MagicEventKind::CardsLookedAt {
             game,
             player,
@@ -240,12 +254,17 @@ fn hash_event_kind(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             kind,
             before,
             after,
+            by,
         } => {
             hash.tag(11);
             hash_object_id(hash, *object);
             hash.u32(kind.0);
             hash.i64(before.get());
             hash.i64(after.get());
+            if let Some(player) = by {
+                hash.tag(1);
+                hash.u32(player.0);
+            }
         }
         MagicEventKind::ComponentOwnerChanged {
             component,
@@ -690,6 +709,7 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::CardsDrawn { .. }
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::ManaChanged { .. }
@@ -946,6 +966,7 @@ fn hash_zone_transition<H: StateHasher>(hash: &mut H, value: &ZoneTransition) {
                 super::DiscardCause::Effect => 1,
                 super::DiscardCause::Cost => 2,
                 super::DiscardCause::TurnBased => 3,
+                super::DiscardCause::Cycling => 4,
             });
         }
     }
@@ -1029,6 +1050,7 @@ fn hash_turn_usage(hash: &mut CanonicalHasher, value: &PlayerTurnUsage) {
         hash.i64(value.nonhand_spells_cast.get());
     }
     super::turn_usage::hash_qualified_casts(hash, &value.qualified_spells_cast);
+    super::turn_usage::hash_draw_step(hash, value.drew_in_draw_step);
     hash.i64(value.attacks_declared.get());
 }
 

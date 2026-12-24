@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH1.force-of-rage-pitch";
+case = "On the turn of the opponent a red card from the hand pays for the spell instead of mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Force of Rage"];
+covers = ["118.9", "601.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c019ed4d-33a3-48be-a38e-93e5d6161b1f" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $red; };
+}

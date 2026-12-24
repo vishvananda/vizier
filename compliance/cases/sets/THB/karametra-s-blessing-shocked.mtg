@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.karametra-s-blessing-shocked";
+case = "The opponent can target a plain creature that got the Blessing, and its raised toughness survives the Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Karametra's Blessing"];
+covers = ["608.2c", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  card oracle "d553ae4d-b2a9-47eb-8c2e-ffab8cc31b26" as $k1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1 { owner = B; zone = hand; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $marauder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $k1 targeting $plain;
+  A pass priority;
+  B cast $m1 targeting $plain;
+}

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.CHK.iname-life-aspect";
+case = "Iname dies and is exiled to return two Spirit cards; a second Iname dies and the controller declines, so nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Iname, Life Aspect"];
+covers = ["603.6c", "603.5", "608.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cb806239-32bf-4850-be65-239444c347a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb806239-32bf-4850-be65-239444c347a5" as $second { owner = A; zone = hand; }
+  card oracle "71d54ba3-91fe-4a14-8b99-c284b4c75013" as $seal1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "71d54ba3-91fe-4a14-8b99-c284b4c75013" as $seal2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $s1 { owner = A; zone = graveyard; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $s2 { owner = A; zone = graveyard; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $s3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal1 ability printed 1 targeting $card;
+  A choose for $card choice 0 = [$s1, $s2];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A activate $seal2 ability printed 1 targeting $second;
+  A choose for $second choice 0 = [$s3];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

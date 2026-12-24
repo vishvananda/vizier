@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.summon-fenrir-tapped";
+case = "The land that chapter I finds enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Fenrir"];
+covers = ["714.2b", "701.23a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3509171e-8d7d-4e9e-97a1-58e6c7d225ed" as $fenrir { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found; }
+}
+
+actions {
+  A cast $fenrir;
+  A choose for $fenrir choice 0 = $found;
+}

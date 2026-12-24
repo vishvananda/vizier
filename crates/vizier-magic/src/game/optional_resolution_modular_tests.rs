@@ -1,7 +1,7 @@
 //! Modular uses the ordinary target announcement and checkpointable optional resolution.
-use crate::game::test_support::{Driver, object_in};
+use crate::game::test_support::{Driver, assert_recipient_roots, node_fixture_pack, object_in};
 use crate::state::ZoneKind;
-use crate::{CardPack, MagicCommand, MagicEngine, MagicOutcome, Target};
+use crate::{MagicCommand, MagicEngine, MagicOutcome, Target};
 use vizier_core::{MatchId, PlayerId};
 
 const HOST: &str = "00000000-0000-4000-8000-00000000a043";
@@ -40,7 +40,7 @@ fn pending(engine: &mut MagicEngine, driver: &mut Driver, target: bool) {
 
 pub(in crate::game) fn modular_optional_placement_and_decline_survive_checkpoint() {
     for accept in [true, false] {
-        let pack = CardPack::from_json_lines(CARDS).unwrap();
+        let pack = node_fixture_pack(CARDS);
         let setup = crate::PuzzleSetup {
             life: [20, 20],
             cards: [
@@ -66,6 +66,7 @@ pub(in crate::game) fn modular_optional_placement_and_decline_survive_checkpoint
         let removal = object_in(&engine, Some(PlayerId(1)), ZoneKind::Hand, REMOVAL);
         driver.cast_target(&mut engine, PlayerId(1), removal, Target::Object(host));
         pending(&mut engine, &mut driver, true);
+        assert_recipient_roots(&engine);
         let targets = engine.pending_target_decision().unwrap();
         assert_eq!(targets.player, PlayerId(1));
         driver.next_command = engine.pending_command_id().unwrap().0;
@@ -78,6 +79,14 @@ pub(in crate::game) fn modular_optional_placement_and_decline_survive_checkpoint
         let choice = engine.pending_object_choice_decision().unwrap();
         assert_eq!(choice.player, PlayerId(1));
         assert_eq!(choice.candidates.len(), 1);
+        for viewer in [PlayerId(1), PlayerId(2)] {
+            let graph = engine.semantic_reference_graph(viewer).unwrap();
+            assert_eq!(
+                graph.pending_object_choice.is_some(),
+                viewer == choice.player
+            );
+        }
+        assert_recipient_roots(&engine);
         driver.checkpoint(&engine);
         driver.next_command = engine.pending_command_id().unwrap().0;
         let command = if accept {
@@ -90,6 +99,7 @@ pub(in crate::game) fn modular_optional_placement_and_decline_survive_checkpoint
             choice.cancel()
         };
         driver.commit(&mut engine, PlayerId(1), command);
+        assert_recipient_roots(&engine);
         assert_eq!(
             engine
                 .state

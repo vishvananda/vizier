@@ -20,10 +20,11 @@ pub(in crate::game) fn paid_card(
     let face = object.representation.card_like()?.face.face;
     let retrace = spell.cast_via
         == crate::state::CastMethod::Alternative(super::retrace::RETRACE_CAST)
-        && super::retrace::has(&engine.pack, face);
+        // A granted ability stays with the card, not with its spell.
+        && (engine.pack.rules_graveyard_cards() || super::retrace::has(&engine.pack, face));
     let jump_start = spell.cast_via
         == crate::state::CastMethod::Alternative(super::jump_start::JUMP_START_CAST)
-        && super::jump_start::has(&engine.pack, face);
+        && (engine.pack.rules_graveyard_cards() || super::jump_start::has(&engine.pack, face));
     let graveyard_discard = spell.cast_via
         == crate::state::CastMethod::Alternative(super::graveyard_discard::GRAVEYARD_DISCARD_CAST)
         && super::graveyard_discard::has(&engine.pack, face);
@@ -101,7 +102,8 @@ impl MagicEngine {
         };
         let query = self.rules_query();
         self.stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .chain(self.active_flow().stack.live_resolving())
             .any(|object| {
                 query

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JMP.lena-selfless-champion";
+case = "Lena makes one Soldier for each nontoken creature, and her sacrifice saves only her controller's creatures with less than three power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Lena, Selfless Champion"];
+covers = ["603.6a", "111.4", "602.2b", "702.12b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 9, red: 2 };
+  card oracle "a8a8407c-d0e3-4311-82ed-1ab1f75159d9" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $craw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $card;
+  A activate $card ability printed 2;
+  A cast $fault choosing { variable x = 4; };
+}

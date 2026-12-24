@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.flicker-of-fate";
+case = "Flicker of Fate exiles a creature and an enchantment and returns each under its owner control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Flicker of Fate"];
+covers = ["400.7", "122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d5b9d250-92f5-40d8-b962-4ae4adb466c8" as $one { owner = A; zone = hand; }
+  card oracle "d5b9d250-92f5-40d8-b962-4ae4adb466c8" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+
+}
+
+actions {
+  A cast $one targeting $stolen;
+  A cast $two targeting $ench;
+}

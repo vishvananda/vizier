@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.scenario_faults2.counted_damage_poison_doubled";
+case = "The controller of an infect source puts the poison counters of its damage, so Vorinclex doubles them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement-effect"];
+covers = ["120.3b", "122.6", "702.90b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b" as $vorinclex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$elf] at B;
+}

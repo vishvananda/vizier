@@ -198,6 +198,11 @@ fn encode_in_flight_stage(stage: &InFlightStage) -> private::in_flight_action::S
                     ),
                 ),
                 PlayerChoicePurpose::ResolutionOpponent => None,
+                PlayerChoicePurpose::ModeChooser(choices) => Some(
+                    private::in_flight_player_choice_stage::Continuation::ModeChooserChoices(
+                        super::super::object::encode_choices_for_execution(choices),
+                    ),
+                ),
                 PlayerChoicePurpose::TargetChooser(choices) => Some(
                     private::in_flight_player_choice_stage::Continuation::TargetChoices(
                         super::super::object::encode_choices_for_execution(choices),
@@ -370,6 +375,7 @@ pub(crate) fn encode_random_discard_witness(
         cause: match value.cause {
             crate::state::DiscardCause::Effect => wire::DiscardCause::Effect as i32,
             crate::state::DiscardCause::Cost => wire::DiscardCause::Cost as i32,
+            crate::state::DiscardCause::Cycling => wire::DiscardCause::Cycling as i32,
             crate::state::DiscardCause::TurnBased => wire::DiscardCause::TurnBased as i32,
         },
         event: Some(crate::wire::event::encode_region_random_selection(
@@ -419,6 +425,12 @@ fn encode_replacement_proposal(
                 amount: *amount,
                 occurrence: *occurrence,
             }),
+            RuleReplacementProposal::CountedEvent { player, occurrence } => {
+                Kind::CountedEvent(private::InFlightCountedReplacementProposal {
+                    player: Some(encode_player(*player)),
+                    occurrence: *occurrence,
+                })
+            }
             RuleReplacementProposal::Draw { player, occurrence } => {
                 Kind::Draw(private::InFlightDrawReplacementProposal {
                     player: Some(encode_player(*player)),
@@ -499,6 +511,13 @@ fn decode_replacement_proposal(
             amount: value.amount,
             occurrence: value.occurrence,
         }),
+        Kind::CountedEvent(value) => Ok(RuleReplacementProposal::CountedEvent {
+            player: decode_player(required(
+                value.player,
+                "in_flight.replacement.counted_event.player",
+            )?),
+            occurrence: value.occurrence,
+        }),
         Kind::Draw(value) => Ok(RuleReplacementProposal::Draw {
             player: decode_player(required(value.player, "in_flight.replacement.draw.player")?),
             occurrence: value.occurrence,
@@ -565,6 +584,9 @@ fn decode_player_choice_stage(
                 super::super::object::decode_choices_for_execution(choices)?,
             ),
             None => PlayerChoicePurpose::ResolutionOpponent,
+            Some(Continuation::ModeChooserChoices(choices)) => PlayerChoicePurpose::ModeChooser(
+                super::super::object::decode_choices_for_execution(choices)?,
+            ),
             Some(Continuation::TargetChoices(choices)) => PlayerChoicePurpose::TargetChooser(
                 super::super::object::decode_choices_for_execution(choices)?,
             ),
@@ -846,6 +868,7 @@ pub(crate) fn decode_random_discard_witness(
     let cause = match wire::DiscardCause::try_from(value.cause).ok() {
         Some(wire::DiscardCause::Effect) => crate::state::DiscardCause::Effect,
         Some(wire::DiscardCause::Cost) => crate::state::DiscardCause::Cost,
+        Some(wire::DiscardCause::Cycling) => crate::state::DiscardCause::Cycling,
         Some(wire::DiscardCause::TurnBased) => crate::state::DiscardCause::TurnBased,
         Some(wire::DiscardCause::Unspecified) | None => {
             return Err(WireError::new(
@@ -885,6 +908,7 @@ fn decode_in_flight_subject(
         Subject::ResolutionSpell(object) => {
             InFlightSubject::ResolutionSpell(decode_object_id(object)?)
         }
+        Subject::ReturnEntry(object) => InFlightSubject::ReturnEntry(decode_object_id(object)?),
         Subject::SpecialAction(effect) => InFlightSubject::SpecialAction(decode_entity(effect)?),
         Subject::TurnUntap(source) => InFlightSubject::TurnUntap(decode_object_id(source)?),
         Subject::CombatDamage(_) => InFlightSubject::CombatDamage,
@@ -972,6 +996,7 @@ fn encode_in_flight_subject(subject: InFlightSubject) -> private::in_flight_acti
         InFlightSubject::ResolutionSpell(object) => {
             Subject::ResolutionSpell(encode_object_id(object))
         }
+        InFlightSubject::ReturnEntry(object) => Subject::ReturnEntry(encode_object_id(object)),
         InFlightSubject::SpecialAction(effect) => Subject::SpecialAction(encode_entity(effect)),
         InFlightSubject::TurnUntap(source) => Subject::TurnUntap(encode_object_id(source)),
         InFlightSubject::CombatDamage => {
@@ -1214,7 +1239,8 @@ fn card_name_value(value: wire::DecisionValue) -> Option<u32> {
         | wire::decision_value::Kind::Color(_)
         | wire::decision_value::Kind::CreatureType(_)
         | wire::decision_value::Kind::CounterKind(_)
-        | wire::decision_value::Kind::LandType(_) => None,
+        | wire::decision_value::Kind::LandType(_)
+        | wire::decision_value::Kind::Player(_) => None,
     }
 }
 

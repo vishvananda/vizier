@@ -5,8 +5,17 @@
   "collector_numbers": [
     "10"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.J22.biblioplex-kraken",
+    "set.J22.biblioplex-kraken-alone",
+    "set.J22.biblioplex-kraken-decline",
+    "set.J22.biblioplex-kraken-return",
+    "set.J22.biblioplex-kraken-return-blocked"
+  ]
 }

@@ -210,17 +210,34 @@ impl MagicEngine {
             for &attacker in &assignment.attackers {
                 if starts_blocking || !prior.contains(&attacker) {
                     observed.extend(super::delayed_destruction::combat_block_pair_triggers(
-                        self, blocker, attacker, caused_by,
+                        self, blocker, attacker, caused_by, &after,
                     )?);
                 }
             }
         }
+        let restarted = after
+            .blockers
+            .iter()
+            .map(|assignment| assignment.blocker)
+            .filter(|blocker| removed.contains(blocker))
+            .collect::<Vec<_>>();
+        super::described_subjects::observe_blocks(
+            self,
+            &after,
+            &restarted,
+            caused_by,
+            &mut observed,
+        )?;
+        super::trigger_rule::apply_uncaused(self.rules_query(), &mut observed, 0)?;
+        self.retain_declaration_triggers(&mut observed)?;
+        let history = super::combat_opponents::record(self, &after)?;
         mutations.push(MagicEventKind::CombatChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
             before: Some(before),
             after: Some(after),
         });
+        mutations.extend(history);
         mutations.extend(super::triggers::enqueue_triggers(&self.state, observed)?);
         Ok(mutations)
     }
@@ -266,6 +283,8 @@ impl MagicEngine {
             meta,
             RulesSource::Object(ability.source.clone()),
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: mutations,
                 before_zone_change_batches: Vec::new(),
@@ -456,8 +475,26 @@ impl MagicEngine {
                 before: Some(before),
                 after: Some(after.clone()),
             });
+            match super::combat_opponents::record(self, &after) {
+                Ok(events) => mutations.extend(events),
+                Err(error) => return faulted(error),
+            }
         }
         let mut observed = Vec::new();
+        let started = if new_pairs.is_empty() {
+            &[][..]
+        } else {
+            std::slice::from_ref(&context.target)
+        };
+        if let Err(error) = super::described_subjects::observe_blocks(
+            self,
+            &after,
+            started,
+            caused_by,
+            &mut observed,
+        ) {
+            return faulted(error);
+        }
         if !new_pairs.is_empty() {
             match super::delayed_destruction::becomes_blocking_triggers(
                 self,
@@ -481,10 +518,19 @@ impl MagicEngine {
                 context.target,
                 attacker,
                 caused_by,
+                &after,
             ) {
                 Ok(mut triggers) => observed.append(&mut triggers),
                 Err(error) => return faulted(error),
             }
+        }
+        if let Err(error) =
+            super::trigger_rule::apply_uncaused(self.rules_query(), &mut observed, 0)
+        {
+            return faulted(error);
+        }
+        if let Err(error) = self.retain_declaration_triggers(&mut observed) {
+            return faulted(error);
         }
         match super::triggers::enqueue_triggers(&self.state, observed) {
             Ok(mut triggers) => mutations.append(&mut triggers),

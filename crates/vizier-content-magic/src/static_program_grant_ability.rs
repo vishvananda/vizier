@@ -1,6 +1,7 @@
-use vizier_rules::{CaptureKind, CaptureSpec, ContributionKind, Operation, Program, ProgramKind};
+use vizier_rules::{ContributionKind, Operation, Program, ProgramKind};
 
 use super::{StaticOperation, StaticProgramError};
+use crate::continuous_group::grant_recipient;
 
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     if program.kind != ProgramKind::ContinuousContribution
@@ -21,18 +22,7 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         unreachable!()
     };
     if (program.captures.is_empty() && !only_if_no_rampage && !independent)
-        || program.captures.as_slice()
-            == [CaptureSpec {
-                tag: 0,
-                kind: CaptureKind::LockedTarget,
-                value_type: vizier_rules::ValueType::Target,
-            }]
-        || program.captures.as_slice()
-            == [CaptureSpec {
-                tag: 0,
-                kind: CaptureKind::SourceAtCreation,
-                value_type: vizier_rules::ValueType::Object,
-            }]
+        || matches!(program.captures.as_slice(), [capture] if grant_recipient(*capture))
     {
         Ok(Some(operation))
     } else {
@@ -65,8 +55,7 @@ pub(super) fn decode_operations(
         return Ok(None);
     }
     let independent = *kind == ContributionKind::GrantAbilityInstance;
-    if (independent && *only_if_no_rampage)
-        || inputs.as_slice() != [*ordinal_register, *condition_register]
+    if inputs.as_slice() != [*ordinal_register, *condition_register]
         || ordinal_register.value_type != vizier_rules::ValueType::Int
         || condition_register.value_type != vizier_rules::ValueType::Bool
     {

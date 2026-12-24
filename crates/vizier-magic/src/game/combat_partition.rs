@@ -20,6 +20,7 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 use vizier_rules::ActionKind;
 
 use super::command::{BoundaryPlan, faulted};
+use super::described_subjects;
 use super::triggers::ObservedTrigger;
 use super::{
     EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingObjectChoiceDecision,
@@ -42,6 +43,37 @@ pub(super) fn observe_attackers(
     caused_by: EventSeq,
 ) -> Result<Vec<ObservedTrigger>, EngineFault> {
     observe_declared_attackers(engine, attackers, defending_player, caused_by, &[])
+}
+
+/// A card in a graveyard observes the whole declaration as a group (rules
+/// 113.6k and 508.1m).
+fn observe_graveyard_attack(
+    engine: &MagicEngine,
+    (attackers, defending_player, assignments): (
+        &[ObjectId],
+        PlayerId,
+        &[crate::state::AttackerAssignment],
+    ),
+    caused_by: EventSeq,
+    observed: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    let kind = TriggerEventKind::AttackersDeclared;
+    for watcher in super::graveyard_watchers::watching(query, kind)? {
+        let Some(group) = described_subjects::Watcher::of_group(
+            query,
+            watcher.object,
+            watcher.controller,
+            watcher.ability,
+        ) else {
+            continue;
+        };
+        let declaration = (attackers, defending_player, assignments);
+        if !group.observe_attack_groups(declaration, caused_by, observed)? {
+            group.observe_declaration(attackers, caused_by, observed)?;
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn observe_declared_attackers(
@@ -85,6 +117,31 @@ pub(super) fn observe_declared_attackers(
             ) = trigger.observation_condition
                 && super::creature_power::count(engine.rules_query(), controller, threshold)? == 0
             {
+                continue;
+            }
+            let watcher =
+                described_subjects::Watcher::of(engine.rules_query(), *source, controller, ability);
+            if described_subjects::observe_attack(
+                watcher,
+                (attackers, defending_player, assignments),
+                caused_by,
+                &mut observed,
+            ) {
+                continue;
+            }
+            if trigger.subject == TriggerSubject::SimultaneousMatching {
+                if let Some(group) = described_subjects::Watcher::of_group(
+                    engine.rules_query(),
+                    *source,
+                    controller,
+                    ability,
+                ) && !group.observe_attack_groups(
+                    (attackers, defending_player, assignments),
+                    caused_by,
+                    &mut observed,
+                )? {
+                    group.observe_declaration(attackers, caused_by, &mut observed)?;
+                }
                 continue;
             }
             if trigger.subject == TriggerSubject::AttackerAgainstController {
@@ -132,6 +189,10 @@ pub(super) fn observe_declared_attackers(
                     | vizier_content_magic::TriggerControllerScope::SourceController,
                     TriggerSubject::Source,
                 ) => attackers.contains(source),
+                (
+                    vizier_content_magic::TriggerControllerScope::Any,
+                    TriggerSubject::SourceAttackingAlone,
+                ) => attackers.len() == 1 && attackers.contains(source),
                 (
                     vizier_content_magic::TriggerControllerScope::Any,
                     TriggerSubject::SourceWithTwoOtherAttackers,
@@ -183,9 +244,16 @@ pub(super) fn observe_declared_attackers(
                                 .map_or(defending_player, |assignment| assignment.defending_player),
                         ))
                     }
+                    // Every declared attacker has one controller (rule 508.1).
+                    vizier_content_magic::TriggerCapture::AttackingPlayer => attackers
+                        .first()
+                        .and_then(|attacker| engine.controller(*attacker))
+                        .map(TypedValue::Player)
+                        .ok_or(EngineFault::TriggerPlayer),
                     vizier_content_magic::TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
                     | vizier_content_magic::TriggerCapture::DamagedBySourceThisTurnDied
                     | vizier_content_magic::TriggerCapture::LifeLost
+                    | vizier_content_magic::TriggerCapture::LifeGained
                     | vizier_content_magic::TriggerCapture::EnlistedCreature
                     | vizier_content_magic::TriggerCapture::ActivatedStackAbility
                     | vizier_content_magic::TriggerCapture::ActivatedObject
@@ -205,8 +273,12 @@ pub(super) fn observe_declared_attackers(
                     | vizier_content_magic::TriggerCapture::DamageRecipientObject
                     | vizier_content_magic::TriggerCapture::StepAttachedObject
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
+                    | vizier_content_magic::TriggerCapture::DrawingPlayer
+                    | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                    | vizier_content_magic::TriggerCapture::DiscardingPlayer
                     | vizier_content_magic::TriggerCapture::SpellCaster
-                    | vizier_content_magic::TriggerCapture::AttackingPlayer => {
+                    | vizier_content_magic::TriggerCapture::EventMembers
+                    | vizier_content_magic::TriggerCapture::BlockPairMembers => {
                         Err(EngineFault::TriggerConditionProgramUnhandled)
                     }
                 })
@@ -239,11 +311,20 @@ pub(super) fn observe_declared_attackers(
             });
         }
     }
+    super::ring::observe_attack(engine, attackers, caused_by, &mut observed)?;
+    described_subjects::observe_created_attack(
+        engine.rules_query(),
+        (attackers, defending_player, assignments),
+        caused_by,
+        &mut observed,
+    )?;
     super::trigger_condition::retain_intervening_triggers(
         &engine.state,
         engine.query_environment(),
         &mut observed,
     )?;
+    let queries = engine.query_environment();
+    super::trigger_condition::event::retain(&engine.state, queries, &mut observed, 0)?;
     for attacker in attackers {
         super::combat_attached_triggers::observe_declaration(
             engine,
@@ -254,6 +335,12 @@ pub(super) fn observe_declared_attackers(
         )?;
     }
 
+    observe_graveyard_attack(
+        engine,
+        (attackers, defending_player, assignments),
+        caused_by,
+        &mut observed,
+    )?;
     Ok(observed)
 }
 
@@ -307,6 +394,7 @@ pub(super) fn observe_unblocked_attackers(
                     vizier_content_magic::TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
                     | vizier_content_magic::TriggerCapture::DamagedBySourceThisTurnDied
                     | vizier_content_magic::TriggerCapture::LifeLost
+                    | vizier_content_magic::TriggerCapture::LifeGained
                     | vizier_content_magic::TriggerCapture::EnlistedCreature
                     | vizier_content_magic::TriggerCapture::ActivatedStackAbility
                     | vizier_content_magic::TriggerCapture::ActivatedObject
@@ -326,8 +414,13 @@ pub(super) fn observe_unblocked_attackers(
                     | vizier_content_magic::TriggerCapture::DamageRecipientObject
                     | vizier_content_magic::TriggerCapture::StepAttachedObject
                     | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
+                    | vizier_content_magic::TriggerCapture::DrawingPlayer
+                    | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                    | vizier_content_magic::TriggerCapture::DiscardingPlayer
                     | vizier_content_magic::TriggerCapture::SpellCaster
-                    | vizier_content_magic::TriggerCapture::AttackingPlayer => {
+                    | vizier_content_magic::TriggerCapture::AttackingPlayer
+                    | vizier_content_magic::TriggerCapture::EventMembers
+                    | vizier_content_magic::TriggerCapture::BlockPairMembers => {
                         Err(EngineFault::TriggerConditionProgramUnhandled)
                     }
                 })
@@ -559,6 +652,27 @@ pub(super) fn decision_player(
     current_choice(engine, stack_object, chosen).map(|value| value.0)
 }
 
+pub(super) fn choosing_attackers(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    chosen: &[ObjectId],
+) -> bool {
+    let Some(combat) = engine.active_flow().combat.as_ref() else {
+        return false;
+    };
+    let defenders = engine
+        .players_in_apnap_order()
+        .into_iter()
+        .filter(|player| combat.defending_players.contains(player))
+        .count();
+    defenders > 0
+        && chosen
+            .iter()
+            .filter(|object| **object == stack_object)
+            .count()
+            == defenders
+}
+
 fn current_choice(
     engine: &MagicEngine,
     stack_object: ObjectId,
@@ -577,12 +691,16 @@ fn current_choice(
         .iter()
         .filter(|object| **object == stack_object)
         .count();
-    if separators >= 2 {
+    let defenders: Vec<_> = engine
+        .players_in_apnap_order()
+        .into_iter()
+        .filter(|player| combat.defending_players.contains(player))
+        .collect();
+    if separators > defenders.len() {
         return None;
     }
     let already = chosen.iter().copied().collect::<BTreeSet<_>>();
-    if separators == 0 {
-        let defender = combat.defending_players.first().copied()?;
+    if let Some(defender) = defenders.get(separators).copied() {
         let candidates = engine
             .objects_in(engine.location(ZoneKind::Battlefield, None))
             .iter()
@@ -686,29 +804,40 @@ fn finish(
     ability: &crate::state::StackAbilityState,
     chosen: &[ObjectId],
 ) -> MagicOutcome {
-    let Some(separator) = chosen.iter().position(|object| *object == stack_object) else {
-        return faulted(EngineFault::InvalidInFlightCursor);
-    };
-    let second = chosen[separator + 1..]
-        .iter()
-        .position(|object| *object == stack_object)
-        .map_or(chosen.len(), |position| separator + 1 + position);
-    let left_blockers = chosen[..separator].iter().copied().collect::<BTreeSet<_>>();
-    let left_attackers = chosen[separator + 1..second]
-        .iter()
-        .copied()
-        .collect::<BTreeSet<_>>();
     let Some(combat) = engine.active_flow().combat.as_ref() else {
         return faulted(EngineFault::CombatMissing);
     };
-    let Some(defender) = combat.defending_players.first().copied() else {
+    let defender_count = engine
+        .players_in_apnap_order()
+        .into_iter()
+        .filter(|player| combat.defending_players.contains(player))
+        .count();
+    if defender_count == 0 {
         return faulted(EngineFault::CombatHasNoDefender);
-    };
+    }
+    let separators: Vec<_> = chosen
+        .iter()
+        .enumerate()
+        .filter_map(|(index, object)| (*object == stack_object).then_some(index))
+        .collect();
+    if separators.len() != defender_count + 1 {
+        return faulted(EngineFault::InvalidInFlightCursor);
+    }
+    let separator = separators[defender_count - 1];
+    let left_blockers = chosen[..separator].iter().copied().collect::<BTreeSet<_>>();
+    let left_attackers = chosen[separator + 1..separators[defender_count]]
+        .iter()
+        .copied()
+        .collect::<BTreeSet<_>>();
     let blockers = engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
         .copied()
-        .filter(|object| engine.controller(*object) == Some(defender))
+        .filter(|object| {
+            engine
+                .controller(*object)
+                .is_some_and(|player| combat.defending_players.contains(&player))
+        })
         .filter(|object| active_creature(engine, *object))
         .filter(|object| !engine.object_has_keyword(*object, "Flying"));
     let attackers = combat
@@ -754,6 +883,8 @@ fn finish(
         meta,
         RulesSource::Object(ObjectReference::Live(stack_object)),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![
                 super::resolve::start_resolving(engine, stack_object),
@@ -884,7 +1015,9 @@ pub(super) fn attack_observation_holds(
         None
         | Some(
             vizier_content_magic::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
-            | vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn,
+            | vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn
+            // The declaration observer reads the attacks before it.
+            | vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn,
         ) => true,
         Some(vizier_content_magic::TriggerObservationCondition::SourceSaddled) => {
             super::saddle::is_saddled(query, source)
@@ -905,13 +1038,32 @@ pub(super) fn attack_observation_holds(
             | vizier_content_magic::TriggerObservationCondition::SpellCastOutsideHand
             | vizier_content_magic::TriggerObservationCondition::SpellManaValueParity { .. }
             | vizier_content_magic::TriggerObservationCondition::SpellManaValueAtMost(_)
+            | vizier_content_magic::TriggerObservationCondition::SpellManaValueAtLeast(_)
             | vizier_content_magic::TriggerObservationCondition::SpellCardProperty(_)
             | vizier_content_magic::TriggerObservationCondition::DrawOrdinal(_)
+            | vizier_content_magic::TriggerObservationCondition::ExceptFirstDrawOfDrawStep
+            | vizier_content_magic::TriggerObservationCondition::ManaSpentReaches(_)
+            | vizier_content_magic::TriggerObservationCondition::CounterTotalReaches(_)
+            | vizier_content_magic::TriggerObservationCondition::LeavesWithoutDying
+            | vizier_content_magic::TriggerObservationCondition::OriginNotBattlefield
+            | vizier_content_magic::TriggerObservationCondition::CausedByOpponent
+            | vizier_content_magic::TriggerObservationCondition::CountersBy(_)
+            | vizier_content_magic::TriggerObservationCondition::Exploited
+            | vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker
             | vizier_content_magic::TriggerObservationCondition::FriendlyTargetOrdinal(_)
             | vizier_content_magic::TriggerObservationCondition::SpellTargetsPermanentTypes(_)
             | vizier_content_magic::TriggerObservationCondition::SpellCastOrdinal(_)
+            | vizier_content_magic::TriggerObservationCondition::TurnSpellOrdinal { .. }
             | vizier_content_magic::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. }
-            | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_),
+            | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)
+            | vizier_content_magic::TriggerObservationCondition::CardPlayed
+            | vizier_content_magic::TriggerObservationCondition::CardPlayedFromExile
+            | vizier_content_magic::TriggerObservationCondition::CardPlayedOutsideHand
+            // The group observer reads the count.
+            | vizier_content_magic::TriggerObservationCondition::DeclaredAttackers { .. }
+            | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
+            | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
+            | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
         ) => false,
     })
 }

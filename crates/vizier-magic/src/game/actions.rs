@@ -65,11 +65,16 @@ impl MagicEngine {
         let back = card.faces[1];
         if self.pack.is_land_face(back) {
             self.play_land_selected_face(meta, object, Some(back))
-        } else if super::collect_evidence_cast::can_elect_face(self, object, meta.player, true) {
-            super::collect_evidence_cast::begin(
+        } else if let Some(modes) = super::offered_cost::election(
+            self,
+            meta.player,
+            super::in_flight::InFlightSubject::CastBack(object),
+        ) {
+            super::offered_cost::begin(
                 self,
                 meta,
                 super::in_flight::InFlightSubject::CastBack(object),
+                modes,
             )
         } else {
             self.begin_cast_selected_face(meta, object, true, StackChoices::default(), false)
@@ -123,12 +128,15 @@ impl MagicEngine {
         if !self.land_play_allowed(meta.player) {
             return rejected(CommandRejection::LandLimit);
         }
-        if super::land_entry_values::choices(self, object, selected_face, meta.player)
+        if self.described_land_prohibited(meta.player, object, selected_face) {
+            return rejected(CommandRejection::LandTiming);
+        }
+        if super::land_entry_values::choices(self, object, selected_face, meta.player, &[])
             .is_some_and(|choices| !choices.is_empty())
         {
             return super::land_entry_values::start(self, meta, object, selected_face);
         }
-        self.commit_land_entry(meta, object, selected_face, Vec::new())
+        self.commit_land_entry(meta, object, selected_face, Vec::new(), None)
     }
 
     pub(super) fn commit_land_entry(
@@ -137,37 +145,37 @@ impl MagicEngine {
         object: ObjectId,
         selected_face: Option<vizier_content_magic::FaceDefId>,
         designations: Vec<crate::state::DesignationState>,
+        copy: Option<&crate::state::CopyState>,
     ) -> MagicOutcome {
-        let [entry, usage] = match super::land_play_permission::entry_events(
+        let mut events = match super::land_play_permission::entry_events(
             self,
             meta.player,
             object,
             selected_face,
             designations,
+            copy,
         ) {
             Ok(Some(events)) => events,
             Ok(None) => return rejected(CommandRejection::LandTiming),
             Err(error) => return faulted(error),
         };
+        events.push(self.reset_priority_mutation(meta.player));
         self.commit(
             meta,
             RulesSource::Object(ObjectReference::Live(object)),
-            vec![entry, usage, self.reset_priority_mutation(meta.player)],
+            events,
         )
     }
 
     pub(super) fn begin_cast(&mut self, meta: MagicCommandMeta, object: ObjectId) -> MagicOutcome {
-        if super::collect_evidence_cast::can_elect(self, object, meta.player) {
-            return super::collect_evidence_cast::begin(
-                self,
-                meta,
-                super::in_flight::InFlightSubject::Cast(object),
-            );
+        let subject = super::in_flight::InFlightSubject::Cast(object);
+        if let Some(modes) = super::offered_cost::election(self, meta.player, subject) {
+            return super::offered_cost::begin(self, meta, subject, modes);
         }
-        self.begin_cast_without_collect_evidence(meta, object)
+        self.begin_cast_without_offered_cost(meta, object)
     }
 
-    pub(super) fn begin_cast_without_collect_evidence(
+    pub(super) fn begin_cast_without_offered_cost(
         &mut self,
         meta: MagicCommandMeta,
         object: ObjectId,
@@ -278,6 +286,27 @@ impl MagicEngine {
         self.begin_cast_selected_face(meta, object, false, StackChoices::default(), true)
     }
 
+    /// Whether a zone or a permission lets `player` begin to cast `object`.
+    pub(super) fn has_cast_permission(
+        &self,
+        player: PlayerId,
+        object: ObjectId,
+        back: bool,
+        choices: &StackChoices,
+    ) -> bool {
+        self.can_cast_face_from_hand_or_exile(object, player, back)
+            || super::commander_cast::can_cast(self, player, object)
+            || super::library_top_permission::can_cast(self, player, object, back)
+            || super::escape::can_cast(self, object, player)
+            || super::flashback::can_cast(self, object, player)
+            || super::graveyard_power_cast::can_cast(self, object, player)
+            || super::graveyard_discard::any_discard_permission(self, object, player)
+            || (back && super::disturb::can_cast(self, object, player))
+            || super::aftermath::can_cast(self, object, player)
+            || super::mutate::graveyard_permission(self, object, player, choices)
+            || super::graveyard_spell_permission::can_start(self, player, object, back, choices)
+    }
+
     pub(super) fn begin_cast_selected_face(
         &mut self,
         meta: MagicCommandMeta,
@@ -286,6 +315,7 @@ impl MagicEngine {
         choices: StackChoices,
         madness: bool,
     ) -> MagicOutcome {
+        let mut choices = choices;
         if !super::spell_casting_prohibition::allowed(self.rules_query()) {
             return rejected(CommandRejection::CastTimingRestriction);
         }
@@ -299,23 +329,7 @@ impl MagicEngine {
         }
         if !suspend_cast
             && !madness
-            && !self.can_play_card_from_hand_or_exile(object, meta.player)
-            && !super::commander_cast::can_cast(self, meta.player, object)
-            && !super::library_top_permission::can_cast(self, meta.player, object, back)
-            && !super::escape::can_cast(self, object, meta.player)
-            && !super::flashback::can_cast(self, object, meta.player)
-            && !super::graveyard_power_cast::can_cast(self, object, meta.player)
-            && !super::graveyard_discard::any_discard_permission(self, object, meta.player)
-            && !(back && super::disturb::can_cast(self, object, meta.player))
-            && !super::aftermath::can_cast(self, object, meta.player)
-            && !super::mutate::graveyard_permission(self, object, meta.player, &choices)
-            && !super::graveyard_spell_permission::can_start(
-                self,
-                meta.player,
-                object,
-                back,
-                &choices,
-            )
+            && !self.has_cast_permission(meta.player, object, back, &choices)
         {
             return rejected(CommandRejection::NotInHand);
         }
@@ -351,7 +365,7 @@ impl MagicEngine {
             Ok(false) => return rejected(CommandRejection::CastTimingRestriction),
             Err(error) => return faulted(error),
         }
-        if !self.card_casting_restrictions_allow(meta.player, definition) {
+        if !self.card_casting_restrictions_allow(meta.player, definition, Some(object)) {
             return rejected(CommandRejection::CastTimingRestriction);
         }
         if self.pack.split_halves(definition).is_some()
@@ -399,8 +413,9 @@ impl MagicEngine {
             && !instant_speed
             && !super::additional_cost::behold::can_offer_flash(self, meta.player, object)
             && !super::paid_flash::available(self, object, back)
-            && !super::rule_query_effect::cast_spells_as_flash(self, meta.player)
+            && !super::emerge::offering::elected(self, object, &choices)
             && !self.sorcery_timing(meta.player)
+            && !self.flash_permitted(meta.player, object, selected_back_face)
         {
             return rejected(CommandRejection::SorceryTiming);
         }
@@ -420,10 +435,12 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::CannotPay);
         }
-        let modal = self
-            .ability_for_subject(subject)
-            .and_then(vizier_content_magic::AbilityDefinition::announcement_mode_choice)
-            .is_some();
+        // An election made before the targets fixes the form of the spell.
+        let modal = !super::casting_branch::elected(self, subject, &mut choices)
+            && self
+                .ability_for_subject(subject)
+                .and_then(vizier_content_magic::AbilityDefinition::announcement_mode_choice)
+                .is_some();
         let target_groups = self.legal_target_groups_for_subject_with_choices(subject, &choices);
         if modal {
             if !self.modal_ability_has_completion(subject) {
@@ -447,7 +464,7 @@ impl MagicEngine {
             return if modal {
                 self.suspend_gift_for_modes(meta, subject, choices.gift)
             } else {
-                self.suspend_gift_for_variables(meta, subject, choices.gift)
+                self.suspend_gift_for_variables(meta, subject, &choices)
             };
         }
         let Some(options) = self.preflight_spell_payment_options(meta.player, subject, &choices)
@@ -617,7 +634,7 @@ impl MagicEngine {
         sources: &[ManaAbilityActivation],
         prefer_life: impl Into<super::phyrexian_payment::LifePayment>,
     ) -> MagicOutcome {
-        self.finish_cast_with_payment(meta, subject, choices, sources, prefer_life, None)
+        self.finish_cast_with_payment(meta, subject, choices, sources, prefer_life.into(), None)
     }
 
     pub(super) fn finish_cast_with_payment(
@@ -626,12 +643,15 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
         sources: &[ManaAbilityActivation],
-        prefer_life: impl Into<super::phyrexian_payment::LifePayment>,
+        prefer_life: super::phyrexian_payment::LifePayment,
         selection: Option<&super::PaymentSelection>,
     ) -> MagicOutcome {
-        let prefer_life = prefer_life.into();
         let object = subject.object();
         let caster = super::cast_method::controller(self, object, meta.player);
+        // Casts during resolution can use a different transaction player.
+        if !super::spell_casting_prohibition::within_spell_limit(self, caster) {
+            return rejected(CommandRejection::CastTimingRestriction);
+        }
         let (transaction_meta, _) = super::delayed_free_cast::cast_meta(self, subject, meta);
         let suspend_stack = super::delayed_free_cast::cast_context(self, object, caster);
         let controlled_play_context = super::controlled_play::instruction_context(self, object);
@@ -639,7 +659,10 @@ impl MagicEngine {
             || super::resolution_evaluation::draw_cast::cast_context(self, object, caster)
                 .is_some();
         let retain_cast_face = self.retain_cast_context(object, resolving_cast);
-        let in_flight = if retain_cast_face {
+        // Only the payment cursor records the waterbend of a chosen form, and
+        // the helpers of that form need it until the payment is selected.
+        let helpers_need_cursor = super::payment::waterbend::casting_cost(self, subject).is_some();
+        let in_flight = if retain_cast_face || helpers_need_cursor {
             self.in_flight.clone()
         } else {
             self.in_flight.take()
@@ -697,6 +720,9 @@ impl MagicEngine {
         ) {
             self.in_flight = in_flight;
             return rejected(CommandRejection::CannotPay);
+        }
+        if helpers_need_cursor && !retain_cast_face {
+            self.in_flight = None;
         }
         let (mut locked_choices, additional_random_discards) = match self.plan_cast_object_costs(
             transaction_meta,
@@ -815,6 +841,19 @@ impl MagicEngine {
             .plan
             .random_discards
             .extend(additional_random_discards);
+        // The spell leaves the hand before a random cost selects from it
+        // (rule 601.2a).
+        if !prepared.plan.random_discards.is_empty() {
+            let plan = &mut prepared.plan;
+            if let Some(spell) = plan
+                .zone_change_batches
+                .iter()
+                .position(|batch| batch.iter().any(|request| request.object == object))
+            {
+                let batch = plan.zone_change_batches.remove(spell);
+                plan.before_zone_change_batches.push(batch);
+            }
+        }
         if let Some(outcome) =
             super::resolution_evaluation::draw_cast::finish_cast(self, transaction_meta, &prepared)
         {
@@ -845,7 +884,7 @@ impl MagicEngine {
         {
             return Err(CANNOT_PAY);
         }
-        let extra = self
+        let mut extra = self
             .additional_cost_plan(
                 caster,
                 subject,
@@ -857,6 +896,13 @@ impl MagicEngine {
         source_plan.mutations.extend(extra.mutations);
         if !self.append_cast_life_payment(caster, life, &mut source_plan.mutations) {
             return Err(CANNOT_PAY);
+        }
+        // The card of the spell takes the record, and the spell keeps it.
+        if let Some(host) =
+            super::exile_record::reading_card(&self.state, self.pack.catalog(), subject.object())
+        {
+            let costs = extra.zone_change_batches.iter_mut().flatten();
+            super::exile_record::mark(&self.state, costs, host);
         }
         source_plan
             .zone_change_batches
@@ -929,6 +975,8 @@ impl MagicEngine {
         let object = subject.object();
         if choices.collect_evidence.is_some() {
             crate::state::CastMethod::Alternative(super::collect_evidence_cast::CAST_TAG)
+        } else if choices.offered.is_some() {
+            crate::state::CastMethod::Alternative(super::offered_cost::CAST_TAG)
         } else if super::mutate::selected(self, object, choices) {
             crate::state::CastMethod::Alternative(super::mutate::MUTATE_CAST)
         } else if choices.blitzed == crate::state::BlitzCost::Paid {
@@ -947,12 +995,12 @@ impl MagicEngine {
             crate::state::CastMethod::Alternative(super::casting_form::provenance(self, subject))
         } else if choices.sneak.is_some() {
             crate::state::CastMethod::Alternative(super::sneak::SNEAK_CAST)
-        } else if choices.emerged.is_paid() {
+        } else if choices.emerged.is_paid() && !super::emerge::offering::is_offering(self, object) {
             crate::state::CastMethod::Alternative(super::emerge::EMERGE_CAST)
         } else if choices.web_slinging {
             crate::state::CastMethod::Alternative(super::web_slinging::RULE)
         } else if choices.surged.is_paid() {
-            crate::state::CastMethod::Alternative(super::surge::RULE)
+            crate::state::CastMethod::Alternative(super::surge::rule(self, object))
         } else if choices.evoked {
             crate::state::CastMethod::Alternative(super::evoke::EVOKE_CAST)
         } else {
@@ -1159,7 +1207,11 @@ impl MagicEngine {
             &source,
             TargetOfferBindings {
                 observation: stack_ability.map_or_else(Default::default, |stack| {
-                    super::query::TargetObservation::for_ability(ability, &stack.captured)
+                    super::query::TargetObservation::for_ability(
+                        ability,
+                        &stack.captured,
+                        self.active_flow().combat.as_ref(),
+                    )
                 }),
                 variables,
                 modes,
@@ -1172,6 +1224,17 @@ impl MagicEngine {
             |choices| super::splice::target_groups(self, subject, choices, groups.clone()),
         );
         cast_target_restrictions::filter(self, subject, &mut groups);
+        // An ability on the stack cannot target itself (rule 115.5).
+        if matches!(
+            subject,
+            super::in_flight::InFlightSubject::ResolutionAbility(_)
+        ) {
+            for group in &mut groups {
+                group
+                    .legal_targets
+                    .retain(|candidate| *candidate != Target::Object(object));
+            }
+        }
         let counter_distribution = choices
             .filter(|_| {
                 ability
@@ -1266,23 +1329,48 @@ impl MagicEngine {
         else {
             return true;
         };
-        let completing = choice
+        let completing = self.completing_modes(subject, retained).len();
+        // A raised minimum holds for the player who announces (rule 603.3c).
+        let minimum = self
+            .controller(subject.object())
+            .filter(|_| choice.maximum_condition.is_some())
+            .map_or(u32::from(choice.minimum), |player| {
+                self.casting_mode_bounds(choice, subject, player).0
+            });
+        if choice.allow_repetition {
+            minimum == 0 || completing > 0
+        } else {
+            u32::try_from(completing).is_ok_and(|completing| completing >= minimum)
+        }
+    }
+
+    /// The offered modes whose targets can all be chosen, in printed order.
+    pub(super) fn completing_modes(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        retained: &StackChoices,
+    ) -> Vec<crate::state::ModeId> {
+        let Some(ability) = self.ability_for_subject(subject) else {
+            return Vec::new();
+        };
+        let Some(choice) = ability.mode_choice.as_ref() else {
+            return Vec::new();
+        };
+        let offered = self.offered_modes(subject, ability);
+        choice
             .modes
             .iter()
+            .map(|mode| crate::state::ModeId(mode.ordinal))
+            .filter(|mode| offered.contains(mode))
             .filter(|mode| {
                 let mut choices = retained.clone();
                 choices.modes.clear();
-                choices.modes.push(crate::state::ModeId(mode.ordinal));
+                choices.modes.push(*mode);
                 target_groups_have_completion(
                     &self.legal_target_groups_for_subject_with_choices(subject, &choices),
                 )
             })
-            .count();
-        if choice.allow_repetition {
-            completing > 0
-        } else {
-            completing >= usize::from(choice.minimum)
-        }
+            .collect()
     }
 
     pub(super) fn ability_for_subject(
@@ -1319,6 +1407,7 @@ impl MagicEngine {
             | super::in_flight::InFlightSubject::CombatDamageAssignment
             | super::in_flight::InFlightSubject::CombatDeclaration
             | super::in_flight::InFlightSubject::TriggerPlacement(_)
+            | super::in_flight::InFlightSubject::ReturnEntry(_)
             | super::in_flight::InFlightSubject::TurnBoundary
             | super::in_flight::InFlightSubject::OpeningHand => None,
         }
@@ -1377,6 +1466,19 @@ impl MagicEngine {
             || super::exile_play_permission::allows(self, player, object)
     }
 
+    fn can_cast_face_from_hand_or_exile(
+        &self,
+        object: ObjectId,
+        player: PlayerId,
+        back: bool,
+    ) -> bool {
+        self.object_in_player_region(object, ZoneKind::Hand, player)
+            || super::blitz::graveyard_allowed(self, object, player)
+            || super::mayhem::can_play(self, object, player)
+            || super::warp::graveyard_allowed(self, object, player)
+            || super::exile_play_permission::allows_face(self, player, object, back)
+    }
+
     pub(super) fn creatures(&self) -> Vec<ObjectId> {
         self.objects_in(self.location(ZoneKind::Battlefield, None))
             .iter()
@@ -1392,9 +1494,8 @@ impl MagicEngine {
         })
     }
 
-    pub(super) fn stack_objects(&self) -> Vec<ObjectId> {
+    pub(super) fn stack_objects(&self) -> &[ObjectId] {
         self.objects_in(self.location(ZoneKind::Stack, None))
-            .to_vec()
     }
 
     pub(super) fn active_player(&self) -> Option<PlayerId> {

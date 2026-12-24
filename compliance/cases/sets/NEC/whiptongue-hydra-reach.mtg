@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEC.whiptongue-hydra-reach";
+case = "Whiptongue Hydra with reach can block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Whiptongue Hydra"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "53d5d961-d6a3-49b1-b335-2c2b49972008" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$d] at B hold;
+  A pass priority; B pass priority;
+  B block [$card -> $d];
+}

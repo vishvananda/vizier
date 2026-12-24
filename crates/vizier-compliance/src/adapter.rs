@@ -1,7 +1,9 @@
 use std::collections::BTreeSet;
 use std::io::{BufRead, Write};
+use std::path::Path;
 
 use serde::Serialize;
+use vizier_content_magic::content_parts::supported_playtest_pack;
 use vizier_magic::CardPack;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
@@ -29,9 +31,6 @@ pub struct AdapterCapabilities {
 }
 
 const PAIRED_ENVELOPE_BYTES: usize = b"player-view\n".len();
-/// The published pack used by the default adapter entry points.
-pub const SUPPORTED_ORACLE_PACK: &[u8] =
-    include_bytes!("../../../fixtures/cardpacks/supported-playtest.vzc");
 
 #[cfg(test)]
 struct PackCache {
@@ -85,15 +84,15 @@ pub fn execute_source(source: &[u8], name: &str) -> AdapterResult {
 /// Select a recipient boundary explicitly; there is no native fallback.
 #[must_use]
 pub fn execute_source_with_path(source: &[u8], name: &str, path: ExecutionPath) -> AdapterResult {
-    execute_source_in_oracle_pack(source, name, path, SUPPORTED_ORACLE_PACK)
+    execute_source_in_oracle_pack(source, name, path, &supported_playtest_pack())
 }
 
 /// Check the published compiler pin and native admission before running cases.
 ///
 /// # Errors
 /// Returns a typed error for a mismatched or invalid pack.
-pub fn check_published_oracle_pack(artifact: &[u8]) -> Result<(), ComplianceError> {
-    OraclePackCompiler::new(artifact).map(drop)
+pub fn check_published_oracle_pack(pack: &Path) -> Result<(), ComplianceError> {
+    OraclePackCompiler::new(pack).map(drop)
 }
 
 /// Execute an existing case against a published-format pack. Oracle text in
@@ -103,13 +102,13 @@ pub fn execute_source_in_oracle_pack(
     source: &[u8],
     name: &str,
     path: ExecutionPath,
-    artifact: &[u8],
+    pack: &Path,
 ) -> AdapterResult {
     adapter_result((|| {
         let source = bounded_source(source)?;
         let parsed = parse_input(source, name)?;
         let names = candidate_names(&parsed);
-        let pack = OraclePackCompiler::new(artifact)?.compile(
+        let pack = OraclePackCompiler::new(pack)?.compile(
             &parsed.definitions,
             &parsed.overlay_hash,
             &names,
@@ -282,7 +281,7 @@ pub(crate) fn candidate_names(input: &proto::ComplianceInput) -> Vec<String> {
 ///
 /// Returns a typed parse, content, or elaboration error.
 pub fn expand_source(source: &[u8], name: &str) -> Result<Vec<u8>, ComplianceError> {
-    expand_source_in_oracle_pack(source, name, SUPPORTED_ORACLE_PACK)
+    expand_source_in_oracle_pack(source, name, &supported_playtest_pack())
 }
 
 /// Expands a fixture using the same published catalog and overlays as execution.
@@ -292,11 +291,11 @@ pub fn expand_source(source: &[u8], name: &str) -> Result<Vec<u8>, ComplianceErr
 pub fn expand_source_in_oracle_pack(
     source: &[u8],
     name: &str,
-    artifact: &[u8],
+    pack: &Path,
 ) -> Result<Vec<u8>, ComplianceError> {
     let source = bounded_source(source)?;
     let parsed = parse_input(source, name)?;
-    let pack = OraclePackCompiler::new(artifact)?.compile(
+    let pack = OraclePackCompiler::new(pack)?.compile(
         &parsed.definitions,
         &parsed.overlay_hash,
         &candidate_names(&parsed),
@@ -311,18 +310,15 @@ pub fn expand_source_in_oracle_pack(
 ///
 /// Returns an invalid-input error when the card name is unknown.
 pub fn ability_list(name: &str) -> Result<Vec<u8>, ComplianceError> {
-    ability_list_in_oracle_pack(name, SUPPORTED_ORACLE_PACK)
+    ability_list_in_oracle_pack(name, &supported_playtest_pack())
 }
 
 /// Lists stable ability references in the published catalog or a named overlay.
 ///
 /// # Errors
 /// Returns an error if the pack or candidate cannot be admitted.
-pub fn ability_list_in_oracle_pack(
-    name: &str,
-    artifact: &[u8],
-) -> Result<Vec<u8>, ComplianceError> {
-    let pack = OraclePackCompiler::new(artifact)?.compile(&[], &[], &[name.to_owned()])?;
+pub fn ability_list_in_oracle_pack(name: &str, pack: &Path) -> Result<Vec<u8>, ComplianceError> {
+    let pack = OraclePackCompiler::new(pack)?.compile(&[], &[], &[name.to_owned()])?;
     list_abilities(name, &pack)
 }
 
@@ -384,7 +380,7 @@ pub fn run_batch_with_path<R: BufRead, W: Write>(
     writer: &mut W,
     path: ExecutionPath,
 ) -> Result<(), ComplianceError> {
-    run_batch_in_oracle_pack(reader, writer, path, false, SUPPORTED_ORACLE_PACK)
+    run_batch_in_oracle_pack(reader, writer, path, false, &supported_playtest_pack())
 }
 
 /// Execute explicitly selected boundaries in one worker, sharing only immutable
@@ -401,7 +397,7 @@ pub fn run_batch_paired<R: BufRead, W: Write>(
         writer,
         ExecutionPath::Native,
         true,
-        SUPPORTED_ORACLE_PACK,
+        &supported_playtest_pack(),
     )
 }
 
@@ -414,14 +410,14 @@ pub fn run_batch_in_oracle_pack<R: BufRead, W: Write>(
     writer: &mut W,
     path: ExecutionPath,
     paired: bool,
-    artifact: &[u8],
+    pack: &Path,
 ) -> Result<(), ComplianceError> {
     if paired && path != ExecutionPath::Native {
         return Err(ComplianceError::invalid(
             "paired boundaries require a native batch command",
         ));
     }
-    let mut packs = OraclePackCompiler::new(artifact)?;
+    let mut packs = OraclePackCompiler::new(pack)?;
     let execute = |source: &[u8], path| {
         let source = bounded_source(source)?;
         let parsed = parse_input(source, "<batch>")?;

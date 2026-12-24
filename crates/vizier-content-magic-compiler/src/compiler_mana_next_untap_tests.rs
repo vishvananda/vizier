@@ -23,17 +23,7 @@ pub(crate) fn choices_lower_through_existing_owners_and_round_trip() {
             assert_eq!(compiled.coverage.status, CoverageStatus::Parsed);
             let ability = &compiled.abilities[1];
             assert!(ability.spec.activation.as_ref().unwrap().mana_ability);
-            assert!(matches!(
-                ability.spec.effects.as_slice(),
-                [
-                    EffectSpec::Primitive(EffectPrimitive::ProduceResources { .. }),
-                    EffectSpec::ReplacementEffect(
-                        ReplacementEffectSpec::UntapDuringControllersUntapStep {
-                            recipient: EffectRecipient::Source
-                        }
-                    )
-                ]
-            ));
+            assert!(crate::catalog_builder::display::is_node_lowered(ability));
             assert!(ability.program.operations.iter().any(|op| matches!(
                 op,
                 Operation::ApplyAction {

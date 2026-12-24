@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.INV.andradite-leech-generic";
+case = "The added cost of a black spell cannot be paid with colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Andradite Leech"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "09bfc3b1-cc40-4cb9-87e4-86b0018caa75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $skel;
+}

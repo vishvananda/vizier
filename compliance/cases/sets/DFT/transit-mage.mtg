@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.transit-mage";
+case = "Transit Mage puts an artifact card with mana value 4 into hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Transit Mage"];
+covers = ["603.6a", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $four;
+    card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three;
+    card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $nonart;
+  }
+  card oracle "991efbf1-299d-4892-aeab-8ff9827f7168" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $four;
+}

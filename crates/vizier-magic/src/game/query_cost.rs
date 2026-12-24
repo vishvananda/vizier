@@ -14,10 +14,7 @@ pub(in crate::game) fn cost_object_matches(
 ) -> bool {
     let engine = engine.rules_query();
     let target = crate::state::TargetRef::Object(object);
-    let predicate = match predicate {
-        TargetPredicate::SameController(individual) => individual.as_ref(),
-        predicate => predicate,
-    };
+    let predicate = predicate.individual();
     engine.reference_object(source).is_some()
         && target_is_present(engine, &target)
         && context_predicate_matches(

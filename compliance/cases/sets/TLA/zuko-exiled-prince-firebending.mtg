@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLA.zuko-exiled-prince-firebending";
+case = "Attacking with Zuko adds three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Zuko, Exiled Prince"];
+covers = ["702.189a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3231ce2e-d4f8-44fc-872d-aeafa59aed4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

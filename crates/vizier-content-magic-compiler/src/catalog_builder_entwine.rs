@@ -7,7 +7,7 @@ pub(super) fn add(
     spec: Option<&EntwineCostSpec>,
 ) -> Result<Option<EntwineDefinition>, CatalogError> {
     spec.map(|spec| {
-        let id: CostExprId = super::dense_id(catalog.cost_count())?;
+        let id: CostExprId = catalog.next_cost_id()?;
         catalog.push_cost(spec.mana_cost.clone());
         Ok(EntwineDefinition {
             mana_cost: id,

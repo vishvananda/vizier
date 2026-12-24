@@ -1,0 +1,447 @@
+//! A reflexive trigger, "When you do, ..." (rules 603.12 and 603.12a).
+//!
+//! The instruction is ordinary. Reaching it, or the receipt of the result it
+//! names (`receipt.rs`), is the event. The ability is a linked child of the
+//! resolving ability with its own scope, so its modes and targets are chosen
+//! when it is put on the stack (603.3c and 603.3d). It reads a number of the
+//! first ability (`receipt_value.rs`) and the object of its event only as a
+//! capture (608.2h). The engine queues the child as it is created instead of
+//! arming it.
+//!
+//! A payment is different: the engine resolves a payment together with what
+//! tests it. A reflexive trigger that names a payment is that test.
+//!
+//! Work: one creation and one receipt for each instruction.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    ActionKind, Capability, CaptureKind, CaptureSpec, DurationKind, Operation, Register, ValueType,
+};
+
+use super::bindings::{Resolution, Scope};
+use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
+use super::event_subject::{self, ObservedPermanent};
+use super::frame::{NodeAbility, NodeTriggered, payment_reflexive};
+use super::receipt_value::{self, Lifted, Lifting};
+use super::{flow, group, object_refs, objects, receipt};
+
+/// The payment that `instruction` makes, when `next` is the reflexive trigger
+/// that names it.
+fn names_payment<'a>(
+    instruction: &'a ir::Instruction,
+    next: &'a ir::Instruction,
+) -> Option<(ir::ResultId, &'a ir::Operation)> {
+    let ir::Instruction::Effect {
+        result: paid,
+        operation: ir::Operation::PayCost { .. },
+    } = instruction
+    else {
+        return None;
+    };
+    let ir::Instruction::Effect {
+        operation:
+            reflexive @ ir::Operation::ReflexiveTrigger {
+                performed: Some(performed),
+                ..
+            },
+        ..
+    } = next
+    else {
+        return None;
+    };
+    (paid.0 != u32::MAX && performed.0 == paid.0).then_some((ir::ResultId(paid.0), reflexive))
+}
+
+// To be replaced by the general choice rule: a "may" as a yes/no step and its body.
+/// "[Pay]. When you do, ..." as the payment and its test: the reflexive
+/// trigger is reached only if the payment was made (CR 118.12).
+pub(super) fn payment_test(
+    instructions: &[ir::Instruction],
+    index: usize,
+) -> Option<Vec<ir::Instruction>> {
+    let (paid, reflexive) = names_payment(instructions.get(index)?, instructions.get(index + 1)?)?;
+    let ir::Operation::ReflexiveTrigger {
+        performed: _,
+        condition,
+        announcement,
+        body,
+    } = reflexive
+    else {
+        return None;
+    };
+    let mut rewritten = instructions.to_vec();
+    rewritten[index + 1] = ir::Instruction::If {
+        condition: ir::Condition::PaymentChosen(paid),
+        then: ir::Program {
+            instructions: vec![ir::Instruction::Effect {
+                result: ir::ResultId(u32::MAX),
+                operation: ir::Operation::ReflexiveTrigger {
+                    performed: None,
+                    condition: condition.clone(),
+                    announcement: announcement.clone(),
+                    body: body.clone(),
+                },
+            }],
+        },
+        otherwise: ir::Program {
+            instructions: Vec::new(),
+        },
+    };
+    Some(rewritten)
+}
+
+// To be replaced by the general choice rule: a "may" as a yes/no step and its body.
+/// "You may [pay]. When you do, ..." offers the payment itself: the option
+/// around the two instructions is the option to pay.
+pub(super) fn offered_payment(body: &ir::Program) -> Option<Vec<ir::Instruction>> {
+    let [first, next] = body.instructions.as_slice() else {
+        return None;
+    };
+    names_payment(first, next)?;
+    let ir::Instruction::Effect {
+        result,
+        operation:
+            ir::Operation::PayCost {
+                player: player @ ir::PlayerRef::AbilityController,
+                cost,
+                optional: false,
+            },
+    } = first
+    else {
+        return None;
+    };
+    Some(vec![
+        ir::Instruction::Effect {
+            result: ir::ResultId(result.0),
+            operation: ir::Operation::PayCost {
+                player: player.clone(),
+                cost: cost.clone(),
+                optional: true,
+            },
+        },
+        next.clone(),
+    ])
+}
+
+/// "You may remove two counters. When you do, ..." and "you may blight".
+/// Nothing reports whether such an instruction was done, and the engine does it in part when it cannot do all of it,
+/// so it is offered as the cost that it is, which is paid in full or not at
+/// all (rules 118.3, 118.12 and 608.2d).
+pub(super) fn offered_action(body: &ir::Program) -> Option<Vec<ir::Instruction>> {
+    let [first, next] = body.instructions.as_slice() else {
+        return None;
+    };
+    let ir::Instruction::Effect { result, operation } = first else {
+        return None;
+    };
+    let ir::Instruction::Effect {
+        operation:
+            ir::Operation::ReflexiveTrigger {
+                performed: Some(performed),
+                ..
+            },
+        ..
+    } = next
+    else {
+        return None;
+    };
+    if result.0 == u32::MAX || performed.0 != result.0 {
+        return None;
+    }
+    let part = if let ir::Operation::RemoveCounters { removals } = operation
+        && !removals.is_empty()
+        && removals.iter().all(fixed_of_your_own)
+    {
+        ir::CostPart::RemoveCounters {
+            removals: removals.clone(),
+        }
+    } else if let ir::Operation::Keyword {
+        actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        action: ir::KeywordAction::Blight { amount },
+    } = operation
+        && matches!(amount, ir::Expr::Constant(1..))
+    {
+        ir::CostPart::Keyword {
+            action: ir::CostKeyword::Blight,
+            amount: Some(amount.clone()),
+        }
+    } else {
+        return None;
+    };
+    Some(vec![
+        ir::Instruction::Effect {
+            result: ir::ResultId(result.0),
+            operation: ir::Operation::PayCost {
+                player: ir::PlayerRef::AbilityController,
+                cost: ir::Cost { parts: vec![part] },
+                optional: true,
+            },
+        },
+        next.clone(),
+    ])
+}
+
+/// A removal of a fixed number that the controller does.
+fn fixed_of_your_own(removal: &ir::CounterRemoval) -> bool {
+    matches!(removal.player, ir::PlayerRef::AbilityController)
+        && removal.selection.is_none()
+        && matches!(
+            removal.amount,
+            ir::CounterAmount::Count(ir::Count::Exactly(ir::Expr::Constant(1..)))
+        )
+}
+
+/// Lower one reflexive trigger.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    if scope.evidence_receipt.is_some() {
+        return payment_reflexive::consume_evidence(lowering, scope, operation);
+    }
+    let ir::Operation::ReflexiveTrigger {
+        performed,
+        condition,
+        announcement,
+        body,
+    } = operation
+    else {
+        return Err(refuse(lowering, operation, "reflexive trigger"));
+    };
+    // A condition that reads the receipt says which objects count. It is
+    // tested as the trigger is created. Each other condition is an intervening
+    // "if": tested as the trigger is created and again as it resolves
+    // (rule 603.4).
+    let named = performed.as_ref().map(|result| result.0);
+    let (test, intervening) = match condition.as_ref().map(|condition| {
+        let read = receipt::tested(condition);
+        (condition, read)
+    }) {
+        None => (named.map(|result| (result, None)), None),
+        Some((_, Some((read, filter)))) => {
+            if named.is_some_and(|named| named != read) {
+                return Err(refuse(
+                    lowering,
+                    operation,
+                    "reflexive intervening condition",
+                ));
+            }
+            (Some((read, filter)), None)
+        }
+        Some((condition, None)) => (named.map(|result| (result, None)), Some(condition)),
+    };
+    check_creator(lowering, scope, operation)?;
+    // The reflexive ability can read numbers of what the instruction moved.
+    let outer = lowering.lifting.take();
+    let paid = scope
+        .paid_amounts
+        .iter()
+        .map(|(&result, &amount)| (result, amount))
+        .gather::<Vec<_>>();
+    lowering.lifting = Some(Lifting::new(
+        test.map(|(result, _)| result),
+        scope.offered_x,
+        paid,
+    ));
+    let inherits = event_subject::inheritable(scope);
+    let lowered = payment_reflexive::child(lowering, announcement, body, inherits);
+    let lifted = std::mem::replace(&mut lowering.lifting, outer);
+    let (mut trigger, child) = lowered?;
+    // The clause of the ability, which the engine reads again at resolution.
+    // A clause that the trigger itself holds would need an observer.
+    let clause = intervening
+        .map(|condition| {
+            super::trigger::intervening(lowering, condition, Some(&mut trigger))?
+                .ok_or_else(|| refuse(lowering, operation, "reflexive intervening condition"))
+        })
+        .transpose()?;
+    if child.payment.is_some() || child.scheduled.is_some() {
+        return Err(refuse(lowering, operation, "staged reflexive trigger"));
+    }
+    if child.cast_spell.is_some() {
+        return Err(refuse(lowering, operation, "cast in a reflexive trigger"));
+    }
+    // Both would give their granted abilities the ordinals of one line.
+    if !child.continuous_grants.is_empty() && !scope.continuous_grants.is_empty() {
+        return Err(refuse(lowering, operation, "grants of both abilities"));
+    }
+    let (mut numbers, counts) = lifted
+        .map(|lifting| (lifting.numbers, lifting.counts))
+        .unwrap_or_default();
+    for number in &mut numbers {
+        if let Lifted::Count(place) = *number {
+            let count = counts
+                .get(place)
+                .ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
+            *number = Lifted::Paid(super::values::lower_int(lowering, scope, count)?);
+        }
+    }
+    // Each read has its own parameter and capture. Another number parameter,
+    // or one from a discarded attempt, would take the wrong value.
+    let parameters = child
+        .program
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.value_type == ValueType::Int)
+        .count();
+    if !numbers.is_empty()
+        && (parameters != numbers.len()
+            || numbers.len() > usize::from(vizier_rules::REFLEXIVE_VALUE_CAPTURES))
+    {
+        return Err(refuse(lowering, operation, "value of the first ability"));
+    }
+    let reads = numbers
+        .iter()
+        .any(|number| matches!(number, Lifted::Object(_)));
+    // The creator captures the X that the child read.
+    let x = if numbers.iter().any(|number| matches!(number, Lifted::X)) {
+        let Some(x) = scope.announced_x() else {
+            return Err(refuse(lowering, operation, "value of the first ability"));
+        };
+        Some(x)
+    } else {
+        None
+    };
+    let performed = match test {
+        Some((result, filter)) => {
+            let Some(performed) = receipt::performed(lowering, scope, result, filter, reads) else {
+                return Err(refuse(lowering, operation, "reflexive performed result"));
+            };
+            Some(performed?)
+        }
+        None => None,
+    };
+    let (happened, object) = performed.map_or((None, None), |performed| {
+        (performed.happened, performed.object)
+    });
+    if reads && object.is_none() {
+        return Err(refuse(lowering, operation, "value of the first ability"));
+    }
+    // The creator captures the object of its event that the child read.
+    let event = if child.observed_permanent == Some(ObservedPermanent::Inherited) {
+        let subject = object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?;
+        Some(object_refs::object_of(scope, subject))
+    } else {
+        None
+    };
+    scope.keyword_actions.extend(child.keyword_actions.clone());
+    scope.scheduled = Some(Box::new(group::part(
+        NodeAbility::Triggered(Box::new(NodeTriggered {
+            condition: clause,
+            trigger,
+            body: child,
+            zones: None,
+        })),
+        group::PartRole::CreatedWatch(vizier_content_magic::REFLEXIVE_LINK_ROLE),
+    )));
+    if let Some(happened) = happened {
+        scope.emitter.open_block();
+        guarded(lowering, scope, intervening, (object, x, event), &numbers)?;
+        let operations = scope.emitter.close_block();
+        scope
+            .emitter
+            .push(flow::conditional(happened, false, operations, Vec::new()));
+        return Ok(());
+    }
+    guarded(lowering, scope, intervening, (object, x, event), &numbers)
+}
+
+/// What the first ability acted on, its X and the object of its event.
+type Captured = (Option<Register>, Option<Register>, Option<Register>);
+
+/// Create the trigger, only while its intervening "if" is true.
+fn guarded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    intervening: Option<&ir::Condition>,
+    captured: Captured,
+    numbers: &[Lifted],
+) -> Lowered<()> {
+    let Some(condition) = intervening else {
+        create(scope, captured, numbers);
+        return Ok(());
+    };
+    let holds = flow::lower_condition(lowering, scope, condition)?;
+    scope.emitter.open_block();
+    create(scope, captured, numbers);
+    let operations = scope.emitter.close_block();
+    scope
+        .emitter
+        .push(flow::conditional(holds, false, operations, Vec::new()));
+    Ok(())
+}
+
+/// The ability has one controller and one set of values when it creates the
+/// trigger, and the program creates it once.
+fn check_creator(lowering: &mut Lowering, scope: &Scope, operation: &ir::Operation) -> Lowered<()> {
+    // A mode hands its child to the whole modal ability.
+    let mode = scope.spell_mode || scope.triggered_mode;
+    let resolves = matches!(
+        scope.resolution,
+        Resolution::Spell | Resolution::Activated | Resolution::Triggered
+    );
+    let slot = if !resolves && !mode {
+        "reflexive trigger of this resolution"
+    } else if lowering.origin == AbilityOrigin::Granted {
+        "granted reflexive trigger"
+    } else if scope.mana_productions != 0 {
+        "reflexive trigger in a mana ability"
+    } else if scope.scheduled.is_some() {
+        "second created ability"
+    } else if scope.loop_player.is_some() || scope.acting_player.is_some() {
+        "reflexive trigger for each player"
+    } else if scope.bindings.announces() && scope.bindings.single_target().is_none() {
+        // One illegal target among several stops a delayed creation.
+        "reflexive trigger beside several targets"
+    } else {
+        return Ok(());
+    };
+    Err(refuse(lowering, operation, slot))
+}
+
+/// The registration the engine turns into a queued trigger. Its duration is
+/// never read. `object` and `x` hold the `numbers` that the child reads, and
+/// `event` is the object of the creator's event.
+fn create(scope: &mut Scope, (object, x, event): Captured, numbers: &[Lifted]) {
+    receipt_value::capture(scope, object, x, numbers);
+    if let Some(event) = event {
+        let tag = vizier_rules::REFLEXIVE_OBJECT_CAPTURE;
+        scope.emitter.capture(CaptureSpec {
+            tag,
+            kind: CaptureKind::LastKnownReference,
+            value_type: ValueType::Object,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: tag,
+            value: event,
+        });
+    }
+    let controller = scope.controller();
+    let subject = objects::as_target(scope, controller);
+    let ability = scope.ability();
+    let length = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: length,
+        value: DurationKind::UntilEndOfTurn,
+    });
+    scope.emitter.require(Capability::CoreAction(
+        ActionKind::CreateDelayedTriggeredAbility,
+    ));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: ActionKind::CreateDelayedTriggeredAbility,
+        inputs: vec![ability, subject, length],
+        continuation_slot: None,
+        item_bound: 1,
+    });
+}
+
+fn refuse(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+    gap: &'static str,
+) -> super::context::Refused {
+    lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
+}

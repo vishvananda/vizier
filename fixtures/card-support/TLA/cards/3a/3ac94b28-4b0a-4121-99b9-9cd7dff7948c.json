@@ -5,8 +5,16 @@
   "collector_numbers": [
     "152"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.rough-rhino-cavalry",
+    "set.TLA.rough-rhino-cavalry-exhaust",
+    "set.TLA.rough-rhino-cavalry-firebending",
+    "set.TLA.rough-rhino-cavalry-twice"
+  ]
 }

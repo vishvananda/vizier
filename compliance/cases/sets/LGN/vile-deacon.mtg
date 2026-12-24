@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LGN.vile-deacon";
+case = "Vile Deacon counts every Cleric on the battlefield when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Vile Deacon"];
+covers = ["508.1m", "608.2h", "613.4c" ];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "123147b4-57d0-44cd-bdd5-a449ac86c1cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

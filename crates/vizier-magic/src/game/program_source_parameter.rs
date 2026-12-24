@@ -13,6 +13,10 @@ pub(super) fn source_parameter(program: &vizier_rules::Program) -> Option<vizier
             vizier_rules::Operation::ApplyAction {
                 kind:
                     ActionKind::MeldObjects
+                    // Embalm and eternalize copy their source, also where
+                    // the cost chose other objects (CR 702.128a, 702.129a).
+                    | ActionKind::Embalm
+                    | ActionKind::InstantiateCopy
                     | ActionKind::MoveAttachedObject
                     | ActionKind::RelocateAttachedObjectWithTapState,
                 inputs,

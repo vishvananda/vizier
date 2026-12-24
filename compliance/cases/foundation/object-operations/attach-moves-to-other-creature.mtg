@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_operations.attach_moves_to_other_creature";
+case = "Brass Squire moves an Equipment from one creature to another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations"];
+covers = ["701.3a", "701.3c", "613.7e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5a10c3a5-6724-4e5a-ae4f-b27dde12735a" as $squire { owner = A; controller = A; zone = battlefield; }
+  card oracle "cde26d69-f3e7-4dd0-a53b-cd0ec812d717" as $scimitar { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card oracle "9b22cc97-003f-4227-acdc-7a0857674b67" as $theft { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $theft choosing { target_group 1 = [$scimitar]; target_group 2 = [$first]; };
+  A activate $squire ability printed 1 choosing { target_group 1 = [$scimitar]; target_group 2 = [$second]; };
+}

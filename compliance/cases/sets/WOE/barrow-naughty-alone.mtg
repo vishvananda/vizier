@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.barrow-naughty-alone";
+case = "Without another Faerie of its controller the pumped Barrow Naughty has no lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Barrow Naughty"];
+covers = ["702.15b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "95664c29-9801-4dfc-9dbd-465abf6bb4ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

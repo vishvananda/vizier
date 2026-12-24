@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ARB.jund-sojourners";
+case = "Cycling one Sojourners and the death of another each deal one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Jund Sojourners"];
+covers = ["702.29a", "702.29c", "603.6c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "84a3ebc2-5c38-40ef-b5f4-62a92cbca493" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84a3ebc2-5c38-40ef-b5f4-62a92cbca493" as $cyc { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+  A choose for $cyc choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $cyc choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

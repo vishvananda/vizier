@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.twinflame-tyrant";
+case = "Twinflame Tyrant doubles only damage of sources of A to B and to permanents of B, and it flies over Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Twinflame Tyrant"];
+covers = ["702.9b", "614.1a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "321b5cc6-8df6-4292-97a0-a6a3a22f3b55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sa { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sb { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+  A cast $sa targeting B;
+  A pass priority;
+  B cast $sb targeting A;
+}

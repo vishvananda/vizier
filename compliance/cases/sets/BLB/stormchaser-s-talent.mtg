@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.BLB.stormchaser-s-talent";
+case = "The Talent makes an Otter, returns an instant or a sorcery at level two and makes an Otter for each of both at level three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Stormchaser's Talent"];
+covers = ["716.2a", "702.108a", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 11, red: 2 };
+  mana B = {};
+  card oracle "00c1788d-c52f-4839-9cd8-11fb86c418b6" as $card { owner = A; zone = hand; }
+  card oracle "00c1788d-c52f-4839-9cd8-11fb86c418b6" as $copy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A activate $copy ability printed 2;
+  A choose for $copy choice 0 = $spear;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 4;
+  A cast $shock targeting B;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $spear targeting B;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

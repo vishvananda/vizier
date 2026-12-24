@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SHM.somnomancer";
+case = "One Somnomancer taps its target and a second one declines to tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Somnomancer"];
+covers = ["603.6a", "603.3d", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "c819ebc8-feb5-48fa-81d2-a4f5aaa4fdbb" as $card { owner = A; zone = hand; }
+  card oracle "c819ebc8-feb5-48fa-81d2-a4f5aaa4fdbb" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapme { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $tapme;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $spare;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = false;
+}

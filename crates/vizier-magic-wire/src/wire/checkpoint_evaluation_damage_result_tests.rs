@@ -148,6 +148,7 @@ fn assert_linked_results(mode: vizier_magic::ExecutionMode) {
             target: vizier_magic::state::TargetRef::Player(PlayerId(1)),
             amount: 1,
             bound: 22,
+            excess: 0,
         }]
     );
     let decision = engine.pending_discard_placement_decision().unwrap();

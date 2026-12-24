@@ -47,3 +47,21 @@ pub(super) fn apply(
     };
     Ok(())
 }
+
+/// The fixture name of the face that a card shows, the inverse of `apply`.
+/// A token or an opaque card has no fixture face of its own.
+pub(crate) fn shown(
+    card: &vizier_magic::state::CardLikeRepresentation,
+    pack: &CardPack,
+) -> Option<&'static str> {
+    let definition = pack.catalog().card(card.card_definition()?)?;
+    match definition
+        .faces
+        .iter()
+        .position(|face| *face == card.face.face)?
+    {
+        0 => Some("front"),
+        1 => Some("back"),
+        _ => None,
+    }
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.reanimate";
+case = "Reanimate takes a creature card from either graveyard under its controller, who loses life equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Reanimate"];
+covers = ["202.3", "119.3", "608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $first { owner = A; zone = hand; }
+  card oracle "a044474a-cd72-4e9d-bd8d-a08f2de9cdc0" as $second { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first targeting $wurm;
+  A cast $second targeting $bear;
+}

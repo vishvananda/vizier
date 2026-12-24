@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.cabal-paladin";
+case = "An artifact, a legendary creature and a Saga spell each deal two damage to the opponent, a plain creature spell deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Cabal Paladin"];
+covers = ["603.2", "700.6", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1104a746-169c-450a-80ad-bea0493c0576" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $legend { owner = A; zone = hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $artifact;
+  A cast $legend;
+  A cast $saga;
+  A cast $plain;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.magmatic-sprinter-pay";
+case = "Magmatic Sprinter stays when two oil counters are removed and returns when it has only one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Magmatic Sprinter"];
+covers = ["118.12", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "85d025d9-158d-4bf1-b3b2-361f3fe59663" as $rich { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card oracle "85d025d9-158d-4bf1-b3b2-361f3fe59663" as $poor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $rich choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $rich choice 0 = true;
+  A pass priority; B pass priority;
+}

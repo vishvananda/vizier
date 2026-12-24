@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casts.grant_exiles_the_spell";
+case = "The instant cast with the permission of Vohar is exiled as it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "casts", "persistence:casts-grant-exiles-the-spell"];
+covers = ["601.3", "611.2a", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, red: 1 };
+  card oracle "4380df08-7be4-48ca-9783-d644fd2ea27d" as $vohar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $vohar ability printed 2 targeting $shock;
+  checkpoint;
+  A cast $shock targeting B;
+}

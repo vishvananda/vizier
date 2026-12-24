@@ -13,14 +13,14 @@ const MANA_ADD_MARKER_CAPTURE: u16 = 4;
 const MANA_REPLACE_MARKER_CAPTURE: u16 = 5;
 
 #[derive(Clone, Copy)]
-struct ParityBranch<'a> {
-    pump: &'a EffectSpec,
-    land_type: BasicLandType,
-    output: ManaColor,
-    amount: Option<u32>,
+pub(crate) struct ParityBranch<T> {
+    pub(crate) pump: T,
+    pub(crate) land_type: BasicLandType,
+    pub(crate) output: ManaColor,
+    pub(crate) amount: Option<u32>,
 }
 
-fn parity_branch_spec(effects: &[EffectSpec]) -> Option<ParityBranch<'_>> {
+fn parity_branch_spec(effects: &[EffectSpec]) -> Option<ParityBranch<&EffectSpec>> {
     let [first, second] = effects else {
         return None;
     };
@@ -77,7 +77,11 @@ pub(crate) fn permanent_count_parity_contributions(
 ) -> Option<Vec<Program>> {
     let odd = parity_branch_spec(odd)?;
     let even = parity_branch_spec(even)?;
-    Some(vec![
+    Some(contributions(&odd, &even))
+}
+
+pub(crate) fn contributions<T>(odd: &ParityBranch<T>, even: &ParityBranch<T>) -> Vec<Program> {
+    vec![
         super::captured_power_toughness_contribution(),
         mana_production_contribution(
             contribution_kind(odd.amount),
@@ -93,7 +97,7 @@ pub(crate) fn permanent_count_parity_contributions(
             even.output,
             even.amount,
         ),
-    ])
+    ]
 }
 
 const fn contribution_kind(amount: Option<u32>) -> ContributionKind {
@@ -159,21 +163,25 @@ pub(crate) fn permanent_count_parity_resolution(
     odd: &[EffectSpec],
     even: &[EffectSpec],
 ) -> Option<Program> {
-    let odd_spec = parity_branch_spec(odd)?;
-    let even_spec = parity_branch_spec(even)?;
+    let build = |effects| {
+        Some(object_set_pump_resolution(
+            parity_branch_spec(effects)?.pump,
+            EffectDuration::UntilEndOfTurn,
+            ProgramKind::TriggerResolution,
+        ))
+    };
+    Some(resolution(build(odd)?, build(even)?))
+}
+
+/// Both branches capture their selected creatures at resolution. Only the
+/// executed branch installs a mana change, using its own marker.
+pub(crate) fn resolution(odd: Program, even: Program) -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let marker = Register::new(40, ValueType::Int);
     let duration = Register::new(41, ValueType::Duration);
-    let odd = parity_branch(
-        odd_spec.pump,
-        MANA_ADD_MARKER_CAPTURE,
-        1,
-        ability,
-        marker,
-        duration,
-    );
+    let odd = parity_branch(odd, MANA_ADD_MARKER_CAPTURE, 1, ability, marker, duration);
     let even_branch = parity_branch(
-        even_spec.pump,
+        even,
         MANA_REPLACE_MARKER_CAPTURE,
         1,
         ability,
@@ -192,7 +200,7 @@ pub(crate) fn permanent_count_parity_resolution(
         },
         Operation::Return,
     ]);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -230,23 +238,18 @@ pub(crate) fn permanent_count_parity_resolution(
             Capability::CoreAction(ActionKind::CreateContinuousEffect),
         ]),
         operations,
-    })
+    }
 }
 
 fn parity_branch(
-    pump: &EffectSpec,
+    pump: Program,
     marker_capture: u16,
     marker_value: i64,
     ability: Register,
     marker: Register,
     duration: Register,
 ) -> Vec<Operation> {
-    let mut operations = object_set_pump_resolution(
-        pump,
-        EffectDuration::UntilEndOfTurn,
-        ProgramKind::TriggerResolution,
-    )
-    .operations;
+    let mut operations = pump.operations;
     assert!(matches!(operations.pop(), Some(Operation::Return)));
     operations.extend([
         Operation::ConstInt {

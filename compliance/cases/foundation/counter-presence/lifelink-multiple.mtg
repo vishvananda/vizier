@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.counter_presence.lifelink_multiple";
+case = "Lifelink applies once with multiple kinds of counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-presence"];
+covers = ["122.1", "702.15b", "611.3a", "510.1"];
+
+state {
+  card oracle "c71c7e0c-64d8-486a-9e66-1b343868eb0a" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 1, "+1/+0": 1}; }
+}
+
+actions {
+  A attack [$bear] at B;
+}

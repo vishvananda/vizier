@@ -16,6 +16,40 @@ pub(super) fn evaluate(
         (QueryKind::ResolvingSourceCounterCount, [counter]) => {
             queries.resolving_source_counter_count(int_value(registers, counter.index)?)
         }
+        (QueryKind::FilteredCreatureDeathsThisTurn, [player, selector]) => {
+            let filter = u8::try_from(int_value(registers, selector.index)?)
+                .ok()
+                .and_then(vizier_rules::CreatureDeathFilter::from_tag)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            queries
+                .filtered_creature_deaths_this_turn(player_value(registers, player.index)?, filter)
+        }
+        (QueryKind::PlayerFact, [player, selector]) => {
+            let fact = u8::try_from(int_value(registers, selector.index)?)
+                .ok()
+                .and_then(vizier_rules::PlayerFact::from_tag)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            queries.player_fact(player_value(registers, player.index)?, fact)
+        }
+        (QueryKind::PlayerSpellsCastThisTurn, [player, selector]) => {
+            let tag = int_value(registers, selector.index)?;
+            let qualifier = match tag {
+                0 => None,
+                _ => Some(
+                    u8::try_from(tag)
+                        .ok()
+                        .and_then(vizier_content_magic::SpellCastQualifier::from_tag)
+                        .ok_or(EvaluationError::MissingStateQuery(kind))?,
+                ),
+            };
+            queries.player_spells_cast_this_turn(player_value(registers, player.index)?, qualifier)
+        }
+        (QueryKind::PlayerGraveyardCardTypeCount, [player]) => {
+            queries.player_graveyard_card_type_count(player_value(registers, player.index)?)
+        }
+        (QueryKind::PlayerPartySize, [player]) => {
+            queries.player_party_size(player_value(registers, player.index)?)
+        }
         (QueryKind::PlayerNonhandSpellsCastThisTurn, [player]) => {
             queries.player_nonhand_spells_cast_this_turn(player_value(registers, player.index)?)
         }
@@ -71,6 +105,13 @@ pub(super) fn evaluate(
                 super::object_value(registers, object.index)?,
                 int_value(registers, counter.index)?,
             ),
+        (QueryKind::DamageUntilLethalFromResolving, [target]) => {
+            queries.resolving_damage_until_lethal(target_value(registers, target.index)?)
+        }
+        (QueryKind::DamageUntilLethal, [target, source]) => queries.damage_until_lethal(
+            target_value(registers, target.index)?,
+            super::object_value(registers, source.index)?,
+        ),
         (QueryKind::ObjectCounterCount, [target, counter]) => queries.object_counter_count(
             target_value(registers, target.index)?,
             int_value(registers, counter.index)?,

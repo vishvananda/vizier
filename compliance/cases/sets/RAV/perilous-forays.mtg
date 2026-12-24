@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RAV.perilous-forays";
+case = "Perilous Forays finds a nonbasic land with basic land types tapped and finds nothing among lands without one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Perilous Forays"];
+covers = ["602.2b", "305.6", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d552f5cb-19b6-4def-90d5-6d2d9570f93d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes; card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; };
+  A choose for $card choice 0 = $tundra;
+  A activate $card ability printed 1 choosing { sacrifice = $memnite; };
+}

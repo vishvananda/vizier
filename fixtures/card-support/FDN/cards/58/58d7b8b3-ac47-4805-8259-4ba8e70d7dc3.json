@@ -6,8 +6,15 @@
     "643",
     "766"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.FDN.primal-might",
+    "set.FDN.primal-might-no-fight",
+    "set.FDN.primal-might-not-yours"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH1.soul-strike-technique";
+case = "The creature with Soul-Strike Technique gets plus one plus one and attacks without becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Soul-Strike Technique"];
+covers = ["613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2a6b32cd-a0f5-4e3e-9069-b525d485f84f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A attack [$host] at B;
+}

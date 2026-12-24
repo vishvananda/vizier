@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSC.killmonger-ruthless-usurper";
+case = "It gets +1/+0 for each of two artifacts of the defender, tramples over a blocker, and the damaged player sacrifices one artifact while its controller gets a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Killmonger, Ruthless Usurper"];
+covers = ["702.19b", "508.3a", "701.21a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aff21bd1-87b0-409c-bfad-08f3690ef220" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$myr -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$myr: 1, B: 4];
+  B choose for $card choice 0 = [$theirs];
+  A pass priority; B pass priority;
+}

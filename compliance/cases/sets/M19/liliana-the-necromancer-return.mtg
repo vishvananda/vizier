@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M19.liliana-the-necromancer-return";
+case = "The minus one returns only the targeted creature card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Liliana, the Necromancer"];
+covers = ["606.4", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f3ad60a6-05d0-48a1-a804-7900d306d613" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $mine;
+}

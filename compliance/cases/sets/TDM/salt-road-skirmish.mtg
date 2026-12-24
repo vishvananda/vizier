@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.salt-road-skirmish";
+case = "Salt Road Skirmish destroys a creature and makes two red Warriors that attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Salt Road Skirmish"];
+covers = ["608.2c", "111.1", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f6e72f4e-d6e0-4537-93c1-7045385c8401" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $victim;
+  A attack [$created_token_1, $created_token_2] at B;
+}

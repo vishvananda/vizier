@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.ogre-jailbreaker-no-gate";
+case = "Without a Gate of its controller, even with one of the opponent, defender stops the attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Ogre Jailbreaker"];
+covers = ["702.3b", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "08d27af8-7178-4694-8621-fabac54c8f0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $forest;
+  A attack [$card] at B;
+}

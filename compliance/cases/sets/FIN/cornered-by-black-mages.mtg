@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.cornered-by-black-mages";
+case = "The opponent sacrifices a creature of their choice and the Wizard token deals one damage when its controller casts a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cornered by Black Mages"];
+covers = ["701.21a", "111.2", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 1 };
+  mana B = {};
+  card oracle "68a58e0b-1506-492e-8ca3-016e520c10ba" as $card { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold targeting B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = [$chosen];
+  A cast $ritual;
+}

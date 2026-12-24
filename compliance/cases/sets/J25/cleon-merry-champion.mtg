@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.J25.cleon-merry-champion";
+case = "Cleon strikes twice, and a spell that targets Cleon exiles a land that its controller plays on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Cleon, Merry Champion"];
+covers = ["702.4b", "603.2", "611.2a", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5e0e5060-2be0-476b-8108-c8c7cd76942f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b1; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $growth targeting $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $top;
+}

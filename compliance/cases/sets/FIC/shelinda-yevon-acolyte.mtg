@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIC.shelinda-yevon-acolyte";
+case = "Another own creature entering gives the counter to Shelinda or to the weaker entrant, but Shelinda herself and an opposing creature give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Shelinda, Yevon Acolyte"];
+covers = ["603.2", "603.6a", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, colorless: 1, blue: 1 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "b06c9a4b-f309-45b3-ae5b-0ce3f067a5cb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $knight { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A cast $wiz;
+  A pass priority;
+  B cast $knight;
+}

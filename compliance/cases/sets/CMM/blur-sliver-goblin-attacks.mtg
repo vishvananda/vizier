@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.blur-sliver-goblin-attacks";
+case = "A creature of its controller that is no Sliver gains no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Blur Sliver"];
+covers = ["702.10b", "302.6", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4 };
+  mana B = {};
+  card oracle "e0f05979-daba-43eb-b356-24284e7ca99c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $fresh { owner = A; zone = hand; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fresh;
+  A cast $gob;
+  A attack [$fresh, $gob] at B;
+}

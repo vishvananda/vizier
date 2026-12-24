@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.timed_sets.cant_phase_in_keeps_a_released_creature_out";
+case = "A creature stays phased out when the effect that would return it ends under a phase in prohibition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["101.2", "702.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c753e9e3-9374-4e3c-8622-94576a8c1da3" as $oubliette { owner = A; zone = hand; }
+  card oracle "2e5440ef-6887-4c79-98f5-49db82406d71" as $disciple { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $oubliette hold;
+  A pass priority; B pass priority;
+  A choose for $oubliette choice 0 = $bears;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $disenchant targeting $oubliette;
+}

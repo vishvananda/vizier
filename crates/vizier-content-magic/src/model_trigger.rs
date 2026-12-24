@@ -3,7 +3,7 @@ mod tags;
 
 use super::{
     AbilityZone, CardTypeId, CostExprId, KeywordAbilityId, ManaColor, ProgramId, SubtypeId,
-    TargetPredicate, TriggerPlayer,
+    TargetPredicate, TargetPredicateInput, TriggerPlayer,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -14,6 +14,19 @@ pub enum TriggerEventKind {
     Reflexive,
     /// A committed removal changes a positive counter count to zero.
     LastCounterRemoved(super::CounterKind),
+    /// One or more counters of this kind are put on a permanent at once, or
+    /// it enters with them (rules 122.6 and 603.2c): one trigger for each
+    /// permanent.
+    CountersPlaced(super::CounterKind),
+    /// Each counter of this kind that is put on a permanent, or that it
+    /// enters with (rules 122.6 and 603.2c): one trigger for each counter.
+    CounterPlaced(super::CounterKind),
+    /// A counter of this kind is removed from the source while it is in
+    /// exile: one trigger for each counter (rule 603.2c).
+    CounterRemoved(super::CounterKind),
+    /// One or more counters of this kind are removed: one trigger for each
+    /// event (rule 603.2c).
+    CountersRemoved(super::CounterKind),
     /// The card was revealed using its first-draw miracle permission.
     MiracleRevealed,
     /// One or more doors unlock and the Room becomes fully unlocked (CR 700.11).
@@ -22,6 +35,11 @@ pub enum TriggerEventKind {
     RoomDoorUnlocked,
     /// The source permanent changes from face down to face up.
     TurnsFaceUp,
+    /// A permanent transforms (rules 701.27 and 603.2). A permanent that
+    /// enters with its back face up does not transform.
+    Transforms,
+    /// The source acquires the monstrous designation (CR 701.37).
+    BecomesMonstrous,
     ZoneChange,
     SpellCast,
     AbilityActivated,
@@ -54,18 +72,232 @@ pub enum TriggerEventKind {
     SagaChapter(u32),
     /// A dungeon owner moved their marker into this local room (CR 309.4c).
     DungeonRoomEntered(crate::dungeon::DungeonRoomId),
+    /// A player performed an action. The event supplies the player, and the
+    /// object when the action has one (CR 603.2).
+    PlayerAction(PlayerAction),
+    /// The source phases in (rule 702.26c).
+    PhasesIn,
+    /// The source phases out; the observer looks back (rule 603.10b).
+    PhasesOut,
+    /// A resolving mutating creature spell merges with the permanent (rule
+    /// 702.140d).
+    Mutates,
 }
+
+/// The players whose attacks a grouped declaration watches.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AttackGroupDefenders {
+    /// Every attacked player.
+    Each,
+    /// Each attacked opponent of the ability's controller.
+    Opponents,
+    /// The ability's controller.
+    Controller,
+}
+
+impl AttackGroupDefenders {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Each => 0,
+            Self::Opponents => 1,
+            Self::Controller => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Each),
+            1 => Some(Self::Opponents),
+            2 => Some(Self::Controller),
+            _ => None,
+        }
+    }
+}
+
+/// The actions that have one commit point in the engine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayerAction {
+    /// A player scries one or more cards (CR 701.22).
+    Scry,
+    /// A player surveils one or more cards (CR 701.25).
+    Surveil,
+    /// CR 701.34.
+    Proliferate,
+    /// A player exerts a permanent, which is the event object (CR 701.43).
+    Exert,
+    /// One spell or ability that a player put on the stack with an opposing
+    /// target (CR 700.13).
+    CommitCrime,
+    /// CR 309.7.
+    CompleteDungeon,
+    /// One gain of one or more energy counters (CR 122.1).
+    GetEnergy,
+    /// One token that a player created, which is the event object (CR 111.2).
+    CreateToken,
+    /// One shuffle of a player's library (CR 701.24).
+    ShuffleLibrary,
+    /// An effect or a cost of a player's spell or ability tapped an untapped
+    /// permanent, which is the event object (CR 701.26a).
+    TapPermanent,
+    /// A player spends mana to cast a spell, which counts toward what they
+    /// expend this turn (CR 700.14).
+    Expend,
+    /// One die that a player rolled (CR 706).
+    RollDie,
+    /// The Ring tempted a player (CR 701.54d).
+    RingTempts,
+    /// A player chose a creature as their Ring-bearer, which is the event
+    /// object (CR 701.54a).
+    ChooseRingBearer,
+    /// A player who was not the monarch becomes the monarch (CR 724.1).
+    BecomeMonarch,
+    /// A player loses the game or concedes (CR 104.3).
+    LoseGame,
+    /// One coin flip that its caller won (rule 705.2).
+    WinCoinFlip,
+    /// One coin flip that its caller lost (rule 705.2).
+    LoseCoinFlip,
+}
+
+impl PlayerAction {
+    /// Whether the act has a number that a trigger can read: the result of a
+    /// roll, the cards that a scry or surveil looked at, or the energy gotten.
+    #[must_use]
+    pub const fn has_amount(self) -> bool {
+        match self {
+            Self::Scry | Self::Surveil | Self::GetEnergy | Self::RollDie => true,
+            Self::Proliferate
+            | Self::Exert
+            | Self::CommitCrime
+            | Self::CompleteDungeon
+            | Self::CreateToken
+            | Self::ShuffleLibrary
+            | Self::TapPermanent
+            | Self::Expend
+            | Self::RingTempts
+            | Self::ChooseRingBearer
+            | Self::BecomeMonarch
+            | Self::LoseGame
+            | Self::WinCoinFlip
+            | Self::LoseCoinFlip => false,
+        }
+    }
+
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Scry => 1,
+            Self::Surveil => 2,
+            Self::Proliferate => 3,
+            Self::Exert => 4,
+            Self::CommitCrime => 5,
+            Self::CompleteDungeon => 6,
+            Self::GetEnergy => 7,
+            Self::CreateToken => 8,
+            Self::ShuffleLibrary => 9,
+            Self::TapPermanent => 10,
+            Self::Expend => 11,
+            Self::RollDie => 12,
+            Self::RingTempts => 13,
+            Self::ChooseRingBearer => 14,
+            Self::BecomeMonarch => 15,
+            Self::LoseGame => 16,
+            Self::WinCoinFlip => 17,
+            Self::LoseCoinFlip => 18,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Scry),
+            2 => Some(Self::Surveil),
+            3 => Some(Self::Proliferate),
+            4 => Some(Self::Exert),
+            5 => Some(Self::CommitCrime),
+            6 => Some(Self::CompleteDungeon),
+            7 => Some(Self::GetEnergy),
+            8 => Some(Self::CreateToken),
+            9 => Some(Self::ShuffleLibrary),
+            10 => Some(Self::TapPermanent),
+            11 => Some(Self::Expend),
+            12 => Some(Self::RollDie),
+            13 => Some(Self::RingTempts),
+            14 => Some(Self::ChooseRingBearer),
+            15 => Some(Self::BecomeMonarch),
+            16 => Some(Self::LoseGame),
+            17 => Some(Self::WinCoinFlip),
+            18 => Some(Self::LoseCoinFlip),
+            _ => None,
+        }
+    }
+}
+
 impl TriggerEventKind {
     /// Events with a per-instance usage checkpoint at observation time.
     #[must_use]
-    pub fn supports_once_each_turn(
-        self,
-        from: Option<AbilityZone>,
-        to: Option<AbilityZone>,
-    ) -> bool {
+    pub fn supports_once_each_turn(self) -> bool {
         self == Self::SpellCast
-            || (self == Self::ZoneChange && from.is_none() && to == Some(AbilityZone::Battlefield))
-            || self.observes_battlefield_death(from, to)
+            || self.admits_limit_when_queued()
+            || matches!(
+                self,
+                Self::PlayerAction(_)
+                    | Self::CountersPlaced(_)
+                    | Self::CounterPlaced(_)
+                    | Self::PermanentTapped
+            )
+            // Each instance of a zone change records its use. A departure
+            // observer spends it from the state before the event, so a source
+            // that leaves with the object has the same limit (rule 603.10a).
+            || self == Self::ZoneChange
+    }
+
+    /// Events whose observers record no use themselves. Their triggers are
+    /// admitted against the limit as they queue, after the intervening
+    /// condition removed those that do not trigger (rule 603.4).
+    #[must_use]
+    pub const fn admits_limit_when_queued(self) -> bool {
+        matches!(
+            self,
+            Self::LifeGain
+                | Self::LifeChange
+                | Self::Damage
+                | Self::AbilityActivated
+                | Self::DrawCard
+                | Self::AttackersDeclared
+                | Self::StepOrPhase
+                | Self::BecomesTarget
+        )
+    }
+
+    /// Events whose observers test an event condition that reads only the turn
+    /// before they record a use (rule 603.2h).
+    #[must_use]
+    pub const fn tests_turn_condition_first(self) -> bool {
+        matches!(
+            self,
+            Self::ZoneChange | Self::SpellCast | Self::PlayerAction(_)
+        )
+    }
+
+    /// Whether one mark of an ability limits this event and the `additional`
+    /// ones: one collector, or the queue, admits each of them.
+    #[must_use]
+    pub fn shares_once_each_turn(self, additional: &[Self]) -> bool {
+        let mut all = std::iter::once(&self).chain(additional);
+        additional.is_empty()
+            || all
+                .clone()
+                .all(|event| matches!(event, Self::PlayerAction(_)))
+            || all.all(|event| event.admits_limit_when_queued())
+    }
+
+    /// A permanent leaves the battlefield, for any destination.
+    #[must_use]
+    pub fn observes_battlefield_departure(self, from: Option<AbilityZone>) -> bool {
+        self == Self::ZoneChange && from == Some(AbilityZone::Battlefield)
     }
 
     #[must_use]
@@ -86,10 +318,19 @@ impl TriggerEventKind {
             Self::EvidenceCollected => 27,
             Self::Reflexive => 33,
             Self::LastCounterRemoved(_) => 28,
+            Self::CountersPlaced(_) => 41,
+            Self::CounterPlaced(_) => 42,
+            Self::CounterRemoved(_) => 60,
+            Self::CountersRemoved(_) => 61,
             Self::MiracleRevealed => 29,
             Self::RoomFullyUnlocked => 30,
             Self::RoomDoorUnlocked => 34,
             Self::TurnsFaceUp => 35,
+            Self::Transforms => 38,
+            Self::PhasesIn => 39,
+            Self::PhasesOut => 40,
+            Self::Mutates => 59,
+            Self::BecomesMonstrous => 36,
             Self::ZoneChange => 1,
             Self::SpellCast => 2,
             Self::AbilityActivated => 3,
@@ -117,11 +358,17 @@ impl TriggerEventKind {
             Self::LifeGain => 24,
             Self::SagaChapter(_) => 25,
             Self::DungeonRoomEntered(_) => 26,
+            Self::PlayerAction(_) => 37,
         }
     }
     pub fn hash_into(self, hash: &mut vizier_core::CanonicalHasher) {
         hash.tag(self.tag());
-        if let Self::LastCounterRemoved(counter) = self {
+        if let Self::LastCounterRemoved(counter)
+        | Self::CountersPlaced(counter)
+        | Self::CounterPlaced(counter)
+        | Self::CounterRemoved(counter)
+        | Self::CountersRemoved(counter) = self
+        {
             hash.tag(counter.tag());
         }
         if let Self::ClassLevel(level) | Self::SagaChapter(level) = self {
@@ -129,6 +376,9 @@ impl TriggerEventKind {
         }
         if let Self::DungeonRoomEntered(room) = self {
             hash.u32(u32::from(room.0));
+        }
+        if let Self::PlayerAction(action) = self {
+            hash.tag(action.tag());
         }
     }
 }
@@ -145,6 +395,8 @@ pub enum TriggerActivationKindFilter {
     Any,
     Mana,
     NonMana,
+    /// A loyalty ability (rule 606.1), which is never a mana ability.
+    Loyalty,
 }
 
 /// Shared step vocabulary for triggers and activation windows.
@@ -159,6 +411,10 @@ pub enum TriggerStep {
     FirstMainPhase,
     SecondMainPhase,
     Cleanup,
+    /// Every postcombat main phase, including additional ones (rule 505.1a).
+    PostcombatMainPhase,
+    /// Every main phase, precombat and postcombat (rule 505.1a).
+    MainPhase,
 }
 
 impl From<vizier_rules::ScheduleStep> for TriggerStep {
@@ -186,7 +442,9 @@ impl TriggerStep {
             Self::BeginningOfCombat
             | Self::DeclareBlockers
             | Self::FirstMainPhase
-            | Self::SecondMainPhase => return None,
+            | Self::SecondMainPhase
+            | Self::PostcombatMainPhase
+            | Self::MainPhase => return None,
         })
     }
 
@@ -202,6 +460,8 @@ impl TriggerStep {
             Self::SecondMainPhase => 7,
             Self::Cleanup => 8,
             Self::FirstMainPhase => 9,
+            Self::PostcombatMainPhase => 10,
+            Self::MainPhase => 11,
         }
     }
 
@@ -217,6 +477,8 @@ impl TriggerStep {
             7 => Some(Self::SecondMainPhase),
             8 => Some(Self::Cleanup),
             9 => Some(Self::FirstMainPhase),
+            10 => Some(Self::PostcombatMainPhase),
+            11 => Some(Self::MainPhase),
             _ => None,
         }
     }
@@ -230,6 +492,9 @@ pub enum TriggerConditionDefinition {
     SourceWasCast,
     SoulbondAvailable,
     SourceWasEvoked,
+    /// The permanent's impending cost was paid and it has a time counter
+    /// (CR 702.176a).
+    SourceImpending,
     SourceWasWebSlung,
     SourceSpectaclePaid,
     SourceProwlPaid,
@@ -262,6 +527,8 @@ pub enum TriggerConditionDefinition {
     SourceNotRenowned,
     SourceTributeNotPaid,
     SourceNotSolved,
+    /// How the entering object was cast (CR 400.7d).
+    CastFact(crate::CastTest),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -275,6 +542,11 @@ pub enum TriggerControllerScope {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TriggerSubject {
+    /// Sources that satisfy the trigger's object filter deal damage to the
+    /// recipients of the watch (rule 120.1).
+    MatchingDamage(crate::DamageWatch),
+    /// Each controlled creature dealing combat damage to a player.
+    ControlledCreatureCombatDamage,
     ControlledCreatureTokensCombatDamage,
     /// Each enchanted creature controlled by the ability controller dealing combat damage.
     ControlledEnchantedCreatureCombatDamage,
@@ -282,6 +554,10 @@ pub enum TriggerSubject {
     /// Catalog tag 33 is provisional until the next versioned artifact wave.
     ControlledCreatureSubtypeCombatDamage(SubtypeId),
     Any,
+    /// "One or more ...": one trigger for each simultaneous event that has at
+    /// least one member the trigger describes (CR 603.2c). The trigger keeps
+    /// no member of the event.
+    SimultaneousMatching,
     /// An entering permanent whose committed battlefield state is tapped.
     EnteredTappedPermanent,
     Source,
@@ -327,6 +603,8 @@ pub enum TriggerSubject {
     /// The source declared attacking a player tied for greatest life among all players.
     /// Evaluated only at declaration, not again when the trigger resolves.
     SourceAttackingMostLifePlayer,
+    /// The source was the only creature declared as an attacker (CR 506.5).
+    SourceAttackingAlone,
     /// Each creature declared attacking this controller or a planeswalker they control.
     AttackerAgainstController,
     /// One attack declaration by the source controller against the player attached to the source.
@@ -352,12 +630,15 @@ impl TriggerSubject {
             Self::ControlledCreatureTokensCombatDamage => 15,
             Self::ControlledEnchantedCreatureCombatDamage => 19,
             Self::ControlledCreatureSubtypeCombatDamage(_) => 33,
+            Self::ControlledCreatureCombatDamage => 35,
             Self::EnteredTappedPermanent => 11,
+            Self::SimultaneousMatching => 40,
             Self::SourceOrMatching => 12,
             Self::LoneAttacker => 13,
             Self::SourceWithTwoOtherAttackers => 14,
             Self::SourceWithGreaterPowerAttacker => 17,
             Self::SourceAttackingMostLifePlayer => 18,
+            Self::SourceAttackingAlone => 34,
             Self::Source => 2,
             Self::SourceCombatDamage => 10,
             Self::TokenCreatedBySource => 9,
@@ -377,6 +658,10 @@ impl TriggerSubject {
             Self::DamageRecipientController => 6,
             Self::CombatAttacker => 7,
             Self::CombatBlocker => 8,
+            Self::MatchingDamage(watch) => match watch.fixed_tag() {
+                Some(tag) => tag,
+                None => crate::DamageWatch::CODED_TAG,
+            },
         }
     }
 }
@@ -389,6 +674,8 @@ pub enum ZoneChangeReasonFilter {
     Sacrifice,
     NotSacrifice,
     Discard,
+    /// Discard committed as the source cost of a cycling ability.
+    Cycling,
     /// Battlefield departure to exile, or a creature dying.
     DiesOrExiled,
 }
@@ -411,6 +698,8 @@ pub enum TriggerCapture {
     /// The object observed by an ability-activation trigger.
     EnlistedCreature,
     ActivatedObject,
+    /// The spell or ability on the stack that an activation or a targeting
+    /// event names. It takes the place of the event's object.
     ActivatedStackAbility,
     /// The new incarnation in the destination of a watched zone change.
     ZoneChangeSuccessor,
@@ -423,6 +712,8 @@ pub enum TriggerCapture {
     /// zero performs the return, while one is the bound control-loss cleanup.
     DamagedBySourceThisTurnDied,
     LifeLost,
+    /// The positive gain in the committed life-change event.
+    LifeGained,
     DefendingPlayer,
     /// The opponent promised this permanent's gift at casting.
     GiftRecipient,
@@ -450,6 +741,18 @@ pub enum TriggerCapture {
     BattlefieldEntryActor,
     /// The player who completed the observed cast.
     SpellCaster,
+    /// The player who drew the observed card.
+    DrawingPlayer,
+    /// The permanent's controller as it entered, before later changes.
+    BattlefieldEntryController,
+    /// The player whose hand the card left in a discard (CR 701.9).
+    DiscardingPlayer,
+    /// The members of the grouped event that the trigger observed (rule
+    /// 603.2c): one object for each, as "those creatures" names them.
+    EventMembers,
+    /// The creatures of a block pair as of the event: the other creature, the
+    /// attacker and the blocker (rules 509.3a, 603.10a and 608.2h).
+    BlockPairMembers,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -474,7 +777,7 @@ pub struct TriggerDefinition {
 }
 
 /// Public spell characteristics with a turn-local cast tally.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum SpellCastQualifier {
     ManaCostContainsX,
     Enchantment,
@@ -539,6 +842,7 @@ pub enum TriggerObservationCondition {
         odd: bool,
     },
     SpellManaValueAtMost(u32),
+    SpellManaValueAtLeast(u32),
     SpellCardProperty(vizier_rules::CardProperty),
     PermanentSet(crate::PermanentSetCondition),
     SpellCastOrdinal(u32),
@@ -546,8 +850,46 @@ pub enum TriggerObservationCondition {
         qualifier: crate::SpellCastQualifier,
         ordinal: u32,
     },
+    /// The observed spell is the ordinal one that all players cast in the
+    /// current turn. The qualifier states which spells count.
+    TurnSpellOrdinal {
+        qualifier: Option<crate::SpellCastQualifier>,
+        ordinal: u32,
+    },
     /// The observed card is this player's ordinal draw in the current turn.
     DrawOrdinal(u32),
+    /// The observed card is not the first one that its player draws in a draw
+    /// step of their own (rule 121.2).
+    ExceptFirstDrawOfDrawStep,
+    /// The mana that a player spent on spells this turn reaches this number
+    /// (CR 700.14).
+    ManaSpentReaches(u32),
+    /// One placement raises the source's counters of the watched kind from
+    /// below this number to it or above (CR 122.6 and 603.2).
+    CounterTotalReaches(u32),
+    /// The player who puts the counters stands in this relation to the
+    /// ability's controller (rule 122.6).
+    CountersBy(TriggerControllerScope),
+    /// A player plays a card from exile (rule 601.1a).
+    CardPlayedFromExile,
+    /// A player plays a card from anywhere other than their hand.
+    CardPlayedOutsideHand,
+    /// A spell or ability that an opponent of the ability's controller
+    /// controls causes the discard.
+    CausedByOpponent,
+    /// The source of the ability was not declared as an attacker earlier in
+    /// the turn: "attacks for the first time each turn" (rule 508.3a).
+    FirstAttackThisTurn,
+    /// A permanent leaves the battlefield for a zone other than a graveyard
+    /// (rule 700.4).
+    LeavesWithoutDying,
+    /// A card is put into a zone from anywhere other than the battlefield.
+    OriginNotBattlefield,
+    /// The permanent is sacrificed to an exploit ability (rule 702.110b).
+    Exploited,
+    /// The tap is not the one that declares the creature as an attacker
+    /// (rule 508.1f).
+    NotDeclaredAsAttacker,
     /// The source becomes a target of a spell or ability its controller controls.
     FriendlyTargetOrdinal(u32),
     /// At observation, at least one announced target is a permanent of these types.
@@ -556,16 +898,147 @@ pub enum TriggerObservationCondition {
     ControllerControlsCreaturePowerAtLeast(i64),
     /// Historical total sampled at the simultaneous attack declaration.
     DeclaredAttackersTotalPowerAtLeast(i64),
+    /// One declaration of attackers in which at least `minimum` creatures
+    /// satisfy the trigger's object filter, and the source is one of them
+    /// when `with_source` (rules 508.1m and 603.2c).
+    DeclaredAttackers {
+        minimum: u16,
+        with_source: bool,
+    },
+    /// One declaration of attackers, grouped by what is attacked: one
+    /// trigger for each attacked player or planeswalker that at least
+    /// `minimum` creatures of the trigger's object filter attack (rules
+    /// 508.1m and 603.2c).
+    AttackGroup {
+        minimum: u16,
+        planeswalkers: bool,
+        defenders: AttackGroupDefenders,
+    },
     /// A state trigger observes this keyword without rechecking at resolution.
     SourceHasKeyword(KeywordAbilityId),
     /// Suppress later observations of this source ability during the current turn.
     OnlyOnceEachTurn,
+    /// The observed event is a player playing a card (CR 601.1a): every land
+    /// play, or a cast of a spell that is a card.
+    CardPlayed,
+    /// The permanent that a damage watch saw damaged satisfies this predicate
+    /// as the damage is dealt (CR 603.2).
+    DamagedPermanent(Box<crate::TargetPredicate>),
+    /// The spell or ability that chose this permanent as a target is one that
+    /// the trigger describes (CR 603.2): a spell alone, its controller against
+    /// the observer's, and for a spell its characteristics.
+    TargetedBy {
+        spells_only: bool,
+        controller: TriggerControllerScope,
+        spell: Option<Box<crate::TargetPredicate>>,
+    },
+}
+
+impl TriggerObservationCondition {
+    /// Whether the observed event is a player playing a card: every land
+    /// play, or a cast of a spell that is a card.
+    #[must_use]
+    pub const fn marks_card_play(&self) -> bool {
+        matches!(
+            self,
+            Self::CardPlayed | Self::CardPlayedFromExile | Self::CardPlayedOutsideHand
+        )
+    }
 }
 
 impl TriggerDefinition {
+    /// One unqualified discard supplies one player, independent of the
+    /// card's ultimate destination or the source's controller.
+    #[must_use]
+    pub fn captures_discarding_player(&self) -> bool {
+        self.captures == [TriggerCapture::DiscardingPlayer]
+            && self.event == TriggerEventKind::ZoneChange
+            && self.subject == TriggerSubject::Any
+            && self.from_zone == Some(AbilityZone::Hand)
+            && self.to_zone.is_none()
+            && self.zone_change_reason == ZoneChangeReasonFilter::Discard
+            && matches!(
+                self.controller_scope,
+                TriggerControllerScope::Any
+                    | TriggerControllerScope::SourceController
+                    | TriggerControllerScope::OpponentOfSourceController
+            )
+            && self.additional_events.is_empty()
+            && self.step.is_none()
+            && self.condition_program.is_none()
+            && self.intervening_condition.is_none()
+            && self.observation_condition.is_none()
+            && self.object_filter.is_none()
+            && !self.exclude_source
+    }
+
     #[must_use]
     pub fn observes(&self, event: TriggerEventKind) -> bool {
         self.event == event || self.additional_events.binary_search(&event).is_ok()
+    }
+
+    /// Whether the trigger event is counters that are put on a permanent or
+    /// removed from one.
+    #[must_use]
+    pub const fn watches_counters(&self) -> bool {
+        matches!(
+            self.event,
+            TriggerEventKind::CountersPlaced(_)
+                | TriggerEventKind::CounterPlaced(_)
+                | TriggerEventKind::CountersRemoved(_)
+                | TriggerEventKind::CounterRemoved(_)
+        )
+    }
+
+    /// The filter of a trigger whose subject is each permanent that the
+    /// filter describes, not a fixed role such as the source. Only the
+    /// events named here have a collector that tests the filter.
+    #[must_use]
+    pub fn described_subject(
+        &self,
+    ) -> Option<(&vizier_rules::ObjectPredicate, &[TargetPredicateInput])> {
+        let collected = (self.subject == TriggerSubject::Any
+            && (self.watches_counters()
+                || [
+                    TriggerEventKind::AttackersDeclared,
+                    TriggerEventKind::BecomesBlocking,
+                    TriggerEventKind::BecomesBlocked,
+                    TriggerEventKind::PermanentTapped,
+                    TriggerEventKind::BecomesUntapped,
+                    TriggerEventKind::TurnsFaceUp,
+                    TriggerEventKind::Transforms,
+                    TriggerEventKind::Mutates,
+                    TriggerEventKind::BecomesTarget,
+                ]
+                .contains(&self.event)))
+            || (self.subject == TriggerSubject::LoneAttacker
+                && self.event == TriggerEventKind::AttackersDeclared);
+        let Some(TargetPredicate::ObjectMatching {
+            domain: crate::TargetObjectDomain::Permanent,
+            predicate,
+            inputs,
+        }) = &self.object_filter
+        else {
+            return None;
+        };
+        (collected
+            && self.additional_events.is_empty()
+            && self.controller_scope == TriggerControllerScope::Any
+            && !self.exclude_source
+            && (self.observation_condition.is_none()
+                // The tap collector tests the declaration itself.
+                || self.event == TriggerEventKind::PermanentTapped
+                    && self.observation_condition
+                        == Some(TriggerObservationCondition::NotDeclaredAsAttacker)
+                || self.watches_counters()
+                    && matches!(
+                        self.observation_condition,
+                        Some(
+                            TriggerObservationCondition::OnlyOnceEachTurn
+                                | TriggerObservationCondition::CountersBy(_)
+                        )
+                    )))
+        .then_some((predicate, inputs.as_slice()))
     }
 }
 
@@ -592,6 +1065,11 @@ pub enum ResolutionPaymentRepetition {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolutionPaymentCost {
+    /// Optionally pay exactly this many player counters.
+    FixedPlayerCounters {
+        counter: crate::CounterKind,
+        amount: u16,
+    },
     /// Optionally pay at least this many player counters; create the bound reflexive trigger.
     PlayerCounters {
         counter: crate::CounterKind,
@@ -609,6 +1087,13 @@ pub enum ResolutionPaymentCost {
         reflexive_ordinal: u32,
     },
     AnyAmount,
+    /// The controller chooses how much life to pay, from 0 to their life
+    /// total (rules 119.4 and 118.3b). The resolution binds that amount to
+    /// its integer parameter. Without `optional`, the payment cannot be
+    /// declined.
+    AnyLife {
+        optional: bool,
+    },
     DynamicGeneric(ResolutionNumberExpression),
     SourceCounters {
         counter: crate::CounterKind,
@@ -628,6 +1113,18 @@ pub enum ResolutionPaymentCost {
     PerSelectedPermanent {
         cost: CostExprId,
         selection: ResolutionPermanentSelectionDefinition,
+    },
+    /// Optionally move exactly `count` cards that the payer chooses on
+    /// resolution (rule 608.2d) from `zone` to `destination`. `owner` names
+    /// whose cards: the payer's own, or an opponent's. A `destination` of
+    /// [`crate::AbilityZone::Library`] is the bottom of the owner's library.
+    MoveSelectedCards {
+        zone: crate::AbilityZone,
+        owner: crate::TargetOwnerRelation,
+        /// `None` matches every card, face up or face down.
+        object: Option<SelectionPredicateDefinition>,
+        count: u16,
+        destination: crate::AbilityZone,
     },
     PerSourceCounter {
         cost: CostExprId,
@@ -663,6 +1160,50 @@ pub enum ResolutionPaymentCost {
     /// needs no selection: declining leaves the library untouched and reports
     /// `Declined` to the ability's `effect_on` gate.
     AnteTopCardOfLibrary,
+    /// Mana and other cost parts that the payer pays as one cost while the
+    /// ability resolves (118.12, 601.2h). The parts follow the same rule as a
+    /// cost list, `cost_list_payable`.
+    CostList {
+        mana: Option<CostExprId>,
+        parts: Vec<crate::AdditionalCostDefinition>,
+    },
+}
+
+impl ResolutionPaymentCost {
+    /// The ordinal of the reflexive ability that a payment of this cost
+    /// creates, when the cost names one (CR 603.12).
+    #[must_use]
+    pub const fn reflexive_ordinal(&self) -> Option<u32> {
+        match self {
+            Self::PlayerCounters {
+                reflexive_ordinal, ..
+            }
+            | Self::FixedReflexive {
+                reflexive_ordinal, ..
+            } => Some(*reflexive_ordinal),
+            Self::CollectEvidence {
+                reflexive_ordinal, ..
+            } => *reflexive_ordinal,
+            Self::FixedPlayerCounters { .. }
+            | Self::Fixed(_)
+            | Self::CostList { .. }
+            | Self::AnyAmount
+            | Self::AnyLife { .. }
+            | Self::DynamicGeneric(_)
+            | Self::SourceCounters { .. }
+            | Self::MoveSelectedPermanents { .. }
+            | Self::MoveSelectedCards { .. }
+            | Self::PerSelectedPermanent { .. }
+            | Self::PerSourceCounter { .. }
+            | Self::PerSourceCounterLife { .. }
+            | Self::PerSourceCounterPlacement { .. }
+            | Self::PerSourceCounterAndLife { .. }
+            | Self::DiscardCards { .. }
+            | Self::MillCards { .. }
+            | Self::Life { .. }
+            | Self::AnteTopCardOfLibrary => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -746,6 +1287,16 @@ pub struct ResolutionPermanentSelectionDefinition {
     pub excluded_keywords: Vec<KeywordAbilityId>,
     pub controller: Option<TriggerPlayer>,
     pub creator: Option<ResolutionObjectDefinition>,
+    /// What the fields above cannot state. A candidate satisfies both.
+    pub object: Option<SelectionPredicateDefinition>,
+}
+
+/// The shared object predicate over one permanent, with the values of the
+/// resolving ability that its input atoms read by position.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SelectionPredicateDefinition {
+    pub predicate: vizier_rules::ObjectPredicate,
+    pub inputs: Vec<TargetPredicateInput>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -786,4 +1337,38 @@ pub struct ResolutionSacrificeDefinition {
     pub source_only: bool,
     pub minimum: u16,
     pub effect_on: ResolutionSacrificeOutcome,
+}
+
+/// How often a triggered ability can trigger (rule 603.2h): the uses that one
+/// instance of it has, and whether they last as long as its source is this
+/// object rather than one turn.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TriggerUseLimit {
+    pub uses: u32,
+    pub each_turn: bool,
+}
+
+/// The use limit that the traits of an ability state.
+#[must_use]
+pub fn trigger_use_limit(ability: &crate::AbilityDefinition) -> Option<TriggerUseLimit> {
+    ability.traits.iter().find_map(|value| {
+        if *value == crate::AbilityTrait::TriggerOnceEachTurn {
+            Some(TriggerUseLimit {
+                uses: 1,
+                each_turn: true,
+            })
+        } else if *value == crate::AbilityTrait::TriggerOnlyOnce {
+            Some(TriggerUseLimit {
+                uses: 1,
+                each_turn: false,
+            })
+        } else if let crate::AbilityTrait::TriggerTimesEachTurn(uses) = *value {
+            Some(TriggerUseLimit {
+                uses,
+                each_turn: true,
+            })
+        } else {
+            None
+        }
+    })
 }

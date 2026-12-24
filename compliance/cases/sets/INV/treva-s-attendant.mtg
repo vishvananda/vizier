@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.INV.treva-s-attendant";
+case = "Treva's Attendant is paid for and sacrificed, and its mana pays for a green, white, blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Treva's Attendant"];
+covers = ["602.2b", "605.3a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "ff7d927f-0a01-4243-ad00-c65686ee86bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $blue { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $green;
+  A cast $white;
+  A cast $blue;
+}

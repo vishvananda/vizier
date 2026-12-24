@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.replacements3.cetavolver_second_kicker_alone";
+case = "Cetavolver kicked with its green kicker alone enters with one counter and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "replacement-effect", "enters-battlefield", "counters", "boundary:recipient-root-order"];
+covers = ["601.2b", "614.1c", "702.33b", "702.33e"];
+
+state {
+  mana A = { blue: 1, green: 1, colorless: 1 };
+  card oracle "3ae86510-f828-48f8-adab-759df4b5544e" as $volver { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $volver choosing { choice 0 = false; choice 1 = true; };
+  A pass priority;
+  B pass priority;
+}

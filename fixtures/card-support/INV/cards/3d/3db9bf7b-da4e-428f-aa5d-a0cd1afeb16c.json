@@ -5,8 +5,14 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.bolt_damages_player",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.INV.backlash",
+    "set.INV.backlash-tapped"
+  ]
 }

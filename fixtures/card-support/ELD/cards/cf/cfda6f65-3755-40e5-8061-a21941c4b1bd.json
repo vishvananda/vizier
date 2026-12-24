@@ -5,8 +5,15 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.ELD.turn-into-a-pumpkin",
+    "set.ELD.turn-into-a-pumpkin-land",
+    "set.ELD.turn-into-a-pumpkin-two-blue"
+  ]
 }

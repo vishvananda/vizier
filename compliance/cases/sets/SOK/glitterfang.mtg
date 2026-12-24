@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOK.glitterfang";
+case = "Glitterfang attacks the turn it enters and returns to its owner hand at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Glitterfang"];
+covers = ["702.10b", "603.2b", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "226dca3d-9da3-4c3f-89d0-67264fd19c51" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

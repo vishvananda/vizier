@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DGM.render-silent-response";
+case = "Before Render Silent resolves, the other player can still cast a second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Render Silent"];
+covers = ["117.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2 };
+  mana B = { red: 2 };
+  card oracle "3966bd03-a98e-43b6-a0c0-10d4d81c173c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libb; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt hold;
+  A pass priority;
+  B cast $bolt2 targeting A;
+  A pass priority;
+  B pass priority;
+}

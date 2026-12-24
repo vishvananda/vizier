@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.reckless-air-strike";
+case = "Reckless Air Strike deals three damage to a flier and another copy destroys an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Reckless Air Strike"];
+covers = ["700.2a", "120.3e", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "89247308-e16f-4f60-a2a2-0b5e297c1fc1" as $card { owner = A; zone = hand; }
+  card oracle "89247308-e16f-4f60-a2a2-0b5e297c1fc1" as $second { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $flier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$flier]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$bauble]; };
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.2X2.sparkmage-s-gambit";
+case = "Sparkmage's Gambit deals 1 damage to each of 2 targets, which then need not block a lured attacker because they cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Sparkmage's Gambit"];
+covers = ["120.3e", "509.1b", "509.1c", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c8df3d1f-130e-4391-9bec-3f2d345a13fb" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $card choosing { target_group 1 = [$t1, $t2]; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$idle -> $attacker];
+}

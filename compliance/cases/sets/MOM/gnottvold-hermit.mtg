@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.gnottvold-hermit";
+case = "The transformed Hulk attacks and gives another creature base power and toughness 5/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Gnottvold Hermit // Chrome Host Hulk"];
+covers = ["107.4f", "701.27a", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "3bafc004-1c90-4939-9dcb-72667c170e39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

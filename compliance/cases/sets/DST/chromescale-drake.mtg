@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DST.chromescale-drake";
+case = "Affinity reduces the cost, and of the top three cards the artifacts go to hand and the rest to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Chromescale Drake"];
+covers = ["702.41a", "603.6a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 4 };
+  mana B = {};
+  card oracle "534eb5bd-1eb0-4a12-8e98-e964495aa7e9" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a3; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+}
+
+actions {
+  A cast $card;
+}

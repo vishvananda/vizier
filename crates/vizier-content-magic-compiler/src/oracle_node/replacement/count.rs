@@ -1,0 +1,337 @@
+//! A permanent's replacement of counters about to be put, or of tokens about
+//! to be created (rules 614.1a, 616.1, 122.6 and 111.2).
+//!
+//! The recipient of the counters, or the token that would be created, is the
+//! shared object predicate. The change is a number or the tokens of the rule,
+//! which the ability defines in the order that the rule reads them.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    CountChange, CountEvent, CountPlayers, CountRule, MAXIMUM_COUNT_RULE_AMOUNT, ObjectPredicate,
+    Operation, ProgramKind, ProhibitedAct, Register, ValueType,
+};
+
+use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
+use crate::TokenSpec;
+use crate::oracle_node::bindings::{Scope, SourceBinding};
+use crate::oracle_node::filter::{self, Input, Reads};
+use crate::oracle_node::{NodeStatic, frame::NodeBody, tokens, vocabulary};
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let change = match body.instructions.as_slice() {
+        [instruction] => modification(instruction),
+        _ => None,
+    };
+    let Some(change) = change else {
+        return Err(lowering.field("event", |lowering| {
+            lowering.refuse("ReplacementEvent", event, super::gaps::event(event))
+        }));
+    };
+    let rule = lowering.field("event", |lowering| stated(lowering, event, change))?;
+    Ok(program(rule))
+}
+
+/// A rule with the parts that its program states.
+struct Stated {
+    rule: CountRule,
+    scope: Scope,
+    predicate: Option<ObjectPredicate>,
+    inputs: Vec<Register>,
+    tokens: Vec<TokenSpec>,
+}
+
+fn program(stated: Stated) -> NodeAbility {
+    let Stated {
+        rule,
+        mut scope,
+        predicate,
+        mut inputs,
+        tokens,
+    } = stated;
+    for operand in rule.operands() {
+        inputs.push(scope.emitter.constant(operand));
+    }
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::ReplaceCount,
+        predicate,
+        inputs,
+    });
+    let program = scope.emitter.finish(ProgramKind::ContinuousContribution);
+    // The tokens of the rule are definitions of the ability, which its body
+    // binds in order.
+    let event_body = (!tokens.is_empty()).then(|| {
+        let mut body = Scope::default();
+        for _ in &tokens {
+            body.emitter.parameter(ValueType::Definition);
+        }
+        Box::new(NodeBody {
+            tokens,
+            ..NodeBody::from_program(body.emitter.finish(ProgramKind::TriggerResolution))
+        })
+    });
+    NodeAbility::Static(NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        zones: None,
+        program,
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body,
+    })
+}
+
+/// The players that a set names, seen from the controller of the rule.
+fn players(lowering: &mut Lowering, set: Option<&ir::PlayerSet>) -> Lowered<CountPlayers> {
+    let Some(set) = set else {
+        return Ok(CountPlayers::Any);
+    };
+    if matches!(set, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {
+        return Ok(CountPlayers::You);
+    }
+    if matches!(
+        set,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        return Ok(CountPlayers::Opponents);
+    }
+    if matches!(set, ir::PlayerSet::All) {
+        return Ok(CountPlayers::Any);
+    }
+    Err(lowering.refuse(
+        "PlayerSet",
+        set,
+        NodeCapability::Engine("a count rule of these players"),
+    ))
+}
+
+/// The predicate of a filter with the inputs that it reads: subtype words and
+/// the controller of the rule.
+fn described(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+) -> Lowered<(Option<ObjectPredicate>, Vec<Register>)> {
+    scope.bindings.source = SourceBinding::Available;
+    let lowered = filter::lower_reading(lowering, scope, Reads::default(), filter)?;
+    let readable = lowered
+        .inputs
+        .iter()
+        .all(|input| matches!(input, Input::Subtype(_) | Input::Controller));
+    if !readable {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("a count rule whose filter reads its source"),
+        ));
+    }
+    let predicate = lowered.predicate;
+    let inputs = filter::registers(lowering, scope, lowered.inputs)?;
+    Ok((predicate, inputs))
+}
+
+/// The permanents that a filter of recipients describes: the filter itself,
+/// or the filter of the battlefield set that it names.
+fn permanent_filter(filter: &ir::ObjectFilter) -> &ir::ObjectFilter {
+    if let ir::ObjectFilter::InSet(set) = filter
+        && let ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent | ir::ObjectKind::Any,
+            filter,
+        } = set.as_ref()
+    {
+        return filter;
+    }
+    filter
+}
+
+fn stated(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    change: &ir::EventChange,
+) -> Lowered<Stated> {
+    let mut scope = Scope::default();
+    if let ir::ReplacementEvent::Counters {
+        kind,
+        objects,
+        players: recipients,
+        by,
+        effect_only,
+    } = event
+    {
+        let change = number_change(change).ok_or_else(|| {
+            lowering.refuse(
+                "EventChange",
+                change,
+                NodeCapability::Engine("this change of a number of counters"),
+            )
+        })?;
+        let counter = kind
+            .as_ref()
+            .map(|kind| vocabulary::counter_kind(lowering, kind))
+            .transpose()?
+            .map(vizier_rules::CounterKind::runtime_tag);
+        let permanents = !matches!(
+            objects,
+            ir::ObjectFilter::Not(inner) if matches!(inner.as_ref(), ir::ObjectFilter::Any)
+        );
+        let (predicate, inputs) = if permanents {
+            described(lowering, &mut scope, permanent_filter(objects))?
+        } else {
+            (None, Vec::new())
+        };
+        let by = players(lowering, by.as_ref())?;
+        let recipients = recipients
+            .as_ref()
+            .map(|set| players(lowering, Some(set)))
+            .transpose()?;
+        let rule = CountRule {
+            event: CountEvent::Counters,
+            change,
+            effect_only: *effect_only,
+            by,
+            players: recipients,
+            permanents,
+            counter,
+        };
+        return Ok(Stated {
+            rule,
+            scope,
+            predicate,
+            inputs,
+            tokens: Vec::new(),
+        });
+    }
+    if let ir::ReplacementEvent::Tokens {
+        tokens: filter,
+        controllers,
+        creators,
+        effect_only,
+        each,
+    } = event
+    {
+        let (change, specs) = token_change(lowering, change, *each)?;
+        let (predicate, inputs) = described(lowering, &mut scope, filter)?;
+        // The engine creates each token under the player who creates it.
+        let by = players(lowering, controllers.as_ref().or(creators.as_ref()))?;
+        let rule = CountRule {
+            event: CountEvent::Tokens,
+            change,
+            effect_only: *effect_only,
+            by,
+            players: None,
+            permanents: false,
+            counter: None,
+        };
+        return Ok(Stated {
+            rule,
+            scope,
+            predicate,
+            inputs,
+            tokens: specs,
+        });
+    }
+    Err(lowering.refuse("ReplacementEvent", event, super::gaps::event(event)))
+}
+
+/// The number that stands beside the amount of the event.
+fn beside(left: &ir::Expr, right: &ir::Expr) -> Option<u32> {
+    let other = if matches!(left, ir::Expr::EventAmount) {
+        right
+    } else if matches!(right, ir::Expr::EventAmount) {
+        left
+    } else {
+        return None;
+    };
+    if let ir::Expr::Constant(value) = other {
+        u32::try_from(*value)
+            .ok()
+            .filter(|value| (1..=MAXIMUM_COUNT_RULE_AMOUNT).contains(value))
+    } else {
+        None
+    }
+}
+
+fn number_change(change: &ir::EventChange) -> Option<CountChange> {
+    let ir::EventChange::SetAmount(amount) = change else {
+        return None;
+    };
+    if let ir::Expr::Multiply(left, right) = amount {
+        return beside(left, right)
+            .filter(|factor| *factor > 1)
+            .map(CountChange::Times);
+    }
+    if let ir::Expr::Add(left, right) = amount {
+        return beside(left, right).map(CountChange::Plus);
+    }
+    if let ir::Expr::Divide {
+        numerator,
+        denominator,
+        rounding: ir::Rounding::Down,
+    } = amount
+        && matches!(numerator.as_ref(), ir::Expr::EventAmount)
+        && matches!(denominator.as_ref(), ir::Expr::Constant(2))
+    {
+        return Some(CountChange::Half);
+    }
+    None
+}
+
+/// The change of a token creation and the tokens that it names. A replacement
+/// keeps a number of copies of each token and adds the tokens that it lists.
+fn token_change(
+    lowering: &mut Lowering,
+    change: &ir::EventChange,
+    each: bool,
+) -> Lowered<(CountChange, Vec<TokenSpec>)> {
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "EventChange",
+            change,
+            NodeCapability::Engine("this change of a token creation"),
+        )
+    };
+    let ir::EventChange::ReplaceTokens { copies, tokens } = change else {
+        return match number_change(change) {
+            Some(change @ CountChange::Times(_)) => Ok((change, Vec::new())),
+            _ => Err(refuse(lowering)),
+        };
+    };
+    if tokens.is_empty() {
+        return if *copies > 1 && *copies <= MAXIMUM_COUNT_RULE_AMOUNT {
+            Ok((CountChange::Times(*copies), Vec::new()))
+        } else {
+            Err(refuse(lowering))
+        };
+    }
+    let as_many = tokens
+        .iter()
+        .all(|token| matches!(token.amount, ir::Expr::EventAmount));
+    let one = tokens
+        .iter()
+        .all(|token| matches!(token.amount, ir::Expr::Constant(1)));
+    let kind = if each && *copies == 0 && one {
+        CountChange::Each
+    } else if !each && tokens.len() == 1 && *copies == 1 && as_many {
+        CountChange::Also
+    } else if !each && tokens.len() == 1 && *copies == 1 && one {
+        CountChange::AlsoFixed(1)
+    } else if !each && tokens.len() == 1 && *copies == 0 && as_many {
+        CountChange::Instead
+    } else {
+        return Err(refuse(lowering));
+    };
+    let specs = tokens
+        .iter()
+        .map(|token| {
+            lowering.field("tokens", |lowering| {
+                tokens::recipe(lowering, &token.words, &token.recipe)
+            })
+        })
+        .collect::<Lowered<Vec<_>>>()?;
+    Ok((kind, specs))
+}

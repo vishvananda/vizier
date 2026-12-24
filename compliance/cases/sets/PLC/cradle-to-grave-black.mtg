@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.cradle-to-grave-black";
+case = "Cradle to Grave with a black and a nonblack creature that entered this turn, targeting the black one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Cradle to Grave"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a86f9b53-ff44-4b08-a8e9-beef73595de1" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $green { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $black;
+  A cast $green;
+  A cast $card targeting $black;
+}

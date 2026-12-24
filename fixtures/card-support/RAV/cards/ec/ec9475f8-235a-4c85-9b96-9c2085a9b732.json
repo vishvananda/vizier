@@ -5,8 +5,14 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.RAV.induce-paranoia",
+    "set.RAV.induce-paranoia-no-black"
+  ]
 }

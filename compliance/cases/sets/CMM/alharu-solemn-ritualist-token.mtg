@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.alharu-solemn-ritualist-token";
+case = "A token of yours with a +1/+1 counter dies and makes no Spirit, and a nontoken creature with a counter then makes exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Alharu, Solemn Ritualist"];
+covers = ["111.1", "122.1a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 4, colorless: 7 };
+  mana B = {};
+  card oracle "c8deef08-fcf2-41e1-8aeb-aa4e0af147ca" as $alh { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $alh;
+  A choose for $alh choice 0 = [$created_token_1, $bear];
+  A pass priority;
+  B pass priority;
+  A cast $m1 targeting $created_token_1;
+  A cast $m2 targeting $bear;
+}

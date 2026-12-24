@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PCY.endbringer-s-revel";
+case = "The opponent of the controller of Endbringers Revel returns a creature card to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Endbringer's Revel"];
+covers = ["602.2", "602.5d", "608.2c", "400.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 4 };
+  card oracle "4ca2511d-76f0-470c-b522-b75fb08932d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  B activate $card ability printed 1 targeting $dead;
+}

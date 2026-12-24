@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SPM.urban-retreat-enters";
+case = "A played Urban Retreat enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Urban Retreat"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "18290c4b-cff6-4ee5-a487-fe0d5706d3de" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

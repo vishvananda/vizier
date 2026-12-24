@@ -5,8 +5,18 @@
   "collector_numbers": [
     "85"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.payment",
+    "foundation.sacrifice_observer.creature_accept"
+  ],
+  "set_cases": [
+    "set.BLB.bonecache-overseer",
+    "set.BLB.bonecache-overseer-exact",
+    "set.BLB.bonecache-overseer-food",
+    "set.BLB.bonecache-overseer-nofood",
+    "set.BLB.bonecache-overseer-short",
+    "set.BLB.bonecache-overseer-theirs"
+  ]
 }

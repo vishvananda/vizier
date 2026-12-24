@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M19.brawl-bash-ogre";
+case = "Brawl-Bash Ogre sacrifices another creature and gets plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Brawl-Bash Ogre"];
+covers = ["508.1m", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0156bfbc-26bc-4699-a7ff-437f7c043716" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$food];
+}

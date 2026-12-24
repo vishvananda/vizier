@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.tests_g.adeline_tokens_attack_each_opponent";
+case = "Adeline creates one attacking token for each of two opponents, each attacking its own opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tests-g", "persistence:tests-g-adeline"];
+covers = ["508.4", "608.2f", "604.3"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "38515f89-348b-4cf3-b7bd-1f6fe4ce2fba" as $adeline { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$adeline] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  B block [];
+}

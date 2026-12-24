@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.J25.pestermite";
+case = "Pestermite is flashed in on the other turn, one copy taps a creature, one untaps a land, and it blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Pestermite"];
+covers = ["702.8a", "702.9b", "603.6a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "83cf4235-eb4e-4c55-839a-f2740d41ed5e" as $p1 { owner = A; zone = hand; }
+  card oracle "83cf4235-eb4e-4c55-839a-f2740d41ed5e" as $p2 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $tl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $p1 hold;
+  A pass priority; B pass priority;
+  A choose for $p1 choice 0 = $bear;
+  B pass priority; A pass priority;
+  A choose for $p1 choice 0 = tap;
+  B pass priority;
+  A cast $p2 hold;
+  A pass priority; B pass priority;
+  A choose for $p2 choice 0 = $tl;
+  B pass priority; A pass priority;
+  A choose for $p2 choice 0 = untap;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$p1 -> $drake];
+}

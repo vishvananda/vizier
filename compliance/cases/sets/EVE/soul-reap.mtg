@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EVE.soul-reap";
+case = "Soul Reap destroys a nongreen creature and after another black spell its controller loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Soul Reap"];
+covers = ["608.2c", "119.3", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "d65f701d-31a1-4275-a580-3e1799ebf8b9" as $card { owner = A; zone = hand; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $victim { owner = A; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $ritual;
+  A cast $card targeting $victim;
+}

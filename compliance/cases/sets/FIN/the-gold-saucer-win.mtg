@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.the-gold-saucer-win";
+case = "A won flip creates one Treasure token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Gold Saucer"];
+seed = 2;
+covers = ["602.2b", "705.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "93e38650-ce22-4ab9-b79d-cc7b6477c075" as $card { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

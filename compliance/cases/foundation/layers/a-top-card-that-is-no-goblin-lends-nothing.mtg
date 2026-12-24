@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers.a_top_card_that_is_no_goblin_lends_nothing";
+case = "A card without the creature type on top lends nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["401.5", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f5d1bd3c-0e65-4999-a810-881b2389b40e" as $snoop { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $top;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+  A payment activate $snoop;
+  A payment commit;
+}

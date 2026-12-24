@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTJ.caught-in-the-crossfire-others";
+case = "The second mode deals 2 damage to each non-outlaw creature and none to outlaws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Caught in the Crossfire"];
+covers = ["702.172a", "700.12", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d262f3e1-b5bc-4dab-86c2-cd89c2419e54" as $spell { owner = A; zone = hand; }
+  card oracle "e766a5eb-684b-4939-b164-6093d15600c9" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $assassin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78bbd213-e8f4-40da-aef5-853244e95756" as $mercenary { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $pirate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $warlock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

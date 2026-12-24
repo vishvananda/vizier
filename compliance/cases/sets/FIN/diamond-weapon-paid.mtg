@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.diamond-weapon-paid";
+case = "Diamond Weapon is cast with three permanent cards in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Diamond Weapon"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "3beba02f-4d50-4a93-a13b-78d4595bfbfc" as $dw { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g2 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g3 { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $g4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg { owner = B; zone = graveyard; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $dw;
+}

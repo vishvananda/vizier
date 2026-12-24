@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.color_change.colors_end";
+case = "The new colors of Simic Keyrune end at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "color-change", "activated-ability", "until-end-of-turn", "persistence:color-change-colors-end"];
+covers = ["105.3", "514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, blue: 1 };
+  card oracle "9e737a22-a352-411d-8412-96770c7f6cce" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

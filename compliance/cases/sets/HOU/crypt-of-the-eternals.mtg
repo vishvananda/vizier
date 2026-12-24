@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.crypt-of-the-eternals";
+case = "Crypt of the Eternals gains one life as it enters and taps for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Crypt of the Eternals"];
+covers = ["603.6a", "605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cc78776b-822b-4f11-8982-0805a25a9d36" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.alquist-proft-master-sleuth";
+case = "Alquist Proft entering investigates once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Alquist Proft, Master Sleuth"];
+covers = ["603.6a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "dd79a994-7dad-49d4-8d8f-62dbedde4a38" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

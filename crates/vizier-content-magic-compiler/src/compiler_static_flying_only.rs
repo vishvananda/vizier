@@ -1,15 +1,5 @@
 //! Intrinsic blocker qualification, independent of a creature's own evasion.
 
-pub(crate) fn block_only_flying() -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-            crate::StaticRuleEffect::CanBlockOnlyFlying,
-        )),
-        "static.can_block_only_flying",
-        "combat.flying_only_block_restriction",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use crate::{ReminderPolicy, RulesTextRenderer, StaticRestriction};
@@ -47,6 +37,10 @@ pub(crate) mod tests {
             })
             .to_string();
             let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("compile");
+            // Node lowering prints the card's name as the text names it.
+            let printed = crate::catalog_builder::display::is_node_lowered(
+                compiled.abilities.last().unwrap(),
+            );
             assert_eq!(
                 crate::decode_static_restriction(&compiled.abilities.last().unwrap().program),
                 Ok(StaticRestriction::CanBlockOnlyFlying)
@@ -66,7 +60,11 @@ pub(crate) mod tests {
                 )
                 .unwrap(),
                 crate::normalize_oracle_for_comparison(
-                    &oracle.replace(name, "This creature"),
+                    &if printed {
+                        oracle.to_owned()
+                    } else {
+                        oracle.replace(name, "This creature")
+                    },
                     &keywords
                 )
                 .unwrap()

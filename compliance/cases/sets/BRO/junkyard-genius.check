@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$card.power = 2;
+$fodder.zone = A.graveyard;
+$new.power = 4;
+$new.toughness = 2;
+$foe.power = 2;
+B.life = 16;
+battlefield.objects = [$card, $new, $foe];
+stack.objects = [];

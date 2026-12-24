@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$played.zone = battlefield;
+$land.zone = battlefield;
+$land.controller = A;
+$kept.zone = A.hand;
+$nonland.zone = A.hand;
+A.lands_played = 1;
+stack.objects = [];

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EVE.sturdy-hatchling";
+case = "Sturdy Hatchling enters with four -1/-1 counters and loses one for a green spell and one for a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Sturdy Hatchling"];
+covers = ["614.1c", "122.1a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "08e95b6c-9f4c-42d9-ad64-2d905d781d49" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib5; }
+}
+
+actions {
+  A cast $card;
+  A cast $elf;
+  A cast $mists;
+}

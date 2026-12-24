@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.EOC.hearthhull-the-worldseed-station";
+case = "Hearthhull at eight counters attacks at once with flying and vigilance and a sacrificed land, not a sacrificed creature, costs the opponent two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Hearthhull, the Worldseed"];
+covers = ["721.2b", "702.10b", "702.20b", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, green: 1, colorless: 4 };
+  card oracle "8d6f82d9-5c5b-4c41-8857-c0936f2d894c" as $card { owner = A; zone = hand; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4d52c4a5-e5c8-4fb4-be50-78d5482dd1ae" as $estate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c1cf9d74-e700-456a-9e5a-1c4df22db268" as $bd { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 1 choosing { sacrifice = $p1; };
+  A activate $card ability printed 1 choosing { sacrifice = $p2; };
+  A cast $bd choosing { sacrifice = $fodder; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $estate ability printed 1 choosing { sacrifice = $f; };
+}

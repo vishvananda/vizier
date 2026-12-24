@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIC.gleaming-overseer-soldier";
+case = "A Soldier token of the Overseer player has no hexproof and dies to the Bolt of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Gleaming Overseer"];
+covers = ["701.47a", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "f7716dff-5de7-4b52-966e-72ee3adc8d9a" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting $created_token_1;
+}

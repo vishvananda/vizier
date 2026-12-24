@@ -24,6 +24,16 @@ fn source_sacrificing_opponent_chosen_damage_preserves_contract() {
         .unwrap();
         for (mana, counter) in [("", false), ("{1}, ", false), ("", true), ("{1}, ", true)] {
             let mut expected = control.abilities[0].spec.clone();
+            if counter {
+                // The structured authoring API still takes an effect. The
+                // printed control supplies the executable program directly.
+                expected.effects =
+                    vec![EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+                        kind: (),
+                        amount: NumberExpr::Constant(1),
+                        recipient: EffectRecipient::Target,
+                    })];
+            }
             let activation = expected.activation.as_mut().unwrap();
             activation.source_disposition = ActivationSourceDisposition::Sacrifice;
             activation.mana_cost = if mana.is_empty() && counter {
@@ -92,14 +102,7 @@ fn source_sacrificing_opponent_chosen_damage_preserves_contract() {
                     },
                 ]
             );
-            assert_eq!(
-                ability.spec.effects,
-                vec![EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::Target
-                })]
-            );
+            ruleset.verify(&ability.program).unwrap();
             assert_eq!(ability.program, control.abilities[0].program);
             assert_eq!(
                 ability
@@ -167,7 +170,7 @@ pub(super) fn assert_artifact_text(source: &str, expected: &str) {
 #[test]
 fn source_sacrificing_opponent_chosen_damage_round_trips() {
     super::granted_ability::aura_granted_self_references_round_trip();
-    exerting_damage_source_uses_pronoun_and_round_trips();
+    exerting_damage_source_preserves_spelling_and_round_trips();
     let granted_source = serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-000000000887",
         "name": "Generic Land Damage Aura",
@@ -202,7 +205,7 @@ fn source_sacrificing_opponent_chosen_damage_round_trips() {
                     assert_artifact_text(
                         &source(kind, &subject, &cost, identity),
                         &format!(
-                            "{cost}: It deals 1 damage to any target and 1 damage to any target of an opponent's choice."
+                            "{cost}: {subject} deals 1 damage to any target and 1 damage to any target of an opponent's choice."
                         ),
                     );
                 }
@@ -232,12 +235,11 @@ fn source_sacrificing_opponent_chosen_damage_round_trips() {
     })
     .to_string();
 
-    let expected = aura_text.replace(": This Aura deals", ": It deals");
-    assert_artifact_text(&source, &expected);
-    assert_artifact_text(
-        &source.replace(": This Aura deals", ": It deals"),
-        &expected,
-    );
+    // Node lowering keeps the words the card prints, with the name of the
+    // source or the pronoun for it.
+    assert_artifact_text(&source, aura_text);
+    let pronoun = aura_text.replace(": This Aura deals", ": It deals");
+    assert_artifact_text(&source.replace(": This Aura deals", ": It deals"), &pronoun);
 }
 
 #[test]
@@ -255,10 +257,13 @@ fn singular_damage_trigger_counter_uses_indefinite_article() {
     })
     .to_string();
 
-    assert_artifact_text(&source, TEXT);
+    assert_artifact_text(
+        &source,
+        "Whenever this creature deals damage to a player, that player gets a poison counter.",
+    );
 }
 
-fn exerting_damage_source_uses_pronoun_and_round_trips() {
+fn exerting_damage_source_preserves_spelling_and_round_trips() {
     for identity in [890, 891] {
         for target in [
             "any target",
@@ -279,11 +284,17 @@ fn exerting_damage_source_uses_pronoun_and_round_trips() {
                     "oracle_text": text, "keywords": ["Exert"],
                 })
                 .to_string();
+                let card: crate::CardSource = serde_json::from_str(&source).unwrap();
+                let rules = crate::default_ruleset().unwrap();
+                let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+                let (path, result) = compiler.compile_with_path(&card, &rules);
+                assert_eq!(path, crate::oracle_node::CompilePath::Node);
+                result.unwrap();
                 assert_artifact_text(
                     &source,
                     &format!(
                         "{{T}}: This creature deals 1 damage to target player or planeswalker.\n\
-                         {{T}}, Exert this creature: It deals 1 damage to {target}."
+                         {{T}}, Exert this creature: {subject} deals 1 damage to {target}."
                     ),
                 );
             }

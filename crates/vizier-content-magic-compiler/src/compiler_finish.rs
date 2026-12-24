@@ -12,10 +12,21 @@ pub(super) fn finish_card(
     mut coverage: CardCoverage,
     ruleset: &Ruleset,
 ) -> Result<CompiledCard, Box<CardCoverage>> {
+    #[cfg(feature = "oracle-grammar")]
+    let mut links = None;
     match &frames {
         #[cfg(feature = "oracle-grammar")]
-        input::FrameInput::OracleGrammar { frames, .. } => {
-            crate::compiler_keywords::retain_intrinsic_flags(&mut card, frames);
+        input::FrameInput::OracleGrammar {
+            frames,
+            faces,
+            token_links,
+        } => {
+            links = Some(token_links);
+            let declared = faces
+                .iter()
+                .flat_map(input::AstFace::declared_keywords)
+                .collect::<Vec<_>>();
+            crate::compiler_keywords::retain_intrinsic_flags(&mut card, frames, &declared);
         }
         input::FrameInput::Structured => {}
     }
@@ -39,7 +50,13 @@ pub(super) fn finish_card(
     crate::compiler_sneak::validate_source_keyword(&card, &mut coverage);
     crate::compiler_evoke::validate_source_keyword(&card, &mut coverage);
     crate::compiler_gift::augment(&card, &mut abilities, ruleset, &mut coverage);
-    let tokens = token_definitions::compile(&abilities, ruleset, &mut coverage);
+    let tokens = token_definitions::compile(
+        &abilities,
+        ruleset,
+        &mut coverage,
+        #[cfg(feature = "oracle-grammar")]
+        links,
+    );
     if !coverage.diagnostics.is_empty() {
         coverage.status = CoverageStatus::Unsupported;
         return Err(Box::new(coverage));
@@ -55,7 +72,7 @@ pub(super) fn finish_card(
     };
     let (provenance, frame_syntax) = match frames {
         #[cfg(feature = "oracle-grammar")]
-        input::FrameInput::OracleGrammar { frames, faces } => (
+        input::FrameInput::OracleGrammar { frames, faces, .. } => (
             input::InputProvenance::OracleGrammar(input::OracleGrammarOrigins::capture(
                 &card, faces,
             )),
@@ -74,6 +91,8 @@ pub(super) fn finish_card(
         .map_err(|error| input::source_failure(&coverage, error))?;
     Ok(CompiledCard {
         card,
+        selection_names: std::collections::BTreeSet::new(),
+        emblems: std::collections::BTreeMap::new(),
         abilities,
         kicker_costs,
         frame_syntax,

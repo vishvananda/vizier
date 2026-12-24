@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZNR.prowling-felidar";
+case = "Prowling Felidar gets one counter for its controller's land only and stays untapped after attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Prowling Felidar"];
+covers = ["603.6a", "122.1", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ed26f6bf-fcd6-4cf4-9b65-a492cb79f2df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed26f6bf-fcd6-4cf4-9b65-a492cb79f2df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A pass priority; B pass priority;
+  A cast $thopter;
+  A attack [$card] at B;
+}

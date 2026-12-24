@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.cast_costs.discard_x_zero";
+case = "Scorched Earth with X of 0 discards nothing and keeps the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "persistence:cast-costs-discard-x-zero"];
+covers = ["107.3a", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "fd1ce3e0-9c2d-48b6-9a14-4e71921cdfa4" as $earth { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $one { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $target_one { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $target_two { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $earth hold choosing { variable x = 0; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

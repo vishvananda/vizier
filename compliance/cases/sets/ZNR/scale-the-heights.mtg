@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZNR.scale-the-heights";
+case = "Scale the Heights gives one counter and two life, allows a second land and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Scale the Heights"];
+covers = ["122.1a", "119.3", "305.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "13d5b664-db13-406e-9956-3d9fe4177d33" as $card { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A play $land1;
+  A cast $card targeting $crab;
+  A play $land2;
+}

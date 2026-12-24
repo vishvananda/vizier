@@ -5,8 +5,14 @@
   "collector_numbers": [
     "86"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.draw_life.fixed_source_attacks"
+  ],
+  "set_cases": [
+    "set.BOK.takenuma-bleeder",
+    "set.BOK.takenuma-bleeder-block"
+  ]
 }

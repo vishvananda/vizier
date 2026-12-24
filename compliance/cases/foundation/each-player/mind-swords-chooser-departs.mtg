@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.each_player.mind_swords_chooser_departs";
+case = "Mind Swords finishes after a player who already chose concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "each-player", "multiplayer", "persistence:each-player-mind-swords-chooser-departs"];
+covers = ["101.4", "101.4a", "406.2", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "4af20f8c-2ba0-49d5-a64e-d3668cec30cd" as $swords { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a_giant { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b_giant { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_bear { owner = C; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c_giant { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_forest { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $swords hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $swords choice 0 = [$a_bear, $a_forest];
+  B choose for $swords choice 0 = [$b_giant, $b_forest];
+  checkpoint;
+  B concede;
+  checkpoint;
+  C choose for $swords choice 0 = [$c_bear, $c_giant];
+}

@@ -22,7 +22,9 @@ impl MagicEngine {
                 self, in_flight, proposal, options,
             );
         }
-        if let in_flight::RuleReplacementProposal::LifeGain { .. } = proposal {
+        if let in_flight::RuleReplacementProposal::LifeGain { .. }
+        | in_flight::RuleReplacementProposal::CountedEvent { .. } = proposal
+        {
             return crate::game::life_replacement::validate(self, in_flight, proposal, options);
         }
         if let in_flight::RuleReplacementProposal::Destruction { .. } = proposal {
@@ -43,6 +45,7 @@ impl MagicEngine {
                 *player == in_flight.decision_player
             }
             in_flight::RuleReplacementProposal::LifeGain { .. }
+            | in_flight::RuleReplacementProposal::CountedEvent { .. }
             | in_flight::RuleReplacementProposal::DeathZoneMove { .. }
             | in_flight::RuleReplacementProposal::Destruction { .. } => {
                 return Err(EngineFault::InvalidInFlightChoices);
@@ -63,6 +66,7 @@ impl MagicEngine {
                 )
             }
             in_flight::RuleReplacementProposal::LifeGain { .. }
+            | in_flight::RuleReplacementProposal::CountedEvent { .. }
             | in_flight::RuleReplacementProposal::DeathZoneMove { .. }
             | in_flight::RuleReplacementProposal::Destruction { .. } => {
                 return Err(EngineFault::InvalidInFlightChoices);
@@ -107,6 +111,7 @@ impl MagicEngine {
     fn pending_evaluated_object_group(&self) -> bool {
         crate::game::resolution_evaluation::object_selection::pending(self)
             || crate::game::resolution_evaluation::simultaneous_sacrifice::pending(self)
+            || crate::game::resolution_evaluation::players_selection::pending(self)
             || crate::game::resolution_evaluation::voting::pending(self)
             || crate::game::resolution_evaluation::clash::pending(self)
             || crate::game::resolution_evaluation::public_library_piles::current(self).is_some()

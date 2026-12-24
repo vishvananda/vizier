@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMT.super-shredder";
+case = "Another permanent of either player leaving gives one counter, and Shredder leaving gives itself no trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Super Shredder"];
+covers = ["603.6c", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "b7ee76bf-d15a-489e-8f05-414788f8f649" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7ee76bf-d15a-489e-8f05-414788f8f649" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsum { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A cast $murder targeting $bear;
+  A cast $unsum targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

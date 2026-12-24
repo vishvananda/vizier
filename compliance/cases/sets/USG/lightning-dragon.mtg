@@ -14,8 +14,12 @@ state {
   card "Lightning Dragon" as $source { owner = B; controller = B; zone = battlefield; }
   card "Aven Envoy" as $flyer { counters = {"+0/+1": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Silent Observer" as $blocker { counters = {"-1/-1": 1, "+0/+1": 2}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { red: 2 };
-  mana B = { red: 2, colorless: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

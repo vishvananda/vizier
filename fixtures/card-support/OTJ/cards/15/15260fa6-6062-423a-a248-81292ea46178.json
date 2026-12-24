@@ -6,8 +6,19 @@
     "128",
     "333"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.OTJ.hellspur-posse-boss",
+    "set.OTJ.hellspur-posse-boss-other-haste",
+    "set.OTJ.hellspur-posse-boss-own-haste",
+    "set.OTJ.hellspur-posse-boss-their-outlaw",
+    "set.OTJ.hellspur-posse-boss-their-outlaw-partner",
+    "set.OTJ.hellspur-posse-boss-their-target",
+    "set.OTJ.hellspur-posse-boss-their-target-partner"
+  ]
 }

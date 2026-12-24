@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.resolution_keyword.lifelink";
+case = "The third choice grants lifelink on an unblocked attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "resolution-keyword"];
+covers = ["608.2d", "611.2a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "23be5c68-6530-474d-b677-551da4745b3c" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $blocker { owner = B; zone = battlefield; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = 3;
+  A attack [$source] at B;
+}

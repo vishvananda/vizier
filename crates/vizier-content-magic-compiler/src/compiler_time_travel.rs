@@ -1,20 +1,6 @@
 //! Lower Magic's time travel keyword action into its resolution program.
-use crate::{AbilityAst, AbilityKind, EffectSpec};
+use crate::{AbilityKind, EffectSpec};
 use vizier_rules::{Program, ProgramKind};
-
-pub(crate) fn spell(times: u16) -> Option<(AbilityAst, &'static str, &'static str)> {
-    (times > 0 && times <= u16::MAX / 4).then(|| {
-        (
-            crate::ability_spec::spell_effects(
-                vec![],
-                vec![EffectSpec::TimeTravel { times }],
-                None,
-            ),
-            "spell.time_travel",
-            "counter.time_travel",
-        )
-    })
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     let EffectSpec::TimeTravel { times } = effect else {

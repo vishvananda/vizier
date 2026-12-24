@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.number_readers.player_loop_damage_counts_each_players_own_lands";
+case = "Price of Progress deals each player twice the number of nonbasic lands that player controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-player-loop-damage-counts-each-players-own-lands"];
+covers = ["101.4", "120.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e9da499c-fa43-4e94-8395-5c030ff39502" as $price { owner = A; zone = hand; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75445d3-1303-4bb5-89ad-26ea93fecd48" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $price hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

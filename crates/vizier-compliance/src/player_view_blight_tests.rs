@@ -3,6 +3,38 @@ use crate::player_view_sequence_tests::{checkpoint, pass, rebuild, submit};
 use prost::Message;
 use vizier_magic::{MagicCommand, SemanticObjectChoiceOrigin};
 
+#[test]
+fn standalone_node_blight_trigger_agrees_across_recipients() {
+    crate::player_view_retained_cost_tests::compare_private_cases(&[
+        (
+            "blight a controlled creature",
+            include_bytes!("testdata/generic-node-blight-trigger.mtg"),
+            include_str!("testdata/generic-node-blight-trigger.check"),
+        ),
+        (
+            "no controlled creature",
+            include_bytes!("testdata/generic-node-blight-trigger-empty.mtg"),
+            include_str!("testdata/generic-node-blight-trigger-empty.check"),
+        ),
+    ]);
+}
+
+#[test]
+fn node_blight_cost_agrees_across_recipient_roots() {
+    crate::player_view_retained_cost_tests::compare_private_cases(&[
+        (
+            "pay blight",
+            include_bytes!("testdata/generic-node-blight-cost.mtg"),
+            include_str!("testdata/generic-node-blight-cost.check"),
+        ),
+        (
+            "cannot blight opponent's creature",
+            include_bytes!("testdata/generic-node-blight-cost-opponent.mtg"),
+            "illegal;\n",
+        ),
+    ]);
+}
+
 fn ready(source: &str) -> crate::BuiltFixture {
     let compiler = crate::CasePackCompiler::for_named_cards(&[
         "Mountain",

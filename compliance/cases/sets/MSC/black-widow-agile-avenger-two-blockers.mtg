@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSC.black-widow-agile-avenger-two-blockers";
+case = "Two creatures block Black Widow after the second draw of the opponent gave it a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Black Widow, Agile Avenger"];
+covers = ["702.111b", "509.1h", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "df7abfb0-21df-4359-be81-0f3c09e1425e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $study { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A pass priority;
+  B cast $study;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A assign combat_damage from $card = [$b1: 3, $b2: 0];
+}

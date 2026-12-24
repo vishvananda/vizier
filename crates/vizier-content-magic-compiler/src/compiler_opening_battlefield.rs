@@ -1,16 +1,4 @@
 //! The typed optional pregame battlefield permission (CR 103.6).
-use crate::{AbilityAst, AbilityZone, EffectSpec, StaticRuleEffect};
-
-pub(crate) fn begin_game_on_battlefield() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::StaticEffectDiscardMayTopdeck(StaticRuleEffect::BeginGameOnBattlefield),
-            vec![AbilityZone::Hand],
-        ),
-        "static.begin_game_on_battlefield",
-        "pregame.begin_game_on_battlefield",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

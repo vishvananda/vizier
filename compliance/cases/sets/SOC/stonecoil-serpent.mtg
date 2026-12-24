@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOC.stonecoil-serpent";
+case = "Stonecoil Serpent cast for X of three enters with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Stonecoil Serpent"];
+covers = ["107.3m", "614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "78124cd1-2658-43f3-a339-0755d84154d2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

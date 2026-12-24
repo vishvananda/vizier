@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.loyal-retainers-opponent-turn";
+case = "The activation is refused in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Loyal Retainers"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "55b88d43-ec45-4435-a316-1c8aee249ff0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $legend;
+}

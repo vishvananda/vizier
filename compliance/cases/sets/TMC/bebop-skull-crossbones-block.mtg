@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMC.bebop-skull-crossbones-block";
+case = "Bebop destroys a larger blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Bebop, Skull & Crossbones"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "59a405d7-2f28-41b8-a5bb-011f45a5fdf2" as $bebop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$bebop] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $bebop];
+}

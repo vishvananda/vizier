@@ -6,8 +6,15 @@
     "86",
     "371"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.AFR.yuan-ti-malison",
+    "set.AFR.yuan-ti-malison-alone",
+    "set.AFR.yuan-ti-malison-pair"
+  ]
 }

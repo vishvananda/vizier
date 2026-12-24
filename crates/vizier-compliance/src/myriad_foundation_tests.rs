@@ -80,9 +80,17 @@ fn concurrent_myriad_instances_expire_together() {
 
 #[test]
 fn departed_myriad_source_does_not_bind_its_returned_incarnation() {
+    // The source returns in a later step, so three Swamps pay the recast.
+    let swamps = crate::script_permanents::identified(
+        "A",
+        "oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\"",
+        "a_swamp",
+        1..=3,
+    );
     let source = include_str!("../../../compliance/cases/foundation/myriad/source-leaves.mtg")
-        .replace("  mana A = { blue: 1 };", "  mana A = { blue: 1, black: 1, colorless: 2 };")
+        .replace("state {", &format!("state {{{swamps}"))
         .replace("  B block [];", "  B block [];\n  A pass priority; B pass priority; C pass priority;\n  A pass priority; B pass priority; C pass priority;\n  A pass priority; B pass priority; C pass priority;\n  A pass priority; B pass priority; C pass priority;\n  A cast $subject as $returned;");
+    assert!(source.contains("$a_swamp_3") && source.contains("A cast $subject as $returned;"));
     assert_myriad_lifecycle(
         &source,
         &[
@@ -90,7 +98,7 @@ fn departed_myriad_source_does_not_bind_its_returned_incarnation() {
             "C.life = 17;",
             "$subject.zone = battlefield;",
             "$subject.tapped = false;",
-            "battlefield.objects = [$subject];",
+            "battlefield.objects = [$a_island_1, $a_swamp_1, $a_swamp_2, $a_swamp_3, $subject];",
         ],
     );
 }

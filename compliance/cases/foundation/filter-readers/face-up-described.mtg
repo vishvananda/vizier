@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.filter_readers.face_up_described";
+case = "Secret Plans draws when a permanent its controller owns is turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-readers", "persistence:filter-readers-face-up-described"];
+covers = ["603.2e", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 9, green: 1 };
+  card oracle "7d0d7480-fddf-4841-bc2a-239e03f97f60" as $plans { owner = A; controller = A; zone = battlefield; }
+  card oracle "05221ba6-53fd-4f45-b8b4-493724f75963" as $krotiq { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A activate $krotiq ability printed 1;
+  A activate $krotiq ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,10 +1,12 @@
 //! Damage triggers that sacrifice the Aura attached to the damaged object.
 
+#[cfg(test)]
 use crate::{
     AbilityAst, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
     TriggerSpec, TriggerSubject,
 };
 
+#[cfg(test)]
 pub(crate) fn trigger() -> (AbilityAst, &'static str, &'static str) {
     let trigger = TriggerSpec {
         event: TriggerEventKind::Damage,

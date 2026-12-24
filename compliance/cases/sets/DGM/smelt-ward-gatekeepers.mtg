@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DGM.smelt-ward-gatekeepers";
+case = "With two Gates the Gatekeepers take, untap and give haste to an opposing creature that then attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Smelt-Ward Gatekeepers"];
+covers = ["603.4", "603.6a", "613.1b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "7c6d213b-448a-4231-9f6f-65c8ad49a5f1" as $card { owner = A; zone = hand; }
+  card oracle "7c6d213b-448a-4231-9f6f-65c8ad49a5f1" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $new_gate { owner = A; zone = hand; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $their_gate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A play $new_gate;
+  A cast $second;
+  A choose for $second choice 0 = $stolen;
+  A pass priority;
+  B pass priority;
+  A attack [$stolen] at B;
+}

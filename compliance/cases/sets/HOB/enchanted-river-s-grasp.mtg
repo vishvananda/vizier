@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.HOB.enchanted-river-s-grasp";
+case = "The Aura taps the creature, removes all its counters, removes its abilities and keeps it tapped through the untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Enchanted River's Grasp"];
+covers = ["603.6a", "122.1", "613.1f", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fcc9f3bc-0bc3-4189-a4d0-9698594b99a8" as $card { owner = A; zone = hand; }
+  card oracle "b34601d2-2aeb-4649-9d73-d0895611bd69" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $scion;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

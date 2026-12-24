@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting_cost.snuff_out_short_life";
+case = "A player with 3 life cannot pay 4 life for Snuff Out";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost"];
+covers = ["118.9", "118.3", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 3; }
+  card oracle "324824cb-f938-401c-b9b5-d8908b431ef0" as $snuff { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A cast $snuff choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+}

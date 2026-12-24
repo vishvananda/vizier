@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.unleash-fury";
+case = "Unleash Fury doubles only the power of a four power creature, which then deals eight combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Unleash Fury"];
+covers = ["611.2a", "613.4c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4eaa100c-f1ef-4a2b-9370-5dad7f3a95f2" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $mine;
+  A attack [$mine] at B;
+}

@@ -19,7 +19,9 @@ definitions {
 state {
   card @ninja as $ninja { owner = A; controller = A; zone = hand; }
   card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { colorless: 1, blue: 1, black: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

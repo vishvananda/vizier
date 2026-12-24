@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NPH.impaler-shrike";
+case = "One Shrike is sacrificed after combat damage to draw three cards and the other one is kept";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Impaler Shrike"];
+covers = ["603.2", "701.21a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "db98ee99-d4e5-4623-8446-5cce5d11dca0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "db98ee99-d4e5-4623-8446-5cce5d11dca0" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; }
+}
+
+actions {
+  A attack [$card, $kept] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+}

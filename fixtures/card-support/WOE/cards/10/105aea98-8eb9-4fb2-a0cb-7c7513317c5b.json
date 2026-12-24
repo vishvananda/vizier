@@ -6,8 +6,19 @@
     "240",
     "296"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.WOE.twining-twins",
+    "set.WOE.twining-twins-creature",
+    "set.WOE.twining-twins-exiled",
+    "set.WOE.twining-twins-flyer",
+    "set.WOE.twining-twins-ground",
+    "set.WOE.twining-twins-nontoken",
+    "set.WOE.twining-twins-token"
+  ]
 }

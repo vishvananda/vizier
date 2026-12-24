@@ -6,8 +6,15 @@
     "28",
     "402"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled-entry-counters.overlapping-subtype-entry",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.ECL.personify",
+    "set.ECL.personify-illegal",
+    "set.ECL.personify-partner"
+  ]
 }

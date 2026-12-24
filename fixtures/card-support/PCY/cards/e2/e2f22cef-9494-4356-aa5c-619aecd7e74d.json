@@ -5,8 +5,15 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.rule_changes.timed_block_capacity_admits_two",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.8ED.avatar-of-hope",
+    "set.8ED.avatar-of-hope-block",
+    "set.8ED.avatar-of-hope-four"
+  ]
 }

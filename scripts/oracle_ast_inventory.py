@@ -55,35 +55,40 @@ class SchemaInventory:
         self.examples = {}
         self.admitted_examples = {}
 
-    def walk_fields(self, fields, value, path, present):
+    def _fields(self, fields, value, path, parent):
         if fields == "Unit":
             return
         if "Tuple" in fields:
             items = fields["Tuple"]
             if len(items) == 1:
-                self.walk(items[0], value, path, present)
+                yield from self._walk(items[0], value, path, parent)
             else:
-                self.walk({"Tuple": items}, value, path, present)
+                yield from self._walk({"Tuple": items}, value, path, parent)
             return
         for key, spec in fields["Named"]:
-            self.walk(spec, value[key], f"{path}.{key}", present)
+            yield from self._walk(spec, value[key], f"{path}.{key}", parent)
 
-    def walk(self, spec, value, path, present):
+    def _walk(self, spec, value, path, parent):
         if spec == "Opaque":
             self.unexpanded_types.add("Opaque")
         elif "Option" in spec:
             if value is not None:
-                self.walk(spec["Option"], value, path, present)
+                yield from self._walk(spec["Option"], value, path, parent)
         elif "Vec" in spec:
             for index, item in enumerate(value):
-                self.walk(spec["Vec"], item, f"{path}[{index}]", present)
+                yield from self._walk(spec["Vec"], item, f"{path}[{index}]", parent)
         elif "Tuple" in spec:
             for index, (item_spec, item) in enumerate(zip(spec["Tuple"], value, strict=True)):
-                self.walk(item_spec, item, f"{path}[{index}]", present)
+                yield from self._walk(item_spec, item, f"{path}[{index}]", parent)
         else:
-            self.walk_named(spec["Named"], value, path, present)
+            yield from self.occurrences(spec["Named"], value, path, parent)
 
     def walk_named(self, name, value, path, present):
+        for form, location, _ in self.occurrences(name, value, path):
+            present.setdefault(form, location)
+
+    def occurrences(self, name, value, path, parent=None):
+        """Keep the typed parent even when tuple wrappers share one field path."""
         if name in self.enums:
             adjacent, variants = self.enums[name]
             if adjacent:
@@ -93,15 +98,17 @@ class SchemaInventory:
             else:
                 (variant, payload), = value.items()
             form = f"{name}::{variant}"
-            present.setdefault(form, path)
+            yield form, path, parent
+            parent = (form, path)
             if variant == "Primitive" and isinstance(payload, dict):
-                present.setdefault(f"{form}/{payload['name']}", path)
-            self.walk_fields(variants[variant], payload, path, present)
+                yield f"{form}/{payload['name']}", path, parent
+            yield from self._fields(variants[variant], payload, path, parent)
         elif name in self.structs:
             if name == "Named":
                 form = f"Named::{value['source_type']}/{value['form']}"
-                present.setdefault(form, path)
-            self.walk_fields(self.structs[name], value, path, present)
+                yield form, path, parent
+                parent = (form, path)
+            yield from self._fields(self.structs[name], value, path, parent)
         elif name not in SCALARS:
             self.unexpanded_types.add(name)
 
@@ -154,6 +161,8 @@ def compiler_outcomes(audit):
             outcome = {"status": "catalog_error", "error": row["catalog_error"]}
         else:
             outcome = {"status": "compiled", "catalog_hash": row["catalog_hash"]}
+            if path := row.get("lowering", {}).get("path"):
+                outcome["lowering_path"] = path
         outcomes[oracle_id] = {"name": card["name"], **outcome}
     return outcomes
 
@@ -223,18 +232,24 @@ def bind_blocker(visitor, outcome, row, index):
     }
 
 
-def unique_card_outcomes(indices, faces, outcomes):
-    """Count each card with a unique face containing the form once."""
+def card_counts(indices, faces, outcomes):
+    """Count each Oracle ID once even if several unique faces contain the form."""
     cards = {faces[index]["oracle_id"] for index in indices if faces[index]["status"] == "unique"}
-    return dict(sorted(Counter(outcomes.get(oracle_id, {}).get("status", "unaudited")
-                               for oracle_id in cards).items()))
+    statuses, paths = Counter(), Counter()
+    for oracle_id in cards:
+        outcome = outcomes.get(oracle_id, {})
+        status = outcome.get("status", "unaudited")
+        statuses[status] += 1
+        if status == "compiled":
+            paths[outcome.get("lowering_path", "unknown")] += 1
+    return dict(sorted(statuses.items())), dict(sorted(paths.items()))
 
 
-def inventory(export, schema_path, supplements=(), compiler_audit=None):
+def load_schema(schema_path):
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     version = schema["schema_version"]
     types = schema["schema"]["types"]
-    inputs = {"export": export, "schema": schema_path, "verified_sources": SOURCES}
+    inputs = {"schema": schema_path}
     vocabulary_path = ROOT / f"research/oracle-ast-vocabulary-{version}.json"
     if vocabulary_path.is_file():
         vocabulary = json.loads(vocabulary_path.read_text(encoding="utf-8"))
@@ -242,7 +257,12 @@ def inventory(export, schema_path, supplements=(), compiler_audit=None):
             types.setdefault(name, {"Enum": {"adjacent": False,
                                               "variants": [(variant, "Unit") for variant in variants]}})
         inputs["vocabulary"] = vocabulary_path
-    visitor = SchemaInventory(types)
+    return version, SchemaInventory(types), inputs
+
+
+def inventory(export, schema_path, supplements=(), compiler_audit=None):
+    version, visitor, inputs = load_schema(schema_path)
+    inputs.update(export=export, verified_sources=SOURCES)
     verified = verified_cards()
     outcomes = compiler_outcomes(compiler_audit) if compiler_audit is not None else {}
     faces = []
@@ -297,7 +317,9 @@ def inventory(export, schema_path, supplements=(), compiler_audit=None):
             "example": visitor.examples.get(form),
         }
         if compiler_audit is not None:
-            forms[form]["unique_card_outcomes"] = unique_card_outcomes(indices, faces, outcomes)
+            counts, paths = card_counts(indices, faces, outcomes)
+            forms[form]["unique_card_outcomes"] = counts
+            forms[form]["compiled_card_paths"] = paths
             forms[form]["admitted_example"] = visitor.admitted_examples.get(form)
     report = {
         "schema_version": version,

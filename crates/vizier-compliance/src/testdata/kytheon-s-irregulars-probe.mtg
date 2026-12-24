@@ -13,7 +13,8 @@ definitions {
 
 state {
   player B { life = 20; }
-  mana A = { white: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
   card "Kytheon's Irregulars" as $irregulars { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card @target as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
 }

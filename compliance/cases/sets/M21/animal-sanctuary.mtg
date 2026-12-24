@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.M21.animal-sanctuary";
+case = "Six Sanctuaries put one counter each on a Bird, Cat, Dog, Goat, Ox and Snake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Animal Sanctuary"];
+covers = ["602.2b", "122.1", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 12 };
+  mana B = {};
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c40943-1d7c-4ea2-b34f-8df8b6775701" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $cat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $ox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a1cbac1-ee22-44cf-a37f-a58055f5c9bc" as $snake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $s0 ability printed 2 targeting $bird;
+  A activate $s1 ability printed 2 targeting $cat;
+  A activate $s2 ability printed 2 targeting $dog;
+  A activate $s3 ability printed 2 targeting $goat;
+  A activate $s4 ability printed 2 targeting $ox;
+  A activate $s5 ability printed 2 targeting $snake;
+}

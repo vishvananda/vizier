@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C20.cryptic-trilobite-restricted";
+case = "Mana from Cryptic Trilobite cannot cast a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Cryptic Trilobite"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "28c0fd21-a88a-4a40-853f-2c1810517bc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "708b0321-7de9-4ffd-9d7a-9f4813dd542e" as $en { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $teddy { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $teddy;
+}

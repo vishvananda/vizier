@@ -6,21 +6,8 @@ pub(super) fn encode(request: SourceChoiceInstruction) -> private::EvaluationSou
     use private::evaluation_source_choice::Kind;
     private::EvaluationSourceChoice {
         kind: Some(match request {
-            SourceChoiceInstruction::Prevention(filter) => {
-                Kind::Prevention(private::EvaluationSourceFilter {
-                    kind: Some(match filter {
-                        ChosenSourceFilter::Any => {
-                            private::evaluation_source_filter::Kind::Any(true)
-                        }
-                        ChosenSourceFilter::Color(mask) => {
-                            private::evaluation_source_filter::Kind::Color(u32::from(mask))
-                        }
-                        ChosenSourceFilter::PermanentTypes(mask) => {
-                            private::evaluation_source_filter::Kind::PermanentTypes(u32::from(mask))
-                        }
-                    }),
-                })
-            }
+            SourceChoiceInstruction::Prevention(filter) => Kind::Prevention(encode_filter(filter)),
+            SourceChoiceInstruction::Bind(filter) => Kind::Bind(encode_filter(filter)),
             SourceChoiceInstruction::Redirection(target) => {
                 Kind::Redirection(encode_object_id(target))
             }
@@ -36,25 +23,35 @@ pub(super) fn encode(request: SourceChoiceInstruction) -> private::EvaluationSou
     }
 }
 
+fn encode_filter(filter: ChosenSourceFilter) -> private::EvaluationSourceFilter {
+    use private::evaluation_source_filter::Kind;
+    private::EvaluationSourceFilter {
+        kind: Some(match filter {
+            ChosenSourceFilter::Any => Kind::Any(true),
+            ChosenSourceFilter::Color(mask) => Kind::Color(u32::from(mask)),
+            ChosenSourceFilter::PermanentTypes(mask) => Kind::PermanentTypes(u32::from(mask)),
+        }),
+    }
+}
+
+fn decode_filter(filter: private::EvaluationSourceFilter) -> Result<ChosenSourceFilter, WireError> {
+    use private::evaluation_source_filter::Kind;
+    let mask = |mask| u8::try_from(mask).map_err(|_| super::invalid());
+    Ok(match required(filter.kind, "evaluation.source_filter")? {
+        Kind::Any(true) => ChosenSourceFilter::Any,
+        Kind::Any(false) => return Err(super::invalid()),
+        Kind::Color(colors) => ChosenSourceFilter::Color(mask(colors)?),
+        Kind::PermanentTypes(types) => ChosenSourceFilter::PermanentTypes(mask(types)?),
+    })
+}
+
 pub(super) fn decode(
     encoded: private::EvaluationSourceChoice,
 ) -> Result<SourceChoiceInstruction, WireError> {
     use private::evaluation_source_choice::Kind;
     let request = match required(encoded.kind, "evaluation.source_choice")? {
-        Kind::Prevention(filter) => SourceChoiceInstruction::Prevention(
-            match required(filter.kind, "evaluation.source_filter")? {
-                private::evaluation_source_filter::Kind::Any(true) => ChosenSourceFilter::Any,
-                private::evaluation_source_filter::Kind::Any(false) => return Err(super::invalid()),
-                private::evaluation_source_filter::Kind::Color(mask) => {
-                    ChosenSourceFilter::Color(u8::try_from(mask).map_err(|_| super::invalid())?)
-                }
-                private::evaluation_source_filter::Kind::PermanentTypes(mask) => {
-                    ChosenSourceFilter::PermanentTypes(
-                        u8::try_from(mask).map_err(|_| super::invalid())?,
-                    )
-                }
-            },
-        ),
+        Kind::Prevention(filter) => SourceChoiceInstruction::Prevention(decode_filter(filter)?),
+        Kind::Bind(filter) => SourceChoiceInstruction::Bind(decode_filter(filter)?),
         Kind::Redirection(target) => {
             SourceChoiceInstruction::Redirection(decode_object_id(target)?)
         }
@@ -90,6 +87,10 @@ mod tests {
             SourceChoiceInstruction::Reflection,
             SourceChoiceInstruction::HalfPrevention,
             SourceChoiceInstruction::UnblockedCombat { unprevented: 2 },
+            SourceChoiceInstruction::Bind(ChosenSourceFilter::Any),
+            SourceChoiceInstruction::Bind(ChosenSourceFilter::Color(5)),
+            // The chosen color of a permanent that has none.
+            SourceChoiceInstruction::Bind(ChosenSourceFilter::Color(0)),
         ] {
             assert_eq!(decode(encode(request)).unwrap(), request);
         }
@@ -98,6 +99,7 @@ mod tests {
             SourceChoiceInstruction::Prevention(ChosenSourceFilter::Color(32)),
             SourceChoiceInstruction::Prevention(ChosenSourceFilter::PermanentTypes(0)),
             SourceChoiceInstruction::UnblockedCombat { unprevented: -1 },
+            SourceChoiceInstruction::Bind(ChosenSourceFilter::Color(32)),
         ] {
             assert!(decode(encode(request)).is_err());
         }

@@ -1,0 +1,10 @@
+legal;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $m1, $m2, $m3];
+$created_token_1.damage = 3;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian", "Golem"];
+$theirs.zone = B.graveyard;
+$walker.zone = A.graveyard;

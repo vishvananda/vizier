@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.pridemalkin-unmarked";
+case = "A creature of its controller with a counter tramples over its blocker and one without a counter does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Pridemalkin"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "f9672b63-415a-448b-a3da-140df63a0f0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $marked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$marked, $plain] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$one -> $marked, $two -> $plain];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $marked = [$one: 1, B: 2];
+}

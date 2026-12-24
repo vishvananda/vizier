@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_restriction.source_ability_rejects_non_ally";
+case = "Ally mana cannot activate an ability of a Dragon source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "mana-restriction"];
+covers = ["106.6", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d9a24444-289f-473f-9985-8df275257555" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f48f6a7-906d-4287-8440-06bfabc93b89" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+}
+
+actions {
+  A activate $source ability printed 2 producing red;
+  A activate $subject ability printed 2;
+}

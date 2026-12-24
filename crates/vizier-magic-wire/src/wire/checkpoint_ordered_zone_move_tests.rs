@@ -68,7 +68,7 @@ fn put_lotus_in_graveyard(
             activation: crate::ManaAbilityActivation {
                 source: lotus_on_battlefield,
                 ability_ordinal: 0,
-                mana_kind: Some(crate::state::ManaKind::Blue),
+                mana_kind: Some(crate::state::ManaKind::Blue.into()),
                 sacrifice: None,
                 counters_removed: None,
             },

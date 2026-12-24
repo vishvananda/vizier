@@ -5,8 +5,17 @@
   "collector_numbers": [
     "37"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.MOR.inspired-sprite",
+    "set.MOR.inspired-sprite-flash",
+    "set.MOR.inspired-sprite-ground",
+    "set.MOR.inspired-sprite-nonwizard",
+    "set.MOR.inspired-sprite-unblocked"
+  ]
 }

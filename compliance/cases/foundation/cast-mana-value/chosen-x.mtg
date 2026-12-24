@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cast_mana_value.chosen_x";
+case = "Erratic Cyclops counts chosen X on the spell and leaves toughness unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-mana-value", "persistence:cast-mana-value-chosen-x"];
+covers = ["601.2i", "603.2", "202.3", "608.2h", "202.3e", "613.4c"];
+
+state {
+  card oracle "19a11c33-269a-45d3-86c7-827965053f26" as $source { owner = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 3; target_group 1 = [B]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

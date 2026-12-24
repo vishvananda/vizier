@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.dragonstorm-forecaster";
+case = "Dragonstorm Forecaster finds the named card Boulderborn Dragon and no other Dragon card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Dragonstorm Forecaster"];
+covers = ["602.2b", "701.23a", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "02de8fa3-ac8d-47e5-b137-d5a0b7d8e951" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion;
+    card oracle "1654cab1-0697-4547-b1fe-2d0a61385199" as $dragon;
+  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 1;
+}

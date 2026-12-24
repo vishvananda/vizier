@@ -8,6 +8,7 @@ tags = ["set:TSP", "Ironclaw Buzzardiers", "activated-ability", "combat", "block
 covers = ["509.1b", "602.2b", "611.2a", "613.1f", "702.9b"];
 
 state {
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Ironclaw Buzzardiers" as $buzzardiers {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

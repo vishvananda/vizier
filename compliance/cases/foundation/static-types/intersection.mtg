@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.static_types.intersection";
+case = "Chief of the Foundry boosts only other artifact creatures its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "static", "power", "toughness"];
+covers = ["205.2b", "611.3a", "611.3b", "613.4c"];
+
+state {
+  card oracle "4fdfa41a-75a5-4b36-8c9e-083e26d137e2" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $both { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5089ec1a-f881-4d55-af14-5d996171203b" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$both] at B;
+}

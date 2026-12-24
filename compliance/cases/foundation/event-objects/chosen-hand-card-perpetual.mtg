@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.event_objects.chosen_hand_card_perpetual";
+case = "Veteran Charger gives +2/+2 to the creature card chosen in hand, and to no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects", "digital"];
+covers = ["603.6a", "608.2d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "28a92014-c911-4e64-9072-7f7d9c3d7544" as $charger { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $charger;
+  A choose for $charger choice 0 = $bears;
+}

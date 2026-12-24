@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.tokens.token_takes_its_own_entry_counters";
+case = "A token with vanishing enters with its time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tokens"];
+covers = ["122.6a", "614.1c", "702.63a", "714.2b"];
+
+state {
+  mana A = { white: 1, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "39068bf1-cae4-4ac9-82ef-4e81bf59446e" as $saga { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $saga;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.thunder-dragon";
+case = "Thunder Dragon deals exactly three damage to each creature without flying on both sides and none to fliers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Thunder Dragon"];
+covers = ["603.6a", "120.3e", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "70d9579f-c8a6-4406-afe1-9291fe5ee736" as $card { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "176eeafd-0482-4fa4-9174-10f8b9494d9b" as $flier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

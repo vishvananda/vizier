@@ -5,8 +5,15 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.BRO.machine-over-matter",
+    "set.BRO.machine-over-matter-noreduction",
+    "set.BRO.machine-over-matter-noreduction-legal"
+  ]
 }

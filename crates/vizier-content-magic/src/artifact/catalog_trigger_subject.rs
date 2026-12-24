@@ -1,5 +1,5 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
-use crate::TriggerSubject;
+use crate::{DamageWatch, TriggerSubject};
 
 pub(super) const fn tag(subject: TriggerSubject) -> u8 {
     subject.runtime_tag()
@@ -39,6 +39,13 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
         30 => TriggerSubject::AttachedDamageRecipientObject,
         31 => TriggerSubject::DamagedByAttachedSourceThisTurn,
         32 => TriggerSubject::EnchantedCreatureCombatDamage,
+        34 => TriggerSubject::SourceAttackingAlone,
+        35 => TriggerSubject::ControlledCreatureCombatDamage,
+        36..=39 => match DamageWatch::from_fixed_tag(tag) {
+            Some(watch) => TriggerSubject::MatchingDamage(watch),
+            None => return None,
+        },
+        40 => TriggerSubject::SimultaneousMatching,
         _ => return None,
     })
 }
@@ -46,6 +53,10 @@ pub(super) const fn from_tag(tag: u8) -> Option<TriggerSubject> {
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    fn fixed(tag: u8) -> TriggerSubject {
+        TriggerSubject::MatchingDamage(DamageWatch::from_fixed_tag(tag).expect("fixed damage tag"))
+    }
 
     pub(crate) fn source_union_tag_round_trips_and_preserves_previous_tags() {
         // Payload-bearing subject tags must not be accepted by the tag-only decoder.
@@ -71,6 +82,8 @@ pub(super) mod tests {
             (TriggerSubject::SourceWithTwoOtherAttackers, 14),
             (TriggerSubject::SourceWithGreaterPowerAttacker, 17),
             (TriggerSubject::SourceAttackingMostLifePlayer, 18),
+            (TriggerSubject::SourceAttackingAlone, 34),
+            (TriggerSubject::ControlledCreatureCombatDamage, 35),
             (TriggerSubject::ControlledCreatureTokensCombatDamage, 15),
             (TriggerSubject::ControlledEnchantedCreatureCombatDamage, 19),
             (TriggerSubject::AttacksAttachedPlayer, 20),
@@ -84,11 +97,29 @@ pub(super) mod tests {
             (TriggerSubject::AttachedCombatDamageRecipient, 28),
             (TriggerSubject::DamagedAttachedObject, 29),
             (TriggerSubject::AttachedDamageRecipientObject, 30),
+            (fixed(36), 36),
+            (fixed(37), 37),
+            (fixed(38), 38),
+            (fixed(39), 39),
+            (TriggerSubject::SimultaneousMatching, 40),
         ] {
             assert_eq!(tag(subject), expected);
             assert_eq!(from_tag(expected), Some(subject));
         }
         assert_eq!(from_tag(0), None);
         assert_eq!(from_tag(33), None);
+        // The coded tag carries a payload, so the tag alone is refused.
+        assert_eq!(from_tag(41), None);
+        for code in 0..1536 {
+            if let Some(watch) = DamageWatch::from_code(code) {
+                assert_eq!(watch.code(), code);
+                assert!(watch.has_recipient());
+                assert_eq!(tag(TriggerSubject::MatchingDamage(watch)), 41);
+            }
+        }
+        for tag in 36..=39 {
+            let watch = DamageWatch::from_fixed_tag(tag).unwrap();
+            assert_eq!(DamageWatch::from_code(watch.code()), None);
+        }
     }
 }

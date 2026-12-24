@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.object_sets.standing_convoke_other_spell";
+case = "A nonartifact spell takes no convoke from Chief Engineer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-sets", "persistence:object-sets-standing-convoke-other-spell"];
+covers = ["611.3a", "702.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1 };
+  card oracle "02dbb6f8-ef84-4156-87dc-34033e64fdb7" as $engineer { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $helper { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  checkpoint;
+  A cast $spell;
+}

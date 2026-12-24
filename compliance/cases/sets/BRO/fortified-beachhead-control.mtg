@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BRO.fortified-beachhead-control";
+case = "Fortified Beachhead enters untapped when its controller has a Soldier, and makes blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Fortified Beachhead"];
+covers = ["614.1c", "605.1a"];
+
+state {
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "387fe395-e4a0-4fb2-8d6c-88a1a21d2ed8" as $land { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $land choice 0 = 1;
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+}

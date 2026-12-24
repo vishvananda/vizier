@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.krosan-tusker-decline";
+case = "The search of a cycled Krosan Tusker may be declined, and the cycling draw still happens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Krosan Tusker"];
+covers = ["603.5", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "82406175-63b3-4972-be8b-db0e70c908cb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "02418479-9455-417f-a6a1-004356faff37" as $other; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

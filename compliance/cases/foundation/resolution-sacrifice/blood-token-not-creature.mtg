@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.resolution_sacrifice.blood_token_not_creature";
+case = "Wedding Security cannot sacrifice a creature in place of a Blood token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sacrifice", "payment", "persistence:resolution-sacrifice-blood-token-not-creature"];
+covers = ["118.12", "608.2d", "701.21a", "111.10g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "86360908-6b8b-4c1c-9e10-4f3d389aaa3e" as $security { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d" as $socialite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $socialite hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$security] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $security choice 0 = [$bear];
+}

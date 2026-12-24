@@ -69,6 +69,7 @@ fn event(
             kind,
             before: CheckedI64::new(before),
             after: CheckedI64::new(after),
+            by: None,
         },
     }
 }
@@ -137,6 +138,7 @@ pub(crate) fn last_removal_is_separate_and_survives_readded_counter_and_checkpoi
         kind: TIME_COUNTER,
         before: CheckedI64::new(before),
         after: CheckedI64::new(after),
+        by: None,
     };
     // Set up the counters through the same reducer used by real spells.
     assert!(matches!(
@@ -144,6 +146,7 @@ pub(crate) fn last_removal_is_separate_and_survives_readded_counter_and_checkpoi
             meta,
             RulesSource::Rule(RuleTag(70263)),
             super::command::BoundaryPlan {
+                reveal_grants: Vec::new(),
                 before: vec![change(0, 2), change(2, 0), change(0, 1)],
                 ..super::command::BoundaryPlan::default()
             }
@@ -219,6 +222,7 @@ fn counter_cancellation_observes_only_the_surviving_source() {
         &mut engine,
         1,
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             before: [
                 (live, PLUS_ONE_PLUS_ONE_COUNTER, 1),
                 (live, MINUS_ONE_MINUS_ONE_COUNTER, 1),
@@ -232,6 +236,7 @@ fn counter_cancellation_observes_only_the_surviving_source() {
                     kind,
                     before: CheckedI64::ZERO,
                     after: count.into(),
+                    by: None,
                 },
             )
             .collect(),
@@ -285,6 +290,7 @@ fn concurrent_last_counter_triggers_do_not_sacrifice_a_reentered_source() {
                 kind: TIME_COUNTER,
                 before: CheckedI64::new(before),
                 after: CheckedI64::new(after),
+                by: None,
             })
         })
         .collect();
@@ -292,6 +298,7 @@ fn concurrent_last_counter_triggers_do_not_sacrifice_a_reentered_source() {
         &mut engine,
         1,
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             before: changes,
             ..super::command::BoundaryPlan::default()
         },
@@ -315,6 +322,7 @@ fn concurrent_last_counter_triggers_do_not_sacrifice_a_reentered_source() {
         &mut engine,
         3,
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             zone_change_batches: vec![vec![leave]],
             ..super::command::BoundaryPlan::default()
         },
@@ -333,6 +341,7 @@ fn concurrent_last_counter_triggers_do_not_sacrifice_a_reentered_source() {
         &mut engine,
         4,
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             zone_change_batches: vec![vec![enter]],
             ..super::command::BoundaryPlan::default()
         },

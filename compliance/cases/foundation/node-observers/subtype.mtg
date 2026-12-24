@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.node_observers.subtype";
+case = "Kaheera gives a Cat Beast one bonus and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "static", "subtype", "vigilance"];
+covers = ["205.3b", "508.1f", "611.3a", "613.4c", "702.20b"];
+
+state {
+  card oracle "35428c77-9731-4d4d-8f75-e939a491cf86" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00d1596a-c3e2-4109-86da-388934a0c652" as $both { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00d1596a-c3e2-4109-86da-388934a0c652" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$both, $other] at B;
+}

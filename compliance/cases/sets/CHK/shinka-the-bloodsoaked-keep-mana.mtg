@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CHK.shinka-the-bloodsoaked-keep-mana";
+case = "Shinka taps for the red mana of a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Shinka, the Bloodsoaked Keep"];
+covers = ["605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "255b937f-c9c9-4ae9-815e-17418eba0602" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boots;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OGW.wall-of-resurgence-declined";
+case = "Declining to put the counters leaves the land a plain land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Wall of Resurgence"];
+covers = ["603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8771e241-e69b-4e21-9108-223a9488e9c7" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

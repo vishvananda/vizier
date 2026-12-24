@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ISD.elder-cathar";
+case = "One Elder Cathar puts two counters on a Human, the other one counter on a creature that is not a Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Elder Cathar"];
+covers = ["603.6c", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "ba9ac0a9-735d-4bca-9d24-586aca963872" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba9ac0a9-735d-4bca-9d24-586aca963872" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $card;
+  A choose for $card choice 0 = $human;
+  A pass priority;
+  B pass priority;
+  A cast $s2 targeting $second;
+  A choose for $second choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

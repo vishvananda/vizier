@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.VOW.inspired-idea";
+case = "Inspired Idea draws three cards and reduces the maximum hand size of its caster to four at the cleanup step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Inspired Idea"];
+covers = ["121.2", "402.2", "514.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5f1386d5-b802-46b2-9803-275621ebda80" as $spell { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $old1 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $old2 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $old3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+  }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$old1, $old2];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C20.flawless-maneuver-no-commander";
+case = "Without a commander Flawless Maneuver cannot be cast without its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Flawless Maneuver"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4e183439-17d2-47ff-9d99-5e22821d91e3" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $answer { owner = B; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $leader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $kill targeting $theirs;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

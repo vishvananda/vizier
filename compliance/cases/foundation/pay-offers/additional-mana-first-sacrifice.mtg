@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.pay_offers.additional_mana_first_sacrifice";
+case = "The second printed alternative of an additional cost, a sacrifice, is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "pay-offers", "persistence:pay-offers-additional-mana-first-sacrifice"];
+covers = ["601.2b", "601.2f", "601.2h"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "a75087aa-41bd-4e0f-a118-61b5209356f5" as $glare { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payment { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $glare hold choosing { sacrifice = $payment; target_group 1 = [$target]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

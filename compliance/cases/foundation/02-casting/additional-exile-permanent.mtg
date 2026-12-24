@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casting.additional_exile_permanent";
+case = "Necrotic Fumes exiles a controlled creature as its casting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "additional-cost", "boundary:recipient-root-order", "persistence:additional-exile-permanent"];
+covers = ["601.2c", "601.2h"];
+state {
+  mana A = { black: 2, colorless: 1 };
+  card oracle "784108b9-dc85-4344-8c71-d527c4f850c0" as $subject { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $payment { owner = B; controller = A; zone = battlefield; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $target { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast $subject hold choosing { exile = $payment; target_group 1 = [$target]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

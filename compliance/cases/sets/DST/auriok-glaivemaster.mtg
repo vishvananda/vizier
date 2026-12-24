@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DST.auriok-glaivemaster";
+case = "The equipped creature deals first strike damage and takes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Auriok Glaivemaster"];
+covers = ["702.7b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "77ec26f9-c7de-4bd8-bafb-8b9825891015" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "77ec26f9-c7de-4bd8-bafb-8b9825891015" as $bare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $lord;
+  A attack [$lord] at B hold;
+  B block [$blocker -> $lord];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

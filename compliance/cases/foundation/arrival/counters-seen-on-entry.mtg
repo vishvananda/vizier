@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.arrival.counters_seen_on_entry";
+case = "A creature returned with two counters is already large enough for an entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrival", "persistence:arrival-counters-seen-on-entry"];
+covers = ["122.1a", "122.6a", "603.6a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "264f944b-386b-4378-9764-4a8bde246809" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $returned { owner = A; zone = graveyard; }
+  card oracle "d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd" as $bond { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn { owner = A; zone = library; }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell targeting $returned hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

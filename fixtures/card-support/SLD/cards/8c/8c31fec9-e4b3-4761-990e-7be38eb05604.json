@@ -6,8 +6,18 @@
     "281",
     "1911"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.SOC.karmic-guide",
+    "set.SOC.karmic-guide-decline",
+    "set.SOC.karmic-guide-ground",
+    "set.SOC.karmic-guide-murder",
+    "set.SOC.karmic-guide-murder-partner",
+    "set.SOC.karmic-guide-noblock"
+  ]
 }

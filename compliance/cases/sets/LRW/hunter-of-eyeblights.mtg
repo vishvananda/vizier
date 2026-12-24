@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LRW.hunter-of-eyeblights";
+case = "Hunter of Eyeblights puts one counter on a creature it does not control and destroys a creature with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Hunter of Eyeblights"];
+covers = ["603.6a", "122.1a", "602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "34d5f249-df46-49d1-a692-da2348fbc51e" as $new { owner = A; zone = hand; }
+  card oracle "34d5f249-df46-49d1-a692-da2348fbc51e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $marked { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $new;
+  A choose for $new choice 0 = $marked;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 targeting $victim;
+}

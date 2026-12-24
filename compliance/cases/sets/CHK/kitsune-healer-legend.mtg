@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CHK.kitsune-healer-legend";
+case = "Kitsune Healer prevents all damage from two Lightning Bolts to a legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kitsune Healer"];
+covers = ["615.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "9c6bd752-e3c8-408c-96f4-16405a653161" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $legend;
+  A pass priority;
+  B cast $bolt1 targeting $legend;
+  A pass priority;
+  B cast $bolt2 targeting $legend;
+}

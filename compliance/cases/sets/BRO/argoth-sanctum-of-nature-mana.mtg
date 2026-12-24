@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.argoth-sanctum-of-nature-mana";
+case = "Argoth taps for green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Argoth, Sanctum of Nature"];
+covers = ["605.3b", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "62648946-1708-48f4-ba40-c057563ab11b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

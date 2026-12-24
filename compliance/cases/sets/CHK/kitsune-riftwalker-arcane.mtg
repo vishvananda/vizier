@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CHK.kitsune-riftwalker-arcane";
+case = "B aims the Arcane spell Glacial Ray at Kitsune Riftwalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Kitsune Riftwalker"];
+covers = ["702.16b", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "87e44296-6c79-4065-aa54-33e508293a79" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting $card;
+}

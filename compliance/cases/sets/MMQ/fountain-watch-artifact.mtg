@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MMQ.fountain-watch-artifact";
+case = "Its controller's artifact cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Fountain Watch"];
+covers = ["702.18a", "613.1f", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "e6527ba3-3293-4a29-a2f9-7a81f8f27b7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $myseal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $spare { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s0 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s0 targeting $spare;
+  A cast $s1 targeting $mine;
+}

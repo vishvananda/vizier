@@ -12,7 +12,8 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   card "Dauthi Jackal" as $jackal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Thalakos Sentry" as $blocker { counters = {"+0/+2": 1, "-1/-1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { black: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

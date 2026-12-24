@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LEG.chromium";
+case = "Chromium flies and gets plus four for three blockers, two beyond the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Chromium"];
+covers = ["702.9a", "702.23a", "509.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c91ae5d-0320-46a7-98d2-df0918202478" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$o1 -> $card, $o2 -> $card, $o3 -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$o1: 2, $o2: 2, $o3: 7];
+}

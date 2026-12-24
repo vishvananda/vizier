@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.gift-of-the-viper";
+case = "Gift of the Viper untaps a creature and its reach and deathtouch counters let it block and destroy a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Gift of the Viper"];
+covers = ["122.1a", "122.1b", "702.17b", "702.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7b1a59db-0ffc-490b-a881-c8192f3747db" as $card { owner = A; zone = hand; }
+  card oracle "49c7b7c6-c8dc-4871-9103-b057d2034c3e" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$flyer] at B hold;
+  A cast $card targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $flyer];
+}

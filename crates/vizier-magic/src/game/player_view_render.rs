@@ -235,7 +235,7 @@ mod tests {
 
     fn fixture() -> (CardPack, VisibleTextRecipe) {
         let pack = CardPack::from_json_lines(
-            r#"{"oracle_id":"00000000-0000-4000-8000-00000000b001","name":"Two Source Land","layout":"normal","type_line":"Land","oracle_text":"{T}: Add {W}.\n{T}: Add {U}."}"#,
+            r#"{"oracle_id":"00000000-0000-4000-8000-00000000b001","name":"Two Source Land","layout":"normal","type_line":"Land — Plains Island","oracle_text":"({T}: Add {W} or {U}.)"}"#,
         ).unwrap();
         let card = &pack.catalog().cards[0];
         let face = pack.catalog().face(card.default_face).unwrap();

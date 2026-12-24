@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMC.hero-of-precinct-one";
+case = "Only a multicolored spell of the controller makes a white Human token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Hero of Precinct One"];
+covers = ["603.2", "105.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 1 };
+  mana B = { white: 1, green: 1 };
+  card oracle "5a66802a-76f9-4a31-a776-24110dcfca64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "beab66e0-2b6c-478f-ba42-8c0c216a527e" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+  A cast $wolf;
+  A pass priority;
+  B cast $theirs targeting B;
+}

@@ -14,6 +14,7 @@ pub const COMMITTED_SACRIFICES: u16 = 65_521;
 pub const OPPONENT_NONLAND: SacrificePair = SacrificePair {
     scope: SacrificeScope::Opponents,
     domains: [SacrificeDomain::Nonland, SacrificeDomain::Absent],
+    count: 1,
 };
 
 /// The producer binds the stack trigger's real source in normal context.

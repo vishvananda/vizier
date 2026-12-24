@@ -31,6 +31,8 @@ fn any_color_mana_ability(mana_cost: Option<CostExprId>) -> AbilityDefinition {
         conditions: Vec::new(),
         tracking: ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
 
     AbilityDefinition {
@@ -48,6 +50,7 @@ fn any_color_mana_ability(mana_cost: Option<CostExprId>) -> AbilityDefinition {
         variable_mana_life_gain_bound: None,
         variable_maximum: None,
         trigger: None,
+        trigger_rule: None,
         resolution_payment: None,
         resolution_sacrifice: None,
         resolution_object_choice: None,
@@ -69,6 +72,7 @@ fn any_color_mana_ability(mana_cost: Option<CostExprId>) -> AbilityDefinition {
             resolution: Some(ProgramId::from_index(0)),
             ..AbilityPrograms::default()
         },
+        display: None,
     }
 }
 

@@ -12,12 +12,13 @@ use super::{
     CHOSEN_SOURCE_DAMAGE_REDIRECTION_TO_TARGET_PREDICATE,
     CHOSEN_SOURCE_DAMAGE_REFLECTION_PREDICATE, CHOSEN_UNBLOCKED_COMBAT_DAMAGE_PREVENTION_PREDICATE,
     COMBAT_DAMAGE_PREVENTION_PREDICATE, CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE,
-    CardSubstrate, DAMAGE_REDIRECTION_TO_PLAYER_PREDICATE, DESTRUCTION_REMOVE_DAMAGE_CLASS,
-    DESTRUCTION_REMOVE_DAMAGE_PREDICATE, DamageEvent, DamageRecipient, EffectId, EffectKind,
-    FLYING_CREATURE_DAMAGE_PREVENTION_PREDICATE, LOCKED_DAMAGE_PREVENTION_PREDICATE,
-    MagicEventKind, MagicState, OBJECT_COMBAT_DAMAGE_PREVENTION_PREDICATE,
-    OBJECT_DAMAGE_PREVENTION_PREDICATE, REGENERATION_DESTROY_PREDICATE,
-    REGENERATION_REPLACEMENT_CLASS, Representation, SOURCE_COMBAT_DAMAGE_PREVENTION_PREDICATE,
+    CardSubstrate, DAMAGE_CANT_BE_PREVENTED, DAMAGE_REDIRECTION_TO_PLAYER_PREDICATE,
+    DESTRUCTION_REMOVE_DAMAGE_CLASS, DESTRUCTION_REMOVE_DAMAGE_PREDICATE, DamageEvent,
+    DamageRecipient, EffectId, EffectKind, FLYING_CREATURE_DAMAGE_PREVENTION_PREDICATE,
+    LOCKED_DAMAGE_PREVENTION_PREDICATE, MagicEventKind, MagicState,
+    OBJECT_COMBAT_DAMAGE_PREVENTION_PREDICATE, OBJECT_DAMAGE_PREVENTION_PREDICATE,
+    REGENERATION_DESTROY_PREDICATE, REGENERATION_REPLACEMENT_CLASS, Representation,
+    SOURCE_COMBAT_DAMAGE_PREVENTION_PREDICATE, SOURCE_DAMAGE_CANT_BE_PREVENTED,
     TARGET_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE, TypedValue, UNTAP_NEXT_CONTROLLER_PREDICATE,
     UNTAP_NEXT_EFFECT_CONTROLLER_PREDICATE, UNTAP_STEP_RESTRICTION_PREDICATE,
     UNTAP_STEP_RESTRICTION_WHILE_COUNTER_PREDICATE, duration_active,
@@ -205,6 +206,11 @@ pub fn proposal_interceptions(
     for game in games {
         candidates.extend(state.proposal_effect_candidates(game, proposal));
     }
+    // A prevention effect prevents nothing while no damage can be prevented,
+    // so the event need not have applied it (rule 615.12).
+    let unpreventable = !candidates.is_empty() && proposal == ProposalKind::Damage && {
+        proposal_games(state, event).any(|game| damage_prevention_forbidden(state, game, event))
+    };
     let mut effects = candidates
         .iter()
         .filter_map(|id| {
@@ -231,6 +237,7 @@ pub fn proposal_interceptions(
                 }
                 EffectKind::Prevention(value)
                     if value.proposal_kind == proposal
+                        && !unpreventable
                         && !damage_interception_restricted(state, effect, event)
                         && prevention_applies(state, effect, value, event) =>
                 {
@@ -268,6 +275,8 @@ fn proposal_interceptions_complete_scan(
     proposal: ProposalKind,
     consumed: &BTreeSet<EffectId>,
 ) -> Vec<ProposalInterception> {
+    let unpreventable = proposal == ProposalKind::Damage
+        && proposal_games(state, event).any(|game| damage_prevention_forbidden(state, game, event));
     let mut effects = proposal_effects(state, event)
         .filter(|(id, effect)| {
             !consumed.contains(id)
@@ -290,6 +299,7 @@ fn proposal_interceptions_complete_scan(
             }
             EffectKind::Prevention(value)
                 if value.proposal_kind == proposal
+                    && !unpreventable
                     && !damage_interception_restricted(state, effect, event)
                     && prevention_applies(state, effect, value, event) =>
             {
@@ -324,6 +334,7 @@ fn proposal_affects_game(
         | MagicEventKind::EvidenceCollected { game: affected, .. }
         | MagicEventKind::CardsLookedAt { game: affected, .. }
         | MagicEventKind::Surveilled { game: affected, .. }
+        | MagicEventKind::KeywordActionPerformed { game: affected, .. }
         | MagicEventKind::CardsDrawn { game: affected, .. }
         | MagicEventKind::PlayerCounterChanged { game: affected, .. }
         | MagicEventKind::TeamCounterChanged { game: affected, .. } => *affected == game,
@@ -428,6 +439,37 @@ fn replacement_applies(
         ) => false,
         _ => true,
     }
+}
+
+/// Whether an effect of this game says that no damage of this event can be
+/// prevented: all damage, or that of each source that deals it (rule 615.12).
+/// One pass over the effects of the game for each assignment.
+fn damage_prevention_forbidden(
+    state: &MagicState,
+    game: super::GameInstanceId,
+    event: &MagicEventKind,
+) -> bool {
+    let forbidden = |tag: super::RuleTag, source: Option<&super::ObjectReference>| {
+        state.effects().in_game(game).any(|(_, effect)| {
+            matches!(&effect.kind, EffectKind::Query(query)
+                if query.kind == super::RuleQueryKind::Restriction && query.query == tag)
+                && source.is_none_or(|source| {
+                    matches!(&effect.source, super::RulesSource::Object(made) if made == source)
+                })
+                && duration_active(state, &effect.duration)
+        })
+    };
+    if forbidden(DAMAGE_CANT_BE_PREVENTED, None) {
+        return true;
+    }
+    let MagicEventKind::DamageDealt(damage) = event else {
+        return false;
+    };
+    !damage.assignments.is_empty()
+        && damage
+            .assignments
+            .iter()
+            .all(|assignment| forbidden(SOURCE_DAMAGE_CANT_BE_PREVENTED, Some(&assignment.source)))
 }
 
 fn damage_interception_restricted(
@@ -701,7 +743,8 @@ fn prevention_applies(
         Some(
             FLYING_CREATURE_DAMAGE_PREVENTION_PREDICATE
             | super::ATTACKING_CREATURE_WITHOUT_FLYING_DAMAGE_PREVENTION_PREDICATE
-            | super::FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE,
+            | super::FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
+            | super::CREATED_DAMAGE_EFFECT_PREDICATE,
         ) => false,
         Some(OBJECT_DAMAGE_PREVENTION_PREDICATE) => {
             let Some(super::TypedValue::Object(target)) = effect.captured.first() else {
@@ -831,6 +874,7 @@ fn event_proposal_kinds(event: &MagicEventKind) -> Vec<ProposalKind> {
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::ObjectsMerged { .. }
         | MagicEventKind::RegionShuffled(_)
         | MagicEventKind::GameInstanceCreated(_)

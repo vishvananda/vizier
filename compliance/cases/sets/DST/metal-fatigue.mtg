@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.metal-fatigue";
+case = "Metal Fatigue taps the artifacts of both players and leaves a creature, an enchantment and a land untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Metal Fatigue"];
+covers = ["701.26a", "205.2a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f817352a-908a-4cb5-8e10-feeb770540fc" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $constr { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

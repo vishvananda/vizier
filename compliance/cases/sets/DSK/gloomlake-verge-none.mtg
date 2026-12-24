@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.gloomlake-verge-none";
+case = "Gloomlake Verge refuses black when only the opponent has a Island or a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Gloomlake Verge"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "d71bda4c-3dee-4398-8fd0-f77d8743b887" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d71bda4c-3dee-4398-8fd0-f77d8743b887" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $v1 ability printed 1;
+  A activate $v2 ability printed 2;
+}

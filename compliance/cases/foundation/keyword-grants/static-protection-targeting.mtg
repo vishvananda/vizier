@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.keyword_grants.static_protection_targeting";
+case = "A red spell cannot target a creature that Absolute Law protects";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword-grants", "persistence:keyword-grants-static-protection-targeting"];
+covers = ["611.3a", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f4aa8391-34d5-4ad2-a981-9aa08f8229db" as $law { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  checkpoint;
+  A cast $shock targeting $bears;
+}

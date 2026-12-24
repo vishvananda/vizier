@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.defacing-duskmage-one-draw";
+case = "One draw of the opponent and two draws of the controller do not prepare Defacing Duskmage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Defacing Duskmage // Vandal's Edit"];
+covers = ["603.2", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27c366cf-00d7-47d4-9577-736bfc4a3b81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $m1;
+  B pass priority;
+  A cast $m2;
+}

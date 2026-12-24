@@ -7,6 +7,7 @@ pub(super) fn tag(reason: ZoneMoveReason) -> Option<u8> {
         ZoneMoveReason::Ordinary => Some(1),
         ZoneMoveReason::Sacrifice => Some(2),
         ZoneMoveReason::Discard(DiscardCause::Cost) => Some(3),
+        ZoneMoveReason::Discard(DiscardCause::Cycling) => Some(4),
         ZoneMoveReason::Discard(DiscardCause::Effect | DiscardCause::TurnBased)
         | ZoneMoveReason::Exploit(_) => None,
     }

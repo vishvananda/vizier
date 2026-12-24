@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.death_numeric.source_option";
+case = "Mycoid Shepherd still offers life when its own power has been reduced below five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-numeric", "persistence:death-numeric-source-option"];
+covers = ["603.2", "603.6c", "603.10a", "700.4", "704.5f", "603.5"];
+
+state {
+  card oracle "c4a4e607-7f37-4dc6-8fc0-f77bdafeb919" as $source { owner = A; zone = battlefield; }
+  card oracle "494c819d-7d73-432b-8c96-4cb9dcd31094" as $weak { owner = A; zone = hand; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $weak targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+}

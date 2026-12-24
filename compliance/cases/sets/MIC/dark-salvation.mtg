@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MIC.dark-salvation";
+case = "The target player gets X Zombies and the target creature gets minus one for each Zombie of that player only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Dark Salvation"];
+covers = ["107.3a", "111.4", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f5c2b700-da52-4436-b234-e32ba7759e17" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $my_zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $their_zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [B]; target_group 2 = [$crab]; };
+}

@@ -152,7 +152,7 @@ fn decode(program: &Program) -> Option<Payload> {
         [
             Operation::Query {
                 out: current,
-                kind: QueryKind::CurrentObject,
+                kind: QueryKind::CurrentObject | QueryKind::ImmediateSuccessor,
                 inputs: current_inputs,
             },
             Operation::AsTarget {

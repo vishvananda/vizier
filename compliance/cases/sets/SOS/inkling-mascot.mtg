@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SOS.inkling-mascot";
+case = "An instant and a sorcery on a creature each give flying and surveil one, while a spell on a player and an Aura spell do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Inkling Mascot"];
+covers = ["603.2", "701.25a", "702.9b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 1, black: 1 };
+  mana B = {};
+  card oracle "0f0959ff-4464-4738-9d79-5b06f368f144" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $speed { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $lure targeting $card;
+  A cast $speed targeting $mine;
+  A choose for $card choice 0 = $t1;
+  A pass priority;
+  B pass priority;
+  A cast $haze targeting $mine;
+  A choose for $card choice 0 = $t2;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

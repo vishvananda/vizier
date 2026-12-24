@@ -1,0 +1,9 @@
+legal;
+$card.power = 7;
+$card.toughness = 6;
+$blocker.zone = B.graveyard;
+B.life = 15;
+$pilot.tapped = true;
+$created_token_1.tapped = true;
+$created_token_1.subtypes = ["Vibranium"];
+battlefield.objects = [$card, $pilot, $created_token_1];

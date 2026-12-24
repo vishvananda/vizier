@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JOU.kiora-s-dismissal";
+case = "Kioras Dismissal returns two enchantments to the hands of their owners and leaves the third";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Kiora's Dismissal"];
+covers = ["601.2f", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "6f866b14-dcdd-4c7d-b935-6db431d83b86" as $card { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $second { owner = B; controller = A; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$first, $second]; };
+}

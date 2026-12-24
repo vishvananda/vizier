@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FDN.nullpriest-of-oblivion";
+case = "Unkicked returns nothing, kicked returns the creature card to the battlefield, menace takes two blockers and lifelink gains two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Nullpriest of Oblivion"];
+covers = ["702.33a", "603.4", "702.111b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "c1111228-ef88-4b64-91e0-66ee32a1f5e4" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c1111228-ef88-4b64-91e0-66ee32a1f5e4" as $plain { owner = A; zone = hand; }
+  card oracle "c1111228-ef88-4b64-91e0-66ee32a1f5e4" as $paid { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain;
+  A cast $paid choosing { choice 0 = true; };
+  A choose for $paid choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $att, $b2 -> $att];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $att = [$b1: 2, $b2: 0];
+}

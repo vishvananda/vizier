@@ -1,0 +1,884 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use super::{
+    ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, staged_choice,
+    staged_gap, staged_sequence, waiting_positions,
+};
+use crate::{
+    ActionKind, DecisionKind, IR_VERSION, Operation, Program, ProgramKind, ProposalKind, QueryKind,
+    Register, SelectorKind, ValueType,
+};
+
+const TARGET: Register = Register::new(0, ValueType::Target);
+const PLAYER: Register = Register::new(1, ValueType::Player);
+const OWNER: Register = Register::new(2, ValueType::Player);
+const COUNT: Register = Register::new(3, ValueType::Int);
+const LIFE: Register = Register::new(4, ValueType::Int);
+
+fn program(operations: Vec<Operation>) -> Program {
+    Program {
+        version: IR_VERSION,
+        continuation_version: crate::CONTINUATION_VERSION,
+        kind: ProgramKind::Resolution,
+        parameters: vec![TARGET, PLAYER],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::new(),
+        operations,
+    }
+}
+
+fn validate() -> Operation {
+    Operation::ValidateTarget {
+        target: TARGET,
+        target_spec: 1,
+    }
+}
+
+fn act(kind: ActionKind, inputs: Vec<Register>, waits: bool) -> Operation {
+    Operation::ApplyAction {
+        kind,
+        inputs,
+        continuation_slot: waits.then_some(0),
+        item_bound: 1,
+    }
+}
+
+fn read(out: Register, kind: QueryKind, input: Register) -> Operation {
+    Operation::Query {
+        out,
+        kind,
+        inputs: vec![input],
+    }
+}
+
+fn number(out: Register, value: i64) -> Operation {
+    Operation::ConstInt { out, value }
+}
+
+fn discard(player: Register) -> Operation {
+    act(ActionKind::DiscardChosen, vec![player, COUNT], true)
+}
+
+/// Destroy a permanent, then the controller discards a card.
+#[test]
+fn a_rebuild_skips_a_completed_effect_and_repeats_only_the_live_reads() {
+    let program = program(vec![
+        validate(),
+        read(OWNER, QueryKind::Controller, TARGET),
+        act(ActionKind::DestroyObject, vec![TARGET, OWNER], false),
+        number(COUNT, 1),
+        discard(PLAYER),
+        Operation::Return,
+    ]);
+    let staged = staged_choice(&program, &ChoicePosition::root(4)).unwrap();
+    assert_eq!(staged.replay, [[3]]);
+    assert_eq!(staged.live, BTreeSet::from([PLAYER.index, COUNT.index]));
+    assert!(staged.targets.is_empty());
+    assert!(staged_sequence(&program));
+}
+
+/// The controller of a permanent that the effect destroyed is a value from
+/// before the effect, and the state no longer gives it.
+#[test]
+fn a_value_read_before_an_effect_is_kept_in_the_record() {
+    let program = program(vec![
+        validate(),
+        read(OWNER, QueryKind::Controller, TARGET),
+        act(ActionKind::DestroyObject, vec![TARGET, OWNER], false),
+        number(COUNT, 1),
+        discard(OWNER),
+        Operation::Return,
+    ]);
+    let staged = staged_choice(&program, &ChoicePosition::root(4)).unwrap();
+    assert_eq!(staged.kept, [OWNER]);
+    assert_eq!(staged.replay, [[3]]);
+    assert!(staged_sequence(&program));
+}
+
+/// An instruction after the choice also needs its values.
+#[test]
+fn the_instructions_after_the_choice_keep_their_values() {
+    let lose = |amount| Operation::ProposeEvent {
+        kind: ProposalKind::LifeChange,
+        inputs: vec![PLAYER, amount],
+    };
+    let mut operations = vec![
+        validate(),
+        read(LIFE, QueryKind::ObjectPower, TARGET),
+        act(ActionKind::DestroyObject, vec![TARGET, PLAYER], false),
+        number(COUNT, 1),
+        discard(PLAYER),
+        lose(LIFE),
+        Operation::Return,
+    ];
+    let before = staged_choice(&program(operations.clone()), &ChoicePosition::root(4)).unwrap();
+    assert_eq!(before.kept, [LIFE]);
+    assert_eq!(before.replay, [[3]]);
+    operations.swap(1, 2);
+    let after = program(operations);
+    let staged = staged_choice(&after, &ChoicePosition::root(4)).unwrap();
+    assert_eq!(staged.replay, [[2, 3]]);
+    assert!(staged.kept.is_empty());
+    assert_eq!(staged.targets, BTreeSet::from([TARGET.index]));
+}
+
+/// The position in a branch proves the condition, so the rebuild does not
+/// evaluate a condition that read the state before the effect.
+#[test]
+fn a_choice_in_a_branch_proves_its_condition() {
+    let condition = Register::new(5, ValueType::Bool);
+    let conditional = |then_operations, else_operations| {
+        program(vec![
+            validate(),
+            read(condition, QueryKind::ObjectIsTapped, TARGET),
+            act(ActionKind::DestroyObject, vec![TARGET, PLAYER], false),
+            Operation::If {
+                condition,
+                then_operations,
+                else_operations,
+            },
+            Operation::Return,
+        ])
+    };
+    let choice = vec![number(COUNT, 1), discard(PLAYER)];
+    for (branch, program) in [
+        (ChoiceBranch::Then, conditional(choice.clone(), Vec::new())),
+        (ChoiceBranch::Else, conditional(Vec::new(), choice.clone())),
+    ] {
+        let position = ChoicePosition {
+            branches: vec![(3, branch)],
+            at: 1,
+        };
+        let staged = staged_choice(&program, &position).unwrap();
+        assert_eq!(staged.replay, [vec![], vec![0]]);
+        assert_eq!(staged.live, BTreeSet::from([PLAYER.index, COUNT.index]));
+        assert!(staged_sequence(&program));
+    }
+    // The number of the pause tells the two branches apart.
+    let other = vec![
+        number(LIFE, 2),
+        act(ActionKind::DiscardChosen, vec![PLAYER, LIFE], true),
+    ];
+    assert!(staged_sequence(&conditional(choice, other)));
+}
+
+/// One procedure can wait twice. An operand of the first choice can hold its
+/// answer, so the second choice must not read that operand.
+#[test]
+fn a_procedure_can_wait_more_than_once() {
+    let twice = |first| {
+        program(vec![
+            number(LIFE, 1),
+            number(COUNT, 1),
+            act(ActionKind::DiscardChosen, vec![PLAYER, first], true),
+            discard(PLAYER),
+            Operation::Return,
+        ])
+    };
+    assert_eq!(staged_choice(&twice(COUNT), &ChoicePosition::root(3)), None);
+    let twice = twice(LIFE);
+    assert!(staged_choice(&twice, &ChoicePosition::root(3)).is_some());
+    assert!(staged_sequence(&twice));
+    let nested = program(vec![
+        number(COUNT, 1),
+        Operation::Simultaneous {
+            maximum: 1,
+            operations: vec![Operation::ProposeEvent {
+                kind: ProposalKind::Draw,
+                inputs: vec![PLAYER, COUNT],
+            }],
+        },
+        discard(PLAYER),
+        Operation::Return,
+    ]);
+    assert!(!staged_sequence(&nested));
+}
+
+/// The state does not hold an answer, so the pause records each answer that a
+/// later instruction reads, and no other.
+#[test]
+fn a_pause_records_the_answers_that_a_later_instruction_reads() {
+    let options = Register::new(6, ValueType::DecisionOptionSet);
+    let accepted = Register::new(7, ValueType::Bool);
+    let ask = |kind, maximum| Operation::Choose {
+        out: accepted,
+        player: PLAYER,
+        options,
+        kind,
+        continuation_slot: 1,
+        maximum,
+    };
+    let sequence = |choice, later: Vec<Operation>| {
+        let mut operations = vec![
+            Operation::Select {
+                out: options,
+                selector: SelectorKind::BooleanOptions,
+                inputs: Vec::new(),
+                maximum: 2,
+            },
+            choice,
+            number(COUNT, 1),
+            discard(PLAYER),
+        ];
+        operations.extend(later);
+        operations.push(Operation::Return);
+        program(operations)
+    };
+    let gain = || {
+        vec![Operation::If {
+            condition: accepted,
+            then_operations: vec![Operation::ProposeEvent {
+                kind: ProposalKind::LifeChange,
+                inputs: vec![PLAYER, COUNT],
+            }],
+            else_operations: Vec::new(),
+        }]
+    };
+    let read_later = sequence(ask(DecisionKind::Boolean, 1), gain());
+    let staged = staged_choice(&read_later, &ChoicePosition::root(3)).unwrap();
+    assert_eq!(
+        staged.answers,
+        [StagedAnswer {
+            register: accepted,
+            kind: DecisionKind::Boolean,
+        }]
+    );
+    assert_eq!(staged.replay, [[2]]);
+    assert!(staged_sequence(&read_later));
+    let unread = sequence(ask(DecisionKind::Boolean, 1), Vec::new());
+    let staged = staged_choice(&unread, &ChoicePosition::root(3)).unwrap();
+    assert!(staged.answers.is_empty());
+    // A list of answers is not one recorded value.
+    assert!(!staged_sequence(&sequence(
+        ask(DecisionKind::Boolean, 2),
+        gain()
+    )));
+}
+
+/// An answer changes no state, so a read before it is still exact.
+#[test]
+fn a_read_before_an_answer_is_repeated() {
+    let options = Register::new(6, ValueType::DecisionOptionSet);
+    let accepted = Register::new(7, ValueType::Bool);
+    let sequence = |effect: Vec<Operation>| {
+        let mut operations = vec![
+            validate(),
+            read(LIFE, QueryKind::ObjectPower, TARGET),
+            Operation::Select {
+                out: options,
+                selector: SelectorKind::BooleanOptions,
+                inputs: Vec::new(),
+                maximum: 2,
+            },
+            Operation::Choose {
+                out: accepted,
+                player: PLAYER,
+                options,
+                kind: DecisionKind::Boolean,
+                continuation_slot: 1,
+                maximum: 1,
+            },
+        ];
+        operations.extend(effect);
+        operations.push(Operation::If {
+            condition: accepted,
+            then_operations: vec![act(ActionKind::DiscardChosen, vec![PLAYER, LIFE], true)],
+            else_operations: Vec::new(),
+        });
+        operations.push(Operation::Return);
+        program(operations)
+    };
+    assert!(staged_sequence(&sequence(Vec::new())));
+    let destroyed = sequence(vec![act(
+        ActionKind::DestroyObject,
+        vec![TARGET, PLAYER],
+        false,
+    )]);
+    assert!(staged_sequence(&destroyed));
+}
+
+/// A later effect takes the captured values, so a rebuild captures them
+/// again. A pause that no effect follows needs no capture.
+#[test]
+fn a_rebuild_repeats_the_captures_of_a_later_effect() {
+    let capture = |value| Operation::Capture {
+        capture_tag: 1,
+        value,
+    };
+    let sequence = |later| {
+        let mut operations = vec![
+            validate(),
+            read(LIFE, QueryKind::ObjectPower, TARGET),
+            capture(LIFE),
+            number(COUNT, 1),
+            discard(PLAYER),
+        ];
+        operations.extend(later);
+        operations.push(Operation::Return);
+        program(operations)
+    };
+    let pause = ChoicePosition::root(4);
+    let last = staged_choice(&sequence(Vec::new()), &pause).unwrap();
+    assert!(!last.captures);
+    assert_eq!(last.replay, [[3]]);
+    let effect = || act(ActionKind::DestroyObject, vec![TARGET, PLAYER], false);
+    let followed = staged_choice(&sequence(vec![effect()]), &pause).unwrap();
+    assert!(followed.captures);
+    assert_eq!(followed.replay, [[1, 2, 3]]);
+    // The value is from before a change, so the record holds it and the
+    // rebuild captures the recorded value.
+    let mut changed = sequence(vec![effect()]);
+    changed.operations.insert(
+        3,
+        act(ActionKind::DestroyObject, vec![TARGET, PLAYER], false),
+    );
+    let kept = staged_choice(&changed, &ChoicePosition::root(5)).unwrap();
+    assert_eq!(kept.kept, [LIFE]);
+    assert_eq!(kept.replay, [[2, 4]]);
+}
+
+/// A selection gives its objects in a capture. A rebuild does not repeat the
+/// selection, so a later pause records the objects.
+#[test]
+fn a_pause_after_a_selection_records_its_objects() {
+    let candidates = Register::new(6, ValueType::ObjectSet);
+    let chosen = Register::new(7, ValueType::ObjectSet);
+    let sequence = |later| {
+        let mut operations = vec![
+            number(COUNT, 1),
+            number(LIFE, 1),
+            Operation::Select {
+                out: candidates,
+                selector: SelectorKind::ObjectsInRegion,
+                inputs: Vec::new(),
+                maximum: 8,
+            },
+            act(
+                ActionKind::ObjectSelection,
+                vec![PLAYER, candidates, COUNT],
+                true,
+            ),
+            Operation::LoadCapture {
+                out: chosen,
+                capture_tag: crate::SELECTED_OBJECTS_CAPTURE,
+            },
+        ];
+        operations.extend(later);
+        operations.push(Operation::Return);
+        program(operations)
+    };
+    let sacrifice = || act(ActionKind::BatchSacrifice, vec![chosen], false);
+    assert!(staged_sequence(&sequence(vec![sacrifice()])));
+    let draw = || Operation::ProposeEvent {
+        kind: ProposalKind::Draw,
+        inputs: vec![PLAYER, LIFE],
+    };
+    assert!(staged_sequence(&sequence(vec![sacrifice(), draw()])));
+    let later = sequence(vec![draw(), sacrifice()]);
+    assert!(staged_sequence(&later));
+    let staged = staged_choice(&later, &ChoicePosition::root(5)).unwrap();
+    assert_eq!(
+        staged.selections,
+        [StagedSelection {
+            register: chosen,
+            capture: crate::SELECTED_OBJECTS_CAPTURE,
+        }]
+    );
+    // The record holds the objects only. Nothing selects them again.
+    assert_eq!(staged.replay, [[1]]);
+}
+
+/// A second selection replaces the capture of the first one, so a pause at
+/// it needs no earlier capture. A later read of the first objects takes them
+/// from the record.
+#[test]
+fn a_selection_replaces_the_objects_of_an_earlier_one() {
+    let candidates = Register::new(6, ValueType::ObjectSet);
+    let chosen = Register::new(7, ValueType::ObjectSet);
+    let found = Register::new(8, ValueType::ObjectSet);
+    let again = Register::new(9, ValueType::ObjectSet);
+    let count = Register::new(10, ValueType::Int);
+    let select = |out| Operation::Select {
+        out,
+        selector: SelectorKind::ObjectsInRegion,
+        inputs: Vec::new(),
+        maximum: 8,
+    };
+    let load = |out| Operation::LoadCapture {
+        out,
+        capture_tag: crate::SELECTED_OBJECTS_CAPTURE,
+    };
+    let sacrifice = |objects| act(ActionKind::BatchSacrifice, vec![objects], false);
+    let sequence = |last| {
+        program(vec![
+            number(COUNT, 1),
+            select(candidates),
+            act(
+                ActionKind::ObjectSelection,
+                vec![PLAYER, candidates, COUNT],
+                true,
+            ),
+            load(chosen),
+            sacrifice(chosen),
+            number(count, 1),
+            select(found),
+            act(
+                ActionKind::ObjectSelection,
+                vec![PLAYER, found, count],
+                true,
+            ),
+            load(again),
+            sacrifice(last),
+            Operation::Return,
+        ])
+    };
+    let pause = ChoicePosition::root(7);
+    let staged = staged_choice(&sequence(again), &pause).unwrap();
+    assert!(staged.captures);
+    assert_eq!(staged.overwritten[0].tag, crate::SELECTED_OBJECTS_CAPTURE);
+    assert!(staged.selections.is_empty());
+    let kept = staged_choice(&sequence(chosen), &pause).unwrap();
+    assert_eq!(kept.selections.len(), 1);
+    assert_eq!(kept.selections[0].register, chosen);
+}
+
+/// A block reads a register that an earlier operation of the block does not
+/// define, and a definition in a branch does not hold after the branch.
+#[test]
+fn liveness_follows_blocks() {
+    let live = |operations: &[Operation]| {
+        crate::register_flow::live_at_start(operations)
+            .into_keys()
+            .collect::<Vec<_>>()
+    };
+    let branch = Operation::If {
+        condition: Register::new(9, ValueType::Bool),
+        then_operations: vec![number(COUNT, 1), discard(PLAYER)],
+        else_operations: Vec::new(),
+    };
+    assert_eq!(live(std::slice::from_ref(&branch)), [PLAYER.index, 9]);
+    assert_eq!(
+        live(&[branch, discard(PLAYER)]),
+        [PLAYER.index, COUNT.index, 9]
+    );
+    assert_eq!(
+        crate::register_flow::live_at_start(&[]),
+        BTreeMap::default()
+    );
+}
+
+/// The record of a finished discard is not a part of the state, so a later
+/// pause keeps it in its own record.
+#[test]
+fn a_pause_keeps_the_record_of_a_finished_discard() {
+    let count = Register::new(5, ValueType::Int);
+    let read = || Operation::LoadCapture {
+        out: count,
+        capture_tag: crate::DISCARDED_COUNT_CAPTURE,
+    };
+    let gain = || Operation::ProposeEvent {
+        kind: ProposalKind::LifeChange,
+        inputs: vec![PLAYER, count],
+    };
+    let once = program(vec![
+        number(COUNT, 1),
+        discard(PLAYER),
+        read(),
+        gain(),
+        Operation::Return,
+    ]);
+    assert!(staged_choice(&once, &ChoicePosition::root(1)).is_some());
+    let proliferate = act(ActionKind::Proliferate, vec![PLAYER], true);
+    let after = program(vec![
+        number(COUNT, 1),
+        discard(PLAYER),
+        proliferate,
+        read(),
+        gain(),
+        Operation::Return,
+    ]);
+    assert!(staged_choice(&after, &ChoicePosition::root(1)).is_some());
+    let kept = staged_choice(&after, &ChoicePosition::root(2)).unwrap();
+    assert_eq!(
+        kept.kept_captures,
+        [
+            crate::DISCARDED_CARDS_CAPTURE,
+            crate::DISCARDED_COUNT_CAPTURE
+        ]
+    );
+    assert!(staged_sequence(&after));
+    // A later discard adds to the record, which the pause cannot continue.
+    let twice = program(vec![
+        number(COUNT, 1),
+        discard(PLAYER),
+        discard(PLAYER),
+        read(),
+        gain(),
+        Operation::Return,
+    ]);
+    assert_eq!(staged_choice(&twice, &ChoicePosition::root(2)), None);
+}
+
+/// A lone "surveil N" or "look at the top cards, then put them back in any
+/// order" is one procedure, and it owns its choice.
+#[test]
+fn a_look_and_its_choice_are_one_effect() {
+    let region = Register::new(5, ValueType::Region);
+    let look = act(
+        ActionKind::InspectLibraryTop,
+        vec![PLAYER, PLAYER, COUNT],
+        false,
+    );
+    let order = act(
+        ActionKind::ReorderRegionTop,
+        vec![PLAYER, region, COUNT],
+        true,
+    );
+    let surveil = act(
+        ActionKind::ReorderRegionTop,
+        vec![PLAYER, region, COUNT, region],
+        true,
+    );
+    let gain = act(ActionKind::SetObjectTapped, vec![TARGET], false);
+    let sequence = |operations: &[&Operation]| {
+        let mut all = vec![
+            number(COUNT, 2),
+            Operation::ResolveRegion {
+                out: region,
+                kind: crate::RegionKind::Library,
+                owner: Some(PLAYER),
+            },
+        ];
+        all.extend(operations.iter().map(|&operation| operation.clone()));
+        all.push(Operation::Return);
+        staged_sequence(&program(all))
+    };
+    assert!(!sequence(&[&look, &surveil]));
+    assert!(sequence(&[&gain, &look, &surveil]));
+    assert!(!sequence(&[&look, &order]));
+    assert!(!sequence(&[&gain, &look, &order]));
+}
+
+/// The controller of the one announced target stays known after it leaves,
+/// but not after an effect that can give it to another player.
+#[test]
+fn the_player_of_a_departed_target_is_read_again() {
+    let discarding = |kind| {
+        program(vec![
+            validate(),
+            read(OWNER, QueryKind::TargetController, TARGET),
+            act(kind, vec![TARGET], false),
+            number(COUNT, 1),
+            discard(OWNER),
+            Operation::Return,
+        ])
+    };
+    let destroyed = discarding(ActionKind::DestroyObject);
+    let staged = staged_choice(&destroyed, &ChoicePosition::root(4)).unwrap();
+    assert_eq!(staged.replay, [[1, 3]]);
+    assert_eq!(staged.targets, BTreeSet::from([TARGET.index]));
+    assert!(staged_sequence(&destroyed));
+    let taken = discarding(ActionKind::CreateContinuousEffect);
+    assert_eq!(staged_choice(&taken, &ChoicePosition::root(4)), None);
+}
+
+/// A sacrifice follows the effects before it, so a rebuild skips them.
+#[test]
+fn a_sacrifice_can_follow_an_effect() {
+    let program = program(vec![
+        Operation::ProposeEvent {
+            kind: ProposalKind::LifeChange,
+            inputs: vec![PLAYER, LIFE],
+        },
+        number(COUNT, 1),
+        act(
+            ActionKind::SimultaneousSacrifice,
+            vec![PLAYER, COUNT, COUNT, COUNT],
+            true,
+        ),
+        Operation::Return,
+    ]);
+    let staged = staged_choice(&program, &ChoicePosition::root(2)).unwrap();
+    assert_eq!(staged.replay, [[1]]);
+    assert!(staged_sequence(&program));
+}
+
+/// The payment's answer is recorded, and the register of its payer stays
+/// usable after it (rule 118.12).
+#[test]
+fn a_payment_records_whether_the_player_paid() {
+    const PAID: Register = Register::new(5, ValueType::Bool);
+    let program = program(vec![
+        Operation::PayCost {
+            out: PAID,
+            cost: crate::ManaCostOperand {
+                mandatory: false,
+                of: None,
+                less: 0,
+                any: false,
+                repeated: false,
+                symbols: vec![crate::ManaCostSymbol::Generic(1)],
+                generic: None,
+            },
+            payer: PLAYER,
+        },
+        Operation::If {
+            condition: PAID,
+            then_operations: vec![number(COUNT, 1), discard(PLAYER)],
+            else_operations: Vec::new(),
+        },
+        Operation::Return,
+    ]);
+    assert!(staged_sequence(&program));
+    let staged = staged_choice(
+        &program,
+        &ChoicePosition {
+            branches: vec![(1, ChoiceBranch::Then)],
+            at: 1,
+        },
+    )
+    .unwrap();
+    assert_eq!(staged.replay, [vec![], vec![0]]);
+    assert!(staged.answers.is_empty());
+}
+
+/// A choice of one value writes only its result. A later draw can read the
+/// chooser, and the choice keeps each controller (rules 608.2c and 608.2h).
+#[test]
+fn a_later_wait_follows_the_choice_of_a_departed_controller() {
+    let options = Register::new(6, ValueType::DecisionOptionSet);
+    let accepted = Register::new(7, ValueType::Bool);
+    let program = program(vec![
+        validate(),
+        read(OWNER, QueryKind::TargetController, TARGET),
+        act(ActionKind::CounterStackObject, vec![TARGET], false),
+        Operation::Select {
+            out: options,
+            selector: SelectorKind::BooleanOptions,
+            inputs: Vec::new(),
+            maximum: 2,
+        },
+        Operation::Choose {
+            out: accepted,
+            player: OWNER,
+            options,
+            kind: DecisionKind::Boolean,
+            continuation_slot: 0,
+            maximum: 1,
+        },
+        Operation::If {
+            condition: accepted,
+            then_operations: vec![
+                number(COUNT, 1),
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Draw,
+                    inputs: vec![OWNER, COUNT],
+                },
+            ],
+            else_operations: Vec::new(),
+        },
+        Operation::Return,
+    ]);
+    assert!(staged_sequence(&program));
+    let draw = ChoicePosition {
+        branches: vec![(5, ChoiceBranch::Then)],
+        at: 1,
+    };
+    let staged = staged_choice(&program, &draw).unwrap();
+    assert_eq!(staged.replay, [vec![1], vec![0]]);
+    assert_eq!(staged.targets, BTreeSet::from([TARGET.index]));
+    assert!(staged.answers.is_empty());
+}
+
+/// A source reference has no validation, so a procedure can wait for it twice.
+/// A target that the program validates later is not yet a fact at the pause.
+#[test]
+fn a_reference_without_validation_needs_none_in_a_rebuild() {
+    let explore = || act(ActionKind::Explore, vec![TARGET, PLAYER], true);
+    let twice = program(vec![explore(), explore(), Operation::Return]);
+    assert!(staged_sequence(&twice));
+    let staged = staged_choice(&twice, &ChoicePosition::root(1)).unwrap();
+    assert!(staged.targets.is_empty());
+    let late = program(vec![explore(), explore(), validate(), Operation::Return]);
+    assert_eq!(staged_choice(&late, &ChoicePosition::root(1)), None);
+}
+
+/// A count that a filter took from a hand can tell what the hand holds, so
+/// the record must not show it to the player who decides. A count of the whole
+/// hand is public (rule 402.3).
+#[test]
+fn a_record_holds_no_filtered_count_of_a_hidden_zone() {
+    let hand = Register::new(5, ValueType::Region);
+    let cards = Register::new(6, ValueType::ObjectSet);
+    let count = |select: Operation| {
+        program(vec![
+            Operation::ResolveRegion {
+                out: hand,
+                kind: crate::RegionKind::Hand,
+                owner: Some(PLAYER),
+            },
+            select,
+            read(LIFE, QueryKind::ObjectSetSize, cards),
+            act(ActionKind::SetObjectTapped, vec![TARGET], false),
+            number(COUNT, 1),
+            discard(PLAYER),
+            Operation::ProposeEvent {
+                kind: ProposalKind::LifeChange,
+                inputs: vec![PLAYER, LIFE],
+            },
+            Operation::Return,
+        ])
+    };
+    let whole = count(Operation::Select {
+        out: cards,
+        selector: SelectorKind::ObjectsInRegion,
+        inputs: vec![hand],
+        maximum: 32,
+    });
+    assert!(staged_sequence(&whole));
+    let filtered = count(Operation::SelectMatching {
+        out: cards,
+        objects: hand,
+        predicate: crate::ObjectPredicate::All(Vec::new()),
+        inputs: Vec::new(),
+        maximum: 32,
+    });
+    assert!(!staged_sequence(&filtered));
+}
+
+/// The arrivals of a completed move are in no state that a rebuild reads, so
+/// the record keeps them for a later effect.
+#[test]
+fn a_pause_after_a_move_keeps_its_arrivals_for_a_later_effect() {
+    let receipt = Register::new(5, ValueType::ObjectSet);
+    let moved = Operation::ProposeEventWithResult {
+        out: receipt,
+        kind: ProposalKind::ZoneMove,
+        inputs: vec![PLAYER],
+    };
+    let proliferate = || act(ActionKind::Proliferate, vec![PLAYER], true);
+    let later = program(vec![
+        number(COUNT, 1),
+        moved,
+        proliferate(),
+        proliferate(),
+        Operation::Return,
+    ]);
+    let kept = staged_choice(&later, &ChoicePosition::root(2)).unwrap();
+    let arrivals = crate::zone_move_arrivals_capture(receipt).unwrap();
+    assert_eq!(kept.kept_captures, [arrivals.tag]);
+}
+
+const PLAYERS: Register = Register::new(5, ValueType::PlayerSet);
+const ITEM: Register = Register::new(6, ValueType::Player);
+const COUNT_OF_VISIT: Register = Register::new(8, ValueType::Int);
+
+fn each_player(operations: Vec<Operation>) -> Operation {
+    Operation::ForEach {
+        collection: PLAYERS,
+        item: ITEM,
+        maximum: 2,
+        authority: crate::IterationAuthority::FiniteCollection,
+        operations,
+    }
+}
+
+fn loop_program(body: Vec<Operation>) -> Program {
+    program(vec![
+        Operation::Select {
+            out: PLAYERS,
+            selector: SelectorKind::PlayersInTurnOrder,
+            inputs: Vec::new(),
+            maximum: 2,
+        },
+        number(COUNT, 1),
+        each_player(body),
+        Operation::Return,
+    ])
+}
+
+/// Each player discards, then discards again, and each step defines its own
+/// count. A rebuild in the second step keeps the players that the loop visits
+/// and skips the finished visits.
+#[test]
+fn a_wait_inside_a_loop_over_players_has_a_position() {
+    let step = |count| {
+        [
+            number(count, 1),
+            act(ActionKind::DiscardChosen, vec![ITEM, count], true),
+        ]
+    };
+    let second = Register::new(7, ValueType::Int);
+    let program = loop_program([step(COUNT_OF_VISIT), step(second)].concat());
+    let positions = waiting_positions(&program).unwrap();
+    let at = |at| ChoicePosition {
+        branches: vec![(2, ChoiceBranch::Each)],
+        at,
+    };
+    assert_eq!(positions, [at(1), at(3)]);
+    assert!(staged_sequence(&program));
+    for (position, count) in positions.iter().zip([0, 2]) {
+        let staged = staged_choice(&program, position).unwrap();
+        assert_eq!(staged.kept, [PLAYERS]);
+        assert_eq!(staged.replay, vec![Vec::new(), vec![count]]);
+    }
+}
+
+/// A discard can put its answer into its count, so two discards of a later
+/// visit cannot share a count from outside the loop.
+#[test]
+fn a_shared_count_of_two_discards_in_a_loop_is_a_choice_operand() {
+    let program = loop_program(vec![discard(ITEM), discard(ITEM)]);
+    assert_eq!(staged_gap(&program), Some(StagedGap::ChoiceOperand));
+}
+
+/// One effect for each player needs no sequence, and a loop inside a loop has
+/// no position.
+#[test]
+fn a_loop_of_one_effect_is_not_a_sequence_and_one_level_has_positions() {
+    let one = loop_program(vec![discard(ITEM)]);
+    assert_eq!(staged_gap(&one), Some(StagedGap::OneEffect));
+    let nested = loop_program(vec![each_player(vec![discard(ITEM), discard(ITEM)])]);
+    assert_eq!(staged_gap(&nested), Some(StagedGap::Loop));
+}
+
+/// A completed loop locked each affected object for its effect. The record
+/// keeps the last locked target for a later effect (rule 611.2c).
+#[test]
+fn a_pause_after_a_locked_set_keeps_the_target_capture() {
+    let objects = Register::new(5, ValueType::ObjectSet);
+    let item = Register::new(6, ValueType::Target);
+    let lock = Operation::ForEach {
+        collection: objects,
+        item,
+        maximum: 8,
+        authority: crate::IterationAuthority::FiniteCollection,
+        operations: vec![
+            Operation::Capture {
+                capture_tag: 0,
+                value: item,
+            },
+            act(ActionKind::CreateContinuousEffect, vec![item], false),
+        ],
+    };
+    let proliferate = || act(ActionKind::Proliferate, vec![PLAYER], true);
+    let mut locked = program(vec![
+        Operation::Select {
+            out: objects,
+            selector: SelectorKind::ObjectsInRegion,
+            inputs: Vec::new(),
+            maximum: 8,
+        },
+        lock,
+        proliferate(),
+        proliferate(),
+        Operation::Return,
+    ]);
+    locked.captures = vec![crate::CaptureSpec {
+        tag: 0,
+        kind: crate::CaptureKind::LockedTarget,
+        value_type: ValueType::Target,
+    }];
+    let staged = staged_choice(&locked, &ChoicePosition::root(2)).unwrap();
+    assert_eq!(staged.kept_captures, [0]);
+}

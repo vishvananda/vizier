@@ -1,6 +1,4 @@
-use crate::{
-    CharacteristicCount, CharacteristicExpression, EffectSpec, ReminderPolicy, RulesTextRenderer,
-};
+use crate::{ReminderPolicy, RulesTextRenderer};
 
 pub(super) fn all_graveyard_card_count_compiles_decodes_and_renders() {
     let oracle_text = "Lord of Extinction's power and toughness are each equal to the number of cards in all graveyards.";
@@ -9,16 +7,6 @@ pub(super) fn all_graveyard_card_count_compiles_decodes_and_renders() {
     );
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_json_line(&source, &ruleset).expect("all-card graveyard count");
-    let ability = compiled.abilities.last().expect("characteristic ability");
-    let count = CharacteristicExpression::Count(CharacteristicCount::AllGraveyardCards);
-    let expected = EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics {
-        definitions: crate::CharacteristicValues {
-            values: [Some(count.clone()), Some(count)],
-            keys: std::marker::PhantomData,
-        },
-    });
-    assert_eq!(ability.spec.effects.as_slice(), [expected]);
-
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

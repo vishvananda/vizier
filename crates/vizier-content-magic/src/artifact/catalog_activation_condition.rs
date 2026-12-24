@@ -17,6 +17,7 @@ pub(super) fn encode(
                 encoder.u8(11);
                 encoder.i64(threshold);
             }
+            crate::ActivationConditionValue::AbilityConditionProgram => encoder.u8(25),
             crate::ActivationConditionValue::SourceClassLevel => encoder.u8(9),
             crate::ActivationConditionValue::ActivatorHandSize => encoder.u8(1),
             crate::ActivationConditionValue::CreatureCardsAboveSource => encoder.u8(2),
@@ -40,6 +41,16 @@ pub(super) fn encode(
                 encoder.u8(operand);
             }
             crate::ActivationConditionValue::ActivatorHasCitysBlessing => encoder.u8(17),
+            crate::ActivationConditionValue::SourcePower => encoder.u8(18),
+            crate::ActivationConditionValue::SourceIsAttacking => encoder.u8(19),
+            crate::ActivationConditionValue::CreaturesDiedThisTurn => encoder.u8(20),
+            crate::ActivationConditionValue::ActivatorAttackedThisTurn => encoder.u8(21),
+            crate::ActivationConditionValue::ActivatorGraveyardCardTypes => encoder.u8(22),
+            crate::ActivationConditionValue::MaximumOpponentPoison => encoder.u8(23),
+            crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier) => {
+                encoder.u8(24);
+                encoder.u8(qualifier.map_or(0, crate::SpellCastQualifier::tag));
+            }
         }
         encoder.u8(condition.comparison.tag());
         encoder.i64(condition.operand);
@@ -82,6 +93,22 @@ pub(super) fn decode(
                 )
             }
             17 => crate::ActivationConditionValue::ActivatorHasCitysBlessing,
+            18 => crate::ActivationConditionValue::SourcePower,
+            19 => crate::ActivationConditionValue::SourceIsAttacking,
+            20 => crate::ActivationConditionValue::CreaturesDiedThisTurn,
+            21 => crate::ActivationConditionValue::ActivatorAttackedThisTurn,
+            22 => crate::ActivationConditionValue::ActivatorGraveyardCardTypes,
+            23 => crate::ActivationConditionValue::MaximumOpponentPoison,
+            24 => crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(
+                match decoder.u8()? {
+                    0 => None,
+                    tag => Some(
+                        crate::SpellCastQualifier::from_tag(tag)
+                            .ok_or_else(|| unknown("activation spell qualifier", tag))?,
+                    ),
+                },
+            ),
+            25 => crate::ActivationConditionValue::AbilityConditionProgram,
             tag => return Err(unknown("activation condition value", tag)),
         };
         let comparison_tag = decoder.u8()?;
@@ -101,6 +128,28 @@ mod tests {
     use crate::{ActivationCondition, ActivationConditionValue};
 
     #[test]
+    fn cast_history_distinguishes_all_spells_and_rejects_unknown_qualifiers() {
+        use crate::SpellCastQualifier;
+        for qualifier in std::iter::once(None).chain(SpellCastQualifier::ALL.map(Some)) {
+            let condition = ActivationCondition {
+                value: ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier),
+                comparison: IntegerComparison::GreaterThanOrEqual,
+                operand: 2,
+            };
+            let mut encoder = Encoder::default();
+            encode(&mut encoder, &[condition]).unwrap();
+            let mut bytes = encoder.finish();
+            let mut decoder = Decoder::new(&bytes).unwrap();
+            assert_eq!(decode(&mut decoder).unwrap(), vec![condition]);
+            decoder.finish().unwrap();
+            let offset = bytes.len() - 10;
+            assert_eq!(bytes[offset], qualifier.map_or(0, SpellCastQualifier::tag));
+            bytes[offset] = u8::MAX;
+            assert!(decode(&mut Decoder::new(&bytes).unwrap()).is_err());
+        }
+    }
+
+    #[test]
     fn citys_blessing_activation_condition_round_trips_and_unknown_tags_fail() {
         let condition = ActivationCondition {
             value: ActivationConditionValue::ActivatorHasCitysBlessing,
@@ -117,7 +166,7 @@ mod tests {
         // The vector length precedes its first value tag.
         let offset = unknown_bytes.len() - 10;
         assert_eq!(unknown_bytes[offset], 17);
-        unknown_bytes[offset] = 18;
+        unknown_bytes[offset] = 26;
         assert!(decode(&mut Decoder::new(&unknown_bytes).unwrap()).is_err());
     }
 }

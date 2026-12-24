@@ -5,8 +5,17 @@
   "collector_numbers": [
     "97"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_before_counters",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.FIN.demon-wall",
+    "set.FIN.demon-wall-charge",
+    "set.FIN.demon-wall-defender",
+    "set.FIN.demon-wall-single",
+    "set.FIN.demon-wall-unblocked"
+  ]
 }

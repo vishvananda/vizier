@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOW.angelic-quartermaster";
+case = "Angelic Quartermaster puts one counter on each of two other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Angelic Quartermaster"];
+covers = ["603.6a", "122.1a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "14a555eb-9720-45b4-9eb5-77b739e1045c" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$one, $two];
+  A pass priority; B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

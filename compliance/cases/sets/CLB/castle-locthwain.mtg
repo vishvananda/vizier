@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.castle-locthwain";
+case = "The Castle enters tapped without a Swamp, untapped with one, and adds black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Castle Locthwain"];
+covers = ["614.1c", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $az { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "be811e70-aaaa-41f3-bf9e-5d3f9f719b49" as $c1 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $basic { owner = A; zone = hand; }
+  card oracle "be811e70-aaaa-41f3-bf9e-5d3f9f719b49" as $c2 { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $e { owner = A; zone = hand; }
+}
+
+actions {
+  A play $c1;
+  A play $basic;
+  A play $c2;
+  A activate $c2 ability printed 2;
+  A cast $e;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.replacements3.phyrexian_processor_makes_a_token_of_the_life_paid";
+case = "The token of Phyrexian Processor has the size of the life paid as the Processor entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "replacement-effect", "enters-battlefield", "token", "boundary:recipient-root-order"];
+covers = ["111.2", "119.4", "614.1c", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "36c800cb-b1ca-4432-ad3c-4d8b90337f4c" as $processor { owner = A; zone = hand; }
+  mana A = { colorless: 8 };
+}
+
+actions {
+  A cast $processor;
+  A variables x = 3;
+  A activate $processor ability printed 2;
+}

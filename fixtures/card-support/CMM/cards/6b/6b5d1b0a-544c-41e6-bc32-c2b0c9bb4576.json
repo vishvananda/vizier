@@ -6,8 +6,15 @@
     "739",
     "769"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.CMM.composer-of-spring",
+    "set.CMM.composer-of-spring-land",
+    "set.CMM.composer-of-spring-six"
+  ]
 }

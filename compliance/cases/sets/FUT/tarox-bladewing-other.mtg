@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FUT.tarox-bladewing-other";
+case = "Grandeur cannot be paid by discarding a card with another name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Tarox Bladewing"];
+covers = ["602.2b", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "e195f2f8-2db7-46b8-948c-c3c27f2e5825" as $tarox { owner = A; zone = hand; }
+  card oracle "e195f2f8-2db7-46b8-948c-c3c27f2e5825" as $spare_1 { owner = A; zone = hand; }
+  card oracle "e195f2f8-2db7-46b8-948c-c3c27f2e5825" as $spare_2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $tarox;
+  A activate $tarox ability printed 2 choosing { discard = $mountain; };
+}

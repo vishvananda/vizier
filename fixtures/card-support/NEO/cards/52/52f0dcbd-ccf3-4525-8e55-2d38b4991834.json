@@ -5,8 +5,14 @@
   "collector_numbers": [
     "40"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.delayed_created.until_leaves_returns_the_card"
+  ],
+  "set_cases": [
+    "set.NEO.touch-the-spirit-realm",
+    "set.NEO.touch-the-spirit-realm-later"
+  ]
 }

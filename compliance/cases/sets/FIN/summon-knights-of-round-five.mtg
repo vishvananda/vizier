@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.summon-knights-of-round-five";
+case = "Chapter five gives the other creature of A plus two and an indestructible counter, and the creature of B nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Knights of Round"];
+covers = ["714.2b", "714.4", "613.4c", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "73122880-d7f4-422f-a336-18773bcb7bfe" as $five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

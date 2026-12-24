@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONS.misery-charm";
+case = "The modes destroy a Cleric, return a Cleric card from your graveyard and make a player lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Misery Charm"];
+covers = ["700.2", "701.8a", "119.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $kill { owner = A; zone = hand; }
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $back { owner = A; zone = hand; }
+  card oracle "46aa8dca-2a7d-4bff-9323-5f6933ca95f2" as $drain { owner = A; zone = hand; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $kill choosing { mode_group 1 = [mode 1]; target_group 1 = [$cleric]; };
+  A cast $back choosing { mode_group 1 = [mode 2]; target_group 1 = [$dead]; };
+  A cast $drain choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+}

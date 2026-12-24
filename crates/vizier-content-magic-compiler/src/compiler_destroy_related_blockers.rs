@@ -1,37 +1,10 @@
 use std::collections::BTreeSet;
 
-use crate::{
-    AbilityAst, AbilityKind, EffectRecipient, EffectSpec, ObjectSetFilter, RelatedObjectSetSelector,
-};
+use crate::{AbilityKind, EffectRecipient, EffectSpec, RelatedObjectSetSelector};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
 };
-
-pub(crate) fn destroy_blockers(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::DestroyRelatedObjects {
-                selector: RelatedObjectSetSelector {
-                    subject: EffectRecipient::AttachedObject,
-                    relation: crate::ObjectRelationKind::CurrentBlockers,
-                    filters: vec![
-                        ObjectSetFilter::WithCardType(crate::PermanentType::Creature),
-                        ObjectSetFilter::WithoutSubtype("Wall".to_owned()),
-                    ],
-                },
-                regeneration_allowed: true,
-            }],
-            None,
-        ),
-        "activated.destroy_nonwall_blockers_of_attached_creature",
-        "combat.destroy_nonwall_blockers_of_attached_creature",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     if !matches!(kind, AbilityKind::Activated) {
@@ -123,7 +96,7 @@ pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Pro
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use vizier_rules::{ActionKind, SelectorKind};
+    use vizier_rules::{ActionKind, ObjectPredicate};
 
     pub(crate) fn compiles_the_complete_coils_of_the_medusa_oracle_card() {
         let source = r#"{"oracle_id":"02a8a4e6-2081-4903-81ad-96e5a949dff8","name":"Coils of the Medusa","layout":"normal","mana_cost":"{1}{B}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets +1/-1.\nSacrifice this Aura: Destroy all non-Wall creatures blocking enchanted creature.","set":"WTH","collector_number":"65","keywords":["Enchant"]}"#;
@@ -144,7 +117,7 @@ pub(crate) mod tests {
             crate::ActivationSourceDisposition::Sacrifice
         );
         assert!(ability.spec.targets.is_empty());
-        assert_eq!(ability.spec.effects.len(), 1);
+        assert!(ability.spec.effects.is_empty());
         let program = &ability.program;
         assert_eq!(program.kind, ProgramKind::Resolution);
         assert!(
@@ -155,7 +128,8 @@ pub(crate) mod tests {
         assert!(program.operations.iter().any(|operation| matches!(
             operation,
             Operation::ForEach { operations, .. } if operations.iter().any(|operation| matches!(operation,
-                Operation::Select { selector: SelectorKind::ObjectsInSetWithoutSubtype, .. }
+                Operation::SelectMatching {predicate:ObjectPredicate::All(terms), ..}
+                if terms.iter().any(|term| matches!(term, ObjectPredicate::Not(inner) if matches!(inner.as_ref(),ObjectPredicate::Subtype(_))))
             ))
         )));
         let ruleset = crate::ruleset_for_cards(

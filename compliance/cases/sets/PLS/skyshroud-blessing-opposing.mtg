@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLS.skyshroud-blessing-opposing";
+case = "A land of the opponent also has shroud after Skyshroud Blessing and cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Skyshroud Blessing"];
+covers = ["115.1", "702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 4 };
+  card oracle "ffcedb73-538a-45ea-8564-7b92624537e0" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirland { owner = B; controller = B; zone = battlefield; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $upheaval { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $upheaval targeting $theirland;
+}

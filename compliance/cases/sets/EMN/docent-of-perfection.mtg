@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EMN.docent-of-perfection";
+case = "Docent transforms at three Wizards after a sorcery, and Final Iteration pumps the Wizards and keeps making them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Docent of Perfection // Final Iteration"];
+covers = ["603.2", "712.8a", "613.4c", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6 };
+  mana B = {};
+  card oracle "85e797de-da27-4cd5-8fa4-4aef948988b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $fug { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $scholar { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $hammer { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $hammer2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $shock targeting B;
+  A cast $hammer targeting B;
+  A cast $shock2 targeting B;
+  A cast $hammer2 targeting B;
+}

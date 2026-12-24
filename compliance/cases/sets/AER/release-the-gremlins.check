@@ -1,0 +1,12 @@
+legal;
+$jar.zone = B.graveyard;
+$myr.zone = battlefield;
+$other.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Gremlin"];
+$created_token_1.controller = A;
+battlefield.objects = [$myr, $other, $created_token_1, $created_token_2];
+$card.zone = A.graveyard;
+stack.objects = [];

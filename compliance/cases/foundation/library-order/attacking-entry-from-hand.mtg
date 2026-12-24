@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.library_order.attacking_entry_from_hand";
+case = "A card that its controller may put from hand attacking asks for the defender after the card is chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "resolution-choice", "boundary:recipient-root-order", "persistence:library-order-attacking-hand"];
+covers = ["508.4", "608.2d", "120.3c"];
+
+state {
+  player B { life = 20; }
+  card oracle "aa630f3d-9443-46fe-a54f-8b3c9fcb872e" as $shadowfax { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$shadowfax] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $shadowfax choice 0 = true;
+  checkpoint;
+  A choose for $shadowfax choice 0 = [$bears];
+  checkpoint;
+  A choose for $shadowfax choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

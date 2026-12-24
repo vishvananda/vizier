@@ -5,8 +5,18 @@
   "collector_numbers": [
     "92"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.entry-target-characteristics.other-creature-gains-deathtouch"
+  ],
+  "set_cases": [
+    "set.MID.covert-cutpurse",
+    "set.MID.covert-cutpurse-damaged",
+    "set.MID.covert-cutpurse-ground",
+    "set.MID.covert-cutpurse-own",
+    "set.MID.covert-cutpurse-reach",
+    "set.MID.covert-cutpurse-undamaged"
+  ]
 }

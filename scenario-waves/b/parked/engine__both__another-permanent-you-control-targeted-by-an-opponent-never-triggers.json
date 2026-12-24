@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/another-permanent-you-control-targeted-by-an-opponent-never-triggers",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/another-permanent-you-control-targeted-by-an-opponent-never-triggers",
+   "kind": "engine",
+   "card": "a4cd8dd1-adb9-4c4c-bda9-6f6b6c167702",
+   "name": "Cloud Cover",
+   "case": "set.PLS.cloud-cover-probe",
+   "task": "B300",
+   "kit": "B09",
+   "catalog_hash": "1a52657e5ba9dc2fba7a90925263d8cd7b2d02beb99a0dad719287174aa2de1b",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "An opponent's Shock or Prodigal Sorcerer ability targets another permanent (Grizzly Bears) of Cloud Cover's controller. Cloud Cover must trigger and may return it to hand. No trigger appears (no stack object, no pending trigger, no choice), so the line 'A choose for $card choice 0 = true' was removed; the bear stays out of the hand.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "93097f49059acfea",
+   "mtg_sha": "18a37e35242434b9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/another-permanent-you-control-targeted-by-an-opponent-never-triggers",
+   "kind": "engine",
+   "card": "a4cd8dd1-adb9-4c4c-bda9-6f6b6c167702",
+   "name": "Cloud Cover",
+   "case": "set.PLS.cloud-cover-ability",
+   "task": "B300",
+   "kit": "B09",
+   "catalog_hash": "1a52657e5ba9dc2fba7a90925263d8cd7b2d02beb99a0dad719287174aa2de1b",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "An opponent's Shock or Prodigal Sorcerer ability targets another permanent (Grizzly Bears) of Cloud Cover's controller. Cloud Cover must trigger and may return it to hand. No trigger appears (no stack object, no pending trigger, no choice), so the line 'A choose for $card choice 0 = true' was removed; the bear stays out of the hand.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='b', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='b', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "6c7b83fedf38b73e",
+   "mtg_sha": "2051ca9f7549b7b5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.PLS.cloud-cover-probe",
+  "mtg": "compliance = 5;\nid = \"set.PLS.cloud-cover-probe\";\ncase = \"An opposing Shock aimed at another permanent triggers Cloud Cover\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:PLS\", \"Cloud Cover\"];\ncovers = [\"603.2\", \"603.5\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = { red: 1 };\n  card oracle \"a4cd8dd1-adb9-4c4c-bda9-6f6b6c167702\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $s1 { owner = B; zone = hand; }\n}\n\nactions {\n  A pass priority;\n  B cast $s1 targeting $a hold;\n  B pass priority;\n  A pass priority;\n}\n",
+  "check": "legal;\n$a.zone = A.hand;\nstack.objects = [];\n"
+ }
+}

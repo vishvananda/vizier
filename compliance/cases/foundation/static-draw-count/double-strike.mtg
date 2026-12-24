@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.static_draw_count.double_strike";
+case = "Spinehorn Minotaur deals both first strike and regular combat damage after the second draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-draw-count", "persistence:static-draw-count-double-strike"];
+covers = ["121.1", "121.2", "611.3a", "613.1f", "613.4c", "702.4b", "510.4"];
+
+state {
+  card oracle "db46b8f4-22bb-4042-abe8-dd83b2426142" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  A attack [$source] at B;
+}

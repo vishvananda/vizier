@@ -5,8 +5,14 @@
   "collector_numbers": [
     "199"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.counter_kinds.shield_order"
+  ],
+  "set_cases": [
+    "set.CN2.carnage-gladiator",
+    "set.CN2.carnage-gladiator-their-block"
+  ]
 }

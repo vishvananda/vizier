@@ -5,8 +5,14 @@
   "collector_numbers": [
     "26"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.prevention.shielded_passage_one_creature"
+  ],
+  "set_cases": [
+    "set.AVR.leap-of-faith",
+    "set.AVR.leap-of-faith-ground-block"
+  ]
 }

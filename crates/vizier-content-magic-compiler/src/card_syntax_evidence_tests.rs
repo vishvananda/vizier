@@ -1,5 +1,13 @@
-use super::*;
-use crate::{CatalogError, compile_oracle_fixture, default_ruleset};
+use super::{CardKey, Error, draft};
+use crate::compiler::compile_oracle_fixture;
+use crate::{
+    CatalogCompilationError, CatalogError, CatalogRulesTextPolicy, CompiledCard, LocalCardId,
+    compile_catalog, default_ruleset,
+};
+#[cfg(feature = "oracle-grammar")]
+use std::collections::BTreeMap;
+use vizier_core::Hash256;
+use vizier_rules::Ruleset;
 const PROBE: &str = "00000000-0000-4000-8000-0000000000b2";
 fn card(id: &str, name: &str, kind: &str, text: &str) -> CompiledCard {
     compile_oracle_fixture(
@@ -54,13 +62,11 @@ fn card_local_evidence_survives_unrelated_additions_removals_and_order() {
         single[&key].catalog_hash,
         aggregate.catalog.canonical_hash()
     );
-    assert_ne!(single[&key].syntax, aggregate.syntax_evidence);
     let changed = composite(
         "Flying\nWhen this creature enters or dies, create a Food token.\n{1}: Draw a card.",
     );
     let changed = draft(&[changed], &base()).unwrap();
     assert_ne!(single[&key].catalog_hash, changed[&key].catalog_hash);
-    assert!(single[&key].syntax.verify(&changed[&key].syntax).is_err());
     let venture = composite("When this creature enters, venture into the dungeon.");
     let unrelated = card(
         "00000000-0000-4000-8000-0000000000a1",
@@ -87,19 +93,8 @@ fn card_local_evidence_survives_unrelated_additions_removals_and_order() {
 fn card_local_carriers_cover_composites_and_cards_without_printed_origins() {
     let input = composite("Flying\nWhen this creature enters or dies, create a Food token.");
     assert_eq!(input.abilities.len(), 2);
-    assert_eq!(input.abilities[0].ordinal, input.abilities[1].ordinal);
     let drafts = draft(std::slice::from_ref(&input), &base()).unwrap();
     let receipt = &drafts[&CardKey::Oracle(PROBE.into())];
-    assert_eq!(receipt.syntax.uses().len(), 1);
-    assert_eq!(
-        receipt
-            .syntax
-            .uses()
-            .keys()
-            .collect::<std::collections::BTreeSet<_>>()
-            .len(),
-        1
-    );
     let isolated = compile_catalog(
         &base(),
         vec![input],
@@ -107,7 +102,6 @@ fn card_local_carriers_cover_composites_and_cards_without_printed_origins() {
         CatalogRulesTextPolicy::RequireComplete,
     )
     .unwrap();
-    assert!(isolated.catalog.abilities.len() > receipt.syntax.uses().len());
     assert_eq!(isolated.catalog.canonical_hash(), receipt.catalog_hash);
     assert_eq!(isolated.ruleset.hash(), receipt.ruleset_hash);
     assert!(

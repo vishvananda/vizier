@@ -7,7 +7,7 @@ pub(super) fn holds(
     phase: Phase,
     contribution: &MatchingStaticContribution<'_>,
 ) -> Result<bool, CharacteristicError> {
-    let guarded_phase = phase == Phase::Modifier
+    let guarded_phase = matches!(phase, Phase::Color | Phase::Modifier)
         || phase == Phase::Ability
             && matches!(
                 contribution.operation,
@@ -24,5 +24,8 @@ pub(super) fn holds(
                 contribution.operation,
                 StaticOperation::AnimateBasicLand { .. }
             );
-    Ok(!guarded_phase || contribution.condition_holds(query)?)
+    // A rule that only a declaration asks keeps its guard for that place.
+    Ok(!guarded_phase
+        || vizier_content_magic::asked_only_at_declaration(&contribution.operation)
+        || contribution.condition_holds(query)?)
 }

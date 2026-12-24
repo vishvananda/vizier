@@ -1,7 +1,4 @@
-use crate::{
-    AbilityZone, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, PermanentType,
-    TargetSpecPredicate, TriggerSubject,
-};
+use crate::{AbilityZone, PermanentType, TargetSpecPredicate, TriggerSubject};
 
 pub(crate) fn land_entry_damage_round_trips_with_tapped_and_mana_clauses() {
     let ruleset = crate::default_ruleset().unwrap();
@@ -42,20 +39,20 @@ pub(crate) fn land_entry_damage_round_trips_with_tapped_and_mana_clauses() {
         let trigger = ability.spec.trigger.as_ref().expect("entry observation");
         assert_eq!(trigger.subject, TriggerSubject::Source);
         assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
-        assert_eq!(
-            trigger.object_filter,
-            Some(TargetSpecPredicate::PermanentTypes(vec![PermanentType::Land]))
-        );
+        // "This land" refers to the source itself (rule 201.5).
+        assert_eq!(trigger.object_filter, None, "{text}");
         assert_eq!(ability.spec.targets.len(), 1);
         assert_eq!(ability.spec.targets[0].predicate, predicate);
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                amount: NumberExpr::Constant(damage),
-                recipient: EffectRecipient::Target,
-                ..
-            })] if *damage == amount
-        ));
+        assert_eq!(
+            crate::compiler_drk_capability_tests::steps(ability),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(amount),
+                crate::compiler_drk_capability_tests::Step::Event(
+                    vizier_rules::ProposalKind::Damage
+                ),
+            ],
+            "{text}"
+        );
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
         let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None).render_card(catalog.cards[0].id);

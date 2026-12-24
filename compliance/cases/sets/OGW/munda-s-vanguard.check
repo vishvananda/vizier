@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$ally.tapped = true;
+$bears.tapped = false;
+$card.counter["+1/+1"] = 1;
+$ally.counter["+1/+1"] = 1;
+$bears.counter["+1/+1"] = 1;
+$theirs.counter["+1/+1"] = absent;
+stack.objects = [];

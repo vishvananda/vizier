@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.TMP.crazed-armodon-once";
+case = "A first activation gives six power and three toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Crazed Armodon"];
+covers = ["602.5b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "ce7d672a-7cb9-40e5-a8ad-dd3ce0f8ecd3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

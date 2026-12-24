@@ -5,8 +5,18 @@
   "collector_numbers": [
     "135"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.DFT.kickoff-celebrations",
+    "set.DFT.kickoff-celebrations-haste",
+    "set.DFT.kickoff-celebrations-own-creature",
+    "set.DFT.kickoff-celebrations-speed-three",
+    "set.DFT.kickoff-celebrations-their-creature",
+    "set.DFT.kickoff-celebrations-their-older-creature"
+  ]
 }

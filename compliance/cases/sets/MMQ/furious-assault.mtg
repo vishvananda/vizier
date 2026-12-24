@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MMQ.furious-assault";
+case = "Each creature spell makes Furious Assault deal one damage to a player or a planeswalker and a noncreature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Furious Assault"];
+covers = ["603.2", "120.3a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "f5d1a004-5598-4201-ac07-bca6cd23008f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $m1;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $m2;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+  A pass priority;
+  B pass priority;
+}

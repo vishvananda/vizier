@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.5DN.goblin-cannon";
+case = "Goblin Cannon deals one damage to the opponent for two mana and is then sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Goblin Cannon"];
+covers = ["602.2b", "120.3a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c939e74d-4206-4ad1-bdaa-84103db0ac41" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

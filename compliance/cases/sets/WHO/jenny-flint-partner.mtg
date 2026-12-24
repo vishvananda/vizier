@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.jenny-flint-partner";
+case = "When Jenny Flint enters, its partner with ability targets a player who may search for the named card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Jenny Flint"];
+covers = ["702.124j", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card oracle "d57adf99-972a-43fe-9ba2-2b01e673252f" as $jenny { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d1; }
+}
+
+actions {
+  A cast $jenny;
+  A choose for $jenny choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $jenny choice 0 = true;
+}

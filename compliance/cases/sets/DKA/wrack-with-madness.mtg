@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DKA.wrack-with-madness";
+case = "Wrack with Madness makes a 3/4 lifelink creature deal 3 damage to itself, so its controller gains 3 and the other creature is untouched";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Wrack with Madness"];
+covers = ["115.1a", "120.3e", "120.3f", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c93c647e-0b9e-4a50-a519-42862d21a0f1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

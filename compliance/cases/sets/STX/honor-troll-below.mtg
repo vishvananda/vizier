@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.STX.honor-troll-below";
+case = "At 24 life it is a vigilant 2 by 3 attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Honor Troll"];
+covers = ["702.20b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 24; }
+  card oracle "98c059ed-d749-4f66-bda1-6352976198f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

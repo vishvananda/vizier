@@ -65,6 +65,11 @@ impl MagicEngine {
         selected: ManaAbilityActivation,
         accepted_triggered_mana: Option<&[TriggeredManaSelection]>,
     ) -> MagicOutcome {
+        if accepted_triggered_mana.is_none()
+            && let Some(outcome) = self.try_commit_settled_mana_tap(meta, selected)
+        {
+            return outcome;
+        }
         let object = selected.source;
         if selected.sacrifice.is_some() {
             return rejected(CommandRejection::ManaSourceUnavailable);
@@ -85,10 +90,20 @@ impl MagicEngine {
         let Some(object_state) = self.state.objects().get(object) else {
             return rejected(CommandRejection::UnknownObject);
         };
-        if object_state.location != self.location(ZoneKind::Battlefield, None)
-            || self.controller(object) != Some(meta.player)
-            || !matches!(object_state.role, ObjectRole::Permanent(_))
-        {
+        let held = match &object_state.role {
+            ObjectRole::Permanent(_) => {
+                object_state.location == self.location(ZoneKind::Battlefield, None)
+                    && self.controller(object) == Some(meta.player)
+            }
+            // A card's ability can function outside the battlefield (rule
+            // 113.6). Its zones are checked with its costs below.
+            ObjectRole::ZoneCard => self.owner(object) == Some(meta.player),
+            ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => false,
+        };
+        if !held {
             return rejected(CommandRejection::ManaSourceUnavailable);
         }
         let Some(ability) =
@@ -161,14 +176,15 @@ impl MagicEngine {
         let Some(requirements) = self.mana_activation_requirements(selected) else {
             return faulted(EngineFault::ManaAbilityShape);
         };
-        let free = spend_mana(
-            &[],
-            &requirements,
-            &self.mana_spend_kind_for_activation_source(object),
-            &self.mana_spend_permissions_for_subject(meta.player, subject),
-            self.unlimited_mana_for(meta.player),
-        )
-        .is_some();
+        let free = requirements.is_empty()
+            || spend_mana(
+                &[],
+                &requirements,
+                &self.mana_spend_kind_for_activation_source(object),
+                &self.mana_spend_permissions_for_subject(meta.player, subject),
+                self.unlimited_mana_for(meta.player),
+            )
+            .is_some();
         if free {
             if accepted_triggered_mana.is_none() {
                 match self.mana_trigger_questions(selected) {
@@ -464,7 +480,13 @@ impl MagicEngine {
         {
             return Err(Refusal::Rejected(CommandRejection::ManaSourceUnavailable));
         }
-        if !self.activation_source_can_pay(meta.player, ability_activation(selected), ability) {
+        let selection = ability_activation(selected);
+        let can_pay = if suspended.is_some() {
+            self.begun_activation_can_pay(meta.player, selection, ability)
+        } else {
+            self.activation_source_can_pay(meta.player, selection, ability)
+        };
+        if !can_pay {
             return Err(Refusal::Rejected(CommandRejection::ManaSourceUnavailable));
         }
         let requirements = self
@@ -497,14 +519,19 @@ impl MagicEngine {
                 &mut payable,
             )
             .map_err(Refusal::Rejected)?;
-        let payment = spend_mana(
-            &payable,
-            &requirements,
-            &self.mana_spend_kind_for_activation_source(object),
-            &self.mana_spend_permissions_for_subject(meta.player, subject),
-            self.unlimited_mana_for(meta.player),
-        )
-        .ok_or(Refusal::Rejected(CommandRejection::CannotPay))?;
+        let remaining = if requirements.is_empty() {
+            payable
+        } else {
+            spend_mana(
+                &payable,
+                &requirements,
+                &self.mana_spend_kind_for_activation_source(object),
+                &self.mana_spend_permissions_for_subject(meta.player, subject),
+                self.unlimited_mana_for(meta.player),
+            )
+            .ok_or(Refusal::Rejected(CommandRejection::CannotPay))?
+            .remaining
+        };
         let mut produced_mana = self
             .checked_mana_units_with_triggered_mana_choices(
                 selected,
@@ -535,14 +562,16 @@ impl MagicEngine {
                 }
                 ActivationSourceCostError::Fault(fault) => Refusal::Faulted(fault),
             })?;
-        self.apply_mana_ability_counter_changes(selected, &mut source_plan.mutations)
+        self.apply_mana_ability_counter_changes(selected, None, &mut source_plan.mutations)
             .map_err(Refusal::Faulted)?;
         let mut mutations = source_plan.mutations;
         let mut zone_change_batches = source_plan.zone_change_batches;
-        let leaves = activation.source_disposition.leaves_battlefield();
+        let disposition = self
+            .mana_source_disposition(selected, activation.source_disposition)
+            .map_err(Refusal::Faulted)?;
+        let leaves = disposition.leaves_battlefield();
         if leaves {
-            let Ok(Some(request)) =
-                self.activation_source_disposition_request(object, activation.source_disposition)
+            let Ok(Some(request)) = self.activation_source_disposition_request(object, disposition)
             else {
                 return Err(Refusal::Faulted(EngineFault::ManaAbilityShape));
             };
@@ -564,7 +593,7 @@ impl MagicEngine {
             zone_change_batches.push(vec![request]);
         }
         let mut after_mana = floating.kept;
-        after_mana.extend(payment.remaining);
+        after_mana.extend(remaining);
         after_mana.extend(produced_mana);
         let mana_change = MagicEventKind::ManaChanged {
             game: self.state.active_game_id(),
@@ -587,6 +616,8 @@ impl MagicEngine {
         });
         Ok((
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: mutations,
                 before_zone_change_batches: Vec::new(),

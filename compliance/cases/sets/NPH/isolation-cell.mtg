@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.NPH.isolation-cell";
+case = "An opponent's creature spell costs that player two life unless two is paid, and other spells do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Isolation Cell"];
+covers = ["603.2", "118.12", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { colorless: 2, red: 1 };
+  card oracle "56c558f3-535d-49aa-a2de-54e0bb598483" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $m1 hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B pass priority;
+  A pass priority;
+  B cast $m2 hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $own;
+  B cast $shock targeting A;
+}

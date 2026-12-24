@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ZNR.taunting-arbormage";
+case = "A kicked Arbormage makes all able creatures block its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Taunting Arbormage"];
+covers = ["702.33d", "603.4", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "58254569-0ba6-4ac1-9403-dc21a1b5c2e8" as $card { owner = A; zone = hand; }
+  card oracle "58254569-0ba6-4ac1-9403-dc21a1b5c2e8" as $kicked { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A cast $kicked hold choosing { choice 0 = true; };
+  A pass priority;
+  B pass priority;
+  A choose for $kicked choice 0 = $wurm;
+  A activate $seal ability printed 1 targeting B;
+  A attack [$wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $wurm, $b2 -> $wurm];
+  A assign combat_damage from $wurm = [$b1: 3, $b2: 3];
+}

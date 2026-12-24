@@ -222,8 +222,8 @@ const MERGED_DUNGEON_CORE_RULESET: Hash256 = Hash256([
 
 // Stable capability registry for the IR 116 Oracle Grammar analysis packs.
 const ORACLE_GRAMMAR_CORE_RULESET: Hash256 = Hash256([
-    40, 96, 191, 94, 63, 252, 26, 90, 183, 199, 185, 220, 229, 156, 69, 9, 136, 179, 112, 54, 45,
-    185, 89, 144, 155, 178, 42, 205, 0, 101, 67, 92,
+    111, 178, 120, 255, 127, 115, 238, 75, 53, 182, 128, 85, 61, 0, 22, 254, 247, 78, 6, 12, 39,
+    64, 40, 61, 161, 37, 185, 26, 116, 145, 135, 191,
 ]);
 
 // Full default capability registry used by source-compiled packs.
@@ -234,8 +234,8 @@ const ORACLE_GRAMMAR_DEFAULT_CORE_RULESET: Hash256 = Hash256([
 
 // Exact capability registry of the published supported cardpack.
 const ORACLE_GRAMMAR_PUBLISHED_CORE_RULESET: Hash256 = Hash256([
-    195, 234, 40, 245, 87, 1, 200, 57, 78, 172, 118, 56, 253, 14, 192, 72, 51, 199, 40, 253, 70,
-    88, 28, 217, 22, 2, 210, 36, 172, 196, 73, 243,
+    59, 187, 39, 166, 7, 246, 192, 57, 227, 113, 158, 168, 250, 151, 152, 57, 103, 156, 201, 127,
+    105, 40, 195, 138, 29, 53, 87, 135, 114, 2, 175, 96,
 ]);
 
 // The combined main and dungeon registry preserves main's action tags.
@@ -811,23 +811,35 @@ fn valid_capabilities(pack: &CardPack, descriptor: &SemanticDescriptor) -> bool 
         .iter()
         .filter(|ability| ability.mechanic == mechanic)
         .collect();
-    // Every ability in an admitted pool is basic fixed mana emission; its only
-    // program is resolution. The pool gate separately rejects other behavior.
-    !abilities.is_empty()
-        && descriptor.required_capabilities
-            == abilities
-                .into_iter()
-                .filter_map(|ability| ability.programs.resolution)
-                .filter_map(|program| pack.catalog().program(program))
-                .flat_map(|program| program.required_capabilities.iter().copied())
-                .collect()
+    // Mechanic descriptors collect the primary program of every ability
+    // sharing the mechanic, including static abilities outside the pool.
+    // The pool gate independently checks the selected definitions.
+    let mut required = std::collections::BTreeSet::new();
+    for ability in &abilities {
+        let programs = &ability.programs;
+        let primary = programs
+            .resolution
+            .or(programs.replacement)
+            .or_else(|| programs.continuous.first().copied());
+        let Some(program) = primary.and_then(|id| pack.catalog().program(id)) else {
+            return false;
+        };
+        required.extend(program.required_capabilities.iter().copied());
+    }
+    !abilities.is_empty() && descriptor.required_capabilities == required
 }
 
 // Reviewed additions leave the older combat inventory fingerprints intact.
 // Per-definition validation still requires the registered capabilities.
 const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::RemoveAllCountersFromObject,
+    vizier_rules::ActionKind::CreateDamageEffect,
+    vizier_rules::ActionKind::ChooseDamageSource,
+    vizier_rules::ActionKind::CreateDepartureExileReplacement,
+    vizier_rules::ActionKind::ElectEntryCost,
+    vizier_rules::ActionKind::OfferPlays,
     vizier_rules::ActionKind::AttachmentContinuousEffect,
+    vizier_rules::ActionKind::EntryContinuousEffect,
     vizier_rules::ActionKind::AttachmentTapState,
     vizier_rules::ActionKind::WinIfArtifactNameGroupAtLeast,
     vizier_rules::ActionKind::TargetHandOptionalNonlandDiscardByChooser,
@@ -847,6 +859,8 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::PreventChosenSourceDamageToTarget,
     vizier_rules::ActionKind::RedirectAttachedDamageToTarget,
     vizier_rules::ActionKind::DetachAttachedObject,
+    vizier_rules::ActionKind::AttachObjects,
+    vizier_rules::ActionKind::CounterStackObjectTo,
     vizier_rules::ActionKind::GraveyardAttachmentChoice,
     vizier_rules::ActionKind::ReanimateTargetOnSourceHost,
     vizier_rules::ActionKind::AuraReturn,
@@ -861,6 +875,48 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::BoundedPlayerDraws,
     vizier_rules::ActionKind::RequireSourceAttackAtRandomOpponent,
     vizier_rules::ActionKind::SimultaneousSacrifice,
+    vizier_rules::ActionKind::PlayersObjectSelection,
+    vizier_rules::ActionKind::RingTemptation,
+    vizier_rules::ActionKind::ExileResolvingSpell,
+    vizier_rules::ActionKind::PutResolvingSpellOnLibraryBottom,
+    vizier_rules::ActionKind::ShuffleResolvingSpellIntoLibrary,
+    vizier_rules::ActionKind::BecomeCopy,
+    vizier_rules::ActionKind::RollDie,
+    vizier_rules::ActionKind::RollDice,
+    vizier_rules::ActionKind::FlipCoins,
+    vizier_rules::ActionKind::FlipCalledCoins,
+    vizier_rules::ActionKind::FlipUntilLoss,
+    vizier_rules::ActionKind::MakeDayOrNight,
+    vizier_rules::ActionKind::TakeAbilityAction,
+    vizier_rules::ActionKind::DuplicateDepartedCounters,
+    vizier_rules::ActionKind::ApplyObjectPowerDamageToSelf,
+    vizier_rules::ActionKind::PlaceTargetAtLibraryBottom,
+    vizier_rules::ActionKind::WinGame,
+    vizier_rules::ActionKind::ExchangeControl,
+    vizier_rules::ActionKind::EmblemCreation,
+    vizier_rules::ActionKind::ManageLinkedExileSet,
+    vizier_rules::ActionKind::ManageMonarchExile,
+    vizier_rules::ActionKind::ForbidDamagePreventionThisTurn,
+    vizier_rules::ActionKind::ForbidOwnDamagePrevention,
+    vizier_rules::ActionKind::CreateCopiesForEachOpponent,
+    vizier_rules::ActionKind::RetargetStackObject,
+    vizier_rules::ActionKind::CopyStackObjectForEach,
+    vizier_rules::ActionKind::CopyResolvingSpell,
+    vizier_rules::ActionKind::EndTheTurn,
+    vizier_rules::ActionKind::AttachedEntry,
+    vizier_rules::ActionKind::MoveResolvingSpell,
+    vizier_rules::ActionKind::ConditionalEntry,
+    vizier_rules::ActionKind::RepeatProcessCapped,
+    vizier_rules::ActionKind::ProcessStart,
+    vizier_rules::ActionKind::ApplySourcePowerDamageToTarget,
+    vizier_rules::ActionKind::ExchangeLifeTotals,
+    vizier_rules::ActionKind::SampleFixedCoinBatch,
+    vizier_rules::ActionKind::InspectObject,
+    vizier_rules::ActionKind::PlaceTargetInLibraryFromTop,
+    vizier_rules::ActionKind::SkipTurnPart,
+    vizier_rules::ActionKind::AddTurnPhases,
+    vizier_rules::ActionKind::MillUntilAndReanimate,
+    vizier_rules::ActionKind::ReturnCardTransformed,
 ];
 
 pub(super) fn core_hash(pack: &CardPack) -> Result<Hash256, CombatAnalysisError> {
@@ -884,27 +940,20 @@ pub(super) fn core_hash(pack: &CardPack) -> Result<Hash256, CombatAnalysisError>
         .map_err(|_| CombatAnalysisError::UnsupportedProfile)
 }
 
+/// Whether the pack holds a reviewed stable core and some of these reviewed
+/// actions, and nothing else.
 fn supports_stable_extension(
     pack: &CardPack,
-    action: vizier_rules::ActionKind,
-    optional_actions: &[vizier_rules::ActionKind],
+    actions: &[vizier_rules::ActionKind],
 ) -> Result<bool, CombatAnalysisError> {
     use vizier_rules::Capability;
     let ruleset = pack.ruleset();
-    if !ruleset
-        .capabilities()
-        .contains(&Capability::CoreAction(action))
-    {
-        return Ok(false);
-    }
     let mut base = RulesetBuilder::new(ruleset.version());
     for &capability in ruleset.capabilities() {
         if matches!(
             capability,
             Capability::CoreAction(kind)
-                if kind == action
-                    || CORE_HASH_EXCLUDED_ACTIONS.contains(&kind)
-                    || optional_actions.contains(&kind)
+                if CORE_HASH_EXCLUDED_ACTIONS.contains(&kind) || actions.contains(&kind)
         ) {
             continue;
         }
@@ -932,10 +981,9 @@ fn analysis_core_ruleset_pin_matches_production_compiler() {
     attack_player::check_artifact_profiles();
     assert_fresh_analysis_profiles();
 
-    let artifact = vizier_content_magic::load_cardpack_with_reports(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
+    let artifact = vizier_content_magic::content_parts::load_pack_with_reports(
+        &vizier_content_magic::content_parts::supported_playtest_pack(),
+    )
     .unwrap();
     let (supported, manifest, _) = CardPack::from_validated_artifact(artifact).unwrap();
     integrated::assert_published_combat_admission(&supported);

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DSK.fear-of-exposure";
+case = "Fear of Exposure is cast by tapping a creature and a land, and another copy tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Exposure"];
+covers = ["601.2f", "601.2h", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "abec56eb-7b3d-4bd8-93c7-bd7049c859c3" as $card { owner = A; zone = hand; }
+  card oracle "abec56eb-7b3d-4bd8-93c7-bd7049c859c3" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $helper { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $helper; sacrifice = $f4; };
+  A attack [$old] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $old];
+  A pass priority; B pass priority;
+  A assign combat_damage from $old = [$blocker: 2, B: 3];
+}

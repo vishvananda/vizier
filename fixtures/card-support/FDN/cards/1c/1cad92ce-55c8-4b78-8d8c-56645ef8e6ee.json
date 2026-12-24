@@ -6,8 +6,15 @@
     "197",
     "761"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.FDN.firespitter-whelp",
+    "set.FDN.firespitter-whelp-fly",
+    "set.FDN.firespitter-whelp-fly-legal"
+  ]
 }

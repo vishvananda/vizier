@@ -5,8 +5,15 @@
   "collector_numbers": [
     "193"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.RNA.nikya-of-the-old-ways",
+    "set.RNA.nikya-of-the-old-ways-creature",
+    "set.RNA.nikya-of-the-old-ways-noncreature"
+  ]
 }

@@ -384,7 +384,7 @@ impl CanonicalEncode for BoundaryDamageProgress {
         for activation in &self.activations {
             hash.value(&activation.source);
             hash.u32(activation.ability_ordinal);
-            super::in_flight::hash_optional_mana_kind(hash, activation.mana_kind);
+            super::in_flight::hash_optional_mana_pick(hash, activation.mana_kind);
             activation.hash_cost_choices(hash);
         }
         hash.u64(self.selections.len().try_into().expect("damage count"));

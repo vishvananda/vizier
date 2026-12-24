@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.mummy-paramount-token";
+case = "Only another Zombie its controller controls gives Mummy Paramount +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Mummy Paramount"];
+covers = ["603.2", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "99cc909d-3cb2-499c-8231-41418745cd71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "99cc909d-3cb2-499c-8231-41418745cd71" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6dc0150d-7145-41e2-bd3d-2564d9d32301" as $tormod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $second;
+  A cast $bear;
+  A activate $crypt ability printed 1 targeting B;
+}

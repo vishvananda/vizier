@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BRO.military-discipline";
+case = "Military Discipline flashed in on a blocker gives +1/+0 and first strike so the blocker kills the attacker and survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Military Discipline"];
+covers = ["702.8a", "702.7b", "303.4a", "603.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $md { owner = A; zone = hand; }
+}
+
+actions {
+  B attack [$hero] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$cadet -> $hero];
+  B pass priority;
+  A cast $md targeting $cadet;
+  B pass priority;
+  A pass priority;
+}

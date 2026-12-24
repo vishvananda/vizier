@@ -1,0 +1,13 @@
+legal;
+$bears.power = 5;
+$bears.toughness = 5;
+$giant.power = 4;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Goblin"];
+$created_token_2.power = 1;
+$created_token_1.controller = A;
+battlefield.objects = [$bears, $giant, $created_token_1, $created_token_2];
+$make.zone = A.graveyard;
+$pump.zone = A.graveyard;

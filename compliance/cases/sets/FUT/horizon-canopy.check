@@ -1,0 +1,13 @@
+legal;
+A.life = 18;
+$land_green.tapped = true;
+$land_green.zone = battlefield;
+$spell_green.zone = battlefield;
+$land_white.tapped = true;
+$land_white.zone = battlefield;
+$spell_white.zone = battlefield;
+$sacrificed.zone = A.graveyard;
+$drawn.zone = A.hand;
+$undrawn.zone = A.library;
+A.cards_drawn = 1;
+stack.objects = [];

@@ -6,8 +6,16 @@
     "28",
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.ONC.urtet-remnant-of-memnarch",
+    "set.ONC.urtet-remnant-of-memnarch-combat",
+    "set.ONC.urtet-remnant-of-memnarch-other-turn",
+    "set.ONC.urtet-remnant-of-memnarch-own-turn"
+  ]
 }

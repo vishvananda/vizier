@@ -1,5 +1,7 @@
 #[path = "printed_recipient_roots/akawalli.rs"]
 mod akawalli;
+#[path = "printed_recipient_roots/aura_host.rs"]
+mod aura_host;
 #[path = "printed_recipient_roots/blood_fountain.rs"]
 mod blood_fountain;
 #[path = "printed_recipient_roots/bola.rs"]

@@ -5,8 +5,21 @@
   "collector_numbers": [
     "35"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.TMC.double-jump",
+    "set.TMC.double-jump-alone",
+    "set.TMC.double-jump-flying",
+    "set.TMC.double-jump-kick",
+    "set.TMC.double-jump-kick-source",
+    "set.TMC.double-jump-kick-victim",
+    "set.TMC.double-jump-own-creature",
+    "set.TMC.double-jump-their-creature",
+    "set.TMC.double-jump-unblocked"
+  ]
 }

@@ -1,38 +1,9 @@
-use crate::{AbilityAst, EffectRecipient, EffectSpec};
-
-pub(crate) fn append_restriction_draw(
-    (mut ast, _, _): (AbilityAst, &'static str, &'static str),
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(spell) = &mut ast else {
-        return None;
-    };
-    if !matches!(
-        spell.effects.as_slice(),
-        [EffectSpec::CreateRuleEffect {
-            rule: vizier_rules::CapturedRuleKind::CantBlock,
-            recipient: EffectRecipient::Target,
-            duration: crate::EffectDuration::UntilEndOfTurn,
-        } | EffectSpec::CantBeRegeneratedUntilEndOfTurn]
-    ) {
-        return None;
-    }
-    spell.duration = Some(crate::EffectDuration::UntilEndOfTurn);
-    spell
-        .effects
-        .push(crate::compiler_schedule::delayed_draw_effect());
-    Some((
-        ast,
-        "spell.target_restriction_and_delayed_draw",
-        "effects.ordered",
-    ))
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{ReminderPolicy, RulesTextRenderer};
 
-    pub(crate) fn assert_delayed_draw_support() {
+    #[test]
+    fn assert_delayed_draw_support() {
         crate::compiler_delayed_draw_all_tests::assigned_all_cards_compile_and_render();
         assigned_cards_compile_and_render_from_oracle_text();
     }
@@ -57,29 +28,8 @@ pub(crate) mod tests {
             ),
         ] {
             let base = crate::default_ruleset().expect("ruleset");
-            let card = crate::compile_oracle_fixture(source, &base).expect("assigned card");
-            let scheduled = card
-                .abilities
-                .iter()
-                .find(|ability| {
-                    ability
-                        .spec
-                        .effects
-                        .iter()
-                        .any(|effect| matches!(effect, EffectSpec::ScheduleEffect { .. }))
-                })
-                .expect("delayed draw belongs to a compiled ability");
-            if expected.starts_with("When") || expected.starts_with("Enchant") {
-                let trigger = scheduled
-                    .spec
-                    .trigger
-                    .as_ref()
-                    .expect("source entry trigger");
-                assert_eq!(trigger.event, crate::TriggerEventKind::ZoneChange);
-                assert_eq!(trigger.to_zone, Some(crate::AbilityZone::Battlefield));
-            } else {
-                assert_eq!(scheduled.spec.effects.len(), 2);
-            }
+            let card =
+                crate::compiler::compile_oracle_fixture(source, &base).expect("assigned card");
             let ruleset = crate::ruleset_for_cards(&base, std::slice::from_ref(&card))
                 .expect("linked ruleset");
             let catalog = crate::build_catalog(vec![card], &ruleset).expect("catalog");

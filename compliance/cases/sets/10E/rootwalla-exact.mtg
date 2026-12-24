@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.10E.rootwalla-exact";
+case = "Rootwalla activates its ability one time and is a 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Rootwalla"];
+covers = ["602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4dda5f21-11d6-40ce-be24-7c9529272c25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

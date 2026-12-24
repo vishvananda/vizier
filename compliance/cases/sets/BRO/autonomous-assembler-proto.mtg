@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.autonomous-assembler-proto";
+case = "Prototyped for one and white it is a white 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Autonomous Assembler"];
+covers = ["702.160a", "718.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3afdc98e-aeeb-43e9-bdcd-0c51da44d2f8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "158"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.DMC.maelstrom-archangel",
+    "set.DMC.maelstrom-archangel-block",
+    "set.DMC.maelstrom-archangel-open"
+  ]
 }

@@ -91,6 +91,23 @@ impl MagicEngine {
             self.in_flight = suspended;
             return faulted(EngineFault::InvalidInFlightVariables);
         }
+        if super::super::chosen_life_payment::is_payment(self.rules_query(), object)
+            && !super::super::chosen_life_payment::can_decline(self.rules_query(), object)
+        {
+            self.in_flight = suspended;
+            return faulted(EngineFault::InvalidInFlightVariables);
+        }
+        // Not paying an offered amount is not paying zero (rule 118.12).
+        if super::super::resolution_payment_stage::offers_any_amount(self.rules_query(), object) {
+            return self.resolve_stack_ability_payment_outcome(
+                meta,
+                object,
+                vizier_content_magic::ResolutionPaymentOutcome::Declined,
+                StackChoices::default(),
+                super::super::payment::ManaSourcePaymentPlan::default(),
+                None,
+            );
+        }
         let resource_payment = super::super::resolution_resource_payment::has_number_payment(
             self.rules_query(),
             object,

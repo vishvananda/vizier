@@ -7,8 +7,16 @@
     "377",
     "430"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.DFT.perilous-snare",
+    "set.DFT.perilous-snare-counters",
+    "set.DFT.perilous-snare-exiled",
+    "set.DFT.perilous-snare-speed-three"
+  ]
 }

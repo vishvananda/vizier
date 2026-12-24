@@ -34,7 +34,9 @@ The first native prerequisite for stage 2 is implemented:
 reports full and selected definition counts. This is a cold producer diagnostic,
 not a match loader or a measurement of WASM heap capacity.
 
-With the rebased `supported-playtest.vzc`, Beta White Weenie including its
+The supported pack is a release directory now:
+`fixtures/cardpacks/supported-playtest/`. The measurements below come from the
+earlier single file. In that release Beta White Weenie including its
 sideboard has 20 distinct physical card definitions. Its planned closure is:
 
 | Rows | Whole release | Selected closure |
@@ -67,7 +69,7 @@ loader in `vizier_content_magic::content_parts`:
   The latter accounts for one additional program in the measured starter
   load (69 resident versus 68 directly reachable).
 - Reassembling all 7,457 fragments restores coverage and reproduces the
-  original `supported-playtest.vzc` byte for byte. Sparse loads preserve
+  original single pack file byte for byte. Sparse loads preserve
   special-layout and dungeon text. The dungeon renderer now appends temporary
   programs at index extent rather than resident count.
 - The legacy whole-pack and compiler assembly/admission paths keep their
@@ -105,6 +107,30 @@ Profile one supports official Oracle identities; authored local identities
 remain on the legacy loader until their release-index profile is specified.
 The core preserves the existing release name registry. The publish-time link
 must include **all** Oracle names before a consumer switch, as decided below.
+
+### The supported pack on disk
+
+The supported pack is the release directory
+`fixtures/cardpacks/supported-playtest/`. No limit of the whole artifact
+applies to it, and one new card changes few rows. It holds:
+
+- `release.bin`, `core.bin`, `evidence.bin` and `shards/00.bin` to
+  `shards/ff.bin`: the release;
+- `ledger.txt`: the ID of each published row and name. A removed row leaves its
+  ID reserved, so the tables of a release may have gaps;
+- `cards.evidence`: the card evidence that the build reads.
+
+`scripts/update-supported-playtest.sh` writes it, and `--check` rebuilds and
+compares it. A directory without its ledger is refused.
+
+There is one loader in each language. In Rust, `CardPack::load(path, cards)`
+takes an artifact or a release directory; with Oracle IDs it loads only their
+closure. `content_parts::load_pack` and `load_pack_cards` do the same below the
+engine. `cardpack` commands and `vizier-compliance-adapter --oracle-pack` accept
+a directory wherever they accept a pack. In Python,
+`scripts/supported_pack.py` gives the path and the card list. The set packs and
+the small packs stay single artifacts. `PreparedMtgCompiler` takes one whole
+artifact, so it cannot take a release above the artifact limits.
 
 The stage-1 JSON delivery work and stage-3 host/client switch remain separate.
 No deployment or stored-game migration is part of these native changes. Do not

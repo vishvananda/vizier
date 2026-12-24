@@ -59,7 +59,14 @@ pub(super) fn attached_opponent_damage_trigger_counts_only_players_opposed_to_it
     };
 
     let mut observed = Vec::new();
-    collect((&engine).into(), &damage, EventSeq(1), &mut observed).expect("opponent damage");
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(1),
+        &mut observed,
+    )
+    .expect("opponent damage");
     assert_eq!(observed.len(), 1);
     assert_eq!(observed[0].source, ObjectReference::Live(aura));
     assert_eq!(observed[0].controller, PlayerId(1));
@@ -89,20 +96,41 @@ pub(super) fn attached_opponent_damage_trigger_counts_only_players_opposed_to_it
         amount: 3.into(),
     };
     observed.clear();
-    collect((&engine).into(), &damage, EventSeq(2), &mut observed).expect("controller damage");
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(2),
+        &mut observed,
+    )
+    .expect("controller damage");
     assert!(observed.is_empty());
     damage.assignments[0].recipients = vec![DamageRecipient::Player {
         game,
         player: PlayerId(2),
         amount: 0.into(),
     }];
-    collect((&engine).into(), &damage, EventSeq(3), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(3),
+        &mut observed,
+    )
+    .unwrap();
     assert!(observed.is_empty(), "zero damage does not trigger");
     damage.assignments[0].recipients = vec![DamageRecipient::Object {
         object: host,
         amount: 1.into(),
     }];
-    collect((&engine).into(), &damage, EventSeq(4), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(4),
+        &mut observed,
+    )
+    .unwrap();
     assert!(observed.is_empty(), "creature damage does not trigger");
 }
 
@@ -167,7 +195,14 @@ pub(super) fn granted_source_combat_damage_trigger_uses_the_enchanted_creature_c
         prevention: Vec::new(),
     };
     let mut observed = Vec::new();
-    collect((&engine).into(), &damage, EventSeq(1), &mut observed).expect("granted combat damage");
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(1),
+        &mut observed,
+    )
+    .expect("granted combat damage");
 
     assert_eq!(observed.len(), 1);
     assert_eq!(observed[0].source, ObjectReference::Live(host));
@@ -176,7 +211,14 @@ pub(super) fn granted_source_combat_damage_trigger_uses_the_enchanted_creature_c
     let mut damage = damage;
     damage.assignments[0].combat = false;
     observed.clear();
-    collect((&engine).into(), &damage, EventSeq(2), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(2),
+        &mut observed,
+    )
+    .unwrap();
     assert!(
         observed.is_empty(),
         "granted ability ignores noncombat damage"
@@ -186,7 +228,14 @@ pub(super) fn granted_source_combat_damage_trigger_uses_the_enchanted_creature_c
         object: host,
         amount: 1.into(),
     }];
-    collect((&engine).into(), &damage, EventSeq(3), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        EventSeq(3),
+        &mut observed,
+    )
+    .unwrap();
     assert!(
         observed.is_empty(),
         "granted ability ignores creature damage"

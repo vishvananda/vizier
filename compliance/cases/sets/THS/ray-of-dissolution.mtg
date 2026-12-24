@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THS.ray-of-dissolution";
+case = "Ray of Dissolution destroys an enchantment and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Ray of Dissolution"];
+covers = ["701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "509bfcbc-a59a-47c8-be78-29823fc010e3" as $card { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $seal;
+}

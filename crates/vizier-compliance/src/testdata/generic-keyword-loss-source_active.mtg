@@ -1,0 +1,25 @@
+compliance = 3;
+id = "node.keyword_loss.source_active";
+case = "The source loses defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["continuous", "keyword", "boundary:recipient-root-order"];
+covers = ["514.2", "611.2c", "613.1f", "613.7"];
+definitions {
+  card @source { name = "Generic Defender Loss"; types = [creature]; power = 1; toughness = 4; oracle_text = "Defender\n{0}: This creature loses defender until end of turn."; }
+  card @other { name = "Generic Other Defender"; types = [creature]; power = 1; toughness = 4; abilities { keyword defender; } }
+  card @probe { name = "Generic Defender Probe"; types = [instant]; mana_cost = [generic 0]; abilities { spell deal_damage_each 1 creature with_keyword defender and_players; } }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @other as $other { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 2;
+  checkpoint;
+  A cast @probe as $probe;
+  checkpoint;
+}

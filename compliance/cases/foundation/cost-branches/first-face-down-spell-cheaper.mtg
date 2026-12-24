@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cost_branches.first_face_down_spell_cheaper";
+case = "A face-up creature spell does not use the first face-down one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "cost-reduction", "face-down"];
+covers = ["601.2f", "601.2i", "608.2i", "708.4"];
+
+state {
+  mana A = { green: 2 };
+  card oracle "4da13eb8-ca18-43f1-b54b-d3ddceb980d2" as $kadena { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "49d06291-c8cb-4e22-b178-d0598582b2ee" as $hidden { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+  A activate $hidden ability printed 1;
+}

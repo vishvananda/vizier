@@ -5,8 +5,16 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.modal_trigger_alternatives.attack_choice"
+  ],
+  "set_cases": [
+    "set.TMC.exploding-barrel",
+    "set.TMC.exploding-barrel-five",
+    "set.TMC.exploding-barrel-mana",
+    "set.TMC.exploding-barrel-short"
+  ]
 }

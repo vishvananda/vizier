@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLE.allied-teamwork";
+case = "Allied Teamwork creates a white Ally token and gives only the Allies of its controller plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Allied Teamwork"];
+covers = ["603.6a", "111.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ceddea59-de47-4ddd-b424-6e1dcb13ab79" as $card { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

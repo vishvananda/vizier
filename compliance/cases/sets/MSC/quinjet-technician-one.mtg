@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSC.quinjet-technician-one";
+case = "Quinjet Technician's first ability pays for a red creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Quinjet Technician"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "e8025c63-80b4-4cce-bf2d-df294450070d" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $goat;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "235"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.disguise_generic_turn_up",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.XLN.dowsing-dagger",
+    "set.XLN.dowsing-dagger-declined",
+    "set.XLN.dowsing-dagger-defender",
+    "set.XLN.dowsing-dagger-no-attack"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FDN.kaito-cunning-infiltrator";
+case = "The plus one makes the creature unblockable, loots once, and its combat damage adds a loyalty counter to Kaito";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Kaito, Cunning Infiltrator"];
+covers = ["606.4", "509.1b", "603.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "f6d3f145-00e0-47cd-91d8-0381c19a000d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $sneaky { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deep; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $sneaky;
+  A choose for $card choice 0 = $held;
+  A cast $lure targeting $sneaky;
+  A attack [$sneaky, $plain] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $plain];
+}

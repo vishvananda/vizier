@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.timed_rules.turf_wound_land";
+case = "The target of Turf Wound cannot play a land that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-turf-wound-land"];
+covers = ["116.2a", "305.1", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "8dc48180-1482-40c4-8c5f-1724018e9c5b" as $turf { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $turf targeting B;
+  checkpoint;
+  B play $land;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ECL.sunderflock";
+case = "Sunderflock costs less by the greatest mana value of its controller's Elementals and returns every non-Elemental creature when cast, while a reanimated one returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sunderflock"];
+covers = ["601.2f", "603.4", "603.6a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c01b221f-3993-43ab-8cde-b42fb344e2a7" as $card { owner = A; zone = hand; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a33982e4-d7d2-4319-bf04-534b8f253dfb" as $updraft { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $vorst { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "c01b221f-3993-43ab-8cde-b42fb344e2a7" as $back { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $late;
+  A cast $zombify targeting $back;
+}

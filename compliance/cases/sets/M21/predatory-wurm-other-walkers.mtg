@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M21.predatory-wurm-other-walkers";
+case = "Predatory Wurm is not pumped by a Garruk of the opponent or by another planeswalker of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Predatory Wurm"];
+covers = ["613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99ed6e18-7f14-4ea8-baee-ad6c081388ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A attack [$card] at B;
+}

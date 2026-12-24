@@ -1,4 +1,4 @@
-use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait, FaceDefId};
+use vizier_content_magic::{AbilityDefinition, FaceDefId};
 
 use crate::CardPack;
 
@@ -8,16 +8,7 @@ impl CardPack {
         &self,
         face: FaceDefId,
     ) -> Option<&AbilityDefinition> {
-        let catalog = self.catalog();
-        catalog
-            .face(face)?
-            .abilities
-            .iter()
-            .filter_map(|id| catalog.ability(*id))
-            .find(|ability| {
-                ability.kind == AbilityKind::Spell
-                    && ability.traits.contains(&AbilityTrait::SpellAbility)
-                    && ability.programs.resolution.is_some()
-            })
+        let ability = self.face_spell_info(face)?.spell_ability?;
+        self.catalog().ability(ability)
     }
 }

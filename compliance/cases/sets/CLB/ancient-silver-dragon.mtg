@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.ancient-silver-dragon";
+case = "Ancient Silver Dragon draws nine cards for a nine and its controller keeps all of them past the cleanup step into the turn of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Ancient Silver Dragon"];
+seed = 52;
+covers = ["510.3a", "706.2", "121.1", "514.1", "402.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "939556c8-e363-4453-a624-ca52b151467e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c12; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c11; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c10; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c9; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c8; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c7; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c6; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

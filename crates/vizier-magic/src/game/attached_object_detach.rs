@@ -22,6 +22,7 @@ pub(super) fn resolve(
         meta,
         RulesSource::Object(ability.source.clone()),
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             before,
             zone_change_batches: vec![vec![ZoneChangeRequest::retire(stack_object)]],
             after: vec![super::resolve::stop_resolving(engine, stack_object)],

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.elektra-daughter-of-the-hand-three";
+case = "A creature with power three is a target for the destroy trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Elektra, Daughter of the Hand"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b46647a1-0c91-451b-8c0b-be8fe02faee2" as $card { owner = A; zone = hand; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9daff24-1af8-4133-bff1-e0e4d1042db4" as $horde { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mass;
+}

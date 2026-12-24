@@ -56,16 +56,16 @@ pub(super) fn collect(
             .current_characteristics(*object)
             .map_err(|_| EngineFault::Characteristics)?;
         let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| pack.catalog().ability(*id))
+        for ability in query
+            .ability_instances(*object, &current.abilities, |ability| {
+                ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::EvidenceCollected))
+            })
+            .map_err(|_| EngineFault::Characteristics)?
         {
-            let Some(trigger) = ability
-                .trigger
-                .as_ref()
-                .filter(|trigger| trigger.observes(TriggerEventKind::EvidenceCollected))
-            else {
+            let Some(trigger) = ability.trigger.as_ref() else {
                 continue;
             };
             if trigger.subject != TriggerSubject::Any

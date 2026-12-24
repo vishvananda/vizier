@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.rocky-tar-pit-second";
+case = "The played land enters tapped and the other one fetches a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Rocky Tar Pit"];
+covers = ["614.1d", "701.23a", "701.21a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8709b5b1-ef9e-45b2-bf4f-ef4c4d613dcd" as $card { owner = A; zone = hand; }
+  card oracle "8709b5b1-ef9e-45b2-bf4f-ef4c4d613dcd" as $fetch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $miss; }
+}
+
+actions {
+  A play $card;
+  A activate $fetch ability printed 2;
+  A choose for $fetch choice 0 = $found;
+}

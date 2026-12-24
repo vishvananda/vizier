@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entry_cast_x.draw";
+case = "Gadwick draws two cards for X equal to two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-draw"];
+covers = ["107.3m", "400.7", "603.3", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c7530ecd-e22f-41e7-a76b-de32809901c8" as $source { owner = A; zone = hand; }
+  mana A = { blue: 5 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

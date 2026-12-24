@@ -1,0 +1,18 @@
+compliance = 5;
+id = "node.trigger.dog_walker";
+case = "Turning Dog Walker face up creates two tapped Dogs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "disguise", "tokens", "boundary:recipient-root-order"];
+covers = ["702.168", "603.2", "708.2"];
+
+state {
+  card oracle "10d24900-cd40-4c98-bb1e-b9e66113f703" as $subject { owner = A; zone = hand; }
+  mana A = { red: 5 };
+}
+actions {
+  A activate $subject ability printed 2;
+  checkpoint;
+  A activate $subject ability printed 2;
+}

@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.attacker_exile_returned_source";
+case = "The attacking creature is exiled but the source returned by Cloudshift is a new object";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attacking", "exile", "source", "zone-change"];
+covers = ["113.7a", "400.7", "508.1c", "608.2b", "608.2c", "701.11a"];
+
+state {
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Hunting Kavu" as $kavu { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card "Balduvian Bears" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Cloudshift" as $blink { owner = B; zone = B.hand; }
+  mana B = { colorless: 1, red: 1, green: 1, white: 1 };
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $kavu ability printed 1 targeting $attacker hold;
+  B cast $blink targeting $kavu;
+}

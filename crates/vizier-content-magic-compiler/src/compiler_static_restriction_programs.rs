@@ -99,6 +99,24 @@ pub(crate) fn static_mana_spend_as_program(
     )
 }
 
+/// A permission for the abilities of the source: the named kind of mana, or
+/// each kind, and the bits that limit it.
+pub(crate) fn static_own_ability_mana_program(
+    actual: Option<crate::ManaKind>,
+    bits: i64,
+) -> Program {
+    restriction(
+        vec![
+            actual.map_or(
+                vizier_content_magic::OWN_ABILITY_ANY_MANA,
+                crate::mana_kind_program_tag,
+            ),
+            bits,
+        ],
+        RestrictionKind::ManaSpendForOwnAbilities,
+    )
+}
+
 fn restriction(constants: Vec<i64>, kind: RestrictionKind) -> Program {
     crate::compiler_effects::constant_restriction_program(constants, kind)
 }

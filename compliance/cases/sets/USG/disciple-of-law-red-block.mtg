@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.USG.disciple-of-law-red-block";
+case = "A red creature cannot block Disciple of Law";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Disciple of Law"];
+covers = ["702.16b", "702.16f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a4689767-46c3-42ab-af27-5877e226bc05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+}

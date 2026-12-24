@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.modified.opponent_aura";
+case = "An opposing Aura attached in response does not modify the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "modified"];
+covers = ["700.9", "608.2c"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $victim { owner = B; zone = battlefield; }
+  card oracle "d76fc3aa-3962-4d64-a082-765e09bcdf25" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 4, red: 2, white: 1 };
+  card oracle "cca60afe-b044-4401-8322-170aa015873c" as $aura { owner = B; zone = hand; }
+  mana B = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell targeting $victim hold;
+  A pass priority;
+  B cast $aura targeting $creature;
+}

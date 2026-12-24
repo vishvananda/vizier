@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SHM.dream-salvage";
+case = "Dream Salvage draws two cards for the two cards the opponent discarded, not for the card its caster discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Dream Salvage"];
+covers = ["608.2h", "701.9a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 1, red: 1 };
+  card oracle "a05d478c-a703-4fc4-9496-2894a6acdaef" as $card { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $r1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $r2 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $spray ability printed 2;
+  A cast $r1 targeting B;
+  B choose for $r1 choice 0 = $h1;
+  A cast $r2 targeting B;
+  B choose for $r2 choice 0 = $h2;
+  A cast $card targeting B;
+}

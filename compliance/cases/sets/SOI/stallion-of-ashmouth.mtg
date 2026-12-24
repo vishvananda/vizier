@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOI.stallion-of-ashmouth";
+case = "With four card types in the graveyard the Stallion gets one more power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Stallion of Ashmouth"];
+covers = ["602.2b", "602.5b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0dc6a90e-c517-445e-9a93-29b3119fb4dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g2 { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $g3 { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $g4 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

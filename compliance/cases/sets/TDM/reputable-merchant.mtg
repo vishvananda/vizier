@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDM.reputable-merchant";
+case = "Reputable Merchant puts one counter on a creature of its controller when it enters and one on another when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Reputable Merchant"];
+covers = ["603.6a", "603.6c", "603.3d", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 3, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "62f09a5b-d7fb-44f4-9fab-719185b735ab" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $first;
+  A pass priority; B pass priority;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AVR.sheltering-word";
+case = "Hexproof makes a Murder in response fail and the caster gains life equal to the toughness of the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Sheltering Word"];
+covers = ["608.2b", "702.11b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "77aaaad5-7960-453d-b024-6dacbca3d606" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $mine hold;
+  B pass priority;
+  A cast $card targeting $mine;
+}

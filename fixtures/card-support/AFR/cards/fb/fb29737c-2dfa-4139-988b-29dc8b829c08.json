@@ -6,8 +6,17 @@
     "231",
     "345"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_payment.life_paid",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.AFR.shessra-death-s-whisper",
+    "set.AFR.shessra-death-s-whisper-block",
+    "set.AFR.shessra-death-s-whisper-decline",
+    "set.AFR.shessra-death-s-whisper-noblock",
+    "set.AFR.shessra-death-s-whisper-nodeath"
+  ]
 }

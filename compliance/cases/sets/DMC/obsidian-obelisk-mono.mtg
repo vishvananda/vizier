@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMC.obsidian-obelisk-mono";
+case = "Obelisk mana cannot pay the colored part of a spell of one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Obsidian Obelisk"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92a5e50d-8477-4654-9c1b-219e4fe3c5ab" as $o1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "92a5e50d-8477-4654-9c1b-219e4fe3c5ab" as $o2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "92a5e50d-8477-4654-9c1b-219e4fe3c5ab" as $o3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A cast $sp;
+}

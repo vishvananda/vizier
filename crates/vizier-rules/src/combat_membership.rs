@@ -4,6 +4,8 @@
 pub enum CombatMembershipKind {
     Remove,
     BecomeUnblocked,
+    /// Rule 509.1h: an effect makes an attacking creature blocked.
+    BecomeBlocked,
 }
 
 impl CombatMembershipKind {
@@ -12,6 +14,7 @@ impl CombatMembershipKind {
         match self {
             Self::Remove => 1,
             Self::BecomeUnblocked => 2,
+            Self::BecomeBlocked => 3,
         }
     }
 
@@ -20,6 +23,7 @@ impl CombatMembershipKind {
         match tag {
             1 => Some(Self::Remove),
             2 => Some(Self::BecomeUnblocked),
+            3 => Some(Self::BecomeBlocked),
             _ => None,
         }
     }

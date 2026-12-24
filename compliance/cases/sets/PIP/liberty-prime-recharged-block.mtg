@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PIP.liberty-prime-recharged-block";
+case = "Liberty Prime blocks while its controller has only one energy and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Liberty Prime, Recharged"];
+covers = ["603.2", "701.21a", "107.14"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 1}; }
+  card oracle "b31026fe-faad-49b3-93b0-1324e32bb816" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+  B pass priority;
+  A pass priority;
+}

@@ -45,6 +45,27 @@ impl CatalogBuilder {
                         programs: {
                             let mut bindings =
                                 program_bindings(source, primary, modes, continuous)?;
+                            if let Some(adjustment) = definition
+                                .activation
+                                .as_ref()
+                                .and_then(|activation| activation.cost_adjustment)
+                            {
+                                let compiled = source
+                                    .activation_cost_adjustment
+                                    .as_ref()
+                                    .ok_or(CatalogError::InvalidReference)?;
+                                bindings.push((adjustment.program, compiled.program.clone()));
+                            }
+                            for contribution in &definition.static_contributions {
+                                if let Some(value) = contribution.value {
+                                    let compiled = source
+                                        .static_value
+                                        .as_ref()
+                                        .ok_or(CatalogError::InvalidReference)?;
+                                    bindings.push((value.program, compiled.program.clone()));
+                                }
+                            }
+                            bindings.extend(super::target_values::bindings(source, &definition));
                             if let Some(choice) = &definition.mode_choice {
                                 for (mode, compiled) in choice.modes.iter().zip(&source.modes) {
                                     bindings.extend(

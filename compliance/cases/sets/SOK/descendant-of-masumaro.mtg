@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SOK.descendant-of-masumaro";
+case = "Four cards in its controller's hand add four counters and two cards in the opponent's hand remove two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Descendant of Masumaro"];
+covers = ["122.1a", "603.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5bfb740-8ab2-4160-a8f0-5b70b63c2f3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ah0 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ah1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ah2 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ah3 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bh0 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $blib1; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

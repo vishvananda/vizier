@@ -288,6 +288,7 @@ fn representation_rollback_discards_speculatively_rebuilt_static_candidates() {
                 copiable: values,
                 copied_from: ObjectReference::Live(object),
                 established_at: f.state.next_timestamp,
+                beneath: Vec::new(),
             })),
         },
     ];
@@ -393,10 +394,24 @@ fn relation_rollback_restores_attachment_candidates_after_intermediate_queries()
         warm(&f, &state, game.game);
     }
     let candidates = |state: &MagicState| {
-        state
+        let parts = state
             .characteristic_effect_candidates(f.games[1].game, target)
-            .unwrap()
+            .unwrap();
+        let sources = state.attachment_sources(f.games[1].game, target).unwrap();
+        if parts.is_empty() {
+            assert!(sources.is_empty());
+        } else {
+            assert_eq!(sources, &[f.objects[1]]);
+        }
+        assert!(
+            state
+                .attachment_sources(f.games[0].game, target)
+                .unwrap()
+                .is_empty()
+        );
+        parts
     };
+    assert!(candidates(&state).is_empty());
     abort_after_query(
         &mut state,
         MagicEventKind::RelationCreated(relation.clone()),
@@ -757,6 +772,7 @@ fn token_markers_follow_mutable_access_and_stay_isolated_between_forks_and_games
         owner: PlayerId(2),
         created_by: ObjectReference::Live(f.objects[0]),
         creation_colors: None,
+        creation_x: None,
     };
     assert_eq!(child.token_objects_in(f.games[1].game), vec![id]);
     assert_eq!(child.object_information_reference_candidates(), vec![id]);

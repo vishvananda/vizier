@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.dragonstorm";
+case = "Dragonstorm cast after one spell is copied once, and each instance puts a Dragon from the library onto the battlefield and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Dragonstorm"];
+covers = ["702.40a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "d74c3871-018a-4450-a613-f67703bb0d72" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d3; card oracle "3c46f309-69ae-43b1-adf6-bdb26599c1f4" as $d2; card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card;
+  A choose for $card choice 0 = [$d1];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$d2];
+}

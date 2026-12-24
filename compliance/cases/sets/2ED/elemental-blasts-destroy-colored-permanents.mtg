@@ -14,6 +14,6 @@ state {
 }
 
 actions {
-  A cast "Blue Elemental Blast" as $blue_blast targeting $red_creature;
-  A cast "Red Elemental Blast" as $red_blast targeting $blue_creature;
+  A cast "Blue Elemental Blast" as $blue_blast choosing { mode_group 1 = [mode 2]; target_group 1 = [$red_creature]; };
+  A cast "Red Elemental Blast" as $red_blast choosing { mode_group 1 = [mode 2]; target_group 1 = [$blue_creature]; };
 }

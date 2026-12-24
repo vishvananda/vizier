@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THS.viper-s-kiss-illegal";
+case = "Activation by the host creature under the Kiss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Viper's Kiss"];
+covers = ["602.5", "613.4c", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "35dead9a-20ab-45e9-be3e-36857c928ab9" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting A;
+}

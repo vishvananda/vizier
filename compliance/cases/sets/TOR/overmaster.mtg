@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.TOR.overmaster";
+case = "Overmaster protects only the next instant or sorcery spell of its caster from a Counterspell, not a creature spell before it or a second instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Overmaster"];
+covers = ["701.6a", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 1 };
+  mana B = { blue: 6 };
+  card oracle "acc842a4-26e8-435a-b717-c1043b581ff8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs2 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs3 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $bear hold;
+  A pass priority;
+  B cast $cs1 targeting $bear;
+  A cast $bolt1 targeting B hold;
+  A pass priority;
+  B cast $cs2 targeting $bolt1;
+  A cast $bolt2 targeting B hold;
+  A pass priority;
+  B cast $cs3 targeting $bolt2;
+}

@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.M19.desecrated-tomb";
+case = "The Tomb makes one flying Bat for each batch of creature cards that leaves its controller's graveyard, and the Bat blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Desecrated Tomb"];
+covers = ["603.2c", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07ff619a-21ee-44b6-b666-ceab4a78096a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $reclaim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $think { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2; }
+}
+
+actions {
+  B pass priority;
+  A activate $crypt ability printed 1 targeting B;
+  B pass priority;
+  A cast $think;
+  B pass priority;
+  A activate $reclaim ability printed 1 targeting $g1;
+  B pass priority;
+  A activate $crypt2 ability printed 1 targeting A;
+  B attack [$thopter] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $thopter];
+}

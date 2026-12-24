@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$swamp.tapped = true;
+$wurm.zone = A.graveyard;
+$created_token_1.name = "Zombie Token";
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_6.controller = A;
+battlefield.objects = [$card, $swamp, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5, $created_token_6];
+stack.objects = [];

@@ -15,7 +15,12 @@ pub(crate) fn characteristic_sets_and_rendering_round_trip() {
         let text = format!(
             "Prototype {cost} — 3/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nHaste"
         );
-        let compiled = crate::compile_oracle_fixture(&source(&text, "prototype"), &rules).unwrap();
+        let card = serde_json::from_str(&source(&text, "prototype")).unwrap();
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&card, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{cost}");
+        let compiled = result.unwrap();
         assert_eq!(compiled.card.faces.len(), 2);
         assert_eq!(compiled.card.faces[0].power.as_deref(), Some("6"));
         assert_eq!(compiled.card.faces[1].power.as_deref(), Some("3"));

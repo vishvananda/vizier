@@ -120,6 +120,37 @@ pub fn verify<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
     program: &Program<Q, A, C>,
     native_registry: &NativeRegistryIr<A>,
 ) -> Result<VerificationReport, VerificationError> {
+    let (used, report) = walk(program, native_registry)?;
+    if used != program.required_capabilities {
+        return Err(VerificationError::new(
+            VerificationErrorKind::CapabilityMismatch,
+            format!(
+                "declared {:?}, used {:?}",
+                program.required_capabilities, used
+            ),
+        ));
+    }
+    Ok(report)
+}
+
+/// The capabilities that the operations of a program use. A compiler that
+/// composes a program from several owners declares exactly these.
+///
+/// # Errors
+///
+/// Returns the first verification error of the program's operations.
+pub fn used_capabilities<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    program: &Program<Q, A, C>,
+    native_registry: &NativeRegistryIr<A>,
+) -> Result<BTreeSet<Capability<A>>, VerificationError> {
+    walk(program, native_registry).map(|(used, _)| used)
+}
+
+/// Every check but the comparison of the declared capabilities.
+fn walk<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    program: &Program<Q, A, C>,
+    native_registry: &NativeRegistryIr<A>,
+) -> Result<(BTreeSet<Capability<A>>, VerificationReport), VerificationError> {
     if program.version != A::IR_VERSION {
         return Err(VerificationError::new(
             VerificationErrorKind::UnsupportedIrVersion,
@@ -179,6 +210,9 @@ pub fn verify<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         native_registry,
         used_capabilities: BTreeSet::new(),
         continuations: BTreeSet::new(),
+        in_iteration: false,
+        loop_outer: None,
+        repeats: false,
         maximum_registers: registers.len(),
     };
     let (work, flow) = verify_operations(&program.operations, &mut registers, &mut state, 0)?;
@@ -188,20 +222,23 @@ pub fn verify<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
             "every program path must end in Return or Fail",
         ));
     }
-    if state.used_capabilities != program.required_capabilities {
-        return Err(VerificationError::new(
-            VerificationErrorKind::CapabilityMismatch,
-            format!(
-                "declared {:?}, used {:?}",
-                program.required_capabilities, state.used_capabilities
-            ),
-        ));
-    }
-    Ok(VerificationReport {
-        worst_case_work: work,
+    // Each repetition of a process charges its operations again.
+    let passes = if state.repeats {
+        u64::from(crate::MAXIMUM_BOUNDED_ITEMS)
+    } else {
+        1
+    };
+    let report = VerificationReport {
+        worst_case_work: work.checked_mul(passes).ok_or_else(|| {
+            VerificationError::new(
+                VerificationErrorKind::WorkOverflow,
+                "repeated program work overflow",
+            )
+        })?,
         register_count: state.maximum_registers,
         continuation_count: state.continuations.len(),
-    })
+    };
+    Ok((state.used_capabilities, report))
 }
 
 struct VerifyState<'a, Q, A, C> {
@@ -209,6 +246,11 @@ struct VerifyState<'a, Q, A, C> {
     native_registry: &'a NativeRegistryIr<A>,
     used_capabilities: BTreeSet<Capability<A>>,
     continuations: BTreeSet<u16>,
+    in_iteration: bool,
+    /// The registers that stood before the innermost loop.
+    loop_outer: Option<BTreeSet<u16>>,
+    /// Whether an action goes back to the start of the program.
+    repeats: bool,
     maximum_registers: usize,
 }
 
@@ -290,7 +332,11 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             state
                 .used_capabilities
                 .insert(Capability::CandidateSelection);
-            if *selector == crate::SelectorKind::ObjectsInGraveyardsOfPlayers {
+            if matches!(
+                *selector,
+                crate::SelectorKind::ObjectsInGraveyardsOfPlayers
+                    | crate::SelectorKind::ObjectsInHandsOfPlayers
+            ) {
                 state.used_capabilities.insert(Capability::RegionQuery);
             }
             Ok((
@@ -299,6 +345,61 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
                 Flow::Continues,
             ))
         }
+        Operation::SelectMatching {
+            out,
+            objects,
+            predicate,
+            inputs,
+            maximum,
+        }
+        | Operation::SelectEntering {
+            out,
+            objects,
+            predicate,
+            inputs,
+            maximum,
+            owners_control: _,
+        } => {
+            check_bound(*maximum)?;
+            require_type(*objects, ValueType::ObjectSet, registers)?;
+            self::predicate::verify(predicate, inputs, registers)?;
+            require_output(*out, ValueType::ObjectSet, registers)?;
+            state
+                .used_capabilities
+                .insert(Capability::CandidateSelection);
+            Ok((
+                work_price::matching(predicate, *maximum)
+                    .expect("bounded predicate work cannot overflow"),
+                Flow::Continues,
+            ))
+        }
+        Operation::CountMoves {
+            out,
+            moves,
+            predicate,
+            inputs,
+        } => {
+            verify_count_moves(*moves, predicate.as_ref(), inputs, registers)?;
+            require_output(*out, ValueType::Int, registers)?;
+            state.used_capabilities.insert(Capability::StateQuery);
+            Ok((
+                work_price::count_moves(predicate.as_ref())
+                    .expect("bounded predicate work cannot overflow"),
+                Flow::Continues,
+            ))
+        }
+        Operation::AggregateObjects {
+            out,
+            objects,
+            measure,
+            reduction,
+            maximum,
+        } => verify_aggregate(
+            (*out, *objects),
+            (measure, *reduction, *maximum),
+            registers,
+            state,
+        ),
         Operation::ValidateTarget { target, .. } => {
             verify_target(*target, registers)?;
             state.used_capabilities.insert(Capability::TargetValidation);
@@ -312,11 +413,7 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             Ok((work_price::COST, Flow::Continues))
         }
         Operation::PayCost { out, cost, payer } => {
-            require_type(*cost, ValueType::Cost, registers)?;
-            require_type(*payer, ValueType::Player, registers)?;
-            require_output(*out, ValueType::Payment, registers)?;
-            state.used_capabilities.insert(Capability::CostPayment);
-            Ok((work_price::COST, Flow::Continues))
+            verify_pay_cost(*out, cost, *payer, registers, state)
         }
         Operation::Choose {
             out,
@@ -343,6 +440,38 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
                 Flow::Continues,
             ))
         }
+        Operation::ChooseOutsideCard {
+            player,
+            predicate,
+            inputs,
+            also,
+            top_of_library: _,
+            reveal: _,
+            continuation_slot,
+        } => {
+            require_type(*player, ValueType::Player, registers)?;
+            // An empty conjunction is a card of any quality. It reads nothing.
+            let any_card = inputs.is_empty()
+                && matches!(predicate, crate::ObjectPredicate::All(members) if members.is_empty());
+            if !any_card {
+                self::predicate::verify(predicate, inputs, registers)?;
+            }
+            if let Some(also) = also {
+                require_type(*also, ValueType::ObjectSet, registers)?;
+            }
+            if !state.continuations.insert(*continuation_slot) {
+                return Err(VerificationError::new(
+                    VerificationErrorKind::DuplicateContinuation,
+                    "continuation slot is duplicated",
+                ));
+            }
+            state.used_capabilities.insert(Capability::PlayerDecision);
+            Ok((
+                work_price::matching(predicate, crate::MAXIMUM_BOUNDED_ITEMS)
+                    .expect("bounded predicate work cannot overflow"),
+                Flow::Continues,
+            ))
+        }
         Operation::Capture { capture_tag, value } => {
             verify_capture(*capture_tag, *value, registers, state)
         }
@@ -353,11 +482,28 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
         | Operation::CheckedMultiply { .. } => verify_integer_operation(operation, registers),
+        Operation::IntegerFunction {
+            out,
+            function,
+            inputs,
+        } => verify_integer_function(*out, *function, inputs, registers),
         Operation::AsTarget { out, input } => verify_target_address(*out, *input, registers),
         Operation::ProposeEvent { kind, inputs } => {
             verify_proposal(None, *kind, inputs, registers, state)
         }
         Operation::ProposeEventWithResult { out, kind, inputs } => {
+            // A batch refuses every receipt, so the step is its own.
+            if *kind == ProposalKind::CounterChange
+                && !matches!(
+                    state.program.kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                )
+            {
+                return Err(VerificationError::new(
+                    VerificationErrorKind::ProposalNotAllowed,
+                    "a counter receipt needs its own resolution step",
+                ));
+            }
             verify_proposal(Some(*out), *kind, inputs, registers, state)
         }
         Operation::ProposeZoneMoveThen { inputs, operations } => {
@@ -391,6 +537,12 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             registers,
             state,
         ),
+        Operation::ApplyAction { kind, .. } if depth != 0 && kind.requires_top_level() => {
+            Err(VerificationError::new(
+                VerificationErrorKind::ProposalNotAllowed,
+                "this action needs its own top-level step",
+            ))
+        }
         Operation::ApplyAction {
             kind,
             inputs,
@@ -417,6 +569,44 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
         Operation::EmitRestriction { kind, inputs } => {
             verify_restriction(*kind, inputs, registers, state)
         }
+        Operation::EmitSpellCostAdjustment {
+            predicate,
+            inputs,
+            amount,
+            ..
+        } => verify_spell_cost_adjustment(predicate.as_ref(), inputs, *amount, registers, state),
+        Operation::ChangeSpell {
+            inputs,
+            next,
+            changes,
+        } => {
+            spell_change::verify(
+                state.program.kind,
+                &state.program.parameters,
+                inputs,
+                next.as_ref(),
+                changes,
+                registers,
+            )?;
+            Ok((work_price::EMISSION, Flow::Continues))
+        }
+        Operation::EmitPlayPermission {
+            permission,
+            predicate,
+            inputs,
+        } => verify_play_permission(*permission, predicate.as_ref(), inputs, registers, state),
+        Operation::EmitProtection { quality, inputs } => {
+            verify_protection(quality, inputs, registers, state)
+        }
+        Operation::EmitDamageRule { rule } => verify_damage_rule(rule, registers, state),
+        Operation::EmitGraveyardExile {
+            predicate, inputs, ..
+        } => verify_graveyard_exile(predicate.as_ref(), inputs, registers, state),
+        Operation::EmitProhibition {
+            act,
+            predicate,
+            inputs,
+        } => verify_prohibition(*act, predicate.as_ref(), inputs, registers, state),
         Operation::If {
             condition,
             then_operations,
@@ -452,6 +642,107 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             Ok((work_price::TERMINATOR, Flow::Terminated))
         }
     }
+}
+
+/// One number over a set of objects. A visit of a loop can aggregate only a
+/// set that it made itself.
+fn verify_aggregate<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    (out, objects): (Register, Register),
+    (measure, reduction, maximum): (&crate::ObjectMeasure, crate::ObjectReduction, u16),
+    registers: &mut BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    check_bound(maximum)?;
+    // A visit of a loop can aggregate a set that it made itself, such
+    // as that player's own permanents or the card that the visit
+    // exiled. The loop's bound multiplies the price of each visit.
+    let own = state
+        .loop_outer
+        .as_ref()
+        .is_some_and(|before| !before.contains(&objects.index));
+    if state.in_iteration && !own {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidIterationAuthority,
+            "an independent object aggregate must precede the loop",
+        ));
+    }
+    if matches!(measure, crate::ObjectMeasure::Quality(_))
+        && reduction != crate::ObjectReduction::CountDistinct
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "only a distinct count reads the values of a quality",
+        ));
+    }
+    if matches!(measure, crate::ObjectMeasure::Counters(_))
+        && reduction != crate::ObjectReduction::Sum
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "only a sum reads counters",
+        ));
+    }
+    require_type(objects, ValueType::ObjectSet, registers)?;
+    require_output(out, ValueType::Int, registers)?;
+    state.used_capabilities.insert(Capability::StateQuery);
+    Ok((work_price::aggregate(maximum), Flow::Continues))
+}
+
+/// A payment's mana operands are bounded and typed, and a payment of any amount only gathers it.
+fn verify_pay_cost<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    out: Register,
+    cost: &crate::ManaCostOperand,
+    payer: Register,
+    registers: &mut BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if cost.symbols.len() > usize::from(MAXIMUM_BOUNDED_ITEMS) {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "mana cost has too many symbols",
+        ));
+    }
+    if let Some(generic) = cost.generic {
+        require_type(generic, ValueType::Int, registers)?;
+    }
+    if let Some(of) = cost.of {
+        require_type(of, ValueType::Object, registers)?;
+    } else if cost.less != 0 {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a mana reduction needs the object whose cost it reduces",
+        ));
+    }
+    if cost.any {
+        // A generic operand is the greatest amount. It has no place beside
+        // printed symbols.
+        let printed = (!cost.symbols.is_empty() && cost.generic.is_some())
+            || cost.of.is_some()
+            || cost.mandatory;
+        if printed || !gathers_amount(state.program) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::InvalidSemanticValue,
+                "a payment of any amount is optional and gathers its amount",
+            ));
+        }
+    }
+    if cost.repeated {
+        let unit = !cost.symbols.is_empty()
+            && cost.generic.is_none()
+            && cost.of.is_none()
+            && !cost.mandatory
+            && !cost.any;
+        if !unit || !gathers_amount(state.program) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::InvalidSemanticValue,
+                "a repeated payment is optional, has one unit and gathers its number",
+            ));
+        }
+    }
+    require_type(payer, ValueType::Player, registers)?;
+    require_output(out, ValueType::Bool, registers)?;
+    state.used_capabilities.insert(Capability::CostPayment);
+    Ok((work_price::COST, Flow::Continues))
 }
 
 fn verify_query<Q: ProgramQuery<A>, A: ProgramAction>(
@@ -505,7 +796,47 @@ fn verify_capture<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         .ok_or_else(|| {
             VerificationError::new(VerificationErrorKind::UnknownCapture, "capture is absent")
         })?;
-    require_type(value, capture.value_type, registers)?;
+    if capture_tag == crate::GATHERED_AMOUNT_CAPTURE {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "only a payment adds to the gathered amount",
+        ));
+    }
+    // A visit of a loop adds to a set that the loop gathers.
+    let step = (crate::GATHERED_STEP_CAPTURE
+        ..crate::GATHERED_STEP_CAPTURE + crate::GATHERED_STEP_CAPTURES)
+        .contains(&capture_tag);
+    // A visit adds a set of copies of a player to the amounts.
+    let tallied = capture_tag == crate::TALLIED_PLAYERS_CAPTURE;
+    let players = capture_tag == crate::GATHERED_PLAYERS_CAPTURE
+        || tallied
+        || step && capture.value_type == ValueType::PlayerSet;
+    let objects = matches!(
+        capture_tag,
+        crate::GATHERED_OBJECTS_CAPTURE | crate::GATHERED_DISCARDS_CAPTURE
+    ) || step && !players;
+    if players && capture.value_type != ValueType::PlayerSet
+        || objects && capture.value_type != ValueType::ObjectSet
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RegisterTypeMismatch,
+            "a gathered capture holds a set",
+        ));
+    }
+    // A visit of a loop over objects adds its one object.
+    let item = if tallied {
+        ValueType::PlayerSet
+    } else if players {
+        ValueType::Player
+    } else if objects
+        && capture_tag != crate::GATHERED_DISCARDS_CAPTURE
+        && value.value_type == ValueType::Object
+    {
+        ValueType::Object
+    } else {
+        capture.value_type
+    };
+    require_type(value, item, registers)?;
     Ok((work_price::CAPTURE, Flow::Continues))
 }
 fn verify_proposal<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
@@ -531,17 +862,32 @@ fn verify_proposal<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
                 "result-bearing moves require resolution",
             ));
         }
-        require_inputs(
-            inputs,
-            &[
-                ValueType::ObjectSet,
-                ValueType::Region,
-                ValueType::Player,
-                ValueType::Bool,
-                ValueType::Bool,
-            ],
-            registers,
-        )?;
+        // Two more inputs name the counters that each card enters with. The
+        // player of such a move is the controller of the ability. One more
+        // input makes a face-down exile (rule 406.3): the player who may
+        // look at the cards, or `false` when no player may.
+        let signature = [
+            ValueType::ObjectSet,
+            ValueType::Region,
+            ValueType::Player,
+            ValueType::Bool,
+            ValueType::Bool,
+            ValueType::Int,
+            ValueType::Int,
+        ];
+        let count = if inputs.len() == signature.len() {
+            signature.len()
+        } else {
+            signature.len() - 2
+        };
+        if inputs.len() == count + 1 && count == signature.len() - 2 {
+            require_inputs(&inputs[..count], &signature[..count], registers)?;
+            let viewer = &inputs[count..];
+            require_inputs(viewer, &[ValueType::Player], registers)
+                .or_else(|_| require_inputs(viewer, &[ValueType::Bool], registers))?;
+        } else {
+            require_inputs(inputs, &signature[..count], registers)?;
+        }
         if !crate::zone_move_arrivals_capture(out)
             .is_some_and(|capture| state.program.captures.contains(&capture))
         {
@@ -565,12 +911,14 @@ fn verify_proposal<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
     };
     let result = match kind {
         ProposalKind::Damage => ValueType::DamageResult,
-        ProposalKind::ZoneMove | ProposalKind::DestroyObjects => ValueType::ObjectSet,
+        // A creation keeps the objects it created (614.1a).
+        ProposalKind::ZoneMove
+        | ProposalKind::DestroyObjects
+        | ProposalKind::CreateToken
+        | ProposalKind::CreateTokenCopy => ValueType::ObjectSet,
+        ProposalKind::CounterChange => ValueType::Int,
         ProposalKind::LifeChange
         | ProposalKind::Draw
-        | ProposalKind::CounterChange
-        | ProposalKind::CreateToken
-        | ProposalKind::CreateTokenCopy
         | ProposalKind::Discard
         | ProposalKind::TapState
         | ProposalKind::Reveal
@@ -668,6 +1016,10 @@ fn deferred_zone_move_operations_are_supported<
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
             | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
             | Operation::ValidateTarget { .. }
             | Operation::CheckedSubtractFloorZero { .. }
             | Operation::CheckedAdd { .. }
@@ -676,6 +1028,7 @@ fn deferred_zone_move_operations_are_supported<
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
             | Operation::CheckedMultiply { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::AsTarget { .. } => {}
             Operation::ProposeEvent { .. }
             | Operation::ProposeEventWithResult { .. }
@@ -683,10 +1036,18 @@ fn deferred_zone_move_operations_are_supported<
             | Operation::Capture { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::ReplaceDamage { .. }
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::Return
             | Operation::Fail { .. } => return Ok(false),
@@ -735,10 +1096,43 @@ fn verify_integer_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramCont
         Operation::CheckedNegate { out, input } => (*out, *input, *input, ValueType::Int),
         _ => unreachable!("integer verifier received a non-integer operation"),
     };
+    // A loop that counts adds to a total from outside its block. Only this
+    // form writes a register again.
+    if matches!(operation, Operation::CheckedAdd { out, left, .. } if out == left) {
+        require_type(left, ValueType::Int, registers)?;
+        require_type(right, ValueType::Int, registers)?;
+        return Ok((work_price::INTEGER, Flow::Continues));
+    }
     require_type(left, ValueType::Int, registers)?;
     require_type(right, ValueType::Int, registers)?;
     require_output(out, output_type, registers)?;
     Ok((work_price::INTEGER, Flow::Continues))
+}
+
+fn verify_integer_function(
+    out: Register,
+    function: crate::IntegerFunction,
+    inputs: &[Register],
+    registers: &mut BTreeMap<u16, ValueType>,
+) -> Result<(u64, Flow), VerificationError> {
+    let expected = function.input_types();
+    if inputs.len() != expected.len() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RegisterTypeMismatch,
+            "a number function has a fixed number of inputs",
+        ));
+    }
+    for (input, expected) in inputs.iter().zip(expected) {
+        require_type(*input, *expected, registers)?;
+    }
+    require_output(out, function.result_type(), registers)?;
+    // The primality test makes at most the square root of its bound of
+    // divisions.
+    let work = match function {
+        crate::IntegerFunction::IsPrime => work_price::PRIME_TEST,
+        crate::IntegerFunction::Power | crate::IntegerFunction::Choose => work_price::INTEGER,
+    };
+    Ok((work, Flow::Continues))
 }
 
 fn verify_load_capture<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
@@ -776,6 +1170,15 @@ fn verify_action<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
         ));
     }
     require_contract_inputs(inputs, kind, &contract, state.program.kind, registers)?;
+    if kind.repeats_program() {
+        if state.in_iteration {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ProposalNotAllowed,
+                "a loop cannot go back to the start of its program",
+            ));
+        }
+        state.repeats = true;
+    }
     match (kind.invocation_suspension(inputs.len()), continuation_slot) {
         (ActionSuspension::Never, None) => {}
         (
@@ -946,7 +1349,13 @@ fn verify_for_each<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>
     }
     let mut body_scope = registers.clone();
     define(&mut body_scope, item)?;
+    let outer = std::mem::replace(&mut state.in_iteration, true);
+    let visit = state
+        .loop_outer
+        .replace(registers.keys().copied().collect());
     let (body_work, _) = verify_operations(operations, &mut body_scope, state, depth + 1)?;
+    state.in_iteration = outer;
+    state.loop_outer = visit;
     let work = u64::from(maximum)
         .checked_mul(body_work)
         .and_then(|work| work.checked_add(work_price::ITERATION))
@@ -983,7 +1392,7 @@ fn verify_simultaneous<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribut
     if kind.is_none() {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSimultaneousOperation,
-            "a simultaneous block must contain at least one zone-move, damage or counter-change proposal",
+            "a simultaneous block must contain at least one proposal that a batch can hold",
         ));
     }
     let mut block_scope = registers.clone();
@@ -1018,7 +1427,11 @@ fn simultaneous_operations_are_homogeneous<
         match operation {
             Operation::ProposeEvent {
                 kind:
-                    kind @ (ProposalKind::ZoneMove | ProposalKind::Damage | ProposalKind::CounterChange),
+                    kind @ (ProposalKind::ZoneMove
+                    | ProposalKind::Damage
+                    | ProposalKind::CounterChange
+                    | ProposalKind::LifeChange
+                    | ProposalKind::CreateToken),
                 ..
             } => {
                 if expected.is_some_and(|previous| previous != *kind) {
@@ -1035,17 +1448,25 @@ fn simultaneous_operations_are_homogeneous<
             | Operation::Capture { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::ReplaceDamage { .. }
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::Simultaneous { .. }
             | Operation::Return
             | Operation::Fail { .. } => {
                 return Err(VerificationError::new(
                     VerificationErrorKind::InvalidSimultaneousOperation,
-                    "simultaneous blocks support only data operations, choices and homogeneous zone-move, damage or counter-change proposals",
+                    "simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
                 ));
             }
             Operation::If {
@@ -1074,6 +1495,10 @@ fn simultaneous_operations_are_homogeneous<
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
             | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
             | Operation::ValidateTarget { .. }
             | Operation::CheckedSubtractFloorZero { .. }
             | Operation::CheckedAdd { .. }
@@ -1082,12 +1507,18 @@ fn simultaneous_operations_are_homogeneous<
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
             | Operation::CheckedMultiply { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::AsTarget { .. } => {}
         }
     }
     Ok(())
 }
 
+#[path = "verify_predicate.rs"]
+mod predicate;
+#[path = "verify_spell_change.rs"]
+mod spell_change;
+pub use predicate::verify_predicate_inputs;
 #[path = "verify_selector.rs"]
 mod selector;
 
@@ -1096,10 +1527,11 @@ const fn decision_result_type(kind: DecisionKind) -> ValueType {
         DecisionKind::ChooseOne => ValueType::Target,
         DecisionKind::ChooseMany => ValueType::TargetSet,
         DecisionKind::Order => ValueType::ObjectSet,
-        DecisionKind::Divide | DecisionKind::LandType => ValueType::Int,
+        DecisionKind::Divide | DecisionKind::LandType | DecisionKind::Branch => ValueType::Int,
         DecisionKind::NameValue => ValueType::Definition,
         DecisionKind::NameCard => ValueType::CardName,
         DecisionKind::Color => ValueType::Color,
+        DecisionKind::Player | DecisionKind::PlayerAtRandom => ValueType::Player,
         DecisionKind::Boolean => ValueType::Bool,
         DecisionKind::BasicLandType => ValueType::BasicLandType,
         DecisionKind::CounterKind => ValueType::CounterKind,
@@ -1109,7 +1541,7 @@ const fn decision_result_type(kind: DecisionKind) -> ValueType {
 
 const fn capture_allowed(kind: ProgramKind, capture: CaptureKind) -> bool {
     match kind {
-        ProgramKind::TriggerCondition => matches!(
+        ProgramKind::TriggerCondition | ProgramKind::TriggerEventCondition => matches!(
             capture,
             CaptureKind::SourceAtCreation
                 | CaptureKind::ControllerAtCreation
@@ -1131,9 +1563,17 @@ const fn proposal_allowed(kind: ProgramKind, proposal: ProposalKind) -> bool {
         ProgramKind::ActivatedCost => matches!(proposal, ProposalKind::CounterChange),
         ProgramKind::Replacement => matches!(proposal, ProposalKind::LifeChange),
         ProgramKind::TriggerCondition
+        | ProgramKind::TriggerEventCondition
         | ProgramKind::ContinuousContribution
         | ProgramKind::ProjectionContribution => false,
     }
+}
+
+/// Whether the program has the capture that holds a paid amount.
+fn gathers_amount<Q, A, C>(program: &Program<Q, A, C>) -> bool {
+    program.captures.iter().any(|capture| {
+        capture.tag == crate::GATHERED_AMOUNT_CAPTURE && capture.value_type == ValueType::Int
+    })
 }
 
 const fn program_codec_version<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
@@ -1156,6 +1596,16 @@ fn verify_restriction<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
     }
     if kind == RestrictionKind::OptionalSkipDrawDuringDrawStep && inputs.len() == 1 {
         require_inputs(inputs, &[ValueType::Bool], registers)?;
+    } else if kind == RestrictionKind::ReplaceDraw {
+        if !crate::DrawRule::has_arity(inputs.len()) {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ArityMismatch,
+                "a draw rule states its players, its option and its steps",
+            ));
+        }
+        for input in inputs {
+            require_type(*input, ValueType::Int, registers)?;
+        }
     } else {
         require_inputs(inputs, kind.inputs(), registers)?;
     }
@@ -1163,6 +1613,385 @@ fn verify_restriction<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         state.used_capabilities.insert(capability);
     }
     Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// A permission the engine reads, whose predicate reads only subtype words.
+fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    permission: crate::PlayPermission,
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    let granted = matches!(permission.cards, crate::PlayPermissionCards::Granted);
+    let kind_matches = if granted {
+        matches!(
+            state.program.kind,
+            ProgramKind::Resolution | ProgramKind::TriggerResolution
+        )
+    } else {
+        state.program.kind == ProgramKind::ContinuousContribution
+    };
+    if !kind_matches {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitPlayPermission states a static permission or grants one as it resolves",
+        ));
+    }
+    if !permission.is_supported() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a play permission names a supported zone and use",
+        ));
+    }
+    let words = if granted {
+        let [words @ .., cards, player, duration] = inputs else {
+            return Err(VerificationError::new(
+                VerificationErrorKind::InvalidSemanticValue,
+                "a granted play permission reads cards, a player and a duration",
+            ));
+        };
+        require_type(*cards, ValueType::ObjectSet, registers)?;
+        require_type(*player, ValueType::Player, registers)?;
+        require_type(*duration, ValueType::Duration, registers)?;
+        words
+    } else {
+        inputs
+    };
+    for input in words {
+        require_type(*input, ValueType::Subtype, registers)?;
+    }
+    if let Some(predicate) = predicate {
+        self::predicate::verify(predicate, words, registers)?;
+    } else if !words.is_empty() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a play permission without a predicate reads no inputs",
+        ));
+    }
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// A positive adjustment whose predicate reads only subtype words.
+fn verify_spell_cost_adjustment<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    amount: u32,
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if state.program.kind != ProgramKind::ContinuousContribution {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitSpellCostAdjustment requires a ContinuousContribution program",
+        ));
+    }
+    if amount == 0 {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a spell cost adjustment has a positive amount",
+        ));
+    }
+    require_words_then_rule(inputs, &state.program.parameters, registers)?;
+    if let Some(predicate) = predicate {
+        self::predicate::verify(predicate, inputs, registers)?;
+    } else if !inputs.is_empty() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a spell cost adjustment without a predicate reads no inputs",
+        ));
+    }
+    state.used_capabilities.insert(Capability::CostCalculation);
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// A quality whose inputs are all subtype words.
+fn verify_protection<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    quality: &crate::ObjectPredicate,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if state.program.kind != ProgramKind::ContinuousContribution {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitProtection requires a ContinuousContribution program",
+        ));
+    }
+    for input in inputs {
+        require_type(*input, ValueType::Subtype, registers)?;
+    }
+    // An empty conjunction is "everything" (rule 702.16j). It reads nothing.
+    let everything = inputs.is_empty()
+        && matches!(quality, crate::ObjectPredicate::All(members) if members.is_empty());
+    if !everything {
+        self::predicate::verify(quality, inputs, registers)?;
+    }
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// A damage rule reads subtype words and the parameters that bind its
+/// controller and its source.
+fn verify_graveyard_exile<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if state.program.kind != ProgramKind::ContinuousContribution {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitGraveyardExile requires a ContinuousContribution program",
+        ));
+    }
+    if let Some(predicate) = predicate {
+        self::predicate::verify(predicate, inputs, registers)?;
+    } else if !inputs.is_empty() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a graveyard replacement without a predicate reads no inputs",
+        ));
+    }
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+fn verify_damage_rule<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    rule: &crate::DamageRule<Register>,
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if state.program.kind != ProgramKind::ContinuousContribution {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitDamageRule requires a ContinuousContribution program",
+        ));
+    }
+    if !rule.is_valid() {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "a damage rule needs a recipient and a change",
+        ));
+    }
+    for input in rule.inputs() {
+        let bound = state.program.parameters.contains(input)
+            && matches!(input.value_type, ValueType::Player | ValueType::Object);
+        let expected = if bound {
+            input.value_type
+        } else {
+            ValueType::Subtype
+        };
+        require_type(*input, expected, registers)?;
+    }
+    for event in &rule.events {
+        for party in std::iter::once(&event.source).chain(&event.objects) {
+            match party {
+                crate::DamageParty::Any | crate::DamageParty::Host => {}
+                crate::DamageParty::Described { predicate, inputs } => {
+                    self::predicate::verify(predicate, inputs, registers)?;
+                }
+            }
+        }
+    }
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// A spell or block prohibition reads subtype words and its source. The other
+/// acts describe no object.
+fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
+    act: crate::ProhibitedAct,
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+    state: &mut VerifyState<'_, Q, A, C>,
+) -> Result<(u64, Flow), VerificationError> {
+    if state.program.kind != ProgramKind::ContinuousContribution {
+        return Err(VerificationError::new(
+            VerificationErrorKind::RestrictionProgramKindMismatch,
+            "EmitProhibition requires a ContinuousContribution program",
+        ));
+    }
+    let shape = match act {
+        crate::ProhibitedAct::BlockAffected
+        | crate::ProhibitedAct::Block
+        | crate::ProhibitedAct::BlockByAffected
+        | crate::ProhibitedAct::RequireBlockBy { .. }
+        | crate::ProhibitedAct::Live(..) => predicate.is_some(),
+        crate::ProhibitedAct::CastSpell(_)
+        | crate::ProhibitedAct::CounterSpell(_)
+        | crate::ProhibitedAct::CastSpellOutsideSorceryTiming(_)
+        | crate::ProhibitedAct::CastSpellOutsideOwnTurn(_)
+        | crate::ProhibitedAct::Activate(_, Some(_))
+        | crate::ProhibitedAct::LiftActivationLimit(..)
+        | crate::ProhibitedAct::CastAnotherSpell(_)
+        | crate::ProhibitedAct::PlayLand(_)
+        | crate::ProhibitedAct::SpendAsAny(..)
+        | crate::ProhibitedAct::UntapStep
+        | crate::ProhibitedAct::EntersUntapped
+        | crate::ProhibitedAct::EntersUntappedUnderOpponent => {
+            predicate.is_some() || inputs.is_empty()
+        }
+        crate::ProhibitedAct::GainLife(_)
+        | crate::ProhibitedAct::LoseGame(_)
+        | crate::ProhibitedAct::WinGame(_)
+        | crate::ProhibitedAct::Activate(_, None)
+        | crate::ProhibitedAct::Crew
+        | crate::ProhibitedAct::LegendRule
+        | crate::ProhibitedAct::DamageRemoval
+        | crate::ProhibitedAct::EvasionOfRecipient(_)
+        | crate::ProhibitedAct::EvasionAgainstRecipient(_)
+        | crate::ProhibitedAct::UntapInOtherSteps
+        | crate::ProhibitedAct::Change(_)
+        | crate::ProhibitedAct::PaysWithToughness(_)
+        | crate::ProhibitedAct::RequireTwoBlockers
+        | crate::ProhibitedAct::AttackedAtMost(_)
+        | crate::ProhibitedAct::DeclaredAtMost(_)
+        | crate::ProhibitedAct::MayExert
+        | crate::ProhibitedAct::DemandsAttack { .. } => predicate.is_none() && inputs.is_empty(),
+        crate::ProhibitedAct::ByPlayer(rule) => {
+            predicate.is_some() == rule.reads_permanents()
+                && (predicate.is_some() || inputs.len() == usize::from(rule.reads_number()))
+        }
+        crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
+        crate::ProhibitedAct::ReplaceCount => inputs.len() >= crate::CountRule::OPERANDS,
+    };
+    if !shape {
+        return Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a prohibition has the operands of another act",
+        ));
+    }
+    if matches!(
+        act,
+        crate::ProhibitedAct::Block | crate::ProhibitedAct::Live(..)
+    ) {
+        verify_group_block_inputs(predicate, inputs, registers)?;
+        return Ok((work_price::EMISSION, Flow::Continues));
+    }
+    if matches!(
+        act,
+        crate::ProhibitedAct::BlockAffected
+            | crate::ProhibitedAct::BlockByAffected
+            | crate::ProhibitedAct::RequireBlockBy { .. }
+            | crate::ProhibitedAct::ReplaceCount
+    ) {
+        require_block_rule_inputs(inputs, &state.program.parameters, registers)?;
+    } else if matches!(act, crate::ProhibitedAct::ByPlayer(rule) if rule.reads_number()) {
+        // The one operand is the count that the rule names.
+        for input in inputs {
+            require_type(*input, ValueType::Int, registers)?;
+        }
+    } else {
+        require_words_then_source(inputs, &state.program.parameters, registers)?;
+    }
+    // The operands of a count rule follow the inputs that its predicate reads.
+    let read = if matches!(act, crate::ProhibitedAct::ReplaceCount) {
+        &inputs[..inputs.len() - crate::CountRule::OPERANDS]
+    } else {
+        inputs
+    };
+    if let Some(predicate) = predicate {
+        self::predicate::verify(predicate, read, registers)?;
+    }
+    Ok((work_price::EMISSION, Flow::Continues))
+}
+
+/// Subtype words, the controller of the source and numbers that the program
+/// reads (rule 509.1b). The decoder of the block rules holds which reads.
+fn require_block_rule_inputs(
+    inputs: &[Register],
+    parameters: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    for input in inputs {
+        let expected = if parameters.contains(input) {
+            ValueType::Player
+        } else if input.value_type == ValueType::Int {
+            ValueType::Int
+        } else {
+            ValueType::Subtype
+        };
+        require_type(*input, expected, registers)?;
+    }
+    Ok(())
+}
+
+/// Subtype words and captured values. A creation captures a player as a
+/// target address, which the predicate reads as that player, and an object or
+/// a number as itself.
+fn verify_group_block_inputs(
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let mut types = Vec::with_capacity(inputs.len());
+    for input in inputs {
+        require_type(*input, input.value_type, registers)?;
+        types.push(match input.value_type {
+            ValueType::Target => ValueType::Player,
+            other => other,
+        });
+    }
+    if let Some(predicate) = predicate {
+        self::predicate::verify_predicate_inputs(predicate, &types)?;
+    }
+    Ok(())
+}
+
+/// Subtype words, then the parameters that bind the permanent of a rule and
+/// its controller, each at most once, as the predicate reads them.
+fn require_words_then_rule(
+    inputs: &[Register],
+    parameters: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let words = inputs
+        .iter()
+        .take_while(|input| !parameters.contains(input))
+        .count();
+    let (words, bound) = inputs.split_at(words);
+    let typed = |value_type| {
+        bound
+            .iter()
+            .filter(|input| input.value_type == value_type)
+            .count()
+    };
+    if typed(ValueType::Object) > 1
+        || typed(ValueType::Player) > 1
+        || typed(ValueType::Object) + typed(ValueType::Player) != bound.len()
+        || !bound.iter().all(|input| parameters.contains(input))
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a rule binds at most its source and its controller",
+        ));
+    }
+    for input in bound {
+        require_type(*input, input.value_type, registers)?;
+    }
+    for input in words {
+        require_type(*input, ValueType::Subtype, registers)?;
+    }
+    Ok(())
+}
+
+/// Subtype words, then at most the parameter that binds the permanent whose
+/// entry choice the predicate reads (607.2d).
+fn require_words_then_source(
+    inputs: &[Register],
+    parameters: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let words = match inputs.split_last() {
+        Some((source, words)) if parameters.contains(source) => {
+            require_type(*source, ValueType::Object, registers)?;
+            words
+        }
+        _ => inputs,
+    };
+    for input in words {
+        require_type(*input, ValueType::Subtype, registers)?;
+    }
+    Ok(())
 }
 
 fn verify_region(
@@ -1241,6 +2070,45 @@ fn proposal_signature<A: ProgramAction>(
         capabilities.insert(Capability::ChoiceRecordProposal);
         return Ok(());
     }
+    // A player in the fifth input is the player that the tokens enter
+    // attacking, and the sixth says whether that player's planeswalkers serve
+    // too (rule 508.4).
+    if kind == ProposalKind::CreateToken
+        && inputs.len() == 6
+        && inputs[4].value_type == ValueType::Player
+    {
+        require_inputs(
+            inputs,
+            &[
+                ValueType::Definition,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Player,
+                ValueType::Bool,
+            ],
+            registers,
+        )?;
+        capabilities.insert(Capability::CreateTokenProposal);
+        return Ok(());
+    }
+    // The sixth input is the power and toughness a token is created with.
+    if kind == ProposalKind::CreateToken && inputs.len() == 6 {
+        require_inputs(
+            inputs,
+            &[
+                ValueType::Definition,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Bool,
+                ValueType::Int,
+            ],
+            registers,
+        )?;
+        capabilities.insert(Capability::CreateTokenProposal);
+        return Ok(());
+    }
     if kind == ProposalKind::CreateToken && inputs.len() == 5 {
         require_inputs(
             inputs,
@@ -1306,13 +2174,12 @@ fn proposal_signature<A: ProgramAction>(
             &[ValueType::Definition, ValueType::Player, ValueType::Int],
             Capability::CreateTokenProposal,
         ),
-        ProposalKind::CreateTokenCopy if inputs.len() == 4 => (
-            &[
-                ValueType::Object,
-                ValueType::Definition,
-                ValueType::Player,
-                ValueType::Int,
-            ],
+        // An object source takes a count, then optionally the tapped and
+        // attacking entry flags.
+        ProposalKind::CreateTokenCopy if inputs.len() >= 4 => (
+            COPY_OBJECT_INPUTS
+                .get(..inputs.len())
+                .unwrap_or(COPY_OBJECT_INPUTS),
             Capability::CreateTokenProposal,
         ),
         ProposalKind::CreateTokenCopy => (
@@ -1334,6 +2201,58 @@ fn proposal_signature<A: ProgramAction>(
     Ok(())
 }
 
+const COPY_OBJECT_INPUTS: &[ValueType] = &[
+    ValueType::Object,
+    ValueType::Definition,
+    ValueType::Player,
+    ValueType::Int,
+    ValueType::Bool,
+    ValueType::Bool,
+];
+
+/// A count of this turn's moves reads public facts only, and only atoms that a
+/// recorded fact answers.
+fn verify_count_moves(
+    moves: crate::HistoryMoveQuery,
+    predicate: Option<&crate::ObjectPredicate>,
+    inputs: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    let unnamed = moves.event == crate::HistoryEvent::DamageTaken
+        && !matches!(predicate, Some(crate::ObjectPredicate::SameObject(_)));
+    if !moves.is_public()
+        || !moves.pairs()
+        || unnamed
+        || predicate.is_some_and(|predicate| !moves.answers(predicate))
+    {
+        return Err(VerificationError::new(
+            VerificationErrorKind::InvalidSemanticValue,
+            "the rules history cannot answer this count",
+        ));
+    }
+    // The last input of a position is its spell, which no predicate reads.
+    let inputs = if moves.reduction == crate::HistoryReduction::Position {
+        let Some((spell, rest)) = inputs.split_last() else {
+            return Err(VerificationError::new(
+                VerificationErrorKind::ArityMismatch,
+                "a position names its spell",
+            ));
+        };
+        require_inputs(std::slice::from_ref(spell), &[ValueType::Object], registers)?;
+        rest
+    } else {
+        inputs
+    };
+    match predicate {
+        Some(predicate) => self::predicate::verify(predicate, inputs, registers),
+        None if inputs.is_empty() => Ok(()),
+        None => Err(VerificationError::new(
+            VerificationErrorKind::ArityMismatch,
+            "a count without a predicate reads no input",
+        )),
+    }
+}
+
 fn check_bound(bound: u16) -> Result<(), VerificationError> {
     if bound == 0 || bound > MAXIMUM_BOUNDED_ITEMS {
         return Err(VerificationError::new(
@@ -1343,6 +2262,10 @@ fn check_bound(bound: u16) -> Result<(), VerificationError> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "verify_predicate_tests.rs"]
+mod predicate_tests;
 
 #[cfg(test)]
 #[path = "verify_prevention_tests.rs"]

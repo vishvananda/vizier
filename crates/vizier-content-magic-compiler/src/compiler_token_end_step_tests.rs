@@ -1,4 +1,4 @@
-use crate::{EffectSpec, GrantedKeyword};
+use crate::GrantedKeyword;
 use vizier_rules::{ActionKind, Operation, ProgramKind, ScheduleBoundaryKind, ScheduleStep};
 
 fn compiles_delayed_token_creation_as_a_next_end_step_trigger() {
@@ -11,7 +11,7 @@ fn compiles_delayed_token_creation_as_a_next_end_step_trigger() {
         .iter()
         .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
         .expect("activated ability");
-    assert_eq!(activation.mechanic_id, "turn.schedule_typed_effect");
+    assert!(activation.spec.effects.is_empty());
     assert_eq!(activation.program.kind, ProgramKind::Resolution);
     assert!(
         activation
@@ -26,30 +26,15 @@ fn compiles_delayed_token_creation_as_a_next_end_step_trigger() {
                 }
             ))
     );
-    let [
-        EffectSpec::ScheduleEffect {
-            unless_paid: None,
-            boundary,
-            effect: crate::ScheduledPayload::Resolve(effect),
-        },
-    ] = activation.spec.effects.as_slice()
-    else {
-        panic!("activation schedules the token");
-    };
-    assert_eq!(*boundary, ScheduleBoundaryKind::any(ScheduleStep::End));
-    assert!(matches!(
-        effect.as_ref(),
-        EffectSpec::CreateToken { token, .. }
-            if token.name == "Butterfly"
-                && token.keywords == [GrantedKeyword::Flying]
-    ));
-
+    assert!(activation.program.operations.iter().any(|op| matches!(op,
+        Operation::ConstScheduleBoundary { value, .. } if *value == ScheduleBoundaryKind::any(ScheduleStep::End)
+    )));
     let delayed = compiled
         .abilities
         .iter()
         .find(|ability| ability.spec.kind == crate::AbilityKind::Triggered)
         .expect("delayed end-step ability");
-    assert_eq!(delayed.program.kind, ProgramKind::Resolution);
+    assert_eq!(delayed.program.kind, ProgramKind::TriggerResolution);
     assert_eq!(
         delayed
             .spec
@@ -58,12 +43,9 @@ fn compiles_delayed_token_creation_as_a_next_end_step_trigger() {
             .and_then(|trigger| trigger.step),
         Some(crate::TriggerStep::End)
     );
-    assert!(matches!(
-        delayed.spec.effects.as_slice(),
-        [EffectSpec::CreateToken { token, .. }]
-            if token.name == "Butterfly"
-                && token.keywords == [GrantedKeyword::Flying]
-    ));
+    assert!(delayed.spec.effects.is_empty());
+    assert!(matches!(delayed.tokens.as_slice(), [token]
+        if token.name == "Butterfly" && token.keywords == [GrantedKeyword::Flying]));
 
     let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
     let artifact =

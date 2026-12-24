@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ARB.glassdust-hulk-cycle";
+case = "Glassdust Hulk cycles from hand for one white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Glassdust Hulk"];
+covers = ["702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "a1379c25-6daf-4efa-a517-6e6e25c31875" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

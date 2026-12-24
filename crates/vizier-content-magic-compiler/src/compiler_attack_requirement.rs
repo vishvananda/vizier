@@ -1,136 +1,13 @@
+#[cfg(test)]
 use vizier_rules::{RegionKind, ScheduleBoundaryKind};
 
+#[cfg(test)]
 use crate::{
-    AbilityAst, ActivationTiming, CardCastingRestriction, CombatParticipationRole, EffectCondition,
-    EffectDuration, EffectRecipient, EffectSpec, ObjectSetSelector, PermanentType, SpellEffectSpec,
-    TargetSpecPredicate,
+    AbilityAst, EffectCondition, EffectDuration, EffectRecipient, EffectSpec, ObjectSetSelector,
+    PermanentType, SpellEffectSpec,
 };
 
-pub(crate) fn combat_participation(
-    role: CombatParticipationRole,
-    minimum: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    let (syntax, mechanic) = match role {
-        CombatParticipationRole::Attacker => (
-            "static.attack_unless_other_creatures_attack",
-            "combat.other_creatures_attack_requirement",
-        ),
-        CombatParticipationRole::Blocker => (
-            "static.block_unless_other_creatures_block",
-            "combat.other_creatures_block_requirement",
-        ),
-    };
-    (
-        crate::ability_spec::static_effect_ast(source_combat_participation_requirement([(
-            role, minimum,
-        )])),
-        syntax,
-        mechanic,
-    )
-}
-
-pub(crate) fn attack_or_block_with_companion() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(source_combat_participation_requirement([
-            (CombatParticipationRole::Attacker, 1),
-            (CombatParticipationRole::Blocker, 1),
-        ])),
-        "static.cant_attack_or_block_alone",
-        "combat.other_creatures_participation_requirement",
-    )
-}
-
-fn source_combat_participation_requirement(
-    requirements: impl IntoIterator<Item = (CombatParticipationRole, u16)>,
-) -> EffectSpec {
-    EffectSpec::StaticSelectedPermanentEffects {
-        selector: crate::StaticPermanentSelector {
-            permanent_types: Vec::new(),
-            excluded_permanent_types: Vec::new(),
-            subtypes: Vec::new(),
-            supertype: None,
-            color: None,
-            color_negated: false,
-            controller: crate::StaticControllerScope::Any,
-            tapped: None,
-            source_tapped: None,
-            with_counter: None,
-            attacking: false,
-            blocking: false,
-            object_relation: crate::StaticObjectRelation::Source,
-        },
-        effects: requirements
-            .into_iter()
-            .map(|(role, minimum_other_creatures)| {
-                crate::StaticPermanentEffect::CombatParticipationRequirement {
-                    role,
-                    minimum_other_creatures,
-                }
-            })
-            .collect(),
-    }
-}
-
-pub(crate) fn target_attack_or_destroy_unless_paid(
-    mut activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.timing = ActivationTiming::BeforeAttackers;
-    activation.resolution_objects = vec![crate::ResolutionObjectSpec::TargetGroup(1)];
-    activation.resolution_payment = Some(Box::new(crate::ResolutionPaymentSpec {
-        cost: crate::ResolutionPaymentCostSpec::DynamicGeneric(
-            crate::ResolutionNumberExpression::ObjectManaValue { object_index: 0 },
-        ),
-        payer: crate::TriggerPlayer::ActivePlayer,
-        effect_on: crate::ResolutionPaymentOutcome::Declined,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    }));
-    let (ast, _, _) = target_attack_or_destroy(activation);
-    (
-        ast,
-        "activated.attack_or_destroy_unless_paid",
-        "attack.requirement_unless_paid",
-    )
-}
-
-pub(crate) fn target_attack_or_destroy(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: vec![crate::ability_spec::one(
-                TargetSpecPredicate::ActivePlayerContinuousCreatureWithoutSubtype(
-                    "Wall".to_owned(),
-                ),
-            )],
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::CreateRuleEffect {
-                    rule: vizier_rules::CapturedRuleKind::AttackIfAble,
-                    duration: EffectDuration::UntilEndOfTurn,
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::ScheduleEffect {
-                    boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
-                    unless_paid: None,
-                    effect: crate::ScheduledPayload::CapturedObject {
-                        subject: crate::EffectRecipient::Target,
-                        action: crate::ScheduledObjectAction::Destroy {
-                            condition: Some(EffectCondition::ObjectDidNotAttackThisTurn),
-                        },
-                    },
-                },
-            ],
-            duration: Some(EffectDuration::UntilEndOfTurn),
-        },
-        "activated.ordered_effects",
-        "effects.ordered",
-    )
-}
-
+#[cfg(test)]
 pub(crate) fn mass_attack_requirement() -> AbilityAst {
     AbilityAst::SpellEffects(SpellEffectSpec {
         additional_costs: Vec::new(),
@@ -174,7 +51,7 @@ pub(crate) fn mass_attack_requirement() -> AbilityAst {
             },
         ],
         duration: Some(EffectDuration::UntilEndOfTurn),
-        casting_restriction: Some(CardCastingRestriction::OpponentTurnBeforeAttackers),
+        casting_restriction: None,
         variable_mana_requirement: None,
         variable_maximum: None,
         variable_definition: None,
@@ -186,35 +63,63 @@ pub(crate) fn mass_attack_requirement() -> AbilityAst {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use vizier_rules::Operation;
+    use vizier_rules::{Operation, ScheduleBoundaryKind};
 
     #[test]
     fn mass_attack_requirement_compiles_as_generic_scheduled_effects() {
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let compiled = crate::compile_oracle_fixture(
+        let source: crate::CardSource = serde_json::from_str(
             r#"{"oracle_id":"00000000-0000-4000-8000-000000000139","name":"Generic Caller","layout":"normal","mana_cost":"{U}","type_line":"Instant","oracle_text":"Cast this spell only during an opponent's turn, before attackers are declared.\nCreatures the active player controls attack this turn if able.\nAt the beginning of the next end step, destroy all non-Wall creatures that player controls that didn't attack this turn. Ignore this effect for each creature the player didn't control continuously since the beginning of the turn."}"#,
-            &ruleset,
-        )
-        .expect("mass attack requirement");
-        let [primary, linked] = compiled.abilities.as_slice() else {
-            panic!("expected primary and linked definitions");
-        };
-        assert!(matches!(primary.ast, AbilityAst::SpellEffects(_)));
+        ).unwrap();
+        let oracle = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, compiled) = oracle.compile_with_path(&source, &ruleset);
         assert_eq!(
-            primary.spec.effects.first(),
-            Some(&EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::AttackIfAble,
-                duration: EffectDuration::UntilEndOfTurn,
-                recipient: EffectRecipient::ActivePlayer,
-            })
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{:?}",
+            oracle.audit_nodes(&source)
         );
-        assert!(
-            compiled
-                .card
-                .casting_restrictions
-                .contains(&CardCastingRestriction::OpponentTurnBeforeAttackers)
+        let compiled = compiled.unwrap();
+        let [condition, primary, linked] = compiled.abilities.as_slice() else {
+            panic!("expected casting condition, primary and linked definitions");
+        };
+        assert_eq!(condition.mechanic_id, "casting.condition");
+        assert!(condition.condition_program.is_some());
+        assert_eq!(
+            primary.program.captures,
+            [vizier_rules::CaptureSpec {
+                tag: 0,
+                kind: vizier_rules::CaptureKind::LockedTarget,
+                value_type: vizier_rules::ValueType::Target,
+            }]
         );
+        assert_eq!(
+            linked
+                .program
+                .parameters
+                .iter()
+                .map(|parameter| parameter.value_type)
+                .collect::<Vec<_>>(),
+            [
+                vizier_rules::ValueType::Player,
+                vizier_rules::ValueType::ObjectSet,
+                vizier_rules::ValueType::Int,
+            ]
+        );
+        assert!(matches!(primary.program.operations.as_slice(), [
+            Operation::Query { out: player, kind: vizier_rules::QueryKind::ActivePlayer, inputs },
+            Operation::AsTarget { out: target, input },
+            Operation::Capture { capture_tag: 0, value },
+            Operation::ConstDuration { out: duration, value: vizier_rules::DurationKind::UntilEndOfTurn },
+            Operation::ConstCapturedRule { out: rule, value: vizier_rules::CapturedRuleKind::AttackIfAble },
+            Operation::ApplyAction { kind: vizier_rules::ActionKind::CreateRuleEffect, inputs: rule_inputs, .. },
+            Operation::ConstScheduleBoundary { out: boundary, value: boundary_value },
+            Operation::ApplyAction { kind: vizier_rules::ActionKind::ScheduleProgram, inputs: schedule_inputs, .. },
+            Operation::Return,
+        ] if inputs.is_empty() && input == player && value == target
+            && rule_inputs.as_slice() == [*rule, *target, *duration]
+            && *boundary_value == ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End)
+            && schedule_inputs.as_slice() == [primary.program.parameters[0], *boundary]));
         assert!(primary.program.operations.iter().any(|operation| matches!(
             operation,
             Operation::ApplyAction {
@@ -229,32 +134,6 @@ mod tests {
                 ..
             }
         )));
-        assert!(matches!(
-            linked.spec.effects.as_slice(),
-            [EffectSpec::DestroyObjectSet {
-                method: crate::ObjectSetDestruction::Immediate,
-                selector: ObjectSetSelector {
-                    color: None,
-                    region: RegionKind::Battlefield,
-                    region_owner: None,
-                    permanent_types,
-                    controller: Some(EffectRecipient::ActivePlayer),
-                    required_subtypes,
-                    excluded_subtypes,
-                    ..
-                },
-                conditions,
-                regeneration_allowed: true,
-            }] if permanent_types == &[PermanentType::Creature]
-                && required_subtypes.is_empty()
-                && excluded_subtypes == &["Wall"]
-                && conditions == &[
-                    EffectCondition::ObjectContinuouslyControlledBySinceTurnStart {
-                        player: EffectRecipient::ActivePlayer,
-                    },
-                    EffectCondition::ObjectDidNotAttackThisTurn,
-                ]
-        ));
         assert!(linked.program.operations.iter().any(|operation| matches!(
             operation,
             Operation::Select {
@@ -274,6 +153,10 @@ mod tests {
                 ))
         )));
         assert!(vizier_content_magic::registered_turn_nonattacker_destruction(&linked.program));
+        let linked_rules =
+            crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
+        let catalog = crate::build_catalog(vec![compiled.clone()], &linked_rules).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked_rules).unwrap();
         assert!(compiled.abilities.iter().all(|ability| {
             ability
                 .program
@@ -287,22 +170,13 @@ mod tests {
     fn targeted_attack_requirement_compiles_without_card_identity() {
         crate::compiler_attack_player::tests::directed_entry_attack_compiles_and_renders_without_identity();
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let compiled = crate::compile_oracle_fixture(
-            r#"{"oracle_id":"00000000-0000-4000-8000-000000000164","name":"Generic Nettler","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Imp","oracle_text":"{T}: Choose target non-Wall creature the active player has controlled continuously since the beginning of the turn. That creature attacks this turn if able. Destroy it at the beginning of the next end step if it didn't attack this turn. Activate only during an opponent's turn, before attackers are declared.","power":"1","toughness":"1"}"#,
-            &ruleset,
-        )
-        .expect("targeted attack requirement");
+        let text = r#"{"oracle_id":"00000000-0000-4000-8000-000000000164","name":"Generic Nettler","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Imp","oracle_text":"{T}: Choose target non-Wall creature the active player has controlled continuously since the beginning of the turn. That creature attacks this turn if able. Destroy it at the beginning of the next end step if it didn't attack this turn. Activate only during an opponent's turn, before attackers are declared.","power":"1","toughness":"1"}"#;
+        let compiled =
+            crate::compile_oracle_fixture(text, &ruleset).expect("targeted attack requirement");
         let ability = &compiled.abilities[0];
-        assert!(matches!(
-            ability.ast,
-            AbilityAst::ActivatedEffects {
-                duration: Some(EffectDuration::UntilEndOfTurn),
-                ..
-            }
-        ));
         assert_eq!(
             ability.spec.activation.as_ref().map(|value| value.timing),
-            Some(ActivationTiming::OpponentTurnBeforeAttackers)
+            Some(crate::ActivationTiming::OpponentTurnBeforeAttackers)
         );
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
@@ -326,20 +200,6 @@ mod tests {
                 .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
         );
         let linked = &compiled.abilities[1];
-        assert!(matches!(
-            linked.spec.effects.as_slice(),
-            [EffectSpec::Conditional {
-                condition: EffectCondition::ObjectDidNotAttackThisTurn,
-                effect,
-                otherwise: None,
-            }] if matches!(
-                effect.as_ref(),
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed: true,
-                }
-            )
-        ));
         assert!(linked.program.operations.iter().any(|operation| matches!(
             operation,
             Operation::Query {

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.jin-gitaxias-progress-tyrant-counter-sorcery-spear";
+case = "An opponent's sorcery spell is countered, and a second spell of the turn resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Jin-Gitaxias, Progress Tyrant"];
+covers = ["701.6a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $s1 { owner = B; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting A;
+  B cast $s2 targeting A;
+}

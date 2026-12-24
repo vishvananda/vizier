@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.counter_receipt.departed";
+case = "Bounty draws when its old flood counters disappeared with the enchantment before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-receipt", "persistence:counter-receipt-departed"];
+covers = ["122.1", "608.2c", "113.7a", "122.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e6b20c30-88c2-4cb0-a5e4-46f1df924a7c" as $source { owner = A; zone = battlefield; counters = {"flood": 2}; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $response { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $response targeting $source hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EMN.sanctifier-of-souls-theirs";
+case = "A creature of the opponent does not pump Sanctifier of Souls but the Spirit token of its controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Sanctifier of Souls"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { white: 1 };
+  card oracle "806fc324-a17a-4e65-a9b6-d739c471c7f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; controller = A; zone = graveyard; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $human { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $human;
+  B pass priority;
+  A activate $card ability printed 2 choosing { exile = $dead; };
+}

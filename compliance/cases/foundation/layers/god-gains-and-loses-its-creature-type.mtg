@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers.god_gains_and_loses_its_creature_type";
+case = "A God is a creature while devotion is five and stops being one below it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "conditional-static"];
+covers = ["700.5", "700.5a", "604.1", "613.1d", "613.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1cfc7b12-a595-492d-81ee-bd100ba7de6a" as $erebos { owner = A; controller = A; zone = battlefield; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "acc869f8-dcbe-4d57-baa0-3eef4aceb251" as $warlord { owner = A; controller = A; zone = battlefield; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $hawk { owner = A; zone = hand; }
+  card oracle "77eafe49-b9c5-461d-89c5-cec217dd2974" as $shrink { owner = A; zone = hand; }
+  card oracle "77eafe49-b9c5-461d-89c5-cec217dd2974" as $disfigure { owner = A; zone = hand; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $hawk;
+  A cast $shrink targeting $erebos;
+  A cast $disfigure targeting $knight;
+}

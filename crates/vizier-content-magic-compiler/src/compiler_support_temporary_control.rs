@@ -1,88 +1,10 @@
 //! Adjacent Support and temporary control instructions resolve as one spell.
 
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, CounterChangeAmount, CounterKind, EffectDuration,
-    EffectRecipient, EffectSpec, GrantedKeyword, PermanentType, SpellEffectSpec,
-    TargetSpecPredicate,
+    AbilityKind, AbilitySpec, CounterChangeAmount, CounterKind, EffectDuration, EffectRecipient,
+    EffectSpec, GrantedKeyword, PermanentType, TargetSpecPredicate,
 };
 use vizier_rules::Program;
-
-pub(super) fn support_and_control(
-    support: AbilityAst,
-    control: AbilityAst,
-) -> Option<SpellEffectSpec> {
-    let (AbilityAst::SpellEffects(mut support), AbilityAst::SpellEffects(control)) =
-        (support, control)
-    else {
-        return None;
-    };
-    if !is_support_two(&support) || !is_temporary_control_untap_haste(&control) {
-        return None;
-    }
-
-    support.targets.extend(control.targets);
-    support.effects.extend(control.effects);
-    support.duration = control.duration;
-    Some(support)
-}
-
-fn is_support_two(spell: &SpellEffectSpec) -> bool {
-    spell.duration.is_none()
-        && matches!(
-            spell.targets.as_slice(),
-            [target]
-                if target.minimum == 0
-                    && target.maximum == 2
-                    && matches!(
-                        &target.predicate,
-                        TargetSpecPredicate::PermanentTypes(types)
-                            if types.as_slice() == [PermanentType::Creature]
-                    )
-        )
-        && matches!(
-            spell.effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::ChangeObjectCounters {
-                    optional: false,
-                    counter: Some(CounterKind::PlusOnePlusOne),
-                    amount: CounterChangeAmount::Fixed(1),
-                    recipient: EffectRecipient::AnnouncedTargets,
-                }
-            )]
-        )
-}
-
-fn is_temporary_control_untap_haste(spell: &SpellEffectSpec) -> bool {
-    spell.duration == Some(EffectDuration::UntilEndOfTurn)
-        && matches!(
-            spell.targets.as_slice(),
-            [target]
-                if target.minimum == 1
-                    && target.maximum == 1
-                    && matches!(
-                        &target.predicate,
-                        TargetSpecPredicate::PermanentTypes(types)
-                            if types.as_slice() == [PermanentType::Creature]
-                    )
-        )
-        && matches!(
-            spell.effects.as_slice(),
-            [
-                EffectSpec::SetController {
-                    recipient: EffectRecipient::Target,
-                    controller: crate::EffectPlayer::AbilityController,
-                },
-                EffectSpec::SetTapped {
-                    tapped: false,
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::GrantKeyword {
-                    keyword: GrantedKeyword::Haste,
-                    recipient: EffectRecipient::Target,
-                },
-            ]
-        )
-}
 
 fn support_temporary_control_spec(spec: &AbilitySpec) -> bool {
     if spec.kind != AbilityKind::Spell

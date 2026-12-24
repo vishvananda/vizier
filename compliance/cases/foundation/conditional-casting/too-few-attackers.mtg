@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.conditional_casting.too_few_attackers";
+case = "Lethargy Trap has no alternative cost against two attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost"];
+covers = ["118.9", "601.2b", "508.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "7356319d-1485-426b-80a7-9700d6684ac9" as $spell { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  B attack [$one, $two] at A hold;
+  B pass priority;
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

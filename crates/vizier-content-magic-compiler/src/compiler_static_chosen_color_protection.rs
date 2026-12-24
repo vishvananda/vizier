@@ -53,6 +53,13 @@ pub(super) fn lower_effect(effect: &crate::EffectSpec) -> Option<Program> {
         } => (*color, *source_attachment_exempt),
         _ => return None,
     };
+    color_program(color, exempt)
+}
+
+pub(crate) fn color_program(
+    color: vizier_content_magic::PermanentSetColor,
+    exempt: bool,
+) -> Option<Program> {
     match color {
         vizier_content_magic::PermanentSetColor::Constant(color) => {
             Some(super::static_protection_from_color_program(color, exempt))

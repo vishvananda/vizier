@@ -1,20 +1,24 @@
+use std::borrow::Cow;
+
 use super::query::RulesQuery;
 
+#[path = "schedule_arrivals.rs"]
+pub(in crate::game) mod arrivals;
 #[path = "schedule_exile_receipt.rs"]
 pub(super) mod exile_receipt;
 #[path = "schedule_registered_turn.rs"]
 pub(in crate::game) mod registered_turn;
-use vizier_content_magic::{AbilityDefId, ProgramId};
+use vizier_content_magic::{AbilityDefId, DefinitionCatalog, ProgramId};
 use vizier_core::{CheckedI64, EventSeq, PlayerId};
-use vizier_rules::{DurationPlayer, ScheduleBoundaryKind, ScheduleStep};
+use vizier_rules::{DurationPlayer, ScheduleBoundaryKind, ScheduleStep, ValueType};
 
 use super::EngineFault;
 use super::boundary::{BoundaryEdge, BoundaryTransition};
 use super::evaluator::{ProgramCapture, ProgramCaptureValue};
 use crate::state::{
     DelayedTriggerEffect, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference,
-    ObjectRole, RuleTag, RulesSource, ScheduledPart, SourceSnapshotPolicy, StepKind, TargetRef,
-    TypedValue,
+    ObjectRole, PhaseKind, RuleTag, RulesSource, ScheduledPart, SourceSnapshotPolicy, StepKind,
+    TargetRef, TypedValue,
 };
 
 impl super::MagicEngine {
@@ -83,7 +87,6 @@ pub(super) const NEXT_END_STEP_SCHEDULE: RuleTag = RuleTag(603_007);
 const NEXT_DRAW_STEP_SCHEDULE: RuleTag = RuleTag(603_008);
 pub(super) const CATALOG_EVENT_SCHEDULE: RuleTag = RuleTag(603_009);
 pub(super) const CATALOG_SPELL_CAST_SCHEDULE: RuleTag = RuleTag(603_015);
-pub(super) const NEXT_SPELL_ABILITY_SCHEDULE: RuleTag = RuleTag(603_025);
 const NEXT_ANY_DRAW_STEP_SCHEDULE: RuleTag = RuleTag(603_010);
 const NEXT_CONTROLLER_END_OF_COMBAT_SCHEDULE: RuleTag = RuleTag(603_011);
 const NEXT_CONTROLLER_END_STEP_SCHEDULE: RuleTag = RuleTag(603_012);
@@ -100,6 +103,21 @@ const THIS_TURN_CAPTURED_CONTROLLER_END_OF_COMBAT_SCHEDULE: RuleTag = RuleTag(60
 const NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE: RuleTag = RuleTag(603_023);
 const NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE: RuleTag = RuleTag(603_024);
 pub(super) const CATALOG_CONTROLLER_CHANGE_SCHEDULE: RuleTag = RuleTag(603_030);
+pub(super) use crate::state::{CREATED_NEXT_SCHEDULE, CREATED_WATCH_SCHEDULE};
+
+/// The registration kind of a created trigger, named by its link role.
+pub(super) fn created_watch_kind(
+    definition: &vizier_content_magic::AbilityDefinition,
+) -> Option<RuleTag> {
+    let role = definition.link?.role;
+    if role == vizier_content_magic::CREATED_WATCH_LINK_ROLE {
+        Some(CREATED_WATCH_SCHEDULE)
+    } else if role == vizier_content_magic::CREATED_NEXT_LINK_ROLE {
+        Some(CREATED_NEXT_SCHEDULE)
+    } else {
+        None
+    }
+}
 
 /// The one-shot cast permission becomes an ability on that spell. Keeping the
 /// ordinary ability-layer grant also makes characteristic queries see it while
@@ -143,10 +161,11 @@ pub(super) fn registered_event_kind(kind: RuleTag) -> bool {
             CATALOG_EVENT_SCHEDULE
                 | CATALOG_CONTROLLER_CHANGE_SCHEDULE
                 | CATALOG_SPELL_CAST_SCHEDULE
-                | NEXT_SPELL_ABILITY_SCHEDULE
                 | CATALOG_DAMAGE_SCHEDULE
                 | CATALOG_COMBAT_BLOCK_SCHEDULE
                 | ATTACKER_UNBLOCKED_TRIGGER
+                | CREATED_WATCH_SCHEDULE
+                | CREATED_NEXT_SCHEDULE
         )
 }
 
@@ -267,7 +286,8 @@ pub(super) fn program_for_object_controller_event<'a>(
 ) -> Result<MagicEventKind, EngineFault> {
     let engine = engine.into();
     let linked = linked_program(engine, ability)?;
-    let mut typed_captures = typed_captures(captures)?;
+    let captures = creator_captures(engine, ability, linked, captures);
+    let mut typed_captures = typed_captures(&captures)?;
     // A blocked creature may leave combat or the battlefield before this
     // trigger resolves. Its last-known controller is still the player whose
     // next turn the schedule must observe.
@@ -333,7 +353,26 @@ fn program_event_with_cancellation(
 ) -> Result<MagicEventKind, EngineFault> {
     let linked = linked_program(engine, ability)?;
     let event_kind = schedule_event_kind(boundary);
-    let mut typed_captures = typed_captures(captures)?;
+    let captures = &creator_captures(engine, ability, linked, captures)[..];
+    let mut typed_captures = if let [
+        capture @ ProgramCapture {
+            tag,
+            value: ProgramCaptureValue::ObjectSet(objects),
+        },
+    ] = captures
+        && (!is_library_selection(capture)
+            || retains_arrivals(engine, context.provenance_program, linked, *tag))
+    {
+        if cancellation.is_some() || boundary != ScheduleBoundaryKind::any(ScheduleStep::End) {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        arrivals::retained(engine, context.provenance_program, linked, *tag, objects)?
+    } else {
+        typed_captures(captures)?
+    };
+    if cancellation.is_none() && reads_no_capture(engine, linked, &typed_captures) {
+        typed_captures.clear();
+    }
     if registered_turn::is_ability(engine.pack.catalog(), linked) {
         registered_turn::capture_start(engine, &mut typed_captures)?;
     }
@@ -357,6 +396,31 @@ fn program_event_with_cancellation(
             duration,
         },
     ))
+}
+
+/// A registration offers every capture of its creator, such as the objects
+/// and numbers that a continuous effect of the same spell locked in. A payload that binds
+/// nothing but a player, and admits no such object, keeps none: a delayed
+/// ability knows what its creation chose for it (rule 603.7c).
+fn reads_no_capture(engine: RulesQuery<'_>, linked: AbilityDefId, captures: &[TypedValue]) -> bool {
+    let catalog = engine.pack.catalog();
+    !captures.is_empty()
+        && captures
+            .iter()
+            .all(|value| matches!(value, TypedValue::Object(_) | TypedValue::Integer(_)))
+        && catalog.ability(linked).is_some_and(|definition| {
+            !super::trigger_capture_schema::valid(definition, catalog, captures)
+                && super::trigger_capture_schema::valid(definition, catalog, &[])
+                && definition
+                    .programs
+                    .resolution
+                    .and_then(|id| catalog.program(id))
+                    .is_some_and(|program| {
+                        program.parameters.iter().all(|parameter| {
+                            parameter.value_type == vizier_rules::ValueType::Player
+                        })
+                    })
+        })
 }
 
 fn schedule_duration(
@@ -442,6 +506,44 @@ pub(super) fn triggered_definition_event<'a>(
         .catalog()
         .ability(linked)
         .ok_or(EngineFault::AbilityDefinition)?;
+    if let Some(event_kind) = created_watch_kind(linked_definition) {
+        // The watcher reads no value of its creator's program, so the
+        // captures of an earlier effect of the same resolution stay with
+        // that effect. A watcher of one object is given that object and
+        // records it (rule 603.7c); any other watcher is given a player.
+        let watched = match subject {
+            crate::state::TargetRef::Object(object) => {
+                vec![TypedValue::Object(ObjectReference::Live(*object))]
+            }
+            crate::state::TargetRef::Player(_) => Vec::new(),
+            crate::state::TargetRef::Team(_) => return Err(EngineFault::UnsupportedTeamTarget),
+        };
+        if !linked_definition.trigger.as_ref().is_some_and(|trigger| {
+            super::created_watchers::collected(trigger.event, event_kind == CREATED_NEXT_SCHEDULE)
+        }) {
+            return Err(EngineFault::AbilityDefinition);
+        }
+        let duration = super::effect_creation::effect_duration(
+            engine,
+            duration,
+            &context.source,
+            context.controller,
+        );
+        return Ok(effect_event(
+            engine,
+            id,
+            DelayedTriggerSpec {
+                source: context.source,
+                controller: context.controller,
+                program: context.provenance_program,
+                ability: linked,
+                event_kind,
+                captured: watched,
+                cancellation_cost: None,
+                duration,
+            },
+        ));
+    }
     let source_release = linked_definition.trigger.as_ref().is_some_and(|trigger| {
         trigger.event == vizier_content_magic::TriggerEventKind::ZoneChange
             && trigger.observes(vizier_content_magic::TriggerEventKind::BecomesUntapped)
@@ -484,10 +586,7 @@ pub(super) fn triggered_definition_event<'a>(
     // watches its own source, the object its payload acts on. A spell-cast or
     // unblocked-attacker registration watches an event instead and captures
     // nothing beyond its program's own values.
-    if !matches!(
-        event_kind,
-        CATALOG_SPELL_CAST_SCHEDULE | NEXT_SPELL_ABILITY_SCHEDULE
-    ) {
+    if event_kind != CATALOG_SPELL_CAST_SCHEDULE {
         let subject_is_object = matches!(subject, crate::state::TargetRef::Object(_));
         if event_kind != ATTACKER_UNBLOCKED_TRIGGER || subject_is_object {
             let subject = crate::game::object_target(subject)?;
@@ -521,37 +620,111 @@ pub(super) fn triggered_definition_event<'a>(
     ))
 }
 
-pub(super) fn next_spell_program_event<'a>(
-    engine: impl Into<RulesQuery<'a>>,
-    id: EffectId,
-    context: ScheduledProgramContext,
-    ability: AbilityDefId,
-    subject: &TargetRef,
-    duration: vizier_rules::DurationKind,
-    captures: &[ProgramCapture],
-) -> Result<MagicEventKind, EngineFault> {
-    let TargetRef::Player(player) = subject else {
-        return Err(EngineFault::UnsupportedTriggerEffect);
+/// Whether the delayed program of `ability` reads an object or a value that
+/// its creator kept. An ability without a known program counts as a reader.
+pub(super) fn reads_values(catalog: &DefinitionCatalog, ability: AbilityDefId) -> bool {
+    catalog
+        .ability(ability)
+        .and_then(|child| child.programs.resolution)
+        .and_then(|program| catalog.program(program))
+        .is_none_or(|program| {
+            program
+                .parameters
+                .iter()
+                .any(|parameter| match parameter.value_type {
+                    ValueType::Player | ValueType::Ability | ValueType::Definition => false,
+                    ValueType::Object
+                    | ValueType::ObjectSet
+                    | ValueType::Target
+                    | ValueType::TargetSet
+                    | ValueType::Int
+                    | ValueType::Bool
+                    | ValueType::Region
+                    | ValueType::Cost
+                    | ValueType::Payment
+                    | ValueType::Characteristics
+                    | ValueType::Duration
+                    | ValueType::ScheduleBoundary
+                    | ValueType::EventProposal
+                    | ValueType::EventSet
+                    | ValueType::DecisionOptionSet
+                    | ValueType::Visibility
+                    | ValueType::Unit
+                    | ValueType::PlayerSet
+                    | ValueType::Subtype
+                    | ValueType::DamageResult
+                    | ValueType::VoteDomain
+                    | ValueType::EntryValueDomain
+                    | ValueType::CapturedRule
+                    | ValueType::CombatMembership
+                    | ValueType::CardName
+                    | ValueType::Color
+                    | ValueType::CounterKind
+                    | ValueType::BasicLandType => true,
+                })
+        })
+}
+
+/// The captures of the creating ability that the delayed program `linked` can
+/// receive. A continuous effect of the creator captures its own inputs. A
+/// delayed program that reads no object and no value gets none of them: a
+/// captured player would replace "you" (rule 603.7c).
+///
+/// Work: the captures times the contributions of one ability.
+fn creator_captures<'a>(
+    engine: RulesQuery<'_>,
+    creator: AbilityDefId,
+    linked: AbilityDefId,
+    captures: &'a [ProgramCapture],
+) -> Cow<'a, [ProgramCapture]> {
+    let catalog = engine.pack.catalog();
+    let reads_values = reads_values(catalog, linked);
+    let Some(definition) = catalog.ability(creator).filter(|_| !reads_values) else {
+        return Cow::Borrowed(captures);
     };
-    let mut event =
-        triggered_program_event(engine, id, context, ability, subject, duration, captures)?;
-    let MagicEventKind::EffectCreated(effect) = &mut event else {
-        return Err(EngineFault::UnsupportedTriggerEffect);
+    let continuous = |tag: u16| {
+        definition
+            .static_contributions
+            .iter()
+            .map(|contribution| contribution.program)
+            .chain(definition.programs.continuous.iter().copied())
+            .filter_map(|program| catalog.program(program))
+            .any(|program| program.captures.iter().any(|capture| capture.tag == tag))
     };
-    let EffectKind::DelayedTrigger(trigger) = &mut effect.kind else {
-        return Err(EngineFault::UnsupportedTriggerEffect);
-    };
-    if trigger.event_kind != CATALOG_SPELL_CAST_SCHEDULE {
-        return Err(EngineFault::UnsupportedTriggerEffect);
-    }
-    trigger.event_kind = NEXT_SPELL_ABILITY_SCHEDULE;
-    effect.controller = Some(*player);
-    Ok(event)
+    Cow::Owned(
+        captures
+            .iter()
+            .filter(|capture| !continuous(capture.tag))
+            .cloned()
+            .collect(),
+    )
+}
+
+/// The cards that a library selection bound belong to the instructions of
+/// that search. A later instruction of the same program that creates a delayed
+/// trigger does not give them to it (rule 603.7c).
+fn is_library_selection(capture: &ProgramCapture) -> bool {
+    capture.tag == vizier_rules::SELECTED_OBJECTS_CAPTURE
+        && matches!(capture.value, ProgramCaptureValue::ObjectSet(_))
+}
+
+/// Whether the delayed payload `linked` returns the arrivals under `tag`.
+fn retains_arrivals(
+    engine: RulesQuery<'_>,
+    program: ProgramId,
+    linked: AbilityDefId,
+    tag: u16,
+) -> bool {
+    let catalog = engine.pack.catalog();
+    catalog.ability(linked).is_some_and(|child| {
+        vizier_content_magic::delayed_arrivals::producer(catalog, child) == Some((program, tag))
+    })
 }
 
 fn typed_captures(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, EngineFault> {
     captures
         .iter()
+        .filter(|capture| !is_library_selection(capture))
         .map(|capture| match &capture.value {
             ProgramCaptureValue::Ability(value) => Ok(TypedValue::AbilityDefinition(*value)),
             ProgramCaptureValue::Color(value) => Ok(TypedValue::Color(*value)),
@@ -559,6 +732,7 @@ fn typed_captures(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, Engine
             ProgramCaptureValue::BasicLandType(value) => Ok(TypedValue::BasicLandType(*value)),
             ProgramCaptureValue::Int(value) => Ok(TypedValue::Integer(CheckedI64::new(*value))),
             ProgramCaptureValue::Object(value) => Ok(TypedValue::Object(value.clone())),
+            ProgramCaptureValue::ObjectSet(_) => Err(EngineFault::InvalidResolutionEffect),
             ProgramCaptureValue::Target(TargetRef::Object(value)) => {
                 Ok(TypedValue::Object(ObjectReference::Live(*value)))
             }
@@ -632,8 +806,13 @@ fn armed_program<'a>(
     catalog
         .linked_ability_pair(ability)
         .or_else(|| {
-            catalog
-                .linked_ability_with_role(ability, vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE)
+            [
+                vizier_content_magic::DELAYED_FOLLOWUP_LINK_ROLE,
+                vizier_content_magic::CREATED_WATCH_LINK_ROLE,
+                vizier_content_magic::CREATED_NEXT_LINK_ROLE,
+            ]
+            .into_iter()
+            .find_map(|role| catalog.linked_ability_with_role(ability, role))
         })
         .ok_or(EngineFault::AbilityDefinition)
 }
@@ -767,6 +946,14 @@ pub(super) fn plan_boundary(
             before: effect.clone(),
         });
     }
+
+    super::created_watchers::next_steps(
+        query,
+        transition,
+        caused_by,
+        &mut observed,
+        &mut removals,
+    )?;
 
     Ok(BoundarySchedule { observed, removals })
 }
@@ -1006,8 +1193,10 @@ impl CapturePolicy {
                     _ => None,
                 })
                 .collect::<Vec<_>>();
+                // An upkeep without a live candidate still triggers. Distinguish
+                // an explicitly empty list from a truncated object capture.
                 if objects.is_empty() {
-                    return Vec::new();
+                    return vec![identity.clone(), TypedValue::Integer(0.into())];
                 }
                 std::iter::once(identity.clone()).chain(objects).collect()
             }
@@ -1056,7 +1245,7 @@ const fn captured_controller_schedule_registration(
     }
 }
 
-const REGISTRATIONS: [DelayedTriggerRegistration; 20] = [
+const REGISTRATIONS: [DelayedTriggerRegistration; 21] = [
     scheduled_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
     scheduled_registration(ScheduleBoundaryKind::controller(ScheduleStep::Cleanup)),
     captured_controller_schedule_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
@@ -1088,6 +1277,15 @@ const REGISTRATIONS: [DelayedTriggerRegistration; 20] = [
         captures: CapturePolicy::All,
         recurrence: Recurrence::Once,
         controller: ControllerPredicate::Any,
+        order: 0,
+    },
+    DelayedTriggerRegistration {
+        event_kind: super::paradigm::PARADIGM_SCHEDULE,
+        boundary: BoundarySelector::start(ScheduledPart::Phase(PhaseKind::PrecombatMain)),
+        resolution: DelayedResolution::Catalog,
+        captures: CapturePolicy::All,
+        recurrence: Recurrence::Recurring,
+        controller: ControllerPredicate::ActivePlayer,
         order: 0,
     },
     DelayedTriggerRegistration {

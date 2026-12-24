@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTJ.failed-fording-artifact";
+case = "Failed Fording returns a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Failed Fording"];
+covers = ["115.1a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fe4bbe82-1d6b-4f3d-8cc0-f6df22d9e9fb" as $card { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $tome;
+}

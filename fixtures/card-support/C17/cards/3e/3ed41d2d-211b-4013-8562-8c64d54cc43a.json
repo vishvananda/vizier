@@ -5,8 +5,16 @@
   "collector_numbers": [
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.FDN.ramos-dragon-engine",
+    "set.FDN.ramos-dragon-engine-again",
+    "set.FDN.ramos-dragon-engine-ground-block",
+    "set.FDN.ramos-dragon-engine-unblocked"
+  ]
 }

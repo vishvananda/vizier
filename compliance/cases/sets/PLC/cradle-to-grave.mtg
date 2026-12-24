@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLC.cradle-to-grave";
+case = "Cradle to Grave and the new creature: only a creature that entered this turn is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Cradle to Grave"];
+covers = ["115.1a", "601.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a86f9b53-ff44-4b08-a8e9-beef73595de1" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $new { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $new;
+  A cast $card targeting $new;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.gr-ma-wormtongue-plain";
+case = "Sacrificing a nonlegendary creature drains the target for one and makes no Army";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gríma Wormtongue"];
+covers = ["119.3", "602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "8f98806e-c6b7-44af-b436-88acf36d25ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve_a { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $card ability printed 2 choosing { target_group 1 = [B]; sacrifice = $bear; };
+}

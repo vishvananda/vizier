@@ -9,6 +9,19 @@ covers = ["601.2h", "702.4a", "702.4b", "702.8", "702.51", "702.11b"];
 
 
 state {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $protected_probe { owner = B; zone = hand; }
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $untapped_probe { owner = B; zone = hand; }
   card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $self_probe { owner = A; zone = hand; }
@@ -28,22 +41,26 @@ state {
 actions {
   B attack [$attacking_rescuer] at A hold;
   B cast $protected_probe targeting $helper_one hold;
+  B payment activate $b_swamp_1; B payment activate $b_swamp_2; B payment activate $b_wastes_1; B payment commit;
   B pass priority;
   A cast $flash_rescuer hold;
-  A payment spend white; A payment spend white;
+  A payment activate $a_plains_1; A payment activate $a_plains_2;
   A payment activate $helper_one; A payment activate $helper_two;
-  A payment spend colorless; A payment commit;
+  A payment activate $a_wastes_1; A payment commit;
   A pass priority; B pass priority;
   B pass priority; A pass priority;
   B pass priority;
   A cast $untapped hold;
+  A payment activate $a_island_1; A payment commit;
   A pass priority; B pass priority;
   B cast $untapped_probe targeting $untapped hold;
+  B payment activate $b_swamp_3; B payment activate $b_swamp_4; B payment activate $b_wastes_2; B payment commit;
   B pass priority; A pass priority;
   A block [];
   B pass priority; A pass priority;
   B pass priority; A pass priority;
   B pass priority;
   A cast $self_probe targeting $attacking_rescuer hold;
+  A payment activate $a_swamp_1; A payment activate $a_swamp_2; A payment activate $a_wastes_2; A payment commit;
   A pass priority; B pass priority;
 }

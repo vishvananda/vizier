@@ -5,8 +5,13 @@
   "collector_numbers": [
     "19"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bolster.entry_trigger",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.DTK.gleam-of-authority"
+  ]
 }

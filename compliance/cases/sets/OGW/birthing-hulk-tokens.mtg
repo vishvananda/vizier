@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.OGW.birthing-hulk-tokens";
+case = "Birthing Hulk makes exactly two 1/1 colorless Eldrazi Scions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Birthing Hulk"];
+covers = ["603.6a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "33899675-0de2-4adb-bf3f-55e18b493015" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

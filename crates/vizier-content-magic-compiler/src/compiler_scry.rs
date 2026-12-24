@@ -5,8 +5,8 @@ use vizier_rules::{
     Program, ProgramKind, ProposalKind, RegionKind, Register, ValueType,
 };
 
-use crate::ability_spec::{AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec, spell_effects};
-use crate::{AbilityAst, AbilityKind, NumberExpr, ZoneMoveDestination, ZoneMovePlacement};
+use crate::ability_spec::{AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec};
+use crate::{AbilityKind, NumberExpr, ZoneMoveDestination, ZoneMovePlacement};
 
 #[path = "compiler_scry_attack.rs"]
 mod attack;
@@ -14,16 +14,11 @@ mod attack;
 #[path = "compiler_scry_entry.rs"]
 mod entry;
 #[cfg(feature = "oracle-grammar")]
-pub(crate) use attack::{attack_scry, source_attack};
+pub(crate) use attack::attack_scry;
 
 #[cfg(test)]
 #[path = "compiler_scry_tests.rs"]
 pub(super) mod tests;
-
-#[path = "compiler_scry/activated_draw.rs"]
-mod activated_draw;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use activated_draw::draw_then_scry;
 
 pub(crate) fn scry_effect(count: u16) -> EffectSpec {
     EffectSpec::ReorderRegionTop {
@@ -34,30 +29,6 @@ pub(crate) fn scry_effect(count: u16) -> EffectSpec {
             placement: ZoneMovePlacement::Bottom,
         }),
     }
-}
-
-pub(crate) fn spell(count: u16, draw: bool) -> (AbilityAst, &'static str, &'static str) {
-    let mut effects = Vec::new();
-    if draw {
-        effects.push(EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-            count: NumberExpr::Constant(1),
-            recipient: EffectRecipient::AbilityController,
-        }));
-    }
-    effects.push(scry_effect(count));
-    (
-        spell_effects(Vec::new(), effects, None),
-        if draw {
-            "spell.draw_then_scry"
-        } else {
-            "spell.scry"
-        },
-        if draw {
-            "zone.draw_then_scry"
-        } else {
-            "zone.scry"
-        },
-    )
 }
 
 pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {

@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$first.zone = battlefield;
+$first.tapped = true;
+$second.zone = battlefield;
+$second.tapped = true;
+$second.controller = A;
+$nonbasic.zone = A.library;
+$spare.zone = A.library;
+A.library.identity_epoch = 2;
+B.life = 18;
+$blocker.zone = B.graveyard;

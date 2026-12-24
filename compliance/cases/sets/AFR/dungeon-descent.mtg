@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.dungeon-descent";
+case = "Dungeon Descent taps itself and a legendary creature to venture into a dungeon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dungeon Descent"];
+covers = ["602.2b", "701.49a", "309.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "f086a63c-0c62-4674-bd27-82e7aed12b1a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6dc0150d-7145-41e2-bd3d-2564d9d32301" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 hold choosing { sacrifice = $legend; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = dungeon "Dungeon of the Mad Mage";
+  A pass priority; B pass priority;
+}

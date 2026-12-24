@@ -9,20 +9,19 @@ fn printed_grand_entryway_compiles_both_door_triggers_and_renders() {
     let source = include_str!("compiler_room_printed_testdata.json");
     let rules = default_ruleset().unwrap();
     let card = crate::compile_oracle_fixture(source, &rules).expect("both printed Room faces");
-    let door_triggers = card
+    let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = build_catalog(vec![card], &linked).unwrap();
+    let door_triggers = catalog
         .abilities
         .iter()
         .filter(|ability| {
-            matches!(
-                &ability.ast,
-                crate::AbilityAst::TriggeredEffects { trigger, .. }
-                    if trigger.event == TriggerEventKind::RoomDoorUnlocked
-            )
+            ability
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.event == TriggerEventKind::RoomDoorUnlocked)
         })
         .count();
     assert_eq!(door_triggers, 2, "one ability for each printed face");
-    let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
-    let catalog = build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked)
         .expect("printed door triggers pass cardpack admission");
     let report =
@@ -80,43 +79,30 @@ fn printed_glassworks_compiles_targeted_unlock_and_controller_end_step_damage() 
         .abilities
         .iter()
         .find(|ability| {
-            matches!(
-                &ability.ast,
-                crate::AbilityAst::TriggeredEffects { trigger, .. }
-                    if trigger.event == TriggerEventKind::RoomDoorUnlocked
-            )
+            ability
+                .spec
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.event == TriggerEventKind::RoomDoorUnlocked)
         })
         .expect("unlock trigger");
-    let crate::AbilityAst::TriggeredEffects {
-        targets, effects, ..
-    } = &door.ast
-    else {
-        unreachable!()
-    };
-    assert!(matches!(targets.as_slice(), [target]
-    if matches!(&target.predicate, crate::TargetSpecPredicate::PermanentCharacteristics {
-        controller: crate::TargetSpecControllerRelation::OpponentOfSourceController, ..
-    })));
-    assert!(matches!(
-        effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::DealDamage {
-                amount: crate::NumberExpr::Constant(4),
-                recipient: crate::EffectRecipient::Target,
-                ..
-            }
-        )]
-    ));
-    assert!(card.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        crate::AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == TriggerEventKind::StepOrPhase
-            && trigger.step == Some(crate::TriggerStep::End)
-            && trigger.controller_scope == crate::TriggerControllerScope::SourceController
-            && matches!(effects.as_slice(), [crate::EffectSpec::OpponentDamage {
-                amount: crate::NumberExpr::Constant(1)
-            }])
-    )));
+    assert!(matches!(door.spec.targets.as_slice(), [crate::TargetSpec {
+        predicate: crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(parts), inputs
+        }, ..
+    }] if inputs.as_slice() == [crate::TargetSpecPredicateInput::Controller]
+        && parts.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()))
+        && parts.contains(&vizier_rules::ObjectPredicate::ControlledByOpponentOf(0))));
+    assert!(
+        card.abilities.iter().any(
+            |ability| ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                trigger.event == TriggerEventKind::StepOrPhase
+                    && trigger.step == Some(crate::TriggerStep::End)
+                    && trigger.controller_scope == crate::TriggerControllerScope::SourceController
+            })
+        )
+    );
     let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).expect("printed Room admission");

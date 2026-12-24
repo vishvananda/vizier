@@ -162,12 +162,26 @@ pub(super) fn enter_attacking(
     enter_attacking_in_combat(query, target, entry, before)
 }
 
+/// A creature put onto the battlefield attacking makes the player whom it
+/// attacks a defending player, also when no declared creature attacks that
+/// player (rule 508.4). The work is linear in the players of the combat.
+pub(super) fn add_defending_player(combat: &mut crate::state::CombatState, player: PlayerId) {
+    if !combat.defending_players.contains(&player) {
+        combat.defending_players.push(player);
+    }
+}
+
 pub(super) fn enter_attacking_in_combat(
     query: RulesQuery<'_>,
     target: ObjectId,
     entry: &AttackingEntry,
     before: &crate::state::CombatState,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    // A permanent under a player who is not attacking enters, but it is never
+    // an attacking creature (rule 506.3b).
+    if !before.attacking_players.contains(&entry.controller) {
+        return Ok(Vec::new());
+    }
     let defender = match &entry.defender {
         TargetRef::Player(player) => DefenderRef::Player(*player),
         TargetRef::Object(object) => DefenderRef::Planeswalker(ObjectReference::Live(*object)),
@@ -192,6 +206,7 @@ pub(super) fn enter_attacking_in_combat(
         blockers_seen: BTreeSet::new(),
     });
     after.had_attackers = true;
+    add_defending_player(&mut after, entry.defending_player);
     Ok(vec![MagicEventKind::CombatChanged {
         game: query.address().game,
         flow: query.active_flow_id(),
@@ -215,6 +230,15 @@ impl MagicEngine {
         let query = self.rules_query();
         let mut captured =
             super::activation_announcement::resolution_captures(ability, source, locked_choices)?;
+        if let Some(words) =
+            super::activation_announcement::color_words(query.pack.catalog(), ability)
+        {
+            let substitutions = super::text_words::ability_substitutions(query, source, ability.id);
+            let mask = super::text_words::color_bits(words, &substitutions);
+            captured.extend(
+                super::activation_announcement::resolved_colors(mask).map(TypedValue::Color),
+            );
+        }
         if is_ability(ability) {
             captured.extend(capture_defender(
                 query,

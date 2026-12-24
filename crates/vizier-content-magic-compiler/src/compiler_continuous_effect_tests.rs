@@ -1,156 +1,27 @@
-fn assert_typed_keyword_effect(ability: &crate::CompiledAbility) {
-    assert!(matches!(
-        ability.program.parameters.as_slice(),
-        [target, definition]
-            if target.value_type == vizier_rules::ValueType::Target
-                && definition.value_type == vizier_rules::ValueType::Ability
-    ));
-    assert!(ability.program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::CreateContinuousEffect,
-                ..
-            }
-        )
-    }));
-    assert!(
-        !ability
-            .program
-            .operations
-            .iter()
-            .any(|operation| matches!(operation, vizier_rules::Operation::NativeCall { .. }))
-    );
-    assert_eq!(
-        ability
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(crate::StaticOperation::GrantCapturedKeyword {
-            target_capture: 0,
-            keyword_capture: 1,
-        })]
-    );
-}
-
-fn assert_typed_unblockable_effect(ability: &crate::CompiledAbility) {
-    assert!(matches!(
-        ability.program.parameters.as_slice(),
-        [target, definition]
-            if target.value_type == vizier_rules::ValueType::Target
-                && definition.value_type == vizier_rules::ValueType::Ability
-    ));
-    assert!(ability.program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::CreateContinuousEffect,
-                ..
-            }
-        )
-    }));
-    assert!(
-        !ability
-            .program
-            .operations
-            .iter()
-            .any(|operation| matches!(operation, vizier_rules::Operation::NativeCall { .. }))
-    );
-    assert_eq!(
-        ability
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(crate::StaticOperation::CantBeBlocked {
-            target_capture: 0,
-        })]
-    );
-}
-
 fn assert_typed_regeneration_prohibition(ability: &crate::CompiledAbility) {
-    assert!(ability.program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::CreateContinuousEffect,
-                ..
-            }
-        )
-    }));
-    assert_eq!(
-        ability
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(crate::StaticOperation::CantBeRegenerated {
-            target_capture: 0,
-        })]
-    );
-}
-
-fn assert_typed_color_effect(ability: &crate::CompiledAbility) {
-    assert!(matches!(
-        ability.program.parameters.as_slice(),
-        [target, definition]
-            if target.value_type == vizier_rules::ValueType::Target
-                && definition.value_type == vizier_rules::ValueType::Ability
-    ));
-    assert!(ability.program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::ConstDuration {
-                value: vizier_rules::DurationKind::Permanent,
-                ..
-            }
-        )
-    }));
-    assert!(ability.program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::CreateContinuousEffect,
-                ..
-            }
-        )
-    }));
-    assert!(
-        !ability
-            .program
-            .operations
-            .iter()
-            .chain(
-                ability
-                    .continuous_programs
-                    .iter()
-                    .flat_map(|program| program.operations.iter())
-            )
-            .any(|operation| matches!(operation, vizier_rules::Operation::NativeCall { .. }))
-    );
-    assert_eq!(
-        ability
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(crate::StaticOperation::SetCapturedColor {
-            target_capture: 0,
-            color_capture: 1,
-        })]
-    );
-
-    let mut malformed = ability.continuous_programs[0].clone();
-    let vizier_rules::Operation::LoadCapture { capture_tag, .. } = &mut malformed.operations[0]
-    else {
-        panic!("color contribution loads its captured color")
-    };
-    *capture_tag = 0;
-    assert_eq!(
-        crate::decode_static_operation(&malformed),
-        Err(crate::StaticProgramError)
-    );
+    let operations = &ability.program.operations;
+    let rule = operations.iter().find_map(|operation| match operation {
+        vizier_rules::Operation::ConstCapturedRule {
+            out,
+            value: vizier_rules::CapturedRuleKind::CantRegenerate,
+        } => Some(*out),
+        _ => None,
+    }).expect("regeneration prohibition");
+    let duration = operations.iter().find_map(|operation| match operation {
+        vizier_rules::Operation::ConstDuration {
+            out,
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+        } => Some(*out),
+        _ => None,
+    }).expect("end of turn duration");
+    assert!(operations.iter().any(|operation| matches!(
+        operation,
+        vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::CreateRuleEffect,
+            inputs,
+            ..
+        } if inputs.as_slice() == [rule, ability.program.parameters[0], duration]
+    )));
 }
 
 fn assert_artifact_control_modifier_roundtrip() {

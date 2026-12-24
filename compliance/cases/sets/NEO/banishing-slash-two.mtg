@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.banishing-slash-two";
+case = "Banishing Slash cannot take two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Banishing Slash"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "2800830c-73c6-4097-be7b-d698c6813c38" as $card1 { owner = A; zone = hand; }
+  card oracle "2800830c-73c6-4097-be7b-d698c6813c38" as $card2 { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card1 choosing { target_group 1 = [$first]; };
+  A cast $card2 choosing { target_group 1 = [$jar, $anthem]; };
+}

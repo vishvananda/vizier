@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MB2.abrupt-decay-four";
+case = "Abrupt Decay cannot target a permanent of mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Abrupt Decay"];
+covers = ["202.3", "601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2 };
+  mana B = {};
+  card oracle "1c747fe2-289e-492a-a846-aa77707e2dc3" as $card { owner = A; zone = hand; }
+  card oracle "1c747fe2-289e-492a-a846-aa77707e2dc3" as $card2 { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $anthem;
+  A cast $card2 targeting $crab;
+}

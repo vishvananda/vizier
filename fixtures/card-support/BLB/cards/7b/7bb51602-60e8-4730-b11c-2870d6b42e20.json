@@ -6,8 +6,19 @@
     "41",
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.temporary_grants.lost_flying_is_blocked"
+  ],
+  "set_cases": [
+    "set.BLB.azure-beastbinder",
+    "set.BLB.azure-beastbinder-big",
+    "set.BLB.azure-beastbinder-goblet",
+    "set.BLB.azure-beastbinder-goblet-free",
+    "set.BLB.azure-beastbinder-jace",
+    "set.BLB.azure-beastbinder-jace-free",
+    "set.BLB.azure-beastbinder-small"
+  ]
 }

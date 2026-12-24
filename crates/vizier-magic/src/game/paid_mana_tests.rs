@@ -53,7 +53,7 @@ pub(super) fn paid_any_color_mana_ability_pays_life_and_adds_selected_mana() {
                 activation: ManaAbilityActivation {
                     source,
                     ability_ordinal: 0,
-                    mana_kind: Some(ManaKind::Colorless),
+                    mana_kind: Some(ManaKind::Colorless.into()),
                     sacrifice: None,
                     counters_removed: None,
                 },
@@ -70,7 +70,7 @@ pub(super) fn paid_any_color_mana_ability_pays_life_and_adds_selected_mana() {
             activation: ManaAbilityActivation {
                 source,
                 ability_ordinal: 0,
-                mana_kind: Some(ManaKind::Green),
+                mana_kind: Some(ManaKind::Green.into()),
                 sacrifice: None,
                 counters_removed: None,
             },

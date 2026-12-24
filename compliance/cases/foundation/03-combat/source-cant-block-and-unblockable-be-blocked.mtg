@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.combat.source_cant_block_and_unblockable_be_blocked";
+case = "A creature that cannot block or be blocked cannot be assigned a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "blocking", "illegal", "boundary:recipient-root-order"];
+covers = ["509.1b", "604.1", "611.3b"];
+
+state {
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $blocker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

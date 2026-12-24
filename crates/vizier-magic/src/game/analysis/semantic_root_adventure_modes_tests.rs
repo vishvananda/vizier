@@ -134,12 +134,14 @@ fn discovery_native_hidden_world_reconciles_retained_successors() {
             handle: crate::AnalysisHandle(91),
             definition: ally,
             owner,
+            perpetual: Vec::new(),
         });
     graph.visible_library.push(crate::SemanticRevealedDrawCard {
         handle: crate::AnalysisHandle(92),
         definition: ally,
         owner,
         depth: 0,
+        perpetual: Vec::new(),
     });
     let stale_slot = SemanticHiddenCardSlot {
         owner,

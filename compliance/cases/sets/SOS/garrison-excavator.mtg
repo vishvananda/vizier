@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOS.garrison-excavator";
+case = "Two cards that leave your graveyard at once make one Spirit token, and cards that leave the graveyard of an opponent make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Garrison Excavator"];
+covers = ["603.2c", "406.2", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d808e64-a648-4f1b-a3a9-fd09568db281" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $crypt1 ability printed 1 targeting B;
+  A activate $crypt2 ability printed 1 targeting A;
+  A pass priority;
+  B pass priority;
+}

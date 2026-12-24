@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C17.licia-sanguine-tribune-once";
+case = "Licia can be activated once on the turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Licia, Sanguine Tribune"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "57170e91-6ebe-4b14-bf56-96d8cf6a4d03" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -1,6 +1,6 @@
 use crate::{
-    CoverageStatus, EffectRecipient, EffectSpec, NumberExpr, ReminderPolicy, RulesTextRenderer,
-    build_catalog, default_ruleset, ruleset_for_cards,
+    CoverageStatus, ReminderPolicy, RulesTextRenderer, build_catalog, default_ruleset,
+    ruleset_for_cards,
 };
 use vizier_rules::{Operation, ProposalKind};
 
@@ -30,7 +30,11 @@ fn compile_and_render(name: &str, type_line: &str, text: &str) -> crate::Compile
         RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     // Printed self references survive source removal through typed name traits.
-    assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
+    let expected = crate::compiler_reminder::strip(text)
+        .unwrap()
+        .trim()
+        .to_owned();
+    assert_eq!(rendered.plain_text(&catalog).unwrap(), expected);
     original
 }
 
@@ -55,13 +59,6 @@ fn modal_draw_composes_spell_activation_and_entry_without_identity() {
             let ability = &compiled.abilities[0];
             let choice = ability.spec.mode_choice.as_ref().unwrap();
             assert_eq!(choice.modes[1].targets.len(), 0);
-            assert_eq!(
-                choice.modes[1].effects,
-                [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::AbilityController,
-                })]
-            );
             let draw = &ability.modes[1].program;
             assert!(draw.operations.iter().any(|op| matches!(
                 op,
@@ -102,7 +99,11 @@ fn draw_token_modes_and_opponent_tap_roundtrip_typed_artifacts() {
         let loaded = crate::load_cardpack(&bytes).unwrap();
         let report = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None)
             .render_card(loaded.catalog.cards[0].id);
-        assert_eq!(report.plain_text(&loaded.catalog).unwrap(), text);
+        let expected = crate::compiler_reminder::strip(text)
+            .unwrap()
+            .trim()
+            .to_owned();
+        assert_eq!(report.plain_text(&loaded.catalog).unwrap(), expected);
         for mode in &compiled.abilities[0].modes {
             assert!(
                 !mode
@@ -115,10 +116,38 @@ fn draw_token_modes_and_opponent_tap_roundtrip_typed_artifacts() {
     }
 }
 
+#[test]
+fn modal_token_binding_preserves_both_surrounding_draws() {
+    let text = "Choose one —\n• Destroy target artifact.\n• Draw a card. Create a Food token. Draw a card.";
+    let card = crate::compiler_modal::compile_test_modal(text, &[]).unwrap();
+    let ability = &card.abilities[0];
+    let tokens = &ability.spec.mode_choice.as_ref().unwrap().extension.tokens;
+    assert_eq!(tokens.iter().map(Vec::len).collect::<Vec<_>>(), [0, 1]);
+    let events: Vec<_> = ability.modes[1]
+        .program
+        .operations
+        .iter()
+        .filter_map(|op| {
+            if let Operation::ProposeEvent { kind, .. } = op {
+                Some(*kind)
+            } else {
+                None
+            }
+        })
+        .collect();
+    assert_eq!(
+        events,
+        [
+            ProposalKind::Draw,
+            ProposalKind::CreateToken,
+            ProposalKind::Draw
+        ]
+    );
+}
+
 fn modal_draw_rejects_changed_recipient_delays_and_incomplete_modes() {
     for instruction in [
         "Draw a card instead.",
-        "Draw a card. Create a Food token. Draw a card.",
         "Draw a card. Create an unknown token.",
     ] {
         let text = format!("Choose one —\n• Destroy target artifact.\n• {instruction}");
@@ -127,19 +156,83 @@ fn modal_draw_rejects_changed_recipient_delays_and_incomplete_modes() {
             "{text}"
         );
     }
-    for header in [
-        "When another creature enters",
-        "When Other enters",
-        "When this creature dies",
-    ] {
+    // The controller of a triggered ability chooses its mode as the ability
+    // goes on the stack (rule 603.3c). A mode reads the permanent of the
+    // event, and the catalog checks the captured entrant on such a mode.
+    let compile = |header: &str, first: &str, second: &str| {
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-00000000d041",
             "name": "Generic", "layout": "normal", "type_line": "Creature — Human",
-            "oracle_text": format!("{header}, choose one —\n• Destroy target artifact.\n• Draw a card."),
+            "oracle_text": format!("{header}, choose one —\n• {first}\n• {second}"),
             "power": "2", "toughness": "2",
-        }).to_string();
-        assert!(crate::compile_oracle_fixture(&source, &default_ruleset().unwrap()).is_err());
+        })
+        .to_string();
+        crate::compile_oracle_fixture(&source, &default_ruleset().unwrap())
+    };
+    for header in ["When another creature enters", "When this creature dies"] {
+        assert!(
+            compile(header, "Destroy target artifact.", "Draw a card.").is_ok(),
+            "{header}"
+        );
     }
+    let entered = compile(
+        "When another creature enters",
+        "Destroy that creature.",
+        "Draw a card.",
+    )
+    .unwrap();
+    let ruleset = default_ruleset().unwrap();
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&entered)).unwrap();
+    let catalog = crate::build_catalog(vec![entered], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let modes = &catalog.abilities[0].mode_choice.as_ref().unwrap().modes;
+    assert_eq!(modes.len(), 2);
+    assert!(modes[0].targets.is_empty());
+    let program = catalog.program(modes[0].program).unwrap();
+    let objects = program
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Object)
+        .copied()
+        .collect::<Vec<_>>();
+    let [creature] = objects.as_slice() else {
+        panic!("the entering creature: {program:?}");
+    };
+    // The destruction takes the creature as its target value and allows
+    // regeneration (rule 701.19).
+    let [
+        ..,
+        Operation::AsTarget { out: target, input },
+        Operation::ConstBool {
+            out: allowed,
+            value: true,
+        },
+        Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::DestroyObject,
+            inputs,
+            ..
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("the destruction: {program:?}");
+    };
+    assert_eq!(input, creature);
+    assert_eq!(inputs, &[*target, *allowed]);
+    // A later mode reads it too: the ability holds the program of that mode.
+    let later = compile(
+        "When another creature enters",
+        "Draw a card.",
+        "Destroy that creature.",
+    )
+    .unwrap();
+    assert_eq!(
+        later.abilities[0].program,
+        later.abilities[0].modes[1].program
+    );
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&later)).unwrap();
+    let catalog = crate::build_catalog(vec![later], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
 
 #[test]

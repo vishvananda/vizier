@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.filter_facts.older_graveyard_card_is_no_target";
+case = "Grim Return cannot target a card that was not put into the graveyard from the battlefield this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-older-graveyard-card-is-no-target"];
+covers = ["400.7", "115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c1d54d0c-53fc-474c-ba89-2aa1be3bf27d" as $grim { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = graveyard; }
+  mana A = { black: 3 };
+}
+
+actions {
+  checkpoint;
+  A cast $grim targeting $giant;
+}

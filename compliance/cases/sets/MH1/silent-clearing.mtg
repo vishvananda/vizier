@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH1.silent-clearing";
+case = "Silent Clearing costs one life for each colored mana and can be sacrificed to draw exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Silent Clearing"];
+covers = ["119.4", "602.2b", "605.1a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { colorless: 1 };
+  card oracle "fd45063f-c83c-431c-9104-f139c497ec0d" as $source_w { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spell_w { owner = A; zone = hand; }
+  card oracle "fd45063f-c83c-431c-9104-f139c497ec0d" as $source_b { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_b { owner = A; zone = hand; }
+  card oracle "fd45063f-c83c-431c-9104-f139c497ec0d" as $fodder { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn;
+  }
+}
+
+actions {
+  A activate $fodder ability printed 2;
+  A cast $spell_w;
+  A cast $spell_b;
+}

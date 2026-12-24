@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ULG.scrapheap";
+case = "Scrapheap gains one life for its controller's artifact and enchantment that die, and none for the opponent's ones or a creature that is neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Scrapheap"];
+covers = ["603.2", "603.6c", "404.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2, white: 2 };
+  mana B = {};
+  card oracle "dfed42b8-b35e-4c70-9e75-25a4da158e76" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirart { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $theirench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $k1 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $k2 { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $d1 { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $d2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $art;
+  A cast $d1 targeting $ench;
+  A cast $k2 targeting $theirart;
+  A cast $d2 targeting $theirench;
+  A cast $s1 targeting $bear;
+}

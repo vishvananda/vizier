@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SOM.vigil-for-the-lost";
+case = "A pays three for X and gains three when its creature dies, declines for the next one and gains nothing, and is not asked for a creature of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Vigil for the Lost"];
+covers = ["603.6c", "118.12", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "87a4caa4-cb08-4a0c-b57a-d6d8474b1f5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $bears;
+  A choose for $card choice 0 = 3;
+  A payment activate $p1;
+  A payment activate $p2;
+  A payment activate $p3;
+  A payment commit;
+  A cast $m2 targeting $giant;
+  A choose for $card choice 0 = 2;
+  A payment cancel;
+  A cast $m3 targeting $theirs;
+}

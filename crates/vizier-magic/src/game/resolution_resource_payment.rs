@@ -14,6 +14,7 @@ struct PreparedPayment {
     player: PlayerId,
     amount: i64,
     counter: Option<vizier_content_magic::CounterKind>,
+    player_counter: Option<vizier_content_magic::CounterKind>,
     places_counter: bool,
     mills_cards: bool,
     affordable: bool,
@@ -54,6 +55,30 @@ fn prepare<'a>(
     let player = super::triggers::resolution_trigger_player(engine, &ability, payment.payer)?;
     engine.player(player)?;
     match &payment.cost {
+        ResolutionPaymentCost::FixedPlayerCounters { counter, amount } => {
+            let events = super::player_counter_cost::plan(
+                engine,
+                player,
+                *counter,
+                &[u64::from(*amount)],
+                &[],
+            );
+            let event = events.and_then(|events| {
+                let [event] = <[_; 1]>::try_from(events).ok()?;
+                Some(event)
+            });
+            let affordable = event.is_some();
+            Some(PreparedPayment {
+                player,
+                amount: i64::from(*amount),
+                counter: None,
+                player_counter: Some(*counter),
+                places_counter: false,
+                mills_cards: false,
+                affordable,
+                event,
+            })
+        }
         ResolutionPaymentCost::Life { amount } => {
             let affordable =
                 super::life_paid_mana::can_pay_life(engine, player, u64::from(*amount));
@@ -62,6 +87,7 @@ fn prepare<'a>(
                 player,
                 amount: i64::from(*amount),
                 counter: None,
+                player_counter: None,
                 places_counter: false,
                 mills_cards: false,
                 affordable,
@@ -81,6 +107,7 @@ fn prepare<'a>(
                 player,
                 amount: i64::from(*count),
                 counter: None,
+                player_counter: None,
                 places_counter: false,
                 mills_cards: true,
                 affordable: engine.objects_in(library).len() >= usize::from(*count),
@@ -107,6 +134,7 @@ fn prepare<'a>(
                 player,
                 amount,
                 counter: None,
+                player_counter: None,
                 places_counter: false,
                 mills_cards: false,
                 affordable,
@@ -150,6 +178,7 @@ fn prepare<'a>(
                     kind,
                     before,
                     after: before.checked_sub(CheckedI64::new(amount)).ok()?,
+                    by: None,
                 })
             } else {
                 None
@@ -158,6 +187,7 @@ fn prepare<'a>(
                 player,
                 amount,
                 counter: Some(*counter),
+                player_counter: None,
                 places_counter: false,
                 mills_cards: false,
                 affordable,
@@ -192,6 +222,7 @@ fn prepare<'a>(
                 player,
                 amount,
                 counter: Some(*placed_counter),
+                player_counter: None,
                 places_counter: true,
                 mills_cards: false,
                 affordable: amount >= 0 && after.is_some(),
@@ -201,8 +232,23 @@ fn prepare<'a>(
                         kind,
                         before,
                         after,
+                        by: None,
                     })
                 }),
+            })
+        }
+        ResolutionPaymentCost::AnyLife { .. } => {
+            let (player, amount, event) =
+                super::chosen_life_payment::event(engine, stack_object, choices)?;
+            Some(PreparedPayment {
+                player,
+                amount,
+                counter: None,
+                player_counter: None,
+                places_counter: false,
+                mills_cards: false,
+                affordable: true,
+                event,
             })
         }
         _ => None,
@@ -223,7 +269,9 @@ pub(super) fn has_number_payment<'a>(
     stack_object: ObjectId,
 ) -> bool {
     let engine = engine.into();
-    if super::player_counter_payment::is_payment(engine, stack_object) {
+    if super::player_counter_payment::is_payment(engine, stack_object)
+        || super::chosen_life_payment::is_payment(engine, stack_object)
+    {
         return true;
     }
     engine
@@ -270,6 +318,8 @@ pub(super) fn prompt<'a>(
         } else {
             format!("Mill {} cards?", payment.amount)
         }
+    } else if payment.player_counter.is_some() {
+        format!("Pay {} energy?", payment.amount)
     } else if payment.places_counter {
         format!("Put {} counters on this source?", payment.amount)
     } else if payment.counter.is_some() {

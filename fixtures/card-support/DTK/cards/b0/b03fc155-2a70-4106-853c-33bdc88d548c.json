@@ -5,8 +5,16 @@
   "collector_numbers": [
     "226"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source_combat_counter.unblocked",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.DTK.necromaster-dragon",
+    "set.DTK.necromaster-dragon-decline",
+    "set.DTK.necromaster-dragon-flyer",
+    "set.DTK.necromaster-dragon-illegal"
+  ]
 }

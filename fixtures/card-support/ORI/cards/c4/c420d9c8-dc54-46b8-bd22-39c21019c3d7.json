@@ -5,8 +5,15 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.ORI.orbs-of-warding",
+    "set.ORI.orbs-of-warding-creature",
+    "set.ORI.orbs-of-warding-target"
+  ]
 }

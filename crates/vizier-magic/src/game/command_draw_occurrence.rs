@@ -2,7 +2,9 @@
 //! Replaced occurrences that move a card elsewhere do not reach this hook.
 use super::{BoundaryContext, stage_boundary_events};
 use crate::game::EngineFault;
-use crate::state::{CauseRef, CommittedEvent, EventTransaction, MagicEventKind, TurnUsageKind};
+use crate::state::{
+    CauseRef, CommittedEvent, EventTransaction, MagicEventKind, StepKind, TurnUsageKind,
+};
 use vizier_core::{CheckedI64, EventSeq};
 
 pub(super) fn stage(
@@ -34,6 +36,17 @@ pub(super) fn stage(
     after
         .record(TurnUsageKind::Draw, CheckedI64::new(count))
         .map_err(|_| EngineFault::DrawCountOverflow)?;
+    // Only a pack with a rule that reads the fact keeps it.
+    if context.pack.has_first_draw_exceptions() && !after.drew_in_draw_step {
+        let turn = context
+            .queries
+            .query(transaction.state())
+            .active_flow()
+            .turn
+            .clone();
+        after.drew_in_draw_step =
+            turn.step == Some(StepKind::Draw) && turn.player.active() == Some(player);
+    }
     stage_boundary_events(
         transaction,
         context,

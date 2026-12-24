@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MID.moonveil-regent";
+case = "The Regent draws two for a two-color spell only when the hand is discarded, and when it dies it deals three damage for three colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Moonveil Regent"];
+covers = ["603.2", "608.2c", "603.6c", "105.2", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 1 };
+  mana B = { red: 2, black: 2, colorless: 2 };
+  card oracle "61c2a2cb-6424-4a20-81fb-f8e15a8f95ce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "beab66e0-2b6c-478f-ba42-8c0c216a527e" as $reunion { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib5; }
+}
+
+actions {
+  A cast $bless;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A cast $reunion targeting A;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $fault hold choosing { variable x = 1; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

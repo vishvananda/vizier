@@ -1,0 +1,13 @@
+legal;
+$card.power = 4;
+$card.toughness = 3;
+$bear.power = 3;
+$bear.toughness = 2;
+$idle.power = 2;
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Robot", "Hero"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+B.life = 10;
+battlefield.objects = [$card, $bear, $idle, $wall, $elf, $created_token_1];

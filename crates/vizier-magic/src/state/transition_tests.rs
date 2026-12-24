@@ -805,6 +805,7 @@ fn zone_change_snapshots_combat_opponents_for_last_known_queries() {
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
+        declared_defenders: std::collections::BTreeSet::new(),
         player_attacks: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: CombatStage::BlockersDeclared,
@@ -1214,6 +1215,7 @@ fn zone_change_rewrites_copy_source_to_last_known_information() {
         copiable,
         copied_from: ObjectReference::Live(source),
         established_at: Timestamp(0),
+        beneath: Vec::new(),
     }));
     state.validate().expect("valid copy setup");
 

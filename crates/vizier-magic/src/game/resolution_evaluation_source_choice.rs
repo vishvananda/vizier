@@ -45,6 +45,7 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<SourceChoic
             SourceChoiceInstruction::HalfPrevention
         }
         [ProgramEffect::CreateChosenSourceDamageReflection] => SourceChoiceInstruction::Reflection,
+        [ProgramEffect::ChooseDamageSource { filter }] => SourceChoiceInstruction::Bind(*filter),
         [ProgramEffect::CreateChosenUnblockedCombatPreventionShield { unprevented }] => {
             SourceChoiceInstruction::UnblockedCombat {
                 unprevented: *unprevented,
@@ -72,14 +73,16 @@ fn instruction(cursor: &InFlightAction) -> Option<SourceChoiceInstruction> {
 pub(in crate::game) fn prompt(engine: &MagicEngine) -> String {
     use crate::state::ChosenSourceFilter;
 
-    if let Some(SourceChoiceInstruction::Prevention(ChosenSourceFilter::Color(mask))) =
-        engine.in_flight.as_ref().and_then(instruction)
+    if let Some(
+        SourceChoiceInstruction::Prevention(ChosenSourceFilter::Color(mask))
+        | SourceChoiceInstruction::Bind(ChosenSourceFilter::Color(mask)),
+    ) = engine.in_flight.as_ref().and_then(instruction)
         && let Some(color) = vizier_content_magic::ManaColor::from_runtime_bit(mask)
     {
         let color = format!("{color:?}").to_ascii_lowercase();
         return format!("Choose a {color} source of damage");
     }
-    "Choose a source for damage prevention".to_owned()
+    "Choose a source of damage".to_owned()
 }
 
 pub(in crate::game) fn current_candidates(
@@ -132,6 +135,9 @@ pub(super) fn step(
 ) -> Result<Step, EngineFault> {
     let candidates = selection::candidates(view, request);
     let decision = if candidates.is_empty() {
+        if let SourceChoiceInstruction::Bind(_) = request {
+            capture(evaluation, Vec::new());
+        }
         evaluation.requests.pop_front();
         None
     } else {
@@ -173,25 +179,25 @@ pub(in crate::game) fn resume(
     if !selection::candidates(engine, request).contains(&selected) {
         return faulted(EngineFault::InvalidInFlightChoices);
     }
-    let event = match mutation(
-        engine,
-        object,
-        &context,
-        request,
-        selected,
-        cursor
-            .evaluation
-            .as_ref()
-            .expect("validated source-choice evaluation"),
-    ) {
-        Ok(event) => event,
-        Err(error) => return faulted(error),
+    let Some(mut evaluation) = cursor.evaluation.clone() else {
+        return faulted(EngineFault::InvalidInFlightCursor);
     };
-    let mut evaluation = cursor.evaluation.clone().expect("validated request");
+    let event = if let SourceChoiceInstruction::Bind(_) = request {
+        let Some(source) = selection::reference(engine, selected) else {
+            return faulted(EngineFault::InvalidInFlightChoices);
+        };
+        capture(&mut evaluation, vec![source]);
+        None
+    } else {
+        match mutation(engine, object, &context, request, selected, &evaluation) {
+            Ok(event) => Some(event),
+            Err(error) => return faulted(error),
+        }
+    };
     evaluation.requests.pop_front();
     engine.in_flight = Some(cursor.clone());
     let mut plan = super::resolution_prefix(engine, object);
-    plan.before.push(event);
+    plan.before.extend(event);
     super::run(
         engine,
         meta,
@@ -199,6 +205,13 @@ pub(in crate::game) fn resume(
         evaluation,
         Some(super::Prefix::FinishRequest(plan)),
     )
+}
+
+fn capture(evaluation: &mut ProgramEvaluation, sources: Vec<crate::state::ObjectReference>) {
+    evaluation.continuation.state.captures.insert(
+        vizier_rules::CHOSEN_DAMAGE_SOURCE_CAPTURE,
+        crate::state::EvaluationValue::ObjectSet(sources),
+    );
 }
 
 fn mutation(
@@ -285,7 +298,12 @@ fn mutation(
     }
     let filter = match request {
         SourceChoiceInstruction::Prevention(filter) => filter,
-        _ => crate::state::ChosenSourceFilter::Any,
+        SourceChoiceInstruction::HalfPrevention
+        | SourceChoiceInstruction::Redirection(_)
+        | SourceChoiceInstruction::GainLife
+        | SourceChoiceInstruction::Reflection
+        | SourceChoiceInstruction::UnblockedCombat { .. } => crate::state::ChosenSourceFilter::Any,
+        SourceChoiceInstruction::Bind(_) => return Err(EngineFault::InvalidInFlightCursor),
     };
     let (predicate, extra) = match request {
         SourceChoiceInstruction::Prevention(_) => (CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE, None),
@@ -302,7 +320,9 @@ fn mutation(
                 unprevented,
             ))),
         ),
-        SourceChoiceInstruction::Redirection(_) => unreachable!("handled redirection"),
+        SourceChoiceInstruction::Redirection(_) | SourceChoiceInstruction::Bind(_) => {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
     };
     let (predicate, extra) =
         if let Some(protected) = protected_object(engine, context.program(), evaluation)? {

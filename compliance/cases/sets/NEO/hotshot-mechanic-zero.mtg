@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.hotshot-mechanic-zero";
+case = "At power 0 Hotshot Mechanic crews as though its power were 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Hotshot Mechanic"];
+covers = ["702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "8576201b-186d-4e28-97d4-deb344f14436" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d94144b0-8967-4904-bb6b-44b0022d1f19" as $veh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ccbf7141-69c9-407d-b68e-c1c63ddef213" as $duel { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $duel;
+  B choose for $duel choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A activate $veh ability printed 2 choosing { sacrifice = $card; };
+}

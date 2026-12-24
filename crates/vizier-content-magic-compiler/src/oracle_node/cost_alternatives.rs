@@ -1,0 +1,321 @@
+//! "A or B" costs. The payer chooses one alternative as the cost is determined
+//! (rules 601.2b and 602.2b). Each alternative is a full cost by itself.
+use super::activation::NodeActivation;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::{cost, mechanic_cast, vocabulary};
+use crate::ability_spec::{
+    DiscardAlternativeSpec, ObjectlessAlternativeSpec, PermanentAlternativeSpec,
+};
+use crate::{
+    ActivationSourceDisposition, AdditionalCostExtension, AdditionalCostSpec, ManaCostExpr,
+    ManaKind, ManaSymbol, TargetSpecPredicate,
+};
+use oracle_ir_grammar::model::ir;
+
+const TYPE: &str = "CostPart";
+
+fn slot<T>(lowering: &mut Lowering, part: &ir::CostPart, slot: &'static str) -> Lowered<T> {
+    Err(lowering.refuse(TYPE, part, NodeCapability::Slot(slot)))
+}
+
+/// Which costs the context can state besides the chosen objects.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ManaAlternative {
+    /// A spell adds the mana to its mana cost.
+    Admitted,
+    /// An activation has one mana cost, fixed before any choice.
+    Refused,
+}
+
+/// Alternatives that a chosen object tells apart: at most one that takes a
+/// permanent, at most one that discards a card, and at most one that takes no
+/// object.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    part: &ir::CostPart,
+    options: &[ir::Cost],
+    mana: ManaAlternative,
+) -> Lowered<AdditionalCostSpec> {
+    let mut permanent = None;
+    let mut discard = None;
+    let mut otherwise = None;
+    for option in options {
+        let [alternative] = option.parts.as_slice() else {
+            // `AdditionalCostDefinition::Alternatives` holds one cost in each.
+            return Err(lowering.refuse(
+                TYPE,
+                part,
+                NodeCapability::Engine("two costs in one alternative of a choice"),
+            ));
+        };
+        let repeated = match alternative {
+            ir::CostPart::Discard {
+                count: ir::Expr::Constant(1),
+                filter,
+                random: false,
+            } => {
+                let object = if matches!(filter, ir::ObjectFilter::Any) {
+                    None
+                } else {
+                    Some(cost::hand_card_predicate(lowering, filter)?)
+                };
+                discard.replace(DiscardAlternativeSpec { object }).is_some()
+            }
+            ir::CostPart::Sacrifice { objects, choose } => {
+                let lowered =
+                    cost::lower_sacrifice(lowering, alternative, objects, choose.as_ref())?;
+                let AdditionalCostSpec::Sacrifice(predicate) = lowered else {
+                    return slot(
+                        lowering,
+                        part,
+                        "alternative sacrifice of several permanents",
+                    );
+                };
+                permanent
+                    .replace(PermanentAlternativeSpec::Sacrifice(predicate))
+                    .is_some()
+            }
+            ir::CostPart::ChangeTapState {
+                selections,
+                tapped: true,
+                symbol: false,
+            } => {
+                let lowered = cost::tap_cost(lowering, alternative, selections, true)?;
+                let AdditionalCostSpec::Exhaust(predicate) = lowered else {
+                    return slot(lowering, part, "alternative tap of several permanents");
+                };
+                permanent
+                    .replace(PermanentAlternativeSpec::Tap(predicate))
+                    .is_some()
+            }
+            ir::CostPart::Keyword {
+                action: ir::CostKeyword::Blight,
+                amount: Some(ir::Expr::Constant(amount)),
+            } => {
+                let Some(amount) = u16::try_from(*amount).ok().filter(|amount| *amount > 0) else {
+                    return slot(lowering, part, "blight amount");
+                };
+                permanent
+                    .replace(PermanentAlternativeSpec::Blight(amount))
+                    .is_some()
+            }
+            ir::CostPart::Life(ir::Expr::Constant(amount)) => {
+                let Some(amount) = u16::try_from(*amount).ok().filter(|amount| *amount > 0) else {
+                    return slot(lowering, part, "life cost amount");
+                };
+                otherwise
+                    .replace(ObjectlessAlternativeSpec::Life(amount))
+                    .is_some()
+            }
+            ir::CostPart::Mana(symbols) => {
+                // `additional_cost_alternatives::plan` leaves the mana to a
+                // spell's mana cost; an activation's mana is fixed first.
+                if mana == ManaAlternative::Refused {
+                    return Err(lowering.refuse(
+                        TYPE,
+                        part,
+                        NodeCapability::Engine(
+                            "an activation whose mana depends on the chosen alternative",
+                        ),
+                    ));
+                }
+                let cost = mechanic_cast::declared_mana(lowering, option, symbols)?;
+                if cost.symbols.contains(&ManaSymbol::Variable) {
+                    return slot(lowering, part, "variable alternative mana");
+                }
+                otherwise
+                    .replace(ObjectlessAlternativeSpec::Mana(cost))
+                    .is_some()
+            }
+            ir::CostPart::ManaCostOf(_)
+            | ir::CostPart::Move { .. }
+            | ir::CostPart::Choice(_)
+            | ir::CostPart::RemoveCounters { .. }
+            | ir::CostPart::TapSymbol
+            | ir::CostPart::Life(_)
+            | ir::CostPart::Loyalty(_)
+            | ir::CostPart::Discard { .. }
+            | ir::CostPart::Draw { .. }
+            | ir::CostPart::Mill { .. }
+            | ir::CostPart::ChangeTapState { .. }
+            | ir::CostPart::Constrained { .. }
+            | ir::CostPart::Primitive { .. }
+            | ir::CostPart::Reveal { .. }
+            | ir::CostPart::Repeated { .. }
+            | ir::CostPart::PlayerAction { .. }
+            | ir::CostPart::Energy(_)
+            | ir::CostPart::ManaWithX { .. }
+            | ir::CostPart::Waterbend(_)
+            | ir::CostPart::PutCounters(_)
+            | ir::CostPart::Teamwork(_)
+            | ir::CostPart::Keyword { .. }
+            | ir::CostPart::DiscardHand
+            | ir::CostPart::Exert(_)
+            | ir::CostPart::Unattach(_)
+            | ir::CostPart::Unspecialize(_)
+            | ir::CostPart::Behold { .. }
+            | ir::CostPart::RevealTop(_)
+            | ir::CostPart::ExiledToGraveyard(_)
+            | ir::CostPart::BeholdAndExile(_)
+            | ir::CostPart::LifeEqualToOwnManaValue
+            | ir::CostPart::ManaAnyNumberOfTimes(_)
+            | ir::CostPart::ManaCostReduced { .. }
+            | ir::CostPart::RevealChoice(_)
+            | ir::CostPart::ManaXBounded { .. }
+            | ir::CostPart::UnattachFrom { .. }
+            | ir::CostPart::EnergyOneOrMore
+            | ir::CostPart::EachPlayerAction { .. }
+            | ir::CostPart::ManaReducedForEach { .. }
+            | ir::CostPart::ObjectAction { .. }
+            | ir::CostPart::ManaFromTreasure(_)
+            | ir::CostPart::ShuffleFromHand
+            | ir::CostPart::PlayFromTop(_)
+            | ir::CostPart::SinglePlayersCards(_)
+            | ir::CostPart::MoveCounters { .. }
+            | ir::CostPart::WaterbendX { .. }
+            | ir::CostPart::SpendPrintedResource { .. }
+            | ir::CostPart::EnergyEqualToOwnManaValue => {
+                return Err(lowering.refuse(
+                    TYPE,
+                    alternative,
+                    // `PermanentAlternative`, `DiscardAlternative` and
+                    // `ObjectlessAlternative` are the alternatives there are.
+                    NodeCapability::Engine("a cost alternative that no alternative kind states"),
+                ));
+            }
+        };
+        if repeated {
+            // `Alternatives` holds one alternative of each kind.
+            return Err(lowering.refuse(
+                TYPE,
+                part,
+                NodeCapability::Engine("two alternatives of one kind in one cost"),
+            ));
+        }
+    }
+    if permanent.is_none() && discard.is_none() {
+        return slot(
+            lowering,
+            part,
+            "alternatives without an object need a choice",
+        );
+    }
+    Ok(AdditionalCostSpec::Extension(
+        match (permanent, discard, otherwise) {
+            // A sacrifice by card type or mana has its own catalog form.
+            (
+                Some(PermanentAlternativeSpec::Sacrifice(
+                    predicate @ TargetSpecPredicate::PermanentTypes(_),
+                )),
+                None,
+                Some(ObjectlessAlternativeSpec::Mana(mana)),
+            ) if mana
+                .symbols
+                .iter()
+                .all(|symbol| matches!(symbol, ManaSymbol::Generic(_) | ManaSymbol::Kind(_))) =>
+            {
+                match mana.symbols.as_slice() {
+                    [ManaSymbol::Generic(amount)] => match u16::try_from(amount.to_owned()) {
+                        Ok(amount) if amount > 0 => {
+                            AdditionalCostExtension::SacrificePermanentOrPay { predicate, amount }
+                        }
+                        Ok(_) | Err(_) => return slot(lowering, part, "alternative mana amount"),
+                    },
+                    _ => AdditionalCostExtension::SacrificePermanentOrPayMana { predicate, mana },
+                }
+            }
+            (permanent, discard, otherwise) => AdditionalCostExtension::Alternatives {
+                permanent,
+                discard,
+                otherwise,
+            },
+        },
+    ))
+}
+
+/// Whether the activation joins alternatives with a part that the engine
+/// cannot pay beside them: a second object cost, or a source that leaves or
+/// is tapped while it can also be the chosen permanent (rule 601.2h).
+pub(super) fn conflicts(activation: &NodeActivation) -> bool {
+    activation.additional_costs.iter().any(|cost| {
+        let AdditionalCostSpec::Extension(AdditionalCostExtension::Alternatives {
+            permanent, ..
+        }) = cost
+        else {
+            return false;
+        };
+        activation.additional_costs.len() > 1
+            || activation.source_disposition != ActivationSourceDisposition::None
+            || (activation.taps_source
+                && matches!(permanent, Some(PermanentAlternativeSpec::Tap(_))))
+    })
+}
+
+/// The choice part of an activation cost: one hybrid symbol, or objects that
+/// state the alternative. Whether a part is now repeated.
+pub(super) fn in_activation(
+    lowering: &mut Lowering,
+    activation: &mut NodeActivation,
+    part: &ir::CostPart,
+    options: &[ir::Cost],
+) -> Lowered<bool> {
+    let Some(choice) = hybrid(lowering, options) else {
+        let cost = lower(lowering, part, options, ManaAlternative::Refused)?;
+        activation.additional_costs.push(cost);
+        return Ok(false);
+    };
+    let repeated_tap = choice.taps_source && std::mem::replace(&mut activation.taps_source, true);
+    Ok(activation.mana_cost.replace(choice.cost).is_some() || repeated_tap)
+}
+
+/// Two mana costs that one hybrid symbol states exactly (rule 107.4e): two
+/// colours, or generic mana or one colour. Both alternatives may also tap the
+/// source.
+struct HybridChoice {
+    cost: ManaCostExpr,
+    taps_source: bool,
+}
+
+fn hybrid(lowering: &mut Lowering, options: &[ir::Cost]) -> Option<HybridChoice> {
+    let [first, second] = options else {
+        return None;
+    };
+    let read = |option: &ir::Cost| match option.parts.as_slice() {
+        [ir::CostPart::Mana(symbols)] => <[ir::ManaSymbol; 1]>::try_from(symbols.clone())
+            .ok()
+            .map(|[symbol]| (symbol, false)),
+        [ir::CostPart::Mana(symbols), ir::CostPart::TapSymbol]
+        | [ir::CostPart::TapSymbol, ir::CostPart::Mana(symbols)] => {
+            <[ir::ManaSymbol; 1]>::try_from(symbols.clone())
+                .ok()
+                .map(|[symbol]| (symbol, true))
+        }
+        _ => None,
+    };
+    let ((first, first_taps), (second, second_taps)) = (read(first)?, read(second)?);
+    if first_taps != second_taps {
+        return None;
+    }
+    let symbol = match (&first, &second) {
+        (ir::ManaSymbol::Color(left), ir::ManaSymbol::Color(right)) => {
+            let left = vocabulary::mana_kind(lowering, left).ok()?;
+            let right = vocabulary::mana_kind(lowering, right).ok()?;
+            if left == right || left == ManaKind::Colorless || right == ManaKind::Colorless {
+                return None;
+            }
+            ManaSymbol::Hybrid(left, right)
+        }
+        (ir::ManaSymbol::Generic(amount), ir::ManaSymbol::Color(color))
+        | (ir::ManaSymbol::Color(color), ir::ManaSymbol::Generic(amount)) => {
+            let amount = u8::try_from(*amount).ok().filter(|amount| *amount > 0)?;
+            ManaSymbol::GenericHybrid(amount, vocabulary::mana_kind(lowering, color).ok()?)
+        }
+        _ => return None,
+    };
+    Some(HybridChoice {
+        cost: ManaCostExpr {
+            symbols: vec![symbol],
+        },
+        taps_source: first_taps,
+    })
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "17"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.TLA.earth-kingdom-protectors",
+    "set.TLA.earth-kingdom-protectors-not-ally",
+    "set.TLA.earth-kingdom-protectors-theirs",
+    "set.TLA.earth-kingdom-protectors-vigilance"
+  ]
 }

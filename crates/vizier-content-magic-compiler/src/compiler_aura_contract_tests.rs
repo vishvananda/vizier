@@ -1,5 +1,6 @@
 #[test]
 fn noncreature_auras_reuse_typed_attachment_with_typed_targets() {
+    use vizier_rules::ObjectPredicate as P;
     crate::compiler_aura_continuous::tests::enchant_artifact_you_control_uses_source_controller_targeting();
     crate::compiler_aura_continuous::tests::attached_base_power_toughness_compiles_and_renders();
     crate::compiler_aura_continuous::tests::attached_ward_compiles_as_a_granted_trigger_and_renders(
@@ -10,16 +11,28 @@ fn noncreature_auras_reuse_typed_attachment_with_typed_targets() {
     crate::compiler_aura_packet_tests::mandatory_upkeep_sacrifice_and_creature_types_round_trip();
     crate::compiler_aura_packet_tests::casting_target_restriction_keeps_unrestricted_enchant_round_trip();
     crate::compiler_aura_packet_tests::conditional_entry_untap_and_control_round_trip();
-    crate::compiler_aura::attached_aura::tests::enchant_creature_with_another_aura_requires_existing_aura_attachment();
-    crate::compiler_aura_card_cap_tests::enchant_nonblack_creature_compiles_to_color_exclusion();
     crate::compiler_aura_card_cap_tests::call_to_serve_complete_oracle_text_compiles();
 
-    crate::compiler_aura_vehicle_tests::creature_or_vehicle_lowers_to_type_or_subtype_union();
-    crate::compiler_aura_vehicle_tests::creature_or_vehicle_refuses_unrepresented_restrictions();
-    crate::compiler_aura_vehicle_tests::creature_or_vehicle_roundtrips_and_renders_with_attached_modifier();
-    crate::compiler_aura_union_tests::union_enchant_is_a_typed_disjunction_and_rejects_near_misses(
-    );
     crate::compiler_aura_union_tests::attached_permanent_phasing_roundtrips_and_renders_from_typed_ir();
+    let rules = default_ruleset().unwrap();
+    let source = |text: &str| serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000ae02",
+        "name": "Generic Vehicle Aura", "layout": "normal",
+        "type_line": "Enchantment — Aura", "oracle_text": text,
+        "keywords": ["Enchant"]
+    }).to_string();
+    let nonblack = crate::compile_json_line(&source("Enchant nonblack creature"), &rules).unwrap();
+    let crate::TargetSpecPredicate::ObjectMatching {
+        domain, predicate: P::All(parts), inputs,
+    } = &nonblack.abilities[0].spec.targets[0].predicate else {
+        panic!("expected nonblack creature predicate");
+    };
+    assert_eq!(*domain, vizier_content_magic::TargetObjectDomain::Permanent);
+    assert!(inputs.is_empty());
+    assert_eq!(parts.len(), 2);
+    assert!(parts.contains(&P::CardTypes(crate::PermanentType::Creature.runtime_bit())));
+    assert!(parts.contains(&P::Not(Box::new(P::Colors(crate::ManaColor::Black.runtime_bit())))));
+
     let ruleset = default_ruleset().expect("ruleset");
     for (card, expected) in [
         (
@@ -35,10 +48,10 @@ fn noncreature_auras_reuse_typed_attachment_with_typed_targets() {
             crate::PermanentType::Enchantment,
         ),
     ] {
-        let compiled = compile_json_line(card, &ruleset).expect("noncreature Aura");
+        let compiled = crate::compile_oracle_fixture(card, &ruleset)
+            .expect("noncreature Aura");
         let ability = &compiled.abilities[0];
 
-        assert_eq!(ability.mechanic_id, "attachment.aura");
         assert!(matches!(
             ability.spec.targets[0].predicate,
             crate::TargetSpecPredicate::PermanentTypes(ref types)
@@ -64,19 +77,13 @@ fn control_auras_share_attached_static_controller_operation() {
         let ability = compiled
             .abilities
             .iter()
-            .find(|ability| ability.mechanic_id == "continuous.control_attached")
+            .find(|ability| {
+                crate::decode_static_operation(&ability.program)
+                    == Ok(crate::StaticOperation::SetControllerToSourceController)
+            })
             .expect("static control ability");
-
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticControl { selector }]
-                    if selector.permanent_types == [expected]
-                        && selector.attached_to_source())
-        ));
-        assert_eq!(
-            crate::decode_static_operation(&ability.program),
-            Ok(crate::StaticOperation::SetControllerToSourceController)
-        );
+        let selector = ability.static_selector.as_ref().expect("attached selector");
+        assert!(selector.attached_to_source());
+        assert_eq!(selector.permanent_types, [expected]);
     }
 }

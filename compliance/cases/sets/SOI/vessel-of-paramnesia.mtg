@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOI.vessel-of-paramnesia";
+case = "Vessel of Paramnesia is sacrificed to mill three cards of the target player and draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Vessel of Paramnesia"];
+covers = ["602.2b", "608.2c", "701.17a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "f6894486-0bac-4b72-92b7-5ce99fa426e6" as $card { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4;
+  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

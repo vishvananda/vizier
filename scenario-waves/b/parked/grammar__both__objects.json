@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/objects",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/objects",
+   "kind": "grammar",
+   "card": "a66f8b44-0163-4456-b152-4acefab896a4",
+   "name": "Malcolm, Keen-Eyed Navigator",
+   "case": "set.LCC.malcolm-keen-eyed-navigator",
+   "task": "B003",
+   "kit": "B03",
+   "catalog_hash": "117544759fcb8bd2ec534dd084f2cbf67bd2192624021f598d502cecdb91ba7e",
+   "boundary": "both",
+   "rule": "603.2c",
+   "note": "Card text: create a Treasure for each opponent dealt damage. Malcolm and a second Pirate (2 damage each) hit the one opponent together, so exactly one Treasure must be created. The AST takes the amount from EventAmount and the engine creates four Treasures, the total damage.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='mal'), TypedValue(kind='object', value='goblin'), TypedValue(kind='object', value='bears'), TypedValue(kind='object', value='created_token_1')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='bears'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='created_token_2'), TypedValue(kind='object', value='created_token_3'), TypedValue(kind='object', value='created_token_4'), TypedValue(kind='object', value='goblin'), TypedValue(kind='object', value='mal')), False)); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='mal'), TypedValue(kind='object', value='goblin'), TypedValue(kind='object', value='bears'), TypedValue(kind='object', value='created_token_1')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='bears'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='created_token_2'), TypedValue(kind='object', value='created_token_3'), TypedValue(kind='object', value='created_token_4'), TypedValue(kind='object', value='goblin'), TypedValue(kind='object', value='mal')), False)); ",
+   "check_sha": "e8809c9779870fc9",
+   "mtg_sha": "bf5bfea50e1584bf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LCC.malcolm-keen-eyed-navigator",
+  "mtg": "compliance = 5;\nid = \"set.LCC.malcolm-keen-eyed-navigator\";\ncase = \"Two Pirates that damage the one opponent together give one Treasure, and a third non-Pirate attacker adds none\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LCC\", \"Malcolm, Keen-Eyed Navigator\"];\ncovers = [\"603.2c\", \"120.1\", \"111.10a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"a66f8b44-0163-4456-b152-4acefab896a4\" as $mal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"343ecf2f-0bbc-4840-8fb3-f5f61b26e76f\" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$mal, $goblin, $bears] at B;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\nB.life = 14;\nbattlefield.objects = [$mal, $goblin, $bears, $created_token_1];\n$created_token_1.controller = A;\n$created_token_1.subtypes = [\"Treasure\"];\n$created_token_1.card_types = [\"Artifact\"];\nstack.objects = [];\n"
+ }
+}

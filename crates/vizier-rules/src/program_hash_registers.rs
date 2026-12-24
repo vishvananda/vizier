@@ -31,5 +31,6 @@ pub fn hash_program_kind(hash: &mut CanonicalHasher, value: ProgramKind) {
         ProgramKind::ContinuousContribution => 6,
         ProgramKind::StateBasedAction => 7,
         ProgramKind::ProjectionContribution => 8,
+        ProgramKind::TriggerEventCondition => 9,
     });
 }

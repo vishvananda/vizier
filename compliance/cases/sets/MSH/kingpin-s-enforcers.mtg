@@ -19,7 +19,12 @@ state {
     card "Welding Jar" as $first_drawn;
     card "Welding Jar" as $second_drawn;
   }
-  mana A = { colorless: 4, black: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

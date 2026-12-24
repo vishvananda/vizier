@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cast_costs.kicker_return_empty";
+case = "Arctic Merfolk cannot be kicked by a player who controls no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "kicker", "persistence:cast-costs-kicker-return-empty"];
+covers = ["601.2h", "702.33a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c56671e1-28a6-40c3-bad5-b5e617ddb7da" as $merfolk { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  checkpoint;
+  A cast $merfolk choosing { choice 0 = true; };
+}

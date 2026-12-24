@@ -144,11 +144,7 @@ fn a_context_bound_to_other_content_is_refused() {
     )
     .expect("context");
     assert_eq!(context.bound_to(&pack), Ok(()));
-    let other = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("other pack");
+    let other = crate::bench_boards::pack();
     assert!(matches!(
         context.bound_to(&other),
         Err(ContextError::Content { .. })

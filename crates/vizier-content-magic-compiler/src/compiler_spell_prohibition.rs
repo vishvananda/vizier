@@ -1,33 +1,5 @@
 //! Static spell restrictions whose Oracle subjects are a spell or its opponents.
 
-use crate::{AbilityAst, AbilityZone, EffectSpec, StaticRuleEffect};
-
-pub(super) fn opponents_bounded(bound: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::StaticEffectDiscardMayTopdeck(
-                StaticRuleEffect::OpponentsCantCastSpellsWithManaValueAtMost(bound),
-            ),
-            vec![AbilityZone::Battlefield],
-        ),
-        "static.opponents_bounded_spell_prohibition",
-        "casting.opponents_bounded_spell_prohibition",
-    )
-}
-
-pub(super) fn opponents_turn() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::StaticEffectDiscardMayTopdeck(
-                StaticRuleEffect::OpponentsCantCastSpellsDuringControllersTurn,
-            ),
-            vec![AbilityZone::Battlefield],
-        ),
-        "static.opponents_cant_cast_during_turn",
-        "casting.opponents_turn_prohibition",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use crate::{

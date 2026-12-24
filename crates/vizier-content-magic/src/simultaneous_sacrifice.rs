@@ -1,29 +1,35 @@
-//! Typed operands for two mandatory sacrifice domains in one resolution step.
+//! Typed operands for the mandatory sacrifices of one resolution step: one or
+//! two domains, or one domain with a printed count for each player.
 use vizier_rules::{
-    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramKind, ProposalKind,
-    Register, ValueType,
+    ActionKind, ActionSuspension, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, Program,
+    ProgramAction, ProgramKind, ProposalKind, Register, ValueType,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SacrificeScope {
-    TargetPlayer,
+    /// The player passed to the action, such as a controller or a target.
+    Player,
     Opponents,
+    /// Each player, including the player passed to the action.
+    Players,
 }
 
 impl SacrificeScope {
     #[must_use]
     pub const fn tag(self) -> i64 {
         match self {
-            Self::TargetPlayer => 1,
+            Self::Player => 1,
             Self::Opponents => 2,
+            Self::Players => 3,
         }
     }
 
     #[must_use]
     pub const fn from_tag(tag: i64) -> Option<Self> {
         match tag {
-            1 => Some(Self::TargetPlayer),
+            1 => Some(Self::Player),
             2 => Some(Self::Opponents),
+            3 => Some(Self::Players),
             _ => None,
         }
     }
@@ -31,7 +37,7 @@ impl SacrificeScope {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SacrificeDomain {
-    /// No second role; valid only after one supported opponent domain.
+    /// No second role; valid only after one supported domain.
     Absent,
     Creature,
     Nonland,
@@ -39,6 +45,7 @@ pub enum SacrificeDomain {
     Land,
     ArtifactCreature,
     NonartifactCreature,
+    Permanent,
 }
 
 impl SacrificeDomain {
@@ -52,6 +59,7 @@ impl SacrificeDomain {
             Self::Land => 2,
             Self::ArtifactCreature => 3,
             Self::NonartifactCreature => 4,
+            Self::Permanent => 7,
         }
     }
 
@@ -65,6 +73,7 @@ impl SacrificeDomain {
             2 => Some(Self::Land),
             3 => Some(Self::ArtifactCreature),
             4 => Some(Self::NonartifactCreature),
+            7 => Some(Self::Permanent),
             _ => None,
         }
     }
@@ -80,47 +89,154 @@ impl SacrificeDomain {
             Self::Land => has_type(Land),
             Self::ArtifactCreature => has_type(Creature) && has_type(Artifact),
             Self::NonartifactCreature => has_type(Creature) && !has_type(Artifact),
+            Self::Permanent => true,
         }
     }
 }
+
+/// The distance between a scope tag and the count in one operand word.
+const COUNT_SHIFT: u32 = 8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SacrificePair {
     pub scope: SacrificeScope,
     pub domains: [SacrificeDomain; 2],
+    /// How many permanents each player sacrifices for the sole domain. Two
+    /// domains take one permanent each.
+    pub count: u8,
 }
 
 impl SacrificePair {
+    /// The action's second operand. A count of one is the bare scope tag, so
+    /// programs and hashes that name no count keep their form.
+    #[must_use]
+    pub const fn scope_operand(self) -> i64 {
+        self.scope.tag() + ((self.count as i64 - 1) << COUNT_SHIFT)
+    }
+
+    /// Decode the action operands. Unknown tags, counts outside `1..=255` and
+    /// unsupported domain pairs are refused.
+    #[must_use]
+    pub fn from_operands(scope: i64, first: i64, second: i64) -> Option<Self> {
+        if scope < 0 {
+            return None;
+        }
+        let pair = Self {
+            scope: SacrificeScope::from_tag(scope & ((1 << COUNT_SHIFT) - 1))?,
+            domains: [
+                SacrificeDomain::from_tag(first)?,
+                SacrificeDomain::from_tag(second)?,
+            ],
+            count: u8::try_from((scope >> COUNT_SHIFT).checked_add(1)?).ok()?,
+        };
+        pair.role_count().map(|_| pair)
+    }
+
     /// Fail closed for new single-role encoding and malformed absent domains.
     #[must_use]
-    pub const fn role_count(self) -> Option<usize> {
+    pub fn role_count(self) -> Option<usize> {
         use SacrificeDomain::{
             Absent, Artifact, ArtifactCreature, Creature, Land, NonartifactCreature, Nonland,
+            Permanent,
         };
-        use SacrificeScope::{Opponents, TargetPlayer};
-        match (self.scope, self.domains) {
-            (Opponents, [Creature | Nonland, Absent]) => Some(1),
-            (
-                Opponents | TargetPlayer,
-                [
-                    Artifact | Land | ArtifactCreature | NonartifactCreature,
-                    Artifact | Land | ArtifactCreature | NonartifactCreature,
-                ],
-            ) => Some(2),
-            (
-                Opponents | TargetPlayer,
-                [
-                    Absent | Creature | Nonland,
-                    Absent | Creature | Nonland | Artifact | Land | ArtifactCreature
-                    | NonartifactCreature,
-                ]
-                | [
-                    Artifact | Land | ArtifactCreature | NonartifactCreature,
-                    Absent | Creature | Nonland,
-                ],
-            ) => None,
-        }
+        let roles = match self.domains {
+            [Creature | Nonland | Artifact | Land | Permanent, Absent] => Some(1),
+            [
+                Artifact | Land | ArtifactCreature | NonartifactCreature,
+                Artifact | Land | ArtifactCreature | NonartifactCreature,
+            ] => Some(2),
+            [
+                Absent,
+                Absent | Creature | Nonland | Artifact | Land | ArtifactCreature
+                | NonartifactCreature | Permanent,
+            ]
+            | [ArtifactCreature | NonartifactCreature, Absent]
+            | [
+                Creature | Nonland,
+                Artifact | Land | ArtifactCreature | NonartifactCreature,
+            ]
+            | [
+                Creature | Nonland | Artifact | Land | ArtifactCreature | NonartifactCreature,
+                Creature | Nonland | Permanent,
+            ]
+            | [
+                Permanent,
+                Creature | Nonland | Artifact | Land | ArtifactCreature | NonartifactCreature
+                | Permanent,
+            ] => None,
+        };
+        roles.filter(|&roles| self.count == 1 || self.count > 1 && roles == 1)
     }
+
+    /// The settled choices each player owes: one for each domain, or the count
+    /// of the sole domain.
+    #[must_use]
+    pub fn slot_count(self) -> Option<usize> {
+        self.role_count().map(|roles| {
+            if roles == 1 {
+                usize::from(self.count)
+            } else {
+                roles
+            }
+        })
+    }
+
+    /// The domain that the choice in `slot` must match.
+    #[must_use]
+    pub fn slot_domain(self, slot: usize) -> Option<SacrificeDomain> {
+        let slots = self.slot_count()?;
+        let roles = self.role_count()?;
+        (slot < slots).then(|| self.domains[if roles == 1 { 0 } else { slot }])
+    }
+}
+
+/// The sacrifice is the first effect of the program and nothing else in it
+/// suspends. A recipient then replays the program up to the choice from the
+/// current position, as it does for a lone sacrifice.
+#[must_use]
+pub fn leads(program: &Program) -> bool {
+    let leading = program.operations.iter().find(|operation| {
+        !matches!(
+            operation,
+            Operation::ConstInt { .. }
+                | Operation::ConstBool { .. }
+                | Operation::AsObjectSet { .. }
+                | Operation::LoadCapture { .. }
+                | Operation::Query { .. }
+                | Operation::ResolveRegion { .. }
+                | Operation::Select { .. }
+                | Operation::SelectMatching { .. }
+                | Operation::ValidateTarget { .. }
+                | Operation::Capture { .. }
+                | Operation::AsTarget { .. }
+        )
+    });
+    if !matches!(
+        leading,
+        Some(Operation::ApplyAction {
+            kind: ACTION,
+            continuation_slot: Some(_),
+            ..
+        })
+    ) || program
+        .required_capabilities
+        .contains(&Capability::CostPayment)
+    {
+        return false;
+    }
+    let calls = vizier_rules::inspect_invocations(program);
+    !calls.chooses
+        && calls
+            .actions
+            .iter()
+            .filter(|call| {
+                !matches!(
+                    call.kind.invocation_suspension(call.integer_inputs.len()),
+                    ActionSuspension::Never
+                )
+            })
+            .count()
+            == 1
 }
 
 const PLAYER: Register = Register::new(0, ValueType::Player);
@@ -137,7 +253,7 @@ pub fn program(pair: SacrificePair, following_damage: Option<i64>) -> Program {
     let mut operations = vec![
         Operation::ConstInt {
             out: SCOPE,
-            value: pair.scope.tag(),
+            value: pair.scope_operand(),
         },
         Operation::ConstInt {
             out: FIRST,
@@ -179,7 +295,7 @@ pub fn program(pair: SacrificePair, following_damage: Option<i64>) -> Program {
     }
 }
 
-/// The opponent sacrifice trigger retains its controller across resolution.
+/// The sacrifice trigger retains its controller across resolution.
 #[must_use]
 pub fn trigger_program(pair: SacrificePair) -> Program {
     let mut value = program(pair, None);
@@ -253,14 +369,7 @@ pub fn decode(value: &Program) -> Option<(SacrificePair, Option<i64>)> {
     else {
         return None;
     };
-    let pair = SacrificePair {
-        scope: SacrificeScope::from_tag(*scope)?,
-        domains: [
-            SacrificeDomain::from_tag(*first)?,
-            SacrificeDomain::from_tag(*second)?,
-        ],
-    };
-    pair.role_count()?;
+    let pair = SacrificePair::from_operands(*scope, *first, *second)?;
     let damage = match tail {
         [Operation::Return] => None,
         [
@@ -270,7 +379,7 @@ pub fn decode(value: &Program) -> Option<(SacrificePair, Option<i64>)> {
             },
             _,
             Operation::Return,
-        ] if pair.scope == SacrificeScope::TargetPlayer && *damage > 0 => Some(*damage),
+        ] if pair.scope == SacrificeScope::Player && *damage > 0 => Some(*damage),
         _ => return None,
     };
     (*value == program(pair, damage)).then_some((pair, damage))
@@ -285,6 +394,7 @@ mod tests {
         let single = SacrificePair {
             scope: SacrificeScope::Opponents,
             domains: [SacrificeDomain::Creature, SacrificeDomain::Absent],
+            count: 1,
         };
         assert_eq!(single.role_count(), Some(1));
         assert_eq!(decode(&trigger_program(single)), Some((single, None)));
@@ -294,13 +404,15 @@ mod tests {
                 SacrificeDomain::ArtifactCreature,
                 SacrificeDomain::NonartifactCreature,
             ],
+            count: 1,
         };
         assert_eq!(old.role_count(), Some(2));
         assert_eq!(decode(&program(old, None)), Some((old, None)));
-        assert_eq!(SacrificeDomain::from_tag(7), None);
+        assert_eq!(SacrificeDomain::from_tag(8), None);
         let nonland = SacrificePair {
             scope: SacrificeScope::Opponents,
             domains: [SacrificeDomain::Nonland, SacrificeDomain::Absent],
+            count: 1,
         };
         assert_eq!(nonland.role_count(), Some(1));
         assert_eq!(decode(&trigger_program(nonland)), Some((nonland, None)));
@@ -312,30 +424,80 @@ mod tests {
             crate::PermanentType::Land | crate::PermanentType::Creature
         )));
         assert_eq!(SacrificeDomain::from_tag(-1), None);
-        for scope in [SacrificeScope::Opponents, SacrificeScope::TargetPlayer] {
+        for scope in [SacrificeScope::Opponents, SacrificeScope::Player] {
             for domains in [
                 [SacrificeDomain::Creature, SacrificeDomain::Creature],
                 [SacrificeDomain::Creature, SacrificeDomain::Artifact],
                 [SacrificeDomain::Land, SacrificeDomain::Creature],
             ] {
-                assert_eq!(SacrificePair { scope, domains }.role_count(), None);
+                let pair = SacrificePair {
+                    scope,
+                    domains,
+                    count: 1,
+                };
+                assert_eq!(pair.role_count(), None);
             }
         }
         assert_eq!(
             SacrificePair {
                 scope: SacrificeScope::Opponents,
-                domains: [SacrificeDomain::Absent, SacrificeDomain::Creature]
+                domains: [SacrificeDomain::Absent, SacrificeDomain::Creature],
+                count: 1,
             }
             .role_count(),
             None
         );
-        assert_eq!(
-            SacrificePair {
-                scope: SacrificeScope::TargetPlayer,
-                domains: single.domains
+        for scope in [SacrificeScope::Opponents, SacrificeScope::Player] {
+            for first in [
+                SacrificeDomain::Creature,
+                SacrificeDomain::Land,
+                SacrificeDomain::Artifact,
+                SacrificeDomain::Nonland,
+            ] {
+                let pair = SacrificePair {
+                    scope,
+                    domains: [first, SacrificeDomain::Absent],
+                    count: 1,
+                };
+                assert_eq!(pair.role_count(), Some(1));
+                assert_eq!(decode(&program(pair, None)), Some((pair, None)));
             }
-            .role_count(),
-            None
+        }
+        assert_eq!(SacrificeScope::from_tag(4), None);
+    }
+
+    #[test]
+    fn a_count_travels_with_the_scope_and_bounds_one_domain_only() {
+        let lands = SacrificePair {
+            scope: SacrificeScope::Players,
+            domains: [SacrificeDomain::Land, SacrificeDomain::Absent],
+            count: 4,
+        };
+        assert_eq!(lands.scope_operand(), 3 + 3 * 256);
+        assert_eq!(lands.slot_count(), Some(4));
+        assert_eq!(lands.slot_domain(3), Some(SacrificeDomain::Land));
+        assert_eq!(lands.slot_domain(4), None);
+        assert_eq!(decode(&program(lands, None)), Some((lands, None)));
+        assert_eq!(decode(&trigger_program(lands)), Some((lands, None)));
+        assert!(leads(&program(lands, None)));
+        assert!(leads(&trigger_program(lands)));
+        let pair = SacrificePair {
+            scope: SacrificeScope::Player,
+            domains: [SacrificeDomain::Artifact, SacrificeDomain::Land],
+            count: 2,
+        };
+        assert_eq!(pair.role_count(), None);
+        assert_eq!(SacrificePair { count: 0, ..lands }.role_count(), None);
+        assert_eq!(SacrificePair::from_operands(-1, 2, 0), None);
+        assert_eq!(SacrificePair::from_operands(3 + 255 * 256, 2, 0), None);
+        let mut after = program(lands, None);
+        after.operations.insert(
+            0,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Draw,
+                inputs: vec![PLAYER, FIRST],
+            },
         );
+        assert!(!leads(&after));
     }
 }

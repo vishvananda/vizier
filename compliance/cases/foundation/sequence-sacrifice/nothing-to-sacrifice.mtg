@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sequence_sacrifice.nothing_to_sacrifice";
+case = "Geth's Verdict: a player with no creature sacrifices nothing and still loses 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "sequence-sacrifice", "boundary:recipient-root-order", "persistence:sequence-sacrifice-nothing-to-sacrifice"];
+covers = ["101.3", "608.2c", "609.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2 };
+  card oracle "0f575f18-4606-4b85-9a90-07f8d8d46d06" as $subject { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A cast $subject targeting B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

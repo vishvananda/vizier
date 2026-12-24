@@ -108,7 +108,7 @@ fn tap_planning_checks_scope_before_reading_pending_payment_mutations() {
     }
     assert!(
         engine
-            .set_tapped_mutation(&TargetRef::Object(a), true)
+            .set_tapped_mutation(&TargetRef::Object(a), true, None)
             .unwrap()
             .is_none()
     );
@@ -119,7 +119,7 @@ fn tap_planning_checks_scope_before_reading_pending_payment_mutations() {
     permanent.phased_out = true;
     assert!(
         engine
-            .set_tapped_mutation(&TargetRef::Object(b), true)
+            .set_tapped_mutation(&TargetRef::Object(b), true, None)
             .unwrap()
             .is_none()
     );

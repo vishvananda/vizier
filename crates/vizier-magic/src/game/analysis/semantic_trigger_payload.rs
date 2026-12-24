@@ -38,6 +38,9 @@ pub struct SemanticTriggeredAnnouncement {
     pub owner: PlayerId,
     pub controller: PlayerId,
     pub captures: Vec<SemanticTriggerCapture>,
+    /// The color words the ability stored as it was put on the stack, which
+    /// a queued trigger does not have yet.
+    pub color_words: Vec<crate::state::Color>,
 }
 
 /// Explicitly local bindings owned by the independent construction caller.
@@ -49,8 +52,7 @@ pub struct LocalTriggeredAnnouncement {
     pub instance: AbilityInstanceId,
     pub trigger: TriggerId,
     pub created_by: EventSeq,
-    /// Only a queued trigger or the graph's matching modal continuation may
-    /// lack a selected mode; ordinary stacked announcements stay complete.
+    /// A queued or stacked trigger may still wait for its mode choice.
     pub allow_unselected_modes: bool,
 }
 
@@ -74,20 +76,10 @@ pub(super) fn export(
             return Err(SimulationError::IncompleteKnowledge);
         }
     }
-    let allow_unselected_modes = engine.in_flight.as_ref().is_some_and(|cursor| {
-        matches!(
-            cursor.stage,
-            crate::game::in_flight::InFlightStage::Modes { .. }
-                | crate::game::in_flight::InFlightStage::Variables { .. }
-                | crate::game::in_flight::InFlightStage::Targets { .. }
-                | crate::game::in_flight::InFlightStage::Payment(_)
-        ) && matches!(
-            cursor.subject,
-            crate::game::in_flight::InFlightSubject::ResolutionAbility(object)
-                if crate::game::activation::ability_instance(object) == ability.instance
-        )
-    });
-    export_checked(engine, viewer, ability, allow_unselected_modes, map)
+    // A modal trigger is on the stack before its mode is chosen, and several
+    // can wait there together (rules 603.3b, 603.3c). Choices that are still
+    // empty are a fact of the position, whichever of them is asked first.
+    export_checked(engine, viewer, ability, true, map)
 }
 
 /// A queued trigger has no announcement selections yet. Its source must be
@@ -157,12 +149,19 @@ fn export_checked(
     {
         return Err(SimulationError::IncompleteKnowledge);
     }
-    let captures = ability
-        .captured
+    let catalog = engine.pack.catalog();
+    let (captured, words) = crate::game::activation_announcement::split_color_words(
+        catalog,
+        catalog
+            .ability(ability.definition)
+            .ok_or(SimulationError::IncompleteKnowledge)?,
+        &ability.captured,
+    );
+    let values = captured
         .iter()
         .map(|value| match value {
             TypedValue::Object(reference) => {
-                if ability.captured.len() == 1 && unused::permitted(engine, ability.definition) {
+                if captured.len() == 1 && unused::permitted(engine, ability.definition) {
                     // Validate the native reference without disclosing its identity.
                     let mut checked = reference.clone();
                     resume(engine, &mut checked)?;
@@ -195,7 +194,11 @@ fn export_checked(
         definition: ability.definition,
         owner: ability.owner,
         controller: ability.controller,
-        captures,
+        captures: values,
+        color_words: words
+            .iter()
+            .filter_map(super::semantic_activation::color_word)
+            .collect(),
     })
 }
 
@@ -291,6 +294,15 @@ impl SemanticTriggeredAnnouncement {
         self.build(engine, local, map)
     }
 
+    /// The announcement of this trigger before it was put on the stack. It
+    /// takes its color words there (rule 603.3a), so a queued trigger has none.
+    pub(super) fn before_placement(&self) -> Self {
+        Self {
+            color_words: Vec::new(),
+            ..self.clone()
+        }
+    }
+
     /// Rebuild a pending occurrence for atomic initialization. Proposed IDs may
     /// form a contiguous batch starting at the local next-trigger cursor; staging
     /// `PendingTriggersChanged` performs the actual allocation and validation.
@@ -305,6 +317,7 @@ impl SemanticTriggeredAnnouncement {
         map: impl FnMut(&SemanticObjectReference) -> Result<ObjectReference, SimulationError>,
     ) -> Result<PendingTrigger, SimulationError> {
         if self.is_copy
+            || !self.color_words.is_empty()
             || local.trigger.0 < engine.state.next_trigger.0
             || self.owner != self.controller
         {
@@ -367,7 +380,18 @@ impl SemanticTriggeredAnnouncement {
             .ability(self.definition)
             .ok_or(SimulationError::IncompleteKnowledge)?;
         resume(engine, &mut local.source)?;
-        let captured = self
+        if !self.color_words.is_empty()
+            && !crate::game::activation_announcement::color_words(engine.pack.catalog(), definition)
+                .is_some_and(|printed| {
+                    crate::game::activation_announcement::valid_color_words(
+                        &self.color_words,
+                        printed,
+                    )
+                })
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
+        let mut captured = self
             .captures
             .iter()
             .enumerate()
@@ -394,6 +418,7 @@ impl SemanticTriggeredAnnouncement {
                 SemanticTriggerCapture::Player(_) => Err(SimulationError::InvalidObservation),
             })
             .collect::<Result<Vec<_>, _>>()?;
+        captured.extend(self.color_words.iter().copied().map(TypedValue::Color));
         let ability = StackAbilityState {
             is_copy: self.is_copy,
             instance: local.instance,
@@ -438,11 +463,13 @@ fn check(
         .catalog()
         .ability(ability.definition)
         .ok_or(SimulationError::IncompleteKnowledge)?;
-    if !super::super::trigger_capture_schema::valid(
-        definition,
+    let (captured, _) = crate::game::activation_announcement::split_color_words(
         engine.pack.catalog(),
+        definition,
         &ability.captured,
-    ) || ability.program != super::super::triggers::resolution_program(definition)
+    );
+    if !super::super::trigger_capture_schema::valid(definition, engine.pack.catalog(), captured)
+        || ability.program != super::super::triggers::resolution_program(definition)
     {
         return Err(SimulationError::IncompleteKnowledge);
     }

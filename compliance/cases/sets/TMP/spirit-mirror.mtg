@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TMP.spirit-mirror";
+case = "Two Mirrors trigger but only one Reflection token is made and the next upkeep makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Spirit Mirror"];
+covers = ["603.4", "111.1", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42e041c0-ffbc-4bf8-a5aa-f0d14aad7112" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42e041c0-ffbc-4bf8-a5aa-f0d14aad7112" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

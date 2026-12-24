@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MSC.she-hulk-wallbreaker";
+case = "Blocked Heroes of the controller get one counter per blocker and trample, and other creatures get neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "She-Hulk, Wallbreaker"];
+covers = ["702.19b", "509.3c", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c8d74a25-78a9-46ad-ab24-97f6221fd8dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $r3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd403866-bef1-413a-85e2-c86e295b3589" as $thero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw;
+  }
+}
+
+actions {
+  A attack [$card, $hero, $plain] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g -> $card, $r1 -> $hero, $r2 -> $hero, $r3 -> $plain];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$g: 3, B: 3];
+  A assign combat_damage from $hero = [$r1: 1, $r2: 1, B: 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$thero] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$wall -> $thero];
+}

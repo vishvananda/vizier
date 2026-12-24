@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.turn_history.spell_last_turn";
+case = "A spell cast in the turn before does not count in this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-spell-last-turn"];
+covers = ["500.1", "603.4", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "348c67ef-9ccc-4651-9038-efdf1ad1b36a" as $rootha { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $shock targeting B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

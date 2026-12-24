@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cost_branches.first_creature_spell_cheaper";
+case = "A spell of another kind does not use the first creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "cost-reduction"];
+covers = ["601.2f", "601.2i", "608.2i"];
+
+state {
+  mana A = { red: 1, green: 2, colorless: 2 };
+  card oracle "cd3d79e9-c72e-4321-bca1-54505d51331a" as $conduit { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $instant targeting B;
+  A cast $wurm;
+}

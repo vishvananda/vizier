@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMD.nucklavee";
+case = "Its two entry triggers return a red sorcery and a blue instant from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Nucklavee"];
+covers = ["603.6a", "603.3b", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "09c2d504-f2e1-4799-b948-c7b9502d5088" as $card { owner = A; zone = hand; }
+  card oracle "0c3bf4e1-d91e-4dd3-a800-e40971222c71" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $instant { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $sorcery;
+  A choose for $card choice 0 = $instant;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

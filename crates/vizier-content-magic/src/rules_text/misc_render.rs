@@ -660,8 +660,10 @@ pub(super) fn render_hand_reset(
     if let Some(vizier_rules::HandRestockPlan::DiscardControllerHand { bonus_draws }) =
         vizier_rules::hand_restock_plan(program)
     {
-        if ability.activation.is_none()
-            || ability.trigger.is_some()
+        if !matches!(
+            (ability.kind, &ability.activation),
+            (crate::AbilityKind::Spell, None) | (crate::AbilityKind::Activated, Some(_))
+        ) || ability.trigger.is_some()
             || !ability.targets.is_empty()
             || ability.mode_choice.is_some()
         {
@@ -670,7 +672,9 @@ pub(super) fn render_hand_reset(
             ));
         }
         let mut output = TokenBuilder::default();
-        output.extend(ability_activation_prefix(catalog, face, ability)?);
+        if ability.activation.is_some() {
+            output.extend(ability_activation_prefix(catalog, face, ability)?);
+        }
         output.text("Discard all the cards in your hand, then draw that many cards");
         if bonus_draws != 0 {
             output.text(" plus ");

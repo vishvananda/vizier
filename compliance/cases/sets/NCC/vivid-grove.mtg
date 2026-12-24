@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.vivid-grove";
+case = "Vivid Grove enters tapped with two charge counters, taps for green, and removes one counter to add black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Vivid Grove"];
+covers = ["614.1c", "122.6a", "605.3a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7a68899-c0d3-49e0-854b-19268ae9b89d" as $card { owner = A; zone = hand; }
+  card oracle "b7a68899-c0d3-49e0-854b-19268ae9b89d" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7a68899-c0d3-49e0-854b-19268ae9b89d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $spell_black { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $spell_green { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A cast $spell_black;
+  A cast $spell_green targeting $card;
+}

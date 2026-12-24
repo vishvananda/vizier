@@ -1,8 +1,7 @@
 use crate::ability_spec::{EffectSpec, FightParticipant};
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectDuration, EffectRecipient, NumberExpr,
-    PermanentType, SourceTapCondition, TargetSpecControllerRelation, TargetSpecOwnerRelation,
-    TargetSpecPredicate, TriggerControllerScope, TriggerSpec, TriggerSubject,
+    AbilityKind, AbilitySpec, EffectDuration, EffectRecipient, NumberExpr, PermanentType,
+    TargetSpecControllerRelation, TargetSpecOwnerRelation, TargetSpecPredicate,
 };
 use std::collections::BTreeSet;
 use vizier_rules::{
@@ -158,6 +157,10 @@ fn lower_entry(spec: &crate::AbilitySpec) -> Option<Program> {
     if spec.kind != crate::AbilityKind::Triggered || spec.targets.len() != 1 {
         return None;
     }
+    Some(source_fight_program(*optional))
+}
+
+pub(crate) fn source_fight_program(optional: bool) -> Program {
     let source = Register::new(0, ValueType::Object);
     let target = Register::new(1, ValueType::Target);
     let source_target = Register::new(2, ValueType::Target);
@@ -186,7 +189,7 @@ fn lower_entry(spec: &crate::AbilitySpec) -> Option<Program> {
         Capability::DamageProposal,
     ]);
     let mut parameters = vec![source, target];
-    if *optional {
+    if optional {
         parameters.push(controller);
         required_capabilities.extend([Capability::CandidateSelection, Capability::PlayerDecision]);
         operations.extend([
@@ -214,7 +217,7 @@ fn lower_entry(spec: &crate::AbilitySpec) -> Option<Program> {
         operations.push(fight);
     }
     operations.push(Operation::Return);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -222,114 +225,7 @@ fn lower_entry(spec: &crate::AbilitySpec) -> Option<Program> {
         captures: Vec::new(),
         required_capabilities,
         operations,
-    })
-}
-
-pub(super) fn controlled_spell(
-    targets: [TargetSpecPredicate; 2],
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            targets.into_iter().map(crate::ability_spec::one).collect(),
-            vec![fight_pair()],
-            None,
-        ),
-        "spell.fight_controlled_pair",
-        "fight.controlled_pair",
-    )
-}
-
-pub(super) fn modified_spell(
-    targets: [TargetSpecPredicate; 2],
-    power: i64,
-    toughness: i64,
-    explicit_then: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            targets.into_iter().map(crate::ability_spec::one).collect(),
-            vec![
-                EffectSpec::Pump {
-                    power: NumberExpr::Constant(power),
-                    toughness: NumberExpr::Constant(toughness),
-                    recipient: EffectRecipient::Target,
-                },
-                fight_pair(),
-            ],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.temporary_modifier_then_fight",
-        if explicit_then {
-            "fight.modifier_then_controlled_pair_explicit"
-        } else {
-            "fight.modifier_then_controlled_pair"
-        },
-    )
-}
-
-pub(super) fn fight_pair() -> EffectSpec {
-    EffectSpec::Fight {
-        first: FightParticipant::TargetGroup(0),
-        second: FightParticipant::TargetGroup(1),
-        optional: false,
     }
-}
-
-pub(super) fn disjoint_spell() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![
-                crate::ability_spec::one(TargetSpecPredicate::PermanentTypes(vec![
-                    PermanentType::Creature,
-                ])),
-                crate::ability_spec::one(
-                    TargetSpecPredicate::CreatureWithoutSharedTypesWithTarget { target_group: 1 },
-                ),
-            ],
-            vec![fight_pair()],
-            None,
-        ),
-        "spell.fight_disjoint_creatures",
-        "fight.target_pair",
-    )
-}
-
-pub(super) fn entry(
-    predicate: TargetSpecPredicate,
-    optional: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let trigger = TriggerSpec {
-        event: crate::TriggerEventKind::ZoneChange,
-        step: None,
-        source_tap_condition: SourceTapCondition::Any,
-        additional_events: Vec::new(),
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        observation_condition: None,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: Some(AbilityZone::Battlefield),
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter: None,
-        controller_scope: TriggerControllerScope::Any,
-        exclude_source: false,
-        subject: TriggerSubject::Source,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    };
-    (
-        crate::ability_spec::trigger_ast_with_targets(
-            trigger,
-            vec![crate::ability_spec::one(predicate)],
-            vec![EffectSpec::Fight {
-                first: FightParticipant::Source,
-                second: FightParticipant::TargetGroup(0),
-                optional,
-            }],
-        ),
-        "trigger.source_enters_fight",
-        "fight.source_entry",
-    )
 }
 
 pub(super) fn fight_creature(
@@ -358,7 +254,8 @@ pub(super) fn fight_creature(
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use crate::TargetSpecPredicate;
+    use vizier_rules::{ActionKind, Operation, ProgramKind};
 
     pub(crate) fn oracle_entry_fight_lowers_from_generic_text() {
         let ruleset = crate::default_ruleset().expect("ruleset");
@@ -373,14 +270,18 @@ pub(crate) mod tests {
             assert!(!card.card.keywords.iter().any(|keyword| keyword == "Fight"));
             let ability = &card.abilities[0];
             assert_eq!(ability.spec.targets.len(), 1);
-            assert_eq!(
-                ability.spec.effects,
-                [EffectSpec::Fight {
-                    first: FightParticipant::Source,
-                    second: FightParticipant::TargetGroup(0),
-                    optional: true,
-                }]
-            );
+            // The whole trigger is optional. Its program never asks
+            // again after the controller chooses to fight.
+            assert!(ability.trigger_optional);
+            assert!(matches!(
+                ability.program.operations.as_slice(),
+                [
+                    Operation::ValidateTarget { target, .. },
+                    Operation::AsTarget { out: source_target, .. },
+                    Operation::ApplyAction { kind: ActionKind::Fight, inputs, .. },
+                    Operation::Return,
+                ] if inputs == &[*source_target, *target]
+            ));
             assert_eq!(
                 card.abilities[0].program.kind,
                 ProgramKind::TriggerResolution
@@ -397,14 +298,6 @@ pub(crate) mod tests {
         assert!(matches!(
             card.abilities[0].spec.targets[1].predicate,
             TargetSpecPredicate::CreatureWithoutSharedTypesWithTarget { target_group: 1 }
-        ));
-        assert!(matches!(
-            card.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::Fight {
-                first: FightParticipant::TargetGroup(0),
-                second: FightParticipant::TargetGroup(1),
-                optional: false,
-            }]
         ));
     }
 }

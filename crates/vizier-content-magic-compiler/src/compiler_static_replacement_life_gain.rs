@@ -1,19 +1,6 @@
 //! Typed replacement for a fixed additive increase in life gain.
-use crate::{AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr};
+use crate::{EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{Program, RestrictionKind};
-
-pub(crate) fn increase_life_gain(amount: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Primitive(
-            EffectPrimitive::IncreaseLifeGain {
-                amount: NumberExpr::Constant(i64::from(amount)),
-                recipient: EffectRecipient::AbilityController,
-            },
-        )),
-        "replacement.increase_life_gain",
-        "life.increase_gain",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::Primitive(EffectPrimitive::IncreaseLifeGain {

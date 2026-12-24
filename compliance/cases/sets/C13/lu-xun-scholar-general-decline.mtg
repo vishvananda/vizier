@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C13.lu-xun-scholar-general-decline";
+case = "Lu Xun damages the opponent and its controller answers false to drawing one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Lu Xun, Scholar General"];
+covers = ["510.1b", "603.2", "121.1", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ea658352-abef-4201-b20c-f5c5809d1d3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = false;
+}

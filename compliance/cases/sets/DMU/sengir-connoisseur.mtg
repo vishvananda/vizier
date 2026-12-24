@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMU.sengir-connoisseur";
+case = "Two other creatures die one after the other and Sengir Connoisseur gets only one counter in the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Sengir Connoisseur"];
+covers = ["603.2", "603.6c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "8a4d505e-b884-4b8b-93d5-495992f3858e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $foe { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt1 targeting $own;
+  A pass priority;
+  B cast $bolt2 targeting $foe;
+}

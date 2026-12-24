@@ -1,5 +1,6 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
-//! Return only the Aura's first departed incarnation, already attached on entry.
+//! Return an Aura card from its owner's graveyard, already attached on entry.
+//! The card is the source itself, or the source's first departed incarnation.
 #[cfg(test)]
 #[path = "aura_return_attached_tests.rs"]
 pub(in crate::game) mod tests;
@@ -15,6 +16,7 @@ pub(super) fn plan(
     engine: &MagicEngine,
     source: &ObjectReference,
     host: &ObjectReference,
+    controller: vizier_core::PlayerId,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
     let ObjectReference::Live(host) = host else {
@@ -29,8 +31,19 @@ pub(super) fn plan(
     let Some(owner) = query.reference_owner(source) else {
         return Ok(());
     };
-    let RuntimeLookup::Present(ObjectReference::Live(aura)) = query
-        .immediate_successor_in_region(source, engine.location(ZoneKind::Graveyard, Some(owner)))
+    let graveyard = engine.location(ZoneKind::Graveyard, Some(owner));
+    // An ability that functions in the graveyard names its own card.
+    if let ObjectReference::Live(card) = source
+        && engine
+            .state
+            .objects()
+            .get(*card)
+            .is_some_and(|object| object.location == graveyard)
+    {
+        return attach_on_entry(engine, *card, *host, controller, sink);
+    }
+    let RuntimeLookup::Present(ObjectReference::Live(aura)) =
+        query.immediate_successor_in_region(source, graveyard)
     else {
         return Ok(());
     };
@@ -44,7 +57,7 @@ pub(super) fn plan(
         query,
         &TargetRef::Object(aura),
         engine.location(ZoneKind::Battlefield, None),
-        owner,
+        controller,
     )?
     else {
         return Ok(());
@@ -88,6 +101,36 @@ pub(super) fn plan(
         .push(super::aura_resolution::attachment_event(
             engine, new_aura, *host,
         )?);
+    Ok(())
+}
+
+/// The entry binding refuses an illegal host, and then the card stays in
+/// the graveyard (rule 303.4i).
+fn attach_on_entry(
+    engine: &MagicEngine,
+    aura: vizier_core::ObjectId,
+    host: vizier_core::ObjectId,
+    controller: vizier_core::PlayerId,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    if !engine
+        .card_definition(aura)
+        .is_some_and(|definition| engine.pack.is_aura(definition))
+    {
+        return Ok(());
+    }
+    let request = super::zone_move::plan(
+        engine.rules_query(),
+        &TargetRef::Object(aura),
+        engine.location(ZoneKind::Battlefield, None),
+        controller,
+    )?;
+    sink.conditional_zone_moves.extend(request.map(|request| {
+        super::command::ConditionalZoneMovePlan::AttachOnEntry {
+            request,
+            host: TargetRef::Object(host),
+        }
+    }));
     Ok(())
 }
 

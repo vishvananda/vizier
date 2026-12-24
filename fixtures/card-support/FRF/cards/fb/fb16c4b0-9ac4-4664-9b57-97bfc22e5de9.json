@@ -5,8 +5,17 @@
   "collector_numbers": [
     "97"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.casting.disguise_generic_turn_up"
+  ],
+  "set_cases": [
+    "set.FRF.dragonrage",
+    "set.FRF.dragonrage-attacker",
+    "set.FRF.dragonrage-idle",
+    "set.FRF.dragonrage-own",
+    "set.FRF.dragonrage-theirs"
+  ]
 }

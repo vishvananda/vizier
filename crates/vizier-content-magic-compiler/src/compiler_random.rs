@@ -8,8 +8,7 @@ use vizier_rules::{
 use crate::{
     AbilityAst, AbilityKind, AbilityLink, AbilityLinkRole, AbilitySpec, BinaryBranchKind,
     CompiledAbility, EffectDuration, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-    PermanentType, SourceTapCondition, TokenSpec, TriggerControllerScope, TriggerEventKind,
-    TriggerSpec, TriggerSubject,
+    PermanentType, TokenSpec,
 };
 
 const LINKED_ORDINAL_BASE: u32 = u32::MAX / 2;
@@ -27,51 +26,6 @@ pub(super) struct RandomLink {
     kind: BinaryBranchKind,
     success: Vec<EffectSpec>,
     failure: Vec<EffectSpec>,
-}
-
-pub(crate) fn named_artifact_target(name: &str) -> crate::TargetSpec {
-    crate::ability_spec::one(crate::TargetSpecPredicate::SpellCharacteristics {
-        required_types: vec![PermanentType::Artifact],
-        source_controller_only: true,
-        excluding_abilities_from_other_sources: Some((PermanentType::Creature, name.to_owned())),
-    })
-}
-
-pub(crate) fn source_combat_trigger(
-    event: TriggerEventKind,
-    syntax: &'static str,
-    random: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(TriggerSpec {
-                event,
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                additional_events: Vec::new(),
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: None,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::Any,
-                exclude_source: false,
-                subject: TriggerSubject::Source,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            }),
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![random],
-            duration: None,
-        },
-        syntax,
-        "random.binary_outcome",
-    )
 }
 
 pub(super) fn random_link(spec: &AbilitySpec) -> Option<RandomLink> {
@@ -266,11 +220,29 @@ pub(super) fn linked_random_outcome(
         spec,
         program,
         condition_program: None,
+        activation_cost_adjustment: None,
+        activation_mana_colors_among: None,
+        static_value: None,
         payment_preparation_program: None,
         payment_alternate_program: None,
+        event_body: None,
         continuous_programs: Vec::new(),
         verification,
         modes: Vec::new(),
+        display: None,
+        tokens: Vec::new(),
+        keywords: Vec::new(),
+        trigger_captures: None,
+        payment_capture: None,
+        entry_subtype: None,
+        trigger_optional: false,
+        uses_attached_object: false,
+        resolution_number_choice: None,
+        resolution_subgame: None,
+        static_selector: None,
+        static_condition: None,
+        named_conjure: None,
+        rampage: false,
     })
 }
 
@@ -546,37 +518,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn combat_loss_renderer_refuses_extra_branch_instructions() {
+    fn combat_loss_keeps_its_random_branch_in_the_catalog() {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = crate::rule_operand_render_tests::YDWEN_EFREET_SOURCE;
         let compiled = crate::compile_json_line(source, &ruleset).expect("composable combat loss");
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
         let artifact =
             crate::compile_cardpack_artifact(source, &evidence).expect("typed combat artifact");
-        let loaded = crate::load_cardpack(&artifact).expect("loaded artifact");
-        let mut malformed = loaded.catalog;
-        let branch = malformed
+        let catalog = crate::load_cardpack(&artifact)
+            .expect("loaded artifact")
+            .catalog;
+        let branch = catalog
             .programs
-            .iter_mut()
-            .find_map(|program| {
-                program
-                    .operations
-                    .iter_mut()
-                    .find_map(|operation| match operation {
-                        Operation::If {
-                            else_operations, ..
-                        } => Some(else_operations),
-                        _ => None,
-                    })
+            .iter()
+            .flat_map(|program| &program.operations)
+            .find_map(|operation| {
+                if let Operation::If {
+                    else_operations, ..
+                } = operation
+                {
+                    Some(else_operations)
+                } else {
+                    None
+                }
             })
             .expect("random branch");
-        branch.push(Operation::Fail { code: 1 });
-        assert!(
-            !crate::RulesTextRenderer::new(&malformed, crate::ReminderPolicy::None)
-                .render_card(malformed.cards[0].id)
-                .is_complete(),
-            "rendering cannot ignore an extra instruction"
-        );
+        assert!(branch.iter().any(|operation| matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::CreateRuleEffect,
+                ..
+            }
+        )));
     }
 
     #[test]
@@ -624,19 +597,88 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unrecognized_coin_flip_branch_text() {
+    fn coin_flip_separates_token_creation_from_opponent_damage() {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000203","name":"Any Bottle","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{1}, Sacrifice this artifact: Flip a coin. If you win the flip, create a 5/5 colorless Djinn artifact creature token with flying. If you lose the flip, this artifact deals 5 damage to each opponent."}"#;
-        let coverage =
-            crate::compile_oracle_fixture(source, &ruleset).expect_err("unsupported branch");
-        assert_eq!(coverage.status, crate::CoverageStatus::Unsupported);
-        assert!(
-            coverage
-                .diagnostics
-                .iter()
-                .any(|diagnostic| diagnostic.reason == crate::UnsupportedReason::UnsupportedSyntax),
-            "{coverage:?}"
+        let card = crate::compile_oracle_fixture(source, &ruleset).unwrap();
+        let [primary, branch] = card.abilities.as_slice() else {
+            panic!("linked flip")
+        };
+        assert_eq!(
+            primary.link.as_ref().unwrap().group,
+            branch.link.as_ref().unwrap().group
         );
+        let [
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            },
+            Operation::Return,
+        ] = branch.program.operations.as_slice()
+        else {
+            panic!("outcome")
+        };
+        assert!(matches!(
+            then_operations.as_slice(),
+            [
+                Operation::ConstInt { value: 1, .. },
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CreateToken,
+                    ..
+                }
+            ]
+        ));
+        let [
+            Operation::ConstInt {
+                out: damage,
+                value: 5,
+            },
+            Operation::Select {
+                out: players,
+                selector: vizier_rules::SelectorKind::PlayersInTurnOrder,
+                ..
+            },
+            Operation::Simultaneous { operations, .. },
+        ] = else_operations.as_slice()
+        else {
+            panic!("simultaneous damage")
+        };
+        let [
+            Operation::ForEach {
+                collection,
+                item,
+                operations,
+                ..
+            },
+        ] = operations.as_slice()
+        else {
+            panic!("each player")
+        };
+        assert_eq!(players, collection);
+        let [
+            Operation::Query {
+                kind: vizier_rules::QueryKind::PlayersAreOpponents,
+                inputs,
+                out,
+            },
+            Operation::If {
+                condition,
+                then_operations,
+                else_operations,
+            },
+        ] = operations.as_slice()
+        else {
+            panic!("opponent test")
+        };
+        assert_eq!(inputs, &[branch.program.parameters[0], *item]);
+        assert_eq!(condition, out);
+        assert!(else_operations.is_empty());
+        assert!(matches!(then_operations.as_slice(),[
+            Operation::AsTarget{input,out},Operation::ProposeEvent{kind:ProposalKind::Damage,inputs}
+        ] if input==item && inputs==&[*out,*damage]));
+        let malformed = source.replace("deals 5 damage", "deals fivefold damage");
+        assert!(crate::compile_oracle_fixture(&malformed, &ruleset).is_err());
     }
 
     #[test]

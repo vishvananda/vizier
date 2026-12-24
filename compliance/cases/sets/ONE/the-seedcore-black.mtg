@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.the-seedcore-black";
+case = "Two Seedcores give black mana for a Phyrexian creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "The Seedcore"];
+covers = ["605.1a", "106.6", "602.2b", "602.5", "122.1f", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 3}; }
+  mana A = {};
+  mana B = {};
+  card oracle "249fdd3e-376c-4ec2-a612-4353e0e61ee2" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "249fdd3e-376c-4ec2-a612-4353e0e61ee2" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78bbd213-e8f4-40da-aef5-853244e95756" as $thug { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thug;
+}

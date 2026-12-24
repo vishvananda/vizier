@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH1.ice-fang-coatl-two-snow";
+case = "With only two other snow permanents and a third one of the opponent the Coatl has no deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Ice-Fang Coatl"];
+covers = ["702.2b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f4b1bbd1-f1b2-4c7d-bafd-9d2857f92a89" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "46a07b53-ff58-4bd6-80dd-ded2eb0e29a3" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $crab];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.7ED.sustainer-of-the-realm";
+case = "Sustainer of the Realm blocks and gets +0/+2 until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Sustainer of the Realm"];
+covers = ["509.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2c99d52d-f909-4494-aeee-937ae779fd4a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+  B pass priority;
+  A pass priority;
+}

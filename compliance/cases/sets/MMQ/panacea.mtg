@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MMQ.panacea";
+case = "Panacea with X three prevents exactly three damage across two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Panacea"];
+covers = ["107.3a", "602.2b", "615.7", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = { red: 2 };
+  card oracle "08ee7879-3c9d-43c6-a44e-f81180f938fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; target_group 1 = [$wurm]; };
+  A pass priority;
+  B cast $shock targeting $wurm;
+  A pass priority;
+  B cast $bolt targeting $wurm;
+}

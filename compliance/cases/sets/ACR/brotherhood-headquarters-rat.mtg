@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.brotherhood-headquarters-rat";
+case = "The colored mana of the Headquarters can not pay for a creature that is no Assassin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Brotherhood Headquarters"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A activate $card ability printed 2 producing black;
+  A cast $spell;
+}

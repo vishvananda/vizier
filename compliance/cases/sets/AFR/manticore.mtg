@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFR.manticore";
+case = "Flashed in on the other player's turn, Manticore destroys the creature that was dealt damage this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Manticore"];
+covers = ["702.8a", "603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fe35b55e-52ae-428e-b27e-817ee78b5d8c" as $card { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $shock targeting $spider;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $spider;
+  B pass priority;
+  A pass priority;
+}

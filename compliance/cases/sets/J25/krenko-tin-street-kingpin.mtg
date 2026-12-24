@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.J25.krenko-tin-street-kingpin";
+case = "Krenko attacking gets one counter and makes Goblins equal to its new power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Krenko, Tin Street Kingpin"];
+covers = ["508.1m", "122.1a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e8065e1d-e937-4b56-8011-78f0d07328a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

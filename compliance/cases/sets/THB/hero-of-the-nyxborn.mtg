@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.hero-of-the-nyxborn";
+case = "Hero of the Nyxborn makes a Soldier token and a spell that targets it gives only its controller creatures plus one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Hero of the Nyxborn"];
+covers = ["603.6a", "111.3", "601.2i", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "19e483e7-a0a5-4164-a5ea-dab51c07a3d7" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $twiddle targeting $card;
+  A choose for $twiddle choice 0 = tap;
+}

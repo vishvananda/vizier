@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-cost-reduction-by-a-hybrid-symbol-cannot-take-the-half-that-was-announced",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-cost-reduction-by-a-hybrid-symbol-cannot-take-the-half-that-was-announced",
+   "kind": "engine",
+   "card": "db99d52b-bbe6-4a48-8f2c-bf77912dc0a9",
+   "name": "She-Hulk, Attorney-at-Law",
+   "case": "set.MSC.she-hulk-attorney-at-law-entered",
+   "task": "B431",
+   "kit": "B11",
+   "catalog_hash": "5ec879187d87f2af0fd5a74b22ad202e23d4024dd4d34eee28d941f56bab2778",
+   "boundary": "both",
+   "rule": "702.193b",
+   "note": "She-Hulk ({2}{G/W}) entered this turn, so {6}{G/W} is reduced by her mana cost: announcing and reducing the same hybrid half leaves {4} (601.2b, 118.7e). With exactly four colorless mana the activation must be legal; the engine refuses it with cannot_pay (paying {3}{W} is accepted).",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(ActivateAbility { activation: AbilityActivation { source: EntityId { slot: 1, generation: 3 }, ability_ordinal: 1 } })",
+   "check_sha": "bc5b157028defa73",
+   "mtg_sha": "cc1cf27b5619c0c6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MSC.she-hulk-attorney-at-law-entered",
+  "mtg": "compliance = 5;\nid = \"set.MSC.she-hulk-attorney-at-law-entered\";\ncase = \"The turn She-Hulk enters, her mana cost reduces the power-up cost to four generic mana\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSC\", \"She-Hulk, Attorney-at-Law\"];\ncovers = [\"702.193a\", \"702.193b\", \"118.7\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 6 };\n  mana B = {};\n  card oracle \"db99d52b-bbe6-4a48-8f2c-bf77912dc0a9\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 2}; }\n}\n\nactions {\n  A cast $card;\n  A activate $card ability printed 2;\n}\n",
+  "check": "legal;\n$card.counter[\"+1/+1\"] = 2;\n$card.power = 5;\n$ally.counter[\"+1/+1\"] = 4;\nA.mana[0].amount = absent;\nstack.objects = [];\n"
+ }
+}

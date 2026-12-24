@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ARB.retaliator-griffin";
+case = "Retaliator Griffin takes two counters for damage from a source of the opponent and none for damage from its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Retaliator Griffin"];
+covers = ["603.2", "120.3a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "dd4b9e5a-b3ab-4b70-b200-228c8add9f52" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting A;
+  A pass priority;
+  B cast $theirs targeting A;
+  A choose for $card choice 0 = true;
+}

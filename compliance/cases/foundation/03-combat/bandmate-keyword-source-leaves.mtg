@@ -8,7 +8,9 @@ tags = ["foundation:3", "banding", "first-strike", "trigger", "boundary:recipien
 covers = ["113.7a", "508.1e", "608.2h", "702.7b", "702.22e", "702.22f"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   card "Icatian Skirmishers" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Grizzly Bears" as $ally { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Grizzly Bears" as $independent { owner = A; zone = battlefield; controlled_since = before_current_turn; }

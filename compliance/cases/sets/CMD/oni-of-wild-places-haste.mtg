@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMD.oni-of-wild-places-haste";
+case = "Oni of Wild Places attacks on the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Oni of Wild Places"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f551093d-40b7-43ac-8023-4cfbb6c646da" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

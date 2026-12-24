@@ -31,7 +31,7 @@ pub(crate) mod tests {
         assert!(report.is_complete(), "{:?}", report.errors);
         assert_eq!(
             report.plain_text(&pack.catalog).expect("text"),
-            "Whenever this creature deals combat damage to a player, investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")\nDisguise {3}{G/U}{G/U}"
+            "Whenever this creature deals combat damage to a player, investigate.\nDisguise {3}{G/U}{G/U}"
         );
     }
 
@@ -48,6 +48,16 @@ pub(crate) mod tests {
             })
             .to_string();
             let card = crate::compile_oracle_fixture(&source, &ruleset).expect("compiled entry");
+            // A node-lowered ability prints its text without reminder text.
+            let reminder = if card
+                .abilities
+                .iter()
+                .all(crate::catalog_builder::display::is_node_lowered)
+            {
+                ""
+            } else {
+                reminder
+            };
             assert_eq!(card.tokens.len(), 1);
             assert_eq!(card.tokens[0].abilities.len(), 1);
             let evidence = crate::draft_evidence(&[card]).expect("evidence");

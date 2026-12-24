@@ -355,6 +355,7 @@ fn recruitment_cases(
     subtype: &str,
     limit: u32,
     pool: Option<&str>,
+    rejection: (u8, &str),
 ) {
     // The Rust mutations change the recruit's type and mana value independently.
     let library_entry = format!(" as ${target} {{ owner = A; zone = library; }}");
@@ -385,7 +386,9 @@ fn recruitment_cases(
     ] {
         let changed = changed.replace("definitions {", &format!("definitions {{ card @valid {{ name = \"Generic Eligible Recruit\"; types = [artifact]; subtypes = [{subtype}]; }}"))
                 .replace("state {", "state { card @valid as $valid { owner = A; zone = library; }");
-        cases.push(example(changed, 1, &[]));
+        // Keep the decision open with an eligible control. The object
+        // search and group choice protocols report different rejections.
+        cases.push(example(changed, rejection.0, &[rejection.1]));
     }
     let artifact = source.replace("types = [creature]", "types = [artifact]");
     cases.push(example(
@@ -435,17 +438,34 @@ fn marshal_recruitment_bounds_permanent_types_optional_choices_and_costs() {
         "rebel",
         6,
         Some("colorless: 7"),
+        (1, "chosen object is not eligible"),
     );
 }
 
 #[test]
 fn falcon_recruitment_bounds_permanent_types_optional_choices_and_costs() {
-    recruitment_cases(FALCON, "falcon", "rebel", "rebel", 3, Some("colorless: 4"));
+    recruitment_cases(
+        FALCON,
+        "falcon",
+        "rebel",
+        "rebel",
+        3,
+        Some("colorless: 4"),
+        (1, "chosen object is not eligible"),
+    );
 }
 
 #[test]
 fn glider_recruitment_bounds_permanent_types_optional_choices_and_costs() {
-    recruitment_cases(GLIDER, "glider", "mercenary", "mercenary", 2, None);
+    recruitment_cases(
+        GLIDER,
+        "glider",
+        "mercenary",
+        "mercenary",
+        2,
+        None,
+        (1, "object-group answer is outside the pending choice"),
+    );
     // The sacrificed object must be our land, and payment is not a search pick.
     run(&[
         example(

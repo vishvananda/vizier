@@ -1,0 +1,12 @@
+legal;
+$ally.power = 4;
+$ally.toughness = 4;
+$imo.power = 3;
+$foe.power = 2;
+$created_token_1.subtypes = ["Necron", "Warrior"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.colors = [black];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.power = 2;
+battlefield.objects = [$imo, $ally, $foe, $g, $created_token_1, $created_token_2];

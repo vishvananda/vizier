@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SNC.pugnacious-pugilist-token";
+case = "The Devil enters tapped and attacking as a red 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Pugnacious Pugilist"];
+covers = ["508.4", "111.4", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c22e6ba-5570-460b-962e-b7c0fbb3f394" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

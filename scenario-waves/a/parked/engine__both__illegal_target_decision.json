@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/illegal_target_decision",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "25012c1f-c069-43d7-b930-a3a5a7eb1389",
+   "name": "Dismantling Wave",
+   "case": "set.MSC.dismantling-wave",
+   "task": "A407",
+   "kit": "K09",
+   "catalog_hash": "e6c7974bf77691fa2c93e2aaed01dcb5970332f4ed039c33a38d499c1ca90e1a",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "For each opponent, up to one target artifact or enchantment that player controls: casting with the artifact of B as target (also with no target, or other target-group forms) must be legal by 601.2c. The engine refuses with illegal_target_decision on both boundaries. The cycling case passes.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "42bf80b5e1fae545",
+   "mtg_sha": "249fedef73ca5077",
+   "state": "open"
+  }
+ ]
+}

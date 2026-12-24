@@ -1,33 +1,23 @@
 {
   "schema_version": 3,
-  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 101,
+    "cardpack_artifact": 108,
     "evidence_manifest": 1
   },
   "card_count": 50,
   "status_counts": {
-    "parsed": 4,
-    "unsupported": 46
+    "parsed": 36,
+    "unsupported": 14
   },
   "cards": [
     {
       "name": "Animist's Might",
       "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Arni Metalbrow",
@@ -37,9 +27,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -49,138 +48,58 @@
     {
       "name": "Ayara's Oathsworn",
       "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blot Out",
       "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Calix, Guided by Fate",
       "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Campus Renovation",
       "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Coppercoat Vanguard",
       "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cosmic Rebirth",
       "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Danitha, New Benalia's Light",
       "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Death-Rattle Oni",
       "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Deification",
@@ -190,9 +109,39 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement that reads the pending amount]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "replacementevent::measured at abilities[{number}].then[{number}].event [engine:no replacement that reads the pending amount]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -202,19 +151,9 @@
     {
       "name": "Drannith Ruins",
       "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Feast of the Victorious Dead",
@@ -226,121 +165,51 @@
     {
       "name": "Filter Out",
       "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Gold-Forged Thopteryx",
       "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Harnessed Snubhorn",
       "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jirina, Dauntless General",
       "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jolrael, Voice of Zhalfir",
       "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Karn, Legacy Reforged",
       "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kiora, Sovereign of the Deep",
       "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kolaghan Warmonger",
@@ -366,19 +235,9 @@
     {
       "name": "Metropolis Reformer",
       "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nahiri's Resolve",
@@ -388,9 +247,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -400,53 +259,23 @@
     {
       "name": "Nahiri, Forged in Fury",
       "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Narset, Enlightened Exile",
       "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nashi, Moon's Legacy",
       "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nissa, Resurgent Animist",
@@ -456,9 +285,27 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -468,19 +315,9 @@
     {
       "name": "Niv-Mizzet, Supreme",
       "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ob Nixilis, Captive Kingpin",
@@ -490,9 +327,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "eventspec::filtered at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -507,9 +344,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -519,19 +356,9 @@
     {
       "name": "Pia Nalaar, Consul of Revival",
       "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Plargg and Nassari",
@@ -541,9 +368,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::difference at abilities[{number}].body.instructions[{number}].body.cards [engine:difference from a set that is no zone]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -553,36 +389,16 @@
     {
       "name": "Rebuild the City",
       "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Reckless Handling",
       "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rocco, Street Chef",
@@ -592,9 +408,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -604,70 +420,30 @@
     {
       "name": "Samut, Vizier of Naktamun",
       "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sarkhan, Soul Aflame",
       "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sigarda, Font of Blessings",
       "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spark Rupture",
       "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tazri, Stalwart Survivor",
@@ -677,9 +453,27 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "activationlimits at abilities[{number}].changes[{number}].grantability.limits [engine:activation condition of this form]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -689,19 +483,9 @@
     {
       "name": "The Kenriths' Royal Funeral",
       "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tolarian Contempt",
@@ -711,9 +495,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:this action on a filtered set]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -723,19 +507,9 @@
     {
       "name": "Training Grounds",
       "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tranquil Frillback",
@@ -745,9 +519,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -762,9 +545,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -779,9 +571,21 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -791,19 +595,9 @@
     {
       "name": "Urborg Scavengers",
       "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vesuvan Drifter",
@@ -813,9 +607,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation.object [engine:record of an earlier object]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -827,199 +621,75 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast operands",
+      "normalized_template": "eventspec::filtered at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 46,
-      "complete_unlock_count": 46,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 50595,
+      "score": 1095,
       "blocked_cards": [
-        {
-          "name": "Animist's Might",
-          "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405"
-        },
-        {
-          "name": "Arni Metalbrow",
-          "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214"
-        },
-        {
-          "name": "Ayara's Oathsworn",
-          "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993"
-        },
-        {
-          "name": "Blot Out",
-          "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7"
-        },
-        {
-          "name": "Calix, Guided by Fate",
-          "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249"
-        },
-        {
-          "name": "Campus Renovation",
-          "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04"
-        },
-        {
-          "name": "Coppercoat Vanguard",
-          "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277"
-        },
-        {
-          "name": "Cosmic Rebirth",
-          "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6"
-        },
-        {
-          "name": "Danitha, New Benalia's Light",
-          "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994"
-        },
-        {
-          "name": "Death-Rattle Oni",
-          "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c"
-        },
-        {
-          "name": "Deification",
-          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
-        },
-        {
-          "name": "Drannith Ruins",
-          "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8"
-        },
-        {
-          "name": "Filter Out",
-          "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085"
-        },
-        {
-          "name": "Gold-Forged Thopteryx",
-          "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a"
-        },
-        {
-          "name": "Harnessed Snubhorn",
-          "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653"
-        },
-        {
-          "name": "Jirina, Dauntless General",
-          "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522"
-        },
-        {
-          "name": "Jolrael, Voice of Zhalfir",
-          "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935"
-        },
-        {
-          "name": "Karn, Legacy Reforged",
-          "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4"
-        },
-        {
-          "name": "Kiora, Sovereign of the Deep",
-          "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5"
-        },
-        {
-          "name": "Metropolis Reformer",
-          "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648"
-        },
-        {
-          "name": "Nahiri's Resolve",
-          "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2"
-        },
-        {
-          "name": "Nahiri, Forged in Fury",
-          "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972"
-        },
-        {
-          "name": "Narset, Enlightened Exile",
-          "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184"
-        },
-        {
-          "name": "Nashi, Moon's Legacy",
-          "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6"
-        },
-        {
-          "name": "Nissa, Resurgent Animist",
-          "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
-        },
-        {
-          "name": "Niv-Mizzet, Supreme",
-          "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54"
-        },
         {
           "name": "Ob Nixilis, Captive Kingpin",
           "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582"
-        },
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ob Nixilis, Captive Kingpin",
+          "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
           "name": "Open the Way",
           "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
-        },
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Pia Nalaar, Consul of Revival",
-          "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57"
-        },
-        {
-          "name": "Plargg and Nassari",
-          "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964"
-        },
-        {
-          "name": "Rebuild the City",
-          "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461"
-        },
-        {
-          "name": "Reckless Handling",
-          "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f"
-        },
-        {
-          "name": "Rocco, Street Chef",
-          "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811"
-        },
-        {
-          "name": "Samut, Vizier of Naktamun",
-          "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66"
-        },
-        {
-          "name": "Sarkhan, Soul Aflame",
-          "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7"
-        },
-        {
-          "name": "Sigarda, Font of Blessings",
-          "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261"
-        },
-        {
-          "name": "Spark Rupture",
-          "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f"
-        },
-        {
-          "name": "Tazri, Stalwart Survivor",
-          "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
-        },
-        {
-          "name": "The Kenriths' Royal Funeral",
-          "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e"
-        },
-        {
-          "name": "Tolarian Contempt",
-          "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058"
-        },
-        {
-          "name": "Training Grounds",
-          "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39"
-        },
-        {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
-        },
-        {
-          "name": "Tyvar the Bellicose",
-          "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448"
-        },
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
-        },
-        {
-          "name": "Urborg Scavengers",
-          "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe"
-        },
+          "name": "Open the Way",
+          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation.object [engine:record of an earlier object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
           "name": "Vesuvan Drifter",
           "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd"
@@ -1027,306 +697,609 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Animist's Might",
-          "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405"
-        },
-        {
-          "name": "Arni Metalbrow",
-          "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214"
-        },
-        {
-          "name": "Ayara's Oathsworn",
-          "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993"
-        },
-        {
-          "name": "Blot Out",
-          "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7"
-        },
-        {
-          "name": "Calix, Guided by Fate",
-          "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249"
-        },
-        {
-          "name": "Campus Renovation",
-          "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04"
-        },
-        {
-          "name": "Coppercoat Vanguard",
-          "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277"
-        },
-        {
-          "name": "Cosmic Rebirth",
-          "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6"
-        },
-        {
-          "name": "Danitha, New Benalia's Light",
-          "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994"
-        },
-        {
-          "name": "Death-Rattle Oni",
-          "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c"
-        },
-        {
-          "name": "Deification",
-          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
-        },
-        {
-          "name": "Drannith Ruins",
-          "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8"
-        },
-        {
-          "name": "Filter Out",
-          "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085"
-        },
-        {
-          "name": "Gold-Forged Thopteryx",
-          "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a"
-        },
-        {
-          "name": "Harnessed Snubhorn",
-          "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653"
-        },
-        {
-          "name": "Jirina, Dauntless General",
-          "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522"
-        },
-        {
-          "name": "Jolrael, Voice of Zhalfir",
-          "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935"
-        },
-        {
-          "name": "Karn, Legacy Reforged",
-          "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4"
-        },
-        {
-          "name": "Kiora, Sovereign of the Deep",
-          "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5"
-        },
-        {
-          "name": "Metropolis Reformer",
-          "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648"
-        },
-        {
-          "name": "Nahiri's Resolve",
-          "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2"
-        },
-        {
-          "name": "Nahiri, Forged in Fury",
-          "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972"
-        },
-        {
-          "name": "Narset, Enlightened Exile",
-          "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184"
-        },
-        {
-          "name": "Nashi, Moon's Legacy",
-          "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6"
-        },
-        {
-          "name": "Nissa, Resurgent Animist",
-          "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
-        },
-        {
-          "name": "Niv-Mizzet, Supreme",
-          "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54"
-        },
-        {
-          "name": "Ob Nixilis, Captive Kingpin",
-          "oracle_id": "55b6434b-1542-40fd-b12a-697d40976582"
-        },
-        {
-          "name": "Open the Way",
-          "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
-        },
-        {
-          "name": "Pia Nalaar, Consul of Revival",
-          "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57"
-        },
-        {
-          "name": "Plargg and Nassari",
-          "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964"
-        },
-        {
-          "name": "Rebuild the City",
-          "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461"
-        },
-        {
-          "name": "Reckless Handling",
-          "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f"
-        },
-        {
-          "name": "Rocco, Street Chef",
-          "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811"
-        },
-        {
-          "name": "Samut, Vizier of Naktamun",
-          "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66"
-        },
-        {
-          "name": "Sarkhan, Soul Aflame",
-          "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7"
-        },
-        {
-          "name": "Sigarda, Font of Blessings",
-          "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261"
-        },
-        {
-          "name": "Spark Rupture",
-          "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f"
-        },
-        {
-          "name": "Tazri, Stalwart Survivor",
-          "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
-        },
-        {
-          "name": "The Kenriths' Royal Funeral",
-          "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e"
-        },
-        {
-          "name": "Tolarian Contempt",
-          "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058"
-        },
-        {
-          "name": "Training Grounds",
-          "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39"
-        },
-        {
-          "name": "Tranquil Frillback",
-          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
-        },
-        {
-          "name": "Tyvar the Bellicose",
-          "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448"
-        },
-        {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
-        },
-        {
-          "name": "Urborg Scavengers",
-          "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe"
-        },
-        {
           "name": "Vesuvan Drifter",
           "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd"
         }
       ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:this action on a filtered set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tolarian Contempt",
+          "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tolarian Contempt",
+          "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Nahiri's Resolve",
+          "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Nahiri's Resolve",
+          "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Rocco, Street Chef",
+          "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Rocco, Street Chef",
+          "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "activationlimits at abilities[{number}].changes[{number}].grantability.limits [engine:activation condition of this form]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tazri, Stalwart Survivor",
+          "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Undercity Upheaval",
+          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tyvar the Bellicose",
+          "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Undercity Upheaval",
+          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tyvar the Bellicose",
+          "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Arni Metalbrow",
+          "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tranquil Frillback",
+          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tazri, Stalwart Survivor",
+          "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Deification",
+          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tazri, Stalwart Survivor",
+          "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].body.cards [engine:difference from a set that is no zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Plargg and Nassari",
+          "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nissa, Resurgent Animist",
+          "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Arni Metalbrow",
+          "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Plargg and Nassari",
+          "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Deification",
+          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tranquil Frillback",
+          "oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nissa, Resurgent Animist",
+          "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Nissa, Resurgent Animist",
+          "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement that reads the pending amount]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Deification",
+          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::measured at abilities[{number}].then[{number}].event [engine:no replacement that reads the pending amount]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Deification",
+          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "ability_clauses": [
-        "unsupported oracle ast operands"
+        "activationlimits at abilities[{number}].changes[{number}].grantability.limits [engine:activation condition of this form]",
+        "eventspec::filtered at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
+        "eventspec::resolves at abilities[{number}].changes[{number}].grantability.event [engine:resolution event observer]",
+        "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
+        "expr::distributedshare at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}] [binding:counter division]",
+        "expr::eventamount at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
+        "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:no record of the event subject value in this frame]",
+        "expr::performed at abilities[{number}].body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
+        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:this test of a card outside the battlefield]",
+        "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:chosen value of this kind]",
+        "objectfilter::hasactivatedability at abilities[{number}].changes[{number}].grantability.limits.condition.filter [engine:composed test of the abilities of an object]",
+        "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation.object [engine:record of an earlier object]",
+        "objectset::difference at abilities[{number}].body.instructions[{number}].body.cards [engine:difference from a set that is no zone]",
+        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:this action on a filtered set]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:delayed trigger of the cards of an earlier move]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
+        "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
+        "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:reorder of cards that no register holds]",
+        "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:zone order after an earlier instruction of the program]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
+        "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement that reads the pending amount]",
+        "replacementevent::measured at abilities[{number}].then[{number}].event [engine:no replacement that reads the pending amount]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 46,
-      "complete_unlock_count": 46,
-      "score": 50601,
+      "blocked_count": 14,
+      "complete_unlock_count": 12,
+      "score": 13424,
       "blocked_cards": [
-        {
-          "name": "Animist's Might",
-          "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Arni Metalbrow",
           "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214",
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ayara's Oathsworn",
-          "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blot Out",
-          "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Calix, Guided by Fate",
-          "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Campus Renovation",
-          "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Coppercoat Vanguard",
-          "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cosmic Rebirth",
-          "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Danitha, New Benalia's Light",
-          "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Death-Rattle Oni",
-          "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Deification",
           "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Drannith Ruins",
-          "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Filter Out",
-          "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gold-Forged Thopteryx",
-          "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Harnessed Snubhorn",
-          "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jirina, Dauntless General",
-          "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jolrael, Voice of Zhalfir",
-          "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Karn, Legacy Reforged",
-          "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kiora, Sovereign of the Deep",
-          "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Metropolis Reformer",
-          "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Nahiri's Resolve",
@@ -1334,28 +1307,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Nahiri, Forged in Fury",
-          "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Narset, Enlightened Exile",
-          "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nashi, Moon's Legacy",
-          "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Nissa, Resurgent Animist",
           "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Niv-Mizzet, Supreme",
-          "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54",
           "remaining_blocker_count": 0
         },
         {
@@ -1369,23 +1322,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Pia Nalaar, Consul of Revival",
-          "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Plargg and Nassari",
           "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rebuild the City",
-          "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reckless Handling",
-          "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f",
           "remaining_blocker_count": 0
         },
         {
@@ -1394,43 +1332,13 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Samut, Vizier of Naktamun",
-          "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sarkhan, Soul Aflame",
-          "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sigarda, Font of Blessings",
-          "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spark Rupture",
-          "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tazri, Stalwart Survivor",
           "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d",
           "remaining_blocker_count": 0
         },
         {
-          "name": "The Kenriths' Royal Funeral",
-          "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tolarian Contempt",
           "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Training Grounds",
-          "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39",
           "remaining_blocker_count": 0
         },
         {
@@ -1446,12 +1354,7 @@
         {
           "name": "Undercity Upheaval",
           "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Urborg Scavengers",
-          "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Vesuvan Drifter",
@@ -1461,108 +1364,16 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Animist's Might",
-          "oracle_id": "4940783f-2534-41c1-b614-5dabb0dff405"
-        },
-        {
           "name": "Arni Metalbrow",
           "oracle_id": "d799e58a-0032-4df8-a77f-0d824ec15214"
-        },
-        {
-          "name": "Ayara's Oathsworn",
-          "oracle_id": "ff3936bb-3281-4260-84de-1f65dbfbe993"
-        },
-        {
-          "name": "Blot Out",
-          "oracle_id": "9609cd5c-b537-4cb2-9dde-4b12795531f7"
-        },
-        {
-          "name": "Calix, Guided by Fate",
-          "oracle_id": "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249"
-        },
-        {
-          "name": "Campus Renovation",
-          "oracle_id": "d34a3b58-a905-4e90-b35c-9f5c21149b04"
-        },
-        {
-          "name": "Coppercoat Vanguard",
-          "oracle_id": "9f6fc734-4935-42d9-93a0-1b5ad8d8d277"
-        },
-        {
-          "name": "Cosmic Rebirth",
-          "oracle_id": "add60aad-2532-4f59-bfb9-f0168c2adda6"
-        },
-        {
-          "name": "Danitha, New Benalia's Light",
-          "oracle_id": "971b30a8-4ab4-4e96-9d50-597da4d52994"
-        },
-        {
-          "name": "Death-Rattle Oni",
-          "oracle_id": "bea40c67-73ca-4b5e-b902-5de07f21585c"
-        },
-        {
-          "name": "Deification",
-          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3"
-        },
-        {
-          "name": "Drannith Ruins",
-          "oracle_id": "d1f10cca-8dfa-4ea5-b227-4446cd8514a8"
-        },
-        {
-          "name": "Filter Out",
-          "oracle_id": "8c95d823-6bbd-4484-8f38-b1bb20403085"
-        },
-        {
-          "name": "Gold-Forged Thopteryx",
-          "oracle_id": "c27e2d6f-498c-42d8-aa1a-ac6402bf3f9a"
-        },
-        {
-          "name": "Harnessed Snubhorn",
-          "oracle_id": "e1dd9dca-cb5f-46b4-b16d-a61ae651d653"
-        },
-        {
-          "name": "Jirina, Dauntless General",
-          "oracle_id": "fda76032-7e6f-416f-8874-2a0642837522"
-        },
-        {
-          "name": "Jolrael, Voice of Zhalfir",
-          "oracle_id": "65e4fbd1-4935-495e-9897-bad5a0cfd935"
-        },
-        {
-          "name": "Karn, Legacy Reforged",
-          "oracle_id": "bc8802db-8c94-4eb4-817f-5f4f5408b7a4"
-        },
-        {
-          "name": "Kiora, Sovereign of the Deep",
-          "oracle_id": "95df54e2-0196-4e54-8144-de5982ce07f5"
-        },
-        {
-          "name": "Metropolis Reformer",
-          "oracle_id": "baec04a1-3bc9-4618-afab-e42013e36648"
         },
         {
           "name": "Nahiri's Resolve",
           "oracle_id": "12bd2051-297b-4bab-ac64-6eb26a42e3e2"
         },
         {
-          "name": "Nahiri, Forged in Fury",
-          "oracle_id": "87966759-206a-4a2d-bf78-86f727c29972"
-        },
-        {
-          "name": "Narset, Enlightened Exile",
-          "oracle_id": "d92725de-ead0-4a6c-83db-55ec3acc7184"
-        },
-        {
-          "name": "Nashi, Moon's Legacy",
-          "oracle_id": "ffa6c14e-3d8e-47a2-b102-d37538d60ef6"
-        },
-        {
           "name": "Nissa, Resurgent Animist",
           "oracle_id": "c1fc5923-c3cd-448a-98d1-c154661c2812"
-        },
-        {
-          "name": "Niv-Mizzet, Supreme",
-          "oracle_id": "4c3a865a-88b1-43e0-b326-17c45670da54"
         },
         {
           "name": "Ob Nixilis, Captive Kingpin",
@@ -1573,56 +1384,20 @@
           "oracle_id": "e07297c7-83bc-4162-bbb1-362bc737efe0"
         },
         {
-          "name": "Pia Nalaar, Consul of Revival",
-          "oracle_id": "65d4ebdb-8757-4e5e-9411-d78597e20d57"
-        },
-        {
           "name": "Plargg and Nassari",
           "oracle_id": "9e769a65-7aa5-484d-9493-badb485b5964"
-        },
-        {
-          "name": "Rebuild the City",
-          "oracle_id": "2aac0ddc-1005-4049-a337-fe86e092b461"
-        },
-        {
-          "name": "Reckless Handling",
-          "oracle_id": "f1ea7dc5-01cb-4780-947c-08ea9324c52f"
         },
         {
           "name": "Rocco, Street Chef",
           "oracle_id": "071f5b4b-6a1e-4dc3-9c08-b79713191811"
         },
         {
-          "name": "Samut, Vizier of Naktamun",
-          "oracle_id": "178b3fdf-dbee-4245-a811-b21ff8a24f66"
-        },
-        {
-          "name": "Sarkhan, Soul Aflame",
-          "oracle_id": "bbcae463-ba05-4cfe-9c25-13f2e64698c7"
-        },
-        {
-          "name": "Sigarda, Font of Blessings",
-          "oracle_id": "5fe07a76-f261-4f16-8a15-571bed707261"
-        },
-        {
-          "name": "Spark Rupture",
-          "oracle_id": "82e5642a-0803-432c-85d3-091fca75c82f"
-        },
-        {
           "name": "Tazri, Stalwart Survivor",
           "oracle_id": "13a3e61d-c9ff-447d-9016-09a183b7af1d"
         },
         {
-          "name": "The Kenriths' Royal Funeral",
-          "oracle_id": "b4b0a4b7-b36f-4c96-b07b-a86c1efd333e"
-        },
-        {
           "name": "Tolarian Contempt",
           "oracle_id": "831623c9-8279-439e-a42b-ac47cacdb058"
-        },
-        {
-          "name": "Training Grounds",
-          "oracle_id": "8de3eabe-9a8f-4865-beef-a4888c081d39"
         },
         {
           "name": "Tranquil Frillback",
@@ -1633,18 +1408,60 @@
           "oracle_id": "a21d321b-2172-4577-a05b-399a019e3448"
         },
         {
-          "name": "Undercity Upheaval",
-          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3"
-        },
-        {
-          "name": "Urborg Scavengers",
-          "oracle_id": "d27f3338-4900-49eb-9d8b-994afd524abe"
-        },
-        {
           "name": "Vesuvan Drifter",
           "oracle_id": "727ef984-1643-4a09-8283-a665508e85dd"
         }
       ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Deification",
+          "oracle_id": "8c8f93d7-d89a-401b-8764-76be71ad16e3",
+          "remaining_blocker_count": 3
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [binding:distribution total]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Undercity Upheaval",
+          "oracle_id": "c19f4a43-85bb-4070-a237-171597c94ec3",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

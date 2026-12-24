@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PTK.taunting-challenge";
+case = "With Taunting Challenge the blockers may both block its target instead of the other attacker that lures them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Taunting Challenge"];
+covers = ["509.1c", "509.1a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 1};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "50c52320-9f84-4655-a91a-e09b71f9025c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A attack [$crab, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $crab, $b2 -> $crab];
+  A assign combat_damage from $crab = [$b1: 1, $b2: 0];
+}

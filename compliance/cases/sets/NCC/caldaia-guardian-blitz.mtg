@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NCC.caldaia-guardian-blitz";
+case = "A blitzed Guardian attacks at once, is sacrificed at the end step, draws a card and leaves two Citizens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Caldaia Guardian"];
+covers = ["702.152a", "603.7a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fd55d686-510e-4b6c-b8eb-458ee7c19fff" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

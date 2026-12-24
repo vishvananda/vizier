@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.damage_replacement.source_filter";
+case = "Torbran adds damage to a red attacker and not to a green attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-source-filter", "combat", "negative"];
+covers = ["510.2", "609.7b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8c3495bf-02e7-4ad9-949d-92eb3d2b662a" as $torbran { owner = A; controller = A; zone = battlefield; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$red, $green] at B hold;
+  B block [];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

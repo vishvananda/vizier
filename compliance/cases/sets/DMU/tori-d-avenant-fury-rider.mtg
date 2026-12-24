@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DMU.tori-d-avenant-fury-rider";
+case = "Tori attacks and pumps the other attackers, gives the red one trample and untaps the white one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Tori D'Avenant, Fury Rider"];
+covers = ["508.1m", "613.4c", "702.19b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6d51ebd1-ceb9-42c0-8c1e-34dbbbc7bf8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "22134489-efce-4903-9f14-37a2248e8546" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $rest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ddc1256-a166-464f-8136-bd111cba6327" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$card, $red, $white, $green] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $red, $b3 -> $green];
+  A assign combat_damage from $card = [$b1: 1, B: 2];
+  A assign combat_damage from $red = [$b2: 1, B: 2];
+}

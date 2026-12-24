@@ -5,8 +5,18 @@
   "collector_numbers": [
     "764"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_death_creates_defined_token",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MSC.living-lightning-charged-up",
+    "set.MSC.living-lightning-charged-up-foe",
+    "set.MSC.living-lightning-charged-up-ground",
+    "set.MSC.living-lightning-charged-up-pump",
+    "set.MSC.living-lightning-charged-up-self",
+    "set.MSC.living-lightning-charged-up-unblocked"
+  ]
 }

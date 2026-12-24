@@ -86,8 +86,8 @@ fn program(times: &NumberExpr, kind: crate::AbilityKind, draw: Option<i64>) -> O
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{compile_json_line, default_ruleset};
+    use vizier_rules::{ActionKind, Capability, Operation, ProposalKind, ValueType};
 
     pub(crate) fn proliferate_then_draw_lowers_draw_after_the_choice() {
         let ruleset = default_ruleset().expect("ruleset");
@@ -101,13 +101,7 @@ pub(crate) mod tests {
                 "oracle_text": "Proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)\nDraw a card.",
             }).to_string();
             let card = compile_json_line(&source, &ruleset).expect("proliferate then draw");
-            assert_eq!(card.abilities.len(), 1);
             let ability = &card.abilities[0];
-            assert_eq!(
-                crate::compiler::spell_cantrip::lower_program(&ability.spec),
-                Some(ability.program.clone()),
-                "the cantrip owner composes the complete program"
-            );
             assert!(
                 matches!(
                     ability.program.operations.as_slice(),
@@ -205,23 +199,40 @@ pub(crate) mod tests {
                         .contains(&Capability::CoreAction(ActionKind::Proliferate))
                 })
                 .unwrap_or_else(|| panic!("{name}: missing proliferate action"));
-            let times = if index == 0 {
-                NumberExpr::Variable(NumberVariable::ChosenX)
-            } else {
-                NumberExpr::Constant(1)
-            };
+            let steps = crate::compiler_drk_capability_tests::steps(ability);
             assert_eq!(
-                ability.spec.effects.last(),
-                Some(&EffectSpec::Proliferate { times })
+                steps.last(),
+                Some(&crate::compiler_drk_capability_tests::Step::Action(
+                    ActionKind::Proliferate
+                )),
+                "{name}"
             );
-            if index == 1 {
-                assert!(matches!(
-                    ability.spec.effects.first(),
-                    Some(EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                        count: NumberExpr::Constant(3),
-                        recipient: EffectRecipient::AbilityController,
-                    }))
-                ));
+            assert_eq!(
+                steps.first() == Some(&crate::compiler_drk_capability_tests::Step::Int(3)),
+                index == 1,
+                "{name}"
+            );
+            if index == 0 {
+                let action_inputs = ability
+                    .program
+                    .operations
+                    .iter()
+                    .find_map(|operation| {
+                        if let Operation::ApplyAction {
+                            kind: ActionKind::Proliferate,
+                            inputs,
+                            ..
+                        } = operation
+                        {
+                            Some(inputs)
+                        } else {
+                            None
+                        }
+                    })
+                    .expect("proliferate action");
+                assert_eq!(action_inputs.len(), 2);
+                assert_eq!(action_inputs[1].value_type, ValueType::Int);
+                assert!(ability.program.parameters.contains(&action_inputs[1]));
             }
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
                 .expect("linked ruleset");

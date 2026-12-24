@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONE.evolving-adaptive-power";
+case = "A creature with only the greater power gives the Adaptive an oil counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Evolving Adaptive"];
+covers = ["603.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "e350c2d5-0ca2-4b9c-b01f-a3c31cbf8d10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lion { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lion;
+}

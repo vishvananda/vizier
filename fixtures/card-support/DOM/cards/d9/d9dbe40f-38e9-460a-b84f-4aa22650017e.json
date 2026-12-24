@@ -5,8 +5,13 @@
   "collector_numbers": [
     "116"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.CMM.champion-of-the-flame"
+  ]
 }

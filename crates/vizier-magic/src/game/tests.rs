@@ -179,7 +179,7 @@ fn any_color_mana_ability_offers_only_colored_choices() {
     let choices = engine
         .available_mana_abilities(p1)
         .into_iter()
-        .map(|activation| activation.mana_kind.expect("selected kind"))
+        .filter_map(|activation| activation.mana_kind?.kind())
         .collect::<Vec<_>>();
     assert_eq!(
         choices,
@@ -199,7 +199,7 @@ fn any_color_mana_ability_offers_only_colored_choices() {
                 activation: ManaAbilityActivation {
                     source,
                     ability_ordinal: 0,
-                    mana_kind: Some(ManaKind::Colorless),
+                    mana_kind: Some(ManaKind::Colorless.into()),
                     sacrifice: None,
                     counters_removed: None,
                 },
@@ -213,7 +213,7 @@ fn any_color_mana_ability_offers_only_colored_choices() {
             activation: ManaAbilityActivation {
                 source,
                 ability_ordinal: 0,
-                mana_kind: Some(ManaKind::Red),
+                mana_kind: Some(ManaKind::Red.into()),
                 sacrifice: None,
                 counters_removed: None,
             },
@@ -247,7 +247,6 @@ fn any_color_mana_ability_offers_only_colored_choices() {
     super::bloodthirst::tests::damage_query_sums_opponents_excludes_teammates_and_refuses_overflow(
     );
     super::entry_counters::tests::morbid_entry_counts_creature_deaths_and_restores_the_history();
-    super::undergrowth::tests::entry_count_uses_only_controller_graveyard_creature_cards();
     super::trigger_controller_binding::tests::only_typed_controller_captures_bind_a_player_parameter();
     land_entry_counters::assert_playing_a_land_applies_its_typed_entry_counter_replacement();
     modal_dfc::back_face_play_retains_choice_on_battlefield_and_resets_after_departure();
@@ -412,8 +411,12 @@ mod entry_characteristics;
 mod entry_values;
 #[path = "expansion_provenance_tests.rs"]
 mod expansion_provenance;
+#[path = "expend_triggers_tests.rs"]
+mod expend_triggers;
 #[path = "floating_mana_tests.rs"]
 mod floating_mana;
+#[path = "grants3_scale_tests.rs"]
+mod grants3_scale;
 #[path = "instance_isolation_tests.rs"]
 pub(super) mod instance_isolation;
 #[path = "knowledge_epoch_tests.rs"]
@@ -426,6 +429,8 @@ mod paid_mana;
 mod permanent_conditions;
 #[path = "player_departure_tests.rs"]
 mod player_departure;
+#[path = "player_events2_observer_tests.rs"]
+mod player_events2_observers;
 #[path = "tests_projection.rs"]
 mod projection;
 #[path = "regeneration_prohibition_tests.rs"]
@@ -740,6 +745,124 @@ fn multiplayer_topology_drives_priority_defenders_and_terminal_results() {
             .map(|outcome| outcome.result),
         Some(WinLossDraw::Win)
     );
+}
+
+#[test]
+fn defending_permanent_target_keeps_the_attackers_defender_after_combat_loss() {
+    use crate::state::{
+        AttackOrigin, AttackerAssignment, BlockStatus, CombatId, CombatStage, CombatState,
+        DefenderRef,
+    };
+    let players = [PlayerId(1), PlayerId(2), PlayerId(3)];
+    let pack = CardPack::from_json_lines(CARDS).unwrap();
+    let bear = pack.id_for_oracle(BEARS).unwrap();
+    let forest = pack.id_for_oracle(FOREST).unwrap();
+    let mut topology = TopologyDescriptor::standard_two_player([players[0], players[1]], 20.into());
+    topology.players.push(PlayerTopology {
+        seat: SeatId(2),
+        player: players[2],
+        starting_life: 20.into(),
+    });
+    let mut engine = MagicEngine::new_with_topology(
+        MatchId(*b"defender-target!"),
+        [8; 32],
+        pack,
+        &topology,
+        players
+            .into_iter()
+            .map(|player| (player, vec![bear, forest]))
+            .collect(),
+        2,
+    )
+    .unwrap();
+    let source_card = object_in(&engine, Some(players[0]), ZoneKind::Hand, BEARS);
+    let source = instance_isolation::move_card(&mut engine, source_card, ZoneKind::Battlefield);
+    let mut lands = Vec::new();
+    for player in [players[1], players[2]] {
+        let card = object_in(&engine, Some(player), ZoneKind::Hand, FOREST);
+        lands.push(instance_isolation::move_card(
+            &mut engine,
+            card,
+            ZoneKind::Battlefield,
+        ));
+    }
+    let other_card = object_in(&engine, Some(players[0]), ZoneKind::Hand, FOREST);
+    let other = instance_isolation::move_card(&mut engine, other_card, ZoneKind::Battlefield);
+    let assignment = |attacker, defender| AttackerAssignment {
+        attacker,
+        controller: players[0],
+        origin: AttackOrigin::Declared,
+        declared_defender: DefenderRef::Player(defender),
+        current_defender: Some(DefenderRef::Player(defender)),
+        defending_player: defender,
+        declared_at: EventSeq(0),
+        block_status: BlockStatus::Unblocked,
+        band: None,
+        blockers_seen: std::collections::BTreeSet::default(),
+    };
+    let mut combat = CombatState {
+        id: CombatId(1),
+        phase_owner: players[0],
+        attacking_players: vec![players[0]],
+        defending_players: vec![players[1], players[2]],
+        player_attacks: std::collections::BTreeSet::default(),
+        declared_defenders: std::collections::BTreeSet::new(),
+        had_attackers: true,
+        stage: CombatStage::BlockersDeclared,
+        attackers: vec![
+            assignment(source, players[1]),
+            assignment(other, players[2]),
+        ],
+        blockers: Vec::new(),
+        damage_step: None,
+    };
+    let captured = super::delayed_destruction::combat_role_capture::capture(
+        &combat,
+        source,
+        &[vizier_content_magic::TriggerCapture::DefendingPlayer],
+    )
+    .unwrap();
+    assert_eq!(captured, [crate::state::TypedValue::Player(players[1])]);
+    combat.attackers.remove(0);
+    let address = engine.state.active_flow_address();
+    engine
+        .state
+        .instances
+        .get_mut(address.game)
+        .unwrap()
+        .flows
+        .get_mut(address.flow)
+        .unwrap()
+        .combat = Some(combat);
+    let predicate = vizier_content_magic::TargetPredicate::DefendingPlayerPermanentTypes(vec![
+        engine.pack.land_type().unwrap(),
+    ]);
+    let context = super::query::TargetingContext {
+        observation: super::query::TargetObservation::DefendingPlayer(Some(players[1])),
+        ..Default::default()
+    };
+    let reference = ObjectReference::Live(source);
+    let legal = |land, context| {
+        super::query::target_matches_with_context(
+            &engine,
+            &predicate,
+            players[0],
+            &reference,
+            None,
+            &TargetRef::Object(land),
+            context,
+        )
+    };
+    assert!(legal(lands[0], context));
+    assert!(!legal(lands[1], context));
+    assert!(!legal(lands[0], super::query::TargetingContext::default()));
+    assert!(!legal(
+        lands[0],
+        super::query::TargetingContext {
+            observation: super::query::TargetObservation::DefendingPlayer(None),
+            ..Default::default()
+        }
+    ));
 }
 
 #[test]

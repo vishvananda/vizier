@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DKA.tower-geist";
+case = "Tower Geist puts one of two cards into the hand and the other into the graveyard and flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Tower Geist"];
+covers = ["603.6a", "608.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "10e19453-84fb-4845-8db0-c9da52847e09" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $second;
+  A cast $fault choosing { variable x = 1; };
+}

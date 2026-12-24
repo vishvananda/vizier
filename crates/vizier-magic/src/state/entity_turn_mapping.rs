@@ -66,6 +66,8 @@ impl<U, T, R> TurnMachineState<U, T, R> {
             upcoming_turns,
             skipped,
             extra_phases,
+            resume_phase,
+            pending_skips,
         } = self;
         let current = mapper.turn(turn)?;
         let started = mapper.timestamp(started_at)?;
@@ -139,6 +141,8 @@ impl<U, T, R> TurnMachineState<U, T, R> {
                     })
                 })
                 .collect::<Result<_, M::Error>>()?,
+            resume_phase: *resume_phase,
+            pending_skips: pending_skips.clone(),
         })
     }
 }

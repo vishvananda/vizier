@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CNS.gnarlid-pack";
+case = "Gnarlid Pack kicked twice enters with two +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Gnarlid Pack"];
+covers = ["702.33c", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "be6e835c-822e-45ff-a992-249d4d9781dc" as $gnarlid { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gnarlid choosing { choice 0 = 2; };
+}

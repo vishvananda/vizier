@@ -8,7 +8,7 @@ tags = ["foundation:3", "combat", "battle-cry", "trigger", "until-end-of-turn"];
 covers = ["508.1", "603.2", "611.2a", "702.91a", "702.91b"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Loxodon Partisan" as $source { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $departed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $remaining { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BRO.fallaji-vanguard";
+case = "Another creature entering under its controller gives a target plus two power, an opponent's creature does not, and the Vanguard strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Fallaji Vanguard"];
+covers = ["603.6a", "611.2a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e60b23ba-2258-4da1-b873-452ee215846b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $art;
+  A cast $mem;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $reinf;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

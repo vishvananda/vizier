@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LEG.hyperion-blacksmith-theirs";
+case = "An artifact of the opponent is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Hyperion Blacksmith"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bafad165-c2aa-45d1-8f99-05e752450dfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bafad165-c2aa-45d1-8f99-05e752450dfd" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb4414a6-27d0-4922-938b-391283535f24" as $forge { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "855a4837-7fc8-4b97-afbd-daa88e322c89" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "cdc0a1a5-d9e4-4923-b472-2fa78212167f" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $forge hold;
+}

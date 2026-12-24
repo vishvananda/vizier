@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.mace-of-the-valiant";
+case = "Mace of the Valiant gets a counter for each creature of its controller that enters and gives plus one plus one per counter and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Mace of the Valiant"];
+covers = ["702.6a", "613.4c", "603.6a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "881c3dd4-49df-48c3-b514-509990332e25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A cast $m;
+  A cast $t;
+  A pass priority;
+  B cast $r;
+  A attack [$bear] at B;
+}

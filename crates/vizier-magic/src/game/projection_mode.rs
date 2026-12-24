@@ -104,13 +104,37 @@ impl MagicEngine {
                 maximum,
                 modes,
                 ..
+            } if crate::game::offered_cost::is_election(modes) => (
+                *minimum,
+                *maximum,
+                modes.clone(),
+                modes
+                    .iter()
+                    .map(|mode| {
+                        (
+                            mode.0,
+                            crate::game::offered_cost::label(self, in_flight, *mode),
+                        )
+                    })
+                    .collect(),
+                "Choose casting cost",
+                self.mode_decision_cancelable(in_flight.subject),
+            ),
+            InFlightStage::Modes {
+                minimum,
+                maximum,
+                modes,
+                ..
             } if crate::game::surge::mode_contract(self, in_flight).is_some() => (
                 *minimum,
                 *maximum,
                 modes.clone(),
                 std::collections::BTreeMap::from([
                     (1, "Pay mana cost".to_owned()),
-                    (2, "Pay surge cost".to_owned()),
+                    (
+                        2,
+                        crate::game::surge::label(self, in_flight.subject.object()).to_owned(),
+                    ),
                 ]),
                 "Choose casting cost",
                 self.mode_decision_cancelable(in_flight.subject),
@@ -241,64 +265,25 @@ impl MagicEngine {
                 "Choose modes",
                 self.mode_decision_cancelable(in_flight.subject),
             ),
-            InFlightStage::EntryValues(_) => match entry_values::current_kind(self, in_flight)? {
-                vizier_content_magic::EntryValueKind::CreatureType => (
+            InFlightStage::EntryValues(_)
+                if entry_values::current_payment(self, in_flight).is_some() =>
+            {
+                let (payment, options) = entry_values::current_payment(self, in_flight)?;
+                (
                     1,
                     1,
-                    self.pack
-                        .creature_types
-                        .iter()
-                        .map(|id| crate::state::ModeId(id.index() + 1))
-                        .collect(),
-                    self.pack
-                        .creature_types
-                        .iter()
-                        .filter_map(|id| {
-                            self.pack
-                                .catalog()
-                                .registries
-                                .subtypes
-                                .get(*id)
-                                .map(|entry| (id.index() + 1, entry.external_id.clone()))
-                        })
-                        .collect(),
-                    "Choose a creature type",
+                    crate::game::entry_payment::modes(options),
+                    crate::game::entry_payment::labels(
+                        self,
+                        in_flight.decision_player,
+                        in_flight.subject.object(),
+                        payment,
+                    ),
+                    "Pay as this permanent enters?",
                     false,
-                ),
-                vizier_content_magic::EntryValueKind::CardType => {
-                    let options = entry_values::card_type::options(self);
-                    (
-                        1,
-                        1,
-                        options.iter().map(|(mode, _)| *mode).collect(),
-                        options
-                            .into_iter()
-                            .map(|(mode, label)| (mode.0, label))
-                            .collect(),
-                        "Choose a card type",
-                        false,
-                    )
-                }
-                kind @ (vizier_content_magic::EntryValueKind::Color
-                | vizier_content_magic::EntryValueKind::ColorExceptWhite
-                | vizier_content_magic::EntryValueKind::ColorExceptBlue
-                | vizier_content_magic::EntryValueKind::ColorExceptBlack
-                | vizier_content_magic::EntryValueKind::ColorExceptRed
-                | vizier_content_magic::EntryValueKind::ColorExceptGreen) => (
-                    1,
-                    1,
-                    entry_values::color_modes_for(kind),
-                    (1..=5)
-                        .zip(["White", "Blue", "Black", "Red", "Green"])
-                        .filter(|(id, _)| kind.excluded_color_index() != Some((id - 1) as usize))
-                        .map(|(id, name)| (id, name.to_owned()))
-                        .collect(),
-                    "Choose a color",
-                    false,
-                ),
-                vizier_content_magic::EntryValueKind::BasicLandType
-                | vizier_content_magic::EntryValueKind::Opponent => return None,
-            },
+                )
+            }
+            InFlightStage::EntryValues(_) => entry_value_prompt(self, in_flight)?,
             InFlightStage::Payment(_)
             | InFlightStage::CoinFlipDecision { .. }
             | InFlightStage::ComponentChoice { .. }
@@ -333,6 +318,109 @@ impl MagicEngine {
             labels,
         })
     }
+}
+
+/// The bounds, the choices, the labels, the question and whether the decision
+/// can be canceled.
+type Prompt = (
+    u32,
+    u32,
+    Vec<crate::state::ModeId>,
+    std::collections::BTreeMap<u32, String>,
+    &'static str,
+    bool,
+);
+
+/// The question about a value that a permanent chooses as it enters.
+fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<Prompt> {
+    Some(match entry_values::current_kind(engine, in_flight)? {
+        vizier_content_magic::EntryValueKind::CreatureType => (
+            1,
+            1,
+            engine
+                .pack
+                .creature_types
+                .iter()
+                .map(|id| crate::state::ModeId(id.index() + 1))
+                .collect(),
+            engine
+                .pack
+                .creature_types
+                .iter()
+                .filter_map(|id| {
+                    engine
+                        .pack
+                        .catalog()
+                        .registries
+                        .subtypes
+                        .get(*id)
+                        .map(|entry| (id.index() + 1, entry.external_id.clone()))
+                })
+                .collect(),
+            "Choose a creature type",
+            false,
+        ),
+        vizier_content_magic::EntryValueKind::Listed(list) => {
+            let options = entry_values::listed_type::options(engine, list);
+            (
+                1,
+                1,
+                options.iter().map(|(mode, _)| *mode).collect(),
+                options
+                    .into_iter()
+                    .map(|(mode, label)| (mode.0, label))
+                    .collect(),
+                "Choose a type",
+                false,
+            )
+        }
+        vizier_content_magic::EntryValueKind::CardType => {
+            let options = entry_values::card_type::options(engine);
+            (
+                1,
+                1,
+                options.iter().map(|(mode, _)| *mode).collect(),
+                options
+                    .into_iter()
+                    .map(|(mode, label)| (mode.0, label))
+                    .collect(),
+                "Choose a card type",
+                false,
+            )
+        }
+        kind @ (vizier_content_magic::EntryValueKind::Color
+        | vizier_content_magic::EntryValueKind::ColorExceptWhite
+        | vizier_content_magic::EntryValueKind::ColorExceptBlue
+        | vizier_content_magic::EntryValueKind::ColorExceptBlack
+        | vizier_content_magic::EntryValueKind::ColorExceptRed
+        | vizier_content_magic::EntryValueKind::ColorExceptGreen) => (
+            1,
+            1,
+            entry_values::color_modes_for(kind),
+            (1..=5)
+                .zip(["White", "Blue", "Black", "Red", "Green"])
+                .filter(|(id, _)| kind.excluded_color_index() != Some((id - 1) as usize))
+                .map(|(id, name)| (id, name.to_owned()))
+                .collect(),
+            "Choose a color",
+            false,
+        ),
+        vizier_content_magic::EntryValueKind::AnchorWords { first, second } => (
+            1,
+            1,
+            vec![crate::state::ModeId(1), crate::state::ModeId(2)],
+            [(1, first), (2, second)]
+                .into_iter()
+                .map(|(id, word)| (id, word.printed().to_owned()))
+                .collect(),
+            "Choose an anchor word",
+            false,
+        ),
+        vizier_content_magic::EntryValueKind::BasicLandType
+        | vizier_content_magic::EntryValueKind::Player
+        | vizier_content_magic::EntryValueKind::Opponent
+        | vizier_content_magic::EntryValueKind::CardName(_) => return None,
+    })
 }
 
 // Each label names the intrinsic color election exposed to the player.

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.ignite-the-future-paid";
+case = "The creature exiled by Ignite the Future from hand can be cast by paying for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Ignite the Future"];
+covers = ["601.2f", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 4 };
+  card oracle "915aa871-4c5e-4799-9a07-d7b855df4e7a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $paid; }
+}
+
+actions {
+  A cast $card;
+  A cast $paid;
+}

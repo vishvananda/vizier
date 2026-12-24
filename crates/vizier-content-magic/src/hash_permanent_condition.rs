@@ -40,11 +40,25 @@ pub(super) fn hash(hash: &mut CanonicalHasher, condition: Option<&PermanentSetCo
         }
         PermanentSetQuantifier::SourceControllerControlsOwnCommander => hash.tag(16),
         PermanentSetQuantifier::SourceControllerHandEmpty => hash.tag(14),
+        PermanentSetQuantifier::SourceEquipped => hash.tag(25),
+        PermanentSetQuantifier::SourceControllerHandSizeAtLeast(minimum) => {
+            hash.tag(24);
+            hash.u32(minimum);
+        }
         PermanentSetQuantifier::SourceControllerLifeAtMost(threshold) => {
             hash.tag(19);
             hash.i64(threshold);
         }
         PermanentSetQuantifier::SourceControllerGainedLifeThisTurn => hash.tag(17),
+        PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(qualifier, minimum) => {
+            hash.tag(27);
+            hash.tag(qualifier.map_or(0, crate::SpellCastQualifier::tag));
+            hash.u32(minimum);
+        }
+        PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(minimum) => {
+            hash.tag(26);
+            hash.u32(minimum);
+        }
         PermanentSetQuantifier::SourceControllerCelebration => hash.tag(18),
         PermanentSetQuantifier::SourceControllerMaxSpeed => hash.tag(11),
         PermanentSetQuantifier::SourceControllerHasCitysBlessing => hash.tag(12),
@@ -104,6 +118,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, condition: Option<&PermanentSetCo
             hash.u32(card_type.index());
         }
         PermanentSetQuantifier::AttachedObjectHasOtherAura => hash.tag(23),
+        PermanentSetQuantifier::Program(program) => {
+            hash.tag(28);
+            hash.u32(program.index());
+        }
         quantifier => match (predicate.color, quantifier) {
             (None, PermanentSetQuantifier::AnyPermanent) => hash.tag(0),
             (Some(PermanentSetColor::Constant(color)), PermanentSetQuantifier::AnyPermanent) => {

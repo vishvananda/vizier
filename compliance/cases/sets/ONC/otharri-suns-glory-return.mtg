@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONC.otharri-suns-glory-return";
+case = "Tapping an untapped Rebel and paying returns Otharri from the graveyard tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Otharri, Suns' Glory"];
+covers = ["602.2b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b081352b-d17b-4031-bbcc-c5c02cbfa6b6" as $card { owner = A; zone = graveyard; }
+  card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $rebel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $rebel; };
+}

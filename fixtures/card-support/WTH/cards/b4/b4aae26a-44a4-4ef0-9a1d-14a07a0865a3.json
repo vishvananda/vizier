@@ -5,8 +5,15 @@
   "collector_numbers": [
     "148"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached-keyword-removal-earlier-grant",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.WTH.chimeric-sphere",
+    "set.WTH.chimeric-sphere-flying",
+    "set.WTH.chimeric-sphere-ground"
+  ]
 }

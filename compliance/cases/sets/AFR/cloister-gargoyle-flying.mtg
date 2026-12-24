@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.AFR.cloister-gargoyle-flying";
+case = "After a completed dungeon a creature without flying cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Cloister Gargoyle"];
+covers = ["702.9b", "309.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  mana B = {};
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $c1 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $c2 { owner = A; zone = hand; }
+  card oracle "e1e84b14-c521-4eb7-92ed-bde1131e8662" as $c3 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sland { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $c1 choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A cast $c2 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [$junk];
+  A choose for $created_ability_1 choice 0 = [$art];
+  A choose for $created_ability_1 choice 0 = [$food];
+  A choose for $created_ability_1 choice 0 = [$sland];
+  A cast $c3 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = 0;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+}

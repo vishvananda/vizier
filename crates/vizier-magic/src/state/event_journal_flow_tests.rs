@@ -41,6 +41,7 @@ fn changes(state: &MagicState) -> Vec<MagicEventKind> {
                 phase_owner: PlayerId(1),
                 attacking_players: vec![PlayerId(1)],
                 defending_players: vec![PlayerId(2)],
+                declared_defenders: std::collections::BTreeSet::new(),
                 player_attacks: BTreeSet::new(),
                 had_attackers: false,
                 stage: CombatStage::Beginning,

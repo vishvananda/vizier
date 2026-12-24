@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.samurai-s-katana";
+case = "Samurai's Katana creates a Hero with +2/+2, haste, trample and the Samurai type that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Samurai's Katana"];
+covers = ["702.182a", "702.10b", "702.19b", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9b8b5812-73bd-453e-bdff-aad1fafa9226" as $katana { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $katana;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$blocker: 2, B: 1];
+}

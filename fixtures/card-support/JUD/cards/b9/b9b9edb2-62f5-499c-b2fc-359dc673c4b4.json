@@ -5,8 +5,15 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.JUD.commander-eesha",
+    "set.JUD.commander-eesha-blocked",
+    "set.JUD.commander-eesha-unblocked"
+  ]
 }

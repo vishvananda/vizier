@@ -6,7 +6,14 @@
     "121"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.next_spell.granted_affinity"
+  ],
+  "set_cases": [
+    "set.EOC.thought-monitor",
+    "set.EOC.thought-monitor-blocked",
+    "set.EOC.thought-monitor-unblocked"
+  ]
 }

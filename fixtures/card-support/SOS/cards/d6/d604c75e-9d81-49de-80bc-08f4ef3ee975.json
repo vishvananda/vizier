@@ -5,8 +5,16 @@
   "collector_numbers": [
     "251"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.SOS.potioner-s-trove",
+    "set.SOS.potioner-s-trove-creature",
+    "set.SOS.potioner-s-trove-creature-ok",
+    "set.SOS.potioner-s-trove-sorcery"
+  ]
 }

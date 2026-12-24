@@ -11,6 +11,8 @@ type Plan = Result<Arc<[StaticOperation]>, StaticProgramError>;
 struct Storage {
     rows: crate::CatalogTable<Program>,
     plans: OnceLock<crate::CatalogTable<OnceLock<Plan>>>,
+    /// Whether a row replaces a move into a graveyard.
+    graveyard_exile: OnceLock<bool>,
 }
 
 /// Shared program definitions. Appending preserves prepared prefix rows;
@@ -47,6 +49,7 @@ impl From<crate::CatalogTable<Program>> for ProgramTable {
             storage: Arc::new(Storage {
                 rows,
                 plans: OnceLock::new(),
+                graveyard_exile: OnceLock::new(),
             }),
             prefix: None,
         }
@@ -63,6 +66,7 @@ impl DerefMut for ProgramTable {
         self.prefix = None;
         let storage = Arc::make_mut(&mut self.storage);
         storage.plans.take();
+        storage.graveyard_exile.take();
         &mut storage.rows
     }
 }
@@ -113,6 +117,7 @@ impl ProgramTable {
         self.preserve_prefix();
         let storage = Arc::make_mut(&mut self.storage);
         storage.rows.push(program);
+        storage.graveyard_exile.take();
         if let Some(plans) = storage.plans.get_mut() {
             plans.push(OnceLock::new());
         }
@@ -126,11 +131,36 @@ impl ProgramTable {
         self.preserve_prefix();
         let storage = Arc::make_mut(&mut self.storage);
         storage.rows.append(programs);
+        storage.graveyard_exile.take();
         if let Some(plans) = storage.plans.get_mut() {
             while plans.len() < storage.rows.len() {
                 plans.push(OnceLock::new());
             }
         }
+    }
+
+    /// Whether a program of this table can exile an object that would go to a
+    /// graveyard. A move asks this once before it reads each permanent.
+    #[must_use]
+    pub fn replaces_graveyard_moves(&self) -> bool {
+        *self.storage.graveyard_exile.get_or_init(|| {
+            self.storage.rows.iter().any(|program| {
+                program.operations.iter().any(|operation| {
+                    matches!(
+                        operation,
+                        vizier_rules::Operation::EmitGraveyardExile { .. }
+                            | vizier_rules::Operation::EmitRestriction {
+                                kind: vizier_rules::RestrictionKind::DyingSourceToLibrary,
+                                ..
+                            }
+                            | vizier_rules::Operation::ConstCapturedRule {
+                                value: vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard,
+                                ..
+                            }
+                    )
+                })
+            })
+        })
     }
 
     pub(crate) fn static_operations(
@@ -155,11 +185,7 @@ mod tests {
     use super::*;
     #[test]
     fn sparse_programs_prepare_only_resident_plans_at_original_indices() {
-        let catalog = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let catalog = crate::test_packs::supported().catalog;
         let program = catalog
             .programs
             .iter()
@@ -201,11 +227,7 @@ mod tests {
     }
     #[test]
     fn appended_programs_share_rows_and_prepared_prefix_plans() {
-        let catalog = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let catalog = crate::test_packs::supported().catalog;
         let program = catalog
             .programs
             .iter()

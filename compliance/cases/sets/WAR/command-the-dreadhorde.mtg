@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.command-the-dreadhorde";
+case = "Command the Dreadhorde deals the total mana value to its caster and puts the chosen cards of both graveyards under that control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Command the Dreadhorde"];
+covers = ["601.2c", "120.3a", "202.3", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {  };
+  card oracle "198d31e4-1ae1-4bf9-a05a-7fa45c0aeddb" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $own { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; zone = graveyard; }
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $walker { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $left { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$own, $theirs, $walker]; };
+}

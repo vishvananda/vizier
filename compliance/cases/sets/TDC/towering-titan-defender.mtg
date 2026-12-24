@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDC.towering-titan-defender";
+case = "A creature with defender can be sacrificed for the Titan";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Towering Titan"];
+covers = ["602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a95309ac-f920-474d-81b5-0f68c8a54f34" as $card { owner = A; zone = hand; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $wall; };
+}

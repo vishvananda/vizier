@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTR.the-watcher-in-the-water-token";
+case = "The Tentacle token made on the opponent's turn is a 1/1 blue Tentacle creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The Watcher in the Water"];
+covers = ["111.3", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "a9ddb3dc-f289-46a1-af17-3a8523a26b0d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"stun": 9}; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $db;
+  }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $reach;
+}

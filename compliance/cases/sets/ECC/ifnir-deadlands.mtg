@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECC.ifnir-deadlands";
+case = "Ifnir Deadlands sacrifices another Desert and puts two -1/-1 counters on a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Ifnir Deadlands"];
+covers = ["602.2b", "601.2h", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "af698bd5-5f56-4d2a-9f02-8c3e781210cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af698bd5-5f56-4d2a-9f02-8c3e781210cd" as $other { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { target_group 1 = [$theirs]; sacrifice = $other; };
+}

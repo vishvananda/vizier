@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLU.trusted-pegasus";
+case = "The Pegasus gives flying to another attacker, so a creature that must block it cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Trusted Pegasus"];
+covers = ["603.2", "611.2a", "702.9b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "18729459-8669-4c56-a78d-fd5982c3b2ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card, $bard] at B hold;
+  A choose for $card choice 0 = $bard;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

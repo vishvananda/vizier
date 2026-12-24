@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.POR.virtue-s-ruin";
+case = "Virtue's Ruin destroys the white creatures of both players and leaves other creatures and a white enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Virtue's Ruin"];
+covers = ["105.2", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fc070e97-73ac-4028-9432-ff2012f2e778" as $spell { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other_mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $other_theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell;
+}

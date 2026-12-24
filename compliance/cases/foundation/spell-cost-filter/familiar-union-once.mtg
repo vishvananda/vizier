@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.generic_reduction_familiar_union_once";
+case = "A blue and red spell receives the discount only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Nightscape Familiar";
+}
+
+state {
+  mana A = { blue: 1, red: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Mercurial Geists" as $spell;
+}

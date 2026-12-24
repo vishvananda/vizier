@@ -94,6 +94,7 @@ pub(super) fn plan(
             kind: super::PLUS_ONE_PLUS_ONE_COUNTER,
             before: GameInt::ZERO,
             after: GameInt::from(amount),
+            by: None,
         });
     }
     Ok(())

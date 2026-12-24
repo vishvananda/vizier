@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DTK.zurgo-bellstriker-before-end";
+case = "Before the end step the dashed Zurgo is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Zurgo Bellstriker"];
+covers = ["702.109a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "46808926-d95b-4313-89d1-6bdfe13fcb77" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZNR.relic-vial-no-cleric";
+case = "Relic Vial: no cleric as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Relic Vial"];
+covers = ["604.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, red: 1 }; mana B = {};
+  card oracle "7e86d4a6-e4cd-418a-8bbc-72cdad753e3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their_bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $under; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+  A cast $shock targeting $their_bear;
+}

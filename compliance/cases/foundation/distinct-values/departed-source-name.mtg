@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.distinct_values.departed_source_name";
+case = "Cylian Sunsinger's ability uses the last known name of the source that died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values", "persistence:distinct-values-departed-source-name"];
+covers = ["113.7a", "201.2a", "608.2h", "611.2c"];
+
+state {
+  card oracle "dcc82c14-d632-4333-be35-4a206a10b184" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "dcc82c14-d632-4333-be35-4a206a10b184" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { red: 1, green: 1, white: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $first ability printed 1 hold;
+  A pass priority;
+  B cast $shock targeting $first hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

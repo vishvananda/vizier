@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_spell_count.control";
+case = "Brightspear Zealot uses the spells cast by its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-spell-count", "persistence:static-spell-count-control"];
+covers = ["601.2i", "611.3a", "613.4c", "613.1b"];
+
+state {
+  card oracle "31a0c9a2-c9bd-47f7-872b-a43fb64d873c" as $source { owner = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $first { owner = A; zone = hand; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $take { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $first;
+  checkpoint;
+  A cast $take targeting $source;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_top.one_owner_shuffles";
+case = "A player who owns no target card does not shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-top", "near-miss", "persistence:library-top-one-owner-shuffles"];
+covers = ["101.4", "701.24a", "701.24c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ebb445f7-75da-4af4-9153-93d419c838e0" as $spell { owner = A; zone = hand; }
+  card oracle "9db5aa54-3deb-45ee-82a2-e88a4367c6d9" as $purge { owner = B; zone = hand; }
+  mana A = { green: 1 };
+  mana B = { black: 1 };
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $mine { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deck { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$theirs, $second]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

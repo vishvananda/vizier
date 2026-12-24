@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.stump-stomp-land";
+case = "Burnwillow Clearing enters tapped and its two copies make green and red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Stump Stomp // Burnwillow Clearing"];
+covers = ["614.1c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb7b1284-0b2c-4b6a-a389-b2b932838083" as $one { owner = A; controller = A; zone = battlefield; face = back; }
+  card oracle "eb7b1284-0b2c-4b6a-a389-b2b932838083" as $two { owner = A; controller = A; zone = battlefield; face = back; }
+  card oracle "eb7b1284-0b2c-4b6a-a389-b2b932838083" as $card { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+  A cast $elf;
+  A cast $bolt targeting B;
+}

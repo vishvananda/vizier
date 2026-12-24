@@ -5,8 +5,19 @@
   "collector_numbers": [
     "444"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.target",
+    "foundation.player_events.opponent_gains_life"
+  ],
+  "set_cases": [
+    "set.FIC.the-destined-white-mage",
+    "set.FIC.the-destined-white-mage-foe",
+    "set.FIC.the-destined-white-mage-full",
+    "set.FIC.the-destined-white-mage-grant",
+    "set.FIC.the-destined-white-mage-lifelink",
+    "set.FIC.the-destined-white-mage-own",
+    "set.FIC.the-destined-white-mage-self"
+  ]
 }

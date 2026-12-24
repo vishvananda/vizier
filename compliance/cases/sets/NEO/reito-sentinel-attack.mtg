@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.reito-sentinel-attack";
+case = "A creature with defender cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Reito Sentinel"];
+covers = ["702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e574bfdb-505b-4d61-a376-6d26f03cd9b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A attack [$card] at B;
+}

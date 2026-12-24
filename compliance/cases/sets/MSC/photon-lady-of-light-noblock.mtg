@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.photon-lady-of-light-noblock";
+case = "The same attack of Photon, Lady of Light with no block is legal and deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Photon, Lady of Light"];
+covers = ["508.1a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2d0aa801-1227-4226-8c27-3bdd441857aa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [];
+}

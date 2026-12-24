@@ -5,8 +5,19 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.TDM.starry-eyed-skyrider",
+    "set.TDM.starry-eyed-skyrider-flying",
+    "set.TDM.starry-eyed-skyrider-itself",
+    "set.TDM.starry-eyed-skyrider-opponent",
+    "set.TDM.starry-eyed-skyrider-target",
+    "set.TDM.starry-eyed-skyrider-theirs",
+    "set.TDM.starry-eyed-skyrider-token"
+  ]
 }

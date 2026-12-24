@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SOS.inkshape-demonstrator";
+case = "Repartee gives plus one power and lifelink for an instant and for a sorcery that target a creature and not for other spells, and ward counters a Shock whose caster pays only one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Inkshape Demonstrator"];
+covers = ["702.21a", "603.2", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 3 };
+  mana B = {};
+  card oracle "4993651f-f161-4007-b485-a0c66a02f91b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $face { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $holy targeting $crab;
+  A cast $face targeting B;
+  A cast $shock targeting $crab;
+  A cast $spear targeting $crab;
+  A pass priority;
+  B cast $theirs targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A attack [$card] at B;
+}

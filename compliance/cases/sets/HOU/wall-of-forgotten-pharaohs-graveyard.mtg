@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOU.wall-of-forgotten-pharaohs-graveyard";
+case = "With a Desert card in the graveyard the Wall deals one damage to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Wall of Forgotten Pharaohs"];
+covers = ["602.5b", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7ab15fcd-8371-4b3c-b534-e9ef44249213" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $jace;
+}

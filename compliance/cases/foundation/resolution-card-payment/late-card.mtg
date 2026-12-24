@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.resolution_card_payment.late_card";
+case = "A creature card that reaches the graveyard after the trigger can pay at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payment", "persistence:resolution-card-payment-late-card"];
+covers = ["118.12", "400.7", "603.3d", "608.2d"];
+
+state {
+  mana A = { green: 1, colorless: 1, red: 1 };
+  card oracle "210940f1-3c11-4877-bbfc-2429c03f98ee" as $vandal { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $vandal hold;
+  A pass priority;
+  B pass priority;
+  A choose for $vandal choice 0 = $ring;
+  A cast $shock targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $vandal choice 0 = [$bear];
+}

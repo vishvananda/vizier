@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DOM.memorial-to-unity-tapped";
+case = "Memorial to Unity enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Memorial to Unity"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a74494ef-aa35-4830-9b4c-47bff5270efc" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A play $new;
+}

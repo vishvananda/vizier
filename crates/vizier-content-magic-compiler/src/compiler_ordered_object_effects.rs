@@ -31,7 +31,8 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
             crate::TargetChooser::AbilityController => group.maximum,
             // The target declaration bounds each occurrence. Resolution
             // consumes the legal targets of all expanded occurrences.
-            crate::TargetChooser::AbilityControllerForEachOpponent => {
+            crate::TargetChooser::AbilityControllerForEachOpponent
+            | crate::TargetChooser::AbilityControllerForEachPlayer => {
                 vizier_rules::MAXIMUM_BOUNDED_ITEMS
             }
             crate::TargetChooser::OpponentChosenByAbilityController => return None,

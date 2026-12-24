@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$bf1.zone = B.graveyard;
+$bf2.zone = B.graveyard;
+$af1.zone = A.hand;
+$af2.zone = A.graveyard;
+$b1.zone = A.graveyard;
+$b2.zone = A.graveyard;
+$b3.zone = A.graveyard;
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Plant"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

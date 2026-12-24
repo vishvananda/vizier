@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.hexgold-halberd";
+case = "Hexgold Halberd makes a red Rebel and moves to a Bear, which gets first strike and trample on its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Hexgold Halberd"];
+covers = ["702.163a", "702.6a", "702.7b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c43b176a-9001-4fe4-bd9b-809880134067" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $small { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 targeting $knight;
+  A attack [$knight] at B hold;
+  A pass priority;
+  B block [$small -> $knight];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $knight = [$small: 1, B: 1];
+}

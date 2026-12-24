@@ -54,7 +54,7 @@ impl MagicEngine {
     }
 
     fn has_opposing_flagbearer_choice_rule(&self, caster: PlayerId) -> Result<bool, EngineFault> {
-        Ok(self.live_static_restrictions()?.into_iter().any(|live| {
+        Ok(self.live_static_restrictions()?.iter().any(|live| {
             live.restriction
                 == vizier_content_magic::StaticRestriction::OpponentsMustChooseFlagbearer
                 && self.controller(live.source).is_some_and(|controller| {

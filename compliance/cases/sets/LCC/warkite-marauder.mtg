@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCC.warkite-marauder";
+case = "Warkite Marauder makes the chosen creature a 0/1 and leaves the other one alone, and that one can block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Warkite Marauder"];
+covers = ["508.1m", "613.1f", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b566757-e5e4-4d47-b5ef-80ed7d853679" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $target;
+  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $card];
+}

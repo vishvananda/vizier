@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.VOW.thirst-for-discovery-nonbasic";
+case = "With no basic land card, a nonbasic land does not count and two cards are discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Thirst for Discovery"];
+covers = ["608.2c", "121.2", "701.9a", "118.12a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1e05e6ef-14af-451d-9d54-e75b1f8871ab" as $card { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l4;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $desert;
+  A choose for $card choice 0 = $old1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CON.rotting-rats";
+case = "Unearthed Rotting Rats makes both players discard one card, attacks with haste and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Rotting Rats"];
+covers = ["702.84a", "603.6a", "701.9a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1f361ae9-98a2-40ff-a579-fa5b9f510df4" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $keep { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirkeep { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$mine];
+  B choose for $card choice 0 = [$theirs];
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

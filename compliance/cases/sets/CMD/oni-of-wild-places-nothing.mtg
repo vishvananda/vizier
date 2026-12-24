@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CMD.oni-of-wild-places-nothing";
+case = "After one Oni of Wild Places returned the other and the last one died, the second trigger finds no red creature of its controller and returns nothing of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Oni of Wild Places"];
+covers = ["603.3b", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f551093d-40b7-43ac-8023-4cfbb6c646da" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f551093d-40b7-43ac-8023-4cfbb6c646da" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $first choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $first;
+  A cast $murder targeting $second hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

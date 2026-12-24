@@ -42,7 +42,7 @@ actions {
   A payment spend colorless;
   A payment commit;
   A activate $mana_blue ability printed 2 producing blue;
-  A cast $spell_blue targeting $target_blue;
+  A cast $spell_blue choosing { mode_group 1 = [mode 2]; target_group 1 = [$target_blue]; };
   A payment spend blue from $mana_blue;
   A payment commit;
   A activate $mana_black ability printed 2 producing black;

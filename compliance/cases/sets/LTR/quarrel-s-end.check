@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$fodder.zone = A.graveyard;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+A.cards_drawn = 2;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Human", "Soldier"];
+$created_token_1.controller = A;
+battlefield.objects = [$created_token_1];

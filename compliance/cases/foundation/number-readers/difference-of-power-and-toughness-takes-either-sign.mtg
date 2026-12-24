@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.number_readers.difference_of_power_and_toughness_takes_either_sign";
+case = "Jaws of Defeat takes the difference when toughness is greater than power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-difference-of-power-and-toughness-takes-either-sign"];
+covers = ["107.1b", "603.6a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "46327e52-b04a-4155-bda6-9559e46fb9ed" as $jaws { owner = A; controller = A; zone = battlefield; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $turtle hold;
+  A pass priority;
+  B pass priority;
+  A choose for $jaws choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

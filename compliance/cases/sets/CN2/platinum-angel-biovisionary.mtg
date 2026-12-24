@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CN2.platinum-angel-biovisionary";
+case = "An effect that says the opponent wins the game does nothing while the Angel is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Platinum Angel"];
+covers = ["104.2b", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b148578c-c0bf-4785-b97c-4b6f83028008" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e99fde0d-ca28-4a49-abe0-d01cf4e322b6" as $v1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "e99fde0d-ca28-4a49-abe0-d01cf4e322b6" as $v2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "e99fde0d-ca28-4a49-abe0-d01cf4e322b6" as $v3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "e99fde0d-ca28-4a49-abe0-d01cf4e322b6" as $v4 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  B choose for $v1 choice 0 = ordered [1, 2, 3, 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

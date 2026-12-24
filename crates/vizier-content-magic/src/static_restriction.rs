@@ -96,6 +96,8 @@ impl LandwalkLandQuality {
 pub enum StaticPlayerReference {
     SourceController,
     ChosenPlayer,
+    Opponents,
+    EachPlayer,
 }
 
 impl StaticPlayerReference {
@@ -104,6 +106,8 @@ impl StaticPlayerReference {
         match self {
             Self::SourceController => 1,
             Self::ChosenPlayer => 2,
+            Self::Opponents => 3,
+            Self::EachPlayer => 4,
         }
     }
 
@@ -111,6 +115,36 @@ impl StaticPlayerReference {
         match value {
             1 => Some(Self::SourceController),
             2 => Some(Self::ChosenPlayer),
+            3 => Some(Self::Opponents),
+            4 => Some(Self::EachPlayer),
+            _ => None,
+        }
+    }
+}
+
+/// The subjects of a per-turn cast limit are resolved from the live source.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpellLimitSubject {
+    EachPlayer,
+    Controller,
+    EnchantedPlayer,
+}
+
+impl SpellLimitSubject {
+    #[must_use]
+    pub const fn runtime_tag(self) -> i64 {
+        match self {
+            Self::EachPlayer => 1,
+            Self::Controller => 2,
+            Self::EnchantedPlayer => 3,
+        }
+    }
+
+    const fn from_runtime_tag(tag: i64) -> Option<Self> {
+        match tag {
+            1 => Some(Self::EachPlayer),
+            2 => Some(Self::Controller),
+            3 => Some(Self::EnchantedPlayer),
             _ => None,
         }
     }
@@ -120,16 +154,21 @@ impl StaticPlayerReference {
 pub enum MaximumHandSize {
     Unlimited,
     Fixed(u16),
+    Adjust(i32),
 }
 
 impl MaximumHandSize {
     pub const UNLIMITED_RUNTIME_VALUE: i64 = -1;
+    // Preserve the original -1 and u16 encodings. A signed adjustment
+    // occupies a separate interval, including a reduction by one.
+    const ADJUSTMENT_BASE: i64 = 1 << 32;
 
     #[must_use]
     pub fn runtime_value(self) -> i64 {
         match self {
             Self::Unlimited => Self::UNLIMITED_RUNTIME_VALUE,
             Self::Fixed(value) => i64::from(value),
+            Self::Adjust(delta) => Self::ADJUSTMENT_BASE + i64::from(delta),
         }
     }
 
@@ -137,7 +176,12 @@ impl MaximumHandSize {
         if value == Self::UNLIMITED_RUNTIME_VALUE {
             return Some(Self::Unlimited);
         }
-        u16::try_from(value).ok().map(Self::Fixed)
+        if let Ok(fixed) = u16::try_from(value) {
+            return Some(Self::Fixed(fixed));
+        }
+        i32::try_from(value.checked_sub(Self::ADJUSTMENT_BASE)?)
+            .ok()
+            .map(Self::Adjust)
     }
 }
 
@@ -234,10 +278,48 @@ pub enum StaticDamageOutcome {
     },
 }
 
+/// One input of the predicate of a block rule, as its source gives it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum BlockOperand {
+    Word(String),
+    Player(vizier_core::PlayerId),
+    Number(i64),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticRestriction {
+    /// A combat rule about what a player controls or is (rules 508.1c and
+    /// 509.1b). `you` controls the source of the rule.
+    ByPlayer {
+        rule: vizier_rules::PlayerCombatRule,
+        predicate: Option<vizier_rules::ObjectPredicate>,
+        operands: Vec<BlockOperand>,
+        you: vizier_core::PlayerId,
+    },
+    /// A block rule over the shared predicate, with the inputs that the
+    /// source of the rule gives now (rule 509.1b). With `BlockByAffected`
+    /// the predicate describes the attackers that the object can't block;
+    /// with `BlockAffected`, the blockers that can't block the object; with
+    /// `RequireBlockBy`, the blockers that must block it.
+    DescribedBlock {
+        act: vizier_rules::ProhibitedAct,
+        predicate: vizier_rules::ObjectPredicate,
+        operands: Vec<BlockOperand>,
+    },
+    /// The ability holds a typed rule about how often abilities trigger.
+    TriggerRule,
+    /// The ability's condition program says who can cast the spell now.
+    CastOnlyIf,
+    /// The ability's condition program says who can cast the spell as though
+    /// it had flash.
+    FlashIfCondition,
     Dredge {
         count: u32,
+    },
+    /// A power adjustment only for the named total-power payments.
+    TapPowerBonus {
+        crew: u16,
+        saddle: u16,
     },
     AdditionalBlockCapacity {
         additional: u16,
@@ -259,6 +341,7 @@ pub enum StaticRestriction {
     CantBeBlockedByLowerPower,
     CantBeBlockedExceptByThreeOrMore,
     CantBeBlockedByMoreThanOne,
+    CantBeBlockedByGreaterPower,
     CantBeBlockedByWalls,
     BlockableOnlyByWallsOrFlying,
     ProtectionFromArtifacts,
@@ -312,7 +395,29 @@ pub enum StaticRestriction {
     },
     EffectDiscardMayTopdeck,
     ControllerHasHexproof,
+    /// The controller can't be the target of spells or abilities (rule
+    /// 702.18a).
+    ControllerHasShroud,
+    /// No card in a graveyard can be the target of a spell or an ability
+    /// (rule 115.4).
+    GraveyardCardsCantBeTargeted,
+    /// These players do not lose unspent mana of these types as steps and
+    /// phases end (rule 500.5). Bit `n` of `types` is the type `n` of white,
+    /// blue, black, red, green and colorless.
+    KeepsUnspentMana {
+        players: vizier_rules::ProhibitedPlayers,
+        types: u8,
+    },
+    /// Unspent mana that these players would lose becomes this type, with the
+    /// same numbering (rules 106.4 and 614.1a).
+    UnspentManaBecomes {
+        players: vizier_rules::ProhibitedPlayers,
+        mana_type: u8,
+    },
     CantLoseForLifeTotal,
+    /// "If you would lose the game, instead ...": the event body of the
+    /// ability runs in place of the loss (rule 614.1a).
+    ReplaceGameLossWithBody,
     PlayersCantGainLife,
     ReplaceLifeGainWithDraw,
     RedirectUnblockedCombatDamageToSource,
@@ -351,11 +456,17 @@ pub enum StaticRestriction {
         expansion: crate::ExpansionCode,
     },
     PlayersCantPlayLands,
+    SpellLimitPerTurn {
+        subject: SpellLimitSubject,
+        maximum: u16,
+    },
     LandsCantEnterBattlefield,
+    /// The permanent, or each permanent for a rule of its source, can't
+    /// phase in (rule 101.2).
+    CantPhaseIn,
+    CantPhaseOut,
     SplitSecond,
     FlashWithCleanupSacrifice,
-    ExileSourceInsteadOfGraveyard,
-    ExileInstantOrSorceryCardsInsteadOfGraveyard,
     SpellCantBeCountered,
     ControllerCreatureSpellsCantBeCountered,
     DoubleDamageFromControlledOddManaSources,
@@ -363,6 +474,25 @@ pub enum StaticRestriction {
     OpponentsCantCastSpellsWithManaValueAtMost {
         maximum: u32,
     },
+    /// A prohibition of one act by described players (rule 101.2). A spell
+    /// prohibition reads `predicate` against the spell as it is cast, and
+    /// `words` holds the subtypes that its inputs name, by position.
+    Prohibition {
+        act: vizier_rules::ProhibitedAct,
+        predicate: Option<vizier_rules::ObjectPredicate>,
+        words: Vec<String>,
+    },
+    /// What the spells of described players can do (rule 601.3b). `predicate`
+    /// reads each spell as it is cast, and `words` holds the subtypes that
+    /// its inputs name, by position.
+    SpellRule {
+        rule: vizier_rules::StandingSpells,
+        changes: Vec<vizier_rules::SpellChange>,
+        predicate: Option<vizier_rules::ObjectPredicate>,
+        words: Vec<String>,
+    },
+    /// A casting ability of the card that has this ability.
+    CastingAbility(crate::GrantedCasting),
     OpponentsPermanentTypesEnterTapped {
         permanent_types: Vec<PermanentType>,
     },
@@ -371,6 +501,11 @@ pub enum StaticRestriction {
         permanent_types: Vec<PermanentType>,
     },
     PlayersHandsRevealed,
+    /// The opponents of the source's controller play with their hands
+    /// revealed.
+    OpponentsHandsRevealed,
+    /// Every player plays with the top card of their library revealed.
+    PlayersTopCardsRevealed,
     RevealedDrawDeniableForLife {
         life: i64,
     },
@@ -378,6 +513,27 @@ pub enum StaticRestriction {
         colors: Vec<ManaColor>,
     },
     OpponentsMustChooseFlagbearer,
+    /// A typed change of damage before it is dealt (rules 614.1a and 615.1).
+    DamageRule(Box<crate::StaticDamageRule>),
+    /// A short body happens in place of a described player's draw.
+    DrawRule(Box<vizier_rules::DrawRule>),
+    /// An object that would be put into a graveyard is exiled instead.
+    GraveyardExile(Box<crate::StaticGraveyardExile>),
+    /// This object is put into its owner's library instead of dying.
+    DyingSourceToLibrary {
+        bottom: bool,
+    },
+    /// The controller rolls one die more and ignores the lowest roll.
+    RollExtraDie,
+    /// The life gain of the controller's opponents, or of each player, does
+    /// not happen. With `loses`, that much life is lost instead.
+    ReplaceLifeGain {
+        each_player: bool,
+        loses: bool,
+    },
+    /// Counters about to be put, or tokens about to be created, in another
+    /// number or kind (rules 614.1a and 616.1).
+    CountRule(Box<crate::StaticCountRule>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -426,14 +582,39 @@ pub fn decode_static_restriction(
     if let Some(count) = crate::dredge::decode(program) {
         return Ok(StaticRestriction::Dredge { count });
     }
+    if program.kind == ProgramKind::ContinuousContribution
+        && let Some(restriction) = crate::static_count_rule::decode(program)
+    {
+        return restriction;
+    }
     if let Some(restriction) = decode_counter_conditioned_source_untap(program)? {
         return Ok(restriction);
     }
     if program.kind != ProgramKind::ContinuousContribution
-        || !program.parameters.is_empty()
         || !program.captures.is_empty()
         || !program.required_capabilities.is_empty()
     {
+        return Err(StaticRestrictionError);
+    }
+    // A prohibition can bind its source, whose choice its filter reads.
+    if let Some(restriction) = crate::static_prohibition::restriction(program) {
+        return restriction;
+    }
+    if let Some(restriction) = crate::static_spell_rule::restriction(program) {
+        return restriction;
+    }
+    if let Some(grant) = crate::casting_grant::restriction(&program.operations) {
+        return Ok(StaticRestriction::CastingAbility(grant));
+    }
+    // A damage rule can bind its controller and its source.
+    if let Some(restriction) = crate::static_damage_rule::restriction(program) {
+        return restriction;
+    }
+    // So can a graveyard replacement.
+    if let Some(restriction) = crate::static_graveyard_exile::restriction(program) {
+        return restriction;
+    }
+    if !program.parameters.is_empty() {
         return Err(StaticRestrictionError);
     }
     if let Some(restriction) = decode_mandatory_draw_skip(&program.operations) {
@@ -441,6 +622,9 @@ pub fn decode_static_restriction(
     }
     if let Some(restriction) = decode_empty_restriction(&program.operations) {
         return Ok(restriction);
+    }
+    if let Some(restriction) = crate::static_unspent_mana::restriction(&program.operations) {
+        return restriction;
     }
     if let Some(restriction) = decode_damage_or_evasion_restriction(&program.operations)? {
         return Ok(restriction);
@@ -464,6 +648,9 @@ fn decode_direct_restriction(
     operations: &[Operation],
 ) -> Result<StaticRestriction, StaticRestrictionError> {
     if let Some(restriction) = life_gain::decode(operations) {
+        return restriction;
+    }
+    if let Some(restriction) = crate::static_draw_rule::decode(operations) {
         return restriction;
     }
     if let Some(restriction) = bounded_spell::decode(operations) {
@@ -762,6 +949,29 @@ fn decode_scalar_static_restriction(
         }
         [
             Operation::ConstInt {
+                out: players,
+                value: subject,
+            },
+            Operation::ConstInt {
+                out: amount,
+                value: maximum,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::SpellLimitPerTurn,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*players, *amount] => {
+            let subject =
+                SpellLimitSubject::from_runtime_tag(*subject).ok_or(StaticRestrictionError)?;
+            let maximum = u16::try_from(*maximum).map_err(|_| StaticRestrictionError)?;
+            Ok(Some(StaticRestriction::SpellLimitPerTurn {
+                subject,
+                maximum,
+            }))
+        }
+        [
+            Operation::ConstInt {
                 out: expansion_register,
                 value: expansion,
             },
@@ -778,6 +988,28 @@ fn decode_scalar_static_restriction(
                     .map_err(|_| StaticRestrictionError)?,
                 },
             ))
+        }
+        [
+            Operation::ConstInt {
+                out: a,
+                value: crew,
+            },
+            Operation::ConstInt {
+                out: b,
+                value: saddle,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::TapPowerBonus,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*a, *b] => {
+            let crew = u16::try_from(*crew).map_err(|_| StaticRestrictionError)?;
+            let saddle = u16::try_from(*saddle).map_err(|_| StaticRestrictionError)?;
+            if crew == 0 && saddle == 0 || crew != 0 && saddle != 0 && crew != saddle {
+                return Err(StaticRestrictionError);
+            }
+            Ok(Some(StaticRestriction::TapPowerBonus { crew, saddle }))
         }
         [
             Operation::ConstInt {
@@ -1241,6 +1473,47 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
     }
     if let [
         Operation::ConstInt {
+            out: first,
+            value: each_player @ (0 | 1),
+        },
+        Operation::ConstInt {
+            out: second,
+            value: loses @ (0 | 1),
+        },
+        Operation::EmitRestriction {
+            kind: RestrictionKind::ReplaceLifeGain,
+            inputs,
+        },
+        Operation::Return,
+    ] = operations
+    {
+        return (inputs.as_slice() == [*first, *second]).then_some(
+            StaticRestriction::ReplaceLifeGain {
+                each_player: *each_player == 1,
+                loses: *loses == 1,
+            },
+        );
+    }
+    if let [
+        Operation::ConstInt {
+            out: register,
+            value: bottom @ (0 | 1),
+        },
+        Operation::EmitRestriction {
+            kind: RestrictionKind::DyingSourceToLibrary,
+            inputs,
+        },
+        Operation::Return,
+    ] = operations
+    {
+        return (inputs.as_slice() == [*register]).then_some(
+            StaticRestriction::DyingSourceToLibrary {
+                bottom: *bottom == 1,
+            },
+        );
+    }
+    if let [
+        Operation::ConstInt {
             out: life_register,
             value: life,
         },
@@ -1279,6 +1552,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         }
         RestrictionKind::CantBeBlockedByMoreThanOne => {
             Some(StaticRestriction::CantBeBlockedByMoreThanOne)
+        }
+        RestrictionKind::CantBeBlockedByGreaterPower => {
+            Some(StaticRestriction::CantBeBlockedByGreaterPower)
         }
         RestrictionKind::CantBeBlockedByWalls => Some(StaticRestriction::CantBeBlockedByWalls),
         RestrictionKind::CantBeBlocked => Some(StaticRestriction::CantBeBlocked),
@@ -1326,15 +1602,32 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::PlayersPlayWithHandsRevealed => {
             Some(StaticRestriction::PlayersHandsRevealed)
         }
+        RestrictionKind::OpponentsPlayWithHandsRevealed => {
+            Some(StaticRestriction::OpponentsHandsRevealed)
+        }
+        RestrictionKind::PlayersPlayWithTopCardsRevealed => {
+            Some(StaticRestriction::PlayersTopCardsRevealed)
+        }
         RestrictionKind::ReplaceDrawWithRevealTopCreature => {
             Some(StaticRestriction::ReplaceDrawWithRevealTopCreature)
         }
+        RestrictionKind::RollExtraDieIgnoreLowest => Some(StaticRestriction::RollExtraDie),
         RestrictionKind::ControllerHasHexproof => Some(StaticRestriction::ControllerHasHexproof),
+        RestrictionKind::ControllerHasShroud => Some(StaticRestriction::ControllerHasShroud),
+        RestrictionKind::GraveyardCardsCantBeTargeted => {
+            Some(StaticRestriction::GraveyardCardsCantBeTargeted)
+        }
         RestrictionKind::CantLoseForLifeTotal => Some(StaticRestriction::CantLoseForLifeTotal),
+        RestrictionKind::ReplaceGameLossWithBody => {
+            Some(StaticRestriction::ReplaceGameLossWithBody)
+        }
         RestrictionKind::PlayersCantGainLife => Some(StaticRestriction::PlayersCantGainLife),
         RestrictionKind::OpponentsMustChooseFlagbearer => {
             Some(StaticRestriction::OpponentsMustChooseFlagbearer)
         }
+        RestrictionKind::TriggerRule => Some(StaticRestriction::TriggerRule),
+        RestrictionKind::CastOnlyIf => Some(StaticRestriction::CastOnlyIf),
+        RestrictionKind::FlashIfCondition => Some(StaticRestriction::FlashIfCondition),
         RestrictionKind::ReplaceLifeGainWithDraw => {
             Some(StaticRestriction::ReplaceLifeGainWithDraw)
         }
@@ -1350,13 +1643,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::FlashWithCleanupSacrifice => {
             Some(StaticRestriction::FlashWithCleanupSacrifice)
         }
-        RestrictionKind::ExileSourceInsteadOfGraveyard => {
-            Some(StaticRestriction::ExileSourceInsteadOfGraveyard)
-        }
-        RestrictionKind::ExileInstantOrSorceryCardsInsteadOfGraveyard => {
-            Some(StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard)
-        }
         RestrictionKind::SpellCantBeCountered => Some(StaticRestriction::SpellCantBeCountered),
+        RestrictionKind::CantPhaseIn => Some(StaticRestriction::CantPhaseIn),
+        RestrictionKind::CantPhaseOut => Some(StaticRestriction::CantPhaseOut),
         RestrictionKind::ControllerCreatureSpellsCantBeCountered => {
             Some(StaticRestriction::ControllerCreatureSpellsCantBeCountered)
         }

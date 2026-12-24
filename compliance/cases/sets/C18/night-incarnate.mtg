@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C18.night-incarnate";
+case = "Night Incarnate cast for its evoke cost is sacrificed and gives every creature of both players -3/-3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Night Incarnate"];
+covers = ["702.74a", "603.6c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, black: 1 };
+  mana B = {};
+  card oracle "abd1c415-8fd3-4852-92c6-4557453dfc41" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $trooper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+}

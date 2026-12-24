@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.life_total_after_gain.attack";
+case = "Blossoming Bogbeast counts its attack gain and increases only friendly creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-total-after-gain", "persistence:life-total-after-gain-attack"];
+covers = ["119.3", "119.9", "608.2c", "608.2h", "613.4c", "508.3a"];
+
+state {
+  card oracle "30f3c3be-0fe9-463d-a245-e44701aec7f2" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

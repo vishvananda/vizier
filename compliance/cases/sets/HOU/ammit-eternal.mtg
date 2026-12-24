@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOU.ammit-eternal";
+case = "Each spell of the opponent gives Ammit Eternal one counter, its own controller's spell gives none, and combat damage to a player removes them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Ammit Eternal"];
+covers = ["603.2", "122.1a", "120.3a", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "c2f6ddc2-86bc-43da-9bdd-0c2af79c62fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B;
+  A pass priority;
+  B cast $s1 targeting A;
+  A pass priority;
+  B cast $s2 targeting A;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -45,8 +45,6 @@ pub(crate) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-
     pub(crate) fn source_entry_monarch_compiles_and_renders() {
         let rules = crate::default_ruleset().unwrap();
         for (kind, subject) in [
@@ -58,23 +56,19 @@ pub(crate) mod tests {
         ] {
             let text = format!("When this {subject} enters, you become the monarch.");
             let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000000722", "name":"Generic Monarch Source", "layout":"normal", "type_line":kind, "mana_cost":"{1}", "power":"2", "toughness":"3", "oracle_text":text}).to_string();
-            let card = crate::compile_oracle_fixture(&source, &rules).unwrap();
-            let ability = &card.abilities[0];
-            let trigger = ability
-                .spec
-                .trigger
-                .as_ref()
-                .expect("monarch entry trigger");
-            assert_eq!(trigger.subject, crate::TriggerSubject::Source);
-            assert_eq!(trigger.to_zone, Some(crate::AbilityZone::Battlefield));
-            assert_eq!(
-                ability.spec.effects,
-                [EffectSpec::Primitive(
-                    EffectPrimitive::AssignExclusiveDesignation {
-                        designation: MagicDesignation::Monarch,
-                        recipient: EffectRecipient::AbilityController,
-                    }
-                )]
+            let card = crate::compiler::compile_oracle_fixture(&source, &rules).unwrap();
+            assert!(
+                card.abilities[0]
+                    .program
+                    .operations
+                    .iter()
+                    .any(|operation| matches!(
+                        operation,
+                        vizier_rules::Operation::ApplyAction {
+                            kind: vizier_rules::ActionKind::BecomeMonarch,
+                            ..
+                        }
+                    ))
             );
             let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
             let catalog = crate::build_catalog(vec![card], &linked).unwrap();

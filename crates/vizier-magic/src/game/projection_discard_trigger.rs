@@ -1,19 +1,43 @@
-//! A printed Madness announcement discloses its discarded source capture only.
-//! Its former private hand occurrence never aliases a physical successor.
+//! The announced trigger of a discarded card, such as madness or "when you
+//! discard this card", names that card to every player (rule 603.3). It
+//! discloses the discarded source only. The former private hand occurrence
+//! never aliases a physical successor.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::MagicEngine;
 use crate::state::{
-    LastKnownId, LastKnownState, ObjectReference, ObjectRole, PendingTriggerOrigin,
-    StackAbilityKind, TriggerPlacement, TypedValue, VisibilityScope,
+    CardSubstrate, LastKnownId, LastKnownState, ObjectReference, ObjectRole, PendingTriggerOrigin,
+    StackAbilityKind, TriggerPlacement, TypedValue, VisibilityScope, ZoneKind,
 };
 use vizier_content_magic::{
-    AbilityDefId, AbilityZone, ProgramId, TriggerEventKind, TriggerSubject, ZoneChangeReasonFilter,
+    AbilityDefId, AbilityDefinition, AbilityZone, ProgramId, TriggerEventKind, TriggerSubject,
+    ZoneChangeReasonFilter,
 };
 use vizier_core::PlayerId;
-use vizier_rules::{ActionKind, Operation};
 
 impl MagicEngine {
+    /// A token names the card whose ability made it. That ability was
+    /// announced from the hand (rules 602.2a and 603.3), so the token keeps
+    /// the card public after the ability left the stack.
+    pub(in crate::game) fn public_hand_token_source_snapshot(&self, id: LastKnownId) -> bool {
+        if self.printed_hand_snapshot(id).is_none() {
+            return false;
+        }
+        let query = self.rules_query();
+        let creator = ObjectReference::LastKnown(id);
+        query
+            .objects_in(query.location(ZoneKind::Battlefield, None))
+            .iter()
+            .filter_map(|&object| query.object(object))
+            .filter_map(|object| object.representation.card_like())
+            .any(|card| match &card.substrate {
+                CardSubstrate::Token { created_by, .. } => *created_by == creator,
+                CardSubstrate::Components { .. }
+                | CardSubstrate::Opaque { .. }
+                | CardSubstrate::Virtual { .. } => false,
+            })
+    }
+
     pub(in crate::game) fn public_discard_trigger_snapshot(&self, id: LastKnownId) -> bool {
         let Some(snapshot) = self.printed_hand_snapshot(id) else {
             return false;
@@ -35,7 +59,8 @@ impl MagicEngine {
                 )
         };
         self.stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .chain(self.active_flow().stack.live_resolving())
             .any(|object| {
                 query
@@ -81,37 +106,39 @@ impl MagicEngine {
         if *source != ObjectReference::LastKnown(snapshot.id)
             || controller != snapshot.effective_owner
             || !snapshot.characteristics.abilities.contains(&definition)
-            || !matches!(
-                captures,
-                [TypedValue::Object(
-                    ObjectReference::Live(_) | ObjectReference::LastKnown(_),
-                )]
-            )
         {
             return false;
         }
+        self.printed_discard_trigger(snapshot, definition)
+            .is_some_and(|ability| {
+                ability.programs.resolution == Some(program)
+                    && crate::game::trigger_capture_schema::valid(
+                        ability,
+                        self.pack.catalog(),
+                        captures,
+                    )
+            })
+    }
+
+    /// The printed "when you discard this card" ability of the snapshot.
+    fn printed_discard_trigger(
+        &self,
+        snapshot: &LastKnownState,
+        definition: AbilityDefId,
+    ) -> Option<&AbilityDefinition> {
         let catalog = self.pack.catalog();
-        let Some(card) = snapshot.object.representation.card_like() else {
-            return false;
-        };
-        let Some(ability) = catalog.ability(definition) else {
-            return false;
-        };
-        let Some(trigger) = &ability.trigger else {
-            return false;
-        };
-        ability.programs.resolution == Some(program)
-            && crate::game::trigger_capture_schema::valid(ability, catalog, captures)
-            && catalog.face(card.face.face).is_some_and(|face| face.madness_cost.is_some() && face.abilities.contains(&definition))
-            && ability.active_zones.zones == [AbilityZone::Hand]
+        let card = snapshot.object.representation.card_like()?;
+        let ability = catalog.ability(definition)?;
+        let trigger = ability.trigger.as_ref()?;
+        (catalog
+            .face(card.face.face)
+            .is_some_and(|face| face.abilities.contains(&definition))
+            && ability.active_zones.zones.contains(&AbilityZone::Hand)
             && trigger.event == TriggerEventKind::ZoneChange
             && trigger.from_zone == Some(AbilityZone::Hand)
-            && trigger.to_zone == Some(AbilityZone::Exile)
             && trigger.zone_change_reason == ZoneChangeReasonFilter::Discard
-            && trigger.subject == TriggerSubject::Source
-            && ability.programs.resolution.and_then(|program| catalog.program(program)).is_some_and(|program| {
-                matches!(program.operations.as_slice(), [Operation::ApplyAction { kind: ActionKind::MadnessChoice, inputs, continuation_slot: Some(0), item_bound: 1 }, Operation::Return] if inputs.is_empty())
-            })
+            && trigger.subject == TriggerSubject::Source)
+            .then_some(ability)
     }
 }
 

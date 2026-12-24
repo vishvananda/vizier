@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.artifact_or_color.neither";
+case = "Walking Corpse cannot block Amrou Seekers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "artifact-or-color"];
+covers = ["105.2", "509.1a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "396efb56-7a54-4d91-b2ce-7f3c62c3238b" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [$blocker -> $source];
+}

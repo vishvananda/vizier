@@ -1,0 +1,18 @@
+legal;
+$card.zone = battlefield;
+$k1.power = 4;
+$k1.toughness = 3;
+$theirs.power = 3;
+$theirs.toughness = 2;
+$isa.power = 3;
+$isa.toughness = 3;
+$mem.power = 2;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Knight"];
+$created_token_1.tapped = false;
+$created_token_2.power = 3;
+$created_token_2.tapped = false;
+B.life = 14;
+battlefield.objects = [$card, $k1, $k2, $theirs, $isa, $mem, $created_token_1, $created_token_2];

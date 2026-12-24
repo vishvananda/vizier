@@ -4,85 +4,6 @@ use crate::{
     TriggerPlayer, TriggerStep,
 };
 
-pub(super) fn destroy_unless_sacrifices_lands(
-    count: u16,
-    subtype: &str,
-) -> (AbilityAst, &'static str, &'static str) {
-    upkeep_land_payment(count, subtype, false)
-}
-
-pub(super) fn destroy_after_unavailable_land_sacrifice(
-    count: u16,
-    subtype: &str,
-) -> (AbilityAst, &'static str, &'static str) {
-    upkeep_land_payment(count, subtype, true)
-}
-
-fn upkeep_land_payment(
-    count: u16,
-    subtype: &str,
-    mandatory: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.resolution_payment = Some(ResolutionPaymentSpec {
-        cost: ResolutionPaymentCostSpec::MoveSelectedPermanents {
-            mandatory,
-            destination: AbilityZone::Graveyard,
-            selection: crate::ability_spec::ResolutionPermanentSelectionSpec {
-                permanent_types: vec![PermanentType::Land],
-                required_subtypes: vec![subtype.to_owned()],
-                color: None,
-                tapped: None,
-                excluded_keywords: Vec::new(),
-                controller: Some(TriggerPlayer::AbilityController),
-                creator: None,
-            },
-            quantity_variable: 0,
-            minimum: count,
-            maximum: count,
-            exact_source_counter: None,
-        },
-        payer: TriggerPlayer::AbilityController,
-        effect_on: ResolutionPaymentOutcome::Paid,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: vec![EffectSpec::DestroyObject {
-            recipient: crate::EffectRecipient::Source,
-            regeneration_allowed: true,
-        }],
-    });
-    (
-        crate::ability_spec::trigger_ast(trigger, Vec::new()),
-        "trigger.upkeep_destroy_unless_sacrifice",
-        "trigger.upkeep_destroy_unless_sacrifice_basic_lands",
-    )
-}
-
-pub(super) fn chosen_color_upkeep_damage() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::OpponentOfSourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.subject = crate::TriggerSubject::Source;
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::TriggerPlayerChange {
-                effect: crate::TriggerEffect::DealDamageEqualToActivePlayerCharacteristicCount {
-                    selector: crate::CharacteristicCount::ActivePlayerChosenColorNontokenPermanents,
-                },
-            }],
-        ),
-        "trigger.each_opponent_upkeep_chosen_color_damage",
-        "trigger.upkeep_active_player_chosen_color_damage",
-    )
-}
-
 pub(super) fn upkeep_sacrifice_or_opponent_control(
     count: u16,
     subtype: &str,
@@ -104,6 +25,7 @@ pub(super) fn upkeep_sacrifice_or_opponent_control(
                 excluded_keywords: Vec::new(),
                 controller: Some(TriggerPlayer::AbilityController),
                 creator: None,
+                object: None,
             },
             quantity_variable: 0,
             minimum: count,

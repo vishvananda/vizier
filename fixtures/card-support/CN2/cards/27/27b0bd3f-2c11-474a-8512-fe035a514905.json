@@ -5,8 +5,14 @@
   "collector_numbers": [
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "set_cases": [
+    "set.CMM.entourage-of-trest",
+    "set.CMM.entourage-of-trest-not-monarch"
+  ]
 }

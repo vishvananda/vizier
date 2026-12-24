@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.APC.coastal-drake-bear";
+case = "A creature that is no Kavu is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Coastal Drake"];
+covers = ["115.1a", "205.3m", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d4220231-e9ac-4390-8c7b-979549b26d33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91320afd-1d42-4cb5-ae40-4eed2fa91dfe" as $kavu { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+}

@@ -6,8 +6,20 @@
     "97",
     "548"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.LTR.mordor-trebuchet",
+    "set.LTR.mordor-trebuchet-defender",
+    "set.LTR.mordor-trebuchet-defender-partner",
+    "set.LTR.mordor-trebuchet-flying",
+    "set.LTR.mordor-trebuchet-flying-partner",
+    "set.LTR.mordor-trebuchet-orc",
+    "set.LTR.mordor-trebuchet-other",
+    "set.LTR.mordor-trebuchet-sacrifice"
+  ]
 }

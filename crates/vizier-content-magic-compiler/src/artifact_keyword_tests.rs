@@ -21,8 +21,7 @@
         rendered.sort();
         let mut expected = vec![
             "{3}, {T}: Target creature gains first strike until end of turn.".to_owned(),
-            "{2}, {T}: Target creature with power 3 or less gains flying until end of turn."
-                .to_owned(),
+            "{2}, {T}: Target creature with power 3 or less gains flying until end of turn.".to_owned(),
             "{1}{W}: Target green creature gains first strike until end of turn.".to_owned(),
             "{0}: This creature gets -1/-0 and gains flying until end of turn.".to_owned(),
         ];
@@ -42,32 +41,62 @@
             .find(|card| card.name == ranger_name)
             .unwrap();
         let ability = loaded.catalog.face(ranger.default_face).unwrap().abilities[0];
-        assert!(matches!(
-            &loaded.catalog.ability(ability).unwrap().targets[0].predicate,
-            TargetPredicate::PermanentCharacteristics { required_colors, .. }
-                if required_colors == &[ManaColor::Green]
-        ));
+        let index = usize::try_from(ability.index()).unwrap();
+        // Node lowering reads "green creature" as the object predicate.
+        let creature = vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit());
+        assert_eq!(
+            loaded.catalog.abilities[index].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    creature.clone(),
+                    vizier_rules::ObjectPredicate::Colors(ManaColor::Green.runtime_bit()),
+                ]),
+                inputs: vec![],
+            }
+        );
         let original_hash = loaded.catalog.canonical_hash();
         let mut unrestricted = loaded.catalog.clone();
-        let TargetPredicate::PermanentCharacteristics {
-            required_colors, ..
-        } = &mut unrestricted.abilities[usize::try_from(ability.index()).unwrap()].targets[0]
-            .predicate
-        else {
-            panic!("required-color target")
+        unrestricted.abilities[index].targets[0].predicate = TargetPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: creature.clone(),
+            inputs: vec![],
         };
-        required_colors.clear();
         assert_ne!(original_hash, unrestricted.canonical_hash());
 
-        let mut malformed = loaded.clone();
-        let TargetPredicate::PermanentCharacteristics {
-            required_colors, ..
-        } = &mut malformed.catalog.abilities[usize::try_from(ability.index()).unwrap()].targets[0]
-            .predicate
-        else {
-            panic!("required-color target")
-        };
-        required_colors.push(ManaColor::Green);
-        malformed.manifest.catalog_hash = malformed.catalog.canonical_hash();
-        assert_eq!(encode_cardpack(&malformed), Err(ArtifactError::InvalidReference));
+        // Admission refuses a predicate that reads an input it lacks, an
+        // unread or unregistered input and an unknown color bit.
+        for (predicate, inputs) in [
+            (vizier_rules::ObjectPredicate::Subtype(0), vec![]),
+            (
+                creature.clone(),
+                vec![crate::TargetPredicateInput::Controller],
+            ),
+            (
+                vizier_rules::ObjectPredicate::Subtype(0),
+                vec![crate::TargetPredicateInput::Subtype(SubtypeId::from_index(
+                    u32::MAX,
+                ))],
+            ),
+            (
+                vizier_rules::ObjectPredicate::ControlledBy(0),
+                vec![crate::TargetPredicateInput::Subtype(SubtypeId::from_index(
+                    0,
+                ))],
+            ),
+            (vizier_rules::ObjectPredicate::Colors(1 << 5), vec![]),
+            (vizier_rules::ObjectPredicate::Keyword(i64::MAX), vec![]),
+        ] {
+            let mut malformed = loaded.clone();
+            malformed.catalog.abilities[index].targets[0].predicate = TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate,
+                inputs,
+            };
+            malformed.manifest.catalog_hash = malformed.catalog.canonical_hash();
+            assert_eq!(
+                encode_cardpack(&malformed),
+                Err(ArtifactError::InvalidReference)
+            );
+        }
     }

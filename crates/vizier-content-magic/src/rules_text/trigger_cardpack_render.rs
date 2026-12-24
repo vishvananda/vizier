@@ -488,6 +488,7 @@ pub(crate) fn render_entry_unless_creatures_sacrificed(
         || !selection.excluded_keywords.is_empty()
         || selection.controller != Some(TriggerPlayer::AbilityController)
         || selection.creator.is_some()
+        || selection.object.is_some()
         || *minimum == 0
         || minimum != maximum
     {
@@ -583,6 +584,7 @@ pub(crate) fn render_upkeep_destroy_unless_sacrifices(
         || !selection.excluded_keywords.is_empty()
         || selection.controller != Some(TriggerPlayer::AbilityController)
         || selection.creator.is_some()
+        || selection.object.is_some()
         || *minimum == 0
         || minimum != maximum
     {

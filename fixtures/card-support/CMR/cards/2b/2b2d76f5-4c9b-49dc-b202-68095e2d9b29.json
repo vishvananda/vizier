@@ -5,8 +5,19 @@
   "collector_numbers": [
     "20"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.J25.faith-s-fetters",
+    "set.J25.faith-s-fetters-activate",
+    "set.J25.faith-s-fetters-activate-partner",
+    "set.J25.faith-s-fetters-attack",
+    "set.J25.faith-s-fetters-attack-partner",
+    "set.J25.faith-s-fetters-block",
+    "set.J25.faith-s-fetters-block-partner"
+  ]
 }

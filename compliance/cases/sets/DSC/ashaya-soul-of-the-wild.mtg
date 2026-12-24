@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSC.ashaya-soul-of-the-wild";
+case = "A creature of A is a Forest land that pays and counts, and a token and the creatures of B are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Ashaya, Soul of the Wild"];
+covers = ["604.3", "613.1d", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "162572f2-1757-42e9-bd97-e6bd9a762c0e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirforest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lance hold;
+  A payment activate $plains;
+  A payment activate $bear;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

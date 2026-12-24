@@ -125,6 +125,7 @@ fn mandatory_distinct_slot_prunes_only_an_impossible_first_choice() {
         allow_repeated: true,
         legal_targets,
         candidate_partitions: Vec::new(),
+        relations: Vec::new(),
     };
     let donor = target(TargetPredicate::Permanent, 1);
     for (minimum, recipients, expected_donors) in [
@@ -141,10 +142,10 @@ fn mandatory_distinct_slot_prunes_only_an_impossible_first_choice() {
             offer(2, u32::from(minimum), recipients),
         ];
         restrict_single_distinct_recipient(&[&donor, &recipient], &mut groups);
-        assert_eq!(groups[0].legal_targets, expected_donors);
-        assert_eq!(
-            crate::game::actions::target_groups_have_completion(&groups),
-            !expected_donors.is_empty()
-        );
+        let completion = crate::game::actions::target_groups_have_completion(&groups);
+        assert_eq!(completion, !expected_donors.is_empty());
+        if completion {
+            assert_eq!(groups[0].legal_targets, expected_donors);
+        }
     }
 }

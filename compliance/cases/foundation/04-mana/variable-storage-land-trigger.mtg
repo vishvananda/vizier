@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.variable_storage_land_trigger";
+case = "Removing two storage counters taps the land once and triggers Mana Flare once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "activated-ability", "land", "mana", "storage-counter", "trigger", "variable-cost"];
+covers = ["106.12", "106.12a", "122.1", "602.2b", "605.1b", "605.3b"];
+
+state {
+  card oracle "136596a0-b179-40be-b42d-c0b992621c95" as $land { owner = B; controller = A; zone = battlefield; counters = {"storage": 3}; }
+  card oracle "97159138-c34b-416e-b079-5c952383a243" as $flare { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $land ability printed 3 choosing { variable x = 2; };
+}

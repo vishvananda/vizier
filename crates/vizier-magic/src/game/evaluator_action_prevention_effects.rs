@@ -50,6 +50,61 @@ fn evaluate_prevention(
         }
         (ActionKind::CreateCombatDamagePrevention, []) => effects.push(ProgramEffect::CombatShield),
         (
+            ActionKind::CreateDamageEffect,
+            [
+                damage,
+                change,
+                value,
+                players,
+                budget,
+                next_time,
+                rider,
+                duration,
+                source,
+                recipient,
+                destination,
+                operands @ ..,
+            ],
+        ) => {
+            let mut operands = operands.iter();
+            let source = damage_side(registers, *source, &mut operands, kind)?;
+            let recipient = damage_side(registers, *recipient, &mut operands, kind)?;
+            let destination = damage_side(registers, *destination, &mut operands, kind)?;
+            if operands.next().is_some() {
+                return Err(EvaluationError::UnsupportedAction(kind));
+            }
+            let change = int_value(registers, change.index)?;
+            let outcome = if change == vizier_rules::REDIRECT_DAMAGE_CHANGE {
+                match destination {
+                    SideOperand::Bound(destination) => DamageOutcome::Redirect(destination),
+                    SideOperand::SourceController => DamageOutcome::RedirectToSourceController,
+                    SideOperand::Any | SideOperand::Described(_) | SideOperand::Chosen { .. } => {
+                        return Err(EvaluationError::UnsupportedAction(kind));
+                    }
+                }
+            } else {
+                let value = int_value(registers, value.index)?;
+                DamageOutcome::Change(
+                    u8::try_from(change)
+                        .ok()
+                        .zip(u32::try_from(value).ok())
+                        .and_then(|(change, value)| DamageChange::from_tags(change, value))
+                        .ok_or(EvaluationError::InvalidActionCount(change))?,
+                )
+            };
+            effects.push(ProgramEffect::CreateDamageEffect(DamageEffectRequest {
+                damage: prevention_value(registers, *damage, PreventedDamage::from_tag)?,
+                outcome,
+                players: prevention_value(registers, *players, ProtectedPlayers::from_tag)?,
+                source,
+                recipient,
+                budget: int_value(registers, budget.index)?,
+                next_time: bool_value(registers, next_time.index)?,
+                rider: prevention_value(registers, *rider, PreventionRider::from_tag)?,
+                duration: duration_value(registers, duration.index)?,
+            }));
+        }
+        (
             kind @ (ActionKind::CreateObjectCombatDamagePrevention
             | ActionKind::MayCreateObjectCombatDamagePrevention),
             [target],
@@ -135,7 +190,11 @@ fn evaluate_prevention(
                 (ChosenSourceFilterKind::PermanentType, invalid_mask, _) => {
                     return Err(EvaluationError::InvalidPermanentTypeMask(invalid_mask));
                 }
-                (ChosenSourceFilterKind::Source, invalid_mask, _) => {
+                (
+                    ChosenSourceFilterKind::Source | ChosenSourceFilterKind::ChosenColor,
+                    invalid_mask,
+                    _,
+                ) => {
                     return Err(EvaluationError::InvalidActionCount(invalid_mask));
                 }
             }
@@ -158,6 +217,14 @@ fn evaluate_prevention(
                 target: target_value(registers, target.index)?.clone(),
             });
         }
+        (ActionKind::ChooseDamageSource, [filter_kind, filter_mask]) => {
+            let filter = ChosenSourceFilter::from_operands(
+                int_value(registers, filter_kind.index)?,
+                int_value(registers, filter_mask.index)?,
+            )
+            .ok_or(EvaluationError::UnsupportedAction(kind))?;
+            effects.push(ProgramEffect::ChooseDamageSource { filter });
+        }
         (ActionKind::CreateChosenSourceDamageReflection, []) => {
             effects.push(ProgramEffect::CreateChosenSourceDamageReflection);
         }
@@ -172,4 +239,52 @@ fn evaluate_prevention(
         (kind, _) => return Err(EvaluationError::UnsupportedAction(kind)),
     }
     Ok(())
+}
+
+/// One side of a damage effect: its form, then the operand that it names.
+fn damage_side(
+    registers: &RegisterFile,
+    form: Register,
+    operands: &mut std::slice::Iter<'_, Register>,
+    kind: ActionKind,
+) -> Result<SideOperand, EvaluationError> {
+    let form = prevention_value(registers, form, DamageSideForm::from_tag)?;
+    let mut operand = || {
+        operands
+            .next()
+            .ok_or(EvaluationError::UnsupportedAction(kind))
+    };
+    Ok(match form {
+        DamageSideForm::Any => SideOperand::Any,
+        DamageSideForm::Bound => {
+            SideOperand::Bound(target_value(registers, operand()?.index)?.clone())
+        }
+        DamageSideForm::Described => SideOperand::Described(operand()?.index),
+        DamageSideForm::Chosen => {
+            let chosen = operand()?.index;
+            let filter_kind = int_value(registers, operand()?.index)?;
+            let filter_mask = int_value(registers, operand()?.index)?;
+            let chosen = match object_set_value(registers, chosen)? {
+                [] => None,
+                [source] => Some(source.clone()),
+                [_, _, ..] => return Err(EvaluationError::UnsupportedAction(kind)),
+            };
+            SideOperand::Chosen {
+                source: chosen,
+                filter: ChosenSourceFilter::from_operands(filter_kind, filter_mask)
+                    .ok_or(EvaluationError::UnsupportedAction(kind))?,
+            }
+        }
+        DamageSideForm::SourceController => SideOperand::SourceController,
+    })
+}
+
+/// An operand that names one value of a prevention effect.
+fn prevention_value<T>(
+    registers: &RegisterFile,
+    register: Register,
+    decode: impl Fn(i64) -> Option<T>,
+) -> Result<T, EvaluationError> {
+    let tag = int_value(registers, register.index)?;
+    decode(tag).ok_or(EvaluationError::InvalidActionCount(tag))
 }

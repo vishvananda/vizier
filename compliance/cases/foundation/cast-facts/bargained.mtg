@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cast_facts.bargained";
+case = "A bargained Candy Grapple gives -5/-5 and kills a 3/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-facts", "persistence:cast-facts-bargained"];
+covers = ["601.2b", "702.166b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9588a7fd-bbe5-4a81-9a7e-d8e8f6c0537d" as $spell { owner = A; zone = hand; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $payment { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; choice 0 = true; sacrifice = $payment; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

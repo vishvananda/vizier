@@ -142,7 +142,8 @@ fn is_attached_creature_selector(
         && selector.controller == crate::StaticControllerScope::Any
         && selector.tapped.is_none()
         && selector.source_tapped.is_none()
-        && selector.with_counter.is_none()
+        && selector.object_filter.is_none()
+        && selector.predicate.is_none()
         && !selector.attacking
         && !selector.blocking
         && selector.object_relation == StaticObjectRelation::AttachedToSource

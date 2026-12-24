@@ -1,0 +1,17 @@
+legal;
+$first.zone = battlefield;
+$created_token_1.name = "Hero Token";
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Hero", "Rogue"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$bearer.power = 3;
+$bearer.toughness = 3;
+$idle.power = 2;
+$idle.toughness = 2;
+$bearer.subtypes = ["Bear", "Rogue"];
+$idle.subtypes = ["Bear"];
+B.life = 17;
+A.cards_drawn = 1;
+$drawn.zone = A.hand;
+$undrawn.zone = A.library;

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "208"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.MH1.lightning-skelemental",
+    "set.MH1.lightning-skelemental-their-turn"
+  ]
 }

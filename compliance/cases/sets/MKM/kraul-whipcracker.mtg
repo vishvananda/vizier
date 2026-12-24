@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.kraul-whipcracker";
+case = "Kraul Whipcracker enters and destroys an opponent's token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Kraul Whipcracker"];
+covers = ["603.6a", "601.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = { green: 1 };
+  card oracle "b563ae31-338e-4bcc-a05f-d7ed7c3fe46e" as $card { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $sprout;
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+}

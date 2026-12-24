@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rest_reads.mutagen_counts_your_transformed_permanents";
+case = "Mutagen Connoisseur counts only the transformed permanents of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rest-reads", "persistence:rest-reads-mutagen-counts-your-transformed-permanents"];
+covers = ["613.4c", "701.27g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "07b4f5b5-47ef-43a5-af71-51693d775d4b" as $mutagen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "280d5601-802c-4607-9655-75cc83248210" as $turned { owner = A; controller = A; zone = battlefield; face = back; controlled_since = before_current_turn; }
+  card oracle "280d5601-802c-4607-9655-75cc83248210" as $front { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "280d5601-802c-4607-9655-75cc83248210" as $theirs { owner = B; controller = B; zone = battlefield; face = back; controlled_since = before_current_turn; }
+}
+
+actions {
+  checkpoint;
+  A pass priority;
+}

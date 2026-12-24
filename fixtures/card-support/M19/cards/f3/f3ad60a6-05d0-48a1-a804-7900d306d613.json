@@ -5,8 +5,16 @@
   "collector_numbers": [
     "291"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.M19.liliana-the-necromancer",
+    "set.M19.liliana-the-necromancer-return",
+    "set.M19.liliana-the-necromancer-three",
+    "set.M19.liliana-the-necromancer-ultimate"
+  ]
 }

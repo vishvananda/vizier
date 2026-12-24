@@ -2,10 +2,12 @@
 
 use std::cell::OnceCell;
 use std::collections::BTreeSet;
+use std::path::Path;
 
 use vizier_content_magic::{
     AdmittedCatalog, ArtifactError, CardCompilerInput, CardSource, CatalogCompiler,
-    OracleGrammarSnapshot, compile_inputs, load_cardpack_with_reports, meld_source_names,
+    OracleGrammarSnapshot, compile_inputs, content_parts::load_pack_with_reports,
+    meld_source_names,
 };
 use vizier_core::{CanonicalHasher, Hash256};
 use vizier_magic::CardPack;
@@ -24,8 +26,9 @@ pub(crate) struct OraclePackCompiler {
 }
 
 impl OraclePackCompiler {
-    pub(crate) fn new(artifact: &[u8]) -> Result<Self, ComplianceError> {
-        let artifact = load_cardpack_with_reports(artifact).map_err(|error| pack_error(&error))?;
+    /// Admits the pack at `path`: a single artifact or a release directory.
+    pub(crate) fn new(path: &Path) -> Result<Self, ComplianceError> {
+        let artifact = load_pack_with_reports(path).map_err(|error| pack_error(&error))?;
         let pack = artifact.pack();
         if pack.manifest.compiler_hash != OracleGrammarSnapshot::compiler_hash()
             || !vizier_content_magic::contains_only_official_and_embedded_definitions(&pack.catalog)
@@ -275,3 +278,7 @@ fn compile_overlay(
     )
     .map_err(|error| pack_error(&error))
 }
+
+#[cfg(test)]
+#[path = "oracle_pack_tests.rs"]
+mod tests;

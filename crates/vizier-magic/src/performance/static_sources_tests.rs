@@ -252,6 +252,7 @@ fn temporary_static_ability_grants_expand_warm_candidates_until_removed() {
                 copiable: values,
                 copied_from: ObjectReference::Live(objects[0]),
                 established_at,
+                beneath: Vec::new(),
             })),
         },
     );

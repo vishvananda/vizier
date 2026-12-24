@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.DMU.lagomos-hand-of-hatred";
+case = "Lagomos makes a hasty trampling 2/1 Elemental at its own combat only and it is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Lagomos, Hand of Hatred"];
+covers = ["507.1", "702.10b", "702.19b", "603.7b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "12c98c1e-7e02-473d-b494-ad8a0731fe82" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wisp -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$wisp: 1, B: 1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+}

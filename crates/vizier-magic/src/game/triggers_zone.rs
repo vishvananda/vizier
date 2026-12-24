@@ -1,10 +1,21 @@
+use std::collections::BTreeSet;
+
+use vizier_content_magic::AbilityZone;
 use vizier_core::{EventSeq, PlayerId};
 
+use super::departure_limits::instances::Before;
 use super::{DepartureLimits, ObservedTrigger, observation};
+use crate::game::trigger_rule::{Cause, Rules};
 use crate::state::{
     EffectKind, MagicEventKind, MagicState, ObjectReference, RulesSource, TypedValue,
     ZoneChangeBatch,
 };
+
+#[path = "triggers_zone_created.rs"]
+mod created_watch;
+
+#[path = "triggers_zone_grouped.rs"]
+pub(super) mod grouped;
 
 use super::super::EngineFault;
 use crate::game::query::RulesQuery;
@@ -60,6 +71,127 @@ pub(in crate::game) fn collect_zone_triggers(
     Ok(removals)
 }
 
+/// The delayed triggered abilities of this flow that watch zone changes, each
+/// with whether this batch has used it up.
+/// Whether a card left a graveyard for a hand or a library.
+fn leaves_graveyard_unseen(change: &observation::ObservedZoneChange) -> bool {
+    change.from == Some(AbilityZone::Graveyard)
+        && matches!(change.to, Some(AbilityZone::Hand | AbilityZone::Library))
+}
+
+fn watching_effects(
+    query: RulesQuery<'_>,
+) -> Vec<(
+    crate::state::EffectId,
+    &crate::state::EffectState,
+    &crate::state::DelayedTriggerEffect,
+    bool,
+)> {
+    query
+        .effects()
+        .filter(|(_, effect)| effect.flow.is_none_or(|flow| flow == query.address().flow))
+        .filter_map(|(id, effect)| {
+            let EffectKind::DelayedTrigger(trigger) = &effect.kind else {
+                return None;
+            };
+            ((trigger.event_kind == super::super::schedule::CATALOG_EVENT_SCHEDULE
+                || trigger.event_kind == super::super::schedule::CATALOG_SPELL_CAST_SCHEDULE
+                || trigger.event_kind == super::super::schedule::CREATED_WATCH_SCHEDULE
+                || trigger.event_kind == super::super::schedule::CREATED_NEXT_SCHEDULE)
+                && query.duration_active(&effect.duration))
+            .then_some((id, effect, trigger, false))
+        })
+        .collect::<Vec<_>>()
+}
+
+/// Whether the batch casts a spell that a card in a graveyard can observe.
+fn graveyard_casts_possible(query: RulesQuery<'_>, batch: &ZoneChangeBatch) -> bool {
+    !query.pack.graveyard_cast_triggers.is_empty()
+        && batch
+            .transitions
+            .iter()
+            .flat_map(|transition| &transition.successors)
+            .any(|successor| matches!(successor.object.role, crate::state::ObjectRole::Spell(_)))
+}
+
+/// What a zone change did, as a rule about triggers reads it.
+fn rule_cause(change: &observation::ObservedZoneChange) -> Cause {
+    Cause::zone_change(
+        change.from,
+        change.to,
+        change.old_lki.map(ObjectReference::LastKnown),
+        &change.reference,
+    )
+}
+
+/// The values that a watcher of the next spell copy captures at the cast.
+fn copy_captures(
+    query: RulesQuery<'_>,
+    ability: &vizier_content_magic::AbilityDefinition,
+    (effect, delayed_trigger): (
+        &crate::state::EffectState,
+        &crate::state::DelayedTriggerEffect,
+    ),
+    observed: &observation::ObservedZoneChange,
+) -> Result<Vec<TypedValue>, EngineFault> {
+    if !super::super::effect_capture_layout::delayed_registration_disclosable(
+        query.pack.catalog(),
+        effect.program,
+        delayed_trigger,
+        &effect.captured,
+    ) {
+        return Err(EngineFault::UnsupportedTriggerEffect);
+    }
+    super::super::storm::cast_captures(query, ability, &observed.reference, observed.controller)
+}
+
+/// Binds the records that awaited a spell which became cast. A granted
+/// cascade or storm is an ability of this spell, so it triggers on this cast
+/// (rules 601.2i, 702.40b and 702.85c).
+fn bind_spell_changes(
+    query: RulesQuery<'_>,
+    (rules, cause): (&Rules, &[Cause]),
+    observed: &observation::ObservedZoneChange,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+    removals: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let Some(caster) = observed
+        .controller
+        .filter(|_| observation::is_spell_cast(observed))
+    else {
+        return Ok(());
+    };
+    let abilities = crate::game::spell_change::bind(query, &observed.reference, caster, removals)?;
+    let ObjectReference::Live(spell) = observed.reference else {
+        return Ok(());
+    };
+    if abilities.is_empty() {
+        return Ok(());
+    }
+    let source = observation::TriggerSource {
+        address: query.address(),
+        reference: observed.reference.clone(),
+        old_object: spell,
+        abilities,
+        controller: caster,
+        last_known: false,
+        stack_source: true,
+    };
+    let casts = output.len();
+    collect_cast_triggers(
+        query,
+        &source,
+        AbilityZone::Stack,
+        observed,
+        caused_by,
+        output,
+        removals,
+    )?;
+    rules.apply(query, output, casts, cause);
+    Ok(())
+}
+
 pub(super) fn collect_in_flow(
     query: RulesQuery<'_>,
     batch: &ZoneChangeBatch,
@@ -70,45 +202,86 @@ pub(super) fn collect_in_flow(
     departure_limits: &mut DepartureLimits,
 ) -> Result<(), EngineFault> {
     removals.extend(super::super::haunt::removals(query));
-    let sources = observation::trigger_sources(query, batch)?;
-    let mut delayed = query
-        .effects()
-        .filter(|(_, effect)| effect.flow.is_none_or(|flow| flow == query.address().flow))
-        .filter_map(|(id, effect)| {
-            let EffectKind::DelayedTrigger(trigger) = &effect.kind else {
-                return None;
-            };
-            ((trigger.event_kind == super::super::schedule::CATALOG_EVENT_SCHEDULE
-                || trigger.event_kind == super::super::schedule::CATALOG_SPELL_CAST_SCHEDULE
-                || trigger.event_kind == super::super::schedule::NEXT_SPELL_ABILITY_SCHEDULE)
-                && query.duration_active(&effect.duration))
-            .then_some((id, effect, trigger, false))
-        })
-        .collect::<Vec<_>>();
+    let mut sources = departure_limits.before.sources(query, batch)?;
+    emblem_sources(query, &mut sources)?;
+    graveyard_zone_sources(query, batch, &mut sources)?;
+    let mut delayed = watching_effects(query);
     #[cfg(any(test, feature = "runtime-profiling"))]
     crate::state::profile::record_delayed_trigger_scan(query.effects().count(), delayed.len());
-    if sources.is_empty() && delayed.is_empty() && departure_limits.is_empty() {
+    if sources.is_empty()
+        && delayed.is_empty()
+        && departure_limits.is_empty()
+        && !graveyard_casts_possible(query, batch)
+        && !crate::game::spell_change::awaits_cast(query, batch)
+    {
         return Ok(());
     }
-    for observed_zone_change in observations()? {
+    let observations = observations()?;
+    let rules = Rules::zone_change(query, departure_limits.trigger_rules.as_ref())?;
+    grouped::collect(
+        query,
+        (&rules, &departure_limits.before),
+        &sources,
+        &observations,
+        caused_by,
+        output,
+        removals,
+    )?;
+    for observed_zone_change in observations {
+        let cause = [rule_cause(&observed_zone_change)];
         collect_catalog_triggers(
             query,
+            (&rules, &cause, &departure_limits.before),
             &sources,
             &observed_zone_change,
             caused_by,
             output,
             removals,
         )?;
-        departure_limits.collect(query, &observed_zone_change, caused_by, output, removals)?;
+        departure_limits.collect(
+            query,
+            (&rules, &cause),
+            &observed_zone_change,
+            caused_by,
+            output,
+            removals,
+        )?;
+        bind_spell_changes(
+            query,
+            (&rules, &cause),
+            &observed_zone_change,
+            caused_by,
+            output,
+            removals,
+        )?;
         for (id, effect, delayed_trigger, consumed) in &mut delayed {
             if *consumed {
                 continue;
             }
-            let next_spell =
-                delayed_trigger.event_kind == super::super::schedule::NEXT_SPELL_ABILITY_SCHEDULE;
-            if delayed_trigger.event_kind == super::super::schedule::CATALOG_SPELL_CAST_SCHEDULE
-                || next_spell
+            if delayed_trigger.event_kind == super::super::schedule::CREATED_WATCH_SCHEDULE
+                || delayed_trigger.event_kind == super::super::schedule::CREATED_NEXT_SCHEDULE
             {
+                let fired = created_watch::observe(
+                    query,
+                    (&rules, &cause),
+                    (effect, delayed_trigger),
+                    &observed_zone_change,
+                    caused_by,
+                    output,
+                    removals,
+                )?;
+                if fired
+                    && delayed_trigger.event_kind == super::super::schedule::CREATED_NEXT_SCHEDULE
+                {
+                    *consumed = true;
+                    removals.push(MagicEventKind::EffectRemoved {
+                        effect: *id,
+                        before: (*effect).clone(),
+                    });
+                }
+                continue;
+            }
+            if delayed_trigger.event_kind == super::super::schedule::CATALOG_SPELL_CAST_SCHEDULE {
                 if !observation::is_spell_cast(&observed_zone_change) {
                     continue;
                 }
@@ -128,11 +301,7 @@ pub(super) fn collect_in_flow(
                     ability,
                     &observed_zone_change,
                     controller,
-                    if next_spell {
-                        &observed_zone_change.reference
-                    } else {
-                        source
-                    },
+                    source,
                 )? {
                     continue;
                 }
@@ -141,21 +310,11 @@ pub(super) fn collect_in_flow(
                     ability,
                 );
                 let captured = if next_cast_copy {
-                    if next_spell
-                        || !super::super::effect_capture_layout::delayed_registration_disclosable(
-                            query.pack.catalog(),
-                            effect.program,
-                            delayed_trigger,
-                            &effect.captured,
-                        )
-                    {
-                        return Err(EngineFault::UnsupportedTriggerEffect);
-                    }
-                    super::super::storm::cast_captures(
+                    copy_captures(
                         query,
                         ability,
-                        &observed_zone_change.reference,
-                        observed_zone_change.controller,
+                        (effect, delayed_trigger),
+                        &observed_zone_change,
                     )?
                 } else {
                     effect.captured.clone()
@@ -163,11 +322,7 @@ pub(super) fn collect_in_flow(
                 output.push(ObservedTrigger {
                     address: query.address(),
                     ability: ability.clone(),
-                    source: if next_spell {
-                        observed_zone_change.reference.clone()
-                    } else {
-                        source.clone()
-                    },
+                    source: source.clone(),
                     controller,
                     caused_by,
                     captured,
@@ -178,12 +333,6 @@ pub(super) fn collect_in_flow(
                         effect: *id,
                         before: (*effect).clone(),
                     });
-                } else if next_spell {
-                    removals.push(super::super::schedule::consume_next_spell_grant(
-                        effect,
-                        observed_zone_change.reference.clone(),
-                        ability.id,
-                    ));
                 }
                 continue;
             }
@@ -225,6 +374,10 @@ pub(super) fn collect_in_flow(
                 let RulesSource::Object(source) = &effect.source else {
                     return Err(EngineFault::UnsupportedTriggerEffect);
                 };
+                // A prohibited trigger does not use up the watcher.
+                if rules.instances(query, source, ability, &cause) == 0 {
+                    continue;
+                }
                 output.push(ObservedTrigger {
                     address: query.address(),
                     ability: ability.clone(),
@@ -260,8 +413,174 @@ pub(super) fn collect_in_flow(
     Ok(())
 }
 
+/// The emblems that wait for a zone change or a cast (rules 113.6 and 114.4).
+/// They are not on the battlefield, so this walks the emblems of the command
+/// zone: the work is linear in their number and in their abilities.
+fn emblem_sources(
+    query: RulesQuery<'_>,
+    sources: &mut Vec<observation::TriggerSource>,
+) -> Result<(), EngineFault> {
+    use vizier_content_magic::TriggerEventKind;
+    for id in super::step_sources::emblems(query) {
+        let object = query.object(id).ok_or(EngineFault::AbilityDefinition)?;
+        let crate::state::ObjectRole::Emblem { controller } = object.role else {
+            return Err(EngineFault::AbilityDefinition);
+        };
+        let definition = crate::state::emblem::object_template(query.pack, object)
+            .ok_or(EngineFault::AbilityDefinition)?;
+        let abilities = query
+            .pack
+            .default_face(definition)
+            .ok_or(EngineFault::AbilityDefinition)?
+            .abilities
+            .iter()
+            .copied()
+            .filter(|ability| {
+                query
+                    .pack
+                    .catalog()
+                    .ability(*ability)
+                    .is_some_and(|ability| {
+                        ability.active_zones.zones.contains(&AbilityZone::Command)
+                            && ability.trigger.as_ref().is_some_and(|trigger| {
+                                trigger.observes(TriggerEventKind::ZoneChange)
+                                    || trigger.observes(TriggerEventKind::SpellCast)
+                            })
+                    })
+            })
+            .collect::<Vec<_>>();
+        if abilities.is_empty() {
+            continue;
+        }
+        sources.push(observation::TriggerSource {
+            address: query.address(),
+            reference: ObjectReference::Live(id),
+            old_object: id,
+            abilities,
+            controller,
+            last_known: false,
+            stack_source: false,
+        });
+    }
+    Ok(())
+}
+
+/// The cards in graveyards that wait for a permanent to enter or to leave, or
+/// for a card to be put into a graveyard (rule 113.6m). The work is linear in
+/// the graveyard cards, and only for a pack that has such a card and an event
+/// of a permanent or of a graveyard.
+fn graveyard_zone_sources(
+    query: RulesQuery<'_>,
+    batch: &ZoneChangeBatch,
+    sources: &mut Vec<observation::TriggerSource>,
+) -> Result<(), EngineFault> {
+    let index = &query.pack.graveyard_entry_triggers;
+    if index.is_empty() {
+        return Ok(());
+    }
+    let game = query.active_game();
+    let any_graveyard_card = game.players.values().any(|player| {
+        game.regions
+            .get(player.regions.graveyard)
+            .is_some_and(|region| !region.loose_objects.is_empty())
+    });
+    if !any_graveyard_card {
+        return Ok(());
+    }
+    let permanent =
+        |role: &crate::state::ObjectRole| matches!(role, crate::state::ObjectRole::Permanent(_));
+    let is_graveyard = |loc: crate::state::ObjectLocation| {
+        loc.container.is_none()
+            && game
+                .players
+                .values()
+                .any(|player| player.regions.graveyard == loc.region)
+    };
+    if !batch.transitions.iter().any(|transition| {
+        permanent(&transition.last_known.object.role)
+            || transition.successors.iter().any(|successor| {
+                permanent(&successor.object.role) || is_graveyard(successor.object.location)
+            })
+    }) {
+        return Ok(());
+    }
+    // A leaves-the-battlefield ability looks back (rule 603.10a): a card that
+    // this event moves was not yet in the graveyard.
+    let arrived = batch
+        .transitions
+        .iter()
+        .flat_map(|transition| &transition.successors)
+        .map(|successor| successor.object.id)
+        .collect::<BTreeSet<_>>();
+    for player in query.players_in_apnap_order_iter() {
+        let Some(graveyard_region) = game
+            .players
+            .get(&player)
+            .and_then(|state| game.regions.get(state.regions.graveyard))
+        else {
+            continue;
+        };
+        for id in &graveyard_region.loose_objects {
+            let Some(abilities) = query
+                .object(*id)
+                .and_then(|object| object.representation.card_like())
+                .and_then(|card| index.get(&card.face.face))
+            else {
+                continue;
+            };
+            let mut abilities = abilities.clone();
+            if arrived.contains(id) {
+                abilities.retain(|ability| {
+                    !query
+                        .pack
+                        .catalog()
+                        .ability(*ability)
+                        .is_some_and(crate::cardpack::graveyard_departure_observer)
+                });
+            }
+            sources.push(observation::TriggerSource {
+                address: query.address(),
+                reference: ObjectReference::Live(*id),
+                old_object: *id,
+                abilities,
+                // Its owner controls the ability (rule 113.8).
+                controller: query.owner(*id).ok_or(EngineFault::TriggerPlayer)?,
+                last_known: false,
+                stack_source: false,
+            });
+        }
+    }
+    Ok(())
+}
+
+/// The player of a zone change controls the object as it enters or as it last
+/// existed, discards it, or else owns it (CR 109.4, 603.6d, 603.10a).
+fn add_moved_player(
+    query: RulesQuery<'_>,
+    ability: &vizier_content_magic::AbilityDefinition,
+    change: &observation::ObservedZoneChange,
+    captured: &mut Vec<TypedValue>,
+) -> Result<(), EngineFault> {
+    super::super::trigger_event_values::add_event_player(
+        query.pack.catalog(),
+        ability,
+        vizier_content_magic::TriggerEventKind::ZoneChange,
+        change
+            .controller
+            .or_else(|| query.reference_owner(&change.reference)),
+        captured,
+    )
+}
+
+fn emblem(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
+    matches!(source, ObjectReference::Live(id) if query
+        .object(*id)
+        .is_some_and(|object| matches!(object.role, crate::state::ObjectRole::Emblem { .. })))
+}
+
 fn collect_catalog_triggers(
     query: RulesQuery<'_>,
+    (rules, causes, before): (&Rules, &[Cause], &Before),
     sources: &[observation::TriggerSource],
     observed_zone_change: &observation::ObservedZoneChange,
     caused_by: EventSeq,
@@ -269,18 +588,40 @@ fn collect_catalog_triggers(
     designations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     for source in sources {
+        let mut counted = BTreeSet::new();
         for ability in source
             .abilities
             .iter()
             .filter_map(|id| query.pack.catalog().ability(*id))
             .filter(|ability| {
-                !super::super::trigger_once_each_turn::observes_death(ability)
+                !super::super::trigger_once_each_turn::observes_departure(ability)
+                    && !grouped::observes(ability)
                     && ability.trigger.as_ref().is_some_and(|trigger| {
                         trigger.observes(vizier_content_magic::TriggerEventKind::ZoneChange)
                     })
             })
         {
             if observation::trigger_matches(query, source, ability, observed_zone_change)? {
+                // A prohibited trigger does not spend a limit.
+                let instances = rules.instances(query, &source.reference, ability, causes);
+                if instances == 0 {
+                    continue;
+                }
+                let granted = match before.instances(query, source, ability)? {
+                    Some(granted) if counted.insert(ability.id) => granted,
+                    Some(_) => continue,
+                    None => 1,
+                };
+                if granted == 0
+                    || !super::super::trigger_once_each_turn::event_holds(
+                        query,
+                        &source.reference,
+                        source.controller,
+                        ability,
+                    )?
+                {
+                    continue;
+                }
                 let count = match source.reference {
                     ObjectReference::Live(object) => super::super::trigger_once_each_turn::admit(
                         query,
@@ -301,6 +642,12 @@ fn collect_catalog_triggers(
                     controller: source.controller,
                     caused_by,
                     captured: if ability.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
+                            || trigger.captures_discarding_player()
+                    }) {
+                        vec![TypedValue::Player(observed_zone_change.controller
+                            .ok_or(EngineFault::ZoneTriggerMissingMetadata)?)]
+                    } else if ability.trigger.as_ref().is_some_and(|trigger| {
                         trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
                     }) {
                         vec![TypedValue::Player(observed_zone_change.battlefield_actor
@@ -348,6 +695,14 @@ fn collect_catalog_triggers(
                             super::super::query::attached_object_for_reference(query, &source.reference)
                                 .map(ObjectReference::Live)
                                 .ok_or(EngineFault::ZoneTriggerMissingMetadata)?
+                        } else if let (true, Some(last_known)) = (
+                            leaves_graveyard_unseen(observed_zone_change),
+                            observed_zone_change.old_lki,
+                        ) {
+                            // The card is where only its owner can see it, so
+                            // the ability reads it as it last existed in the
+                            // graveyard (rule 603.10a).
+                            ObjectReference::LastKnown(last_known)
                         } else {
                             observed_zone_change.reference.clone()
                         };
@@ -401,19 +756,86 @@ fn collect_catalog_triggers(
                                 .into(),
                             ));
                         }
+                        add_moved_player(query, ability, observed_zone_change, &mut captured)?;
                         captured
                     },
-                }, count));
+                }, count * instances * granted));
             }
         }
+        let zone = if source.stack_source {
+            AbilityZone::Stack
+        } else if emblem(query, &source.reference) {
+            AbilityZone::Command
+        } else {
+            AbilityZone::Battlefield
+        };
+        let casts = output.len();
         collect_cast_triggers(
             query,
             source,
+            zone,
             observed_zone_change,
             caused_by,
             output,
             designations,
         )?;
+        rules.apply(query, output, casts, causes);
+    }
+    if observation::is_spell_cast(observed_zone_change)
+        && !query.pack.graveyard_cast_triggers.is_empty()
+    {
+        let casts = output.len();
+        collect_graveyard_cast_triggers(
+            query,
+            observed_zone_change,
+            caused_by,
+            output,
+            designations,
+        )?;
+        rules.apply(query, output, casts, causes);
+    }
+    Ok(())
+}
+
+// CR 113.6m and 108.4a. A card that moves itself out of the graveyard
+// observes the cast from there, under its owner's control.
+fn collect_graveyard_cast_triggers(
+    query: RulesQuery<'_>,
+    observed: &observation::ObservedZoneChange,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+    designations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    for player in query.players_in_apnap_order_iter() {
+        let Some(graveyard) =
+            query.optional_location(crate::state::ZoneKind::Graveyard, Some(player))
+        else {
+            continue;
+        };
+        let cards = query.objects_in(graveyard).iter().filter_map(|&id| {
+            let card = query.object(id)?.representation.card_like()?;
+            Some((id, card.face.face))
+        });
+        for (id, abilities) in query.pack.graveyard_cast_sources(cards) {
+            let source = observation::TriggerSource {
+                address: query.address(),
+                reference: ObjectReference::Live(id),
+                old_object: id,
+                abilities: abilities.to_vec(),
+                controller: query.owner(id).ok_or(EngineFault::TriggerPlayer)?,
+                last_known: false,
+                stack_source: false,
+            };
+            collect_cast_triggers(
+                query,
+                &source,
+                AbilityZone::Graveyard,
+                observed,
+                caused_by,
+                output,
+                designations,
+            )?;
+        }
     }
     Ok(())
 }
@@ -421,6 +843,7 @@ fn collect_catalog_triggers(
 fn collect_cast_triggers(
     query: RulesQuery<'_>,
     source: &observation::TriggerSource,
+    zone: AbilityZone,
     observed: &observation::ObservedZoneChange,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
@@ -436,23 +859,48 @@ fn collect_cast_triggers(
     {
         return Ok(());
     }
+    let mut definitions = Vec::new();
+    let mut counted = std::collections::BTreeSet::new();
     for ability in source
         .abilities
         .iter()
         .filter_map(|id| query.pack.catalog().ability(*id))
         .filter(|ability| {
-            ability
-                .trigger
-                .as_ref()
-                .is_some_and(|trigger| trigger.observes(TriggerEventKind::SpellCast))
+            ability.active_zones.zones.contains(&zone)
+                && ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::SpellCast))
         })
     {
+        // Two static grants of one definition put it in a permanent's list
+        // once. Count the instances it has (rule 702.108b). A once-each-turn
+        // limit counts every instance in one admission.
+        let instances = if zone != AbilityZone::Battlefield {
+            1
+        } else if !counted.insert(ability.id) {
+            0
+        } else if super::super::trigger_once_each_turn::uses_limit(ability) {
+            1
+        } else {
+            query
+                .ability_instance_count(object, ability.id, &source.abilities)
+                .map_err(|_| EngineFault::Characteristics)?
+        };
+        definitions.extend(std::iter::repeat_n(ability, instances));
+    }
+    for ability in definitions {
         if !observation::spell_cast_matches(
             query,
             ability,
             observed,
             source.controller,
             &source.reference,
+        )? || !super::super::trigger_once_each_turn::event_holds(
+            query,
+            &source.reference,
+            source.controller,
+            ability,
         )? {
             continue;
         }

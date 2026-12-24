@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.malakir-blood-priest";
+case = "A party of a Cleric and a Rogue makes the opponent lose 2 life and the controller gain 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Malakir Blood-Priest"];
+covers = ["603.6a", "700.8", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3a3cb6fe-24ef-4c09-8ff8-f303fc472a8b" as $card { owner = A; zone = hand; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

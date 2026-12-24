@@ -1,10 +1,8 @@
 //! Void's Magic-specific turn predicate, recorded from primitive events.
-use std::collections::BTreeMap;
-
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{
-    CharacteristicRules, GameInstanceId, HistoryFactKind, HistoryObservation,
-    HistoryObservationKind, MagicEventKind, MagicState, ObjectRole, WarpCost, ZoneKind,
+    CharacteristicRules, HistoryFactKind, HistoryObservation, HistoryObservationKind,
+    MagicEventKind, MagicState, ObjectRole, WarpCost, ZoneKind,
 };
 
 pub(super) fn condition(query: RulesQuery<'_>) -> bool {
@@ -21,7 +19,7 @@ pub(super) fn observe(
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
     event: &MagicEventKind,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut super::turn_history::GameObservations,
 ) -> Result<(), EngineFault> {
     let MagicEventKind::ZoneChanged(batch) = event else {
         return Ok(());
@@ -58,14 +56,14 @@ pub(super) fn observe(
         .into_iter()
         .flatten()
         {
-            facts
-                .entry(batch.game)
-                .or_default()
-                .push(HistoryObservation {
+            facts.push(
+                batch.game,
+                HistoryObservation {
                     flow: context.address().flow,
                     turn: context.flow().turn.turn,
                     kind,
-                });
+                },
+            );
         }
     }
     Ok(())

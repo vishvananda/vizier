@@ -1,0 +1,11 @@
+legal;
+$card.card_types = ["Artifact", "Creature"];
+$card.power = 8;
+$card.zone = battlefield;
+$card.damage = 4;
+$p.tapped = true;
+$q.tapped = true;
+$b1.zone = B.graveyard;
+$b2.zone = B.graveyard;
+B.life = 20;
+stack.objects = [];

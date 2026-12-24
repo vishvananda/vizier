@@ -5,8 +5,15 @@
   "collector_numbers": [
     "117"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.SCG.dragon-fangs",
+    "set.SCG.dragon-fangs-return",
+    "set.SCG.dragon-fangs-theirs"
+  ]
 }

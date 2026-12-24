@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DMC.ayesha-tanaka-armorer";
+case = "Ayesha with power three puts three artifacts from the top four onto the battlefield tapped, and the fifth card stays on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Ayesha Tanaka, Armorer"];
+covers = ["508.3a", "701.20e", "613.4c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "59fcd09c-4633-457e-b36a-488e94c1c941" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sixth; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a_fifth; card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $d_construct; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $c_sword; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_memnite; card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $a_rod; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = [$b_memnite, $c_sword, $d_construct];
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

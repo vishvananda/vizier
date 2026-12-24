@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.HOB.f-li-the-pathfinder-no-story";
+case = "Without an enduring story Fíli and its Dwarf token stay 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Fíli the Pathfinder"];
+covers = ["702.195a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 }; mana B = {};
+  card oracle "c91c7d6b-a502-4b66-9509-3c1eda00e763" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

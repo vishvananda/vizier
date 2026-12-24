@@ -1,11 +1,12 @@
-use crate::{EffectSpec, TriggerControllerScope};
+use crate::TriggerControllerScope;
 
 fn attached_creature_can_gain_a_triggered_token_ability() {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000714","name":"Generic Token Aura","layout":"normal","mana_cost":"{2}{W}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature has \"At the beginning of your upkeep, create a 1/1 white Human creature token.\""}"#;
     let ruleset = crate::default_ruleset().expect("default ruleset");
-    let compiled = crate::compile_json_line(source, &ruleset).unwrap_or_else(|coverage| {
-        panic!("generic Aura token trigger did not compile: {coverage:?}")
-    });
+    let compiled =
+        crate::compiler::compile_oracle_fixture(source, &ruleset).unwrap_or_else(|coverage| {
+            panic!("generic Aura token trigger did not compile: {coverage:?}")
+        });
     let trigger = compiled
         .abilities
         .iter()
@@ -19,10 +20,8 @@ fn attached_creature_can_gain_a_triggered_token_ability() {
             .map(|trigger| trigger.controller_scope),
         Some(TriggerControllerScope::SourceController)
     );
-    assert!(matches!(
-        trigger.spec.effects.as_slice(),
-        [EffectSpec::CreateToken { token, .. }] if token.subtypes == ["Human"]
-    ));
+    assert_eq!(compiled.tokens.len(), 1);
+    assert_eq!(compiled.tokens[0].spec.subtypes, ["Human"]);
 }
 
 fn assigned_authority_source_compiles_through_the_generic_grant_path() {

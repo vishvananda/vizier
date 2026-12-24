@@ -6,8 +6,15 @@
     "244",
     "367"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.SOS.witherbloom-charm",
+    "set.SOS.witherbloom-charm-large",
+    "set.SOS.witherbloom-charm-small"
+  ]
 }

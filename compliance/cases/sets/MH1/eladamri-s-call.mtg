@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH1.eladamri-s-call";
+case = "Eladamri's Call puts the offered creature card into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Eladamri's Call"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "4acb6612-54e8-428d-acb6-c7259a5ad6a8" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell;
+    card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $creature;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

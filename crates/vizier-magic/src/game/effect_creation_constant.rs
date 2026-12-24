@@ -1,8 +1,8 @@
 //! Instantiate constant characteristic parts using the existing layer constructors.
 use super::{
-    Color, ContinuousEffect, ContinuousEffectContext, ContinuousEffectMutation, ContinuousLayer,
-    Duration, EffectId, EffectKind, EffectState, EngineFault, LayerPart, MagicEventKind,
-    ObjectReference, RulesQuery, RulesSource, TypedValue, locked_affected_set,
+    ContinuousEffect, ContinuousEffectContext, ContinuousEffectMutation, ContinuousLayer, Duration,
+    EffectId, EffectKind, EffectState, EngineFault, LayerPart, MagicEventKind, ObjectReference,
+    RulesQuery, RulesSource, TypedValue, locked_affected_set,
 };
 
 pub(super) fn mutation(
@@ -26,19 +26,20 @@ pub(super) fn mutation(
                 (*power, Some(*toughness)),
             ),
         Op::SetColorSet(mask) => {
-            let color = vizier_content_magic::ManaColor::from_runtime_bit(*mask)
-                .ok_or(EngineFault::Characteristics)?;
-            let color = match color {
-                vizier_content_magic::ManaColor::White => Color::White,
-                vizier_content_magic::ManaColor::Blue => Color::Blue,
-                vizier_content_magic::ManaColor::Black => Color::Black,
-                vizier_content_magic::ManaColor::Red => Color::Red,
-                vizier_content_magic::ManaColor::Green => Color::Green,
-                vizier_content_magic::ManaColor::Colorless => {
-                    return Err(EngineFault::Characteristics);
-                }
-            };
-            engine.color_effect(effect_id, context, target, color)
+            if let Some(words) = context.color_words {
+                return engine
+                    .color_set_effect(effect_id, context, target, words.bits())
+                    .map(Some);
+            }
+            let mask = text_color_mask(engine, context, request, *mask);
+            engine.color_set_effect(effect_id, context, target, mask)?
+        }
+        Op::AddColorSet(mask) => {
+            let mask = context.color_words.map_or_else(
+                || text_color_mask(engine, context, request, *mask),
+                vizier_content_magic::ColorSet::bits,
+            );
+            engine.color_addition_effect(effect_id, context, target, mask)?
         }
         Op::SetCardName(hash) => {
             let (name, _) =
@@ -72,7 +73,58 @@ pub(super) fn mutation(
                 ],
             })
         }
+        Op::RemoveAllAbilities {
+            continues_until_end_of_turn_after_source_leaves: false,
+        } => MagicEventKind::EffectCreated(EffectState {
+            id: effect_id,
+            game: engine.address().game,
+            flow: Some(engine.active_flow_id()),
+            source: RulesSource::Object(context.source_object.clone()),
+            controller: Some(context.controller),
+            created_at: engine.next_timestamp(),
+            duration: Duration::Permanent,
+            program: context.provenance_program,
+            kind: EffectKind::Continuous(ContinuousEffect {
+                affected: locked_affected_set(engine, target),
+                duration_conditions: Vec::new(),
+                parts: vec![LayerPart {
+                    layer: ContinuousLayer::Ability,
+                    operation: super::super::command::REMOVE_ALL_ABILITIES_EFFECT,
+                    capture_range: 0..1,
+                    timestamp: engine.next_timestamp(),
+                    depends_on: Vec::new(),
+                    reads: Vec::new(),
+                    writes: Vec::new(),
+                }],
+            }),
+            captured: vec![TypedValue::Object(ObjectReference::Live(target))],
+        }),
         _ => return Ok(None),
     };
     Ok(Some(event))
+}
+
+/// The color words of a resolving spell, as its text reads now (rule 612.2).
+/// An ability has the words it captured, or the printed words when it
+/// captured none.
+fn text_color_mask(
+    engine: RulesQuery<'_>,
+    context: ContinuousEffectContext<'_>,
+    request: &ContinuousEffectMutation<'_>,
+    mask: u8,
+) -> u8 {
+    let is_live_spell = context.source_object == context.duration_source
+        && matches!(context.duration_source, ObjectReference::Live(_))
+        && engine
+            .reference_object(context.duration_source)
+            .is_some_and(|object| matches!(&object.role, crate::state::ObjectRole::Spell(_)));
+    if !is_live_spell || !super::super::activation_announcement::spells_color_words(mask) {
+        return mask;
+    }
+    let substitutions = super::super::text_words::ability_substitutions(
+        engine,
+        context.duration_source,
+        request.source_ability,
+    );
+    super::super::text_words::color_bits(mask, &substitutions)
 }

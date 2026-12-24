@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.timed_sets.returned_creature_has_both_granted_abilities";
+case = "The returned creature attacks and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["613.1f", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = battlefield; }
+  card oracle "c0efafc6-8ffb-4908-ae64-3f391722370a" as $carnage { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $mystic { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $carnage;
+  A choose for $carnage choice 0 = $bears;
+  A attack [$bears] at B;
+}

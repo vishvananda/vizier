@@ -1,0 +1,18 @@
+legal;
+B.life = 16;
+A.life = 23;
+$card.zone = A.graveyard;
+$bear.power = 2;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Dog"];
+$created_token_2.subtypes = ["Dog"];
+battlefield.objects = [$bear, $created_token_1, $created_token_2, $plains1, $plains2, $plains3, $plains4, $plains5, $plains6];
+stack.objects = [];
+$plains1.tapped = true;
+$plains2.tapped = true;
+$plains3.tapped = true;
+$plains4.tapped = true;
+$plains5.tapped = true;
+$plains6.tapped = true;

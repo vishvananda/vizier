@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.play_permissions.any_color_permitted_card";
+case = "Green mana casts a permitted red spell that an opponent owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permissions"];
+covers = ["601.2a", "609.4b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "068699a9-dd5c-428b-96eb-fd085dda71e9" as $mugger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $source { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs;
+  }
+}
+
+actions {
+  A attack [$mugger] at B;
+  A activate $source ability printed 1;
+  A cast $theirs targeting B;
+}

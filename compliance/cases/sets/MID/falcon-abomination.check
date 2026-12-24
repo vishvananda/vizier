@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

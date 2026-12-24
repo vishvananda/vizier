@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SNC.sticky-fingers";
+case = "The enchanted creature makes a Treasure when it damages a player and its death draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Sticky Fingers"];
+covers = ["702.111b", "603.2", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "fa8ddc13-5108-4fe9-b3aa-dc28df476f7b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+  A pass priority;
+  B cast $murder targeting $bear;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.APC.urborg-elf";
+case = "Urborg Elf pays for spells that need black, green, blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Urborg Elf"];
+covers = ["106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c382817-5c62-44ff-8f29-d283e65712a1" as $source_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_1 { owner = A; zone = hand; }
+  card oracle "9c382817-5c62-44ff-8f29-d283e65712a1" as $source_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_2 { owner = A; zone = hand; }
+  card oracle "9c382817-5c62-44ff-8f29-d283e65712a1" as $source_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell_1;
+  A cast $spell_2;
+  A cast $spell_3;
+}

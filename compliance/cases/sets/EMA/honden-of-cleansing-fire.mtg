@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EMA.honden-of-cleansing-fire";
+case = "Honden of Cleansing Fire gains two life for each of the two Shrines its controller controls and counts no Shrine of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Honden of Cleansing Fire"];
+covers = ["503.1a", "603.3b", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $winds { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_top; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

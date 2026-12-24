@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.combat.attached_attacks_alone";
+case = "An enchanted creature restricted to attacking alone cannot attack with another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "attachment", "aura", "combat", "attack", "illegal", "boundary:recipient-root-order"];
+covers = ["303.4", "508.1c", "611.3b"];
+state {
+  mana A = { colorless: 1, red: 1 };
+  card oracle "fee455f2-fcc4-47b1-a533-92fa1ae8ae63" as $aura { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $aura targeting $attacker;
+  A attack [$attacker, $other] at B;
+}

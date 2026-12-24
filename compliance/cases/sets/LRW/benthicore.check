@@ -1,0 +1,9 @@
+legal;
+$card.tapped = false;
+$created_token_1.tapped = true;
+$created_token_2.tapped = true;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Merfolk", "Wizard"];
+$created_token_1.power = 1;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+stack.objects = [];

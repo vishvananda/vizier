@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BRO.perimeter-patrol";
+case = "Perimeter Patrol gets one power for each artifact of its controller that enters, and none for other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Perimeter Patrol"];
+covers = ["603.6a", "603.2", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { colorless: 2 };
+  card oracle "ef625caf-c5d3-47f4-b1fb-bd040c5d864c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3 { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A cast $bear;
+  A pass priority;
+  B cast $ramen;
+  A cast $m1;
+  A cast $m2;
+  A cast $m3;
+}

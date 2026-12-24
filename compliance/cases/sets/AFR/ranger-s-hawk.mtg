@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFR.ranger-s-hawk";
+case = "The Hawk taps itself and another creature to venture, and each player loses a life in the first room";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Ranger's Hawk"];
+covers = ["701.49a", "602.2b", "309.4c", "602.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "44924f1e-edc4-481b-93f3-78606d4fd691" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 hold choosing { sacrifice = $helper; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority;
+  B pass priority;
+}

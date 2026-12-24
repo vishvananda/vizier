@@ -5,8 +5,15 @@
   "collector_numbers": [
     "175"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.M21.canopy-stalker",
+    "set.M21.canopy-stalker-blocked",
+    "set.M21.canopy-stalker-unblocked"
+  ]
 }

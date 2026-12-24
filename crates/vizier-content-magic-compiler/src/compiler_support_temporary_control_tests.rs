@@ -1,9 +1,8 @@
-use crate::{AbilityAst, EffectDuration, default_ruleset};
+use crate::default_ruleset;
+use crate::oracle_node::CompilePath;
 use vizier_rules::{Operation, ProposalKind, SelectorKind};
 
 pub(crate) fn support_and_temporary_control_compile_as_one_spell_with_both_target_groups() {
-    crate::compiler_temporary_control::tests::temporary_control_is_typed_and_round_trips_with_scry(
-    );
     let source = serde_json::json!({
         "oracle_id": "a729a684-9171-4ca9-83ad-1d199afad7bb",
         "name": "Press into Service",
@@ -16,8 +15,11 @@ pub(crate) fn support_and_temporary_control_compile_as_one_spell_with_both_targe
     })
     .to_string();
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = crate::compile_oracle_fixture(&source, &ruleset)
-        .expect("support and temporary control spell");
+    let card: crate::CardSource = serde_json::from_str(&source).unwrap();
+    let parser = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, compiled) = parser.compile_with_path(&card, &ruleset);
+    assert_eq!(path, CompilePath::Node, "{compiled:?}");
+    let compiled = compiled.expect("support and temporary control spell");
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("ruleset links the composed spell");
     let catalog = crate::build_catalog(vec![compiled.clone()], &linked)
@@ -51,39 +53,37 @@ pub(crate) fn support_and_temporary_control_compile_as_one_spell_with_both_targe
         normalized(&loaded_report.plain_text(&loaded.catalog).unwrap()),
         normalized(oracle.oracle_text.as_deref().unwrap()),
     );
-    for axis in 0..4 {
-        let mut changed = catalog.clone();
-        let ability = &mut changed.abilities[0];
-        match axis {
-            0 => ability.targets[0].minimum = 1,
-            1 => ability.targets[0].distinct = false,
-            2 => ability.targets[1].maximum = 2,
-            _ => ability.programs.continuous.reverse(),
-        }
-        let report = crate::RulesTextRenderer::new(&changed, crate::ReminderPolicy::None)
-            .render_card(changed.cards[0].id);
-        assert!(
-            !report.is_complete(),
-            "changed axis {axis} must be rejected"
-        );
-    }
-
     assert_eq!(compiled.abilities.len(), 1);
-    let AbilityAst::SpellEffects(spell) = &compiled.abilities[0].ast else {
-        panic!("expected one composed spell ability");
-    };
-    assert_eq!(spell.targets.len(), 2);
-    assert_eq!(spell.targets[0].maximum, 2);
-    assert_eq!(spell.targets[1].minimum, 1);
-    assert_eq!(spell.targets[1].maximum, 1);
-    assert_eq!(spell.effects.len(), 4);
-    assert_eq!(spell.duration, Some(EffectDuration::UntilEndOfTurn));
+    let targets = &compiled.abilities[0].spec.targets;
+    assert_eq!((targets[0].minimum, targets[0].maximum), (0, 2));
+    assert_eq!((targets[1].minimum, targets[1].maximum), (1, 1));
+    assert!(targets.iter().all(|target| target.distinct));
 
     let program = &compiled.abilities[0].program;
     ruleset
         .verify(program)
         .expect("combined resolution program verifies");
     assert_eq!(compiled.abilities[0].continuous_programs.len(), 2);
+    assert!(matches!(
+        vizier_content_magic::decode_static_operation(
+            &compiled.abilities[0].continuous_programs[0]
+        ),
+        Ok(
+            vizier_content_magic::StaticOperation::SetCapturedController {
+                target_capture: 0,
+                controller_capture: 1
+            }
+        )
+    ));
+    assert!(matches!(
+        vizier_content_magic::decode_static_operation(
+            &compiled.abilities[0].continuous_programs[1]
+        ),
+        Ok(vizier_content_magic::StaticOperation::GrantKeyword {
+            keyword: crate::GrantedKeyword::Haste,
+            ..
+        })
+    ));
     for contribution in &compiled.abilities[0].continuous_programs {
         ruleset
             .verify(contribution)

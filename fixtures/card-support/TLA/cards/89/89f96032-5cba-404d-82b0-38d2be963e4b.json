@@ -5,8 +5,14 @@
   "collector_numbers": [
     "85"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.azula-on-the-hunt",
+    "set.TLA.azula-on-the-hunt-firebending"
+  ]
 }

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ACR.aveline-de-grandpr";
+case = "Cast face down and turned face up for black and green, Aveline and another deathtouch creature each get counters equal to their own combat damage and a creature without deathtouch gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Aveline de Grandpré"];
+covers = ["702.168a", "702.168b", "510.1b", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5c8c4d53-f364-40da-989b-cfe1e3f79b7d" as $card { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squirrel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $squirrel, $bear] at B;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M14.vile-rebirth";
+case = "Vile Rebirth exiles a creature card from the graveyard of an opponent and creates a 2/2 black Zombie for its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Vile Rebirth"];
+covers = ["115.1a", "406.2", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; zone = graveyard; }
+  card oracle "6845a62f-e0f1-448c-beeb-abac2dabd975" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $dead;
+}

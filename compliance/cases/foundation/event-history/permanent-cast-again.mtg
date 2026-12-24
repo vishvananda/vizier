@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.event_history.permanent_cast_again";
+case = "Cast Out is cast, returned and cast again while Dream Thief reads earlier spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-history", "persistence:event-history-permanent-cast-again"];
+covers = ["400.7", "601.2i", "608.2h", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8, white: 2, blue: 3 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = A; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = B; controller = B; zone = battlefield; }
+  card oracle "f90b00f6-36e0-4988-9409-57297483a952" as $prison { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $bounce { owner = A; zone = hand; }
+  card oracle "55be0fd0-b371-4b9e-920f-3123bb37a1e0" as $thief { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $prison;
+  A choose for $prison choice 0 = $victim;
+  A cast $bounce targeting $prison hold;
+  A pass priority;
+  B pass priority;
+  A cast $prison;
+  A choose for $prison choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $thief hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

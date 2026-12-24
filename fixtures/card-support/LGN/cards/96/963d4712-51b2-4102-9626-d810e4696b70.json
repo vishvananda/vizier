@@ -5,8 +5,16 @@
   "collector_numbers": [
     "35"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.LGN.dermoplasm",
+    "set.LGN.dermoplasm-decline",
+    "set.LGN.dermoplasm-flying",
+    "set.LGN.dermoplasm-flying-partner"
+  ]
 }

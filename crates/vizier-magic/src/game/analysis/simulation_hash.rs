@@ -202,7 +202,7 @@ pub(super) fn hash_observation(hash: &mut CanonicalHasher, value: &SimulationObs
             hash.u64(activation.source.0);
             hash.u32(activation.ordinal);
             optional(hash, activation.mana.as_ref(), |hash, mana| {
-                hash.tag(*mana as u8);
+                hash_pick(hash, *mana);
             });
         });
         // Written only when chosen, so a payment without floating mana
@@ -517,7 +517,7 @@ fn hash_payment(
     sequence(hash, &sources, |hash, (source, ordinal, mana)| {
         optional(hash, source.as_ref(), |hash, handle| hash.u64(*handle));
         hash.u32(*ordinal);
-        optional(hash, mana.as_ref(), |hash, kind| hash.tag(*kind as u8));
+        optional(hash, mana.as_ref(), |hash, pick| hash_pick(hash, *pick));
     });
     let mut sacrifices: Vec<_> = payment
         .sacrifices
@@ -528,6 +528,19 @@ fn hash_payment(
     sequence(hash, &sacrifices, |hash, handle| {
         optional(hash, handle.as_ref(), |hash, value| hash.u64(*value));
     });
+    let mut counters: Vec<_> = payment
+        .sacrifices
+        .iter()
+        .filter_map(|card| Some((refs.get(&card.object).copied(), card.counter?.0)))
+        .collect();
+    if !counters.is_empty() {
+        counters.sort_unstable();
+        hash.bytes(b"counter-offers");
+        sequence(hash, &counters, |hash, (handle, kind)| {
+            optional(hash, handle.as_ref(), |hash, value| hash.u64(*value));
+            hash.u32(*kind);
+        });
+    }
 }
 
 fn hash_group(
@@ -584,5 +597,16 @@ fn sequence<T>(
     hash.u64(u64::try_from(values.len()).expect("bounded sequence"));
     for value in values {
         encode(hash, value);
+    }
+}
+
+/// A kind keeps the key it had before a payment could name a combination.
+fn hash_pick(hash: &mut vizier_core::CanonicalHasher, pick: crate::state::ManaPick) {
+    match pick {
+        crate::state::ManaPick::Kind(kind) => hash.tag(kind as u8),
+        crate::state::ManaPick::Combination(combination) => {
+            hash.tag(u8::MAX);
+            hash.u32(combination.code());
+        }
     }
 }

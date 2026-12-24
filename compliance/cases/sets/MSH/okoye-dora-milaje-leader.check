@@ -1,0 +1,12 @@
+legal;
+battlefield.objects = [$created_token_1, $created_token_2, $created_token_3];
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.colors = [white];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$cadet.zone = A.graveyard;
+$blk.zone = B.graveyard;
+$card.zone = A.graveyard;
+$blk2.zone = B.graveyard;
+B.life = 20;
+A.life = 20;

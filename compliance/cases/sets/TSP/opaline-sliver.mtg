@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.TSP.opaline-sliver";
+case = "A Sliver targeted by an opponent's spell lets its controller draw one card; own spells and non-Slivers do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Opaline Sliver"];
+covers = ["613.1f", "603.2", "115.1", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 3 };
+  card oracle "a871b03e-0218-4c15-8ad8-c8284b5be45f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t1 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t2 { owner = B; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t3 { owner = B; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $t4 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; }
+}
+
+actions {
+  A cast $t1 targeting $theirs hold;
+  A pass priority;
+  B pass priority;
+  B choose for $theirs choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $t1 choice 0 = decline;
+  A pass priority;
+  B cast $t2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  B choose for $t2 choice 0 = decline;
+  A pass priority;
+  B cast $t3 targeting $bears;
+  B choose for $t3 choice 0 = decline;
+  A pass priority;
+  B cast $t4 targeting $theirs hold;
+  B pass priority;
+  A pass priority;
+  B choose for $t4 choice 0 = decline;
+}

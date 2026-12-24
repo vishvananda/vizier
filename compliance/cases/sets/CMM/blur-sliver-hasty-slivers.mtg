@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.blur-sliver-hasty-slivers";
+case = "Blur Sliver and a Sliver cast after it both attack in the turn in which they enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Blur Sliver"];
+covers = ["702.10b", "302.6", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6 };
+  mana B = {};
+  card oracle "e0f05979-daba-43eb-b356-24284e7ca99c" as $card { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $other;
+  A attack [$card, $other] at B;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EVE.noxious-hatchling";
+case = "A black spell and a green spell each remove one -1/-1 counter from Noxious Hatchling, a red spell removes none, and its combat damage gives a blocker -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Noxious Hatchling"];
+covers = ["603.2", "122.1a", "702.80a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, green: 1, red: 1 };
+  mana B = {};
+  card oracle "36072943-7823-434d-b898-f0a2c4e00af2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51a886f2-9b0a-4964-9d59-99dc1a68a97c" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $theirs;
+  A cast $growth targeting $pet;
+  A cast $shock targeting B;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+}

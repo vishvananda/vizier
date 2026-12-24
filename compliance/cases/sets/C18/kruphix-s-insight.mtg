@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C18.kruphix-s-insight";
+case = "Three of the four enchantments among the top six go to the hand, the rest of the six to the graveyard, and the seventh card stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Kruphix's Insight"];
+covers = ["701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fadfbceb-4392-4e7e-be29-cbf372135d16" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $seventh;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $e1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $e2;
+    card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $e3;
+    card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $e4;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$e1, $e2, $e3];
+}

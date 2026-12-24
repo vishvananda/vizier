@@ -5,8 +5,15 @@
   "collector_numbers": [
     "38"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.CMR.flood-of-recollection",
+    "set.CMR.flood-of-recollection-creature",
+    "set.CMR.flood-of-recollection-creature-legal"
+  ]
 }

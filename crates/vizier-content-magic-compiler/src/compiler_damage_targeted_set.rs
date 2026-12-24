@@ -6,26 +6,7 @@ use vizier_rules::{
     Register, SelectorKind, ValueType,
 };
 
-use crate::{
-    AbilityAst, EffectSpec, NumberExpr, NumberVariable, TargetSpecPredicate, ability_spec::one,
-    ability_spec::spell_effects,
-};
-
-pub(crate) fn damage_divided_among_opponents_creatures() -> (AbilityAst, &'static str, &'static str)
-{
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::OpponentPlayer)],
-            vec![EffectSpec::EvenlyDividedDamage {
-                amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                recipients: crate::EvenlyDividedDamageRecipients::TargetControllerCreatures,
-            }],
-            None,
-        ),
-        "damage.target_opponent_creature_even_division",
-        "damage.target_controller_even_division",
-    )
-}
+use crate::{EffectSpec, NumberExpr, NumberVariable, TargetSpecPredicate};
 
 pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target] = spec.targets.as_slice() else {

@@ -51,6 +51,7 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
             cursor.meta.player,
             object,
             super::morph::face_down_tag(engine, object),
+            super::morph::cast_requirements(),
             PaymentRecord {
                 payments: Vec::new(),
             },

@@ -8,7 +8,10 @@ tags = ["set:ISD", "Gatstaf Shepherd", "Gatstaf Howler", "transform", "upkeep", 
 covers = ["603.4", "701.28a"];
 
 state {
-  mana B = { green: 3, colorless: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   player A { spells_cast = 0; }

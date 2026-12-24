@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M15.invasive-species-second";
+case = "The first Invasive Species has no other permanent to return, and the second one returns the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Invasive Species"];
+covers = ["603.6a", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9c4c478c-6f0c-430a-91eb-4125a73d03a7" as $card { owner = A; zone = hand; }
+  card oracle "9c4c478c-6f0c-430a-91eb-4125a73d03a7" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+  A choose for $second choice 0 = $card;
+}

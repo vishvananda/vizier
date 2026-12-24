@@ -1,26 +1,7 @@
 //! CR 719: Case framing composes ordinary typed abilities with a solved gate.
-use crate::{AbilityAst, EffectCondition, EffectRecipient, EffectSpec, TriggerConditionSpec};
+use crate::{EffectCondition, EffectRecipient, EffectSpec};
 use vizier_rules::Program;
 
-type Parsed = (AbilityAst, &'static str, &'static str);
-pub(super) fn solve(condition: EffectCondition) -> Option<Parsed> {
-    let mut ast = crate::ability_spec::trigger_ast(
-        crate::ability_spec::step_trigger_spec(
-            crate::TriggerStep::End,
-            crate::TriggerControllerScope::SourceController,
-            crate::SourceTapCondition::Any,
-        ),
-        vec![solve_effect()],
-    );
-    if let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast {
-        trigger.intervening_condition =
-            Some(TriggerConditionSpec::CaseUnsolved(Box::new(condition)));
-    }
-    // Refuse a condition that cannot be represented by the existing guard owner.
-    // The unsolved marker alone must never erase the printed condition.
-    crate::compiler_trigger_condition::program(&crate::AbilitySpec::from_ast(&ast))?;
-    Some((ast, "case.to_solve", "case.solve"))
-}
 fn solve_effect() -> EffectSpec {
     EffectSpec::Primitive(crate::EffectPrimitive::AssignDesignation {
         designation: crate::ObjectDesignation::Solved,

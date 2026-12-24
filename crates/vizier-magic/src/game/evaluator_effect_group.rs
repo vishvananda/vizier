@@ -1,9 +1,9 @@
 //! Atomic effect assembly retained across evaluator work slices.
 
-use crate::state::EvaluatedProposal;
+use crate::state::{EvaluatedProposal, EvaluatedTokenCreation};
 use vizier_rules::Register;
 
-use super::{EvaluationError, ProgramEffect, RegisterFile, evaluate_zone_move};
+use super::{EvaluationError, ProgramEffect, RegisterFile, TokenAttack, evaluate_zone_move};
 pub(super) use crate::state::EvaluationGroup as Group;
 
 impl Group {
@@ -38,6 +38,26 @@ impl Group {
             ProgramEffect::Damage { target, amount } => {
                 EvaluatedProposal::Damage { target, amount }
             }
+            ProgramEffect::LifeChange { player, amount } => {
+                EvaluatedProposal::LifeChange { player, amount }
+            }
+            // Attackers of one batch would each replace the same combat
+            // record, and a creation proposal has no colors of its own.
+            ProgramEffect::CreateToken {
+                definition,
+                creation_colors: None,
+                creation_x,
+                controller,
+                count,
+                tapped,
+                attacking: TokenAttack::Not,
+            } => EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
+                definition,
+                creation_x,
+                controller,
+                count,
+                tapped,
+            }),
             _ => {
                 return Err(EvaluationError::UnsupportedOperation(
                     "effect group proposal",
@@ -73,10 +93,12 @@ impl Group {
         })
     }
 
-    pub(super) fn finish(self) -> Result<Option<ProgramEffect>, EvaluationError> {
+    /// The effects of a finished group. They are emitted together, so they
+    /// commit as one event.
+    pub(super) fn finish(self) -> Result<Vec<ProgramEffect>, EvaluationError> {
         match self {
             Self::ZoneMoveThen { movement, effects } => {
-                Ok(Some(ProgramEffect::ZoneMoveThen { movement, effects }))
+                Ok(vec![ProgramEffect::ZoneMoveThen { movement, effects }])
             }
             Self::Simultaneous { maximum, effects } => {
                 if effects.len() > usize::from(maximum) {
@@ -98,9 +120,17 @@ impl Group {
                             )),
                         })
                         .collect::<Result<Vec<_>, _>>()?;
-                    return Ok(Some(ProgramEffect::Proposal(
+                    return Ok(vec![ProgramEffect::Proposal(
                         EvaluatedProposal::DamageBatch { recipients },
-                    )));
+                    )]);
+                }
+                // Life changes and creations have no batch form. Each one
+                // stays an effect of this one commit (rule 608.2f).
+                if matches!(
+                    effects.first(),
+                    Some(EvaluatedProposal::LifeChange { .. } | EvaluatedProposal::CreateToken(_))
+                ) {
+                    return effects.iter().map(scalar_effect).collect();
                 }
                 if effects
                     .first()
@@ -119,9 +149,9 @@ impl Group {
                             )),
                         })
                         .collect::<Result<Vec<_>, _>>()?;
-                    return Ok(Some(ProgramEffect::Proposal(
+                    return Ok(vec![ProgramEffect::Proposal(
                         EvaluatedProposal::CounterChangeBatch { changes },
-                    )));
+                    )]);
                 }
                 let moves = effects
                     .into_iter()
@@ -130,10 +160,42 @@ impl Group {
                         _ => Err(EvaluationError::UnsupportedOperation("Simultaneous")),
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                Ok((!moves.is_empty()).then_some(ProgramEffect::Proposal(
-                    EvaluatedProposal::ZoneMoveBatch { moves },
-                )))
+                Ok(if moves.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![ProgramEffect::Proposal(EvaluatedProposal::ZoneMoveBatch {
+                        moves,
+                    })]
+                })
             }
         }
+    }
+}
+
+/// The ordinary effect of one life change or creation of a finished group.
+fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, EvaluationError> {
+    match proposal {
+        EvaluatedProposal::LifeChange { player, amount } => Ok(ProgramEffect::LifeChange {
+            player: *player,
+            amount: *amount,
+        }),
+        EvaluatedProposal::CreateToken(creation) => Ok(ProgramEffect::CreateToken {
+            definition: creation.definition,
+            creation_colors: None,
+            creation_x: creation.creation_x,
+            controller: creation.controller,
+            count: creation.count,
+            tapped: creation.tapped,
+            attacking: TokenAttack::Not,
+        }),
+        EvaluatedProposal::CounterChange { .. }
+        | EvaluatedProposal::CounterChangeBatch { .. }
+        | EvaluatedProposal::Damage { .. }
+        | EvaluatedProposal::DamageBatch { .. }
+        | EvaluatedProposal::Draw { .. }
+        | EvaluatedProposal::ZoneMove(_)
+        | EvaluatedProposal::ZoneMoveBatch { .. } => Err(EvaluationError::UnsupportedOperation(
+            "mixed simultaneous proposals",
+        )),
     }
 }

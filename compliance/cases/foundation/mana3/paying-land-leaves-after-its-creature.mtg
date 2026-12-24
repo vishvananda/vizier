@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.mana3.paying_land_leaves_after_its_creature";
+case = "A land that paid for a dead creature can return to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.3", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "f3a0f155-05d8-465c-b0ef-35aa12e93013" as $blade { owner = A; zone = library; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 1, blue: 2 };
+}
+
+actions {
+  A cast $bears;
+  A pass priority;
+  B cast $bolt targeting $bears;
+  A pass priority;
+  B cast $boomerang targeting $first;
+}

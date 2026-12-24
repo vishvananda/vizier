@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.vengeful-devil";
+case = "Vengeful Devil has haste and, after a creature died this turn, taps to deal one damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Vengeful Devil"];
+covers = ["702.10b", "602.5b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ba771caa-2cfb-4373-bbd9-6160b0543010" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $mem;
+  A activate $card ability printed 2 targeting B;
+}

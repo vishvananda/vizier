@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KTK.mardu-ascendancy";
+case = "Only the controller's attacking creature makes an attacking Goblin, and the sacrifice gives only that player's creatures three toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Mardu Ascendancy"];
+covers = ["603.2", "508.4", "602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "aa1de5ce-ddd4-4c1f-8c52-0311f4419e7b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw; }
+}
+
+actions {
+  B attack [$bbear] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+  A activate $card ability printed 2;
+}

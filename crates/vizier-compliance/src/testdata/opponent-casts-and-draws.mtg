@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.trigger.opponent_casts_and_draws";
+case = "Kambal and Underworld Dreams distinguish the opponent from their controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "draw", "cast", "life-loss", "damage"];
+covers = ["120.3a", "121.1", "603.2", "603.3a"];
+
+state {
+  card oracle "4987c458-604a-4727-b360-170616e91e67" as $kambal { owner = A; zone = battlefield; }
+  card oracle "967cf377-ae26-464d-85ac-8448b5a911f7" as $dreams { owner = A; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $drawn;
+  }
+}
+actions {
+  B cast oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell;
+  checkpoint;
+}

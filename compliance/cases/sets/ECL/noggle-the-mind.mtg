@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ECL.noggle-the-mind";
+case = "Noggle the Mind, cast with flash in the turn of the opponent, makes an attacking Serra Angel a colorless 1/1 Noggle without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Noggle the Mind"];
+covers = ["702.8a", "303.4", "613.1d", "613.1e", "613.1f", "613.4b", "613.4c", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b49efbe8-e15b-4dc7-82de-970cbce92b79" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$angel] at A hold;
+  B pass priority;
+  A cast $card targeting $angel hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$wall -> $angel];
+}

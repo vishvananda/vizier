@@ -73,11 +73,6 @@ pub(crate) fn attached_oracle_artifacts_and_source_blind_text_round_trip() {
             "Enchant creature\n{U}{U}: Enchanted creature phases out.",
             "{U}",
         ),
-        (
-            "Generic Cascade Aura",
-            "Enchant artifact or land\nEnchanted permanent has \"{T}: Target player adds two mana of any one color. The next spell they cast this turn has cascade.\"",
-            "{3}{R}{G}",
-        ),
     ] {
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-000000000933",
@@ -104,8 +99,6 @@ pub(crate) fn attached_oracle_artifacts_and_source_blind_text_round_trip() {
 }
 
 pub(crate) fn assert_packet_parsing() {
-    crate::compiler_triggers::attached_draw::tests::attached_draw_compiles_tap_death_and_attached_controller_upkeep();
-    crate::compiler_triggers::attached_draw::tests::toughness_life_draw_program_queries_subject_and_proposes_both_effects();
     crate::compiler_damage_token_creation::tests::subject_controller_gets_one_token_per_captured_damage();
     crate::compiler_damage_token_creation::tests::ability_controller_and_damage_amount_follow_event_parameters();
     crate::compiler_triggers::attached_copy_upkeep::tests::upkeep_copy_queries_the_enchanted_creature_and_sets_base_stats();

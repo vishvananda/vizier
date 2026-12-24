@@ -28,6 +28,20 @@ pub(super) fn validate(
         require_id(cost.mana_cost, &catalog.costs)?;
         validate_additional_costs(catalog, &cost.additional_costs)?;
     }
+    match &choice.branch {
+        Some(crate::CastingBranch::AdditionalCost(cost)) => {
+            require_id(cost.mana_cost, &catalog.costs)?;
+            validate_additional_costs(catalog, &cost.additional_costs)?;
+        }
+        Some(
+            crate::CastingBranch::Kicker
+            | crate::CastingBranch::Gift
+            | crate::CastingBranch::Teamwork
+            | crate::CastingBranch::TeamworkBoth
+            | crate::CastingBranch::KickerModes,
+        )
+        | None => {}
+    }
     for mode in &choice.modes {
         require_id(mode.program, &catalog.programs)?;
         for contribution in &mode.continuous_programs {
@@ -46,6 +60,7 @@ pub(super) fn validate(
             )?;
         }
         validate_target_dependencies(&mode.targets)?;
+        super::validate_target_counts(catalog, &mode.targets)?;
         if let Some(choice) = &mode.resolution_object_choice {
             validate_target_predicate(
                 &choice.predicate,

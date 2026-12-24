@@ -1,18 +1,18 @@
 //! Source-selected card-type spell reductions use the recorded entry choice.
 use super::MagicEngine;
-use crate::state::CurrentCharacteristics;
 use crate::state::{
     CHOSEN_CARD_TYPE_DESIGNATION, Duration, ObjectRole, RuleTag, RulesSource, TypedValue,
 };
+use vizier_content_magic::TypeLine;
 use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn matches(
     engine: &MagicEngine,
     source: ObjectId,
-    spell: &CurrentCharacteristics,
+    spell: &TypeLine,
     caster: Option<PlayerId>,
 ) -> bool {
-    let Some(player) = caster.or(spell.controller) else {
+    let Some(player) = caster else {
         return false;
     };
     if engine.controller(source) != Some(player)
@@ -42,5 +42,5 @@ pub(super) fn matches(
         };
         chosen = Some(*card_type);
     }
-    chosen.is_some_and(|card_type| spell.type_line.card_types.contains(&card_type))
+    chosen.is_some_and(|card_type| spell.card_types.contains(&card_type))
 }

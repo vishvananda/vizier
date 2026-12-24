@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EVE.primalcrux";
+case = "Primalcrux counts the green symbols of its controller's permanents only and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Primalcrux"];
+covers = ["604.3", "107.4", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8fa6e2fb-3b92-466a-a2cd-b1e5e9a4bf23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $chasm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$theirs -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$theirs: 2, B: 5];
+}

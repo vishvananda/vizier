@@ -141,6 +141,7 @@ fn binds_every_ordinary_action_to_the_ui_offer_path() {
             source: 9,
             ordinal: 2,
             mana: Some(mtg::ManaKind::Green as i32),
+            mana_combination: None,
             triggered_mana: None,
             sacrifice: None,
             counters_removed: None,
@@ -328,12 +329,14 @@ fn whole_pay_preserves_source_order_and_exact_floating_sacrifice_effect_offers()
         offer_id: Some(mtg::ManaSourceOfferId { value: 21 }),
         object: Some(core::ViewHandle { value: 17 }),
         label: "Sacrifice".into(),
+        counter: None,
     }];
     let sources = [1, 0]
         .map(|index| action::ManaAction {
             source: r.sources[index].source.as_ref().unwrap().value,
             ordinal: r.sources[index].ability_ordinal,
             mana: r.sources[index].mana_kind,
+            mana_combination: r.sources[index].mana_combination,
             triggered_mana: None,
             sacrifice: None,
             counters_removed: None,
@@ -342,6 +345,7 @@ fn whole_pay_preserves_source_order_and_exact_floating_sacrifice_effect_offers()
     let first_id = r.sources[0].offer_id.as_ref().unwrap().value;
     let request = payment.request;
     let selection = action::PaymentAction {
+        counters: Vec::new(),
         floating_assignments: Vec::new(),
         assist_player: None,
         assist_amount: None,

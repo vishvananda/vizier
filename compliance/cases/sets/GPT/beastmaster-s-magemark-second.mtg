@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.GPT.beastmaster-s-magemark-second";
+case = "An attacker enchanted by another Aura gets the bonus and then the bonus for its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Beastmaster's Magemark"];
+covers = ["509.3c", "613.4c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f6889f57-2965-4a82-8556-fd91c6227058" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $holy targeting $second;
+  A cast $card targeting $host;
+  A attack [$second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $second];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

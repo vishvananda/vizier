@@ -8,6 +8,10 @@ tags = ["foundation:5", "Aura", "attachment"];
 covers = ["303.4", "614.1a", "701.17a", "702.12b", "514.2"];
 
 state {
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 3, red: 1 };
   mana A = { colorless: 10, red: 3, white: 1 };
   zone A.library bottom_to_top { card "Forest" as $reserve_a1; card "Forest" as $reserve_a2; }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.clutch-of-the-undercity-transmute";
+case = "Transmute discards Clutch and finds only the card with mana value 4, not one with 3 or 5, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Clutch of the Undercity"];
+covers = ["702.53a", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "316cae8b-31b0-4b76-8b72-8122005e1b4e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $a_three; card oracle "2fd01a30-0c0e-4ac5-b96d-b2a6dad31f0c" as $a_five; card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $b_four; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_land; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+}

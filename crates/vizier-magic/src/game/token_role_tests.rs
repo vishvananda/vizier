@@ -351,6 +351,7 @@ fn role_candidates_include_attached_nontoken_copies() {
             copiable,
             copied_from: ObjectReference::Live(old_role),
             established_at: engine.state.next_timestamp,
+            beneath: Vec::new(),
         })),
     };
     apply(&mut engine, event);

@@ -8,6 +8,9 @@ tags = ["set:M15", "Ephemeral Shields", "convoke", "indestructible", "until-end-
 covers = ["601.2h", "608.2c", "611.2a", "701.8a", "702.12b", "702.51"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana A = { black: 4, red: 1, colorless: 4 };
   mana B = { black: 2, colorless: 1 };
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }

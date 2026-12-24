@@ -1,56 +1,15 @@
 //! Cloak supplies a distinct Magic face-down profile to the manifest procedure.
 #[path = "compiler_cloak_inspection.rs"]
 mod inspection;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use inspection::inspected_library_top;
 #[path = "compiler_cloak_lower.rs"]
 mod lower;
+#[cfg(feature = "oracle-grammar")]
+pub(crate) use lower::program;
 #[path = "compiler_cloak_pile.rs"]
 mod pile;
-use crate::ability_spec::{ManifestSource, activated_effects, spell_effects};
+use crate::ability_spec::ManifestSource;
 use crate::{AbilityAst, AbilitySpec, EffectSpec};
-pub(crate) use pile::target_and_library;
-#[cfg(feature = "oracle-grammar")]
-pub(super) use pile::{disguise_subset, disguise_subset_effect, force_face_up};
 use vizier_rules::Program;
-
-pub(super) fn cloak_spell(
-    source: ManifestSource,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Cloak(crate::ability_spec::CloakSpec::Cards {
-                source,
-                count,
-            })],
-            None,
-        ),
-        "spell.cloak",
-        "cloak",
-    )
-}
-
-pub(super) fn cloak_activated(
-    activation: crate::ActivationSpec,
-    source: ManifestSource,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::Cloak(crate::ability_spec::CloakSpec::Cards {
-                source,
-                count,
-            })],
-            None,
-        ),
-        "activated.cloak",
-        "cloak",
-    )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     lower::lower(spec)

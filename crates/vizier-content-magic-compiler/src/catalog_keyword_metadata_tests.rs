@@ -1,6 +1,7 @@
 //! Printed flags bind their card and face membership through actual recognition.
-use super::*;
-use crate::{CatalogRulesTextPolicy, compile_catalog, compile_oracle_fixture, default_ruleset};
+use crate::{
+    CatalogRulesTextPolicy, CompiledCard, compile_catalog, compile_oracle_fixture, default_ruleset,
+};
 const FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/cards/registered-keyword-metadata.jsonl"
@@ -18,46 +19,15 @@ fn catalog(input: Vec<CompiledCard>, policy: CatalogRulesTextPolicy) -> crate::C
 #[test]
 fn printed_and_mixed_keyword_flags_keep_actual_origins_and_artifact_bytes() {
     let cards = cards();
-    let expected = [
-        vec!["Flying", "Vigilance", "Haste"],
-        vec!["Flying"],
-        vec!["Banding"],
-        vec!["Devoid"],
-        vec![],
-        vec!["Haste"],
-        vec!["Flying", "Haste"],
-    ];
-    for (card, names) in cards.iter().zip(expected) {
-        assert_eq!(
-            card.frame_syntax
-                .iter()
-                .map(|origin| match &origin.value().subject {
-                    FrameSyntaxSubject::Keyword(name) => name.as_str(),
-                    _ => panic!("unexpected frame"),
-                })
-                .collect::<Vec<_>>(),
-            names
-        );
-        for origin in &card.frame_syntax {
-            let source = origin.value();
-            assert_eq!(source.clause_index, 0);
-            assert_eq!(source.source_start, 0);
-            assert_eq!(origin.identity().id, "mtg.frame.keyword-flags");
-            assert_eq!(
-                origin.identity().fixtures,
-                ["fixtures/cards/registered-keyword-metadata.jsonl"]
-            );
-        }
+    // Node lowering declares every keyword, including the colorless CDA.
+    assert!(cards.iter().all(|card| card.frame_syntax.is_empty()));
+    assert_eq!(cards[3].declared_keywords(), [(0, "Devoid")]);
+    for card in &cards {
         let mut plain = card.clone();
-        if card.frame_syntax.is_empty() {
-            // Exalted binds its triggered program through the AST.
-            plain.abilities.clear();
+        if card.abilities.is_empty() {
+            plain.card.keywords.clear();
         } else {
-            plain.frame_syntax.clear();
-            assert_eq!(
-                plain.structured_evidence_hash(),
-                card.structured_evidence_hash()
-            );
+            plain.abilities.clear();
         }
         assert!(crate::draft_evidence(&[plain.clone()]).is_err());
         crate::draft_evidence(std::slice::from_ref(card)).unwrap();
@@ -66,7 +36,7 @@ fn printed_and_mixed_keyword_flags_keep_actual_origins_and_artifact_bytes() {
                 &default_ruleset().unwrap(),
                 vec![plain],
                 None,
-                CatalogRulesTextPolicy::RequireComplete,
+                CatalogRulesTextPolicy::RequireComplete
             )
             .is_err()
         );
@@ -84,62 +54,91 @@ fn printed_and_mixed_keyword_flags_keep_actual_origins_and_artifact_bytes() {
     );
 }
 #[test]
-fn flag_binding_refuses_missing_card_or_face_membership_and_changed_names() {
+fn node_keyword_admission_refuses_changed_membership_and_names() {
     let input = cards();
     let result = catalog(input.clone(), CatalogRulesTextPolicy::RequireComplete);
-    for location in [0, 1] {
-        let mut changed = result.catalog.clone();
-        if location == 0 {
-            changed.cards[0].keywords.clear();
-        } else {
-            changed.faces[0].keywords.clear();
-        }
-        assert!(bind(prepare(&input).unwrap(), &changed).is_err());
-    }
-    let original = input[0].clone();
-    let changed = compile(&FIXTURE.lines().next().unwrap().replace("Flying", "Shroud"));
-    assert_eq!(original.abilities, changed.abilities);
-    let changed = catalog(vec![changed], CatalogRulesTextPolicy::RequireComplete);
-    assert!(bind(prepare(&[original]).unwrap(), &changed.catalog).is_err());
+    assert!(
+        result.catalog.cards[1]
+            .keywords
+            .contains(&result.catalog.registries.keywords.id_for("Flying").unwrap())
+    );
+    assert!(
+        result.catalog.faces[1]
+            .keywords
+            .contains(&result.catalog.registries.keywords.id_for("Flying").unwrap())
+    );
+    let changed = compile(&FIXTURE.lines().nth(1).unwrap().replace("Flying", "Shroud"));
+    assert!(changed.card.keywords.contains(&"Shroud".to_owned()));
+    assert!(!changed.card.keywords.contains(&"Flying".to_owned()));
+    let mut renamed = input[1].clone();
+    renamed.card.keywords = changed.card.keywords.clone();
+    assert!(crate::draft_evidence(&[renamed.clone()]).is_err());
+    assert!(
+        compile_catalog(
+            &default_ruleset().unwrap(),
+            vec![renamed],
+            None,
+            CatalogRulesTextPolicy::RequireComplete
+        )
+        .is_err()
+    );
     let mut missing = input;
-    missing[0].card.keywords.clear();
-    assert!(prepare(&missing).is_err());
+    missing[1].card.keywords.clear();
+    assert!(crate::draft_evidence(&missing).is_err());
+    assert!(
+        compile_catalog(
+            &default_ruleset().unwrap(),
+            missing,
+            None,
+            CatalogRulesTextPolicy::RequireComplete
+        )
+        .is_err()
+    );
 }
 #[test]
 fn transform_faces_and_repeated_clauses_keep_independent_keyword_sources() {
     let card = cards().pop().unwrap();
-    let result = catalog(vec![card.clone()], CatalogRulesTextPolicy::RequireComplete);
-    let records = &result.frame_syntax.records;
-    assert_eq!(records.len(), 2);
-    assert_eq!(records[0].subject.source.face_index, 0);
-    assert_eq!(records[1].subject.source.face_index, 1);
-    assert_ne!(records[0].subject.face, records[1].subject.face);
-    let mut wrong_face = result.catalog.clone();
-    let back = wrong_face.faces[1].keywords.clone();
-    wrong_face.faces[0].keywords = back;
-    assert!(bind(prepare(&[card]).unwrap(), &wrong_face).is_err());
+    assert_eq!(card.declared_keywords(), [(0, "Flying"), (1, "Haste")]);
+    let mut swapped = card.clone();
+    swapped.card.faces.swap(0, 1);
+    assert!(crate::draft_evidence(&[swapped.clone()]).is_err());
+    assert!(
+        compile_catalog(
+            &default_ruleset().unwrap(),
+            vec![swapped],
+            None,
+            CatalogRulesTextPolicy::RequireComplete
+        )
+        .is_err()
+    );
+    let result = catalog(vec![card], CatalogRulesTextPolicy::RequireComplete);
+    assert!(
+        result.catalog.faces[0]
+            .keywords
+            .contains(&result.catalog.registries.keywords.id_for("Flying").unwrap())
+    );
+    assert!(
+        result.catalog.faces[1]
+            .keywords
+            .contains(&result.catalog.registries.keywords.id_for("Haste").unwrap())
+    );
+    assert_ne!(result.catalog.faces[0].id, result.catalog.faces[1].id);
     let mut source: serde_json::Value =
-        serde_json::from_str(FIXTURE.lines().next().unwrap()).unwrap();
-    source["oracle_text"] = "Flying, flying\nFlying".into();
-    source["keywords"] = serde_json::json!(["Flying"]);
+        serde_json::from_str(FIXTURE.lines().nth(1).unwrap()).unwrap();
+    source["oracle_text"] = "Flying, flying\nFlying\nSoulshift 3".into();
     let repeated = compile(&source.to_string());
     assert_eq!(
-        repeated
-            .frame_syntax
-            .iter()
-            .map(|origin| (origin.value().clause_index, origin.value().source_start))
-            .collect::<Vec<_>>(),
-        [(0, 0), (0, 0), (1, "Flying, flying\n".len())]
+        repeated.declared_keywords(),
+        [
+            (0, "Flying"),
+            (0, "Flying"),
+            (0, "Flying"),
+            (0, "Soulshift")
+        ]
     );
-    assert_eq!(
-        catalog(
-            vec![repeated],
-            CatalogRulesTextPolicy::AllowSyntheticOverlay
-        )
-        .frame_syntax
-        .records
-        .len(),
-        3
+    catalog(
+        vec![repeated],
+        CatalogRulesTextPolicy::AllowSyntheticOverlay,
     );
 }
 #[test]
@@ -153,17 +152,11 @@ fn missing_unsupported_and_structured_keyword_text_does_not_gain_false_origins()
     let mut source: serde_json::Value = serde_json::from_str(line).unwrap();
     source["keywords"] = serde_json::json!([]);
     let inferred = compile(&source.to_string());
-    let explicit = compile(line);
-    assert_eq!(inferred.card.keywords, explicit.card.keywords);
-    assert_eq!(inferred.frame_syntax.len(), explicit.frame_syntax.len());
-    for (inferred, explicit) in inferred.frame_syntax.iter().zip(&explicit.frame_syntax) {
-        assert_eq!(
-            inferred.value(),
-            explicit.value(),
-            "printed text is the same provenance witness"
-        );
-        assert_eq!(inferred.identity().id, explicit.identity().id);
-    }
+    assert_eq!(inferred.card.keywords, ["Flying", "Vigilance", "Haste"]);
+    assert_eq!(
+        inferred.declared_keywords(),
+        [(0, "Flying"), (0, "Vigilance"), (0, "Haste")]
+    );
     let mut source: crate::CardSource = serde_json::from_str(line).unwrap();
     source.oracle_text = None;
     let card = crate::compile_structured_card(source, &[], &default_ruleset().unwrap()).unwrap();

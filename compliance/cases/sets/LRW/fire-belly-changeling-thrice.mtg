@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LRW.fire-belly-changeling-thrice";
+case = "Fire-Belly Changeling cannot activate its ability a third time in one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Fire-Belly Changeling"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "65c1cac7-87d1-4687-86ba-f7c63c4f8549" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

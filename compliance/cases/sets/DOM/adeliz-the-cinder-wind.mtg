@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DOM.adeliz-the-cinder-wind";
+case = "Adeliz attacks with haste after an instant and a sorcery give only its controller's Wizards plus one plus one each, and a creature spell gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Adeliz, the Cinder Wind"];
+covers = ["603.2", "702.10b", "611.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 3, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "850eb3c3-029b-49b0-91a9-6daeb1b3a9e8" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting B;
+  A cast $spear targeting B;
+  A cast $bears;
+  A attack [$card] at B;
+}

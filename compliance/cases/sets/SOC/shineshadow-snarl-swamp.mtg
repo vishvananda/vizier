@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.shineshadow-snarl-swamp";
+case = "Revealing a Swamp lets the land enter untapped for black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Shineshadow Snarl"];
+covers = ["614.1c", "614.12", "605.3b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9fc13d6-bd10-47bc-b2b6-7f67a1f3371e" as $l1 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $shown { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A choose for $l1 choice 0 = 2;
+  A cast $s1;
+}

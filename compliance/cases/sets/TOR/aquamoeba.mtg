@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TOR.aquamoeba";
+case = "Discarding a card switches the power and toughness of Aquamoeba and it deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Aquamoeba"];
+covers = ["602.2b", "613.4d", "701.9a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55de434c-0fb9-4127-81b6-47c1c0b088fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $pitch; };
+  A attack [$card] at B;
+}

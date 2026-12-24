@@ -8,6 +8,15 @@ tags = ["set:MID", "ward", "daybound", "nightbound", "transform"];
 covers = ["603.3", "702.21a", "702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_5 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_6 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Burly Breaker // Dire-Strain Demolisher" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
@@ -28,10 +37,16 @@ actions {
   B pass priority;
   A pass priority;
   B pass priority;
+  B activate $b_swamp_1 ability printed 1;
+  B activate $b_swamp_2 ability printed 1;
+  B activate $b_swamp_3 ability printed 1;
   B cast "Murder" as $night_probe targeting $ward_three;
-  B payment auto;
+  B payment activate $b_wastes_1; B payment activate $b_wastes_2; B payment activate $b_wastes_3; B payment commit;
   B pass priority;
   A pass priority;
+  B activate $b_swamp_4 ability printed 1;
+  B activate $b_swamp_5 ability printed 1;
+  B activate $b_swamp_6 ability printed 1;
   B cast "Murder" as $declined_probe targeting $subject;
   B payment cancel;
   B attack [] at A;

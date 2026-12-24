@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.fiendish-duo";
+case = "Fiendish Duo doubles damage to the opponent only, and strikes first against its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Fiendish Duo"];
+covers = ["702.7b", "614.1a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "ab0dfae5-b9d4-417b-8a0d-2525ae3a73b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boars { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A pass priority;
+  B cast $s2 targeting A;
+  A cast $s3 targeting $crab;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$boars -> $card];
+}

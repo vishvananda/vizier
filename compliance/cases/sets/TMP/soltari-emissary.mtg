@@ -19,7 +19,9 @@ state {
     controlled_since = before_current_turn;
   }
   card "Soltari Emissary" as $expiring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { white: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Plains" as $draw { owner = A; zone = library; }
 }

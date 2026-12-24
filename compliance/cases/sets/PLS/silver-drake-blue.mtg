@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLS.silver-drake-blue";
+case = "Silver Drake returns a blue creature to the hand of its owner and not of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Silver Drake"];
+covers = ["400.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ec7eb7d8-92b2-4442-856e-a9790301c3b3" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $blue;
+}

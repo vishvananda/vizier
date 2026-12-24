@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.deluge-of-doom";
+case = "Three card types in the graveyard of its caster give every creature minus three, and types in the other graveyard do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Deluge of Doom"];
+covers = ["613.4c", "608.2h", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a81fcdf8-59e7-471d-96ce-f87e656572b1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $g2 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $g3 { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $g4 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $h2 { owner = B; zone = graveyard; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

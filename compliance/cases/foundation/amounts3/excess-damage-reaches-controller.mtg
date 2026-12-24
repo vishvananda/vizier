@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.amounts3.excess_damage_reaches_controller";
+case = "Flame Spill deals the damage beyond lethal to the controller of the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["120.4a", "120.6", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de6ebf55-f1df-4c3c-bba5-8655b7daf488" as $spill { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spill targeting $bears;
+}

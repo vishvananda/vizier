@@ -5,8 +5,15 @@
   "collector_numbers": [
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M20.immortal-phoenix",
+    "set.M20.immortal-phoenix-air-blocker",
+    "set.M20.immortal-phoenix-flying"
+  ]
 }

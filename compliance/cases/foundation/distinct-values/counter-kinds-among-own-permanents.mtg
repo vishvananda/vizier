@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.distinct_values.counter_kinds_among_own_permanents";
+case = "Perrie counts each kind of counter once and only on its controller's permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values"];
+covers = ["122.1", "122.1c", "608.2h"];
+
+state {
+  card oracle "41d408dc-f6fe-45b2-b225-2ac25db9ad0f" as $perrie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $shielded { owner = A; controller = A; zone = battlefield; counters = {"shield": 1}; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $theirs { owner = B; controller = B; zone = battlefield; counters = {"-1/-1": 1}; }
+}
+
+actions {
+  A attack [$perrie] at B hold;
+  A choose for $perrie choice 0 = $perrie;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.HOC.oliphaunt";
+case = "Oliphaunt gives another creature of its controller +2/+0 and trample, tramples itself, and mountaincycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Oliphaunt"];
+covers = ["702.29e", "603.2", "611.2a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "186b2256-4af3-48cb-96b0-b0e80a7ee6dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b2256-4af3-48cb-96b0-b0e80a7ee6dc" as $cycler { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; }
+}
+
+actions {
+  A activate $cycler ability printed 3;
+  A choose for $cycler choice 0 = $mtn;
+  A attack [$card, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$chump -> $card, $blocker -> $bear];
+  A assign combat_damage from $card = [$chump: 1, B: 5];
+  A assign combat_damage from $bear = [$blocker: 1, B: 3];
+}

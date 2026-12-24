@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use super::simulation_actions::Context;
 use crate::{
     AnalysisHandle, MagicEngine, SemanticObjectChoiceOrigin, SemanticReferenceGraph,
-    SemanticTargetChoicePurpose, SimulationError,
+    SimulationError,
 };
 use vizier_core::ObjectId;
 
@@ -17,6 +17,7 @@ pub(super) fn complete_graph(
 ) -> Result<(), SimulationError> {
     graph.named_conjured_cards = super::semantic_named_conjure::export(engine, context, graph)?;
     graph.effect_copy_entry = export(engine, context, graph)?;
+    graph.entry_selection = super::semantic_entry_selection::export(engine, context, graph)?;
     graph.validate_topology()
 }
 
@@ -67,7 +68,7 @@ impl SemanticReferenceGraph {
             || self
                 .pending_targets
                 .as_ref()
-                .is_some_and(|choice| choice.purpose == SemanticTargetChoicePurpose::EntryDefender)
+                .is_some_and(|choice| choice.purpose.asks_entry_question())
             || self.pending_object_group.as_ref().is_some_and(|choice| {
                 matches!(
                     choice.kind,
@@ -92,10 +93,14 @@ impl SemanticReferenceGraph {
         };
         if (!choosing_copy && (!self.later_copy_entry_stage() || prefix.is_empty()))
             || prefix.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS
-            || prefix
-                .iter()
-                .flatten()
-                .any(|id| !self.battlefield.iter().any(|row| row.handle == *id))
+            || prefix.iter().flatten().any(|id| {
+                // An entry copy reads the battlefield or a graveyard.
+                !self.battlefield.iter().any(|row| row.handle == *id)
+                    && !self
+                        .zones
+                        .iter()
+                        .any(|zone| zone.cards.iter().any(|card| card.handle == *id))
+            })
         {
             return Err(SimulationError::InvalidObservation);
         }

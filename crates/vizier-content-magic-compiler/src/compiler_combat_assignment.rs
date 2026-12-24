@@ -5,112 +5,7 @@ use vizier_rules::{
     Program, ProgramKind, Register, ValueType,
 };
 
-use crate::{AbilityAst, CardCastingRestriction, EffectSpec, SpellEffectSpec, TargetSpecPredicate};
-
-pub(crate) fn swap_blocks(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    attacking: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let (predicate, syntax, mechanic) = if attacking {
-        (
-            TargetSpecPredicate::BlockedAttackingCreature,
-            "activated.reassign_blocks_between_attackers",
-            "combat.reassign_blocks_between_attackers",
-        )
-    } else {
-        (
-            TargetSpecPredicate::SameController(Box::new(
-                TargetSpecPredicate::BlockingCreatureControlledBy(
-                    crate::TargetSpecControllerRelation::OpponentOfSourceController,
-                ),
-            )),
-            "activated.reassign_blocks_between_blockers",
-            "combat.reassign_blocks_between_blockers",
-        )
-    };
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: vec![crate::TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 2,
-                maximum: 2,
-                predicate,
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            mode_choice: None,
-            effects: vec![EffectSpec::ReassignCombatBlocks {
-                exchange_attackers: true,
-            }],
-            duration: None,
-        },
-        syntax,
-        mechanic,
-    )
-}
-
-pub(super) fn control_blockers() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::ControlBlockers,
-                recipient: crate::EffectRecipient::AbilityController,
-                duration: crate::EffectDuration::UntilEndOfCombat,
-            }],
-            None,
-        ),
-        "combat.control_blockers",
-        "combat.control_blockers",
-    )
-}
-
-pub(crate) fn reassign_defending_blocker() -> (AbilityAst, &'static str, &'static str) {
-    (
-        combat_spell(
-            EffectSpec::ReassignCombatBlocks {
-                exchange_attackers: false,
-            },
-            CardCastingRestriction::DeclareBlockersStep,
-        ),
-        "combat.reassign_defending_blocker",
-        "combat.reassign_defending_blocker",
-    )
-}
-
-pub(crate) fn force_blocks() -> (AbilityAst, &'static str, &'static str) {
-    (
-        combat_spell(
-            EffectSpec::ForceBlockAllAttackers,
-            CardCastingRestriction::CombatBeforeBlockers,
-        ),
-        "combat.force_block_all_attackers",
-        "combat.force_block_all_attackers",
-    )
-}
-
-fn combat_spell(effect: EffectSpec, restriction: CardCastingRestriction) -> AbilityAst {
-    AbilityAst::SpellEffects(SpellEffectSpec {
-        additional_costs: Vec::new(),
-        targets: vec![crate::ability_spec::one(
-            TargetSpecPredicate::DefendingPlayerCreature,
-        )],
-        target_count_cost_increase: None,
-        mode_choice: None,
-        effects: vec![effect],
-        duration: None,
-        casting_restriction: Some(restriction),
-        variable_mana_requirement: None,
-        variable_maximum: None,
-        variable_definition: None,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-        resolution_object_choice: None,
-    })
-}
+use crate::EffectSpec;
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     // "You" is the resolving spell's controller, which a Player parameter
@@ -158,7 +53,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     }
 }
 
-fn force_block_all_attackers_program() -> Program {
+pub(crate) fn force_block_all_attackers_program() -> Program {
     let target = Register::new(0, ValueType::Target);
     let kind = ActionKind::ForceTargetBlocksAllAttackers;
     Program {
@@ -187,7 +82,7 @@ fn force_block_all_attackers_program() -> Program {
     }
 }
 
-fn reassign_combat_blocks_program(exchange_attackers: bool) -> Program {
+pub(crate) fn reassign_combat_blocks_program(exchange_attackers: bool) -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let targets = Register::new(1, ValueType::TargetSet);
     let exchange = Register::new(2, ValueType::Bool);

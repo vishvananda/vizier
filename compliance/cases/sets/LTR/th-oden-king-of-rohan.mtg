@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LTR.th-oden-king-of-rohan";
+case = "Theoden and another Human of A entering each give a chosen creature double strike; a non-Human and the Human of B do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Théoden, King of Rohan"];
+covers = ["603.2", "603.6a", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "e739e3ce-4c5e-4172-a9de-adf66ca6588c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $cadet;
+  A choose for $card choice 0 = $ogre;
+  A pass priority;
+  B pass priority;
+  A cast $other;
+  A pass priority;
+  B cast $theirs;
+  A attack [$bear, $ogre] at B;
+}

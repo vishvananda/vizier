@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.5DN.auriok-champion-combat";
+case = "Auriok Champion blocks a black creature and survives because the damage is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Auriok Champion"];
+covers = ["702.16e", "509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "633fd158-19d0-4d97-a076-2ad897bbed19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombies { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$zombies] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $zombies];
+}

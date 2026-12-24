@@ -1,0 +1,190 @@
+//! Numbers that a record of the turn or of the game answers, and their near
+//! misses.
+use super::CompilePath;
+use super::tests::probe_source;
+use crate::gather::Gather as _;
+use vizier_rules::{ActionKind, Operation, QueryKind};
+
+fn queries(operations: &[Operation], out: &mut Vec<QueryKind>) {
+    for operation in operations {
+        if let Operation::Query { kind, .. } = operation {
+            out.push(*kind);
+        }
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            queries(then_operations, out);
+            queries(else_operations, out);
+        }
+        if let Operation::ForEach { operations, .. }
+        | Operation::Simultaneous { operations, .. }
+        | Operation::ProposeZoneMoveThen { operations, .. } = operation
+        {
+            queries(operations, out);
+        }
+    }
+}
+
+struct Compiled {
+    kinds: Vec<QueryKind>,
+    flags: vizier_content_magic::ReleaseFlags,
+    separate_creations: bool,
+}
+
+/// The queries of the card's programs and its release flags, or none when the
+/// card is refused.
+fn compiled(type_line: &str, text: &str) -> Option<Compiled> {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = grammar.compile_with_path(&probe_source(type_line, text), &rules);
+    let card = result.ok()?;
+    assert_eq!(path, CompilePath::Node, "{text}");
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let mut kinds = Vec::new();
+    for program in &catalog.programs {
+        queries(&program.operations, &mut kinds);
+    }
+    Some(Compiled {
+        kinds,
+        flags: vizier_content_magic::ReleaseFlags::of(&catalog),
+        separate_creations: catalog.programs.iter().any(|program| {
+            vizier_content_magic::any_operation(&program.operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::ApplyAction {
+                        kind: ActionKind::CreateTokensSeparately,
+                        ..
+                    }
+                )
+            })
+        }),
+    })
+}
+
+#[test]
+fn a_resolving_ability_counts_its_resolutions_and_marks_the_pack() {
+    for text in [
+        "Whenever another creature you control enters, you gain 1 life. If this is the second time this ability has resolved this turn, draw a card.",
+        "{2}{R}: Creatures you control get +1/+0 until end of turn. If this is the third time this ability has resolved this turn, creatures you control gain first strike until end of turn.",
+    ] {
+        let card = compiled("Creature — Ally", text).expect(text);
+        assert!(
+            card.kinds.contains(&QueryKind::AbilityResolutionsThisTurn),
+            "{text}"
+        );
+        assert!(card.flags.tracks_ability_resolutions(), "{text}");
+    }
+    let card = compiled(
+        "Creature — Ally",
+        "Whenever another creature you control enters, you gain 1 life.",
+    )
+    .unwrap();
+    assert!(!card.kinds.contains(&QueryKind::AbilityResolutionsThisTurn));
+    assert!(!card.flags.tracks_ability_resolutions());
+}
+
+#[test]
+fn a_computed_number_of_investigations_is_one_event_each() {
+    let computed = "When this creature enters, investigate X times, where X is the number of opponents you have.";
+    let card = compiled("Creature — Detective", computed).expect(computed);
+    assert!(card.separate_creations);
+    assert!(card.kinds.contains(&QueryKind::OpponentCount));
+    let printed = "When this creature enters, investigate twice.";
+    let card = compiled("Creature — Detective", printed).expect(printed);
+    assert!(!card.separate_creations);
+}
+
+fn refusals(type_line: &str, text: &str) -> Vec<String> {
+    super::tests::audit(type_line, text)
+        .iter()
+        .flat_map(|row| row.refusals.iter().map(|refusal| format!("{refusal:?}")))
+        .gather()
+}
+
+#[test]
+fn a_target_count_with_no_upper_bound_lowers_and_a_computed_one_names_its_gap() {
+    let open = "One or more target creatures become red until end of turn.";
+    assert!(
+        refusals("Instant", open)
+            .iter()
+            .all(|refusal| !refusal.contains("target count")),
+        "{open}"
+    );
+    let text = "Return up to X target creature cards from your graveyard to your hand.";
+    let found = refusals("Sorcery", text);
+    assert!(
+        found
+            .iter()
+            .any(|refusal| refusal.contains("at most X targets")),
+        "{text}: {found:?}"
+    );
+    // Each player takes a target group of its own (rule 601.2c).
+    let text = "For each player, exile up to one target nonland permanent that player controls.";
+    let card = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile(
+            &super::tests::probe_source("Sorcery", text),
+            &crate::default_ruleset().unwrap(),
+        )
+        .unwrap_or_else(|coverage| panic!("{:?}", coverage.diagnostics));
+    let choosers = card
+        .abilities
+        .iter()
+        .flat_map(|ability| &ability.spec.targets)
+        .map(|target| (target.chooser, target.maximum))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        choosers,
+        [(crate::TargetChooser::AbilityControllerForEachPlayer, 1)]
+    );
+}
+
+#[test]
+fn a_permanent_reads_the_mana_spent_on_its_spell_and_marks_the_pack() {
+    let text = "When this creature enters, sacrifice it unless {U} was spent to cast it.";
+    let card = compiled("Creature — Spirit", text).expect(text);
+    assert!(card.kinds.contains(&QueryKind::PermanentCastingMana));
+    assert!(card.flags.tracks_casting_mana());
+    let snow = "You gain 1 life for each {S} spent to cast this spell.";
+    let card = compiled("Snow Sorcery", snow).expect(snow);
+    assert!(card.kinds.contains(&QueryKind::SpellManaSpent));
+    assert!(!card.flags.tracks_casting_mana());
+}
+
+#[test]
+fn loyalty_own_x_and_total_of_one_object_compose_existing_reads() {
+    for text in [
+        "Target planeswalker you control deals damage equal to its loyalty to target creature.",
+        "You gain life equal to target creature's total power and toughness.",
+    ] {
+        compiled("Sorcery", text).expect(text);
+    }
+    // Only a spell with X in its cost announces one.
+    let text = "Node Probe deals X damage to any target. If X is 5 or more, you gain 5 life.";
+    let mut source = probe_source("Sorcery", text);
+    source.mana_cost = Some("{X}{R}".into());
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    grammar.compile(&source, &rules).expect(text);
+}
+
+#[test]
+fn damage_that_a_player_was_dealt_is_a_fact_of_that_player() {
+    for text in [
+        "When this creature enters, draw cards equal to the number of opponents who were dealt combat damage this turn.",
+        "At the beginning of your end step, put a +1/+1 counter on this creature for each opponent who was dealt damage this turn.",
+    ] {
+        let found = refusals("Creature — Faerie", text);
+        assert!(
+            found
+                .iter()
+                .all(|refusal| !refusal.contains("record of this event")),
+            "{text}: {found:?}"
+        );
+    }
+}

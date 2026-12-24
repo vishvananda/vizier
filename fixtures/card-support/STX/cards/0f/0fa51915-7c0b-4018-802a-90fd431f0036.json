@@ -5,8 +5,15 @@
   "collector_numbers": [
     "260"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.STX.team-pennant",
+    "set.STX.team-pennant-nontoken",
+    "set.STX.team-pennant-token"
+  ]
 }

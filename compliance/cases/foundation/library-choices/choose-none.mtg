@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.library_choices.choose_none";
+case = "A player may choose no revealed land, and all four revealed cards go to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-choices", "persistence:library-choices-choose-none"];
+covers = ["603.3", "608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ead4c01a-e2ae-49c9-95d9-651d81005907" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top1;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = [];
+}

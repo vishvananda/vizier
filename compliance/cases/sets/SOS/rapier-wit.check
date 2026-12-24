@@ -1,0 +1,9 @@
+legal;
+$target.tapped = true;
+$target.counter["stun"] = 1;
+$idle.tapped = false;
+$idle.counter["stun"] = absent;
+$top.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+$card.zone = A.graveyard;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FUT.sporoloth-ancient-partner";
+case = "A creature of its controller has the ability to make a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Sporoloth Ancient"];
+covers = ["602.2", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "071e15b5-6d21-4695-9ad0-69f40eb8f4ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 2}; }
+}
+
+actions {
+  A activate $bear ability printed 1;
+  A pass priority;
+  B pass priority;
+}

@@ -151,12 +151,13 @@ fn play(
     face: Option<FaceDefId>,
     previous_revision: Option<StateRevision>,
 ) -> MagicOutcome {
-    let Some(choices) = crate::game::land_entry_values::choices(engine, card, face, context.player)
+    let Some(choices) =
+        crate::game::land_entry_values::choices(engine, card, face, context.player, &[])
     else {
         return faulted(EngineFault::AbilityDefinition);
     };
     if choices.is_empty() {
-        return finish(engine, meta, context, card, face, Vec::new());
+        return finish(engine, meta, context, card, face, Vec::new(), None);
     }
     let mut cursor = match InFlightAction::for_land_entry_values(
         &engine.state,
@@ -186,9 +187,10 @@ pub(in crate::game) fn finish(
     card: ObjectId,
     face: Option<FaceDefId>,
     designations: Vec<DesignationState>,
+    copy: Option<&crate::state::CopyState>,
 ) -> MagicOutcome {
-    let events = match entry_events(engine, context.player, card, face, designations) {
-        Ok(Some(events)) => Vec::from(events),
+    let events = match entry_events(engine, context.player, card, face, designations, copy) {
+        Ok(Some(events)) => events,
         Ok(None) => return faulted(EngineFault::ZoneChange),
         Err(error) => return faulted(error),
     };

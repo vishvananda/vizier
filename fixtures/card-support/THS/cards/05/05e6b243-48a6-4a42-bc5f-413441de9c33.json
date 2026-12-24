@@ -5,8 +5,16 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.BLC.elspeth-sun-s-champion",
+    "set.BLC.elspeth-sun-s-champion-blocked",
+    "set.BLC.elspeth-sun-s-champion-seven",
+    "set.BLC.elspeth-sun-s-champion-three"
+  ]
 }

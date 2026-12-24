@@ -11,6 +11,8 @@ message CardComponentId { uint32 value = 1; }
 message OwnerBindingId { uint32 value = 1; }
 message LastKnownId { uint32 value = 1; }
 message RecordId { uint32 value = 1; }
+// A player who answers a decision.
+message DecisionPlayerId { uint32 value = 1; }
 
 message CardDefinitionId { uint32 value = 1; }
 message TokenDefinitionId { uint32 value = 1; }
@@ -50,6 +52,39 @@ message PriorityGrantId { uint64 value = 1; }
 message RecordSchemaId { uint32 value = 1; }
 message ReplacementClassId { uint32 value = 1; }
 message RuleTag { uint32 value = 1; }
+
+// One move of an object as the rules history keeps it: the public
+// characteristics of one end of the move.
+message HistoryMove {
+  // Zones: 1 library, 2 hand, 3 graveyard, 4 battlefield, 5 stack, 6 exile,
+  // 7 command, 8 ante. Zero names no zone. Other values reject.
+  uint32 from = 1;
+  uint32 to = 2;
+  // The characteristics are the last known ones before the move.
+  bool departed = 3;
+  uint32 card_types = 4;
+  uint32 supertypes = 5;
+  // Ascending, each once.
+  repeated uint32 subtypes = 6;
+  uint32 colors = 7;
+  sint64 mana_value = 8;
+  sint64 power = 9;
+  sint64 toughness = 10;
+  bool token = 11;
+  optional uint32 controller = 12;
+  uint32 owner = 13;
+  // The permanent was declared as an attacker and changed no zone.
+  bool attacked = 14;
+  // The Kindred card type, which card_types does not name.
+  bool kindred = 15;
+  // The departure from the battlefield was a sacrifice.
+  bool sacrificed = 16;
+  // The facts of a cast alone: the spell was kicked, it was cast face down,
+  // and its keywords, ascending and each once.
+  bool kicked = 17;
+  bool face_down = 18;
+  repeated uint32 keywords = 19;
+}
 message TargetGroupId { uint32 value = 1; }
 message TargetOccurrenceId { uint64 value = 1; }
 message TargetSpecId { uint32 value = 1; }
@@ -270,6 +305,8 @@ enum AttackOrigin {
   ATTACK_ORIGIN_DECLARED = 1;
   ATTACK_ORIGIN_PUT_ATTACKING = 2;
   ATTACK_ORIGIN_EFFECT_MADE_ATTACKING = 3;
+  ATTACK_ORIGIN_PUT_ATTACKING_STATED = 4;
+  ATTACK_ORIGIN_PUT_ATTACKING_SIDE = 5;
 }
 
 enum BlockOrigin {
@@ -339,6 +376,7 @@ enum RelationKind {
   RELATION_KIND_CREATOR = 5;
   RELATION_KIND_COMBAT_OPPONENT = 6;
   RELATION_KIND_COMBAT_BANDMATE = 7;
+  RELATION_KIND_COMBAT_ATTACKING = 8;
 }
 
 enum RuleQueryKind {
@@ -395,5 +433,6 @@ message DecisionValue {
     SubtypeId creature_type = 3;
     LandType land_type = 5;
     CounterKindId counter_kind = 6;
+    DecisionPlayerId player = 7;
   }
 }

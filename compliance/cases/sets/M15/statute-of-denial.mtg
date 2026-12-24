@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M15.statute-of-denial";
+case = "With a blue creature, Statute of Denial counters a spell, draws one card and discards one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Statute of Denial"];
+covers = ["701.6a", "121.1", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "03e04cee-4727-44fe-96f3-42cbd08beb76" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $spare { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt;
+  A choose for $card choice 0 = $spare;
+}

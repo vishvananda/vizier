@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TLE.smellerbee-rebel-fighter";
+case = "A new creature attacks with haste, A discards the hand and draws three for three attackers, and first strike kills the blocker first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Smellerbee, Rebel Fighter"];
+covers = ["702.7b", "702.10b", "603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "127bc05b-2945-434c-bc6a-283a267cc72a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $held { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $alib4; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $alib3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $alib2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $alib1; }
+}
+
+actions {
+  A cast $new;
+  A attack [$card, $old, $new] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B block [$blocker -> $card];
+}

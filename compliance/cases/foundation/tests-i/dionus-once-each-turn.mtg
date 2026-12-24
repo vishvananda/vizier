@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.tests_i.dionus_once_each_turn";
+case = "Dionus untaps and grows once for two taps of one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tests-i", "boundary:recipient-root-order", "foundation:5"];
+covers = ["508.1f", "603.2", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "d5e5cf55-eb9e-4f01-9056-791215411b27" as $dionus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$dionus] at B;
+  A activate $copter ability printed 3 choosing { sacrifice = $dionus; };
+}

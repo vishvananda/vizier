@@ -5,8 +5,15 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_removal.named_kind_only",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.AKH.hapatra-s-mark",
+    "set.AKH.hapatra-s-mark-mine",
+    "set.AKH.hapatra-s-mark-theirs"
+  ]
 }

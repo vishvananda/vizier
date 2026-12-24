@@ -1,0 +1,44 @@
+compliance = 5;
+id = "foundation.events.two_sources_phase_in_together";
+case = "Two permanents that phase in together each trigger once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-two-sources-phase-in-together"];
+covers = ["502.1", "603.2", "603.3b", "702.26a", "702.26c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "e4826967-b2f9-4f32-8411-d243edf41082" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4826967-b2f9-4f32-8411-d243edf41082" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "504d5c29-7c37-4c31-8549-2a49eeef74c8" as $ripple1 { owner = A; zone = hand; }
+  card oracle "504d5c29-7c37-4c31-8549-2a49eeef74c8" as $ripple2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $middle;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $ripple1 targeting $first hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A choose for $first choice 0 = $spare1;
+  B pass priority;
+  A cast $ripple2 targeting $second hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A choose for $second choice 0 = $spare2;
+  B pass priority;
+  A pass priority;
+  A choose for $first choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

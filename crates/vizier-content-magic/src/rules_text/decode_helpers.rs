@@ -32,6 +32,37 @@ impl<'a> ProgramDecoder<'a> {
             .map_err(|error| RulesTextErrorKind::InvalidProgramShape(error.0))
     }
 
+    /// The one new-target action: its object is the object of an announced
+    /// target, the controller chooses, and `rule` says what changes.
+    pub(in crate::rules_text) fn require_retarget(
+        &self,
+        rule: crate::RetargetRule,
+    ) -> Result<(), RulesTextErrorKind> {
+        let shape = RulesTextErrorKind::InvalidProgramShape("one target-change action");
+        let [object, chooser, operand] = self.unique_action(ActionKind::RetargetStackObject)?
+        else {
+            return Err(shape);
+        };
+        self.require_player_parameter(*chooser)?;
+        if self.core.integers().get(operand) != Some(&rule.operand()) {
+            return Err(shape);
+        }
+        let target = self.program.operations.iter().find_map(|operation| {
+            if let Operation::Query {
+                out,
+                kind: QueryKind::TargetObject,
+                inputs,
+            } = operation
+                && out == object
+            {
+                inputs.first().copied()
+            } else {
+                None
+            }
+        });
+        self.require_validated_target(target.ok_or(shape)?)
+    }
+
     pub(in crate::rules_text) fn require_player_parameter(
         &self,
         register: Register,

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "356"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.SOC.stonecoil-serpent",
+    "set.SOC.stonecoil-serpent-gold-block",
+    "set.SOC.stonecoil-serpent-mono-block",
+    "set.SOC.stonecoil-serpent-reach",
+    "set.SOC.stonecoil-serpent-trample"
+  ]
 }

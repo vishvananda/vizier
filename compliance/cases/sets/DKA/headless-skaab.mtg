@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DKA.headless-skaab";
+case = "It is cast by exiling one creature card from the graveyard, and it enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Headless Skaab"];
+covers = ["601.2h", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "203365d4-4793-47af-840e-418bd5569d50" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g2 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { exile = $g1; };
+}

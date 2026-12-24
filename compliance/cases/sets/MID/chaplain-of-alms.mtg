@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.chaplain-of-alms";
+case = "Chaplain of Alms deals first-strike damage and kills its 1/1 blocker before taking damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Chaplain of Alms // Chapel Shieldgeist"];
+covers = ["702.7b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c21d1ca3-3d19-4b4d-bbfa-07b5b7bcea4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$blocker -> $card];
+}

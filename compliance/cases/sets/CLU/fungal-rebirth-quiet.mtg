@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLU.fungal-rebirth-quiet";
+case = "Fungal Rebirth creates no token when no creature died this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Fungal Rebirth"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b917f39a-3176-47ad-afda-08d09b873c02" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $dead;
+}

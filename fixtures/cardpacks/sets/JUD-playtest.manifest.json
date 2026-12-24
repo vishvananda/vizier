@@ -1,158 +1,488 @@
 {
-  "-2": {
+  "-4": {
     "name": "Wurm Token",
     "cost": "",
     "type": "Token Creature — Wurm",
     "rules_text": ""
   },
-  "-1": {
+  "-3": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-2": {
     "name": "Elephant Token",
     "cost": "",
     "type": "Token Creature — Elephant",
     "rules_text": ""
   },
+  "-1": {
+    "name": "Bear Token",
+    "cost": "",
+    "type": "Token Creature — Bear",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Brawn",
+    "cost": "3G",
+    "type": "Creature — Incarnation",
+    "rules_text": "Trample\nAs long as this card is in your graveyard and you control a Forest, creatures you control have trample."
+  },
+  "1": {
+    "name": "Grip of Amnesia",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller exiles all cards from their graveyard.\nDraw a card."
+  },
+  "2": {
+    "name": "Guiltfeeder",
+    "cost": "3BB",
+    "type": "Creature — Horror",
+    "rules_text": "Fear\nWhenever this creature attacks and isn't blocked, defending player loses 1 life for each card in their graveyard."
+  },
+  "3": {
+    "name": "Funeral Pyre",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Exile target card from a graveyard. Its owner creates a 1/1 white Spirit creature token with flying."
+  },
+  "4": {
+    "name": "Centaur Rootcaster",
+    "cost": "3G",
+    "type": "Creature — Centaur Druid",
+    "rules_text": "Whenever this creature deals combat damage to a player, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "5": {
     "name": "Arcane Teachings",
     "cost": "2R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has \"{T}: This creature deals 1 damage to any target.\""
   },
-  "1": {
+  "6": {
     "name": "Giant Warthog",
     "cost": "5G",
     "type": "Creature — Boar Beast",
     "rules_text": "Trample"
   },
-  "2": {
+  "7": {
+    "name": "Folk Medicine",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "You gain 1 life for each creature you control.\nFlashback {1}{W}"
+  },
+  "8": {
+    "name": "Krosan Wayfarer",
+    "cost": "G",
+    "type": "Creature — Human Druid",
+    "rules_text": "Sacrifice this creature: You may put a land card from your hand onto the battlefield."
+  },
+  "9": {
+    "name": "Wormfang Manta",
+    "cost": "5UU",
+    "type": "Creature — Nightmare Fish Beast",
+    "rules_text": "Flying\nWhen this creature enters, you skip your next turn.\nWhen this creature leaves the battlefield, you take an extra turn after this one."
+  },
+  "10": {
+    "name": "Canopy Claws",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature loses flying until end of turn.\nFlashback {G}"
+  },
+  "11": {
     "name": "Thriss, Nantuko Primus",
     "cost": "5GG",
     "type": "Legendary Creature — Insect Druid",
     "rules_text": "{G}, {T}: Target creature gets +5/+5 until end of turn."
   },
-  "3": {
+  "12": {
     "name": "Ember Shot",
     "cost": "6R",
     "type": "Instant",
     "rules_text": "Ember Shot deals 3 damage to any target.\nDraw a card."
   },
-  "4": {
+  "13": {
+    "name": "Trained Pronghorn",
+    "cost": "1W",
+    "type": "Creature — Antelope",
+    "rules_text": "Discard a card: Prevent all damage that would be dealt to this creature this turn."
+  },
+  "14": {
+    "name": "Wonder",
+    "cost": "3U",
+    "type": "Creature — Incarnation",
+    "rules_text": "Flying\nAs long as this card is in your graveyard and you control an Island, creatures you control have flying."
+  },
+  "15": {
     "name": "Hapless Researcher",
     "cost": "U",
     "type": "Creature — Human Wizard",
     "rules_text": "Sacrifice this creature: Draw a card, then discard a card."
   },
-  "5": {
+  "16": {
+    "name": "Exoskeletal Armor",
+    "cost": "1G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +X/+X, where X is the number of creature cards in all graveyards."
+  },
+  "17": {
     "name": "Anurid Barkripper",
     "cost": "1GG",
     "type": "Creature — Frog Beast",
     "rules_text": "Threshold — This creature gets +2/+2 as long as there are seven or more cards in your graveyard."
   },
-  "6": {
+  "18": {
+    "name": "Hunting Grounds",
+    "cost": "GW",
+    "type": "Enchantment",
+    "rules_text": "Threshold — As long as there are seven or more cards in your graveyard, this enchantment has \"Whenever an opponent casts a spell, you may put a creature card from your hand onto the battlefield.\""
+  },
+  "19": {
     "name": "Envelop",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Counter target sorcery spell."
   },
-  "7": {
+  "20": {
+    "name": "Tunneler Wurm",
+    "cost": "6GG",
+    "type": "Creature — Wurm",
+    "rules_text": "Discard a card: Regenerate this creature."
+  },
+  "21": {
+    "name": "Jeska, Warrior Adept",
+    "cost": "2RR",
+    "type": "Legendary Creature — Human Barbarian Warrior",
+    "rules_text": "First strike, Haste\n{T}: Jeska deals 1 damage to any target."
+  },
+  "22": {
+    "name": "Unquestioned Authority",
+    "cost": "2W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature has protection from creatures."
+  },
+  "23": {
+    "name": "Aven Fogbringer",
+    "cost": "3U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flying\nWhen this creature enters, return target land to its owner's hand."
+  },
+  "24": {
+    "name": "Filth",
+    "cost": "3B",
+    "type": "Creature — Incarnation",
+    "rules_text": "Swampwalk\nAs long as this card is in your graveyard and you control a Swamp, creatures you control have swampwalk."
+  },
+  "25": {
+    "name": "Grave Consequences",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Each player may exile any number of cards from their graveyard. Then each player loses 1 life for each card in their graveyard.\nDraw a card."
+  },
+  "26": {
     "name": "Ray of Revelation",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Destroy target enchantment.\nFlashback {G}"
   },
-  "8": {
+  "27": {
+    "name": "Nantuko Tracer",
+    "cost": "1G",
+    "type": "Creature — Insect Druid",
+    "rules_text": "When this creature enters, you may put target card from a graveyard on the bottom of its owner's library."
+  },
+  "28": {
+    "name": "Dwarven Driller",
+    "cost": "3R",
+    "type": "Creature — Dwarf",
+    "rules_text": "{T}: Destroy target land unless its controller has this creature deal 2 damage to them."
+  },
+  "29": {
+    "name": "Treacherous Werewolf",
+    "cost": "2B",
+    "type": "Creature — Werewolf Minion",
+    "rules_text": "Threshold — As long as there are seven or more cards in your graveyard, this creature gets +2/+2 and has \"When this creature dies, you lose 4 life.\""
+  },
+  "30": {
     "name": "Defy Gravity",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Target creature gains flying until end of turn.\nFlashback {U}"
   },
-  "9": {
+  "31": {
     "name": "Ironshell Beetle",
     "cost": "1G",
     "type": "Creature — Insect",
     "rules_text": "When this creature enters, put a +1/+1 counter on target creature."
   },
-  "10": {
+  "32": {
+    "name": "Soulcatchers' Aerie",
+    "cost": "1W",
+    "type": "Enchantment",
+    "rules_text": "Whenever a Bird is put into your graveyard from the battlefield, put a feather counter on this enchantment.\nBird creatures get +1/+1 for each feather counter on this enchantment."
+  },
+  "33": {
+    "name": "Venomous Vines",
+    "cost": "2GG",
+    "type": "Sorcery",
+    "rules_text": "Destroy target enchanted permanent."
+  },
+  "34": {
     "name": "Crush of Wurms",
     "cost": "6GGG",
     "type": "Sorcery",
     "rules_text": "Create three 6/6 green Wurm creature tokens.\nFlashback {9}{G}{G}{G}"
   },
-  "11": {
+  "35": {
+    "name": "Earsplitting Rats",
+    "cost": "3B",
+    "type": "Creature — Rat",
+    "rules_text": "When this creature enters, each player discards a card.\nDiscard a card: Regenerate this creature."
+  },
+  "36": {
+    "name": "Epic Struggle",
+    "cost": "2GG",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you control twenty or more creatures, you win the game."
+  },
+  "37": {
     "name": "Lost in Thought",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated. Its controller may exile three cards from their graveyard for that player to ignore this effect until end of turn."
   },
-  "12": {
+  "38": {
+    "name": "Keep Watch",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Draw a card for each attacking creature."
+  },
+  "39": {
+    "name": "Mirari's Wake",
+    "cost": "3GW",
+    "type": "Enchantment",
+    "rules_text": "Creatures you control get +1/+1.\nWhenever you tap a land for mana, add one mana of any type that land produced."
+  },
+  "40": {
     "name": "Goretusk Firebeast",
     "cost": "5R",
     "type": "Creature — Elemental Boar Beast",
     "rules_text": "When this creature enters, it deals 4 damage to target player or planeswalker."
   },
-  "13": {
+  "41": {
     "name": "Sudden Strength",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 until end of turn.\nDraw a card."
   },
-  "14": {
+  "42": {
+    "name": "Vigilant Sentry",
+    "cost": "1WW",
+    "type": "Creature — Human Nomad",
+    "rules_text": "Threshold — As long as there are seven or more cards in your graveyard, this creature gets +1/+1 and has \"{T}: Target attacking or blocking creature gets +3/+3 until end of turn.\""
+  },
+  "43": {
+    "name": "Spellgorger Barbarian",
+    "cost": "3R",
+    "type": "Creature — Human Nightmare Barbarian",
+    "rules_text": "When this creature enters, discard a card at random.\nWhen this creature leaves the battlefield, draw a card."
+  },
+  "44": {
+    "name": "Toxic Stench",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Target nonblack creature gets -1/-1 until end of turn.\nThreshold — If there are seven or more cards in your graveyard, instead destroy that creature. It can't be regenerated."
+  },
+  "45": {
     "name": "Lead Astray",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Tap up to two target creatures."
   },
-  "15": {
+  "46": {
     "name": "Guided Strike",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn.\nDraw a card."
   },
-  "16": {
+  "47": {
+    "name": "Cephalid Inkshrouder",
+    "cost": "2U",
+    "type": "Creature — Octopus",
+    "rules_text": "Discard a card: This creature gains shroud until end of turn and can't be blocked this turn."
+  },
+  "48": {
+    "name": "Dwarven Scorcher",
+    "cost": "R",
+    "type": "Creature — Dwarf",
+    "rules_text": "Sacrifice this creature: This creature deals 1 damage to target creature unless that creature's controller has this creature deal 2 damage to them."
+  },
+  "49": {
     "name": "Suntail Hawk",
     "cost": "W",
     "type": "Creature — Bird",
     "rules_text": "Flying"
   },
-  "17": {
+  "50": {
+    "name": "Spirit Cairn",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "Whenever a player discards a card, you may pay {W}. If you do, create a 1/1 white Spirit creature token with flying."
+  },
+  "51": {
+    "name": "Chastise",
+    "cost": "3W",
+    "type": "Instant",
+    "rules_text": "Destroy target attacking creature. You gain life equal to its power."
+  },
+  "52": {
+    "name": "Commander Eesha",
+    "cost": "2WW",
+    "type": "Legendary Creature — Bird Soldier",
+    "rules_text": "Flying, protection from creatures"
+  },
+  "53": {
+    "name": "Stitch Together",
+    "cost": "BB",
+    "type": "Sorcery",
+    "rules_text": "Return target creature card from your graveyard to your hand.\nThreshold — Return that card from your graveyard to the battlefield instead if there are seven or more cards in your graveyard."
+  },
+  "54": {
     "name": "Silver Seraph",
     "cost": "5WWW",
     "type": "Creature — Angel",
     "rules_text": "Flying\nThreshold — Other creatures you control get +2/+2 as long as there are seven or more cards in your graveyard."
   },
-  "18": {
+  "55": {
+    "name": "Sylvan Safekeeper",
+    "cost": "G",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Sacrifice a land: Target creature you control gains shroud until end of turn."
+  },
+  "56": {
+    "name": "Anurid Brushhopper",
+    "cost": "1GW",
+    "type": "Creature — Frog Beast",
+    "rules_text": "Discard two cards: Exile this creature. Return it to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "57": {
+    "name": "Fledgling Dragon",
+    "cost": "2RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nThreshold — As long as there are seven or more cards in your graveyard, this creature gets +3/+3 and has \"{R}: This creature gets +1/+0 until end of turn.\""
+  },
+  "58": {
     "name": "Elephant Guide",
     "cost": "2G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3.\nWhen enchanted creature dies, create a 3/3 green Elephant creature token."
   },
-  "19": {
+  "59": {
+    "name": "Harvester Druid",
+    "cost": "1G",
+    "type": "Creature — Human Druid",
+    "rules_text": "{T}: Add one mana of any color that a land you control could produce."
+  },
+  "60": {
+    "name": "Mirror Wall",
+    "cost": "3U",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\n{W}: This creature can attack this turn as though it didn't have defender."
+  },
+  "61": {
+    "name": "Liberated Dwarf",
+    "cost": "R",
+    "type": "Creature — Dwarf",
+    "rules_text": "{R}, Sacrifice this creature: Target green creature gets +1/+0 and gains first strike until end of turn."
+  },
+  "62": {
+    "name": "Nantuko Monastery",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\nThreshold — {G}{W}: This land becomes a 4/4 green and white Insect Monk creature with first strike until end of turn. It's still a land. Activate only if there are seven or more cards in your graveyard."
+  },
+  "63": {
+    "name": "Benevolent Bodyguard",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Sacrifice this creature: Target creature you control gains protection from the color of your choice until end of turn."
+  },
+  "64": {
     "name": "Dwarven Bloodboiler",
     "cost": "RRR",
     "type": "Creature — Dwarf",
     "rules_text": "Tap an untapped Dwarf you control: Target creature gets +2/+0 until end of turn."
   },
-  "20": {
+  "65": {
     "name": "Erhnam Djinn",
     "cost": "3G",
     "type": "Creature — Djinn",
     "rules_text": "At the beginning of your upkeep, target non-Wall creature an opponent controls gains forestwalk until your next upkeep."
   },
-  "21": {
+  "66": {
+    "name": "Swirling Sandstorm",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Threshold — Swirling Sandstorm deals 5 damage to each creature without flying if there are seven or more cards in your graveyard."
+  },
+  "67": {
+    "name": "Balthor the Defiled",
+    "cost": "2BB",
+    "type": "Legendary Creature — Zombie Dwarf",
+    "rules_text": "Minion creatures get +1/+1.\n{B}{B}{B}, Exile Balthor: Each player returns all black and all red creature cards from their graveyard to the battlefield."
+  },
+  "68": {
+    "name": "Swelter",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Swelter deals 2 damage to each of two target creatures."
+  },
+  "69": {
+    "name": "Mental Note",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Mill two cards.\nDraw a card."
+  },
+  "70": {
     "name": "Battlewise Aven",
     "cost": "3W",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying\nThreshold — As long as there are seven or more cards in your graveyard, this creature gets +1/+1 and has first strike."
   },
-  "22": {
+  "71": {
+    "name": "Grizzly Fate",
+    "cost": "3GG",
+    "type": "Sorcery",
+    "rules_text": "Create two 2/2 green Bear creature tokens.\nThreshold — Create four 2/2 green Bear creature tokens instead if there are seven or more cards in your graveyard.\nFlashback {5}{G}{G}"
+  },
+  "72": {
     "name": "Border Patrol",
     "cost": "4W",
     "type": "Creature — Human Nomad",
     "rules_text": "Vigilance"
   },
-  "23": {
+  "73": {
+    "name": "Ancestor's Chosen",
+    "cost": "5WW",
+    "type": "Creature — Human Cleric",
+    "rules_text": "First strike\nWhen this creature enters, you gain 1 life for each card in your graveyard."
+  },
+  "74": {
     "name": "Cabal Trainee",
     "cost": "B",
     "type": "Creature — Human Minion",
     "rules_text": "Sacrifice this creature: Target creature gets -2/-0 until end of turn."
+  },
+  "75": {
+    "name": "Cagemail",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and can't attack."
+  },
+  "76": {
+    "name": "Test of Endurance",
+    "cost": "2WW",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you have 50 or more life, you win the game."
   }
 }

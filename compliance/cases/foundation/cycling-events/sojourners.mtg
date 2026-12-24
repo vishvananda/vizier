@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cycling_events.sojourners";
+case = "Bant Sojourners makes a Soldier from its cycling trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-sojourners"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1 };
+  card oracle "67ceffa4-2fdb-499c-88cd-49fb5eb9be59" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

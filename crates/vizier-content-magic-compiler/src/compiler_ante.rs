@@ -8,13 +8,10 @@ use vizier_rules::{
 
 #[cfg(test)]
 use crate::CardDeckRestriction;
-use crate::ability_spec::one;
+use crate::{EffectSpec, ResourceSequenceKind};
+#[cfg(test)]
 use crate::{
-    AbilityAst, EffectPlayer, EffectRecipient, EffectSpec, NumberExpr, ObjectSetSelector,
-    RandomHandProcedureKind, ResolutionObjectOwnerSpec, ResolutionObjectSpec,
-    ResolutionPaymentCostSpec, ResolutionPaymentSpec, ResourceSequenceKind,
-    TargetSpecControllerRelation, TargetSpecOwnerRelation, TargetSpecPredicate,
-    ZoneMoveDestination, ZoneMovePlacement,
+    RandomHandProcedureKind, ResolutionObjectSpec, ResolutionPaymentCostSpec, ResolutionPaymentSpec,
 };
 
 #[cfg(any(test, feature = "oracle-grammar"))]
@@ -25,218 +22,6 @@ pub(super) fn matches_deck_restriction_source(card_name: &str, clause: &str) -> 
             text.strip_suffix(" from your deck before playing if you're not playing for ante.")
         })
         .is_some_and(|source| source == "this card" || source == card_name)
-}
-
-pub(super) fn target_pay_life_or_exchange_random_hand(
-    mut activation: crate::ActivationSpec,
-    life: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.resolution_payment = Some(Box::new(ResolutionPaymentSpec {
-        cost: ResolutionPaymentCostSpec::Life { amount: life },
-        payer: crate::TriggerPlayer::TargetPlayer { target_group: 1 },
-        effect_on: crate::ResolutionPaymentOutcome::Paid,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: vec![EffectSpec::RandomHandProcedure {
-            recipient: EffectRecipient::Target,
-            kind: RandomHandProcedureKind::RevealRandomCardAndExchangeOwnership,
-        }],
-    }));
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: vec![one(TargetSpecPredicate::OpponentPlayer)],
-            mode_choice: None,
-            effects: Vec::new(),
-            duration: None,
-        },
-        "activated.target_may_pay_life_or_random_hand_exchange",
-        "ante.target_may_pay_life_or_random_hand_exchange",
-    )
-}
-
-pub(crate) fn target_ante_or_flip(
-    mut activation: crate::ActivationSpec,
-    predicate: TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.resolution_payment = Some(Box::new(ResolutionPaymentSpec {
-        cost: ResolutionPaymentCostSpec::AnteTopCardOfLibrary,
-        payer: crate::TriggerPlayer::TargetPlayer { target_group: 1 },
-        effect_on: crate::ResolutionPaymentOutcome::Declined,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    }));
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: vec![one(predicate)],
-            mode_choice: None,
-            effects: vec![EffectSpec::BinaryBranch {
-                kind: crate::BinaryBranchKind::Random,
-                success: vec![EffectSpec::PlayerLosesGame {
-                    recipient: EffectRecipient::Target,
-                }],
-                failure: vec![EffectSpec::PlayerLosesGame {
-                    recipient: EffectRecipient::AbilityController,
-                }],
-            }],
-            duration: None,
-        },
-        "activated.target_may_ante_top_card_or_flip",
-        "ante.target_may_ante_or_flip",
-    )
-}
-
-pub(super) fn ante_source_then_owned_cleanup(
-    activation: crate::ActivationSpec,
-    draw: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let cleanup = owned_ante_cleanup();
-    let draw = EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-        count: NumberExpr::Constant(draw),
-        recipient: EffectRecipient::AbilityController,
-    });
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(
-                crate::SourceMovement {
-                    object: vizier_content_text::effect::SourceMovementObject::Source,
-                    optional: false,
-                    destination: ZoneMoveDestination::SharedRegion {
-                        region: vizier_rules::RegionKind::Ante,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    followup: Some(crate::SourceMovementFollowup::Effects(vec![cleanup, draw])),
-                },
-            ))],
-            duration: None,
-        },
-        "activated.move_source_then_owned_region_cleanup",
-        "zone.conditional_source_move_then_effects",
-    )
-}
-
-fn owned_ante_cleanup() -> EffectSpec {
-    EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet {
-        choice: vizier_content_text::effect::ObjectSetChoice::All,
-        selection: crate::MagicMovementSetSelection {
-            selector: ObjectSetSelector {
-                color: None,
-                color_negated: false,
-                region: vizier_rules::RegionKind::Ante,
-                region_owner: None,
-                permanent_types: Vec::new(),
-                controller: None,
-                owner: Some(EffectPlayer::AbilityController),
-                required_subtypes: Vec::new(),
-                excluded_subtypes: Vec::new(),
-                excluded_keywords: Vec::new(),
-                nontoken: false,
-                tapped: None,
-                tap_history: crate::ObjectSetTapHistory::Any,
-                original_expansion: None,
-                // The source is still on the battlefield while this bounded set is
-                // evaluated, so it cannot be among the selected ante cards.
-                exclude_source: false,
-            },
-            object_owner: None,
-        },
-        destination: ZoneMoveDestination::OwnerRegion {
-            region: vizier_rules::RegionKind::Graveyard,
-            placement: ZoneMovePlacement::Top,
-        },
-    })
-}
-
-pub(super) fn exile_ownership_payment(
-    mut activation: crate::ActivationSpec,
-    life: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.resolution_objects = vec![
-        ResolutionObjectSpec::Source,
-        ResolutionObjectSpec::TargetGroup(1),
-    ];
-    activation.resolution_payment = Some(Box::new(ResolutionPaymentSpec {
-        cost: ResolutionPaymentCostSpec::Life { amount: life },
-        payer: crate::TriggerPlayer::TargetOwner { target_group: 1 },
-        effect_on: crate::ResolutionPaymentOutcome::Paid,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: vec![
-            EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-                ZoneMoveDestination::SharedRegion {
-                    region: vizier_rules::RegionKind::Exile,
-                    placement: ZoneMovePlacement::Top,
-                }
-                .into(),
-            )),
-            EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(crate::SourceMovement {
-                object: vizier_content_text::effect::SourceMovementObject::Source,
-                optional: false,
-                followup: None,
-                destination: ZoneMoveDestination::SharedRegion {
-                    region: vizier_rules::RegionKind::Exile,
-                    placement: ZoneMovePlacement::Top,
-                },
-            })),
-        ],
-        alternate_effects: vec![
-            EffectSpec::Primitive(crate::EffectPrimitive::ChangeResolutionObjectOwner {
-                object: 0,
-                owner: ResolutionObjectOwnerSpec::ResolutionObjectOwner(1),
-                required_region: Some(vizier_rules::RegionKind::Exile),
-            }),
-            EffectSpec::Primitive(crate::EffectPrimitive::ChangeResolutionObjectOwner {
-                object: 1,
-                owner: ResolutionObjectOwnerSpec::AbilityController,
-                required_region: Some(vizier_rules::RegionKind::Exile),
-            }),
-        ],
-    }));
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: vec![one(TargetSpecPredicate::PermanentCharacteristics {
-                required_types: Vec::new(),
-                required_supertypes: Vec::new(),
-                required_subtypes: Vec::new(),
-                required_keywords: Vec::new(),
-                required_colors: Vec::new(),
-                excluded_types: Vec::new(),
-                excluded_colors: Vec::new(),
-                excluded_supertypes: Vec::new(),
-                excluded_subtypes: Vec::new(),
-                excluded_keywords: Vec::new(),
-                controller: TargetSpecControllerRelation::Any,
-                owner: TargetSpecOwnerRelation::OpponentOfSourceController,
-                nontoken: true,
-                attacking: None,
-                exclude_source: false,
-                comparisons: Vec::new(),
-            })],
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::MoveResolutionObject {
-                    entry: None,
-                    object: 0,
-                    destination: ZoneMoveDestination::OwnerRegion {
-                        region: vizier_rules::RegionKind::Graveyard,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                },
-            )],
-            duration: None,
-        },
-        "activated.exile_source_and_opponent_owned_target_then_life_exchange",
-        "zone.resolution_payment_ownership_exchange",
-    )
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
@@ -413,7 +198,7 @@ fn each_player_top_card_program(life_total_after_ante: Option<i64>) -> Program {
     })
 }
 
-fn required_each_player_top_card_program() -> Program {
+pub(crate) fn required_each_player_top_card_program() -> Program {
     let players = Register::new(0, ValueType::PlayerSet);
     let player = Register::new(1, ValueType::Player);
     let ante = Register::new(2, ValueType::Region);
@@ -512,18 +297,26 @@ pub(crate) fn syntax_inventory() -> Vec<vizier_content_text::syntax_evidence::De
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{compile_oracle_fixture, default_ruleset};
+    use crate::default_ruleset;
 
     #[test]
     fn target_ante_activation_retains_payment_and_costs() {
         let source = r#"{"oracle_id":"a06f8476-0a23-413a-bc28-8dc2427fdc2a","name":"Amulet of Quoz","layout":"normal","mana_cost":"{6}","type_line":"Artifact","oracle_text":"Remove this card from your deck before playing if you're not playing for ante.\n{T}, Sacrifice this artifact: Target opponent may ante the top card of their library. If they don't, you flip a coin. If you win the flip, that player loses the game. If you lose the flip, you lose the game. Activate only during your upkeep.","colors":[]}"#;
-        let compiled = compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
-            .expect("target ante action");
+        let reader = crate::OracleGrammarCompiler::shared().unwrap();
+        let parsed = serde_json::from_str(source).unwrap();
+        let (path, result) = reader.compile_with_path(&parsed, &default_ruleset().unwrap());
+        assert_eq!(
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{:?}",
+            reader.audit_nodes(&parsed)
+        );
+        let compiled = result.unwrap();
         let ability = compiled
             .abilities
             .iter()
-            .find(|ability| ability.mechanic_id == "ante.target_may_ante_or_flip")
-            .expect("target ante ability");
+            .find(|a| a.spec.activation.is_some())
+            .unwrap();
         assert!(matches!(
             ability.spec.targets.as_slice(),
             [crate::TargetSpec {
@@ -545,8 +338,7 @@ mod tests {
         );
         // The optional ante is a typed resolution stage owned by the targeted
         // player; the declined branch is the ordinary coin-flip link.
-        let payment = ability
-            .spec
+        let payment = activation
             .resolution_payment
             .as_ref()
             .expect("ante payment stage");
@@ -559,22 +351,13 @@ mod tests {
             crate::TriggerPlayer::TargetPlayer { target_group: 1 }
         );
         assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::BinaryBranch {
-                kind: crate::BinaryBranchKind::Random,
-                success,
-                failure,
-            }]
-                if success.as_slice()
-                    == [EffectSpec::PlayerLosesGame {
-                        recipient: crate::EffectRecipient::Target,
-                    }]
-                    && failure.as_slice()
-                        == [EffectSpec::PlayerLosesGame {
-                            recipient: crate::EffectRecipient::AbilityController,
-                        }]
-        ));
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ApplyAction {
+                kind: ActionKind::ResolveRandomBinaryOutcome,
+                ..
+            }
+        )));
         let linked = compiled
             .abilities
             .iter()
@@ -582,7 +365,7 @@ mod tests {
                 candidate
                     .link
                     .is_some_and(|link| link.role == vizier_content_magic::AbilityLinkRole::Pair)
-                    && candidate.mechanic_id == "ante.target_may_ante_or_flip"
+                    && candidate.link.map(|link| link.group) == ability.link.map(|link| link.group)
             })
             .expect("coin-flip branch ability");
         // The targeted player stays a typed target until its branch resolves
@@ -644,8 +427,16 @@ mod tests {
             .lines()
             .find(|line| line.contains("272016e1-df1e-4376-9851-af8b1ecba2f4"))
             .expect("printed Tempest Efreet source");
-        let tempest = crate::compile_oracle_fixture(tempest, &default_ruleset().expect("ruleset"))
-            .expect("printed ante deck restriction");
+        let oracle = crate::OracleGrammarCompiler::shared().unwrap();
+        let source_card: crate::CardSource = serde_json::from_str(tempest).unwrap();
+        let (path, tempest) = oracle.compile_with_path(&source_card, &default_ruleset().unwrap());
+        assert_eq!(
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{:?}",
+            oracle.audit_nodes(&source_card)
+        );
+        let tempest = tempest.unwrap();
         assert!(
             tempest
                 .card
@@ -669,12 +460,13 @@ mod tests {
             crate::TriggerPlayer::TargetPlayer { target_group: 1 }
         );
         assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
+        assert!(payment.alternate_effects.is_empty());
         assert_eq!(
-            payment.alternate_effects,
-            [EffectSpec::RandomHandProcedure {
-                recipient: EffectRecipient::Target,
-                kind: RandomHandProcedureKind::RevealRandomCardAndExchangeOwnership,
-            }]
+            efreet.payment_alternate_program.as_ref(),
+            Some(&crate::compiler_discard::lower_random_hand_procedure(
+                crate::AbilityKind::Activated,
+                RandomHandProcedureKind::RevealRandomCardAndExchangeOwnership
+            ))
         );
         assert!(
             efreet
@@ -839,12 +631,19 @@ mod tests {
         let ability = compiled
             .abilities
             .iter()
-            .find(|ability| matches!(ability.ast, AbilityAst::ActivatedEffects { .. }))
+            .find(|ability| {
+                ability
+                    .program
+                    .operations
+                    .iter()
+                    .any(|operation| matches!(operation, Operation::ProposeZoneMoveThen { .. }))
+            })
             .expect("activated ability");
 
         assert!(matches!(
             ability.program.operations.as_slice(),
             [
+                ..,
                 Operation::ResolveRegion {
                     kind: RegionKind::Ante,
                     owner: None,
@@ -870,11 +669,20 @@ mod tests {
 
     #[test]
     fn activated_exile_life_exchange_tracks_objects_without_card_identity() {
+        use crate::oracle_node::CompilePath;
         let ruleset = default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000173","name":"Any Bronze Relic","layout":"normal","mana_cost":"{6}","type_line":"Artifact","oracle_text":"Remove this card from your deck before playing if you're not playing for ante.\nThis artifact enters tapped.\n{4}, {T}: Exile this artifact and target nontoken permanent an opponent owns. That player may pay 10 life. If they do, put this card into its owner's graveyard. Otherwise, that player owns this card and you own the other exiled card.","colors":[]}"#;
-        let compiled =
-            crate::compile_oracle_fixture(source, &ruleset).expect("life-paid ownership exchange");
-        let ability = compiled
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let source = serde_json::from_str(source).unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &ruleset);
+        assert_eq!(
+            path,
+            CompilePath::Node,
+            "{:?}",
+            compiler.audit_nodes(&source)
+        );
+        let card = result.expect("life-paid ownership exchange");
+        let ability = card
             .abilities
             .iter()
             .find(|ability| ability.spec.resolution_payment.is_some())

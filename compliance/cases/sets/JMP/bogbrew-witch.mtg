@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JMP.bogbrew-witch";
+case = "Two Bogbrew Witches fetch Festering Newt and Bubbling Cauldron onto the battlefield tapped and shuffle each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Bogbrew Witch"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ad138184-ab2d-407a-9f9c-94b0675be19d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ad138184-ab2d-407a-9f9c-94b0675be19d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "5887922e-d1fb-44e2-9498-2065ce8ac870" as $newt; card oracle "ca9dde44-fdee-4bc1-a2ea-ef171737b9e4" as $cauldron; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $newt;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = $cauldron;
+}

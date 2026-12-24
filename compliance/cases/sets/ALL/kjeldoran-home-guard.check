@@ -1,0 +1,12 @@
+legal;
+$card.counter["-0/-1"] = 1;
+$card.toughness = 5;
+$card.power = 1;
+$idle.counter["-0/-1"] = absent;
+$idle.toughness = 6;
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Deserter"];
+battlefield.objects = [$card, $idle, $created_token_1];
+B.life = 19;

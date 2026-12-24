@@ -20,7 +20,9 @@ card @wizard { name = "Generic Other Wizard"; types = [creature]; subtypes = [Wi
 }
 
 state {
-  mana B = { red: 2, colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card @aura as $aura { owner = A; controller = A; zone = hand; }

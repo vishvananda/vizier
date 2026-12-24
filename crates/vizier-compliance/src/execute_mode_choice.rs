@@ -3,8 +3,8 @@ use vizier_magic::{MagicEngine, MagicOutcome, state::ModeId};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use super::{
-    ActionStatus, ComplianceError, Driver, cast_mode_groups, object_choice::choice_source_matches,
-    outcome_status,
+    ActionStatus, ComplianceError, Driver, answered, cast_mode_groups,
+    object_choice::choice_source_matches, outcome_status,
 };
 use std::collections::BTreeSet;
 
@@ -19,9 +19,13 @@ impl Driver {
     ) -> Result<std::ops::ControlFlow<ActionStatus, MagicOutcome>, ComplianceError> {
         let mut used_groups = BTreeSet::new();
         let mut outcome = outcome;
-        while let MagicOutcome::SuspendedModes(decision) = outcome {
+        while let MagicOutcome::SuspendedModes(decision) = &outcome {
+            // Another player's choice is a later step of the script.
+            if decision.player != actor {
+                break;
+            }
             let Some((occurrence, command)) =
-                cast_mode_groups::next_response(choices, &used_groups, &decision)?
+                cast_mode_groups::next_response(choices, &used_groups, decision)?
             else {
                 return Ok(std::ops::ControlFlow::Break(ActionStatus::Rejected(
                     "chosen mode is not legal for this spell".to_owned(),
@@ -59,13 +63,9 @@ impl Driver {
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingModeDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_modes
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("mode choice has no pending decision"))?;
         if pending.authority != actor {
-            self.pending_modes = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
@@ -73,9 +73,28 @@ impl Driver {
         let declared_source = self.object(engine, &action.source)?;
         if action.occurrence != 0 || !choice_source_matches(engine, pending.spell, declared_source)
         {
-            self.pending_modes = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice source does not match the resolving spell".to_owned(),
+            ));
+        }
+        // A card type that exists and is not offered is an illegal choice, as
+        // one that the engine refuses is.
+        if let Some(proto::value::Kind::RuleKey(name)) =
+            action.value.as_ref().and_then(|value| value.kind.as_ref())
+            && let Some(types) = engine.pending_card_type_modes(pending.id)
+            && !types
+                .iter()
+                .any(|(_, candidate)| candidate.eq_ignore_ascii_case(name))
+            && engine
+                .card_pack()
+                .catalog()
+                .registries
+                .card_types
+                .id_for(name)
+                .is_some()
+        {
+            return Ok(ActionStatus::Rejected(
+                "choice is not an offered card type".to_owned(),
             ));
         }
         let ordinals = match action.value.as_ref().and_then(|value| value.kind.as_ref()) {
@@ -115,7 +134,6 @@ impl Driver {
         }
         .ok_or_else(|| ComplianceError::invalid("mode choice requires positive ordinals"))?;
         let Some(command) = pending.choose_modes(ordinals) else {
-            self.pending_modes = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "chosen modes are not eligible".to_owned(),
             ));
@@ -128,42 +146,6 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        self.value_choice_outcome(outcome, next)
-    }
-
-    pub(super) fn value_choice_outcome(
-        &mut self,
-        outcome: MagicOutcome,
-        next: Option<&proto::action::Kind>,
-    ) -> Result<ActionStatus, ComplianceError> {
-        if let MagicOutcome::SuspendedVariables(choice) = outcome {
-            if !matches!(
-                next,
-                Some(proto::action::Kind::ChooseVariables(_) | proto::action::Kind::Choose(_))
-            ) {
-                return Err(ComplianceError::invalid(
-                    "cast choice suspended for variables with no following variable action",
-                ));
-            }
-            self.pending_variables = Some(choice);
-            return Ok(ActionStatus::Suspended);
-        }
-        if matches!(
-            outcome,
-            MagicOutcome::Suspended(_) | MagicOutcome::SuspendedModes(_)
-        ) {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "value choice suspended with no following choice action",
-                ));
-            }
-            match outcome {
-                MagicOutcome::Suspended(choice) => self.pending_target_choice = Some(choice),
-                MagicOutcome::SuspendedModes(choice) => self.pending_modes = Some(choice),
-                _ => unreachable!("matched value decision"),
-            }
-            return Ok(ActionStatus::Suspended);
-        }
-        self.capture_extended_choice(outcome, next)
+        answered(engine, &outcome, next)
     }
 }

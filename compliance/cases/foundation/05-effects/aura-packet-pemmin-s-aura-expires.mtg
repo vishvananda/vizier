@@ -15,7 +15,20 @@ state {
 
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A, B, A]; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
-  mana A = { blue: 12, colorless: 10, black: 4 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_6 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_7 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_10 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_11 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_12 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $plus { counters = {"+1/+1": 1}; owner = A; controller = A; zone = battlefield; tapped = true; }
   card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $minus { owner = B; controller = B; zone = battlefield; }
 }

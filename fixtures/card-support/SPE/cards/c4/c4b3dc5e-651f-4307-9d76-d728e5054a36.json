@@ -5,8 +5,16 @@
   "collector_numbers": [
     "20"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.SPE.venom-blast",
+    "set.SPE.venom-blast-none",
+    "set.SPE.venom-blast-self",
+    "set.SPE.venom-blast-two"
+  ]
 }

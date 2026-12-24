@@ -6,8 +6,15 @@
     "24",
     "351"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.turn.maximum_hand_size_chosen_player"
+  ],
+  "set_cases": [
+    "set.SOC.curiosity-crafter",
+    "set.SOC.curiosity-crafter-ground-block",
+    "set.SOC.curiosity-crafter-unblocked"
+  ]
 }

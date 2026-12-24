@@ -218,7 +218,7 @@ fn semantic_mana_choices_rebind_fences_and_bound_canonical_prefixes() {
             ..source
         },
         SemanticManaAbility {
-            mana: Some(ManaKind::Green),
+            mana: Some(ManaKind::Green.into()),
             ..source
         },
     ] {

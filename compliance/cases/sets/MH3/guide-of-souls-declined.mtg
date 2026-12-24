@@ -1,0 +1,59 @@
+compliance = 5;
+id = "set.MH3.guide-of-souls-declined";
+case = "The first attack is not paid for and puts no counter, the second one is paid for";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Guide of Souls"];
+covers = ["603.12", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 6}; }
+  card oracle "b304ac72-7f40-40de-b8d6-6392909b6029" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e2;
+  }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.morlun-devourer-of-spiders";
+case = "Morlun cast with X three enters with three counters and deals three damage to the opponent, and lifelink gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Morlun, Devourer of Spiders"];
+covers = ["107.3m", "614.1c", "603.6a", "702.15b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "273ad15c-366a-4691-978b-d6028b57005a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,45 @@
+{
+ "key": "engine/player/PlayerView-autotap-context-Some-recipient-payment-cursor-validation-InvalidI",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-context-Some-recipient-payment-cursor-validation-InvalidI",
+   "kind": "engine",
+   "card": "98a5bf1a-1088-4339-9a9b-6ee5e4956cf1",
+   "name": "Cut // Ribbons",
+   "case": "set.AKH.cut",
+   "task": "B007",
+   "kit": "B03",
+   "catalog_hash": "103fff4ee5b0e9f10f3c284d4fd7ae027e2cc70437ba8be7800e70071bb9424c",
+   "boundary": "player",
+   "rule": "601.2h",
+   "note": "A casting Ribbons from the graveyard with X chosen and enough mana in the pool must be able to pay; native passes, but PlayerView refuses the automatic payment with 'recipient payment cursor validation: InvalidInFlightChoices' (also in case cut-graveyard with X = 1).",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap; context: Some(\"recipient payment cursor validation: InvalidInFlightChoices\"): InvalidObservation; intent=Some(ChoosePayment { decision_id: DecisionId(1283), decision_revision: StateRevision(7), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "f3e954eaf290f264",
+   "mtg_sha": "16f343eec8cd6c05",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-autotap-context-Some-recipient-payment-cursor-validation-InvalidI",
+   "kind": "engine",
+   "card": "d7158101-f6ac-4d61-9570-a3adc3c8b583",
+   "name": "Supply // Demand",
+   "case": "set.DIS.supply-demandlands",
+   "task": "B093",
+   "kit": "B06",
+   "catalog_hash": "bdf7406812358c5b3c8ee255bf4f4da3526e8f59fb18b4cc01f68da40206f304",
+   "boundary": "player",
+   "rule": "601.2g",
+   "note": "Casting Demand (search for a multicolored card) and paying by automatic payment is legal; native passes but the PlayerView boundary answers UNSUPPORTED: recipient payment cursor validation: InvalidInFlightChoices (InvalidObservation), with lands or declared mana (cases supply, supply-demand, supply-demandlands). Supply alone passes.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap; context: Some(\"recipient payment cursor validation: InvalidInFlightChoices\"): InvalidObservation; intent=Some(ChoosePayment { decision_id: DecisionId(259), decision_revision: StateRevision(2), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "fe18f620c3df55dc",
+   "mtg_sha": "47c185b4809f7a2d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.AKH.cut-graveyard",
+  "mtg": "compliance = 5;\nid = \"set.AKH.cut-graveyard\";\ncase = \"The aftermath half is cast from the graveyard\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AKH\", \"Cut // Ribbons\"];\ncovers = [\"702.127a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"98a5bf1a-1088-4339-9a9b-6ee5e4956cf1\" as $card { owner = A; zone = graveyard; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $land { owner = A; zone = hand; }\n}\n\nactions {\n  A play $land;\n  A cast $card choosing { mode_group 1 = [mode 2]; variable x = 1; };\n}\n",
+  "check": "legal;\n$card.zone = exile;\nB.life = 19;\nstack.objects = [];\n"
+ }
+}

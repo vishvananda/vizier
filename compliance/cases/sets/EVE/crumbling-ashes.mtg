@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EVE.crumbling-ashes";
+case = "The upkeep trigger destroys the targeted creature with one minus counter and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Crumbling Ashes"];
+covers = ["603.3d", "701.8a", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e4030eb-c74f-4f81-8d35-8f1d080b15cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $clean { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

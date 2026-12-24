@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers.group_block_rule_allows_other_blockers";
+case = "A creature without defender blocks a Spider that has the group bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["509.1b", "604.1", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4a09536e-dfc1-4b15-adc1-07ef866ebda0" as $crawl { owner = A; controller = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$spider] at B hold;
+  B block [$bears -> $spider];
+}

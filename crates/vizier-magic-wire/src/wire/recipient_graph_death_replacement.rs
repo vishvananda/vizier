@@ -29,21 +29,65 @@ pub(super) fn encode(
                 option: answer.option,
             })
             .collect(),
-        options: value
-            .options
-            .iter()
-            .map(|option| match *option {
-                SemanticDeathOption::Exile { effect, source } => proto::DeathReplacementOption {
-                    source: source.map(|source| source.0),
-                    effect: Some(effect.0),
-                },
-                SemanticDeathOption::ReturnToHand(source) => proto::DeathReplacementOption {
-                    source: Some(source.0),
-                    effect: None,
-                },
-            })
-            .collect(),
+        options: value.options.iter().copied().map(encode_option).collect(),
     })
+}
+
+fn encode_option(option: SemanticDeathOption) -> proto::DeathReplacementOption {
+    let of_source = |source: AnalysisHandle| proto::DeathReplacementOption {
+        source: Some(source.0),
+        effect: None,
+        finality_counter: false,
+        graveyard_exile: false,
+        library_bottom: None,
+    };
+    match option {
+        SemanticDeathOption::Exile { effect, source } => proto::DeathReplacementOption {
+            source: source.map(|source| source.0),
+            effect: Some(effect.0),
+            finality_counter: false,
+            graveyard_exile: false,
+            library_bottom: None,
+        },
+        SemanticDeathOption::ReturnToHand(source) => of_source(source),
+        SemanticDeathOption::FinalityCounter(permanent) => proto::DeathReplacementOption {
+            finality_counter: true,
+            ..of_source(permanent)
+        },
+        SemanticDeathOption::GraveyardExile(source) => proto::DeathReplacementOption {
+            graveyard_exile: true,
+            ..of_source(source)
+        },
+        SemanticDeathOption::Library { source, bottom } => proto::DeathReplacementOption {
+            library_bottom: Some(bottom),
+            ..of_source(source)
+        },
+    }
+}
+
+fn decode_option(option: proto::DeathReplacementOption) -> Wired<SemanticDeathOption> {
+    let source = option.source.map(AnalysisHandle);
+    match (
+        option.finality_counter,
+        option.graveyard_exile,
+        option.library_bottom,
+        option.effect,
+        source,
+    ) {
+        (false, false, None, Some(effect), source) => Ok(SemanticDeathOption::Exile {
+            effect: SemanticEffectHandle(effect),
+            source,
+        }),
+        (false, false, None, None, Some(source)) => Ok(SemanticDeathOption::ReturnToHand(source)),
+        (true, false, None, None, Some(source)) => Ok(SemanticDeathOption::FinalityCounter(source)),
+        (false, true, None, None, Some(source)) => Ok(SemanticDeathOption::GraveyardExile(source)),
+        (false, false, Some(bottom), None, Some(source)) => {
+            Ok(SemanticDeathOption::Library { source, bottom })
+        }
+        (true | false, true | false, None | Some(_), None | Some(_), None | Some(_)) => {
+            Err(invalid(FIELD))
+        }
+    }
 }
 
 pub(super) fn decode(
@@ -52,14 +96,7 @@ pub(super) fn decode(
     let options = value
         .options
         .into_iter()
-        .map(|option| match (option.effect, option.source) {
-            (Some(effect), source) => Ok(SemanticDeathOption::Exile {
-                effect: SemanticEffectHandle(effect),
-                source: source.map(AnalysisHandle),
-            }),
-            (None, Some(source)) => Ok(SemanticDeathOption::ReturnToHand(AnalysisHandle(source))),
-            (None, None) => Err(invalid(FIELD)),
-        })
+        .map(decode_option)
         .collect::<Wired<Vec<_>>>()?;
     let result = SemanticPendingDeathReplacement {
         command_player: PlayerId(value.command_player),
@@ -104,12 +141,24 @@ fn validate(value: &SemanticPendingDeathReplacement) -> Wired<()> {
     }
     let mut effects = BTreeSet::new();
     let mut permanents = BTreeSet::new();
+    let mut finality = false;
+    let mut static_exile = false;
+    let mut library = false;
     for option in &value.options {
         let valid = match *option {
             SemanticDeathOption::Exile { effect, source } => {
                 effect.0 != 0 && source.is_none_or(|source| source.0 != 0) && effects.insert(effect)
             }
             SemanticDeathOption::ReturnToHand(source) => source.0 != 0 && permanents.insert(source),
+            SemanticDeathOption::FinalityCounter(permanent) => {
+                permanent == value.target && !std::mem::replace(&mut finality, true)
+            }
+            SemanticDeathOption::GraveyardExile(source) => {
+                source.0 != 0 && !std::mem::replace(&mut static_exile, true)
+            }
+            SemanticDeathOption::Library { source, .. } => {
+                source == value.target && !std::mem::replace(&mut library, true)
+            }
         };
         if !valid {
             return Err(invalid(FIELD));

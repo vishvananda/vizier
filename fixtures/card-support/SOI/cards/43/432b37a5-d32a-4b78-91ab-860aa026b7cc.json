@@ -5,8 +5,17 @@
   "collector_numbers": [
     "5"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.SLD.archangel-avacyn",
+    "set.SLD.archangel-avacyn-ground-block",
+    "set.SLD.archangel-avacyn-no-block",
+    "set.SLD.archangel-avacyn-purifier-blocks",
+    "set.SLD.archangel-avacyn-transform"
+  ]
 }

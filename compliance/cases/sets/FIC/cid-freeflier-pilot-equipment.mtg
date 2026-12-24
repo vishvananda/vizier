@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIC.cid-freeflier-pilot-equipment";
+case = "Cid taps to return an Equipment card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Cid, Freeflier Pilot"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "d3bdfb25-dfb2-4df4-b502-ef0909a39f86" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $machete;
+}

@@ -1,0 +1,11 @@
+legal;
+$unicorn.zone = battlefield;
+$bears.zone = battlefield;
+$theirs.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Warrior"];
+battlefield.objects = [$card, $unicorn, $bears, $theirs, $created_token_1, $created_token_2];
+stack.objects = [];

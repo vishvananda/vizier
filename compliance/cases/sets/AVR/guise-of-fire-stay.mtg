@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AVR.guise-of-fire-stay";
+case = "Guise of Fire pumps the enchanted creature and makes it attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Guise of Fire"];
+covers = ["303.4a", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "69d4d459-d680-45d9-a3dc-468e4ecce12e" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [] at B;
+}

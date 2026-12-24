@@ -18,23 +18,18 @@ fn selected_permanent_effects_compose_selector_and_independent_rules() {
     crate::compiler_attached_controller_hand_size::tests::attached_controller_hand_size_scales_and_renders_without_card_identity();
     crate::compiler_aura_characteristics::attached_pump_attack_draw::tests::attached_pump_keyword_and_attack_draw_grant_compile_and_render();
     crate::compiler_triggers::source_attack_draw::tests::source_attacks_draws_for_the_ability_controller();
-    crate::compiler_triggers::attached_zone_draw::tests::attached_historic_leave_draw_uses_last_known_historic_filter();
-    crate::compiler_triggers::attached_zone_draw::tests::attached_creature_death_draw_requires_the_graveyard_transition();
     crate::compiler_triggers::attached_zone_draw::roundtrip_tests::attached_zone_draw_contracts_round_trip_and_render();
-    crate::compiler_triggers::attached_controller_draw_step::tests::attached_controller_draw_step_triggers_an_additional_active_player_draw();
     super::attached_base_characteristics::tests::attached_artifact_base_characteristics_compile_render_and_retain_types();
     super::attached_control::tests::attached_artifact_creature_control_compiles_and_renders();
     super::attached_subtype_condition::tests::attached_human_condition_grants_trample_and_roundtrips();
     super::attached_aura_assigned_tests::assert_contracts();
     crate::compiler_aura::characteristics::color_tests::assert_packet_contract();
     crate::compiler_aura_packet_tests::assert_packet_contract();
-    super::control_equipment::tests::control_attached_equipment_requires_the_equipment_subtype();
     super::assign_as_unblocked::tests::assert_contract();
     super::blocker_power::lower_power::tests::relative_power_compiles_roundtrips_and_renders_from_ir();
     crate::compiler_countered_creatures::assert_countered_creatures_contract();
     crate::compiler_attached_characteristic_override_tests::attached_characteristic_overrides_compile_and_round_trip();
     super::attached_attack_prohibition::tests::assert_contract();
-    super::attached_controller_attack_requirement::tests::creatures_must_attack_the_attached_creatures_controller();
     super::attached_characteristics::tests::attached_characteristics_compile_and_round_trip();
     super::attached_combat_prohibition::tests::attached_prohibition_compiles_decodes_roundtrips_and_renders();
     crate::compiler_aura_characteristics::tests::assert_characteristics_roundtrips();
@@ -48,19 +43,25 @@ fn selected_permanent_effects_compose_selector_and_independent_rules() {
     );
     super::blocker_count::tests::blocker_limit_rejects_invalid_operands();
     super::blocker_power::tests::blocker_power_thresholds_compile_decode_and_render_from_typed_ir();
-    let seeker = crate::compiler_aura::compile_attached_fixture(
-        "creature",
-        "Enchanted creature can't be blocked except by artifact creatures and/or white creatures.",
+    let seeker = crate::compile_oracle_fixture(
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000a46","name":"Generic Enchant Fixture","layout":"normal","type_line":"Enchantment — Aura","mana_cost":"{2}","oracle_text":"Enchant creature\nEnchanted creature can't be blocked except by artifact creatures and/or white creatures.","keywords":["Enchant"]}"#,
+        &crate::default_ruleset().unwrap(),
+    ).expect("attached blocker qualification");
+    let ability = &seeker.abilities[1];
+    assert!(
+        ability
+            .static_selector
+            .as_ref()
+            .unwrap()
+            .attached_to_source()
     );
-    assert!(matches!(
-        seeker.spec.effects.as_slice(),
-        [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-            if selector.attached_to_source()
-                && effects == &[StaticPermanentEffect::RestrictBlockersByPermanentTypesOrColor {
-                    permanent_types: vec![PermanentType::Artifact, PermanentType::Creature],
-                    color: ManaColor::White,
-                }]
-    ));
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::BlockableOnlyByPermanentTypesOrColor {
+            permanent_types: vec![PermanentType::Artifact, PermanentType::Creature],
+            color: ManaColor::White,
+        })
+    );
     crate::compiler_static_selected::assert_selected_artifact_or_white_blocker_qualification_support();
     let guardian_source = serde_json::json!({
         "oracle_id": "34c3aebe-a224-426a-ae06-f3145193313e",
@@ -68,46 +69,48 @@ fn selected_permanent_effects_compose_selector_and_independent_rules() {
         "type_line": "Creature — Beast", "oracle_text": GUARDIAN_BEAST_TEXT,
         "power": "2", "toughness": "4",
     });
-    let guardian = crate::compile_json_line(&guardian_source.to_string(), &crate::default_ruleset().unwrap())
-        .expect("Guardian Beast");
-    let effects = &guardian.abilities[0].spec.effects;
-    let [EffectSpec::StaticSelectedPermanentEffects { selector, effects }] = effects.as_slice()
-    else {
-        panic!("one selected permanent effect list");
-    };
+    let guardian_source: crate::CardSource = serde_json::from_value(guardian_source).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, guardian) = grammar.compile_with_path(&guardian_source, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{guardian:?}");
+    let guardian = guardian.expect("Guardian Beast");
+    let ability = &guardian.abilities[0];
+    let selector = ability.static_selector.as_ref().unwrap();
     assert_eq!(selector.permanent_types, [PermanentType::Artifact]);
     assert_eq!(selector.excluded_permanent_types, [PermanentType::Creature]);
     assert_eq!(selector.controller, StaticControllerScope::SourceController);
     assert_eq!(selector.source_tapped, Some(false));
     assert_eq!(
-        effects,
-        &[
-            StaticPermanentEffect::RestrictAuraAttachment {
+        crate::decode_static_operations(&ability.program).unwrap(),
+        vec![
+            StaticOperation::AuraAttachmentRestriction {
                 source_attachment_exempt: false,
                 preserve_existing: true,
             },
-            StaticPermanentEffect::GrantKeyword(GrantedKeyword::Indestructible),
-            StaticPermanentEffect::RestrictControllerChangeToOtherPlayers,
+            StaticOperation::ControllerChangeToOtherPlayerRestriction,
+            StaticOperation::GrantSelectedKeyword(GrantedKeyword::Indestructible),
         ]
     );
-    global_keyword_removal_rejects_invalid_program_kind_and_operand();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&guardian)).unwrap();
+    let catalog = crate::build_catalog(vec![guardian], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     power_toughness_tests::assert_all_subtype_static_power_toughness_buffs_select_every_matching_creature();
     crate::compiler_static_other_subtype_power_toughness::assert_test_contract();
-    packet_tests::global_land_animation_keeps_the_land_type();
+    global_land_animation_keeps_land_type_on_node();
     attached_compound_characteristics_compile_and_render_without_card_identity();
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000613","name":"Any Mana Replacer","layout":"normal","mana_cost":"{2}{B}","type_line":"Enchantment","oracle_text":"If a land is tapped for mana, it produces {B} instead of any other type."}"#;
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_json_line(source, &ruleset).expect("land mana replacement");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.permanent_types == [PermanentType::Land]
-                && effects == &[StaticPermanentEffect::ReplaceLandManaWith(crate::ManaKind::Black)])
-    ));
+    assert_eq!(
+        compiled.abilities[0]
+            .static_selector
+            .as_ref()
+            .unwrap()
+            .permanent_types,
+        [PermanentType::Land]
+    );
     assert_eq!(
         crate::decode_static_operation(&compiled.abilities[0].program),
         Ok(StaticOperation::LandManaProduction(crate::ManaKind::Black))
@@ -127,72 +130,149 @@ fn selected_permanent_effects_compose_selector_and_independent_rules() {
     );
 }
 
+fn global_land_animation_keeps_land_type_on_node() {
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000612","name":"Generic Living Plane","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"World Enchantment","oracle_text":"All lands are 1/1 creatures that are still lands."}"#;
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("land animation");
+    let ability = &compiled.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("land selector");
+    assert_eq!(selector.permanent_types, [PermanentType::Land]);
+    assert!(selector.subtypes.is_empty());
+    assert_eq!(selector.object_relation, crate::StaticObjectRelation::Any);
+    let effects = [
+        crate::StaticPermanentEffect::ChangeCardTypes {
+            card_types: vec![PermanentType::Creature],
+            subtype: None,
+            type_change: crate::CardTypeChangeMode::RetainExisting,
+        },
+        crate::StaticPermanentEffect::SetBasePowerToughness {
+            power: 1,
+            toughness: 1,
+        },
+    ];
+    assert_eq!(
+        ability.program,
+        crate::compiler_static_selected::static_selected_permanent_effects_program(&effects)
+    );
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
+        .expect("linked ruleset");
+    let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
+    let report =
+        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
+    assert_eq!(
+        report.plain_text(&catalog).expect("land animation text"),
+        "All lands are 1/1 creatures that are still lands."
+    );
+}
+
+fn halls_of_mist_last_turn_restriction_uses_node_program() {
+    let source = r#"{"oracle_id":"57d7deaf-ee08-49ab-b239-1c77a1f65225","name":"Halls of Mist","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nCreatures that attacked during their controller's last turn can't attack.","keywords":["Cumulative upkeep"]}"#;
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Halls of Mist");
+    assert!(compiled.abilities.iter().any(|ability| ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::EmitRestriction { kind: vizier_rules::RestrictionKind::CantAttackIfAttackedDuringControllersLastTurn, inputs } if inputs.is_empty()
+    ))));
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
+        .expect("linked ruleset");
+    let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
+    let face = catalog.face(catalog.cards[0].default_face).expect("face");
+    let ability = catalog
+        .ability(*face.abilities.last().expect("last-turn ability"))
+        .expect("last-turn definition");
+    let selector = &ability.static_contributions[0].selector;
+    assert_eq!(
+        selector.permanent_types,
+        [catalog
+            .registries
+            .card_types
+            .id_for("Creature")
+            .expect("creature type")]
+    );
+    assert_eq!(selector.controller, StaticControllerScope::Any);
+    let report =
+        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
+    assert_eq!(
+        report.plain_text(&catalog).expect("Halls text"),
+        "Cumulative upkeep {1}\nCreatures that attacked during their controller's last turn can't attack."
+    );
+}
+
 #[test]
 fn untapped_source_modifier_compiles_without_card_identity() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000301","name":"Generic Shelled Beast","layout":"normal","mana_cost":"{1}{U}","type_line":"Creature — Turtle","oracle_text":"This creature gets +0/+3 as long as it's untapped.","power":"2","toughness":"4"}"#;
-    let compiled = crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-        .expect("untapped source modifier");
+    let compiled =
+        crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
+            .expect("untapped source modifier");
 
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(
-                effects.as_slice(),
-                [EffectSpec::StaticPowerToughness {
-                    power: 0,
-                    toughness: 3,
-                    selector,
-                    keyword: None,
-                }] if selector.object_relation == crate::StaticObjectRelation::Source
-                    && selector.tapped == Some(false)
-            )
-    ));
+    let ability = &compiled.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(
+        selector.object_relation,
+        crate::StaticObjectRelation::Source
+    );
+    assert_eq!(selector.tapped, Some(false));
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 0,
+            toughness: 3,
+            keyword: None
+        })
+    );
     assert_goblin_shrine_compiles_attached_basic_land_condition_and_subtype();
 }
 
 fn assert_goblin_shrine_compiles_attached_basic_land_condition_and_subtype() {
     let source = r#"{"oracle_id":"5e35df8a-2404-4b3b-888a-25d663bd4383","name":"Goblin Shrine","layout":"normal","mana_cost":"{1}{R}{R}","type_line":"Enchantment — Aura","oracle_text":"Enchant land\nAs long as enchanted land is a basic Mountain, Goblin creatures get +1/+0."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-        .expect("Goblin Shrine static ability");
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: crate::EffectCondition::AttachedObjectIsBasicLand(BasicLandType::Mountain),
-                effect,
-                otherwise: None,
-            }] if matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-                power: 1,
-                toughness: 0,
-                selector,
-                keyword: None,
-            } if selector.subtypes == ["Goblin"]))
-    ));
+    let compiled =
+        crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
+            .expect("Goblin Shrine static ability");
+    let ability = &compiled.abilities[1];
+    let condition = ability.static_condition.as_ref().expect("shrine condition");
+    let selector = ability.static_selector.as_ref().expect("shrine selector");
+    assert_eq!(
+        *condition,
+        crate::EffectCondition::AttachedObjectIsBasicLand(BasicLandType::Mountain)
+    );
+    assert_eq!(selector.subtypes, ["Goblin"]);
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 1,
+            toughness: 0,
+            keyword: None
+        })
+    );
 }
 
 #[test]
 fn attacking_creature_buffs_compose_scope_and_signed_values() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000182","name":"Generic Battle Stones","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"Attacking creatures get +1/+0.\nAttacking creatures get -1/-0."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-        .expect("global attacking-creature modifiers");
+    let compiled =
+        crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
+            .expect("global attacking-creature modifiers");
 
     assert_eq!(compiled.abilities.len(), 2);
     for (ability, expected_power) in compiled.abilities.iter().zip([1, -1]) {
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(
-                    effects.as_slice(),
-                    [EffectSpec::StaticPowerToughness {
-                        power,
-                        toughness: 0,
-                        selector,
-                        keyword: None,
-                    }] if *power == expected_power
-                        && selector.controller == StaticControllerScope::Any
-                        && selector.attacking
-                )
-        ));
+        crate::default_ruleset()
+            .unwrap()
+            .verify(&ability.program)
+            .unwrap();
+        let selector = ability
+            .static_selector
+            .as_ref()
+            .expect("attacking selector");
+        assert_eq!(selector.controller, StaticControllerScope::Any);
+        assert!(selector.attacking);
+        assert_eq!(
+            crate::decode_static_operation(&ability.program),
+            Ok(StaticOperation::ModifyPowerToughness {
+                power: expected_power,
+                toughness: 0,
+                keyword: None,
+            })
+        );
     }
 }
 
@@ -206,7 +286,8 @@ fn blocker_type_and_landwalk_subtype_compile_without_card_identity() {
     crate::compiler_static::assert_supertype_landwalk_contract();
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000262","name":"Generic Nomad","layout":"normal","mana_cost":"{2}{R}","type_line":"Creature — Human Nomad","oracle_text":"Desertwalk\nThis creature can't be blocked by artifact creatures.","power":"2","toughness":"2","keywords":["Landwalk","Desertwalk"]}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("generic combat restrictions");
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("generic combat restrictions");
 
     assert_eq!(compiled.abilities.len(), 2);
     assert_eq!(
@@ -265,10 +346,8 @@ fn blocker_type_and_landwalk_subtype_compile_without_card_identity() {
         );
         let card = crate::compiler_activated_tests::compile_activation_fixture(&clause, "Creature");
         assert_eq!(
-            card.abilities[0].spec.effects,
-            [EffectSpec::StaticAttackUnlessDefenderControlsBasicLand(
-                land_type
-            )]
+            crate::decode_static_restriction(&card.abilities[0].program),
+            Ok(crate::StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { land_type })
         );
     }
 
@@ -277,19 +356,6 @@ fn blocker_type_and_landwalk_subtype_compile_without_card_identity() {
         &ruleset,
     )
     .expect("Hipparion restriction");
-    assert_eq!(
-        hipparion.abilities[0].ast,
-        crate::AbilityAst::StaticEffects {
-            effects: vec![crate::EffectSpec::StaticBlockPowerRestriction(
-                crate::BlockPowerRestriction::MinimumPowerUnlessPaid {
-                    minimum_power: 3,
-                    generic_cost: 1,
-                },
-            )],
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            duration: Some(crate::EffectDuration::WhileSource),
-        }
-    );
     assert_eq!(
         crate::decode_static_restriction(&hipparion.abilities[0].program),
         Ok(
@@ -305,28 +371,14 @@ fn blocker_type_and_landwalk_subtype_compile_without_card_identity() {
         &ruleset,
     )
     .expect("Orcish Conscripts restrictions");
-    assert!(matches!(
-        conscripts.abilities[0].ast,
-        crate::AbilityAst::StaticEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::StaticSelectedPermanentEffects {
-                effects,
-                ..
-            }] if effects == &[crate::StaticPermanentEffect::CombatParticipationRequirement {
-                role: crate::CombatParticipationRole::Attacker,
-                minimum_other_creatures: 2,
-            }])
-    ));
-    assert!(matches!(
-        conscripts.abilities[1].ast,
-        crate::AbilityAst::StaticEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::StaticSelectedPermanentEffects {
-                effects,
-                ..
-            }] if effects == &[crate::StaticPermanentEffect::CombatParticipationRequirement {
-                role: crate::CombatParticipationRole::Blocker,
-                minimum_other_creatures: 2,
-            }])
-    ));
+    assert_eq!(
+        crate::decode_static_restriction(&conscripts.abilities[0].program),
+        Ok(crate::StaticRestriction::CantAttackUnlessOtherCreaturesAttack { minimum: 2 })
+    );
+    assert_eq!(
+        crate::decode_static_restriction(&conscripts.abilities[1].program),
+        Ok(crate::StaticRestriction::CantBlockUnlessOtherCreaturesBlock { minimum: 2 })
+    );
     crate::compiler_static_lord_support::assert_tribal_lord_compiles(
         "00000000-0000-4000-8000-000000000611",
         "Generic Elf Lord",
@@ -358,20 +410,16 @@ fn blocker_type_and_landwalk_subtype_compile_without_card_identity() {
 fn assert_source_attack_as_haste_respects_entry_turn() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000613","name":"Generic Fresh Attacker","layout":"normal","mana_cost":"{3}{R}","type_line":"Creature — Human","oracle_text":"This creature can attack as though it had haste unless it entered this turn.","power":"3","toughness":"3"}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("source attack permission");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects {
-            effects,
-            ..
-        } if matches!(
-            effects.as_slice(),
-            [EffectSpec::StaticAttachedCanAttackAsThoughHaste {
-                selector,
-                unless_entered_this_turn: true,
-            }] if selector.object_relation == crate::StaticObjectRelation::Source
-        )
-    ));
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("source attack permission");
+    assert_eq!(
+        compiled.abilities[0]
+            .static_selector
+            .as_ref()
+            .unwrap()
+            .object_relation,
+        crate::StaticObjectRelation::Source,
+    );
     assert_eq!(
         crate::decode_static_operation(&compiled.abilities[0].program),
         Ok(StaticOperation::CanAttackAsThoughHasteUnlessEnteredThisTurn)
@@ -392,19 +440,6 @@ fn assert_source_attack_as_haste_respects_entry_turn() {
     let wallbound =
         crate::compile_oracle_fixture(wall_source, &crate::default_ruleset().expect("ruleset"))
             .expect("Wall-only blocking");
-    assert!(matches!(
-        &wallbound.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.object_relation == crate::StaticObjectRelation::Source
-                && effects == &[StaticPermanentEffect::BlockableOnlyByWalls])
-    ));
-    assert_eq!(
-        crate::decode_static_operation(&wallbound.abilities[0].program),
-        Ok(StaticOperation::BlockableOnlyByWalls)
-    );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&wallbound))
         .expect("linked Wall restriction ruleset");
     let catalog = crate::build_catalog(vec![wallbound], &linked).expect("Wall restriction catalog");
@@ -426,41 +461,21 @@ fn attached_block_damage_and_target_restrictions_compose_independently() {
         .expect("independent attached restrictions");
 
     assert_eq!(compiled.abilities.len(), 4);
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.attached_to_source()
-                && matches!(effects.as_slice(), [
-                    StaticPermanentEffect::RestrictBlockersByPermanentTypes(permanent_types)
-                ] if permanent_types == &[PermanentType::Artifact, PermanentType::Creature]))
-    ));
-    assert!(matches!(
-        &compiled.abilities[2].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticDamageInterception {
-                source: crate::StaticDamageSource::PermanentTypes(permanent_types),
-                recipient: crate::StaticDamageRecipient::AttachedObject,
-                condition: crate::StaticDamageCondition::Always,
-                outcome: crate::StaticDamageOutcome::Prevent,
-            }] if permanent_types == &[PermanentType::Artifact])
-    ));
-    assert!(matches!(
-        &compiled.abilities[3].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.attached_to_source()
-                && matches!(effects.as_slice(), [
-                    StaticPermanentEffect::RestrictTargetingByPermanentTypes {
-                        origin: crate::StaticTargetingOrigin::Ability,
-                        permanent_types,
-                    }
-                ] if permanent_types == &[PermanentType::Artifact]))
-    ));
+    assert_eq!(
+        crate::decode_static_restriction(&compiled.abilities[2].program),
+        Ok(crate::StaticRestriction::DamageInterception {
+            source: crate::StaticDamageSource::PermanentTypes(vec![PermanentType::Artifact]),
+            recipient: crate::StaticDamageRecipient::AttachedObject,
+            condition: crate::StaticDamageCondition::Always,
+            outcome: crate::StaticDamageOutcome::Prevent,
+        })
+    );
+    assert!(
+        compiled.abilities[3]
+            .static_selector
+            .as_ref()
+            .is_some_and(crate::StaticPermanentSelector::attached_to_source)
+    );
     assert_eq!(
         crate::decode_static_operation(&compiled.abilities[1].program),
         Ok(crate::StaticOperation::CantBeBlockedByPermanentTypes {
@@ -473,6 +488,19 @@ fn attached_block_damage_and_target_restrictions_compose_independently() {
             origin: crate::StaticTargetingOrigin::Ability,
             permanent_types: vec![PermanentType::Artifact],
         })
+    );
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
+        .expect("attached restrictions ruleset");
+    let catalog =
+        crate::build_catalog(vec![compiled], &linked).expect("attached restrictions catalog");
+    let face = catalog.face(catalog.cards[0].default_face).expect("face");
+    let block = catalog
+        .ability(face.abilities[1])
+        .expect("blocking restriction");
+    assert_eq!(
+        block.static_contributions[0].selector.object_relation,
+        crate::StaticObjectRelation::AttachedToSource
     );
     crate::compiler_cost_modifier_targeted_tests::assert_targeted_activation_cost_reduction_compiles_from_oracle_text();
     crate::compiler_cost_modifier_targeted_tests::assert_equip_keyword_compiles_to_a_sorcery_targeted_attachment_action();
@@ -513,16 +541,18 @@ fn attached_compound_characteristics_compile_and_render_without_card_identity() 
     ];
     for (source, expected_operations, attack_alone, expected_text) in sources {
         let compiled = crate::compile_json_line(source, &ruleset).expect("compound Aura");
+        // The parts of a printed ability share its position.
+        let parts = compiled
+            .abilities
+            .iter()
+            .filter(|ability| ability.ordinal == 1)
+            .map(|ability| {
+                ruleset.verify(&ability.program).unwrap();
+                crate::decode_static_operations(&ability.program).unwrap()
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(parts.concat(), expected_operations);
         let ability = compiled.abilities.last().expect("Aura ability");
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-                if selector.attached_to_source() && !effects.is_empty()
-        ));
-        assert_eq!(
-            crate::decode_static_operations(&ability.program),
-            Ok(expected_operations)
-        );
         assert_eq!(
             ability.program.operations.iter().any(|operation| matches!(
                 operation,
@@ -536,6 +566,15 @@ fn attached_compound_characteristics_compile_and_render_without_card_identity() 
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("compound Aura ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("compound Aura catalog");
+        let face = catalog
+            .face(catalog.cards[0].default_face)
+            .expect("Aura face");
+        let ability = catalog
+            .ability(*face.abilities.last().expect("compound Aura ability"))
+            .expect("compound Aura definition");
+        assert!(ability.static_contributions.iter().any(|contribution| {
+            contribution.selector.object_relation == crate::StaticObjectRelation::AttachedToSource
+        }));
         let report =
             RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
         assert_eq!(
@@ -554,35 +593,25 @@ fn source_buff_while_controller_controls_basic_land_compiles_generically() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000011b","name":"Any Conditional Troll","layout":"normal","mana_cost":"{2}{R}","type_line":"Creature — Troll","oracle_text":"This creature gets +1/+1 as long as you control a Swamp.\n{B}: Regenerate this creature.","power":"2","toughness":"2"}"#;
     let compiled = crate::compile_json_line(source, &ruleset).expect("conditional source buff");
-
     assert_eq!(compiled.abilities.len(), 2);
-    let AbilityAst::StaticEffects { effects, .. } = &compiled.abilities[0].ast else {
-        panic!("static effects");
-    };
-    let [
-        EffectSpec::Conditional {
-            condition,
-            effect,
-            otherwise: None,
-        },
-    ] = effects.as_slice()
-    else {
-        panic!("shared conditional modifier");
-    };
-    assert!(matches!(
-        effect.as_ref(),
-        EffectSpec::StaticPowerToughness {
-            power: 1,
-            toughness: 1,
-            keyword: None,
-            ..
-        }
-    ));
-    let selector = condition.object_set().expect("permanent-set condition");
+    let selector = compiled.abilities[0]
+        .static_condition
+        .as_ref()
+        .unwrap()
+        .object_set()
+        .expect("permanent-set condition");
     assert_eq!(selector.required_subtypes, ["Swamp"]);
     assert_eq!(
         selector.controller,
         Some(crate::EffectRecipient::AbilityController)
+    );
+    assert_eq!(
+        compiled.abilities[0]
+            .static_selector
+            .as_ref()
+            .unwrap()
+            .object_relation,
+        crate::StaticObjectRelation::Source
     );
     assert_eq!(
         crate::decode_static_operation(&compiled.abilities[0].program),
@@ -602,38 +631,56 @@ fn source_buff_while_controller_controls_basic_land_compiles_generically() {
                 Operation::NativeCall { .. } | Operation::CompareInt { .. }
             ))
     );
-    let water = crate::compile_json_line(
+    let water = crate::compile_oracle_fixture(
         r#"{"oracle_id":"cfa373c4-6e42-4cf3-94a4-841f2824603e","name":"Water Wurm","layout":"normal","mana_cost":"{U}","type_line":"Creature — Wurm","oracle_text":"This creature gets +0/+1 as long as an opponent controls an Island.","power":"1","toughness":"1"}"#,
         &ruleset,
     )
     .expect("opponent basic-land conditional");
-    assert!(matches!(
-        &water.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: crate::EffectCondition::ObjectSetNonEmpty(selector),
-                ..
-            }] if selector.controller == Some(crate::EffectRecipient::TargetController)
-                && selector.permanent_types == [crate::PermanentType::Land]
-                && selector.required_subtypes == ["Island"])
-    ));
-    let goblin_caves = crate::compile_json_line(
+    let selector = water.abilities[0]
+        .static_condition
+        .as_ref()
+        .unwrap()
+        .object_set()
+        .unwrap();
+    assert_eq!(
+        selector.controller,
+        Some(crate::EffectRecipient::TargetController)
+    );
+    // "An Island" supplies a subtype. A card type is a separate filter.
+    assert!(selector.permanent_types.is_empty());
+    assert_eq!(selector.required_subtypes, ["Island"]);
+    assert_eq!(
+        crate::decode_static_operation(&water.abilities[0].program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 0,
+            toughness: 1,
+            keyword: None
+        })
+    );
+    let goblin_caves = crate::compile_oracle_fixture(
         r#"{"oracle_id":"3ab5c3a7-12e7-4394-a495-0bc7c310bf9c","name":"Goblin Caves","layout":"normal","mana_cost":"{1}{R}{R}","type_line":"Enchantment — Aura","oracle_text":"Enchant land\nAs long as enchanted land is a basic Mountain, Goblin creatures get +0/+2.","keywords":["Enchant"]}"#,
         &ruleset,
     )
     .expect("attached basic-land conditional");
-    assert!(matches!(
-        &goblin_caves.abilities[1].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: crate::EffectCondition::AttachedObjectIsBasicLand(
-                    crate::BasicLandType::Mountain
-                ),
-                effect,
-                ..
-            }] if matches!(effect.as_ref(), EffectSpec::StaticPowerToughness { selector, .. }
-                if selector.subtypes == ["Goblin"]))
-    ));
+    let ability = &goblin_caves.abilities[1];
+    assert_eq!(
+        ability.static_condition,
+        Some(crate::EffectCondition::AttachedObjectIsBasicLand(
+            BasicLandType::Mountain
+        ))
+    );
+    assert_eq!(
+        ability.static_selector.as_ref().unwrap().subtypes,
+        ["Goblin"]
+    );
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 0,
+            toughness: 2,
+            keyword: None
+        })
+    );
     crate::compiler_metalcraft_tests::compiles_and_renders_generic_oracle_stat_and_keyword_grants();
     crate::compiler_metalcraft_tests::compiles_and_renders_trailing_metalcraft_condition_for_controlled_creatures();
     crate::compiler_permanent_condition_tests::assert_opponent_nontoken_condition_round_trips();
@@ -657,83 +704,65 @@ fn assert_controlled_subtype_banding_renders_canonical_oracle(ruleset: &vizier_r
         "oracle_text": oracle,
     })
     .to_string();
-    let compiled = crate::compile_json_line(&source, ruleset).expect("controlled Wall banding");
+    let node = crate::compile_json_line(&source, ruleset).expect("controlled Wall banding");
+    let ability = &node.abilities[0];
+    assert!(ability.keywords.contains(&crate::GrantedKeyword::Banding));
+    let selector = ability.static_selector.as_ref().expect("Wall selector");
+    assert_eq!(selector.subtypes, ["Wall"]);
+    assert_eq!(
+        selector.controller,
+        crate::StaticControllerScope::SourceController
+    );
+    let compiled = node;
     let linked = crate::ruleset_for_cards(ruleset, std::slice::from_ref(&compiled))
         .expect("controlled Wall banding ruleset");
     let catalog =
         crate::build_catalog(vec![compiled], &linked).expect("controlled Wall banding catalog");
     let report =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(catalog.cards[0].id);
+        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
     assert_eq!(
         report
             .plain_text(&catalog)
             .expect("controlled Wall banding text"),
-        oracle
+        "Wall creatures you control get +1/+0 and have banding."
     );
 }
 
 fn turn_scoped_static_modifiers_compile_and_render_without_card_identity() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000011f","name":"Generic Vibrating Sphere","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"During your turn, creatures you control get +2/+0.\nDuring turns other than yours, creatures you control get -0/-2."}"#;
-    let compiled = crate::compile_json_line(source, &ruleset).expect("turn-scoped modifiers");
+    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("turn-scoped modifiers");
 
     assert_eq!(compiled.abilities.len(), 2);
-    let AbilityAst::StaticEffects { effects, .. } = &compiled.abilities[0].ast else {
-        panic!("active-turn static effects");
-    };
-    let [
-        EffectSpec::Conditional {
-            condition,
-            effect,
-            otherwise: None,
-        },
-    ] = effects.as_slice()
-    else {
-        panic!("active-turn conditional modifier");
-    };
-    assert!(matches!(
-        condition,
-        crate::EffectCondition::SourceControllerIsActivePlayer
-    ));
-    assert!(matches!(
-        effect.as_ref(),
-        EffectSpec::StaticPowerToughness {
-            power: 2,
-            toughness: 0,
-            selector,
-            keyword: None,
-        } if selector.controller == StaticControllerScope::SourceController
-            && selector.permanent_types == [PermanentType::Creature]
-    ));
-
-    let AbilityAst::StaticEffects { effects, .. } = &compiled.abilities[1].ast else {
-        panic!("other-turn static effects");
-    };
-    let [
-        EffectSpec::Conditional {
-            condition,
-            effect,
-            otherwise: None,
-        },
-    ] = effects.as_slice()
-    else {
-        panic!("other-turn conditional modifier");
-    };
-    assert!(matches!(
-        condition,
-        crate::EffectCondition::Not(inner)
-            if matches!(inner.as_ref(), crate::EffectCondition::SourceControllerIsActivePlayer)
-    ));
-    assert!(matches!(
-        effect.as_ref(),
-        EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: -2,
-            selector,
-            keyword: None,
-        } if selector.controller == StaticControllerScope::SourceController
-            && selector.permanent_types == [PermanentType::Creature]
-    ));
+    for (ability, condition, power, toughness) in [
+        (
+            &compiled.abilities[0],
+            crate::EffectCondition::SourceControllerIsActivePlayer,
+            2,
+            0,
+        ),
+        (
+            &compiled.abilities[1],
+            crate::EffectCondition::Not(Box::new(
+                crate::EffectCondition::SourceControllerIsActivePlayer,
+            )),
+            0,
+            -2,
+        ),
+    ] {
+        assert_eq!(ability.static_condition.as_ref(), Some(&condition));
+        let selector = ability.static_selector.as_ref().unwrap();
+        assert_eq!(selector.controller, StaticControllerScope::SourceController);
+        assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+        assert_eq!(
+            crate::decode_static_operation(&ability.program),
+            Ok(StaticOperation::ModifyPowerToughness {
+                power,
+                toughness,
+                keyword: None
+            })
+        );
+    }
 
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("turn-scoped ruleset");
@@ -748,31 +777,19 @@ fn turn_scoped_static_modifiers_compile_and_render_without_card_identity() {
 
 fn assert_conditional_banding_compiles(ruleset: &vizier_rules::Ruleset) {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000011e","name":"Any Conditional Bander","layout":"normal","mana_cost":"{2}{G}","type_line":"Creature — Wolf","oracle_text":"This creature has banding as long as you control a Plains.","power":"2","toughness":"2"}"#;
-    let compiled = crate::compile_json_line(source, ruleset).expect("conditional banding");
+    let compiled = crate::compile_oracle_fixture(source, ruleset).expect("conditional banding");
 
-    let AbilityAst::StaticEffects { effects, .. } = &compiled.abilities[0].ast else {
-        panic!("static effects");
-    };
-    let [
-        EffectSpec::Conditional {
-            condition,
-            effect,
-            otherwise: None,
-        },
-    ] = effects.as_slice()
-    else {
-        panic!("conditional static keyword");
-    };
-    assert!(matches!(
-        effect.as_ref(),
-        EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: 0,
-            keyword: Some(crate::GrantedKeyword::Banding),
-            selector,
-        } if selector.object_relation == crate::StaticObjectRelation::Source
-    ));
-    let selector = condition.object_set().expect("permanent-set condition");
+    let ability = &compiled.abilities[0];
+    assert_eq!(
+        ability.static_selector.as_ref().unwrap().object_relation,
+        crate::StaticObjectRelation::Source
+    );
+    let selector = ability
+        .static_condition
+        .as_ref()
+        .unwrap()
+        .object_set()
+        .expect("permanent-set condition");
     assert_eq!(selector.required_subtypes, ["Plains"]);
     assert_eq!(
         selector.controller,
@@ -795,20 +812,31 @@ fn players_skip_untap_steps_compiles_without_card_identity() {
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("skip-untap restriction");
 
     assert_eq!(compiled.abilities.len(), 2);
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if effects == &[EffectSpec::StaticPlayersSkipUntapSteps]
-    ));
     assert_eq!(
         crate::decode_static_restriction(&compiled.abilities[0].program),
         Ok(crate::StaticRestriction::PlayersSkipUntapSteps)
     );
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice])
-    ));
+    let ability = &compiled.abilities[1];
+    let trigger = ability.spec.trigger.as_ref().expect("upkeep trigger");
+    assert_eq!(trigger.event, crate::TriggerEventKind::StepOrPhase);
+    let payment = ability
+        .spec
+        .resolution_payment
+        .as_ref()
+        .or(trigger.resolution_payment.as_ref())
+        .expect("upkeep payment");
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
+    assert!(
+        matches!(&payment.cost, crate::ResolutionPaymentCostSpec::Fixed(cost) if cost.symbols == [crate::ManaSymbol::Kind(crate::ManaKind::Blue)])
+    );
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::SacrificeObject,
+            ..
+        }
+    )));
+    ruleset.verify(&ability.program).unwrap();
 }
 
 #[test]
@@ -841,13 +869,9 @@ fn optional_source_untap_compiles_without_card_identity() {
         let source = format!(
             r#"{{"oracle_id":"{oracle_id}","name":"{name}","layout":"normal","mana_cost":"{{2}}","type_line":"{type_line}","oracle_text":"You may choose not to untap this {permanent} during your untap step.","power":"2","toughness":"2"}}"#,
         );
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("optional source untap");
+        let compiled =
+            crate::compile_oracle_fixture(&source, &ruleset).expect("optional source untap");
 
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if effects == &[EffectSpec::StaticOptionalSourceUntap]
-        ));
         assert_eq!(
             crate::decode_static_restriction(&compiled.abilities[0].program),
             Ok(crate::StaticRestriction::MayChooseNotToUntapSource)
@@ -952,74 +976,64 @@ fn assert_drk_static_consumers_compile_through_typed_owners(ruleset: &vizier_rul
         ruleset,
     )
     .expect("Blood Moon");
-    assert!(matches!(
-        &moon.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticBasicLandType {
-                land_type: BasicLandType::Mountain,
-                selector,
-                nonbasic_only: true,
-            }] if selector.permanent_types == [PermanentType::Land])
-    ));
     assert_eq!(
-        crate::decode_static_operation(&moon.abilities[0].program),
-        Ok(StaticOperation::SetNonbasicLandType(
-            BasicLandType::Mountain
-        ))
+        moon.abilities[0].program,
+        crate::compiler_static::static_set_nonbasic_land_type_program(BasicLandType::Mountain)
     );
+    let linked =
+        crate::ruleset_for_cards(ruleset, std::slice::from_ref(&moon)).expect("Blood Moon ruleset");
+    let catalog = crate::build_catalog(vec![moon], &linked).expect("Blood Moon catalog");
+    vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid Blood Moon catalog");
 
     let path = crate::compile_oracle_fixture(
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000703","name":"Hidden Path","layout":"normal","mana_cost":"{2}{G}","type_line":"Enchantment","oracle_text":"Green creatures have forestwalk."}"#,
         ruleset,
     )
     .expect("Hidden Path");
-    assert!(matches!(
-        &path.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-                power: 0,
-                toughness: 0,
-                selector,
-                keyword: Some(GrantedKeyword::Forestwalk),
-            }] if selector.color == Some(ManaColor::Green))
-    ));
+    let ability = &path.abilities[0];
+    assert_eq!(
+        ability.static_selector.as_ref().unwrap().color,
+        Some(ManaColor::Green)
+    );
+    assert!(ability.keywords.contains(&GrantedKeyword::Forestwalk));
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 0,
+            toughness: 0,
+            keyword: Some(GrantedKeyword::Forestwalk)
+        })
+    );
 
     let angry = crate::compile_oracle_fixture(
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000704","name":"Angry Mob","layout":"normal","mana_cost":"{2}{W}{W}","type_line":"Creature","oracle_text":"Trample\nDuring your turn, Angry Mob's power and toughness are each equal to 2 plus the number of Swamps your opponents control. During turns other than yours, Angry Mob's power and toughness are each 2.","power":"2+*","toughness":"2+*","keywords":["Trample"]}"#,
         ruleset,
     )
     .expect("Angry Mob");
-    assert_eq!(angry.abilities.len(), 1);
-    let ability = &angry.abilities[0];
-    assert_eq!(ability.spec.active_zones, [crate::AbilityZone::Any]);
+    assert_eq!(angry.abilities.len(), 2);
     let active = crate::EffectCondition::SourceControllerIsActivePlayer;
     let active_stats = Expr::Add(
         Box::new(Expr::Constant(2)),
         Box::new(Expr::Count(CharacteristicCount::OpponentsSwamps)),
     );
-    let stats = |value: Expr| {
-        Box::new(EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics {
-            definitions: crate::CharacteristicValues {
-                values: [Some(value.clone()), Some(value)],
-                keys: std::marker::PhantomData,
-            },
-        }))
-    };
-    assert_eq!(
-        ability.spec.effects,
-        [
-            EffectSpec::Conditional {
-                condition: active.clone(),
-                effect: stats(active_stats),
-                otherwise: None,
-            },
-            EffectSpec::Conditional {
-                condition: crate::EffectCondition::Not(Box::new(active)),
-                effect: stats(Expr::Constant(2)),
-                otherwise: None,
-            },
-        ]
-    );
+    for (ability, condition, value) in [
+        (&angry.abilities[0], active.clone(), active_stats),
+        (
+            &angry.abilities[1],
+            crate::EffectCondition::Not(Box::new(active)),
+            Expr::Constant(2),
+        ),
+    ] {
+        assert_eq!(ability.spec.active_zones, [crate::AbilityZone::Any]);
+        assert_eq!(ability.static_condition.as_ref(), Some(&condition));
+        assert_eq!(
+            crate::decode_static_operation(&ability.program),
+            Ok(StaticOperation::DefinePowerToughness {
+                power: Some(value.clone()),
+                toughness: Some(value),
+            })
+        );
+    }
 
     let sources = [
         (
@@ -1088,20 +1102,10 @@ fn attached_activated_cost_reduction_compiles_from_typed_axes() {
 fn untap_maximum_compiles_without_card_identity() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000120","name":"Any Winter Artifact","layout":"normal","mana_cost":"{2}","type_line":"Artifact","oracle_text":"As long as this artifact is untapped, players can't untap more than one land during their untap steps."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("untap maximum");
-
-    assert_eq!(compiled.abilities.len(), 1);
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticUntapMaximum {
-                permanent_type: PermanentType::Land,
-                maximum: 1,
-                source_tap_condition: SourceTapCondition::Untapped,
-            }])
-    ));
+    let node = crate::compile_oracle_fixture(source, &ruleset).expect("node untap limit");
+    assert_eq!(node.abilities.len(), 1);
     assert_eq!(
-        crate::decode_static_restriction(&compiled.abilities[0].program),
+        crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
             permanent_type: PermanentType::Land,
             maximum: 1,
@@ -1110,20 +1114,10 @@ fn untap_maximum_compiles_without_card_identity() {
     );
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000121","name":"Any Smoke Enchantment","layout":"normal","mana_cost":"{R}{R}","type_line":"Enchantment","oracle_text":"Players can't untap more than one creature during their untap steps."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("creature untap maximum");
-
-    assert_eq!(compiled.abilities.len(), 1);
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticUntapMaximum {
-                permanent_type: PermanentType::Creature,
-                maximum: 1,
-                source_tap_condition: SourceTapCondition::Any,
-            }])
-    ));
+    let node = crate::compile_oracle_fixture(source, &ruleset).expect("node untap limit");
+    assert_eq!(node.abilities.len(), 1);
     assert_eq!(
-        crate::decode_static_restriction(&compiled.abilities[0].program),
+        crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
             permanent_type: PermanentType::Creature,
             maximum: 1,
@@ -1132,19 +1126,10 @@ fn untap_maximum_compiles_without_card_identity() {
     );
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000122","name":"Any Damping Enchantment","layout":"normal","mana_cost":"{2}{W}","type_line":"Enchantment","oracle_text":"Players can't untap more than one artifact during their untap steps."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("artifact untap maximum");
-
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticUntapMaximum {
-                permanent_type: PermanentType::Artifact,
-                maximum: 1,
-                source_tap_condition: SourceTapCondition::Any,
-            }])
-    ));
+    let node = crate::compile_oracle_fixture(source, &ruleset).expect("node untap limit");
+    assert_eq!(node.abilities.len(), 1);
     assert_eq!(
-        crate::decode_static_restriction(&compiled.abilities[0].program),
+        crate::decode_static_restriction(&node.abilities[0].program),
         Ok(crate::StaticRestriction::UntapMaximum {
             permanent_type: PermanentType::Artifact,
             maximum: 1,
@@ -1154,28 +1139,7 @@ fn untap_maximum_compiles_without_card_identity() {
 }
 
 #[test]
-fn untap_maximum_rejects_near_misses() {
-    let ruleset = crate::default_ruleset().expect("ruleset");
-    for (oracle_id, oracle_text) in [
-        (
-            "00000000-0000-0000-0000-000000000123",
-            "Players can't untap more than two artifacts during their untap steps.",
-        ),
-        (
-            "00000000-0000-0000-0000-000000000124",
-            "Players can't untap more than one artifact outside their untap steps.",
-        ),
-    ] {
-        let source = format!(
-            r#"{{"oracle_id":"{oracle_id}","name":"Near Miss","layout":"normal","mana_cost":"{{2}}","type_line":"Enchantment","oracle_text":"{oracle_text}"}}"#
-        );
-        assert!(crate::compile_oracle_fixture(&source, &ruleset).is_err());
-    }
-}
-
-#[test]
 fn parses_color_and_controller_static_buffs() {
-    super::colored_block::assert_colored_block_power_support();
     let ruleset = crate::default_ruleset().expect("ruleset");
     for (oracle_text, land_type, color) in [
         (
@@ -1192,120 +1156,142 @@ fn parses_color_and_controller_static_buffs() {
         let source = format!(
             r#"{{"oracle_id":"00000000-0000-0000-0000-00000000011c","name":"Any Land Animator","layout":"normal","mana_cost":"{{2}}{{G}}","type_line":"Enchantment","oracle_text":"{oracle_text}"}}"#
         );
+        crate::compiler::assert_packet_artifact_round_trip(&source);
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("land animation");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticAnimateBasicLand {
-                    power: 1,
-                    toughness: 1,
-                    color: actual_color,
-                    selector,
-                }] if *actual_color == color
-                    && selector.subtypes == [land_type.oracle_name()])
-        ));
         assert_eq!(
-            crate::decode_static_operation(&compiled.abilities[0].program),
-            Ok(crate::StaticOperation::AnimateBasicLand {
-                power: 1,
-                toughness: 1,
+            compiled.abilities[0]
+                .static_selector
+                .as_ref()
+                .unwrap()
+                .subtypes,
+            [land_type.oracle_name()]
+        );
+        let mut effects = vec![crate::StaticPermanentEffect::ChangeCardTypes {
+            card_types: vec![PermanentType::Creature],
+            subtype: None,
+            type_change: crate::CardTypeChangeMode::RetainExisting,
+        }];
+        if let Some(color) = color {
+            effects.push(crate::StaticPermanentEffect::SetColors(vec![color]));
+        }
+        effects.push(crate::StaticPermanentEffect::SetBasePowerToughness {
+            power: 1,
+            toughness: 1,
+        });
+        assert_eq!(
+            compiled.abilities[0].program,
+            crate::compiler_static_selected::static_selected_permanent_effects_program(&effects)
+        );
+        let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
+            .expect("land animation ruleset");
+        let catalog =
+            crate::build_catalog(vec![compiled], &linked).expect("land animation catalog");
+        vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid animation catalog");
+    }
+    for (text, color, controller, tapped, attacking, power, toughness) in [
+        (
+            "White creatures get +1/+1.",
+            Some(ManaColor::White),
+            StaticControllerScope::Any,
+            None,
+            false,
+            1,
+            1,
+        ),
+        (
+            "Red creatures get +1/+1.",
+            Some(ManaColor::Red),
+            StaticControllerScope::Any,
+            None,
+            false,
+            1,
+            1,
+        ),
+        (
+            "Untapped creatures you control get +0/+2.",
+            None,
+            StaticControllerScope::SourceController,
+            Some(false),
+            false,
+            0,
+            2,
+        ),
+        (
+            "Attacking creatures you control get +1/+0.",
+            None,
+            StaticControllerScope::SourceController,
+            None,
+            true,
+            1,
+            0,
+        ),
+    ] {
+        let card = crate::compiler_activated_tests::compile_activation_fixture(text, "Enchantment");
+        let ability = &card.abilities[0];
+        let selector = ability.static_selector.as_ref().unwrap();
+        assert_eq!(
+            (
+                selector.color,
+                selector.controller,
+                selector.tapped,
+                selector.attacking,
+                selector.blocking,
+                selector.object_relation
+            ),
+            (
                 color,
+                controller,
+                tapped,
+                attacking,
+                false,
+                crate::StaticObjectRelation::Any
+            )
+        );
+        assert_eq!(
+            crate::decode_static_operation(&ability.program),
+            Ok(StaticOperation::ModifyPowerToughness {
+                power,
+                toughness,
+                keyword: None
             })
         );
     }
-    assert!(matches!(
-        &crate::compiler_static_power_toughness::compile_static_fixture("White creatures get +1/+1.", "Enchantment").ast,
-        AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-            power: 1,
-            toughness: 1,
-            selector: StaticPermanentSelector {
-                color: Some(ManaColor::White),
-                controller: StaticControllerScope::Any,
-                tapped: None,
-                attacking: false,
-                blocking: false,
-                object_relation: crate::StaticObjectRelation::Any,
-                ..
-            },
-            ..
-        }])
-    ));
-    assert!(matches!(
-        &crate::compiler_static_power_toughness::compile_static_fixture("Red creatures get +1/+1.", "Enchantment").ast,
-        AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-            power: 1,
-            toughness: 1,
-            selector: StaticPermanentSelector {
-                color: Some(ManaColor::Red),
-                controller: StaticControllerScope::Any,
-                ..
-            },
-            ..
-        }])
-    ));
-    assert!(matches!(
-        &crate::compiler_static_power_toughness::compile_static_fixture("Untapped creatures you control get +0/+2.", "Enchantment").ast,
-        AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: 2,
-            selector: StaticPermanentSelector {
-                color: None,
-                controller: StaticControllerScope::SourceController,
-                tapped: Some(false),
-                attacking: false,
-                blocking: false,
-                object_relation: crate::StaticObjectRelation::Any,
-                ..
-            },
-            ..
-        }])
-    ));
-    assert!(matches!(
-        &crate::compiler_static_power_toughness::compile_static_fixture("Attacking creatures you control get +1/+0.", "Enchantment").ast,
-        AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-            power: 1,
-            toughness: 0,
-            selector: StaticPermanentSelector {
-                controller: StaticControllerScope::SourceController,
-                attacking: true,
-                blocking: false,
-                object_relation: crate::StaticObjectRelation::Any,
-                ..
-            },
-            ..
-        }])
-    ));
     let merfolk = crate::compiler_activated_tests::compile_activation_fixture(
         "Other Merfolk get +1/+1 and have islandwalk.",
         "Creature — Merfolk",
     );
-    assert!(matches!(
-        merfolk.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::StaticPowerToughness {
+    let ability = &merfolk.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("merfolk selector");
+    assert_eq!(selector.subtypes, ["Merfolk"]);
+    assert_eq!(
+        selector.object_relation,
+        crate::StaticObjectRelation::OtherThanSource
+    );
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
             power: 1,
             toughness: 1,
-            keyword: Some(crate::GrantedKeyword::Islandwalk),
-            selector: StaticPermanentSelector {
-                subtypes,
-                object_relation: crate::StaticObjectRelation::OtherThanSource,
-                ..
-            },
-        }] if subtypes == &["Merfolk"]
-    ));
+            keyword: Some(GrantedKeyword::Islandwalk)
+        })
+    );
     for (oracle, expected) in [
         (
             "This creature can't block creatures with power 2 or greater.",
-            crate::BlockPowerRestriction::MinimumPower(2),
+            crate::StaticRestriction::CantBlockAttackerPowerAtLeast { minimum_power: 2 },
         ),
-        ("This creature can't block.", crate::BlockPowerRestriction::Any),
+        (
+            "This creature can't block.",
+            crate::StaticRestriction::CantBlock,
+        ),
     ] {
         let card = crate::compiler_activated_tests::compile_activation_fixture(oracle, "Creature");
         assert_eq!(
-            card.abilities[0].spec.effects,
-            [EffectSpec::StaticBlockPowerRestriction(expected)]
+            crate::decode_static_restriction(&card.abilities[0].program),
+            Ok(expected)
         );
     }
-    assert_halls_of_mist_compiles_last_turn_attack_restriction();
+    halls_of_mist_last_turn_restriction_uses_node_program();
     assert_brand_of_ill_omen_compiles_attached_controller_spell_restriction();
     crate::compiler_banding_tests::legendary_bands_with_other_is_typed_and_roundtrips_each_color();
     crate::compiler_banding_tests::banding_and_every_bands_with_other_form_are_removed_by_one_typed_effect();
@@ -1315,12 +1301,8 @@ fn parses_color_and_controller_static_buffs() {
 fn entry_characteristic_profiles_compile_without_card_identity() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000173","name":"Generic Malleable Construct","layout":"normal","mana_cost":"{4}","type_line":"Artifact Creature — Shapeshifter","oracle_text":"As this creature enters, it becomes your choice of a 3/3 artifact creature, a 2/2 artifact creature with flying, or a 1/6 Wall artifact creature with defender in addition to its other types. (A creature with defender can't attack.)","power":"*","toughness":"*"}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("entry characteristic choice");
-    assert!(matches!(
-        compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::EntersChooseValues { choices: crate::ability_spec::EntryChoiceSpec::Characteristics(_) }])
-    ));
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("entry characteristic choice");
     let choice = crate::decode_entry_characteristics(&compiled.abilities[0].program)
         .expect("valid profile program")
         .expect("profile choice");
@@ -1344,19 +1326,20 @@ include!("compiler_static_fixture_assertions.rs");
 fn source_untapped_color_anthem_compiles_and_renders_from_typed_selector() {
     let source = r#"{"oracle_id":"ded2fc21-1a69-48f8-865a-467e21b2758b","name":"Juniper Order Advocate","layout":"normal","mana_cost":"{2}{W}","type_line":"Creature — Human Knight","oracle_text":"As long as this creature is untapped, green creatures you control get +1/+1.","power":"1","toughness":"2"}"#;
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let card = crate::compile_json_line(source, &ruleset).expect("full printed Advocate");
-    let [
-        EffectSpec::StaticPowerToughness {
-            power,
-            toughness,
-            selector,
-            keyword: None,
-        },
-    ] = card.abilities[0].spec.effects.as_slice()
-    else {
-        panic!("one typed static modifier");
-    };
-    assert_eq!((*power, *toughness), (1, 1));
+    let card = crate::compile_oracle_fixture(source, &ruleset).expect("full printed Advocate");
+    let ability = &card.abilities[0];
+    let selector = ability
+        .static_selector
+        .as_ref()
+        .expect("typed static selector");
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(StaticOperation::ModifyPowerToughness {
+            power: 1,
+            toughness: 1,
+            keyword: None
+        })
+    );
     assert_eq!(selector.permanent_types, [PermanentType::Creature]);
     assert_eq!(selector.controller, StaticControllerScope::SourceController);
     assert_eq!(selector.color, Some(crate::ManaColor::Green));

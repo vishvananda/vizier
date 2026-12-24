@@ -75,6 +75,7 @@ pub(super) fn cost_for_subject(
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
         | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::OpeningHand => None,
     }

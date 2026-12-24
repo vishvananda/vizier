@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.CLU.conclave-evangelist";
+case = "Myriad gives Conclave Evangelist a token attacking the third player, and each Evangelist that deals combat damage creates a lasting copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Conclave Evangelist"];
+covers = ["702.116a", "603.2", "707.2", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "13c81fc5-dd35-481d-8e32-4d404fb0e4ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

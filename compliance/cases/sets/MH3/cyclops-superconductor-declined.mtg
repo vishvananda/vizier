@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.cyclops-superconductor-declined";
+case = "A declines to pay the energy when Cyclops Superconductor dies, so nothing is dealt and the energy stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Cyclops Superconductor"];
+covers = ["603.12", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "10bca1b1-4f92-40e8-b9c0-d08c534903e1" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $murder targeting $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment cancel;
+}

@@ -6,8 +6,22 @@
     "81",
     "329"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.EOE.synthesizer-labship",
+    "set.EOE.synthesizer-labship-below",
+    "set.EOE.synthesizer-labship-eight",
+    "set.EOE.synthesizer-labship-fly",
+    "set.EOE.synthesizer-labship-fly-free",
+    "set.EOE.synthesizer-labship-nine",
+    "set.EOE.synthesizer-labship-nine-attack",
+    "set.EOE.synthesizer-labship-nine-block",
+    "set.EOE.synthesizer-labship-other",
+    "set.EOE.synthesizer-labship-self"
+  ]
 }

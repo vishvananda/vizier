@@ -5,8 +5,18 @@
   "collector_numbers": [
     "238"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.MSH.war-machine-legacy-of-iron",
+    "set.MSH.war-machine-legacy-of-iron-flyblock",
+    "set.MSH.war-machine-legacy-of-iron-ground",
+    "set.MSH.war-machine-legacy-of-iron-target-ally",
+    "set.MSH.war-machine-legacy-of-iron-target-foe",
+    "set.MSH.war-machine-legacy-of-iron-target-self"
+  ]
 }

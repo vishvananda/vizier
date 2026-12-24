@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ACR.desynchronization-saga";
+case = "Desynchronization leaves a Saga that is not legendary and returns the creature beside it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Desynchronization"];
+covers = ["700.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "dab64d0f-1246-4a4d-9a79-6db2ca0c8882" as $card { owner = A; zone = hand; }
+  card oracle "ea58fb10-3d70-4c25-b317-615dfb20a48d" as $saga { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

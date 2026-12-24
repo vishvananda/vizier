@@ -30,6 +30,17 @@ impl MagicEngine {
             let InFlightStage::Payment(choices) = &cursor.stage else {
                 return false;
             };
+            // The general payment request ends at its cost. The instructions
+            // that read the answer follow.
+            if super::resolution_evaluation::mana_payment::current(self).is_some_and(|request| {
+                request.player == cursor.decision_player
+                    && matches!(
+                        request.settlement,
+                        crate::state::ManaPaymentSettlement::Answer(_)
+                    )
+            }) {
+                return true;
+            }
             let payer_matches_combat_cost = |object| {
                 super::combat_target_payment::current_payment(self, object)
                     .is_some_and(|payment| payment.player == cursor.decision_player)
@@ -76,6 +87,7 @@ impl MagicEngine {
                 | InFlightSubject::CombatDamage
                 | InFlightSubject::CombatDamageAssignment
                 | InFlightSubject::CombatDeclaration
+                | InFlightSubject::ReturnEntry(_)
                 | InFlightSubject::TurnBoundary
                 | InFlightSubject::TriggerPlacement(_)
                 | InFlightSubject::OpeningHand => false,
@@ -154,8 +166,12 @@ impl MagicEngine {
             if !extra.random_discards.is_empty() {
                 return Err(SimulationError::IncompleteKnowledge);
             }
+            super::additional_cost::hand::append(self, player, cursor.subject, &mut costs)
+                .map_err(SimulationError::RulesFault)?;
             costs.mutations.extend(extra.mutations);
             costs.zone_change_batches.extend(extra.zone_change_batches);
+            super::additional_cost::library_top::append(self, player, cursor.subject, &mut costs)
+                .map_err(SimulationError::RulesFault)?;
         }
         let (_, remaining) = self
             .pending_payment_requirements()
@@ -207,6 +223,7 @@ impl MagicEngine {
             | InFlightSubject::TurnUntap(_)
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::ReturnEntry(_)
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
             | InFlightSubject::OpeningHand => return Err(SimulationError::InvalidAction),

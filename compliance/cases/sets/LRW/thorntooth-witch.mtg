@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.LRW.thorntooth-witch";
+case = "A Treefolk spell may give the target creature +3/-3, the second one is declined, and another creature spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Thorntooth Witch"];
+covers = ["603.2", "603.5", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "942eefa3-6775-428b-84aa-48c3bd78d3b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $t1 { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $t2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $t1;
+  A choose for $card choice 0 = $old;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $t2;
+  A choose for $card choice 0 = $mass;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

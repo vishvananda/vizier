@@ -5,8 +5,15 @@
   "collector_numbers": [
     "77"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.CNS.pride-guardian",
+    "set.CNS.pride-guardian-attack",
+    "set.CNS.pride-guardian-attack-bear"
+  ]
 }

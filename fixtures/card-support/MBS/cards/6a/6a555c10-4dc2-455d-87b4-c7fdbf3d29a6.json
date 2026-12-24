@@ -5,8 +5,13 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.MBS.virulent-wound"
+  ]
 }

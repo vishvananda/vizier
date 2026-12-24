@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ELD.merchant-of-the-vale-decline";
+case = "Haggle may be resolved without a discard, and then nothing is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Merchant of the Vale // Haggle"];
+covers = ["608.2d", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f88a096e-7497-4297-ab65-f18769b1cc47" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = false;
+}

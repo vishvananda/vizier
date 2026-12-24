@@ -66,6 +66,12 @@ fn is_single_permanent_reference(referenced: &TargetGroupDefinition) -> bool {
             TargetPredicate::Permanent
                 | TargetPredicate::PermanentTypes(_)
                 | TargetPredicate::PermanentCharacteristics { .. }
+                // A typed filter can narrow the battlefield domain. The
+                // target identity is still one announced permanent.
+                | TargetPredicate::ObjectMatching {
+                    domain: crate::TargetObjectDomain::Permanent,
+                    ..
+                }
         )
 }
 

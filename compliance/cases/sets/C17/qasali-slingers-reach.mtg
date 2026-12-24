@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C17.qasali-slingers-reach";
+case = "An opposing Cat entering does not trigger, and reach blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Qasali Slingers"];
+covers = ["702.17b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = { white: 1 };
+  card oracle "f763d118-3183-4604-a50c-7c3933e2185e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $lions;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $drake];
+}

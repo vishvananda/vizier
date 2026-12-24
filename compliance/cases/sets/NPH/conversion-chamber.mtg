@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NPH.conversion-chamber";
+case = "One Chamber exiles an artifact card for a charge counter and another spends a counter for a Golem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Conversion Chamber"];
+covers = ["602.2b", "122.1", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "46af64c9-2ab5-4e63-98db-cfb885a96109" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "46af64c9-2ab5-4e63-98db-cfb885a96109" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $dead;
+  A activate $second ability printed 2;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.farmstead-gleaner-tapped";
+case = "The untap symbol can be paid only by a tapped Farmstead Gleaner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Farmstead Gleaner"];
+covers = ["107.6", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "e26f7255-8b18-47d6-aafa-22ca22c35d2e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

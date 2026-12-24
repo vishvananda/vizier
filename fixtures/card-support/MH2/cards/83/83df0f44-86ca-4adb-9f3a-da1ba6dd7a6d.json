@@ -6,8 +6,15 @@
     "135",
     "408"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.attackers",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.MH2.mine-collapse",
+    "set.MH2.mine-collapse-fullcost",
+    "set.MH2.mine-collapse-theirturn"
+  ]
 }

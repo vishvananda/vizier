@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TSP.castle-raptors";
+case = "Untapped it survives three damage, and the tapped one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Castle Raptors"];
+covers = ["611.3a", "613.4c", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6f967951-99d3-4cce-bb26-b60b22bb99b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f967951-99d3-4cce-bb26-b60b22bb99b0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $k1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $k2 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast $k1 targeting $attacker;
+  A pass priority;
+  B cast $k2 targeting $card;
+}

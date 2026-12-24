@@ -72,10 +72,9 @@ pub(super) fn exchange_after<'b>(
 ) -> Result<Option<[MagicEventKind; 2]>, EngineFault> {
     use vizier_engine::life_change::{LifeChangeError, exchange};
 
-    if !query.player_is_playing(first)
-        || !query.player_is_playing(second)
-        || !query.players_are_opponents(first, second)
-    {
+    // The announcement enforces any opponent restriction. An unrestricted
+    // exchange can also involve teammates with individual totals.
+    if first == second || !query.player_is_playing(first) || !query.player_is_playing(second) {
         return Ok(None);
     }
     let before_first = life_before(query, prior.clone(), first)?;
@@ -151,6 +150,71 @@ pub(in crate::game) mod tests {
             1,
         )
         .expect("engine")
+    }
+
+    #[test]
+    fn life_exchange_between_teammates_respects_individual_totals_and_limit() {
+        use crate::state::{
+            PlayerTopology, SeatId, TeamId, TeamTopology, TopologyDescriptor, ZoneKind,
+        };
+        use vizier_core::CheckedI64;
+        let pack = engine().pack.clone();
+        let topology = TopologyDescriptor {
+            players: (0..4)
+                .map(|index| PlayerTopology {
+                    seat: SeatId(index),
+                    player: PlayerId(index + 1),
+                    starting_life: CheckedI64::new(if index == 2 { 15 } else { 20 }),
+                })
+                .collect(),
+            teams: vec![
+                TeamTopology {
+                    team: TeamId(1),
+                    members: vec![PlayerId(1), PlayerId(3)],
+                    shared_life: None,
+                },
+                TeamTopology {
+                    team: TeamId(2),
+                    members: vec![PlayerId(2), PlayerId(4)],
+                    shared_life: None,
+                },
+            ],
+            active_player: PlayerId(1),
+            enabled_shared_zones: [ZoneKind::Battlefield].into_iter().collect(),
+        };
+        let engine = MagicEngine::new_with_topology(
+            MatchId(*b"life-team-test01"),
+            [101; 32],
+            pack,
+            &topology,
+            (1..=4).map(|id| (PlayerId(id), Vec::new())).collect(),
+            0,
+        )
+        .unwrap();
+
+        let pair = [PlayerId(1), PlayerId(3)];
+        let query = engine.rules_query();
+        assert!(!query.players_are_opponents(pair[0], pair[1]));
+        let swap =
+            |players, limit| exchange_after(query, std::iter::empty(), players, limit).unwrap();
+        assert!(swap(pair, Some(4)).is_none());
+        assert!(swap([pair[0], pair[0]], None).is_none());
+        for limit in [None, Some(5)] {
+            let events = swap(pair, limit).unwrap();
+            let exchanged = events.map(|event| {
+                let MagicEventKind::LifeChanged {
+                    player,
+                    before,
+                    after,
+                    ..
+                } = event
+                else {
+                    panic!("expected a life change")
+                };
+                (player, before.get(), after.get())
+            });
+            assert_eq!(exchanged, [(pair[0], 20, 15), (pair[1], 15, 20)]);
+        }
     }
 
     fn ordered_life_changes_preserve_events_and_replay() {

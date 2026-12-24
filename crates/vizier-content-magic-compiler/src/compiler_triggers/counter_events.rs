@@ -1,9 +1,12 @@
 //! Split a shared upkeep and attached-land tap counter trigger into two events.
 
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerEventKind};
 
+#[cfg(test)]
 type Parsed = (AbilityAst, &'static str, &'static str);
 
+#[cfg(test)]
 pub(crate) fn upkeep_and_attached_tap(effect: EffectSpec) -> Vec<Parsed> {
     let upkeep = crate::ability_spec::step_trigger_ast(
         crate::TriggerStep::Upkeep,
@@ -21,6 +24,7 @@ pub(crate) fn upkeep_and_attached_tap(effect: EffectSpec) -> Vec<Parsed> {
     ]
 }
 
+#[cfg(test)]
 fn tap_trigger(effect: EffectSpec) -> Parsed {
     (
         crate::ability_spec::trigger_ast(attached_land_tap_trigger(), vec![effect]),
@@ -29,6 +33,7 @@ fn tap_trigger(effect: EffectSpec) -> Parsed {
     )
 }
 
+#[cfg(test)]
 fn attached_land_tap_trigger() -> crate::TriggerSpec {
     crate::TriggerSpec {
         event: TriggerEventKind::PermanentTapped,

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EMN.savage-alliance";
+case = "All three modes of Savage Alliance give trample, deal two damage and deal one damage to each creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Savage Alliance"];
+covers = ["702.120a", "702.19b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "57da1d3f-7469-4efa-9b82-b2d915177d89" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [A]; target_group 2 = [$t]; target_group 3 = [B]; };
+  A attack [$w] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bl -> $w];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $w = [$bl: 5, B: 1];
+}

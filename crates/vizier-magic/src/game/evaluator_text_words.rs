@@ -73,6 +73,10 @@ fn word_operands(operation: &Operation) -> Option<(&[Register], Word)> {
             }
             _ => None,
         },
+        // A subtype input holds a word; a player input passes unchanged.
+        Operation::SelectMatching { inputs, .. }
+        | Operation::CountMoves { inputs, .. }
+        | Operation::ChooseOutsideCard { inputs, .. } => Some((inputs.as_slice(), Word::Subtype)),
         Operation::Query {
             kind: QueryKind::TargetHasColors,
             inputs,

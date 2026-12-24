@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFC.hoard-smelter-dragon";
+case = "Hoard-Smelter Dragon destroys an artifact and gets power equal to its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Hoard-Smelter Dragon"];
+covers = ["701.8a", "202.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "cf9db2be-3c95-45a2-ab85-694e3bd3bf1d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $golem;
+}

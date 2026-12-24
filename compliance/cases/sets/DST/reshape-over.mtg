@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DST.reshape-over";
+case = "Reshape with X three cannot find an artifact card with mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Reshape"];
+covers = ["202.3", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42a3855d-25ab-45b3-9e5d-9a0f3da35a05" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $four; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; sacrifice = $sac; };
+}

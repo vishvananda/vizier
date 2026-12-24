@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object_property.cast_spell_colors";
+case = "Ramos gets no counter for a colorless spell and two for a two-color spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["105.2", "202.2", "608.2h", "122.1"];
+
+state {
+  mana A = { white: 1, green: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3ed41d2d-211b-4013-8562-8c64d54cc43a" as $ramos { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ring hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $spell hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.GRN.emmara-soul-of-the-accord";
+case = "Tapping Emmara creates a lifelink Soldier token that gains life when it attacks later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Emmara, Soul of the Accord"];
+covers = ["603.2e", "111.4", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  card oracle "c65ba242-3369-48a9-864f-1b1f85238f67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $twid targeting $card;
+  A choose for $twid choice 0 = tap;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

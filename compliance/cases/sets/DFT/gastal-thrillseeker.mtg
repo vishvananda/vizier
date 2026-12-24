@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.gastal-thrillseeker";
+case = "Gastal Thrillseeker enters and deals one damage to the opponent and its controller gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Gastal Thrillseeker"];
+covers = ["603.6a", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 }; mana B = {};
+  card oracle "d185ad9f-c7fc-41f0-b852-4fe2cde0a8ae" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

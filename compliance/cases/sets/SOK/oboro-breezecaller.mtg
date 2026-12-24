@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOK.oboro-breezecaller";
+case = "Oboro Breezecaller returns a land its controller controls to the owner's hand to untap an opponent's tapped land, and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Oboro Breezecaller"];
+covers = ["602.2b", "118.3", "701.26b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "257ee9a0-5ee0-49c4-8619-e75e1134d7ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $target choosing { return = [$mine]; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

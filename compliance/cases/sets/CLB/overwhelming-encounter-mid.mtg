@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLB.overwhelming-encounter-mid";
+case = "A d20 result of 10 to 19 puts two counters on each own creature with vigilance and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Overwhelming Encounter"];
+seed = 14;
+covers = ["608.2c", "706.2", "706.3", "702.19b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7573ce9f-fc35-4d20-9b60-c739b8408444" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $bear];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$foe: 2, B: 2];
+}

@@ -46,6 +46,32 @@ fn has_prefix(query: RulesQuery<'_>, context: &Context<'_>) -> bool {
     })
 }
 
+/// The number of selected occurrences. It is zero for a resolution without
+/// modes, or with a part before its modes.
+pub(super) fn occurrences(query: RulesQuery<'_>, context: &Context<'_>) -> u32 {
+    first(query, context)
+        .and_then(|_| invocation(query, context))
+        .and_then(|(_, choices)| u32::try_from(choices.modes.len()).ok())
+        .unwrap_or(0)
+}
+
+/// The worst-case work and the instructions of one selected occurrence.
+pub(super) fn occurrence_program<'a>(
+    query: RulesQuery<'a>,
+    context: &Context<'_>,
+    ordinal: u32,
+) -> Result<(&'a vizier_rules::Program, u64), EngineFault> {
+    let program = selected(query, context, ordinal)
+        .ok_or(EngineFault::AbilityProgram)?
+        .1
+        .program;
+    let (program, report) = query
+        .pack
+        .verified_program(program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    Ok((program, report.worst_case_work))
+}
+
 pub(super) fn first(query: RulesQuery<'_>, context: &Context<'_>) -> Option<u32> {
     let (definition, choices) = invocation(query, context)?;
     definition.mode_choice.as_ref()?;
@@ -192,6 +218,7 @@ pub(super) fn new(
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: Vec::new(),
+        awaits_discard_placement: false,
         continuation: crate::state::EvaluationContinuation::new(
             program,
             parameters,

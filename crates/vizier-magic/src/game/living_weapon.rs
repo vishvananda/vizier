@@ -32,7 +32,8 @@ impl CreationAttachmentHooks for Hooks<'_> {
         let ObjectReference::Live(source) = self.source else {
             return Ok(Vec::new());
         };
-        let [MagicEventKind::ObjectCreated { object, .. }] = created else {
+        // With several tokens the Equipment goes to one of them (rule 702.92).
+        let Some(MagicEventKind::ObjectCreated { object, .. }) = created.first() else {
             return Err(EngineFault::Arena);
         };
         let (state, _) = self.engine.preview_initial_mutations(

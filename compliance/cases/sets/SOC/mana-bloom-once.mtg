@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.mana-bloom-once";
+case = "Mana Bloom gives mana once with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Mana Bloom"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "7c699180-d18e-4599-acd1-27b951d82136" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+}

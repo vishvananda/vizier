@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.any_color_pays_a_red_spell_with_white";
+case = "Chromatic Orrery lets its controller spend white mana as red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["609.4b", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "95c3976c-33f3-490b-bfd3-7f1af2fe0416" as $orrery { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $shock targeting B;
+}

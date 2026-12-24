@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLC.kavu-predator";
+case = "Only the life an opponent gains gives that many counters, and Kavu Predator tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Kavu Predator"];
+covers = ["603.2", "702.19b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "728464a2-9cb6-409a-a6c4-94e796a27995" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $mine { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $theirs choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 3];
+}

@@ -569,13 +569,15 @@ mod reviewed {
             ),
             false,
         );
+        // Only one untapped source is left for the cycling cost.
+        let short = BRISTLEBACK
+            .lines()
+            .filter(|line| !line.contains(" as $a_") || line.contains(" as $a_wastes_1 "))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_ne!(short, BRISTLEBACK.trim_end_matches('\n'));
         run(
-            &actions(
-                &BRISTLEBACK
-                    .replace("colorless: 9", "colorless: 1")
-                    .replace("green: 2", "green: 0"),
-                "A activate $cycler ability printed 2;",
-            ),
+            &actions(&short, "A activate $cycler ability printed 2;"),
             false,
         );
         run(

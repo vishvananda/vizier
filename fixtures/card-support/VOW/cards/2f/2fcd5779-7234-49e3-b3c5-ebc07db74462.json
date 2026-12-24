@@ -5,8 +5,15 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.granted_abilities.two_attack_grants"
+  ],
+  "set_cases": [
+    "set.VOW.distracting-geist",
+    "set.VOW.distracting-geist-own",
+    "set.VOW.distracting-geist-theirs"
+  ]
 }

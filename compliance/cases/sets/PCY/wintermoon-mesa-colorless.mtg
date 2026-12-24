@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PCY.wintermoon-mesa-colorless";
+case = "Wintermoon Mesa taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Wintermoon Mesa"];
+covers = ["106.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a4a6f95e-856c-4eb5-82ba-b2406be22b23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

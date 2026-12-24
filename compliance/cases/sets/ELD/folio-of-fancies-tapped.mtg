@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.folio-of-fancies-tapped";
+case = "Both abilities tap their Folio and only the opponent mills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Folio of Fancies"];
+covers = ["602.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "9030d508-5cfe-46ed-954b-21d970bc3b5a" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9030d508-5cfe-46ed-954b-21d970bc3b5a" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $da2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $da1; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $rest; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $db1; }
+}
+
+actions {
+  A activate $f1 ability printed 2 choosing { variable x = 1; };
+  A activate $f2 ability printed 3;
+}

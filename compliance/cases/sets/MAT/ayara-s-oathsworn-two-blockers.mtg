@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MAT.ayara-s-oathsworn-two-blockers";
+case = "Two creatures block one Oathsworn while the other one deals damage and gets a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Ayara's Oathsworn"];
+covers = ["702.111b", "509.1h", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff3936bb-3281-4260-84de-1f65dbfbe993" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ff3936bb-3281-4260-84de-1f65dbfbe993" as $free { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $free] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A assign combat_damage from $card = [$b1: 2, $b2: 0];
+}

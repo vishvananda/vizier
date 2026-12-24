@@ -6,7 +6,14 @@
     "6"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.equipped_creature_type",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.CMR.angel-of-the-dawn",
+    "set.CMR.angel-of-the-dawn-flying",
+    "set.CMR.angel-of-the-dawn-flying-legal"
+  ]
 }

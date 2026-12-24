@@ -1,6 +1,6 @@
 use vizier_rules::Operation;
 
-use crate::{EffectRecipient, EffectSpec, default_ruleset};
+use crate::default_ruleset;
 
 pub(crate) fn assert_chosen_landwalk_and_basic_land_mana_replacements_compile_typed() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -14,16 +14,6 @@ pub(crate) fn assert_chosen_landwalk_and_basic_land_mana_replacements_compile_ty
         .iter()
         .find(|ability| ability.intrinsic && ability.spec.trigger.is_some())
         .expect("landwalk trigger");
-    assert!(matches!(
-        trigger.spec.effects.as_slice(),
-        [
-            EffectSpec::ScalarValueChoice(choice),
-            EffectSpec::GiveAbility {
-                recipient: EffectRecipient::Source,
-                ..
-            }
-        ] if *choice == crate::compiler_value_choice::source_land_type()
-    ));
     assert!(trigger.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::Select {
@@ -31,22 +21,8 @@ pub(crate) fn assert_chosen_landwalk_and_basic_land_mana_replacements_compile_ty
             ..
         }
     )));
-    let granted = presence
-        .abilities
-        .iter()
-        .find(|ability| !ability.intrinsic)
-        .expect("temporary landwalk ability");
-    assert!(matches!(
-        &granted.ast,
-        crate::AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.object_relation == crate::StaticObjectRelation::Source
-                && effects == &[crate::StaticPermanentEffect::GrantChosenLandTypeLandwalk])
-    ));
     assert_eq!(
-        crate::decode_static_operation(&granted.program),
+        crate::decode_static_operation(&trigger.continuous_programs[0]),
         Ok(crate::StaticOperation::GrantCapturedLandTypeLandwalk {
             target_capture: 0,
             land_type_capture: 1,
@@ -118,10 +94,20 @@ pub(crate) fn assert_cumulative_upkeep_land_payment_and_creature_entry_compile_t
         &default_ruleset().expect("ruleset"),
     )
     .expect("cumulative land payment");
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::EntersTapped { unless: None }]
-    )));
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .any(
+                |ability| ability.program.operations.iter().any(|op| matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: vizier_rules::ActionKind::SetObjectTapped,
+                        ..
+                    }
+                ))
+            )
+    );
     let payment = compiled
         .abilities
         .iter()
@@ -146,8 +132,17 @@ pub(crate) fn assert_cumulative_upkeep_land_payment_and_creature_entry_compile_t
             && selection.controller == Some(crate::TriggerPlayer::AbilityController)
     ));
     assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
-    assert_eq!(
-        payment.alternate_effects,
-        [EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .filter_map(|ability| ability.payment_alternate_program.as_ref())
+            .any(|program| program.operations.iter().any(|op| matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::SacrificeObject,
+                    ..
+                }
+            )))
     );
 }

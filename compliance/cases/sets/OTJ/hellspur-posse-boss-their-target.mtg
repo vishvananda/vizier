@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.hellspur-posse-boss-their-target";
+case = "The Mercenary token ability cannot target a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hellspur Posse Boss"];
+covers = ["115.1b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "15260fa6-6062-423a-a248-81292ea46178" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1 targeting $theirbear;
+}

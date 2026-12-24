@@ -12,7 +12,9 @@ definitions {
 }
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
   card @subject as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Bilbo's Deadly Slice" as $removal { owner = A; zone = hand; }
 }

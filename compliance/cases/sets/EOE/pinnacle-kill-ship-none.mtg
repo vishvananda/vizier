@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOE.pinnacle-kill-ship-none";
+case = "The enters trigger may have no target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Pinnacle Kill-Ship"];
+covers = ["115.6", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "ad556aee-3dbf-4c8b-9f3a-31947e26c6f5" as $card { owner = A; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

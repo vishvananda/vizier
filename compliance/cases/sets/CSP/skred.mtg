@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CSP.skred";
+case = "Skred deals damage equal to the number of snow permanents that its caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Skred"];
+covers = ["120.3e", "205.4g", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "026318be-e3dd-4d5c-bd77-53ce23a2e7cc" as $card { owner = A; zone = hand; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $theirsnow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

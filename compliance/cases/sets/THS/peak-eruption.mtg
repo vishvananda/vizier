@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THS.peak-eruption";
+case = "Peak Eruption destroys a land with the Mountain type and deals three damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Peak Eruption"];
+covers = ["115.1a", "701.8a", "120.3a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f34eb8a9-63af-452b-8957-8587bf4fd956" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $peak { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $peak;
+}

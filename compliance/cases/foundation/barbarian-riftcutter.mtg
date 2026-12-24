@@ -12,7 +12,7 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   card "Barbarian Riftcutter" as $riftcutter { owner = A; controller = A; zone = battlefield; }
   card "Maze of Ith" as $land { owner = B; controller = B; zone = battlefield; }
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

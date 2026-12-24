@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keywords4.affinity_grant_noncreature";
+case = "An artifact spell that is no creature spell gets no affinity from Mycosynth Golem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4", "near-miss"];
+covers = ["601.2f", "702.41a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ebcd864a-b7dd-4330-89e1-80576a9437ec" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $stone;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.draw_then_discard_chosen"
+  ],
+  "set_cases": [
+    "set.J25.anje-s-ravager",
+    "set.J25.anje-s-ravager-attacks",
+    "set.J25.anje-s-ravager-declined",
+    "set.J25.anje-s-ravager-stays"
+  ]
 }

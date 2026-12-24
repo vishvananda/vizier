@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.all-is-dust";
+case = "Each player sacrifices every colored permanent and keeps the colorless ones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "All Is Dust"];
+covers = ["701.21a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "14693689-d087-43b6-9c3f-63ab0648fc20" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $a_cry { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a_bauble { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $b_wolf { owner = B; controller = B; zone = battlefield; }
+  card oracle "00573e77-8ff6-4acb-8683-8827d965288f" as $b_sledge { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_memnite { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_land { owner = B; controller = B; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $b_myr { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

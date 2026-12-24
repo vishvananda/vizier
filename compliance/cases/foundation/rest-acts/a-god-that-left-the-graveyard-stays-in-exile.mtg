@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.rest_acts.a_god_that_left_the_graveyard_stays_in_exile";
+case = "the trigger of God-Eternal Bontu finds nothing after the card moves from graveyard to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts", "persistence:rest-acts-a-god-that-left-the-graveyard-stays-in-exile"];
+covers = ["400.7", "400.7e", "603.6c"];
+
+state {
+  mana A = { black: 3, colorless: 1 };
+  card oracle "183891b0-b5ec-47f4-8d09-b9d3cfc4e7f1" as $bontu { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "c6a2e410-b182-48d1-aeb2-bc8de27e9cd2" as $cremate { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $middle;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $murder targeting $bontu hold;
+  A pass priority;
+  B pass priority;
+  A cast $cremate targeting $bontu hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $bontu choice 0 = true;
+}

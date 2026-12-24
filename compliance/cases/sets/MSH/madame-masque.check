@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 1;
+$card.power = 4;
+$junk.zone = A.graveyard;
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Villain"];
+$created_token_1.controller = A;
+$crab1.damage = 2;
+battlefield.objects = [$card, $crab1, $crab2, $created_token_1];

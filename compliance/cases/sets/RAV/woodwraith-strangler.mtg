@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.woodwraith-strangler";
+case = "Exiling a creature card from your graveyard regenerates the Strangler through a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Woodwraith Strangler"];
+covers = ["701.19a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = { red: 1 };
+  card oracle "c72ab66b-2011-449c-93a6-1808669653f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { exile = $food; };
+  A pass priority;
+  B cast $shock targeting $card;
+}

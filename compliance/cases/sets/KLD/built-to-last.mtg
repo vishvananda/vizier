@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.KLD.built-to-last";
+case = "Built to Last pumps both targets but only the artifact creature survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Built to Last"];
+covers = ["608.2c", "611.2a", "613.4c", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "403e554b-72a5-48b3-acea-0b4062ffb913" as $one { owner = A; zone = hand; }
+  card oracle "403e554b-72a5-48b3-acea-0b4062ffb913" as $two { owner = A; zone = hand; }
+  card oracle "403e554b-72a5-48b3-acea-0b4062ffb913" as $three { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder2 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $construct;
+  A cast $two targeting $bear;
+  A cast $three targeting $bear2;
+  A cast $murder targeting $construct;
+  A attack [$bear2] at B;
+  A cast $murder2 targeting $bear2;
+}

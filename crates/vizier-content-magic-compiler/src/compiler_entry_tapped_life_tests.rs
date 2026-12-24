@@ -1,4 +1,4 @@
-use crate::{EffectSpec, ReminderPolicy, RulesTextRenderer, StaticOperation};
+use crate::{ReminderPolicy, RulesTextRenderer, StaticOperation};
 
 fn source(clause: &str) -> String {
     serde_json::json!({
@@ -20,10 +20,7 @@ pub(crate) fn conditional_tapped_entry_lowers_and_renders_for_arbitrary_threshol
             format!("This land enters tapped unless a player has {threshold} or less life.");
         let card =
             crate::compile_oracle_fixture(&source(&oracle), &ruleset).expect("conditional entry");
-        assert!(matches!(
-            card.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::EntersTapped { unless: Some(vizier_content_magic::EntryTapException::AnyPlayerLifeAtMost(parsed)) }] if *parsed == threshold
-        ));
+        assert!(card.abilities[0].spec.effects.is_empty());
         assert_eq!(
             crate::decode_static_operation(&card.abilities[0].program),
             Ok(StaticOperation::EntersTappedUnlessAnyPlayerLifeAtMost { threshold })

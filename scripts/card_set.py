@@ -841,9 +841,9 @@ def supported_source_path(context: SetContext) -> Path:
     return context.collection.parents[3] / "fixtures/cards/supported-playtest.jsonl"
 
 
-def supported_oracle_ids(path: Path) -> set[str]:
+def supported_rows(path: Path) -> dict[str, dict]:
     return {
-        row["oracle_id"]
+        row["oracle_id"]: row
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip()
         for row in [json.loads(line)]
@@ -855,10 +855,10 @@ def playtest_source(
     records: list[dict],
     supported_source: Path | None = None,
     *,
-    supported: set[str] | None = None,
+    supported: dict[str, dict] | None = None,
 ) -> bytes:
     if supported is None:
-        supported = supported_oracle_ids(supported_source or supported_source_path(context))
+        supported = supported_rows(supported_source or supported_source_path(context))
     candidates: dict[str, dict] = {}
     for number, line in enumerate(context.candidates.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
@@ -880,6 +880,7 @@ def playtest_source(
         if row is None or row.get("name") != card["name"]:
             raise ValueError(f"verified card {card['name']} has no matching candidate")
         selected.append(row)
+    selected += named_rows(context, {row["oracle_id"] for row in selected}, supported)
     selected.sort(key=lambda row: row["oracle_id"])
     return "".join(
         json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
@@ -887,16 +888,32 @@ def playtest_source(
     ).encode()
 
 
+def named_rows(context: SetContext, selected: set[str], supported: dict[str, dict]) -> list[dict]:
+    """The cards of other sets that the selected cards name (rule 111.11)."""
+    report = json.loads(context.audit.read_text(encoding="utf-8"))
+    rows = {}
+    for card in report["cards"]:
+        if card["oracle_id"] not in selected:
+            continue
+        for named in card.get("named_cards", []):
+            row = supported.get(named["oracle_id"])
+            if row is None:
+                raise ValueError(f"{card['name']} names {named['name']}, which is not supported")
+            if row["oracle_id"] not in selected:
+                rows[row["oracle_id"]] = row
+    return list(rows.values())
+
+
 def write_playtest_sources(contexts: list[SetContext], sources: list[Path]) -> None:
     if len(contexts) != len(sources):
         raise ValueError("playtest needs one source path per set")
-    supported: dict[Path, set[str]] = {}
+    supported: dict[Path, dict[str, dict]] = {}
     with shared_support_records():
         for context, source in zip(contexts, sources):
             _, records = load_support(context)
             path = supported_source_path(context)
             if path not in supported:
-                supported[path] = supported_oracle_ids(path)
+                supported[path] = supported_rows(path)
             source.parent.mkdir(parents=True, exist_ok=True)
             source.write_bytes(playtest_source(context, records, supported=supported[path]))
 

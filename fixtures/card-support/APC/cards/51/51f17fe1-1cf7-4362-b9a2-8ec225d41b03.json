@@ -5,8 +5,15 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.APC.ana-sanctuary",
+    "set.APC.ana-sanctuary-both",
+    "set.APC.ana-sanctuary-second"
+  ]
 }

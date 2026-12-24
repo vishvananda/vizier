@@ -10,6 +10,8 @@ covers = ["508.1c", "702.37", "708.2", "701.17a"];
 definitions {}
 
 state {
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Slipstream Serpent" as $sacrifice_trigger {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

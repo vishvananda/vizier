@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.reads2.found_dragon_has_haste";
+case = "The Dragon that Zirilan found has haste and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "reads2", "persistence:reads2-found-dragon-has-haste"];
+covers = ["302.6", "400.7j", "608.2c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3aeb28ac-8ed2-4a90-a631-d84361ac6acc" as $zirilan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; zone = library; }
+  mana A = { red: 2, colorless: 1 };
+}
+
+actions {
+  A activate $zirilan ability printed 1;
+  checkpoint;
+  A choose for $zirilan choice 0 = [$dragon];
+  A attack [$dragon] at B;
+}

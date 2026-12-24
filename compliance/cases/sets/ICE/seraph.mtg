@@ -18,7 +18,10 @@ state {
   }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana B = { blue: 2, colorless: 2 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

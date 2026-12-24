@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.group_discard.rats";
+case = "Rotting Rats includes its controller in the discard on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-rats"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b", "603.6a"];
+
+state {
+  card oracle "1f361ae9-98a2-40ff-a579-fa5b9f510df4" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$a];
+  checkpoint;
+  B choose for $spell choice 0 = [$b];
+}

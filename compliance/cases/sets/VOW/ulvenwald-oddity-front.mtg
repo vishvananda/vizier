@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.VOW.ulvenwald-oddity-front";
+case = "Ulvenwald Oddity attacks the turn it is cast and tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Ulvenwald Oddity // Ulvenwald Behemoth"];
+covers = ["702.10b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "90379825-1894-4b79-bf72-445175e97ffb" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$w1: 1, B: 3];
+}

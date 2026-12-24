@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.ghen-arcanum-weaver";
+case = "Ghen taps and sacrifices an enchantment to return an enchantment card from its controller graveyard to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ghen, Arcanum Weaver"];
+covers = ["602.2b", "701.21a", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6ac59552-9562-492c-aea4-4d64bad58e3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $fervor choosing { sacrifice = $anthem; };
+}

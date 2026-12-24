@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.grind-from-hand";
+case = "Dust cannot be cast from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Grind // Dust"];
+covers = ["702.127a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ab5b697b-ab62-4ee7-a10e-cc937fef3095" as $card { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; zone = hand; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $pre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $clean { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$pre]; };
+}

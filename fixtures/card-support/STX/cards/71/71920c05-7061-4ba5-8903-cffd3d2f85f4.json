@@ -5,8 +5,19 @@
   "collector_numbers": [
     "235"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.spell_cost.source_leaves",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.STX.spectacle-mage",
+    "set.STX.spectacle-mage-creature",
+    "set.STX.spectacle-mage-creature-paid",
+    "set.STX.spectacle-mage-fly",
+    "set.STX.spectacle-mage-flying",
+    "set.STX.spectacle-mage-four",
+    "set.STX.spectacle-mage-four-paid"
+  ]
 }

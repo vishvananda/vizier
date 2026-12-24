@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.night";
+case = "Night gives one creature minus one and minus one, and Day gives the creatures of the chosen player plus one and plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Night // Day"];
+covers = ["611.2c", "613.4c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "cb32ab3e-ef76-4afb-959f-f8cc2d18416e" as $n1 { owner = A; zone = hand; }
+  card oracle "cb32ab3e-ef76-4afb-959f-f8cc2d18416e" as $n2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $n1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A cast $n2 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

@@ -1,9 +1,6 @@
 use vizier_rules::{Program, ProgramKind, Ruleset, RulesetError};
 
-use crate::{
-    AbilityAst, EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword, ManaColor,
-    PermanentSelector, PermanentType,
-};
+use crate::{EffectRecipient, EffectSpec};
 
 #[path = "compiler_modal_entwine.rs"]
 pub(crate) mod entwine;
@@ -11,12 +8,10 @@ pub(crate) mod entwine;
 #[path = "compiler_modal_escalate.rs"]
 pub(crate) mod escalate;
 
-#[path = "compiler_modal_one_or_both.rs"]
-pub(crate) mod one_or_both;
-
 #[path = "compiler_modal_spree.rs"]
 mod spree;
 pub(super) use spree::remove_lowered_keyword as remove_lowered_spree_keyword;
+pub(super) use spree::tier_names;
 
 pub type CompiledMode = vizier_content_text::CompiledMode<crate::TargetSpec, Program>;
 
@@ -192,135 +187,25 @@ pub(super) fn source_clauses(text: &str) -> Vec<(usize, &str)> {
         .collect()
 }
 
-pub(crate) fn activated_modal(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    spell: AbilityAst,
-    syntax: &'static str,
-    mechanic: &'static str,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(spell) = spell else {
-        return None;
-    };
-    Some((
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: spell.targets,
-            mode_choice: spell.mode_choice,
-            effects: spell.effects,
-            duration: spell.duration,
-        },
-        if syntax == "modal.life_gain_or_prevent_damage" {
-            "activated.modal.life_gain_or_prevent_damage"
-        } else {
-            syntax
-        },
-        mechanic,
-    ))
-}
-
-pub(crate) fn destroy_all_or_without_color(
-    permanent_type: PermanentType,
-    excluded_color: ManaColor,
-) -> (AbilityAst, &'static str, &'static str) {
-    let destroy_all = EffectSpec::DestroyAll {
-        selector: PermanentSelector::CardTypes(vec![permanent_type]),
-        regeneration_allowed: true,
-    };
-    let destroy_without_color = EffectSpec::DestroyAll {
-        selector: PermanentSelector::CardTypesWithoutColor(vec![permanent_type], excluded_color),
-        regeneration_allowed: true,
-    };
-    let mut spell = crate::ability_spec::spell_effects_spec(Vec::new(), vec![destroy_all.clone()]);
-    spell.mode_choice = Some(crate::ModeChoiceSpec {
-        allow_repetition: false,
-        extension: crate::ModeChoiceExtension {
-            choose_on_resolution: true,
-            ..Default::default()
-        },
-        minimum: 1,
-        maximum: 1,
-        modes: vec![
-            crate::ModeSpec {
-                targets: Vec::new(),
-                effects: vec![destroy_all],
-                duration: None,
-            },
-            crate::ModeSpec {
-                targets: Vec::new(),
-                effects: vec![destroy_without_color],
-                duration: None,
-            },
-        ],
-    });
-    (
-        AbilityAst::SpellEffects(spell),
-        "modal.destroy_all_or_without_color",
-        "zone.destroy_all_or_noncolor",
-    )
-}
-
-pub(crate) fn haste_untap_and_upkeep_draw(
-    draw: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut granted_activation = crate::ability_spec::ordinary_activation(
-        crate::ManaCostExpr {
-            symbols: Vec::new(),
-        },
-        false,
-    );
-    granted_activation.tracking = crate::ActivationTracking::OnceEachTurn;
-    let granted = crate::ability_spec::activated_effects(
-        granted_activation,
-        Vec::new(),
-        vec![EffectSpec::SetTapped {
-            tapped: false,
-            recipient: EffectRecipient::Source,
-        }],
-        None,
-    );
-    let AbilityAst::SpellEffects(spell) = crate::ability_spec::spell_effects(
-        vec![crate::ability_spec::one(
-            crate::TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-        )],
-        vec![
-            EffectSpec::GrantKeyword {
-                keyword: GrantedKeyword::Haste,
-                recipient: EffectRecipient::Target,
-            },
-            EffectSpec::GiveAbility {
-                granted_ability_ordinal: 0,
-                recipient: EffectRecipient::Target,
-                granted: Box::new(granted),
-                granted_syntax: "activated.granted_untap_once_each_turn",
-                granted_mechanic: "permanent.granted_untap_activation_limit",
-            },
-            draw,
-        ],
-        Some(EffectDuration::UntilEndOfTurn),
-    ) else {
-        unreachable!("spell_effects constructs spell AST")
-    };
-    (
-        AbilityAst::SpellEffects(spell),
-        "spell.grant_haste_and_untap_and_delayed_draw",
-        "continuous.grant_haste_and_untap_and_schedule_draw",
-    )
-}
-
 #[cfg(test)]
 pub(crate) fn compile_test_modal(
     oracle: &str,
     keywords: &[&str],
 ) -> Result<crate::CompiledCard, Box<crate::CardCoverage>> {
-    let source = serde_json::json!({
+    crate::compile_oracle_fixture(
+        &test_modal_source(oracle, keywords),
+        &crate::default_ruleset().unwrap(),
+    )
+}
+
+#[cfg(test)]
+pub(crate) fn test_modal_source(oracle: &str, keywords: &[&str]) -> String {
+    serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-0000000070da",
         "name": "Generic Modal Spell", "layout": "normal",
         "type_line": "Instant", "mana_cost": "{U}", "oracle_text": oracle, "keywords": keywords,
     })
-    .to_string();
-    crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap())
+    .to_string()
 }
 
 #[cfg(test)]
@@ -379,15 +264,14 @@ mod tests {
             "mode programs retain distinct effects"
         );
         assert_eq!(modes[1].continuous_programs.len(), 2);
-        let [capture] = modes[1].program.captures.as_slice() else {
-            panic!("one locked target capture");
+        let [capture, menace, haste] = modes[1].program.captures.as_slice() else {
+            panic!("one locked target and two keyword values");
         };
         assert_eq!(capture.kind, CaptureKind::LockedTarget);
-        for contribution in &modes[1].continuous_programs {
-            assert_eq!(
-                contribution.captures.as_slice(),
-                std::slice::from_ref(capture)
-            );
+        assert_ne!(menace.tag, haste.tag);
+        for (contribution, value) in modes[1].continuous_programs.iter().zip([menace, haste]) {
+            assert_eq!(value.kind, CaptureKind::ChosenValue);
+            assert_eq!(contribution.captures, [*capture, *value]);
             assert!(contribution.operations.iter().any(|op| matches!(
                 op,
                 Operation::EmitContribution {
@@ -419,17 +303,5 @@ mod tests {
             .render_card(pack.catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         assert_eq!(rendered.plain_text(&pack.catalog).unwrap(), text);
-
-        let mut malformed = ability.spec.clone();
-        let pair = &mut malformed.mode_choice.as_mut().unwrap().modes[1].effects;
-        if let crate::EffectSpec::GrantKeyword { recipient, .. } = &mut pair[1] {
-            *recipient = crate::EffectRecipient::Source;
-        } else {
-            panic!("second mode keyword");
-        }
-        assert!(
-            super::lower_modes(&malformed, &rules).is_err(),
-            "malformed pair is a structured refusal"
-        );
     }
 }

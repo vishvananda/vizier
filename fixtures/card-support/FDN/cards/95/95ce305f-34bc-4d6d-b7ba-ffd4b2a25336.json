@@ -5,8 +5,13 @@
   "collector_numbers": [
     "661"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ARB.maelstrom-pulse",
+    "set.ARB.maelstrom-pulse-land"
+  ]
 }

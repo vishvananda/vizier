@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C18.saheeli-s-directive";
+case = "Saheeli's Directive puts two artifact cards with mana value X or less onto the battlefield and the other revealed cards into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Saheeli's Directive"];
+covers = ["702.126a", "701.20a", "608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "1aee3a93-d064-4d10-9fe6-879a1f342c1f" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider; card oracle "d94144b0-8967-4904-bb6b-44b0022d1f19" as $truck; card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+  A choose for $card choice 0 = [$myr, $truck];
+}

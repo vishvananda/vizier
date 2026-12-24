@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.STX.fractal-summoning";
+case = "X of three gives the Fractal three counters and the hybrid symbols are paid with green and blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Fractal Summoning"];
+covers = ["107.3a", "107.4e", "122.1a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ce690421-db1d-4177-a2db-338f29aab623" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

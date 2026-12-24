@@ -1,11 +1,13 @@
 //! Resume the existing typed as-enters integer rule for effect-driven entries.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::Step;
 use crate::game::command::InitialPlan;
 use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicEngine, MagicOutcome, PendingVariable};
 use crate::state::{
     CauseRef, ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, EntryIntegerInstruction,
-    EvaluationRequest, GameInt, ProgramEvaluation, ResolutionMutation, StackChoices, VariableId,
+    EvaluationRequest, GameInt, MagicEventKind, ProgramEvaluation, ResolutionMutation,
+    StackChoices, VariableId, ZoneChangeRequest,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -14,11 +16,14 @@ pub(in crate::game) mod operand;
 use operand::{EntryOperand, EntryOperandRef};
 #[path = "resolution_evaluation_entry_defender.rs"]
 mod defender;
+#[path = "resolution_evaluation_entry_host.rs"]
+mod host;
 #[path = "resolution_evaluation_entry_values.rs"]
 mod values;
+pub(super) use values::turned_face_down;
 pub(in crate::game) use values::{
-    declarations as value_declarations, finish as finish_values,
-    prepared_stage as prepared_value_stage,
+    admit_unasked, declarations as value_declarations, finish as finish_values,
+    prepared_stage as prepared_value_stage, reserved_life, settle_offers,
 };
 #[path = "resolution_evaluation_entry_meld.rs"]
 mod meld_operand;
@@ -110,6 +115,7 @@ macro_rules! visit_entries {
                 | ResolutionMutation::ConditionalZoneMove(
                     ConditionalZoneMovePlan::ConsultLibrary { .. },
                 )
+                | ResolutionMutation::RevealKnowledge(_)
                 | ResolutionMutation::Library(_)
                 | ResolutionMutation::Reveal(_)
                 | ResolutionMutation::MiracleReveal(_)
@@ -173,29 +179,65 @@ pub(in crate::game) fn next(
     Ok(result)
 }
 
+/// Whether an entrant still has a copy, an integer or an entry value to
+/// choose. Three passes over the entrants.
+pub(super) fn has_open_choice(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Result<bool, EngineFault> {
+    if super::entry_copy::offer(view, request, &[])?.is_some()
+        || values::choice(view, request).is_some()
+        || host::open(view, request)?
+    {
+        return Ok(true);
+    }
+    // A card turned face down before it enters has nothing to ask (CR 708.3).
+    let face_down = values::turned_face_down(&request.mutations);
+    let mut open = false;
+    inspect(&request.mutations, &mut |operand| {
+        if !open && !face_down.contains(&operand.object()) {
+            // A value that the entrant already carries is not asked again.
+            open = operand
+                .choice(view)?
+                .is_some_and(|choice| operand.integer(choice.declaration.slot).is_none());
+        }
+        Ok(())
+    })?;
+    Ok(open)
+}
+
 pub(super) fn freeze_initial(
     view: &MagicEngine,
     initial: InitialPlan,
     complete: bool,
+    copy_answers: &[Option<ObjectId>],
 ) -> Result<Result<InitialPlan, EntryIntegerInstruction>, EngineFault> {
     let InitialPlan {
         mutations,
+        lifelink,
         mana_activations,
     } = initial;
-    let request = EntryIntegerInstruction {
+    let mut request = EntryIntegerInstruction {
         match_id: view.state.header.match_id,
         complete,
         mutations,
         answered: Vec::new(),
         defenders: Vec::new(),
         values: Vec::new(),
+        recorded: None,
+        copies_settled: false,
     };
-    if next(view, &request)?.is_none()
+    if super::entry_copy::settle(view, &mut request, copy_answers)?.is_none()
+        && next(view, &request)?.is_none()
+        && !host::open(view, &request)?
         && defender::next(view, &request, None).is_none()
         && values::choice(view, &request).is_none()
     {
+        let mut mutations = request.mutations;
+        values::settle_offers(view, &mut mutations)?;
         return Ok(Ok(InitialPlan {
-            mutations: request.mutations,
+            mutations,
+            lifelink,
             mana_activations,
         }));
     }
@@ -215,12 +257,14 @@ pub(in crate::game) fn staged_request(
             answered: Vec::new(),
             defenders: Vec::new(),
             values: Vec::new(),
+            recorded: None,
+            copies_settled: false,
         },
         &initial.mana_activations,
     )
 }
 
-fn without_prefix(
+pub(super) fn without_prefix(
     mut request: EntryIntegerInstruction,
     mana_activations: &[crate::game::command::ManaActivationObservation],
 ) -> Result<EntryIntegerInstruction, EngineFault> {
@@ -261,6 +305,20 @@ pub(in crate::game) fn pending(view: &MagicEngine) -> bool {
         })
 }
 
+/// Whether the waiting entry question with a target domain asks for the host
+/// of an Aura. An open host question comes before a defender question.
+pub(in crate::game) fn host_pending(view: &MagicEngine) -> Result<bool, EngineFault> {
+    let Some(EvaluationRequest::EntryInteger(request)) = view
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .and_then(|evaluation| evaluation.requests.front())
+    else {
+        return Ok(false);
+    };
+    host::open(view, request)
+}
+
 pub(in crate::game) fn variable(
     view: &MagicEngine,
     cursor: &InFlightAction,
@@ -285,7 +343,12 @@ fn paid_life(
 ) -> Result<std::collections::BTreeMap<PlayerId, GameInt>, EngineFault> {
     let mut payments = std::collections::BTreeMap::<PlayerId, GameInt>::new();
     inspect(&request.mutations, &mut |operand| {
-        if request.answered.contains(&operand.object())
+        let object = operand.object();
+        if (request.answered.contains(&object)
+            || request
+                .values
+                .iter()
+                .any(|(answered, _)| *answered == object))
             && let Some((player, _)) = operand.entry(view)
         {
             for amount in operand
@@ -331,6 +394,9 @@ pub(super) fn validate_instruction(
             .len()
             != request.defenders.len()
         || request.answered.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+        || request.recorded.as_ref().is_some_and(|recorded| {
+            recorded.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+        })
         || request
             .answered
             .iter()
@@ -344,18 +410,21 @@ pub(super) fn validate_instruction(
     Ok(())
 }
 
-pub(super) fn validate(
+pub(in crate::game) fn validate(
     view: &MagicEngine,
     cursor: &InFlightAction,
     request: &EntryIntegerInstruction,
 ) -> Result<(), EngineFault> {
     validate_instruction(view, request)?;
     if matches!(cursor.stage, InFlightStage::ObjectChoice { .. }) {
-        return super::entry_copy::validate(view, cursor);
+        return super::entry_copy::validate(view, cursor, request);
     }
     public::history(view, cursor)?;
     if next(view, request)?.is_none() && values::choice(view, request).is_some() {
         return values::validate(view, cursor, request);
+    }
+    if next(view, request)?.is_none() && host::open(view, request)? {
+        return host::validate(view, cursor, request);
     }
     if next(view, request)?.is_none()
         && defender::next(view, request, Some(cursor.subject.object())).is_some()
@@ -371,6 +440,78 @@ pub(super) fn validate(
     Ok(())
 }
 
+/// The next question of a waiting entry, with the entrant that it is about. A
+/// copy decides which abilities apply, so every copy is chosen before any other
+/// question is read (CR 614.12a, 707.5).
+pub(in crate::game) fn question(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+    copy_answers: &[Option<ObjectId>],
+) -> Result<Option<(PlayerId, ObjectId, InFlightStage)>, EngineFault> {
+    if let Some(offer) = super::entry_copy::offer(view, request, copy_answers)? {
+        return Ok(Some((offer.player, offer.entrant, offer.stage())));
+    }
+    if let Some(choice) = next(view, request)? {
+        let stage = InFlightStage::Variables {
+            variables: vec![bounds(&choice)],
+            choices: StackChoices::default(),
+        };
+        return Ok(Some((choice.player, choice.object, stage)));
+    }
+    if let Some((player, stage)) = values::stage(view, request) {
+        let entrant = values::entrant(view, request).ok_or(EngineFault::InvalidInFlightCursor)?;
+        return Ok(Some((player, entrant, stage)));
+    }
+    let Some((player, stage)) = host::stage(view, request)? else {
+        return Ok(None);
+    };
+    let entrant = host::entrant(view, request)?.ok_or(EngineFault::InvalidInFlightCursor)?;
+    Ok(Some((player, entrant, stage)))
+}
+
+/// Settle an entry with every question answered: what the players pay and show
+/// for it, and the moves of its cards.
+pub(in crate::game) fn settled_entry(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Result<(Vec<MagicEventKind>, Vec<ZoneChangeRequest>), EngineFault> {
+    let mut events = life_events(view, request)?;
+    let mut mutations = request.mutations.clone();
+    values::settle_offers(view, &mut mutations)?;
+    let mut requests = Vec::new();
+    for mutation in mutations {
+        if let ResolutionMutation::Events(paid) = mutation {
+            events.extend(paid);
+        } else if let ResolutionMutation::ZoneChanges(moves) = mutation {
+            requests.extend(moves);
+        } else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+    }
+    Ok((events, requests))
+}
+
+/// The life that the entrants were offered for, one change for each player.
+fn life_events(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut life = Vec::new();
+    for (player, amount) in paid_life(view, request)? {
+        if amount.get() > 0 {
+            if !crate::game::life_paid_mana::can_pay_life(
+                view,
+                player,
+                u64::try_from(amount.get()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
+            ) {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            crate::game::trigger_effect::push_life_change(view, &mut life, player, -amount.get())?;
+        }
+    }
+    Ok(life)
+}
+
 pub(super) fn step(
     view: &MagicEngine,
     object: ObjectId,
@@ -379,17 +520,8 @@ pub(super) fn step(
     request: &EntryIntegerInstruction,
 ) -> Result<Step, EngineFault> {
     validate_instruction(view, request)?;
-    let decision = next(view, request)?
-        .map(|choice| {
-            (
-                choice.player,
-                InFlightStage::Variables {
-                    variables: vec![bounds(&choice)],
-                    choices: StackChoices::default(),
-                },
-            )
-        })
-        .or_else(|| values::stage(view, request))
+    let decision = question(view, request, &evaluation.entry_copy_answers)?
+        .map(|(player, _, stage)| (player, stage))
         .or_else(|| defender::stage(view, request, object));
     if let Some(decision) = decision {
         let prefix = super::resolution_prefix(view, object);
@@ -408,27 +540,14 @@ pub(super) fn step(
             work_required: None,
         });
     }
-    let mut life = Vec::new();
-    for (player, amount) in paid_life(view, request)? {
-        if amount.get() > 0 {
-            if !crate::game::life_paid_mana::can_pay_life(
-                view,
-                player,
-                u64::try_from(amount.get()).map_err(|_| EngineFault::InvalidInFlightChoices)?,
-            ) {
-                return Err(EngineFault::InvalidInFlightChoices);
-            }
-            crate::game::trigger_effect::push_life_change(view, &mut life, player, -amount.get())?;
-        }
+    let life = life_events(view, request)?;
+    let mut mutations = request.mutations.clone();
+    values::settle_offers(view, &mut mutations)?;
+    if !life.is_empty() {
+        mutations.insert(0, ResolutionMutation::Events(life));
     }
-    let mutations = if life.is_empty() {
-        request.mutations.clone()
-    } else {
-        std::iter::once(ResolutionMutation::Events(life))
-            .chain(request.mutations.iter().cloned())
-            .collect()
-    };
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations,
         mana_activations: Vec::new(),
     };
@@ -461,6 +580,21 @@ pub(super) fn step(
     })
 }
 
+/// One answer that names a player or object: the host of an Aura entrant, or
+/// else the defender of an attacking one.
+fn answer_entry_target(
+    view: &MagicEngine,
+    request: &mut EntryIntegerInstruction,
+    source: ObjectId,
+    target: crate::state::TargetRef,
+) -> Result<(), EngineFault> {
+    if host::open(view, request)? {
+        host::answer(view, request, target)
+    } else {
+        defender::answer(view, request, source, target)
+    }
+}
+
 fn answer(
     view: &MagicEngine,
     request: &mut EntryIntegerInstruction,
@@ -487,6 +621,7 @@ fn answer(
 
 #[path = "resolution_evaluation_entry_public.rs"]
 mod public;
+pub(in crate::game::resolution_evaluation) use public::continue_to_entry;
 pub(in crate::game) use public::{
     EntryHistory, history as public_history, rebuild_values_from as rebuild_public_values_from,
 };
@@ -568,7 +703,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     })
 }
 
-fn walk_operations(
+pub(super) fn walk_operations(
     operations: &[vizier_rules::Operation],
     predicate: &impl Fn(&vizier_rules::Operation) -> bool,
 ) -> bool {
@@ -589,7 +724,56 @@ fn walk_operations(
             | vizier_rules::Operation::Simultaneous { operations, .. } => {
                 walk_operations(operations, predicate)
             }
-            _ => false,
+            vizier_rules::Operation::ConstInt { .. }
+            | vizier_rules::Operation::ConstBool { .. }
+            | vizier_rules::Operation::ConstDuration { .. }
+            | vizier_rules::Operation::ConstScheduleBoundary { .. }
+            | vizier_rules::Operation::ConstVoteDomain { .. }
+            | vizier_rules::Operation::ConstEntryValueDomain { .. }
+            | vizier_rules::Operation::ConstCapturedRule { .. }
+            | vizier_rules::Operation::ConstCombatMembership { .. }
+            | vizier_rules::Operation::AsObjectSet { .. }
+            | vizier_rules::Operation::ConstSubtype { .. }
+            | vizier_rules::Operation::LoadCapture { .. }
+            | vizier_rules::Operation::Query { .. }
+            | vizier_rules::Operation::ResolveRegion { .. }
+            | vizier_rules::Operation::Select { .. }
+            | vizier_rules::Operation::SelectMatching { .. }
+            | vizier_rules::Operation::SelectEntering { .. }
+            | vizier_rules::Operation::CountMoves { .. }
+            | vizier_rules::Operation::AggregateObjects { .. }
+            | vizier_rules::Operation::ValidateTarget { .. }
+            | vizier_rules::Operation::CalculateCost { .. }
+            | vizier_rules::Operation::PayCost { .. }
+            | vizier_rules::Operation::ChooseOutsideCard { .. }
+            | vizier_rules::Operation::Choose { .. }
+            | vizier_rules::Operation::Capture { .. }
+            | vizier_rules::Operation::CheckedSubtractFloorZero { .. }
+            | vizier_rules::Operation::CheckedAdd { .. }
+            | vizier_rules::Operation::CheckedSubtract { .. }
+            | vizier_rules::Operation::CompareInt { .. }
+            | vizier_rules::Operation::CheckedDivide { .. }
+            | vizier_rules::Operation::CheckedNegate { .. }
+            | vizier_rules::Operation::IntegerFunction { .. }
+            | vizier_rules::Operation::CheckedMultiply { .. }
+            | vizier_rules::Operation::AsTarget { .. }
+            | vizier_rules::Operation::ProposeEvent { .. }
+            | vizier_rules::Operation::ProposeEventWithResult { .. }
+            | vizier_rules::Operation::ProposeZoneMoveThen { .. }
+            | vizier_rules::Operation::ReplaceDamage { .. }
+            | vizier_rules::Operation::NativeCall { .. }
+            | vizier_rules::Operation::ApplyAction { .. }
+            | vizier_rules::Operation::EmitContribution { .. }
+            | vizier_rules::Operation::EmitSpellCostAdjustment { .. }
+            | vizier_rules::Operation::ChangeSpell { .. }
+            | vizier_rules::Operation::EmitPlayPermission { .. }
+            | vizier_rules::Operation::EmitProtection { .. }
+            | vizier_rules::Operation::EmitProhibition { .. }
+            | vizier_rules::Operation::EmitGraveyardExile { .. }
+            | vizier_rules::Operation::EmitDamageRule { .. }
+            | vizier_rules::Operation::EmitRestriction { .. }
+            | vizier_rules::Operation::Return
+            | vizier_rules::Operation::Fail { .. } => false,
         }
     })
 }

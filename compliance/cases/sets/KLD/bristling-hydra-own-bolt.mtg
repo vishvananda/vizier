@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.bristling-hydra-own-bolt";
+case = "Hexproof does not stop the controller, whose Bolt leaves the grown Hydra alive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Bristling Hydra"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  player A { counters = {"energy": 3}; }
+  card oracle "b3b23c58-0b7a-4fe4-a8e8-5320a7605724" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $mine targeting $card;
+}

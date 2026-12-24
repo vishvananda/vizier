@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.PIP.strength-bobblehead";
+case = "X counts the three Bobbleheads of A, and two other Bobbleheads make two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Strength Bobblehead"];
+covers = ["602.2b", "608.2h", "605.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $b3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd0e22d1-4789-406d-9293-3ade30365b32" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $b1 ability printed 2 targeting $bear;
+  A cast $elf;
+  A cast $dwarf;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RAV.surveilling-sprite";
+case = "When Surveilling Sprite dies its controller may draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Surveilling Sprite"];
+covers = ["603.6c", "603.5", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "449142ff-7190-471b-99a5-f77095a827dd" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "2f092562-9e17-43cd-aeb8-d0567f99363e" as $throat { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A pass priority;
+  B cast $throat targeting $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.chalk-outline";
+case = "Chalk Outline makes one Detective and one Clue for two creature cards leaving its controller graveyard and nothing for the opponent graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Chalk Outline"];
+covers = ["603.2c", "701.16a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af335eb3-f60a-44b3-a1ed-1e165f3e3605" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt_b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own_1 { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $own_2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $crypt_a ability printed 1 targeting B;
+  A activate $crypt_b ability printed 1 targeting A;
+}

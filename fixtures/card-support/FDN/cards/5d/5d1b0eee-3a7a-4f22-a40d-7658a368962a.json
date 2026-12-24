@@ -5,8 +5,15 @@
   "collector_numbers": [
     "245"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.draw_life.fixed_source_attacks"
+  ],
+  "set_cases": [
+    "set.FDN.ruby-daring-tracker",
+    "set.FDN.ruby-daring-tracker-mana",
+    "set.FDN.ruby-daring-tracker-three"
+  ]
 }

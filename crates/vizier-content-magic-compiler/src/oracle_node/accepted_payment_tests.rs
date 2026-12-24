@@ -1,0 +1,114 @@
+//! Payments made by carrying out instructions, on printed cards.
+use crate::gather::Gather as _;
+use crate::oracle_node::tests::audit;
+
+fn refusals(type_line: &str, text: &str) -> Vec<String> {
+    audit(type_line, text)
+        .iter()
+        .flat_map(|row| row.refusals.iter().map(|refusal| format!("{refusal:?}")))
+        .gather()
+}
+
+#[test]
+fn an_accepted_payment_gates_its_consequence() {
+    for (type_line, text) in [
+        (
+            "Creature — Beast",
+            "Whenever this creature becomes blocked, you may have it deal damage equal to its power to target creature. If you do, this creature assigns no combat damage this turn.",
+        ),
+        (
+            "Creature — Elf Scout Ranger Ally",
+            "Whenever this creature or another Ally you control enters, you may create a 2/2 green Wolf creature token. If you do, put a +1/+1 counter on this creature.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn another_player_can_pay_to_stop_the_effect() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Destroy target nonbasic land unless its controller has Node Probe deal 6 damage to them.",
+        ),
+        (
+            "Instant",
+            "Target opponent may have Node Probe deal 4 damage to them. If that player doesn't, you draw three cards.",
+        ),
+        (
+            "Instant",
+            "Node Probe deals 3 damage to target creature unless that creature's controller has Node Probe deal 5 damage to them.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn a_sacrifice_pays_only_from_what_the_payer_controls() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "You may sacrifice two Foods. If you do, create a 7/7 green Giant creature token. Otherwise, create three Food tokens.",
+        ),
+        (
+            "Creature — Demon",
+            "At the beginning of your end step, target opponent may sacrifice two nonland, nontoken permanents of their choice. If they don't, you draw two cards.",
+        ),
+        (
+            "Enchantment",
+            "At the beginning of each opponent's upkeep, Node Probe deals 2 damage to that player unless they sacrifice a creature of their choice.",
+        ),
+        (
+            "Sorcery",
+            "Target opponent sacrifices a green or white creature of their choice. If that player does, they lose 2 life.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn a_named_permanent_is_sacrificed_without_a_choice() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "When a creature you control dies, sacrifice this enchantment. If you do, create four 1/1 colorless Spirit creature tokens.",
+        ),
+        (
+            "Legendary Snow Enchantment",
+            "At the beginning of your upkeep, if you control ten or more snow permanents, sacrifice Node Probe. If you do, create Marit Lage, a legendary 20/20 black Avatar creature token with flying and indestructible.",
+        ),
+        (
+            "Artifact",
+            "When this artifact has three or more plague counters on it, sacrifice it. If you do, destroy all nonland permanents.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}
+
+#[test]
+fn a_payer_taps_or_moves_the_named_number_of_objects() {
+    for (type_line, text) in [
+        (
+            "Creature — Merfolk Citizen",
+            "Whenever this creature attacks, you may tap an untapped creature you control. If you do, draw a card.",
+        ),
+        (
+            "Creature — Cat",
+            "When this creature enters, you may return another creature you control to its owner's hand. If you do, put a +1/+1 counter on this creature.",
+        ),
+        (
+            "Creature — Human Warrior",
+            "Whenever this creature enters, you may exile target creature card from a graveyard. If you do, you gain 1 life.",
+        ),
+        (
+            "Creature — Cleric",
+            "When this creature enters, you may return another target nonland permanent you control to its owner's hand. If you do, you gain 2 life.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

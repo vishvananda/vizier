@@ -10,7 +10,10 @@ covers = ["601.3", "602.2b", "608.2c", "701.8a", "701.17a", "702.8"];
 state {
   turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
   priority { holder = A; started_with = B; passed = [B]; }
-  mana A = { white: 1, colorless: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   card "Cathar Commando" as $commando { owner = A; controller = A; zone = hand; }
   card "Cathar Commando" as $artifact_commando { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }

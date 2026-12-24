@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LTR.gwaihir-the-windlord-birds";
+case = "It blocks a flyer, and its controller's attacking Bird stays untapped while the Crab and the opposing Bird are tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gwaihir the Windlord"];
+covers = ["702.9b", "702.20b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b967fbb8-ddc8-485b-bd18-cbf3ef6b1bf8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $obs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $bcrow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  B attack [$obs, $bcrow] at A hold;
+  B pass priority;
+  A block [$card -> $obs];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $crow, $crab] at B;
+}

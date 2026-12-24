@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.fang-guardian-theirs";
+case = "Fang Guardian cannot target a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Fang Guardian"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1e0b9767-8e51-4021-a8fb-22259e2f5347" as $card { owner = A; zone = hand; }
+  card oracle "1e0b9767-8e51-4021-a8fb-22259e2f5347" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $car { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $theirs;
+}

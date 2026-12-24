@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.cloudspire-captain";
+case = "Only the Mount of the Captain's controller gets +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Cloudspire Captain"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c86bac69-96d6-4b9f-87e4-2d7faecaa112" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [] at B;
+}

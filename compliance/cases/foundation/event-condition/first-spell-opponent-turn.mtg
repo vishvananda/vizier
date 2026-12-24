@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.event_condition.first_spell_opponent_turn";
+case = "Wavebreak Hippocamp draws for only the first spell cast during an opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-condition", "persistence:event-condition-first-spell-opponent-turn"];
+covers = ["601.2i", "603.2", "603.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "3405c8a9-a8d6-4b45-9b64-94141076603b" as $hippocamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  mana A = { red: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  B pass priority;
+  A cast $first targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,5 +1,4 @@
-use super::*;
-use crate::{EffectRecipient, EffectSpec, NumberExpr, TriggerEventKind};
+use crate::{TargetSpecPredicate, TriggerControllerScope, TriggerEventKind};
 
 pub(crate) fn assert_spell_cast_pump_contract() {
     cast_pump_compiles_lowers_renders_and_roundtrips();
@@ -20,21 +19,17 @@ fn cast_pump_compiles_lowers_renders_and_roundtrips() {
                 "keywords": if prefix.is_empty() { vec![] } else { vec!["Flying"] }
             })
             .to_string();
-            let card = crate::compile_oracle_fixture(&source, &base)
+            let compiled = crate::compile_oracle_fixture(&source, &base)
                 .unwrap_or_else(|e| panic!("{text}: {e:?}"));
-            let ast = &card.abilities.last().unwrap().ast;
-            let AbilityAst::TriggeredEffects {
-                trigger,
-                targets,
-                effects,
-                duration,
-                ..
-            } = ast
-            else {
-                panic!("expected typed trigger: {ast:?}");
-            };
+            let trigger = compiled
+                .abilities
+                .last()
+                .unwrap()
+                .spec
+                .trigger
+                .as_ref()
+                .unwrap();
             assert_eq!(trigger.event, TriggerEventKind::SpellCast);
-            assert!(trigger.additional_events.is_empty());
             assert_eq!(
                 trigger.controller_scope,
                 TriggerControllerScope::SourceController
@@ -43,20 +38,10 @@ fn cast_pump_compiles_lowers_renders_and_roundtrips() {
                 trigger.object_filter,
                 Some(TargetSpecPredicate::SpellCardTypes(vec![
                     "Instant".to_owned(),
-                    "Sorcery".to_owned()
+                    "Sorcery".to_owned(),
                 ]))
             );
-            assert!(targets.is_empty());
-            assert_eq!(*duration, Some(EffectDuration::UntilEndOfTurn));
-            assert_eq!(
-                *effects,
-                vec![EffectSpec::Pump {
-                    power: NumberExpr::Constant(power),
-                    toughness: NumberExpr::Constant(toughness),
-                    recipient: EffectRecipient::Source,
-                }]
-            );
-            let evidence = crate::draft_evidence(std::slice::from_ref(&card)).unwrap();
+            let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
             assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);

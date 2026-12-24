@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MMQ.saprazzan-outrigger-block";
+case = "After blocking, the Outrigger goes on top of its owner's library at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Saprazzan Outrigger"];
+covers = ["603.7a", "509.1i", "511.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd57638e-8444-4522-8638-4514dec8b3ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other; }
+}
+
+actions {
+  B attack [$bears] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bears];
+}

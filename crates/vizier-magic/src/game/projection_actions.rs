@@ -2,9 +2,14 @@
 use super::{
     ActionOffer, ExecutionState, MagicEngine, MatchStatus, ObjectId, ObjectRole, OfferBuilder,
     PhaseKind, PlayerId, PriorityState, ViewerProjection, VisibleActionKind, ZoneKind,
-    mana_add_label, mana_output_label, priority_grant,
+    combination_label, mana_add_label, mana_output_label, priority_grant,
 };
 use vizier_content_magic::CardCastingRestriction;
+use vizier_rules::TurnWindow;
+
+#[cfg(test)]
+#[path = "projection_exile_activation_tests.rs"]
+mod exile_activation_tests;
 
 impl MagicEngine {
     pub(super) fn project_actions(
@@ -109,6 +114,7 @@ impl MagicEngine {
                     .copied()
                     .filter(|object| {
                         super::super::exile_play_permission::allows(self, viewer, *object)
+                            || super::super::play_grant::names(self, viewer, *object)
                     }),
             )
             .chain(
@@ -145,6 +151,7 @@ impl MagicEngine {
             if back_is_land
                 && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
                 && lands_allowed
+                && !self.described_land_prohibited(viewer, object, back)
                 && prohibited_expansions.as_deref().is_some_and(|prohibited| {
                     self.can_offer_land_with(viewer, definition, prohibited)
                 })
@@ -176,6 +183,7 @@ impl MagicEngine {
             if is_land
                 && super::super::exile_play_permission::land_origin_allowed(self, viewer, object)
                 && lands_allowed
+                && !self.described_land_prohibited(viewer, object, None)
                 && prohibited_expansions.as_deref().is_some_and(|prohibited| {
                     self.can_offer_land_with(viewer, definition, prohibited)
                 })
@@ -364,10 +372,28 @@ impl MagicEngine {
         let hand_sources = self
             .objects_in(self.location(ZoneKind::Hand, Some(viewer)))
             .to_vec();
+        // Exile is shared. Only enumerate a viewer's visible, face-up cards;
+        // the ordinary activation checks below still decide whether each
+        // printed ability is active and payable in this zone.
+        let exile_region = self.location(ZoneKind::Exile, None).region;
+        let exile_sources = self
+            .retained_region_definitions(viewer, exile_region)
+            .map(|(_, object, _)| object)
+            .filter(|object| {
+                self.owner(*object) == Some(viewer)
+                    && self.state.active_object(*object).is_some_and(|state| {
+                        state
+                            .representation
+                            .card_like()
+                            .is_some_and(|card| card.face.face_down.is_none())
+                    })
+            })
+            .collect::<Vec<_>>();
         for source in battlefield_sources
             .into_iter()
             .chain(graveyard_sources)
             .chain(hand_sources)
+            .chain(exile_sources)
         {
             let span_derive = crate::state::profile::span("offers_abilities_derive");
             let Ok(current) = query.derive_shared(source) else {
@@ -546,12 +572,18 @@ impl MagicEngine {
                         builder.push(
                             VisibleActionKind::ActivateManaAbility,
                             Some(projection.handle(source)),
-                            mana.map_or("Activate mana ability", mana_add_label),
+                            mana.map_or("Activate mana ability", |pick| {
+                                pick.kind()
+                                    .map_or("Add a combination of mana", mana_add_label)
+                            }),
                         );
                         let offer = builder.offers.last_mut().expect("inserted offer");
                         offer.ability_ordinal = Some(ability_ordinal);
                         offer.ability_definition = Some(ability.id);
                         offer.mana_kind = mana;
+                        if let Some(crate::state::ManaPick::Combination(combination)) = mana {
+                            offer.label = combination_label(combination);
+                        }
                     }
                 }
             }
@@ -603,18 +635,25 @@ impl MagicEngine {
                 .collect();
         } else if match crate::game::rule_query_effect::blocker_controller(self) {
             Some(player) => player == viewer,
-            None => combat.defending_players.contains(&viewer),
+            None => {
+                combat.defending_players.contains(&viewer)
+                    && !combat.declared_defenders.contains(&viewer)
+                    && self.blocker_due(combat).is_none_or(|due| due == viewer)
+            }
         } && self.active_flow().turn.step == Some(StepKind::DeclareBlockers)
             && combat.stage == CombatStage::AttackersDeclared
         {
+            // A player declares only its own blockers, unless one player
+            // declares for every defender.
+            let for_all = crate::game::rule_query_effect::blocker_controller(self).is_some();
             let candidates = self
                 .creatures()
                 .into_iter()
                 .filter(|object| {
-                    combat
-                        .attackers
-                        .iter()
-                        .any(|attack| self.can_block(*object, attack.defending_player))
+                    combat.attackers.iter().any(|attack| {
+                        (for_all || attack.defending_player == viewer)
+                            && self.can_block(*object, attack.defending_player)
+                    })
                 })
                 .map(|object| projection.handle(object))
                 .collect();
@@ -748,7 +787,9 @@ impl MagicEngine {
         prohibited: &[vizier_content_magic::ExpansionCode],
         back: bool,
     ) -> bool {
-        if super::super::commander_cast::blocks_cast(self, viewer, object) {
+        if super::super::commander_cast::blocks_cast(self, viewer, object)
+            || super::super::exile_play_permission::withholds_face(self, viewer, object, back)
+        {
             return false;
         }
         let Some(definition) = self.card_definition(object) else {
@@ -759,8 +800,14 @@ impl MagicEngine {
         {
             return false;
         }
-        if self.object_in_player_region(object, ZoneKind::Graveyard, viewer)
+        // An offer of a resolving instruction permits a cast from any zone.
+        let offered =
+            super::super::resolution_evaluation::draw_cast::cast_context(self, object, viewer)
+                .is_some();
+        if !offered
+            && self.object_in_player_region(object, ZoneKind::Graveyard, viewer)
             && !graveyard_cast_allowed(self, object, viewer)
+            && !super::super::play_grant::may_cast(self, viewer, object, back)
             && !super::super::graveyard_spell_permission::can_start(
                 self,
                 viewer,
@@ -772,7 +819,7 @@ impl MagicEngine {
             return false;
         }
         let span_restrictions = crate::state::profile::span("offers_cast_restrictions");
-        if !self.card_casting_restrictions_allow(viewer, definition) {
+        if !self.card_casting_restrictions_allow(viewer, definition, Some(object)) {
             return false;
         }
         if !self
@@ -782,7 +829,8 @@ impl MagicEngine {
             return false;
         }
         drop(span_restrictions);
-        if self.object_in_player_region(object, ZoneKind::Library, viewer)
+        if !offered
+            && self.object_in_player_region(object, ZoneKind::Library, viewer)
             && !super::super::library_top_permission::can_cast(self, viewer, object, back)
         {
             return false;
@@ -803,12 +851,12 @@ impl MagicEngine {
         let instant_speed = self.selected_cast_is_instant(object, definition, selected_back);
         if !super::super::sneak::selected(self, object)
             && !instant_speed
-            && super::super::resolution_evaluation::draw_cast::cast_context(self, object, viewer)
-                .is_none()
+            && !offered
             && !super::super::additional_cost::behold::can_offer_flash(self, viewer, object)
             && !super::super::paid_flash::available(self, object, back)
-            && !super::super::rule_query_effect::cast_spells_as_flash(self, viewer)
+            && !super::super::emerge::offering::permits_instant_speed(self, object, viewer)
             && !self.sorcery_timing(viewer)
+            && !self.flash_permitted(viewer, object, selected_back)
         {
             return false;
         }
@@ -818,6 +866,7 @@ impl MagicEngine {
             crate::game::in_flight::InFlightSubject::Cast(object)
         };
         if (super::super::casting_form::cost_id(self, subject).is_some()
+            || super::super::casting_branch::has_cost(self, subject)
             || super::super::spree::has_cost(self, subject))
             && !self.in_flight.as_ref().is_some_and(|cursor| {
                 cursor.subject == subject
@@ -862,6 +911,9 @@ impl MagicEngine {
             }
             options.extend(super::super::web_slinging::offer_options(
                 self, subject, object, viewer,
+            ));
+            options.extend(super::super::offered_cost::offer_options(
+                self, subject, viewer,
             ));
             options.extend(super::super::surge::offer_options(
                 self, subject, object, viewer,
@@ -968,7 +1020,7 @@ impl MagicEngine {
             }
     }
 
-    fn selected_cast_is_instant(
+    pub(in crate::game) fn selected_cast_is_instant(
         &self,
         object: ObjectId,
         definition: vizier_content_magic::CardDefId,
@@ -1035,93 +1087,85 @@ impl MagicEngine {
         &self,
         player: PlayerId,
         definition: vizier_content_magic::CardDefId,
+        card: Option<ObjectId>,
+    ) -> bool {
+        self.casting_restrictions_allow_any_face(player, definition)
+            && self.legendary_spell_allowed(player, definition)
+            && self
+                .described_card_allowed(player, definition, card)
+                .unwrap_or(false)
+    }
+
+    /// A player casts a legendary instant or sorcery spell only while they
+    /// control a legendary creature or planeswalker (rule 205.4e). The type
+    /// line states the restriction. Only such a spell reads the battlefield,
+    /// and the work is linear in the permanents.
+    fn legendary_spell_allowed(
+        &self,
+        player: PlayerId,
+        definition: vizier_content_magic::CardDefId,
+    ) -> bool {
+        if !self.pack.has_supertype(definition, "Legendary")
+            || !(self.pack.is_card_type(definition, "Instant")
+                || self.pack.is_card_type(definition, "Sorcery"))
+        {
+            return true;
+        }
+        let registries = &self.pack.catalog().registries;
+        let Some(legendary) = registries.supertypes.id_for("Legendary") else {
+            return true;
+        };
+        let bearers = [
+            registries.card_types.id_for("Creature"),
+            registries.card_types.id_for("Planeswalker"),
+        ];
+        crate::game::query::active_permanents(&self.state, false).any(|object| {
+            self.current_characteristics_shared(object)
+                .is_ok_and(|current| {
+                    current.controller == Some(player)
+                        && current.type_line.supertypes.contains(&legendary)
+                        && bearers
+                            .iter()
+                            .flatten()
+                            .any(|kind| current.type_line.card_types.contains(kind))
+                })
+        })
+    }
+
+    /// Every restriction except the described spell prohibitions, which a
+    /// face-down spell answers for itself (rule 601.3e).
+    pub(in crate::game) fn casting_restrictions_allow_any_face(
+        &self,
+        player: PlayerId,
+        definition: vizier_content_magic::CardDefId,
     ) -> bool {
         if !super::super::spell_casting_prohibition::allowed(self.rules_query())
+            || !super::super::spell_casting_prohibition::within_spell_limit(self, player)
             || self.split_second_on_stack().unwrap_or(true)
         {
             return false;
         }
-        let before_attackers = !self.pack.has_casting_restriction(
-            definition,
-            CardCastingRestriction::OpponentTurnBeforeAttackers,
-        ) || self.opponent_turn_before_attackers(player);
-        let opponent_upkeep = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::OpponentUpkeep)
-            || self.active_player().is_some_and(|active| {
-                self.legal_defenders(player).contains(&active)
-                    && self.active_flow().turn.phase == PhaseKind::Beginning
-                    && self.active_flow().turn.step == Some(crate::state::StepKind::Upkeep)
-            });
-        let declare_blockers = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::DeclareBlockersStep)
-            || (self.active_flow().turn.phase == PhaseKind::Combat
-                && self.active_flow().turn.step == Some(crate::state::StepKind::DeclareBlockers));
-        let declare_attackers = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::DeclareAttackersStep)
-            || (self.active_player() == Some(player)
-                && self.active_flow().turn.phase == PhaseKind::Combat
-                && self.active_flow().turn.step == Some(crate::state::StepKind::DeclareAttackers));
-        let attacked_this_step = !self.pack.has_casting_restriction(
-            definition,
-            CardCastingRestriction::DeclareAttackersStepIfAttacked,
-        ) || crate::game::combat_casting_restriction::allows(self, player);
-        let combat_before_blockers = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::CombatBeforeBlockers)
-            || (self.active_flow().turn.phase == PhaseKind::Combat
-                && matches!(
-                    self.active_flow().turn.step,
-                    Some(
-                        crate::state::StepKind::BeginningOfCombat
-                            | crate::state::StepKind::DeclareAttackers
-                    )
-                ));
-        let combat_on_your_turn_before_blockers = !self.pack.has_casting_restriction(
-            definition,
-            CardCastingRestriction::CombatOnYourTurnBeforeBlockers,
-        ) || (self.active_player() == Some(player)
-            && self.active_flow().turn.phase == PhaseKind::Combat
-            && matches!(
-                self.active_flow().turn.step,
-                Some(
-                    crate::state::StepKind::BeginningOfCombat
-                        | crate::state::StepKind::DeclareAttackers
-                )
-            ));
-        let before_blockers = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::BeforeBlockers)
-            || matches!(
-                (self.active_flow().turn.phase, self.active_flow().turn.step),
-                (PhaseKind::Beginning, _)
-                    | (PhaseKind::PrecombatMain, None)
-                    | (
-                        PhaseKind::Combat,
-                        Some(
-                            crate::state::StepKind::BeginningOfCombat
-                                | crate::state::StepKind::DeclareAttackers
-                        )
-                    )
-            );
-        let before_combat_damage = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::BeforeCombatDamage)
-            || matches!(
-                (self.active_flow().turn.phase, self.active_flow().turn.step),
-                (PhaseKind::Beginning, _)
-                    | (PhaseKind::PrecombatMain, None)
-                    | (
-                        PhaseKind::Combat,
-                        Some(
-                            crate::state::StepKind::BeginningOfCombat
-                                | crate::state::StepKind::DeclareAttackers
-                                | crate::state::StepKind::DeclareBlockers
-                        )
-                    )
-            );
+        let turn_windows = [
+            (
+                CardCastingRestriction::DeclareBlockersStep,
+                &[TurnWindow::DeclareBlockersStep][..],
+            ),
+            (
+                CardCastingRestriction::CombatBeforeBlockers,
+                &[TurnWindow::Combat, TurnWindow::BeforeBlockersDeclared][..],
+            ),
+            (
+                CardCastingRestriction::BeforeCombatDamage,
+                &[TurnWindow::BeforeCombatDamage][..],
+            ),
+        ]
+        .into_iter()
+        .filter(|(restriction, _)| self.pack.has_casting_restriction(definition, *restriction))
+        .all(|(_, windows)| {
+            windows.iter().all(|window| {
+                super::super::turn_window::is_open(&self.rules_query(), *window, player)
+            })
+        });
         let no_named_permanent = !self.pack.has_casting_restriction(
             definition,
             CardCastingRestriction::NoPermanentNamedOnBattlefield,
@@ -1134,45 +1178,47 @@ impl MagicEngine {
                         .is_ok_and(|characteristics| characteristics.name != card.name)
                 })
         });
-        let controlled_snow_land = !self
-            .pack
-            .has_casting_restriction(definition, CardCastingRestriction::ControlledSnowLand)
-            || self
-                .rules_query()
-                .controlled_snow_land_count(player)
-                .is_ok_and(|count| count > 0);
         let controller_spell_casting = !self.pack.is_card_type(definition, "Creature")
             || self.controller_may_cast_creature_spell(player);
         let opponents_turn_casting = self.opponents_turn_cast_allowed(player).unwrap_or(false)
             && self
                 .bounded_opponent_spell_allowed(player, definition)
                 .unwrap_or(false);
-        before_attackers
-            && opponent_upkeep
-            && declare_blockers
-            && declare_attackers
-            && attacked_this_step
-            && combat_before_blockers
-            && combat_on_your_turn_before_blockers
-            && before_blockers
-            && before_combat_damage
+        turn_windows
             && no_named_permanent
-            && controlled_snow_land
             && controller_spell_casting
             && opponents_turn_casting
+            && self.cast_conditions_allow(player, definition)
+    }
+
+    /// Every "cast this spell only" condition of the card accepts the player
+    /// who would cast it (rules 601.3 and 601.3a). The work is the face's
+    /// abilities and each condition's verified bound.
+    fn cast_conditions_allow(
+        &self,
+        player: PlayerId,
+        definition: vizier_content_magic::CardDefId,
+    ) -> bool {
+        self.pack.default_face(definition).is_none_or(|face| {
+            face.abilities
+                .iter()
+                .filter_map(|ability| self.pack.catalog().ability(*ability))
+                .filter_map(|ability| self.pack.ability_cast_condition(ability))
+                .all(|condition| {
+                    matches!(
+                        super::super::condition_program::holds_for_player(
+                            self.rules_query(),
+                            condition,
+                            player,
+                        ),
+                        Ok(true)
+                    )
+                })
+        })
     }
 
     pub(in crate::game) fn before_attackers_window(&self) -> bool {
-        self.active_player().is_some_and(|active| {
-            self.player(active)
-                .is_some_and(|state| state.turn_usage.attacks_declared == 0_i64.into())
-                && (matches!(
-                    self.active_flow().turn.phase,
-                    PhaseKind::Beginning | PhaseKind::PrecombatMain
-                ) || (self.active_flow().turn.phase == PhaseKind::Combat
-                    && self.active_flow().turn.step
-                        == Some(crate::state::StepKind::BeginningOfCombat)))
-        })
+        super::super::turn_window::before_attackers(&self.rules_query())
     }
 
     pub(in crate::game) fn opponent_turn_before_attackers(&self, player: PlayerId) -> bool {
@@ -1189,9 +1235,19 @@ impl MagicEngine {
         // The available-ability owner checks tapping and summoning sickness
         // against each ability's cost. A sacrifice ability can use a tapped
         // permanent; source state alone must not hide that legal activation.
-        matches!(&state.role, ObjectRole::Permanent(value) if !value.phased_out)
-            && self.controller(object) == Some(viewer)
-            && !self.effective_mana_ability_definitions(object).is_empty()
+        let held = match &state.role {
+            ObjectRole::Permanent(value) => {
+                !value.phased_out && self.controller(object) == Some(viewer)
+            }
+            // A card's mana ability can function outside the battlefield; the
+            // available abilities name its zone.
+            ObjectRole::ZoneCard => self.owner(object) == Some(viewer),
+            ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => false,
+        };
+        held && !self.effective_mana_ability_definitions(object).is_empty()
     }
 }
 
@@ -1199,6 +1255,7 @@ impl MagicEngine {
 fn graveyard_play_allowed(engine: &MagicEngine, object: ObjectId, viewer: PlayerId) -> bool {
     crate::game::graveyard_land_play::allows(engine, viewer, object)
         || graveyard_cast_allowed(engine, object, viewer)
+        || crate::game::play_grant::names(engine, viewer, object)
         || [false, true].into_iter().any(|back| {
             crate::game::graveyard_spell_permission::can_start(
                 engine,

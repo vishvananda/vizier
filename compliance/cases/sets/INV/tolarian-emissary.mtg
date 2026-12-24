@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.tolarian-emissary";
+case = "The unkicked Emissary destroys nothing and the kicked one destroys only the targeted enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Tolarian Emissary"];
+covers = ["702.33a", "603.4", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8042ade2-f589-4c3e-a461-a4c284a67ee4" as $plain { owner = A; zone = hand; }
+  card oracle "8042ade2-f589-4c3e-a461-a4c284a67ee4" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain;
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $anthem;
+  A pass priority; B pass priority;
+}

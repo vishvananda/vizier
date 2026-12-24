@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.FUT.ravaging-riftwurm";
+case = "An unkicked Riftwurm enters with two time counters and is sacrificed in the second upkeep, a kicked one has five and keeps three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Ravaging Riftwurm"];
+covers = ["702.33a", "702.63a", "122.6", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { green: 4, colorless: 6 };
+  mana B = {};
+  card oracle "a71448ce-8d57-418e-b862-bd526726074d" as $plain { owner = A; zone = hand; }
+  card oracle "a71448ce-8d57-418e-b862-bd526726074d" as $kicked { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  A cast $plain;
+  A cast $kicked choosing { choice 0 = true; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $plain choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $plain choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

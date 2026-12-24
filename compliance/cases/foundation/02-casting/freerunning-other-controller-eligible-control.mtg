@@ -9,7 +9,7 @@ covers = ["702.173a", "601.2b", "601.2f", "120.3", "903.3"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = { colorless: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   priority { holder = A; started_with = A; passed = []; }
   card "Eagle Vision" as $subject { owner = A; zone = hand; }
   card "Deadeye Duelist" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

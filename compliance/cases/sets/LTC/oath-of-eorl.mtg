@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.LTC.oath-of-eorl";
+case = "Oath of Eorl makes two Soldiers, then two trampling hasty Knights that attack at once, then protects a Soldier and takes the crown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Oath of Eorl"];
+covers = ["714.2b", "714.3a", "714.3c", "702.10b", "702.19b", "122.1b", "724.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3f8f72d8-5c3a-4f31-8741-3c1a55d9b739" as $oath { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A cast $oath;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_3, $created_token_4] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $created_token_3];
+  A pass priority; B pass priority;
+  A assign combat_damage from $created_token_3 = [$blocker: 1, B: 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $oath choice 0 = $created_token_1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

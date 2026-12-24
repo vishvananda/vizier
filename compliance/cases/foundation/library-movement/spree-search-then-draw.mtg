@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.spree_search_then_draw";
+case = "A Spree search puts the chosen card on top before the other mode draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "spree", "search", "shuffle", "draw", "persistence:spree-search-then-draw"];
+covers = ["608.2c", "701.23a", "701.24a", "702.172a"];
+
+state {
+  mana A = { colorless: 2, black: 3 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $chosen;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other1;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other3;
+  }
+}
+
+actions {
+  A cast oracle "ad3e705f-da57-4eff-84d7-2072522de988" as $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [A]; };
+  checkpoint;
+  A choose for $spell choice 0 = [$chosen];
+}

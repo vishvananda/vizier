@@ -255,6 +255,36 @@ pub(super) fn inspected_then_revealed(
     Ok(events)
 }
 
+/// Grant the facts seen in a reveal to its actual successor incarnations.
+pub(in crate::game) fn disclosed_successors(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    targets: &std::collections::BTreeMap<(PlayerId, KnowledgeMask), Vec<vizier_core::ObjectId>>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut next_id = next_knowledge_id(query)?;
+    let mut result = Vec::new();
+    for ((viewer, facts), objects) in targets {
+        if query.player(*viewer).is_none()
+            || objects.iter().any(|object| query.object(*object).is_none())
+        {
+            return Err(EngineFault::InvalidResolutionEffect);
+        }
+        let spec = ObjectKnowledgeSpec {
+            facts: *facts,
+            duration: Duration::Permanent,
+        };
+        result.extend(grant_events_from(
+            query,
+            source,
+            &[*viewer],
+            objects,
+            &spec,
+            &mut next_id,
+        )?);
+    }
+    Ok(result)
+}
+
 fn grant_events_from(
     query: RulesQuery<'_>,
     source: &RulesSource,

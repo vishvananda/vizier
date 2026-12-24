@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PCY.rebel-informer";
+case = "Rebel Informer puts a nontoken Rebel on the bottom of the library of its owner, who then draws the other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Rebel Informer"];
+covers = ["602.2b", "401.7", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "85ef10fd-4a48-4a37-baad-f663fb5439e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $rebel { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $rebel;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.BRO.kill-zone-acrobat-alone";
+case = "Lone Kill-Zone Acrobat cannot sacrifice itself and later sacrifices an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Kill-Zone Acrobat"];
+covers = ["118.3", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c3982c5-6af3-4937-8d1f-e006f4e89342" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $a1; card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $a2; card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $a3; card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $a4; }
+}
+
+actions {
+  A attack [$m1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $thopter;
+  A attack [$m1] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $m1 choice 0 = [$thopter];
+  B block [];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.zone_groups.shuffle_empty_graveyard";
+case = "Clear the Mind on a player with no graveyard card leaves the caster's graveyard alone and still draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-groups", "persistence:zone-groups-shuffle-empty-graveyard"];
+covers = ["121.1", "608.2c", "701.24d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "141c33be-7a25-4981-b62c-efee8e8ec91d" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $buried { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $drawn { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [B]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

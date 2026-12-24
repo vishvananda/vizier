@@ -11,70 +11,12 @@ pub(super) fn finish_setup(
     setup: SemanticSetup,
     graph: &SemanticReferenceGraph,
 ) -> Result<MagicEngine, SimulationError> {
-    // A proved instruction continuation is already inside resolution. Running
-    // SBAs here would destroy an Aura between destruction and reattachment
-    // or retire a temporary copy before its resolving ability offers a cast.
-    // Pending restoration below independently verifies its exact producer.
-    let pending_resolution_play = graph.draw_cast_source.is_some();
-    // A group can be requested after an instruction has already changed the
-    // battlefield. The enclosing spell or ability is still resolving, so its
-    // state-based actions have not happened yet. The group restoration below
-    // must authenticate the producer and its continuation before use.
-    let pending_resolution_group = graph.pending_object_group.as_ref().is_some_and(|choice| {
-        matches!(
-            choice.subject,
-            crate::SemanticPendingSubject::ResolutionSpell(_)
-                | crate::SemanticPendingSubject::ResolutionAbility(_)
-                | crate::SemanticPendingSubject::RetainedResolutionAbility(_)
-        )
-    });
-    let retained_voting = graph.pending_voting.as_ref().is_some_and(|choice| {
-        matches!(
-            choice.subject,
-            crate::SemanticVotingSubject::RetainedSpell(_)
-                | crate::SemanticVotingSubject::RetainedAbility(_)
-        )
-    });
-    let retained_attachment = graph
-        .pending_object_group
-        .as_ref()
-        .zip(graph.stack.last())
-        .is_some_and(|(choice, entry)| {
-            choice.subject == crate::SemanticPendingSubject::ResolutionSpell(entry.object)
-                && setup.engine().stack_objects().last().is_some_and(|object| {
-                    crate::game::resolution_evaluation::optional_equipment::host(
-                        setup.engine(),
-                        *object,
-                    )
-                    .is_some()
-                })
-        });
-    if (graph.pending
-        && graph.resolving.is_some()
-        && (pending_resolution_play
-            || pending_resolution_group
-            || retained_voting
-            || retained_attachment
-            || graph.stack.last().is_some_and(|entry| {
-                entry
-                    .references
-                    .triggered
-                    .as_ref()
-                    .and_then(|trigger| setup.engine().pack.catalog().ability(trigger.definition))
-                    .is_some_and(|ability| {
-                        let catalog = setup.engine().pack.catalog();
-                        crate::game::cipher::is_trigger(catalog, ability)
-                        || ability
-                            .programs
-                            .resolution
-                            .and_then(|id| catalog.program(id))
-                            .is_some_and(|program| {
-                                vizier_content_magic::attached_destroy_damage_program::is_reattachment(
-                                    program,
-                                )
-                            })
-                    })
-            })))
+    // State-based actions ignore what happens during a resolution (rule
+    // 704.4). Here they would destroy an Aura between destruction and
+    // reattachment, or a creature that an earlier instruction weakened. The
+    // pending restoration below independently verifies the exact producer.
+    if (graph.pending && graph.resolving.is_some())
+        || return_waits(graph)
         || graph.pending_legend_rule.is_some()
         || graph.pending_death_replacement.is_some()
         || graph.pending_destruction_protection.is_some()
@@ -94,10 +36,36 @@ pub(super) fn finish_setup(
     }
 }
 
-pub(super) fn pending_resolution_ability(
-    graph: &SemanticReferenceGraph,
-    handle: AnalysisHandle,
-) -> bool {
+/// Whether a return from temporary exile waits for an answer. Its question
+/// comes before every state-based action, and a settled boundary would ask it
+/// again without the recorded answers.
+fn return_waits(graph: &SemanticReferenceGraph) -> bool {
+    let waits = |subject: crate::SemanticPendingSubject| {
+        matches!(subject, crate::SemanticPendingSubject::ReturnEntry(_))
+    };
+    graph
+        .pending_targets
+        .as_ref()
+        .is_some_and(|choice| waits(choice.subject))
+        || graph
+            .pending_variables
+            .as_ref()
+            .is_some_and(|choice| waits(choice.subject))
+        || graph
+            .pending_object_choice
+            .as_ref()
+            .is_some_and(|choice| waits(choice.subject))
+        || graph
+            .pending_object_group
+            .as_ref()
+            .is_some_and(|choice| waits(choice.subject))
+        // An entry value names the card itself, which waits in exile.
+        || graph.pending_entry_values.as_ref().is_some_and(|values| {
+            values.effect_entry && !graph.stack.iter().any(|entry| entry.object == values.spell)
+        })
+}
+
+fn pending_resolution_ability(graph: &SemanticReferenceGraph, handle: AnalysisHandle) -> bool {
     graph.pending_modes.as_ref().is_some_and(|modes| {
         modes.subject == crate::SemanticPendingSubject::ResolutionAbility(handle)
     }) || graph.pending_targets.as_ref().is_some_and(|targets| {

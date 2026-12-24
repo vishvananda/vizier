@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.peer-past-the-veil";
+case = "Peer Past the Veil counts the four card types in the graveyard of its controller after the discard, without itself or the cards of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Peer Past the Veil"];
+covers = ["701.9a", "608.2h", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8fb7ad08-9bb2-49f1-8ed0-8cc8abca4fe0" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $h1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $g3 { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A cast $card;
+}

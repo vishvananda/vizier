@@ -10,7 +10,9 @@ covers = ["115.1a", "508.1", "601.2b", "608.2c", "701.8a"];
 state {
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
-  mana A = { white: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
   card "Kill Shot" as $spell { owner = A; controller = A; zone = hand; }
   card "Amphin Cutthroat" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Amphin Cutthroat" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

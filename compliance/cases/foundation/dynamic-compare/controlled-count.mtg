@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.dynamic_compare.controlled_count";
+case = "Engulf the Shore counts only the Islands that its controller controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "dynamic-compare", "persistence:dynamic-compare-controlled-count"];
+covers = ["208.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3d4ed7c-c586-4581-96dc-977636d27583" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

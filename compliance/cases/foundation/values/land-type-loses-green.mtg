@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.values.land_type_loses_green";
+case = "A Forest that becomes the chosen Island no longer pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "persistence:values-land-type-loses-green"];
+covers = ["608.2d", "305.7", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4ad870b2-133c-4229-84a8-f91e4c62fcd0" as $shaman { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $shaman ability printed 1 hold choosing { target_group 1 = [$forest]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $shaman choice 0 = island;
+  A cast $elves;
+}

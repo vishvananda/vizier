@@ -9,6 +9,9 @@ covers = ["701.58", "708.2", "702.21"];
 
 
 state {
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card oracle "e8aa0d7d-e5f6-4d66-bdc1-315483e1b256" as $source { owner = A; controller = A; zone = battlefield; }
@@ -25,6 +28,7 @@ actions {
   B pass priority;
   A choose for $source choice 0 = $subject;
   A pass priority;
+  B activate $b_mountain_1 ability printed 1;
   B cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt targeting $subject;
   B payment auto;
   A pass priority;

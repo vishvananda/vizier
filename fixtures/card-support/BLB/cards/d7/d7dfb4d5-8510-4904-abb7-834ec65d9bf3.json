@@ -5,8 +5,15 @@
   "collector_numbers": [
     "200"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_count.creatures_with_keyword"
+  ],
+  "set_cases": [
+    "set.BLB.treeguard-duo",
+    "set.BLB.treeguard-duo-foreign",
+    "set.BLB.treeguard-duo-own"
+  ]
 }

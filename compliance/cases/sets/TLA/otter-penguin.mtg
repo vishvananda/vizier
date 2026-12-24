@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.otter-penguin";
+case = "Otter-Penguin gets plus one plus two only at the second card drawn, so its attack after the first draw deals two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Otter-Penguin"];
+covers = ["603.2", "121.1", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e2171c48-a816-41b2-aa55-e0ba2503fd6a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r2 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A cast $r1;
+  A attack [$card] at B;
+  A cast $r2;
+}

@@ -1,0 +1,12 @@
+legal;
+$thopter.damage = 1;
+$created_token_1.subtypes = ["Bat"];
+$created_token_1.colors = [black];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.subtypes = ["Bat"];
+battlefield.objects = [$card, $reclaim, $s1, $s2, $s3, $s4, $i1, $i2, $i3, $thopter, $created_token_1, $created_token_2];
+$g1.zone = A.hand;
+$g2.zone = exile;
+$think.zone = exile;
+$foe.zone = exile;

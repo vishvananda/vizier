@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.source_dealer_prevention";
+case = "Kry Shield prevents its protected creature's damage and grants toughness equal to mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Kry Shield", "activated-ability", "damage-prevention", "power-toughness", "duration"];
+covers = ["113.7a", "115.1a", "602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "2c4bd475-b8af-4916-b7a0-68abb8994138" as $shield {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "81bc4a5e-812f-4809-b6df-271c3c22f4fc" as $archer {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $archer ability printed 1 targeting $attacker hold;
+  A activate $shield ability printed 1 targeting $archer;
+}

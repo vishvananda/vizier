@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_draw_count.second_spell";
+case = "Eyekite counts separate draws from two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-draw-count", "persistence:static-draw-count-second-spell"];
+covers = ["121.1", "121.2", "611.3a", "613.1f", "613.4c"];
+
+state {
+  card oracle "fb3f2677-a31d-49ad-a9d1-7324733938d6" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  A cast $first;
+}

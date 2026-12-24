@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMP.ghost-town";
+case = "Ghost Town returns to the hand on the turn of the opponent, and another one makes colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Ghost Town"];
+covers = ["602.5b", "605.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "f2c861d3-b302-4e84-b647-099551007269" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f2c861d3-b302-4e84-b647-099551007269" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $second ability printed 1;
+  A activate $card ability printed 2;
+}

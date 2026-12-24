@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.AER.consulate-turret";
+case = "Turrets collect seven energy and two of them pay three each to damage a player and a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Consulate Turret"];
+covers = ["122.1", "602.2b", "120.3a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $g7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $g1 ability printed 1;
+  A activate $g2 ability printed 1;
+  A activate $g3 ability printed 1;
+  A activate $g4 ability printed 1;
+  A activate $g5 ability printed 1;
+  A activate $g6 ability printed 1;
+  A activate $g7 ability printed 1;
+  A activate $p ability printed 2 targeting B;
+  A activate $w ability printed 2 targeting $jace;
+}

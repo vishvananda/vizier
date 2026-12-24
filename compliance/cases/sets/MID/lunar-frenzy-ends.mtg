@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MID.lunar-frenzy-ends";
+case = "The raised power deals the combat damage and is gone on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Lunar Frenzy"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "d95fc2cb-5e49-4a22-a93e-d21cf64dcd84" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b_top; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$target]; variable x = 4; };
+  A attack [$target] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

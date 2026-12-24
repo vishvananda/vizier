@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$a_dead.zone = battlefield;
+$a_dead2.zone = battlefield;
+$a_dead.controller = A;
+$b_dead.zone = battlefield;
+$b_dead.controller = B;
+$a_live.zone = A.graveyard;
+$b_live.zone = B.graveyard;
+$b_live2.zone = B.graveyard;
+$a_art.zone = A.graveyard;
+$b_land.zone = B.graveyard;
+$a_seal.zone = battlefield;
+$b_exiled.zone = exile;
+stack.objects = [];

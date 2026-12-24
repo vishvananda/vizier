@@ -5,8 +5,14 @@
   "collector_numbers": [
     "303"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.ELD.kenrith-the-returned-king",
+    "set.ELD.kenrith-the-returned-king-their-creature"
+  ]
 }

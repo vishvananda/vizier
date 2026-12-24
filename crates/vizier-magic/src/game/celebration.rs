@@ -1,16 +1,14 @@
 //! Capture event-time entry control and card types before later changes erase them.
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{
-    GameInstanceId, HistoryObservation, HistoryObservationKind, MagicState, ObjectRole,
-    ZoneChangeBatch, ZoneKind,
+    HistoryObservation, HistoryObservationKind, MagicState, ObjectRole, ZoneChangeBatch, ZoneKind,
 };
-use std::collections::BTreeMap;
 use vizier_core::ObjectId;
 
 pub(super) fn entry_fact(
     query: RulesQuery<'_>,
     object: ObjectId,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut super::turn_history::GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(current) = query.object(object) else {
         return Ok(());
@@ -33,14 +31,14 @@ pub(super) fn entry_fact(
     let Some(controller) = characteristics.controller else {
         return Ok(());
     };
-    facts
-        .entry(current.game)
-        .or_default()
-        .push(HistoryObservation {
+    facts.push(
+        current.game,
+        HistoryObservation {
             flow: query.address().flow,
             turn: query.active_flow().turn.turn,
             kind: HistoryObservationKind::NonlandPermanentEntered { controller },
-        });
+        },
+    );
     Ok(())
 }
 
@@ -49,15 +47,16 @@ pub(super) fn zone_entries(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     changes: &ZoneChangeBatch,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut super::turn_history::GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(context) = state.active_or_enclosing_flow(changes.game) else {
         return Ok(());
     };
     let query = RulesQuery::for_flow(state, context.address(), pack, rules)
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let battlefield = query.location(ZoneKind::Battlefield, None);
     for transition in &changes.transitions {
-        if transition.from.location == query.location(ZoneKind::Battlefield, None) {
+        if transition.from.location == battlefield {
             continue;
         }
         for successor in &transition.successors {
@@ -72,7 +71,7 @@ pub(super) fn created_entry(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     object: &crate::state::ObjectState,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut super::turn_history::GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(context) = state.active_or_enclosing_flow(object.game) else {
         return Ok(());

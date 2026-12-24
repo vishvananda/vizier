@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.ring.mutate_illegal_target_does_not_mutate";
+case = "A mutating spell whose target left enters as a creature and nothing mutates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ring"];
+covers = ["702.140b", "702.140d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1cadb1e1-19b6-4ce5-8eb5-7851cec7dfa3" as $heron { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4" as $symbiote { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { blue: 4, red: 1 };
+}
+
+actions {
+  A cast $heron hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A cast $shock targeting $host;
+}

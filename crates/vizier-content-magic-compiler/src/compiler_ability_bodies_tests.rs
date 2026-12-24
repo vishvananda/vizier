@@ -29,6 +29,13 @@ fn oracle_obligations_refuse_changed_bodies_with_unchanged_claims() {
             }
             _ => unreachable!(),
         }
+        // A node-lowered spell keeps its behavior in the program alone, so
+        // the donor's frame can equal the original's.
+        if changed == original {
+            assert!(mutation < 2);
+            continue;
+        }
+        let ability = &changed.abilities[0];
         assert_eq!(ability.syntax_origin, original.abilities[0].syntax_origin);
         assert_eq!(ability.source, original.abilities[0].source);
         assert_eq!(ability.context_syntax, original.abilities[0].context_syntax);

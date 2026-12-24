@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.arcanis-the-omnipotent";
+case = "Arcanis draws exactly three cards for its controller and then returns to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Arcanis the Omnipotent"];
+covers = ["602.2b", "121.2", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "8a7183cc-161c-444d-a889-a17519c8061b" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2;
+}

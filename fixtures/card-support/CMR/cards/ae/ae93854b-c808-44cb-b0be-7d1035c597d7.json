@@ -5,8 +5,16 @@
   "collector_numbers": [
     "449"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_changeling",
+    "foundation.game_actions.additional_combat"
+  ],
+  "set_cases": [
+    "set.CMR.response",
+    "set.CMR.response-idle",
+    "set.CMR.response-idle-partner",
+    "set.CMR.response-surge"
+  ]
 }

@@ -3,14 +3,10 @@ use super::*;
 
 const BALM: &str = "45a40b4c-1d37-4d87-adf1-abf0ea4c86b4";
 const RELIC_BIND: &str = "35b9f327-d1f6-47d1-aefa-6f70f407b4bc";
-const PACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
 
 #[test]
 fn pending_activation_modes_build_an_independent_recipient_root() {
-    let pack = CardPack::from_artifact(PACK).expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let balm = pack.id_for_oracle(BALM).expect("Balm");
     let forest = pack.id_for_oracle(FOREST).expect("Forest");
     let mut engine = MagicEngine::new_puzzle(
@@ -69,7 +65,7 @@ fn pending_activation_modes_build_an_independent_recipient_root() {
 
 #[test]
 fn pending_resolution_ability_modes_build_an_independent_recipient_root() {
-    let pack = CardPack::from_artifact(PACK).expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let relic = pack.id_for_oracle(RELIC_BIND).expect("Relic Bind");
     let pearl = pack.id_for_oracle(MOX_PEARL).expect("Mox Pearl");
     let mut engine = MagicEngine::new_puzzle(

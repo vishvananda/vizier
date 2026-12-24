@@ -5,8 +5,17 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_draw_count.deathtouch",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.LCI.resplendent-angel",
+    "set.LCI.resplendent-angel-blocked",
+    "set.LCI.resplendent-angel-pump",
+    "set.LCI.resplendent-angel-turns",
+    "set.LCI.resplendent-angel-unblocked"
+  ]
 }

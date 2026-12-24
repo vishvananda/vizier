@@ -5,8 +5,15 @@
   "collector_numbers": [
     "204"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.effects.cda_pestilence_rats"
+  ],
+  "set_cases": [
+    "set.C16.spellheart-chimera",
+    "set.C16.spellheart-chimera-ground-block",
+    "set.C16.spellheart-chimera-ground-no-block"
+  ]
 }

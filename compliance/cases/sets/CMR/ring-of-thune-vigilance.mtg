@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.ring-of-thune-vigilance";
+case = "The equipped creature attacks and stays untapped, another attacker is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ring of Thune"];
+covers = ["702.20b", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "f72e8ccb-a6fb-4161-bfa1-69c94cc5d49a" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $r ability printed 3 targeting $x;
+  A attack [$x, $y] at B;
+}

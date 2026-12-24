@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOC.worthy-knight";
+case = "Only a Knight spell of the controller makes a white Human token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Worthy Knight"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "37733e29-3ade-4bfd-89c9-efd13b548a53" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $keep { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+  A cast $keep;
+  A pass priority;
+  B cast $theirs;
+}

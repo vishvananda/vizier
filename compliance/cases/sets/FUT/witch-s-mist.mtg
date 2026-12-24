@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FUT.witch-s-mist";
+case = "Witch's Mist destroys a creature that was dealt damage this turn and not the other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Witch's Mist"];
+covers = ["602.2b", "701.8a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4327225e-140f-45a4-a56f-dcf472f6c062" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $whole { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $hurt;
+  A activate $card ability printed 1 targeting $hurt;
+}

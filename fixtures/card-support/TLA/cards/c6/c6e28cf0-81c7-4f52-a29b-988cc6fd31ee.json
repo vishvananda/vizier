@@ -5,8 +5,22 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.TLA.appa-loyal-sky-bison",
+    "set.TLA.appa-loyal-sky-bison-attack",
+    "set.TLA.appa-loyal-sky-bison-bell",
+    "set.TLA.appa-loyal-sky-bison-blocked",
+    "set.TLA.appa-loyal-sky-bison-fly-own",
+    "set.TLA.appa-loyal-sky-bison-fly-theirs",
+    "set.TLA.appa-loyal-sky-bison-ground",
+    "set.TLA.appa-loyal-sky-bison-self",
+    "set.TLA.appa-loyal-sky-bison-theirs",
+    "set.TLA.appa-loyal-sky-bison-unblocked"
+  ]
 }

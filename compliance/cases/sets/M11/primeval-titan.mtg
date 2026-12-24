@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M11.primeval-titan";
+case = "Primeval Titan searches up to two lands when it enters and when it attacks, puts them in tapped, shuffles, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Primeval Titan"];
+covers = ["603.6a", "508.1m", "702.19b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6 };
+  mana B = {};
+  card oracle "ae83ef2c-960f-4c5b-97cc-52465c687c18" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae83ef2c-960f-4c5b-97cc-52465c687c18" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "dfac0258-e148-4d7d-8ded-fc2466d9caa6" as $glade; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = [$f1];
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$glade, $f2];
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 4];
+}

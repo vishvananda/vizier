@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.VOW.hungry-ridgewolf-werewolf";
+case = "With another Werewolf it gets one power and tramples while a lone one does not grow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Hungry Ridgewolf"];
+covers = ["613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a7cd356-c07b-47dd-b089-8ecdd0e15581" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "485e1d84-2867-4c66-a399-cdc2a22f6fc9" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5a7cd356-c07b-47dd-b089-8ecdd0e15581" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lord] at B hold;
+  B block [$blocker -> $lord];
+  A pass priority; B pass priority;
+  A assign combat_damage from $lord = [$blocker: 1, B: 2];
+}

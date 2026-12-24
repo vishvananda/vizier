@@ -14,7 +14,7 @@ pub(super) fn mana_symbols(
         ))?;
     if ability.kind != AbilityKind::Activated
         || ability.active_zones.zones != [AbilityZone::Hand]
-        || activation.source_disposition != crate::ActivationSourceDisposition::Discard
+        || !activation.source_disposition.discards_source()
         || activation.taps_source
         || !ability.additional_costs.is_empty()
         || !ability.targets.is_empty()

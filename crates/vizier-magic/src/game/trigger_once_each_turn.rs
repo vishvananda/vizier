@@ -1,31 +1,123 @@
-//! Magic's per-turn trigger limits belong to each source and active grant, not its definition alone.
+//! Magic's trigger limits belong to each source and active grant, not its
+//! definition alone. One mark on the source is one use: it lasts until the end
+//! of the turn, or for a limit of the object's whole life as long as the
+//! object.
 use super::EngineFault;
+use crate::game::triggers::ObservedTrigger;
 use crate::game::{query::RulesQuery, query_environment::RulesEnvironment};
 use crate::state::{
-    DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, MagicEventKind,
-    MagicState, ObjectReference, RulesSource, Timestamp, TurnIdRef, TypedValue,
+    DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, LastKnownId,
+    MagicEventKind, MagicState, ObjectReference, RulesSource, Timestamp, TurnIdRef, TypedValue,
 };
+use std::collections::BTreeMap;
+pub(super) use vizier_content_magic::observes_departure;
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, AbilityTrait, TriggerObservationCondition,
+    AbilityDefId, AbilityDefinition, TriggerObservationCondition, TriggerUseLimit,
 };
 use vizier_core::ObjectId;
 
 pub(in crate::game) const MARKER: DesignationKindId = DesignationKindId(603_002);
 
+/// One use each turn: the limit of an action that an ability takes once.
+const ONCE_EACH_TURN: TriggerUseLimit = TriggerUseLimit {
+    uses: 1,
+    each_turn: true,
+};
+
+fn limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
+    vizier_content_magic::trigger_use_limit(ability).or_else(|| {
+        ability
+            .trigger
+            .as_ref()
+            .is_some_and(|trigger| {
+                trigger.observation_condition == Some(TriggerObservationCondition::OnlyOnceEachTurn)
+            })
+            .then_some(ONCE_EACH_TURN)
+    })
+}
+
 pub(super) fn uses_limit(ability: &AbilityDefinition) -> bool {
-    ability.traits.contains(&AbilityTrait::TriggerOnceEachTurn)
-        || ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger.observation_condition == Some(TriggerObservationCondition::OnlyOnceEachTurn)
+    limit(ability).is_some()
+}
+
+/// Whether a source that left the battlefield had already used its limit.
+/// Its last known information holds the uses (rule 603.10a).
+pub(super) fn spent_before_departure(
+    query: RulesQuery<'_>,
+    source: LastKnownId,
+    ability: &AbilityDefinition,
+) -> bool {
+    limit(ability).is_some_and(|limit| {
+        query.last_known(source).is_some_and(|known| {
+            known
+                .object
+                .designations
+                .iter()
+                .filter(|record| {
+                    record.kind == MARKER
+                        && record.value == TypedValue::AbilityDefinition(ability.id)
+                        && query.duration_active(&record.duration)
+                })
+                .count()
+                >= limit.uses as usize
+        })
+    })
+}
+
+/// Whether the source already took the action that `ability` limits to once
+/// each turn (rule 603.2h). Such an ability has no trigger limit, so only its
+/// own action writes this mark. A source that left keeps its marks in its last
+/// known information.
+pub(super) fn action_taken(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    ability: AbilityDefId,
+) -> bool {
+    query.reference_object(source).is_some_and(|object| {
+        object.designations.iter().any(|record| {
+            record.kind == MARKER
+                && record.value == TypedValue::AbilityDefinition(ability)
+                && query.duration_active(&record.duration)
+        })
+    })
+}
+
+/// Whether the ability's program records that it took its once-each-turn
+/// action, so its mark is not a trigger limit.
+pub(super) fn marks_action(pack: &crate::CardPack, ability: AbilityDefId) -> bool {
+    pack.catalog()
+        .ability(ability)
+        .and_then(|definition| definition.programs.resolution)
+        .and_then(|program| pack.verified_program(program))
+        .is_some_and(|(program, _)| {
+            program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(
+                    vizier_rules::ActionKind::TakeAbilityAction,
+                ))
         })
 }
 
-pub(crate) fn observes_death(ability: &AbilityDefinition) -> bool {
-    ability.traits.contains(&AbilityTrait::TriggerOnceEachTurn)
-        && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger
-                .event
-                .observes_battlefield_death(trigger.from_zone, trigger.to_zone)
-        })
+/// Record that the source took the action, for each instance of the ability
+/// that it has. A source that left is a new object later and keeps no mark.
+pub(super) fn take_action(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    ability: AbilityDefId,
+    events: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let &ObjectReference::Live(source) = source else {
+        return Ok(());
+    };
+    if query.object(source).is_none() {
+        return Ok(());
+    }
+    let mut origins = ability_origins(query, source, ability)?;
+    if origins.is_empty() {
+        origins.push((source, None));
+    }
+    spend(query, source, ability, origins, events)?;
+    Ok(())
 }
 
 pub(super) type AbilityOrigin = (ObjectId, Option<Timestamp>);
@@ -36,12 +128,15 @@ pub(super) fn unused_origins(
     ability: AbilityDefId,
 ) -> Result<Vec<AbilityOrigin>, EngineFault> {
     let object = query.object(source).ok_or(EngineFault::AbilityDefinition)?;
+    let uses = limit_of(query, ability).uses as usize;
     let mut origins = ability_origins(query, source, ability)?;
     origins.retain(|&(origin, epoch)| {
-        !object
+        object
             .designations
             .iter()
-            .any(|record| matches_instance(query, record, ability, origin, epoch))
+            .filter(|record| matches_instance(query, record, ability, origin, epoch))
+            .count()
+            < uses
     });
     origins.sort_unstable();
     origins.dedup();
@@ -56,6 +151,22 @@ pub(super) fn ability_origins(
     query
         .ability_origins(source, ability)
         .map_err(|_| EngineFault::Characteristics)
+}
+
+/// An event condition is part of the event, so an event that it does not
+/// hold for spends no use (rules 603.2 and 603.2h). A limited ability whose
+/// observer records the use as it collects has a condition that reads no
+/// value of the event, so this answers before the observer makes one.
+pub(super) fn event_holds(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    controller: vizier_core::PlayerId,
+    ability: &AbilityDefinition,
+) -> Result<bool, EngineFault> {
+    if !uses_limit(ability) {
+        return Ok(true);
+    }
+    super::trigger_condition::event::holds_at(query, (source, controller), ability, &[])
 }
 
 pub(super) fn admit(
@@ -76,6 +187,84 @@ pub(super) fn admit(
     )
 }
 
+/// Whether the queue, not the observer, admits the triggers of this ability.
+fn queued_limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
+    vizier_content_magic::trigger_use_limit(ability).filter(|_| {
+        ability
+            .trigger
+            .as_ref()
+            .is_some_and(|trigger| trigger.event.admits_limit_when_queued())
+    })
+}
+
+/// Admits the queuing triggers of the events whose observers record no use. A
+/// trigger whose condition is false spends nothing (rule 603.4). Returns the
+/// marks to write before the triggers queue. The work is linear in the
+/// triggers.
+pub(in crate::game) fn admit_queued(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    triggers: &mut Vec<ObservedTrigger>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut marks = Vec::new();
+    if !triggers
+        .iter()
+        .any(|observed| queued_limit(&observed.ability).is_some())
+    {
+        return Ok(marks);
+    }
+    let mut live = BTreeMap::new();
+    let mut departed = BTreeMap::new();
+    for observed in std::mem::take(triggers) {
+        let Some(limit) = queued_limit(&observed.ability) else {
+            triggers.push(observed);
+            continue;
+        };
+        let query = queries
+            .for_flow(state, observed.address)
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        if !super::trigger_condition::boundary_holds_with_captures(
+            query,
+            &observed.source,
+            observed.controller,
+            &observed.ability,
+            &observed.captured,
+        )? || !super::trigger_condition::event::holds_in(query, &observed)?
+        {
+            continue;
+        }
+        // A source can leave before its trigger queues.
+        let (present, last_known) = match observed.source {
+            ObjectReference::Live(source) if query.object(source).is_some() => (Some(source), None),
+            ObjectReference::Live(source) => (None, query.latest_last_known(source)),
+            ObjectReference::LastKnown(source) => (None, Some(source)),
+        };
+        // One use for each grant of the ability, whatever the event made.
+        let left = if let Some(source) = present {
+            let left = live.entry((source, observed.ability.id)).or_insert(0);
+            // Spend the next use of each grant only when a trigger needs it.
+            if *left == 0 {
+                *left = admit(query, source, &observed.ability, &mut marks)?;
+            }
+            left
+        } else {
+            if last_known
+                .is_some_and(|known| spent_before_departure(query, known, &observed.ability))
+            {
+                continue;
+            }
+            departed
+                .entry((last_known, observed.ability.id))
+                .or_insert(limit.uses as usize)
+        };
+        if *left > 0 {
+            *left -= 1;
+            triggers.push(observed);
+        }
+    }
+    Ok(marks)
+}
+
 pub(super) fn spend(
     query: RulesQuery<'_>,
     source: ObjectId,
@@ -84,6 +273,7 @@ pub(super) fn spend(
     events: &mut Vec<MagicEventKind>,
 ) -> Result<usize, EngineFault> {
     let object = query.object(source).ok_or(EngineFault::AbilityDefinition)?;
+    let limit = limit_of(query, ability);
     let before = events
         .iter()
         .rev()
@@ -102,7 +292,9 @@ pub(super) fn spend(
         let current = updated.as_ref().map_or(before, |(after, _)| after);
         if current
             .iter()
-            .any(|record| matches_instance(query, record, ability, origin, epoch))
+            .filter(|record| matches_instance(query, record, ability, origin, epoch))
+            .count()
+            >= limit.uses as usize
         {
             continue;
         }
@@ -116,6 +308,15 @@ pub(super) fn spend(
             (before.clone(), next)
         });
         *next = next.checked_add(1).ok_or(EngineFault::EffectIdentity)?;
+        let duration = if limit.each_turn {
+            Duration::UntilEndOfTurn(TurnIdRef {
+                game: query.address().game,
+                flow: query.address().flow,
+                turn: query.active_flow().turn.turn,
+            })
+        } else {
+            Duration::Permanent
+        };
         after.push(DesignationState {
             id: DesignationOccurrenceId(*next),
             kind: MARKER,
@@ -123,11 +324,7 @@ pub(super) fn spend(
             value: TypedValue::AbilityDefinition(ability),
             source: RulesSource::Object(ObjectReference::Live(origin)),
             created_at: query.next_timestamp(),
-            duration: Duration::UntilEndOfTurn(TurnIdRef {
-                game: query.address().game,
-                flow: query.address().flow,
-                turn: query.active_flow().turn.turn,
-            }),
+            duration,
         });
         count += 1;
     }
@@ -139,6 +336,17 @@ pub(super) fn spend(
         });
     }
     Ok(count)
+}
+
+/// The limit of a marked ability. An ability with no trigger limit marks its
+/// once-each-turn action.
+fn limit_of(query: RulesQuery<'_>, ability: AbilityDefId) -> TriggerUseLimit {
+    query
+        .pack
+        .catalog()
+        .ability(ability)
+        .and_then(limit)
+        .unwrap_or(ONCE_EACH_TURN)
 }
 
 fn matches_instance(
@@ -162,7 +370,18 @@ pub(in crate::game) fn expired(
     queries: RulesEnvironment<'_>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut events = Vec::new();
-    for (source, object) in state.objects().iter() {
+    let marked = state.objects_with_designations();
+    #[cfg(test)]
+    debug_assert_eq!(
+        marked,
+        state
+            .objects()
+            .iter()
+            .filter_map(|(id, object)| (!object.designations.is_empty()).then_some(id))
+            .collect::<Vec<_>>()
+    );
+    for source in marked {
+        let object = state.objects().get(source).expect("indexed live object");
         if !object
             .designations
             .iter()

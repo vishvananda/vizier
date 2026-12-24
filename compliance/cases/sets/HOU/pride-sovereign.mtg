@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOU.pride-sovereign";
+case = "Pride Sovereign exerts for two lifelink Cat tokens and counts only the other Cats of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Pride Sovereign"];
+covers = ["602.2b", "701.43a", "613.4c", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a131c32d-2b4f-4ee4-aab2-ab05ab010978" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $adraw; }
+}
+
+actions {
+  B attack [$turtle] at A hold;
+  B pass priority;
+  A activate $card ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $turtle];
+}

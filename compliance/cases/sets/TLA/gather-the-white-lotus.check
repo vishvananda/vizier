@@ -1,0 +1,16 @@
+legal;
+$card.zone = A.graveyard;
+$third.zone = A.hand;
+$top.zone = A.library;
+$second.zone = A.library;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Ally"];
+$created_token_1.controller = A;
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_2.colors = [white];
+$created_token_2.subtypes = ["Ally"];
+$created_token_2.controller = A;
+battlefield.objects = [$p1, $p2, $i1, $q1, $created_token_1, $created_token_2];

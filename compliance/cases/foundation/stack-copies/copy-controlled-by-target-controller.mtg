@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.stack_copies.copy_controlled_by_target_controller";
+case = "Meletis Charlatan makes the controller of the target spell control the copy and choose its new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-copy-controlled-by-target-controller"];
+covers = ["602.2", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "11dfe74c-bc8e-4d58-b526-41ea5b409135" as $charlatan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $charlatan ability printed 1 targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  B choose for $charlatan choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

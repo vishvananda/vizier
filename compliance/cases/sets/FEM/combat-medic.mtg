@@ -9,6 +9,14 @@ covers = ["115.1c", "120.3", "602.2b", "608.2c", "615.1a", "615.7", "514.2"];
 
 
 state {
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
   turn { number = 1; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   mana A = { colorless: 25, white: 3, red: 6 };
@@ -31,6 +39,8 @@ actions {
   B pass priority;
   B pass priority;
   A activate $probe ability printed 2 targeting B;
+  A payment activate $a_mountain_1; A payment activate $a_wastes_1; A payment activate $a_wastes_2; A payment activate $a_wastes_3; A payment activate $a_wastes_4; A payment commit;
   B pass priority;
   A activate $probe ability printed 2 targeting $patient;
+  A payment activate $a_mountain_2; A payment activate $a_wastes_5; A payment activate $a_wastes_6; A payment activate $first_forest; A payment activate $second_forest; A payment commit;
 }

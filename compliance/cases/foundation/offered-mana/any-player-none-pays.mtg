@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.offered_mana.any_player_none_pays";
+case = "No player pays and Nakaya Shade gets its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-any-player-none-pays"];
+covers = ["101.4", "118.12", "118.12a"];
+
+state {
+  mana A = { colorless: 2 };
+  mana B = { black: 1, colorless: 2 };
+  card oracle "ce969713-fdaa-4c31-b164-76a9b0b9ff81" as $shade { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B activate $shade ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A payment cancel;
+  B payment cancel;
+}

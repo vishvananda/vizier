@@ -1,46 +1,7 @@
 //! Compose distributed counter payment, targeted mana, and the existing convert verb.
 use crate::{
-    AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec, ResolutionNumberExpression,
-    ResourceRecipient,
+    EffectPrimitive, EffectRecipient, EffectSpec, ResolutionNumberExpression, ResourceRecipient,
 };
-
-pub(crate) fn produce_then_convert(
-    mut activation: crate::ActivationSpec,
-    additional: Vec<crate::AdditionalCostSpec>,
-    target: crate::TargetSpecPredicate,
-    color: crate::ManaColor,
-    restriction: crate::ManaSpendRestrictionSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.mana_spend_restrictions = vec![restriction];
-    let mut ast = crate::ability_spec::activated_effects(
-        activation,
-        vec![crate::ability_spec::one(target)],
-        vec![
-            EffectSpec::Primitive(EffectPrimitive::ProduceResources {
-                choices: vec![vec![color]],
-                recipient: ResourceRecipient::TargetPlayer,
-                stored_kind: None,
-                dynamic_count: Some(ResolutionNumberExpression::ActivationVariable { variable: 0 }),
-                validation: false,
-            }),
-            EffectSpec::Transform {
-                recipient: EffectRecipient::Source,
-            },
-        ],
-        None,
-    );
-    if let AbilityAst::ActivatedEffects {
-        additional_costs, ..
-    } = &mut ast
-    {
-        *additional_costs = additional;
-    }
-    (
-        ast,
-        "activated.remove_counters_mana_convert",
-        "mana.target_counter_cost_convert",
-    )
-}
 
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     if spec.kind != crate::AbilityKind::Activated

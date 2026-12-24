@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ELD.yorvo-lord-of-garenbrig-alone";
+case = "Yorvo's own entry gives it no counter beyond the four it enters with";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Yorvo, Lord of Garenbrig"];
+covers = ["614.1c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "00a15abc-bdac-4977-90a0-f08d41941d01" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

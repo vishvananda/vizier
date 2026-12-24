@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.maximus-knight-apparent-search";
+case = "When Maximus enters its controller searches for the Equipment with mana value two and not for other cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Maximus, Knight Apparent"];
+covers = ["603.6a", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "23f0d43c-f84d-48cf-8ee7-bfda6e0f7e29" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword; card oracle "00573e77-8ff6-4acb-8683-8827d965288f" as $sledge; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

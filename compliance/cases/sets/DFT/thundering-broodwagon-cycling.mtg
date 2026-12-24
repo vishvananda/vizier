@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DFT.thundering-broodwagon-cycling";
+case = "Cycling discards the card from the hand for two mana and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Thundering Broodwagon"];
+covers = ["702.29a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "817464d8-1e2d-4e12-96f8-5c7ec9b3e681" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $below; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

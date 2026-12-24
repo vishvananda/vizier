@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.UNF.non-human-cannonball";
+case = "Non-Human Cannonball rolls 4 and deals 4 damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Non-Human Cannonball"];
+seed = 92;
+covers = ["603.6c", "706.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d4f3d013-d9e3-47bc-a615-b25f2c932b7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $card;
+}

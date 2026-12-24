@@ -1,623 +1,1463 @@
 {
-  "-3": {
+  "-8": {
     "name": "Vampire Token",
     "cost": "",
     "type": "Token Creature — Vampire",
     "rules_text": ""
   },
-  "-2": {
-    "name": "Treasure",
+  "-7": {
+    "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-1": {
+  "-6": {
+    "name": "Plant Token",
+    "cost": "",
+    "type": "Token Creature — Plant",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Pirate Token",
+    "cost": "",
+    "type": "Token Creature — Pirate",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Merfolk Token",
+    "cost": "",
+    "type": "Token Creature — Merfolk",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Illusion Token",
+    "cost": "",
+    "type": "Token Creature — Illusion",
+    "rules_text": ""
+  },
+  "-2": {
     "name": "Dinosaur Token",
     "cost": "",
     "type": "Token Creature — Dinosaur",
     "rules_text": ""
   },
+  "-1": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Legendary Artifact",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Ruthless Knave",
+    "cost": "2B",
+    "type": "Creature — Orc Pirate",
+    "rules_text": "{2}{B}, Sacrifice a creature: Create two Treasure tokens.\nSacrifice three Treasures: Draw a card."
+  },
+  "1": {
+    "name": "Glacial Fortress",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}."
+  },
+  "2": {
+    "name": "Desperate Castaways",
+    "cost": "1B",
+    "type": "Creature — Human Pirate",
+    "rules_text": "This creature can't attack unless you control an artifact."
+  },
+  "3": {
+    "name": "Huatli, Dinosaur Knight",
+    "cost": "4RW",
+    "type": "Legendary Planeswalker — Huatli",
+    "rules_text": "+2: Put two +1/+1 counters on up to one target Dinosaur you control.\n−3: Target Dinosaur you control deals damage equal to its power to target creature you don't control.\n−7: Dinosaurs you control get +4/+4 until end of turn."
+  },
+  "4": {
+    "name": "Bishop of Rebirth",
+    "cost": "3WW",
+    "type": "Creature — Vampire Cleric",
+    "rules_text": "Vigilance\nWhenever this creature attacks, you may return target creature card with mana value 3 or less from your graveyard to the battlefield."
+  },
+  "5": {
+    "name": "Chart a Course",
+    "cost": "1U",
+    "type": "Sorcery",
+    "rules_text": "Draw two cards. Then discard a card unless you attacked this turn."
+  },
+  "6": {
     "name": "Regisaur Alpha",
     "cost": "3RG",
     "type": "Creature — Dinosaur",
     "rules_text": "Other Dinosaurs you control have haste.\nWhen this creature enters, create a 3/3 green Dinosaur creature token with trample."
   },
-  "1": {
+  "7": {
     "name": "Demolish",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact or land."
   },
-  "2": {
+  "8": {
     "name": "Colossal Dreadmaw",
     "cost": "4GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Trample"
   },
-  "3": {
+  "9": {
+    "name": "Perilous Voyage",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Return target nonland permanent you don't control to its owner's hand. If its mana value was 2 or less, scry 2."
+  },
+  "10": {
+    "name": "Rile",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Rile deals 1 damage to target creature you control. That creature gains trample until end of turn.\nDraw a card."
+  },
+  "11": {
+    "name": "Captivating Crew",
+    "cost": "3R",
+    "type": "Creature — Human Pirate",
+    "rules_text": "{3}{R}: Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn. Activate only as a sorcery."
+  },
+  "12": {
+    "name": "Fire Shrine Keeper",
+    "cost": "R",
+    "type": "Creature — Elemental",
+    "rules_text": "Menace\n{7}{R}, {T}, Sacrifice this creature: It deals 3 damage to each of up to two target creatures."
+  },
+  "13": {
+    "name": "Shapers' Sanctuary",
+    "cost": "G",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control becomes the target of a spell or ability an opponent controls, you may draw a card."
+  },
+  "14": {
     "name": "Headwater Sentries",
     "cost": "3U",
     "type": "Creature — Merfolk Warrior",
     "rules_text": ""
   },
-  "4": {
+  "15": {
+    "name": "Ixalli's Keeper",
+    "cost": "1G",
+    "type": "Creature — Human Shaman",
+    "rules_text": "{7}{G}, {T}, Sacrifice this creature: Target creature gets +5/+5 and gains trample until end of turn."
+  },
+  "16": {
+    "name": "Mavren Fein, Dusk Apostle",
+    "cost": "2W",
+    "type": "Legendary Creature — Vampire Cleric",
+    "rules_text": "Whenever one or more nontoken Vampires you control attack, create a 1/1 white Vampire creature token with lifelink."
+  },
+  "17": {
+    "name": "Wanted Scoundrels",
+    "cost": "1B",
+    "type": "Creature — Human Pirate",
+    "rules_text": "When this creature dies, target opponent creates two Treasure tokens."
+  },
+  "18": {
     "name": "Blight Keeper",
     "cost": "B",
     "type": "Creature — Bat Imp",
     "rules_text": "Flying\n{7}{B}, {T}, Sacrifice this creature: Target opponent loses 4 life and you gain 4 life."
   },
-  "5": {
+  "19": {
     "name": "Bright Reprisal",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "Destroy target attacking creature.\nDraw a card."
   },
-  "6": {
+  "20": {
     "name": "Rummaging Goblin",
     "cost": "2R",
     "type": "Creature — Goblin Rogue",
     "rules_text": "{T}, Discard a card: Draw a card."
   },
-  "7": {
+  "21": {
     "name": "Raptor Companion",
     "cost": "1W",
     "type": "Creature — Dinosaur",
     "rules_text": ""
   },
-  "8": {
+  "22": {
     "name": "Charging Monstrosaur",
     "cost": "4R",
     "type": "Creature — Dinosaur",
     "rules_text": "Trample, Haste"
   },
-  "9": {
+  "23": {
+    "name": "Captain Lannery Storm",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Pirate",
+    "rules_text": "Haste\nWhenever Captain Lannery Storm attacks, create a Treasure token.\nWhenever you sacrifice a Treasure, Captain Lannery Storm gets +1/+0 until end of turn."
+  },
+  "24": {
+    "name": "Favorable Winds",
+    "cost": "1U",
+    "type": "Enchantment",
+    "rules_text": "Creatures you control with flying get +1/+1."
+  },
+  "25": {
+    "name": "Tilonalli's Skinshifter",
+    "cost": "2R",
+    "type": "Creature — Human Shaman",
+    "rules_text": "Haste\nWhenever this creature attacks, it becomes a copy of another target nonlegendary attacking creature until end of turn."
+  },
+  "26": {
     "name": "Makeshift Munitions",
     "cost": "1R",
     "type": "Enchantment",
     "rules_text": "{1}, Sacrifice an artifact or creature: This enchantment deals 1 damage to any target."
   },
-  "10": {
+  "27": {
     "name": "Merfolk Branchwalker",
     "cost": "1G",
     "type": "Creature — Merfolk Scout",
     "rules_text": "When this creature enters, it explores."
   },
-  "11": {
+  "28": {
+    "name": "Vicious Conquistador",
+    "cost": "B",
+    "type": "Creature — Vampire Soldier",
+    "rules_text": "Whenever this creature attacks, each opponent loses 1 life."
+  },
+  "29": {
+    "name": "Commune with Dinosaurs",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top five cards of your library. You may reveal a Dinosaur or land card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "30": {
+    "name": "Ranging Raptors",
+    "cost": "2G",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Enrage — Whenever this creature is dealt damage, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "31": {
     "name": "Deeproot Warrior",
     "cost": "1G",
     "type": "Creature — Merfolk Warrior",
     "rules_text": "Whenever this creature becomes blocked, it gets +1/+1 until end of turn."
   },
-  "12": {
+  "32": {
+    "name": "Emergent Growth",
+    "cost": "3G",
+    "type": "Sorcery",
+    "rules_text": "Target creature gets +5/+5 until end of turn and must be blocked this turn if able."
+  },
+  "33": {
+    "name": "Angrath's Marauders",
+    "cost": "5RR",
+    "type": "Creature — Human Pirate",
+    "rules_text": "If a source you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead."
+  },
+  "34": {
+    "name": "Savage Stomp",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {2} less to cast if it targets a Dinosaur you control.\nPut a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control."
+  },
+  "35": {
     "name": "Jungle Delver",
     "cost": "G",
     "type": "Creature — Merfolk Warrior",
     "rules_text": "{3}{G}: Put a +1/+1 counter on this creature."
   },
-  "13": {
+  "36": {
     "name": "Dive Down",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Target creature you control gets +0/+3 and gains hexproof until end of turn."
   },
-  "14": {
+  "37": {
     "name": "Call to the Feast",
     "cost": "2WB",
     "type": "Sorcery",
     "rules_text": "Create three 1/1 white Vampire creature tokens with lifelink."
   },
-  "15": {
+  "38": {
     "name": "Sleek Schooner",
     "cost": "3",
     "type": "Artifact — Vehicle",
-    "rules_text": "Crew 1 (Tap any number of other untapped creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)"
+    "rules_text": "Crew 1"
   },
-  "16": {
+  "39": {
+    "name": "Goring Ceratops",
+    "cost": "5WW",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Double strike\nWhenever this creature attacks, other creatures you control gain double strike until end of turn."
+  },
+  "40": {
+    "name": "Storm Fleet Arsonist",
+    "cost": "4R",
+    "type": "Creature — Orc Pirate",
+    "rules_text": "Raid — When this creature enters, if you attacked this turn, target opponent sacrifices a permanent of their choice."
+  },
+  "41": {
+    "name": "Herald of Secret Streams",
+    "cost": "3U",
+    "type": "Creature — Merfolk Warrior",
+    "rules_text": "Creatures you control with +1/+1 counters on them can't be blocked."
+  },
+  "42": {
+    "name": "Vraska's Contempt",
+    "cost": "2BB",
+    "type": "Instant",
+    "rules_text": "Exile target creature or planeswalker. You gain 2 life."
+  },
+  "43": {
     "name": "Spike-Tailed Ceratops",
     "cost": "4G",
     "type": "Creature — Dinosaur",
     "rules_text": "This creature can block an additional creature each combat."
   },
-  "17": {
+  "44": {
+    "name": "Vraska, Relic Seeker",
+    "cost": "4BG",
+    "type": "Legendary Planeswalker — Vraska",
+    "rules_text": "+2: Create a 2/2 black Pirate creature token with menace.\n−3: Destroy target artifact, creature, or enchantment. Create a Treasure token.\n−10: Target player's life total becomes 1."
+  },
+  "45": {
+    "name": "Spreading Rot",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. Its controller loses 2 life."
+  },
+  "46": {
+    "name": "Wakening Sun's Avatar",
+    "cost": "5WWW",
+    "type": "Creature — Dinosaur Avatar",
+    "rules_text": "When this creature enters, if you cast it from your hand, destroy all non-Dinosaur creatures."
+  },
+  "47": {
+    "name": "Dinosaur Stampede",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Attacking creatures get +2/+0 until end of turn. Dinosaurs you control gain trample until end of turn."
+  },
+  "48": {
+    "name": "Rampaging Ferocidon",
+    "cost": "2R",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Menace\nPlayers can't gain life.\nWhenever another creature enters, this creature deals 1 damage to that creature's controller."
+  },
+  "49": {
+    "name": "Sunpetal Grove",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Forest or a Plains.\n{T}: Add {G} or {W}."
+  },
+  "50": {
+    "name": "Deadeye Quartermaster",
+    "cost": "3U",
+    "type": "Creature — Human Pirate",
+    "rules_text": "When this creature enters, you may search your library for an Equipment or Vehicle card, reveal it, put it into your hand, then shuffle."
+  },
+  "51": {
+    "name": "Rallying Roar",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Creatures you control get +1/+1 until end of turn. Untap them."
+  },
+  "52": {
+    "name": "Otepec Huntmaster",
+    "cost": "1R",
+    "type": "Creature — Human Shaman",
+    "rules_text": "Dinosaur spells you cast cost {1} less to cast.\n{T}: Target Dinosaur gains haste until end of turn."
+  },
+  "53": {
+    "name": "Skymarch Bloodletter",
+    "cost": "2B",
+    "type": "Creature — Vampire Soldier",
+    "rules_text": "Flying\nWhen this creature enters, target opponent loses 1 life and you gain 1 life."
+  },
+  "54": {
     "name": "Storm Fleet Spy",
     "cost": "2U",
     "type": "Creature — Human Pirate",
     "rules_text": "Raid — When this creature enters, if you attacked this turn, draw a card."
   },
-  "18": {
+  "55": {
+    "name": "Marauding Looter",
+    "cost": "2UR",
+    "type": "Creature — Human Pirate",
+    "rules_text": "Raid — At the beginning of your end step, if you attacked this turn, you may draw a card. If you do, discard a card."
+  },
+  "56": {
+    "name": "Tishana, Voice of Thunder",
+    "cost": "5GU",
+    "type": "Legendary Creature — Merfolk Shaman",
+    "rules_text": "Tishana's power and toughness are each equal to the number of cards in your hand.\nYou have no maximum hand size.\nWhen Tishana enters, draw a card for each creature you control."
+  },
+  "57": {
+    "name": "Star of Extinction",
+    "cost": "5RR",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. Star of Extinction deals 20 damage to each creature and each planeswalker."
+  },
+  "58": {
     "name": "Swashbuckling",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has haste."
   },
-  "19": {
+  "59": {
     "name": "Vanquish the Weak",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Destroy target creature with power 3 or less."
   },
-  "20": {
+  "60": {
+    "name": "Emperor's Vanguard",
+    "cost": "3G",
+    "type": "Creature — Human Scout",
+    "rules_text": "Whenever this creature deals combat damage to a player, it explores."
+  },
+  "61": {
+    "name": "Blinding Fog",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Prevent all damage that would be dealt to creatures this turn. Creatures you control gain hexproof until end of turn."
+  },
+  "62": {
     "name": "Deeproot Champion",
     "cost": "1G",
     "type": "Creature — Merfolk Shaman",
     "rules_text": "Whenever you cast a noncreature spell, put a +1/+1 counter on this creature."
   },
-  "21": {
+  "63": {
+    "name": "Anointed Deacon",
+    "cost": "4B",
+    "type": "Creature — Vampire Cleric",
+    "rules_text": "At the beginning of combat on your turn, you may have target Vampire get +2/+0 until end of turn."
+  },
+  "64": {
+    "name": "Hierophant's Chalice",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, target opponent loses 1 life and you gain 1 life.\n{T}: Add {C}."
+  },
+  "65": {
+    "name": "Fleet Swallower",
+    "cost": "5UU",
+    "type": "Creature — Fish",
+    "rules_text": "Whenever this creature attacks, target player mills half their library, rounded up."
+  },
+  "66": {
     "name": "Blossom Dryad",
     "cost": "2G",
     "type": "Creature — Dryad",
     "rules_text": "{T}: Untap target land."
   },
-  "22": {
+  "67": {
+    "name": "Sentinel Totem",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, scry 1.\n{T}, Exile this artifact: Exile all graveyards."
+  },
+  "68": {
+    "name": "Sheltering Light",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Target creature gains indestructible until end of turn. Scry 1."
+  },
+  "69": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "23": {
+  "70": {
     "name": "Ixalli's Diviner",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "When this creature enters, it explores."
   },
-  "24": {
+  "71": {
+    "name": "Unclaimed Territory",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type."
+  },
+  "72": {
     "name": "Queen's Agent",
     "cost": "5B",
     "type": "Creature — Vampire Scout",
     "rules_text": "Lifelink\nWhen this creature enters, it explores."
   },
-  "25": {
+  "73": {
     "name": "Deadeye Plunderers",
     "cost": "3UB",
     "type": "Creature — Human Pirate",
-    "rules_text": "This creature gets +1/+1 for each artifact you control.\n{2}{U}{B}: Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+    "rules_text": "This creature gets +1/+1 for each artifact you control.\n{2}{U}{B}: Create a Treasure token."
   },
-  "26": {
+  "74": {
     "name": "Queen's Commission",
     "cost": "2W",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 white Vampire creature tokens with lifelink."
   },
-  "27": {
+  "75": {
+    "name": "Thrash of Raptors",
+    "cost": "3R",
+    "type": "Creature — Dinosaur",
+    "rules_text": "As long as you control another Dinosaur, this creature gets +2/+0 and has trample."
+  },
+  "76": {
     "name": "Sky Terror",
     "cost": "RW",
     "type": "Creature — Dinosaur",
     "rules_text": "Flying, Menace"
   },
-  "28": {
+  "77": {
+    "name": "Prying Blade",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+0.\nWhenever equipped creature deals combat damage to a player, create a Treasure token.\nEquip {2}"
+  },
+  "78": {
     "name": "Crushing Canopy",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target creature with flying.\n• Destroy target enchantment."
   },
-  "29": {
+  "79": {
     "name": "Glorifier of Dusk",
     "cost": "3WW",
     "type": "Creature — Vampire Soldier",
     "rules_text": "Pay 2 life: This creature gains flying until end of turn.\nPay 2 life: This creature gains vigilance until end of turn."
   },
-  "30": {
+  "80": {
     "name": "Raging Swordtooth",
     "cost": "3RG",
     "type": "Creature — Dinosaur",
     "rules_text": "Trample\nWhen this creature enters, it deals 1 damage to each other creature."
   },
-  "31": {
+  "81": {
+    "name": "Dragonskull Summit",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}."
+  },
+  "82": {
     "name": "Frenzied Raptor",
     "cost": "2R",
     "type": "Creature — Dinosaur",
     "rules_text": ""
   },
-  "32": {
+  "83": {
     "name": "Inspiring Cleric",
     "cost": "2W",
     "type": "Creature — Vampire Cleric",
     "rules_text": "When this creature enters, you gain 4 life."
   },
-  "33": {
+  "84": {
+    "name": "Headstrong Brute",
+    "cost": "2R",
+    "type": "Creature — Orc Pirate",
+    "rules_text": "This creature can't block.\nThis creature has menace as long as you control another Pirate."
+  },
+  "85": {
+    "name": "River Sneak",
+    "cost": "1U",
+    "type": "Creature — Merfolk Warrior",
+    "rules_text": "This creature can't be blocked.\nWhenever another Merfolk you control enters, this creature gets +1/+1 until end of turn."
+  },
+  "86": {
     "name": "Skyblade of the Legion",
     "cost": "1W",
     "type": "Creature — Vampire Soldier",
     "rules_text": "Flying"
   },
-  "34": {
+  "87": {
+    "name": "River Heralds' Boon",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on target creature and a +1/+1 counter on up to one target Merfolk."
+  },
+  "88": {
+    "name": "Imperial Aerosaur",
+    "cost": "3W",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Flying\nWhen this creature enters, another target creature you control gets +1/+1 and gains flying until end of turn."
+  },
+  "89": {
+    "name": "Kumena's Speaker",
+    "cost": "G",
+    "type": "Creature — Merfolk Shaman",
+    "rules_text": "This creature gets +1/+1 as long as you control another Merfolk or an Island."
+  },
+  "90": {
     "name": "Dire Fleet Captain",
     "cost": "BR",
     "type": "Creature — Orc Pirate",
     "rules_text": "Whenever this creature attacks, it gets +1/+1 until end of turn for each other attacking Pirate."
   },
-  "35": {
+  "91": {
     "name": "Pirate's Prize",
     "cost": "3U",
     "type": "Sorcery",
-    "rules_text": "Draw two cards. Create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+    "rules_text": "Draw two cards. Create a Treasure token."
   },
-  "36": {
+  "92": {
     "name": "Drover of the Mighty",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "This creature gets +2/+2 as long as you control a Dinosaur.\n{T}: Add one mana of any color."
   },
-  "37": {
+  "93": {
+    "name": "Elaborate Firecannon",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "This artifact doesn't untap during your untap step.\n{4}, {T}: This artifact deals 2 damage to any target.\nAt the beginning of your upkeep, you may discard a card. If you do, untap this artifact."
+  },
+  "94": {
+    "name": "Verdant Sun's Avatar",
+    "cost": "5GG",
+    "type": "Creature — Dinosaur Avatar",
+    "rules_text": "Whenever this creature or another creature you control enters, you gain life equal to that creature's toughness."
+  },
+  "95": {
+    "name": "Run Aground",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "Put target artifact or creature on top of its owner's library."
+  },
+  "96": {
     "name": "Snapping Sailback",
     "cost": "4G",
     "type": "Creature — Dinosaur",
     "rules_text": "Flash\nEnrage — Whenever this creature is dealt damage, put a +1/+1 counter on it."
   },
-  "38": {
+  "97": {
+    "name": "Bellowing Aegisaur",
+    "cost": "5W",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Enrage — Whenever this creature is dealt damage, put a +1/+1 counter on each other creature you control."
+  },
+  "98": {
     "name": "Opt",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Scry 1.\nDraw a card."
   },
-  "39": {
+  "99": {
     "name": "Dusk Legion Dreadnought",
     "cost": "5",
     "type": "Artifact — Vehicle",
-    "rules_text": "Vigilance\nCrew 2 (Tap any number of other untapped creatures you control with total power 2 or more: This Vehicle becomes an artifact creature until end of turn.)"
+    "rules_text": "Vigilance\nCrew 2"
   },
-  "40": {
+  "100": {
+    "name": "Shapers of Nature",
+    "cost": "1GU",
+    "type": "Creature — Merfolk Shaman",
+    "rules_text": "{3}{G}: Put a +1/+1 counter on target creature.\n{2}{U}, Remove a +1/+1 counter from a creature you control: Draw a card."
+  },
+  "101": {
     "name": "Ancient Brontodon",
     "cost": "6GG",
     "type": "Creature — Dinosaur",
     "rules_text": ""
   },
-  "41": {
+  "102": {
     "name": "Air Elemental",
     "cost": "3UU",
     "type": "Creature — Elemental",
     "rules_text": "Flying"
   },
-  "42": {
+  "103": {
     "name": "Dire Fleet Interloper",
     "cost": "3B",
     "type": "Creature — Human Pirate",
     "rules_text": "Menace\nWhen this creature enters, it explores."
   },
-  "43": {
+  "104": {
+    "name": "Fathom Fleet Captain",
+    "cost": "1B",
+    "type": "Creature — Human Pirate",
+    "rules_text": "Menace\nWhenever this creature attacks, if you control another nontoken Pirate, you may pay {2}. If you do, create a 2/2 black Pirate creature token with menace."
+  },
+  "105": {
     "name": "Ritual of Rejuvenation",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "You gain 4 life.\nDraw a card."
   },
-  "44": {
+  "106": {
     "name": "Cancel",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell."
   },
-  "45": {
+  "107": {
     "name": "Dire Fleet Hoarder",
     "cost": "1B",
     "type": "Creature — Human Pirate",
-    "rules_text": "When this creature dies, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+    "rules_text": "When this creature dies, create a Treasure token."
   },
-  "46": {
+  "108": {
+    "name": "Fiery Cannonade",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Fiery Cannonade deals 2 damage to each non-Pirate creature."
+  },
+  "109": {
+    "name": "Bloodcrazed Paladin",
+    "cost": "1B",
+    "type": "Creature — Vampire Knight",
+    "rules_text": "Flash\nThis creature enters with a +1/+1 counter on it for each creature that died this turn."
+  },
+  "110": {
     "name": "Ripjaw Raptor",
     "cost": "2GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Enrage — Whenever this creature is dealt damage, draw a card."
   },
-  "47": {
+  "111": {
+    "name": "Drowned Catacomb",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}."
+  },
+  "112": {
+    "name": "Spell Swindle",
+    "cost": "3UU",
+    "type": "Instant",
+    "rules_text": "Counter target spell. Create X Treasure tokens, where X is that spell's mana value."
+  },
+  "113": {
     "name": "Unknown Shores",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color."
   },
-  "48": {
+  "114": {
     "name": "Bishop's Soldier",
     "cost": "1W",
     "type": "Creature — Vampire Soldier",
     "rules_text": "Lifelink"
   },
-  "49": {
+  "115": {
     "name": "Huatli's Snubhorn",
     "cost": "1W",
     "type": "Creature — Dinosaur",
     "rules_text": "Vigilance"
   },
-  "50": {
+  "116": {
+    "name": "Sanguine Sacrament",
+    "cost": "XWW",
+    "type": "Instant",
+    "rules_text": "You gain twice X life. Put Sanguine Sacrament on the bottom of its owner's library."
+  },
+  "117": {
     "name": "Tishana's Wayfinder",
     "cost": "2G",
     "type": "Creature — Merfolk Scout",
     "rules_text": "When this creature enters, it explores."
   },
-  "51": {
+  "118": {
+    "name": "Storm Fleet Pyromancer",
+    "cost": "4R",
+    "type": "Creature — Human Pirate Wizard",
+    "rules_text": "Raid — When this creature enters, if you attacked this turn, this creature deals 2 damage to any target."
+  },
+  "119": {
     "name": "Encampment Keeper",
     "cost": "W",
     "type": "Creature — Dog",
     "rules_text": "First strike\n{7}{W}, {T}, Sacrifice this creature: Creatures you control get +2/+2 until end of turn."
   },
-  "52": {
+  "120": {
     "name": "Crash the Ramparts",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 and gains trample until end of turn."
   },
-  "53": {
+  "121": {
+    "name": "New Horizons",
+    "cost": "2G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nWhen this Aura enters, put a +1/+1 counter on target creature you control.\nEnchanted land has \"{T}: Add two mana of any one color.\""
+  },
+  "122": {
+    "name": "Huatli's Spurring",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+0 until end of turn. If you control a Huatli planeswalker, that creature gets +4/+0 until end of turn instead."
+  },
+  "123": {
     "name": "Carnage Tyrant",
     "cost": "4GG",
     "type": "Creature — Dinosaur",
     "rules_text": "This spell can't be countered.\nTrample, Hexproof"
   },
-  "54": {
+  "124": {
+    "name": "Costly Plunder",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nDraw two cards."
+  },
+  "125": {
+    "name": "Vanquisher's Banner",
+    "cost": "5",
+    "type": "Artifact",
+    "rules_text": "As this artifact enters, choose a creature type.\nCreatures you control of the chosen type get +1/+1.\nWhenever you cast a creature spell of the chosen type, draw a card."
+  },
+  "126": {
     "name": "Cobbled Wings",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has flying.\nEquip {1}"
   },
-  "55": {
+  "127": {
+    "name": "Lightning-Rig Crew",
+    "cost": "2R",
+    "type": "Creature — Goblin Pirate",
+    "rules_text": "{T}: This creature deals 1 damage to each opponent.\nWhenever you cast a Pirate spell, untap this creature."
+  },
+  "128": {
+    "name": "Heartless Pillage",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Target opponent discards two cards.\nRaid — If you attacked this turn, create a Treasure token."
+  },
+  "129": {
+    "name": "Deeproot Waters",
+    "cost": "2U",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cast a Merfolk spell, create a 1/1 blue Merfolk creature token with hexproof."
+  },
+  "130": {
+    "name": "Dreamcaller Siren",
+    "cost": "2UU",
+    "type": "Creature — Siren Pirate",
+    "rules_text": "Flash, Flying\nThis creature can block only creatures with flying.\nWhen this creature enters, if you control another Pirate, tap up to two target nonland permanents."
+  },
+  "131": {
     "name": "Pterodon Knight",
     "cost": "3W",
     "type": "Creature — Human Knight",
     "rules_text": "This creature has flying as long as you control a Dinosaur."
   },
-  "56": {
+  "132": {
     "name": "Walk the Plank",
     "cost": "BB",
     "type": "Sorcery",
     "rules_text": "Destroy target non-Merfolk creature."
   },
-  "57": {
+  "133": {
     "name": "Stone Quarry",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "58": {
+  "134": {
+    "name": "Skulduggery",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature you control gets +1/+1 and target creature an opponent controls gets -1/-1."
+  },
+  "135": {
+    "name": "Jade Guardian",
+    "cost": "3G",
+    "type": "Creature — Merfolk Shaman",
+    "rules_text": "Hexproof\nWhen this creature enters, put a +1/+1 counter on target Merfolk you control."
+  },
+  "136": {
+    "name": "Raptor Hatchling",
+    "cost": "1R",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Enrage — Whenever this creature is dealt damage, create a 3/3 green Dinosaur creature token with trample."
+  },
+  "137": {
+    "name": "Adanto Vanguard",
+    "cost": "1W",
+    "type": "Creature — Vampire Soldier",
+    "rules_text": "As long as this creature is attacking, it gets +2/+0.\nPay 4 life: This creature gains indestructible until end of turn."
+  },
+  "138": {
     "name": "One With the Wind",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has flying."
   },
-  "59": {
+  "139": {
     "name": "Grazing Whiptail",
     "cost": "2GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Reach"
   },
-  "60": {
+  "140": {
+    "name": "Grim Captain's Call",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Return a Pirate card from your graveyard to your hand, then do the same for Vampire, Dinosaur, and Merfolk."
+  },
+  "141": {
+    "name": "Rootbound Crag",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
+  },
+  "142": {
+    "name": "Dark Nourishment",
+    "cost": "4B",
+    "type": "Instant",
+    "rules_text": "Dark Nourishment deals 3 damage to any target. You gain 3 life."
+  },
+  "143": {
     "name": "Shore Keeper",
     "cost": "U",
     "type": "Creature — Trilobite",
     "rules_text": "{7}{U}, {T}, Sacrifice this creature: Draw three cards."
   },
-  "61": {
+  "144": {
+    "name": "Firecannon Blast",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Firecannon Blast deals 3 damage to target creature.\nRaid — Firecannon Blast deals 6 damage instead if you attacked this turn."
+  },
+  "145": {
+    "name": "Deathless Ancient",
+    "cost": "4BB",
+    "type": "Creature — Vampire Knight",
+    "rules_text": "Flying\nTap three untapped Vampires you control: Return this card from your graveyard to your hand."
+  },
+  "146": {
     "name": "Wind Strider",
     "cost": "4U",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "Flash, Flying"
   },
-  "62": {
+  "147": {
     "name": "Castaway's Despair",
     "cost": "3U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "63": {
+  "148": {
     "name": "Prosperous Pirates",
     "cost": "4U",
     "type": "Creature — Human Pirate",
     "rules_text": "When this creature enters, create two Treasure tokens."
   },
-  "64": {
+  "149": {
+    "name": "Pillar of Origins",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "As this artifact enters, choose a creature type.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type."
+  },
+  "150": {
+    "name": "Sun-Crowned Hunters",
+    "cost": "4RR",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Enrage — Whenever this creature is dealt damage, it deals 3 damage to target opponent or planeswalker."
+  },
+  "151": {
     "name": "Siren Lookout",
     "cost": "2U",
     "type": "Creature — Siren Pirate",
     "rules_text": "Flying\nWhen this creature enters, it explores."
   },
-  "65": {
+  "152": {
+    "name": "Repeating Barrage",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Repeating Barrage deals 3 damage to any target.\nRaid — {3}{R}{R}: Return this card from your graveyard to your hand. Activate only if you attacked this turn."
+  },
+  "153": {
     "name": "Fathom Fleet Firebrand",
     "cost": "1R",
     "type": "Creature — Human Pirate",
     "rules_text": "{1}{R}: This creature gets +1/+0 until end of turn."
   },
-  "66": {
+  "154": {
+    "name": "Gishath, Sun's Avatar",
+    "cost": "5RGW",
+    "type": "Legendary Creature — Dinosaur Avatar",
+    "rules_text": "Vigilance, Trample, Haste\nWhenever Gishath deals combat damage to a player, reveal that many cards from the top of your library. Put any number of Dinosaur creature cards from among them onto the battlefield and the rest on the bottom of your library in a random order."
+  },
+  "155": {
     "name": "Gilded Sentinel",
     "cost": "4",
     "type": "Artifact Creature — Golem",
     "rules_text": ""
   },
-  "67": {
+  "156": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "68": {
+  "157": {
     "name": "Seekers' Squire",
     "cost": "1B",
     "type": "Creature — Human Scout",
     "rules_text": "When this creature enters, it explores."
   },
-  "69": {
+  "158": {
+    "name": "Territorial Hammerskull",
+    "cost": "2W",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Whenever this creature attacks, tap target creature an opponent controls."
+  },
+  "159": {
     "name": "Shining Aerosaur",
     "cost": "4W",
     "type": "Creature — Dinosaur",
     "rules_text": "Flying"
   },
-  "70": {
+  "160": {
+    "name": "Contract Killing",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target creature. Create two Treasure tokens."
+  },
+  "161": {
     "name": "Slice in Twain",
     "cost": "2GG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment.\nDraw a card."
   },
-  "71": {
+  "162": {
+    "name": "Deadeye Tormentor",
+    "cost": "2B",
+    "type": "Creature — Human Pirate",
+    "rules_text": "Raid — When this creature enters, if you attacked this turn, target opponent discards a card."
+  },
+  "163": {
+    "name": "Pirate's Cutlass",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, attach it to target Pirate you control.\nEquipped creature gets +2/+1.\nEquip {2}"
+  },
+  "164": {
+    "name": "Tocatli Honor Guard",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Creatures entering don't cause abilities to trigger."
+  },
+  "165": {
+    "name": "Tilonalli's Knight",
+    "cost": "1R",
+    "type": "Creature — Human Knight",
+    "rules_text": "Whenever this creature attacks, if you control a Dinosaur, this creature gets +1/+1 until end of turn."
+  },
+  "166": {
     "name": "Atzocan Archer",
     "cost": "2G",
     "type": "Creature — Human Archer",
     "rules_text": "Reach\nWhen this creature enters, you may have it fight another target creature."
   },
-  "72": {
+  "167": {
     "name": "Looming Altisaur",
     "cost": "3W",
     "type": "Creature — Dinosaur",
     "rules_text": ""
   },
-  "73": {
+  "168": {
     "name": "Mark of the Vampire",
     "cost": "3B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has lifelink."
   },
-  "74": {
+  "169": {
+    "name": "Sanctum Seeker",
+    "cost": "2BB",
+    "type": "Creature — Vampire Knight",
+    "rules_text": "Whenever a Vampire you control attacks, each opponent loses 1 life and you gain 1 life."
+  },
+  "170": {
     "name": "Vona, Butcher of Magan",
     "cost": "3WB",
     "type": "Legendary Creature — Vampire Knight",
     "rules_text": "Vigilance, lifelink\n{T}, Pay 7 life: Destroy target nonland permanent. Activate only during your turn."
   },
-  "75": {
+  "171": {
+    "name": "Legion Conquistador",
+    "cost": "2W",
+    "type": "Creature — Vampire Soldier",
+    "rules_text": "When this creature enters, you may search your library for any number of cards named Legion Conquistador, reveal them, put them into your hand, then shuffle."
+  },
+  "172": {
     "name": "Queen's Bay Soldier",
     "cost": "1B",
     "type": "Creature — Vampire Soldier",
     "rules_text": ""
   },
-  "76": {
+  "173": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "77": {
+  "174": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "78": {
+  "175": {
+    "name": "Tempest Caller",
+    "cost": "2UU",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "When this creature enters, tap all creatures target opponent controls."
+  },
+  "176": {
+    "name": "Dire Fleet Ravager",
+    "cost": "3BB",
+    "type": "Creature — Orc Pirate Wizard",
+    "rules_text": "Menace, Deathtouch\nWhen this creature enters, each player loses a third of their life, rounded up."
+  },
+  "177": {
     "name": "Nest Robber",
     "cost": "1R",
     "type": "Creature — Dinosaur",
     "rules_text": "Haste"
   },
-  "79": {
+  "178": {
     "name": "Kinjalli's Sunwing",
     "cost": "2W",
     "type": "Creature — Dinosaur",
     "rules_text": "Flying\nCreatures your opponents control enter tapped."
   },
-  "80": {
+  "179": {
+    "name": "Kinjalli's Caller",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Dinosaur spells you cast cost {1} less to cast."
+  },
+  "180": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "81": {
+  "181": {
+    "name": "Arguel's Blood Fast",
+    "cost": "1B",
+    "type": "Legendary Enchantment",
+    "rules_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast."
+  },
+  "182": {
+    "name": "Bonded Horncrest",
+    "cost": "3R",
+    "type": "Creature — Dinosaur",
+    "rules_text": "This creature can't attack or block alone."
+  },
+  "183": {
     "name": "Imperial Lancer",
     "cost": "W",
     "type": "Creature — Human Knight",
     "rules_text": "This creature has double strike as long as you control a Dinosaur."
   },
-  "82": {
+  "184": {
+    "name": "Verdant Rebirth",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature gains \"When this creature dies, return it to its owner's hand.\"\nDraw a card."
+  },
+  "185": {
     "name": "Sailor of Means",
     "cost": "2U",
     "type": "Creature — Human Pirate",
-    "rules_text": "When this creature enters, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+    "rules_text": "When this creature enters, create a Treasure token."
   },
-  "83": {
+  "186": {
+    "name": "River's Rebuke",
+    "cost": "4UU",
+    "type": "Sorcery",
+    "rules_text": "Return all nonland permanents target player controls to their owner's hand."
+  },
+  "187": {
     "name": "Brazen Buccaneers",
     "cost": "3R",
     "type": "Creature — Human Pirate",
     "rules_text": "Haste\nWhen this creature enters, it explores."
   },
-  "84": {
+  "188": {
     "name": "Thundering Spineback",
     "cost": "5GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Other Dinosaurs you control get +1/+1.\n{5}{G}: Create a 3/3 green Dinosaur creature token with trample."
   },
-  "85": {
+  "189": {
+    "name": "Vineshaper Mystic",
+    "cost": "2G",
+    "type": "Creature — Merfolk Shaman",
+    "rules_text": "When this creature enters, put a +1/+1 counter on each of up to two target Merfolk you control."
+  },
+  "190": {
+    "name": "Depths of Desire",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Return target creature to its owner's hand. Create a Treasure token."
+  },
+  "191": {
+    "name": "Priest of the Wakening Sun",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "At the beginning of your upkeep, you may reveal a Dinosaur card from your hand. If you do, you gain 2 life.\n{3}{W}{W}, Sacrifice this creature: Search your library for a Dinosaur card, reveal it, put it into your hand, then shuffle."
+  },
+  "192": {
+    "name": "Revel in Riches",
+    "cost": "4B",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature an opponent controls dies, create a Treasure token.\nAt the beginning of your upkeep, if you control ten or more Treasures, you win the game."
+  },
+  "193": {
+    "name": "Vampire's Zeal",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. If it's a Vampire, it gains first strike until end of turn."
+  },
+  "194": {
+    "name": "Navigator's Ruin",
+    "cost": "2U",
+    "type": "Enchantment",
+    "rules_text": "Raid — At the beginning of your end step, if you attacked this turn, target opponent mills four cards."
+  },
+  "195": {
     "name": "Skittering Heartstopper",
     "cost": "B",
     "type": "Creature — Insect",
     "rules_text": "{B}: This creature gains deathtouch until end of turn."
   },
-  "86": {
+  "196": {
+    "name": "Jace, Cunning Castaway",
+    "cost": "1UU",
+    "type": "Legendary Planeswalker — Jace",
+    "rules_text": "+1: Whenever one or more creatures you control deal combat damage to a player this turn, draw a card, then discard a card.\n−2: Create a 2/2 blue Illusion creature token with \"When this token becomes the target of a spell, sacrifice it.\"\n−5: Create two tokens that are copies of Jace, except they're not legendary."
+  },
+  "197": {
     "name": "Wily Goblin",
     "cost": "RR",
     "type": "Creature — Goblin Pirate",
-    "rules_text": "When this creature enters, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+    "rules_text": "When this creature enters, create a Treasure token."
   },
-  "87": {
+  "198": {
+    "name": "Daring Saboteur",
+    "cost": "1U",
+    "type": "Creature — Human Pirate",
+    "rules_text": "{2}{U}: This creature can't be blocked this turn.\nWhenever this creature deals combat damage to a player, you may draw a card. If you do, discard a card."
+  },
+  "199": {
+    "name": "Raiders' Wake",
+    "cost": "3B",
+    "type": "Enchantment",
+    "rules_text": "Whenever an opponent discards a card, that player loses 2 life.\nRaid — At the beginning of your end step, if you attacked this turn, target opponent discards a card."
+  },
+  "200": {
+    "name": "Spell Pierce",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Counter target noncreature spell unless its controller pays {2}."
+  },
+  "201": {
     "name": "Sunrise Seeker",
     "cost": "4W",
     "type": "Creature — Human Scout",
     "rules_text": "Vigilance\nWhen this creature enters, it explores."
   },
-  "88": {
+  "202": {
+    "name": "Steadfast Armasaur",
+    "cost": "3W",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Vigilance\n{1}{W}, {T}: This creature deals damage equal to its toughness to target creature blocking or blocked by it."
+  },
+  "203": {
     "name": "Legion's Judgment",
     "cost": "2W",
     "type": "Sorcery",
     "rules_text": "Destroy target creature with power 4 or greater."
   },
-  "89": {
+  "204": {
+    "name": "Dowsing Dagger",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, target opponent creates two 0/2 green Plant creature tokens with defender.\nEquipped creature gets +2/+1.\nWhenever equipped creature deals combat damage to a player, you may transform this Equipment.\nEquip {2}"
+  },
+  "205": {
     "name": "Emissary of Sunrise",
     "cost": "2W",
     "type": "Creature — Human Cleric",
     "rules_text": "First strike\nWhen this creature enters, it explores."
   },
-  "90": {
+  "206": {
+    "name": "Lookout's Dispersal",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "This spell costs {1} less to cast if you control a Pirate.\nCounter target spell unless its controller pays {4}."
+  },
+  "207": {
+    "name": "Storm Sculptor",
+    "cost": "3U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "This creature can't be blocked.\nWhen this creature enters, return a creature you control to its owner's hand."
+  },
+  "208": {
+    "name": "Dual Shot",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Dual Shot deals 1 damage to each of up to two target creatures."
+  },
+  "209": {
+    "name": "Fell Flagship",
+    "cost": "3",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Pirates you control get +1/+0.\nWhenever this Vehicle deals combat damage to a player, that player discards a card.\nCrew 3"
+  },
+  "210": {
     "name": "Pious Interdiction",
     "cost": "3W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, you gain 2 life.\nEnchanted creature can't attack or block."
   },
-  "91": {
+  "211": {
     "name": "Woodland Stream",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
   },
-  "92": {
+  "212": {
+    "name": "Fathom Fleet Cutthroat",
+    "cost": "3B",
+    "type": "Creature — Human Pirate",
+    "rules_text": "When this creature enters, destroy target creature an opponent controls that was dealt damage this turn."
+  },
+  "213": {
+    "name": "Bishop of the Bloodstained",
+    "cost": "3BB",
+    "type": "Creature — Vampire Cleric",
+    "rules_text": "When this creature enters, target opponent loses 1 life for each Vampire you control."
+  },
+  "214": {
+    "name": "March of the Drowned",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Return target creature card from your graveyard to your hand.\n• Return two target Pirate cards from your graveyard to your hand."
+  },
+  "215": {
+    "name": "Growing Rites of Itlimoc",
+    "cost": "2G",
+    "type": "Legendary Enchantment",
+    "rules_text": "When Growing Rites of Itlimoc enters, look at the top four cards of your library. You may reveal a creature card from among them and put it into your hand. Put the rest on the bottom of your library in any order.\nAt the beginning of your end step, if you control four or more creatures, transform Growing Rites of Itlimoc."
+  },
+  "216": {
+    "name": "Shipwreck Looter",
+    "cost": "1U",
+    "type": "Creature — Human Pirate",
+    "rules_text": "Raid — When this creature enters, if you attacked this turn, you may draw a card. If you do, discard a card."
+  },
+  "217": {
     "name": "Unfriendly Fire",
     "cost": "4R",
     "type": "Instant",
     "rules_text": "Unfriendly Fire deals 4 damage to any target."
   },
-  "93": {
+  "218": {
+    "name": "Waker of the Wilds",
+    "cost": "2GG",
+    "type": "Creature — Merfolk Shaman",
+    "rules_text": "{X}{G}{G}: Put X +1/+1 counters on target land you control. That land becomes a 0/0 Elemental creature with haste. It's still a land."
+  },
+  "219": {
+    "name": "Shaper Apprentice",
+    "cost": "1U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "This creature has flying as long as you control another Merfolk."
+  },
+  "220": {
+    "name": "Watertrap Weaver",
+    "cost": "2U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step."
+  },
+  "221": {
     "name": "Slash of Talons",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Slash of Talons deals 2 damage to target attacking or blocking creature."
   },
-  "94": {
+  "222": {
     "name": "Paladin of the Bloodstained",
     "cost": "3W",
     "type": "Creature — Vampire Knight",
     "rules_text": "When this creature enters, create a 1/1 white Vampire creature token with lifelink."
   },
-  "95": {
+  "223": {
     "name": "Lightning Strike",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Lightning Strike deals 3 damage to any target."
   },
-  "96": {
+  "224": {
+    "name": "Pounce",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature you control fights target creature you don't control."
+  },
+  "225": {
     "name": "Ravenous Daggertooth",
     "cost": "2G",
     "type": "Creature — Dinosaur",
     "rules_text": "Enrage — Whenever this creature is dealt damage, you gain 2 life."
   },
-  "97": {
+  "226": {
+    "name": "Legion's Landing",
+    "cost": "W",
+    "type": "Legendary Enchantment",
+    "rules_text": "When Legion's Landing enters, create a 1/1 white Vampire creature token with lifelink.\nWhen you attack with three or more creatures, transform Legion's Landing."
+  },
+  "227": {
+    "name": "Duskborne Skymarcher",
+    "cost": "W",
+    "type": "Creature — Vampire Cleric",
+    "rules_text": "Flying\n{W}, {T}: Target attacking Vampire gets +1/+1 until end of turn."
+  },
+  "228": {
+    "name": "Thaumatic Compass",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{3}, {T}: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nAt the beginning of your end step, if you control seven or more lands, transform this artifact."
+  },
+  "229": {
+    "name": "Entrancing Melody",
+    "cost": "XUU",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target creature with mana value X."
+  },
+  "230": {
+    "name": "Belligerent Brontodon",
+    "cost": "5GW",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Each creature you control assigns combat damage equal to its toughness rather than its power."
+  },
+  "231": {
     "name": "Sure Strike",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 and gains first strike until end of turn."
   },
-  "98": {
+  "232": {
+    "name": "Hijack",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target artifact or creature until end of turn. Untap it. It gains haste until end of turn."
+  },
+  "233": {
     "name": "Demystify",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Destroy target enchantment."
   },
-  "99": {
+  "234": {
     "name": "Jace, Ingenious Mind-Mage",
     "cost": "4UU",
     "type": "Legendary Planeswalker — Jace",
     "rules_text": "+1: Draw a card.\n+1: Untap all creatures you control.\n−9: Gain control of up to three target creatures."
   },
-  "100": {
+  "235": {
     "name": "Overflowing Insight",
     "cost": "4UUU",
     "type": "Sorcery",

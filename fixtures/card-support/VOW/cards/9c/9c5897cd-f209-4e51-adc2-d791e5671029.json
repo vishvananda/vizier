@@ -5,8 +5,16 @@
   "collector_numbers": [
     "19"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.VOW.heron-blessed-geist",
+    "set.VOW.heron-blessed-geist-artifact",
+    "set.VOW.heron-blessed-geist-no-enchantment",
+    "set.VOW.heron-blessed-geist-no-enchantment-partner"
+  ]
 }

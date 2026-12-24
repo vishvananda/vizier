@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$cyc.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Cat Token";
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Cat"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.life = 21;
+B.life = 19;

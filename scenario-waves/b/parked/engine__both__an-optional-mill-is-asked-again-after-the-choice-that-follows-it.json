@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/an-optional-mill-is-asked-again-after-the-choice-that-follows-it",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-optional-mill-is-asked-again-after-the-choice-that-follows-it",
+   "kind": "engine",
+   "card": "9cc69ea5-42a2-4306-ac6d-cff5adb20bcb",
+   "name": "Ashcoat of the Shadow Swarm",
+   "case": "set.J22.ashcoat-of-the-shadow-swarm",
+   "task": "B497",
+   "kit": "B12",
+   "catalog_hash": "c686750b0297413122b847a52b6ba4555563a91c1afb5a2ecc52ccdcf5f60109",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Most likely an ENGINE fault. Ashcoat end step: A pays the optional mill four (A payment auto), then chooses up to two Rat creature cards [old, a1]. By 608.2c the ability then returns them and finishes. The engine asks for the mill payment again after the choice, and a choice again after that payment or payment cancel, without end, so no script can finish the run (action omitted a required decision response). With no Rat card to choose no question follows; the declined payment case passes.",
+   "observed": "native: expected legal; adapter returned category 2; action omitted a required decision response\nplayer-view: expected legal; adapter returned category 2; action omitted a required decision response",
+   "check_sha": "0f260e51d0619069",
+   "mtg_sha": "f02d6f4cd5a51e82",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/an-optional-mill-is-asked-again-after-the-choice-that-follows-it",
+   "kind": "engine",
+   "card": "9cc69ea5-42a2-4306-ac6d-cff5adb20bcb",
+   "name": "Ashcoat of the Shadow Swarm",
+   "case": "set.J22.ashcoat-of-the-shadow-swarm",
+   "task": "B497",
+   "kit": "B12",
+   "catalog_hash": "c686750b0297413122b847a52b6ba4555563a91c1afb5a2ecc52ccdcf5f60109",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Most likely an ENGINE fault. Ashcoat end step: A pays the optional mill four (A payment auto), then chooses up to two Rat creature cards [old, a1]. By 608.2c the ability then returns them and finishes. The engine asks for the mill payment again after the choice, and a choice again after that payment or payment cancel, without end, so no script can finish the run (action omitted a required decision response). With no Rat card to choose no question follows; the declined payment case passes.",
+   "observed": "native: expected legal; adapter returned category 2; action omitted a required decision response\nplayer-view: expected legal; adapter returned category 2; action omitted a required decision response",
+   "check_sha": "0f260e51d0619069",
+   "mtg_sha": "21901b8d3a9acf32",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.J22.ashcoat-of-the-shadow-swarm",
+  "mtg": "compliance = 5;\nid = \"set.J22.ashcoat-of-the-shadow-swarm\";\ncase = \"Attacking Ashcoat gives the other Rats of its controller plus three, then mills four at the end step and returns two Rat creature cards\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:J22\", \"Ashcoat of the Shadow Swarm\"];\ncovers = [\"603.2\", \"508.1m\", \"613.4c\", \"118.12\", \"701.17a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"9cc69ea5-42a2-4306-ac6d-cff5adb20bcb\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bca13a12-6723-4a5e-8f1b-21646a8b3e7e\" as $muck { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1e775053-ab50-4cf7-8eef-e19a6eb79e1b\" as $skulk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bca13a12-6723-4a5e-8f1b-21646a8b3e7e\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"0f9672ac-f4fc-46e8-9fe5-93b3e66810a4\" as $old { owner = A; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $oldbear { owner = A; zone = graveyard; }\n  zone A.library bottom_to_top { card oracle \"bca13a12-6723-4a5e-8f1b-21646a8b3e7e\" as $a5; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a4; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a3; card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $a2; card oracle \"1e775053-ab50-4cf7-8eef-e19a6eb79e1b\" as $a1; }\n}\n\nactions {\n  A attack [$card] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A payment auto;\n  A choose for $card choice 0 = [$old, $a1];\n}\n",
+  "check": "legal;\n$old.zone = A.hand;\n$a1.zone = A.hand;\n$oldbear.zone = A.graveyard;\n$a2.zone = A.graveyard;\n$a3.zone = A.graveyard;\n$a4.zone = A.graveyard;\n$a5.zone = A.library;\nstack.objects = [];\nB.life = 17;\n"
+ }
+}

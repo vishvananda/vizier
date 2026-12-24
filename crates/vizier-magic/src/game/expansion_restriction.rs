@@ -19,7 +19,7 @@ impl MagicEngine {
         }
         let mut prohibited = self
             .live_static_restrictions()?
-            .into_iter()
+            .iter()
             .filter_map(|live| match live.restriction {
                 StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { expansion } => {
                     Some(expansion)

@@ -8,6 +8,16 @@ tags = ["set:ELD", "Signpost Scarecrow", "vigilance", "activated-ability", "mana
 covers = ["702.20b", "106.1", "602.2b", "608.2c"];
 
 state {
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_9 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_10 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Signpost Scarecrow" as $scarecrow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
@@ -17,10 +27,20 @@ state {
 
 actions {
   A attack [$scarecrow] at B;
+  A activate $a_wastes_1 ability printed 1;
+  A activate $a_wastes_2 ability printed 1;
   A activate $scarecrow ability printed 2 producing white;
+  A activate $a_wastes_3 ability printed 1;
+  A activate $a_wastes_4 ability printed 1;
   A activate $scarecrow ability printed 2 producing blue;
+  A activate $a_wastes_5 ability printed 1;
+  A activate $a_wastes_6 ability printed 1;
   A activate $scarecrow ability printed 2 producing black;
+  A activate $a_wastes_7 ability printed 1;
+  A activate $a_wastes_8 ability printed 1;
   A activate $scarecrow ability printed 2 producing red;
+  A activate $a_wastes_9 ability printed 1;
+  A activate $a_wastes_10 ability printed 1;
   A activate $scarecrow ability printed 2 producing green;
   A cast $payment hold;
   A pass priority;

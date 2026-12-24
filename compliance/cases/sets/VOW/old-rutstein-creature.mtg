@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.VOW.old-rutstein-creature";
+case = "At the upkeep of its controller, not of the opponent, Old Rutstein mills a creature card and creates only a green Insect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Old Rutstein"];
+covers = ["503.1a", "603.2", "701.17a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f5ffb0b-0585-4a37-8048-eda53990d1dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $next;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

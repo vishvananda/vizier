@@ -21,7 +21,8 @@ fn sliver_frenzy_cards() -> String {
 fn triggered_abilities(engine: &MagicEngine) -> usize {
     engine
         .stack_objects()
-        .into_iter()
+        .iter()
+        .copied()
         .filter(|object| {
             matches!(
                 engine.state.objects().get(*object).map(|object| &object.role),

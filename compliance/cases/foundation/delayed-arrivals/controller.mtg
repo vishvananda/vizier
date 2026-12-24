@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.controller";
+case = "Liberate can exile a borrowed creature and restores its original owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-controller"];
+covers = ["400.7", "603.7", "603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  card oracle "f17e6c85-4813-4b0f-a0e9-d295822e9bb5" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; controller = A; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

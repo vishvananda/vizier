@@ -5,8 +5,14 @@
   "collector_numbers": [
     "345"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.CMR.sunset-pyramid",
+    "set.CMR.sunset-pyramid-scry"
+  ]
 }

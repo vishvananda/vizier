@@ -20,8 +20,12 @@ state {
   card "Icy Prison" as $prison {
     owner = B; controller = B; zone = battlefield;
   }
-  mana A = { colorless: 3 };
-  mana B = { colorless: 3 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_3 { owner = B; controller = B; zone = battlefield; }
 }
 actions { A pass priority; }
 "#;
@@ -38,7 +42,7 @@ fn any_player_fixed_payment_rebuilds_every_payer() {
         FIXTURE
             .replace(
                 "player B { life = 20; }",
-                "player B { life = 20; }\n  player C { life = 20; }\n  mana C = { colorless: 3 };\n  card \"Island\" as $library_c { owner = C; zone = library; }",
+                "player B { life = 20; }\n  player C { life = 20; }\n  card \"Island\" as $c_island_1 { owner = C; controller = C; zone = battlefield; }\n  card \"Island\" as $c_island_2 { owner = C; controller = C; zone = battlefield; }\n  card \"Island\" as $c_island_3 { owner = C; controller = C; zone = battlefield; }\n  card \"Island\" as $library_c { owner = C; zone = library; }",
             )
             .replace("upcoming = [B, A];", "upcoming = [B, C, A];"),
     ] {

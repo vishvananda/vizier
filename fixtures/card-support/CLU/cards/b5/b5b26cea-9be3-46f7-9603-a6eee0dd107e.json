@@ -6,8 +6,17 @@
     "36",
     "284"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.second_draw_late_source",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.CLU.lavinia-foil-to-conspiracy",
+    "set.CLU.lavinia-foil-to-conspiracy-each",
+    "set.CLU.lavinia-foil-to-conspiracy-own-turn",
+    "set.CLU.lavinia-foil-to-conspiracy-their-turn",
+    "set.CLU.lavinia-foil-to-conspiracy-third"
+  ]
 }

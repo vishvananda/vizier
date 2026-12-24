@@ -7,7 +7,7 @@ use vizier_rules::{
     ValueType,
 };
 
-pub(super) fn captured_card_type_contribution(
+pub(crate) fn captured_card_type_contribution(
     recipient: EffectRecipient,
     card_types: &[PermanentType],
     subtype: Option<&str>,

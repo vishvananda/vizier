@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.JMP.blessed-sanctuary";
+case = "Blessed Sanctuary prevents noncombat damage to its controller and that player's creatures only, and makes a Unicorn for a nontoken creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Blessed Sanctuary"];
+covers = ["615.1a", "120.3a", "510.2", "603.6a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "1b70d7fa-ba2c-4945-b8fd-23623b88c036" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $mine targeting $theirs;
+  A cast $mine2 targeting B;
+  A pass priority;
+  B cast $bolt targeting A;
+  A pass priority;
+  B cast $shock targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirbear -> $bear];
+}

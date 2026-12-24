@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.stack_copies.copy_by_the_destroyed_permanents_controller";
+case = "The controller of a destroyed permanent copies the resolving spell at a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-copy-by-the-destroyed-permanents-controller"];
+covers = ["707.10", "707.10c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "0b1a27bd-bb98-44f8-8357-666fabfeabf0" as $acid { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $acid targeting $theirs hold;
+  A pass priority;
+  B pass priority;
+  B choose for $acid choice 0 = true;
+  checkpoint;
+  B choose for $acid choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A choose for $acid choice 0 = false;
+}

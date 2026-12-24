@@ -7,14 +7,14 @@ impl CardPack {
     pub fn entry_life_payment(
         &self,
         id: CardDefId,
-    ) -> Option<(u16, vizier_content_magic::CharacteristicCount)> {
+    ) -> Option<(u16, Option<vizier_content_magic::CharacteristicCount>)> {
         self.entry_life_payment_for_abilities(self.iter_abilities(id).map(|ability| ability.id))
     }
 
     pub(crate) fn entry_life_payment_for_abilities(
         &self,
         abilities: impl IntoIterator<Item = vizier_content_magic::AbilityDefId>,
-    ) -> Option<(u16, vizier_content_magic::CharacteristicCount)> {
+    ) -> Option<(u16, Option<vizier_content_magic::CharacteristicCount>)> {
         abilities.into_iter().find_map(|ability| {
             self.catalog()
                 .ability(ability)?

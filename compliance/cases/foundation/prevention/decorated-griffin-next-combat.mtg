@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.prevention.decorated_griffin_next_combat";
+case = "Decorated Griffin prevents one of the next combat damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention", "damage", "persistence:prevention-decorated-griffin-next-combat"];
+covers = ["510.2", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "8356b1fe-02f8-4bb9-bcdb-bb7454eb18ed" as $griffin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  B pass priority;
+  A activate $griffin ability printed 2;
+  checkpoint;
+  B attack [$giant] at A hold;
+  A block [];
+}

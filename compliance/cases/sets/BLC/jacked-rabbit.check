@@ -1,0 +1,11 @@
+legal;
+$second.counter["+1/+1"] = 5;
+$second.power = 6;
+$second.toughness = 7;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+B.life = 17;
+$created_token_1.subtypes = ["Rabbit"];
+$created_token_1.power = 1;
+battlefield.objects = [$card, $second, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

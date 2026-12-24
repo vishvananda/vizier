@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDC.cephalid-coliseum";
+case = "One Coliseum pays blue and the other makes the opponent draw three and discard three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Cephalid Coliseum"];
+covers = ["605.3b", "602.5b", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c733873e-77db-471f-8061-139db24f7e7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c733873e-77db-471f-8061-139db24f7e7c" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g1 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g2 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g3 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g4 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g5 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g6 { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $g7 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $two ability printed 2 targeting B;
+  B choose for $two choice 0 = $h;
+  B choose for $two choice 0 = $d1;
+  B choose for $two choice 0 = $d2;
+}

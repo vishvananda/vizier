@@ -40,6 +40,46 @@ pub(super) fn matches(
         .is_some_and(|(actual, expected)| compare(actual, expected, comparison.comparison))
 }
 
+/// Read the exact incarnation supplied by the departure, never the object
+/// that arrived in the graveyard. No announced variables belong to a death.
+pub(in crate::game) fn death_numeric_matches(
+    query: RulesQuery<'_>,
+    id: crate::state::LastKnownId,
+    comparison: &TargetNumericComparison,
+) -> bool {
+    let Some(before) = query.last_known(id) else {
+        return false;
+    };
+    let NumberExpr::Constant(expected) = comparison.operand else {
+        return false;
+    };
+    if comparison.role != TargetObjectRole::Permanent
+        || !role_matches(&before.object.role, comparison.role)
+        || !comparison
+            .required_types
+            .iter()
+            .all(|kind| before.characteristics.type_line.card_types.contains(kind))
+    {
+        return false;
+    }
+    let actual = match comparison.value {
+        TargetNumericValue::Power => before.characteristics.power,
+        TargetNumericValue::Toughness => before.characteristics.toughness,
+        TargetNumericValue::ManaValue => {
+            query.object_reference_mana_value(&crate::state::ObjectReference::LastKnown(id))
+        }
+        TargetNumericValue::Counter(kind) => Some(
+            before
+                .object
+                .counters
+                .get(&crate::game::source_counter::kind_id(kind))
+                .copied()
+                .unwrap_or(GameInt::ZERO),
+        ),
+    };
+    actual.is_some_and(|actual| compare(actual, expected.into(), comparison.comparison))
+}
+
 fn role_matches(role: &ObjectRole, expected: TargetObjectRole) -> bool {
     matches!(
         (role, expected),
@@ -55,6 +95,7 @@ fn actual_value(
 ) -> Option<GameInt> {
     match value {
         TargetNumericValue::Power => engine.current_characteristics(object).ok()?.power,
+        TargetNumericValue::Toughness => engine.current_characteristics(object).ok()?.toughness,
         TargetNumericValue::Counter(kind) => crate::game::source_counter::target_count(
             engine,
             &crate::state::TargetRef::Object(object),

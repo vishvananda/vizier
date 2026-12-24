@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.orochi-merge-keeper";
+case = "Orochi Merge-Keeper as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Orochi Merge-Keeper"];
+covers = ["700.9", "605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 }; mana B = {};
+  card oracle "53e39011-3d77-4883-9c8e-4707f6fc5c47" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $bear;
+}

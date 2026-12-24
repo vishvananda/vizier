@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.XLN.vampire-s-zeal";
+case = "Only the Vampire of two pumped attackers strikes first and survives its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Vampire's Zeal"];
+covers = ["613.4c", "702.7b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "cc7dcb89-534b-4e86-abd2-8362855e2f66" as $z1 { owner = A; zone = hand; }
+  card oracle "cc7dcb89-534b-4e86-abd2-8362855e2f66" as $z2 { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $z1 targeting $vamp;
+  A cast $z2 targeting $bear;
+  A attack [$vamp, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w1 -> $vamp, $w2 -> $bear];
+}

@@ -5,8 +5,19 @@
   "collector_numbers": [
     "903"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.MOC.the-locust-god",
+    "set.MOC.the-locust-god-draw",
+    "set.MOC.the-locust-god-fly",
+    "set.MOC.the-locust-god-fly-block",
+    "set.MOC.the-locust-god-token-block",
+    "set.MOC.the-locust-god-token-hit",
+    "set.MOC.the-locust-god-waits"
+  ]
 }

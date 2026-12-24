@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.zulaport-cutthroat-twin";
+case = "When one of two copies dies, each triggers once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Zulaport Cutthroat"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76b003e0-15af-4f22-bdf2-1ade5430964a" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $twin;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

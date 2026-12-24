@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTC.yuma-proud-protector-theirs";
+case = "A Desert put into the graveyard of the opponent makes no token, an own one then makes one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Yuma, Proud Protector"];
+covers = ["603.2", "109.5", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "b8a0b967-3b5b-46f5-830b-5c8f1037784a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime_1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime_2 { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $mine { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $crime_1 targeting B;
+  B choose for $crime_1 choice 0 = $theirs;
+  A cast $crime_2 targeting A;
+  A choose for $crime_2 choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

@@ -8,7 +8,8 @@ tags = ["foundation:5", "combat", "fizzle", "resolution", "targeting"];
 covers = ["509.1g", "608.2b"];
 
 state {
-  mana A = { white: 1, colorless: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   player B { life = 20; }
   card "Bonebreaker Giant" as $attacker { counters = {"+1/+1": 1};
     owner = A; controller = A; zone = battlefield;

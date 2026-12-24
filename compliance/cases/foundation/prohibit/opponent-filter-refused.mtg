@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.prohibit.opponent_filter_refused";
+case = "Llawan stops an opponent from casting a blue creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-opponent-filter-refused"];
+covers = ["101.2", "601.3", "202.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "55f9a9a2-2842-4555-8b54-03aebc8d6fb8" as $llawan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  checkpoint;
+  B cast $wizard;
+}

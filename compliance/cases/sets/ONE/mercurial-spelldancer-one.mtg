@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.mercurial-spelldancer-one";
+case = "With one oil counter Mercurial Spelldancer cannot remove two, and the next instant is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Mercurial Spelldancer"];
+covers = ["118.3", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b90f8ed-84b2-4306-9dfa-b5654ea0e4cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1};}
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $bolt targeting B;
+}

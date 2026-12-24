@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH2.feast-of-sanity";
+case = "Feast of Sanity deals one damage to any target and gains one life for each discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Feast of Sanity"];
+covers = ["603.2", "120.3a", "120.3e", "119.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af384946-e22a-45cd-ba07-1a5fbd4a3f0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2 { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $colo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $x1; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $tribe ability printed 1 hold choosing { discard = $x2; };
+  A choose for $card choice 0 = $colo;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

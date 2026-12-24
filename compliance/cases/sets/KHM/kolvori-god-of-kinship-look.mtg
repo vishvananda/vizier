@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.kolvori-god-of-kinship-look";
+case = "Kolvori reveals a legendary creature among the top six cards and puts it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Kolvori, God of Kinship // The Ringhart Crest"];
+covers = ["602.2b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "490ac985-79b5-438d-a2e7-f47683b29683" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $seventh; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $pick; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $pick;
+}

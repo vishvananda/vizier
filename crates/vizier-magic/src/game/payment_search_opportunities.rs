@@ -100,7 +100,7 @@ pub(super) fn scores(
 }
 
 type PlanKey = (
-    Vec<(usize, u32, Option<super::ManaKind>)>,
+    Vec<(usize, u32, Option<crate::state::ManaPick>)>,
     Vec<super::ProducedUnitSignature>,
 );
 
@@ -128,19 +128,25 @@ fn source_classes(request: &PlanRequest<'_>) -> Option<Vec<(ObjectId, usize)>> {
                 .filter(|activation| activation.source == source)
                 .map(|activation| {
                     let life_cost = request.engine.mana_source_life_cost(*activation);
+                    let requirements = request
+                        .engine
+                        .mana_activation_requirements_with_static_cost_sources(
+                            *activation,
+                            request.static_cost_sources,
+                        )?;
+                    let spend_kind = if requirements.is_empty() {
+                        mana::ManaSpendKind::Other
+                    } else {
+                        request
+                            .engine
+                            .mana_spend_kind_for_activation_source(activation.source)
+                    };
                     Some(PaymentOption {
                         life_loss: life_cost.into(),
                         life_cost,
                         activation: *activation,
-                        spend_kind: request
-                            .engine
-                            .mana_spend_kind_for_activation_source(activation.source),
-                        requirements: request
-                            .engine
-                            .mana_activation_requirements_with_static_cost_sources(
-                                *activation,
-                                request.static_cost_sources,
-                            )?,
+                        spend_kind,
+                        requirements,
                         produced: request.engine.mana_units(*activation)?,
                     })
                 })
@@ -176,7 +182,12 @@ impl SymbolPayments {
             return;
         };
         if !tapped {
-            let count = crate::game::stun::count(request.engine.rules_query(), source).get();
+            let count = crate::game::counter_replacement::count(
+                request.engine.rules_query(),
+                source,
+                vizier_content_magic::CounterKind::Stun,
+            )
+            .get();
             // The ordered source plan pays each source once, and the
             // announced outer activation can pay that source once more.
             if count > i64::from(self.used_stun.contains(&source)) {
@@ -338,15 +349,21 @@ fn push_opportunity(
         .available_mana_abilities_for_subject(request.player, subject)
         .into_iter()
         .filter_map(|activation| {
+            let requirements = engine.mana_activation_requirements_with_static_cost_sources(
+                activation,
+                request.static_cost_sources,
+            )?;
+            let spend_kind = if requirements.is_empty() {
+                mana::ManaSpendKind::Other
+            } else {
+                engine.mana_spend_kind_for_activation_source(activation.source)
+            };
             Some(PaymentOption {
                 life_loss: 0,
                 life_cost: engine.mana_source_life_cost(activation),
                 activation,
-                spend_kind: engine.mana_spend_kind_for_activation_source(activation.source),
-                requirements: engine.mana_activation_requirements_with_static_cost_sources(
-                    activation,
-                    request.static_cost_sources,
-                )?,
+                spend_kind,
+                requirements,
                 produced: engine.mana_units(activation)?,
             })
         })
@@ -378,16 +395,18 @@ fn remaining_pool(
                 *activation,
                 request.static_cost_sources,
             )?;
-        pool = mana::spend_mana(
-            &pool,
-            &requirements,
-            &request
-                .engine
-                .mana_spend_kind_for_activation_source(activation.source),
-            request.activation_permissions,
-            request.unlimited_mana,
-        )?
-        .remaining;
+        if !requirements.is_empty() {
+            pool = mana::spend_mana(
+                &pool,
+                &requirements,
+                &request
+                    .engine
+                    .mana_spend_kind_for_activation_source(activation.source),
+                request.activation_permissions,
+                request.unlimited_mana,
+            )?
+            .remaining;
+        }
         pool.extend(request.engine.mana_units(*activation)?);
     }
     Some(
@@ -419,7 +438,9 @@ fn can_pay(
     if sources.len() > 32 {
         return None;
     }
+    // The score keeps its node budget over every order.
     let mut search = PaymentPlanSearch {
+        symmetry: None,
         life_loss_ceiling: u64::MAX,
         life_budget: available
             .iter()

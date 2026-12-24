@@ -1,0 +1,10 @@
+legal;
+$target.zone = A.graveyard;
+$blocker.damage = 3;
+$idle.power = 2;
+$idle.toughness = 2;
+$created_token_1.power = 3;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red, white];
+$created_token_1.subtypes = ["Spirit"];
+battlefield.objects = [$idle, $blocker, $created_token_1];

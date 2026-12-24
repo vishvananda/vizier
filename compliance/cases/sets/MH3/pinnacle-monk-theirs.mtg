@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.pinnacle-monk-theirs";
+case = "The trigger cannot target a card in the graveyard of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Pinnacle Monk // Mystic Peak"];
+covers = ["115.1a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f3d48efa-910a-4872-a5b1-a353c5dbce99" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ok { owner = A; zone = graveyard; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $gy { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gy;
+}

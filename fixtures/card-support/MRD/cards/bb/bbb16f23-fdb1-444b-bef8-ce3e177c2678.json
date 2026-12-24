@@ -5,8 +5,15 @@
   "collector_numbers": [
     "198"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.created_at_end.three"
+  ],
+  "set_cases": [
+    "set.MRD.lightning-coils",
+    "set.MRD.lightning-coils-exile",
+    "set.MRD.lightning-coils-four"
+  ]
 }

@@ -247,7 +247,7 @@ pub(crate) fn spliced_and_ordinary_targets_obey_the_card_filters() {
         "Balduvian Bears",
     ]);
     for source in [WEAR, REVIVAL, VORTEX] {
-        let ordinary = before(source, "  A pass priority;");
+        let ordinary = before(source, "  A begin_cast $host;");
         let invalid = if source == WEAR {
             ordinary.replace(
                 "card \"Urza's Bauble\" as $artifact",

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MID.hobbling-zombie-noblock";
+case = "The decayed Zombie token cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Hobbling Zombie"];
+covers = ["702.147a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "9d1c3ec1-00a4-4890-93a3-e3cf137ca7e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $kill targeting $card;
+  B attack [$bears] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $bears];
+}

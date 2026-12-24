@@ -5,8 +5,13 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "set_cases": [
+    "set.SOM.echo-circlet"
+  ]
 }

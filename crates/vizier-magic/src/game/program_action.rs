@@ -1,12 +1,31 @@
 //! Structural inspection for typed actions nested in verified programs.
 
 use vizier_rules::{
-    ActionKind, DurationCondition, DurationKind, DurationObject, Operation, ProposalKind,
+    ActionKind, DurationCondition, DurationKind, DurationObject, Operation, ProposalKind, Register,
 };
 
-pub(super) fn turns_face_up(operations: &[Operation]) -> bool {
-    contains(operations, ActionKind::TurnSourceFaceUp)
-        || contains(operations, ActionKind::TurnSourceFaceUpWithPlusOneCounter)
+pub(super) use vizier_content_magic::any_operation as any;
+
+/// The special action of rule 116.2b: the program turns its own source face
+/// up. "Turn target creature face up" uses the same action on a target, but it
+/// is an ordinary ability that uses the stack (rule 602.2a).
+pub(super) fn turns_source_face_up(operations: &[Operation]) -> bool {
+    let turned = |object: &Register| {
+        any(operations, &|operation| {
+            matches!(operation, Operation::ApplyAction {
+                kind: ActionKind::TurnSourceFaceUp
+                    | ActionKind::TurnSourceFaceUpWithPlusOneCounter,
+                inputs,
+                ..
+            } if inputs.first() == Some(object))
+        })
+    };
+    any(operations, &|operation| {
+        matches!(operation, Operation::ValidateTarget {
+            target,
+            target_spec: vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC,
+        } if turned(target))
+    })
 }
 
 pub(super) fn contains(operations: &[Operation], expected: ActionKind) -> bool {
@@ -71,23 +90,6 @@ pub(super) fn records_source_control(
     })
 }
 
-fn any(operations: &[Operation], predicate: &impl Fn(&Operation) -> bool) -> bool {
-    operations.iter().any(|operation| {
-        predicate(operation)
-            || match operation {
-                Operation::If {
-                    then_operations,
-                    else_operations,
-                    ..
-                } => any(then_operations, predicate) || any(else_operations, predicate),
-                Operation::ForEach { operations, .. }
-                | Operation::Simultaneous { operations, .. }
-                | Operation::ProposeZoneMoveThen { operations, .. } => any(operations, predicate),
-                _ => false,
-            }
-    })
-}
-
 pub(super) fn item_bound(operations: &[Operation], expected: ActionKind) -> Option<u16> {
     operations.iter().find_map(|operation| match operation {
         Operation::ApplyAction {
@@ -110,7 +112,31 @@ pub(super) fn item_bound(operations: &[Operation], expected: ActionKind) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vizier_rules::{Register, ValueType};
+    use vizier_rules::ValueType;
+
+    #[test]
+    fn only_a_source_that_turns_itself_face_up_is_a_special_action() {
+        let object = Register::new(0, ValueType::Target);
+        let program = |target_spec| {
+            [
+                Operation::ValidateTarget {
+                    target: object,
+                    target_spec,
+                },
+                Operation::ApplyAction {
+                    kind: ActionKind::TurnSourceFaceUp,
+                    inputs: vec![object],
+                    continuation_slot: None,
+                    item_bound: 1,
+                },
+            ]
+        };
+
+        assert!(turns_source_face_up(&program(
+            vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC
+        )));
+        assert!(!turns_source_face_up(&program(1)));
+    }
 
     #[test]
     fn finds_actions_nested_in_bounded_control_flow() {

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ECL.chronicle-of-victory";
+case = "Chronicle of Victory gives its controller's Elves two power and toughness, first strike and trample and draws for an Elf spell only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Chronicle of Victory"];
+covers = ["614.12", "613.4c", "702.7b", "702.19b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "e949b362-4988-4482-ac51-c1049af9040c" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A cast $spell;
+  A cast $bear;
+  A attack [$elf] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $elf];
+  A pass priority; B pass priority;
+  A assign combat_damage from $elf = [$blocker: 2, B: 1];
+}

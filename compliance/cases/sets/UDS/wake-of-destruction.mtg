@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.wake-of-destruction";
+case = "Wake of Destruction destroys the target Forest and each other land named Forest, and no land with another name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Wake of Destruction"];
+covers = ["201.2a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "562f7f99-ee67-4a14-b5e2-1a4ae710726d" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $twin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

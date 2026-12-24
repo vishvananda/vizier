@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.compleated-huntmaster";
+case = "One Huntmaster sacrifices a creature, another one a noncreature artifact, and each incubates 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Compleated Huntmaster"];
+covers = ["602.2b", "701.53a", "111.10i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65b8bb9b-91f9-44e2-aa6e-e82e3760a4d9" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+  A activate $second ability printed 1 choosing { sacrifice = $key; };
+}

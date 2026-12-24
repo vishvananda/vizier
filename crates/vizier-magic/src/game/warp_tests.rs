@@ -11,7 +11,7 @@ use vizier_core::{MatchId, PlayerId};
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 const SUBJECT: &str = "00000000-0000-4000-8000-000000007185";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007185","name":"Generic Warp Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nWarp {0}","power":"3","toughness":"3","keywords":["Flash","Warp"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007185","name":"Generic Warp Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nWarp {0}","power":"3","toughness":"3","keywords":["Flash","Warp"]}"#;
 
 pub(super) fn cost_election_checkpoint_delayed_exile_and_later_normal_cast() {
     for warped in [WarpCost::Unpaid, WarpCost::Paid] {

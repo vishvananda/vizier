@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.tempest-hawk";
+case = "Combat damage to a player lets its controller search for another Tempest Hawk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Tempest Hawk"];
+covers = ["603.2", "701.23a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7423b3b9-56eb-4cf2-8ada-135918219c4b" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $their_bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7423b3b9-56eb-4cf2-8ada-135918219c4b" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  A attack [$hawk] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $hawk choice 0 = true;
+  A choose for $hawk choice 0 = $second;
+}

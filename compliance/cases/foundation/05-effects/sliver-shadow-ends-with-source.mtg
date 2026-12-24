@@ -8,7 +8,7 @@ tags = ["foundation:5", "shadow", "continuous"];
 covers = ["400.7", "604.2", "611.3b", "702.28b"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   card "Shadow Sliver" as $source { owner = A; controller = A; zone = battlefield; counters = {"+0/+2": 1}; controlled_since = before_current_turn; }

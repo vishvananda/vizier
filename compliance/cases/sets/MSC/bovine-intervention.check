@@ -1,0 +1,17 @@
+legal;
+$art.zone = A.graveyard;
+$creature.zone = B.graveyard;
+$stays.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Ox"];
+$created_token_2.controller = B;
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_2.colors = [white];
+$created_token_2.subtypes = ["Ox"];
+battlefield.objects = [$stays, $created_token_1, $created_token_2];
+$one.zone = A.graveyard;
+$two.zone = A.graveyard;

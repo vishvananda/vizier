@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.ONS.invigorating-boon";
+case = "Invigorating Boon may put one +1/+1 counter on a creature when either player cycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Invigorating Boon"];
+covers = ["603.2", "603.3d", "702.29c", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d00329c2-e65c-4774-83cd-d68e1d1a6e31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $bspray { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $aspray { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  B activate $bspray ability printed 2 hold;
+  A choose for $card choice 0 = $bear;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $aspray ability printed 2 hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  B pass priority;
+  A pass priority;
+}

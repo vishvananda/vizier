@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.captain-vargus-wrath";
+case = "Two commander casts from the command zone give Pirates of the attacker plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Captain Vargus Wrath"];
+covers = ["903.8", "603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+  card oracle "e73d72f6-5572-47e0-90c9-dc1c146029d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $c1 { owner = A; commander = A; zone = command; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $c2 { owner = A; commander = A; zone = command; }
+}
+
+actions {
+  A cast $c1;
+  A cast $c2;
+  A attack [$card, $pirate] at B;
+}

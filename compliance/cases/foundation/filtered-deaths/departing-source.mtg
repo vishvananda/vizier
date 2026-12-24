@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filtered_deaths.departing_source";
+case = "Tobias counts itself and excludes an opposing creature that also died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filtered-deaths", "persistence:filtered-deaths-departing-source"];
+covers = ["700.4", "400.7", "608.2h", "603.10a", "701.7a"];
+
+state {
+  card oracle "e4544369-910a-41b4-b835-eee341bb48c6" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $shock targeting $victim;
+  A cast $bolt targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

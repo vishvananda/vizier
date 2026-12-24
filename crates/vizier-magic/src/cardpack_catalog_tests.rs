@@ -94,10 +94,7 @@ fn subgame_pack_uses_normal_source_and_artifact_admission() {
             .capabilities()
             .contains(&vizier_rules::Capability::Subgames)
     );
-    let artifact = super::CardPack::from_artifact(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("normal artifact admission");
+    let artifact = crate::bench_boards::pack();
     assert!(
         artifact
             .catalog()

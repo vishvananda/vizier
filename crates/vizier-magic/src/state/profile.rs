@@ -55,8 +55,11 @@ pub(crate) struct TransitionCounts {
     pub(crate) characteristic_affected_policy_dynamic: usize,
     pub(crate) characteristic_reference_scans: usize,
     pub(crate) characteristic_reference_effects_scanned: usize,
+    pub(crate) target_predicate_visits: usize,
     pub(crate) characteristic_lookups: usize,
     pub(crate) characteristic_candidates: usize,
+    /// Matches of the static sources against one object.
+    pub(crate) static_contribution_matches: usize,
     pub(crate) characteristic_derivations: usize,
     pub(crate) unmodified_characteristic_derivations: usize,
     pub(crate) characteristic_controller_derivations: usize,
@@ -75,6 +78,7 @@ pub(crate) struct TransitionCounts {
     pub(crate) conditional_duration_index_builds: usize,
     pub(crate) conditional_duration_index_effects_scanned: usize,
     pub(crate) conditional_duration_candidates: usize,
+    pub(crate) created_watcher_index_effects_scanned: usize,
     pub(crate) static_source_index_builds: usize,
     pub(crate) static_source_index_invalidations: usize,
     pub(crate) static_source_incremental_refreshes: usize,
@@ -105,6 +109,8 @@ pub(crate) struct TransitionCounts {
     pub(crate) proposal_consumed_membership_checks: usize,
     pub(crate) proposal_consumed_ids_copied: usize,
     pub(crate) payment_searches: usize,
+    /// Reads of the most mana that a board can produce.
+    pub(crate) available_mana_maximums: usize,
     pub(crate) payment_sources: usize,
     pub(crate) payment_options: usize,
     pub(crate) payment_nodes_visited: usize,
@@ -299,6 +305,10 @@ mod recording {
         });
     }
 
+    pub(crate) fn record_created_watcher_index_build(scanned_effects: usize) {
+        record(|counts| counts.created_watcher_index_effects_scanned += scanned_effects);
+    }
+
     pub(crate) fn record_conditional_duration_query() {
         record(|counts| counts.conditional_duration_queries += 1);
     }
@@ -373,6 +383,10 @@ mod recording {
         });
     }
 
+    pub(crate) fn record_static_contribution_match() {
+        record(|counts| counts.static_contribution_matches += 1);
+    }
+
     pub(crate) fn record_characteristic_derivation() {
         record(|counts| counts.characteristic_derivations += 1);
     }
@@ -420,6 +434,10 @@ mod recording {
 
     pub(crate) fn record_static_contribution_source_index_invalidation() {
         record(|counts| counts.static_source_index_invalidations += 1);
+    }
+
+    pub(crate) fn record_target_predicate_visit() {
+        record(|counts| counts.target_predicate_visits += 1);
     }
 
     pub(crate) fn record_keyword_change_source_visit() {
@@ -533,6 +551,10 @@ mod recording {
             counts.captured_rule_queries += 1;
             counts.captured_rule_effects_scanned += scanned;
         });
+    }
+
+    pub(crate) fn record_available_mana_maximum() {
+        record(|counts| counts.available_mana_maximums += 1);
     }
 
     pub(crate) fn record_payment_node() {

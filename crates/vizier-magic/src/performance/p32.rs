@@ -1,7 +1,9 @@
 use std::hint::black_box;
+use std::path::Path;
 use std::time::Instant;
 
 use serde::Serialize;
+use vizier_content_magic::content_parts::supported_playtest_pack;
 use vizier_core::{MatchId, ObjectId, PlayerId, ValidateDomain};
 
 use super::fixture;
@@ -20,10 +22,6 @@ mod grouped_tests;
 const CARDPACK: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../fixtures/cardpacks/vertical-slice.vzc"
-));
-pub(super) const SUPPORTED_CARDPACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
 ));
 pub(super) const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 const BEARS: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
@@ -99,6 +97,19 @@ enum FixturePack {
     Supported,
 }
 
+/// The digest of the one file that commits to every row of a pack: the
+/// artifact itself, or the descriptor of a release directory.
+fn pack_sha256(path: &Path) -> Result<String, PerformanceError> {
+    let file = if path.is_dir() {
+        path.join("release.bin")
+    } else {
+        path.to_path_buf()
+    };
+    let bytes = std::fs::read(file)
+        .map_err(|error| workload_error(format!("P32 supported cardpack: {error}")))?;
+    Ok(super::sha256_hex(&bytes))
+}
+
 struct FixturePacks {
     vertical: CardPack,
     supported: CardPack,
@@ -108,19 +119,16 @@ struct FixturePacks {
 
 impl FixturePacks {
     fn load(config: &PerformanceConfig) -> Result<Self, PerformanceError> {
-        let override_bytes = config
+        let path = config
             .payment_cardpack
-            .as_ref()
-            .map(std::fs::read)
-            .transpose()
-            .map_err(|error| workload_error(format!("P32 supplied cardpack: {error}")))?;
-        let bytes = override_bytes.as_deref().unwrap_or(SUPPORTED_CARDPACK);
-        let supported = CardPack::from_artifact(bytes)
+            .clone()
+            .unwrap_or_else(supported_playtest_pack);
+        let supported = CardPack::load(&path, None)
             .map_err(|error| workload_error(format!("P32 supported cardpack: {error}")))?;
         let conditional_sources_available = CONDITIONAL_LANDS
             .iter()
             .all(|oracle| definition(&supported, oracle).is_ok());
-        if override_bytes.is_some() && !conditional_sources_available {
+        if config.payment_cardpack.is_some() && !conditional_sources_available {
             return Err(workload_error(
                 "P32 supplied cardpack must include all three conditional mana sources",
             ));
@@ -129,7 +137,7 @@ impl FixturePacks {
             vertical: CardPack::from_artifact(CARDPACK)
                 .map_err(|error| workload_error(format!("P32 cardpack: {error}")))?,
             supported,
-            supported_sha256: super::sha256_hex(bytes),
+            supported_sha256: pack_sha256(&path)?,
             conditional_sources_available,
         })
     }
@@ -699,7 +707,7 @@ mod tests {
 
     #[test]
     fn flexible_source_search_matches_the_small_exhaustive_oracle() {
-        let pack = CardPack::from_artifact(SUPPORTED_CARDPACK).expect("P32 supported cardpack");
+        let pack = CardPack::supported_playtest().expect("P32 supported cardpack");
         let (engine, subject) = build_engine(&pack, &[BIRDS; 5], 0).expect("P32 flexible fixture");
         let five_color = [
             ManaRequirement::Colored(Color::White, 1_i64.into()),
@@ -731,7 +739,7 @@ mod tests {
 
     #[test]
     fn sacrifice_and_costed_searches_match_the_small_exhaustive_oracle() {
-        let pack = CardPack::from_artifact(SUPPORTED_CARDPACK).expect("P32 supported cardpack");
+        let pack = CardPack::supported_playtest().expect("P32 supported cardpack");
         let red_three = [ManaRequirement::Colored(Color::Red, 3_i64.into())];
         let (engine, subject) =
             build_engine(&pack, &[BLACK_LOTUS; 5], 0).expect("P32 sacrifice fixture");

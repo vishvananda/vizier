@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.SPM.j-jonah-jameson";
+case = "Jameson suspects a creature and makes one Treasure for each attacking creature of its controller with menace, not for others or for the opponent's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "J. Jonah Jameson"];
+covers = ["701.60a", "603.2", "508.3a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "de861715-fd0b-493e-9a7c-c470a23044c0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2bdccf1-857b-48f8-a9aa-8ef999ef0632" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d2b1c5eb-06f0-4ec4-9446-791faac099a7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority; B pass priority;
+  A attack [$x, $y, $hound] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+}

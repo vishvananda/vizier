@@ -1,0 +1,514 @@
+//! "That much", "that creature" and "this way": what an earlier instruction of
+//! the resolution really did, after replacement and prevention (rules 608.2c,
+//! 614.1a and 615.1). The engine keeps a running total of each kind of result,
+//! so the result of one instruction is the total after it less the total before
+//! it. This holds for one recipient, for several and for a repeated
+//! instruction, also in a branch or a loop.
+//!
+//! Work: one note for each instruction, and one scan of the program for each
+//! read.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    ActionKind, Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate,
+    Operation, Program, ProposalKind, QueryKind, Register, SelectorKind, ValueType,
+    choice_prefix::read_only,
+};
+
+use super::bindings::{Resolution, Scope};
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::emit::Mark;
+
+/// One instruction: the operations by which it changes the game, the total
+/// that counts what it did, and whether it puts at most one object onto the
+/// battlefield.
+#[derive(Debug, Clone)]
+pub(super) struct Instruction {
+    effects: Vec<Operation>,
+    total: u16,
+    one: bool,
+}
+
+/// Whether a move takes at most one object.
+pub(super) fn takes_one(scope: &Scope, objects: &ir::ObjectSet) -> bool {
+    if matches!(objects, ir::ObjectSet::One(_)) {
+        true
+    } else if let ir::ObjectSet::Targets(slot) = objects {
+        scope
+            .bindings
+            .group(slot.0)
+            .is_some_and(|group| group.maximum == 1)
+    } else if let ir::ObjectSet::Selected(selected) = objects {
+        matches!(scope.selections.get(&selected.0), Some((_, 1)))
+    } else {
+        false
+    }
+}
+
+/// Whether the instruction of `result` made or conjured at most one object.
+pub(super) fn made_one(scope: &Scope, result: u32) -> bool {
+    scope.performed.get(&result).is_some_and(|made| made.one)
+}
+
+/// The mark of a conjure, whose new cards a later instruction can name. It
+/// is no capture: a query after the instruction reads them.
+const CONJURED: u16 = u16::MAX;
+
+/// The total for an instruction whose result a later one can read, and whether
+/// that result is at most one object.
+fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
+    let entries = vizier_rules::PERFORMED_ENTRIES_CAPTURE;
+    if let ir::Operation::Conjure { card, count, .. } = operation {
+        let one = matches!(count, ir::Expr::Constant(1))
+            && match card {
+                ir::ConjuredCard::Duplicate(objects) => takes_one(scope, objects),
+                ir::ConjuredCard::DuplicateLastKnown(..)
+                | ir::ConjuredCard::Named(..)
+                | ir::ConjuredCard::Spellbook { .. }
+                | ir::ConjuredCard::Random(..)
+                | ir::ConjuredCard::OneOf(..)
+                | ir::ConjuredCard::SpellbookMatching { .. } => true,
+                ir::ConjuredCard::Each(..) => false,
+            };
+        Some((CONJURED, one))
+    } else if matches!(operation, ir::Operation::DealDamage { .. }) {
+        Some((vizier_rules::PERFORMED_DAMAGE_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::LoseLife { .. }) {
+        Some((vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::GainLife { .. }) {
+        Some((vizier_rules::PERFORMED_LIFE_GAIN_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::Draw { .. }) {
+        Some((vizier_rules::PERFORMED_DRAWS_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::Discard { .. }) {
+        Some((vizier_rules::DISCARDED_COUNT_CAPTURE, false))
+    } else if matches!(
+        operation,
+        ir::Operation::Move {
+            destination: ir::MovementDestination::Library { .. },
+            ..
+        }
+    ) {
+        Some((vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE, false))
+    } else if matches!(
+        operation,
+        ir::Operation::Move {
+            destination: ir::MovementDestination::OwnersHand(..),
+            ..
+        }
+    ) {
+        Some((vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE, false))
+    } else if matches!(
+        operation,
+        ir::Operation::CreateTokens { .. }
+            | ir::Operation::Keyword {
+                action: ir::KeywordAction::Populate { .. },
+                ..
+            }
+    ) {
+        Some((entries, false))
+    } else if let ir::Operation::Move {
+        objects,
+        destination: ir::MovementDestination::Battlefield { .. },
+        ..
+    } = operation
+    {
+        Some((entries, takes_one(scope, objects)))
+    } else if let ir::Operation::Manifest {
+        source:
+            ir::ManifestSource::TopOfLibrary {
+                count: ir::Expr::Constant(count),
+                ..
+            },
+        ..
+    } = operation
+    {
+        Some((entries, *count == 1))
+    } else if matches!(
+        operation,
+        ir::Operation::Keyword {
+            action: ir::KeywordAction::ManifestDread { times: None },
+            ..
+        }
+    ) {
+        Some((entries, true))
+    } else {
+        None
+    }
+}
+
+/// Note the operations of a lowered instruction. A note changes nothing.
+pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, mark: Mark) {
+    scope.performed.remove(&result);
+    let Some((total, one)) = total(scope, operation) else {
+        return;
+    };
+    let Some(emitted) = scope.emitter.emitted_since(mark) else {
+        return;
+    };
+    let mut effects = Vec::new();
+    for emitted in emitted {
+        changes(emitted, &mut effects);
+    }
+    record(scope, result, effects, total, one);
+}
+
+/// Note the discard of a whole hand that a payment made. A later "that many"
+/// counts its cards by the result of the payment.
+pub(super) fn note_paid_discard(scope: &mut Scope, result: u32, mark: Mark) {
+    // An offer without a printed result has no number.
+    if result == u32::MAX {
+        return;
+    }
+    scope.performed.remove(&result);
+    let Some(emitted) = scope.emitter.emitted_since(mark) else {
+        return;
+    };
+    let mut effects = Vec::new();
+    for emitted in emitted {
+        changes(emitted, &mut effects);
+    }
+    let total = vizier_rules::DISCARDED_COUNT_CAPTURE;
+    record(scope, result, effects, total, false);
+}
+
+fn record(scope: &mut Scope, result: u32, effects: Vec<Operation>, total: u16, one: bool) {
+    if effects.is_empty() {
+        return;
+    }
+    scope.performed.insert(
+        result,
+        Instruction {
+            effects,
+            total,
+            one,
+        },
+    );
+}
+
+/// The operations of `operation` and of its blocks that change the game.
+fn changes(operation: &Operation, found: &mut Vec<Operation>) {
+    let blocks = vizier_rules::register_flow::blocks(operation);
+    if blocks.is_empty() {
+        if !read_only(operation) {
+            found.push(operation.clone());
+        }
+    } else {
+        for inner in blocks.into_iter().flatten() {
+            changes(inner, found);
+        }
+    }
+}
+
+/// Whether an operation of an optional search can put no card anywhere.
+fn moves_none(operation: &Operation) -> bool {
+    if let Operation::ApplyAction { kind, .. } = operation {
+        return matches!(
+            kind,
+            ActionKind::SearchRegion
+                | ActionKind::ShuffleLibrary
+                | ActionKind::ObjectSelection
+                | ActionKind::BindLibrarySelection
+        );
+    }
+    matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::Reveal,
+            ..
+        }
+    )
+}
+
+/// The first and the last operation of the innermost block that holds the
+/// instruction. `None` if its branches or loops also change the game for
+/// another instruction, or if an operation has no one place.
+fn span(scope: &Scope, instruction: &Instruction) -> Option<(Operation, Operation)> {
+    // Only a resolution keeps the totals: not a replacement effect, and not a
+    // mana ability, which resolves at once (rule 605.3b).
+    let resolves =
+        scope.resolution != Resolution::Other || scope.spell_mode || scope.triggered_mode;
+    let mana = scope.emitter.open_operations().any(|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::AddResource,
+                ..
+            }
+        )
+    });
+    if !resolves || mana {
+        return None;
+    }
+    let arrivals = [
+        vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
+        vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE,
+    ]
+    .contains(&instruction.total);
+    for level in scope.emitter.levels() {
+        let mut held = 0;
+        let mut ends: Option<(&Operation, &Operation)> = None;
+        for operation in level {
+            let mut inner = Vec::new();
+            changes(operation, &mut inner);
+            // A search, a reveal or a shuffle puts no card in a hand or a
+            // library, so the total around them is the one of the move.
+            if arrivals
+                && inner
+                    .iter()
+                    .any(|effect| instruction.effects.contains(effect))
+            {
+                inner.retain(|effect| instruction.effects.contains(effect) || !moves_none(effect));
+            }
+            let own = inner
+                .iter()
+                .filter(|effect| instruction.effects.contains(effect))
+                .count();
+            if own == 0 {
+                continue;
+            }
+            if own != inner.len() {
+                return None;
+            }
+            held += own;
+            ends = Some((ends.map_or(operation, |(first, _)| first), operation));
+        }
+        if held == 0 {
+            continue;
+        }
+        let (first, last) = ends?;
+        let once = |end| level.iter().filter(|operation| *operation == end).count() == 1;
+        return (held == instruction.effects.len() && once(first) && once(last))
+            .then(|| (first.clone(), last.clone()));
+    }
+    None
+}
+
+/// Read the total before and after the instruction. The registers are the ones
+/// before and after.
+fn read(
+    scope: &mut Scope,
+    instruction: &Instruction,
+    value_type: ValueType,
+) -> Option<(Register, Register, Operation, Operation)> {
+    let (first, last) = span(scope, instruction)?;
+    scope.emitter.capture(CaptureSpec {
+        tag: instruction.total,
+        kind: CaptureKind::ChosenValue,
+        value_type,
+    });
+    scope.emitter.require(Capability::StateQuery);
+    let before = scope.emitter.register(value_type);
+    let after = scope.emitter.register(value_type);
+    let load = |out| Operation::LoadCapture {
+        out,
+        capture_tag: instruction.total,
+    };
+    scope
+        .emitter
+        .insert_before(&first, vec![load(before)])
+        .then(|| (before, after, load(after), last))
+}
+
+/// The amount that the instruction of `result` performed. `None` is a result
+/// with no amount, or an instruction whose place the program no longer shows.
+pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total == vizier_rules::PERFORMED_ENTRIES_CAPTURE {
+        return None;
+    }
+    let (before, after, load, last) = read(scope, &instruction, ValueType::Int)?;
+    let amount = scope.emitter.register(ValueType::Int);
+    let reads = vec![
+        load,
+        Operation::CheckedSubtract {
+            out: amount,
+            left: after,
+            right: before,
+        },
+    ];
+    scope.emitter.insert_after(&last, reads).then_some(amount)
+}
+
+/// The number of objects that one move or discard instruction moved, when the
+/// later one names the objects of that transition.
+pub(super) fn count(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    let ir::ObjectSet::Transition { result, .. } = objects else {
+        return None;
+    };
+    let total = scope.performed.get(&result.0)?.total;
+    [
+        vizier_rules::DISCARDED_COUNT_CAPTURE,
+        vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
+        vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE,
+    ]
+    .contains(&total)
+    .then(|| amount(scope, result.0))
+    .flatten()
+}
+
+/// Whether the instruction of `result` put objects onto the battlefield, and
+/// with `one` set, at most one. Each such object is a permanent.
+pub(super) fn entered(scope: &Scope, result: u32, one: bool) -> bool {
+    scope.performed.get(&result).is_some_and(|instruction| {
+        instruction.total == vizier_rules::PERFORMED_ENTRIES_CAPTURE && (instruction.one || !one)
+    })
+}
+
+/// The objects that the instruction of `result` put onto the battlefield.
+pub(super) fn entries(scope: &mut Scope, result: u32) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total != vizier_rules::PERFORMED_ENTRIES_CAPTURE {
+        return None;
+    }
+    let (before, after, load, last) = read(scope, &instruction, ValueType::ObjectSet)?;
+    scope.emitter.require(Capability::CandidateSelection);
+    let entered = scope.emitter.register(ValueType::ObjectSet);
+    let reads = vec![
+        load,
+        Operation::SelectMatching {
+            out: entered,
+            objects: after,
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::InSet { input: 0 })),
+            inputs: vec![before],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        },
+    ];
+    scope.emitter.insert_after(&last, reads).then_some(entered)
+}
+
+/// The cards that the conjure of `result` created: those with a later event
+/// than the one that was next before the instruction. Work is linear in the
+/// conjured cards of the game.
+pub(super) fn conjured(scope: &mut Scope, result: u32) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total != CONJURED {
+        return None;
+    }
+    let (first, last) = span(scope, &instruction)?;
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.require(Capability::CandidateSelection);
+    let mark = scope.emitter.register(ValueType::Int);
+    let cards = scope.emitter.register(ValueType::ObjectSet);
+    let read = Operation::Query {
+        out: mark,
+        kind: QueryKind::ConjureMark,
+        inputs: Vec::new(),
+    };
+    if !scope.emitter.insert_before(&first, vec![read]) {
+        return None;
+    }
+    let read = Operation::Query {
+        out: cards,
+        kind: QueryKind::ConjuredSince,
+        inputs: vec![mark],
+    };
+    scope
+        .emitter
+        .insert_after(&last, vec![read])
+        .then_some(cards)
+}
+
+/// The one card that the conjure of `result` created.
+pub(super) fn one_conjured(scope: &mut Scope, result: u32) -> Option<Register> {
+    if !scope.performed.get(&result)?.one {
+        return None;
+    }
+    conjured(scope, result)
+}
+
+/// The set of at most one object that the instruction of `result` put onto the
+/// battlefield, such as the creature that it manifested.
+pub(super) fn one_entry(scope: &mut Scope, result: u32) -> Option<Register> {
+    if !scope.performed.get(&result)?.one {
+        return None;
+    }
+    entries(scope, result)
+}
+
+/// The permanents that were dealt damage by the instruction of `result`, each
+/// once. The instruction starts its own total, so what an earlier instruction
+/// damaged is not in it.
+pub(super) fn damaged(scope: &mut Scope, result: u32) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    if instruction.total != vizier_rules::PERFORMED_DAMAGE_CAPTURE {
+        return None;
+    }
+    let (first, last) = span(scope, &instruction)?;
+    let tag = vizier_rules::PERFORMED_DAMAGED_CAPTURE;
+    scope.emitter.capture(CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::ObjectSet,
+    });
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.require(Capability::CandidateSelection);
+    let [earlier, empty, total, damaged] =
+        std::array::from_fn(|_| scope.emitter.register(ValueType::ObjectSet));
+    let load = |out| Operation::LoadCapture {
+        out,
+        capture_tag: tag,
+    };
+    let start = vec![
+        load(earlier),
+        Operation::SelectMatching {
+            out: empty,
+            objects: earlier,
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::InSet { input: 0 })),
+            inputs: vec![earlier],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Capture {
+            capture_tag: tag,
+            value: empty,
+        },
+    ];
+    // Two sources can damage one permanent; the union names it once.
+    let read = vec![
+        load(total),
+        Operation::Select {
+            out: damaged,
+            selector: SelectorKind::ObjectSetUnion,
+            inputs: vec![total, total],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        },
+    ];
+    (scope.emitter.insert_before(&first, start) && scope.emitter.insert_after(&last, read))
+        .then_some(damaged)
+}
+
+/// Only the instruction cursor keeps the totals. An action that waits for an
+/// answer resolves outside it, unless the program is a staged sequence, which
+/// rebuilds every wait. So does a resolution object choice. Such a program
+/// cannot read them.
+pub(super) fn check(
+    lowering: &mut Lowering,
+    node: &ir::Program,
+    program: &Program,
+    (object_choice, staged_amass): (bool, bool),
+) -> Lowered<()> {
+    fn waits(operation: &Operation) -> bool {
+        matches!(operation, Operation::ApplyAction { .. })
+            && !vizier_rules::choice_prefix::completes(operation)
+            || vizier_rules::register_flow::blocks(operation)
+                .into_iter()
+                .flatten()
+                .any(waits)
+    }
+    if (staged_amass
+        || program
+            .captures
+            .iter()
+            .any(|capture| vizier_rules::performed_total_capture(capture.tag)))
+        && (object_choice
+            || program.operations.iter().any(waits)
+                && !vizier_rules::choice_prefix::staged_sequence(program))
+    {
+        return Err(lowering.refuse(
+            "Program",
+            node,
+            NodeCapability::Engine("result of an instruction beside an action that waits"),
+        ));
+    }
+    Ok(())
+}

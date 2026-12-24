@@ -19,7 +19,12 @@ state {
   }
   card "Catacomb Slug" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Catacomb Slug" as $idle { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 2, colorless: 4 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

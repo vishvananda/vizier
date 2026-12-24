@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.ability_kinds.unleash_without_counter_blocks";
+case = "A creature with unleash and no counter blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds"];
+covers = ["509.1a", "702.98a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "763a2d27-52a8-43d9-b649-0f6c0cf87a07" as $unleashed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$unleashed -> $attacker];
+}

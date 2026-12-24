@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KTK.butcher-of-the-horde-reach-block";
+case = "A creature with reach can block Butcher of the Horde";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Butcher of the Horde"];
+covers = ["702.9b", "509.1b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1ff93e62-6ae0-4438-a88e-ae6fd7d91e41" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "671db0d7-b103-4c13-9914-a444f2ecf9d6" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $food; };
+  A choose for $card choice 0 = 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

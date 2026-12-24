@@ -8,9 +8,7 @@
 // source uses the released Oracle Grammar wording and arrows with those IDs.
 //! Compile each printed room effect through the ordinary Oracle owner.
 use crate::source_dungeon::NormalizedDungeon;
-use crate::{
-    AbilitySpec, CardCoverage, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-};
+use crate::{CardCoverage, SourceTapCondition, TriggerControllerScope, TriggerEventKind};
 use vizier_content_magic::dungeon::{DungeonDefinition, DungeonRoom};
 use vizier_content_magic::{AbilityDefId, CardDefId, CatalogAssembler, CatalogError};
 use vizier_rules::Ruleset;
@@ -23,13 +21,6 @@ pub(crate) fn compile_bundled_source(
 ) -> Result<crate::CompiledCard, Box<CardCoverage>> {
     let source = serde_json::from_str(line).expect("bundled Venture source record");
     crate::CardCompilerInput::Oracle(source).compile(rules)
-}
-
-pub(crate) fn valid_room_effect(ast: &crate::AbilityAst) -> bool {
-    let spec = AbilitySpec::from_ast(ast);
-    spec.kind == crate::AbilityKind::Spell
-        && spec.additional_costs.is_empty()
-        && spec.resolution_payment.is_none()
 }
 
 pub(crate) fn room_trigger(
@@ -69,18 +60,6 @@ pub(crate) fn link(
     let definition = DungeonDefinition::new(card, dungeon.entrance, dungeon.bottom, rooms)
         .map_err(|_| CatalogError::InvalidReference)?;
     catalog.insert_dungeon(definition)
-}
-
-pub(crate) fn bind_room_context(spec: &AbilitySpec, program: &mut vizier_rules::Program) {
-    if spec.kind == crate::AbilityKind::Triggered
-        && spec
-            .trigger
-            .as_ref()
-            .is_some_and(|trigger| matches!(trigger.event, TriggerEventKind::DungeonRoomEntered(_)))
-        && program.kind == vizier_rules::ProgramKind::Resolution
-    {
-        program.kind = vizier_rules::ProgramKind::TriggerResolution;
-    }
 }
 
 #[cfg(test)]
@@ -266,10 +245,13 @@ pub(crate) mod source_tests {
 
 pub(crate) mod compiler_draw_reveal_cast {
     //! Draw/reveal/optional-cast is one bounded typed instruction.
-    use crate::{AbilityAst, AbilitySpec, EffectSpec};
+    #[cfg(test)]
+    use crate::AbilityAst;
+    use crate::{AbilitySpec, EffectSpec};
     use vizier_rules::{
         ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType,
     };
+    #[cfg(test)]
     pub(crate) fn spell(count: u16) -> (AbilityAst, &'static str, &'static str) {
         (
             crate::ability_spec::spell_effects(
@@ -296,7 +278,17 @@ pub(crate) mod compiler_draw_reveal_cast {
         else {
             return None;
         };
-        if !spec.targets.is_empty() || !(1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(count) {
+        if !spec.targets.is_empty() {
+            return None;
+        }
+        program(*count, *choice)
+    }
+
+    pub(crate) fn program(
+        count: u16,
+        choice: vizier_rules::RevealedDrawDisposition,
+    ) -> Option<Program> {
+        if !(1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(&count) {
             return None;
         }
         let player = Register::new(0, ValueType::Player);
@@ -320,7 +312,7 @@ pub(crate) mod compiler_draw_reveal_cast {
             operations: vec![
                 Operation::ConstInt {
                     out: amount,
-                    value: i64::from(*count),
+                    value: i64::from(count),
                 },
                 Operation::ConstInt {
                     out: disposition,
@@ -330,7 +322,7 @@ pub(crate) mod compiler_draw_reveal_cast {
                     kind: ActionKind::RevealedDraw,
                     inputs: vec![player, amount, disposition],
                     continuation_slot: Some(0),
-                    item_bound: *count,
+                    item_bound: count,
                 },
                 Operation::Return,
             ],
@@ -340,24 +332,6 @@ pub(crate) mod compiler_draw_reveal_cast {
 
 pub(crate) mod compiler_target_rule {
     //! Temporary attack restrictions lower to the existing captured-rule action.
-    pub(crate) fn target_attack_restriction(
-        target: crate::TargetSpecPredicate,
-        duration: crate::EffectDuration,
-    ) -> (crate::AbilityAst, &'static str, &'static str) {
-        (
-            crate::ability_spec::spell_effects(
-                vec![crate::ability_spec::one(target)],
-                vec![crate::EffectSpec::CreateRuleEffect {
-                    rule: vizier_rules::CapturedRuleKind::CantAttack,
-                    recipient: crate::EffectRecipient::Target,
-                    duration,
-                }],
-                None,
-            ),
-            "spell.target_cant_attack",
-            "combat.target_cant_attack",
-        )
-    }
 }
 
 pub(crate) mod exile_play {
@@ -422,7 +396,7 @@ pub(crate) fn with_dependencies(
         .any(|card| card.card.dungeon.is_some() && !crate::compiler_initiative::is_undercity(card))
         || parent.is_some_and(has_ordinary_dungeon);
     let cards = crate::compiler_initiative::with_dependencies(cards, ruleset, parent)?;
-    let mut cards = crate::compiler_emblem::with_dependencies(cards, ruleset)?;
+    let mut cards = crate::compiler_emblem::with_dependencies(cards, ruleset, parent)?;
     let venture =
         vizier_rules::Capability::CoreAction(vizier_rules::ActionKind::VentureIntoDungeon);
     if supplied_dungeons
@@ -469,38 +443,12 @@ pub(crate) mod venture {
 
     use std::collections::BTreeSet;
 
-    use crate::{
-        AbilityAst, AbilityKind, AbilitySpec, EffectSpec, SourceTapCondition,
-        TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject,
-    };
+    use crate::{AbilityKind, AbilitySpec, EffectSpec};
+    #[cfg(test)]
+    use crate::{TriggerEventKind, TriggerSubject};
     use vizier_rules::{
         ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType,
     };
-
-    pub(crate) fn event_ast(event: TriggerEventKind, subject: TriggerSubject) -> AbilityAst {
-        crate::ability_spec::trigger_ast(
-            TriggerSpec {
-                event,
-                subject,
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                additional_events: Vec::new(),
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: None,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::Any,
-                exclude_source: false,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            },
-            vec![EffectSpec::VentureIntoDungeon],
-        )
-    }
 
     pub(crate) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
         if !matches!(spec.effects.as_slice(), [EffectSpec::VentureIntoDungeon]) {
@@ -618,10 +566,9 @@ pub(crate) mod venture {
                 "power":"2", "toughness":"2", "oracle_text":oracle,
                 "keywords":["Venture into the dungeon"]})
             .to_string();
-                let card = crate::compile_json_line(&source, &ruleset)
+                let card = crate::compiler::compile_oracle_fixture(&source, &ruleset)
                     .unwrap_or_else(|error| panic!("{oracle}: {error:?}"));
                 let ability = &card.abilities[0];
-                assert_eq!(ability.spec.effects, [EffectSpec::VentureIntoDungeon]);
                 assert!(ability.program.operations.iter().any(|operation| matches!(
                     operation,
                     Operation::ApplyAction {

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LEG.pavel-maliki";
+case = "Two activations give Pavel Maliki two more power and no toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Pavel Maliki"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 2 };
+  mana B = {};
+  card oracle "41026872-3c7b-40c7-8d0b-9d2f9b6c3e91" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

@@ -1,7 +1,7 @@
 //! The controller selects one eligible card from a bounded private inspection.
 use vizier_rules::{
-    ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, MAXIMUM_BOUNDED_ITEMS, Operation,
-    Program, ProgramKind, RegionKind, Register, ValueType,
+    ActionKind, CONTINUATION_VERSION, Capability, CaptureKind, IR_VERSION, MAXIMUM_BOUNDED_ITEMS,
+    Operation, Program, ProgramKind, RegionKind, Register, ValueType,
 };
 
 const PLAYER: Register = Register::new(0, ValueType::Player);
@@ -84,6 +84,37 @@ pub fn program(count: u16, remainder: Remainder, kind: ProgramKind) -> Program {
     }
 }
 
+/// The procedure after the capture that binds its player to the ability's
+/// controller. A trigger that observes another player needs that capture,
+/// because the engine would give an unmarked parameter to the observed player
+/// (rule 109.5).
+fn procedure(program: &Program) -> Option<&[Operation]> {
+    let operations = program.operations.as_slice();
+    if program.captures.is_empty() {
+        return Some(operations);
+    }
+    let [capture] = program.captures.as_slice() else {
+        return None;
+    };
+    let [
+        Operation::Capture {
+            capture_tag,
+            value: PLAYER,
+        },
+        rest @ ..,
+    ] = operations
+    else {
+        return None;
+    };
+    (program.kind == ProgramKind::TriggerResolution
+        && *capture_tag == capture.tag
+        && capture.kind == CaptureKind::ControllerAtCreation
+        && capture.value_type == ValueType::Player)
+        .then_some(rest)
+}
+
+/// Read the count and the remainder of the exact procedure. Its player is the
+/// program's one parameter, with or without the controller capture.
 #[must_use]
 pub fn decode(program: &Program) -> Option<(u16, Remainder)> {
     if !program
@@ -102,7 +133,7 @@ pub fn decode(program: &Program) -> Option<(u16, Remainder)> {
             item_bound,
         },
         Operation::Return,
-    ] = program.operations.as_slice()
+    ] = procedure(program)?
     else {
         return None;
     };
@@ -119,7 +150,6 @@ pub fn decode(program: &Program) -> Option<(u16, Remainder)> {
         program.kind,
         ProgramKind::Resolution | ProgramKind::TriggerResolution
     ) && program.parameters == [PLAYER]
-        && program.captures.is_empty()
         && program.required_capabilities.len() == CAPABILITIES.len()
         && CAPABILITIES
             .iter()
@@ -214,7 +244,17 @@ pub(crate) fn valid_modes(
             return false;
         };
         if !owns_choice(program) {
-            return mode.resolution_object_choice.is_none();
+            // A form of a casting branch is the whole spell, so its search
+            // states its own choice.
+            return mode
+                .resolution_object_choice
+                .as_ref()
+                .is_none_or(|selection| {
+                    choice.branch.is_some()
+                        && ability.resolution_object_choice.is_none()
+                        && compatible_staging(ability)
+                        && crate::casting_form_ability::admits_search(selection)
+                });
         }
         choice.minimum == 1
             && choice.maximum == 1

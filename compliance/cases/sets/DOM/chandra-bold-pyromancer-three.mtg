@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DOM.chandra-bold-pyromancer-three";
+case = "Chandra's -3 deals three damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Chandra, Bold Pyromancer"];
+covers = ["606.4", "606.6", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1cdba3c1-19e1-43c3-a0d8-5fb2b88060d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $crab;
+}

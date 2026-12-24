@@ -1,0 +1,64 @@
+compliance = 5;
+id = "set.BLC.scurry-of-squirrels";
+case = "Scurry of Squirrels attacks with two myriad tokens and each of the three damaging Squirrels puts a counter on a creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Scurry of Squirrels"];
+covers = ["702.116a", "702.116b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "3beed054-a099-4887-b1bd-39cf9e514e94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A choose for $created_ability_1 choice 0 = $mine;
+  A choose for $created_ability_2 choice 0 = $mine;
+  A choose for $created_ability_3 choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

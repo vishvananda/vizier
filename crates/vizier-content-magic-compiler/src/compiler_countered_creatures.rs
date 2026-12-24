@@ -1,49 +1,13 @@
 //! Oracle's counter-qualified controlled-creature set.
 use std::collections::BTreeSet;
 
-use crate::{
-    AbilityAst, CounterKind, EffectRecipient, EffectSpec, GrantedKeyword, NumberExpr,
-    StaticControllerScope,
-};
+#[cfg(test)]
+use crate::{CounterKind, StaticControllerScope};
+use crate::{EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
     QueryKind, Register, ValueType,
 };
-
-fn supported_counter(kind: CounterKind) -> bool {
-    matches!(
-        kind,
-        CounterKind::PlusOnePlusOne
-            | CounterKind::PlusTwoPlusTwo
-            | CounterKind::PlusOnePlusZero
-            | CounterKind::PlusZeroPlusOne
-            | CounterKind::PlusTwoPlusZero
-            | CounterKind::PlusZeroPlusTwo
-            | CounterKind::PlusOnePlusTwo
-    )
-}
-
-pub(super) fn keyword_grant(
-    counter: CounterKind,
-    keyword: GrantedKeyword,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if !supported_counter(counter) {
-        return None;
-    }
-    let mut selector = crate::compiler_static_power_toughness::creature_selector(None);
-    selector.controller = StaticControllerScope::SourceController;
-    selector.with_counter = Some(counter);
-    Some((
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: 0,
-            selector,
-            keyword: Some(keyword),
-        }),
-        "static.countered_creatures_keyword",
-        "continuous.countered_creatures_keyword",
-    ))
-}
 
 pub(super) fn lower_draw(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::Draw {

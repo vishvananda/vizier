@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.woodland-acolyte";
+case = "Mend the Wilds puts a permanent card on top of the library, and the creature cast from exile draws it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Woodland Acolyte // Mend the Wilds"];
+covers = ["715.3d", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ba610f08-61a7-47fe-9a80-32b5ce51b118" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $perm { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$perm]; };
+  A cast $card;
+}

@@ -4,8 +4,8 @@ use std::borrow::Borrow;
 use super::Choice;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    CardSubstrate, ConditionalZoneMovePlan, DesignationState, ObjectRole, ObjectState,
-    Representation, ZoneChangeRequest, ZoneDestination, ZoneKind,
+    CardSubstrate, ConditionalZoneMovePlan, DesignationState, ObjectReference, ObjectRole,
+    ObjectState, Representation, ZoneChangeRequest, ZoneDestination, ZoneKind,
 };
 use vizier_core::ObjectId;
 
@@ -218,6 +218,26 @@ impl EntryOperand<'_> {
         }
     }
 
+    /// Put what the entry programs changed on the entrant (CR 614.1c). A
+    /// meld result has no entry program.
+    pub(in crate::game) fn apply_entry_changes(
+        &mut self,
+        settlement: &crate::game::entry_payment::Settlement,
+    ) -> Result<(), EngineFault> {
+        match self {
+            Self::Move(request) => {
+                crate::game::entry_payment::apply_to_request(settlement, request)
+            }
+            Self::Created(object) => crate::game::entry_payment::apply(
+                settlement,
+                &mut object.role,
+                &mut object.counters,
+            ),
+            Self::Meld(_) if !settlement.tapped && settlement.counters.is_empty() => Ok(()),
+            Self::Meld(_) => Err(EngineFault::UnsupportedSpellProgram),
+        }
+    }
+
     pub(in crate::game) fn add_counters(
         self,
         count: crate::state::GameInt,
@@ -243,6 +263,62 @@ impl EntryOperand<'_> {
         Ok(())
     }
 
+    /// Add what an entry program counts only with the choices of the
+    /// entering object, such as each creature "of the chosen type" (rules
+    /// 614.12 and 614.12a). The counters were proposed before the choice.
+    pub(super) fn add_chosen_counts(&mut self, view: &MagicEngine) -> Result<(), EngineFault> {
+        let Some((player, abilities)) = self.entry(view) else {
+            return Ok(());
+        };
+        let object = self.object();
+        // The count reads the chosen value from the entering object.
+        let source = crate::game::entry_counters::EntryCounterSource {
+            object: ObjectReference::Live(object),
+            sunburst_counter: None,
+        };
+        let count = |query: crate::game::query::RulesQuery<'_>| {
+            query.entry_counters_for_abilities(
+                &abilities,
+                None,
+                Some(&source),
+                player,
+                Some(object),
+            )
+        };
+        let plain = count(view.rules_query())?;
+        let chosen = crate::game::entry_counters::with_entry_choices(
+            view.rules_query(),
+            object,
+            self.read_designations(),
+            count,
+        )?;
+        let counters = match self {
+            Self::Move(request) => match &mut request.destination {
+                ZoneDestination::Move { counters, .. } => counters,
+                ZoneDestination::Retire => return Ok(()),
+            },
+            Self::Created(object) => &mut object.counters,
+            Self::Meld(_) => return Ok(()),
+        };
+        for (kind, value) in chosen {
+            let added = value
+                .checked_sub(
+                    plain
+                        .get(&kind)
+                        .copied()
+                        .unwrap_or(crate::state::GameInt::ZERO),
+                )
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+            if added > crate::state::GameInt::ZERO {
+                let held = counters.entry(kind).or_insert(crate::state::GameInt::ZERO);
+                *held = held
+                    .checked_add(added)
+                    .map_err(|_| EngineFault::ProgramEvaluation)?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn answer(
         mut self,
         view: &MagicEngine,
@@ -264,6 +340,13 @@ impl EntryOperand<'_> {
             Self::Move(request) => {
                 request.entering_designations.push(designation);
                 if let ZoneDestination::Move { counters, .. } = &mut request.destination {
+                    crate::game::entry_counter_choice::apply_entry(
+                        &view.pack,
+                        &choice.abilities,
+                        choice.riot_instances,
+                        &mut request.entering_designations,
+                        counters,
+                    )?;
                     crate::game::tribute::apply_entry(
                         &view.pack,
                         &choice.abilities,
@@ -283,10 +366,18 @@ impl EntryOperand<'_> {
                         &request.entering_designations,
                         counters,
                     )?;
+                    crate::game::unleash::apply_entry(&request.entering_designations, counters)?;
                 }
             }
             Self::Created(object) => {
                 object.designations.push(designation);
+                crate::game::entry_counter_choice::apply_entry(
+                    &view.pack,
+                    &choice.abilities,
+                    choice.riot_instances,
+                    &mut object.designations,
+                    &mut object.counters,
+                )?;
                 crate::game::tribute::apply_entry(
                     &view.pack,
                     &choice.abilities,
@@ -306,6 +397,7 @@ impl EntryOperand<'_> {
                     &object.designations,
                     &mut object.counters,
                 )?;
+                crate::game::unleash::apply_entry(&object.designations, &mut object.counters)?;
             }
         }
         Ok(())

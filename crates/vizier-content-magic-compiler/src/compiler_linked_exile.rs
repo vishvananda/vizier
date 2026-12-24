@@ -1,72 +1,10 @@
-use crate::{AbilityAst, AbilityKind, EffectRecipient, EffectSpec, LinkedExileProcedureKind};
+use crate::{AbilityKind, EffectRecipient, EffectSpec, LinkedExileProcedureKind};
 use std::collections::BTreeSet;
 
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
 };
-
-pub(crate) fn return_attached_group_at_end_step(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::ManageLinkedExile {
-                    recipient: EffectRecipient::AttachedObject,
-                    kind: LinkedExileProcedureKind::ReturnAtNextEndStep,
-                },
-            )],
-            None,
-        ),
-        "activated.linked_exile_attached_group_until_next_end_step",
-        "zone.linked_exile_group_until_next_end_step",
-    )
-}
-
-pub(crate) fn retain_target_and_auras(
-    activation: crate::ActivationSpec,
-    target: crate::TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![crate::ability_spec::one(target)],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::ManageLinkedExile {
-                    recipient: EffectRecipient::Target,
-                    kind: LinkedExileProcedureKind::RetainTargetAndAurasUntilSourceLeavesOrUntaps,
-                },
-            )],
-            None,
-        ),
-        "activated.linked_exile_target_and_auras",
-        "zone.linked_exile_group",
-    )
-}
-
-pub(super) fn retain_target(
-    activation: crate::ActivationSpec,
-    target: crate::TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![crate::ability_spec::one(target)],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::ManageLinkedExile {
-                    recipient: EffectRecipient::Target,
-                    kind: LinkedExileProcedureKind::RetainTarget,
-                },
-            )],
-            None,
-        ),
-        "activated.linked_exile_target_until_source_leaves",
-        "zone.linked_exile_until_source_leaves",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::ManageLinkedExile {
@@ -83,6 +21,14 @@ pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Pro
         return (kind == AbilityKind::Triggered)
             .then(vizier_content_magic::linked_target_exile_program::entry);
     }
+    program(*recipient, *procedure, kind)
+}
+
+pub(crate) fn program(
+    recipient: EffectRecipient,
+    procedure: LinkedExileProcedureKind,
+    kind: AbilityKind,
+) -> Option<Program> {
     let mut required_capabilities = BTreeSet::from([
         Capability::ZoneMoveProposal,
         Capability::CoreAction(ActionKind::ManageLinkedExile),
@@ -215,9 +161,14 @@ pub(crate) fn delayed_payload(effect: &EffectSpec) -> Option<Program> {
     {
         return None;
     }
+    Some(return_group_program())
+}
+
+/// The scheduled child acts on the group retained by its producer.
+pub(crate) fn return_group_program() -> Program {
     let target = Register::new(1, ValueType::Target);
     let mode = Register::new(2, ValueType::Int);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -240,7 +191,7 @@ pub(crate) fn delayed_payload(effect: &EffectSpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 #[cfg(test)]
@@ -289,45 +240,36 @@ mod tests {
     fn assert_linked_exile_returns_only_after_the_source_is_sacrificed() {
         let source = r#"{"oracle_id":"8f7f4061-8998-40e9-b980-c63f27e7a5cd","name":"Safe Haven","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"{2}, {T}: Exile target creature you control.\nAt the beginning of your upkeep, you may sacrifice this land. If you do, return each card exiled with this land to the battlefield under its owner's control."}"#;
         let base = crate::default_ruleset().expect("base ruleset");
-        let card = crate::compile_oracle_fixture(source, &base).expect("Safe Haven card");
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let input = serde_json::from_str(source).unwrap();
+        let (path, result) = compiler.compile_with_path(&input, &base);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
+        let card = result.expect("Safe Haven card");
+        assert_eq!(
+            card.abilities[0].program,
+            program(
+                EffectRecipient::Target,
+                LinkedExileProcedureKind::RetainTarget,
+                AbilityKind::Activated,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            card.abilities[1].program,
+            source_optional_sacrifice_and_return_program()
+        );
+        assert!(card.abilities[1].trigger_optional);
+        assert!(card.abilities.iter().all(|ability| ability.link.is_none()));
         let ruleset = crate::ruleset_for_cards(&base, std::slice::from_ref(&card))
             .expect("Safe Haven ruleset");
         let catalog = crate::build_catalog(vec![card], &ruleset).expect("catalog");
         assert_eq!(catalog.abilities.len(), 2);
-        assert!(catalog.abilities.iter().any(|ability| {
-            ability
-                .programs
-                .resolution
-                .and_then(|id| catalog.program(id))
-                .is_some_and(|program| {
-                    program.operations.iter().any(|operation| {
-                        matches!(
-                            operation,
-                            vizier_rules::Operation::ApplyAction {
-                                kind: ActionKind::ManageLinkedExile,
-                                ..
-                            }
-                        )
-                    })
-                })
-        }));
-        assert!(catalog.abilities.iter().any(|ability| {
-            ability
-                .programs
-                .resolution
-                .and_then(|id| catalog.program(id))
-                .is_some_and(|program| {
-                    program.operations.iter().any(|operation| {
-                        matches!(
-                            operation,
-                            vizier_rules::Operation::ApplyAction {
-                                kind: ActionKind::ManageLinkedExile,
-                                ..
-                            }
-                        )
-                    })
-                })
-        }));
+        assert!(
+            catalog.abilities[1]
+                .traits
+                .contains(&crate::AbilityTrait::OptionalResolution)
+        );
+        assert!(catalog.abilities[1].resolution_sacrifice.is_none());
         let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(

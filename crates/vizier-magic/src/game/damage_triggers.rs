@@ -35,11 +35,12 @@ pub(super) mod transform_tests;
 pub(super) fn collect(
     query: RulesQuery<'_>,
     damage: &DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.objects_in(battlefield) {
+    for source in query.battlefield_ability_sources(battlefield) {
         let Some(ObjectRole::Permanent(permanent)) = query.object(*source).map(|row| &row.role)
         else {
             continue;
@@ -63,10 +64,11 @@ pub(super) fn collect(
                 .trigger
                 .as_ref()
                 .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-            validate_trigger(trigger)?;
+            validate_trigger(query, trigger)?;
             if subject_dispatch::collect(super::token_damage_trigger::Input {
                 query,
                 damage,
+                excess,
                 caused_by,
                 source: *source,
                 controller,
@@ -142,7 +144,7 @@ pub(super) fn collect(
                             source: ObjectReference::Live(*source),
                             controller,
                             caused_by,
-                            captured: if captures_damage_amount(query.pack.catalog(), ability) {
+                            captured: if captures_event_amount(query.pack.catalog(), ability) {
                                 vec![TypedValue::Player(*player), TypedValue::Integer(*amount)]
                             } else {
                                 vec![TypedValue::Player(*player)]
@@ -186,25 +188,38 @@ pub(super) fn collect(
                 (TriggerSubject::DamageRecipientSource, None) => {
                     // One damage event may contain several simultaneous sources.
                     // The source was dealt damage once, regardless of that count.
-                    let received_damage = damage
+                    let needs_amount = captures_event_amount(query.pack.catalog(), ability);
+                    let mut received = crate::state::GameInt::ZERO;
+                    for recipient in damage
                         .assignments
                         .iter()
                         .flat_map(|assignment| &assignment.recipients)
                         .filter(|recipient| recipient_in_game(query, recipient))
-                        .any(|recipient| {
-                            matches!(recipient,
-                                DamageRecipient::Object { object, amount }
-                                    if *object == *source && *amount > crate::state::GameInt::ZERO
-                            )
-                        });
-                    if received_damage {
+                    {
+                        if let DamageRecipient::Object { object, amount } = recipient
+                            && *object == *source
+                            && *amount > crate::state::GameInt::ZERO
+                        {
+                            received = received
+                                .checked_add(*amount)
+                                .map_err(|_| EngineFault::ProgramEvaluation)?;
+                            if !needs_amount {
+                                break;
+                            }
+                        }
+                    }
+                    if received > crate::state::GameInt::ZERO {
                         output.push(ObservedTrigger {
                             address: query.address(),
                             ability: ability.clone(),
                             source: ObjectReference::Live(*source),
                             controller,
                             caused_by,
-                            captured: Vec::new(),
+                            captured: if needs_amount {
+                                vec![TypedValue::Integer(received)]
+                            } else {
+                                Vec::new()
+                            },
                         });
                     }
                 }
@@ -240,7 +255,9 @@ pub(super) fn collect(
             }
         }
     }
-    delayed::collect(query, damage, caused_by, output)?;
+    subject_dispatch::matching::collect_graveyard(query, (damage, excess, caused_by), output)?;
+    super::ring::observe_damage(query, damage, caused_by, output)?;
+    delayed::collect(query, damage, excess, caused_by, output)?;
     Ok(())
 }
 
@@ -281,6 +298,52 @@ fn current_damage_abilities<'a>(
     Ok(definitions)
 }
 
+/// The excess of each damaged permanent, read before the damage (rule
+/// 120.10) and only while an ability on the board or a created watcher counts
+/// it. A release with no such ability pays one flag test. Else the work is one
+/// read of the abilities of each permanent that can observe.
+pub(super) fn excess_before(
+    query: RulesQuery<'_>,
+    damage: &DamageEvent,
+) -> Result<std::collections::BTreeMap<vizier_core::ObjectId, i64>, EngineFault> {
+    if !query.pack.watches_excess_damage() || !excess_is_watched(query)? {
+        return Ok(std::collections::BTreeMap::new());
+    }
+    super::damage_outcome::excess_by_object(query, damage)
+}
+
+fn excess_is_watched(query: RulesQuery<'_>) -> Result<bool, EngineFault> {
+    let counts = |id| {
+        query
+            .pack
+            .catalog()
+            .ability(id)
+            .and_then(|ability| ability.trigger.as_ref())
+            .is_some_and(|trigger| {
+                matches!(
+                    trigger.subject,
+                    TriggerSubject::MatchingDamage(watch) if watch.watches_excess()
+                )
+            })
+    };
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    for source in query.battlefield_ability_sources(battlefield) {
+        let current = query
+            .current_characteristics_shared(*source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        if current.abilities.iter().any(|id| counts(*id)) {
+            return Ok(true);
+        }
+    }
+    Ok(query.effects().any(|(_, effect)| {
+        matches!(&effect.kind, crate::state::EffectKind::DelayedTrigger(delayed) if counts(delayed.ability))
+    }))
+}
+
+#[cfg(test)]
+#[path = "damage_excess_tests.rs"]
+mod excess_tests;
+
 /// Totals the surviving recipients' damage from one assignment.
 fn assignment_total(
     query: RulesQuery<'_>,
@@ -305,7 +368,10 @@ fn assignment_total(
         })
 }
 
-fn validate_trigger(trigger: &vizier_content_magic::TriggerDefinition) -> Result<(), EngineFault> {
+fn validate_trigger(
+    query: RulesQuery<'_>,
+    trigger: &vizier_content_magic::TriggerDefinition,
+) -> Result<(), EngineFault> {
     let attached_damage_scope = trigger.controller_scope
         == TriggerControllerScope::SourceController
         && ((trigger.subject == TriggerSubject::AttachedObject
@@ -318,6 +384,7 @@ fn validate_trigger(trigger: &vizier_content_magic::TriggerDefinition) -> Result
             || (matches!(
                 trigger.subject,
                 TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                    | TriggerSubject::ControlledCreatureCombatDamage
             ) && trigger.object_filter == Some(TargetPredicate::Player))
             || ((trigger.subject == TriggerSubject::ControlledCreatureTokensCombatDamage
                 || trigger.subject == TriggerSubject::ControlledEnchantedCreatureCombatDamage)
@@ -331,7 +398,55 @@ fn validate_trigger(trigger: &vizier_content_magic::TriggerDefinition) -> Result
             trigger.object_filter,
             Some(TargetPredicate::Player | TargetPredicate::OpponentPlayer)
         );
-    if trigger.condition_program.is_some()
+    // The command boundary and resolution both evaluate a condition on the
+    // source and its controller (rule 603.4). The combat recipient stays a
+    // distinct resolution parameter (for example, a discard after combat
+    // damage). An attached-object subject would give such a program the host.
+    // "That player", the recipient of the hit, can follow them under its role.
+    let unsupported_condition = trigger.condition_program.is_some_and(|id| {
+        trigger.subject == TriggerSubject::AttachedObject
+            || !query.pack.catalog().program(id).is_some_and(|program| {
+                let event = vizier_content_magic::event_parameter(
+                    program,
+                    vizier_content_magic::EventRole::Player,
+                );
+                let is_player = |register: &vizier_rules::Register| {
+                    register.value_type == vizier_rules::ValueType::Player
+                };
+                let is_object = |register: &vizier_rules::Register| {
+                    register.value_type == vizier_rules::ValueType::Object
+                };
+                // A condition of the event itself reads facts of the hit, and
+                // the boundary tests it (rule 603.2).
+                if program.kind == vizier_rules::ProgramKind::TriggerEventCondition {
+                    return true;
+                }
+                // A creature's hit on a player keeps its dealer for a
+                // condition that names it by role, and no player.
+                if matches!(
+                    trigger.subject,
+                    TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                        | TriggerSubject::ControlledCreatureCombatDamage
+                ) && event.is_none()
+                    && vizier_content_magic::reads_event_values(program)
+                {
+                    return program.kind == vizier_rules::ProgramKind::TriggerCondition;
+                }
+                program.kind == vizier_rules::ProgramKind::TriggerCondition
+                    && match program.parameters.as_slice() {
+                        [player] => is_player(player),
+                        [source, player] if Some(*player) != event => {
+                            is_object(source) && is_player(player)
+                        }
+                        [player, observed] => is_player(player) && Some(*observed) == event,
+                        [source, player, observed] => {
+                            is_object(source) && is_player(player) && Some(*observed) == event
+                        }
+                        _ => false,
+                    }
+            })
+    });
+    if unsupported_condition
         || trigger.step.is_some()
         || trigger.from_zone.is_some()
         || trigger.to_zone.is_some()
@@ -407,27 +522,53 @@ mod recipient_tests;
 #[cfg(test)]
 pub(in crate::game) use recipient_tests::source_damage_triggers_once_per_event_only_for_positive_received_damage;
 
-/// Only amount-consuming damage programs extend the historical capture tuple.
-pub(super) fn captures_damage_amount(
+/// Whether the ability reads the amount of its event, so that the observer
+/// stores it. An observer of another event uses the same test.
+pub(super) fn captures_event_amount(
     catalog: &vizier_content_magic::DefinitionCatalog,
     ability: &vizier_content_magic::AbilityDefinition,
 ) -> bool {
-    ability
-        .programs
-        .resolution
+    // A condition of the event can test the amount too (rule 603.2).
+    let tested = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.condition_program)
         .and_then(|id| catalog.program(id))
         .is_some_and(|program| {
-            program.operations.iter().any(|op| {
-                matches!(
-                    op,
-                    vizier_rules::Operation::ApplyAction {
-                        kind: vizier_rules::ActionKind::AddResource,
-                        inputs,
-                        ..
-                    } if inputs.get(2).is_some_and(|amount| program.parameters.contains(amount))
-                )
-            })
-        })
+            vizier_content_magic::event_parameter(program, vizier_content_magic::EventRole::Amount)
+                .is_some()
+        });
+    // An integer resolution parameter reads the observed amount. A number chosen on resolution has its own binding.
+    tested
+        || ability.resolution_number_choice.is_none()
+            && ability
+                .programs
+                .resolution
+                .and_then(|id| catalog.program(id))
+                .is_some_and(|program| {
+                    program
+                        .parameters
+                        .iter()
+                        .any(|parameter| parameter.value_type == vizier_rules::ValueType::Int)
+                })
+}
+
+/// The object of a watched damage event that the resolving program names.
+/// The watch stores that one object.
+pub(super) fn watched_object(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    ability: &vizier_content_magic::AbilityDefinition,
+) -> Option<vizier_content_magic::EventRole> {
+    let program = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))?;
+    [
+        vizier_content_magic::EventRole::Dealer,
+        vizier_content_magic::EventRole::Object,
+    ]
+    .into_iter()
+    .find(|role| vizier_content_magic::event_parameter(program, *role).is_some())
 }
 
 #[cfg(test)]

@@ -26,6 +26,18 @@ pub(super) fn matches(
                 matches!(member, Object(_)) && !members[..index].contains(member)
             });
     }
+    // The observer keeps the described permanent for "it".
+    if trigger.described_subject().is_some() {
+        // An attack also keeps the defending player of that attacker.
+        let defender = event == TriggerEventKind::AttackersDeclared
+            && trigger.captures == [vizier_content_magic::TriggerCapture::DefendingPlayer];
+        return trigger.event == event
+            && if defender {
+                matches!(values, [Object(_), Player(_)])
+            } else {
+                matches!(values, [Object(_)])
+            };
+    }
     if event == TriggerEventKind::BecomesBlocked
         && trigger.subject == TriggerSubject::AttachedObject
         && trigger.additional_events.is_empty()
@@ -122,6 +134,19 @@ pub(super) fn matches(
         TriggerSubject::AttacksAttachedOrSourcePlayer => {
             event == TriggerEventKind::AttackersDeclared && values.is_empty()
         }
+        // The trigger of a whole declaration keeps no member of it.
+        TriggerSubject::SimultaneousMatching => {
+            matches!(
+                event,
+                TriggerEventKind::AttackersDeclared
+                    | TriggerEventKind::BecomesBlocking
+                    | TriggerEventKind::BecomesBlocked
+            ) && if trigger.captures.is_empty() {
+                values.is_empty()
+            } else {
+                matches!(values, [Player(_)])
+            }
+        }
         TriggerSubject::AttachedDamageRecipientObject
         | TriggerSubject::AttachedCombatDamageRecipient
         | TriggerSubject::DamagedAttachedObject
@@ -131,8 +156,10 @@ pub(super) fn matches(
         | TriggerSubject::EnchantedCreatureCombatDamage
         | TriggerSubject::DamagedByAttachedSourceThisTurn
         | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+        | TriggerSubject::ControlledCreatureCombatDamage
         | TriggerSubject::ControlledEnchantedCreatureCombatDamage
         | TriggerSubject::ControlledCreatureTokensCombatDamage
+        | TriggerSubject::MatchingDamage(_)
         | TriggerSubject::Any
         | TriggerSubject::EnteredTappedPermanent
         | TriggerSubject::Source
@@ -145,12 +172,15 @@ pub(super) fn matches(
         | TriggerSubject::DamageRecipientController
         | TriggerSubject::SourceWithGreaterPowerAttacker
         | TriggerSubject::SourceAttackingMostLifePlayer
+        | TriggerSubject::SourceAttackingAlone
         | TriggerSubject::SourceWithTwoOtherAttackers
         | TriggerSubject::CombatAttacker
         | TriggerSubject::CombatBlocker => {
-            if trigger.captures.as_slice()
-                == [vizier_content_magic::TriggerCapture::DefendingPlayer]
-            {
+            if matches!(
+                trigger.captures.as_slice(),
+                [vizier_content_magic::TriggerCapture::DefendingPlayer
+                    | vizier_content_magic::TriggerCapture::AttackingPlayer]
+            ) {
                 matches!(values, [Player(_)])
             } else {
                 values.is_empty()

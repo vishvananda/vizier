@@ -8,7 +8,8 @@ pub(super) fn render_observed_spell_copy(
     let program = resolution_program(catalog, ability)?;
     if trigger.event != TriggerEventKind::SpellCast
         || !trigger.captures.is_empty()
-        || !crate::casualty::is_copy_program(program)
+        || !(crate::casualty::is_copy_program(program)
+            || crate::casualty::is_same_targets_copy_program(program))
     {
         return Err(invalid());
     }
@@ -16,11 +17,14 @@ pub(super) fn render_observed_spell_copy(
     append_spell_cast_prefix(&mut output, catalog, trigger)?;
     output.text(
         if crate::casualty::is_optional_observed_copy(ability, program) {
-            ", you may copy it. You may choose new targets for the copy."
+            ", you may copy it."
         } else {
-            ", copy it. You may choose new targets for the copy."
+            ", copy it."
         },
     );
+    if crate::casualty::is_copy_program(program) {
+        output.text(" You may choose new targets for the copy.");
+    }
     Ok(output.finish())
 }
 

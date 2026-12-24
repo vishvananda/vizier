@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.damage_replacement.source_gone";
+case = "Torbran adds nothing to damage dealt after Torbran has left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-source-gone", "negative", "timing"];
+covers = ["604.2", "611.3b", "614.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8c3495bf-02e7-4ad9-949d-92eb3d2b662a" as $torbran { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  checkpoint;
+  B cast $murder targeting $torbran;
+}

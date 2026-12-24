@@ -1,0 +1,27 @@
+# The counter is part of the entry.
+compliance = 5;
+id = "foundation.counter_kinds.finality_returned";
+case = "A creature returned with a finality counter is exiled when it would die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-kinds", "persistence:counter-kinds-finality-returned"];
+covers = ["122.1h", "122.6", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $returned { owner = A; zone = graveyard; }
+  card oracle "a7fea839-d7d7-48b4-aeaf-133767532e32" as $rite { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { white: 1, black: 6 };
+}
+
+actions {
+  A cast $rite targeting $returned hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $murder targeting $returned hold;
+  A pass priority;
+  B pass priority;
+}

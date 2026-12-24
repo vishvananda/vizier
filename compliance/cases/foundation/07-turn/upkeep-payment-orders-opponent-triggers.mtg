@@ -16,6 +16,8 @@ state {
     owner = B; controller = B; zone = battlefield; tapped = true;
     controlled_since = before_current_turn;
   }
+  card "Sol Ring" as $ring { owner = B; controller = B; zone = battlefield; }
+  card "Mind Stone" as $stone { owner = B; controller = B; zone = battlefield; }
   card "Manabarbs" as $first { owner = A; controller = A; zone = battlefield; }
   card "Manabarbs" as $second { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $mountain { owner = B; controller = B; zone = battlefield; }

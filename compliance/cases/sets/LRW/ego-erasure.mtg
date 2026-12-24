@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.ego-erasure";
+case = "Ego Erasure is a Dinosaur spell by changeling and gives the creatures of the target player -2/-0 and no creature types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Ego Erasure"];
+covers = ["702.73a", "611.2c", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a7a47969-b29a-4f99-9500-29c59af43c48" as $card { owner = A; zone = hand; }
+  card oracle "bba6075b-8bbb-4496-80a9-bfa7f003d1e8" as $caller { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+}

@@ -70,6 +70,7 @@ pub(super) fn activated(
                 graveyard_subtype: None,
                 tracking: ActivationTracking::None,
                 authority: ActivationAuthority::Controller,
+                equip: false,
                 resolution_payment: None,
                 resolution_object_choice: None,
                 resolution_objects: Vec::new(),

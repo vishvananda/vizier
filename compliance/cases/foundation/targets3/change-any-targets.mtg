@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.targets3.change_any_targets";
+case = "Sideswipe changes one target of two and keeps the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "instant", "retarget"];
+covers = ["115.7c", "702.47"];
+
+state {
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $ray { owner = A; zone = hand; }
+  card oracle "e65a8ab8-84a7-4fe2-b009-ceb87bec6b4e" as $text { owner = A; zone = hand; }
+  card oracle "07180afc-5c63-42e0-907b-0ed52f777165" as $side { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1, colorless: 1 };
+}
+
+actions {
+  A begin_cast $ray;
+  A choose for $ray choice 0 = B;
+  A payment splice $text;
+  A choose for $ray choice 0 = B;
+  A choose for $ray choice 1 = $bears;
+  A pass priority;
+  B cast $side targeting $ray hold;
+  B pass priority;
+  A pass priority;
+  B choose for $side choice 0 = A;
+  B choose for $side choice 1 = [];
+  A pass priority;
+  B pass priority;
+}

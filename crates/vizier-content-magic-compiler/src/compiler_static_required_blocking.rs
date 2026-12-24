@@ -1,15 +1,5 @@
 //! A requirement on the attacker, satisfied once by any legal block.
 
-pub(crate) fn source_must_be_blocked() -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-            crate::StaticRuleEffect::MustBeBlockedIfAble,
-        )),
-        "static.must_be_blocked_if_able",
-        "combat.blocking_requirement",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     pub(crate) fn required_blocking_compiles_roundtrips_and_renders() {
@@ -24,6 +14,8 @@ pub(crate) mod tests {
             })
             .to_string();
             let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("compile");
+            // Node lowering prints the card's name as the text names it.
+            let printed = crate::catalog_builder::display::is_node_lowered(&compiled.abilities[0]);
             assert_eq!(
                 crate::decode_static_operation(&compiled.abilities[0].program),
                 Ok(crate::StaticOperation::MustBeBlockedIfAble)
@@ -37,7 +29,11 @@ pub(crate) mod tests {
                 .render_card(pack.catalog.cards[0].id);
             assert_eq!(
                 report.plain_text(&pack.catalog).expect("render"),
-                "This creature must be blocked if able."
+                if printed {
+                    format!("{subject} must be blocked if able.")
+                } else {
+                    "This creature must be blocked if able.".to_owned()
+                }
             );
         }
         assert_eq!(

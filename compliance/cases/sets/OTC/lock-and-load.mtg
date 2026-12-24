@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.OTC.lock-and-load";
+case = "Lock and Load draws one card plus one for each other instant and sorcery its controller cast this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Lock and Load"];
+covers = ["608.2c", "608.2h", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "9355db6e-d8eb-43be-9c1d-04f1806dc366" as $l1 { owner = A; zone = hand; }
+  card oracle "9355db6e-d8eb-43be-9c1d-04f1806dc366" as $l2 { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sp { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $bsp { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1;
+  }
+}
+
+actions {
+  A cast $sp;
+  A cast $l1;
+  A cast $thopter;
+  A cast $l2 hold;
+  A pass priority;
+  B cast $bsp hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

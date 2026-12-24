@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J22.isu-the-abominable-decline";
+case = "Declining the payment for a snow land from the top gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Isu the Abominable"];
+covers = ["401.5", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $rest;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $sf;
+  }
+}
+
+actions {
+  A play $sf;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A payment cancel;
+}

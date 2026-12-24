@@ -87,11 +87,21 @@ pub(crate) fn target_and_grant_use_the_same_keyword() {
         &base,
     )
     .unwrap();
-    assert!(matches!(
-        &targeted.abilities[0].spec.targets[0].predicate,
-        crate::TargetSpecPredicate::PermanentCharacteristics { required_keywords, .. }
-            if required_keywords == &[crate::GrantedKeyword::Horsemanship]
-    ));
+    assert_eq!(
+        targeted.abilities[0].spec.targets[0].predicate,
+        crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(vec![
+                vizier_rules::ObjectPredicate::CardTypes(
+                    crate::PermanentType::Creature.runtime_bit()
+                ),
+                vizier_rules::ObjectPredicate::Keyword(
+                    crate::GrantedKeyword::Horsemanship.runtime_tag()
+                ),
+            ]),
+            inputs: vec![],
+        }
+    );
     let granted = compile_json_line(
         &source(
             "{T}: Target creature gains horsemanship until end of turn.",
@@ -100,11 +110,8 @@ pub(crate) fn target_and_grant_use_the_same_keyword() {
         &base,
     )
     .unwrap();
-    assert!(matches!(
-        granted.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::GrantKeyword {
-            keyword: crate::GrantedKeyword::Horsemanship,
-            ..
-        }]
-    ));
+    assert_eq!(
+        granted.abilities[0].keywords,
+        [crate::GrantedKeyword::Horsemanship]
+    );
 }

@@ -14,7 +14,8 @@ definitions {
 }
 
 state {
-  mana A = { white: 1, colorless: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
   card "Gallantry" as $spell { owner = A; controller = A; zone = hand; }
   card @attacker as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card @blocker as $target { owner = B; controller = B; zone = battlefield; }

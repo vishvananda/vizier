@@ -276,6 +276,8 @@ mod execute;
 #[cfg(test)]
 mod exert_exhaust_packet_tests;
 #[cfg(test)]
+mod exert_node_tests;
+#[cfg(test)]
 mod exploit_foundation_tests;
 #[cfg(test)]
 mod fabricate_tests;
@@ -405,6 +407,8 @@ mod object_coin_receipt_tests;
 mod observation_text;
 mod observe;
 #[cfg(test)]
+mod offered_sacrifice_scale_tests;
+#[cfg(test)]
 mod ogw_devoid_activation_tests;
 #[cfg(test)]
 mod opening_battlefield_tests;
@@ -456,6 +460,8 @@ mod reviewed_card_packet_tests;
 mod ritual_of_steel_packet_tests;
 #[cfg(test)]
 mod sacrifice_activation_packet_tests;
+#[cfg(test)]
+mod script_permanents;
 #[cfg(test)]
 mod shadow_shroud_packet_tests;
 #[cfg(test)]
@@ -519,9 +525,9 @@ mod waterbend_integration_tests;
 mod web_slinging_foundation_tests;
 
 pub use adapter::{
-    AdapterCapabilities, AdapterResult, MAXIMUM_HEADER_BYTES, MAXIMUM_INPUT_BYTES,
-    SUPPORTED_ORACLE_PACK, ability_list, capabilities, execute_source, execute_source_with_path,
-    expand_source, run_batch, run_batch_paired, run_batch_with_path,
+    AdapterCapabilities, AdapterResult, MAXIMUM_HEADER_BYTES, MAXIMUM_INPUT_BYTES, ability_list,
+    capabilities, execute_source, execute_source_with_path, expand_source, run_batch,
+    run_batch_paired, run_batch_with_path,
 };
 pub use adapter::{
     ability_list_in_oracle_pack, check_published_oracle_pack, execute_source_in_oracle_pack,
@@ -627,6 +633,43 @@ mod commander_modes_tests;
 #[cfg(test)]
 mod craft_distinct_types_archive_tests;
 #[cfg(test)]
+mod fetch_search_tests;
+#[cfg(test)]
+mod static_token_node_tests;
+
+#[cfg(test)]
+mod discard_hand_node_tests;
+#[cfg(test)]
+mod energy_activation_node_tests;
+#[cfg(test)]
+mod group_library_choice_tests;
+#[cfg(test)]
+mod node_activation_observer_tests;
+#[cfg(test)]
+mod node_becomes_target_tests;
+#[cfg(test)]
+mod node_keyword_loss_tests;
+#[cfg(test)]
+mod node_life_gain_total_tests;
+#[cfg(test)]
+mod node_opposing_caster_payment_tests;
+#[cfg(test)]
+mod node_remove_all_counters_tests;
+#[cfg(test)]
+mod node_source_counter_payment_tests;
+#[cfg(test)]
+mod node_spell_caster_payment_tests;
+#[cfg(test)]
+mod node_subtype_union_tests;
+#[cfg(test)]
+mod node_tap_state_tests;
+#[cfg(test)]
+mod node_turn_player_payment_tests;
+#[cfg(test)]
+mod node_ward_discard_tests;
+#[cfg(test)]
+mod noncreature_spell_tests;
+#[cfg(test)]
 mod perch_gift_archive_tests;
 #[cfg(test)]
 mod player_view_cloak_tests;
@@ -652,6 +695,10 @@ mod player_view_retrace_tests;
 mod player_view_saddle_tests;
 #[cfg(test)]
 mod player_view_suspect_tests;
+#[cfg(test)]
+mod return_after_tests;
+#[cfg(test)]
+mod source_counter_cost_node_tests;
 
 #[cfg(test)]
 mod player_view_any_player_payment_tests;
@@ -705,6 +752,8 @@ mod monarch_root_tests;
 #[cfg(test)]
 mod oracle_aura_tests;
 
+#[cfg(test)]
+mod entry_question_recipient_tests;
 #[cfg(test)]
 mod liquimetal_coating_root_tests;
 #[cfg(test)]
@@ -942,3 +991,9 @@ mod scavenge_intrinsic_archive_tests;
 
 #[cfg(test)]
 mod riot_intrinsic_archive_tests;
+
+#[cfg(test)]
+mod graveyard_exile_foundation_tests;
+
+#[cfg(test)]
+mod graveyard_exile_types_foundation_tests;

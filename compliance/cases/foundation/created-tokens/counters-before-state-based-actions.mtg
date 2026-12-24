@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.created_tokens.counters_before_state_based_actions";
+case = "A 0/0 token receives its counters before state-based actions are checked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "create-token"];
+covers = ["608.2c", "704.3", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ce690421-db1d-4177-a2db-338f29aab623" as $fractal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fractal choosing { variable x = 2; };
+}

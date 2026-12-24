@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOI.gone-missing";
+case = "Gone Missing puts a creature on top of its owner's library, who is not its controller, the caster investigates, and the owner draws that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Gone Missing"];
+covers = ["108.3", "701.16a", "121.1", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a31a66ee-5ddf-4d70-9ae9-725fc7327706" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

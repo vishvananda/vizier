@@ -19,6 +19,39 @@ pub(super) struct PendingOrder {
     pub options: Vec<PendingReplacementOption>,
 }
 
+/// What a life gain becomes when a rule replaces it (rule 614.1a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum GainOutcome {
+    /// Draw that many cards.
+    Draw,
+    /// Lose that much life.
+    Lose,
+    /// Gain no life.
+    Nothing,
+}
+
+const fn outcome_of(kind: ReplacementChoiceKind) -> Option<GainOutcome> {
+    match kind {
+        ReplacementChoiceKind::LifeGainWithDraw => Some(GainOutcome::Draw),
+        ReplacementChoiceKind::LifeGainAsLoss => Some(GainOutcome::Lose),
+        ReplacementChoiceKind::LifeGainPrevented => Some(GainOutcome::Nothing),
+        ReplacementChoiceKind::SkipDraw
+        | ReplacementChoiceKind::SkipTurn
+        | ReplacementChoiceKind::DeathExile
+        | ReplacementChoiceKind::DeathReturnToHand
+        | ReplacementChoiceKind::DeathToLibrary
+        | ReplacementChoiceKind::Regeneration
+        | ReplacementChoiceKind::UmbraArmor
+        | ReplacementChoiceKind::AuraIndestructible
+        | ReplacementChoiceKind::DestructionRemoveDamage
+        | ReplacementChoiceKind::ShieldCounter
+        | ReplacementChoiceKind::CountMultiplied
+        | ReplacementChoiceKind::CountIncreased
+        | ReplacementChoiceKind::CountHalved
+        | ReplacementChoiceKind::CountOfTokens => None,
+    }
+}
+
 pub(super) fn plan<'a>(
     query: impl Into<RulesQuery<'a>>,
     plan: BoundaryPlan,
@@ -26,7 +59,12 @@ pub(super) fn plan<'a>(
     let mut affected = BTreeMap::new();
     plan_with(query.into(), plan, |query, player, _, _| {
         if let std::collections::btree_map::Entry::Vacant(entry) = affected.entry(player) {
-            entry.insert(replaces_gain(query, player)?);
+            let outcome = if replaces_gain(query, player)? {
+                Some(GainOutcome::Draw)
+            } else {
+                others_outcome(query, player)?
+            };
+            entry.insert(outcome);
         }
         Ok(affected[&player])
     })
@@ -51,9 +89,11 @@ pub(super) fn plan_command(
 
     let mut candidates = BTreeMap::new();
     let mut order = None;
+    // The order of count rules has its own answers in the same history.
     let mut retained = cursor
         .into_iter()
         .flat_map(|cursor| &cursor.rule_replacement_selections)
+        .filter(|answer| matches!(answer.proposal, RuleReplacementProposal::LifeGain { .. }))
         .peekable();
     let plan = plan_with(
         engine.rules_query(),
@@ -75,20 +115,24 @@ pub(super) fn plan_command(
                 let answer = retained.next().expect("peeked life replacement answer");
                 if !answer.is_valid()
                     || !options.iter().any(|option| {
-                        answer
-                            .selected
-                            .is_some_and(|selected| selected.source == option.source)
+                        answer.selected.is_some_and(|selected| {
+                            selected.source == option.source && selected.kind == option.kind
+                        })
                     })
                 {
                     return Err(EngineFault::InvalidInFlightChoices);
                 }
+                return Ok(answer
+                    .selected
+                    .and_then(|selected| outcome_of(selected.kind)));
             } else if options.len() > 1 && order.is_none() {
                 order = Some(PendingOrder {
                     proposal,
                     options: options.clone(),
                 });
             }
-            Ok(!options.is_empty())
+            // A plan that waits for the order is discarded.
+            Ok(options.first().and_then(|option| outcome_of(option.kind)))
         },
     )?;
     if retained.next().is_some() {
@@ -97,11 +141,65 @@ pub(super) fn plan_command(
     Ok((plan, order))
 }
 
+/// A player draws in place of a lifelink gain: their own rule says so and no
+/// rule of another player replaces the gain (rules 614.1a and 702.15b). The
+/// gain from the damage is then left out (`damage_life_gain`).
+pub(super) fn draws_instead(query: RulesQuery<'_>, player: PlayerId) -> Result<bool, EngineFault> {
+    Ok(replaces_gain(query, player)?
+        && super::life_gain_prohibition::gain_allowed(query, player)?
+        && others_outcome(query, player)?.is_none())
+}
+
+/// The draws that replace these lifelink gains, one instruction for each
+/// source. The gain itself is staged with the damage.
+pub(super) fn lifelink_draws(
+    query: RulesQuery<'_>,
+    planned: &[super::damage_life_gain::PlannedLifelink],
+) -> Result<Vec<super::draw::DrawInstruction>, EngineFault> {
+    let mut draws = Vec::new();
+    for &(player, amount) in planned.iter().flat_map(|damage| &damage.gains) {
+        if draws_instead(query, player)? {
+            draws.push(super::draw::DrawInstruction {
+                player,
+                count: amount.get(),
+                observation: None,
+            });
+        }
+    }
+    Ok(draws)
+}
+
+fn plan_lifelink_draws(query: RulesQuery<'_>, plan: &mut BoundaryPlan) -> Result<(), EngineFault> {
+    if plan.lifelink.is_some() {
+        return Ok(());
+    }
+    let events = [&plan.before, &plan.middle, &plan.post_middle, &plan.after];
+    let planned = super::damage_life_gain::planned(query, events.into_iter().flatten())?;
+    let draws = lifelink_draws(query, &planned)?;
+    plan.lifelink = Some(planned);
+    if plan.ordered_draws.is_empty() {
+        plan.draws.extend(draws);
+    } else {
+        plan.ordered_draws.extend(
+            draws
+                .into_iter()
+                .map(crate::state::ResolutionMutation::Draw),
+        );
+    }
+    Ok(())
+}
+
 fn plan_with(
     query: RulesQuery<'_>,
     mut plan: BoundaryPlan,
-    mut conversion: impl FnMut(RulesQuery<'_>, PlayerId, i64, u32) -> Result<bool, EngineFault>,
+    mut conversion: impl FnMut(
+        RulesQuery<'_>,
+        PlayerId,
+        i64,
+        u32,
+    ) -> Result<Option<GainOutcome>, EngineFault>,
 ) -> Result<BoundaryPlan, EngineFault> {
+    plan_lifelink_draws(query, &mut plan)?;
     let game = query.address().game;
     if ![&plan.before, &plan.middle, &plan.post_middle, &plan.after]
         .into_iter()
@@ -114,6 +212,8 @@ fn plan_with(
         return Ok(plan);
     }
     let mut occurrence = 0_u32;
+    // How far a replaced gain moves the later totals of its player.
+    let mut shifts = BTreeMap::<PlayerId, i64>::new();
     for events in [
         &mut plan.before,
         &mut plan.middle,
@@ -121,7 +221,19 @@ fn plan_with(
         &mut plan.after,
     ] {
         let mut retained = Vec::with_capacity(events.len());
-        for event in events.drain(..) {
+        for mut event in events.drain(..) {
+            if let MagicEventKind::LifeChanged {
+                game: event_game,
+                player,
+                before,
+                after,
+            } = &mut event
+                && *event_game == game
+                && let Some(&shift) = shifts.get(player)
+            {
+                *before = shifted(*before, shift)?;
+                *after = shifted(*after, shift)?;
+            }
             if !super::life_gain_prohibition::allowed(query, &event)? {
                 continue;
             }
@@ -138,15 +250,43 @@ fn plan_with(
                     .get()
                     .checked_sub(before.get())
                     .ok_or(EngineFault::LifeOverflow)?;
-                let replaced = query.player_is_playing(*player)
-                    && conversion(query, *player, amount, occurrence)?;
+                let outcome = if query.player_is_playing(*player) {
+                    conversion(query, *player, amount, occurrence)?
+                } else {
+                    None
+                };
                 occurrence = occurrence.checked_add(1).ok_or(EngineFault::LifeOverflow)?;
-                if replaced {
-                    plan.draws.push(super::draw::DrawInstruction {
-                        player: *player,
-                        count: amount,
-                        observation: None,
-                    });
+                if let Some(outcome) = outcome {
+                    // The total that the player keeps in place of the gain.
+                    let kept = match outcome {
+                        GainOutcome::Draw => {
+                            plan.draws.push(super::draw::DrawInstruction {
+                                player: *player,
+                                count: amount,
+                                observation: None,
+                            });
+                            *before
+                        }
+                        GainOutcome::Nothing => *before,
+                        GainOutcome::Lose => {
+                            super::life_gain_prohibition::change(query, *player, *before, -amount)?
+                                .unwrap_or(*before)
+                        }
+                    };
+                    let shift = shifts.entry(*player).or_insert(0);
+                    *shift = kept
+                        .get()
+                        .checked_sub(after.get())
+                        .and_then(|change| shift.checked_add(change))
+                        .ok_or(EngineFault::LifeOverflow)?;
+                    if kept != *before {
+                        retained.push(MagicEventKind::LifeChanged {
+                            game,
+                            player: *player,
+                            before: *before,
+                            after: kept,
+                        });
+                    }
                     continue;
                 }
             }
@@ -155,6 +295,79 @@ fn plan_with(
         *events = retained;
     }
     Ok(plan)
+}
+
+fn shifted(
+    total: vizier_core::CheckedI64,
+    shift: i64,
+) -> Result<vizier_core::CheckedI64, EngineFault> {
+    total
+        .get()
+        .checked_add(shift)
+        .map(Into::into)
+        .ok_or(EngineFault::LifeOverflow)
+}
+
+/// What the rule of one permanent makes of a life gain of `player`, where the
+/// permanent has another controller or speaks of each player.
+fn source_outcome(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    player: PlayerId,
+) -> Result<Option<GainOutcome>, EngineFault> {
+    if !query.pack.replaces_others_life_gain() {
+        return Ok(None);
+    }
+    let Some(object) = query.object(source) else {
+        return Ok(None);
+    };
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return Ok(None);
+    };
+    if permanent.phased_out {
+        return Ok(None);
+    }
+    let characteristics = query
+        .current_characteristics_shared(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let Some(controller) = characteristics.controller else {
+        return Ok(None);
+    };
+    let opponent = query.players_are_opponents(controller, player);
+    Ok(characteristics
+        .abilities
+        .iter()
+        .filter_map(|ability| query.pack.catalog().ability(*ability))
+        .flat_map(|ability| query.pack.ability_static_restrictions(ability))
+        .find_map(|(_, restriction)| {
+            if let StaticRestriction::ReplaceLifeGain { each_player, loses } = restriction
+                && (*each_player || opponent)
+            {
+                Some(if *loses {
+                    GainOutcome::Lose
+                } else {
+                    GainOutcome::Nothing
+                })
+            } else {
+                None
+            }
+        }))
+}
+
+/// The first rule of another player's permanent that replaces a gain.
+pub(super) fn others_outcome(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Option<GainOutcome>, EngineFault> {
+    if !query.pack.replaces_others_life_gain() {
+        return Ok(None);
+    }
+    for &source in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None)) {
+        if let Some(outcome) = source_outcome(query, source, player)? {
+            return Ok(Some(outcome));
+        }
+    }
+    Ok(None)
 }
 
 pub(in crate::game) fn has_order_choice(
@@ -169,22 +382,29 @@ fn options(
     player: PlayerId,
 ) -> Result<Vec<PendingReplacementOption>, EngineFault> {
     let mut options = Vec::new();
-    for &source in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
-        if super::loss::source_has_restriction(
+    for &source in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None)) {
+        let kind = if super::loss::source_has_restriction(
             query,
             source,
             player,
             &StaticRestriction::ReplaceLifeGainWithDraw,
         )? {
-            let id = u32::try_from(options.len() + 1)
-                .map_err(|_| EngineFault::InvalidInFlightChoices)?;
-            options.push(PendingReplacementOption {
-                id,
-                kind: ReplacementChoiceKind::LifeGainWithDraw,
-                source: Some(source),
-                effect: None,
-            });
-        }
+            ReplacementChoiceKind::LifeGainWithDraw
+        } else {
+            match source_outcome(query, source, player)? {
+                Some(GainOutcome::Lose) => ReplacementChoiceKind::LifeGainAsLoss,
+                Some(GainOutcome::Nothing) => ReplacementChoiceKind::LifeGainPrevented,
+                Some(GainOutcome::Draw) | None => continue,
+            }
+        };
+        let id =
+            u32::try_from(options.len() + 1).map_err(|_| EngineFault::InvalidInFlightChoices)?;
+        options.push(PendingReplacementOption {
+            id,
+            kind,
+            source: Some(source),
+            effect: None,
+        });
     }
     Ok(options)
 }
@@ -200,7 +420,8 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> Option<&InFlightAction> 
         matches!(
             cursor.stage,
             InFlightStage::ReplacementChoice {
-                proposal: RuleReplacementProposal::LifeGain { .. },
+                proposal: RuleReplacementProposal::LifeGain { .. }
+                    | RuleReplacementProposal::CountedEvent { .. },
                 ..
             }
         )
@@ -214,6 +435,9 @@ pub(super) fn validate(
     offered: &[PendingReplacementOption],
 ) -> Result<(), EngineFault> {
     let invalid = EngineFault::InvalidInFlightChoices;
+    if let RuleReplacementProposal::CountedEvent { player, occurrence } = proposal {
+        return super::counted_replacement::validate(engine, cursor, *player, *occurrence, offered);
+    }
     let RuleReplacementProposal::LifeGain {
         player,
         amount,
@@ -248,6 +472,12 @@ pub(super) fn validate(
     }
     let mut previous = None;
     for answer in &cursor.rule_replacement_selections {
+        if matches!(
+            answer.proposal,
+            RuleReplacementProposal::CountedEvent { .. }
+        ) {
+            continue;
+        }
         let RuleReplacementProposal::LifeGain {
             occurrence: index, ..
         } = answer.proposal
@@ -269,7 +499,9 @@ pub(super) fn suspend(
     proposal: RuleReplacementProposal,
     options: Vec<PendingReplacementOption>,
 ) -> MagicOutcome {
-    let RuleReplacementProposal::LifeGain { player, .. } = proposal else {
+    let (RuleReplacementProposal::LifeGain { player, .. }
+    | RuleReplacementProposal::CountedEvent { player, .. }) = proposal
+    else {
         return faulted(EngineFault::DecisionRouting);
     };
     super::skip_replacement::suspend_initial(engine, meta, proposal, options, player)

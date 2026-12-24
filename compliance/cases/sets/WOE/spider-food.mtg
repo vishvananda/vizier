@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WOE.spider-food";
+case = "Spider Food destroys an artifact, an enchantment and a flying creature and creates a Food each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Spider Food"];
+covers = ["701.8a", "111.10b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 6 };
+  mana B = {};
+  card oracle "38eabfea-5ea5-4baa-8ad6-7a7cb00e1fed" as $one { owner = A; zone = hand; }
+  card oracle "38eabfea-5ea5-4baa-8ad6-7a7cb00e1fed" as $two { owner = A; zone = hand; }
+  card oracle "38eabfea-5ea5-4baa-8ad6-7a7cb00e1fed" as $three { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $one targeting $rod;
+  A cast $two targeting $anthem;
+  A cast $three targeting $drake;
+}

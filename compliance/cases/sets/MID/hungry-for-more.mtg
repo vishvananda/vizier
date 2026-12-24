@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MID.hungry-for-more";
+case = "The hasty Vampire attacks with trample and lifelink and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Hungry for More"];
+covers = ["702.34a", "702.10b", "702.19b", "702.15b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3eaf1e6b-bf4c-4ea8-83ea-6827470fd802" as $card { owner = A; zone = A.graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$thopter -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$thopter: 2, B: 1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

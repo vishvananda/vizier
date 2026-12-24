@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C15.karlov-of-the-ghost-council";
+case = "Karlov gets two counters for each life gain of its controller and none for the opponent's, then removes six to exile a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Karlov of the Ghost Council"];
+covers = ["603.2", "119.3", "122.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 1 };
+  mana B = { white: 1 };
+  card oracle "647d7988-9a5d-4700-9238-938d0d5fae12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $theirsalve { owner = B; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bless;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $theirsalve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A activate $card ability printed 2 targeting $kami;
+}

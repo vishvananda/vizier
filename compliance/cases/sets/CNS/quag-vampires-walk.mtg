@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.quag-vampires-walk";
+case = "Quag Vampires cannot be blocked while the defending player has the land of its landwalk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Quag Vampires"];
+covers = ["702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$walker] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $walker];
+}

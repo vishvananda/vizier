@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C20.tidal-barracuda-locked";
+case = "The opponent cannot cast an instant during my turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Tidal Barracuda"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "edfc0a46-414e-467d-9f27-e42d08ec127a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A pass priority;
+  B cast $bolt targeting A;
+}

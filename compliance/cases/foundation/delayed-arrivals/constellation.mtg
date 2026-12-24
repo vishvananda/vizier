@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.constellation";
+case = "Skybind can target a nonenchantment permanent on its own entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-constellation"];
+covers = ["400.7", "603.7", "603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, blue: 4, colorless: 6 };
+  card oracle "13d34f21-f0ce-4e59-ac3e-6635bf7292d3" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; controller = B; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,14 @@
+legal;
+$plains.counter["+1/+1"] = 3;
+$plains.power = 3;
+$plains.toughness = 3;
+$plains.card_types = ["Land", "Creature"];
+$plains.subtypes = ["Plains", "Elemental"];
+$plains.tapped = true;
+B.life = 17;
+A.life = 25;
+$island.card_types = ["Land"];
+$island.counter["+1/+1"] = absent;
+$thopter.zone = battlefield;
+$top.zone = A.hand;
+stack.objects = [];

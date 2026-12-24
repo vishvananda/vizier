@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.fungal-rebirth";
+case = "Fungal Rebirth after a creature of the opponent died returns a permanent card and creates two Saprolings";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Fungal Rebirth"];
+covers = ["608.2c", "111.4", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b917f39a-3176-47ad-afda-08d09b873c02" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $perm { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $murder targeting $victim;
+  A cast $card targeting $perm;
+}

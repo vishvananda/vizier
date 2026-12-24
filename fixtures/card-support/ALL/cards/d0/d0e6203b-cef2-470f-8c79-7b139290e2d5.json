@@ -5,8 +5,16 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.cumulative_upkeep_generic_mana"
+  ],
+  "set_cases": [
+    "set.ALL.dystopia",
+    "set.ALL.dystopia-decline",
+    "set.ALL.dystopia-grows",
+    "set.ALL.dystopia-that-player"
+  ]
 }

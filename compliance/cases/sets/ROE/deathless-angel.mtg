@@ -8,6 +8,15 @@ tags = ["set:ROE", "Deathless Angel", "flying", "indestructible", "target", "dur
 covers = ["602.2b", "608.2c", "702.9a", "702.12a", "611.2a", "514.2"];
 
 state {
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 1, black: 2 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
@@ -30,7 +39,9 @@ actions {
   A attack [$angel_protecting_now] at B hold;
   B block [];
   A cast "Bilbo's Deadly Slice" as $destroy_source targeting $angel_protecting_until_cleanup;
+  A payment activate $a_swamp_1; A payment activate $a_swamp_2; A payment activate $a_wastes_1; A payment commit;
   A cast "Bilbo's Deadly Slice" as $still_protected targeting $protected_until_cleanup;
+  A payment activate $a_swamp_3; A payment activate $a_swamp_4; A payment activate $a_wastes_2; A payment commit;
   B attack [] at A hold;
   B cast "Bilbo's Deadly Slice" as $expired targeting $protected_until_cleanup;
 }

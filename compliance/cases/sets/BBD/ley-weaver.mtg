@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BBD.ley-weaver";
+case = "Ley Weaver enters and finds Lore Weaver, and another Ley Weaver untaps two of the lands that paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Ley Weaver"];
+covers = ["702.124j", "603.6a", "602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "24f1f0e9-8c9b-4f32-95ec-7af883bbeef4" as $ley { owner = A; zone = hand; }
+  card oracle "24f1f0e9-8c9b-4f32-95ec-7af883bbeef4" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep; card oracle "040f6f11-7fbe-4635-b935-442e41f1e704" as $lore; }
+}
+
+actions {
+  A cast $ley;
+  A choose for $ley choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $ley choice 0 = true;
+  A choose for $ley choice 0 = $lore;
+  A activate $old ability printed 2 choosing { target_group 1 = [$f1, $f2]; };
+}

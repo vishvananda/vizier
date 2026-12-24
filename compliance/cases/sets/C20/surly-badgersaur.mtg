@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C20.surly-badgersaur";
+case = "Surly Badgersaur gets a counter for a discarded creature card, a Treasure for a land card and fights for another card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Surly Badgersaur"];
+covers = ["603.2", "111.10a", "701.14a", "122.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0209dc74-ac49-4deb-907a-e9fa49d27a0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hbear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hforest { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hshock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $hbear; };
+  A activate $tribe ability printed 1 choosing { discard = $hforest; };
+  A activate $tribe ability printed 1 hold choosing { discard = $hshock; };
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

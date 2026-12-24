@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ROE.emrakul-s-hatcher";
+case = "Emrakul's Hatcher enters with 3 Eldrazi Spawn tokens and one of them is sacrificed for the mana of an equip cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Emrakul's Hatcher"];
+covers = ["603.6a", "111.4", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "1ee811fb-c25d-4cf5-b396-539c36e8f90f" as $card { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $boots ability printed 2 targeting $crab;
+  A payment activate $created_token_1;
+  A payment commit;
+}

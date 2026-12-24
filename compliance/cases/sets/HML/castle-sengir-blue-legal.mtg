@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HML.castle-sengir-blue-legal";
+case = "Castle Sengir blue mana pays a fitting cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Castle Sengir"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c7f0251a-9341-4ff2-8b15-31c06eb4f2e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

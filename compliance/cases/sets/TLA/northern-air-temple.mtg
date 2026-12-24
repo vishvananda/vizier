@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLA.northern-air-temple";
+case = "Northern Air Temple drains two for the two Shrines of its controller, then one for another Shrine that enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Northern Air Temple"];
+covers = ["603.6a", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "28a2ad5b-d637-4634-8d4b-889e1fc88319" as $card { owner = A; zone = hand; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.awakened-awareness";
+case = "Awakened Awareness sets an enchanted creature to base 1/1 with X counters and gives a noncreature artifact only counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Awakened Awareness"];
+covers = ["303.4", "107.3m", "122.1", "613.4b", "208.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 4 };
+  mana B = {};
+  card oracle "6629e5f3-ac59-48f8-b09c-3b98f59b9922" as $card { owner = A; zone = hand; }
+  card oracle "6629e5f3-ac59-48f8-b09c-3b98f59b9922" as $card2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$crab]; };
+  A cast $card2 choosing { variable x = 1; target_group 1 = [$jar]; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CNS.drakestown-forgotten";
+case = "It gets one counter for each creature card in all graveyards and removes one to give -1/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Drakestown Forgotten"];
+covers = ["614.12", "122.6", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "b3c8d9ef-4ffb-482b-8859-486e7dc4621e" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $g1 { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $g2 { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $g3 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spare { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $target;
+}

@@ -1,14 +1,7 @@
 use super::*;
 
 fn fixture() -> crate::CardPack {
-    static PACK: std::sync::OnceLock<crate::CardPack> = std::sync::OnceLock::new();
-    PACK.get_or_init(|| {
-        crate::CardPack::from_artifact(include_bytes!(
-            "../../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-    })
-    .clone()
+    crate::game::test_support::supported_playtest_pack()
 }
 
 fn followup<'a>(
@@ -81,8 +74,7 @@ fn registered_payloads_preserve_native_slots_and_reject_foreign_producers() {
         ),
         ("Battle Cry", TriggerEventKind::BecomesBlocking, vec![]),
         ("Rainbow Vale", TriggerEventKind::StepOrPhase, vec![]),
-        ("Gravebind", TriggerEventKind::StepOrPhase, vec![object(1)]),
-        ("Panic", TriggerEventKind::StepOrPhase, vec![object(1)]),
+        ("Gravebind", TriggerEventKind::StepOrPhase, vec![]),
         (
             "Sacred Boon",
             TriggerEventKind::StepOrPhase,
@@ -152,10 +144,27 @@ fn registered_payloads_preserve_native_slots_and_reject_foreign_producers() {
                 )],
             },
         );
-        assert!(
-            !registered::valid(ability, &unknown, &values),
+        // A schedule that keeps nothing discloses nothing, so the other
+        // instructions of its producer need no proof.
+        let keeps_nothing = matches!(name, "Rainbow Vale" | "Gravebind");
+        assert_eq!(
+            registered::valid(ability, &unknown, &values),
+            keeps_nothing,
             "{name} query"
         );
+        if keeps_nothing {
+            let operations = &mut unknown.programs[index].operations;
+            let query = operations.remove(0);
+            operations.insert(operations.len() - 1, query);
+            // The draw of Gravebind binds only its player, so its producer
+            // is not read. An instruction after the schedule of Rainbow Vale
+            // makes it one that this admission does not know.
+            assert_eq!(
+                registered::valid(ability, &unknown, &values),
+                name == "Gravebind",
+                "{name} query after the schedule"
+            );
+        }
         if ability.link.is_some() {
             let mut foreign = ability.clone();
             foreign.link.as_mut().unwrap().group += 1;
@@ -179,6 +188,16 @@ fn registered_cleanup_and_counter_riders_validate_their_typed_scalar_bounds() {
     let pack = fixture();
     let cleanup = followup(&pack, "Cyclopean Tomb", TriggerEventKind::ZoneChange);
     let tag = TypedValue::Integer(35.into());
+    assert!(registered::valid(
+        cleanup,
+        pack.catalog(),
+        &[tag.clone(), TypedValue::Integer(0.into())]
+    ));
+    assert!(!registered::valid(
+        cleanup,
+        pack.catalog(),
+        &[tag.clone(), TypedValue::Integer(1.into())]
+    ));
     for denied in [
         vec![TypedValue::Integer(31.into()), object(1)],
         vec![tag.clone()],
@@ -211,11 +230,39 @@ fn registered_cleanup_and_counter_riders_validate_their_typed_scalar_bounds() {
     let departed = TypedValue::Object(ObjectReference::LastKnown(
         crate::state::LastKnownId::from_index(1),
     ));
-    for name in ["Gravebind", "Panic", "Winter's Chill", "Infinite Authority"] {
+    // The regeneration restriction has already used its target. The
+    // upkeep draw has no object input, live or last known.
+    let draw = followup(&pack, "Gravebind", TriggerEventKind::StepOrPhase);
+    for unrelated in [object(1), departed.clone()] {
+        assert!(!registered::valid(
+            draw,
+            pack.catalog(),
+            std::slice::from_ref(&unrelated)
+        ));
+        assert!(!valid(draw, pack.catalog(), &[unrelated]));
+    }
+    for name in ["Winter's Chill", "Infinite Authority"] {
         let ability = followup(&pack, name, TriggerEventKind::StepOrPhase);
         assert!(
             registered::valid(ability, pack.catalog(), std::slice::from_ref(&departed)),
             "{name}"
         );
+    }
+}
+
+#[test]
+fn a_delayed_draw_does_not_retain_the_target_of_an_earlier_instruction() {
+    let pack = crate::CardPack::from_json_lines(
+        r#"{"oracle_id":"e98429a7-a83f-4b69-afad-9eb68b09e38e","name":"Panic","layout":"normal","mana_cost":"{R}","type_line":"Instant","oracle_text":"Cast this spell only during combat before blockers are declared.\nTarget creature can't block this turn.\nDraw a card at the beginning of the next turn's upkeep."}"#
+    ).unwrap();
+    let draw = followup(&pack, "Panic", TriggerEventKind::StepOrPhase);
+    let catalog = pack.catalog();
+    assert!(registered::valid(draw, catalog, &[]));
+    assert!(valid(draw, catalog, &[]));
+    let departed = TypedValue::Object(ObjectReference::LastKnown(
+        crate::state::LastKnownId::from_index(1),
+    ));
+    for extra in [object(1), departed, TypedValue::Integer(1.into())] {
+        assert!(!registered::valid(draw, catalog, &[extra]));
     }
 }

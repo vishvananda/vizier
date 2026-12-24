@@ -1,0 +1,658 @@
+//! An attack is an occurrence for one declared attacker. A whole batch
+//! observes the simultaneous declaration once (rules 508.1 and 508.3).
+
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
+use vizier_content_magic::AttackGroupDefenders;
+use vizier_rules::ObjectPredicate;
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::trigger::{NodeTrigger, spec};
+use super::{filter, targets};
+use crate::{
+    TriggerControllerScope, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
+};
+
+pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    if lowering.battlefield_only() {
+        return declaration(lowering, event);
+    }
+    // A card in a graveyard observes a group of attackers only.
+    if lowering.graveyard_only() {
+        let trigger = declaration(lowering, event)?;
+        if trigger.spec.subject == TriggerSubject::SimultaneousMatching {
+            return Ok(trigger);
+        }
+    }
+    Err(lowering.refuse(
+        "EventSpec",
+        event,
+        NodeCapability::Engine("attack observer outside the battlefield"),
+    ))
+}
+
+fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    // The player-Aura collector groups a declaration by the directly
+    // attacked player and retains the appropriate participant.
+    if lowering.enchanted_controller.is_some()
+        && let ir::EventSpec::Batch {
+            event: inner,
+            per: ir::BatchPer::Defender,
+            count: None,
+            including: None,
+        } = event
+        && let ir::EventSpec::Attack {
+            attackers: ir::ObjectFilter::Any,
+            by: Some(attacker),
+            defenders: ir::AttackDefenders::Players(defender),
+        } = inner.as_ref()
+    {
+        let subject = if matches!(
+            attacker,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        ) && matches!(defender, ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(source)) if matches!(source.as_ref(), ir::ObjectRef::Source))
+        {
+            Some(TriggerSubject::AttacksAttachedPlayer)
+        } else if matches!(attacker, ir::PlayerSet::All)
+            && matches!(
+                defender,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            )
+        {
+            Some(TriggerSubject::PlayerAttacksSourceController)
+        } else {
+            None
+        };
+        if let Some(subject) = subject {
+            return Ok(NodeTrigger::single(
+                spec(TriggerEventKind::AttackersDeclared, subject),
+                true,
+            ));
+        }
+    }
+    if let ir::EventSpec::Batch {
+        event: inner,
+        per: per @ ir::BatchPer::Defender,
+        count,
+        including: None,
+    } = event
+        && let ir::EventSpec::Attack {
+            attackers,
+            by,
+            defenders,
+        } = inner.as_ref()
+    {
+        let Some(minimum) = minimum_attackers(count.as_ref())
+            .and_then(|minimum| u16::try_from(minimum).ok())
+            .filter(|minimum| *minimum > 0)
+        else {
+            return Err(lowering.refuse(
+                "BatchPer",
+                per,
+                NodeCapability::Engine("this count of attackers at the declaration observer"),
+            ));
+        };
+        return defender_groups(lowering, attackers, by.as_ref(), defenders, minimum);
+    }
+    let (occurrence, batch) = if let ir::EventSpec::Batch {
+        event: inner,
+        per,
+        count,
+        including,
+    } = event
+    {
+        match per {
+            ir::BatchPer::Whole => (inner.as_ref(), Some((count.as_ref(), including.as_ref()))),
+            ir::BatchPer::Subject | ir::BatchPer::Defender => {
+                return Err(lowering.refuse(
+                    "BatchPer",
+                    per,
+                    NodeCapability::Engine("this grouping of one declaration of attackers"),
+                ));
+            }
+        }
+    } else {
+        (event, None)
+    };
+    let ir::EventSpec::Attack {
+        attackers,
+        by,
+        defenders,
+    } = occurrence
+    else {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("group of simultaneous events of this kind"),
+        ));
+    };
+    // One trigger for each creature attacking the controller or one
+    // of that player's planeswalkers. A battle is not in this domain.
+    if batch.is_none()
+        && by.is_none()
+        && all_attackers(attackers)
+        && matches!(
+            defenders,
+            ir::AttackDefenders::PlayersAndPlaneswalkers(ir::PlayerSet::One(
+                ir::PlayerRef::AbilityController
+            ))
+        )
+    {
+        return Ok(NodeTrigger::single(
+            spec(
+                TriggerEventKind::AttackersDeclared,
+                TriggerSubject::AttackerAgainstController,
+            ),
+            true,
+        ));
+    }
+    let source_attacker = by.is_none()
+        && matches!(
+            attackers,
+            ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
+        );
+    // One trigger for each attacker, which the subscription and the event
+    // condition describe.
+    if batch.is_none()
+        && by.is_none()
+        && !(matches!(defenders, ir::AttackDefenders::Any) && source_attacker)
+    {
+        return super::event_defender::per_attacker(lowering, attackers, defenders);
+    }
+    match defenders {
+        ir::AttackDefenders::Any => {}
+        ir::AttackDefenders::Objects(_)
+        | ir::AttackDefenders::Players(_)
+        | ir::AttackDefenders::PlayersAndPlaneswalkers(_)
+        | ir::AttackDefenders::DefendingPlayers(_) => {
+            return Err(lowering.refuse(
+                "AttackDefenders",
+                defenders,
+                NodeCapability::Engine("counted group of attackers toward described defenders"),
+            ));
+        }
+    }
+    let controlled_attackers = matches!(attackers, ir::ObjectFilter::AllOf(parts)
+        if matches!(parts.as_slice(),
+            [ir::ObjectFilter::CardType(CardType::Creature),
+             ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))]));
+    let subject = if let Some((count, including)) = batch {
+        let minimum = minimum_attackers(count).ok_or_else(|| {
+            lowering.refuse(
+                "EventSpec",
+                event,
+                NodeCapability::Engine("this count of attackers at the declaration observer"),
+            )
+        })?;
+        // Two forms need no filter of the attackers: every attacker, or
+        // every attacker of the controller.
+        let unfiltered = all_attackers(attackers) || controlled_attackers;
+        if unfiltered
+            && matches!(including, Some(ir::ObjectRef::Source))
+            && by.is_none()
+            && minimum == 3
+        {
+            TriggerSubject::SourceWithTwoOtherAttackers
+        } else if unfiltered
+            && including.is_none()
+            && minimum == 1
+            && (controlled_attackers && by.is_none()
+                || matches!(
+                    by,
+                    Some(ir::PlayerSet::All | ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+                ))
+        {
+            TriggerSubject::Any
+        } else {
+            let with_source = match including {
+                None => false,
+                // The source has to be one of the counted attackers, so the
+                // filter has to describe it for certain.
+                Some(ir::ObjectRef::Source) if unfiltered || names_source(attackers) => true,
+                Some(_) => {
+                    return Err(lowering.refuse(
+                        "EventSpec",
+                        event,
+                        NodeCapability::Engine(
+                            "an attacker that a counted declaration must include",
+                        ),
+                    ));
+                }
+            };
+            let minimum = u16::try_from(minimum)
+                .ok()
+                .filter(|minimum| *minimum > 0)
+                .ok_or_else(|| {
+                    lowering.refuse(
+                        "EventSpec",
+                        event,
+                        NodeCapability::Engine(
+                            "this count of attackers at the declaration observer",
+                        ),
+                    )
+                })?;
+            return group_declaration(lowering, attackers, by.as_ref(), minimum, with_source);
+        }
+    } else if source_attacker {
+        TriggerSubject::Source
+    } else {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("one trigger for each attacker beside this declaration test"),
+        ));
+    };
+    let mut trigger = NodeTrigger::single(spec(TriggerEventKind::AttackersDeclared, subject), true);
+    if subject == TriggerSubject::Any
+        && (controlled_attackers
+            || matches!(
+                by,
+                Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+            ))
+    {
+        trigger.spec.controller_scope = TriggerControllerScope::SourceController;
+        if !controlled_attackers {
+            trigger.captures = Some(Vec::new());
+        }
+    }
+    Ok(trigger)
+}
+
+/// "Whenever you attack with two or more creatures with flying": one trigger
+/// for a declaration with enough attackers that the shared predicate
+/// describes. The collector tests it on the attackers as they are declared
+/// (rule 508.1). The body can name none of them.
+pub(super) fn group_declaration(
+    lowering: &mut Lowering,
+    attackers: &ir::ObjectFilter,
+    by: Option<&ir::PlayerSet>,
+    minimum: u16,
+    with_source: bool,
+) -> Lowered<NodeTrigger> {
+    let predicate = attacker_predicate(lowering, attackers, by)?;
+    let mut group = spec(
+        TriggerEventKind::AttackersDeclared,
+        TriggerSubject::SimultaneousMatching,
+    );
+    group.object_filter = Some(predicate);
+    if minimum > 1 || with_source {
+        group.observation_condition = Some(TriggerObservationCondition::DeclaredAttackers {
+            minimum,
+            with_source,
+        });
+    }
+    let mut trigger = NodeTrigger::single(group, true);
+    // The frame drops the player again when the body does not read it.
+    trigger.captures = Some(if another_player_attacks(by) {
+        vec![crate::TriggerCapture::AttackingPlayer]
+    } else {
+        Vec::new()
+    });
+    Ok(trigger)
+}
+
+/// Whether the printed subject of the attack is a player other than the
+/// ability's controller. "That player" is then the attacking player, and the
+/// attacked player is the second player of the event (rule 508.1).
+pub(super) fn another_player_attacks(by: Option<&ir::PlayerSet>) -> bool {
+    matches!(
+        by,
+        Some(
+            ir::PlayerSet::All
+                | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+                | ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+        )
+    )
+}
+
+/// The creatures of a grouped declaration, as the shared predicate. Each
+/// attacker is a creature (rule 508.1a).
+pub(super) fn attacker_predicate(
+    lowering: &mut Lowering,
+    attackers: &ir::ObjectFilter,
+    by: Option<&ir::PlayerSet>,
+) -> Lowered<crate::TargetSpecPredicate> {
+    let mut lowered = filter::lower_scoped_filter(
+        lowering,
+        &mut Scope::default(),
+        by,
+        filter::Reads {
+            source: true,
+            ..filter::Reads::default()
+        },
+        attackers,
+    )?;
+    lowered.predicate.get_or_insert_with(|| {
+        ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit())
+    });
+    targets::matching(vizier_content_magic::TargetObjectDomain::Permanent, lowered)
+        .map(|(_, predicate)| predicate)
+        .ok_or_else(|| {
+            lowering.refuse(
+                "ObjectFilter",
+                attackers,
+                NodeCapability::Engine("a declared attacker predicate reads no computed value"),
+            )
+        })
+}
+
+/// "Whenever one or more Merfolk you control attack a player": one trigger for
+/// each attacked player or planeswalker (rule 603.2c). "That player" is the
+/// attacker for attacks on the controller and where another player is the
+/// printed subject of the attack, and the attacked player for the controller's
+/// own attacks on players. Elsewhere it has two readings, so the trigger keeps
+/// no player.
+fn defender_groups(
+    lowering: &mut Lowering,
+    attackers: &ir::ObjectFilter,
+    by: Option<&ir::PlayerSet>,
+    defenders: &ir::AttackDefenders,
+    minimum: u16,
+) -> Lowered<NodeTrigger> {
+    let (players, planeswalkers) = match defenders {
+        ir::AttackDefenders::Players(players) => (players, false),
+        ir::AttackDefenders::PlayersAndPlaneswalkers(players) => (players, true),
+        ir::AttackDefenders::Any
+        | ir::AttackDefenders::Objects(_)
+        | ir::AttackDefenders::DefendingPlayers(_) => {
+            return Err(lowering.refuse(
+                "AttackDefenders",
+                defenders,
+                NodeCapability::Engine("attack group of these defenders"),
+            ));
+        }
+    };
+    let watched = if let ir::PlayerSet::All = players {
+        AttackGroupDefenders::Each
+    } else if let ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController) = players {
+        AttackGroupDefenders::Opponents
+    } else if let ir::PlayerSet::One(ir::PlayerRef::AbilityController) = players {
+        AttackGroupDefenders::Controller
+    } else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            players,
+            NodeCapability::Engine("attack group of a described player"),
+        ));
+    };
+    let predicate = attacker_predicate(lowering, attackers, by)?;
+    let own = matches!(
+        by,
+        Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+    ) || by.is_none() && controlled_by_controller(attackers);
+    let named = if watched == AttackGroupDefenders::Controller || another_player_attacks(by) {
+        Some(crate::TriggerCapture::AttackingPlayer)
+    } else {
+        // A planeswalker is no player, so "that player or planeswalker" stays
+        // unnamed.
+        (own && !planeswalkers).then_some(crate::TriggerCapture::DefendingPlayer)
+    };
+    let mut group = spec(
+        TriggerEventKind::AttackersDeclared,
+        TriggerSubject::SimultaneousMatching,
+    );
+    group.object_filter = Some(predicate);
+    group.observation_condition = Some(TriggerObservationCondition::AttackGroup {
+        minimum,
+        planeswalkers,
+        defenders: watched,
+    });
+    let mut trigger = NodeTrigger::single(group, true);
+    trigger.captures = Some(named.into_iter().collect());
+    Ok(trigger)
+}
+
+/// Every object of the filter is one that the ability controller controls.
+fn controlled_by_controller(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)) =
+        filter
+    {
+        true
+    } else if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(controlled_by_controller)
+    } else if let ir::ObjectFilter::AnyOf(parts) = filter {
+        !parts.is_empty() && parts.iter().all(controlled_by_controller)
+    } else {
+        false
+    }
+}
+
+/// "This creature and at least one other Warrior": the source is a named
+/// alternative of the attackers.
+fn names_source(filter: &ir::ObjectFilter) -> bool {
+    matches!(filter, ir::ObjectFilter::AnyOf(choices)
+    if choices.iter().any(|choice| {
+        matches!(choice, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+    }))
+}
+
+/// One direction of an attack between an Aura's controller and its host.
+/// A single direction cannot use the symmetric runtime observer by itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum AttachedPlayerAttack {
+    ControllerAttacksHost,
+    HostAttacksController,
+}
+
+pub(super) fn attached_player_attack(event: &ir::EventSpec) -> Option<AttachedPlayerAttack> {
+    let ir::EventSpec::Batch {
+        event,
+        per: ir::BatchPer::Whole,
+        count: None,
+        including: None,
+    } = event
+    else {
+        return None;
+    };
+    let ir::EventSpec::Attack {
+        attackers: ir::ObjectFilter::Any,
+        by: Some(attacker),
+        defenders: ir::AttackDefenders::PlayersAndPlaneswalkers(defender),
+    } = event.as_ref()
+    else {
+        return None;
+    };
+    let controller = |players: &ir::PlayerSet| {
+        matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+    };
+    let host = |players: &ir::PlayerSet| matches!(players, ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(source)) if matches!(source.as_ref(), ir::ObjectRef::Source));
+    if controller(attacker) && host(defender) {
+        Some(AttachedPlayerAttack::ControllerAttacksHost)
+    } else if host(attacker) && controller(defender) {
+        Some(AttachedPlayerAttack::HostAttacksController)
+    } else {
+        None
+    }
+}
+
+/// A declaration must have a matching attacker even without a printed count.
+fn minimum_attackers(count: Option<&(ir::Comparison, ir::Expr)>) -> Option<i64> {
+    match count {
+        None => Some(1),
+        Some((ir::Comparison::GreaterOrEqual, ir::Expr::Constant(n))) => Some(*n),
+        Some((ir::Comparison::Greater, ir::Expr::Constant(n))) => n.checked_add(1),
+        Some(_) => None,
+    }
+}
+
+/// Every declared attacker is a creature. An explicit source alternative
+/// does not narrow the set counted at declaration (rule 508.1a).
+fn all_attackers(filter: &ir::ObjectFilter) -> bool {
+    let creature =
+        |item: &ir::ObjectFilter| matches!(item, ir::ObjectFilter::CardType(CardType::Creature));
+    if let ir::ObjectFilter::AnyOf(choices) = filter {
+        choices.iter().any(creature)
+            && choices.iter().all(|item| {
+                creature(item)
+                    || matches!(item, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+            })
+    } else {
+        creature(filter)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ir::{
+        AttackDefenders, BatchPer, Comparison, EventSpec, Expr, ObjectFilter as Filter, ObjectRef,
+    };
+
+    fn declaration(per: BatchPer, threshold: i64, defenders: AttackDefenders) -> EventSpec {
+        EventSpec::Batch {
+            event: Box::new(EventSpec::Attack {
+                attackers: Filter::AnyOf(vec![
+                    Filter::CardType(CardType::Creature),
+                    Filter::SameObject(ObjectRef::Source),
+                ]),
+                by: None,
+                defenders,
+            }),
+            per,
+            count: Some((Comparison::GreaterOrEqual, Expr::Constant(threshold))),
+            including: Some(ObjectRef::Source),
+        }
+    }
+
+    #[test]
+    fn any_players_attack_declaration_preserves_the_event_scope() {
+        let event = EventSpec::Batch {
+            event: Box::new(EventSpec::Attack {
+                attackers: Filter::CardType(CardType::Creature),
+                by: Some(ir::PlayerSet::All),
+                defenders: AttackDefenders::Any,
+            }),
+            per: BatchPer::Whole,
+            count: None,
+            including: None,
+        };
+        let trigger = lower(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(trigger.spec.event, TriggerEventKind::AttackersDeclared);
+        assert_eq!(trigger.spec.subject, TriggerSubject::Any);
+        assert_eq!(trigger.spec.controller_scope, TriggerControllerScope::Any);
+        assert!(trigger.captures.is_none());
+        let mut different = event;
+        if let EventSpec::Batch { per, .. } = &mut different {
+            *per = BatchPer::Subject;
+        }
+        assert!(lower(&mut Lowering::default(), &different).is_err());
+    }
+
+    #[test]
+    fn controlled_creature_batch_binds_the_declaring_controller() {
+        let mut event = EventSpec::Batch {
+            event: Box::new(EventSpec::Attack {
+                attackers: Filter::AllOf(vec![
+                    Filter::CardType(CardType::Creature),
+                    Filter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+                ]),
+                by: None,
+                defenders: AttackDefenders::Any,
+            }),
+            per: BatchPer::Whole,
+            count: None,
+            including: None,
+        };
+        let trigger = lower(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(trigger.spec.event, TriggerEventKind::AttackersDeclared);
+        assert_eq!(trigger.spec.subject, TriggerSubject::Any);
+        assert_eq!(
+            trigger.spec.controller_scope,
+            TriggerControllerScope::SourceController
+        );
+        if let EventSpec::Batch { per, .. } = &mut event {
+            *per = BatchPer::Defender;
+        }
+        assert!(lower(&mut Lowering::default(), &event).is_err());
+    }
+
+    #[test]
+    fn declaration_requires_the_source_and_two_other_attackers() {
+        let event = declaration(BatchPer::Whole, 3, AttackDefenders::Any);
+        let trigger = lower(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(
+            trigger.spec,
+            spec(
+                TriggerEventKind::AttackersDeclared,
+                TriggerSubject::SourceWithTwoOtherAttackers
+            )
+        );
+        assert!(trigger.alternatives.is_empty());
+        // Another count of the same group reads the count at declaration.
+        for count in [2_u16, 4] {
+            let event = declaration(BatchPer::Whole, i64::from(count), AttackDefenders::Any);
+            let trigger = lower(&mut Lowering::default(), &event).unwrap();
+            assert_eq!(trigger.spec.subject, TriggerSubject::SimultaneousMatching);
+            assert_eq!(
+                trigger.spec.observation_condition,
+                Some(TriggerObservationCondition::DeclaredAttackers {
+                    minimum: count,
+                    with_source: true,
+                })
+            );
+        }
+        for other in [
+            declaration(BatchPer::Defender, 3, AttackDefenders::Any),
+            declaration(BatchPer::Subject, 3, AttackDefenders::Any),
+            declaration(
+                BatchPer::Whole,
+                3,
+                AttackDefenders::Players(ir::PlayerSet::All),
+            ),
+        ] {
+            assert!(lower(&mut Lowering::default(), &other).is_err());
+        }
+    }
+
+    #[test]
+    fn count_does_not_hide_an_attacker_restriction_or_an_unbound_source() {
+        let mut event = declaration(BatchPer::Whole, 3, AttackDefenders::Any);
+        let EventSpec::Batch {
+            event: inner,
+            including,
+            ..
+        } = &mut event
+        else {
+            unreachable!()
+        };
+        *including = Some(ObjectRef::Source);
+        let EventSpec::Attack { attackers, .. } = inner.as_mut() else {
+            unreachable!()
+        };
+        *attackers = Filter::CardType(CardType::Artifact);
+        assert!(lower(&mut Lowering::default(), &event).is_err());
+    }
+
+    #[test]
+    fn an_individual_attack_and_the_players_declaration_are_distinct() {
+        let source = EventSpec::Attack {
+            attackers: Filter::SameObject(ObjectRef::Source),
+            by: None,
+            defenders: AttackDefenders::Any,
+        };
+        let trigger = lower(&mut Lowering::default(), &source).unwrap();
+        assert_eq!(trigger.spec.subject, TriggerSubject::Source);
+        let attack = EventSpec::Attack {
+            attackers: Filter::CardType(CardType::Creature),
+            by: Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+            defenders: AttackDefenders::Any,
+        };
+        assert!(lower(&mut Lowering::default(), &attack).is_err());
+        let whole = EventSpec::Batch {
+            event: Box::new(attack),
+            per: BatchPer::Whole,
+            count: None,
+            including: None,
+        };
+        let trigger = lower(&mut Lowering::default(), &whole).unwrap();
+        assert_eq!(trigger.spec.subject, TriggerSubject::Any);
+        assert_eq!(
+            trigger.spec.controller_scope,
+            TriggerControllerScope::SourceController
+        );
+        assert_eq!(trigger.captures, Some(Vec::new()));
+    }
+}

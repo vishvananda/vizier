@@ -23,6 +23,8 @@ pub enum InherentAbilityKind {
     MonarchTransfer,
     TakeInitiative(PlayerId),
     VentureIntoUndercity,
+    /// The inherent ability of rad counters (CR 728.1).
+    Radiation,
 }
 
 impl InherentAbilityKind {
@@ -32,7 +34,8 @@ impl InherentAbilityKind {
             Self::IncreaseSpeed
             | Self::MonarchDraw
             | Self::TakeInitiative(_)
-            | Self::VentureIntoUndercity => false,
+            | Self::VentureIntoUndercity
+            | Self::Radiation => false,
             Self::MonarchTransfer => true,
         }
     }
@@ -100,6 +103,7 @@ pub(super) fn hash_ability<H: super::hash_key::StateHasher>(
             hash.u32(player.0);
         }
         InherentAbilityKind::VentureIntoUndercity => hash.tag(5),
+        InherentAbilityKind::Radiation => hash.tag(6),
     }
     hash.event(ability.created_by);
 }
@@ -126,6 +130,7 @@ pub(super) fn hash_origin<H: super::hash_key::StateHasher>(
             hash.u32(player.0);
         }
         PendingTriggerOrigin::Inherent(InherentAbilityKind::VentureIntoUndercity) => hash.tag(6),
+        PendingTriggerOrigin::Inherent(InherentAbilityKind::Radiation) => hash.tag(7),
     }
 }
 

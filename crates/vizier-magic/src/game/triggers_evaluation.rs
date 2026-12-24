@@ -8,6 +8,7 @@ use crate::game::EngineFault;
 use crate::game::evaluator::sequence::{Chunk, Mode, Stop};
 use crate::game::evaluator::{ProgramEffect, RuntimeValue, evaluate_verified};
 use crate::game::query::{AbilityTargetQueries, RulesQuery};
+use crate::game::trigger_event_values;
 use crate::state::{
     ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, StackChoices, TargetRef,
     TypedValue,
@@ -73,6 +74,7 @@ pub(in crate::game) fn new_stack_evaluation_with_choices(
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: Vec::new(),
+        awaits_discard_placement: false,
         program: program_id,
         continuation: crate::state::EvaluationContinuation::new(
             program,
@@ -135,6 +137,7 @@ pub(in crate::game) fn resume_stack_evaluation(
                 observation: crate::game::query::TargetObservation::for_ability(
                     definition,
                     &ability.captured,
+                    engine.active_flow().combat.as_ref(),
                 ),
                 query: engine,
                 ability: definition.id,
@@ -187,6 +190,10 @@ pub(in crate::game) fn resolution_condition_holds(
         ability.kind,
         StackAbilityKind::Triggered { .. } | StackAbilityKind::ReflexiveTriggered { .. }
     ) {
+        // An event body has no trigger condition to check again.
+        if definition.programs.event_body == Some(ability.program) {
+            return Ok(true);
+        }
         let trigger = definition
             .trigger
             .as_ref()
@@ -291,8 +298,9 @@ pub(in crate::game) fn evaluate_stack_program(
             observation: crate::game::query::TargetObservation::for_ability(
                 definition,
                 &ability.captured,
+                engine.active_flow().combat.as_ref(),
             ),
-            query: engine,
+            query: engine.of_activation_paid_by(&ability.payment),
             ability: definition.id,
             groups: targets,
             choices: &ability.choices,
@@ -398,21 +406,50 @@ fn triggered_parameters(
     payment_choices: &StackChoices,
     random_outcome: Option<bool>,
 ) -> Option<Vec<RuntimeValue>> {
+    // The color words of the ability are no capture of its program.
+    let (captured, _) = crate::game::activation_announcement::split_color_words(
+        engine.pack.catalog(),
+        definition,
+        &ability.captured,
+    );
     let mut targets = ability.choices.targets().cloned();
-    let mut players = ability.captured.iter().filter_map(|value| match value {
-        TypedValue::Player(player) => Some(*player),
-        _ => None,
-    });
-    let mut objects = ability.captured.iter().filter_map(|value| match value {
-        TypedValue::Object(object) => Some(object.clone()),
-        _ => None,
-    });
-    let mut definitions = definition.token_definitions.iter().copied();
-    let mut integers = ability
-        .captured
+    let mut players = captured
         .iter()
         .filter_map(|value| match value {
-            TypedValue::Integer(value) if definition.resolution_number_choice.is_none() => {
+            TypedValue::Player(player) => Some(*player),
+            _ => None,
+        })
+        .skip(trigger_event_values::unnamed_players(
+            engine.pack.catalog(),
+            definition,
+            program,
+        ));
+    // The members of a grouped event are one set, never "it".
+    let keeps_members = super::super::event_members::keeps(definition);
+    let mut objects = captured
+        .iter()
+        .filter(|_| !keeps_members)
+        .filter_map(|value| match value {
+            TypedValue::Object(object) => Some(object.clone()),
+            _ => None,
+        });
+    let mut definitions = definition.token_definitions.iter().copied();
+    // A chosen amount of life is the only number of its program.
+    let chosen_life = definition
+        .resolution_payment
+        .as_ref()
+        .is_some_and(|payment| {
+            matches!(
+                payment.cost,
+                vizier_content_magic::ResolutionPaymentCost::AnyLife { .. }
+            )
+        });
+    let mut integers = captured
+        .iter()
+        .filter_map(|value| match value {
+            TypedValue::Integer(value)
+                if definition.resolution_number_choice.is_none() && !chosen_life =>
+            {
                 Some(value)
             }
             _ => None,
@@ -425,8 +462,7 @@ fn triggered_parameters(
         trigger.captures == [vizier_content_magic::TriggerCapture::StepAttachedObject]
     });
     let attached = if observed_attachment {
-        let [TypedValue::Player(_), TypedValue::Object(reference)] = ability.captured.as_slice()
-        else {
+        let [TypedValue::Player(_), TypedValue::Object(reference)] = captured else {
             return None;
         };
         Some(engine.reference_object(reference)?.id)
@@ -451,7 +487,7 @@ fn triggered_parameters(
             engine.pack.catalog(),
             definition,
         ) {
-        match ability.captured.iter().find_map(|value| match value {
+        match captured.iter().find_map(|value| match value {
             TypedValue::Object(reference) => Some(reference),
             _ => None,
         }) {
@@ -467,10 +503,11 @@ fn triggered_parameters(
         .trigger
         .as_ref()
         .is_some_and(|trigger| {
-            trigger.captures == [vizier_content_magic::TriggerCapture::AttackingPlayer]
+            // Only the player Aura reads the attacker as a target.
+            trigger.subject == vizier_content_magic::TriggerSubject::PlayerAttacksSourceController
         })
         .then(|| {
-            ability.captured.iter().find_map(|value| match value {
+            captured.iter().find_map(|value| match value {
                 TypedValue::Player(player) => Some(TargetRef::Player(*player)),
                 TypedValue::Bool(_)
                 | TypedValue::Integer(_)
@@ -490,7 +527,9 @@ fn triggered_parameters(
         .flatten();
     let captured_object_set =
         super::super::schedule::registered_turn::is_ability(engine.pack.catalog(), definition.id)
+            || vizier_content_magic::delayed_arrivals::owner_return(program)
             || *program == vizier_content_magic::captured_set_exile_program()
+            || vizier_content_magic::is_captured_set_destroy(program)
             || *program == vizier_content_magic::captured_exile_set_return_to_battlefield_program()
             || *program == vizier_content_magic::mobilize_program::sacrifice_program()
             || *program == vizier_content_magic::damage_history_return::sacrifice_program()
@@ -508,13 +547,31 @@ fn triggered_parameters(
                 definition,
             );
     let controller_parameter = crate::game::trigger_controller_binding::parameter(program);
-    let source_object_parameter = source_object_parameter(program);
+    let source_object_parameter = source_object_parameter(program, || {
+        crate::game::trigger_capture_schema::registered_object(
+            definition,
+            engine.pack.catalog(),
+            captured,
+        )
+    });
     let copy_attachment =
         vizier_content_magic::artifact_name_group_program::minimum(program).is_some();
+    // An exploit trigger stores the exploited creature. One payoff reads it;
+    // the object input of every other payoff is its source (CR 702.110b).
+    let exploit_source = definition.trigger.as_ref().is_some_and(|trigger| {
+        trigger.zone_change_reason
+            == vizier_content_magic::ZoneChangeReasonFilter::ExploitedBySource
+            && trigger.captures.is_empty()
+    }) && *program != vizier_content_magic::exploit::return_smaller_program();
     program
         .parameters
         .iter()
         .map(|parameter| match parameter.value_type {
+            ValueType::Player | ValueType::Object | ValueType::Int
+                if trigger_event_values::by_role(program, *parameter, captured) =>
+            {
+                trigger_event_values::value(engine, program, ability, *parameter)
+            }
             ValueType::Player => {
                 let player = if super::super::trigger_parameter_role::is_validated_target(
                     program, *parameter,
@@ -529,14 +586,13 @@ fn triggered_parameters(
                     matches!(
                         trigger.captures.as_slice(),
                         [vizier_content_magic::TriggerCapture::SpellCaster
+                            | vizier_content_magic::TriggerCapture::DrawingPlayer
+                            | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+                            | vizier_content_magic::TriggerCapture::DiscardingPlayer
                             | vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
                     )
                 }) {
                     players.next()?
-                } else if definition.named_conjure_definition.is_some() {
-                    // Named Conjure's sole player operand owns the new card.
-                    // A combat trigger can independently capture the damaged player.
-                    ability.controller
                 } else {
                     players.next().unwrap_or(ability.controller)
                 };
@@ -549,6 +605,7 @@ fn triggered_parameters(
                         .map(ObjectReference::Live)
                         .or_else(|| objects.next())?
                 } else if source_object_parameter == Some(*parameter)
+                    || exploit_source
                     || definition.trigger.as_ref().is_some_and(|trigger| {
                         trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
                     })
@@ -624,10 +681,12 @@ fn triggered_parameters(
                 }
                 Some(RuntimeValue::ObjectSet(attachment))
             }
+            ValueType::ObjectSet if keeps_members => Some(RuntimeValue::ObjectSet(
+                super::super::event_members::input(engine, captured)?,
+            )),
             ValueType::ObjectSet => Some(RuntimeValue::ObjectSet(scoped_object_set(
                 engine,
-                ability
-                    .captured
+                captured
                     .iter()
                     .filter(|_| captured_object_set)
                     .filter_map(|value| {
@@ -666,6 +725,7 @@ fn activated_parameters(
         }))
         .chain(ability.choices.variables.values());
     let mut definitions = definition.token_definitions.iter().copied();
+    let paid = unread_cost_objects(definition, &ability.choices);
     let mut objects = ability
         .captured
         .iter()
@@ -678,6 +738,7 @@ fn activated_parameters(
                 .choices
                 .ordered_objects
                 .iter()
+                .skip(paid)
                 .chain(resolution_choices.ordered_objects.iter()),
         );
     let uses_attached = definition
@@ -689,7 +750,7 @@ fn activated_parameters(
     let attached = uses_attached
         .then(|| crate::game::query::attached_object_for_reference(engine, &ability.source))
         .flatten();
-    let source_object_parameter = source_object_parameter(program);
+    let source_object_parameter = source_object_parameter(program, || false);
     program
         .parameters
         .iter()
@@ -741,12 +802,19 @@ fn activated_parameters(
                 };
                 Some(RuntimeValue::Object(engine.information_reference(&object)?))
             }
-            ValueType::ObjectSet => Some(RuntimeValue::ObjectSet(meld_inputs::objects(
-                engine,
-                program,
-                &ability.choices,
-                resolution_choices,
-            )?)),
+            ValueType::ObjectSet => {
+                let mut announced = std::borrow::Cow::Borrowed(&ability.choices);
+                if paid > 0 {
+                    let unread = paid.min(announced.ordered_objects.len());
+                    announced.to_mut().ordered_objects.drain(..unread);
+                }
+                Some(RuntimeValue::ObjectSet(meld_inputs::objects(
+                    engine,
+                    program,
+                    &announced,
+                    resolution_choices,
+                )?))
+            }
             // See `triggered_parameters`: actions receive the definition that
             // is actually resolving, and continuous effects find their owner
             // from the catalog link group when they are committed.
@@ -759,9 +827,38 @@ fn activated_parameters(
         .collect()
 }
 
+/// Leading selections that pay a counted cost no effect can name. They must
+/// not fill an object parameter, which may mean the ability's source.
+fn unread_cost_objects(definition: &AbilityDefinition, choices: &StackChoices) -> usize {
+    use vizier_content_magic::AdditionalCostDefinition as Cost;
+    let costs = definition.additional_costs.as_slice();
+    let unread = if let [
+        Cost::ExileCardsFromYourGraveyard {
+            count,
+            card_types,
+            exclude_source,
+        },
+    ] = costs
+    {
+        *count > 1 || !card_types.is_empty() || *exclude_source
+    } else {
+        matches!(costs, [Cost::ReturnPermanentsToHand { .. }])
+            || costs.len() > 1 && costs.iter().all(|cost| *cost == Cost::DiscardChosenCard)
+    };
+    if unread {
+        crate::game::additional_cost::additional_cost_object_choice_count(costs, choices, 0)
+            .unwrap_or(0)
+    } else {
+        0
+    }
+}
+
 /// Finds the object parameter bound to the resolving ability's source.
 /// Other object parameters may consume observed, paid, or chosen objects.
-fn source_object_parameter(program: &vizier_rules::Program) -> Option<vizier_rules::Register> {
+fn source_object_parameter(
+    program: &vizier_rules::Program,
+    registered: impl Fn() -> bool,
+) -> Option<vizier_rules::Register> {
     if let Some(source) =
         vizier_content_magic::random_missing_counter_placement::source_parameter(program)
     {
@@ -792,9 +889,12 @@ fn source_object_parameter(program: &vizier_rules::Program) -> Option<vizier_rul
         .iter()
         .find_map(|operation| match operation {
             vizier_rules::Operation::Query {
-                kind:
-                    vizier_rules::QueryKind::ImmediateSuccessor
-                    | vizier_rules::QueryKind::AttachedObject,
+                kind: vizier_rules::QueryKind::ImmediateSuccessor,
+                inputs,
+                ..
+            } if !registered() => inputs.first().copied(),
+            vizier_rules::Operation::Query {
+                kind: vizier_rules::QueryKind::AttachedObject,
                 inputs,
                 ..
             } => inputs.first().copied(),

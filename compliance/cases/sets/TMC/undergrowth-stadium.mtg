@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMC.undergrowth-stadium";
+case = "Undergrowth Stadium enters tapped with one opponent and two untapped copies make black and green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Undergrowth Stadium"];
+covers = ["106.1", "605.1a", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "7c69f718-acc8-4851-8e5d-0cbaaa86192c" as $entered { owner = A; zone = hand; }
+  card oracle "7c69f718-acc8-4851-8e5d-0cbaaa86192c" as $land_black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_black { owner = A; zone = hand; }
+  card oracle "7c69f718-acc8-4851-8e5d-0cbaaa86192c" as $land_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_green { owner = A; zone = hand; }
+}
+
+actions {
+  A play $entered;
+  A cast $spell_black;
+  A cast $spell_green;
+}

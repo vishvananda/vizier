@@ -1,7 +1,6 @@
 use crate::{
-    AbilityAst, AbilityZone, EffectSpec, ResolutionPaymentSpec, ResolutionSacrificeSpec,
-    SourceTapCondition, TargetSpecPredicate, TriggerControllerScope, TriggerEffect, TriggerSpec,
-    TriggerSubject,
+    AbilityAst, AbilityZone, EffectSpec, ResolutionPaymentSpec, SourceTapCondition,
+    TargetSpecPredicate, TriggerControllerScope, TriggerSpec, TriggerSubject,
 };
 
 pub(super) struct ZoneChangeTriggerParts {
@@ -14,18 +13,7 @@ pub(super) struct ZoneChangeTriggerParts {
     pub(super) subject: TriggerSubject,
 }
 
-pub(super) fn zone_change_trigger_ast(
-    parts: ZoneChangeTriggerParts,
-    resolution_payment: Option<ResolutionPaymentSpec>,
-    effect: TriggerEffect,
-) -> AbilityAst {
-    zone_change_effect_trigger_ast(
-        parts,
-        resolution_payment,
-        EffectSpec::TriggerPlayerChange { effect },
-    )
-}
-
+#[cfg(test)]
 pub(super) fn zone_change_effect_trigger_ast(
     parts: ZoneChangeTriggerParts,
     resolution_payment: Option<ResolutionPaymentSpec>,
@@ -61,34 +49,6 @@ pub(super) fn zone_change_effects_trigger_ast(
             resolution_sacrifice: None,
         },
         effects,
-    )
-}
-
-pub(super) fn zone_change_sacrifice_trigger_ast(
-    parts: ZoneChangeTriggerParts,
-    sacrifice: ResolutionSacrificeSpec,
-) -> AbilityAst {
-    crate::ability_spec::trigger_ast(
-        TriggerSpec {
-            event: crate::TriggerEventKind::ZoneChange,
-            step: None,
-            source_tap_condition: SourceTapCondition::Any,
-            additional_events: Vec::new(),
-            activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-            activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-            observation_condition: None,
-            intervening_condition: None,
-            from_zone: parts.from_zone,
-            to_zone: parts.to_zone,
-            zone_change_reason: parts.zone_change_reason,
-            object_filter: Some(TargetSpecPredicate::PermanentTypes(parts.permanent_types)),
-            controller_scope: parts.controller_scope,
-            exclude_source: parts.exclude_source,
-            subject: parts.subject,
-            resolution_payment: None,
-            resolution_sacrifice: Some(sacrifice),
-        },
-        Vec::new(),
     )
 }
 

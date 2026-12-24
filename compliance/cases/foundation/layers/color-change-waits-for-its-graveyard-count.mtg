@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.layers.color_change_waits_for_its_graveyard_count";
+case = "A creature that turns white only with seven cards in its graveyard stays black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "conditional-static"];
+covers = ["604.1", "611.3a", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a5dabc98-0db9-4b4f-b2d2-f74dbd022d22" as $vampire { owner = A; controller = A; zone = battlefield; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $blade { owner = A; zone = hand; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $blade targeting $vampire;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AFR.you-see-a-guard-approach";
+case = "Distract taps a creature, and Hide makes your creature an illegal target of the Bolt of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "You See a Guard Approach"];
+covers = ["700.2", "701.26a", "702.11b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1 };
+  card oracle "49aa87c7-034b-409d-b37f-50db6a42e533" as $tap { owner = A; zone = hand; }
+  card oracle "49aa87c7-034b-409d-b37f-50db6a42e533" as $hide { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $tap choosing { mode_group 1 = [mode 1]; target_group 1 = [$foe]; };
+  A pass priority;
+  B cast $bolt targeting $mine hold;
+  B pass priority;
+  A cast $hide choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+}

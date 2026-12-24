@@ -17,10 +17,6 @@ use crate::state::{
     Timestamp, TypedValue, derive_characteristics,
 };
 
-const CARDPACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
 const SAVANNAH_LIONS: &str = "60ba93eb-39e6-4af2-9c66-cd38f72daff2";
 const CRUSADE: &str = "4692740f-be90-459f-8d90-c4ae71771595";
 const NIGHTMARE: &str = "375932e6-1b3e-48dc-8154-9b664c3add34";
@@ -56,7 +52,7 @@ pub struct LayeredCharacteristicsAllocationReport {
 pub(super) fn run(
     config: &PerformanceConfig,
 ) -> Result<LayeredCharacteristicsReport, PerformanceError> {
-    let pack = CardPack::from_artifact(CARDPACK)
+    let pack = CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("L200 cardpack: {error}")))?;
     let (initial, objects, rules) = build_state(&pack)?;
     let expected_power = expected_power_total();
@@ -137,7 +133,7 @@ pub(super) fn run(
 pub(super) fn measure_allocations(
     enforce_budgets: bool,
 ) -> Result<LayeredCharacteristicsAllocationReport, PerformanceError> {
-    let pack = CardPack::from_artifact(CARDPACK)
+    let pack = CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("L200 cardpack: {error}")))?;
     let window = super::allocation::AllocationWindow::begin()
         .map_err(|error| workload_error(format!("L200 allocation window: {error}")))?;
@@ -371,7 +367,7 @@ mod tests {
     #[test]
     fn static_source_index_keeps_real_contributors_and_checked_scan_detects_omission() {
         use crate::state::StaticContributionSourceScope::{All, BeforePowerToughness};
-        let pack = CardPack::from_artifact(CARDPACK).expect("supported cardpack");
+        let pack = CardPack::supported_playtest().expect("supported cardpack");
         let fixture = fixture::two_player_permanents(
             &pack,
             CRUSADE,

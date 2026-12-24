@@ -85,8 +85,8 @@ impl MagicEngine {
                 .ok()
                 .and_then(|characteristics| characteristics.controller)
                 .is_some_and(|controller| self.viewer_controls_player(viewer, controller))
-            && !query
-                .object_knowledge(viewer, object)
+            && !self
+                .recipient_object_knowledge(viewer, object)
                 .contains(KnowledgeMask::DEFINITION)
         {
             return None;

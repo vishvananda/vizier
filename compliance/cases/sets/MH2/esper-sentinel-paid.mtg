@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.esper-sentinel-paid";
+case = "An opponent pays an amount equal to the power of three and the controller draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Esper Sentinel"];
+covers = ["603.2", "118.12", "107.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "5def9f38-0a0b-4e8d-9f9d-29dcb46520b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A pass priority;
+}

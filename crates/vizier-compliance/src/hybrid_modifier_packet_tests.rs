@@ -161,12 +161,7 @@ fn rejected(source: &str) {
 
 pub(crate) fn hybrid_payment_and_counter_restrictions() {
     for (index, old_pool, wrong_pool, activation) in [
-        (
-            0,
-            "white: 5, colorless: 1, black: 2",
-            "blue: 5",
-            "A activate $rider ability printed 1;",
-        ),
+        (0, "", "blue: 5", "A activate $rider ability printed 1;"),
         (
             1,
             "green: 2, white: 4",
@@ -181,7 +176,7 @@ pub(crate) fn hybrid_payment_and_counter_restrictions() {
         ),
         (
             3,
-            "white: 3, black: 7, colorless: 2",
+            "",
             "blue: 6",
             "A activate $apparition ability printed 1;",
         ),
@@ -197,21 +192,17 @@ pub(crate) fn hybrid_payment_and_counter_restrictions() {
             "green: 1",
             "A activate $trow ability printed 1;",
         ),
-        (
-            6,
-            "green: 1, black: 6, colorless: 5",
-            "blue: 2",
-            "A activate $deity ability printed 3;",
-        ),
-        (
-            7,
-            "blue: 3, black: 3",
-            "blue: 2",
-            "A activate $assailant ability printed 2;",
-        ),
+        (6, "", "blue: 2", "A activate $deity ability printed 3;"),
+        (7, "", "blue: 2", "A activate $assailant ability printed 2;"),
     ] {
         let source = actions(CASES[index], activation);
-        rejected(&replace_pool(&source, old_pool, wrong_pool));
+        // An empty old pool marks a script that pays from declared lands.
+        rejected(&if old_pool.is_empty() {
+            let count = wrong_pool.strip_prefix("blue: ").unwrap();
+            replace_lands(&source, &[("Island", count.parse().unwrap())])
+        } else {
+            replace_pool(&source, old_pool, wrong_pool)
+        });
     }
     // A regeneration activation pays a real source counter; mana alone is not
     // sufficient. The canonical case proves both available counters can be paid.
@@ -220,12 +211,6 @@ pub(crate) fn hybrid_payment_and_counter_restrictions() {
             .replace("counters = { \"-1/-1\": 2 };", ""),
     );
     for (index, old_pool, alternate) in [
-        // Retain the nonhybrid black cost of the printed destruction spells.
-        (
-            0,
-            "white: 5, colorless: 1, black: 2",
-            "black: 7, colorless: 1",
-        ),
         (1, "green: 2, white: 4", "green: 1, white: 5"),
         (2, "red: 1", "white: 1"),
         // Dry Spell still needs one black. After that cast, the Cavalier's
@@ -243,6 +228,8 @@ pub(crate) fn hybrid_payment_and_counter_restrictions() {
     ] {
         card_cases(&[&replace_pool(CASES[index], old_pool, alternate)]);
     }
+    // Retain the nonhybrid black cost of the printed destruction spell.
+    card_cases(&[&replace_lands(CASES[0], &[("Swamp", 7), ("Island", 1)])]);
 }
 
 fn replace_pool(source: &str, old: &str, replacement: &str) -> String {
@@ -252,6 +239,30 @@ fn replace_pool(source: &str, old: &str, replacement: &str) -> String {
         "hybrid payment pool anchor: {old}"
     );
     source.replacen(&anchor, &format!("mana A = {{ {replacement} }};"), 1)
+}
+
+/// Replace every land that player A declares with the given lands.
+fn replace_lands(source: &str, lands: &[(&str, usize)]) -> String {
+    let declared = |line: &&str| line.contains(" as $a_") && line.contains("zone = battlefield; }");
+    assert!(source.lines().any(|line| declared(&line)), "declared lands");
+    let cards = lands
+        .iter()
+        .flat_map(|(name, count)| {
+            (1..=*count).map(move |index| {
+                format!(
+                    "  card \"{name}\" as $a_{}_{index} {{ owner = A; controller = A; zone = battlefield; }}\n",
+                    name.to_lowercase()
+                )
+            })
+        })
+        .collect::<String>();
+    let kept = source
+        .lines()
+        .filter(|line| !declared(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(kept.contains("state {"));
+    kept.replacen("state {", &format!("state {{\n{cards}"), 1)
 }
 
 fn keyword(executed: &ExecutedFixture, alias: &str, name: &str) -> bool {

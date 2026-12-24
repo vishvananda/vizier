@@ -1,0 +1,337 @@
+//! Battlefield zone-change replacements, checked against their runtime
+//! contracts.
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
+
+use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
+use crate::oracle_node::{bindings::Scope, bindings::SourceBinding, filter, mechanic_cast};
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    event: &ir::ReplacementEvent,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    if !lowering.battlefield_only() {
+        return Err(lowering.refuse(
+            "ReplacementEvent",
+            event,
+            NodeCapability::Engine("no replacement from outside the battlefield"),
+        ));
+    }
+    let ir::ReplacementEvent::ZoneChange { from, to, objects } = event else {
+        return Err(lowering.refuse(
+            "ReplacementEvent",
+            event,
+            NodeCapability::Engine("no zone change replacement of this event"),
+        ));
+    };
+    let [instruction] = body.instructions.as_slice() else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no body run as a zone change is replaced"),
+        ));
+    };
+    let Some(ir::EventChange::SetDestination(destination)) = modification(instruction) else {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("no zone change replacement but a new destination"),
+        ));
+    };
+    let operands = super::gaps::event(event);
+    let from_battlefield = match from {
+        None => false,
+        Some(ir::EventZone::Battlefield) => true,
+        Some(_) => return Err(lowering.refuse("ReplacementEvent", event, operands)),
+    };
+    if !matches!(to, ir::EventZone::Graveyard) {
+        return Err(lowering.refuse("ReplacementEvent", event, operands));
+    }
+    let program = if matches!(destination, ir::Destination::Exile) {
+        lowering.field("objects", |lowering| {
+            graveyard_exile(lowering, from_battlefield, objects)
+        })?
+    } else if from_battlefield && matches!(destination, ir::Destination::OwnersHand) {
+        let subject = lowering.field("objects", |lowering| {
+            filter::zone_replacement_subject(lowering, objects)
+        })?;
+        if !matches!(
+            subject,
+            filter::ZoneReplacementSubject::ControlledEnchantedCreatures
+        ) {
+            return Err(lowering.refuse("ReplacementEvent", event, operands));
+        }
+        mechanic_cast::restriction(RestrictionKind::EnchantedCreatureWouldDieReturnToHand, &[])
+    } else if from_battlefield
+        && matches!(objects, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+        && let Some(bottom) = library_end(destination)
+    {
+        mechanic_cast::restriction(RestrictionKind::DyingSourceToLibrary, &[i64::from(bottom)])
+    } else {
+        return Err(lowering.refuse("ReplacementEvent", event, operands));
+    };
+    if crate::decode_static_restriction(&program).is_err() {
+        return Err(lowering.refuse(
+            "ReplacementEvent",
+            event,
+            NodeCapability::Engine("no stored zone change replacement for this move"),
+        ));
+    }
+    Ok(NodeAbility::Static(super::super::NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        zones: None,
+        program,
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body: None,
+    }))
+}
+
+/// Whether the destination is the bottom of the owner's library. `None` is a
+/// destination that is not one fixed end of it: a shuffle and a random order
+/// need a step that a zone move does not have.
+fn library_end(destination: &ir::Destination) -> Option<bool> {
+    match destination {
+        ir::Destination::OwnersLibraryTop => Some(false),
+        ir::Destination::OwnersLibraryBottom => Some(true),
+        ir::Destination::OwnersHand
+        | ir::Destination::OwnersGraveyard
+        | ir::Destination::Exile
+        | ir::Destination::Battlefield(_)
+        | ir::Destination::OwnersBattlefield
+        | ir::Destination::OwnersLibraryShuffled
+        | ir::Destination::OwnersLibraryFromTop(_)
+        | ir::Destination::OwnersLibraryBottomRandom
+        | ir::Destination::OwnersLibraryTopOrBottom
+        | ir::Destination::Hand(_)
+        | ir::Destination::CommandZone
+        | ir::Destination::Ante
+        | ir::Destination::OwnersPlanarDeck(_) => None,
+    }
+}
+
+/// The program that exiles each described object instead. "A card" is a fact
+/// of the object's representation, so it is an operand of the rule and the
+/// rest of the filter is its predicate.
+/// "A card or token" is every object that can stay in a graveyard. A copy of
+/// a spell ceases to exist there (rule 704.5e).
+fn card_or_token(part: &ir::ObjectFilter) -> bool {
+    matches!(
+        part,
+        ir::ObjectFilter::AnyOf(alternatives)
+            if matches!(
+                alternatives.as_slice(),
+                [ir::ObjectFilter::IsCard, ir::ObjectFilter::Token]
+                    | [ir::ObjectFilter::Token, ir::ObjectFilter::IsCard]
+            )
+    )
+}
+
+fn graveyard_exile(
+    lowering: &mut Lowering,
+    from_battlefield: bool,
+    objects: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    let parts = if let ir::ObjectFilter::AllOf(parts) = objects {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(objects)
+    };
+    let cards_only = parts
+        .iter()
+        .any(|part| matches!(part, ir::ObjectFilter::IsCard));
+    let every_object = parts.iter().any(card_or_token);
+    let rest = parts
+        .iter()
+        .filter(|part| !matches!(part, ir::ObjectFilter::IsCard) && !card_or_token(part))
+        .cloned()
+        .collect::<Vec<_>>();
+    let described = if rest.is_empty() {
+        ir::ObjectFilter::Any
+    } else {
+        ir::ObjectFilter::AllOf(rest)
+    };
+    let mut scope = Scope::default();
+    scope.bindings.source = SourceBinding::Available;
+    let reads = filter::Reads {
+        source: true,
+        ..filter::Reads::default()
+    };
+    let lowered = filter::lower_reading(lowering, &mut scope, reads, &described)?;
+    let bound = lowered.inputs.iter().all(|input| match input {
+        filter::Input::Source | filter::Input::Controller => true,
+        filter::Input::Subtype(name) => !vizier_content_magic::is_land_subtype(name),
+        filter::Input::Register(_)
+        | filter::Input::ChosenX
+        | filter::Input::Counted(_)
+        | filter::Input::SourceSuccessor
+        | filter::Input::DefendingPlayer
+        | filter::Input::ActivePlayer
+        | filter::Input::EventObject(_)
+        | filter::Input::EventPlayer => false,
+    });
+    // A rule that names this object from anywhere is a rule of every zone,
+    // which a battlefield rule does not claim. Only a card or a permanent has
+    // a graveyard to go to, so a subject from anywhere says "card".
+    let names_source = lowered.inputs.contains(&filter::Input::Source);
+    if !bound
+        || lowered.zone.is_some()
+        || (!from_battlefield && (names_source || !(cards_only || every_object)))
+    {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            objects,
+            NodeCapability::Engine("no zone change replacement for this subject"),
+        ));
+    }
+    let inputs = filter::registers(lowering, &mut scope, lowered.inputs)?;
+    scope.emitter.push(Operation::EmitGraveyardExile {
+        predicate: lowered.predicate,
+        inputs,
+        cards_only,
+        from_battlefield,
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::oracle_node::{CompilePath, context::Lowering, tests::probe_source};
+    use vizier_content_magic::StaticRestriction;
+
+    #[test]
+    fn battlefield_zone_replacement_normal_program_and_metadata() {
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let rules = crate::default_ruleset().unwrap();
+        for (type_line, text, expected) in [
+            (
+                "Creature — Dryad Soldier",
+                "If an instant or sorcery card would be put into a graveyard from anywhere, exile it instead.",
+                crate::decode_static_restriction(&crate::compiler_graveyard_exile::spell_cards())
+                    .unwrap(),
+            ),
+            (
+                "Enchantment — Aura",
+                "Enchant creature\nCreatures you control that are enchanted get +1/+1.\nIf a creature you control that's enchanted would die, return it to its owner's hand instead.",
+                StaticRestriction::EnchantedCreatureWouldDieReturnToHand,
+            ),
+        ] {
+            let mut source = probe_source(type_line, text);
+            if type_line.contains("Creature") {
+                source.power = Some("2".into());
+                source.toughness = Some("1".into());
+            }
+            if type_line.contains("Aura") {
+                source.keywords = vec!["Enchant".into()];
+            }
+            let (path, result) = compiler.compile_with_path(&source, &rules);
+            assert_eq!(path, CompilePath::Node, "{text}: {result:?}");
+            let result_card = result.unwrap();
+            let ability = result_card
+                .abilities
+                .iter()
+                .find(|ability| {
+                    crate::decode_static_restriction(&ability.program)
+                        .is_ok_and(|found| same_kind(&found, &expected))
+                })
+                .unwrap();
+            assert!(ability.display.is_some());
+            let legacy = compiler.compile(&source, &rules).unwrap();
+            assert!(legacy.abilities.iter().any(|ability| {
+                crate::decode_static_restriction(&ability.program)
+                    .is_ok_and(|found| same_kind(&found, &expected))
+            }));
+            let linked =
+                crate::ruleset_for_cards(&rules, std::slice::from_ref(&result_card)).unwrap();
+            let catalog = crate::build_catalog(vec![result_card], &linked).unwrap();
+            vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+        }
+    }
+
+    #[test]
+    fn battlefield_zone_replacement_refuses_changed_operands() {
+        let base = serde_json::json!({"kind":"Replacement","args":{
+            "active":"Battlefield", "event":{"ZoneChange":{"from":null,"to":"Graveyard","objects":{"kind":"AllOf","args":[
+                {"kind":"AnyOf","args":[{"kind":"CardType","args":"Instant"},{"kind":"CardType","args":"Sorcery"}]},
+                {"kind":"OwnedBy","args":{"kind":"All"}},{"kind":"IsCard"}]} }},
+            "body":{"instructions":[{"kind":"Effect","args":{"operation":{"kind":"ModifyEvent","args":{"change":{"SetDestination":"Exile"}}},"result":u32::MAX}}]}}});
+        for edit in 0..5 {
+            let mut value = base.clone();
+            // A permanent that is not a card cannot be named "from anywhere".
+            if edit == 1 {
+                value["args"]["event"]["ZoneChange"]["objects"]["args"]
+                    .as_array_mut()
+                    .unwrap()
+                    .pop();
+            }
+            if edit == 2 {
+                value["args"]["event"]["ZoneChange"]["to"] = "Exile".into();
+            }
+            if edit == 3 {
+                value["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["SetDestination"] =
+                    "OwnersHand".into();
+            }
+            if edit == 4 {
+                value["args"]["event"]["ZoneChange"]["objects"]["args"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(serde_json::json!({"kind":"State","args":"Goaded"}));
+            }
+            let ability: ir::Ability = serde_json::from_value(value).unwrap();
+            let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
+            assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
+        }
+    }
+
+    /// The same rule: the node compiler and the legacy compiler can order the
+    /// card types of a predicate in different ways.
+    fn same_kind(found: &StaticRestriction, expected: &StaticRestriction) -> bool {
+        match (found, expected) {
+            (StaticRestriction::GraveyardExile(found), StaticRestriction::GraveyardExile(rule)) => {
+                found.cards_only == rule.cards_only
+                    && found.from_battlefield == rule.from_battlefield
+            }
+            _ => found == expected,
+        }
+    }
+    #[test]
+    fn enchanted_subject_preserves_controller_relation_and_exclusions() {
+        let base = serde_json::json!({"kind":"Replacement","args":{
+            "active":"Battlefield","event":{"ZoneChange":{"from":"Battlefield","to":"Graveyard","objects":{"kind":"AllOf","args":[
+                {"kind":"CardType","args":"Creature"},{"kind":"State","args":"Enchanted"},
+                {"kind":"ControlledBy","args":{"kind":"One","args":{"kind":"AbilityController"}}}]} }},
+            "body":{"instructions":[{"kind":"Effect","args":{"operation":{"kind":"ModifyEvent","args":{"change":{"SetDestination":"OwnersHand"}}},"result":u32::MAX}}]}}});
+        for edit in 0..6 {
+            let mut value = base.clone();
+            if edit == 1 {
+                value["args"]["event"]["ZoneChange"]["objects"]["args"][2]["args"] =
+                    serde_json::json!({"kind":"All"});
+            }
+            if edit == 2 {
+                value["args"]["event"]["ZoneChange"]["objects"]["args"]
+                    .as_array_mut()
+                    .unwrap()
+                    .remove(1);
+            }
+            if edit == 3 {
+                value["args"]["event"]["ZoneChange"]["objects"]["args"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(serde_json::json!({"kind":"Not","args":{"kind":"Token"}}));
+            }
+            if edit == 4 {
+                value["args"]["event"]["ZoneChange"]["from"] = serde_json::Value::Null;
+            }
+            if edit == 5 {
+                value["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"]["SetDestination"] =
+                    "Exile".into();
+            }
+            let ability: ir::Ability = serde_json::from_value(value).unwrap();
+            let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
+            assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
+        }
+    }
+}

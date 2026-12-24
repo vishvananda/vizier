@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.snow_grant_modal";
+case = "A modal snow grant binds its chosen target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "continuous", "snow"];
+covers = ["205.4", "611.2a", "613.1d"];
+state {
+  card "Modal Snow Witness" as $spell { owner = A; zone = hand; }
+  card "Forest" as $forest { owner = A; zone = battlefield; }
+  card "Plains" as $other { owner = B; zone = battlefield; }
+  card "Plains" as $draw_a { owner = A; zone = library; }
+  card "Plains" as $draw_b { owner = B; zone = library; }
+}
+actions { A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$forest]; }; }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.downdraft";
+case = "One flyer loses flying and Downdraft then deals two damage to each creature that still flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Downdraft"];
+covers = ["602.2b", "611.2a", "120.3e", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "c2508190-5aca-4511-adc8-2072cd228119" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $grounded { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $grounded;
+  A activate $card ability printed 2;
+}

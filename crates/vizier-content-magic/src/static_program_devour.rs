@@ -1,7 +1,67 @@
 //! Strict decoding of the typed devour entry replacement.
-use super::{StaticOperation, StaticProgramError};
+use super::{DevourQuality, StaticOperation, StaticProgramError};
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
+    if let [
+        Operation::ApplyAction {
+            kind: ActionKind::DevourPerDevoured,
+            inputs,
+            continuation_slot: Some(0),
+            item_bound,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        return match program.parameters.as_slice() {
+            [incoming]
+                if program.kind == ProgramKind::Replacement
+                    && program.captures.is_empty()
+                    && incoming.value_type == ValueType::Target
+                    && inputs.as_slice() == [*incoming]
+                    && *item_bound != 0 =>
+            {
+                Ok(Some(StaticOperation::DevourPerDevoured))
+            }
+            _ => Err(StaticProgramError),
+        };
+    }
+    if let [
+        Operation::ConstInt { out, value },
+        Operation::ConstInt {
+            out: named,
+            value: code,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::DevourNamed,
+            inputs,
+            continuation_slot: Some(0),
+            item_bound,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        let ([incoming], Some(quality), Ok(multiplier)) = (
+            program.parameters.as_slice(),
+            DevourQuality::named_by(*code),
+            u32::try_from(*value),
+        ) else {
+            return Err(StaticProgramError);
+        };
+        if program.kind != ProgramKind::Replacement
+            || !program.captures.is_empty()
+            || incoming.value_type != ValueType::Target
+            || out.value_type != ValueType::Int
+            || named.value_type != ValueType::Int
+            || inputs.as_slice() != [*incoming, *out, *named]
+            || *item_bound == 0
+        {
+            return Err(StaticProgramError);
+        }
+        return Ok(Some(StaticOperation::Devour {
+            multiplier,
+            quality,
+        }));
+    }
     let [
         Operation::ConstInt { out, value },
         Operation::ApplyAction {
@@ -28,5 +88,8 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         return Err(StaticProgramError);
     }
     let multiplier = u32::try_from(*value).map_err(|_| StaticProgramError)?;
-    Ok(Some(StaticOperation::Devour { multiplier }))
+    Ok(Some(StaticOperation::Devour {
+        multiplier,
+        quality: DevourQuality::Creature,
+    }))
 }

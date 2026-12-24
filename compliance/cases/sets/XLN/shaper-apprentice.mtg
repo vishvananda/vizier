@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.XLN.shaper-apprentice";
+case = "With another Merfolk the Apprentice has flying and survives damage to creatures without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Shaper Apprentice"];
+covers = ["611.3a", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "ee6b0bb4-9c40-435b-8a5d-fd89d7e29ae1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fault choosing { variable x = 1; };
+}

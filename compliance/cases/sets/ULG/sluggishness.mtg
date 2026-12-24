@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ULG.sluggishness";
+case = "The enchanted creature need not block a lured attacker, and the destroyed Aura returns to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Sluggishness"];
+covers = ["509.1b", "603.6c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "39eb4062-68a0-4f64-a9cc-79be87fd8173" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demys { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A cast $lure targeting $att;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $att];
+  A cast $demys targeting $card;
+}

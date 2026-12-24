@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECL.deepchannel-duelist";
+case = "Deepchannel Duelist pumps only other Merfolk of its controller and untaps one of them at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Deepchannel Duelist"];
+covers = ["604.1", "613.4c", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c892d28c-4a78-4a7f-b8d5-c3663b819c5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e3ac78c-8a98-4786-b86c-ecfe61e13c83" as $v { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$m, $v] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $m;
+  A pass priority; B pass priority;
+}

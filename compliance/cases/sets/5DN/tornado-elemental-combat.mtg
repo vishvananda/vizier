@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.5DN.tornado-elemental-combat";
+case = "One blocked Elemental assigns its damage to the player and the other to its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Tornado Elemental"];
+covers = ["510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "822cecd9-f93e-4fd4-a496-9bec653b4099" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "822cecd9-f93e-4fd4-a496-9bec653b4099" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 6}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 6}; }
+}
+
+actions {
+  A attack [$one, $two] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $one, $b2 -> $two];
+  A assign combat_damage from $one = [B: 6];
+  A assign combat_damage from $two = [$b2: 6];
+}

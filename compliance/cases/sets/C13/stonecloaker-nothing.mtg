@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C13.stonecloaker-nothing";
+case = "Stonecloaker dies in response to its own triggers, so its controller has no creature to return and the creature of the opponent stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Stonecloaker"];
+covers = ["603.6a", "608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b2d597f4-162f-4adc-9dc9-6d44815b7a68" as $p1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $p1 hold;
+  A pass priority; B pass priority;
+  A choose for $p1 choice 0 = ordered [1, 2];
+  A choose for $p1 choice 0 = $dead;
+  A cast $kill targeting $p1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

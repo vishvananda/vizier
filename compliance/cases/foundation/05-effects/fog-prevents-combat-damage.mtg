@@ -13,6 +13,7 @@ template {
 }
 
 state {
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   mana A = %{pool};
   card @fog as $fog { owner = A; zone = hand; }
   card "Grizzly Bears" as $attacker {

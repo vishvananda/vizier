@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.created_at_end.without_controller";
+case = "Daring Piracy does not trigger during an opponent’s combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-at-end"];
+covers = ["111.1", "111.7", "400.7", "603.7", "513.1"];
+
+state {
+  card oracle "ae74efc6-4649-4783-a3a5-7a34d4667f64" as $source { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [] at B;
+}

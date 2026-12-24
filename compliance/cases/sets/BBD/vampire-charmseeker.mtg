@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.BBD.vampire-charmseeker";
+case = "Vampire Charmseeker is paid with help from another player and returns a creature, an instant or a sorcery card from either graveyard to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Vampire Charmseeker"];
+covers = ["702.132a", "603.6a", "115.1", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 3, colorless: 12 };
+  mana B = { colorless: 6 };
+  card oracle "993bc179-4e24-4161-866f-5e146cbdd2f5" as $card { owner = A; zone = hand; }
+  card oracle "993bc179-4e24-4161-866f-5e146cbdd2f5" as $second { owner = A; zone = hand; }
+  card oracle "993bc179-4e24-4161-866f-5e146cbdd2f5" as $third { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $instant { owner = B; zone = graveyard; }
+  card oracle "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab" as $sorcery { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 6;
+  A payment auto;
+  A choose for $card choice 0 = $creature;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $instant;
+  A pass priority;
+  B pass priority;
+  A cast $third;
+  A choose for $third choice 0 = $sorcery;
+  A pass priority;
+  B pass priority;
+}

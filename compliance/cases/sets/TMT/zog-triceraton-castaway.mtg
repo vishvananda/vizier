@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMT.zog-triceraton-castaway";
+case = "The creature chosen by entering Zog need not block a creature that all able creatures must block, and another Zog mountaincycles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Zog, Triceraton Castaway"];
+covers = ["603.6a", "509.1c", "702.29e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 6 }; mana B = {};
+  card oracle "d944d33d-0a95-4d0d-96ce-49d02500227d" as $card { owner = A; zone = hand; }
+  card oracle "d944d33d-0a95-4d0d-96ce-49d02500227d" as $cyc { owner = A; zone = hand; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $filler; }
+}
+
+actions {
+  A activate $cyc ability printed 3;
+  A choose for $cyc choice 0 = $mountain;
+  A cast $card;
+  A choose for $card choice 0 = $b1;
+  A pass priority; B pass priority;
+  A attack [$bard] at B hold;
+  A pass priority; B pass priority;
+  B block [$b2 -> $bard];
+}

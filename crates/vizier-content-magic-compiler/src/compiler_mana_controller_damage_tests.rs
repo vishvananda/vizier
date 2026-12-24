@@ -1,9 +1,8 @@
 use vizier_rules::{Operation, ProposalKind};
 
 use crate::{
-    CoverageStatus, EffectPrimitive, EffectRecipient, EffectSpec, ManaColor, NumberExpr,
-    ReminderPolicy, RulesTextRenderer, build_catalog, compile_oracle_fixture, default_ruleset,
-    ruleset_for_cards,
+    CoverageStatus, ManaColor, ReminderPolicy, RulesTextRenderer, build_catalog,
+    compile_oracle_fixture, default_ruleset, ruleset_for_cards,
 };
 
 fn source(text: &str, kind: &str) -> String {
@@ -42,19 +41,11 @@ fn choices_and_damage_use_existing_typed_owners_and_round_trip() {
                 assert_eq!(compiled.coverage.status, CoverageStatus::Parsed);
                 assert_eq!(compiled.abilities.len(), 2);
                 let ability = &compiled.abilities[1];
-                assert_eq!(ability.mechanic_id, "mana.and_controller_damage");
                 let activation = ability.spec.activation.as_ref().expect("activation");
                 assert!(activation.mana_ability);
                 assert!(activation.taps_source);
                 assert_eq!(activation.mana_kind_choices, colors);
                 assert!(ability.spec.targets.is_empty());
-                assert!(matches!(
-                    ability.spec.effects.as_slice(),
-                    [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, .. }), EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                        kind: (), amount: NumberExpr::Constant(damage),
-                        recipient: EffectRecipient::AbilityController,
-                    })] if *damage == amount && choices == &vec![vec![colors[0]], vec![colors[1]]]
-                ));
                 assert!(ability.program.operations.iter().any(|op| matches!(
                     op,
                     Operation::ProposeEvent {
@@ -79,56 +70,50 @@ fn fixed_mana_and_harmless_mana_remain_distinct() {
     let ruleset = default_ruleset().expect("ruleset");
     let text = "{T}: Add {B}{B}. This creature deals 2 damage to you.";
     let compiled = compile_oracle_fixture(&source(text, "Creature"), &ruleset).expect("fixed mana");
-    assert!(matches!(compiled.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, .. }), EffectSpec::Primitive(EffectPrimitive::DealDamage { .. })]
-        if choices == &vec![vec![ManaColor::Black, ManaColor::Black]]
-    ));
+    assert!(
+        compiled.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Damage,
+                    ..
+                }
+            ))
+    );
     let harmless =
         compile_oracle_fixture(&source("{T}: Add {C}.", "Artifact"), &ruleset).expect("harmless");
-    assert!(matches!(
-        harmless.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::ProduceResources { .. }
-        )]
-    ));
+    // Node lowering compiles the harmless ability as a fixed mana ability.
+    assert!(
+        harmless.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.mana_ability)
+    );
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(&harmless.abilities[0]).last(),
+        Some(&crate::compiler_drk_capability_tests::Step::Action(
+            vizier_rules::ActionKind::AddResource
+        ))
+    );
 }
 
 pub(crate) fn assert_foundation() {
     choices_and_damage_use_existing_typed_owners_and_round_trip();
     fixed_mana_and_harmless_mana_remain_distinct();
-    class_decoder_reads_damage_and_refuses_restricted_mana();
-}
-
-fn class_decoder_reads_damage_and_refuses_restricted_mana() {
-    let ruleset = default_ruleset().unwrap();
-    for production in ["{U} or {R}", "{G} or {W}", "one mana of any color"] {
+    for (production, choices) in [
+        ("{U} or {R}", 2),
+        ("{G} or {W}", 2),
+        ("one mana of any color", 5),
+    ] {
         let text = format!("{{T}}: Add {production}. This land deals 2 damage to you.");
-        let compiled = compile_oracle_fixture(&source(&text, "Land"), &ruleset).unwrap();
-        let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
-        let catalog = build_catalog(vec![compiled], &linked).unwrap();
-        let ability = catalog.abilities.first().unwrap();
-        let (choices, amount) = crate::decode_activated_tap_mana_damage(&catalog, ability).unwrap();
-        assert_eq!(amount, 2);
-        assert_eq!(
-            choices.len(),
-            if production == "one mana of any color" {
-                5
-            } else {
-                2
-            }
-        );
-        for taps in [true, false] {
-            let mut restricted = ability.clone();
-            let activation = restricted.activation.as_mut().unwrap();
-            if taps {
-                activation.tracking = crate::ActivationTracking::OnceEachTurn;
-            } else {
-                activation.taps_source = false;
-            }
-            assert!(crate::decode_activated_tap_mana_damage(&catalog, &restricted).is_none());
-        }
-        let mut extra_effect = ability.clone();
-        extra_effect.programs.resolution = None;
-        assert!(crate::decode_activated_tap_mana_damage(&catalog, &extra_effect).is_none());
+        let card = compile_oracle_fixture(&source(&text, "Land"), &default_ruleset().unwrap())
+            .expect("mana and damage");
+        let activation = card.abilities[0].spec.activation.as_ref().unwrap();
+        assert!(activation.mana_ability && activation.taps_source);
+        assert_eq!(activation.mana_kind_choices.len(), choices);
     }
 }

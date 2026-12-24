@@ -7,44 +7,9 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, CombatParticipationRole, DamagePreventionAmount, DamagePreventionRider,
+    CombatParticipationRole, DamagePreventionAmount, DamagePreventionRider,
     DamagePreventionSubject, DamageSourceSpec, EffectSpec, PermanentType, PreventedDamageKind,
 };
-
-pub(crate) fn combat_participants_protection() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![
-                EffectSpec::SetChosenObjectsTapped {
-                    tapped: Some(true),
-                    selector: None,
-                    combat_roles: vec![CombatParticipationRole::Blocker],
-                    restrict_next_untap: false,
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                    amount: DamagePreventionAmount::All,
-                    subject: DamagePreventionSubject::All,
-                    source: DamageSourceSpec::Any,
-                    kind: PreventedDamageKind::Combat,
-                    rider: DamagePreventionRider::None,
-                }),
-                EffectSpec::SetChosenObjectsTapped {
-                    tapped: None,
-                    selector: None,
-                    combat_roles: vec![
-                        CombatParticipationRole::Attacker,
-                        CombatParticipationRole::Blocker,
-                    ],
-                    restrict_next_untap: true,
-                },
-            ],
-            None,
-        ),
-        "spell.combat_participants_protection",
-        "combat.participants_protection",
-    )
-}
 
 pub(super) fn lower_effect(spec: &crate::AbilitySpec) -> Option<Program> {
     if matches!(

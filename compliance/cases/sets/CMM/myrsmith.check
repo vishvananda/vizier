@@ -1,0 +1,9 @@
+legal;
+battlefield.objects = [$card, $other, $first, $second, $wastes, $created_token_1];
+$wastes.tapped = true;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Myr"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+stack.objects = [];

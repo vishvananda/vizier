@@ -3,6 +3,7 @@
 use crate::CardCoverage;
 use vizier_content_text::syntax::{SyntaxForm, SyntaxFormRegistry};
 
+#[cfg(test)]
 pub(super) fn matches_source_clause(clause: &str) -> bool {
     let mut cursor = crate::compiler_clause_parts::ClauseCursor::new(clause);
     if !cursor.take("You may cast ") {

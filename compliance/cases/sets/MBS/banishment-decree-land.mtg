@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBS.banishment-decree-land";
+case = "A land is not an artifact, creature or enchantment, so Banishment Decree cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Banishment Decree"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "567b676b-54f3-44c7-8654-4d2b0262ea12" as $c1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drop { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $drop;
+  A cast $c1 targeting $land;
+}

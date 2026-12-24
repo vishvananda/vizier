@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.BFZ.oran-rief-hydra";
+case = "Oran-Rief Hydra gets one counter for a Mountain and exactly two for a Forest, none for other permanents or lands of the opponent, and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Oran-Rief Hydra"];
+covers = ["603.6a", "608.2c", "702.19b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1b065a17-14a4-433f-a6c8-2c8212f505c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $expanse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A play $mountain;
+  A pass priority;
+  B pass priority;
+  A activate $expanse ability printed 1;
+  A choose for $expanse choice 0 = $basic;
+  A pass priority;
+  B pass priority;
+  A cast $orni;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 6];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $theirs;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZNR.shadows-verdict";
+case = "Shadows' Verdict exiles creatures and planeswalkers of mana value three or less from the battlefield and all graveyards and leaves mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Shadows' Verdict"];
+covers = ["202.3", "202.3e", "608.2c", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "83e99691-bc25-4b3e-b828-670ef2027592" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0eb11b2d-a397-48da-a0f3-9f0f83f42282" as $pw3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $pw4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $g3 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g4 { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $gpw3 { owner = B; zone = graveyard; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $gpw4 { owner = B; zone = graveyard; }
+  card oracle "ce02ef24-d53e-4025-bc45-ca27aba89fe9" as $gx { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $ginst { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

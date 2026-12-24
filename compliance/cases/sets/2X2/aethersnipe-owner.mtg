@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.aethersnipe-owner";
+case = "A normally cast Aethersnipe returns a creature to its owner and not its controller, and stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Aethersnipe"];
+covers = ["603.6a", "400.3", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "3e0be003-4f42-4917-b85d-46baf2afd734" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $stolen;
+  A pass priority;
+  B pass priority;
+}

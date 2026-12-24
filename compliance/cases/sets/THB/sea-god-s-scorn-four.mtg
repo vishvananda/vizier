@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.sea-god-s-scorn-four";
+case = "Sea God's Scorn cannot take a fourth target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Sea God's Scorn"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d2497a5e-ff2b-4024-9b14-634304d583fe" as $card { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crea { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stay { owner = B; controller = B; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $art { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$ench, $crea, $theirs, $stay]; };
+}

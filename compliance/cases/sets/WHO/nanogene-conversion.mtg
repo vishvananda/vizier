@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.nanogene-conversion";
+case = "Every other creature becomes a copy of the chosen legendary creature without being legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Nanogene Conversion"];
+covers = ["707.2", "707.9b", "704.5j", "613.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $leg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c06d1127-a269-453f-9c06-e9c424998eb7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $leg;
+}

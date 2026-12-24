@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ALA.gustrider-exuberant-theirs";
+case = "The creatures of the opponent gain no flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Gustrider Exuberant"];
+covers = ["109.5", "611.2c", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a358fe8f-6ec2-4b42-8851-ef65308ccb1d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  B attack [$wurm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$four -> $wurm];
+}

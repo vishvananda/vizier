@@ -50,21 +50,21 @@ pub(super) fn plan(
     source: &CoreActionSource<'_>,
     sink: &mut CoreActionSink<'_>,
     controller: PlayerId,
-    amount: u16,
-    subtype: &str,
+    (amount, subtype, instructed): (u16, &str, Option<ObjectId>),
 ) -> Result<(), EngineFault> {
-    if source.controller != controller || amount == 0 {
+    if source.controller != controller {
         return Err(EngineFault::InvalidResolutionEffect);
     }
     let candidates = armies(engine, controller)?;
+    // An earlier selection instruction or the resolution object choice.
+    let selected = instructed.or(source.chosen_object);
     if candidates.is_empty() {
-        if source.chosen_object.is_some() {
+        if selected.is_some() {
             return Err(EngineFault::InvalidResolutionEffect);
         }
         return create_army(engine, source, sink, amount, subtype);
     }
-    let chosen = chosen_army(&candidates, source.chosen_object)
-        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let chosen = chosen_army(&candidates, selected).ok_or(EngineFault::InvalidResolutionEffect)?;
     super::source_counter::change_target(
         engine,
         &TargetRef::Object(chosen),
@@ -78,6 +78,7 @@ pub(super) fn plan(
             engine,
             effect_id,
             super::effect_creation::ContinuousEffectContext {
+                color_words: None,
                 source_object: &source.source,
                 duration_source: &source.source,
                 controller,
@@ -223,12 +224,16 @@ fn create_army(
     };
     let token_id = object.id;
     sink.mutations.append(&mut created);
-    sink.mutations.push(MagicEventKind::ObjectCounterChanged {
-        object: token_id,
-        kind: super::PLUS_ONE_PLUS_ONE_COUNTER,
-        before: GameInt::ZERO,
-        after: GameInt::from(i64::from(amount)),
-    });
+    // Amass 0 still makes the Army (rule 701.47a).
+    if amount > 0 {
+        sink.mutations.push(MagicEventKind::ObjectCounterChanged {
+            object: token_id,
+            kind: super::PLUS_ONE_PLUS_ONE_COUNTER,
+            before: GameInt::ZERO,
+            after: GameInt::from(i64::from(amount)),
+            by: None,
+        });
+    }
     Ok(())
 }
 

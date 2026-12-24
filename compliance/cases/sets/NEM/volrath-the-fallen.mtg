@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEM.volrath-the-fallen";
+case = "Volrath gets +4/+4 for a discarded creature card with mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Volrath the Fallen"];
+covers = ["602.2b", "701.9a", "608.2h", "613.4c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4e11c838-68a7-4c97-b064-a46833cf1d2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $fodder { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $fodder; };
+}

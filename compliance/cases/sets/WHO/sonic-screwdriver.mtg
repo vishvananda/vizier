@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WHO.sonic-screwdriver";
+case = "Five Sonic Screwdrivers add one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sonic Screwdriver"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd68cc31-12fd-48ff-b37b-bccfe4172974" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd68cc31-12fd-48ff-b37b-bccfe4172974" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd68cc31-12fd-48ff-b37b-bccfe4172974" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd68cc31-12fd-48ff-b37b-bccfe4172974" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd68cc31-12fd-48ff-b37b-bccfe4172974" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $white ability printed 1 producing white;
+  A activate $blue ability printed 1 producing blue;
+  A activate $black ability printed 1 producing black;
+  A activate $red ability printed 1 producing red;
+  A activate $green ability printed 1 producing green;
+}

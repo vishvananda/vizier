@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.layers.toughness_above_power_assigns_toughness";
+case = "Only a creature with more toughness than power assigns its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["510.1a", "613.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d714f1f6-539e-4a2a-b738-226854d7ff09" as $knot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$knot, $piker] at B;
+}

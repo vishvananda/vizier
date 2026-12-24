@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LCI.coati-scavenger";
+case = "Coati Scavenger returns a permanent card only with four permanent cards in its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Coati Scavenger"];
+covers = ["603.4", "603.6a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "535f9bc6-9a07-4850-91eb-c00d06633e7e" as $card1 { owner = A; zone = hand; }
+  card oracle "535f9bc6-9a07-4850-91eb-c00d06633e7e" as $card2 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x_bear { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x_forest { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $x_bauble { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x_bolt { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x_shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card1;
+  A activate $seal ability printed 1 targeting B;
+  A cast $card2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = $x_bear;
+  A pass priority;
+  B pass priority;
+}

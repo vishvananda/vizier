@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.spider-man-brooklyn-visionary";
+case = "Spider-Man is cast for his web-slinging cost by returning a tapped creature and fetches a basic land tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Man, Brooklyn Visionary"];
+covers = ["702.188a", "603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2ca85872-9436-4515-af50-c13e59605627" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $a_trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 7021882]; sacrifice = $bear; };
+  A choose for $card choice 0 = 1;
+}

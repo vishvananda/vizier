@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TDM.temur-monument";
+case = "Each Temur Monument search takes a basic land of one listed type and never the other basic or the nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Temur Monument"];
+covers = ["603.6a", "701.23a", "701.24a", "205.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3" as $card { owner = A; zone = hand; }
+  card oracle "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3" as $c2 { owner = A; zone = hand; }
+  card oracle "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3" as $c3 { owner = A; zone = hand; }
+  card oracle "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3" as $c4 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $wrong; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $f1;
+  A cast $c2;
+  A choose for $c2 choice 0 = $f2;
+  A cast $c3;
+  A choose for $c3 choice 0 = $f3;
+  A cast $c4;
+}

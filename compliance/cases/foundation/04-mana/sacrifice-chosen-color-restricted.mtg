@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana.sacrifice_chosen_color_restricted";
+case = "Metamorphosis adds one plus the sacrificed creature's mana value in the chosen color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "additional-cost", "choice", "mana-restriction"];
+covers = ["106.6", "601.2h", "608.2c", "701.21a"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "7140d726-0136-43af-84b5-85005a66a186" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = 2;
+}

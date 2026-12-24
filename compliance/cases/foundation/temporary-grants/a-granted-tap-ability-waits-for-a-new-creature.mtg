@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_granted_tap_ability_waits_for_a_new_creature";
+case = "A creature that came this turn cannot use a granted tap ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-granted-tap-ability-waits-for-a-new-creature"];
+covers = ["302.6", "611.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1, colorless: 6 };
+  card oracle "fd8722e1-9c41-4037-ab7e-47e2aa9858a0" as $paladin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93b6083b-f49a-4641-b76f-8ccbec22f91d" as $volley { owner = A; zone = hand; }
+  card oracle "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A cast $volley;
+  checkpoint;
+  A activate $new ability printed 1 targeting $paladin;
+}

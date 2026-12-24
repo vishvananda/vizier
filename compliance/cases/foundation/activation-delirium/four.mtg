@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.activation_delirium.four";
+case = "One artifact creature supplies two of the four card types for Stallion of Ashmouth";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "activation-delirium"];
+covers = ["602.2b", "602.5", "205.2a", "205.2b"];
+
+state {
+  card oracle "0dc6a90e-c517-445e-9a93-29b3119fb4dc" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $automaton { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $source ability printed 1;
+}

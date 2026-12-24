@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$bear.zone = battlefield;
+$bear.counter["+1/+1"] = 1;
+$bear.power = 3;
+$bear.damage = 2;
+$s2.zone = B.graveyard;
+$other.zone = A.graveyard;
+$theirs.damage = 2;
+B.mana[0].amount = absent;
+stack.objects = [];

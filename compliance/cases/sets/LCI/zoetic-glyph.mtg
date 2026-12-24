@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.zoetic-glyph";
+case = "The enchanted Bauble attacks as a 5/4 Golem, and the destroyed Aura discovers three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Zoetic Glyph"];
+covers = ["613.4b", "701.57a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {  };
+  card oracle "1c21efcf-1007-45bb-ba21-ac33c2a8d751" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dem { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $hit; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; card oracle "041cc2d0-eb67-484e-8da1-e91ddb2b3f70" as $big; }
+}
+
+actions {
+  A cast $card targeting $art;
+  A attack [$art] at B;
+  A cast $dem targeting $card;
+  A cancel decision;
+}

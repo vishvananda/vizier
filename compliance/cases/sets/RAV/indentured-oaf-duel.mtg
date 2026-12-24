@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.indentured-oaf-duel";
+case = "Indentured Oaf deals no noncombat damage to a red creature it fights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Indentured Oaf"];
+covers = ["615.1a", "701.14a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d82bde29-1576-4736-a755-df9c37765202" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $reaver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ade4e30-4008-4931-b88e-605776a96b58" as $duel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $duel choosing { target_group 1 = [$card]; target_group 2 = [$reaver]; };
+}

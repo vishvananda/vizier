@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.timed_rules.calm_hexproof_self";
+case = "A player with hexproof can still be the target of their own spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-calm-hexproof-self"];
+covers = ["702.11c", "115.1a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "489a60f1-83f8-465b-918f-7d63d4f76d14" as $calm { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { white: 1, red: 1 };
+}
+
+actions {
+  A cast $calm;
+  checkpoint;
+  A cast $shock targeting A;
+}

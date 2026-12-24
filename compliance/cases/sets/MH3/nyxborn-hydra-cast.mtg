@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.nyxborn-hydra-cast";
+case = "Hydra cast as a creature with X 3 enters with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Nyxborn Hydra"];
+covers = ["614.1c", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4d1b655f-05b8-4b82-9cb9-67660f570a9b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; variable x = 3; };
+}

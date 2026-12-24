@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.color_change.colorless_pending";
+case = "Raging Spirit stays red while its color ability is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "color-change", "activated-ability", "near-miss", "persistence:color-change-colorless-pending"];
+covers = ["105.3", "608.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card oracle "137e0ad2-e10a-4327-86a3-5ac7bc7fc469" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+}

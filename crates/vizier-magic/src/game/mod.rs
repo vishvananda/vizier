@@ -1,6 +1,9 @@
 mod actions;
 mod engine_record;
 pub use engine_record::{MagicEngineRecord, StoredOutcome, StoredResume};
+pub(crate) mod ability_resolutions;
+#[cfg(test)]
+mod ability_resolutions_tests;
 mod actions_cast_request;
 mod activation;
 mod activation_announcement;
@@ -21,6 +24,8 @@ mod alternative_cost_variables;
 mod analysis;
 mod analysis_observation;
 mod annihilator;
+#[cfg(test)]
+mod announced_x_tests;
 mod ascend;
 mod attach_object;
 mod attached_object_detach;
@@ -29,13 +34,15 @@ mod attached_object_return;
 mod attached_restriction_ignore;
 #[cfg(test)]
 mod attached_restriction_ignore_tests;
+mod attack_cap;
 mod attack_defenders;
 mod attack_eligibility;
-pub(crate) use attack_eligibility::uses_query as uses_attack_eligibility;
 mod aura_entry;
 mod aura_reanimation;
 mod aura_reattachment;
 mod aura_reincarnation;
+mod cast_record;
+mod crime_history;
 pub use attack_defenders::{AttackerDefender, VisibleDefender};
 mod artifact_name_group_win;
 mod attack_requirement;
@@ -45,6 +52,8 @@ mod aura_indestructible_replacement;
 mod aura_packet_view_tests;
 mod aura_resolution;
 mod awaken;
+#[cfg(test)]
+mod back_face_entry_choice_tests;
 mod bargain;
 mod basic_land_type_choice;
 mod bestow;
@@ -62,6 +71,8 @@ pub use boundary_work::{
 mod buyback;
 mod cast_method;
 mod cast_origin;
+pub(crate) mod casting_abilities;
+mod casting_branch;
 mod casting_form;
 mod casting_form_offer;
 mod casting_payment_admission;
@@ -87,7 +98,10 @@ pub(crate) fn assert_companion_contract() {
 }
 #[cfg(test)]
 mod cycling_tests;
+mod face_down_cost;
 mod forecast;
+#[cfg(test)]
+mod granted_protection_scale_tests;
 mod land_entry_values;
 mod ninjutsu;
 #[cfg(test)]
@@ -104,7 +118,13 @@ pub(crate) fn assert_coin_flip_life_stakes_contract() {
 }
 
 #[cfg(test)]
+mod additional_cost_counted_tests;
+#[cfg(test)]
 mod aura_packet_tests;
+#[cfg(test)]
+mod available_mana_scale_tests;
+#[cfg(test)]
+mod cardpack_parts_tests;
 mod cascade;
 mod case;
 mod champion;
@@ -124,6 +144,7 @@ mod combat_horsemanship_tests;
 #[cfg(test)]
 mod combat_melee_tests;
 pub(crate) mod combat_membership;
+mod combat_opponents;
 mod combat_pair_triggers;
 mod combat_partition;
 mod combat_partition_unblocked_triggers;
@@ -141,26 +162,38 @@ mod commander_cast;
 mod commander_modes;
 mod commander_return;
 mod committed_hash;
+#[cfg(test)]
+mod computed_mana_scale_tests;
 mod concession;
+pub(crate) mod condition_program;
 mod conditional_zone_move;
 mod conjured_card;
 mod conspire;
 mod conspire_grant;
 pub(crate) mod control_continuity;
 mod converge;
+mod copy_effect;
 mod core_action_counter_distribution;
 mod core_action_face_up;
 mod core_action_life_drain;
 mod core_action_plan;
 mod core_action_primitives;
+mod cost_condition;
+mod cost_count;
+mod counted_replacement;
+mod counter_actor;
 mod counter_designation;
 mod counter_duplicate;
 mod counter_kind;
 mod counter_move;
+mod counter_placement_triggers;
+#[cfg(test)]
+mod counter_placement_triggers_tests;
 mod counter_removal_trigger;
 #[cfg(test)]
 mod counter_removal_trigger_tests;
 mod counter_remove_all;
+mod counter_replacement;
 pub(crate) mod countered_creatures;
 #[cfg(test)]
 mod coven_tests;
@@ -173,6 +206,8 @@ mod decision_objects;
 mod decision_scalar;
 mod decision_targets;
 mod decision_trigger_order;
+#[cfg(test)]
+mod defined_value_scale_tests;
 mod destruction_life_payment;
 mod destruction_payment;
 mod draw_life_count;
@@ -180,9 +215,11 @@ mod dungeon;
 mod earthbend;
 mod effect_capture_layout;
 mod energy_cast;
+mod entry_effects;
 mod entry_life_payment;
 #[cfg(test)]
 mod entry_other_damage_tests;
+mod entry_payment;
 mod entry_restriction;
 #[cfg(test)]
 mod entry_search_tests;
@@ -194,6 +231,10 @@ mod equipment_mana_tests;
 mod evolve_tests;
 #[cfg(test)]
 mod full_game_tests;
+mod game_action;
+#[cfg(test)]
+mod granted_static_scale_tests;
+pub(crate) mod graveyard_exile_rule;
 #[cfg(test)]
 mod hellbent_tests;
 #[cfg(test)]
@@ -211,13 +252,25 @@ mod initiative;
 mod initiative_tests;
 mod land_animation;
 mod life_paid_mana;
+mod live_rules;
 #[cfg(test)]
 mod max_speed_graveyard_tests;
 #[cfg(test)]
 mod max_speed_tests;
 #[cfg(test)]
+mod offered_sacrifice_scale_tests;
+#[cfg(test)]
+mod performed_totals_tests;
+mod perpetual;
+#[cfg(test)]
+mod perpetual_tests;
+#[cfg(test)]
+mod piles_tests;
+#[cfg(test)]
 mod planeswalker_damage_tests;
 mod player_departure;
+pub(crate) mod player_facts;
+pub(in crate::game) mod player_relations;
 mod random_block_assignment;
 mod repeated_graveyard_choice;
 mod resolution_evaluation_revealed_creature;
@@ -231,14 +284,17 @@ mod shroud_tests;
 mod speed;
 #[cfg(test)]
 mod speed_tests;
+mod stack_fact;
 mod stack_object;
 #[cfg(test)]
 mod station_tests;
 #[cfg(test)]
 mod subtype_grant_tests;
 #[cfg(test)]
-mod test_support;
+pub(crate) mod test_support;
 mod trigger_capture_schema;
+#[cfg(test)]
+mod type_dependency_scale_tests;
 mod value_choice;
 mod value_effect;
 mod zone_move_followups;
@@ -262,33 +318,43 @@ mod blitz;
 mod blitz_recipient;
 #[cfg(test)]
 mod blitz_tests;
+mod cast_costs;
+pub(crate) mod casting_mana;
 pub(in crate::game) mod cipher;
+#[cfg(test)]
+mod combat3_rule_tests;
+mod combat_player_rule;
 mod controlled_combat_player_hits;
 mod controlled_play;
 mod converted_cast;
 mod copy_entry;
+mod copy_entry_changes;
 mod copy_spell;
+mod copy_spell_each;
 mod copy_spell_object;
+mod copy_spell_resolving;
 #[cfg(test)]
 mod corrupted_tests;
+mod cost_activation;
+mod cost_activation_filter;
 mod cost_affinity;
 mod cost_chosen_card_type;
-mod cost_graveyard;
+mod cost_colored;
 mod cost_increase;
 mod cost_increase_targeting;
 mod cost_party;
 mod cost_power_up;
 mod cost_query_regions;
 mod cost_raid;
+mod cost_spell_filter;
 mod cost_tapped_target;
-mod cost_vivid;
 #[cfg(test)]
 mod counter_duration_tests;
 mod counter_unless_paid;
-mod counter_unless_paid_sequence;
 mod craft;
 mod craft_activated;
 mod crafted_attack_selection;
+mod created_watchers;
 mod damage;
 mod damage_as_unblocked;
 mod damage_death_replacement;
@@ -300,6 +366,7 @@ mod damage_life_gain;
 mod damage_life_loss;
 mod damage_order;
 mod damage_outcome;
+mod damage_prevention_prohibition;
 mod damage_redirection;
 mod damage_result_life_gain;
 mod damage_result_tap;
@@ -320,6 +387,7 @@ mod deathtouch_foundation_tests;
 mod deathtouch_tests;
 mod delayed_destruction;
 mod delayed_free_cast;
+mod described_subjects;
 mod designation_expiration;
 mod destruction_count_damage;
 mod destruction_protection;
@@ -353,6 +421,7 @@ mod enlist_attack;
 #[cfg(test)]
 mod enlist_player_view_tests;
 mod entry_characteristics;
+mod entry_count;
 mod entry_counters;
 mod entry_exile;
 mod entry_stored_integer;
@@ -366,17 +435,22 @@ mod escape;
 #[cfg(test)]
 mod eternalize_tests;
 mod evaluator;
+mod event_body;
+mod event_group_triggers;
+mod event_members;
 mod evoke;
 #[cfg(test)]
 mod evoke_tests;
 mod exert;
 mod exert_attack;
 mod exile_play_permission;
+pub(crate) mod exile_record;
 mod exile_return_transformed;
 mod expansion_restriction;
 mod exploit;
 mod face_down_cast;
 mod fight;
+pub(crate) mod filtered_history;
 mod flash_cleanup;
 #[cfg(test)]
 mod flash_cleanup_tests;
@@ -404,15 +478,19 @@ mod graveyard_land_play_tests;
 mod graveyard_land_play_wire_tests;
 mod graveyard_power_cast;
 mod graveyard_spell_permission;
+mod graveyard_watchers;
 mod hand_discard_filter;
 #[cfg(test)]
 mod hand_discard_filter_tests;
 #[cfg(test)]
 mod hand_discard_player_view_tests;
+#[cfg(test)]
+mod hand_mana_source_tests;
 mod hand_reset;
 mod hand_size;
 #[cfg(test)]
 mod history_disclosure_tests;
+mod impending;
 mod imprint;
 #[doc(hidden)]
 pub mod in_flight;
@@ -422,6 +500,9 @@ mod intimidate;
 mod jump_start;
 mod keyword_action_blight;
 mod kicked_entry;
+mod kicker_components;
+mod kicker_record;
+mod kicker_variable;
 mod kinship;
 mod knowledge;
 mod land_play_permission;
@@ -454,19 +535,25 @@ mod linked_exile;
 mod linked_exile_mana;
 mod linked_keyword_cast;
 mod linked_target_exile;
+mod look_permission;
 mod loss;
 mod madness;
 #[cfg(test)]
 mod madness_foundation_tests;
 mod madness_variable;
 mod mana;
+#[cfg(test)]
+mod mana3_scale_tests;
 mod mana_ability_activation;
 mod mana_activation_triggers;
+mod mana_colors_among;
+mod mana_combination;
 mod mana_damage;
 mod mana_floating;
 mod mana_next_untap;
 mod mana_permission;
 pub(crate) mod mana_spent;
+mod mana_unit_restrictions;
 mod manifest;
 mod marked_land;
 #[cfg(test)]
@@ -476,15 +563,23 @@ mod mayhem;
 mod megamorph_tests;
 mod meld;
 mod milled_card_selection;
+mod mode_chooser;
+mod modes_chosen;
+mod object_change;
+mod open_decision;
+mod spent_mana_sources;
+pub use open_decision::OpenDecision;
+mod paradigm;
 #[cfg(test)]
 mod paradox_tests;
+mod player_rule_effect;
 mod prowl;
 mod prowl_history;
 #[cfg(test)]
 mod recruit_tests;
 mod top_exile_grant;
-mod undergrowth;
 use meld::entry as meld_entry;
+mod entering_match;
 mod miracle;
 #[cfg(test)]
 mod miracle_tests;
@@ -502,9 +597,108 @@ mod mulligan;
 mod mulligan_choice;
 mod multiplayer_group_history;
 mod mutate;
+#[cfg(test)]
+mod node_activated_tests;
+#[cfg(test)]
+mod node_activation_observer_tests;
+#[cfg(test)]
+mod node_affinity_tests;
+#[cfg(test)]
+mod node_attachment_tests;
+#[cfg(test)]
+mod node_becomes_target_tests;
+#[cfg(test)]
+mod node_binding_tests;
+#[cfg(test)]
+mod node_cast_keyword_tests;
+#[cfg(test)]
+mod node_casting_tests;
+#[cfg(test)]
+mod node_component_tests;
+#[cfg(test)]
+mod node_counter_cost_tests;
+#[cfg(test)]
+mod node_discard_hand_tests;
+#[cfg(test)]
+mod node_enchant_tests;
+#[cfg(test)]
+mod node_energy_activation_tests;
+#[cfg(test)]
+mod node_energy_casting_tests;
+#[cfg(test)]
+mod node_fetch_search_tests;
+#[cfg(test)]
+mod node_flow_tests;
+#[cfg(test)]
+mod node_keyword_action_tests;
+#[cfg(test)]
+mod node_keyword_tests;
+#[cfg(test)]
+mod node_kicker_tests;
+#[cfg(test)]
+mod node_library_selection_tests;
+#[cfg(test)]
+mod node_mana_choice_tests;
+#[cfg(test)]
+mod node_mechanic_tests;
+#[cfg(test)]
+mod node_mechanic_trigger_tests;
+#[cfg(test)]
+mod node_operation_tests;
+#[cfg(test)]
+mod node_panorama_search_tests;
+#[cfg(test)]
+mod node_replacement_tests;
+#[cfg(test)]
+mod node_return_after_tests;
+#[cfg(test)]
+mod node_reveal_regression_tests;
+#[cfg(test)]
+mod node_rule_tests;
+#[cfg(test)]
+mod node_scavenge_tests;
+#[cfg(test)]
+mod node_scoped_tests;
+#[cfg(test)]
+mod node_search_quality_tests;
+#[cfg(test)]
+mod node_search_tests;
+#[cfg(test)]
+mod node_search_then_choice_tests;
+#[cfg(test)]
+mod node_sequence_tests;
+#[cfg(test)]
+mod node_single_library_tests;
+#[cfg(test)]
+mod node_spell_admission_tests;
+#[cfg(test)]
+mod node_spell_continuous_tests;
+#[cfg(test)]
+mod node_spell_group_tests;
+#[cfg(test)]
+mod node_spell_history_tests;
+#[cfg(test)]
+mod node_spell_mode_tests;
+#[cfg(test)]
+mod node_spell_sequence_tests;
+#[cfg(test)]
+mod node_spell_set_tests;
+#[cfg(test)]
+mod node_spell_target_tests;
+#[cfg(test)]
+mod node_spell_text_tests;
+#[cfg(test)]
+mod node_splice_tests;
+#[cfg(test)]
+mod node_static_tests;
+#[cfg(test)]
+mod node_triggered_tests;
+#[cfg(test)]
+mod node_ward_discard_tests;
 mod object_choice;
 mod object_owner;
 mod object_provenance;
+mod offered_cost;
 mod offspring;
 #[cfg(test)]
 mod offspring_tests;
@@ -519,12 +713,18 @@ mod optional_destruction;
 mod optional_resolution;
 mod ordered_zone_move;
 mod ordered_zones;
+mod outside_game_choice;
 mod outside_game_entry;
 mod outside_game_replacement;
 mod overload;
 mod owner_bound_evasion;
 mod paid_flash;
 mod payment;
+mod ring;
+#[cfg(test)]
+mod static_guard_scaling_tests;
+#[cfg(test)]
+mod target_relation_scale_tests;
 pub use payment::{AssistContribution, AssistManaStage, AssistManaWindows, AssistProgress};
 mod payment_choice;
 #[path = "payment_each_player_damage.rs"]
@@ -543,6 +743,7 @@ mod turn_history;
 pub use payment_stage::PaymentPart;
 mod loyalty_activation;
 mod payment_memo;
+mod payment_rank;
 mod payment_requirement;
 mod payment_resolution;
 mod payment_search;
@@ -550,19 +751,30 @@ mod permanent_entry_effects;
 mod permanent_entry_programs;
 mod permanent_resolution;
 mod permanent_tap_triggers;
+#[cfg(test)]
+mod permission_entry_tests;
 pub(crate) mod phasing;
 mod phasing_keyword;
+mod phasing_prohibition;
+mod phasing_triggers;
 mod phyrexian_payment;
 #[path = "phyrexian_spell_payment.rs"]
 mod phyrexian_spell_payment;
 mod planeswalker_loyalty;
+mod play_grant;
+mod play_permission;
+mod player_action_triggers;
 mod player_choice;
+mod player_counter_cost;
 mod player_counter_payment;
 #[cfg(test)]
 mod player_hexproof_tests;
 mod player_view;
 mod player_view_called_coin_receipt;
 mod player_view_history_session;
+pub(crate) mod recipient_zone_card;
+#[cfg(test)]
+mod trigger_color_words_tests;
 pub(crate) mod trigger_once_each_turn;
 pub use player_view_called_coin_receipt::{AdmittedCalledCoinReceipt, CalledCoinReceipt};
 mod player_view_library_mill_receipt;
@@ -593,11 +805,11 @@ mod prevention_infect;
 #[cfg(feature = "performance-harness")]
 pub(crate) mod profiling;
 mod program_action;
+mod prohibition;
 mod projection;
 mod protection;
 #[cfg(test)]
 mod prototype_tests;
-mod provoke;
 mod puzzle;
 pub use editor::{
     EditorActionStatus, EditorAttachment, EditorAttachmentTarget, EditorPaidMana,
@@ -615,9 +827,13 @@ mod query_mana_value;
 use query_mana_value::meld_value as query_meld_mana_value;
 #[cfg(test)]
 pub(crate) use query_meld_mana_value::assert_combined_value;
+pub(crate) mod entry_counter_choice;
 mod query_spell_program;
+mod query_target_bounds;
 mod query_target_offers;
+mod query_target_relations;
 mod query_transmute;
+mod radiation;
 #[cfg(test)]
 mod raid_tests;
 mod random_discard;
@@ -634,6 +850,7 @@ mod reconfigure;
 mod retrace;
 mod riot;
 pub(crate) mod tribute;
+mod unleash;
 pub use recipient_history_source::{HistorySourceError, RecipientHistoryBindings};
 mod recipient_history_capture;
 mod recipient_history_publisher;
@@ -649,12 +866,14 @@ mod recipient_knowledge_stream;
 mod recipient_library;
 mod recipient_shuffle;
 mod recopy;
+mod reflexive_creation;
 mod regeneration;
 mod regeneration_prohibition;
 mod regeneration_reflexive;
 #[cfg(test)]
 mod renown_tests;
 mod resolution_ante_payment;
+mod resolution_card_payment;
 mod resolution_discard;
 mod resolution_dispatch;
 mod resolution_each_player_ante;
@@ -663,11 +882,15 @@ mod revolt;
 mod rules_history_source_event;
 mod spectacle;
 mod spell_casting_prohibition;
+mod spell_change;
+mod spell_exit;
 mod spell_prohibition;
 mod splice;
 mod split_cast;
 mod spree;
 mod spree_offer;
+mod standing_spells;
+mod starting_player;
 #[cfg(test)]
 mod target_sacrifice_tests;
 mod targeting_history;
@@ -681,6 +904,7 @@ pub(crate) use resolution_evaluation::{
 mod amass;
 mod attachment_information;
 mod aura_return_attached;
+mod chosen_life_payment;
 mod replicate;
 mod resolution_number;
 mod resolution_number_player;
@@ -704,12 +928,15 @@ mod return_target_and_auras;
 mod sacrifice;
 mod saddle;
 pub(crate) mod saga;
+#[cfg(test)]
+mod scenario_faults2_tests;
 mod schedule;
 mod semantic_setup;
 mod setup;
 pub use setup::HandSizeSetup;
 mod token_attachment_counters;
 pub use puzzle::{PuzzleCard, PuzzleSetup, PuzzleSetupError};
+mod gained_suspend;
 mod haunt;
 mod library_reorder;
 mod living_weapon;
@@ -726,12 +953,12 @@ mod state_based_choice;
 mod state_based_death_choice;
 mod state_based_protection;
 mod static_ability_sources;
+pub(crate) mod static_predicate;
 mod stored_integer;
 mod storied;
 #[cfg(test)]
 mod storied_player_view_tests;
 mod storm;
-mod stun;
 mod subgame_return;
 mod subgame_start;
 mod sunburst;
@@ -756,6 +983,8 @@ use meld::token_attacking;
 mod token_creation;
 mod token_creation_attachment;
 mod token_creation_reflexive;
+#[cfg(test)]
+mod token_loyalty_tests;
 mod token_role;
 mod transaction_query;
 mod transform;
@@ -764,20 +993,26 @@ mod trigger_condition;
 mod trigger_controller_binding;
 mod trigger_damage;
 mod trigger_effect;
+mod trigger_event_values;
 mod trigger_life;
 mod trigger_order;
 mod trigger_parameter_role;
 mod trigger_placement;
 mod trigger_reference;
+mod trigger_rule;
 mod trigger_tapped;
 mod triggers;
 mod turn;
 mod turn_cleanup;
+mod turn_end;
+mod turn_face_down;
 mod turn_optional_untap;
 mod turn_preparation;
 mod turn_queries;
 mod turn_query_attack_history;
+mod turn_window;
 mod types;
+mod unspent_mana;
 #[cfg(test)]
 mod upkeep_transform_tests;
 pub use scenario::*;
@@ -808,6 +1043,7 @@ mod zone_trigger_subject;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
+mod search_group;
 mod search_history;
 #[cfg(feature = "search-journal-experiment")]
 mod search_journal_experiment;
@@ -913,9 +1149,15 @@ pub struct MagicEngine {
     /// assumption of the search, never part of the state, read wherever a
     /// payment asks what the player can pay.
     pub(crate) assumed_unbounded_mana: BTreeMap<PlayerId, ManaLoopAssumption>,
+    /// Where the resolution of a rebuilt view waits. It is present only while
+    /// the rebuild restores that pause.
+    pub(in crate::game) resolution_progress: Option<resolution_evaluation::ResolutionRecord>,
     /// Private cost-query inputs, excluded from authoritative records and the
     /// complete-state search constructor. Ordinary engines keep this absent.
     pub(in crate::game) cost_query_regions: Option<Arc<cost_query_regions::CostQueryRegions>>,
+    /// The count rules that a player put first, while the instruction that
+    /// asked commits (rule 616.1). Empty between commands.
+    pub(in crate::game) count_order: Vec<ObjectId>,
 }
 
 /// What a search assumed after finding a mana loop: the kinds the loop
@@ -1114,6 +1356,7 @@ impl MagicEngine {
         let activation_permissions = self.mana_spend_permissions(player);
         let static_cost_sources = self.static_cost_source_candidates();
         payment_search::find_plan_exhaustive(&payment_search::PlanRequest {
+            ranks: &payment_rank::SourceRanks::new(player, protected_sources),
             engine: self,
             player,
             subject,
@@ -1125,7 +1368,6 @@ impl MagicEngine {
             activation_permissions: &activation_permissions,
             selected,
             base_pool: &base_pool,
-            protected_sources,
             static_cost_sources: &static_cost_sources,
             required_taps: &[],
         })
@@ -1374,6 +1616,8 @@ impl MagicEngine {
             rules_text_cache: _,
             assumed_unbounded_mana: _,
             cost_query_regions: _,
+            resolution_progress: _,
+            count_order: _,
         } = self;
         MagicEngineRecord {
             initial_state: initial_state.lock().expect("initial state").clone(),
@@ -1467,6 +1711,8 @@ impl MagicEngine {
             rules_text_cache: Arc::new(Mutex::new(RulesTextCache::default())),
             assumed_unbounded_mana: BTreeMap::new(),
             cost_query_regions: None,
+            count_order: Vec::new(),
+            resolution_progress: None,
         };
         engine.validate_in_flight().map_err(|error| {
             crate::fault_capture::note_subject(|| {
@@ -1530,3 +1776,126 @@ mod return_attachments;
 
 #[cfg(test)]
 mod aura_return_packet_tests;
+
+#[cfg(test)]
+mod node_global_grant_tests;
+
+#[cfg(test)]
+mod node_catalog_reader_tests;
+
+#[cfg(test)]
+mod node_entry_migration_tests;
+
+#[cfg(test)]
+mod node_player_rule_tests;
+
+#[cfg(test)]
+mod node_addcost_tests;
+
+#[cfg(test)]
+mod node_selector_migration_tests;
+#[cfg(test)]
+mod node_subtype_union_tests;
+
+#[cfg(test)]
+mod node_explore_lki_tests;
+
+#[cfg(test)]
+mod node_orc_source_tests;
+
+#[cfg(test)]
+mod node_scry_checkpoint_tests;
+
+#[cfg(test)]
+mod node_source_tapped_group_tests;
+
+#[cfg(test)]
+mod node_attached_condition_tests;
+
+#[cfg(test)]
+mod node_flashback_permission_tests;
+
+#[cfg(test)]
+mod node_player_condition_tests;
+
+#[cfg(test)]
+mod node_upkeep_player_tests;
+
+#[cfg(test)]
+mod node_attacking_condition_tests;
+
+#[cfg(test)]
+mod node_characteristic_tests;
+
+#[cfg(test)]
+mod node_changeling_tests;
+
+#[cfg(test)]
+mod node_multiple_static_keywords_tests;
+
+#[cfg(test)]
+mod node_attached_control_tests;
+
+#[cfg(test)]
+mod node_difference_tests;
+#[cfg(test)]
+mod node_event_subject_tests;
+#[cfg(test)]
+mod node_flicker_tests;
+#[cfg(test)]
+mod node_graveyard_take_tests;
+#[cfg(test)]
+mod node_keyword_loss_tests;
+#[cfg(test)]
+mod node_library_tops_tests;
+#[cfg(test)]
+mod node_literal_color_tests;
+#[cfg(test)]
+mod node_literal_color_text_tests;
+#[cfg(test)]
+mod node_matching_transition_tests;
+#[cfg(test)]
+mod node_prepared_entry_tests;
+#[cfg(test)]
+mod node_snow_grant_tests;
+#[cfg(test)]
+mod node_source_zone_tests;
+#[cfg(test)]
+mod node_successor_tests;
+
+#[cfg(test)]
+mod node_other_condition_tests;
+
+#[cfg(test)]
+mod node_switch_tests;
+
+#[cfg(test)]
+mod node_single_base_tests;
+
+#[cfg(test)]
+mod node_block_capacity_tests;
+
+#[cfg(test)]
+mod node_temp_attack_tests;
+
+#[cfg(test)]
+mod node_defender_exception_tests;
+
+#[cfg(test)]
+mod node_toughness_damage_tests;
+
+#[cfg(test)]
+mod node_companion_tests;
+#[cfg(test)]
+mod node_craft_tests;
+
+#[cfg(test)]
+mod node_gift_tests;
+#[cfg(test)]
+mod node_graveyard_exile_cost_tests;
+
+#[cfg(test)]
+mod node_graveyard_exile_types_tests;
+
+#[cfg(test)]
+mod player_loops2_scale_tests;

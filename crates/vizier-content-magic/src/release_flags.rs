@@ -1,0 +1,706 @@
+//! Facts of every program and ability of a release. They decide which history
+//! the state keeps and which collectors a game runs. A match reads them from
+//! the release and not from its own closure, so that two hosts of one release
+//! keep the same facts.
+
+use vizier_rules::{
+    ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
+    QueryKind, RestrictionKind, SpellFrequency, StandingSpan,
+};
+
+use crate::{
+    AbilityDefinition, AbilityKind, AbilityTrait, ActivationConditionValue, DefinitionCatalog,
+    PermanentSetQuantifier, PlayerAction, StaticOperation, StaticRestriction, TargetPredicate,
+    TriggerEventKind, decode_static_cost_modifier, decode_static_mana_permission,
+    decode_static_restriction,
+};
+
+/// Whether a test holds for any operation of a program, at any depth.
+pub fn any_operation(operations: &[Operation], predicate: &impl Fn(&Operation) -> bool) -> bool {
+    operations.iter().any(|operation| {
+        predicate(operation)
+            || match operation {
+                Operation::If {
+                    then_operations,
+                    else_operations,
+                    ..
+                } => {
+                    any_operation(then_operations, predicate)
+                        || any_operation(else_operations, predicate)
+                }
+                Operation::ForEach { operations, .. }
+                | Operation::Simultaneous { operations, .. }
+                | Operation::ProposeZoneMoveThen { operations, .. } => {
+                    any_operation(operations, predicate)
+                }
+                _ => false,
+            }
+    })
+}
+
+/// Whether the operation selects objects by the sources of the mana that
+/// paid for them.
+fn asks_mana_sources(operation: &Operation) -> bool {
+    let Operation::SelectMatching { predicate, .. } = operation else {
+        return false;
+    };
+    let mut asks = false;
+    predicate.visit(&mut |node| {
+        asks |= matches!(
+            node,
+            vizier_rules::ObjectPredicate::ManaSpentFrom {
+                activation: false,
+                ..
+            }
+        );
+    });
+    asks
+}
+
+/// A limited observer of departures spends its use from the state before the
+/// event.
+#[must_use]
+pub fn observes_departure(ability: &AbilityDefinition) -> bool {
+    ability.traits.contains(&AbilityTrait::TriggerOnceEachTurn)
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger
+                .event
+                .observes_battlefield_departure(trigger.from_zone)
+        })
+}
+
+/// Whether a static operation can change who controls a permanent. A grant can
+/// add another source of such an operation.
+#[must_use]
+pub fn changes_control(operation: &StaticOperation) -> bool {
+    matches!(
+        operation,
+        StaticOperation::SetControllerToSourceController
+            | StaticOperation::SetControllerToMonarch
+            | StaticOperation::GrantAbility { .. }
+    )
+}
+
+const REPLACEABLE_DRAWS: u32 = 1 << 0;
+const PROHIBITS_EXPANSIONS: u32 = 1 << 1;
+const STATIC_MANA_PERMISSIONS: u32 = 1 << 2;
+const STATIC_COST_MODIFIERS: u32 = 1 << 3;
+const GUARDED_STATICS: u32 = 1 << 4;
+const COUNTED_MANA_CONDITIONS: u32 = 1 << 5;
+const PROWL: u32 = 1 << 6;
+const RIOT: u32 = 1 << 7;
+const STATIC_CONTROL_SOURCES: u32 = 1 << 8;
+const CONTROL_ACQUISITION: u32 = 1 << 9;
+const ATTACK_ELIGIBILITY: u32 = 1 << 10;
+const MOVES: u32 = 1 << 11;
+const PLAYER_ACTS: u32 = 1 << 12;
+const LAND_PLAYS: u32 = 1 << 13;
+const STATE_TRIGGERS: u32 = 1 << 14;
+const DEPARTURE_OBSERVERS: u32 = 1 << 15;
+const TRIGGER_RULES: u32 = 1 << 16;
+const COUNTER_PLACEMENTS: u32 = 1 << 17;
+const ABILITY_RESOLUTIONS: u32 = 1 << 18;
+const CASTING_MANA_RECORDS: u32 = 1 << 19;
+const DRAW_BODIES: u32 = 1 << 20;
+const SPELL_DAMAGE_SOURCES: u32 = 1 << 21;
+const OTHERS_LIFE_GAIN_RULES: u32 = 1 << 22;
+const DUPLICATES: u32 = 1 << 23;
+const FIRST_DRAW_EXCEPTIONS: u32 = 1 << 24;
+const LOOKS_AT_EXILE_RECORD: u32 = 1 << 25;
+const LOOKS_AT_FACE_DOWN_CREATURES: u32 = 1 << 26;
+const LINKED_SPELL_TRIGGERS: u32 = 1 << 27;
+const COUNT_RULES: u32 = 1 << 28;
+const CASTING_SOURCE_RECORDS: u32 = 1 << 29;
+const GRAVEYARD_CARD_RULES: u32 = 1 << 30;
+const EXCESS_DAMAGE_WATCHERS: u32 = 1 << 31;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ReleaseFlags {
+    bits: u32,
+    /// One bit for each `PlayerAction` tag that an ability watches.
+    player_actions: u32,
+    /// The smallest spell limit of any program.
+    minimum_spell_limit: Option<u16>,
+}
+
+impl ReleaseFlags {
+    /// Read every program, ability and face of a catalog.
+    #[must_use]
+    pub fn of(catalog: &DefinitionCatalog) -> Self {
+        Self::default().extended(catalog, 0, 0, 0)
+    }
+
+    /// Add the rows after an unchanged prefix of `catalog`, whose flags these
+    /// are. The counts are those of the prefix.
+    #[must_use]
+    pub fn extended(
+        mut self,
+        catalog: &DefinitionCatalog,
+        programs: usize,
+        abilities: usize,
+        faces: usize,
+    ) -> Self {
+        for program in catalog.programs.iter().skip(programs) {
+            self.add_program(program);
+        }
+        for ability in catalog.abilities.iter().skip(abilities) {
+            self.add_ability(catalog, ability);
+        }
+        for face in catalog.faces.iter().skip(faces) {
+            self.set(PROWL, face.prowl_cost.is_some());
+        }
+        self
+    }
+
+    fn add_program(&mut self, program: &vizier_rules::Program) {
+        match decode_static_restriction(program).ok() {
+            // A draw that a rule can replace asks its player, as dredge does.
+            Some(StaticRestriction::Dredge { .. }) => self.bits |= REPLACEABLE_DRAWS,
+            Some(StaticRestriction::DrawRule(rule)) => {
+                self.bits |= REPLACEABLE_DRAWS | DRAW_BODIES;
+                self.set(FIRST_DRAW_EXCEPTIONS, rule.except_first_in_draw_step);
+            }
+            Some(StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }) => {
+                self.bits |= PROHIBITS_EXPANSIONS;
+            }
+            Some(
+                StaticRestriction::CastingAbility(_)
+                | StaticRestriction::GraveyardCardsCantBeTargeted,
+            ) => self.bits |= GRAVEYARD_CARD_RULES,
+            Some(StaticRestriction::SpellLimitPerTurn { maximum, .. }) => {
+                self.minimum_spell_limit = Some(
+                    self.minimum_spell_limit
+                        .map_or(maximum, |prior| prior.min(maximum)),
+                );
+            }
+            _ => {}
+        }
+        self.set(
+            STATIC_MANA_PERMISSIONS,
+            decode_static_mana_permission(program).is_ok(),
+        );
+        self.set(
+            STATIC_COST_MODIFIERS,
+            decode_static_cost_modifier(program).is_ok(),
+        );
+        self.set(
+            RIOT,
+            crate::riot::decode(program) == Some(StaticOperation::Riot),
+        );
+        match crate::decode_static_look_rule(program) {
+            Some(crate::StaticLookRule::ExiledWithSource) => self.bits |= LOOKS_AT_EXILE_RECORD,
+            Some(crate::StaticLookRule::FaceDownCreatures(_)) => {
+                self.bits |= LOOKS_AT_FACE_DOWN_CREATURES;
+            }
+            None => {}
+        }
+        let operations = &program.operations;
+        self.set(
+            LINKED_SPELL_TRIGGERS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::ChangeSpell { next: Some(next), changes, .. }
+                        if next
+                            .standing
+                            .is_some_and(|rule| rule.span == StandingSpan::Static)
+                            && changes.iter().any(vizier_rules::SpellChange::grants_trigger)
+                )
+            }),
+        );
+        self.set(
+            COUNT_RULES,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::EmitProhibition {
+                        act: vizier_rules::ProhibitedAct::ReplaceCount,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            OTHERS_LIFE_GAIN_RULES,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::EmitRestriction {
+                        kind: RestrictionKind::ReplaceLifeGain,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            SPELL_DAMAGE_SOURCES,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::ConstCapturedRule {
+                        value: CapturedRuleKind::ExileDamagedBySourceInsteadOfDying
+                            | CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            DUPLICATES,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::ApplyAction {
+                        kind: ActionKind::DoubleTeam | ActionKind::ConjureDuplicate,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            ATTACK_ELIGIBILITY,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::ObjectCouldAttackThisTurn
+                            | QueryKind::DefendingPlayer
+                            | QueryKind::AttackedRecipient
+                            | QueryKind::PlayerAttackedPlayerThisTurn,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            CONTROL_ACQUISITION,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::ObjectAcquiredByThisTurn,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            PLAYER_ACTS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::PlayerFact | QueryKind::PlayerExtreme,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(MOVES, any_operation(operations, &reads_moves));
+        self.set(
+            CASTING_MANA_RECORDS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::PermanentCastingMana,
+                        ..
+                    }
+                )
+            }),
+        );
+        self.set(
+            CASTING_SOURCE_RECORDS,
+            any_operation(operations, &asks_mana_sources),
+        );
+        self.set(
+            ABILITY_RESOLUTIONS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::Query {
+                        kind: QueryKind::AbilityResolutionsThisTurn,
+                        ..
+                    }
+                )
+            }),
+        );
+    }
+
+    fn add_ability(&mut self, catalog: &DefinitionCatalog, ability: &AbilityDefinition) {
+        if let Some(trigger) = ability.trigger.as_ref() {
+            for event in std::iter::once(&trigger.event).chain(&trigger.additional_events) {
+                if let TriggerEventKind::PlayerAction(action) = event {
+                    self.player_actions |= 1 << action.tag();
+                    // What a player expended is read from the turn history.
+                    self.set(PLAYER_ACTS, *action == PlayerAction::Expend);
+                }
+            }
+            self.set(
+                FIRST_DRAW_EXCEPTIONS,
+                trigger.observation_condition
+                    == Some(crate::TriggerObservationCondition::ExceptFirstDrawOfDrawStep),
+            );
+            self.set(LAND_PLAYS, trigger.observes(TriggerEventKind::LandPlayed));
+            self.set(COUNTER_PLACEMENTS, trigger.watches_counters());
+            self.set(
+                EXCESS_DAMAGE_WATCHERS,
+                matches!(
+                    trigger.subject,
+                    crate::TriggerSubject::MatchingDamage(watch) if watch.watches_excess()
+                ),
+            );
+            self.set(
+                STATE_TRIGGERS,
+                trigger.observes(TriggerEventKind::StateTrigger),
+            );
+        }
+        self.set(MOVES, targets_read_arrival(ability));
+        self.set(DEPARTURE_OBSERVERS, observes_departure(ability));
+        self.set(TRIGGER_RULES, ability.trigger_rule.is_some());
+        self.set(GUARDED_STATICS, guards_static(ability));
+        self.set(COUNTED_MANA_CONDITIONS, counts_for_mana(ability));
+        // An unavailable program cannot prove that there is no source, so the
+        // ordinary live checks stay enabled for it.
+        self.set(
+            STATIC_CONTROL_SOURCES,
+            ability.static_contributions.iter().any(|contribution| {
+                match catalog.static_operations(contribution.program) {
+                    Ok(operations) => operations.iter().any(changes_control),
+                    Err(_) => true,
+                }
+            }),
+        );
+    }
+
+    fn set(&mut self, bit: u32, on: bool) {
+        if on {
+            self.bits |= bit;
+        }
+    }
+
+    const fn has(self, bit: u32) -> bool {
+        self.bits & bit != 0
+    }
+
+    /// Whether these flags turn on everything that `other` turns on.
+    #[must_use]
+    pub fn includes(self, other: Self) -> bool {
+        self.bits & other.bits == other.bits
+            && self.player_actions & other.player_actions == other.player_actions
+            && other
+                .minimum_spell_limit
+                .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
+    }
+
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>) {
+        (self.bits, self.player_actions, self.minimum_spell_limit)
+    }
+
+    /// Refuses a player action that this version does not know. Each of the 32
+    /// bits names a flag, so no value of `bits` is unknown.
+    pub(crate) fn from_parts(
+        bits: u32,
+        player_actions: u32,
+        minimum_spell_limit: Option<u16>,
+    ) -> Option<Self> {
+        let known_actions = (0..=u8::MAX)
+            .filter_map(PlayerAction::from_tag)
+            .fold(0_u32, |mask, action| mask | (1 << action.tag()));
+        (player_actions & !known_actions == 0).then_some(Self {
+            bits,
+            player_actions,
+            minimum_spell_limit,
+        })
+    }
+
+    #[must_use]
+    pub const fn has_replaceable_draws(self) -> bool {
+        self.has(REPLACEABLE_DRAWS)
+    }
+
+    /// Whether a rule reads which draw of a draw step is the first one.
+    #[must_use]
+    pub const fn has_first_draw_exceptions(self) -> bool {
+        self.has(FIRST_DRAW_EXCEPTIONS)
+    }
+
+    /// Whether a permanent can replace the life gain of a player who does
+    /// not control it.
+    #[must_use]
+    pub const fn replaces_others_life_gain(self) -> bool {
+        self.has(OTHERS_LIFE_GAIN_RULES)
+    }
+
+    /// Whether a rule can change a number of counters or of tokens.
+    #[must_use]
+    pub const fn has_count_rules(self) -> bool {
+        self.has(COUNT_RULES)
+    }
+
+    /// Whether a rule asks which permanents a spell dealt damage to, so that
+    /// the damage history names a spell as the source.
+    #[must_use]
+    pub const fn records_spell_damage_sources(self) -> bool {
+        self.has(SPELL_DAMAGE_SOURCES)
+    }
+
+    /// Whether a rule can put a body in place of a draw.
+    #[must_use]
+    pub const fn has_draw_bodies(self) -> bool {
+        self.has(DRAW_BODIES)
+    }
+
+    /// Whether an ability permits looking at its face-down exiled cards.
+    #[must_use]
+    pub const fn looks_at_exile_record(self) -> bool {
+        self.has(LOOKS_AT_EXILE_RECORD)
+    }
+
+    /// Whether an ability permits looking at face-down creatures.
+    #[must_use]
+    pub const fn looks_at_face_down_creatures(self) -> bool {
+        self.has(LOOKS_AT_FACE_DOWN_CREATURES)
+    }
+
+    #[must_use]
+    pub const fn prohibits_expansions(self) -> bool {
+        self.has(PROHIBITS_EXPANSIONS)
+    }
+
+    #[must_use]
+    pub const fn has_static_mana_permissions(self) -> bool {
+        self.has(STATIC_MANA_PERMISSIONS)
+    }
+
+    #[must_use]
+    pub const fn has_static_cost_modifiers(self) -> bool {
+        self.has(STATIC_COST_MODIFIERS)
+    }
+
+    /// Whether a program or a shared predicate guards, counts for or selects
+    /// for any static ability.
+    #[must_use]
+    pub const fn guards_static_abilities(self) -> bool {
+        self.has(GUARDED_STATICS)
+    }
+
+    #[must_use]
+    pub const fn has_counted_mana_conditions(self) -> bool {
+        self.has(COUNTED_MANA_CONDITIONS)
+    }
+
+    #[must_use]
+    pub const fn has_prowl(self) -> bool {
+        self.has(PROWL)
+    }
+
+    #[must_use]
+    pub const fn has_riot(self) -> bool {
+        self.has(RIOT)
+    }
+
+    #[must_use]
+    pub const fn has_static_control_sources(self) -> bool {
+        self.has(STATIC_CONTROL_SOURCES)
+    }
+
+    #[must_use]
+    pub const fn tracks_control_acquisition(self) -> bool {
+        self.has(CONTROL_ACQUISITION)
+    }
+
+    /// Whether a program conjures a duplicate, which can be of any card.
+    #[must_use]
+    pub const fn conjures_duplicates(self) -> bool {
+        self.has(DUPLICATES)
+    }
+
+    #[must_use]
+    pub const fn tracks_attack_eligibility(self) -> bool {
+        self.has(ATTACK_ELIGIBILITY)
+    }
+
+    /// Whether a program counts this turn's moves, so their facts are kept.
+    #[must_use]
+    pub const fn tracks_moves(self) -> bool {
+        self.has(MOVES)
+    }
+
+    /// Whether a program reads the mana spent for a permanent's spell.
+    #[must_use]
+    pub const fn tracks_casting_mana(self) -> bool {
+        self.has(CASTING_MANA_RECORDS)
+    }
+
+    /// Whether a program asks for the sources of the mana spent on an
+    /// object, so that a permanent keeps those of its spell.
+    #[must_use]
+    pub const fn tracks_casting_mana_sources(self) -> bool {
+        self.has(CASTING_SOURCE_RECORDS)
+    }
+
+    /// Whether a program reads how often its ability has resolved this turn.
+    #[must_use]
+    pub const fn tracks_ability_resolutions(self) -> bool {
+        self.has(ABILITY_RESOLUTIONS)
+    }
+
+    /// Whether a program reads what a player did this turn.
+    #[must_use]
+    pub const fn tracks_player_acts(self) -> bool {
+        self.has(PLAYER_ACTS)
+    }
+
+    #[must_use]
+    pub const fn watches_land_plays(self) -> bool {
+        self.has(LAND_PLAYS)
+    }
+
+    #[must_use]
+    pub const fn watches_any_player_action(self) -> bool {
+        self.player_actions != 0
+    }
+
+    #[must_use]
+    pub const fn watches_player_action(self, action: PlayerAction) -> bool {
+        self.player_actions & (1 << action.tag()) != 0
+    }
+
+    #[must_use]
+    pub const fn watches_counter_placement(self) -> bool {
+        self.has(COUNTER_PLACEMENTS)
+    }
+
+    #[must_use]
+    pub const fn has_state_triggers(self) -> bool {
+        self.has(STATE_TRIGGERS)
+    }
+
+    /// Whether an ability counts excess damage, which is read before the
+    /// damage is dealt (rule 120.10).
+    #[must_use]
+    pub const fn watches_excess_damage(self) -> bool {
+        self.has(EXCESS_DAMAGE_WATCHERS)
+    }
+
+    #[must_use]
+    pub const fn has_limited_departure_observers(self) -> bool {
+        self.has(DEPARTURE_OBSERVERS)
+    }
+
+    /// Whether a card of the release states a rule about the cards of
+    /// graveyards: a casting ability it gives them or a targeting ban.
+    #[must_use]
+    pub const fn rules_graveyard_cards(self) -> bool {
+        self.has(GRAVEYARD_CARD_RULES)
+    }
+
+    /// Whether a static rule gives spells a triggered ability, which each
+    /// cast then asks the live rules for.
+    #[must_use]
+    pub const fn links_spell_triggers(self) -> bool {
+        self.has(LINKED_SPELL_TRIGGERS)
+    }
+
+    /// Whether a static ability changes how often abilities trigger.
+    #[must_use]
+    pub const fn has_trigger_rules(self) -> bool {
+        self.has(TRIGGER_RULES)
+    }
+
+    /// Below this count no live source can prohibit another spell.
+    #[must_use]
+    pub const fn minimum_spell_limit(self) -> Option<u16> {
+        self.minimum_spell_limit
+    }
+}
+
+/// Whether an operation counts moves, asks about the first spell of a turn, or
+/// selects cards by how they arrived.
+fn reads_moves(operation: &Operation) -> bool {
+    // Damage is recorded whether or not a program reads it.
+    matches!(operation, Operation::CountMoves { moves, .. }
+        if moves.event != HistoryEvent::DamageTaken)
+        || matches!(operation, Operation::ChangeSpell { next: Some(next), .. }
+            if next.standing.is_some_and(|rule| rule.frequency == SpellFrequency::FirstEachTurn))
+        || matches!(operation, Operation::SelectMatching { predicate, .. }
+            if reads_arrival(predicate))
+}
+
+/// Whether a target of the ability is a card selected by how it arrived. A
+/// target has no selection operation, so the program test does not see it.
+///
+/// Work: one visit of each target group of the ability.
+fn targets_read_arrival(ability: &AbilityDefinition) -> bool {
+    ability
+        .targets
+        .iter()
+        .chain(
+            ability
+                .mode_choice
+                .iter()
+                .flat_map(|choice| &choice.modes)
+                .flat_map(|mode| &mode.targets),
+        )
+        .any(|group| target_reads_arrival(&group.predicate))
+}
+
+fn target_reads_arrival(target: &TargetPredicate) -> bool {
+    if let TargetPredicate::SameController(each)
+    | TargetPredicate::SameOwner(each)
+    | TargetPredicate::Related { inner: each, .. }
+    | TargetPredicate::UpToCount { inner: each, .. } = target
+    {
+        return target_reads_arrival(each);
+    }
+    if let TargetPredicate::SpellOrPermanentMatching {
+        spell, permanent, ..
+    } = target
+    {
+        return reads_arrival(spell) || reads_arrival(permanent);
+    }
+    matches!(
+        target,
+        TargetPredicate::ObjectMatching { predicate, .. }
+            if reads_arrival(predicate)
+    )
+}
+
+fn reads_arrival(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(
+            ObjectStateFact::PutIntoGraveyardThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+        )
+    ) || predicate.children().iter().any(reads_arrival)
+}
+
+/// Whether a static ability runs a program: a guard of the ability or of a
+/// contribution, or the count that a contribution multiplies.
+fn guards_static(ability: &AbilityDefinition) -> bool {
+    // A rule that the engine reads from the ability keeps its guard there.
+    (ability.kind == AbilityKind::Static && ability.programs.condition.is_some())
+        || ability.static_contributions.iter().any(|contribution| {
+            contribution.value.is_some()
+                || contribution.selector.predicate.is_some()
+                || contribution.condition.as_ref().is_some_and(|condition| {
+                    matches!(condition.quantifier, PermanentSetQuantifier::Program(_))
+                })
+        })
+}
+
+/// Whether a mana ability has a condition that counts objects.
+fn counts_for_mana(ability: &AbilityDefinition) -> bool {
+    ability.activation.as_ref().is_some_and(|activation| {
+        activation.is_mana_ability
+            && activation.conditions.iter().any(|condition| {
+                matches!(
+                    condition.value,
+                    ActivationConditionValue::ActivatorObjectCount(_)
+                        | ActivationConditionValue::AbilityConditionProgram
+                )
+            })
+    })
+}

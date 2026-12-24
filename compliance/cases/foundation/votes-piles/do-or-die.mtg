@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.votes_piles.do_or_die";
+case = "Only the creatures of the pile that the target player chooses are destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:votes-piles-do-or-die", "choice", "zone-change"];
+covers = ["608.2c", "700.3"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "f25af42d-f1bf-4bd3-aded-ecadafdbf6e6" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = [$first];
+  checkpoint;
+  B choose for $spell choice 0 = 2;
+}

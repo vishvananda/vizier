@@ -128,7 +128,7 @@ fn selected_snow_reward_rebinds_with_the_payment_source() {
         assert_eq!(mana[0].amount.get(), 1);
         assert_eq!(
             mana[0].restrictions[0].definition(),
-            Some(vizier_content_magic::ManaSpendRestrictionDefinition::PayCumulativeUpkeep,)
+            Some(vizier_content_magic::ManaSpendRestrictionDefinition::cumulative_upkeep())
         );
     }
 }

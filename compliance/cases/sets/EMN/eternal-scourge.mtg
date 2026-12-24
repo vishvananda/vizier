@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EMN.eternal-scourge";
+case = "Scourge is cast from exile, stays when its controller targets it, is exiled when the opponent targets it, and is cast from exile again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Eternal Scourge"];
+covers = ["601.3b", "603.2", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = { red: 1 };
+  card oracle "c8b0436e-16d2-4d48-a894-454d69a3743b" as $card { owner = A; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $mine targeting $card;
+  A pass priority;
+  B cast $theirs targeting $card;
+  A cast $card;
+}

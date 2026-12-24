@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.garna-the-bloodflame-self-other";
+case = "On the turn Garna enters, another new creature can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Garna, the Bloodflame"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, red: 1, colorless: 3};
+  mana B = {};
+  card oracle "97cb993c-90ae-49ff-8ccb-b4fe317a43ef" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fresh { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $fresh;
+  A attack [$fresh] at B;
+}

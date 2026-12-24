@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.lightning-mauler-unpaired";
+case = "An unpaired Lightning Mauler cannot attack on the turn it arrives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Lightning Mauler"];
+covers = ["702.95a", "702.95b", "702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6c5664b1-fbb5-477e-80fd-cf2285014a10" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A choose for $card choice 0 = [];
+  A attack [$card] at B;
+}

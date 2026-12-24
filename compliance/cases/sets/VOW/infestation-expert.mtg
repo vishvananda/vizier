@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOW.infestation-expert";
+case = "The Expert makes one green Insect when it enters and one when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Infestation Expert // Infested Werewolf"];
+covers = ["603.6a", "508.1m", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "bf69dc2a-9aec-4181-bbe9-70875055ec03" as $card { owner = A; zone = hand; }
+  card oracle "bf69dc2a-9aec-4181-bbe9-70875055ec03" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$other] at B;
+}

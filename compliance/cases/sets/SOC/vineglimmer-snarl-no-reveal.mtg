@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.vineglimmer-snarl-no-reveal";
+case = "Vineglimmer Snarl: no reveal as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Vineglimmer Snarl"];
+covers = ["614.1c", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "33f52df8-4b44-4422-8b0a-37fead9c894b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wrong { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 1;
+}

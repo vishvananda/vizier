@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.angel-of-the-dire-hour-flying";
+case = "Angel of the Dire Hour on the battlefield blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Angel of the Dire Hour"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b1e6b7c-892d-4058-b183-9121cdd623f0" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $a1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$a1] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$angel -> $a1];
+}

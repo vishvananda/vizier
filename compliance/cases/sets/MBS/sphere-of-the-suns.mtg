@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MBS.sphere-of-the-suns";
+case = "The Sphere enters tapped with three charge counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Sphere of the Suns"];
+covers = ["614.1c", "614.1d", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "7c709413-dacf-48af-8ac9-8f61b2699bf1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.object_property.doubling_read_once";
+case = "Two-Handed Axe doubles the power that the creature has as the ability resolves and only then";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["701.10b", "608.2h", "613.4c"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b012cec9-2aff-4dfb-8db1-61e830c33926" as $axe { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $before { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $after { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $axe ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A cast $before targeting $bear hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $after targeting $bear hold;
+  A pass priority; B pass priority;
+}

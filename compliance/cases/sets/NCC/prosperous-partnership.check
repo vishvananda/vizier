@@ -1,0 +1,15 @@
+legal;
+$bear.tapped = true;
+$created_token_1.subtypes = ["Citizen"];
+$created_token_1.colors = [green, white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.tapped = true;
+$created_token_2.subtypes = ["Citizen"];
+$created_token_2.colors = [green, white];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_2.tapped = true;
+$created_token_3.subtypes = ["Treasure"];
+battlefield.objects = [$card, $bear, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

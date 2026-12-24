@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.INV.phyrexian-battleflies-two-of-three";
+case = "Phyrexian Battleflies activates twice and one black mana stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Phyrexian Battleflies"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "58ed1294-ba7d-43a1-b988-8d78d9fa0e3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

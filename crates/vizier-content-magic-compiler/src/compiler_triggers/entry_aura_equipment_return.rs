@@ -1,37 +1,11 @@
 //! Return a variable group of graveyard attachment cards onto an attached host.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectPrimitive, EffectSpec,
-    TargetSpecPredicate, TriggerEventKind, TriggerSubject, ZoneMoveDestination,
+    AbilityKind, AbilitySpec, AbilityZone, EffectPrimitive, EffectSpec, TargetSpecPredicate,
+    TriggerEventKind, TriggerSubject, ZoneMoveDestination,
 };
 use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, Program};
 
 const SUBTYPES: [&str; 2] = ["Aura", "Equipment"];
-
-pub(crate) fn entry_return(
-    predicate: TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut target = crate::ability_spec::one(predicate);
-    target.minimum = 0;
-    target.maximum = MAXIMUM_BOUNDED_ITEMS;
-    let mut ast = super::source_entry_trigger_ast(
-        None,
-        None,
-        vec![
-            EffectSpec::Primitive(EffectPrimitive::MoveTarget(
-                ZoneMoveDestination::SourceControllerBattlefield.into(),
-            )),
-            EffectSpec::AttachTargetToTarget,
-        ],
-    );
-    if let AbilityAst::TriggeredEffects { targets, .. } = &mut ast {
-        targets.push(target);
-    }
-    (
-        ast,
-        "trigger.source_enters_return_attachment_target_group",
-        "zone.return_attachment_target_group_attached_to_host",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [target] = spec.targets.as_slice() else {
@@ -70,23 +44,6 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-
-    pub(crate) fn returns_aura_and_equipment_targets_attached_to_the_host() {
-        let ability = crate::compiler_aura::compile_attached_fixture(
-            "creature you control",
-            "When this Aura enters, return any number of target Aura and/or Equipment cards from your graveyard to the battlefield attached to enchanted creature.",
-        );
-        let ast = ability.ast;
-        let spec = AbilitySpec::from_ast(&ast);
-        let program = lower(&spec).expect("trigger lowerer");
-        assert_eq!(program.kind, vizier_rules::ProgramKind::TriggerResolution);
-        assert_eq!(
-            program,
-            vizier_content_magic::attachment_return_program::program()
-        );
-    }
-
     pub(crate) fn generic_attachment_return_card_compiles_and_renders() {
         let oracle = "Enchant creature you control\nWhen this Aura enters, return any number of target Aura and/or Equipment cards from your graveyard to the battlefield attached to enchanted creature.\nEnchanted creature gets +1/+1 for each Aura and Equipment attached to it.";
         let source = serde_json::json!({

@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$murder.zone = B.graveyard;
+B.life = 10;
+$created_token_1.subtypes = ["Tyranid", "Gargoyle"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue];
+battlefield.objects = [$card, $tyranid, $bear, $wall, $lure, $lure_two, $for_1, $for_2, $for_3, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];
+$for_1.tapped = true;
+$for_2.tapped = true;
+$for_3.tapped = true;

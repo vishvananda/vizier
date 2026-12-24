@@ -5,8 +5,17 @@
   "collector_numbers": [
     "241"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-qualified-mana.basic-land",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.CMM.pillar-of-origins",
+    "set.CMM.pillar-of-origins-noncreature",
+    "set.CMM.pillar-of-origins-noncreature-partner",
+    "set.CMM.pillar-of-origins-wrong-type",
+    "set.CMM.pillar-of-origins-wrong-type-partner"
+  ]
 }

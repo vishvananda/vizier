@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.mana.source_counter_once_per_turn";
+case = "A mana ability pays a source counter and is limited to once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "counter", "once-per-turn"];
+covers = ["605.1a", "605.3a", "118.3", "602.5"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 0 };
+  card oracle "3a21a6ae-b2f2-4f0c-acfd-5f3e8d63fd2f" as $wall { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $wall ability printed 2;
+  A activate $wall ability printed 2;
+}

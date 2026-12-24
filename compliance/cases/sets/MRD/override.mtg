@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MRD.override";
+case = "Override asks one mana for each artifact its caster controls: it counters a sorcery not paid for and an instant survives for two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Override"];
+covers = ["118.12a", "608.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, white: 1, colorless: 2};
+  mana B = {blue: 2, colorless: 4};
+  card oracle "a2845761-7e43-4a88-8fc2-2d95d471b00c" as $m1 { owner = B; zone = hand; }
+  card oracle "a2845761-7e43-4a88-8fc2-2d95d471b00c" as $m2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorc { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $sorc hold;
+  A pass priority;
+  B cast $m1 targeting $sorc;
+  A payment cancel;
+  A cast $inst targeting B hold;
+  A pass priority;
+  B cast $m2 targeting $inst;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

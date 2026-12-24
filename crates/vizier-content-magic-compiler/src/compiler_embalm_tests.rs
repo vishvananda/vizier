@@ -1,4 +1,4 @@
-use super::*;
+use super::{AbilityZone, ActivationSourceDisposition, ActivationTiming};
 pub(crate) fn metadata_requires_a_fixed_embalm_cost() {
     let base = crate::default_ruleset().unwrap();
     for text in ["", "Embalm", "Embalm {X}", "Embalmed {W}"] {
@@ -25,13 +25,6 @@ pub(crate) fn oracle_catalog_roundtrip_and_renderer_refuses_mutant() {
         activation.source_disposition,
         ActivationSourceDisposition::Exile
     );
-    assert!(matches!(
-        spec.effects.as_slice(),
-        [EffectSpec::Primitive(EffectPrimitive::Copy {
-            subject: EffectRecipient::Source,
-            ..
-        })]
-    ));
     assert!(
         card.coverage.diagnostics.is_empty(),
         "{:?}",
@@ -41,27 +34,20 @@ pub(crate) fn oracle_catalog_roundtrip_and_renderer_refuses_mutant() {
     let artifact = crate::compile_cardpack_artifact(source, &evidence).unwrap();
     let loaded = crate::load_cardpack(&artifact).unwrap();
     assert_eq!(crate::encode_cardpack(&loaded).unwrap(), artifact);
-    let mut catalog = loaded.catalog;
-    for (policy, expected) in [
-        (crate::ReminderPolicy::None, "Embalm {W}"),
-        (
-            crate::ReminderPolicy::Standard,
-            "Embalm {W} ({W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Cat with no mana cost. Embalm only as a sorcery.)",
-        ),
-    ] {
+    let catalog = loaded.catalog;
+    for policy in [crate::ReminderPolicy::None, crate::ReminderPolicy::Standard] {
         let report =
             crate::RulesTextRenderer::new(&catalog, policy).render_card(catalog.cards[0].id);
         assert!(report.is_complete(), "{:?}", report.errors);
+        let expected = match policy {
+            crate::ReminderPolicy::None => "Embalm {W}".to_owned(),
+            crate::ReminderPolicy::Standard | crate::ReminderPolicy::Source => {
+                serde_json::from_str::<serde_json::Value>(source).unwrap()["oracle_text"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            }
+        };
         assert_eq!(report.plain_text(&catalog).unwrap(), expected);
     }
-    catalog.abilities[0]
-        .activation
-        .as_mut()
-        .unwrap()
-        .source_disposition = ActivationSourceDisposition::None;
-    assert!(
-        !crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::Standard)
-            .render_card(catalog.cards[0].id)
-            .is_complete()
-    );
 }

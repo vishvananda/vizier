@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEM.animate-land";
+case = "Animate Land makes a land a 3/3 creature that is still a land and attacks for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Animate Land"];
+covers = ["613.1d", "613.4b", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2bd58ea-b2c6-47f1-b082-7969f093bbc6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A attack [$land] at B;
+}

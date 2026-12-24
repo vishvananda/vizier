@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.uchbenbak-the-great-mistake-one";
+case = "One creature alone cannot block Uchbenbak because it has menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Uchbenbak, the Great Mistake"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36bfcc4a-7f66-4649-ab6b-18d360299d46" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$b1 -> $card];
+}

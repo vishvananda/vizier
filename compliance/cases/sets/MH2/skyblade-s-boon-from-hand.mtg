@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH2.skyblade-s-boon-from-hand";
+case = "The ability cannot be activated while the Boon is in the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Skyblade's Boon"];
+covers = ["113.6m", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a03a9ddb-595a-4dff-b7cb-7ad60655f1ee" as $card { owner = A; zone = hand; }
+  card oracle "a03a9ddb-595a-4dff-b7cb-7ad60655f1ee" as $other { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $other ability printed 4;
+  A activate $card ability printed 4;
+}

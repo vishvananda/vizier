@@ -63,6 +63,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
             owner: PlayerId(1),
             created_by: ObjectReference::Live(target),
             creation_colors: None,
+            creation_x: None,
         };
         let mixed = super::super::mutated_components::merge(&incoming, &token, over).unwrap();
         assert_eq!(
@@ -163,6 +164,7 @@ pub(super) fn merge_preserves_identity_and_separates_components() {
             copiable: copied,
             copied_from: ObjectReference::Live(target),
             established_at: Timestamp(0),
+            beneath: Vec::new(),
         }));
         let copied = derive_copiable_values(
             &state,
@@ -217,6 +219,7 @@ fn copy_source(
         copiable: values,
         copied_from: ObjectReference::Live(target),
         established_at: Timestamp(0),
+        beneath: Vec::new(),
     }));
 
     (flying, ability)

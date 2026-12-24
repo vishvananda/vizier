@@ -4,7 +4,7 @@ use super::{MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome, Target};
 use crate::state::{CastMethod, EffectKind, ObjectReference, ObjectRole, TypedValue, ZoneKind};
 use vizier_core::{ActorId, ClientCommandId, MatchId, PlayerId};
 
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007288","name":"Generic Rebound Renewal","layout":"normal","mana_cost":"{0}","type_line":"Instant","oracle_text":"Target player gains 3 life.\nRebound","keywords":["Rebound"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007288","name":"Generic Rebound Renewal","layout":"normal","mana_cost":"{0}","type_line":"Instant","oracle_text":"Target player gains 3 life.\nRebound","keywords":["Rebound"]}"#;
 
 fn meta(engine: &MagicEngine, player: PlayerId, command: u64) -> MagicCommandMeta {
     MagicCommandMeta {

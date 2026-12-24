@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers.a_top_land_lends_nothing";
+case = "A land card on top does not meet the artifact or creature condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["401.5", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9e862e4a-254d-4d39-b2cf-4beed6db761f" as $borrower { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+  A payment activate $borrower;
+  A payment commit;
+}

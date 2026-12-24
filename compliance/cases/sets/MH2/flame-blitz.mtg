@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH2.flame-blitz";
+case = "Flame Blitz deals five damage to each planeswalker at its controller's end step, and another copy cycles for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Flame Blitz"];
+covers = ["513.1a", "120.3c", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "817eb91a-e3b4-40c3-9a6e-e4d0387e0f4f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "817eb91a-e3b4-40c3-9a6e-e4d0387e0f4f" as $cyc { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CSP.chill-to-the-bone-snow";
+case = "Chill to the Bone cannot target a snow creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Chill to the Bone"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bcc53728-3f6e-48cf-a042-393a2d8098fc" as $card { owner = A; zone = hand; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $spared { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $spared;
+}

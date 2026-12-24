@@ -2,15 +2,16 @@
 use super::{
     CommittedEvent, EngineFault, ObjectId, ObjectReference, ObservedTrigger, RulesQuery, TypedValue,
 };
+use crate::game::described_subjects::Watcher;
 use crate::state::{ObjectRole, TargetRef, ZoneKind};
-use std::collections::BTreeSet;
 use vizier_content_magic::{
-    SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+    SourceTapCondition, TriggerCapture, TriggerControllerScope, TriggerDefinition,
+    TriggerEventKind, TriggerSubject,
 };
 
 pub(super) fn collect(
     query: RulesQuery<'_>,
-    targets: &BTreeSet<ObjectId>,
+    observed: &super::TargetingObservation,
     event: &CommittedEvent,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
@@ -24,26 +25,50 @@ pub(super) fn collect(
             .current_characteristics(source)
             .map_err(|_| EngineFault::Characteristics)?;
         let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| query.pack.catalog().ability(*id))
+        for ability in query
+            .ability_instances(source, &current.abilities, |ability| {
+                ability.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.event == TriggerEventKind::BecomesTarget
+                        && trigger.subject == TriggerSubject::Any
+                })
+            })
+            .map_err(|_| EngineFault::Characteristics)?
         {
             let Some(trigger) = &ability.trigger else {
                 continue;
             };
-            if trigger.event != TriggerEventKind::BecomesTarget
-                || trigger.subject != TriggerSubject::Any
-            {
-                continue;
-            }
             if trigger.source_tap_condition != SourceTapCondition::Any
                 || trigger.controller_scope != TriggerControllerScope::Any
                 || trigger.condition_program.is_some()
             {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
-            for &target in targets {
+            if !super::describes_cause(query, observed, source, controller, ability)? {
+                continue;
+            }
+            // A described subject reads the shared predicate with the
+            // source's inputs, once for each targeted permanent.
+            if let Some(watcher) = Watcher::of(query, source, controller, ability) {
+                let permanents: Vec<ObjectId> = observed
+                    .targets
+                    .iter()
+                    .copied()
+                    .filter(|&target| {
+                        query.object(target).is_some_and(|object| matches!(&object.role, ObjectRole::Permanent(status) if !status.phased_out))
+                    })
+                    .collect();
+                let observed_before = output.len();
+                watcher.observe(&permanents, event.sequence, output);
+                for found in &mut output[observed_before..] {
+                    if stores_stack_object(trigger) {
+                        found.captured =
+                            vec![TypedValue::Object(ObjectReference::Live(observed.stack))];
+                    }
+                    add_player(query, ability, observed.controller, &mut found.captured)?;
+                }
+                continue;
+            }
+            for &target in &observed.targets {
                 if trigger.exclude_source && source == target {
                     continue;
                 }
@@ -72,16 +97,57 @@ pub(super) fn collect(
                 {
                     continue;
                 }
+                let named = named_object(trigger, observed, target);
+                let mut captured = vec![TypedValue::Object(ObjectReference::Live(named))];
+                add_player(query, ability, observed.controller, &mut captured)?;
                 output.push(ObservedTrigger {
                     address: query.address(),
                     ability: ability.clone(),
                     source: ObjectReference::Live(source),
                     controller,
                     caused_by: event.sequence,
-                    captured: vec![TypedValue::Object(ObjectReference::Live(target))],
+                    captured,
                 });
             }
         }
     }
     Ok(())
+}
+
+/// Whether the ability reads the spell or ability that chose the target.
+fn stores_stack_object(trigger: &TriggerDefinition) -> bool {
+    trigger
+        .captures
+        .contains(&TriggerCapture::ActivatedStackAbility)
+}
+
+/// The object that the observation stores: the spell or ability that chose
+/// the target, for an ability that reads it, else `permanent`.
+pub(super) fn named_object(
+    trigger: &TriggerDefinition,
+    observed: &super::TargetingObservation,
+    permanent: ObjectId,
+) -> ObjectId {
+    if stores_stack_object(trigger) {
+        observed.stack
+    } else {
+        permanent
+    }
+}
+
+/// The controller of the spell or ability that chose the target, for an
+/// ability that names that player.
+pub(super) fn add_player(
+    query: RulesQuery<'_>,
+    ability: &vizier_content_magic::AbilityDefinition,
+    player: vizier_core::PlayerId,
+    captured: &mut Vec<TypedValue>,
+) -> Result<(), EngineFault> {
+    crate::game::trigger_event_values::add_event_player(
+        query.pack.catalog(),
+        ability,
+        TriggerEventKind::BecomesTarget,
+        Some(player),
+        captured,
+    )
 }

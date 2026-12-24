@@ -5,8 +5,14 @@
   "collector_numbers": [
     "106"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.5DN.battered-golem",
+    "set.5DN.battered-golem-untap-step"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "node.search.heliods_pilgrim";
+case = "Heliod's Pilgrim searches for an Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "search", "aura", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura;
+  }
+}
+actions {
+  A cast oracle "0fe01c7d-f435-44c1-82f1-0ec2c47d4704" as $source;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+  checkpoint;
+  A choose for $source choice 0 = $aura;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.verdant-confluence";
+case = "Each mode once: two counters on one creature, a permanent card returns to hand and a basic land enters tapped with a shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Verdant Confluence"];
+covers = ["700.2", "608.2c", "122.1a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0f786c99-d245-4b11-bcce-6e13fb1255cc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "4b9922b9-c5b5-467e-8a5b-1e45e862194d" as $cathedral; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [$bear]; target_group 2 = [$dead]; };
+  A choose for $card choice 0 = $forest;
+}

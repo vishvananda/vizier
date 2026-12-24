@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.trigger_rule.entering_rule_source";
+case = "A permanent with the rule applies it to the trigger that its own entry causes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger-rule", "trigger", "foundation:5"];
+covers = ["603.2d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; }
+  card oracle "95b53836-18aa-451a-992d-2a111deeeab2" as $yarok { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $yarok hold;
+  A pass priority; B pass priority;
+  A choose for $warden choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

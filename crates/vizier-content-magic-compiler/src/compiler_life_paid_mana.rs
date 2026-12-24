@@ -5,29 +5,9 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, EffectDuration, EffectSpec, LifePaidManaPermissionSpec, ManaKind,
-    ability_spec::spell_effects,
-};
-
-pub(super) fn life_paid_colorless(life_cost: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::CreateLifePaidManaPermission(
-                LifePaidManaPermissionSpec {
-                    life_cost,
-                    mana_kind: ManaKind::Colorless,
-                    mana_amount: 1,
-                    duration: EffectDuration::UntilEndOfTurn,
-                },
-            )],
-            None,
-        ),
-        "spell.create_life_paid_mana_permission",
-        "mana.permission.life_payment_until_end_of_turn",
-    )
-}
+use crate::EffectSpec;
+#[cfg(test)]
+use crate::{EffectDuration, LifePaidManaPermissionSpec, ManaKind};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::CreateLifePaidManaPermission(spec) = effect else {
@@ -75,7 +55,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "oracle-grammar"))]
 mod tests {
     use super::*;
 
@@ -84,28 +64,18 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"11111111-2222-4333-8444-555555555555","name":"Vital Exchange","layout":"normal","mana_cost":"{1}{G}","type_line":"Sorcery","oracle_text":"Until end of turn, any time you could activate a mana ability, you may pay 1 life. If you do, add {C}."}"#;
         let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("fictional source");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if matches!(spell.effects.as_slice(), [
-                    EffectSpec::CreateLifePaidManaPermission(LifePaidManaPermissionSpec {
-                        life_cost: 1,
-                        mana_kind: ManaKind::Colorless,
-                        mana_amount: 1,
-                        duration: EffectDuration::UntilEndOfTurn,
-                    })
-                ])
-        ));
+        assert!(compiled.abilities[0].spec.effects.is_empty());
         assert_eq!(
-            compiled.abilities[0].spec.effects,
-            [EffectSpec::CreateLifePaidManaPermission(
+            compiled.abilities[0].program,
+            lower_effect(&EffectSpec::CreateLifePaidManaPermission(
                 LifePaidManaPermissionSpec {
                     life_cost: 1,
                     mana_kind: ManaKind::Colorless,
                     mana_amount: 1,
                     duration: EffectDuration::UntilEndOfTurn,
                 }
-            )]
+            ))
+            .unwrap()
         );
         assert!(
             compiled.abilities[0]

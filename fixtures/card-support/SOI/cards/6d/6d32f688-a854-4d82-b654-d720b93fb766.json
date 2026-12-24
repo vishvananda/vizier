@@ -5,8 +5,15 @@
   "collector_numbers": [
     "209"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SOI.hermit-of-the-natterknolls",
+    "set.SOI.hermit-of-the-natterknolls-back",
+    "set.SOI.hermit-of-the-natterknolls-wolf"
+  ]
 }

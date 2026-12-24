@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ISD.traitorous-blood";
+case = "Traitorous Blood takes a tapped creature that attacks with haste and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Traitorous Blood"];
+covers = ["613.1b", "701.26b", "702.10b", "702.19b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "7f1a9248-8e7b-46a8-942b-ca18c7da8c4a" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+  A attack [$wurm] at B hold;
+  A pass priority; B pass priority;
+  B block [$elf -> $wurm];
+  A pass priority; B pass priority;
+  A assign combat_damage from $wurm = [$elf: 1, B: 5];
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.MH1.good-fortune-unicorn";
+case = "Good-Fortune Unicorn puts a counter on the entering creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Good-Fortune Unicorn", "zone-change", "trigger", "plus-one-plus-one-counters"];
+covers = ["400.7", "603.2", "603.6a", "122.1a"];
+
+state {
+  card "Good-Fortune Unicorn" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $entrant { owner = A; zone = hand; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+}
+actions {
+  A cast $entrant;
+}

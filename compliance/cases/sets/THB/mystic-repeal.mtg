@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THB.mystic-repeal";
+case = "Mystic Repeal puts an enchantment on the bottom of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Mystic Repeal"];
+covers = ["115.1a", "400.3", "401.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "3f453aca-e14f-4460-9334-f0c3f4256a0e" as $c1 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $target { owner = B; controller = A; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $other { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bottom; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $c1 targeting $target;
+}

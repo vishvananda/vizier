@@ -285,7 +285,7 @@
     "name": "Tempest Efreet",
     "cost": "1RRR",
     "type": "Creature — Efreet",
-    "rules_text": "Remove this card from your deck before playing if you're not playing for ante.\n{T}, Sacrifice this creature: Target opponent may pay 10 life. If that player doesn't, they reveal a card at random from their hand. Exchange ownership of the revealed card and Tempest Efreet. Put the revealed card into your hand and Tempest Efreet from anywhere into that player's graveyard. This change in ownership is permanent.",
+    "rules_text": "{T}, Sacrifice this creature: Target opponent may pay 10 life. If that player doesn't, they reveal a card at random from their hand. Exchange ownership of the revealed card and Tempest Efreet. Put the revealed card into your hand and Tempest Efreet from anywhere into that player's graveyard. This change in ownership is permanent.",
     "requires_ante": true
   },
   "45": {
@@ -562,7 +562,7 @@
     "name": "Pit Scorpion",
     "cost": "2B",
     "type": "Creature — Scorpion",
-    "rules_text": "Whenever this creature deals damage to a player, that player gets a poison counter. (A player with ten or more poison counters loses the game.)"
+    "rules_text": "Whenever this creature deals damage to a player, that player gets a poison counter."
   },
   "91": {
     "name": "Mana Short",
@@ -622,7 +622,7 @@
     "name": "Marsh Viper",
     "cost": "3G",
     "type": "Creature — Snake",
-    "rules_text": "Whenever this creature deals damage to a player, that player gets two poison counters. (A player with ten or more poison counters loses the game.)"
+    "rules_text": "Whenever this creature deals damage to a player, that player gets two poison counters."
   },
   "101": {
     "name": "Lifetap",
@@ -646,7 +646,7 @@
     "name": "Zombie Master",
     "cost": "1BB",
     "type": "Creature — Zombie",
-    "rules_text": "Other Zombie creatures have swampwalk.\nOther Zombies have \"{B}: Regenerate this creature.\""
+    "rules_text": "Other Zombie creatures have swampwalk.\nOther Zombies have \"{B}: Regenerate this permanent.\""
   },
   "105": {
     "name": "Pikemen",
@@ -1366,7 +1366,7 @@
     "name": "Bronze Tablet",
     "cost": "6",
     "type": "Artifact",
-    "rules_text": "This artifact enters tapped.\nRemove this card from your deck before playing if you're not playing for ante.\n{4}, {T}: Exile this artifact and target nontoken permanent an opponent owns. That player may pay 10 life. If they do, put this card into its owner's graveyard. Otherwise, that player owns this card and you own the other exiled card.",
+    "rules_text": "This artifact enters tapped.\n{4}, {T}: Exile this artifact and target nontoken permanent an opponent owns. That player may pay 10 life. If they do, put this card into its owner's graveyard. Otherwise, that player owns this card and you own the other exiled card.",
     "requires_ante": true
   },
   "225": {
@@ -1727,7 +1727,7 @@
     "name": "Lord of Atlantis",
     "cost": "UU",
     "type": "Creature — Merfolk",
-    "rules_text": "Other Merfolks get +1/+1 and have islandwalk."
+    "rules_text": "Other Merfolk get +1/+1 and have islandwalk."
   },
   "285": {
     "name": "Control Magic",
@@ -1787,7 +1787,7 @@
     "name": "Rebirth",
     "cost": "3GGG",
     "type": "Sorcery",
-    "rules_text": "Remove this card from your deck before playing if you're not playing for ante.\nEach player may ante the top card of their library. If a player does, that player's life total becomes 20.",
+    "rules_text": "Each player may ante the top card of their library. If a player does, that player's life total becomes 20.",
     "requires_ante": true
   },
   "295": {
@@ -1878,7 +1878,7 @@
     "name": "Leviathan",
     "cost": "5UUUU",
     "type": "Creature — Leviathan",
-    "rules_text": "Trample\nThis creature enters tapped and doesn't untap during your untap step.\nAt the beginning of your upkeep, you may sacrifice two Islands. If you do, untap this creature.\nThis creature can't attack unless you sacrifice two Islands. (This cost is paid as attackers are declared.)"
+    "rules_text": "Trample\nThis creature enters tapped and doesn't untap during your untap step.\nAt the beginning of your upkeep, you may sacrifice two Islands. If you do, untap this creature.\nThis creature can't attack unless you sacrifice two Islands."
   },
   "310": {
     "name": "Vampire Bats",

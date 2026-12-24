@@ -232,49 +232,63 @@ impl Boundary {
                     .ok_or_else(|| {
                         ComplianceError::unsupported("PlayerView payment is not offered")
                     })?;
-                let selected = sacrifices
+                let handles = sacrifices
                     .iter()
                     .map(|object| {
-                        let handle = projection.issued_handle(*object).ok_or_else(|| {
+                        projection.issued_handle(*object).ok_or_else(|| {
                             ComplianceError::unsupported("PlayerView sacrifice is private")
-                        })?;
+                        })
+                    })
+                    .collect::<Result<Vec<_>, ComplianceError>>()?;
+                let offered = handles
+                    .iter()
+                    .map(|handle| {
                         payment
                             .sacrifices
                             .iter()
-                            .find(|offer| offer.object == handle)
+                            .find(|offer| offer.object == *handle)
                             .map(|offer| offer.id)
-                            .ok_or_else(|| {
-                                // An exposed object outside the complete legal offer set
-                                // is an illegal pick, rather than missing recipient support.
-                                ComplianceError::recipient_rejected(
-                                    "PlayerView sacrifice is not offered",
-                                )
-                            })
                     })
-                    .collect::<Result<Vec<_>, ComplianceError>>()?;
-                let source = vizier_magic::RecipientPaymentFactsSource;
-                vizier_magic::fault_capture::arm();
-                let report = vizier_magic::plan_recipient_payment_with_picks(
-                    engine.card_pack(),
-                    &view.recipient().search_request(&source, &[], 1, [0; 32]),
-                    view.view(),
-                    &selected,
-                    vizier_magic::PaymentPlanningLimits {
-                        outcome_scope: vizier_magic::PaymentOutcomeScope::CostBoundary,
-                        work_per_transition: 4096,
-                        ..vizier_magic::PaymentPlanningLimits::default()
-                    },
-                );
-                let notes = vizier_magic::fault_capture::notes();
-                vizier_magic::fault_capture::disarm();
-                let report = report.map_err(|error| {
-                    boundary_error(
-                        &format!("autotap; context: {:?}", notes.subject),
-                        error,
-                        Some(&command),
-                    )
-                })?;
-                let plan = report.plan.ok_or_else(|| {
+                    .collect::<Vec<_>>();
+                // The view offers the pool of the first open cost part only,
+                // and the planner takes only offered picks. A later part's
+                // object goes in a whole payment that needs no mana source.
+                let later = offered.contains(&None);
+                if offered.first() == Some(&None) || later && !payment.remaining.is_empty() {
+                    // An exposed object outside the complete legal offer set
+                    // is an illegal pick, rather than missing recipient support.
+                    return Err(ComplianceError::recipient_rejected(
+                        "PlayerView sacrifice is not offered",
+                    ));
+                }
+                if later {
+                    let whole = objects_only_payment(player, handles);
+                    dispatch(engine, projection, &whole, meta)?
+                } else {
+                    let selected = offered.into_iter().flatten().collect::<Vec<_>>();
+                    let source = vizier_magic::RecipientPaymentFactsSource;
+                    vizier_magic::fault_capture::arm();
+                    let report = vizier_magic::plan_recipient_payment_with_picks(
+                        engine.card_pack(),
+                        &view.recipient().search_request(&source, &[], 1, [0; 32]),
+                        view.view(),
+                        &selected,
+                        vizier_magic::PaymentPlanningLimits {
+                            outcome_scope: vizier_magic::PaymentOutcomeScope::CostBoundary,
+                            work_per_transition: 4096,
+                            ..vizier_magic::PaymentPlanningLimits::default()
+                        },
+                    );
+                    let notes = vizier_magic::fault_capture::notes();
+                    vizier_magic::fault_capture::disarm();
+                    let report = report.map_err(|error| {
+                        boundary_error(
+                            &format!("autotap; context: {:?}", notes.subject),
+                            error,
+                            Some(&command),
+                        )
+                    })?;
+                    let plan = report.plan.ok_or_else(|| {
                     let message = format!(
                         "PlayerView autotap has no payment: nodes={}, candidates={}, truncated={}",
                         report.nodes, report.candidates, report.truncated,
@@ -288,12 +302,13 @@ impl Boundary {
                         ComplianceError::recipient_rejected(message)
                     }
                 })?;
-                let [action] = plan.decision.steps.as_slice() else {
-                    return Err(ComplianceError::fault(
-                        "PlayerView autotap did not return one whole payment",
-                    ));
-                };
-                dispatch(engine, projection, action, meta)?
+                    let [action] = plan.decision.steps.as_slice() else {
+                        return Err(ComplianceError::fault(
+                            "PlayerView autotap did not return one whole payment",
+                        ));
+                    };
+                    dispatch(engine, projection, action, meta)?
+                }
             }
             // Match controls and explicit bands use the frontend's public
             // command owner. They are not moves in the bot search vocabulary.
@@ -624,6 +639,21 @@ impl Driver {
         command: MagicCommand,
     ) -> Result<MagicOutcome, ComplianceError> {
         self.player_views.submit(engine, meta, command)
+    }
+}
+
+/// A whole payment of the named objects, in the order of the cost parts.
+fn objects_only_payment(player: PlayerId, handles: Vec<u64>) -> vizier_magic::SimulationAction {
+    let selection = vizier_magic::SimulationPaymentSelection {
+        sacrifices: handles
+            .into_iter()
+            .map(vizier_magic::AnalysisHandle)
+            .collect(),
+        ..vizier_magic::SimulationPaymentSelection::default()
+    };
+    vizier_magic::SimulationAction {
+        player,
+        kind: vizier_magic::SimulationActionKind::Pay(selection),
     }
 }
 

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "41"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.keyword_actions.exchange_both"
+  ],
+  "set_cases": [
+    "set.C19.chromeshell-crab",
+    "set.C19.chromeshell-crab-decline"
+  ]
 }

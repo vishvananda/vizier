@@ -5,8 +5,16 @@
   "collector_numbers": [
     "134"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.TDC.idol-of-oblivion",
+    "set.TDC.idol-of-oblivion-eldrazi",
+    "set.TDC.idol-of-oblivion-no-token",
+    "set.TDC.idol-of-oblivion-own-token"
+  ]
 }

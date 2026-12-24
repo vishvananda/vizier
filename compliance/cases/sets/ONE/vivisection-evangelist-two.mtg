@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ONE.vivisection-evangelist-two";
+case = "With B at two poison counters nothing is destroyed although A has three, and the vigilant Evangelist in play attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Vivisection Evangelist"];
+covers = ["603.4", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "007f3b20-d58b-4986-8de8-9e419af88628" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "007f3b20-d58b-4986-8de8-9e419af88628" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old] at B;
+}

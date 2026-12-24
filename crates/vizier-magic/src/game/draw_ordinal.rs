@@ -4,9 +4,11 @@ use vizier_content_magic::TriggerObservationCondition;
 pub(super) fn matches(
     condition: Option<&TriggerObservationCondition>,
     observed: Option<i64>,
+    first_in_draw_step: bool,
 ) -> bool {
     match condition {
         None => true,
+        Some(TriggerObservationCondition::ExceptFirstDrawOfDrawStep) => !first_in_draw_step,
         Some(TriggerObservationCondition::DrawOrdinal(ordinal)) => {
             *ordinal > 0 && observed == Some(i64::from(*ordinal))
         }
@@ -18,16 +20,34 @@ pub(super) fn matches(
             | TriggerObservationCondition::SpellCastOutsideHand
             | TriggerObservationCondition::SpellManaValueParity { .. }
             | TriggerObservationCondition::SpellManaValueAtMost(_)
+            | TriggerObservationCondition::SpellManaValueAtLeast(_)
             | TriggerObservationCondition::SpellCardProperty(_)
             | TriggerObservationCondition::SpellCastOrdinal(_)
+            | TriggerObservationCondition::TurnSpellOrdinal { .. }
             | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. }
             | TriggerObservationCondition::SpellTargetsPermanentTypes(_)
             | TriggerObservationCondition::PermanentSet(_)
             | TriggerObservationCondition::SourceSaddled
             | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
+            | TriggerObservationCondition::DeclaredAttackers { .. }
+            | TriggerObservationCondition::AttackGroup { .. }
             | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | TriggerObservationCondition::SourceHasKeyword(_)
-            | TriggerObservationCondition::OnlyOnceEachTurn,
+            | TriggerObservationCondition::OnlyOnceEachTurn
+            | TriggerObservationCondition::ManaSpentReaches(_)
+            | TriggerObservationCondition::CounterTotalReaches(_)
+            | TriggerObservationCondition::LeavesWithoutDying
+            | TriggerObservationCondition::OriginNotBattlefield
+            | TriggerObservationCondition::CausedByOpponent
+            | TriggerObservationCondition::FirstAttackThisTurn
+            | TriggerObservationCondition::CountersBy(_)
+            | TriggerObservationCondition::Exploited
+            | TriggerObservationCondition::NotDeclaredAsAttacker
+            | TriggerObservationCondition::CardPlayed
+            | TriggerObservationCondition::CardPlayedFromExile
+            | TriggerObservationCondition::CardPlayedOutsideHand
+            | TriggerObservationCondition::DamagedPermanent(_)
+            | TriggerObservationCondition::TargetedBy { .. },
         ) => false,
     }
 }
@@ -38,18 +58,20 @@ mod tests {
     pub(crate) fn second_draw_observes_only_its_ordinal_and_rejects_other_event_conditions() {
         let second = TriggerObservationCondition::DrawOrdinal(2);
         for observed in [None, Some(0), Some(1), Some(3), Some(i64::MAX)] {
-            assert!(!matches(Some(&second), observed));
+            assert!(!matches(Some(&second), observed, false));
         }
-        assert!(matches(Some(&second), Some(2)));
+        assert!(matches(Some(&second), Some(2), false));
         assert!(!matches(
             Some(&TriggerObservationCondition::DrawOrdinal(0)),
-            Some(0)
+            Some(0),
+            false
         ));
         assert!(!matches(
             Some(&TriggerObservationCondition::SpellCastOrdinal(2)),
-            Some(2)
+            Some(2),
+            false
         ));
-        assert!(matches(None, None));
+        assert!(matches(None, None, false));
     }
 }
 

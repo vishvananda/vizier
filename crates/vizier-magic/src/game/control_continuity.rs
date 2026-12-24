@@ -4,7 +4,7 @@ use super::EngineFault;
 use crate::{
     CardPack,
     state::{
-        CharacteristicRules, MagicEventKind, MagicState, ObjectRole, Timestamp,
+        CharacteristicRules, EffectId, MagicEventKind, MagicState, ObjectRole, Timestamp,
         derive_controller_since,
     },
 };
@@ -13,33 +13,80 @@ use vizier_core::ObjectId;
 #[path = "control_acquisition.rs"]
 pub(crate) mod acquisition;
 
+/// The two consumers share their pre-event read. Acquisition observes
+/// immediately after staging. Continuity observes again after any history
+/// markers, because their event cursors can expire rules inputs.
+pub(super) struct Observation {
+    before: acquisition::scope::Before,
+    acquisition: bool,
+    continuity: bool,
+}
+
+impl Observation {
+    pub(super) fn history(&self) -> Option<&acquisition::scope::Before> {
+        self.acquisition.then_some(&self.before)
+    }
+
+    pub(super) fn continuity(&self) -> Option<&acquisition::scope::Before> {
+        self.continuity.then_some(&self.before)
+    }
+}
+
 pub(super) fn snapshot(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    event: &MagicEventKind,
-) -> Result<Option<acquisition::scope::Before>, EngineFault> {
-    // Creating a control effect supplies its own layer timestamp. Writing an
-    // extra permanent snapshot there would invalidate a retained continuation.
-    if matches!(event, MagicEventKind::EffectCreated(_)) {
+    event: &crate::state::CommittedEvent,
+    checked: bool,
+) -> Result<Option<Observation>, EngineFault> {
+    let acquisition = acquisition::enabled(pack, event);
+    // Creating an effect already supplies its own layer timestamp.
+    let continuity = !matches!(event.kind, MagicEventKind::EffectCreated(_));
+    if !continuity && !acquisition {
         return Ok(None);
     }
-    acquisition::scope::snapshot(state, pack, rules, event)
+    let before = acquisition::scope::select(state, pack, rules, &event.kind)?;
+    if checked {
+        check_snapshot(state, pack, rules, event, before.as_ref())?;
+    }
+    Ok(before.map(|before| Observation {
+        before,
+        acquisition,
+        continuity,
+    }))
+}
+
+#[cold]
+fn check_snapshot(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    event: &crate::state::CommittedEvent,
+    selected: Option<&acquisition::scope::Before>,
+) -> Result<(), EngineFault> {
+    if !matches!(event.kind, MagicEventKind::EffectCreated(_)) {
+        let reference = acquisition::scope::snapshot(state, pack, rules, &event.kind)?;
+        assert_eq!(selected, reference.as_ref(), "control continuity snapshot");
+    }
+    let history = acquisition::scope::before(state, pack, rules, event)?;
+    assert_eq!(
+        selected.filter(|_| acquisition::enabled(pack, event)),
+        history.as_ref(),
+        "control history snapshot"
+    );
+    Ok(())
 }
 
 pub(super) fn changes(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    before: Option<acquisition::scope::Before>,
+    before: &acquisition::scope::Before,
     timestamp: Timestamp,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let Some(before) = before else {
-        return Ok(Vec::new());
-    };
     let (previous, current) = acquisition::scope::controllers(state, pack, rules, before)?;
     let mut changes = Vec::new();
-    for (object, prior_controller) in previous {
+    for (&object, &prior_controller) in previous {
         if prior_controller.is_none() || current.get(&object) == Some(&prior_controller) {
             continue;
         }
@@ -68,19 +115,53 @@ pub(super) fn changes(
 
 /// Keep the last transition even when control returns to its original player
 /// within one planned group. A surviving object keeps its exact incarnation.
-pub(super) type Pending = std::collections::BTreeMap<ObjectId, Timestamp>;
+#[derive(Default)]
+pub(super) struct Pending {
+    transitions: std::collections::BTreeMap<ObjectId, Timestamp>,
+    // Keep observation order for the reducer. Membership prevents a
+    // one-shot watcher firing again before its effect is physically removed.
+    retirements: Vec<EffectId>,
+    retired: std::collections::HashSet<EffectId>,
+}
+
+impl Pending {
+    pub(super) fn new() -> Self {
+        Self::default()
+    }
+
+    /// Keep the slot live until every effect with a reserved arena ID
+    /// has been inserted. Stop observing immediately, including later
+    /// events in the same prepared group.
+    pub(super) fn retire(&mut self, effect: EffectId) -> bool {
+        if !self.retired.insert(effect) {
+            return false;
+        }
+        self.retirements.push(effect);
+        true
+    }
+}
 
 pub(super) fn defer(pending: &mut Pending, changes: Vec<MagicEventKind>) {
     for change in changes {
         let MagicEventKind::PermanentChanged { object, after, .. } = change else {
             unreachable!("control transition writer");
         };
-        pending.insert(object, after.controlled_since);
+        pending.transitions.insert(object, after.controlled_since);
     }
 }
 
 pub(super) fn finish(state: &MagicState, pending: Pending) -> Vec<MagicEventKind> {
+    // A zone change in the group may have rewritten a watcher's source
+    // or its captures to last-known references. Read the current before
+    // image for this exact generation, skipping effects already removed.
+    let retirements = pending.retirements.into_iter().filter_map(|effect| {
+        Some(MagicEventKind::EffectRemoved {
+            effect,
+            before: state.effects().get(effect)?.clone(),
+        })
+    });
     pending
+        .transitions
         .into_iter()
         .filter_map(|(object, timestamp)| {
             let ObjectRole::Permanent(before) = &state.objects().get(object)?.role else {
@@ -95,5 +176,6 @@ pub(super) fn finish(state: &MagicState, pending: Pending) -> Vec<MagicEventKind
                 tapped_by: None,
             })
         })
+        .chain(retirements)
         .collect()
 }

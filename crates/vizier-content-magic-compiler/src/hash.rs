@@ -4,8 +4,11 @@ use vizier_core::{CanonicalHasher, Hash256};
 
 use crate::{
     AbilityLinkRole, AbilityZone, CardCastingRestriction, CardDeckRestriction, CompiledAbility,
-    CompiledCard, ComponentKind, Layout, ManaColor, NumberExpr,
+    CompiledCard, ComponentKind, Layout, ManaColor, NumberExpr, PartnerAbility,
 };
+
+#[path = "hash_trigger_captures.rs"]
+mod trigger_captures;
 
 #[path = "hash_program.rs"]
 mod program;
@@ -13,12 +16,21 @@ pub(super) use program::types::hash_mana_cost;
 pub(crate) use program::{hash_effect_player, hash_object_set_selector};
 #[path = "hash_target_spec.rs"]
 pub(crate) mod target_spec;
-#[path = "hash_voting.rs"]
-pub(crate) mod voting;
 
 use program::{hash_ability_spec, hash_number, hash_programs};
 pub(crate) use program::{hash_effect_recipient, hash_effect_spec};
-pub(crate) use program::{hash_static_selector, hash_token_spec};
+pub(crate) use program::{hash_static_selector, hash_token_definition, hash_token_spec};
+
+pub(crate) fn hash_token_identities(hash: &mut CanonicalHasher, token: &crate::TokenSpec) {
+    if !token.ability_identities.is_empty() {
+        hash.bytes(b"token-ability-identities-v1");
+        hash_len(hash, token.ability_identities.len());
+        for (ordinal, identity) in &token.ability_identities {
+            hash_len(hash, *ordinal);
+            hash.bytes(&identity.0);
+        }
+    }
+}
 
 pub(crate) fn ability_ast_hash(ast: &crate::AbilityAst) -> Hash256 {
     let mut hash = CanonicalHasher::new(b"vizier-token-ability-spec-v1");
@@ -91,23 +103,41 @@ impl CompiledCard {
                 CardDeckRestriction::RequiresAnte => 1,
                 CardDeckRestriction::CanBeCommander => 2,
                 CardDeckRestriction::UnlimitedCopies => 3,
+                CardDeckRestriction::Partner(PartnerAbility::Partner) => 4,
+                CardDeckRestriction::Partner(PartnerAbility::CharacterSelect) => 5,
+                CardDeckRestriction::Partner(PartnerAbility::FatherAndSon) => 6,
+                CardDeckRestriction::Partner(PartnerAbility::FriendsForever) => 7,
+                CardDeckRestriction::Partner(PartnerAbility::Survivors) => 8,
+                CardDeckRestriction::Partner(PartnerAbility::With(_)) => 9,
+                CardDeckRestriction::Partner(PartnerAbility::ChooseBackground) => 10,
+                CardDeckRestriction::Partner(PartnerAbility::DoctorsCompanion) => 11,
+                CardDeckRestriction::CommanderPair(_) => 12,
+                CardDeckRestriction::CommanderDeck(_) => 13,
+                CardDeckRestriction::CopyLimit(_) => 14,
             });
+            match restriction {
+                CardDeckRestriction::CommanderPair(pairing) => hash.tag(pairing.code()),
+                CardDeckRestriction::CommanderDeck(allowance) => hash.tag(allowance.code()),
+                CardDeckRestriction::CopyLimit(limit) => hash.tag(*limit),
+                CardDeckRestriction::RequiresAnte
+                | CardDeckRestriction::CanBeCommander
+                | CardDeckRestriction::UnlimitedCopies
+                | CardDeckRestriction::Partner(_) => {}
+            }
+        }
+        if let Some(partner) = &self.card.partner_with {
+            hash.bytes(b"vizier-partner-with-v1");
+            hash.bytes(partner.as_bytes());
         }
         hash_len(&mut hash, self.card.casting_restrictions.len());
         for restriction in &self.card.casting_restrictions {
             hash.tag(match restriction {
-                CardCastingRestriction::OpponentTurnBeforeAttackers => 1,
                 CardCastingRestriction::DeclareBlockersStep => 2,
                 CardCastingRestriction::CombatBeforeBlockers => 3,
                 CardCastingRestriction::BeforeCombatDamage => 4,
-                CardCastingRestriction::DeclareAttackersStep => 5,
-                CardCastingRestriction::BeforeBlockers => 6,
-                CardCastingRestriction::CombatOnYourTurnBeforeBlockers => 7,
-                CardCastingRestriction::OpponentUpkeep => 8,
                 CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
-                CardCastingRestriction::ControlledSnowLand => 10,
-                CardCastingRestriction::DeclareAttackersStepIfAttacked => 11,
                 CardCastingRestriction::NoUntappedPermanentTargets => 12,
+                CardCastingRestriction::NoUntappedCreatureTargets => 13,
             });
         }
         hash_len(&mut hash, self.card.faces.len());
@@ -159,6 +189,18 @@ impl CompiledCard {
                 }
             }
         }
+        if !self.emblems.is_empty() {
+            hash.bytes(b"emblem-programs");
+            hash_len(&mut hash, self.emblems.len());
+            for ((face, ordinal), abilities) in &self.emblems {
+                hash.u32(*face);
+                hash.u32(*ordinal);
+                hash_len(&mut hash, abilities.len());
+                for ability in abilities {
+                    hash.bytes(&ability.evidence_hash().0);
+                }
+            }
+        }
         hash.finish()
     }
 }
@@ -200,6 +242,31 @@ impl CompiledAbility {
             hash.tag(3);
             hash_programs(&mut hash, std::slice::from_ref(condition));
         }
+        if let Some(value) = &self.static_value {
+            hash.tag(19);
+            hash_programs(&mut hash, std::slice::from_ref(&value.program));
+            hash.u32(u32::from(value.register));
+        }
+        if let Some(predicate) = &self.activation_mana_colors_among {
+            hash.tag(21);
+            target_spec::hash_target_spec_predicate(&mut hash, predicate);
+        }
+        if let Some(adjustment) = &self.activation_cost_adjustment {
+            hash.tag(18);
+            hash_programs(&mut hash, std::slice::from_ref(&adjustment.program));
+            match adjustment.count {
+                vizier_content_magic::ActivationCostCount::Condition => hash.tag(1),
+                vizier_content_magic::ActivationCostCount::Register(register) => {
+                    hash.tag(2);
+                    hash.u32(u32::from(register));
+                }
+            }
+            hash.u32(adjustment.per);
+            hash.tag(match adjustment.direction {
+                vizier_content_magic::ActivationCostDirection::Increase => 1,
+                vizier_content_magic::ActivationCostDirection::Reduction => 2,
+            });
+        }
         if let Some(program) = &self.payment_preparation_program {
             hash.tag(4);
             hash_programs(&mut hash, std::slice::from_ref(program));
@@ -208,9 +275,65 @@ impl CompiledAbility {
             hash.tag(5);
             hash_programs(&mut hash, std::slice::from_ref(program));
         }
+        if let Some(program) = &self.event_body {
+            hash.tag(22);
+            hash_programs(&mut hash, std::slice::from_ref(program));
+        }
         if !self.continuous_programs.is_empty() {
             hash.tag(1);
             hash_programs(&mut hash, &self.continuous_programs);
+        }
+        if !self.tokens.is_empty() {
+            hash.tag(9);
+            hash_len(&mut hash, self.tokens.len());
+            for token in &self.tokens {
+                program::hash_token_entry(&mut hash, token);
+                program::hash_token_definition(&mut hash, token);
+            }
+        }
+        if let Some(selector) = &self.static_selector {
+            hash.tag(12);
+            hash_static_selector(&mut hash, selector);
+            hash.bool(selector.color_negated);
+            hash.bool(self.static_condition.is_some());
+            if let Some(condition) = &self.static_condition {
+                program::hash_effect_condition(&mut hash, condition);
+            }
+            hash_len(&mut hash, self.keywords.len());
+            for keyword in &self.keywords {
+                hash.bytes(keyword.oracle_name().as_bytes());
+            }
+        }
+        if self.trigger_optional {
+            hash.tag(11);
+            hash.bool(true);
+        }
+        if self.uses_attached_object {
+            hash.tag(14);
+            hash.bool(true);
+        }
+        if let Some(name) = &self.named_conjure {
+            hash.tag(17);
+            hash.bytes(name.as_bytes());
+        }
+        if self.rampage {
+            hash.tag(13);
+            hash.bool(true);
+        }
+        if let Some(subtype) = &self.entry_subtype {
+            hash.tag(16);
+            hash.bytes(subtype.as_bytes());
+        }
+        if let Some(payment) = &self.payment_capture {
+            hash.tag(15);
+            payment.hash_operand(&mut hash);
+        }
+        if let Some(captures) = &self.trigger_captures {
+            hash.tag(10);
+            hash_len(&mut hash, captures.len());
+            for capture in captures {
+                trigger_captures::hash(&mut hash, *capture);
+            }
         }
         hash_len(&mut hash, self.modes.len());
         for mode in &self.modes {

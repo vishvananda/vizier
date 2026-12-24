@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M21.bad-deal";
+case = "Bad Deal draws two for its caster, makes only the opponent discard two, and takes two life from each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Bad Deal"];
+covers = ["608.2c", "121.1", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "47258c3e-b4a7-466d-9464-3924f75d9293" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$first, $second];
+}

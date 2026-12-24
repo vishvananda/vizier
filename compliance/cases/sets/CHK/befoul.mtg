@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CHK.befoul";
+case = "Befoul destroys a land, and destroys a nonblack creature through its regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Befoul"];
+covers = ["115.1a", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 4, colorless: 4};
+  mana B = {green: 1};
+  card oracle "c573c59a-5a79-4fe1-a6d8-5e0153b5c059" as $first { owner = A; zone = hand; }
+  card oracle "c573c59a-5a79-4fe1-a6d8-5e0153b5c059" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $land;
+  A cast $second targeting $boa hold;
+  A pass priority;
+  B activate $boa ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

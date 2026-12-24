@@ -5,8 +5,17 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.convoke_buyback",
+    "foundation.effects.damage_death_rider_later_death"
+  ],
+  "set_cases": [
+    "set.MOM.shatter-the-source",
+    "set.MOM.shatter-the-source-artifact",
+    "set.MOM.shatter-the-source-not-artifact",
+    "set.MOM.shatter-the-source-planeswalker",
+    "set.MOM.shatter-the-source-two-artifacts"
+  ]
 }

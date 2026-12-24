@@ -6,7 +6,14 @@
     "112"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.STX.pillardrop-warden",
+    "set.STX.pillardrop-warden-creature",
+    "set.STX.pillardrop-warden-reach"
+  ]
 }

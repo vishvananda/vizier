@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.protection.granted_equipment_falls";
+case = "Protection from artifacts gained until end of turn unattaches an Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["702.16a", "702.16d", "704.5n", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73c7d938-5cec-4f96-b649-3f67bef29407" as $defiance { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $bears;
+  A cast $defiance targeting $bears;
+}

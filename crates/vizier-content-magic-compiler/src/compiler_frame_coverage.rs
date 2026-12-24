@@ -53,6 +53,7 @@ fn required(
         printing: _,
         unconsumed_source_keys: _,
         deck_restrictions,
+        partner_with,
         casting_restrictions,
     } = card;
     let mut required = Vec::new();
@@ -71,6 +72,11 @@ fn required(
         deck_restrictions
             .iter()
             .map(|restriction| (None, FrameSyntaxSubject::DeckRestriction(*restriction))),
+    );
+    required.extend(
+        partner_with
+            .iter()
+            .map(|partner| (None, FrameSyntaxSubject::PartnerWith(partner.clone()))),
     );
     required
 }
@@ -91,10 +97,14 @@ fn face_fields(face: &NormalizedFace) -> impl Iterator<Item = FrameSyntaxSubject
         colors: _,
         color_indicator: _,
         produced_mana: _,
+        // The kicker cost's own syntax subject covers these.
+        kicker_additional_costs: _,
         bestow_cost,
         evoke_cost,
         evoke_exile_color,
         flashback_cost,
+        // The flashback cost's own syntax subject covers these.
+        flashback_additional_costs: _,
         harmonize_cost,
         mayhem,
         freerunning_cost,

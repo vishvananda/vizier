@@ -1,4 +1,3 @@
-use crate::{EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
 pub(crate) fn hand_inspection_compilation_contract() {
@@ -28,25 +27,20 @@ fn inspection_then_counted_draw_preserves_targets_order_and_roundtrips() {
         let ability = &card.abilities[0];
         assert_eq!(ability.spec.targets.len(), 1);
         assert_eq!(
-            ability.spec.effects,
-            vec![
-                EffectSpec::Inspect(crate::InspectionSubject::TargetHand { random_card: false }),
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    recipient: EffectRecipient::AbilityController,
-                    count: NumberExpr::Constant(count)
-                }),
-            ]
+            ability.spec.targets[0].predicate,
+            crate::TargetSpecPredicate::Player
         );
         let [subject, controller] = ability.program.parameters.as_slice() else {
             panic!("target player and controller parameters")
         };
         assert!(matches!(ability.program.operations.as_slice(), [
-            Operation::ConstBool { value: false, .. },
-            Operation::ApplyAction { kind: ActionKind::InspectHand, inputs: inspect, .. },
+            Operation::ValidateTarget { target, target_spec: 1 },
+            Operation::ConstBool { out: random, value: false },
+            Operation::ApplyAction { kind: ActionKind::InspectHand, inputs: inspect, continuation_slot: None, item_bound: 1 },
             Operation::ConstInt { out: amount, value },
             Operation::ProposeEvent { kind: ProposalKind::Draw, inputs: draw },
             Operation::Return,
-        ] if inspect[0] == *controller && inspect[1] == *subject
+        ] if target == subject && inspect.as_slice() == [*controller, *subject, *random]
             && *value == count && draw == &vec![*controller, *amount]));
         let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).expect("artifact");

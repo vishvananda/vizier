@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.attachments.equip_quality_lost";
+case = "An equip ability is countered when its target loses the quality in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-equip-quality-lost"];
+covers = ["205.1a", "608.2b", "702.6c"];
+
+state {
+  mana A = { colorless: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "bfe06fb5-83b5-4212-86f8-947dfba15b26" as $lance { owner = A; controller = A; zone = battlefield; }
+  card oracle "4e6c71e8-aeaf-404e-84c2-c79f2a1cbe4b" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "a4280cea-386b-450d-a7e9-29c7aa58ce5a" as $downpour { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $lance ability printed 2 targeting $knight hold;
+  A pass priority;
+  B cast $downpour targeting $knight hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

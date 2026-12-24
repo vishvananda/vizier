@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.40K.sicarian-infiltrator";
+case = "Sicarian Infiltrator is cast with flash on the opponent's turn with squad paid once, and it and its copy each draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sicarian Infiltrator"];
+covers = ["702.8a", "702.157a", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "65db1ec4-70b9-45f9-a2c2-01f6c8e8fd89" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $l1; card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $l2; card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $l3; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { choice 0 = 1; };
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

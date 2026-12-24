@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.terror-tide";
+case = "Terror Tide gives all creatures minus three for the three permanent cards in the graveyard of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Terror Tide"];
+covers = ["613.4c", "608.2h", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "12be58f4-1c12-4bca-8069-1f049cd8a90c" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy_creature { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gy_artifact { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gy_land { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $gy_instant { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their_gy { owner = B; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $their_gy2 { owner = B; zone = graveyard; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big { owner = B; controller = B; zone = battlefield; }
+  card oracle "bcbdeccc-2baa-4158-bf87-8b88e7a19248" as $mid { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

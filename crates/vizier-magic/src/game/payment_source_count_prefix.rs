@@ -1,11 +1,12 @@
-//! Prospective counted activation legality between sources in one payment.
+//! Prospective activation legality between sources in one payment. A count or
+//! a condition program can change as earlier sources pay their costs.
 
 use std::collections::BTreeMap;
 use vizier_content_magic::ActivationConditionValue;
 
 use vizier_core::{ObjectId, PlayerId};
 
-use super::super::super::activation_timing::counted_condition;
+use super::super::super::activation_timing::{ability_condition_holds, counted_condition};
 use super::super::super::{CommandRejection, MagicEngine, ManaAbilityActivation, command};
 use crate::state::{EventTransaction, LastKnownId, MagicState};
 
@@ -19,6 +20,7 @@ pub(in crate::game) fn needs_count(engine: &MagicEngine, source: ManaAbilityActi
                     matches!(
                         condition.value,
                         ActivationConditionValue::ActivatorObjectCount(_)
+                            | ActivationConditionValue::AbilityConditionProgram
                     )
                 })
             })
@@ -53,24 +55,35 @@ impl<'a> Prefix<'a> {
             .activation
             .as_deref()
             .expect("effective mana ability has activation metadata");
-        let counted = activation.conditions.iter().filter_map(|condition| {
-            if let ActivationConditionValue::ActivatorObjectCount(selector) = condition.value {
-                Some((condition, selector))
-            } else {
-                None
-            }
+        let changeable = activation.conditions.iter().filter(|condition| {
+            matches!(
+                condition.value,
+                ActivationConditionValue::ActivatorObjectCount(_)
+                    | ActivationConditionValue::AbilityConditionProgram
+            )
         });
-        let mut counted = counted.peekable();
-        if counted.peek().is_none() {
+        let mut changeable = changeable.peekable();
+        if changeable.peek().is_none() {
             return true;
         }
         let query = engine.query_environment().query(self.transaction.state());
         if !query.source_mana_ability_still_usable(source, definition, player) {
             return false;
         }
-        counted.all(|(condition, selector)| {
-            counted_condition::bounded(query, player, selector, condition.operand.max(1))
+        changeable.all(|condition| {
+            if let ActivationConditionValue::ActivatorObjectCount(selector) = condition.value {
+                counted_condition::bounded(
+                    query,
+                    player,
+                    source.source,
+                    definition.id,
+                    selector,
+                    condition.operand.max(1),
+                )
                 .is_ok_and(|count| condition.comparison.holds(count, condition.operand))
+            } else {
+                ability_condition_holds(query, definition, source.source, player) == Some(true)
+            }
         })
     }
 

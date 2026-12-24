@@ -5,6 +5,9 @@ pub enum ChosenSourceFilterKind {
     Color,
     PermanentType,
     Source,
+    /// The color that a permanent holds. The second operand is that color as
+    /// `QueryKind::ObjectChosenColor` reads it, not a mask.
+    ChosenColor,
 }
 
 impl ChosenSourceFilterKind {
@@ -15,6 +18,7 @@ impl ChosenSourceFilterKind {
             Self::Color => 1,
             Self::PermanentType => 2,
             Self::Source => 3,
+            Self::ChosenColor => 4,
         }
     }
 
@@ -25,6 +29,7 @@ impl ChosenSourceFilterKind {
             1 => Some(Self::Color),
             2 => Some(Self::PermanentType),
             3 => Some(Self::Source),
+            4 => Some(Self::ChosenColor),
             _ => None,
         }
     }

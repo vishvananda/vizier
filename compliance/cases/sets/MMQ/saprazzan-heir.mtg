@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MMQ.saprazzan-heir";
+case = "Saprazzan Heir blocked by two creatures triggers once and its controller draws exactly 3 cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Saprazzan Heir"];
+covers = ["509.3c", "603.5", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8685ebfd-d04d-47f5-a919-e118db1e2276" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

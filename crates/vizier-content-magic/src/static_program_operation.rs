@@ -3,6 +3,42 @@ use super::{
     ManaColor, PermanentType, Supertype,
 };
 
+/// What a devour ability sacrifices: "devour N" names creatures, and
+/// "devour artifact N", "devour land N" and "devour Food N" name another
+/// quality (rule 702.82a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DevourQuality {
+    Creature,
+    Artifact,
+    Land,
+    Food,
+}
+
+impl DevourQuality {
+    /// The number that a replacement program holds for the quality.
+    #[must_use]
+    pub const fn code(self) -> i64 {
+        match self {
+            Self::Creature => 0,
+            Self::Artifact => 1,
+            Self::Land => 2,
+            Self::Food => 3,
+        }
+    }
+
+    /// The quality of a number. Creatures have their own action, so no
+    /// program holds their number.
+    #[must_use]
+    pub const fn named_by(code: i64) -> Option<Self> {
+        match code {
+            1 => Some(Self::Artifact),
+            2 => Some(Self::Land),
+            3 => Some(Self::Food),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticOperation {
     Riot,
@@ -19,6 +55,13 @@ pub enum StaticOperation {
     },
     Devour {
         multiplier: u32,
+        quality: DevourQuality,
+    },
+    DevourPerDevoured,
+    /// Counters that go on the permanent as it is turned face up.
+    TurnedFaceUpCounters {
+        counter: crate::CounterKind,
+        count: u32,
     },
     EntersPrepared,
     InitializeDayAsEnters,
@@ -30,16 +73,25 @@ pub enum StaticOperation {
         minimum: u16,
     },
     EntersTappedUnlessControlledPermanentThreshold(crate::EntryPermanentThreshold),
+    /// "You may have this enter as a copy of" one object of the pool. The
+    /// ability's token definition holds the listed exceptions (707.9).
     EntersAsCopy {
-        permanent_type: PermanentType,
-        add_card_type: Option<PermanentType>,
+        pool: crate::EntryCopyPool,
+        /// False when the copy keeps the entering object's colors.
         copy_colors: bool,
         retain_companion_ability: bool,
+        /// What the entry does besides the copy.
+        changes: crate::EntryCopyChanges,
     },
     EntersChooseValues {
         choices: Vec<crate::EntryValueKind>,
     },
+    /// Questions asked before the permanent enters and the changes of its
+    /// entry that read the answers.
+    EntersByProgram(crate::EntryProgram),
     EntersChooseCharacteristics,
+    /// As it enters, its controller chooses which counters it has.
+    EntersChooseCounters(crate::entry_counter_choice::EntryCounterChoice),
     EntersChooseStoredInteger {
         slot: u16,
         minimum: i64,
@@ -47,7 +99,8 @@ pub enum StaticOperation {
     },
     EntersPayLifeAndStore {
         slot: u16,
-        maximum: crate::CharacteristicCount,
+        /// `None` is the controller's life total alone.
+        maximum: Option<crate::CharacteristicCount>,
     },
     EntersWithCountersIfControllerCreaturePowerAtLeast {
         counter: CounterKind,
@@ -67,15 +120,16 @@ pub enum StaticOperation {
         counter: CounterKind,
         count: u32,
     },
-    EntersWithGraveyardCardTypeCounters {
-        counter: CounterKind,
-        card_type: PermanentType,
-    },
     EntersWithCounters {
         counter: CounterKind,
         count: u32,
     },
-    EntersWithCountedCounters(crate::entry_counter_quantity::EntryCounterQuantity),
+    /// The replacement program counts the counters and leaves the number in
+    /// `register`.
+    EntersWithCountersByCount {
+        counter: CounterKind,
+        register: u16,
+    },
     EntersWithManaSpentCounters {
         counter: CounterKind,
         count: u32,
@@ -130,7 +184,15 @@ pub enum StaticOperation {
     ProtectionFromMulticolored {
         source_attachment_exempt: bool,
     },
+    /// Protection from each source that satisfies `quality` (rule 702.16a).
+    /// `subtypes` holds the words the quality's inputs name, by position.
+    ProtectionFromObjects {
+        quality: vizier_rules::ObjectPredicate,
+        subtypes: Vec<String>,
+    },
     LandManaProduction(crate::ManaKind),
+    /// The permanent produces this many times as much mana.
+    ManaMultiplier(u8),
     BlockableOnlyByWalls,
     CanBlockAnyNumber,
     MustBeBlockedIfAble,
@@ -144,12 +206,29 @@ pub enum StaticOperation {
     },
     CantAttack,
     AttacksEachCombatIfAble,
+    /// The selected object is goaded by the source's controller (rule
+    /// 701.15).
+    Goaded,
+    /// The selected object blocks each combat if able (rule 509.1c).
+    BlocksEachCombatIfAble,
     CantAttackSourceController,
     AssignCombatDamageUsingToughness,
     AttacksAttachedControllerEachCombatIfAble,
     CantBlock,
     CantBeBlockedByMoreThanOne,
+    CantBeBlockedExceptByThreeOrMore,
+    MayAssignCombatDamageAsUnblocked,
+    /// Creatures with greater power than the selected object can't block it
+    /// (rule 509.1b).
+    CantBeBlockedByGreaterPower,
     CantActivateAbilities,
+    /// The selected object is under a described prohibition whose act binds
+    /// no player set (rule 101.2).
+    Prohibited(vizier_rules::ProhibitedAct),
+    /// Each selected creature can block this many more (rule 509.1b).
+    AdditionalBlockCapacity {
+        additional: u16,
+    },
     AllowControllerIgnoreAttachedRestrictions {
         sacrifice: bool,
     },
@@ -173,6 +252,78 @@ pub enum StaticOperation {
     },
     CantBeBlockedByWallsForTarget {
         target_capture: u16,
+    },
+    /// A restriction of a static ability, put on the captured object for a
+    /// duration. `decode_timed_object_rule` reads the restriction.
+    TimedObjectRule {
+        target_capture: u16,
+    },
+    /// "Creatures that match block this creature if able", for a duration
+    /// (rule 509.1c). `decode_timed_block_requirement` reads the rule.
+    TimedBlockRequirement {
+        target_capture: u16,
+    },
+    /// A static ability: no creature that satisfies `blockers` can block the
+    /// selected object (rule 509.1b). `operands` holds what the inputs of
+    /// the predicate name, by position.
+    CantBeBlockedByDescribed {
+        blockers: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
+    /// A static ability: the selected creature can't block an attacker that
+    /// satisfies `attackers` (rule 509.1b). `operands` as above.
+    CantBlockDescribed {
+        attackers: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
+    /// A static ability: creatures that satisfy `blockers` must block the
+    /// selected object if able, each of them when `each`, and else one of
+    /// them (rule 509.1c). `operands` as above.
+    RequiredBlockers {
+        each: bool,
+        blockers: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
+    /// Spells and abilities with such a source can't target the object.
+    CantBeTargetedBy {
+        by: vizier_rules::TargetedBy,
+        predicate: Option<vizier_rules::ObjectPredicate>,
+        operands: Vec<crate::RuleOperand>,
+    },
+    /// A static ability: a combat rule about what a player controls or is.
+    /// `operands` are subtype words.
+    ByPlayer {
+        rule: vizier_rules::PlayerCombatRule,
+        predicate: Option<vizier_rules::ObjectPredicate>,
+        operands: Vec<crate::RuleOperand>,
+    },
+    /// The captured creature can't be blocked by a creature that satisfies
+    /// `blockers` (rule 509.1b). `words` holds the subtypes that its inputs
+    /// name, by position.
+    CantBeBlockedByObjects {
+        target_capture: u16,
+        blockers: vizier_rules::ObjectPredicate,
+        words: Vec<String>,
+    },
+    /// A rule about players whom the effect fixes as it is created (rule
+    /// 611.2c). `decode_player_rule_contribution` reads the rule itself.
+    PlayerRule {
+        creation_capture: u16,
+    },
+    /// A rule on each permanent that satisfies `members` while it lasts (rule
+    /// 611.2c): no creature that matches can block (rule 509.1b), or a live
+    /// rule of `act`. `value_captures` holds the players, objects and numbers
+    /// that the operands name; the first is the controller of the effect, and
+    /// its tag is `creation_capture`.
+    RuleMatching {
+        creation_capture: u16,
+        value_captures: Vec<u16>,
+        act: vizier_rules::ProhibitedAct,
+        members: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::MatchingOperand>,
+        /// The blockers of [`vizier_rules::LiveRule::CantBeBlockedByDescribed`],
+        /// whose members are the attackers. `None` for every other rule.
+        blockers: Option<crate::MatchingBlockers>,
     },
     CanAttackAsThoughHaste,
     CanAttackAsThoughHasteUnlessEnteredThisTurn,
@@ -205,8 +356,58 @@ pub enum StaticOperation {
         power: Option<CharacteristicExpression>,
         toughness: Option<CharacteristicExpression>,
     },
+    /// The source's value program, named by the static contribution,
+    /// defines the object's power, toughness or both (rule 604.3). Each
+    /// defined axis is its factor times the value plus its constant.
+    /// Colors and subtypes that a characteristic-defining ability states
+    /// about its own object in every zone (rules 604.3 and 613.3).
+    DefineCharacteristics {
+        /// The color mask that the colors become, or zero.
+        colors: u8,
+        /// A choice made as the object entered, which the values repeat.
+        choice: Option<crate::DefinedChoice>,
+        subtypes: [Option<&'static str>; 4],
+    },
+    DefinePowerToughnessByValue {
+        power: Option<(i64, i64)>,
+        toughness: Option<(i64, i64)>,
+    },
     ModifyAttachedPowerToughnessHalfControllerBasicLands(BasicLandType),
     ModifyAttachedPowerToughnessSnowLands,
+    /// The source's count program, named by the static contribution,
+    /// multiplies both factors (rule 613.4c). Each fixed part is added to
+    /// its axis.
+    /// Base power and toughness that the value of the contribution's
+    /// program sets (rule 613.4b).
+    /// The base power is the contribution's value times `factor` plus `fixed`.
+    SetBasePowerByValue {
+        factor: i64,
+        fixed: i64,
+    },
+    SetBaseToughnessByValue {
+        factor: i64,
+        fixed: i64,
+    },
+    SetBasePowerToughnessByValue {
+        power: i64,
+        toughness: i64,
+        fixed_power: i64,
+        fixed_toughness: i64,
+    },
+    /// The base power and toughness of each affected object are its mana
+    /// value (rule 613.4b).
+    SetBasePowerToughnessToManaValue,
+    /// Base power and toughness equal to the object's own counters of one
+    /// kind (rule 613.4b).
+    SetBasePowerToughnessToCounterCount {
+        counter: CounterKind,
+    },
+    ModifyPowerToughnessByValue {
+        power: i64,
+        toughness: i64,
+        fixed_power: i64,
+        fixed_toughness: i64,
+    },
     ModifyPowerToughnessByCount {
         subject_count: bool,
         count: crate::CharacteristicCount,
@@ -248,6 +449,12 @@ pub enum StaticOperation {
     },
     SetConstantBasePowerToughness {
         power: i64,
+        toughness: i64,
+    },
+    SetConstantBasePower {
+        power: i64,
+    },
+    SetConstantBaseToughness {
         toughness: i64,
     },
     SetCapturedBasePowerToughness {
@@ -295,6 +502,9 @@ pub enum StaticOperation {
         target_capture: u16,
         keyword_capture: u16,
     },
+    SwitchPowerToughness {
+        target_capture: u16,
+    },
     CantBeBlocked {
         target_capture: u16,
     },
@@ -321,6 +531,12 @@ pub enum StaticOperation {
     SetColorSet(u8),
     AddColorSet(u8),
     AddSourceChosenColor,
+    /// The type chosen for the source, as a creature type or, with `land`, a
+    /// basic land type (rules 205.3 and 613.1d).
+    ChangeToSourceChosenSubtype {
+        land: bool,
+        type_change: crate::CardTypeChangeMode,
+    },
     SetToSourceChosenColor,
     GrantActivatedAbilitiesFromLandCardsInGraveyards,
     SetSourceChosenColor {
@@ -372,11 +588,53 @@ pub enum StaticOperation {
     ControllerChangeToOtherPlayerRestriction,
     GrantAbility {
         ordinal: u32,
-        /// Evaluate the absence condition when a targeted grant resolves.
+        /// On a targeted grant, guard Rampage when `independent` is false,
+        /// or the specific comparable counter-payment trigger when true.
         only_if_no_rampage: bool,
         independent: bool,
     },
     GrantActivatedAbilitiesFromAllGraveyards,
     GrantActivatedAbilitiesFromLinkedExile,
     GrantActivatedAbilitiesFromCraftedExile,
+    /// The affected object has the activated abilities of each object that
+    /// the contribution's set program selects.
+    GrantActivatedAbilitiesFromSet {
+        except_mana: bool,
+        /// Each of the abilities can be activated once each turn.
+        once_each_turn: bool,
+    },
+    /// A bit for each keyword family, as `keyword_family` numbers them.
+    GrantKeywordsFromSet {
+        families: i64,
+    },
+    /// The selected object's creature types are those of the cards that the
+    /// contribution's set program selects, or it has them too (rule 205.1a).
+    SetCreatureTypesFromSet {
+        add: bool,
+    },
+    /// The selected object attacks neither the source's controller nor a
+    /// planeswalker that player controls (rule 508.1c).
+    CantAttackSourceControllerOrPlaneswalkers,
+    /// The selected object attacks the source's controller, or a planeswalker
+    /// that player controls, only if its controller pays `generic_cost` for it
+    /// (rules 508.1h-j). The two flags say which of those attacks are charged.
+    CantAttackSourceControllerUnlessPaid {
+        generic_cost: u32,
+        player: bool,
+        planeswalkers: bool,
+    },
+}
+
+impl StaticOperation {
+    /// The values the permanent chooses as it enters, in printed order.
+    #[must_use]
+    pub fn entry_value_choices(&self) -> Vec<crate::EntryValueKind> {
+        if let Self::EntersChooseValues { choices } = self {
+            choices.clone()
+        } else if let Self::EntersByProgram(program) = self {
+            program.value_choices()
+        } else {
+            Vec::new()
+        }
+    }
 }

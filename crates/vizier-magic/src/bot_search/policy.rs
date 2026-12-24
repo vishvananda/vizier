@@ -165,6 +165,7 @@ impl SearchPosition for PrototypePolicyPosition {
                     SimulationActionKind::PaySource { .. }
                         | SimulationActionKind::SpendFloating(_)
                         | SimulationActionKind::SacrificeForPayment(_)
+                        | SimulationActionKind::RemoveCounterForPayment(_)
                 )
             })
         {

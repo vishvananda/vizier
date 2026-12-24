@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M11.demon-of-death-s-gate-two";
+case = "Two black creatures are not enough";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Demon of Death's Gate"];
+covers = ["118.9", "601.2b", "601.2h", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be465805-1a37-4212-acf1-5dfec890b338" as $card { owner = A; zone = hand; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $c1; sacrifice = $c2; };
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.KHM.bound-in-gold-lure";
+case = "Bound in Gold lets the enchanted creature skip a Lure block and still use its mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Bound in Gold"];
+covers = ["303.4a", "509.1c", "605.1a", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ca597a0d-b510-4b25-9a83-4d4e613546f5" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $elf;
+  A cast $lure targeting $att;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B cast $gg targeting $elf;
+}

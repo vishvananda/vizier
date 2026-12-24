@@ -156,7 +156,7 @@ pub(super) fn spell_and_ability(
         return None;
     };
     engine.player(spell.controller)?;
-    let ability = engine.spell_ability(stack_object)?.clone();
+    let ability = engine.resolving_spell_ability(stack_object)?.into_owned();
     (has_staging(&ability)
         || vizier_content_magic::aura_reattachment::host_policy(engine.pack.catalog(), &ability)
             .is_some())

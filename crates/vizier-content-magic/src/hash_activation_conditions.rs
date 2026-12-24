@@ -10,6 +10,7 @@ pub(super) fn hash_activation_conditions(
                 hash.tag(12);
                 hash.u32(subtype.index());
             }
+            crate::ActivationConditionValue::AbilityConditionProgram => hash.tag(25),
             crate::ActivationConditionValue::SourceClassLevel => hash.tag(9),
             crate::ActivationConditionValue::ActivatorHandSize => hash.tag(1),
             crate::ActivationConditionValue::ActivatorControlsCreaturePowerAtLeast(threshold) => {
@@ -37,6 +38,16 @@ pub(super) fn hash_activation_conditions(
                 }
             }
             crate::ActivationConditionValue::ActivatorHasCitysBlessing => hash.tag(17),
+            crate::ActivationConditionValue::SourcePower => hash.tag(18),
+            crate::ActivationConditionValue::SourceIsAttacking => hash.tag(19),
+            crate::ActivationConditionValue::CreaturesDiedThisTurn => hash.tag(20),
+            crate::ActivationConditionValue::ActivatorAttackedThisTurn => hash.tag(21),
+            crate::ActivationConditionValue::ActivatorGraveyardCardTypes => hash.tag(22),
+            crate::ActivationConditionValue::MaximumOpponentPoison => hash.tag(23),
+            crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier) => {
+                hash.tag(24);
+                hash.tag(qualifier.map_or(0, crate::SpellCastQualifier::tag));
+            }
         }
         hash.tag(condition.comparison.tag());
         hash.i64(condition.operand);

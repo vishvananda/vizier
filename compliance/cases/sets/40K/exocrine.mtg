@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.40K.exocrine";
+case = "Exocrine cast with X five draws a card, gets five counters and deals five damage to each player and each other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Exocrine"];
+covers = ["702.156a", "107.3m", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "cdf34da6-d952-43ca-855d-fcd9d49efae6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+  card oracle "b575fb16-c3c3-4cad-857f-122257a4b32f" as $big { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $small { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { variable x = 5; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

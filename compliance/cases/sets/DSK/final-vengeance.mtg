@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.final-vengeance";
+case = "Final Vengeance exiles a creature after sacrificing a creature and after sacrificing an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Final Vengeance"];
+covers = ["601.2h", "701.21a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "cdba7f43-df9e-4bfb-9480-721c787ad051" as $card { owner = A; zone = hand; }
+  card oracle "cdba7f43-df9e-4bfb-9480-721c787ad051" as $card2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $aura { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $fodder; target_group 1 = [$t1]; };
+  A cast $card2 choosing { sacrifice = $aura; target_group 1 = [$t2]; };
+}

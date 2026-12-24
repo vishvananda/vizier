@@ -43,10 +43,10 @@ pub(super) fn committed_outcome(engine: &MagicEngine, outcome: MagicOutcome) -> 
             || super::entry_integer::pending(engine)
             || super::clash::pending(engine)
             || super::called_coins::pending(engine)
-            || super::learn::pending(engine)
+            || super::outside_card::pending(engine)
             || super::recruit::pending(engine)
             || super::basic_land_search::pending(engine)
-            || super::waterbend::current(engine).is_some()
+            || super::mana_payment::current(engine).is_some()
             || engine.in_flight.as_ref().is_some_and(|cursor| {
                 super::modal_counter_payment::position(engine, cursor).is_some()
             })

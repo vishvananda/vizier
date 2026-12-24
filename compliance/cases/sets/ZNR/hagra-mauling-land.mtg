@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZNR.hagra-mauling-land";
+case = "The Broodpit enters tapped and in the next turn its black mana casts a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Hagra Mauling // Hagra Broodpit"];
+covers = ["712.8a", "614.1c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "37783ce6-af58-4ef6-8ab4-587079970307" as $card { owner = A; zone = hand; }
+  card oracle "10c0f814-e302-49ff-aded-1b8d8424fd60" as $knight { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A play $card face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $knight choosing { mode_group 1 = [mode 1]; };
+}

@@ -19,11 +19,9 @@ pub(super) fn mutation<'a>(
         .map(|state| state.mana.clone())
         .ok_or(EngineFault::SpellController)?;
     let mut after = before.clone();
-    let restrictions = restrictions
-        .iter()
-        .map(|restriction| crate::state::ManaRestrictionId::from_definition(*restriction))
-        .collect::<Option<Vec<_>>>()
-        .ok_or(EngineFault::AbilityDefinition)?;
+    let (restrictions, riders) =
+        super::mana_unit_restrictions::for_units(engine, &source, restrictions)
+            .ok_or(EngineFault::AbilityDefinition)?;
     let snow = engine.source_is_snow(&source)?;
     after.push(crate::state::ManaUnit {
         kind,
@@ -31,7 +29,7 @@ pub(super) fn mutation<'a>(
         source,
         produced_by: engine.next_event(),
         restrictions,
-        riders: Vec::new(),
+        riders,
         snow,
         cast_only: None,
         expires,

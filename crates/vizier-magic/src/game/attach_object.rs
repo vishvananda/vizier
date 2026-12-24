@@ -1,5 +1,7 @@
 //! Resolution of a mandatory Aura reassignment.
 
+use std::collections::BTreeSet;
+
 use vizier_core::ObjectId;
 
 use super::attached_object_move::{attachment, rehome_attachment};
@@ -7,8 +9,8 @@ use super::command::{BoundaryPlan, faulted};
 use super::resolve::{start_resolving, stop_resolving};
 use super::{MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    MagicEventKind, ObjectReference, ObjectRole, RelationEndpoint, RulesSource, TargetRef,
-    ZoneChangeRequest,
+    Duration, MagicEventKind, ObjectReference, ObjectRole, RelationEndpoint, RelationKind,
+    RelationState, RulesSource, TargetRef, ZoneChangeRequest,
 };
 
 pub(super) fn resolve(
@@ -89,9 +91,7 @@ pub(super) fn source_events(
     let ObjectReference::Live(attachment_source) = source else {
         return Ok(Vec::new());
     };
-    if !engine.state.objects().get(*attachment_source).is_some_and(
-        |object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
-    ) {
+    if !is_phased_in_permanent(engine, *attachment_source) {
         return Ok(Vec::new());
     }
     if let TargetRef::Player(player) = target {
@@ -100,30 +100,116 @@ pub(super) fn source_events(
     let TargetRef::Object(target) = target else {
         return Ok(Vec::new());
     };
-    let is_aura = engine
-        .card_definition(*attachment_source)
-        .is_some_and(|id| engine.pack.is_aura(id));
-    let legal = if is_aura {
-        legal_attachment(engine, *attachment_source, *target)
-    } else {
-        legal_equipment_attachment(engine, *attachment_source, *target)
-    };
-    if !legal {
+    if !legal_source_attachment(engine, *attachment_source, *target) {
         return Ok(Vec::new());
     }
     object_events(engine, *attachment_source, *target)
 }
 
-fn player_events(
+/// Each member of the set that can legally be attached to the host moves there
+/// (rules 701.3a, 701.3b). A member that is already there does not move. All
+/// new attachments are one change, and each has a new timestamp (rule 613.7e).
+///
+/// Work: one pass of the relations for the whole set.
+pub(super) fn set_events(
+    engine: &MagicEngine,
+    attachments: &[ObjectReference],
+    target: &TargetRef,
+) -> Result<Vec<MagicEventKind>, super::EngineFault> {
+    let (endpoint, host) = match target {
+        TargetRef::Object(object) => (RelationEndpoint::Object(*object), Ok(*object)),
+        TargetRef::Player(player) => (RelationEndpoint::Player(*player), Err(*player)),
+        TargetRef::Team(_) => return Ok(Vec::new()),
+    };
+    let mut moving = BTreeSet::new();
+    for attachment in attachments {
+        let ObjectReference::Live(member) = attachment else {
+            continue;
+        };
+        if !is_phased_in_permanent(engine, *member) {
+            continue;
+        }
+        let legal = match host {
+            Ok(object) => legal_source_attachment(engine, *member, object),
+            Err(player) => legal_player_attachment(engine, *member, player)?,
+        };
+        if legal {
+            moving.insert(*member);
+        }
+    }
+    let mut removals = Vec::new();
+    for (id, relation) in engine.state.relations().iter() {
+        if relation.kind != RelationKind::Attachment {
+            continue;
+        }
+        let RelationEndpoint::Object(member) = relation.from else {
+            continue;
+        };
+        if relation.to == endpoint {
+            moving.remove(&member);
+        } else if moving.contains(&member) {
+            removals.push((id, relation.clone()));
+        }
+    }
+    let mut allocation = engine.state.relations().allocation().clone();
+    let mut events = Vec::with_capacity(removals.len() + moving.len());
+    for (id, before) in removals {
+        allocation
+            .remove(id)
+            .map_err(|_| super::EngineFault::Arena)?;
+        events.push(MagicEventKind::RelationRemoved {
+            relation: id,
+            before,
+        });
+    }
+    let ids = allocation
+        .next_ids_with_limit(moving.len(), super::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| super::EngineFault::Arena)?;
+    events.extend(ids.into_iter().zip(moving).map(|(id, member)| {
+        MagicEventKind::RelationCreated(RelationState {
+            id,
+            game: engine.state.active_game_id(),
+            kind: RelationKind::Attachment,
+            from: RelationEndpoint::Object(member),
+            to: endpoint,
+            source: RulesSource::Object(ObjectReference::Live(member)),
+            created_at: engine.state.next_timestamp,
+            duration: Duration::WhileSource(ObjectReference::Live(member)),
+        })
+    }));
+    Ok(events)
+}
+
+fn is_phased_in_permanent(engine: &MagicEngine, object: ObjectId) -> bool {
+    engine.state.objects().get(object).is_some_and(
+        |object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
+    )
+}
+
+/// An Aura follows its enchant ability. Other permanents follow the Equipment
+/// rules (rules 701.3b, 702.5a and 301.5).
+fn legal_source_attachment(engine: &MagicEngine, member: ObjectId, host: ObjectId) -> bool {
+    let is_aura = engine
+        .card_definition(member)
+        .is_some_and(|id| engine.pack.is_aura(id));
+    if is_aura {
+        legal_attachment(engine, member, host)
+    } else {
+        legal_equipment_attachment(engine, member, host)
+    }
+}
+
+/// Only an Aura can be attached to a player (rule 303.4).
+fn legal_player_attachment(
     engine: &MagicEngine,
     aura: ObjectId,
     player: vizier_core::PlayerId,
-) -> Result<Vec<MagicEventKind>, super::EngineFault> {
+) -> Result<bool, super::EngineFault> {
     let Some(ability) = engine.rules_query().aura_spell_ability(aura) else {
-        return Ok(Vec::new());
+        return Ok(false);
     };
     let Some(spec) = ability.targets.first() else {
-        return Ok(Vec::new());
+        return Ok(false);
     };
     let current = engine
         .current_characteristics(aura)
@@ -135,15 +221,22 @@ fn player_events(
         .subtypes
         .id_for("Aura")
         .is_some_and(|id| current.type_line.subtypes.contains(&id));
-    if !is_aura
-        || !super::state_based::valid_aura_target(
+    Ok(is_aura
+        && super::state_based::valid_aura_target(
             &engine.state,
             engine.query_environment(),
             aura,
             &spec.predicate,
             RelationEndpoint::Player(player),
-        )?
-    {
+        )?)
+}
+
+fn player_events(
+    engine: &MagicEngine,
+    aura: ObjectId,
+    player: vizier_core::PlayerId,
+) -> Result<Vec<MagicEventKind>, super::EngineFault> {
+    if !legal_player_attachment(engine, aura, player)? {
         return Ok(Vec::new());
     }
     let old = attachment(engine, aura);
@@ -270,12 +363,16 @@ fn legal_attachment(engine: &MagicEngine, aura: ObjectId, target: ObjectId) -> b
         .registries
         .card_types
         .id_for("Creature");
-    engine.pack.has_subtype(definition, "Equipment")
-        && creature.is_some_and(|creature| {
+    let land = engine.pack.catalog().registries.card_types.id_for("Land");
+    let host = |card_type: Option<vizier_content_magic::CardTypeId>| {
+        card_type.is_some_and(|card_type| {
             engine
                 .current_characteristics(target)
-                .is_ok_and(|current| current.type_line.card_types.contains(&creature))
+                .is_ok_and(|current| current.type_line.card_types.contains(&card_type))
         })
+    };
+    engine.pack.has_subtype(definition, "Equipment") && host(creature)
+        || engine.pack.has_subtype(definition, "Fortification") && host(land)
 }
 
 fn finish_without_attach(
@@ -301,6 +398,8 @@ fn commit(
         meta,
         RulesSource::Object(source),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![start_resolving(engine, stack_object)],
             before_zone_change_batches: Vec::new(),

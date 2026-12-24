@@ -1,0 +1,535 @@
+//! Observe each action that a player performed once, at its commit (CR 603.2).
+//!
+//! Scry and proliferate leave no other record of who did them, so their
+//! instructions commit `KeywordActionPerformed`. The other actions read the
+//! record that their one commit point already writes. No record that a
+//! trigger keeps carries a card identity.
+//!
+//! Work for each committed event: one classification of the event, then one
+//! pass over the battlefield's abilities only when the event is an action
+//! that an ability of the pack watches.
+
+use smallvec::SmallVec;
+use vizier_content_magic::{
+    AbilityDefinition, AbilityZone, PlayerAction, SourceTapCondition, TargetObjectDomain,
+    TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter,
+    TriggerControllerScope, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
+};
+use vizier_core::{ObjectId, PlayerId};
+
+use super::EngineFault;
+use super::query::RulesQuery;
+use super::query_environment::RulesEnvironment;
+use super::triggers::ObservedTrigger;
+use crate::CardPack;
+use crate::state::{
+    CardSubstrate, CommittedEvent, DesignationState, EXERTED_DESIGNATION, GameInt,
+    MONARCH_DESIGNATION, MagicEventKind, MagicState, ObjectReference, ObjectRole, ObjectState,
+    PerformedKeywordAction, PlayerParticipation, RegionId, Representation, RulesSource,
+    StackChoices, TypedValue, ZoneKind,
+};
+
+/// One action of one player that the committed event completes.
+#[derive(Clone, Copy)]
+struct Performed {
+    player: PlayerId,
+    action: PlayerAction,
+    /// The event object, for an action that has one.
+    object: Option<ObjectId>,
+    /// The spell or ability whose targets still have to show a crime.
+    crime_of: Option<ObjectId>,
+    /// The mana that this cast adds to what the player expended.
+    spent: i64,
+    /// The result of the roll, the cards looked at or the counters gotten.
+    amount: Option<i64>,
+}
+
+impl Performed {
+    const fn new(player: PlayerId, action: PlayerAction) -> Self {
+        Self {
+            player,
+            action,
+            object: None,
+            crime_of: None,
+            spent: 0,
+            amount: None,
+        }
+    }
+}
+
+/// Appends the observed triggers. `writes` receives the once-each-turn marks,
+/// after the marks that earlier observers of this event wrote.
+pub(super) fn collect(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    pack: &CardPack,
+    event: &CommittedEvent,
+    output: &mut Vec<ObservedTrigger>,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    // A position setup is not an action of a player.
+    if !pack.watches_any_player_action()
+        || event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE)
+        || (!crate::state::verifying_memos()
+            && super::graveyard_watchers::none_waits(state, pack)
+            && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), queries.rules))
+    {
+        return Ok(());
+    }
+    let mut performed = performed(state, pack, &event.kind);
+    performed.retain(|action| pack.watches_player_action(action.action));
+    if performed.is_empty() {
+        return Ok(());
+    }
+    let query = queries
+        .for_flow(state, state.active_flow_address())
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    // Test each crime at most once, and only when an ability waits for one.
+    let mut crimes: SmallVec<[Option<bool>; 2]> = smallvec::smallvec![None; performed.len()];
+    let battlefield = query.location(ZoneKind::Battlefield, None);
+    for source in query.battlefield_ability_sources(battlefield) {
+        let Some(object) = query.object(*source) else {
+            continue;
+        };
+        let ObjectRole::Permanent(permanent) = &object.role else {
+            continue;
+        };
+        if permanent.phased_out {
+            continue;
+        }
+        let current = query
+            .current_characteristics_shared(*source)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
+        for (action, crime) in performed.iter().zip(&mut crimes) {
+            for ability in super::combat_trigger_definitions::current_instances(
+                query,
+                *source,
+                TriggerEventKind::PlayerAction(action.action),
+                &current.abilities,
+            )? {
+                if !ability
+                    .active_zones
+                    .zones
+                    .contains(&AbilityZone::Battlefield)
+                {
+                    continue;
+                }
+                let observer = (ability, *source, controller);
+                observe(query, observer, (*action, crime), event, (output, writes))?;
+            }
+        }
+    }
+    for (action, crime) in performed.iter().zip(&mut crimes) {
+        let kind = TriggerEventKind::PlayerAction(action.action);
+        for watcher in super::graveyard_watchers::watching(query, kind)? {
+            let observer = (watcher.ability, watcher.object, watcher.controller);
+            observe(query, observer, (*action, crime), event, (output, writes))?;
+        }
+    }
+    Ok(())
+}
+
+/// Observe one act for one ability of one source. `crime` keeps the answer of
+/// the one test of a crime for this act.
+fn observe(
+    query: RulesQuery<'_>,
+    (ability, source, controller): (&AbilityDefinition, ObjectId, PlayerId),
+    (action, crime): (Performed, &mut Option<bool>),
+    event: &CommittedEvent,
+    (output, writes): (&mut Vec<ObservedTrigger>, &mut Vec<MagicEventKind>),
+) -> Result<(), EngineFault> {
+    if !matches(query, ability, source, controller, action)? {
+        return Ok(());
+    }
+    if let Some(stack) = action.crime_of {
+        let committed = match *crime {
+            Some(known) => known,
+            None => *crime.insert(commits_crime(query, stack)?),
+        };
+        if !committed {
+            return Ok(());
+        }
+    }
+    let mut captured = Vec::new();
+    super::trigger_event_values::add_event_player(
+        query.pack.catalog(),
+        ability,
+        TriggerEventKind::PlayerAction(action.action),
+        Some(action.player),
+        &mut captured,
+    )?;
+    if let Some(amount) = action.amount
+        && super::damage_triggers::captures_event_amount(query.pack.catalog(), ability)
+    {
+        captured.push(TypedValue::Integer(GameInt::new(amount)));
+    }
+    let watcher = ObjectReference::Live(source);
+    if !super::trigger_once_each_turn::event_holds(query, &watcher, controller, ability)? {
+        return Ok(());
+    }
+    for _ in 0..super::trigger_once_each_turn::admit(query, source, ability, writes)? {
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: ability.clone(),
+            source: ObjectReference::Live(source),
+            controller,
+            caused_by: event.sequence,
+            captured: captured.clone(),
+        });
+    }
+    Ok(())
+}
+
+fn performed(
+    state: &MagicState,
+    pack: &CardPack,
+    kind: &MagicEventKind,
+) -> SmallVec<[Performed; 2]> {
+    let mut performed = SmallVec::new();
+    match kind {
+        MagicEventKind::KeywordActionPerformed {
+            player,
+            action,
+            amount,
+            ..
+        } => {
+            let count = i64::try_from(*amount).ok();
+            let (action, amount) = match action {
+                PerformedKeywordAction::Scry => (PlayerAction::Scry, count),
+                PerformedKeywordAction::Proliferate => (PlayerAction::Proliferate, None),
+                PerformedKeywordAction::RingTempts => (PlayerAction::RingTempts, None),
+                PerformedKeywordAction::RollDie => (PlayerAction::RollDie, count),
+            };
+            performed.push(Performed {
+                amount,
+                ..Performed::new(*player, action)
+            });
+        }
+        // Surveil 0 is no surveil event (CR 701.25c).
+        MagicEventKind::Surveilled {
+            player,
+            requested,
+            looked,
+            ..
+        } if *requested > 0 => {
+            performed.push(Performed {
+                amount: i64::try_from(*looked).ok(),
+                ..Performed::new(*player, PlayerAction::Surveil)
+            });
+        }
+        MagicEventKind::ObjectDesignationsChanged {
+            object,
+            before,
+            after,
+        } => {
+            // A permanent can be exerted again (CR 701.43b): each exert adds
+            // one designation, and expiry only removes them.
+            if let Some(player) = new_exerter(before, after) {
+                performed.push(Performed {
+                    object: Some(*object),
+                    ..Performed::new(player, PlayerAction::Exert)
+                });
+            }
+        }
+        // Each temptation writes a new record, also for the same creature.
+        MagicEventKind::PlayerDesignationsChanged {
+            player,
+            before,
+            after,
+            ..
+        } => {
+            if let Some(object) = new_ring_bearer(before, after) {
+                performed.push(Performed {
+                    object: Some(object),
+                    ..Performed::new(*player, PlayerAction::ChooseRingBearer)
+                });
+            }
+            // The monarch who stays the monarch changes no record.
+            if !is_monarch(before) && is_monarch(after) {
+                performed.push(Performed::new(*player, PlayerAction::BecomeMonarch));
+            }
+        }
+        // The record of a called flip says who won it. An uncalled flip has
+        // no winner (rule 705.2).
+        MagicEventKind::CalledCoinFlip(flip) => {
+            let action = if flip.won() {
+                PlayerAction::WinCoinFlip
+            } else {
+                PlayerAction::LoseCoinFlip
+            };
+            performed.push(Performed::new(flip.player, action));
+        }
+        // A concession is a loss (CR 104.3a). Another way to leave is not.
+        MagicEventKind::ParticipationChanged {
+            player,
+            before: PlayerParticipation::Playing,
+            after: PlayerParticipation::Lost { .. } | PlayerParticipation::Conceded { .. },
+            ..
+        } => performed.push(Performed::new(*player, PlayerAction::LoseGame)),
+        MagicEventKind::DungeonProgressChanged {
+            player,
+            before,
+            after,
+            ..
+        } if after.completed.len() > before.completed.len() => {
+            performed.push(Performed::new(*player, PlayerAction::CompleteDungeon));
+        }
+        MagicEventKind::PlayerCounterChanged {
+            player,
+            kind,
+            before,
+            after,
+            ..
+        } if *kind == super::counter_kind::ENERGY_COUNTER && after > before => {
+            performed.push(Performed {
+                amount: Some(after.get().saturating_sub(before.get())),
+                ..Performed::new(*player, PlayerAction::GetEnergy)
+            });
+        }
+        MagicEventKind::PermanentChanged {
+            object,
+            before,
+            after,
+            tapped_by: Some(player),
+        } if !before.tapped && after.tapped => {
+            performed.push(Performed {
+                object: Some(*object),
+                ..Performed::new(*player, PlayerAction::TapPermanent)
+            });
+        }
+        // Only a library shuffle commits this event, also for a library of
+        // no cards or one card (CR 701.24e). The record keeps no card.
+        MagicEventKind::RegionShuffled(shuffle) => {
+            performed.extend(
+                library_owner(state, shuffle.region)
+                    .map(|player| Performed::new(player, PlayerAction::ShuffleLibrary)),
+            );
+        }
+        MagicEventKind::ObjectCreated { object, .. } => {
+            if let Some(player) = token_creator(object) {
+                performed.push(Performed {
+                    object: Some(object.id),
+                    ..Performed::new(player, PlayerAction::CreateToken)
+                });
+            }
+            performed.extend(targeted_announcement(object));
+        }
+        // A spell that was already a spell is not cast again.
+        MagicEventKind::ZoneChanged(batch) => {
+            for transition in &batch.transitions {
+                if matches!(transition.last_known.object.role, ObjectRole::Spell(_)) {
+                    continue;
+                }
+                performed.extend(super::player_facts::spent_on_spell(transition).map(
+                    |(player, spent)| Performed {
+                        spent,
+                        ..Performed::new(player, PlayerAction::Expend)
+                    },
+                ));
+                performed.extend(
+                    transition
+                        .successors
+                        .iter()
+                        .filter(|row| matches!(row.object.role, ObjectRole::Spell(_)))
+                        .filter_map(|row| targeted_announcement(&row.object)),
+                );
+            }
+        }
+        // A triggered ability takes its first targets as it is put on the
+        // stack. A later change of targets is no new crime.
+        MagicEventKind::StackChoicesChanged { object, before, .. }
+            if before.target_groups.is_empty() =>
+        {
+            if let Some(object) = state.objects().get(*object)
+                && let ObjectRole::StackAbility(ability) = &object.role
+                && super::trigger_placement::takes_targets_after_placement(pack, ability)
+            {
+                performed.extend(targeted_announcement(object));
+            }
+        }
+        _ => {}
+    }
+    performed
+}
+
+fn is_monarch(records: &[DesignationState]) -> bool {
+    records
+        .iter()
+        .any(|record| record.kind == MONARCH_DESIGNATION)
+}
+
+fn library_owner(state: &MagicState, region: RegionId) -> Option<PlayerId> {
+    super::query::active_game(state)
+        .players
+        .iter()
+        .find(|(_, player)| player.regions.library == region)
+        .map(|(id, _)| *id)
+}
+
+fn new_exerter(before: &[DesignationState], after: &[DesignationState]) -> Option<PlayerId> {
+    after
+        .iter()
+        .filter(|record| record.kind == EXERTED_DESIGNATION)
+        .find(|record| !before.contains(record))
+        .and_then(|record| match record.value {
+            TypedValue::Player(player) => Some(player),
+            _ => None,
+        })
+}
+
+fn new_ring_bearer(before: &[DesignationState], after: &[DesignationState]) -> Option<ObjectId> {
+    crate::state::ring::bearer(after).filter(|_| {
+        after
+            .iter()
+            .any(|record| record.kind == crate::state::ring::BEARER && !before.contains(record))
+    })
+}
+
+/// The player who creates a token is its owner (CR 111.2).
+fn token_creator(object: &ObjectState) -> Option<PlayerId> {
+    if !matches!(object.role, ObjectRole::Permanent(_)) {
+        return None;
+    }
+    let Representation::CardLike(card) = &object.representation else {
+        return None;
+    };
+    if let CardSubstrate::Token { owner, .. } = &card.substrate {
+        Some(*owner)
+    } else {
+        None
+    }
+}
+
+fn targeted_announcement(object: &ObjectState) -> Option<Performed> {
+    let (player, choices): (PlayerId, &StackChoices) = super::crime_audit::announced(object)?;
+    choices.targets().next()?;
+    Some(Performed {
+        crime_of: Some(object.id),
+        ..Performed::new(player, PlayerAction::CommitCrime)
+    })
+}
+
+fn commits_crime(query: RulesQuery<'_>, stack: ObjectId) -> Result<bool, EngineFault> {
+    let object = query.object(stack).ok_or(EngineFault::StackObject)?;
+    let (player, choices) =
+        super::crime_audit::announced(object).ok_or(EngineFault::StackObject)?;
+    super::crime_audit::targets_opponent(query, player, choices)
+        .map_err(|_| EngineFault::TriggerPlayer)
+}
+
+/// Refuse any trigger axis that this observer does not evaluate. The boundary
+/// applies intervening conditions to every observed trigger.
+fn matches(
+    query: RulesQuery<'_>,
+    ability: &AbilityDefinition,
+    source: ObjectId,
+    controller: PlayerId,
+    performed: Performed,
+) -> Result<bool, EngineFault> {
+    let trigger = ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+    // "One or more tokens": one trigger for the tokens of one change.
+    let grouped = trigger.subject == TriggerSubject::SimultaneousMatching
+        && performed.action == PlayerAction::CreateToken;
+    if trigger.subject != TriggerSubject::Any && !grouped
+        || trigger.step.is_some()
+        || trigger.from_zone.is_some()
+        || trigger.to_zone.is_some()
+        || trigger.source_tap_condition != SourceTapCondition::Any
+        || trigger.activation_cost_filter != TriggerActivationCostFilter::Any
+        || trigger.activation_kind_filter != TriggerActivationKindFilter::Any
+        || trigger.exclude_source
+        || !trigger.captures.is_empty()
+        || !matches!(
+            (performed.action, &trigger.observation_condition),
+            (
+                PlayerAction::Scry
+                    | PlayerAction::Surveil
+                    | PlayerAction::Proliferate
+                    | PlayerAction::Exert
+                    | PlayerAction::CommitCrime
+                    | PlayerAction::CompleteDungeon
+                    | PlayerAction::GetEnergy
+                    | PlayerAction::CreateToken
+                    | PlayerAction::ShuffleLibrary
+                    | PlayerAction::TapPermanent
+                    | PlayerAction::RollDie
+                    | PlayerAction::RingTempts
+                    | PlayerAction::ChooseRingBearer
+                    | PlayerAction::BecomeMonarch
+                    | PlayerAction::LoseGame
+                    | PlayerAction::WinCoinFlip
+                    | PlayerAction::LoseCoinFlip,
+                None | Some(TriggerObservationCondition::OnlyOnceEachTurn)
+            ) | (
+                PlayerAction::Expend,
+                Some(TriggerObservationCondition::ManaSpentReaches(_))
+            )
+        )
+    {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    let player_matches = match trigger.controller_scope {
+        TriggerControllerScope::Any => true,
+        TriggerControllerScope::SourceController => controller == performed.player,
+        TriggerControllerScope::OpponentOfSourceController => {
+            query.players_are_opponents(controller, performed.player)
+        }
+        TriggerControllerScope::AttachedController => {
+            query.attached_player(source) == Some(performed.player)
+        }
+        TriggerControllerScope::ChosenPlayer => {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        }
+    };
+    // A player who has left puts no ability on the stack (CR 800.4a).
+    if !player_matches
+        || performed.action == PlayerAction::LoseGame && controller == performed.player
+    {
+        return Ok(false);
+    }
+    // The total crosses the number in this cast (rule 700.14). The history
+    // records the cast after its observers.
+    if let Some(TriggerObservationCondition::ManaSpentReaches(amount)) =
+        trigger.observation_condition
+    {
+        let before = super::player_facts::expended(query, performed.player);
+        let amount = i64::from(amount);
+        return Ok(before < amount && amount <= before.saturating_add(performed.spent));
+    }
+    match (trigger.object_filter.as_ref(), performed.object) {
+        (None, _) => Ok(true),
+        (Some(TargetPredicate::PermanentTypes(types)), Some(object)) if !types.is_empty() => {
+            let current = query
+                .current_characteristics_shared(object)
+                .map_err(|_| EngineFault::Characteristics)?;
+            Ok(types
+                .iter()
+                .any(|card_type| current.type_line.card_types.contains(card_type)))
+        }
+        (
+            Some(TargetPredicate::ObjectMatching {
+                domain: TargetObjectDomain::Permanent,
+                predicate,
+                inputs,
+            }),
+            Some(object),
+        ) => {
+            let source = ObjectReference::Live(source);
+            let substitutions =
+                super::text_words::ability_substitutions(query, &source, ability.id);
+            Ok(super::query::bound_predicate_holds(
+                query,
+                controller,
+                Some(&source),
+                &ObjectReference::Live(object),
+                (predicate, inputs.as_slice()),
+                &substitutions,
+            ))
+        }
+        (Some(_), _) => Err(EngineFault::TriggerConditionProgramUnhandled),
+    }
+}

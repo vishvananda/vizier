@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.careful-consideration";
+case = "Cast in the main phase of its caster, the target player draws four cards and discards two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Careful Consideration"];
+covers = ["121.1", "701.9a", "505.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "2b34b361-7b0e-4464-874c-ceb501bc5ecc" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $e; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $a;
+  B choose for $card choice 0 = $b;
+}

@@ -17,6 +17,8 @@ fn subgame_aftermath_uses_the_selected_instances_life_and_exact_player_set() {
         )
         .expect("staged subgame compiler");
     let program = &card.abilities[0].program;
+    // Only the subgame return context supplies the set of participants.
+    assert!(!crate::game::resolution_evaluation::handles(program));
     let mut engine = engine();
     let parent = engine.state.active_flow_address();
     let child = select_child(&mut engine);

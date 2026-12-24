@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.desperate-lunge";
+case = "Desperate Lunge gives +2/+2 and flying and its controller gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Desperate Lunge"];
+covers = ["613.4c", "702.9b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87644a09-241a-44e5-99f2-16fc9a7d8b93" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $att;
+  A attack [$att] at B hold;
+  B block [$drake -> $att];
+}

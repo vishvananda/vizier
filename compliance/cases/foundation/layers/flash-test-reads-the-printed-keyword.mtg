@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers.flash_test_reads_the_printed_keyword";
+case = "A spell with flash answers a test for flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["603.2", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ccc4f21f-cf8c-40bb-a6d6-1f624320c5b2" as $wisp { owner = A; controller = A; zone = battlefield; }
+  card oracle "e6d13c0d-23ed-41f5-a726-f18d4bb44c9a" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $bear;
+  A pass priority;
+  B pass priority;
+}

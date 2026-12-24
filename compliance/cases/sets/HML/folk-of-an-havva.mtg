@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HML.folk-of-an-havva";
+case = "The blocking Folk of An-Havva gets two power and no toughness, and the one that does not block gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Folk of An-Havva"];
+covers = ["509.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "86002526-ed3d-47e5-9f2a-55c4fa220ce8" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86002526-ed3d-47e5-9f2a-55c4fa220ce8" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$subject -> $attacker];
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.emblem.end_step_is_its_owners";
+case = "Ajani's emblem creates Cats at its owner's end step and not at the opponent's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "step-trigger", "loyalty", "boundary:recipient-root-order", "persistence:emblem-end-step-is-its-owners"];
+covers = ["109.5", "113.6p", "114.2", "114.4", "513.1", "603.2", "603.3a", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b25bea73-7444-4ee2-8022-611461506117" as $ajani { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = B; zone = library; }
+}
+
+actions {
+  A activate $ajani ability printed 3;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+}

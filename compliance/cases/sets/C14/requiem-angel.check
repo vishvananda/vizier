@@ -1,0 +1,14 @@
+legal;
+$ally.zone = A.graveyard;
+$spirit.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$card.zone = A.graveyard;
+$crab.damage = 3;
+$created_token_1.damage = 0;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.controller = A;
+battlefield.objects = [$crab, $created_token_1, $s1, $s2, $s3, $m1, $m2, $m3, $m4, $m5, $m6, $m7];
+stack.objects = [];

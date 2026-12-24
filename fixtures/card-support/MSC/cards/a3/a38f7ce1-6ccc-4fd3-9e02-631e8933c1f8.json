@@ -5,8 +5,15 @@
   "collector_numbers": [
     "729"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.MSC.return-of-the-mole-man",
+    "set.MSC.return-of-the-mole-man-attack",
+    "set.MSC.return-of-the-mole-man-decline"
+  ]
 }

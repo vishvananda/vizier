@@ -1,0 +1,12 @@
+legal;
+$h.zone = A.graveyard;
+$card.tapped = true;
+$w.tapped = true;
+$created_token_1.name = "Metallic Sliver";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Sliver"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $w, $created_token_1];

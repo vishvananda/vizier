@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIC.cyan-vengeful-samurai-double";
+case = "Cyan strikes twice for three each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Cyan, Vengeful Samurai"];
+covers = ["702.4b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5a2fa420-c27f-4c14-b285-e0bb2828e053" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

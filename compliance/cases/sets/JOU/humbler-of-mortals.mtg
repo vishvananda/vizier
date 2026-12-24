@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JOU.humbler-of-mortals";
+case = "Humbler of Mortals gives its controller creatures trample when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Humbler of Mortals"];
+covers = ["603.6a", "702.19b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 }; mana B = {};
+  card oracle "91933f1a-4aad-4f67-8151-a47ab6d0e42c" as $card { owner = A; zone = hand; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$mine] at B hold;
+  A pass priority; B pass priority;
+  B block [$block -> $mine];
+  A pass priority; B pass priority;
+  A assign combat_damage from $mine = [$block: 2, B: 2];
+}

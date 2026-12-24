@@ -1,0 +1,113 @@
+//! Battlefield-active replacements of an entering event.
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::RestrictionKind;
+
+use super::super::bindings::Scope;
+use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::{NodeAbility, NodeStatic, continuous, filter, mechanic_cast, rule_change};
+
+/// The same rule as a spell or ability creates it for this turn (rules
+/// 611.2a and 614.1c).
+pub(super) fn this_turn(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    (objects, body): (&ir::ObjectFilter, &ir::Program),
+) -> Lowered<()> {
+    let ir::Operation::CreateReplacement {
+        limit: ir::ReplacementLimit::UntilExpired,
+        duration: ir::Duration::EndOfTurn,
+        ..
+    } = operation
+    else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no entry rule but one for this turn"),
+        ));
+    };
+    let NodeAbility::Static(rule) = lower(lowering, objects, body)? else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no entry rule but a restriction"),
+        ));
+    };
+    continuous::entry_rule_this_turn(lowering, scope, operation, &rule.program)
+}
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    // A filter that the closed restrictions do not hold is a prohibition
+    // over the shared predicate.
+    let taps = matches!(
+        body.instructions.as_slice(),
+        [instruction]
+            if matches!(super::modification(instruction), Some(ir::EventChange::SetTapped(true)))
+    );
+    if taps
+        && lowering
+            .trial(|lowering| filter::entry_restriction(lowering, objects))
+            .is_none()
+        && let Some(program) =
+            lowering.trial(|lowering| rule_change::described_entry(lowering, objects))
+    {
+        return Ok(NodeAbility::Static(NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            zones: None,
+            program,
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }));
+    }
+    let predicate = lowering.field("event", |lowering| {
+        lowering.field("objects", |lowering| {
+            filter::entry_restriction(lowering, objects)
+        })
+    });
+    let change = lowering.field("body", |lowering| {
+        if let [instruction] = body.instructions.as_slice()
+            && matches!(
+                super::modification(instruction),
+                Some(ir::EventChange::SetTapped(true))
+            )
+        {
+            Ok(())
+        } else {
+            Err(lowering.refuse(
+                "Program",
+                body,
+                NodeCapability::Engine("no change to another permanent's entry but tapping"),
+            ))
+        }
+    });
+    let (mask, opponents) = predicate?;
+    change?;
+    let (kind, values) = match (mask, opponents) {
+        (None, false) => (RestrictionKind::PermanentsEnterTapped, Vec::new()),
+        (Some(mask), false) => (
+            RestrictionKind::PermanentTypesEnterTapped,
+            vec![i64::from(mask)],
+        ),
+        (Some(mask), true) => (
+            RestrictionKind::OpponentsPermanentTypesEnterTapped,
+            vec![i64::from(mask)],
+        ),
+        (None, true) => unreachable!("an opponent predicate requires a type mask"),
+    };
+    Ok(NodeAbility::Static(NodeStatic {
+        contribution: None,
+        effects: Vec::new(),
+        zones: None,
+        program: mechanic_cast::restriction(kind, &values),
+        grant: None,
+        additional_costs: Vec::new(),
+        event_body: None,
+    }))
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.INV.kavu-monarch-enters-nonkavu";
+case = "A Kavu that enters gives a counter and a creature that is no Kavu gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Kavu Monarch"];
+covers = ["603.2", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "98cc734d-16d5-4c3c-98ca-a45efad27127" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d126bb08-be60-4046-91f1-65672ef42c63" as $kavu { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kavu;
+  A cast $cadet;
+}

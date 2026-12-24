@@ -272,8 +272,20 @@ pub(super) fn render_ordinary_static(
     if let StaticOperation::Amplify { multiplier } = operation {
         return Ok(vec![RulesTextToken::Text(format!("Amplify {multiplier}"))]);
     }
-    if let StaticOperation::Devour { multiplier } = operation {
-        return Ok(vec![RulesTextToken::Text(format!("Devour {multiplier}"))]);
+    if let StaticOperation::Devour {
+        multiplier,
+        quality,
+    } = operation
+    {
+        let named = match quality {
+            crate::DevourQuality::Creature => "",
+            crate::DevourQuality::Artifact => " artifact",
+            crate::DevourQuality::Land => " land",
+            crate::DevourQuality::Food => " Food",
+        };
+        return Ok(vec![RulesTextToken::Text(format!(
+            "Devour{named} {multiplier}"
+        ))]);
     }
     if let StaticOperation::Toxic { amount } = operation {
         return Ok(vec![RulesTextToken::Text(format!("Toxic {amount}"))]);
@@ -330,6 +342,9 @@ fn render_static_operation_kind(
             "If it's neither day nor night, it becomes day as this creature enters.".to_owned(),
         )]),
         StaticOperation::EntersPrepared => Ok(render_source_rule(catalog, face, " enters prepared.")),
+        StaticOperation::EntersTapped if ability.programs.condition.is_some() => Err(
+            RulesTextErrorKind::InvalidProgramShape("conditional entry tap"),
+        ),
         StaticOperation::EntersTapped => Ok(entry_tapped::render(catalog, face)),
         StaticOperation::EntersTappedUnlessAnyPlayerLifeAtMost { threshold } => Ok(
             render_source_rule(catalog, face, &format!(" enters tapped unless a player has {threshold} or less life.")),
@@ -348,23 +363,46 @@ fn render_static_operation_kind(
         StaticOperation::EntersChooseValues { choices } => {
             render_entry_values(catalog, face, &choices)
         }
+        StaticOperation::EntersByProgram(steps) => Ok(entry_tapped::render_program(&steps)),
         StaticOperation::EntersChooseCharacteristics => render_entry_characteristics(catalog, face, program),
+        StaticOperation::EntersChooseCounters(choice) => {
+            let kinds = choice
+                .offered()
+                .map(super::token::counter_text)
+                .collect::<Vec<_>>()
+                .join(" or ");
+            let number = if choice.count == 1 { "a" } else { "two different" };
+            Ok(vec![RulesTextToken::Text(format!(
+                "This creature enters with your choice of {number} {kinds} counter."
+            ))])
+        }
         StaticOperation::EntersChooseStoredInteger {
             minimum, maximum, ..
         } => Ok(vec![RulesTextToken::Text(format!(
             "As this creature enters, choose a number between {minimum} and {maximum}."
         ))]),
+        StaticOperation::EntersPayLifeAndStore { maximum: None, .. } => {
+            Ok(vec![RulesTextToken::Text(
+                "As this creature enters, pay any amount of life.".to_owned(),
+            )])
+        }
         StaticOperation::EntersPayLifeAndStore { .. } => Ok(vec![RulesTextToken::Text(
             "As this creature enters, pay any amount of life. The amount you pay can't be more than the total number of white nontoken permanents your opponents control plus the total number of white cards in their graveyards."
                 .to_owned(),
         )]),
-        entry @ (StaticOperation::EntersWithCounters { .. }
-        | StaticOperation::EntersWithGraveyardCardTypeCounters { .. }
-        | StaticOperation::EntersWithVariableCounters { .. }) => {
-            entry_counter::render(catalog, face, ability, &entry)
+        StaticOperation::EntersWithCounters { .. }
+        | StaticOperation::EntersWithCountersByCount { .. }
+        | StaticOperation::EntersWithVariableCounters { .. }
+            if ability.programs.condition.is_some() =>
+        {
+            Err(RulesTextErrorKind::InvalidProgramShape(
+                "conditional entry counters",
+            ))
         }
-        StaticOperation::EntersWithCountedCounters(quantity) => {
-            Ok(entry_counter::render_counted(catalog, face, quantity))
+        entry @ (StaticOperation::EntersWithCounters { .. }
+        | StaticOperation::EntersWithCountersByCount { .. }
+        | StaticOperation::EntersWithVariableCounters { .. }) => {
+            entry_counter::render(catalog, face, &entry)
         }
         StaticOperation::EntersExilesCreatureCardsWithVariableCounters { counters } => {
             entry_exile::render(&counters)
@@ -378,16 +416,24 @@ fn render_static_operation_kind(
             count,
             basic_land_type,
         )),
+        StaticOperation::EntersAsCopy { .. } if ability.programs.condition.is_some() => Err(
+            RulesTextErrorKind::InvalidProgramShape("conditional entry copy"),
+        ),
+        StaticOperation::EntersAsCopy { changes, .. }
+            if changes != crate::EntryCopyChanges::default() =>
+        {
+            Err(RulesTextErrorKind::InvalidProgramShape("entry copy changes"))
+        }
         StaticOperation::EntersAsCopy {
-            permanent_type,
-            add_card_type,
+            pool,
             copy_colors,
             retain_companion_ability,
+            changes: _,
         } => render_entry_copy(
             catalog,
             face,
-            permanent_type,
-            add_card_type,
+            ability,
+            &pool,
             copy_colors,
             retain_companion_ability,
         ),
@@ -549,8 +595,27 @@ pub(super) fn render_static_auxiliary(
             "Once during each of your turns, you may cast a permanent spell with mana value {maximum} or less from your graveyard."
         ))]);
     }
+    if let Some(permissions) = crate::decode_static_play_permissions(program) {
+        let mut tokens = super::static_cost_filter_render::play_permissions(&permissions)?;
+        if !ability.additional_costs.is_empty() {
+            let mut added = super::fragments::TokenBuilder::default();
+            added.text(" To cast a spell this way, also ");
+            for (index, cost) in ability.additional_costs.iter().enumerate() {
+                if index > 0 {
+                    added.text(", ");
+                }
+                super::fragments::append_additional_cost(catalog, &mut added, cost)?;
+            }
+            added.text(".");
+            tokens.extend(added.finish());
+        }
+        return Ok(tokens);
+    }
     if let Ok(permission) = crate::decode_static_library_top_permission(program) {
         return Ok(vec![RulesTextToken::Text(permission.rules_text())]);
+    }
+    if let Some(rule) = crate::decode_static_look_rule(program) {
+        return Ok(vec![RulesTextToken::Text(rule.rules_text().to_owned())]);
     }
     if let Ok(permission) = decode_static_land_play_permission(program) {
         let text = match permission {
@@ -582,13 +647,16 @@ pub(super) fn render_static_auxiliary(
     if let Ok(modifier) = decode_static_cost_modifier(program) {
         return render_cost_modifier(catalog, modifier);
     }
+    if let Some(offer) = crate::decode_spell_cost_offer(program) {
+        return Ok(super::spell_cost_offer_render::render(offer));
+    }
     Err(RulesTextErrorKind::InvalidProgramShape(
         "supported typed static auxiliary",
     ))
 }
 fn render_cost_modifier(
     catalog: &DefinitionCatalog,
-    modifier: crate::StaticCostModifier,
+    modifier: crate::StaticCostModifier<'_>,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let mut output = TokenBuilder::default();
     match modifier {
@@ -621,22 +689,108 @@ fn render_cost_modifier(
                 super::static_cost_modifier_render::instant_sorcery_spell_reduction(generic),
             );
         }
+        crate::StaticCostModifier::FilteredSpellIncrease {
+            payer,
+            card_types,
+            exclude,
+            generic,
+        } => {
+            return Ok(super::static_cost_modifier_render::filtered_spell_increase(
+                catalog, payer, card_types, exclude, generic,
+            ));
+        }
+        crate::StaticCostModifier::FilteredSpellReduction {
+            card_types,
+            colors,
+            generic,
+        } => {
+            return Ok(
+                super::static_cost_modifier_render::filtered_spell_reduction(
+                    catalog, card_types, colors, generic,
+                ),
+            );
+        }
+        crate::StaticCostModifier::SpellSubtypeReduction {
+            first,
+            second,
+            generic,
+        } => {
+            for (index, name) in std::iter::once(first).chain(second).enumerate() {
+                if index > 0 {
+                    output.text(" and ");
+                }
+                let subtype = catalog.registries.subtypes.id_for(name).ok_or(
+                    RulesTextErrorKind::InvalidProgramShape("spell reduction subtype"),
+                )?;
+                output.token(RulesTextToken::Subtype(subtype, TermCase::Canonical));
+            }
+            output.text(" spells you cast cost ");
+            output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(
+                generic,
+            )));
+            output.text(" less to cast.");
+        }
         crate::StaticCostModifier::SpellReduction { generic } => {
             return Ok(super::static_cost_modifier_render::spell_reduction(generic));
+        }
+        crate::StaticCostModifier::FilteredSpellAdjustment {
+            payer,
+            predicate,
+            words,
+            bound: _,
+            generic,
+            colored,
+            increase,
+            count,
+        } => {
+            return super::static_cost_filter_render::filtered_spell_adjustment(
+                payer,
+                predicate,
+                words,
+                generic,
+                colored,
+                increase,
+                count.is_some(),
+            );
         }
         crate::StaticCostModifier::SpellChosenCardTypeReduction { generic } => {
             return Ok(
                 super::static_cost_modifier_render::spell_chosen_card_type_reduction(generic),
             );
         }
+        crate::StaticCostModifier::SelfSpellReductionIfControlsSubtype { subtype, generic } => {
+            let id = catalog.registries.subtypes.id_for(subtype).ok_or(
+                RulesTextErrorKind::InvalidProgramShape("controlled permanent subtype"),
+            )?;
+            output.text("This spell costs ");
+            output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(
+                generic,
+            )));
+            output.text(" less to cast if you control ");
+            output.text(super::fragments::indefinite_article_for_text(subtype));
+            output.token(RulesTextToken::Subtype(id, TermCase::Canonical));
+            output.text(".");
+        }
         crate::StaticCostModifier::SelfSpellReductionIfOpponentCounters { generic, condition } => {
             return super::corrupted_render::cost(generic, condition);
         }
-        crate::StaticCostModifier::SelfSpellReductionPerGraveyardCreature { generic } => {
-            return Ok(crate::static_cost_graveyard::render_cost(generic));
-        }
-        crate::StaticCostModifier::SelfSpellReductionPerPartyCreature { generic } => {
-            return Ok(crate::party::render_cost(generic));
+        crate::StaticCostModifier::SelfSpellReductionByCount {
+            generic,
+            colored,
+            flashback,
+            ..
+        } => {
+            return Ok(
+                super::static_cost_modifier_render::conditional_self_reduction(
+                    generic,
+                    colored,
+                    if flashback {
+                        " less to cast this way for each one it counts."
+                    } else {
+                        " less to cast for each one it counts."
+                    },
+                ),
+            );
         }
         crate::StaticCostModifier::SelfSpellReductionIfBargained { generic } => {
             return Ok(super::bargain_render::cost_reduction(generic));
@@ -647,10 +801,61 @@ fn render_cost_modifier(
         crate::StaticCostModifier::SelfSpellReductionIfTargetsTappedCreature { generic } => {
             return Ok(super::tapped_target_cost_render::cost_reduction(generic));
         }
+        crate::StaticCostModifier::SelfSpellReductionIfCondition {
+            generic, colored, ..
+        } => {
+            return Ok(
+                super::static_cost_modifier_render::conditional_self_reduction(
+                    generic,
+                    colored,
+                    " less to cast if its condition is met.",
+                ),
+            );
+        }
+        crate::StaticCostModifier::SelfSpellReductionIfTargetMatches {
+            generic,
+            colored,
+            target,
+        } => {
+            return Ok(
+                super::static_cost_modifier_render::conditional_self_reduction(
+                    generic,
+                    colored,
+                    match target {
+                        crate::CostTargetRole::Spell => {
+                            " less to cast if it targets a qualifying spell."
+                        }
+                        crate::CostTargetRole::Permanent => {
+                            " less to cast if it targets a qualifying permanent."
+                        }
+                        crate::CostTargetRole::Card => {
+                            " less to cast if it targets a qualifying card."
+                        }
+                    },
+                ),
+            );
+        }
         crate::StaticCostModifier::SpellTargetReduction { generic } => {
             return Ok(super::static_cost_modifier_render::spell_target_reduction(
                 generic,
             ));
+        }
+        crate::StaticCostModifier::ActivationAdjustment {
+            payer,
+            predicate,
+            words,
+            control,
+            class,
+            modification,
+        } => {
+            return super::static_cost_filter_render::activation_adjustment(
+                payer,
+                predicate,
+                words,
+                control,
+                class,
+                modification,
+            );
         }
         crate::StaticCostModifier::ControllerNonmanaActivationReduction { generic } => {
             return Ok(super::static_cost_modifier_render::nonmana_activation_reduction(generic));
@@ -795,11 +1000,24 @@ fn render_attack_basic_land_sacrifice(
 fn render_entry_copy(
     catalog: &DefinitionCatalog,
     face: AbilitySource<'_>,
-    copied_type: PermanentType,
-    add_card_type: Option<PermanentType>,
+    ability: &AbilityDefinition,
+    pool: &crate::EntryCopyPool,
     copy_colors: bool,
     retain_companion_ability: bool,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    // Only one card type on the battlefield, with no listed exception, has
+    // a decoded wording. Other forms have printed display text.
+    let copied_type = if let Some(vizier_rules::ObjectPredicate::CardTypes(mask)) = &pool.predicate
+        && pool.zone == crate::EntryCopyZone::Battlefield
+        && ability.token_definitions.is_empty()
+    {
+        PermanentType::ALL
+            .into_iter()
+            .find(|kind| kind.runtime_bit() == *mask)
+    } else {
+        None
+    }
+    .ok_or(RulesTextErrorKind::InvalidProgramShape("entry copy pool"))?;
     let copied_type = permanent_card_type(catalog, copied_type)?;
     let mut output = TokenBuilder::default();
     output.text("You may have ");
@@ -807,12 +1025,6 @@ fn render_entry_copy(
     output.text(" enter as a copy of any ");
     output.token(RulesTextToken::CardType(copied_type, TermCase::Lowercase));
     output.text(" on the battlefield");
-    if let Some(add_card_type) = add_card_type {
-        let add_card_type = permanent_card_type(catalog, add_card_type)?;
-        output.text(", except it's an ");
-        output.token(RulesTextToken::CardType(add_card_type, TermCase::Lowercase));
-        output.text(" in addition to its other types");
-    }
     if !copy_colors {
         output.text(", except it doesn't copy that ");
         output.token(RulesTextToken::CardType(copied_type, TermCase::Lowercase));
@@ -976,6 +1188,41 @@ fn render_restriction(
     reminders: bool,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     match restriction {
+        StaticRestriction::SpellLimitPerTurn { subject, maximum } => {
+            use crate::SpellLimitSubject;
+            let mut output = TokenBuilder::default();
+            output.text(match subject {
+                SpellLimitSubject::EachPlayer => "Each player",
+                SpellLimitSubject::Controller => "You",
+                SpellLimitSubject::EnchantedPlayer => "Enchanted player",
+            });
+            output.text(" can't cast more than ");
+            output.token(number(i64::from(maximum), NumberStyle::Word));
+            output.text(if maximum == 1 {
+                " spell each turn."
+            } else {
+                " spells each turn."
+            });
+            Ok(output.finish())
+        }
+        StaticRestriction::TapPowerBonus { crew, saddle } => {
+            let mut output = TokenBuilder::default();
+            output.extend(object_subject(catalog, face, true));
+            output.text(match (crew > 0, saddle > 0) {
+                (true, false) => " crews Vehicles",
+                (false, true) => " saddles Mounts",
+                (true, true) => " saddles Mounts and crews Vehicles",
+                (false, false) => {
+                    return Err(RulesTextErrorKind::InvalidProgramShape(
+                        "positive tap power bonus",
+                    ));
+                }
+            });
+            output.text(" as though its power were ");
+            output.token(number(i64::from(crew.max(saddle)), NumberStyle::Digits));
+            output.text(" greater.");
+            Ok(output.finish())
+        }
         StaticRestriction::AdditionalBlockCapacity { additional } => {
             Ok(render_additional_blocks(catalog, face, additional))
         }
@@ -1034,6 +1281,9 @@ fn render_evasion_restriction(
         StaticRestriction::CantBeBlockedExceptByThreeOrMore => Ok(render_source_rule(catalog, face, " can't be blocked except by three or more creatures.")),
         StaticRestriction::CantBeBlockedByMoreThanOne => {
             Ok(render_source_rule(catalog, face, " can't be blocked by more than one creature."))
+        }
+        StaticRestriction::CantBeBlockedByGreaterPower => {
+            Ok(render_source_rule(catalog, face, " can't be blocked by creatures with greater power."))
         }
         StaticRestriction::CantBeBlockedByWalls => {
             Ok(render_source_rule(catalog, face, " can't be blocked by Walls."))
@@ -1101,15 +1351,63 @@ fn render_evasion_restriction(
         )]),
         StaticRestriction::FlashWithCleanupSacrifice => Ok(vec![RulesTextToken::Text("You may cast this spell as though it had flash. If you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it at the beginning of the next cleanup step.".to_owned())]),
         StaticRestriction::SpellCantBeCountered => Ok(vec![RulesTextToken::Text("This spell can't be countered.".to_owned())]),
+        StaticRestriction::CantPhaseIn => Ok(vec![RulesTextToken::Text("Permanents can't phase in.".to_owned())]),
+        StaticRestriction::CantPhaseOut => Ok(vec![RulesTextToken::Text("This permanent can't phase out.".to_owned())]),
         StaticRestriction::DoubleDamageFromControlledOddManaSources => Ok(vec![RulesTextToken::Text("If a source you control with an odd mana value would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.".to_owned())]),
         StaticRestriction::ControllerCreatureSpellsCantBeCountered => Ok(vec![RulesTextToken::Text("Creature spells you control can't be countered.".to_owned())]),
-        StaticRestriction::ExileSourceInsteadOfGraveyard => Ok(graveyard_exile::render(face.name)),
-        StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard => Ok(vec![RulesTextToken::Text(
-            "If an instant or sorcery card would be put into a graveyard from anywhere, exile it instead."
-                .to_owned(),
+        StaticRestriction::GraveyardExile(rule) => graveyard_exile::render(face.name, &rule),
+        StaticRestriction::RollExtraDie => Ok(vec![RulesTextToken::Text(
+            "If you would roll one or more dice, instead roll that many dice plus one and ignore the lowest roll.".to_owned(),
         )]),
+        StaticRestriction::ReplaceLifeGain { each_player, loses } => {
+            let who = if each_player { "a player" } else { "an opponent" };
+            let instead = if loses {
+                "loses that much life"
+            } else {
+                "gains no life"
+            };
+            Ok(vec![RulesTextToken::Text(format!(
+                "If {who} would gain life, that player {instead} instead."
+            ))])
+        }
+        StaticRestriction::DyingSourceToLibrary { bottom } => {
+            let end = if bottom { "on the bottom" } else { "on top" };
+            Ok(vec![RulesTextToken::Text(format!(
+                "If this creature would die, put it {end} of its owner's library instead."
+            ))])
+        }
         StaticRestriction::SplitSecond => Ok(split_second::render(reminders)),
+        StaticRestriction::TriggerRule => Err(RulesTextErrorKind::InvalidProgramShape(
+            "trigger rule",
+        )),
+        StaticRestriction::CastOnlyIf => Err(RulesTextErrorKind::InvalidProgramShape(
+            "casting condition",
+        )),
+        StaticRestriction::FlashIfCondition => Err(RulesTextErrorKind::InvalidProgramShape(
+            "conditional flash",
+        )),
         StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { maximum } => Ok(vec![RulesTextToken::Text(format!("Your opponents can't cast spells with mana value {maximum} or less."))]),
+        StaticRestriction::Prohibition { .. }
+        | StaticRestriction::DescribedBlock { .. }
+        | StaticRestriction::ByPlayer { .. } => Err(RulesTextErrorKind::InvalidProgramShape(
+            "described prohibition",
+        )),
+        StaticRestriction::SpellRule { .. } => Err(RulesTextErrorKind::InvalidProgramShape(
+            "described spell rule",
+        )),
+        StaticRestriction::CastingAbility(grant) => Ok(vec![RulesTextToken::Text(format!(
+            "{}.",
+            grant.keyword_name()
+        ))]),
+        StaticRestriction::DamageRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
+            "described damage rule",
+        )),
+        StaticRestriction::DrawRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
+            "described draw rule",
+        )),
+        StaticRestriction::CountRule(_) => Err(RulesTextErrorKind::InvalidProgramShape(
+            "described count rule",
+        )),
         StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn => Ok(vec![RulesTextToken::Text(
             "Your opponents can't cast spells during your turn.".to_owned(),
         )]),
@@ -1145,6 +1443,12 @@ fn render_evasion_restriction(
                 "If you would begin your draw step, you may skip that step instead. If you do, you gain {life} life."
             )),
         ]),
+        StaticRestriction::OpponentsHandsRevealed => Ok(vec![RulesTextToken::Text(
+            "Your opponents play with their hands revealed.".to_owned(),
+        )]),
+        StaticRestriction::PlayersTopCardsRevealed => Ok(vec![RulesTextToken::Text(
+            "Players play with the top card of their libraries revealed.".to_owned(),
+        )]),
         StaticRestriction::PlayersHandsRevealed => Ok(vec![RulesTextToken::Text(
             "Players play with their hands revealed.".to_owned(),
         )]),
@@ -1157,7 +1461,13 @@ fn render_evasion_restriction(
         player @ (StaticRestriction::MaximumHandSize { .. }
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerHasHexproof
+        | StaticRestriction::ControllerHasShroud
+        | StaticRestriction::GraveyardCardsCantBeTargeted
+        | StaticRestriction::KeepsUnspentMana { .. }
+        | StaticRestriction::UnspentManaBecomes { .. }
         | StaticRestriction::CantLoseForLifeTotal
+        // Its sentence is the printed one; no words come from the restriction.
+        | StaticRestriction::ReplaceGameLossWithBody
         | StaticRestriction::PlayersCantGainLife
         | StaticRestriction::ReplaceLifeGainWithDraw) => player_rule::render(&player),
         StaticRestriction::RedirectUnblockedCombatDamageToSource => Ok(vec![
@@ -1204,7 +1514,9 @@ fn render_evasion_restriction(
         }
         aura @ (StaticRestriction::AuraSacrificeForIndestructible
         | StaticRestriction::EnchantedCreatureWouldDieReturnToHand) => aura_death_replacement::render(&aura),
-        StaticRestriction::AdditionalBlockCapacity { .. }
+        StaticRestriction::SpellLimitPerTurn { .. }
+        | StaticRestriction::TapPowerBonus { .. }
+        | StaticRestriction::AdditionalBlockCapacity { .. }
         | StaticRestriction::CanBlockAnyNumber
         | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
         | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }

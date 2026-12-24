@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.set_algebra.bottom_of_graveyard";
+case = "Phyrexian Furnace exiles the card at the bottom of the graveyard and leaves the card above it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set-algebra", "persistence:set-algebra-bottom-of-graveyard"];
+covers = ["404.1", "404.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4aafb7e7-b9fc-44ae-9c54-da11fd9dcc17" as $furnace { owner = A; controller = A; zone = battlefield; }
+  zone B.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $above;
+  }
+}
+
+actions {
+  A activate $furnace ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.turn.source_shroud_next_untap";
+case = "A source gaining shroud skips its controller's next untap while another creature untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "shroud", "untap-step", "activated-ability"];
+covers = ["502.3", "602.2b", "608.2c", "611.2a", "702.18a"];
+
+state {
+  mana A = { blue: 1 };
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6facb0f6-fa49-4ce6-9f95-15bb3ce4bcf2" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "6facb0f6-fa49-4ce6-9f95-15bb3ce4bcf2" as $ordinary { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOK.exile-into-darkness";
+case = "The target player sacrifices the creature with mana value 3 and keeps the creature with mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Exile into Darkness"];
+covers = ["202.3", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "bfa21cbc-8a04-4456-bf02-bae6b514d50a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3cbd4c8e-fe3f-4a7c-90a5-7bc656d7bb10" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+}

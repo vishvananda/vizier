@@ -1,305 +1,827 @@
 {
+  "-10": {
+    "name": "Zombie Token",
+    "cost": "",
+    "type": "Token Enchantment Creature — Zombie",
+    "rules_text": ""
+  },
+  "-9": {
+    "name": "Wolf Token",
+    "cost": "",
+    "type": "Token Creature — Wolf",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Enchantment Creature — Soldier",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Gold Token",
+    "cost": "",
+    "type": "Token Artifact — Gold",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Enchantment Creature — Elemental",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Centaur Token",
+    "cost": "",
+    "type": "Token Enchantment Creature — Centaur",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Cat Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Cat Soldier",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Bird Token",
+    "cost": "",
+    "type": "Token Enchantment Creature — Bird",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Bird Token",
+    "cost": "",
+    "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Odunos River Trawler",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "When this creature enters, return target enchantment creature card from your graveyard to your hand.\n{W}, Sacrifice this creature: Return target enchantment creature card from your graveyard to your hand."
+  },
+  "1": {
     "name": "Charging Badger",
     "cost": "G",
     "type": "Creature — Badger",
     "rules_text": "Trample"
   },
-  "1": {
+  "2": {
+    "name": "Oracle of Bones",
+    "cost": "2RR",
+    "type": "Creature — Minotaur Shaman",
+    "rules_text": "Haste\nTribute 2\nWhen this creature enters, if tribute wasn't paid, you may cast an instant or sorcery spell from your hand without paying its mana cost."
+  },
+  "3": {
     "name": "Ephara's Radiance",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{1}{W}, {T}: You gain 3 life.\""
   },
-  "2": {
+  "4": {
     "name": "Grisly Transformation",
     "cost": "2B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature has intimidate."
   },
-  "3": {
+  "5": {
+    "name": "Culling Mark",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Target creature blocks this turn if able."
+  },
+  "6": {
+    "name": "Hero of Iroas",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Aura spells you cast cost {1} less to cast.\nHeroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature."
+  },
+  "7": {
+    "name": "Bile Blight",
+    "cost": "BB",
+    "type": "Instant",
+    "rules_text": "Target creature and all other creatures with the same name as that creature get -3/-3 until end of turn."
+  },
+  "8": {
     "name": "Akroan Phalanx",
     "cost": "3W",
     "type": "Creature — Human Soldier",
     "rules_text": "Vigilance\n{2}{R}: Creatures you control get +1/+0 until end of turn."
   },
-  "4": {
+  "9": {
+    "name": "Fated Return",
+    "cost": "4BBB",
+    "type": "Instant",
+    "rules_text": "Put target creature card from a graveyard onto the battlefield under your control. It gains indestructible. If it's your turn, scry 2."
+  },
+  "10": {
+    "name": "Unravel the Aether",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Choose target artifact or enchantment. Its owner shuffles it into their library."
+  },
+  "11": {
+    "name": "Sunbond",
+    "cost": "3W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has \"Whenever you gain life, put that many +1/+1 counters on this creature.\""
+  },
+  "12": {
     "name": "Stormcaller of Keranos",
     "cost": "2R",
     "type": "Creature — Human Shaman",
     "rules_text": "Haste\n{1}{U}: Scry 1."
   },
-  "5": {
+  "13": {
     "name": "Reckless Reveler",
     "cost": "1R",
     "type": "Creature — Satyr",
     "rules_text": "{R}, Sacrifice this creature: Destroy target artifact."
   },
-  "6": {
+  "14": {
     "name": "Gorgon's Head",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has deathtouch.\nEquip {2}"
   },
-  "7": {
+  "15": {
+    "name": "Ornitharch",
+    "cost": "3WW",
+    "type": "Creature — Archon",
+    "rules_text": "Flying\nTribute 2\nWhen this creature enters, if tribute wasn't paid, create two 1/1 white Bird creature tokens with flying."
+  },
+  "16": {
+    "name": "Asphyxiate",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target untapped creature."
+  },
+  "17": {
+    "name": "Servant of Tymaret",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "Inspired — Whenever this creature becomes untapped, each opponent loses 1 life. You gain life equal to the life lost this way.\n{2}{B}: Regenerate this creature."
+  },
+  "18": {
+    "name": "Kiora's Follower",
+    "cost": "GU",
+    "type": "Creature — Merfolk",
+    "rules_text": "{T}: Untap another target permanent."
+  },
+  "19": {
     "name": "Nessian Demolok",
     "cost": "3GG",
     "type": "Creature — Beast",
     "rules_text": "Tribute 3\nWhen this creature enters, if tribute wasn't paid, destroy target noncreature permanent."
   },
-  "8": {
+  "20": {
+    "name": "Flame-Wreathed Phoenix",
+    "cost": "2RR",
+    "type": "Creature — Phoenix",
+    "rules_text": "Flying\nTribute 2\nWhen this creature enters, if tribute wasn't paid, it gains haste and \"When this creature dies, return it to its owner's hand.\""
+  },
+  "21": {
+    "name": "Silent Sentinel",
+    "cost": "5WW",
+    "type": "Creature — Archon",
+    "rules_text": "Flying\nWhenever this creature attacks, you may return target enchantment card from your graveyard to the battlefield."
+  },
+  "22": {
+    "name": "Retraction Helix",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature gains \"{T}: Return target nonland permanent to its owner's hand.\""
+  },
+  "23": {
     "name": "Divination",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Draw two cards."
   },
-  "9": {
+  "24": {
     "name": "Revoke Existence",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Exile target artifact or enchantment."
   },
-  "10": {
+  "25": {
+    "name": "Fated Retribution",
+    "cost": "4WWW",
+    "type": "Instant",
+    "rules_text": "Destroy all creatures and planeswalkers. If it's your turn, scry 2."
+  },
+  "26": {
+    "name": "Everflame Eidolon",
+    "cost": "1R",
+    "type": "Enchantment Creature — Spirit",
+    "rules_text": "Bestow {2}{R}\n{R}: This creature gets +1/+0 until end of turn. If it's an Aura, enchanted creature gets +1/+0 until end of turn instead.\nEnchanted creature gets +1/+1."
+  },
+  "27": {
+    "name": "Felhide Brawler",
+    "cost": "1B",
+    "type": "Creature — Minotaur",
+    "rules_text": "This creature can't block unless you control another Minotaur."
+  },
+  "28": {
+    "name": "Pheres-Band Raiders",
+    "cost": "5G",
+    "type": "Creature — Centaur Warrior",
+    "rules_text": "Inspired — Whenever this creature becomes untapped, you may pay {2}{G}. If you do, create a 3/3 green Centaur enchantment creature token."
+  },
+  "29": {
+    "name": "Eater of Hope",
+    "cost": "5BB",
+    "type": "Creature — Demon",
+    "rules_text": "Flying\n{B}, Sacrifice another creature: Regenerate this creature.\n{2}{B}, Sacrifice two other creatures: Destroy target creature."
+  },
+  "30": {
+    "name": "Sudden Storm",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "Tap up to two target creatures. Those creatures don't untap during their controllers' next untap steps. Scry 1."
+  },
+  "31": {
+    "name": "Plea for Guidance",
+    "cost": "5W",
+    "type": "Sorcery",
+    "rules_text": "Search your library for up to two enchantment cards, reveal them, put them into your hand, then shuffle."
+  },
+  "32": {
+    "name": "Satyr Nyx-Smith",
+    "cost": "2R",
+    "type": "Creature — Satyr Shaman",
+    "rules_text": "Haste\nInspired — Whenever this creature becomes untapped, you may pay {2}{R}. If you do, create a 3/1 red Elemental enchantment creature token with haste."
+  },
+  "33": {
+    "name": "Loyal Pegasus",
+    "cost": "W",
+    "type": "Creature — Pegasus",
+    "rules_text": "Flying\nThis creature can't attack or block alone."
+  },
+  "34": {
     "name": "Herald of Torment",
     "cost": "1BB",
     "type": "Enchantment Creature — Demon",
     "rules_text": "Bestow {3}{B}{B}\nFlying\nAt the beginning of your upkeep, you lose 1 life.\nEnchanted creature gets +3/+3 and has flying."
   },
-  "11": {
+  "35": {
     "name": "Kragma Butcher",
     "cost": "2R",
     "type": "Creature — Minotaur Warrior",
     "rules_text": "Inspired — Whenever this creature becomes untapped, it gets +2/+0 until end of turn."
   },
-  "12": {
+  "36": {
+    "name": "Oracle's Insight",
+    "cost": "3U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has \"{T}: Scry 1, then draw a card.\""
+  },
+  "37": {
     "name": "Nyxborn Wolf",
     "cost": "2G",
     "type": "Enchantment Creature — Wolf",
     "rules_text": "Bestow {4}{G}\nEnchanted creature gets +3/+1."
   },
-  "13": {
+  "38": {
     "name": "Siren Song Lyre",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has \"{2}, {T}: Tap target creature.\"\nEquip {2}"
   },
-  "14": {
+  "39": {
     "name": "Pheres-Band Tromper",
     "cost": "3G",
     "type": "Creature — Centaur Warrior",
     "rules_text": "Inspired — Whenever this creature becomes untapped, put a +1/+1 counter on it."
   },
-  "15": {
+  "40": {
+    "name": "Flitterstep Eidolon",
+    "cost": "1U",
+    "type": "Enchantment Creature — Spirit",
+    "rules_text": "Bestow {5}{U}\nThis creature can't be blocked.\nEnchanted creature gets +1/+1 and can't be blocked."
+  },
+  "41": {
     "name": "Oreskos Sun Guide",
     "cost": "1W",
     "type": "Creature — Cat Monk",
     "rules_text": "Inspired — Whenever this creature becomes untapped, you gain 2 life."
   },
-  "16": {
+  "42": {
     "name": "Courser of Kruphix",
     "cost": "1GG",
     "type": "Enchantment Creature — Centaur",
     "rules_text": "Play with the top card of your library revealed.\nYou may play lands from the top of your library.\nLandfall — Whenever a land you control enters, you gain 1 life."
   },
-  "17": {
+  "43": {
     "name": "Chorus of the Tides",
     "cost": "3U",
     "type": "Creature — Siren",
     "rules_text": "Flying\nHeroic — Whenever you cast a spell that targets this creature, scry 1."
   },
-  "18": {
+  "44": {
+    "name": "Vanguard of Brimaz",
+    "cost": "WW",
+    "type": "Creature — Cat Soldier",
+    "rules_text": "Vigilance\nHeroic — Whenever you cast a spell that targets this creature, create a 1/1 white Cat Soldier creature token with vigilance."
+  },
+  "45": {
+    "name": "Forsaken Drifters",
+    "cost": "3B",
+    "type": "Creature — Zombie",
+    "rules_text": "When this creature dies, mill four cards."
+  },
+  "46": {
+    "name": "Pillar of War",
+    "cost": "3",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "Defender\nAs long as this creature is enchanted, it can attack as though it didn't have defender."
+  },
+  "47": {
+    "name": "Forgestoker Dragon",
+    "cost": "4RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\n{1}{R}: This creature deals 1 damage to target creature. That creature can't block this combat. Activate only if this creature is attacking."
+  },
+  "48": {
+    "name": "Akroan Conscriptor",
+    "cost": "4R",
+    "type": "Creature — Human Shaman",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, gain control of another target creature until end of turn. Untap that creature. It gains haste until end of turn."
+  },
+  "49": {
     "name": "Sphinx's Disciple",
     "cost": "3UU",
     "type": "Creature — Human Wizard",
     "rules_text": "Flying\nInspired — Whenever this creature becomes untapped, draw a card."
   },
-  "19": {
+  "50": {
     "name": "Claim of Erebos",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{1}{B}, {T}: Target player loses 2 life.\""
   },
-  "20": {
+  "51": {
     "name": "Swordwise Centaur",
     "cost": "GG",
     "type": "Creature — Centaur Warrior",
     "rules_text": ""
   },
-  "21": {
+  "52": {
+    "name": "Drown in Sorrow",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "All creatures get -2/-2 until end of turn. Scry 1."
+  },
+  "53": {
+    "name": "Black Oak of Odunos",
+    "cost": "2B",
+    "type": "Creature — Zombie Treefolk",
+    "rules_text": "Defender\n{B}, Tap another untapped creature you control: This creature gets +1/+1 until end of turn."
+  },
+  "54": {
+    "name": "Meletis Astronomer",
+    "cost": "1U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, look at the top three cards of your library. You may reveal an enchantment card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "55": {
+    "name": "Elite Skirmisher",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, you may tap target creature."
+  },
+  "56": {
+    "name": "Aerie Worshippers",
+    "cost": "3U",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Inspired — Whenever this creature becomes untapped, you may pay {2}{U}. If you do, create a 2/2 blue Bird enchantment creature token with flying."
+  },
+  "57": {
     "name": "Great Hart",
     "cost": "3W",
     "type": "Creature — Elk",
     "rules_text": ""
   },
-  "22": {
+  "58": {
     "name": "Chromanticore",
     "cost": "WUBRG",
     "type": "Enchantment Creature — Manticore",
     "rules_text": "Bestow {2}{W}{U}{B}{R}{G}\nFlying, First strike, Vigilance, Trample, lifelink\nEnchanted creature gets +4/+4 and has flying, first strike, vigilance, trample, and lifelink."
   },
-  "23": {
+  "59": {
+    "name": "Pharagax Giant",
+    "cost": "4R",
+    "type": "Creature — Giant",
+    "rules_text": "Tribute 2\nWhen this creature enters, if tribute wasn't paid, this creature deals 5 damage to each opponent."
+  },
+  "60": {
     "name": "Pinnacle of Rage",
     "cost": "4RR",
     "type": "Sorcery",
     "rules_text": "Pinnacle of Rage deals 3 damage to each of two targets."
   },
-  "24": {
+  "61": {
+    "name": "Fated Intervention",
+    "cost": "2GGG",
+    "type": "Instant",
+    "rules_text": "Create two 3/3 green Centaur enchantment creature tokens. If it's your turn, scry 2."
+  },
+  "62": {
+    "name": "Scourge of Skola Vale",
+    "cost": "2G",
+    "type": "Creature — Hydra",
+    "rules_text": "Trample\nThis creature enters with two +1/+1 counters on it.\n{T}, Sacrifice another creature: Put a number of +1/+1 counters on this creature equal to the sacrificed creature's toughness."
+  },
+  "63": {
     "name": "Cyclops of One-Eyed Pass",
     "cost": "2RR",
     "type": "Creature — Cyclops",
     "rules_text": ""
   },
-  "25": {
+  "64": {
     "name": "Ghostblade Eidolon",
     "cost": "2W",
     "type": "Enchantment Creature — Spirit",
     "rules_text": "Bestow {5}{W}\nDouble strike\nEnchanted creature gets +1/+1 and has double strike."
   },
-  "26": {
+  "65": {
+    "name": "Setessan Oathsworn",
+    "cost": "1GG",
+    "type": "Creature — Satyr Warrior",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, put two +1/+1 counters on this creature."
+  },
+  "66": {
     "name": "Temple of Malice",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {B} or {R}."
   },
-  "27": {
+  "67": {
+    "name": "Fate Unraveler",
+    "cost": "3B",
+    "type": "Enchantment Creature — Hag",
+    "rules_text": "Whenever an opponent draws a card, this creature deals 1 damage to that player."
+  },
+  "68": {
+    "name": "Fall of the Hammer",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Target creature you control deals damage equal to its power to another target creature."
+  },
+  "69": {
     "name": "Impetuous Sunchaser",
     "cost": "1R",
     "type": "Creature — Human Soldier",
     "rules_text": "Flying, Haste\nThis creature attacks each combat if able."
   },
-  "28": {
+  "70": {
     "name": "Rise to the Challenge",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+0 and gains first strike until end of turn."
   },
-  "29": {
+  "71": {
+    "name": "Ashiok's Adept",
+    "cost": "2B",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, each opponent discards a card."
+  },
+  "72": {
+    "name": "Mischief and Mayhem",
+    "cost": "4G",
+    "type": "Sorcery",
+    "rules_text": "Up to two target creatures each get +4/+4 until end of turn."
+  },
+  "73": {
     "name": "Epiphany Storm",
     "cost": "R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{R}, {T}, Discard a card: Draw a card.\""
   },
-  "30": {
+  "74": {
     "name": "Fearsome Temper",
     "cost": "2R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has \"{2}{R}: Target creature can't block this creature this turn.\""
   },
-  "31": {
+  "75": {
+    "name": "Glimpse the Sun God",
+    "cost": "XW",
+    "type": "Instant",
+    "rules_text": "Tap X target creatures. Scry 1."
+  },
+  "76": {
+    "name": "Eye Gouge",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -1/-1 until end of turn. If it's a Cyclops, destroy it."
+  },
+  "77": {
     "name": "Temple of Enlightenment",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {U}."
   },
-  "32": {
+  "78": {
+    "name": "Searing Blood",
+    "cost": "RR",
+    "type": "Instant",
+    "rules_text": "Searing Blood deals 2 damage to target creature. When that creature dies this turn, Searing Blood deals 3 damage to the creature's controller."
+  },
+  "79": {
+    "name": "Forlorn Pseudamma",
+    "cost": "3B",
+    "type": "Creature — Zombie",
+    "rules_text": "Intimidate\nInspired — Whenever this creature becomes untapped, you may pay {2}{B}. If you do, create a 2/2 black Zombie enchantment creature token."
+  },
+  "80": {
+    "name": "Lightning Volley",
+    "cost": "3R",
+    "type": "Instant",
+    "rules_text": "Until end of turn, creatures you control gain \"{T}: This creature deals 1 damage to any target.\""
+  },
+  "81": {
+    "name": "Shrike Harpy",
+    "cost": "3BB",
+    "type": "Creature — Harpy",
+    "rules_text": "Flying\nTribute 2\nWhen this creature enters, if tribute wasn't paid, target opponent sacrifices a creature of their choice."
+  },
+  "82": {
     "name": "Nyxborn Shieldmate",
     "cost": "W",
     "type": "Enchantment Creature — Human Soldier",
     "rules_text": "Bestow {2}{W}\nEnchanted creature gets +1/+2."
   },
-  "33": {
+  "83": {
+    "name": "Gild",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "Exile target creature. Create a Gold token."
+  },
+  "84": {
     "name": "Hold at Bay",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Prevent the next 7 damage that would be dealt to any target this turn."
   },
-  "34": {
+  "85": {
+    "name": "Excoriate",
+    "cost": "3W",
+    "type": "Sorcery",
+    "rules_text": "Exile target tapped creature."
+  },
+  "86": {
+    "name": "Raised by Wolves",
+    "cost": "3GG",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, create two 2/2 green Wolf creature tokens.\nEnchanted creature gets +1/+1 for each Wolf you control."
+  },
+  "87": {
+    "name": "Siren of the Silent Song",
+    "cost": "1UB",
+    "type": "Creature — Zombie Siren",
+    "rules_text": "Flying\nInspired — Whenever this creature becomes untapped, each opponent discards a card, then each opponent mills a card."
+  },
+  "88": {
+    "name": "Fated Conflagration",
+    "cost": "1RRR",
+    "type": "Instant",
+    "rules_text": "Fated Conflagration deals 5 damage to target creature or planeswalker. If it's your turn, scry 2."
+  },
+  "89": {
+    "name": "Hero of Leina Tower",
+    "cost": "G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Heroic — Whenever you cast a spell that targets this creature, you may pay {X}. If you do, put X +1/+1 counters on this creature."
+  },
+  "90": {
+    "name": "Fated Infatuation",
+    "cost": "UUU",
+    "type": "Instant",
+    "rules_text": "Create a token that's a copy of target creature you control. If it's your turn, scry 2."
+  },
+  "91": {
     "name": "Weight of the Underworld",
     "cost": "3B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -3/-2."
   },
-  "35": {
+  "92": {
     "name": "Eternity Snare",
     "cost": "5U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "36": {
+  "93": {
+    "name": "Thassa's Rebuff",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {X}, where X is your devotion to blue."
+  },
+  "94": {
+    "name": "Setessan Starbreaker",
+    "cost": "3G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "When this creature enters, you may destroy target Aura."
+  },
+  "95": {
     "name": "Nyxborn Eidolon",
     "cost": "1B",
     "type": "Enchantment Creature — Spirit",
     "rules_text": "Bestow {4}{B}\nEnchanted creature gets +2/+1."
   },
-  "37": {
+  "96": {
     "name": "Springleaf Drum",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}, Tap an untapped creature you control: Add one mana of any color."
   },
-  "38": {
+  "97": {
     "name": "Mortal's Ardor",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+1 and gains lifelink until end of turn."
   },
-  "39": {
+  "98": {
     "name": "Siren of the Fanged Coast",
     "cost": "3UU",
     "type": "Creature — Siren",
     "rules_text": "Flying\nTribute 3\nWhen this creature enters, if tribute wasn't paid, gain control of target creature."
   },
-  "40": {
+  "99": {
     "name": "Dawn to Dusk",
     "cost": "2WW",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Return target enchantment card from your graveyard to your hand.\n• Destroy target enchantment."
   },
-  "41": {
+  "100": {
+    "name": "Griffin Dreamfinder",
+    "cost": "3WW",
+    "type": "Creature — Griffin",
+    "rules_text": "Flying\nWhen this creature enters, return target enchantment card from your graveyard to your hand."
+  },
+  "101": {
     "name": "Nyxborn Triton",
     "cost": "2U",
     "type": "Enchantment Creature — Merfolk",
     "rules_text": "Bestow {4}{U}\nEnchanted creature gets +2/+3."
   },
-  "42": {
+  "102": {
+    "name": "Thunderous Might",
+    "cost": "1R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhenever enchanted creature attacks, it gets +X/+0 until end of turn, where X is your devotion to red."
+  },
+  "103": {
+    "name": "Aspect of Hydra",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +X/+X until end of turn, where X is your devotion to green."
+  },
+  "104": {
+    "name": "Necrobite",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Target creature gains deathtouch until end of turn. Regenerate it."
+  },
+  "105": {
+    "name": "Ephara's Enlightenment",
+    "cost": "1WU",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, put a +1/+1 counter on enchanted creature.\nEnchanted creature has flying.\nWhenever a creature you control enters, you may return this Aura to its owner's hand."
+  },
+  "106": {
+    "name": "Skyreaping",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Skyreaping deals damage to each creature with flying equal to your devotion to green."
+  },
+  "107": {
+    "name": "Reap What Is Sown",
+    "cost": "1GW",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on each of up to three target creatures."
+  },
+  "108": {
+    "name": "Bolt of Keranos",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Bolt of Keranos deals 3 damage to any target. Scry 1."
+  },
+  "109": {
+    "name": "Hunter's Prowess",
+    "cost": "4G",
+    "type": "Sorcery",
+    "rules_text": "Until end of turn, target creature gets +3/+3 and gains trample and \"Whenever this creature deals combat damage to a player, draw that many cards.\""
+  },
+  "110": {
+    "name": "Whelming Wave",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Return all creatures to their owners' hands except for Krakens, Leviathans, Octopuses, and Serpents."
+  },
+  "111": {
     "name": "Temple of Plenty",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {G} or {W}."
   },
-  "43": {
+  "112": {
     "name": "Evanescent Intellect",
     "cost": "U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{1}{U}, {T}: Target player mills three cards.\""
   },
-  "44": {
+  "113": {
+    "name": "God-Favored General",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Inspired — Whenever this creature becomes untapped, you may pay {2}{W}. If you do, create two 1/1 white Soldier enchantment creature tokens."
+  },
+  "114": {
+    "name": "Satyr Wayfinder",
+    "cost": "1G",
+    "type": "Creature — Satyr",
+    "rules_text": "When this creature enters, reveal the top four cards of your library. You may put a land card from among them into your hand. Put the rest into your graveyard."
+  },
+  "115": {
     "name": "Nyxborn Rollicker",
     "cost": "R",
     "type": "Enchantment Creature — Satyr",
     "rules_text": "Bestow {1}{R}\nEnchanted creature gets +1/+1."
   },
-  "45": {
+  "116": {
     "name": "Stratus Walk",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature has flying.\nEnchanted creature can block only creatures with flying."
   },
-  "46": {
+  "117": {
     "name": "Thunder Brute",
     "cost": "4RR",
     "type": "Creature — Cyclops",
     "rules_text": "Trample\nTribute 3\nWhen this creature enters, if tribute wasn't paid, it gains haste until end of turn."
   },
-  "47": {
+  "118": {
     "name": "Snake of the Golden Grove",
     "cost": "4G",
     "type": "Creature — Snake",
     "rules_text": "Tribute 3\nWhen this creature enters, if tribute wasn't paid, you gain 4 life."
   },
-  "48": {
+  "119": {
     "name": "Mortal's Resolve",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+1 and gains indestructible until end of turn."
   },
-  "49": {
+  "120": {
     "name": "Sanguimancy",
     "cost": "4B",
     "type": "Sorcery",
     "rules_text": "You draw X cards and you lose X life, where X is your devotion to black."
   },
-  "50": {
+  "121": {
+    "name": "Graverobber Spider",
+    "cost": "3G",
+    "type": "Creature — Spider",
+    "rules_text": "Reach\n{3}{B}: This creature gets +X/+X until end of turn, where X is the number of creature cards in your graveyard. Activate only once each turn."
+  },
+  "122": {
+    "name": "Fanatic of Xenagos",
+    "cost": "1RG",
+    "type": "Creature — Centaur Warrior",
+    "rules_text": "Trample\nTribute 1\nWhen this creature enters, if tribute wasn't paid, it gets +1/+1 and gains haste until end of turn."
+  },
+  "123": {
+    "name": "Akroan Skyguard",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Flying\nHeroic — Whenever you cast a spell that targets this creature, put a +1/+1 counter on this creature."
+  },
+  "124": {
+    "name": "Scouring Sands",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "Scouring Sands deals 1 damage to each creature your opponents control. Scry 1."
+  },
+  "125": {
+    "name": "Marshmist Titan",
+    "cost": "6B",
+    "type": "Creature — Giant",
+    "rules_text": "This spell costs {X} less to cast, where X is your devotion to black."
+  },
+  "126": {
+    "name": "Nessian Wilds Ravager",
+    "cost": "4GG",
+    "type": "Creature — Hydra",
+    "rules_text": "Tribute 6\nWhen this creature enters, if tribute wasn't paid, you may have this creature fight another target creature."
+  },
+  "127": {
     "name": "Karametra's Favor",
     "cost": "1G",
     "type": "Enchantment — Aura",

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CHK.minamo-school-at-water-s-edge";
+case = "Minamo untaps a tapped legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Minamo, School at Water's Edge"];
+covers = ["602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "17784f90-89a1-47a5-83ef-ae60dfc30bd1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $legend;
+}

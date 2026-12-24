@@ -33,7 +33,8 @@ fn dropping_each_parsed_frame_receipt_refuses_publication() {
             let face = match subject {
                 FrameSyntaxSubject::Keyword(_) | FrameSyntaxSubject::KeywordMetadata(_) => continue,
                 FrameSyntaxSubject::CastingRestriction(_)
-                | FrameSyntaxSubject::DeckRestriction(_) => None,
+                | FrameSyntaxSubject::DeckRestriction(_)
+                | FrameSyntaxSubject::PartnerWith(_) => None,
                 FrameSyntaxSubject::BestowCost
                 | FrameSyntaxSubject::BuybackCost
                 | FrameSyntaxSubject::KickerCost
@@ -71,8 +72,8 @@ fn dropping_each_parsed_frame_receipt_refuses_publication() {
         }
     }
     // Nine ordinary cost/permission destinations, four procedure fixtures
-    // (including nonmana evoke), and twelve casting/deck restriction fixtures.
-    assert_eq!(checked, 26);
+    // (including nonmana evoke), and three card restriction fixtures.
+    assert_eq!(checked, 17);
 }
 
 #[test]

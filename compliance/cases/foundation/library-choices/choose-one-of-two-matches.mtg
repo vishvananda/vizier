@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.library_choices.choose_one_of_two_matches";
+case = "Grisly Salvage takes one of two cards that are both creature and land cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-choices", "persistence:library-choices-choose-one-of-two-matches"];
+covers = ["608.2c", "608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a89ebf63-63c9-42cd-98b4-ec852cd9b0a8" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top5;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top4;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $top3;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top2;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $top1;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = $top3;
+}

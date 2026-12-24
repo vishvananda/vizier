@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.pollenbright-druid";
+case = "One Druid puts one counter on a Bear and another proliferates a different permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Pollenbright Druid"];
+covers = ["700.2", "122.1a", "701.34a", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "828fe0c0-e280-4a8b-9e49-68cb34c2da97" as $counter { owner = A; zone = hand; }
+  card oracle "828fe0c0-e280-4a8b-9e49-68cb34c2da97" as $prolif { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $counter;
+  A choose for $counter choice 0 = 1;
+  A choose for $counter choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $prolif;
+  A choose for $prolif choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $prolif choice 0 = [$theirs];
+}

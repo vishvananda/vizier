@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/engine-fault-ability_definition",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-ability_definition",
+   "kind": "engine",
+   "card": "5753f4d6-08d0-4e12-85c5-875ee6441626",
+   "name": "Tidings of War",
+   "case": "set.HOB.tidings-of-war",
+   "task": "A396",
+   "kit": "K09",
+   "catalog_hash": "0507c996dcb4fda87a0846d1461a43df823497c615037c7dfc43cc0bfaaab1cd",
+   "boundary": "both",
+   "rule": "701.47a",
+   "note": "Casting it from the hand must resolve and amass Goblins 1 (then flashback amasses 3). The engine stops at the cast with 'engine fault: ability_definition' on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: ability_definition\nplayer-view: expected legal; adapter returned category 4; engine fault: ability_definition",
+   "check_sha": "101a1d64f883119e",
+   "mtg_sha": "b58f2e56cae9a833",
+   "state": "open"
+  }
+ ]
+}

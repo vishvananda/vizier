@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.ordinal_player.third";
+case = "Princess Irulan Corrino triggers just once from three draws by an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ordinal-player", "persistence:ordinal-player-third"];
+covers = ["121.1", "121.2", "603.2", "603.3", "119.3"];
+
+state {
+  card oracle "85f20d9d-588a-4b18-8cc3-3796150630ba" as $source { owner = B; zone = battlefield; }
+  card oracle "a3d287ec-1a39-4f91-acf1-7c1d2c00ed89" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCC.departed-deckhand-grant-lure";
+case = "A lured creature given evasion by Departed Deckhand is blocked by a Spirit while a Bear blocks another attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Departed Deckhand"];
+covers = ["509.1c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a620a765-97ba-4687-acfd-4dec7da75d9f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $sp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $mine;
+  A activate $card ability printed 3 targeting $mine;
+  A attack [$mine, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sp -> $mine, $bear -> $other];
+}

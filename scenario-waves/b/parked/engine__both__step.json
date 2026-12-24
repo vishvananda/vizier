@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/step",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/step",
+   "kind": "engine",
+   "card": "d499e473-aed8-4c8b-8cf0-a43bcc5f40cf",
+   "name": "Aurora Shifter",
+   "case": "set.M3C.aurora-shifter-again",
+   "task": "B079",
+   "kit": "B05",
+   "catalog_hash": "4ca20cd1aad86f6543ad65081c5ee68b922b75928a131b59ca284768ee6410cd",
+   "boundary": "both",
+   "rule": "707.9a",
+   "note": "The copy 'except it has this ability' loses the ability: at the next combat of A nothing triggers (trace step 64) and the game goes on to declare attackers. The energy ability of the same exception is kept. Before the copy, the same pattern waits for the payment (step 40).",
+   "observed": "native: FactReference(family=<FactFamily.TURN: 'turn'>, kind=<FactKind.TURN_STEP: 'TURN_FACT_KIND_STEP'>, subject=None, key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='step', value='STEP_BEGINNING_OF_COMBAT'); observed TypedValue(kind='step', value='STEP_DECLARE_ATTACKERS'); \nplayer-view: FactReference(family=<FactFamily.TURN: 'turn'>, kind=<FactKind.TURN_STEP: 'TURN_FACT_KIND_STEP'>, subject=None, key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='step', value='STEP_BEGINNING_OF_COMBAT'); observed TypedValue(kind='step', value='STEP_DECLARE_ATTACKERS'); ",
+   "check_sha": "6c143c00ea0018ba",
+   "mtg_sha": "2f37b324f7ee3abf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.M3C.aurora-shifter-again",
+  "mtg": "compliance = 5;\nid = \"set.M3C.aurora-shifter-again\";\ncase = \"The copy keeps the ability, so it triggers again at the next combat of A\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:M3C\", \"Aurora Shifter\"];\ncovers = [\"510.2\", \"603.12\", \"707.2\", \"707.9a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {}; mana B = {};\n  card oracle \"d499e473-aed8-4c8b-8cf0-a43bcc5f40cf\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca\" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"9880ba09-d5b8-4675-bfb4-2161d86d2d41\" as $brute { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $a3; card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $a2; card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $b3; card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $b2; card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $b1; }\n}\n\nactions {\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A attack [$card] at B hold;\n  A cast $brute targeting $card hold;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B block [];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  B attack [] at A;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = 1;\n  A choose for $card choice 0 = $drake;\n  A pass priority; B pass priority;\n  A attack [$card] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  B attack [] at A;\n  B pass priority; A pass priority;\n  B pass priority; A pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nturn.active_player = A;\nturn.step = beginning_of_combat;\n$card.name = \"Wind Drake\";\nA.counter[\"energy\"] = 4;\nB.life = 14;\n"
+ }
+}

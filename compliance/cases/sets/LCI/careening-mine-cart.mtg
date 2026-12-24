@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.careening-mine-cart";
+case = "A crewed Careening Mine Cart attacks and creates one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Careening Mine Cart"];
+covers = ["508.1m", "111.10a", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3775748-ff62-469f-916b-8e551ccce23c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $one; };
+  A attack [$card] at B;
+}

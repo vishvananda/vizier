@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.tale-of-tin-viel-two";
+case = "Chapter two returns a creature card of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Tale of Tinúviel"];
+covers = ["714.2b", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bce30bc5-b059-42bb-a9a4-5886f5607160" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $g;
+  A pass priority; B pass priority;
+}

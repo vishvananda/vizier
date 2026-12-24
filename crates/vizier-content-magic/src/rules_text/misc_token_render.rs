@@ -120,11 +120,20 @@ pub(crate) fn append_token_body_with_entry(
     if !matches!(count, TokenQuantity::Fixed(1)) {
         output.text("s");
     }
+    if let Some(loyalty) = &token.loyalty {
+        output.text(" with loyalty ");
+        output.token(number(loyalty.clone(), NumberStyle::Digits));
+    }
     let named = !named_legendary && name_token && !token_banding::has_default_name(catalog, token);
     let bands_with_other = named && token_banding::has_bands_with_other_ability(catalog, token);
     let sentence_characteristics = token.abilities_as_sentence && !bands_with_other;
+    let abilities = unnamed_abilities(catalog, token);
     if !token.keywords.is_empty() && !sentence_characteristics {
-        output.text(" with ");
+        output.text(if token.loyalty.is_some() {
+            " and "
+        } else {
+            " with "
+        });
         for (index, keyword) in token.keywords.iter().enumerate() {
             if index != 0 {
                 output.text(" and ");
@@ -136,7 +145,7 @@ pub(crate) fn append_token_body_with_entry(
         output.text(" named ");
         output.token(RulesTextToken::LiteralCardName(token.name));
     }
-    if sentence_characteristics && (!token.keywords.is_empty() || !token.abilities.is_empty()) {
+    if sentence_characteristics && (!token.keywords.is_empty() || !abilities.is_empty()) {
         output.text(if matches!(count, TokenQuantity::Fixed(1)) {
             ". It has "
         } else {
@@ -150,9 +159,9 @@ pub(crate) fn append_token_body_with_entry(
         }
     }
     let mut keyword_ending = false;
-    if !token.abilities.is_empty() {
+    if !abilities.is_empty() {
         let renderer = RulesTextRenderer::for_embedded_token(catalog, source)?;
-        let report = renderer.render_current(token.name, &token.abilities, &[], &[]);
+        let report = renderer.render_current(token.name, &abilities, &[], &[]);
         if let Some(error) = report.errors.into_iter().next() {
             return Err(error.kind);
         }
@@ -176,7 +185,7 @@ pub(crate) fn append_token_body_with_entry(
                 } else {
                     " and \""
                 }
-            } else if index == 0 && token.keywords.is_empty() {
+            } else if index == 0 && token.keywords.is_empty() && token.loyalty.is_none() {
                 " with \""
             } else {
                 " and \""
@@ -210,9 +219,34 @@ pub(crate) fn append_token_body_with_entry(
         token_banding::append_reminder(output, token.name);
     }
     Ok(
-        (token.abilities.is_empty() || keyword_ending || (named && !sentence_characteristics))
+        (abilities.is_empty() || keyword_ending || (named && !sentence_characteristics))
             && !bands_with_other,
     )
+}
+
+/// The abilities that the keyword list does not name already. A token with
+/// flanking has the marker that filters test and the triggered ability (rule
+/// 702.25a), and its text names flanking once.
+fn unnamed_abilities(
+    catalog: &DefinitionCatalog,
+    token: &crate::TokenDefinition,
+) -> Vec<crate::AbilityDefId> {
+    let marked = catalog
+        .registries
+        .keywords
+        .id_for("Flanking")
+        .is_some_and(|flanking| token.keywords.contains(&flanking));
+    token
+        .abilities
+        .iter()
+        .copied()
+        .filter(|id| {
+            !marked
+                || !catalog
+                    .ability(*id)
+                    .is_some_and(|ability| crate::flanking::is_flanking(catalog, ability))
+        })
+        .collect()
 }
 
 fn draw_artifact_name(
@@ -249,18 +283,16 @@ fn draw_artifact_name(
     {
         return None;
     }
-    let (name, subtype) = match (
+    let subtype = match (
         cost.symbols.as_slice(),
         activation.taps_source,
         ability.additional_costs.as_slice(),
     ) {
-        ([ManaSymbol::Generic(2)], false, []) => ("Clue Token", "Clue"),
-        ([ManaSymbol::Generic(1)], true, [AdditionalCostDefinition::DiscardChosenCard]) => {
-            ("Blood", "Blood")
-        }
+        ([ManaSymbol::Generic(2)], false, []) => "Clue",
+        ([ManaSymbol::Generic(1)], true, [AdditionalCostDefinition::DiscardChosenCard]) => "Blood",
         _ => return None,
     };
-    if catalog.registries.card_names.id_for(name) != Some(token.name)
+    if !named_after_subtype(catalog, token, subtype)
         || token.type_line.subtypes != [catalog.registries.subtypes.id_for(subtype)?]
     {
         return None;
@@ -274,8 +306,21 @@ fn draw_artifact_name(
     (decoder.integer(*count).ok() == Some(1)).then_some(subtype)
 }
 
+/// Whether the token has the name that rule 111.4 derives from this subtype.
+fn named_after_subtype(
+    catalog: &DefinitionCatalog,
+    token: &crate::TokenDefinition,
+    subtype: &str,
+) -> bool {
+    catalog
+        .registries
+        .card_names
+        .id_for(&format!("{subtype} Token"))
+        == Some(token.name)
+}
+
 fn is_treasure(catalog: &DefinitionCatalog, token: &crate::TokenDefinition) -> bool {
-    catalog.registries.card_names.id_for("Treasure") == Some(token.name)
+    named_after_subtype(catalog, token, "Treasure")
         && catalog
             .registries
             .subtypes
@@ -318,7 +363,7 @@ fn is_blood(catalog: &DefinitionCatalog, token: &crate::TokenDefinition) -> bool
     else {
         return false;
     };
-    catalog.registries.card_names.id_for("Blood") == Some(token.name)
+    named_after_subtype(catalog, token, "Blood")
         && token.type_line.card_types == [artifact]
         && token.type_line.subtypes == [blood]
         && token.type_line.supertypes.is_empty()
@@ -359,12 +404,27 @@ fn is_powerstone(catalog: &DefinitionCatalog, token: &crate::TokenDefinition) ->
     let Some(artifact) = catalog.registries.card_types.id_for("Artifact") else {
         return false;
     };
-    catalog.registries.card_names.id_for("Powerstone") == Some(token.name)
-        && catalog.registries.subtypes.id_for("Powerstone").is_some_and(|subtype| token.type_line.subtypes == [subtype])
-        && token.type_line.card_types == [artifact] && token.power.is_none() && token.toughness.is_none() && token.keywords.is_empty()
+    named_after_subtype(catalog, token, "Powerstone")
+        && catalog
+            .registries
+            .subtypes
+            .id_for("Powerstone")
+            .is_some_and(|subtype| token.type_line.subtypes == [subtype])
+        && token.type_line.card_types == [artifact]
+        && token.power.is_none()
+        && token.toughness.is_none()
+        && token.keywords.is_empty()
         && token.abilities.len() == 1
-        && catalog.ability(token.abilities[0]).and_then(|ability| ability.activation.as_ref()).is_some_and(|activation| {
-            activation.taps_source && activation.is_mana_ability && activation.source_disposition == crate::ActivationSourceDisposition::None
-                && activation.mana_spend_restrictions == [crate::ManaSpendRestrictionDefinition::CastSpellWithCardTypeOrNonSpellCosts(artifact)]
-        })
+        && catalog
+            .ability(token.abilities[0])
+            .and_then(|ability| ability.activation.as_ref())
+            .is_some_and(|activation| {
+                activation.taps_source
+                    && activation.is_mana_ability
+                    && activation.source_disposition == crate::ActivationSourceDisposition::None
+                    && activation.mana_spend_restrictions
+                        == crate::ManaSpendRestrictionDefinition::cast_card_type_or_non_spell_costs(
+                            artifact,
+                        )
+            })
 }

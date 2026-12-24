@@ -50,6 +50,7 @@ tagged_kinds! {
         ExileLinkedTarget = 9,
         ReturnAtNextEndStep = 10,
         ReturnDelayedGroup = 11,
+        ExileAndReturnTransformedUnderOwner = 12,
     }
 }
 
@@ -69,6 +70,14 @@ tagged_kinds! {
         BattlefieldArrivalsWithControlLoss = 3,
         /// Exile the selected objects; return the actual exile arrivals at the next end step.
         ExileAndReturnAtNextEndStep = 4,
+        /// Put the objects on top of their owners' libraries as one move
+        /// (rule 401.4). Each owner's objects are listed from the top down.
+        OnTopOfOwnersLibraries = 5,
+        /// As `OnTopOfOwnersLibraries`, on the bottom. Each owner's objects
+        /// are listed from the bottom up.
+        AtBottomOfOwnersLibraries = 6,
+        /// As `AtBottomOfOwnersLibraries`, in a random order (rule 401.4).
+        AtRandomBottomOfOwnersLibraries = 7,
     }
 }
 
@@ -174,7 +183,7 @@ mod selected_exile_mode_tests {
         let mode = ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep;
         assert_eq!(mode.tag(), 4);
         assert_eq!(ObjectSetZoneChangeMode::from_operand(4), Some(mode));
-        for value in [-1, 0, 5, 256] {
+        for value in [-1, 0, 8, 256] {
             assert_eq!(ObjectSetZoneChangeMode::from_operand(value), None);
         }
     }

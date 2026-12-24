@@ -6,8 +6,22 @@
     "81",
     "320"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.colorless",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.BRO.surge-engine",
+    "set.BRO.surge-engine-defender",
+    "set.BRO.surge-engine-defender-legal",
+    "set.BRO.surge-engine-draw-legal",
+    "set.BRO.surge-engine-early-blue",
+    "set.BRO.surge-engine-early-blue-legal",
+    "set.BRO.surge-engine-not-blue",
+    "set.BRO.surge-engine-twice",
+    "set.BRO.surge-engine-unblockable",
+    "set.BRO.surge-engine-unblockable-legal"
+  ]
 }

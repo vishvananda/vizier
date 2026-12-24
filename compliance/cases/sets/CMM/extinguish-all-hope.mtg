@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.extinguish-all-hope";
+case = "Extinguish All Hope destroys the creatures that are not enchantments and leaves enchantment creatures and noncreature permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Extinguish All Hope"];
+covers = ["701.8a", "205.2a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "c7ca25f3-7a22-477b-8546-4c2597d5d1ff" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $spirit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $own_spirit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

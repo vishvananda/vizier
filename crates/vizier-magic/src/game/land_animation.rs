@@ -18,6 +18,7 @@ pub(super) fn plan(
         engine,
         next_id(sink)?,
         super::effect_creation::ContinuousEffectContext {
+            color_words: None,
             source_object: &source.source,
             duration_source: &source.source,
             controller: source.controller,

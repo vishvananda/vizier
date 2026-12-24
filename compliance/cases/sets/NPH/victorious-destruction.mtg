@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NPH.victorious-destruction";
+case = "Victorious Destruction destroys a land and an artifact and the controller of each, not the owner, loses one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Victorious Destruction"];
+covers = ["119.3", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "fa5d6c02-53b2-4144-87cb-e223b529ba7d" as $v1 { owner = A; zone = hand; }
+  card oracle "fa5d6c02-53b2-4144-87cb-e223b529ba7d" as $v2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $v1 targeting $land;
+  A cast $v2 targeting $bauble;
+}

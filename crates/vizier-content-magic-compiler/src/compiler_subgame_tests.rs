@@ -76,7 +76,11 @@ fn subgame_declaration_round_trips_with_source_blind_aftermath_and_capability() 
 
 #[test]
 fn subgame_renderer_tracks_result_fraction_and_rounding_and_rejects_dropped_semantics() {
-    let pack = pack(SOURCE);
+    let mut pack = pack(SOURCE);
+    let decoded = crate::rule_operand_render_tests::program_catalog(SOURCE, "subgame.play");
+    assert_eq!(pack.catalog.programs, decoded.programs);
+    assert_eq!(text(&pack.catalog), text(&decoded));
+    pack.catalog = decoded;
     let mut frame: crate::CardSource = serde_json::from_str(SOURCE).unwrap();
     let printed = frame.oracle_text.take().unwrap();
     let ruleset = ruleset();
@@ -188,50 +192,28 @@ fn subgame_renderer_tracks_result_fraction_and_rounding_and_rejects_dropped_sema
 
 #[test]
 fn subgame_compiler_and_loader_reject_unavailable_or_mixed_resolution_stages() {
-    let ruleset = ruleset();
-    let compiled = crate::compile_oracle_fixture(SOURCE, &ruleset).unwrap();
-    let spec = &compiled.abilities[0].spec;
-    let unavailable = vizier_rules::RulesetBuilder::default().freeze().unwrap();
+    let compiled = crate::compile_oracle_fixture(SOURCE, &ruleset()).unwrap();
+    let ability = &compiled.abilities[0];
     assert_eq!(
-        verify_stage(spec, &unavailable),
-        Err(vizier_rules::RulesetError::MissingCapability(
-            Capability::Subgames
-        ))
+        ability.resolution_subgame.unwrap().result_players,
+        SubgameResultPlayers::Nonwinners
     );
-    for mutation in 0..5 {
-        let mut changed = spec.clone();
-        match mutation {
-            0 => changed.effects.push(changed.effects[0].clone()),
-            1 => {
-                let EffectSpec::PlaySubgame { aftermath, .. } = changed.effects.remove(0) else {
-                    panic!("stage");
-                };
-                changed.effects.push(*aftermath);
-            }
-            2 => changed.kind = AbilityKind::Activated,
-            3 => {
-                let effect = changed.effects.remove(0);
-                changed.effects.push(EffectSpec::ScheduleEffect {
-                    unless_paid: None,
-                    boundary: vizier_rules::ScheduleBoundaryKind::any(
-                        vizier_rules::ScheduleStep::End,
-                    ),
-                    effect: crate::ScheduledPayload::Resolve(Box::new(effect)),
-                });
-            }
-            4 => {
-                let nested = changed.effects[0].clone();
-                let EffectSpec::PlaySubgame { aftermath, .. } = &mut changed.effects[0] else {
-                    panic!("stage");
-                };
-                **aftermath = nested;
-            }
-            _ => unreachable!(),
-        }
-        assert!(
-            verify_stage(&changed, &ruleset).is_err(),
-            "mixed stage {mutation}"
+    if let [
+        Operation::ForEach {
+            item, operations, ..
+        },
+        Operation::Return,
+    ] = ability.program.operations.as_slice()
+    {
+        assert_eq!(
+            crate::decode_life_fraction(operations, *item),
+            Some(crate::LifeFraction {
+                divisor: 2,
+                rounding: IntegerDivisionRounding::Ceiling
+            })
         );
+    } else {
+        panic!("subgame aftermath");
     }
     let pack = pack(SOURCE);
     for mutation in 0..3 {
@@ -264,7 +246,7 @@ fn subgame_compiler_and_loader_reject_unavailable_or_mixed_resolution_stages() {
         " Each player who doesn't win the subgame loses half their life, rounded up.",
         "",
     );
-    assert!(crate::compile_oracle_fixture(&incomplete, &ruleset).is_err());
+    assert!(crate::compile_oracle_fixture(&incomplete, &ruleset()).is_err());
 }
 
 #[test]

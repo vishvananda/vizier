@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.voracious-hydra";
+case = "Voracious Hydra enters with two counters for X of two and doubles them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Voracious Hydra"];
+covers = ["107.3m", "614.1c", "700.2b", "701.10e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ff8f5a4b-112a-425e-b489-7ee26d1d9fb3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+}

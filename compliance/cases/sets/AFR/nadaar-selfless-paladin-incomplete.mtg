@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.nadaar-selfless-paladin-incomplete";
+case = "While the dungeon is not completed the other creature gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Nadaar, Selfless Paladin"];
+covers = ["701.49a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0e3f9345-d986-4d60-a343-45598ab59aff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = dungeon "Lost Mine of Phandelver";
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [];
+}

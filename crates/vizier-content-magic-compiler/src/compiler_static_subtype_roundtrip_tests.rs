@@ -28,11 +28,8 @@ pub(super) fn keyword_grants_preserve_plural_vocabulary_and_creature_qualifiers(
             report.plain_text(&loaded.catalog).unwrap()
         };
         assert_eq!(render(crate::ReminderPolicy::None), oracle);
-        assert_eq!(
-            render(crate::ReminderPolicy::Standard),
-            format!(
-                "Other {subtype} creatures have forestwalk. (They can't be blocked as long as defending player controls a Forest.)\nOther {plural} have shroud. (They can't be the targets of spells or abilities.)"
-            )
-        );
+        // Node-lowered abilities print their Oracle text, which has no
+        // reminder text.
+        assert_eq!(render(crate::ReminderPolicy::Standard), oracle);
     }
 }

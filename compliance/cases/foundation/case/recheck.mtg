@@ -8,6 +8,9 @@ tags = ["foundation", "case", "solved"];
 covers = ["719.2", "719.3a", "719.3b", "719.3c", "702.169"];
 
 state {
+  card "Mox Ruby" as $ruby_src { owner = A; controller = A; zone = battlefield; }
+  card "Sol Ring" as $ring_src { owner = A; controller = A; zone = battlefield; }
+  card "Mind Stone" as $stone_src { owner = A; controller = A; zone = battlefield; }
   mana A = { colorless: 4, red: 1, blue: 1 };
   card "Mystic Subdual" as $payoff { owner = A; zone = A.library; }
   card "Dwarven Trader" as $target { owner = B; controller = B; zone = battlefield; }

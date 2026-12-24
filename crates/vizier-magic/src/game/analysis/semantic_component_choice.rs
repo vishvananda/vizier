@@ -69,6 +69,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Ok(None),

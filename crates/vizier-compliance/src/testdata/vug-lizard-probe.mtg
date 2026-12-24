@@ -25,7 +25,9 @@ state {
   card @blocker as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana B = { red: 2, colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

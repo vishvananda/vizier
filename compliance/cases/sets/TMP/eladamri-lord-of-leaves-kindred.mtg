@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.eladamri-lord-of-leaves-kindred";
+case = "A noncreature Elf permanent has shroud too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Eladamri, Lord of Leaves"];
+covers = ["702.18a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "dcbb6b0e-2219-4ba4-9720-3e58b59b4328" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $smelt targeting $core;
+}

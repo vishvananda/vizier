@@ -57,6 +57,10 @@ impl SemanticOpaqueFaceDown {
         (self.rule == crate::game::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS
             && self.cast_method == Some(self.rule)
             && payment_valid)
+            // An effect turned the permanent face down; how it was cast
+            // before does not change.
+            || (self.rule == crate::game::turn_face_down::TURNED_FACE_DOWN
+                && self.mask_payment.is_none())
             || ([
                 crate::game::morph::MORPH_FACE_DOWN,
                 crate::game::morph::DISGUISE_FACE_DOWN,
@@ -87,6 +91,7 @@ impl SemanticOpaqueFaceDown {
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
             crate::game::manifest::MANIFEST_FACE_DOWN,
             crate::game::cloak::CLOAK_FACE_DOWN,
+            crate::game::turn_face_down::TURNED_FACE_DOWN,
         ]
         .contains(&self.rule)
         {
@@ -113,16 +118,9 @@ impl SemanticOpaqueFaceDown {
                 .iter()
                 .any(|ability| ability.mechanic == mechanic);
         }
-        let (Some(creature), Some(cost), Some(payment)) = (
-            pack.creature_type(),
-            pack.locked_mana_cost(card),
-            self.mask_payment.as_ref(),
-        ) else {
+        let Some(payment) = self.mask_payment.as_ref() else {
             return false;
         };
-        if !pack.is_creature(card) {
-            return false;
-        }
         let spent = payment
             .iter()
             .map(|unit| ManaUnit {
@@ -137,7 +135,7 @@ impl SemanticOpaqueFaceDown {
                 expires: ManaExpiry::Step,
             })
             .collect::<Vec<_>>();
-        crate::game::face_down_cast::payable_from_spent(&spent, &cost, creature)
+        crate::game::face_down_cast::payable_from_spent(pack, card, &spent)
     }
 }
 
@@ -199,6 +197,22 @@ impl SemanticRowRepresentation {
         })
     }
 
+    /// A token, a spell copy or a rules-created object such as a dungeon
+    /// ceases to exist when it leaves its zone. No card succeeds it.
+    pub(in crate::game::analysis) fn leaves_no_card(&self) -> bool {
+        self.is_token()
+            || self.known().is_some_and(|value| match &value.substrate {
+                CardSubstrate::Virtual { kind, .. } => match kind {
+                    crate::state::VirtualObjectKind::SpellCopy
+                    | crate::state::VirtualObjectKind::RulesCreated => true,
+                    crate::state::VirtualObjectKind::Conjured => false,
+                },
+                CardSubstrate::Components { .. }
+                | CardSubstrate::Opaque { .. }
+                | CardSubstrate::Token { .. } => false,
+            })
+    }
+
     #[must_use]
     pub fn is_face_down(&self) -> bool {
         match self {
@@ -216,18 +230,24 @@ pub(super) fn export(
     events: &mut PaymentEvents,
     reference: impl FnMut(&ObjectReference) -> Result<SemanticObjectReference, SimulationError>,
 ) -> Result<SemanticCardRepresentation, SimulationError> {
-    let copy_entries = value.copy.as_ref().map_or(0, |copy| {
-        let values = &copy.copiable;
-        [
-            values.type_line.supertypes.len(),
-            values.type_line.card_types.len(),
-            values.type_line.subtypes.len(),
-            values.abilities.len(),
-            values.keywords.len(),
-        ]
-        .into_iter()
-        .fold(0usize, usize::saturating_add)
-    });
+    let copy_entries = value
+        .copy
+        .iter()
+        .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
+        .map(|layer| {
+            let values = &layer.copiable;
+            [
+                values.type_line.supertypes.len(),
+                values.type_line.card_types.len(),
+                values.type_line.subtypes.len(),
+                values.abilities.len(),
+                values.keywords.len(),
+                1,
+            ]
+            .into_iter()
+            .fold(0usize, usize::saturating_add)
+        })
+        .fold(0usize, usize::saturating_add);
     if value.components().len().saturating_add(copy_entries) > 1024 {
         return Err(SimulationError::WorkBudget);
     }
@@ -248,8 +268,12 @@ pub(super) fn export(
     crate::state::validate_card_like(value).map_err(|_| SimulationError::InvalidObservation)?;
     crate::state::validate_card_like_content(engine.pack.catalog(), value)
         .map_err(|_| SimulationError::InvalidObservation)?;
-    if let Some(copy) = &value.copy {
-        crate::state::validate_copiable_shape(&copy.copiable)
+    for layer in value
+        .copy
+        .iter()
+        .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
+    {
+        crate::state::validate_copiable_shape(&layer.copiable)
             .map_err(|_| SimulationError::InvalidObservation)?;
     }
     let mut components = BTreeMap::new();

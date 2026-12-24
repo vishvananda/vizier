@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ELD.witch-s-oven";
+case = "A sacrificed creature with toughness 4 gives two Food tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Witch's Oven"];
+covers = ["602.2b", "701.21a", "608.2c", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8fa0fe02-2452-4386-8e0c-165757b0f0a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $big; };
+}

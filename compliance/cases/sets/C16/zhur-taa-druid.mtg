@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C16.zhur-taa-druid";
+case = "Zhur-Taa Druid makes green mana and deals one damage to the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Zhur-Taa Druid"];
+covers = ["605.1a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5979310e-38c8-489f-ab9e-2723af98a3a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+}

@@ -114,6 +114,7 @@ pub(super) fn collect_triggers(
             kind,
             before,
             after,
+            ..
         } if *kind == LORE_COUNTER => {
             observe(
                 query,

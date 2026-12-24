@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.kicker_branch.bottom_paid";
+case = "Rona's Vortex puts the permanent on the bottom of the library when kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "kicker", "persistence:kicker-branch-bottom-paid"];
+covers = ["400.7", "702.33d", "702.33e"];
+
+state {
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  card oracle "21989fad-9672-46d4-b7d5-101906e7aed2" as $spell { owner = A; zone = hand; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$target]; choice 0 = true; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

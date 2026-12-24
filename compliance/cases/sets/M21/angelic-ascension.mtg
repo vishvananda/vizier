@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M21.angelic-ascension";
+case = "Angelic Ascension exiles a creature and a planeswalker, and their controller gets a 4/4 white flying Angel for each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Angelic Ascension"];
+covers = ["115.1a", "406.2", "111.2", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5a898412-5b1e-4217-ac78-5b4099ed8e16" as $first { owner = A; zone = hand; }
+  card oracle "5a898412-5b1e-4217-ac78-5b4099ed8e16" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $second targeting $jace;
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$created_token_1 -> $drake];
+}

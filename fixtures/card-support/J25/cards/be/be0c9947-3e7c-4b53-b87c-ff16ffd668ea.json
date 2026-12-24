@@ -5,8 +5,14 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.J25.slimy-piper",
+    "set.J25.slimy-piper-four"
+  ]
 }

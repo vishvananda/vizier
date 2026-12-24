@@ -1,21 +1,6 @@
 //! Compile the same public coordinated draw procedure for spells and triggers.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectSpec};
-use vizier_content_magic::bounded_player_draws::Terms;
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 use vizier_rules::{Program, ProgramKind};
-
-pub(crate) fn ability(terms: Terms, entry: bool) -> (AbilityAst, &'static str, &'static str) {
-    let effect = EffectSpec::BoundedPlayerDraws(terms);
-    let ast = if entry {
-        crate::compiler_triggers::source_zone_change_effect_ast(
-            None,
-            Some(crate::AbilityZone::Battlefield),
-            effect,
-        )
-    } else {
-        crate::ability_spec::spell_effects(Vec::new(), vec![effect], None)
-    };
-    (ast, "draw.bounded_players", "draw.bounded_players")
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [EffectSpec::BoundedPlayerDraws(terms)] = spec.effects.as_slice() else {

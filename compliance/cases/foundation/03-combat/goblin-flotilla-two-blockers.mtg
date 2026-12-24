@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.combat.goblin_flotilla_two_blockers";
+case = "Each creature blocking the Flotilla gains first strike independently";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "first-strike", "optional-payment", "delayed-trigger"];
+covers = ["509.1h", "603.1", "603.7", "702.7b"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "014ca38f-d4ac-4417-bfa8-785a7d6fce43" as $flotilla { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { counters = {"-1/-1": 1}; owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$flotilla] at B hold;
+  A payment cancel;
+  A attack [$flotilla] at B hold;
+  B block [$first -> $flotilla, $second -> $flotilla];
+  A choose for $flotilla choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

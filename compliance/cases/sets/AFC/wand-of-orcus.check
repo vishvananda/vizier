@@ -1,0 +1,14 @@
+legal;
+B.life = 18;
+$wall.zone = B.graveyard;
+$c2.zone = battlefield;
+$c2.damage = 2;
+$theirs.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Zombie"];
+battlefield.objects = [$card, $x, $z, $c2, $theirs, $created_token_1, $created_token_2];

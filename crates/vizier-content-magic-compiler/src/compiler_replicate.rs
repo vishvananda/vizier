@@ -1,41 +1,15 @@
 //! Replicate binds a repeatable casting cost to its own cast trigger (CR 702.56).
-use crate::{AbilityAst, CatalogError, EffectSpec, SpellCopySpec};
+use crate::{EffectSpec, SpellCopySpec};
 
-pub(super) fn replicate(
-    cost: vizier_content_magic::ReplicateCost<crate::ManaCostExpr>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let ast =
-        crate::compiler_cast_copy::cast_trigger(SpellCopySpec::SourceForReplicatePayments(cost));
-    (ast, "keyword.replicate", "keyword.replicate")
-}
-
-pub(super) fn register_capture(
-    catalog: &mut vizier_content_magic::CatalogAssembler,
+pub(super) fn payment(
     spec: &crate::AbilitySpec,
-    trigger: &mut Option<vizier_content_magic::TriggerDefinition>,
-) -> Result<(), CatalogError> {
+) -> Option<&vizier_content_magic::ReplicateCost<crate::ManaCostExpr>> {
     let [EffectSpec::CopyTargetSpell(SpellCopySpec::SourceForReplicatePayments(cost))] =
         spec.effects.as_slice()
     else {
-        return Ok(());
+        return None;
     };
-    let cost = match cost {
-        vizier_content_magic::ReplicateCost::Mana(mana) => {
-            let id = crate::CostExprId::from_index(
-                u32::try_from(catalog.cost_count()).map_err(|_| CatalogError::InvalidReference)?,
-            );
-            catalog.push_cost(mana.clone());
-            vizier_content_magic::ReplicateCost::Mana(id)
-        }
-        vizier_content_magic::ReplicateCost::Energy(count) => {
-            vizier_content_magic::ReplicateCost::Energy(*count)
-        }
-    };
-    trigger
-        .as_mut()
-        .ok_or(CatalogError::InvalidReference)?
-        .captures = vec![crate::TriggerCapture::ReplicatePayments(cost)];
-    Ok(())
+    Some(cost)
 }
 
 pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &EffectSpec) -> bool {

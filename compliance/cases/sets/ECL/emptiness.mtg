@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECL.emptiness";
+case = "Emptiness evoked with two white mana returns a creature card with mana value 3 and puts no counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Emptiness"];
+covers = ["603.4", "702.74a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "dc5dd7f7-375e-4d51-85cb-1abf16ca3854" as $card { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $three { owner = A; zone = graveyard; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $four { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $three;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

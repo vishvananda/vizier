@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AKH.champion-of-rhonas-not-exerted";
+case = "A Champion of Rhonas that attacks without being exerted puts no creature onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Champion of Rhonas"];
+covers = ["701.43a", "603.12", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "517502e4-4588-4327-b2c0-451f4531fecc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

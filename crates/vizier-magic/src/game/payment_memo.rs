@@ -4,15 +4,16 @@
 //! of a payment and again by every source paid.
 
 use std::cell::RefCell;
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
 use std::hash::{Hash, Hasher};
+use std::sync::Arc;
 
 use vizier_core::{ObjectId, PlayerId};
 
 use super::in_flight::{InFlightStage, InFlightSubject};
 use super::mana::ManaSpendPermissions;
 use super::payment::ManaProductionQuery;
-use super::turn::LiveStaticRestriction;
+use super::turn::LiveStaticRestrictions;
 use super::{EngineFault, MagicEngine, ManaAbilityActivation};
 use crate::state::fast_hash::FastMap;
 use crate::state::{FlowAddress, MagicState, ManaUnit};
@@ -21,6 +22,8 @@ use crate::state::{FlowAddress, MagicState, ManaUnit};
 struct Memo {
     payable: FastMap<(PlayerId, u64), Vec<ManaAbilityActivation>>,
     static_cost_sources: Option<Vec<ObjectId>>,
+    record_holders: FastMap<PlayerId, Arc<RecordHolders>>,
+    permission_sources: FastMap<PermissionKind, Arc<Vec<ObjectId>>>,
     land_mana_kinds: FastMap<
         (
             crate::state::FlowAddress,
@@ -30,8 +33,8 @@ struct Memo {
         super::payment::qualification::ManaKinds,
     >,
     /// The static restrictions live on the battlefield, once asked.
-    live_static_restrictions: Option<Vec<LiveStaticRestriction>>,
-    activation_trigger_sources: Option<(FlowAddress, bool)>,
+    live_static_restrictions: Option<LiveStaticRestrictions>,
+    activation_trigger_sources: Option<(FlowAddress, Arc<[ObjectId]>)>,
     spend_permissions: FastMap<PlayerId, ManaSpendPermissions>,
     structural_abilities: FastMap<(PlayerId, bool, bool), Vec<ManaAbilityActivation>>,
 }
@@ -126,6 +129,54 @@ pub(super) fn key_for(
     hasher.finish()
 }
 
+/// The sources whose permission names each card of an exile record.
+pub(super) type RecordHolders = BTreeMap<ObjectId, Vec<ObjectId>>;
+
+pub(super) fn record_holders(state: &MagicState, player: PlayerId) -> Option<Arc<RecordHolders>> {
+    find(state, |memo| memo.record_holders.get(&player).cloned())
+}
+
+pub(super) fn remember_record_holders(
+    state: &MagicState,
+    player: PlayerId,
+    holders: Arc<RecordHolders>,
+) {
+    with_memo(state, |memo| {
+        memo.record_holders.insert(player, holders);
+    });
+}
+
+/// The kinds of permission whose sources a state is scanned for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) enum PermissionKind {
+    /// A static permission to play cards of a zone.
+    Play,
+    /// A limited permission to cast permanent spells from a graveyard.
+    GraveyardSpell,
+}
+
+/// The permanents that can have a permission of this kind. The battlefield is
+/// scanned once for each content of a state, not once for each card that asks.
+pub(super) fn permission_sources(
+    engine: &MagicEngine,
+    kind: PermissionKind,
+    scan: impl FnOnce() -> Vec<ObjectId>,
+) -> Arc<Vec<ObjectId>> {
+    if let Some(found) = find(&engine.state, |memo| {
+        memo.permission_sources.get(&kind).cloned()
+    }) {
+        if crate::state::verifying_memos() {
+            crate::state::check_memo("permission sources", &*found, &scan());
+        }
+        return found;
+    }
+    let sources = Arc::new(scan());
+    with_memo(&engine.state, |memo| {
+        memo.permission_sources.insert(kind, Arc::clone(&sources));
+    });
+    sources
+}
+
 pub(super) fn payable(
     state: &MagicState,
     player: PlayerId,
@@ -205,7 +256,7 @@ pub(super) fn remember_unit(
 }
 
 /// The static restrictions live on the battlefield, once asked.
-pub(super) fn live_static_restrictions(state: &MagicState) -> Option<Vec<LiveStaticRestriction>> {
+pub(super) fn live_static_restrictions(state: &MagicState) -> Option<LiveStaticRestrictions> {
     find(state, |memo| memo.live_static_restrictions.clone())
 }
 
@@ -222,31 +273,31 @@ pub(super) fn has_live_static_restriction(
 
 pub(super) fn remember_live_static_restrictions(
     state: &MagicState,
-    restrictions: &[LiveStaticRestriction],
+    restrictions: LiveStaticRestrictions,
 ) {
     with_memo(state, |memo| {
-        memo.live_static_restrictions = Some(restrictions.to_vec());
+        memo.live_static_restrictions = Some(restrictions);
     });
 }
 
 pub(in crate::game) fn activation_trigger_sources(
     state: &MagicState,
     address: FlowAddress,
-    scan: impl FnOnce() -> bool,
-) -> bool {
-    if let Some((_, present)) =
-        find(state, |memo| memo.activation_trigger_sources).filter(|(cached, _)| *cached == address)
+    scan: impl FnOnce() -> Vec<ObjectId>,
+) -> Arc<[ObjectId]> {
+    if let Some((_, sources)) = find(state, |memo| memo.activation_trigger_sources.clone())
+        .filter(|(cached, _)| *cached == address)
     {
         if crate::state::verifying_memos() {
-            crate::state::check_memo("activation trigger sources", &present, &scan());
+            crate::state::check_memo("activation trigger sources", &sources.to_vec(), &scan());
         }
-        return present;
+        return sources;
     }
-    let present = scan();
+    let sources: Arc<[ObjectId]> = scan().into();
     with_memo(state, |memo| {
-        memo.activation_trigger_sources = Some((address, present));
+        memo.activation_trigger_sources = Some((address, Arc::clone(&sources)));
     });
-    present
+    sources
 }
 
 /// The permanents whose static abilities change costs, once asked.

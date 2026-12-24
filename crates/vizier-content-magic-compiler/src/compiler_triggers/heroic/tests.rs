@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn assert_heroic_contract() {
     heroic_effects_compile_render_and_roundtrip_without_card_identity();
 }
@@ -26,20 +24,6 @@ fn heroic_effects_compile_render_and_roundtrip_without_card_identity() {
             });
             let card = crate::compile_json_line(&source.to_string(), &base)
                 .unwrap_or_else(|e| panic!("{text}: {e:?}"));
-            let trigger = card.abilities[0]
-                .spec
-                .trigger
-                .as_ref()
-                .expect("heroic trigger");
-            assert_eq!(trigger.event, TriggerEventKind::SpellCast);
-            assert_eq!(
-                trigger.controller_scope,
-                TriggerControllerScope::SourceController
-            );
-            assert_eq!(
-                trigger.object_filter,
-                Some(TargetSpecPredicate::SpellTargetingSource)
-            );
             let evidence = crate::draft_evidence(std::slice::from_ref(&card)).unwrap();
             let bytes = crate::compile_cardpack_artifact(&source.to_string(), &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
@@ -58,8 +42,7 @@ fn heroic_effects_compile_render_and_roundtrip_without_card_identity() {
             let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
-            let expected = text.replace("two +1/+1", "2 +1/+1");
-            assert_eq!(report.plain_text(&catalog).unwrap(), expected);
+            assert_eq!(report.plain_text(&catalog).unwrap(), text);
         }
     }
 }

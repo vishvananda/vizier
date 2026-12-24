@@ -1,0 +1,25 @@
+compliance = 3;
+id = "node.activation_observer.recipient";
+case = "The observer's controller differs from the activator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "activation", "boundary:recipient-root-order"];
+covers = ["602.2", "603.2", "605.1a"];
+definitions {
+  card @observer { name = "Generic Activation Observer"; types = [enchantment]; oracle_text = "Whenever a player activates an ability that isn't a mana ability, you gain 1 life."; }
+  card @probe { name = "Generic Activation Probe"; types = [artifact]; oracle_text = "{0}: Draw a card."; }
+  card @filler { name = "Generic Library Card"; types = [creature]; power = 1; toughness = 1; }
+}
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card @observer as $observer { owner = B; controller = B; zone = battlefield; }
+  card @probe as $probe { owner = A; controller = A; zone = battlefield; }
+  card @filler as $filler { owner = A; zone = library; }
+}
+actions {
+  A activate $probe ability printed 1;
+  checkpoint;
+}

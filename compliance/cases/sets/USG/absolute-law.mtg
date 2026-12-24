@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.USG.absolute-law";
+case = "A creature of the opponent with protection from red takes no damage from the red attacker that it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Absolute Law"];
+covers = ["702.16b", "702.16e", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f4aa8391-34d5-4ad2-a981-9aa08f8229db" as $law { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ogre] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $ogre];
+}

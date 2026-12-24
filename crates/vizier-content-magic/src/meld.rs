@@ -165,11 +165,7 @@ pub(crate) mod tests {
     use crate::{CatalogAssembler, ComponentDefId, ComponentDefinition};
 
     fn catalog() -> (DefinitionCatalog, [CardDefId; 3]) {
-        let base = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .expect("base catalog")
-        .catalog;
+        let base = crate::test_packs::slice().catalog;
         // Keep the relationship fixture independent of later promotions. In
         // particular, a partial fixture must not retain unrelated meld abilities
         // whose owning definitions it deliberately omits.

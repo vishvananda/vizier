@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 101,
+    "cardpack_artifact": 108,
     "evidence_manifest": 1
   },
   "card_count": 26,
   "status_counts": {
-    "parsed": 5,
-    "unsupported": 21
+    "parsed": 16,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -19,76 +19,49 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "partner",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
           "semantic_fragments": [
-            "keyword:partner"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
         },
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "partner with",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
           "semantic_fragments": [
-            "keyword:partner",
-            "keyword:with"
+            "ability:activated",
+            "proposal:tap-state"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "ActionKind::SetObjectTapped",
+            "ProposalKind::TapState"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Command Tower",
       "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Compy Swarm",
       "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cresting Mosasaurus",
       "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dino DNA",
@@ -98,12 +71,40 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]",
+          "semantic_fragments": [
+            "ability:activated",
+            "action:exile",
+            "proposal:zone-move",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
+          "semantic_fragments": [
+            "ability:activated",
+            "selection:target"
+          ],
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -111,16 +112,19 @@
       "name": "Don't Move",
       "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -132,9 +136,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -151,19 +155,9 @@
     {
       "name": "Grim Giganotosaurus",
       "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Henry Wu, InGen Geneticist",
@@ -173,9 +167,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -190,9 +184,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -207,9 +210,10 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "scope:object-set"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -224,9 +228,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -236,19 +249,9 @@
     {
       "name": "Indoraptor, the Perfect Hybrid",
       "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Island",
@@ -260,19 +263,9 @@
     {
       "name": "Life Finds a Way",
       "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mountain",
@@ -284,46 +277,16 @@
     {
       "name": "Owen Grady, Raptor Trainer",
       "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "partner",
-          "semantic_fragments": [
-            "keyword:partner"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "partner with",
-          "semantic_fragments": [
-            "keyword:partner",
-            "keyword:with"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Permission Denied",
       "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Plains",
@@ -336,52 +299,37 @@
       "name": "Ravenous Tyrannosaurus",
       "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:damage",
+            "proposal:damage"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Savage Order",
       "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spitting Dilophosaurus",
       "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -394,208 +342,37 @@
       "name": "Swooping Pteranodon",
       "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Welcome to . . . // Jurassic Park",
       "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast saga chapters or printed groups",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     }
   ],
   "ranked_gaps": [
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast operands",
+      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
       "semantic_fragments": [
-        "ability:unsupported_syntax"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 18,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 19795,
-      "blocked_cards": [
-        {
-          "name": "Command Tower",
-          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
-        },
-        {
-          "name": "Compy Swarm",
-          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
-        },
-        {
-          "name": "Cresting Mosasaurus",
-          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
-        },
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        },
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        },
-        {
-          "name": "Ellie and Alan, Paleontologists",
-          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
-        },
-        {
-          "name": "Grim Giganotosaurus",
-          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
-        },
-        {
-          "name": "Henry Wu, InGen Geneticist",
-          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
-        },
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
-        },
-        {
-          "name": "Ian Malcolm, Chaotician",
-          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
-        },
-        {
-          "name": "Indominus Rex, Alpha",
-          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
-        },
-        {
-          "name": "Indoraptor, the Perfect Hybrid",
-          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
-        },
-        {
-          "name": "Life Finds a Way",
-          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
-        },
-        {
-          "name": "Permission Denied",
-          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
-        },
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        },
-        {
-          "name": "Savage Order",
-          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
-        },
-        {
-          "name": "Spitting Dilophosaurus",
-          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
-        },
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Command Tower",
-          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
-        },
-        {
-          "name": "Compy Swarm",
-          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
-        },
-        {
-          "name": "Cresting Mosasaurus",
-          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
-        },
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        },
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        },
-        {
-          "name": "Ellie and Alan, Paleontologists",
-          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
-        },
-        {
-          "name": "Grim Giganotosaurus",
-          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
-        },
-        {
-          "name": "Henry Wu, InGen Geneticist",
-          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
-        },
-        {
-          "name": "Hunting Velociraptor",
-          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
-        },
-        {
-          "name": "Ian Malcolm, Chaotician",
-          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
-        },
-        {
-          "name": "Indominus Rex, Alpha",
-          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
-        },
-        {
-          "name": "Indoraptor, the Perfect Hybrid",
-          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
-        },
-        {
-          "name": "Life Finds a Way",
-          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
-        },
-        {
-          "name": "Permission Denied",
-          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
-        },
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        },
-        {
-          "name": "Savage Order",
-          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
-        },
-        {
-          "name": "Spitting Dilophosaurus",
-          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
-        },
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast saga chapters or printed groups",
-      "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
@@ -607,68 +384,386 @@
       "score": 1095,
       "blocked_cards": [
         {
-          "name": "Welcome to . . . // Jurassic Park",
-          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Welcome to . . . // Jurassic Park",
-          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
+          "name": "Henry Wu, InGen Geneticist",
+          "oracle_id": "d94a792f-a48b-4181-b656-86fe452a4875"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ellie and Alan, Paleontologists",
+          "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
         }
       ]
     },
     {
       "rank": 3,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "partner",
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
-        "keyword:partner"
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:object-set"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 3,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 215,
+      "score": 1095,
       "blocked_cards": [
         {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
-        },
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Owen Grady, Raptor Trainer",
-          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f"
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 1080,
+      "blocked_cards": [
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 4,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "partner with",
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
       "semantic_fragments": [
-        "keyword:partner",
-        "keyword:with"
+        "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "prerequisite_reuse": 3,
+      "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 215,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
       "blocked_cards": [
         {
           "name": "Blue, Loyal Raptor",
           "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
-        },
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
         {
-          "name": "Owen Grady, Raptor Trainer",
-          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f"
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Hunting Velociraptor",
+          "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 80,
+      "blocked_cards": [
+        {
+          "name": "Indominus Rex, Alpha",
+          "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
         }
       ],
       "unlocked_cards": []
@@ -678,51 +773,37 @@
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "ability_clauses": [
-        "unsupported oracle ast operands",
-        "unsupported oracle ast saga chapters or printed groups"
+        "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
+        "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
+        "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
+        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
+        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
+        "objectfilter::sameobject at abilities[{number}].then[{number}].event.objects.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
+        "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 19,
-      "score": 20902,
+      "blocked_count": 6,
+      "complete_unlock_count": 4,
+      "score": 4608,
       "blocked_cards": [
         {
-          "name": "Command Tower",
-          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Compy Swarm",
-          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cresting Mosasaurus",
-          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d",
-          "remaining_blocker_count": 0
+          "name": "Blue, Loyal Raptor",
+          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Dino DNA",
           "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 2
         },
         {
           "name": "Ellie and Alan, Paleontologists",
           "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grim Giganotosaurus",
-          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb",
           "remaining_blocker_count": 0
         },
         {
@@ -736,84 +817,15 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Ian Malcolm, Chaotician",
-          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Indominus Rex, Alpha",
           "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Indoraptor, the Perfect Hybrid",
-          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Life Finds a Way",
-          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Permission Denied",
-          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Savage Order",
-          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spitting Dilophosaurus",
-          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Welcome to . . . // Jurassic Park",
-          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Command Tower",
-          "oracle_id": "0895c9b7-ae7d-4bb3-af17-3b75deb50a25"
-        },
-        {
-          "name": "Compy Swarm",
-          "oracle_id": "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266"
-        },
-        {
-          "name": "Cresting Mosasaurus",
-          "oracle_id": "bf245433-8e3b-47d7-b628-3cdae93c384d"
-        },
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        },
-        {
-          "name": "Don't Move",
-          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
-        },
-        {
           "name": "Ellie and Alan, Paleontologists",
           "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
-        },
-        {
-          "name": "Grim Giganotosaurus",
-          "oracle_id": "1c197b3c-f540-4766-aeaa-ae09d22214cb"
         },
         {
           "name": "Henry Wu, InGen Geneticist",
@@ -824,97 +836,184 @@
           "oracle_id": "bca33fb6-cd37-4259-8c0b-7a4675754a00"
         },
         {
-          "name": "Ian Malcolm, Chaotician",
-          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
-        },
-        {
           "name": "Indominus Rex, Alpha",
           "oracle_id": "723a66c3-2c2c-411c-bba5-922e8601981b"
-        },
-        {
-          "name": "Indoraptor, the Perfect Hybrid",
-          "oracle_id": "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5"
-        },
-        {
-          "name": "Life Finds a Way",
-          "oracle_id": "fa4f22b2-7fe4-4f7f-8afd-32add76d740d"
-        },
-        {
-          "name": "Permission Denied",
-          "oracle_id": "95aae5ba-7634-4cad-a0be-496c3398fa3c"
-        },
-        {
-          "name": "Ravenous Tyrannosaurus",
-          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
-        },
-        {
-          "name": "Savage Order",
-          "oracle_id": "8dd5b7d5-3d92-40e2-9572-bf70ae591bed"
-        },
-        {
-          "name": "Spitting Dilophosaurus",
-          "oracle_id": "19f2c2c1-cd29-4e66-b5d9-e85e1979d843"
-        },
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
-        },
-        {
-          "name": "Welcome to . . . // Jurassic Park",
-          "oracle_id": "a4b37d16-95b3-4143-a0b2-ad9f2aba91f8"
         }
       ]
     },
     {
       "rank": 2,
       "semantic_fragments": [
-        "keyword:partner"
+        "ability:activated",
+        "selection:target"
       ],
       "ability_clauses": [
-        "partner"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1202,
+      "blocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Don't Move",
+          "oracle_id": "23cf095c-d43e-4a80-9bc5-f0f46ff885c4"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ravenous Tyrannosaurus",
+          "oracle_id": "9cfac390-4638-4654-8b50-65c0f0886b18"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:object-set"
+      ],
+      "ability_clauses": [
+        "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 201,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
-          "name": "Blue, Loyal Raptor",
-          "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
-          "remaining_blocker_count": 1
-        },
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Owen Grady, Raptor Trainer",
-          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
-          "remaining_blocker_count": 1
+          "name": "Ian Malcolm, Chaotician",
+          "oracle_id": "57ff1665-0a7b-4d98-bd8f-cc07cf04f701"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []
     },
     {
-      "rank": 3,
+      "rank": 7,
       "semantic_fragments": [
-        "keyword:partner",
-        "keyword:with"
+        "ability:activated",
+        "proposal:tap-state"
       ],
       "ability_clauses": [
-        "partner with"
+        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 201,
+      "score": 101,
       "blocked_cards": [
         {
           "name": "Blue, Loyal Raptor",
           "oracle_id": "4f13ed2e-7790-499f-87bf-07480b567811",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Owen Grady, Raptor Trainer",
-          "oracle_id": "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f",
           "remaining_blocker_count": 1
         }
       ],

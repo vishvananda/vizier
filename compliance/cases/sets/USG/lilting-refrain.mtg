@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.USG.lilting-refrain";
+case = "Lilting Refrain gains a verse counter at its controller's upkeep, and sacrificing it counters a spell unless that many mana is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Lilting Refrain"];
+covers = ["603.2b", "122.1", "602.2b", "118.12", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f91a71b7-9bc0-4609-a312-ffede52dc0ad" as $card { owner = A; controller = A; zone = battlefield; counters = {"verse": 1}; }
+  card oracle "f91a71b7-9bc0-4609-a312-ffede52dc0ad" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $late { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $late targeting A hold;
+  B pass priority;
+  A activate $second ability printed 2 targeting $late hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

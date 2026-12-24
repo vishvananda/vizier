@@ -6,8 +6,14 @@
     "105",
     "330"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.SOS.withering-curse",
+    "set.SOS.withering-curse-infusion"
+  ]
 }

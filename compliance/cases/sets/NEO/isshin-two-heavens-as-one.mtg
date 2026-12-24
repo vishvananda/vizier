@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.NEO.isshin-two-heavens-as-one";
+case = "Isshin doubles my attack trigger but not my enters trigger nor the attack trigger of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Isshin, Two Heavens as One"];
+covers = ["603.2d", "508.3a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "65114758-9a75-43a7-96e8-0aa68faa6b24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f384f19-7fb4-4120-8001-5b401b4debbd" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1f384f19-7fb4-4120-8001-5b401b4debbd" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; }
+}
+
+actions {
+  A cast $bear;
+  A attack [$mine] at B hold;
+  A choose for $mine choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A;
+}

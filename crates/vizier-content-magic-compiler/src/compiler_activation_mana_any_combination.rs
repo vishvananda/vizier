@@ -1,27 +1,7 @@
-use crate::{AbilityAst, EffectSpec, ManaColor, ModeChoiceExtension, ModeChoiceSpec, ModeSpec};
+#[cfg(test)]
+use crate::{EffectSpec, ManaColor, ModeChoiceExtension, ModeChoiceSpec, ModeSpec};
 
-pub(crate) fn tap_for_colors(
-    amount: u32,
-    restriction: Option<crate::ManaSpendRestrictionSpec>,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let modes = combinations(amount)?;
-    let effects = modes.modes.first()?.effects.clone();
-    let mut activation = crate::ability_spec::activation(None, true, false, true, Vec::new());
-    activation.mana_spend_restrictions.extend(restriction);
-    Some((
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: Some(modes),
-            effects,
-            duration: None,
-        },
-        "activated.add_mana_combination",
-        "mana.add_combination",
-    ))
-}
-
+#[cfg(test)]
 fn combinations(amount: u32) -> Option<ModeChoiceSpec> {
     (amount > 1).then_some(())?;
     let distributions = (1..=4).try_fold(1_u64, |count, step| {
@@ -44,22 +24,14 @@ fn combinations(amount: u32) -> Option<ModeChoiceSpec> {
     (count <= vizier_rules::MAXIMUM_BOUNDED_ITEMS).then_some(())?;
     Some(ModeChoiceSpec {
         allow_repetition: false,
-        extension: ModeChoiceExtension {
-            choose_on_resolution: false,
-            commander_both: false,
-            spree_costs: Vec::new(),
-            awaken: None,
-            cleave: None,
-            overload: None,
-            escalate: None,
-            entwine: None,
-        },
+        extension: ModeChoiceExtension::default(),
         minimum: 1,
         maximum: 1,
         modes,
     })
 }
 
+#[cfg(test)]
 fn compositions(
     colors: [ManaColor; 5],
     index: usize,

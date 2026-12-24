@@ -27,6 +27,7 @@ pub(super) fn render(
             TriggerSubject::SourceCombatDamage
                 | TriggerSubject::ControlledEnchantedCreatureCombatDamage
                 | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                | TriggerSubject::ControlledCreatureCombatDamage
         )
         || trigger.object_filter != Some(TargetPredicate::Player)
         || trigger.controller_scope
@@ -34,6 +35,7 @@ pub(super) fn render(
                 trigger.subject,
                 TriggerSubject::ControlledEnchantedCreatureCombatDamage
                     | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                    | TriggerSubject::ControlledCreatureCombatDamage
             ) {
                 TriggerControllerScope::SourceController
             } else {
@@ -79,7 +81,9 @@ pub(super) fn render(
         return Ok(output.finish());
     }
     Ok(vec![RulesTextToken::Text(
-        if trigger.subject == TriggerSubject::ControlledEnchantedCreatureCombatDamage {
+        if trigger.subject == TriggerSubject::ControlledCreatureCombatDamage {
+            "Whenever a creature you control deals combat damage to a player, draw a card."
+        } else if trigger.subject == TriggerSubject::ControlledEnchantedCreatureCombatDamage {
             "Whenever an enchanted creature you control deals combat damage to a player, draw a card."
         } else {
             "Whenever this creature deals combat damage to a player, draw a card."

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M21.lofty-denial-flyer";
+case = "With a flyer of the caster the single Lofty Denial asks exactly four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Lofty Denial"];
+covers = ["118.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1, colorless: 5 };
+  card oracle "d799a2c4-628a-45da-b9ca-0337c46e3e14" as $c1 { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt1 targeting A hold;
+  B pass priority;
+  A cast $c1 targeting $bolt1;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+}

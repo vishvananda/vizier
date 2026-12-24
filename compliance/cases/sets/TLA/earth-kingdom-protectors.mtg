@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLA.earth-kingdom-protectors";
+case = "The vigilant Protectors attack and then make another Ally survive Lightning Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Earth Kingdom Protectors"];
+covers = ["702.20b", "602.2b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3bfb3913-808d-444b-97c3-a90af3bc585b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $card ability printed 2 targeting $ally;
+  A cast $bolt targeting $ally;
+}

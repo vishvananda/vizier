@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rest_acts.a_random_reveal_gives_the_mana_value";
+case = "Singe-Mind Ogre makes its target lose life equal to the card revealed at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts", "persistence:rest-acts-a-random-reveal-gives-the-mana-value"];
+covers = ["202.3", "701.20a", "701.20b"];
+
+state {
+  mana A = { black: 1, red: 1, colorless: 2 };
+  card oracle "a0f26f84-9607-4411-bca5-681ba4e57756" as $ogre { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $held { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ogre;
+  A choose for $ogre choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

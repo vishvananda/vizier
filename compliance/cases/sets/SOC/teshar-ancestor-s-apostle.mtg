@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.teshar-ancestor-s-apostle";
+case = "Casting an artifact spell returns a creature card with mana value three from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Teshar, Ancestor's Apostle"];
+covers = ["603.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d4193f50-33b5-4201-ba03-eb135eced7ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $hist { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = A; zone = graveyard; }
+  card oracle "d3b49970-46b7-441b-bff8-8403d982b8a7" as $four { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $hist hold;
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

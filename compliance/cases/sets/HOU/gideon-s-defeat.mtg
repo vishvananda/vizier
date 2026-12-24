@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOU.gideon-s-defeat";
+case = "Gideon's Defeat exiles an attacking Gideon creature for five life and an attacking white creature for none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Gideon's Defeat"];
+covers = ["508.1", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9d76570-d951-4c09-aa0e-c204c3407aaf" as $d1 { owner = B; zone = hand; }
+  card oracle "d9d76570-d951-4c09-aa0e-c204c3407aaf" as $d2 { owner = B; zone = hand; }
+  card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $gideon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $gideon ability printed 1;
+  A attack [$gideon, $hero] at B hold;
+  A pass priority;
+  B cast $d1 targeting $gideon hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $d2 targeting $hero;
+}

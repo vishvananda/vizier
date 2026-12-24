@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TDC.arasta-of-the-endless-web";
+case = "Each instant and each sorcery of the opponent makes a Spider token with reach, other spells do not, and Arasta and the token block flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Arasta of the Endless Web"];
+covers = ["603.2", "111.3", "702.17b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { white: 1, red: 1, green: 1, colorless: 1 };
+  card oracle "695eea46-1535-48c5-bbb6-0b8379e77bfc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $mine { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorc { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $inst { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $h { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1; }
+}
+
+actions {
+  B cast $sorc;
+  B cast $inst targeting A;
+  B cast $bear hold;
+  B pass priority;
+  A cast $mine targeting B;
+  B attack [$d, $h] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $d, $created_token_1 -> $h];
+}

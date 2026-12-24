@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers.a_trampler_lent_the_rule_assigns_past_its_blocker";
+case = "A blocked creature with the granted rule deals its combat damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["510.1c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e72f995e-288f-4d32-b067-ae73eea87e67" as $bonder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bonder] at B hold;
+  B block [$bears -> $bonder];
+  A assign combat_damage from $bonder = [$bears: 0, B: 4];
+}

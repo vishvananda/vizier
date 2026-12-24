@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.grim-bounty";
+case = "Grim Bounty destroys a creature with one copy and a planeswalker with another, each making one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Grim Bounty"];
+covers = ["701.8a", "111.10a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "8060dc97-9868-4846-85f4-0ef70da2b021" as $first { owner = A; zone = hand; }
+  card oracle "8060dc97-9868-4846-85f4-0ef70da2b021" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $pw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $second targeting $pw;
+}

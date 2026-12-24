@@ -5,8 +5,18 @@
   "collector_numbers": [
     "22"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.WTH.peacekeeper",
+    "set.WTH.peacekeeper-attack",
+    "set.WTH.peacekeeper-attack-absent",
+    "set.WTH.peacekeeper-own",
+    "set.WTH.peacekeeper-own-absent",
+    "set.WTH.peacekeeper-unpaid"
+  ]
 }

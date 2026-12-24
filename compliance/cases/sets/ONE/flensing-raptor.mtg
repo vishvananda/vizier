@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.flensing-raptor";
+case = "Flensing Raptor pumps another toxic creature of its controller and its toxic gives one poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Flensing Raptor"];
+covers = ["702.164c", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5d55c397-3828-4e4b-8a61-8c7272ba4800" as $card { owner = A; zone = hand; }
+  card oracle "5d55c397-3828-4e4b-8a61-8c7272ba4800" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $stalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $stalker;
+  A pass priority;
+  B pass priority;
+  A attack [$old, $stalker] at B;
+}

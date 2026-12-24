@@ -5,8 +5,9 @@ use super::{EngineFault, MagicEngine};
 use crate::CardPack;
 use crate::state::{
     CharacteristicRules, DAMAGED_CREATURE_DIES_EXILE_PREDICATE, DIES_EXILE_REPLACEMENT_CLASS,
-    EffectKind, EffectState, MagicEventKind, MagicState, ObjectReference, ReplacementEffect,
-    RulesSource, TargetRef, TypedValue, ZoneChangeRequest, ZoneDestination, ZoneKind,
+    EffectKind, EffectState, MagicEventKind, MagicState, ObjectReference, RegionPlacement,
+    ReplacementEffect, RulesSource, TargetRef, TypedValue, ZoneChangeContext, ZoneChangeRequest,
+    ZoneDestination, ZoneKind,
 };
 
 pub(super) fn plan_replacement(
@@ -17,6 +18,43 @@ pub(super) fn plan_replacement(
     duration: vizier_rules::DurationKind,
     plan: &mut super::resolve::SpellResolutionPlan,
 ) -> Result<(), EngineFault> {
+    if let Some(object) = marked_permanent(engine, target)? {
+        push_marker(engine, spell_object, spell, object, duration, plan)?;
+    }
+    Ok(())
+}
+
+/// The same replacement, created by a resolving ability. Its source is the
+/// ability's source as the ability knows it (rule 113.7a).
+pub(super) fn ability_replacement(
+    engine: &MagicEngine,
+    effect_ids: &mut std::vec::IntoIter<crate::state::EffectId>,
+    ability: &crate::state::StackAbilityState,
+    target: &TargetRef,
+    duration: vizier_rules::DurationKind,
+) -> Result<Option<MagicEventKind>, EngineFault> {
+    let Some(object) = marked_permanent(engine, target)? else {
+        return Ok(None);
+    };
+    let effect = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+    Ok(Some(marker_event(
+        engine,
+        effect,
+        &ability.source,
+        ability.controller,
+        ability.program,
+        object,
+        duration,
+    )))
+}
+
+/// The permanent whose death the replacement covers. A creature and a
+/// planeswalker die (rule 700.4); "that creature or planeswalker" and "that
+/// permanent" name either one. Wording for creatures alone guards the action.
+fn marked_permanent(
+    engine: &MagicEngine,
+    target: &TargetRef,
+) -> Result<Option<ObjectId>, EngineFault> {
     // A target that has left the battlefield is illegal on resolution (CR
     // 608.2b) and gets nothing. Disintegrate whose creature died in response
     // asked the departed object for its characteristics and faulted.
@@ -26,11 +64,11 @@ pub(super) fn plan_replacement(
             .objects()
             .get(object)
             .is_some_and(|state| matches!(state.role, crate::state::ObjectRole::Permanent(_)))
-        && is_creature(engine, object)?
+        && can_die(engine, object)?
     {
-        push_marker(engine, spell_object, spell, object, duration, plan)?;
+        return Ok(Some(object));
     }
-    Ok(())
+    Ok(None)
 }
 
 fn push_marker(
@@ -113,6 +151,16 @@ pub(super) enum DeathReplacement {
         source: Option<ObjectId>,
     },
     ReturnToHand(ObjectId),
+    /// The finality counters of the permanent that would die (CR 122.1h).
+    FinalityCounter(ObjectId),
+    /// A static ability of this source that exiles what would go to a
+    /// graveyard.
+    GraveyardExile(ObjectId),
+    /// The permanent's own move to its owner's library instead of dying.
+    Library {
+        source: ObjectId,
+        bottom: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -131,11 +179,15 @@ pub(super) fn plan(
     let query = super::query::RulesQuery::new(state, pack, rules);
     let mut requests = requests.to_vec();
     let mut choices = Vec::new();
+    // A transition applies these itself where nothing else competes. One
+    // derivation of the battlefield rules serves every permanent here.
+    let mut exiles = crate::state::DyingExiles::default();
     for (index, request) in requests.iter_mut().enumerate() {
         if !moves_from_battlefield_to_graveyard(state, request) {
             continue;
         }
-        let candidates = replacements(query, state, request.object, answers.is_some())?;
+        let candidates =
+            replacements(query, state, request.object, answers.is_some(), &mut exiles)?;
         match candidates.as_slice() {
             [] => {}
             [option] => apply(query, request, *option)?,
@@ -184,16 +236,31 @@ fn apply(
     request: &mut ZoneChangeRequest,
     option: DeathReplacement,
 ) -> Result<(), EngineFault> {
-    let ZoneDestination::Move { location, .. } = &mut request.destination else {
+    let ZoneDestination::Move {
+        location,
+        placement,
+        ..
+    } = &mut request.destination
+    else {
         return Err(EngineFault::ZoneChange);
     };
+    let owner = || {
+        query
+            .owner(request.object)
+            .ok_or(EngineFault::CreatureOwner)
+    };
     *location = match option {
-        DeathReplacement::Exile { .. } => query.location(ZoneKind::Exile, None),
-        DeathReplacement::ReturnToHand(_) => {
-            let owner = query
-                .owner(request.object)
-                .ok_or(EngineFault::CreatureOwner)?;
-            query.location(ZoneKind::Hand, Some(owner))
+        DeathReplacement::Exile { .. }
+        | DeathReplacement::FinalityCounter(_)
+        | DeathReplacement::GraveyardExile(_) => query.location(ZoneKind::Exile, None),
+        DeathReplacement::ReturnToHand(_) => query.location(ZoneKind::Hand, Some(owner()?)),
+        DeathReplacement::Library { bottom, .. } => {
+            *placement = if bottom {
+                RegionPlacement::Bottom
+            } else {
+                RegionPlacement::Top
+            };
+            query.location(ZoneKind::Library, Some(owner()?))
         }
     };
     Ok(())
@@ -204,6 +271,7 @@ fn replacements(
     state: &MagicState,
     target: ObjectId,
     offer_alternatives: bool,
+    exiles: &mut crate::state::DyingExiles,
 ) -> Result<Vec<DeathReplacement>, EngineFault> {
     let reference = ObjectReference::Live(target);
     let mut exile = Vec::new();
@@ -231,18 +299,41 @@ fn replacements(
                     continue;
                 }
                 if creature.is_none() {
-                    creature = Some(if let Some(kind) = query.pack.creature_type() {
-                        query
-                            .current_characteristics_shared(target)
-                            .map_err(|_| EngineFault::Characteristics)?
-                            .type_line
-                            .card_types
-                            .contains(&kind)
-                    } else {
-                        false
-                    });
+                    creature = Some(is_current_creature(query, target)?);
                 }
                 creature == Some(true)
+            }
+            EffectKind::Query(value)
+                if value.kind == crate::state::RuleQueryKind::Restriction
+                    && value.query
+                        == super::rule_query_effect::EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING =>
+            {
+                let [TypedValue::Object(source)] = effect.captured.as_slice() else {
+                    continue;
+                };
+                super::turn_history::damaged_this_turn(query, Some(source), &reference)
+            }
+            EffectKind::Query(value)
+                if value.kind == crate::state::RuleQueryKind::Restriction
+                    && (value.query == super::rule_query_effect::EXILE_DYING_CREATURES
+                        || value.query
+                            == super::rule_query_effect::EXILE_DYING_OPPOSING_CREATURES) =>
+            {
+                let [TypedValue::Player(player)] = effect.captured.as_slice() else {
+                    continue;
+                };
+                if creature.is_none() {
+                    creature = Some(is_current_creature(query, target)?);
+                }
+                let opposing = value.query
+                    != super::rule_query_effect::EXILE_DYING_OPPOSING_CREATURES
+                    || query
+                        .current_controller(target)
+                        .map_err(|_| EngineFault::Characteristics)?
+                        .is_some_and(|controller| {
+                            super::query::players_are_opponents(state, *player, controller)
+                        });
+                creature == Some(true) && opposing
             }
             EffectKind::Continuous(_)
             | EffectKind::Prevention(_)
@@ -270,24 +361,81 @@ fn replacements(
         .into_iter()
         .map(|(_, _, replacement)| replacement)
         .collect::<Vec<_>>();
-    if offer_alternatives || candidates.is_empty() {
-        candidates.extend(
-            super::enchanted_creature_return_hand::matching_sources(query, state, target)?
-                .into_iter()
-                .map(DeathReplacement::ReturnToHand),
-        );
+    if super::counter_replacement::has(query, target, vizier_content_magic::CounterKind::Finality) {
+        candidates.push(DeathReplacement::FinalityCounter(target));
     }
+    if !offer_alternatives && !candidates.is_empty() {
+        return Ok(candidates);
+    }
+    let returns = super::enchanted_creature_return_hand::matching_sources(query, state, target)?;
+    let library = if offer_alternatives {
+        library_end(query, target)?
+    } else {
+        None
+    };
+    // Each exile has the same outcome, so the static one is offered only when
+    // no other exile is and something else competes with it (rule 616.1).
+    if offer_alternatives && candidates.is_empty() && (library.is_some() || !returns.is_empty()) {
+        let context = ZoneChangeContext {
+            catalog: query.pack.catalog(),
+            characteristic_rules: query.characteristic_rules,
+        };
+        if let Some(source) = exiles
+            .source(state, &context, target)
+            .map_err(|_| EngineFault::ZoneChange)?
+        {
+            candidates.push(DeathReplacement::GraveyardExile(source));
+        }
+    }
+    candidates.extend(library.map(|bottom| DeathReplacement::Library {
+        source: target,
+        bottom,
+    }));
+    candidates.extend(returns.into_iter().map(DeathReplacement::ReturnToHand));
     Ok(candidates)
 }
 
-fn is_creature(engine: &MagicEngine, target: ObjectId) -> Result<bool, EngineFault> {
-    let Some(creature) = engine.pack.creature_type() else {
+fn library_end(
+    query: super::query::RulesQuery<'_>,
+    target: ObjectId,
+) -> Result<Option<bool>, EngineFault> {
+    if !query.pack.catalog().programs.replaces_graveyard_moves() {
+        return Ok(None);
+    }
+    let current = query
+        .current_characteristics_shared(target)
+        .map_err(|_| EngineFault::Characteristics)?;
+    Ok(super::graveyard_exile_rule::dying_to_library(
+        query.pack.catalog(),
+        &current,
+    ))
+}
+
+fn is_current_creature(
+    query: super::query::RulesQuery<'_>,
+    target: ObjectId,
+) -> Result<bool, EngineFault> {
+    let Some(kind) = query.pack.creature_type() else {
         return Ok(false);
     };
+    Ok(query
+        .current_characteristics_shared(target)
+        .map_err(|_| EngineFault::Characteristics)?
+        .type_line
+        .card_types
+        .contains(&kind))
+}
+
+fn can_die(engine: &MagicEngine, target: ObjectId) -> Result<bool, EngineFault> {
     let current = engine
         .current_characteristics(target)
         .map_err(|_| EngineFault::Characteristics)?;
-    Ok(current.type_line.card_types.contains(&creature))
+    Ok(
+        [engine.pack.creature_type(), engine.pack.planeswalker_type()]
+            .into_iter()
+            .flatten()
+            .any(|kind| current.type_line.card_types.contains(&kind)),
+    )
 }
 
 pub(super) fn moves_from_battlefield_to_graveyard(

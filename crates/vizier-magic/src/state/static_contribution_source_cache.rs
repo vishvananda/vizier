@@ -57,12 +57,57 @@ impl PrintedSourceKey {
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) struct CachedPrintedSource {
+    pub(super) scopes: Scopes,
+    pub(super) supplies_from_a_zone: bool,
+    pub(super) keyword_changes: (bool, bool, bool),
+}
+
 #[derive(Default)]
 pub(super) struct PrintedSourceCache {
-    scopes: FastMap<PrintedSourceKey, Scopes>,
+    entries: FastMap<PrintedSourceKey, CachedPrintedSource>,
 }
 
 impl PrintedSourceCache {
+    pub(super) fn entry(
+        &mut self,
+        state: &MagicState,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+        id: ObjectId,
+        object: &ObjectState,
+    ) -> Result<CachedPrintedSource, CharacteristicError> {
+        let key = PrintedSourceKey::for_object(state, object);
+        if let Some(value) = key.as_ref().and_then(|key| self.entries.get(key)) {
+            if crate::state::verifying_memos() {
+                assert_eq!(
+                    value.scopes,
+                    base_static_contribution_scopes(state, catalog, rules, id)?
+                );
+                assert_eq!(
+                    value.supplies_from_a_zone,
+                    super::targets::supplies_from_a_zone(state, catalog, id)
+                );
+                assert_eq!(
+                    value.keyword_changes,
+                    super::targets::printed_keyword_changes(state, catalog, id)
+                );
+            }
+            return Ok(*value);
+        }
+        let value = CachedPrintedSource {
+            scopes: base_static_contribution_scopes(state, catalog, rules, id)?,
+            supplies_from_a_zone: super::targets::supplies_from_a_zone(state, catalog, id),
+            keyword_changes: super::targets::printed_keyword_changes(state, catalog, id),
+        };
+        if let Some(key) = key {
+            self.entries.insert(key, value);
+        }
+        Ok(value)
+    }
+
+    #[cfg(test)]
     pub(super) fn scopes(
         &mut self,
         state: &MagicState,
@@ -71,21 +116,7 @@ impl PrintedSourceCache {
         id: ObjectId,
         object: &ObjectState,
     ) -> Result<Scopes, CharacteristicError> {
-        let key = PrintedSourceKey::for_object(state, object);
-        if let Some(value) = key.as_ref().and_then(|key| self.scopes.get(key)) {
-            if crate::state::verifying_memos() {
-                assert_eq!(
-                    *value,
-                    base_static_contribution_scopes(state, catalog, rules, id)?
-                );
-            }
-            return Ok(*value);
-        }
-        let value = base_static_contribution_scopes(state, catalog, rules, id)?;
-        if let Some(key) = key {
-            self.scopes.insert(key, value);
-        }
-        Ok(value)
+        Ok(self.entry(state, catalog, rules, id, object)?.scopes)
     }
 }
 
@@ -151,7 +182,7 @@ mod tests {
             );
         }
         assert_eq!(
-            cache.scopes.len(),
+            cache.entries.len(),
             2,
             "battlefield and hand have different static scopes"
         );
@@ -186,6 +217,7 @@ mod tests {
             copiable,
             copied_from: ObjectReference::Live(id),
             established_at: timestamp,
+            beneath: Vec::new(),
         }));
         let object = engine.state.objects().get(id).unwrap();
         let copied = cache

@@ -360,7 +360,17 @@ fn scheduled_observation_and_allocation_preserve_the_requested_game() {
         &mut observed,
     )
     .unwrap();
-    assert!(observed.is_empty());
+    // The recurring upkeep still triggers, but its explicit empty list
+    // must contain neither the phased-out child nor the live parent.
+    assert_eq!(observed.len(), 1);
+    assert_eq!(observed[0].address, child);
+    assert_eq!(
+        observed[0].captured,
+        vec![
+            TypedValue::Integer(vizier_content_magic::CounterKind::Mire.runtime_tag().into()),
+            TypedValue::Integer(0.into()),
+        ]
+    );
     assert_eq!(engine.state.active_flow_address(), child);
 }
 

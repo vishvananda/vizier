@@ -12,6 +12,8 @@ use crate::CardPackError;
 
 #[path = "resolution_attached_source_return_admission.rs"]
 mod attached_source_return;
+#[path = "resolution_condition_admission.rs"]
+mod condition;
 #[path = "resolution_hand_discard_admission.rs"]
 pub(super) mod hand_discard;
 #[path = "resolution_optional_hand_discard_admission.rs"]
@@ -40,6 +42,17 @@ pub(crate) fn verify_invocations_from(
     for definition in catalog.abilities.iter().skip(first_ability) {
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_resolution_abilities_verified_at_load(1);
+        for id in condition::programs(definition) {
+            if catalog
+                .program(id)
+                .is_some_and(|program| !condition::answered(program))
+            {
+                return Err(CardPackError::UnansweredCondition {
+                    ability: definition.id,
+                    program: id,
+                });
+            }
+        }
         let modes = definition
             .mode_choice
             .iter()
@@ -83,8 +96,6 @@ pub(crate) fn verify_invocations_from(
             }
             if optional_hand_discard::supports(definition, id, program, invocations) == Some(false)
                 || hand_discard::supports(definition, id, program, invocations) == Some(false)
-                || target_hand_discard::supports(definition, id, program, invocations)
-                    == Some(false)
                 || !whole::supports_invocation(definition, id, program, invocations)
                 || !resource::supports_invocation(definition, id, program, invocations)
                 || !supports_hand_transfers(program, invocations)
@@ -95,7 +106,14 @@ pub(crate) fn verify_invocations_from(
                     && vizier_rules::top_exile_play(program).is_none())
                 || (super::requirements::requires_evaluator(invocations)
                     && !super::supports_invocation(definition, program)
-                    && !super::supports_optional_color_invocation(definition, program))
+                    && !super::supports_optional_color_invocation(definition, program)
+                    && !super::asks_after_decision(definition, id, program))
+                // Outside the cursor the created set would stay empty, and so
+                // would the running totals.
+                || ((super::creation_result::required(program)
+                    || super::requirements::reads_performed_totals(program)
+                    || super::reads_committed(program))
+                    && !super::supports_invocation(definition, program))
             {
                 return Err(CardPackError::UnsupportedResolutionInvocation {
                     ability: definition.id,

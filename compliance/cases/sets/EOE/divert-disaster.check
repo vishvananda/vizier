@@ -1,0 +1,8 @@
+legal;
+$spell.zone = battlefield;
+$late.zone = B.graveyard;
+B.mana[0].amount = 2;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Lander"];
+battlefield.objects = [$spell, $created_token_1];
+stack.objects = [];

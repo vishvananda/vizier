@@ -5,8 +5,17 @@
   "collector_numbers": [
     "110"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.NEM.refreshing-rain",
+    "set.NEM.refreshing-rain-has-forest",
+    "set.NEM.refreshing-rain-has-swamp",
+    "set.NEM.refreshing-rain-no-forest",
+    "set.NEM.refreshing-rain-no-swamp"
+  ]
 }

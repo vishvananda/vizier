@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.KTK.mindswipe";
+case = "Mindswipe deals X damage to the controller of the spell, whether that player pays X or the spell is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Mindswipe"];
+covers = ["107.3a", "118.12", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, red: 2, colorless: 5 };
+  mana B = { red: 2, colorless: 5 };
+  card oracle "4682c39e-c21a-4c8b-bc63-9cbac59dc563" as $card { owner = A; zone = hand; }
+  card oracle "4682c39e-c21a-4c8b-bc63-9cbac59dc563" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $saved { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $lost { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $lost targeting A hold;
+  B cast $saved targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { target_group 1 = [$saved]; variable x = 3; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second hold choosing { target_group 1 = [$lost]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

@@ -1,0 +1,7 @@
+legal;
+$card.tapped = true;
+$fetch.zone = A.graveyard;
+$found.zone = battlefield;
+$found.tapped = false;
+$miss.zone = A.library;
+A.library.identity_epoch = 1;

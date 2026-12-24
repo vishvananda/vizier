@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOM.elvish-vatkeeper";
+case = "Vatkeeper incubates two on entering and its ability transforms the Incubator and doubles its counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Elvish Vatkeeper"];
+covers = ["701.53a", "603.6a", "602.2b", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "b881d61c-d7cf-49af-bed7-3bc657ea1208" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $created_token_1;
+}

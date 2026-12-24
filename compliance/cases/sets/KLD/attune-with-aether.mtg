@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KLD.attune-with-aether";
+case = "The basic land card goes to the hand, the library is shuffled, and the caster gets two energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Attune with Aether"];
+covers = ["701.23a", "701.24a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "b337c241-f2c4-48e3-a303-371b172fcd18" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $forest;
+}

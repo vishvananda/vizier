@@ -6,8 +6,18 @@
     "120",
     "479"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.MSC.the-great-mound",
+    "set.MSC.the-great-mound-artifact",
+    "set.MSC.the-great-mound-draw",
+    "set.MSC.the-great-mound-mana",
+    "set.MSC.the-great-mound-nonartifact",
+    "set.MSC.the-great-mound-tapped"
+  ]
 }

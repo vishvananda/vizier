@@ -32,7 +32,11 @@ pub(super) fn choices(
         .into_iter()
         .filter(|action| {
             if policy == AdditionalCosts::Provisional
-                && matches!(action.kind, SimulationActionKind::SacrificeForPayment(_))
+                && matches!(
+                    action.kind,
+                    SimulationActionKind::SacrificeForPayment(_)
+                        | SimulationActionKind::RemoveCounterForPayment(_)
+                )
             {
                 true
             } else if complete_costs {

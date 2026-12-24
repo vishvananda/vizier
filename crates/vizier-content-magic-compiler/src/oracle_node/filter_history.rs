@@ -1,0 +1,112 @@
+//! "That was put there from the battlefield this turn", "that attacked this
+//! turn": what happened to the candidate. A history lowers only when a fact
+//! that the engine records for the object answers it. Each other one names
+//! the record that the engine lacks.
+//!
+//! Work: constant.
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{ObjectPredicate, ObjectStateFact};
+
+use super::Inputs;
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+
+/// "That was put there from the battlefield this turn". A card in a
+/// graveyard is a new object from the move that put it there, so the record
+/// of that move names it (rule 400.7).
+pub(super) fn arrival(
+    lowering: &mut Lowering,
+    inputs: &Inputs,
+    filter: &ir::ObjectFilter,
+    from: Option<&ir::EventZone>,
+) -> Lowered<ObjectPredicate> {
+    use ir::EventZone as Z;
+    let fact = if inputs.reads.arrivals {
+        match from {
+            None => Ok(ObjectStateFact::PutIntoGraveyardThisTurn),
+            Some(Z::Battlefield) => Ok(ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn),
+            Some(
+                Z::Graveyard
+                | Z::Hand
+                | Z::Library
+                | Z::Exile
+                | Z::Stack
+                | Z::Command
+                | Z::Ante
+                | Z::Outside
+                | Z::PlanarDeck,
+            ) => Err("origin zone of a graveyard arrival"),
+        }
+    } else {
+        Err("arrival outside a graveyard selection")
+    };
+    fact.map(ObjectPredicate::State)
+        .map_err(|gap| lowering.refuse("ObjectFilter", filter, NodeCapability::Engine(gap)))
+}
+
+pub(super) fn history(
+    lowering: &mut Lowering,
+    inputs: &Inputs,
+    filter: &ir::ObjectFilter,
+    event: &ir::ObjectHistory,
+    window: &ir::ObjectWindow,
+) -> Lowered<ObjectPredicate> {
+    let fact = match window {
+        ir::ObjectWindow::ThisTurn => fact(inputs.reads.arrivals, event),
+        ir::ObjectWindow::ThisCombat | ir::ObjectWindow::ThisGame => {
+            Err("history of a combat or of the game")
+        }
+        ir::ObjectWindow::LastTurnOf(..)
+        | ir::ObjectWindow::SinceLastUpkeepOf(..)
+        | ir::ObjectWindow::SinceLastTurnOf(..)
+        | ir::ObjectWindow::LastCombatOf(..)
+        | ir::ObjectWindow::TurnOf(..) => Err("history of another turn or since one"),
+    };
+    fact.map(ObjectPredicate::State)
+        .map_err(|gap| lowering.refuse("ObjectFilter", filter, NodeCapability::Engine(gap)))
+}
+
+/// The fact that states `event` of this turn. `arrivals` says that the
+/// candidates are graveyard cards, each a new object from the move that put
+/// it there (rule 400.7).
+fn fact(arrivals: bool, event: &ir::ObjectHistory) -> Result<ObjectStateFact, &'static str> {
+    use ir::ObjectHistory as H;
+    let graveyard = |fact| {
+        if arrivals {
+            Ok(fact)
+        } else {
+            Err("arrival outside a graveyard selection")
+        }
+    };
+    match event {
+        H::Attacked => Ok(ObjectStateFact::AttackedThisTurn),
+        H::Entered => Ok(ObjectStateFact::EnteredThisTurn),
+        H::PutIntoGraveyard => graveyard(ObjectStateFact::PutIntoGraveyardThisTurn),
+        // "Put there from the battlefield".
+        H::DiedOrPutFromBattlefield => {
+            graveyard(ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn)
+        }
+        H::AttackedDefender(..) => Err("defender of a past attack"),
+        H::Blocked | H::WasBlocked => Err("block record of a creature"),
+        H::Regenerated => Err("regeneration record"),
+        H::AbilityActivated => Err("activation record of an object"),
+        H::Drawn(..) => Err("draw record of a card"),
+        H::Discarded | H::Cycled | H::CycledOrDiscarded => {
+            Err("discard or cycling record of a card")
+        }
+        H::Milled => Err("mill record of a card"),
+        H::Surveilled => Err("surveil record of a card"),
+        H::Sacrificed => Err("sacrifice record of a card"),
+        H::Exiled | H::ExiledFromGraveyard(..) => Err("exile arrival of a card"),
+        H::PutIntoHand => Err("hand arrival of a card"),
+        H::DealtCombatDamage => Err("combat damage record of an object"),
+        H::DamagedBy(..) => Err("damage record with its source"),
+        H::Enlisted(..) | H::Convoked(..) | H::Exploited(..) | H::TappedToPayFor(..) => {
+            Err("record of the objects that paid for another")
+        }
+        H::CountersPutBy { .. } | H::CountersPutWith { .. } | H::CountersRemovedWith { .. } => {
+            Err("counter record of an object")
+        }
+        H::PhasedOutWith(..) => Err("phasing record"),
+    }
+}

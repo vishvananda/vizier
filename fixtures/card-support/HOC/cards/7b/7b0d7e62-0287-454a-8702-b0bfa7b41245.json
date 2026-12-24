@@ -6,8 +6,18 @@
     "49",
     "89"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.LTR.minas-tirith",
+    "set.LTR.minas-tirith-draw",
+    "set.LTR.minas-tirith-one-attacker",
+    "set.LTR.minas-tirith-tapped",
+    "set.LTR.minas-tirith-twice",
+    "set.LTR.minas-tirith-two-combats"
+  ]
 }

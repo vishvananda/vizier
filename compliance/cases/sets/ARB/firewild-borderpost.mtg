@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARB.firewild-borderpost";
+case = "Firewild Borderpost is cast by paying one and returning a basic land, and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Firewild Borderpost"];
+covers = ["118.9", "614.1c", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "312a5a75-9b68-4e4b-97fe-3ab644e3e493" as $post { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $back { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $payer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $post choosing { mode_group 1 = [mode 2]; sacrifice = $back; };
+  A payment activate $payer;
+  A payment commit;
+}

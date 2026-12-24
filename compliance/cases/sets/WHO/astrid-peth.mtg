@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.astrid-peth";
+case = "Astrid Peth makes a Food on entering, and sacrificing it makes her explore a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Astrid Peth"];
+covers = ["603.6a", "111.10b", "701.44a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 }; mana B = {};
+  card oracle "fa55177c-ba65-4113-9c05-2d63318cf7c5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+}

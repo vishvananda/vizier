@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.JUD.grave-consequences";
+case = "Grave Consequences lets each player exile cards from the graveyard and then each loses one life for each card left there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Grave Consequences"];
+covers = ["406.2", "119.3", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "435c8d98-9fa3-40d8-9b7c-32474099e08e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a2 { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a3 { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $ah { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b2 { owner = B; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b3 { owner = B; zone = graveyard; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b4 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a1];
+  B choose for $card choice 0 = [$b1];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.blood-servitor";
+case = "Blood Servitor creates a Blood token whose ability discards a card and draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Blood Servitor"];
+covers = ["603.6a", "111.10g", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "5a3f9c4d-20a8-46aa-9cf3-3916f56a7906" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1 choosing { discard = $spare; };
+}

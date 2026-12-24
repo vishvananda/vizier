@@ -15,7 +15,8 @@ pub struct SimultaneousSacrificeInstruction {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SacrificePreparation {
     pub players: Vec<SacrificeDomains>,
-    /// One settled answer per role in the APNAP prefix, including forced and empty roles.
+    /// One settled answer per slot in the APNAP prefix, including forced and
+    /// empty slots. A player owes one slot for each domain or counted permanent.
     pub completed: Vec<SacrificeAnswer>,
 }
 
@@ -35,7 +36,7 @@ pub struct SacrificeDomains {
 impl CanonicalEncode for SimultaneousSacrificeInstruction {
     fn encode_canonical(&self, hash: &mut CanonicalHasher) {
         hash.value(&self.player);
-        hash.i64(self.pair.scope.tag());
+        hash.i64(self.pair.scope_operand());
         for domain in self.pair.domains {
             hash.i64(domain.tag());
         }

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.WOE.knight-of-doves";
+case = "Knight of Doves makes one flying white Bird for an enchantment of its controller that dies, and none for one of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Knight of Doves"];
+covers = ["603.2", "603.6c", "111.4", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "d2e6fbcb-ebbd-40e8-8a01-b675fcacaf8e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $d1 { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $d2 { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A cast $d1 targeting $mine;
+  A cast $d2 targeting $theirs;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$crow] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $crow];
+  B pass priority;
+}

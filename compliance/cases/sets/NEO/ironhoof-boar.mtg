@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NEO.ironhoof-boar";
+case = "A Boar cast this turn attacks and tramples, and a channelled Boar gives a Bear +3/+1 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Ironhoof Boar"];
+covers = ["702.10b", "702.19b", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "90266ce6-4360-4de4-9b06-adff7d6c378b" as $card { owner = A; zone = hand; }
+  card oracle "90266ce6-4360-4de4-9b06-adff7d6c378b" as $ch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $ch ability printed 2 targeting $att;
+  A attack [$card, $att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $att];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$b1: 2, B: 3];
+  A assign combat_damage from $att = [$b2: 2, B: 3];
+}

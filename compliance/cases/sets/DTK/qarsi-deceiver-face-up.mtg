@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DTK.qarsi-deceiver-face-up";
+case = "Qarsi Deceiver mana cannot cast a creature spell that is face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Qarsi Deceiver"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e12681cc-c66e-4dac-882c-bd8638a2e12c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $spell;
+}

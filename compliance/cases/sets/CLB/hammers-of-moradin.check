@@ -1,0 +1,10 @@
+legal;
+$b1.tapped = true;
+$c1.tapped = true;
+$b2.tapped = false;
+$c2.tapped = false;
+$own.tapped = false;
+B.life = 17;
+C.life = 17;
+battlefield.objects = [$card, $b1, $b2, $c1, $c2, $own];
+stack.objects = [];

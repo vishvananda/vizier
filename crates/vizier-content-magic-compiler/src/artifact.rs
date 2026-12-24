@@ -8,8 +8,8 @@ use vizier_rules::RulesetError;
 use crate::{ArtifactError, CardCoverage, CatalogCompilationError, CatalogError, EvidenceError};
 #[cfg(any(test, feature = "oracle-grammar"))]
 use crate::{
-    CardPackManifest, CatalogRulesTextPolicy, CompiledCard, EvidenceManifest, LoadedCardPack,
-    compile_catalog, default_ruleset, encode_cardpack,
+    CardPackManifest, CatalogRulesTextPolicy, CompiledCard, EvidenceManifest, IdLedger,
+    LoadedCardPack, compile_catalog, compile_release_catalog, default_ruleset, encode_cardpack,
 };
 
 #[cfg(any(test, feature = "oracle-grammar"))]
@@ -93,6 +93,37 @@ impl crate::OracleGrammarCompiler {
             self.compile_json_line(line, ruleset)
         })
     }
+
+    /// Link the admitted pack and do not encode it. A corpus above the
+    /// whole-artifact limits has only this form and its release parts.
+    ///
+    /// # Errors
+    /// Refuses unsupported inputs, stale evidence or an invalid catalog.
+    pub fn link_cardpack_release(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        link_oracle_grammar_release(source, evidence, false, None, |line, ruleset| {
+            self.compile_json_line(line, ruleset)
+        })
+    }
+
+    /// As [`Self::link_cardpack_release`], with the release IDs that the
+    /// ledger holds. The ledger takes the IDs of new rows and names.
+    ///
+    /// # Errors
+    /// Refuses unsupported inputs, stale evidence or an invalid catalog.
+    pub fn link_ledger_release(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+        ledger: &mut IdLedger,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        link_oracle_grammar_release(source, evidence, false, Some(ledger), |line, ruleset| {
+            self.compile_json_line(line, ruleset)
+        })
+    }
 }
 
 #[cfg(feature = "oracle-grammar")]
@@ -116,6 +147,36 @@ impl crate::OracleGrammarSnapshot {
             self.compile_json_line(line, ruleset)
         })
     }
+
+    /// Link the admitted pack against the published faces and do not encode it.
+    ///
+    /// # Errors
+    /// Refuses mismatched faces, unsupported inputs or stale evidence.
+    pub fn link_cardpack_release(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        link_oracle_grammar_release(source, evidence, true, None, |line, ruleset| {
+            self.compile_json_line(line, ruleset)
+        })
+    }
+
+    /// As [`Self::link_cardpack_release`], with the release IDs that the
+    /// ledger holds. The ledger takes the IDs of new rows and names.
+    ///
+    /// # Errors
+    /// Refuses mismatched faces, unsupported inputs or stale evidence.
+    pub fn link_ledger_release(
+        &self,
+        source: &str,
+        evidence: &EvidenceManifest,
+        ledger: &mut IdLedger,
+    ) -> Result<LoadedCardPack, CardPackCompileError> {
+        link_oracle_grammar_release(source, evidence, true, Some(ledger), |line, ruleset| {
+            self.compile_json_line(line, ruleset)
+        })
+    }
 }
 
 #[cfg(feature = "oracle-grammar")]
@@ -125,17 +186,31 @@ fn compile_oracle_grammar_artifact(
     published: bool,
     compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
 ) -> Result<Vec<u8>, CardPackCompileError> {
-    compile_cardpack_artifact_with_rulesets(
+    encode_linked(&link_oracle_grammar_release(
+        source, evidence, published, None, compile,
+    )?)
+}
+
+#[cfg(feature = "oracle-grammar")]
+fn link_oracle_grammar_release(
+    source: &str,
+    evidence: &EvidenceManifest,
+    published: bool,
+    ledger: Option<&mut IdLedger>,
+    compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
+) -> Result<LoadedCardPack, CardPackCompileError> {
+    link_cardpack_with_rulesets(
         source,
         evidence,
         &default_ruleset()?,
         &crate::compiler_ruleset::stable_base_ruleset()?,
         crate::compiler_fingerprint::oracle_grammar_hash(published),
         compile,
+        ledger,
     )
 }
 
-#[cfg(any(test, feature = "oracle-grammar"))]
+#[cfg(test)]
 fn compile_cardpack_artifact_with_rulesets(
     source: &str,
     evidence: &EvidenceManifest,
@@ -144,6 +219,32 @@ fn compile_cardpack_artifact_with_rulesets(
     compiler: Hash256,
     compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
 ) -> Result<Vec<u8>, CardPackCompileError> {
+    encode_linked(&link_cardpack_with_rulesets(
+        source,
+        evidence,
+        compile_ruleset,
+        base_ruleset,
+        compiler,
+        compile,
+        None,
+    )?)
+}
+
+#[cfg(any(test, feature = "oracle-grammar"))]
+fn encode_linked(pack: &LoadedCardPack) -> Result<Vec<u8>, CardPackCompileError> {
+    encode_cardpack(pack).map_err(CardPackCompileError::Artifact)
+}
+
+#[cfg(any(test, feature = "oracle-grammar"))]
+fn link_cardpack_with_rulesets(
+    source: &str,
+    evidence: &EvidenceManifest,
+    compile_ruleset: &Ruleset,
+    base_ruleset: &Ruleset,
+    compiler: Hash256,
+    compile: impl Fn(&str, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
+    ledger: Option<&mut IdLedger>,
+) -> Result<LoadedCardPack, CardPackCompileError> {
     if source.len() > MAX_ARTIFACT_BYTES {
         return Err(CardPackCompileError::Artifact(
             ArtifactError::ArtifactTooLarge,
@@ -161,16 +262,33 @@ fn compile_cardpack_artifact_with_rulesets(
         base_ruleset
     };
     let promoted = crate::evidence::promote_with_base(cards, evidence, evidence_base)?;
-    encode_promoted(source, promoted, base_ruleset, compiler)
+    link_promoted(source, promoted, base_ruleset, compiler, ledger)
 }
 
-#[cfg(any(test, feature = "oracle-grammar"))]
+#[cfg(test)]
 fn encode_promoted(
     source: &str,
     promoted: crate::PromotedCards,
     base_ruleset: &Ruleset,
     compiler_hash: Hash256,
 ) -> Result<Vec<u8>, CardPackCompileError> {
+    encode_linked(&link_promoted(
+        source,
+        promoted,
+        base_ruleset,
+        compiler_hash,
+        None,
+    )?)
+}
+
+#[cfg(any(test, feature = "oracle-grammar"))]
+fn link_promoted(
+    source: &str,
+    promoted: crate::PromotedCards,
+    base_ruleset: &Ruleset,
+    compiler_hash: Hash256,
+    ledger: Option<&mut IdLedger>,
+) -> Result<LoadedCardPack, CardPackCompileError> {
     // Admitted evidence commits the linked diagram or emblem programs.
     // Materialize those dependencies before the coverage inventory is encoded.
     let input_count = promoted.cards.len();
@@ -185,12 +303,15 @@ fn encode_promoted(
         coverage_cards.push(card.coverage.clone());
     }
     let coverage = crate::CoverageReport::from_cards(coverage_cards);
-    let compiled = compile_catalog(
-        base_ruleset,
-        cards,
-        None,
-        CatalogRulesTextPolicy::RequireComplete,
-    )?;
+    let compiled = match ledger {
+        Some(ledger) => compile_release_catalog(base_ruleset, cards, ledger)?,
+        None => compile_catalog(
+            base_ruleset,
+            cards,
+            None,
+            CatalogRulesTextPolicy::RequireComplete,
+        )?,
+    };
     let catalog = compiled.catalog;
     let ruleset = compiled.ruleset;
     let manifest = CardPackManifest {
@@ -202,14 +323,13 @@ fn encode_promoted(
         registry_hash: catalog.registry_hash(),
         required_capabilities: catalog.required_capabilities(),
     };
-    encode_cardpack(&LoadedCardPack {
+    Ok(LoadedCardPack {
         catalog,
         ruleset,
         coverage,
         manifest,
         artifact_hash: Hash256::ZERO,
     })
-    .map_err(CardPackCompileError::Artifact)
 }
 
 #[doc(hidden)]
@@ -282,3 +402,7 @@ impl From<RulesetError> for CardPackCompileError {
 #[cfg(test)]
 #[path = "artifact_catalog_tests.rs"]
 mod catalog_tests;
+
+#[cfg(test)]
+#[path = "artifact_ledger_tests.rs"]
+mod ledger_tests;

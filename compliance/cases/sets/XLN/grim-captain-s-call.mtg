@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.XLN.grim-captain-s-call";
+case = "Grim Captain's Call returns one Pirate one Vampire one Dinosaur and one Merfolk card from its casters graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Grim Captain's Call"];
+covers = ["608.2c", "205.3m", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "94d3de8c-c8a2-4775-9096-d518f227f09a" as $card { owner = A; zone = hand; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; zone = graveyard; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $pirate2 { owner = A; zone = graveyard; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vampire { owner = A; zone = graveyard; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; zone = graveyard; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $merfolk { owner = A; zone = graveyard; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $human { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $pirate;
+  A choose for $card choice 0 = $vampire;
+  A choose for $card choice 0 = $dino;
+  A choose for $card choice 0 = $merfolk;
+}

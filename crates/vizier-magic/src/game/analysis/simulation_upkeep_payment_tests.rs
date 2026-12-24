@@ -24,11 +24,7 @@ const BEARS: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 const BRASS_MAN: &str = "64f56228-7874-4465-ba58-1049083ea02f";
 
 fn supported() -> crate::CardPack {
-    crate::CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("the shipped pack")
+    crate::game::test_support::supported_playtest_pack()
 }
 
 /// Player two's permanent that pays at upkeep to untap, tapped, with four

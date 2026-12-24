@@ -9,6 +9,32 @@ impl RulesTextRenderer<'_> {
         &self,
         ability_ids: &[AbilityDefId],
     ) -> Result<RulesTextBlock, RulesTextErrorKind> {
+        // Abilities of one printed clause that carry the clause's source
+        // text as their display are one block of that text, such as a
+        // static ability that grants an ability beside its other changes.
+        // Independent occurrences of one trigger on a keyword line
+        // still count separately (rule 113.2c). A single trigger with
+        // several different events shares one printed display.
+        if let Some(first) = ability_ids.first().and_then(|id| self.catalog.ability(*id))
+            && let Some(display) = first.display.as_deref()
+            && !(first.trigger.is_some()
+                && ability_ids.len() > 1
+                && ability_ids.iter().all(|id| {
+                    self.catalog.ability(*id).is_some_and(|ability| {
+                        ability.mechanic == first.mechanic && ability.trigger == first.trigger
+                    })
+                }))
+            && ability_ids.iter().all(|id| {
+                self.catalog
+                    .ability(*id)
+                    .is_some_and(|ability| ability.display.as_deref() == Some(display))
+            })
+        {
+            return Ok(RulesTextBlock {
+                source: RulesTextBlockSource::AbilityGroup(ability_ids.to_vec()),
+                tokens: display.tokens.clone(),
+            });
+        }
         if let Some(block) = super::super::decayed_render::render_group(
             self.catalog,
             ability_ids,
@@ -97,6 +123,11 @@ impl RulesTextRenderer<'_> {
         }
         if let Some(block) =
             super::super::vanishing_render::render_group(self.catalog, ability_ids)?
+        {
+            return Ok(block);
+        }
+        if let Some(block) =
+            super::super::impending_render::render_group(self.catalog, ability_ids)?
         {
             return Ok(block);
         }

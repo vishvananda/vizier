@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.XLN.dowsing-dagger";
+case = "Dowsing Dagger gives the opponent two defending Plants, equips for plus two plus one, transforms on combat damage and then makes three green and later three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Dowsing Dagger // Lost Vale"];
+covers = ["603.6a", "702.3b", "702.6a", "510.3a", "712.8e", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "df34a6ad-ae1c-4470-8c9e-49815bba1973" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 4 targeting $bear;
+  A attack [$bear, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $elf;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

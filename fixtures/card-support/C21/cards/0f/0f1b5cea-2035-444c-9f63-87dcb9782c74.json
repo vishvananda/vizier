@@ -6,8 +6,15 @@
     "5",
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.SOC.gyome-master-chef",
+    "set.SOC.gyome-master-chef-food",
+    "set.SOC.gyome-master-chef-trample"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.turn_history.land_played";
+case = "A land played this turn changes the mana a river makes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-land-played"];
+covers = ["305.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8a83d284-75a0-4901-b7d9-c4b7586ee327" as $river { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  checkpoint;
+  A activate $river ability printed 1;
+}

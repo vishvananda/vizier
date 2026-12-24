@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.peppersmoke";
+case = "Peppersmoke draws no card while only the opponent has a Faerie and one card once its controller has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Peppersmoke"];
+covers = ["608.2c", "611.2a", "613.4c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "071733a2-6dc6-4b6e-8ed6-a130d14657fd" as $one { owner = A; zone = hand; }
+  card oracle "071733a2-6dc6-4b6e-8ed6-a130d14657fd" as $two { owner = A; zone = hand; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $zephyr { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $one targeting $crab;
+  A cast $zephyr;
+  A cast $two targeting $crab;
+}

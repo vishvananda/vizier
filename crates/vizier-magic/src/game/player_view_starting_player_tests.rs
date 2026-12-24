@@ -22,11 +22,7 @@ fn player_view_rejects_a_graph_with_different_public_turn_order() {
 
 #[test]
 fn player_view_binds_each_starting_order_through_opening_choices() {
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let forest = pack.id_for_name("Forest").unwrap();
     let mountain = pack.id_for_name("Mountain").unwrap();
     for players in [[PlayerId(1), PlayerId(2)], [PlayerId(2), PlayerId(1)]] {

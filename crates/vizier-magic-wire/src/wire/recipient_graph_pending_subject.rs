@@ -16,6 +16,7 @@ pub(super) fn encode_pending_subject(subject: SemanticPendingSubject) -> (u64, u
         SemanticPendingSubject::CastBack(handle) => (handle, 5, None),
         SemanticPendingSubject::CastFace { source, .. } => (source, 6, None),
         SemanticPendingSubject::ResolutionSpell(handle) => (handle, 2, None),
+        SemanticPendingSubject::ReturnEntry(handle) => (handle, 11, None),
         SemanticPendingSubject::ResolutionAbility(handle) => (handle, 3, None),
         SemanticPendingSubject::ActivatedAbility {
             source,
@@ -41,6 +42,7 @@ pub(super) fn semantic_pending_subject(
         )),
         (1, None) => Ok(SemanticPendingSubject::Cast(handle)),
         (2, None) => Ok(SemanticPendingSubject::ResolutionSpell(handle)),
+        (11, None) => Ok(SemanticPendingSubject::ReturnEntry(handle)),
         (3, None) => Ok(SemanticPendingSubject::ResolutionAbility(handle)),
         (9, None) => Ok(SemanticPendingSubject::RetainedResolutionAbility(
             vizier_magic::SemanticAbilityHandle(handle.0),
@@ -59,6 +61,7 @@ pub(super) fn encode_cast_face(subject: SemanticPendingSubject) -> Option<u32> {
         SemanticPendingSubject::Cast(_)
         | SemanticPendingSubject::CastBack(_)
         | SemanticPendingSubject::ResolutionSpell(_)
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::ResolutionAbility(_)
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)

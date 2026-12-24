@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.elemental-eruption-prowess";
+case = "With no earlier spell there is one token, and its prowess counts a later noncreature spell and not a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Elemental Eruption"];
+covers = ["702.108a", "702.40a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 4 };
+  mana B = {};
+  card oracle "8629fdef-dbbe-4a97-a7e1-6b1646f4ca0b" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting B;
+  A cast $mem;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BRC.nihil-spellbomb";
+case = "Nihil Spellbomb exiles only the target graveyard and only the paid trigger draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Nihil Spellbomb"];
+covers = ["602.2b", "701.13a", "603.6c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "b713e49f-1b13-42d1-91f2-cc7a579e7614" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b713e49f-1b13-42d1-91f2-cc7a579e7614" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $left; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1 targeting B;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.J25.draugr-thought-thief";
+case = "One Thought-Thief leaves the looked-at card and the other puts it into the graveyard of the targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Draugr Thought-Thief"];
+covers = ["603.6a", "603.3d", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0952cfaf-8031-4df7-b276-dcb0b8f19ab7" as $card { owner = A; zone = hand; }
+  card oracle "0952cfaf-8031-4df7-b276-dcb0b8f19ab7" as $second { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top;
+  }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $mineunder;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  A cast $second;
+  A choose for $second choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [$top];
+}

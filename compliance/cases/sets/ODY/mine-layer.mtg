@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ODY.mine-layer";
+case = "A land with a mine counter is destroyed when it is tapped and a land without one is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Mine Layer"];
+covers = ["602.2b", "122.1", "603.2e", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "7cf29c48-ba07-4af3-b846-7f81046f4059" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mined { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $clean { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $mined;
+  A cast $twiddle targeting $mined;
+  A choose for $twiddle choice 0 = tap;
+  A pass priority; B pass priority;
+  A cast $twiddle2 targeting $clean;
+  A choose for $twiddle2 choice 0 = tap;
+}

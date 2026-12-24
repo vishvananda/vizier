@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_guards.opponent_life_eleven";
+case = "Guul Draz Vampire stays small while its opponent has 11 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-guards"];
+covers = ["604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 13; }
+  card oracle "00d3fcdf-6959-4437-9bad-93a8625510a1" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $spell targeting B;
+}

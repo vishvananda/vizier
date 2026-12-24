@@ -5,8 +5,15 @@
   "collector_numbers": [
     "59"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.keyword_actions.die_third_row"
+  ],
+  "set_cases": [
+    "set.AFC.component-pouch",
+    "set.AFC.component-pouch-high",
+    "set.AFC.component-pouch-low"
+  ]
 }

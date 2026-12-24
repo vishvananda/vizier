@@ -25,6 +25,29 @@ pub(crate) fn wrap_static_effect(
     }
 }
 
+/// A static ability's condition. `program` is the catalog's ID of the
+/// ability's own condition program.
+pub(crate) fn lower_static(
+    registries: &SemanticRegistries,
+    condition: &EffectCondition,
+    program: Option<crate::ProgramId>,
+) -> Result<PermanentSetCondition, CatalogError> {
+    if condition.program().is_none() {
+        return lower(registries, condition);
+    }
+    let mut negated = false;
+    let mut inner = condition;
+    while let EffectCondition::Not(next) = inner {
+        negated = !negated;
+        inner = next;
+    }
+    Ok(PermanentSetCondition {
+        negated,
+        quantifier: PermanentSetQuantifier::Program(program.ok_or(CatalogError::InvalidReference)?),
+        predicate: PermanentSetPredicate::default(),
+    })
+}
+
 pub(crate) fn lower(
     registries: &SemanticRegistries,
     condition: &EffectCondition,
@@ -77,6 +100,39 @@ fn lower_selected(
                 controller: Some(PermanentSetController::SourceController),
                 ..PermanentSetPredicate::default()
             },
+        });
+    }
+    if let EffectCondition::SourceControllerGraveyardFilteredCountAtLeast { filter, minimum } =
+        condition
+    {
+        let mut predicate = PermanentSetPredicate::default();
+        match filter {
+            crate::GraveyardCardFilter::Types(types) if !types.is_empty() => {
+                predicate.card_types = types
+                    .iter()
+                    .map(|ty| {
+                        registries
+                            .card_types
+                            .id_for(ty.oracle_name())
+                            .ok_or(CatalogError::MissingSemantic)
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                predicate.card_types.sort_unstable();
+                predicate.card_types.dedup();
+            }
+            crate::GraveyardCardFilter::Subtype(name) => {
+                predicate.required_subtypes =
+                    lower_subtypes(registries, std::slice::from_ref(name))?;
+            }
+            crate::GraveyardCardFilter::Types(_) => return Err(CatalogError::InvalidReference),
+        }
+        if *minimum == 0 {
+            return Err(CatalogError::InvalidReference);
+        }
+        return Ok(PermanentSetCondition {
+            negated,
+            quantifier: PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(*minimum),
+            predicate,
         });
     }
     if let Some(lowered) = crate::compiler_metalcraft::lower_count(registries, condition, negated) {
@@ -246,6 +302,13 @@ fn lower_player_condition(
     condition: &EffectCondition,
     negated: bool,
 ) -> Option<PermanentSetCondition> {
+    if matches!(condition, EffectCondition::SourceEquipped) {
+        return Some(PermanentSetCondition {
+            quantifier: crate::PermanentSetQuantifier::SourceEquipped,
+            predicate: crate::PermanentSetPredicate::default(),
+            negated,
+        });
+    }
     crate::compiler_storied::lower_condition(condition, negated)
         .or_else(|| crate::compiler_ascend::lower_condition(condition, negated))
         .or_else(|| crate::compiler_lieutenant::lower_condition(condition, negated))

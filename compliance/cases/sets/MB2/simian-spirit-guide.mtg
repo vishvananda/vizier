@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MB2.simian-spirit-guide";
+case = "Exiled from the hand it makes the one mana that pays for a spell of its color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Simian Spirit Guide"];
+covers = ["605.1a", "605.3a", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44e0ffa3-8915-4c1f-8f1a-4aeea1365f07" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+}

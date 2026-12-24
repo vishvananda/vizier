@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.sunpearl-kirin-flying";
+case = "A creature without flying or reach cannot block Sunpearl Kirin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sunpearl Kirin"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f17b9356-a329-4f89-b690-afc2eaff4977" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $ground] at B hold;
+  A pass priority; B pass priority;
+  B block [$bears -> $card];
+}

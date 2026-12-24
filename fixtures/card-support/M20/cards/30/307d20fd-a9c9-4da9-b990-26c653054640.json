@@ -5,8 +5,16 @@
   "collector_numbers": [
     "291"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.M20.savage-gorger",
+    "set.M20.savage-gorger-blocked-by-flyer",
+    "set.M20.savage-gorger-bonus",
+    "set.M20.savage-gorger-ground-block"
+  ]
 }

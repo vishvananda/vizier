@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KLD.empyreal-voyager";
+case = "Each Voyager gives energy equal to the combat damage it dealt to the player, past a flying blocker too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Empyreal Voyager"];
+covers = ["702.9b", "702.19b", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e7112d60-1154-4770-9ec4-c7038157be8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e7112d60-1154-4770-9ec4-c7038157be8a" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority; B pass priority;
+  B block [$hawk -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$hawk: 1, B: 1];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

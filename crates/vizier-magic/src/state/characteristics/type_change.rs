@@ -1,5 +1,5 @@
 use vizier_content_magic::{CardTypeChangeMode, DefinitionCatalog, PermanentType, SubtypeId};
-use vizier_content_magic::{CardTypeId, TypeLine};
+use vizier_content_magic::{CardTypeId, TypeLine, TypeList};
 
 use super::{CharacteristicError, CurrentCharacteristics};
 
@@ -10,25 +10,50 @@ pub(super) fn apply_card_type_change(
     type_change: CardTypeChangeMode,
     subtype: Option<SubtypeId>,
 ) -> Result<(), CharacteristicError> {
+    if type_change == CardTypeChangeMode::ClearCreatureSubtypes {
+        if card_type_mask != 0 || subtype.is_some() {
+            return Err(CharacteristicError::InvalidEffectCapture);
+        }
+        remove_creature_subtypes(catalog, &mut current.type_line);
+        return Ok(());
+    }
+    if type_change == CardTypeChangeMode::RemoveSubtype {
+        let (0, Some(removed)) = (card_type_mask, subtype) else {
+            return Err(CharacteristicError::InvalidEffectCapture);
+        };
+        current.type_line.subtypes.retain(|id| *id != removed);
+        return Ok(());
+    }
+    if type_change == CardTypeChangeMode::AllCreatureSubtypes {
+        if card_type_mask != 0 || subtype.is_some() {
+            return Err(CharacteristicError::InvalidEffectCapture);
+        }
+        add_creature_subtypes(catalog, &mut current.type_line);
+        return Ok(());
+    }
+    if type_change == CardTypeChangeMode::RemoveCardTypes {
+        if card_type_mask == 0 || subtype.is_some() {
+            return Err(CharacteristicError::InvalidEffectCapture);
+        }
+        let removed = PermanentType::ALL
+            .into_iter()
+            .filter(|kind| card_type_mask & kind.runtime_bit() != 0)
+            .map(|kind| {
+                catalog
+                    .registries
+                    .card_types
+                    .id_for(kind.oracle_name())
+                    .ok_or(CharacteristicError::UnknownEffectSelector)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        remove_card_types(catalog, &mut current.type_line, &removed);
+        return Ok(());
+    }
     if card_type_mask == 0 && subtype.is_none() {
         return Err(CharacteristicError::InvalidEffectCapture);
     }
     if type_change == CardTypeChangeMode::ReplaceLandSubtypes {
         super::land_types::replace_land_subtypes(catalog, current);
-    }
-    if type_change == CardTypeChangeMode::Replace {
-        current.type_line.card_types.clear();
-        if card_type_mask == PermanentType::Land.runtime_bit() && subtype.is_none() {
-            retain_land_subtypes(catalog, &mut current.type_line);
-        }
-        if card_type_mask == PermanentType::Creature.runtime_bit() {
-            // Subtypes of lost card types cannot remain on a creature-only object.
-            current.type_line.subtypes.retain(|id| {
-                catalog.registries.subtypes.get(*id).is_some_and(|entry| {
-                    vizier_content_magic::is_creature_subtype(&entry.external_id)
-                })
-            });
-        }
     }
     let mut known_mask = 0u8;
     let mut card_types = Vec::new();
@@ -46,6 +71,12 @@ pub(super) fn apply_card_type_change(
     }
     if card_type_mask & !known_mask != 0 {
         return Err(CharacteristicError::InvalidEffectCapture);
+    }
+    // The new card types replace the old ones, and only the subtypes that
+    // one of them can have stay (CR 205.1a).
+    if type_change == CardTypeChangeMode::Replace {
+        current.type_line.card_types.clear();
+        retain_subtypes_of(catalog, &mut current.type_line, &card_types);
     }
     let Some(subtype) = subtype else {
         apply_type_line(
@@ -71,14 +102,39 @@ pub(super) fn apply_card_type_change(
         // keeps them even when the same effect also adds Creature.
         remove_creature_subtypes(catalog, &mut current.type_line);
     }
+    let gained = (type_change != CardTypeChangeMode::RetainExisting
+        || can_gain_subtype(
+            catalog,
+            &current.type_line,
+            &card_types,
+            &definition.external_id,
+        ))
+    .then_some(subtype);
     apply_type_line(
         &mut current.type_line,
         &card_types,
-        Some(subtype),
+        gained,
         CardTypeChangeMode::RetainExisting,
         false,
     );
     Ok(())
+}
+
+/// An object gains an artifact or land type only if it has that card type,
+/// or gains it in the same change (CR 205.3d).
+pub(super) fn can_gain_subtype(
+    catalog: &DefinitionCatalog,
+    line: &TypeLine,
+    added: &[CardTypeId],
+    subtype: &str,
+) -> bool {
+    vizier_content_magic::noncreature_subtype_card_type(subtype).is_none_or(|required| {
+        catalog
+            .registries
+            .card_types
+            .id_for(required.oracle_name())
+            .is_some_and(|id| line.card_types.contains(&id) || added.contains(&id))
+    })
 }
 
 pub(super) fn apply_type_line(
@@ -116,6 +172,107 @@ pub(super) fn remove_creature_subtypes(catalog: &DefinitionCatalog, line: &mut T
             .is_some_and(|entry| !vizier_content_magic::is_creature_subtype(&entry.external_id))
     });
 }
+
+/// Every creature type of the pack, for an object that can have one
+/// (CR 205.3d). The work is linear in the creature type vocabulary.
+pub(super) fn add_creature_subtypes(catalog: &DefinitionCatalog, line: &mut TypeLine) {
+    let has = |name| {
+        catalog
+            .registries
+            .card_types
+            .id_for(name)
+            .is_some_and(|id| line.card_types.contains(&id))
+    };
+    if !has("Creature") && !has("Kindred") {
+        return;
+    }
+    line.subtypes.extend(
+        vizier_content_magic::CREATURE_SUBTYPES
+            .lines()
+            .filter_map(|subtype| catalog.registries.subtypes.id_for(subtype)),
+    );
+    line.subtypes.sort_unstable();
+    line.subtypes.dedup();
+}
+
+/// An object that loses a card type loses the subtypes that only that type
+/// has (CR 205.1a). Supertypes stay.
+pub(super) fn remove_card_types(
+    catalog: &DefinitionCatalog,
+    line: &mut TypeLine,
+    removed: &[CardTypeId],
+) {
+    line.card_types.retain(|id| !removed.contains(id));
+    let remaining = line.card_types.clone();
+    retain_subtypes_of(catalog, line, &remaining);
+}
+
+/// An object whose card types are set keeps only the subtypes that the new
+/// types have (CR 205.1a). Supertypes stay.
+pub(crate) fn set_card_types(
+    catalog: &DefinitionCatalog,
+    line: &mut TypeLine,
+    types: &TypeList<CardTypeId>,
+) {
+    line.card_types.clone_from(types);
+    let types = line.card_types.clone();
+    retain_subtypes_of(catalog, line, &types);
+}
+
+/// Keep the subtypes that one of these card types can have (CR 205.3).
+/// The work is linear in the subtypes of the object.
+fn retain_subtypes_of(catalog: &DefinitionCatalog, line: &mut TypeLine, types: &[CardTypeId]) {
+    let has = |name: &str| {
+        catalog
+            .registries
+            .card_types
+            .id_for(name)
+            .is_some_and(|id| types.contains(&id))
+    };
+    let creature = has("Creature") || has("Kindred");
+    let artifact = has("Artifact");
+    let land = has("Land");
+    let enchantment = has("Enchantment");
+    let planeswalker = has("Planeswalker");
+    let battle = has("Battle");
+    line.subtypes.retain(|id| {
+        catalog.registries.subtypes.get(*id).is_some_and(|entry| {
+            let name = entry.external_id.as_str();
+            if vizier_content_magic::is_creature_subtype(name) {
+                creature
+            } else if vizier_content_magic::is_land_subtype(name) {
+                land
+            } else if vizier_content_magic::noncreature_subtype_card_type(name)
+                == Some(PermanentType::Artifact)
+            {
+                artifact
+            } else if ENCHANTMENT_SUBTYPES.contains(&name) {
+                enchantment
+            } else if name == "Siege" {
+                battle
+            } else {
+                // The other subtypes of permanents are planeswalker types.
+                planeswalker
+            }
+        })
+    });
+}
+
+/// CR 205.3h.
+const ENCHANTMENT_SUBTYPES: &[&str] = &[
+    "Aura",
+    "Background",
+    "Cartouche",
+    "Case",
+    "Class",
+    "Curse",
+    "Role",
+    "Room",
+    "Rune",
+    "Saga",
+    "Shard",
+    "Shrine",
+];
 
 /// Setting only the Land card type preserves the subtypes associated with Land.
 pub(super) fn retain_land_subtypes(catalog: &DefinitionCatalog, line: &mut TypeLine) {

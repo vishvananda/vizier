@@ -5,8 +5,17 @@
   "collector_numbers": [
     "76"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.RNA.gutterbones",
+    "set.RNA.gutterbones-opponent-turn",
+    "set.RNA.gutterbones-own-turn",
+    "set.RNA.gutterbones-return",
+    "set.RNA.gutterbones-self"
+  ]
 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library4.mind_funeral_reveals_until_four_lands";
+case = "Mind Funeral reveals until four land cards and mills all revealed cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "library"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cf5103c1-2590-4aed-b3ae-8a570f797738" as $funeral { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $deep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1;
+  }
+}
+
+actions {
+  A cast $funeral targeting B;
+}

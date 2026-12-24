@@ -262,6 +262,7 @@ fn copy_state_and_stack_target_events_round_trip() {
         },
         copied_from: crate::state::ObjectReference::Live(target),
         established_at: crate::state::Timestamp(12),
+        beneath: Vec::new(),
     };
     let copy_event = CommittedEvent {
         sequence: EventSeq(12),
@@ -559,6 +560,7 @@ fn discard_zone_reason_round_trips_every_cause() {
         crate::state::DiscardCause::Effect,
         crate::state::DiscardCause::Cost,
         crate::state::DiscardCause::TurnBased,
+        crate::state::DiscardCause::Cycling,
     ] {
         let expected = crate::state::ZoneMoveReason::Discard(cause);
         assert_eq!(

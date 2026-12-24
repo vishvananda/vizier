@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOR.scarblade-elite";
+case = "Scarblade Elite taps and exiles an Assassin card from its graveyard to destroy a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Scarblade Elite"];
+covers = ["602.2b", "701.8a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e5fbd5c8-7b0c-4740-9430-456e86267966" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5fbd5c8-7b0c-4740-9430-456e86267966" as $fuel { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "e5fbd5c8-7b0c-4740-9430-456e86267966" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bears choosing { exile = $fuel; };
+}

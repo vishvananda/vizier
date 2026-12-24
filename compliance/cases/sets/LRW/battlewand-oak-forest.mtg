@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LRW.battlewand-oak-forest";
+case = "Battlewand Oak gets nothing for the opponent's Forest and two and two for its controller's Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Battlewand Oak"];
+covers = ["603.2", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "98d3d1f1-ac72-4b1e-87da-b4c1e4f03d08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+}
+
+actions {
+B play $theirs;
+B attack [$attacker] at A hold;
+B pass priority; A pass priority;
+A block [$card -> $attacker];
+B pass priority; A pass priority;
+B pass priority; A pass priority;
+B pass priority; A pass priority;
+B pass priority; A pass priority;
+B pass priority; A pass priority;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+A play $mine;
+A pass priority; B pass priority;
+}

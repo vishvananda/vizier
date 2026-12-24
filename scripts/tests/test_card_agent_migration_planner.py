@@ -277,7 +277,7 @@ class PlannerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'consolidation backlog capacity reached \(model lane 1 of 1\)'):
             staging.admit(self.database, job)
         self.assertEqual(planner.LANE, {kind: staging.lane({'job_kind': 'migration', 'migration': {'kind': kind}})
-                                        for kind in planner.PLANNED})
+                                        for kind in planner.LANE})
 
     def test_a_unit_waits_while_an_in_flight_packet_changes_an_exemplar(self):
         """Only an exemplar is held: everything else the integrator merges (integrate, don't lock)."""
@@ -322,12 +322,15 @@ class PlannerTests(unittest.TestCase):
     def test_the_driver_and_its_repair_mirror_accept_only_a_bounded_planned_setting(self):
         config = {'database': '/d', 'legacy': '/l', 'worktree': '/w', 'executor_commit': 'a' * 40, 'state_dir': '/s',
                   'owner_prefix': 'optimistic-canary-x', 'max_workers': 2, 'interval_seconds': 30}
-        good = {'intake': '/i', 'max_migrations': {'template-unit': 1, 'text-form': 0, 'definition': 1}}
+        good = {'intake': '/i', 'max_migrations': {'template-unit': 1, 'text-form': 0, 'definition': 0}}
         driver.configuration({**config, 'migration': good})
         self.assertTrue(repair_watch.migration_setting_ok(good))
         for bad in ({'intake': 'i', 'max_migrations': {'template-unit': 1}},
                     {'intake': '/i', 'max_migrations': {'template-unit': 9}},
                     {'intake': '/i', 'max_migrations': {'definition': 5}},
+                    # The lowering reset retires the owners these kinds move.
+                    {'intake': '/i', 'max_migrations': {'definition': 1}},
+                    {'intake': '/i', 'max_migrations': {'text-form': 1}},
                     {'intake': '/i', 'max_migrations': {'other': 0}}, {'intake': '/i'}):
             with self.assertRaises(ValueError):
                 driver.configuration({**config, 'migration': bad})

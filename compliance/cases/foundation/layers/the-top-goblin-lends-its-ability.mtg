@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers.the_top_goblin_lends_its_ability";
+case = "A Goblin card on top lends its ability, which the source can pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["401.5", "605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f5d1bd3c-0e65-4999-a810-881b2389b40e" as $snoop { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "c18013e4-0b99-44e3-a2b2-027ace68723a" as $top;
+  }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $snoop ability granted $snoop slot 1 choosing { sacrifice = $snoop; };
+  A cast $spell;
+}

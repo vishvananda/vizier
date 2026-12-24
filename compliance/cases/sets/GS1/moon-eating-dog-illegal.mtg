@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GS1.moon-eating-dog-illegal";
+case = "With a Yanling the Dog has flying, so a Bear cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GS1", "Moon-Eating Dog"];
+covers = ["611.3a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8e69725-cd57-4340-83b1-498bc0bd77b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34e1477a-c0fb-4364-bb93-04a85c0c2517" as $yanling { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+}

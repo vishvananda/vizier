@@ -11,7 +11,7 @@ use crate::state::{
     AffectedSetPolicy, CharacteristicQuery, CharacteristicRules, EffectKind, EndReason,
     LOYALTY_COUNTER, MagicEventKind, MagicState, MatchStatus, ObjectReference, ObjectRole,
     PlayerOutcome, PlayerParticipation, RegionPlacement, RegionScope, RelationEndpoint,
-    RelationKind, RuleTag, TeamId, TeamParticipation, WinLossDraw, ZoneChangeContext,
+    RelationKind, RuleTag, TeamId, TeamParticipation, TypedValue, WinLossDraw, ZoneChangeContext,
     ZoneChangeRequest, ZoneKind, derive_characteristics_shared, derive_controller, duration_active,
     propose_zone_changes,
 };
@@ -319,6 +319,7 @@ pub(super) fn mutations_with_choices(
         &mut combat,
         destruction_answers,
         effect_choices,
+        false,
     )
     .map_err(|error| match error {
         super::umbra_armor::PlanError::Fault(fault) => ActionError::Fault(fault),
@@ -407,6 +408,34 @@ pub(super) fn prepared_actions(
         return mutations_with_legend_victims(state, queries, checked, &BTreeSet::new())
             .map(super::state_based_choice::Derived::Complete);
     }
+    // A return that asks waits before every other action.
+    if let Some((controller, card)) = super::linked_exile::entry::waiting(state, queries)? {
+        return Ok(super::state_based_choice::Derived::Pending(
+            super::state_based_choice::Choice {
+                controller,
+                anchor: card,
+                action: super::state_based_choice::Action::ReturnEntry,
+            },
+        ));
+    }
+    // Preparation already handled conditional effects and designations.
+    // With only stable permanents and no nonbattlefield candidates, the
+    // only remaining actions are player and team outcomes. Checked still
+    // derives the complete batch and compares it, including any choices.
+    let game = state.active_game_id();
+    let stable = state.has_stable_battlefield(game, queries.pack.catalog(), queries.rules)
+        && state.no_other_state_based_candidates(game, super::prepared::PREPARED_COPY);
+    if stable {
+        let terminal = terminal_mutations(state, queries)?;
+        if checked {
+            let full = super::state_based_choice::derive(state, queries, true, &[], waiting)?;
+            assert!(
+                matches!(full, super::state_based_choice::Derived::Complete(events) if events == terminal),
+                "stable battlefield disagrees with state-based derivation"
+            );
+        }
+        return Ok(super::state_based_choice::Derived::Complete(terminal));
+    }
     if let Some((controller, choice)) = super::commander_return::choice(state, queries) {
         return Ok(super::state_based_choice::Derived::Pending(
             super::state_based_choice::Choice {
@@ -458,8 +487,31 @@ fn expired_conditional_effects(
         if effect.game != state.active_game_id() {
             continue;
         }
+        // Rule 611.2b. An effect of any kind that lasts while its controller
+        // controls an object ends once that is no longer so.
+        if let crate::state::Duration::WhileSourceControlled(source) = &effect.duration {
+            let controlled = match source {
+                ObjectReference::Live(source) if state.objects().get(*source).is_some() => {
+                    derive_controller(state, pack.catalog(), rules, *source)
+                        .map_err(|_| EngineFault::Characteristics)?
+                        == effect.controller
+                }
+                ObjectReference::Live(_) | ObjectReference::LastKnown(_) => false,
+            };
+            if !controlled {
+                removals.push(MagicEventKind::EffectRemoved {
+                    effect: id,
+                    before: effect.clone(),
+                });
+            }
+            continue;
+        }
         let EffectKind::Continuous(continuous) = &effect.kind else {
-            super::untap_step_restriction::expire_counter_bound(state, effect, &mut removals)?;
+            if let EffectKind::Query(_) = &effect.kind {
+                super::play_grant::expire_uncontrolled(state, pack, rules, effect, &mut removals)?;
+            } else {
+                super::untap_step_restriction::expire_counter_bound(state, effect, &mut removals)?;
+            }
             continue;
         };
         let conditions = &continuous.duration_conditions;
@@ -479,6 +531,8 @@ fn expired_conditional_effects(
             | crate::state::Duration::UntilNextStep { .. }
             | crate::state::Duration::UntilControllerUntap(_)
             | crate::state::Duration::WhileSource(ObjectReference::LastKnown(_))
+            | crate::state::Duration::WhileSourceControlled(_)
+            | crate::state::Duration::DuringNextTurn { .. }
             | crate::state::Duration::WhileSourceRemainsTapped {
                 source: ObjectReference::LastKnown(_),
                 ..
@@ -561,6 +615,24 @@ fn duration_condition_holds(
                     derive_controller(state, pack.catalog(), rules, object)
                         .map(|controller| controller == Some(player))
                         .map_err(|_| EngineFault::Characteristics)
+                })
+        }
+        vizier_rules::DurationCondition::ObjectInState { object, fact } => {
+            duration_objects(affected, source, object)?
+                .into_iter()
+                .try_fold(true, |holds, object| {
+                    if !holds || state.objects().get(object).is_none() {
+                        return Ok(false);
+                    }
+                    crate::state::characteristics::settled_object_state(
+                        state,
+                        pack.catalog(),
+                        rules,
+                        object,
+                        fact,
+                    )
+                    .map_err(|_| EngineFault::Characteristics)?
+                    .ok_or(EngineFault::Characteristics)
                 })
         }
         vizier_rules::DurationCondition::CompareCharacteristics {
@@ -655,8 +727,18 @@ pub(super) fn valid_aura_attachment(
         };
         return valid_aura_attachment_with_predicate(state, queries, aura, predicate);
     }
-    let Some(predicate) = pack
-        .aura_spell_ability_of_face(aura_face)
+    // A copy of an Aura enchants what the copied card enchants (CR 707.2).
+    let copied = state
+        .objects()
+        .get(aura)
+        .and_then(|object| object.representation.card_like())
+        .is_some_and(|card| card.copy.is_some());
+    let ability = if copied {
+        queries.query(state).aura_spell_ability(aura)
+    } else {
+        pack.aura_spell_ability_of_face(aura_face)
+    };
+    let Some(predicate) = ability
         .and_then(|ability| ability.targets.first())
         .map(|target| &target.predicate)
     else {
@@ -719,6 +801,47 @@ enum LossWindow {
     Departure,
 }
 
+/// The teams that lose for their shared life total.
+fn shared_life_losers(
+    state: &MagicState,
+    queries: RulesEnvironment<'_>,
+    check_losses: bool,
+) -> Result<BTreeSet<TeamId>, EngineFault> {
+    let game = active_game(state);
+    let shared_life_losers = game
+        .teams
+        .iter()
+        .filter_map(|(team, state)| {
+            (check_losses
+                && matches!(state.participation, TeamParticipation::Playing)
+                && state
+                    .shared_life
+                    .is_some_and(|life| life <= CheckedI64::ZERO))
+            .then_some(*team)
+        })
+        .collect::<BTreeSet<_>>();
+    // A team with a player who can't lose can't lose (rule 810.8a).
+    let mut protected_teams = BTreeSet::new();
+    for team in &shared_life_losers {
+        for member in game
+            .teams
+            .get(team)
+            .into_iter()
+            .flat_map(|team| &team.members)
+        {
+            if super::prohibition::player_prohibited(
+                queries.query(state),
+                *member,
+                super::prohibition::PlayerAct::LoseGame,
+            )? || !loss_rules(queries.query(state), *member)?.is_empty()
+            {
+                protected_teams.insert(*team);
+            }
+        }
+    }
+    Ok(&shared_life_losers - &protected_teams)
+}
+
 fn terminal_mutations_in_window(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -735,6 +858,31 @@ fn terminal_mutations_in_window(
     let game = active_game(state);
     let check_losses =
         matches!(window, LossWindow::StateBased) && !super::turn::in_opening_setup(state);
+    let all_playing = game
+        .players
+        .values()
+        .all(|player| matches!(player.participation, PlayerParticipation::Playing))
+        && game.teams.values().all(|team| {
+            matches!(team.participation, TeamParticipation::Playing) && !team.members.is_empty()
+        });
+    if all_playing {
+        let any_loss_candidate = check_losses
+            && (game.players.values().any(|player| {
+                player.life <= CheckedI64::ZERO
+                    || player.failed_draw_attempts > 0
+                    || player
+                        .counters
+                        .get(&super::POISON_COUNTER)
+                        .is_some_and(|count| count.get() >= 10)
+            }) || !game.commander_history.combat_damage.is_empty()
+                || game.teams.values().any(|team| {
+                    team.shared_life
+                        .is_some_and(|life| life <= CheckedI64::ZERO)
+                }));
+        if !any_loss_candidate {
+            return Ok(Vec::new());
+        }
+    }
     let playing = game
         .player_ring
         .iter()
@@ -746,18 +894,7 @@ fn terminal_mutations_in_window(
             )
         })
         .collect::<Vec<_>>();
-    let shared_life_losers = game
-        .teams
-        .iter()
-        .filter_map(|(team, state)| {
-            (check_losses
-                && matches!(state.participation, TeamParticipation::Playing)
-                && state
-                    .shared_life
-                    .is_some_and(|life| life <= CheckedI64::ZERO))
-            .then_some(*team)
-        })
-        .collect::<BTreeSet<_>>();
+    let shared_life_losers = shared_life_losers(state, queries, check_losses)?;
     let team_members = game
         .teams
         .values()
@@ -796,9 +933,34 @@ fn terminal_mutations_in_window(
         })
         .collect::<BTreeMap<_, _>>();
     let mut loss_reasons = BTreeMap::new();
+    // A player who can't lose still used up the failed draw: rule 704.5b asks
+    // only about draws since the last check.
+    let mut mutations = Vec::new();
     for (player, reason) in proposed_loss_reasons {
-        if super::loss::allowed(queries.query(state), player, reason)? {
+        let allowed = super::loss::allowed(queries.query(state), player, reason)?;
+        let replaced_by = if allowed {
+            loss_rules(queries.query(state), player)?
+        } else {
+            Vec::new()
+        };
+        let replaced = !replaced_by.is_empty();
+        super::event_body::record(
+            queries.query(state),
+            &mut mutations,
+            replaced_by,
+            &[TypedValue::Player(player)],
+        )?;
+        if allowed && !replaced {
             loss_reasons.insert(player, reason);
+        } else if reason == EndReason::EmptyLibrary
+            && let Some(player_state) = game.players.get(&player)
+        {
+            mutations.push(MagicEventKind::FailedDrawAttemptsChanged {
+                game: state.active_game_id(),
+                player,
+                before: player_state.failed_draw_attempts,
+                after: 0,
+            });
         }
     }
     let losers = loss_reasons.keys().copied().collect::<Vec<_>>();
@@ -825,10 +987,9 @@ fn terminal_mutations_in_window(
         .values()
         .any(|player| !matches!(player.participation, PlayerParticipation::Playing));
     if losers.is_empty() && losing_teams.is_empty() && !previously_eliminated {
-        return Ok(Vec::new());
+        return Ok(mutations);
     }
 
-    let mut mutations = Vec::new();
     for player in &losers {
         if let Some(event) =
             super::loss::attempt(queries.query(state), *player, loss_reasons[player])?
@@ -904,12 +1065,32 @@ fn terminal_mutations_in_window(
     Ok(mutations)
 }
 
+/// The rules that replace the loss of `player` with their event body.
+fn loss_rules(
+    query: super::query::RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Vec<super::event_body::BodyRule>, EngineFault> {
+    super::event_body::rules(
+        query,
+        player,
+        &vizier_content_magic::StaticRestriction::ReplaceGameLossWithBody,
+    )
+}
+
 /// A directed win completes the game; it is not an attempt to make opponents lose.
 pub(super) fn directed_win(
     engine: &super::MagicEngine,
     winner: PlayerId,
     reason: EndReason,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    // A player who can't win stays in the game (rules 101.2 and 810.8a).
+    if super::prohibition::player_prohibited(
+        engine.rules_query(),
+        winner,
+        super::prohibition::PlayerAct::WinGame,
+    )? {
+        return Ok(Vec::new());
+    }
     let state = &engine.state;
     let game = active_game(state);
     let team = game.team_ring.iter().copied().find(|team| {

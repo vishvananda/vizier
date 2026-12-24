@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.mana.zirda_nonmana_activation_floor";
+case = "A nonmana activation reduction cannot eliminate its minimum mana payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "activated-ability", "cost-reduction", "minimum"];
+covers = ["118.7", "602.2b", "604.1", "611.3b"];
+state {
+  card oracle "7b515c56-7b1e-42a8-82b0-1b30201fb162" as $zirda { owner = A; zone = battlefield; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $source { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $target { owner = B; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 1 targeting $target;
+}

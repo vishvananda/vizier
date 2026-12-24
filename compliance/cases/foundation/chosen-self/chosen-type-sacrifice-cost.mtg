@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.chosen_self.chosen_type_sacrifice_cost";
+case = "Doom Cannon sacrifices a creature of the chosen type and deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "chosen-value", "creature-type", "cost", "sacrifice", "entry-choice"];
+covers = ["607.2d", "602.2b"];
+
+state {
+  mana A = { colorless: 9 };
+  card oracle "c761af28-d7d8-46d3-9bc7-1e44fdf6d0a0" as $cannon { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $cannon;
+  A choose for $cannon choice 0 = Goblin;
+  A activate $cannon ability printed 2 choosing { sacrifice = $piker; target_group 1 = [B]; };
+}

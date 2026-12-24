@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ISD.elite-inquisitor-werewolf";
+case = "A Werewolf cannot block the Inquisitor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Elite Inquisitor"];
+covers = ["702.7b", "702.20b", "702.16f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4f7e865b-6ab0-4361-b864-63c38cdb2fed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3c104e2-470b-429f-a047-a21edc2adb3b" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zomb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wolf -> $card];
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.damage_trigger.dies_in_damage"
+  ],
+  "set_cases": [
+    "set.EVE.impelled-giant",
+    "set.EVE.impelled-giant-tapped-power"
+  ]
 }

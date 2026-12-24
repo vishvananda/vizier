@@ -1,14 +1,12 @@
 use vizier_rules::{ActionKind, Operation};
 
-use crate::{
-    EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword, TargetSpecPredicate,
-    default_ruleset,
-};
+use crate::{GrantedKeyword, TargetSpecPredicate, default_ruleset};
 
 pub(super) fn assert_counter_abilities_compile_to_typed_entry_change_and_mana_programs() {
     let ruleset = default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000253","name":"Generic Iceberg","layout":"normal","type_line":"Enchantment","oracle_text":"This enchantment enters with X ice counters on it.\n{3}: Put an ice counter on this enchantment.\nRemove an ice counter from this enchantment: Add {C}."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("ice counter abilities");
+    let compiled =
+        crate::compiler::compile_oracle_fixture(source, &ruleset).expect("ice counter abilities");
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked counter ruleset");
     crate::build_catalog(vec![compiled.clone()], &linked).expect("entry counter catalog");
@@ -30,40 +28,18 @@ pub(super) fn assert_counter_abilities_compile_to_typed_entry_change_and_mana_pr
         "This creature enters with an oil counter on it.\n{1}, Remove an oil counter from this creature: This creature gains indestructible until end of turn."
     );
 
-    let entry = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::EntersWithVariableCounters {
-                    counter: crate::CounterKind::Ice,
-                }]
-            )
-        })
-        .expect("entry counter ability");
+    let [entry, placement, mana] = compiled.abilities.as_slice() else {
+        panic!("three counter abilities");
+    };
     assert!(entry.program.operations.iter().any(|operation| matches!(
         operation,
-        Operation::ApplyAction {
-            kind: ActionKind::PutEntryCounters,
-            ..
-        }
+        Operation::ApplyAction { kind: ActionKind::PutEntryCounters, inputs, .. }
+            if inputs[2] == entry.program.parameters[1]
+                && entry.program.operations.iter().any(|op| matches!(op,
+                    Operation::ConstInt { out, value } if *out == inputs[1]
+                        && *value == crate::CounterKind::Ice.runtime_tag()))
     )));
 
-    let placement = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::ChangeSourceCounters {
-                    counter: crate::CounterKind::Ice,
-                    amount: crate::ResolutionNumberExpression::Constant(1),
-                    maximum: None,
-                }]
-            )
-        })
-        .expect("counter placement ability");
     assert_eq!(
         placement
             .spec
@@ -84,27 +60,15 @@ pub(super) fn assert_counter_abilities_compile_to_typed_entry_change_and_mana_pr
                 operation,
                 Operation::ProposeEvent {
                     kind: vizier_rules::ProposalKind::CounterChange,
-                    ..
-                }
+                    inputs,
+                } if placement.program.operations.iter().any(|op| matches!(op,
+                    Operation::ConstInt { out, value } if *out == inputs[1]
+                        && *value == crate::CounterKind::Ice.runtime_tag()))
+                    && placement.program.operations.iter().any(|op| matches!(op,
+                        Operation::ConstInt { out, value: 1 } if *out == inputs[2]))
             ))
     );
 
-    let mana = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-                    choices,
-                    recipient: crate::ResourceRecipient::ActivatingPlayer,
-                    stored_kind: None,
-                    dynamic_count: None,
-                    validation: false,
-                })] if choices.as_slice() == [vec![crate::ManaColor::Colorless]]
-            )
-        })
-        .expect("counter mana ability");
     assert_eq!(
         mana.spec
             .activation
@@ -148,26 +112,13 @@ pub(super) fn assert_delayed_spell_cast_counter_activation_uses_typed_links() {
                 .is_some_and(|link| link.role == crate::AbilityLinkRole::LinkedReference)
         })
         .expect("primary delayed ability");
-    assert_eq!(
-        primary.spec.duration,
-        Some(crate::EffectDuration::UntilEndOfTurn)
-    );
-    assert!(matches!(
-        primary.spec.effects.as_slice(),
-        [EffectSpec::CreateDelayedZoneChangeTrigger {
-            event: crate::DelayedObjectEvent::SpellCast {
-                controller_scope: crate::TriggerControllerScope::SourceController,
-                object_filter,
-            },
-            subject: EffectRecipient::Source,
-            effect,
-        }] if **object_filter == TargetSpecPredicate::SpellColor(crate::ManaColor::Black)
-            && matches!(effect.as_ref(), EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters{ optional: false,
-            counter: Some(crate::CounterKind::PlusOnePlusOne),
-            amount: crate::CounterChangeAmount::Fixed(1),
-            recipient: EffectRecipient::Source,
-        }))
-    ));
+    assert!(primary.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
     assert!(primary.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -194,25 +145,19 @@ pub(super) fn assert_delayed_spell_cast_counter_activation_uses_typed_links() {
     );
     assert_eq!(
         trigger.object_filter,
-        Some(TargetSpecPredicate::SpellColor(crate::ManaColor::Black))
+        Some(TargetSpecPredicate::spell_color(crate::ManaColor::Black))
     );
-    assert!(matches!(
-        linked.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(crate::CounterKind::PlusOnePlusOne),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Source,
-            }
-        )]
-    ));
     assert!(linked.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ProposeEvent {
             kind: vizier_rules::ProposalKind::CounterChange,
-            ..
-        }
+            inputs,
+        } if inputs[0] == linked.program.parameters[0]
+            && linked.program.operations.iter().any(|op| matches!(op,
+                Operation::ConstInt { out, value } if *out == inputs[1]
+                    && *value == crate::CounterKind::PlusOnePlusOne.runtime_tag()))
+            && linked.program.operations.iter().any(|op| matches!(op,
+                Operation::ConstInt { out, value: 1 } if *out == inputs[2]))
     )));
 
     let linked_ruleset = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
@@ -236,17 +181,9 @@ pub(super) fn assert_self_first_strike_activation_compiles_to_temporary_characte
     )
     .expect("self first strike activation");
 
-    assert!(matches!(
-        card.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::GrantKeyword {
-            keyword: GrantedKeyword::FirstStrike,
-            recipient: EffectRecipient::Source,
-        }]
-    ));
-    assert_eq!(
-        card.abilities[0].spec.duration,
-        Some(EffectDuration::UntilEndOfTurn)
-    );
+    // Node lowering: one effect on the source that grants first strike.
+    assert!(card.abilities[0].spec.targets.is_empty());
+    assert_eq!(card.abilities[0].keywords, [GrantedKeyword::FirstStrike]);
     assert!(
         card.abilities[0]
             .program
@@ -271,20 +208,22 @@ pub(super) fn assert_spore_counter_creature_compiles_token_and_saproling_costs()
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000256","name":"Generic Spore Devourer","layout":"normal","mana_cost":"{3}{G}","type_line":"Creature — Fungus","oracle_text":"At the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token.\nSacrifice a Saproling: This creature gets +1/+2 until end of turn.","power":"2","toughness":"2"}"#;
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("spore counter creature");
 
-    let upkeep = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::ChangeSourceCounters {
-                    counter: crate::CounterKind::Spore,
-                    amount: crate::ResolutionNumberExpression::Constant(1),
-                    maximum: None,
-                }]
+    // Each ability lowers through nodes, in printed order.
+    let [upkeep, token, pump] = compiled.abilities.as_slice() else {
+        panic!("three abilities: {:#?}", compiled.abilities);
+    };
+    for ability in [upkeep, token, pump] {
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+    }
+    assert!(
+        crate::compiler_drk_capability_tests::steps(upkeep).contains(
+            &crate::compiler_drk_capability_tests::Step::Event(
+                vizier_rules::ProposalKind::CounterChange
             )
-        })
-        .expect("spore upkeep trigger");
+        ),
+        "{:#?}",
+        upkeep.program
+    );
     assert_eq!(
         upkeep
             .spec
@@ -294,24 +233,6 @@ pub(super) fn assert_spore_counter_creature_compiles_token_and_saproling_costs()
         Some(crate::TriggerStep::Upkeep)
     );
 
-    let token = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::CreateToken {
-                    count: crate::ResolutionNumberExpression::Constant(1),
-                    token,
-                }] if token.name == "Saproling Token"
-                    && token.colors == [crate::ManaColor::Green]
-                    && token.permanent_types == [crate::PermanentType::Creature]
-                    && token.subtypes == ["Saproling"]
-                    && token.power == 1
-                    && token.toughness == 1
-            )
-        })
-        .expect("Saproling token activation");
     assert_eq!(
         token
             .spec
@@ -332,27 +253,17 @@ pub(super) fn assert_spore_counter_creature_compiles_token_and_saproling_costs()
         }
     )));
 
-    let pump = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::Pump {
-                    power: crate::NumberExpr::Constant(1),
-                    toughness: crate::NumberExpr::Constant(2),
-                    recipient: EffectRecipient::Source,
-                }]
-            )
-        })
-        .expect("Saproling sacrifice pump");
     assert_eq!(
         pump.spec.additional_costs,
         [crate::AdditionalCostSpec::Sacrifice(
             TargetSpecPredicate::PermanentSubtype("Saproling".to_owned())
         )]
     );
-    assert_eq!(pump.spec.duration, Some(EffectDuration::UntilEndOfTurn));
+    assert!(crate::compiler_drk_capability_tests::steps(pump).contains(
+        &crate::compiler_drk_capability_tests::Step::Action(
+            vizier_rules::ActionKind::CreateContinuousEffect
+        )
+    ));
 
     let linked_ruleset = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");

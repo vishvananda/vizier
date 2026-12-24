@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.scenario_faults2.two_modal_triggers";
+case = "Two modal end step triggers of one player choose their modes in the order they are put on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "modal-triggers"];
+covers = ["603.3b", "603.3c", "603.3d", "700.2b", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f4e7bc58-336d-4670-84cb-a46ca1f48671" as $life { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f4e7bc58-336d-4670-84cb-a46ca1f48671" as $back { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $life choice 0 = ordered [1, 2];
+  A choose for $back choice 0 = 2;
+  A choose for $back choice 0 = $dead;
+  A choose for $life choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

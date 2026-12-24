@@ -71,6 +71,7 @@ pub(super) fn push(
 fn retained_duration(effect: &ProgramEffect) -> Option<&vizier_rules::DurationKind> {
     match effect {
         ProgramEffect::CreateContinuousEffect { duration, .. }
+        | ProgramEffect::EntryContinuousEffect { duration, .. }
         | ProgramEffect::AttachmentContinuousEffect { duration, .. }
         | ProgramEffect::CreateReplacementEffect { duration, .. }
         | ProgramEffect::RestrictObjectUntap { duration, .. }

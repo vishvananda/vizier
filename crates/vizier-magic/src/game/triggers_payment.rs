@@ -176,6 +176,49 @@ pub(super) fn sacrifice_context(
     }
 }
 
+/// The question of an attacking entry needs the instruction cursor. The result
+/// of the earlier decision commits first, then the cursor runs the program.
+pub(super) fn attacking_entry_after_decision(
+    engine: &mut MagicEngine,
+    meta: super::MagicCommandMeta,
+    object: super::ObjectId,
+    ability: &super::StackAbilityState,
+    definition: &super::AbilityDefinition,
+    context: &ResolutionContext,
+) -> Option<super::MagicOutcome> {
+    let runs_program = context.applies
+        && context.program.is_none()
+        && context.finalize
+        && context.progress_change.is_none()
+        && match context.optional_destruction_choice {
+            OptionalDestructionChoice::NoDecision => true,
+            OptionalDestructionChoice::Decided(_) => false,
+        };
+    if !runs_program {
+        return None;
+    }
+    let id = super::selected_resolution_program(definition, ability, &ability.choices);
+    let (program, _) = engine.pack.verified_program(id)?;
+    if !crate::game::resolution_evaluation::asks_after_decision(definition, id, program) {
+        return None;
+    }
+    let meta = engine.in_flight.as_ref().map_or(meta, |cursor| cursor.meta);
+    let mut zone_change_requests = context.payment_zone_changes.clone();
+    zone_change_requests.extend(context.zone_change_requests.iter().cloned());
+    Some(crate::game::resolution_evaluation::begin_after_payment(
+        engine,
+        meta,
+        object,
+        ability,
+        super::ResolutionPaymentContext {
+            choices: context.choices.clone(),
+            source_plan: context.source_plan.clone(),
+            payment_change: context.payment_change.clone(),
+            zone_change_requests,
+        },
+    ))
+}
+
 /// Chosen discard owns its pause after sacrifice. The generic effect planner
 /// cannot execute that private hand choice while previewing payment mutations.
 pub(super) fn chosen_discard_after_sacrifice(

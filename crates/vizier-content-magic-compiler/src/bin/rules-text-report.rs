@@ -2,9 +2,13 @@ use std::collections::BTreeMap;
 use std::env;
 use std::error::Error;
 use std::fs;
+use std::path::Path;
 
+use vizier_content_magic::content_parts::load_pack;
+#[cfg(all(test, feature = "oracle-grammar"))]
+use vizier_content_magic_compiler::load_cardpack;
 use vizier_content_magic_compiler::{
-    CardSource, DefinitionCatalog, Layout, ReminderPolicy, RulesTextRenderer, load_cardpack,
+    CardSource, DefinitionCatalog, Layout, ReminderPolicy, RulesTextRenderer,
     normalize_oracle_for_card_comparison,
 };
 
@@ -49,7 +53,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if !require_oracle && !assigned.is_empty() {
         return Err("usage: rules-text-report [--require-complete] CARDPACK [SOURCE_JSONL]; --require-oracle CARDPACK SOURCE_JSONL ORACLE_ID...".into());
     }
-    let pack = load_cardpack(&fs::read(artifact)?)?;
+    let pack = load_pack(Path::new(&artifact))?;
     let renderer = RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None);
     let mut sources = source
         .map(fs::read_to_string)
@@ -91,13 +95,16 @@ fn main() -> Result<(), Box<dyn Error>> {
     if let Some(sources) = sources {
         let mut comparisons = RoundTripReport::default();
         let mut effective_complete = 0_usize;
+        let mut templates = 0_usize;
         let mut gaps = Vec::new();
         let mut effective_gaps = Vec::new();
         for card in &pack.catalog.cards {
+            let report = renderer.render_card(card.id);
             let Some(source) = sources.get(&card.oracle_id) else {
+                // The template of an emblem has no printed card (rule 114.5).
+                templates += usize::from(card.layout == Layout::Emblem && report.is_complete());
                 continue;
             };
-            let report = renderer.render_card(card.id);
             let actual = report.plain_text(&pack.catalog)?;
             let expected = source.oracle_text.as_deref().unwrap_or("");
             comparisons.record(
@@ -122,7 +129,8 @@ fn main() -> Result<(), Box<dyn Error>> {
                 effective_gaps.push((source.name.as_str(), effective.errors));
             }
         }
-        let complete = comparisons.complete();
+        let complete = comparisons.complete() + templates;
+        let effective_complete = effective_complete + templates;
         let exact = comparisons.exact();
         println!("\nRENDER COVERAGE");
         println!("cards\t{}", pack.catalog.cards.len());
@@ -450,7 +458,7 @@ mod tests {
     #[test]
     #[cfg(feature = "oracle-grammar")]
     fn assigned_check_rejects_missing_sources_and_complete_but_wrong_text() {
-        let artifact = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        let artifact = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../fixtures/cardpacks/vertical-slice.vzc");
         let pack = load_cardpack(&fs::read(artifact).expect("fixture")).expect("valid pack");
         let card = pack.catalog.cards.first().expect("nonempty baseline pack");

@@ -9,7 +9,8 @@ use crate::state::{MagicEventKind, ZoneChangeRequest};
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::game::{
-    each_player_discard_up_to_damage as optional, fractional_resource_sequence as fractional,
+    chosen_hand_discard::group as chosen, each_player_discard_up_to_damage as optional,
+    fractional_resource_sequence as fractional,
 };
 
 pub(in crate::game) enum Progress {
@@ -32,7 +33,9 @@ pub(super) fn prepare(
     let Some(cursor) = engine.in_flight.as_ref() else {
         return Ok(None);
     };
-    let InFlightSubject::ResolutionSpell(spell) = cursor.subject else {
+    let (InFlightSubject::ResolutionSpell(spell) | InFlightSubject::ResolutionAbility(spell)) =
+        cursor.subject
+    else {
         return Ok(None);
     };
     if !matches!(
@@ -42,7 +45,11 @@ pub(super) fn prepare(
         return Ok(None);
     }
     let progress: fn(&MagicEngine, ObjectId) -> Result<Progress, EngineFault> =
-        if fractional::is_spell(engine, spell) {
+        if chosen::is_group(engine, spell) {
+            chosen::after_departure
+        } else if !matches!(cursor.subject, InFlightSubject::ResolutionSpell(_)) {
+            return Ok(None);
+        } else if fractional::is_spell(engine, spell) {
             fractional::after_departure
         } else if optional::is_spell(engine, spell) {
             optional::after_departure

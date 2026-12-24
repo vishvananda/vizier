@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.smothering-tithe";
+case = "Each of two cards the opponent draws triggers: paying {2} once and declining once gives one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Smothering Tithe"];
+covers = ["603.2", "603.3b", "118.12", "111.10a", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 6 };
+  card oracle "153376c9-dffd-458c-8ce3-a4c8269bc4e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y; }
+}
+
+actions {
+  B cast $div;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B payment auto;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

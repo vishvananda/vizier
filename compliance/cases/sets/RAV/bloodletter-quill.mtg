@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.bloodletter-quill";
+case = "The Quill adds a third blood counter, draws one card, costs three life, and then one counter is removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Bloodletter Quill"];
+covers = ["602.2b", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1, black: 1 };
+  mana B = {};
+  card oracle "79cf9c52-56e0-4237-a595-ec07824e5eed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"blood": 2}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2;
+}

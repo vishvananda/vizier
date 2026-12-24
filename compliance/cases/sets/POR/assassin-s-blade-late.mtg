@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.POR.assassin-s-blade-late";
+case = "Assassin's Blade cannot be cast in the declare blockers step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Assassin's Blade"];
+covers = ["509.1", "601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76da2150-34b9-4483-99df-131e1c5468d5" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ours { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A cast $card targeting $theirs;
+}

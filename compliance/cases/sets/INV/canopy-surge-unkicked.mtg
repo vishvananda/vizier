@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.canopy-surge-unkicked";
+case = "Canopy Surge deals 1 damage to each creature with flying and to each player, and none to ground creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Canopy Surge"];
+covers = ["702.33a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a151c45f-0b9e-41af-90b3-fafa12e3bbce" as $card { owner = A; zone = hand; }
+  card oracle "15cc068c-f424-433e-b165-8457c62a4b35" as $a_flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15cc068c-f424-433e-b165-8457c62a4b35" as $b_flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.blazing-firesinger";
+case = "Blazing Firesinger enters prepared and the copy of Seething Song adds five red mana that pays for two creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Blazing Firesinger // Seething Song"];
+covers = ["722.3a", "722.3c", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1bf505a7-292e-4642-83b6-8ff41ebe5d51" as $card { owner = A; zone = hand; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $g1 { owner = A; zone = hand; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $g2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A cast $g1;
+  A cast $g2;
+}

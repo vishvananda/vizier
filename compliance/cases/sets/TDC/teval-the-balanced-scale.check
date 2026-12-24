@@ -1,0 +1,14 @@
+legal;
+$foreign.zone = exile;
+$second.zone = A.graveyard;
+$third.zone = A.graveyard;
+$fourth.zone = A.library;
+$land.zone = battlefield;
+$land.tapped = true;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie", "Druid"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+battlefield.objects = [$card, $land, $created_token_1];
+stack.objects = [];

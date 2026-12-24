@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.burning-tree-emissary";
+case = "Burning-Tree Emissary adds one red and one green mana that pay for a red and a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Burning-Tree Emissary"];
+covers = ["603.6a", "106.4", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "327d9679-0049-4401-8dab-e0fb362306bd" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x1 { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $x1 targeting B;
+  A cast $elf;
+}

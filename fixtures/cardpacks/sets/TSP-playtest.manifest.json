@@ -1,32 +1,56 @@
 {
-  "-5": {
+  "-9": {
+    "name": "Wurm Token",
+    "cost": "",
+    "type": "Token Creature — Wurm",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Triskelavite Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Triskelavite",
+    "rules_text": ""
+  },
+  "-7": {
     "name": "Spider Token",
     "cost": "",
     "type": "Token Creature — Spider",
     "rules_text": ""
   },
-  "-4": {
+  "-6": {
     "name": "Saproling Token",
     "cost": "",
     "type": "Token Creature — Saproling",
     "rules_text": ""
   },
-  "-3": {
+  "-5": {
     "name": "Kobolds of Kher Keep",
     "cost": "",
     "type": "Token Creature — Kobold",
     "rules_text": ""
   },
-  "-2": {
+  "-4": {
     "name": "Griffin Token",
     "cost": "",
     "type": "Token Creature — Griffin",
     "rules_text": ""
   },
-  "-1": {
+  "-3": {
     "name": "Goblin Token",
     "cost": "",
     "type": "Token Creature — Goblin",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Citizen Token",
+    "cost": "",
+    "type": "Token Creature — Citizen",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Assembly-Worker Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Assembly-Worker",
     "rules_text": ""
   },
   "0": {
@@ -42,600 +66,1242 @@
     "rules_text": "Flanking"
   },
   "2": {
+    "name": "Primal Forcemage",
+    "cost": "2G",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "Whenever another creature you control enters, that creature gets +3/+3 until end of turn."
+  },
+  "3": {
+    "name": "Coral Trickster",
+    "cost": "1U",
+    "type": "Creature — Merfolk Rogue",
+    "rules_text": "Morph {U}\nWhen this creature is turned face up, you may tap or untap target permanent."
+  },
+  "4": {
     "name": "Skulking Knight",
     "cost": "2B",
     "type": "Creature — Zombie Knight",
     "rules_text": "Flanking\nWhen this creature becomes the target of a spell or ability, sacrifice it."
   },
-  "3": {
+  "5": {
     "name": "Spell Burst",
     "cost": "XU",
     "type": "Instant",
     "rules_text": "Buyback {3}\nCounter target spell with mana value X."
   },
-  "4": {
+  "6": {
     "name": "Wheel of Fate",
     "cost": "",
     "type": "Sorcery",
     "rules_text": "Suspend 4—{1}{R}\nEach player discards their hand, then draws seven cards."
   },
-  "5": {
+  "7": {
     "name": "Durkwood Baloth",
     "cost": "4GG",
     "type": "Creature — Beast",
     "rules_text": "Suspend 5—{G}"
   },
-  "6": {
+  "8": {
+    "name": "Basal Sliver",
+    "cost": "2B",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"Sacrifice this permanent: Add {B}{B}.\""
+  },
+  "9": {
     "name": "Fledgling Mawcor",
     "cost": "3U",
     "type": "Creature — Beast",
     "rules_text": "Flying\n{T}: This creature deals 1 damage to any target.\nMorph {U}{U}"
   },
-  "7": {
+  "10": {
+    "name": "Terramorphic Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "11": {
+    "name": "Harmonic Sliver",
+    "cost": "1GW",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"When this permanent enters, destroy target artifact or enchantment.\""
+  },
+  "12": {
+    "name": "Spike Tiller",
+    "cost": "3GG",
+    "type": "Creature — Spike",
+    "rules_text": "This creature enters with three +1/+1 counters on it.\n{2}, Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature.\n{2}, Remove a +1/+1 counter from this creature: Target land becomes a 2/2 creature that's still a land. Put a +1/+1 counter on it."
+  },
+  "13": {
     "name": "Volcanic Awakening",
     "cost": "4RR",
     "type": "Sorcery",
     "rules_text": "Destroy target land.\nStorm"
   },
-  "8": {
+  "14": {
+    "name": "Glass Asp",
+    "cost": "1GG",
+    "type": "Creature — Snake",
+    "rules_text": "Whenever this creature deals combat damage to a player, that player loses 2 life at the beginning of their next draw step unless they pay {2} before that step."
+  },
+  "15": {
+    "name": "Strength in Numbers",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature gains trample and gets +X/+X, where X is the number of attacking creatures."
+  },
+  "16": {
+    "name": "Chronatog Totem",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {U}.\n{1}{U}: This artifact becomes a 1/2 blue Atog artifact creature until end of turn.\n{0}: This creature gets +3/+3 until end of turn. You skip your next turn. Activate only once each turn and only if this permanent is a creature."
+  },
+  "17": {
     "name": "Thallid Germinator",
     "cost": "2G",
     "type": "Creature — Fungus",
     "rules_text": "At the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token.\nSacrifice a Saproling: Target creature gets +1/+1 until end of turn."
   },
-  "9": {
+  "18": {
     "name": "Wormwood Dryad",
     "cost": "2G",
     "type": "Creature — Dryad",
     "rules_text": "{G}: This creature gains forestwalk until end of turn and deals 1 damage to you.\n{B}: This creature gains swampwalk until end of turn and deals 1 damage to you."
   },
-  "10": {
+  "19": {
+    "name": "Careful Consideration",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Target player draws four cards, then discards three cards. If you cast this spell during your main phase, instead that player draws four cards, then discards two cards."
+  },
+  "20": {
     "name": "Rift Bolt",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Rift Bolt deals 3 damage to any target.\nSuspend 1—{R}"
   },
-  "11": {
+  "21": {
+    "name": "Gemhide Sliver",
+    "cost": "1G",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: Add one mana of any color.\""
+  },
+  "22": {
+    "name": "Gustcloak Cavalier",
+    "cost": "3WW",
+    "type": "Creature — Human Knight",
+    "rules_text": "Flanking\nWhenever this creature attacks, you may tap target creature.\nWhenever this creature becomes blocked, you may untap this creature and remove it from combat."
+  },
+  "23": {
     "name": "Duskrider Peregrine",
     "cost": "5W",
     "type": "Creature — Bird",
     "rules_text": "Flying, protection from black\nSuspend 3—{1}{W}"
   },
-  "12": {
+  "24": {
     "name": "Ancient Grudge",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Destroy target artifact.\nFlashback {G}"
   },
-  "13": {
+  "25": {
     "name": "Savage Thallid",
     "cost": "3GG",
     "type": "Creature — Fungus",
     "rules_text": "At the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token.\nSacrifice a Saproling: Regenerate target Fungus."
   },
-  "14": {
+  "26": {
+    "name": "Plated Pegasus",
+    "cost": "2W",
+    "type": "Creature — Pegasus",
+    "rules_text": "Flash, Flying\nIf a spell would deal damage to a permanent or player, prevent 1 damage that spell would deal to that permanent or player."
+  },
+  "27": {
     "name": "Magus of the Candelabra",
     "cost": "G",
     "type": "Creature — Human Wizard",
     "rules_text": "{X}, {T}: Untap X target lands."
   },
-  "15": {
+  "28": {
+    "name": "Telekinetic Sliver",
+    "cost": "2UU",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: Tap target permanent.\""
+  },
+  "29": {
     "name": "Mindstab",
     "cost": "5B",
     "type": "Sorcery",
     "rules_text": "Target player discards three cards.\nSuspend 4—{B}"
   },
-  "16": {
+  "30": {
+    "name": "Goblin Skycutter",
+    "cost": "1R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Sacrifice this creature: It deals 2 damage to target creature with flying. That creature loses flying until end of turn."
+  },
+  "31": {
     "name": "Stonewood Invocation",
     "cost": "3G",
     "type": "Instant",
     "rules_text": "Split second\nTarget creature gets +5/+5 and gains shroud until end of turn."
   },
-  "17": {
+  "32": {
+    "name": "Ivory Giant",
+    "cost": "5WW",
+    "type": "Creature — Giant",
+    "rules_text": "When this creature enters, tap all nonwhite creatures.\nSuspend 5—{W}"
+  },
+  "33": {
+    "name": "Reiterate",
+    "cost": "1RR",
+    "type": "Instant",
+    "rules_text": "Buyback {3}\nCopy target instant or sorcery spell. You may choose new targets for the copy."
+  },
+  "34": {
+    "name": "Nantuko Shaman",
+    "cost": "2G",
+    "type": "Creature — Insect Shaman",
+    "rules_text": "When this creature enters, if you control no tapped lands, draw a card.\nSuspend 1—{2}{G}{G}"
+  },
+  "35": {
+    "name": "Living End",
+    "cost": "",
+    "type": "Sorcery",
+    "rules_text": "Suspend 3—{2}{B}{B}\nEach player exiles all creature cards from their graveyard, then sacrifices all creatures they control, then puts all cards they exiled this way onto the battlefield."
+  },
+  "36": {
+    "name": "Amrou Seekers",
+    "cost": "2W",
+    "type": "Creature — Kithkin Rebel",
+    "rules_text": "This creature can't be blocked except by artifact creatures and/or white creatures."
+  },
+  "37": {
     "name": "Magus of the Disk",
     "cost": "2WW",
     "type": "Creature — Human Wizard",
     "rules_text": "This creature enters tapped.\n{1}, {T}: Destroy all artifacts, creatures, and enchantments."
   },
-  "18": {
+  "38": {
     "name": "Deathspore Thallid",
     "cost": "1B",
     "type": "Creature — Zombie Fungus",
     "rules_text": "At the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token.\nSacrifice a Saproling: Target creature gets -1/-1 until end of turn."
   },
-  "19": {
+  "39": {
+    "name": "Temporal Eddy",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Put target creature or land on top of its owner's library."
+  },
+  "40": {
     "name": "Empty the Warrens",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 red Goblin creature tokens.\nStorm"
   },
-  "20": {
+  "41": {
     "name": "Krosan Grip",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Split second\nDestroy target artifact or enchantment."
   },
-  "21": {
+  "42": {
     "name": "Drudge Reavers",
     "cost": "3B",
     "type": "Creature — Skeleton",
     "rules_text": "Flash\n{B}: Regenerate this creature."
   },
-  "22": {
+  "43": {
     "name": "Jedit's Dragoons",
     "cost": "5W",
     "type": "Creature — Cat Soldier",
     "rules_text": "Vigilance\nWhen this creature enters, you gain 4 life."
   },
-  "23": {
+  "44": {
     "name": "Sprout",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Create a 1/1 green Saproling creature token."
   },
-  "24": {
+  "45": {
     "name": "Fury Sliver",
     "cost": "5R",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures have double strike."
   },
-  "25": {
+  "46": {
+    "name": "Vampiric Sliver",
+    "cost": "3B",
+    "type": "Creature — Sliver",
+    "rules_text": "All Sliver creatures have \"Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.\""
+  },
+  "47": {
     "name": "Shadow Sliver",
     "cost": "2U",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures have shadow."
   },
-  "26": {
+  "48": {
     "name": "Penumbra Spider",
     "cost": "2GG",
     "type": "Creature — Spider",
     "rules_text": "Reach\nWhen this creature dies, create a 2/4 black Spider creature token with reach."
   },
-  "27": {
+  "49": {
+    "name": "Cloudchaser Kestrel",
+    "cost": "1WW",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhen this creature enters, destroy target enchantment.\n{W}: Target permanent becomes white until end of turn."
+  },
+  "50": {
     "name": "Thallid Shell-Dweller",
     "cost": "1G",
     "type": "Creature — Fungus",
     "rules_text": "Defender\nAt the beginning of your upkeep, put a spore counter on this creature.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token."
   },
-  "28": {
+  "51": {
+    "name": "Swarmyard",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Regenerate target Insect, Rat, Spider, or Squirrel."
+  },
+  "52": {
     "name": "Fallen Ideal",
     "cost": "2B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has flying and \"Sacrifice a creature: This creature gets +2/+1 until end of turn.\"\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
   },
-  "29": {
+  "53": {
     "name": "Amrou Scout",
     "cost": "1W",
     "type": "Creature — Kithkin Rebel Scout",
     "rules_text": "{4}, {T}: Search your library for a Rebel permanent card with mana value 3 or less, put it onto the battlefield, then shuffle."
   },
-  "30": {
+  "54": {
     "name": "Foriysian Interceptor",
     "cost": "3W",
     "type": "Creature — Human Soldier",
     "rules_text": "Flash, Defender\nThis creature can block an additional creature each combat."
   },
-  "31": {
+  "55": {
     "name": "Fortify",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Choose one —\n• Creatures you control get +2/+0 until end of turn.\n• Creatures you control get +0/+2 until end of turn."
   },
-  "32": {
+  "56": {
+    "name": "Phthisis",
+    "cost": "3BBBB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target creature. Its controller loses life equal to its power plus its toughness.\nSuspend 5—{1}{B}"
+  },
+  "57": {
+    "name": "Crookclaw Transmuter",
+    "cost": "3U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flash, Flying\nWhen this creature enters, switch target creature's power and toughness until end of turn."
+  },
+  "58": {
+    "name": "Mwonvuli Acid-Moss",
+    "cost": "2GG",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. Search your library for a Forest card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "59": {
     "name": "Venser's Sliver",
     "cost": "5",
     "type": "Artifact Creature — Sliver",
     "rules_text": ""
   },
-  "33": {
+  "60": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "34": {
+  "61": {
+    "name": "Urza's Factory",
+    "cost": "",
+    "type": "Land — Urza's",
+    "rules_text": "{T}: Add {C}.\n{7}, {T}: Create a 2/2 colorless Assembly-Worker artifact creature token."
+  },
+  "62": {
+    "name": "Tromp the Domains",
+    "cost": "5G",
+    "type": "Sorcery",
+    "rules_text": "Domain — Until end of turn, creatures you control gain trample and get +1/+1 for each basic land type among lands you control."
+  },
+  "63": {
+    "name": "Sangrophage",
+    "cost": "BB",
+    "type": "Creature — Zombie",
+    "rules_text": "At the beginning of your upkeep, tap this creature unless you pay 2 life."
+  },
+  "64": {
+    "name": "Weatherseed Totem",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {G}.\n{2}{G}{G}{G}: This artifact becomes a 5/3 green Treefolk artifact creature with trample until end of turn.\nWhen this artifact is put into a graveyard from the battlefield, if it was a creature, return this card to its owner's hand."
+  },
+  "65": {
+    "name": "Stonebrow, Krosan Hero",
+    "cost": "3RG",
+    "type": "Legendary Creature — Centaur Warrior",
+    "rules_text": "Trample\nWhenever a creature you control with trample attacks, it gets +2/+2 until end of turn."
+  },
+  "66": {
+    "name": "Undying Rage",
+    "cost": "2R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and can't block.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
+  },
+  "67": {
+    "name": "Traitor's Clutch",
+    "cost": "4B",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+0, becomes black, and gains shadow until end of turn.\nFlashback {1}{B}"
+  },
+  "68": {
+    "name": "Paradise Plume",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "As this artifact enters, choose a color.\nWhenever a player casts a spell of the chosen color, you may gain 1 life.\n{T}: Add one mana of the chosen color."
+  },
+  "69": {
+    "name": "Icatian Crier",
+    "cost": "2W",
+    "type": "Creature — Human Spellshaper",
+    "rules_text": "{1}{W}, {T}, Discard a card: Create two 1/1 white Citizen creature tokens."
+  },
+  "70": {
+    "name": "Greenseeker",
+    "cost": "G",
+    "type": "Creature — Elf Spellshaper",
+    "rules_text": "{G}, {T}, Discard a card: Search your library for a basic land card, reveal it, put it into your hand, then shuffle."
+  },
+  "71": {
     "name": "Bogardan Hellkite",
     "cost": "6RR",
     "type": "Creature — Dragon",
     "rules_text": "Flash, Flying\nWhen this creature enters, it deals 5 damage divided as you choose among any number of targets."
   },
-  "35": {
+  "72": {
+    "name": "Thelonite Hermit",
+    "cost": "3G",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "All Saprolings get +1/+1.\nMorph {3}{G}{G}\nWhen this creature is turned face up, create four 1/1 green Saproling creature tokens."
+  },
+  "73": {
+    "name": "Chameleon Blur",
+    "cost": "3G",
+    "type": "Instant",
+    "rules_text": "Prevent all damage that creatures would deal to players this turn."
+  },
+  "74": {
+    "name": "Strangling Soot",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature with toughness 3 or less.\nFlashback {5}{R}"
+  },
+  "75": {
+    "name": "Dream Stalker",
+    "cost": "1U",
+    "type": "Creature — Illusion",
+    "rules_text": "When this creature enters, return a permanent you control to its owner's hand."
+  },
+  "76": {
     "name": "Spirit Loop",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\nWhenever enchanted creature deals damage, you gain that much life.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
   },
-  "36": {
+  "77": {
+    "name": "Nether Traitor",
+    "cost": "BB",
+    "type": "Creature — Spirit",
+    "rules_text": "Haste, Shadow\nWhenever another creature is put into your graveyard from the battlefield, you may pay {B}. If you do, return this card from your graveyard to the battlefield."
+  },
+  "78": {
+    "name": "Castle Raptors",
+    "cost": "4W",
+    "type": "Creature — Bird Soldier",
+    "rules_text": "Flying\nAs long as this creature is untapped, it gets +0/+2."
+  },
+  "79": {
+    "name": "Clockwork Hydra",
+    "cost": "5",
+    "type": "Artifact Creature — Hydra",
+    "rules_text": "This creature enters with four +1/+1 counters on it.\nWhenever this creature attacks or blocks, remove a +1/+1 counter from it. If you do, it deals 1 damage to any target.\n{T}: Put a +1/+1 counter on this creature."
+  },
+  "80": {
     "name": "Pentarch Ward",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nAs this Aura enters, choose a color.\nWhen this Aura enters, draw a card.\nEnchanted creature has protection from the chosen color. This effect doesn't remove this Aura."
   },
-  "37": {
+  "81": {
+    "name": "Hivestone",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Creatures you control are Slivers in addition to their other creature types."
+  },
+  "82": {
     "name": "Viscid Lemures",
     "cost": "4B",
     "type": "Creature — Spirit",
     "rules_text": "{0}: This creature gets -1/-0 and gains swampwalk until end of turn."
   },
-  "38": {
+  "83": {
     "name": "Assembly-Worker",
     "cost": "3",
     "type": "Artifact Creature — Assembly-Worker",
     "rules_text": "{T}: Target Assembly-Worker creature gets +1/+1 until end of turn."
   },
-  "39": {
+  "84": {
     "name": "Kher Keep",
     "cost": "",
     "type": "Legendary Land",
     "rules_text": "{T}: Add {C}.\n{1}{R}, {T}: Create a 0/1 red Kobold creature token named Kobolds of Kher Keep."
   },
-  "40": {
+  "85": {
+    "name": "Mindlash Sliver",
+    "cost": "B",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{1}, Sacrifice this permanent: Each player discards a card.\""
+  },
+  "86": {
+    "name": "Mangara of Corondor",
+    "cost": "1WW",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "{T}: Exile Mangara and target permanent."
+  },
+  "87": {
+    "name": "Firemaw Kavu",
+    "cost": "5R",
+    "type": "Creature — Kavu",
+    "rules_text": "Echo {5}{R}\nWhen this creature enters, it deals 2 damage to target creature.\nWhen this creature leaves the battlefield, it deals 4 damage to target creature."
+  },
+  "88": {
     "name": "Sudden Shock",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Split second\nSudden Shock deals 2 damage to any target."
   },
-  "41": {
+  "89": {
     "name": "Thrill of the Hunt",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+2 until end of turn.\nFlashback {W}"
   },
-  "42": {
+  "90": {
+    "name": "Mogg War Marshal",
+    "cost": "1R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Echo {1}{R}\nWhen this creature enters or dies, create a 1/1 red Goblin creature token."
+  },
+  "91": {
     "name": "Unyaro Bees",
     "cost": "GGG",
     "type": "Creature — Insect",
     "rules_text": "Flying\n{G}: This creature gets +1/+1 until end of turn.\n{3}{G}, Sacrifice this creature: It deals 2 damage to any target."
   },
-  "43": {
+  "92": {
+    "name": "Smallpox",
+    "cost": "BB",
+    "type": "Sorcery",
+    "rules_text": "Each player loses 1 life, discards a card, sacrifices a creature of their choice, then sacrifices a land of their choice."
+  },
+  "93": {
     "name": "Bewilder",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Target creature gets -3/-0 until end of turn.\nDraw a card."
   },
-  "44": {
+  "94": {
     "name": "Cancel",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell."
   },
-  "45": {
+  "95": {
+    "name": "Coal Stoker",
+    "cost": "3R",
+    "type": "Creature — Elemental",
+    "rules_text": "When this creature enters, if you cast it from your hand, add {R}{R}{R}."
+  },
+  "96": {
     "name": "Brass Gnat",
     "cost": "1",
     "type": "Artifact Creature — Insect",
     "rules_text": "Flying\nThis creature doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {1}. If you do, untap this creature."
   },
-  "46": {
+  "97": {
+    "name": "Lightning Axe",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, discard a card or pay {5}.\nLightning Axe deals 5 damage to target creature."
+  },
+  "98": {
     "name": "Errant Doomsayers",
     "cost": "1W",
     "type": "Creature — Human Rebel",
     "rules_text": "{T}: Tap target creature with toughness 2 or less."
   },
-  "47": {
+  "99": {
     "name": "Basalt Gargoyle",
     "cost": "2R",
     "type": "Creature — Gargoyle",
     "rules_text": "Flying\nEcho {2}{R}\n{R}: This creature gets +0/+1 until end of turn."
   },
-  "48": {
+  "100": {
+    "name": "Tendrils of Corruption",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Tendrils of Corruption deals X damage to target creature and you gain X life, where X is the number of Swamps you control."
+  },
+  "101": {
     "name": "Fortune Thief",
     "cost": "4R",
     "type": "Creature — Human Rogue",
     "rules_text": "Damage that would reduce your life total to less than 1 reduces it to 1 instead.\nMorph {R}{R}"
   },
-  "49": {
+  "102": {
+    "name": "Pendelhaven Elder",
+    "cost": "1G",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "{T}: Each 1/1 creature you control gets +1/+2 until end of turn."
+  },
+  "103": {
     "name": "Scarwood Treefolk",
     "cost": "3G",
     "type": "Creature — Treefolk",
     "rules_text": "This creature enters tapped."
   },
-  "50": {
+  "104": {
+    "name": "Screeching Sliver",
+    "cost": "U",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: Target player mills a card.\""
+  },
+  "105": {
+    "name": "Fungus Sliver",
+    "cost": "3G",
+    "type": "Creature — Fungus Sliver",
+    "rules_text": "All Sliver creatures have \"Whenever this creature is dealt damage, put a +1/+1 counter on it.\""
+  },
+  "106": {
     "name": "Ghitu Firebreathing",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\n{R}: Enchanted creature gets +1/+0 until end of turn.\n{R}: Return this Aura to its owner's hand."
   },
-  "51": {
+  "107": {
+    "name": "Thunder Totem",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {W}.\n{1}{W}{W}: This artifact becomes a 2/2 white Spirit artifact creature with flying and first strike until end of turn."
+  },
+  "108": {
     "name": "Herd Gnarr",
     "cost": "3G",
     "type": "Creature — Beast",
     "rules_text": "Whenever another creature you control enters, this creature gets +2/+2 until end of turn."
   },
-  "52": {
+  "109": {
     "name": "Plunder",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact or land.\nSuspend 4—{1}{R}"
   },
-  "53": {
+  "110": {
+    "name": "Draining Whelk",
+    "cost": "4UU",
+    "type": "Creature — Illusion",
+    "rules_text": "Flash, Flying\nWhen this creature enters, counter target spell. Put X +1/+1 counters on this creature, where X is that spell's mana value."
+  },
+  "111": {
+    "name": "Wurmcalling",
+    "cost": "XG",
+    "type": "Sorcery",
+    "rules_text": "Buyback {2}{G}\nCreate an X/X green Wurm creature token."
+  },
+  "112": {
     "name": "Trespasser il-Vec",
     "cost": "2B",
     "type": "Creature — Human Rogue",
     "rules_text": "Discard a card: This creature gains shadow until end of turn."
   },
-  "54": {
+  "113": {
     "name": "D'Avenant Healer",
     "cost": "1WW",
     "type": "Creature — Human Cleric Archer",
     "rules_text": "{T}: This creature deals 1 damage to target attacking or blocking creature.\n{T}: Prevent the next 1 damage that would be dealt to any target this turn."
   },
-  "55": {
+  "114": {
+    "name": "Flowstone Channeler",
+    "cost": "2R",
+    "type": "Creature — Human Spellshaper",
+    "rules_text": "{1}{R}, {T}, Discard a card: Target creature gets +1/-1 and gains haste until end of turn."
+  },
+  "115": {
     "name": "Might Sliver",
     "cost": "4G",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures get +2/+2."
   },
-  "56": {
+  "116": {
+    "name": "Chronosavant",
+    "cost": "5W",
+    "type": "Creature — Giant",
+    "rules_text": "{1}{W}: Return this card from your graveyard to the battlefield tapped. You skip your next turn."
+  },
+  "117": {
     "name": "Ancestral Vision",
     "cost": "",
     "type": "Sorcery",
     "rules_text": "Suspend 4—{U}\nTarget player draws three cards."
   },
-  "57": {
+  "118": {
     "name": "Spiketail Drakeling",
     "cost": "1UU",
     "type": "Creature — Drake",
     "rules_text": "Flying\nSacrifice this creature: Counter target spell unless its controller pays {2}."
   },
-  "58": {
+  "119": {
     "name": "Watcher Sliver",
     "cost": "3W",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures get +0/+2."
   },
-  "59": {
+  "120": {
     "name": "Search for Tomorrow",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for a basic land card, put it onto the battlefield, then shuffle.\nSuspend 2—{G}"
   },
-  "60": {
+  "121": {
     "name": "Ironclaw Buzzardiers",
     "cost": "2R",
     "type": "Creature — Orc Scout",
     "rules_text": "This creature can't block creatures with power 2 or greater.\n{R}: This creature gains flying until end of turn."
   },
-  "61": {
+  "122": {
     "name": "Viscerid Deepwalker",
     "cost": "4U",
     "type": "Creature — Homarid Warrior",
     "rules_text": "{U}: This creature gets +1/+0 until end of turn.\nSuspend 4—{U}"
   },
-  "62": {
+  "123": {
     "name": "Bonesplitter Sliver",
     "cost": "3R",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures get +2/+0."
   },
-  "63": {
+  "124": {
+    "name": "Candles of Leng",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{4}, {T}: Reveal the top card of your library. If it has the same name as a card in your graveyard, put it into your graveyard. Otherwise, draw a card."
+  },
+  "125": {
     "name": "Keldon Halberdier",
     "cost": "4R",
     "type": "Creature — Human Warrior",
     "rules_text": "First strike\nSuspend 4—{R}"
   },
-  "64": {
+  "126": {
     "name": "Feebleness",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nEnchanted creature gets -2/-1."
   },
-  "65": {
+  "127": {
+    "name": "Call to the Netherworld",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "Return target black creature card from your graveyard to your hand.\nMadness {0}"
+  },
+  "128": {
+    "name": "Blazing Blade Askari",
+    "cost": "2R",
+    "type": "Creature — Human Knight",
+    "rules_text": "Flanking\n{2}: This creature becomes colorless until end of turn."
+  },
+  "129": {
+    "name": "Divine Congregation",
+    "cost": "3W",
+    "type": "Sorcery",
+    "rules_text": "You gain 2 life for each creature target player controls.\nSuspend 5—{1}{W}"
+  },
+  "130": {
     "name": "Sudden Death",
     "cost": "1BB",
     "type": "Instant",
     "rules_text": "Split second\nTarget creature gets -4/-4 until end of turn."
   },
-  "66": {
+  "131": {
+    "name": "Academy Ruins",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {C}.\n{1}{U}, {T}: Put target artifact card from your graveyard on top of your library."
+  },
+  "132": {
+    "name": "Momentary Blink",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nFlashback {3}{U}"
+  },
+  "133": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "67": {
+  "134": {
     "name": "Havenwood Wurm",
     "cost": "6G",
     "type": "Creature — Wurm",
     "rules_text": "Flash, Trample"
   },
-  "68": {
+  "135": {
+    "name": "Opaline Sliver",
+    "cost": "1WU",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"Whenever this permanent becomes the target of a spell an opponent controls, you may draw a card.\""
+  },
+  "136": {
     "name": "Slipstream Serpent",
     "cost": "7U",
     "type": "Creature — Serpent",
     "rules_text": "This creature can't attack unless defending player controls an Island.\nWhen you control no Islands, sacrifice this creature.\nMorph {5}{U}"
   },
-  "69": {
+  "137": {
     "name": "Bogardan Rager",
     "cost": "5R",
     "type": "Creature — Elemental",
     "rules_text": "Flash\nWhen this creature enters, target creature gets +4/+0 until end of turn."
   },
-  "70": {
+  "138": {
     "name": "Dark Withering",
     "cost": "4BB",
     "type": "Instant",
     "rules_text": "Destroy target nonblack creature.\nMadness {B}"
   },
-  "71": {
+  "139": {
     "name": "Flamecore Elemental",
     "cost": "2RR",
     "type": "Creature — Elemental",
     "rules_text": "Echo {2}{R}{R}"
   },
-  "72": {
+  "140": {
     "name": "Wipe Away",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Split second\nReturn target permanent to its owner's hand."
   },
-  "73": {
+  "141": {
+    "name": "Riftwing Cloudskate",
+    "cost": "3UU",
+    "type": "Creature — Illusion",
+    "rules_text": "Flying\nWhen this creature enters, return target permanent to its owner's hand.\nSuspend 3—{1}{U}"
+  },
+  "142": {
+    "name": "Barbed Shocker",
+    "cost": "3R",
+    "type": "Creature — Insect",
+    "rules_text": "Trample, Haste\nWhenever this creature deals damage to a player, that player discards all the cards in their hand, then draws that many cards."
+  },
+  "143": {
     "name": "Celestial Crusader",
     "cost": "2WW",
     "type": "Creature — Spirit",
     "rules_text": "Flash\nSplit second\nFlying\nOther white creatures get +1/+1."
   },
-  "74": {
+  "144": {
     "name": "Orcish Cannonade",
     "cost": "1RR",
     "type": "Instant",
     "rules_text": "Orcish Cannonade deals 2 damage to any target and 3 damage to you.\nDraw a card."
   },
-  "75": {
+  "145": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "76": {
+  "146": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "77": {
+  "147": {
     "name": "Corpulent Corpse",
     "cost": "5B",
     "type": "Creature — Zombie",
     "rules_text": "Fear\nSuspend 5—{B}"
   },
-  "78": {
+  "148": {
     "name": "Detainment Spell",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature's activated abilities can't be activated.\n{1}{W}: Attach this Aura to target creature."
   },
-  "79": {
+  "149": {
+    "name": "Might of Old Krosa",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. If you cast this spell during your main phase, that creature gets +4/+4 until end of turn instead."
+  },
+  "150": {
+    "name": "Firewake Sliver",
+    "cost": "1RG",
+    "type": "Creature — Sliver",
+    "rules_text": "All Sliver creatures have haste.\nAll Slivers have \"{1}, Sacrifice this permanent: Target Sliver creature gets +2/+2 until end of turn.\""
+  },
+  "151": {
+    "name": "Word of Seizing",
+    "cost": "3RR",
+    "type": "Instant",
+    "rules_text": "Split second\nUntap target permanent and gain control of it until end of turn. It gains haste until end of turn."
+  },
+  "152": {
+    "name": "Haunting Hymn",
+    "cost": "4BB",
+    "type": "Instant",
+    "rules_text": "Target player discards two cards. If you cast this spell during your main phase, that player discards four cards instead."
+  },
+  "153": {
     "name": "Eternity Snare",
     "cost": "5U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "80": {
+  "154": {
+    "name": "Stronghold Overseer",
+    "cost": "3BBB",
+    "type": "Creature — Demon",
+    "rules_text": "Flying, Shadow\n{B}{B}: Creatures with shadow get +1/+0 until end of turn and creatures without shadow get -1/-0 until end of turn."
+  },
+  "155": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "81": {
+  "156": {
+    "name": "Faceless Devourer",
+    "cost": "2B",
+    "type": "Creature — Nightmare Horror",
+    "rules_text": "Shadow\nWhen this creature enters, exile another target creature with shadow.\nWhen this creature leaves the battlefield, return the exiled card to the battlefield under its owner's control."
+  },
+  "157": {
     "name": "Two-Headed Sliver",
     "cost": "1R",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures have menace."
   },
-  "82": {
+  "158": {
+    "name": "Quilled Sliver",
+    "cost": "1W",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: This permanent deals 1 damage to target attacking or blocking creature.\""
+  },
+  "159": {
+    "name": "Tolarian Sentinel",
+    "cost": "3U",
+    "type": "Creature — Human Spellshaper",
+    "rules_text": "Flying\n{U}, {T}, Discard a card: Return target permanent you control to its owner's hand."
+  },
+  "160": {
+    "name": "Sprite Noble",
+    "cost": "1UU",
+    "type": "Creature — Faerie Noble",
+    "rules_text": "Flying\nOther creatures you control with flying get +0/+1.\n{T}: Other creatures you control with flying get +1/+0 until end of turn."
+  },
+  "161": {
     "name": "Ground Rift",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Target creature without flying can't block this turn.\nStorm"
   },
-  "83": {
+  "162": {
+    "name": "Tivadar of Thorn",
+    "cost": "1WW",
+    "type": "Legendary Creature — Human Knight",
+    "rules_text": "First strike, protection from red\nWhen Tivadar enters, destroy target Goblin."
+  },
+  "163": {
     "name": "Griffin Guide",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has flying.\nWhen enchanted creature dies, create a 2/2 white Griffin creature token with flying."
   },
-  "84": {
+  "164": {
+    "name": "Skittering Monstrosity",
+    "cost": "3BB",
+    "type": "Creature — Horror",
+    "rules_text": "When you cast a creature spell, sacrifice this creature."
+  },
+  "165": {
     "name": "Errant Ephemeron",
     "cost": "6U",
     "type": "Creature — Illusion",
     "rules_text": "Flying\nSuspend 4—{1}{U}"
   },
-  "85": {
+  "166": {
+    "name": "Kaervek the Merciless",
+    "cost": "5BR",
+    "type": "Legendary Creature — Human Shaman",
+    "rules_text": "Whenever an opponent casts a spell, Kaervek deals damage equal to that spell's mana value to any target."
+  },
+  "167": {
+    "name": "Looter il-Kor",
+    "cost": "1U",
+    "type": "Creature — Kor Rogue",
+    "rules_text": "Shadow\nWhenever this creature deals damage to an opponent, draw a card, then discard a card."
+  },
+  "168": {
+    "name": "Temporal Isolation",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature has shadow.\nPrevent all damage that would be dealt by enchanted creature."
+  },
+  "169": {
+    "name": "Ghostflame Sliver",
+    "cost": "BR",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers are colorless."
+  },
+  "170": {
     "name": "Squall Line",
     "cost": "XGG",
     "type": "Instant",
     "rules_text": "Squall Line deals X damage to each creature with flying and each player."
   },
-  "86": {
+  "171": {
     "name": "Assassinate",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Destroy target tapped creature."
   },
-  "87": {
+  "172": {
+    "name": "Cyclopean Giant",
+    "cost": "2BB",
+    "type": "Creature — Zombie Giant",
+    "rules_text": "When this creature dies, target land becomes a Swamp. Exile this card."
+  },
+  "173": {
+    "name": "Foriysian Totem",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {R}.\n{4}{R}: This artifact becomes a 4/4 red Giant artifact creature with trample until end of turn.\nAs long as this artifact is a creature, it can block an additional creature each combat."
+  },
+  "174": {
+    "name": "Subterranean Shambler",
+    "cost": "3R",
+    "type": "Creature — Elemental",
+    "rules_text": "Echo {3}{R}\nWhen this creature enters or leaves the battlefield, it deals 1 damage to each creature without flying."
+  },
+  "175": {
+    "name": "Scryb Ranger",
+    "cost": "1G",
+    "type": "Creature — Faerie Ranger",
+    "rules_text": "Flash\nFlying, protection from blue\nReturn a Forest you control to its owner's hand: Untap target creature. Activate only once each turn."
+  },
+  "176": {
+    "name": "Children of Korlis",
+    "cost": "W",
+    "type": "Creature — Human Rebel Cleric",
+    "rules_text": "Sacrifice this creature: You gain life equal to the life you've lost this turn."
+  },
+  "177": {
+    "name": "Fool's Demise",
+    "cost": "4U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen enchanted creature dies, return that card to the battlefield under your control.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
+  },
+  "178": {
     "name": "Drifter il-Dal",
     "cost": "U",
     "type": "Creature — Human Wizard",
     "rules_text": "Shadow\nAt the beginning of your upkeep, sacrifice this creature unless you pay {U}."
   },
-  "88": {
+  "179": {
     "name": "Aspect of Mongoose",
     "cost": "1G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has shroud.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
   },
-  "89": {
+  "180": {
+    "name": "Sudden Spoiling",
+    "cost": "1BB",
+    "type": "Instant",
+    "rules_text": "Split second\nUntil end of turn, creatures target player controls lose all abilities and have base power and toughness 0/2."
+  },
+  "181": {
+    "name": "Sporesower Thallid",
+    "cost": "2GG",
+    "type": "Creature — Fungus",
+    "rules_text": "At the beginning of your upkeep, put a spore counter on each Fungus you control.\nRemove three spore counters from this creature: Create a 1/1 green Saproling creature token."
+  },
+  "182": {
+    "name": "Sidewinder Sliver",
+    "cost": "W",
+    "type": "Creature — Sliver",
+    "rules_text": "All Sliver creatures have flanking."
+  },
+  "183": {
     "name": "Stormcloud Djinn",
     "cost": "4U",
     "type": "Creature — Djinn",
     "rules_text": "Flying\nThis creature can block only creatures with flying.\n{R}{R}: This creature gets +2/+0 until end of turn and deals 1 damage to you."
   },
-  "90": {
+  "184": {
+    "name": "Pit Keeper",
+    "cost": "1B",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, if you have four or more creature cards in your graveyard, you may return target creature card from your graveyard to your hand."
+  },
+  "185": {
+    "name": "Viashino Bladescout",
+    "cost": "1RR",
+    "type": "Creature — Lizard Scout",
+    "rules_text": "Flash\nWhen this creature enters, target creature gains first strike until end of turn."
+  },
+  "186": {
     "name": "Prismatic Lens",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color."
   },
-  "91": {
+  "187": {
     "name": "Gorgon Recluse",
     "cost": "3BB",
     "type": "Creature — Gorgon",
     "rules_text": "Whenever this creature blocks or becomes blocked by a nonblack creature, destroy that creature at end of combat.\nMadness {B}{B}"
   },
-  "92": {
+  "188": {
     "name": "Ashcoat Bear",
     "cost": "1G",
     "type": "Creature — Bear",
     "rules_text": "Flash"
   },
-  "93": {
+  "189": {
     "name": "Ophidian Eye",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nWhenever enchanted creature deals damage to an opponent, you may draw a card."
   },
-  "94": {
+  "190": {
+    "name": "Snapback",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "You may exile a blue card from your hand rather than pay this spell's mana cost.\nReturn target creature to its owner's hand."
+  },
+  "191": {
+    "name": "Triskelavus",
+    "cost": "7",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Flying\nThis creature enters with three +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Triskelavite artifact creature token with flying. It has \"Sacrifice this token: This token deals 1 damage to any target.\""
+  },
+  "192": {
+    "name": "Psionic Sliver",
+    "cost": "4U",
+    "type": "Creature — Sliver",
+    "rules_text": "All Sliver creatures have \"{T}: This creature deals 2 damage to any target and 3 damage to itself.\""
+  },
+  "193": {
     "name": "Tectonic Fiend",
     "cost": "4RR",
     "type": "Creature — Elemental",
     "rules_text": "Echo {4}{R}{R}\nThis creature attacks each combat if able."
   },
-  "95": {
+  "194": {
     "name": "Ith, High Arcanist",
     "cost": "5WU",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Vigilance\n{T}: Untap target attacking creature. Prevent all combat damage that would be dealt to and dealt by that creature this turn.\nSuspend 4—{W}{U}"
   },
-  "96": {
+  "195": {
     "name": "Grapeshot",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Grapeshot deals 1 damage to any target.\nStorm"
   },
-  "97": {
+  "196": {
+    "name": "Fathom Seer",
+    "cost": "1U",
+    "type": "Creature — Illusion",
+    "rules_text": "Morph—Return two Islands you control to their owner's hand.\nWhen this creature is turned face up, draw two cards."
+  },
+  "197": {
+    "name": "Plague Sliver",
+    "cost": "2BB",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"At the beginning of your upkeep, this permanent deals 1 damage to you.\""
+  },
+  "198": {
+    "name": "Flickering Spirit",
+    "cost": "3W",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\n{3}{W}: Exile this creature, then return it to the battlefield under its owner's control."
+  },
+  "199": {
+    "name": "Sage of Epityr",
+    "cost": "U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, look at the top four cards of your library, then put them back in any order."
+  },
+  "200": {
     "name": "Verdant Embrace",
     "cost": "3GG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3 and has \"At the beginning of each upkeep, create a 1/1 green Saproling creature token.\""
   },
-  "98": {
+  "201": {
+    "name": "Pentarch Paladin",
+    "cost": "2WWW",
+    "type": "Creature — Human Knight",
+    "rules_text": "Flanking\nAs this creature enters, choose a color.\n{W}{W}, {T}: Destroy target permanent of the chosen color."
+  },
+  "202": {
+    "name": "Sulfurous Blast",
+    "cost": "2RR",
+    "type": "Instant",
+    "rules_text": "Sulfurous Blast deals 2 damage to each creature and each player. If you cast this spell during your main phase, Sulfurous Blast deals 3 damage to each creature and each player instead."
+  },
+  "203": {
+    "name": "Magus of the Mirror",
+    "cost": "4BB",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}, Sacrifice this creature: Exchange life totals with target opponent. Activate only during your upkeep."
+  },
+  "204": {
+    "name": "Flagstones of Trokair",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {W}.\nWhen Flagstones of Trokair is put into a graveyard from the battlefield, you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle."
+  },
+  "205": {
     "name": "Think Twice",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Draw a card.\nFlashback {2}{U}"
   },
-  "99": {
+  "206": {
     "name": "Spinneret Sliver",
     "cost": "1G",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures have reach."
   },
-  "100": {
+  "207": {
     "name": "Liege of the Pit",
     "cost": "5BBB",
     "type": "Creature — Demon",
     "rules_text": "Flying, Trample\nAt the beginning of your upkeep, sacrifice a creature other than this creature. If you can't, this creature deals 7 damage to you.\nMorph {B}{B}{B}{B}"
   },
-  "101": {
+  "208": {
     "name": "Chromatic Star",
     "cost": "1",
     "type": "Artifact",

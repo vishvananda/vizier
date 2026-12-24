@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BNG.odunos-river-trawler-theirs";
+case = "Odunos River Trawler cannot target a card in the graveyard of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Odunos River Trawler"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0282b5c0-e792-4099-a3fa-329eda11fb44" as $card { owner = A; zone = hand; }
+  card oracle "ebbcbaa4-9dc2-4098-b6a2-393375d86f16" as $first { owner = A; zone = graveyard; }
+  card oracle "ebbcbaa4-9dc2-4098-b6a2-393375d86f16" as $bad { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bad;
+}

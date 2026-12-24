@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana3.mana_trigger_fixed_pair";
+case = "Overgrowth adds two green mana beside the mana of the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.12a", "605.1b", "605.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "e6ccebf4-f4f0-404f-a634-4d751ef9c8aa" as $growth { owner = A; zone = hand; }
+  mana A = { green: 3 };
+}
+
+actions {
+  A cast $growth targeting $land;
+  A activate $land ability printed 1;
+}

@@ -6,8 +6,18 @@
     "201",
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.stack.ward_three_paid"
+  ],
+  "set_cases": [
+    "set.AFR.purple-worm",
+    "set.AFR.purple-worm-died",
+    "set.AFR.purple-worm-nodeath",
+    "set.AFR.purple-worm-two-deaths",
+    "set.AFR.purple-worm-two-deaths-paid",
+    "set.AFR.purple-worm-ward-paid"
+  ]
 }

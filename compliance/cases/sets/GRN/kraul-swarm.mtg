@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.GRN.kraul-swarm";
+case = "Kraul Swarm returns from the graveyard to the hand for mana and a discarded creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Kraul Swarm"];
+covers = ["602.1a", "602.2b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ac97d8fc-15fa-4a60-96d3-4c09deafa83a" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $bear; };
+}

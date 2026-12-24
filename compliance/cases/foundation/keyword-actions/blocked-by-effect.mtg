@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.keyword_actions.blocked_by_effect";
+case = "An unblocked creature that becomes blocked triggers and deals no damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-blocked-by-effect"];
+covers = ["509.1h", "509.3c", "510.1c", "602.2a"];
+
+state {
+  card oracle "2af1930c-a5f2-4e7e-910f-e84458b051ac" as $warrior { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "730fbd6a-096c-4d25-9372-c05f90088f83" as $runner { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A attack [$warrior] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B activate $runner ability printed 1 hold choosing { target_group 1 = [$warrior]; };
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

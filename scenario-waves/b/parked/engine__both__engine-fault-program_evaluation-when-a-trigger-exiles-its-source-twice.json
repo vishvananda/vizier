@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/engine-fault-program_evaluation-when-a-trigger-exiles-its-source-twice",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-program_evaluation-when-a-trigger-exiles-its-source-twice",
+   "kind": "engine",
+   "card": "831e9f71-9664-4dbb-94f5-935d7cf95d77",
+   "name": "Saltskitter",
+   "case": "set.FUT.saltskitter-exiled",
+   "task": "B298",
+   "kit": "B09",
+   "catalog_hash": "8c94a783e25cb1bf4c36e87bebd03c9f8fc51af63b5f4d44913d9ab1da08bada",
+   "boundary": "both",
+   "rule": "608.2",
+   "note": "Two tokens enter at once: the first trigger exiles Saltskitter; the second must resolve doing nothing to the source that is already gone (400.7). The engine faults with program_evaluation when the second trigger resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "52084a15c41e644d",
+   "mtg_sha": "4e3291dc9fbdeeec",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FUT.saltskitter-exiled",
+  "mtg": "compliance = 5;\nid = \"set.FUT.saltskitter-exiled\";\ncase = \"Tokens of the opponent entering exile it, and it is still in exile before the end step\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FUT\", \"Saltskitter\"];\ncovers = [\"603.2\", \"603.6a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = { white: 1, colorless: 1 };\n  card oracle \"831e9f71-9664-4dbb-94f5-935d7cf95d77\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"5b2364d7-a811-4595-a1b4-224c70555ffa\" as $raise { owner = B; zone = hand; }\n}\n\nactions {\n  A pass priority;\n  B cast $raise;\n  A choose for $card choice 0 = ordered [1, 2];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = exile;\n$raise.zone = B.graveyard;\n"
+ }
+}

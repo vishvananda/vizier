@@ -7,16 +7,20 @@ use vizier_rules::{
     QueryKind, RegionKind, Register, SelectorKind, ValueType,
 };
 
+#[cfg(test)]
+use crate::TriggerSubject;
 use crate::ability_spec::{
-    AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec, ObjectSetSelector,
+    AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec, ObjectSetSelector, TargetSpecPredicate,
+    one,
+};
+#[cfg(test)]
+use crate::ability_spec::{
     ResolutionNumberExpressionSpec, ResolutionObjectChoiceSpec, ResolutionPaymentCostSpec,
-    ResolutionPaymentSpec, ResolutionSacrificeSpec, TargetSpecPredicate, TriggerSpec, one,
-    spell_effects,
+    ResolutionSacrificeSpec,
 };
 use crate::{
-    AbilityAst, AbilityZone, EffectPrimitive, MagicLibraryRegion, NumberExpr, NumberVariable,
-    PermanentType, SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerPlayer,
-    TriggerStep, TriggerSubject, ZoneMoveDestination, ZoneMovePlacement,
+    AbilityZone, EffectPrimitive, MagicLibraryRegion, NumberExpr, NumberVariable, PermanentType,
+    TriggerPlayer, ZoneMoveDestination, ZoneMovePlacement,
 };
 
 #[path = "compiler_ordered_zones_attached_library.rs"]
@@ -25,8 +29,6 @@ pub(crate) mod attached_library;
 mod attached_return;
 #[path = "compiler_ordered_zones_attached_source.rs"]
 mod attached_source;
-#[path = "compiler_targeted_aura_reattachment.rs"]
-pub(crate) mod aura_reattachment;
 #[path = "compiler_ordered_zones_card_flow.rs"]
 pub(super) mod card_flow;
 #[path = "compiler_ordered_zones_graveyard_exile.rs"]
@@ -36,17 +38,16 @@ pub(super) use card_flow::hash_effect;
 mod inspection;
 #[path = "compiler_ordered_zones_library.rs"]
 mod library_top;
-#[cfg(feature = "oracle-grammar")]
-pub(super) use library_top::activated_graveyard_return;
 pub(crate) use library_top::inspected_hand_choice;
 #[path = "compiler_ordered_zones_region_card_move.rs"]
-mod region_card_move;
+pub(crate) mod region_card_move;
 #[path = "compiler_scry.rs"]
 mod scry;
+#[cfg(feature = "oracle-grammar")]
+pub(crate) use scry::attack_scry;
+#[cfg(test)]
 pub(crate) use scry::scry_effect;
 pub(super) use scry::{append_scry, scry_count};
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use scry::{attack_scry, draw_then_scry, source_attack, spell as scry_spell};
 #[path = "compiler_ordered_zones_choice.rs"]
 mod top_choice;
 
@@ -57,76 +58,22 @@ use source_trigger::source_zone_trigger;
 pub(crate) mod aura_reanimation;
 #[path = "compiler_ordered_zones_source_conditional_return.rs"]
 mod source_conditional_return;
+pub(crate) use source_conditional_return::program as optional_return_program;
 
 #[path = "compiler_ordered_zones_special.rs"]
 mod special;
-pub(crate) use special::order_target_hand_cards;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use special::repeated_opponent_graveyard_card;
 #[path = "compiler_ordered_zones_surveil.rs"]
 pub(crate) mod surveil;
-
-pub(crate) fn shuffle_own_graveyard(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::Primitive(EffectPrimitive::MoveObjectSet {
-                    choice: vizier_content_text::effect::ObjectSetChoice::All,
-                    selection: crate::MagicMovementSetSelection {
-                        selector: ObjectSetSelector {
-                            color: None,
-                            color_negated: false,
-                            region: RegionKind::Graveyard,
-                            region_owner: Some(EffectPlayer::AbilityController),
-                            permanent_types: Vec::new(),
-                            controller: None,
-                            owner: None,
-                            required_subtypes: Vec::new(),
-                            excluded_subtypes: Vec::new(),
-                            excluded_keywords: Vec::new(),
-                            nontoken: false,
-                            tapped: None,
-                            tap_history: crate::ObjectSetTapHistory::Any,
-                            original_expansion: None,
-                            exclude_source: false,
-                        },
-                        object_owner: None,
-                    },
-                    destination: ZoneMoveDestination::PlayerRegion {
-                        region: RegionKind::Library,
-                        player: EffectPlayer::AbilityController,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                }),
-                EffectSpec::Primitive(EffectPrimitive::ShuffleRegion {
-                    region: MagicLibraryRegion {
-                        player: EffectPlayer::AbilityController,
-                    },
-                }),
-            ],
-            duration: None,
-        },
-        "activated.move_owned_region_then_shuffle",
-        "zone.move_region_then_shuffle",
-    )
-}
 
 pub(super) fn condition_program(spec: &AbilitySpec) -> Option<Program> {
     matches!(
         spec.effects.as_slice(),
         [EffectSpec::ConditionalSourceGraveyardReturn]
     )
-    .then(ordered_creatures_above_source_condition)
+    .then(|| ordered_creatures_above_source_condition(3))
 }
 
-fn ordered_creatures_above_source_condition() -> Program {
+pub(crate) fn ordered_creatures_above_source_condition(minimum_count: i64) -> Program {
     let source = Register::new(0, ValueType::Target);
     let card_types = Register::new(1, ValueType::Int);
     let count = Register::new(2, ValueType::Int);
@@ -151,7 +98,7 @@ fn ordered_creatures_above_source_condition() -> Program {
             },
             Operation::ConstInt {
                 out: minimum,
-                value: 3,
+                value: minimum_count,
             },
             Operation::CompareInt {
                 out: holds,
@@ -167,173 +114,23 @@ fn ordered_creatures_above_source_condition() -> Program {
         ],
     }
 }
-pub(crate) fn staged_filtered_region_choice_dynamic_payment(
-    sacrificed_type: PermanentType,
-    searched_type: PermanentType,
-    declined_destination: ZoneMoveDestination,
-) -> AbilityAst {
-    let selected_objects = ObjectSetSelector {
-        color: None,
-        color_negated: false,
-        region: RegionKind::Library,
-        region_owner: Some(EffectPlayer::AbilityController),
-        permanent_types: vec![searched_type],
-        controller: None,
-        owner: None,
-        required_subtypes: Vec::new(),
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        nontoken: false,
-        tapped: None,
-        tap_history: crate::ObjectSetTapHistory::Any,
-        original_expansion: None,
-        exclude_source: false,
-    };
-    AbilityAst::SpellEffects(crate::SpellEffectSpec {
-        additional_costs: Vec::new(),
-        targets: Vec::new(),
-        mode_choice: None,
-        target_count_cost_increase: None,
-        effects: vec![
-            EffectSpec::Primitive(EffectPrimitive::MoveObjectSet {
-                choice: vizier_content_text::effect::ObjectSetChoice::All,
-                selection: crate::MagicMovementSetSelection {
-                    selector: selected_objects.clone(),
-                    object_owner: None,
-                },
-                destination: ZoneMoveDestination::SourceControllerBattlefield,
-            }),
-            EffectSpec::Primitive(EffectPrimitive::ShuffleRegion {
-                region: MagicLibraryRegion {
-                    player: EffectPlayer::AbilityController,
-                },
-            }),
-        ],
-        duration: None,
-        casting_restriction: None,
-        variable_mana_requirement: None,
-        variable_maximum: None,
-        variable_definition: None,
-        resolution_payment: Some(Box::new(ResolutionPaymentSpec {
-            cost: ResolutionPaymentCostSpec::DynamicGeneric(
-                ResolutionNumberExpressionSpec::SubtractFloorZero {
-                    minuend: Box::new(ResolutionNumberExpressionSpec::ObjectManaValue {
-                        object_index: 1,
-                    }),
-                    subtrahend: Box::new(ResolutionNumberExpressionSpec::ObjectManaValue {
-                        object_index: 0,
-                    }),
-                },
-            ),
-            payer: TriggerPlayer::AbilityController,
-            effect_on: crate::ResolutionPaymentOutcome::Paid,
-            repetition: crate::ResolutionPaymentRepetition::Once,
-            preparation_effects: Vec::new(),
-            alternate_effects: vec![
-                EffectSpec::Primitive(EffectPrimitive::MoveObjectSet {
-                    choice: vizier_content_text::effect::ObjectSetChoice::All,
-                    selection: crate::MagicMovementSetSelection {
-                        selector: selected_objects,
-                        object_owner: None,
-                    },
-                    destination: declined_destination,
-                }),
-                EffectSpec::Primitive(EffectPrimitive::ShuffleRegion {
-                    region: MagicLibraryRegion {
-                        player: EffectPlayer::AbilityController,
-                    },
-                }),
-            ],
-        })),
-        resolution_sacrifice: Some(Box::new(ResolutionSacrificeSpec {
-            unless_opponent_counters: None,
-            predicate: TargetSpecPredicate::PermanentTypes(vec![sacrificed_type]),
-            controller: TriggerPlayer::AbilityController,
-            chooser: crate::ResolutionSacrificeChooser::Controller,
-            exclude_source: false,
-            source_only: false,
-            minimum: 1,
-            effect_on: crate::ResolutionSacrificeOutcome::Sacrificed,
-        })),
-        resolution_object_choice: Some(Box::new(ResolutionObjectChoiceSpec {
-            predicate: TargetSpecPredicate::ZoneCards {
-                zone: AbilityZone::Library,
-                card_types: vec![searched_type],
-                required_supertypes: Vec::new(),
-                required_subtypes: Vec::new(),
-            },
-            source_player: TriggerPlayer::AbilityController,
-            chooser: TriggerPlayer::AbilityController,
+
+pub(crate) fn player_graveyard_targets(card_type: PermanentType) -> Vec<crate::TargetSpec> {
+    vec![
+        one(TargetSpecPredicate::Player),
+        crate::TargetSpec {
+            count_binding: crate::TargetCountBinding::Fixed,
             minimum: 0,
-            maximum: 1,
-            reveal: false,
-        })),
-    })
-}
-
-pub(super) fn order_target_graveyard_cards(
-    card_type: PermanentType,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![
-                one(TargetSpecPredicate::Player),
-                crate::TargetSpec {
-                    count_binding: crate::TargetCountBinding::Fixed,
-                    minimum: 0,
-                    maximum: MAXIMUM_BOUNDED_ITEMS,
-                    predicate: TargetSpecPredicate::TargetPlayerZoneCards {
-                        zone: AbilityZone::Graveyard,
-                        card_types: vec![card_type],
-                        player_target_group: 1,
-                    },
-                    distinct: true,
-                    chooser: crate::TargetChooser::AbilityController,
-                },
-            ],
-            vec![EffectSpec::MoveTargetGroupToRegionInChosenOrder {
-                target_group: 2,
-                player: EffectPlayer::Target,
-                destination: ZoneMoveDestination::PlayerRegion {
-                    region: RegionKind::Library,
-                    player: EffectPlayer::Target,
-                    placement: ZoneMovePlacement::Top,
-                },
-            }],
-            None,
-        ),
-        "spell.move_target_player_zone_cards_in_chosen_order",
-        "zone.move_target_group_in_chosen_order",
-    )
-}
-
-pub(super) fn ordered_graveyard_return_ast() -> AbilityAst {
-    AbilityAst::TriggeredEffects {
-        trigger: Box::new(TriggerSpec {
-            event: TriggerEventKind::StepOrPhase,
-            step: Some(TriggerStep::Upkeep),
-            source_tap_condition: SourceTapCondition::Any,
-            additional_events: Vec::new(),
-            activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-            activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-            observation_condition: None,
-            intervening_condition: None,
-            from_zone: None,
-            to_zone: None,
-            zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-            object_filter: None,
-            controller_scope: TriggerControllerScope::SourceController,
-            exclude_source: false,
-            subject: TriggerSubject::Any,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-        }),
-        active_zones: vec![AbilityZone::Graveyard],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::ConditionalSourceGraveyardReturn],
-        duration: None,
-    }
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            predicate: TargetSpecPredicate::TargetPlayerZoneCards {
+                zone: AbilityZone::Graveyard,
+                card_types: vec![card_type],
+                player_target_group: 1,
+            },
+            distinct: true,
+            chooser: crate::TargetChooser::AbilityController,
+        },
+    ]
 }
 
 include!("compiler_ordered_zones_attached_tap.rs");
@@ -505,6 +302,17 @@ fn lower_selected_region(spec: &AbilitySpec) -> Option<Program> {
         return None;
     }
 
+    selected_region_program(selector.region, *destination, shuffle)
+}
+
+/// The choice owns the filter and hands the program the selected identities.
+/// Check each is still in its original region before proposing a move.
+pub(crate) fn selected_region_program(
+    region: RegionKind,
+    destination: ZoneMoveDestination,
+    shuffle: Option<Operation>,
+) -> Option<Program> {
+    let controller = Register::new(0, ValueType::Player);
     let objects = Register::new(1, ValueType::ObjectSet);
     let source = Register::new(2, ValueType::Region);
     let object = Register::new(3, ValueType::Object);
@@ -520,7 +328,7 @@ fn lower_selected_region(spec: &AbilitySpec) -> Option<Program> {
     if shuffle.is_some() {
         required_capabilities.insert(Capability::CoreAction(ActionKind::ShuffleLibrary));
     }
-    let (destination_setup, destination_for_object) = match destination {
+    let (destination_setup, destination_for_object) = match &destination {
         ZoneMoveDestination::SourceControllerBattlefield
         | ZoneMoveDestination::SourceControllerBattlefieldTapped => (
             vec![Operation::ResolveRegion {
@@ -574,7 +382,7 @@ fn lower_selected_region(spec: &AbilitySpec) -> Option<Program> {
         input: object,
     });
     let mut inputs = vec![target, destination_region, controller];
-    if *destination == ZoneMoveDestination::SourceControllerBattlefieldTapped {
+    if destination == ZoneMoveDestination::SourceControllerBattlefieldTapped {
         let tapped = Register::new(8, ValueType::Bool);
         move_object.push(Operation::ConstBool {
             out: tapped,
@@ -588,7 +396,7 @@ fn lower_selected_region(spec: &AbilitySpec) -> Option<Program> {
     });
     let mut operations = vec![Operation::ResolveRegion {
         out: source,
-        kind: selector.region,
+        kind: region,
         owner: Some(controller),
     }];
     operations.extend(destination_setup);
@@ -661,7 +469,11 @@ fn lower_move_target_group_in_chosen_order(effects: &[EffectSpec]) -> Option<Pro
     else {
         return None;
     };
-    if *target_group == 0 {
+    ordered_group(*target_group, *region)
+}
+
+pub(crate) fn ordered_group(target_group: u16, region: RegionKind) -> Option<Program> {
+    if target_group == 0 {
         return None;
     }
     let target_player = Register::new(0, ValueType::Player);
@@ -684,7 +496,7 @@ fn lower_move_target_group_in_chosen_order(effects: &[EffectSpec]) -> Option<Pro
         operations: vec![
             Operation::ConstInt {
                 out: target_group_value,
-                value: i64::from(*target_group),
+                value: i64::from(target_group),
             },
             Operation::Select {
                 out: targets,
@@ -694,7 +506,7 @@ fn lower_move_target_group_in_chosen_order(effects: &[EffectSpec]) -> Option<Pro
             },
             Operation::ResolveRegion {
                 out: destination,
-                kind: *region,
+                kind: region,
                 owner: Some(target_player),
             },
             Operation::ApplyAction {

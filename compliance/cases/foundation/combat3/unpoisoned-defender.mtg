@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.combat3.unpoisoned_defender";
+case = "Chained Throatseeker cannot attack a player who is not poisoned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-unpoisoned-defender"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "f971a597-caa7-4289-ae8f-1efdc9abb593" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  checkpoint;
+  A attack [$attacker] at B hold;
+}

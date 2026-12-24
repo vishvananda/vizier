@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.batch_events.leave_graveyard_near_misses";
+case = "Cards that leave another graveyard and a land card that leaves yours do not trigger Undead Hand Ninja";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-leave-graveyard-near-misses"];
+covers = ["603.2", "603.2c", "109.5"];
+
+state {
+  mana A = {};
+  mana B = {};
+  card oracle "3c02d725-a05e-4086-9caa-ddb005d7ae18" as $ninja { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $first_crypt { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $second_crypt { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = B.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A activate $first_crypt ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $second_crypt ability printed 1 targeting A hold;
+  A pass priority;
+  B pass priority;
+}

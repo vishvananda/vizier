@@ -4,6 +4,7 @@ use super::super::triggers::DepartureLimits;
 use super::{
     BoundaryContext, CommittedEvent, EngineFault, EventTransaction, MagicEventKind, PlayerId,
 };
+use vizier_content_magic::TriggerEventKind;
 
 pub(super) fn collect_boundary_zone_triggers(
     transaction: &EventTransaction<'_>,
@@ -11,6 +12,7 @@ pub(super) fn collect_boundary_zone_triggers(
     event: &CommittedEvent,
     state_based_removals: &mut Vec<LastRemoval>,
     departure_limits: &mut DepartureLimits,
+    observed: usize,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     super::super::day_night_abilities::collect(
         transaction.state(),
@@ -38,13 +40,39 @@ pub(super) fn collect_boundary_zone_triggers(
         before,
         after,
     } = &event.kind
-        && before.face_down.is_some()
-        && after.face_down.is_none()
+        && let Some(change) = face_change(before, after)
     {
-        crate::game::triggers::collect_face_up_triggers(
+        crate::game::triggers::collect_face_triggers(
             transaction.state(),
             context.queries,
-            *object,
+            (change, *object),
+            event.sequence,
+            context.observed_triggers,
+        )?;
+    }
+    // Rule 702.140d. The merged permanent keeps its identity and observes
+    // with the abilities of all its components (rule 702.140e).
+    if let MagicEventKind::ObjectsMerged { target, .. } = &event.kind {
+        crate::game::triggers::collect_face_triggers(
+            transaction.state(),
+            context.queries,
+            (TriggerEventKind::Mutates, *target),
+            event.sequence,
+            context.observed_triggers,
+        )?;
+    }
+    if let MagicEventKind::PermanentChanged {
+        object,
+        before,
+        after,
+        ..
+    } = &event.kind
+        && before.phased_out != after.phased_out
+    {
+        super::super::phasing_triggers::collect(
+            transaction.state(),
+            context.queries,
+            (*object, after.phased_out),
             event.sequence,
             context.observed_triggers,
         )?;
@@ -66,11 +94,14 @@ pub(super) fn collect_boundary_zone_triggers(
         context.observed_triggers,
     )?;
     if matches!(event.kind, MagicEventKind::DungeonProgressChanged { .. }) {
-        return super::super::dungeon::room_trigger_events(
+        let mut events = super::super::dungeon::room_trigger_events(
             transaction.state(),
             context.queries,
             event,
-        );
+        )?;
+        collect_player_actions(transaction, context, event, &mut events)?;
+        apply_trigger_rules(transaction, context, observed)?;
+        return Ok(events);
     }
     if super::super::class_level::observes_event(&event.kind) {
         super::super::class_level::collect_triggers(
@@ -79,9 +110,11 @@ pub(super) fn collect_boundary_zone_triggers(
             context.observed_triggers,
         )?;
     }
-    if let Some((batch, drawing_player)) = zone_trigger_input(&event.kind) {
-        let mut events = Vec::new();
-        events.extend(crate::game::triggers::collect_zone_triggers(
+    // The zone collectors apply the rules to their own triggers, member by
+    // member.
+    apply_trigger_rules(transaction, context, observed)?;
+    let mut events = if let Some((batch, drawing_player)) = zone_trigger_input(&event.kind) {
+        crate::game::triggers::collect_zone_triggers(
             transaction.state(),
             context.queries,
             batch,
@@ -89,8 +122,7 @@ pub(super) fn collect_boundary_zone_triggers(
             drawing_player,
             context.observed_triggers,
             departure_limits,
-        )?);
-        Ok(events)
+        )?
     } else if let MagicEventKind::ObjectCreated { object, .. } = &event.kind {
         crate::game::triggers::collect_created_triggers(
             transaction.state(),
@@ -99,10 +131,76 @@ pub(super) fn collect_boundary_zone_triggers(
             object.id,
             event.sequence,
             context.observed_triggers,
-        )
+        )?
     } else {
-        Ok(Vec::new())
+        Vec::new()
+    };
+    let collected = context.observed_triggers.len();
+    collect_player_actions(transaction, context, event, &mut events)?;
+    apply_trigger_rules(transaction, context, collected)?;
+    Ok(events)
+}
+
+/// The trigger event of a change of a permanent's face. Turning face up is not
+/// transforming (rule 701.27), and flipping is neither (rule 710).
+fn face_change(
+    before: &crate::state::FaceState,
+    after: &crate::state::FaceState,
+) -> Option<TriggerEventKind> {
+    use crate::state::FaceOrientation::Flipped;
+    if before.face_down.is_some() {
+        return after
+            .face_down
+            .is_none()
+            .then_some(TriggerEventKind::TurnsFaceUp);
     }
+    (after.face_down.is_none()
+        && before.face != after.face
+        && before.orientation != Flipped
+        && after.orientation != Flipped)
+        .then_some(TriggerEventKind::Transforms)
+}
+
+/// The rules about how often abilities trigger, for the triggers from `from`
+/// that no zone change member caused.
+fn apply_trigger_rules(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    from: usize,
+) -> Result<(), EngineFault> {
+    if !context.pack.has_trigger_rules() || context.observed_triggers.len() <= from {
+        return Ok(());
+    }
+    let state = transaction.state();
+    let query = context
+        .queries
+        .for_flow(state, state.active_flow_address())
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    crate::game::trigger_rule::apply_uncaused(query, context.observed_triggers, from)
+}
+
+fn collect_player_actions(
+    transaction: &EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    writes: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    super::super::player_action_triggers::collect(
+        transaction.state(),
+        context.queries,
+        context.pack,
+        event,
+        context.observed_triggers,
+        writes,
+    )?;
+    crate::game::counter_placement_triggers::collect(
+        transaction.state(),
+        context.queries,
+        context.pack,
+        event,
+        context.observed_triggers,
+        writes,
+    )
 }
 
 /// CR 603.10 checks these abilities after the entire state-based batch. Both
@@ -118,9 +216,11 @@ pub(super) fn collect_state_based_counter_removals(
             transaction.state().active_flow_address(),
         )
     {
+        let from = context.observed_triggers.len();
         for removal in removals {
             removal.collect(query, context.observed_triggers)?;
         }
+        crate::game::trigger_rule::apply_uncaused(query, context.observed_triggers, from)?;
     }
     Ok(())
 }

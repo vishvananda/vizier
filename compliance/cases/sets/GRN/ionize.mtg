@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GRN.ionize";
+case = "Ionize counters a spell and deals 2 damage to the controller of that spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Ionize"];
+covers = ["701.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "01da67a5-e3dc-44f4-8a93-513bfa4d8fbc" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card targeting $bolt;
+}

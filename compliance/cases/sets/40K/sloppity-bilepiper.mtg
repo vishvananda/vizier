@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.40K.sloppity-bilepiper";
+case = "Sloppity Bilepiper sacrifices a creature so that the next creature spell has cascade, and not the one after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sloppity Bilepiper"];
+covers = ["602.2b", "611.2f", "702.85a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, white: 1, red: 1 };
+  mana B = {};
+  card oracle "6bd38092-7788-4bb6-9447-16c56e11e603" as $piper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $first { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "39bfe194-1662-4c0e-a7c6-ea7764d29b65" as $next; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $dear; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land; }
+}
+
+actions {
+  A activate $piper ability printed 1 choosing { sacrifice = $fodder; };
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+}

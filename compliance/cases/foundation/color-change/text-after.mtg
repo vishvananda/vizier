@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.color_change.text_after";
+case = "A text change does not change the colors of an ability already on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "color-change", "activated-ability", "text-changing", "persistence:color-change-text-after"];
+covers = ["113.7a", "602.2", "612.1", "612.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, blue: 2 };
+  card oracle "9e737a22-a352-411d-8412-96770c7f6cce" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "99dba614-40d3-41c1-a3b2-edc8777b010f" as $change { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 2 hold;
+  checkpoint;
+  A cast $change targeting $source;
+  A choose for $change choice 0 = color_words green red;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+}

@@ -28,6 +28,7 @@ pub(super) fn check_player_choice_purposes() {
             ordered: false,
             allow_repeated: false,
             candidate_partitions: Vec::new(),
+            relations: Vec::new(),
             legal_targets: vec![proto::Target {
                 kind: Some(proto::target::Kind::Player(2)),
             }],

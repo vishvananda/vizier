@@ -5,8 +5,14 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.C13.thunderstaff",
+    "set.C13.thunderstaff-prevent"
+  ]
 }

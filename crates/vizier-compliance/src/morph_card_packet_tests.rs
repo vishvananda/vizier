@@ -185,6 +185,17 @@ pub(crate) fn morph_refuses_insufficient_generic_and_wrong_colored_payment() {
         (CAVERN, 2, "colorless: 4", "colorless: 3"),
     ] {
         let source = if source == SERPENT {
+            // Only the declared pool can pay: tap the other two lands.
+            let mut source = source.to_owned();
+            for land in ["$a_mountain_1", "$a_wastes_1"] {
+                let untapped =
+                    format!("as {land} {{ owner = A; controller = A; zone = battlefield; }}");
+                assert!(source.contains(&untapped), "missing {land}");
+                source = source.replace(
+                    &untapped,
+                    &format!("as {land} {{ owner = A; controller = A; zone = battlefield; tapped = true; }}"),
+                );
+            }
             source.replace(
                 concat!(
                     "\"Tundra\" as $a_island { owner = A; controller = A; ",
@@ -472,8 +483,12 @@ pub(crate) fn cavern_regains_mana_ability_without_creature_tap_restrictions() {
 }
 
 pub(crate) fn turn_up_is_a_special_action_during_combat_and_pump_abilities_are_masked() {
+    // The turn-up happens after blocks, so four Plains pay it.
+    let lands = crate::script_permanents::named("A", "Plains", "a_plains", 1..=4);
+    let crusher = CRUSHER.replace("state {", &format!("state {{{lands}"));
+    assert_ne!(crusher, CRUSHER);
     let combat = actions(
-        CRUSHER,
+        &crusher,
         "A activate $morph ability printed 2; A attack [$first] at B hold; B block []; A activate $morph ability printed 2;",
     );
     for path in PATHS {

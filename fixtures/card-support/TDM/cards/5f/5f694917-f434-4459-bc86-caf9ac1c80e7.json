@@ -6,8 +6,20 @@
     "170",
     "383"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.TDM.awaken-the-honored-dead",
+    "set.TDM.awaken-the-honored-dead-artifact",
+    "set.TDM.awaken-the-honored-dead-creature",
+    "set.TDM.awaken-the-honored-dead-keep",
+    "set.TDM.awaken-the-honored-dead-land",
+    "set.TDM.awaken-the-honored-dead-land-target",
+    "set.TDM.awaken-the-honored-dead-land-target-ok",
+    "set.TDM.awaken-the-honored-dead-mill"
+  ]
 }

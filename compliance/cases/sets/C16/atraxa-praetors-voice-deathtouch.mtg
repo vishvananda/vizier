@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.C16.atraxa-praetors-voice-deathtouch";
+case = "Atraxa blocks and destroys a large creature with deathtouch, and does not proliferate at the opponent's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Atraxa, Praetors' Voice"];
+covers = ["702.2b", "704.5h", "702.15b", "513.1a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e6b9b59-cd68-4e3c-827b-38833c92d6eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B attack [$wall] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $wall];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

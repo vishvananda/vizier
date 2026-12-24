@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSH.avengers-under-siege-damage";
+case = "Chapter II deals two damage to each non-Villain creature and to the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Avengers: Under Siege"];
+covers = ["714.2b", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d911cf65-7273-4162-a766-7d4107699dc2" as $card { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $villain { owner = A; controller = A; zone = battlefield; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $theirvillain { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

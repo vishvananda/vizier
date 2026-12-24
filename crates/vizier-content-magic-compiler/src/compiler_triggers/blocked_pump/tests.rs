@@ -19,21 +19,15 @@ fn compiles_roundtrips_and_renders_from_typed_graph() {
         assert_eq!(card.coverage.status, CoverageStatus::Parsed);
         let evidence = crate::draft_evidence(&[card]).expect("evidence");
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).expect("artifact");
-        let mut pack = crate::load_cardpack(&bytes).expect("load");
+        let pack = crate::load_cardpack(&bytes).expect("load");
         assert_eq!(crate::encode_cardpack(&pack).expect("encode"), bytes);
         let id = pack.catalog.cards[0].id;
         let rendered = RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None).render_card(id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         assert_eq!(rendered.plain_text(&pack.catalog).expect("text"), text);
-        // A label must never disguise the combined blocking/blocked event as this event.
-        let trigger = pack.catalog.abilities[0].trigger.as_mut().expect("trigger");
-        trigger.event = TriggerEventKind::BecomesBlocking;
-        trigger.additional_events = vec![TriggerEventKind::BecomesBlocked];
-        assert!(
-            !RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None)
-                .render_card(id)
-                .is_complete()
-        );
+        let node = pack.catalog.abilities[0].trigger.as_ref().expect("trigger");
+        assert_eq!(node.event, TriggerEventKind::BecomesBlocked);
+        assert!(node.additional_events.is_empty());
     }
 }
 

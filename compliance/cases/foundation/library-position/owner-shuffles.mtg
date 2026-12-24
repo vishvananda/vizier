@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_position.owner_shuffles";
+case = "A controlled permanent is shuffled into its owner's library, not its controller's";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-position"];
+covers = ["400.3", "701.24a"];
+
+state {
+  mana A = { white: 3, blue: 3, green: 3, colorless: 6 };
+  card oracle "049d2e18-8fa9-44d9-8618-f675592cb624" as $spell { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $subject { owner = B; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine;
+  }
+}
+
+actions {
+  A cast $spell targeting $subject;
+}

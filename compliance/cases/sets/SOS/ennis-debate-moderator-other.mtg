@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.ennis-debate-moderator-other";
+case = "Another creature is a legal target of the enters ability of Ennis";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Ennis, Debate Moderator"];
+covers = ["115.1", "601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "97e1fcdf-04e8-40cf-b04a-8505d9b7cecc" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.sentinel-sarah-lyons-haste";
+case = "Cast this turn she attacks at once, pumped by an artifact that entered before her";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Sentinel Sarah Lyons"];
+covers = ["702.10b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1 { owner = A; zone = hand; }
+  card oracle "b368b1bd-3273-40a9-8102-27501f4d0e15" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $a1;
+  A cast $card;
+  A attack [$card] at B;
+}

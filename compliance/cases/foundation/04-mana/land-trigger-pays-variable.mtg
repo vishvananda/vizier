@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana.land_trigger_pays_variable";
+case = "Mana Flare lets three Forests pay an X of six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "land", "mana", "trigger", "variable"];
+covers = ["106.12a", "601.2b", "602.2b", "605.4a"];
+
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "97159138-c34b-416e-b079-5c952383a243" as $flare { owner = A; controller = A; zone = battlefield; }
+  card oracle "9ddc5a06-b4e1-459a-9e39-7cd1aa994fe1" as $pinnacle { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $pinnacle ability printed 2 choosing { variable x = 6; };
+  A pass priority;
+  B pass priority;
+}

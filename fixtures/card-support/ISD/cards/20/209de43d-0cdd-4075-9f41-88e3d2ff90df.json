@@ -5,8 +5,17 @@
   "collector_numbers": [
     "114"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ISD.screeching-bat",
+    "set.ISD.screeching-bat-air",
+    "set.ISD.screeching-bat-back",
+    "set.ISD.screeching-bat-decline",
+    "set.ISD.screeching-bat-ground"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.good-fortune-unicorn";
+case = "Good-Fortune Unicorn puts one counter on your entering creature, not on itself and not for an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Good-Fortune Unicorn"];
+covers = ["603.6a", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "1e0cdff3-3ec5-41fc-8053-f072bae156b3" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A pass priority;
+  B cast $guard;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.BRO.gnawing-vermin",
+    "set.BRO.gnawing-vermin-own",
+    "set.BRO.gnawing-vermin-theirs"
+  ]
 }

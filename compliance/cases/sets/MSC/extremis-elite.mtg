@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.extremis-elite";
+case = "The power-up on the turn it entered costs three, puts two counters on it and deals one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Extremis Elite"];
+covers = ["602.2b", "702.193a", "702.193b", "122.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b058ee2e-ddb9-4f49-bbe0-16b72d54d4da" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 1 targeting B;
+}

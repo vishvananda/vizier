@@ -6,8 +6,14 @@
     "417",
     "671"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.CMM.temur-battle-rage",
+    "set.CMM.temur-battle-rage-no-ferocious"
+  ]
 }

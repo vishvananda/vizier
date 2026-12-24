@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.ant-man-s-army";
+case = "Ant-Man's Army enters and its controller chooses a Food token only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Ant-Man's Army"];
+covers = ["603.6a", "608.2d", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "34c0f75d-10a9-428d-b202-3defb3949090" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.JMP.linvala-keeper-of-silence",
+    "set.JMP.linvala-keeper-of-silence-flyer",
+    "set.JMP.linvala-keeper-of-silence-ground",
+    "set.JMP.linvala-keeper-of-silence-opponent",
+    "set.JMP.linvala-keeper-of-silence-opponent-without"
+  ]
 }

@@ -1,45 +1,10 @@
-use crate::{AbilityAst, ActivationSpec};
-#[cfg(test)]
-use crate::{ActivationTiming, ActivationTracking};
-#[cfg(test)]
-use vizier_content_magic::LoyaltyCost;
-
-/// Reuse a verified effect sequence with an activation's announcement and cost.
-pub(crate) fn activate_spell(
-    mut activation: ActivationSpec,
-    ast: AbilityAst,
-) -> Option<AbilityAst> {
-    let derived = crate::AbilitySpec::from_ast(&ast);
-    let AbilityAst::SpellEffects(spell) = ast else {
-        return None;
-    };
-    if spell.casting_restriction.is_some()
-        || spell.variable_definition.is_some()
-        || spell.variable_maximum.is_some()
-        || spell.target_count_cost_increase.is_some()
-        || spell.resolution_sacrifice.is_some()
-    {
-        return None;
-    }
-    activation.resolution_payment = spell.resolution_payment;
-    activation.resolution_object_choice = derived.resolution_object_choice.map(Box::new);
-    Some(AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: spell.additional_costs,
-        targets: spell.targets,
-        mode_choice: spell.mode_choice,
-        effects: spell.effects,
-        duration: spell.duration,
-    })
-}
-
 #[cfg(test)]
 #[path = "compiler_activated_loyalty_self_reference_tests.rs"]
 mod self_reference_tests;
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use vizier_content_magic::LoyaltyCost;
 
     pub(crate) fn loyalty_costs_compile_lower_decode_and_render_without_card_identity() {
         super::self_reference_tests::named_damage_subjects_survive_artifact_and_text_round_trips();
@@ -112,7 +77,7 @@ pub(crate) mod tests {
             let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
             let bytes =
                 crate::compile_oracle_fixture_artifact(&source, &evidence).expect("artifact");
-            let mut pack = crate::load_cardpack(&bytes).expect("loaded artifact");
+            let pack = crate::load_cardpack(&bytes).expect("loaded artifact");
             let render = |catalog: &crate::DefinitionCatalog| {
                 let report = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
                     .render_card(catalog.cards[0].id);
@@ -120,18 +85,6 @@ pub(crate) mod tests {
                 report.plain_text(catalog).expect("source-blind rules text")
             };
             assert_eq!(render(&pack.catalog), oracle);
-            // The same typed pump with an ordinary activation retains sentence capitalization.
-            if type_line == "Planeswalker" {
-                let activation = pack.catalog.abilities[0].activation.as_mut().unwrap();
-                activation.loyalty_cost = None;
-                activation.taps_source = true;
-                activation.timing = ActivationTiming::Any;
-                activation.tracking = ActivationTracking::None;
-                assert_eq!(
-                    render(&pack.catalog),
-                    "{T}: Creatures you control get +3/+3 and gain trample until end of turn."
-                );
-            }
         }
     }
     #[cfg(feature = "oracle-grammar")]

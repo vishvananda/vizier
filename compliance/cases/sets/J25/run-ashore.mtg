@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.run-ashore";
+case = "Run Ashore with both modes lets the owner put one permanent on the bottom of the library and returns another to its owner hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Run Ashore"];
+covers = ["700.2", "601.2c", "401.4", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  card oracle "9b3bcd57-bf3f-4d72-810a-fdb5c8ea1551" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $b { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $top; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$a]; target_group 2 = [$b]; };
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = false;
+}

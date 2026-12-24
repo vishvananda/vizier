@@ -6,8 +6,13 @@
     "80",
     "685"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.WHO.decaying-time-loop"
+  ]
 }

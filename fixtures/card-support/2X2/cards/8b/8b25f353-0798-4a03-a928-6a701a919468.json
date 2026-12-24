@@ -5,8 +5,20 @@
   "collector_numbers": [
     "136"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.2X2.arachnus-web",
+    "set.2X2.arachnus-web-activate",
+    "set.2X2.arachnus-web-activate-other",
+    "set.2X2.arachnus-web-attack",
+    "set.2X2.arachnus-web-attack-other",
+    "set.2X2.arachnus-web-block",
+    "set.2X2.arachnus-web-block-other",
+    "set.2X2.arachnus-web-each"
+  ]
 }

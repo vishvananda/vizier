@@ -94,6 +94,8 @@ fn resolve_checked(
     };
     let owner = engine.owner(spell_object).ok_or(EngineFault::SpellOwner)?;
     let plan = BoundaryPlan {
+        lifelink: None,
+        reveal_grants: Vec::new(),
         payment_prefix: Vec::new(),
         before,
         before_zone_change_batches,

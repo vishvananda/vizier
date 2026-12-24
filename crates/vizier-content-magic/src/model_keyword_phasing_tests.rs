@@ -13,5 +13,5 @@ pub(crate) fn phasing_tag_is_stable_and_distinct() {
             Some(GrantedKeyword::Phasing)
         );
     }
-    assert_eq!(GrantedKeyword::from_runtime_tag(38), None);
+    assert_eq!(GrantedKeyword::from_runtime_tag(39), None);
 }

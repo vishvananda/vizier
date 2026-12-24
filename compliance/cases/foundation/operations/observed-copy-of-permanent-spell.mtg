@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.operations.observed_copy_of_permanent_spell";
+case = "Archmage of Echoes copies a Wizard spell, the copy enters as a token, and a Bear spell is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "operations", "copy", "trigger"];
+covers = ["111.1", "608.3f", "707.10", "707.10f"];
+
+state {
+  mana A = { blue: 1, green: 1, colorless: 1 };
+  card oracle "f1ecb3d7-5ea0-45b2-b1b0-d7ae304db2a1" as $archmage { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wizard;
+  A cast $bear;
+}

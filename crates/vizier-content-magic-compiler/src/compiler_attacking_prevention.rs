@@ -6,41 +6,9 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
-    DamageSourceSpec, EffectSpec, ManaColor, ManaCostExpr, ManaSymbol, PreventedDamageKind,
-    PreventionPaymentSpec,
+    DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject, DamageSourceSpec,
+    EffectSpec, ManaColor, ManaSymbol, PreventedDamageKind,
 };
-
-pub(crate) fn colored_attacker_payment(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    source_color: ManaColor,
-    mana_cost: ManaCostExpr,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::PreventDamage {
-                    amount: DamagePreventionAmount::All,
-                    subject: DamagePreventionSubject::All,
-                    source: DamageSourceSpec::AttackingCreaturesOfColor(source_color),
-                    kind: PreventedDamageKind::Combat,
-                    rider: DamagePreventionRider::RepeatablePayment(PreventionPaymentSpec {
-                        mana_cost,
-                        amount: i64::MAX,
-                    }),
-                },
-            )],
-            duration: None,
-        },
-        "activated.attacking_colored_combat_prevention_payment",
-        "damage.prevention.attacking_colored_unless_paid",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if matches!(

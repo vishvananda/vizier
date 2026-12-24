@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.STX.master-symmetrist";
+case = "An own 2/2 attacker gets trample and tramples over its blocker, a 3/1 attacker gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Master Symmetrist"];
+covers = ["603.2", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "ffce416c-90c6-43ed-9019-e5a32accad6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear, $raptor] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $bear, $c2 -> $raptor];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$c1: 1, B: 1];
+}

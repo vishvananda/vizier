@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOC.thranduil-the-strategist-opponent";
+case = "An Elf of the opponent does not have the mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Thranduil the Strategist"];
+covers = ["604.2", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7bef91cd-df65-4135-86a6-d17b71470452" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $elf ability printed 1 producing blue;
+  A pass priority;
+  B activate $x ability printed 1 producing green;
+}

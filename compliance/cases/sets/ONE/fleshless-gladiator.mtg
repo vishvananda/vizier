@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.fleshless-gladiator";
+case = "With three poison counters on the opponent it returns tapped and its controller loses one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Fleshless Gladiator"];
+covers = ["602.2b", "122.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 3}; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e33d6e5-30a2-48b4-826c-09aa75bbba27" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

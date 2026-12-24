@@ -13,7 +13,8 @@ state {
   card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "83094dd2-b8e9-4753-a8a0-657b446def60" as $spell { owner = A; zone = hand; }
-  mana A = { white: 1, colorless: 1 };
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

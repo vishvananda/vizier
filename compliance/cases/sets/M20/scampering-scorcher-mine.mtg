@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.scampering-scorcher-mine";
+case = "A token of Scampering Scorcher attacks on the turn in which it entered, after control of another Elemental changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Scampering Scorcher"];
+covers = ["702.10b", "302.6", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4899595e-e626-432c-9c9f-f9d5c243a64b" as $card { owner = A; zone = hand; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $merieke { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $merieke ability printed 2 targeting $theirs;
+  A attack [$created_token_1] at B;
+}

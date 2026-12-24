@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOU.solitary-camel-graveyard";
+case = "A Desert card in your graveyard gives the Camel lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Solitary Camel"];
+covers = ["611.3a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2eac0c6a-b289-4b75-9571-59869e62d180" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

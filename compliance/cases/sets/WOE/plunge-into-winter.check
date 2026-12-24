@@ -1,0 +1,10 @@
+legal;
+$foe.tapped = true;
+$other.tapped = false;
+$second.zone = A.hand;
+$top.zone = A.library;
+$third.zone = A.library;
+A.library.objects = [$top, $third];
+A.cards_drawn = 1;
+$card.zone = A.graveyard;
+stack.objects = [];

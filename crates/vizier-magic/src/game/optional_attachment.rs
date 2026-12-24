@@ -207,7 +207,7 @@ pub(super) fn finish(
             let ObjectReference::Live(source) = instruction.source else {
                 return faulted(EngineFault::ProgramEvaluation);
             };
-            let Some(request) = super::zone_move::plan(
+            let Some(mut request) = super::zone_move::plan(
                 &*engine,
                 &TargetRef::Object(source),
                 engine.location(ZoneKind::Battlefield, None),
@@ -217,26 +217,9 @@ pub(super) fn finish(
             .flatten() else {
                 return faulted(EngineFault::ZoneChange);
             };
-            let Ok(batch) = engine.zone_batch(std::slice::from_ref(&request)) else {
-                return faulted(EngineFault::ZoneChange);
-            };
-            let Some(returned_source) = batch
-                .transitions
-                .first()
-                .and_then(|transition| transition.successors.first())
-                .map(|successor| successor.object.id)
-            else {
-                return faulted(EngineFault::ZoneChange);
-            };
-            let Some(relation) = new_attachment(
-                engine,
-                &ObjectReference::Live(returned_source),
-                chosen,
-                None,
-            ) else {
-                return faulted(EngineFault::Arena);
-            };
-            after.push(MagicEventKind::RelationCreated(relation));
+            // The Aura enters attached to the chosen object, so no entry
+            // question asks for its host again (rule 303.4f).
+            request.entry_host = Some(TargetRef::Object(chosen));
             zone_change_batches.push(vec![request]);
         }
     } else if let Some(chosen) = chosen
@@ -264,6 +247,8 @@ pub(super) fn finish(
         meta,
         RulesSource::Object(ability.source),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: std::iter::once(start_resolving(engine, stack_object))
                 .chain(destruction.mutations)

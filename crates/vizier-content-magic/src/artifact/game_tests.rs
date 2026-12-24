@@ -1,8 +1,7 @@
 use super::*;
 #[test]
 fn legacy_supported_magic_artifact_preserves_every_byte() {
-    let bytes = include_bytes!("../../../../fixtures/cardpacks/supported-playtest.vzc");
-    let legacy = load_cardpack(bytes).unwrap();
+    let legacy = crate::test_packs::supported();
     let sources = [
         include_str!("../../../../fixtures/cards/supported-playtest.jsonl"),
         include_str!("../../../../fixtures/cards/dungeons.jsonl"),
@@ -21,10 +20,57 @@ fn legacy_supported_magic_artifact_preserves_every_byte() {
         .catalog
         .cards
         .iter()
+        .filter(|card| card.layout != crate::Layout::Emblem)
         .map(|card| card.oracle_id.clone())
-        .collect::<BTreeSet<_>>();
-    assert_eq!(actual, expected);
-    assert_eq!(legacy.catalog.cards.len(), expected.len());
+        .collect::<Vec<_>>();
+    // An emblem template has no source: the card that makes it holds it.
+    assert_eq!(actual.len(), expected.len());
+    assert_eq!(actual.into_iter().collect::<BTreeSet<_>>(), expected);
     assert_eq!(legacy.catalog.dungeons.len(), 4);
-    assert_eq!(encode_cardpack(&legacy).unwrap(), bytes.as_slice());
+    // A release with a reserved ID or a section over the limit has no whole
+    // artifact. Its parts carry the proof.
+    if legacy.catalog.has_dense_tables() {
+        match encode_cardpack(&legacy) {
+            Ok(bytes) => assert_eq!(artifact_hash(&bytes), legacy.artifact_hash),
+            Err(ArtifactError::SectionTooLarge(_) | ArtifactError::ArtifactTooLarge) => {
+                assert!(crate::content_parts::supported_playtest_pack().is_dir());
+            }
+            Err(error) => panic!("whole artifact: {error:?}"),
+        }
+    }
+}
+
+#[test]
+fn coverage_shares_only_equal_form_and_mechanic_sets() {
+    let report = |mechanic: &str| {
+        CoverageReport::from_cards([crate::CardCoverage {
+            oracle_id: "00000000-0000-0000-0000-000000000001".into(),
+            local_id: None,
+            layout: crate::Layout::Normal,
+            status: crate::CoverageStatus::Verified,
+            syntax_forms: BTreeSet::from(["draw".into()]),
+            mechanic_ids: BTreeSet::from([mechanic.into()]),
+            required_capabilities: BTreeSet::new(),
+            diagnostics: Vec::new(),
+        }])
+    };
+    for local in [false, true] {
+        let shared = coverage::encode(&report("draw"), local).unwrap();
+        let mut distinct = coverage::encode(&report("mill"), local).unwrap();
+        assert!(shared.len() < distinct.len());
+        assert_eq!(coverage::decode(&shared, local).unwrap(), report("draw"));
+        assert_eq!(coverage::decode(&distinct, local).unwrap(), report("mill"));
+
+        // Repeating the form instead of using the shared representation is
+        // a second spelling of the same coverage and must be rejected.
+        let at = distinct
+            .windows(4)
+            .position(|word| word == b"mill")
+            .unwrap();
+        distinct[at..at + 4].copy_from_slice(b"draw");
+        assert_eq!(
+            coverage::decode(&distinct, local),
+            Err(ArtifactError::CoverageMismatch)
+        );
+    }
 }

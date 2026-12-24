@@ -3,6 +3,7 @@ syntax = "proto3";
 package vizier.recipient.v1;
 
 import "vizier/recipient/v1/knowledge.proto";
+import "vizier/mtg/v2/semantic.proto";
 import "vizier/mtg/v2/state.proto";
 
 // Recipient-permitted compact history, not the authoritative event journal.
@@ -73,6 +74,24 @@ message HistoryDeparture {
   HistoryReference snapshot = 2;
 }
 
+message HistoryLifeGain {
+  uint32 player = 1;
+  sint64 amount = 2;
+}
+
+message HistoryPlayerTally {
+  uint32 player = 1;
+  // 1 life lost, 2 card discarded, 3 descended, 6 scried, 7 surveilled,
+  // 8 life lost in the turn before. Other values reject.
+  uint32 tally = 2;
+  sint64 amount = 3;
+}
+
+message HistoryMoved {
+  HistoryReference object = 1;
+  vizier.mtg.v2.HistoryMove change = 2;
+}
+
 message HistoryObservation {
   uint64 flow = 1;
   uint64 turn = 2;
@@ -87,10 +106,13 @@ message HistoryObservation {
     HistoryDeparture departed = 8;
     uint32 permanent_left_controller = 9;
     uint32 life_gained_player = 13;
+    HistoryLifeGain life_gained = 17;
+    HistoryPlayerTally tallied = 18;
     uint32 nonland_permanent_entered_controller = 14;
     HistoryDiscarded discarded = 10;
     bool nonland_permanent_left = 11;
     bool spell_warped = 12;
+    HistoryMoved moved = 19;
   }
 }
 
@@ -125,7 +147,7 @@ enum HistoryCoverage {
   HISTORY_COVERAGE_UNSUPPORTED_EVIDENCE = 4;
 }
 message HistoryFamilyCoverage {
-  // Stable family tags 1..13, in the capability-bit order above.
+  // Stable family tags 1..15, in the capability-bit order above.
   uint32 family = 1;
   HistoryCoverage coverage = 2;
 }
@@ -149,10 +171,13 @@ message HistoryFact {
     uint32 turn_ended_player = 9;
     uint32 permanent_left_controller = 10;
     uint32 life_gained_player = 14;
+    HistoryLifeGain life_gained = 18;
+    HistoryPlayerTally tallied = 19;
     uint32 nonland_permanent_entered_controller = 15;
     HistoryDiscarded discarded = 11;
     bool nonland_permanent_left = 12;
     bool spell_warped = 13;
+    HistoryMoved moved = 20;
   }
 }
 message HistoryFlowCheckpoint {

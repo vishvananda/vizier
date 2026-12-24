@@ -5,8 +5,16 @@
   "collector_numbers": [
     "389"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.KHM.fire-giant-s-fury",
+    "set.KHM.fire-giant-s-fury-mine",
+    "set.KHM.fire-giant-s-fury-play",
+    "set.KHM.fire-giant-s-fury-theirs"
+  ]
 }

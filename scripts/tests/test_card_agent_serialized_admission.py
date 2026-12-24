@@ -244,6 +244,51 @@ def unclaimed(profile=FOUNDATION_EDIT):
     return value
 
 
+def reset_reader(new_files):
+    """A reader whose base tree has the lowering reset open."""
+    policy_ = json.loads((ROOT / serialized.POLICY).read_text(encoding="utf-8"))
+    base = {**BASE_FILES, serialized.POLICY: json.dumps(policy_)}
+    files = {"base": base, "new": {**base, **new_files}}
+    return lambda ref, path: files[ref].get(path)
+
+
+class LoweringResetTests(unittest.TestCase):
+    """design/serialized-boundary-admission.md#lowering-reset."""
+    TOPOLOGY_PATH = "crates/vizier-magic/src/state/topology.rs"
+
+    def test_the_checked_in_policy_has_the_reset_open(self):
+        self.assertTrue(serialized.reset_open(reset_reader({})))
+        self.assertFalse(serialized.reset_open(reader({})))
+
+    def test_a_packet_changes_a_claimed_boundary_without_moving_its_version(self):
+        changed = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY + "// x\n"})
+        proof = serialized.require_obligations([self.TOPOLOGY_PATH], job(["snapshot-codec"]), changed)
+        self.assertEqual(proof, {"moved": {}, "migrations": {}})
+
+    def test_a_packet_does_not_move_a_version(self):
+        moved = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY.replace("55", "56")})
+        with self.assertRaisesRegex(ValueError, "moves mtg-state-codec; while the lowering reset is open"):
+            serialized.require_obligations([self.TOPOLOGY_PATH], job(["snapshot-codec"]), moved)
+
+    def test_the_merged_batch_moves_the_version_once_without_a_record(self):
+        unmoved = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY + "// x\n"})
+        with self.assertRaisesRegex(ValueError, "mtg-state-codec must move"):
+            serialized.require_obligations([self.TOPOLOGY_PATH], job(["snapshot-codec"]), unmoved, merged=True)
+        moved = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY.replace("55", "56")})
+        proof = serialized.require_obligations([self.TOPOLOGY_PATH], job(["snapshot-codec"]), moved, merged=True)
+        self.assertEqual((proof["moved"]["mtg-state-codec"]["to"], proof["migrations"]), (56, {}))
+        twice = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY.replace("55", "57")})
+        with self.assertRaisesRegex(ValueError, "by exactly one"):
+            serialized.require_obligations([self.TOPOLOGY_PATH], job(["snapshot-codec"]), twice, merged=True)
+
+    def test_a_record_added_during_the_reset_is_still_checked(self):
+        moved = reset_reader({self.TOPOLOGY_PATH: TOPOLOGY.replace("55", "56"),
+                              serialized.MIGRATIONS: json.dumps([{**RECORD, "to": 57}])})
+        with self.assertRaisesRegex(ValueError, "runs 55 to 57"):
+            serialized.require_obligations([self.TOPOLOGY_PATH, serialized.MIGRATIONS], job(["snapshot-codec"]),
+                                           moved, merged=True)
+
+
 class OpenAuthorityTests(unittest.TestCase):
     """Connive, infect and start-your-engines (2026-09-28 to 09-30) each parked needs_foundation for a boundary
     no family registered; a large-model foundation now changes it in its own turn under the same obligations."""

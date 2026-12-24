@@ -7,7 +7,8 @@ use super::{
     HistoryUnknown, StreamHistoryFact, StreamHistoryObservation,
 };
 use crate::state::{
-    HistoryFactKind, HistoryObservationKind, HistoryRecipient, HistorySpan, RulesHistoryFamily,
+    HistoryFactKind, HistoryMove, HistoryObservationKind, HistoryRecipient, HistorySpan,
+    RulesHistoryFamily,
 };
 
 impl CanonicalEncode for HistoryBatch {
@@ -102,9 +103,25 @@ fn observation(hash: &mut CanonicalHasher, value: &StreamHistoryObservation) {
             recipient(hash, damaged);
             hash.i64(amount.get());
         }
-        HistoryObservationKind::LifeGained { player } => {
+        HistoryObservationKind::LifeGained { player, amount } => {
             hash.tag(11);
             hash.value(player);
+            hash.i64(amount.get());
+        }
+        HistoryObservationKind::Moved { object, change } => {
+            hash.tag(16);
+            optional_reference(hash, *object);
+            history_move(hash, change);
+        }
+        HistoryObservationKind::Tallied {
+            player,
+            tally,
+            amount,
+        } => {
+            hash.tag(15);
+            hash.value(player);
+            hash.tag(tally.tag());
+            hash.i64(amount.get());
         }
         HistoryObservationKind::PermanentLeft { controller } => {
             hash.tag(7);
@@ -184,6 +201,47 @@ pub(super) fn family_digest(facts: &[StreamHistoryFact], family: RulesHistoryFam
     }
     hash.finish()
 }
+fn history_move(hash: &mut CanonicalHasher, value: &HistoryMove) {
+    hash.tag(value.from.map_or(0, vizier_rules::HistoryZone::tag));
+    hash.tag(value.to.map_or(0, vizier_rules::HistoryZone::tag));
+    // The higher bits are clear for a move that is no attack, no Kindred
+    // object, no sacrifice and no cast with a recorded fact, which keeps its
+    // earlier hash.
+    hash.tag(
+        u8::from(value.departed)
+            | u8::from(value.attacked) << 1
+            | u8::from(value.kindred) << 2
+            | u8::from(value.sacrificed) << 3
+            | u8::from(value.kicked) << 4
+            | u8::from(value.face_down) << 5
+            | u8::from(!value.keywords.is_empty()) << 6,
+    );
+    if !value.keywords.is_empty() {
+        hash.u64(value.keywords.len() as u64);
+        for keyword in &value.keywords {
+            hash.u64(u64::from(keyword.index()));
+        }
+    }
+    hash.tag(value.card_types);
+    hash.tag(value.supertypes);
+    hash.u64(value.subtypes.len() as u64);
+    for subtype in &value.subtypes {
+        hash.u64(u64::from(subtype.index()));
+    }
+    hash.tag(value.colors);
+    hash.i64(value.mana_value);
+    hash.i64(value.power);
+    hash.i64(value.toughness);
+    hash.tag(u8::from(value.token));
+    match value.controller {
+        Some(controller) => {
+            hash.tag(1);
+            hash.value(&controller);
+        }
+        None => hash.tag(0),
+    }
+    hash.value(&value.owner);
+}
 fn family_tag(family: RulesHistoryFamily) -> u8 {
     match family {
         RulesHistoryFamily::Damage => 1,
@@ -199,6 +257,8 @@ fn family_tag(family: RulesHistoryFamily) -> u8 {
         RulesHistoryFamily::NonlandPermanentEntered => 11,
         RulesHistoryFamily::FriendlyTargeted => 12,
         RulesHistoryFamily::PermanentAcquired => 13,
+        RulesHistoryFamily::PlayerTally => 14,
+        RulesHistoryFamily::Moved => 15,
     }
 }
 fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
@@ -266,8 +326,23 @@ fn encode_fact(hash: &mut CanonicalHasher, value: &StreamHistoryFact) {
             hash.value(player);
             reference(hash, *card);
         }
-        HistoryFactKind::LifeGained { player } | HistoryFactKind::TurnEnded { player } => {
+        HistoryFactKind::LifeGained { player, amount } => {
             hash.value(player);
+            hash.i64(amount.get());
+        }
+        HistoryFactKind::TurnEnded { player } => hash.value(player),
+        HistoryFactKind::Moved { object, change } => {
+            optional_reference(hash, *object);
+            history_move(hash, change);
+        }
+        HistoryFactKind::Tallied {
+            player,
+            tally,
+            amount,
+        } => {
+            hash.value(player);
+            hash.tag(tally.tag());
+            hash.i64(amount.get());
         }
     }
 }

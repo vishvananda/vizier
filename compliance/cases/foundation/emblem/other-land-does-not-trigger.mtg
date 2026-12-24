@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.emblem.other_land_does_not_trigger";
+case = "Koth's emblem does not trigger when a land without the Mountain type enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "entry-trigger", "near-miss", "loyalty", "boundary:recipient-root-order", "persistence:emblem-other-land-does-not-trigger"];
+covers = ["114.4", "603.2", "704.5i"];
+
+state {
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $koth { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $koth ability printed 3;
+  A play $island;
+  checkpoint;
+  A pass priority;
+}

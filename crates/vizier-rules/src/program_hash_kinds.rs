@@ -1,5 +1,36 @@
 use vizier_core::CanonicalHasher;
 
+pub(super) fn hash_mana_cost(hash: &mut CanonicalHasher, cost: &crate::ManaCostOperand) {
+    use crate::ManaCostSymbol as Symbol;
+    super::hash_len(hash, cost.symbols.len());
+    for symbol in &cost.symbols {
+        match *symbol {
+            Symbol::Generic(amount) => {
+                hash.tag(1);
+                hash.u32(amount);
+            }
+            Symbol::Colored(color) => {
+                hash.tag(2);
+                hash.tag(color.tag());
+            }
+            Symbol::Hybrid(first, second) => {
+                hash.tag(3);
+                hash.tag(first.tag());
+                hash.tag(second.tag());
+            }
+            Symbol::Colorless => hash.tag(4),
+            Symbol::Snow => hash.tag(5),
+        }
+    }
+    match cost.generic {
+        Some(generic) => {
+            hash.tag(1);
+            super::hash_register(hash, generic);
+        }
+        None => hash.tag(0),
+    }
+}
+
 pub fn hash_rule_operand<Q, A, C>(
     hash: &mut CanonicalHasher,
     operation: &crate::OperationIr<Q, A, C>,
@@ -109,6 +140,10 @@ pub fn hash_duration_kind(hash: &mut CanonicalHasher, value: &DurationKind) {
             hash.tag(8);
             hash_duration_player(hash, *player);
         }
+        DurationKind::DuringNextTurn { capture } => {
+            hash.tag(9);
+            hash.u32(u32::from(*capture));
+        }
         DurationKind::UntilEndOfTurn => hash.tag(1),
         DurationKind::UntilEndOfCombat => hash.tag(2),
         DurationKind::WhileSource => hash.tag(3),
@@ -144,6 +179,11 @@ pub fn hash_duration_condition(hash: &mut CanonicalHasher, value: crate::Duratio
             hash.tag(4);
             hash_duration_object(hash, object);
             hash.tag(counter.tag());
+        }
+        crate::DurationCondition::ObjectInState { object, fact } => {
+            hash.tag(5);
+            hash_duration_object(hash, object);
+            hash.tag(fact.tag());
         }
         crate::DurationCondition::CompareCharacteristics {
             left_object,
@@ -265,6 +305,9 @@ pub fn hash_decision_kind(hash: &mut CanonicalHasher, value: DecisionKind) {
         DecisionKind::CreatureType => 10,
         DecisionKind::LandType => 11,
         DecisionKind::CounterKind => 12,
+        DecisionKind::Branch => 13,
+        DecisionKind::Player => 29,
+        DecisionKind::PlayerAtRandom => 37,
     });
 }
 

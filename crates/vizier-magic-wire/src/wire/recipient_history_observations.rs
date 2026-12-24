@@ -5,9 +5,10 @@ use vizier_magic::recipient::history::{
     HistoryFlowHandle, HistoryRecord, HistoryTurnHandle, MAX_HISTORY_PLAYERS, MAX_HISTORY_RECORDS,
     StreamHistoryObservation,
 };
-use vizier_magic::state::{HistoryObservation, HistoryObservationKind};
+use vizier_magic::state::{HistoryObservation, HistoryObservationKind, PlayerTally};
 use vizier_protocol::vizier::recipient::v1 as wire;
 
+use super::super::history_move::{decode_history_move, encode_history_move};
 use super::values::{
     decode_baseline, decode_damage, decode_reference, decode_tap, encode_baseline, encode_damage,
     encode_reference, encode_tap,
@@ -40,6 +41,9 @@ pub(super) fn check_record_bounds(records: &[wire::HistoryRecord]) -> Result<()>
                     | Kind::TurnBegan(_)
                     | Kind::Departed(_)
                     | Kind::LifeGainedPlayer(_)
+                    | Kind::LifeGained(_)
+                    | Kind::Tallied(_)
+                    | Kind::Moved(_)
                     | Kind::PermanentLeftController(_)
                     | Kind::Discarded(_)
                     | Kind::NonlandPermanentLeft(_)
@@ -96,7 +100,21 @@ fn encode(value: &StreamHistoryObservation) -> wire::HistoryObservation {
                 recipient,
                 *amount,
             )),
-            HistoryObservationKind::LifeGained { player } => Kind::LifeGainedPlayer(player.0),
+            HistoryObservationKind::LifeGained { player, amount } => {
+                Kind::LifeGained(wire::HistoryLifeGain {
+                    player: player.0,
+                    amount: amount.get(),
+                })
+            }
+            HistoryObservationKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => Kind::Tallied(wire::HistoryPlayerTally {
+                player: player.0,
+                tally: u32::from(tally.tag()),
+                amount: amount.get(),
+            }),
             HistoryObservationKind::PermanentLeft { controller } => {
                 Kind::PermanentLeftController(controller.0)
             }
@@ -151,6 +169,10 @@ fn encode(value: &StreamHistoryObservation) -> wire::HistoryObservation {
                     snapshot: Some(encode_reference(*snapshot)),
                 })
             }
+            HistoryObservationKind::Moved { object, change } => Kind::Moved(wire::HistoryMoved {
+                object: object.map(encode_reference),
+                change: Some(encode_history_move(change)),
+            }),
         }),
     }
 }
@@ -177,9 +199,29 @@ fn decode(value: wire::HistoryObservation) -> Result<StreamHistoryObservation> {
                     amount: damage.amount,
                 }
             }
-            Kind::LifeGainedPlayer(player) => HistoryObservationKind::LifeGained {
-                player: PlayerId(player),
-            },
+            Kind::LifeGainedPlayer(_) => {
+                return Err(Error::InvalidField("observation.life_gained_player"));
+            }
+            Kind::LifeGained(gain) => {
+                if gain.amount <= 0 {
+                    return Err(Error::InvalidField("observation.life_gained.amount"));
+                }
+                HistoryObservationKind::LifeGained {
+                    player: PlayerId(gain.player),
+                    amount: gain.amount.into(),
+                }
+            }
+            Kind::Tallied(value) => {
+                if value.amount <= 0 {
+                    return Err(Error::InvalidField("observation.tallied.amount"));
+                }
+                HistoryObservationKind::Tallied {
+                    player: PlayerId(value.player),
+                    tally: PlayerTally::from_tag(value.tally)
+                        .ok_or(Error::InvalidField("observation.tallied.tally"))?,
+                    amount: value.amount.into(),
+                }
+            }
             Kind::PermanentLeftController(controller) => HistoryObservationKind::PermanentLeft {
                 controller: PlayerId(controller),
             },
@@ -218,6 +260,11 @@ fn decode(value: wire::HistoryObservation) -> Result<StreamHistoryObservation> {
                 let (permanent, source) = decode_tap(value)?;
                 HistoryObservationKind::AbilityCostTapped { permanent, source }
             }
+            Kind::Moved(value) => HistoryObservationKind::Moved {
+                object: value.object.map(decode_reference).transpose()?,
+                change: decode_history_move(required(value.change, "moved.change")?)
+                    .map_err(Error::InvalidField)?,
+            },
             Kind::Discarded(value) => HistoryObservationKind::CardDiscarded {
                 player: PlayerId(value.player),
                 card: decode_reference(required(value.card, "discarded.card")?)?,

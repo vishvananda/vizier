@@ -1,0 +1,33 @@
+compliance = 5;
+id = "node.players.others";
+case = "Words of Wisdom excludes its caster from the second draw instruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["draw", "multiplayer", "boundary:recipient-root-order"];
+covers = ["102.3", "121.2c", "608.2c"];
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+  zone C.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+actions {
+  A cast oracle "cff1b9bb-2a4c-4522-94a4-a674f942e376" as $spell hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

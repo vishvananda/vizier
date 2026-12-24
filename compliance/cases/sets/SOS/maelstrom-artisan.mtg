@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.maelstrom-artisan";
+case = "Maelstrom Artisan enters prepared and attacks with haste and Rocket Volley destroys a nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Maelstrom Artisan // Rocket Volley"];
+covers = ["702.10b", "722.3a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "03931270-504a-4b0b-af3f-918bf124ea07" as $card { owner = A; zone = hand; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $stomp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $stomp;
+  A attack [$card] at B;
+}

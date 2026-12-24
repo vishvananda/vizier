@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.BRC.the-archimandrite";
+case = "With six cards in hand the Archimandrite gains two life, gives its Advisors, Artificers and Monks vigilance and two power, and three of them tap to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "The Archimandrite"];
+covers = ["503.1a", "119.3", "611.2c", "702.20b", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "e5e8368d-43af-4f83-8565-25d03da64360" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adc4691-20cf-4f55-af85-3132fe1ff2a8" as $phil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd990c63-ba29-46f8-afa5-4cd5fe0b0166" as $monk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09373283-a5c1-4d8e-ad25-19cd55b1e869" as $metal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adc4691-20cf-4f55-af85-3132fe1ff2a8" as $foreign { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h1 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h2 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h3 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h4 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h5 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h6 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3 choosing { sacrifice = $card; sacrifice = $phil; sacrifice = $metal; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$monk] at B;
+}

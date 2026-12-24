@@ -5,8 +5,16 @@
   "collector_numbers": [
     "113"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.MOC.josu-vess-lich-knight",
+    "set.MOC.josu-vess-lich-knight-josu-one",
+    "set.MOC.josu-vess-lich-knight-josu-two",
+    "set.MOC.josu-vess-lich-knight-token-one",
+    "set.MOC.josu-vess-lich-knight-token-two"
+  ]
 }

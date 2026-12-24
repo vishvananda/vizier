@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSC.utter-end";
+case = "Utter End exiles a target enchantment, a nonland permanent that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Utter End"];
+covers = ["115.1", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, black: 1, colorless: 2 };
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "cba94732-1f1f-4ffd-9aba-45db990043fa" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $seal;
+}

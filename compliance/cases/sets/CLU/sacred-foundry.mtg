@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLU.sacred-foundry";
+case = "Sacred Foundry stays untapped for two life and gives either color, and enters tapped when the life is not paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Sacred Foundry"];
+covers = ["614.1c", "305.6", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45181cb8-2090-4471-ba90-e5a8f04d525f" as $first { owner = A; zone = hand; }
+  card oracle "45181cb8-2090-4471-ba90-e5a8f04d525f" as $second { owner = A; zone = hand; }
+  card oracle "45181cb8-2090-4471-ba90-e5a8f04d525f" as $third { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A choose for $first choice 0 = 2;
+  A cast $one;
+  A play $second;
+  A choose for $second choice 0 = 2;
+  A cast $two;
+  A play $third;
+  A choose for $third choice 0 = 1;
+}

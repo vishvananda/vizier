@@ -13,7 +13,7 @@ state {
   card "Sentinel" as $sentinel { owner = A; zone = battlefield; }
   card "Raging Goblin" as $attacker { owner = B; zone = battlefield; }
   card "Giant Growth" as $growth { owner = A; zone = hand; }
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -504,18 +504,32 @@ fn current_rights(
     Ok(hard)
 }
 
+/// The inspected rows of the pending choice. An ordered look also discloses
+/// each depth, so that a sampled library keeps the observed order.
 fn inspected_library_rows(
     graph: &SemanticReferenceGraph,
-) -> impl Iterator<Item = &crate::SemanticInspectedCard> {
+) -> impl Iterator<Item = crate::SemanticInspectedCard> {
     graph
         .pending_object_choice
         .iter()
-        .flat_map(|choice| &choice.inspected)
+        .flat_map(|choice| {
+            choice.inspected.iter().map(|card| {
+                let mut card = card.clone();
+                card.depth = card.depth.or_else(|| {
+                    choice
+                        .ordered_inspection
+                        .iter()
+                        .position(|handle| *handle == card.handle)
+                        .and_then(|depth| u32::try_from(depth).ok())
+                });
+                card
+            })
+        })
         .chain(
             graph
                 .pending_object_group
                 .iter()
-                .flat_map(|choice| &choice.inspected),
+                .flat_map(|choice| choice.inspected.iter().cloned()),
         )
 }
 
@@ -721,10 +735,6 @@ fn grants_fit(rights: &SemanticHiddenRights, library: &[CardDefId], hand: &[Card
             .hand_members
             .iter()
             .all(|(card, members)| held(*card) >= *members as usize)
-}
-
-fn is_token<H>(row: &SemanticObjectState<H>) -> bool {
-    row.representation.is_token()
 }
 
 /// Whether this object is a physical card, whether it began in the main deck

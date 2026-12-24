@@ -1,0 +1,10 @@
+legal;
+$ring.zone = A.graveyard;
+$anthem.zone = B.graveyard;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Bear"];
+$created_token_1.power = 2;
+$created_token_2.controller = B;
+$created_token_2.power = 2;
+battlefield.objects = [$bears, $created_token_1, $created_token_2];
+stack.objects = [];

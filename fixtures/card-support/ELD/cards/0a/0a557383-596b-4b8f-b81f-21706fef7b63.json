@@ -5,8 +5,14 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.ELD.rally-for-the-throne",
+    "set.ELD.rally-for-the-throne-two-white"
+  ]
 }

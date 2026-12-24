@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.failed-conversion";
+case = "A creature shrunk by Failed Conversion dies to three damage and the Aura controller surveils two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Failed Conversion"];
+covers = ["603.10a", "701.25a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { black: 1, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0930791-72b0-4d8b-b242-7b4094fed14e" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first; }
+}
+
+actions {
+  A cast $card targeting $big;
+  A cast $bolt targeting $big;
+  A choose for $card choice 0 = $first;
+  A choose for $card choice 0 = $second;
+}

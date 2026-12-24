@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.granted_trigger.combat_damage";
+case = "Only a granted creature that deals combat damage to a player draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "trigger", "persistence:granted-trigger-combat-damage"];
+covers = ["603.2", "510.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "1d4605c0-47c5-4561-ab53-9cff677330aa" as $lesson { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A cast $lesson choosing { target_group 1 = [$first, $second]; };
+  checkpoint;
+  A attack [$first, $second, $third] at B hold;
+  B block [$blocker -> $second];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

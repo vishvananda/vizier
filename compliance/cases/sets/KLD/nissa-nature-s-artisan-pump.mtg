@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KLD.nissa-nature-s-artisan-pump";
+case = "The third ability gives creatures of its controller five more power and toughness and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Nissa, Nature's Artisan"];
+covers = ["606.3", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "5e2aff26-c9f0-4e4b-bc5e-b2cb46e04293" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 13}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $pw ability printed 3;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $mine];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $mine = [$theirs: 2, B: 5];
+}

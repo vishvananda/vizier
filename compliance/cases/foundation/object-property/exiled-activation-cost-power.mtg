@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object_property.exiled_activation_cost_power";
+case = "Dread Defiler takes life equal to the power of the card exiled to activate it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["602.2b", "608.2h", "406.1"];
+
+state {
+  mana A = { colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ebdd0027-3340-459e-a598-dd416e76744f" as $defiler { owner = A; controller = A; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $exiled { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $defiler ability printed 2 targeting B choosing { exile = $exiled; };
+}

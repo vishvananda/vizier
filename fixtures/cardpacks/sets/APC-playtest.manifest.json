@@ -1,8 +1,14 @@
 {
-  "-4": {
+  "-5": {
     "name": "Wurm Token",
     "cost": "",
     "type": "Token Creature — Wurm",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Saproling Token",
+    "cost": "",
+    "type": "Token Creature — Saproling",
     "rules_text": ""
   },
   "-3": {
@@ -24,285 +30,579 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Strength of Night",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Kicker {B}\nCreatures you control get +1/+1 until end of turn. If this spell was kicked, Zombie creatures you control get an additional +2/+2 until end of turn."
+  },
+  "1": {
     "name": "Ebony Treefolk",
     "cost": "1BG",
     "type": "Creature — Treefolk",
     "rules_text": "{B}{G}: This creature gets +1/+1 until end of turn."
   },
-  "1": {
+  "2": {
+    "name": "Squee's Embrace",
+    "cost": "RW",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +2/+2.\nWhen enchanted creature dies, return that card to its owner's hand."
+  },
+  "3": {
     "name": "Penumbra Kavu",
     "cost": "4G",
     "type": "Creature — Kavu",
     "rules_text": "When this creature dies, create a 3/3 black Kavu creature token."
   },
-  "2": {
+  "4": {
+    "name": "Raka Sanctuary",
+    "cost": "2R",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you control a white or blue permanent, this enchantment deals 1 damage to target creature. If you control a white permanent and a blue permanent, this enchantment deals 3 damage instead."
+  },
+  "5": {
     "name": "Shivan Reef",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This land deals 1 damage to you."
   },
-  "3": {
+  "6": {
+    "name": "Whirlpool Rider",
+    "cost": "1U",
+    "type": "Creature — Merfolk",
+    "rules_text": "When this creature enters, shuffle the cards from your hand into your library, then draw that many cards."
+  },
+  "7": {
     "name": "Smash",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Destroy target artifact.\nDraw a card."
   },
-  "4": {
+  "8": {
+    "name": "Mystic Snake",
+    "cost": "1GUU",
+    "type": "Creature — Snake",
+    "rules_text": "Flash\nWhen this creature enters, counter target spell."
+  },
+  "9": {
     "name": "Foul Presence",
     "cost": "2B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -1/-1 and has \"{T}: Target creature gets -1/-1 until end of turn.\""
   },
-  "5": {
+  "10": {
     "name": "Minotaur Tactician",
     "cost": "3R",
     "type": "Creature — Minotaur",
     "rules_text": "Haste\nThis creature gets +1/+1 as long as you control a white creature.\nThis creature gets +1/+1 as long as you control a blue creature."
   },
-  "6": {
+  "11": {
+    "name": "Glade Gnarr",
+    "cost": "5G",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever a player casts a blue spell, this creature gets +2/+2 until end of turn."
+  },
+  "12": {
     "name": "Angelfire Crusader",
     "cost": "3W",
     "type": "Creature — Human Soldier Knight",
     "rules_text": "{R}: This creature gets +1/+0 until end of turn."
   },
-  "7": {
+  "13": {
+    "name": "Planar Despair",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "Domain — All creatures get -1/-1 until end of turn for each basic land type among lands you control."
+  },
+  "14": {
+    "name": "Shield of Duty and Reason",
+    "cost": "W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has protection from green and from blue."
+  },
+  "15": {
+    "name": "Standard Bearer",
+    "cost": "1W",
+    "type": "Creature — Human Flagbearer",
+    "rules_text": "While an opponent is choosing targets as part of casting a spell they control or activating an ability they control, that player must choose at least one Flagbearer on the battlefield if able."
+  },
+  "16": {
+    "name": "Temporal Spring",
+    "cost": "1GU",
+    "type": "Sorcery",
+    "rules_text": "Put target permanent on top of its owner's library."
+  },
+  "17": {
     "name": "Ceta Disciple",
     "cost": "U",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "{R}, {T}: Target creature gets +2/+0 until end of turn.\n{G}, {T}: Add one mana of any color."
   },
-  "8": {
+  "18": {
+    "name": "Necra Sanctuary",
+    "cost": "2B",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you control a green or white permanent, target player loses 1 life. If you control a green permanent and a white permanent, that player loses 3 life instead."
+  },
+  "19": {
+    "name": "Gerrard Capashen",
+    "cost": "3WW",
+    "type": "Legendary Creature — Human Soldier",
+    "rules_text": "At the beginning of your upkeep, you gain 1 life for each card in target opponent's hand.\n{3}{W}: Tap target creature. Activate only if Gerrard Capashen is attacking."
+  },
+  "20": {
+    "name": "Suffocating Blast",
+    "cost": "1UUR",
+    "type": "Instant",
+    "rules_text": "Counter target spell and Suffocating Blast deals 3 damage to target creature."
+  },
+  "21": {
     "name": "Lightning Angel",
     "cost": "1URW",
     "type": "Creature — Angel",
     "rules_text": "Flying, Vigilance, Haste"
   },
-  "9": {
+  "22": {
     "name": "Llanowar Wastes",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {G}. This land deals 1 damage to you."
   },
-  "10": {
+  "23": {
     "name": "Caves of Koilos",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {B}. This land deals 1 damage to you."
   },
-  "11": {
+  "24": {
+    "name": "Cromat",
+    "cost": "WUBRG",
+    "type": "Legendary Creature — Illusion",
+    "rules_text": "{W}{B}: Destroy target creature blocking or blocked by Cromat.\n{U}{R}: Cromat gains flying until end of turn.\n{B}{G}: Regenerate Cromat.\n{R}{W}: Cromat gets +1/+1 until end of turn.\n{G}{U}: Put Cromat on top of its owner's library."
+  },
+  "25": {
+    "name": "Spiritmonger",
+    "cost": "3BG",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever this creature deals damage to a creature, put a +1/+1 counter on this creature.\n{B}: Regenerate this creature.\n{G}: This creature becomes the color of your choice until end of turn."
+  },
+  "26": {
     "name": "Llanowar Dead",
     "cost": "BG",
     "type": "Creature — Zombie Elf",
     "rules_text": "{T}: Add {B}."
   },
-  "12": {
+  "27": {
     "name": "Living Airship",
     "cost": "3U",
     "type": "Creature — Metathran",
     "rules_text": "Flying\n{2}{G}: Regenerate this creature."
   },
-  "13": {
+  "28": {
     "name": "Yavimaya Coast",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {G} or {U}. This land deals 1 damage to you."
   },
-  "14": {
+  "29": {
     "name": "Kavu Glider",
     "cost": "2R",
     "type": "Creature — Kavu",
     "rules_text": "{W}: This creature gets +0/+1 until end of turn.\n{U}: This creature gains flying until end of turn."
   },
-  "15": {
+  "30": {
+    "name": "Dwarven Patrol",
+    "cost": "2R",
+    "type": "Creature — Dwarf",
+    "rules_text": "This creature doesn't untap during your untap step.\nWhenever you cast a nonred spell, untap this creature."
+  },
+  "31": {
+    "name": "Evasive Action",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Domain — Counter target spell unless its controller pays {1} for each basic land type among lands you control."
+  },
+  "32": {
     "name": "Razorfin Hunter",
     "cost": "UR",
     "type": "Creature — Merfolk Goblin",
     "rules_text": "{T}: This creature deals 1 damage to any target."
   },
-  "16": {
+  "33": {
     "name": "Overgrown Estate",
     "cost": "WBG",
     "type": "Enchantment",
     "rules_text": "Sacrifice a land: You gain 3 life."
   },
-  "17": {
+  "34": {
+    "name": "Ana Sanctuary",
+    "cost": "2G",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you control a blue or black permanent, target creature gets +1/+1 until end of turn. If you control a blue permanent and a black permanent, that creature gets +5/+5 until end of turn instead."
+  },
+  "35": {
+    "name": "Bog Gnarr",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever a player casts a black spell, this creature gets +2/+2 until end of turn."
+  },
+  "36": {
+    "name": "Consume Strength",
+    "cost": "1BG",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. Another target creature gets -2/-2 until end of turn."
+  },
+  "37": {
     "name": "Quagmire Druid",
     "cost": "2B",
     "type": "Creature — Zombie Druid",
     "rules_text": "{G}, {T}, Sacrifice a creature: Destroy target enchantment."
   },
-  "18": {
+  "38": {
     "name": "Goblin Legionnaire",
     "cost": "RW",
     "type": "Creature — Goblin Soldier",
     "rules_text": "{R}, Sacrifice this creature: It deals 2 damage to any target.\n{W}, Sacrifice this creature: Prevent the next 2 damage that would be dealt to any target this turn."
   },
-  "19": {
+  "39": {
+    "name": "Quicksilver Dagger",
+    "cost": "1UR",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has \"{T}: This creature deals 1 damage to target player or planeswalker. You draw a card.\""
+  },
+  "40": {
+    "name": "Index",
+    "cost": "U",
+    "type": "Sorcery",
+    "rules_text": "Look at the top five cards of your library, then put them back in any order."
+  },
+  "41": {
     "name": "Last Caress",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Target player loses 1 life and you gain 1 life.\nDraw a card."
   },
-  "20": {
+  "42": {
+    "name": "Fervent Charge",
+    "cost": "1RWB",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control attacks, it gets +2/+2 until end of turn."
+  },
+  "43": {
+    "name": "Pernicious Deed",
+    "cost": "1BG",
+    "type": "Enchantment",
+    "rules_text": "{X}, Sacrifice this enchantment: Destroy each artifact, creature, and enchantment with mana value X or less."
+  },
+  "44": {
     "name": "Vindicate",
     "cost": "1WB",
     "type": "Sorcery",
     "rules_text": "Destroy target permanent."
   },
-  "21": {
+  "45": {
+    "name": "Aether Mutation",
+    "cost": "3GU",
+    "type": "Sorcery",
+    "rules_text": "Return target creature to its owner's hand. Create X 1/1 green Saproling creature tokens, where X is that creature's mana value."
+  },
+  "46": {
+    "name": "Gerrard's Verdict",
+    "cost": "WB",
+    "type": "Sorcery",
+    "rules_text": "Target player discards two cards. You gain 3 life for each land card discarded this way."
+  },
+  "47": {
+    "name": "Manacles of Decay",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature can't attack.\n{B}: Enchanted creature gets -1/-1 until end of turn.\n{R}: Enchanted creature can't block this turn."
+  },
+  "48": {
     "name": "Battlefield Forge",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This land deals 1 damage to you."
   },
-  "22": {
+  "49": {
+    "name": "Savage Gorilla",
+    "cost": "4G",
+    "type": "Creature — Ape",
+    "rules_text": "{U}{B}, {T}, Sacrifice this creature: Target creature gets -3/-3 until end of turn. Draw a card."
+  },
+  "50": {
+    "name": "Death Mutation",
+    "cost": "6BG",
+    "type": "Sorcery",
+    "rules_text": "Destroy target nonblack creature. It can't be regenerated. Create X 1/1 green Saproling creature tokens, where X is that creature's mana value."
+  },
+  "51": {
     "name": "Kavu Mauler",
     "cost": "4GG",
     "type": "Creature — Kavu",
     "rules_text": "Trample\nWhenever this creature attacks, it gets +1/+1 until end of turn for each other attacking Kavu."
   },
-  "23": {
+  "52": {
+    "name": "Dega Sanctuary",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, if you control a black or red permanent, you gain 2 life. If you control a black permanent and a red permanent, you gain 4 life instead."
+  },
+  "53": {
+    "name": "Diversionary Tactics",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "Tap two untapped creatures you control: Tap target creature."
+  },
+  "54": {
+    "name": "Urborg Uprising",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Return up to two target creature cards from your graveyard to your hand.\nDraw a card."
+  },
+  "55": {
     "name": "Raka Disciple",
     "cost": "R",
     "type": "Creature — Minotaur Wizard",
     "rules_text": "{W}, {T}: Prevent the next 1 damage that would be dealt to any target this turn.\n{U}, {T}: Target creature gains flying until end of turn."
   },
-  "24": {
+  "56": {
     "name": "Helionaut",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Flying\n{1}, {T}: Add one mana of any color."
   },
-  "25": {
+  "57": {
+    "name": "Divine Light",
+    "cost": "W",
+    "type": "Sorcery",
+    "rules_text": "Prevent all damage that would be dealt this turn to creatures you control."
+  },
+  "58": {
+    "name": "Mask of Intolerance",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "At the beginning of each player's upkeep, if there are four or more basic land types among lands that player controls, this artifact deals 3 damage to that player."
+  },
+  "59": {
+    "name": "Fungal Shambler",
+    "cost": "4BGU",
+    "type": "Creature — Fungus Beast",
+    "rules_text": "Trample\nWhenever this creature deals damage to an opponent, you draw a card and that opponent discards a card."
+  },
+  "60": {
+    "name": "Urborg Elf",
+    "cost": "1G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "{T}: Add {B}, {G}, or {U}."
+  },
+  "61": {
     "name": "Martyrs' Tomb",
     "cost": "2WB",
     "type": "Enchantment",
     "rules_text": "Pay 2 life: Prevent the next 1 damage that would be dealt to target creature this turn."
   },
-  "26": {
+  "62": {
     "name": "Bloodfire Kavu",
     "cost": "2RR",
     "type": "Creature — Kavu",
     "rules_text": "{R}, Sacrifice this creature: It deals 2 damage to each creature."
   },
-  "27": {
+  "63": {
     "name": "Flowstone Charger",
     "cost": "2RW",
     "type": "Creature — Beast",
     "rules_text": "Whenever this creature attacks, it gets +3/-3 until end of turn."
   },
-  "28": {
+  "64": {
     "name": "Death Grasp",
     "cost": "XWB",
     "type": "Sorcery",
     "rules_text": "Death Grasp deals X damage to any target. You gain X life."
   },
-  "29": {
+  "65": {
+    "name": "Phyrexian Gargantua",
+    "cost": "4BB",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "When this creature enters, you draw two cards and you lose 2 life."
+  },
+  "66": {
+    "name": "Symbiotic Deployment",
+    "cost": "2G",
+    "type": "Enchantment",
+    "rules_text": "Skip your draw step.\n{1}, Tap two untapped creatures you control: Draw a card."
+  },
+  "67": {
     "name": "Tranquil Path",
     "cost": "4G",
     "type": "Sorcery",
     "rules_text": "Destroy all enchantments.\nDraw a card."
   },
-  "30": {
+  "68": {
     "name": "Penumbra Wurm",
     "cost": "5GG",
     "type": "Creature — Wurm",
     "rules_text": "Trample\nWhen this creature dies, create a 6/6 black Wurm creature token with trample."
   },
-  "31": {
+  "69": {
     "name": "Whirlpool Drake",
     "cost": "3U",
     "type": "Creature — Drake",
-    "rules_text": "Flying\nWhen this creature enters or dies, shuffle the cards from your hand into your library, then draw that many cards."
+    "rules_text": "Flying\nWhen this creature enters, shuffle the cards from your hand into your library, then draw that many cards.\nWhen this creature dies, shuffle the cards from your hand into your library, then draw that many cards."
   },
-  "32": {
+  "70": {
     "name": "Goblin Trenches",
     "cost": "1RW",
     "type": "Enchantment",
     "rules_text": "{2}, Sacrifice a land: Create two 1/1 red and white Goblin Soldier creature tokens."
   },
-  "33": {
+  "71": {
     "name": "Coalition Flag",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\nEnchanted creature is a Flagbearer.\nWhile an opponent is choosing targets as part of casting a spell they control or activating an ability they control, that player must choose at least one Flagbearer on the battlefield if able."
   },
-  "34": {
+  "72": {
     "name": "Spectral Lynx",
     "cost": "1W",
     "type": "Creature — Cat Spirit",
     "rules_text": "Protection from green\n{B}: Regenerate this creature."
   },
-  "35": {
+  "73": {
     "name": "Whirlpool Warrior",
     "cost": "2U",
     "type": "Creature — Merfolk Warrior",
     "rules_text": "When this creature enters, shuffle the cards from your hand into your library, then draw that many cards.\n{R}, Sacrifice this creature: Each player shuffles the cards from their hand into their library, then draws that many cards."
   },
-  "36": {
+  "74": {
     "name": "Soul Link",
     "cost": "1WB",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhenever enchanted creature deals damage, you gain that much life.\nWhenever enchanted creature is dealt damage, you gain that much life."
   },
-  "37": {
+  "75": {
+    "name": "Order",
+    "cost": "3W",
+    "type": "Instant",
+    "rules_text": "Exile target attacking creature.\n//\nCreatures can't block this turn."
+  },
+  "76": {
     "name": "Dega Disciple",
     "cost": "W",
     "type": "Creature — Human Wizard",
     "rules_text": "{B}, {T}: Target creature gets -2/-0 until end of turn.\n{R}, {T}: Target creature gets +2/+0 until end of turn."
   },
-  "38": {
+  "77": {
+    "name": "Coalition Honor Guard",
+    "cost": "3W",
+    "type": "Creature — Human Flagbearer",
+    "rules_text": "While an opponent is choosing targets as part of casting a spell they control or activating an ability they control, that player must choose at least one Flagbearer on the battlefield if able."
+  },
+  "78": {
+    "name": "Night",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -1/-1 until end of turn.\n//\nCreatures target player controls get +1/+1 until end of turn."
+  },
+  "79": {
     "name": "Bloodfire Colossus",
     "cost": "6RR",
     "type": "Creature — Giant",
     "rules_text": "{R}, Sacrifice this creature: It deals 6 damage to each creature and each player."
   },
-  "39": {
+  "80": {
     "name": "Lay of the Land",
     "cost": "G",
     "type": "Sorcery",
     "rules_text": "Search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "40": {
+  "81": {
+    "name": "Coastal Drake",
+    "cost": "2U",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\n{1}{U}, {T}: Return target Kavu to its owner's hand."
+  },
+  "82": {
+    "name": "Wild Research",
+    "cost": "2R",
+    "type": "Enchantment",
+    "rules_text": "{1}{W}: Search your library for an enchantment card and reveal that card. Put it into your hand, then discard a card at random. Then shuffle.\n{1}{U}: Search your library for an instant card and reveal that card. Put it into your hand, then discard a card at random. Then shuffle."
+  },
+  "83": {
     "name": "Bloodfire Infusion",
     "cost": "2R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\n{R}, Sacrifice enchanted creature: This Aura deals damage equal to the sacrificed creature's power to each creature."
   },
-  "41": {
+  "84": {
     "name": "Yavimaya's Embrace",
     "cost": "5GUU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nYou control enchanted creature.\nEnchanted creature gets +2/+2 and has trample."
   },
-  "42": {
+  "85": {
     "name": "Jungle Barrier",
     "cost": "2GU",
     "type": "Creature — Plant Wall",
     "rules_text": "Defender\nWhen this creature enters, draw a card."
   },
-  "43": {
+  "86": {
     "name": "Gaea's Skyfolk",
     "cost": "GU",
     "type": "Creature — Elf Merfolk",
     "rules_text": "Flying"
   },
-  "44": {
+  "87": {
+    "name": "Phyrexian Rager",
+    "cost": "2B",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "When this creature enters, you draw a card and you lose 1 life."
+  },
+  "88": {
+    "name": "Phyrexian Arena",
+    "cost": "1BB",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, you draw a card and lose 1 life."
+  },
+  "89": {
+    "name": "Minotaur Illusionist",
+    "cost": "3UR",
+    "type": "Creature — Minotaur Wizard",
+    "rules_text": "{1}{U}: This creature gains shroud until end of turn.\n{R}, Sacrifice this creature: It deals damage equal to its power to target creature."
+  },
+  "90": {
     "name": "Necra Disciple",
     "cost": "B",
     "type": "Creature — Human Wizard",
     "rules_text": "{G}, {T}: Add one mana of any color.\n{W}, {T}: Prevent the next 1 damage that would be dealt to any target this turn."
   },
-  "45": {
+  "91": {
     "name": "Penumbra Bobcat",
     "cost": "2G",
     "type": "Creature — Cat",
     "rules_text": "When this creature dies, create a 2/1 black Cat creature token."
   },
-  "46": {
+  "92": {
+    "name": "Mournful Zombie",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "{W}, {T}: Target player gains 1 life."
+  },
+  "93": {
     "name": "Ana Disciple",
     "cost": "G",
     "type": "Creature — Human Wizard",
     "rules_text": "{U}, {T}: Target creature gains flying until end of turn.\n{B}, {T}: Target creature gets -2/-0 until end of turn."
+  },
+  "94": {
+    "name": "Dragon Arch",
+    "cost": "5",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}: You may put a multicolored creature card from your hand onto the battlefield."
+  },
+  "95": {
+    "name": "Bloodfire Dwarf",
+    "cost": "R",
+    "type": "Creature — Dwarf",
+    "rules_text": "{R}, Sacrifice this creature: It deals 1 damage to each creature without flying."
   }
 }

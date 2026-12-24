@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.waylaying-pirates";
+case = "Waylaying Pirates does nothing without an artifact of its controller, and a second one taps and stuns once its controller has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Waylaying Pirates"];
+covers = ["603.4", "603.6a", "701.26a", "122.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  card oracle "5453e4fa-49ea-43fc-8de5-6873d29ef627" as $first { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "5453e4fa-49ea-43fc-8de5-6873d29ef627" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A cast $ring;
+  A cast $card;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLB.blooming-blast";
+case = "Blooming Blast deals 2 damage without the gift and also 3 to the controller with a Treasure for the opponent when promised";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Blooming Blast"];
+covers = ["702.174a", "120.3", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2e5b8973-4f6e-4abe-bbbe-81fdca784997" as $one { owner = A; zone = hand; }
+  card oracle "2e5b8973-4f6e-4abe-bbbe-81fdca784997" as $two { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $one choosing { target_group 1 = [$big]; choice 0 = false; };
+  A cast $two choosing { target_group 1 = [$crab]; choice 0 = B; };
+}

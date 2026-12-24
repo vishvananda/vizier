@@ -15,6 +15,7 @@ fn validate_decision_value(value: mtg::DecisionValue) -> Result<(u8, u32), Frame
         }
         mtg::decision_value::Kind::CreatureType(subtype) => Ok((3, subtype.value)),
         mtg::decision_value::Kind::CounterKind(counter) => Ok((6, counter.value)),
+        mtg::decision_value::Kind::Player(player) => Ok((7, player.value)),
         mtg::decision_value::Kind::LandType(land_type) => {
             if enum_value::<mtg::LandType>(*land_type, "value_choice.land_type")?
                 == mtg::LandType::Unspecified

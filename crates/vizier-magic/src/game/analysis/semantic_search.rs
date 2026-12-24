@@ -685,6 +685,16 @@ impl MagicEngine {
                         .iter()
                         .map(|object| bind(*object))
                         .collect::<Result<_, _>>()?,
+                    counters: selection
+                        .counters
+                        .iter()
+                        .map(|pick| {
+                            Ok(super::SemanticCounterOffer {
+                                object: bind(pick.object)?,
+                                kind: pick.kind,
+                            })
+                        })
+                        .collect::<Result<_, SimulationError>>()?,
                 }),
             });
         }

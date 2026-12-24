@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.ashnod-flesh-mechanist-alone";
+case = "Ashnod cannot sacrifice itself and gets no Powerstone when it is the only creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Ashnod, Flesh Mechanist"];
+covers = ["701.21a", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7dfae95e-f67e-49e3-b68a-40ea7e5099dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$wurm -> $card];
+}

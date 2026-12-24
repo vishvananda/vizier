@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ZNR.skyclave-shadowcat";
+case = "Skyclave Shadowcat sacrifices others for counters and draws only when its controller's countered creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Skyclave Shadowcat"];
+covers = ["602.2b", "701.21a", "603.6c", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 4 };
+  mana B = {};
+  card oracle "043ded41-2506-4dab-91c4-142d9287e7d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $countered { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_theirs { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_other { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $countered; };
+  A activate $card ability printed 1 choosing { sacrifice = $plain; };
+  A cast $kill_theirs targeting $theirs;
+  A cast $kill_other targeting $other;
+}

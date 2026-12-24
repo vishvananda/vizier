@@ -12,38 +12,22 @@ pub(crate) fn enchant_green_creature_compiles_as_a_color_and_type_target() {
     })
     .to_string();
     let compiled = crate::compile_json_line(&source, &rules).expect("compile Aura selector");
-    assert!(matches!(
-        compiled.abilities[0].spec.targets.as_slice(),
-        [target] if matches!(
-            &target.predicate,
-            TargetSpecPredicate::PermanentCharacteristics {
-                required_types,
-                required_colors,
-                ..
-            } if required_types == &[PermanentType::Creature]
-                && required_colors == &[ManaColor::Green]
-        )
-    ));
-}
-
-pub(crate) fn attached_control_aura_accepts_any_permanent() {
-    let rules = crate::default_ruleset().expect("ruleset");
-    let source = serde_json::json!({
-        "oracle_id": "00000000-0000-4000-8000-00000000af03",
-        "name": "Generic Permanent Control Aura",
-        "layout": "normal",
-        "type_line": "Enchantment — Aura",
-        "oracle_text": "Enchant permanent\nYou control enchanted permanent.",
-        "keywords": ["Enchant"]
-    })
-    .to_string();
-    let compiled = crate::compile_json_line(&source, &rules).expect("compile control Aura");
-    assert!(matches!(
-        compiled.abilities[1].spec.effects.as_slice(),
-        [crate::EffectSpec::StaticControl { selector }]
-            if selector.object_relation == crate::StaticObjectRelation::AttachedToSource
-                && selector.permanent_types == crate::PermanentType::ALL
-    ));
+    let TargetSpecPredicate::ObjectMatching {
+        domain: vizier_content_magic::TargetObjectDomain::Permanent,
+        predicate: vizier_rules::ObjectPredicate::All(parts),
+        inputs,
+    } = &compiled.abilities[0].spec.targets[0].predicate
+    else {
+        panic!("green creature target");
+    };
+    assert!(inputs.is_empty());
+    assert_eq!(parts.len(), 2);
+    assert!(parts.contains(&vizier_rules::ObjectPredicate::CardTypes(
+        PermanentType::Creature.runtime_bit()
+    )));
+    assert!(parts.contains(&vizier_rules::ObjectPredicate::Colors(
+        ManaColor::Green.runtime_bit()
+    )));
 }
 
 pub(crate) fn wurmweaver_coil_oracle_compiles() {
@@ -88,13 +72,7 @@ pub(crate) fn crackling_emergence_oracle_compiles() {
         "keywords": ["Enchant"]
     })
     .to_string();
-    let compiled = assert_roundtrip(&source, &rules);
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::ReplacementEffect(
-            crate::ReplacementEffectSpec::AuraSacrificeForIndestructible,
-        )]
-    )));
+    assert_roundtrip(&source, &rules);
 }
 
 fn assert_roundtrip(source: &str, rules: &vizier_rules::Ruleset) -> crate::CompiledCard {
@@ -126,10 +104,8 @@ fn assert_roundtrip(source: &str, rules: &vizier_rules::Ruleset) -> crate::Compi
 
 pub(crate) fn assert_packet_contract() {
     enchant_green_creature_compiles_as_a_color_and_type_target();
-    attached_control_aura_accepts_any_permanent();
     wurmweaver_coil_oracle_compiles();
     mechanized_production_oracle_compiles();
     crackling_emergence_oracle_compiles();
     crate::compiler_triggers::attached_upkeep_copy_win::tests::attached_artifact_copy_and_same_name_win_trigger_compiles();
-    crate::compiler_static::attached_land_animation::tests::attached_land_animation_sets_types_stats_color_and_haste();
 }

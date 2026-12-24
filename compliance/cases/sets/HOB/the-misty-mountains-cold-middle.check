@@ -1,0 +1,11 @@
+legal;
+$a.zone = battlefield;
+$a.counter["lore"] = 2;
+$card.zone = battlefield;
+$card.counter["lore"] = 3;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.controller = A;
+battlefield.objects = [$a, $card, $t0, $t1, $t2, $created_token_1, $created_token_2];
+stack.objects = [];

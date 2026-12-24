@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.wildwood-geist";
+case = "Wildwood Geist is a 5/5 on its controller's turn and deals five combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Wildwood Geist"];
+covers = ["604.2", "613.4c", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9fb4aa2d-6414-4176-9070-e5230e100c6a" as $geist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$geist] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $geist];
+}

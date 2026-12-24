@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.thanos-death-s-consort";
+case = "Thanos gets one counter for each other creature that dies, of either player, and attacks with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Thanos, Death's Consort"];
+covers = ["603.6c", "122.1a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "3c067370-1e3d-4262-b7d6-f2bb2656b1d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $z1 targeting $mine;
+  A cast $z2 targeting $theirs;
+  A attack [$card] at B;
+}

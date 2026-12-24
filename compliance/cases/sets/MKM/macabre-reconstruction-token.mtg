@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MKM.macabre-reconstruction-token";
+case = "A dying creature token is not a creature card, so Macabre Reconstruction costs full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Macabre Reconstruction"];
+covers = ["108.2b", "111.6", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "04633ecd-eac0-426a-83a5-8e88262fca30" as $card { owner = A; zone = hand; }
+  card oracle "567fa6e0-fc7b-4502-9c51-f2538c411003" as $mourn { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $w4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $mourn targeting $g2;
+  A cast $shock targeting $created_token_1;
+  A cast $card choosing { target_group 1 = [$g1]; };
+}

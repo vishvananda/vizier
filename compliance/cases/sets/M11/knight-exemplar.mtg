@@ -8,7 +8,19 @@ tags = ["set:M11", "Knight Exemplar", "knight", "other", "first-strike", "indest
 covers = ["604.1", "611.3a", "611.3b", "613.4c", "702.7", "702.12"];
 
 state {
-  mana A = { colorless: 4, black: 8, red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Knight Exemplar" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Headless Horseman" as $ally_knight { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Capital Guard" as $non_knight { owner = A; controller = A; zone = battlefield; }

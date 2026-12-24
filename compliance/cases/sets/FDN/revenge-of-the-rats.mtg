@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.revenge-of-the-rats";
+case = "Each cast makes one tapped Rat for each creature card in the own graveyard only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Revenge of the Rats"];
+covers = ["702.34a", "608.2h", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "29e3a3d9-4839-44d0-ad48-159c01645a6a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead1 { owner = A; zone = A.graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $dead2 { owner = A; zone = A.graveyard; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $flame { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = B.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+}

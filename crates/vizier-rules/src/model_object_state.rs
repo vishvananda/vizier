@@ -1,0 +1,415 @@
+//! A fact about one object that the engine keeps outside its characteristics.
+
+/// A state that an object can be in, as the shared predicate reads it. Each
+/// fact is one read of facts that the engine holds. The tables below name
+/// every fact: a new one must state each answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectStateFact {
+    /// The card is a commander, in every zone (rule 903.3).
+    Commander,
+    /// An Aura is attached to it, whoever controls the Aura (rule 303.4b).
+    Enchanted,
+    /// An Equipment is attached to it (rule 301.5).
+    Equipped,
+    /// The permanent, spell or card is face down (rule 708). The status is
+    /// public and the test reads no hidden value.
+    FaceDown,
+    /// The attacking creature became blocked in this combat (rule 509.1h).
+    Blocked,
+    /// The attacking creature became unblocked in this combat (rule 509.1h).
+    Unblocked,
+    /// A creature whose power is less than its toughness.
+    PowerBelowToughness,
+    /// A creature whose power equals its toughness.
+    PowerEqualsToughness,
+    Suspected,
+    Suspended,
+    Prepared,
+    Renowned,
+    /// The permanent became monstrous (rule 701.37b).
+    Monstrous,
+    /// The permanent entered the battlefield in this turn and stayed there.
+    EnteredThisTurn,
+    /// The permanent was declared as an attacker in this turn (rule 508.1). A
+    /// creature put onto the battlefield attacking did not attack (508.4).
+    AttackedThisTurn,
+    /// Damage was dealt to the permanent in this turn, whether or not it is
+    /// still marked.
+    WasDealtDamageThisTurn,
+    /// The permanent dealt damage in this turn.
+    DealtDamageThisTurn,
+    /// The graveyard card was put there, from any zone, in this turn.
+    PutIntoGraveyardThisTurn,
+    /// The graveyard card was put there from the battlefield in this turn.
+    PutIntoGraveyardFromBattlefieldThisTurn,
+    /// The creature is attacking and no other creature is (rule 506.5).
+    AttackingAlone,
+    /// The spell was kicked (rule 702.33d). The engine keeps this on the
+    /// spell, not on the permanent that it becomes.
+    Kicked,
+    /// The spell was kicked two or more times.
+    KickedTwice,
+    /// The card has an Adventure (rule 715.2).
+    HasAdventure,
+    /// The permanent has been under its controller's control continuously
+    /// since this turn began.
+    ControlledSinceTurnBegan,
+    /// Damage is marked on the permanent (rule 120.6).
+    Damaged,
+    /// The permanent is saddled, until end of turn (rule 702.171b).
+    Saddled,
+    /// The spell was cast with its escape cost (rule 702.138). The engine
+    /// keeps this on the spell, and a card that was not cast did not escape.
+    Escaped,
+    /// The creature is the Ring-bearer of its controller (rule 701.54e).
+    RingBearer,
+    /// The spell or ability targets one object or player, however many times
+    /// (rule 707.10d: "targets only").
+    OneTarget,
+    /// The spell was cast with its warp cost (rule 702.185). The permanent
+    /// that it becomes keeps the record.
+    Warped,
+    /// The spell was bargained (rule 702.166), and so was its permanent.
+    Bargained,
+    /// The spectacle cost was paid for the spell or the spell that became
+    /// this permanent (rule 702.137).
+    SpectaclePaid,
+    /// The teamwork cost was paid for the spell or the spell that became
+    /// this permanent.
+    TeamworkPaid,
+    /// The card in exile is foretold (rule 702.143).
+    Foretold,
+    /// The spell, or the spell that became this permanent, was kicked with
+    /// the first or only kicker that its card prints (rule 702.33f).
+    KickedWithFirst,
+    /// The same for the second kicker.
+    KickedWithSecond,
+    /// An effect or a static ability goads the creature (rule 701.15).
+    Goaded,
+    /// The surge cost was paid (rule 702.117).
+    SurgePaid,
+    /// The sneak cost was paid.
+    SneakPaid,
+    /// The spell was emerged (rule 702.119).
+    EmergePaid,
+    /// The spell was cast with its madness cost (rule 702.35).
+    MadnessPaid,
+    /// The prowl cost was paid (rule 702.76).
+    ProwlPaid,
+    /// The web-slinging cost was paid.
+    WebSlingingPaid,
+    /// The alternative cost that the card prints as "you may pay ... rather
+    /// than pay this spell's mana cost" was paid (rule 118.9).
+    AlternativeCostPaid,
+}
+
+impl ObjectStateFact {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Commander => 1,
+            Self::Enchanted => 2,
+            Self::Equipped => 3,
+            Self::FaceDown => 4,
+            Self::Blocked => 5,
+            Self::Unblocked => 6,
+            Self::PowerBelowToughness => 7,
+            Self::PowerEqualsToughness => 8,
+            Self::Suspected => 9,
+            Self::Suspended => 10,
+            Self::Prepared => 11,
+            Self::Renowned => 12,
+            Self::Monstrous => 13,
+            Self::EnteredThisTurn => 14,
+            Self::AttackedThisTurn => 15,
+            Self::WasDealtDamageThisTurn => 16,
+            Self::DealtDamageThisTurn => 17,
+            Self::PutIntoGraveyardThisTurn => 18,
+            Self::PutIntoGraveyardFromBattlefieldThisTurn => 19,
+            Self::AttackingAlone => 20,
+            Self::Kicked => 24,
+            Self::KickedTwice => 25,
+            Self::HasAdventure => 26,
+            Self::ControlledSinceTurnBegan => 28,
+            Self::Damaged => 29,
+            Self::Saddled => 30,
+            Self::Escaped => 31,
+            Self::RingBearer => 32,
+            Self::OneTarget => 33,
+            Self::Warped => 34,
+            Self::Bargained => 35,
+            Self::SpectaclePaid => 36,
+            Self::TeamworkPaid => 37,
+            Self::Foretold => 38,
+            Self::KickedWithFirst => 39,
+            Self::KickedWithSecond => 40,
+            Self::Goaded => 41,
+            Self::SurgePaid => 42,
+            Self::SneakPaid => 43,
+            Self::EmergePaid => 44,
+            Self::MadnessPaid => 45,
+            Self::ProwlPaid => 46,
+            Self::WebSlingingPaid => 47,
+            Self::AlternativeCostPaid => 50,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Commander),
+            2 => Some(Self::Enchanted),
+            3 => Some(Self::Equipped),
+            4 => Some(Self::FaceDown),
+            5 => Some(Self::Blocked),
+            6 => Some(Self::Unblocked),
+            7 => Some(Self::PowerBelowToughness),
+            8 => Some(Self::PowerEqualsToughness),
+            9 => Some(Self::Suspected),
+            10 => Some(Self::Suspended),
+            11 => Some(Self::Prepared),
+            12 => Some(Self::Renowned),
+            13 => Some(Self::Monstrous),
+            14 => Some(Self::EnteredThisTurn),
+            15 => Some(Self::AttackedThisTurn),
+            16 => Some(Self::WasDealtDamageThisTurn),
+            17 => Some(Self::DealtDamageThisTurn),
+            18 => Some(Self::PutIntoGraveyardThisTurn),
+            19 => Some(Self::PutIntoGraveyardFromBattlefieldThisTurn),
+            20 => Some(Self::AttackingAlone),
+            24 => Some(Self::Kicked),
+            25 => Some(Self::KickedTwice),
+            26 => Some(Self::HasAdventure),
+            28 => Some(Self::ControlledSinceTurnBegan),
+            29 => Some(Self::Damaged),
+            30 => Some(Self::Saddled),
+            31 => Some(Self::Escaped),
+            32 => Some(Self::RingBearer),
+            33 => Some(Self::OneTarget),
+            34 => Some(Self::Warped),
+            35 => Some(Self::Bargained),
+            36 => Some(Self::SpectaclePaid),
+            37 => Some(Self::TeamworkPaid),
+            38 => Some(Self::Foretold),
+            39 => Some(Self::KickedWithFirst),
+            40 => Some(Self::KickedWithSecond),
+            41 => Some(Self::Goaded),
+            42 => Some(Self::SurgePaid),
+            43 => Some(Self::SneakPaid),
+            44 => Some(Self::EmergePaid),
+            45 => Some(Self::MadnessPaid),
+            46 => Some(Self::ProwlPaid),
+            47 => Some(Self::WebSlingingPaid),
+            50 => Some(Self::AlternativeCostPaid),
+            _ => None,
+        }
+    }
+
+    /// Whether layers 1 to 5 settle the fact, so the guard of a static
+    /// ability can read it. Power, toughness and abilities are later.
+    #[must_use]
+    pub const fn settled(self) -> bool {
+        match self {
+            Self::Commander
+            | Self::Enchanted
+            | Self::Equipped
+            | Self::FaceDown
+            | Self::Blocked
+            | Self::Unblocked
+            | Self::Suspected
+            | Self::Prepared
+            | Self::Renowned
+            | Self::Monstrous
+            | Self::Saddled
+            | Self::RingBearer
+            | Self::EnteredThisTurn
+            | Self::AttackedThisTurn
+            | Self::WasDealtDamageThisTurn
+            | Self::DealtDamageThisTurn
+            | Self::PutIntoGraveyardThisTurn
+            | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::AttackingAlone => true,
+            Self::PowerBelowToughness
+            | Self::PowerEqualsToughness
+            | Self::Suspended
+            | Self::Kicked
+            | Self::KickedTwice
+            | Self::Escaped
+            | Self::ControlledSinceTurnBegan
+            | Self::Damaged
+            | Self::OneTarget
+            | Self::Warped
+            | Self::Bargained
+            | Self::SpectaclePaid
+            | Self::TeamworkPaid
+            | Self::SurgePaid
+            | Self::SneakPaid
+            | Self::EmergePaid
+            | Self::MadnessPaid
+            | Self::ProwlPaid
+            | Self::WebSlingingPaid
+            | Self::AlternativeCostPaid
+            | Self::KickedWithFirst
+            | Self::KickedWithSecond
+            | Self::Foretold
+            | Self::HasAdventure
+            | Self::Goaded => false,
+        }
+    }
+
+    /// Whether last known information holds the fact. A departed object keeps
+    /// no combat membership. What was attached to it is read from the relations
+    /// of its snapshot.
+    #[must_use]
+    pub const fn last_known(self) -> bool {
+        match self {
+            Self::Commander
+            | Self::FaceDown
+            | Self::PowerBelowToughness
+            | Self::PowerEqualsToughness
+            | Self::Suspected
+            | Self::Prepared
+            | Self::Renowned
+            | Self::Monstrous
+            | Self::Saddled
+            | Self::AttackedThisTurn
+            | Self::WasDealtDamageThisTurn
+            | Self::DealtDamageThisTurn
+            | Self::Kicked
+            | Self::KickedTwice
+            | Self::Escaped
+            | Self::HasAdventure
+            | Self::OneTarget
+            | Self::Warped
+            | Self::Bargained
+            | Self::SpectaclePaid
+            | Self::TeamworkPaid
+            | Self::SurgePaid
+            | Self::SneakPaid
+            | Self::EmergePaid
+            | Self::MadnessPaid
+            | Self::ProwlPaid
+            | Self::WebSlingingPaid
+            | Self::AlternativeCostPaid
+            | Self::KickedWithFirst
+            | Self::KickedWithSecond
+            | Self::Foretold
+            | Self::EnteredThisTurn
+            | Self::Enchanted
+            | Self::Equipped => true,
+            Self::Blocked
+            | Self::Unblocked
+            | Self::Suspended
+            | Self::PutIntoGraveyardThisTurn
+            | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::ControlledSinceTurnBegan
+            | Self::Damaged
+            | Self::AttackingAlone
+            // The designation ends when the creature leaves (rule 701.54a).
+            | Self::RingBearer
+            | Self::Goaded => false,
+        }
+    }
+
+    /// Whether a spell on the stack can have the fact.
+    #[must_use]
+    pub const fn on_spell(self) -> bool {
+        match self {
+            Self::Commander
+            | Self::FaceDown
+            | Self::Kicked
+            | Self::KickedTwice
+            | Self::Escaped
+            | Self::OneTarget
+            | Self::Warped
+            | Self::Bargained
+            | Self::SpectaclePaid
+            | Self::TeamworkPaid
+            | Self::SurgePaid
+            | Self::SneakPaid
+            | Self::EmergePaid
+            | Self::MadnessPaid
+            | Self::ProwlPaid
+            | Self::WebSlingingPaid
+            | Self::AlternativeCostPaid
+            | Self::KickedWithFirst
+            | Self::KickedWithSecond
+            | Self::HasAdventure => true,
+            Self::Foretold
+            | Self::Enchanted
+            | Self::Equipped
+            | Self::Blocked
+            | Self::Unblocked
+            | Self::PowerBelowToughness
+            | Self::PowerEqualsToughness
+            | Self::Suspected
+            | Self::Suspended
+            | Self::Prepared
+            | Self::Renowned
+            | Self::Monstrous
+            | Self::EnteredThisTurn
+            | Self::AttackedThisTurn
+            | Self::WasDealtDamageThisTurn
+            | Self::DealtDamageThisTurn
+            | Self::PutIntoGraveyardThisTurn
+            | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::ControlledSinceTurnBegan
+            | Self::Damaged
+            | Self::Saddled
+            | Self::AttackingAlone
+            | Self::RingBearer
+            | Self::Goaded => false,
+        }
+    }
+
+    /// Whether no move, damage, counter or draw changes the answer.
+    #[must_use]
+    pub const fn lasting(self) -> bool {
+        match self {
+            Self::Commander
+            | Self::Kicked
+            | Self::KickedTwice
+            | Self::Escaped
+            | Self::Warped
+            | Self::Bargained
+            | Self::SpectaclePaid
+            | Self::TeamworkPaid
+            | Self::SurgePaid
+            | Self::SneakPaid
+            | Self::EmergePaid
+            | Self::MadnessPaid
+            | Self::ProwlPaid
+            | Self::WebSlingingPaid
+            | Self::AlternativeCostPaid
+            | Self::KickedWithFirst
+            | Self::KickedWithSecond
+            | Self::HasAdventure => true,
+            Self::Foretold
+            | Self::Enchanted
+            | Self::Equipped
+            | Self::FaceDown
+            | Self::Blocked
+            | Self::Unblocked
+            | Self::PowerBelowToughness
+            | Self::PowerEqualsToughness
+            | Self::Suspected
+            | Self::Suspended
+            | Self::Prepared
+            | Self::Renowned
+            | Self::Monstrous
+            | Self::EnteredThisTurn
+            | Self::AttackedThisTurn
+            | Self::WasDealtDamageThisTurn
+            | Self::DealtDamageThisTurn
+            | Self::PutIntoGraveyardThisTurn
+            | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::AttackingAlone
+            | Self::ControlledSinceTurnBegan
+            | Self::Damaged
+            | Self::Saddled
+            | Self::OneTarget
+            | Self::RingBearer
+            | Self::Goaded => false,
+        }
+    }
+}

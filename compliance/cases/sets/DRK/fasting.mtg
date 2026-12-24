@@ -8,7 +8,7 @@ tags = ["set:DRK", "Fasting", "enchantment", "counter", "draw", "life-gain", "re
 covers = ["503.1", "504.1", "603.1", "603.2", "603.3", "614.1", "119.3"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }

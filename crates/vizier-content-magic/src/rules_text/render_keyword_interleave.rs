@@ -245,7 +245,9 @@ fn merge_keyword_with_ability(
                             .is_some_and(|entry| {
                                 matches!(
                                     entry.external_id.as_str(),
-                                    "keyword.prowess" | "ward.counter_unless_paid"
+                                    "keyword.prowess"
+                                        | "keyword.flanking"
+                                        | "ward.counter_unless_paid"
                                 )
                             }))
             })

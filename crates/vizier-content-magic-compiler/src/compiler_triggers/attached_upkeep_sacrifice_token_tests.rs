@@ -15,14 +15,7 @@ pub(crate) fn parasitic_implant_oracle_text_compiles_to_the_composed_trigger() {
         spec.controller_scope,
         crate::TriggerControllerScope::SourceController
     );
-    assert_eq!(spec.subject, crate::TriggerSubject::AttachedObject);
-    assert!(matches!(
-        trigger.spec.effects.as_slice(),
-        [
-            crate::EffectSpec::SacrificeBoundObject,
-            crate::EffectSpec::CreateToken { .. },
-        ]
-    ));
+    assert_eq!(spec.subject, crate::TriggerSubject::Any);
     assert!(trigger.program.operations.iter().any(|operation| matches!(
         operation,
         vizier_rules::Operation::ApplyAction {

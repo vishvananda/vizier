@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WAR.neoform";
+case = "Neoform finds a creature card with mana value three and puts it onto the battlefield with a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Neoform"];
+covers = ["601.2h", "122.6", "701.23", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "420c6dcf-966d-4a4c-a0ef-23037ab8b325" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab;
+    card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre;
+  }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bear; };
+  A choose for $card choice 0 = $ogre;
+}

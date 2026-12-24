@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.CMM.pillar-of-origins";
+case = "Five Pillars of Origins each choose a creature type and pay with one color for a creature spell of that type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Pillar of Origins"];
+covers = ["614.12", "106.6", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p1 { owner = A; zone = hand; }
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p2 { owner = A; zone = hand; }
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p3 { owner = A; zone = hand; }
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p4 { owner = A; zone = hand; }
+  card oracle "9e62f30d-3130-416e-b459-48b5f71f8be9" as $p5 { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $merfolk { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $vamp { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $p1;
+  A choose for $p1 choice 0 = Elf;
+  A cast $p2;
+  A choose for $p2 choice 0 = Merfolk;
+  A cast $p3;
+  A choose for $p3 choice 0 = Vampire;
+  A cast $p4;
+  A choose for $p4 choice 0 = Dwarf;
+  A cast $p5;
+  A choose for $p5 choice 0 = Elf;
+  A cast $hero;
+  A cast $merfolk;
+  A cast $vamp;
+  A cast $dwarf;
+  A cast $elf;
+}

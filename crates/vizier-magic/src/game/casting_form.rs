@@ -57,7 +57,8 @@ pub(super) fn available(engine: &MagicEngine, subject: InFlightSubject) -> bool 
         return false;
     };
     !super::cascade::is_free_cast(engine, object)
-        && super::delayed_free_cast::cast_context(engine, object, owner).is_none()
+        && !super::play_grant::free_subject(engine, subject)
+        && !super::delayed_free_cast::waives_mana_cost(engine, object, owner)
         && !super::plot::can_cast(engine, owner, object)
         && super::madness::cost_id(engine, object, owner).is_none()
         && super::flashback::cost_id(engine, object, owner).is_none()

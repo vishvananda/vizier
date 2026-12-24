@@ -1,0 +1,11 @@
+legal;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.card_types = ["Creature"];
+$created_token_2.power = 1;
+battlefield.objects = [$card, $m1, $p1, $f1, $f2, $m2, $spell, $created_token_1, $created_token_2];
+$sprite.zone = B.graveyard;
+A.life = 23;
+B.life = 17;

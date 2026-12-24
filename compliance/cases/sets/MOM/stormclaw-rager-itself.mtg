@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.stormclaw-rager-itself";
+case = "Stormclaw Rager cannot sacrifice itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Stormclaw Rager"];
+covers = ["602.2b", "109.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d1a77708-7ddf-4645-bf1e-1d8147a57f23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $lith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; };
+  A activate $card ability printed 1 choosing { sacrifice = $card; };
+}

@@ -8,7 +8,9 @@ tags = ["foundation:3", "pack-tactics", "trigger"];
 covers = ["207.2c", "508.1", "603.4", "608.2c"];
 
 state {
-  mana B = { colorless: 1, black: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
   card "Gnoll Hunter" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Rumbling Baloth" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Razorfield Thresher" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

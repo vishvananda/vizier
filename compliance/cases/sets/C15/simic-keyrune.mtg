@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C15.simic-keyrune";
+case = "Simic Keyrune becomes a creature with its printed size, colors and type, paid by mana of two other copies, and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Simic Keyrune"];
+covers = ["602.2b", "605.3b", "611.2a", "613.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e737a22-a352-411d-8412-96770c7f6cce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e737a22-a352-411d-8412-96770c7f6cce" as $k2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e737a22-a352-411d-8412-96770c7f6cce" as $k3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $k2 ability printed 1 producing green;
+  A activate $k3 ability printed 1 producing blue;
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

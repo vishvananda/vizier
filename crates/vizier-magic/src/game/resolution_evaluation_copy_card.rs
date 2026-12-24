@@ -58,6 +58,7 @@ impl vizier_engine::object_copy::CopyFactory for Factory<'_> {
             copiable,
             copied_from: source.clone(),
             established_at: timestamp,
+            beneath: Vec::new(),
         }));
         object.id = self.copy;
         object.role = ObjectRole::ZoneCard;
@@ -68,6 +69,105 @@ impl vizier_engine::object_copy::CopyFactory for Factory<'_> {
         object.created_at = timestamp;
         object.entered_location_at = timestamp;
         Ok(object)
+    }
+}
+
+/// The staged creation of the copies of an offer (rule 707.12): each copy is
+/// made where its card is.
+pub(super) struct Copies {
+    pub state: crate::state::MagicState,
+    pub initial: super::InitialPlan,
+    pub events: Vec<crate::state::CommittedEvent>,
+    pub objects: Vec<ObjectId>,
+}
+
+/// Make `times` copies of each card. One plan holds every creation, so the
+/// work is linear in the number of copies.
+pub(super) fn offer_copies(
+    view: &MagicEngine,
+    resolving: ObjectId,
+    cause: crate::state::CauseRef,
+    player: PlayerId,
+    cards: &[ObjectId],
+    times: u8,
+) -> Result<Copies, EngineFault> {
+    let (creations, copies) = creations(view, player, cards, times)?;
+    let mut plan = super::resolution_prefix(view, resolving);
+    plan.before.extend(creations);
+    let (state, initial, events) = stage_prepared(view, resolving, cause, plan)?;
+    Ok(Copies {
+        state,
+        initial,
+        events,
+        objects: copies,
+    })
+}
+
+/// The events that create the copies, and the objects they create.
+fn creations(
+    view: &MagicEngine,
+    player: PlayerId,
+    cards: &[ObjectId],
+    times: u8,
+) -> Result<(Vec<MagicEventKind>, Vec<ObjectId>), EngineFault> {
+    let count = cards.len().saturating_mul(usize::from(times));
+    if count > usize::from(vizier_rules::MAXIMUM_OFFERED_PLAYS) {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    let ids = view
+        .state
+        .objects()
+        .next_ids_with_limit(count, crate::game::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| EngineFault::Arena)?;
+    let sources = cards
+        .iter()
+        .flat_map(|&card| std::iter::repeat_n(card, usize::from(times)));
+    let mut creations = Vec::with_capacity(count);
+    for (source, &copy) in sources.zip(ids.iter()) {
+        let object = vizier_engine::object_copy::create(
+            &mut Factory {
+                engine: view,
+                copy,
+                controller: player,
+            },
+            &ObjectReference::Live(source),
+        )?;
+        creations.push(MagicEventKind::ObjectCreated {
+            object,
+            placement: RegionPlacement::Top,
+        });
+    }
+    Ok((creations, ids))
+}
+
+#[cfg(test)]
+#[path = "resolution_evaluation_copy_card_tests.rs"]
+mod tests;
+
+/// Whether the object is a copy of a card that exists outside the stack.
+pub(super) fn is_card_copy(engine: &MagicEngine, object: ObjectId) -> bool {
+    copied_card(engine, object).is_some()
+}
+
+/// The card that a copy of a card was made from.
+pub(super) fn copied_card(engine: &MagicEngine, object: ObjectId) -> Option<ObjectId> {
+    let card = engine
+        .state
+        .active_object(object)?
+        .representation
+        .card_like()?;
+    if !matches!(
+        card.substrate,
+        CardSubstrate::Virtual {
+            kind: VirtualObjectKind::SpellCopy,
+            ..
+        }
+    ) {
+        return None;
+    }
+    match card.copy.as_ref()?.copied_from {
+        ObjectReference::Live(source) => Some(source),
+        ObjectReference::LastKnown(_) => None,
     }
 }
 

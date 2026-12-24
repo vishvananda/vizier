@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.M11.serra-ascendant";
+case = "Serra Ascendant deals one damage at 29 life, and at 30 life is a six by six flying lifelink creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Serra Ascendant"];
+covers = ["611.3a", "613.4c", "702.15b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 29; }
+  player B { life = 20; }
+  card oracle "27ad3e00-6ffb-48f7-8469-8868d066d1e2" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "27ad3e00-6ffb-48f7-8469-8868d066d1e2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A attack [$first] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$gryff] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$second -> $gryff];
+}

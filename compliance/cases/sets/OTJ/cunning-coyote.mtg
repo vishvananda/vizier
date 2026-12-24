@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTJ.cunning-coyote";
+case = "Cunning Coyote attacks with haste and gives another creature of its controller +1/+1 and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Cunning Coyote"];
+covers = ["702.10b", "603.6a", "613.4c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a38eba6a-db90-48ac-bb49-889a7fd90ce9" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fresh { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $fresh;
+  A cast $card;
+  A choose for $card choice 0 = $fresh;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $fresh] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

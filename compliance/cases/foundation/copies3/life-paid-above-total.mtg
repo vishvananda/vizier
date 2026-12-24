@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.copies3.life_paid_above_total";
+case = "A player cannot pay more life than they have as Minion of the Wastes enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copies3", "persistence:copies3-life-paid-above-total"];
+covers = ["119.4", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 3; }
+  card oracle "2593944c-1bde-4307-b3ca-f7ecbeb027c1" as $minion { owner = A; zone = hand; }
+  mana A = { black: 3, colorless: 3 };
+}
+
+actions {
+  A cast $minion hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A variables x = 4;
+}

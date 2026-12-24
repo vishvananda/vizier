@@ -5,8 +5,16 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.BNG.ornitharch",
+    "set.BNG.ornitharch-bird-block",
+    "set.BNG.ornitharch-bird-open",
+    "set.BNG.ornitharch-paid"
+  ]
 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.reaper-of-sheoldred";
+case = "Damage to Reaper gives its source's controller one poison counter, and its infect damage gives -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Reaper of Sheoldred"];
+covers = ["702.90c", "603.2", "122.1", "120.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "251cee41-30f5-4bba-93cd-31493a5ea051" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84122d1e-7657-42fa-8724-c4a3a19729a6" as $carp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$carp -> $card];
+  A pass priority;
+  B pass priority;
+  A cast $s targeting $card;
+}

@@ -10,7 +10,9 @@ covers = ["121.1", "120.4", "506.4", "603.7", "608.2c", "615.1a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { colorless: 2, green: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn; tapped = false;

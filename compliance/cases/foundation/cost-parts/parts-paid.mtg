@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.cost_parts.parts_paid";
+case = "Every part of a three part cost is paid and the creature stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "cost-parts", "persistence:cost-parts-parts-paid"];
+covers = ["118.3", "118.12a", "601.2h"];
+
+state {
+  mana A = { blue: 1, black: 1, red: 1, colorless: 2 };
+  card oracle "11cc638c-b1c5-4b73-8eac-00cac6ae32b6" as $lord { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw3 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $lord hold;
+  A pass priority;
+  B pass priority;
+  A choose for $lord choice 0 = B;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $lord choice 0 = true;
+  checkpoint;
+  A choose for $lord choice 0 = [$first, $second, $third];
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.delayed_created.returned_creature_is_another_object";
+case = "A Good Day to Die draws nothing after its creature returns to hand, is cast again and dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:delayed-created-returned-creature-is-another-object"];
+covers = ["400.7", "603.7c"];
+
+state {
+  mana A = { black: 4, blue: 2, red: 2, colorless: 4 };
+  card oracle "4c4559a5-a7a4-4a40-8a8f-e7375c741748" as $day { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = library; }
+}
+
+actions {
+  A cast $day targeting $memnite hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $unsummon targeting $memnite hold;
+  A pass priority; B pass priority;
+  A cast $memnite hold;
+  A pass priority; B pass priority;
+  A cast $shock targeting $memnite hold;
+  A pass priority; B pass priority;
+}

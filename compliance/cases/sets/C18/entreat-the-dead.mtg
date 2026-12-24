@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.C18.entreat-the-dead";
+case = "Entreat the Dead returns X creature cards from its controller's graveyard, cast once for its miracle cost and once for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Entreat the Dead"];
+covers = ["702.94a", "601.2b", "107.3a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 5, colorless: 4 };
+  mana B = {};
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "2de6c3d9-1759-40a2-99c6-8cbe17b4bcdd" as $normal { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $g4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $rest; card oracle "2de6c3d9-1759-40a2-99c6-8cbe17b4bcdd" as $card; }
+}
+
+actions {
+  A cast $opt hold;
+  A pass priority;
+  B pass priority;
+  A choose for $opt choice 0 = [];
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$g1, $g2];
+  A pass priority;
+  B pass priority;
+  A cast $normal choosing { variable x = 1; target_group 1 = [$g3]; };
+}

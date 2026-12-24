@@ -5,8 +5,16 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.PLC.cradle-to-grave",
+    "set.PLC.cradle-to-grave-black",
+    "set.PLC.cradle-to-grave-earlier",
+    "set.PLC.cradle-to-grave-later",
+    "set.PLC.cradle-to-grave-nonblack"
+  ]
 }

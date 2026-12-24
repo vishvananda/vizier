@@ -12,7 +12,8 @@ state {
   card "Battershield Warrior" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Alaborn Trooper" as $ally { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $enemy { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 1, colorless: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

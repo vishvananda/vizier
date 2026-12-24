@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.the-seriema";
+case = "The Seriema enters and finds a legendary creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "The Seriema"];
+covers = ["603.6a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a6bcec1f-f515-4e63-9e84-8eb04cc582ff" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dog;
+}

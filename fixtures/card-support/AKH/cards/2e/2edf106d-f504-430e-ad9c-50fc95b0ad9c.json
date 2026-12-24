@@ -5,8 +5,15 @@
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry-target-characteristics.other-creature-gains-deathtouch",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.AKH.bone-picker",
+    "set.AKH.bone-picker-after-death",
+    "set.AKH.bone-picker-no-death"
+  ]
 }

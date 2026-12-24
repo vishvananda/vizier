@@ -100,6 +100,8 @@ pub(super) fn choice(
         .iter()
         .copied()
         .filter(|card| {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            crate::state::profile::record_target_predicate_visit();
             has_types
                 && crate::game::query::predicate_matches(
                     engine.rules_query(),
@@ -259,25 +261,27 @@ pub(super) fn apply_answer(
             evaluation.requests.pop_front();
             return Ok(BoundaryPlan::default());
         };
-        let hosts = crate::game::aura_entry::hosts(engine, &movement)?;
-        return match hosts.as_slice() {
-            [] => {
-                evaluation.requests.pop_front();
-                Ok(BoundaryPlan::default())
-            }
-            [host] => {
-                evaluation.requests.pop_front();
-                Ok(attached_movement(movement, *host))
-            }
-            _ => {
-                evaluation.requests[0] =
-                    EvaluationRequest::RegionCardMove(RegionCardMoveInstruction {
-                        entering_aura: Some(*aura),
-                        ..request
-                    });
-                Ok(BoundaryPlan::default())
-            }
-        };
+        // An object with no host to take moves as any other card does.
+        if let Some(hosts) = crate::game::aura_entry::hosts(engine, &movement)? {
+            return match hosts.as_slice() {
+                [] => {
+                    evaluation.requests.pop_front();
+                    Ok(BoundaryPlan::default())
+                }
+                [host] => {
+                    evaluation.requests.pop_front();
+                    Ok(attached_movement(movement, *host))
+                }
+                _ => {
+                    evaluation.requests[0] =
+                        EvaluationRequest::RegionCardMove(RegionCardMoveInstruction {
+                            entering_aura: Some(*aura),
+                            ..request
+                        });
+                    Ok(BoundaryPlan::default())
+                }
+            };
+        }
     }
     let requests = selected
         .iter()
@@ -350,7 +354,7 @@ fn attachment_group(
         return Err(EngineFault::InvalidInFlightChoices);
     }
     let movement = movement(engine, request, aura)?.ok_or(EngineFault::ZoneChange)?;
-    let legal_targets = crate::game::aura_entry::hosts(engine, &movement)?;
+    let legal_targets = crate::game::aura_entry::hosts(engine, &movement)?.unwrap_or_default();
     if legal_targets.len() < 2 || legal_targets.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -362,6 +366,7 @@ fn attachment_group(
         allow_repeated: false,
         legal_targets,
         candidate_partitions: Vec::new(),
+        relations: Vec::new(),
     })
 }
 
@@ -407,4 +412,52 @@ pub(in crate::game) fn resume_attachment(
             movement, *host,
         ))),
     )
+}
+
+#[test]
+fn hand_selection_visits_only_the_controllers_hand_once() {
+    use crate::game::test_support::supported_playtest_pack;
+    use crate::state::profile;
+    use vizier_content_magic::PermanentType;
+    use vizier_core::{MatchId, PlayerId};
+
+    let player = PlayerId(1);
+    let pack = supported_playtest_pack();
+    let land = pack.id_for_name("Forest").unwrap();
+    let creature = pack.id_for_name("Grizzly Bears").unwrap();
+    for count in [50, 200, 800] {
+        let mixed = [land, creature].repeat(count / 2);
+        let engine = MagicEngine::new_with_opening_hands(
+            MatchId([13; 16]),
+            [13; 32],
+            pack.clone(),
+            [(player, mixed), (PlayerId(2), vec![land; count])],
+            count,
+        )
+        .unwrap();
+        let source = engine.location(ZoneKind::Hand, Some(player));
+        let hand = engine.objects_in(source);
+        let mut expected = hand
+            .iter()
+            .copied()
+            .filter(|card| engine.card_definition(*card) == Some(land))
+            .collect::<Vec<_>>();
+        expected.sort_unstable();
+        assert_eq!(expected.len(), count / 2);
+        let request = RegionCardMoveInstruction {
+            player,
+            source,
+            destination: engine.location(ZoneKind::Battlefield, None),
+            card_types: PermanentType::Land.runtime_bit(),
+            revealed_top: None,
+            entering_aura: None,
+        };
+        profile::begin_transition_counts();
+        let offer = choice(&engine, hand[0], request).unwrap();
+        let counts = profile::finish_transition_counts();
+        assert_eq!(offer.candidates, expected);
+        assert_eq!((offer.minimum, offer.maximum), (0, 1));
+        assert_eq!(counts.target_predicate_visits, count);
+        assert_eq!(counts.proposal_queries, 0);
+    }
 }

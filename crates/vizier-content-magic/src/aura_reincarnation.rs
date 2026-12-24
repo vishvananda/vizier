@@ -169,3 +169,86 @@ pub fn valid_capture(
                 .is_some_and(|program| decode(program).is_some())
     })
 }
+
+/// The relocation procedure removes exactly one enchant-creature ability and
+/// grants the referenced upkeep trigger. Both definitions must exist on the
+/// same owner before an executable program can enter a catalog.
+pub(crate) fn valid_operands(
+    ability: &crate::AbilityDefinition,
+    catalog: &crate::DefinitionCatalog,
+) -> bool {
+    let Some(ordinal) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+        .and_then(decode)
+    else {
+        return false;
+    };
+    let Some(creature) = catalog.registries.card_types.id_for("Creature") else {
+        return false;
+    };
+    let mut auras = catalog.abilities.iter().filter(|row| {
+        row.owner == ability.owner && row.traits.contains(&crate::AbilityTrait::AuraSpell)
+    });
+    let Some(aura) = auras.next() else {
+        return false;
+    };
+    if auras.next().is_some()
+        || !matches!(aura.targets.as_slice(), [target]
+        if target.minimum == 1 && target.maximum == 1
+        && target.predicate == crate::TargetPredicate::PermanentTypes(vec![creature]))
+    {
+        return false;
+    }
+    let Some(granted) = catalog
+        .ability_on_owner(ability.owner, ordinal)
+        .and_then(|id| catalog.ability(id))
+    else {
+        return false;
+    };
+    let Some(trigger) = granted.trigger.as_ref() else {
+        return false;
+    };
+    if trigger.event != crate::TriggerEventKind::StepOrPhase
+        || trigger.step != Some(crate::TriggerStep::Upkeep)
+        || trigger.subject != crate::TriggerSubject::Any
+        || trigger.controller_scope != crate::TriggerControllerScope::ChosenPlayer
+        || !trigger.captures.is_empty()
+        || !trigger.additional_events.is_empty()
+        || trigger.intervening_condition.is_some()
+        || trigger.condition_program.is_some()
+        || trigger.from_zone.is_some()
+        || trigger.to_zone.is_some()
+        || trigger.exclude_source
+        || !granted.targets.is_empty()
+    {
+        return false;
+    }
+    let Some(program) = granted
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
+        return false;
+    };
+    let [player] = program.parameters.as_slice() else {
+        return false;
+    };
+    let [
+        Operation::ConstInt { out, value },
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return false;
+    };
+    program.kind == ProgramKind::TriggerResolution
+        && program.captures.is_empty()
+        && player.value_type == ValueType::Player
+        && *value > 0
+        && inputs.as_slice() == [*player, *out]
+}

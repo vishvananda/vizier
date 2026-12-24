@@ -24,7 +24,7 @@ fn config<'a>(pack: &'a CardPack, decks: &'a BTreeMap<PlayerId, Vec<CardDefId>>)
 
 #[test]
 fn opening_scenario_adds_distinct_copies_without_consuming_registered_decks() {
-    let pack = CardPack::from_artifact(crate::PACK).expect("pinned pack");
+    let pack = crate::pinned_pack();
     let decks = BTreeMap::from([
         (
             PlayerId(1),

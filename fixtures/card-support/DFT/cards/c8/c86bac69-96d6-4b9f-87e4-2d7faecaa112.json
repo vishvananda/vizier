@@ -5,8 +5,17 @@
   "collector_numbers": [
     "9"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.pilot.crew_four"
+  ],
+  "set_cases": [
+    "set.DFT.cloudspire-captain",
+    "set.DFT.cloudspire-captain-crew",
+    "set.DFT.cloudspire-captain-crew-weak",
+    "set.DFT.cloudspire-captain-crew-zero",
+    "set.DFT.cloudspire-captain-saddle"
+  ]
 }

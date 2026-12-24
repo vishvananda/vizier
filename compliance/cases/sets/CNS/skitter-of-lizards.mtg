@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CNS.skitter-of-lizards";
+case = "A twice kicked Skitter of Lizards enters with two counters and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Skitter of Lizards"];
+covers = ["702.33c", "702.10b", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "14646c85-12ad-4b99-a2af-e4a790e034ef" as $kicked { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kicked choosing { choice 0 = 2; };
+  A attack [$kicked] at B;
+}

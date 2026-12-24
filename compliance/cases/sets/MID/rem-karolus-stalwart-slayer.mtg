@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MID.rem-karolus-stalwart-slayer";
+case = "Rem Karolus attacks the turn it enters, prevents spell damage to its controller and another permanent, and adds one to spell damage against the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Rem Karolus, Stalwart Slayer"];
+covers = ["702.9b", "702.10b", "615.1a", "614.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 1, colorless: 1 };
+  mana B = { red: 2 };
+  card oracle "21971c8b-ff9b-40f8-8c9a-93d26c2615b7" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $my_pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $their_pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $face { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $crabbolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $atme { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $atmine { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $atrem { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $face targeting B;
+  A cast $crabbolt targeting $theirs;
+  A activate $my_pinger ability printed 1 targeting B;
+  A pass priority;
+  B cast $atme targeting A;
+  A pass priority;
+  B cast $atmine targeting $mine;
+  A pass priority;
+  B activate $their_pinger ability printed 1 targeting A;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+  A pass priority;
+  B cast $atrem targeting $card;
+}

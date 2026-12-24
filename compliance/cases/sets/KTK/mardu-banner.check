@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$first.tapped = true;
+$second.tapped = true;
+$third.tapped = true;
+$first.zone = battlefield;
+$top.zone = A.hand;
+$below.zone = A.library;
+A.cards_drawn = 1;
+stack.objects = [];

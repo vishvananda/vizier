@@ -5,8 +5,15 @@
   "collector_numbers": [
     "87"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.entry-target-characteristics.other-creature-gains-deathtouch"
+  ],
+  "set_cases": [
+    "set.FIN.ahriman",
+    "set.FIN.ahriman-self",
+    "set.FIN.ahriman-self-partner"
+  ]
 }

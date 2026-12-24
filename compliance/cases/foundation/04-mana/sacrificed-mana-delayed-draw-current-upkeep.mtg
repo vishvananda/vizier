@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana.sacrificed_mana_delayed_draw_current_upkeep";
+case = "A sacrificed mana source does not draw during the upkeep in which it was activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "sacrifice", "delayed-trigger", "upkeep", "negative-boundary"];
+covers = ["503.1", "602.2b", "603.7", "605.1a", "605.3a"];
+
+state {
+  mana A = { colorless: 1 };
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "97ba11a1-16cd-47ee-a187-1e919c468e4e" as $source { owner = B; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1 producing blue;
+}

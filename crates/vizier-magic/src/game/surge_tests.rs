@@ -9,7 +9,7 @@ use vizier_core::{Hash256, MatchId, PlayerId};
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 const SUBJECT: &str = "00000000-0000-4000-8000-000000007117";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007117","name":"Generic Surge Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature","oracle_text":"Surge {0}","power":"2","toughness":"2","keywords":["Surge"]}"#;
+pub(crate) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007117","name":"Generic Surge Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature","oracle_text":"Surge {0}","power":"2","toughness":"2","keywords":["Surge"]}"#;
 
 fn game() -> (MagicEngine, ObjectId) {
     let (mut engine, _, _, objects, _) = test_support::setup_battlefield(

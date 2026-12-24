@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.sterling-grove-shroud";
+case = "Another enchantment of the controller of Sterling Grove cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sterling Grove"];
+covers = ["702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "2c275a85-5a15-46cd-a6e7-add63f9b853d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demystify { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $demystify targeting $seal;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SPM.spider-man-india";
+case = "Web-slinging casts Spider-Man India by returning a tapped creature, and a later creature spell gives one counter and flying to a creature you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Man India"];
+covers = ["702.188a", "118.9", "603.2", "122.1", "702.9b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 4, colorless: 3 };
+  mana B = {};
+  card oracle "8933297c-62f1-4df9-91b8-2d3481db77e5" as $india { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "67419470-3418-466f-b3c1-4ded1d0ee34b" as $wall { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $india choosing { mode_group 1 = [mode 7021882]; sacrifice = $bear; };
+  A cast $bear;
+  A choose for $india choice 0 = $giant;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $lure targeting $giant;
+  A attack [$giant] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

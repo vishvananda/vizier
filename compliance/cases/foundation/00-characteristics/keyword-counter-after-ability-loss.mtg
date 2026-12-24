@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.characteristics.keyword_counter_after_ability_loss";
+case = "A keyword counter put on after a loss of all abilities still grants its keyword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "keyword-counter", "timestamp"];
+covers = ["613.7c", "122.1b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  card oracle "48a773d0-c433-4463-b50f-b6d4604a042c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+  A attack [$bear] at B;
+}

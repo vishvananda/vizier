@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZEN.seismic-shudder";
+case = "Seismic Shudder deals one damage to each creature without flying and none to a flying creature or a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Seismic Shudder"];
+covers = ["120.1", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "10c0f705-4c23-4761-afa9-4a29cf90e8ae" as $spell { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $big_a { owner = A; controller = A; zone = battlefield;  counters = {"+1/+1": 5}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $big_b { owner = B; controller = B; zone = battlefield;  counters = {"+1/+1": 5}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $small { owner = B; controller = B; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $walker { owner = B; controller = B; zone = battlefield; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $reach { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

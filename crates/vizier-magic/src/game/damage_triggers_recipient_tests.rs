@@ -42,6 +42,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -56,6 +57,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -68,6 +70,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -83,6 +86,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -98,6 +102,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -106,4 +111,69 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
         observed.is_empty(),
         "another recipient does not trigger the subject"
     );
+}
+
+#[test]
+fn received_damage_captures_one_positive_total_for_the_source_only() {
+    const SUBJECT: &str = "00000000-0000-4000-8000-000000004413";
+    const PROP: &str = "00000000-0000-4000-8000-000000004412";
+    let cards = format!(
+        "{CARDS}\n{}\n{}",
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000004413","name":"Generic Damage Reader","layout":"normal","type_line":"Creature","oracle_text":"Whenever this creature is dealt damage, draw that many cards.","power":"3","toughness":"8"}"#,
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000004412","name":"Generic Damage Source","layout":"normal","type_line":"Creature","oracle_text":"","power":"1","toughness":"5"}"#,
+    );
+    let (engine, _, _, subjects, props) = setup_battlefield(
+        MatchId(*b"enrage-events-02"),
+        &cards,
+        &[SUBJECT],
+        &[PROP, PROP],
+    );
+    let recipient = |object, amount| DamageRecipient::Object {
+        object,
+        amount: GameInt::new(amount),
+    };
+    let assignment = |source, recipients| DamageSourceAssignment {
+        source: ObjectReference::Live(source),
+        combat: true,
+        deathtouch: false,
+        infect: None,
+        recipients,
+    };
+    let damage = DamageEvent {
+        results: Vec::new(),
+        assignments: vec![
+            assignment(
+                props[0],
+                vec![recipient(subjects[0], 2), recipient(props[1], 4)],
+            ),
+            assignment(props[1], vec![recipient(subjects[0], 3)]),
+        ],
+        prevention: Vec::new(),
+    };
+    let mut observed = Vec::new();
+    collect(
+        engine.rules_query(),
+        &damage,
+        &std::collections::BTreeMap::default(),
+        engine.state.next_event,
+        &mut observed,
+    )
+    .unwrap();
+    let [trigger] = observed.as_slice() else {
+        panic!("one trigger for both sources")
+    };
+    let integer = |amount| TypedValue::Integer(GameInt::new(amount));
+    assert_eq!(trigger.captured, [integer(5)]);
+    let valid = |values: &[TypedValue]| {
+        crate::game::trigger_capture_schema::valid(
+            &trigger.ability,
+            engine.rules_query().pack.catalog(),
+            values,
+        )
+    };
+    assert!(valid(&trigger.captured));
+    assert!(!valid(&[]));
+    assert!(!valid(&[integer(0)]));
+    assert!(!valid(&[integer(-1)]));
+    assert!(!valid(&[integer(2), integer(3)]));
 }

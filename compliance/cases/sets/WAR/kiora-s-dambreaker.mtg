@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.kiora-s-dambreaker";
+case = "The entering Leviathan proliferates a chosen creature and a chosen player, and leaves a creature that was not chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Kiora's Dambreaker"];
+covers = ["701.34a", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  player B { counters = {"poison": 2}; }
+  card oracle "795b903b-5260-4c06-b26f-a89cecdfa1f8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $count { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$count, B];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.network-terminal-mana";
+case = "Two Network Terminals make red and white mana for two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Network Terminal"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a0eb1d5b-2c54-44fa-b7ad-bdd4b1147929" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a0eb1d5b-2c54-44fa-b7ad-bdd4b1147929" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A cast $dog;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.feral-lightning";
+case = "The three hasty tokens attack at once and are exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Feral Lightning"];
+covers = ["111.1", "702.10b", "603.7a", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "acd17fbf-645b-4c4d-b2c6-44127e3b743d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1, $created_token_2, $created_token_3] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

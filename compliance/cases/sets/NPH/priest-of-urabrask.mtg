@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NPH.priest-of-urabrask";
+case = "Priest of Urabrask enters and its controller spends the three red mana on three Lightning Bolts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Priest of Urabrask"];
+covers = ["603.6a", "106.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e4bd8910-770b-4220-8a26-2673491f4a3e" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $x3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $x1 targeting B;
+  A cast $x2 targeting B;
+  A cast $x3 targeting B;
+}

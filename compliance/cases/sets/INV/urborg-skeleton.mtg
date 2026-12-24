@@ -12,7 +12,15 @@ state {
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Urborg Skeleton" as $skeleton { owner = A; controller = A; zone = hand; }
-  mana A = { colorless: 4, black: 5 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_9 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

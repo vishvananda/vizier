@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.KHM.giant-s-grasp";
+case = "Each Aura takes control of a nonland permanent and only the permanent of the destroyed Aura returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Giant's Grasp"];
+covers = ["603.6a", "611.2b", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 4 };
+  mana B = { white: 1 };
+  card oracle "bca3f496-ce2a-4715-ae47-5641c33d629e" as $card { owner = A; zone = hand; }
+  card oracle "bca3f496-ce2a-4715-ae47-5641c33d629e" as $card2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dem { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A cast $card2 targeting $giant;
+  A choose for $card2 choice 0 = $crypt;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $dem targeting $card2;
+}

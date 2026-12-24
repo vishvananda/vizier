@@ -5,8 +5,15 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.GRN.pelt-collector",
+    "set.GRN.pelt-collector-not-greater",
+    "set.GRN.pelt-collector-theirs"
+  ]
 }

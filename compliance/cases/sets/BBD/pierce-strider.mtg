@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BBD.pierce-strider";
+case = "The targeted opponent loses three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Pierce Strider"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "e2bbf963-794d-4600-bb92-cb9d1d00205a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

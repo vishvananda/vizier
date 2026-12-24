@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.NEO.iron-apprentice-size";
+case = "Iron Apprentice is on the battlefield with exactly one +1/+1 counter after it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Iron Apprentice"];
+covers = ["614.1c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "cd0c8db0-67ee-483b-8298-455cce35fef7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

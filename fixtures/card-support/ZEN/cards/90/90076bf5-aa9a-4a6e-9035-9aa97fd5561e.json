@@ -5,8 +5,18 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ZEN.luminarch-ascension",
+    "set.ZEN.luminarch-ascension-flying",
+    "set.ZEN.luminarch-ascension-four",
+    "set.ZEN.luminarch-ascension-lost-life",
+    "set.ZEN.luminarch-ascension-three",
+    "set.ZEN.luminarch-ascension-unblocked"
+  ]
 }

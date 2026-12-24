@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EMN.make-mischief-death";
+case = "The Devil token of Make Mischief deals one damage to a chosen player when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Make Mischief"];
+covers = ["603.6c", "111.4", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5de50aa5-3b30-4d7d-9203-bc8fc0f8fb34" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $shock targeting $created_token_1;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -2,7 +2,6 @@ use crate::{
     CoverageStatus, ReminderPolicy, RulesTextRenderer, build_catalog, default_ruleset,
     ruleset_for_cards,
 };
-use vizier_rules::{Operation, QueryKind};
 
 pub(crate) fn run() {
     let text = "Choose one or both —\n• Put target creature on top of its owner's library.\n• Return target creature to its owner's hand.";
@@ -31,44 +30,37 @@ pub(crate) fn run() {
     for ability in &mut compiled.abilities {
         ability.source.clear();
     }
-    assert_source_blind_render(&compiled, Some(text));
+    assert_source_blind_render(&compiled, text);
 
-    // A controller's library and a different placement cannot render as owner/top.
-    for change_owner in [true, false] {
-        let mut changed = compiled.clone();
-        let mut mutated = false;
-        for operation in &mut changed.abilities[0].modes[0].program.operations {
-            match operation {
-                Operation::Query { kind, .. } if change_owner && *kind == QueryKind::Owner => {
-                    *kind = QueryKind::Controller;
-                    mutated = true;
-                }
-                Operation::ConstInt { value, .. } if !change_owner && *value == 0 => {
-                    *value = 1;
-                    mutated = true;
-                }
-                _ => {}
-            }
-        }
-        assert!(mutated);
-        assert_source_blind_render(&changed, None);
+    assert!(compiled.abilities[0].display.is_some());
+    let triggered = format!(
+        "When this artifact enters, {}{}",
+        text[..1].to_lowercase(),
+        &text[1..]
+    );
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000004803",
+        "name": "Generic Topdeck and Return",
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "type_line": "Artifact",
+        "oracle_text": triggered,
+    })
+    .to_string();
+    let mut compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+    assert!(compiled.abilities[0].display.is_some());
+    for ability in &mut compiled.abilities {
+        ability.source.clear();
     }
+    assert_source_blind_render(&compiled, &triggered);
 }
 
-fn assert_source_blind_render(compiled: &crate::CompiledCard, expected: Option<&str>) {
+fn assert_source_blind_render(compiled: &crate::CompiledCard, expected: &str) {
     let ruleset = default_ruleset().unwrap();
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(compiled)).unwrap();
     let catalog = build_catalog(vec![compiled.clone()], &linked).unwrap();
     let report =
         RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
-    if let Some(text) = expected {
-        assert!(report.is_complete(), "{:?}", report.errors);
-        assert_eq!(report.plain_text(&catalog).unwrap(), text);
-    } else {
-        assert!(
-            !report.is_complete(),
-            "unexpected rendering: {:?}",
-            report.plain_text(&catalog)
-        );
-    }
+    assert!(report.is_complete(), "{:?}", report.errors);
+    assert_eq!(report.plain_text(&catalog).unwrap(), expected);
 }

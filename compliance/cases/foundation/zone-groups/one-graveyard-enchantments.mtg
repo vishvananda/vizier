@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.zone_groups.one_graveyard_enchantments";
+case = "Crystal Chimes returns every enchantment card of its controller's graveyard and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-groups", "persistence:zone-groups-one-graveyard-enchantments"];
+covers = ["400.3", "404.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "fbff7452-1da4-4cd0-8247-a625e4b4da2b" as $chimes { owner = A; controller = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $chimes ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,13 @@
   "collector_numbers": [
     "1235"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.equipped_creature_type",
+    "foundation.trigger_rule.entering_rule_source"
+  ],
+  "set_cases": [
+    "set.CMM.teysa-karlov"
+  ]
 }

@@ -143,6 +143,7 @@ pub(super) fn append_draw_prefix(
         output.text(match comparison.value {
             TargetNumericValue::ManaValue => " with mana value ",
             TargetNumericValue::Power => " with power ",
+            TargetNumericValue::Toughness => " with toughness ",
             TargetNumericValue::Counter(_) => return Err(invalid()),
         });
         if comparison.comparison == TargetComparison::LessThan {

@@ -98,7 +98,6 @@ fn ten_thousand_definition_cardpack_stays_within_budget() {
 
     let ((), validation) = measured(|| validate_cardpack(&pack).expect("capacity validation"));
     let (artifact, encode) = measured(|| encode_cardpack(&pack).expect("capacity encoding"));
-    assert!(artifact.len() <= policy.artifact_bytes);
     let (decoded, decode) = measured(|| load_cardpack(&artifact).expect("capacity decoding"));
     let ((), decoded_validation) =
         measured(|| validate_cardpack(&decoded).expect("decoded capacity validation"));
@@ -124,22 +123,6 @@ fn ten_thousand_definition_cardpack_stays_within_budget() {
             std::hint::black_box(card);
         }
     });
-
-    check_stage(&policy, "compile", compile);
-    check_stage(&policy, "evidence", evidence_time);
-    check_stage(&policy, "link", link);
-    check_stage(&policy, "encode", encode);
-    check_stage(&policy, "decode", decode);
-    check_stage(&policy, "validation", validation.max(decoded_validation));
-    check_stage(&policy, "lookup", lookup);
-    if let Some(rss_kib) = resident_kib() {
-        assert!(
-            rss_kib <= policy.rss_kib,
-            "capacity RSS {rss_kib} KiB exceeded {} KiB (start was {:?})",
-            policy.rss_kib,
-            rss_start
-        );
-    }
 
     println!(
         "CARDPACK_CAPACITY_REPORT {}",
@@ -168,6 +151,24 @@ fn ten_thousand_definition_cardpack_stays_within_budget() {
             "artifact_hash": hash_hex(artifact_hash(&artifact)),
         })
     );
+
+    // Report all measured stages even when the first budget fails.
+    assert!(artifact.len() <= policy.artifact_bytes);
+    check_stage(&policy, "compile", compile);
+    check_stage(&policy, "evidence", evidence_time);
+    check_stage(&policy, "link", link);
+    check_stage(&policy, "encode", encode);
+    check_stage(&policy, "decode", decode);
+    check_stage(&policy, "validation", validation.max(decoded_validation));
+    check_stage(&policy, "lookup", lookup);
+    if let Some(rss_kib) = resident_kib() {
+        assert!(
+            rss_kib <= policy.rss_kib,
+            "capacity RSS {rss_kib} KiB exceeded {} KiB (start was {:?})",
+            policy.rss_kib,
+            rss_start
+        );
+    }
 }
 
 fn capacity_policy() -> CapacityPolicy {

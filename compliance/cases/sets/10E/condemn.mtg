@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.10E.condemn";
+case = "Condemn puts an attacking creature on the bottom of its owner's library and its controller gains life equal to its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Condemn"];
+covers = ["115.1a", "400.3", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "377d31b5-0a48-4d5b-91bd-b5a62d4f7899" as $c1 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bottom; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast $c1 targeting $attacker;
+}

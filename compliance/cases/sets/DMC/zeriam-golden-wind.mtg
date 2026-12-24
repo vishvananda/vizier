@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.DMC.zeriam-golden-wind";
+case = "Combat damage from a Griffin its controller controls makes one flying 2/2 white Griffin, and other creatures and the opponent's Griffin make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Zeriam, Golden Wind"];
+covers = ["603.2", "510.2", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fa1dc21d-f7f6-425f-a4ae-2b0f143091e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f51ab3d-aae9-4d8d-a881-e8835dcd7866" as $sun { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4916773d-5ccb-48ff-8aa3-09771ae88e81" as $spot { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $bd; }
+}
+
+actions {
+  A attack [$sun, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$hawk, $spot] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $hawk];
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "114"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.state_trigger_waits_once",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.EOC.darksteel-reactor",
+    "set.EOC.darksteel-reactor-indestructible"
+  ]
 }

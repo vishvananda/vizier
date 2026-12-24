@@ -5,8 +5,14 @@
   "collector_numbers": [
     "156"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.ZEN.baloth-cage-trap",
+    "set.ZEN.baloth-cage-trap-noartifact"
+  ]
 }

@@ -30,8 +30,8 @@ mod analysis;
 mod foretell;
 #[path = "projection_mana.rs"]
 mod mana;
-pub(super) use mana::mana_add_label;
 use mana::mana_output_label;
+pub(super) use mana::{combination_label, mana_add_label};
 pub(in crate::game) use mana::{project_mana, project_requirement};
 #[path = "projection_mode.rs"]
 mod mode;
@@ -434,7 +434,7 @@ impl MagicEngine {
     }
 
     fn object_knowledge(&self, viewer: PlayerId, object: ObjectId) -> crate::state::KnowledgeMask {
-        self.rules_query().object_knowledge(viewer, object)
+        self.recipient_object_knowledge(viewer, object)
     }
 
     fn project_battlefield(
@@ -465,7 +465,14 @@ impl MagicEngine {
         Some(VisiblePermanent {
             handle: projection.handle(object),
             lineage: projection.lineage(object),
+            // A token entered with its definition in the sight of each player,
+            // so turning it face down hides no identity. An opponent has no
+            // card behind it that could leave the battlefield unknown.
             definition: if state.representation.card_like()?.face.face_down.is_some()
+                && !matches!(
+                    state.representation.card_like()?.substrate,
+                    crate::state::CardSubstrate::Token { .. }
+                )
                 && !self.viewer_controls_player(viewer, characteristics.controller?)
                 && !self
                     .object_knowledge(viewer, object)
@@ -518,7 +525,8 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
     ) -> Vec<VisibleStackObject> {
         self.stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .filter_map(|object| self.project_stack_object(viewer, object, projection))
             .collect()
     }
@@ -733,6 +741,12 @@ impl MagicEngine {
                     in_flight.decision_player,
                 ))
             }
+            super::in_flight::InFlightStage::EntryValues(_)
+                if super::entry_values::current_kind(self, in_flight)
+                    == Some(vizier_content_magic::EntryValueKind::Player) =>
+            {
+                Some(self.participating_players())
+            }
             _ => None,
         };
         if let Some(candidates) = player_candidates {
@@ -766,17 +780,23 @@ impl MagicEngine {
                     allow_repeated: false,
                     candidates,
                     candidate_partitions: Vec::new(),
+                    relations: Vec::new(),
                     prompt: "Choose an opponent".to_owned(),
                     division_total: None,
                 }],
             });
         }
-        let super::in_flight::InFlightStage::Targets {
-            groups: target_groups,
+        let copy_group;
+        let (target_groups, choices) = if let super::in_flight::InFlightStage::Targets {
+            groups,
             choices,
         } = &in_flight.stage
-        else {
-            return None;
+        {
+            (groups.as_slice(), Some(choices))
+        } else {
+            // A land play asks what the land copies as it enters.
+            copy_group = [super::entry_values::copy_source_group(self, in_flight)?];
+            (copy_group.as_slice(), None)
         };
         let authority = self.decision_authority(in_flight.decision_player)?;
         if authority != viewer {
@@ -788,9 +808,9 @@ impl MagicEngine {
         let distribution = super::resolution_evaluation::counter_distribution::total(in_flight);
         let distribution_prompt = "Distribute counters";
         let division = distribution.or_else(|| {
-            (!attachment)
-                .then(|| self.target_division_total(in_flight.subject, choices))
-                .flatten()
+            choices
+                .filter(|_| !attachment)
+                .and_then(|choices| self.target_division_total(in_flight.subject, choices))
         });
         let groups = target_groups
             .iter()
@@ -827,6 +847,11 @@ impl MagicEngine {
                             .collect()
                     })
                     .collect(),
+                relations: group
+                    .relations
+                    .iter()
+                    .map(|relation| project_relation(relation, projection))
+                    .collect(),
                 prompt: if attachment {
                     attachment_prompt.to_owned()
                 } else if distribution.is_some() {
@@ -857,6 +882,8 @@ impl MagicEngine {
                 attachment_prompt.to_owned()
             } else if distribution.is_some() {
                 distribution_prompt.to_owned()
+            } else if choices.is_none() {
+                "Choose what to copy".to_owned()
             } else {
                 "Choose targets".to_owned()
             },
@@ -1002,13 +1029,8 @@ impl MagicEngine {
         let target_hand_search = object.is_some_and(|object| {
             super::target_hand_search::current_candidates(self, object, chosen).is_some()
         });
-        let unordered_resolution_choice = object.is_some_and(|object| {
-            super::resolution_object_choice::current_object_choice(self, object).is_some()
-                || super::target_hand_search::current_hand_choice(self, object, chosen).is_some()
-                || super::linked_exile_mana::current_choice(self.rules_query(), object).is_some()
-                || super::resolution_opponent_control::upkeep::creature_choice(self, object)
-                    .is_some()
-        });
+        let offers_a_set =
+            object.is_some_and(|object| super::object_choice::offers_a_set(self, object, chosen));
         let untap_choice = object.and_then(|object| self.current_untap_choice_type(object, chosen));
         if authority != viewer {
             return None;
@@ -1023,7 +1045,7 @@ impl MagicEngine {
                 || cloak_subset
                 || attacker_payment_order
                 || first_willing_choice.is_some()
-                || unordered_resolution_choice
+                || offers_a_set
                 || evaluated_copy,
         );
         Some(VisibleObjectChoiceDecision {
@@ -1082,7 +1104,11 @@ impl MagicEngine {
             } else if library_top_exile || ordered_zone_move {
                 "Choose the next card to put on top".to_owned()
             } else if defender_partition {
-                if chosen.contains(&object.expect("defender-partition source")) {
+                if super::combat_partition::choosing_attackers(
+                    self,
+                    object.expect("defender-partition source"),
+                    chosen,
+                ) {
                     "Choose attackers for the left pile"
                 } else {
                     "Choose creatures for the left pile"
@@ -1092,10 +1118,20 @@ impl MagicEngine {
                 "Choose creatures for this blocking pile".to_owned()
             } else if controlled_play {
                 "Choose a card from that player's hand".to_owned()
-            } else if super::resolution_evaluation::draw_cast::normal_play(self)
+            } else if super::resolution_evaluation::draw_cast::instruction(self)
+                .is_some_and(|request| request.exile_play.is_some())
                 && object == self.active_flow().stack.live_resolving()
             {
                 "Choose an exiled card to play".to_owned()
+            } else if let Some(offer) = super::resolution_evaluation::draw_cast::instruction(self)
+                .and_then(|request| request.offer)
+            {
+                if offer.terms.lands {
+                    "Choose a card to play, or cancel to decline"
+                } else {
+                    "Choose a card to cast, or cancel to decline"
+                }
+                .to_owned()
             } else if copy_entry {
                 "Choose up to one permanent to copy".to_owned()
             } else if marked_land {
@@ -1378,7 +1414,9 @@ impl MagicEngine {
                         DamageInterception::DeclineForObject { .. }
                         | DamageInterception::StaticAbility { .. }
                         | DamageInterception::StaticAbilityForOccurrence { .. }
-                        | DamageInterception::CounterBacked { .. } => None,
+                        | DamageInterception::StaticAbilityForAffected { .. }
+                        | DamageInterception::CounterBacked { .. }
+                        | DamageInterception::ShieldCounter { .. } => None,
                     };
                     let source_definition = effect.and_then(|effect| {
                         let RulesSource::Object(reference) = &effect.source else {
@@ -1450,6 +1488,20 @@ fn project_target_ref(value: &TargetRef, projection: &mut ViewerProjection) -> V
         TargetRef::Player(player) => VisibleTarget::Player(*player),
         TargetRef::Object(object) => VisibleTarget::Handle(projection.handle(*object)),
         TargetRef::Team(team) => VisibleTarget::Team(team.0),
+    }
+}
+
+fn project_relation(
+    relation: &super::TargetGroupRelation<super::Target>,
+    projection: &mut ViewerProjection,
+) -> super::TargetGroupRelation<VisibleTarget> {
+    super::TargetGroupRelation {
+        rule: relation.rule,
+        members: relation
+            .members
+            .iter()
+            .map(|(target, values)| (project_domain_target(*target, projection), values.clone()))
+            .collect(),
     }
 }
 

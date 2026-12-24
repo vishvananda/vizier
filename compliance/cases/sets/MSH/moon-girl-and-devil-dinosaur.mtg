@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MSH.moon-girl-and-devil-dinosaur";
+case = "The first own artifact draws a card once, the second draw makes a 6/6 with trample, and a creature that is no artifact draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Moon Girl and Devil Dinosaur"];
+covers = ["603.2", "603.2h", "613.4b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bfe0818b-ae13-4174-85c8-24b895d28df0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+}
+
+actions {
+  A cast $bear;
+  A cast $t1;
+  A cast $t2;
+  A cast $reach;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bearb -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bearb: 2, B: 4];
+}

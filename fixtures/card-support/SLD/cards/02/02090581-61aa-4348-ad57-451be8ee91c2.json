@@ -11,8 +11,14 @@
     "7122",
     "7125"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TDC.ponder",
+    "set.TDC.ponder-shuffle"
+  ]
 }

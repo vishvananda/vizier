@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDC.baral-s-expertise-enchantment";
+case = "Baral's Expertise cannot target an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Baral's Expertise"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a1cdcb8c-1e12-4d39-aa4a-db678a80df9c" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $art { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crea { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stay { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $five { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$ench]; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ISD.lost-in-the-mist";
+case = "Lost in the Mist counters a Bolt and returns a permanent of the opponent to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Lost in the Mist"];
+covers = ["701.6a", "115.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "98014ad2-7a2b-45f5-808c-edd4d0b2c597" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$bolt]; target_group 2 = [$crab]; };
+}

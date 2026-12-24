@@ -2,7 +2,7 @@ use vizier_content_magic::{AbilityDefinition, StaticOperation, decode_static_ope
 use vizier_core::ObjectId;
 
 use super::MagicEngine;
-use crate::state::characteristics::copiable_ability_ids;
+use crate::state::room_doors::candidate_ability_ids;
 use crate::state::{ObjectRole, ZoneKind};
 
 pub(super) struct StaticAbilitySourceCandidates {
@@ -34,7 +34,7 @@ impl MagicEngine {
             }
             active.push(*source);
             let Ok(abilities) =
-                copiable_ability_ids(object, self.pack.catalog(), &self.characteristic_rules)
+                candidate_ability_ids(object, self.pack.catalog(), &self.characteristic_rules)
             else {
                 continue;
             };
@@ -50,6 +50,17 @@ impl MagicEngine {
                 candidates.push(*source);
             }
         }
+        // A resolving effect can give an object an ability too.
+        abilities_may_be_granted |= battlefield.first().is_some_and(|first| {
+            self.state.objects().get(*first).is_some_and(|object| {
+                self.state
+                    .characteristic_effects_may_grant_abilities(
+                        object.game,
+                        &self.characteristic_rules,
+                    )
+                    .unwrap_or(true)
+            })
+        });
         if abilities_may_be_granted {
             candidates = active;
         }
@@ -71,7 +82,10 @@ impl MagicEngine {
                 matches!(
                     decode_static_operation(program),
                     Ok(StaticOperation::GrantAbility { .. }
-                        | StaticOperation::GrantActivatedAbilitiesFromAllGraveyards)
+                        | StaticOperation::GrantActivatedAbilitiesFromAllGraveyards
+                        | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
+                        | StaticOperation::GrantKeywordsFromSet { .. }
+                        | StaticOperation::SetCreatureTypesFromSet { .. })
                 )
             })
     }

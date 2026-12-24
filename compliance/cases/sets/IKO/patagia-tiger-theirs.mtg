@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.IKO.patagia-tiger-theirs";
+case = "A Human of the opponent is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Patagia Tiger"];
+covers = ["603.3d", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "256ab710-4210-4142-973f-22ca029d5474" as $card { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $theirs;
+}

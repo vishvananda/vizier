@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JMP.wishful-merfolk";
+case = "Wishful Merfolk loses defender, becomes a Human, and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Wishful Merfolk"];
+covers = ["602.2b", "611.2a", "702.3b", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "19ff1424-6505-4702-86ad-2d7518b584f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+}

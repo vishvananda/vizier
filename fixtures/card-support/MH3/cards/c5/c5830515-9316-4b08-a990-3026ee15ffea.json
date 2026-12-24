@@ -5,8 +5,18 @@
   "collector_numbers": [
     "201"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.MH3.riddle-gate-gargoyle",
+    "set.MH3.riddle-gate-gargoyle-block",
+    "set.MH3.riddle-gate-gargoyle-declined",
+    "set.MH3.riddle-gate-gargoyle-enemy",
+    "set.MH3.riddle-gate-gargoyle-own",
+    "set.MH3.riddle-gate-gargoyle-unblocked"
+  ]
 }

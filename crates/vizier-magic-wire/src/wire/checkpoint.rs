@@ -16,12 +16,13 @@ use super::checkpoint_error::{decode_fault, decode_rejection, encode_fault, enco
 use super::{
     MAXIMUM_CHECKPOINT_BYTES, WireError, WireErrorKind, bounded, decode_ability_definition_id,
     decode_basic_land_type, decode_batch, decode_boundary, decode_command_origin,
-    decode_component_id, decode_counter_kind_id, decode_damage_interception_kind, decode_entity,
-    decode_event, decode_hash, decode_mana_kind, decode_object_group_choice_kind, decode_object_id,
-    decode_player, decode_program_id, decode_reference, decode_replacement_choice_kind, decode_rng,
-    decode_state, decode_text_word_domain, decode_text_word_substitution, decode_transaction_id,
-    decode_typed, encode_ability_definition_id, encode_basic_land_type, encode_batch,
-    encode_boundary, encode_command_origin, encode_component_id, encode_counter_kind_id,
+    decode_component_id, decode_counter_kind_id, decode_counter_pick,
+    decode_damage_interception_kind, decode_entity, decode_event, decode_hash, decode_mana_kind,
+    decode_object_group_choice_kind, decode_object_id, decode_player, decode_program_id,
+    decode_reference, decode_replacement_choice_kind, decode_rng, decode_state,
+    decode_text_word_domain, decode_text_word_substitution, decode_transaction_id, decode_typed,
+    encode_ability_definition_id, encode_basic_land_type, encode_batch, encode_boundary,
+    encode_command_origin, encode_component_id, encode_counter_kind_id, encode_counter_pick,
     encode_damage_interception_kind, encode_entity, encode_event, encode_hash, encode_mana_kind,
     encode_object_group_choice_kind, encode_object_id, encode_player, encode_program_id,
     encode_reference, encode_replacement_choice_kind, encode_rng, encode_state,
@@ -1182,7 +1183,9 @@ fn suspended_outcome_matches(
                     InFlightStage::EntryValues(_),
                     MagicOutcome::Suspended(_)
                     | MagicOutcome::SuspendedModes(_)
-                    | MagicOutcome::SuspendedBasicLandType(_),
+                    | MagicOutcome::SuspendedBasicLandType(_)
+                    // A card name lists no candidate.
+                    | MagicOutcome::SuspendedValueChoice(_),
                 ) => true,
                 (
                     InFlightStage::Modes {
@@ -1226,6 +1229,7 @@ fn suspended_outcome_matches(
                                 ordered: false,
                                 allow_repeated: false,
                                 candidate_partitions: Vec::new(),
+                                relations: Vec::new(),
                                 legal_targets: candidates
                                     .iter()
                                     .copied()

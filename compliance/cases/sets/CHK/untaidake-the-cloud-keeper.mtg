@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CHK.untaidake-the-cloud-keeper";
+case = "Untaidake pays two life for two colorless mana that casts a legendary spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Untaidake, the Cloud Keeper"];
+covers = ["106.6", "602.2b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "362f25a6-01ff-4c53-be52-c6346a9b0065" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $azusa;
+}

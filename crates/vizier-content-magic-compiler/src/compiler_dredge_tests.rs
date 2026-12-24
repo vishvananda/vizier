@@ -34,15 +34,10 @@ pub(crate) fn numeric_dredge_is_graveyard_only_typed_and_rendered() {
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         let plain = rendered.plain_text(&catalog).unwrap();
         let keywords = keywords.into_iter().map(str::to_owned).collect::<Vec<_>>();
-        if text.starts_with("Flying") {
-            assert!(plain.to_lowercase().starts_with("flying"), "{plain}");
-            assert!(plain.contains("Dredge 2"), "{plain}");
-        } else {
-            assert_eq!(
-                crate::normalize_oracle_for_comparison(&plain, &keywords).unwrap(),
-                crate::normalize_oracle_for_comparison(text, &keywords).unwrap()
-            );
-        }
+        assert_eq!(
+            crate::normalize_oracle_for_comparison(&plain, &keywords).unwrap(),
+            crate::normalize_oracle_for_comparison(text, &keywords).unwrap()
+        );
     }
 }
 

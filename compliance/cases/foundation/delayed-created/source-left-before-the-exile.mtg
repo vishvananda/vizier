@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.delayed_created.source_left_before_the_exile";
+case = "A destroyed Makeshift Binding exiles nothing and its controller still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "linked-exile", "zone-change", "persistence:delayed-created-source-left-before-the-exile"];
+covers = ["608.2c", "610.3b"];
+
+state {
+  mana A = { white: 3, colorless: 4 };
+  card oracle "942f3f06-1df0-40b4-8537-71cbec111852" as $binding { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $binding;
+  A choose for $binding choice 0 = $giant;
+  checkpoint;
+  A pass priority;
+  B cast $naturalize targeting $binding;
+  A pass priority; B pass priority;
+}

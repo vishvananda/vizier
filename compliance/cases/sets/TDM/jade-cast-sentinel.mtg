@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDM.jade-cast-sentinel";
+case = "Jade-Cast Sentinel pays two and taps to put a card from the graveyard of B on the bottom of the library of B, so B draws the other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Jade-Cast Sentinel"];
+covers = ["602.2b", "401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "985192cd-ceb6-48ad-80b9-e10fc544260e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $target { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $other;
+  }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$target]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

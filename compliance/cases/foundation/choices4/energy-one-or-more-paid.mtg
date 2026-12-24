@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.choices4.energy_one_or_more_paid";
+case = "Pia Nalaar pays two energy and creates a 2/2 token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-energy-one-or-more-paid"];
+covers = ["107.14", "118.3", "118.12", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"energy": 3}; }
+  player B { life = 20; }
+  card oracle "31cb87bf-1020-4fd5-95f7-8ecb197d823b" as $pia { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $pia choice 0 = 3;
+  A activate $created_token_1 ability printed 1 choosing { sacrifice = $pia; };
+}

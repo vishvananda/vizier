@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.amounts3.banefire_of_four_is_countered";
+case = "A counterspell counters Banefire with X of four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["107.3a", "608.2c", "615.12", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5eff8a06-e0d6-435a-a7c0-db9f9d98636a" as $banefire { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $banefire hold choosing { variable x = 4; target_group 1 = [B]; };
+  A pass priority;
+  B cast $counter targeting $banefire;
+}

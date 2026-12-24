@@ -10,7 +10,7 @@ covers = ["109.5", "611.3b", "611.3a", "613.4c", "702.19a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   zone A.library bottom_to_top { card "Mountain" as $a_draw_b; }
   zone B.library bottom_to_top { card "Mountain" as $b_draw; }
   card "Scrapyard Mongrel" as $reserve { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

@@ -1,5 +1,5 @@
 use crate::{
-    CoverageStatus, EffectSpec, GrantedKeyword, PermanentType, ReminderPolicy, RulesTextRenderer,
+    CoverageStatus, GrantedKeyword, PermanentType, ReminderPolicy, RulesTextRenderer,
     TargetSpecPredicate, build_catalog, default_ruleset, ruleset_for_cards,
 };
 
@@ -63,36 +63,56 @@ fn modal_destruction_composes_typed_modes_and_renders_without_source() {
                     .any(|op| matches!(op, vizier_rules::Operation::NativeCall { .. }))
             );
         }
-        for (instruction, mode) in [first, second].into_iter().zip(&choice.modes) {
+        // The modes lower through node lowering: each mode's program is its
+        // behavior, and a filter beyond permanent types is the object
+        // predicate.
+        for ((instruction, mode), compiled) in [first, second]
+            .into_iter()
+            .zip(&choice.modes)
+            .zip(&ability.modes)
+        {
+            assert!(mode.effects.is_empty());
+            let predicate = &mode.targets[0].predicate;
             if instruction == "Destroy target artifact." {
                 assert_eq!(
-                    mode.targets[0].predicate,
+                    *predicate,
                     TargetSpecPredicate::PermanentTypes(vec![PermanentType::Artifact])
                 );
-                assert!(matches!(
-                    mode.effects.as_slice(),
-                    [EffectSpec::DestroyObject {
-                        regeneration_allowed: true,
+                assert!(compiled.program.operations.iter().any(|operation| matches!(
+                    operation,
+                    vizier_rules::Operation::ApplyAction {
+                        kind: vizier_rules::ActionKind::DestroyObject,
                         ..
-                    }]
-                ));
+                    }
+                )));
             }
-            if instruction.contains("with flying") || instruction.contains("with defender") {
-                let keyword = if instruction.contains("flying") {
-                    GrantedKeyword::Flying
-                } else {
-                    GrantedKeyword::Defender
+            let required = if instruction.contains("with flying") {
+                Some(vizier_rules::ObjectPredicate::Keyword(
+                    GrantedKeyword::Flying.runtime_tag(),
+                ))
+            } else if instruction.contains("with defender") {
+                Some(vizier_rules::ObjectPredicate::Keyword(
+                    GrantedKeyword::Defender.runtime_tag(),
+                ))
+            } else if instruction.contains("nonbasic land") {
+                Some(vizier_rules::ObjectPredicate::Not(Box::new(
+                    vizier_rules::ObjectPredicate::Supertype(
+                        vizier_content_magic::Supertype::Basic.runtime_tag(),
+                    ),
+                )))
+            } else {
+                None
+            };
+            if let Some(required) = required {
+                let TargetSpecPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::All(atoms),
+                    ..
+                } = predicate
+                else {
+                    panic!("{instruction}: {predicate:?}");
                 };
-                assert!(
-                    matches!(&mode.targets[0].predicate, TargetSpecPredicate::PermanentCharacteristics { required_types, required_keywords, .. }
-                    if required_types == &[PermanentType::Creature] && required_keywords == &[keyword])
-                );
-            }
-            if instruction.contains("nonbasic land") {
-                assert!(
-                    matches!(&mode.targets[0].predicate, TargetSpecPredicate::PermanentCharacteristics { required_types, excluded_supertypes, .. }
-                    if required_types == &[PermanentType::Land] && excluded_supertypes == &["Basic"])
-                );
+                assert!(atoms.contains(&required), "{instruction}: {atoms:?}");
             }
         }
         ability.source = "not Oracle text".to_owned();
@@ -110,7 +130,6 @@ fn modal_composition_rejects_unrepresented_modes_and_headers() {
         "Choose one —\n• Destroy target artifact.\n• Nonsense.",
         "Choose one —\n• Destroy target artifact with wings.\n• Destroy target land.",
         "Choose one —\n• Destroy target artifact.",
-        "Choose one or both —\n• Destroy target artifact.\n• Destroy target land.\n• Destroy target enchantment.",
         "Choose two —\n• Destroy target artifact.",
         "Choose one —\n• Destroy target artifact.\nDestroy target land.",
         "Choose one —\n• Destroy target artifact.\n• Destroy target creature with defender and flying.",
@@ -133,20 +152,31 @@ fn modal_destruction_reuses_targets_and_regeneration_in_activated_abilities() {
         crate::compile_oracle_fixture(&source.to_string(), &ruleset).expect("modal activation");
     assert_eq!(compiled.coverage.status, CoverageStatus::Parsed);
     assert!(compiled.abilities[0].spec.activation.is_some());
-    assert!(matches!(
-        compiled.abilities[0]
-            .spec
-            .mode_choice
-            .as_ref()
-            .expect("choice")
-            .modes[0]
-            .effects
-            .as_slice(),
-        [EffectSpec::DestroyObject {
-            regeneration_allowed: false,
-            ..
-        }]
-    ));
+    // Node lowering: the first mode destroys without regeneration.
+    assert!(compiled.abilities[0].spec.mode_choice.is_some());
+    assert!(
+        compiled.abilities[0].modes[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ConstBool { value: false, .. }
+            ))
+    );
+    assert!(
+        compiled.abilities[0].modes[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::DestroyObject,
+                    ..
+                }
+            ))
+    );
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).expect("link");
     let catalog = build_catalog(vec![compiled], &linked).expect("catalog");
     let report =

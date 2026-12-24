@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CMM.brinelin-the-moon-kraken";
+case = "Brinelin returns a permanent when it enters and on a spell of mana value six, not five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Brinelin, the Moon Kraken"];
+covers = ["603.2", "603.6a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 3, colorless: 14 };
+  mana B = {};
+  card oracle "1f00edd6-4321-48a1-9053-77c77b922aeb" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; zone = hand; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $five { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $six hold;
+  A choose for $card choice 0 = $y;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $five;
+}

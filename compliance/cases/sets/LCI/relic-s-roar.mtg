@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCI.relic-s-roar";
+case = "Relic's Roar makes a noncreature artifact and a nonartifact creature into 4/3 Dinosaur artifact creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Relic's Roar"];
+covers = ["608.2c", "611.2a", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "7887f060-3024-4dc4-aeb5-fb5546db6b48" as $first { owner = A; zone = hand; }
+  card oracle "7887f060-3024-4dc4-aeb5-fb5546db6b48" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $bauble;
+  A cast $second targeting $bear;
+}

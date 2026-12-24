@@ -208,24 +208,28 @@ pub(in crate::game) fn sacrificed_activation_object_preserves_search_and_decline
             ability.choices.ordered_objects.as_slice(),
             [ObjectReference::LastKnown(_)]
         ));
-        let definition = engine.pack.catalog().ability(ability.definition).unwrap();
-        assert_eq!(
-            choice(&engine, &ability, definition),
-            Some((player, vec![recruit], true))
-        );
+        // A paid object belongs to the activation. SearchRegion asks for
+        // its own selection only when the resolution cursor reaches it.
         assert!(matches!(
             driver.pass_holder(&mut engine),
             MagicOutcome::Committed(_)
         ));
-        let MagicOutcome::SuspendedObjectChoice(decision) = driver.pass_holder(&mut engine) else {
-            panic!("the paid land must not suppress the library decision");
+        let outcome = driver.pass_holder(&mut engine);
+        let MagicOutcome::SuspendedObjectGroup(decision) = outcome else {
+            panic!("the paid land must not suppress the library decision: {outcome:?}");
         };
+        assert_eq!(
+            decision.kind,
+            crate::ObjectGroupChoiceKind::LibrarySelection
+        );
+        assert_eq!(decision.player, player);
+        assert_eq!(decision.source, Some(stack));
+        assert_eq!((decision.minimum, decision.maximum), (0, 1));
+        assert_eq!(decision.candidates, [recruit]);
+        assert!(decision.choose(vec![land]).is_none());
         driver.checkpoint(&engine);
-        let command = if decline {
-            decision.cancel()
-        } else {
-            decision.choose(recruit).unwrap()
-        };
+        let chosen = if decline { Vec::new() } else { vec![recruit] };
+        let command = decision.choose(chosen).unwrap();
         driver.commit(&mut engine, player, command);
         driver.checkpoint(&engine);
         assert!(engine.stack_objects().is_empty());

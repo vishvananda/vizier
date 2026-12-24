@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.TLA.airbender-ascension";
+case = "The Ascension airbends on entry, counts the creatures of its controller and flickers one at the end step with four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Airbender Ascension"];
+covers = ["603.4", "603.6a", "701.65a", "400.7", "122.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "c4d2fdf9-637d-4e97-ae33-45f2d27bf8cd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+  A cast $m1;
+  A cast $m2;
+  A cast $m3;
+  A cast $m4;
+  A pass priority;
+  B cast $raise;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $own;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "179"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MH3.conduit-goblin",
+    "set.MH3.conduit-goblin-declined",
+    "set.MH3.conduit-goblin-foe",
+    "set.MH3.conduit-goblin-mine",
+    "set.MH3.conduit-goblin-self"
+  ]
 }

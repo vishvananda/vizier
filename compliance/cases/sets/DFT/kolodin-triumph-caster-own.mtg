@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.kolodin-triumph-caster-own";
+case = "The controller of Kolodin attacks with a Mount cast this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Kolodin, Triumph Caster"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "45682055-d02a-450c-a41d-aa67162ff015" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mount { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $mount;
+  B pass priority;
+  A pass priority;
+  B attack [$mount] at A;
+}

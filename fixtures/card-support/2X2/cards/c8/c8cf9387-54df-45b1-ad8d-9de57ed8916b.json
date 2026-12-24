@@ -5,8 +5,15 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled-entry-counters.overlapping-subtype-entry",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.2X2.webweaver-changeling",
+    "set.2X2.webweaver-changeling-reach",
+    "set.2X2.webweaver-changeling-two-cards"
+  ]
 }

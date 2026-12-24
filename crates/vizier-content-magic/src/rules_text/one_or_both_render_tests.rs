@@ -7,17 +7,13 @@ use crate::{
     AbilityDefinition, AbilityKind, AbilityOwner, AbilityPrograms, AbilityTrait, AbilityZone,
     ActivationAuthority, ActivationDefinition, ActivationSourceDisposition, ActivationTiming,
     AdditionalCostDefinition, CostExprId, ManaCostExpr, ManaKind, ManaSymbol, MechanicId,
-    TargetChooser, TargetGroupDefinition, TargetPredicate, ZonePredicate, load_cardpack,
+    TargetChooser, TargetGroupDefinition, TargetPredicate, ZonePredicate,
 };
 
 use super::render_single_exile;
 
 pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
-    let mut catalog = load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported playtest cardpack")
-    .catalog;
+    let mut catalog = crate::test_packs::supported().catalog;
     let creature_type = catalog
         .registries
         .card_types
@@ -44,13 +40,14 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
         token_depth: 0,
     };
 
-    let cost_id =
-        CostExprId::from_index(u32::try_from(catalog.costs.len()).expect("cost table fits in u32"));
+    let cost_id = CostExprId::from_index(
+        u32::try_from(catalog.costs.index_extent()).expect("cost table fits in u32"),
+    );
     catalog.costs.push(ManaCostExpr {
         symbols: vec![ManaSymbol::Generic(1), ManaSymbol::Kind(ManaKind::White)],
     });
     let program_id = crate::ProgramId::from_index(
-        u32::try_from(catalog.programs.len()).expect("program table fits in u32"),
+        u32::try_from(catalog.programs.index_extent()).expect("program table fits in u32"),
     );
     let target = Register::new(0, ValueType::Target);
     let controller = Register::new(1, ValueType::Player);
@@ -130,6 +127,8 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
             conditions: vec![],
             tracking: crate::ActivationTracking::None,
             authority: ActivationAuthority::Controller,
+            cost_adjustment: None,
+            mana_colors_among: None,
         })),
         additional_costs: vec![],
         target_count_cost_increase: None,
@@ -137,6 +136,7 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
         variable_mana_life_gain_bound: None,
         variable_maximum: None,
         trigger: None,
+        trigger_rule: None,
         resolution_payment: None,
         resolution_sacrifice: None,
         resolution_object_choice: None,
@@ -165,6 +165,7 @@ pub(crate) fn assert_simple_target_exile_rendering_includes_activation() {
             resolution: Some(program_id),
             ..AbilityPrograms::default()
         },
+        display: None,
     };
 
     let tokens = render_single_exile(&catalog, source, &ability).expect("rendered exile ability");

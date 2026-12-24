@@ -17,8 +17,6 @@ state {
 
 actions {
   A cast $ordinary;
-  A pass priority;
-  B pass priority;
   A begin_cast $host;
   A payment splice $spliced;
   A payment auto;

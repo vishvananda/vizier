@@ -10,14 +10,6 @@ fn targeted_draw_compiles_to_a_player_typed_proposal() {
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("targeted draw");
 
     assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: crate::NumberExpr::Constant(3),
-                recipient: crate::EffectRecipient::Target,
-            })])
-    ));
-    assert!(matches!(
         compiled.abilities[0].program.parameters.as_slice(),
         [parameter] if parameter.value_type == vizier_rules::ValueType::Player
     ));
@@ -38,22 +30,9 @@ fn targeted_draw_compiles_to_a_player_typed_proposal() {
     );
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000026a","name":"Any Mana Short","layout":"normal","mana_cost":"{2}{U}","type_line":"Instant","oracle_text":"Tap all lands target player controls and that player loses all unspent mana."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("mass land tap and mana emptying");
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("mass land tap and mana emptying");
     let ability = &compiled.abilities[0];
-
-    assert!(matches!(
-        ability.ast,
-        AbilityAst::SpellEffects(ref spell)
-            if matches!(
-                spell.effects.as_slice(),
-                [
-                    crate::EffectSpec::TapLandsControlledByTargetPlayer {
-                        mana_ability_only: false,
-                    },
-                    crate::EffectSpec::EmptyTargetPlayerManaPool,
-                ]
-            )
-    ));
     assert!(matches!(
         ability.spec.targets.as_slice(),
         [target]

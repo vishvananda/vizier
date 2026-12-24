@@ -33,12 +33,20 @@ pub(super) fn damage_mana_keeps_amount_without_changing_other_combat_capture_sha
     };
     let mut observed = Vec::new();
     for event in [event(false, 3.into()), event(true, 0.into())] {
-        collect((&engine).into(), &event, EventSeq(10), &mut observed).unwrap();
+        collect(
+            (&engine).into(),
+            &event,
+            &std::collections::BTreeMap::default(),
+            EventSeq(10),
+            &mut observed,
+        )
+        .unwrap();
     }
     assert!(observed.is_empty());
     collect(
         (&engine).into(),
         &event(true, 3.into()),
+        &std::collections::BTreeMap::default(),
         EventSeq(11),
         &mut observed,
     )
@@ -67,7 +75,7 @@ pub(super) fn damage_mana_keeps_amount_without_changing_other_combat_capture_sha
     );
     vizier_rules::verify(program, &vizier_rules::NativeRegistry::default()).unwrap();
     assert!(
-        !captures_damage_amount(&catalog, ability),
+        !captures_event_amount(&catalog, ability),
         "constant production does not consume the damage amount"
     );
     for trigger in observed {

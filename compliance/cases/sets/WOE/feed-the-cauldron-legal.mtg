@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.feed-the-cauldron-legal";
+case = "Feed the Cauldron may target a creature with mana value 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Feed the Cauldron"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "21153db6-552a-4956-a53a-a9dfb6968629" as $one { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $one targeting $drake;
+}

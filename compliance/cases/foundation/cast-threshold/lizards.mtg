@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.lizards";
+case = "Lurking Lizards gets a single counter at mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-lizards"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "616312a9-83c8-4fb7-87ce-079ccd3231fa" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

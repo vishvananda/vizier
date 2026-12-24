@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.heaped-harvest";
+case = "Heaped Harvest searches when it enters and again when sacrificed for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Heaped Harvest"];
+covers = ["603.6a", "701.21a", "701.23a", "701.24a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  card oracle "bbfc5011-a9b7-442d-a443-974a5a64de46" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $f1;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $f2;
+  A pass priority;
+  B pass priority;
+}

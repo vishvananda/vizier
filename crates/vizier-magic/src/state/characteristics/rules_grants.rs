@@ -1,16 +1,19 @@
 //! Noncopiable keyword grants from completed Magic rules procedures.
 use super::{CurrentCharacteristics, suspect};
+use crate::state::perpetual::AbilityChange;
 use crate::state::{
-    MagicState, RIOT_HASTE_DESIGNATION, Timestamp, TypedValue, keyword_counter_stamps,
+    MANA_HASTE_DESIGNATION, MagicState, RIOT_HASTE_DESIGNATION, Timestamp, TypedValue,
+    keyword_counter_stamps,
 };
 use std::cmp::Reverse;
-use vizier_content_magic::{DefinitionCatalog, GrantedKeyword};
+use vizier_content_magic::{AbilityDefId, DefinitionCatalog, GrantedKeyword, named_conjure};
 use vizier_core::ObjectId;
 
 pub(super) struct Pending {
     suspect: Option<Timestamp>,
     riot: Option<Timestamp>,
     counter_grants: Vec<(Timestamp, GrantedKeyword)>,
+    perpetual: Vec<(Timestamp, AbilityChange)>,
 }
 impl Pending {
     pub(super) fn new(state: &MagicState, object: ObjectId) -> Self {
@@ -27,10 +30,15 @@ impl Pending {
                     .collect()
             });
         counter_grants.sort_unstable_by_key(|(time, _)| Reverse(*time));
+        let mut perpetual: Vec<_> = state.objects().get(object).map_or_else(Vec::new, |state| {
+            crate::state::perpetual::ability_changes(&state.designations).collect()
+        });
+        perpetual.sort_unstable_by_key(|change| Reverse(*change));
         Self {
             suspect: suspect::timestamp(state, object),
             riot: riot_timestamp(state, object),
             counter_grants,
+            perpetual,
         }
     }
     pub(super) fn grant_before(
@@ -39,9 +47,57 @@ impl Pending {
         catalog: &DefinitionCatalog,
         current: &mut CurrentCharacteristics,
     ) {
-        suspect::grant_before(&mut self.suspect, limit, catalog, current);
-        while let Some(&(timestamp, keyword)) = self.counter_grants.last()
+        while let Some(&(timestamp, change)) = self.perpetual.last()
             && limit.is_none_or(|limit| timestamp <= limit)
+        {
+            self.perpetual.pop();
+            match change {
+                AbilityChange::Grant(keyword) => {
+                    if let Err(index) = current.keywords.binary_search(&keyword) {
+                        current.keywords.insert(index, keyword);
+                    }
+                }
+                // Each instance functions on its own (rule 113.2c).
+                AbilityChange::GrantAbility(ability) => {
+                    let index = current
+                        .abilities
+                        .partition_point(|existing| *existing <= ability);
+                    current.abilities.insert(index, ability);
+                }
+                // A removal takes what the other rules granted before it.
+                AbilityChange::LoseDoubleTeam => {
+                    current
+                        .abilities
+                        .retain(|ability| !double_team(catalog, *ability));
+                }
+                AbilityChange::LoseAll => {
+                    self.grant_rules(Some(timestamp), catalog, current);
+                    current.abilities.clear();
+                    current.keywords.clear();
+                }
+                AbilityChange::Lose(keyword) => {
+                    self.grant_rules(Some(timestamp), catalog, current);
+                    if let Ok(index) = current.keywords.binary_search(&keyword) {
+                        current.keywords.remove(index);
+                    }
+                }
+            }
+        }
+        self.grant_rules(limit, catalog, current);
+    }
+
+    fn grant_rules(
+        &mut self,
+        limit: Option<Timestamp>,
+        catalog: &DefinitionCatalog,
+        current: &mut CurrentCharacteristics,
+    ) {
+        suspect::grant_before(&mut self.suspect, limit, catalog, current);
+        // A counter that has the timestamp of an effect was put on after it
+        // (rule 613.7c): one ability takes all abilities from a creature and
+        // then puts a keyword counter on it.
+        while let Some(&(timestamp, keyword)) = self.counter_grants.last()
+            && limit.is_none_or(|limit| timestamp < limit)
         {
             self.counter_grants.pop();
             if let Some(keyword) = catalog.registries.keywords.id_for(keyword.oracle_name())
@@ -63,12 +119,34 @@ impl Pending {
         }
     }
 }
+/// The newest haste that a designation gives: from riot, or from the mana
+/// spent on the permanent's spell.
 pub(super) fn riot_timestamp(state: &MagicState, object: ObjectId) -> Option<Timestamp> {
     state
         .objects()
         .get(object)?
         .designations
         .iter()
-        .find(|d| d.kind == RIOT_HASTE_DESIGNATION && d.value == TypedValue::Bool(true))
+        .filter(|d| d.value == TypedValue::Bool(true))
+        .filter(|d| {
+            d.kind == RIOT_HASTE_DESIGNATION
+                || d.kind == MANA_HASTE_DESIGNATION && {
+                    // The haste can end with its turn.
+                    super::note_board_read();
+                    crate::state::duration_active(state, &d.duration)
+                }
+        })
         .map(|d| d.created_at)
+        .max()
+}
+
+/// A double team ability: its program conjures the duplicate.
+fn double_team(catalog: &DefinitionCatalog, ability: AbilityDefId) -> bool {
+    catalog
+        .ability(ability)
+        .and_then(|ability| ability.programs.resolution)
+        .and_then(|program| catalog.program(program))
+        .is_some_and(|program| {
+            named_conjure::applies(&program.operations, vizier_rules::ActionKind::DoubleTeam)
+        })
 }

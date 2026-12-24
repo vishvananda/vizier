@@ -102,6 +102,7 @@ pub(super) fn render_cumulative_upkeep(
                 || selection.tapped.is_some()
                 || selection.controller != Some(TriggerPlayer::AbilityController)
                 || selection.creator.is_some()
+                || selection.object.is_some()
                 || *quantity_variable != 0
                 || *minimum != 0
                 || *maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS
@@ -520,8 +521,9 @@ pub(super) fn render_simple_trigger(
         output.text(".");
         return Ok(output.finish());
     }
-    if let Some(count) = crate::decode_opponent_discard(program) {
-        entry_cards::opponent_discard(&mut output, context, count)?;
+    if let Some((group, count)) = crate::decode_group_discard(program) {
+        output.text(", ");
+        entry_cards::group_discard(&mut output, group, count);
     } else if let Ok((count, recovery)) = super::mill_decode::decode_entry_mill(program) {
         entry_cards::mill(&mut output, context, count, recovery)?;
     } else if let Ok(count) = decoder.scry_count(false) {

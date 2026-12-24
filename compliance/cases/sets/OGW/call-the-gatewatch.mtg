@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OGW.call-the-gatewatch";
+case = "Call the Gatewatch finds a planeswalker card and not a legendary creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Call the Gatewatch"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "652bfa31-b2eb-4cba-850f-1db02a83bb35" as $card { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = library; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

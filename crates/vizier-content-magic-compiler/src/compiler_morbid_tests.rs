@@ -1,3 +1,4 @@
+#[test]
 pub(crate) fn morbid_compiles_renders_and_roundtrips_shared_typed_history() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     for (index, text) in [
@@ -26,13 +27,18 @@ pub(crate) fn morbid_compiles_renders_and_roundtrips_shared_typed_history() {
             "keywords": if text.contains("Reach") { vec!["Reach", "Morbid"] } else { vec!["Morbid"] }
         }).to_string();
         let card = crate::compile_json_line(&source, &ruleset).expect("morbid compiles");
+        let node_lowered = card
+            .abilities
+            .iter()
+            .any(crate::catalog_builder::display::is_node_lowered);
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked");
         let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
         crate::catalog_ability_shapes(&catalog).unwrap_or_else(|e| panic!("{text}: {e:?}"));
         let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None).render_card(catalog.cards[0].id);
         assert!(report.is_complete(), "{text}: {:?}", report.errors);
         let rendered = report.plain_text(&catalog).expect("text");
-        let expected = if text.contains("investigate.") { text.to_string() + " (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")" } else { text.to_string() };
+        // Node lowering prints the Oracle text without reminder text.
+        let expected = if text.contains("investigate.") && !node_lowered { text.to_string() + " (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")" } else { text.to_string() };
         assert_eq!(rendered, expected);
         let card = crate::compile_json_line(&source, &ruleset).expect("source");
         let evidence = crate::draft_evidence(&[card]).expect("evidence");

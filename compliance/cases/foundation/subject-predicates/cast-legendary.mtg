@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.subject_predicates.cast_legendary";
+case = "Reki draws for a legendary spell while that spell is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "subject-predicates", "persistence:subject-predicates-cast-legendary"];
+covers = ["205.4d", "601.2i", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8a7d68ae-ac43-46a6-9dc8-d6b07cc0333c" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "beacbb51-51fe-47f7-a612-02cd93fbffdd" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

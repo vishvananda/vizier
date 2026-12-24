@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.TMT.krang-utrom-warlord";
+case = "Krang and another artifact creature cast this turn attack, survive Murder and Fault Line, and trample over flying blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Krang, Utrom Warlord"];
+covers = ["702.9b", "702.19b", "702.12b", "702.10b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 12 };
+  mana B = { red: 2, black: 8, colorless: 5 };
+  card oracle "2d56a491-b3eb-4f3e-82ab-981d3036c45d" as $card { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $construct;
+  A cast $card;
+  A pass priority;
+  B cast $m1 targeting $construct;
+  A pass priority;
+  B cast $m2 targeting $card;
+  A pass priority;
+  B cast $m3 targeting $bear;
+  A pass priority;
+  B cast $m4 targeting $memnite;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+  A attack [$card, $construct] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $card, $sailor -> $construct];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$drake: 2, B: 7];
+  A assign combat_damage from $construct = [$sailor: 1, B: 1];
+}

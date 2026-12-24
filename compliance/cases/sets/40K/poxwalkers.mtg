@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.40K.poxwalkers";
+case = "Only a spell its controller casts from outside the hand returns Poxwalkers, tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Poxwalkers"];
+covers = ["603.2", "702.34a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 4, red: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "e4275202-4960-4cde-b941-27be8163ad6e" as $early { owner = A; zone = graveyard; }
+  card oracle "e4275202-4960-4cde-b941-27be8163ad6e" as $late { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t1 { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $bt { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+  }
+}
+
+actions {
+  A cast $t1;
+  A pass priority;
+  B cast $bt;
+  A activate $crypt ability printed 1 targeting A;
+  A cast $shock targeting $late;
+  A cast $t2;
+  A cast $t2;
+}

@@ -14,7 +14,11 @@ struct LifeFloor {
     minimum: i64,
 }
 
-pub(super) fn record(query: RulesQuery<'_>, damage: &mut DamageEvent) -> Result<(), EngineFault> {
+pub(super) fn record(
+    query: RulesQuery<'_>,
+    damage: &mut DamageEvent,
+    gains: &[(PlayerId, vizier_core::CheckedI64)],
+) -> Result<(), EngineFault> {
     if !damage.results.is_empty() {
         return Err(EngineFault::Proposal);
     }
@@ -50,9 +54,9 @@ pub(super) fn record(query: RulesQuery<'_>, damage: &mut DamageEvent) -> Result<
         return Ok(());
     }
     let mut floors = BTreeMap::<PlayerId, Vec<LifeFloor>>::new();
-    for entry in query.live_static_restrictions()? {
+    for entry in query.live_static_restrictions()?.iter() {
         if let StaticRestriction::DamageInterception {
-            source: damage_source,
+            source: ref damage_source,
             recipient: vizier_content_magic::StaticDamageRecipient::Controller,
             condition: vizier_content_magic::StaticDamageCondition::Always,
             outcome: StaticDamageOutcome::ControllerLifeFloor { minimum },
@@ -62,7 +66,7 @@ pub(super) fn record(query: RulesQuery<'_>, damage: &mut DamageEvent) -> Result<
         {
             floors.entry(controller).or_default().push(LifeFloor {
                 source: entry.source,
-                damage_source,
+                damage_source: damage_source.clone(),
                 minimum,
             });
         }
@@ -70,14 +74,13 @@ pub(super) fn record(query: RulesQuery<'_>, damage: &mut DamageEvent) -> Result<
     if floors.is_empty() {
         return Ok(());
     }
-    let gains = super::damage_life_gain::amounts(query, damage)?;
     for (player, mut floors) in floors {
         let before = query
             .player(player)
             .ok_or(EngineFault::TriggerPlayer)?
             .life
             .get();
-        let simultaneous_gain = simultaneous_gain(query, &gains, player)?;
+        let simultaneous_gain = simultaneous_gain(query, gains, player)?;
         let losses = losses
             .get_mut(&player)
             .expect("floors only for damage recipients");
@@ -131,6 +134,8 @@ fn simultaneous_gain(
 ) -> Result<i128, EngineFault> {
     if !gains.iter().any(|(recipient, _)| *recipient == player)
         || !super::life_gain_prohibition::gain_allowed(query, player)?
+        // A gain that a rule replaces gives no room.
+        || super::life_replacement::others_outcome(query, player)?.is_some()
     {
         return Ok(0);
     }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "73"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.FRF.hooded-assassin",
+    "set.FRF.hooded-assassin-damaged",
+    "set.FRF.hooded-assassin-undamaged"
+  ]
 }

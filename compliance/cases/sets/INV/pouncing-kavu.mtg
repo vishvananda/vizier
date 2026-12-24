@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.INV.pouncing-kavu";
+case = "A kicked Kavu enters with two counters and haste and strikes first, an unkicked one stays small";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Pouncing Kavu"];
+covers = ["702.33d", "614.1c", "702.10b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 4 };
+  mana B = {};
+  card oracle "5f9a968d-cc23-46d3-b28f-3779dd89c531" as $card { owner = A; zone = hand; }
+  card oracle "5f9a968d-cc23-46d3-b28f-3779dd89c531" as $plain { owner = A; zone = hand; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A cast $plain choosing { choice 0 = false; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$golem -> $card];
+}

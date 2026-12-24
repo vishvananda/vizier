@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.tokens.vehicle_token_keeps_its_size";
+case = "A Vehicle token has its power and toughness when it is crewed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tokens"];
+covers = ["111.3", "301.7a", "301.7b", "702.122a"];
+
+state {
+  mana A = { red: 1, green: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "31f8dd0d-2495-4c37-a103-96f21164bda8" as $wish { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $wish;
+  A activate $created_token_3 ability printed 1 choosing { sacrifice = $bears; };
+}

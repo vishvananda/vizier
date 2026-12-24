@@ -12,6 +12,7 @@ impl ZoneChangeReasonFilter {
             Self::Discard => 4,
             Self::DiesOrExiled => 5,
             Self::ExploitedBySource => 6,
+            Self::Cycling => 7,
         }
     }
 }
@@ -47,6 +48,12 @@ impl TriggerCapture {
             Self::StepAttachedObject => 25,
             Self::BattlefieldEntryActor => 26,
             Self::SpellCaster => 27,
+            Self::DrawingPlayer => 28,
+            Self::BattlefieldEntryController => 29,
+            Self::LifeGained => 30,
+            Self::DiscardingPlayer => 31,
+            Self::EventMembers => 33,
+            Self::BlockPairMembers => 34,
         }
     }
 }

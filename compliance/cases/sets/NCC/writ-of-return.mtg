@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NCC.writ-of-return";
+case = "Writ of Return returns a creature tapped, is encoded, and its cipher copy returns another one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Writ of Return"];
+covers = ["400.7", "614.1c", "702.99a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "47735ef2-fc4c-4634-83ab-715b1e86da0c" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $carrier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $first { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $first;
+  A choose for $card choice 0 = 1;
+  A attack [$carrier] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $carrier choice 0 = 1;
+  A choose for $card choice 0 = $second;
+  A pass priority;
+  B pass priority;
+}

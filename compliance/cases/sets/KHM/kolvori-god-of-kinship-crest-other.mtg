@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.kolvori-god-of-kinship-crest-other";
+case = "The Ringhart Crest mana cannot pay for a creature spell of another type that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Kolvori, God of Kinship // The Ringhart Crest"];
+covers = ["614.12a", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "490ac985-79b5-438d-a2e7-f47683b29683" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A choose for $card choice 0 = Elf;
+  A cast $x;
+}

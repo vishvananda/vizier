@@ -141,6 +141,7 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
                     target: TargetRef::Player(PlayerId(2)),
                     amount: 3,
                     bound: 20,
+                    excess: 0,
                 }],
             }),
         ),
@@ -161,6 +162,7 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
             player: vizier_rules::DurationPlayer::EffectController,
         },
         DurationKind::Permanent,
+        DurationKind::DuringNextTurn { capture: 2 },
     ] {
         values.push((ValueType::Duration, EvaluationValue::Duration(duration)));
     }

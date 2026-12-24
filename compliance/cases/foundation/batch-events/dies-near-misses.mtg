@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.batch_events.dies_near_misses";
+case = "Great Fierce Bee does not trigger for its own death or for a destroyed land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-dies-near-misses"];
+covers = ["603.2", "603.2c", "603.10a"];
+
+state {
+  mana A = { black: 2, red: 1, colorless: 3 };
+  card oracle "37f82ad8-4f0b-4b17-abcc-03f43d4fdf1c" as $bee { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $rain { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $rain targeting $land hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $murder targeting $bee hold;
+  A pass priority;
+  B pass priority;
+}

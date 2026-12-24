@@ -50,8 +50,8 @@ pub(super) fn evaluated_requests(
             .into(),
         );
     }
-    if let [ProgramEffect::CoreAction(CoreActionEffect::LearnLesson { player })] = effects {
-        return Some([EvaluationRequest::LearnLesson(*player)].into());
+    if let [ProgramEffect::CoreAction(CoreActionEffect::ChooseOutsideCard(request))] = effects {
+        return Some([EvaluationRequest::OutsideCard(request.clone())].into());
     }
     if let Some(request) = super::object_selection::evaluated_request(effects) {
         return Some([request].into());
@@ -72,6 +72,10 @@ pub(super) fn evaluated_requests(
     if let [ProgramEffect::CoreAction(CoreActionEffect::SimultaneousSacrifice(request))] = effects {
         return Some([EvaluationRequest::SimultaneousSacrifice(request.clone())].into());
     }
+    if let [ProgramEffect::CoreAction(CoreActionEffect::PlayersObjectSelection(request))] = effects
+    {
+        return Some([EvaluationRequest::PlayersObjectSelection(request.clone())].into());
+    }
     if let Some(request) = super::voting::evaluated_request(effects) {
         return Some([request].into());
     }
@@ -89,9 +93,12 @@ pub(super) fn evaluated_requests(
             .into(),
         );
     }
-    if let [ProgramEffect::CoreAction(CoreActionEffect::DiscardUnlessWaterbend(request))] = effects
+    if let [
+        ProgramEffect::ManaPayment(request)
+        | ProgramEffect::CoreAction(CoreActionEffect::DiscardUnlessWaterbend(request)),
+    ] = effects
     {
-        return Some([EvaluationRequest::Waterbend(*request)].into());
+        return Some([EvaluationRequest::ManaPayment(request.clone())].into());
     }
     if let [ProgramEffect::CoreAction(CoreActionEffect::RegionCardSelection(request))] = effects {
         return Some([EvaluationRequest::RegionCardMove(*request)].into());
@@ -358,8 +365,8 @@ pub(super) fn step(
         .cloned()
         .ok_or(EngineFault::InvalidInFlightCursor)?
     {
-        EvaluationRequest::LearnLesson(player) => {
-            super::learn::step(view, object, evaluation, cause, player)
+        EvaluationRequest::OutsideCard(request) => {
+            super::outside_card::step(view, object, evaluation, cause, &request)
         }
         EvaluationRequest::PerformBlight(request) => {
             super::blight::step(view, object, evaluation, cause, request)
@@ -384,6 +391,9 @@ pub(super) fn step(
         }
         EvaluationRequest::SimultaneousSacrifice(request) => {
             super::simultaneous_sacrifice::step(view, object, evaluation, cause, request)
+        }
+        EvaluationRequest::PlayersObjectSelection(request) => {
+            super::players_selection::step(view, object, evaluation, cause, &request)
         }
         EvaluationRequest::Vote(_) => super::voting::step(view, object, evaluation, cause),
         EvaluationRequest::Clash(_) => super::clash::step(view, object, evaluation, cause),
@@ -427,8 +437,8 @@ pub(super) fn step(
         EvaluationRequest::CounterPayment(request) => {
             super::modal_counter_payment::step(view, object, cause, request)
         }
-        EvaluationRequest::Waterbend(request) => {
-            super::waterbend::step(view, object, cause, request)
+        EvaluationRequest::ManaPayment(request) => {
+            super::mana_payment::step(view, object, evaluation, cause, &request)
         }
         EvaluationRequest::AdjustExistingCounters(_) => {
             super::counter_adjustment::step(view, object, evaluation, cause)
@@ -521,6 +531,7 @@ pub(super) fn validate(
             }
             EvaluationRequest::ObjectSelection(request) => {
                 super::object_selection::validate_instruction(engine, request)?;
+                super::object_selection::validate_sight(engine, evaluation, request)?;
                 continue;
             }
             EvaluationRequest::BoundedPlayerDraws(_) => continue,
@@ -530,6 +541,10 @@ pub(super) fn validate(
             }
             EvaluationRequest::SimultaneousSacrifice(request) => {
                 super::simultaneous_sacrifice::validate_instruction(request)?;
+                continue;
+            }
+            EvaluationRequest::PlayersObjectSelection(request) => {
+                super::players_selection::validate_instruction(engine, request)?;
                 continue;
             }
             EvaluationRequest::Vote(request) => {
@@ -573,7 +588,7 @@ pub(super) fn validate(
                 super::region_card_move::validate_instruction(engine, *request)?;
                 (request.player, 1)
             }
-            EvaluationRequest::LearnLesson(player) => (*player, 1),
+            EvaluationRequest::OutsideCard(request) => (request.player, 1),
             EvaluationRequest::BasicLandSearch(request) => (request.player, 1),
             EvaluationRequest::CalledCoinSeries(request) => (request.player, 1),
             EvaluationRequest::LibraryMillWalk(_) => {
@@ -588,7 +603,10 @@ pub(super) fn validate(
             EvaluationRequest::RandomHandLife(request) => (request.player, 1),
             EvaluationRequest::LibraryTopChoice(request) => (request.player, request.count),
             EvaluationRequest::Scry(request) => (request.player, request.count),
-            EvaluationRequest::Waterbend(request) => (request.player, 1),
+            EvaluationRequest::ManaPayment(request) => {
+                super::mana_payment::validate_instruction(engine, evaluation, request)?;
+                continue;
+            }
             EvaluationRequest::CounterPayment(request) => (request.player, 1),
             EvaluationRequest::AdjustExistingCounters(request) => {
                 super::counter_adjustment::validate_instruction(engine, evaluation, request)?;

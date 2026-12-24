@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WOE.diminisher-witch";
+case = "A bargained Witch curses an opposing Wurm into a 1/1, and a second Witch that was not bargained makes no Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Diminisher Witch"];
+covers = ["702.166a", "702.166b", "603.4", "303.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "c2283655-f6b8-4399-ba1f-68a7107f9485" as $card { owner = A; zone = hand; }
+  card oracle "c2283655-f6b8-4399-ba1f-68a7107f9485" as $two { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $thop; };
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A cast $two;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "90"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.game_actions.additional_combat"
+  ],
+  "set_cases": [
+    "set.AER.lightning-runner",
+    "set.AER.lightning-runner-short"
+  ]
 }

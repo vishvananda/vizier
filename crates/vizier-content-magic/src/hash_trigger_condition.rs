@@ -5,6 +5,11 @@ pub(super) fn hash_trigger_condition(
     condition: Option<&crate::TriggerConditionDefinition>,
 ) {
     match condition {
+        Some(crate::TriggerConditionDefinition::CastFact(test)) => {
+            hash.bool(true);
+            hash.tag(26);
+            hash.u32(u32::from(test.code()));
+        }
         Some(crate::TriggerConditionDefinition::SourceCasualtyVariablePaid) => {
             hash.bool(true);
             hash.tag(24);
@@ -54,6 +59,10 @@ pub(super) fn hash_trigger_condition(
         Some(crate::TriggerConditionDefinition::SourceWasEvoked) => {
             hash.bool(true);
             hash.tag(6);
+        }
+        Some(crate::TriggerConditionDefinition::SourceImpending) => {
+            hash.bool(true);
+            hash.tag(27);
         }
         Some(crate::TriggerConditionDefinition::SourceSpectaclePaid) => {
             hash.bool(true);

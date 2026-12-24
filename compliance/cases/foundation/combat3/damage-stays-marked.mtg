@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat3.damage_stays_marked";
+case = "Uthgardt Fury keeps damage on opposing creatures through the cleanup step only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-damage-stays-marked"];
+covers = ["101.2", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b859b50c-8a72-4cb9-be56-cc5153e3c1a1" as $fury { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; damage = 2; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; damage = 2; }
+}
+
+actions {
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

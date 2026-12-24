@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.keyword_actions.blocked_by_effect_trample";
+case = "A creature with trample that an effect blocks still damages the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-blocked-by-effect-trample"];
+covers = ["509.1h", "510.1c", "702.19d"];
+
+state {
+  card oracle "04be1e69-2d5c-4931-8906-a6807b5b08ca" as $badger { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "730fbd6a-096c-4d25-9372-c05f90088f83" as $runner { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A attack [$badger] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B activate $runner ability printed 1 hold choosing { target_group 1 = [$badger]; };
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

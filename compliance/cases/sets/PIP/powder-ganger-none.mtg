@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.powder-ganger-none";
+case = "Cast without paying squad, Powder Ganger makes no copy, and its trigger may choose no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Powder Ganger"];
+covers = ["702.157a", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b34507d3-55ba-4629-9581-7983d0025e89" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 0; };
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

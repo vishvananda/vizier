@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M12.mind-unbound";
+case = "Mind Unbound with one lore counter gets a second one in the upkeep of its controller and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Mind Unbound"];
+covers = ["503.1a", "603.2", "122.1", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0f12aec9-5898-4261-bebd-1b545e0aea68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_top; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

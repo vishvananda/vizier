@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AKH.champion-of-rhonas-land";
+case = "With only a land card in hand the exerted Champion of Rhonas puts nothing onto the battlefield.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Champion of Rhonas"];
+covers = ["701.43", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "517502e4-4588-4327-b2c0-451f4531fecc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

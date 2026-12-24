@@ -5,8 +5,14 @@
   "collector_numbers": [
     "90"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.MBS.rot-wolf",
+    "set.MBS.rot-wolf-player"
+  ]
 }

@@ -15,7 +15,12 @@ state {
   card "Urza's Blueprints" as $echo {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { colorless: 6 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_5 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_6 { owner = B; controller = B; zone = battlefield; }
 
   card "Urza's Blueprints" as $source {
     owner = A; controller = A; zone = battlefield;

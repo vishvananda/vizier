@@ -1,0 +1,55 @@
+compliance = 5;
+id = "set.ZEN.eternity-vessel";
+case = "It enters with a counter per life, its controller's land may set the life to that number, and other permanents or lands do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Eternity Vessel"];
+covers = ["614.1c", "603.2", "119.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 12; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = {  };
+  card oracle "c8fa1319-6623-4999-acb5-a5e15e6d868c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $cub { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $later { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting A;
+  A cast $cub;
+  A play $forest;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $land;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $later;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

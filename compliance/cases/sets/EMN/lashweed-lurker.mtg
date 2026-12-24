@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.EMN.lashweed-lurker";
+case = "Lashweed Lurker cast for its reduced emerge cost puts an opponent's creature on top of its library, and it is drawn next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Lashweed Lurker"];
+covers = ["702.119a", "603.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a7dd75bf-ecda-406c-baa2-8c051f138809" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -54,8 +54,7 @@ fn full_pinned_oracle_source_round_trips() {
         .plain_text(&loaded.catalog)
         .unwrap();
     let expected = source.oracle_text.unwrap()
-        .replace(" (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)", "")
-        .replace("When Lutri enters", "When this creature enters");
+        .replace(" (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)", "");
     assert_eq!(rendered, expected);
 }
 

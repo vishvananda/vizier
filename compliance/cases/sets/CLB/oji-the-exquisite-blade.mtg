@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLB.oji-the-exquisite-blade";
+case = "Oji gains two life and scries two when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "7c4c556c-b5e3-493a-a7b0-38c55b7809ac"];
+covers = ["603.6a", "119.3", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7c4c556c-b5e3-493a-a7b0-38c55b7809ac" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$second];
+}

@@ -307,10 +307,12 @@ pub(crate) fn adventure_search_restrictions_and_exile_permission() {
         let input = elaborate_input(parsed, &pack).unwrap();
         for path in [ExecutionPath::Native, ExecutionPath::PlayerView] {
             let fixture = build_fixture(&input, pack.clone()).unwrap();
-            let error = execute_fixture_with_path(fixture, &input, path)
-                .err()
-                .unwrap();
-            assert_eq!(error.kind(), ComplianceErrorKind::Invalid, "{error}");
+            let result = execute_fixture_with_path(fixture, &input, path).unwrap();
+            assert_eq!(result.report.category, CaseCategory::Illegal);
+            assert_eq!(
+                result.report.diagnostic.as_deref(),
+                Some("object-group answer is outside the pending choice")
+            );
         }
     }
     let repeat = format!(

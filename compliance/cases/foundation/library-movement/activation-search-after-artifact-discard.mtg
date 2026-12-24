@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library_movement.activation_search_after_artifact_discard";
+case = "An artifact discarded as a cost is not the card chosen by a later revealed library search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "additional-cost", "discard", "search", "reveal", "shuffle", "boundary:recipient-root-order", "persistence:activation-search-after-artifact-discard"];
+covers = ["602.2b", "608.2c", "701.23b", "701.24a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "be14b10a-7cac-47fc-a954-685091990291" as $source { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $paid { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $other;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $found;
+  }
+}
+actions {
+  A activate $source ability printed 1 hold choosing { discard = $paid; };
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = [$found];
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.SOS.burrog-barrage",
+    "set.SOS.burrog-barrage-legal",
+    "set.SOS.burrog-barrage-own-second",
+    "set.SOS.burrog-barrage-sorcery",
+    "set.SOS.burrog-barrage-theirs-first"
+  ]
 }

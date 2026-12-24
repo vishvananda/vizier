@@ -1,0 +1,17 @@
+compliance = 3;
+id = "foundation.count-conditions.empty-graveyard";
+case = "A resolved spell ends the empty-graveyard bonus only for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "count-conditions"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  card "Gorilla Titan" as $mine { owner = B; controller = A; zone = battlefield; }
+  card "Gorilla Titan" as $theirs { owner = A; controller = B; zone = battlefield; }
+  mana A = { white: 1 };
+}
+actions {
+  A cast "Chaplain's Blessing" as $spell;
+}

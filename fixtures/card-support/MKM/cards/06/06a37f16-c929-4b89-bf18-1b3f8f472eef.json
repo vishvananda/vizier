@@ -6,7 +6,14 @@
     "91"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MKM.leering-onlooker",
+    "set.MKM.leering-onlooker-flying",
+    "set.MKM.leering-onlooker-tapped"
+  ]
 }

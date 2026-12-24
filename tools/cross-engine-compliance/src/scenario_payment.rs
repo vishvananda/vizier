@@ -198,7 +198,12 @@ enum Activation {
 }
 
 impl ManaSource {
-    fn ordinary(source: u64, ordinal: u32, mana: Option<ManaKind>, id: u64) -> Self {
+    fn ordinary(
+        source: u64,
+        ordinal: u32,
+        mana: Option<vizier_magic::state::ManaPick>,
+        id: u64,
+    ) -> Self {
         Self {
             id,
             activation: Activation::Permanent(SimulationManaActivation {

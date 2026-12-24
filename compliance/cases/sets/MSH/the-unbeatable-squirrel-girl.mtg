@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSH.the-unbeatable-squirrel-girl";
+case = "Squirrel Girl makes a Squirrel on entering and on attacking, and doubles her own Squirrels";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Unbeatable Squirrel Girl"];
+covers = ["603.2", "602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6, colorless: 2 };
+  card oracle "80312910-5d53-44f1-9982-e46dc7532abb" as $card { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MOR.violet-pall";
+case = "Violet Pall destroys a nonblack creature and gives its caster a black Faerie Rogue token that can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Violet Pall"];
+covers = ["701.8a", "111.2", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "bf6ea336-6a4d-4653-acdd-f09af0b9f0e3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $bear;
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $flyer];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

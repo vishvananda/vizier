@@ -10,6 +10,34 @@ mod extra;
 #[path = "hash_target_spec_zone_characteristics.rs"]
 mod zone_characteristics;
 
+/// The values that the predicate of a target reads, by position.
+fn hash_inputs(hash: &mut CanonicalHasher, inputs: &[crate::TargetSpecPredicateInput]) {
+    hash_len(hash, inputs.len());
+    for input in inputs {
+        match input {
+            crate::TargetSpecPredicateInput::Source => hash.tag(3),
+            crate::TargetSpecPredicateInput::Controller => hash.tag(1),
+            crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                hash.tag(2);
+                hash.bytes(subtype.as_bytes());
+            }
+            crate::TargetSpecPredicateInput::ChosenX => hash.tag(4),
+            crate::TargetSpecPredicateInput::EventPlayer => hash.tag(6),
+            crate::TargetSpecPredicateInput::EventAmount => hash.tag(7),
+            crate::TargetSpecPredicateInput::SourceSuccessor => hash.tag(8),
+            crate::TargetSpecPredicateInput::DefendingPlayer => hash.tag(9),
+            crate::TargetSpecPredicateInput::ActivePlayer => hash.tag(10),
+            crate::TargetSpecPredicateInput::EventObject(number) => {
+                hash.tag(11);
+                hash.u32(u32::from(number.tag()));
+            }
+            crate::TargetSpecPredicateInput::Counted(value) => {
+                hash_computed_input(hash, value);
+            }
+        }
+    }
+}
+
 pub(crate) fn hash_target_spec_predicate(
     hash: &mut CanonicalHasher,
     predicate: &TargetSpecPredicate,
@@ -22,12 +50,80 @@ pub(crate) fn hash_target_spec_predicate(
             hash.tag(89);
             hash_target_spec_predicate(hash, inner);
         }
+        TargetSpecPredicate::SameOwner(inner) => {
+            hash.tag(103);
+            hash_target_spec_predicate(hash, inner);
+        }
+        TargetSpecPredicate::Related { relation, inner } => {
+            hash.tag(105);
+            hash.tag(relation.tag());
+            match relation {
+                vizier_content_magic::TargetRelation::TotalAtMost { property, limit } => {
+                    hash.tag(property.tag());
+                    match limit {
+                        vizier_content_magic::TargetLimit::Constant(limit) => {
+                            hash.tag(1);
+                            hash.i64(i64::from(*limit));
+                        }
+                        vizier_content_magic::TargetLimit::Input(input) => {
+                            hash.tag(2);
+                            hash_inputs(hash, std::slice::from_ref(input));
+                        }
+                    }
+                }
+                vizier_content_magic::TargetRelation::OtherThanTargets { target_group }
+                | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { target_group } =>
+                {
+                    hash.u32(u32::from(*target_group));
+                }
+                vizier_content_magic::TargetRelation::ExactCount(input) => {
+                    hash_inputs(hash, std::slice::from_ref(input));
+                }
+                vizier_content_magic::TargetRelation::DifferentNames
+                | vizier_content_magic::TargetRelation::DifferentControllers
+                | vizier_content_magic::TargetRelation::DifferentOwners
+                | vizier_content_magic::TargetRelation::DifferentManaValues
+                | vizier_content_magic::TargetRelation::DifferentPowers
+                | vizier_content_magic::TargetRelation::SharedCardType
+                | vizier_content_magic::TargetRelation::SharedCreatureType
+                | vizier_content_magic::TargetRelation::OneOfEachCardType => {}
+            }
+            hash_target_spec_predicate(hash, inner);
+        }
+        TargetSpecPredicate::UpToCount { count, inner } => {
+            hash.tag(104);
+            hash_inputs(hash, std::slice::from_ref(count));
+            hash_target_spec_predicate(hash, inner);
+        }
+        TargetSpecPredicate::SpellOrPermanentMatching {
+            spell,
+            permanent,
+            inputs,
+        } => {
+            hash.tag(98);
+            vizier_rules::program_hash::hash_predicate(hash, spell);
+            vizier_rules::program_hash::hash_predicate(hash, permanent);
+            hash_inputs(hash, inputs);
+        }
+        TargetSpecPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } => {
+            hash.tag(domain.predicate_tag());
+            vizier_rules::program_hash::hash_predicate(hash, predicate);
+            hash_inputs(hash, inputs);
+        }
         TargetSpecPredicate::SourceControllerGraveyardCreatureWithMutate => hash.tag(250),
         TargetSpecPredicate::Any => hash.tag(1),
         TargetSpecPredicate::Player => hash.tag(2),
         TargetSpecPredicate::CreatureOrPlaneswalker => hash.tag(70),
         TargetSpecPredicate::PlayerOrPlaneswalker => hash.tag(54),
         TargetSpecPredicate::PlayerAttackedThisTurn => hash.tag(57),
+        TargetSpecPredicate::PlayerHolding(program) => {
+            hash.tag(109);
+            vizier_rules::program_hash::hash_programs(hash, std::slice::from_ref(program.as_ref()));
+        }
         TargetSpecPredicate::OpponentPlayer => hash.tag(18),
         TargetSpecPredicate::OpponentPlayerOrPlaneswalker => hash.tag(38),
         TargetSpecPredicate::Spell => hash.tag(3),
@@ -194,9 +290,15 @@ pub(crate) fn hash_target_spec_predicate(
             hash_permanent_types(hash, attached_to_types);
             hash_controller_relation(hash, *controller);
         }
-        TargetSpecPredicate::SpellColor(color) => {
+        TargetSpecPredicate::SpellColors(colors) => {
             hash.tag(9);
-            hash_mana_color(hash, *color);
+            // Preserve published singleton hashes. Mana color tags start at one.
+            if let [color] = colors.as_slice() {
+                hash_mana_color(hash, *color);
+            } else {
+                hash.tag(0);
+                hash_colors(hash, colors);
+            }
         }
         TargetSpecPredicate::SpellTargetingSource => hash.tag(30),
         TargetSpecPredicate::SpellOrPermanent => hash.tag(10),
@@ -390,6 +492,7 @@ fn hash_numeric_comparison(
         match comparison.value {
             crate::TargetSpecNumericValue::ManaValue => hash.tag(1),
             crate::TargetSpecNumericValue::Power => hash.tag(2),
+            crate::TargetSpecNumericValue::Toughness => hash.tag(4),
             crate::TargetSpecNumericValue::Counter(kind) => {
                 hash.tag(3);
                 hash.tag(kind.tag());
@@ -497,4 +600,14 @@ fn hash_spell_card_types(hash: &mut CanonicalHasher, card_types: &[String]) {
     for card_type in card_types {
         hash.bytes(card_type.as_bytes());
     }
+}
+
+/// The bytes of one computed bound of a predicate.
+pub(crate) fn hash_computed_input(
+    hash: &mut CanonicalHasher,
+    value: &vizier_content_magic::StaticContributionValue<vizier_rules::Program>,
+) {
+    hash.tag(5);
+    vizier_rules::program_hash::hash_programs(hash, std::slice::from_ref(&value.program));
+    hash.u32(u32::from(value.register));
 }

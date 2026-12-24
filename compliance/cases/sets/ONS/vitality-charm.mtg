@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ONS.vitality-charm";
+case = "Three Vitality Charms make an Insect, give a creature +1/+1 and trample, and regenerate a Beast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Vitality Charm"];
+covers = ["700.2a", "111.1", "702.19b", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "74f5b4a9-8358-40b1-b38a-e034e2b916ac" as $c1 { owner = A; zone = hand; }
+  card oracle "74f5b4a9-8358-40b1-b38a-e034e2b916ac" as $c2 { owner = A; zone = hand; }
+  card oracle "74f5b4a9-8358-40b1-b38a-e034e2b916ac" as $c3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81704164-bad9-4e52-9b69-3d49e92fe284" as $beast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; };
+  A cast $c3 hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$beast]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $beast;
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$memnite -> $bear];
+  A assign combat_damage from $bear = [$memnite: 1, B: 2];
+}

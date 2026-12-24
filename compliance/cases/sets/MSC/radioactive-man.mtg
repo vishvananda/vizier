@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MSC.radioactive-man";
+case = "Radioactive Man deals three combat damage and the damaged player then loses half the remaining life, rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Radioactive Man"];
+covers = ["510.2", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "6e901cab-fba9-4581-9f09-90473bbd8e30" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

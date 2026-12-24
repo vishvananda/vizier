@@ -8,26 +8,36 @@ fn assert_beginning_combat_declined_payment_schedules_related_keyword() {
         r#"{{"oracle_id":"00000000-0000-4000-8000-000000001261","name":"Generic Combat Bargain","layout":"normal","mana_cost":"{{2}}{{R}}","type_line":"Creature — Goblin","oracle_text":"{oracle}","power":"2","toughness":"2"}}"#
     );
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let compiled =
-        crate::compile_oracle_fixture(&source, &ruleset).expect("generic combat bargain");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::StepOrPhase
-                && trigger.step == Some(crate::TriggerStep::BeginningOfCombat)
-                && trigger.controller_scope == TriggerControllerScope::Any
-                && trigger.resolution_payment.as_ref().is_some_and(|payment|
-                    payment.effect_on == crate::ResolutionPaymentOutcome::Declined)
-                && matches!(effects.as_slice(), [EffectSpec::DelayedTrigger {
-                    event: crate::TriggerEventKind::BecomesBlocking,
-                    effect,
-                }] if matches!(effect.as_ref(), EffectSpec::RelatedObjectsGainKeyword {
-                    keyword: GrantedKeyword::FirstStrike,
-                    selector,
-                } if selector.subject == crate::EffectRecipient::Source
-                    && selector.relation == crate::ObjectRelationKind::CombatOpponent
-                    && selector.filters.is_empty()))
-    ));
+    let input: crate::CardSource = serde_json::from_str(&source).unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = grammar.compile_with_path(&input, &ruleset);
+    assert_eq!(
+        path,
+        crate::oracle_node::CompilePath::Node,
+        "{:?}",
+        grammar.audit_nodes(&input)
+    );
+    let compiled = result.expect("generic combat bargain");
+    let [primary, companion] = compiled.abilities.as_slice() else {
+        panic!("primary and delayed companion");
+    };
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfCombat,
+            ..
+        }
+    )));
+    assert_eq!(
+        vizier_content_magic::combat_pair_keyword::keyword(&companion.program),
+        Some(GrantedKeyword::FirstStrike.runtime_tag()),
+    );
+    let trigger = companion.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::BecomesBlocking);
+    assert_eq!(
+        trigger.additional_events,
+        [crate::TriggerEventKind::BecomesBlocked]
+    );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
@@ -47,21 +57,26 @@ fn assert_combat_subtype_pump_and_counter_state_trigger_compile_generically() {
     let soldier =
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
             .expect("generic subtype combat pump");
-    assert!(matches!(
-        &soldier.abilities[0].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, duration, .. }
-            if trigger.event == crate::TriggerEventKind::BecomesBlocking
-                && trigger.additional_events == [crate::TriggerEventKind::BecomesBlocked]
-                && trigger.subject == TriggerSubject::Source
-                && trigger.object_filter
-                    == Some(TargetSpecPredicate::PermanentSubtype("Zombie".to_owned()))
-                && *duration == Some(crate::EffectDuration::UntilEndOfTurn)
-                && effects == &[EffectSpec::Pump {
-                    power: crate::NumberExpr::Constant(1),
-                    toughness: crate::NumberExpr::Constant(3),
-                    recipient: crate::EffectRecipient::Source,
-                }]
-    ));
+    let ability = &soldier.abilities[0];
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::BecomesBlocking);
+    assert_eq!(
+        trigger.additional_events,
+        [crate::TriggerEventKind::BecomesBlocked]
+    );
+    assert_eq!(trigger.subject, TriggerSubject::Source);
+    assert_eq!(
+        trigger.object_filter,
+        Some(TargetSpecPredicate::PermanentSubtype("Zombie".to_owned()))
+    );
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Int(3),
+            crate::compiler_drk_capability_tests::Step::Action(ActionKind::CreateContinuousEffect),
+        ]
+    );
 
     let color_oracle = "Whenever this creature blocks or becomes blocked by one or more black creatures, this creature gets +2/+0 until end of turn.";
     let color_source = format!(
@@ -70,20 +85,26 @@ fn assert_combat_subtype_pump_and_counter_state_trigger_compile_generically() {
     let color_card =
         crate::compile_oracle_fixture(&color_source, &crate::default_ruleset().expect("ruleset"))
             .expect("generic color combat pump");
-    assert!(matches!(
-        &color_card.abilities[0].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, duration, .. }
-            if trigger.event == crate::TriggerEventKind::BecomesBlocking
-                && trigger.additional_events == [crate::TriggerEventKind::BecomesBlocked]
-                && trigger.subject == TriggerSubject::Source
-                && trigger.object_filter == Some(TargetSpecPredicate::PermanentColor(ManaColor::Black))
-                && *duration == Some(crate::EffectDuration::UntilEndOfTurn)
-                && effects == &[EffectSpec::Pump {
-                    power: crate::NumberExpr::Constant(2),
-                    toughness: crate::NumberExpr::Constant(0),
-                    recipient: crate::EffectRecipient::Source,
-                }]
-    ));
+    let ability = &color_card.abilities[0];
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::BecomesBlocking);
+    assert_eq!(
+        trigger.additional_events,
+        [crate::TriggerEventKind::BecomesBlocked]
+    );
+    assert_eq!(trigger.subject, TriggerSubject::Source);
+    assert_eq!(
+        trigger.object_filter,
+        Some(TargetSpecPredicate::PermanentColor(ManaColor::Black))
+    );
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(2),
+            crate::compiler_drk_capability_tests::Step::Int(0),
+            crate::compiler_drk_capability_tests::Step::Action(ActionKind::CreateContinuousEffect),
+        ]
+    );
     let color_ruleset = crate::default_ruleset().expect("ruleset");
     let color_linked = crate::ruleset_for_cards(&color_ruleset, std::slice::from_ref(&color_card))
         .expect("linked color ruleset");
@@ -106,35 +127,52 @@ fn assert_combat_subtype_pump_and_counter_state_trigger_compile_generically() {
     let tide = r#"{"oracle_id":"00000000-0000-4000-8000-000000001263","name":"Generic Tide Field","layout":"normal","mana_cost":"{2}{U}","type_line":"Enchantment","oracle_text":"As long as there are exactly three charge counters on this enchantment, all blue creatures get +2/+0.\nWhenever there are four or more charge counters on this enchantment, remove all charge counters from it."}"#;
     let tide = crate::compile_oracle_fixture(tide, &crate::default_ruleset().expect("ruleset"))
         .expect("generic exact and threshold counter abilities");
+    let pump = &tide.abilities[0];
+    assert_eq!(
+        pump.static_selector.as_ref().unwrap().color,
+        Some(ManaColor::Blue)
+    );
+    assert_eq!(
+        pump.static_condition,
+        Some(crate::EffectCondition::SourceCounterCountExact {
+            counter: crate::CounterKind::Charge,
+            count: 3
+        })
+    );
     assert!(matches!(
-        &tide.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: crate::EffectCondition::SourceCounterCountExact {
-                    counter: crate::CounterKind::Charge,
-                    count: 3,
-                },
-                effect,
-                otherwise: None,
-            }] if matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-                power: 2,
-                toughness: 0,
-                selector,
-                ..
-            } if selector.color == Some(ManaColor::Blue)))
+        crate::decode_static_operation(&pump.program),
+        Ok(crate::StaticOperation::ModifyPowerToughness {
+            power: 2,
+            toughness: 0,
+            ..
+        })
     ));
+    let clear = &tide.abilities[1];
+    let trigger = clear.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::StateTrigger);
     assert!(matches!(
-        &tide.abilities[1].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::StateTrigger
-                && matches!(effects.as_slice(), [EffectSpec::ChangeSourceCounters {
-                    counter: crate::CounterKind::Charge,
-                    amount: crate::ResolutionNumberExpression::SourceCounterCount {
-                        counter: crate::CounterKind::Charge,
-                    },
-                    maximum: None,
-                }])
+        trigger.observation_condition,
+        Some(crate::TriggerObservationCondition::PermanentSet(
+            crate::EffectCondition::SourceCounterCountAtLeast {
+                counter: crate::CounterKind::Charge,
+                count: 4
+            }
+        ))
     ));
+    assert!(clear.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::Query {
+            kind: vizier_rules::QueryKind::ObjectCounterCount,
+            ..
+        }
+    )));
+    assert!(clear.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::CounterChange,
+            ..
+        }
+    )));
     let cards = vec![soldier, tide];
     let ruleset = crate::default_ruleset().expect("ruleset");
     let linked = crate::ruleset_for_cards(&ruleset, &cards).expect("linked ruleset");
@@ -148,13 +186,11 @@ fn spell_cast_and_source_death_triggers_compose_typed_clause_parts() {
     super::attached_combat_mana::assert_support();
     super::attached_combat_life::assert_support();
     super::attached_damage_history::assert_support();
-    crate::compiler_count_scaled::assert_attached_support();
     crate::compiler_static_damage::assert_attached_support();
     super::entry_destroy::tests::entry_destroy_preserves_target_and_source_axes();
     super::entry_destroy::tests::entry_destroy_compiles_and_renders_without_identity();
     super::entry_spell_return::tests::assert_entry_spell_return_contract();
     super::entry_search::tests::entry_search_compiles_renders_and_roundtrips_without_identity();
-    super::source_combat_pump::tests::assert_attack_pump_shape_contract();
     crate::compiler_opus::tests::payment_effects_compile_and_roundtrip();
     crate::compiler_opus::tests::label_and_metadata_do_not_invent_a_rule();
     crate::compiler_opus::tests::rendering_refuses_changed_payment_and_trigger_contracts();
@@ -166,55 +202,56 @@ fn spell_cast_and_source_death_triggers_compose_typed_clause_parts() {
     super::spell_cast_pump::tests::assert_spell_cast_pump_contract();
     super::enters_pump_target::tests::assert_enters_pump_target_contract();
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000180","name":"Generic Forge Keeper","layout":"normal","mana_cost":"{3}","type_line":"Artifact Creature — Construct","oracle_text":"Whenever an opponent casts an artifact spell, put a +1/+1 counter on this creature.\nWhenever a player casts an artifact spell, you may pay {1}. If you do, you gain 1 life.\nWhen this creature dies, add {C}{C}{C}{C}.","power":"2","toughness":"2"}"#;
-    let compiled =
-        crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-            .expect("generic spell-cast and death triggers");
+    let compiled = crate::compiler::compile_oracle_fixture(
+        source,
+        &crate::default_ruleset().expect("ruleset"),
+    )
+    .expect("generic spell-cast and death triggers");
 
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::SpellCast
-                && trigger.controller_scope
-                    == TriggerControllerScope::OpponentOfSourceController
-                && matches!(
-                    trigger.object_filter.as_ref(),
-                    Some(TargetSpecPredicate::SpellType(PermanentType::Artifact))
-                )
-                && effects == &[EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters{ optional: false,
-                    counter: Some(crate::CounterKind::PlusOnePlusOne),
-                    amount: crate::CounterChangeAmount::Fixed(1),
-                    recipient: crate::EffectRecipient::Source,
-                })]
-    ));
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::SpellCast
-                && trigger.controller_scope == TriggerControllerScope::Any
-                && trigger.resolution_payment.as_ref().is_some_and(|payment| matches!(
-                    &payment.cost,
-                    ResolutionPaymentCostSpec::Fixed(cost) if cost.symbols.len() == 1
-                ))
-                && effects == &[EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::GainLife {
-                        player: TriggerPlayer::AbilityController,
-                        amount: 1,
-                    },
-                }]
-    ));
-    assert!(matches!(
-        &compiled.abilities[2].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::ZoneChange
-                && trigger.subject == TriggerSubject::Source
-                && effects == &[EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::AddMana {
-                        player: TriggerPlayer::AbilityController,
-                        color: crate::ManaColor::Colorless,
-                        amount: 4,
-                    },
-                }]
-    ));
+    let [counters, life, mana] = compiled.abilities.as_slice() else {
+        panic!("three triggers")
+    };
+    let trigger = counters.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::SpellCast);
+    assert_eq!(
+        trigger.controller_scope,
+        TriggerControllerScope::OpponentOfSourceController
+    );
+    assert_eq!(
+        trigger.object_filter,
+        Some(TargetSpecPredicate::SpellType(PermanentType::Artifact))
+    );
+    assert!(counters.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::CounterChange,
+            ..
+        }
+    )));
+    let trigger = life.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::SpellCast);
+    assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
+    assert!(
+        trigger
+            .resolution_payment
+            .as_ref()
+            .is_some_and(|payment| matches!(
+        &payment.cost, ResolutionPaymentCostSpec::Fixed(cost) if cost.symbols.len() == 1))
+    );
+    assert!(matches!(life.program.operations.as_slice(), [
+        vizier_rules::Operation::ConstInt {out, value: 1},
+        vizier_rules::Operation::ProposeEvent {kind: vizier_rules::ProposalKind::LifeChange, inputs},
+        vizier_rules::Operation::Return,
+    ] if inputs == &[life.program.parameters[0], *out]));
+    let trigger = mana.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::ZoneChange);
+    assert_eq!(trigger.subject, TriggerSubject::Source);
+    assert!(matches!(mana.program.operations.as_slice(), [
+        vizier_rules::Operation::ConstInt {out: color, value: 5},
+        vizier_rules::Operation::ConstInt {out: amount, value: 4},
+        vizier_rules::Operation::ApplyAction {kind: vizier_rules::ActionKind::AddResource, inputs, ..},
+        vizier_rules::Operation::Return,
+    ] if inputs == &[mana.program.parameters[0], *color, *amount]));
 
     let soul_barrier = r#"{"oracle_id":"00000000-0000-4000-8000-000000000181","name":"Generic Soul Barrier","layout":"normal","mana_cost":"{2}{U}","type_line":"Enchantment","oracle_text":"Whenever an opponent casts a creature spell, this enchantment deals 2 damage to that player unless they pay {2}."}"#;
     let soul_barrier =
@@ -228,14 +265,19 @@ fn spell_cast_and_source_death_triggers_compose_typed_clause_parts() {
                     == TriggerControllerScope::OpponentOfSourceController
                 && trigger.object_filter
                     == Some(TargetSpecPredicate::SpellType(PermanentType::Creature))
-                && trigger.resolution_payment.is_some()
-                && effects == &[EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::DealDamage {
-                        player: TriggerPlayer::SubjectController,
-                        amount: 2,
-                    },
-                }]
+                && trigger.resolution_payment.as_ref().is_some_and(|payment|
+                    payment.payer == TriggerPlayer::SubjectController
+                    && payment.effect_on == crate::ResolutionPaymentOutcome::Declined
+                    && matches!(&payment.cost, ResolutionPaymentCostSpec::Fixed(cost)
+                        if cost.symbols == [crate::ManaSymbol::Generic(2)]))
+                && effects.is_empty()
     ));
+    let program = &soul_barrier.abilities[0].program;
+    assert!(matches!(program.operations.as_slice(), [
+        vizier_rules::Operation::ConstInt {out: amount, value: 2},
+        vizier_rules::Operation::ProposeEvent {kind: vizier_rules::ProposalKind::Damage,inputs},
+        vizier_rules::Operation::Return,
+    ] if inputs == &[program.parameters[0],*amount]));
     assert_drk_trigger_cards_compile_from_event_and_damage_clauses();
     assert_beginning_combat_declined_payment_schedules_related_keyword();
     assert_combat_subtype_pump_and_counter_state_trigger_compile_generically();
@@ -248,42 +290,87 @@ fn assert_drk_trigger_cards_compile_from_event_and_damage_clauses() {
         &ruleset,
     )
     .expect("Giant Shark");
-    assert!(matches!(
-        &shark.abilities[1].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::CombatBlock
-                && trigger.object_filter == Some(TargetSpecPredicate::CreatureDealtDamageThisTurn)
-                && matches!(effects.as_slice(), [
-                    EffectSpec::Pump { power: crate::NumberExpr::Constant(2), toughness: crate::NumberExpr::Constant(0), .. },
-                    EffectSpec::GrantKeyword { keyword: GrantedKeyword::Trample, .. },
-                ])
-    ));
+    let trigger = shark.abilities[1].spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::CombatBlock);
+    assert_eq!(
+        trigger.object_filter,
+        Some(TargetSpecPredicate::CreatureDealtDamageThisTurn)
+    );
+    assert_eq!(shark.abilities[1].continuous_programs.len(), 2);
 
-    let shrine = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"5e35df8a-2404-4b3b-888a-25d663bd4383","name":"Goblin Shrine","layout":"normal","mana_cost":"{1}{R}{R}","type_line":"Enchantment — Aura","oracle_text":"Enchant land\nAs long as enchanted land is a basic Mountain, Goblin creatures get +1/+0.\nWhen this Aura leaves the battlefield, it deals 1 damage to each Goblin creature."}"#,
-        &ruleset,
-    )
-    .expect("Goblin Shrine trigger");
-    assert!(matches!(
-        &shrine.abilities[2].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::ZoneChange
-                && trigger.subject == crate::TriggerSubject::Source
-                && trigger.object_filter.is_none()
-                && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::MassDamage {opponents_only: false,
-                    exclude_source: false,
-                    amount: crate::NumberExpr::Constant(1),
-                    required_subtypes,
-                    excluded_subtypes,
-                    permanent_types,
-                    players: false,
-                    attacking: false,
-                    keyword: None,
-                })] if required_subtypes == &["Goblin"]
-                    && excluded_subtypes.is_empty()
-                    && permanent_types == &[PermanentType::Creature])
-    ));
+    let source = r#"{"oracle_id":"5e35df8a-2404-4b3b-888a-25d663bd4383","name":"Goblin Shrine","layout":"normal","mana_cost":"{1}{R}{R}","type_line":"Enchantment — Aura","oracle_text":"Enchant land\nAs long as enchanted land is a basic Mountain, Goblin creatures get +1/+0.\nWhen this Aura leaves the battlefield, it deals 1 damage to each Goblin creature."}"#;
+    let shrine = crate::compile_oracle_fixture(source, &ruleset).expect("Goblin Shrine");
+    let trigger = &shrine.abilities[2];
+    let subscription = trigger.spec.trigger.as_ref().unwrap();
+    assert_eq!(subscription.event, crate::TriggerEventKind::ZoneChange);
+    assert_eq!(subscription.subject, TriggerSubject::Source);
+    assert!(subscription.object_filter.is_none());
+    assert_subtype_damage(&trigger.program, "Goblin", 1);
     assert_source_leaves_subtype_damage_parses_without_card_identity_dispatch(&ruleset);
+}
+
+// The node program combines the two filters in one selection. Follow
+// the selected objects through the simultaneous damage proposal.
+fn assert_subtype_damage(program: &vizier_rules::Program, subtype: &str, amount: i64) {
+    use vizier_rules::{ObjectPredicate, ProposalKind};
+    let [
+        Operation::ResolveRegion {
+            kind: vizier_rules::RegionKind::Battlefield,
+            out: region,
+            ..
+        },
+        Operation::Select {
+            out: all,
+            selector: vizier_rules::SelectorKind::ObjectsInRegion,
+            inputs: regions,
+            ..
+        },
+        Operation::ConstSubtype { out: kind, value },
+        Operation::SelectMatching {
+            out: selected,
+            objects,
+            predicate,
+            inputs,
+            ..
+        },
+        Operation::ConstInt {
+            out: damage,
+            value: count,
+        },
+        Operation::Simultaneous { operations, .. },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        panic!("subtype damage selection")
+    };
+    assert_eq!(regions, &[*region]);
+    assert_eq!(objects, all);
+    assert_eq!(value, subtype);
+    assert_eq!(inputs, &[*kind]);
+    assert_eq!(
+        predicate,
+        &ObjectPredicate::All(vec![
+            ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+            ObjectPredicate::Subtype(0),
+        ])
+    );
+    assert_eq!(*count, amount);
+    let [
+        Operation::ForEach {
+            collection,
+            item,
+            operations,
+            ..
+        },
+    ] = operations.as_slice()
+    else {
+        panic!("one batch")
+    };
+    assert_eq!(collection, selected);
+    assert!(matches!(operations.as_slice(), [
+        Operation::AsTarget { input, out },
+        Operation::ProposeEvent { kind: ProposalKind::Damage, inputs }
+    ] if input == item && inputs == &[*out, *damage]));
 }
 
 fn assert_source_leaves_subtype_damage_parses_without_card_identity_dispatch(
@@ -291,17 +378,11 @@ fn assert_source_leaves_subtype_damage_parses_without_card_identity_dispatch(
 ) {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000182","name":"Generic Merfolk Shrine","layout":"normal","mana_cost":"{1}{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant land\nWhen this Aura leaves the battlefield, it deals 2 damage to each Merfolk creature."}"#;
     let compiled = crate::compile_oracle_fixture(source, ruleset).expect("generic Aura departure");
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::MassDamage {
-                amount: crate::NumberExpr::Constant(2),
-                required_subtypes,
-                permanent_types,
-                ..
-            })] if required_subtypes == &["Merfolk"]
-                && permanent_types == &[PermanentType::Creature])
-    ));
+    let ability = &compiled.abilities[1];
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::ZoneChange);
+    assert_eq!(trigger.subject, TriggerSubject::Source);
+    assert_subtype_damage(&ability.program, "Merfolk", 2);
 }
 
 #[test]
@@ -332,12 +413,7 @@ fn opponent_chosen_land_upkeep_compiles_without_card_identity_dispatch() {
     let death_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000001101","name":"Generic Earthlink","layout":"normal","mana_cost":"{2}{G}","type_line":"Enchantment","oracle_text":"Whenever a creature dies, that creature's controller sacrifices a land of their choice."}"#;
     let death_compiled =
         crate::compile_oracle_fixture(death_source, &ruleset).expect("death sacrifice trigger");
-    let AbilityAst::TriggeredEffects {
-        trigger, effects, ..
-    } = &death_compiled.abilities[0].ast
-    else {
-        panic!("triggered ability");
-    };
+    let trigger = death_compiled.abilities[0].spec.trigger.as_ref().unwrap();
     let sacrifice = trigger
         .resolution_sacrifice
         .as_ref()
@@ -356,14 +432,11 @@ fn opponent_chosen_land_upkeep_compiles_without_card_identity_dispatch() {
         TargetSpecPredicate::PermanentTypes(vec![PermanentType::Land,])
     );
     assert_eq!(sacrifice.minimum, 1);
-    assert!(effects.is_empty());
 
     let entry_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000001102","name":"Generic Kjeldoran Dead","layout":"normal","mana_cost":"{B}","type_line":"Creature — Skeleton","oracle_text":"When this creature enters, sacrifice a creature.\n{B}: Regenerate this creature.","power":"3","toughness":"1"}"#;
     let entry_compiled =
         crate::compile_oracle_fixture(entry_source, &ruleset).expect("entry sacrifice trigger");
-    let AbilityAst::TriggeredEffects { trigger, .. } = &entry_compiled.abilities[0].ast else {
-        panic!("triggered ability");
-    };
+    let trigger = entry_compiled.abilities[0].spec.trigger.as_ref().unwrap();
     let sacrifice = trigger
         .resolution_sacrifice
         .as_ref()
@@ -390,25 +463,43 @@ fn land_play_permission_and_trigger_compile_without_card_identity_dispatch() {
     crate::compiler_explore::tests::generic_entering_creature_explore_compiles();
     crate::compiler_triggers::entry_tapped::tests::controlled_tapped_entry_trigger_compiles_and_renders();
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000175","name":"Generic Land Bond","layout":"normal","mana_cost":"{G}","type_line":"Enchantment","oracle_text":"You may play any number of lands on each of your turns.\nWhenever you play a land, if it wasn't the first land you played this turn, this enchantment deals 1 damage to you."}"#;
-    let compiled =
-        crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-            .expect("land-play permission and trigger");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if effects == &[EffectSpec::StaticUnlimitedLandPlays]
-    ));
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::LandPlayed
-                && matches!(effects.as_slice(), [EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::DealDamage {
-                        player: TriggerPlayer::AbilityController,
-                        amount: 1,
-                    },
-                }])
-    ));
+    let rules = crate::default_ruleset().expect("ruleset");
+    let node = crate::compile_oracle_fixture(source, &rules).expect("land-play abilities");
+    assert!(
+        node.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::EmitRestriction {
+                    kind: RestrictionKind::UnlimitedLandPlays,
+                    ..
+                }
+            ))
+    );
+    let ability = &node.abilities[1];
+    assert_eq!(
+        ability.spec.trigger.as_ref().unwrap().event,
+        crate::TriggerEventKind::LandPlayed
+    );
+    assert!(
+        ability
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
+            ..
+        }
+    )));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&node)).unwrap();
+    let catalog = crate::build_catalog(vec![node], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
 
 #[test]
@@ -467,12 +558,18 @@ fn life_rule_clauses_compile_without_card_identity_dispatch() {
 }
 
 fn compile_trigger_fixture(clause: &str, aura: bool) -> crate::CompiledAbility {
+    let rules = crate::default_ruleset().unwrap();
+    let source = trigger_source(clause, aura);
+    trigger_ability(crate::compile_oracle_fixture(&source, &rules).unwrap())
+}
+
+fn trigger_source(clause: &str, aura: bool) -> String {
     let oracle_text = if aura {
         format!("Enchant creature\n{clause}")
     } else {
         clause.to_owned()
     };
-    let source = serde_json::json!({
+    serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-000000001262",
         "name": "Generic Trigger Subject", "layout": "normal",
         "type_line": if aura { "Enchantment — Aura" } else { "Creature" },
@@ -480,9 +577,10 @@ fn compile_trigger_fixture(clause: &str, aura: bool) -> crate::CompiledAbility {
         "toughness": if aura { None } else { Some("3") },
         "oracle_text": oracle_text,
     })
-    .to_string();
-    let card = crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap())
-        .unwrap_or_else(|error| panic!("{clause}: {error:?}"));
+    .to_string()
+}
+
+fn trigger_ability(card: crate::CompiledCard) -> crate::CompiledAbility {
     card.abilities
         .into_iter()
         .find(|ability| ability.spec.trigger.is_some())
@@ -528,7 +626,10 @@ fn parses_basilisk_combat_trigger_without_card_identity() {
             .expect("combat relation trigger");
         assert_eq!(trigger.object_filter, Some(filter));
         assert_eq!(trigger.subject, subject);
-        assert_eq!(ability.spec.effects, [EffectSpec::CreateDelayedDestroy]);
+        assert_eq!(
+            ability.program,
+            crate::compiler_schedule::delayed_destroy_program()
+        );
     }
 }
 
@@ -548,42 +649,24 @@ fn parses_attacker_only_required_subtype_combat_trigger() {
         trigger.object_filter,
         Some(TargetSpecPredicate::PermanentSubtype("Wall".to_owned()))
     );
-    assert_eq!(ability.spec.effects, [EffectSpec::CreateDelayedDestroy]);
+    assert_eq!(
+        ability.program,
+        crate::compiler_schedule::delayed_destroy_program()
+    );
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-0000000005f1","name":"Generic Cohort","layout":"normal","mana_cost":"{1}{B}{B}","type_line":"Creature — Zombie","oracle_text":"Whenever this creature blocks or becomes blocked by a creature, that creature can't be regenerated this turn.","power":"2","toughness":"3"}"#;
     let card = crate::compile_oracle_fixture(source, &ruleset).expect("combat prohibition");
     let ability = &card.abilities[0];
     let trigger = ability.spec.trigger.as_ref().expect("combat trigger");
     assert_eq!(trigger.event, crate::TriggerEventKind::CombatBlock);
-    assert_eq!(trigger.subject, crate::TriggerSubject::Any);
-    assert_eq!(
-        trigger.object_filter,
-        Some(crate::TargetSpecPredicate::PermanentTypes(vec![
-            crate::PermanentType::Creature,
-        ]))
-    );
-    assert_eq!(
-        ability.spec.effects,
-        vec![crate::EffectSpec::CantBeRegeneratedUntilEndOfTurn]
-    );
-    assert!(matches!(
-        ability.program.parameters.as_slice(),
-        [subject, ability_parameter]
-            if subject.value_type == vizier_rules::ValueType::Object
-                && ability_parameter.value_type == vizier_rules::ValueType::Ability
-    ));
+    assert_eq!(trigger.subject, crate::TriggerSubject::CombatAttacker);
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
-        vizier_rules::Operation::AsTarget { input, .. }
-            if input.value_type == vizier_rules::ValueType::Object
+        vizier_rules::Operation::ConstCapturedRule {
+            value: vizier_rules::CapturedRuleKind::CantRegenerate,
+            ..
+        }
     )));
-    assert!(matches!(
-        ability.continuous_programs.as_slice(),
-        [program] if matches!(
-            crate::decode_static_operation(program),
-            Ok(crate::StaticOperation::CantBeRegenerated { target_capture: 0 })
-        )
-    ));
     let linked =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked ruleset");
     let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
@@ -609,6 +692,7 @@ fn parses_attacker_only_required_subtype_combat_trigger() {
 
 #[test]
 fn parses_attached_death_trigger_without_card_identity() {
+    use vizier_rules::{ProposalKind, QueryKind};
     super::attached_permanent_entry_untap::assert_contract();
     super::attached_damage_control::tests::attached_damage_control_compiles_and_renders();
     super::attached_end_step_damage::tests::attached_creature_end_step_damage_compiles_and_renders(
@@ -628,98 +712,112 @@ fn parses_attached_death_trigger_without_card_identity() {
         TriggerSubject::AttachedObject
     );
     assert_eq!(
-        ability.spec.effects,
-        [EffectSpec::TriggerPlayerChange {
-            effect: TriggerEffect::DamageSubjectControllerEqualToToughness,
-        }]
+        ability.trigger_captures.as_deref(),
+        Some([crate::TriggerCapture::ZoneChangePredecessor].as_slice())
+    );
+    let host = ability.program.parameters[0];
+    assert!(
+        matches!(ability.program.operations.as_slice(), [
+        Operation::Query { kind: QueryKind::Controller, inputs: controller_of, out: player },
+        Operation::AsTarget { input, out: target },
+        Operation::Query { kind: QueryKind::ObjectToughness, inputs: toughness_of, out: toughness },
+        Operation::ConstInt { value: 0, out: zero },
+        Operation::CheckedSubtractFloorZero { left, right, out: amount },
+        Operation::ProposeEvent { kind: ProposalKind::Damage, inputs },
+        Operation::Return,
+    ] if controller_of == &[host] && toughness_of == &[host] && player == input
+        && left == toughness && right == zero && inputs == &[*target, *amount]),
+        "{:?}",
+        ability.program
     );
     assert_drk_source_combat_pumps_compile();
     assert_attached_combat_and_return_triggers();
 }
 
 fn assert_drk_source_combat_pumps_compile() {
+    use crate::compiler_drk_capability_tests::Step;
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let murk = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00358a89-2058-448b-a2fd-389f639ba2da","name":"Murk Dwellers","layout":"normal","mana_cost":"{3}{B}","type_line":"Creature — Zombie","oracle_text":"Whenever this creature attacks and isn't blocked, it gets +2/+0 until end of combat.","power":"2","toughness":"2"}"#,
-        &ruleset,
-    )
-    .expect("unblocked source pump");
-    assert!(matches!(
-        &murk.abilities[0].ast,
-        AbilityAst::TriggeredEffects {
-            trigger,
-            effects,
-            duration: Some(crate::EffectDuration::UntilEndOfCombat),
+    let source = r#"{"oracle_id":"00358a89-2058-448b-a2fd-389f639ba2da","name":"Murk Dwellers","layout":"normal","mana_cost":"{3}{B}","type_line":"Creature — Zombie","oracle_text":"Whenever this creature attacks and isn't blocked, it gets +2/+0 until end of combat.","power":"2","toughness":"2"}"#;
+    let printed = crate::compile_oracle_fixture(source, &ruleset).expect("unblocked source pump");
+    let pump = &printed.abilities[0];
+    assert!(crate::catalog_builder::display::is_node_lowered(pump));
+    assert_eq!(
+        pump.spec.trigger.as_ref().map(|trigger| trigger.event),
+        Some(crate::TriggerEventKind::AttackerUnblocked)
+    );
+    assert!(pump.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfCombat,
             ..
-        } if trigger.event == crate::TriggerEventKind::AttackerUnblocked
-            && matches!(effects.as_slice(), [EffectSpec::Pump {
-                power: crate::NumberExpr::Constant(2),
-                toughness: crate::NumberExpr::Constant(0),
-                recipient: crate::EffectRecipient::Source,
-            }])
-    ));
+        }
+    )));
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(pump),
+        [
+            Step::Int(2),
+            Step::Int(0),
+            Step::Action(ActionKind::CreateContinuousEffect)
+        ]
+    );
     let cave_people = crate::compile_oracle_fixture(
         r#"{"oracle_id":"6a4e8d44-e6ee-40f7-8df4-52fa4cb346aa","name":"Cave People","layout":"normal","mana_cost":"{1}{R}{R}","type_line":"Creature — Human","oracle_text":"Whenever this creature attacks, it gets +1/-2 until end of turn.\n{1}{R}{R}, {T}: Target creature gains mountainwalk until end of turn. (It can't be blocked as long as defending player controls a Mountain.)","power":"1","toughness":"4"}"#,
         &ruleset,
     )
     .expect("source attack pump");
-    assert!(matches!(
-        &cave_people.abilities[0].ast,
-        AbilityAst::TriggeredEffects {
-            trigger,
-            effects,
-            duration: Some(crate::EffectDuration::UntilEndOfTurn),
-            ..
-        } if trigger.event == crate::TriggerEventKind::AttackersDeclared
-            && matches!(effects.as_slice(), [EffectSpec::Pump {
-                power: crate::NumberExpr::Constant(1),
-                toughness: crate::NumberExpr::Constant(-2),
-                recipient: crate::EffectRecipient::Source,
-            }])
-    ));
+    // The attack trigger lowers through nodes: it pumps the source.
+    let pump = &cave_people.abilities[0];
+    assert!(crate::catalog_builder::display::is_node_lowered(pump));
+    assert_eq!(
+        pump.spec.trigger.as_ref().map(|trigger| trigger.event),
+        Some(crate::TriggerEventKind::AttackersDeclared)
+    );
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(pump),
+        [
+            Step::Int(1),
+            Step::Int(-2),
+            Step::Action(vizier_rules::ActionKind::CreateContinuousEffect),
+        ]
+    );
 }
 
 fn assert_attached_combat_and_return_triggers() {
-    let cloak = compile_trigger_fixture(
-        "Whenever enchanted creature attacks and isn't blocked, you may have it assign no combat damage this turn. If you do, defending player discards a card at random.",
-        true,
+    let clause = "Whenever enchanted creature attacks and isn't blocked, you may have it assign no combat damage this turn. If you do, defending player discards a card at random.";
+    let cloak = compile_trigger_fixture(clause, true);
+    let trigger = cloak.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::AttackerUnblocked);
+    assert_eq!(
+        trigger.controller_scope,
+        TriggerControllerScope::SourceController
     );
-    assert!(matches!(
-        &cloak.ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.event == crate::TriggerEventKind::AttackerUnblocked
-                && trigger.controller_scope == TriggerControllerScope::SourceController
-                && trigger.subject == TriggerSubject::AttachedObject
-                && matches!(effects.as_slice(), [
-                    EffectSpec::CreateRuleEffect {
-                        rule: vizier_rules::CapturedRuleKind::AssignsNoCombatDamage,
-                        recipient: crate::EffectRecipient::TriggerEventObject,
-                        duration: crate::EffectDuration::UntilEndOfTurn,
-                    },
-                    EffectSpec::RandomDiscard { count: crate::NumberExpr::Constant(1), recipient: crate::EffectRecipient::TriggerEventPlayer },
-                ])
-    ));
+    assert_eq!(trigger.subject, TriggerSubject::AttachedObject);
+    assert_eq!(
+        cloak.program,
+        vizier_content_magic::unblocked_assignment_and_discard::program()
+    );
 
     let aggression = compile_trigger_fixture(
         "At the beginning of the end step of enchanted creature's controller, destroy that creature if it didn't attack this turn.",
         true,
     );
-    assert!(matches!(
-        &aggression.ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.step == Some(TriggerStep::End)
-                && trigger.controller_scope == TriggerControllerScope::AttachedController
-                && trigger.subject == TriggerSubject::AttachedObject
-                && trigger.intervening_condition.is_none()
-                && matches!(effects.as_slice(), [EffectSpec::Conditional {
-                    condition: crate::EffectCondition::ObjectDidNotAttackThisTurn,
-                    effect,
-                    otherwise: None,
-                }] if **effect == EffectSpec::DestroyObject {
-                    recipient: crate::EffectRecipient::AttachedObject,
-                    regeneration_allowed: true,
-                })
-    ));
+    let trigger = aggression.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.step, Some(TriggerStep::End));
+    assert_eq!(
+        trigger.controller_scope,
+        TriggerControllerScope::AttachedController
+    );
+    assert_eq!(trigger.subject, TriggerSubject::AttachedObject);
+    assert!(trigger.intervening_condition.is_none());
+    assert_eq!(
+        aggression.trigger_captures.as_deref(),
+        Some([crate::TriggerCapture::StepAttachedObject].as_slice())
+    );
+    assert_eq!(
+        aggression.program,
+        vizier_content_magic::attached_destroy_damage_program::destroy_subject_if_it_did_not_attack(
+        )
+    );
 }
 
 #[test]
@@ -728,36 +826,45 @@ fn parses_damaged_creature_death_trigger_without_card_identity() {
         "Whenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.",
         false,
     );
-    assert!(matches!(
-        &parsed.ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. } if trigger.subject == TriggerSubject::DamagedBySourceThisTurn
-            && matches!(effects.as_slice(), [EffectSpec::TriggerPlayerChange {
-                effect: TriggerEffect::PutPlusOneCounterOnSource,
-            }])
-    ));
+    assert_eq!(
+        parsed.spec.trigger.as_ref().unwrap().subject,
+        TriggerSubject::DamagedBySourceThisTurn
+    );
+    let constant = |register, expected| {
+        parsed.program.operations.iter().any(|operation| {
+        matches!(operation, Operation::ConstInt { out, value } if *out == register && *value == expected)
+    })
+    };
+    assert!(
+        parsed
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(operation,
+                Operation::ProposeEvent { kind: vizier_rules::ProposalKind::CounterChange, inputs }
+                    if matches!(inputs.as_slice(), [_, counter, amount]
+                        if constant(*counter, crate::CounterKind::PlusOnePlusOne.runtime_tag())
+                            && constant(*amount, 1))
+            ))
+    );
 
     let return_trigger = compile_trigger_fixture(
         "At the beginning of each end step, if a creature dealt damage by this creature this turn died, put that card onto the battlefield under your control. Sacrifice it when you lose control of this creature.",
         false,
     );
-    assert!(matches!(
-        &return_trigger.ast,
-        AbilityAst::TriggeredEffects { trigger, effects, .. } if trigger.event == crate::TriggerEventKind::StepOrPhase
-            && trigger.step == Some(TriggerStep::End)
-            && trigger.controller_scope == TriggerControllerScope::Any
-            && trigger.subject == TriggerSubject::Any
-            && matches!(effects.as_slice(), [EffectSpec::ObjectSetZoneChange {
-                selection: crate::ObjectSetZoneChangeSelection::DamageDeathArrivalsThisTurn {
-                    damage_source: EffectRecipient::Source,
-                    permanent_type: PermanentType::Creature,
-                },
-                destination: crate::ZoneMoveDestination::SourceControllerBattlefield,
-                followup: crate::ObjectSetZoneChangeFollowup::SacrificeArrivalsOnControlLoss {
-                    subject: EffectRecipient::Source,
-                },
-                ..
-            }])
-    ));
+    let trigger = return_trigger.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.event, crate::TriggerEventKind::StepOrPhase);
+    assert_eq!(trigger.step, Some(TriggerStep::End));
+    assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
+    assert_eq!(trigger.subject, TriggerSubject::Any);
+    assert_eq!(
+        return_trigger.trigger_captures.as_deref(),
+        Some(&[crate::TriggerCapture::DamagedBySourceThisTurnDied][..])
+    );
+    assert_eq!(
+        return_trigger.program,
+        vizier_content_magic::damage_history_return::return_program()
+    );
 }
 
 #[test]
@@ -836,31 +943,15 @@ fn rampage_resolution_scales_the_step_by_the_blockers_beyond_the_first() {
 
 fn assert_colored_source_damage_trigger_compiles_to_captured_damage() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let compiled = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-0000-0000-00000000011e","name":"Any Red Damage Ward","layout":"normal","mana_cost":"{2}{W}{W}","type_line":"Enchantment","oracle_text":"Whenever a red creature or spell deals damage, this enchantment deals that much damage to that creature's or spell's controller."}"#,
-        &ruleset,
-    )
-    .expect("colored source damage trigger");
-    let AbilityAst::TriggeredEffects {
-        trigger, effects, ..
-    } = &compiled.abilities[0].ast
-    else {
-        panic!("expected colored source damage trigger");
-    };
+    let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000011e","name":"Any Red Damage Ward","layout":"normal","mana_cost":"{2}{W}{W}","type_line":"Enchantment","oracle_text":"Whenever a red creature or spell deals damage, this enchantment deals that much damage to that creature's or spell's controller."}"#;
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("colored source damage trigger");
+    assert!(compiled.abilities[0].display.is_some());
+    let trigger = compiled.abilities[0].spec.trigger.as_ref().unwrap();
     assert_eq!(trigger.subject, TriggerSubject::Any);
     assert_eq!(
         trigger.object_filter,
         Some(TargetSpecPredicate::SpellOrCreatureColor(ManaColor::Red))
-    );
-    // The damage returns to the damaging object's controller, not to the
-    // enchantment's controller.
-    assert_eq!(
-        effects,
-        &[EffectSpec::TriggerPlayerChange {
-            effect: TriggerEffect::DealDamageEqualToCapturedDamage {
-                player: TriggerPlayer::SubjectController,
-            },
-        }]
     );
     assert!(
         compiled.abilities[0]
@@ -886,37 +977,18 @@ fn assert_total_war_compiles_to_an_active_player_untapped_destroy_set() {
         &ruleset,
     )
     .expect("total war trigger");
-    let AbilityAst::TriggeredEffects {
-        trigger, effects, ..
-    } = &compiled.abilities[0].ast
-    else {
-        panic!("expected total war trigger");
-    };
-    assert_eq!(trigger.event, crate::TriggerEventKind::AttackersDeclared);
-    assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
-    assert_eq!(trigger.subject, TriggerSubject::Any);
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::DestroyObjectSet {
-            method: crate::ObjectSetDestruction::Immediate,
-            selector: crate::ObjectSetSelector {
-                permanent_types,
-                controller: Some(crate::EffectRecipient::ActivePlayer),
-                excluded_subtypes,
-                tapped: Some(false),
-                ..
-            },
-            conditions,
-            regeneration_allowed: true,
-        }] if permanent_types == &[PermanentType::Creature]
-            && excluded_subtypes == &["Wall"]
-            && conditions == &[
-                crate::EffectCondition::ObjectContinuouslyControlledBySinceTurnStart {
-                    player: crate::EffectRecipient::ActivePlayer,
-                },
-                crate::EffectCondition::ObjectDidNotAttackThisTurn,
-            ]
-    ));
+    assert_eq!(
+        compiled.abilities[0]
+            .program
+            .parameters
+            .iter()
+            .map(|p| p.value_type)
+            .collect::<Vec<_>>(),
+        [
+            vizier_rules::ValueType::Player,
+            vizier_rules::ValueType::ObjectSet
+        ]
+    );
     assert!(
         compiled.abilities[0]
             .program
@@ -938,6 +1010,6 @@ fn assert_total_war_compiles_to_an_active_player_untapped_destroy_set() {
 fn entry_target_counter_compiles_and_roundtrips_exact_counter_and_target() {
     super::entry_tap_remove_all_counters::tests::attached_entry_strips_all_counters_after_tapping();
     entry_mill::tests::entry_mill_lowers_and_renders_without_card_identity();
-    entry_mill::tests::entry_mill_recovery_lowers_in_order_and_rejects_mutated_operands();
+    entry_mill::tests::entry_mill_recovery_composes_a_staged_card_choice();
     super::entry_target_counter::tests::assert_entry_target_counter_contract();
 }

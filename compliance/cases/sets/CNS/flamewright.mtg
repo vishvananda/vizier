@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.flamewright";
+case = "A Flamewright sacrifices the defender token of another to deal one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Flamewright"];
+covers = ["111.3", "602.2b", "701.21a", "120.3a", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "0c73f566-3b8a-4d57-b7a9-7437b6f1f66d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c73f566-3b8a-4d57-b7a9-7437b6f1f66d" as $shooter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c73f566-3b8a-4d57-b7a9-7437b6f1f66d" as $maker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $shooter ability printed 2 targeting B choosing { sacrifice = $created_token_1; };
+  A activate $maker ability printed 1;
+}

@@ -1,0 +1,8 @@
+legal;
+$card.zone = battlefield;
+$top.zone = battlefield;
+$second.zone = A.library;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+battlefield.objects = [$card, $m1, $top, $created_token_1, $created_token_2];
+stack.objects = [];

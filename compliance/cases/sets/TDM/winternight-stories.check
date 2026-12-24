@@ -1,0 +1,13 @@
+legal;
+A.cards_drawn = 6;
+$creature.zone = A.graveyard;
+$d1.zone = A.graveyard;
+$d2.zone = A.graveyard;
+$d3.zone = A.hand;
+$d4.zone = A.hand;
+$d5.zone = A.hand;
+$d6.zone = A.hand;
+$d7.zone = A.library;
+$helper.tapped = true;
+$card.zone = exile;
+stack.objects = [];

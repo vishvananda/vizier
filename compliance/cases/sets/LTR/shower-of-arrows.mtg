@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LTR.shower-of-arrows";
+case = "Three copies destroy an artifact, an enchantment and a flying creature, and each scries one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shower of Arrows"];
+covers = ["701.8a", "701.22a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 6 };
+  mana B = {};
+  card oracle "efcbca5a-743c-4b16-a7cf-b07335b31ced" as $card { owner = A; zone = hand; }
+  card oracle "efcbca5a-743c-4b16-a7cf-b07335b31ced" as $card2 { owner = A; zone = hand; }
+  card oracle "efcbca5a-743c-4b16-a7cf-b07335b31ced" as $card3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $low;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mid;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting $artifact;
+  A choose for $card choice 0 = ordered [$top];
+  A cast $card2 targeting $ench;
+  A choose for $card2 choice 0 = ordered [$mid];
+  A cast $card3 targeting $drake;
+  A choose for $card3 choice 0 = ordered [];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CON.mirror-sigil-sergeant-noblue";
+case = "A blue permanent of the opponent gives no copy and the Sergeant tramples over it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Mirror-Sigil Sergeant"];
+covers = ["603.4", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c021c808-dc58-4386-8758-68b858badbd5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$wall: 1, B: 3];
+}

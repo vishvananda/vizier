@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_objects.ultron_keeps_the_creature_copy";
+case = "Ultron does not change a copy that is already a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["707.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "a8f25e67-2112-4355-9298-363ed04a5cb8" as $ultron { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thopter hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

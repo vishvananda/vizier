@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.ROE.surrakar-spellblade";
+case = "An instant and a sorcery each give a charge counter, a creature spell gives none, a declined counter is not put, and combat damage draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Surrakar Spellblade"];
+covers = ["603.2", "122.1", "510.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e87813a3-893d-4416-9263-2ea2e3140490" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $d;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $s2 targeting B;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A cast $m;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

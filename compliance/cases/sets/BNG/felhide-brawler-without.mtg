@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BNG.felhide-brawler-without";
+case = "Felhide Brawler cannot block when only the opponent has the needed creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Felhide Brawler"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2ddd33e1-b48e-42e2-a60a-f09f151d3c1d" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $att];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECC.hoofprints-of-the-stag-their-turn";
+case = "Hoofprints of the Stag can't be activated during the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Hoofprints of the Stag"];
+covers = ["602.5b", "602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "17739f55-486b-46ea-8785-70cc2bd2d872" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hoofprint": 4}; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+}

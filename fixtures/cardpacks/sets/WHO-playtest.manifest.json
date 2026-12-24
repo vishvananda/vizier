@@ -1,8 +1,50 @@
 {
-  "-3": {
+  "-10": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-9": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Food Token",
+    "cost": "",
+    "type": "Token Artifact — Food",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Fish Token",
+    "cost": "",
+    "type": "Token Creature — Fish",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Legendary Creature",
+    "rules_text": ""
+  },
+  "-5": {
     "name": "Copy Token",
     "cost": "",
     "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Clue Token",
+    "cost": "",
+    "type": "Token Artifact — Clue",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Beast Token",
+    "cost": "",
+    "type": "Token Creature — Beast",
     "rules_text": ""
   },
   "-2": {
@@ -18,333 +60,939 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Solemn Simulacrum",
+    "cost": "4",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card."
+  },
+  "1": {
+    "name": "Game Trail",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Mountain or Forest card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {G}."
+  },
+  "2": {
     "name": "Talisman of Progress",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This artifact deals 1 damage to you."
   },
-  "1": {
+  "3": {
+    "name": "Delete",
+    "cost": "XRR",
+    "type": "Sorcery",
+    "rules_text": "Delete deals X damage to each nonartifact creature and each player."
+  },
+  "4": {
+    "name": "Ponder",
+    "cost": "U",
+    "type": "Sorcery",
+    "rules_text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card."
+  },
+  "5": {
+    "name": "Fiery Islet",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {U} or {R}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "6": {
+    "name": "Glacial Fortress",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Plains or an Island.\n{T}: Add {W} or {U}."
+  },
+  "7": {
+    "name": "Sungrass Prairie",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{1}, {T}: Add {G}{W}."
+  },
+  "8": {
+    "name": "Clockwork Droid",
+    "cost": "2",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "You may exert this creature as it attacks. When you do, it can't be blocked this turn and you scry 1."
+  },
+  "9": {
+    "name": "Duggan, Private Detective",
+    "cost": "2GU",
+    "type": "Legendary Creature — Human Detective",
+    "rules_text": "Duggan's power and toughness are each equal to the number of cards in your hand.\nWhenever Duggan enters or attacks, investigate.\nThe Most Important Punch in History — {1}{G}, {T}: Duggan deals damage equal to twice its power to another target creature. Activate only once."
+  },
+  "10": {
+    "name": "Decaying Time Loop",
+    "cost": "3R",
+    "type": "Instant",
+    "rules_text": "Discard all the cards in your hand, then draw that many cards.\nRetrace"
+  },
+  "11": {
     "name": "Talisman of Creativity",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {R}. This artifact deals 1 damage to you."
   },
-  "2": {
+  "12": {
+    "name": "Shadowblood Ridge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{1}, {T}: Add {B}{R}."
+  },
+  "13": {
+    "name": "Inspiring Refrain",
+    "cost": "4UU",
+    "type": "Sorcery",
+    "rules_text": "Draw two cards. Exile Inspiring Refrain with three time counters on it.\nSuspend 3—{2}{U}"
+  },
+  "14": {
+    "name": "Rockfall Vale",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {R} or {G}."
+  },
+  "15": {
     "name": "Dalek Squadron",
     "cost": "2B",
     "type": "Artifact Creature — Dalek",
     "rules_text": "Menace\nMyriad"
   },
-  "3": {
+  "16": {
+    "name": "Quantum Misalignment",
+    "cost": "4U",
+    "type": "Sorcery",
+    "rules_text": "Create a token that's a copy of target creature you control, except it isn't legendary.\nRebound"
+  },
+  "17": {
+    "name": "Three Visits",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a Forest card, put it onto the battlefield, then shuffle."
+  },
+  "18": {
+    "name": "Terramorphic Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "19": {
     "name": "Talisman of Indulgence",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This artifact deals 1 damage to you."
   },
-  "4": {
+  "20": {
     "name": "Adipose Offspring",
     "cost": "3W",
     "type": "Creature — Alien",
     "rules_text": "Emerge {5}{W}\nWhen this creature enters, create a 2/2 white Alien creature token. If this creature's emerge cost was paid, instead create X of those tokens, where X is the sacrificed creature's toughness."
   },
-  "5": {
+  "21": {
+    "name": "Cyberman Patrol",
+    "cost": "2",
+    "type": "Artifact Creature — Cyberman",
+    "rules_text": "Artifact creatures you control have afflict 3."
+  },
+  "22": {
     "name": "Canyon Slough",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {B} or {R}.)"
   },
-  "6": {
+  "23": {
+    "name": "Heroic Intervention",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Permanents you control gain hexproof and indestructible until end of turn."
+  },
+  "24": {
+    "name": "Creeping Tar Pit",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}.\n{1}{U}{B}: Until end of turn, this land becomes a 3/2 blue and black Elemental creature. It's still a land. It can't be blocked this turn."
+  },
+  "25": {
+    "name": "Horizon Canopy",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {G} or {W}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "26": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "7": {
+  "27": {
+    "name": "The Third Doctor",
+    "cost": "2GU",
+    "type": "Legendary Creature — Time Lord Doctor",
+    "rules_text": "Trample\nThe Third Doctor gets +1/+1 for each noncreature token you control.\nWhen The Third Doctor enters, create your choice of a Clue token, a Food token, or a Treasure token."
+  },
+  "28": {
+    "name": "Seaside Citadel",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {G}, {W}, or {U}."
+  },
+  "29": {
+    "name": "Alistair, the Brigadier",
+    "cost": "1GWU",
+    "type": "Legendary Creature — Human Soldier",
+    "rules_text": "Whenever you cast a historic spell, create a 1/1 white Soldier creature token.\nWhenever Alistair attacks, you may pay {8}. If you do, creatures you control get +X/+X until end of turn, where X is the number of historic permanents you control."
+  },
+  "30": {
+    "name": "Wayfarer's Bauble",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}, Sacrifice this artifact: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "31": {
+    "name": "Snuff Out",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "If you control a Swamp, you may pay 4 life rather than pay this spell's mana cost.\nDestroy target nonblack creature. It can't be regenerated."
+  },
+  "32": {
     "name": "Fetid Pools",
     "cost": "",
     "type": "Land — Island Swamp",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {U} or {B}.)"
   },
-  "8": {
+  "33": {
     "name": "Temple of Deceit",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {U} or {B}."
   },
-  "9": {
+  "34": {
+    "name": "Vineglimmer Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Forest or Island card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {U}."
+  },
+  "35": {
+    "name": "Lavaclaw Reaches",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}.\n{1}{B}{R}: Until end of turn, this land becomes a 2/2 black and red Elemental creature with \"{X}: This creature gets +X/+0 until end of turn.\" It's still a land."
+  },
+  "36": {
+    "name": "Growth Spiral",
+    "cost": "GU",
+    "type": "Instant",
+    "rules_text": "Draw a card. You may put a land card from your hand onto the battlefield."
+  },
+  "37": {
+    "name": "Time Wipe",
+    "cost": "2WWU",
+    "type": "Sorcery",
+    "rules_text": "Return a creature you control to its owner's hand, then destroy all creatures."
+  },
+  "38": {
+    "name": "The Thirteenth Doctor",
+    "cost": "1GU",
+    "type": "Legendary Creature — Time Lord Doctor",
+    "rules_text": "Paradox — Whenever you cast a spell from anywhere other than your hand, put a +1/+1 counter on target creature.\nTeam TARDIS — At the beginning of your end step, untap each creature you control with a counter on it."
+  },
+  "39": {
+    "name": "Smoldering Marsh",
+    "cost": "",
+    "type": "Land — Swamp Mountain",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {R}.)"
+  },
+  "40": {
     "name": "Temple of Abandon",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {R} or {G}."
   },
-  "10": {
+  "41": {
     "name": "Scattered Groves",
     "cost": "",
     "type": "Land — Forest Plains",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {W} or {G}.)"
   },
-  "11": {
+  "42": {
+    "name": "Star Whale",
+    "cost": "6UU",
+    "type": "Creature — Alien Whale",
+    "rules_text": "Flying, Vigilance\nOther creatures you control have ward {2}.\nSuspend 6—{1}{U}"
+  },
+  "43": {
     "name": "Irrigated Farmland",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {W} or {U}.)"
   },
-  "12": {
+  "44": {
+    "name": "Port Town",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Plains or Island card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {U}."
+  },
+  "45": {
+    "name": "Stormcarved Coast",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {R}."
+  },
+  "46": {
+    "name": "Darkwater Catacombs",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{1}, {T}: Add {U}{B}."
+  },
+  "47": {
     "name": "All of History, All at Once",
     "cost": "2UU",
     "type": "Sorcery",
     "rules_text": "Time travel.\nStorm"
   },
-  "13": {
+  "48": {
+    "name": "Farseek",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a Plains, Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
+  },
+  "49": {
     "name": "Talisman of Dominance",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This artifact deals 1 damage to you."
   },
-  "14": {
+  "50": {
     "name": "Surge of Brilliance",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Paradox — Draw a card for each spell you've cast this turn from anywhere other than your hand.\nForetell {1}{U}"
   },
-  "15": {
+  "51": {
+    "name": "Farewell",
+    "cost": "4WW",
+    "type": "Sorcery",
+    "rules_text": "Choose one or more —\n• Exile all artifacts.\n• Exile all creatures.\n• Exile all enchantments.\n• Exile all graveyards."
+  },
+  "52": {
+    "name": "Frost Fair Lure Fish",
+    "cost": "5UR",
+    "type": "Creature — Fish",
+    "rules_text": "When this creature enters, create two 1/1 blue Fish creature tokens and create two tapped Treasure tokens.\nFish you control have haste and can't be blocked by Humans.\nForetell {3}{U}{R}"
+  },
+  "53": {
     "name": "Wibbly-wobbly, Timey-wimey",
     "cost": "1U",
     "type": "Sorcery",
     "rules_text": "Time travel.\nDraw a card."
   },
-  "16": {
+  "54": {
     "name": "Iraxxa, Empress of Mars",
     "cost": "2RR",
     "type": "Legendary Creature — Alien Warrior",
     "rules_text": "Trample\nBattle cry\nParadox — Whenever you cast a spell from anywhere other than your hand, create a 2/2 red Alien Warrior creature token."
   },
-  "17": {
+  "55": {
+    "name": "Prairie Stream",
+    "cost": "",
+    "type": "Land — Plains Island",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {W} or {U}.)"
+  },
+  "56": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "18": {
+  "57": {
+    "name": "Fortified Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Forest or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {G} or {W}."
+  },
+  "58": {
     "name": "Ash Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\nBasic landcycling {1}"
   },
-  "19": {
+  "59": {
+    "name": "Feed the Swarm",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value."
+  },
+  "60": {
+    "name": "Sundown Pass",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {R} or {W}."
+  },
+  "61": {
+    "name": "Foreboding Ruins",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Swamp or Mountain card from your hand. If you don't, this land enters tapped.\n{T}: Add {B} or {R}."
+  },
+  "62": {
+    "name": "Sally Sparrow",
+    "cost": "2WU",
+    "type": "Legendary Creature — Human Detective",
+    "rules_text": "You may cast creature spells as though they had flash.\nWhenever one or more other creatures you control leave the battlefield, investigate. This ability triggers only once each turn."
+  },
+  "63": {
+    "name": "Atraxi Warden",
+    "cost": "4WW",
+    "type": "Creature — Alien Eye",
+    "rules_text": "Flying\nWhen this creature enters, exile up to one target tapped creature.\nSuspend 5—{1}{W}"
+  },
+  "64": {
+    "name": "Shipwreck Marsh",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {B}."
+  },
+  "65": {
+    "name": "Dragonskull Summit",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}."
+  },
+  "66": {
     "name": "Day of Destiny",
     "cost": "3W",
     "type": "Legendary Enchantment",
     "rules_text": "Legendary creatures you control get +2/+2."
   },
-  "20": {
+  "67": {
+    "name": "Four Knocks",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "Vanishing 4\nAt the beginning of your first main phase, draw a card."
+  },
+  "68": {
+    "name": "Furycalm Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal a Mountain or Plains card from your hand. If you don't, this land enters tapped.\n{T}: Add {R} or {W}."
+  },
+  "69": {
+    "name": "RMS Titanic",
+    "cost": "3R",
+    "type": "Legendary Artifact — Vehicle",
+    "rules_text": "Flying, Trample\nWhen RMS Titanic deals combat damage to a player, sacrifice it and create that many Treasure tokens.\nCrew 3"
+  },
+  "70": {
     "name": "Thriving Isle",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than blue.\n{T}: Add {U} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than blue.\n{T}: Add {U} or one mana of the chosen color."
   },
-  "21": {
+  "71": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "22": {
+  "72": {
     "name": "Talisman of Conviction",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {W}. This artifact deals 1 damage to you."
   },
-  "23": {
+  "73": {
+    "name": "Karvanista, Loyal Lupari",
+    "cost": "4G",
+    "type": "Legendary Creature — Alien Dog Soldier",
+    "rules_text": "Vigilance, Trample, Haste\nWhenever Karvanista attacks, put a +1/+1 counter on each Human you control.\nHumans you control gain indestructible until your next turn."
+  },
+  "74": {
     "name": "Temple of Triumph",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {R} or {W}."
   },
-  "24": {
+  "75": {
     "name": "Impending Flux",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Paradox — Impending Flux deals X damage to each opponent and each creature they control, where X is 1 plus the number of spells you've cast from anywhere other than your hand this turn.\nForetell {1}{R}{R}"
   },
-  "25": {
+  "76": {
+    "name": "Overgrown Farmland",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {G} or {W}."
+  },
+  "77": {
+    "name": "Waterlogged Grove",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {G} or {U}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "78": {
+    "name": "Frostboil Snarl",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal an Island or Mountain card from your hand. If you don't, this land enters tapped.\n{T}: Add {U} or {R}."
+  },
+  "79": {
+    "name": "Crumbling Necropolis",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {U}, {B}, or {R}."
+  },
+  "80": {
+    "name": "Sontaran General",
+    "cost": "4R",
+    "type": "Creature — Alien Soldier",
+    "rules_text": "Trample, Haste\nBattalion — Whenever this creature and at least two other creatures attack, for each opponent, goad up to one target creature that player controls. Those creatures can't block this turn."
+  },
+  "81": {
+    "name": "Skycloud Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{1}, {T}: Add {W}{U}."
+  },
+  "82": {
+    "name": "Beast Within",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token."
+  },
+  "83": {
+    "name": "Bessie, the Doctor's Roadster",
+    "cost": "2",
+    "type": "Legendary Artifact — Vehicle",
+    "rules_text": "Haste\nWhenever Bessie attacks, another target legendary creature can't be blocked this turn.\nCrew 2"
+  },
+  "84": {
     "name": "Temple of Epiphany",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {U} or {R}."
   },
-  "26": {
+  "85": {
+    "name": "Blasphemous Act",
+    "cost": "8R",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
+  },
+  "86": {
     "name": "Temple of Malice",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {B} or {R}."
   },
-  "27": {
+  "87": {
     "name": "Become the Pilot",
     "cost": "3UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant noncommander creature\nYou control enchanted creature.\nEnchanted creature gets +2/+2 and can't be blocked unless it's attacking its owner or a permanent its owner controls."
   },
-  "28": {
+  "88": {
     "name": "Temple of Mystery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {G} or {U}."
   },
-  "29": {
+  "89": {
+    "name": "Drowned Catacomb",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control an Island or a Swamp.\n{T}: Add {U} or {B}."
+  },
+  "90": {
+    "name": "Mystic Monastery",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}."
+  },
+  "91": {
+    "name": "Celestial Colonnade",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}.\n{3}{W}{U}: Until end of turn, this land becomes a 4/4 white and blue Elemental creature with flying and vigilance. It's still a land."
+  },
+  "92": {
+    "name": "Flaming Tyrannosaurus",
+    "cost": "5RR",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Menace\nParadox — Whenever you cast a spell from anywhere other than your hand, this creature deals 3 damage to any target. Then put a +1/+1 counter on this creature.\nWhen this creature dies, it deals damage equal to its power to each opponent."
+  },
+  "93": {
     "name": "Temple of Enlightenment",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {U}."
   },
-  "30": {
+  "94": {
+    "name": "River of Tears",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {U}. If you played a land this turn, add {B} instead."
+  },
+  "95": {
+    "name": "The Flux",
+    "cost": "2RR",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — This Saga deals 4 damage to target creature an opponent controls.\nII, III, IV, V — Exile the top card of your library. You may play that card this turn.\nVI — Add six {R}."
+  },
+  "96": {
     "name": "Talisman of Curiosity",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {G} or {U}. This artifact deals 1 damage to you."
   },
-  "31": {
+  "97": {
     "name": "Bigger on the Inside",
     "cost": "3RG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact or land\nEnchanted permanent has \"{T}: Target player adds two mana of any one color. The next spell they cast this turn has cascade.\""
   },
-  "32": {
+  "98": {
+    "name": "Memory Worm",
+    "cost": "1R",
+    "type": "Creature — Alien Worm",
+    "rules_text": "Paradox — Whenever you cast a spell from anywhere other than your hand, this creature deals 2 damage to target player. That player discards a card, then draws a card. Put a +1/+1 counter on this creature."
+  },
+  "99": {
     "name": "Thriving Bluff",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than red.\n{T}: Add {R} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than red.\n{T}: Add {R} or one mana of the chosen color."
   },
-  "33": {
+  "100": {
+    "name": "Rootbound Crag",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
+  },
+  "101": {
+    "name": "Dalek Drone",
+    "cost": "3BB",
+    "type": "Artifact Creature — Dalek",
+    "rules_text": "Flying, Menace\nExterminate! — When this creature enters, destroy target creature an opponent controls. That player loses 3 life."
+  },
+  "102": {
+    "name": "Laser Screwdriver",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color.\n{1}, {T}: Tap target artifact.\n{2}, {T}: Surveil 1.\n{3}, {T}: Goad target creature."
+  },
+  "103": {
+    "name": "Sergeant John Benton",
+    "cost": "1GW",
+    "type": "Legendary Creature — Human Soldier",
+    "rules_text": "Trample, Haste\nShare Intelligence — Whenever Sergeant John Benton deals combat damage to a player, you and that player each draw that many cards."
+  },
+  "104": {
     "name": "Thought Vessel",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "You have no maximum hand size.\n{T}: Add {C}."
   },
-  "34": {
+  "105": {
+    "name": "Vashta Nerada",
+    "cost": "2B",
+    "type": "Creature — Alien Horror",
+    "rules_text": "Indestructible, Shadow\nMorbid — At the beginning of each end step, if a creature died this turn, put a +1/+1 counter on this creature."
+  },
+  "106": {
+    "name": "Five Hundred Year Diary",
+    "cost": "3U",
+    "type": "Legendary Artifact — Book Clue",
+    "rules_text": "Five Hundred Year Diary enters tapped.\n{T}: Add {U} for each Clue you control.\n{2}, Sacrifice Five Hundred Year Diary: Draw a card."
+  },
+  "107": {
     "name": "Search for Tomorrow",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for a basic land card, put it onto the battlefield, then shuffle.\nSuspend 2—{G}"
   },
-  "35": {
+  "108": {
+    "name": "Crack in Time",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "Vanishing 3\nWhen this enchantment enters and at the beginning of your first main phase, exile target creature an opponent controls until this enchantment leaves the battlefield."
+  },
+  "109": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "36": {
+  "110": {
+    "name": "Evolving Wilds",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "111": {
     "name": "Thriving Grove",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than green.\n{T}: Add {G} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than green.\n{T}: Add {G} or one mana of the chosen color."
   },
-  "37": {
+  "112": {
     "name": "Desolate Lighthouse",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{1}{U}{R}, {T}: Draw a card, then discard a card."
   },
-  "38": {
+  "113": {
+    "name": "Traverse Eternity",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Draw cards equal to the greatest mana value among historic permanents you control."
+  },
+  "114": {
+    "name": "Preordain",
+    "cost": "U",
+    "type": "Sorcery",
+    "rules_text": "Scry 2, then draw a card."
+  },
+  "115": {
     "name": "Into the Time Vortex",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Cascade\nRebound"
   },
-  "39": {
+  "116": {
+    "name": "Thespian's Stage",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}: This land becomes a copy of target land, except it has this ability."
+  },
+  "117": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "40": {
+  "118": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "41": {
+  "119": {
     "name": "Sisterhood of Karn",
     "cost": "1G",
     "type": "Creature — Cleric",
     "rules_text": "This creature enters with a +1/+1 counter on it.\nParadox — Whenever you cast a spell from anywhere other than your hand, double the number of +1/+1 counters on this creature."
   },
-  "42": {
+  "120": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "43": {
+  "121": {
+    "name": "Explore",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "You may play an additional land this turn.\nDraw a card."
+  },
+  "122": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "44": {
+  "123": {
     "name": "Thriving Moor",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than black.\n{T}: Add {B} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than black.\n{T}: Add {B} or one mana of the chosen color."
   },
-  "45": {
+  "124": {
+    "name": "Nanogene Conversion",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Choose target creature you control. Each other creature becomes a copy of that creature until end of turn, except it isn't legendary."
+  },
+  "125": {
     "name": "Reliquary Tower",
     "cost": "",
     "type": "Land",
     "rules_text": "You have no maximum hand size.\n{T}: Add {C}."
   },
-  "46": {
+  "126": {
     "name": "Mind Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
   },
-  "47": {
+  "127": {
+    "name": "Cybermat",
+    "cost": "2",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Skulk\nWhenever this creature attacks and isn't blocked, it gets +X/+0 until end of turn, where X is the number of attacking artifact creatures."
+  },
+  "128": {
     "name": "Lightning Greaves",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has haste and shroud.\nEquip {0}"
   },
-  "48": {
+  "129": {
+    "name": "Sunken Hollow",
+    "cost": "",
+    "type": "Land — Island Swamp",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {U} or {B}.)"
+  },
+  "130": {
+    "name": "Sonic Screwdriver",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color.\n{1}, {T}: Untap another target artifact.\n{2}, {T}: Scry 1.\n{3}, {T}: Target creature can't be blocked this turn."
+  },
+  "131": {
+    "name": "Temple of the False God",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}{C}. Activate only if you control five or more lands."
+  },
+  "132": {
+    "name": "Ominous Cemetery",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{5}, {T}, Exile this land: Target creature's owner shuffles it into their library."
+  },
+  "133": {
     "name": "Thriving Heath",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than white.\n{T}: Add {W} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than white.\n{T}: Add {W} or one mana of the chosen color."
   },
-  "49": {
+  "134": {
+    "name": "Choked Estuary",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "As this land enters, you may reveal an Island or Swamp card from your hand. If you don't, this land enters tapped.\n{T}: Add {U} or {B}."
+  },
+  "135": {
+    "name": "Jenny Flint",
+    "cost": "1UR",
+    "type": "Legendary Creature — Human Detective",
+    "rules_text": "Partner with Madame Vastra\nFirst strike\nTraining\nWhenever you sacrifice a Clue or Food, put a +1/+1 counter on another target creature you control."
+  },
+  "136": {
+    "name": "Crisis of Conscience",
+    "cost": "4WW",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy all tokens.\n• Destroy all nonland, nontoken permanents."
+  },
+  "137": {
+    "name": "Flatline",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Creatures your opponents control have base power and toughness 0/1 until end of turn."
+  },
+  "138": {
     "name": "Sheltered Thicket",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {R} or {G}.)"
   },
-  "50": {
+  "139": {
+    "name": "Canopy Vista",
+    "cost": "",
+    "type": "Land — Forest Plains",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {W} or {G}.)"
+  },
+  "140": {
+    "name": "Dreamroot Cascade",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {G} or {U}."
+  },
+  "141": {
+    "name": "Cinder Glade",
+    "cost": "",
+    "type": "Land — Mountain Forest",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {R} or {G}.)"
+  },
+  "142": {
+    "name": "Haunted Ridge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {B} or {R}."
+  },
+  "143": {
     "name": "Throes of Chaos",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Cascade\nRetrace"
   },
-  "51": {
+  "144": {
+    "name": "Frontier Bivouac",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}."
+  },
+  "145": {
     "name": "Temple of Plenty",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {G} or {W}."
   },
-  "52": {
+  "146": {
     "name": "Talisman of Unity",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {G} or {W}. This artifact deals 1 damage to you."
   },
-  "53": {
+  "147": {
+    "name": "Hero's Blade",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +3/+2.\nWhenever a legendary creature you control enters, you may attach this Equipment to it.\nEquip {4}"
+  },
+  "148": {
+    "name": "Rotating Fireplace",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "This artifact enters tapped with a time counter on it.\n{T}: Add an amount of {C} equal to the number of time counters on this artifact.\n{4}, {T}: Time travel. Activate only as a sorcery."
+  },
+  "149": {
+    "name": "Deserted Beach",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {W} or {U}."
+  },
+  "150": {
+    "name": "Rogue's Passage",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{4}, {T}: Target creature can't be blocked this turn."
+  },
+  "151": {
     "name": "Talisman of Impulse",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This artifact deals 1 damage to you."
   },
-  "54": {
+  "152": {
+    "name": "Sunbaked Canyon",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {R} or {W}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "153": {
+    "name": "Astrid Peth",
+    "cost": "1W",
+    "type": "Legendary Creature — Human",
+    "rules_text": "Whenever Astrid Peth enters or attacks, create a Food token.\nBrand-new Sky — Whenever you sacrifice a Clue or Food, Astrid Peth explores."
+  },
+  "154": {
     "name": "Think Twice",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Draw a card.\nFlashback {2}{U}"
+  },
+  "155": {
+    "name": "Jenny, Generated Anomaly",
+    "cost": "2RW",
+    "type": "Legendary Creature — Time Lord Soldier",
+    "rules_text": "Double strike\nWhenever Jenny deals combat damage to a player, it explores."
   }
 }

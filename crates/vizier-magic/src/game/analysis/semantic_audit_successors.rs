@@ -17,13 +17,17 @@ pub(in crate::game::analysis) fn audit_successors(
     let super::reference_export::BoundExport {
         graph,
         snapshots: bindings,
+        concealed_progress,
         ..
     } = super::reference_export::export_bound(engine, &context, None)?;
     if graph.snapshots != view.recipient().graph().snapshots {
         return Err(SimulationError::InvalidObservation);
     }
     let strict = super::source_successors::required(engine.card_pack().catalog(), &graph);
-    let mut successors = crate::SemanticRootHypothesis::default();
+    let mut successors = crate::SemanticRootHypothesis {
+        concealed_progress,
+        ..crate::SemanticRootHypothesis::default()
+    };
     let mut chronology = BTreeMap::<_, BTreeMap<_, _>>::new();
     let mut separated = BTreeSet::new();
     opaque::populate(engine, &context, &graph, &mut successors)?;
@@ -32,7 +36,7 @@ pub(in crate::game::analysis) fn audit_successors(
             crate::SemanticIncarnation::Present(_) => continue,
             crate::SemanticIncarnation::Departed(incarnation) => incarnation,
         };
-        if snapshot.representation.is_token() || snapshot.representation.is_spell_copy() {
+        if snapshot.representation.leaves_no_card() {
             continue;
         }
         let id = bindings

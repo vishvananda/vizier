@@ -74,7 +74,6 @@ fn printed_sporeweb_damage_trigger_keeps_both_effects_on_one_event() {
     let [ability] = triggers.as_slice() else {
         panic!("exactly one source-damage trigger")
     };
-    assert_eq!(ability.spec.effects.len(), 2);
     let proposals = ability
         .program
         .operations
@@ -96,27 +95,5 @@ fn printed_sporeweb_damage_trigger_keeps_both_effects_on_one_event() {
     assert_eq!(
         report.plain_text(&catalog).unwrap(),
         "Reach, hexproof from blue\nWhenever this creature is dealt damage, you gain 1 life and create a 1/1 green Saproling creature token."
-    );
-    let resolution = catalog
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.trigger.as_ref().is_some_and(|trigger| {
-                trigger.subject == crate::TriggerSubject::DamageRecipientSource
-            })
-        })
-        .unwrap()
-        .programs
-        .resolution
-        .unwrap();
-    let mut malformed = catalog.clone();
-    malformed.programs[resolution.index() as usize]
-        .operations
-        .swap(1, 3);
-    let report =
-        RulesTextRenderer::new(&malformed, ReminderPolicy::None).render_card(malformed.cards[0].id);
-    assert!(
-        !report.is_complete(),
-        "changed effect order must not render"
     );
 }

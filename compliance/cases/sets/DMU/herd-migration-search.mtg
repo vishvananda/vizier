@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.herd-migration-search";
+case = "Discarding Herd Migration searches for a basic land card, shuffles and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Herd Migration"];
+covers = ["602.2", "701.23a", "701.24a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "dfdc0eab-309b-4441-a94c-930c6dde4c48" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $wanted; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $wanted;
+}

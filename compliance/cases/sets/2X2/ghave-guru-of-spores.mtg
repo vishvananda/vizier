@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.2X2.ghave-guru-of-spores";
+case = "Ghave enters with five counters, makes Saprolings from counters of its own creatures and turns a Saproling into one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Ghave, Guru of Spores"];
+covers = ["614.12", "602.2b", "111.4", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e579a72f-4933-40fe-9e57-96f8d65370bc" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+  A activate $card ability printed 2 choosing { sacrifice = $helper; };
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; target_group 1 = [$target]; };
+}

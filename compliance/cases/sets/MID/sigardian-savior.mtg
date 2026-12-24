@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MID.sigardian-savior";
+case = "A cast Sigardian Savior returns two small creature cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Sigardian Savior"];
+covers = ["603.6a", "603.4", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, black: 1, colorless: 7 };
+  mana B = {};
+  card oracle "14bc9e20-a6ad-4eca-8c5c-5459ce078d9a" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "14bc9e20-a6ad-4eca-8c5c-5459ce078d9a" as $card2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $big { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$g1, $g2];
+  A pass priority; B pass priority;
+  A cast $fault choosing { variable x = 1; };
+  A cast $zombify targeting $card2;
+}

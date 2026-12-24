@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZNR.shadow-stinger-self";
+case = "Shadow Stinger cannot tap itself to pay for its own ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Shadow Stinger"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "214562b1-fdf0-4d5d-93f0-594b31b80bb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $card; };
+}

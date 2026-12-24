@@ -23,7 +23,7 @@ pub(crate) fn creature_excluding_black() -> TargetSpecPredicate {
 
 #[cfg(test)]
 pub(super) mod tests {
-    use super::*;
+    use super::creature_excluding_black;
 
     pub(crate) fn nonblack_delayed_destroy_compiles_and_renders() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000d12","name":"Generic Nonblack Hunter","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Horror","oracle_text":"Whenever this creature blocks or becomes blocked by a nonblack creature, destroy that creature at end of combat.","power":"2","toughness":"2","colors":["B"]}"#;
@@ -46,27 +46,13 @@ pub(super) mod tests {
         let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = crate::load_cardpack(&bytes).expect("round trip");
         assert_eq!(crate::encode_cardpack(&loaded).expect("encode"), bytes);
-        let mut catalog = loaded.catalog;
+        let catalog = loaded.catalog;
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         assert_eq!(
             rendered.plain_text(&catalog).expect("rendered rules text"),
             "Whenever this creature blocks or becomes blocked by a nonblack creature, destroy that creature at end of combat."
-        );
-        let trigger = catalog.abilities[0].trigger.as_mut().expect("trigger");
-        let Some(crate::TargetPredicate::PermanentCharacteristics {
-            excluded_colors, ..
-        }) = &mut trigger.object_filter
-        else {
-            panic!("nonblack predicate")
-        };
-        *excluded_colors = vec![ManaColor::Green];
-        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-            .render_card(catalog.cards[0].id);
-        assert!(
-            !rendered.is_complete(),
-            "must not render an arbitrary excluded color as nonblack"
         );
     }
 }

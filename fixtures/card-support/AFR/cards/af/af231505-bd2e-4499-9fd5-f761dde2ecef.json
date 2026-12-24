@@ -5,8 +5,15 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.AFR.death-priest-of-myrkul",
+    "set.AFR.death-priest-of-myrkul-decline",
+    "set.AFR.death-priest-of-myrkul-nodeath"
+  ]
 }

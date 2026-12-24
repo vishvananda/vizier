@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.P02.town-sentry-ended";
+case = "The bonus of Town Sentry keeps it alive in combat and is gone on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Town Sentry"];
+covers = ["611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ec1ac4df-b031-43b4-a2de-ca58a1599053" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec1ac4df-b031-43b4-a2de-ca58a1599053" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $adraw; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $att];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

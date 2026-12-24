@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.turn_history.token_exiled";
+case = "An exiled token is not a card put into exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-token-exiled"];
+covers = ["108.2b", "111.1", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "97e1fcdf-04e8-40cf-b04a-8505d9b7cecc" as $ennis { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 3 };
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $swords targeting $created_token_1;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

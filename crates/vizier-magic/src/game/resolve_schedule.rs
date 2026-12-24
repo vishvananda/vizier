@@ -71,19 +71,32 @@ pub(super) fn plan(
             )?
         }
         ProgramEffect::CreateDelayedTriggeredAbility {
-            next_spell,
+            ability, captures, ..
+        } if super::super::reflexive_creation::companion(engine.pack.catalog(), *ability)
+            .is_some() =>
+        {
+            if let Some(child) =
+                super::super::reflexive_creation::companion(engine.pack.catalog(), *ability)
+            {
+                plan.mutations
+                    .extend(super::super::reflexive_creation::queue(
+                        engine,
+                        child,
+                        ObjectReference::Live(spell_object),
+                        spell.controller,
+                        captures,
+                    )?);
+            }
+            return Ok(true);
+        }
+        ProgramEffect::CreateDelayedTriggeredAbility {
             ability,
             subject,
             duration,
             captures,
         } => {
             let id = plan.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-            let create = if *next_spell {
-                super::super::schedule::next_spell_program_event
-            } else {
-                super::super::schedule::triggered_program_event
-            };
-            create(
+            super::super::schedule::triggered_program_event(
                 engine,
                 id,
                 context(spell.controller),

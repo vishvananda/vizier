@@ -6,7 +6,18 @@
     "57"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.EXO.dauthi-cutthroat",
+    "set.EXO.dauthi-cutthroat-block",
+    "set.EXO.dauthi-cutthroat-block-ok",
+    "set.EXO.dauthi-cutthroat-blocker",
+    "set.EXO.dauthi-cutthroat-blocker-ok",
+    "set.EXO.dauthi-cutthroat-target",
+    "set.EXO.dauthi-cutthroat-target-ok"
+  ]
 }

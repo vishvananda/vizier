@@ -5,8 +5,19 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.GNT.cruel-revival",
+    "set.GNT.cruel-revival-legal",
+    "set.GNT.cruel-revival-none",
+    "set.GNT.cruel-revival-notz",
+    "set.GNT.cruel-revival-theirs",
+    "set.GNT.cruel-revival-two",
+    "set.GNT.cruel-revival-zombie"
+  ]
 }

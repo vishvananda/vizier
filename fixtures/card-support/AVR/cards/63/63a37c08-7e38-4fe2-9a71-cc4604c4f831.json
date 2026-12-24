@@ -5,8 +5,15 @@
   "collector_numbers": [
     "200"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight"
+  ],
+  "set_cases": [
+    "set.AVR.ulvenwald-tracker",
+    "set.AVR.ulvenwald-tracker-first",
+    "set.AVR.ulvenwald-tracker-own",
+    "set.AVR.ulvenwald-tracker-same"
+  ]
 }

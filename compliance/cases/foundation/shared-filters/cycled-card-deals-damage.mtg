@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.shared_filters.cycled_card_deals_damage";
+case = "A cycled Resounding Thunder deals damage from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "shared-filters", "persistence:shared-filters-cycled-card-deals-damage"];
+covers = ["113.7a", "120.7", "702.29a", "702.29c"];
+
+state {
+  player B { life = 20; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 5 };
+  card oracle "b0e1d26e-2fa1-4826-bfe9-01b0bd2c138b" as $thunder { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $thunder ability printed 2 hold;
+  checkpoint;
+  A choose for $thunder choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

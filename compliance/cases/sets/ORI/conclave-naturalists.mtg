@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ORI.conclave-naturalists";
+case = "One Naturalists destroys an artifact, a second one an enchantment, and a third one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Conclave Naturalists"];
+covers = ["603.6a", "115.1d", "603.5", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 12 };
+  mana B = {};
+  card oracle "cb5de977-d420-41cc-85f0-6ffee8bbeff1" as $a { owner = A; zone = hand; }
+  card oracle "cb5de977-d420-41cc-85f0-6ffee8bbeff1" as $b { owner = A; zone = hand; }
+  card oracle "cb5de977-d420-41cc-85f0-6ffee8bbeff1" as $c { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $a;
+  A choose for $a choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = true;
+  A cast $b;
+  A choose for $b choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+  A choose for $b choice 0 = true;
+  A cast $c;
+  A choose for $c choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $c choice 0 = false;
+}

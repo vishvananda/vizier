@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ACR.towering-viewpoint";
+case = "A creature that gains flying from Towering Viewpoint can block a flier, and the Viewpoint blocks one with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Towering Viewpoint"];
+covers = ["702.9b", "702.17b", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "46c404c3-636a-4945-a61c-62f013a9c50f" as $view { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$d1, $d2] at A hold;
+  B pass priority;
+  A activate $view ability printed 2 hold targeting $bears;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$view -> $d1, $bears -> $d2];
+}

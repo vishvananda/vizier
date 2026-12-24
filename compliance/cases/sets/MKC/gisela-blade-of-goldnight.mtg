@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKC.gisela-blade-of-goldnight";
+case = "Gisela halves damage to her side rounded up, doubles damage to the opposing side, escapes a ground sweeper and strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Gisela, Blade of Goldnight"];
+covers = ["614.1a", "615.1a", "702.9b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 3 };
+  card oracle "66f9f325-5e8e-4ebf-b5b3-c6410d80f2c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $fault choosing { variable x = 3; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $card];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMC.unite-the-coalition-repeat";
+case = "The destroy mode takes an enchantment and, chosen again, an artifact, and the damage mode chosen twice hits a player twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Unite the Coalition"];
+covers = ["700.2d", "701.8a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "164651c5-b831-4070-8491-16d30ac8395b" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2, mode 4, mode 4, mode 5, mode 5]; target_group 1 = [A]; target_group 2 = [B]; target_group 3 = [B]; target_group 4 = [$seal]; target_group 5 = [$sword]; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.subtype_change.replaced_type_loses_anthem";
+case = "A Goblin that becomes a Serpent is no longer a Goblin for Goblin King";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "subtype-change", "persistence:subtype-change-replaced-type-loses-anthem"];
+covers = ["205.1a", "611.2a", "613.1d", "613.1e", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $replaced { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "822b6d56-939a-42b9-b50c-9a8ba50ec3ad" as $ambush { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ambush targeting $replaced hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

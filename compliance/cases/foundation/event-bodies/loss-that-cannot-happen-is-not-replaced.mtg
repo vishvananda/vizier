@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.event_bodies.loss_that_cannot_happen_is_not_replaced";
+case = "Platinum Angel keeps the loss from happening, so Exquisite Archangel stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-bodies"];
+covers = ["101.2", "104.3b", "614.17"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 2; }
+  card oracle "472efb69-47c8-4c93-b60a-f6dba4364b8c" as $angel { owner = A; controller = A; zone = battlefield; }
+  card oracle "b148578c-c0bf-4785-b97c-4b6f83028008" as $platinum { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast $shock targeting A;
+}

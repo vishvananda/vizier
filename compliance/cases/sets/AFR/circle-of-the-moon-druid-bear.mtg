@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.circle-of-the-moon-druid-bear";
+case = "During its turn the Druid is a 4/2 Bear without its other creature types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Circle of the Moon Druid"];
+covers = ["613.1d", "613.4b", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "90569b99-8b63-4d2e-b7de-b578b8adbdcb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECC.seaside-citadel";
+case = "Seaside Citadel enters tapped and each of three untapped copies pays for a spell of one printed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Seaside Citadel"];
+covers = ["106.1", "605.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "2ae77795-6a80-498b-bf69-6fd612f601e4" as $entered { owner = A; zone = hand; }
+  card oracle "2ae77795-6a80-498b-bf69-6fd612f601e4" as $land_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_green { owner = A; zone = hand; }
+  card oracle "2ae77795-6a80-498b-bf69-6fd612f601e4" as $land_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $spell_white { owner = A; zone = hand; }
+  card oracle "2ae77795-6a80-498b-bf69-6fd612f601e4" as $land_blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_blue { owner = A; zone = hand; }
+}
+
+actions {
+  A play $entered;
+  A cast $spell_green;
+  A cast $spell_white;
+  A cast $spell_blue;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.shed-weakness";
+case = "Shed Weakness gives +2/+2 and removes exactly one of two -1/-1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Shed Weakness"];
+covers = ["613.4c", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+mana A = { green: 1 };
+  mana B = {};
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { counters = {"-1/-1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3390776-66cc-4e0a-a034-701793b05db8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A choose for $card choice 0 = true;
+}

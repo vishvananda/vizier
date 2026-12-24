@@ -1,0 +1,49 @@
+compliance = 5;
+id = "foundation.effects.delayed_aura_ability_controller";
+case = "Gift of Immortality returns under its delayed ability controller when another player owns it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aura", "death-trigger", "delayed-trigger", "control", "attachment"];
+covers = ["303.4", "400.7", "603.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_draw { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_draw { owner = B; zone = library; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $two { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $three { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $four { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $five { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $six { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $seven { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $eight { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $nine { owner = B; controller = B; zone = battlefield; }
+
+}
+
+actions {
+  A cast oracle "2c11c72f-5b04-47d8-bdf8-8d9d197ebc1b" as $gift targeting $host;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B activate $one ability printed 1;
+  B activate $two ability printed 1;
+  B activate $three ability printed 1;
+  B activate $four ability printed 1;
+  B activate $five ability printed 1;
+  B activate $six ability printed 1;
+  B activate $seven ability printed 1;
+  B activate $eight ability printed 1;
+  B activate $nine ability printed 1;
+  B cast oracle "d599a38c-7719-443e-bb59-55bd43a8fee6" as $theft targeting $gift;
+  B cast oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $destroy targeting $host;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

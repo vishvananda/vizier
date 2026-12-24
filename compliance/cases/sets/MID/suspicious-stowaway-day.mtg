@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MID.suspicious-stowaway-day";
+case = "Two spells by the active player in one turn make it day, and the night face turns back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Suspicious Stowaway // Seafaring Werewolf"];
+covers = ["702.145e", "731.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "da412474-1da8-409b-bd7b-87cbfc239fb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn; }
+}
+
+actions {
+  B cast $o1;
+  B cast $o2;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -15,14 +15,42 @@ use vizier_core::{ObjectId, PlayerId};
 pub(in crate::game) mod faces;
 
 /// The public exile receipt can include cards whose cast legality depends on
-/// resources the waiting player cannot observe.
+/// resources the waiting player cannot observe. The cards of an offer can be
+/// hidden, so an offer asks also when none of them can be cast. It does not ask
+/// when every player sees that each card is a land and it takes no land.
 pub(in crate::game) fn private_offer(engine: &MagicEngine, request: &DrawCastInstruction) -> bool {
-    request.exile_play.is_some()
-        && request.drawn.iter().any(|&object| {
-            engine
-                .card_definition(object)
-                .is_none_or(|card| !faces::only_land_forms(&engine.pack, card))
-        })
+    let offered = request.offer.is_some_and(|offer| {
+        request
+            .drawn
+            .iter()
+            .any(|&object| offer.terms.lands || !public_land(engine, object))
+    });
+    offered
+        || (request.exile_play.is_some()
+            && request.drawn.iter().any(|&object| {
+                engine
+                    .card_definition(object)
+                    .is_none_or(|card| !faces::only_land_forms(&engine.pack, card))
+            }))
+}
+
+/// A face-up land card in exile or in a graveyard.
+fn public_land(engine: &MagicEngine, object: ObjectId) -> bool {
+    let Some(row) = engine.state.active_object(object) else {
+        return false;
+    };
+    (row.location == engine.location(ZoneKind::Exile, None)
+        || engine
+            .rules_query()
+            .owner(object)
+            .is_some_and(|owner| row.location == engine.location(ZoneKind::Graveyard, Some(owner))))
+        && row
+            .representation
+            .card_like()
+            .is_some_and(|card| card.face.face_down.is_none())
+        && engine
+            .card_definition(object)
+            .is_some_and(|card| faces::only_land_forms(&engine.pack, card))
 }
 
 pub(in crate::game) fn cancel_cast(engine: &mut MagicEngine) -> Option<MagicOutcome> {
@@ -31,8 +59,8 @@ pub(in crate::game) fn cancel_cast(engine: &mut MagicEngine) -> Option<MagicOutc
         return None;
     };
     let player = cursor.decision_player;
-    let parent =
-        draw_cast::cast_context(engine, card, player).filter(|_| draw_cast::normal_play(engine))?;
+    let parent = draw_cast::cast_context(engine, card, player)
+        .filter(|_| draw_cast::chooses_face(engine))?;
     let meta = cursor.meta;
     let mut evaluation = cursor.evaluation.clone()?;
     let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
@@ -269,6 +297,40 @@ pub(in crate::game) fn receipt_bound(
     }
 }
 
+/// A recipient root can account for the spells that an offer cast, which
+/// are on the stack above the resolving object.
+pub(in crate::game) fn proves_offered_casts(
+    engine: &MagicEngine,
+    parent: ObjectId,
+    player: PlayerId,
+    above: &[ObjectId],
+) -> bool {
+    let query = engine.rules_query();
+    let Some(program) = query
+        .stack_spell(parent)
+        .map(|spell| spell.program)
+        .or_else(|| engine.stack_ability(parent).map(|ability| ability.program))
+    else {
+        return false;
+    };
+    // An offer keeps no receipt. The resolution can put only the spells that
+    // its chooser casts above its object (rule 603.3).
+    engine
+        .pack
+        .verified_program(program)
+        .is_some_and(|(program, _)| {
+            crate::game::program_action::contains(
+                &program.operations,
+                vizier_rules::ActionKind::OfferPlays,
+            )
+        })
+        && above.iter().all(|&spell| {
+            query.stack_spell(spell).is_some_and(|spell| {
+                spell.controller == player && spell.cast_via != crate::state::CastMethod::Copy
+            })
+        })
+}
+
 /// A recipient root can account for each overlying spell with a different
 /// departed exile receipt. Retained observations provide ownership and
 /// definition, while each incarnation has its own local physical witness.
@@ -357,7 +419,7 @@ pub(in crate::game) fn land_entry_parent(
     let EvaluationRequest::DrawCast(request) = evaluation.requests.front()? else {
         return None;
     };
-    if request.exile_play != Some(ExilePlayStage::PlayArrivals)
+    if !draw_cast::plays_lands(request)
         || request.selected != Some(card)
         || request.player != cursor.decision_player
         || !can_play_land(engine, request.player, card, cursor.cast_face)
@@ -370,7 +432,14 @@ pub(in crate::game) fn land_entry_parent(
     {
         return None;
     }
-    let rebuilt = draw_cast::rebuild(engine, parent, request.drawn.clone(), Some(card)).ok()?;
+    let rebuilt = draw_cast::rebuild(
+        engine,
+        parent,
+        request.drawn.clone(),
+        Some(card),
+        request.count,
+    )
+    .ok()?;
     (rebuilt == *evaluation).then_some(parent)
 }
 
@@ -390,12 +459,13 @@ fn play_land(
     let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
         return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
     };
-    let Some(choices) = crate::game::land_entry_values::choices(engine, card, face, request.player)
+    let Some(choices) =
+        crate::game::land_entry_values::choices(engine, card, face, request.player, &[])
     else {
         return crate::game::command::faulted(EngineFault::AbilityDefinition);
     };
     if choices.is_empty() {
-        return finish_land(engine, meta, parent, card, face, Vec::new());
+        return finish_land(engine, meta, parent, card, face, Vec::new(), None);
     }
     request.selected = Some(card);
     let mut entry = match InFlightAction::for_land_entry_values(
@@ -420,6 +490,7 @@ pub(in crate::game) fn finish_land(
     card: ObjectId,
     face: Option<FaceDefId>,
     designations: Vec<DesignationState>,
+    copy: Option<&crate::state::CopyState>,
 ) -> MagicOutcome {
     let outcome = (|| {
         let mut evaluation = engine
@@ -430,7 +501,7 @@ pub(in crate::game) fn finish_land(
         let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
             return Err(EngineFault::InvalidInFlightCursor);
         };
-        if request.exile_play != Some(ExilePlayStage::PlayArrivals) {
+        if !draw_cast::plays_lands(request) {
             return Err(EngineFault::InvalidInFlightCursor);
         }
         let events = crate::game::land_play_permission::entry_events(
@@ -439,12 +510,17 @@ pub(in crate::game) fn finish_land(
             card,
             face,
             designations,
+            copy,
         )?
         .ok_or(EngineFault::ZoneChange)?;
-        request.selected = None;
-        request.drawn.retain(|&id| id != card);
+        if request.offer.is_some() {
+            draw_cast::take_play(engine, &mut evaluation, card)?;
+        } else {
+            request.selected = None;
+            request.drawn.retain(|&id| id != card);
+        }
         let prefix = Prefix::FinishRequest(crate::game::command::BoundaryPlan {
-            after: Vec::from(events),
+            after: events,
             ..Default::default()
         });
         let before = engine.in_flight.clone();

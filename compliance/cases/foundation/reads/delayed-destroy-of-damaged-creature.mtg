@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.reads.delayed_destroy_of_damaged_creature";
+case = "Lowland Basilisk destroys the creature that it damaged at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "delayed-trigger", "boundary:recipient-root-order", "persistence:reads-delayed-destroy"];
+covers = ["511.2", "603.7", "603.7c"];
+
+state {
+  card oracle "effe239e-ade0-4ee2-99d7-f93b2f5ef585" as $basilisk { owner = A; controller = A; zone = battlefield; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$basilisk] at B hold;
+  A pass priority; B pass priority;
+  B block [$turtle -> $basilisk];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

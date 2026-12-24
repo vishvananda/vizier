@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.2X2.centaur-battlemaster";
+case = "Centaur Battlemaster grows once for the spell of its controller that targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Centaur Battlemaster"];
+covers = ["603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = { blue: 1 };
+  card oracle "4b854749-f3a5-4199-bbfa-83090b8ccc25" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze1 { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze2 { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d2; }
+}
+
+actions {
+  A cast $haze1 targeting $hero;
+  A cast $haze2 targeting $other;
+  A pass priority;
+  B cast $tw targeting $hero;
+  B choose for $tw choice 0 = decline;
+}

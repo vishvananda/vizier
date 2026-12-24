@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.arm-mounted-anchor-cheap";
+case = "With one card in hand Arm-Mounted Anchor equips without mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Arm-Mounted Anchor"];
+covers = ["601.2f", "702.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "70f3bc78-201f-4c56-b87b-9e8f2db9f7f7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h1 { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bearer;
+}

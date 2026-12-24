@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.created_at_end.weird_end";
+case = "Thunderheads exiles its Weird at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-at-end", "persistence:created-at-end-weird-end"];
+covers = ["111.1", "111.7", "400.7", "603.7", "513.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9c5bc3a7-42fe-4f8f-b799-ece7dd98ea4d" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

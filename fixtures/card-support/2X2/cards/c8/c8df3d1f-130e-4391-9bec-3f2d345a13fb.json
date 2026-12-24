@@ -5,8 +5,15 @@
   "collector_numbers": [
     "124"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.2X2.sparkmage-s-gambit",
+    "set.2X2.sparkmage-s-gambit-fewer",
+    "set.2X2.sparkmage-s-gambit-too-many"
+  ]
 }

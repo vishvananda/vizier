@@ -1,0 +1,762 @@
+//! Owner of a `PlayerRule::PlayPermission` that a resolving spell or ability
+//! gives for the cards of an earlier instruction (rules 400.7, 601.3 and
+//! 611.2c). The permission is one engine operation over a set register; the
+//! action and the filter are its data. The move that found the cards is an
+//! ordinary move.
+//!
+//! The filter is read by the static owner's reader. The set must be cards that
+//! an exile moved, because the engine gives a permission only in exile and a
+//! set in another zone would give none.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    DurationKind, DurationPlayer, DurationStep, EntryTerm, Operation, PlayActions, PlayFrequency,
+    PlayPermission, PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register,
+    ValueType,
+};
+
+use crate::gather::Gather as _;
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability, Refused};
+use super::continuous::Effect;
+use super::objects::{self, Objects};
+use super::{move_results, play_terms, players};
+
+fn gap(lowering: &mut Lowering, rule: &ir::PlayerRule, name: &'static str) -> Refused {
+    lowering.refuse("PlayerRule", rule, NodeCapability::Engine(name))
+}
+
+fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
+    lowering.refuse("PlayerRule", rule, NodeCapability::Engine(gap))
+}
+
+/// Grant the permissions of an effect whose every change is one. `None` is
+/// another effect.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    effect: &Effect<'_>,
+) -> Option<Lowered<()>> {
+    // A permission for a whole zone names no cards of an earlier
+    // instruction, unless the zone is narrowed to such cards. It is a timed
+    // player rule.
+    if effect.changes.is_empty()
+        || !effect.changes.iter().all(|change| {
+            matches!(
+                change,
+                ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })
+                    if !matches!(cards, ir::ObjectSet::Zone { .. })
+                        || narrowed(cards).is_some()
+            )
+        })
+    {
+        return None;
+    }
+    Some(effect.changes.iter().try_for_each(|change| {
+        let ir::Change::PlayerRule(rule) = change else {
+            return Err(lowering.refuse(
+                "Change",
+                change,
+                NodeCapability::Engine("no permission reader for this player rule"),
+            ));
+        };
+        grant(lowering, scope, effect, rule)
+    }))
+}
+
+fn grant(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    effect: &Effect<'_>,
+    rule: &ir::PlayerRule,
+) -> Lowered<()> {
+    let ir::PlayerRule::PlayPermission {
+        cards,
+        origins,
+        action,
+        filter,
+        terms,
+        cast_effects,
+        counter_payment,
+    } = rule
+    else {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission reader for this player rule",
+        ));
+    };
+    if counter_payment.is_some() {
+        return Err(gap(
+            lowering,
+            rule,
+            "counters paid to play under a permission",
+        ));
+    }
+    // "Once each turn" of an effect that ends with the turn is that many
+    // uses.
+    let turn_only = matches!(effect.duration, ir::Duration::EndOfTurn);
+    let (terms, frequency) = grant_terms(terms.as_deref(), cast_effects.as_deref(), turn_only)
+        .map_err(|name| gap(lowering, rule, name))?;
+    let stated = Stated {
+        cards,
+        origins: Some(&origins.0),
+        action,
+        filter,
+        terms,
+        frequency,
+    };
+    emit(lowering, scope, effect, rule, &stated)
+}
+
+/// "You may play one of those cards this turn" can be written as an action
+/// with a use limit each turn. For an effect that ends with the turn, the
+/// limit is the count of the grant's uses. `None` is another action.
+pub(super) fn limited_action(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    effect: &Effect<'_>,
+    rule: &ir::PlayerRule,
+) -> Option<Lowered<()>> {
+    let (operation, limit, during) = super::library_access::play_permission::offered_play(rule)?;
+    let ir::Operation::PlayCards {
+        actor,
+        action,
+        cards,
+        count,
+        terms,
+        group,
+    } = operation
+    else {
+        return None;
+    };
+    let Some(ir::PlayLimit::EachTurn(uses)) = limit else {
+        return None;
+    };
+    // The permission is over cards of an earlier instruction.
+    if (matches!(cards, ir::ObjectSet::Zone { .. }) && narrowed(cards).is_none())
+        || during.is_some()
+    {
+        return None;
+    }
+    let held = matches!(
+        count,
+        ir::Count::UpTo(ir::Expr::Constant(held)) | ir::Count::Exactly(ir::Expr::Constant(held))
+            if *held == *uses
+    );
+    let uses = u8::try_from(*uses)
+        .ok()
+        .filter(|uses| (1..=253).contains(uses));
+    let (Some(uses), true) = (uses, held) else {
+        return None;
+    };
+    if !matches!(effect.duration, ir::Duration::EndOfTurn)
+        || !matches!(
+            actor,
+            ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController)
+        )
+        || group.is_some()
+    {
+        return None;
+    }
+    Some((|| {
+        let (terms, frequency) = grant_terms(Some(terms.as_ref()), None, false)
+            .map_err(|name| gap(lowering, rule, name))?;
+        if frequency != PlayFrequency::Unlimited {
+            return Err(gap(lowering, rule, play_terms::USE_LIMIT));
+        }
+        let stated = Stated {
+            cards,
+            origins: None,
+            action,
+            filter: &ir::ObjectFilter::Any,
+            terms,
+            frequency: PlayFrequency::Total(uses),
+        };
+        emit(lowering, scope, effect, rule, &stated)
+    })())
+}
+
+/// What a grant states. The origins are absent where the set of cards alone
+/// names the zone.
+struct Stated<'a> {
+    cards: &'a ir::ObjectSet,
+    origins: Option<&'a [ir::EventZone]>,
+    action: &'a ir::CardPlayAction,
+    filter: &'a ir::ObjectFilter,
+    terms: PlayTerms,
+    frequency: PlayFrequency,
+}
+
+fn emit(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    effect: &Effect<'_>,
+    rule: &ir::PlayerRule,
+    stated: &Stated<'_>,
+) -> Lowered<()> {
+    let &Stated {
+        cards,
+        origins,
+        action,
+        filter,
+        terms,
+        frequency,
+    } = stated;
+    let ir::EffectSubjects::Players(ir::PlayerSet::One(player)) = effect.affected else {
+        return Err(gap(lowering, rule, "permission for another set of players"));
+    };
+    let (cards, stated_zone, tests) = narrowed(cards)
+        .map_or((cards, None, Vec::new()), |(set, zone, tests)| {
+            (set, Some(zone), tests)
+        });
+    // "You may cast this card from your graveyard": an ability that works
+    // only there has its own card there.
+    let own = matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source))
+        && lowering.zones.as_deref() == Some(&[crate::AbilityZone::Graveyard]);
+    let source = if own {
+        Source::OwnGraveyard
+    } else {
+        card_source(scope, cards).map_err(|name| gap(lowering, rule, name))?
+    };
+    let zone = source.zone();
+    // The grant is over one zone, so it would keep cards that left that zone.
+    if stated_zone.is_some_and(|stated| stated != zone) {
+        return Err(gap(lowering, rule, "permission for this set of cards"));
+    }
+    let origin = match zone {
+        PlayZone::Exile => ir::EventZone::Exile,
+        PlayZone::Graveyard => ir::EventZone::Graveyard,
+        PlayZone::LibraryTop => {
+            return Err(refuse(
+                lowering,
+                rule,
+                "no permission for cards in these zones",
+            ));
+        }
+    };
+    if let Some(origins) = origins
+        && !matches!(origins, [named] if std::mem::discriminant(named) == std::mem::discriminant(&origin))
+    {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no permission for cards in these zones",
+        ));
+    }
+    // Only the player who looked at a face-down card may play it (rule
+    // 406.3b), and only the controller of this effect is known to have.
+    if matches!(source, Source::Looked { .. })
+        && !matches!(player, ir::PlayerRef::AbilityController)
+    {
+        return Err(gap(lowering, rule, FACE_DOWN_UNSEEN));
+    }
+    // The offers of a graveyard are those of its owner.
+    if matches!(zone, PlayZone::Graveyard) && !matches!(player, ir::PlayerRef::AbilityController) {
+        return Err(gap(
+            lowering,
+            rule,
+            "permission for another player's graveyard",
+        ));
+    }
+    let actions = match action {
+        ir::CardPlayAction::CastSpell => PlayActions::Spells,
+        ir::CardPlayAction::PlayLand => PlayActions::Lands,
+        ir::CardPlayAction::Either => PlayActions::LandsAndSpells,
+    };
+    // "For as long as you control this": the engine ends it when the
+    // permitted player loses control of the source (rule 611.2b).
+    let controlled = matches!(player, ir::PlayerRef::AbilityController)
+        && matches!(
+            effect.duration,
+            ir::Duration::WhileControlled {
+                player: ir::PlayerRef::AbilityController,
+                object: ir::ObjectRef::Source,
+            }
+        );
+    let duration = if controlled {
+        Some(DurationKind::WhileSource)
+    } else {
+        duration(effect.duration, source)
+    }
+    .ok_or_else(|| gap(lowering, rule, "this duration of a permission"))?;
+    let conjuncts = tests
+        .into_iter()
+        .chain((!matches!(filter, ir::ObjectFilter::Any)).then_some(filter))
+        .gather();
+    let (predicate, words) =
+        super::library_access::permission_predicate(lowering, rule, conjuncts)?;
+
+    let mut inputs = Vec::with_capacity(words.len() + 3);
+    for value in words {
+        let out = scope.emitter.register(ValueType::Subtype);
+        scope.emitter.push(Operation::ConstSubtype { out, value });
+        inputs.push(out);
+    }
+    inputs.push(card_set(lowering, scope, cards, source)?);
+    inputs.push(lowering.field("affected", |lowering| {
+        players::lower_player(lowering, scope, player)
+    })?);
+    let expiry = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: expiry,
+        value: duration,
+    });
+    inputs.push(expiry);
+    scope.emitter.push(Operation::EmitPlayPermission {
+        permission: PlayPermission {
+            zone,
+            cards: PlayPermissionCards::Granted,
+            actions,
+            frequency,
+            window: PlayWindow::AnyTurn,
+            terms,
+        },
+        predicate,
+        inputs,
+    });
+    Ok(())
+}
+
+/// The terms that the casting code applies to a granted permission. The
+/// error is the engine gap that another term needs.
+fn grant_terms(
+    terms: Option<&ir::PlayTerms>,
+    cast_effects: Option<&[ir::PermissionCastEffect]>,
+    turn_only: bool,
+) -> Result<(PlayTerms, PlayFrequency), &'static str> {
+    let read = play_terms::read(terms, cast_effects)?;
+    let uses = match read.limit {
+        None => None,
+        // "You may play one of those cards": the grant counts its uses.
+        Some(ir::PlayLimit::Total(uses)) => Some(uses),
+        Some(ir::PlayLimit::EachTurn(uses)) if turn_only => Some(uses),
+        Some(
+            ir::PlayLimit::EachTurn(_)
+            | ir::PlayLimit::OnePerCardType(_)
+            | ir::PlayLimit::OnePerColorEachTurn,
+        ) => return Err(play_terms::USE_LIMIT),
+    };
+    let frequency = match uses {
+        None => PlayFrequency::Unlimited,
+        Some(uses) => u8::try_from(*uses)
+            .ok()
+            .filter(|uses| (1..=253).contains(uses))
+            .map(PlayFrequency::Total)
+            .ok_or(play_terms::USE_LIMIT)?,
+    };
+    if read.during.is_some() {
+        return Err(play_terms::TURNS);
+    }
+    if read.added.is_some() {
+        return Err(play_terms::ADDED_COST);
+    }
+    if read.alternate.is_some() {
+        return Err(play_terms::ALTERNATE);
+    }
+    if read.cast_filter.is_some() {
+        return Err(play_terms::SECOND_FILTER);
+    }
+    if read.terms.entry != EntryTerm::None {
+        return Err(play_terms::ENTRY);
+    }
+    Ok((read.terms, frequency))
+}
+
+/// Where the permitted cards are.
+#[derive(Debug, Clone, Copy)]
+enum Source {
+    /// The arrivals of the exile of this instruction.
+    Exiled(u32),
+    /// Announced cards of the controller's graveyard.
+    OwnGraveyard,
+    /// The arrivals of the controller's mill of this instruction.
+    Milled(u32),
+    /// The new objects in exile of the move of this instruction, from its
+    /// receipt.
+    Arrived { result: u32, set: Register },
+    /// The arrivals of a face-down exile of this instruction that the
+    /// controller may look at.
+    Looked { result: u32, set: Register },
+    /// The cards that the choice of this instruction took from a domain whose
+    /// every card is in one zone.
+    Chosen {
+        result: u32,
+        set: Register,
+        zone: PlayZone,
+    },
+}
+
+impl Source {
+    const fn zone(self) -> PlayZone {
+        match self {
+            Self::Exiled(_) | Self::Arrived { .. } | Self::Looked { .. } => PlayZone::Exile,
+            Self::OwnGraveyard | Self::Milled(_) => PlayZone::Graveyard,
+            Self::Chosen { zone, .. } => zone,
+        }
+    }
+}
+
+/// The choice whose cards a set names, and whether it names one card.
+fn named_choice(cards: &ir::ObjectSet) -> Option<(u32, bool)> {
+    if let ir::ObjectSet::Selected(result)
+    | ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::After,
+    } = cards
+    {
+        return Some((result.0, false));
+    }
+    if let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        index: 0,
+        phase: ir::ObjectPhase::After,
+    }) = cards
+    {
+        return Some((result.0, true));
+    }
+    None
+}
+
+/// The one zone of every card of the domain of a choice, when the program
+/// shows it: the arrivals of a noted exile or mill, the exile zone, the
+/// controller's graveyard, or a part of one of those. A part is at most as
+/// large as the printed domain, so the walk is linear in it.
+pub(super) fn domain_zone(scope: &Scope, objects: &ir::ObjectSet) -> Option<PlayZone> {
+    if let Some((result, _)) = move_results::arrival_source(objects) {
+        return if move_results::exiled(scope, result) {
+            Some(PlayZone::Exile)
+        } else if move_results::milled_by_controller(scope, result) {
+            Some(PlayZone::Graveyard)
+        } else {
+            scope.card_selections.get(&result).copied()
+        };
+    }
+    if let ir::ObjectSet::Zone {
+        scope: zone,
+        kind: ir::ObjectKind::Card,
+        ..
+    } = objects
+    {
+        if matches!(
+            zone,
+            ir::ZoneScope::Shared(ir::EventZone::Exile)
+                | ir::ZoneScope::Players {
+                    zone: ir::EventZone::Exile,
+                    ..
+                }
+        ) {
+            return Some(PlayZone::Exile);
+        }
+        return matches!(
+            zone,
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            }
+        )
+        .then_some(PlayZone::Graveyard);
+    }
+    if let ir::ObjectSet::Matching { objects, .. } | ir::ObjectSet::Difference { objects, .. } =
+        objects
+    {
+        return domain_zone(scope, objects);
+    }
+    if let ir::ObjectSet::Selected(result) = objects {
+        return scope.card_selections.get(&result.0).copied();
+    }
+    if let ir::ObjectSet::Union(parts) = objects {
+        let (first, rest) = parts.split_first()?;
+        let zone = domain_zone(scope, first)?;
+        return rest
+            .iter()
+            .all(|part| domain_zone(scope, part) == Some(zone))
+            .then_some(zone);
+    }
+    None
+}
+
+const FACE_DOWN_UNSEEN: &str = "permission for a face down card that its player may not see";
+
+/// A set of the cards of an earlier instruction that are still in a zone:
+/// "those cards that remain exiled", or the cards of the exile zone that are
+/// among them and pass other tests. The result names the set, the zone and the
+/// tests.
+type Narrowed<'a> = (&'a ir::ObjectSet, PlayZone, Vec<&'a ir::ObjectFilter>);
+
+fn narrowed(cards: &ir::ObjectSet) -> Option<Narrowed<'_>> {
+    if let ir::ObjectSet::InZone { objects, zone } = cards {
+        let zone = if matches!(zone, ir::EventZone::Exile) {
+            PlayZone::Exile
+        } else if matches!(zone, ir::EventZone::Graveyard) {
+            PlayZone::Graveyard
+        } else {
+            return None;
+        };
+        return Some((objects, zone, Vec::new()));
+    }
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
+        kind: ir::ObjectKind::Card,
+        filter,
+    } = cards
+    else {
+        return None;
+    };
+    let conjuncts = if let ir::ObjectFilter::AllOf(members) = filter {
+        members.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    let mut set = None;
+    let mut tests = Vec::with_capacity(conjuncts.len());
+    for conjunct in conjuncts {
+        if let ir::ObjectFilter::InSet(objects) = conjunct {
+            if set.replace(objects.as_ref()).is_some() {
+                return None;
+            }
+        } else {
+            tests.push(conjunct);
+        }
+    }
+    Some((set?, PlayZone::Exile, tests))
+}
+
+/// The proof of where a set of cards is. A set in another zone than its
+/// grant names would give no permission.
+fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'static str> {
+    if let Some((result, one)) = named_choice(cards)
+        && let Some(zone) = scope.card_selections.get(&result).copied()
+        && let Some((set, maximum)) = scope.selections.get(&result).copied()
+    {
+        // "That card" after a choice of several would not say which.
+        if one && maximum != 1 {
+            return Err("permission for one of several chosen cards");
+        }
+        return Ok(Source::Chosen { result, set, zone });
+    }
+    if let ir::ObjectSet::Targets(slot) = cards {
+        return scope
+            .bindings
+            .group(slot.0)
+            .filter(|group| {
+                scope
+                    .bindings
+                    .own_graveyard_targets
+                    .contains(&group.targets)
+            })
+            .map(|_| Source::OwnGraveyard)
+            .ok_or("permission for target cards");
+    }
+    if let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index }) = cards {
+        return scope
+            .bindings
+            .target(slot.0, *index)
+            .filter(|target| {
+                scope
+                    .bindings
+                    .own_graveyard_targets
+                    .contains(&target.register)
+            })
+            .map(|_| Source::OwnGraveyard)
+            .ok_or("permission for target cards");
+    }
+    // The engine reads a permission over a whole zone only from a permanent.
+    if matches!(cards, ir::ObjectSet::Zone { .. }) {
+        return Err("permission over a zone that a resolution cannot fix");
+    }
+    let result = moved_by(cards).ok_or_else(|| play_terms::card_set_gap(cards))?;
+    if let Some(moved) = scope.face_down_moves.get(&result).copied() {
+        if !moved.seen || matches!(cards, ir::ObjectSet::Matching { .. }) {
+            return Err(FACE_DOWN_UNSEEN);
+        }
+        return Ok(Source::Looked {
+            result,
+            set: moved.arrivals,
+        });
+    }
+    if move_results::milled_by_controller(scope, result) {
+        return Ok(Source::Milled(result));
+    }
+    // A transition moved one object or one announced group. "That card" after
+    // a move of several cards would not say which.
+    let transition = scope.transition_producers.contains(&result)
+        || scope.transitions_after.contains_key(&result);
+    let exiled = transition
+        || if matches!(cards, ir::ObjectSet::One(_)) {
+            move_results::exiled_one(scope, result)
+        } else {
+            move_results::exiled(scope, result)
+        };
+    if exiled {
+        return Ok(Source::Exiled(result));
+    }
+    // A move that was noted for its receipt, as of an object that left the
+    // battlefield. A filter of its arrivals has no reader here.
+    if !matches!(cards, ir::ObjectSet::Matching { .. })
+        && let Some(arrived) = super::receipt::arrivals(scope, result)
+        && arrived.zone == RegionKind::Exile
+        && (arrived.one || !matches!(cards, ir::ObjectSet::One(_)))
+    {
+        return Ok(Source::Arrived {
+            result,
+            set: arrived.set,
+        });
+    }
+    Err("permission cards outside exile")
+}
+
+/// The instruction whose moved cards a set names.
+pub(super) fn moved_by(cards: &ir::ObjectSet) -> Option<u32> {
+    let named = if let ir::ObjectSet::Matching { objects, .. } = cards {
+        objects.as_ref()
+    } else {
+        cards
+    };
+    if let Some((result, zone)) = move_results::arrival_source(named) {
+        return matches!(
+            zone,
+            None | Some(ir::EventZone::Exile | ir::EventZone::Graveyard)
+        )
+        .then_some(result);
+    }
+    if let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        index: 0,
+        phase: ir::ObjectPhase::After,
+    }) = named
+    {
+        return Some(result.0);
+    }
+    None
+}
+
+/// The set register of the permitted cards.
+fn card_set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    cards: &ir::ObjectSet,
+    source: Source,
+) -> Lowered<Register> {
+    if let Source::Arrived { set, .. } | Source::Looked { set, .. } | Source::Chosen { set, .. } =
+        source
+    {
+        return Ok(set);
+    }
+    // Every arrival of a noted move is read as it is: the engine leaves out a
+    // card that is not in exile.
+    if !matches!(cards, ir::ObjectSet::Matching { .. })
+        && let Source::Exiled(result) = source
+        && let Some(arrived) = move_results::exiled_arrivals(scope, result)
+    {
+        return Ok(arrived);
+    }
+    if !matches!(cards, ir::ObjectSet::Matching { .. })
+        && let Source::Milled(result) = source
+        && let Some(arrived) = move_results::arrivals(lowering, scope, cards, result)
+    {
+        return arrived;
+    }
+    let lowered = lowering.field("cards", |lowering| {
+        objects::lower_objects(lowering, scope, cards)
+    })?;
+    let object = match lowered {
+        Objects::Set(set, _) => return Ok(set),
+        Objects::One(object) if object.value_type == ValueType::Object => object,
+        // An announced card is read where it is as the ability resolves.
+        Objects::One(target) if target.value_type == ValueType::Target => {
+            super::game_action::target_object(scope, target)
+        }
+        Objects::One(_) => {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                cards,
+                NodeCapability::Engine("move arrivals that a permission cannot name"),
+            ));
+        }
+    };
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope
+        .emitter
+        .push(Operation::AsObjectSet { out, input: object });
+    Ok(out)
+}
+
+/// The deadline of a grant. "You" in it is the controller of the resolving
+/// ability. The exact incarnation ends a permission that lasts while the card
+/// remains exiled (rule 400.7).
+fn duration(duration: &ir::Duration, source: Source) -> Option<DurationKind> {
+    if matches!(
+        duration,
+        ir::Duration::UntilNext {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            point: ir::TurnPoint::EndStepBegins,
+        }
+    ) {
+        return Some(DurationKind::UntilNextStep {
+            player: DurationPlayer::EffectController,
+            step: DurationStep::End,
+        });
+    }
+    if matches!(duration, ir::Duration::EndOfTurn) {
+        return Some(DurationKind::UntilEndOfTurn);
+    }
+    if matches!(
+        duration,
+        ir::Duration::UntilEndOfNextTurn(ir::PlayerRef::AbilityController)
+    ) {
+        return Some(DurationKind::UntilNextStep {
+            player: DurationPlayer::EffectController,
+            step: DurationStep::Cleanup,
+        });
+    }
+    if matches!(
+        duration,
+        ir::Duration::UntilNextTurn(ir::PlayerRef::AbilityController)
+    ) {
+        return Some(DurationKind::UntilNextTurn {
+            player: DurationPlayer::EffectController,
+        });
+    }
+    if matches!(
+        duration,
+        ir::Duration::UntilNext {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            point: ir::TurnPoint::UpkeepBegins,
+        }
+    ) {
+        return Some(DurationKind::UntilNextStep {
+            player: DurationPlayer::EffectController,
+            step: DurationStep::Upkeep,
+        });
+    }
+    // "For as long as it remains exiled" names the choice or the exile.
+    let (Source::Exiled(result)
+    | Source::Arrived { result, .. }
+    | Source::Looked { result, .. }
+    | Source::Chosen {
+        result,
+        zone: PlayZone::Exile,
+        ..
+    }) = source
+    else {
+        return None;
+    };
+    let while_exiled = matches!(
+        duration,
+        ir::Duration::WhileExiled(ir::ObjectRef::Result {
+            result: named,
+            ..
+        }) if named.0 == result
+    ) || matches!(
+        duration,
+        ir::Duration::WhileAnyExiled(ir::ObjectSet::Transition {
+            result: named,
+            ..
+        }) if named.0 == result
+    );
+    (while_exiled || matches!(duration, ir::Duration::Indefinite))
+        .then_some(DurationKind::Permanent)
+}

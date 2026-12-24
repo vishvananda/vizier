@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entry_payment.searched_land";
+case = "A land put onto the battlefield by a spell asks its controller before it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-payment", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-payment-searched-land"];
+covers = ["614.12a", "614.1c", "608.2c"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "78826359-fe63-44ad-adc4-a17ffcd710e4" as $lore { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $land;
+  }
+}
+
+actions {
+  A cast $lore;
+  A choose for $lore choice 0 = $land;
+  checkpoint;
+  A choose for $lore choice 0 = 2;
+}

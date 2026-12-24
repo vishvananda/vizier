@@ -119,14 +119,16 @@ pub(in crate::state) fn validate_representation(
                 }
             }
             if let Some(copy) = &card_like.copy
-                && (copy.established_at.0 > state.next_timestamp.0
-                    || super::super::validate::validate_object_reference(
-                        state,
-                        game_id,
-                        &copy.copied_from,
-                    )
-                    .is_err()
-                    || validate_copiable_shape(&copy.copiable).is_err())
+                && std::iter::once(&**copy).chain(&copy.beneath).any(|layer| {
+                    layer.established_at.0 > state.next_timestamp.0
+                        || super::super::validate::validate_object_reference(
+                            state,
+                            game_id,
+                            &layer.copied_from,
+                        )
+                        .is_err()
+                        || validate_copiable_shape(&layer.copiable).is_err()
+                })
             {
                 return Err(StateValidationError::InvalidObjectOwner);
             }

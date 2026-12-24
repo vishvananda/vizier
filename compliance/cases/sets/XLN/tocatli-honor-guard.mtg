@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.XLN.tocatli-honor-guard";
+case = "Tocatli Honor Guard stops triggers for its own entering and for another creature but not for an enchantment entering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Tocatli Honor Guard"];
+covers = ["603.2", "603.6a", "603.6d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac946047-4933-4b55-a4eb-85abde1839bb" as $guard { owner = A; zone = hand; }
+  card oracle "91320afd-1d42-4cb5-ae40-4eed2fa91dfe" as $kavu { owner = A; zone = hand; }
+  card oracle "173e86f4-17f3-44f5-8073-78e7e2e12c4a" as $reunion { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  A cast $guard;
+  A cast $kavu;
+  A cast $reunion;
+  A choose for $reunion choice 0 = true;
+  A choose for $reunion choice 0 = $pitch;
+}

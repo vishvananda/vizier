@@ -5,8 +5,15 @@
   "collector_numbers": [
     "153"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.AFR.kick-in-the-door",
+    "set.AFR.kick-in-the-door-bear-blocks",
+    "set.AFR.kick-in-the-door-wall"
+  ]
 }

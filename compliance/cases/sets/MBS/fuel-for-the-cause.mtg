@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MBS.fuel-for-the-cause";
+case = "Fuel for the Cause counters a spell and then gives each chosen permanent and player one more counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Fuel for the Cause"];
+covers = ["701.6a", "701.34a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "667cffdd-8951-4223-8895-fa46e9f14b96" as $card { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $mine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $skipped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  player A { counters = {"poison": 2}; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $card targeting $spell hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = [$mine, $theirs, A];
+}

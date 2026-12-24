@@ -145,11 +145,13 @@ fn hand_entry_freezes_the_exact_proposal() {
     .unwrap()
     .unwrap();
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations: vec![ResolutionMutation::ZoneChanges(vec![movement.clone()])],
         ..InitialPlan::default()
     };
     let Err(EvaluationRequest::EntryDevour(mut request)) =
-        crate::game::resolution_evaluation::freeze_entry_plan(&engine, initial, false).unwrap()
+        crate::game::resolution_evaluation::freeze_entry_plan(&engine, initial, false, &[])
+            .unwrap()
     else {
         panic!("hand entry should suspend for devour");
     };

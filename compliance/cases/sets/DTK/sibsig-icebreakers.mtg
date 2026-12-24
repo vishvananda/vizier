@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DTK.sibsig-icebreakers";
+case = "When Sibsig Icebreakers enters each player discards one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Sibsig Icebreakers"];
+covers = ["603.6a", "701.9a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4880c976-b417-48e4-98a2-9e5a8da0d758" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $a_lost { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $a_kept { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_lost { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_kept { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a_lost];
+  B choose for $card choice 0 = [$b_lost];
+}

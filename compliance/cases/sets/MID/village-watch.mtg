@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.village-watch";
+case = "The cast Watch attacks at once because it has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Village Watch // Village Reavers"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b2ecaae4-41ee-4c61-b5ce-db4364b307fc" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

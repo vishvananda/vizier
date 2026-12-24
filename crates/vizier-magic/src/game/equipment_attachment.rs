@@ -7,20 +7,27 @@ use crate::state::{
     derive_characteristics_shared,
 };
 
+/// An Equipment may be attached to a creature and a Fortification to a land
+/// (rules 301.5 and 301.6). Neither can be a creature itself (rule 301.5c).
 pub(super) fn legal_type_relationship(
     pack: &CardPack,
     equipment: &vizier_content_magic::TypeLine,
     host: &vizier_content_magic::TypeLine,
 ) -> bool {
-    let Some(equipment_subtype) = pack.catalog().registries.subtypes.id_for("Equipment") else {
-        return false;
+    let subtypes = &pack.catalog().registries.subtypes;
+    let has = |name| {
+        subtypes
+            .id_for(name)
+            .is_some_and(|subtype| equipment.subtypes.contains(&subtype))
     };
     let Some(creature_type) = pack.creature_type() else {
         return false;
     };
-    equipment.subtypes.contains(&equipment_subtype)
-        && !equipment.card_types.contains(&creature_type)
-        && host.card_types.contains(&creature_type)
+    let land_type = pack.catalog().registries.card_types.id_for("Land");
+    !equipment.card_types.contains(&creature_type)
+        && (has("Equipment") && host.card_types.contains(&creature_type)
+            || has("Fortification")
+                && land_type.is_some_and(|land| host.card_types.contains(&land)))
 }
 
 /// Detach Equipment whose type relationship or protection makes its host illegal.
@@ -30,7 +37,11 @@ pub(super) fn invalid_relations(
     rules: &CharacteristicRules,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut invalid = Vec::new();
-    let equipment_subtype = pack.catalog().registries.subtypes.id_for("Equipment");
+    let subtypes = &pack.catalog().registries.subtypes;
+    let attaching = [
+        subtypes.id_for("Equipment"),
+        subtypes.id_for("Fortification"),
+    ];
     for (_, relation) in state.relations().iter() {
         let (
             RelationKind::Attachment,
@@ -49,6 +60,7 @@ pub(super) fn invalid_relations(
             continue;
         };
         let printed_equipment = pack.has_subtype(definition, "Equipment")
+            || pack.has_subtype(definition, "Fortification")
             || pack
                 .abilities(definition)
                 .into_iter()
@@ -64,8 +76,10 @@ pub(super) fn invalid_relations(
         let equipment = derive_characteristics_shared(state, pack.catalog(), rules, source)
             .map_err(|_| EngineFault::Characteristics)?;
         if !printed_equipment
-            && !equipment_subtype
-                .is_some_and(|subtype| equipment.type_line.subtypes.contains(&subtype))
+            && !attaching
+                .iter()
+                .flatten()
+                .any(|subtype| equipment.type_line.subtypes.contains(subtype))
         {
             continue;
         }

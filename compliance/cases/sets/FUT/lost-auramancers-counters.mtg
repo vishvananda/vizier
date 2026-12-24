@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FUT.lost-auramancers-counters";
+case = "Each cast copy enters with three time counters, and the one that is destroyed with them searches for nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Lost Auramancers"];
+covers = ["702.63a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "9adf1568-248a-4a41-807e-2d7bc6f4f84d" as $card { owner = A; zone = hand; }
+  card oracle "9adf1568-248a-4a41-807e-2d7bc6f4f84d" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+  A cast $murder targeting $second;
+  A pass priority; B pass priority;
+}

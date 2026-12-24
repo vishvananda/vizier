@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ROE.consume-the-meek";
+case = "Consume the Meek destroys creatures with mana value three or less, a regeneration shield does not save one, and mana value four survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Consume the Meek"];
+covers = ["202.3", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = { black: 1 };
+  card oracle "c2555c38-1bfc-48c1-85aa-7e40117db78b" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $three { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B activate $skel ability printed 1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

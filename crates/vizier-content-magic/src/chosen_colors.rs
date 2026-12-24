@@ -35,15 +35,21 @@ fn program(kind: ProgramKind, operations: Vec<Operation>) -> Program {
 /// Repeated colors pad unused capture slots without changing their set union.
 #[must_use]
 pub fn resolution() -> Program {
-    color_set_resolution(ProgramKind::Resolution)
+    color_set_resolution(ProgramKind::Resolution, DurationKind::Permanent)
 }
 
 #[must_use]
 pub fn trigger_resolution() -> Program {
-    color_set_resolution(ProgramKind::TriggerResolution)
+    color_set_resolution(ProgramKind::TriggerResolution, DurationKind::Permanent)
 }
 
-fn color_set_resolution(kind: ProgramKind) -> Program {
+/// Replace the targeted object's colors only until cleanup.
+#[must_use]
+pub fn until_end_of_turn() -> Program {
+    color_set_resolution(ProgramKind::Resolution, DurationKind::UntilEndOfTurn)
+}
+
+fn color_set_resolution(kind: ProgramKind, lifetime: DurationKind) -> Program {
     let target = Register::new(0, ValueType::Target);
     let player = Register::new(1, ValueType::Player);
     let ability = Register::new(2, ValueType::Ability);
@@ -72,7 +78,7 @@ fn color_set_resolution(kind: ProgramKind) -> Program {
     operations.extend([
         Operation::ConstDuration {
             out: duration,
-            value: DurationKind::Permanent,
+            value: lifetime,
         },
         Operation::ApplyAction {
             kind: ActionKind::CreateContinuousEffect,

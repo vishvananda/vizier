@@ -300,10 +300,7 @@ mod tests {
 
     #[test]
     fn selector_captures_require_the_exact_locked_affected_object() {
-        let pack = crate::CardPack::from_artifact(include_bytes!(
-            "../../../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap();
+        let pack = crate::game::test_support::supported_playtest_pack();
         let forest = pack.id_for_name("Forest").unwrap();
         let engine = MagicEngine::new_with_opening_hands(
             MatchId([199; 16]),

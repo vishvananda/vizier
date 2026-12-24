@@ -2,10 +2,7 @@ use super::*;
 use vizier_rules::{ContributionKind, Operation, ProgramKind, Register, ValueType};
 
 pub(super) fn conditional_station_axes_are_admitted_and_malformed_guards_refused() {
-    let pack = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("pack");
+    let pack = crate::test_packs::supported();
     let mut catalog = pack.catalog;
     let ability = catalog
         .abilities
@@ -117,6 +114,20 @@ pub(super) fn conditional_station_axes_are_admitted_and_malformed_guards_refused
         },
         Operation::Return,
     ];
+    catalog.programs[contribution.program.index() as usize] = program.clone();
+    validate_static(&catalog, &ability, &contribution).expect("conditional color");
+    // A change of control admits no such guard.
+    program.operations = vec![
+        Operation::EmitContribution {
+            kind: ContributionKind::SetController,
+            inputs: Vec::new(),
+        },
+        Operation::Return,
+    ];
+    assert_eq!(
+        crate::decode_static_operations(&program).map(|operations| operations.len()),
+        Ok(1)
+    );
     catalog.programs[contribution.program.index() as usize] = program;
     assert_eq!(
         validate_static(&catalog, &ability, &contribution),

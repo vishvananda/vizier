@@ -18,6 +18,7 @@ fn initialized(churn: bool, count: i64) -> SemanticPosition {
             kind: crate::game::PLUS_ONE_PLUS_ONE_COUNTER,
             before: 0.into(),
             after: count.into(),
+            by: None,
         }])
         .unwrap();
     HypotheticalPosition::new(setup.finish().unwrap(), 114, BTreeMap::new())

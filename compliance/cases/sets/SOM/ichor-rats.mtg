@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOM.ichor-rats";
+case = "Ichor Rats enters and each player gets one poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Ichor Rats"];
+covers = ["603.6a", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "f8148664-49c0-421f-93a5-cd59e4e9ea36" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SNC.black-market-tycoon-tap";
+case = "Black Market Tycoon taps to create one Treasure token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Black Market Tycoon"];
+covers = ["602.2b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "464968a8-865e-4ac8-927e-7c931e3dabb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

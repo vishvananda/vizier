@@ -9,9 +9,9 @@ use super::{
     PendingObjectChoiceDecision,
 };
 use crate::state::{
-    BLOCKED_SINCE_UPKEEP_DESIGNATION, CombatId, CombatStage, CombatState, MagicEventKind,
-    MagicTurnPart, ManaExpiry, ObjectReference, ObjectRole, PhaseKind, PriorityState, RuleTag,
-    RulesSource, StepKind, TurnGrant, TurnId, TurnMachineState, TypedValue, ZoneKind,
+    BLOCKED_SINCE_UPKEEP_DESIGNATION, CombatStage, MagicEventKind, MagicTurnPart, ManaExpiry,
+    ObjectReference, ObjectRole, PhaseKind, PriorityState, RuleTag, RulesSource, StepKind,
+    TurnGrant, TurnId, TurnMachineState, TypedValue, ZoneKind,
 };
 
 pub(super) fn requires_turn_start_capture(
@@ -88,6 +88,9 @@ pub(super) fn push_extra_turn(
 }
 
 type EmptyStackBoundary = fn(&mut MagicEngine, MagicCommandMeta) -> MagicOutcome;
+
+#[path = "turn_phases.rs"]
+pub(super) mod phases;
 
 #[cfg(test)]
 #[path = "turn_designation_tests.rs"]
@@ -178,6 +181,15 @@ impl MagicEngine {
     fn leave_upkeep(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         if self.active_flow().turn.ordinal == 1 && self.active_game().player_ring.len() == 2 {
             self.enter_precombat_main(meta)
+        } else if self.active_player().is_some_and(|player| {
+            phases::has_skip(
+                &self.active_flow().turn,
+                player,
+                vizier_rules::TurnSkipPart::DrawStep,
+            )
+        }) {
+            // A one-time skip is used before a continuous one (CR 616.1).
+            self.leave_phase(meta, PhaseKind::PrecombatMain, true)
         } else {
             match self
                 .active_player()
@@ -206,6 +218,8 @@ impl MagicEngine {
             return faulted(error);
         }
         let plan = BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: mutations,
             before_zone_change_batches: Vec::new(),
@@ -234,33 +248,6 @@ impl MagicEngine {
             return outcome;
         }
         self.commit_with_state_based_plan(meta, RulesSource::Rule(RuleTag(12)), plan, active)
-    }
-
-    fn enter_precombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
-        let active = self.priority_starter();
-        let before_turn = self.active_flow().turn.clone();
-        let after_turn = match with_part(&before_turn, PhaseKind::PrecombatMain, None) {
-            Ok(value) => value,
-            Err(code) => return faulted(code),
-        };
-        let mut mutations = Vec::new();
-        if before_turn.step == Some(StepKind::Upkeep)
-            && let Some(player) = self.active_player()
-        {
-            mutations.extend(self.clear_upkeep_combat_history(player));
-        }
-        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        if let Some(player) = self.active_player() {
-            match super::saga::advance_lore(self.rules_query(), player) {
-                Ok(lore) => mutations.extend(lore),
-                Err(error) => return faulted(error),
-            }
-        }
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
-            return faulted(error);
-        }
-        mutations.push(self.priority_after_passes(active));
-        self.commit(meta, RulesSource::Rule(RuleTag(13)), mutations)
     }
 
     fn clear_upkeep_combat_history(&self, player: PlayerId) -> Vec<MagicEventKind> {
@@ -318,49 +305,6 @@ impl MagicEngine {
                 })
             })
             .collect()
-    }
-
-    fn begin_combat(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
-        let active = self.active_player();
-        let defenders = active
-            .map(|player| self.legal_defenders(player))
-            .unwrap_or_default();
-        if active.is_some() && defenders.is_empty() {
-            return faulted(EngineFault::CombatHasNoDefender);
-        }
-        let before_turn = self.active_flow().turn.clone();
-        let after_turn = match with_part(
-            &before_turn,
-            PhaseKind::Combat,
-            Some(StepKind::BeginningOfCombat),
-        ) {
-            Ok(value) => value,
-            Err(code) => return faulted(code),
-        };
-        let mut mutations = Vec::new();
-        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        mutations.push(MagicEventKind::CombatChanged {
-            game: self.state.active_game_id(),
-            flow: self.active_flow_id(),
-            before: None,
-            after: active.map(|active| CombatState {
-                id: CombatId(self.state.next_transaction.0),
-                phase_owner: active,
-                attacking_players: vec![active],
-                defending_players: defenders,
-                player_attacks: std::collections::BTreeSet::new(),
-                had_attackers: false,
-                stage: CombatStage::Beginning,
-                attackers: Vec::new(),
-                blockers: Vec::new(),
-                damage_step: None,
-            }),
-        });
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
-            return faulted(error);
-        }
-        mutations.push(self.priority_after_passes(self.priority_starter()));
-        self.commit(meta, RulesSource::Rule(RuleTag(20)), mutations)
     }
 
     fn open_attack_declaration(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
@@ -426,61 +370,12 @@ impl MagicEngine {
         self.commit(meta, RulesSource::Rule(RuleTag(22)), mutations)
     }
 
-    fn enter_postcombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
-        self.leave_combat(meta, PhaseKind::PostcombatMain, None, RuleTag(23))
-    }
-
-    fn enter_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
-        let before_turn = self.active_flow().turn.clone();
-        let after_turn = match with_part(&before_turn, PhaseKind::Ending, Some(StepKind::End)) {
-            Ok(value) => value,
-            Err(code) => return faulted(code),
-        };
-        let active = self.priority_starter();
-        let mut mutations = Vec::new();
-        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
-            return faulted(error);
-        }
-        mutations.push(self.priority_after_passes(active));
-        self.commit(meta, RulesSource::Rule(RuleTag(24)), mutations)
-    }
-
-    fn leave_combat(
-        &mut self,
-        meta: MagicCommandMeta,
-        phase: PhaseKind,
-        step: Option<StepKind>,
-        source: RuleTag,
-    ) -> MagicOutcome {
-        let before_turn = self.active_flow().turn.clone();
-        let after_turn = match with_part(&before_turn, phase, step) {
-            Ok(value) => value,
-            Err(code) => return faulted(code),
-        };
-        let active = self.priority_starter();
-        let mut mutations = Vec::new();
-        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
-        self.cleanup_combat_effects(&transition, &mut mutations);
-        mutations.push(MagicEventKind::CombatChanged {
-            game: self.state.active_game_id(),
-            flow: self.active_flow_id(),
-            before: self.active_flow().combat.clone(),
-            after: None,
-        });
-        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
-            return faulted(error);
-        }
-        mutations.push(self.priority_after_passes(active));
-        self.commit(meta, RulesSource::Rule(source), mutations)
-    }
-
     fn cleanup_combat_effects(
         &self,
         transition: &BoundaryTransition,
         mutations: &mut Vec<MagicEventKind>,
     ) {
-        mutations.extend(self.duration_expiration_mutations(transition));
+        self.append_duration_expirations(&self.state, transition, mutations);
     }
 
     fn priority_after_passes(&self, holder: PlayerId) -> MagicEventKind {
@@ -550,7 +445,14 @@ impl MagicEngine {
         let before_turn = self.active_flow().turn.clone();
         let prospective = self.prospective_turn(skipped_sources.len())?;
         let next = prospective.player;
-        let (skip_untap, restrictions) = self.prepare_untap_advance(&mut advance, next)?;
+        let mut pending_skips = prospective.pending_skips;
+        let step_removed = phases::take_skip(
+            &mut pending_skips,
+            next,
+            vizier_rules::TurnSkipPart::UntapStep,
+        );
+        let (skip_untap, restrictions) =
+            self.prepare_untap_advance(&mut advance, next, step_removed)?;
         let query = super::turn_queries::UntapQuery::new(self, advance.query_state.as_deref());
         let upcoming_turns = prospective.upcoming_turns;
         let turn_id = before_turn
@@ -573,6 +475,8 @@ impl MagicEngine {
         untap_turn.normal_turn_player = prospective.normal_turn_player;
         untap_turn.cleanup_iteration = 0;
         untap_turn.upcoming_turns = upcoming_turns;
+        untap_turn.pending_skips = pending_skips;
+        phases::begin_turn(&mut untap_turn, next);
         let mut upkeep_turn = with_part(&untap_turn, PhaseKind::Beginning, Some(StepKind::Upkeep))?;
         upkeep_turn.record_upkeep_start(self.state.next_timestamp);
         let limits = if skip_untap {
@@ -609,13 +513,23 @@ impl MagicEngine {
             .position(|player| *player == normal_cursor)
             .ok_or(EngineFault::UnsupportedTurnBoundary)?;
         let mut departed_turns = std::collections::BTreeSet::new();
+        let mut pending_skips = before.pending_skips.clone();
+        let turn_skips = pending_skips
+            .iter()
+            .filter(|(skip, _)| skip.part == vizier_rules::TurnSkipPart::Turn)
+            .try_fold(0_usize, |total, (_, count)| {
+                total.checked_add(usize::from(*count))
+            })
+            .ok_or(EngineFault::TurnOverflow)?;
         for occurrence in 0..=skipped {
             // A departed player's granted and normal turns never begin. Keep
             // their would-begin positions for duration expiration (CR 800.4m).
             let mut eligible = None;
-            let candidates = upcoming_turns
-                .len()
-                .checked_add(ring.len())
+            // Each pending skip can pass over one more round of the ring.
+            let candidates = turn_skips
+                .checked_add(1)
+                .and_then(|rounds| ring.len().checked_mul(rounds))
+                .and_then(|normal| normal.checked_add(upcoming_turns.len()))
                 .ok_or(EngineFault::TurnOverflow)?;
             for _ in 0..candidates {
                 let candidate = if let Some(grant) = upcoming_turns.pop_front() {
@@ -630,6 +544,15 @@ impl MagicEngine {
                     self.state.active_game_id(),
                     candidate.0,
                 ) {
+                    // A skipped turn never begins, so it expires nothing
+                    // that waits for the player's next turn (CR 614.10a).
+                    if phases::take_skip(
+                        &mut pending_skips,
+                        candidate.0,
+                        vizier_rules::TurnSkipPart::Turn,
+                    ) {
+                        continue;
+                    }
                     eligible = Some(candidate);
                     break;
                 }
@@ -646,6 +569,7 @@ impl MagicEngine {
                     source,
                     upcoming_turns,
                     departed_turns,
+                    pending_skips,
                 });
             }
         }
@@ -690,7 +614,11 @@ impl MagicEngine {
                 before: plan.cleanup_turn,
                 after: plan.upkeep_turn,
             });
-            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            self.append_duration_expirations(
+                plan.advance.query_state.as_deref().unwrap_or(&self.state),
+                &transition,
+                &mut after_turn_start,
+            );
             if let Err(error) = self.append_scheduled_boundary_after(
                 &transition,
                 &mut after_turn_start,
@@ -707,7 +635,11 @@ impl MagicEngine {
                 before: plan.cleanup_turn,
                 after: plan.untap_turn.clone(),
             });
-            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            self.append_duration_expirations(
+                plan.advance.query_state.as_deref().unwrap_or(&self.state),
+                &transition,
+                &mut after_turn_start,
+            );
             if let Err(error) = self.append_scheduled_boundary_after(
                 &transition,
                 &mut after_turn_start,
@@ -731,7 +663,11 @@ impl MagicEngine {
             self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
             let transition = BoundaryTransition::between(&plan.untap_turn, &plan.upkeep_turn);
             // One-shot untap restrictions survive untap and expire at upkeep.
-            after_turn_start.extend(self.duration_expiration_mutations(&transition));
+            self.append_duration_expirations(
+                plan.advance.query_state.as_deref().unwrap_or(&self.state),
+                &transition,
+                &mut after_turn_start,
+            );
             after_turn_start.push(MagicEventKind::TurnChanged {
                 game: self.state.active_game_id(),
                 flow: self.active_flow_id(),
@@ -801,7 +737,14 @@ impl MagicEngine {
             after.record_upkeep_start(self.state.next_timestamp);
         }
         let transition = BoundaryTransition::between(&before, &after);
-        let expiration = mana_expiration_mutations(&self.state, &transition);
+        self.clear_first_draws(&before, &after, mutations);
+        let rules = std::cell::OnceCell::new();
+        let expiration = mana_expiration_mutations(&self.state, &transition, |player, pool| {
+            let rules = rules.get_or_init(|| self.live_static_restrictions().unwrap_or_default());
+            self.pool_after_emptying(player, pool, rules, |unit| {
+                transition.expires_mana(unit.expires)
+            })
+        });
         mutations.push(MagicEventKind::TurnChanged {
             game: self.state.active_game_id(),
             flow: self.active_flow_id(),
@@ -810,6 +753,35 @@ impl MagicEngine {
         });
         mutations.extend(expiration);
         transition
+    }
+
+    /// A second draw step of one turn has its own first draw. A new turn
+    /// clears the fact with the other turn usage.
+    fn clear_first_draws(
+        &self,
+        before: &TurnMachineState,
+        after: &TurnMachineState,
+        mutations: &mut Vec<MagicEventKind>,
+    ) {
+        if after.step != Some(StepKind::Draw)
+            || after.step_ordinal == before.step_ordinal
+            || after.turn != before.turn
+        {
+            return;
+        }
+        for player in self.active_game().players.values() {
+            if !player.turn_usage.drew_in_draw_step {
+                continue;
+            }
+            let mut usage = player.turn_usage.clone();
+            usage.drew_in_draw_step = false;
+            mutations.push(MagicEventKind::TurnUsageChanged {
+                game: self.state.active_game_id(),
+                player: player.id,
+                before: player.turn_usage.clone(),
+                after: usage,
+            });
+        }
     }
 
     pub(in crate::game) fn append_scheduled_boundary(
@@ -860,6 +832,23 @@ impl MagicEngine {
         Ok(())
     }
 
+    /// Whether a rule keeps the damage on `object` through the cleanup step
+    /// (rule 514.2). Only a damaged permanent is asked.
+    pub(super) fn keeps_damage(&self, object: ObjectId) -> bool {
+        self.static_restrictions(object)
+            .is_some_and(|restrictions| {
+                restrictions.iter().any(|restriction| {
+                    matches!(
+                        restriction,
+                        vizier_content_magic::StaticRestriction::Prohibition {
+                            act: vizier_rules::ProhibitedAct::DamageRemoval,
+                            ..
+                        }
+                    )
+                })
+            })
+    }
+
     pub(super) fn cleanup_turn_facts(
         &self,
         transition: &BoundaryTransition,
@@ -874,7 +863,7 @@ impl MagicEngine {
             else {
                 continue;
             };
-            if before.damage.marked != CheckedI64::ZERO {
+            if before.damage.marked != CheckedI64::ZERO && !self.keeps_damage(*object) {
                 let mut after = before.damage.clone();
                 after.marked = CheckedI64::ZERO;
                 after.deathtouch_sources.clear();
@@ -886,10 +875,23 @@ impl MagicEngine {
                 });
             }
         }
-        mutations.extend(self.duration_expiration_mutations(transition));
+        self.append_duration_expirations(&self.state, transition, mutations);
     }
 
-    pub(in crate::game) fn duration_expiration_mutations(
+    /// The effects that end at `transition`, and the copy layers they held.
+    /// `base` is the state that `events` apply to.
+    pub(in crate::game) fn append_duration_expirations(
+        &self,
+        base: &crate::state::MagicState,
+        transition: &BoundaryTransition,
+        events: &mut Vec<MagicEventKind>,
+    ) {
+        let first = events.len();
+        events.extend(self.duration_expiration_mutations(transition));
+        super::copy_effect::end_layers(base, events, first);
+    }
+
+    fn duration_expiration_mutations(
         &self,
         transition: &BoundaryTransition,
     ) -> Vec<MagicEventKind> {
@@ -1076,9 +1078,44 @@ impl MagicEngine {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct LiveStaticRestriction {
     pub(super) source: ObjectId,
+    /// The player whom a resolution fixed as "you". A rule of a permanent
+    /// has none: it names the players relative to its source.
+    pub(super) fixed_player: Option<PlayerId>,
     pub(super) program: vizier_content_magic::ProgramId,
     pub(super) timestamp: crate::state::Timestamp,
     pub(super) restriction: StaticRestriction,
+}
+
+/// Shared slice of live static restrictions; empty requires no allocation or
+/// atomic reference count update.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(in crate::game) struct LiveStaticRestrictions(Option<std::sync::Arc<[LiveStaticRestriction]>>);
+
+impl LiveStaticRestrictions {
+    pub(in crate::game) const EMPTY: Self = Self(None);
+
+    pub(in crate::game) fn from_vec(values: Vec<LiveStaticRestriction>) -> Self {
+        if values.is_empty() {
+            Self::EMPTY
+        } else {
+            Self(Some(values.into()))
+        }
+    }
+}
+
+impl std::ops::Deref for LiveStaticRestrictions {
+    type Target = [LiveStaticRestriction];
+
+    fn deref(&self) -> &Self::Target {
+        self.0.as_deref().unwrap_or(&[])
+    }
+}
+
+impl LiveStaticRestriction {
+    /// The player whom the rule names "you".
+    pub(super) fn you(&self, query: super::query::RulesQuery<'_>) -> Option<PlayerId> {
+        self.fixed_player.or_else(|| query.controller(self.source))
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -1090,6 +1127,7 @@ pub(super) struct ProspectiveTurn {
     pub(super) source: Option<ObjectReference>,
     upcoming_turns: std::collections::VecDeque<TurnGrant>,
     pub(super) departed_turns: std::collections::BTreeSet<PlayerId>,
+    pending_skips: std::collections::BTreeMap<crate::state::TurnSkip, u16>,
 }
 
 #[derive(Debug, Clone)]
@@ -1097,7 +1135,7 @@ pub(super) struct UntapStepPlan {
     cleanup_turn: TurnMachineState,
     untap_turn: TurnMachineState,
     upkeep_turn: TurnMachineState,
-    pub(super) restrictions: Vec<LiveStaticRestriction>,
+    pub(super) restrictions: LiveStaticRestrictions,
     pub(super) next: PlayerId,
     turn_id: TurnId,
     pub(super) skip_untap: bool,
@@ -1218,7 +1256,13 @@ pub(super) fn opening_complete_mutations(
         before,
         after,
     }];
-    events.extend(mana_expiration_mutations(state, &transition));
+    // No rule is in force for mana before the first turn.
+    events.extend(mana_expiration_mutations(state, &transition, |_, pool| {
+        pool.iter()
+            .filter(|unit| !transition.expires_mana(unit.expires))
+            .cloned()
+            .collect()
+    }));
     events.extend(super::schedule::boundary_mutations(
         state,
         pack,
@@ -1232,6 +1276,7 @@ pub(super) fn opening_complete_mutations(
 fn mana_expiration_mutations(
     state: &crate::state::MagicState,
     transition: &BoundaryTransition,
+    after_emptying: impl Fn(PlayerId, &[crate::state::ManaUnit]) -> Vec<crate::state::ManaUnit>,
 ) -> Vec<MagicEventKind> {
     if !transition.expires_mana(ManaExpiry::Step) {
         return Vec::new();
@@ -1240,13 +1285,14 @@ fn mana_expiration_mutations(
         .active_instance()
         .players
         .values()
-        .filter_map(|player| {
-            let after = player
+        .filter(|player| {
+            player
                 .mana
                 .iter()
-                .filter(|unit| !transition.expires_mana(unit.expires))
-                .cloned()
-                .collect::<Vec<_>>();
+                .any(|unit| transition.expires_mana(unit.expires))
+        })
+        .filter_map(|player| {
+            let after = after_emptying(player.id, &player.mana);
             (after != player.mana).then(|| MagicEventKind::ManaChanged {
                 game: state.active_game_id(),
                 player: player.id,

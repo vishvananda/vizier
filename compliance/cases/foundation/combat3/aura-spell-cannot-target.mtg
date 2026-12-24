@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.combat3.aura_spell_cannot_target";
+case = "Bartel Runeaxe cannot be the target of an Aura spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-aura-spell-cannot-target"];
+covers = ["115.4", "303.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1 };
+  card oracle "9beccf09-c024-408b-9f84-fe2c7462babb" as $bartel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A cast $aura targeting $bartel;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.palani-s-hatcher-bear";
+case = "A creature that is no Dinosaur gets no haste from Palani's Hatcher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Palani's Hatcher"];
+covers = ["302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ce6b6869-e4d7-4156-b66d-57fc224e4b20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $raptor { owner = A; zone = hand; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $foreign { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $raptor;
+  A attack [$raptor] at B;
+}

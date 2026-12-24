@@ -844,9 +844,10 @@ match effects {
                 "decision": "serialized shape changes",
             }
         ]
-        failures = architecture.validate(
-            Path("."), baseline, actual, [], boundaries, []
-        )
+        with mock.patch.object(architecture.lowering_reset, "open_at", return_value=False):
+            failures = architecture.validate(
+                Path("."), baseline, actual, [], boundaries, []
+            )
         self.assertTrue(any("migration chain ends at 1" in value for value in failures))
 
     def test_hexadecimal_checkpoint_versions_require_compatibility_owners(self) -> None:
@@ -867,6 +868,30 @@ match effects {
             "version declaration has no compatibility owner: "
             "crates/example/src/checkpoint.rs::EDITOR_CODEC_VERSION",
             architecture.version_failures(actual, [], []),
+        )
+
+    def test_open_reset_lets_a_boundary_pass_its_migration_chain(self) -> None:
+        actual = empty_inventory()
+        actual["versions"] = [{"path": "codec.rs", "constant": "CODEC_VERSION", "value": 5}]
+        boundaries = [
+            {
+                "id": "codec",
+                "path": "codec.rs",
+                "constant": "CODEC_VERSION",
+                "baseline": 3,
+                "owner": "codec",
+                "decision": "serialized shape changes",
+            }
+        ]
+        failure = "compatibility boundary codec is 5; migration chain ends at 3"
+        self.assertIn(failure, architecture.version_failures(actual, boundaries, []))
+        self.assertNotIn(
+            failure, architecture.version_failures(actual, boundaries, [], reset=True)
+        )
+        actual["versions"][0]["value"] = 2
+        self.assertIn(
+            "compatibility boundary codec is 2; migration chain ends at 3",
+            architecture.version_failures(actual, boundaries, [], reset=True),
         )
 
     def test_version_constant_name_must_be_stable(self) -> None:

@@ -178,11 +178,15 @@ impl MagicEngine {
                 && matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if !choices.bargained.is_paid() && choices.ordered_objects.is_empty())).into(),
             buyback_available: self.buyback_cost(in_flight.subject).is_some()
                 && matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if !choices.buyback_paid),
-            kicker_available: matches!(in_flight.subject, super::in_flight::InFlightSubject::Cast(object)
+            kicker_available: matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices)
+                    if super::kicker_components::can_elect(self, in_flight.decision_player, in_flight.subject, choices))
+                && matches!(in_flight.subject, super::in_flight::InFlightSubject::Cast(object)
                 if self.card_definition(object)
                     .and_then(|definition| self.pack.default_face(definition))
                     .is_some_and(|face| face.kicker_cost.is_some_and(|cost| cost.repeatable
-                        || matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if choices.times_kicked == 0)))),
+                        || matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices) if choices.first_kicks() == 0)))),
+            second_kicker_available: matches!(&in_flight.stage, super::in_flight::InFlightStage::Payment(choices)
+                    if super::kicker_components::can_elect_second(self, in_flight.subject, choices)),
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority: self.decision_authority(in_flight.decision_player)?,
@@ -201,6 +205,7 @@ impl MagicEngine {
                 super::in_flight::InFlightSubject::PlayLand(_)
                 | super::in_flight::InFlightSubject::TurnUntap(_)
                 | super::in_flight::InFlightSubject::TriggerPlacement(_)
+                | super::in_flight::InFlightSubject::ReturnEntry(_)
                 | super::in_flight::InFlightSubject::TurnBoundary
                 | super::in_flight::InFlightSubject::OpeningHand
                 | InFlightSubject::CombatDamage
@@ -224,6 +229,14 @@ impl MagicEngine {
                     _ => unreachable!("payment stage"),
                 },
             ),
+            counters: match &in_flight.stage {
+                super::in_flight::InFlightStage::Payment(choices) => self.pending_counter_picks(
+                    in_flight.decision_player,
+                    in_flight.subject,
+                    choices,
+                ),
+                _ => unreachable!("payment stage"),
+            },
             expected_revision: in_flight.decision_revision,
             cancelable: !super::controlled_play::is_instructed_cast(self, in_flight.subject)
                 || super::controlled_play::retry::can_restart(self),
@@ -234,6 +247,7 @@ impl MagicEngine {
         if let Some(stage) = super::payment::assist::current_stage(self) {
             result.special_sources.clear();
             result.sacrifices.clear();
+            result.counters.clear();
             match stage {
                 super::AssistManaStage::AssistantMana | super::AssistManaStage::CasterMana => {
                     if let Some(staged) =
@@ -253,7 +267,9 @@ impl MagicEngine {
             result.sources.clear();
             result.special_sources.clear();
             result.sacrifices.clear();
+            result.counters.clear();
             result.kicker_available = false;
+            result.second_kicker_available = false;
             result.buyback_available = false;
             result.bargain_available = false.into();
         }
@@ -316,15 +332,17 @@ impl MagicEngine {
         let unlimited = self.unlimited_mana_for(player);
         for activation in &in_flight.activated_mana_abilities {
             let cost = self.mana_activation_requirements(*activation)?;
-            match super::mana::spend_mana(
-                &mana,
-                &cost,
-                &self.mana_spend_kind_for_activation_source(activation.source),
-                &permissions,
-                unlimited,
-            ) {
-                Some(payment) => mana = payment.remaining,
-                None => owed.extend(cost),
+            if !cost.is_empty() {
+                match super::mana::spend_mana(
+                    &mana,
+                    &cost,
+                    &self.mana_spend_kind_for_activation_source(activation.source),
+                    &permissions,
+                    unlimited,
+                ) {
+                    Some(payment) => mana = payment.remaining,
+                    None => owed.extend(cost),
+                }
             }
             mana.extend(self.mana_units(*activation)?);
         }

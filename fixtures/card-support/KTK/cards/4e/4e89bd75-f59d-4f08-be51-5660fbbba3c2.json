@@ -5,8 +5,15 @@
   "collector_numbers": [
     "5"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.rule_changes.timed_block_capacity_admits_two",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.C16.brave-the-sands",
+    "set.C16.brave-the-sands-three",
+    "set.C16.brave-the-sands-two"
+  ]
 }

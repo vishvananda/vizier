@@ -34,11 +34,22 @@ impl MagicEngine {
         let object_cost_label = if pending.sacrifices.is_empty() {
             ""
         } else {
+            let costs = self.additional_costs_for_subject(in_flight.subject, choices);
+            // A list of several parts is labelled by its first open part.
+            let open = costs.as_deref().and_then(|costs| {
+                crate::game::additional_cost::composite::open_cost(
+                    self,
+                    viewer,
+                    in_flight.subject,
+                    costs,
+                    choices,
+                )
+            });
             labels::object_cost_label(
-                self.additional_costs_for_subject(in_flight.subject, choices)
-                    .as_deref(),
+                costs.as_deref(),
                 choices,
                 self.static_sacrifice_count(in_flight.subject),
+                open,
             )
         };
         let protected_sources = crate::game::payment::payment_protected_sources(choices);
@@ -85,6 +96,26 @@ impl MagicEngine {
         } else {
             None
         };
+        // These share the offer namespace, after the objects.
+        let counter_offers = pending
+            .counters
+            .iter()
+            .enumerate()
+            .filter_map(|(index, pick)| {
+                let ordinal = u64::try_from(index).ok()?.checked_add(700_001)?;
+                let id = in_flight
+                    .decision_revision
+                    .0
+                    .checked_mul(1_000_000)?
+                    .checked_add(ordinal)?;
+                Some(VisibleSacrificeOffer {
+                    id,
+                    object: projection.handle(pick.object),
+                    label: labels::counter_label(pick.kind),
+                    counter: Some(pick.kind),
+                })
+            })
+            .collect::<Vec<_>>();
         Some(VisibleManaPaymentDecision {
             assist_players,
             assist_maximum: crate::game::payment::assist::pending_cost(self)
@@ -100,6 +131,7 @@ impl MagicEngine {
                 crate::game::payment::resolution_mana::allows_activation(self),
             teamwork_available: pending.teamwork_available,
             kicker_available: pending.kicker_available,
+            second_kicker_available: pending.second_kicker_available,
             replicate_available: pending.replicate_available.clone(),
             bargain_available: pending.bargain_available,
             buyback_available: pending.buyback_available.into(),
@@ -116,7 +148,7 @@ impl MagicEngine {
                 format!("Pay costs, including {life} life")
             } else if pending.bargain_available.is_available() {
                 "Pay costs or bargain".to_owned()
-            } else if pending.kicker_available {
+            } else if pending.kicker_available || pending.second_kicker_available {
                 "Pay costs or pay kicker".to_owned()
             } else if pending.buyback_available {
                 "Pay costs or pay buyback".to_owned()
@@ -146,12 +178,15 @@ impl MagicEngine {
                         id,
                         object: projection.handle(object),
                         label: object_cost_label.to_owned(),
+                        counter: None,
                     })
                 })
+                .chain(counter_offers)
                 .collect(),
             auto_pay_available: assist_stage.is_none()
                 && !crate::game::payment::assist::awaiting(self)
                 && pending.sacrifices.is_empty()
+                && pending.counters.is_empty()
                 && auto_payment_plan.is_some(),
             suggested_sources,
             floating: self.project_floating(in_flight, projection),
@@ -332,7 +367,7 @@ impl MagicEngine {
                         effect_handle: None,
                         special_source: Some(effect),
                         ability_ordinal: 0,
-                        mana_kind: Some(permission.mana_kind),
+                        mana_kind: Some(permission.mana_kind.into()),
                         counter_payment_limit: None,
                         sacrifice: None,
                         counter_payment_base: 0,
@@ -354,8 +389,10 @@ impl MagicEngine {
         projection: &mut ViewerProjection,
     ) -> Vec<crate::VisibleTriggeredManaSelection> {
         let mut options = self.project_optional_triggered_mana(activation, projection);
-        if let Some(first) = units.first()
-            && units.iter().any(|unit| unit.kind != first.kind)
+        if !units.is_empty()
+            && crate::game::mana_activation_triggers::has_activation_trigger_sources(
+                self.rules_query(),
+            )
         {
             options.extend(
                 self.mana_trigger_questions(activation)
@@ -419,7 +456,9 @@ impl MagicEngine {
             ActivationSourceDisposition::None => None,
             ActivationSourceDisposition::Sacrifice => Some("Sacrifice this permanent"),
             ActivationSourceDisposition::Exile => Some("Exile this permanent"),
-            ActivationSourceDisposition::Discard => Some("Discard this card"),
+            ActivationSourceDisposition::Discard | ActivationSourceDisposition::Cycle => {
+                Some("Discard this card")
+            }
         } {
             parts.push(disposition.to_owned());
         }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLU.finale-of-glory-nine";
+case = "With X 9 Finale of Glory makes nine Soldiers and no Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Finale of Glory"];
+covers = ["608.2c", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 9 };
+  mana B = {};
+  card oracle "68273453-1059-4eab-8c27-5d96f998f3b1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 9; };
+}

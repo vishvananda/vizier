@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.game_actions.win_at_upkeep";
+case = "Felidar Sovereign wins the game for its controller at 40 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "game-actions", "persistence:game-actions-win-at-upkeep"];
+covers = ["104.2b", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 40; }
+  card oracle "5ae3cbb9-9f0c-4077-ae7c-fba660d7fb4b" as $felidar { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

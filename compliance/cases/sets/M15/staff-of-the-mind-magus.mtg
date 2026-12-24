@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M15.staff-of-the-mind-magus";
+case = "A blue spell and an own Island each give one life, a red spell and a blue spell of the opponent give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Staff of the Mind Magus"];
+covers = ["603.2", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = { blue: 1 };
+  card oracle "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $spell { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $theirs { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib3; }
+}
+
+actions {
+  A cast $spell;
+  A play $island;
+  A pass priority;
+  B pass priority;
+  A cast $other;
+  A pass priority;
+  B cast $theirs;
+  B choose for $theirs choice 0 = [];
+}

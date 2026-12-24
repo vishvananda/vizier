@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SNC.body-dropper-self";
+case = "Body Dropper cannot sacrifice itself to its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Body Dropper"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "c0c465ea-4242-4737-9c3e-69222bdb8f1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c0c465ea-4242-4737-9c3e-69222bdb8f1b" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+}

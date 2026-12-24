@@ -1,0 +1,1112 @@
+//! Replacement of counters about to be put and of tokens about to be created
+//! (rules 111.2, 122.6, 614.1a and 616.1).
+//!
+//! One pass gathers the rules of the permanents, and each event asks them
+//! once, before it is recorded. No rule is asked for each counter or token.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use vizier_content_magic::{RuleOperand, StaticRestriction, TokenDefId};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{CountChange, CountEvent, CountPlayers, ObjectPredicate};
+
+use super::command::BoundaryPlan;
+use super::evaluator::{PredicateInput, predicate_holds};
+use super::in_flight::{InFlightAction, InFlightSubject, RuleReplacementProposal};
+use super::life_replacement::PendingOrder;
+use super::query::RulesQuery;
+use super::query_environment::RulesEnvironment;
+use super::{EngineFault, MagicEngine, PendingReplacementOption, ReplacementChoiceKind};
+use crate::state::{
+    CounterKindId, DamageEvent, DamageRecipient, GameInstanceId, GameInt, MagicEventKind,
+    MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource,
+};
+
+/// The most rules that one event is asked about in every order. More rules of
+/// different changes are taken to depend on their order.
+const MAXIMUM_PERMUTED_RULES: usize = 6;
+
+/// One rule of one permanent, with its operands bound.
+#[derive(Debug, Clone)]
+struct Applicable {
+    source: ObjectId,
+    controller: PlayerId,
+    event: CountEvent,
+    change: CountChange,
+    effect_only: bool,
+    by: CountPlayers,
+    players: Option<CountPlayers>,
+    permanents: bool,
+    counter: Option<CounterKindId>,
+    predicate: Option<ObjectPredicate>,
+    operands: Vec<Operand>,
+    tokens: Vec<TokenDefId>,
+}
+
+#[derive(Debug, Clone)]
+enum Operand {
+    Word(String),
+    Player(PlayerId),
+}
+
+/// The count rules that are on the battlefield.
+#[derive(Debug, Clone, Default)]
+pub(in crate::game) struct CountRules {
+    rules: Vec<Applicable>,
+}
+
+/// What would get counters.
+#[derive(Clone, Copy)]
+pub(in crate::game) enum Recipient<'a> {
+    Permanent(ObjectId),
+    /// A permanent that enters with the counters (rule 122.6a).
+    Entering(&'a ObjectState),
+    Player(PlayerId),
+}
+
+/// Counters that would be put.
+#[derive(Clone, Copy)]
+pub(in crate::game) struct Placement<'a> {
+    pub recipient: Recipient<'a>,
+    pub kind: CounterKindId,
+    /// The player who puts them (rule 122.6).
+    pub by: Option<PlayerId>,
+    /// Whether an effect puts them, not a cost or a turn-based action.
+    pub effect: bool,
+}
+
+/// The changes that apply to one event, in the order in which they apply.
+pub(in crate::game) struct Applying {
+    /// The player who orders them: the one who is affected (rule 616.1).
+    pub chooser: PlayerId,
+    rules: Vec<(ObjectId, CountChange)>,
+}
+
+impl Applying {
+    pub(in crate::game) fn amount(&self, amount: i64) -> Result<i64, EngineFault> {
+        self.rules
+            .iter()
+            .try_fold(amount, |amount, (_, change)| changed(amount, *change))
+    }
+
+    /// The permanents whose rules apply, each once.
+    pub(in crate::game) fn sources(&self) -> Vec<(ObjectId, CountChange)> {
+        let mut seen = BTreeSet::new();
+        self.rules
+            .iter()
+            .filter(|(source, _)| seen.insert(*source))
+            .copied()
+            .collect()
+    }
+
+    /// Whether two orders of the rules give different numbers of counters.
+    pub(in crate::game) fn order_matters(&self, amount: i64) -> Result<bool, EngineFault> {
+        let changes: Vec<_> = self.rules.iter().map(|(_, change)| *change).collect();
+        if changes.windows(2).all(|pair| pair[0] == pair[1]) {
+            return Ok(false);
+        }
+        if changes.len() > MAXIMUM_PERMUTED_RULES {
+            return Ok(true);
+        }
+        let mut results = BTreeSet::new();
+        every_order(amount, &changes, &mut results)?;
+        Ok(results.len() > 1)
+    }
+}
+
+fn every_order(
+    amount: i64,
+    changes: &[CountChange],
+    results: &mut BTreeSet<i64>,
+) -> Result<(), EngineFault> {
+    if changes.is_empty() {
+        results.insert(amount);
+        return Ok(());
+    }
+    for index in 0..changes.len() {
+        if results.len() > 1 {
+            break;
+        }
+        let mut rest = changes.to_vec();
+        let change = rest.remove(index);
+        every_order(changed(amount, change)?, &rest, results)?;
+    }
+    Ok(())
+}
+
+/// The place of a change where no player stated an order. The order that gives
+/// the most is taken: additions before multiplications before halves, and the
+/// tokens of one kind for each before the doubling of them.
+const fn rank(change: CountChange) -> u8 {
+    match change {
+        CountChange::Each => 0,
+        CountChange::Plus(_) | CountChange::AlsoFixed(_) => 1,
+        CountChange::Also => 2,
+        CountChange::Instead => 3,
+        CountChange::Times(_) => 4,
+        CountChange::Half => 5,
+    }
+}
+
+fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
+    if amount <= 0 {
+        return Ok(amount);
+    }
+    match change {
+        CountChange::Times(factor) => amount.checked_mul(i64::from(factor)),
+        CountChange::Plus(added) => amount.checked_add(i64::from(added)),
+        CountChange::Half => Some(amount / 2),
+        CountChange::Also
+        | CountChange::AlsoFixed(_)
+        | CountChange::Instead
+        | CountChange::Each => Some(amount),
+    }
+    .ok_or(EngineFault::ProgramEvaluation)
+}
+
+fn stands(
+    query: RulesQuery<'_>,
+    set: CountPlayers,
+    controller: PlayerId,
+    player: Option<PlayerId>,
+) -> bool {
+    match (set, player) {
+        (CountPlayers::Any, _) => true,
+        (CountPlayers::You, Some(player)) => player == controller,
+        (CountPlayers::Opponents, Some(player)) => query.players_are_opponents(controller, player),
+        (CountPlayers::Team, Some(player)) => {
+            player == controller || !query.players_are_opponents(controller, player)
+        }
+        (CountPlayers::You | CountPlayers::Opponents | CountPlayers::Team, None) => false,
+    }
+}
+
+/// Whether the permanent that `object` names satisfies the predicate of a rule.
+fn satisfies(
+    query: RulesQuery<'_>,
+    rule: &Applicable,
+    object: ObjectId,
+) -> Result<bool, EngineFault> {
+    let Some(predicate) = &rule.predicate else {
+        return Ok(true);
+    };
+    let inputs: Vec<_> = rule
+        .operands
+        .iter()
+        .map(|operand| match operand {
+            Operand::Word(word) => PredicateInput::SubtypeName(word),
+            Operand::Player(player) => PredicateInput::Player(*player),
+        })
+        .collect();
+    predicate_holds(
+        &query,
+        &ObjectReference::Live(object),
+        predicate,
+        &inputs,
+        &[],
+    )
+    .map_err(|_| EngineFault::ProgramEvaluation)
+}
+
+impl CountRules {
+    /// The rules that are on the battlefield now.
+    pub(in crate::game) fn gather(query: RulesQuery<'_>) -> Result<Self, EngineFault> {
+        if !query.pack.has_count_rules() {
+            return Ok(Self::default());
+        }
+        let mut rules = Vec::new();
+        let live = query.live_static_restrictions()?;
+        for restriction in live.iter() {
+            let Some(controller) = restriction.you(query) else {
+                continue;
+            };
+            let StaticRestriction::CountRule(body) = &restriction.restriction else {
+                continue;
+            };
+            let operands = body
+                .operands
+                .iter()
+                .map(|operand| match operand {
+                    RuleOperand::Word(word) => Ok(Operand::Word(word.clone())),
+                    RuleOperand::You => Ok(Operand::Player(controller)),
+                    RuleOperand::Number(_)
+                    | RuleOperand::SourcePower
+                    | RuleOperand::SourceToughness
+                    | RuleOperand::HostPower
+                    | RuleOperand::HostToughness => Err(EngineFault::AbilityDefinition),
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let tokens = if body.rule.names_tokens() {
+                rule_tokens(query, restriction.source, restriction.program)?
+            } else {
+                Vec::new()
+            };
+            let counter = body
+                .rule
+                .counter
+                .map(|tag| {
+                    super::source_counter::kind_id_from_runtime_tag(tag)
+                        .ok_or(EngineFault::AbilityDefinition)
+                })
+                .transpose()?;
+            rules.push(Applicable {
+                source: restriction.source,
+                controller,
+                event: body.rule.event,
+                change: body.rule.change,
+                effect_only: body.rule.effect_only,
+                by: body.rule.by,
+                players: body.rule.players,
+                permanents: body.rule.permanents,
+                counter,
+                predicate: body.predicate.clone(),
+                operands,
+                tokens,
+            });
+        }
+        rules.sort_by_key(|rule| (rank(rule.change), rule.source));
+        Ok(Self { rules })
+    }
+
+    /// The rules that apply to these counters. Those of the permanents that
+    /// `first` names come first, in its order: a player chose them.
+    pub(in crate::game) fn counters(
+        &self,
+        query: RulesQuery<'_>,
+        placement: Placement<'_>,
+        first: &[ObjectId],
+    ) -> Result<Option<Applying>, EngineFault> {
+        let mut matching = Vec::new();
+        let mut chooser = None;
+        for rule in &self.rules {
+            if rule.event != CountEvent::Counters
+                || (rule.effect_only && !placement.effect)
+                || rule.counter.is_some_and(|kind| kind != placement.kind)
+                || !stands(query, rule.by, rule.controller, placement.by)
+            {
+                continue;
+            }
+            let affected = match placement.recipient {
+                Recipient::Player(player) => rule
+                    .players
+                    .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+                    .then_some(player),
+                Recipient::Permanent(object) => {
+                    if rule.permanents
+                        && matches!(
+                            query.object(object).map(|object| &object.role),
+                            Some(ObjectRole::Permanent(_))
+                        )
+                        && satisfies(query, rule, object)?
+                    {
+                        query.controller(object)
+                    } else {
+                        None
+                    }
+                }
+                Recipient::Entering(planned) => {
+                    if rule.permanents
+                        && query.with_prospective_created_permanent(planned, |preview, id| {
+                            satisfies(preview, rule, id)
+                        })?
+                        && let ObjectRole::Permanent(permanent) = &planned.role
+                    {
+                        Some(permanent.base_controller)
+                    } else {
+                        None
+                    }
+                }
+            };
+            if let Some(affected) = affected {
+                chooser = Some(affected);
+                matching.push((rule.source, rule.change));
+            }
+        }
+        let Some(chooser) = chooser else {
+            return Ok(None);
+        };
+        matching.sort_by_key(|(source, _)| {
+            first
+                .iter()
+                .position(|chosen| chosen == source)
+                .unwrap_or(first.len())
+        });
+        Ok(Some(Applying {
+            chooser,
+            rules: matching,
+        }))
+    }
+
+    pub(in crate::game) fn is_empty(&self) -> bool {
+        self.rules.is_empty()
+    }
+}
+
+/// The token definitions of the ability that states one rule.
+fn rule_tokens(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    program: vizier_content_magic::ProgramId,
+) -> Result<Vec<TokenDefId>, EngineFault> {
+    let current = query
+        .current_characteristics_shared(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    current
+        .abilities
+        .iter()
+        .filter_map(|ability| query.pack.catalog().ability(*ability))
+        .find(|ability| ability.programs.continuous.contains(&program))
+        .map(|ability| ability.token_definitions.clone())
+        .ok_or(EngineFault::AbilityDefinition)
+}
+
+/// Tokens of one definition that would be created.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) struct Batch {
+    pub definition: TokenDefId,
+    pub count: i64,
+    /// Whether these keep the copiable values of the creation that was asked.
+    pub copy: bool,
+}
+
+impl CountRules {
+    /// What one creation of tokens by `controller` becomes. `matches` answers
+    /// whether a token of a batch satisfies a predicate, which `holds` reads.
+    pub(in crate::game) fn tokens(
+        &self,
+        query: RulesQuery<'_>,
+        controller: PlayerId,
+        asked: Batch,
+        mut described: impl FnMut(
+            Batch,
+            &mut dyn FnMut(RulesQuery<'_>, ObjectId) -> Result<bool, EngineFault>,
+        ) -> Result<bool, EngineFault>,
+    ) -> Result<Vec<Batch>, EngineFault> {
+        let mut batches = vec![asked];
+        for rule in &self.rules {
+            if rule.event != CountEvent::Tokens
+                || !stands(query, rule.by, rule.controller, Some(controller))
+            {
+                continue;
+            }
+            let mut matching = Vec::with_capacity(batches.len());
+            for batch in &batches {
+                matching.push(
+                    batch.count > 0
+                        && (rule.predicate.is_none()
+                            || described(*batch, &mut |preview, id| satisfies(preview, rule, id))?),
+                );
+            }
+            let total = batches
+                .iter()
+                .zip(&matching)
+                .filter(|(_, matching)| **matching)
+                .try_fold(0_i64, |total, (batch, _)| total.checked_add(batch.count))
+                .ok_or(EngineFault::ProgramEvaluation)?;
+            if total == 0 {
+                continue;
+            }
+            apply_token_rule(rule, &mut batches, &matching, total)?;
+        }
+        Ok(batches)
+    }
+}
+
+fn apply_token_rule(
+    rule: &Applicable,
+    batches: &mut Vec<Batch>,
+    matching: &[bool],
+    total: i64,
+) -> Result<(), EngineFault> {
+    let added = |count: i64| {
+        rule.tokens
+            .iter()
+            .map(move |definition| Batch {
+                definition: *definition,
+                count,
+                copy: false,
+            })
+            .collect::<Vec<_>>()
+    };
+    let extend = |batches: &mut Vec<Batch>| {
+        let mut kept = matching.iter();
+        batches.retain(|_| !kept.next().copied().unwrap_or(false));
+    };
+    match rule.change {
+        CountChange::Times(_) | CountChange::Plus(_) | CountChange::Half => {
+            for (batch, matching) in batches.iter_mut().zip(matching) {
+                if *matching {
+                    batch.count = changed(batch.count, rule.change)?;
+                }
+            }
+        }
+        CountChange::Also => batches.extend(added(total)),
+        CountChange::AlsoFixed(count) => batches.extend(added(i64::from(count))),
+        CountChange::Instead | CountChange::Each => {
+            extend(batches);
+            batches.extend(added(total));
+        }
+    }
+    Ok(())
+}
+
+/// The counters that an entering permanent gets (rules 122.6a and 614.12).
+/// Its controller puts them, and an effect does so.
+pub(in crate::game) fn entry_counters(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    object: &mut ObjectState,
+    first: &[ObjectId],
+) -> Result<(), EngineFault> {
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return Ok(());
+    };
+    let controller = permanent.base_controller;
+    let mut changes = Vec::new();
+    for (kind, amount) in &object.counters {
+        let placement = Placement {
+            recipient: Recipient::Entering(object),
+            kind: *kind,
+            by: Some(controller),
+            effect: true,
+        };
+        if let Some(applying) = rules.counters(query, placement, first)? {
+            changes.push((*kind, applying.amount(amount.get())?));
+        }
+    }
+    for (kind, amount) in changes {
+        if amount > 0 {
+            object.counters.insert(kind, GameInt::from(amount));
+        } else {
+            object.counters.remove(&kind);
+        }
+    }
+    Ok(())
+}
+
+/// Whether an event can add counters.
+pub(in crate::game) fn counts(event: &MagicEventKind) -> bool {
+    let entering = |object: &ObjectState| {
+        matches!(object.role, ObjectRole::Permanent(_)) && !object.counters.is_empty()
+    };
+    if let MagicEventKind::ObjectCounterChanged { .. }
+    | MagicEventKind::PlayerCounterChanged { .. } = event
+    {
+        return true;
+    }
+    if let MagicEventKind::ObjectCreated { object, .. } = event {
+        return entering(object);
+    }
+    if let MagicEventKind::ZoneChanged(batch) = event {
+        return batch
+            .transitions
+            .iter()
+            .flat_map(|transition| &transition.successors)
+            .any(|successor| entering(&successor.object));
+    }
+    false
+}
+
+/// A counter that the staging of one batch has already changed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Held {
+    Object(ObjectId, CounterKindId),
+    Player(GameInstanceId, PlayerId, CounterKindId),
+}
+
+/// The replacement of the counter events of one batch, as each is staged.
+#[derive(Default)]
+pub(in crate::game) struct Staging {
+    /// Gathered at the first counters of a run of events, so that a permanent
+    /// does not apply to what enters with it (rule 614.12).
+    rules: Option<CountRules>,
+    /// The counters whose later events in this batch must start from the
+    /// number that the state holds.
+    touched: BTreeSet<Held>,
+}
+
+impl Staging {
+    pub(in crate::game) fn apply(
+        &mut self,
+        state: &MagicState,
+        environment: RulesEnvironment<'_>,
+        event: &mut MagicEventKind,
+    ) -> Result<(), EngineFault> {
+        if !environment.pack.has_count_rules() || environment.counts_exempt() {
+            return Ok(());
+        }
+        let brings = matches!(
+            event,
+            MagicEventKind::ZoneChanged(_) | MagicEventKind::ObjectCreated { .. }
+        );
+        if !counts(event) {
+            if brings {
+                self.rules = None;
+            }
+            return Ok(());
+        }
+        let query = environment
+            .for_flow(state, state.active_flow_address())
+            .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+        if self.rules.is_none() {
+            self.rules = Some(CountRules::gather(query)?);
+        }
+        let Some(rules) = self.rules.as_ref().filter(|rules| !rules.is_empty()) else {
+            return Ok(());
+        };
+        replace(
+            rules,
+            query,
+            environment.count_order(),
+            &mut self.touched,
+            event,
+        )?;
+        if brings {
+            self.rules = None;
+        }
+        Ok(())
+    }
+}
+
+/// The signed change of one counter event, with the number it starts from.
+fn rebase(
+    touched: &BTreeSet<Held>,
+    held: Held,
+    current: GameInt,
+    before: &mut GameInt,
+    after: &mut GameInt,
+) -> Result<(), EngineFault> {
+    if !touched.contains(&held) || *before == current {
+        return Ok(());
+    }
+    let change = after
+        .get()
+        .checked_sub(before.get())
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    *before = current;
+    *after = GameInt::from(
+        current
+            .get()
+            .checked_add(change)
+            .ok_or(EngineFault::ProgramEvaluation)?
+            .max(0),
+    );
+    Ok(())
+}
+
+/// The number after the rules that apply to the counters of one event.
+fn replaced(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    placement: Placement<'_>,
+    first: &[ObjectId],
+    before: GameInt,
+    after: GameInt,
+) -> Result<Option<GameInt>, EngineFault> {
+    let amount = after
+        .get()
+        .checked_sub(before.get())
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    if amount <= 0 {
+        return Ok(None);
+    }
+    let Some(applying) = rules.counters(query, placement, first)? else {
+        return Ok(None);
+    };
+    before
+        .get()
+        .checked_add(applying.amount(amount)?)
+        .map(|after| Some(GameInt::from(after)))
+        .ok_or(EngineFault::ProgramEvaluation)
+}
+
+fn replace(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    first: &[ObjectId],
+    touched: &mut BTreeSet<Held>,
+    event: &mut MagicEventKind,
+) -> Result<(), EngineFault> {
+    let effect = query.active_flow().stack.resolving.is_some();
+    if let MagicEventKind::ObjectCounterChanged {
+        object,
+        kind,
+        before,
+        after,
+        by,
+    } = event
+    {
+        let held = Held::Object(*object, *kind);
+        let current = query
+            .object(*object)
+            .and_then(|object| object.counters.get(kind))
+            .copied()
+            .unwrap_or(GameInt::ZERO);
+        rebase(touched, held, current, before, after)?;
+        let placement = Placement {
+            recipient: Recipient::Permanent(*object),
+            kind: *kind,
+            by: *by,
+            effect,
+        };
+        if let Some(number) = replaced(rules, query, placement, first, *before, *after)? {
+            *after = number;
+            touched.insert(held);
+        }
+    } else if let MagicEventKind::PlayerCounterChanged {
+        game,
+        player,
+        kind,
+        before,
+        after,
+    } = event
+    {
+        let held = Held::Player(*game, *player, *kind);
+        let current = query
+            .player(*player)
+            .and_then(|player| player.counters.get(kind))
+            .copied()
+            .unwrap_or(GameInt::ZERO);
+        rebase(touched, held, current, before, after)?;
+        let placement = Placement {
+            recipient: Recipient::Player(*player),
+            kind: *kind,
+            by: Some(super::counter_actor::resolving_controller(query).unwrap_or(*player)),
+            effect,
+        };
+        if let Some(number) = replaced(rules, query, placement, first, *before, *after)? {
+            *after = number;
+            touched.insert(held);
+        }
+    } else if let MagicEventKind::ObjectCreated { object, .. } = event {
+        entry_counters(rules, query, object, first)?;
+    } else if let MagicEventKind::ZoneChanged(batch) = event {
+        for successor in batch
+            .transitions
+            .iter_mut()
+            .flat_map(|transition| &mut transition.successors)
+        {
+            entry_counters(rules, query, &mut successor.object, first)?;
+        }
+    }
+    Ok(())
+}
+
+/// One placement of counters by a source that dealt damage, on one recipient.
+struct Dealt {
+    by: Option<PlayerId>,
+    recipient: DealtTo,
+    kind: CounterKindId,
+    amount: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum DealtTo {
+    Object(ObjectId),
+    Player(GameInstanceId, PlayerId),
+}
+
+fn source_controller(query: RulesQuery<'_>, source: &ObjectReference) -> Option<PlayerId> {
+    match source {
+        ObjectReference::Live(object) => query.controller(*object),
+        ObjectReference::LastKnown(known) => query
+            .last_known(*known)
+            .and_then(|known| known.characteristics.controller),
+    }
+}
+
+/// The counters that infect and wither damage gave, and those of toxic
+/// (rules 120.3 and 702.164c). The source's controller puts them.
+fn dealt(
+    query: RulesQuery<'_>,
+    damage: &DamageEvent,
+    toxic: &[MagicEventKind],
+) -> Result<Vec<Dealt>, EngineFault> {
+    let mut dealt = Vec::new();
+    for assignment in &damage.assignments {
+        let Some(infect) = &assignment.infect else {
+            continue;
+        };
+        let by = source_controller(query, &assignment.source);
+        for recipient in &assignment.recipients {
+            match recipient {
+                DamageRecipient::Object { object, amount }
+                    if infect.creatures.binary_search(object).is_ok() =>
+                {
+                    dealt.push(Dealt {
+                        by,
+                        recipient: DealtTo::Object(*object),
+                        kind: super::counter_kind::MINUS_ONE_MINUS_ONE_COUNTER,
+                        amount: amount.get(),
+                    });
+                }
+                DamageRecipient::Player {
+                    game,
+                    player,
+                    amount,
+                } if !infect.creatures_only => dealt.push(Dealt {
+                    by,
+                    recipient: DealtTo::Player(*game, *player),
+                    kind: super::counter_kind::POISON_COUNTER,
+                    amount: amount.get(),
+                }),
+                DamageRecipient::Object { .. } | DamageRecipient::Player { .. } => {}
+            }
+        }
+    }
+    for event in toxic {
+        let MagicEventKind::PlayerCounterChanged {
+            game,
+            player,
+            kind,
+            before,
+            after,
+        } = event
+        else {
+            return Err(EngineFault::Proposal);
+        };
+        let by = damage
+            .assignments
+            .iter()
+            .filter(|assignment| assignment.combat)
+            .find(|assignment| {
+                assignment.recipients.iter().any(|recipient| {
+                    matches!(recipient, DamageRecipient::Player { player: hit, .. } if hit == player)
+                })
+            })
+            .and_then(|assignment| source_controller(query, &assignment.source));
+        dealt.push(Dealt {
+            by,
+            recipient: DealtTo::Player(*game, *player),
+            kind: *kind,
+            amount: after
+                .get()
+                .checked_sub(before.get())
+                .ok_or(EngineFault::ProgramEvaluation)?,
+        });
+    }
+    Ok(dealt)
+}
+
+/// The counter events that the count rules add to, or take from, the counters
+/// that damage has just given. Damage is not an effect.
+pub(in crate::game) fn after_damage(
+    state: &MagicState,
+    environment: RulesEnvironment<'_>,
+    damage: &DamageEvent,
+    toxic: &[MagicEventKind],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !environment.pack.has_count_rules() {
+        return Ok(Vec::new());
+    }
+    let query = environment
+        .for_flow(state, state.active_flow_address())
+        .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let rules = CountRules::gather(query)?;
+    if rules.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut changes = BTreeMap::<(DealtTo, CounterKindId), (i64, Option<PlayerId>)>::new();
+    for dealt in dealt(query, damage, toxic)? {
+        let recipient = match dealt.recipient {
+            DealtTo::Object(object) => Recipient::Permanent(object),
+            DealtTo::Player(_, player) => Recipient::Player(player),
+        };
+        let placement = Placement {
+            recipient,
+            kind: dealt.kind,
+            by: dealt.by,
+            effect: false,
+        };
+        let Some(applying) = rules.counters(query, placement, environment.count_order())? else {
+            continue;
+        };
+        let more = applying
+            .amount(dealt.amount)?
+            .checked_sub(dealt.amount)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let change = changes
+            .entry((dealt.recipient, dealt.kind))
+            .or_insert((0, dealt.by));
+        change.0 = change
+            .0
+            .checked_add(more)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+    }
+    let mut events = Vec::new();
+    for ((recipient, kind), (more, by)) in changes {
+        if more == 0 {
+            continue;
+        }
+        let held = match recipient {
+            DealtTo::Object(object) => query
+                .object(object)
+                .and_then(|object| object.counters.get(&kind))
+                .copied(),
+            DealtTo::Player(_, player) => query
+                .player(player)
+                .and_then(|player| player.counters.get(&kind))
+                .copied(),
+        }
+        .unwrap_or(GameInt::ZERO);
+        let after = GameInt::from(
+            held.get()
+                .checked_add(more)
+                .ok_or(EngineFault::ProgramEvaluation)?
+                .max(0),
+        );
+        events.push(match recipient {
+            DealtTo::Object(object) => MagicEventKind::ObjectCounterChanged {
+                object,
+                kind,
+                before: held,
+                after,
+                by,
+            },
+            DealtTo::Player(game, player) => MagicEventKind::PlayerCounterChanged {
+                game,
+                player,
+                kind,
+                before: held,
+                after,
+            },
+        });
+    }
+    Ok(events)
+}
+
+/// The question of one counter event whose rules give different numbers in
+/// different orders.
+struct Question {
+    chooser: PlayerId,
+    sources: Vec<(ObjectId, CountChange)>,
+}
+
+const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
+    match change {
+        CountChange::Times(_) => ReplacementChoiceKind::CountMultiplied,
+        CountChange::Plus(_) | CountChange::AlsoFixed(_) => ReplacementChoiceKind::CountIncreased,
+        CountChange::Half => ReplacementChoiceKind::CountHalved,
+        CountChange::Also | CountChange::Instead | CountChange::Each => {
+            ReplacementChoiceKind::CountOfTokens
+        }
+    }
+}
+
+/// The counters that a planned event would put, with what would get them.
+fn planned_placements<'a>(
+    query: RulesQuery<'_>,
+    event: &'a MagicEventKind,
+) -> Vec<(Placement<'a>, i64)> {
+    let effect = true;
+    let resolving = super::counter_actor::resolving_controller(query);
+    let entering = |object: &'a ObjectState| {
+        let by = match &object.role {
+            ObjectRole::Permanent(permanent) => Some(permanent.base_controller),
+            ObjectRole::ZoneCard
+            | ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::Emblem { .. }
+            | ObjectRole::InherentAbility(_) => None,
+        };
+        by.into_iter().flat_map(move |by| {
+            object.counters.iter().map(move |(kind, amount)| {
+                (
+                    Placement {
+                        recipient: Recipient::Entering(object),
+                        kind: *kind,
+                        by: Some(by),
+                        effect,
+                    },
+                    amount.get(),
+                )
+            })
+        })
+    };
+    if let MagicEventKind::ObjectCounterChanged {
+        object,
+        kind,
+        before,
+        after,
+        by,
+    } = event
+    {
+        let placement = Placement {
+            recipient: Recipient::Permanent(*object),
+            kind: *kind,
+            by: by.or(resolving),
+            effect,
+        };
+        return vec![(placement, after.get().saturating_sub(before.get()))];
+    }
+    if let MagicEventKind::PlayerCounterChanged {
+        player,
+        kind,
+        before,
+        after,
+        ..
+    } = event
+    {
+        let placement = Placement {
+            recipient: Recipient::Player(*player),
+            kind: *kind,
+            by: resolving.or(Some(*player)),
+            effect,
+        };
+        return vec![(placement, after.get().saturating_sub(before.get()))];
+    }
+    if let MagicEventKind::ObjectCreated { object, .. } = event {
+        return entering(object).collect();
+    }
+    if let MagicEventKind::ZoneChanged(batch) = event {
+        return batch
+            .transitions
+            .iter()
+            .flat_map(|transition| &transition.successors)
+            .flat_map(|successor| entering(&successor.object))
+            .collect();
+    }
+    Vec::new()
+}
+
+/// The order in which the players of a resolving instruction apply the rules
+/// to its counters, with the next question that has no answer (rule 616.1).
+/// One answer settles every event of the instruction that its rule reads.
+pub(in crate::game) fn plan_command(
+    engine: &MagicEngine,
+    source: &RulesSource,
+    plan: &BoundaryPlan,
+) -> Result<(Vec<ObjectId>, Option<PendingOrder>), EngineFault> {
+    let mut first = Vec::new();
+    let cursor = super::life_replacement::pending(engine);
+    if !engine.pack.has_count_rules()
+        || (engine.in_flight.is_some() && cursor.is_none())
+        || !matches!(source, RulesSource::Object(ObjectReference::Live(object))
+            if super::life_replacement::pending_stack_object(engine) == Some(*object))
+    {
+        return Ok((first, None));
+    }
+    let query = engine.rules_query();
+    let rules = CountRules::gather(query)?;
+    if rules.is_empty() {
+        return Ok((first, None));
+    }
+    let mut answers = cursor
+        .into_iter()
+        .flat_map(|cursor| &cursor.rule_replacement_selections)
+        .filter(|answer| {
+            matches!(
+                answer.proposal,
+                RuleReplacementProposal::CountedEvent { .. }
+            )
+        });
+    let mut occurrence = 0_u32;
+    let events = [&plan.before, &plan.middle, &plan.post_middle, &plan.after];
+    for event in events.into_iter().flatten() {
+        for (placement, amount) in planned_placements(query, event) {
+            if amount <= 0 {
+                continue;
+            }
+            let Some(applying) = rules.counters(query, placement, &first)? else {
+                continue;
+            };
+            let sources = applying.sources();
+            if sources.len() < 2
+                || sources.iter().any(|(source, _)| first.contains(source))
+                || !applying.order_matters(amount)?
+            {
+                continue;
+            }
+            let question = Question {
+                chooser: applying.chooser,
+                sources,
+            };
+            let proposal = RuleReplacementProposal::CountedEvent {
+                player: question.chooser,
+                occurrence,
+            };
+            let options = options(&question)?;
+            let Some(answer) = answers.next() else {
+                return Ok((first, Some(PendingOrder { proposal, options })));
+            };
+            let chosen = answer.selected.and_then(|selected| selected.source);
+            let Some(chosen) = chosen.filter(|chosen| {
+                answer.is_valid()
+                    && answer.proposal == proposal
+                    && question.sources.iter().any(|(source, _)| source == chosen)
+            }) else {
+                return Err(EngineFault::InvalidInFlightChoices);
+            };
+            first.push(chosen);
+            occurrence = occurrence
+                .checked_add(1)
+                .ok_or(EngineFault::InvalidInFlightChoices)?;
+        }
+    }
+    if answers.next().is_some() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok((first, None))
+}
+
+fn options(question: &Question) -> Result<Vec<PendingReplacementOption>, EngineFault> {
+    question
+        .sources
+        .iter()
+        .enumerate()
+        .map(|(index, (source, change))| {
+            Ok(PendingReplacementOption {
+                id: u32::try_from(index + 1).map_err(|_| EngineFault::InvalidInFlightChoices)?,
+                kind: choice_of(*change),
+                source: Some(*source),
+                effect: None,
+            })
+        })
+        .collect()
+}
+
+/// A pending order question names permanents whose count rules apply.
+pub(in crate::game) fn validate(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+    player: PlayerId,
+    occurrence: u32,
+    offered: &[PendingReplacementOption],
+) -> Result<(), EngineFault> {
+    let rules = CountRules::gather(engine.rules_query())?;
+    let mut sources = BTreeSet::new();
+    let offered_rules = offered.iter().enumerate().all(|(index, option)| {
+        usize::try_from(option.id).ok() == Some(index + 1)
+            && option.effect.is_none()
+            && option.source.is_some_and(|source| {
+                sources.insert(source)
+                    && rules.rules.iter().any(|rule| {
+                        rule.source == source
+                            && rule.event == CountEvent::Counters
+                            && choice_of(rule.change) == option.kind
+                    })
+            })
+    });
+    let answered = cursor
+        .rule_replacement_selections
+        .iter()
+        .filter_map(|answer| {
+            if let RuleReplacementProposal::CountedEvent { occurrence, .. } = answer.proposal {
+                Some(occurrence)
+            } else {
+                None
+            }
+        });
+    if cursor.subject != InFlightSubject::TurnBoundary
+        || cursor.evaluation.is_some()
+        || super::life_replacement::pending_stack_object(engine).is_none()
+        || cursor.decision_player != player
+        || offered.len() < 2
+        || !offered_rules
+        || !answered.eq(0..occurrence)
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok(())
+}

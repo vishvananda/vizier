@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.ignite-the-beacon";
+case = "Ignite the Beacon puts two planeswalker cards into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Ignite the Beacon"];
+covers = ["701.23", "701.20a", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1f74d046-e695-4ad9-a27c-8ff1f30d4c23" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $koth;
+    card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$jace, $koth];
+}

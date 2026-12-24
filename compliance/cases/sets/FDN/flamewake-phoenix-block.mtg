@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.flamewake-phoenix-block";
+case = "A ground creature cannot block the returned Phoenix";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Flamewake Phoenix"];
+covers = ["509.1b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e43805d-3576-47d4-9331-524869ab99d0" as $card { owner = A; zone = graveyard; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KTK.kheru-bloodsucker";
+case = "Kheru Bloodsucker drains two for its controller's creature with toughness four and not for toughness three or an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Kheru Bloodsucker"];
+covers = ["603.6c", "603.10a", "119.3", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 5 };
+  mana B = {};
+  card oracle "511e35cd-2e19-4803-a404-b790af0cea60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $four; };
+  A activate $card ability printed 2 choosing { sacrifice = $three; };
+  A cast $kill targeting $theirs;
+}

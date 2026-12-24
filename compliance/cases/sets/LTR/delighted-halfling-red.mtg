@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.delighted-halfling-red";
+case = "Delighted Halfling's colored mana pays the red of a legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Delighted Halfling"];
+covers = ["106.6", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f9d3b046-0b95-4103-a630-4b3fb88bb60b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $hero;
+}

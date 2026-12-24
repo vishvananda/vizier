@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOS.shattered-sanctum";
+case = "Shattered Sanctum enters tapped with one other land and untapped with two, ignoring the opponent's lands, and adds white or black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Shattered Sanctum"];
+covers = ["614.1d", "305.2", "605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6" as $first { owner = A; zone = hand; }
+  card oracle "c854ecb0-cc60-4c48-a9aa-7f2348a7a8c6" as $second { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $spell_1 { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A play $second;
+  A cast $spell_1;
+  A cast $spell_2;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ALA.thoughtcutter-agent";
+case = "Thoughtcutter Agent taps and pays blue and black to make the target player lose exactly one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Thoughtcutter Agent"];
+covers = ["602.2b", "119.3", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = {};
+  card oracle "06ada754-da78-4eda-8be7-3ac4f06115c4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $held { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.M14.academy-raider";
+case = "Of two Academy Raiders one controller discards and draws and the other declines and draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Academy Raider"];
+covers = ["603.2", "118.12", "608.2c", "510.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75131d75-0703-44d0-b503-35190be8e66f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "75131d75-0703-44d0-b503-35190be8e66f" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $h1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

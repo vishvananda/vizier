@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.static_guards.grows_between_damage_steps";
+case = "Guul Draz Vampire deals its larger damage after first-strike damage leaves the opponent at 10 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-guards", "persistence:static-guards-grows-between-damage-steps"];
+covers = ["510.4", "604.1", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 12; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00d3fcdf-6959-4437-9bad-93a8625510a1" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$first, $source] at B hold;
+  checkpoint;
+  B block [];
+}

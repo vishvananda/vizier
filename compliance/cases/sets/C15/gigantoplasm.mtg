@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C15.gigantoplasm";
+case = "Gigantoplasm enters as a copy of the opponent's creature and its added ability makes its base power and toughness five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Gigantoplasm"];
+covers = ["614.12a", "707.2", "707.9a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 5 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52fdfe4b-10a7-421d-80ea-f6c39013062b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A activate $card ability printed 1 choosing { variable x = 5; };
+}

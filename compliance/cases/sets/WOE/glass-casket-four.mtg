@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.glass-casket-four";
+case = "A creature with mana value four is not a legal target of Glass Casket";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Glass Casket"];
+covers = ["115.1", "603.3d", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d9167046-7908-4d16-8cc1-3eb02d1ba547" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6774c0ce-103e-471b-8de0-f325805674ca" as $harpy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $harpy;
+}

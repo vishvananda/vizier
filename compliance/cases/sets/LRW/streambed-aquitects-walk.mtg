@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LRW.streambed-aquitects-walk";
+case = "The Merfolk with islandwalk cannot be blocked by a defender with the new Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Streambed Aquitects"];
+covers = ["702.14c", "509.1b", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "61251125-1379-43e9-8fb1-ce03ca399083" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "61251125-1379-43e9-8fb1-ce03ca399083" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e3ac78c-8a98-4786-b86c-ecfe61e13c83" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $theirs;
+  A activate $two ability printed 1 targeting $fish;
+  A attack [$fish] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $fish];
+}

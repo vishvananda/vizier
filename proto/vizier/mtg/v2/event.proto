@@ -130,6 +130,9 @@ message ObjectCounterChanged {
   CounterKindId kind = 2;
   sint64 before = 3;
   sint64 after = 4;
+  // The player who puts or removes the counters (rule 122.6). Absent where
+  // no player does.
+  vizier.core.v1.PlayerId by = 5;
 }
 
 message PlayerCounterChanged {
@@ -303,6 +306,16 @@ message Surveilled {
   uint64 looked = 4;
 }
 
+// A completed keyword action with no other record. action: 1 scry,
+// 2 proliferate. Other values are refused.
+message KeywordActionPerformed {
+  GameInstanceId game = 1;
+  vizier.core.v1.PlayerId player = 2;
+  uint32 action = 3;
+  // The result of a roll, or the number of cards that a scry looked at.
+  uint64 amount = 4;
+}
+
 message EvidenceCollected {
   GameInstanceId game = 1;
   vizier.core.v1.PlayerId player = 2;
@@ -368,6 +381,7 @@ message MagicEventKind {
     EffectRemoved regeneration_shield_used = 54;
     ObjectCoinFlip object_coin_flip = 55;
     RoomDoorsUnlocked room_doors_unlocked = 56;
+    KeywordActionPerformed keyword_action_performed = 57;
   }
   reserved 29 to 31;
 }

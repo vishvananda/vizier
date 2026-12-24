@@ -1,7 +1,7 @@
 use vizier_content_text::cardinal::{DecimalSyntax, ENGLISH_CARDINALS as CARDINAL_WORDS};
 use vizier_rules::MAXIMUM_BOUNDED_ITEMS;
 
-use crate::{CardCastingRestriction, ManaColor, ManaKind, ManaKindSet, ManaSymbol};
+use crate::{CardCastingRestriction, ManaColor, ManaKind, ManaKindSet, ManaSymbol, PermanentType};
 
 /// Printed limit on a spell's announced X.
 #[must_use]
@@ -9,6 +9,9 @@ pub const fn variable_maximum_text(maximum: crate::VariableMaximum) -> &'static 
     match maximum {
         crate::VariableMaximum::ControlledSnowLands => {
             "X can't be greater than the number of snow lands you control."
+        }
+        crate::VariableMaximum::GreatestControlledToughness => {
+            "X can't be greater than the greatest toughness among creatures you control."
         }
     }
 }
@@ -125,32 +128,14 @@ pub(super) fn cardinal_word(value: i64) -> Option<&'static str> {
 #[must_use]
 pub const fn casting_restriction_text(restriction: CardCastingRestriction) -> &'static str {
     match restriction {
-        CardCastingRestriction::OpponentTurnBeforeAttackers => {
-            "Cast this spell only during an opponent's turn, before attackers are declared."
-        }
         CardCastingRestriction::DeclareBlockersStep => {
             "Cast this spell only during the declare blockers step."
         }
         CardCastingRestriction::CombatBeforeBlockers => {
             "Cast this spell only during combat before blockers are declared."
         }
-        CardCastingRestriction::CombatOnYourTurnBeforeBlockers => {
-            "Cast this spell only during combat on your turn before blockers are declared."
-        }
         CardCastingRestriction::BeforeCombatDamage => {
             "Cast this spell only before the combat damage step."
-        }
-        CardCastingRestriction::DeclareAttackersStep => {
-            "Cast this spell only during your declare attackers step."
-        }
-        CardCastingRestriction::DeclareAttackersStepIfAttacked => {
-            "Cast this spell only during the declare attackers step and only if you've been attacked this step."
-        }
-        CardCastingRestriction::BeforeBlockers => {
-            "Cast this spell only before blockers are declared."
-        }
-        CardCastingRestriction::OpponentUpkeep => {
-            "Cast this spell only during an opponent's upkeep."
         }
         CardCastingRestriction::NoPermanentNamedOnBattlefield => {
             "Cast this spell only if no permanents named this card are on the battlefield."
@@ -158,8 +143,8 @@ pub const fn casting_restriction_text(restriction: CardCastingRestriction) -> &'
         CardCastingRestriction::NoUntappedPermanentTargets => {
             "You can't choose an untapped permanent as this spell's target as you cast it."
         }
-        CardCastingRestriction::ControlledSnowLand => {
-            "Cast this spell only if you control a snow land."
+        CardCastingRestriction::NoUntappedCreatureTargets => {
+            "You can't choose an untapped creature as this spell's target as you cast it."
         }
     }
 }
@@ -168,136 +153,487 @@ pub const fn casting_restriction_text(restriction: CardCastingRestriction) -> &'
 #[must_use]
 pub fn parse_casting_restriction(value: &str) -> Option<CardCastingRestriction> {
     [
-        CardCastingRestriction::OpponentTurnBeforeAttackers,
         CardCastingRestriction::DeclareBlockersStep,
         CardCastingRestriction::CombatBeforeBlockers,
-        CardCastingRestriction::CombatOnYourTurnBeforeBlockers,
         CardCastingRestriction::BeforeCombatDamage,
-        CardCastingRestriction::DeclareAttackersStep,
-        CardCastingRestriction::DeclareAttackersStepIfAttacked,
-        CardCastingRestriction::BeforeBlockers,
-        CardCastingRestriction::OpponentUpkeep,
-        CardCastingRestriction::ControlledSnowLand,
         CardCastingRestriction::NoUntappedPermanentTargets,
+        CardCastingRestriction::NoUntappedCreatureTargets,
     ]
     .into_iter()
     .find(|restriction| casting_restriction_text(*restriction) == value)
 }
 
+/// Every subtype a characteristic change can name. The tag of a subtype is
+/// one more than its index here, and program hashes depend on it. The order
+/// is: the first 34 tags in the order they were added; the other creature
+/// types in the order of `creature_subtypes.txt` when this table was made;
+/// artifact types; Aura; nonbasic land types. A later subtype is appended at
+/// the end of the table, whatever its domain or spelling.
+const CHARACTERISTIC_SUBTYPES: &[&str] = &[
+    // Tags 1 to 34.
+    "Golem",
+    "Assembly-Worker",
+    "Frog",
+    "Fish",
+    "Coward",
+    "Insect",
+    "Wall",
+    "Citizen",
+    "Treefolk",
+    "Clue",
+    "Monk",
+    "Plant",
+    "Boar",
+    "Human",
+    "Detective",
+    "Spirit",
+    "Dragon",
+    "Treasure",
+    "Giant",
+    "Zombie",
+    "Assassin",
+    "Mountain",
+    "Forest",
+    "Plains",
+    "Island",
+    "Swamp",
+    "Elemental",
+    "Demon",
+    "Angel",
+    "Ooze",
+    "Beast",
+    "Flagbearer",
+    "Symbiote",
+    "Elk",
+    // The other creature types.
+    "Advisor",
+    "Aetherborn",
+    "Alien",
+    "Ally",
+    "Antelope",
+    "Ape",
+    "Archer",
+    "Archon",
+    "Armadillo",
+    "Army",
+    "Artificer",
+    "Astartes",
+    "Atog",
+    "Aurochs",
+    "Avatar",
+    "Azra",
+    "Badger",
+    "Balloon",
+    "Barbarian",
+    "Bard",
+    "Basilisk",
+    "Bat",
+    "Bear",
+    "Beaver",
+    "Beeble",
+    "Beholder",
+    "Berserker",
+    "Bird",
+    "Bison",
+    "Blinkmoth",
+    "Bringer",
+    "Brushwagg",
+    "Camarid",
+    "Camel",
+    "Capybara",
+    "Caribou",
+    "Carrier",
+    "Cat",
+    "Centaur",
+    "Child",
+    "Chimera",
+    "Cleric",
+    "Clown",
+    "Cockatrice",
+    "Construct",
+    "Coyote",
+    "Crab",
+    "Crocodile",
+    "Custodes",
+    "Cyberman",
+    "Cyclops",
+    "C'tan",
+    "Dalek",
+    "Dauthi",
+    "Demigod",
+    "Deserter",
+    "Devil",
+    "Dinosaur",
+    "Djinn",
+    "Doctor",
+    "Dog",
+    "Drake",
+    "Dreadnought",
+    "Drix",
+    "Drone",
+    "Druid",
+    "Dryad",
+    "Dwarf",
+    "Echidna",
+    "Efreet",
+    "Egg",
+    "Elder",
+    "Eldrazi",
+    "Elephant",
+    "Elf",
+    "Employee",
+    "Eternal",
+    "Eye",
+    "Faerie",
+    "Ferret",
+    "Fox",
+    "Fractal",
+    "Fungus",
+    "Gamer",
+    "Gamma",
+    "Gargoyle",
+    "Germ",
+    "Giraffe",
+    "Gith",
+    "Glimmer",
+    "Gnoll",
+    "Gnome",
+    "Goat",
+    "Goblin",
+    "God",
+    "Gorgon",
+    "Graveborn",
+    "Gremlin",
+    "Griffin",
+    "Guest",
+    "Hag",
+    "Halfling",
+    "Hamster",
+    "Harpy",
+    "Hedgehog",
+    "Hellion",
+    "Hero",
+    "Hippo",
+    "Hippogriff",
+    "Homarid",
+    "Homunculus",
+    "Horror",
+    "Horse",
+    "Hydra",
+    "Hyena",
+    "Illusion",
+    "Imp",
+    "Incarnation",
+    "Inhuman",
+    "Inkling",
+    "Inquisitor",
+    "Jackal",
+    "Jellyfish",
+    "Juggernaut",
+    "Kangaroo",
+    "Kavu",
+    "Kirin",
+    "Kithkin",
+    "Knight",
+    "Kobold",
+    "Kor",
+    "Kraken",
+    "Kree",
+    "Lamia",
+    "Lammasu",
+    "Leech",
+    "Lemur",
+    "Leviathan",
+    "Lhurgoyf",
+    "Licid",
+    "Lizard",
+    "Llama",
+    "Lobster",
+    "Manticore",
+    "Masticore",
+    "Mercenary",
+    "Merfolk",
+    "Metathran",
+    "Minion",
+    "Minotaur",
+    "Mite",
+    "Mole",
+    "Monger",
+    "Mongoose",
+    "Monkey",
+    "Moogle",
+    "Moonfolk",
+    "Mount",
+    "Mouse",
+    "Mutant",
+    "Myr",
+    "Mystic",
+    "Nautilus",
+    "Necron",
+    "Nephilim",
+    "Nightmare",
+    "Nightstalker",
+    "Ninja",
+    "Noble",
+    "Noggle",
+    "Nomad",
+    "Nymph",
+    "Octopus",
+    "Ogre",
+    "Orb",
+    "Orc",
+    "Orgg",
+    "Otter",
+    "Ouphe",
+    "Ox",
+    "Oyster",
+    "Pangolin",
+    "Peasant",
+    "Pegasus",
+    "Pentavite",
+    "Performer",
+    "Pest",
+    "Phelddagrif",
+    "Phoenix",
+    "Phyrexian",
+    "Pilot",
+    "Pincher",
+    "Pirate",
+    "Platypus",
+    "Porcupine",
+    "Possum",
+    "Praetor",
+    "Primarch",
+    "Prism",
+    "Processor",
+    "Qu",
+    "Rabbit",
+    "Raccoon",
+    "Ranger",
+    "Rat",
+    "Rebel",
+    "Reflection",
+    "Rhino",
+    "Rigger",
+    "Robot",
+    "Rogue",
+    "Sable",
+    "Salamander",
+    "Samurai",
+    "Sand",
+    "Saproling",
+    "Satyr",
+    "Scarecrow",
+    "Scientist",
+    "Scion",
+    "Scorpion",
+    "Scout",
+    "Sculpture",
+    "Seal",
+    "Serf",
+    "Serpent",
+    "Servo",
+    "Shade",
+    "Shaman",
+    "Shapeshifter",
+    "Shark",
+    "Sheep",
+    "Shi'ar",
+    "Siren",
+    "Skeleton",
+    "Skrull",
+    "Skunk",
+    "Slith",
+    "Sliver",
+    "Sloth",
+    "Slug",
+    "Snail",
+    "Snake",
+    "Soldier",
+    "Soltari",
+    "Sorcerer",
+    "Spawn",
+    "Specter",
+    "Spellshaper",
+    "Sphinx",
+    "Spider",
+    "Spike",
+    "Splinter",
+    "Sponge",
+    "Spy",
+    "Squid",
+    "Squirrel",
+    "Starfish",
+    "Surrakar",
+    "Survivor",
+    "Synth",
+    "Tentacle",
+    "Tetravite",
+    "Thalakos",
+    "Thopter",
+    "Thrull",
+    "Tiefling",
+    "Time Lord",
+    "Toy",
+    "Trilobite",
+    "Triskelavite",
+    "Troll",
+    "Turtle",
+    "Tyranid",
+    "Unicorn",
+    "Utrom",
+    "Vampire",
+    "Varmint",
+    "Vedalken",
+    "Villain",
+    "Volver",
+    "Walrus",
+    "Warlock",
+    "Warrior",
+    "Weasel",
+    "Weird",
+    "Werewolf",
+    "Whale",
+    "Wizard",
+    "Wolf",
+    "Wolverine",
+    "Wombat",
+    "Worm",
+    "Wraith",
+    "Wurm",
+    "Yeti",
+    "Zubera",
+    // Artifact types.
+    "Attraction",
+    "Blood",
+    "Bobblehead",
+    "Book",
+    "Equipment",
+    "Food",
+    "Fortification",
+    "Gold",
+    "Incubator",
+    "Infinity",
+    "Junk",
+    "Lander",
+    "Map",
+    "Mutagen",
+    "Powerstone",
+    "Spacecraft",
+    "Stone",
+    "Vehicle",
+    "Vibranium",
+    // Enchantment types.
+    "Aura",
+    // Nonbasic land types.
+    "Cave",
+    "Desert",
+    "Gate",
+    "Lair",
+    "Locus",
+    "Mine",
+    "Planet",
+    "Power-Plant",
+    "Sphere",
+    "Tower",
+    "Town",
+    "Urza's",
+    // Creature types of the 2026-11-13 rules, and their artifact type.
+    "Aenar",
+    "Andorian",
+    "Android",
+    "Bajoran",
+    "Betazoid",
+    "Bolian",
+    "Borg",
+    "Brikar",
+    "Caitian",
+    "Cardassian",
+    "Denobulan",
+    "Edosian",
+    "El-Aurian",
+    "Excalbian",
+    "Ferengi",
+    "Gorn",
+    "Hirogen",
+    "Illyrian",
+    "Jem'Hadar",
+    "Kelpien",
+    "Klingon",
+    "Kwejian",
+    "Lanthanite",
+    "Medusan",
+    "Melkotian",
+    "Na'kuhl",
+    "Ocampa",
+    "Officer",
+    "Orion",
+    "Q",
+    "Romulan",
+    "Talaxian",
+    "Talosian",
+    "Tamarian",
+    "Tellarite",
+    "Tholian",
+    "Tosk",
+    "Tribble",
+    "Trill",
+    "Vau-N'Akat",
+    "Vorta",
+    "Vulcan",
+    "Xindi",
+    "Communicator",
+];
+
+/// The artifact types a permanent can gain or lose (CR 205.3g).
+const ARTIFACT_SUBTYPES: &[&str] = &[
+    "Attraction",
+    "Blood",
+    "Bobblehead",
+    "Book",
+    "Clue",
+    "Communicator",
+    "Equipment",
+    "Food",
+    "Fortification",
+    "Gold",
+    "Incubator",
+    "Infinity",
+    "Junk",
+    "Lander",
+    "Map",
+    "Mutagen",
+    "Powerstone",
+    "Spacecraft",
+    "Stone",
+    "Treasure",
+    "Vehicle",
+    "Vibranium",
+];
+
+/// The card type a permanent needs to gain an artifact or land type (CR
+/// 205.3d). Creature types and other subtypes return `None`.
 #[must_use]
-pub const fn characteristic_subtype_tag(value: &str) -> Option<i64> {
-    if const_str_eq(value, "Golem") {
-        Some(1)
-    } else if const_str_eq(value, "Assembly-Worker") {
-        Some(2)
-    } else if const_str_eq(value, "Frog") {
-        Some(3)
-    } else if const_str_eq(value, "Fish") {
-        Some(4)
-    } else if const_str_eq(value, "Coward") {
-        Some(5)
-    } else if const_str_eq(value, "Insect") {
-        Some(6)
-    } else if const_str_eq(value, "Wall") {
-        Some(7)
-    } else if const_str_eq(value, "Citizen") {
-        Some(8)
-    } else if const_str_eq(value, "Treefolk") {
-        Some(9)
-    } else if const_str_eq(value, "Clue") {
-        Some(10)
-    } else if const_str_eq(value, "Monk") {
-        Some(11)
-    } else if const_str_eq(value, "Plant") {
-        Some(12)
-    } else if const_str_eq(value, "Boar") {
-        Some(13)
-    } else if const_str_eq(value, "Human") {
-        Some(14)
-    } else if const_str_eq(value, "Detective") {
-        Some(15)
-    } else if const_str_eq(value, "Spirit") {
-        Some(16)
-    } else if const_str_eq(value, "Dragon") {
-        Some(17)
-    } else if const_str_eq(value, "Treasure") {
-        Some(18)
-    } else if const_str_eq(value, "Giant") {
-        Some(19)
-    } else if const_str_eq(value, "Zombie") {
-        Some(20)
-    } else if const_str_eq(value, "Assassin") {
-        Some(21)
-    } else if const_str_eq(value, "Mountain") {
-        Some(22)
-    } else if const_str_eq(value, "Forest") {
-        Some(23)
-    } else if const_str_eq(value, "Plains") {
-        Some(24)
-    } else if const_str_eq(value, "Island") {
-        Some(25)
-    } else if const_str_eq(value, "Swamp") {
-        Some(26)
-    } else if const_str_eq(value, "Elemental") {
-        Some(27)
-    } else if const_str_eq(value, "Demon") {
-        Some(28)
-    } else if const_str_eq(value, "Angel") {
-        Some(29)
-    } else if const_str_eq(value, "Ooze") {
-        Some(30)
-    } else if const_str_eq(value, "Beast") {
-        Some(31)
-    } else if const_str_eq(value, "Flagbearer") {
-        Some(32)
-    } else if const_str_eq(value, "Symbiote") {
-        Some(33)
-    } else if const_str_eq(value, "Elk") {
-        Some(34)
+pub fn noncreature_subtype_card_type(value: &str) -> Option<PermanentType> {
+    if ARTIFACT_SUBTYPES.contains(&value) {
+        Some(PermanentType::Artifact)
     } else {
-        None
+        crate::is_land_subtype(value).then_some(PermanentType::Land)
     }
 }
 
 #[must_use]
-pub const fn characteristic_subtype_name(tag: i64) -> Option<&'static str> {
-    match tag {
-        1 => Some("Golem"),
-        2 => Some("Assembly-Worker"),
-        3 => Some("Frog"),
-        4 => Some("Fish"),
-        5 => Some("Coward"),
-        6 => Some("Insect"),
-        7 => Some("Wall"),
-        8 => Some("Citizen"),
-        9 => Some("Treefolk"),
-        10 => Some("Clue"),
-        11 => Some("Monk"),
-        12 => Some("Plant"),
-        13 => Some("Boar"),
-        14 => Some("Human"),
-        15 => Some("Detective"),
-        16 => Some("Spirit"),
-        17 => Some("Dragon"),
-        18 => Some("Treasure"),
-        19 => Some("Giant"),
-        20 => Some("Zombie"),
-        21 => Some("Assassin"),
-        22 => Some("Mountain"),
-        23 => Some("Forest"),
-        24 => Some("Plains"),
-        25 => Some("Island"),
-        26 => Some("Swamp"),
-        27 => Some("Elemental"),
-        28 => Some("Demon"),
-        29 => Some("Angel"),
-        30 => Some("Ooze"),
-        31 => Some("Beast"),
-        32 => Some("Flagbearer"),
-        33 => Some("Symbiote"),
-        34 => Some("Elk"),
-        _ => None,
-    }
+pub fn characteristic_subtype_tag(value: &str) -> Option<i64> {
+    let index = CHARACTERISTIC_SUBTYPES
+        .iter()
+        .position(|name| *name == value)?;
+    i64::try_from(index + 1).ok()
+}
+
+#[must_use]
+pub fn characteristic_subtype_name(tag: i64) -> Option<&'static str> {
+    let index = usize::try_from(tag.checked_sub(1)?).ok()?;
+    CHARACTERISTIC_SUBTYPES.get(index).copied()
 }
 
 #[cfg(test)]
@@ -311,19 +647,3 @@ pub(crate) fn assert_elemental_subtype_contract() {
 #[cfg(test)]
 #[path = "characteristic_subtype_vocabulary_tests.rs"]
 pub(crate) mod characteristic_subtype_vocabulary_tests;
-
-const fn const_str_eq(left: &str, right: &str) -> bool {
-    let left = left.as_bytes();
-    let right = right.as_bytes();
-    if left.len() != right.len() {
-        return false;
-    }
-    let mut index = 0;
-    while index < left.len() {
-        if left[index] != right[index] {
-            return false;
-        }
-        index += 1;
-    }
-    true
-}

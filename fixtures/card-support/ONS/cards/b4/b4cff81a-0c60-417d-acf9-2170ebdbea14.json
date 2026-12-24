@@ -5,8 +5,15 @@
   "collector_numbers": [
     "32"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.ONS.grassland-crusader",
+    "set.ONS.grassland-crusader-bear",
+    "set.ONS.grassland-crusader-elf",
+    "set.ONS.grassland-crusader-tap"
+  ]
 }

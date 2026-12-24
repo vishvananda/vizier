@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cost_branches.second_kicked_spell_full_price";
+case = "A second kicked spell is not the first one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "cost-reduction", "kicker", "near-miss"];
+covers = ["601.2f", "608.2i", "702.33d"];
+
+state {
+  mana A = { red: 2, colorless: 6 };
+  card oracle "a9596b05-e0bb-4e70-82fe-5db60f87bf3d" as $gecko { owner = A; controller = A; zone = battlefield; }
+  card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $first { owner = A; zone = hand; }
+  card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting B choosing { choice 0 = true; };
+  A cast $second targeting B choosing { choice 0 = true; };
+}

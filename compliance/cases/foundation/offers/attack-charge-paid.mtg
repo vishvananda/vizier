@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.offers.attack_charge_paid";
+case = "An attack on the controller of Ghostly Prison is paid before it is declared";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "offers", "attack-restriction", "persistence:offers-attack-charge-paid"];
+covers = ["508.1d", "508.1h", "508.1i", "508.1j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e828b189-0e8f-43b8-b909-4c23e742e028" as $prison { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; controller = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  checkpoint;
+  A payment activate $forest1;
+  A payment activate $forest2;
+  A payment commit;
+  B block [];
+}

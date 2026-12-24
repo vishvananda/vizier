@@ -141,6 +141,8 @@ message Duration {
     MiracleRevealReference miracle_reveal = 10;
     ForecastRevealReference forecast_reveal = 11;
     ObjectReference until_controller_untap = 12;
+    ObjectReference while_source_controlled = 13;
+    NextTurnReference during_next_turn = 14;
   }
 }
 
@@ -293,6 +295,8 @@ message TokenSubstrate {
   vizier.core.v1.PlayerId owner = 2;
   ObjectReference created_by = 3;
   optional uint32 creation_color_bits = 4;
+  // The X of the definition's power and toughness, given at creation (CR 111.3).
+  optional sint64 creation_x = 5;
 }
 
 message VirtualSubstrate {
@@ -306,6 +310,8 @@ message CopyState {
   CopiableValues copiable = 1;
   ObjectReference copied_from = 2;
   uint64 established_at = 3;
+  // Older copy layers that this one hides, oldest first. A layer has none.
+  repeated CopyState beneath = 4;
 }
 
 message AbilityRepresentation {
@@ -376,6 +382,19 @@ message StackChoices {
   repeated DivisionAssignment divisions = 4;
   repeated ObjectReference ordered_objects = 5;
   bool buyback_paid = 6;
+  // The counters that the payment in flight names for its cost.
+  repeated CounterPick counter_picks = 31;
+  // The ability whose offered alternative cost the caster chose.
+  optional uint32 offered_cost_ability = 32;
+  // 0 unpaid, 1 the second printed kicker was paid; other values refused.
+  uint32 second_kicker = 33;
+  // The other player who chose the modes of the spell (rule 700.2e).
+  optional uint32 mode_chooser = 34;
+}
+
+message CounterPick {
+  vizier.core.v1.ObjectId object = 1;
+  CounterKindId kind = 2;
 }
 
 message TargetGroup {
@@ -636,7 +655,14 @@ message DurationCondition {
     DurationControllerCondition object_controlled_by = 2;
     DurationCharacteristicComparison compare_characteristics = 3;
     DurationCounterCondition object_has_counter = 4;
+    DurationStateCondition object_in_state = 5;
   }
+}
+
+message DurationStateCondition {
+  DurationObject object = 1;
+  // Stable typed object state fact tag.
+  uint32 fact = 2;
 }
 
 message DurationCounterCondition {
@@ -996,6 +1022,7 @@ message PlayerTurnUsage {
   sint64 previous_turn_spells_cast = 6;
   sint64 nonhand_spells_cast = 7;
   repeated QualifiedSpellCastCount qualified_spells_cast = 8;
+  bool drew_in_draw_step = 9;
 }
 
 message QualifiedSpellCastCount {
@@ -1101,6 +1128,27 @@ message TurnMachineState {
   repeated PlayerTurnStart player_turn_starts = 14;
   repeated PlayerTurnStart player_upkeep_starts = 15;
   repeated PlayerTurnStart previous_player_upkeep_starts = 16;
+  // The phase of the printed turn order to enter after the added phases.
+  optional MagicPhase resume_phase = 17;
+  // Ordered by player and part, with one row for each pair.
+  repeated TurnSkip pending_skips = 18;
+}
+
+enum TurnSkipPart {
+  TURN_SKIP_PART_UNSPECIFIED = 0;
+  TURN_SKIP_PART_TURN = 1;
+  TURN_SKIP_PART_UNTAP_STEP = 2;
+  TURN_SKIP_PART_DRAW_STEP = 3;
+  TURN_SKIP_PART_COMBAT_PHASE = 4;
+  TURN_SKIP_PART_COMBAT_PHASE_THIS_TURN = 5;
+  TURN_SKIP_PART_ALL_COMBAT_PHASES_NEXT_TURN = 6;
+  TURN_SKIP_PART_ALL_COMBAT_PHASES_THIS_TURN = 7;
+}
+
+message TurnSkip {
+  vizier.core.v1.PlayerId player = 1;
+  TurnSkipPart part = 2;
+  uint32 count = 3;
 }
 
 message PlayerTurnStart {
@@ -1164,6 +1212,8 @@ message CombatState {
   optional DamageStepState damage_step = 8;
   repeated PlayerAttack player_attacks = 9;
   bool had_attackers = 10;
+  // The defending players that have declared blockers while another has not.
+  repeated vizier.core.v1.PlayerId declared_defenders = 11;
 }
 
 message PlayerAttack {
@@ -1335,6 +1385,8 @@ enum DiscardCause {
   DISCARD_CAUSE_EFFECT = 1;
   DISCARD_CAUSE_COST = 2;
   DISCARD_CAUSE_TURN_BASED = 3;
+  // Source discard for a cycling or typecycling activation.
+  DISCARD_CAUSE_CYCLING = 4;
 }
 
 message ZoneMoveReason {
@@ -1719,11 +1771,30 @@ message HistoryFact {
     vizier.core.v1.PlayerId turn_ended = 9;
     vizier.core.v1.PlayerId permanent_left_controller = 10;
     vizier.core.v1.PlayerId life_gained_player = 14;
+    HistoryLifeGain life_gained = 18;
+    HistoryPlayerTally tallied = 19;
     vizier.core.v1.PlayerId nonland_permanent_entered_controller = 15;
     HistoryDiscarded discarded = 11;
     bool nonland_permanent_left = 12;
     bool spell_warped = 13;
+    HistoryMoved moved = 20;
   }
+}
+
+message HistoryMoved {
+  ObjectReference object = 1;
+  HistoryMove change = 2;
+}
+
+message HistoryPlayerTally {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 tally = 2;
+  sint64 amount = 3;
+}
+
+message HistoryLifeGain {
+  vizier.core.v1.PlayerId player = 1;
+  sint64 amount = 2;
 }
 
 message HistoryControlAcquisition {
@@ -1854,6 +1925,7 @@ enum InherentAbilityKind {
   INHERENT_ABILITY_KIND_MONARCH_TRANSFER = 3;
   INHERENT_ABILITY_KIND_TAKE_INITIATIVE = 4;
   INHERENT_ABILITY_KIND_VENTURE_UNDERCITY = 5;
+  INHERENT_ABILITY_KIND_RADIATION = 6;
 }
 message InherentAbilityState {
   vizier.core.v1.PlayerId controller = 1;

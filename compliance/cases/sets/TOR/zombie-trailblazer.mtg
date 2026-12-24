@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TOR.zombie-trailblazer";
+case = "Tapping one Zombie makes the Forest of B a Swamp and tapping the other gives swampwalk, so B may leave Elvish Bard unblocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Zombie Trailblazer"];
+covers = ["602.2b", "305.7", "702.14c", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5cd96cf2-c1c6-4982-8cf8-70c16704e387" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $forest choosing { sacrifice = $zombie; };
+  A activate $card ability printed 2 targeting $bard choosing { sacrifice = $card; };
+  A attack [$bard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

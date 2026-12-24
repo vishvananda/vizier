@@ -5,8 +5,14 @@
   "collector_numbers": [
     "2"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.J25.eidolon-of-astral-winds",
+    "set.J25.eidolon-of-astral-winds-vigilance"
+  ]
 }

@@ -5,8 +5,19 @@
   "collector_numbers": [
     "208"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.FDN.vivien-reid",
+    "set.FDN.vivien-reid-destroy",
+    "set.FDN.vivien-reid-destroy-artifact",
+    "set.FDN.vivien-reid-destroy-enchantment",
+    "set.FDN.vivien-reid-destroy-ground",
+    "set.FDN.vivien-reid-land",
+    "set.FDN.vivien-reid-ultimate"
+  ]
 }

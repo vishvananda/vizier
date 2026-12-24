@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EOE.lightless-evangel-twin";
+case = "A sacrificed second Lightless Evangel gives the first one a counter and does not trigger for itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Lightless Evangel"];
+covers = ["603.2", "603.6c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "b162ccf8-e0c2-46ae-84e7-dff2b6fceec1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b162ccf8-e0c2-46ae-84e7-dff2b6fceec1" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eee801ea-e2dc-4b03-a9f9-e87566cb2ae8" as $sooth { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; }
+}
+
+actions {
+  A activate $sooth ability printed 1 hold choosing { sacrifice = $twin; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

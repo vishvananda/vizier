@@ -5,8 +5,17 @@
   "collector_numbers": [
     "276"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.M21.barrin-tolarian-archmage",
+    "set.M21.barrin-tolarian-archmage-other",
+    "set.M21.barrin-tolarian-archmage-self",
+    "set.M21.barrin-tolarian-archmage-theirs",
+    "set.M21.barrin-tolarian-archmage-walker"
+  ]
 }

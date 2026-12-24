@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.KLD.consul-s-shieldguard";
+case = "Paying one energy makes the other attacking creature indestructible against Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Consul's Shieldguard"];
+covers = ["603.6a", "702.12b", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c1a3eeef-7ea5-4d58-9e6f-91bbf1c2cc8c" as $card { owner = A; zone = hand; }
+  card oracle "c1a3eeef-7ea5-4d58-9e6f-91bbf1c2cc8c" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old, $bear] at B hold;
+  A choose for $old choice 0 = $bear;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority;
+  B cast $murder targeting $bear hold;
+  B pass priority; A pass priority;
+}

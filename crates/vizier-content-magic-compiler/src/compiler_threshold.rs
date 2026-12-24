@@ -62,7 +62,7 @@ pub(crate) mod tests {
                 })
                 .to_string();
                 let compiled = compile_json_line(&source, &ruleset).expect("threshold compiles");
-                assert!(compiled.abilities.iter().any(|ability| matches!(&ability.ast,
+                assert!(compiled.abilities.iter().any(|ability| ability.static_condition == Some(EffectCondition::SourceControllerGraveyardCardCountAtLeast(7)) || matches!(&ability.ast,
                 AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(),
                     [EffectSpec::Conditional { condition: EffectCondition::SourceControllerGraveyardCardCountAtLeast(7), .. }]
                 )

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.snare-tactician";
+case = "Cycling a card triggers Snare Tactician, which taps the chosen creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Snare Tactician"];
+covers = ["702.29a", "702.29c", "603.2", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "efee89a6-b730-45b6-bb84-33de0f25ad47" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A activate $spray ability printed 2;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.emblem.two_static_emblems";
+case = "Two emblems with creature pumps both apply to the same creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "static-ability", "multiple-sources", "loyalty", "boundary:recipient-root-order", "persistence:emblem-two-static-emblems"];
+covers = ["113.6p", "114.2", "114.4", "613.4c", "613.7a", "704.5i"];
+
+state {
+  card oracle "05e6b243-48a6-4a42-bc5f-413441de9c33" as $elspeth { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "0d60c095-4c6c-4618-8ef3-508f3d454efa" as $ajani { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 10}; }
+  card oracle "e3c0b11e-7340-4e0a-98b7-91b38439d4f9" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $opposing { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $elspeth ability printed 3;
+  A activate $ajani ability printed 4;
+  checkpoint;
+  A pass priority;
+}

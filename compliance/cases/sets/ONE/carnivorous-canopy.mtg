@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ONE.carnivorous-canopy";
+case = "Carnivorous Canopy destroys an enchantment of mana value 4 without proliferating and proliferates for an artifact, an enchantment and a flyer of mana value 3 or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Carnivorous Canopy"];
+covers = ["701.8a", "701.34a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 8 };
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c1 { owner = A; zone = hand; }
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c2 { owner = A; zone = hand; }
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c3 { owner = A; zone = hand; }
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c4 { owner = A; zone = hand; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $pest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $c1 targeting $pest;
+  A cast $c2 targeting $art;
+  A choose for $c2 choice 0 = [$mine];
+  A cast $c3 targeting $anthem;
+  A choose for $c3 choice 0 = [$mine];
+  A cast $c4 targeting $drake;
+  A choose for $c4 choice 0 = [$mine];
+}

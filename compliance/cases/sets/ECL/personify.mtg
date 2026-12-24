@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.personify";
+case = "Personify blinks a controlled creature to its owner without counters and makes a colorless changeling token that uses the ability that all Slivers have";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Personify"];
+covers = ["400.7", "702.73a", "111.4", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e1708ad9-35d4-4243-92ca-ddf9d129aa32" as $card { owner = A; zone = hand; }
+  card oracle "e1708ad9-35d4-4243-92ca-ddf9d129aa32" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "b08d4381-1a75-4c59-9551-b3133f7495a3" as $sliver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $created_token_1 ability printed 1;
+}

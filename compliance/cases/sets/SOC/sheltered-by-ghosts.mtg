@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.SOC.sheltered-by-ghosts";
+case = "The opponent pays ward two, the enchanted creature dies and the exiled permanent returns when the Aura leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Sheltered by Ghosts"];
+covers = ["610.3", "702.15b", "702.21a", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d13fc657-c6fc-4394-bc70-691050550226" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

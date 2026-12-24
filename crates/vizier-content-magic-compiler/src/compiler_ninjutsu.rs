@@ -1,40 +1,12 @@
 //! Ninjutsu is an activated ability of a hand card, with an announcement cost.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, AdditionalCostSpec, EffectSpec,
-    ZoneMoveDestination,
+    AbilityKind, AbilitySpec, AbilityZone, AdditionalCostSpec, EffectSpec, ZoneMoveDestination,
 };
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
 };
-
-pub(crate) fn ninjutsu(cost: crate::ManaCostExpr) -> (AbilityAst, &'static str, &'static str) {
-    let mut activation = crate::ability_spec::ordinary_activation(cost, false);
-    activation.source_disposition = crate::ActivationSourceDisposition::None;
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: vec![AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::RevealSourceReturnUnblockedAttacker,
-            )],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(
-                crate::SourceMovement {
-                    object: vizier_content_text::effect::SourceMovementObject::Source,
-                    optional: false,
-                    followup: None,
-                    destination: ZoneMoveDestination::SourceControllerBattlefield,
-                },
-            ))],
-            duration: None,
-        },
-        "keyword.ninjutsu_mana",
-        "combat.ninjutsu",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Activated
@@ -120,19 +92,22 @@ pub(crate) mod tests {
             );
             let ruleset = ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();
             let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
-            let catalog = build_catalog(vec![compiled], &ruleset).unwrap();
+            let node_catalog = build_catalog(vec![compiled], &ruleset).unwrap();
             let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
             assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
-            assert_eq!(loaded.catalog.canonical_hash(), catalog.canonical_hash());
+            assert_eq!(
+                loaded.catalog.canonical_hash(),
+                node_catalog.canonical_hash()
+            );
             for (policy, expected) in [
                 (ReminderPolicy::None, format!("Ninjutsu {cost}")),
-                (ReminderPolicy::Standard, reminder),
+                (ReminderPolicy::Standard, format!("Ninjutsu {cost}")),
             ] {
-                let rendered =
-                    RulesTextRenderer::new(&catalog, policy).render_card(catalog.cards[0].id);
+                let rendered = RulesTextRenderer::new(&node_catalog, policy)
+                    .render_card(node_catalog.cards[0].id);
                 assert!(rendered.is_complete(), "{:?}", rendered.errors);
-                assert_eq!(rendered.plain_text(&catalog).unwrap(), expected);
+                assert_eq!(rendered.plain_text(&node_catalog).unwrap(), expected);
             }
         }
     }

@@ -1,0 +1,14 @@
+legal;
+$new.zone = battlefield;
+$card.tapped = false;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$d3.zone = A.library;
+$created_token_1.controller = B;
+$created_token_1.power = 2;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Ox"];
+$created_token_2.controller = B;
+B.life = 16;
+battlefield.objects = [$new, $card, $created_token_1, $created_token_2];

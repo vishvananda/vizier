@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOM.pyretic-prankster-black";
+case = "Paying black mana transforms it into the 3/2 Glistening Goremonger without any life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Pyretic Prankster // Glistening Goremonger"];
+covers = ["107.4f", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f810e185-4498-483b-ab37-0c583dae0eaf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

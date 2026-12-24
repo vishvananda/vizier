@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object_operations.counter_move_departed_donor";
+case = "No counter is put when the first creature left the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations", "persistence:object-operations-counter-move-departed-donor"];
+covers = ["122.5", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7b303881-ac8d-4459-b04e-768a6804763c" as $daghatar { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $recipient { owner = A; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+  mana A = { black: 2, colorless: 1 };
+}
+
+actions {
+  A activate $daghatar ability printed 3 hold choosing { target_group 1 = [$donor]; target_group 2 = [$recipient]; };
+  checkpoint;
+  A pass priority;
+  B cast $unsummon targeting $donor;
+  A pass priority; B pass priority;
+}

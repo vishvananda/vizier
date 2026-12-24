@@ -1,33 +1,10 @@
 use std::collections::BTreeSet;
 
 use crate::ability_spec::{EffectRecipient, EffectSpec};
-use crate::{AbilityAst, TriggerControllerScope, TriggerStep};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, MAXIMUM_BOUNDED_ITEMS, Operation,
     Program, ProgramKind, Register, ValueType,
 };
-
-pub(crate) fn settle_drawn_cards(
-    draw_count: u16,
-    choose_count: u16,
-    life_cost: u32,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::step_trigger_ast(
-            TriggerStep::Draw,
-            TriggerControllerScope::SourceController,
-            crate::SourceTapCondition::Any,
-            EffectSpec::ThisTurnDrawnCardsLifeSettlement {
-                draw_count,
-                choose_count,
-                life_cost,
-                recipient: EffectRecipient::AbilityController,
-            },
-        ),
-        "trigger.draw_step_draw_choose_cards_pay_life_or_top",
-        "trigger.draw_step_draw_choose_cards_pay_life_or_top",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::ThisTurnDrawnCardsLifeSettlement {

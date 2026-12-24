@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import card_agent_discovery_sweep as sweep
+import supported_pack
 
 BASE = 'a' * 40
 OTHER = 'b' * 40
@@ -109,7 +110,7 @@ class SweepTests(unittest.TestCase):
         self.assertEqual((row['base'], row['seed'], row['games'], row['failures'], row['stages'], row['ingest']),
                          (BASE, 1, 8, 2, ['root'], 'ingested'))
         self.assertEqual((output_seen['seed'], output_seen['games']), (1, 8))
-        self.assertTrue(output_seen['pack'].endswith(sweep.PACK))
+        self.assertTrue(output_seen['pack'].endswith(supported_pack.ARTIFACT))
         self.assertEqual(sweep.next_seed(self.state, BASE), 9)
         rsync = next(c for c in self.shell.calls if c[0] == 'rsync')
         self.assertEqual(rsync[-1], f"ralph:/home/v/vizier-discovery/runs/{BASE[:9]}-1/")

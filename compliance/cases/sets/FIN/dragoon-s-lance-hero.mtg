@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.dragoon-s-lance-hero";
+case = "The Hero created by job select is a 2/1 Hero Knight while equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Dragoon's Lance"];
+covers = ["702.182a", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

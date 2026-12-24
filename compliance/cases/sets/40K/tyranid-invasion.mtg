@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.tyranid-invasion";
+case = "Tyranid Invasion makes two 3/3 green Tyranid Warriors against two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Tyranid Invasion"];
+covers = ["102.3", "111.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "33a45c4a-1481-4c7e-b823-435cb84231e8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

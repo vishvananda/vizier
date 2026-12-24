@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.spell_cost.announced_x_paid";
+case = "Spectacle Mage discounts Blaze when X makes its mana value five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spell-cost"];
+covers = ["202.3e", "601.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "71920c05-7061-4ba5-8903-cffd3d2f85f4" as $mage { owner = A; controller = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $blaze hold choosing { variable x = 4; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

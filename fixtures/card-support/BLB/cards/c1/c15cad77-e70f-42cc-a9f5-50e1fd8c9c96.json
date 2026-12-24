@@ -6,8 +6,16 @@
     "70",
     "382"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.BLB.shoreline-looter",
+    "set.BLB.shoreline-looter-blocked",
+    "set.BLB.shoreline-looter-other-blocked",
+    "set.BLB.shoreline-looter-seven"
+  ]
 }

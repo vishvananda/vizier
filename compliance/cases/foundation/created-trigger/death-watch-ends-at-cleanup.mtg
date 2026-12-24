@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.created_trigger.death_watch_ends_at_cleanup";
+case = "Death Frenzy gains no life for a death on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger"];
+covers = ["514.2", "603.7b", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 3 };
+  card oracle "0842cc1d-de1e-4fb7-a54b-78a4c8f40d3e" as $frenzy { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $frenzy hold;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  B cast $bolt targeting $giant hold;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ROE.mortician-beetle";
+case = "Mortician Beetle gets one counter for a sacrifice by each player, and its controller may decline a third one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Mortician Beetle"];
+covers = ["603.2", "701.21a", "603.5", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dc5c4a38-a415-466a-a7ea-dc04eee7f691" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $theiraltar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $altar ability printed 1 choosing { sacrifice = $mine; };
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B activate $theiraltar ability printed 1 choosing { sacrifice = $theirs; };
+  A choose for $card choice 0 = true;
+  A activate $altar ability printed 1 choosing { sacrifice = $third; };
+  A choose for $card choice 0 = false;
+}

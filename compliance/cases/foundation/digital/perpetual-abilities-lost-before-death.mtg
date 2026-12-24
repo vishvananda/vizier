@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.digital.perpetual_abilities_lost_before_death";
+case = "A creature that perpetually lost its abilities does not trigger when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "digital", "persistence:digital-perpetual-abilities-lost-before-death"];
+covers = ["603.10a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ee853994-e3e6-4b9c-84fd-7c5cb9a8db88" as $phoenix { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4246dd1b-3d02-4142-8496-61ae3da9ce68" as $humiliation { owner = A; zone = hand; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A cast $humiliation targeting $phoenix hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.EMA.soulcatcher",
+    "set.EMA.soulcatcher-ground",
+    "set.EMA.soulcatcher-unblocked"
+  ]
 }

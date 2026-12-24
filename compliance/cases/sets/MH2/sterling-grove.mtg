@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.sterling-grove";
+case = "Sterling Grove is sacrificed to put an enchantment on top of the library while an opposing enchantment has no shroud";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sterling Grove"];
+covers = ["702.18a", "602.2b", "701.23a", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2c275a85-5a15-46cd-a6e7-add63f9b853d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $demystify { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y; }
+}
+
+actions {
+  A cast $demystify targeting $theirs;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $anthem;
+  A activate $stone ability printed 2;
+}

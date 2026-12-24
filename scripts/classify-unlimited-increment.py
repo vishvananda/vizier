@@ -19,6 +19,7 @@ EXACT_PATHS = {
     "policy/native-extension-descriptors.json": "native extension policy",
     "policy/required-tests.json": "required Rust test selection",
     "policy/version-migrations.json": "compatibility migration policy",
+    "policy/vocabulary-budget.json": "engine vocabulary budget",
     "rust-toolchain.toml": "pinned toolchain",
     "scripts/card_evidence.py": "aggregate card-evidence contract",
     "scripts/card_support.py": "card-support shard contract",
@@ -27,6 +28,7 @@ EXACT_PATHS = {
     "scripts/check-client-transcript.sh": "client transcript contract",
     "scripts/build-client-wasm.sh": "client WASM build",
     "scripts/check-card-scale-architecture.py": "card-scale architecture gate",
+    "scripts/vocabulary_budget.py": "card-scale architecture gate",
     "scripts/check-unlimited-increment.sh": "card-gate definition",
     "scripts/check-card-increment.sh": "card-gate definition",
     "scripts/classify-unlimited-increment.py": "card-gate scope classifier",
@@ -51,6 +53,7 @@ PREFIX_PATHS = (
     ("crates/vizier-client-protocol/", "client protocol contract"),
     ("crates/vizier-magic-wire/", "checkpoint or public wire contract"),
     ("crates/vizier-protocol/", "network protocol contract"),
+    ("fixtures/cardpacks/supported-playtest/", "published supported cardpack"),
     ("fixtures/client-kernel/", "client transcript artifact"),
     ("fixtures/protocol/", "protocol transcript artifact"),
     ("proto/", "Protobuf contract"),
@@ -99,8 +102,6 @@ CARD_WORKER_FORBIDDEN = {
     "fixtures/cards/unlimited-candidates.jsonl": "aggregate candidate source",
     "fixtures/cards/unlimited-playtest.jsonl": "aggregate playtest source",
     "fixtures/cards/supported-playtest.jsonl": "aggregate supported source",
-    "fixtures/cardpacks/supported-playtest.evidence": "aggregate supported evidence",
-    "fixtures/cardpacks/supported-playtest.vzc": "published supported cardpack",
     "policy/required-tests.json": "test-selection fingerprint",
 }
 
@@ -183,6 +184,7 @@ def card_worker_forbidden_reason(path: str, *, open_grant: bool = False) -> str 
         (r"fixtures/cards/sets/[A-Z0-9]{3}/candidates\.jsonl", "aggregate candidate source"),
         (r"fixtures/cards/sets/[A-Z0-9]{3}/playtest\.jsonl", "aggregate playtest source"),
         (r"fixtures/cardpacks/sets/[A-Z0-9]{3}-playtest\.(?:vzc|manifest\.json)", "set publication artifact"),
+        (r"fixtures/cardpacks/supported-playtest/.+", "published supported cardpack"),
     )
     for pattern, reason in patterns:
         if re.fullmatch(pattern, path):

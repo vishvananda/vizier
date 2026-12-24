@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.combat.source_power_be_blocked_prohibition";
+case = "A creature with a power-qualified blocker restriction cannot be blocked by a larger creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "blocking", "power", "illegal", "boundary:recipient-root-order"];
+covers = ["509.1b", "604.1", "611.3b"];
+state {
+  card oracle "0b76bb3b-1ada-4c78-bd13-3464371d4fa0" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $blocker { owner = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

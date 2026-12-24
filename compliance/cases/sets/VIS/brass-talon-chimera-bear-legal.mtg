@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VIS.brass-talon-chimera-bear-legal";
+case = "Brass-Talon Chimera cannot target a creature that is no Chimera (legal choice)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Brass-Talon Chimera"];
+covers = ["115.1b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e114d15-4356-4cef-8f89-260ab4c8d4b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c338fb29-2dd2-4f76-ba3d-fa6770adcce8" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $sentinel;
+}

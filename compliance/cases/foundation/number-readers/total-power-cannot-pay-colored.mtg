@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.number_readers.total_power_cannot_pay_colored";
+case = "A total power reduction above the generic cost does not pay a green symbol of Ghalta";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-total-power-cannot-pay-colored"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 5 };
+}
+
+actions {
+  checkpoint;
+  A cast $spell;
+}

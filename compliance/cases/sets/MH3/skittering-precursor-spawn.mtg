@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.skittering-precursor-spawn";
+case = "The Spawn is sacrificed for colorless mana that pays for an artifact, and sacrificing that token creates no new Spawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Skittering Precursor"];
+covers = ["605.1a", "701.21a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7b1519b1-665c-47b8-8f96-0027410ed81c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A activate $created_token_1 ability printed 1;
+  A cast $sword;
+}

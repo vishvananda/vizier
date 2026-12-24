@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.insight-engine";
+case = "A third charge counter is added and then three cards are drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Insight Engine"];
+covers = ["122.1", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "83409a22-10de-4d51-90a3-e0579ca8cbea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "83409a22-10de-4d51-90a3-e0579ca8cbea" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 4}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

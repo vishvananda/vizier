@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOI.howlpack-wolf";
+case = "With only the opponent controlling another Wolf, Howlpack Wolf cannot block Elvish Bard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Howlpack Wolf"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2fb7d03-d6bf-4716-9ca4-bd7dbcf9ae66" as $theirs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2fb7d03-d6bf-4716-9ca4-bd7dbcf9ae66" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bard] at B hold;
+  B block [$plain -> $bard];
+}

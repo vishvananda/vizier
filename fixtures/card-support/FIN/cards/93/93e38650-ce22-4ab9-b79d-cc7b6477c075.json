@@ -5,8 +5,16 @@
   "collector_numbers": [
     "279"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.replacement_bodies.coin_outcome_untaps_source",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.FIN.the-gold-saucer",
+    "set.FIN.the-gold-saucer-lose",
+    "set.FIN.the-gold-saucer-mana",
+    "set.FIN.the-gold-saucer-win"
+  ]
 }

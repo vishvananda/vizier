@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BOK.takeno-s-cavalry";
+case = "The Cavalry blocks, gets bushido and deals one damage to the attacking Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Takeno's Cavalry"];
+covers = ["702.45a", "602.2b", "120.3e", "509.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "c5577514-d2af-4904-9f94-b472228c6e3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $ghost { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$ghost] at A hold;
+  B pass priority;
+  A block [$card -> $ghost];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2 targeting $ghost hold;
+  A pass priority;
+  B pass priority;
+}

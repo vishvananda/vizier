@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.stone-of-erech-dies";
+case = "A dying creature of the opponent stays in exile while an own dying creature goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Stone of Erech"];
+covers = ["614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "73dad679-1edb-41c9-9d43-56dc93c3e9fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt_1 targeting $theirs;
+  A cast $bolt_2 targeting $mine;
+}

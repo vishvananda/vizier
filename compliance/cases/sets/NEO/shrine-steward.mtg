@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.shrine-steward";
+case = "One Steward fetches an Aura and the other a Shrine, and each search shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Shrine Steward"];
+covers = ["603.6a", "608.2d", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "993a91fa-84ed-4688-9884-e03cbad6c791" as $card { owner = A; zone = hand; }
+  card oracle "993a91fa-84ed-4688-9884-e03cbad6c791" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura; card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $shrine; card oracle "4692740f-be90-459f-8d90-c4ae71771595" as $other; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $aura;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $shrine;
+}

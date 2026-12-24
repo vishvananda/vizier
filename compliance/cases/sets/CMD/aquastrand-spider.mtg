@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMD.aquastrand-spider";
+case = "Aquastrand Spider enters with two counters and moves one onto an entering creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Aquastrand Spider"];
+covers = ["702.58a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "cea79fa0-2a76-41f3-846f-4d1a6ff5f629" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A choose for $card choice 0 = true;
+}

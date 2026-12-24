@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.filtered_deaths.bearer_owner";
+case = "Liliana’s Standard Bearer ignores a creature its controller owned but did not control at death";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filtered-deaths", "persistence:filtered-deaths-bearer-owner"];
+covers = ["700.4", "400.7", "608.2h", "603.6a", "121.2"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = B; zone = battlefield; }
+  card oracle "7b600c0e-5ad2-48a2-a147-346ca78c8629" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1, black: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $shock targeting $victim;
+  checkpoint;
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

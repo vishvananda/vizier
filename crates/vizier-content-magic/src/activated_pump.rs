@@ -73,6 +73,8 @@ pub fn decode_activated_pump(
         conditions: Vec::new(),
         tracking: activation.tracking,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     if *activation != plain {
         return None;

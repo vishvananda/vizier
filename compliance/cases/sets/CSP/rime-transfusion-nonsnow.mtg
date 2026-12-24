@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CSP.rime-transfusion-nonsnow";
+case = "After the granted ability a nonsnow creature cannot block the creature enchanted by Rime Transfusion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Rime Transfusion"];
+covers = ["509.1b", "107.4h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $snow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $druid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d7ff0525-8617-4e0f-92db-660f67d706ca" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $bear ability printed 1;
+  A attack [$bear] at B hold;
+  B block [$plain -> $bear];
+}

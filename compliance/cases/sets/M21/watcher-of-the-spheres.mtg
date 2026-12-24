@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M21.watcher-of-the-spheres";
+case = "A flying creature spell costs one less while a nonflying one costs full, and each other flying creature entering gives Watcher plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Watcher of the Spheres"];
+covers = ["601.2f", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d43463d2-4395-4616-acc3-c4f80ebe3242" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d43463d2-4395-4616-acc3-c4f80ebe3242" as $second { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $drake;
+  A cast $second;
+  A cast $bears;
+}

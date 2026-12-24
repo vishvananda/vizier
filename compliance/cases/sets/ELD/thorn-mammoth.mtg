@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ELD.thorn-mammoth";
+case = "Thorn Mammoth fights when it enters and when another creature of its controller enters, but not when the opponent gets creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Thorn Mammoth"];
+covers = ["603.6a", "701.14a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "d7337b13-5459-434a-aa56-e1547b875594" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $slug { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $slug;
+  A pass priority;
+  B pass priority;
+  A cast $small;
+  A choose for $card choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $alarm;
+  A pass priority;
+  B pass priority;
+}

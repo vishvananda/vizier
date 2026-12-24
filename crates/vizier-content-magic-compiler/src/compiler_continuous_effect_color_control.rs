@@ -11,7 +11,7 @@ use crate::compiler_continuous_captures::{
 };
 use crate::{AbilitySpec, EffectPlayer, EffectRecipient, EffectSpec};
 
-pub(super) fn captured_color_contribution() -> Program {
+pub(crate) fn captured_color_contribution() -> Program {
     captured_color_contribution_with_tag(super::COLOR_CAPTURE)
 }
 
@@ -57,7 +57,7 @@ fn captured_color_contribution_with_captures(
     }
 }
 
-pub(super) fn source_chosen_color_contribution() -> Program {
+pub(crate) fn source_chosen_color_contribution() -> Program {
     Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,

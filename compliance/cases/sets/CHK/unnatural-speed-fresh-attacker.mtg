@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.unnatural-speed-fresh-attacker";
+case = "A creature cast this turn gains haste from Unnatural Speed and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Unnatural Speed"];
+covers = ["702.10b", "302.6", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $card { owner = A; zone = hand; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gob;
+  A cast $card targeting $gob;
+  A attack [$gob] at B;
+}

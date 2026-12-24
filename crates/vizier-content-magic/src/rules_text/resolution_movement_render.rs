@@ -784,10 +784,11 @@ fn require_move_first_resolution_object_to_owner_graveyard(
     let [source, _target, controller] = program.parameters.as_slice() else {
         return invalid("captured source, target, and controller parameters");
     };
+    let (arrival, operations) = object_stage(program);
     let [
         Operation::Query {
             out: current,
-            kind: QueryKind::CurrentObject,
+            kind,
             inputs: current_inputs,
         },
         Operation::Query {
@@ -806,11 +807,11 @@ fn require_move_first_resolution_object_to_owner_graveyard(
             inputs: move_inputs,
         },
         Operation::Return,
-    ] = program.operations.as_slice()
+    ] = operations
     else {
         return invalid("paid source-to-owner-graveyard program");
     };
-    if current_inputs.as_slice() == [*source]
+    if stage_input(arrival, *source, *kind, current_inputs)
         && owner_inputs.as_slice() == [*current]
         && *graveyard_owner == *owner
         && *input == *current
@@ -921,19 +922,50 @@ fn conditional_exile_owner_changes(
         .collect()
 }
 
+// Earlier catalogs follow the physical card. New programs bind the
+// successor of the selected departure to the preparation's exile region.
+fn object_stage(program: &vizier_rules::Program) -> (Option<vizier_rules::Register>, &[Operation]) {
+    if let [
+        Operation::ResolveRegion {
+            out,
+            kind: RegionKind::Exile,
+            owner: None,
+        },
+        rest @ ..,
+    ] = program.operations.as_slice()
+    {
+        (Some(*out), rest)
+    } else {
+        (None, &program.operations)
+    }
+}
+
+fn stage_input(
+    arrival: Option<vizier_rules::Register>,
+    original: vizier_rules::Register,
+    kind: QueryKind,
+    inputs: &[vizier_rules::Register],
+) -> bool {
+    if let Some(region) = arrival {
+        kind == QueryKind::ImmediateSuccessorInRegion && inputs == [original, region]
+    } else {
+        kind == QueryKind::CurrentObject && inputs == [original]
+    }
+}
+
 fn current_object_outputs(
     program: &vizier_rules::Program,
     input: vizier_rules::Register,
 ) -> impl Iterator<Item = vizier_rules::Register> + '_ {
-    program
-        .operations
+    let (arrival, operations) = object_stage(program);
+    operations
         .iter()
         .filter_map(move |operation| match operation {
-            Operation::Query {
-                out,
-                kind: QueryKind::CurrentObject,
-                inputs,
-            } if inputs.as_slice() == [input] => Some(*out),
+            Operation::Query { out, kind, inputs }
+                if stage_input(arrival, input, *kind, inputs) =>
+            {
+                Some(*out)
+            }
             _ => None,
         })
 }

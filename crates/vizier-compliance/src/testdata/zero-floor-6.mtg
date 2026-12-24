@@ -1,0 +1,23 @@
+compliance = 5;
+id = "node.amount.zero_floor_6";
+case = "Flunk takes the controller's 6 cards into account before negating X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["hand", "power", "boundary:recipient-root-order"];
+covers = ["107.1b", "608.2h", "613.4c"];
+state {
+  mana A = { colorless: 1, black: 1 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $target { owner = A; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card0 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card3 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card4 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card5 { owner = B; zone = hand; }
+}
+actions {
+  A cast oracle "5cd99378-e8e2-43fe-80fc-13d680746a4a" as $spell targeting $target hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

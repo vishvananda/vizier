@@ -5,8 +5,16 @@
   "collector_numbers": [
     "277"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MOC.feldon-of-the-third-path",
+    "set.MOC.feldon-of-the-third-path-end",
+    "set.MOC.feldon-of-the-third-path-mine",
+    "set.MOC.feldon-of-the-third-path-theirs"
+  ]
 }

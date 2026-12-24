@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.ukkima-stalking-shadow-partner";
+case = "Entering, Ukkima has the targeted player take Cazur from the library into hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Ukkima, Stalking Shadow"];
+covers = ["702.124k", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  card oracle "b8c3cb84-0a30-420d-8fc3-bb85ce69b5e8" as $ukkima { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "ccfc74f7-bf32-4201-ad8f-f552ed7f96f8" as $cazur; }
+}
+
+actions {
+  A cast $ukkima;
+  A choose for $ukkima choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $ukkima choice 0 = true;
+  A choose for $ukkima choice 0 = $cazur;
+}

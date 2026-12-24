@@ -8,7 +8,8 @@ tags = ["set:ORI", "Blood-Cursed Knight", "enchantment", "lifelink", "continuous
 covers = ["611.3a", "613.4c", "702.15"];
 
 state {
-  mana A = { colorless: 1, blue: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Blood-Cursed Knight" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Seal of Fire" as $enchantment { owner = B; controller = A; zone = battlefield; }
   card "Seal of Fire" as $opposing_support { owner = A; controller = B; zone = battlefield; }

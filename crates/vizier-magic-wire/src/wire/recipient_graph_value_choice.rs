@@ -2,13 +2,288 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_core::PlayerId;
+use vizier_magic::state::TeamId;
 use vizier_magic::{
-    AnalysisHandle, SemanticCounterAdjustmentProgress, SemanticPendingValueChoice,
-    SemanticScalarPlayerIteration, SemanticScalarQueryObservation, SemanticTimeTravelProgress,
-    SemanticValueChoiceSubject,
+    AnalysisHandle, SemanticCounterAdjustmentProgress, SemanticObjectReference,
+    SemanticPendingValueChoice, SemanticRecordedDamage, SemanticRecordedRecipient,
+    SemanticRecordedTarget, SemanticRecordedValue, SemanticScalarPlayerIteration,
+    SemanticScalarQueryObservation, SemanticTimeTravelProgress, SemanticValueChoiceSubject,
 };
 
-use super::{WireError, WireErrorKind, Wired, nonzero, proto};
+use super::{WireError, WireErrorKind, Wired, ids, nonzero, proto};
+use crate::wire::{decode_reference, encode_reference};
+
+/// The number of earlier object choices that one record can hold.
+const MAXIMUM_RECORDED_SELECTIONS: usize = 32;
+/// The number of kept values, or of players in one of them.
+const MAXIMUM_RECORDED_VALUES: usize = 32;
+
+pub(super) fn encode_progress(
+    value: &vizier_magic::SemanticResolutionProgress,
+) -> Wired<proto::ResolutionProgress> {
+    Ok(proto::ResolutionProgress {
+        wait: value.wait,
+        visit: value.visit,
+        answers: value
+            .answers
+            .iter()
+            .copied()
+            .map(super::super::decision_value::encode)
+            .collect(),
+        selections: value
+            .selections
+            .iter()
+            .map(|objects| encode_selection(objects))
+            .collect::<Wired<_>>()?,
+        values: value
+            .values
+            .iter()
+            .map(encode_value)
+            .collect::<Wired<_>>()?,
+    })
+}
+
+type RecordedValue = SemanticRecordedValue<SemanticObjectReference>;
+
+fn encode_value(value: &RecordedValue) -> Wired<proto::RecordedValue> {
+    use proto::recorded_value::Value;
+    let value = match value {
+        SemanticRecordedValue::Absent => Value::Absent(true),
+        SemanticRecordedValue::Bool(value) => Value::Boolean(*value),
+        SemanticRecordedValue::Integer(value) => Value::Integer(*value),
+        SemanticRecordedValue::Player(player) => Value::Player(player.0),
+        SemanticRecordedValue::Players(players) => Value::Players(proto::RecordedPlayers {
+            players: players.iter().map(|player| player.0).collect(),
+        }),
+        SemanticRecordedValue::Object(object) => Value::Object(encode_object(Some(object))?),
+        SemanticRecordedValue::Objects(objects) => Value::Objects(proto::RecordedSelection {
+            objects: objects
+                .iter()
+                .map(|object| encode_object(Some(object)))
+                .collect::<Wired<_>>()?,
+        }),
+        SemanticRecordedValue::Target(target) => Value::Target(encode_target(target)?),
+        SemanticRecordedValue::Targets(targets) => Value::Targets(proto::RecordedTargets {
+            targets: targets.iter().map(encode_target).collect::<Wired<_>>()?,
+        }),
+        SemanticRecordedValue::Damage(damage) => Value::Damage(proto::RecordedDamage {
+            total: damage.total,
+            recipients: damage
+                .recipients
+                .iter()
+                .map(|recipient| {
+                    Ok(proto::RecordedRecipient {
+                        target: Some(encode_target(&recipient.target)?),
+                        amount: recipient.amount,
+                        bound: recipient.bound,
+                        excess: recipient.excess,
+                    })
+                })
+                .collect::<Wired<_>>()?,
+        }),
+    };
+    Ok(proto::RecordedValue { value: Some(value) })
+}
+
+type RecordedTarget = SemanticRecordedTarget<SemanticObjectReference>;
+
+fn encode_target(target: &RecordedTarget) -> Wired<proto::RecordedTarget> {
+    use proto::recorded_target::Target;
+    let target = match target {
+        SemanticRecordedTarget::Object(object) => Target::Object(encode_object(Some(object))?),
+        SemanticRecordedTarget::Player(player) => Target::Player(player.0),
+        SemanticRecordedTarget::Team(team) => Target::Team(team.0),
+    };
+    Ok(proto::RecordedTarget {
+        target: Some(target),
+    })
+}
+
+fn decode_target(target: proto::RecordedTarget) -> Wired<RecordedTarget> {
+    use proto::recorded_target::Target;
+    let target = target.target.ok_or_else(missing_target)?;
+    Ok(match target {
+        Target::Object(object) => SemanticRecordedTarget::Object(seen(decode_object(object)?)?),
+        Target::Player(player) => SemanticRecordedTarget::Player(PlayerId(player)),
+        Target::Team(team) => SemanticRecordedTarget::Team(TeamId(team)),
+    })
+}
+
+fn missing_target() -> WireError {
+    WireError::new(
+        WireErrorKind::MissingField,
+        "graph.resolution_progress.values.target",
+    )
+}
+
+/// The count of targets or recipients that one value can hold.
+fn bounded(count: usize) -> Wired<()> {
+    if count > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(WireError::new(
+            WireErrorKind::CollectionTooLarge,
+            "graph.resolution_progress.values.targets",
+        ));
+    }
+    Ok(())
+}
+
+fn decode_value(value: proto::RecordedValue) -> Wired<RecordedValue> {
+    use proto::recorded_value::Value;
+    let value = value.value.ok_or_else(|| {
+        WireError::new(
+            WireErrorKind::MissingField,
+            "graph.resolution_progress.values",
+        )
+    })?;
+    Ok(match value {
+        Value::Absent(true) => SemanticRecordedValue::Absent,
+        Value::Absent(false) => {
+            return Err(WireError::new(
+                WireErrorKind::MissingField,
+                "graph.resolution_progress.values.absent",
+            ));
+        }
+        Value::Boolean(value) => SemanticRecordedValue::Bool(value),
+        Value::Integer(value) => SemanticRecordedValue::Integer(value),
+        Value::Player(player) => SemanticRecordedValue::Player(PlayerId(player)),
+        Value::Players(players) => {
+            if players.players.len() > MAXIMUM_RECORDED_VALUES {
+                return Err(WireError::new(
+                    WireErrorKind::CollectionTooLarge,
+                    "graph.resolution_progress.values.players",
+                ));
+            }
+            SemanticRecordedValue::Players(players.players.into_iter().map(PlayerId).collect())
+        }
+        Value::Object(object) => SemanticRecordedValue::Object(seen(decode_object(object)?)?),
+        Value::Objects(objects) => SemanticRecordedValue::Objects(
+            decode_selection(objects)?
+                .into_iter()
+                .map(seen)
+                .collect::<Wired<_>>()?,
+        ),
+        Value::Target(target) => SemanticRecordedValue::Target(decode_target(target)?),
+        Value::Targets(targets) => {
+            bounded(targets.targets.len())?;
+            SemanticRecordedValue::Targets(
+                targets
+                    .targets
+                    .into_iter()
+                    .map(decode_target)
+                    .collect::<Wired<_>>()?,
+            )
+        }
+        Value::Damage(damage) => {
+            bounded(damage.recipients.len())?;
+            SemanticRecordedValue::Damage(SemanticRecordedDamage {
+                total: damage.total,
+                recipients: damage
+                    .recipients
+                    .into_iter()
+                    .map(|recipient| {
+                        Ok(SemanticRecordedRecipient {
+                            target: decode_target(recipient.target.ok_or_else(missing_target)?)?,
+                            amount: recipient.amount,
+                            bound: recipient.bound,
+                            excess: recipient.excess,
+                        })
+                    })
+                    .collect::<Wired<_>>()?,
+            })
+        }
+    })
+}
+
+/// A kept value holds no object that the viewer may not see.
+fn seen(object: Option<SemanticObjectReference>) -> Wired<SemanticObjectReference> {
+    object.ok_or_else(|| {
+        WireError::new(
+            WireErrorKind::MissingField,
+            "graph.resolution_progress.values.reference",
+        )
+    })
+}
+
+fn encode_object(object: Option<&SemanticObjectReference>) -> Wired<proto::RecordedObject> {
+    Ok(proto::RecordedObject {
+        reference: object
+            .map(|object| ids::reference(object).map(|object| encode_reference(&object)))
+            .transpose()?,
+    })
+}
+
+fn decode_object(object: proto::RecordedObject) -> Wired<Option<SemanticObjectReference>> {
+    object
+        .reference
+        .map(|reference| ids::semantic_reference(&decode_reference(reference)?))
+        .transpose()
+}
+
+fn encode_selection(
+    objects: &[Option<SemanticObjectReference>],
+) -> Wired<proto::RecordedSelection> {
+    Ok(proto::RecordedSelection {
+        objects: objects
+            .iter()
+            .map(|object| encode_object(object.as_ref()))
+            .collect::<Wired<_>>()?,
+    })
+}
+
+fn decode_selection(
+    selection: proto::RecordedSelection,
+) -> Wired<Vec<Option<SemanticObjectReference>>> {
+    if selection.objects.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(WireError::new(
+            WireErrorKind::CollectionTooLarge,
+            "graph.resolution_progress.selections.objects",
+        ));
+    }
+    selection.objects.into_iter().map(decode_object).collect()
+}
+
+/// The rebuild checks the position and the kind of each answer.
+pub(super) fn decode_progress(
+    value: proto::ResolutionProgress,
+) -> Wired<vizier_magic::SemanticResolutionProgress> {
+    if value.answers.len() > 32 {
+        return Err(WireError::new(
+            WireErrorKind::CollectionTooLarge,
+            "graph.resolution_progress.answers",
+        ));
+    }
+    if value.selections.len() > MAXIMUM_RECORDED_SELECTIONS {
+        return Err(WireError::new(
+            WireErrorKind::CollectionTooLarge,
+            "graph.resolution_progress.selections",
+        ));
+    }
+    if value.values.len() > MAXIMUM_RECORDED_VALUES {
+        return Err(WireError::new(
+            WireErrorKind::CollectionTooLarge,
+            "graph.resolution_progress.values",
+        ));
+    }
+    Ok(vizier_magic::SemanticResolutionProgress {
+        wait: value.wait,
+        visit: value.visit,
+        answers: value
+            .answers
+            .into_iter()
+            .map(super::super::decision_value::decode)
+            .collect::<Wired<_>>()?,
+        selections: value
+            .selections
+            .into_iter()
+            .map(decode_selection)
+            .collect::<Wired<_>>()?,
+        values: value
+            .values
+            .into_iter()
+            .map(decode_value)
+            .collect::<Wired<_>>()?,
+    })
+}
 
 pub(super) fn encode(value: &SemanticPendingValueChoice) -> Wired<proto::PendingValueChoice> {
     let (handle, subject) = match value.subject {

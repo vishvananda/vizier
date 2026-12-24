@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.fear-of-lost-teeth";
+case = "The death of Fear of Lost Teeth deals one damage to the chosen player and its controller gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Lost Teeth"];
+covers = ["603.6c", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "3724cc42-1bbd-4a11-8469-ab8492ddba52" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

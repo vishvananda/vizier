@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DIS.blessing-of-the-nephilim";
+case = "A three-color creature gets +3/+3 and a colorless creature gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Blessing of the Nephilim"];
+covers = ["105.2", "613.4c", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "0904cc0e-e2c9-4a85-89c7-4254fd423bf8" as $card { owner = A; zone = hand; }
+  card oracle "0904cc0e-e2c9-4a85-89c7-4254fd423bf8" as $card2 { owner = A; zone = hand; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $none { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $three;
+  A cast $card2 targeting $none;
+}

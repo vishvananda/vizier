@@ -8,6 +8,9 @@ tags = ["set:ONS", "Goblin Piledriver", "protection", "blue", "aura", "blocking"
 covers = ["508.1", "603.2", "608.2c", "611.2a", "613.4c", "514.2", "702.16a", "702.16b", "702.16c", "702.16e", "702.16f", "509.1c", "704.5m"];
 
 state {
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   mana A = { colorless: 4, black: 2, green: 4, blue: 2, red: 2 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   player A { life = 20; }

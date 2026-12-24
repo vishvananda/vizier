@@ -23,31 +23,33 @@ mod effect_support;
 mod effect_values;
 mod fight;
 mod from_ast;
-mod mana_activation_trigger;
 mod mana_outputs;
 pub use mana_outputs::{ManaKindSource, ManaValueOutput};
 mod manifest_source;
 mod mode_choice;
 mod normalization;
 mod object_set;
-mod permanent_tap_trigger;
 mod phasing;
 mod rule_effect;
 mod spell_copy;
 mod target_count_cost;
 mod target_move;
 mod target_predicates;
-pub use additional_cost::{AdditionalCostExtension, AdditionalCostSpec};
+pub use additional_cost::{
+    AdditionalCostExtension, AdditionalCostSpec, DiscardAlternativeSpec, ObjectlessAlternativeSpec,
+    PermanentAlternativeSpec,
+};
+#[cfg(test)]
+pub(super) use builders::activation;
 pub(super) use builders::{
-    activation, chosen_x, one, static_effect_ast, static_effect_ast_with_zones, step_trigger_ast,
-    step_trigger_spec, trigger_ast, trigger_ast_with_duration, trigger_ast_with_targets,
+    one, static_effect_ast, static_effect_ast_with_zones, step_trigger_ast, step_trigger_spec,
+    trigger_ast, trigger_ast_with_targets,
 };
 pub use composed::{SpellEffectSpec, VariableDefinition};
 pub(crate) use composed::{
     activated_effects, mana_ability, modal_spell_effects, ordinary_activation, spell_effects,
-    spell_effects_spec,
 };
-pub use condition::EffectCondition;
+pub use condition::{EffectCondition, GraveyardCardFilter};
 pub use damage::{DamageLifeGainLimit, SourcePowerDamage};
 pub use duration::{EffectDuration, LifePaidManaPermissionSpec};
 pub use effect_support::{
@@ -62,14 +64,11 @@ pub use effect_values::{
     CombatParticipationRole, InspectionSubject, LibraryTopAction, UnblockedDamageAmount,
 };
 pub use fight::FightParticipant;
-pub(crate) use mana_activation_trigger::{
-    attached_land_add_mana, attached_land_add_source_chosen_color_mana, land_add_produced_mana,
-    land_player_damage, land_subtype_add_mana,
-};
-pub(crate) use mana_outputs::{repeated_mana_outputs, single_mana_output, uniform_mana_outputs};
+pub(crate) use mana_outputs::{single_mana_output, uniform_mana_outputs};
 pub use manifest_source::ManifestSource;
 pub use mode_choice::{
-    AwakenSpec, CleaveCostSpec, EntwineCostSpec, ModeChoiceExtension, ModeChoiceSpec, ModeSpec,
+    AwakenSpec, CastingBranchSpec, CleaveCostSpec, EntwineCostSpec, ModeChoiceExtension,
+    ModeChoiceSpec, ModeCountSpec, ModeCountTestSpec, ModeSpec,
 };
 pub use object_set::{
     EffectPlayer, EffectRecipient, ObjectCount, ObjectCountAmount, ObjectCountComparison,
@@ -77,20 +76,11 @@ pub use object_set::{
     ObjectSetFilter, ObjectSetOperand, ObjectSetSelection, ObjectSetSelector, ObjectSetTapHistory,
     RelatedObjectSetSelector,
 };
-pub(crate) use permanent_tap_trigger::{
-    attached_controller_damage, attached_controller_damage_unless_paid,
-    attached_permanent_tap_put_counter, opponent_subtype_controller_life,
-    opponent_subtype_controller_may_gain_life, permanent_tap_or_nontap_activation_player_change,
-    permanent_tap_put_counter, source_tapped_controller_and_creatures_damage,
-    source_tapped_controller_damage, source_tapped_effect,
-};
 pub use phasing::{PhasingReturn, PhasingSubject};
 pub use rule_effect::{CapturedRuleProcedure, CapturedRuleSelection};
 pub use spell_copy::SpellCopySpec;
 pub use target_count_cost::TargetCountCostIncreaseSpec;
 pub use target_move::{GrantedMoveAbility, TargetMoveSpec};
-pub(crate) use target_predicates::destroy_target as destroy_target_predicate;
-pub(crate) use target_predicates::move_target as move_target_predicate;
 pub use target_predicates::{TargetSpecControllerRelation, TargetSpecOwnerRelation};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AbilitySpec {
@@ -100,6 +90,8 @@ pub struct AbilitySpec {
     pub additional_costs: Vec<AdditionalCostSpec>,
     pub target_count_cost_increase: Option<TargetCountCostIncreaseSpec>,
     pub variable_mana_requirement: Option<ManaKindSet>,
+    /// Optional limit read from X's payment by a damage-result action.
+    pub variable_mana_life_gain_bound: Option<ManaKind>,
     pub variable_maximum: Option<crate::VariableMaximum>,
     pub variable_definition: Option<VariableDefinition>,
     pub targets: Vec<TargetSpec>,
@@ -117,6 +109,10 @@ mod static_permanent_effect;
 pub use crate::ability_static_rule::StaticRuleEffect;
 pub use static_permanent_effect::StaticPermanentEffect;
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one independent fact about the ability"
+)]
 pub struct ActivationSpec {
     pub loyalty_cost: Option<vizier_content_magic::LoyaltyCost>,
     pub mana_cost: Option<ManaCostExpr>,
@@ -137,6 +133,9 @@ pub struct ActivationSpec {
     pub graveyard_subtype: Option<String>,
     pub tracking: crate::ActivationTracking,
     pub authority: ActivationAuthority,
+    /// The ability is an equip ability (rule 702.6a). The declaration says
+    /// so; no reader derives it from the cost, the target or the effect.
+    pub equip: bool,
     pub resolution_payment: Option<Box<ResolutionPaymentSpec>>,
     pub resolution_object_choice: Option<Box<ResolutionObjectChoiceSpec>>,
     pub resolution_objects: Vec<ResolutionObjectSpec>,
@@ -186,6 +185,15 @@ pub struct ResolutionPaymentSpec {
 }
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ResolutionPaymentCostSpec {
+    /// Mana and other cost parts that one payment takes together.
+    CostList {
+        mana: Option<ManaCostExpr>,
+        parts: Vec<crate::AdditionalCostSpec>,
+    },
+    FixedPlayerCounters {
+        counter: crate::CounterKind,
+        amount: u16,
+    },
     PlayerCounters {
         counter: crate::CounterKind,
         minimum: u16,
@@ -202,6 +210,10 @@ pub enum ResolutionPaymentCostSpec {
         reflexive: crate::compiler_collect_evidence::ReflexiveSpec,
     },
     AnyAmount,
+    /// The controller chooses how much life to pay (rule 119.4).
+    AnyLife {
+        optional: bool,
+    },
     DynamicGeneric(ResolutionNumberExpressionSpec),
     SourceCounters {
         counter: crate::CounterKind,
@@ -219,6 +231,15 @@ pub enum ResolutionPaymentCostSpec {
     PerSelectedPermanent {
         cost: ManaCostExpr,
         selection: ResolutionPermanentSelectionSpec,
+    },
+    /// Optionally move exactly `count` cards that the payer chooses on
+    /// resolution (rule 608.2d) from `zone` to `destination`.
+    MoveSelectedCards {
+        zone: crate::AbilityZone,
+        owner: crate::TargetOwnerRelation,
+        object: Option<SelectionPredicateSpec>,
+        count: u16,
+        destination: crate::AbilityZone,
     },
     PerSourceCounter {
         cost: ManaCostExpr,
@@ -258,6 +279,18 @@ pub enum ResolutionObjectSpec {
 
 pub type ResolutionNumberExpressionSpec = crate::ResolutionNumberExpression;
 
+impl ResolutionPaymentCostSpec {
+    /// The parts beside mana, whose names the registries must hold.
+    #[must_use]
+    pub fn parts(&self) -> &[crate::AdditionalCostSpec] {
+        if let Self::CostList { parts, .. } = self {
+            parts
+        } else {
+            &[]
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResolutionObjectChoiceSpec {
     pub predicate: TargetSpecPredicate,
@@ -277,6 +310,45 @@ pub struct ResolutionPermanentSelectionSpec {
     pub excluded_keywords: Vec<GrantedKeyword>,
     pub controller: Option<TriggerPlayer>,
     pub creator: Option<crate::ResolutionObjectDefinition>,
+    /// What the fields above cannot state. A candidate satisfies both.
+    pub object: Option<SelectionPredicateSpec>,
+}
+
+/// The shared object predicate over one permanent, with the values of the
+/// resolving ability that its input atoms read by position.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SelectionPredicateSpec {
+    pub predicate: vizier_rules::ObjectPredicate,
+    pub inputs: Vec<TargetSpecPredicateInput>,
+}
+
+impl ResolutionPermanentSelectionSpec {
+    /// Every subtype the selection names, for the subtype registry.
+    pub(crate) fn subtypes(&self) -> impl Iterator<Item = &str> {
+        self.required_subtypes.iter().map(String::as_str).chain(
+            self.object
+                .iter()
+                .flat_map(SelectionPredicateSpec::subtypes),
+        )
+    }
+}
+
+impl SelectionPredicateSpec {
+    pub(crate) fn subtypes(&self) -> impl Iterator<Item = &str> {
+        self.inputs.iter().filter_map(|input| match input {
+            TargetSpecPredicateInput::Subtype(subtype) => Some(subtype.as_str()),
+            TargetSpecPredicateInput::Source
+            | TargetSpecPredicateInput::Controller
+            | TargetSpecPredicateInput::ChosenX
+            | TargetSpecPredicateInput::Counted(_)
+            | TargetSpecPredicateInput::EventPlayer
+            | TargetSpecPredicateInput::SourceSuccessor
+            | TargetSpecPredicateInput::DefendingPlayer
+            | TargetSpecPredicateInput::ActivePlayer
+            | TargetSpecPredicateInput::EventObject(_)
+            | TargetSpecPredicateInput::EventAmount => None,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -404,6 +476,13 @@ pub enum ActivatedCostScope {
     ControllerNonmana,
 }
 
+/// The number of counters that a permanent of the typed spec enters with.
+/// A counted number is a program and has no spec form.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum EntryCounterAmount {
+    Expression(crate::NumberExpr),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EffectSpec {
     /// Apply an effect to each object in a bounded, current object set.
@@ -451,9 +530,6 @@ pub enum EffectSpec {
         followup: Option<crate::compiler_simultaneous_sacrifice::Followup>,
     },
     /// Command-zone template installed for the announced player.
-    ConjureNamedCard {
-        name: String,
-    },
     EmblemCreation {
         abilities: Vec<AbilityAst>,
     },
@@ -919,10 +995,6 @@ pub enum EffectSpec {
         recipient: PhasingSubject,
         return_condition: PhasingReturn,
     },
-    ScheduledSpellAbility {
-        recipient: EffectRecipient,
-        effect: Box<EffectSpec>,
-    },
     ReturnTargetAndAttachedAurasToOwnersHands {
         colors: Vec<ManaColor>,
     },
@@ -1295,7 +1367,6 @@ pub enum EffectSpec {
     EntersLoseControllerLifeTotal,
     EntersAsCopy {
         permanent_type: PermanentType,
-        add_card_type: Option<PermanentType>,
         copy_colors: bool,
         retain_companion_ability: bool,
     },

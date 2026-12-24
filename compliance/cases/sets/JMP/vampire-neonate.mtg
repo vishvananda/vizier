@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.JMP.vampire-neonate";
+case = "The opponent loses one life and the controller gains one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Vampire Neonate"];
+covers = ["602.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c0045925-25bf-403c-b721-5f05ba30985b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

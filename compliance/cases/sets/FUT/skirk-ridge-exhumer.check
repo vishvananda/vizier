@@ -1,0 +1,17 @@
+legal;
+$h1.zone = A.graveyard;
+$h2.zone = A.graveyard;
+$e1.tapped = true;
+$e2.tapped = true;
+$s1.tapped = true;
+$s2.tapped = true;
+$bolt.zone = B.graveyard;
+$bear.power = 1;
+$bear.toughness = 1;
+$created_token_1.name = "Festering Goblin";
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie", "Goblin"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$e1, $e2, $s1, $s2, $bear, $m, $created_token_1];

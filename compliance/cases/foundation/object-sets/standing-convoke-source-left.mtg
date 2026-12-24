@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object_sets.standing_convoke_source_left";
+case = "A spell cast after Chief Engineer left has no convoke";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-sets", "persistence:object-sets-standing-convoke-source-left"];
+covers = ["117.3b", "611.3a", "702.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+  card oracle "02dbb6f8-ef84-4156-87dc-34033e64fdb7" as $engineer { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $helper { owner = A; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  B cast $unsummon targeting $engineer;
+  checkpoint;
+  A cast $spell;
+}

@@ -8,7 +8,8 @@ tags = ["set:ISD", "transform", "upkeep", "intervening-if"];
 covers = ["603.4", "701.28a"];
 
 state {
-  mana A = { white: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Grizzled Outcasts // Krallenhorde Wantons" as $subject { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }

@@ -20,7 +20,12 @@ pub(super) fn encode(report: &CoverageReport, local: bool) -> Result<Vec<u8>, Ar
         encoder.u8(layout_tag(card.layout));
         encoder.u8(status_tag(card.status));
         encode_strings(&mut encoder, &card.syntax_forms)?;
-        encode_strings(&mut encoder, &card.mechanic_ids)?;
+        // Node lowering often gives both sets the same identifiers.
+        let shared = card.mechanic_ids == card.syntax_forms;
+        encoder.bool(shared);
+        if !shared {
+            encode_strings(&mut encoder, &card.mechanic_ids)?;
+        }
         encode_capabilities(&mut encoder, &card.required_capabilities)?;
         encoder.len(card.diagnostics.len())?;
         for diagnostic in &card.diagnostics {
@@ -87,17 +92,31 @@ pub(super) fn validate(
 }
 
 fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardCoverage, ArtifactError> {
+    let oracle_id = decoder.string()?;
+    let local_id = if local {
+        super::local_identity::decode(decoder)?
+    } else {
+        None
+    };
+    let layout = decode_layout(decoder.u8()?)?;
+    let status = decode_status(decoder.u8()?)?;
+    let syntax_forms: BTreeSet<_> = decoder.vec(Decoder::string)?.into_iter().collect();
+    let mechanic_ids = if decoder.bool()? {
+        syntax_forms.clone()
+    } else {
+        let ids = decoder.vec(Decoder::string)?.into_iter().collect();
+        if ids == syntax_forms {
+            return Err(ArtifactError::CoverageMismatch);
+        }
+        ids
+    };
     Ok(CardCoverage {
-        oracle_id: decoder.string()?,
-        local_id: if local {
-            super::local_identity::decode(decoder)?
-        } else {
-            None
-        },
-        layout: decode_layout(decoder.u8()?)?,
-        status: decode_status(decoder.u8()?)?,
-        syntax_forms: decoder.vec(Decoder::string)?.into_iter().collect(),
-        mechanic_ids: decoder.vec(Decoder::string)?.into_iter().collect(),
+        oracle_id,
+        local_id,
+        layout,
+        status,
+        syntax_forms,
+        mechanic_ids,
         required_capabilities: decode_capabilities(decoder)?,
         diagnostics: decoder.vec(decode_diagnostic)?,
     })

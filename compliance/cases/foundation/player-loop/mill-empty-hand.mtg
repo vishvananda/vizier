@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.player_loop.mill_empty_hand";
+case = "Folio of Fancies mills nothing from an opponent with an empty hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "persistence:player-loop-mill-empty-hand"];
+covers = ["608.2h", "701.17a"];
+
+state {
+  card oracle "9030d508-5cfe-46ed-954b-21d970bc3b5a" as $folio { owner = A; controller = A; zone = battlefield; }
+  card oracle "5c5cfa6d-857f-44a9-80f7-46f016ef71e4" as $monk { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_hand { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_library { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_library1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_library2 { owner = B; zone = library; }
+  mana A = { white: 1, blue: 3, colorless: 2 };
+}
+
+actions {
+  A cast $monk hold;
+  A pass priority;
+  B pass priority;
+  A activate $folio ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

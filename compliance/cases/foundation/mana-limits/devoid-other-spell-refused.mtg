@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_limits.devoid_other_spell_refused";
+case = "Corrupted Crossroads mana cannot cast a spell without devoid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-devoid-other-spell-refused"];
+covers = ["106.6", "601.2h", "702.114"];
+
+state {
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $spell { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $land ability printed 2 producing black;
+  checkpoint;
+  A cast $spell;
+}

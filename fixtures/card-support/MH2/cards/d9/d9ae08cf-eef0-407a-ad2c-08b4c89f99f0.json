@@ -6,7 +6,16 @@
     "36"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.awaken.repeated_animation",
+    "foundation.choice_sequence.destroyed_target_is_gone"
+  ],
+  "set_cases": [
+    "set.CMM.unbounded-potential",
+    "set.CMM.unbounded-potential-entwine",
+    "set.CMM.unbounded-potential-proliferate",
+    "set.CMM.unbounded-potential-three",
+    "set.CMM.unbounded-potential-two"
+  ]
 }

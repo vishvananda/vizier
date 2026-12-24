@@ -5,8 +5,16 @@
   "collector_numbers": [
     "92"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.snuff_out",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MH1.force-of-despair",
+    "set.MH1.force-of-despair-green",
+    "set.MH1.force-of-despair-mana",
+    "set.MH1.force-of-despair-own-turn"
+  ]
 }

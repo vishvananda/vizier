@@ -5,8 +5,15 @@
   "collector_numbers": [
     "98"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.next_spell.granted_affinity"
+  ],
+  "set_cases": [
+    "set.DMC.the-circle-of-loyalty",
+    "set.DMC.the-circle-of-loyalty-cost",
+    "set.DMC.the-circle-of-loyalty-tap"
+  ]
 }

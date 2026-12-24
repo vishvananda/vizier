@@ -5,8 +5,16 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_facts.monarch_counter",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CMM.skyline-despot",
+    "set.CMM.skyline-despot-ground",
+    "set.CMM.skyline-despot-lost",
+    "set.CMM.skyline-despot-unblocked"
+  ]
 }

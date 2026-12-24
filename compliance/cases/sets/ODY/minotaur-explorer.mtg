@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.minotaur-explorer";
+case = "Minotaur Explorer stays when a card is discarded at random and is sacrificed when the discard is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Minotaur Explorer"];
+seed = 3;
+covers = ["603.6a", "701.9b", "118.12a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "22374ec2-61b3-46eb-82ed-93bbb42403c4" as $card { owner = A; zone = hand; }
+  card oracle "22374ec2-61b3-46eb-82ed-93bbb42403c4" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $h2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = false;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LGN.withered-wretch";
+case = "Withered Wretch exiles one card from each graveyard for one mana each and leaves the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Withered Wretch"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "29e13ec1-a239-4217-a2bd-24ff90745ec0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $stays { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $theirs;
+  A activate $card ability printed 1 targeting $mine;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ACR.eivor-battle-ready";
+case = "Eivor attacks the turn it is cast, stays untapped, and deals 2 for the two Equipment of its controller to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Eivor, Battle-Ready"];
+covers = ["702.10b", "702.20b", "508.1", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1b4a07bd-5345-4520-bd05-b5173e08135c" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $split { owner = A; controller = A; zone = battlefield; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

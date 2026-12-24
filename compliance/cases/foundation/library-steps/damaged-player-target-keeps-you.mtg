@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_steps.damaged_player_target_keeps_you";
+case = "Sword of Light and Shadow gains its controller 3 life and returns a creature card after it damages another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "library-steps", "boundary:recipient-root-order"];
+covers = ["109.5", "115.1d", "510.2", "603.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "01c8a554-45a6-46ca-b40a-af0fd4529e40" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $sword ability printed 3 targeting $bears;
+  A attack [$bears] at B;
+  A choose for $sword choice 0 = [$dead];
+  A pass priority;
+  B pass priority;
+  A choose for $sword choice 0 = true;
+}

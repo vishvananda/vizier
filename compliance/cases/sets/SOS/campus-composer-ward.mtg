@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOS.campus-composer-ward";
+case = "Ward 2 lets the spell resolve when the opponent pays exactly 2 and counters it when only 1 mana is left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Campus Composer // Aqueous Aria"];
+covers = ["702.21a", "118.12a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "9b3155c1-c662-4ff1-80e2-4064e6233dc5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $k1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $k2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $k1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment activate $m1;
+  B payment activate $m2;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B cast $k2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

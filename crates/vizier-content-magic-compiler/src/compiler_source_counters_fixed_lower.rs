@@ -25,9 +25,6 @@ pub(super) fn lower_fixed_counter_effect(
             crate::EntryCounterAmount::Expression(crate::NumberExpr::Constant(count)) => Some(
                 fixed_entry_counter_program(*counter, u32::try_from(*count).ok()?),
             ),
-            crate::EntryCounterAmount::Counted { count, offset } => Some(
-                crate::compiler_entry_counter_quantity::lower(*counter, count, *offset),
-            ),
             crate::EntryCounterAmount::Expression(_) => None,
         },
         EffectSpec::ChangeSourceCounters {

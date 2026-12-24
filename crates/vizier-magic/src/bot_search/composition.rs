@@ -131,10 +131,12 @@ impl CompositionSummary {
     /// shape held only this firmly.
     #[must_use]
     pub fn of_pool(pack: &CardPack) -> Self {
-        let cards = (0..pack.catalog().cards.len())
-            .filter_map(|index| u32::try_from(index).ok())
-            .map(CardDefId::from_index);
-        Self::of_definition_pool(pack, cards)
+        // A match pack holds the declared cards of the players. They are not
+        // the pool that legality gives, and some of them are not public.
+        if pack.match_content().is_some() {
+            return Self::blind();
+        }
+        Self::of_definition_pool(pack, pack.catalog().cards.iter().map(|card| card.id))
     }
 
     /// Coarse shape of a pinned, match-admitted card domain. The caller owns

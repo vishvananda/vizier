@@ -5,8 +5,15 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.discarding_player.specter"
+  ],
+  "set_cases": [
+    "set.SPE.green-goblin-nemesis",
+    "set.SPE.green-goblin-nemesis-ground-block",
+    "set.SPE.green-goblin-nemesis-no-block"
+  ]
 }

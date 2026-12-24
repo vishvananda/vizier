@@ -13,7 +13,10 @@ state {
   card "Funeral Charm" as $discard_discard_2 { owner = A; zone = hand; }
   card "Gorgon Recluse" as $mad_cast { owner = A; controller = A; zone = A.hand; }
   card "Gorgon Recluse" as $mad_decline { owner = A; controller = A; zone = A.hand; }
-  mana A = { black: 4 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   card "Pheres-Band Centaurs" as $attacker_nonblack { counters = {"-1/-1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Catacomb Slug" as $attacker_black { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gorgon Recluse" as $blocker_nonblack { owner = B; controller = B; zone = battlefield; }

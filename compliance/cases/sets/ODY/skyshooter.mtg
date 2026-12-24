@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ODY.skyshooter";
+case = "One Skyshooter blocks a flyer with reach and another destroys an attacking flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Skyshooter"];
+covers = ["702.17a", "602.2b", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9c5a3407-e3e6-4f5f-9c24-6f24c19e1a2e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c5a3407-e3e6-4f5f-9c24-6f24c19e1a2e" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk, $drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $hawk];
+  B pass priority;
+  A activate $second ability printed 2 targeting $drake hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,30 +1,6 @@
 //! Void is an ability word; one turn-history query guards ordinary typed effects.
-use crate::{AbilityAst, AbilitySpec, EffectCondition, EffectSpec, TriggerConditionSpec};
+use crate::{AbilitySpec, EffectCondition, EffectSpec};
 use vizier_rules::{Capability, Operation, Program, QueryKind, Register, ValueType};
-
-pub(super) fn bind_trigger(
-    mut ast: AbilityAst,
-    word: bool,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        return None;
-    };
-    if trigger.intervening_condition.is_some() {
-        return None;
-    }
-    trigger.intervening_condition = Some(TriggerConditionSpec::All(vec![
-        EffectCondition::VoidCondition,
-    ]));
-    Some((
-        ast,
-        "trigger.void",
-        if word {
-            "void.trigger"
-        } else {
-            "turn_history.void_trigger"
-        },
-    ))
-}
 
 pub(super) fn condition_program() -> Program {
     let source = Register::new(0, ValueType::Object);

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOC.wand-of-the-worldsoul-mana";
+case = "Wand of the Worldsoul taps for white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Wand of the Worldsoul"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3d175a59-c1b4-43b8-8a1f-f7cbcefe130e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C13.hada-spy-patrol-shroud";
+case = "At level three the Patrol has shroud even against its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Hada Spy Patrol"];
+covers = ["702.18a", "711.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8db3152a-11b1-4c59-a745-1c40a9b235b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 3}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+}

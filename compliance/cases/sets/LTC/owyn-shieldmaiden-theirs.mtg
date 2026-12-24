@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.LTC.owyn-shieldmaiden-theirs";
+case = "A Human of the opponent that enters does not trigger Eowyn, and the opponent's seven Humans give no card when A controls only four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Éowyn, Shieldmaiden"];
+covers = ["603.4", "608.2c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 2 };
+  card oracle "98a2a642-a30a-43e7-b47f-4776c22d1cb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $foe6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $knight { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B cast $knight;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $cadet;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

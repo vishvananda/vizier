@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.player_events2.dragonborn_champion_two_damage";
+case = "Dragonborn Champion does not draw for two damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["120.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9e51ccf9-d55d-4231-8ff5-ef3ca1485c8d" as $champion { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $shock targeting B;
+}

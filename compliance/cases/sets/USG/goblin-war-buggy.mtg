@@ -12,7 +12,8 @@ covers = ["118.12", "603.1", "603.2", "603.3", "608.2c", "702.10a", "702.30a"];
 state {
   card "Goblin War Buggy" as $attacker { owner = A; controller = A; zone = battlefield; }
   card "Goblin War Buggy" as $source { owner = B; controller = B; zone = battlefield; }
-  mana B = { red: 1, colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

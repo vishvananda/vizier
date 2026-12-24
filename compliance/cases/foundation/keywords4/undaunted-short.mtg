@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keywords4.undaunted_short";
+case = "Undaunted takes off only one generic mana with one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4", "near-miss"];
+covers = ["601.2f", "702.125a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9e0c66e9-7d2b-46bd-890e-886d0c029d1d" as $sweep { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 4 };
+}
+
+actions {
+  A cast $sweep;
+}

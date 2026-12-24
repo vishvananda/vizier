@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PTK.stolen-grain";
+case = "Stolen Grain deals 5 damage to an opponent and, cast again, to a planeswalker, and its caster gains 5 life each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Stolen Grain"];
+covers = ["115.1a", "119.3", "120.3a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 8 };
+  card oracle "dc17836d-8edf-44bd-a9ee-346d6af25dbf" as $card { owner = A; zone = hand; }
+  card oracle "dc17836d-8edf-44bd-a9ee-346d6af25dbf" as $copy { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $copy targeting $walker;
+}

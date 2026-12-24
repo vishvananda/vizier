@@ -387,6 +387,7 @@ fn semantic_representation_mapper_preserves_all_substrates_and_face_fields() {
             owner: PlayerId(2),
             created_by: 6,
             creation_colors: None,
+            creation_x: None,
         },
         CardSubstrate::Virtual {
             definition,
@@ -417,6 +418,7 @@ fn semantic_representation_mapper_preserves_all_substrates_and_face_fields() {
                         copiable: native.copy.as_ref().unwrap().copiable.clone(),
                         copied_from: 6,
                         established_at: 9,
+                        beneath: Vec::new(),
                     })
                 }),
             };

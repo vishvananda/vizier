@@ -162,6 +162,7 @@ pub(in crate::rules_text) fn render_modal_life_loss_and_gain(
             Operation::ValidateTarget { .. }
                 | Operation::ConstInt { .. }
                 | Operation::CheckedNegate { .. }
+                | Operation::IntegerFunction { .. }
                 | Operation::ProposeEvent {
                     kind: ProposalKind::LifeChange,
                     ..

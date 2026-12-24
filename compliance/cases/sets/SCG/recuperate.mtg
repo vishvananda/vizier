@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SCG.recuperate";
+case = "Recuperate gains six life with one copy and prevents the next six damage to a creature with the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Recuperate"];
+covers = ["119.3", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6, red: 3 };
+  mana B = {};
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "07d7f9d2-5414-4aaf-b6f2-1fedf16c3af7" as $life { owner = A; zone = hand; }
+  card oracle "07d7f9d2-5414-4aaf-b6f2-1fedf16c3af7" as $shield { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $life choosing { mode_group 1 = [mode 1]; };
+  A cast $shield choosing { mode_group 1 = [mode 2]; target_group 1 = [$wall]; };
+  A cast $b1 targeting $wall;
+  A cast $b2 targeting $wall;
+  A cast $b3 targeting $wall;
+}

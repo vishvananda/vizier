@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.atmospheric-greenhouse-no-block";
+case = "A creature without flying or reach cannot block the stationed Atmospheric Greenhouse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Atmospheric Greenhouse"];
+covers = ["702.9b", "509.1b", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "52c6afc6-aff1-46a8-b1ea-b183facec1ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

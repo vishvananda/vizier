@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.ring.control_change_ends_designation";
+case = "The Ring-bearer designation ends when another player gains control of the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ring"];
+covers = ["701.54a", "701.54e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4f958678-2a32-4a30-8fe7-47df9ada6b2f" as $escape { owner = A; zone = hand; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $escape;
+  A pass priority;
+  B cast $ray targeting $ogre;
+}

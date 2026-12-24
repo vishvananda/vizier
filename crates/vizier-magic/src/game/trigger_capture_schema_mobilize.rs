@@ -14,7 +14,7 @@ pub(super) fn valid(
     else {
         return false;
     };
-    vizier_content_magic::mobilize_count(catalog, producer).is_some()
+    vizier_content_magic::is_mobilize(catalog, producer)
         && catalog.linked_ability_pair(producer.id) == Some(ability.id)
         && !values.is_empty()
         && values.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)

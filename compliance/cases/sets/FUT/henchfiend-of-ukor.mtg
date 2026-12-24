@@ -13,7 +13,13 @@ state {
   card "Henchfiend of Ukor" as $fiend { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Henchfiend of Ukor" as $fresh { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $draw { owner = B; zone = library; }
-  mana B = { black: 2, red: 1, colorless: 1 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

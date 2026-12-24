@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.number_readers.token_count_reads_the_spell_x";
+case = "Defenders of Humanity creates as many tokens as the X that was chosen for its spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-token-count-reads-the-spell-x"];
+covers = ["107.3m", "603.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7662af07-1ebc-4545-bffd-7a2e0c513b71" as $defenders { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 4 };
+}
+
+actions {
+  A cast $defenders hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

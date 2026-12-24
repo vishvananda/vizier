@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$legend.zone = battlefield;
+$plain.zone = battlefield;
+$created_token_1.name = "Cat Warrior Token";
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Cat", "Warrior"];
+battlefield.objects = [$card, $legend, $plain, $created_token_1];
+A.mana[0].amount = absent;
+stack.objects = [];

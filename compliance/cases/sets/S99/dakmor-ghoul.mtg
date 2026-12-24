@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.S99.dakmor-ghoul";
+case = "Dakmor Ghoul makes the targeted opponent lose two life and its controller gain two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Dakmor Ghoul"];
+covers = ["603.6a", "119.3", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  card oracle "6b25b7d7-ebb1-474c-9898-e027dbf0bbdd" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

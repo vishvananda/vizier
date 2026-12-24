@@ -1,7 +1,8 @@
 use crate::{
-    AbilityAst, ReminderPolicy, RulesTextRenderer, build_catalog, compile_oracle_fixture,
-    default_ruleset, ruleset_for_cards,
+    ReminderPolicy, RulesTextRenderer, build_catalog, compile_oracle_fixture, default_ruleset,
+    ruleset_for_cards,
 };
+use vizier_rules::{ActionKind, Operation, QueryKind};
 
 pub(crate) fn chosen_color_mana_compiles_costs_and_renders_from_typed_ir() {
     let ruleset = default_ruleset().unwrap();
@@ -27,24 +28,29 @@ pub(crate) fn chosen_color_mana_compiles_costs_and_renders_from_typed_ir() {
             let card = compile_oracle_fixture(&source.to_string(), &ruleset)
                 .unwrap_or_else(|error| panic!("{oracle}: {error:?}"));
             let mana = card.abilities.last().unwrap();
-            let AbilityAst::ActivatedEffects {
-                activation,
-                effects,
-                ..
-            } = &mana.ast
-            else {
-                panic!("activation");
-            };
-            assert!(activation.mana_ability);
-            assert!(activation.mana_kind_choices.is_empty());
+            assert!(mana.spec.activation.as_ref().unwrap().mana_ability);
+            let operations = &mana.program.operations;
+            let color = operations
+                .iter()
+                .find_map(|operation| match operation {
+                    Operation::Query {
+                        out,
+                        kind: QueryKind::ObjectChosenColor,
+                        ..
+                    } => Some(*out),
+                    _ => None,
+                })
+                .expect("chosen color query");
             assert!(
-                matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-                choices, recipient: crate::ResourceRecipient::ActivatingPlayer,
-                stored_kind: Some(crate::ManaKindSource::ChosenColor),
-                dynamic_count: None, validation: false,
-            })] if choices.is_empty())
+                operations.iter().any(|operation| matches!(
+                    operation,
+                    Operation::If { then_operations, else_operations, .. }
+                        if else_operations.is_empty() && then_operations.iter().any(|op| matches!(op,
+                            Operation::ApplyAction { kind: ActionKind::AddResource, inputs, .. }
+                                if inputs.get(1) == Some(&color)))
+                )),
+                "{oracle}"
             );
-            assert_eq!(mana.program, super::lower());
             let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
             let catalog = build_catalog(vec![card], &linked).unwrap();
             let rendered = RulesTextRenderer::new(&catalog, ReminderPolicy::None)

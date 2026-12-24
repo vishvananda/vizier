@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.WOE.tempest-hart";
+case = "Tempest Hart gets a counter only for its controller spell of mana value 5 or greater and tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Tempest Hart // Scan the Clouds"];
+covers = ["702.19b", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = { blue: 2, colorless: 5 };
+  card oracle "5005df36-a100-492d-89b9-e221793cfb56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4cfd04b3-57bd-4860-8b47-57a0fd0a23fa" as $four { owner = A; zone = hand; }
+  card oracle "95f20067-4471-4bfa-952d-dbbfbb2c2178" as $five { owner = A; zone = hand; }
+  card oracle "48ab8ba0-0e85-4656-a798-ceb961fb02ce" as $storm { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A pass priority;
+  B cast $storm choosing { mode_group 1 = [mode 2]; };
+  B choose for $storm choice 0 = $d1;
+  B choose for $storm choice 0 = $d2;
+  A cast $four;
+  A cast $five;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bear: 2, B: 2];
+}

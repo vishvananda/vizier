@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NEC.ironsoul-enforcer-commander";
+case = "A commander of the opponent that attacks alone returns nothing, and a commander you control that attacks alone does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Ironsoul Enforcer"];
+covers = ["506.5", "903.3", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a613b00e-d6e8-4470-a7dc-5eab5e48dce0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $art { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$mine] at B;
+  A choose for $card choice 0 = $art;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

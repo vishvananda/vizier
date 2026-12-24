@@ -5,8 +5,15 @@
   "collector_numbers": [
     "302"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source_trigger_alternatives.entry_and_death_surveil",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.J25.cruel-witness",
+    "set.J25.cruel-witness-blocked",
+    "set.J25.cruel-witness-unblocked"
+  ]
 }

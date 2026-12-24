@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH1.glacial-revelation";
+case = "Every chosen snow permanent card among the top six goes to the hand, and the other revealed cards go to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Glacial Revelation"];
+covers = ["205.4g", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "92359752-74aa-499e-b2db-0342d7596691" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $seventh;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s1;
+    card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $s2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $s3;
+    card oracle "6736bb96-6718-48bb-9385-789d3349dc20" as $s4;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$s1, $s2, $s3, $s4];
+}

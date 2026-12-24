@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.skitterskin";
+case = "With another colorless creature Skitterskin regenerates and survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Skitterskin"];
+covers = ["702.114a", "701.19a", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "ff3f5b1e-9d53-4258-84ee-cfecf685dd05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A pass priority;
+  B cast $murder targeting $card;
+}

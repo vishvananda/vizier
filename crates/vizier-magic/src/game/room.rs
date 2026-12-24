@@ -277,20 +277,20 @@ fn collect_fully_unlocked(
         if current.controller != Some(player) {
             continue;
         }
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| query.pack.catalog().ability(*id))
+        for ability in query
+            .ability_instances(*source, &current.abilities, |ability| {
+                ability.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.observes(vizier_content_magic::TriggerEventKind::RoomFullyUnlocked)
+                        && trigger.controller_scope
+                            == vizier_content_magic::TriggerControllerScope::SourceController
+                })
+            })
+            .map_err(|_| EngineFault::Characteristics)?
         {
             if ability
                 .active_zones
                 .zones
                 .contains(&vizier_content_magic::AbilityZone::Battlefield)
-                && ability.trigger.as_ref().is_some_and(|trigger| {
-                    trigger.observes(vizier_content_magic::TriggerEventKind::RoomFullyUnlocked)
-                        && trigger.controller_scope
-                            == vizier_content_magic::TriggerControllerScope::SourceController
-                })
             {
                 output.push(ObservedTrigger {
                     address: query.address(),

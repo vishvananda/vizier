@@ -34,33 +34,54 @@ pub(super) fn validate_order(
 }
 
 pub(super) fn encode_revealed(
-    card: Option<SemanticRevealedDrawCard>,
-) -> Option<proto::RevealedDrawCard> {
-    card.map(encode_revealed_card)
+    card: Option<&SemanticRevealedDrawCard>,
+) -> Wired<Option<proto::RevealedDrawCard>> {
+    card.map(encode_revealed_card).transpose()
 }
 
 pub(super) fn encode_library_cards(
     cards: &[SemanticRevealedDrawCard],
-) -> Vec<proto::RevealedDrawCard> {
-    cards.iter().copied().map(encode_revealed_card).collect()
+) -> Wired<Vec<proto::RevealedDrawCard>> {
+    cards.iter().map(encode_revealed_card).collect()
 }
 
-fn encode_revealed_card(card: SemanticRevealedDrawCard) -> proto::RevealedDrawCard {
-    proto::RevealedDrawCard {
+fn encode_revealed_card(card: &SemanticRevealedDrawCard) -> Wired<proto::RevealedDrawCard> {
+    Ok(proto::RevealedDrawCard {
         handle: card.handle.0,
         definition: card.definition.index(),
         owner: card.owner.0,
         depth: card.depth,
-    }
+        perpetual: super::encode_record(&card.perpetual)?,
+    })
 }
 
-pub(super) fn encode_hands(cards: &[SemanticVisibleHandCard]) -> Vec<proto::VisibleOtherHandCard> {
+pub(super) fn encode_recipient_hand(
+    cards: &[SemanticHandCard],
+) -> Wired<Vec<proto::VisibleHandCard>> {
     cards
         .iter()
-        .map(|card| proto::VisibleOtherHandCard {
-            handle: card.handle.0,
-            definition: card.definition.index(),
-            owner: card.owner.0,
+        .map(|card| {
+            Ok(proto::VisibleHandCard {
+                handle: card.handle.0,
+                definition: card.definition.index(),
+                perpetual: super::encode_record(&card.perpetual)?,
+            })
+        })
+        .collect()
+}
+
+pub(super) fn encode_hands(
+    cards: &[SemanticVisibleHandCard],
+) -> Wired<Vec<proto::VisibleOtherHandCard>> {
+    cards
+        .iter()
+        .map(|card| {
+            Ok(proto::VisibleOtherHandCard {
+                handle: card.handle.0,
+                definition: card.definition.index(),
+                owner: card.owner.0,
+                perpetual: super::encode_record(&card.perpetual)?,
+            })
         })
         .collect()
 }
@@ -122,6 +143,7 @@ pub(super) fn decode_recipient_hand(
             Ok(SemanticHandCard {
                 handle: AnalysisHandle(nonzero(card.handle, "graph.recipient_hand")?),
                 definition,
+                perpetual: super::decode_record(card.perpetual, "graph.recipient_hand.perpetual")?,
             })
         })
         .collect::<Wired<Vec<_>>>()?;
@@ -191,6 +213,7 @@ fn decode_library_card(
         definition: definition(pack, card.definition, definition_field)?,
         owner: PlayerId(card.owner),
         depth: card.depth,
+        perpetual: super::decode_record(card.perpetual, "graph.library_card.perpetual")?,
     })
 }
 
@@ -209,6 +232,10 @@ pub(super) fn decode_hands(
                     "graph.visible_other_hands.definition",
                 )?,
                 owner: PlayerId(card.owner),
+                perpetual: super::decode_record(
+                    card.perpetual,
+                    "graph.visible_other_hands.perpetual",
+                )?,
             })
         })
         .collect::<Wired<Vec<_>>>()?;
@@ -237,11 +264,13 @@ mod tests {
                 handle: 2,
                 definition,
                 owner: 2,
+                perpetual: Vec::new(),
             },
             proto::VisibleOtherHandCard {
                 handle: 5,
                 definition,
                 owner: 2,
+                perpetual: Vec::new(),
             },
         ];
         assert!(decode_hands(rows.clone(), &pack).is_ok());

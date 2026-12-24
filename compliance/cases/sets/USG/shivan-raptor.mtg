@@ -13,7 +13,9 @@ state {
   card "Shivan Raptor" as $attacker { owner = A; controller = A; zone = battlefield; }
   card "Shivan Raptor" as $source { owner = B; controller = B; zone = battlefield; }
   card "Alaborn Trooper" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { red: 1, colorless: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

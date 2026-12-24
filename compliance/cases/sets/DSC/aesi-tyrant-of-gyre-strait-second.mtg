@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSC.aesi-tyrant-of-gyre-strait-second";
+case = "Aesi allows a second land in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Aesi, Tyrant of Gyre Strait"];
+covers = ["305.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6511f317-bd38-46d0-b800-7125a3f420da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A play $second;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

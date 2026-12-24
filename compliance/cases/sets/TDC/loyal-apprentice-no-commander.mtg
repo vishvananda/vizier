@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.loyal-apprentice-no-commander";
+case = "Without a commander of its controller on the battlefield Loyal Apprentice makes no Thopter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Loyal Apprentice"];
+covers = ["603.4", "702.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7f268b15-ac92-4e98-821b-78d15d9285d9" as $card { owner = A; zone = hand; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $cmd { owner = A; zone = hand; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TSP.wurmcalling";
+case = "Wurmcalling with X of three and buyback makes a 3/3 green Wurm and returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Wurmcalling"];
+covers = ["702.27a", "107.3a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "8dd0f86d-6f9e-47e3-97dd-3a3fc075ea93" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { choice 0 = true; variable x = 3; };
+}

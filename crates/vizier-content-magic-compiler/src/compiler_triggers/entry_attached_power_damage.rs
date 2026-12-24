@@ -1,12 +1,14 @@
 //! Aura entry effects that tap the attached creature and damage its controller
 //! for the creature's current power.
 
+#[cfg(test)]
 use crate::{AbilityAst, AbilityZone, EffectRecipient, EffectSpec};
 #[cfg(test)]
 use vizier_rules::{
     ActionKind, Operation, ProgramKind, ProposalKind, QueryKind, Register, ValueType,
 };
 
+#[cfg(test)]
 pub(crate) fn tap_and_power_damage() -> (AbilityAst, &'static str, &'static str) {
     let mut ast = super::event_ast::source_zone_change_effect_ast(
         None,

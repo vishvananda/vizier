@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.counter_objects.corrupted_one_opponent_with_three";
+case = "Corrupted is true when one opponent has three poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-objects", "persistence:counter-objects-corrupted-one-opponent-with-three"];
+covers = ["122.1", "603.3d", "603.4"];
+
+state {
+  player B { life = 20; }
+  player C { life = 20; counters = {"poison": 3}; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "007f3b20-d58b-4986-8de8-9e419af88628" as $evangelist { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $evangelist;
+  checkpoint;
+  A choose for $evangelist choice 0 = $first;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

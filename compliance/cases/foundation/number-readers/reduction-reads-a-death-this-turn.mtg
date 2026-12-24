@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.number_readers.reduction_reads_a_death_this_turn";
+case = "Death-Rattle Oni costs two less for the creature that Shock killed earlier this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-reduction-reads-a-death-this-turn"];
+covers = ["601.2f", "608.2h", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "bea40c67-73ca-4b5e-b902-5de07f21585c" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, black: 1, colorless: 4 };
+}
+
+actions {
+  checkpoint;
+  A cast $shock targeting $bears;
+  A cast $spell;
+}

@@ -1,0 +1,435 @@
+//! The test of a whole answer (rule 608.2d). The validator reads it for a
+//! proposed answer; no subset of the candidates is ever enumerated.
+//!
+//! Work: one pass over the chosen objects. One object for each group also
+//! needs a matching of the chosen objects to the groups; there are never more
+//! chosen objects than groups.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use std::collections::BTreeSet;
+
+use vizier_core::ObjectId;
+use vizier_rules::ObjectNumber;
+
+use crate::game::evaluator::{RuntimeQueries, object_number};
+use crate::game::query::RulesQuery;
+use crate::state::{ObjectReference, ObjectSelectionInstruction, SelectionTest};
+
+/// The most groups that one answer is matched against.
+const MAXIMUM_GROUPS: usize = 32;
+
+/// Whether the request states a test that the selection can hold.
+pub(super) fn valid(request: &ObjectSelectionInstruction) -> bool {
+    let Some(test) = &request.test else {
+        return true;
+    };
+    if request.by_chance || request.library_owner.is_some() {
+        return false;
+    }
+    match test {
+        SelectionTest::DifferentNames
+        | SelectionTest::DifferentControllers
+        | SelectionTest::DifferentOwners
+        | SelectionTest::DifferentNumber(_)
+        | SelectionTest::TotalAtMost { .. }
+        | SelectionTest::AtLeast(_) => true,
+        SelectionTest::OneForEach(groups) => groups.len() <= MAXIMUM_GROUPS,
+    }
+}
+
+/// The most objects that an answer can hold, up to `count`. A required
+/// selection must hold as many of the printed number as the test allows
+/// (rule 609.3). Work: one pass over the candidates and one sort.
+pub(super) fn most(
+    queries: RulesQuery<'_>,
+    request: &ObjectSelectionInstruction,
+    count: u32,
+) -> u32 {
+    let candidates = &request.candidates;
+    let offered = match &request.test {
+        None | Some(SelectionTest::AtLeast(_)) => return count,
+        Some(SelectionTest::DifferentNames) => disjoint_names(queries, candidates),
+        Some(SelectionTest::DifferentControllers) => distinct(candidates, |object| {
+            RuntimeQueries::object_controller(&queries, object)
+        }),
+        Some(SelectionTest::DifferentOwners) => distinct(candidates, |object| {
+            RuntimeQueries::object_owner(&queries, object)
+        }),
+        Some(SelectionTest::DifferentNumber(number)) => distinct(candidates, |object| {
+            object_number(&queries, object, *number)
+        }),
+        Some(SelectionTest::TotalAtMost { number, bound }) => {
+            smallest_within(&queries, *number, *bound, candidates)
+        }
+        Some(SelectionTest::OneForEach(groups)) => {
+            groups.iter().filter(|group| !group.is_empty()).count()
+        }
+    };
+    count.min(u32::try_from(offered).unwrap_or(u32::MAX))
+}
+
+/// The least objects that a required answer holds, when `most` is the most.
+pub(super) fn least(request: &ObjectSelectionInstruction, most: u32) -> u32 {
+    match &request.test {
+        // One object can stand for the only member of several groups.
+        Some(SelectionTest::OneForEach(_)) => most.min(1),
+        Some(SelectionTest::AtLeast(bound)) => {
+            most.min(u32::try_from((*bound).max(0)).unwrap_or(u32::MAX))
+        }
+        None
+        | Some(
+            SelectionTest::DifferentNames
+            | SelectionTest::DifferentControllers
+            | SelectionTest::DifferentOwners
+            | SelectionTest::DifferentNumber(_)
+            | SelectionTest::TotalAtMost { .. },
+        ) => most,
+    }
+}
+
+fn distinct<T: Ord>(
+    candidates: &[ObjectId],
+    value: impl Fn(&ObjectReference) -> Option<T>,
+) -> usize {
+    candidates
+        .iter()
+        .filter_map(|object| value(&ObjectReference::Live(*object)))
+        .collect::<BTreeSet<_>>()
+        .len()
+}
+
+/// A number of candidates that share no name. A card with two names is taken
+/// after the cards with one, so the number is one that an answer can reach.
+fn disjoint_names(queries: RulesQuery<'_>, candidates: &[ObjectId]) -> usize {
+    let mut named = candidates
+        .iter()
+        .filter_map(|object| queries.object_card_names(&ObjectReference::Live(*object)))
+        .map(|names| names.into_iter().flatten().collect::<BTreeSet<_>>())
+        .filter(|names| !names.is_empty())
+        .collect::<Vec<_>>();
+    named.sort_by_key(BTreeSet::len);
+    let mut seen = BTreeSet::new();
+    let mut taken = 0;
+    for names in named {
+        if names.is_disjoint(&seen) {
+            seen.extend(names);
+            taken += 1;
+        }
+    }
+    taken
+}
+
+/// The most candidates whose numbers add up to the bound at most.
+fn smallest_within(
+    queries: &dyn RuntimeQueries,
+    number: ObjectNumber,
+    bound: i64,
+    candidates: &[ObjectId],
+) -> usize {
+    let mut values = candidates
+        .iter()
+        .filter_map(|object| object_number(queries, &ObjectReference::Live(*object), number))
+        .collect::<Vec<_>>();
+    values.sort_unstable();
+    let mut sum = 0_i64;
+    let mut most = 0;
+    for (index, value) in values.into_iter().enumerate() {
+        sum = sum.saturating_add(value);
+        if sum <= bound {
+            most = index + 1;
+        }
+    }
+    most
+}
+
+pub(super) fn accepts(
+    queries: RulesQuery<'_>,
+    request: &ObjectSelectionInstruction,
+    selected: &[ObjectId],
+) -> bool {
+    match &request.test {
+        None => true,
+        Some(SelectionTest::DifferentNames) => different_names(queries, selected),
+        Some(SelectionTest::DifferentControllers) => {
+            distinct(selected, |object| {
+                RuntimeQueries::object_controller(&queries, object)
+            }) == selected.len()
+        }
+        Some(SelectionTest::DifferentOwners) => {
+            distinct(selected, |object| {
+                RuntimeQueries::object_owner(&queries, object)
+            }) == selected.len()
+        }
+        Some(SelectionTest::AtLeast(bound)) => {
+            !request.policy.require_count
+                || selected.len()
+                    >= request
+                        .candidates
+                        .len()
+                        .min(usize::try_from((*bound).max(0)).unwrap_or(usize::MAX))
+        }
+        Some(SelectionTest::DifferentNumber(number)) => {
+            different_numbers(&queries, *number, selected)
+        }
+        Some(SelectionTest::TotalAtMost { number, bound }) => {
+            total(&queries, *number, selected).is_some_and(|total| total <= *bound)
+        }
+        Some(SelectionTest::OneForEach(groups)) => {
+            (!request.policy.require_count || covers(groups, selected))
+                && distinct_groups(groups, selected)
+        }
+    }
+}
+
+fn different_names(queries: RulesQuery<'_>, selected: &[ObjectId]) -> bool {
+    let mut seen = BTreeSet::new();
+    selected.iter().all(|object| {
+        let Some(names) = queries.object_card_names(&ObjectReference::Live(*object)) else {
+            return false;
+        };
+        let names = names.into_iter().flatten().collect::<BTreeSet<_>>();
+        !names.is_empty() && names.into_iter().all(|name| seen.insert(name))
+    })
+}
+
+fn different_numbers(
+    queries: &dyn RuntimeQueries,
+    number: ObjectNumber,
+    selected: &[ObjectId],
+) -> bool {
+    let mut seen = BTreeSet::new();
+    selected.iter().all(|object| {
+        object_number(queries, &ObjectReference::Live(*object), number)
+            .is_some_and(|value| seen.insert(value))
+    })
+}
+
+fn total(queries: &dyn RuntimeQueries, number: ObjectNumber, selected: &[ObjectId]) -> Option<i64> {
+    selected.iter().try_fold(0_i64, |sum, object| {
+        sum.checked_add(object_number(
+            queries,
+            &ObjectReference::Live(*object),
+            number,
+        )?)
+    })
+}
+
+/// Every group that offers an object has a chosen one.
+fn covers(groups: &[Vec<ObjectId>], selected: &[ObjectId]) -> bool {
+    let selected = selected.iter().collect::<BTreeSet<_>>();
+    groups
+        .iter()
+        .all(|group| group.is_empty() || group.iter().any(|object| selected.contains(object)))
+}
+
+/// Each chosen object stands for a group of its own.
+fn distinct_groups(groups: &[Vec<ObjectId>], selected: &[ObjectId]) -> bool {
+    if selected.len() > groups.len() {
+        return false;
+    }
+    let members = groups
+        .iter()
+        .map(|group| group.iter().collect::<BTreeSet<_>>())
+        .collect::<Vec<_>>();
+    let mut holder = vec![None; groups.len()];
+    (0..selected.len()).all(|object| {
+        let mut tried = vec![false; groups.len()];
+        place(&members, selected, object, &mut holder, &mut tried)
+    })
+}
+
+/// One augmenting path of the matching.
+fn place(
+    members: &[BTreeSet<&ObjectId>],
+    selected: &[ObjectId],
+    object: usize,
+    holder: &mut [Option<usize>],
+    tried: &mut [bool],
+) -> bool {
+    for (group, objects) in members.iter().enumerate() {
+        if tried[group] || !objects.contains(&selected[object]) {
+            continue;
+        }
+        tried[group] = true;
+        if holder[group].is_none_or(|other| place(members, selected, other, holder, tried)) {
+            holder[group] = Some(object);
+            return true;
+        }
+    }
+    false
+}
+
+/// How many answers the generator builds. Each starts at another candidate.
+const ANSWERS: usize = 16;
+
+/// The part of one answer that is built, with what the test remembers of it.
+#[derive(Default)]
+struct Partial {
+    taken: Vec<ObjectId>,
+    names: BTreeSet<vizier_content_magic::CardNameId>,
+    players: BTreeSet<vizier_core::PlayerId>,
+    numbers: BTreeSet<i64>,
+    sum: i64,
+    holder: Vec<Option<usize>>,
+}
+
+impl Partial {
+    /// Take the candidate if the answer with it still can meet the test.
+    fn offer(
+        &mut self,
+        queries: RulesQuery<'_>,
+        test: &SelectionTest,
+        members: &[BTreeSet<&ObjectId>],
+        candidate: ObjectId,
+    ) {
+        let reference = ObjectReference::Live(candidate);
+        let taken = match test {
+            SelectionTest::DifferentNames => queries
+                .object_card_names(&reference)
+                .map(|names| names.into_iter().flatten().collect::<BTreeSet<_>>())
+                .filter(|names| !names.is_empty() && names.is_disjoint(&self.names))
+                .map(|names| self.names.extend(names))
+                .is_some(),
+            SelectionTest::DifferentControllers => {
+                RuntimeQueries::object_controller(&queries, &reference)
+                    .is_some_and(|player| self.players.insert(player))
+            }
+            SelectionTest::DifferentOwners => RuntimeQueries::object_owner(&queries, &reference)
+                .is_some_and(|player| self.players.insert(player)),
+            SelectionTest::DifferentNumber(number) => object_number(&queries, &reference, *number)
+                .is_some_and(|value| self.numbers.insert(value)),
+            SelectionTest::TotalAtMost { number, bound } => {
+                object_number(&queries, &reference, *number)
+                    .and_then(|value| self.sum.checked_add(value))
+                    .filter(|sum| sum <= bound)
+                    .map(|sum| self.sum = sum)
+                    .is_some()
+            }
+            SelectionTest::OneForEach(_) => {
+                self.taken.push(candidate);
+                let mut tried = vec![false; members.len()];
+                let placed = place(
+                    members,
+                    &self.taken,
+                    self.taken.len() - 1,
+                    &mut self.holder,
+                    &mut tried,
+                );
+                self.taken.pop();
+                placed
+            }
+            SelectionTest::AtLeast(_) => true,
+        };
+        if taken {
+            self.taken.push(candidate);
+        }
+    }
+}
+
+/// Legal answers of a tested selection, built greedily and not by listing
+/// subsets: from each of a few first candidates, take each further candidate
+/// that the test still admits. The groups form a matching, so a greedy answer
+/// is a largest one and covers every group. Work: a fixed number of passes
+/// over the candidates.
+pub(super) fn answers(
+    queries: RulesQuery<'_>,
+    request: &ObjectSelectionInstruction,
+    minimum: usize,
+    maximum: usize,
+) -> Vec<Vec<ObjectId>> {
+    let Some(test) = &request.test else {
+        return Vec::new();
+    };
+    let mut order = request.candidates.clone();
+    // The smallest numbers first give the largest answer under a total.
+    if let SelectionTest::TotalAtMost { number, .. } = test {
+        order.sort_by_cached_key(|object| {
+            object_number(&queries, &ObjectReference::Live(*object), *number)
+        });
+    }
+    let members = if let SelectionTest::OneForEach(groups) = test {
+        groups
+            .iter()
+            .map(|group| group.iter().collect::<BTreeSet<_>>())
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let mut found = BTreeSet::new();
+    if minimum == 0 {
+        found.insert(Vec::new());
+    }
+    for first in 0..order.len().min(ANSWERS) {
+        let mut partial = Partial {
+            holder: vec![None; members.len()],
+            ..Partial::default()
+        };
+        for offset in 0..order.len() {
+            if partial.taken.len() >= maximum {
+                break;
+            }
+            let candidate = order[(first + offset) % order.len()];
+            partial.offer(queries, test, &members, candidate);
+        }
+        let mut answer = partial.taken;
+        for length in [answer.len(), minimum.max(1)] {
+            answer.truncate(length);
+            if answer.len() >= minimum && accepts(queries, request, &answer) {
+                let mut sorted = answer.clone();
+                sorted.sort_unstable();
+                found.insert(sorted);
+            }
+        }
+    }
+    found.into_iter().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_object_of_two_groups_covers_both_and_stands_for_one() {
+        let [both, artifact, creature] = [1, 2, 3].map(|slot| ObjectId::from_parts(slot, 1));
+        let groups = vec![vec![both, artifact], vec![both, creature]];
+        assert!(covers(&groups, &[both]) && distinct_groups(&groups, &[both]));
+        assert!(distinct_groups(&groups, &[both, artifact]));
+        assert!(!covers(&groups, &[artifact]));
+        assert!(!distinct_groups(&groups, &[both, artifact, creature]));
+    }
+
+    #[test]
+    fn a_minimum_is_the_least_answer_that_the_candidates_allow() {
+        let request = ObjectSelectionInstruction {
+            player: vizier_core::PlayerId(1),
+            candidates: (1..=1_000)
+                .map(|slot| ObjectId::from_parts(slot, 1))
+                .collect(),
+            library_owner: None,
+            policy: vizier_rules::LibrarySelectionPolicy {
+                require_count: true,
+                ordered: false,
+            },
+            by_chance: false,
+            test: Some(SelectionTest::AtLeast(3)),
+            count: 1_000,
+        };
+        assert!(valid(&request));
+        assert_eq!(least(&request, 1_000), 3);
+        assert_eq!(least(&request, 2), 2);
+    }
+
+    #[test]
+    fn a_thousand_candidates_are_checked_for_one_answer() {
+        let objects = (1..=1_000)
+            .map(|slot| ObjectId::from_parts(slot, 1))
+            .collect::<Vec<_>>();
+        let groups = objects
+            .chunks(200)
+            .map(<[ObjectId]>::to_vec)
+            .collect::<Vec<_>>();
+        let answer = groups.iter().map(|group| group[0]).collect::<Vec<_>>();
+        assert!(covers(&groups, &answer) && distinct_groups(&groups, &answer));
+        assert!(!distinct_groups(&groups, &objects));
+    }
+}

@@ -113,8 +113,7 @@ pub(super) fn successors<'a>(
         .any(|handle| {
             graph.snapshots.iter().all(|row| {
                 row.handle != *handle
-                    || row.representation.is_token()
-                    || row.representation.is_spell_copy()
+                    || row.representation.leaves_no_card()
                     || matches!(row.incarnation, SemanticIncarnation::Present(_))
             })
         })
@@ -132,8 +131,7 @@ pub(super) fn successors<'a>(
         .snapshots
         .iter()
         .filter(|snapshot| {
-            !snapshot.representation.is_token()
-                && !snapshot.representation.is_spell_copy()
+            !snapshot.representation.leaves_no_card()
                 && match snapshot.incarnation {
                     SemanticIncarnation::Departed(incarnation) => incarnations.insert(incarnation),
                     SemanticIncarnation::Present(_) => false,
@@ -369,7 +367,8 @@ pub(super) fn token_object<H>(
     if engine.pack.catalog().token(definition).is_none() {
         return Err(Error::InvalidObservation);
     }
-    let designations = root_designations(engine, &row.designations, binder, None)?;
+    let designations = super::designations::without_unbuilt_defenders(&row.designations, binder);
+    let designations = root_designations(engine, &designations, binder, None)?;
     let representation = {
         let binder = std::cell::RefCell::new(&mut *binder);
         representation.try_map_references(
@@ -420,8 +419,14 @@ pub(super) fn retain_as_recorded(
     retained: &mut crate::state::LastKnownState,
     snapshot: &super::super::SemanticSnapshotIdentity,
     standing: &histories::Standing<'_>,
-    binder: &RootBinder<'_>,
+    binder: &mut RootBinder<'_>,
 ) -> Result<(), SimulationError> {
+    super::designations::restore_attacked_permanent(
+        engine,
+        &snapshot.designations,
+        &mut retained.object,
+        binder,
+    )?;
     retained.relations =
         histories::relations(engine, snapshot, retained.object.id, standing, binder)?;
     retained.characteristics = snapshot.characteristics.clone();
@@ -441,7 +446,7 @@ pub(super) fn retain_ability(
         row.references.triggered.as_ref(),
     ) {
         (Some(_), None) => announce(setup, &row.references, binder)?,
-        (None, Some(_)) => announce_trigger(setup, &row.references, false, binder)?,
+        (None, Some(_)) => announce_trigger(setup, &row.references, binder)?,
         _ => return Err(SimulationError::InvalidObservation),
     };
     if binder.graph.resolving == Some(crate::SemanticResolvingReference::Ability(row.handle)) {

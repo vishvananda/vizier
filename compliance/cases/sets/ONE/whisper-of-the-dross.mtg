@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.whisper-of-the-dross";
+case = "Whisper of the Dross gives minus one minus one to its target and proliferates a chosen creature and player but not the unchosen one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Whisper of the Dross"];
+covers = ["611.2a", "701.34a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "23c2cdc9-2b16-423a-b932-2daadeb1021b" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $skipped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  player A { life = 20; }
+  player B { life = 20; counters = {"poison": 2}; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A choose for $card choice 0 = [$grown, B];
+}

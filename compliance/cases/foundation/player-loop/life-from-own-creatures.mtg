@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.player_loop.life_from_own_creatures";
+case = "Biorhythm sets each life total to that player's own creature count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "persistence:player-loop-life-from-own-creatures"];
+covers = ["119.5", "603.3b", "608.2h"];
+
+state {
+  player A { life = 1; }
+  card oracle "447de961-106c-4189-83ce-ca63d487e1cd" as $biorhythm { owner = A; zone = hand; }
+  card oracle "95e94dea-5ac0-4d6f-adec-ca147aee861f" as $pridemate { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 2, colorless: 6 };
+}
+
+actions {
+  A cast $biorhythm hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

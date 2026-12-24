@@ -5,8 +5,13 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.C14.true-conviction"
+  ]
 }

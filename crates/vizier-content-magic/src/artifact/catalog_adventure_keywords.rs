@@ -1,4 +1,5 @@
-//! Optional per-face Adventure keywords; legacy catalogs retain their bytes.
+//! Optional keywords of each face of an Adventure or flip card. A catalog in
+//! which every such face has the keywords of its card keeps its bytes.
 use super::{
     ArtifactError, CardDefinition, Decoder, DefinitionCatalog, Encoder, FaceDefinition, decode_id,
     decode_ids, encode_id, encode_ids,
@@ -7,10 +8,15 @@ use crate::{FaceDefId, KeywordAbilityId, Layout};
 
 const MARKER: u32 = 0xCA7A_01AD;
 
+/// Layouts whose faces print their own keywords in this section.
+const fn overridable(layout: Layout) -> bool {
+    matches!(layout, Layout::Adventure | Layout::Flip)
+}
+
 fn needs_override(catalog: &DefinitionCatalog, face: &FaceDefinition) -> bool {
     catalog
         .card(face.card)
-        .is_some_and(|card| card.layout == Layout::Adventure && face.keywords != card.keywords)
+        .is_some_and(|card| overridable(card.layout) && face.keywords != card.keywords)
 }
 
 pub(super) fn encode_header(encoder: &mut Encoder, catalog: &DefinitionCatalog) -> bool {
@@ -68,7 +74,7 @@ pub(super) fn decode(
         let card = &cards[cards
             .binary_search_by_key(&face.card, |card| card.id)
             .map_err(|_| ArtifactError::InvalidReference)?];
-        if card.layout != Layout::Adventure
+        if !overridable(card.layout)
             || *keywords == card.keywords
             || keywords
                 .iter()
@@ -93,15 +99,27 @@ pub(crate) mod tests {
         encode_ids,
     };
 
+    pub(crate) fn a_flip_card_keeps_the_keywords_of_each_half() {
+        let mut catalog = crate::test_packs::set("CHK").catalog;
+        let keyword = catalog.registries.keywords.id_for("Trample").unwrap();
+        let card = catalog
+            .cards
+            .iter()
+            .position(|card| card.layout == Layout::Flip && card.keywords.is_empty())
+            .unwrap();
+        catalog.cards[card].keywords = vec![keyword];
+        let flipped = catalog.cards[card].faces[1].index() as usize;
+        catalog.faces[flipped].keywords = vec![keyword];
+        catalog.faces[flipped].keyword_ordinals = vec![0];
+        let bytes = super::super::encode(&catalog, true).unwrap();
+        assert_eq!(super::super::decode(&bytes, true).unwrap(), catalog);
+    }
+
     pub(crate) fn roundtrip_and_refuse_noncanonical_sections() {
-        let mut catalog = crate::load_cardpack(include_bytes!(
-            "../../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
-        let legacy = super::super::encode(&catalog, false).unwrap();
+        let mut catalog = crate::test_packs::set("ELD").catalog;
+        let legacy = super::super::encode(&catalog, true).unwrap();
         assert_eq!(
-            super::super::encode(&super::super::decode(&legacy, false).unwrap(), false).unwrap(),
+            super::super::encode(&super::super::decode(&legacy, true).unwrap(), true).unwrap(),
             legacy
         );
         let card = catalog
@@ -113,10 +131,10 @@ pub(crate) mod tests {
         let index = face_id.index() as usize;
         catalog.faces[index].keywords.clear();
         catalog.faces[index].keyword_ordinals.clear();
-        let bytes = super::super::encode(&catalog, false).unwrap();
-        let decoded = super::super::decode(&bytes, false).unwrap();
+        let bytes = super::super::encode(&catalog, true).unwrap();
+        let decoded = super::super::decode(&bytes, true).unwrap();
         assert_eq!(decoded, catalog);
-        assert_eq!(super::super::encode(&decoded, false).unwrap(), bytes);
+        assert_eq!(super::super::encode(&decoded, true).unwrap(), bytes);
 
         // The optional section must be sparse, ordered, nonempty and limited to
         // printing keywords on Adventure faces, including an empty spell list.

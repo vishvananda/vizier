@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AVR.nightshade-peddler-later";
+case = "An unpaired Nightshade Peddler has no deathtouch, and it pairs only afterwards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Nightshade Peddler"];
+covers = ["702.95a", "702.95b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "afd6089a-38cc-4a0f-853b-94d6be2d4470" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$blocker -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $mite;
+  A choose for $card choice 0 = $mite;
+}

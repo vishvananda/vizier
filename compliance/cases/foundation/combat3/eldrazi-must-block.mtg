@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.combat3.eldrazi_must_block";
+case = "Slayer's Cleaver is not met by a blocker that is not an Eldrazi";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-eldrazi-must-block"];
+covers = ["509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 4 };
+  card oracle "e51cbdce-017e-4b14-b3a7-2db50ddd8037" as $cleaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $cleaver ability printed 2 targeting $attacker;
+  A attack [$attacker] at B hold;
+  checkpoint;
+  B block [$other -> $attacker];
+}

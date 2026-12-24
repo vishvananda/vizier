@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.event_objects.sledge_keeps_the_equipped_creature";
+case = "Dead-Iron Sledge destroys the equipped creature after the Sledge itself is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["509.3c", "603.10a", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "e1ee79de-e4c3-48f9-87a7-18f72e2f6116" as $sledge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $mastodon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first_mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second_mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $sledge ability printed 2 targeting $bears;
+  A attack [$bears] at B hold;
+  B block [$mastodon -> $bears];
+  A pass priority;
+  B cast $shatter targeting $sledge hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

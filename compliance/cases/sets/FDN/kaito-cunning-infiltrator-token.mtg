@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.kaito-cunning-infiltrator-token";
+case = "The minus two creates a two one blue Ninja creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Kaito, Cunning Infiltrator"];
+covers = ["606.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6d3f145-00e0-47cd-91d8-0381c19a000d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

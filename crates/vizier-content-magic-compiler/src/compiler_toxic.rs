@@ -3,14 +3,6 @@ use std::collections::BTreeSet;
 
 use vizier_rules::{ContributionKind, Operation, Program, ProgramKind, Register, ValueType};
 
-pub(super) fn toxic(amount: u32) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(crate::EffectSpec::Toxic(amount)),
-        "keyword.toxic",
-        "toxic.combat_damage_poison",
-    )
-}
-
 pub(super) fn program(amount: u32) -> Program {
     let value = Register::new(0, ValueType::Int);
     Program {
@@ -74,8 +66,8 @@ pub(crate) mod tests {
             ("Toxic 2", vec![2], "Toxic 2"),
             ("Toxic 3", vec![3], "Toxic 3"),
             ("Toxic 12", vec![12], "Toxic 12"),
-            ("Flying, toxic 2", vec![2], "Flying\nToxic 2"),
-            ("Toxic 2, flying", vec![2], "Toxic 2\nFlying"),
+            ("Flying, toxic 2", vec![2], "Flying, toxic 2"),
+            ("Toxic 2, flying", vec![2], "Toxic 2, flying"),
             ("Toxic 1\nToxic 2", vec![1, 2], "Toxic 1\nToxic 2"),
             (
                 "Toxic 2 (Players dealt combat damage by this creature also get two poison counters.)",

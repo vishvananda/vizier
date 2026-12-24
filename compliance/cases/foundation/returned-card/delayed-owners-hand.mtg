@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.returned_card.delayed_owners_hand";
+case = "The Scorpion God waits in the graveyard and returns to its owner's hand at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "returned-card", "persistence:returned-card-delayed-owners-hand"];
+covers = ["400.7e", "513.1", "603.7", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "aff223d4-6338-460d-a4d5-d45f522864dc" as $god { owner = B; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $god hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

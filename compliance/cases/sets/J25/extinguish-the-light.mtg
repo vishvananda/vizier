@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.extinguish-the-light";
+case = "Extinguish the Light gains three life for a permanent of mana value three and none for one of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Extinguish the Light"];
+covers = ["115.1a", "202.3", "608.2h", "119.3", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6dbef43d-40d3-4894-86a5-d31a5026604e" as $first { owner = A; zone = hand; }
+  card oracle "6dbef43d-40d3-4894-86a5-d31a5026604e" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $walker;
+  A cast $second targeting $creature;
+}

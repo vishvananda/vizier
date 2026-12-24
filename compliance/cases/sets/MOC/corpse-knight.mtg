@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.corpse-knight";
+case = "Corpse Knight makes the opponent lose one life for your entering creature, not for itself or an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Corpse Knight"];
+covers = ["603.6a", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = { white: 1 };
+  card oracle "0c77b805-728d-4ae4-88a9-223f4b7b52e0" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A pass priority;
+  B cast $guard;
+}

@@ -1,26 +1,4 @@
 //! Entry token quantities conditional on the source spell's emerge payment.
-use crate::{AbilityAst, EffectSpec, ResolutionNumberExpression};
-
-pub(super) fn source_entry(
-    otherwise: i64,
-    token: crate::TokenSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_triggers::source_entry_trigger_ast(
-            None,
-            None,
-            vec![EffectSpec::CreateToken {
-                count: ResolutionNumberExpression::EmergeSacrificeToughness {
-                    object_index: 0,
-                    otherwise,
-                },
-                token,
-            }],
-        ),
-        "trigger.emerge_tokens",
-        "object.create_token",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

@@ -85,6 +85,7 @@ impl SemanticReferenceGraph {
     pub(crate) fn validate_decision_control(&self) -> Result<(), SimulationError> {
         self.validate_retained_source_candidates()?;
         self.validate_effect_copy_entry()?;
+        self.validate_entry_selection()?;
         if let Some(payoff) = &self.voting_payoff {
             let matching = match payoff.stage {
                 crate::VotingPayoffStage::Selection => self.pending_object_group.is_some(),

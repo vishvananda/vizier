@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.choco-comet";
+case = "Choco-Comet deals 3 damage and creates a green 2/2 Bird that gets +1/+0 when a land of its controller enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Choco-Comet"];
+covers = ["107.3a", "120.3a", "111.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "07b28ed7-eab8-4560-9994-3befcba876d3" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; variable x = 3; };
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

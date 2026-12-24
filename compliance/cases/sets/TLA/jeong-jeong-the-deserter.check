@@ -1,0 +1,13 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 4;
+B.life = 18;
+$crab.zone = exile;
+$crab2.zone = exile;
+A.cards_drawn = 2;
+$second.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 3;
+battlefield.objects = [$card, $m, $p, $w1, $w2, $w3, $w4, $w5, $f1, $f2, $f3, $created_token_1];
+stack.objects = [];

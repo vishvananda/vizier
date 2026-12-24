@@ -5,8 +5,13 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_results.exiled_creature_cards",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.C15.necromancer-s-covenant"
+  ]
 }

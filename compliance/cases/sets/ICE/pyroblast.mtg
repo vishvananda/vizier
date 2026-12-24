@@ -18,5 +18,5 @@ state {
 actions {
   A cast "Ancestral Recall" as $spell targeting A hold;
   A pass priority;
-  B cast "Pyroblast" as $blast targeting $spell;
+  B cast "Pyroblast" as $blast choosing { mode_group 1 = [mode 1]; target_group 1 = [$spell]; };
 }

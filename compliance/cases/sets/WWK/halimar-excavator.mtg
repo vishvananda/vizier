@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WWK.halimar-excavator";
+case = "Halimar Excavator mills by the number of Allies its controller has when itself or another of them enters, and not for an opposing Ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Halimar Excavator"];
+covers = ["603.2", "603.6a", "608.2h", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "fd3e37c9-93bf-4f3e-a279-22afbffd8d43" as $card { owner = A; zone = hand; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $puma { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b6; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $puma;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $mem;
+  A pass priority;
+  B cast $reinf;
+}

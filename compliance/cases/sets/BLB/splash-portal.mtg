@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BLB.splash-portal";
+case = "Splash Portal blinks a Bird, a Frog, an Otter and a Rat for a card each, and a Bear returns to its owner without a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Splash Portal"];
+covers = ["400.7", "406.2", "205.3m", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 5 };
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ac490c-b489-4ad2-bcc2-3babaabf8ccb" as $otter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d" as $portal_1 { owner = A; zone = hand; }
+  card oracle "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d" as $portal_2 { owner = A; zone = hand; }
+  card oracle "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d" as $portal_3 { owner = A; zone = hand; }
+  card oracle "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d" as $portal_4 { owner = A; zone = hand; }
+  card oracle "29b537f5-4d9f-40ed-b38b-e8faa2b5af7d" as $portal_5 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_6; }
+}
+
+actions {
+  A cast $portal_1 targeting $bird;
+  A cast $portal_2 targeting $frog;
+  A cast $portal_3 targeting $otter;
+  A cast $portal_4 targeting $rat;
+  A cast $portal_5 targeting $bear;
+}

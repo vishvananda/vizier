@@ -1,7 +1,7 @@
 use crate::{
     ActivationConditionValue, ActivationTiming, ActivationTracking, AdditionalCostSpec,
-    EffectDuration, EffectSpec, NumberExpr, PermanentType, TargetSpecControllerRelation,
-    TargetSpecPredicate, compile_json_line, default_ruleset,
+    PermanentType, TargetSpecControllerRelation, TargetSpecPredicate, compile_json_line,
+    default_ruleset,
 };
 
 fn source(name: &str, oracle_text: &str, mana_cost: &str, type_line: &str) -> String {
@@ -53,30 +53,39 @@ pub(super) fn kjeldoran_guard_compiles_snow_combat_delayed_sacrifice() {
             operand: 0,
         }]
     );
-    assert!(matches!(
-        ability.targets.as_slice(),
-        [crate::TargetSpec {
-            predicate: TargetSpecPredicate::PermanentTypes(types),
-            ..
-        }] if types == &[PermanentType::Creature]
-    ));
-    assert!(matches!(
-        ability.effects.as_slice(),
-        [
-            EffectSpec::Pump {
-                power: NumberExpr::Constant(1),
-                toughness: NumberExpr::Constant(1),
-                recipient: crate::EffectRecipient::Target,
-            },
-            EffectSpec::CreateDelayedZoneChangeTrigger {
-                subject: crate::EffectRecipient::Target,
-                effect,
-                ..
-            }
-        ]
-            if matches!(effect.as_ref(), EffectSpec::SacrificeBoundObject)
-    ));
-    assert_eq!(ability.duration, Some(EffectDuration::UntilEndOfTurn));
+    assert_eq!(
+        ability.targets,
+        [crate::ability_spec::one(
+            TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
+        )]
+    );
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+                    ..
+                }
+            ))
+    );
+    // The created ability sacrifices its source as a printed one does.
+    assert!(
+        card.abilities[1]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::SacrificeObject,
+                    ..
+                }
+            ))
+    );
     assert_rendered(
         card,
         "{T}: Target creature gets +1/+1 until end of turn. When that creature leaves the battlefield this turn, sacrifice this creature. Activate only during combat and only if defending player controls no snow lands.",
@@ -94,7 +103,8 @@ pub(super) fn goblin_ski_patrol_compiles_old_once_snow_mountain_wording() {
         &default_ruleset().expect("ruleset"),
     )
     .expect("Goblin Ski Patrol");
-    let ability = &card.abilities[0].spec;
+    let compiled = &card.abilities[0];
+    let ability = &compiled.spec;
     assert_eq!(
         ability.activation.as_ref().unwrap().tracking,
         ActivationTracking::OncePerObject
@@ -103,28 +113,20 @@ pub(super) fn goblin_ski_patrol_compiles_old_once_snow_mountain_wording() {
         ability.activation.as_ref().unwrap().conditions[0].value,
         ActivationConditionValue::ActivatorControlsSnowMountain
     );
-    assert_eq!(ability.duration, Some(EffectDuration::Permanent));
-    assert!(matches!(
-        ability.effects.as_slice(),
-        [
-            EffectSpec::Pump {
-                power: NumberExpr::Constant(2),
-                toughness: NumberExpr::Constant(0),
-                recipient: crate::EffectRecipient::Source
-            },
-            EffectSpec::GrantKeyword {
-                keyword: crate::GrantedKeyword::Flying,
-                recipient: crate::EffectRecipient::Source,
-            },
-            EffectSpec::ScheduleEffect {
-                effect: crate::ScheduledPayload::CapturedObject {
-                    subject: crate::EffectRecipient::Source,
-                    action: crate::ScheduledObjectAction::SacrificeByObjectController,
-                },
-                ..
-            }
-        ]
-    ));
+    assert!(compiled.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ConstDuration {
+            value: vizier_rules::DurationKind::Permanent,
+            ..
+        }
+    )));
+    assert!(compiled.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::ScheduleProgram,
+            ..
+        }
+    )));
     assert_rendered(
         card,
         "{1}{R}: This creature gets +2/+0 and gains flying. Its controller sacrifices it at the beginning of the next end step. Activate only once and only if you control a snow Mountain.",
@@ -132,16 +134,27 @@ pub(super) fn goblin_ski_patrol_compiles_old_once_snow_mountain_wording() {
 }
 
 pub(super) fn karplusan_giant_compiles_snow_land_tap_cost() {
-    let card = compile_json_line(
-        &source(
-            "Karplusan Giant",
-            "Tap an untapped snow land you control: This creature gets +1/+1 until end of turn.",
-            "{6}{R}",
-            "Creature — Giant",
-        ),
-        &default_ruleset().expect("ruleset"),
-    )
-    .expect("Karplusan Giant");
+    let line = source(
+        "Karplusan Giant",
+        "Tap an untapped snow land you control: This creature gets +1/+1 until end of turn.",
+        "{6}{R}",
+        "Creature — Giant",
+    );
+    let rules = default_ruleset().expect("ruleset");
+    let card = compile_json_line(&line, &rules).expect("Karplusan Giant");
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::CreateContinuousEffect,
+                    ..
+                }
+            ))
+    );
     let ability = &card.abilities[0].spec;
     assert!(matches!(
         ability.additional_costs.as_slice(),
@@ -155,15 +168,6 @@ pub(super) fn karplusan_giant_compiles_snow_land_tap_cost() {
         )] if required_types == &[PermanentType::Land]
             && required_supertypes == &["Snow"]
     ));
-    assert!(matches!(
-        ability.effects.as_slice(),
-        [EffectSpec::Pump {
-            power: NumberExpr::Constant(1),
-            toughness: NumberExpr::Constant(1),
-            recipient: crate::EffectRecipient::Source,
-        }]
-    ));
-    assert_eq!(ability.duration, Some(EffectDuration::UntilEndOfTurn));
     assert_rendered(
         card,
         "Tap an untapped snow land you control: This creature gets +1/+1 until end of turn.",
@@ -171,16 +175,14 @@ pub(super) fn karplusan_giant_compiles_snow_land_tap_cost() {
 }
 
 pub(super) fn arcums_sleigh_compiles_defending_snow_land_condition() {
-    let card = compile_json_line(
-        &source(
-            "Arcum's Sleigh",
-            "{2}, {T}: Target creature gains vigilance until end of turn. Activate only during combat and only if defending player controls a snow land.",
-            "{1}",
-            "Artifact",
-        ),
-        &default_ruleset().expect("ruleset"),
-    )
-    .expect("Arcum's Sleigh");
+    let source = source(
+        "Arcum's Sleigh",
+        "{2}, {T}: Target creature gains vigilance until end of turn. Activate only during combat and only if defending player controls a snow land.",
+        "{1}",
+        "Artifact",
+    );
+    let rules = default_ruleset().expect("ruleset");
+    let card = compile_json_line(&source, &rules).expect("Arcum's Sleigh");
     let ability = &card.abilities[0].spec;
     assert_eq!(
         ability.activation.as_ref().unwrap().timing,
@@ -190,14 +192,6 @@ pub(super) fn arcums_sleigh_compiles_defending_snow_land_condition() {
         ability.activation.as_ref().unwrap().conditions[0].value,
         ActivationConditionValue::DefendingPlayerControlsSnowLand
     );
-    assert!(matches!(
-        ability.effects.as_slice(),
-        [EffectSpec::GrantKeyword {
-            keyword: crate::GrantedKeyword::Vigilance,
-            recipient: crate::EffectRecipient::Target
-        }]
-    ));
-    assert_eq!(ability.duration, Some(EffectDuration::UntilEndOfTurn));
     assert_rendered(
         card,
         "{2}, {T}: Target creature gains vigilance until end of turn. Activate only during combat and only if defending player controls a snow land.",

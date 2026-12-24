@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.knight-of-the-stampede-opponent";
+case = "Knight of the Stampede does not reduce the Dinosaur spell of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Knight of the Stampede"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "801d60c1-40b1-48b6-8800-afe1a21386f3" as $reducer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $kobold { owner = B; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $kobold;
+  B cast $raptor;
+}

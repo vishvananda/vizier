@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LTR.the-one-ring-draw";
+case = "With two burden counters the activation adds one and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The One Ring"];
+covers = ["122.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "3aa83ed2-f48b-4ce6-a614-2c54ddf50538" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"burden": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

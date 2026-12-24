@@ -62,14 +62,16 @@ pub(crate) fn ordinary_costs_preserve_source_modifier_and_round_trip() {
         assert_eq!(activation.taps_source, taps);
         assert!(!activation.mana_ability);
         assert!(spec.targets.is_empty());
-        assert_eq!(spec.duration, Some(EffectDuration::UntilEndOfTurn));
+        // Node lowering: the source's change until end of turn.
         assert_eq!(
-            spec.effects,
-            vec![EffectSpec::Pump {
-                power: NumberExpr::Constant(power),
-                toughness: NumberExpr::Constant(toughness),
-                recipient: EffectRecipient::Source,
-            }]
+            crate::compiler_drk_capability_tests::steps(&compiled.abilities[0]),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(power),
+                crate::compiler_drk_capability_tests::Step::Int(toughness),
+                crate::compiler_drk_capability_tests::Step::Action(
+                    vizier_rules::ActionKind::CreateContinuousEffect
+                ),
+            ]
         );
         assert!(
             compiled.abilities[0]

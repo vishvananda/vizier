@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.serpentine-ambush";
+case = "Serpentine Ambush makes a red Goblin a blue Serpent with base 5/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Serpentine Ambush"];
+covers = ["613.1d", "613.1e", "613.4b", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $gob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "822b6d56-939a-42b9-b50c-9a8ba50ec3ad" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $gob;
+}

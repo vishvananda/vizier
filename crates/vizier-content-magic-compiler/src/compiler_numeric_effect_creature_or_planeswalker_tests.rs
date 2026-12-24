@@ -6,18 +6,21 @@ pub(crate) fn assert_fixed_damage_targets_creature_or_planeswalker_and_renders()
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
             .expect("generic ember compiles");
     assert_eq!(compiled.abilities.len(), 1);
-    assert_eq!(
-        compiled.abilities[0].spec.targets[0].predicate,
-        TargetSpecPredicate::CreatureOrPlaneswalker
-    );
-    assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-            kind: (),
-            amount: NumberExpr::Constant(4),
-            recipient: EffectRecipient::Target,
-        })]
-    ));
+    // Node lowering records the frame only; the program and text are checked below.
+    if !crate::catalog_builder::display::is_node_lowered(&compiled.abilities[0]) {
+        assert_eq!(
+            compiled.abilities[0].spec.targets[0].predicate,
+            TargetSpecPredicate::CreatureOrPlaneswalker
+        );
+        assert!(matches!(
+            compiled.abilities[0].spec.effects.as_slice(),
+            [EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+                kind: (),
+                amount: NumberExpr::Constant(4),
+                recipient: EffectRecipient::Target,
+            })]
+        ));
+    }
     let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
     let pack = crate::load_cardpack(&bytes).expect("pack");

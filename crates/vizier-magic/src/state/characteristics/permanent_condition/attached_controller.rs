@@ -1,6 +1,4 @@
-use super::super::{
-    CharacteristicError, CharacteristicRules, MagicState, permanent_set::derive_before_abilities,
-};
+use super::super::{CharacteristicError, CharacteristicRules, MagicState};
 use crate::state::{RelationEndpoint, RelationKind};
 use vizier_content_magic::DefinitionCatalog;
 use vizier_core::{ObjectId, PlayerId};
@@ -22,5 +20,6 @@ pub(super) fn controller(
     }) else {
         return Ok(None);
     };
-    derive_before_abilities(state, catalog, rules, attached).map(|current| current.controller)
+    // Control is layer 2; a later layer can ask this condition (rule 613.1b).
+    super::super::derive_controller(state, catalog, rules, attached)
 }

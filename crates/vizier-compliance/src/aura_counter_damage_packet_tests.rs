@@ -42,19 +42,28 @@ pub(crate) fn optional_upkeep_counter_can_be_declined() {
 }
 
 pub(crate) fn source_shield_ignores_other_recipients_and_consumes_one_event() {
-    let source = WARD.replace(
+    // Three activations cost nine mana, so B needs three more Mountains.
+    let lands = WARD.replace(
+        "state {",
+        "state {\n  card \"Mountain\" as $b_mountain_7 { owner = B; controller = B; zone = battlefield; }\n  card \"Mountain\" as $b_mountain_8 { owner = B; controller = B; zone = battlefield; }\n  card \"Mountain\" as $b_mountain_9 { owner = B; controller = B; zone = battlefield; }",
+    );
+    assert_ne!(lands, WARD);
+    let source = lands.replace(
         "as $attacker { counters = {\"+1/+1\": 1}",
         "as $attacker { counters = {\"+1/+1\": 10}",
     )
         .replace("  B activate $pinger ability printed 1 targeting $attacker;", "  B activate $pinger ability printed 1 targeting A;\n A pass priority;\n B activate $pinger ability printed 1 targeting $attacker;\n A pass priority;\n B activate $pinger ability printed 1 targeting $attacker;");
+    assert!(source.contains("\"+1/+1\": 10") && source.contains("targeting A;"));
     let (_, observed) = run(&source);
     assert!(observed.contains("A.life = 16;"), "{observed}");
     assert!(observed.contains("$attacker.damage = 4;"), "{observed}");
 }
 
 pub(crate) fn granting_counter_binding_survives_aura_departure() {
-    let source = COUNTER.replace("state {", "state { mana B = { white: 1 };")
+    // Player B casts Demystify in a later step, so B needs an untapped Plains.
+    let source = COUNTER.replace("state {", "state { card \"Plains\" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }")
         .replace("B activate $carrier ability printed 1 targeting $attacker;", "B activate $carrier ability printed 1 targeting $attacker hold;\n B cast \"Demystify\" as $remove targeting $archery;");
+    assert!(source.contains("$b_plains_1") && source.contains("$remove"));
     let (_, observed) = run(&source);
     assert!(
         observed.contains("$archery.zone = A.graveyard;"),
@@ -200,7 +209,11 @@ pub(crate) fn shield_expires_and_static_grant_ends_with_aura() {
 }
 
 pub(crate) fn protected_creature_departure_keeps_its_incarnation() {
-    let source = WARD.replace("green: 2", "green: 2, blue: 1");
+    let source = WARD.replace(
+        "state {",
+        "state {\n  card \"Island\" as $a_island_1 { owner = A; controller = A; zone = battlefield; }",
+    );
+    assert_ne!(source, WARD);
     let source = format!(
         "{}actions {{\n A cast $armor targeting $attacker;\n A activate $armor ability printed 3 hold;\n A cast \"Unsummon\" as $bounce targeting $attacker;\n A choose for $armor choice 0 = $pinger;\n}}",
         source.split("actions {").next().unwrap()

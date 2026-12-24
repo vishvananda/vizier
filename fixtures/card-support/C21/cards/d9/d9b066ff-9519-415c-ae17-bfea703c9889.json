@@ -5,8 +5,16 @@
   "collector_numbers": [
     "172"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.C16.hellkite-tyrant",
+    "set.C16.hellkite-tyrant-control",
+    "set.C16.hellkite-tyrant-ground",
+    "set.C16.hellkite-tyrant-unblocked"
+  ]
 }

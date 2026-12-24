@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FUT.scourge-of-kher-ridges";
+case = "Scourge deals two damage to creatures without flying, then six to each other creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Scourge of Kher Ridges"];
+covers = ["120.3e", "702.9a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 }; mana B = {};
+  card oracle "a3ced75d-eb1b-4a56-bbe0-49e8b906f729" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 3;
+}

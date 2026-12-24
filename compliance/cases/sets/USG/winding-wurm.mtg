@@ -15,7 +15,11 @@ state {
   card "Winding Wurm" as $source {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { green: 1, colorless: 4 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MOR.veteran-s-armaments-block";
+case = "A Soldier that enters takes the Equipment and gets +1/+1 for each of two attackers when it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Veteran's Armaments"];
+covers = ["603.6a", "701.3b", "509.1i", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a671f8ca-1177-4511-9d51-ca4ff12a5104" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $soldier { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$first, $second] at A hold;
+  B pass priority;
+  A cast $soldier hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A block [$soldier -> $first];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

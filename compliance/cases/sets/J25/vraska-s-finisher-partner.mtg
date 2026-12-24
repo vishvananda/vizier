@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.vraska-s-finisher-partner";
+case = "Vraska's Finisher destroys a damaged creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Vraska's Finisher"];
+covers = ["603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5df16529-6f1d-4978-b364-97d91abac441" as $card { owner = A; zone = hand; }
+  card oracle "5df16529-6f1d-4978-b364-97d91abac441" as $second { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear1 { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear2 { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $spear1 targeting $hurt;
+  A cast $spear2 targeting $walker;
+  A cast $card;
+  A choose for $card choice 0 = $hurt;
+  A pass priority;
+  B pass priority;
+}

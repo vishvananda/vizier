@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.trigger_rule.other_subtype_once";
+case = "A creature that the rule does not describe has its ability trigger once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger-rule", "trigger", "foundation:5"];
+covers = ["603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2e2ace5b-4018-43af-8e72-ebafec1a7739" as $rule { owner = A; controller = A; zone = battlefield; }
+  card oracle "8b022754-6d16-470e-b754-4df6e4f4709e" as $instigator { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $instigator hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

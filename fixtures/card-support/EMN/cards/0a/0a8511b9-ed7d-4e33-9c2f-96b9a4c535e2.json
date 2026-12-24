@@ -5,8 +5,15 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.EMN.markov-crusader",
+    "set.EMN.markov-crusader-alone",
+    "set.EMN.markov-crusader-partner"
+  ]
 }

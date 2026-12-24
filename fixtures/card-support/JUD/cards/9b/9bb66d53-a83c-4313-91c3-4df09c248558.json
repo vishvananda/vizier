@@ -5,8 +5,15 @@
   "collector_numbers": [
     "33"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.JUD.vigilant-sentry",
+    "set.JUD.vigilant-sentry-idle",
+    "set.JUD.vigilant-sentry-seven",
+    "set.JUD.vigilant-sentry-six"
+  ]
 }

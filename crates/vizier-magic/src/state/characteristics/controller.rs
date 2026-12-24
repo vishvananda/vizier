@@ -90,7 +90,9 @@ fn derive_controller_since_fresh(
         _ => return Ok((super::role_controller(&object.role), None)),
     };
     let mut current = base_characteristics(object, catalog, rules)?;
+    super::defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     super::bestow::apply(state, object_id, catalog, &mut current);
+    super::impending::apply(state, object_id, catalog, &mut current);
     super::reconfigure::apply(state, object_id, catalog, &mut current);
     apply_effects_tracking_control(
         state,

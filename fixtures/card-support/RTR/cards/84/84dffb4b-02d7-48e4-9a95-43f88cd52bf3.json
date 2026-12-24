@@ -5,8 +5,15 @@
   "collector_numbers": [
     "99"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.RTR.lobber-crew",
+    "set.RTR.lobber-crew-attack",
+    "set.RTR.lobber-crew-attack-partner"
+  ]
 }

@@ -1,0 +1,13 @@
+legal;
+$bear.zone = B.graveyard;
+$seal.zone = A.graveyard;
+$card.damage = 0;
+$crab.damage = 1;
+$created_token_1.damage = 0;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Insect", "Warrior"];
+battlefield.objects = [$card, $crab, $m1, $m2, $m3, $created_token_1];
+A.life = 19;
+B.life = 17;

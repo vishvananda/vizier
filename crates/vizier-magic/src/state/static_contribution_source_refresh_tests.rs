@@ -67,6 +67,7 @@ fn copy_without_abilities(engine: &mut MagicEngine, object: ObjectId) {
             copiable: values,
             copied_from: ObjectReference::Live(object),
             established_at: timestamp,
+            beneath: Vec::new(),
         },
     );
 }
@@ -177,6 +178,7 @@ fn removing_the_last_ability_removal_source_clears_the_candidate_flag() {
                 copiable: values.clone(),
                 copied_from: ObjectReference::Live(silence),
                 established_at: timestamp,
+                beneath: Vec::new(),
             },
         );
     }
@@ -200,4 +202,134 @@ fn removing_the_last_ability_removal_source_clears_the_candidate_flag() {
             position == 0
         );
     }
+}
+
+fn plain_bear() -> (MagicEngine, ObjectId) {
+    let pack = fixture(0).pack;
+    let setup = PuzzleSetup {
+        life: [20, 20],
+        cards: vec![PuzzleCard {
+            definition: pack.id_for_name("Scope Bear").unwrap(),
+            owner: PlayerId(1),
+            zone: ZoneKind::Battlefield,
+            tapped: false,
+            plus_one_counters: 0,
+            attached_to: None,
+        }],
+    };
+    let engine = MagicEngine::new_puzzle(MatchId([91; 16]), [93; 32], pack, &setup).unwrap();
+    let id = engine
+        .state
+        .active_objects()
+        .find(|(_, object)| matches!(object.role, ObjectRole::Permanent(_)))
+        .unwrap()
+        .0;
+    (engine, id)
+}
+
+fn stable(engine: &MagicEngine) -> bool {
+    engine.state.has_stable_battlefield(
+        engine.state.active_game_id(),
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+    )
+}
+
+#[test]
+fn stable_battlefield_tracks_damage_copies_and_forks() {
+    let _verify = MemoVerification::enter();
+    let (engine, id) = plain_bear();
+    assert!(stable(&engine));
+    assert!(!stable(&fixture(0))); // The two printed static abilities require full derivation.
+    let mut branch = engine.clone();
+    let damage = |branch: &mut MagicEngine, n: i64| {
+        let objects = branch.state.objects_mut();
+        let ObjectRole::Permanent(permanent) = &mut objects.get_mut(id).unwrap().role else {
+            panic!("permanent");
+        };
+        permanent.damage.marked = n.into();
+    };
+    damage(&mut branch, 1);
+    assert!(stable(&branch));
+    if let ObjectRole::Permanent(permanent) =
+        &mut branch.state.objects_mut().get_mut(id).unwrap().role
+    {
+        permanent
+            .damage
+            .deathtouch_sources
+            .push(ObjectReference::Live(id));
+    }
+    assert!(!stable(&branch));
+    let mut branch = engine.clone();
+    damage(&mut branch, 2);
+    assert!(!stable(&branch));
+    assert!(stable(&engine));
+    damage(&mut branch, 0);
+    assert!(stable(&branch));
+    copy_without_abilities(&mut branch, id);
+    assert!(!stable(&branch));
+    assert!(stable(&engine));
+}
+
+#[test]
+fn combat_history_preserves_stability_and_deadlines_follow_forks() {
+    use crate::state::{
+        COULD_ATTACK, DesignationOccurrenceId, DesignationState, Duration, RIOT_HASTE_DESIGNATION,
+        RuleTag, RulesSource, TypedValue,
+    };
+    let _verify = MemoVerification::enter();
+    let (mut history, id) = plain_bear();
+    let mark = DesignationState {
+        id: DesignationOccurrenceId(1),
+        kind: COULD_ATTACK,
+        slot: 0,
+        value: TypedValue::Bool(true),
+        source: RulesSource::Rule(RuleTag(508_010)),
+        duration: Duration::Permanent,
+        created_at: history.state.next_timestamp,
+    };
+    history
+        .state
+        .objects_mut()
+        .get_mut(id)
+        .unwrap()
+        .designations
+        .push(mark);
+    assert!(stable(&history));
+    let deadline = history.state.next_event;
+    assert!(!history.state.has_object_designation_expiring_at(deadline));
+    let mut timed = history.clone();
+    timed.state.objects_mut().get_mut(id).unwrap().designations[0].duration =
+        Duration::UntilEvent(deadline);
+    assert!(timed.state.has_object_designation_expiring_at(deadline));
+    assert!(!history.state.has_object_designation_expiring_at(deadline));
+    timed
+        .state
+        .objects_mut()
+        .get_mut(id)
+        .unwrap()
+        .designations
+        .clear();
+    assert!(!timed.state.has_object_designation_expiring_at(deadline));
+    for kind in [
+        crate::state::BLOCKED_THIS_TURN_DESIGNATION,
+        crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION,
+    ] {
+        history
+            .state
+            .objects_mut()
+            .get_mut(id)
+            .unwrap()
+            .designations[0]
+            .kind = kind;
+        assert!(stable(&history));
+    }
+    history
+        .state
+        .objects_mut()
+        .get_mut(id)
+        .unwrap()
+        .designations[0]
+        .kind = RIOT_HASTE_DESIGNATION;
+    assert!(!stable(&history));
 }

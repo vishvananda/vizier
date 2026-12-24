@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TDM.starry-eyed-skyrider-theirs";
+case = "An attacking token of the opponent has no flying and can be blocked on the ground";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Starry-Eyed Skyrider"];
+covers = ["509.1b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = { green: 1 };
+  card oracle "04e615e6-4088-4170-904c-f2d4bcebed59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $sprout;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$created_token_1, $drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$bear -> $created_token_1, $card -> $drake];
+}

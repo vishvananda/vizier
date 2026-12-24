@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.m-o-d-o-k-their-turn";
+case = "M.O.D.O.K. cannot be activated on the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "M.O.D.O.K."];
+covers = ["602.5"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe7cc414-42d0-4dad-8516-7a0be0860a67" as $modok { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  B pass priority;
+  A activate $modok ability printed 2;
+}

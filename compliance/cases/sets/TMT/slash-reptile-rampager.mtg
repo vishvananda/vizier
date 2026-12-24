@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMT.slash-reptile-rampager";
+case = "Slash entering and an opposing creature entering deal nothing, and a later creature of its controller makes Slash deal two damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Slash, Reptile Rampager"];
+covers = ["603.2", "603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8abff7b5-fe27-46bd-b951-b5d9f93f3a14" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $r2;
+  A cast $mem;
+}

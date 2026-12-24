@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MH3.writhing-chrysalis";
+case = "Writhing Chrysalis makes two Spawns, grows only when Eldrazi are sacrificed, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Writhing Chrysalis"];
+covers = ["603.6", "603.2", "702.17b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d27bebc9-348d-4b8e-816a-a4da66fb5618" as $card { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e2; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1;
+  A pass priority; B pass priority;
+  A activate $altar ability printed 1 choosing { sacrifice = $bear; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$thop] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $thop];
+}

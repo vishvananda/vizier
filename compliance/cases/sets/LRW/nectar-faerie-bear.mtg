@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.nectar-faerie-bear";
+case = "A Bear is neither a Faerie nor an Elf and cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Nectar Faerie"];
+covers = ["115.1c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "6d0a2e5f-af10-4754-81d7-b7afa6282d7d" as $healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d0a2e5f-af10-4754-81d7-b7afa6282d7d" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $healer ability printed 2 targeting $elf;
+  A activate $helper ability printed 2 targeting $bear;
+}

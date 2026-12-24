@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.paid_properties.cleric_power";
+case = "Starlit Sanctum uses the paid Cleric’s power to make the target lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "paid-properties"];
+covers = ["601.2h", "602.2b", "608.2h"];
+
+state {
+  card oracle "d16298ac-67bd-4f9d-9979-23c1b7e4b359" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $paid { owner = A; zone = battlefield; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A activate $source ability printed 3 targeting B choosing { sacrifice = $paid; };
+}

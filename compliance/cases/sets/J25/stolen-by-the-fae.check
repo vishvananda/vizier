@@ -1,0 +1,14 @@
+legal;
+$drake.zone = B.hand;
+$card.zone = A.graveyard;
+battlefield.objects = [$crab, $created_token_1, $created_token_2, $created_token_3];
+$crab.damage = 1;
+$created_token_1.damage = 0;
+$created_token_3.damage = 0;
+$created_token_1.subtypes = ["Faerie"];
+$created_token_1.colors = [blue];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+A.life = 19;
+B.life = 19;

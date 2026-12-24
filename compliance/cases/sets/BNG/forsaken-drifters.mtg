@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BNG.forsaken-drifters";
+case = "When the Drifters die their controller mills exactly four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Forsaken Drifters"];
+covers = ["603.6c", "704.5g", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "4e94f685-f392-40a8-8ad4-683351877fd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a6;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a5;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a4;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a3;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1;
+  }
+}
+
+actions {
+  A cast $shock targeting $card;
+}

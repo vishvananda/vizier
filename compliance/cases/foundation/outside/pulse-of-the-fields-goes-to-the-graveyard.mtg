@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.outside.pulse_of_the_fields_goes_to_the_graveyard";
+case = "Pulse of the Fields is put into the graveyard when no opponent has more life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "outside", "resolving-spell-move"];
+covers = ["608.2c", "608.2n"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "fc401c08-514d-43ea-9f57-6c3afe7c2652" as $pulse { owner = A; zone = hand; }
+  player A { life = 17; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $pulse;
+}

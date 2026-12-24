@@ -86,6 +86,7 @@ pub(super) fn accepts(costs: &[AdditionalCostDefinition]) -> bool {
     super::super::chosen_discard::is_group(costs)
         || matches!(
             costs,
-            [AdditionalCostDefinition::DiscardPermanentsOfType { .. }]
+            [AdditionalCostDefinition::DiscardPermanentsOfType { .. }
+                | AdditionalCostDefinition::DiscardMatching { .. }]
         )
 }

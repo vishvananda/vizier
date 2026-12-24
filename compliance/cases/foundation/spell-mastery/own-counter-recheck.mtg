@@ -22,6 +22,5 @@ state {
 actions {
   A cast $target hold;
   A cast $subject targeting $target;
-  A payment cancel;
   A choose for $subject choice 0 = ordered [$second];
 }

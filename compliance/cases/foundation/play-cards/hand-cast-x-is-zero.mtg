@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.play_cards.hand_cast_x_is_zero";
+case = "A sorcery with X cast without paying during the turn of an opponent has X equal to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-cards", "persistence:play-cards-hand-cast-x-is-zero"];
+covers = ["107.3b", "118.9", "608.2g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b575449b-591d-4357-92b7-55137fc7966a" as $adept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $adept ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $adept choice 0 = $blaze;
+  A choose for $blaze choice 0 = 0;
+  A choose for $blaze choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

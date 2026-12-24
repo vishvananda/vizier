@@ -1,11 +1,10 @@
 use super::*;
 use std::sync::OnceLock;
 
-const ARTIFACT: &[u8] = include_bytes!("../../../../fixtures/cardpacks/supported-playtest.vzc");
 fn release() -> &'static (LoadedCardPack, ProducedRelease) {
     static RELEASE: OnceLock<(LoadedCardPack, ProducedRelease)> = OnceLock::new();
     RELEASE.get_or_init(|| {
-        let pack = crate::load_cardpack(ARTIFACT).unwrap();
+        let pack = crate::test_packs::supported();
         let parts = produce_release(&pack).unwrap();
         (pack, parts)
     })
@@ -39,6 +38,12 @@ fn load(roots: &BTreeSet<CardDefId>) -> Result<LoadedMatchContent, PartsError> {
         fragments: &fragments,
     })
 }
+/// The vertical slice and its release, which has a whole artifact.
+fn slice_release() -> (LoadedCardPack, ProducedRelease) {
+    let pack = crate::test_packs::slice();
+    let parts = produce_release(&pack).unwrap();
+    (pack, parts)
+}
 fn roots() -> BTreeSet<CardDefId> {
     let pack = &release().0;
     [
@@ -53,7 +58,9 @@ fn roots() -> BTreeSet<CardDefId> {
 
 #[test]
 fn all_fragments_reassemble_the_exact_legacy_artifact() {
-    assert_eq!(reassemble_release(&release().1).unwrap(), ARTIFACT);
+    let (pack, release) = slice_release();
+    let bytes = reassemble_release(&release).unwrap();
+    assert_eq!(super::super::artifact_hash(&bytes), pack.artifact_hash);
 }
 
 #[test]
@@ -68,7 +75,10 @@ fn match_loads_only_declared_closure_with_original_ids_and_global_names() {
     assert_eq!(loaded.catalog().registries, pack.catalog.registries);
     assert_eq!(loaded.ruleset(), &pack.ruleset);
     assert_eq!(loaded.roots(), &roots);
-    assert_eq!(loaded.release_flags(), ReleaseFlags::of(&pack.catalog));
+    assert_eq!(
+        loaded.release_flags(),
+        crate::ReleaseFlags::of(&pack.catalog)
+    );
     for id in roots {
         assert_eq!(loaded.catalog().card(id), pack.catalog.card(id));
     }
@@ -123,8 +133,11 @@ fn empty_inventory_loads_shared_tokens_and_dungeons_without_fragments() {
     let loaded = load(&BTreeSet::new()).unwrap();
     assert_eq!(
         loaded.catalog().cards.len(),
-        release().0.catalog.dungeons.len()
+        release().0.catalog.dungeons.len() + crate::BasicLandType::ALL.len()
     );
+    for land in crate::BasicLandType::ALL {
+        assert!(loaded.catalog().id_for_name(land.oracle_name()).is_some());
+    }
     assert_eq!(loaded.catalog().dungeons, release().0.catalog.dungeons);
     assert_eq!(loaded.catalog().tokens, release().0.catalog.tokens);
     let whole =
@@ -338,4 +351,85 @@ fn a_proved_fragment_cannot_smuggle_unrelated_program_rows() {
         }],
     });
     assert!(matches!(result, Err(PartsError::ClosureMismatch)));
+}
+
+#[test]
+fn a_release_above_the_whole_artifact_limit_proves_every_row() {
+    let (pack, fitting) = slice_release();
+    // A section limit below the catalog section stands for a larger corpus.
+    let above = producer::produce_within(&pack, 256, super::super::MAX_ARTIFACT_BYTES).unwrap();
+    assert_eq!(
+        codec::decode_descriptor(&above.descriptor, above.root)
+            .unwrap()
+            .artifact,
+        None
+    );
+    assert_ne!(above.root, fitting.root);
+    assert_eq!(above.core, fitting.core);
+    assert_eq!(above.shards, fitting.shards);
+    assert_eq!(above.fragments, fitting.fragments);
+    assert_eq!(reassemble_release(&above), Err(PartsError::LimitExceeded));
+    prove_release(&above, &pack).unwrap();
+    let mut other = pack.clone();
+    other.coverage.cards.reverse();
+    assert_eq!(prove_release(&above, &other), Err(PartsError::RowMismatch));
+}
+
+#[test]
+fn a_release_directory_holds_every_part() {
+    let (pack, release) = slice_release();
+    let directory =
+        std::env::temp_dir().join(format!("vizier-release-parts-{}", std::process::id()));
+    write_release_directory(&release, &directory).unwrap();
+    let files = release_files(&release).unwrap();
+    assert_eq!(files.len(), 3 + 256);
+    let read = read_release_directory(&directory).unwrap();
+    assert_eq!(read.root, release.root);
+    prove_release(&read, &pack).unwrap();
+    assert_eq!(release_files(&read).unwrap(), files);
+
+    let shard = directory.join("shards/00.bin");
+    let mut bytes = std::fs::read(&shard).unwrap();
+    let last = bytes.len() - 1;
+    bytes[last] ^= 1;
+    std::fs::write(&shard, bytes).unwrap();
+    assert_eq!(
+        read_release_directory(&directory).map(|_| ()),
+        Err(PartsError::HashMismatch)
+    );
+    std::fs::remove_file(&shard).unwrap();
+    assert_eq!(
+        read_release_directory(&directory).map(|_| ()),
+        Err(PartsError::Io(std::io::ErrorKind::NotFound))
+    );
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+/// Set `VIZIER_OLD_PACK` and `VIZIER_NEW_PACK` to two packs, such as two
+/// revisions of the supported pack, and read the printed counts.
+#[test]
+#[ignore = "measures two packs that the caller names"]
+fn measure_the_bytes_that_new_cards_change() {
+    let files = |variable: &str| {
+        let path = std::env::var(variable).expect(variable);
+        let pack = load_pack(path.as_ref()).unwrap();
+        let count = pack.catalog.cards.len();
+        (
+            count,
+            release_files(&produce_release(&pack).unwrap()).unwrap(),
+        )
+    };
+    let (old_cards, old) = files("VIZIER_OLD_PACK");
+    let (new_cards, new) = files("VIZIER_NEW_PACK");
+    let total: usize = new.values().map(Vec::len).sum();
+    let changed: Vec<_> = new
+        .iter()
+        .filter(|(name, bytes)| old.get(*name) != Some(*bytes))
+        .collect();
+    let rewritten: usize = changed.iter().map(|(_, bytes)| bytes.len()).sum();
+    println!(
+        "cards {old_cards} -> {new_cards}: {} of {} files changed, {rewritten} of {total} bytes",
+        changed.len(),
+        new.len()
+    );
 }

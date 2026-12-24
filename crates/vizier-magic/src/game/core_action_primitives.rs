@@ -38,11 +38,15 @@ pub(super) fn plan(
 
         CoreActionEffect::ReturnCraftedSource { source: paid_source } => { sink.requests.extend(super::craft::return_request(engine, source, paid_source)?); }
         CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice { .. }
+        | CoreActionEffect::CreateCopiesForEachOpponent { .. }
         | CoreActionEffect::CreationBatchWithDelayedEffect { .. } => {
             super::attacking_tokens::plan(game, source, action, sink)?;
         }
         CoreActionEffect::TokenCopyWithKeywordException { .. } => {
             super::token_copy_exceptions::plan(game, source, action, sink)?;
+        }
+        CoreActionEffect::BecomeCopy { .. } => {
+            super::copy_effect::plan(engine, source, action, sink)?;
         }
         CoreActionEffect::DrainOpponentLife {
             players,
@@ -62,6 +66,10 @@ pub(super) fn plan(
             .mutations
             .extend(super::speed::increase_event(engine, *player)),
         CoreActionEffect::BecomeMonarch { player } => sink.mutations.extend(super::monarch::acquire(engine, *player)?),
+        CoreActionEffect::TakeAbilityAction { ability } => {
+            super::trigger_once_each_turn::take_action(engine, &source.source, *ability, sink.mutations)?;
+        }
+        CoreActionEffect::MakeDayOrNight { night } => sink.mutations.extend(super::day_night::designate(engine.active_game(), *night)),
         CoreActionEffect::Ascend { player } => {
             super::ascend::plan(game, *player, sink.mutations)?;
         }
@@ -95,6 +103,20 @@ pub(super) fn plan(
                 }
             }
         }
+        CoreActionEffect::PlaceTargetFromLibraryTop {
+            target,
+            destination,
+            controller,
+            from_top,
+        } => {
+            sink.requests.extend(super::zone_move::plan_from_library_top(
+                engine,
+                target,
+                *destination,
+                *controller,
+                *from_top,
+            )?);
+        }
         CoreActionEffect::PositionAttachedObjectInLibrary { from_top } => {
             if let Some(object) = super::query::attached_object_for_reference(engine, &source.source)
                 && engine.object(object).is_some_and(|state| matches!(&state.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out))
@@ -118,7 +140,8 @@ pub(super) fn plan(
                 && engine.object(*object).is_some_and(|state| matches!(&state.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out))
                 && let Some(controller) = engine.controller(*object)
             {
-                sink.mutations.extend(super::phasing::phase_out_until_next_turn_mutations(game, &[*object], controller)?);
+                let staged = super::phasing::state_after(game, &source.source, sink.mutations)?;
+                sink.mutations.extend(super::phasing::phase_out_until_next_turn_for_state(game, &staged, &[*object], controller)?);
             }
         }
         CoreActionEffect::PhaseOutAttachedObjectUntilNextUntap => {
@@ -126,9 +149,11 @@ pub(super) fn plan(
                 && engine.object(object).is_some_and(|state| matches!(&state.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out))
                 && let Some(controller) = engine.controller(object)
             {
+                let staged = super::phasing::state_after(game, &source.source, sink.mutations)?;
                 sink.mutations.extend(
-                    super::phasing::phase_out_until_next_turn_mutations(
+                    super::phasing::phase_out_until_next_turn_for_state(
                         game,
+                        &staged,
                         &[object],
                         controller,
                     )?,
@@ -174,15 +199,35 @@ pub(super) fn plan(
                 super::transform::push_mutation(engine, target, sink.mutations)?;
             }
         }
+        CoreActionEffect::TurnFaceDown { target } => {
+            super::turn_face_down::plan(engine, target, sink.mutations)?;
+        }
         CoreActionEffect::BecomeSaddled { target } => {
             super::saddle::plan(engine, target, sink.mutations)?;
         }
-        CoreActionEffect::TransformThroughExile { target } => {
+        CoreActionEffect::TransformThroughExile {
+            target,
+            under_owner,
+        } => {
             sink.conditional_zone_moves
                 .extend(super::exile_return_transformed::plan(
                     engine,
                     target,
                     source.controller,
+                    *under_owner,
+                )?);
+        }
+        CoreActionEffect::ReturnCardTransformed {
+            target,
+            controller,
+            tapped,
+        } => {
+            sink.conditional_zone_moves
+                .extend(super::exile_return_transformed::plan_from_graveyard(
+                    engine,
+                    target,
+                    *controller,
+                    *tapped,
                 )?);
         }
         CoreActionEffect::PairObjects { source, partner, controller } => {
@@ -242,8 +287,16 @@ fn plan_tap_target_for_mana_value(
     let TargetRef::Object(object) = target else {
         return Err(EngineFault::UnsupportedTeamTarget);
     };
-    let Some(tap) = super::trigger_tapped::mutation(engine, source.source_plan, target, true)?
-    else {
+    let mut taps = Vec::new();
+    super::trigger_tapped::push_mutation(
+        engine,
+        source.source_plan,
+        target,
+        true,
+        Some(source.controller),
+        &mut taps,
+    )?;
+    let Some(tap) = taps.pop() else {
         return Ok(());
     };
     let amount = engine

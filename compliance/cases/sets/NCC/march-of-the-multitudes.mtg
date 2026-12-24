@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.march-of-the-multitudes";
+case = "March of the Multitudes convoked during the attack of B makes two Soldiers, one blocks and its lifelink gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "March of the Multitudes"];
+covers = ["702.51a", "107.3a", "111.4", "702.15b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $green { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "0c26ab0d-80f6-4e5b-9d0e-af17c1519583" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A cast $card hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $att];
+}

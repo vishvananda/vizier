@@ -6,8 +6,16 @@
     "158",
     "351"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.disguise_generic_turn_up",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.MKM.culvert-ambusher-enters",
+    "set.MKM.culvert-ambusher-enters-noblock",
+    "set.MKM.culvert-ambusher-faceup",
+    "set.MKM.culvert-ambusher-faceup-noblock"
+  ]
 }

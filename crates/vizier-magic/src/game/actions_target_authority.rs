@@ -28,6 +28,21 @@ impl MagicEngine {
                 .map(|partition| candidates(partition))
                 .collect::<std::collections::BTreeSet<_>>()
         };
+        // Members compare as maps, as candidates compare as sets.
+        let relations = |group: &PendingTargetGroup| {
+            group
+                .relations
+                .iter()
+                .map(|relation| {
+                    let members = relation
+                        .members
+                        .iter()
+                        .map(|(target, values)| (*target, values.clone()))
+                        .collect::<std::collections::BTreeMap<_, _>>();
+                    (relation.rule, members)
+                })
+                .collect::<Vec<_>>()
+        };
         actual.len() == expected.len()
             && actual.iter().zip(expected).all(|(actual, expected)| {
                 let actual_candidates = candidates(&actual.legal_targets);
@@ -44,6 +59,7 @@ impl MagicEngine {
                         .iter()
                         .all(|partition| candidates(partition).len() == partition.len())
                     && partitions(actual) == partitions(expected)
+                    && relations(actual) == relations(expected)
             })
     }
 
@@ -54,6 +70,7 @@ impl MagicEngine {
         if choices.target_groups.len() != expected.len() {
             return false;
         }
+        let mut answered = Vec::with_capacity(choices.target_groups.len());
         for group in &choices.target_groups {
             let Some(expected_group) = expected
                 .iter()
@@ -73,20 +90,29 @@ impl MagicEngine {
                     crate::state::TargetRef::Team(_) => None,
                 })
                 .collect::<Option<Vec<_>>>();
+            let Some(targets) = selected else {
+                return false;
+            };
             if count < expected_group.minimum
                 || count > expected_group.maximum
-                || selected.is_none_or(|targets| {
-                    targets
-                        .iter()
-                        .any(|target| !expected_group.legal_targets.contains(target))
-                        || !vizier_engine::target::in_single_partition(
-                            &expected_group.candidate_partitions,
-                            &targets,
-                        )
-                })
+                || targets
+                    .iter()
+                    .any(|target| !expected_group.legal_targets.contains(target))
+                || !vizier_engine::target::in_single_partition(
+                    &expected_group.candidate_partitions,
+                    &targets,
+                )
             {
                 return false;
             }
+            answered.push((expected_group, targets));
+        }
+        let answered = answered
+            .iter()
+            .map(|(group, targets)| (group.id, group.relations.as_slice(), targets.as_slice()))
+            .collect::<Vec<_>>();
+        if !vizier_engine::target_relation::answer_holds(&answered) {
+            return false;
         }
         choices.divisions.iter().all(|division| {
             choices
@@ -245,6 +271,15 @@ impl MagicEngine {
                     {
                         return Err(EngineFault::InvalidInFlightChoices);
                     }
+                } else if let PlayerChoicePurpose::ModeChooser(choices) = purpose {
+                    if choices.mode_chooser.is_some()
+                        || !crate::game::mode_chooser::by_opponent(self, in_flight.subject)
+                        || in_flight.decision_player != in_flight.meta.player
+                        || *candidates
+                            != crate::game::mode_chooser::candidates(self, in_flight.meta.player)
+                    {
+                        return Err(EngineFault::InvalidInFlightChoices);
+                    }
                 } else if *purpose == PlayerChoicePurpose::Clash {
                     crate::game::resolution_evaluation::clash::validate(self, in_flight)?;
                 } else if crate::game::resolution_evaluation::public_library_piles::current(self)
@@ -344,12 +379,12 @@ impl MagicEngine {
             .filter_map(|group| {
                 let definition = if vizier_content_magic::opponent_target_groups::group_player(group.id).is_some() {
                     let [definition] = definitions.as_slice() else { return None; };
-                    (definition.chooser == vizier_content_magic::TargetChooser::AbilityControllerForEachOpponent).then_some(*definition)?
+                    vizier_content_magic::opponent_target_groups::per_player(definition.chooser).then_some(*definition)?
                 } else {
                     *definitions.get(usize::try_from(group.id.checked_sub(1)?).ok()?)?
                 };
                 let authority = match definition.chooser {
-                    vizier_content_magic::TargetChooser::AbilityController | vizier_content_magic::TargetChooser::AbilityControllerForEachOpponent => vizier_content_magic::TargetChooser::AbilityController,
+                    vizier_content_magic::TargetChooser::AbilityController | vizier_content_magic::TargetChooser::AbilityControllerForEachOpponent | vizier_content_magic::TargetChooser::AbilityControllerForEachPlayer => vizier_content_magic::TargetChooser::AbilityController,
                     vizier_content_magic::TargetChooser::OpponentChosenByAbilityController => vizier_content_magic::TargetChooser::OpponentChosenByAbilityController,
                 };
                 if authority != chooser {

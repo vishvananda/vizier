@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$old.tapped = true;
+$fodder.zone = exile;
+$kept.zone = A.hand;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+battlefield.objects = [$card, $second, $old, $created_token_1];
+A.life = 20;
+B.life = 18;
+stack.objects = [];

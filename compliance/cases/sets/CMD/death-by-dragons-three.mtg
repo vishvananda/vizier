@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMD.death-by-dragons-three";
+case = "With three players, each player other than the target gets a Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Death by Dragons"];
+covers = ["111.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A {}
+  player B {}
+  player C {}
+  mana A = { red: 2, colorless: 4 };
+  card oracle "88e912e3-0548-4a4a-94c1-c804093ca1b0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

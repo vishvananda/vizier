@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MID.grizzly-ghoul";
+case = "Grizzly Ghoul gets one counter for each creature of either player that died this turn and none for an old creature card or a destroyed artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Grizzly Ghoul"];
+covers = ["614.1c", "122.1a", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, colorless: 5, red: 1, green: 1 };
+  mana B = {};
+  card oracle "86783f8d-26c9-4b8c-a697-ab6facafeb67" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $trinket { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $m1 targeting $ally;
+  A cast $m2 targeting $foe;
+  A cast $sh targeting $trinket;
+  A cast $card;
+}

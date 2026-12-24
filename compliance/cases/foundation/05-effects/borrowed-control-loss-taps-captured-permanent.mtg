@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.borrowed_control_loss_taps_captured_permanent";
+case = "Losing control of a borrowed permanent taps the same permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "delayed-trigger", "control", "tap", "boundary:recipient-root-order"];
+covers = ["400.7", "603.7b", "603.7c", "611.2b"];
+
+state {
+  mana A = { colorless: 3, blue: 1 };
+  mana B = { colorless: 4, red: 1 };
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $subject { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast oracle "adf41d29-403d-4936-9689-3148d103e700" as $first targeting $subject;
+  A pass priority;
+  B cast oracle "634d6357-af76-4e25-8c63-81522bc726f5" as $second targeting $subject;
+}

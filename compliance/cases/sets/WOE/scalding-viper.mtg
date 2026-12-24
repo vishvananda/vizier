@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WOE.scalding-viper";
+case = "Scalding Viper deals 1 damage to an opponent for each spell with mana value 1 or 3, none for mana value 4 and none for spells of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Scalding Viper // Steam Clean"];
+covers = ["603.2", "202.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2, black: 2, colorless: 4 };
+  card oracle "12c71296-1243-49e6-a196-8b016a7b635c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $acrab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bcrab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "2fcb2342-202d-4baa-82ad-66d782142264" as $fire { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting $bcrab;
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B cast $murder targeting $bear;
+  A pass priority;
+  B cast $fire targeting $acrab;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "354"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attack-treasure.source-attack",
+    "foundation.counted_tap.clock"
+  ],
+  "set_cases": [
+    "set.CLB.heap-gate",
+    "set.CLB.heap-gate-colors",
+    "set.CLB.heap-gate-mana",
+    "set.CLB.heap-gate-tapped",
+    "set.CLB.heap-gate-tapped-ok"
+  ]
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.deathless-pilot";
+case = "A Pilot crews with power four and a shrunken one saddles with power three, and a third returns from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Deathless Pilot"];
+covers = ["702.122a", "702.171a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "31284a0b-9bd5-4186-bd27-6b16a3597e27" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "31284a0b-9bd5-4186-bd27-6b16a3597e27" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "31284a0b-9bd5-4186-bd27-6b16a3597e27" as $dead { owner = A; zone = graveyard; }
+  card oracle "2951671b-ac01-4e65-857f-0b7b7c7478ce" as $titan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a1ad848-6fda-46dd-aad8-2f6a5c71a696" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $titan ability printed 3 choosing { sacrifice = $crew; };
+  A activate $mount ability printed 3 choosing { sacrifice = $small; };
+  A activate $dead ability printed 2;
+}

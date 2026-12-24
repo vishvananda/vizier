@@ -52,18 +52,11 @@ fn unit(
                 .then(|| alias.clone())
         }),
         snow: mana.snow,
-        restrictions: mana
-            .restrictions
-            .iter()
-            .map(|restriction| restriction_name(engine, *restriction))
-            .collect::<Result<_, _>>()?,
+        restrictions: restriction_names(engine, &mana.restrictions)?,
         riders: mana
             .riders
             .iter()
-            .map(|rider| match rider {
-                ManaRiderId(1) => Ok("uncounterable_if_spent".to_owned()),
-                _ => Err(ComplianceError::fault("mana rider has no portable name")),
-            })
+            .map(|rider| rider_name(engine, *rider))
             .collect::<Result<_, _>>()?,
         expires: match mana.expires {
             ManaExpiry::Step => proto::ManaExpiry::Step,
@@ -75,52 +68,42 @@ fn unit(
     })
 }
 
-fn restriction_name(
-    engine: &MagicEngine,
-    restriction: ManaRestrictionId,
-) -> Result<String, ComplianceError> {
-    use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
-    let catalog = engine.card_pack().catalog();
-    match restriction.definition() {
-        Some(Restriction::CastSpellWithCardTypeOrNonSpellCosts(card_type)) => catalog
-            .registries
-            .card_types
-            .get(card_type)
-            .map(|entry| {
-                format!(
-                    "cast_{}_spells_or_nonspell_costs",
-                    entry.external_id.to_ascii_lowercase()
-                )
-            })
-            .ok_or_else(|| ComplianceError::fault("mana restriction has no portable name")),
-        Some(Restriction::CastEquipmentOrActivateEquip) => {
-            Ok("cast_equipment_spell_or_activate_equip_ability".to_owned())
-        }
-        Some(Restriction::PayCumulativeUpkeep) => Ok("pay cumulative upkeep costs".to_owned()),
-        Some(Restriction::ActivateAbility) => Ok("activate_abilities".to_owned()),
-        Some(Restriction::NotForGenericCosts) => Ok("not_for_generic_costs".to_owned()),
-        Some(Restriction::CastAnySpell) => Ok("cast_spells".to_owned()),
-        Some(Restriction::CastSpellWithCardType(card_type)) => catalog
-            .registries
-            .card_types
-            .get(card_type)
-            .map(|entry| format!("cast_{}_spells", entry.external_id.to_ascii_lowercase()))
-            .ok_or_else(|| ComplianceError::fault("mana restriction has no portable name")),
-        Some(Restriction::ActivateAbilityOfCardType(card_type)) => catalog
-            .registries
-            .card_types
-            .get(card_type)
-            .map(|entry| {
-                format!(
-                    "activate_{}_permanent_abilities",
-                    entry.external_id.to_ascii_lowercase()
-                )
-            })
-            .ok_or_else(|| ComplianceError::fault("mana restriction has no portable name")),
-        None => Err(ComplianceError::fault(
-            "mana restriction has no portable name",
-        )),
+fn rider_name(engine: &MagicEngine, rider: ManaRiderId) -> Result<String, ComplianceError> {
+    if rider == ManaRiderId::CANT_BE_COUNTERED {
+        return Ok("uncounterable_if_spent".to_owned());
     }
+    if rider == ManaRiderId::PLUS_ONE_COUNTER {
+        return Ok("plus_one_counter_if_spent".to_owned());
+    }
+    rider
+        .definition()
+        .and_then(|rider| rider.wording(&engine.card_pack().catalog().registries))
+        .map(|words| words.replace(' ', "_"))
+        .ok_or_else(|| ComplianceError::fault("mana rider has no portable name"))
+}
+
+/// The terms of a unit are one predicate and have one name.
+fn restriction_names(
+    engine: &MagicEngine,
+    restrictions: &[ManaRestrictionId],
+) -> Result<Vec<String>, ComplianceError> {
+    use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
+    let fault = || ComplianceError::fault("mana restriction has no portable name");
+    let mut names = Vec::new();
+    let mut terms = Vec::new();
+    for restriction in restrictions {
+        match restriction.definition() {
+            Some(Restriction::NotForGenericCosts) => names.push("not_for_generic_costs".to_owned()),
+            Some(Restriction::Term(term)) => terms.push(term),
+            // No restriction ID decodes to a rider.
+            Some(Restriction::Rider(_)) | None => return Err(fault()),
+        }
+    }
+    if !terms.is_empty() {
+        let registries = &engine.card_pack().catalog().registries;
+        names.push(vizier_content_magic::mana_spend_name(&terms, registries).ok_or_else(fault)?);
+    }
+    Ok(names)
 }
 
 #[cfg(test)]

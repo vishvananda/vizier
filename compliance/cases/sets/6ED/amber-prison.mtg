@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.6ED.amber-prison";
+case = "Three Prisons tap an artifact, a creature and a land, which stay tapped while their Prison stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Amber Prison"];
+covers = ["502.3", "602.2b", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 12 };
+  mana B = {};
+  card oracle "1c69fdcf-ba87-480a-88df-70aa4ec9fff0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c69fdcf-ba87-480a-88df-70aa4ec9fff0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c69fdcf-ba87-480a-88df-70aa4ec9fff0" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libA3; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB3; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $art;
+  A activate $second ability printed 2 targeting $land;
+  A activate $third ability printed 2 targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = tap;
+  A choose for $second choice 0 = tap;
+  A choose for $third choice 0 = untap;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

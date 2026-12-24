@@ -5,8 +5,15 @@
   "collector_numbers": [
     "212"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.subtype_change.animation_ends_at_cleanup",
+    "foundation.subtype_change.equipment_adds_type"
+  ],
+  "set_cases": [
+    "set.M15.haunted-plate-mail",
+    "set.M15.haunted-plate-mail-animate",
+    "set.M15.haunted-plate-mail-refused"
+  ]
 }

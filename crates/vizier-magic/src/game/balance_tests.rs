@@ -428,3 +428,153 @@ fn balance_discard_uses_library_of_leng_replacement() {
         engine.state
     );
 }
+
+#[test]
+fn raging_river_partitions_each_defender_in_multiplayer() {
+    let source = format!(
+        "{CARDS}\n{}",
+        r#"{"oracle_id":"a2310312-6e1e-4e34-a351-9aef499a810f","name":"Raging River","layout":"normal","mana_cost":"{R}{R}","type_line":"Enchantment","oracle_text":"Whenever one or more creatures you control attack, each defending player divides all creatures without flying they control into a \"left\" pile and a \"right\" pile. Then, for each attacking creature you control, choose \"left\" or \"right.\" That creature can't be blocked this combat except by creatures with flying and creatures in a pile with the chosen label."}"#
+    );
+    let pack = CardPack::from_json_lines(&source).unwrap();
+    let bears = pack.id_for_oracle(BEARS).unwrap();
+    let river = pack
+        .id_for_oracle("a2310312-6e1e-4e34-a351-9aef499a810f")
+        .unwrap();
+    let players = [PlayerId(1), PlayerId(2), PlayerId(3)];
+    let topology = crate::state::TopologyDescriptor {
+        players: players
+            .into_iter()
+            .enumerate()
+            .map(|(seat, player)| crate::state::PlayerTopology {
+                seat: crate::state::SeatId(u32::try_from(seat).unwrap()),
+                player,
+                starting_life: CheckedI64::new(20),
+            })
+            .collect(),
+        teams: Vec::new(),
+        active_player: players[0],
+        enabled_shared_zones: BTreeSet::from([
+            ZoneKind::Battlefield,
+            ZoneKind::Exile,
+            ZoneKind::Command,
+        ]),
+    };
+    let mut engine = MagicEngine::new_with_topology(
+        MatchId(*b"river-three-test"),
+        [31; 32],
+        pack,
+        &topology,
+        vec![
+            (players[0], vec![river, bears, bears]),
+            (players[1], vec![bears; 3]),
+            (players[2], vec![bears; 3]),
+        ],
+        3,
+    )
+    .unwrap();
+    put_on_battlefield(
+        &mut engine,
+        &[
+            (players[0], "a2310312-6e1e-4e34-a351-9aef499a810f", 1),
+            (players[0], BEARS, 2),
+            (players[1], BEARS, 1),
+            (players[2], BEARS, 1),
+        ],
+    );
+    engine.batches.clear();
+    engine.idempotency.clear();
+    engine.initial_state = crate::game::share_state(engine.state.clone());
+    let battlefield = engine.location(ZoneKind::Battlefield, None);
+    let creatures = |engine: &MagicEngine, player| {
+        engine
+            .objects_in(battlefield)
+            .iter()
+            .copied()
+            .filter(|object| {
+                engine.controller(*object) == Some(player) && engine.is_current_creature(*object)
+            })
+            .collect::<Vec<_>>()
+    };
+    let attackers = creatures(&engine, players[0]);
+    let blocker_b = creatures(&engine, players[1])[0];
+    let blocker_c = creatures(&engine, players[2])[0];
+    let mut driver = Driver::new();
+    driver.enter_main(&mut engine);
+    driver.enter_attack_declaration(&mut engine);
+    driver.commit(
+        &mut engine,
+        players[0],
+        MagicCommand::DeclareAttackers {
+            attackers: attackers.clone(),
+            defender: players[1],
+            bands: Vec::new(),
+            attacker_defenders: vec![crate::game::AttackerDefender {
+                attacker: attackers[1],
+                defender: crate::state::DefenderRef::Player(players[2]),
+            }],
+        },
+    );
+    let mut decision = loop {
+        let outcome = driver.pass_holder(&mut engine);
+        if let MagicOutcome::SuspendedObjectChoice(choice) = outcome {
+            break choice;
+        }
+        assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+    };
+    assert_eq!(decision.player, players[1]);
+    assert_eq!(decision.candidates, vec![blocker_b]);
+    let outcome = driver.submit(
+        &mut engine,
+        players[1],
+        decision.choose(blocker_b).unwrap(),
+        String::new(),
+    );
+    let MagicOutcome::SuspendedObjectChoice(next) = outcome else {
+        panic!("{outcome:?}")
+    };
+    decision = next;
+    let outcome = driver.submit(&mut engine, players[1], decision.cancel(), String::new());
+    let MagicOutcome::SuspendedObjectChoice(next) = outcome else {
+        panic!("{outcome:?}")
+    };
+    decision = next;
+    assert_eq!(decision.player, players[2]);
+    assert_eq!(decision.candidates, vec![blocker_c]);
+    driver.checkpoint(&engine);
+    let outcome = driver.submit(&mut engine, players[2], decision.cancel(), String::new());
+    let MagicOutcome::SuspendedObjectChoice(next) = outcome else {
+        panic!("{outcome:?}")
+    };
+    decision = next;
+    assert_eq!(decision.player, players[0]);
+    let outcome = driver.submit(
+        &mut engine,
+        players[0],
+        decision.choose(attackers[0]).unwrap(),
+        String::new(),
+    );
+    let MagicOutcome::SuspendedObjectChoice(next) = outcome else {
+        panic!("{outcome:?}")
+    };
+    driver.commit(&mut engine, players[0], next.cancel());
+    assert!(super::super::combat_partition::allows_block(
+        &engine,
+        blocker_b,
+        attackers[0]
+    ));
+    assert!(!super::super::combat_partition::allows_block(
+        &engine,
+        blocker_c,
+        attackers[0]
+    ));
+    assert!(super::super::combat_partition::allows_block(
+        &engine,
+        blocker_c,
+        attackers[1]
+    ));
+    assert!(!super::super::combat_partition::allows_block(
+        &engine,
+        blocker_b,
+        attackers[1]
+    ));
+}

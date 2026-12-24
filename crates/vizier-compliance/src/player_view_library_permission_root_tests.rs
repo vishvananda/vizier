@@ -714,7 +714,7 @@ fn blind_library_costs_remain_unknown_until_announcement_without_blocking_known_
 
 #[test]
 fn printed_dig_up_reveals_only_the_ordinary_selection() {
-    use vizier_magic::state::{CardObservation, MagicEventKind};
+    use vizier_magic::state::{CardObservation, KnowledgeMask, MagicEventKind};
 
     let ordinary = include_str!(
         "../../../compliance/cases/foundation/02-casting/cleave-dig-up-printed-basic.mtg"
@@ -807,7 +807,11 @@ fn printed_dig_up_reveals_only_the_ordinary_selection() {
             assert_eq!(done.report.category, crate::CaseCategory::Legal, "{path:?}");
             assert!(done.report.replay_checked, "{path:?}");
             let mut owner_reveals = 0;
-            let mut opponent_disclosures = 0;
+            // Moving into the hand gives the card a new identity (rule
+            // 400.7). Only the printed reveal carries knowledge forward.
+            let in_hand = object(&done.fixture.engine, owner, ZoneKind::Hand, true);
+            assert_ne!(in_hand, selected);
+            let mut opponent_disclosures = Vec::new();
             for event in done
                 .fixture
                 .engine
@@ -833,19 +837,28 @@ fn printed_dig_up_reveals_only_the_ordinary_selection() {
                     }
                     if *viewer == opponent {
                         assert_eq!(grants.len(), 1, "{path:?}");
-                        assert_eq!(grants[0].object, selected, "{path:?}");
+                        let grant = &grants[0];
+                        assert!(grant.facts.contains(KnowledgeMask::DEFINITION));
+                        if grant.object == in_hand {
+                            assert!(!grant.facts.contains(KnowledgeMask::POSITION));
+                            assert!(!grant.facts.contains(KnowledgeMask::ORDER));
+                        }
                         assert_eq!(*observation, None, "{path:?}");
                         assert_eq!(
                             event.visibility,
                             vizier_magic::state::VisibilityScope::Players(vec![opponent]),
                             "{path:?}",
                         );
-                        opponent_disclosures += 1;
+                        opponent_disclosures.push(grant.object);
                     }
                 }
             }
             assert_eq!(owner_reveals, usize::from(reveals), "{path:?}");
-            assert_eq!(opponent_disclosures, usize::from(reveals), "{path:?}");
+            if reveals {
+                assert_eq!(opponent_disclosures, [selected, in_hand], "{path:?}");
+            } else {
+                assert!(opponent_disclosures.is_empty(), "{path:?}");
+            }
         }
     }
 }

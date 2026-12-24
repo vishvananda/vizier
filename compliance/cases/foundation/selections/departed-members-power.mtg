@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.selections.departed_members_power";
+case = "The Skullspore Nexus sums the last power of the nontoken creatures of its controller that died together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "selections", "persistence:selections-departed-members-power"];
+covers = ["603.2c", "603.10a", "608.2h", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ba26ff0a-e714-44f2-95cf-1a5a6088edf9" as $nexus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $judgment { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $bears;
+  A cast $judgment hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

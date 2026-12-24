@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.OTJ.jailbreak-scheme";
+case = "Jailbreak Scheme with both modes gives a counter and unblockability and lets the artifact owner put the artifact on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Jailbreak Scheme"];
+covers = ["702.172a", "601.2f", "608.2c", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6, green: 2 };
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "bc7f39e1-97bf-4725-a84a-2a04121530c6" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+  }
+}
+
+actions {
+  A cast $lure targeting $runner;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$runner]; target_group 2 = [$bauble]; };
+  B choose for $card choice 0 = false;
+  A attack [$runner, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $other];
+}

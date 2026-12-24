@@ -24,8 +24,9 @@ from pathlib import Path
 import re
 import subprocess
 
+import supported_pack
+
 SCHEMA = 1
-EVIDENCE = "fixtures/cardpacks/supported-playtest.evidence"
 SOURCE = "fixtures/cards/supported-playtest.jsonl"
 CENSUS = "policy/card-scale-middle-tier-census.json"
 EFFECT_SPEC = "crates/vizier-content-magic-compiler/src/ability_spec.rs"
@@ -60,7 +61,7 @@ NO_UNITS = {"cards": 0, "status": {}, "units": []}
 
 def clause_uses(root: Path) -> list[dict]:
     """Primary definition receipts with their source face and keywords."""
-    evidence = json.loads((root / EVIDENCE).read_text())
+    evidence = json.loads((root / supported_pack.evidence_path(root)).read_text())
     faces = {}
     for line in (root / SOURCE).read_text().splitlines():
         if line.strip():

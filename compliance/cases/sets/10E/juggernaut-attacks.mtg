@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.10E.juggernaut-attacks";
+case = "Juggernaut attacks and deals five damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Juggernaut"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4ac9116f-36bc-4d71-b696-d6ee064e1d58" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

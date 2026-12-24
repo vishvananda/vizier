@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C14.cackling-counterpart";
+case = "Cackling Counterpart makes a copy of your creature from hand and another with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Cackling Counterpart"];
+covers = ["707.2", "702.34a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 };
+  mana B = {};
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $mine;
+  A cast $card targeting $mine;
+}

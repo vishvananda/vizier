@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JOU.crystalline-nautilus-aura-ability";
+case = "The creature with the bestowed Nautilus is sacrificed when an ability targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Crystalline Nautilus"];
+covers = ["702.103b", "603.2", "702.103f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "77661282-1c98-4f70-b617-c75633ab04c8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A activate $seal ability printed 1 targeting $host;
+}

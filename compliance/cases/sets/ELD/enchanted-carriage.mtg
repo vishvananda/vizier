@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ELD.enchanted-carriage";
+case = "Enchanted Carriage creates two white Mouse tokens that together pay its crew cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Enchanted Carriage"];
+covers = ["603.6a", "111.1", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "4f4a3c9e-80c4-4fa1-940d-2c57065901a3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.return_payment.artifact";
+case = "Returning an artifact keeps the entering creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "return-payment"];
+covers = ["118.12", "608.2c", "701.21a", "400.3", "603.6a"];
+
+state {
+  mana A = { colorless: 3, green: 1, blue: 1, white: 1 };
+  card oracle "5d24525f-dbac-434b-bda7-ff8af55245ff" as $source { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = [$artifact];
+}

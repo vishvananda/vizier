@@ -5,8 +5,14 @@
   "collector_numbers": [
     "270"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cleave.cleaved_controller",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.SOC.rite-of-replication",
+    "set.SOC.rite-of-replication-kicked"
+  ]
 }

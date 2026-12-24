@@ -13,6 +13,7 @@ use crate::state::{
     CHOSEN_COLOR_DESIGNATION, CHOSEN_PLAYER_DESIGNATION, DesignationKindId, MagicState, ObjectRole,
     RegionScope, RelationEndpoint, RelationKind, TypedValue, ZoneKind, duration_active,
 };
+use vizier_rules::EntryValueKind;
 
 #[path = "graveyard_count.rs"]
 pub(crate) mod graveyard_count;
@@ -34,6 +35,21 @@ pub(super) use player_hand::tests::hand_condition_tracks_control_and_current_zon
 #[cfg(test)]
 pub(super) use player_life::tests::life_guard_tracks_current_controller_and_inclusive_threshold;
 
+/// "You" of a condition. A card that no player controls has its owner in
+/// that place (rule 108.4a).
+///
+/// Control is layer 2, so this derives no later layer (rule 613.1b). A
+/// condition that gives types to its own source would otherwise ask itself.
+pub(super) fn source_player(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    source: ObjectId,
+) -> Result<Option<PlayerId>, CharacteristicError> {
+    Ok(super::derive_controller(state, catalog, rules, source)?
+        .or_else(|| super::card_owner(state, source)))
+}
+
 pub(super) fn evaluate_condition(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -42,6 +58,9 @@ pub(super) fn evaluate_condition(
     condition: &PermanentSetCondition,
 ) -> Result<bool, CharacteristicError> {
     let set_holds = match condition.quantifier {
+        PermanentSetQuantifier::Program(program) => {
+            crate::game::condition_program::guard_holds(state, rules, source, program)?
+        }
         PermanentSetQuantifier::OpponentCountersAtLeast(condition) => {
             crate::state::note_board_read();
             let object = state
@@ -52,18 +71,18 @@ pub(super) fn evaluate_condition(
                 .instances
                 .get(object.game)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            derive_before_abilities(state, catalog, rules, source)?
-                .controller
-                .is_some_and(|controller| {
-                    crate::state::opponent_counter_condition::holds(game, controller, condition)
-                })
+            source_player(state, catalog, rules, source)?.is_some_and(|controller| {
+                crate::state::opponent_counter_condition::holds(game, controller, condition)
+            })
         }
         PermanentSetQuantifier::SourceControllerControlsOwnCommander => {
             let object = state
                 .objects()
                 .get(source)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            match super::derive_controller(state, catalog, rules, source)? {
+            match super::derive_controller(state, catalog, rules, source)?
+                .or_else(|| super::card_owner(state, source))
+            {
                 Some(player) => crate::state::commander::controls_own_commander(
                     state,
                     catalog,
@@ -74,13 +93,51 @@ pub(super) fn evaluate_condition(
                 None => false,
             }
         }
+        PermanentSetQuantifier::SourceControllerCardsDrawnThisTurnAtLeast(minimum)
+        | PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(_, minimum) => {
+            // Control can change after the event. Use the source's game and
+            // current layer-two controller, including on another player's turn.
+            crate::state::note_board_read();
+            let object = state
+                .objects()
+                .get(source)
+                .ok_or(CharacteristicError::UnknownObject)?;
+            let game = state
+                .instances
+                .get(object.game)
+                .ok_or(CharacteristicError::UnknownObject)?;
+            source_player(state, catalog, rules, source)?
+                .and_then(|player| game.players.get(&player))
+                .is_some_and(|player| {
+                    let usage = &player.turn_usage;
+                    let count =
+                        if let PermanentSetQuantifier::SourceControllerSpellsCastThisTurnAtLeast(
+                            qualifier,
+                            _,
+                        ) = condition.quantifier
+                        {
+                            if state
+                                .active_or_enclosing_flow(object.game)
+                                .is_none_or(|context| context.flow().turn.turn != usage.turn)
+                            {
+                                return false;
+                            }
+                            qualifier.map_or(usage.spells_cast, |kind| {
+                                usage.qualified_spells_cast[kind.index()]
+                            })
+                        } else {
+                            usage.cards_drawn
+                        };
+                    count.get() >= i64::from(minimum)
+                })
+        }
         PermanentSetQuantifier::SourceControllerGainedLifeThisTurn => {
             crate::state::note_board_read();
             let object = state
                 .objects()
                 .get(source)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+            let controller = source_player(state, catalog, rules, source)?;
             controller.is_some_and(|player| {
                 crate::game::infusion::state_active(state, object.game, player)
             })
@@ -90,17 +147,21 @@ pub(super) fn evaluate_condition(
                 .objects()
                 .get(source)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            derive_before_abilities(state, catalog, rules, source)?
-                .controller
-                .is_some_and(|controller| {
-                    crate::state::celebration::active(state, object.game, controller)
-                })
+            source_player(state, catalog, rules, source)?.is_some_and(|controller| {
+                crate::state::celebration::active(state, object.game, controller)
+            })
         }
         PermanentSetQuantifier::SourceControllerLifeAtMost(threshold) => {
             player_life::controller_life_at_most(state, catalog, rules, source, threshold)?
         }
         PermanentSetQuantifier::SourceControllerHandEmpty => {
             player_hand::controller_hand_empty(state, catalog, rules, source)?
+        }
+        PermanentSetQuantifier::SourceEquipped => {
+            super::static_selector::is_equipped(state, catalog, rules, source)?
+        }
+        PermanentSetQuantifier::SourceControllerHandSizeAtLeast(minimum) => {
+            player_hand::controller_hand_at_least(state, catalog, rules, source, minimum)?
         }
         PermanentSetQuantifier::SourceControllerMaxSpeed => {
             super::max_speed::controller_has_max_speed(state, catalog, rules, source)?
@@ -110,7 +171,7 @@ pub(super) fn evaluate_condition(
                 .objects()
                 .get(source)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+            let controller = source_player(state, catalog, rules, source)?;
             controller.is_some_and(|player| {
                 crate::state::enduring_story::has_story(state, object.game, player)
             })
@@ -120,7 +181,7 @@ pub(super) fn evaluate_condition(
                 .objects()
                 .get(source)
                 .ok_or(CharacteristicError::UnknownObject)?;
-            let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+            let controller = source_player(state, catalog, rules, source)?;
             controller.is_some_and(|player| {
                 crate::state::citys_blessing::has_blessing(state, object.game, player)
             })
@@ -159,11 +220,11 @@ pub(super) fn evaluate_condition(
             source_counter_count(state, source, counter)? >= i64::from(count)
         }
         PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(count) => {
-            graveyard_count::count(state, catalog, rules, source, false)?
+            graveyard_count::count(state, catalog, rules, source, Some(&condition.predicate))?
                 >= usize::try_from(count).unwrap_or(usize::MAX)
         }
         PermanentSetQuantifier::SourceControllerGraveyardPermanentCardCountAtLeast(count) => {
-            graveyard_count::count(state, catalog, rules, source, true)?
+            graveyard_count::count(state, catalog, rules, source, None)?
                 >= usize::try_from(count).unwrap_or(usize::MAX)
         }
         PermanentSetQuantifier::SourceControllerGraveyardCardTypesAtLeast(count) => {
@@ -186,7 +247,7 @@ fn graveyard_card_types_at_least(
         .objects()
         .get(source)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+    let controller = source_player(state, catalog, rules, source)?;
     let Some(controller) = controller else {
         return Ok(false);
     };
@@ -289,7 +350,8 @@ fn source_controller_turn_holds(
         .game;
     // Turn scope needs layer-two control, before a guarded layer-four type
     // contribution. Deriving through types would ask this guard about itself.
-    let controller = super::derive_controller(state, catalog, rules, source)?;
+    let controller = super::derive_controller(state, catalog, rules, source)?
+        .or_else(|| super::card_owner(state, source));
     let active = state
         .active_or_enclosing_flow(game)
         .ok_or(CharacteristicError::UnknownObject)?
@@ -435,7 +497,7 @@ fn for_each_selected_permanent(
     };
     let source_controller =
         if predicate.controller == Some(PermanentSetController::OpponentOfSourceController) {
-            derive_before_abilities(state, catalog, rules, source)?.controller
+            source_player(state, catalog, rules, source)?
         } else {
             None
         };
@@ -520,9 +582,7 @@ fn controller_value(
     value: PermanentSetController,
 ) -> Result<Option<PlayerId>, CharacteristicError> {
     match value {
-        PermanentSetController::SourceController => {
-            derive_before_abilities(state, catalog, rules, source).map(|current| current.controller)
-        }
+        PermanentSetController::SourceController => source_player(state, catalog, rules, source),
         PermanentSetController::SourceChosenPlayer { slot } => {
             Ok(chosen_player(state, source, slot))
         }
@@ -579,6 +639,40 @@ pub(super) fn color_values(
         }
         PermanentSetColor::AnyOfTwo(first, second) => Some([first, second]),
     }
+}
+
+/// The value of this kind that `object` chose as it entered (rule 607.2d).
+/// `object` is a live object, or the last-known information of one that left
+/// (rule 113.7a). The one choice of a kind is in slot 0.
+pub(crate) fn entry_choice<'a>(
+    state: &MagicState,
+    object: &'a crate::state::ObjectState,
+    kind: EntryValueKind,
+) -> Option<&'a TypedValue> {
+    let designation = match kind {
+        EntryValueKind::Color
+        | EntryValueKind::ColorExceptWhite
+        | EntryValueKind::ColorExceptBlue
+        | EntryValueKind::ColorExceptBlack
+        | EntryValueKind::ColorExceptRed
+        | EntryValueKind::ColorExceptGreen => crate::state::CHOSEN_COLOR_DESIGNATION,
+        EntryValueKind::BasicLandType => crate::state::CHOSEN_BASIC_LAND_TYPE_DESIGNATION,
+        EntryValueKind::CreatureType
+        | EntryValueKind::Listed(vizier_content_magic::ListedTypes::Tribes) => {
+            crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION
+        }
+        EntryValueKind::CardType
+        | EntryValueKind::Listed(
+            vizier_content_magic::ListedTypes::SpellCardTypes
+            | vizier_content_magic::ListedTypes::NoncreatureSpellCardTypes,
+        ) => crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
+        EntryValueKind::CardName(_) => crate::state::CHOSEN_CARD_NAME_DESIGNATION,
+        EntryValueKind::Opponent | EntryValueKind::Player => {
+            crate::state::CHOSEN_PLAYER_DESIGNATION
+        }
+        EntryValueKind::AnchorWords { .. } => crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION,
+    };
+    chosen_value_from_object(state, object, designation, 0)
 }
 
 pub(super) fn chosen_value(

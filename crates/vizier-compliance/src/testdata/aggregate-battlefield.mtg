@@ -1,0 +1,24 @@
+compliance = 5;
+id = "node.aggregate.distinct_battlefield";
+case = "Count nonland mana values once each in the correct battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aggregate", "boundary:recipient-root-order"];
+covers = ["202.3", "608.2h"];
+state {
+  mana A = { colorless: 2, blue: 1 };
+  card oracle "56b4a2f7-2d35-4d05-8d26-4f9f16c5f9f5" as $spell { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $same { owner = A; controller = A; zone = battlefield; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $three { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "05425f2f-7228-4bf5-8fe1-6fe99107e8e0" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $last { owner = A; zone = library; }
+}
+actions {
+  A cast $spell;
+}

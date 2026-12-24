@@ -5,12 +5,13 @@ use crate::state::{EvaluatedProposal, ObjectLocation, TargetRef};
 use vizier_core::PlayerId;
 pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
     match effect {
-        CoreActionEffect::CounterStackObject { target } => Some(target),
+        CoreActionEffect::CounterStackObject { target, .. } => Some(target),
         CoreActionEffect::Airbend { .. }
         | CoreActionEffect::Venture { .. }
         | CoreActionEffect::PerformBlight { .. }
         | CoreActionEffect::Populate { .. }
         | CoreActionEffect::PlaceTargetInLibrary { .. }
+        | CoreActionEffect::PlaceTargetFromLibraryTop { .. }
         | CoreActionEffect::PositionAttachedObjectInLibrary { .. }
         | CoreActionEffect::Phasing { .. }
         | CoreActionEffect::PhaseOutAttachedObjectUntilNextUntap
@@ -21,14 +22,21 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::ManifestFromInspectedLibraryTop { .. }
         | CoreActionEffect::BecomeSaddled { .. }
         | CoreActionEffect::TransformThroughExile { .. }
+        | CoreActionEffect::ReturnCardTransformed { .. }
+        | CoreActionEffect::AttachedEntry { .. }
+        | CoreActionEffect::ConditionalEntry { .. }
+        | CoreActionEffect::MoveResolvingSpell { .. }
         | CoreActionEffect::RelocateWithAttachmentChoice { .. }
         | CoreActionEffect::ReturnCraftedSource { .. }
         | CoreActionEffect::Clash { .. }
         | CoreActionEffect::BatchSacrifice { .. }
+        | CoreActionEffect::AttachObjects { .. }
         | CoreActionEffect::ObjectSelection { .. }
         | CoreActionEffect::ConductVote { .. }
         | CoreActionEffect::WarpExileSource { .. }
         | CoreActionEffect::BecomeMonarch { .. }
+        | CoreActionEffect::MakeDayOrNight { .. }
+        | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::TakeInitiative { .. }
         | CoreActionEffect::Ascend { .. }
         | CoreActionEffect::IncreaseSpeed { .. }
@@ -43,6 +51,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::MergeMutatingSpell { .. }
         | CoreActionEffect::FlipObject { .. }
         | CoreActionEffect::TransformObject { .. }
+        | CoreActionEffect::TurnFaceDown { .. }
         | CoreActionEffect::Renown { .. }
         | CoreActionEffect::RemoveSuspectedObject { .. }
         | CoreActionEffect::ClearObjectStatus { .. }
@@ -55,6 +64,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::ReturnTargetAndOwnedAurasToOwnersHands { .. }
         | CoreActionEffect::ReturnTargetAndAllAttachedAurasToOwnersHands { .. }
         | CoreActionEffect::ReturnSourceAuraAttachedToObject { .. }
+        | CoreActionEffect::ReturnWithCounters { .. }
         | CoreActionEffect::AddResource { .. }
         | CoreActionEffect::LandQualifiedResource { .. }
         | CoreActionEffect::TransferCounters { .. }
@@ -71,6 +81,10 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::Connive { .. }
         | CoreActionEffect::SubsetPhaseOut { .. }
         | CoreActionEffect::PhaseOutControlledPermanents { .. }
+        | CoreActionEffect::PhaseOutObjects { .. }
+        | CoreActionEffect::TurnExiledCardsFaceUp { .. }
+        | CoreActionEffect::GainSuspend { .. }
+        | CoreActionEffect::PlotExiledCards { .. }
         | CoreActionEffect::LibraryTopChoiceAfterDraw { .. }
         | CoreActionEffect::RegionCardSelection(_)
         | CoreActionEffect::BoundedPlayerDraws(_)
@@ -81,6 +95,7 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::AdjustExistingCounters(_)
         | CoreActionEffect::CounterDistribution(_)
         | CoreActionEffect::SimultaneousSacrifice(_)
+        | CoreActionEffect::PlayersObjectSelection(_)
         | CoreActionEffect::ThisTurnDrawnCardsLifeSettlement { .. }
         | CoreActionEffect::TargetHandDiscardByChooser { .. }
         | CoreActionEffect::LoseLifeDiscardAndSacrificeFraction { .. }
@@ -109,6 +124,11 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::InspectLibraryObjects { .. }
         | CoreActionEffect::Explore { .. }
         | CoreActionEffect::LoseGame { .. }
+        | CoreActionEffect::WinGame { .. }
+        | CoreActionEffect::EndTheTurn
+        | CoreActionEffect::ExchangeControl { .. }
+        | CoreActionEffect::SkipTurnPart { .. }
+        | CoreActionEffect::AddTurnPhases { .. }
         | CoreActionEffect::WinIfArtifactNameGroupAtLeast { .. }
         | CoreActionEffect::SearchBasicLandToBattlefield { .. }
         | CoreActionEffect::SearchRegion { .. }
@@ -127,16 +147,23 @@ pub(super) fn counter_target(effect: &CoreActionEffect) -> Option<&TargetRef> {
         | CoreActionEffect::OrderRegionCardsIntoRegion { .. }
         | CoreActionEffect::RepeatedRegionCardChoiceWithOptionalManaPayment { .. }
         | CoreActionEffect::ExileObjectFaceDown { .. }
-        | CoreActionEffect::LearnLesson { .. }
+        | CoreActionEffect::ExileSetFaceDown { .. }
+        | CoreActionEffect::ChooseOutsideCard(_)
         | CoreActionEffect::DiscardUnlessWaterbend(_)
         | CoreActionEffect::PairObjects { .. }
         | CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice { .. }
+        | CoreActionEffect::CreateCopiesForEachOpponent { .. }
         | CoreActionEffect::CreationBatchWithDelayedEffect { .. }
         | CoreActionEffect::TokenCopyWithKeywordException { .. }
+        | CoreActionEffect::BecomeCopy { .. }
         | CoreActionEffect::CreateTokenWithAttachmentCounters { .. }
         | CoreActionEffect::TurnSourceFaceUp { .. }
-        | CoreActionEffect::ConjureNamedCardToHand { .. }
+        | CoreActionEffect::ConjureCards { .. }
+        | CoreActionEffect::DoubleTeam
+        | CoreActionEffect::ConjureDuplicate { .. }
+        | CoreActionEffect::PerpetualChange { .. }
         | CoreActionEffect::EmblemCreation { .. }
+        | CoreActionEffect::RingTemptation { .. }
         | CoreActionEffect::Hideaway { .. } => None,
     }
 }
@@ -153,6 +180,8 @@ pub(super) fn return_target(
         | EvaluatedProposal::Damage { .. }
         | EvaluatedProposal::DamageBatch { .. }
         | EvaluatedProposal::Draw { .. }
+        | EvaluatedProposal::LifeChange { .. }
+        | EvaluatedProposal::CreateToken(_)
         | EvaluatedProposal::ZoneMoveBatch { .. } => None,
     }
 }

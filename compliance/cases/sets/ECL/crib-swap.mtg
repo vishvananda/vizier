@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.crib-swap";
+case = "Crib Swap is a Goblin card in hand, exiles a creature and gives its controller a colorless 1/1 Shapeshifter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Crib Swap"];
+covers = ["702.73a", "604.3", "406.2", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2987c385-011a-4032-a516-a46d1e9dc9e8" as $card { owner = A; zone = hand; }
+  card oracle "245469ff-72b6-4846-8a82-a1d29f4d09bb" as $hovel { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $hovel;
+  A choose for $hovel choice 0 = 2;
+  A cast $card targeting $target;
+}

@@ -112,7 +112,7 @@ fn phase_mana_remainder_preserves_restrictions_after_source_departure() {
             player,
             ManaKind::Red,
             3,
-            &[vizier_content_magic::ManaSpendRestrictionDefinition::PayCumulativeUpkeep],
+            &[vizier_content_magic::ManaSpendRestrictionDefinition::cumulative_upkeep()],
             expires,
         )
         .unwrap();

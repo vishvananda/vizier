@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_mana_value.counters";
+case = "Dancing from Dark to Dawn puts counters on the chosen creature using the spell’s mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-mana-value", "persistence:cast-mana-value-counters"];
+covers = ["601.2i", "603.2", "202.3", "608.2h", "603.3d", "122.1a"];
+
+state {
+  card oracle "5ba482e9-fbb0-4d9f-a3a9-414892bcdfed" as $source { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell hold;
+  A choose for $source choice 0 = $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

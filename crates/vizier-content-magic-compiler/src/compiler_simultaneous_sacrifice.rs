@@ -31,8 +31,10 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
         Some(Followup::OptionalCraftedAttacker) => return None,
     };
     let correct_targets = match pair.scope {
-        SacrificeScope::TargetPlayer => spec.targets == [one(TargetSpecPredicate::Player)],
-        SacrificeScope::Opponents => spec.targets.is_empty() && following_damage.is_none(),
+        SacrificeScope::Player => spec.targets == [one(TargetSpecPredicate::Player)],
+        SacrificeScope::Opponents | SacrificeScope::Players => {
+            spec.targets.is_empty() && following_damage.is_none()
+        }
     };
     if !correct_targets {
         return None;

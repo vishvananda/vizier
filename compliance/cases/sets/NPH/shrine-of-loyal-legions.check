@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+A.life = 23;
+B.life = 18;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Phyrexian", "Myr"];
+$created_token_3.power = 1;
+battlefield.objects = [$p, $m, $w1, $w2, $w3, $created_token_1, $created_token_2, $created_token_3];
+$w1.tapped = true; $w2.tapped = true; $w3.tapped = true;
+stack.objects = [];

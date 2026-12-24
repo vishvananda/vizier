@@ -8,6 +8,9 @@ tags = ["set:HOU", "Puncturing Blow", "damage", "exile", "replacement-effect"];
 covers = ["115.1a", "120.3e", "614.1a", "700.4", "704.5g"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 1, black: 2 };
   card "Puncturing Blow" as $spell { owner = A; zone = hand; }
   card "Ancient Carp" as $target { owner = B; controller = B; zone = battlefield; }

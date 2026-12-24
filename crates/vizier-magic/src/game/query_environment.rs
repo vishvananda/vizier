@@ -10,6 +10,11 @@ pub(in crate::game) struct RulesEnvironment<'a> {
     pub(in crate::game) pack: &'a CardPack,
     pub(in crate::game) rules: &'a CharacteristicRules,
     cost_regions: Option<&'a CostQueryRegions>,
+    /// The count rules that a player ordered first, in that order.
+    count_order: &'a [vizier_core::ObjectId],
+    /// The events that are staged do not ask the count rules: the owner of
+    /// the events did.
+    counts_exempt: bool,
 }
 
 impl<'a> RulesEnvironment<'a> {
@@ -22,7 +27,30 @@ impl<'a> RulesEnvironment<'a> {
             pack,
             rules,
             cost_regions,
+            count_order: &[],
+            counts_exempt: false,
         }
+    }
+
+    pub(in crate::game) const fn ordering(
+        mut self,
+        count_order: &'a [vizier_core::ObjectId],
+    ) -> Self {
+        self.count_order = count_order;
+        self
+    }
+
+    pub(in crate::game) const fn without_counts(mut self) -> Self {
+        self.counts_exempt = true;
+        self
+    }
+
+    pub(in crate::game) const fn count_order(self) -> &'a [vizier_core::ObjectId] {
+        self.count_order
+    }
+
+    pub(in crate::game) const fn counts_exempt(self) -> bool {
+        self.counts_exempt
     }
 
     pub(in crate::game) fn query(self, state: &'a MagicState) -> RulesQuery<'a> {

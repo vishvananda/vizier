@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.fix-what-s-broken";
+case = "Fix What's Broken returns only its controller's artifact and creature cards with mana value X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Fix What's Broken"];
+covers = ["601.2b", "119.4", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  card oracle "7f8f46c0-889a-4c9a-9bfa-2b43db608d55" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $big { owner = A; zone = graveyard; }
+  card oracle "1cb0610b-a731-42c2-b93f-0a29f63cebf4" as $instant { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

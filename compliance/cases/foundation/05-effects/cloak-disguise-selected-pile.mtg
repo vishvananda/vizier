@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.cloak_disguise_selected_pile";
+case = "Expose the Culprit cloaks only the chosen face-up disguise creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 313;
+tags = ["foundation:5", "cloak", "disguise", "modal", "exile"];
+covers = ["701.58", "708.2", "608.2c"];
+state {
+  card oracle "4f7e4aff-ef68-44fe-a0dc-b9ab0ecd7146" as $spell { owner = A; zone = hand; }
+  card oracle "5cf3727b-eb7b-414e-982c-3acf4c05ddf1" as $target { owner = A; controller = A; zone = hand; controlled_since = before_current_turn; }
+  card oracle "5cf3727b-eb7b-414e-982c-3acf4c05ddf1" as $ally { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "5cf3727b-eb7b-414e-982c-3acf4c05ddf1" as $unchosen { owner = A; controller = A; zone = battlefield; }
+  card oracle "5cf3727b-eb7b-414e-982c-3acf4c05ddf1" as $hidden { owner = A; controller = A; zone = hand; }
+  card oracle "5cf3727b-eb7b-414e-982c-3acf4c05ddf1" as $opponent { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 7 };
+}
+actions {
+  A activate $target ability printed 2;
+  A activate $hidden ability printed 2;
+  A cast $spell choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$target]; };
+  A choose for $spell choice 0 = $target;
+  A choose for $spell choice 0 = $ally;
+  A cancel decision;
+}

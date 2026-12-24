@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMP.barbed-sliver-nonsliver";
+case = "Barbed Sliver gives its pump to a Sliver and not to Grizzly Bears, which is no Sliver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Barbed Sliver"];
+covers = ["113.3b", "602.2", "604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = { colorless: 2 };
+  card oracle "8fbca9ba-8b83-40ca-9f7e-5c483ba76675" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A activate $mine ability printed 1;
+  A activate $bears ability printed 1;
+}

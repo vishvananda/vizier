@@ -5,8 +5,15 @@
   "collector_numbers": [
     "209"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.KTK.trap-essence",
+    "set.KTK.trap-essence-none",
+    "set.KTK.trap-essence-two"
+  ]
 }

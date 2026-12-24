@@ -1,7 +1,7 @@
 //! Parley is presentation metadata over a captured counted reveal, reward and draw.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, ManaColor,
-    NumberExpr, TokenSpec,
+    AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, ManaColor, NumberExpr,
+    TokenSpec,
 };
 use vizier_rules::{Capability, Program, ProgramKind, RegionKind};
 
@@ -9,81 +9,6 @@ use vizier_rules::{Capability, Program, ProgramKind, RegionKind};
 pub enum RevealReward {
     Token(Box<TokenSpec>),
     ManaAndLife { color: ManaColor, life: u16 },
-}
-
-fn reveal_reward_and_draw(reward: RevealReward) -> Vec<EffectSpec> {
-    vec![
-        EffectSpec::Primitive(EffectPrimitive::CountedTopReveal {
-            recipient: EffectRecipient::AllPlayers,
-            region: RegionKind::Library,
-            excluded_types: vec![crate::PermanentType::Land],
-            reward,
-        }),
-        EffectSpec::Primitive(EffectPrimitive::Draw {
-            count: NumberExpr::Constant(1),
-            recipient: EffectRecipient::AllPlayers,
-        }),
-    ]
-}
-
-pub(crate) fn source_attack(
-    reward: RevealReward,
-    labelled: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::trigger_ast(attack_trigger(), reveal_reward_and_draw(reward)),
-        "card_flow.counted_top_reveal",
-        if labelled {
-            "parley"
-        } else {
-            "card_flow.counted_top_reveal"
-        },
-    )
-}
-
-pub(crate) fn activated_reward(
-    mut activation: crate::ActivationSpec,
-    reward: RevealReward,
-    labelled: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    // CR 605.1a excludes effects that draw from a library.
-    activation.mana_ability = false;
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            reveal_reward_and_draw(reward),
-            None,
-        ),
-        "card_flow.counted_top_reveal",
-        if labelled {
-            "parley"
-        } else {
-            "card_flow.counted_top_reveal"
-        },
-    )
-}
-
-fn attack_trigger() -> crate::TriggerSpec {
-    crate::TriggerSpec {
-        event: crate::TriggerEventKind::AttackersDeclared,
-        additional_events: vec![],
-        step: None,
-        source_tap_condition: crate::SourceTapCondition::Any,
-        activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-        activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-        observation_condition: None,
-        intervening_condition: None,
-        from_zone: None,
-        to_zone: None,
-        zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-        object_filter: None,
-        controller_scope: crate::TriggerControllerScope::Any,
-        exclude_source: false,
-        subject: crate::TriggerSubject::Source,
-        resolution_payment: None,
-        resolution_sacrifice: None,
-    }
 }
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
@@ -108,6 +33,12 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
         AbilityKind::Triggered => ProgramKind::TriggerResolution,
         AbilityKind::Static => return None,
     };
+    Some(program(kind, reward))
+}
+
+/// A shared reveal supplies the count before any player draws. Both
+/// compiler paths must use the same parameter order and reward operation.
+pub(crate) fn program(kind: ProgramKind, reward: &RevealReward) -> Program {
     let mut parameters = vec![];
     let mut capabilities = std::collections::BTreeSet::from([
         Capability::CandidateSelection,
@@ -133,7 +64,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     }
     parameters.push(vizier_content_magic::counted_reveal::CONTROLLER);
     operations.extend(vizier_content_magic::counted_reveal::suffix());
-    Some(Program {
+    Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind,
@@ -141,7 +72,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
         captures: vec![],
         required_capabilities: capabilities,
         operations,
-    })
+    }
 }
 
 pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &EffectSpec) -> bool {

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.comforting-counsel";
+case = "The fifth growth counter of Comforting Counsel gives only its controller's creatures three power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Comforting Counsel"];
+covers = ["603.2", "122.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5fd193c0-ed9f-4afb-b6cd-c1a20008fc0b" as $card { owner = A; controller = A; zone = battlefield; counters = {"growth": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $revitalize { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $revitalize;
+}

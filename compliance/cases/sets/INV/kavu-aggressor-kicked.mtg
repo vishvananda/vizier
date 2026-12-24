@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.INV.kavu-aggressor-kicked";
+case = "A kicked Aggressor enters with one +1/+1 counter and an unkicked one with none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Kavu Aggressor"];
+covers = ["702.33a", "702.33d", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "84c00644-d0e2-418b-b931-4e972ecb3366" as $card { owner = A; zone = hand; }
+  card oracle "84c00644-d0e2-418b-b931-4e972ecb3366" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A cast $plain choosing { choice 0 = false; };
+}

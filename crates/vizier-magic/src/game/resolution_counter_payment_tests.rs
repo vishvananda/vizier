@@ -1,8 +1,6 @@
 use super::*;
 use crate::EngineFault;
-use crate::game::test_support::structured_fixture_input;
 use crate::state::{CardSubstrate, VariableId};
-use vizier_content_magic_compiler::{AbilityAst, EffectSpec, NumberExpr, StructuredAbility};
 
 const ORACLE: &str = "00000000-0000-4000-8000-000000000953";
 const SOURCE: &str = include_str!("../../../../fixtures/cards/counter-payment-quantity.jsonl");
@@ -186,18 +184,6 @@ fn pending_after_setup(
     (engine, source, command, choice)
 }
 
-fn payment_effects(abilities: &mut [StructuredAbility]) -> &mut Vec<EffectSpec> {
-    abilities
-        .iter_mut()
-        .find_map(|ability| match &mut ability.ast {
-            AbilityAst::TriggeredEffects {
-                trigger, effects, ..
-            } if trigger.resolution_payment.is_some() => Some(effects),
-            _ => None,
-        })
-        .expect("upkeep counter payment")
-}
-
 #[test]
 fn counter_payment_quantity_commits_cost_before_tokens_and_restores_the_decision() {
     let (mut engine, source, mut command, choice) = pending();
@@ -339,36 +325,17 @@ fn counter_payment_quantity_optional_zero_remains_a_payment_not_a_decline() {
 #[test]
 fn counter_payment_quantity_is_not_truncated_to_the_constant_fixture_bound() {
     let quantity = i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1;
-    let prefix = SOURCE
-        .trim_end()
-        .strip_suffix("\"}")
-        .expect("fixture's final Oracle field");
-    let source = format!(
-        "{prefix}\\n{{0}}: Put a +1/+1 counter on this artifact. Activate only during your upkeep.\"}}"
-    );
-    let input = structured_fixture_input(&source, |_, abilities| {
-        let entry_count = abilities
-            .iter_mut()
-            .find_map(|ability| match &mut ability.ast {
-                AbilityAst::StaticEffects { effects, .. } => match effects.as_mut_slice() {
-                    [EffectSpec::EntersWithCounters { count, .. }] => Some(count),
-                    _ => None,
-                },
-                _ => None,
-            })
-            .expect("entry counters");
-        *entry_count = vizier_content_magic_compiler::EntryCounterAmount::Expression(
-            NumberExpr::Constant(quantity - 1),
-        );
-        let [EffectSpec::CreateToken { token, .. }] = payment_effects(abilities).as_mut_slice()
-        else {
-            panic!("token payment reward");
-        };
-        token.keywords.clear();
-        token.abilities.clear();
-        token.abilities_as_sentence = false;
-    });
-    let pack = CardPack::from_compiler_inputs(vec![input]).unwrap();
+    let mut fixture: serde_json::Value = serde_json::from_str(SOURCE).unwrap();
+    let printed = fixture["oracle_text"].as_str().unwrap();
+    // A simple token keeps the large-quantity fixture focused on the
+    // payment bound instead of per-token ability installation.
+    let payment = printed.split_once(" They each").unwrap().0;
+    let payment = payment.replace("three", &(quantity - 1).to_string());
+    fixture["oracle_text"] = format!(
+        "{payment}\n{{0}}: Put a +1/+1 counter on this artifact. Activate only during your upkeep."
+    )
+    .into();
+    let pack = CardPack::from_json_lines(&fixture.to_string()).unwrap();
     let (mut engine, source, mut command, choice) =
         pending_after_setup(pack, |engine, source, command| {
             submit(

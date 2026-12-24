@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M21.sigiled-contender";
+case = "Only the Contender with a +1/+1 counter gains life for its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Sigiled Contender"];
+covers = ["702.15b", "611.3a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84ec7820-6608-459c-b172-80e8e3750cf4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "84ec7820-6608-459c-b172-80e8e3750cf4" as $bare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bare] at B;
+}

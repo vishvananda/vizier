@@ -113,11 +113,6 @@ fn hash_common_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) ->
             hash.tag(crate::semantic_tag::continuous::EFFECT_CANT_BE_REGENERATED_UNTIL_END_OF_TURN);
         }
         EffectSpec::SetTapped { tapped, recipient } => hash_set_tapped(hash, *tapped, *recipient),
-        EffectSpec::ScheduledSpellAbility { recipient, effect } => {
-            hash.bytes(b"scheduled-spell-ability-v1");
-            hash_effect_recipient(hash, *recipient);
-            hash_effect_spec(hash, effect);
-        }
         EffectSpec::PositionAttachedObjectInLibrary { from_top } => {
             hash.bytes(b"position-attached-object-in-owner-library-v1");
             hash.u32(*from_top);
@@ -189,7 +184,7 @@ fn hash_common_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) ->
                 hash,
                 crate::semantic_tag::objects::EFFECT_SIMULTANEOUS_SACRIFICE,
             );
-            hash.i64(pair.scope.tag());
+            hash.i64(pair.scope_operand());
             for domain in pair.domains {
                 hash.i64(domain.tag());
             }
@@ -208,13 +203,6 @@ fn hash_common_effect(hash: &mut CanonicalHasher, effect: &crate::EffectSpec) ->
             hash,
             crate::semantic_tag::objects::EFFECT_DUPLICATE_DEPARTED_SOURCE_COUNTERS,
         ),
-        EffectSpec::ConjureNamedCard { name } => {
-            crate::semantic_tag::hash_extended_tag(
-                hash,
-                crate::semantic_tag::procedures::EFFECT_CONJURE_NAMED_CARD,
-            );
-            hash.bytes(name.as_bytes());
-        }
         EffectSpec::EmblemCreation { abilities } => {
             crate::semantic_tag::hash_extended_tag(
                 hash,

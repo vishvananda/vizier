@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$first.tapped = true;
+$first.zone = battlefield;
+$second.zone = A.graveyard;
+stack.objects = [];
+$spell_red.zone = A.graveyard;
+$spell_white.zone = A.graveyard;
+$spell_green.zone = battlefield;
+B.life = 21;

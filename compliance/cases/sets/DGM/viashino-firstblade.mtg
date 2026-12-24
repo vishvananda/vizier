@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DGM.viashino-firstblade";
+case = "Viashino Firstblade attacks on the turn it is cast as a 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Viashino Firstblade"];
+covers = ["702.10b", "603.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "766e277c-983e-488c-a885-c03c3c0d3357" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

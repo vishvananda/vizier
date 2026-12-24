@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.guild-globe";
+case = "Guild Globe draws one card and later gives white and black mana for a two-colored creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Guild Globe"];
+covers = ["603.6a", "121.1", "605.3a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "a7e7cacf-cc2f-45ce-abb1-7b66d1e2fabc" as $card { owner = A; zone = hand; }
+  card oracle "5fa1b2f0-3ba4-49db-9cb5-b6130e4c255e" as $lieut { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 2]; };
+  A cast $lieut;
+}

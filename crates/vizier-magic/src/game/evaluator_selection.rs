@@ -9,8 +9,8 @@ use vizier_rules::{
 };
 
 use super::{
-    EvaluationError, RegisterFile, RuntimeQueries, RuntimeValue, ability_value, basic_land_types,
-    granted_keyword, int_value, object_set_value, permanent_types, player_set_value, player_value,
+    EvaluationError, RegisterFile, RuntimeLookup, RuntimeQueries, RuntimeValue, ability_value,
+    basic_land_types, granted_keyword, int_value, object_set_value, player_set_value, player_value,
     region_value, target_set_value,
 };
 use crate::state::{ObjectReference, TargetRef};
@@ -40,9 +40,16 @@ pub(super) fn evaluate(
         SelectorKind::TopLibraryCardsOfPlayers
             | SelectorKind::ObjectsInRegion
             | SelectorKind::ObjectsInGraveyardsOfPlayers
+            | SelectorKind::ObjectsInHandsOfPlayers
             | SelectorKind::ObjectsInSetInRegion
             | SelectorKind::ObjectsInSetCanMoveToRegion
+            | SelectorKind::PresentObjects
+            | SelectorKind::ObjectsInSetInGraveyards
             | SelectorKind::TopObjectsInRegion
+            | SelectorKind::BottomObjectsInRegion
+            | SelectorKind::TopObjectsOfSetInRegion
+            | SelectorKind::TopObjectsThroughMatch
+            | SelectorKind::TopObjectsThroughManaValue
             | SelectorKind::ObjectsInRegionByCardType
             | SelectorKind::ObjectsInRegionWithoutCardType
             | SelectorKind::ObjectsInRegionByBasicLandType
@@ -94,26 +101,14 @@ pub(super) fn evaluate(
         (
             SelectorKind::ObjectsInSetWithSupertype | SelectorKind::ObjectsInSetWithoutSupertype,
             [objects, supertype],
-        ) => {
-            let supertype = vizier_content_magic::Supertype::from_runtime_tag(int_value(
-                registers,
-                supertype.index,
-            )?)
-            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
-            let mut selected = Vec::new();
-            for object in object_set_value(registers, objects.index)? {
-                if queries
-                    .object_has_supertype(object, supertype)
-                    .ok_or(EvaluationError::MissingSelectorQuery(selector))?
-                    == (selector == SelectorKind::ObjectsInSetWithSupertype)
-                {
-                    selected.push(object.clone());
-                }
-            }
-            Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
-        }
+        ) => evaluate_objects_in_set_by_supertype(
+            queries, selector, *objects, *supertype, maximum, registers,
+        ),
         (SelectorKind::ObjectsDealtDamage, [result]) => {
             evaluate_objects_dealt_damage(*result, maximum, registers)
+        }
+        (SelectorKind::ExcessDamageDealt, [result, objects]) => {
+            evaluate_excess_damage(*result, *objects, registers)
         }
         (SelectorKind::DeathArrivalsOfCreaturesDamagedBySource, [source]) => {
             let source = super::object_value(registers, source.index)?;
@@ -124,6 +119,18 @@ pub(super) fn evaluate(
         }
         (SelectorKind::UnionOfOrderedObjectSubsets, [domain, subsets @ ..]) => {
             union_of_ordered_subsets(*domain, subsets, maximum, registers)
+        }
+        (SelectorKind::ObjectSetUnion, [first, second]) => {
+            let first = object_set_value(registers, first.index)?;
+            let second = object_set_value(registers, second.index)?;
+            let mut seen = BTreeSet::new();
+            let objects = first
+                .iter()
+                .chain(second)
+                .filter(|object| seen.insert(*object))
+                .cloned()
+                .collect();
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
         }
         (SelectorKind::ObjectsFromPair, [first, second]) => {
             let first = super::object_value(registers, first.index)?;
@@ -144,8 +151,26 @@ pub(super) fn evaluate(
         (SelectorKind::CounterKindsForTransfer, [donor, recipient]) => {
             evaluate_counter_kinds(queries, *donor, *recipient, maximum, registers)
         }
+        (SelectorKind::CounterKindsToRemove, [donor, count, place]) => {
+            evaluate_removable_kinds(queries, *donor, (*count, *place), maximum, registers)
+        }
         (SelectorKind::CardNameOptions, []) => Ok(RuntimeValue::DecisionOptions(
             vizier_rules::ScalarChoiceKind::CardName,
+        )),
+        (SelectorKind::PlayerChoiceOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::Player,
+        )),
+        (SelectorKind::PlayerChoiceOptions, [_chooser]) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::OtherPlayer,
+        )),
+        (SelectorKind::OpponentChoiceOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::Opponent,
+        )),
+        (SelectorKind::EnergyAmountOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::EnergyAmount,
+        )),
+        (SelectorKind::LifeAmountOptions, []) => Ok(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::LifeAmount,
         )),
         (SelectorKind::ColorOptions, []) => Ok(RuntimeValue::DecisionOptions(
             vizier_rules::ScalarChoiceKind::Color,
@@ -162,6 +187,37 @@ pub(super) fn evaluate(
         (SelectorKind::BooleanOptions, []) => Ok(RuntimeValue::DecisionOptions(
             vizier_rules::ScalarChoiceKind::Boolean,
         )),
+        (SelectorKind::ColorSubsetOptions, [mask]) => {
+            u8::try_from(super::int_value(registers, mask.index)?)
+                .ok()
+                .filter(|mask| vizier_rules::COLOR_SUBSET_MASKS.contains(mask))
+                .map(|mask| {
+                    RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::ColorSubset(mask))
+                })
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+        }
+        (SelectorKind::PossibleBranchOptions, tests)
+            if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>
+        {
+            let mut mask = 0_u8;
+            for (place, test) in tests.iter().enumerate() {
+                if super::bool_value(registers, test.index)? {
+                    mask |= 1 << place;
+                }
+            }
+            Ok(RuntimeValue::DecisionOptions(
+                vizier_rules::ScalarChoiceKind::BranchSubset(mask),
+            ))
+        }
+        (SelectorKind::BranchOptions, [count]) => {
+            u8::try_from(super::int_value(registers, count.index)?)
+                .ok()
+                .filter(|count| vizier_rules::BRANCH_OPTIONS.contains(count))
+                .map(|count| {
+                    RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::Branch(count))
+                })
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+        }
         (SelectorKind::LegalTargets, [ability]) => {
             let ability = ability_value(registers, ability.index)?;
             let targets = queries
@@ -170,24 +226,7 @@ pub(super) fn evaluate(
             Ok(RuntimeValue::TargetSet(bounded(targets, maximum)?))
         }
         (SelectorKind::ObjectsFromTargets, [targets]) => {
-            let targets = target_set_value(registers, targets.index)?;
-            if targets.len() > usize::from(maximum) {
-                return Err(EvaluationError::SelectionBoundExceeded {
-                    actual: targets.len(),
-                    maximum,
-                });
-            }
-            let mut seen = BTreeSet::new();
-            let objects = targets
-                .iter()
-                .filter_map(|target| match target {
-                    TargetRef::Object(object) => seen
-                        .insert(*object)
-                        .then_some(ObjectReference::Live(*object)),
-                    TargetRef::Player(_) | TargetRef::Team(_) => None,
-                })
-                .collect();
-            Ok(RuntimeValue::ObjectSet(objects))
+            objects_from_targets(*targets, maximum, registers)
         }
         (SelectorKind::LegalTargetsInGroup, [ability, target_group]) => {
             let ability = ability_value(registers, ability.index)?;
@@ -205,6 +244,41 @@ pub(super) fn evaluate(
             queries.players_in_turn_order(),
             maximum,
         )?)),
+        (SelectorKind::OwnersOfObjects, [objects]) => {
+            // An object without an owner record names no library.
+            let owners = object_set_value(registers, objects.index)?
+                .iter()
+                .filter_map(|object| queries.object_owner(object))
+                .collect::<std::collections::BTreeSet<_>>();
+            let mut players = queries.players_in_turn_order();
+            players.retain(|player| owners.contains(player));
+            Ok(RuntimeValue::PlayerSet(bounded(players, maximum)?))
+        }
+        (SelectorKind::PlayersInTurnOrderFrom, [first]) => {
+            let first = player_value(registers, first.index)?;
+            // A player who left the game has no turn to start with.
+            let mut players = queries.players_in_turn_order();
+            let start = players.iter().position(|player| *player == first);
+            players.rotate_left(start.unwrap_or_default());
+            Ok(RuntimeValue::PlayerSet(bounded(players, maximum)?))
+        }
+        (SelectorKind::ObjectsByControllerInTurnOrder, [objects]) => {
+            let objects = object_set_value(registers, objects.index)?;
+            require_selection_bound(objects.len(), maximum)?;
+            let players = queries.players_in_turn_order();
+            let mut ordered = objects.to_vec();
+            // The sort is stable. An object without a controller comes last.
+            ordered.sort_by_cached_key(|object| {
+                queries
+                    .object_controller(object)
+                    .and_then(|controller| players.iter().position(|player| *player == controller))
+                    .unwrap_or(players.len())
+            });
+            Ok(RuntimeValue::ObjectSet(ordered))
+        }
+        (SelectorKind::TargetsByControllerInTurnOrder, [targets]) => {
+            targets_by_controller(queries, *targets, maximum, registers)
+        }
         (SelectorKind::TargetsDamagedBySource, [source, controller]) => {
             let source = super::object_value(registers, source.index)?;
             let controller = player_value(registers, controller.index)?;
@@ -290,6 +364,13 @@ pub(super) fn evaluate(
             | SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat,
             _,
         ) => evaluate_object_identity_filter(queries, selector, inputs, maximum, registers),
+        (SelectorKind::ObjectsExiledWithObject, [source]) => {
+            let source = super::object_value(registers, source.index)?;
+            let cards = queries
+                .cards_exiled_with(source)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(bounded(cards, maximum)?))
+        }
         (SelectorKind::ObjectsInSetTappedForAbilityThisTurn, [objects, ability_source]) => {
             let objects = object_set_value(registers, objects.index)?;
             let ability_source = super::object_value(registers, ability_source.index)?;
@@ -307,6 +388,82 @@ pub(super) fn evaluate(
         }
         _ => Err(EvaluationError::UnsupportedOperation("Select")),
     }
+}
+
+/// The targets in the turn order of the controllers of their objects.
+fn targets_by_controller(
+    queries: &dyn RuntimeQueries,
+    targets: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let targets = target_set_value(registers, targets.index)?;
+    require_selection_bound(targets.len(), maximum)?;
+    let players = queries.players_in_turn_order();
+    let mut ordered = targets.to_vec();
+    // The sort is stable. A target without a player comes last.
+    ordered.sort_by_cached_key(|target| {
+        let player = match target {
+            TargetRef::Player(player) => Some(*player),
+            TargetRef::Object(object) => queries.object_controller(&ObjectReference::Live(*object)),
+            TargetRef::Team(_) => None,
+        };
+        player
+            .and_then(|player| players.iter().position(|other| *other == player))
+            .unwrap_or(players.len())
+    });
+    Ok(RuntimeValue::TargetSet(ordered))
+}
+
+/// The objects of the set that have, or lack, one supertype.
+fn evaluate_objects_in_set_by_supertype(
+    queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    objects: Register,
+    supertype: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let supertype =
+        vizier_content_magic::Supertype::from_runtime_tag(int_value(registers, supertype.index)?)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+    let mut selected = Vec::new();
+    for object in object_set_value(registers, objects.index)? {
+        if queries
+            .object_has_supertype(object, supertype)
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+            == (selector == SelectorKind::ObjectsInSetWithSupertype)
+        {
+            selected.push(object.clone());
+        }
+    }
+    Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
+}
+
+/// The distinct objects among the targets. A player target names no object.
+fn objects_from_targets(
+    targets: Register,
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let targets = target_set_value(registers, targets.index)?;
+    if targets.len() > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: targets.len(),
+            maximum,
+        });
+    }
+    let mut seen = BTreeSet::new();
+    let objects = targets
+        .iter()
+        .filter_map(|target| match target {
+            TargetRef::Object(object) => seen
+                .insert(*object)
+                .then_some(ObjectReference::Live(*object)),
+            TargetRef::Player(_) | TargetRef::Team(_) => None,
+        })
+        .collect();
+    Ok(RuntimeValue::ObjectSet(objects))
 }
 
 fn evaluate_counter_kinds(
@@ -344,6 +501,35 @@ fn evaluate_counter_kinds(
     ))
 }
 
+/// The kinds that one of several removals offers from a permanent.
+fn evaluate_removable_kinds(
+    queries: &dyn RuntimeQueries,
+    donor: Register,
+    (count, place): (Register, Register),
+    maximum: u16,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let TargetRef::Object(object) = super::target_value(registers, donor.index)? else {
+        return Err(EvaluationError::UnsupportedOperation(
+            "Select counters of nonobject target",
+        ));
+    };
+    if int_value(registers, place.index)? >= int_value(registers, count.index)? {
+        return Ok(RuntimeValue::CounterKindOptions(None));
+    }
+    // A permanent that left has no counters to remove.
+    let kinds = queries.object_counter_kind_count(*object).unwrap_or(0);
+    if kinds > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            maximum,
+            actual: kinds,
+        });
+    }
+    Ok(RuntimeValue::CounterKindOptions(
+        (kinds != 0).then_some(*object),
+    ))
+}
+
 fn evaluate_region_selection(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
@@ -352,12 +538,80 @@ fn evaluate_region_selection(
     registers: &RegisterFile,
 ) -> Result<RuntimeValue, EvaluationError> {
     match (selector, inputs) {
+        (SelectorKind::TopObjectsOfSetInRegion, [set, region, count]) => {
+            let region = region_value(registers, region.index)?;
+            let count_value = int_value(registers, count.index)?;
+            let count = usize::try_from(count_value)
+                .map_err(|_| EvaluationError::InvalidActionCount(count_value))?;
+            let members = object_set_value(registers, set.index)?
+                .iter()
+                .collect::<BTreeSet<_>>();
+            let ordered = queries
+                .objects_in_region(region)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+                .top(usize::MAX)
+                .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            let objects = ordered
+                .into_iter()
+                .filter(|object| members.contains(object))
+                .take(count)
+                .collect();
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::TopObjectsThroughMatch, [region, matches, count]) => {
+            let region = region_value(registers, region.index)?;
+            let count = int_value(registers, count.index)?;
+            let matches = object_set_value(registers, matches.index)?
+                .iter()
+                .collect::<BTreeSet<_>>();
+            let ordered = queries
+                .objects_in_region(region)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+                .top(usize::MAX)
+                .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            let mut found = 0;
+            let mut objects = Vec::new();
+            for object in ordered {
+                if found >= count {
+                    break;
+                }
+                found += i64::from(matches.contains(&object));
+                objects.push(object);
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
+        (SelectorKind::TopObjectsThroughManaValue, [region, threshold]) => {
+            let region = region_value(registers, region.index)?;
+            let threshold = int_value(registers, threshold.index)?;
+            let ordered = queries
+                .objects_in_region(region)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+                .top(usize::MAX)
+                .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            let mut total = 0_i64;
+            let mut objects = Vec::new();
+            for object in ordered {
+                if total >= threshold {
+                    break;
+                }
+                let value = queries
+                    .object_mana_value(&object)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+                total = total.saturating_add(value);
+                objects.push(object);
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
         (SelectorKind::TopLibraryCardsOfPlayers, _) => {
             library_tops::select(queries, inputs, maximum, registers)
         }
         (SelectorKind::ObjectsInGraveyardsOfPlayers, [players]) => {
             let players = player_set_value(registers, players.index)?;
-            graveyard_members(queries, players, maximum)
+            members_of_players(queries, selector, RegionKind::Graveyard, players, maximum)
+        }
+        (SelectorKind::ObjectsInHandsOfPlayers, [players]) => {
+            let players = player_set_value(registers, players.index)?;
+            members_of_players(queries, selector, RegionKind::Hand, players, maximum)
         }
         (SelectorKind::ObjectsInRegion, [region]) => {
             let region = region_value(registers, region.index)?;
@@ -384,6 +638,40 @@ fn evaluate_region_selection(
             }
             Ok(RuntimeValue::ObjectSet(members))
         }
+        (SelectorKind::ObjectsInSetInGraveyards, [objects]) => {
+            let mut members = Vec::new();
+            for object in object_set_value(registers, objects.index)? {
+                let Some(owner) = queries.object_owner(object) else {
+                    continue;
+                };
+                let graveyard = queries
+                    .region(RegionKind::Graveyard, Some(owner))
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+                if queries
+                    .object_in_region(object, graveyard)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?
+                {
+                    members.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(members, maximum)?))
+        }
+        (SelectorKind::PresentObjects, [objects]) => {
+            let mut members = Vec::new();
+            for object in object_set_value(registers, objects.index)? {
+                // A card that left has a new incarnation (rule 400.7).
+                if matches!(object, ObjectReference::Live(_)) {
+                    match queries.current_object(object) {
+                        RuntimeLookup::Present(_) => members.push(object.clone()),
+                        RuntimeLookup::Absent => {}
+                        RuntimeLookup::Unavailable => {
+                            return Err(EvaluationError::UnavailableSelectorQuery(selector));
+                        }
+                    }
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(members, maximum)?))
+        }
         (SelectorKind::ObjectsInSetCanMoveToRegion, [objects, destination, controller]) => {
             let objects = object_set_value(registers, objects.index)?;
             let destination = region_value(registers, destination.index)?;
@@ -405,20 +693,32 @@ fn evaluate_region_selection(
             }
             Ok(RuntimeValue::ObjectSet(eligible))
         }
+        (SelectorKind::BottomObjectsInRegion, [region, count]) => {
+            let region = region_value(registers, region.index)?;
+            let count_value = int_value(registers, count.index)?;
+            let count = usize::try_from(count_value)
+                .map_err(|_| EvaluationError::InvalidActionCount(count_value))?;
+            let objects = queries
+                .objects_in_region(region)
+                .ok_or(EvaluationError::MissingSelectorQuery(selector))?
+                .bottom(count)
+                .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+        }
         (SelectorKind::TopObjectsInRegion, [region, count]) => {
             let region = region_value(registers, region.index)?;
             let count_value = int_value(registers, count.index)?;
             let count = usize::try_from(count_value)
-                .ok()
-                .filter(|count| *count <= usize::from(maximum))
-                .ok_or(EvaluationError::InvalidActionCount(count_value))?;
+                .map_err(|_| EvaluationError::InvalidActionCount(count_value))?;
             let objects = queries
                 .objects_in_region(region)
                 .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+            // A number above the size of the region takes all of it (rule
+            // 609.3). The bound limits the cards, not the number.
             let objects = objects
                 .top(count)
                 .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
-            Ok(RuntimeValue::ObjectSet(objects))
+            Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
         }
         (
             SelectorKind::ObjectsInRegionByCardType
@@ -463,6 +763,35 @@ fn evaluate_objects_dealt_damage(
         })
         .collect();
     Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
+}
+
+/// The work is the product of the recipients and the objects of one
+/// instruction, each at most its targets.
+fn evaluate_excess_damage(
+    result: Register,
+    objects: Register,
+    registers: &RegisterFile,
+) -> Result<RuntimeValue, EvaluationError> {
+    let objects = super::object_set_value(registers, objects.index)?;
+    let RuntimeValue::ResolvedDamage(result) =
+        super::require(registers, result.index, ValueType::DamageResult)?
+    else {
+        return Err(EvaluationError::UnsupportedOperation(
+            "unresolved damage result",
+        ));
+    };
+    result
+        .recipients
+        .iter()
+        .filter(|recipient| {
+            matches!(recipient.target, TargetRef::Object(object)
+                if objects.contains(&ObjectReference::Live(object)))
+        })
+        .try_fold(0_i64, |total, recipient| {
+            total.checked_add(recipient.excess)
+        })
+        .map(RuntimeValue::Int)
+        .ok_or(EvaluationError::UnsupportedOperation("excess damage"))
 }
 
 fn evaluate_tail_selection(
@@ -959,14 +1288,18 @@ fn evaluate_objects_in_set_by_card_type(
     registers: &RegisterFile,
 ) -> Result<RuntimeValue, EvaluationError> {
     let objects = object_set_value(registers, objects.index)?;
-    let permanent_types = permanent_types(int_value(registers, mask.index)?)?;
+    let card_types = region_card_types(int_value(registers, mask.index)?)?;
     let mut selected = Vec::new();
     for object in objects {
         let mut matches = false;
-        for permanent_type in &permanent_types {
-            matches = queries
-                .object_has_permanent_type(object, *permanent_type)
-                .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
+        for card_type in &card_types {
+            matches = match card_type {
+                RegionCardType::Permanent(kind) => queries.object_has_permanent_type(object, *kind),
+                RegionCardType::Battle | RegionCardType::Instant | RegionCardType::Sorcery => {
+                    queries.object_has_any_region_card_type(object, std::slice::from_ref(card_type))
+                }
+            }
+            .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
             if matches {
                 break;
             }
@@ -1097,20 +1430,26 @@ fn matching_objects(
     }
 }
 
+/// The card types that a mask names. "Permanent card" includes battles, so a
+/// mask can name a type that has no `PermanentType` (rule 110.4a).
+fn region_card_types(mask: i64) -> Result<Vec<RegionCardType>, EvaluationError> {
+    let bits = u8::try_from(mask)
+        .ok()
+        .filter(|bits| *bits != 0)
+        .ok_or(EvaluationError::InvalidPermanentTypeMask(mask))?;
+    Ok(RegionCardType::ALL
+        .into_iter()
+        .filter(|kind| bits & kind.runtime_bit() != 0)
+        .collect())
+}
+
 fn filter_region_card_types(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
     objects: impl IntoIterator<Item = ObjectReference>,
     mask: i64,
 ) -> Result<Vec<ObjectReference>, EvaluationError> {
-    let bits = u8::try_from(mask)
-        .ok()
-        .filter(|bits| *bits != 0)
-        .ok_or(EvaluationError::InvalidPermanentTypeMask(mask))?;
-    let card_types = RegionCardType::ALL
-        .into_iter()
-        .filter(|kind| bits & kind.runtime_bit() != 0)
-        .collect::<Vec<_>>();
+    let card_types = region_card_types(mask)?;
     let include = selector != SelectorKind::ObjectsInRegionWithoutCardType;
     let mut selected = Vec::new();
     for object in objects {
@@ -1125,12 +1464,14 @@ fn filter_region_card_types(
     Ok(selected)
 }
 
-fn graveyard_members(
+/// The cards in one kind of zone of each player, in the order of the players.
+fn members_of_players(
     queries: &dyn RuntimeQueries,
+    selector: SelectorKind,
+    kind: RegionKind,
     players: &[vizier_core::PlayerId],
     maximum: u16,
 ) -> Result<RuntimeValue, EvaluationError> {
-    let selector = SelectorKind::ObjectsInGraveyardsOfPlayers;
     require_selection_bound(players.len(), MAXIMUM_BOUNDED_ITEMS)?;
     let mut owners = BTreeSet::new();
     let mut selected = Vec::new();
@@ -1139,7 +1480,7 @@ fn graveyard_members(
             continue;
         }
         let region = queries
-            .region(RegionKind::Graveyard, Some(player))
+            .region(kind, Some(player))
             .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
         let members = region_members(queries, selector, region)?;
         require_selection_bound(selected.len().saturating_add(members.len()), maximum)?;

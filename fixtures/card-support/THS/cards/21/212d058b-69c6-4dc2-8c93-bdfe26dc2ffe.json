@@ -5,8 +5,15 @@
   "collector_numbers": [
     "124"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.EOC.hammer-of-purphoros",
+    "set.EOC.hammer-of-purphoros-foe",
+    "set.EOC.hammer-of-purphoros-own"
+  ]
 }

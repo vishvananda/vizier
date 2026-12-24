@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ZNR.grakmaw-skyclave-ravager";
+case = "Grakmaw gets one counter only for another own countered creature and leaves an X/X Hydra for its four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Grakmaw, Skyclave Ravager"];
+covers = ["614.1c", "603.4", "603.10a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 9, green: 1, colorless: 5 };
+  card oracle "9c93acf3-d3da-4b4b-947f-ec8fc99d0d34" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $countered { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $m1 targeting $countered;
+  A cast $m2 targeting $plain;
+  A cast $m3 targeting $theirs;
+  A cast $m4 targeting $card;
+}

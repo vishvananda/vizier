@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.later_reads.paid_casting_sacrifice";
+case = "Foundry Helix reads the permanent that its casting cost sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "additional-cost", "boundary:recipient-root-order", "persistence:later-reads-paid-casting-sacrifice", "near-miss"];
+covers = ["601.2h", "608.2h", "701.21a"];
+
+state {
+  card oracle "f4f66558-3c99-4488-ad2d-90626a922042" as $helix { owner = A; controller = A; zone = hand; }
+  card oracle "f4f66558-3c99-4488-ad2d-90626a922042" as $second { owner = A; controller = A; zone = hand; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 2, white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $helix hold choosing { target_group 1 = [B]; sacrifice = $relic; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $second choosing { target_group 1 = [B]; sacrifice = $bears; };
+}

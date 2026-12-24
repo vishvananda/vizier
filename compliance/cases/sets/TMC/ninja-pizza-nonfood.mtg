@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMC.ninja-pizza-nonfood";
+case = "An artifact that is no Food makes no mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Ninja Pizza"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "58c615f3-8c3b-47bf-8032-809fc4232ccb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thing { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $thing ability printed 1 producing red;
+}

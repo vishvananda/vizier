@@ -5,8 +5,17 @@
   "collector_numbers": [
     "113"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.C14.hoverguard-sweepers",
+    "set.C14.hoverguard-sweepers-air",
+    "set.C14.hoverguard-sweepers-ground",
+    "set.C14.hoverguard-sweepers-three",
+    "set.C14.hoverguard-sweepers-two"
+  ]
 }

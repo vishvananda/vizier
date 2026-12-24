@@ -1,0 +1,11 @@
+legal;
+$artifact.zone = B.graveyard;
+$enchantment.zone = B.graveyard;
+$flyer.zone = B.graveyard;
+$ground.zone = battlefield;
+$created_token_1.subtypes = ["Mutagen"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+$created_token_1.colors = [];
+battlefield.objects = [$ground, $created_token_1, $created_token_2, $created_token_3];
+A.mana[0].amount = absent;

@@ -123,18 +123,18 @@ pub(crate) fn master_rejects_non_sorcery_timing() {
     );
     rejected(
         &actions(&end_step, "A activate $master6 ability printed 1;"),
-        "cannot_pay",
+        "sorcery_timing",
     );
     let other_turn = MASTER.replace("active = A;", "active = B;");
     rejected(
         &actions(&other_turn, "A activate $master6 ability printed 1;"),
-        "cannot_pay",
+        "sorcery_timing",
     );
     rejected(
         &actions(
             MASTER,
             "A activate $master6 ability printed 1 hold;\nA activate $master12 ability printed 1;",
         ),
-        "cannot_pay",
+        "sorcery_timing",
     );
 }

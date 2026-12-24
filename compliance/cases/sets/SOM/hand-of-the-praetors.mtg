@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOM.hand-of-the-praetors";
+case = "Only your other infect creatures get one power and toughness, only your infect creature spell gives a poison counter, and combat damage from infect is poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Hand of the Praetors"];
+covers = ["702.90b", "613.4c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f595c7f6-783f-4825-9c1a-e7f8edd380fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $cast { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "95a53dd7-76dc-46f1-8833-fafd02ba49c4" as $ts { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $mem;
+  A cast $ts targeting $bear;
+  A cast $cast;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

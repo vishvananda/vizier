@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.CSP.aurochs-herd";
+case = "Aurochs Herd fetches an Aurochs card on entering and counts only the two other attacking Aurochs when it attacks with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Aurochs Herd"];
+covers = ["701.23a", "603.2", "611.2a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "b07bd1cd-4000-4e6b-b16b-283c76593377" as $card { owner = A; zone = hand; }
+  card oracle "3961ef7c-4eb4-482e-9cda-d49d6a29c5a9" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "edd5b228-f19f-4b27-8b92-75545389da14" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3961ef7c-4eb4-482e-9cda-d49d6a29c5a9" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "edd5b228-f19f-4b27-8b92-75545389da14" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "edd5b228-f19f-4b27-8b92-75545389da14" as $found; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $a1, $a2, $bear] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$wisp -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$wisp: 1, B: 5];
+}

@@ -225,6 +225,8 @@ pub(super) fn finish_sacrifice(
         meta,
         RulesSource::Object(ObjectReference::Live(stack_object)),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![start_resolving(engine, stack_object), choice_event],
             before_zone_change_batches: vec![vec![request]],

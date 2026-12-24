@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RNA.pitiless-pontiff";
+case = "Pontiff gains deathtouch and indestructible, kills a 4/4 blocker with two damage and survives four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Pitiless Pontiff"];
+covers = ["602.2b", "702.2b", "702.12b", "704.5g", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "46a9f5af-b024-497d-9f55-98d17e2ffa76" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$giant -> $card];
+}

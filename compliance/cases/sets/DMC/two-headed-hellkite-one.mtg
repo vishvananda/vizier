@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMC.two-headed-hellkite-one";
+case = "One creature cannot block the Hellkite alone because of menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Two-Headed Hellkite"];
+covers = ["702.111b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "27596982-f4ab-488f-a974-5b0404438504" as $card { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

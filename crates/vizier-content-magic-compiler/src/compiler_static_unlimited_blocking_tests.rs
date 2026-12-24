@@ -7,7 +7,6 @@ pub(super) fn unlimited_blocking_compiles_decodes_and_renders() {
     let compiled =
         crate::compile_oracle_fixture(source, &ruleset).expect("unlimited block capacity");
     let ability = compiled.abilities.last().expect("static ability");
-    assert_eq!(ability.spec.effects, [crate::EffectSpec::CanBlockAnyNumber]);
     assert_eq!(
         crate::decode_static_restriction(&ability.program),
         Ok(StaticRestriction::CanBlockAnyNumber)

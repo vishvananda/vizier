@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.bloodthirsty-conqueror-deathtouch";
+case = "Deathtouch of Bloodthirsty Conqueror destroys a blocker with six toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Bloodthirsty Conqueror"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd505c02-c59e-476d-8e88-35da862ddc23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$flyer -> $card];
+}

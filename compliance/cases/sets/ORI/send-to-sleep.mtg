@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ORI.send-to-sleep";
+case = "With two instant and sorcery cards Send to Sleep taps two creatures and they stay tapped through their controller next untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Send to Sleep"];
+covers = ["608.2c", "502.3", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9e3fd1e9-7db6-40de-b1de-cd8cc9f60590" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $i1 { owner = A; zone = graveyard; }
+  card oracle "826b1c93-4e5d-4436-8d59-2d7d970f609f" as $s1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$x, $y]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

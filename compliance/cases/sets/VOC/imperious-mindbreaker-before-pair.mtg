@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOC.imperious-mindbreaker-before-pair";
+case = "An unpaired Mindbreaker mills nothing when it attacks, and pairs afterwards when a Bear enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Imperious Mindbreaker"];
+covers = ["702.95a", "702.95c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "95157a46-6e0a-4800-93d3-46d2842464db" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $bear;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

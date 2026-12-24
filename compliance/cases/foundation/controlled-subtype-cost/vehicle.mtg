@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.controlled_subtype_cost.vehicle";
+case = "An uncrewed Vehicle qualifies for the subtype discount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7d765055-da62-43f7-9580-98e9d164753b" as $subject { owner = A; zone = hand; }
+  card oracle "be96b9e1-10ef-4955-8d23-c39384def86d" as $vehicle { owner = A; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $subject targeting B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.stir-the-sands";
+case = "Stir the Sands creates three 2/2 black Zombies, and cycling a second copy creates one more and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Stir the Sands"];
+covers = ["111.1", "702.29a", "702.29c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 7 };
+  mana B = {};
+  card oracle "52fa7e9b-36d9-409c-8981-6f8dfd8bb031" as $card { owner = A; zone = hand; }
+  card oracle "52fa7e9b-36d9-409c-8981-6f8dfd8bb031" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A activate $second ability printed 2;
+  A pass priority;
+  B pass priority;
+}

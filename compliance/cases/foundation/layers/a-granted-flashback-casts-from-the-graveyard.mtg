@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers.a_granted_flashback_casts_from_the_graveyard";
+case = "A card that gains flashback for the turn is cast from the graveyard and exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "spell"];
+covers = ["611.2c", "613.1f", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "02070488-9203-4304-9392-a111d20218c5" as $grant { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $grant targeting $shock;
+  A cast $shock targeting B;
+}

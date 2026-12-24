@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.resolution_sacrifice.one_mountain";
+case = "One Mountain and a Forest cannot prevent the sacrifice of Rathi Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "payment"];
+covers = ["118.3", "118.12a", "603.6a", "608.2d", "701.21a"];
+
+state {
+  mana A = { red: 2, colorless: 2 };
+  card oracle "6a180f07-7afa-4605-9c58-4521a5f3fcc1" as $dragon { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $dragon;
+}

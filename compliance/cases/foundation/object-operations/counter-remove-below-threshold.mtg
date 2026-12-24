@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.object_operations.counter_remove_below_threshold";
+case = "A fourth hatchling counter stays and nothing transforms";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations"];
+covers = ["122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53175678-1f5c-4889-9086-66381b3ddc3a" as $subject { owner = A; controller = A; zone = battlefield; counters = {"hatchling": 3}; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+}

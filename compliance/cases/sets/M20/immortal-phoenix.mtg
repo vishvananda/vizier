@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.immortal-phoenix";
+case = "Immortal Phoenix returns to its owner's hand when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Immortal Phoenix"];
+covers = ["603.6c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "1d8bd391-b133-4c8b-95ad-7f7ab99137c7" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "2f092562-9e17-43cd-aeb8-d0567f99363e" as $throat { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $throat targeting $card;
+}

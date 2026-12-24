@@ -6,8 +6,15 @@
     "19",
     "66"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other"
+  ],
+  "set_cases": [
+    "set.BRC.thopter-shop",
+    "set.BRC.thopter-shop-nonartifact",
+    "set.BRC.thopter-shop-theirs"
+  ]
 }

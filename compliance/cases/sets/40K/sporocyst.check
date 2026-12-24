@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 5;
+$card.power = 5;
+$card.toughness = 5;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+$f1.zone = battlefield;
+$f1.tapped = true;
+$f2.tapped = true;
+$f3.tapped = true;
+$f4.tapped = true;
+$f5.zone = battlefield;
+$f5.tapped = true;
+$f6.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

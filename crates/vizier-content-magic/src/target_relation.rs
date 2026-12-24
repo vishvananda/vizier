@@ -1,0 +1,190 @@
+//! A relation that a target group states, beside the condition of each
+//! target (rules 115.3 and 601.2c).
+
+/// The characteristic that a total limit sums.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetTotal {
+    Power,
+    Toughness,
+    ManaValue,
+}
+
+/// The most that a total can be.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TargetLimit<I> {
+    Constant(i32),
+    /// The chosen X or a computed number, read as the targets are chosen.
+    Input(I),
+}
+
+/// How the targets of one group relate. The engine reads it over the chosen
+/// targets when they are announced and again as the ability resolves
+/// (rule 608.2b).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TargetRelation<I> {
+    DifferentNames,
+    DifferentControllers,
+    DifferentOwners,
+    DifferentManaValues,
+    DifferentPowers,
+    /// All share one card type.
+    SharedCardType,
+    /// All share one creature type.
+    SharedCreatureType,
+    /// Each takes a card type of its own.
+    OneOfEachCardType,
+    TotalAtMost {
+        property: TargetTotal,
+        limit: TargetLimit<I>,
+    },
+    /// "Another target": none is a target of the named earlier group.
+    OtherThanTargets {
+        target_group: u16,
+    },
+    /// The group holds exactly the number that the input reads as the
+    /// targets are chosen (rules 601.2b and 601.2c): "X target creatures".
+    ExactCount(I),
+    /// "That player controls": each is controlled by the player that the
+    /// named earlier group chose, or by the controller of the permanent that
+    /// it chose.
+    ControlledByTargetPlayer {
+        target_group: u16,
+    },
+}
+
+impl<I> TargetRelation<I> {
+    /// The tag that both the content bytes and the hashes write first.
+    #[must_use]
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::DifferentNames => 1,
+            Self::DifferentControllers => 2,
+            Self::DifferentOwners => 3,
+            Self::DifferentManaValues => 4,
+            Self::DifferentPowers => 5,
+            Self::SharedCardType => 6,
+            Self::SharedCreatureType => 7,
+            Self::OneOfEachCardType => 8,
+            Self::TotalAtMost { .. } => 9,
+            Self::OtherThanTargets { .. } => 10,
+            Self::ExactCount(_) => 11,
+            Self::ControlledByTargetPlayer { .. } => 12,
+        }
+    }
+
+    /// The relation of a tag that states no operand.
+    #[must_use]
+    pub const fn plain(tag: u8) -> Option<Self> {
+        Some(match tag {
+            1 => Self::DifferentNames,
+            2 => Self::DifferentControllers,
+            3 => Self::DifferentOwners,
+            4 => Self::DifferentManaValues,
+            5 => Self::DifferentPowers,
+            6 => Self::SharedCardType,
+            7 => Self::SharedCreatureType,
+            8 => Self::OneOfEachCardType,
+            _ => return None,
+        })
+    }
+
+    /// The input that a total limit reads.
+    #[must_use]
+    pub const fn input(&self) -> Option<&I> {
+        match self {
+            Self::TotalAtMost {
+                limit: TargetLimit::Input(input),
+                ..
+            }
+            | Self::ExactCount(input) => Some(input),
+            Self::TotalAtMost {
+                limit: TargetLimit::Constant(_),
+                ..
+            }
+            | Self::DifferentNames
+            | Self::DifferentControllers
+            | Self::DifferentOwners
+            | Self::DifferentManaValues
+            | Self::DifferentPowers
+            | Self::SharedCardType
+            | Self::SharedCreatureType
+            | Self::OneOfEachCardType
+            | Self::OtherThanTargets { .. }
+            | Self::ControlledByTargetPlayer { .. } => None,
+        }
+    }
+
+    /// The same relation over another input type.
+    ///
+    /// # Errors
+    /// Returns the error of `map`.
+    pub fn try_map<J, E>(
+        &self,
+        map: impl FnOnce(&I) -> Result<J, E>,
+    ) -> Result<TargetRelation<J>, E> {
+        Ok(match self {
+            Self::DifferentNames => TargetRelation::DifferentNames,
+            Self::DifferentControllers => TargetRelation::DifferentControllers,
+            Self::DifferentOwners => TargetRelation::DifferentOwners,
+            Self::DifferentManaValues => TargetRelation::DifferentManaValues,
+            Self::DifferentPowers => TargetRelation::DifferentPowers,
+            Self::SharedCardType => TargetRelation::SharedCardType,
+            Self::SharedCreatureType => TargetRelation::SharedCreatureType,
+            Self::OneOfEachCardType => TargetRelation::OneOfEachCardType,
+            Self::TotalAtMost { property, limit } => TargetRelation::TotalAtMost {
+                property: *property,
+                limit: match limit {
+                    TargetLimit::Constant(limit) => TargetLimit::Constant(*limit),
+                    TargetLimit::Input(input) => TargetLimit::Input(map(input)?),
+                },
+            },
+            Self::OtherThanTargets { target_group } => TargetRelation::OtherThanTargets {
+                target_group: *target_group,
+            },
+            Self::ExactCount(input) => TargetRelation::ExactCount(map(input)?),
+            Self::ControlledByTargetPlayer { target_group } => {
+                TargetRelation::ControlledByTargetPlayer {
+                    target_group: *target_group,
+                }
+            }
+        })
+    }
+}
+
+impl TargetTotal {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Power => 1,
+            Self::Toughness => 2,
+            Self::ManaValue => 3,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        Some(match tag {
+            1 => Self::Power,
+            2 => Self::Toughness,
+            3 => Self::ManaValue,
+            _ => return None,
+        })
+    }
+}
+
+impl crate::TargetPredicate {
+    /// The predicate of each target, without what the group states about
+    /// the targets together.
+    #[must_use]
+    pub fn individual(&self) -> &Self {
+        let mut predicate = self;
+        while let Self::SameController(inner)
+        | Self::SameOwner(inner)
+        | Self::Related { inner, .. }
+        | Self::UpToCount { inner, .. } = predicate
+        {
+            predicate = inner;
+        }
+        predicate
+    }
+}

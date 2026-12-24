@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.C16.progenitor-mimic";
+case = "The copy of Grizzly Bears creates one token copy at each of its controller's upkeeps and the token creates none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Progenitor Mimic"];
+covers = ["707.2", "707.9a", "603.4", "503.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 8 };
+  mana B = {};
+  card oracle "88929ea9-900f-4dbb-b16c-cf3bad4e410c" as $card { owner = A; zone = hand; }
+  card oracle "88929ea9-900f-4dbb-b16c-cf3bad4e410c" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la3; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb3; }
+}
+
+actions {
+  A cast $second;
+  A cancel decision;
+  A cast $card;
+  A choose for $card choice 0 = $bears;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

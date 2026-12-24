@@ -1,11 +1,7 @@
 pub(crate) fn assert_oracle_plural_forms() {
     use crate::{StaticControllerScope, StaticObjectRelation, StaticSelectorDefinition};
 
-    let catalog = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported playtest cardpack")
-    .catalog;
+    let catalog = crate::test_packs::supported().catalog;
     let creature = catalog.registries.card_types.id_for("Creature").unwrap();
     for (subtype, plural) in [
         ("Elf", "Elves"),
@@ -15,6 +11,7 @@ pub(crate) fn assert_oracle_plural_forms() {
     ] {
         let selector = StaticSelectorDefinition {
             permanent_types: vec![creature],
+            type_match: crate::StaticTypeMatch::Any,
             excluded_permanent_types: vec![],
             subtypes: vec![catalog.registries.subtypes.id_for(subtype).unwrap()],
             supertype: None,
@@ -23,10 +20,11 @@ pub(crate) fn assert_oracle_plural_forms() {
             controller: StaticControllerScope::SourceController,
             tapped: None,
             source_tapped: None,
-            with_counter: None,
+            object_filter: None,
             attacking: false,
             blocking: false,
             object_relation: StaticObjectRelation::OtherThanSource,
+            predicate: None,
         };
         let render = |tokens: Vec<super::super::RulesTextToken>| {
             tokens

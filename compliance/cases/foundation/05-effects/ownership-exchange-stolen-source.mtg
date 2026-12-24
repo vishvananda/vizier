@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.effects.ownership_exchange_stolen_source";
+case = "The new owner receives the revealed card when another player controlled the sacrificed permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "multiplayer", "ante", "owner", "random", "payment", "persistence:ownership-payment"];
+covers = ["118.12", "400.3", "400.7", "407.3", "608.2c"];
+
+state {
+  player C { life = 20; }
+  card oracle "272016e1-df1e-4376-9851-af8b1ecba2f4" as $efreet {
+    owner = C; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ante {
+    owner = A; zone = ante;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $revealed {
+    owner = B; zone = hand;
+  }
+}
+
+actions {
+  A activate $efreet ability printed 2 targeting B;
+  checkpoint;
+  B payment cancel;
+}

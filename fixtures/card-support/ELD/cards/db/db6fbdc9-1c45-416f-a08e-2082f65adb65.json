@@ -6,8 +6,18 @@
     "38",
     "280"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.ELD.animating-faerie",
+    "set.ELD.animating-faerie-block",
+    "set.ELD.animating-faerie-creature",
+    "set.ELD.animating-faerie-own",
+    "set.ELD.animating-faerie-theirs",
+    "set.ELD.animating-faerie-unblocked"
+  ]
 }

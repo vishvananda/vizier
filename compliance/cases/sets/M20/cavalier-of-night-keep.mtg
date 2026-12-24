@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M20.cavalier-of-night-keep";
+case = "Cavalier of Night keeps the other creature when its controller declines the sacrifice, and nothing is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Night"];
+covers = ["603.12", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "27c2b8ce-17b9-4f6c-8444-3bdc636dd413" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

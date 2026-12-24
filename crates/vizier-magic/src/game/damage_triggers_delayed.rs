@@ -1,10 +1,13 @@
 //! Repeated damage watchers keep the watched incarnation and original controller.
+//! A created damage watcher observes as a printed one does (rule 603.7).
 use super::{DamageEvent, EngineFault, EventSeq, ObservedTrigger, RulesQuery, TypedValue};
-use crate::state::{EffectKind, RulesSource};
+use crate::state::{DelayedTriggerEffect, EffectKind, EffectState, RulesSource};
+use vizier_content_magic::{TriggerEventKind, TriggerSubject};
 
 pub(super) fn collect(
     query: RulesQuery<'_>,
     damage: &DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
@@ -12,12 +15,22 @@ pub(super) fn collect(
         let EffectKind::DelayedTrigger(delayed) = &effect.kind else {
             continue;
         };
-        if delayed.event_kind != super::super::schedule::CATALOG_DAMAGE_SCHEDULE
+        let created = delayed.event_kind == super::super::schedule::CREATED_WATCH_SCHEDULE;
+        if !created && delayed.event_kind != super::super::schedule::CATALOG_DAMAGE_SCHEDULE
             || effect
                 .flow
                 .is_some_and(|flow| flow != query.active_flow_id())
             || !query.duration_active(&effect.duration)
         {
+            continue;
+        }
+        if created {
+            created_watch(
+                query,
+                (damage, excess, caused_by),
+                (effect, delayed),
+                output,
+            )?;
             continue;
         }
         let [TypedValue::Object(watched)] = effect.captured.as_slice() else {
@@ -60,4 +73,68 @@ pub(super) fn collect(
         });
     }
     Ok(())
+}
+
+/// Puts the triggers of one created watcher for one damage event on `output`.
+/// Zone changes and casts offer a watcher of another event.
+fn created_watch(
+    query: RulesQuery<'_>,
+    (damage, excess, caused_by): (
+        &DamageEvent,
+        &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+        EventSeq,
+    ),
+    (effect, delayed): (&EffectState, &DelayedTriggerEffect),
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let ability = query
+        .pack
+        .catalog()
+        .ability(delayed.ability)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let trigger = ability
+        .trigger
+        .as_ref()
+        .ok_or(EngineFault::AbilityDefinition)?;
+    if trigger.event != TriggerEventKind::Damage {
+        return Ok(());
+    }
+    let controller = effect.controller.ok_or(EngineFault::TriggerPlayer)?;
+    let RulesSource::Object(source) = &effect.source else {
+        return Err(EngineFault::UnsupportedTriggerEffect);
+    };
+    let recorded = if let [TypedValue::Object(object)] = effect.captured.as_slice() {
+        Some(object)
+    } else if effect.captured.is_empty() {
+        None
+    } else {
+        return Err(EngineFault::UnsupportedTriggerEffect);
+    };
+    if let TriggerSubject::MatchingDamage(watch) = trigger.subject {
+        let watcher = super::subject_dispatch::matching::Watcher {
+            source: source.clone(),
+            controller,
+            ability,
+            recorded,
+        };
+        super::subject_dispatch::matching::observe(
+            query,
+            (damage, excess, caused_by),
+            watcher,
+            watch,
+            output,
+        )
+    } else if trigger.subject == TriggerSubject::ControlledCreatureCombatDamage
+        && recorded.is_none()
+    {
+        super::super::controlled_combat_player_hits::creature_hits(
+            query,
+            (damage, caused_by),
+            (source.clone(), controller, ability),
+            None,
+            output,
+        )
+    } else {
+        Err(EngineFault::UnsupportedTriggerEffect)
+    }
 }

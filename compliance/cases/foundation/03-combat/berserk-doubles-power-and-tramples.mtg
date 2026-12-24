@@ -17,8 +17,8 @@ state {
     owner = B; controller = B; zone = battlefield;
     controlled_since = before_current_turn;
   }
-  mana A = { green: 1 };
-  mana B = { white: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   card "Plains" as $draw { owner = B; zone = library; }
 }
 

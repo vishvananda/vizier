@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BFZ.blight-herder";
+case = "The first Blight Herder puts two exiled cards of the opponent into the graveyard and makes three Scions, and the second finds only one and makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Blight Herder"];
+covers = ["603.2", "601.2i", "608.2d", "111.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9 };
+  mana B = {};
+  card oracle "3159d289-b822-4657-919a-d712623e622e" as $card { owner = A; zone = hand; }
+  card oracle "3159d289-b822-4657-919a-d712623e622e" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1 { owner = B; zone = exile; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $e2 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3 { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$e1, $e2];
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+  A cast $second;
+}

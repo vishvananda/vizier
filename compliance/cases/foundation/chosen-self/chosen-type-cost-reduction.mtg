@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.chosen_self.chosen_type_cost_reduction";
+case = "Urza's Incubator reduces the cost of a creature spell of the chosen type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "chosen-value", "creature-type", "cost", "entry-choice"];
+covers = ["607.2d", "601.2f"];
+
+state {
+  mana A = { red: 1, colorless: 3 };
+  card oracle "b380c04b-0bce-4328-8f0a-1425e48bee72" as $incubator { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $incubator;
+  A choose for $incubator choice 0 = Goblin;
+  A cast $piker;
+}

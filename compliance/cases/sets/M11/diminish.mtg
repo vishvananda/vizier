@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M11.diminish";
+case = "Diminish sets base power and toughness to one and one, and a counter still applies on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Diminish"];
+covers = ["613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "3e554ab4-8179-4d3e-84ba-9a67b51cff7f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

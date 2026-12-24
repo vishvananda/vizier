@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BNG.marshmist-titan";
+case = "Marshmist Titan costs less by the black mana symbols among permanents of its caster only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Marshmist Titan"];
+covers = ["700.5", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f8b1ac76-2f9b-454e-a20a-1cb79c23f414" as $card { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $held { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $nix { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "e1e67a2f-61b6-49c5-8bcf-5d2b3f0df35d" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

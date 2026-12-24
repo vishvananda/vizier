@@ -5,8 +5,14 @@
   "collector_numbers": [
     "115"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dredge.number_3",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.C16.necroplasm",
+    "set.C16.necroplasm-dredge"
+  ]
 }

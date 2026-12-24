@@ -45,6 +45,22 @@ pub(super) fn encode(
             .record_sacrifice(context.object(*handle).ok()?)
             .ok()?;
     }
+    for offer in &selection.counters {
+        cursor
+            .record_counter_pick(crate::state::CounterPick {
+                object: context.object(offer.object).ok()?,
+                kind: offer.kind,
+            })
+            .ok()?;
+    }
+    let ordered = if let InFlightStage::Payment(choices) = &cursor.stage {
+        engine.slot_ordered_cost_objects(cursor.decision_player, cursor.subject, choices)
+    } else {
+        None
+    };
+    if let Some(ordered) = ordered {
+        cursor.order_sacrifices(ordered).ok()?;
+    }
     cursor.spent_floating.clone_from(&selection.floating);
     let rewards = crate::game::analysis::simulation_triggered_mana::bind_payment(
         &selection.triggered_mana,

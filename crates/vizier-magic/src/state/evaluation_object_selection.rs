@@ -16,5 +16,63 @@ impl CanonicalEncode for ObjectSelectionInstruction {
             hash.bytes(b"searched-library-owner-v1");
             hash.value(&owner);
         }
+        // Written only for a random draw, so a choice keeps its hash.
+        if self.by_chance {
+            hash.bytes(b"objects-by-chance-v1");
+        }
+        // Written only with a test, so another choice keeps its hash.
+        if let Some(test) = &self.test {
+            hash.bytes(b"objects-set-test-v1");
+            hash.value(test);
+        }
+    }
+}
+
+/// The condition that the whole answer of a selection meets (rule 608.2d).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SelectionTest {
+    DifferentNames,
+    DifferentNumber(vizier_rules::ObjectNumber),
+    TotalAtMost {
+        number: vizier_rules::ObjectNumber,
+        bound: i64,
+    },
+    /// The candidates of each group, in the printed order.
+    OneForEach(Vec<Vec<vizier_core::ObjectId>>),
+    DifferentControllers,
+    DifferentOwners,
+    AtLeast(i64),
+}
+
+impl CanonicalEncode for SelectionTest {
+    fn encode_canonical(&self, hash: &mut CanonicalHasher) {
+        match self {
+            Self::DifferentNames => hash.u32(1),
+            Self::DifferentControllers => hash.u32(5),
+            Self::DifferentOwners => hash.u32(6),
+            Self::AtLeast(bound) => {
+                hash.u32(7);
+                hash.u64(bound.cast_unsigned());
+            }
+            Self::DifferentNumber(number) => {
+                hash.u32(2);
+                hash.u32(u32::from(number.tag()));
+            }
+            Self::TotalAtMost { number, bound } => {
+                hash.u32(3);
+                hash.u32(u32::from(number.tag()));
+                hash.u64(bound.cast_unsigned());
+            }
+            Self::OneForEach(groups) => {
+                hash.u32(4);
+                hash.u64(groups.len() as u64);
+                for group in groups {
+                    hash.u64(group.len() as u64);
+                    for object in group {
+                        hash.value(object);
+                    }
+                }
+            }
+        }
     }
 }

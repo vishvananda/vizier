@@ -5,8 +5,15 @@
   "collector_numbers": [
     "117"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.persist.exile"
+  ],
+  "set_cases": [
+    "set.LCI.ray-of-ruin",
+    "set.LCI.ray-of-ruin-basic",
+    "set.LCI.ray-of-ruin-nonbasic"
+  ]
 }

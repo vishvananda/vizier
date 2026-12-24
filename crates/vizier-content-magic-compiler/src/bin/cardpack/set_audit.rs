@@ -39,6 +39,9 @@ struct AuditedCard {
     status: String,
     provisional_route: String,
     blockers: Vec<CardBlocker>,
+    /// The cards that a pack must hold beside this card.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    named_cards: Vec<BlockedCard>,
 }
 
 #[derive(Clone, Serialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -106,6 +109,7 @@ struct SemanticClusterAccumulator {
 pub(super) fn machine_audit_with_hash(
     cards: &[CardSource],
     report: &CoverageReport,
+    named: &BTreeMap<String, BTreeSet<(String, String)>>,
     compiler_hash: [u8; 32],
 ) -> MachineAudit {
     let identities = cards
@@ -227,6 +231,15 @@ pub(super) fn machine_audit_with_hash(
                     status: coverage.status.code().to_owned(),
                     provisional_route: complete_card_route(&blockers),
                     blockers,
+                    named_cards: named
+                        .get(&coverage.oracle_id)
+                        .into_iter()
+                        .flatten()
+                        .map(|(oracle_id, name)| BlockedCard {
+                            name: name.clone(),
+                            oracle_id: oracle_id.clone(),
+                        })
+                        .collect(),
                 }
             })
         })

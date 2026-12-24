@@ -1,0 +1,704 @@
+//! A resolving spell or ability creates a triggered ability (rule 603.7).
+//!
+//! The ordinary triggered-ability owners lower the event and the body, so the
+//! created ability watches and resolves as a printed one does. It becomes a
+//! linked child of the creating ability. The engine arms it until the
+//! creation's duration ends, once or for each event.
+//!
+//! Spell casts, zone changes, damage, declarations of attackers and
+//! blockers, taps and untaps, life changes and steps are admitted: the engine
+//! offers a created watcher no other event. A zone change is one of filtered
+//! objects, or the departure of the source or of one announced permanent
+//! ("when that creature dies").
+//! Damage is a watch of the general damage observer, or the combat damage of
+//! the controller's creatures, and can name one announced permanent as the
+//! dealer or the damaged one. The creation records a named permanent, so the
+//! watcher sees only the incarnation it names (rules 400.7 and 603.7c). A
+//! departure body reads it as the event's object. A damage watch stores no
+//! object, so a damage body cannot read it.
+//!
+//! A delayed trigger that waits for an event is the same watcher, which
+//! fires once (rule 603.7b).
+use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CardType;
+use oracle_ir_grammar::model::visit::{Visitor, VisitorMut, Walk, WalkMut};
+use vizier_content_magic::DamageRecorded;
+use vizier_rules::{ActionKind, Capability, DurationKind, DurationPlayer, Operation, ValueType};
+
+use crate::oracle_node::bindings::{Extent, Resolution, Scope};
+use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
+use crate::oracle_node::{group, group_trigger, objects};
+use crate::{
+    TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
+    TriggerSubject,
+};
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::CreateTrigger {
+        event,
+        duration,
+        announcement,
+        body,
+        once,
+        intervening_if,
+    } = operation
+    else {
+        return Err(refuse(lowering, operation, "created trigger subscription"));
+    };
+    if intervening_if.is_some() {
+        return Err(refuse(lowering, operation, "created trigger condition"));
+    }
+    if announcement.modes.is_some() {
+        return Err(refuse(lowering, operation, "modal created trigger"));
+    }
+    let Some(until) = duration_kind(duration) else {
+        return Err(refuse(lowering, operation, "created trigger duration"));
+    };
+    let creation = Creation {
+        event: (**event).clone(),
+        until,
+        announcement: announcement.clone(),
+        body: body.clone(),
+        once: *once,
+    };
+    create(lowering, scope, operation, creation)
+}
+
+/// A delayed trigger that waits for an event, not only for a step: it fires
+/// the next time, and ends with its stated duration (rules 603.7b and
+/// 603.7c).
+pub(in crate::oracle_node) fn waiting(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::CreateDelayedTrigger {
+        event,
+        start: ir::DelayedStart::Immediately,
+        expires,
+        intervening_if: None,
+        body,
+    } = operation
+    else {
+        return Err(refuse(
+            lowering,
+            operation,
+            "delayed trigger that waits for an event",
+        ));
+    };
+    // A step with a stated duration is a schedule, which no watcher states.
+    if expires.is_some() && matches!(event.as_ref(), ir::EventSpec::Turn { .. }) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "delayed trigger of a step with a stated duration",
+        ));
+    }
+    let until = match expires {
+        None => DurationKind::Permanent,
+        Some(duration) => match duration_kind(duration) {
+            Some(until) => until,
+            None => return Err(refuse(lowering, operation, "created trigger duration")),
+        },
+    };
+    // In the body of a trigger's delayed trigger, an event word can name an
+    // object of either event.
+    if scope.resolution == Resolution::Triggered && reads_an_event(body) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "delayed trigger body that reads an event of its creator",
+        ));
+    }
+    let creation = Creation {
+        event: (**event).clone(),
+        until,
+        announcement: ir::Announcement {
+            targets: Vec::new(),
+            modes: None,
+        },
+        body: body.clone(),
+        once: true,
+    };
+    create(lowering, scope, operation, creation)
+}
+
+/// What one instruction says about the watcher that it creates.
+struct Creation {
+    event: ir::EventSpec,
+    until: DurationKind,
+    announcement: ir::Announcement,
+    body: ir::Program,
+    once: bool,
+}
+
+#[derive(Default)]
+struct EventWords(bool);
+
+impl Visitor for EventWords {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        self.0 |= matches!(
+            object,
+            ir::ObjectRef::EventSubject | ir::ObjectRef::EventDestination
+        );
+        true
+    }
+}
+
+fn reads_an_event(body: &ir::Program) -> bool {
+    let mut words = EventWords::default();
+    body.walk(&mut words);
+    words.0
+}
+
+fn create(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    creation: Creation,
+) -> Lowered<()> {
+    let Creation {
+        mut event,
+        until,
+        announcement,
+        mut body,
+        once,
+    } = creation;
+    // The engine ends such a duration with the combat phase. Outside combat
+    // the turn can have none left, and the watcher would not end. Only an
+    // attack trigger is known to resolve in combat.
+    if until == DurationKind::UntilEndOfCombat
+        && !(scope.attack_declaration || scope.controlled_attack_declaration)
+    {
+        return Err(refuse(
+            lowering,
+            operation,
+            "created trigger until end of combat outside an attack trigger",
+        ));
+    }
+    let departed = take_watched_object(&mut event);
+    let damaged = take_damage_object(&mut event);
+    let named = departed
+        .map(|departed| departed.object)
+        .or_else(|| damaged.map(|(object, _)| object));
+    let damage = matches!(event, ir::EventSpec::Damage(_));
+    let unchanged = check_creation(lowering, scope, operation, named.is_some(), damage)?;
+    let fixed = match named {
+        Some(Watched::Target(slot, index)) => {
+            let Some(target) = scope
+                .bindings
+                .target(slot, index)
+                .filter(|target| target.permanent)
+            else {
+                return Err(refuse(
+                    lowering,
+                    operation,
+                    "created trigger watched object",
+                ));
+            };
+            // A target that the created ability announces is its own.
+            if departed.is_some()
+                && announcement
+                    .targets
+                    .iter()
+                    .all(|declared| declared.slot.0 != slot)
+            {
+                body.walk_mut(&mut AsEventSubject { slot, index });
+            }
+            Some(target.register)
+        }
+        Some(Watched::Source) => {
+            // A spell is its own source, which no permanent is.
+            let Some(source) = (scope.resolution != Resolution::Spell)
+                .then(|| scope.source_object())
+                .flatten()
+            else {
+                return Err(refuse(
+                    lowering,
+                    operation,
+                    "created trigger watched object",
+                ));
+            };
+            Some(objects::as_target(scope, source))
+        }
+        None => None,
+    };
+
+    let printed = ir::Ability::Triggered {
+        event,
+        intervening_if: None,
+        limits: ir::TriggerLimits::default(),
+        announcement,
+        body,
+    };
+    // The created ability is not an object's ability, so the creator's zones
+    // do not restrict what it observes.
+    let zones = lowering.zones.take();
+    let outer = std::mem::replace(&mut lowering.created_ability, true);
+    let created = frame::lower_ability(lowering, &printed);
+    lowering.created_ability = outer;
+    lowering.zones = zones;
+    let NodeAbility::Triggered(mut watcher) = created? else {
+        return Err(refuse(lowering, operation, "created trigger body ability"));
+    };
+    check_watcher(lowering, operation, &watcher)?;
+    // Nothing removes a once watcher of most events.
+    if once
+        && !matches!(
+            watcher.trigger.spec.event,
+            TriggerEventKind::ZoneChange
+                | TriggerEventKind::SpellCast
+                | TriggerEventKind::StepOrPhase
+        )
+    {
+        return Err(refuse(lowering, operation, "created trigger event"));
+    }
+    check_timing(
+        lowering,
+        scope,
+        operation,
+        &watcher,
+        fixed.is_some(),
+        unchanged,
+    )?;
+    if departed.is_some_and(|departed| departed.alone) {
+        // The record names the object, whatever it is when it leaves.
+        watcher.trigger.spec.object_filter = None;
+    }
+    if let Some((_, recorded)) = damaged {
+        let TriggerSubject::MatchingDamage(watch) = &mut watcher.trigger.spec.subject else {
+            return Err(refuse(
+                lowering,
+                operation,
+                "created trigger watched object",
+            ));
+        };
+        watch.recorded = recorded;
+    }
+
+    let role = if once {
+        vizier_content_magic::CREATED_NEXT_LINK_ROLE
+    } else {
+        vizier_content_magic::CREATED_WATCH_LINK_ROLE
+    };
+    scope.scheduled = Some(Box::new(group::part(
+        NodeAbility::Triggered(watcher),
+        group::PartRole::CreatedWatch(role),
+    )));
+    // The subject of the registration is the object it watches. A watcher of
+    // any object is given its controller, which names none.
+    let subject = if let Some(target) = fixed {
+        target
+    } else {
+        let controller = scope.controller();
+        objects::as_target(scope, controller)
+    };
+    let ability = scope.ability();
+    let length = scope.emitter.register(ValueType::Duration);
+    scope.emitter.push(Operation::ConstDuration {
+        out: length,
+        value: until,
+    });
+    scope.emitter.require(Capability::CoreAction(
+        ActionKind::CreateDelayedTriggeredAbility,
+    ));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: ActionKind::CreateDelayedTriggeredAbility,
+        inputs: vec![ability, subject, length],
+        continuation_slot: None,
+        item_bound: 1,
+    });
+    Ok(())
+}
+
+/// Each limit here is a limit of the engine's created triggers.
+fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str) -> Refused {
+    lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
+}
+
+/// The one object of the creator that an event names.
+#[derive(Clone, Copy)]
+enum Watched {
+    Source,
+    Target(u16, u16),
+}
+
+#[derive(Clone, Copy)]
+struct Departed {
+    object: Watched,
+    /// The event states nothing about the object but its identity.
+    alone: bool,
+}
+
+/// The object of the creator that a filter names, when it names only one.
+fn watched(filter: &ir::ObjectFilter) -> Option<Watched> {
+    if let ir::ObjectFilter::SameObject(ir::ObjectRef::Source) = filter {
+        Some(Watched::Source)
+    } else if let ir::ObjectFilter::SameObject(ir::ObjectRef::Target { slot, index }) = filter {
+        Some(Watched::Target(slot.0, *index))
+    } else {
+        None
+    }
+}
+
+/// Replace the object that a departure names with any creature, and return
+/// which it is. The printed event owners have no filter for a particular
+/// object; the creation records it instead. Other words about the object,
+/// such as "under your control", stay.
+fn take_watched_object(event: &mut ir::EventSpec) -> Option<Departed> {
+    let objects = if let ir::EventSpec::ZoneChange {
+        objects,
+        from: Some(ir::EventZone::Battlefield),
+        to: ir::EventZone::Graveyard,
+    } = event
+    {
+        objects
+    } else if let ir::EventSpec::Object {
+        event: ir::ObjectEvent::LeavesBattlefield,
+        objects,
+    } = event
+    {
+        objects
+    } else {
+        return None;
+    };
+    if let Some(object) = watched(objects) {
+        *objects = ir::ObjectFilter::CardType(CardType::Creature);
+        return Some(Departed {
+            object,
+            alone: true,
+        });
+    }
+    let ir::ObjectFilter::AllOf(parts) = objects else {
+        return None;
+    };
+    let (position, object) = parts
+        .iter()
+        .enumerate()
+        .find_map(|(position, part)| watched(part).map(|object| (position, object)))?;
+    parts[position] = ir::ObjectFilter::CardType(CardType::Creature);
+    Some(Departed {
+        object,
+        alone: false,
+    })
+}
+
+/// Replace the object that damage names as its dealer or as the damaged one
+/// with any object, and return which it is and its part. The creation records
+/// the object, as for a departure.
+fn take_damage_object(event: &mut ir::EventSpec) -> Option<(Watched, DamageRecorded)> {
+    let ir::EventSpec::Damage(damage) = event else {
+        return None;
+    };
+    if let Some(object) = watched(&damage.sources) {
+        damage.sources = ir::ObjectFilter::Any;
+        return Some((object, DamageRecorded::Dealer));
+    }
+    let named = if let ir::DamageRecipients::Target { slot, index } = &damage.recipients {
+        Watched::Target(slot.0, *index)
+    } else if let ir::DamageRecipients::Objects(filter) = &damage.recipients {
+        watched(filter)?
+    } else {
+        return None;
+    };
+    damage.recipients = ir::DamageRecipients::Objects(ir::ObjectFilter::Any);
+    Some((named, DamageRecorded::Recipient))
+}
+
+/// Inside the created ability the watched object is the event's object.
+struct AsEventSubject {
+    slot: u16,
+    index: u16,
+}
+
+impl VisitorMut for AsEventSubject {
+    fn object_ref_end(&mut self, object: &mut ir::ObjectRef) {
+        if matches!(object, ir::ObjectRef::Target { slot, index }
+            if slot.0 == self.slot && *index == self.index)
+        {
+            *object = ir::ObjectRef::EventSubject;
+        }
+    }
+}
+
+/// Every event the watcher must observe happens after it exists (rule
+/// 603.7a). A watcher of any object needs the creation to be the last thing
+/// its resolution does, after no state change. A watcher of one object needs
+/// only that the object has not left. A damage watcher needs only that the
+/// resolution has dealt no damage and moved no permanent. A watcher of casts
+/// needs only that the resolution has cast nothing.
+fn check_timing(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    watcher: &NodeTriggered,
+    one_object: bool,
+    unchanged: bool,
+) -> Lowered<()> {
+    // Only a turn-based action declares attackers or blockers, or begins a
+    // step, so no instruction of this resolution is such an event.
+    if matches!(
+        watcher.trigger.spec.event,
+        TriggerEventKind::AttackersDeclared
+            | TriggerEventKind::BecomesBlocking
+            | TriggerEventKind::BecomesBlocked
+            | TriggerEventKind::StepOrPhase
+    ) || watcher.trigger.spec.event == TriggerEventKind::SpellCast
+        && scope.emitter.casts_no_spell()
+    {
+        return Ok(());
+    }
+    let gap = if !one_object && !scope.final_step {
+        "created trigger before a later instruction"
+    } else if !unchanged {
+        "created trigger after a state change"
+    } else {
+        return Ok(());
+    };
+    Err(refuse(lowering, operation, gap))
+}
+
+/// Whether the body so far emitted nothing that the watcher could miss, after
+/// the limits of the creator that hold for each watcher.
+fn check_creation(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    one_object: bool,
+    damage: bool,
+) -> Lowered<bool> {
+    let unchanged = if damage {
+        scope.emitter.deals_no_damage()
+    } else {
+        scope.emitter.only_continuous_creation() || one_object && scope.emitter.keeps_permanents()
+    };
+    // A mode hands its child to the whole modal ability.
+    let slot =
+        if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
+            "modal created trigger"
+        } else if lowering.origin == AbilityOrigin::Granted {
+            "granted created trigger"
+        } else if scope.extent == Extent::Branch {
+            "conditional created trigger"
+        } else if scope.mana_productions != 0 {
+            "created trigger in a mana ability"
+        } else if scope.scheduled.is_some() {
+            "second created ability"
+        } else if scope.bindings.announces()
+            && !scope.emitter.has_no_captures()
+            && scope.bindings.single_target().is_none()
+        {
+            // A capture of an illegal target stops every later delayed
+            // creation in the program. A spell whose only target is illegal
+            // does not resolve at all (rule 608.2b).
+            "created trigger creation value"
+        } else {
+            return Ok(unchanged);
+        };
+    Err(refuse(lowering, operation, slot))
+}
+
+fn duration_kind(duration: &ir::Duration) -> Option<DurationKind> {
+    use ir::Duration;
+    match duration {
+        Duration::EndOfTurn => Some(DurationKind::UntilEndOfTurn),
+        Duration::UntilNextTurn(ir::PlayerRef::AbilityController) => {
+            Some(DurationKind::UntilNextTurn {
+                player: DurationPlayer::EffectController,
+            })
+        }
+        Duration::EndOfCombat => Some(DurationKind::UntilEndOfCombat),
+        Duration::Indefinite => Some(DurationKind::Permanent),
+        Duration::UntilNextTurn(_)
+        | Duration::UntilEndOfNextTurn(_)
+        | Duration::WhileOnBattlefield(_)
+        | Duration::WhileControlled { .. }
+        | Duration::WhileMatches { .. }
+        | Duration::WhileExiled(_)
+        | Duration::UntilNext { .. }
+        | Duration::DuringNextUntapStep(_)
+        | Duration::DuringControllersNextUntapStep
+        | Duration::DuringNextTurn(_)
+        | Duration::Either(_)
+        | Duration::UntilPaid { .. }
+        | Duration::WhileAnyExiled(_)
+        | Duration::UntilCast(_)
+        | Duration::Primitive { .. }
+        | Duration::ExtraTurn(_)
+        | Duration::UntilEvent(_)
+        | Duration::While(_)
+        | Duration::WhileItMatches(_)
+        | Duration::ThroughNextTurn
+        | Duration::EndOfCombatOnNextTurn(_)
+        | Duration::UntilNextUntapStep(_)
+        | Duration::UntilLibraryTopChanges(_)
+        | Duration::ExtraCombat(_)
+        | Duration::WhilePlayerHasCounter { .. }
+        | Duration::UntilAnotherExiled { .. }
+        | Duration::DuringControllersNextUntapSteps(_)
+        | Duration::UntilStateBasedActionsChecked
+        | Duration::UntilEndOfNextUpkeep(_)
+        | Duration::WhileFaceUpPlane(_)
+        | Duration::WhileCastPermanentMatches { .. } => None,
+    }
+}
+
+/// Admit only a watcher whose every part the created-trigger collector reads.
+fn check_watcher(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+    watcher: &NodeTriggered,
+) -> Lowered<()> {
+    let NodeTriggered {
+        condition,
+        trigger,
+        body,
+        zones,
+    } = watcher;
+    let spec = &trigger.spec;
+    let captures = trigger.captures.as_deref().unwrap_or(&[]);
+    let zoneless = spec.from_zone.is_none() && spec.to_zone.is_none();
+    let (supported_condition, supported_captures, supported_subject) = if spec.event
+        == TriggerEventKind::SpellCast
+    {
+        (
+            zoneless
+                && matches!(
+                    spec.observation_condition,
+                    None | Some(
+                        TriggerObservationCondition::SpellCastOutsideHand
+                            | TriggerObservationCondition::SpellManaValueParity { .. }
+                            | TriggerObservationCondition::SpellManaValueAtMost(_)
+                            | TriggerObservationCondition::SpellManaValueAtLeast(_)
+                            | TriggerObservationCondition::SpellCardProperty(_)
+                            | TriggerObservationCondition::SpellTargetsPermanentTypes(_)
+                    )
+                ),
+            matches!(captures, [] | [TriggerCapture::SpellCaster]),
+            spec.subject == TriggerSubject::Any,
+        )
+    } else if spec.event == TriggerEventKind::ZoneChange {
+        (
+            !zoneless && spec.observation_condition.is_none(),
+            matches!(
+                captures,
+                [] | [TriggerCapture::ZoneChangeSuccessor | TriggerCapture::ZoneChangePredecessor]
+            ),
+            spec.subject == TriggerSubject::Any,
+        )
+    } else if spec.event == TriggerEventKind::Damage {
+        (
+            zoneless
+                && matches!(
+                    spec.observation_condition,
+                    None | Some(TriggerObservationCondition::DamagedPermanent(_))
+                ),
+            captures.is_empty(),
+            matches!(
+                spec.subject,
+                TriggerSubject::MatchingDamage(_) | TriggerSubject::ControlledCreatureCombatDamage
+            ),
+        )
+    } else if matches!(
+        spec.event,
+        TriggerEventKind::PermanentTapped | TriggerEventKind::BecomesUntapped
+    ) {
+        (
+            zoneless && spec.observation_condition.is_none(),
+            captures.is_empty(),
+            described(spec)
+                || spec.subject == TriggerSubject::Any
+                    && spec.object_filter.is_none()
+                    && spec.controller_scope == TriggerControllerScope::Any,
+        )
+    } else if spec.event == TriggerEventKind::AttackersDeclared {
+        (
+            zoneless,
+            matches!(captures, [] | [TriggerCapture::DefendingPlayer]),
+            described(spec) || grouped(spec),
+        )
+    } else if matches!(
+        spec.event,
+        TriggerEventKind::BecomesBlocking | TriggerEventKind::BecomesBlocked
+    ) {
+        (
+            zoneless && spec.observation_condition.is_none(),
+            captures.is_empty(),
+            described(spec) || grouped(spec),
+        )
+    } else if matches!(
+        spec.event,
+        TriggerEventKind::LifeGain | TriggerEventKind::LifeChange
+    ) {
+        (
+            zoneless && spec.observation_condition.is_none() && spec.object_filter.is_none(),
+            matches!(
+                captures,
+                [] | [TriggerCapture::LifeGained | TriggerCapture::LifeLost]
+            ),
+            spec.subject == TriggerSubject::Any,
+        )
+    } else if spec.event == TriggerEventKind::StepOrPhase {
+        (
+            zoneless
+                && spec.observation_condition.is_none()
+                && spec.object_filter.is_none()
+                && spec.controller_scope != TriggerControllerScope::ChosenPlayer,
+            captures.is_empty(),
+            spec.subject == TriggerSubject::Any,
+        )
+    } else {
+        return Err(refuse(lowering, operation, "created trigger event"));
+    };
+    let slot = if !trigger.alternatives.is_empty() || !spec.additional_events.is_empty() {
+        "created trigger with several events"
+    } else if !supported_subject {
+        "created trigger watched object"
+    } else if !supported_condition
+        || spec.step.is_some() != (spec.event == TriggerEventKind::StepOrPhase)
+        || spec.intervening_condition.is_some()
+        || spec.resolution_payment.is_some()
+        || spec.resolution_sacrifice.is_some()
+        || condition.is_some()
+    {
+        "created trigger event condition"
+    } else if !supported_captures {
+        "created trigger event value"
+    } else if zones.is_some()
+        || body.scheduled.is_some()
+        || !body.emblem.is_empty()
+        || body.modes.is_some()
+        || !body.continuous_grants.is_empty()
+        || body.land_return.is_some()
+        || body.keyword_actions.contains("Cloak")
+    {
+        "created trigger body ability"
+    } else {
+        return Ok(());
+    };
+    Err(refuse(lowering, operation, slot))
+}
+
+/// The shapes of a subject that the collector of a declaration or a tap tests
+/// for a created watcher.
+fn described(spec: &crate::TriggerSpec) -> bool {
+    group_trigger::is_described(spec)
+        && spec.controller_scope == TriggerControllerScope::Any
+        && !spec.exclude_source
+}
+
+fn grouped(spec: &crate::TriggerSpec) -> bool {
+    spec.subject == TriggerSubject::SimultaneousMatching
+        && matches!(
+            spec.object_filter,
+            Some(crate::TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                ..
+            })
+        )
+}

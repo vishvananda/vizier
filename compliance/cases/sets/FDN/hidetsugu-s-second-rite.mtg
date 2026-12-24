@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FDN.hidetsugu-s-second-rite";
+case = "The Rite does nothing at eleven or at three life and deals ten damage at exactly ten life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Hidetsugu's Second Rite"];
+covers = ["608.2c", "120.3a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 9 };
+  mana B = { white: 1 };
+  player A { life = 11; }
+  player B { life = 10; }
+  card oracle "749683c9-8cc0-4e8e-8d90-adda5e5f4e93" as $r1 { owner = A; zone = hand; }
+  card oracle "749683c9-8cc0-4e8e-8d90-adda5e5f4e93" as $r2 { owner = A; zone = hand; }
+  card oracle "749683c9-8cc0-4e8e-8d90-adda5e5f4e93" as $r3 { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $r1 targeting A;
+  A cast $r2 targeting B hold;
+  A pass priority;
+  B cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $r3 targeting B;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "117"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.ELD.burning-yard-trainer",
+    "set.ELD.burning-yard-trainer-foreign",
+    "set.ELD.burning-yard-trainer-legal",
+    "set.ELD.burning-yard-trainer-self"
+  ]
 }

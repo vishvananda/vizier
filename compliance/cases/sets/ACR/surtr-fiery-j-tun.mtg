@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.ACR.surtr-fiery-j-tun";
+case = "Surtr deals three damage for an artifact, a legendary and a Saga spell, and none for a plain creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Surtr, Fiery Jötun"];
+covers = ["603.2", "700.6", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "424084cf-418f-47b4-915f-b254c8adb3bd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $widow { owner = A; zone = hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sword hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $widow hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $saga hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $plain;
+}

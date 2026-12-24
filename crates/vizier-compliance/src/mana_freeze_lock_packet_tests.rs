@@ -365,7 +365,9 @@ pub(crate) fn mindwhisker_threshold_tracks_own_graveyard_and_optional_surveil() 
         "owner = B; zone = B.graveyard;",
     );
     facts(&run(&opponent, true), &["$enemy.power = 3;"]);
-    let removal = MIND.replace("state {", "state { mana A = { black: 1, colorless: 1 };");
+    // The cast is in upkeep, after the first step, so it pays from lands.
+    let removal = MIND.replace("state {", "state { card \"Swamp\" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; } card \"Swamp\" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }");
+    assert_ne!(removal, MIND);
     facts(
         &run(
             &append(

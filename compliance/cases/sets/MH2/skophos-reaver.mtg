@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH2.skophos-reaver";
+case = "Skophos Reaver is discarded and cast for its madness cost, and both Reavers have +2/+0 on their controller's turn only.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Skophos Reaver"];
+covers = ["702.35a", "613.4c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4bc0bdd5-32da-46df-b624-29a709efc676" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bc0bdd5-32da-46df-b624-29a709efc676" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A attack [$old] at B;
+  B attack [] at A;
+}

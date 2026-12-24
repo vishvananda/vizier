@@ -1,0 +1,11 @@
+legal;
+$card.tapped = false;
+B.life = 16;
+$card.counter["+1/+1"] = 1;
+$card.power = 4;
+$card.toughness = 5;
+$d2.zone = A.hand;
+$d1.zone = A.library;
+A.cards_drawn = 1;
+$theirland.zone = battlefield;
+stack.objects = [];

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.KLD.longtusk-cub";
+case = "Combat damage to a player gives two energy, and two energy buy one +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Longtusk Cub"];
+covers = ["510.1b", "603.2", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 1}; }
+  card oracle "d2e78392-096a-4bd0-be19-9c54dfb8451f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

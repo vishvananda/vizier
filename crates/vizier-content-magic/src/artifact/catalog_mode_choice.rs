@@ -7,6 +7,15 @@ use super::{
 use super::values::{decode_resolution_object_choice, encode_resolution_object_choice};
 
 const RESOLUTION_OBJECT_CHOICE: u32 = 1 << 29;
+/// The high bits of the maximum hold the mode history.
+const HISTORY_SHIFT: u16 = 14;
+/// The bits below the history hold the casting branch.
+const BRANCH_SHIFT: u16 = 11;
+/// Set in the maximum of a mode choice that is drawn at random.
+const RANDOM_CHOICE: u16 = 1 << 10;
+const OPPONENT_CHOICE: u16 = 1 << 9;
+/// The value of those bits for a count condition.
+const COUNT_CONDITION: u16 = 5;
 
 pub(super) fn encode(
     encoder: &mut Encoder,
@@ -53,7 +62,55 @@ pub(super) fn encode(
     if !choice.spree_costs.is_empty() {
         encode_ids(encoder, &choice.spree_costs)?;
     }
-    encoder.u16(choice.maximum);
+    let history = match choice.unchosen {
+        None => 0,
+        Some(crate::ModeHistory::ThisTurn) => 1,
+        Some(crate::ModeHistory::ThisGame) => 2,
+    };
+    let branch = match &choice.branch {
+        None => 0,
+        Some(crate::CastingBranch::Kicker) => 1,
+        Some(crate::CastingBranch::Gift) => 2,
+        Some(crate::CastingBranch::Teamwork) => 3,
+        Some(crate::CastingBranch::TeamworkBoth) => 6,
+        Some(crate::CastingBranch::AdditionalCost(_)) => 4,
+        Some(crate::CastingBranch::KickerModes) => 7,
+    };
+    // A branch has one mode to choose, so it has no count condition.
+    let branch = if choice.maximum_condition.is_some() {
+        COUNT_CONDITION
+    } else {
+        branch
+    };
+    if choice.maximum >= OPPONENT_CHOICE {
+        return Err(ArtifactError::InvalidReference);
+    }
+    let random = match choice.chooser {
+        crate::ModeChooser::Controller => 0,
+        crate::ModeChooser::Random => RANDOM_CHOICE,
+        crate::ModeChooser::Opponent => OPPONENT_CHOICE,
+    };
+    encoder.u16(choice.maximum | random | branch << BRANCH_SHIFT | history << HISTORY_SHIFT);
+    if let Some(crate::CastingBranch::AdditionalCost(cost)) = &choice.branch {
+        encode_id(encoder, cost.mana_cost);
+        encode_vec(encoder, &cost.additional_costs, additional_cost::encode)?;
+    }
+    if let Some(count) = &choice.maximum_condition {
+        match count.test {
+            crate::ModeCountTest::Chooser(program) => {
+                encoder.u16(0);
+                encode_id(encoder, program);
+            }
+            crate::ModeCountTest::SourceKicked => encoder.u16(1),
+            crate::ModeCountTest::Value { program, register } => {
+                encoder.u16(2);
+                encode_id(encoder, program);
+                encoder.u16(register);
+            }
+        }
+        encoder.u16(count.minimum);
+        encoder.u16(count.otherwise);
+    }
     encode_vec(encoder, &choice.modes, |encoder, mode| {
         encoder.u32(
             mode.ordinal
@@ -119,7 +176,11 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
     } else {
         None
     };
-    Ok(ModeChoiceDefinition {
+    let mut definition = ModeChoiceDefinition {
+        chooser: crate::ModeChooser::Controller,
+        branch: None,
+        maximum_condition: None,
+        unchosen: None,
         commander_both: minimum & (1 << 11) != 0,
         allow_repetition: minimum & (1 << 10) != 0,
         escalate: if minimum & (1 << 8) != 0 {
@@ -149,36 +210,82 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
                 | (1 << 9)
                 | (1 << 8)),
         maximum: decoder.u16()?,
-        modes: decoder.vec(|decoder| {
-            let ordinal = decoder.u32()?;
-            let targets = decoder.vec(decode_target)?;
-            let program = decode_id(decoder)?;
-            let continuous_programs = if ordinal & (1 << 30) != 0 {
-                decode_ids(decoder)?
-            } else {
-                Vec::new()
+        modes: Vec::new(),
+    };
+    definition.unchosen = match definition.maximum >> HISTORY_SHIFT {
+        0 => None,
+        1 => Some(crate::ModeHistory::ThisTurn),
+        2 => Some(crate::ModeHistory::ThisGame),
+        _ => return Err(ArtifactError::InvalidReference),
+    };
+    definition.branch = match (definition.maximum >> BRANCH_SHIFT) & 0b111 {
+        0 => None,
+        COUNT_CONDITION => {
+            let test = match decoder.u16()? {
+                0 => crate::ModeCountTest::Chooser(decode_id(decoder)?),
+                1 => crate::ModeCountTest::SourceKicked,
+                2 => crate::ModeCountTest::Value {
+                    program: decode_id(decoder)?,
+                    register: decoder.u16()?,
+                },
+                _ => return Err(ArtifactError::InvalidReference),
             };
-            let token_definitions = if ordinal & (1 << 31) != 0 {
-                decode_ids(decoder)?
-            } else {
-                Vec::new()
-            };
-            let resolution_object_choice = if ordinal & RESOLUTION_OBJECT_CHOICE != 0 {
-                Some(Box::new(
-                    decode_resolution_object_choice(decoder)?
-                        .ok_or(ArtifactError::InvalidReference)?,
-                ))
-            } else {
-                None
-            };
-            Ok(ModeDefinition {
-                continuous_programs,
-                token_definitions,
-                ordinal: ordinal & !((1 << 31) | (1 << 30) | RESOLUTION_OBJECT_CHOICE),
-                targets,
-                resolution_object_choice,
-                program,
-            })
-        })?,
-    })
+            definition.maximum_condition = Some(crate::ModeCountCondition {
+                test,
+                minimum: decoder.u16()?,
+                otherwise: decoder.u16()?,
+            });
+            None
+        }
+        1 => Some(crate::CastingBranch::Kicker),
+        2 => Some(crate::CastingBranch::Gift),
+        3 => Some(crate::CastingBranch::Teamwork),
+        6 => Some(crate::CastingBranch::TeamworkBoth),
+        7 => Some(crate::CastingBranch::KickerModes),
+        4 => Some(crate::CastingBranch::AdditionalCost(
+            crate::EntwineDefinition {
+                mana_cost: decode_id(decoder)?,
+                additional_costs: decoder.vec(additional_cost::decode)?,
+            },
+        )),
+        _ => return Err(ArtifactError::InvalidReference),
+    };
+    definition.chooser = match definition.maximum & (RANDOM_CHOICE | OPPONENT_CHOICE) {
+        0 => crate::ModeChooser::Controller,
+        RANDOM_CHOICE => crate::ModeChooser::Random,
+        OPPONENT_CHOICE => crate::ModeChooser::Opponent,
+        _ => return Err(ArtifactError::InvalidReference),
+    };
+    definition.maximum &= OPPONENT_CHOICE - 1;
+    definition.modes = decoder.vec(|decoder| {
+        let ordinal = decoder.u32()?;
+        let targets = decoder.vec(decode_target)?;
+        let program = decode_id(decoder)?;
+        let continuous_programs = if ordinal & (1 << 30) != 0 {
+            decode_ids(decoder)?
+        } else {
+            Vec::new()
+        };
+        let token_definitions = if ordinal & (1 << 31) != 0 {
+            decode_ids(decoder)?
+        } else {
+            Vec::new()
+        };
+        let resolution_object_choice = if ordinal & RESOLUTION_OBJECT_CHOICE != 0 {
+            Some(Box::new(
+                decode_resolution_object_choice(decoder)?.ok_or(ArtifactError::InvalidReference)?,
+            ))
+        } else {
+            None
+        };
+        Ok(ModeDefinition {
+            continuous_programs,
+            token_definitions,
+            ordinal: ordinal & !((1 << 31) | (1 << 30) | RESOLUTION_OBJECT_CHOICE),
+            targets,
+            resolution_object_choice,
+            program,
+        })
+    })?;
+    Ok(definition)
 }

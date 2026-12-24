@@ -125,8 +125,7 @@ pub(super) fn run(config: &PerformanceConfig) -> Result<CombatReport, Performanc
 }
 
 fn load_pack() -> Result<CardPack, PerformanceError> {
-    CardPack::from_artifact(super::p32::SUPPORTED_CARDPACK)
-        .map_err(|error| workload_error(error.to_string()))
+    CardPack::supported_playtest().map_err(|error| workload_error(error.to_string()))
 }
 
 fn reconcile_membership(engine: &mut MagicEngine, checked: bool) -> Result<(), PerformanceError> {
@@ -134,7 +133,7 @@ fn reconcile_membership(engine: &mut MagicEngine, checked: bool) -> Result<(), P
         &engine.state,
         &engine.pack,
         &engine.characteristic_rules,
-        &BTreeSet::from([engine.state.root_game]),
+        &[engine.state.root_game],
     )
     .map_err(|error| workload_error(error.to_string()))?;
     apply(&mut engine.state, events, checked)
@@ -185,6 +184,7 @@ fn build_fixture(pack: &CardPack) -> Result<Fixture, PerformanceError> {
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
         player_attacks: std::collections::BTreeSet::new(),
+        declared_defenders: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: CombatStage::BlockersDeclared,
         damage_step: None,

@@ -8,7 +8,7 @@ tags = ["set:CON", "Ember Weaver", "reach", "first-strike", "red permanent"];
 covers = ["702.7a", "702.17a"];
 
 state {
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   card "Ember Weaver" as $weaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Seal of Fire" as $red { owner = A; controller = A; zone = battlefield; }

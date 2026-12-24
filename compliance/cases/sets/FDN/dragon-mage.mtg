@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.FDN.dragon-mage";
+case = "Dragon Mage deals combat damage to a player and each player discards the hand and draws seven cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Dragon Mage"];
+covers = ["603.2", "121.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eab71e4e-27c3-4c41-b95f-259c1d14b97a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h1 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b8;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b7;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b6;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b5;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+  }
+}
+
+actions {
+  A attack [$card] at B;
+}

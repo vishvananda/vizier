@@ -11,8 +11,16 @@
     "748z",
     "791"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.LTR.the-one-ring",
+    "set.LTR.the-one-ring-draw",
+    "set.LTR.the-one-ring-returned",
+    "set.LTR.the-one-ring-two"
+  ]
 }

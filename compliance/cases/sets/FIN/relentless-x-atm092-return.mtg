@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.relentless-x-atm092-return";
+case = "X-ATM092 returns tapped with a finality counter and is exiled when it would die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Relentless X-ATM092"];
+covers = ["602.2b", "113.6k", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "50994df7-300d-4e30-897a-0974dc0820ee" as $card { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $murder targeting $card;
+}

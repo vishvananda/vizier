@@ -226,3 +226,28 @@ fn declining_target_replacement_keeps_the_copied_targets() {
         engine.state
     );
 }
+
+/// One copy of one spell, with 1,000 unrelated permanents on the battlefield.
+#[test]
+fn a_spell_copy_beside_a_thousand_unrelated_permanents_is_one_copy() {
+    const BEAR: &str = "00000000-0000-4000-8000-000000000042";
+    let pack = CardPack::from_json_lines(&format!(
+        "{COPY_SPELL_CARDS}\n{}",
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000042","name":"Plain Bear","layout":"normal","mana_cost":"{0}","type_line":"Creature — Bear","oracle_text":"","power":"2","toughness":"2"}"#,
+    ))
+    .expect("spell-copy card pack");
+    let group = |oracle, zone, count| (pack.id_for_oracle(oracle).expect("card"), zone, count);
+    let groups = [
+        group(FORK, ZoneKind::Hand, 1),
+        group(BOLT, ZoneKind::Hand, 1),
+        group(BEAR, ZoneKind::Battlefield, 1_000),
+    ];
+    let mut engine =
+        crate::game::test_support::crowded_engine(MatchId(*b"copy-spell-scale"), pack, &groups);
+    let mut command = 1;
+    let (original, decision) = suspend_fork(&mut engine, &mut command);
+    committed(&engine.submit(meta(&engine, PlayerId(1), command), decision.cancel()));
+    let stack = engine.stack_objects();
+    assert_eq!(stack.len(), 2);
+    assert_eq!(stack[0], original);
+}

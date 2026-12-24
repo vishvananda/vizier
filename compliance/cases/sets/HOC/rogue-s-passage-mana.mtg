@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOC.rogue-s-passage-mana";
+case = "The mana ability adds 1 colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Rogue's Passage"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f29dc596-2121-4421-8463-15f6c2e8b9b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

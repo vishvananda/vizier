@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.fretwork-colony";
+case = "Fretwork Colony cannot block and pays one life for a counter in its controller's upkeep ()";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Fretwork Colony"];
+covers = ["509.1b", "503.1a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "95f5ddb6-e3e5-4b35-88ac-eae192783eda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

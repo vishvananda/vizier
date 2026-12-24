@@ -14,6 +14,16 @@ use crate::state::{
     RulesSource, TargetRef, ZoneChangeRequest, ZoneKind,
 };
 
+/// What a permanent enters the battlefield with.
+struct EntryState<'a> {
+    counters: BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
+    designations: Vec<DesignationState>,
+    copy: Option<CopyState>,
+    /// The object or player that an Aura enters attached to.
+    attachment: Option<&'a TargetRef>,
+    tapped: bool,
+}
+
 #[derive(Default)]
 pub(super) struct EntryExileResolution {
     pub(super) exiled: Vec<ObjectId>,
@@ -25,8 +35,100 @@ pub(super) struct EntryExileResolution {
 #[derive(Default)]
 struct PermanentEntryOptions {
     copy: Option<CopyState>,
+    /// The chosen host of an Aura copy (CR 303.4f).
+    host: Option<ObjectId>,
     life_payment: Option<i64>,
     entry_exile: EntryExileResolution,
+}
+
+/// The counters that an entry brings, by their kind.
+type EntryCounters = BTreeMap<crate::state::CounterKindId, crate::state::GameInt>;
+
+/// The counters that the entry's costs, the changes of an entry copy, a mana
+/// rider and a spell change add.
+fn add_granted_counters(
+    entry_view: &MagicEngine,
+    object: ObjectId,
+    (from_exile, applied): (&EntryCounters, Option<&EntryCounters>),
+    counters: &mut EntryCounters,
+) -> Result<(), EngineFault> {
+    add_entry_counters(counters, from_exile)?;
+    if let Some(applied) = applied {
+        add_entry_counters(counters, applied)?;
+    }
+    add_mana_rider_counters(entry_view, object, counters)?;
+    super::spell_change::add_entry_counters(entry_view.rules_query(), object, counters)
+}
+
+/// The controller of a face-down entry keeps the knowledge of the card.
+fn face_down_reveal(
+    entry_view: &MagicEngine,
+    controller: PlayerId,
+    request: &ZoneChangeRequest,
+    successor: ObjectId,
+) -> Result<Option<MagicEventKind>, EngineFault> {
+    super::knowledge::moved_object_mutation(
+        entry_view.rules_query(),
+        &RulesSource::Rule(super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS),
+        controller,
+        request,
+        successor,
+    )
+}
+
+/// Whether a continuous effect, a printed ability or the permission to cast
+/// makes the entering permanent enter tapped.
+fn enters_tapped_from_rules(
+    entry_view: &MagicEngine,
+    object: ObjectId,
+    controller: PlayerId,
+    copy: Option<&CopyState>,
+    (abilities, face_down): (&[vizier_content_magic::AbilityDefId], bool),
+) -> Result<bool, EngineFault> {
+    let global_entry_tapped = if face_down {
+        false
+    } else {
+        entry_view
+            .rules_query()
+            .permanent_types_enter_tapped(object, controller, copy)?
+    };
+
+    let printed_entry_tapped = !face_down
+        && entry_view
+            .rules_query()
+            .entry_abilities_enter_tapped(object, abilities, controller)?;
+
+    let permitted_entry_tapped =
+        super::spell_change::enters_tapped(entry_view.rules_query(), object)?;
+    Ok(printed_entry_tapped || global_entry_tapped || permitted_entry_tapped)
+}
+
+/// The cards that the entry exiles go on the record of the permanent (rule
+/// 607.2a). The batch names their new objects, so it is then made again.
+fn record_entry_exiles(
+    entry_view: &MagicEngine,
+    object: ObjectId,
+    request: &mut ZoneChangeRequest,
+    requests: &mut [ZoneChangeRequest],
+    mut batch: crate::state::ZoneChangeBatch,
+) -> Result<crate::state::ZoneChangeBatch, crate::state::ZoneChangeError> {
+    if super::exile_record::reading_card(&entry_view.state, entry_view.pack.catalog(), object)
+        .is_some()
+        && requests.len() > 1
+    {
+        let exiled = batch.transitions.iter().skip(1).flat_map(|transition| {
+            transition
+                .successors
+                .iter()
+                .map(|successor| successor.object.id)
+        });
+        request
+            .entering_designations
+            .extend(exiled.map(|card| super::exile_record::entry(&entry_view.state, card)));
+        requests[0] = request.clone();
+        batch = entry_view.zone_batch(requests)?;
+    }
+    Ok(batch)
 }
 
 impl MagicEngine {
@@ -85,6 +187,30 @@ impl MagicEngine {
         )
     }
 
+    /// Commit a permanent spell that entered as a copy of an Aura.
+    pub(super) fn commit_permanent_entry_hosted(
+        &mut self,
+        meta: MagicCommandMeta,
+        object: ObjectId,
+        controller: PlayerId,
+        designations: Vec<DesignationState>,
+        copy: Option<CopyState>,
+        host: ObjectId,
+    ) -> MagicOutcome {
+        self.commit_permanent_entry_with_options(
+            meta,
+            object,
+            controller,
+            designations,
+            PermanentEntryOptions {
+                copy,
+                host: Some(host),
+                life_payment: None,
+                entry_exile: EntryExileResolution::default(),
+            },
+        )
+    }
+
     pub(super) fn commit_permanent_entry(
         &mut self,
         meta: MagicCommandMeta,
@@ -136,6 +262,7 @@ impl MagicEngine {
             designations,
             PermanentEntryOptions {
                 copy,
+                host: None,
                 life_payment,
                 entry_exile: EntryExileResolution::default(),
             },
@@ -158,6 +285,7 @@ impl MagicEngine {
             designations,
             PermanentEntryOptions {
                 copy,
+                host: None,
                 life_payment: None,
                 entry_exile,
             },
@@ -174,6 +302,7 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let PermanentEntryOptions {
             copy,
+            host,
             life_payment,
             entry_exile,
         } = options;
@@ -197,8 +326,30 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         }
         let attachment = match super::aura_resolution::attachment_target(self, object) {
-            Ok(value) => value,
+            Ok(value) => value.or_else(|| host.map(TargetRef::Object)),
             Err(error) => return faulted(error),
+        };
+        // An Aura copy that can enchant nothing does not enter (CR 303.4g).
+        if attachment.is_none()
+            && copy
+                .as_ref()
+                .is_some_and(|copy| super::copy_entry::is_aura(entry_view, copy))
+        {
+            return self.commit_entry_to_owner_graveyard(meta, object, Vec::new());
+        }
+        let applied = match copy.as_ref() {
+            Some(copy) if copy.copied_from != ObjectReference::Live(object) => {
+                let Some(original) = super::copy_entry::values(entry_view, object) else {
+                    return faulted(EngineFault::Characteristics);
+                };
+                match super::copy_entry_changes::applied(
+                    entry_view, object, controller, &original, copy,
+                ) {
+                    Ok(applied) => applied.map(|applied| (applied, copy.clone())),
+                    Err(error) => return faulted(error),
+                }
+            }
+            Some(_) | None => None,
         };
         let Some(definition) = entry_view.card_definition(object) else {
             return faulted(EngineFault::SpellDefinition);
@@ -218,96 +369,99 @@ impl MagicEngine {
                 Err(error) => return faulted(error),
             }
         };
-        let mut counters = if face_down {
-            std::collections::BTreeMap::new()
-        } else {
-            match super::permanent_entry_programs::counters(
-                entry_view,
-                object,
-                &abilities,
-                controller,
-                &designations,
-                copy.as_ref(),
-            ) {
-                Ok(counters) => counters,
-                Err(error) => return faulted(error),
-            }
-        };
-        for (&kind, &count) in &entry_exile.counters {
-            if count == crate::state::GameInt::ZERO {
-                continue;
-            }
-            if let Some(total) = counters.get_mut(&kind) {
-                let Ok(next) = total.checked_add(count) else {
-                    return faulted(EngineFault::ProgramEvaluation);
-                };
-                *total = next;
-            } else {
-                counters.insert(kind, count);
-            }
-        }
-        let global_entry_tapped = if face_down {
-            false
-        } else {
-            match entry_view.rules_query().permanent_types_enter_tapped(
-                object,
-                controller,
-                copy.as_ref(),
-            ) {
-                Ok(value) => value,
-                Err(error) => return faulted(error),
-            }
-        };
-
-        let mut request = ZoneChangeRequest::move_to(
-            object,
-            entry_view.state.active_game_id(),
-            entry_view.location(ZoneKind::Battlefield, None),
-            RegionPlacement::Top,
-            super::actions::permanent(
-                controller,
-                entry_view.state.next_timestamp,
-                sneak
-                    || (!face_down
-                        && (entry_view.pack.abilities_enter_tapped(&abilities)
-                            || global_entry_tapped)),
-            ),
-        )
-        .with_counters(counters);
-        if super::bestow::bestowed(&entry_view.state, object) {
-            request =
-                request.with_cast_method(attachment.as_ref().map(|_| super::bestow::BESTOW_CAST));
-        }
-        if let Some(copy) = copy {
-            request = request.with_copy_state(copy);
-        }
-        let entry_abilities = if face_down { &[][..] } else { &abilities[..] };
-        let riot_instances = match entry_view
-            .rules_query()
-            .riot_instances_for_entry_move(&request, entry_abilities)
-        {
-            Ok(value) => value,
+        let counters = entry_view.printed_entry_counters(
+            (object, controller),
+            (&abilities, face_down),
+            (&designations, copy.as_ref()),
+        );
+        let mut counters = match counters {
+            Ok(counters) => counters,
             Err(error) => return faulted(error),
         };
         let mut designations = designations;
-        if let crate::state::ZoneDestination::Move { counters, .. } = &mut request.destination
-            && let Err(error) = entry_choices::apply(
-                &entry_view.pack,
-                entry_abilities,
-                riot_instances,
-                &mut designations,
-                counters,
-            )
-        {
+        add_mana_rider_haste(entry_view, object, &mut designations);
+        if let Err(error) = entry_view.record_spell_facts(object, &mut designations) {
             return faulted(error);
         }
-        request.entering_designations = designations;
+        let entry_abilities = if face_down { &[][..] } else { &abilities[..] };
+        let offers = match super::entry_payment::settle(
+            entry_view,
+            controller,
+            object,
+            entry_abilities,
+            &mut designations,
+        ) {
+            Ok(offers) => offers,
+            Err(error) => return faulted(error),
+        };
+        let reveals = offers
+            .reveals
+            .iter()
+            .map(|card| (controller, *card))
+            .collect::<Vec<_>>();
+        let revealed = match super::entry_payment::reveal_events(entry_view, object, &reveals) {
+            Ok(events) => events,
+            Err(error) => return faulted(error),
+        };
+        let life_payment = if offers.life > 0 {
+            Some(life_payment.unwrap_or(0).saturating_add(offers.life))
+        } else {
+            life_payment
+        };
+        let listed = match &applied {
+            Some((applied, copy)) => match applied.counters(entry_view, object, controller, copy) {
+                Ok(listed) => Some(listed),
+                Err(error) => return faulted(error),
+            },
+            None => None,
+        };
+        if let Err(error) = add_granted_counters(
+            entry_view,
+            object,
+            (&entry_exile.counters, listed.as_ref()),
+            &mut counters,
+        ) {
+            return faulted(error);
+        }
+        let tapped_by_rules = match enters_tapped_from_rules(
+            entry_view,
+            object,
+            controller,
+            copy.as_ref(),
+            (&abilities, face_down),
+        ) {
+            Ok(value) => value,
+            Err(error) => return faulted(error),
+        };
+
+        let tapped = sneak
+            || tapped_by_rules
+            || applied
+                .as_ref()
+                .is_some_and(|(applied, _)| applied.tapped());
+        let state = EntryState {
+            counters,
+            designations,
+            copy,
+            attachment: attachment.as_ref(),
+            tapped,
+        };
+        let entry = (&offers, entry_abilities);
+        let mut request = match entry_view.entry_request((object, controller), entry, state) {
+            Ok(request) => request,
+            Err(error) => return faulted(error),
+        };
         let mut requests = vec![request.clone()];
         requests.extend(entry_exile_moves(
             entry_view,
+            object,
             entry_exile.exiled.iter().copied(),
         ));
-        let Ok(mut batch) = entry_view.zone_batch(&requests) else {
+        let Ok(batch) = entry_view.zone_batch(&requests) else {
+            return faulted(EngineFault::ZoneChange);
+        };
+        let batch = record_entry_exiles(entry_view, object, &mut request, &mut requests, batch);
+        let Ok(mut batch) = batch else {
             return faulted(EngineFault::ZoneChange);
         };
         let Some(transition) = batch.transitions.first_mut() else {
@@ -328,20 +482,10 @@ impl MagicEngine {
             .then(|| start_resolving(self, object))
             .into_iter()
             .collect::<Vec<_>>();
+        mutations.extend(revealed);
         mutations.push(MagicEventKind::ZoneChanged(batch));
         if let Some(target) = attachment {
-            let event = match target {
-                TargetRef::Object(object) => {
-                    super::aura_resolution::attachment_event(entry_view, successor_id, object)
-                }
-                TargetRef::Player(player) => super::aura_resolution::player_attachment_event(
-                    entry_view,
-                    successor_id,
-                    player,
-                ),
-                TargetRef::Team(_) => Err(EngineFault::ProgramEvaluation),
-            };
-            match event {
+            match entry_attachment(entry_view, successor_id, &target) {
                 Ok(event) => mutations.push(event),
                 Err(error) => return faulted(error),
             }
@@ -356,6 +500,18 @@ impl MagicEngine {
         ) {
             return faulted(error);
         }
+        if let Some((applied, copy)) = &applied
+            && let Err(error) = applied.append_effects(
+                entry_view,
+                &entry_view.state,
+                successor_id,
+                controller,
+                copy,
+                &mut mutations,
+            )
+        {
+            return faulted(error);
+        }
         if let Some(payment) = life_payment
             && let Err(error) = super::trigger_effect::push_life_change(
                 entry_view.rules_query(),
@@ -367,20 +523,109 @@ impl MagicEngine {
             return faulted(error);
         }
         if face_down {
-            match super::knowledge::moved_object_mutation(
-                entry_view.rules_query(),
-                &RulesSource::Rule(super::face_down_cast::FACE_DOWN_CAST_WITH_REVEAL_REPLACEMENTS),
-                controller,
-                &request,
-                successor_id,
-            ) {
-                Ok(Some(event)) => mutations.push(event),
-                Ok(None) => {}
+            match face_down_reveal(entry_view, controller, &request, successor_id) {
+                Ok(reveal) => mutations.extend(reveal),
                 Err(error) => return faulted(error),
             }
         }
         mutations.push(stop_resolving(self, object));
         entry_exile.commit(self, meta, object, successor_id, mutations, sneak_entry)
+    }
+
+    /// The counters that the permanent's own text and its impending cost
+    /// give it as it enters.
+    fn printed_entry_counters(
+        &self,
+        (object, controller): (ObjectId, PlayerId),
+        (abilities, face_down): (&[vizier_content_magic::AbilityDefId], bool),
+        (designations, copy): (&[DesignationState], Option<&CopyState>),
+    ) -> Result<BTreeMap<crate::state::CounterKindId, crate::state::GameInt>, EngineFault> {
+        let mut counters = if face_down {
+            BTreeMap::new()
+        } else {
+            super::permanent_entry_programs::counters(
+                self,
+                object,
+                abilities,
+                controller,
+                designations,
+                copy,
+            )?
+        };
+        // Rule 702.176a: a spell cast for its impending cost.
+        if let Some(count) = super::impending::entry_counters(self, object) {
+            let total = counters
+                .entry(super::TIME_COUNTER)
+                .or_insert(crate::state::GameInt::ZERO);
+            let sum = total.get().checked_add(count);
+            *total = crate::state::GameInt::new(sum.ok_or(EngineFault::ProgramEvaluation)?);
+        }
+        Ok(counters)
+    }
+
+    /// The permanent keeps the record of the spell (rule 400.7d): the cards
+    /// that the casting costs exiled, the kicks and the costs paid.
+    fn record_spell_facts(
+        &self,
+        object: ObjectId,
+        designations: &mut Vec<DesignationState>,
+    ) -> Result<(), EngineFault> {
+        let Some(spell) = self.state.objects().get(object) else {
+            return Ok(());
+        };
+        designations.extend(super::exile_record::entries_of(spell).cloned());
+        let created = self.state.next_timestamp;
+        super::kicker_record::entry(spell, created, designations)?;
+        super::cast_costs::entry(spell, created, designations)
+    }
+
+    /// The move of the permanent to the battlefield, with what it enters with.
+    fn entry_request(
+        &self,
+        (object, controller): (ObjectId, PlayerId),
+        (offers, entry_abilities): (
+            &super::entry_payment::Settlement,
+            &[vizier_content_magic::AbilityDefId],
+        ),
+        state: EntryState<'_>,
+    ) -> Result<ZoneChangeRequest, EngineFault> {
+        let EntryState {
+            counters,
+            mut designations,
+            copy,
+            attachment,
+            tapped,
+        } = state;
+        let mut request = ZoneChangeRequest::move_to(
+            object,
+            self.state.active_game_id(),
+            self.location(ZoneKind::Battlefield, None),
+            RegionPlacement::Top,
+            super::actions::permanent(controller, self.state.next_timestamp, tapped),
+        )
+        .with_counters(counters);
+        super::entry_payment::apply_to_request(offers, &mut request)?;
+        if super::bestow::bestowed(&self.state, object) {
+            request =
+                request.with_cast_method(attachment.as_ref().map(|_| super::bestow::BESTOW_CAST));
+        }
+        if let Some(copy) = copy {
+            request = request.with_copy_state(copy);
+        }
+        let riot_instances = self
+            .rules_query()
+            .riot_instances_for_entry_move(&request, entry_abilities)?;
+        if let crate::state::ZoneDestination::Move { counters, .. } = &mut request.destination {
+            entry_choices::apply(
+                &self.pack,
+                entry_abilities,
+                riot_instances,
+                &mut designations,
+                counters,
+            )?;
+        }
+        request.entering_designations = designations;
+        Ok(request)
     }
 
     pub(super) fn commit_entry_to_owner_graveyard(
@@ -399,7 +644,7 @@ impl MagicEngine {
             RegionPlacement::Top,
             ObjectRole::ZoneCard,
         );
-        let exile = entry_exile_moves(self, exiled).collect::<Vec<_>>();
+        let exile = entry_exile_moves(self, object, exiled).collect::<Vec<_>>();
         self.commit_with_state_based_plan(
             meta,
             RulesSource::Object(ObjectReference::Live(object)),
@@ -418,19 +663,130 @@ impl MagicEngine {
     }
 }
 
+/// The exiles that the entry of `entering` instructs.
 pub(super) fn entry_exile_moves(
     engine: &MagicEngine,
+    entering: ObjectId,
     objects: impl IntoIterator<Item = ObjectId>,
 ) -> impl Iterator<Item = ZoneChangeRequest> {
     let game = engine.state.active_game_id();
     let exile = engine.location(ZoneKind::Exile, None);
+    let record = super::exile_record::reading_card(&engine.state, engine.pack.catalog(), entering);
     objects.into_iter().map(move |object| {
-        ZoneChangeRequest::move_to(
+        let mut request = ZoneChangeRequest::move_to(
             object,
             game,
             exile,
             RegionPlacement::Top,
             ObjectRole::ZoneCard,
-        )
+        );
+        request.exiled_with = record;
+        request
     })
+}
+
+/// Each mana with this rider adds one counter (CR 106.6a, 614.1c).
+fn add_mana_rider_counters(
+    engine: &MagicEngine,
+    object: ObjectId,
+    counters: &mut BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
+) -> Result<(), EngineFault> {
+    let Some(ObjectRole::Spell(spell)) =
+        engine.state.objects().get(object).map(|state| &state.role)
+    else {
+        return Ok(());
+    };
+    for payment in &spell.payment.payments {
+        if !payment
+            .riders
+            .contains(&crate::state::ManaRiderId::PLUS_ONE_COUNTER)
+        {
+            continue;
+        }
+        let total = counters
+            .entry(super::PLUS_ONE_PLUS_ONE_COUNTER)
+            .or_insert(crate::state::GameInt::ZERO);
+        *total = total
+            .checked_add(payment.amount)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+    }
+    Ok(())
+}
+
+/// Mana with a haste rider gives the permanent haste, for good or until the
+/// turn ends (CR 106.6a, 400.7a). The longer haste is kept.
+fn add_mana_rider_haste(
+    engine: &MagicEngine,
+    object: ObjectId,
+    designations: &mut Vec<crate::state::DesignationState>,
+) {
+    use crate::state::{Duration, ManaRiderId};
+    let Some(ObjectRole::Spell(spell)) =
+        engine.state.objects().get(object).map(|state| &state.role)
+    else {
+        return;
+    };
+    let paid = |rider| {
+        spell
+            .payment
+            .payments
+            .iter()
+            .any(|payment| payment.riders.contains(&rider))
+    };
+    let query = engine.rules_query();
+    let duration = if paid(ManaRiderId::HASTE) {
+        Duration::Permanent
+    } else if paid(ManaRiderId::HASTE_UNTIL_END_OF_TURN) {
+        Duration::UntilEndOfTurn(crate::state::TurnIdRef {
+            game: query.address().game,
+            flow: query.active_flow_id(),
+            turn: query.active_flow().turn.turn,
+        })
+    } else {
+        return;
+    };
+    let mut id = crate::state::DesignationOccurrenceId(query.next_transaction().0);
+    while designations.iter().any(|record| record.id == id) {
+        id.0 = id.0.wrapping_add(1);
+    }
+    designations.push(crate::state::DesignationState {
+        id,
+        kind: crate::state::MANA_HASTE_DESIGNATION,
+        slot: 0,
+        value: crate::state::TypedValue::Bool(true),
+        source: crate::state::RulesSource::Rule(super::mana::MANA_HASTE_RULE),
+        created_at: query.next_timestamp(),
+        duration,
+    });
+}
+
+/// Counters that the entry cost gives add to the counters of the permanent.
+fn add_entry_counters(
+    counters: &mut BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
+    added: &BTreeMap<crate::state::CounterKindId, crate::state::GameInt>,
+) -> Result<(), EngineFault> {
+    for (&kind, &count) in added {
+        if count == crate::state::GameInt::ZERO {
+            continue;
+        }
+        let total = counters.entry(kind).or_insert(crate::state::GameInt::ZERO);
+        *total = total
+            .checked_add(count)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+    }
+    Ok(())
+}
+
+fn entry_attachment(
+    engine: &MagicEngine,
+    entered: ObjectId,
+    host: &TargetRef,
+) -> Result<MagicEventKind, EngineFault> {
+    match host {
+        &TargetRef::Object(host) => super::aura_resolution::attachment_event(engine, entered, host),
+        &TargetRef::Player(host) => {
+            super::aura_resolution::player_attachment_event(engine, entered, host)
+        }
+        TargetRef::Team(_) => Err(EngineFault::ProgramEvaluation),
+    }
 }

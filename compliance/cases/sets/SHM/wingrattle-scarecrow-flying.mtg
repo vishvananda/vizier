@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SHM.wingrattle-scarecrow-flying";
+case = "With a blue creature Wingrattle Scarecrow flies over Fault Line, and an opposing black creature gives it no persist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Wingrattle Scarecrow"];
+covers = ["611.3a", "702.9a", "702.79a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "034264da-a404-4037-b215-b095bba77490" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51a886f2-9b0a-4964-9d59-99dc1a68a97c" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 2; };
+  A cast $murder targeting $card;
+}

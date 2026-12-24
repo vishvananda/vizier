@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.GPT.gatherer-of-graces";
+case = "Two attached Auras give plus two, and sacrificing an Aura on another creature regenerates the Gatherer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Gatherer of Graces"];
+covers = ["613.4c", "602.2b", "701.21a", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, white: 1, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "3b19054c-ba33-44b4-b328-bb8ea3f52dab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pacifism { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $spare { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A cast $pacifism targeting $card;
+  A cast $spare targeting $bear;
+  A activate $card ability printed 2 choosing { sacrifice = $spare; };
+  A pass priority;
+  B cast $murder targeting $card;
+}

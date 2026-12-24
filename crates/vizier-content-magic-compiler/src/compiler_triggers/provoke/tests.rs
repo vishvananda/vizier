@@ -62,10 +62,7 @@ pub(crate) fn printed_forms_roundtrip_and_reject_altered_contracts() {
     let mut metadata_only: serde_json::Value = serde_json::from_str(&source("")).unwrap();
     metadata_only["keywords"] = serde_json::json!(["Provoke"]);
     assert!(compile_json_line(&metadata_only.to_string(), &ruleset).is_err());
-    assert_eq!(vizier_rules::CapturedRuleKind::BlockSourceIfAble.tag(), 13);
-    assert_eq!(
-        vizier_rules::CapturedRuleKind::from_tag(13),
-        Some(vizier_rules::CapturedRuleKind::BlockSourceIfAble)
-    );
+    // Tag 13 named the retired requirement of one attacker.
+    assert!(vizier_rules::CapturedRuleKind::from_tag(13).is_none());
     assert!(vizier_rules::CapturedRuleKind::from_tag(255).is_none());
 }

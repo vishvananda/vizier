@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$sliv.zone = battlefield;
+battlefield.objects = [$card, $sliv, $m1, $m2, $m3, $m4, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Vibranium"];
+$created_token_2.card_types = ["Artifact"];
+$created_token_1.tapped = true;
+$created_token_2.tapped = true;
+$m1.tapped = true;
+$m2.tapped = false;

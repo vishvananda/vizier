@@ -121,6 +121,7 @@ pub(super) fn encode_bound(input: &crate::state::ProgramEvaluation) -> private::
         clash_replenished_work,
         completed_vote,
         entry_copy_answers,
+        awaits_discard_placement,
         continuation,
         requests,
     } = input;
@@ -142,6 +143,7 @@ pub(super) fn encode_bound(input: &crate::state::ProgramEvaluation) -> private::
                 }),
             })
             .collect(),
+        awaits_discard_placement: *awaits_discard_placement,
         continuation: Some(encode(continuation)),
         requests: requests.iter().map(request::encode).collect(),
     }
@@ -179,6 +181,7 @@ pub(super) fn decode_bound(
             .transpose()?
             .map(Box::new),
         entry_copy_answers,
+        awaits_discard_placement: input.awaits_discard_placement,
         continuation: decode(required(input.continuation, "evaluation.continuation")?)?,
         requests: input
             .requests

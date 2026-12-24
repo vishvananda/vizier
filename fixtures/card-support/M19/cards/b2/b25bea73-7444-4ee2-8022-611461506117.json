@@ -5,8 +5,17 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.planeswalker.last_counter_held_control",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.J25.ajani-adversary-of-tyrants",
+    "set.J25.ajani-adversary-of-tyrants-return",
+    "set.J25.ajani-adversary-of-tyrants-return-big",
+    "set.J25.ajani-adversary-of-tyrants-three",
+    "set.J25.ajani-adversary-of-tyrants-ultimate"
+  ]
 }

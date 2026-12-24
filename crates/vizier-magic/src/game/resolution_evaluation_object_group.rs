@@ -12,6 +12,7 @@ use crate::state::EvaluationRequest;
 pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
     super::object_selection::pending(engine)
         || super::simultaneous_sacrifice::pending(engine)
+        || super::players_selection::pending(engine)
         || super::voting::pending(engine)
         || super::region_card_move::pending(engine)
         || super::devour::pending(engine)
@@ -30,6 +31,7 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
 pub(in crate::game) fn sorts_candidate_handles(engine: &MagicEngine, ordered: bool) -> bool {
     super::object_selection::pending(engine)
         || (!ordered && super::simultaneous_sacrifice::pending(engine))
+        || super::players_selection::pending(engine)
         || super::library_top::pending(engine)
         || super::basic_land_search::pending(engine)
         || super::region_card_move::pending(engine)
@@ -57,6 +59,9 @@ pub(in crate::game) fn rebuild(
         }
         Kind::CoordinatedLandSelection => {
             super::coordinated_prefix::rebuild(engine, object, chooser, prior)
+        }
+        Kind::LibrarySelection if super::players_selection::supports(engine, object) => {
+            super::players_selection::rebuild(engine, object, chooser, prior)
         }
         Kind::CleanupDiscard | Kind::LibrarySelection => {
             let evaluation =
@@ -104,6 +109,9 @@ fn expected(
         }
         Some(EvaluationRequest::SimultaneousSacrifice(_)) => {
             super::simultaneous_sacrifice::group(engine, cursor)
+        }
+        Some(EvaluationRequest::PlayersObjectSelection(_)) => {
+            super::players_selection::group(engine, cursor)
         }
         Some(EvaluationRequest::PublicLibraryPiles(_)) => {
             super::public_library_piles::group(engine, cursor)
@@ -233,6 +241,14 @@ pub(in crate::game) fn resume(
     {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
+    if let Some(EvaluationRequest::ObjectSelection(request)) = cursor
+        .evaluation
+        .as_ref()
+        .and_then(|evaluation| evaluation.requests.front())
+        && !super::object_selection::answer_meets_condition(engine, request, objects)
+    {
+        return rejected(CommandRejection::IllegalObjectDecision);
+    }
     let Some(mut evaluation) = cursor.evaluation.clone() else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
@@ -265,6 +281,10 @@ pub(in crate::game) fn resume(
         return engine.record_resumed_outcome(key, meta, command, outcome);
     }
     let request_count = evaluation.requests.len();
+    let moves_selected_cards = matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::RegionCardMove(_) | EvaluationRequest::BasicLandSearch(_))
+    );
     let prefix = match evaluation.requests.front() {
         Some(EvaluationRequest::ResourcePayment(_)) => {
             super::resource_payment::apply_answer(engine, subject, &mut evaluation, objects)
@@ -291,6 +311,9 @@ pub(in crate::game) fn resume(
         Some(EvaluationRequest::SimultaneousSacrifice(_)) => {
             super::simultaneous_sacrifice::apply_answer(engine, subject, &mut evaluation, objects)
         }
+        Some(EvaluationRequest::PlayersObjectSelection(_)) => {
+            super::players_selection::apply_answer(engine, subject, &mut evaluation, objects)
+        }
         Some(EvaluationRequest::PublicLibraryPiles(_)) => {
             super::public_library_piles::apply_group(engine, &mut evaluation, objects)
         }
@@ -311,11 +334,29 @@ pub(in crate::game) fn resume(
         Ok(plan) => plan,
         Err(error) => return faulted(error),
     };
+    // A consumed selection whose entrants have a question asks it first. Both
+    // selections replay on a recipient root; the others refuse the question.
+    let held = if moves_selected_cards && evaluation.requests.len() < request_count {
+        match super::entry_recorded::hold_selected(engine, &mut evaluation, &prefix) {
+            Ok(held) => held,
+            Err(error) => return faulted(error),
+        }
+    } else {
+        false
+    };
     cursor.evaluation = Some(evaluation.clone());
+    if held {
+        // The held entry records the selection; its question starts without it.
+        cursor.object_group_selections.clear();
+    }
     cursor.refresh_hash();
     // The command owner persists across choices, even when another player
     // supplies the answer. Work checkpoints bind that original receipt.
     engine.in_flight = Some(cursor);
+    if held {
+        let outcome = super::run(engine, origin_meta, subject, evaluation, None);
+        return engine.record_resumed_outcome(key, meta, command, outcome);
+    }
     let prefix = if matches!(
         evaluation.requests.front(),
         Some(
@@ -326,6 +367,7 @@ pub(in crate::game) fn resume(
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
+                | EvaluationRequest::PlayersObjectSelection(_)
         )
     ) || matches!(
         evaluation.requests.front(),

@@ -35,6 +35,19 @@ pub(super) fn linked_object_set_destroy_program(
     object_set_destroy_program(selector, conditions, regeneration_allowed_value, scope)
 }
 
+pub(crate) fn registered_turn_object_set_destroy_program(
+    selector: &ObjectSetSelector,
+    conditions: &[EffectCondition],
+    regeneration_allowed: bool,
+) -> Option<Program> {
+    object_set_destroy_program(
+        selector,
+        conditions,
+        regeneration_allowed,
+        DestructionScope::RegistrationTurn,
+    )
+}
+
 pub(crate) fn end_step_object_set_destroy_program(
     selector: &ObjectSetSelector,
     conditions: &[EffectCondition],
@@ -210,13 +223,18 @@ fn object_set_destroy_program(
             | EffectCondition::SourceControllerHasEnduringStory
             | EffectCondition::SourceControllerHandEmpty
             | EffectCondition::SourceControllerHandSizeAtLeast(_)
+            | EffectCondition::SourceEquipped
             | EffectCondition::SourcePowerAtLeast(_)
             | EffectCondition::SourceControllerLifeAtMost(_)
             | EffectCondition::SourceControllerControlsOwnCommander
             | EffectCondition::SourceControllerGainedLifeThisTurn
+            | EffectCondition::SourceControllerCardsDrawnThisTurnAtLeast(_)
+            | EffectCondition::SourceControllerSpellsCastThisTurnAtLeast(_, _)
             | EffectCondition::SourceCountAtLeast { .. }
             | EffectCondition::SourceControllerGraveyardPermanentCardCountAtLeast(_)
             | EffectCondition::SourceControllerGraveyardCardCountAtLeast(_)
+            | EffectCondition::SourceControllerGraveyardFilteredCountAtLeast { .. }
+            | EffectCondition::Program(_)
             | EffectCondition::Not(_) => {
                 return None;
             }

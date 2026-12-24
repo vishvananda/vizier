@@ -5,8 +5,16 @@
   "collector_numbers": [
     "72"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_bounded_basic_land_type",
+    "foundation.events.state_trigger_waits_once"
+  ],
+  "set_cases": [
+    "set.MIR.kukemssa-serpent",
+    "set.MIR.kukemssa-serpent-attack",
+    "set.MIR.kukemssa-serpent-dry",
+    "set.MIR.kukemssa-serpent-no-island"
+  ]
 }

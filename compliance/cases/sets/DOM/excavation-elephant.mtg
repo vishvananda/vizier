@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DOM.excavation-elephant";
+case = "A kicked Excavation Elephant returns the targeted artifact card, and an unkicked one returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Excavation Elephant"];
+covers = ["702.33d", "603.4", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 9 };
+  mana B = {};
+  card oracle "45fa04ee-3b5c-45b3-8c09-bda08cca3630" as $card { owner = A; zone = hand; }
+  card oracle "45fa04ee-3b5c-45b3-8c09-bda08cca3630" as $other { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $boots { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $boots;
+  A pass priority;
+  B pass priority;
+  A cast $other choosing { choice 0 = false; };
+}

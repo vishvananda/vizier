@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GTC.fortress-cyclops-block";
+case = "The blocking Cyclops gets three more toughness and no power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Fortress Cyclops"];
+covers = ["509.1i", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7790bd6c-75e2-4abd-87ab-e1c15f1d53ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+}

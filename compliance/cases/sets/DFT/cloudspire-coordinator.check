@@ -1,0 +1,16 @@
+legal;
+$old.tapped = true;
+$card.tapped = false;
+$mount.zone = battlefield;
+$ship.card_types = ["Artifact", "Creature"];
+$created_token_1.tapped = true;
+$created_token_2.tapped = false;
+$created_token_3.zone = absent;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Pilot"];
+$created_token_1.name = "Pilot Token";
+A.library.objects = [$a2, $a4, $a3, $a1];
+A.mana[0].amount = absent;
+stack.objects = [];

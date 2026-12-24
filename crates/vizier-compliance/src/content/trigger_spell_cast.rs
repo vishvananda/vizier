@@ -129,7 +129,7 @@ fn source_counters(
 fn spell_filter(value: &proto::Value) -> Result<TargetSpecPredicate, ComplianceError> {
     match value.kind.as_ref() {
         Some(proto::value::Kind::Color(_)) => {
-            Ok(TargetSpecPredicate::SpellColor(color_operand(value)?))
+            Ok(TargetSpecPredicate::spell_color(color_operand(value)?))
         }
         Some(proto::value::Kind::CardType(_)) => Ok(TargetSpecPredicate::SpellType(
             permanent_type_operand(value)?,

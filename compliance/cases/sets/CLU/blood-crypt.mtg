@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLU.blood-crypt";
+case = "Blood Crypt stays untapped for two life and gives either color, and enters tapped when the life is not paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Blood Crypt"];
+covers = ["614.1c", "305.6", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $explore_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "43985bbc-a0f6-4812-984e-392bc8562633" as $first { owner = A; zone = hand; }
+  card oracle "43985bbc-a0f6-4812-984e-392bc8562633" as $second { owner = A; zone = hand; }
+  card oracle "43985bbc-a0f6-4812-984e-392bc8562633" as $third { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $one { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A choose for $first choice 0 = 2;
+  A cast $one;
+  A play $second;
+  A choose for $second choice 0 = 2;
+  A cast $two;
+  A play $third;
+  A choose for $third choice 0 = 1;
+}

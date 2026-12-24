@@ -5,8 +5,14 @@
   "collector_numbers": [
     "172"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.BBD.dragon-breath",
+    "set.BBD.dragon-breath-return"
+  ]
 }

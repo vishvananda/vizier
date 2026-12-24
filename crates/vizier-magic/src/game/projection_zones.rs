@@ -111,7 +111,21 @@ impl MagicEngine {
                         .or_else(|| {
                             crate::game::resolution_evaluation::object_selection::current_library_choice(self, subject)
                                 .filter(|(owner, _)| region.scope == RegionScope::Player(*owner))
-                                .map(|(_, candidates)| (in_flight.decision_player, candidates))
+                                // A search of several zones also offers cards
+                                // that this region does not hold.
+                                .map(|(_, mut candidates)| {
+                                    candidates.extend(
+                                        crate::game::resolution_evaluation::object_selection::earlier_library_picks(
+                                            self, subject,
+                                        ),
+                                    );
+                                    candidates.retain(|object| {
+                                        query.object(*object).is_some_and(|object| {
+                                            object.location.region == region.id
+                                        })
+                                    });
+                                    (in_flight.decision_player, candidates)
+                                })
                         })
                         .or_else(|| crate::game::library_search::current_choice(self, subject))
                         .or_else(|| {
@@ -175,6 +189,7 @@ impl MagicEngine {
         }
         let mut visible = self.retained_region_objects(region.id, viewer);
         if let Some(object) = crate::game::land_entry_values::announced(self)
+            .or_else(|| crate::game::mode_chooser::shown_card(self, viewer))
             && region.loose_objects.contains(&object)
             && !visible.contains(&object)
         {
@@ -201,6 +216,29 @@ impl MagicEngine {
                 .iter()
                 .copied()
                 .filter(|object| visible.contains(object) || objects.contains(object))
+                .collect();
+        }
+        // A search of another player's hand shows the searcher the cards that
+        // it offers, while it runs (rules 400.2 and 701.23).
+        if region.kind == ZoneKind::Hand
+            && let Some(in_flight) = self.in_flight.as_ref()
+            && in_flight.address == query.address()
+            && self.decision_authority(in_flight.decision_player) == Some(viewer)
+            && let Some(subject) = in_flight.subject.object_opt()
+            && let Some((searched, candidates)) =
+                crate::game::resolution_evaluation::object_selection::current_library_choice(
+                    self, subject,
+                )
+            && owner == Some(searched)
+        {
+            let offered = candidates
+                .into_iter()
+                .collect::<std::collections::BTreeSet<_>>();
+            visible = region
+                .loose_objects
+                .iter()
+                .copied()
+                .filter(|object| visible.contains(object) || offered.contains(object))
                 .collect();
         }
         if region.kind == ZoneKind::Library {
@@ -262,20 +300,26 @@ impl MagicEngine {
                 .collect();
         }
         if region.kind == ZoneKind::Hand
-            && let Some(cursor) = &self.in_flight
-            && cursor.assist.is_some()
-            && matches!(
-                cursor.subject,
-                crate::game::in_flight::InFlightSubject::Cast(_)
-                    | crate::game::in_flight::InFlightSubject::CastBack(_)
-            )
-            && let Some(object) = cursor.subject.object_opt()
+            && let Some(object) = self.assisted_card()
             && region.loose_objects.contains(&object)
             && !visible.contains(&object)
         {
             visible.push(object);
         }
         visible
+    }
+
+    /// The card of the cast that another player assists with.
+    fn assisted_card(&self) -> Option<ObjectId> {
+        let cursor = self.in_flight.as_ref()?;
+        (cursor.assist.is_some()
+            && matches!(
+                cursor.subject,
+                crate::game::in_flight::InFlightSubject::Cast(_)
+                    | crate::game::in_flight::InFlightSubject::CastBack(_)
+            ))
+        .then(|| cursor.subject.object_opt())
+        .flatten()
     }
 
     pub(in crate::game) fn region_order_known(
@@ -308,14 +352,18 @@ impl MagicEngine {
         };
         self.live_static_restrictions().is_ok_and(|restrictions| {
             restrictions
-                .into_iter()
+                .iter()
                 .any(|restriction| match restriction.restriction {
                     StaticRestriction::PlayWithHandRevealed => {
                         self.controller(restriction.source) == Some(owner)
                     }
                     StaticRestriction::PlayersHandsRevealed => true,
+                    StaticRestriction::OpponentsHandsRevealed => self
+                        .controller(restriction.source)
+                        .is_some_and(|controller| controller != owner),
                     StaticRestriction::IncreaseLifeGain { .. }
                     | StaticRestriction::Dredge { .. }
+                    | StaticRestriction::TapPowerBonus { .. }
                     | StaticRestriction::AdditionalBlockCapacity { .. }
                     | StaticRestriction::CanBlockAnyNumber
                     | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
@@ -323,13 +371,17 @@ impl MagicEngine {
                     | StaticRestriction::CantActivateAbilities
                     | StaticRestriction::CantBeBlockedExceptByThreeOrMore
                     | StaticRestriction::CantBeBlockedByMoreThanOne
+                    | StaticRestriction::CantBeBlockedByGreaterPower
                     | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                    | StaticRestriction::PlayersTopCardsRevealed
                     | StaticRestriction::AssignCombatDamageUsingToughness
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
-                    | StaticRestriction::ExileSourceInsteadOfGraveyard
-                    | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                    | StaticRestriction::GraveyardExile(_)
                     | StaticRestriction::SplitSecond
+                    | StaticRestriction::TriggerRule
+                    | StaticRestriction::CastOnlyIf
+                    | StaticRestriction::FlashIfCondition
                     | StaticRestriction::CantAttack
                 | StaticRestriction::AttacksEachCombatIfAble
                     | StaticRestriction::CantBeBlocked
@@ -350,6 +402,8 @@ impl MagicEngine {
                     | StaticRestriction::MayChooseNotToUntapSource
                     | StaticRestriction::UntapMaximum { .. }
                     | StaticRestriction::PlayersSkipUntapSteps
+                    | StaticRestriction::CantPhaseIn
+                    | StaticRestriction::CantPhaseOut
                     | StaticRestriction::OptionalSkipTurnWhileTapped
                     | StaticRestriction::OptionalSkipDrawDuringDrawStep
                     | StaticRestriction::SkipDrawDuringDrawStep
@@ -358,9 +412,20 @@ impl MagicEngine {
                     | StaticRestriction::MaximumHandSize { .. }
                     | StaticRestriction::EffectDiscardMayTopdeck
                     | StaticRestriction::ControllerHasHexproof
+                    | StaticRestriction::ControllerHasShroud
+                    | StaticRestriction::GraveyardCardsCantBeTargeted
+                    | StaticRestriction::KeepsUnspentMana { .. }
+                    | StaticRestriction::UnspentManaBecomes { .. }
                 | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::ReplaceGameLossWithBody
                     | StaticRestriction::PlayersCantGainLife
                     | StaticRestriction::OpponentsMustChooseFlagbearer
+                    | StaticRestriction::DamageRule(_)
+                    | StaticRestriction::DrawRule(_)
+                    | StaticRestriction::CountRule(_)
+                    | StaticRestriction::DyingSourceToLibrary { .. }
+                    | StaticRestriction::RollExtraDie
+                    | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::ReplaceLifeGainWithDraw
                     | StaticRestriction::RedirectUnblockedCombatDamageToSource
                     | StaticRestriction::DamageInterception { .. }
@@ -373,6 +438,7 @@ impl MagicEngine {
                     | StaticRestriction::SnowLandwalkSubtype { .. }
                     | StaticRestriction::LandwalkDoesNotApply
                     | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                    | StaticRestriction::SpellLimitPerTurn { .. }
                     | StaticRestriction::PlayersCantPlayLands
                     | StaticRestriction::LandsCantEnterBattlefield
                     | StaticRestriction::FlashWithCleanupSacrifice
@@ -381,6 +447,11 @@ impl MagicEngine {
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                     | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
                     | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                    | StaticRestriction::DescribedBlock { .. }
+                    | StaticRestriction::ByPlayer { .. }
+                    | StaticRestriction::Prohibition { .. }
+                    | StaticRestriction::SpellRule { .. }
+                    | StaticRestriction::CastingAbility(_)
                     | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
                     | StaticRestriction::PermanentsEnterTapped
                     | StaticRestriction::PermanentTypesEnterTapped { .. }
@@ -483,9 +554,7 @@ impl MagicEngine {
                     phased_out: permanent.phased_out,
                     summoning_sick: self.is_current_creature(*object)
                         && self.controller(*object).is_some_and(|controller| {
-                            !self
-                                .continuously_controlled_since_controllers_turn(*object, controller)
-                                && !self.object_has_keyword(*object, "Haste")
+                            !self.symbol_costs_ready(*object, controller, None)
                         }),
                     cant_be_blocked: crate::game::unblockable::cant_be_blocked(self, *object),
                     blocking_restrictions: self.project_blocking_restrictions(*object),
@@ -505,7 +574,8 @@ impl MagicEngine {
                                 }
                                 crate::state::ProtectionQuality::Multicolored
                                 | crate::state::ProtectionQuality::Artifacts
-                                | crate::state::ProtectionQuality::Instants => {}
+                                | crate::state::ProtectionQuality::Instants
+                                | crate::state::ProtectionQuality::Objects(_) => {}
                             }
                         }
                         colors
@@ -564,10 +634,14 @@ impl MagicEngine {
                 StaticRestriction::CantBeBlockedExceptByThreeOrMore => {
                     labels.push("Can't be blocked except by three or more creatures".to_owned());
                 }
+                StaticRestriction::CantBeBlockedByGreaterPower => {
+                    labels.push("Can't be blocked by creatures with greater power".to_owned());
+                }
                 StaticRestriction::CantBeBlockedByMoreThanOne => {
                     labels.push("Can't be blocked by more than one creature".to_owned());
                 }
-                StaticRestriction::AdditionalBlockCapacity { .. }
+                StaticRestriction::TapPowerBonus { .. }
+                | StaticRestriction::AdditionalBlockCapacity { .. }
                 | StaticRestriction::CanBlockAnyNumber
                 | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
                 | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast {
@@ -578,9 +652,11 @@ impl MagicEngine {
                 | StaticRestriction::AssignCombatDamageUsingToughness
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
-                | StaticRestriction::ExileSourceInsteadOfGraveyard
-                | StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard
+                | StaticRestriction::GraveyardExile(_)
                 | StaticRestriction::SplitSecond
+                | StaticRestriction::TriggerRule
+                | StaticRestriction::CastOnlyIf
+                | StaticRestriction::FlashIfCondition
                 | StaticRestriction::CantAttack
                 | StaticRestriction::AttacksEachCombatIfAble
                 | StaticRestriction::CantBeBlocked
@@ -600,6 +676,8 @@ impl MagicEngine {
                 | StaticRestriction::MayChooseNotToUntapSource
                 | StaticRestriction::UntapMaximum { .. }
                 | StaticRestriction::PlayersSkipUntapSteps
+                | StaticRestriction::CantPhaseIn
+                | StaticRestriction::CantPhaseOut
                 | StaticRestriction::OptionalSkipTurnWhileTapped
                 | StaticRestriction::OptionalSkipDrawDuringDrawStep
                 | StaticRestriction::SkipDrawDuringDrawStep
@@ -609,9 +687,20 @@ impl MagicEngine {
                 | StaticRestriction::MaximumHandSize { .. }
                 | StaticRestriction::EffectDiscardMayTopdeck
                 | StaticRestriction::ControllerHasHexproof
+                | StaticRestriction::ControllerHasShroud
+                | StaticRestriction::GraveyardCardsCantBeTargeted
+                | StaticRestriction::KeepsUnspentMana { .. }
+                | StaticRestriction::UnspentManaBecomes { .. }
                 | StaticRestriction::CantLoseForLifeTotal
+                | StaticRestriction::ReplaceGameLossWithBody
                 | StaticRestriction::PlayersCantGainLife
                 | StaticRestriction::OpponentsMustChooseFlagbearer
+                | StaticRestriction::DamageRule(_)
+                | StaticRestriction::DrawRule(_)
+                | StaticRestriction::CountRule(_)
+                | StaticRestriction::DyingSourceToLibrary { .. }
+                | StaticRestriction::RollExtraDie
+                | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::ReplaceLifeGainWithDraw
                 | StaticRestriction::RedirectUnblockedCombatDamageToSource
                 | StaticRestriction::DamageInterception { .. }
@@ -621,6 +710,7 @@ impl MagicEngine {
                 | StaticRestriction::SnowLandwalkSubtype { .. }
                 | StaticRestriction::LandwalkDoesNotApply
                 | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
+                | StaticRestriction::SpellLimitPerTurn { .. }
                 | StaticRestriction::PlayersCantPlayLands
                 | StaticRestriction::LandsCantEnterBattlefield
                 | StaticRestriction::FlashWithCleanupSacrifice
@@ -629,10 +719,17 @@ impl MagicEngine {
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                 | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
                 | StaticRestriction::OpponentsCantCastSpellsWithManaValueAtMost { .. }
+                | StaticRestriction::DescribedBlock { .. }
+                | StaticRestriction::ByPlayer { .. }
+                | StaticRestriction::Prohibition { .. }
+                | StaticRestriction::SpellRule { .. }
+                | StaticRestriction::CastingAbility(_)
                 | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
                 | StaticRestriction::PermanentsEnterTapped
                 | StaticRestriction::PermanentTypesEnterTapped { .. }
                 | StaticRestriction::PlayersHandsRevealed
+                | StaticRestriction::OpponentsHandsRevealed
+                | StaticRestriction::PlayersTopCardsRevealed
                 | StaticRestriction::RevealedDrawDeniableForLife { .. }
                 | StaticRestriction::IncreaseLifeGain { .. }
                 | StaticRestriction::Dredge { .. }

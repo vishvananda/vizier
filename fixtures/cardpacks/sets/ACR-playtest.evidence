@@ -1,182 +1,553 @@
 {
   "version": 1,
   "game": "magic",
-  "base_ruleset_hash": "7142027638378757ce8da6249e9b17be4c65abb5fd32b173ffccd44409b9f3ea",
+  "base_ruleset_hash": "eedbf554d8326aaa380ebf7ad5cd833e3f5a979a67a78a295a0e7664e6202f0b",
   "cards": [
+    {
+      "oracle_id": "00a9bdd0-8a39-4489-bd42-2ac92e550781",
+      "structured_import_hash": "64ee76f96eb894223cb4a14c595259ef520986f7857e0019794cf556d280e357",
+      "catalog_hash": "d8f0bcfa434c54cfa3f34cf105d607b4ff9486f3fd6a758b1c0ec26a8157e669",
+      "semantic_catalog_hash": "e75231ac4c954961d5c95a24a44e9137bc7511a0eebae9531228b7717a97be2e",
+      "ruleset_hash": "d3a14f335c313e90683f39ccdd80213838a10270faf4bcc939e3caa4d7fb7fd9"
+    },
+    {
+      "oracle_id": "026f4a4b-eedd-44e1-9d37-ca4fb8d6db98",
+      "structured_import_hash": "95a9929e03205500d2c13db357e9679bb914f0acb4867609fc889349ea792ff9",
+      "catalog_hash": "f10756e64944032242b4dd1e0bca95ff8430dfbcc9c235d2bab6df051756be41",
+      "semantic_catalog_hash": "8618403d2599eba2c3174a25bc664acfcf52c6cb6466b919577d53140e99c97b",
+      "ruleset_hash": "0297130f8057ab7ff468d10448ed782eb6a169967b19d7ff7e07e95b4aa82bab"
+    },
+    {
+      "oracle_id": "0c766a86-9c70-465e-874b-9d9f3b4eb090",
+      "structured_import_hash": "3e9dd307861548115beb77a478c9b8cf20f5b932f3ffdb54e130ef8ef4325139",
+      "catalog_hash": "04d2a92c854bc9366646620fba35d9bc2ef1c9d6314376103c158bc6e5cc9f29",
+      "semantic_catalog_hash": "afd269255c4d752a30cc7ad49af1d2f4ddde290431436935b6148402f7bba101",
+      "ruleset_hash": "d3fd6b6605c43a3db56497df0a1ceba21cc4a7536de750bedff2bd0c96d44c4c"
+    },
+    {
+      "oracle_id": "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e",
+      "structured_import_hash": "f754bd714ac737225dded130c54c2df2a50ac9effaed22f01392115593f7cf04",
+      "catalog_hash": "fe313d8d2d8b967df5e4df04105035bd35c8cbebc63ac53de16777abd7215e96",
+      "semantic_catalog_hash": "8a5d1d09678da02de5de216771f90c29d726f916cd1f8162fefa2370d42322b4",
+      "ruleset_hash": "738d9f8a38c2e06bf99c00ab649ddac907de338d9c96f48ca9868ac9afb7b53f"
+    },
+    {
+      "oracle_id": "0d977dc5-807b-4fab-b44b-ccad5e3d63e3",
+      "structured_import_hash": "e4e8e12497da6b64e42e008354d5b728ddce7808fff6e0cf7270e719ad909d2f",
+      "catalog_hash": "9871bf182e652710880b5a191c7f124d8b8b9efc715c8ad37e7d7c5346b87b3f",
+      "semantic_catalog_hash": "535e0babf7d859796d83c86068efbfffa10c399216fab90e1b962a3a5428279b",
+      "ruleset_hash": "ed047d3b11bb2ae5082de07c2ec98488cc08fe51f7d4fbf48557503fcf893ced"
+    },
+    {
+      "oracle_id": "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675",
+      "structured_import_hash": "46aeb1e671ba04e3e7020755744fed9eb41384ae374db07b188f6f257eef53c3",
+      "catalog_hash": "e3f6c8715c2fa2e4718be25eb8d83dffc699d693bbdd4a5a6b7a4091cc3d4f92",
+      "semantic_catalog_hash": "01e8e208986c2615fa8eee6f4fe0686794defc25ef023906347360901f749317",
+      "ruleset_hash": "0021b94ca48215a558f046f5fb1934bef568ed761e9fdc4b987e51952ddd049c"
+    },
+    {
+      "oracle_id": "10e0ccdf-9a31-402a-9fbf-f501ce63fa52",
+      "structured_import_hash": "be1f6e15ec04f764b507ac1de28c35506724dc46031278a09afc88bb83b676de",
+      "catalog_hash": "006c712b0c5c4a06a77c4610c2611c281fba572f4fd24f9f9c8671669c2f077d",
+      "semantic_catalog_hash": "fc7eec322c327738cef63a1429f52f7846a51b8d51edc32800cf5af378247d18",
+      "ruleset_hash": "8185b33afe4b8799624e3c34397b63b1097f08833d787ea5f1a0a0304b58598c"
+    },
+    {
+      "oracle_id": "1133633a-b717-42cb-b477-4e18584d876f",
+      "structured_import_hash": "9ebee1c7d36e26a2da0d297607f4f8c784089985b6dc61a869f89b41b7ba28bb",
+      "catalog_hash": "c76a9aa445efb045858b4047de2cb30bca76b63de88aeba8185b56a72a3f9f60",
+      "semantic_catalog_hash": "f4886316dfc8f4f48712a2a9305422d2c4400b1cf406584294aaa7854962935b",
+      "ruleset_hash": "013f635c6b4f8cf5291f11a3136dbbfe3d4fbe9f0f02f2fb3d3ec065c6091edf"
+    },
+    {
+      "oracle_id": "126aab4d-df6e-4840-8cdc-49e890b1557f",
+      "structured_import_hash": "55960b0267c679356273caca1dbfa1de8d7bb064dbc1d039b8765771f75dee2c",
+      "catalog_hash": "bdc8792bc1885465dd9c075d1278de6e7ce637428f28f84eed16dfef87e67bac",
+      "semantic_catalog_hash": "e1feac846b0ddc1516e8ea3939aea490652a45f6f0592361dd87e39cdaf6ecc9",
+      "ruleset_hash": "d677f65c20a8d2224c042446a67650868fdc7153b37ed926bfff2f704c3b51cc"
+    },
+    {
+      "oracle_id": "16437a83-be52-44cd-a768-a767c9347eb2",
+      "structured_import_hash": "8dd34111bd1c21f857e66d8bb71b9c1ce74090400d24d19b9e852176a3ee8b54",
+      "catalog_hash": "9cf233a57ccc2e5e9aac3082a5e5939e4954174381f7daa72003d1c90921f174",
+      "semantic_catalog_hash": "877b0d45a0d9f8b422dd8181719e7473a1dfde0cb218177a500096cd7c8b3f9e",
+      "ruleset_hash": "faa4adc76722e63fc3774fea33aa7c695ac90603e95b0e188fc193722d7c7b94"
+    },
+    {
+      "oracle_id": "1b4a07bd-5345-4520-bd05-b5173e08135c",
+      "structured_import_hash": "ee5fe9b176cc160fc2dd5bbc2d32edd720965658dd0a44a48fca33f55643efe6",
+      "catalog_hash": "96c4e879bc6fca3119a9f138eeb879744254f930745ffdc96947db776826ca5e",
+      "semantic_catalog_hash": "198e148062d15584509eb2e22269cff373b46a7820c5b77d222934bde424c3a6",
+      "ruleset_hash": "99fd13cd7807a8eeae6f5b488d766dbce7836f1fc883ed0606ea3c6eb86ce7cd"
+    },
+    {
+      "oracle_id": "2127a245-d664-45cb-8ed1-0024de1a10df",
+      "structured_import_hash": "69b72c93a87c522942f18895b82bd36c0324a92cc360e251d68b3c006cc687ac",
+      "catalog_hash": "5e6aab3f4cdb8b3bdca795fd3e447073efba25dfd17eada8cbce1e9fb63575e2",
+      "semantic_catalog_hash": "70714210b1ff4b2f5ee01f331cdb4708f9af393136e19423bd1ef56545eddf8e",
+      "ruleset_hash": "ade694cbf8b460f78a4e37042dd2cc5b087e9372fd85b7c8b6976272a9e90dea"
+    },
+    {
+      "oracle_id": "23be5c68-6530-474d-b677-551da4745b3c",
+      "structured_import_hash": "6fd0a9e935a81b3e790bf0fac3dc1cf6604b08618f9c477c557c51d2ecf6dd73",
+      "catalog_hash": "13c6d750410f50fd57d685091b874176c3dc41fbfa6484afc7c2bdff7ac68205",
+      "semantic_catalog_hash": "892ae84c80d13505c96746a46f53391f9ebff86c59b381004034064a6ddce9a2",
+      "ruleset_hash": "6bf25ce1812640f8048ebc0f56e2b596071961dae22ea5dc03fcba4bffda9445"
+    },
+    {
+      "oracle_id": "248cafe8-cc37-4cf3-8239-ac10e55ced13",
+      "structured_import_hash": "ea3a1fae4238c8266bd64529235b309c11a4ffc19aeef91c4726bc3674fbe888",
+      "catalog_hash": "29de97c1494c078b17ffcf51b32fda1af6b332a6c03d63d56a4f5713746e6ab5",
+      "semantic_catalog_hash": "717c4c967b0749111619a21cdd5b55afb3956cca3917ab8978e10ccf47ae6897",
+      "ruleset_hash": "8fb5d4be5ecc2e59ac9fb9e375a5c90f5db35aa540aaec4f213f104b12b03d8d"
+    },
+    {
+      "oracle_id": "26d800b2-b312-4400-8357-615301971086",
+      "structured_import_hash": "5b0575ac1fbd5cc3c985f6a8a0f097425799d781e3a119d8eee1ca8925928c5c",
+      "catalog_hash": "a633990ec0ecf9cf6a3defda279b7fd5dbf017ef7bdd034722bcd6eb0072753b",
+      "semantic_catalog_hash": "c868a4d2b53373d4a1beca481ae0a93fd1be9bc20f040c696128e08b5b2759af",
+      "ruleset_hash": "ca791a82d1a503ec7138e8498fcea5340fafda106bfe0b01da5a683f123407d6"
+    },
+    {
+      "oracle_id": "27b690f2-d7ce-43b6-8e8b-98a8ffe487bb",
+      "structured_import_hash": "02a64dbed5a553b3fbdb485ff89f2fe4d1b53a4ded054b59c72cacbb9aab5966",
+      "catalog_hash": "8a39ad52a2926a7e94b937da22fe96777219aa3689aa8c38594e80062a183801",
+      "semantic_catalog_hash": "b1c66080fadbf6fc51d2909d57e766187f569fde5c9a5f0dcb28907845756392",
+      "ruleset_hash": "0b460be6a1416d6144729eec4598f5b22201559742e4e385a47b85f8223f16b2"
+    },
     {
       "oracle_id": "2f092562-9e17-43cd-aeb8-d0567f99363e",
       "structured_import_hash": "25d51c5e8c4530769cf2514956586d26f801e18532e8540ccd43879cf28782c9",
-      "catalog_hash": "cbf178fa81d22aa1eb44e4a6f6157177feb309781da49bc50f614b3681327ea6",
-      "semantic_catalog_hash": "57f732654ff23c2611ea39834690fbbe19114f5e1334c979d2252901f54ff752",
-      "ruleset_hash": "98b459aa9982e57957c11b6aeb08e050e4c8b0208f5fcbd31560615b3f3688dd"
+      "catalog_hash": "12050caa5660e3285c10d50aa92f5399b389949a62f84719238ba6092a434f09",
+      "semantic_catalog_hash": "4aa689778b57b3211691a1c5935c8ef5807cdb6f406dd7d1235f6f314d7809ec",
+      "ruleset_hash": "ffe6d8aeab00ef9adf576293b871418784bb69e8392a5fe6095a183b96e9e7a5"
+    },
+    {
+      "oracle_id": "32599d7c-243b-447b-9d5d-e8e29830ac61",
+      "structured_import_hash": "2c47c1b6a9d134424c94c5d0d52649def68f11a511513c6d5e4fc782a9bcc066",
+      "catalog_hash": "15b5c3b00c20313015731c1a11c7055a1f3a919029a73b3f8a8529fecd4bfdb8",
+      "semantic_catalog_hash": "7fd9af7405f5a19d9d51f408a0dd19343615d9b9f1b864d0daa2d574c20ff285",
+      "ruleset_hash": "c2c2eb30176393c5d1506dfbd6d885318f089e86ef742005fdefeca630d420f2"
+    },
+    {
+      "oracle_id": "37ec9b95-8c9a-4dd5-9ff2-3d6527984126",
+      "structured_import_hash": "4572c568db56dc6b59f6eb06c2fffa5fd1a8f7ec7b803c7eb6ef71db56f5a582",
+      "catalog_hash": "f5e2b50fc088a2c7f7854bdf2af3f453e788a39b86df05d08a7fcf146bf04388",
+      "semantic_catalog_hash": "a8b68dfc878e642e0f72d2f79f89f9a898d97ddbeba636a2a8358cd16d512fbd",
+      "ruleset_hash": "424f29f599e0ce0ff56b3e305b0476249c5e60c5e175ff54972bfa1c1ad9139c"
+    },
+    {
+      "oracle_id": "424084cf-418f-47b4-915f-b254c8adb3bd",
+      "structured_import_hash": "184b0403e064f944a8c600e9d345192897fd20f4bd9b5d01cd81c001fe72e56f",
+      "catalog_hash": "8649fa9baeb22c99a61aae7c99f32f7d4897be93e649dcc75f16b3bce8554e48",
+      "semantic_catalog_hash": "8febb128025d9a82534e90566497582e9f432b44778c25914a52ca644dd544f3",
+      "ruleset_hash": "c37de584c27e89102910bf0a3812eb1bb9c7b649b958dc0414a6b465064053b2"
+    },
+    {
+      "oracle_id": "46c404c3-636a-4945-a61c-62f013a9c50f",
+      "structured_import_hash": "365febd327ebf59656565122b714f2c385ec94d439f84767a1fea572c9ee0d9c",
+      "catalog_hash": "f041decaea7a55dd0a5c76c0f4442b966b0e34655812b248e3188b173d942fe2",
+      "semantic_catalog_hash": "9fa476593ed1be9cef5b4c47cb8895f87d04803cf63c7ac45990dd769fadfa32",
+      "ruleset_hash": "17507517443d67610ec0f691d055e1ca765f0f2822e7b8a9376b904c2b1329f0"
+    },
+    {
+      "oracle_id": "5182de2d-aceb-450e-bd20-8bc7db124334",
+      "structured_import_hash": "41e17f2805e23e405a689796224ed6f089fe0d88df57325359801ebba5f6e8ce",
+      "catalog_hash": "17725880131674c84e7b79df5ce5f0282429552534afa10bd51891c718d02b55",
+      "semantic_catalog_hash": "e738d76a6ffc00d091a49c13658e07955a2c7aad5c9920525b8d09a58b40faab",
+      "ruleset_hash": "c0f272fa031cce8a7026b9d549c7dee6814a33c5c1d885ca60ed43bd222fd36b"
     },
     {
       "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
       "structured_import_hash": "8e315f4da8819d0a41fc1bb91586fbda00a7e746fcb768ec6565a8d16b9fbdc8",
-      "catalog_hash": "11f8541ca113aea820f340bda55d1e9ced18eb90cc980b27cad874e813ff07b7",
-      "semantic_catalog_hash": "a08485ca18edce46f159d402e5d8dd8683884fbefa72aed5dd9aa1fb613fda48",
-      "ruleset_hash": "54c6d2904380410b2983fcaffe91317dc08098d0e2a8fa5236d49a60f0e29055"
+      "catalog_hash": "f4fe77d580193bb0c650ea69057480f44d4f083a605a3ee090d1ab24ec7e737f",
+      "semantic_catalog_hash": "9704197ba679b9e8ca7ef12d154a75d873f8b4d187a60b2950306ff1f38d06d8",
+      "ruleset_hash": "7a69fa2a5b3b81b932014a1a4d855a10560a7eaee6c5a5f8a124c55546b3f98e"
     },
     {
       "oracle_id": "5b3687e5-546f-4a70-aa5c-b7db3300a3f4",
       "structured_import_hash": "711ed4f51742d2a15a8b1b1e39ea1009901ec36c7e1533f9ec6e1b344ca43ac2",
-      "catalog_hash": "f9fe6c3d5e4a81f2dd1e0710e420626aa4d2bccb58e8b55710fa90cf28e671ef",
-      "semantic_catalog_hash": "3fff8ff7ea955ec88da2ccdcaa62f26d420fa33f805b774b678fd3361584c72f",
-      "ruleset_hash": "58ee82a5a28a0a68c8aaab2fd4b3cf7be24cfd4facdad63cadea4650a979409f"
+      "catalog_hash": "9a11521586d2c9c594a73ddf38a022d4e369c2ab553e401eccb38b64db011970",
+      "semantic_catalog_hash": "2363837dd672fb2b3ac67b16a4ea6af5fa56927f80d3aede180f4460845cdf24",
+      "ruleset_hash": "e102ced4ce5f62a5025c62a80bfbbcc9e4caf58df1762f1859badea37dfb2ad2"
+    },
+    {
+      "oracle_id": "5c3f45cb-d2f0-4dac-b124-18e8f6d7e2dc",
+      "structured_import_hash": "0b5fdedef4279d9362076355ebdf305f9f54811d06750d98864ebc88eabc0ff4",
+      "catalog_hash": "513f3aebb088b18583378ab5e934345eb2b50ec70dfd996c19bd320b31645887",
+      "semantic_catalog_hash": "5c52791d220f57288334cb02a27cb0f55b843eb860f873484af723689255af14",
+      "ruleset_hash": "5522f18118e5282b1100eaf6a497a2ab45ee1a8f92be79688e9ba455d7788963"
+    },
+    {
+      "oracle_id": "5c8c4d53-f364-40da-989b-cfe1e3f79b7d",
+      "structured_import_hash": "973f5a1dcaadb27399f945da5b238de30b69d92031cd62177ba3a5d663bea747",
+      "catalog_hash": "7f3e4fb8207594b843b2ab34ccfc5ca13ff85c9a74fa737211524a8d61ce41a6",
+      "semantic_catalog_hash": "7cfeadfeff24579214c42084190deb2014bfa52b440a1b17fc664172b01e867b",
+      "ruleset_hash": "ca05de219026e483dc45d5b49cd6b4b5c0f2490e9c258579ad7e1d80c1e1ad58"
+    },
+    {
+      "oracle_id": "60a3345c-3234-4f4b-baab-df12dad6b44b",
+      "structured_import_hash": "ef5ec94660e91de475e45e5e095e93b70b5f68112fed8689fefdff92f59c7a11",
+      "catalog_hash": "ad3a3a6d57fd474f4a178264d3a272df8ef88e6a641d090858062fcea1df5da0",
+      "semantic_catalog_hash": "b8edf775b761c764751653098fefad34197ce104227a5e90be6611c874739a12",
+      "ruleset_hash": "7ac914f820d834efc9b769320c3ef8db215c88404acc6a3aa076c34ab6518e6e"
     },
     {
       "oracle_id": "6257c2fd-005f-41e3-8a72-af76df1eb134",
       "structured_import_hash": "25fb1b02725a66ef10ad9fc1e76a0134c317de9986247c625ffebfab29b0b01d",
-      "catalog_hash": "69d03dc4c61527938f82bf74cfb3c96fb044cf76e7527ef98ad13dc0563be4e1",
-      "semantic_catalog_hash": "b4efdc5187e9a6b0a89ed2d38f269a55437a6d4cf3d436ba050acead0f34cec9",
-      "ruleset_hash": "23394bd578a60d828cccb96a85239274ac1074c8e39f50fbe5f4a9bc601c171f"
+      "catalog_hash": "fc9c66f0f8ed82c22a49867b4b676a00cd9fb9a07e3a6e385f0926b220393b1e",
+      "semantic_catalog_hash": "a4718159edbf769e89ad63c28ad525791fea32368ee1c6d0249f5d54fafca8e1",
+      "ruleset_hash": "221c71c44c5ab038cfc74a04376a10af3bb9fdf0a2e3de0017171063e456defe"
     },
     {
       "oracle_id": "62f4a2db-6d7c-487b-be37-22f06c1e779e",
       "structured_import_hash": "1710e0f1ca4ea988c9ad1ac1e616b7df8677deccbf0c7984d7710ec143b983a4",
-      "catalog_hash": "8b8dfb86d43afb3844899022178e997421d70a1beb5b0aaf4c17f4c444adc184",
-      "semantic_catalog_hash": "3877c1c93326ac15fba419091526ba84062370be14787d614983014495df2425",
-      "ruleset_hash": "77dd0f2af7a38e3e1b087c6b31e7e7eeac315e129c82c02a05161efeb09f93aa"
+      "catalog_hash": "5d8200f760084e9c2a2950d235956d81a43cbb6e917111599410eb0c950ae4ba",
+      "semantic_catalog_hash": "eca9acc21fa895098b5fdd76615c87b2e80cc98f3c962cf90a7d4cf6942d3249",
+      "ruleset_hash": "92ff38daebb2c53def7370a6a14a56a3ea0116f14b9bd4fcb69a6485898ae111"
+    },
+    {
+      "oracle_id": "70fa2eba-565e-4fed-adc9-7f5d9fcbf1fa",
+      "structured_import_hash": "14a5a9179afca645778c0c5ca589d4fdbe9b4626b9a8c6f85fef22a3f43109a8",
+      "catalog_hash": "61113d0d744fbbe4d40b63203f3289fad70402ac1d00e29f6e286d74f43903e2",
+      "semantic_catalog_hash": "9fd030aa2ce70debaa212a2732e46c4ab0f6dbbc61404d54a3a25ffe89f9b16b",
+      "ruleset_hash": "5e652ef4ed0890b0c96f511cbba427484dce861366b87df4d46285036aaa5532"
+    },
+    {
+      "oracle_id": "810592fe-65f5-4c95-9d75-d6806e004903",
+      "structured_import_hash": "83d962bab17503125e37149c11832594857a0c5f4fc61a3387490b1dc0d74131",
+      "catalog_hash": "7217f707ec85e4402b5d64f012268a08f089aba4c36d6626fb3b7badac3cf8d9",
+      "semantic_catalog_hash": "877f59aac62670cf9f8d9311070cf161b763a9c6e7dd012336317da78c7e228a",
+      "ruleset_hash": "96c95a5c325aed9ea8cbb95b2178e3049bc487a2fc17c8f8587b978257a09b23"
+    },
+    {
+      "oracle_id": "826274fd-9831-4122-a5d9-0d1caa3d3a85",
+      "structured_import_hash": "ff4d2819811b2c738c9ddfb61a9f795c43b64b11aeb52c6e8949a60f66d78ea7",
+      "catalog_hash": "8654764a8fc78b54ee91a0df39a5845e1a606c5f2daad9de76ab62646b887d67",
+      "semantic_catalog_hash": "04e95a89bfc31dd425ac3e962c83b61ca7a2316adad0f28e58d42ae065dbebca",
+      "ruleset_hash": "eaab15aa966acce9aed37b970ff89929e135f1ecfad6d088343e08aed29564cc"
+    },
+    {
+      "oracle_id": "8a05ec32-7b0c-4f23-a4f7-413301c2a70a",
+      "structured_import_hash": "8a0757c50d6ee7c2ef781ce7b5aab0a1ac71344131f6f7167da9b8d57cb1d806",
+      "catalog_hash": "3a2d773e7c74f4f6a3fe6608add950474b11e052ea787ce5e290316cf0a33ff6",
+      "semantic_catalog_hash": "f6b1166af9634c8f5a832c54b06f9092793df5f9d724f52ff041b46e26e6d3c8",
+      "ruleset_hash": "6d75c11f6091c420fd5952740bdbf5c6bfb16a8d69e39d2101a018e3048a8043"
+    },
+    {
+      "oracle_id": "8a70bde5-c514-4dcf-919a-48bdd1c17768",
+      "structured_import_hash": "60bad7712a4367c9d1208dd4213dbc37f487feca226293aa3cf2ca77c0292e26",
+      "catalog_hash": "556ee04e9c11cf558ae69a3c6202e998235ae3ae7738bee0fdc3e9121f1f00d4",
+      "semantic_catalog_hash": "08d1b7c5d02711fe627e483a61bad5d24e2f76360891b1536e564db083b168a8",
+      "ruleset_hash": "3982bc0cbc553fc0b828f9da7d39f6eabcafd98146b3b098c1284ab8602c9bd9"
+    },
+    {
+      "oracle_id": "8df6c4e2-8b62-4c64-a1d2-f17ae9d02bac",
+      "structured_import_hash": "70d5689a7b680351e1d4cb797a8fc58cd078ce6428b8d79d86d1cc63e2622aa3",
+      "catalog_hash": "0e65fba4957e64e8a957b8824e7af7e1680526655fc632e3ef0073f1da3cd000",
+      "semantic_catalog_hash": "3660394d5793a4932fe2bba8cf4f8a066c5b3448488ebba971c682dc782c1bca",
+      "ruleset_hash": "4c11210a9782db3a68d5edfb9c903ef0bb0903428b3530269d2a5f7df9e08795"
+    },
+    {
+      "oracle_id": "8ed932ff-986c-4592-ad70-53b3fac80d69",
+      "structured_import_hash": "e914994b662b8f9bd4f0752ba2955b317d14b7eb9b0daf4c969e27c87e7619bc",
+      "catalog_hash": "52f31a46cd53364b11228778c4dab15e617a135eae06808a38877fa4349d1510",
+      "semantic_catalog_hash": "788be9f50249f5de7423db9a5f244281eb1dbe1e6cbbafa3c5bb2617873bd639",
+      "ruleset_hash": "ebfad17762b58b5417f5c7c17588799e1a2521d26bd957b391b74a1801c8dd68"
     },
     {
       "oracle_id": "90bccf66-58ec-445d-ac96-c6013054a1b4",
       "structured_import_hash": "46d078e72417d1f9f82aa66fbb2377214b03b9b5b54d390f14e3958d8efbaea6",
-      "catalog_hash": "89e9cb9c59731f18b51af9a5fa7ba9ebdee1567f3cb9cc9506959b59bb219dcd",
-      "semantic_catalog_hash": "f9a9ffb7f3535c01c6e28b99897ccde2c3333a121f31dd24827d6fedf5f504da",
-      "ruleset_hash": "8c0909094a80c52e80c0a61429e1a625d100fbdead263a4c2acc7767cf26bcfa"
+      "catalog_hash": "62f0d79319da2d9c78b184f3b9e30e74cbb09c2c5704c2a45bc87124ff03bbea",
+      "semantic_catalog_hash": "53ee327c5b1c635d6a7f86a7b645b391364d68b14575d1e8c97071148f3bc79b",
+      "ruleset_hash": "2d00c47431103aaf76d60f2559df449ccb64a18f217523ea647a5b73aa2cd365"
     },
     {
       "oracle_id": "938b4e2c-88d9-4637-bc00-e228920c9a78",
       "structured_import_hash": "af490af2c8ef3de5e4d134baa21aa4d8795d038f693af526a330f4c50c98a571",
-      "catalog_hash": "78797048985262dd09749cc29154f65e972865b3a318416498997952b8e95ff9",
-      "semantic_catalog_hash": "e5c3dbd0df8c2d425f7872fb27f6d4cd42b87bfccbb47d6f366da3616d227e02",
-      "ruleset_hash": "850fcf25e73ba4f4061fa622472e41cdc503860550abb587adb5ad1d40845775"
+      "catalog_hash": "897a93631ed0f43f5bd4b09383838f844eac320131e8e75f525ac57022d13bb4",
+      "semantic_catalog_hash": "0297c16190a26836cf26dc2b695c4930fd138ba27c07888504070770c335bd05",
+      "ruleset_hash": "1c6384fd4b0a6bf17ccc5ca1c29c12b32b7cdb3ee3b3ff7f95b35fd00efdd3ff"
     },
     {
       "oracle_id": "9ed6f28f-a3db-48c5-9ab0-b90a7fba5f57",
       "structured_import_hash": "7d858d1cbe965edf9bc80a2f8dac9a6a31c8e6897ba36e1d5fda20c9c7d4a9fe",
-      "catalog_hash": "8cde9056f77aedf1d9b61b6f623cdd052c21180a6e4f15dccc06f5caaa450baf",
-      "semantic_catalog_hash": "ba1245aa1a4ee93671732286712bdbec17041a51e46b421fcc6c3300c715e8ea",
-      "ruleset_hash": "4f74a632a0f2fc5e284da7b43c27424066762de727b84845709aee34d5566ddd"
+      "catalog_hash": "8de06f7fe00438073375e0f15695276b3058ce479ea755b676d9121b0fb76ef0",
+      "semantic_catalog_hash": "811f78c472e56d901194a4fc78be5c47c7b48d98fe448aafb90627e74d7b0330",
+      "ruleset_hash": "cb1c74892f3669fd462657b1e0ab3ba3ac712673f2e890abba433443a933c4cb"
+    },
+    {
+      "oracle_id": "9fb6bd72-031b-40a1-83c5-8a1c82f84e12",
+      "structured_import_hash": "b1bc0f70a062522fe377fefc4d21336041572d835669f8fcf932d1d1f41e7409",
+      "catalog_hash": "7972de2b952afa41bcccf64482d6d9f1fee6f8c3aab5770592fc9a5d336d989d",
+      "semantic_catalog_hash": "68a80d3165d21aca52015ab330fd36e274735343710e3a0bab886e171c9dd0ff",
+      "ruleset_hash": "0e424245a4ff935bef128a6329fe54a6fbf497ef6bde3183424a7bc609bd63d5"
+    },
+    {
+      "oracle_id": "a383ef16-1af8-4b3a-956c-c10a93768617",
+      "structured_import_hash": "1b9ff90c7c79701924b90f7447d1b831d6dce7c4a60330e1d4a0cc1681dd24ee",
+      "catalog_hash": "7c94952429c62f069a48c21bf2dce59d243afec1c21aa43e1c5064daf06feef1",
+      "semantic_catalog_hash": "cc2e247638cb35bdbf91b17f6e80b62bca48ac2decfae2a68e9f250da73137dc",
+      "ruleset_hash": "0e8915975e51af807479065b33b29031694cfaf849b4aebc6150bd5eb3208088"
     },
     {
       "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
       "structured_import_hash": "b4efdd86a8e08cb8c5f9a4977641b89606cb3947cf85cbb1405b82f2e1b59c4d",
-      "catalog_hash": "4b07ce726b32b3e7fe3a6ed311b0a6e77737350c3a28d73ba542074acc7c61ad",
-      "semantic_catalog_hash": "7e819f8ae67182a535301cf5c2cb298ad0704ce1490e38d716617d66564c0c20",
-      "ruleset_hash": "e02977db282f32927398de5092a08b3514ff72d7c4f3707ed3f9df78d825b2e0"
+      "catalog_hash": "3f87beaeb883433210f8ad35995c623caac4f045504319cc289e6f0a1391a8cd",
+      "semantic_catalog_hash": "b3a7ca018c8f5efce2b422f1831d5ce20770181761e39e62ad357383f1aa1ed5",
+      "ruleset_hash": "b2598d8c49b5c034358b96cdef9ca673a98e963e593abd064279a69781c769b0"
+    },
+    {
+      "oracle_id": "ac161100-46b7-4f0f-a72b-84aaa45980ad",
+      "structured_import_hash": "cb036e0adb1c8a37b33fa79ef33763d983c3e9dd757dbc29ef1d4f1361ee221f",
+      "catalog_hash": "cc371cfffa53ae668dc831cbbee1573ca203da297a474244d3a13fee4ccde5cf",
+      "semantic_catalog_hash": "da4e0498feadb64507e68222e9af6d669cc947d46aa951dfa30e182fbb376ce5",
+      "ruleset_hash": "5bac20bc8c304515bbe10be8f0ccbdc11a6abc91975309dac292f5fc01647d4f"
     },
     {
       "oracle_id": "ae90daea-6644-4235-bca6-b94ee9925f63",
       "structured_import_hash": "38c605f04cd2552f482fcdd00662b4d90b75a927c1b278bc135f7c90a825a395",
-      "catalog_hash": "3fa772c046779f67dec9624cb3e73ac5ec17380ba73fcad773881f6eba84357e",
-      "semantic_catalog_hash": "203c1d1054ef4f14807418c132238690436225f3e11e4e03028713ed7849cc78",
-      "ruleset_hash": "6dd69db27dd061dbd83ace8f31940efb45b9596740cbc8f8cecca7559b818086"
+      "catalog_hash": "1019e60f9348dc21a5532370725120c2fe0ca8b81db26d7fb33507b7463db830",
+      "semantic_catalog_hash": "4a7447957c7764f84991c0810626e66818d5fa5671ea0fc2fafb9f3a8ce0484e",
+      "ruleset_hash": "e0febc17853883bf780fefbc3a4c447c6f6c21b2e345e628d13694f5b18f383d"
     },
     {
       "oracle_id": "aea65f96-3c76-4761-9a7a-2d5c10d75ca0",
       "structured_import_hash": "c87c5e044fd66d6d1187dc4ef0b3a931a822222382fe8d56b1b4d95c63f541bf",
       "catalog_hash": "83613c8b0b8398cae0c6c256202b83e2f760adc39df02c9457a056d2c7580a16",
       "semantic_catalog_hash": "bbade84dc71bf346a91ba8c516394104e54f0220959242567971762285413735",
-      "ruleset_hash": "084e3808bdde5f719203bfd2626952958a3719b68f97efea62722ac1863f9d68"
+      "ruleset_hash": "87d680e9d07310dbb2d6f32c78150024df323d4a967a86e189496cf1d2ef3ab1"
     },
     {
       "oracle_id": "b255d1ec-49ac-49a2-9af8-21915bbcd224",
       "structured_import_hash": "fbe5e3022363362fe07bf4f0ecfe46b626e52beeb97ffbc7e1a4c5d909141468",
-      "catalog_hash": "71681ac851e3de9f606f10fe4b59fa57c8fbfcd0b861e230d60cb987a7f5c09e",
-      "semantic_catalog_hash": "ce46984c925a7c8e1d44a8d63765f8b43a5e1c7f3dbc28027ab8958a5a904ac8",
-      "ruleset_hash": "8fc3b827b7d2950277884bc45387ea87a567e609cc7846d0964ac4820a08d148"
+      "catalog_hash": "8a4c67f1e31b03e3cad86f0ba2fdf38af267de7c4fa45c4e7ab63c82d0346dbd",
+      "semantic_catalog_hash": "ee939568ae116291c0368c6fe697d1612c2462fd1e4883403a54d8d583069f7a",
+      "ruleset_hash": "e7580a0535e38bb45a966ef48049d2a53eacbaf186ccc768fafa4758ae886437"
     },
     {
       "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
       "structured_import_hash": "43e5e996efd0e1da713b032e535373536b3e375fe55be8f8a3ee8d86f0295908",
-      "catalog_hash": "3cff5d1b04391bf2cd3aea7cf9c4e4957b3e925594872acff79adf38c87ecff4",
-      "semantic_catalog_hash": "f4ac47be396551860589ad1693f001c98e90a384e21abd5419551c44324ffb71",
-      "ruleset_hash": "6859b6cf92ee61b8e1b45b0872ff280461a8d6d4e78135b909965ee6131c7b2a"
+      "catalog_hash": "c232703607b189fedb108a8cbc5c89585aaaa327d70027553341179916f80cd3",
+      "semantic_catalog_hash": "3abc33f39319a846ad8a6b457cedac597fbdefd7358346248fa1a55b86d2ab28",
+      "ruleset_hash": "b22c75197f23df6e316fb01b21d1ceb005358431252a4a75d52f0c619145fc25"
     },
     {
       "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
       "structured_import_hash": "3d793d7883081cc5a5d41b3ca809e8af01ef0055c2b14349e1cfbd10bb600c85",
-      "catalog_hash": "a70875fc39aaef43dc96c57902896a208aa13f1e416dd71dd181c90a085ebced",
-      "semantic_catalog_hash": "c862bbf6f864501afa5aeb684c7394f026d36f574e624f3c3a15efa3c16e4b10",
-      "ruleset_hash": "9370ad7ccaafe13ba2ed85839651aeffc02071f060fd257bdefe1560a5bfa816"
+      "catalog_hash": "a07228626bef60a5f34687f63e5aa3fa8dbf40673141c91064de99fd8d1b3e9c",
+      "semantic_catalog_hash": "9a93def6278c7cb3b6605131ead437dc867c94bfe748fbc0e3368a0764d4c4f0",
+      "ruleset_hash": "b740d17326ccedc94bdfef02ab396e14508f30e158312d3314a4495b62f84803"
     },
     {
       "oracle_id": "b921a672-721e-4bd8-a10b-a6de8c13c7d8",
       "structured_import_hash": "3e8224090701e2ddaea4340373a12f77f278c1d14a87ff61fd38a0ec29de5633",
-      "catalog_hash": "c3a98c77d124c5c3d2a003351d2ba6fd9e3037747bcf150c3242785dd1315f00",
-      "semantic_catalog_hash": "7524b4bc79d79faeca7d85722933f9709c8f424f20a6510f170228a2853abf84",
-      "ruleset_hash": "067399da1a8a501c904aec39cd1e1005fc8e0200ac044f81ce2727744993a2c1"
+      "catalog_hash": "df55f11733f04a81de5404f91ebbcb54f6dfdabd9d381015abf21bed4478e153",
+      "semantic_catalog_hash": "b0e6456088df0236f6001ce04cf18f4b3e28ac687e87ab7f51643339ce01368f",
+      "ruleset_hash": "b9e29575a7e04c436e7bfc104bb3be26c8fd1220b0dd5331e957640fb20beed2"
+    },
+    {
+      "oracle_id": "ba0d177f-c8e9-4db3-b5cf-40ed2b63e111",
+      "structured_import_hash": "fd0a9c07c6f4afdebb7071fad7641df88938dc273ee5dc32004df82207c87664",
+      "catalog_hash": "91329b078006c0887a9cdc851f01d5ea22400323a8e096b2ab17e5a876195a9e",
+      "semantic_catalog_hash": "0e4e0f64ddfa45b4207ad730a5e76c4bdb6397fd528ec4922074ecfca9d3c7b5",
+      "ruleset_hash": "0bd7aeefb73a6bbac51d3152ed492e52eb67f963ecba661cf20b4f7579265ada"
     },
     {
       "oracle_id": "bac0fcee-9c1a-46b7-86c8-ffbfcc1e96de",
       "structured_import_hash": "b1e0d5774c61a4a7172a06db1b9ae84b85a061c7c979e6057abfa0701abc828f",
-      "catalog_hash": "90e27664214578d589a7cb01920fc9874ea1b746462b4a184a5193415a660cc9",
-      "semantic_catalog_hash": "93244d02c650a84a8e57754641b3be90df2f59b1ede9b4c6ab25b68d24568e39",
-      "ruleset_hash": "837162e2e33e860b1d18b61f5d951bf99f165be51ee5f269ba55eefb487b281f"
+      "catalog_hash": "650746efc46126823a7ac702c3061dec31fd46205a9f3b5a7a28c5c60fc19354",
+      "semantic_catalog_hash": "afd87ac319eb9b377111cba5c2f7dc47481f0663e26f90a3cecb2c96fdb59096",
+      "ruleset_hash": "e21cf942ad750c90994b41fe27eceed3e9347178390088f0ac00f4fe08ae6ef5"
     },
     {
       "oracle_id": "bad2385b-6981-46fa-a012-d3992c3bc118",
       "structured_import_hash": "777d3d7cc6fb8c7147a0bcdcfaea3b527ed569be2bd682de06d897c7300b2f00",
-      "catalog_hash": "be946be5f418939a44627b5613e5bea8dbb6b52eb3ed75d8bbe0de085ed82ffc",
-      "semantic_catalog_hash": "2e4f88bcdb5808f606179e7a7dea3f3d8c467353ea352f029901cae468b69b3c",
-      "ruleset_hash": "fecf60389350638dbeb2c65ffeae5518cb6282bd197f1b18e2b6f2d6e6e3cdae"
+      "catalog_hash": "1313d759a75322b49e354829698c7676deeb6aadb47efd5c0d22426e8e29c8df",
+      "semantic_catalog_hash": "95ff601766011aa46a70d689dd655e567ddcb4e639f8f75690900a44f583229b",
+      "ruleset_hash": "d67ee52a5e7cba2b709e5881ff74df5a6cc1891e0051035c695adafc95e21d07"
     },
     {
       "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
       "structured_import_hash": "06e6cb9b8c28e6184eac17e8a9321882d5bdaac8c6c7dd57778f70ddf0d6b705",
-      "catalog_hash": "2add04dba18cb4657f54fc3248d0440e60536ec21665ab71ee687b384df7dae9",
-      "semantic_catalog_hash": "0ced7ed89aa9d0ee71580eef33e524896fc7d95afe52734f55e0b9f15acd361b",
-      "ruleset_hash": "7355a9b062393c587150bea70918ec2286de57eafc10e06de36abbc7588d49a0"
+      "catalog_hash": "933ec9194b728ddc7445d43d5924dc09d4b1b0999e1604c1c01dc53a5116ad6f",
+      "semantic_catalog_hash": "232e046ee1d20174f11466f82bb8acf86342edadfc92da65e4628f7ceacdc7e9",
+      "ruleset_hash": "49be4faac5bd7eb30f50d7c3de43b4cb15ce9294f0e8c72daef74a6ff1091dab"
+    },
+    {
+      "oracle_id": "c216b924-88ac-4853-9e95-0c345c09eeb6",
+      "structured_import_hash": "c4597c4ddbeb35d7149f2f19c96d82d30af27b0c141a8e5de83f73f365f5c5c8",
+      "catalog_hash": "03f5a903766fe1cc5096d0ce4537748c35354ec4a8de1e76c65b70c462bdd08c",
+      "semantic_catalog_hash": "0d25a2e2e00a55afffd94e238c72fb672c5d799166a3c4bb342e8a3afd4c44e3",
+      "ruleset_hash": "8dd3d02450a68e265c1e396b4c98cdbc7da279f4548f28c97464af1319a5be60"
+    },
+    {
+      "oracle_id": "c262e015-f379-484f-894f-1a1deb3c75cc",
+      "structured_import_hash": "ce77f45a7801431aef804df10849a913e20996fc95ae6d3456c6d8ba0fc99717",
+      "catalog_hash": "40e45877a09823cb278bbeea2d9886f9c7d17d0f8dc647337c3f0659707b556a",
+      "semantic_catalog_hash": "21b1aa609a4f7b94869ecf65d307920a7473a24d6aa51d7591d45231a97ddfbb",
+      "ruleset_hash": "eb4e9f0a17927b5d9878c2e68c37e741a1064f28833fe5ed030c361583117f52"
     },
     {
       "oracle_id": "c415bfdd-3d42-4f94-9f93-7e310becbc8b",
       "structured_import_hash": "4fe6785b120093bc8b75dd5f4c111e5db1899504b59c9fef3ff9db1b1f884bb7",
-      "catalog_hash": "4666e7e4227102fc2f454d2927794d4ddec2e7b8d82fa4553723ee47036cab2c",
-      "semantic_catalog_hash": "4687297f709d40b069b68b81570f74a0ba0067f1f37d043aea6dd9e40d03dae4",
-      "ruleset_hash": "656ce0845cc6eb8826dfb934cc2e1ce1b8906a0f7cddc5ff6a48332742d9edd6"
+      "catalog_hash": "40677b2652a7e21c96a5ddd2710c2edcbca347d61583496c366d10e613252c78",
+      "semantic_catalog_hash": "cc11efcd92b116e8f4e8aab7ef33cf543710df38a4256ccf28aa5401a58dca00",
+      "ruleset_hash": "ac98252aa1162ace04c89404d8760ad2840014b89b8a7f7044274d8570357e23"
+    },
+    {
+      "oracle_id": "c4fe63e7-bb4c-4aff-b74f-d385d0128def",
+      "structured_import_hash": "b6f714ffe55e66d7a3ac97baf8edff76d16f0d3def5572c90779464fa72e81f1",
+      "catalog_hash": "21cea8ea095763e04661c286e60d4df8cbcf1b12b5ddc0293323c10107f083f5",
+      "semantic_catalog_hash": "1522758c8b9a31011f0d46025f492ae20c42daf370eb8d7ddfa42acc191cff5d",
+      "ruleset_hash": "7a23e8a95bd1e113e18e91f4870dd8f1dbc7aaaf5f3e176e90402f1ca6eda2df"
+    },
+    {
+      "oracle_id": "d06a8026-1657-4404-8dff-64e44f1a14f8",
+      "structured_import_hash": "e9d0008057e1ee7596f2dac16fdb36f9f96e1158cddce32d157d4f12d590e082",
+      "catalog_hash": "60c7f30b29f22efc15fd93a0c0af34d2ac313b68b48438847c6d9413d0f49005",
+      "semantic_catalog_hash": "20ffe318ebccdf0ddb7d43b1e061689c163ae6750176e2e816281be0d6fa9b1e",
+      "ruleset_hash": "8885d74eed329d6cff804b33ede6deff12bd0430a8ddb02de3573bdffae979cc"
+    },
+    {
+      "oracle_id": "d0901053-6de0-46d0-9ee3-8d40510236c1",
+      "structured_import_hash": "b5e55eea0f68d0d6c465e202a92f5222c80bea0a8385004f0f49311aff8dd0b8",
+      "catalog_hash": "6992dab8af4f0f6d1d72f0fdabcf3f00bfa043bec09baf71b3a4ea5f5b36ab6d",
+      "semantic_catalog_hash": "85b220b06338f7e9b5a84f0d1dbfa057a7f1931f3532238c8cbbaa9bcd163eee",
+      "ruleset_hash": "3f0835cf7380b916c4c033810da08ebf036bd7acf7d37dc52648c71aac6fad90"
+    },
+    {
+      "oracle_id": "d169738e-af0b-4488-a399-3aa1d1933aa1",
+      "structured_import_hash": "9d13c208898c06f2cab38f3003745aae8d3aa175f742ac9e4f4f649c2ff7a4a0",
+      "catalog_hash": "5c006ae13d1b0e04c45b72808e30b079f68e21ca58d32d025c3baa3fd73feeec",
+      "semantic_catalog_hash": "ca673dc533d53484c7bfcc26563cb7bbcf4eed29f42b957db47ebd53aec5b90b",
+      "ruleset_hash": "4570d15907f1b51678dbf1aa8c3b6f7acfbfd2e828e3a120df851df5fd9fd31c"
     },
     {
       "oracle_id": "d59488b5-1118-4276-b862-11e860c7c32a",
       "structured_import_hash": "4968341845495b51e9099a39ad6a2aacee150cac002422875ff0bbcdb5f9ad11",
-      "catalog_hash": "3eab71b2fbd72745eeb5cb9397d9b27cf1638292f021d1e307d3ecc23fd37ccd",
-      "semantic_catalog_hash": "14e430f5a090edbbf0b8361eb6874d803b6400c91f9365080b63e7910d5481aa",
-      "ruleset_hash": "af717501042efc35f79ee6f2151ee1497c93b72bfee1c0c4d3d5bae7e2215ca5"
+      "catalog_hash": "923835c058f5dfda385dbbf1d975cff11dd6224c4a375e339e08ea2db62f56bb",
+      "semantic_catalog_hash": "45aab5d29aa1b1de0d1f9cb0c5b40d2505d6ed763ad7d3ff6c38e407adf9ac02",
+      "ruleset_hash": "6058f4050802acf3f2d16a8d913810a6fbddf4e945a30db7e73ae04ae743bb94"
+    },
+    {
+      "oracle_id": "d64d69bd-1815-4647-90bc-767fad5c7da7",
+      "structured_import_hash": "5dfe4cc6ebca493e01243e722e709a56231a2ccc5ba347ff991639f9f8a7b816",
+      "catalog_hash": "46f8352cb88aca46e45a57257ddc9723577dc1e15248c0f75ae268dd7ba9ebee",
+      "semantic_catalog_hash": "53cd4f9173bf40dbe3fe24cfabd994ade63667983d12486fcc26847b65a3a395",
+      "ruleset_hash": "1f310711d96a326637396c8c5b03f709ec6c0aa9cfc75973682ee0076a936552"
     },
     {
       "oracle_id": "d78654fc-7d90-40ce-9c36-a211424d1a88",
       "structured_import_hash": "3ed5534d44f73aaba2738c1b1c21b1c9697beab4df479b96f5df28cf8d789b63",
-      "catalog_hash": "ac2d4ea365ef24ec681d5922a1b73857a471e59420852418fdee5ec891bc2fb4",
-      "semantic_catalog_hash": "8b806a3b1171c5006e53315a3043834ba3791d90ee206e65f61fe34719e8b953",
-      "ruleset_hash": "d611609604a8769b316b436b40e97a4e5617ee8a1fec0122e56c063267c515f0"
+      "catalog_hash": "eeb8c87cd20ce1c8717580ef462f8c4b3eb4445bf1412179a0ddbff2b547fac9",
+      "semantic_catalog_hash": "d19084622553cd0cee03494e8a517c9fbfef58e687a28a91d7284ec2fe8ce00a",
+      "ruleset_hash": "377968157aa95ad12bc3b439bffd251b4485fac2d87f2cf52173f36425282dc0"
+    },
+    {
+      "oracle_id": "dab64d0f-1246-4a4d-9a79-6db2ca0c8882",
+      "structured_import_hash": "825aebb785cdd51a8db9e23080c9676e3654d105921cb275004be5ab6c55c056",
+      "catalog_hash": "5088fe99d6b3512363d5a817c8536a56770d45e8d9a14e414945ba0fdfab19b9",
+      "semantic_catalog_hash": "0efcdf330215620e2d2969c41d2529493335b9f68058e8fcb92e7a7713ce112f",
+      "ruleset_hash": "db2aa17a7ae493fd14d3e4649941214fc1b8bc8127a81e700fbeaf20b49640e6"
+    },
+    {
+      "oracle_id": "daed1b38-510b-4698-95c3-05c09f5fabe9",
+      "structured_import_hash": "ddf574003707b47a98db4d08800093c80bd6f603740667b43689edc6d5126762",
+      "catalog_hash": "749fc56cc3de56559e65df15f13a5aa76e24e5fdce2dd536c8ff87f823d8b3a1",
+      "semantic_catalog_hash": "c28ec1115194621d6904a884309de1c1582db49c50c4e8983f2d2ab56552eafa",
+      "ruleset_hash": "dd9a7fe55897258fb4d12e1f81987ebb16bf52a1b6fcc79534b1f2c21ee5579b"
+    },
+    {
+      "oracle_id": "dd0494f5-58bf-46ae-ad69-90b063f6f660",
+      "structured_import_hash": "38016a6807fa8a1542c3734ccf1fcf42e6632dfb9bc36df29376d98af4668be1",
+      "catalog_hash": "b42ed2775e321738206de596b1a04028b3ce49bc4613b6bf933c263ba9b6bc89",
+      "semantic_catalog_hash": "1aaccceddc8fe37ebded56117cb4ede2bbcef1fa1df2f8b84c3fe664ac173e77",
+      "ruleset_hash": "880d8f0ae907800f23424cd1f0a131678ef744d584557f0a69c8964baff8d4c2"
+    },
+    {
+      "oracle_id": "e27feb69-3120-4e8d-8ee6-0f87b58e2ae3",
+      "structured_import_hash": "5d719738c8b07d65e67ea3d8c691f35993071fb5689cedfdbe41c681bb9b8f7c",
+      "catalog_hash": "abce5a1605f9440bdc56a3e900befc24949b0edd95b5e969284a2116f22ce711",
+      "semantic_catalog_hash": "13570d99a149b1b72c89decf9f979ffc0f35684e08f388882b907b8135867acc",
+      "ruleset_hash": "2392d18283006a9d129ff8458a031f1cede2288e81e532276ad5a0a7fe1d3cfc"
+    },
+    {
+      "oracle_id": "e31235f0-1f25-4158-b46e-cacde2f58b7e",
+      "structured_import_hash": "43a26c02e225e1d00f7dec01530933fb1de3d35c04819bd717f264b2ffd8fc30",
+      "catalog_hash": "09860dd07368c98d7435daa720a84e4cda09d3ac73386690e57d432c1d5f5de5",
+      "semantic_catalog_hash": "ab0d780634ab7463120764b565c9f2604e85055bd83d2284c4530a06b36ff30f",
+      "ruleset_hash": "fc984f7e97f74a1c0e8913e4c454e4a28cf32de2dfc7dc2903f11abab118b798"
+    },
+    {
+      "oracle_id": "e42450c7-a9de-412f-b439-76f2f9b6031b",
+      "structured_import_hash": "de8cb31e35d07bbcda96ef74a856b887cdfdb3f53fceba35453d9ecf995abe47",
+      "catalog_hash": "00dc83d16fe0a89cc9b0c6a2c841cadd3289a93b9d397874df7018d85ba55af0",
+      "semantic_catalog_hash": "85ad334799ba7a7ab90da6af610fafae45a065104cb065d35476a79a8516cc05",
+      "ruleset_hash": "ab4efb2ae215b7652ae300c4a51ee6de6bc902486c8dc81e63d00de0298e2a06"
+    },
+    {
+      "oracle_id": "e7a80464-1522-48d7-bf82-f9894f5c3ae0",
+      "structured_import_hash": "dc474ad0cde79575770b6278449aae13e910460326fb090c9abb694537e8dfc9",
+      "catalog_hash": "22ffb99c8366bd69d0f82a0a0e2d3647ed7d56bc75d066f7b1ad3874ecb0a46c",
+      "semantic_catalog_hash": "21a94773fa3d5c2bc1480e56952c8244e68117fb8716fc4e23e68de0e6c98112",
+      "ruleset_hash": "b6bb3d71ed3edbc8566f660ad4d0f6d36c667f9e2b4f01995d086ef5e0d06688"
+    },
+    {
+      "oracle_id": "e99c088e-1326-4844-b932-fb51802656f5",
+      "structured_import_hash": "e1a9859b97074c47dce9220d21cf6d84205790ffe24c76cd49f6ffaa37f23629",
+      "catalog_hash": "5459d95cb49195e46ad30c3efb22a8cde237f0c596c725fff0e0d58023510994",
+      "semantic_catalog_hash": "2f0e87f48b0435f8186df6ba9d911870f9416619b04959296bc1891f73e1f4d3",
+      "ruleset_hash": "9ba4ab08d6de98c60676bc9fc0750989752a2e6c26d5231b2cb1855c03365740"
     },
     {
       "oracle_id": "f27d52e6-aab9-4f95-ae46-33d1173bf4fe",
       "structured_import_hash": "5440f3afd87e3ce3020b5c648c945be3387bb9d6c964091b6e092d4a523cd5df",
-      "catalog_hash": "60eec0addefe1a938370d3bbb088ab13536fc1f87ee4760c5b8d497797157e35",
-      "semantic_catalog_hash": "386073bc4ac9c39c88d953f7097065a6240d0cad0fa52f6fe0a57404b37b4a1d",
-      "ruleset_hash": "19a76b7893b0cb481cc94ad82374e6ffe40cd0f21c9ef56920d4b9f98d9f643b"
+      "catalog_hash": "b3cc3031614b30a2eed7446b91cb4f59dac74bc0082ddba4803aa9b6bebe4f7d",
+      "semantic_catalog_hash": "fee50c98637dbc53b0aadf0bc4d45eb7559c7d0f3bb9c1ec05885507614e0a0e",
+      "ruleset_hash": "c6316915921e8e1afda09c1d7156980b6744006bfa2e177e8679e66966e6c6db"
     },
     {
       "oracle_id": "f96f1b4c-f06a-4374-8d8f-aaa06c6108c3",
       "structured_import_hash": "c45d2313131609ad87bf8fa9183cb293771051ce1a153553d6af3a81506a107c",
-      "catalog_hash": "e172c98fc90c500d78e02ffc2349e803755c6c88323ea8763db25a277ed30955",
-      "semantic_catalog_hash": "6fc33f2d58e0bb79f074e0541ab198038289f39c730da234c6d68e3bc6e5c83f",
-      "ruleset_hash": "419a34cd17a1842696e0635aa504c388eb8efc23ce7a23b258711fecbdde08f5"
+      "catalog_hash": "c1b7209f779442953f4fa9d83cdcd7335016847316295142e96505fe8ab307b6",
+      "semantic_catalog_hash": "310bd95de8ef3e4fd5c7849e25f53690b5f184fb92e36de0064d2d9fafaf6c53",
+      "ruleset_hash": "3ed2eab0fa59912ddf1d9f6607da314d142d27d1d75d55921ad389e1f7e95d24"
+    },
+    {
+      "oracle_id": "f97fd068-b83a-4621-bf8c-cc96e880ce90",
+      "structured_import_hash": "2532e6d4d8450f9639825bca41b2b681cb7487f2644998f951dd0dbccecdb61c",
+      "catalog_hash": "220bf2472f38360e274b0d013f9efa5bb7337b0d4a5e24a47b61e85f8fe8deee",
+      "semantic_catalog_hash": "b47729c95cc859c793a16aba0c131d9f5b30d6c19e4e258d325b76af392a5822",
+      "ruleset_hash": "74887513f49a319a06533779a2997908cada473a451f487e78a3b816ad2efe99"
+    },
+    {
+      "oracle_id": "f98d0f8a-c8b5-4fb8-b598-e70ffab3c0ff",
+      "structured_import_hash": "09865a076ad014e0eb6c795517d9131f4c7f77058b74ddc94baeedd1eae2e37c",
+      "catalog_hash": "607cfe70123da08a94143d1d066b3d74a060c043d9b49ea91273c6419d7330a6",
+      "semantic_catalog_hash": "5283574906e8eab79312410d8aa08f906d49603908d3457b0fd864f710199f65",
+      "ruleset_hash": "77f6b339a86d31745625d1933695ec75c67f741f31f170794b743ce51e428bb1"
     },
     {
       "oracle_id": "faa01ed1-ccfa-4e58-951f-cd81f9068027",
       "structured_import_hash": "ad0ae29408824779ac19b4b4d38b5245d94421bfa44b86556f6479c1597a4f87",
-      "catalog_hash": "f38aecc8b1a2c2c86ed37db985cc080dd30e52f138bf18203cd480b0e1281609",
-      "semantic_catalog_hash": "a5907736c25b41279bd61297ea3c418331644bfa4b9b2a109628a4e3910f2ba2",
-      "ruleset_hash": "b5b652a89539884a7a9340f2f3b90cbdc5d8cb0f79e609795347d57a2c77d8f7"
+      "catalog_hash": "769506e1f0afe36633ab1cbc023f32c3ef98501c77547a004f19b0e07fe4350a",
+      "semantic_catalog_hash": "487df1429658c26066fd2a9e58c6b245fba66fbc6d2be5a22f4ae404218cb59c",
+      "ruleset_hash": "31340d2f8e11d6ed3ed2f520f916cc7f5a3775b0321d0f36d7cd42c2cc99019b"
+    },
+    {
+      "oracle_id": "fd45063f-c83c-431c-9104-f139c497ec0d",
+      "structured_import_hash": "2352b5a5c60ddac4cf4fa4b59cc93a3e20efd730ab015e51caefe467ebe67ba5",
+      "catalog_hash": "683fc96064db856d6e53cf5378ac11e60fba13ee85ae58e415e0f4b18e877983",
+      "semantic_catalog_hash": "ebe4816f6cdb1731aeaeee056a999956cb125f5aa4c2d76c8f241999152a5722",
+      "ruleset_hash": "b1eec93219dbbeda5e3532c6528748664154ea4c4fdf86e01fa454ce54bd65e7"
     },
     {
       "oracle_id": "fed32c9c-7458-4143-b0b2-45ca23ba25ee",
       "structured_import_hash": "06b515b48ccc154c13b77c321a4b44b52796e3cb83dbbd3b60ceddec7acda1ee",
       "catalog_hash": "bb21bb953851334c8b0e8cfa735b928f2689842f4e6e7cc3343ac63712a61162",
       "semantic_catalog_hash": "030f946074241d54f42dd488f5894e8c8ac7806b39e1520ea28df0324cf1f9fa",
-      "ruleset_hash": "2f4f511555fa526f928d5ba86cf457016dedbe4b13fc6b987764a90c02ee962a"
+      "ruleset_hash": "72baee9414a4cd566c7035f19650976d6d384ee841ddec3942f4160979aea04f"
     }
   ],
   "syntax": {
@@ -235,6 +606,27 @@
         "mechanic": "deck.can-be-commander",
         "fixtures": [
           "fixtures/cards/registered-commander.jsonl"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.commander-rule",
+        "mechanic": "deck.commander-rule",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/commander-deck.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.copy-limit",
+        "mechanic": "deck.copy-limit",
+        "fixtures": [
+          "compliance/cases/foundation/ability-kinds/copy-limit.mtg"
+        ]
+      },
+      {
+        "id": "mtg.frame.deck-permission.partner",
+        "mechanic": "deck.partner",
+        "fixtures": [
+          "compliance/cases/foundation/partner/search.mtg"
         ]
       },
       {
@@ -402,6 +794,48 @@
     "uses": [
       {
         "subject": {
+          "oracle_id": "10e0ccdf-9a31-402a-9fbf-f501ce63fa52",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.freerunning",
+        "carrier_hash": "006c712b0c5c4a06a77c4610c2611c281fba572f4fd24f9f9c8671669c2f077d",
+        "location": "cost.freerunning",
+        "span": {
+          "start": 0,
+          "end": 18,
+          "text": "Freerunning {1}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "248cafe8-cc37-4cf3-8239-ac10e55ced13",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "29de97c1494c078b17ffcf51b32fda1af6b332a6c03d63d56a4f5713746e6ab5",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 23,
+          "text": "Partner with Jacob Frye"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "5b3687e5-546f-4a70-aa5c-b7db3300a3f4",
           "binding": {
             "kind": "frame",
@@ -413,7 +847,7 @@
           }
         },
         "syntax": "mtg.frame.freerunning",
-        "carrier_hash": "f9fe6c3d5e4a81f2dd1e0710e420626aa4d2bccb58e8b55710fa90cf28e671ef",
+        "carrier_hash": "9a11521586d2c9c594a73ddf38a022d4e369c2ab553e401eccb38b64db011970",
         "location": "cost.freerunning",
         "span": {
           "start": 0,
@@ -434,33 +868,12 @@
           }
         },
         "syntax": "mtg.frame.freerunning",
-        "carrier_hash": "8b8dfb86d43afb3844899022178e997421d70a1beb5b0aaf4c17f4c444adc184",
+        "carrier_hash": "5d8200f760084e9c2a2950d235956d81a43cbb6e917111599410eb0c950ae4ba",
         "location": "cost.freerunning",
         "span": {
           "start": 0,
           "end": 18,
           "text": "Freerunning {X}{R}"
-        }
-      },
-      {
-        "subject": {
-          "oracle_id": "ae90daea-6644-4235-bca6-b94ee9925f63",
-          "binding": {
-            "kind": "frame",
-            "card": 0,
-            "face": 0,
-            "face_index": 0,
-            "clause_index": 0,
-            "occurrence": 0
-          }
-        },
-        "syntax": "mtg.frame.keyword-flags",
-        "carrier_hash": "3fa772c046779f67dec9624cb3e73ac5ec17380ba73fcad773881f6eba84357e",
-        "location": "keyword.Deathtouch",
-        "span": {
-          "start": 0,
-          "end": 10,
-          "text": "Deathtouch"
         }
       },
       {
@@ -497,33 +910,12 @@
           }
         },
         "syntax": "mtg.frame.freerunning",
-        "carrier_hash": "c3a98c77d124c5c3d2a003351d2ba6fd9e3037747bcf150c3242785dd1315f00",
+        "carrier_hash": "df55f11733f04a81de5404f91ebbcb54f6dfdabd9d381015abf21bed4478e153",
         "location": "cost.freerunning",
         "span": {
           "start": 0,
           "end": 18,
           "text": "Freerunning {U}{B}"
-        }
-      },
-      {
-        "subject": {
-          "oracle_id": "b921a672-721e-4bd8-a10b-a6de8c13c7d8",
-          "binding": {
-            "kind": "frame",
-            "card": 0,
-            "face": 0,
-            "face_index": 0,
-            "clause_index": 1,
-            "occurrence": 0
-          }
-        },
-        "syntax": "mtg.frame.keyword-flags",
-        "carrier_hash": "c3a98c77d124c5c3d2a003351d2ba6fd9e3037747bcf150c3242785dd1315f00",
-        "location": "keyword.Menace",
-        "span": {
-          "start": 150,
-          "end": 156,
-          "text": "Menace"
         }
       },
       {
@@ -539,12 +931,33 @@
           }
         },
         "syntax": "mtg.frame.freerunning",
-        "carrier_hash": "4666e7e4227102fc2f454d2927794d4ddec2e7b8d82fa4553723ee47036cab2c",
+        "carrier_hash": "40677b2652a7e21c96a5ddd2710c2edcbca347d61583496c366d10e613252c78",
         "location": "cost.freerunning",
         "span": {
           "start": 0,
           "end": 18,
           "text": "Freerunning {1}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e31235f0-1f25-4158-b46e-cacde2f58b7e",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.freerunning",
+        "carrier_hash": "09860dd07368c98d7435daa720a84e4cda09d3ac73386690e57d432c1d5f5de5",
+        "location": "cost.freerunning",
+        "span": {
+          "start": 0,
+          "end": 18,
+          "text": "Freerunning {2}{R}"
         }
       },
       {
@@ -560,33 +973,12 @@
           }
         },
         "syntax": "mtg.frame.freerunning",
-        "carrier_hash": "e172c98fc90c500d78e02ffc2349e803755c6c88323ea8763db25a277ed30955",
+        "carrier_hash": "c1b7209f779442953f4fa9d83cdcd7335016847316295142e96505fe8ab307b6",
         "location": "cost.freerunning",
         "span": {
           "start": 0,
           "end": 18,
           "text": "Freerunning {1}{U}"
-        }
-      },
-      {
-        "subject": {
-          "oracle_id": "fed32c9c-7458-4143-b0b2-45ca23ba25ee",
-          "binding": {
-            "kind": "frame",
-            "card": 0,
-            "face": 0,
-            "face_index": 0,
-            "clause_index": 0,
-            "occurrence": 0
-          }
-        },
-        "syntax": "mtg.frame.keyword-flags",
-        "carrier_hash": "bb21bb953851334c8b0e8cfa735b928f2689842f4e6e7cc3343ac63712a61162",
-        "location": "keyword.Flash",
-        "span": {
-          "start": 0,
-          "end": 5,
-          "text": "Flash"
         }
       }
     ]

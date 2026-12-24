@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.J22.isu-the-abominable-self-land";
+case = "Isu entering does not trigger itself, and a snow land played afterwards gives one counter only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Isu the Abominable"];
+covers = ["603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $card { owner = A; zone = hand; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $rest;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $sf;
+  }
+}
+
+actions {
+  A cast $card;
+  A play $sf;
+  A pass priority; B pass priority;
+}

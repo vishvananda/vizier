@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.bonded-horncrest-block-lone";
+case = "Bonded Horncrest cannot be the only blocker although its controller has another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Bonded Horncrest"];
+covers = ["509.1b", "611.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf71c210-8fef-4eda-a943-8c52cbae6159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $crab];
+}

@@ -106,8 +106,39 @@ pub(super) fn hash(hash: &mut CanonicalHasher, predicate: &TargetSpecPredicate) 
             hash.bytes(b"activated-or-triggered-ability-v1");
             true
         }
+        TargetSpecPredicate::StackObject {
+            kinds,
+            spell_types,
+            sole,
+            controller,
+            source_types,
+            matching,
+        } => {
+            hash.bytes(b"stack-object-v1");
+            hash.tag(kinds.bits());
+            hash.u32(u32::try_from(spell_types.len()).unwrap_or(u32::MAX));
+            for card_type in spell_types {
+                hash.bytes(card_type.as_bytes());
+            }
+            hash.tag(sole.map_or(0, vizier_content_magic::SoleTarget::tag));
+            hash.tag(controller.map_or(0, vizier_content_magic::StackController::tag));
+            hash.u32(u32::try_from(source_types.len()).unwrap_or(u32::MAX));
+            for card_type in source_types {
+                hash.bytes(card_type.as_bytes());
+            }
+            if let Some(matching) = matching {
+                hash.bytes(b"stack-object-matching-v1");
+                vizier_rules::program_hash::hash_predicate(hash, &matching.predicate);
+                super::hash_inputs(hash, &matching.inputs);
+            }
+            true
+        }
         TargetSpecPredicate::SourceControllerLibraryCardWithSourceManaValue => {
             hash.tag(84);
+            true
+        }
+        TargetSpecPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
+            hash.tag(108);
             true
         }
         TargetSpecPredicate::CapturedDamageRecipientCreature => {

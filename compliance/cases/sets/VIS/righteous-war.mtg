@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.VIS.righteous-war";
+case = "Each color of my creature is protected from the other color in combat, and my noncreature permanents and the opponent's creatures are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Righteous War"];
+covers = ["702.16b", "702.16e", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2, black: 2, colorless: 2 };
+  card oracle "acaab3fe-8b12-4f11-9714-7ca278674975" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $wench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $bench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $foe_white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $foe_black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $foe_white2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $foe_black2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63c1ac21-e3d8-40c2-8c09-3f31c52992ef" as $v1 { owner = B; zone = hand; }
+  card oracle "63c1ac21-e3d8-40c2-8c09-3f31c52992ef" as $v2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $v1 targeting $wench;
+  B cast $v2 targeting $bench;
+  B attack [$foe_white, $foe_black, $foe_white2, $foe_black2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$black -> $foe_white, $white -> $foe_black, $crab_b -> $foe_black2, $crab_w -> $foe_white2];
+}

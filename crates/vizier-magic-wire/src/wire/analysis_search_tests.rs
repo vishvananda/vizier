@@ -60,7 +60,7 @@ fn action_kinds() -> Vec<SimulationActionKind> {
         SimulationActionKind::PaySource {
             source: one,
             ordinal: 2,
-            mana: Some(ManaKind::Blue),
+            mana: Some(ManaKind::Blue.into()),
             accepted: None,
             sacrifice: Some(two),
             counters_removed: None,
@@ -77,7 +77,7 @@ fn action_kinds() -> Vec<SimulationActionKind> {
         SimulationActionKind::ActivateMana {
             source: two,
             ordinal: 1,
-            mana: Some(ManaKind::Colorless),
+            mana: Some(ManaKind::Colorless.into()),
             accepted: None,
         },
         SimulationActionKind::CommitPayment,
@@ -114,7 +114,7 @@ fn action_kinds() -> Vec<SimulationActionKind> {
         SimulationActionKind::ChooseManaAbility {
             source: one,
             ordinal: 1,
-            mana: Some(ManaKind::Green),
+            mana: Some(ManaKind::Green.into()),
         },
         SimulationActionKind::SacrificeForPayment(one),
         SimulationActionKind::ChooseTappedState {
@@ -282,6 +282,7 @@ fn payment_action_rejects_zero_effect_handle() {
             sources: Vec::new(),
             floating: Vec::new(),
             sacrifices: Vec::new(),
+            counters: Vec::new(),
             special_sources: vec![0],
         })),
     };

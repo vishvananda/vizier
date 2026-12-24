@@ -5,8 +5,14 @@
   "collector_numbers": [
     "139"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.ALA.mosstodon",
+    "set.ALA.mosstodon-four",
+    "set.ALA.mosstodon-own"
+  ]
 }

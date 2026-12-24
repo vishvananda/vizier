@@ -36,9 +36,10 @@ pub(super) fn valid(
             .zones
             .contains(&AbilityZone::Battlefield)
         || !(if combat {
-            values.is_empty()
-                && (trigger.additional_events.is_empty()
-                    || trigger.additional_events == [TriggerEventKind::BecomesBlocked])
+            (trigger.additional_events.is_empty() && values.is_empty())
+                || (trigger.additional_events == [TriggerEventKind::BecomesBlocked]
+                    && matches!(values, [TypedValue::Object(_)])
+                    && vizier_content_magic::combat_pair_keyword::valid_linked(catalog, ability))
         } else {
             trigger.event == TriggerEventKind::ControllerChanged
                 && trigger.additional_events.is_empty()
@@ -116,7 +117,7 @@ fn capture_free_registration(program: &Program, combat: bool) -> bool {
             [
                 Operation::ConstDuration {
                     out: duration,
-                    value: DurationKind::UntilEndOfTurn,
+                    value: DurationKind::UntilEndOfCombat,
                 },
                 Operation::AsTarget { out: target, input },
                 Operation::ApplyAction {

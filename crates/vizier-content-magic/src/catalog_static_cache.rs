@@ -30,14 +30,10 @@ mod tests {
 
     #[test]
     fn prepared_characteristic_definitions_match_single_program_decoder() {
-        let catalog = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let catalog = crate::test_packs::supported().catalog;
         let mut definitions = 0;
         let mut compound = 0;
-        for (index, program) in catalog.programs.iter().enumerate() {
+        for (index, program) in catalog.programs.indexed() {
             let original = match crate::decode_static_operation(program) {
                 Ok(operation @ StaticOperation::DefinePowerToughness { .. }) => Some(operation),
                 _ => None,
@@ -61,11 +57,7 @@ mod tests {
 
     #[test]
     fn decoded_static_plans_follow_shared_and_unique_table_edits() {
-        let mut catalog = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let mut catalog = crate::test_packs::supported().catalog;
         let program = catalog
             .programs
             .iter()

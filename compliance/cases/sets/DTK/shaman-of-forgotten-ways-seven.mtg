@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DTK.shaman-of-forgotten-ways-seven";
+case = "At total power seven the ability cannot be activated, whatever the opponent controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Shaman of Forgotten Ways"];
+covers = ["119.5", "602.5", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 9 };
+  mana B = {};
+  card oracle "ca405696-8c30-4c01-bf90-11cdf8837942" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a6649a99-c9cd-474e-91f2-cc8e75496864" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

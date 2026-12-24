@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.balustrade-wurm-return";
+case = "With four card types the Wurm returns from the graveyard with a finality counter and attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Balustrade Wurm"];
+covers = ["602.5b", "702.10b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2dd32fec-5bc3-4cc0-a9b4-814229a64914" as $card { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $g1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

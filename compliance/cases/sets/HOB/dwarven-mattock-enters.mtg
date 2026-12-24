@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOB.dwarven-mattock-enters";
+case = "The Dwarf that the entering Mattock is attached to is 3/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dwarven Mattock"];
+covers = ["603.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f75bb13b-41fc-4614-b35e-f456069ce9c6" as $card { owner = A; zone = hand; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $dwarf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dwarf;
+  A pass priority;
+  B pass priority;
+}

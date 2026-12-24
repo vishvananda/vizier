@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ODY.lava-blister-basic-partner";
+case = "Lava Blister can target a nonbasic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Lava Blister"];
+covers = ["205.4c", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3260bede-d78d-41a6-8fe1-95ce14a2ba8c" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $nonbasic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $nonbasic;
+  B choose for $card choice 0 = false;
+}

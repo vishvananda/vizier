@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.BBD.spellweaver-duo";
+case = "The other player pays six of the cost of the Duo, and its enters trigger returns a tapped creature to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Spellweaver Duo"];
+covers = ["702.132a", "603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { colorless: 6 };
+  card oracle "1fd4204f-f627-4919-9d48-79b172f4560e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 6;
+  A payment auto;
+  A choose for $card choice 0 = $tapped;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

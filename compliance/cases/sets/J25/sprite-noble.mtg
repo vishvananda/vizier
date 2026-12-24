@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.sprite-noble";
+case = "Sprite Noble blocks a flyer, gives other own flyers plus zero plus one and taps for plus one plus zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sprite Noble"];
+covers = ["702.9b", "611.2c", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf3e3004-4133-4542-9ee3-2fb98e759ffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$atk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $atk];
+  B pass priority;
+  A activate $card ability printed 3;
+}

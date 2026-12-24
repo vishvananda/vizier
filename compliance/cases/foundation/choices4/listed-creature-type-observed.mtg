@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.choices4.listed_creature_type_observed";
+case = "Dawn-Blessed Pennant gains life for a permanent of the listed type that was chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-listed-creature-type-observed"];
+covers = ["603.2", "607.2d"];
+
+state {
+  mana A = { colorless: 2, red: 1 };
+  card oracle "311eef28-21e9-44fa-96df-d281f0a9ba34" as $pennant { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pennant hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $pennant choice 0 = Goblin;
+  checkpoint;
+  A cast $piker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

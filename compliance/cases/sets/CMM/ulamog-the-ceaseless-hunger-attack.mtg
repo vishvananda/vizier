@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.ulamog-the-ceaseless-hunger-attack";
+case = "When Ulamog attacks, the defending player exiles the top twenty cards of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Ulamog, the Ceaseless Hunger"];
+covers = ["508.1m", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bfa4512-e35a-4c93-b324-80ec659f5a97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l01; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l02; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l03; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l04; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l05; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l06; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l07; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l08; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l09; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l15; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l16; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l17; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l18; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l19; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l20; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l21; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l22; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A attack [$card] at B;
+}

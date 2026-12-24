@@ -14,7 +14,10 @@ state {
   card "Urza's Bauble" as $own { owner = A; zone = hand; }
   card "Urza's Bauble" as $kept { owner = B; zone = hand; }
   card "Urza's Bauble" as $discard { owner = B; zone = hand; }
-  mana A = { black: 3, colorless: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

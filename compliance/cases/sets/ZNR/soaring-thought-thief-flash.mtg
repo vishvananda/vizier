@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ZNR.soaring-thought-thief-flash";
+case = "Soaring Thought-Thief is cast in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Soaring Thought-Thief"];
+covers = ["702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = {};
+  card oracle "5ed445c1-8a04-4fab-91ef-4d52db95c3b5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

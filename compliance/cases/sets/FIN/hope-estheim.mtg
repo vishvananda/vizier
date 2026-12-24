@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.hope-estheim";
+case = "Hope gains life by lifelink, and at the end step the opponent mills all the life gained this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Hope Estheim"];
+covers = ["702.15b", "603.2", "701.17a", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "187a110c-032a-42e1-be2d-3cfaaa9495f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_left; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m5; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

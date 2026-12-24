@@ -129,7 +129,7 @@ impl AbilitySpec {
             .flat_map(|effect| match effect {
                 EffectSpec::TriggerPlayerChange {
                     effect: crate::TriggerEffect::MayAddManaForSnowLand { .. },
-                } => vec![crate::ManaSpendRestrictionSpec::PayCumulativeUpkeep],
+                } => vec![crate::ManaSpendRestrictionSpec::cumulative_upkeep()],
                 EffectSpec::AddControllerManaFromObjectManaValue {
                     spend_restrictions, ..
                 } => spend_restrictions.clone(),
@@ -151,6 +151,7 @@ impl AbilitySpec {
             additional_costs,
             target_count_cost_increase,
             variable_mana_requirement,
+            variable_mana_life_gain_bound: None,
             variable_maximum,
             variable_definition,
             targets,

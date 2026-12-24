@@ -3,6 +3,27 @@
 use super::{MagicEngine, ObjectId, PlayerId};
 use crate::state::{CastMethod, RuleTag};
 
+/// A spell that an offer cast with the term that it is exiled instead of
+/// being put into a graveyard.
+pub(super) const OFFER_EXILE_CAST: RuleTag = RuleTag(70_461);
+
+/// The method of a cast that an instruction makes while it resolves (rule
+/// 608.2g). It is no suspend, flashback or other permission of the card.
+fn resolving_offer(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> Option<CastMethod> {
+    let request = super::resolution_evaluation::draw_cast::instruction(engine)?;
+    if request.copy.is_some() || request.exile_play.is_some() {
+        return None;
+    }
+    super::resolution_evaluation::draw_cast::cast_context(engine, object, player)?;
+    Some(
+        if request.offer.is_some_and(|offer| offer.terms.terms.exiles) {
+            CastMethod::Alternative(OFFER_EXILE_CAST)
+        } else {
+            CastMethod::Normal
+        },
+    )
+}
+
 /// Resolution retains the command that began it, whose player can differ
 /// from the caster named by the current rules instruction.
 pub(super) fn controller(
@@ -49,6 +70,10 @@ pub(super) fn select(
         })
     } else if super::bestow::selected(engine, object) {
         CastMethod::Alternative(super::bestow::BESTOW_CAST)
+    } else if let Some(method) = resolving_offer(engine, object, player) {
+        method
+    } else if super::play_grant::exiles(engine, player, object) {
+        CastMethod::Alternative(OFFER_EXILE_CAST)
     } else if super::miracle::cast_source(engine, object, player).is_some() {
         CastMethod::Alternative(super::miracle::MIRACLE_CAST)
     } else if super::madness::cast_source(engine, object, player).is_some() {
@@ -99,6 +124,7 @@ pub(super) const fn face_marker(method: CastMethod) -> Option<RuleTag> {
                 || rule.0 == super::retrace::RETRACE_CAST.0
                 || rule.0 == super::escape::ESCAPE_CAST.0
                 || rule.0 == super::bestow::BESTOW_CAST.0
+                || rule.0 == super::impending::IMPENDING_CAST.0
                 || rule.0 == super::suspend::SUSPEND_CAST.0 =>
         {
             Some(rule)

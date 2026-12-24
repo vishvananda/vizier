@@ -333,6 +333,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::MeldCandidates
         | QueryKind::EmergeSacrificeToughness
         | QueryKind::ObjectManaValue
+        | QueryKind::SpellAnnouncedX
         | QueryKind::ObjectToughness
         | QueryKind::ObjectPower
         | QueryKind::PlayerHandSize
@@ -351,7 +352,14 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ControlledCreaturesWithCounterCount
         | QueryKind::OpponentsDamageThisTurn
         | QueryKind::PlayerDamageThisTurn
+        | QueryKind::PlayerLifeGainedThisTurn
+        | QueryKind::PlayerGraveyardCardTypeCount
+        | QueryKind::PlayerPartySize
+        | QueryKind::FilteredCreatureDeathsThisTurn
+        | QueryKind::PlayerSpellsCastThisTurn
         | QueryKind::ObjectCounterCount
+        | QueryKind::DamageUntilLethal
+        | QueryKind::DamageUntilLethalFromResolving
         | QueryKind::ObjectReferenceCounterCount
         | QueryKind::DepartedObjectHadCounters
         | QueryKind::ResolvingSourceCounterCount
@@ -368,7 +376,11 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::SourceCanTransform
         | QueryKind::ObjectStoredInteger
         | QueryKind::ObjectEntryLifePaid
+        | QueryKind::OpponentCount
         | QueryKind::PlayerLifeTotal
+        | QueryKind::PlayerStartingLife
+        | QueryKind::PlayerFact
+        | QueryKind::TurnWindow
         | QueryKind::AnyPlayerLifeAtMost
         | QueryKind::OpponentsAtLeast
         | QueryKind::ControlledPermanentThreshold
@@ -393,6 +405,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::TargetHasColors
         | QueryKind::PlayerDamageByPermanentTypeThisTurn
         | QueryKind::CurrentObject
+        | QueryKind::ObjectInformation
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject
         | QueryKind::ImmediateSuccessorInRegion
@@ -402,18 +415,42 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ObjectIsSuspected
         | QueryKind::SpellManaSpent
         | QueryKind::SpellManaColorsSpent
+        | QueryKind::SpellTimesKicked
+        | QueryKind::ConjureMark
+        | QueryKind::ConjuredSince
+        | QueryKind::IntensityAdded
+        | QueryKind::DefendingPlayer
+        | QueryKind::AttackedRecipient
+        | QueryKind::PlayerAttacksPlayer
+        | QueryKind::AttachedPlayer
+        | QueryKind::ChosenAnchorWord
+        | QueryKind::ChosenPlayer
+        | QueryKind::PlayerAttackedPlayerThisTurn
+        | QueryKind::SoleObject
+        | QueryKind::PlayerExtreme
+        | QueryKind::PlayerGroupExtreme
+        | QueryKind::PlayerCounterExtreme
+        | QueryKind::AbilityActionUntaken
+        | QueryKind::AbilityResolutionsThisTurn
+        | QueryKind::AnnouncedShare
+        | QueryKind::PermanentCastingMana
         | QueryKind::GiftWasPromised
         | QueryKind::GiftRecipient
+        | QueryKind::ModeChooser
         | QueryKind::SpellCastDuringOwnMainPhase
         | QueryKind::SpellWasKicked
         | QueryKind::SpellProwlPaid
+        | QueryKind::SpellCastTest
         | QueryKind::SpellUsedTeamwork
         | QueryKind::OpponentOfPlayer
+        | QueryKind::PlayerSeatedAfter
         | QueryKind::ObjectIsSnow
         | QueryKind::PlayerControlsSnowSwamp
         | QueryKind::ObjectDealtDamageToOpponentThisTurn
         | QueryKind::TargetHasKeyword
         | QueryKind::PlayersAreOpponents
+        | QueryKind::SamePlayer
+        | QueryKind::StackCopiesOfCards
         | QueryKind::TargetIsSnow => Some(CapabilityIr::StateQuery),
         QueryKind::ProposalAffectedIsSource | QueryKind::ProposalDamageAmount => {
             Some(CapabilityIr::DamagePrevention)
@@ -425,6 +462,11 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::Terminal
         | QueryKind::TargetSetSize
         | QueryKind::ObjectSetSize
+        | QueryKind::CounterKindTag
+        | QueryKind::PlayerSetSize
+        | QueryKind::PlayerInSet
+        | QueryKind::PlayerCopies
+        | QueryKind::PlayerCount
         | QueryKind::TargetMatchesCharacteristics
         | QueryKind::ObjectHasCardName => None,
     }
@@ -559,6 +601,7 @@ const fn program_kind_tag(kind: ProgramKind) -> u8 {
         ProgramKind::ContinuousContribution => 6,
         ProgramKind::StateBasedAction => 7,
         ProgramKind::ProjectionContribution => 8,
+        ProgramKind::TriggerEventCondition => 9,
     }
 }
 

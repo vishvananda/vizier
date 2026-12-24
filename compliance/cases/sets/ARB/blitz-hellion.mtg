@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ARB.blitz-hellion";
+case = "Blitz Hellion attacks on the turn it is cast, tramples over a blocker and is shuffled into its library at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Blitz Hellion"];
+covers = ["702.10b", "702.19b", "513.1a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7ef3f240-05a5-4fc9-a977-a729010a53c2" as $card { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bears: 2, B: 5];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

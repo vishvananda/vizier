@@ -5,8 +5,16 @@
   "collector_numbers": [
     "167"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.M13.elderscale-wurm",
+    "set.M13.elderscale-wurm-high",
+    "set.M13.elderscale-wurm-low",
+    "set.M13.elderscale-wurm-trample"
+  ]
 }

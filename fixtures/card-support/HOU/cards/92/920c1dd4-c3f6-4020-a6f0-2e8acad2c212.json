@@ -5,8 +5,15 @@
   "collector_numbers": [
     "15"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.ZNC.hour-of-revelation",
+    "set.ZNC.hour-of-revelation-nine",
+    "set.ZNC.hour-of-revelation-partner"
+  ]
 }

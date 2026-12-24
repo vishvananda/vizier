@@ -24,5 +24,6 @@ actions {
   C pass priority;
   C concede;
   checkpoint;
+  B choose for $walker choice 0 = true;
   B choose for $walker choice 0 = [$discarded];
 }

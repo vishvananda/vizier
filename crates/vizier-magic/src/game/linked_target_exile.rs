@@ -75,7 +75,13 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedTarget<'_> {
             .map_err(|_| EngineFault::EffectIdentity)?
             .into_iter();
         let id = self.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-        Ok(vec![MagicEventKind::EffectCreated(EffectState {
+        let record = super::exile_record::source_holder(
+            &self.engine.pack,
+            self.ability.definition,
+            &self.ability.source,
+        )
+        .and_then(|holder| super::exile_record::entries(&self.engine.state, holder, &[exiled]));
+        let mut mutations = vec![MagicEventKind::EffectCreated(EffectState {
             id,
             game: self.engine.state.active_game_id(),
             flow: Some(self.engine.active_flow_id()),
@@ -91,7 +97,9 @@ impl vizier_engine::temporary_move::TemporaryMoveHooks for LinkedTarget<'_> {
                 tracked: vec![ObjectReference::Live(exiled)],
             }),
             captured: vec![TypedValue::AbilityDefinition(self.ability.definition)],
-        })])
+        })];
+        mutations.extend(record);
+        Ok(mutations)
     }
 
     fn movement_event(&self, movement: ZoneChangeBatch) -> MagicEventKind {

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J22.isu-the-abominable-spell-cast";
+case = "A snow spell can be cast from the library top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Isu the Abominable"];
+covers = ["601.3", "401.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $rest;
+    card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $top;
+  }
+}
+
+actions {
+  A cast $top hold;
+}

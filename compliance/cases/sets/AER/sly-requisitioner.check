@@ -1,0 +1,13 @@
+legal;
+$bear.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$mine.zone = A.graveyard;
+$created_token_1.name = "Servo Token";
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Servo"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

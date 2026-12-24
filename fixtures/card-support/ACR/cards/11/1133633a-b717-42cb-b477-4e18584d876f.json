@@ -6,7 +6,14 @@
     "284"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.ACR.tranquilize",
+    "set.ACR.tranquilize-own",
+    "set.ACR.tranquilize-own-partner"
+  ]
 }

@@ -1,55 +1,7 @@
 //! Echo is a conditional upkeep trigger with a printed payment cost.
 
-use crate::{
-    AbilityAst, EffectSpec, ResolutionPaymentCostSpec, ResolutionPaymentOutcome,
-    ResolutionPaymentRepetition, ResolutionPaymentSpec, SourceTapCondition, TriggerConditionSpec,
-    TriggerControllerScope, TriggerPlayer, TriggerStep,
-};
-
-pub(crate) fn sacrifice_two_lands() -> ResolutionPaymentCostSpec {
-    ResolutionPaymentCostSpec::MoveSelectedPermanents {
-        mandatory: false,
-        destination: crate::AbilityZone::Graveyard,
-        selection: crate::ability_spec::ResolutionPermanentSelectionSpec {
-            permanent_types: vec![crate::PermanentType::Land],
-            required_subtypes: Vec::new(),
-            color: None,
-            tapped: None,
-            excluded_keywords: Vec::new(),
-            controller: Some(TriggerPlayer::AbilityController),
-            creator: None,
-        },
-        quantity_variable: 0,
-        minimum: 2,
-        maximum: 2,
-        exact_source_counter: None,
-    }
-}
-
-pub(super) fn echo(cost: ResolutionPaymentCostSpec) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.intervening_condition = Some(TriggerConditionSpec::SourceControlledSincePreviousUpkeep);
-    trigger.resolution_payment = Some(ResolutionPaymentSpec {
-        cost,
-        payer: TriggerPlayer::AbilityController,
-        effect_on: ResolutionPaymentOutcome::Declined,
-        repetition: ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    });
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice],
-        ),
-        "keyword.echo",
-        "echo.pay_or_sacrifice",
-    )
-}
+#[cfg(test)]
+use crate::TriggerConditionSpec;
 
 pub(super) fn validate_source_keyword(
     card: &crate::source::NormalizedCard,

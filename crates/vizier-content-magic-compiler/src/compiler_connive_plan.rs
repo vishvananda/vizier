@@ -3,34 +3,13 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    AbilityAst, AbilityKind, EffectRecipient, EffectSpec, NumberExpr, PermanentType,
-    TargetSpecPredicate,
+    AbilityKind, EffectRecipient, EffectSpec, NumberExpr, PermanentType, TargetSpecPredicate,
 };
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, IterationAuthority,
     MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramKind, QueryKind, Register, SelectorKind,
     ValueType,
 };
-
-pub(crate) fn connive_then_phase_out() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::chosen_x(
-                TargetSpecPredicate::SourceControllerPermanentTypes(vec![PermanentType::Creature]),
-            )],
-            vec![
-                EffectSpec::Connive {
-                    recipient: EffectRecipient::Target,
-                    count: NumberExpr::Constant(1),
-                },
-                EffectSpec::SubsetPhaseOut,
-            ],
-            None,
-        ),
-        "spell.x_controlled_creatures_connive_may_phase_out",
-        "connive.x_controlled_creatures",
-    )
-}
 
 pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target_spec] = spec.targets.as_slice() else {
@@ -130,7 +109,19 @@ pub(crate) fn assert_connive_plan_contract() {
     ));
     let exemplar = r#"{"oracle_id":"b2f43df5-ec64-4375-b67f-b198732ab0b1","name":"Change of Plans","layout":"normal","mana_cost":"{X}{1}{U}","type_line":"Instant","keywords":["Connive"],"oracle_text":"Each of X target creatures you control connive. You may have any number of them phase out. (To have a creature connive, draw a card, then discard a card. If you discarded a nonland card, put a +1/+1 counter on that creature. Treat phased-out permanents and anything attached to them as though they don't exist until their controller's next turn.)"}"#;
     let card = crate::compile_json_line(exemplar, &ruleset).expect("printed connive plan");
-    assert!(lower_spec(&card.abilities[0].spec).is_some());
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::SubsetPhaseOut,
+                    ..
+                }
+            ))
+    );
     let selected =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("ruleset");
     let catalog = crate::build_catalog(vec![card], &selected).expect("catalog");

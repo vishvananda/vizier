@@ -5,8 +5,15 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.PCY.avatar-of-will",
+    "set.PCY.avatar-of-will-flying",
+    "set.PCY.avatar-of-will-full-hand"
+  ]
 }

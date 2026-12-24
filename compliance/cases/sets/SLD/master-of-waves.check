@@ -1,0 +1,16 @@
+legal;
+$card.power = 2;
+$card.toughness = 1;
+$drake.power = 2;
+$drake.toughness = 2;
+$turtle.power = 0;
+$air.power = 4;
+$air.toughness = 4;
+battlefield.objects = [$card, $drake, $turtle, $air, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_3.power = 2;
+$created_token_3.toughness = 1;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Elemental"];
+stack.objects = [];

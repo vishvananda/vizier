@@ -24,11 +24,8 @@ pub(crate) mod tests {
             let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(rendered.is_complete(), "{:?}", rendered.errors);
-            // The renderer canonicalizes the legacy battlefield wording.
-            assert_eq!(
-                rendered.plain_text(&catalog).unwrap(),
-                text.replace("enters the battlefield", "enters")
-            );
+            // Node lowering prints the ability's own Oracle text.
+            assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
         }
     }
 }

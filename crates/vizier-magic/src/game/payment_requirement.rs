@@ -9,15 +9,13 @@ pub(super) fn alternatives_for_subject(
     if let Some(cost) = super::payment::assist::pending_cost(engine) {
         return Some(vec![cost]);
     }
-    if let Some(request) = super::resolution_evaluation::waterbend::current(engine)
+    if let Some(request) = super::resolution_evaluation::mana_payment::current(engine)
         && engine
             .in_flight
             .as_ref()
             .is_some_and(|cursor| cursor.subject == subject)
     {
-        return Some(vec![vec![ManaRequirement::Generic(GameInt::from(
-            i64::from(request.cost),
-        ))]]);
+        return Some(vec![request.cost.clone()]);
     }
     if let super::in_flight::InFlightSubject::ResolutionAbility(object) = subject
         && let Some(alternatives) =

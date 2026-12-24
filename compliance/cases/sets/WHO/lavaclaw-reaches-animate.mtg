@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WHO.lavaclaw-reaches-animate";
+case = "The animated Reaches is a black and red Elemental that gets plus three for X equal to three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Lavaclaw Reaches"];
+covers = ["602.2b", "613.1d", "107.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "340de307-982a-4b26-9dc0-99113dc766cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 4 choosing { variable x = 3; };
+  A attack [$card] at B;
+}

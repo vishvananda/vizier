@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.battlefield_move.exiled_token_does_not_return";
+case = "A token that was exiled does not return with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "battlefield-move", "persistence:battlefield-move-exiled-token-does-not-return"];
+covers = ["111.8", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "5c63a244-75d7-4372-baf4-7a3526f240c8" as $spell { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+}
+
+actions {
+  A cast $alarm;
+  A cast $spell targeting $created_token_1;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.gray-merchant-of-asphodel-gain";
+case = "The controller of Gray Merchant gains only the life that the opponent lost, so Light of Promise gives four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Gray Merchant of Asphodel"];
+covers = ["700.5", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "38f3b157-0df4-409b-89cc-086e1531cd5b" as $card { owner = A; zone = hand; }
+  card oracle "64c54c9f-0550-41e2-a44a-5892a199f670" as $light { owner = A; zone = hand; }
+  card oracle "5791710d-c718-4f64-9c14-3668154716f1" as $warlock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $light targeting $bear;
+  A cast $card;
+}

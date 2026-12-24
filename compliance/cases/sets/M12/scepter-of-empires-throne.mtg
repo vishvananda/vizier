@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M12.scepter-of-empires-throne";
+case = "Scepter of Empires deals one damage while its controller has the Throne but not the Crown";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Scepter of Empires"];
+covers = ["608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "377d9245-9a70-4e35-9ed1-308565fc1acc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1298ce8-b318-4d5b-83f2-e274726dfca5" as $crown { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "12afe8e6-eaf0-45c9-8086-4c658db7cb7e" as $throne { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

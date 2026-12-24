@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.GPT.exhumer-thrull";
+case = "Exhumer Thrull returns a creature card when it enters, haunts a creature and returns another when that creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Exhumer Thrull"];
+covers = ["603.6a", "702.55a", "702.55c", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "cd2ae326-1a74-4b67-9718-92b6a209303b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $g1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $m1 targeting $card;
+  A choose for $card choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $m2 targeting $host;
+  A choose for $card choice 0 = $g2;
+  A pass priority;
+  B pass priority;
+}

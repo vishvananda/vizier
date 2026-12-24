@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOS.matterbending-mage-block";
+case = "Matterbending Mage cannot be blocked in the turn of a spell with X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Matterbending Mage"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "94688e25-28cb-45aa-95ea-0d6f547cae57" as $card { owner = A; zone = hand; }
+  card oracle "94688e25-28cb-45aa-95ea-0d6f547cae57" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$theirs];
+  A pass priority;
+  B pass priority;
+  A cast $quake choosing { variable x = 0; };
+  A choose for $old choice 0 = ordered [1, 2];
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $old];
+}

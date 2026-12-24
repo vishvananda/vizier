@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.MSC.the-fantasticar";
+case = "Three noncreature spells and a creature spell of A and an artifact of B leave the animated Fantasticar on the battlefield with no tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "The Fantasticar"];
+covers = ["603.2", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "9b0abb58-4e2c-45dc-99b1-61a4cb79354b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $j1 { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $j2 { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $j3 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $bj { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $orn;
+  A cast $j1;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $j2;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bj choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $j3;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

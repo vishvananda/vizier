@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MKC.ainok-survivalist";
+case = "Two Ainok Survivalists turned face up destroy an opposing artifact and an opposing enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Ainok Survivalist"];
+covers = ["702.37b", "702.37e", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "7a5dae5f-29ab-4996-b236-c754de8769bc" as $card { owner = A; zone = hand; }
+  card oracle "7a5dae5f-29ab-4996-b236-c754de8769bc" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+}

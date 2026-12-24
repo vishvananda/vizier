@@ -1,0 +1,12 @@
+compliance = 5;
+id = "foundation.mana.source_counter_mana";
+case = "A source counter pays for a green mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "counter", "once-per-turn"];
+covers = ["605.1a", "605.3a", "118.3", "122.1"];
+state {
+  card oracle "3a21a6ae-b2f2-4f0c-acfd-5f3e8d63fd2f" as $wall { owner = A; controller = A; zone = battlefield; }
+}
+actions { A activate $wall ability printed 2; }

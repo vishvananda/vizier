@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.PLS.darigaaz-s-caldera";
+case = "Darigaaz's Caldera returns a non-Lair land to stay, and is sacrificed when only Lair lands are left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Darigaaz's Caldera"];
+covers = ["603.6a", "118.12a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "19b58ec9-bb88-4193-8ea8-c8f09ceec1ed" as $first { owner = A; zone = hand; }
+  card oracle "19b58ec9-bb88-4193-8ea8-c8f09ceec1ed" as $second { owner = A; zone = hand; }
+  card oracle "19b58ec9-bb88-4193-8ea8-c8f09ceec1ed" as $old_lair { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $their_mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; }
+}
+
+actions {
+  A play $first;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = true;
+  A choose for $first choice 0 = [$mountain];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $second;
+  A pass priority;
+  B pass priority;
+}

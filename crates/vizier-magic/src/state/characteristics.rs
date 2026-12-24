@@ -25,7 +25,12 @@ use vizier_content_magic::{
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 #[path = "characteristics/bestow.rs"]
 mod bestow;
+#[path = "characteristics/early_conditions.rs"]
+mod early_conditions;
 pub use bestow::BESTOW_CAST;
+#[path = "characteristics/impending.rs"]
+mod impending;
+pub use impending::IMPENDING_CAST;
 #[cfg(test)]
 #[path = "characteristics/creature_count_tests.rs"]
 mod creature_count_tests;
@@ -36,6 +41,8 @@ mod keyword_removal;
 #[cfg(test)]
 #[path = "characteristics/land_count_tests.rs"]
 mod land_count_tests;
+#[path = "characteristics/perpetual_layers.rs"]
+mod perpetual_layers;
 #[path = "characteristics/rules_grants.rs"]
 mod rules_grants;
 #[cfg(test)]
@@ -46,7 +53,15 @@ mod suspect;
 #[path = "characteristics/suspend_haste.rs"]
 mod suspend_haste;
 pub use suspend_haste::SUSPEND_CAST;
+#[path = "characteristics/static_borrowed.rs"]
+mod static_borrowed;
+pub(crate) use static_borrowed::lent_once;
+#[path = "characteristics/static_borrowed_keywords.rs"]
+mod static_borrowed_keywords;
+mod static_borrowed_types;
 mod static_contribution;
+#[path = "characteristics/static_granted.rs"]
+mod static_granted;
 #[path = "characteristics/static_matching.rs"]
 mod static_matching;
 #[path = "characteristics/static_monarch_control.rs"]
@@ -59,21 +74,35 @@ pub(crate) use land_types::{
 pub(crate) use static_contribution::grant_instance_count as static_grant_instance_count;
 pub(crate) use static_contribution::{grant_sources as static_grant_sources, graveyard_materials};
 pub(crate) use static_matching::source_scope as static_source_scope;
-use static_matching::{matching_static_contributions, matching_static_contributions_for_scope};
+use static_matching::{
+    matching_static_contributions, matching_static_contributions_for_scope, rule_contributions,
+};
+#[path = "characteristics/object_state.rs"]
+mod object_state;
+#[path = "characteristics/public_zone.rs"]
+pub(crate) mod public_zone;
 #[path = "characteristics/static_controller_scope.rs"]
 mod static_controller_scope;
 #[path = "characteristics/static_selector.rs"]
 mod static_selector;
+#[path = "characteristics/static_zones.rs"]
+mod static_zones;
+#[path = "characteristics/turn_record.rs"]
+mod turn_record;
+pub(crate) use object_state::{
+    damaged_by_this_turn, damaged_player_this_turn, recorded_object_state, settled_object_state,
+    turn_object_state,
+};
 pub(crate) use static_contribution::{
     active_player_chosen_color_count, controlled_snow_land_count, defending_player_for_attacker,
     object_characteristic_count, opponents_white_count, other_battlefield_subtype_count,
 };
-pub(crate) use static_selector::static_selector_matches;
+pub(crate) use static_selector::{is_modified, static_selector_matches};
 #[path = "characteristics/combat_grants.rs"]
 mod combat_grants;
 #[path = "characteristics/required_blocking.rs"]
 mod required_blocking;
-pub(crate) use required_blocking::required_block_instances;
+pub(crate) use required_blocking::{required_block_instances, static_combat_requirements};
 #[path = "characteristics/count_scaled.rs"]
 mod count_scaled;
 mod domain_count;
@@ -86,9 +115,9 @@ pub(crate) use domain_count::{count_for_player, count_for_source};
 mod combat_state;
 pub(crate) use attached_attack_requirement::attached_attack_requirement_objects;
 pub(crate) use combat_grants::{
-    ProtectionGrant, ProtectionQuality, blockable_only_by_permanent_types_or_color,
+    ObjectQuality, ProtectionGrant, ProtectionQuality, blockable_only_by_permanent_types_or_color,
     blockable_only_by_walls, can_attack_as_though_haste, can_attack_as_though_no_defender,
-    can_block_any_number, land_mana_productions, must_be_blocked_by_all_able,
+    can_block_any_number, land_mana_productions, mana_multiplier, must_be_blocked_by_all_able,
     must_be_blocked_by_all_flying, protection_grants,
 };
 #[cfg(test)]
@@ -98,13 +127,14 @@ mod memo_tests;
 mod static_restrictions;
 pub(crate) use static_restrictions::{
     AttackLandSacrificeRequirement, TargetingRestriction, attack_controller_mana_cost,
-    attack_land_sacrifice_requirements, attacks_alone, aura_attachment_prohibited,
-    block_controller_mana_cost, cant_attack_if_attacked_during_controllers_last_turn,
-    cant_attack_source_controller, cant_be_blocked_by_colors, cant_be_blocked_by_permanent_types,
+    attack_defender_mana_cost, attack_land_sacrifice_requirements, attacks_alone,
+    aura_attachment_prohibited, block_controller_mana_cost,
+    cant_attack_if_attacked_during_controllers_last_turn, cant_attack_source_controller,
+    cant_be_blocked_by_colors, cant_be_blocked_by_permanent_types,
     combat_participation_restrictions, combat_participation_restrictions_for_player,
     controller_cannot_cast_spells_with_permanent_type,
-    controller_change_to_other_player_prohibited, targeting_requires_combat_history,
-    targeting_restrictions,
+    controller_change_to_other_player_prohibited, described_targeting_restrictions,
+    targeting_requires_combat_history, targeting_restrictions,
 };
 #[path = "characteristics/ability_instances.rs"]
 mod ability_instances;
@@ -127,6 +157,7 @@ use captures::{
     singleton_color,
 };
 pub use effect_capture_shape::CharacteristicCaptureKind;
+pub(crate) use type_change::set_card_types;
 mod errors;
 pub use errors::{CharacteristicError, CharacteristicRuleError};
 mod memo;
@@ -141,9 +172,7 @@ use effect_application::CharacteristicEffectApplication;
 pub(super) use effect_application::apply_effects_tracking_control;
 #[path = "characteristics/controller.rs"]
 mod controller;
-#[path = "characteristics/permanent_set.rs"]
-mod permanent_set;
-use permanent_set::derive_before_power_toughness_without_static;
+mod defined_choices;
 #[cfg(test)]
 #[path = "characteristics/living_metal_tests.rs"]
 mod living_metal_tests;
@@ -153,12 +182,15 @@ mod mana_symbols;
 mod max_speed;
 #[path = "characteristics/permanent_condition.rs"]
 mod permanent_condition;
-pub(crate) use permanent_condition::{chosen_color, chosen_player};
+#[path = "characteristics/permanent_set.rs"]
+mod permanent_set;
+pub(crate) use permanent_condition::{chosen_color, chosen_player, entry_choice};
 #[path = "characteristics/condition_text.rs"]
 mod condition_text;
 pub(crate) use condition_text::substitute_permanent_condition;
 pub(crate) use permanent_set::{
     PermanentSetCharacteristics, derive_before_abilities, derive_before_power_toughness,
+    derive_before_power_toughness_without_static, derive_for_guard,
 };
 #[path = "characteristics/land_types.rs"]
 mod land_types;
@@ -177,6 +209,8 @@ pub use operation::CharacteristicEffectOperation;
 pub struct CharacteristicRules {
     pub(crate) daybound: Option<KeywordAbilityId>,
     pub(crate) land_type: Option<vizier_content_magic::CardTypeId>,
+    /// The verified programs that guard static abilities.
+    pub(crate) pack: Option<crate::CardPack>,
     counter_deltas: BTreeMap<CounterKindId, PowerToughnessDelta>,
     designation_deltas: BTreeMap<DesignationKindId, PowerToughnessDelta>,
     face_down_values: BTreeMap<RuleTag, CopiableValues>,
@@ -184,6 +218,18 @@ pub struct CharacteristicRules {
     basic_land_types: BTreeMap<BasicLandType, (SubtypeId, AbilityDefId)>,
 }
 impl CharacteristicRules {
+    /// Declaration history has no intrinsic effect on characteristics.
+    /// A ruleset that assigns it a power/toughness delta needs derivation.
+    pub(super) fn history_only(&self, kind: DesignationKindId) -> bool {
+        matches!(
+            kind,
+            crate::state::COULD_ATTACK
+                | crate::state::DECLARED_DEFENDER
+                | crate::state::BLOCKED_SINCE_UPKEEP_DESIGNATION
+                | crate::state::BLOCKED_THIS_TURN_DESIGNATION
+        ) && !self.designation_deltas.contains_key(&kind)
+    }
+
     /// Registers the characteristic contribution of one counter kind.
     ///
     /// # Errors
@@ -224,6 +270,13 @@ impl CharacteristicRules {
 
     pub(crate) fn face_down_values(&self, rule: RuleTag) -> Option<&CopiableValues> {
         self.face_down_values.get(&rule)
+    }
+
+    /// Whether these are the listed characteristics of a face-down rule.
+    pub(crate) fn is_face_down_values(&self, values: &CopiableValues) -> bool {
+        self.face_down_values
+            .values()
+            .any(|listed| listed == values)
     }
 
     pub(crate) fn supports_face_down(&self, rule: RuleTag) -> bool {
@@ -328,6 +381,7 @@ pub(super) fn derive_in_query_shared(
     memo::derived(query.state, object_id, || derive_fresh(query, object_id))
 }
 
+#[inline(never)]
 fn derive_fresh(
     query: &mut CharacteristicQuery<'_>,
     object_id: ObjectId,
@@ -358,13 +412,27 @@ fn derive_fresh_kept(
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
     let mut current = base_characteristics(object, catalog, rules)?;
+    defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     if !memo::verifying() && unmodified::applies(query, object, &current)? {
         #[cfg(any(test, feature = "runtime-profiling"))]
         super::profile::record_unmodified_characteristic_derivation();
         power_toughness::finish(catalog, &mut current);
         return Ok(current);
     }
+    derive_modified_layers(query, object, object_id, include_turn_effects, current)
+}
+
+#[inline(never)]
+fn derive_modified_layers(
+    query: &mut CharacteristicQuery<'_>,
+    object: &ObjectState,
+    object_id: ObjectId,
+    include_turn_effects: bool,
+    mut current: CurrentCharacteristics,
+) -> Result<CurrentCharacteristics, CharacteristicError> {
+    let (state, catalog, rules) = (query.state, query.catalog, query.rules);
     bestow::apply(state, object_id, catalog, &mut current);
+    impending::apply(state, object_id, catalog, &mut current);
     reconfigure::apply(state, object_id, catalog, &mut current);
     suspend_haste::apply(object, catalog, &mut current);
     let effect_application = CharacteristicEffectApplication {
@@ -383,6 +451,8 @@ fn derive_fresh_kept(
         &mut current,
         include_turn_effects,
     )?;
+    // A layer-7c modifier can depend on a keyword lost in layer 6.
+    keyword_removal::apply(state, catalog, rules, object_id, &mut current, &effects);
     static_contribution::apply(
         query,
         object_id,
@@ -390,7 +460,6 @@ fn derive_fresh_kept(
         &effects,
         include_turn_effects,
     )?;
-    keyword_removal::apply(state, catalog, rules, object_id, &mut current, &effects);
     apply_counters(object, rules, &mut current)?;
     apply_designations(object, rules, &mut current)?;
     if counter_boundary < effects.len() {
@@ -515,7 +584,9 @@ fn derive_without_static_fresh(
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
     let mut current = base_characteristics(object, catalog, rules)?;
+    defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     bestow::apply(state, object_id, catalog, &mut current);
+    impending::apply(state, object_id, catalog, &mut current);
     reconfigure::apply(state, object_id, catalog, &mut current);
     suspend_haste::apply(object, catalog, &mut current);
     let effect_application = CharacteristicEffectApplication {
@@ -545,10 +616,19 @@ pub(crate) fn base_characteristics(
     keywords.sort_unstable();
     keywords.dedup();
     let mut type_line = values.type_line;
-    vizier_content_magic::apply_changeling(catalog, &mut type_line, &keywords);
+    if !keywords.is_empty() {
+        vizier_content_magic::apply_changeling(catalog, &mut type_line, &keywords);
+    }
+    let mut colors = values.colors;
+    vizier_content_magic::apply_defined_characteristics(
+        catalog,
+        &values.abilities,
+        &mut type_line,
+        &mut colors,
+    );
     let mut current = CurrentCharacteristics {
         name: values.name,
-        colors: values.colors,
+        colors,
         type_line,
         abilities: values.abilities,
         keywords,
@@ -641,10 +721,12 @@ fn values_for_card_like(
         CardSubstrate::Token {
             definition,
             creation_colors,
+            creation_x,
             ..
         } => {
             let orientation = card_like.face.orientation;
-            let mut values = values_for_token(catalog, *definition, orientation)?;
+            let creation_x = creation_x.as_deref().copied().map(CheckedI64::new);
+            let mut values = values_for_token(catalog, *definition, orientation, creation_x)?;
             if orientation == super::FaceOrientation::Normal
                 && let Some(colors) = creation_colors
             {
@@ -659,6 +741,7 @@ fn values_for_token(
     catalog: &DefinitionCatalog,
     definition: vizier_content_magic::TokenDefId,
     orientation: super::FaceOrientation,
+    creation_x: Option<GameInt>,
 ) -> Result<CopiableValues, CharacteristicError> {
     let token = catalog
         .token(definition)
@@ -671,6 +754,8 @@ fn values_for_token(
     } else {
         token
     };
+    // A token of a named card can define its own power and toughness.
+    let characteristic_defining = face_has_characteristic_count(catalog, &token.abilities)?;
     Ok(CopiableValues {
         mana_cost: catalog
             .cost(token.mana_cost)
@@ -681,9 +766,14 @@ fn values_for_token(
         type_line: token.type_line.clone(),
         abilities: token.abilities.iter().copied().collect(),
         keywords: token.keywords.iter().copied().collect(),
-        power: evaluate_number(token.power.as_ref(), None, false)?,
-        toughness: evaluate_number(token.toughness.as_ref(), None, false)?,
-        loyalty: None,
+        // A token's X is the value that its creating instruction gave.
+        power: evaluate_number(token.power.as_ref(), creation_x, characteristic_defining)?,
+        toughness: evaluate_number(
+            token.toughness.as_ref(),
+            creation_x,
+            characteristic_defining,
+        )?,
+        loyalty: evaluate_number(token.loyalty.as_ref(), creation_x, false)?,
         defense: None,
     })
 }
@@ -725,16 +815,20 @@ pub fn printed_face_colors(
     catalog
         .card(face.card)
         .ok_or(CharacteristicError::UnknownDefinition)?;
-    let devoid = catalog
-        .registries
-        .keywords
-        .id_for("Devoid")
-        .is_some_and(|keyword| face.keywords.contains(&keyword));
-    Ok(if devoid {
+    let devoid = !face.keywords.is_empty()
+        && catalog
+            .registries
+            .keywords
+            .id_for("Devoid")
+            .is_some_and(|keyword| face.keywords.contains(&keyword));
+    let mut colors = if devoid {
         ColorSet::default()
     } else {
         face.colors
-    })
+    };
+    // A defining ability states the colors in every zone too (rule 604.3).
+    vizier_content_magic::apply_defined_colors(catalog, &face.abilities, &mut colors);
+    Ok(colors)
 }
 
 fn face_has_characteristic_count(
@@ -748,7 +842,8 @@ fn face_has_characteristic_count(
         for &program in &ability.programs.continuous {
             if matches!(
                 catalog.static_operations(program),
-                Ok([StaticOperation::DefinePowerToughness { .. }])
+                Ok([StaticOperation::DefinePowerToughness { .. }
+                    | StaticOperation::DefinePowerToughnessByValue { .. }])
             ) {
                 return Ok(true);
             }
@@ -855,12 +950,12 @@ fn apply_characteristic_defining_power_toughness(
         }
         if ability.static_contributions.is_empty() {
             for &program in &ability.programs.continuous {
-                let Ok([StaticOperation::DefinePowerToughness { power, toughness }]) =
+                let Ok([operation @ StaticOperation::DefinePowerToughness { .. }]) =
                     catalog.static_operations(program)
                 else {
                     continue;
                 };
-                definitions.push((power, toughness));
+                definitions.push((operation, None));
             }
             continue;
         }
@@ -873,19 +968,33 @@ fn apply_characteristic_defining_power_toughness(
             if catalog.program(contribution.program).is_none() {
                 return Err(CharacteristicError::UnknownEffectOperation);
             }
-            let Ok([StaticOperation::DefinePowerToughness { power, toughness }]) =
-                catalog.static_operations(contribution.program)
+            let Ok(
+                [
+                    operation @ (StaticOperation::DefinePowerToughness { .. }
+                    | StaticOperation::DefinePowerToughnessByValue { .. }),
+                ],
+            ) = catalog.static_operations(contribution.program)
             else {
                 continue;
             };
-            definitions.push((power, toughness));
+            definitions.push((operation, contribution.value));
         }
     }
     if !definitions.is_empty() {
         // A defined power or toughness counts the board.
         memo::note_board_read();
     }
-    for (power, toughness) in definitions {
+    for (operation, value) in definitions {
+        if let StaticOperation::DefinePowerToughnessByValue { power, toughness } = operation {
+            let value = value.ok_or(CharacteristicError::UnknownEffectOperation)?;
+            static_contribution::define_by_value(
+                state, rules, object, value, *power, *toughness, current,
+            )?;
+            continue;
+        }
+        let StaticOperation::DefinePowerToughness { power, toughness } = operation else {
+            return Err(CharacteristicError::UnknownEffectOperation);
+        };
         let mut expression_values = BTreeMap::new();
         if let Some(power) = power {
             current.power = Some(evaluate_characteristic_expression(
@@ -1046,6 +1155,11 @@ struct MatchingStaticContribution<'a> {
     operation: StaticOperation,
     selected_keyword: Option<KeywordAbilityId>,
     condition: Option<condition_text::StaticCondition<'a>>,
+    /// The count program of the contribution, for an operation that uses it.
+    value: Option<vizier_content_magic::StaticContributionValue>,
+    /// A keyword that the recipient of a keyword grant must still have when
+    /// layer 6 has applied its other effects (rule 613.8a).
+    required_keyword: Option<KeywordAbilityId>,
 }
 
 pub(crate) fn substitute_static_operation(
@@ -1063,6 +1177,13 @@ pub(crate) fn substitute_static_operation(
                 | StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(
                     land_type,
                 ) if *land_type == from => *land_type = to,
+                StaticOperation::ProtectionFromObjects { subtypes, .. } => {
+                    for word in subtypes {
+                        if *word == from.oracle_name() {
+                            to.oracle_name().clone_into(word);
+                        }
+                    }
+                }
                 _ => {}
             },
             TextWordSubstitution::Color { from, to } => {
@@ -1077,6 +1198,9 @@ pub(crate) fn substitute_static_operation(
                         if *color == from =>
                     {
                         *color = to;
+                    }
+                    StaticOperation::ProtectionFromObjects { quality, .. } => {
+                        combat_grants::substitute_quality_color(quality, from, to);
                     }
                     StaticOperation::CantBeBlockedByColors(colors) => {
                         for color in colors {
@@ -1146,6 +1270,16 @@ pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
                 !(flow.turn.turn > *created_during && flow.turn.player.active() == Some(*player))
             })
         }),
+        Duration::DuringNextTurn {
+            game,
+            flow,
+            player,
+            created_during,
+        } => state.instances.get(*game).is_some_and(|instance| {
+            instance.flows.get(*flow).is_some_and(|flow| {
+                flow.turn.turn > *created_during && flow.turn.player.active() == Some(*player)
+            })
+        }),
         Duration::UntilNextStep {
             game,
             flow,
@@ -1160,9 +1294,13 @@ pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
             })
         }),
         Duration::UntilControllerUntap(ObjectReference::Live(object))
-        | Duration::WhileSource(ObjectReference::Live(object)) => state.objects().contains(*object),
+        | Duration::WhileSource(ObjectReference::Live(object))
+        | Duration::WhileSourceControlled(ObjectReference::Live(object)) => {
+            state.objects().contains(*object)
+        }
         Duration::UntilControllerUntap(ObjectReference::LastKnown(_))
         | Duration::WhileSource(ObjectReference::LastKnown(_))
+        | Duration::WhileSourceControlled(ObjectReference::LastKnown(_))
         | Duration::WhileSourceRemainsTapped {
             source: ObjectReference::LastKnown(_),
             ..
@@ -1197,6 +1335,7 @@ fn apply_effect_operation(
     match operation {
         CharacteristicEffectOperation::BecomeAura => aura_form::apply(catalog, current),
         CharacteristicEffectOperation::BecomeNonAura => aura_form::remove(catalog, current),
+        CharacteristicEffectOperation::CopyValues => Ok(()),
         CharacteristicEffectOperation::RemoveAbility { ability_capture } => {
             let Some(TypedValue::AbilityDefinition(ability)) = captures.get(ability_capture) else {
                 return Err(CharacteristicError::InvalidEffectCapture);
@@ -1215,6 +1354,12 @@ fn apply_effect_operation(
         | CharacteristicEffectOperation::RemoveAllAbilities
         | CharacteristicEffectOperation::SetPowerToughnessToManaValue => {
             unreachable!("handled by lingering effect operations")
+        }
+        CharacteristicEffectOperation::SwitchPowerToughness { target_capture } => {
+            if captured_object(captures, target_capture)? == object {
+                std::mem::swap(&mut current.power, &mut current.toughness);
+            }
+            Ok(())
         }
         CharacteristicEffectOperation::SetPowerToughness {
             target_capture,
@@ -1274,10 +1419,20 @@ fn apply_effect_operation(
             target_capture,
             color_captures,
         } => chosen_colors::set_captured(captures, object, current, target_capture, color_captures),
+        CharacteristicEffectOperation::AddColors {
+            target_capture,
+            color_captures,
+        } => chosen_colors::add_captured(captures, object, current, target_capture, color_captures),
         CharacteristicEffectOperation::SetColor {
             target_capture,
             color_capture,
         } => set_captured_color(captures, object, current, target_capture, color_capture),
+        CharacteristicEffectOperation::SetColorless { target_capture } => {
+            if captured_object(captures, target_capture)? == object {
+                current.colors = vizier_content_magic::ColorSet::default();
+            }
+            Ok(())
+        }
         operation @ (CharacteristicEffectOperation::GrantKeyword { .. }
         | CharacteristicEffectOperation::RemoveKeyword { .. }) => {
             keyword_grant::apply(catalog, operation, captures, object, current)
@@ -1367,3 +1522,7 @@ fn apply_effect_operation(
 mod tests;
 
 pub(crate) use static_selector::is_enchanted_by_any_aura;
+
+#[cfg(test)]
+#[path = "characteristics/switch_tests.rs"]
+mod switch_tests;

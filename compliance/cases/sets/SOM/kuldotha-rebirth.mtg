@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOM.kuldotha-rebirth";
+case = "Kuldotha Rebirth sacrifices one artifact and creates three red Goblin creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Kuldotha Rebirth"];
+covers = ["601.2b", "701.21a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f3e28778-0149-4dbd-badb-ba5aeacacd76" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $gone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $gone; };
+}

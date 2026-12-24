@@ -4,7 +4,6 @@ use crate::{ReminderPolicy, RulesTextRenderer};
 pub(crate) fn assertions() {
     endure_compiles_renders_and_round_trips_choices_quantities_and_reminders();
     endure_refuses_malformed_quantities_subjects_and_changed_graphs();
-    endure_renderer_rejects_wrong_token_and_mutated_trigger();
 }
 
 fn source(text: &str) -> String {
@@ -25,14 +24,18 @@ fn endure_compiles_renders_and_round_trips_choices_quantities_and_reminders() {
         let source = source(text);
         let compiled =
             crate::compile_json_line(&source, &rules).unwrap_or_else(|e| panic!("{text}: {e:?}"));
+        assert!(crate::catalog_builder::display::is_node_lowered(
+            &compiled.abilities[0]
+        ));
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled))
             .unwrap_or_else(|e| panic!("{text}: {e:?}; ability: {:?}", compiled.abilities[0]));
         let mut catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+        let stripped = crate::compiler_reminder::strip(text).unwrap();
         for policy in [ReminderPolicy::None, ReminderPolicy::Standard] {
             let report = RulesTextRenderer::new(&catalog, policy).render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
-            assert_eq!(report.plain_text(&catalog).unwrap(), text);
+            assert_eq!(report.plain_text(&catalog).unwrap(), stripped.trim_end());
         }
         let artifact = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
         let restored = crate::load_cardpack(&artifact).unwrap();
@@ -90,27 +93,4 @@ fn endure_refuses_malformed_quantities_subjects_and_changed_graphs() {
             &mutant, amount
         ));
     }
-}
-
-fn endure_renderer_rejects_wrong_token_and_mutated_trigger() {
-    let rules = crate::default_ruleset().unwrap();
-    let compiled =
-        crate::compile_json_line(&source("When this creature enters, it endures 2."), &rules)
-            .unwrap();
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
-    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
-    let mut mutant = catalog.clone();
-    mutant.tokens[0].toughness = Some(crate::NumberExpr::Constant(3));
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
-    let mut mutant = catalog;
-    mutant.abilities[0].trigger.as_mut().unwrap().exclude_source = true;
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
 }

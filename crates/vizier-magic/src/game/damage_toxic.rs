@@ -6,7 +6,7 @@ use crate::CardPack;
 use crate::state::{
     DamageEvent, DamageRecipient, GameInt, MagicEventKind, MagicState, ObjectReference,
 };
-use vizier_content_magic::{AbilityDefId, StaticOperation, decode_static_operations};
+use vizier_content_magic::{AbilityDefinition, StaticOperation, decode_static_operations};
 
 pub(super) fn counter_events(
     state: &MagicState,
@@ -20,20 +20,33 @@ pub(super) fn counter_events(
         if !assignment.combat {
             continue;
         }
-        let abilities = match &assignment.source {
-            ObjectReference::Live(object) => query
-                .current_characteristics_shared(*object)
-                .map_err(|_| EngineFault::Characteristics)?
-                .abilities
-                .clone(),
-            ObjectReference::LastKnown(known) => query
-                .last_known(*known)
-                .ok_or(EngineFault::Characteristics)?
-                .characteristics
-                .abilities
-                .clone(),
+        let amount = match &assignment.source {
+            // Each grant of one toxic ability adds its value (rule 702.164b).
+            ObjectReference::Live(object) => {
+                let current = query
+                    .current_characteristics_shared(*object)
+                    .map_err(|_| EngineFault::Characteristics)?;
+                let abilities = query
+                    .ability_instances(*object, &current.abilities, |ability| {
+                        toxic_amount(pack, ability) > 0
+                    })
+                    .map_err(|_| EngineFault::Characteristics)?;
+                toxic_value(pack, abilities)?
+            }
+            ObjectReference::LastKnown(known) => {
+                let abilities = &query
+                    .last_known(*known)
+                    .ok_or(EngineFault::Characteristics)?
+                    .characteristics
+                    .abilities;
+                toxic_value(
+                    pack,
+                    abilities
+                        .iter()
+                        .filter_map(|id| pack.catalog().ability(*id)),
+                )?
+            }
         };
-        let amount = toxic_value(pack, &abilities)?;
         if amount == GameInt::ZERO {
             continue;
         }
@@ -86,27 +99,33 @@ pub(super) fn counter_events(
         .collect()
 }
 
-fn toxic_value(pack: &CardPack, abilities: &[AbilityDefId]) -> Result<GameInt, EngineFault> {
+fn toxic_value<'a>(
+    pack: &CardPack,
+    abilities: impl IntoIterator<Item = &'a AbilityDefinition>,
+) -> Result<GameInt, EngineFault> {
     let mut total = GameInt::ZERO;
-    for ability in abilities
-        .iter()
-        .filter_map(|id| pack.catalog().ability(*id))
-    {
-        for program in &ability.programs.continuous {
-            let Some(program) = pack.catalog().program(*program) else {
-                continue;
-            };
-            let Ok(operations) = decode_static_operations(program) else {
-                continue;
-            };
-            for operation in operations {
-                if let StaticOperation::Toxic { amount } = operation {
-                    total = total
-                        .checked_add(i64::from(amount).into())
-                        .map_err(|_| EngineFault::ProgramEvaluation)?;
-                }
-            }
-        }
+    for ability in abilities {
+        total = total
+            .checked_add(toxic_amount(pack, ability).into())
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
     }
     Ok(total)
+}
+
+pub(super) fn toxic_amount(pack: &CardPack, ability: &AbilityDefinition) -> i64 {
+    ability
+        .programs
+        .continuous
+        .iter()
+        .filter_map(|program| pack.catalog().program(*program))
+        .filter_map(|program| decode_static_operations(program).ok())
+        .flatten()
+        .filter_map(|operation| {
+            if let StaticOperation::Toxic { amount } = operation {
+                Some(i64::from(amount))
+            } else {
+                None
+            }
+        })
+        .sum()
 }

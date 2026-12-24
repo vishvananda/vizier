@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C17.hunter-s-prowess";
+case = "Hunter's Prowess gives +3/+3, trample, and draws three cards for three combat damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Hunter's Prowess"];
+covers = ["613.4c", "702.19b", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e1a776d2-fb3a-4215-a14e-4b6e9bda95df" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; }
+}
+
+actions {
+  A cast $card targeting $bears;
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$hero -> $bears];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bears = [$hero: 2, B: 3];
+  A pass priority;
+  B pass priority;
+}

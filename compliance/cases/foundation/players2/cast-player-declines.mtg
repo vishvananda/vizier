@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.players2.cast_player_declines";
+case = "Nether Void counters the spell when the player who cast it declines to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "players2", "persistence:players2-cast-player-declines"];
+covers = ["118.12", "603.2", "603.7c", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53bab610-1d27-4897-a4ad-cfecca82b811" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+}
+
+actions {
+  A pass priority;
+  B cast $theirs targeting A hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B payment cancel;
+}

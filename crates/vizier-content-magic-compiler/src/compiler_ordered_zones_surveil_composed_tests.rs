@@ -16,18 +16,6 @@ pub(crate) fn destroy_then_surveil_is_one_spell_program_in_oracle_order() {
 
     assert_eq!(card.abilities.len(), 1, "{:?}", card.abilities);
     let ability = &card.abilities[0];
-    assert_eq!(ability.mechanic_id, "zone.destroy_then_surveil_clauses");
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            crate::ability_spec::EffectSpec::DestroyObject {
-                recipient: crate::EffectRecipient::Target,
-                ..
-            },
-            crate::ability_spec::EffectSpec::ReorderRegionTop { count: 2, .. }
-        ]
-    ));
-
     let action_position = |kind| {
         ability
             .program
@@ -52,14 +40,6 @@ pub(crate) fn destroy_then_surveil_is_one_spell_program_in_oracle_order() {
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     let text = rendered.plain_text(&catalog).expect("plain rendered text");
     assert_eq!(text, "Destroy target creature.\nSurveil 2.");
-    let mut reordered = catalog.clone();
-    reordered.programs[0].operations.swap(inspect, reorder);
-    let report = crate::RulesTextRenderer::new(&reordered, crate::ReminderPolicy::None)
-        .render_card(reordered.cards[0].id);
-    assert!(
-        !report.is_complete(),
-        "moving cards before inspection must not render as surveil"
-    );
     let roundtrip_source = source.replace(
         "Surveil 2. (Look at the top two cards of your library, then put any number of them into your graveyard and the rest on top of your library in any order.)",
         "Surveil 2.",

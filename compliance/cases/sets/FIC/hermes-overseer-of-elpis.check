@@ -1,0 +1,13 @@
+legal;
+$created_token_1.colors = [blue];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Bird"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.tapped = false;
+$created_token_2.tapped = false;
+$mem.tapped = true;
+battlefield.objects = [$card, $n1, $n2, $mem, $created_token_1, $created_token_2];
+A.library.objects = [$second, $low, $a2, $top];
+B.life = 18;
+stack.objects = [];

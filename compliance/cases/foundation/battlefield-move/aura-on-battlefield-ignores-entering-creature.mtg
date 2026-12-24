@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.battlefield_move.aura_on_battlefield_ignores_entering_creature";
+case = "An Aura on the battlefield does not wait for a large creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "battlefield-move", "persistence:battlefield-move-aura-on-battlefield-ignores-entering-creature"];
+covers = ["113.6m", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "0131d2ac-d677-45fd-9729-a5428139cb5b" as $fangs { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  mana A = { green: 8 };
+}
+
+actions {
+  A cast $fangs targeting $bears;
+  A cast $wurm hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

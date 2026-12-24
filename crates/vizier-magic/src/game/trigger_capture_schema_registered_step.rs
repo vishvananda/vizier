@@ -1,7 +1,7 @@
 use super::{distinct, integer};
 use crate::state::TypedValue;
 use vizier_content_magic::{
-    AbilityDefinition, AbilityLinkRole, CounterKind, TriggerStep, TriggerSubject,
+    AbilityDefinition, AbilityLinkRole, CounterKind, TriggerEventKind, TriggerStep, TriggerSubject,
 };
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, SelectorKind, ValueType};
 
@@ -41,6 +41,28 @@ pub(super) fn valid(ability: &AbilityDefinition, program: &Program, values: &[Ty
         && trigger.step == Some(TriggerStep::End)
         && vizier_content_magic::combat_destruction_followup::is_destruction(program)
         && matches!(values, [TypedValue::Object(_)])
+}
+
+/// A step payload that binds only players reads no capture of its creator,
+/// and the registration keeps none (rule 603.7c).
+pub(super) fn capture_free(
+    ability: &AbilityDefinition,
+    payload: &Program,
+    values: &[TypedValue],
+) -> bool {
+    values.is_empty()
+        && ability
+            .link
+            .is_some_and(|link| link.role == AbilityLinkRole::Pair)
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.event == TriggerEventKind::StepOrPhase
+                && trigger.subject == TriggerSubject::Any
+                && trigger.step.is_some()
+        })
+        && payload
+            .parameters
+            .iter()
+            .all(|parameter| parameter.value_type == ValueType::Player)
 }
 
 pub(in crate::game) fn counter_rider<O, C>(program: &Program, values: &[TypedValue<O, C>]) -> bool {

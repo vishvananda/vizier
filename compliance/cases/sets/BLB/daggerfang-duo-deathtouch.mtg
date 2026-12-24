@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.daggerfang-duo-deathtouch";
+case = "Daggerfang Duo destroys a larger creature that it blocks, with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Daggerfang Duo"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "43ccc568-2509-49b6-99d7-c56900d1565a" as $duo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  B attack [$pede] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$duo -> $pede];
+}

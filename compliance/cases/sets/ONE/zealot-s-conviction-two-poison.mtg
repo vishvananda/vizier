@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ONE.zealot-s-conviction-two-poison";
+case = "With two poison on the opponent and three on its controller Zealot's Conviction gives only +1/+1 and no first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Zealot's Conviction"];
+covers = ["303.4a", "613.4c", "702.7b", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  mana A = {};
+  mana B = {};
+  card oracle "79ab207f-e7ff-4236-b260-5a109a73fbed" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $libB0; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $libB1; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$blocker -> $attacker];
+  B pass priority;
+  A cast $card targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

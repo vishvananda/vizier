@@ -25,6 +25,7 @@ actions {
   A activate $touch ability printed 1 hold;
   A pass priority;
   B pass priority;
+  A choose for $touch choice 0 = true;
   A choose for $touch choice 0 = $forest;
   A activate $mana_touch ability printed 2 choosing { sacrifice = $mana_touch; };
   A cast "Willow Elf" as $consumer;

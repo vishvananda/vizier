@@ -1,50 +1,6 @@
 //! CR 702.129: a sorcery-timed graveyard activation with copiable exceptions.
-use crate::{AbilityAst, AbilityZone, ActivationSourceDisposition, ActivationTiming};
-
-pub(crate) fn eternalize(cost: crate::ManaCostExpr) -> (AbilityAst, &'static str, &'static str) {
-    let mut activation = crate::ability_spec::ordinary_activation(cost, false);
-    activation.active_zones = Some(vec![AbilityZone::Graveyard]);
-    activation.source_disposition = ActivationSourceDisposition::Exile;
-    activation.timing = ActivationTiming::Sorcery;
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![crate::EffectSpec::Primitive(crate::EffectPrimitive::Copy {
-                subject: crate::EffectRecipient::Source,
-                copy: crate::compiler_copy_token::CopyTokenSpec {
-                    exception:
-                        crate::compiler_copy_token::CopyTokenException::TokenCharacteristics {
-                            power: 4,
-                            toughness: 4,
-                        },
-                    token: crate::TokenSpec {
-                        mana_cost: None,
-                        name: "Copy Token".to_owned(),
-                        transform_into: None,
-                        entry_mode: crate::TokenEntryMode::Standard,
-                        copy_target: true,
-                        colors: vec![crate::ManaColor::Black],
-                        supertypes: Vec::new(),
-                        permanent_types: vec![crate::PermanentType::Creature],
-                        subtypes: vec!["Zombie".to_owned()],
-                        power: 4,
-                        toughness: 4,
-                        keywords: Vec::new(),
-                        abilities: Vec::new(),
-                        abilities_as_sentence: false,
-                        self_reference_is_creature: false,
-                    },
-                },
-            })],
-            duration: None,
-        },
-        "keyword.eternalize_mana",
-        "card_flow.eternalize",
-    )
-}
+#[cfg(test)]
+use crate::{AbilityZone, ActivationSourceDisposition, ActivationTiming};
 
 #[cfg(test)]
 pub(crate) mod tests {

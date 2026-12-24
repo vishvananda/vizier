@@ -5,8 +5,16 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.group_trigger.blocks_gained_keyword"
+  ],
+  "set_cases": [
+    "set.CSP.woolly-razorback",
+    "set.CSP.woolly-razorback-blocked",
+    "set.CSP.woolly-razorback-last",
+    "set.CSP.woolly-razorback-unblocked"
+  ]
 }

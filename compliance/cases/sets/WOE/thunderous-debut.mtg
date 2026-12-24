@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.WOE.thunderous-debut";
+case = "A bargained Thunderous Debut puts two creature cards from the top twenty onto the battlefield and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Thunderous Debut"];
+covers = ["702.166a", "608.2c", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "07995092-af6c-43b8-b30b-17e020ead37c" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $edge;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f9;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f10;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f11;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f12;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f13;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f14;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f15;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f16;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f17;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $jar; };
+  A choose for $card choice 0 = [$top, $edge];
+}

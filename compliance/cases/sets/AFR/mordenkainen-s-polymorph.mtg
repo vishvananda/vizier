@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.mordenkainen-s-polymorph";
+case = "Mordenkainen's Polymorph makes the target a flying Dragon with base 4/4 under its counter and not another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Mordenkainen's Polymorph"];
+covers = ["205.1a", "613.4b", "613.4c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5ac8c234-030d-4ba1-bc2f-d05761045278" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $fault choosing { variable x = 1; };
+}

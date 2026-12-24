@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.2X2.phyrexian-tyranny";
+case = "A player who draws pays two for Phyrexian Tyranny and keeps the life total and a player who draws and declines loses two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Phyrexian Tyranny"];
+covers = ["603.2", "118.12", "119.3", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "55082cd0-a33c-4f1d-9f46-9578f63e6bb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $mine { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A activate $mine ability printed 2;
+  A payment auto;
+  A pass priority;
+  B activate $theirs ability printed 2;
+  B payment cancel;
+}

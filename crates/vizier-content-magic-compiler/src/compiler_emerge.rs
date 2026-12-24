@@ -1,22 +1,10 @@
 //! CR 702.119: the printed alternative mana cost and its creature sacrifice.
-use crate::{AbilityAst, AbilityZone, AdditionalCostSpec, CardCoverage, PermanentType};
-
-pub(super) fn ability(mana: crate::ManaCostExpr) -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(mana, false);
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: vec![AdditionalCostSpec::Sacrifice(
-            crate::TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-        )],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: Vec::new(),
-        duration: None,
-    }
-}
+use crate::CardCoverage;
 
 pub(super) fn finish(card: &mut crate::source::NormalizedCard, coverage: &mut CardCoverage) {
+    if coverage.mechanic_ids.contains("offering") {
+        card.keywords.retain(|keyword| keyword != "Offering");
+    }
     if coverage.mechanic_ids.contains("emerge") {
         card.keywords.retain(|keyword| keyword != "Emerge");
     } else if card.keywords.iter().any(|keyword| keyword == "Emerge") {

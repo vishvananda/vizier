@@ -5,8 +5,17 @@
   "collector_numbers": [
     "157"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.pilot.crew_four"
+  ],
+  "set_cases": [
+    "set.DFT.defend-the-rider",
+    "set.DFT.defend-the-rider-hexproof",
+    "set.DFT.defend-the-rider-mine",
+    "set.DFT.defend-the-rider-theirs",
+    "set.DFT.defend-the-rider-unprotected"
+  ]
 }

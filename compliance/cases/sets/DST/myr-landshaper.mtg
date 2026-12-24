@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DST.myr-landshaper";
+case = "Myr Landshaper taps to make a land an artifact that is still a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Myr Landshaper"];
+covers = ["602.2b", "611.2a", "613.1d", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7432fbe1-dce6-4b3c-a6b4-764f4612a6b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $forest;
+}

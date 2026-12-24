@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.OTJ.intrepid-stablemaster";
+case = "Stablemaster mana casts a creature, a Mount and a Vehicle, and reach blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Intrepid Stablemaster"];
+covers = ["605.1a", "106.6", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "998484cc-fefc-4da5-9987-5d6e89599c34" as $dry { owner = A; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; zone = hand; }
+  card oracle "87925405-072b-49d6-97c0-fc3a13c10d07" as $hearse { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A activate $s1 ability printed 2;
+  A cast $dry;
+  A activate $s2 ability printed 3 producing green;
+  A cast $lagac;
+  A activate $s3 ability printed 3 producing red;
+  A activate $s4 ability printed 2;
+  A cast $hearse;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $drake];
+}

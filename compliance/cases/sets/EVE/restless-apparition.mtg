@@ -12,7 +12,18 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   player B { life = 20; }
   card "Forest" as $draw { owner = B; zone = library; }
-  mana A = { white: 3, black: 7, colorless: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Restless Apparition" as $apparition {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

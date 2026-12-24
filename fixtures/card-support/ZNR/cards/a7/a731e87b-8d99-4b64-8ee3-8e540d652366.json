@@ -5,8 +5,14 @@
   "collector_numbers": [
     "111"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.ZNR.malakir-rebirth",
+    "set.ZNR.malakir-rebirth-mire"
+  ]
 }

@@ -1,10 +1,12 @@
 //! Draw for each counter on an Aura when its enchanted creature dies.
 
+#[cfg(test)]
 use crate::{
     AbilityAst, AbilityZone, EffectRecipient, EffectSpec, SourceTapCondition,
     TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject,
 };
 
+#[cfg(test)]
 pub(crate) fn death_draw(counter: crate::CounterKind) -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(
@@ -37,38 +39,4 @@ pub(crate) fn death_draw(counter: crate::CounterKind) -> (AbilityAst, &'static s
         "trigger.attached_creature_dies_source_counter_draw",
         "draw.attached_death_source_counter_count",
     )
-}
-
-#[cfg(test)]
-pub(crate) mod tests {
-    use crate::{
-        AbilityAst, AbilityZone, EffectRecipient, EffectSpec, TriggerEventKind, TriggerSubject,
-    };
-
-    pub(crate) fn attached_creature_death_draws_for_the_source_aura_counter_count() {
-        let ability = crate::compiler_aura::compile_attached_fixture(
-            "creature",
-            "When enchanted creature dies, draw a card for each page counter on this Aura.",
-        );
-        let ast = ability.ast;
-        let AbilityAst::TriggeredEffects {
-            trigger, effects, ..
-        } = ast
-        else {
-            panic!("expected trigger");
-        };
-        assert_eq!(trigger.event, TriggerEventKind::ZoneChange);
-        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
-        assert_eq!(trigger.to_zone, Some(AbilityZone::Graveyard));
-        assert_eq!(trigger.subject, TriggerSubject::AttachedObject);
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: crate::NumberExpr::Extension(crate::NumberQuery::SourceCounterCount(
-                    crate::CounterKind::Page
-                )),
-                recipient: EffectRecipient::AbilityController,
-            })]
-        ));
-    }
 }

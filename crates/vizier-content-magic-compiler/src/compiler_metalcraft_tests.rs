@@ -23,14 +23,24 @@ pub(super) fn compiles_and_renders_generic_oracle_stat_and_keyword_grants() {
             1,
             "ability word has no intrinsic keyword"
         );
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::Conditional {
-                condition: EffectCondition::ObjectSetCountAtLeast { selector, count: 3 },
-                ..
-            }] if selector.permanent_types == [PermanentType::Artifact]
-                && selector.controller == Some(crate::EffectRecipient::AbilityController)
-        ));
+        let ability = &compiled.abilities[0];
+        let condition = ability
+            .static_condition
+            .as_ref()
+            .or({
+                if let [EffectSpec::Conditional { condition, .. }] = ability.spec.effects.as_slice()
+                {
+                    Some(condition)
+                } else {
+                    None
+                }
+            })
+            .expect("metalcraft condition");
+        assert!(
+            matches!(condition, EffectCondition::ObjectSetCountAtLeast { selector, count: 3 }
+            if selector.permanent_types == [PermanentType::Artifact]
+                && selector.controller == Some(crate::EffectRecipient::AbilityController))
+        );
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
         let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)

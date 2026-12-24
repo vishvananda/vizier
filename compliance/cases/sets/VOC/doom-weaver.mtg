@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.VOC.doom-weaver";
+case = "Each creature paired with Doom Weaver draws cards equal to its power when it dies, and an unpaired creature draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Doom Weaver"];
+covers = ["702.95a", "702.95b", "702.95e", "603.10a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { green: 2, black: 6, colorless: 5 };
+  card oracle "172b94a0-2801-4623-aed8-902591c2d591" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $again { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_other { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_first { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_weaver { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $first;
+  A choose for $card choice 0 = $first;
+  A cast $kill_other targeting $other;
+  A cast $kill_first targeting $first;
+  A cast $again;
+  A choose for $card choice 0 = $again;
+  A cast $kill_weaver targeting $card;
+}

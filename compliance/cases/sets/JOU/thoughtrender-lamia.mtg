@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.JOU.thoughtrender-lamia";
+case = "Thoughtrender Lamia makes the opponent discard one card on its own entry and on another enchantment of its controller, not on an opposing one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Thoughtrender Lamia"];
+covers = ["603.6a", "701.9a", "102.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4, white: 1 }; mana B = {};
+  card oracle "d97c4bca-6433-4cb0-b63a-fdf8360fc29c" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $md { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$h1];
+  A pass priority;
+  B cast $md targeting $card;
+  A cast $holy targeting $card;
+  B choose for $card choice 0 = [$h2];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.activation_condition.mana_with_dragon";
+case = "A conditional mana ability pays a spell while its controller has a Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "activation-condition", "boundary:recipient-root-order"];
+covers = ["602.5b", "605.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "d5fca77c-377f-41b4-a9e9-e91a89d351cc" as $jasper { owner = A; controller = A; zone = battlefield; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $jasper ability printed 1 producing red;
+  A cast $bolt targeting B;
+}

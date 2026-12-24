@@ -6,8 +6,16 @@
     "16",
     "345"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.MOM.guardian-of-ghirapur",
+    "set.MOM.guardian-of-ghirapur-early",
+    "set.MOM.guardian-of-ghirapur-ground",
+    "set.MOM.guardian-of-ghirapur-unblocked"
+  ]
 }

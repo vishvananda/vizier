@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.player_loops2.brine_skip_once";
+case = "Brine Elemental's skip takes only the next untap step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "skip", "untap-step"];
+covers = ["502.3", "614.10a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0e7b02fd-f2a3-493c-939b-ff9bca337774" as $brine { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $held { owner = B; controller = B; zone = battlefield; tapped = true; }
+  mana A = { blue: 2, colorless: 8 };
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A activate $brine ability printed 1;
+  A activate $brine ability printed 1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+  B attack [] at A;
+}

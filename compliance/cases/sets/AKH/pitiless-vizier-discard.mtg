@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.pitiless-vizier-discard";
+case = "Discarding a card as a cost, without cycling, gives the Vizier indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Pitiless Vizier"];
+covers = ["701.9a", "603.2", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "340e1078-5158-4199-ab43-976741780b2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $junk; };
+  A pass priority;
+  B cast $bolt targeting $card;
+}

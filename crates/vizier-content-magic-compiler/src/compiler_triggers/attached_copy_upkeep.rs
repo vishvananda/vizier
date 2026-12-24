@@ -1,10 +1,13 @@
 //! An Aura's upkeep trigger creates a 1/1 copy of its attached creature.
+#[cfg(test)]
 use crate::compiler_copy_token::{CopyTokenException, CopyTokenSpec};
+#[cfg(test)]
 use crate::{
     AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec, SourceTapCondition,
     TriggerControllerScope, TriggerStep,
 };
 
+#[cfg(test)]
 pub(crate) fn copy_with_base_stats(
     power: i64,
     toughness: i64,
@@ -30,10 +33,12 @@ pub(crate) fn copy_with_base_stats(
     )
 }
 
+#[cfg(test)]
 fn copy_token(power: i64, toughness: i64) -> crate::TokenSpec {
     crate::TokenSpec {
         power,
         toughness,
+        loyalty: None,
         ..crate::compiler_token_copy::creature_copy_token()
     }
 }

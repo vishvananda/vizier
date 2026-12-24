@@ -30,6 +30,8 @@ pub enum ManaPaymentChoice {
     },
     /// Select the optional kicker cost before paying; spends no resources.
     Kick,
+    /// The same for the second kicker cost that the card prints.
+    KickSecond,
     /// Elect one more payment of this repeatable additional-cost instance.
     /// The historical API name serves replicate and squad; typed metadata owns its cost.
     Replicate {
@@ -87,6 +89,9 @@ pub struct PaymentSelection {
     pub floating_assignments: Vec<FloatingManaAssignment>,
     /// The objects sacrificed for the cost's additional costs.
     pub sacrifices: Vec<ObjectId>,
+    /// The counters named for a cost that takes counters of any kind. The
+    /// payment also takes the ones that leave the payer no choice.
+    pub counters: Vec<crate::state::CounterPick>,
 }
 
 /// An entry with no rewards explicitly declines that source's optional mana.
@@ -129,9 +134,13 @@ impl super::VisibleManaPaymentDecision {
             if let Some(offer) = self.floating.iter().find(|offer| offer.id == id) {
                 selection.floating.push(offer.unit);
             } else if let Some(offer) = self.sacrifices.iter().find(|offer| offer.id == id) {
-                selection
-                    .sacrifices
-                    .push(resolve(offer.object).ok_or(PaymentOfferError::UnknownSource)?);
+                let object = resolve(offer.object).ok_or(PaymentOfferError::UnknownSource)?;
+                match offer.counter {
+                    Some(kind) => selection
+                        .counters
+                        .push(crate::state::CounterPick { object, kind }),
+                    None => selection.sacrifices.push(object),
+                }
             } else {
                 let offer = self
                     .sources

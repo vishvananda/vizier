@@ -13,6 +13,9 @@ pub(super) fn evaluate(
         (QueryKind::ObjectManaValue, [object]) => {
             queries.object_mana_value(object_value(registers, object.index)?)
         }
+        (QueryKind::SpellAnnouncedX, [object]) => {
+            queries.spell_announced_x(object_value(registers, object.index)?)
+        }
         (QueryKind::ObjectPower, [object]) => {
             queries.object_power(object_value(registers, object.index)?)
         }

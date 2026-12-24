@@ -25,7 +25,6 @@ which the normalization receipt carries to review.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -33,8 +32,9 @@ import subprocess
 import sys
 import tempfile
 
+import supported_pack
+
 FIXTURE = 'fixtures/bench/board-keys.txt'
-PACK = 'fixtures/cardpacks/supported-playtest.vzc'
 COMMAND = ('cargo', 'run', '--locked', '--quiet', '-p', 'vizier-magic', '--features', 'bench-boards',
            '--example', 'bench_board_keys', '--')
 LINE = re.compile(r'^([a-z0-9_]+) ([0-9a-f]{64})$')
@@ -74,10 +74,6 @@ def shown(root: Path, commit: str, path: str) -> bytes | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def digest(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
 def moved(before: dict[str, str], after: dict[str, str]) -> dict[str, dict[str, str | None]]:
     return {name: {'before': before.get(name), 'after': after.get(name)}
             for name in dict.fromkeys([*before, *after]) if before.get(name) != after.get(name)}
@@ -97,14 +93,13 @@ def refresh(root: Path, base: str, *, environment: dict | None = None, measured=
     current = measured(root, None)
     if current == recorded:
         return {'status': 'unchanged', 'keys': current}
-    base_pack = shown(root, base, PACK)
     base_record = shown(root, base, FIXTURE)
-    if base_pack is None or base_record is None:
-        raise ValueError(f'bench board keys moved from {FIXTURE} and the target {base[:12]} has no recorded keys or '
-                         f'pack to justify a refresh against; measured:\n{render(current)}')
     with tempfile.TemporaryDirectory(prefix='bench-board-keys-') as directory:
-        pack = Path(directory) / 'base-supported-playtest.vzc'
-        pack.write_bytes(base_pack)
+        pack = supported_pack.extract(root, base, Path(directory))
+        if pack is None or base_record is None:
+            raise ValueError(f'bench board keys moved from {FIXTURE} and the target {base[:12]} has no recorded keys '
+                             f'or pack to justify a refresh against; measured:\n{render(current)}')
+        base_digest = supported_pack.digest(pack)
         with_base_pack = measured(root, pack)
     expected = parse(base_record.decode('utf-8'), f'{base[:12]}:{FIXTURE}')
     if with_base_pack != expected:
@@ -116,7 +111,8 @@ def refresh(root: Path, base: str, *, environment: dict | None = None, measured=
             + json.dumps(moved(expected, with_base_pack)) + '; measured for this pack:\n' + render(current))
     fixture.write_text(render(current), encoding='utf-8')
     return {'status': 'refreshed', 'base': base, 'moved': moved(recorded, current),
-            'pack_sha256': {'base': digest(base_pack), 'current': digest((root / PACK).read_bytes())},
+            'pack_sha256': {'base': base_digest,
+                            'current': supported_pack.digest(root / supported_pack.pack_path(root))},
             'justification': "the current code computes the target's recorded keys for the target's pack; "
                              'the supported pack alone moved them'}
 
@@ -135,12 +131,11 @@ def predict(root: Path, base: str, *, measured=measure) -> dict:
     `finding` only for the refusal. `measured(root, pack)` computes the keys, as in `refresh`.
     """
     root = Path(root)
-    base_pack, base_record = shown(root, base, PACK), shown(root, base, FIXTURE)
-    if base_pack is None or base_record is None:
-        return {'status': 'unpredicted', 'reason': f'the target {base[:12]} records no bench board keys or pack'}
+    base_record = shown(root, base, FIXTURE)
     with tempfile.TemporaryDirectory(prefix='bench-board-keys-') as directory:
-        pack = Path(directory) / 'base-supported-playtest.vzc'
-        pack.write_bytes(base_pack)
+        pack = supported_pack.extract(root, base, Path(directory))
+        if pack is None or base_record is None:
+            return {'status': 'unpredicted', 'reason': f'the target {base[:12]} records no bench board keys or pack'}
         with_base_pack = measured(root, pack)
     expected = parse(base_record.decode('utf-8'), f'{base[:12]}:{FIXTURE}')
     if with_base_pack == expected:

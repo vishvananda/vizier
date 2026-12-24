@@ -5,8 +5,18 @@
   "collector_numbers": [
     "902"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.AVR.deadeye-navigator",
+    "set.AVR.deadeye-navigator-accepted",
+    "set.AVR.deadeye-navigator-declined",
+    "set.AVR.deadeye-navigator-owner",
+    "set.AVR.deadeye-navigator-paired-bear",
+    "set.AVR.deadeye-navigator-unpaired-bear"
+  ]
 }

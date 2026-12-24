@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.graveyard_filter.lesson";
+case = "A Lesson in the graveyard grants the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "graveyard-filter"];
+covers = ["404.1", "604.1", "611.3a", "613.4c"];
+
+state {
+  card oracle "cbbea4e2-4b36-4965-89b6-00d2a564f146" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bc5dfbb-98ec-4ff1-8ba2-e2594c53e6d9" as $own0 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$source] at B;
+}

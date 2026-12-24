@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.zone_groups.whole_library_exile";
+case = "Leveler exiles every card of its controller's library and no card of another zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-groups", "persistence:zone-groups-whole-library-exile"];
+covers = ["401.1", "406.2", "603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  card oracle "ba1d34ab-7529-4f47-a5e7-7d8f66d7b901" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = library; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $held { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $theirs { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

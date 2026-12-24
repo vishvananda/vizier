@@ -1,0 +1,11 @@
+legal;
+$a1.zone = A.hand;
+$bfind.zone = B.hand;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Faerie", "Dragon"];
+battlefield.objects = [$card, $bear, $created_token_1];
+A.life = 18;
+stack.objects = [];

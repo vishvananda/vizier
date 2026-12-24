@@ -108,7 +108,7 @@ fn mana_damage_checkpoint_resumes_direct_and_automatic_payments() {
                     activation: ManaAbilityActivation {
                         source: land,
                         ability_ordinal: 1,
-                        mana_kind: Some(ManaKind::Green),
+                        mana_kind: Some(ManaKind::Green.into()),
                         sacrifice: None,
                         counters_removed: None,
                     },

@@ -28,14 +28,30 @@ pub(crate) fn commander_guards_roundtrip_and_render_from_typed_programs() {
             .to_string();
             let card = compile_oracle_fixture(&source, &default_ruleset().unwrap()).unwrap();
             if index < 3 {
-                let AbilityAst::TriggeredEffects { trigger, .. } = &card.abilities[0].ast else {
-                    panic!("trigger");
-                };
+                let trigger = card.abilities[0].spec.trigger.as_ref().expect("trigger");
                 assert_eq!(
                     trigger.intervening_condition,
                     Some(TriggerConditionSpec::All(vec![
                         EffectCondition::SourceControllerControlsOwnCommander
                     ]))
+                );
+            } else if index == 3 {
+                assert_eq!(card.abilities.len(), 2);
+                for ability in &card.abilities {
+                    assert_eq!(
+                        ability.static_condition,
+                        Some(EffectCondition::SourceControllerControlsOwnCommander)
+                    );
+                    assert!(ability.spec.effects.is_empty());
+                }
+                assert_ne!(
+                    card.abilities[0].static_selector,
+                    card.abilities[1].static_selector
+                );
+            } else if let Some(condition) = &card.abilities[0].static_condition {
+                assert_eq!(
+                    condition,
+                    &EffectCondition::SourceControllerControlsOwnCommander
                 );
             } else {
                 let AbilityAst::StaticEffects { effects, .. } = &card.abilities[0].ast else {

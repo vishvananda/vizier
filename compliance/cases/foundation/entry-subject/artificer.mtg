@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entry_subject.artificer";
+case = "Inventor’s Goggles attach to an Artificer that enters under their controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-subject", "persistence:entry-subject-artificer"];
+covers = ["603.2", "603.6a", "400.7", "701.3a", "301.5", "603.5"];
+
+state {
+  card oracle "ee32ab1a-1120-4c34-a538-7bde9eff5a6e" as $source { owner = A; zone = battlefield; }
+  card oracle "96b87445-6362-4a17-91b2-cbf203fd03fd" as $new { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $new hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+}

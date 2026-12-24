@@ -44,7 +44,11 @@ pub(super) fn encode_pending_object_choice(
                 snapshot: snapshot.0,
             })
             .collect(),
-        inspected: value.inspected.iter().map(encode_inspected).collect(),
+        inspected: value
+            .inspected
+            .iter()
+            .map(encode_inspected)
+            .collect::<Wired<_>>()?,
         origin: match value.origin {
             SemanticObjectChoiceOrigin::EvaluatedBlight => 6,
             SemanticObjectChoiceOrigin::Direct => 0,
@@ -296,6 +300,7 @@ fn validate_connive_shape(choice: &SemanticPendingObjectChoice) -> Wired<()> {
                     choice.subject,
                     SemanticPendingSubject::ResolutionSpell(_)
                         | SemanticPendingSubject::ResolutionAbility(_)
+                        | SemanticPendingSubject::ReturnEntry(_)
                 ) =>
         {
             Err(invalid("graph.pending_object_choice.entry_copy"))
@@ -343,13 +348,14 @@ fn validate_random_hand_shape(choice: &SemanticPendingObjectChoice) -> Wired<()>
     Ok(())
 }
 
-pub(super) fn encode_inspected(card: &SemanticInspectedCard) -> proto::InspectedLibraryCard {
-    proto::InspectedLibraryCard {
+pub(super) fn encode_inspected(card: &SemanticInspectedCard) -> Wired<proto::InspectedLibraryCard> {
+    Ok(proto::InspectedLibraryCard {
         handle: card.handle.0,
         definition: card.definition.index(),
         owner: card.owner.0,
         depth: card.depth,
-    }
+        perpetual: super::encode_record(&card.perpetual)?,
+    })
 }
 
 pub(super) fn decode_inspected(
@@ -369,6 +375,7 @@ pub(super) fn decode_inspected(
         definition,
         owner: PlayerId(card.owner),
         depth: card.depth,
+        perpetual: super::decode_record(card.perpetual, field)?,
     })
 }
 
@@ -397,12 +404,14 @@ mod tests {
                     definition,
                     owner: PlayerId(1),
                     depth: None,
+                    perpetual: Vec::new(),
                 },
                 SemanticInspectedCard {
                     handle: AnalysisHandle(22),
                     definition,
                     owner: PlayerId(1),
                     depth: None,
+                    perpetual: Vec::new(),
                 },
             ],
             ordered_inspection: vec![AnalysisHandle(22), AnalysisHandle(21)],
@@ -527,7 +536,7 @@ pub(super) mod dungeon {
             .into_iter()
             .map(|card| {
                 let card = decode_card_id(Some(card), "graph.dungeon.completed")?;
-                if pack.catalog().dungeons.contains_key(&card) {
+                if !pack.catalog().dungeons.contains_key(&card) {
                     return Err(invalid("graph.dungeon.completed"));
                 }
                 Ok(card)
@@ -599,13 +608,28 @@ pub(super) mod dungeon {
         };
         let encoded = encode_draw_cast(&draw).unwrap();
         assert_eq!(decode_draw_cast(encoded.clone()).unwrap(), draw);
+        // An offered set can hold more cards than the plays it gives. The
+        // graph restore bounds the set of a draw.
+        let mut offered = encoded.clone();
+        offered.count = 1;
+        assert_eq!(
+            decode_draw_cast(offered).unwrap(),
+            vizier_magic::SemanticDrawCastSource {
+                count: 1,
+                ..draw.clone()
+            }
+        );
         for mutation in 0..7 {
             let mut invalid = encoded.clone();
             match mutation {
                 0 => invalid.source = 0,
                 1 => invalid.count = 0,
                 2 => invalid.count = 1025,
-                3 => invalid.count = 1,
+                // More cards than any offer can hold.
+                3 => {
+                    invalid.drawn =
+                        (1..=u64::from(vizier_rules::MAXIMUM_OFFERED_PLAYS) + 1).collect();
+                }
                 4 => invalid.drawn.push(21),
                 5 => invalid.selected = Some(99),
                 6 => invalid.player = 0,
@@ -674,8 +698,10 @@ pub(super) mod dungeon {
             || value.player == 0
             || value.command_player == 0
             || value.count == 0
-            || value.count > 1024
-            || value.drawn.len() > value.count as usize
+            || value.count > u32::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)
+            // An offered set can hold more cards than the plays it gives. The
+            // graph restore rebuilds the request and bounds any other set.
+            || value.drawn.len() > usize::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)
             || value.drawn.contains(&0)
             || value
                 .drawn

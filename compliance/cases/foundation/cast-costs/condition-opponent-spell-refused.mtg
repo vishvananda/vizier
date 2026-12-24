@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_costs.condition_opponent_spell_refused";
+case = "An opponent's spell is not another spell that the caster cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "persistence:cast-costs-condition-opponent-spell-refused"];
+covers = ["601.3", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f" as $angel { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { blue: 3 };
+  mana B = { red: 1 };
+}
+
+actions {
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  A cast $angel hold;
+}

@@ -61,6 +61,7 @@ pub(crate) mod tests {
             additional_costs: Vec::new(),
             target_count_cost_increase: None,
             variable_mana_requirement: None,
+            variable_mana_life_gain_bound: None,
             variable_maximum: None,
             variable_definition: None,
             targets: Vec::new(),

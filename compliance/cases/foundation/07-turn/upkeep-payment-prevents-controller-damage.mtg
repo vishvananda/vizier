@@ -18,7 +18,10 @@ state {
     controlled_since = before_current_turn;
   }
   card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = B; zone = library; }
-  mana B = { green: 4 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_4 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "32"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.BLB.sonar-strike",
+    "set.BLB.sonar-strike-attacker",
+    "set.BLB.sonar-strike-blocker",
+    "set.BLB.sonar-strike-idle",
+    "set.BLB.sonar-strike-idle-partner"
+  ]
 }

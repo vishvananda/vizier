@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.blossom-prancer";
+case = "Blossom Prancer takes a creature card from the top five, puts the rest on the bottom and gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Blossom Prancer"];
+seed = 1;
+covers = ["121.1", "603.6a", "701.20a", "401.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3, blue: 1 };
+  mana B = {};
+  card oracle "69e92c4f-df05-4297-a453-8e4644c31a90" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sixth; card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $en; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cr; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $cr;
+  A cast $mists;
+}

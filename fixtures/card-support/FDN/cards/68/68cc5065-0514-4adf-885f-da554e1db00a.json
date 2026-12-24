@@ -8,8 +8,15 @@
     "381",
     "458"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.FDN.abyssal-harvester",
+    "set.FDN.abyssal-harvester-earlier-turn",
+    "set.FDN.abyssal-harvester-this-turn"
+  ]
 }

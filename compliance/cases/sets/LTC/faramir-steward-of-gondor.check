@@ -1,0 +1,16 @@
+legal;
+$tuknir.zone = battlefield;
+$mj.zone = battlefield;
+B.life = 20;
+A.life = 18;
+$a1.zone = A.hand;
+$a2.zone = A.hand;
+$a3.zone = A.library;
+$b3.zone = B.hand;
+battlefield.objects = [$card, $tuknir, $mj, $raider, $l1, $l2, $l3, $created_token_1, $created_token_2];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Human", "Soldier"];
+stack.objects = [];

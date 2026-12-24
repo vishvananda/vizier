@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.lingering-phantom-saga";
+case = "A Saga spell is historic and returns the paid Phantom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Lingering Phantom"];
+covers = ["603.2", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "76164af1-275e-4d68-9df5-9801768512ef" as $card { owner = A; zone = A.graveyard; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

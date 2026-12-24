@@ -23,16 +23,6 @@ pub(super) fn blocker_available(
         && !prohibited()
 }
 
-/// Menace (CR 702.111a): an attacking creature with menace can't be blocked
-/// except by two or more creatures. Leaving it unblocked stays legal.
-#[must_use]
-pub(super) fn menace_allows_block_count(
-    blockers: usize,
-    attacker_menace: impl FnOnce() -> bool,
-) -> bool {
-    blockers == 0 || blockers >= 2 || !attacker_menace()
-}
-
 #[must_use]
 pub(super) fn flying_allows_block(
     attacker_flying: bool,

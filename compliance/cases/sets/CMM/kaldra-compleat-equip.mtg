@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.kaldra-compleat-equip";
+case = "Kaldra Compleat equips another creature for seven mana and gives +5/+5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Kaldra Compleat"];
+covers = ["702.6a", "613.4c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "7359e82b-db79-488d-a1d4-75a00f12a4cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $crab;
+}

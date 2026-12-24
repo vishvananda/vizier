@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONS.smother-four-legal";
+case = "A creature of mana value four is left alone while the second copy takes a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Smother"];
+covers = ["115.1a", "601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "acdf9fb0-96eb-4520-bd4b-b6480c7c9b29" as $first { owner = A; zone = hand; }
+  card oracle "acdf9fb0-96eb-4520-bd4b-b6480c7c9b29" as $second { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bigger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $three;
+  A cast $second targeting $spare;
+}

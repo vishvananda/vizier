@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.magnetic-flux";
+case = "Only the artifact creature of the caster gains flying from Magnetic Flux and is hit by Hurricane";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Magnetic Flux"];
+covers = ["611.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 3 };
+  card oracle "d50f756d-9ab6-4597-86ae-80beb70879ac" as $card { owner = A; zone = hand; }
+  card oracle "9c021685-4017-49c7-9f58-2ae0243361a0" as $hurricane { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A cast $hurricane choosing { variable x = 1; };
+}

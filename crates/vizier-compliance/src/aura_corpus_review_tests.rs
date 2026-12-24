@@ -330,8 +330,11 @@ pub(crate) fn disturbed_aura_draws_for_host_controller_and_exiles_when_countered
 }
 
 pub(crate) fn repeated_upkeep_requires_mana_for_every_age_counter() {
-    let insufficient = HARNESS.replace("colorless: 3", "colorless: 2");
-    run(&insufficient, false, "");
+    // The second upkeep costs two. One Mountain cannot pay it.
+    let second =
+        "card \"Mountain\" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }";
+    assert!(HARNESS.contains(second));
+    run(&HARNESS.replace(second, ""), false, "");
 }
 
 pub(crate) fn declining_second_upkeep_restores_the_original_controller() {

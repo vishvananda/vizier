@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.gift-of-wrath";
+case = "Gift of Wrath gives plus two plus two to a creature and leaves a red Spirit token when it returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Gift of Wrath"];
+covers = ["303.4a", "613.4c", "603.6c", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  card oracle "9ba31dd0-d78e-4639-a550-bd72cac5898a" as $card { owner = A; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9ba31dd0-d78e-4639-a550-bd72cac5898a" as $w2 { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $w2 targeting $crypt;
+  A attack [$bear] at B;
+  A cast $boom targeting $card;
+}

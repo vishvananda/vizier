@@ -5,8 +5,14 @@
   "collector_numbers": [
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.created.tapped_trigger_once_each_turn"
+  ],
+  "set_cases": [
+    "set.TSP.coral-trickster",
+    "set.TSP.coral-trickster-untap"
+  ]
 }

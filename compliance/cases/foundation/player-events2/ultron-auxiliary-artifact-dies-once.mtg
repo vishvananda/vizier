@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_events2.ultron_auxiliary_artifact_dies_once";
+case = "Ultron's Auxiliary counts an artifact that dies one time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.2", "603.2c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ff1ddf25-df25-4733-b9f1-236ad5a08782" as $auxiliary { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $spell targeting $thopter;
+}

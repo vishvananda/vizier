@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.RNA.final-payment";
+case = "Final Payment destroys a creature after paying five life, after sacrificing a creature and after sacrificing an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Final Payment"];
+covers = ["118.8", "119.4", "601.2h", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 3 };
+  mana B = {};
+  card oracle "e47d57dc-2e69-4939-8aec-077595f2ae05" as $card { owner = A; zone = hand; }
+  card oracle "e47d57dc-2e69-4939-8aec-077595f2ae05" as $card2 { owner = A; zone = hand; }
+  card oracle "e47d57dc-2e69-4939-8aec-077595f2ae05" as $card3 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $aura { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$t1]; };
+  A cast $card2 choosing { sacrifice = $fodder; target_group 1 = [$t2]; };
+  A cast $card3 choosing { sacrifice = $aura; target_group 1 = [$t3]; };
+}

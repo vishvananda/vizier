@@ -1,0 +1,14 @@
+legal;
+$card.power = 2;
+$card.toughness = 2;
+$lions.power = 3;
+$lions.toughness = 2;
+$theirs.power = 2;
+$theirs.toughness = 1;
+$bears.power = 2;
+$bears.toughness = 2;
+$created_token_1.power = 2;
+$created_token_2.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Cat"];
+battlefield.objects = [$card, $lions, $theirs, $bears, $created_token_1, $created_token_2, $p1, $p2, $p3, $p4, $p5, $forest];

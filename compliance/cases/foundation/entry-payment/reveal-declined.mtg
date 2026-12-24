@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entry_payment.reveal_declined";
+case = "A player who holds a Forest card can decline to reveal it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-payment", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-payment-reveal-declined", "near-miss"];
+covers = ["614.1c", "614.12a", "701.20a"];
+
+state {
+  card oracle "00de57d2-7cb6-4337-9bc6-f6711e4dfabf" as $land { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  checkpoint;
+  A choose for $land choice 0 = 1;
+}

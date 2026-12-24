@@ -5,8 +5,16 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.offered_mana.mana_value_unpayable"
+  ],
+  "set_cases": [
+    "set.EMN.mausoleum-wanderer",
+    "set.EMN.mausoleum-wanderer-flyblock",
+    "set.EMN.mausoleum-wanderer-groundblock",
+    "set.EMN.mausoleum-wanderer-sorcery"
+  ]
 }

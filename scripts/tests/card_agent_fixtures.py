@@ -4,17 +4,27 @@ The named fixture namespaces keep stateful builders out of test modules while
 the original test files remain discovery shims.
 """
 
+import atexit
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
+import tempfile
 from types import ModuleType
 
 from card_agent_process import git
 
 # Fixture worktrees must start empty. The host's CoW git shim snapshots
 # untracked build caches and research files into worktrees made by tests.
-os.environ['PATH'] = '/usr/bin:/bin:' + os.environ.get('PATH', '')
+# Override only Git. Prepending /usr/bin also selected an older Cargo that
+# ignored config includes in the configured-tool tests.
+_system_git = shutil.which('git', path='/usr/bin:/bin')
+if _system_git and shutil.which('git') != _system_git:
+    _git_dir = tempfile.TemporaryDirectory(prefix='fixture-git-')
+    atexit.register(_git_dir.cleanup)
+    (Path(_git_dir.name) / 'git').symlink_to(_system_git)
+    os.environ['PATH'] = _git_dir.name + os.pathsep + os.environ.get('PATH', '')
 
 
 def commit(repo, message="fixture", *paths):

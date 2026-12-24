@@ -13,7 +13,7 @@ state {
   card "Ornithopter" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Scarecrow Guide" as $guide { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Bull Rush" as $red { owner = A; zone = A.hand; }
-  mana A = { colorless: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

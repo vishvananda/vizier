@@ -4,7 +4,7 @@ pub(super) fn compiles_and_renders_minimus_treasure_transformation() {
     assert_eq!(crate::characteristic_subtype_name(30), Some("Ooze"));
     assert_eq!(crate::characteristic_subtype_name(33), Some("Symbiote"));
     assert_eq!(crate::characteristic_subtype_name(34), Some("Elk"));
-    assert_eq!(crate::characteristic_subtype_name(35), None);
+    assert_eq!(crate::characteristic_subtype_name(999_999), None);
     let source = serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-00000000c903",
         "name": "Generic Minimus Treasure Aura",

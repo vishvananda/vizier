@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.JMP.ancestral-statue-alone";
+case = "Ancestral Statue returns itself when it is the only nonland permanent of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Ancestral Statue"];
+covers = ["603.6a", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "da69fbf7-c894-41dd-85ec-217de23a362f" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+}

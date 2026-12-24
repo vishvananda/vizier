@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.REX.spitting-dilophosaurus-block";
+case = "A creature of the opponent with a minus counter cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Spitting Dilophosaurus"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "19f2c2c1-cd29-4e66-b5d9-e85e1979d843" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19f2c2c1-cd29-4e66-b5d9-e85e1979d843" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = $c1;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $c2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $card];
+}

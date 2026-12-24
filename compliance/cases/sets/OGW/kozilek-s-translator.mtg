@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OGW.kozilek-s-translator";
+case = "Kozilek's Translator is colorless and pays 1 life for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Kozilek's Translator"];
+covers = ["702.114a", "605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6766c5e4-baa7-4db4-a900-c08fbcd98f5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $drone ability printed 2;
+}

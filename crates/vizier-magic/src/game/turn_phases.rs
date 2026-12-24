@@ -1,0 +1,275 @@
+//! Which phase follows each phase, with added phases (CR 500.8) and skipped
+//! steps, phases and turns (CR 500.11, 614.10).
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_core::PlayerId;
+use vizier_rules::{AddedPhaseSet, TurnSkipPart};
+
+use super::with_part;
+use crate::game::command::faulted;
+use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
+use crate::state::{
+    CombatId, CombatStage, CombatState, MagicEventKind, ObjectReference, PhaseGrant, PhaseKind,
+    RuleTag, RulesSource, StepKind, Timestamp, TurnMachineState, TurnSkip,
+};
+
+pub(in crate::game) fn has_skip(
+    turn: &TurnMachineState,
+    player: PlayerId,
+    part: TurnSkipPart,
+) -> bool {
+    turn.pending_skips.contains_key(&TurnSkip { player, part })
+}
+
+/// Records `count` more occurrences for the player to skip.
+pub(in crate::game) fn add_skips(
+    turn: &mut TurnMachineState,
+    player: PlayerId,
+    part: TurnSkipPart,
+    count: u16,
+) -> Result<(), EngineFault> {
+    let pending = turn
+        .pending_skips
+        .entry(TurnSkip { player, part })
+        .or_insert(0);
+    *pending = pending
+        .checked_add(count)
+        .ok_or(EngineFault::TurnOverflow)?;
+    Ok(())
+}
+
+/// Uses one pending skip of this kind, if there is one.
+pub(super) fn take_skip(
+    skips: &mut std::collections::BTreeMap<TurnSkip, u16>,
+    player: PlayerId,
+    part: TurnSkipPart,
+) -> bool {
+    let key = TurnSkip { player, part };
+    let Some(pending) = skips.get_mut(&key) else {
+        return false;
+    };
+    *pending -= 1;
+    if *pending == 0 {
+        skips.remove(&key);
+    }
+    true
+}
+
+/// Turn-bounded schedule entries end with the turn, and "their next turn"
+/// becomes this turn when the player's turn starts.
+pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
+    turn.extra_phases.clear();
+    turn.resume_phase = None;
+    turn.pending_skips.retain(|skip, _| match skip.part {
+        TurnSkipPart::CombatPhaseThisTurn | TurnSkipPart::AllCombatPhasesThisTurn => false,
+        TurnSkipPart::Turn
+        | TurnSkipPart::UntapStep
+        | TurnSkipPart::DrawStep
+        | TurnSkipPart::CombatPhase
+        | TurnSkipPart::AllCombatPhasesNextTurn => true,
+    });
+    if turn
+        .pending_skips
+        .remove(&TurnSkip {
+            player,
+            part: TurnSkipPart::AllCombatPhasesNextTurn,
+        })
+        .is_some()
+    {
+        turn.pending_skips.insert(
+            TurnSkip {
+                player,
+                part: TurnSkipPart::AllCombatPhasesThisTurn,
+            },
+            1,
+        );
+    }
+}
+
+/// Whether the combat phase about to start is skipped. The affected player
+/// orders the replacements (CR 616.1); a one-time skip is used first, which
+/// leaves no later combat phase exposed.
+fn skips_combat(turn: &mut TurnMachineState, active: Option<PlayerId>) -> bool {
+    let Some(player) = active else {
+        return false;
+    };
+    take_skip(&mut turn.pending_skips, player, TurnSkipPart::CombatPhase)
+        || has_skip(turn, player, TurnSkipPart::AllCombatPhasesThisTurn)
+        || take_skip(
+            &mut turn.pending_skips,
+            player,
+            TurnSkipPart::CombatPhaseThisTurn,
+        )
+}
+
+/// The phase that starts when the current one ends. `normal` follows in the
+/// printed turn order. Each pass uses one added phase or the saved printed
+/// phase, so the loop runs at most the number of added phases plus two times.
+fn next_phase(
+    turn: &mut TurnMachineState,
+    mut normal: PhaseKind,
+    active: Option<PlayerId>,
+) -> PhaseKind {
+    loop {
+        if let Some(grant) = turn.extra_phases.pop_front() {
+            turn.resume_phase.get_or_insert(normal);
+            if grant.phase != PhaseKind::Combat || !skips_combat(turn, active) {
+                return grant.phase;
+            }
+        } else {
+            let next = turn.resume_phase.take().unwrap_or(normal);
+            if next != PhaseKind::Combat || !skips_combat(turn, active) {
+                return next;
+            }
+            normal = PhaseKind::PostcombatMain;
+        }
+    }
+}
+
+/// Adds phases directly after the current one. The newest addition occurs
+/// first (CR 500.8).
+pub(in crate::game) fn add_phases(
+    turn: &mut TurnMachineState,
+    phases: AddedPhaseSet,
+    source: &ObjectReference,
+    created_at: Timestamp,
+) -> Result<(), EngineFault> {
+    let (in_main_phase, in_ending_phase) = match turn.phase {
+        PhaseKind::PrecombatMain | PhaseKind::PostcombatMain => (true, false),
+        PhaseKind::Beginning | PhaseKind::Combat => (false, false),
+        PhaseKind::Ending => (false, true),
+    };
+    // Later entries of this list occur first.
+    let added: &[PhaseKind] = match phases {
+        // No transition leads from the ending phase to a combat phase.
+        AddedPhaseSet::Combat if in_ending_phase => {
+            return Err(EngineFault::UnsupportedTurnBoundary);
+        }
+        AddedPhaseSet::Combat => &[PhaseKind::Combat],
+        // "After this main phase" adds nothing outside a main phase.
+        AddedPhaseSet::CombatAndMain if in_main_phase => {
+            &[PhaseKind::PostcombatMain, PhaseKind::Combat]
+        }
+        AddedPhaseSet::CombatAfterMain if in_main_phase => &[PhaseKind::Combat],
+        AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain => &[],
+    };
+    for phase in added {
+        turn.extra_phases.push_front(PhaseGrant {
+            phase: *phase,
+            source: source.clone(),
+            created_at,
+        });
+    }
+    Ok(())
+}
+
+impl MagicEngine {
+    pub(super) fn enter_precombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        self.leave_phase(meta, PhaseKind::PrecombatMain, false)
+    }
+
+    pub(super) fn begin_combat(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        self.leave_phase(meta, PhaseKind::Combat, false)
+    }
+
+    pub(super) fn enter_postcombat_main(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        self.leave_phase(meta, PhaseKind::PostcombatMain, false)
+    }
+
+    pub(super) fn enter_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        self.leave_phase(meta, PhaseKind::Ending, false)
+    }
+
+    /// Ends the current phase and starts the next one. `skipped_draw` uses the
+    /// pending skip of the draw step that this transition passes over.
+    pub(super) fn leave_phase(
+        &mut self,
+        meta: MagicCommandMeta,
+        normal: PhaseKind,
+        skipped_draw: bool,
+    ) -> MagicOutcome {
+        let holder = self.priority_starter();
+        let active = self.active_player();
+        let before_turn = self.active_flow().turn.clone();
+        let mut scheduled = before_turn.clone();
+        if skipped_draw && let Some(player) = active {
+            take_skip(&mut scheduled.pending_skips, player, TurnSkipPart::DrawStep);
+        }
+        let next = next_phase(&mut scheduled, normal, active);
+        let (step, rule) = match next {
+            PhaseKind::PrecombatMain => (None, RuleTag(13)),
+            PhaseKind::Combat => (Some(StepKind::BeginningOfCombat), RuleTag(20)),
+            PhaseKind::PostcombatMain => (None, RuleTag(23)),
+            PhaseKind::Ending => (Some(StepKind::End), RuleTag(24)),
+            PhaseKind::Beginning => return faulted(EngineFault::UnsupportedTurnBoundary),
+        };
+        let defenders = if next == PhaseKind::Combat {
+            let defenders = active
+                .map(|player| self.legal_defenders(player))
+                .unwrap_or_default();
+            if active.is_some() && defenders.is_empty() {
+                return faulted(EngineFault::CombatHasNoDefender);
+            }
+            defenders
+        } else {
+            Vec::new()
+        };
+        let after_turn = match with_part(&scheduled, next, step) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        if before_turn.step == Some(StepKind::Upkeep)
+            && let Some(player) = active
+        {
+            mutations.extend(self.clear_upkeep_combat_history(player));
+        }
+        let leaves_combat = before_turn.phase == PhaseKind::Combat;
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if leaves_combat {
+            self.cleanup_combat_effects(&transition, &mut mutations);
+            mutations.push(MagicEventKind::CombatChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: self.active_flow().combat.clone(),
+                after: None,
+            });
+        } else if next == PhaseKind::Ending {
+            // "Until your next end step" ends as that step begins.
+            self.append_duration_expirations(&self.state, &transition, &mut mutations);
+        }
+        if next == PhaseKind::PrecombatMain
+            && let Some(player) = active
+        {
+            match crate::game::saga::advance_lore(self.rules_query(), player) {
+                Ok(lore) => mutations.extend(lore),
+                Err(error) => return faulted(error),
+            }
+        }
+        if next == PhaseKind::Combat {
+            mutations.push(MagicEventKind::CombatChanged {
+                game: self.state.active_game_id(),
+                flow: self.active_flow_id(),
+                before: None,
+                after: active.map(|active| CombatState {
+                    id: CombatId(self.state.next_transaction.0),
+                    phase_owner: active,
+                    attacking_players: vec![active],
+                    defending_players: defenders,
+                    player_attacks: std::collections::BTreeSet::new(),
+                    declared_defenders: std::collections::BTreeSet::new(),
+                    had_attackers: false,
+                    stage: CombatStage::Beginning,
+                    attackers: Vec::new(),
+                    blockers: Vec::new(),
+                    damage_step: None,
+                }),
+            });
+        }
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(holder));
+        self.commit(meta, RulesSource::Rule(rule), mutations)
+    }
+}

@@ -1,5 +1,6 @@
 use std::hint::black_box;
 use std::time::Instant;
+use vizier_content_magic::content_parts::{load_pack, supported_playtest_pack};
 
 use serde::Serialize;
 use vizier_content_magic::{PermanentSetCondition, PermanentSetController, PermanentSetPredicate};
@@ -113,8 +114,7 @@ fn run_variant(
 // Compose a guarded global modifier from typed catalog data. This fixture is
 // deliberately independent of an unadmitted card or a compiler dependency.
 fn guarded_pack() -> Result<CardPack, PerformanceError> {
-    let bytes = super::p32::SUPPORTED_CARDPACK;
-    let base = CardPack::from_artifact(bytes)
+    let base = CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("condition base pack: {error}")))?;
     let modifier = base
         .id_for_oracle(MODIFIER)
@@ -122,7 +122,7 @@ fn guarded_pack() -> Result<CardPack, PerformanceError> {
         .and_then(|face| face.abilities.first())
         .copied()
         .ok_or_else(|| workload_error("condition fixture modifier is missing"))?;
-    let mut loaded = vizier_content_magic::load_cardpack(bytes)
+    let mut loaded = load_pack(&supported_playtest_pack())
         .map_err(|error| workload_error(format!("condition loaded pack: {error}")))?;
     let swamp = loaded
         .catalog
@@ -153,10 +153,10 @@ fn guarded_pack() -> Result<CardPack, PerformanceError> {
         quantifier: vizier_content_magic::PermanentSetQuantifier::AnyPermanent,
         negated: false,
     });
-    loaded.manifest.catalog_hash = loaded.catalog.canonical_hash();
-    let bytes = vizier_content_magic::encode_cardpack(&loaded)
-        .map_err(|error| workload_error(format!("condition fixture encoding: {error}")))?;
-    CardPack::from_artifact(&bytes)
+    // A release with reserved IDs has no whole artifact, so the edited catalog
+    // is admitted as it stands.
+    let identity = loaded.catalog.canonical_hash();
+    CardPack::from_release_catalog(loaded.catalog, loaded.ruleset, identity)
         .map_err(|error| workload_error(format!("condition fixture loading: {error}")))
 }
 

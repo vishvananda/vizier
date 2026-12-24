@@ -8,6 +8,7 @@ tags = ["foundation:3", "combat", "menace", "flying", "requirement", "restrictio
 covers = ["509.1b", "509.1c", "702.111a"];
 
 state {
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { white: 1 };
   card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
   card "Sky Terror" as $subject { counters = {"+0/+1": 2}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

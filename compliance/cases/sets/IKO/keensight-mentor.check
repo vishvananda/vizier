@@ -1,0 +1,17 @@
+legal;
+$second.zone = battlefield;
+$card.tapped = true;
+$ally.counter["vigilance"] = 1;
+$ally.counter["+1/+1"] = 1;
+$ally.power = 3;
+$ally.toughness = 3;
+$native.counter["+1/+1"] = 1;
+$native.power = 4;
+$native.toughness = 3;
+$bear.counter["+1/+1"] = absent;
+$bear.power = 2;
+$foe.counter["+1/+1"] = absent;
+$foe.power = 3;
+$card.counter["+1/+1"] = absent;
+$second.counter["+1/+1"] = absent;
+stack.objects = [];

@@ -9,7 +9,10 @@ covers = ["702.47", "111.1", "111.2"];
 
 
 state {
-  mana A = { white: 3, green: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Spiritual Visit" as $ordinary { owner = A; zone = hand; }
   card "Spiritual Visit" as $spliced { owner = A; zone = hand; }
   card "Vital Surge" as $host { owner = A; zone = hand; }

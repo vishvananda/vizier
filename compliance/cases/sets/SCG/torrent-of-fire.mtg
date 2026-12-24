@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.torrent-of-fire";
+case = "Torrent of Fire deals damage equal to the greatest mana value among the permanents of its caster, also if that permanent is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Torrent of Fire"];
+covers = ["120.3a", "202.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "00181784-9213-492a-ba8c-2028969b049e" as $card { owner = A; zone = hand; }
+  card oracle "1fd04d9e-cf89-49ba-a932-5d278f65bf77" as $bardiche { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $dead { owner = A; zone = graveyard; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

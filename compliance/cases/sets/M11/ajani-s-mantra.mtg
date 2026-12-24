@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M11.ajani-s-mantra";
+case = "Two copies of the Mantra trigger in the upkeep, one gains one life and one is declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11"];
+covers = ["603.6a", "603.5", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f47661e-a107-4d98-8773-0a068a63df49" as $yes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f47661e-a107-4d98-8773-0a068a63df49" as $no { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $yes choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $yes choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $no choice 0 = false;
+}

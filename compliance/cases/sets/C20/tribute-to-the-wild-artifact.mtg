@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C20.tribute-to-the-wild-artifact";
+case = "An opponent without an enchantment sacrifices an artifact to Tribute to the Wild and keeps the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Tribute to the Wild"];
+covers = ["608.2c", "609.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ba0fc2ca-7084-454a-9d4e-5cbca945a7ca" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine_art { owner = A; controller = A; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $mine_seal { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $their_art { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

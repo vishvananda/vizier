@@ -7,14 +7,15 @@ use super::{
 use crate::state::{StackChoices, TeamworkPayment};
 
 pub(super) fn required(engine: &MagicEngine, subject: InFlightSubject) -> bool {
-    engine.ability_for_subject(subject).is_some_and(|ability| {
-        ability.targets.iter().any(|target| {
-            matches!(
-                target.predicate,
-                vizier_content_magic::TargetPredicate::TeamworkConditionalManaValue { .. }
-            )
+    super::casting_branch::follows_teamwork(engine, subject)
+        || engine.ability_for_subject(subject).is_some_and(|ability| {
+            ability.targets.iter().any(|target| {
+                matches!(
+                    target.predicate,
+                    vizier_content_magic::TargetPredicate::TeamworkConditionalManaValue { .. }
+                )
+            })
         })
-    })
 }
 
 pub(super) fn offer(
@@ -64,6 +65,7 @@ pub(super) fn answer(engine: &mut MagicEngine, choice: &ManaPaymentChoice) -> Op
         | ManaPaymentChoice::Contribute { .. }
         | ManaPaymentChoice::Replicate { .. }
         | ManaPaymentChoice::Kick
+        | ManaPaymentChoice::KickSecond
         | ManaPaymentChoice::Bargain
         | ManaPaymentChoice::Buyback
         | ManaPaymentChoice::Splice { .. }
@@ -115,9 +117,12 @@ pub(super) fn target_completion(
     if !required(engine, subject) || choices.teamwork_paid != TeamworkPayment::Unpaid {
         return None;
     }
-    let completes = |choices| {
+    let completes = |choices: &StackChoices| {
+        let mut choices = choices.clone();
+        // The election of this preview gives the form of the spell.
+        super::casting_branch::elected(engine, subject, &mut choices);
         super::actions::target_groups_have_completion(
-            &engine.legal_target_groups_for_subject_with_choices(subject, choices),
+            &engine.legal_target_groups_for_subject_with_choices(subject, &choices),
         )
     };
     let mut paid = choices.clone();

@@ -72,16 +72,16 @@ fn resume_object_group(
         return rejected(CommandRejection::IllegalObjectDecision);
     }
     let origin_meta = stored.meta;
-    let previous = in_flight.clone();
-    let mut cursor = engine
-        .in_flight
-        .take()
-        .expect("validated object-group choice");
-    if let Err(error) = cursor.select_object_group(objects.clone()) {
-        engine.in_flight = Some(cursor);
-        return faulted(error);
+    let mut cursor = in_flight.clone();
+    match cursor.try_select_object_group(objects.clone()) {
+        Ok(true) => {}
+        Ok(false) => return rejected(CommandRejection::IllegalObjectDecision),
+        Err(error) => return faulted(error),
     }
-    engine.in_flight = Some(cursor);
+    let previous = engine
+        .in_flight
+        .replace(cursor)
+        .expect("validated object-group choice");
     // A departure can renew the decision under the concession's command ID.
     // The answer still belongs to the object that was already resolving.
     let outcome = engine.resolve_top(origin_meta, stack_object);

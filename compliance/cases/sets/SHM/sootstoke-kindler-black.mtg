@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SHM.sootstoke-kindler-black";
+case = "Sootstoke Kindler gives a new black creature haste to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Sootstoke Kindler"];
+covers = ["115.1", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "16a96727-c53a-4563-8151-f8b7abb7e534" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rats;
+  A activate $card ability printed 2 targeting $rats;
+  A attack [$rats] at B;
+}

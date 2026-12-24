@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.hancock-ghoulish-mayor-twice";
+case = "Hancock returns from the first Shock, and the second Shock kills it for good because it then has a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Hancock, Ghoulish Mayor"];
+covers = ["702.93a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "adf9aed9-dd63-48da-b799-ea94839fc22a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $again { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A cast $again targeting $card;
+}

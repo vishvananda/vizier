@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.targets3.creature_of_the_chosen_player";
+case = "Searing Blaze damages a player and a creature of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "instant"];
+covers = ["115.1", "601.2c"];
+
+state {
+  card oracle "74b08a70-b0bb-4340-98a0-b1d5b7c9d2cc" as $blaze { owner = A; zone = hand; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $theirs { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $blaze choosing { target_group 1 = [B]; target_group 2 = [$theirs]; };
+  A pass priority;
+  B pass priority;
+}

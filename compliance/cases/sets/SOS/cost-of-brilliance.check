@@ -1,0 +1,12 @@
+legal;
+B.cards_drawn = 2;
+$c1.zone = B.hand;
+$c2.zone = B.hand;
+$c3.zone = B.library;
+B.life = 18;
+A.life = 20;
+A.cards_drawn = 0;
+$mine.counter["+1/+1"] = 1;
+$mine.power = 3;
+$other.counter["+1/+1"] = absent;
+$card.zone = A.graveyard;

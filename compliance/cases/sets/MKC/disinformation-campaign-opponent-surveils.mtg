@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKC.disinformation-campaign-opponent-surveils";
+case = "A surveil by the opponent does not return Disinformation Campaign";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Disinformation Campaign"];
+covers = ["701.25a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = { black: 1, colorless: 3 };
+  card oracle "1dd336b0-9b13-4180-b80a-e8ba5d63d04f" as $card { owner = A; zone = hand; }
+  card oracle "2e68e3f7-b168-4541-b8a0-791a8a6ebde8" as $truth { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $drawn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b5; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $x;
+  A pass priority;
+  B cast $truth;
+  B choose for $truth choice 0 = [];
+  B choose for $truth choice 0 = $b5;
+}

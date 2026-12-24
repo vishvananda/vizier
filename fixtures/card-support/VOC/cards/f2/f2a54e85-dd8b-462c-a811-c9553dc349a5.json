@@ -5,8 +5,16 @@
   "collector_numbers": [
     "120"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.LCC.bloodline-necromancer",
+    "set.LCC.bloodline-necromancer-bear",
+    "set.LCC.bloodline-necromancer-lifelink",
+    "set.LCC.bloodline-necromancer-vampire"
+  ]
 }

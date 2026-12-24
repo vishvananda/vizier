@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.THB.gallia-of-the-endless-dance";
+case = "Gallia and another Satyr cast this turn attack with haste and a third creature, the other Satyr alone of the three is larger, and one random discard buys exactly two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Gallia of the Endless Dance"];
+seed = 4;
+covers = ["702.10b", "604.1", "613.4c", "508.3", "701.9b", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "43f135b5-d33e-4873-bc5a-8c939582d624" as $card { owner = A; zone = hand; }
+  card oracle "6ea0d274-564b-4785-801d-b3272a7b6bfa" as $satyr { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bce18f34-848e-4dd2-9a38-6084c0695f78" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $left; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A cast $satyr;
+  A attack [$card, $satyr, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

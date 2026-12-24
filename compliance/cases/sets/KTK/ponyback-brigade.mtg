@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.ponyback-brigade";
+case = "Ponyback Brigade creates three red Goblins when turned face up and another copy creates three when it enters face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Ponyback Brigade"];
+covers = ["702.37e", "708.8", "603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { red: 2, white: 2, black: 2, colorless: 8 };
+  mana B = {};
+  card oracle "8cfb5181-8ab7-484b-8821-a62c561f762f" as $card { owner = A; zone = hand; }
+  card oracle "8cfb5181-8ab7-484b-8821-a62c561f762f" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A cast $second;
+}

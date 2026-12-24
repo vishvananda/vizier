@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entry_subject.removed_source";
+case = "Destroying Ronin Warclub before its triggered ability resolves leaves the creature unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-subject", "persistence:entry-subject-removed-source"];
+covers = ["603.2", "603.6a", "400.7", "701.3a", "301.5", "113.7a", "701.3b"];
+
+state {
+  card oracle "11b969f2-ff68-4c9e-b3f3-839736084303" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $remove { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2, red: 1 };
+}
+
+actions {
+  A cast $new hold;
+  A pass priority;
+  B pass priority;
+  A cast $remove targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

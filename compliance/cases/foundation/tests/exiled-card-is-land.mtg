@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.tests.exiled_card_is_land";
+case = "A test on the card that was just exiled gains life for a land card only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "tests", "persistence:exiled-card-is-land"];
+covers = ["400.7j", "608.2c"];
+
+state {
+  card oracle "458800d3-47b7-4f28-8371-25c8d1e60011" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "458800d3-47b7-4f28-8371-25c8d1e60011" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = library; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $nonland { owner = A; zone = library; }
+}
+
+actions {
+  A activate $first ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 1 targeting A;
+}

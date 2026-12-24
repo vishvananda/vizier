@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.fading-hope";
+case = "Fading Hope returns a creature of mana value three to the hand of its owner and the caster scries one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Fading Hope"];
+covers = ["400.3", "202.3", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "64883ef2-c536-42e2-b52f-cfd1984fcdfd" as $card { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $target { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A choose for $card choice 0 = $a2;
+}

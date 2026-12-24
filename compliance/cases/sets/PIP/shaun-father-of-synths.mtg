@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PIP.shaun-father-of-synths";
+case = "Shaun makes an attacking Synth artifact copy of an attacking legendary creature that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Shaun, Father of Synths"];
+covers = ["508.4", "707.2", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bd11d6c-b707-4b37-b49c-a3274b2a5a81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bark] at B hold;
+  A choose for $card choice 0 = $bark;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  B block [];
+}

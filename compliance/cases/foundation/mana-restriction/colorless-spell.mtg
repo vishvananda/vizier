@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_restriction.colorless_spell";
+case = "Sage of the Unknowable mana casts a colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "mana-restriction"];
+covers = ["106.6", "601.2h", "105.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "359a570e-92a7-4954-9a05-89cc75df57e7" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $spell { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $source ability printed 1;
+  A cast $spell hold;
+}

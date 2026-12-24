@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.face_gates.consume_spirit_black_x";
+case = "Consume Spirit pays X with black mana and drains that much";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-gates", "mana-restriction"];
+covers = ["107.3a", "118.3", "601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 1 };
+  card oracle "861fa80d-99e0-4332-a2b8-5aa959fd41a4" as $spirit { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spirit choosing { variable x = 2; target_group 1 = [B]; };
+}

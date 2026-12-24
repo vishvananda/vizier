@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOM.goblin-gaveleer";
+case = "Goblin Gaveleer gets +2/+0 for each of the two Equipment attached to it and none for the others, and tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Goblin Gaveleer"];
+covers = ["301.5", "613.4c", "702.19b", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "739621e6-e138-4ef9-87e8-c730b5a7f495" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $loose { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $card;
+  A activate $splitter ability printed 2 targeting $card;
+  A activate $boots ability printed 2 targeting $other;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 6];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.spotcycle-scouter-both";
+case = "The scry puts both cards on the bottom, so the next draw is the third card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Spotcycle Scouter"];
+covers = ["701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0f1ada92-538b-40cb-9bf3-5c415f5325e6" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$top, $second];
+  A cast $mists;
+}

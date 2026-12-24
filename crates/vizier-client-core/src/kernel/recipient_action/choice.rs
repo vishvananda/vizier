@@ -102,6 +102,26 @@ impl ActionBinding {
                     prospective_sources: Vec::new(),
                 })
             }
+            Kind::KickSecond(_) => {
+                let Request::ManaPayment(request) = binding.request else {
+                    return Err(INVALID);
+                };
+                if !request.second_kicker_available {
+                    return Err(INVALID);
+                }
+                Ok(UiIntent::ChoosePayment {
+                    assist_player: None,
+                    assist_amount: None,
+                    phyrexian_life: 0,
+                    decision_id: binding.id,
+                    decision_revision: binding.revision,
+                    choice: mtg::PaymentChoiceKind::KickSecond as i32,
+                    payment_offer_ids: Vec::new(),
+                    counter_payments: Vec::new(),
+                    floating_assignments: Vec::new(),
+                    prospective_sources: Vec::new(),
+                })
+            }
             Kind::Replicate(ability) => {
                 let Request::ManaPayment(request) = binding.request else {
                     return Err(INVALID);

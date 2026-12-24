@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CON.cylian-sunsinger";
+case = "The ability gives +3/+3 to the source and to each other Cylian Sunsinger, but not to another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Cylian Sunsinger"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1 };
+  mana B = {};
+  card oracle "dcc82c14-d632-4333-be35-4a206a10b184" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcc82c14-d632-4333-be35-4a206a10b184" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcc82c14-d632-4333-be35-4a206a10b184" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

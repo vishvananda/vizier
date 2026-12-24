@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOC.changing-loyalty";
+case = "Cast on the turn of the opponent with replicate paid once, Changing Loyalty and its copy each bring their dead creature back under the control of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Changing Loyalty"];
+covers = ["702.8a", "702.56a", "603.6c", "110.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 3, red: 2 };
+  mana B = {};
+  card oracle "cdfa9de4-7d7d-4638-8ac4-793ece6372dd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh2 { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card hold choosing { target_group 1 = [$first]; choice 0 = 1; };
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = $second;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $sh1 targeting $first;
+  B pass priority;
+  A cast $sh2 targeting $second;
+}

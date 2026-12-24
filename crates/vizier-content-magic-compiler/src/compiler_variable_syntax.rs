@@ -4,6 +4,7 @@ use super::VariableConstraints;
 use crate::{AbilityContextSource, AbilityContextSubject, AbilityContextSyntax, CompiledAbility};
 use vizier_content_text::syntax::{Recognized, Registered, SyntaxForm, SyntaxFormRegistry};
 
+#[derive(Clone)]
 pub(crate) struct FaceConstraints {
     origins: Vec<AbilityContextSyntax>,
 }
@@ -34,9 +35,12 @@ impl FaceConstraints {
             ),
             _ => return None,
         };
-        if clause != expected {
+        // The limit can follow the cost that announces X on one line.
+        let before = clause.strip_suffix(expected)?;
+        if !before.is_empty() && !before.ends_with(". ") {
             return None;
         }
+        let (start, clause) = (start + before.len(), &clause[before.len()..]);
         let origin = locate(
             Recognized { form, value }.into_registered(),
             start,

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.destroy-evil";
+case = "Destroy Evil destroys a creature with toughness four, and its other mode destroys an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Destroy Evil"];
+covers = ["700.2a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "b75e667a-1ceb-445a-acf4-ae1fd2dae9e7" as $one { owner = A; zone = hand; }
+  card oracle "b75e667a-1ceb-445a-acf4-ae1fd2dae9e7" as $two { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$wurm]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$seal]; };
+}

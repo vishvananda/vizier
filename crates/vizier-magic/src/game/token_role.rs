@@ -48,16 +48,7 @@ pub(super) fn can_attach_created(
             &engine.characteristic_rules,
             target,
             token.colors,
-            super::protection::ProtectionSourceTypes {
-                artifact: engine
-                    .pack
-                    .catalog()
-                    .registries
-                    .card_types
-                    .id_for("Artifact")
-                    .is_some_and(|id| token.type_line.card_types.contains(&id)),
-                instant: false,
-            },
+            super::protection::ProtectionSource::Token(token),
         )?
         && !crate::state::aura_attachment_prohibited(
             &engine.state,
@@ -138,16 +129,23 @@ fn derive_requests<'a>(
             .map(|card| &card.substrate)
             && aura_subtype.is_some_and(|subtype| current.type_line.subtypes.contains(&subtype))
         {
-            let predicate = pack
-                .catalog()
-                .token(*definition)
-                .and_then(|token| {
+            // A token copy of an Aura has the enchant ability it copies.
+            let copied = object
+                .representation
+                .card_like()
+                .is_some_and(|card| card.copy.is_some());
+            let ability = if copied {
+                queries.query(state).aura_spell_ability(aura)
+            } else {
+                pack.catalog().token(*definition).and_then(|token| {
                     token
                         .abilities
                         .iter()
                         .filter_map(|id| pack.catalog().ability(*id))
                         .find(|ability| ability.traits.contains(&AbilityTrait::AuraSpell))
                 })
+            };
+            let predicate = ability
                 .and_then(|ability| ability.targets.first())
                 .map(|target| &target.predicate);
             let valid = match predicate {

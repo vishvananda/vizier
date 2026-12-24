@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.40K.lychguard";
+case = "Lychguard is sacrificed and returns every legendary creature card of its controller's graveyard to the hand, and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Lychguard"];
+covers = ["602.2b", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e82daa7b-d9fd-48c4-b5b2-f3b1f6ef1a24" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $first { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = graveyard; }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $walker { owner = A; zone = graveyard; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

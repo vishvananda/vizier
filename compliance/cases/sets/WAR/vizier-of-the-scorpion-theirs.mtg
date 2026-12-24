@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.WAR.vizier-of-the-scorpion-theirs";
+case = "The Zombie token of the other player has no deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Vizier of the Scorpion"];
+covers = ["702.2b", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, B]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "61897e1b-dea0-44c2-9e38-6e2627647e17" as $card { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $blk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "324a30cc-bddd-463c-9f28-c94c93a26780" as $sky { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $sky;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$created_token_2] at A hold;
+  B pass priority; A pass priority;
+  A block [$blk -> $created_token_2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

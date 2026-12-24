@@ -8,8 +8,22 @@
     "700",
     "986"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.WAR.single-combat",
+    "set.WAR.single-combat-creature",
+    "set.WAR.single-combat-creature-partner",
+    "set.WAR.single-combat-ended",
+    "set.WAR.single-combat-next-turn",
+    "set.WAR.single-combat-next-turn-partner",
+    "set.WAR.single-combat-opponent",
+    "set.WAR.single-combat-opponent-partner",
+    "set.WAR.single-combat-planeswalker",
+    "set.WAR.single-combat-planeswalker-partner"
+  ]
 }

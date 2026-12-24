@@ -1,0 +1,473 @@
+//! Owner of the player acts that a static rule prohibits (rule 101.2), where
+//! no older restriction holds the same rule. Each is one `EmitProhibition`
+//! that the engine reads from its source while it is on the battlefield.
+//!
+//! An act has an owner only where the engine asks one place whether it can
+//! happen. A draw has none: an optional draw and a replaced draw decide
+//! earlier (rule 121.3a). A search, a sacrifice, a counter and a life
+//! payment have many places. The other acts keep the refusal of their rule.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    ActivationClass, CastZone, CastZoneOwner, ObjectPredicate, Operation, Program, ProgramKind,
+    ProhibitedAct, ProhibitedPlayers, Register,
+};
+
+use crate::gather::Gather as _;
+use crate::oracle_node::bindings::{Scope, SourceBinding};
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::{chosen_filter, filter};
+
+const TYPE: &str = "PlayerRule";
+
+fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
+    lowering.refuse(TYPE, rule, NodeCapability::Engine(gap))
+}
+
+/// The class of activated abilities that a filter names, and the sources that
+/// it limits the class to. The filter is one term or a conjunction of terms.
+/// `None` is a filter that no class holds.
+pub(in crate::oracle_node) fn activation_class(
+    filter: &ir::ActivationFilter,
+) -> Option<(ActivationClass, Option<&ir::ObjectFilter>)> {
+    use ir::ActivationFilter as F;
+    let terms = match filter {
+        F::All(terms) => terms.as_slice(),
+        F::Cycling
+        | F::Any
+        | F::Mana
+        | F::Not(_)
+        | F::Either(_)
+        | F::Of(_)
+        | F::Is(_)
+        | F::HasReminderText => std::slice::from_ref(filter),
+    };
+    let (mut not_mana, mut not_loyalty, mut loyalty) = (false, false, false);
+    let (mut cycling, mut tap_symbol) = (false, false);
+    let mut sources = None;
+    for term in terms {
+        match term {
+            F::Any => {}
+            F::Cycling => cycling = true,
+            F::Is(ir::StackTrait::Loyalty) => loyalty = true,
+            F::Is(ir::StackTrait::TapSymbolInCost) => tap_symbol = true,
+            F::Of(filter) if sources.is_none() => sources = Some(filter.as_ref()),
+            F::Not(excluded) => match excluded.as_ref() {
+                F::Mana | F::Is(ir::StackTrait::Mana) => not_mana = true,
+                F::Is(ir::StackTrait::Loyalty) => not_loyalty = true,
+                F::Cycling
+                | F::Any
+                | F::Not(_)
+                | F::All(_)
+                | F::Either(_)
+                | F::Of(_)
+                | F::Is(_)
+                | F::HasReminderText => return None,
+            },
+            F::Mana | F::Is(_) | F::Of(_) | F::All(_) | F::Either(_) | F::HasReminderText => {
+                return None;
+            }
+        }
+    }
+    let class = match (not_mana, not_loyalty, loyalty, cycling, tap_symbol) {
+        (false, false, false, false, false) => ActivationClass::All,
+        (true, false, false, false, false) => ActivationClass::NonMana,
+        (true, true, false, false, false) => ActivationClass::NeitherManaNorLoyalty,
+        (false, false, true, false, false) => ActivationClass::Loyalty,
+        (false, false, false, true, false) => ActivationClass::Cycling,
+        (false, false, false, false, true) => ActivationClass::TapSymbol,
+        _ => return None,
+    };
+    Some((class, sources))
+}
+
+/// The players a rule names, relative to its source.
+pub(super) fn prohibited(players: &ir::PlayerSet) -> Option<ProhibitedPlayers> {
+    match players {
+        ir::PlayerSet::All => Some(ProhibitedPlayers::EachPlayer),
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController) => Some(ProhibitedPlayers::Controller),
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController) => {
+            Some(ProhibitedPlayers::Opponents)
+        }
+        ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(source))
+            if matches!(source.as_ref(), ir::ObjectRef::Source) =>
+        {
+            Some(ProhibitedPlayers::EnchantedPlayer)
+        }
+        ir::PlayerSet::One(..)
+        | ir::PlayerSet::OpponentsOf(..)
+        | ir::PlayerSet::OthersThan(..)
+        | ir::PlayerSet::DamageRecipients
+        | ir::PlayerSet::Intersection(..)
+        | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::Union(..)
+        | ir::PlayerSet::Targets(..)
+        | ir::PlayerSet::DamagedBy(..)
+        | ir::PlayerSet::Scoped
+        | ir::PlayerSet::OpponentsAttackedBy { .. }
+        | ir::PlayerSet::GainedLifeBy(..)
+        | ir::PlayerSet::PlaneAffiliation { .. }
+        | ir::PlayerSet::SuggestedIn(..)
+        | ir::PlayerSet::RelatedPlaneAffiliation { .. } => None,
+    }
+}
+
+/// The program of a prohibition this owner holds. `None` leaves the rule to
+/// the caller.
+pub(super) fn player_act(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+    action: &ir::PlayerAction,
+) -> Lowered<Option<Program>> {
+    let any = ir::ObjectFilter::Any;
+    let named = match action {
+        ir::PlayerAction::CastSpell {
+            from,
+            filter: spells,
+        } => {
+            let zone = match from {
+                None => None,
+                Some(zone) => Some(left_zone(zone).ok_or_else(|| {
+                    refuse(
+                        lowering,
+                        rule,
+                        "no prohibition reads the zone a spell is cast from",
+                    )
+                })?),
+            };
+            Named::Cast(spells, zone)
+        }
+        // "... from anywhere other than their hands."
+        ir::PlayerAction::CastOutside(zone) => {
+            let Some(zone) = cast_zone(zone) else {
+                return Err(refuse(
+                    lowering,
+                    rule,
+                    "no prohibition reads the zone a spell is cast from",
+                ));
+            };
+            let inside = from_zone(zone, CastZoneOwner::Caster);
+            Named::Cast(&any, Some(ObjectPredicate::Not(Box::new(inside))))
+        }
+        ir::PlayerAction::Activate(abilities) => {
+            let Some((class, sources)) = activation_class(abilities) else {
+                return Err(refuse(
+                    lowering,
+                    rule,
+                    "no prohibition of these activated abilities",
+                ));
+            };
+            Named::Activate(class, sources)
+        }
+        ir::PlayerAction::PlayLand { from, filter } => {
+            let zone = match from {
+                None => None,
+                Some(zone) => Some(left_zone(zone).ok_or_else(|| {
+                    refuse(
+                        lowering,
+                        rule,
+                        "no prohibition of a land by this zone or filter",
+                    )
+                })?),
+            };
+            Named::Land(filter, zone)
+        }
+        // "Players can't gain life" keeps its own restriction.
+        ir::PlayerAction::GainLife if !matches!(players, ir::PlayerSet::All) => {
+            Named::Act(ProhibitedAct::GainLife)
+        }
+        ir::PlayerAction::LoseGame { reason: None } => Named::Act(ProhibitedAct::LoseGame),
+        ir::PlayerAction::WinGame => Named::Act(ProhibitedAct::WinGame),
+        ir::PlayerAction::Draw => {
+            return Err(refuse(
+                lowering,
+                rule,
+                "no prohibition of an optional or replaced draw",
+            ));
+        }
+        ir::PlayerAction::GainLife
+        | ir::PlayerAction::LoseGame { reason: Some(_) }
+        | ir::PlayerAction::LoseLife
+        | ir::PlayerAction::SearchLibraries
+        | ir::PlayerAction::BecomeMonarch
+        | ir::PlayerAction::ReceiveCounters(..)
+        | ir::PlayerAction::AttackWith(..)
+        | ir::PlayerAction::BlockWith(..)
+        | ir::PlayerAction::AttackInto(..)
+        | ir::PlayerAction::PayLife(..)
+        | ir::PlayerAction::Sacrifice { .. }
+        | ir::PlayerAction::PlayCard(..)
+        | ir::PlayerAction::VentureIntoDungeon
+        | ir::PlayerAction::ExileObjects(..)
+        | ir::PlayerAction::DiscardCards
+        | ir::PlayerAction::BeTargeted(..)
+        | ir::PlayerAction::AttackDefender(..)
+        | ir::PlayerAction::CommitCrime
+        | ir::PlayerAction::RepositionPermanents => return Ok(None),
+    };
+    let Some(players) = prohibited(players) else {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no prohibition of this set of players",
+        ));
+    };
+    let mut scope = Scope::default();
+    let (act, (predicate, inputs)) = match named {
+        Named::Act(act) => (act(players), (None, Vec::new())),
+        Named::Cast(spells, zone) => {
+            let (predicate, inputs) = lowering.field("CastSpell", |lowering| {
+                described(lowering, &mut scope, spells, |lowering| {
+                    refuse(lowering, rule, "no prohibition reads this spell filter")
+                })
+            })?;
+            (
+                ProhibitedAct::CastSpell(players),
+                (both(predicate, zone), inputs),
+            )
+        }
+        Named::Land(lands, zone) => {
+            let (predicate, inputs) = lowering.field("PlayLand", |lowering| {
+                described(lowering, &mut scope, lands, |lowering| {
+                    refuse(
+                        lowering,
+                        rule,
+                        "no prohibition of a land by this zone or filter",
+                    )
+                })
+            })?;
+            (
+                ProhibitedAct::PlayLand(players),
+                (both(predicate, zone), inputs),
+            )
+        }
+        Named::Activate(class, sources) => (
+            ProhibitedAct::Activate(class, Some(players)),
+            match sources {
+                None => (None, Vec::new()),
+                Some(sources) => lowering.field("Activate", |lowering| {
+                    described(lowering, &mut scope, sources, |lowering| {
+                        refuse(
+                            lowering,
+                            rule,
+                            "no prohibition reads this filter of an ability's source",
+                        )
+                    })
+                })?,
+            },
+        ),
+    };
+    scope.emitter.push(Operation::EmitProhibition {
+        act,
+        predicate,
+        inputs,
+    });
+    Ok(Some(
+        scope.emitter.finish(ProgramKind::ContinuousContribution),
+    ))
+}
+
+/// What one player prohibition names.
+enum Named<'a> {
+    Act(fn(ProhibitedPlayers) -> ProhibitedAct),
+    /// The spells, and the test of the zone that they are cast from.
+    Cast(&'a ir::ObjectFilter, Option<ObjectPredicate>),
+    /// The lands, and the test of the zone that they are played from.
+    Land(&'a ir::ObjectFilter, Option<ObjectPredicate>),
+    Activate(ActivationClass, Option<&'a ir::ObjectFilter>),
+}
+
+/// Both tests, where one or both are stated.
+fn both(
+    first: Option<ObjectPredicate>,
+    second: Option<ObjectPredicate>,
+) -> Option<ObjectPredicate> {
+    match (first, second) {
+        (Some(first), Some(second)) => Some(ObjectPredicate::All(vec![first, second])),
+        (only, None) | (None, only) => only,
+    }
+}
+
+const fn from_zone(zone: CastZone, owner: CastZoneOwner) -> ObjectPredicate {
+    ObjectPredicate::CastFrom {
+        zone,
+        owner,
+        by: None,
+    }
+}
+
+/// The zones that a card can be played from, as the predicate names them.
+fn cast_zone(zone: &ir::EventZone) -> Option<CastZone> {
+    if matches!(zone, ir::EventZone::Hand) {
+        Some(CastZone::Hand)
+    } else if matches!(zone, ir::EventZone::Graveyard) {
+        Some(CastZone::Graveyard)
+    } else if matches!(zone, ir::EventZone::Exile) {
+        Some(CastZone::Exile)
+    } else if matches!(zone, ir::EventZone::Library) {
+        Some(CastZone::Library)
+    } else {
+        None
+    }
+}
+
+/// "From graveyards" names every player's zone, and "from their graveyard"
+/// the zone of the player who is prohibited.
+fn left_zone(scope: &ir::ZoneScope) -> Option<ObjectPredicate> {
+    let (zone, owner) = match scope {
+        ir::ZoneScope::Shared(zone) => (zone, CastZoneOwner::Any),
+        ir::ZoneScope::Players { players, zone } => {
+            let owner = if matches!(players, ir::PlayerSet::All) {
+                CastZoneOwner::Any
+            } else if matches!(players, ir::PlayerSet::One(ir::PlayerRef::Affected)) {
+                CastZoneOwner::Caster
+            } else {
+                return None;
+            };
+            (zone, owner)
+        }
+    };
+    cast_zone(zone).map(|zone| from_zone(zone, owner))
+}
+
+/// "Creature spells can't be cast": a rule of the spells on the stack is a
+/// prohibition of each player to cast one (rules 101.2 and 601.3).
+pub(in crate::oracle_node) fn spells_cant_be_cast(
+    lowering: &mut Lowering,
+    affected: &ir::EffectSubjects,
+    spells: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    let refused = |lowering: &mut Lowering, gap| {
+        lowering.refuse("ObjectSet", affected, NodeCapability::Engine(gap))
+    };
+    if !lowering.battlefield_only() {
+        return Err(refused(
+            lowering,
+            "no player rule of a source outside the battlefield",
+        ));
+    }
+    let mut scope = Scope::default();
+    let (predicate, inputs) = described(lowering, &mut scope, spells, |lowering| {
+        refused(lowering, "no prohibition reads this spell filter")
+    })?;
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::CastSpell(ProhibitedPlayers::EachPlayer),
+        predicate,
+        inputs,
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// "... spells can't be countered" over spells that the shared predicate
+/// describes (rule 701.6a). "You control" names the players of the act, and
+/// the predicate holds the rest.
+pub(in crate::oracle_node) fn spells_cant_be_countered(
+    lowering: &mut Lowering,
+    affected: &ir::EffectSubjects,
+    spells: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    let refused = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "ObjectSet",
+            affected,
+            NodeCapability::Engine("counter prohibition of a spell description"),
+        )
+    };
+    if !lowering.battlefield_only() {
+        return Err(refused(lowering));
+    }
+    let yours = |part: &ir::ObjectFilter| {
+        matches!(
+            part,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    };
+    let mut players = ProhibitedPlayers::EachPlayer;
+    let mut described_spells = spells.clone();
+    if yours(spells) {
+        players = ProhibitedPlayers::Controller;
+        described_spells = ir::ObjectFilter::Any;
+    } else if let ir::ObjectFilter::AllOf(parts) = spells
+        && parts.iter().any(yours)
+    {
+        players = ProhibitedPlayers::Controller;
+        let mut rest: Vec<ir::ObjectFilter> =
+            parts.iter().filter(|part| !yours(part)).cloned().gather();
+        described_spells = match (rest.len(), rest.pop()) {
+            (1, Some(only)) => only,
+            (_, last) => {
+                rest.extend(last);
+                ir::ObjectFilter::AllOf(rest)
+            }
+        };
+    }
+    let mut scope = Scope::default();
+    let (predicate, inputs) = described(lowering, &mut scope, &described_spells, refused)?;
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::CounterSpell(players),
+        predicate,
+        inputs,
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// "Each player can't cast more than one noncreature spell each turn": a
+/// prohibition of each further spell that the filter describes (rule 101.2).
+/// The engine counts no higher limit.
+pub(super) fn one_spell_a_turn(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+    spells: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    let Some(players) = prohibited(players) else {
+        return Err(refuse(
+            lowering,
+            rule,
+            "no prohibition of this set of players",
+        ));
+    };
+    let mut scope = Scope::default();
+    let (predicate, inputs) = lowering.field("CastSpell", |lowering| {
+        described(lowering, &mut scope, spells, |lowering| {
+            refuse(lowering, rule, "no prohibition reads this spell filter")
+        })
+    })?;
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::CastAnotherSpell(players),
+        predicate,
+        inputs,
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// The predicate and inputs of the objects that a static rule describes. The
+/// engine reads their characteristics as it applies the rule.
+pub(super) fn described(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    filter: &ir::ObjectFilter,
+    refused: impl FnOnce(&mut Lowering) -> Refused,
+) -> Lowered<(Option<ObjectPredicate>, Vec<Register>)> {
+    // The rule's permanent supplies the entry choice that a filter names.
+    scope.bindings.source = SourceBinding::Available;
+    let reads = filter::Reads {
+        source: true,
+        card_subtypes: true,
+        ..filter::Reads::default()
+    };
+    let lowered = filter::lower_reading(lowering, scope, reads, filter)?;
+    let readable = chosen_filter::static_inputs(&lowered.inputs)
+        && lowered
+            .predicate
+            .as_ref()
+            .is_none_or(vizier_content_magic::spell_cost_predicate_is_supported);
+    if !readable {
+        return Err(refused(lowering));
+    }
+    let inputs = filter::registers(lowering, scope, lowered.inputs)?;
+    Ok((lowered.predicate, inputs))
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.mandibular-kite";
+case = "Living weapon makes a black 0/0 Phyrexian Germ that carries the Kite as a 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Mandibular Kite"];
+covers = ["702.92a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "bca9f65e-ea7a-4b8d-ab0f-c2672fa967f0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

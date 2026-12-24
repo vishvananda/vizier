@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.condition_reads.night_reduction_by_day";
+case = "Without night the discount is not given";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "condition-reads"];
+covers = ["601.2f", "601.2h", "731.1"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "40a41774-fe50-438d-85e4-7f2beb29fb82" as $slash { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $slash targeting B;
+}

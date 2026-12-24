@@ -5,8 +5,15 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.OTJ.this-town-ain-t-big-enough",
+    "set.OTJ.this-town-ain-t-big-enough-three",
+    "set.OTJ.this-town-ain-t-big-enough-two"
+  ]
 }

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "131"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.game_actions.additional_combat"
+  ],
+  "set_cases": [
+    "set.CMM.hellkite-charger",
+    "set.CMM.hellkite-charger-block",
+    "set.CMM.hellkite-charger-noblock",
+    "set.CMM.hellkite-charger-nophase",
+    "set.CMM.hellkite-charger-phase"
+  ]
 }

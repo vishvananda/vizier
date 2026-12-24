@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.gloryheath-lynx-saddle-two";
+case = "A creature with power two saddles Gloryheath Lynx";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Gloryheath Lynx"];
+covers = ["702.171a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "28673657-f05f-4b0a-b80c-939773abdefb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9f980829-90c1-43e2-a103-915f38317ed0" as $aero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $bear; };
+}

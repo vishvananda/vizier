@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.valley-floodcaller";
+case = "Flash and a sorcery on the turn of the opponent pump and untap only the Birds, Frogs, Otters and Rats of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Valley Floodcaller"];
+covers = ["702.8a", "601.3b", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4879c8f0-8832-4290-bc71-9838940f75cd" as $card { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorc { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $sorc;
+}

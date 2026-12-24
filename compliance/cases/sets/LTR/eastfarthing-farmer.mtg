@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTR.eastfarthing-farmer";
+case = "Eastfarthing Farmer makes a Food and gives a creature +2/+2 for the two Foods its controller has, not counting the opponent Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Eastfarthing Farmer"];
+covers = ["603.6a", "603.12", "111.10b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4b1603f3-a246-449b-a109-99adb49e5ea4" as $card { owner = A; zone = hand; }
+  card oracle "0fea3406-e5c7-4d5c-9890-6f1bc04a7cb8" as $maker { owner = A; zone = hand; }
+  card oracle "0fea3406-e5c7-4d5c-9890-6f1bc04a7cb8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $maker;
+  A activate $seal ability printed 1 targeting $theirs;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

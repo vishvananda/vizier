@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entry_payment.reveal_no_card";
+case = "A hand with no Elf card still asks, only to decline, and the land enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-payment", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-payment-reveal-no-card", "near-miss"];
+covers = ["614.1c", "614.12a", "701.20a"];
+
+state {
+  card oracle "85573a3d-2993-491a-8f8d-bbdb844fa84e" as $land { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  checkpoint;
+  A choose for $land choice 0 = 1;
+}

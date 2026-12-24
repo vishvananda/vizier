@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.royal-warden-sorcery";
+case = "Royal Warden cannot be unearthed while a spell is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Royal Warden"];
+covers = ["702.84a", "307.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0192ba05-6144-4fec-a803-462ecdf64195" as $card { owner = A; zone = graveyard; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $shot { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shot targeting B hold;
+  A activate $card ability printed 2;
+}

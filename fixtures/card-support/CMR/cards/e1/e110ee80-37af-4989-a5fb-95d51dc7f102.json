@@ -5,8 +5,15 @@
   "collector_numbers": [
     "339"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.CMM.shimmer-myr",
+    "set.CMM.shimmer-myr-nonartifact",
+    "set.CMM.shimmer-myr-nonartifact-partner"
+  ]
 }

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMR.wild-celebrants";
+case = "Wild Celebrants may destroy a target artifact and its controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Wild Celebrants"];
+covers = ["603.6a", "603.3d", "701.8a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 6 };
+  mana B = {};
+  card oracle "695661ac-6f50-4a0e-9831-a0e285bab4bf" as $card { owner = A; zone = hand; }
+  card oracle "695661ac-6f50-4a0e-9831-a0e285bab4bf" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

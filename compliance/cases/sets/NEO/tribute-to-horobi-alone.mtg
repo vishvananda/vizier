@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.tribute-to-horobi-alone";
+case = "With no other creature Echo sacrifices nothing and draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Tribute to Horobi // Echo of Death's Wail"];
+covers = ["701.21a", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81622cf6-3021-4ad4-933d-a7e3d8ac817f" as $card { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l5; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

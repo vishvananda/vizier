@@ -5,8 +5,18 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.OGW.bearer-of-silence",
+    "set.OGW.bearer-of-silence-attack",
+    "set.OGW.bearer-of-silence-block",
+    "set.OGW.bearer-of-silence-declined",
+    "set.OGW.bearer-of-silence-ground",
+    "set.OGW.bearer-of-silence-noblock"
+  ]
 }

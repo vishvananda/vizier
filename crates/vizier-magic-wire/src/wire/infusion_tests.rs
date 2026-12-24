@@ -4,6 +4,7 @@ use vizier_magic::state::{
 };
 
 pub(crate) fn life_gain_history_round_trips() {
+    use prost::Message;
     let mut history = RulesHistory::default();
     history.record(HistoryFact {
         flow: FlowId::from_parts(0, 1),
@@ -11,12 +12,36 @@ pub(crate) fn life_gain_history_round_trips() {
         span: HistorySpan::Turn,
         kind: HistoryFactKind::LifeGained {
             player: PlayerId(1),
+            amount: 3.into(),
         },
     });
+    assert_eq!(
+        vizier_protocol::vizier::mtg::v2::HistoryLifeGain {
+            player: Some(super::encode_player(PlayerId(1))),
+            amount: 3,
+        }
+        .encode_to_vec(),
+        [10, 2, 8, 1, 16, 6],
+    );
     assert_eq!(
         super::state::decode_rules_history(super::state::encode_rules_history(&history)).unwrap(),
         history
     );
+    let mut retired = super::state::encode_rules_history(&history);
+    retired.facts[0].kind = Some(
+        vizier_protocol::vizier::mtg::v2::history_fact::Kind::LifeGainedPlayer(
+            super::encode_player(PlayerId(1)),
+        ),
+    );
+    assert!(super::state::decode_rules_history(retired).is_err());
+    let mut invalid = super::state::encode_rules_history(&history);
+    let Some(vizier_protocol::vizier::mtg::v2::history_fact::Kind::LifeGained(gain)) =
+        &mut invalid.facts[0].kind
+    else {
+        panic!("life gain")
+    };
+    gain.amount = 0;
+    assert!(super::state::decode_rules_history(invalid).is_err());
     let visible = history.facts[0]
         .try_map(
             |_| {
@@ -29,13 +54,26 @@ pub(crate) fn life_gain_history_round_trips() {
             |_| Ok(()),
         )
         .unwrap();
+    let encoded = super::client_history::encode_visible_history_fact(&visible);
     assert_eq!(
-        super::client_history::decode_visible_history_fact(
-            super::client_history::encode_visible_history_fact(&visible)
-        )
-        .unwrap(),
+        super::client_history::decode_visible_history_fact(encoded.clone()).unwrap(),
         visible
     );
+    let mut retired = encoded.clone();
+    retired.kind = Some(
+        vizier_protocol::vizier::mtg::v2::visible_history_fact::Kind::LifeGainedPlayer(
+            super::encode_player(PlayerId(1)),
+        ),
+    );
+    assert!(super::client_history::decode_visible_history_fact(retired).is_err());
+    let mut invalid = encoded;
+    let Some(vizier_protocol::vizier::mtg::v2::visible_history_fact::Kind::LifeGained(gain)) =
+        &mut invalid.kind
+    else {
+        panic!("life gain")
+    };
+    gain.amount = -1;
+    assert!(super::client_history::decode_visible_history_fact(invalid).is_err());
 }
 
 pub(crate) fn life_gain_fold_checkpoint_round_trips() {
@@ -82,6 +120,7 @@ pub(crate) fn life_gain_fold_checkpoint_round_trips() {
             turn: baseline.turn,
             kind: HistoryObservationKind::LifeGained {
                 player: PlayerId(2),
+                amount: 3.into(),
             },
         })
         .unwrap();

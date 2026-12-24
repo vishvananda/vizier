@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M14.fleshpulper-giant";
+case = "Fleshpulper Giant may destroy a creature with toughness two and its controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Fleshpulper Giant"];
+covers = ["603.6a", "603.3d", "701.8a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 10 };
+  mana B = {};
+  card oracle "7cdeecb5-354a-4a6c-989f-d8c9554befb7" as $card { owner = A; zone = hand; }
+  card oracle "7cdeecb5-354a-4a6c-989f-d8c9554befb7" as $second { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $small;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

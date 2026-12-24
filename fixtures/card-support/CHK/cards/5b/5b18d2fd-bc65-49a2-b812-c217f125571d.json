@@ -5,8 +5,17 @@
   "collector_numbers": [
     "173"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.CHK.initiate-of-blood",
+    "set.CHK.initiate-of-blood-damaged",
+    "set.CHK.initiate-of-blood-goka-undamaged",
+    "set.CHK.initiate-of-blood-survives",
+    "set.CHK.initiate-of-blood-undamaged"
+  ]
 }

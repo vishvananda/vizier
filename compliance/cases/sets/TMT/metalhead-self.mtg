@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.metalhead-self";
+case = "Metalhead cannot sacrifice itself for its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Metalhead"];
+covers = ["601.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "7df45a2a-75bc-4343-8dad-3a642efd13ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $first; };
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+}

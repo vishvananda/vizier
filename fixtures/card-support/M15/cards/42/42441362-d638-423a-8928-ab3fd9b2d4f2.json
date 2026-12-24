@@ -5,8 +5,15 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M15.glacial-crasher",
+    "set.M15.glacial-crasher-mountain",
+    "set.M15.glacial-crasher-none"
+  ]
 }

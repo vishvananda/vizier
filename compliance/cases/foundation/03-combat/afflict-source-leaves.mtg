@@ -8,7 +8,9 @@ tags = ["foundation:3", "combat", "afflict", "life-loss"];
 covers = ["509.1h", "603.2", "603.3", "608.2", "702.130"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   card oracle "55c419e9-43f2-4d2d-8c13-057a48d47b53" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $blocker { owner = B; controller = B; zone = battlefield; }
 }

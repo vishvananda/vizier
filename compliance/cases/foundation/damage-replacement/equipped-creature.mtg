@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.damage_replacement.equipped_creature";
+case = "Shield of the Realm prevents damage to the equipped creature and to no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-equipped-creature", "prevention", "equipment", "negative"];
+covers = ["615.1a", "702.6a"];
+
+state {
+  mana A = { colorless: 1 };
+  mana B = { red: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d669ed30-efe9-4455-813a-c747b123333f" as $shield { owner = A; controller = A; zone = battlefield; }
+  card oracle "655c59d5-8666-476c-b494-411fa2e243a7" as $wearer { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $shield ability printed 2 targeting $wearer;
+  checkpoint;
+  A pass priority;
+  B cast $first targeting $wearer;
+  A pass priority;
+  B cast $second targeting $other;
+}

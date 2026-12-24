@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.murmuring-mystic-flying";
+case = "The created token has flying and can block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Murmuring Mystic"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "dcd4da46-5438-4454-8b1b-43ca51bda1f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $inst { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; }
+}
+
+actions {
+  B pass priority;
+  A cast $inst;
+  B attack [$orn] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $orn];
+}

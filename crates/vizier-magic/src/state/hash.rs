@@ -320,6 +320,7 @@ fn hash_player<H: StateHasher>(hash: &mut H, value: &PlayerState) {
         hash.i64(value.turn_usage.nonhand_spells_cast.get());
     }
     super::turn_usage::hash_qualified_casts(hash, &value.turn_usage.qualified_spells_cast);
+    super::turn_usage::hash_draw_step(hash, value.turn_usage.drew_in_draw_step);
     hash.i64(value.turn_usage.attacks_declared.get());
     hash.u32(value.failed_draw_attempts);
     hash_opening_hand(hash, value.opening_hand);
@@ -508,6 +509,22 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
         hash_object_reference(hash, &phase.source);
         hash.provenance_timestamp(phase.created_at);
     }
+    // Written only when present, so that other states keep their hash.
+    if value.resume_phase.is_some() || !value.pending_skips.is_empty() {
+        match value.resume_phase {
+            Some(phase) => {
+                hash.tag(1);
+                hash_phase(hash, phase);
+            }
+            None => hash.tag(0),
+        }
+        hash_len(hash, value.pending_skips.len());
+        for (skip, count) in &value.pending_skips {
+            hash.u32(skip.player.0);
+            hash.tag(skip.part.tag());
+            hash.u32(u32::from(*count));
+        }
+    }
 }
 
 pub(super) fn hash_priority<H: StateHasher>(hash: &mut H, value: &PriorityState) {
@@ -550,11 +567,19 @@ pub(super) fn hash_combat<H: StateHasher>(hash: &mut H, value: Option<&super::Co
     hash.bool(value.had_attackers);
     hash.tag(match value.stage {
         CombatStage::Beginning => 1,
+        // Some but not all defending players have declared blockers.
+        CombatStage::AttackersDeclared if !value.declared_defenders.is_empty() => 6,
         CombatStage::AttackersDeclared => 2,
         CombatStage::BlockersDeclared => 3,
         CombatStage::Damage => 4,
         CombatStage::Complete => 5,
     });
+    if !value.declared_defenders.is_empty() {
+        hash_len(hash, value.declared_defenders.len());
+        for player in &value.declared_defenders {
+            hash.u32(player.0);
+        }
+    }
     hash_len(hash, value.attackers.len());
     for attacker in &value.attackers {
         hash_object_id(hash, attacker.attacker);
@@ -563,6 +588,8 @@ pub(super) fn hash_combat<H: StateHasher>(hash: &mut H, value: Option<&super::Co
             AttackOrigin::Declared => 1,
             AttackOrigin::PutAttacking => 2,
             AttackOrigin::EffectMadeAttacking => 3,
+            AttackOrigin::PutAttackingStated => 4,
+            AttackOrigin::PutAttackingSide => 5,
         });
         hash_defender(hash, &attacker.declared_defender);
         match &attacker.current_defender {

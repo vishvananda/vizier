@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.VOW.wandering-mind";
+case = "Wandering Mind takes a noncreature nonland card from six cards only and flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Wandering Mind"];
+covers = ["603.6a", "701.20a", "702.9a", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "0fa886c2-9b58-4368-b2d0-e619c62a554f" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $seventh; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $hit; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $hit;
+  A cast $fault choosing { variable x = 1; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events.second_life_loss_of_a_turn";
+case = "Only the first loss of life of a turn triggers, not the second one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-second-life-loss-of-a-turn"];
+covers = ["119.3", "120.3a", "603.2"];
+
+state {
+  mana A = { red: 2 };
+  card oracle "be3dd4f6-794d-4bce-b71e-4b3477d5d388" as $chief { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting A hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $second targeting A;
+}

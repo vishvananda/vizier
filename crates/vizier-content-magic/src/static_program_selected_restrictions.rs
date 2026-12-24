@@ -7,12 +7,60 @@ pub(super) fn decode(
 ) -> Result<Option<(StaticOperation, usize)>, StaticProgramError> {
     match operations {
         [
+            Operation::EmitProhibition {
+                act,
+                predicate: None,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() && act.is_of_recipient() => {
+            Ok(Some((StaticOperation::Prohibited(*act), 1)))
+        }
+        [
             Operation::EmitRestriction {
                 kind: RestrictionKind::CantBeBlockedByMoreThanOne,
                 inputs,
             },
             ..,
         ] if inputs.is_empty() => Ok(Some((StaticOperation::CantBeBlockedByMoreThanOne, 1))),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::CantBeBlockedExceptByThreeOrMore,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::CantBeBlockedExceptByThreeOrMore, 1))),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::MayAssignCombatDamageAsUnblocked,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::MayAssignCombatDamageAsUnblocked, 1))),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::CantBeBlockedByGreaterPower,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::CantBeBlockedByGreaterPower, 1))),
+        [
+            Operation::ConstInt { out, value },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::AdditionalBlockCapacity,
+                inputs,
+            },
+            ..,
+        ] if out.value_type == ValueType::Int && inputs.as_slice() == [*out] => {
+            let additional = u16::try_from(*value)
+                .ok()
+                .filter(|additional| *additional > 0)
+                .ok_or(StaticProgramError)?;
+            Ok(Some((
+                StaticOperation::AdditionalBlockCapacity { additional },
+                2,
+            )))
+        }
         [
             Operation::EmitRestriction {
                 kind: RestrictionKind::AttacksEachCombatIfAble,
@@ -22,11 +70,35 @@ pub(super) fn decode(
         ] if inputs.is_empty() => Ok(Some((StaticOperation::AttacksEachCombatIfAble, 1))),
         [
             Operation::EmitRestriction {
+                kind: RestrictionKind::Goaded,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::Goaded, 1))),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::BlocksEachCombatIfAble,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::BlocksEachCombatIfAble, 1))),
+        [
+            Operation::EmitRestriction {
                 kind: RestrictionKind::CantAttackSourceController,
                 inputs,
             },
             ..,
         ] if inputs.is_empty() => Ok(Some((StaticOperation::CantAttackSourceController, 1))),
+        [
+            Operation::EmitRestriction {
+                kind: RestrictionKind::CantAttackSourceControllerOrPlaneswalkers,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((
+            StaticOperation::CantAttackSourceControllerOrPlaneswalkers,
+            1,
+        ))),
         [
             Operation::ConstInt { out, value },
             Operation::EmitRestriction {
@@ -95,6 +167,32 @@ pub(super) fn decode(
             && inputs.as_slice() == [*minimum_power_register] =>
         {
             Ok(Some((StaticOperation::CantBlock, 2)))
+        }
+        [
+            Operation::ConstInt {
+                out: cost_register,
+                value: generic_cost,
+            },
+            Operation::EmitRestriction {
+                kind:
+                    kind @ (RestrictionKind::CantAttackSourceControllerUnlessPaid
+                    | RestrictionKind::CantAttackSourceControllerOrPlaneswalkersUnlessPaid
+                    | RestrictionKind::CantAttackSourceControllersPlaneswalkersUnlessPaid),
+                inputs,
+            },
+            ..,
+        ] if cost_register.value_type == ValueType::Int
+            && inputs.as_slice() == [*cost_register] =>
+        {
+            Ok(Some((
+                StaticOperation::CantAttackSourceControllerUnlessPaid {
+                    generic_cost: u32::try_from(*generic_cost).map_err(|_| StaticProgramError)?,
+                    player: *kind
+                        != RestrictionKind::CantAttackSourceControllersPlaneswalkersUnlessPaid,
+                    planeswalkers: *kind != RestrictionKind::CantAttackSourceControllerUnlessPaid,
+                },
+                2,
+            )))
         }
         [
             Operation::ConstInt {

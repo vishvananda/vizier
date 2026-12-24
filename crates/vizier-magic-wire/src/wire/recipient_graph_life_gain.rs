@@ -17,6 +17,7 @@ pub(super) fn encode(
         command_player: value.command_player.0,
         decision_player: value.decision_player.0,
         gain: value.gain,
+        counted: value.counted,
         occurrence: value.occurrence,
         options: value.options.iter().map(|handle| handle.0).collect(),
         prior: value.prior.iter().map(|handle| handle.0).collect(),
@@ -31,6 +32,7 @@ pub(super) fn decode(
         command_player: PlayerId(value.command_player),
         decision_player: PlayerId(value.decision_player),
         gain: value.gain,
+        counted: value.counted,
         occurrence: value.occurrence,
         options: value.options.into_iter().map(AnalysisHandle).collect(),
         prior: value.prior.into_iter().map(AnalysisHandle).collect(),
@@ -43,7 +45,9 @@ fn validate(value: &SemanticPendingLifeGainReplacement) -> Wired<()> {
     nonzero(value.stack_object.0, FIELD)?;
     nonzero(u64::from(value.command_player.0), FIELD)?;
     nonzero(u64::from(value.decision_player.0), FIELD)?;
-    if value.gain <= 0
+    // A question of the order of count rules states no gain.
+    if (value.gain <= 0) != value.counted
+        || value.gain < 0
         || value.options.len() < 2
         || value.options.len() > vizier_magic::MAX_ENUMERATED_OBJECT_CANDIDATES
         || value.prior.len() > 64

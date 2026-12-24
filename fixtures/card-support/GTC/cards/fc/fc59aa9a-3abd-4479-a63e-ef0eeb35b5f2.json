@@ -5,8 +5,13 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.M20.sage-s-row-denizen"
+  ]
 }

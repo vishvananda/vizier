@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONE.eye-of-malcator-types";
+case = "Eye of Malcator becomes a 4/4 Phyrexian Eye artifact creature when another artifact enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "7270b5b6-a571-4e6d-91de-03f7cc035b3c"];
+covers = ["603.6a", "205.1b", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7270b5b6-a571-4e6d-91de-03f7cc035b3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+}

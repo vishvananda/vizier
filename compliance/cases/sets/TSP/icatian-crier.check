@@ -1,0 +1,17 @@
+legal;
+$card.tapped = true;
+$h1.zone = A.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Citizen"];
+$created_token_1.controller = A;
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_2.colors = [white];
+$created_token_2.card_types = ["Creature"];
+$created_token_2.subtypes = ["Citizen"];
+$created_token_2.controller = A;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+stack.objects = [];

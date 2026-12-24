@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.player_rules.land_play_prohibited";
+case = "Aggressive Mining stops the land play of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "illegal"];
+covers = ["101.2", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ff321c13-03ae-4cb9-b371-1242290f8433" as $mining { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+}

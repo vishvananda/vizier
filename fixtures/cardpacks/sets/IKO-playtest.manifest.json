@@ -1,8 +1,20 @@
 {
-  "-1": {
+  "-3": {
+    "name": "Kraken Token",
+    "cost": "",
+    "type": "Token Creature — Kraken",
+    "rules_text": ""
+  },
+  "-2": {
     "name": "Human Soldier Token",
     "cost": "",
     "type": "Token Creature — Human Soldier",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Dinosaur Beast Token",
+    "cost": "",
+    "type": "Token Creature — Dinosaur Beast",
     "rules_text": ""
   },
   "0": {
@@ -12,447 +24,1023 @@
     "rules_text": "This land enters tapped.\nCycling {3}\n({T}: Add {W} or {B} or {R}.)"
   },
   "1": {
+    "name": "Bushmeat Poacher",
+    "cost": "3B",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{1}, {T}, Sacrifice another creature: You gain life equal to the sacrificed creature's toughness. Draw a card."
+  },
+  "2": {
     "name": "Checkpoint Officer",
     "cost": "1W",
     "type": "Creature — Human Soldier",
     "rules_text": "{1}{W}, {T}: Tap target creature."
   },
-  "2": {
+  "3": {
+    "name": "Nightsquad Commando",
+    "cost": "2B",
+    "type": "Creature — Human Soldier",
+    "rules_text": "When this creature enters, if you attacked this turn, create a 1/1 white Human Soldier creature token."
+  },
+  "4": {
+    "name": "Spontaneous Flight",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. Put a flying counter on it."
+  },
+  "5": {
     "name": "Colossification",
     "cost": "5GG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature gets +20/+20."
   },
-  "3": {
+  "6": {
+    "name": "Rumbling Rockslide",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Rumbling Rockslide deals damage to target creature equal to the number of lands you control."
+  },
+  "7": {
     "name": "Sea-Dasher Octopus",
     "cost": "1UU",
     "type": "Creature — Octopus",
     "rules_text": "Mutate {1}{U}\nFlash\nWhenever this creature deals combat damage to a player, draw a card."
   },
-  "4": {
+  "8": {
+    "name": "Dire Tactics",
+    "cost": "WB",
+    "type": "Instant",
+    "rules_text": "Exile target creature. If you don't control a Human, you lose life equal to that creature's toughness."
+  },
+  "9": {
+    "name": "Cathartic Reunion",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard two cards.\nDraw three cards."
+  },
+  "10": {
+    "name": "Reconnaissance Mission",
+    "cost": "2UU",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control deals combat damage to a player, you may draw a card.\nCycling {2}"
+  },
+  "11": {
+    "name": "Go for Blood",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control fights target creature you don't control.\nCycling {1}"
+  },
+  "12": {
+    "name": "Drannith Healer",
+    "cost": "1W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Whenever you cycle another card, you gain 1 life.\nCycling {1}"
+  },
+  "13": {
+    "name": "Mythos of Brokkos",
+    "cost": "2GG",
+    "type": "Sorcery",
+    "rules_text": "If {U}{B} was spent to cast this spell, search your library for a card, put that card into your graveyard, then shuffle.\nReturn up to two permanent cards from your graveyard to your hand."
+  },
+  "14": {
+    "name": "Lutri, the Spellchaser",
+    "cost": "1U/RU/R",
+    "type": "Legendary Creature — Elemental Otter",
+    "rules_text": "Companion — Each nonland card in your starting deck has a different name.\nFlash\nWhen Lutri enters, if you cast it, copy target instant or sorcery spell you control. You may choose new targets for the copy."
+  },
+  "15": {
+    "name": "Fight as One",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Choose one or both —\n• Target Human creature you control gets +1/+1 and gains indestructible until end of turn.\n• Target non-Human creature you control gets +1/+1 and gains indestructible until end of turn."
+  },
+  "16": {
     "name": "Boon of the Wish-Giver",
     "cost": "4UU",
     "type": "Sorcery",
     "rules_text": "Draw four cards.\nCycling {1}"
   },
-  "5": {
+  "17": {
+    "name": "Quartzwood Crasher",
+    "cost": "2RRG",
+    "type": "Creature — Dinosaur Beast",
+    "rules_text": "Trample\nWhenever one or more creatures you control with trample deal combat damage to a player, create an X/X green Dinosaur Beast creature token with trample, where X is the amount of damage those creatures dealt to that player."
+  },
+  "18": {
+    "name": "Clash of Titans",
+    "cost": "3RR",
+    "type": "Instant",
+    "rules_text": "Target creature fights another target creature."
+  },
+  "19": {
     "name": "Glimmerbell",
     "cost": "1U",
     "type": "Creature — Elemental Jellyfish",
     "rules_text": "Flying\n{1}{U}: Untap this creature."
   },
-  "6": {
+  "20": {
     "name": "Sleeper Dart",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, draw a card.\n{T}, Sacrifice this artifact: Target creature doesn't untap during its controller's next untap step."
   },
-  "7": {
+  "21": {
+    "name": "Fertilid",
+    "cost": "2G",
+    "type": "Creature — Elemental",
+    "rules_text": "This creature enters with two +1/+1 counters on it.\n{1}{G}, Remove a +1/+1 counter from this creature: Target player searches their library for a basic land card, puts it onto the battlefield tapped, then shuffles."
+  },
+  "22": {
     "name": "Savai Sabertooth",
     "cost": "1W",
     "type": "Creature — Cat",
     "rules_text": ""
   },
-  "8": {
+  "23": {
+    "name": "Patagia Tiger",
+    "cost": "4W",
+    "type": "Creature — Cat",
+    "rules_text": "Flying\nWhen this creature enters, target Human you control gets +2/+2 until end of turn."
+  },
+  "24": {
     "name": "Gyruda, Doom of Depths",
     "cost": "4U/BU/B",
     "type": "Legendary Creature — Demon Kraken",
-    "rules_text": "Companion — Your starting deck contains only cards with even mana values.\nWhen this creature enters, each player mills four cards. Put a creature card with an even mana value from among the milled cards onto the battlefield under your control."
+    "rules_text": "Companion — Your starting deck contains only cards with even mana values.\nWhen Gyruda enters, each player mills four cards. Put a creature card with an even mana value from among the milled cards onto the battlefield under your control."
   },
-  "9": {
+  "25": {
+    "name": "Luminous Broodmoth",
+    "cost": "2WW",
+    "type": "Creature — Insect",
+    "rules_text": "Flying\nWhenever a creature you control without flying dies, return it to the battlefield under its owner's control with a flying counter on it."
+  },
+  "26": {
     "name": "Mosscoat Goriak",
     "cost": "2G",
     "type": "Creature — Beast",
     "rules_text": "Vigilance"
   },
-  "10": {
+  "27": {
+    "name": "Sanctuary Smasher",
+    "cost": "4RR",
+    "type": "Creature — Rhino Beast",
+    "rules_text": "First strike\nCycling {2}{R}\nWhen you cycle this card, put a first strike counter on target creature you control."
+  },
+  "28": {
+    "name": "Wingspan Mentor",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, put a flying counter on target non-Human creature you control.\n{2}{U}, {T}: Put a +1/+1 counter on each creature you control with flying."
+  },
+  "29": {
     "name": "Capture Sphere",
     "cost": "3U",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "11": {
+  "30": {
     "name": "Swiftwater Cliffs",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {R}."
   },
-  "12": {
+  "31": {
+    "name": "Dark Bargain",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Look at the top three cards of your library. Put two of them into your hand and the other into your graveyard. Dark Bargain deals 2 damage to you."
+  },
+  "32": {
+    "name": "Kaheera, the Orphanguard",
+    "cost": "1G/WG/W",
+    "type": "Legendary Creature — Cat Beast",
+    "rules_text": "Companion — Each creature card in your starting deck is a Cat, Elemental, Nightmare, Dinosaur, or Beast card.\nVigilance\nEach other creature you control that's a Cat, Elemental, Nightmare, Dinosaur, or Beast gets +1/+1 and has vigilance."
+  },
+  "33": {
+    "name": "Indatha Crystal",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {W}, {B}, or {G}.\nCycling {2}"
+  },
+  "34": {
+    "name": "Blazing Volley",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Blazing Volley deals 1 damage to each creature your opponents control."
+  },
+  "35": {
+    "name": "Unbreakable Bond",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Return target creature card from your graveyard to the battlefield with a lifelink counter on it."
+  },
+  "36": {
     "name": "Ivy Elemental",
     "cost": "XG",
     "type": "Creature — Elemental",
     "rules_text": "This creature enters with X +1/+1 counters on it."
   },
-  "13": {
+  "37": {
+    "name": "Skull Prophet",
+    "cost": "BG",
+    "type": "Creature — Human Druid",
+    "rules_text": "{T}: Add {B} or {G}.\n{T}: Mill two cards."
+  },
+  "38": {
     "name": "Springjaw Trap",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "Flash\n{4}, {T}, Sacrifice this artifact: It deals 3 damage to any target."
   },
-  "14": {
+  "39": {
     "name": "Lurrus of the Dream-Den",
     "cost": "1W/BW/B",
     "type": "Legendary Creature — Cat Nightmare",
     "rules_text": "Companion — Each permanent card in your starting deck has mana value 2 or less.\nLifelink\nOnce during each of your turns, you may cast a permanent spell with mana value 2 or less from your graveyard."
   },
-  "15": {
+  "40": {
+    "name": "Frillscare Mentor",
+    "cost": "2R",
+    "type": "Creature — Human Warrior",
+    "rules_text": "When this creature enters, put a menace counter on target non-Human creature you control.\n{2}{R}, {T}: Put a +1/+1 counter on each creature you control with menace."
+  },
+  "41": {
+    "name": "Ketria Crystal",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {G}, {U}, or {R}.\nCycling {2}"
+  },
+  "42": {
+    "name": "Exuberant Wolfbear",
+    "cost": "3G",
+    "type": "Creature — Wolf Bear",
+    "rules_text": "Whenever this creature attacks, you may have the base power and toughness of target Human you control become equal to this creature's power and toughness until end of turn."
+  },
+  "43": {
     "name": "Honey Mammoth",
     "cost": "4GG",
     "type": "Creature — Elephant",
     "rules_text": "When this creature enters, you gain 4 life."
   },
-  "16": {
+  "44": {
     "name": "Daysquad Marshal",
     "cost": "3W",
     "type": "Creature — Human Soldier",
     "rules_text": "When this creature enters, create a 1/1 white Human Soldier creature token."
   },
-  "17": {
+  "45": {
+    "name": "Flourishing Fox",
+    "cost": "W",
+    "type": "Creature — Fox",
+    "rules_text": "Whenever you cycle another card, put a +1/+1 counter on this creature.\nCycling {1}"
+  },
+  "46": {
     "name": "Blossoming Sands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {W}."
   },
-  "18": {
+  "47": {
     "name": "Essence Scatter",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target creature spell."
   },
-  "19": {
+  "48": {
+    "name": "Crystalline Giant",
+    "cost": "3",
+    "type": "Artifact Creature — Giant",
+    "rules_text": "At the beginning of combat on your turn, choose a kind of counter at random that this creature doesn't have on it from among flying, first strike, deathtouch, hexproof, lifelink, menace, reach, trample, vigilance, and +1/+1. Put a counter of that kind on this creature."
+  },
+  "49": {
     "name": "Lava Serpent",
     "cost": "5R",
     "type": "Creature — Elemental Serpent",
     "rules_text": "Haste\nCycling {2}"
   },
-  "20": {
+  "50": {
     "name": "Hampering Snare",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Creatures your opponents control get -2/-0 until end of turn.\nCycling {2}"
   },
-  "21": {
+  "51": {
+    "name": "Keensight Mentor",
+    "cost": "2W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "When this creature enters, put a vigilance counter on target non-Human creature you control.\n{1}{W}, {T}: Put a +1/+1 counter on each creature you control with vigilance."
+  },
+  "52": {
+    "name": "Momentum Rumbler",
+    "cost": "3R",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Whenever this creature attacks, if it doesn't have first strike, put a first strike counter on it.\nWhenever this creature attacks, if it has first strike, it gains double strike until end of turn."
+  },
+  "53": {
+    "name": "Chevill, Bane of Monsters",
+    "cost": "BG",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "Deathtouch\nAt the beginning of your upkeep, if your opponents control no permanents with bounty counters on them, put a bounty counter on target creature or planeswalker an opponent controls.\nWhenever a permanent an opponent controls with a bounty counter on it dies, you gain 3 life and draw a card."
+  },
+  "54": {
+    "name": "Heightened Reflexes",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+0 until end of turn. Put a first strike counter on it."
+  },
+  "55": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "22": {
+  "56": {
+    "name": "Thwart the Enemy",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Prevent all damage that would be dealt this turn by creatures your opponents control."
+  },
+  "57": {
+    "name": "Barrier Breach",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Exile up to three target enchantments.\nCycling {2}"
+  },
+  "58": {
+    "name": "Ominous Seas",
+    "cost": "1U",
+    "type": "Enchantment",
+    "rules_text": "Whenever you draw a card, put a foreshadow counter on this enchantment.\nRemove eight foreshadow counters from this enchantment: Create an 8/8 blue Kraken creature token.\nCycling {2}"
+  },
+  "59": {
+    "name": "Of One Mind",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {2} less to cast if you control a Human creature and a non-Human creature.\nDraw two cards."
+  },
+  "60": {
+    "name": "Light of Hope",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• You gain 4 life.\n• Destroy target enchantment.\n• Put a +1/+1 counter on target creature."
+  },
+  "61": {
+    "name": "Sudden Spinnerets",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+3 until end of turn. Put a reach counter on it. Untap it."
+  },
+  "62": {
+    "name": "Adventurous Impulse",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top three cards of your library. You may reveal a creature or land card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "63": {
+    "name": "Frostveil Ambush",
+    "cost": "3UU",
+    "type": "Instant",
+    "rules_text": "Tap up to two target creatures. Those creatures don't untap during their controller's next untap step.\nCycling {1}"
+  },
+  "64": {
     "name": "Tranquil Cove",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}."
   },
-  "23": {
+  "65": {
+    "name": "Voracious Greatshark",
+    "cost": "3UU",
+    "type": "Creature — Shark",
+    "rules_text": "Flash\nWhen this creature enters, counter target artifact or creature spell."
+  },
+  "66": {
+    "name": "Thieving Otter",
+    "cost": "2U",
+    "type": "Creature — Otter",
+    "rules_text": "Whenever this creature deals damage to an opponent, draw a card."
+  },
+  "67": {
     "name": "Pacifism",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block."
   },
-  "24": {
+  "68": {
+    "name": "Savai Thundermane",
+    "cost": "RW",
+    "type": "Creature — Elemental Cat",
+    "rules_text": "Whenever you cycle a card, you may pay {2}. When you do, this creature deals 2 damage to target creature and you gain 2 life."
+  },
+  "69": {
+    "name": "Whirlwind of Thought",
+    "cost": "1URW",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cast a noncreature spell, draw a card."
+  },
+  "70": {
     "name": "Bloodfell Caves",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {R}."
   },
-  "25": {
+  "71": {
     "name": "Frenzied Raptor",
     "cost": "2R",
     "type": "Creature — Dinosaur",
     "rules_text": ""
   },
-  "26": {
+  "72": {
+    "name": "Sanctuary Lockdown",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "Humans you control get +1/+1.\n{2}, Tap two untapped Humans you control: Tap target creature an opponent controls."
+  },
+  "73": {
+    "name": "Alert Heedbonder",
+    "cost": "1G/WG/W",
+    "type": "Creature — Human Scout",
+    "rules_text": "Vigilance\nAt the beginning of your end step, you gain 1 life for each creature you control with vigilance."
+  },
+  "74": {
     "name": "Coordinated Charge",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "Creatures you control get +2/+1 until end of turn.\nCycling {2}"
   },
-  "27": {
+  "75": {
     "name": "Excavation Mole",
     "cost": "2G",
     "type": "Creature — Mole",
     "rules_text": "Trample\nWhen this creature enters, mill three cards."
   },
-  "28": {
+  "76": {
     "name": "Obosh, the Preypiercer",
     "cost": "3B/RB/R",
     "type": "Legendary Creature — Hellion Horror",
     "rules_text": "Companion — Your starting deck contains only cards with odd mana values and land cards.\nIf a source you control with an odd mana value would deal damage to a permanent or player, it deals double that damage to that permanent or player instead."
   },
-  "29": {
+  "77": {
     "name": "Divine Arrow",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Divine Arrow deals 4 damage to target attacking or blocking creature."
   },
-  "30": {
+  "78": {
     "name": "Ketria Triome",
     "cost": "",
     "type": "Land — Forest Island Mountain",
     "rules_text": "This land enters tapped.\nCycling {3}\n({T}: Add {U} or {R} or {G}.)"
   },
-  "31": {
+  "79": {
     "name": "Rugged Highlands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {G}."
   },
-  "32": {
+  "80": {
     "name": "Jungle Hollow",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {G}."
   },
-  "33": {
+  "81": {
+    "name": "Perimeter Sergeant",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Whenever this creature attacks, other Humans you control get +1/+0 until end of turn."
+  },
+  "82": {
+    "name": "Void Beckoner",
+    "cost": "6BB",
+    "type": "Creature — Nightmare Horror",
+    "rules_text": "Deathtouch\nCycling {2}{B}\nWhen you cycle this card, put a deathtouch counter on target creature you control."
+  },
+  "83": {
+    "name": "Reptilian Reflection",
+    "cost": "2R",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cycle a card, you may have this enchantment become a 5/4 Dinosaur creature with trample and haste in addition to its other types until end of turn."
+  },
+  "84": {
+    "name": "Song of Creation",
+    "cost": "1GUR",
+    "type": "Enchantment",
+    "rules_text": "You may play an additional land on each of your turns.\nWhenever you cast a spell, draw two cards.\nAt the beginning of your end step, discard your hand."
+  },
+  "85": {
+    "name": "Blitz Leech",
+    "cost": "5B",
+    "type": "Creature — Leech",
+    "rules_text": "Flash\nWhen this creature enters, target creature an opponent controls gets -2/-2 until end of turn. Remove all counters from that creature."
+  },
+  "86": {
+    "name": "Inspired Ultimatum",
+    "cost": "UURRRWW",
+    "type": "Sorcery",
+    "rules_text": "Target player gains 5 life, Inspired Ultimatum deals 5 damage to any target, then you draw five cards."
+  },
+  "87": {
     "name": "Wilt",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment.\nCycling {2}"
   },
-  "34": {
+  "88": {
     "name": "Unlikely Aid",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+0 and gains indestructible until end of turn."
   },
-  "35": {
+  "89": {
     "name": "Facet Reader",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}, {T}: Draw a card, then discard a card."
   },
-  "36": {
+  "90": {
     "name": "Zirda, the Dawnwaker",
     "cost": "1R/WR/W",
     "type": "Legendary Creature — Elemental Fox",
     "rules_text": "Companion — Each permanent card in your starting deck has an activated ability.\nAbilities you activate that aren't mana abilities cost {2} less to activate. This effect can't reduce the mana in that cost to less than one mana.\n{1}, {T}: Target creature can't block this turn."
   },
-  "37": {
+  "91": {
+    "name": "Gust of Wind",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {2} less to cast if you control a creature with flying.\nReturn target nonland permanent you don't control to its owner's hand.\nDraw a card."
+  },
+  "92": {
     "name": "Farfinder",
     "cost": "3",
     "type": "Creature — Fox",
     "rules_text": "Vigilance\nWhen this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "38": {
+  "93": {
     "name": "Adaptive Shimmerer",
     "cost": "5",
     "type": "Creature — Insect",
     "rules_text": "Flash\nThis creature enters with three +1/+1 counters on it."
   },
-  "39": {
+  "94": {
     "name": "Suffocating Fumes",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Creatures your opponents control get -1/-1 until end of turn.\nCycling {2}"
   },
-  "40": {
+  "95": {
     "name": "Plummet",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Destroy target creature with flying."
   },
-  "41": {
+  "96": {
+    "name": "Titanoth Rex",
+    "cost": "7GG",
+    "type": "Creature — Dinosaur Beast",
+    "rules_text": "Trample\nCycling {1}{G}\nWhen you cycle this card, put a trample counter on target creature you control."
+  },
+  "97": {
     "name": "Dismal Backwater",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}."
   },
-  "42": {
+  "98": {
+    "name": "Startling Development",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature becomes a blue Serpent with base power and toughness 4/4.\nCycling {1}"
+  },
+  "99": {
+    "name": "Zagoth Crystal",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {B}, {G}, or {U}.\nCycling {2}"
+  },
+  "100": {
+    "name": "General's Enforcer",
+    "cost": "WB",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Legendary Humans you control have indestructible.\n{2}{W}{B}: Exile target card from a graveyard. If it was a creature card, create a 1/1 white Human Soldier creature token."
+  },
+  "101": {
     "name": "Umori, the Collector",
     "cost": "2B/GB/G",
     "type": "Legendary Creature — Ooze",
-    "rules_text": "Companion — Each nonland card in your starting deck shares a card type.\nAs this creature enters, choose a card type.\nSpells you cast of the chosen type cost {1} less to cast."
+    "rules_text": "Companion — Each nonland card in your starting deck shares a card type.\nAs Umori enters, choose a card type.\nSpells you cast of the chosen type cost {1} less to cast."
   },
-  "43": {
+  "102": {
+    "name": "Frost Lynx",
+    "cost": "2U",
+    "type": "Creature — Elemental Cat",
+    "rules_text": "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step."
+  },
+  "103": {
     "name": "Imposing Vantasaur",
     "cost": "5W",
     "type": "Creature — Dinosaur",
     "rules_text": "Vigilance\nCycling {1}"
   },
-  "44": {
+  "104": {
+    "name": "Prickly Marmoset",
+    "cost": "2R",
+    "type": "Creature — Monkey",
+    "rules_text": "First strike\nWhenever you cycle a card, this creature gets +2/+0 until end of turn."
+  },
+  "105": {
+    "name": "Spelleater Wolverine",
+    "cost": "2R",
+    "type": "Creature — Wolverine",
+    "rules_text": "This creature has double strike as long as there are three or more instant and/or sorcery cards in your graveyard."
+  },
+  "106": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "45": {
+  "107": {
     "name": "Durable Coilbug",
     "cost": "1B",
     "type": "Creature — Insect",
     "rules_text": "{4}{B}: Return this card from your graveyard to your hand."
   },
-  "46": {
+  "108": {
+    "name": "Ruinous Ultimatum",
+    "cost": "RRWWWBB",
+    "type": "Sorcery",
+    "rules_text": "Destroy all nonland permanents your opponents control."
+  },
+  "109": {
+    "name": "Evolving Wilds",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "110": {
+    "name": "Anticipate",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order."
+  },
+  "111": {
     "name": "Sprite Dragon",
     "cost": "UR",
     "type": "Creature — Faerie Dragon",
     "rules_text": "Flying, Haste\nWhenever you cast a noncreature spell, put a +1/+1 counter on this creature."
   },
-  "47": {
+  "112": {
+    "name": "Serrated Scorpion",
+    "cost": "B",
+    "type": "Creature — Scorpion",
+    "rules_text": "When this creature dies, it deals 2 damage to each opponent and you gain 2 life."
+  },
+  "113": {
     "name": "Maned Serval",
     "cost": "1W",
     "type": "Creature — Cat",
     "rules_text": "Vigilance"
   },
-  "48": {
+  "114": {
+    "name": "Raugrin Crystal",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {U}, {R}, or {W}.\nCycling {2}"
+  },
+  "115": {
     "name": "Wind-Scarred Crag",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {W}."
   },
-  "49": {
+  "116": {
     "name": "Dead Weight",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets -2/-2."
   },
-  "50": {
+  "117": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "51": {
+  "118": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "52": {
+  "119": {
     "name": "Pyroceratops",
     "cost": "3R",
     "type": "Creature — Elemental Dinosaur",
     "rules_text": "Trample\nWhenever you cast a noncreature spell, put a +1/+1 counter on this creature."
   },
-  "53": {
+  "120": {
+    "name": "Fire Prophecy",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Fire Prophecy deals 3 damage to target creature. You may put a card from your hand on the bottom of your library. If you do, draw a card."
+  },
+  "121": {
+    "name": "Phase Dolphin",
+    "cost": "2U",
+    "type": "Creature — Elemental Whale",
+    "rules_text": "Whenever this creature attacks, another target attacking creature can't be blocked this turn."
+  },
+  "122": {
+    "name": "Easy Prey",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature with mana value 2 or less.\nCycling {2}"
+  },
+  "123": {
     "name": "Crystacean",
     "cost": "3U",
     "type": "Creature — Crab",
     "rules_text": "Flash"
   },
-  "54": {
+  "124": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "55": {
+  "125": {
     "name": "Gloom Pangolin",
     "cost": "2B",
     "type": "Creature — Nightmare Pangolin",
     "rules_text": ""
   },
-  "56": {
+  "126": {
     "name": "Raking Claws",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target creature gains double strike until end of turn.\nCycling {2}"
   },
-  "57": {
+  "127": {
     "name": "Neutralize",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell.\nCycling {2}"
   },
-  "58": {
+  "128": {
+    "name": "Bastion of Remembrance",
+    "cost": "2B",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, create a 1/1 white Human Soldier creature token.\nWhenever a creature you control dies, each opponent loses 1 life and you gain 1 life."
+  },
+  "129": {
     "name": "Raugrin Triome",
     "cost": "",
     "type": "Land — Island Mountain Plains",
     "rules_text": "This land enters tapped.\nCycling {3}\n({T}: Add {W} or {U} or {R}.)"
   },
-  "59": {
+  "130": {
+    "name": "Fully Grown",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+3 until end of turn. Put a trample counter on it."
+  },
+  "131": {
+    "name": "Footfall Crater",
+    "cost": "R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nEnchanted land has \"{T}: Target creature gains trample and haste until end of turn.\"\nCycling {1}"
+  },
+  "132": {
+    "name": "Keruga, the Macrosage",
+    "cost": "3G/UG/U",
+    "type": "Legendary Creature — Dinosaur Hippo",
+    "rules_text": "Companion — Your starting deck contains only cards with mana value 3 or greater and land cards.\nWhen Keruga enters, draw a card for each other permanent you control with mana value 3 or greater."
+  },
+  "133": {
+    "name": "Savai Crystal",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {R}, {W}, or {B}.\nCycling {2}"
+  },
+  "134": {
     "name": "Convolute",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Counter target spell unless its controller pays {4}."
   },
-  "60": {
+  "135": {
+    "name": "Blisterspit Gremlin",
+    "cost": "R",
+    "type": "Creature — Gremlin",
+    "rules_text": "{1}, {T}: This creature deals 1 damage to each opponent.\nWhenever you cast a noncreature spell, untap this creature."
+  },
+  "136": {
+    "name": "Lurking Deadeye",
+    "cost": "3B",
+    "type": "Creature — Human Assassin",
+    "rules_text": "Flash\nWhen this creature enters, destroy target creature that was dealt damage this turn."
+  },
+  "137": {
     "name": "Greater Sandwurm",
     "cost": "5GG",
     "type": "Creature — Wurm",
     "rules_text": "This creature can't be blocked by creatures with power 2 or less.\nCycling {2}"
   },
-  "61": {
+  "138": {
     "name": "Scoured Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {B}."
   },
-  "62": {
+  "139": {
+    "name": "Avian Oddity",
+    "cost": "3U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nCycling {2}{U}\nWhen you cycle this card, put a flying counter on target creature you control."
+  },
+  "140": {
+    "name": "Tentative Connection",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {3} less to cast if you control a creature with menace.\nGain control of target creature until end of turn. Untap that creature. It gains haste until end of turn."
+  },
+  "141": {
+    "name": "Blade Banish",
+    "cost": "3W",
+    "type": "Instant",
+    "rules_text": "Exile target creature with power 4 or greater."
+  },
+  "142": {
     "name": "Almighty Brushwagg",
     "cost": "G",
     "type": "Creature — Brushwagg",
     "rules_text": "Trample\n{3}{G}: This creature gets +3/+3 until end of turn."
   },
-  "63": {
+  "143": {
+    "name": "Duskfang Mentor",
+    "cost": "2B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "When this creature enters, put a lifelink counter on target non-Human creature you control.\n{1}{B}, {T}: Put a +1/+1 counter on each creature you control with lifelink."
+  },
+  "144": {
+    "name": "Migration Path",
+    "cost": "3G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle.\nCycling {2}"
+  },
+  "145": {
+    "name": "Will of the All-Hunter",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. If it's blocking, instead put two +1/+1 counters on it.\nCycling {2}"
+  },
+  "146": {
+    "name": "Unexpected Fangs",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter and a lifelink counter on target creature."
+  },
+  "147": {
+    "name": "Channeled Force",
+    "cost": "2UR",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, discard X cards.\nTarget player draws X cards. Channeled Force deals X damage to up to one target creature or planeswalker."
+  },
+  "148": {
     "name": "Yorion, Sky Nomad",
     "cost": "3W/UW/U",
     "type": "Legendary Creature — Bird Serpent",
     "rules_text": "Companion — Your starting deck contains at least twenty cards more than the minimum deck size.\nFlying\nWhen Yorion enters, exile any number of other nonland permanents you own and control. Return those cards to the battlefield at the beginning of the next end step."
   },
-  "64": {
+  "149": {
+    "name": "Corpse Churn",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Mill three cards, then you may return a creature card from your graveyard to your hand."
+  },
+  "150": {
+    "name": "Whisper Squad",
+    "cost": "B",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{1}{B}: Search your library for a card named Whisper Squad, put it onto the battlefield tapped, then shuffle."
+  },
+  "151": {
     "name": "Garrison Cat",
     "cost": "W",
     "type": "Creature — Cat",
     "rules_text": "When this creature dies, create a 1/1 white Human Soldier creature token."
   },
-  "65": {
+  "152": {
+    "name": "Escape Protocol",
+    "cost": "1U",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cycle a card, you may pay {1}. When you do, exile target artifact or creature you control, then return it to the battlefield under its owner's control."
+  },
+  "153": {
     "name": "Brokkos, Apex of Forever",
     "cost": "2BGU",
     "type": "Legendary Creature — Nightmare Beast Elemental",
     "rules_text": "Mutate {2}{U/B}{G}{G}\nTrample\nYou may cast this card from your graveyard using its mutate ability."
   },
-  "66": {
+  "154": {
     "name": "Shredded Sails",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target artifact.\n• Shredded Sails deals 4 damage to target creature with flying.\nCycling {2}"
   },
-  "67": {
+  "155": {
+    "name": "Lead the Stampede",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top five cards of your library. You may reveal any number of creature cards from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "156": {
     "name": "Indatha Triome",
     "cost": "",
     "type": "Land — Plains Swamp Forest",
     "rules_text": "This land enters tapped.\nCycling {3}\n({T}: Add {W} or {B} or {G}.)"
   },
-  "68": {
+  "157": {
+    "name": "Hornbash Mentor",
+    "cost": "2G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "When this creature enters, put a trample counter on target non-Human creature you control.\n{2}{G}, {T}: Put a +1/+1 counter on each creature you control with trample."
+  },
+  "158": {
     "name": "Thornwood Falls",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {U}."
   },
-  "69": {
+  "159": {
+    "name": "Drannith Stinger",
+    "cost": "1R",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Whenever you cycle another card, this creature deals 1 damage to each opponent.\nCycling {1}"
+  },
+  "160": {
+    "name": "Snare Tactician",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Whenever you cycle a card, tap target creature an opponent controls."
+  },
+  "161": {
     "name": "Jegantha, the Wellspring",
     "cost": "4R/G",
     "type": "Legendary Creature — Elemental Elk",
     "rules_text": "Companion — No card in your starting deck has more than one of the same mana symbol in its mana cost.\n{T}: Add {W}{U}{B}{R}{G}. This mana can't be spent to pay generic mana costs."
   },
-  "70": {
+  "162": {
+    "name": "Bonders' Enclave",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{3}, {T}: Draw a card. Activate only if you control a creature with power 4 or greater."
+  },
+  "163": {
     "name": "Bristling Boar",
     "cost": "3G",
     "type": "Creature — Boar",
     "rules_text": "This creature can't be blocked by more than one creature."
   },
-  "71": {
+  "164": {
     "name": "Aegis Turtle",
     "cost": "U",
     "type": "Creature — Turtle",
     "rules_text": ""
   },
-  "72": {
+  "165": {
     "name": "Weaponize the Monsters",
     "cost": "R",
     "type": "Enchantment",
     "rules_text": "{2}, Sacrifice a creature: This enchantment deals 2 damage to any target."
   },
-  "73": {
+  "166": {
+    "name": "Splendor Mare",
+    "cost": "2W",
+    "type": "Creature — Elk Unicorn",
+    "rules_text": "Lifelink\nCycling {1}{W}\nWhen you cycle this card, put a lifelink counter on target creature you control."
+  },
+  "167": {
     "name": "Mystic Subdual",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nEnchanted creature gets -2/-0 and loses all abilities."
   },
-  "74": {
+  "168": {
     "name": "Zagoth Triome",
     "cost": "",
     "type": "Land — Swamp Forest Island",
     "rules_text": "This land enters tapped.\nCycling {3}\n({T}: Add {U} or {B} or {G}.)"
+  },
+  "169": {
+    "name": "Humble Naturalist",
+    "cost": "1G",
+    "type": "Creature — Human Druid",
+    "rules_text": "{T}: Add one mana of any color. Spend this mana only to cast a creature spell."
+  },
+  "170": {
+    "name": "Survivors' Bond",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Choose one or both —\n• Return target Human creature card from your graveyard to your hand.\n• Return target non-Human creature card from your graveyard to your hand."
   }
 }

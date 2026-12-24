@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.vanguard-of-the-rose-itself";
+case = "Vanguard of the Rose cannot sacrifice itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Vanguard of the Rose"];
+covers = ["602.2b", "109.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "de4678f8-a441-4e4a-a339-9b62ebfb0100" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $lith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; };
+  A activate $card ability printed 1 choosing { sacrifice = $card; };
+}

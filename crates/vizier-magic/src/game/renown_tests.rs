@@ -326,6 +326,7 @@ pub(in crate::game) fn only_positive_player_combat_damage_observes_renown_and_in
         super::damage_triggers::collect(
             engine.rules_query(),
             &damage,
+            &std::collections::BTreeMap::default(),
             engine.state.next_event,
             &mut observed,
         )

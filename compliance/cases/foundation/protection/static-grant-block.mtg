@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.protection.static_grant_block";
+case = "Protection from creatures that an Aura gives stops a creature from blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["702.16f", "611.3a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "7ed8f5bc-022b-4b1b-8592-57694bf59a0b" as $mantle { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mantle targeting $bears;
+  A attack [$bears] at B hold;
+  B block [$ogre -> $bears];
+}

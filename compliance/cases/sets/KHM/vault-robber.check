@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$bear.zone = exile;
+$shock.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+$created_token_2.zone = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

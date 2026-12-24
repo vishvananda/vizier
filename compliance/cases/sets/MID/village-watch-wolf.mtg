@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.village-watch-wolf";
+case = "The Reavers give haste to a new Wolf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Village Watch // Village Reavers"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "b2ecaae4-41ee-4c61-b5ce-db4364b307fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A attack [$new] at B;
+}

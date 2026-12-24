@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GTC.hellraiser-goblin-held";
+case = "The creature that was cast this turn cannot be left out of the attack.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Hellraiser Goblin"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c30e89fa-8993-468d-b2ee-093c3950f520" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A attack [$card] at B;
+}

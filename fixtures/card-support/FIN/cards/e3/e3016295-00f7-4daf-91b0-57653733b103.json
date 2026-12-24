@@ -5,8 +5,16 @@
   "collector_numbers": [
     "252"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.FIN.adventurer-s-airship",
+    "set.FIN.adventurer-s-airship-block",
+    "set.FIN.adventurer-s-airship-crew-enough",
+    "set.FIN.adventurer-s-airship-crew-short"
+  ]
 }

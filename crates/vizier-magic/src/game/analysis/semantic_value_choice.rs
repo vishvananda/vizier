@@ -1,13 +1,17 @@
 //! Chooser-visible scalar decision with a recoverable production prefix.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use super::{AnalysisHandle, SimulationError};
+use super::{AnalysisHandle, SemanticHiddenCardSlot, SemanticObjectReference, SimulationError};
 use crate::game::analysis::simulation_actions::Context;
 use crate::game::in_flight::{InFlightStage, InFlightSubject};
 use crate::game::resolution_each_player_ante;
-use crate::state::{DecisionValue, EvaluationRequest, ObjectRole};
+use crate::game::resolution_evaluation::ResolutionRecord;
+use crate::state::{
+    DamageOutcome, DamageRecipientOutcome, DecisionValue, EvaluationRequest, EvaluationValue,
+    LastKnownId, ObjectReference, ObjectRole, TargetRef, TeamId, ZoneKind,
+};
 use crate::{CommandOrigin, MagicEngine};
-use vizier_core::PlayerId;
+use vizier_core::{ObjectId, PlayerId};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticPendingValueChoice {
@@ -29,6 +33,268 @@ pub struct SemanticPendingValueChoice {
     /// Settled wins for the chooser's current heads-or-tails offer.
     /// Replay requires the matching independently admitted history receipt.
     pub called_coin_wins: Option<u64>,
+}
+
+/// Where a resolution waits, and the earlier answers and objects that it
+/// still needs. Each answer of one value was public when its player made it
+/// (rule 608.2d).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticResolutionProgress {
+    /// The number of the waiting instruction in
+    /// [`vizier_rules::choice_prefix::waiting_positions`].
+    pub wait: u32,
+    /// The place in turn order of the player whose visit waits, if a loop
+    /// over players holds the instruction.
+    pub visit: Option<u32>,
+    pub answers: Vec<DecisionValue>,
+    /// The objects of each earlier object choice. An object that the viewer
+    /// may not see is only counted.
+    pub selections: Vec<Vec<Option<SemanticObjectReference>>>,
+    /// The values that the state after the earlier effects no longer gives,
+    /// in the order that the verified program names them. The viewer may see
+    /// every object in them.
+    pub values: Vec<SemanticRecordedValue<SemanticObjectReference>>,
+}
+
+/// One value of a register or capture that the record of a pause keeps. Its
+/// objects are exact references of the type `R`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SemanticRecordedValue<R> {
+    /// A capture that no completed instruction wrote.
+    Absent,
+    Bool(bool),
+    Integer(i64),
+    Player(PlayerId),
+    Players(Vec<PlayerId>),
+    Object(R),
+    Objects(Vec<R>),
+    /// A target that an instruction validated or read (rule 608.2b).
+    Target(SemanticRecordedTarget<R>),
+    Targets(Vec<SemanticRecordedTarget<R>>),
+    /// What a completed damage instruction dealt (rules 120.9 and 120.10).
+    Damage(SemanticRecordedDamage<R>),
+}
+
+/// The identity of the object that a retained record is about.
+pub(in crate::game) type Retained<'a> = dyn Fn(LastKnownId) -> Option<ObjectId> + 'a;
+
+/// A target that a resolution holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SemanticRecordedTarget<R> {
+    Object(R),
+    Player(PlayerId),
+    Team(TeamId),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticRecordedDamage<R> {
+    pub total: i64,
+    pub recipients: Vec<SemanticRecordedRecipient<R>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticRecordedRecipient<R> {
+    pub target: SemanticRecordedTarget<R>,
+    pub amount: i64,
+    pub bound: i64,
+    pub excess: i64,
+}
+
+impl<R> SemanticRecordedTarget<R> {
+    fn try_map<S, E>(
+        &self,
+        object: &mut impl FnMut(&R) -> Result<S, E>,
+    ) -> Result<SemanticRecordedTarget<S>, E> {
+        Ok(match self {
+            Self::Object(value) => SemanticRecordedTarget::Object(object(value)?),
+            Self::Player(player) => SemanticRecordedTarget::Player(*player),
+            Self::Team(team) => SemanticRecordedTarget::Team(*team),
+        })
+    }
+}
+
+impl SemanticRecordedTarget<ObjectReference> {
+    fn from_target(target: &TargetRef) -> Self {
+        match target {
+            TargetRef::Object(object) => Self::Object(ObjectReference::Live(*object)),
+            TargetRef::Player(player) => Self::Player(*player),
+            TargetRef::Team(team) => Self::Team(*team),
+        }
+    }
+
+    /// A target keeps the identity that it was read with. A rebuild from a
+    /// graph names an object that left by its retained information, which
+    /// `retained` turns back into that identity.
+    fn into_target(self, retained: &Retained<'_>) -> Option<TargetRef> {
+        match self {
+            Self::Object(ObjectReference::Live(object)) => Some(TargetRef::Object(object)),
+            Self::Object(ObjectReference::LastKnown(id)) => retained(id).map(TargetRef::Object),
+            Self::Player(player) => Some(TargetRef::Player(player)),
+            Self::Team(team) => Some(TargetRef::Team(team)),
+        }
+    }
+}
+
+impl<R> SemanticRecordedValue<R> {
+    /// The same value with each object mapped.
+    fn try_map<S, E>(
+        &self,
+        mut object: impl FnMut(&R) -> Result<S, E>,
+    ) -> Result<SemanticRecordedValue<S>, E> {
+        Ok(match self {
+            Self::Absent => SemanticRecordedValue::Absent,
+            Self::Bool(value) => SemanticRecordedValue::Bool(*value),
+            Self::Integer(value) => SemanticRecordedValue::Integer(*value),
+            Self::Player(player) => SemanticRecordedValue::Player(*player),
+            Self::Players(players) => SemanticRecordedValue::Players(players.clone()),
+            Self::Object(value) => SemanticRecordedValue::Object(object(value)?),
+            Self::Objects(values) => {
+                SemanticRecordedValue::Objects(values.iter().map(object).collect::<Result<_, E>>()?)
+            }
+            Self::Target(target) => SemanticRecordedValue::Target(target.try_map(&mut object)?),
+            Self::Targets(targets) => SemanticRecordedValue::Targets(
+                targets
+                    .iter()
+                    .map(|target| target.try_map(&mut object))
+                    .collect::<Result<_, E>>()?,
+            ),
+            Self::Damage(damage) => SemanticRecordedValue::Damage(SemanticRecordedDamage {
+                total: damage.total,
+                recipients: damage
+                    .recipients
+                    .iter()
+                    .map(|recipient| {
+                        Ok(SemanticRecordedRecipient {
+                            target: recipient.target.try_map(&mut object)?,
+                            amount: recipient.amount,
+                            bound: recipient.bound,
+                            excess: recipient.excess,
+                        })
+                    })
+                    .collect::<Result<_, E>>()?,
+            }),
+        })
+    }
+}
+
+impl SemanticRecordedValue<ObjectReference> {
+    /// The record of an evaluated value. The result is `None` for a value
+    /// that the shared rule never keeps.
+    pub(in crate::game) fn from_evaluation(value: &EvaluationValue) -> Option<Self> {
+        match value {
+            EvaluationValue::Bool(value) => Some(Self::Bool(*value)),
+            EvaluationValue::Int(value) => Some(Self::Integer(*value)),
+            EvaluationValue::Player(player) => Some(Self::Player(*player)),
+            EvaluationValue::PlayerSet(players) => Some(Self::Players(players.clone())),
+            EvaluationValue::Object(object) => Some(Self::Object(object.clone())),
+            EvaluationValue::ObjectSet(objects) => (objects.len()
+                <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+            .then(|| Self::Objects(objects.clone())),
+            EvaluationValue::Target(target) => Some(Self::Target(
+                SemanticRecordedTarget::from_target(target),
+            )),
+            EvaluationValue::TargetSet(targets) => (targets.len()
+                <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+            .then(|| {
+                Self::Targets(
+                    targets
+                        .iter()
+                        .map(SemanticRecordedTarget::from_target)
+                        .collect(),
+                )
+            }),
+            EvaluationValue::ResolvedDamage(damage) => (damage.recipients.len()
+                <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+            .then(|| {
+                Self::Damage(SemanticRecordedDamage {
+                    total: damage.total,
+                    recipients: damage
+                        .recipients
+                        .iter()
+                        .map(|recipient| SemanticRecordedRecipient {
+                            target: SemanticRecordedTarget::from_target(&recipient.target),
+                            amount: recipient.amount,
+                            bound: recipient.bound,
+                            excess: recipient.excess,
+                        })
+                        .collect(),
+                })
+            }),
+            EvaluationValue::CardName(_)
+            | EvaluationValue::Color(_)
+            | EvaluationValue::BasicLandType(_)
+            | EvaluationValue::DecisionOptions(_)
+            | EvaluationValue::CounterKindOptions(_)
+            | EvaluationValue::CounterKind(_)
+            | EvaluationValue::PendingChoice(_)
+            | EvaluationValue::Ability(_)
+            | EvaluationValue::Region(_)
+            | EvaluationValue::TokenDefinition(_)
+            | EvaluationValue::Duration(_)
+            | EvaluationValue::ScheduleBoundary(_)
+            | EvaluationValue::EntryValueDomain(_)
+            | EvaluationValue::VoteDomain(_)
+            | EvaluationValue::CapturedRule(_)
+            | EvaluationValue::CombatMembership(_)
+            | EvaluationValue::Subtype(_)
+            | EvaluationValue::CreatureType(_)
+            // A pause never stands inside the damage that fills a result.
+            | EvaluationValue::DamageResult(_) => None,
+        }
+    }
+
+    /// Whether a register of this type can take the value.
+    pub(in crate::game) fn has_type(&self, value_type: vizier_rules::ValueType) -> bool {
+        use vizier_rules::ValueType;
+        match self {
+            Self::Absent => false,
+            Self::Bool(_) => value_type == ValueType::Bool,
+            Self::Integer(_) => value_type == ValueType::Int,
+            Self::Player(_) => value_type == ValueType::Player,
+            Self::Players(_) => value_type == ValueType::PlayerSet,
+            Self::Object(_) => value_type == ValueType::Object,
+            Self::Objects(_) => value_type == ValueType::ObjectSet,
+            Self::Target(_) => value_type == ValueType::Target,
+            Self::Targets(_) => value_type == ValueType::TargetSet,
+            Self::Damage(_) => value_type == ValueType::DamageResult,
+        }
+    }
+
+    pub(in crate::game) fn into_evaluation(
+        self,
+        retained: &Retained<'_>,
+    ) -> Option<EvaluationValue> {
+        match self {
+            Self::Absent => None,
+            Self::Bool(value) => Some(EvaluationValue::Bool(value)),
+            Self::Integer(value) => Some(EvaluationValue::Int(value)),
+            Self::Player(player) => Some(EvaluationValue::Player(player)),
+            Self::Players(players) => Some(EvaluationValue::PlayerSet(players)),
+            Self::Object(object) => Some(EvaluationValue::Object(object)),
+            Self::Objects(objects) => Some(EvaluationValue::ObjectSet(objects)),
+            Self::Target(target) => target.into_target(retained).map(EvaluationValue::Target),
+            Self::Targets(targets) => targets
+                .into_iter()
+                .map(|target| target.into_target(retained))
+                .collect::<Option<_>>()
+                .map(EvaluationValue::TargetSet),
+            Self::Damage(damage) => Some(EvaluationValue::ResolvedDamage(DamageOutcome {
+                total: damage.total,
+                recipients: damage
+                    .recipients
+                    .into_iter()
+                    .map(|recipient| {
+                        Some(DamageRecipientOutcome {
+                            target: recipient.target.into_target(retained)?,
+                            amount: recipient.amount,
+                            bound: recipient.bound,
+                            excess: recipient.excess,
+                        })
+                    })
+                    .collect::<Option<_>>()?,
+            })),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -177,7 +443,7 @@ pub(super) fn export(
         || request.player != cursor.decision_player
         || candidates
             .iter()
-            .any(|candidate| candidate.domain() != request.domain)
+            .any(|candidate| !candidate.is_in(request.domain))
     {
         return Ok(None);
     }
@@ -188,35 +454,21 @@ pub(super) fn export(
         evaluation,
     )
     .ok();
-    let (prior, committed_prefix) = if time_travel.is_some() {
-        (Vec::new(), false)
-    } else if let Some((prior, committed)) =
-        super::evaluation_prefix::scalar_prefix(engine, evaluation, cursor.decision_player)
-    {
-        (prior, committed)
+    let (prior, committed_prefix, historical_queries) = if time_travel.is_some() {
+        (Vec::new(), false, Vec::new())
+    } else if let Some(linear) = linear_prefix(engine, object, cursor.decision_player, evaluation) {
+        linear
+    } else if crate::game::resolution_evaluation::rebuild_staged_value(
+        engine,
+        object,
+        cursor.decision_player,
+    )
+    .is_ok_and(|rebuilt| {
+        crate::game::resolution_evaluation::same_pending(engine, &rebuilt, evaluation)
+    }) {
+        (Vec::new(), true, Vec::new())
     } else {
         return Ok(None);
-    };
-    let historical_queries = if committed_prefix {
-        let Ok((rebuilt, true, historical_queries)) =
-            crate::game::resolution_evaluation::recover_scalar_prefix(
-                engine,
-                object,
-                cursor.decision_player,
-                &prior,
-                evaluation,
-            )
-        else {
-            return Ok(None);
-        };
-        // Compare the entire continuation, including captures and invalid
-        // values. Keep the effect-free export path out of this extra traversal.
-        if rebuilt != *evaluation {
-            return Ok(None);
-        }
-        historical_queries
-    } else {
-        Vec::new()
     };
     Ok(Some(SemanticPendingValueChoice {
         subject,
@@ -231,4 +483,281 @@ pub(super) fn export(
         counter_adjustments: None,
         called_coin_wins: None,
     }))
+}
+
+/// The earlier answers and queries of a pause that a rebuild reaches by
+/// evaluating every earlier instruction again.
+type LinearPrefix = (
+    Vec<DecisionValue>,
+    bool,
+    Vec<SemanticScalarQueryObservation>,
+);
+
+fn linear_prefix(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    chooser: PlayerId,
+    evaluation: &crate::state::ProgramEvaluation,
+) -> Option<LinearPrefix> {
+    let (prior, committed) = super::evaluation_prefix::scalar_prefix(engine, evaluation, chooser)?;
+    if !committed {
+        return Some((prior, false, Vec::new()));
+    }
+    // Compare the entire continuation, including captures and invalid
+    // values. Keep the effect-free export path out of this extra traversal.
+    let (rebuilt, true, historical_queries) =
+        crate::game::resolution_evaluation::recover_scalar_prefix(
+            engine, object, chooser, &prior, evaluation,
+        )
+        .ok()?
+    else {
+        return None;
+    };
+    (rebuilt == *evaluation).then_some((prior, true, historical_queries))
+}
+
+/// The record of a pause that holds objects the viewer may not see, such as
+/// the cards that an earlier player of a loop found. It is in no view. A root
+/// takes it from its hypothesis, which places each such object in a sampled
+/// hidden zone.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SemanticConcealedProgress {
+    pub wait: u32,
+    pub visit: Option<u32>,
+    pub answers: Vec<DecisionValue>,
+    pub selections: Vec<Vec<SemanticConcealedReference>>,
+    pub values: Vec<SemanticRecordedValue<SemanticConcealedReference>>,
+}
+
+/// An object of a concealed record.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SemanticConcealedReference {
+    Seen(SemanticObjectReference),
+    Hidden(SemanticHiddenCardSlot),
+}
+
+/// What the viewer's graph holds of the pause, and the whole record when the
+/// graph cannot hold all of it.
+pub(super) type ExportedProgress = (
+    Option<SemanticResolutionProgress>,
+    Option<SemanticConcealedProgress>,
+);
+
+/// The progress of the one pause in the references of the viewer's graph. An
+/// object choice that the viewer may not see leaves only its count.
+pub(super) fn export_progress(
+    engine: &MagicEngine,
+    closure: &mut super::Closure<'_>,
+) -> Result<ExportedProgress, SimulationError> {
+    let Some(record) = resolution_progress(engine) else {
+        return Ok((None, None));
+    };
+    let selections: Vec<Vec<Option<SemanticObjectReference>>> = record
+        .selections
+        .iter()
+        .map(|objects| {
+            objects
+                .iter()
+                .map(|object| match closure.reference(object) {
+                    Ok(reference) => Ok(Some(reference)),
+                    Err(SimulationError::IncompleteKnowledge) => Ok(None),
+                    Err(error) => Err(error),
+                })
+                .collect::<Result<_, _>>()
+        })
+        .collect::<Result<_, _>>()?;
+    // The size of a hidden set can tell what a hidden zone holds. A record
+    // with an object that the viewer may not see is therefore not shown.
+    let values = match record
+        .values
+        .iter()
+        .map(|value| value.try_map(|object| closure.reference(object)))
+        .collect::<Result<_, _>>()
+    {
+        Ok(values) => values,
+        Err(SimulationError::IncompleteKnowledge) => {
+            return Ok((None, conceal(engine, closure, &record)?));
+        }
+        Err(error) => return Err(error),
+    };
+    let complete = selections
+        .iter()
+        .all(|objects| objects.iter().all(Option::is_some));
+    let concealed = if complete {
+        None
+    } else {
+        conceal(engine, closure, &record)?
+    };
+    Ok((
+        Some(SemanticResolutionProgress {
+            wait: record.wait,
+            visit: record.visit,
+            answers: record.answers,
+            selections,
+            values,
+        }),
+        concealed,
+    ))
+}
+
+/// The whole record, with each object that the viewer may not see named by its
+/// place in a hidden zone. `None` is an object with no such name. Only a live
+/// object gets one, because a departed object would add a row to the graph.
+fn conceal(
+    engine: &MagicEngine,
+    closure: &super::Closure<'_>,
+    record: &ResolutionRecord,
+) -> Result<Option<SemanticConcealedProgress>, SimulationError> {
+    let mut object = |object: &ObjectReference| {
+        let ObjectReference::Live(object) = object else {
+            return Err(SimulationError::IncompleteKnowledge);
+        };
+        match closure.live(*object) {
+            Ok(reference) => Ok(SemanticConcealedReference::Seen(reference)),
+            Err(SimulationError::IncompleteKnowledge) => {
+                hidden_slot(engine, *object).map(SemanticConcealedReference::Hidden)
+            }
+            Err(error) => Err(error),
+        }
+    };
+    let concealed = record
+        .selections
+        .iter()
+        .map(|objects| objects.iter().map(&mut object).collect())
+        .collect::<Result<Vec<Vec<_>>, _>>()
+        .and_then(|selections| {
+            Ok(SemanticConcealedProgress {
+                wait: record.wait,
+                visit: record.visit,
+                answers: record.answers.clone(),
+                selections,
+                values: record
+                    .values
+                    .iter()
+                    .map(|value| value.try_map(&mut object))
+                    .collect::<Result<_, _>>()?,
+            })
+        });
+    match concealed {
+        Ok(concealed) => Ok(Some(concealed)),
+        Err(SimulationError::IncompleteKnowledge) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// The place of a card in a library, counted from the top, or in a hand.
+fn hidden_slot(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Result<SemanticHiddenCardSlot, SimulationError> {
+    for owner in engine.players() {
+        for zone in [ZoneKind::Library, ZoneKind::Hand] {
+            let cards = engine.objects_in(engine.location(zone, Some(owner)));
+            let Some(position) = cards.iter().position(|card| *card == object) else {
+                continue;
+            };
+            let index = if zone == ZoneKind::Library {
+                cards.len() - 1 - position
+            } else {
+                position
+            };
+            return Ok(SemanticHiddenCardSlot {
+                owner,
+                zone,
+                index: u32::try_from(index).map_err(|_| SimulationError::WorkBudget)?,
+            });
+        }
+    }
+    Err(SimulationError::IncompleteKnowledge)
+}
+
+/// The record that a root takes from its hypothesis.
+pub(super) fn import_concealed(
+    progress: &SemanticConcealedProgress,
+    mut object: impl FnMut(SemanticConcealedReference) -> Result<ObjectReference, SimulationError>,
+) -> Result<ResolutionRecord, SimulationError> {
+    Ok(ResolutionRecord {
+        wait: progress.wait,
+        visit: progress.visit,
+        answers: progress.answers.clone(),
+        selections: progress
+            .selections
+            .iter()
+            .map(|objects| objects.iter().map(|reference| object(*reference)).collect())
+            .collect::<Result<_, _>>()?,
+        values: progress
+            .values
+            .iter()
+            .map(|value| value.try_map(|reference| object(*reference)))
+            .collect::<Result<_, _>>()?,
+    })
+}
+
+impl SemanticResolutionProgress {
+    /// The objects that an earlier answer chose and that the viewer can name
+    /// where they are now.
+    pub(super) fn chosen_present(&self) -> impl Iterator<Item = AnalysisHandle> + '_ {
+        self.selections
+            .iter()
+            .flatten()
+            .filter_map(|reference| match reference {
+                Some(SemanticObjectReference::Present(handle)) => Some(*handle),
+                Some(SemanticObjectReference::Snapshot(_)) | None => None,
+            })
+    }
+}
+
+/// The record that a root takes from the graph. A choice that the graph only
+/// counts cannot be rebuilt from it.
+pub(super) fn import_progress(
+    progress: &SemanticResolutionProgress,
+    mut object: impl FnMut(SemanticObjectReference) -> Result<ObjectReference, SimulationError>,
+) -> Result<ResolutionRecord, SimulationError> {
+    let selections = progress
+        .selections
+        .iter()
+        .map(|objects| {
+            objects
+                .iter()
+                .map(|reference| object(reference.ok_or(SimulationError::IncompleteKnowledge)?))
+                .collect::<Result<_, _>>()
+        })
+        .collect::<Result<_, _>>()?;
+    let values = progress
+        .values
+        .iter()
+        .map(|value| value.try_map(|reference| object(*reference)))
+        .collect::<Result<_, _>>()?;
+    Ok(ResolutionRecord {
+        wait: progress.wait,
+        visit: progress.visit,
+        answers: progress.answers.clone(),
+        selections,
+        values,
+    })
+}
+
+/// Add the progress of the one pause that the graph holds.
+pub(super) fn record_progress(
+    graph: &mut super::SemanticReferenceGraph,
+    progress: Option<SemanticResolutionProgress>,
+) {
+    if graph.pending_continuation_count() == 1 {
+        graph.resolution_progress = progress;
+    }
+}
+
+/// The recorded progress of the pause, unless a linear prefix of one value
+/// choice rebuilds it.
+pub(in crate::game) fn resolution_progress(engine: &MagicEngine) -> Option<ResolutionRecord> {
+    let progress = crate::game::resolution_evaluation::resolution_progress(engine)?;
+    let cursor = engine.in_flight.as_ref()?;
+    if matches!(cursor.stage, InFlightStage::ValueChoice { .. })
+        && let InFlightSubject::ResolutionAbility(object) = cursor.subject
+        && let Some(evaluation) = cursor.evaluation.as_ref()
+        && linear_prefix(engine, object, cursor.decision_player, evaluation).is_some()
+    {
+        return None;
+    }
+    Some(progress)
 }

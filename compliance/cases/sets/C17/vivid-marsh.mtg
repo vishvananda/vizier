@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.C17.vivid-marsh";
+case = "Vivid Marsh enters tapped with two charge counters and makes any color for one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Vivid Marsh"];
+covers = ["614.1c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "20b32052-f66f-4eb8-b56e-00d531907f19" as $card { owner = A; zone = hand; }
+  card oracle "20b32052-f66f-4eb8-b56e-00d531907f19" as $m0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "20b32052-f66f-4eb8-b56e-00d531907f19" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "20b32052-f66f-4eb8-b56e-00d531907f19" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "20b32052-f66f-4eb8-b56e-00d531907f19" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $w { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $g { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A play $card;
+  A cast $w;
+  A cast $u;
+  A cast $r targeting B;
+  A cast $g targeting B;
+}

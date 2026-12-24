@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BFZ.murk-strider";
+case = "A Strider that processes returns a creature to its owner's hand and a second one that declines returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Murk Strider"];
+covers = ["702.114a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "386b8c1f-620c-4561-a9d5-d01e2eb5f12a" as $card { owner = A; zone = hand; }
+  card oracle "386b8c1f-620c-4561-a9d5-d01e2eb5f12a" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x1 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2 { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$x1];
+  A cast $second;
+  A choose for $second choice 0 = $big;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.urborg-phantom-no-block";
+case = "Urborg Phantom cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Urborg Phantom"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "f8b5d2f4-58a8-408c-bb67-6b5f9ba5b678" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

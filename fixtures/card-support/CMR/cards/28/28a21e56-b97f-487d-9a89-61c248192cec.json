@@ -5,8 +5,15 @@
   "collector_numbers": [
     "320"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.CMR.loreseeker-s-stone",
+    "set.CMR.loreseeker-s-stone-short",
+    "set.CMR.loreseeker-s-stone-short-partner"
+  ]
 }

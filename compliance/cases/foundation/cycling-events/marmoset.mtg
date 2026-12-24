@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.cycling_events.marmoset";
+case = "Prickly Marmoset observes a card cycled by its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-marmoset"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "07237694-b5d5-4c92-a429-55e343b8dd1c" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+  card oracle "a1ef3b31-b996-48ea-967a-2b56fb2fb22b" as $observer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 1;
+}

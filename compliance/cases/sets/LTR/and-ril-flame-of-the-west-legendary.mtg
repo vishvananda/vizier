@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.and-ril-flame-of-the-west-legendary";
+case = "A legendary attacker makes two Spirits that are tapped and attacking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Andúril, Flame of the West"];
+covers = ["508.4", "702.9b", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "e6521404-8474-4727-b2d0-537d15d8a63f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $isa;
+  A attack [$isa] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

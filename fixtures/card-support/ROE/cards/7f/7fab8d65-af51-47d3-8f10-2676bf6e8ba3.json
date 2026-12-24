@@ -5,8 +5,16 @@
   "collector_numbers": [
     "227"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.CMM.eldrazi-temple",
+    "set.CMM.eldrazi-temple-ability",
+    "set.CMM.eldrazi-temple-other",
+    "set.CMM.eldrazi-temple-spell"
+  ]
 }

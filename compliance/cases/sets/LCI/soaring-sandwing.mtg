@@ -10,7 +10,16 @@ covers = ["509.1b", "603.2", "701.23a", "701.24a", "702.9a", "702.9b", "702.29a"
 state {
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { white: 6, colorless: 4 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
   card "Soaring Sandwing" as $entering { owner = A; controller = A; zone = hand; }
   card "Soaring Sandwing" as $cycler { owner = A; controller = A; zone = hand; }
   card "Soaring Sandwing" as $declining_cycler { owner = A; zone = hand; }

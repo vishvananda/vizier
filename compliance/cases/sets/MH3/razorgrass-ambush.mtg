@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MH3.razorgrass-ambush";
+case = "One Razorgrass Ambush deals three damage to an attacking creature and another to a blocking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Razorgrass Ambush // Razorgrass Field"];
+covers = ["120.3e", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "5da954fa-9001-4557-825c-1462035d21ed" as $card { owner = A; zone = hand; }
+  card oracle "5da954fa-9001-4557-825c-1462035d21ed" as $card2 { owner = A; zone = hand; }
+  card oracle "3beba02f-4d50-4a93-a13b-78d4595bfbfc" as $atk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3beba02f-4d50-4a93-a13b-78d4595bfbfc" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$atk] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $atk];
+  A cast $card targeting $atk hold;
+  A pass priority;
+  B pass priority;
+  A cast $card2 targeting $blk hold;
+  A pass priority;
+  B pass priority;
+}

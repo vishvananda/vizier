@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.XLN.fell-flagship-crew-pirate";
+case = "A Pirate pumped to three power crews Fell Flagship alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Fell Flagship"];
+covers = ["702.122a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e5afa88a-8bde-47fe-a890-3759f807360f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $bgob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bauble;
+  A activate $card ability printed 3 choosing { sacrifice = $gob; };
+}

@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.attached-combat.attacker";
+case = "A creature with an unblockable effect rejects an otherwise legal blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "parsed-oracle", "aura", "combat"];
+covers = ["303.4", "509.1b", "611.3b"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card "Runeclaw Bear" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Aether Tunnel" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

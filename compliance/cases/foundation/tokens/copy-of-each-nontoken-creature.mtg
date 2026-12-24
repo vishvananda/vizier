@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.tokens.copy_of_each_nontoken_creature";
+case = "Each nontoken creature of the caster gets one copy that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tokens"];
+covers = ["608.2f", "707.2", "707.9b", "704.5j"];
+
+state {
+  mana A = { blue: 2, colorless: 5 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d3678fce-6897-4f2c-bf50-243facb6581b" as $incursion { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $hound { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $other { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $incursion;
+}

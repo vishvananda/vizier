@@ -1,6 +1,5 @@
 //! One counter collector for ordinary, variable, and conditional entry replacements.
 use super::{AbilityDefId, BTreeMap, CardDefId, CardPack, CardPackError, StaticOperation};
-use vizier_content_magic::entry_counter_quantity::{EntryCounterQuantity, EntryCounterQuery};
 
 impl CardPack {
     /// Returns the counters placed on a permanent by its entry replacements.
@@ -100,25 +99,19 @@ impl CardPack {
                 } if power_condition(threshold)? => {
                     (counter, crate::state::GameInt::from(i64::from(count)))
                 }
-                StaticOperation::EntersWithGraveyardCardTypeCounters { counter, card_type } => (
-                    counter,
-                    context
-                        .graveyard_card_types
-                        .get(&card_type)
-                        .copied()
-                        .unwrap_or(crate::state::GameInt::ZERO),
-                ),
                 StaticOperation::EntersWithCounters { counter, count } => {
                     (counter, crate::state::GameInt::from(i64::from(count)))
                 }
-                StaticOperation::EntersWithCountedCounters(quantity) => {
+                StaticOperation::EntersWithCountersByCount { counter, register } => {
+                    let program = ability
+                        .programs
+                        .replacement
+                        .ok_or(CardPackError::EntryCounterOverflow)?;
                     let count = context
                         .prospective_count
-                        .map_or(Ok(0), |count| count(quantity.query))?;
-                    let count = count
-                        .checked_add(i64::from(quantity.offset))
-                        .ok_or(CardPackError::EntryCounterOverflow)?;
-                    (quantity.counter, crate::state::GameInt::from(count))
+                        .map_or(Ok(0), |count| count(program, register))?;
+                    // A negative number is zero (rule 107.1b).
+                    (counter, crate::state::GameInt::from(count.max(0)))
                 }
                 StaticOperation::EntersWithVariableCounters { counter } => {
                     let count = context.chosen_x.unwrap_or(crate::state::GameInt::ZERO);
@@ -129,6 +122,15 @@ impl CardPack {
                 }
                 _ => continue,
             };
+            // An entry replacement under a condition applies while the
+            // condition holds (rule 614.12).
+            if let Some(program) = ability.programs.condition
+                && !context
+                    .condition
+                    .map_or(Ok(false), |holds| holds(program))?
+            {
+                continue;
+            }
             let kind = crate::game::source_counter::kind_id(counter);
             if count == crate::state::GameInt::ZERO {
                 continue;
@@ -163,13 +165,7 @@ impl CardPack {
             .any(|ability| {
                 matches!(
                     self.replacement_operation(ability),
-                    Some(
-                        StaticOperation::EntersWithCountersIfCreatureDiedThisTurn { .. }
-                            | StaticOperation::EntersWithCountedCounters(EntryCounterQuantity {
-                                query: EntryCounterQuery::CreaturesDiedThisTurn,
-                                ..
-                            })
-                    )
+                    Some(StaticOperation::EntersWithCountersIfCreatureDiedThisTurn { .. })
                 )
             })
     }

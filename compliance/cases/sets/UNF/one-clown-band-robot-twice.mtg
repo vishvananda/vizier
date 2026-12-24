@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.UNF.one-clown-band-robot-twice";
+case = "A Robot can be targeted by the second activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "One-Clown Band"];
+covers = ["115.1c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "eeaa03c9-533f-4067-a2c8-86f3b9e58583" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87e8c044-5f83-437d-a89e-8a95559045f6" as $robot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $robot;
+  A activate $card ability printed 1 targeting $card;
+}

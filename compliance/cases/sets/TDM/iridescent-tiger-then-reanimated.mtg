@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.iridescent-tiger-then-reanimated";
+case = "Zombify paid from the mana of a cast Iridescent Tiger leaves one mana because the reanimated Tiger adds none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Iridescent Tiger"];
+covers = ["603.4", "603.6a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ce09c5b0-9dd4-4f73-9f3f-dfbd829813e4" as $dead { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "ce09c5b0-9dd4-4f73-9f3f-dfbd829813e4" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $zombify targeting $dead;
+}

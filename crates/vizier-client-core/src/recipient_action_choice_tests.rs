@@ -123,6 +123,7 @@ fn maps_typed_mana_ability_and_outside_definition_without_display_lookup() {
             source: 9,
             ordinal: 2,
             mana: Some(mtg::ManaKind::Green as i32),
+            mana_combination: None,
             triggered_mana: None,
             sacrifice: None,
             counters_removed: None,

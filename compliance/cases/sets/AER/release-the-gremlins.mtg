@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AER.release-the-gremlins";
+case = "With X of 2, one artifact is destroyed, an indestructible one stays, and the caster gets two red 2/2 Gremlins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Release the Gremlins"];
+covers = ["107.3a", "701.8a", "702.12b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3b583358-d0d5-4f53-b06c-c6439156e684" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$jar, $myr]; variable x = 2; };
+}

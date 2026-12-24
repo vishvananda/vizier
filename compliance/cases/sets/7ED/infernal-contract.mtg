@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.7ED.infernal-contract";
+case = "Infernal Contract draws four cards and its controller loses 9 of 17 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Infernal Contract"];
+covers = ["121.1", "107.1a", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 17; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "4372205f-45e6-49c7-b1fd-13a41e20d4de" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fifth;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fourth;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first;
+  }
+}
+
+actions {
+  A cast $card;
+}

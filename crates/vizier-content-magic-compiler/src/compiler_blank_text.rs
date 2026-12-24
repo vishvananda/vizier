@@ -1,46 +1,9 @@
 //! Diagnostics for otherwise blank faces.
-use super::CompiledAbility;
-use crate::source::NormalizedFace;
-use crate::{CardCoverage, Diagnostic, UnsupportedReason};
+#[cfg(test)]
 use vizier_rules::Ruleset;
-
-pub(super) fn lower(
-    face: &NormalizedFace,
-    face_index: usize,
-    clause_count: usize,
-    ruleset: &Ruleset,
-    abilities: &mut Vec<CompiledAbility>,
-    coverage: &mut CardCoverage,
-) {
-    if super::basic_land_mana::has_intrinsic_mana(face) {
-        super::basic_land_mana::lower_for_face(face, face_index, ruleset, abilities, coverage);
-    } else if clause_count == 0
-        && !face
-            .type_line
-            .subtypes
-            .iter()
-            .any(|subtype| subtype == "Room")
-        && !face
-            .type_line
-            .card_types
-            .iter()
-            .any(|value| value == "Creature")
-    {
-        coverage.diagnostics.push(Diagnostic {
-            reason: UnsupportedReason::UnsupportedSyntax,
-            face: Some(face_index),
-            ability: None,
-            source_start: 0,
-            source_end: 0,
-            detail: "blank Oracle text is executable only for vanilla creatures or basic lands"
-                .to_owned(),
-        });
-    }
-}
 
 #[cfg(test)]
 pub(super) fn assert_cycling_dual_intrinsic_mana(ruleset: &Ruleset) {
-    use crate::ManaColor;
     // Reminder text must not replace the two subtype abilities with a third
     // choice ability, including when other rules text is present.
     for produced_mana in [None, Some(vec!["G", "U"])] {
@@ -70,10 +33,8 @@ pub(super) fn assert_cycling_dual_intrinsic_mana(ruleset: &Ruleset) {
             })
             .collect::<Vec<_>>();
         assert_eq!(mana.len(), 2);
-        for (ability, color) in mana.iter().zip([ManaColor::Blue, ManaColor::Green]) {
+        for ability in &mana {
             assert_eq!(ability.syntax_form, "structured.basic_land_mana");
-            assert!(matches!(ability.spec.effects.as_slice(),
-                [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, .. })] if choices == &[vec![color]]));
         }
         assert!(
             compiled

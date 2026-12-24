@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.bone-sabres";
+case = "Bone Sabres puts four +1/+1 counters on the attacking equipped creature only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Bone Sabres"];
+covers = ["508.1m", "603.2", "702.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "7ef45067-74bd-4df8-9f95-621761a0b4a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bearer;
+  A attack [$bearer, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

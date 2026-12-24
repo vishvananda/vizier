@@ -1,8 +1,14 @@
 {
-  "-3": {
+  "-4": {
     "name": "Rebel Token",
     "cost": "",
     "type": "Token Creature — Rebel",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Phyrexian Horror Token",
+    "cost": "",
+    "type": "Token Creature — Phyrexian Horror",
     "rules_text": ""
   },
   "-2": {
@@ -18,363 +24,1119 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Vivisection Evangelist",
+    "cost": "3WB",
+    "type": "Creature — Phyrexian Cleric",
+    "rules_text": "Vigilance\nCorrupted — When this creature enters, if an opponent has three or more poison counters, destroy target creature or planeswalker an opponent controls."
+  },
+  "1": {
+    "name": "Vat Emergence",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Put target creature card from a graveyard onto the battlefield under your control. Proliferate."
+  },
+  "2": {
     "name": "Swooping Lookout",
     "cost": "W",
     "type": "Artifact Creature — Phyrexian Construct",
     "rules_text": "Flying, Vigilance"
   },
-  "1": {
+  "3": {
+    "name": "Unnatural Restoration",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Return target permanent card from your graveyard to your hand. Proliferate."
+  },
+  "4": {
     "name": "Copper Longlegs",
     "cost": "1G",
     "type": "Creature — Phyrexian Spider",
     "rules_text": "Reach\n{1}{G}, Sacrifice this creature: Proliferate."
   },
-  "2": {
+  "5": {
     "name": "Tyrranax Atrocity",
     "cost": "3GG",
     "type": "Creature — Phyrexian Dinosaur",
     "rules_text": "Haste\nToxic 3"
   },
-  "3": {
+  "6": {
     "name": "Mirran Safehouse",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "As long as this artifact is on the battlefield, it has all activated abilities of all land cards in all graveyards."
   },
-  "4": {
+  "7": {
+    "name": "Bloated Contaminator",
+    "cost": "2G",
+    "type": "Creature — Phyrexian Beast",
+    "rules_text": "Trample\nToxic 1\nWhenever this creature deals combat damage to a player, proliferate."
+  },
+  "8": {
+    "name": "Dross Skullbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, Sacrifice this artifact: Draw a card.\n{2}{B}, Sacrifice this artifact: Return target creature card from your graveyard to your hand. Draw a card. Activate only as a sorcery."
+  },
+  "9": {
+    "name": "Malcator, Purity Overseer",
+    "cost": "1WU",
+    "type": "Legendary Creature — Phyrexian Elephant Wizard",
+    "rules_text": "When Malcator enters, create a 3/3 colorless Phyrexian Golem artifact creature token.\nAt the beginning of your end step, if three or more artifacts entered the battlefield under your control this turn, create a 3/3 colorless Phyrexian Golem artifact creature token."
+  },
+  "10": {
+    "name": "Armored Scrapgorger",
+    "cost": "1G",
+    "type": "Creature — Phyrexian Beast",
+    "rules_text": "This creature gets +3/+0 as long as it has three or more oil counters on it.\n{T}: Add one mana of any color.\nWhenever this creature becomes tapped, exile target card from a graveyard and put an oil counter on this creature."
+  },
+  "11": {
+    "name": "Vat of Rebirth",
+    "cost": "B",
+    "type": "Artifact",
+    "rules_text": "Whenever another artifact or creature you control is put into a graveyard from the battlefield, put an oil counter on this artifact.\n{2}{B}, {T}, Remove four oil counters from this artifact: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery."
+  },
+  "12": {
     "name": "Staff of Compleation",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}, Pay 1 life: Destroy target permanent you own.\n{T}, Pay 2 life: Add one mana of any color.\n{T}, Pay 3 life: Proliferate.\n{T}, Pay 4 life: Draw a card.\n{5}: Untap this artifact."
   },
-  "5": {
+  "13": {
     "name": "Prophetic Prism",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color."
   },
-  "6": {
+  "14": {
     "name": "Jawbone Duelist",
     "cost": "1W",
     "type": "Creature — Phyrexian Soldier",
     "rules_text": "Double strike\nToxic 1"
   },
-  "7": {
+  "15": {
     "name": "Plated Onslaught",
     "cost": "3WW",
     "type": "Instant",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nCreatures you control get +2/+1 until end of turn."
+    "rules_text": "Affinity for artifacts\nCreatures you control get +2/+1 until end of turn."
   },
-  "8": {
+  "16": {
+    "name": "Mesmerizing Dose",
+    "cost": "1UU",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature, then proliferate.\nEnchanted creature doesn't untap during its controller's untap step."
+  },
+  "17": {
     "name": "Pestilent Syphoner",
     "cost": "1B",
     "type": "Creature — Phyrexian Insect",
     "rules_text": "Flying\nToxic 1"
   },
-  "9": {
+  "18": {
+    "name": "Contagious Vorrac",
+    "cost": "2G",
+    "type": "Creature — Phyrexian Boar Beast",
+    "rules_text": "When this creature enters, look at the top four cards of your library. You may reveal a land card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. If you didn't put a card into your hand this way, proliferate."
+  },
+  "19": {
+    "name": "Terramorphic Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "20": {
+    "name": "Slaughter Singer",
+    "cost": "GW",
+    "type": "Creature — Phyrexian Cleric",
+    "rules_text": "Toxic 2\nWhenever another creature you control with toxic attacks, it gets +1/+1 until end of turn."
+  },
+  "21": {
+    "name": "Thrill of Possibility",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards."
+  },
+  "22": {
+    "name": "Leonin Lightbringer",
+    "cost": "2W",
+    "type": "Creature — Cat Rebel",
+    "rules_text": "Ward {2}\nAs long as this creature is equipped, it gets +1/+1."
+  },
+  "23": {
+    "name": "Mirran Bardiche",
+    "cost": "4W",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +2/+1 and has vigilance.\nEquip {3}{W}"
+  },
+  "24": {
+    "name": "Oil-Gorger Troll",
+    "cost": "3GG",
+    "type": "Creature — Phyrexian Troll Warrior",
+    "rules_text": "When this creature enters, you gain 3 life. Then if you control a permanent with an oil counter on it, draw a card."
+  },
+  "25": {
+    "name": "Whisper of the Dross",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -1/-1 until end of turn. Proliferate."
+  },
+  "26": {
+    "name": "The Seedcore",
+    "cost": "",
+    "type": "Land — Sphere",
+    "rules_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast Phyrexian creature spells.\nCorrupted — {T}: Target 1/1 creature gets +2/+1 until end of turn. Activate only if an opponent has three or more poison counters."
+  },
+  "27": {
+    "name": "Reject Imperfection",
+    "cost": "1UU",
+    "type": "Instant",
+    "rules_text": "Counter target spell. If that spell's mana value was 3 or less, proliferate."
+  },
+  "28": {
+    "name": "Meldweb Curator",
+    "cost": "3U",
+    "type": "Creature — Phyrexian Wizard",
+    "rules_text": "When this creature enters, put up to one target instant or sorcery card from your graveyard on top of your library."
+  },
+  "29": {
+    "name": "Koth, Fire of Resistance",
+    "cost": "2RR",
+    "type": "Legendary Planeswalker — Koth",
+    "rules_text": "+2: Search your library for a basic Mountain card, reveal it, put it into your hand, then shuffle.\n−3: Koth deals damage to target creature equal to the number of Mountains you control.\n−7: You get an emblem with \"Whenever a Mountain you control enters, this emblem deals 4 damage to any target.\""
+  },
+  "30": {
+    "name": "Sylvok Battle-Chair",
+    "cost": "4GG",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +4/+4 and has trample.\nEquip {5}{G}{G}"
+  },
+  "31": {
     "name": "Bladed Ambassador",
     "cost": "1W",
     "type": "Creature — Phyrexian Soldier",
     "rules_text": "This creature enters with an oil counter on it.\n{1}, Remove an oil counter from this creature: This creature gains indestructible until end of turn."
   },
-  "10": {
+  "32": {
     "name": "Duelist of Deep Faith",
     "cost": "1W",
     "type": "Creature — Phyrexian Soldier",
     "rules_text": "Toxic 1\nDuring your turn, this creature has first strike."
   },
-  "11": {
+  "33": {
+    "name": "Vraska's Fall",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Each opponent sacrifices a creature or planeswalker of their choice and gets a poison counter."
+  },
+  "34": {
+    "name": "Dune Mover",
+    "cost": "2",
+    "type": "Artifact Creature — Phyrexian Golem",
+    "rules_text": "Toxic 1\nWhen this creature enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top."
+  },
+  "35": {
+    "name": "Maze Skullbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, Sacrifice this artifact: Draw a card.\n{2}{G}, Sacrifice this artifact: Target creature you control gets +3/+3 and gains trample until end of turn. Draw a card. Activate only as a sorcery."
+  },
+  "36": {
+    "name": "Veil of Assimilation",
+    "cost": "1W",
+    "type": "Artifact",
+    "rules_text": "Whenever this artifact or another artifact you control enters, target creature you control gets +1/+1 and gains vigilance until end of turn."
+  },
+  "37": {
     "name": "Prologue to Phyresis",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Each opponent gets a poison counter.\nDraw a card."
   },
-  "12": {
+  "38": {
+    "name": "Anoint with Affliction",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Exile target creature if it has mana value 3 or less.\nCorrupted — Exile that creature instead if its controller has three or more poison counters."
+  },
+  "39": {
+    "name": "Feed the Infection",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "You draw three cards and you lose 3 life.\nCorrupted — Each opponent who has three or more poison counters loses 3 life."
+  },
+  "40": {
     "name": "Resistance Skywarden",
     "cost": "3RR",
     "type": "Creature — Ogre Rebel",
     "rules_text": "Reach, Menace"
   },
-  "13": {
+  "41": {
+    "name": "Necrosquito",
+    "cost": "3B",
+    "type": "Creature — Phyrexian Insect",
+    "rules_text": "Flying\nThis creature enters with two oil counters on it.\nThis creature gets +1/+1 for each oil counter on it.\nWhenever another creature or artifact you control is put into a graveyard from the battlefield, put an oil counter on this creature."
+  },
+  "42": {
+    "name": "Tainted Observer",
+    "cost": "1GU",
+    "type": "Creature — Phyrexian Bird",
+    "rules_text": "Flying\nToxic 1\nWhenever another creature you control enters, you may pay {2}. If you do, proliferate."
+  },
+  "43": {
+    "name": "Tyvar's Stand",
+    "cost": "XG",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +X/+X and gains hexproof and indestructible until end of turn."
+  },
+  "44": {
+    "name": "Basilica Skullbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, Sacrifice this artifact: Draw a card.\n{2}{W}, Sacrifice this artifact: Target creature you control gets +2/+2 and gains flying until end of turn. Draw a card. Activate only as a sorcery."
+  },
+  "45": {
     "name": "Incubation Sac",
     "cost": "G",
     "type": "Artifact",
     "rules_text": "This artifact enters with three oil counters on it.\n{4}, {T}, Remove an oil counter from this artifact: Create a 3/3 colorless Phyrexian Golem artifact creature token. Activate only as a sorcery."
   },
-  "14": {
+  "46": {
+    "name": "Ruthless Predation",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control gets +1/+2 until end of turn. It fights target creature you don't control."
+  },
+  "47": {
+    "name": "Cacophony Scamp",
+    "cost": "R",
+    "type": "Creature — Phyrexian Goblin Warrior",
+    "rules_text": "Whenever this creature deals combat damage to a player, you may sacrifice it. If you do, proliferate.\nWhen this creature dies, it deals damage equal to its power to any target."
+  },
+  "48": {
+    "name": "Transplant Theorist",
+    "cost": "3U",
+    "type": "Artifact Creature — Phyrexian Artificer",
+    "rules_text": "Whenever this creature or another artifact you control enters, you may draw a card. If you do, discard a card.\n{2}: Put target card from your graveyard on the bottom of your library."
+  },
+  "49": {
+    "name": "Porcelain Zealot",
+    "cost": "3W",
+    "type": "Creature — Phyrexian Soldier",
+    "rules_text": "At the beginning of combat on your turn, target creature you control gets +1/+1 until end of turn. If that creature has toxic, instead it gets +2/+2 until end of turn."
+  },
+  "50": {
+    "name": "Cruel Grimnarch",
+    "cost": "5B",
+    "type": "Creature — Phyrexian Cleric",
+    "rules_text": "Deathtouch\nWhen this creature enters, each opponent discards a card. For each opponent who can't, you gain 4 life."
+  },
+  "51": {
+    "name": "Goldwarden's Helm",
+    "cost": "2W",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +0/+1.\nEquip {1}{W}"
+  },
+  "52": {
+    "name": "Dragonwing Glider",
+    "cost": "3RR",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +2/+2 and has flying and haste.\nEquip {3}{R}{R}"
+  },
+  "53": {
+    "name": "Trawler Drake",
+    "cost": "2U",
+    "type": "Creature — Phyrexian Drake",
+    "rules_text": "Flying\nThis creature enters with an oil counter on it.\nThis creature gets +1/+1 for each oil counter on it.\nWhenever you cast a noncreature spell, put an oil counter on this creature."
+  },
+  "54": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "15": {
+  "55": {
+    "name": "Norn's Wellspring",
+    "cost": "1W",
+    "type": "Artifact",
+    "rules_text": "Whenever a creature you control dies, scry 1 and put an oil counter on this artifact.\n{1}, {T}, Remove two oil counters from this artifact: Draw a card."
+  },
+  "56": {
+    "name": "Cutthroat Centurion",
+    "cost": "2B",
+    "type": "Artifact Creature — Phyrexian Warrior",
+    "rules_text": "Sacrifice another artifact or creature: This creature gets +2/+2 until end of turn. Activate only once each turn."
+  },
+  "57": {
+    "name": "Hexgold Slash",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Hexgold Slash deals 2 damage to target creature. If that creature has toxic, Hexgold Slash deals 4 damage to that creature instead."
+  },
+  "58": {
+    "name": "Bring the Ending",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {2}.\nCorrupted — Counter that spell instead if its controller has three or more poison counters."
+  },
+  "59": {
     "name": "Ichorspit Basilisk",
     "cost": "2G",
     "type": "Creature — Phyrexian Basilisk",
     "rules_text": "Deathtouch\nToxic 1"
   },
-  "16": {
+  "60": {
+    "name": "Blackcleave Cliffs",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {B} or {R}."
+  },
+  "61": {
+    "name": "Elesh Norn, Mother of Machines",
+    "cost": "4W",
+    "type": "Legendary Creature — Phyrexian Praetor",
+    "rules_text": "Vigilance\nIf a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nPermanents entering don't cause abilities of permanents your opponents control to trigger."
+  },
+  "62": {
+    "name": "Mercurial Spelldancer",
+    "cost": "1U",
+    "type": "Creature — Phyrexian Rogue",
+    "rules_text": "This creature can't be blocked.\nWhenever you cast a noncreature spell, put an oil counter on this creature.\nWhenever this creature deals combat damage to a player, you may remove two oil counters from it. If you do, when you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy."
+  },
+  "63": {
+    "name": "Flensing Raptor",
+    "cost": "2W",
+    "type": "Creature — Phyrexian Bird",
+    "rules_text": "Flying\nToxic 1\nWhen this creature enters, another target creature you control with toxic gets +1/+1 and gains flying until end of turn."
+  },
+  "64": {
     "name": "Predation Steward",
     "cost": "1G",
     "type": "Creature — Phyrexian Elf Warrior",
     "rules_text": "This creature enters with two oil counters on it.\n{2}{G}, {T}, Remove an oil counter from this creature: Target creature gets +2/+2 until end of turn. Activate only as a sorcery."
   },
-  "17": {
+  "65": {
+    "name": "Furnace Punisher",
+    "cost": "2R",
+    "type": "Creature — Phyrexian Warrior",
+    "rules_text": "Menace\nAt the beginning of each player's upkeep, this creature deals 2 damage to that player unless they control two or more basic lands."
+  },
+  "66": {
     "name": "Gitaxian Raptor",
     "cost": "2U",
     "type": "Creature — Phyrexian Bird",
     "rules_text": "Flying\nThis creature enters with three oil counters on it.\nRemove an oil counter from this creature: This creature gets +1/-1 until end of turn."
   },
-  "18": {
+  "67": {
     "name": "Planar Disruption",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact, creature, or planeswalker\nEnchanted permanent can't attack or block, and its activated abilities can't be activated."
   },
-  "19": {
+  "68": {
     "name": "Titanic Growth",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +4/+4 until end of turn."
   },
-  "20": {
+  "69": {
+    "name": "Vulshok Splitter",
+    "cost": "3R",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature gets +2/+0.\nEquip {2}{R}"
+  },
+  "70": {
+    "name": "Hexgold Hoverwings",
+    "cost": "3W",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nEquipped creature has flying.\nCreatures you control that are equipped get +1/+0.\nEquip {2}{W}"
+  },
+  "71": {
+    "name": "Blazing Crescendo",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+1 until end of turn.\nExile the top card of your library. Until the end of your next turn, you may play that card."
+  },
+  "72": {
+    "name": "The Monumental Facade",
+    "cost": "",
+    "type": "Land — Sphere",
+    "rules_text": "This land enters with two oil counters on it.\n{T}: Add {C}.\n{T}, Remove an oil counter from this land: Put an oil counter on target artifact or creature you control. Activate only as a sorcery."
+  },
+  "73": {
     "name": "Infectious Inquiry",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "You draw two cards and you lose 2 life. Each opponent gets a poison counter."
   },
-  "21": {
+  "74": {
+    "name": "Gleeful Demolition",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact. If you controlled that artifact, create three 1/1 red Phyrexian Goblin creature tokens."
+  },
+  "75": {
+    "name": "Lattice-Blade Mantis",
+    "cost": "3G",
+    "type": "Creature — Phyrexian Insect",
+    "rules_text": "This creature enters with two oil counters on it.\nWhenever this creature attacks, you may remove an oil counter from it. If you do, untap it and it gets +1/+1 until end of turn."
+  },
+  "76": {
     "name": "Myr Convert",
     "cost": "2",
     "type": "Artifact Creature — Phyrexian Myr",
     "rules_text": "Toxic 1\n{T}, Pay 2 life: Add one mana of any color."
   },
-  "22": {
+  "77": {
+    "name": "Chrome Prowler",
+    "cost": "2U",
+    "type": "Artifact Creature — Phyrexian Cat",
+    "rules_text": "Flash\nWhen this creature enters, tap target creature an opponent controls."
+  },
+  "78": {
+    "name": "Surgical Skullbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, Sacrifice this artifact: Draw a card.\n{2}{U}, Sacrifice this artifact: Return target creature to its owner's hand. Draw a card. Activate only as a sorcery."
+  },
+  "79": {
     "name": "Tyrranax Rex",
     "cost": "4GGG",
     "type": "Creature — Phyrexian Dinosaur",
     "rules_text": "This spell can't be countered.\nTrample, ward {4}, haste\nToxic 4"
   },
-  "23": {
+  "80": {
     "name": "Distorted Curiosity",
     "cost": "2U",
     "type": "Sorcery",
     "rules_text": "Corrupted — This spell costs {2} less to cast if an opponent has three or more poison counters.\nDraw two cards."
   },
-  "24": {
+  "81": {
+    "name": "Tablet of Compleation",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{T}: Put an oil counter on this artifact.\n{T}: Add {C}. Activate only if this artifact has two or more oil counters on it.\n{1}, {T}: Draw a card. Activate only if this artifact has five or more oil counters on it."
+  },
+  "82": {
+    "name": "Eye of Malcator",
+    "cost": "2U",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, scry 2.\nWhenever another artifact you control enters, this artifact becomes a 4/4 Phyrexian Eye artifact creature until end of turn."
+  },
+  "83": {
+    "name": "Exuberant Fuseling",
+    "cost": "R",
+    "type": "Creature — Phyrexian Goblin Warrior",
+    "rules_text": "Trample\nThis creature gets +1/+0 for each oil counter on it.\nWhen this creature enters and whenever another creature or artifact you control is put into a graveyard from the battlefield, put an oil counter on this creature."
+  },
+  "84": {
+    "name": "Venomous Brutalizer",
+    "cost": "2GG",
+    "type": "Creature — Phyrexian Knight",
+    "rules_text": "Toxic 3\nWhen this creature enters, you may pay {1}{G}. If you do, proliferate."
+  },
+  "85": {
+    "name": "Furnace Skullbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, Sacrifice this artifact: Draw a card.\n{1}{R}, Sacrifice this artifact: Put two oil counters on target artifact or creature you control. Draw a card. Activate only as a sorcery."
+  },
+  "86": {
+    "name": "Zealot's Conviction",
+    "cost": "W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nEnchanted creature gets +1/+1.\nCorrupted — As long as an opponent has three or more poison counters, enchanted creature gets an additional +1/+0 and has first strike."
+  },
+  "87": {
     "name": "Rustvine Cultivator",
     "cost": "G",
     "type": "Creature — Phyrexian Elf Druid",
     "rules_text": "{T}: Put an oil counter on this creature.\n{T}, Remove an oil counter from this creature: Untap target land."
   },
-  "25": {
+  "88": {
+    "name": "Infectious Bite",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature you control deals damage equal to its power to target creature you don't control. Each opponent gets a poison counter."
+  },
+  "89": {
+    "name": "Urabrask's Forge",
+    "cost": "2R",
+    "type": "Artifact",
+    "rules_text": "At the beginning of combat on your turn, put an oil counter on this artifact, then create an X/1 red Phyrexian Horror creature token with trample and haste, where X is the number of oil counters on this artifact. Sacrifice that token at the beginning of the next end step."
+  },
+  "90": {
+    "name": "Necrogen Rotpriest",
+    "cost": "2BG",
+    "type": "Creature — Phyrexian Zombie Cleric",
+    "rules_text": "Toxic 2\nWhenever a creature you control with toxic deals combat damage to a player, that player gets an additional poison counter.\n{1}{B}{G}: Target creature you control with toxic gains deathtouch until end of turn."
+  },
+  "91": {
+    "name": "Vindictive Flamestoker",
+    "cost": "R",
+    "type": "Creature — Phyrexian Wizard",
+    "rules_text": "Whenever you cast a noncreature spell, put an oil counter on this creature.\n{6}{R}, Sacrifice this creature: Discard your hand, then draw four cards. This ability costs {1} less to activate for each oil counter on this creature."
+  },
+  "92": {
+    "name": "Prosthetic Injector",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +0/+2 and has toxic 1.\nEquip {1}"
+  },
+  "93": {
     "name": "The Dross Pits",
     "cost": "",
     "type": "Land — Sphere",
     "rules_text": "This land enters tapped.\n{T}: Add {B}.\n{1}{B}, {T}, Sacrifice this land: Draw a card."
   },
-  "26": {
+  "94": {
     "name": "Bilious Skulldweller",
     "cost": "B",
     "type": "Creature — Phyrexian Insect",
     "rules_text": "Deathtouch\nToxic 1"
   },
-  "27": {
+  "95": {
     "name": "Furnace Strider",
     "cost": "4R",
     "type": "Creature — Phyrexian Beast",
     "rules_text": "This creature enters with two oil counters on it.\nRemove an oil counter from this creature: Target creature you control gains haste until end of turn."
   },
-  "28": {
+  "96": {
+    "name": "Magmatic Sprinter",
+    "cost": "2R",
+    "type": "Creature — Phyrexian Warrior",
+    "rules_text": "Haste\nWhen this creature enters, put two oil counters on target artifact or creature you control.\nAt the beginning of your end step, return this creature to its owner's hand unless you remove two oil counters from it."
+  },
+  "97": {
+    "name": "Migloz, Maze Crusher",
+    "cost": "1RG",
+    "type": "Legendary Creature — Phyrexian Beast",
+    "rules_text": "Migloz enters with five oil counters on it.\n{1}, Remove an oil counter from Migloz: It gains vigilance and menace until end of turn.\n{2}, Remove two oil counters from Migloz: It gets +2/+2 until end of turn.\n{3}, Remove three oil counters from Migloz: Destroy target artifact or enchantment."
+  },
+  "98": {
     "name": "The Fair Basilica",
     "cost": "",
     "type": "Land — Sphere",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\n{1}{W}, {T}, Sacrifice this land: Draw a card."
   },
-  "29": {
+  "99": {
+    "name": "Chittering Skitterling",
+    "cost": "2B",
+    "type": "Creature — Phyrexian Rat",
+    "rules_text": "Corrupted — Sacrifice an artifact or creature: Draw a card. Activate only if an opponent has three or more poison counters and only once each turn."
+  },
+  "100": {
     "name": "Sawblade Scamp",
     "cost": "R",
     "type": "Creature — Phyrexian Beast",
     "rules_text": "Haste\nWhenever you cast a noncreature spell, put an oil counter on this creature.\n{T}, Remove an oil counter from this creature: It deals 1 damage to each opponent."
   },
-  "30": {
+  "101": {
+    "name": "Fleshless Gladiator",
+    "cost": "1B",
+    "type": "Creature — Phyrexian Skeleton",
+    "rules_text": "Corrupted — {2}{B}: Return this card from your graveyard to the battlefield tapped. You lose 1 life. Activate only if an opponent has three or more poison counters."
+  },
+  "102": {
+    "name": "Orthodoxy Enforcer",
+    "cost": "3W",
+    "type": "Creature — Phyrexian Cleric",
+    "rules_text": "Vigilance\nThis creature gets +2/+0 as long as you control two or more artifacts."
+  },
+  "103": {
+    "name": "Ribskiff",
+    "cost": "4",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Toxic 2\nWhen this Vehicle enters, draw a card.\nCrew 3"
+  },
+  "104": {
     "name": "Ravenous Necrotitan",
     "cost": "2BB",
     "type": "Creature — Phyrexian Horror",
     "rules_text": "Corrupted — When this creature enters, sacrifice a creature unless an opponent has three or more poison counters."
   },
-  "31": {
+  "105": {
     "name": "Barbed Batterfist",
     "cost": "1R",
     "type": "Artifact — Equipment",
     "rules_text": "For Mirrodin!\nEquipped creature gets +1/-1.\nEquip {1}"
   },
-  "32": {
+  "106": {
+    "name": "Razorverge Thicket",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {G} or {W}."
+  },
+  "107": {
+    "name": "Jor Kadeen, First Goldwarden",
+    "cost": "RW",
+    "type": "Legendary Creature — Human Rebel",
+    "rules_text": "Trample\nWhenever Jor Kadeen attacks, it gets +X/+X until end of turn, where X is the number of equipped creatures you control. Then if Jor Kadeen's power is 4 or greater, draw a card."
+  },
+  "108": {
+    "name": "Myr Kinsmith",
+    "cost": "4",
+    "type": "Artifact Creature — Myr",
+    "rules_text": "When this creature enters, you may search your library for a Myr card, reveal it, put it into your hand, then shuffle."
+  },
+  "109": {
+    "name": "Unctus's Retrofitter",
+    "cost": "2U",
+    "type": "Creature — Phyrexian Artificer",
+    "rules_text": "Toxic 1\nWhen this creature enters, up to one target artifact you control becomes an artifact creature with base power and toughness 4/4 for as long as this creature remains on the battlefield."
+  },
+  "110": {
+    "name": "Seachrome Coast",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {W} or {U}."
+  },
+  "111": {
+    "name": "Copperline Gorge",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {R} or {G}."
+  },
+  "112": {
+    "name": "Urabrask's Anointer",
+    "cost": "3R",
+    "type": "Artifact Creature — Phyrexian Wizard",
+    "rules_text": "When this creature enters, it deals X damage to any target, where X is the number of permanents you control with oil counters on them."
+  },
+  "113": {
+    "name": "Cinderslash Ravager",
+    "cost": "4RG",
+    "type": "Creature — Phyrexian Warrior",
+    "rules_text": "This spell costs {1} less to cast for each permanent you control with oil counters on it.\nVigilance\nWhen this creature enters, it deals 1 damage to each creature your opponents control."
+  },
+  "114": {
+    "name": "Darkslick Shores",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or fewer other lands.\n{T}: Add {U} or {B}."
+  },
+  "115": {
+    "name": "Rebel Salvo",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Affinity for Equipment\nRebel Salvo deals 5 damage to target creature or planeswalker. That permanent loses indestructible until end of turn."
+  },
+  "116": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "33": {
+  "117": {
+    "name": "Sinew Dancer",
+    "cost": "W",
+    "type": "Creature — Phyrexian Soldier",
+    "rules_text": "{3}{W}, {T}: Tap target creature.\nCorrupted — {W}, {T}: Tap target creature. Activate only if an opponent has three or more poison counters."
+  },
+  "118": {
+    "name": "Annihilating Glare",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, pay {4} or sacrifice an artifact or creature.\nDestroy target creature or planeswalker."
+  },
+  "119": {
     "name": "Sheoldred's Headcleaver",
     "cost": "3B",
     "type": "Creature — Phyrexian Warrior",
     "rules_text": "Menace\nToxic 2"
   },
-  "34": {
+  "120": {
     "name": "Axiom Engraver",
     "cost": "1R",
     "type": "Creature — Phyrexian Wizard",
     "rules_text": "This creature enters with two oil counters on it.\n{T}, Remove an oil counter from this creature, Discard a card: Draw a card."
   },
-  "35": {
+  "121": {
     "name": "Nahiri's Sacrifice",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "As an additional cost to cast this spell, sacrifice an artifact or creature with mana value X.\nNahiri's Sacrifice deals X damage divided as you choose among any number of target creatures."
   },
-  "36": {
+  "122": {
     "name": "Branchblight Stalker",
     "cost": "1G",
     "type": "Creature — Phyrexian Elf Scout",
     "rules_text": "Toxic 2"
   },
-  "37": {
+  "123": {
     "name": "Molten Rebuke",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Molten Rebuke deals 5 damage to target creature or planeswalker.\n• Destroy target Equipment."
   },
-  "38": {
+  "124": {
+    "name": "Black Sun's Twilight",
+    "cost": "XB",
+    "type": "Instant",
+    "rules_text": "Up to one target creature gets -X/-X until end of turn. If X is 5 or more, return a creature card with mana value X or less from your graveyard to the battlefield tapped."
+  },
+  "125": {
     "name": "Atmosphere Surgeon",
     "cost": "1U",
     "type": "Creature — Phyrexian Wizard",
     "rules_text": "Whenever you cast a noncreature spell, put an oil counter on this creature.\nRemove an oil counter from this creature: Target creature gains flying until end of turn. Activate only as a sorcery."
   },
-  "39": {
+  "126": {
     "name": "Blightbelly Rat",
     "cost": "1B",
     "type": "Creature — Phyrexian Rat",
     "rules_text": "Toxic 1\nWhen this creature dies, proliferate."
   },
-  "40": {
+  "127": {
     "name": "Malcator's Watcher",
     "cost": "1U",
     "type": "Artifact Creature — Phyrexian Drone",
     "rules_text": "Flying, Vigilance\nWhen this creature dies, draw a card."
   },
-  "41": {
+  "128": {
     "name": "The Hunter Maze",
     "cost": "",
     "type": "Land — Sphere",
     "rules_text": "This land enters tapped.\n{T}: Add {G}.\n{1}{G}, {T}, Sacrifice this land: Draw a card."
   },
-  "42": {
+  "129": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "43": {
+  "130": {
+    "name": "Vraan, Executioner Thane",
+    "cost": "1B",
+    "type": "Legendary Creature — Phyrexian Vampire",
+    "rules_text": "Whenever one or more other creatures you control die, each opponent loses 2 life and you gain 2 life. This ability triggers only once each turn."
+  },
+  "131": {
+    "name": "Carnivorous Canopy",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact, enchantment, or creature with flying. If that permanent's mana value was 3 or less, proliferate."
+  },
+  "132": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "44": {
+  "133": {
+    "name": "Quicksilver Fisher",
+    "cost": "3UU",
+    "type": "Creature — Phyrexian Drake",
+    "rules_text": "Flying\nWhen this creature enters, draw a card, then discard a card."
+  },
+  "134": {
+    "name": "Ambulatory Edifice",
+    "cost": "2B",
+    "type": "Artifact Creature — Phyrexian Construct",
+    "rules_text": "When this creature enters, you may pay 2 life. When you do, target creature gets -1/-1 until end of turn."
+  },
+  "135": {
+    "name": "Meldweb Strider",
+    "cost": "4U",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Vigilance\nThis Vehicle enters with an oil counter on it.\nRemove an oil counter from this Vehicle: It becomes an artifact creature until end of turn.\nCrew 3"
+  },
+  "136": {
     "name": "Skyscythe Engulfer",
     "cost": "5G",
     "type": "Creature — Phyrexian Beast",
     "rules_text": "Reach, Trample\nThis creature can't be blocked by creatures with flying."
   },
-  "45": {
+  "137": {
+    "name": "Phyrexian Atlas",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color.\nCorrupted — Whenever this artifact becomes tapped, each opponent who has three or more poison counters loses 1 life."
+  },
+  "138": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "46": {
+  "139": {
     "name": "Glistener Seer",
     "cost": "U",
     "type": "Creature — Phyrexian Advisor",
     "rules_text": "This creature enters with three oil counters on it.\n{T}, Remove an oil counter from this creature: Scry 1."
   },
-  "47": {
+  "140": {
+    "name": "Annex Sentry",
+    "cost": "2W",
+    "type": "Artifact Creature — Phyrexian Cleric",
+    "rules_text": "Toxic 1\nWhen this creature enters, exile target artifact or creature an opponent controls with mana value 3 or less until this creature leaves the battlefield."
+  },
+  "141": {
+    "name": "Offer Immortality",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Target creature gains deathtouch and indestructible until end of turn."
+  },
+  "142": {
+    "name": "Karumonix, the Rat King",
+    "cost": "1BB",
+    "type": "Legendary Creature — Phyrexian Rat",
+    "rules_text": "Toxic 1\nOther Rats you control have toxic 1.\nWhen Karumonix enters, look at the top five cards of your library. You may reveal any number of Rat cards from among them and put the revealed cards into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "143": {
+    "name": "Thirsting Roots",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n• Proliferate."
+  },
+  "144": {
+    "name": "Compleat Devotion",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +2/+2 until end of turn. If that creature has toxic, draw a card."
+  },
+  "145": {
     "name": "Tamiyo's Immobilizer",
     "cost": "3U",
     "type": "Artifact",
     "rules_text": "This artifact enters with four oil counters on it.\n{T}, Remove an oil counter from this artifact: Tap target artifact or creature."
   },
-  "48": {
+  "146": {
     "name": "Bonepicker Skirge",
     "cost": "2B",
     "type": "Creature — Phyrexian Imp",
     "rules_text": "Flying\nCorrupted — As long as an opponent has three or more poison counters, this creature has deathtouch and lifelink."
   },
-  "49": {
+  "147": {
+    "name": "Hexgold Halberd",
+    "cost": "1R",
+    "type": "Artifact — Equipment",
+    "rules_text": "For Mirrodin!\nDuring your turn, equipped creature has first strike and trample.\nEquip {2}{R}"
+  },
+  "148": {
+    "name": "Volt Charge",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Volt Charge deals 3 damage to any target. Proliferate."
+  },
+  "149": {
+    "name": "Nimraiser Paladin",
+    "cost": "4B",
+    "type": "Creature — Phyrexian Knight",
+    "rules_text": "Toxic 2\nWhen this creature enters, return target creature card with mana value 3 or less from your graveyard to your hand."
+  },
+  "150": {
+    "name": "Watchful Blisterzoa",
+    "cost": "4UU",
+    "type": "Creature — Phyrexian Jellyfish",
+    "rules_text": "Flying\nThis creature enters with an oil counter on it.\nWhen this creature dies, draw cards equal to the number of oil counters on it."
+  },
+  "151": {
+    "name": "Testament Bearer",
+    "cost": "3B",
+    "type": "Creature — Phyrexian Warrior",
+    "rules_text": "When this creature dies, look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard."
+  },
+  "152": {
+    "name": "Scheming Aspirant",
+    "cost": "1B",
+    "type": "Creature — Phyrexian Advisor",
+    "rules_text": "Whenever you proliferate, each opponent loses 2 life and you gain 2 life."
+  },
+  "153": {
     "name": "Vivisurgeon's Insight",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Draw three cards. Proliferate."
   },
-  "50": {
+  "154": {
+    "name": "Ezuri, Stalker of Spheres",
+    "cost": "2GU",
+    "type": "Legendary Creature — Phyrexian Elf Warrior",
+    "rules_text": "When Ezuri enters, you may pay {3}. If you do, proliferate twice.\nWhenever you proliferate, draw a card."
+  },
+  "155": {
+    "name": "Escaped Experiment",
+    "cost": "1U",
+    "type": "Artifact Creature — Phyrexian Beast",
+    "rules_text": "Whenever this creature attacks, target creature an opponent controls gets -X/-0 until end of turn, where X is the number of artifacts you control."
+  },
+  "156": {
     "name": "Serum Sovereign",
     "cost": "4U",
     "type": "Creature — Phyrexian Sphinx",
     "rules_text": "Flying\nWhenever you cast a noncreature spell, put an oil counter on this creature.\n{U}, Remove an oil counter from this creature: Draw a card, then scry 2."
   },
-  "51": {
+  "157": {
     "name": "Apostle of Invasion",
     "cost": "4WW",
     "type": "Creature — Phyrexian Angel",
     "rules_text": "Flying\nCorrupted — As long as an opponent has three or more poison counters, this creature has double strike."
   },
-  "52": {
+  "158": {
     "name": "Cankerbloom",
     "cost": "1G",
     "type": "Creature — Phyrexian Fungus",
     "rules_text": "{1}, Sacrifice this creature: Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Proliferate."
   },
-  "53": {
+  "159": {
+    "name": "Charforger",
+    "cost": "1BR",
+    "type": "Creature — Phyrexian Beast",
+    "rules_text": "When this creature enters, create a 1/1 red Phyrexian Goblin creature token.\nWhenever another creature or artifact you control is put into a graveyard from the battlefield, put an oil counter on this creature.\nRemove three oil counters from this creature: Exile the top card of your library. You may play that card this turn."
+  },
+  "160": {
+    "name": "Tamiyo's Logbook",
+    "cost": "2U",
+    "type": "Artifact — Book",
+    "rules_text": "{5}{U}, {T}: Draw a card. This ability costs {1} less to activate for each other artifact you control."
+  },
+  "161": {
+    "name": "Gulping Scraptrap",
+    "cost": "4B",
+    "type": "Creature — Phyrexian Horror",
+    "rules_text": "When this creature enters or dies, proliferate."
+  },
+  "162": {
     "name": "The Surgical Bay",
     "cost": "",
     "type": "Land — Sphere",
     "rules_text": "This land enters tapped.\n{T}: Add {U}.\n{1}{U}, {T}, Sacrifice this land: Draw a card."
   },
-  "54": {
+  "163": {
+    "name": "Kuldotha Cackler",
+    "cost": "2R",
+    "type": "Creature — Phyrexian Hyena",
+    "rules_text": "Trample\nWhenever this creature attacks, it gets +X/+0 until end of turn, where X is the number of permanents you control with oil counters on them."
+  },
+  "164": {
     "name": "Ossification",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant basic land you control\nWhen this Aura enters, exile target creature or planeswalker an opponent controls until this Aura leaves the battlefield."
   },
-  "55": {
+  "165": {
     "name": "The Autonomous Furnace",
     "cost": "",
     "type": "Land — Sphere",
     "rules_text": "This land enters tapped.\n{T}: Add {R}.\n{1}{R}, {T}, Sacrifice this land: Draw a card."
   },
-  "56": {
+  "166": {
+    "name": "Evolving Adaptive",
+    "cost": "G",
+    "type": "Creature — Phyrexian Warrior",
+    "rules_text": "This creature enters with an oil counter on it.\nThis creature gets +1/+1 for each oil counter on it.\nWhenever another creature you control enters, if that creature has greater power or toughness than this creature, put an oil counter on this creature."
+  },
+  "167": {
+    "name": "Drown in Ichor",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Target creature gets -4/-4 until end of turn. Proliferate."
+  },
+  "168": {
+    "name": "Free from Flesh",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. Put two oil counters on it."
+  },
+  "169": {
+    "name": "Incisor Glider",
+    "cost": "1W",
+    "type": "Artifact Creature — Phyrexian Construct",
+    "rules_text": "Flying\nCorrupted — Whenever this creature attacks, if an opponent has three or more poison counters, creatures you control get +1/+1 until end of turn."
+  },
+  "170": {
+    "name": "Resistance Reunited",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn.\nEquipped creatures you control gain indestructible until end of turn."
+  },
+  "171": {
+    "name": "Cephalopod Sentry",
+    "cost": "2WU",
+    "type": "Artifact Creature — Phyrexian Squid",
+    "rules_text": "Flying\nCephalopod Sentry's power is equal to the number of artifacts you control."
+  },
+  "172": {
+    "name": "Thrummingbird",
+    "cost": "1U",
+    "type": "Creature — Phyrexian Bird Horror",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player, proliferate."
+  },
+  "173": {
+    "name": "Venerated Rotpriest",
+    "cost": "G",
+    "type": "Creature — Phyrexian Druid",
+    "rules_text": "Toxic 1\nWhenever a creature you control becomes the target of a spell, target opponent gets a poison counter."
+  },
+  "174": {
+    "name": "Font of Progress",
+    "cost": "U",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with two oil counters on it.\n{3}, {T}: Target player mills X cards, where X is the number of oil counters on this artifact."
+  },
+  "175": {
+    "name": "Phyrexian Arena",
+    "cost": "1BB",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, you draw a card and lose 1 life."
+  },
+  "176": {
+    "name": "Mandible Justiciar",
+    "cost": "1W",
+    "type": "Artifact Creature — Phyrexian Cleric",
+    "rules_text": "Lifelink\nWhenever another artifact you control enters, this creature gets +1/+1 until end of turn."
+  },
+  "177": {
     "name": "Oxidda Finisher",
     "cost": "5RR",
     "type": "Creature — Ogre Rebel",
-    "rules_text": "Affinity for Equipment (This spell costs {1} less to cast for each Equipment you control.)\nTrample"
+    "rules_text": "Affinity for Equipment\nTrample"
   },
-  "57": {
+  "178": {
+    "name": "Against All Odds",
+    "cost": "3W",
+    "type": "Sorcery",
+    "rules_text": "Choose one or both —\n• Exile target artifact or creature you control, then return it to the battlefield under its owner's control.\n• Return target artifact or creature card with mana value 3 or less from your graveyard to the battlefield."
+  },
+  "179": {
+    "name": "Adaptive Sporesinger",
+    "cost": "2G",
+    "type": "Creature — Phyrexian Druid",
+    "rules_text": "Vigilance\nWhen this creature enters, choose one —\n• Target creature gets +2/+2 and gains vigilance until end of turn.\n• Proliferate."
+  },
+  "180": {
     "name": "Chimney Rabble",
     "cost": "3R",
     "type": "Creature — Phyrexian Goblin Warrior",
     "rules_text": "Haste\nWhen this creature enters, create a 1/1 red Phyrexian Goblin creature token."
   },
-  "58": {
+  "181": {
     "name": "Paladin of Predation",
     "cost": "5GG",
     "type": "Creature — Phyrexian Knight",
     "rules_text": "Toxic 6\nThis creature can't be blocked by creatures with power 2 or less."
   },
-  "59": {
+  "182": {
+    "name": "Serum Snare",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Return target nonland permanent to its owner's hand. If that permanent had mana value 3 or less, proliferate."
+  },
+  "183": {
     "name": "Necrogen Communion",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature you control\nEnchanted creature has toxic 2.\nWhen enchanted creature dies, return that card to the battlefield under your control."
+  },
+  "184": {
+    "name": "Hazardous Blast",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Hazardous Blast deals 1 damage to each creature your opponents control. Creatures your opponents control can't block this turn."
+  },
+  "185": {
+    "name": "Koth, Fire of Resistance Emblem",
+    "cost": "",
+    "type": "",
+    "rules_text": "Whenever a Mountain you control enters, this emblem deals 4 damage to any target."
   }
 }

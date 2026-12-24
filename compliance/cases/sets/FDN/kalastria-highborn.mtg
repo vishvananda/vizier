@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.FDN.kalastria-highborn";
+case = "A paid death of another own Vampire and of itself each drain two, a declined one does nothing, and other deaths do not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Kalastria Highborn"];
+covers = ["603.6c", "603.10a", "118.12", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, black: 2 };
+  mana B = {};
+  card oracle "77e319da-d782-4258-bf0e-626755e5adc9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b4 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b5 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $v1;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A cast $b3 targeting $theirs;
+  A cast $b4 targeting $v2;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A cast $b5 targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A cast $b2 targeting $bear;
+}

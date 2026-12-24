@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_loops2.liliana_who_cannot";
+case = "Liliana, Waker of the Dead: the opponent with no card to discard loses 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "discard", "hidden-zone", "persistence:player-loops2-liliana-who-cannot"];
+covers = ["101.4", "608.2c", "608.2e", "609.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e0df8e2a-96d2-4e4d-b065-aa2e162abbfe" as $liliana { counters = {"loyalty": 4}; owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $liliana ability printed 1;
+  checkpoint;
+  A choose for $liliana choice 0 = [$a_forest];
+}

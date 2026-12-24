@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.stack_copies.paid_arrival_sacrificed";
+case = "Sneak Attack sacrifices the creature that it put onto the battlefield at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "delayed-trigger", "persistence:stack-copies-paid-arrival-sacrificed"];
+covers = ["118.12", "400.7", "603.7b", "603.7c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e7aee670-e6ac-4b3a-b3d1-7b7013db8f3d" as $source { owner = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $chosen { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+  A choose for $source choice 0 = [$chosen];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

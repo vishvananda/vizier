@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.fledgling-osprey-ground";
+case = "A creature without flying or reach cannot block the enchanted Fledgling Osprey";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Fledgling Osprey"];
+covers = ["611.3a", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "d5482ccf-7c3f-45b8-aaa8-8f6686fe584d" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5482ccf-7c3f-45b8-aaa8-8f6686fe584d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $air { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $first;
+  A attack [$first, $second] at B hold;
+  B block [$bear -> $first];
+}

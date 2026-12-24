@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sacrifice_observer.creature_decline";
+case = "An opponent's creature sacrifice lets the observer decline a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "sacrifice", "persistence:sacrifice-observer-creature-decline"];
+covers = ["603.2", "603.10a", "701.21a", "602.2b", "603.5"];
+
+state {
+  player B { life = 20; }
+  card oracle "7efd5d62-6da2-428a-98e3-5b842f668656" as $fanatic { owner = A; controller = A; zone = battlefield; }
+  card oracle "dc5c4a38-a415-466a-a7ea-dc04eee7f691" as $beetle { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $fanatic ability printed 1 hold targeting B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B cancel decision;
+  A pass priority;
+  B pass priority;
+}

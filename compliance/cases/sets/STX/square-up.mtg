@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.STX.square-up";
+case = "Square Up sets base power and toughness to four and four, and a counter still applies on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Square Up"];
+covers = ["613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "013a465b-7034-45fe-bf62-c3d273131ec5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

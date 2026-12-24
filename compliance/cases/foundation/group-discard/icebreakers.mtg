@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.group_discard.icebreakers";
+case = "Sibsig Icebreakers requires both players to discard even when one has only a single card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-icebreakers"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b", "603.6a"];
+
+state {
+  card oracle "4880c976-b417-48e4-98a2-9e5a8da0d758" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$a];
+  checkpoint;
+  B choose for $spell choice 0 = [$b];
+}

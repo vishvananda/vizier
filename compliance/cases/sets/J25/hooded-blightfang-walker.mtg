@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.hooded-blightfang-walker";
+case = "A creature with deathtouch that damages a planeswalker destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Hooded Blightfang"];
+covers = ["603.2", "701.8a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "342eb666-838c-43d0-bf52-2f704f2a80e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50863075-a30b-4238-8e31-5af32a39d886" as $chevill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fe0fcb4e-92fd-4e64-99d1-043092ea21e3" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+}
+
+actions {
+  A attack [$chevill] at $jace;
+}

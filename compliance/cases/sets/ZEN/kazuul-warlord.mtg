@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZEN.kazuul-warlord";
+case = "Kazuul Warlord and another Ally each put one counter on every Ally creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Kazuul Warlord"];
+covers = ["603.6a", "122.1", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4, white: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $b_ally { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78504edb-6536-4a11-ac1c-7d53684f2226" as $card { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $late { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $late;
+  A choose for $card choice 0 = true;
+  A cast $memnite;
+  A pass priority;
+  B cast $reinf;
+}

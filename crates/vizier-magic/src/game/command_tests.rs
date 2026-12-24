@@ -10,7 +10,7 @@ const CARDS: &str = include_str!(concat!(
     "/../../fixtures/cards/vertical-slice.jsonl"
 ));
 
-fn buffer_engine() -> MagicEngine {
+pub(super) fn buffer_engine() -> MagicEngine {
     MagicEngine::new(
         MatchId(*b"buffer-stage-001"),
         [3; 32],
@@ -53,6 +53,7 @@ fn reused_event_buffer_preserves_history_and_initial_batch_provenance() {
             source: RulesSource::Rule(RuleTag(1)),
             deferred_life_losses: None,
             control_changes: None,
+            lifelink: Vec::new(),
         };
         let mut events: Vec<CommittedEvent> = Vec::with_capacity(16);
         let buffer = events.as_ptr();
@@ -130,6 +131,7 @@ fn reused_event_buffer_rejects_empty_or_stale_batches_and_rolls_back() {
                 source: RulesSource::Rule(RuleTag(1)),
                 deferred_life_losses: None,
                 control_changes: None,
+                lifelink: Vec::new(),
             };
             let events = stage_boundary_events(
                 &mut transaction,
@@ -208,6 +210,7 @@ fn synthetic_state_based_transaction(
         source: RulesSource::Rule(RuleTag(1)),
         deferred_life_losses: None,
         control_changes: None,
+        lifelink: Vec::new(),
     };
     let mut events = stage_boundary_events(
         &mut transaction,

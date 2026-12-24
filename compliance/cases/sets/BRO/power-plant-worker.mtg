@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.power-plant-worker";
+case = "Power Plant Worker gets plus two plus two while its controller has Mine Worker but no Tower Worker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Power Plant Worker"];
+covers = ["602.2b", "608.2c", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "054c6250-ac96-42f6-931d-925761ab7764" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4de71245-9d9b-44ca-9c13-37dc3dfbbcd5" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f995678-c315-4afe-845b-8c8ae863de6e" as $tower { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

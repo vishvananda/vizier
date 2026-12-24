@@ -2,7 +2,7 @@
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{ReminderPolicy, RulesTextRenderer, StaticRestriction};
+    use crate::{ReminderPolicy, RulesTextRenderer};
 
     pub(crate) fn relative_power_compiles_roundtrips_and_renders_from_ir() {
         let clause = "Creatures with power less than this creature's power can't block it.";
@@ -20,8 +20,15 @@ pub(crate) mod tests {
         let pack = crate::load_cardpack(&artifact).unwrap();
         assert_eq!(crate::encode_cardpack(&pack).unwrap(), artifact);
         assert!(pack.catalog.programs.iter().any(|program| {
-            crate::decode_static_restriction(program)
-                == Ok(StaticRestriction::CantBeBlockedByLowerPower)
+            program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    vizier_rules::Operation::EmitProhibition {
+                        act: vizier_rules::ProhibitedAct::BlockAffected,
+                        ..
+                    }
+                )
+            })
         }));
         assert_eq!(
             vizier_rules::RestrictionKind::CantBeBlockedByLowerPower.tag(),

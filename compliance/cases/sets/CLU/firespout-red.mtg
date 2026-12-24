@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.firespout-red";
+case = "Firespout paid with red and no green deals 3 damage only to creatures without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Firespout"];
+covers = ["107.4e", "120.3e", "608.2c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "eb2524ae-899a-4f91-9feb-0716cf689db3" as $card { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $fly_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $fly_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+}
+
+actions {
+  A cast $card;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.VIS.knight-of-valor",
+    "set.VIS.knight-of-valor-twice",
+    "set.VIS.knight-of-valor-twice-partner"
+  ]
 }

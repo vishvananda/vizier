@@ -138,6 +138,7 @@ fn compares_size(operation: &Operation) -> bool {
                 | RestrictionKind::CantBlockAttackerColorPowerAtLeast
                 | RestrictionKind::CantBeBlockedByBlockerPowerAtLeast
                 | RestrictionKind::CantBeBlockedByLowerPower
+                | RestrictionKind::CantBeBlockedByGreaterPower
                 | RestrictionKind::CantBeBlockedByBlockerPowerAtMost
                 | RestrictionKind::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
                 | RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast
@@ -526,6 +527,31 @@ fn proposal(
         ProposalKind::LifeChange => trace.sign(inputs.get(1)).direction(),
         ProposalKind::Draw => Some(TargetOutcome::Helps),
         ProposalKind::Discard => Some(TargetOutcome::Harms),
+        ProposalKind::TapState => tap_outcome(trace.flag(inputs.get(1))),
+        ProposalKind::ZoneMove => zone_move_outcome(inputs, trace),
+        _ => None,
+    }
+}
+
+/// Tapping a target harms it and untapping it helps.
+fn tap_outcome(tapped: Option<bool>) -> Option<TargetOutcome> {
+    tapped.map(|tapped| {
+        if tapped {
+            TargetOutcome::Harms
+        } else {
+            TargetOutcome::Helps
+        }
+    })
+}
+
+/// A move to a graveyard or exile harms the target; other destinations
+/// have no direction.
+fn zone_move_outcome(inputs: &[vizier_rules::Register], trace: &Trace) -> Option<TargetOutcome> {
+    match inputs
+        .get(1)
+        .and_then(|region| trace.regions.get(&region.index))
+    {
+        Some(RegionKind::Graveyard | RegionKind::Exile) => Some(TargetOutcome::Harms),
         _ => None,
     }
 }
@@ -553,18 +579,8 @@ fn action(
         | ActionKind::GrantExtraTurn
         | ActionKind::MayDrawCards
         | ActionKind::CreatePreventionShield => Some(TargetOutcome::Helps),
-        ActionKind::SetObjectTapped => match trace.flag(inputs.get(1)) {
-            Some(true) => Some(TargetOutcome::Harms),
-            Some(false) => Some(TargetOutcome::Helps),
-            None => None,
-        },
-        ActionKind::RelocateObject => match inputs
-            .get(1)
-            .and_then(|region| trace.regions.get(&region.index))
-        {
-            Some(RegionKind::Graveyard | RegionKind::Exile) => Some(TargetOutcome::Harms),
-            _ => None,
-        },
+        ActionKind::SetObjectTapped => tap_outcome(trace.flag(inputs.get(1))),
+        ActionKind::RelocateObject => zone_move_outcome(inputs, trace),
         _ => None,
     }
 }

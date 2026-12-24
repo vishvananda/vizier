@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.KLD.weldfast-wingsmith";
+case = "Weldfast Wingsmith escapes damage to creatures without flying only after an artifact of its own controller enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Weldfast Wingsmith"];
+covers = ["603.6a", "603.2", "702.9a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { red: 4, colorless: 5 };
+  card oracle "a05bcc3e-25d5-4111-820e-a097189afb7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f1 { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f2 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A cast $bear;
+  A pass priority;
+  B cast $ramen;
+  A pass priority;
+  B cast $f1 choosing { variable x = 1; };
+  A cast $m1;
+  A pass priority;
+  B cast $f2 choosing { variable x = 2; };
+}

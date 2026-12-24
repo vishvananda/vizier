@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.discarding_player.cost";
+case = "Goblin Picker triggers an opposing Megrim when its controller discards to activate it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-cost"];
+covers = ["701.9a", "603.2", "603.3", "608.2c", "602.2b", "120.3a"];
+
+state {
+  card oracle "633ad9e2-9f55-4a1c-9248-661ad4b0e1dc" as $source { owner = B; zone = battlefield; }
+  card oracle "efc0aa25-9ac2-4a25-956c-fff39ef536be" as $picker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $picker ability printed 1 hold choosing { discard = $a; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

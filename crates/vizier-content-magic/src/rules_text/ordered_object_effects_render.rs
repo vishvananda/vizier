@@ -51,9 +51,14 @@ fn render_sequence(
     let mut previous = None;
     let mut continuing_sentence = false;
     let mut seen_group = false;
-    let per_opponent = ability.targets.first().is_some_and(|group| {
-        group.chooser == crate::TargetChooser::AbilityControllerForEachOpponent
-    });
+    let per_opponent = ability
+        .targets
+        .first()
+        .is_some_and(|group| crate::opponent_target_groups::per_player(group.chooser));
+    let each_player = ability
+        .targets
+        .first()
+        .is_some_and(|group| group.chooser == crate::TargetChooser::AbilityControllerForEachPlayer);
     for instruction in std::iter::once(first).chain(instructions) {
         let (recipient, effect) = if let Some(group) = registers.group {
             group.decode(instruction)?
@@ -112,10 +117,11 @@ fn render_sequence(
             }
         };
         if first_opponent_group {
-            out.text(if capitalized {
-                "For each opponent, "
-            } else {
-                "for each opponent, "
+            out.text(match (capitalized, each_player) {
+                (true, true) => "For each player, ",
+                (true, false) => "For each opponent, ",
+                (false, true) => "for each player, ",
+                (false, false) => "for each opponent, ",
             });
             capitalized = false;
         }

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.library_choices.rest_to_bottom";
+case = "Muxus puts the revealed Goblin creature cards onto the battlefield and the other card under the card that was not revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-choices", "persistence:library-choices-rest-to-bottom"];
+covers = ["603.3", "608.2c", "701.20a", "701.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "07c82cde-f00d-4454-9df4-9286e344c9bb" as $spell { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 4 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top6;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top5;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top4;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top2;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $top1;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

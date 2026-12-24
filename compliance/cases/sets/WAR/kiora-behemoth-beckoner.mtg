@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.kiora-behemoth-beckoner";
+case = "Kiora draws one card for a power-four creature and none for a power-three creature, and untaps a tapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Kiora, Behemoth Beckoner"];
+covers = ["603.6a", "603.2", "606.3", "606.4", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1efe485e-6874-4f4c-b981-e10f41670865" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "123337af-f976-4956-949f-c650da812113" as $big { owner = A; zone = hand; }
+  card oracle "68f7d1bf-48c7-483e-b17f-a60008854b46" as $small { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $tapped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+
+}
+
+actions {
+  A cast $big;
+  A cast $small;
+  A activate $card ability printed 2 targeting $tapped;
+}

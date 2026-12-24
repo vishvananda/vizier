@@ -5,8 +5,17 @@
   "collector_numbers": [
     "221"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.BRO.skyfisher-spider",
+    "set.BRO.skyfisher-spider-decline",
+    "set.BRO.skyfisher-spider-keep",
+    "set.BRO.skyfisher-spider-reach",
+    "set.BRO.skyfisher-spider-single"
+  ]
 }

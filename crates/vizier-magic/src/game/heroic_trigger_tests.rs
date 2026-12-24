@@ -93,6 +93,7 @@ fn cast_filter_matches_the_source_once_across_target_groups_and_controllers() {
             mana_spent: crate::game::mana_spent::CastingMana::default(),
             hand_caster: None,
             cast_method: None,
+            cast_record: None,
             gift: crate::state::GiftPromise::Unannounced,
             offspring: crate::state::OffspringCost::Unpaid,
             kicker_payment: KickerPayment::Unpaid,
@@ -114,7 +115,7 @@ fn cast_filter_matches_the_source_once_across_target_groups_and_controllers() {
             creature: false,
             permanent: false,
             spell: true,
-            permanent_death: PermanentDeath::NotFirst,
+            permanent_departure: PermanentDeparture::default(),
         };
         assert!(is_spell_cast(&observation));
         assert_eq!(
@@ -170,14 +171,15 @@ fn heroic_scry_reuses_library_choice_and_resolves_before_its_spell() {
     driver.pass_holder(&mut engine);
     driver.pass_holder(&mut engine);
     let decision = engine
-        .pending_object_choice_decision()
+        .pending_object_group_decision()
         .expect("triggered scry choice");
     assert_eq!(decision.player, PlayerId(1));
+    assert_eq!(decision.candidates, [before[1]]);
     driver.checkpoint(&engine);
     driver.commit(
         &mut engine,
         PlayerId(1),
-        decision.choose(before[1]).unwrap(),
+        decision.choose(vec![before[1]]).unwrap(),
     );
     assert_eq!(engine.objects_in(library), &[before[1], before[0]]);
     assert_eq!(
@@ -185,7 +187,7 @@ fn heroic_scry_reuses_library_choice_and_resolves_before_its_spell() {
         1,
         "heroic finishes above the spell"
     );
-    assert!(engine.pending_object_choice_decision().is_none());
+    assert!(engine.pending_object_group_decision().is_none());
     driver.resolve(&mut engine);
     assert!(engine.stack_objects().is_empty());
 }

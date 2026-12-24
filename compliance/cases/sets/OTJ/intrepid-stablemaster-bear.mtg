@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.intrepid-stablemaster-bear";
+case = "The restricted mana cannot pay for a creature spell that is no Mount or Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Intrepid Stablemaster"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a825bdea-3ea2-46b2-93b9-21586643aab0" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $more { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $s2 ability printed 3 producing green;
+  A activate $s3 ability printed 3 producing green;
+  A cast $bear;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOC.colossal-whale-block";
+case = "Colossal Whale cannot be blocked while the defending player controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Colossal Whale"];
+covers = ["702.14c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd04b735-125f-47b5-a68e-ab2a008100b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  B block [$crab -> $card];
+}

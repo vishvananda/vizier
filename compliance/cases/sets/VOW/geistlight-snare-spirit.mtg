@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOW.geistlight-snare-spirit";
+case = "With only a Spirit Geistlight Snare costs one and a blue mana and counters an unpaid spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Geistlight Snare"];
+covers = ["601.2f", "118.7", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "45f159dc-a5f9-4335-896b-ad544c303801" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $spell { owner = B; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

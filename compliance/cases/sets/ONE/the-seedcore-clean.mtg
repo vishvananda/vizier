@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.the-seedcore-clean";
+case = "With only two poison counters on the opponent the corrupted ability cannot be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "The Seedcore"];
+covers = ["602.5", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  mana A = {};
+  mana B = {};
+  card oracle "249fdd3e-376c-4ec2-a612-4353e0e61ee2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $hawk;
+}

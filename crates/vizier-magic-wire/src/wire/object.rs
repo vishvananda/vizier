@@ -215,11 +215,13 @@ fn encode_card_substrate(value: &CardSubstrate) -> wire::CardSubstrate {
             owner,
             created_by,
             creation_colors,
+            creation_x,
         } => Kind::Token(wire::TokenSubstrate {
             definition: Some(encode_token_id(*definition)),
             owner: Some(encode_player(*owner)),
             created_by: Some(encode_reference(created_by)),
             creation_color_bits: creation_colors.map(|colors| u32::from(colors.bits())),
+            creation_x: creation_x.as_deref().copied(),
         }),
         CardSubstrate::Virtual {
             definition,
@@ -263,6 +265,7 @@ fn decode_card_substrate(value: wire::CardSubstrate) -> Result<CardSubstrate, Wi
                 .creation_color_bits
                 .map(decode_color_set)
                 .transpose()?,
+            creation_x: value.creation_x.map(Box::new),
         }),
         Kind::VirtualObject(value) => Ok(CardSubstrate::Virtual {
             definition: decode_card_id(value.definition, "virtual.definition")?,
@@ -344,19 +347,35 @@ pub(crate) fn encode_copy_state(value: &CopyState) -> wire::CopyState {
         copiable,
         copied_from,
         established_at,
+        beneath,
     } = value;
     wire::CopyState {
         copiable: Some(encode_copiable(copiable)),
         copied_from: Some(encode_reference(copied_from)),
         established_at: established_at.0,
+        beneath: beneath.iter().map(encode_copy_state).collect(),
     }
 }
 
 pub(crate) fn decode_copy_state(value: wire::CopyState) -> Result<CopyState, WireError> {
+    let beneath = value
+        .beneath
+        .into_iter()
+        .map(|layer| {
+            if !layer.beneath.is_empty() {
+                return Err(WireError::new(
+                    super::WireErrorKind::MalformedProtobuf,
+                    "copy.beneath",
+                ));
+            }
+            decode_copy_state(layer)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     Ok(CopyState {
         copiable: decode_copiable(required(value.copiable, "copy.copiable")?)?,
         copied_from: decode_reference(required(value.copied_from, "copy.copied_from")?)?,
         established_at: Timestamp(value.established_at),
+        beneath,
     })
 }
 

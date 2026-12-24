@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.lazotep-sliver-token";
+case = "The death of a Sliver Army token amasses nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Lazotep Sliver"];
+covers = ["111.1", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2017d355-403a-4408-9779-94d1125e373f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $f1 { owner = A; zone = hand; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $f2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $f1 targeting $metal;
+  A cast $f2 targeting $created_token_1;
+}

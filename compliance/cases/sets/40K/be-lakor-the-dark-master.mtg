@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.40K.be-lakor-the-dark-master";
+case = "Be'lakor draws and loses life for two Demons, another Demon that enters deals its power to a player, and Be'lakor flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Be'lakor, the Dark Master"];
+covers = ["603.6a", "702.9b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, red: 3, green: 2, colorless: 10 };
+  mana B = {};
+  card oracle "3690ca72-c925-42ab-acc2-7cc1fda05789" as $card { owner = A; zone = hand; }
+  card oracle "23f86ee2-b1e3-45c2-bfd5-044919033922" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23f86ee2-b1e3-45c2-bfd5-044919033922" as $new { owner = A; zone = hand; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $boots;
+  A activate $boots ability printed 2 targeting $card;
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.BRO.slagstone-refinery";
+case = "Only a nontoken artifact of its controller or the Refinery leaving makes a tapped Powerstone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Slagstone Refinery"];
+covers = ["603.6c", "111.10h", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6, colorless: 1 };
+  mana B = {};
+  card oracle "a23c4378-9242-46a0-9f62-ca91f0baa428" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $k1 { owner = A; zone = hand; }
+  card oracle "dc9374df-134d-4d32-842e-991e2bfb2dc1" as $blow { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $k2 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $k3 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $k4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $nite;
+  A cast $blow targeting $bird;
+  A cast $k2 targeting $created_token_1;
+  A cast $k3 targeting $foe;
+  A cast $bolt targeting $bear;
+  A cast $k4 targeting $card;
+}

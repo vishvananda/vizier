@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M20.noxious-grasp";
+case = "Two copies destroy a white creature and a green planeswalker, and each gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Noxious Grasp"];
+covers = ["115.1a", "608.2c", "701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b17f4960-9603-4a81-8dc8-e09e8b822357" as $first { owner = A; zone = hand; }
+  card oracle "b17f4960-9603-4a81-8dc8-e09e8b822357" as $second { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $white;
+  A cast $second targeting $walker;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FUT.lost-auramancers";
+case = "The last time counter is removed in the upkeep, it is sacrificed, and with no time counters its death puts an enchantment onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Lost Auramancers"];
+covers = ["702.63a", "603.4", "603.10a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9adf1568-248a-4a41-807e-2d7bc6f4f84d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $anthem;
+}

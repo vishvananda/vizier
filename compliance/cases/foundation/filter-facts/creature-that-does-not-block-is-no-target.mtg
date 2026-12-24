@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.filter_facts.creature_that_does_not_block_is_no_target";
+case = "Knight of Dusk cannot target a creature that is not blocking it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-creature-that-does-not-block-is-no-target"];
+covers = ["509.1g", "115.1", "602.2b"];
+
+state {
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cd1ca3c8-1f03-4c03-a93a-0419ac205c18" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A attack [$knight] at B hold;
+  B block [$giant -> $knight];
+  checkpoint;
+  A activate $knight ability printed 1 targeting $lions;
+}

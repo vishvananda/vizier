@@ -1,0 +1,15 @@
+legal;
+$art.zone = A.graveyard;
+$atk.zone = B.graveyard;
+$a1.zone = battlefield;
+$a1.damage = 2;
+$a2.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.damage = 2;
+$created_token_1.power = 1;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Moogle"];
+battlefield.objects = [$a1, $a2, $created_token_1, $created_token_2, $m, $p1, $p2, $p3, $p4, $p5];
+A.life = 21;
+$card.zone = A.graveyard;

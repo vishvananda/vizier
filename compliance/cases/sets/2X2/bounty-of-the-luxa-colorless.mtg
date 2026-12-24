@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.2X2.bounty-of-the-luxa-colorless";
+case = "The mana of Bounty of the Luxa with a flood counter is one colorless, one green and one blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Bounty of the Luxa"];
+covers = ["106.1b", "106.4", "505.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6b20c30-88c2-4cb0-a5e4-46f1df924a7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"flood": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

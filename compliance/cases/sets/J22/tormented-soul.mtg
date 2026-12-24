@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.tormented-soul";
+case = "Under Lure a creature able to block Tormented Soul still cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Tormented Soul"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ee334bd7-d344-4684-85c8-d0464bbaf2b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  B block [];
+}

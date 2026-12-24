@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M3C.spawnbed-protector";
+case = "Spawnbed Protector returns one chosen Eldrazi card and makes two Scion tokens, one of which pays for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Spawnbed Protector"];
+covers = ["513.1", "603.3d", "111.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "256a7f54-0e8e-4d22-a0f7-ff2830e8884e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33826f91-7680-4a4c-be39-db6c2c0bd465" as $eld { owner = A; zone = graveyard; }
+  card oracle "33826f91-7680-4a4c-be39-db6c2c0bd465" as $eld2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nope { owner = A; zone = graveyard; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sl { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $eld;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $sl;
+}

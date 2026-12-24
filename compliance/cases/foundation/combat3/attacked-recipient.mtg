@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat3.attacked_recipient";
+case = "Scorch Spitter damages the planeswalker that it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-attacked-recipient"];
+covers = ["508.3a", "508.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4cdc2120-7051-45b8-b877-87ffaf396ee7" as $spitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+}
+
+actions {
+  A attack [$spitter] at $walker hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -2,11 +2,14 @@
 use crate::game::command::{InitialMutation, InitialPlan};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{CauseRef, ObjectReference, RulesSource, TargetRef, ZoneChangeRequest};
+use vizier_content_magic::DevourQuality;
 use vizier_core::{ObjectId, PlayerId};
 
 struct Rules<'a> {
     engine: &'a MagicEngine,
     player: PlayerId,
+    /// What the devour ability sacrifices (rule 702.82a).
+    quality: DevourQuality,
 }
 impl vizier_engine::object_cost::ObjectCostRules for Rules<'_> {
     type Choice = ObjectId;
@@ -23,10 +26,7 @@ impl vizier_engine::object_cost::ObjectCostRules for Rules<'_> {
     }
     fn eligible(&self, object: &ObjectId) -> Result<(), EngineFault> {
         if self.engine.controller(*object) != Some(self.player)
-            || !self
-                .engine
-                .rules_query()
-                .object_has_permanent_type(*object, vizier_content_magic::PermanentType::Creature)?
+            || !super::has_quality(self.engine, *object, self.quality)
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -46,9 +46,15 @@ impl vizier_engine::object_cost::ObjectCostRules for Rules<'_> {
 pub(super) fn requests(
     engine: &MagicEngine,
     player: PlayerId,
+    quality: DevourQuality,
     objects: &[ObjectId],
 ) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
-    vizier_engine::object_cost::execute(&mut Rules { engine, player }, objects)
+    let mut rules = Rules {
+        engine,
+        player,
+        quality,
+    };
+    vizier_engine::object_cost::execute(&mut rules, objects)
 }
 
 pub(in crate::game) fn preview(
@@ -125,6 +131,7 @@ pub(in crate::game) fn commit(
         meta,
         source,
         InitialPlan {
+            lifelink: Vec::new(),
             mutations,
             mana_activations: Vec::new(),
         },

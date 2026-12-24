@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FIN.thief-s-knife";
+case = "Thief's Knife makes the equipped creature a three three Rogue that draws a card on combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Thief's Knife"];
+covers = ["702.182a", "702.6a", "603.2", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "4bf589ed-58f8-40ad-bcee-50cb99da02ca" as $first { owner = A; zone = hand; }
+  card oracle "4bf589ed-58f8-40ad-bcee-50cb99da02ca" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $undrawn;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn;
+  }
+}
+
+actions {
+  A cast $first;
+  A activate $second ability printed 3 targeting $bearer;
+  A attack [$bearer] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

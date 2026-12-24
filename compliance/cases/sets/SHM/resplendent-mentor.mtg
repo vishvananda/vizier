@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.resplendent-mentor";
+case = "Each white creature you control can tap to gain one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Resplendent Mentor"];
+covers = ["613.1f", "602.2a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b60a257-e4f8-412e-b146-b7983a384753" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $white ability printed 1;
+}

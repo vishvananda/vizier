@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DSC.tainted-peak-kind";
+case = "The mana of the first tap ability of Tainted Peak is colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Tainted Peak"];
+covers = ["106.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2bae7fc-0668-4b34-9cd6-0d80aea52275" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

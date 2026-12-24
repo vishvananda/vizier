@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.LTC.saruman-the-white-hand";
+case = "Noncreature spells amass Orcs by their mana value, and own Goblins and Orcs have ward two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Saruman, the White Hand"];
+covers = ["701.47a", "202.3", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "2bade11e-04e0-42a2-8861-9257c99a7c08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divin { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $mem { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $s1 { owner = B; zone = hand; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $s2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a3; }
+}
+
+actions {
+  A cast $divin;
+  A cast $mem;
+  A cast $spear targeting $theirs;
+  A pass priority;
+  B cast $s1 targeting $created_token_1 hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $piker hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

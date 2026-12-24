@@ -23,6 +23,9 @@ pub(super) fn stage_zone_changes_with_attachment(
     requests: &[ZoneChangeRequest],
     attachment: Option<(vizier_core::ObjectId, &crate::state::TargetRef)>,
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
+    let holder =
+        super::super::exile_record::holder(transaction.state(), context.pack, &context.source);
+    let instructed = requests;
     let grant = super::super::top_exile_grant::observe_attempt(
         context.queries.query(transaction.state()),
         &context.source,
@@ -49,9 +52,20 @@ pub(super) fn stage_zone_changes_with_attachment(
     if requests.is_empty() {
         return stage_boundary_events(transaction, context, cause, parent, removals);
     }
+    super::super::exile_record::carry(transaction.state(), &mut requests);
+    // The replacement names the object whose record takes the card.
+    let requests = crate::state::replace_graveyard_requests(
+        transaction.state(),
+        &ZoneChangeContext {
+            catalog: context.pack.catalog(),
+            characteristic_rules: context.rules,
+        },
+        &requests,
+    )
+    .map_err(|_| EngineFault::ZoneChange)?;
     let information = super::super::attachment_information::captures(
         transaction.state(),
-        context.pack.catalog(),
+        context.pack,
         context.rules,
         &requests,
     )?;
@@ -81,7 +95,25 @@ pub(super) fn stage_zone_changes_with_attachment(
             super::super::aura_entry::EntryBinding::Prohibited => return Ok(events),
         }
     }
-    let mut mutations = vec![MagicEventKind::ZoneChanged(batch.clone())];
+    // A cast under a grant with a count of uses takes one of them. The grant
+    // is changed before the move, which replaces the card that it names (rule
+    // 400.7) and so changes the effect itself.
+    let mut mutations = Vec::with_capacity(1 + removals.len());
+    if !transaction.state().effects().is_empty() {
+        for request in requests.iter().filter(|request| request.completed_cast) {
+            mutations.extend(super::super::play_grant::spend_staged_cast(
+                context.queries.query(transaction.state()),
+                request,
+            ));
+        }
+    }
+    mutations.push(MagicEventKind::ZoneChanged(batch.clone()));
+    mutations.extend(super::super::aura_entry::requested_attachments(
+        transaction.state(),
+        context.queries,
+        &batch,
+        &requests,
+    )?);
     mutations.append(&mut removals);
     mutations.extend(super::super::lingering_static::events(
         transaction.state(),
@@ -107,8 +139,27 @@ pub(super) fn stage_zone_changes_with_attachment(
         events,
         completed_cast,
     )?;
-    for request in &requests {
+    for request in requests.iter() {
         if let Some(mutation) = super::super::graveyard_spell_permission::use_for_staged_cast(
+            context.queries.query(transaction.state()),
+            request,
+            &batch,
+        )? {
+            let sequence = events
+                .last()
+                .ok_or(EngineFault::EmptyEventTransaction)?
+                .sequence;
+            events.extend(stage_boundary_events(
+                transaction,
+                context,
+                CauseRef::Event(sequence),
+                Some(sequence),
+                vec![mutation],
+            )?);
+        }
+    }
+    for request in requests.iter() {
+        if let Some(mutation) = super::super::graveyard_spell_permission::entry_for_staged_cast(
             context.queries.query(transaction.state()),
             request,
             &batch,
@@ -142,6 +193,31 @@ pub(super) fn stage_zone_changes_with_attachment(
             vec![mutation],
         )?);
     }
+    let records = super::super::exile_record::arrivals(
+        transaction.state(),
+        holder,
+        instructed,
+        &requests,
+        &batch,
+    );
+    for (holder, cards) in records {
+        let Some(mutation) =
+            super::super::exile_record::entries(transaction.state(), holder, &cards)
+        else {
+            continue;
+        };
+        let sequence = events
+            .last()
+            .ok_or(EngineFault::EmptyEventTransaction)?
+            .sequence;
+        events.extend(stage_boundary_events(
+            transaction,
+            context,
+            CauseRef::Event(sequence),
+            Some(sequence),
+            vec![mutation],
+        )?);
+    }
     let rebound = super::super::rebound::exile_events(
         transaction.state(),
         context.pack,
@@ -159,6 +235,25 @@ pub(super) fn stage_zone_changes_with_attachment(
             CauseRef::Event(sequence),
             Some(sequence),
             rebound,
+        )?);
+    }
+    let paradigm = super::super::paradigm::exile_events(
+        transaction.state(),
+        context.pack,
+        context.rules,
+        &batch,
+    )?;
+    if !paradigm.is_empty() {
+        let sequence = events
+            .last()
+            .ok_or(EngineFault::EmptyEventTransaction)?
+            .sequence;
+        events.extend(stage_boundary_events(
+            transaction,
+            context,
+            CauseRef::Event(sequence),
+            Some(sequence),
+            paradigm,
         )?);
     }
     Ok(events)

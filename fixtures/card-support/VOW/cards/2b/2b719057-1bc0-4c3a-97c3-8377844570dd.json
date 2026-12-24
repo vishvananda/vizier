@@ -6,8 +6,13 @@
     "109",
     "370"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.event_triggers.one_trigger_for_each_player"
+  ],
+  "set_cases": [
+    "set.VOW.dying-to-serve"
+  ]
 }

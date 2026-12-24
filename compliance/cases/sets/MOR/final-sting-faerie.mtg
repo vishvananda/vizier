@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOR.final-sting-faerie";
+case = "Final-Sting Faerie enters and destroys the creature that was dealt damage this turn and not the other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Final-Sting Faerie"];
+covers = ["603.6a", "115.1d", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "299765d8-72b9-4ada-a607-efb36aa0f5db" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $whole { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting $hurt;
+  A cast $card;
+  A choose for $card choice 0 = $hurt;
+  A pass priority;
+  B pass priority;
+}

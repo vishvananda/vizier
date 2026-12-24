@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.USG.planar-birth";
+case = "Planar Birth returns the basic land cards of both graveyards tapped under their owners and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Planar Birth"];
+covers = ["205.4a", "110.2a", "614.1c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7a9d13b3-3823-463a-acd9-8b7a9d5e121f" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; zone = graveyard; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow { owner = B; zone = graveyard; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra_b { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

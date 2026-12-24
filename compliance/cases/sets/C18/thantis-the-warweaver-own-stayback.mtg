@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C18.thantis-the-warweaver-own-stayback";
+case = "An able creature of the controller of Thantis may not stay back either";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Thantis, the Warweaver"];
+covers = ["508.1d", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be543388-1e4f-412f-8f3b-dd826fd8e03d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

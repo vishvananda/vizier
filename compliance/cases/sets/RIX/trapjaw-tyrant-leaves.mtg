@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RIX.trapjaw-tyrant-leaves";
+case = "The exiled creature returns when Trapjaw Tyrant leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Trapjaw Tyrant"];
+covers = ["610.3", "610.3c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, black: 2, colorless: 1 };
+  card oracle "00605b83-faf6-4779-be9d-6a2c8f0ea722" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $card;
+}

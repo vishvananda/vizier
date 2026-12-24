@@ -27,6 +27,10 @@ pub(super) fn hash_subject(hash: &mut CanonicalHasher, subject: InFlightSubject)
             hash.tag(5);
             hash_object(hash, object);
         }
+        InFlightSubject::ReturnEntry(object) => {
+            hash.tag(14);
+            hash_object(hash, object);
+        }
         InFlightSubject::SpecialAction(effect) => {
             hash.tag(4);
             hash.u32(effect.slot);

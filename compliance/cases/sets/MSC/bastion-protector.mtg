@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.bastion-protector";
+case = "Only the commander creature of the controller gets plus two and survives five damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Bastion Protector"];
+covers = ["613.4c", "702.12b", "903.3", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "858f53ef-3fec-4aa0-867d-b7f040614b3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "2fcb2342-202d-4baa-82ad-66d782142264" as $fire { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $fire targeting $mine;
+}

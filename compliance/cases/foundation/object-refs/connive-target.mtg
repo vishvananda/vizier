@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object-refs.connive-target";
+case = "Mob Lookout makes the targeted creature connive and puts the counter on that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-refs", "persistence:object-refs-connive-target"];
+covers = ["603.3d", "701.50a"];
+
+state {
+  card oracle "47654b36-b215-4333-aa70-d88d627447e3" as $lookout { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $lookout hold;
+  A pass priority;
+  B pass priority;
+  A choose for $lookout choice 0 = $bears;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $lookout choice 0 = $drawn;
+}

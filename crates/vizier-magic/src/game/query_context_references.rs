@@ -121,9 +121,13 @@ impl<'a> RulesQuery<'a> {
         &self,
         continuation: &crate::state::EvaluationContinuation,
     ) -> bool {
-        continuation
-            .information_references()
-            .all(|reference| self.reference_object(reference).is_some())
+        // A register keeps the reference of an object that the resolution
+        // moved, such as a card that it exiled. Its last known information
+        // answers (rule 608.2h).
+        continuation.information_references().all(|reference| {
+            self.resume_information_reference(&mut reference.clone())
+                .is_some()
+        })
     }
 
     pub(in crate::game) fn is_retired_resolving_ability(

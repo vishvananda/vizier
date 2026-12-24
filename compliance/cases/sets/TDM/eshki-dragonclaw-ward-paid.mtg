@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDM.eshki-dragonclaw-ward-paid";
+case = "A player who pays 1 for ward keeps the spell, which deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Eshki Dragonclaw"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "85d87087-48ee-4dc8-a1c0-9c9ccb885adc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B payment activate $m1;
+  B payment commit;
+  B pass priority; A pass priority;
+  B payment activate $m2; B payment commit;
+  A pass priority; B pass priority;
+}

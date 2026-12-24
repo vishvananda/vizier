@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.activation_history.morbid";
+case = "The death of an opposing creature enables Caged Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "activation-history"];
+covers = ["602.2b", "602.5", "700.4", "704.5g"];
+
+state {
+  card oracle "430b3e61-09a5-4390-b377-89830cacf66e" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A activate $source ability printed 1;
+}

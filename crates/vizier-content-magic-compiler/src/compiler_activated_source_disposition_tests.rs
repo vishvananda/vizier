@@ -70,15 +70,74 @@ fn source_disposition_near_misses_do_not_change_additional_costs() {
             PermanentType::Creature,
         ]))]
     );
-    for effect in [
-        "Target creature gets +2/+2 until next turn.",
-        "Target creature gets +2/+2 until end of turn. Draw a card.",
-        "Target creature gets +2/+2.",
+    // Node lowering composes a pump and a draw; the cost stays the source.
+    let sequence = compile_json_line(
+        &activation_cost_source(
+            "{1}, {T}, Sacrifice this artifact",
+            "Target creature gets +2/+2 until end of turn. Draw a card.",
+            868,
+        ),
+        &ruleset,
+    )
+    .expect("pump then draw");
+    assert_eq!(
+        sequence.abilities[0].spec.activation.as_ref().unwrap().source_disposition,
+        Sacrifice
+    );
+    assert!(sequence.abilities[0].spec.additional_costs.is_empty());
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(&sequence.abilities[0]),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(2),
+            crate::compiler_drk_capability_tests::Step::Int(2),
+            crate::compiler_drk_capability_tests::Step::Action(
+                vizier_rules::ActionKind::CreateContinuousEffect
+            ),
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Event(vizier_rules::ProposalKind::Draw),
+        ]
+    );
+    let cost = "{1}, {T}, Sacrifice this artifact";
+    let next = activation_cost_source(cost, "Target creature gets +2/+2 until next turn.", 868);
+    assert!(compile_json_line(&next, &ruleset).is_err(), "{next}");
+    let permanent = activation_cost_source(cost, "Target creature gets +2/+2.", 868);
+    let card = compile_json_line(&permanent, &ruleset).unwrap();
+    let activation = card.abilities[0].spec.activation.as_ref().unwrap();
+    assert_eq!(activation.source_disposition, Sacrifice);
+    assert!(activation.taps_source);
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                vizier_rules::Operation::ConstDuration {
+                    value: vizier_rules::DurationKind::Permanent,
+                    ..
+                }
+            ))
+    );
+    // Node lowering reads the source as the live source object, so a
+    // regeneration of a sacrificed source does nothing (rule 400.7).
+    let source = activation_cost_source(
+        "{1}, {T}, Sacrifice this artifact",
         "Regenerate this creature.",
-    ] {
-        let source = activation_cost_source("{1}, {T}, Sacrifice this artifact", effect, 868);
-        assert!(compile_json_line(&source, &ruleset).is_err(), "{source}");
-    }
+        868,
+    );
+    let card = compile_json_line(&source, &ruleset).expect("node lowering");
+    assert!(crate::catalog_builder::display::is_node_lowered(
+        &card.abilities[0]
+    ));
+    assert_eq!(
+        card.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .source_disposition,
+        Sacrifice
+    );
 }
 
 #[test]

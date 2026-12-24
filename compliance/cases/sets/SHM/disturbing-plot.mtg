@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SHM.disturbing-plot";
+case = "A conspired Disturbing Plot returns one creature card from each graveyard to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Disturbing Plot"];
+covers = ["702.78a", "707.10c", "400.3", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3efecb6c-7c21-4b3b-9612-e3916f91c680" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $evangel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $theirs hold choosing { choice 0 = 1; sacrifice = $zombie; sacrifice = $evangel; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

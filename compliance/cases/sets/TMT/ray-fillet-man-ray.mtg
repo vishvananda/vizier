@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.ray-fillet-man-ray";
+case = "Ray Fillet creates a Mutagen that puts a counter on him, and removing a counter from another own creature draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Ray Fillet, Man Ray"];
+covers = ["603.6a", "111.10", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "698098b8-b8e4-4e88-b13a-6b039579d192" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1 targeting $card;
+  A activate $card ability printed 3 choosing { sacrifice = $bear; };
+}

@@ -13,7 +13,6 @@ use vizier_rules::Program;
 type Granted = (u32, crate::AbilityAst, &'static str, &'static str);
 pub(super) struct Compiler<'a, 'b> {
     pub(super) ruleset: &'a Ruleset,
-    pub(super) implicit_trigger: Option<crate::TriggerSpec>,
     pub(super) abilities: &'b mut Vec<CompiledAbility>,
     pub(super) coverage: &'b mut CardCoverage,
 }
@@ -79,12 +78,7 @@ impl<'a> AbilityCompiler for Compiler<'a, '_> {
         if request.mechanic == "blitz" {
             granted.push(crate::compiler_blitz::death_ability(request.ability));
         }
-        let mut spec = crate::AbilitySpec::from_ast(&request.ast);
-        if let Some(trigger) = &self.implicit_trigger {
-            spec.kind = crate::AbilityKind::Triggered;
-            spec.active_zones = vec![crate::AbilityZone::Command];
-            spec.trigger = Some(trigger.clone());
-        }
+        let spec = crate::AbilitySpec::from_ast(&request.ast);
         Prepared {
             request,
             spec,
@@ -204,11 +198,29 @@ impl<'a> AbilityCompiler for Compiler<'a, '_> {
             spec,
             program,
             condition_program,
+            activation_cost_adjustment: None,
+            activation_mana_colors_among: None,
+            static_value: None,
             payment_preparation_program,
             payment_alternate_program,
+            event_body: None,
             continuous_programs,
             verification: report,
             modes,
+            display: None,
+            tokens: Vec::new(),
+            keywords: Vec::new(),
+            trigger_captures: None,
+            payment_capture: None,
+            entry_subtype: None,
+            trigger_optional: false,
+            uses_attached_object: false,
+            resolution_number_choice: None,
+            resolution_subgame: None,
+            static_selector: None,
+            static_condition: None,
+            named_conjure: None,
+            rampage: false,
         };
         Ok(Verified {
             primary,
@@ -239,7 +251,9 @@ impl<'a> AbilityCompiler for Compiler<'a, '_> {
         let source = primary.source.clone();
         coverage.syntax_forms.insert(primary.syntax_form.clone());
         coverage.mechanic_ids.insert(primary.mechanic_id.clone());
-        if crate::compiler_subgame::definition(&primary.spec).is_some() {
+        if primary.resolution_subgame.is_some()
+            || crate::compiler_subgame::definition(&primary.spec).is_some()
+        {
             coverage
                 .required_capabilities
                 .insert(vizier_rules::Capability::Subgames);

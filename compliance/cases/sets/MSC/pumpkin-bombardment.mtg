@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.pumpkin-bombardment";
+case = "One Bombardment is paid by a discard and the other by two more mana, and each deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Pumpkin Bombardment"];
+covers = ["107.4e", "601.2b", "118.8", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, red: 1, colorless: 2};
+  mana B = {};
+  card oracle "37827e84-9f5f-49ed-b939-0cf80dac82e7" as $one { owner = A; zone = hand; }
+  card oracle "37827e84-9f5f-49ed-b939-0cf80dac82e7" as $two { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $c1 choosing { discard = $d; };
+  A cast $two targeting $c2;
+}

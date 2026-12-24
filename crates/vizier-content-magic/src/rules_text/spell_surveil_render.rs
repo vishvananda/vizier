@@ -39,12 +39,7 @@ impl RulesTextRenderer<'_> {
                 .parameters
                 .retain(|parameter| *parameter != controller);
         }
-        let Some(program_index) = self
-            .catalog
-            .programs
-            .iter()
-            .position(|candidate| std::ptr::eq(candidate, program))
-        else {
+        let Ok(program_index) = usize::try_from(program_id.index()) else {
             return Err(RulesTextErrorKind::InvalidProgramShape(
                 "catalog resolution program index",
             ));

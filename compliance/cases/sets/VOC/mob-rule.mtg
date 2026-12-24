@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOC.mob-rule";
+case = "Mob Rule takes, untaps and hastes the creatures with power four or greater only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Mob Rule"];
+covers = ["700.2", "613.1b", "702.10b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "acca2128-6ebb-48a5-a6a2-1bc5e4aa86ce" as $mob { owner = A; zone = hand; }
+  card oracle "a45e0854-28c7-41f5-a9fe-5b76a8070c5b" as $zheng { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $mob choosing { mode_group 1 = [mode 1]; };
+  A attack [$zheng] at B;
+}

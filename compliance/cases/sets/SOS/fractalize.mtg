@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOS.fractalize";
+case = "Fractalize with X three makes a red Goblin a green and blue Fractal with base 4/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Fractalize"];
+covers = ["107.3a", "613.1d", "613.1e", "613.4b", "205.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $gob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "9e7bd032-8946-4d72-9910-b224823bc940" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; target_group 1 = [$gob]; };
+}

@@ -180,7 +180,6 @@ fn lower_program(tap_attached: bool) -> Program {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::lower_effects;
     use vizier_rules::{CaptureKind, DAMAGE_SOURCE_CAPTURE, Operation, QueryKind, ValueType};
 
     pub(crate) fn lowers_attached_damage_with_a_captured_live_source_query() {
@@ -188,23 +187,25 @@ pub(crate) mod tests {
             "Enchant creature you control\n{R}: Enchanted creature deals 1 damage to target creature with flying.",
             "Enchantment — Aura",
         );
-        let spec = &card
+        let ability = card
             .abilities
             .iter()
             .find(|ability| ability.spec.activation.is_some())
-            .expect("attached damage activation")
-            .spec;
-        let program = lower_effects(spec).expect("attached damage program");
-        assert_eq!(program.captures[1].tag, DAMAGE_SOURCE_CAPTURE);
-        assert_eq!(program.captures[1].kind, CaptureKind::SourceAtCreation);
-        assert_eq!(program.captures[1].value_type, ValueType::Object);
+            .expect("attached damage activation");
+        let program = &ability.program;
+        assert!(program.captures.iter().any(|capture| {
+            capture.tag == DAMAGE_SOURCE_CAPTURE
+                && capture.kind == CaptureKind::SourceAtCreation
+                && capture.value_type == ValueType::Object
+        }));
         assert!(program.operations.iter().any(|operation| matches!(
             operation,
             Operation::Query {
                 kind: QueryKind::AttachedObject,
                 inputs,
                 ..
-            } if inputs == &[program.parameters[0]]
+            } if matches!(inputs.as_slice(), [source] if program.parameters.contains(source)
+                && source.value_type == ValueType::Object)
         )));
     }
 }

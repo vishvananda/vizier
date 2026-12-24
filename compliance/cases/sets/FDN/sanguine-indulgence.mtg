@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.sanguine-indulgence";
+case = "Sanguine Indulgence costs full price before lifegain and only B after three life, and returns two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Sanguine Indulgence"];
+covers = ["119.3", "601.2c", "601.2f", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "010ec11a-0484-486d-b7c0-de65593bf457" as $card { owner = A; zone = hand; }
+  card oracle "010ec11a-0484-486d-b7c0-de65593bf457" as $second { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g5 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$g1, $g2]; };
+  A cast $salve targeting A choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $second choosing { target_group 1 = [$g3, $g4]; };
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTC.talrand-sky-summoner";
+case = "An instant and a sorcery each make one blue flying token and a creature spell makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Talrand, Sky Summoner"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ea1eb902-a23c-44ff-9169-19baf71de238" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $inst { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorc { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $alib5; }
+}
+
+actions {
+  A cast $inst;
+  A cast $sorc;
+  A cast $bear;
+  A pass priority; B pass priority;
+}

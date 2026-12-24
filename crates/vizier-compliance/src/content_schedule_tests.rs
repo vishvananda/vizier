@@ -52,6 +52,149 @@ fn assert_programs(left: &CompiledCard, right: &CompiledCard) {
     }
 }
 
+// The structured front end converts the source to a target before capture.
+// A node can capture the object directly. Follow the registers in both cases.
+fn immediate_schedule(program: &vizier_rules::Program) -> (bool, i64, ScheduleBoundaryKind) {
+    use vizier_rules::{ActionKind, CaptureKind, Operation, ProposalKind, ValueType};
+    let [target, source, ability] = program.parameters.as_slice() else {
+        panic!("schedule parameters")
+    };
+    assert_eq!(
+        [target.value_type, source.value_type, ability.value_type],
+        [ValueType::Target, ValueType::Object, ValueType::Ability]
+    );
+    let [
+        Operation::ValidateTarget {
+            target: validated,
+            target_spec: 1,
+        },
+        Operation::ConstInt { out, value },
+        immediate,
+        rest @ ..,
+    ] = program.operations.as_slice()
+    else {
+        panic!("targeted immediate effect: {program:?}")
+    };
+    assert_eq!(validated, target);
+    let (damage, inputs) = match immediate {
+        Operation::ProposeEvent {
+            kind: ProposalKind::Damage,
+            inputs,
+        } => (true, inputs),
+        Operation::ApplyAction {
+            kind: ActionKind::CreatePreventionShield,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        } => (false, inputs),
+        _ => panic!("unexpected immediate effect {immediate:?}"),
+    };
+    assert_eq!(inputs, &[*target, *out]);
+    let (captured, rest) = if let [Operation::AsTarget { out, input }, tail @ ..] = rest {
+        assert_eq!(input, source);
+        (out, tail)
+    } else {
+        (source, rest)
+    };
+    let [capture] = program.captures.as_slice() else {
+        panic!("one scheduled source")
+    };
+    assert_eq!(capture.kind, CaptureKind::SourceAtCreation);
+    assert_eq!(capture.value_type, captured.value_type);
+    let [
+        Operation::Capture {
+            capture_tag,
+            value: object,
+        },
+        Operation::ConstScheduleBoundary {
+            out: boundary,
+            value: when,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            inputs: args,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = rest
+    else {
+        panic!("source and boundary: {rest:?}")
+    };
+    assert_eq!((*capture_tag, object), (capture.tag, captured));
+    assert_eq!(args, &[*ability, *boundary]);
+    (damage, *value, *when)
+}
+
+// A delayed return can allocate its controller before or after the
+// owner query. Check the actual data flow to the hand and move proposal.
+fn owner_hand(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{Operation, ProposalKind, QueryKind, RegionKind, ValueType};
+    let [subject, controller] = program.parameters.as_slice() else {
+        return false;
+    };
+    subject.value_type == ValueType::Target
+        && controller.value_type == ValueType::Player
+        && program.captures.is_empty()
+        && matches!(program.operations.as_slice(), [
+            Operation::Query {kind: QueryKind::Owner, inputs, out: owner},
+            Operation::ResolveRegion {kind: RegionKind::Hand, owner: Some(player), out: region},
+            Operation::ProposeEvent {kind: ProposalKind::ZoneMove, inputs: args},
+            Operation::Return,
+        ] if inputs == &[*subject] && player == owner && args == &[*subject, *region, *controller])
+}
+
+fn assert_oracle_programs(local: &CompiledCard, oracle: &CompiledCard) {
+    for card in [local, oracle] {
+        let [activation, delayed] = card.abilities.as_slice() else {
+            panic!("one linked schedule")
+        };
+        assert_eq!(
+            activation.link.as_ref().unwrap().group,
+            delayed.link.as_ref().unwrap().group
+        );
+    }
+    for (local, oracle) in local.abilities.iter().zip(&oracle.abilities) {
+        // Node lowering emits the effects in the programs rather than retaining
+        // the structured input's effect list. Compare the remaining admission
+        // facts and all executable programs, including the linked payload.
+        let mut local_spec = local.spec.clone();
+        let mut oracle_spec = oracle.spec.clone();
+        local_spec.effects.clear();
+        oracle_spec.effects.clear();
+        assert_eq!(local_spec, oracle_spec);
+        assert_eq!(local.program.kind, oracle.program.kind);
+        assert_eq!(
+            local.program.required_capabilities,
+            oracle.program.required_capabilities
+        );
+        if local.spec.activation.is_some() {
+            assert_eq!(
+                immediate_schedule(&local.program),
+                immediate_schedule(&oracle.program)
+            );
+        } else if owner_hand(&local.program) {
+            assert!(owner_hand(&oracle.program));
+        } else {
+            assert_eq!(local.program, oracle.program);
+        }
+        assert_eq!(
+            local.link.as_ref().unwrap().role,
+            oracle.link.as_ref().unwrap().role
+        );
+        assert_eq!(local.continuous_programs, oracle.continuous_programs);
+        assert_eq!(local.condition_program, oracle.condition_program);
+        assert_eq!(
+            local.payment_preparation_program,
+            oracle.payment_preparation_program
+        );
+        assert_eq!(
+            local.payment_alternate_program,
+            oracle.payment_alternate_program
+        );
+    }
+}
+
 #[test]
 fn schedule_fields_cross_effect_payload_boundary_and_timing_like_oracle() {
     attached_type_packet::assert_type_boundaries();
@@ -167,7 +310,7 @@ fn schedule_fields_cross_effect_payload_boundary_and_timing_like_oracle() {
                     let oracle = crate::oracle_fixture_compiler()
                         .compile_json_line(&source.to_string(), &ruleset)
                         .unwrap_or_else(|error| panic!("{oracle_text}: {error:?}"));
-                    assert_programs(&local, &oracle);
+                    assert_oracle_programs(&local, &oracle);
                 }
             }
         }

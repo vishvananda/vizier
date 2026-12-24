@@ -57,6 +57,9 @@ pub(crate) const fn decision_tag(value: DecisionKind) -> u8 {
         DecisionKind::CreatureType => 10,
         DecisionKind::LandType => 11,
         DecisionKind::CounterKind => 12,
+        DecisionKind::Branch => 13,
+        DecisionKind::Player => 29,
+        DecisionKind::PlayerAtRandom => 37,
     }
 }
 
@@ -74,6 +77,9 @@ pub(crate) fn decode_decision(tag: u8) -> Result<DecisionKind, CodecError> {
         10 => DecisionKind::CreatureType,
         11 => DecisionKind::LandType,
         12 => DecisionKind::CounterKind,
+        13 => DecisionKind::Branch,
+        29 => DecisionKind::Player,
+        37 => DecisionKind::PlayerAtRandom,
         _ => return Err(unknown("decision_kind", tag)),
     })
 }
@@ -116,6 +122,7 @@ pub const fn program_kind_tag(value: ProgramKind) -> u8 {
         ProgramKind::ContinuousContribution => 6,
         ProgramKind::StateBasedAction => 7,
         ProgramKind::ProjectionContribution => 8,
+        ProgramKind::TriggerEventCondition => 9,
     }
 }
 
@@ -131,6 +138,7 @@ pub fn decode_program_kind(tag: u8) -> Result<ProgramKind, CodecError> {
         6 => ProgramKind::ContinuousContribution,
         7 => ProgramKind::StateBasedAction,
         8 => ProgramKind::ProjectionContribution,
+        9 => ProgramKind::TriggerEventCondition,
         _ => return Err(unknown("program_kind", tag)),
     })
 }

@@ -3,18 +3,6 @@
 use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectSpec};
 use vizier_rules::Program;
 
-pub(crate) fn append(
-    (primary, syntax, mechanic): (AbilityAst, &'static str, &'static str),
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut spell) = primary else {
-        return None;
-    };
-    spell.effects.push(EffectSpec::CipherEncode);
-    let ast = AbilityAst::SpellEffects(spell);
-    lower_composed(&AbilitySpec::from_ast(&ast))?;
-    Some((ast, syntax, mechanic))
-}
-
 pub(super) fn lower_composed(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Spell
         || spec.effects.len() < 2
@@ -50,10 +38,11 @@ pub(super) fn remove_lowered_keyword(
     card: &mut crate::NormalizedCard,
     abilities: &[crate::CompiledAbility],
 ) {
-    if abilities
-        .iter()
-        .any(|ability| ability.spec.effects.contains(&EffectSpec::CipherEncode))
-    {
+    if abilities.iter().any(|ability| {
+        ability.spec.effects.contains(&EffectSpec::CipherEncode)
+            || vizier_content_magic::cipher_program::decode_encoding_prefix(&ability.program)
+                .is_some()
+    }) {
         card.keywords
             .retain(|keyword| !keyword.eq_ignore_ascii_case("Cipher"));
     }

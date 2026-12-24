@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSK.disturbing-mirth";
+case = "Mirth cannot sacrifice itself, sacrifices another enchantment or a creature for two cards, may decline, and manifests dread when sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Disturbing Mirth"];
+covers = ["603.6a", "701.21a", "121.1", "701.62a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 4 };
+  mana B = {};
+  card oracle "7010bfbb-8aea-473b-a9a5-27488de13cc5" as $card { owner = A; zone = hand; }
+  card oracle "7010bfbb-8aea-473b-a9a5-27488de13cc5" as $m2 { owner = A; zone = hand; }
+  card oracle "7010bfbb-8aea-473b-a9a5-27488de13cc5" as $m3 { owner = A; zone = hand; }
+  card oracle "7010bfbb-8aea-473b-a9a5-27488de13cc5" as $m4 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $binned; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hidden; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A cast $m2;
+  A choose for $m2 choice 0 = [$card];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $hidden;
+  A cast $memnite;
+  A cast $m3;
+  A choose for $m3 choice 0 = [$memnite];
+  A cast $kept;
+  A cast $m4 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

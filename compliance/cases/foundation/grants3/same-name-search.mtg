@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.grants3.same_name_search";
+case = "Remembrance finds a card with the name of the creature that died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "search", "dies", "event-objects", "persistence:grants3-same-name-search"];
+covers = ["603.6c", "603.10a", "201.2a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "02d0b0fd-ff73-4e26-be44-d85c743d51e4" as $memory { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $memory choice 0 = true;
+  checkpoint;
+  A choose for $memory choice 0 = [$other];
+}

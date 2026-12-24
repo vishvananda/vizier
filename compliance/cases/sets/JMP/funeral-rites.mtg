@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.JMP.funeral-rites";
+case = "The caster draws two cards, loses two life and then mills the next two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Funeral Rites"];
+covers = ["608.2c", "121.1", "119.3", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "771210f7-0f00-4438-a886-a1f716e3d80e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+}

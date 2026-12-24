@@ -5,8 +5,17 @@
   "collector_numbers": [
     "117"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.casting.disguise_generic_turn_up"
+  ],
+  "set_cases": [
+    "set.MKM.concealed-weapon",
+    "set.MKM.concealed-weapon-facedown",
+    "set.MKM.concealed-weapon-faceup",
+    "set.MKM.concealed-weapon-foe",
+    "set.MKM.concealed-weapon-own"
+  ]
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.gothmog-morgul-lieutenant-nontoken";
+case = "A nontoken Craw Wurm of the Gothmog player has no deathtouch and leaves the Wall of Stone alive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gothmog, Morgul Lieutenant"];
+covers = ["701.47a", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f3817f63-7bde-46c5-93cb-b4756f5f821e" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $wurm];
+}

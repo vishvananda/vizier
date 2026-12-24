@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J22.titanic-brawl-full";
+case = "Titanic Brawl is not reduced when only the opposing creature has a +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Titanic Brawl"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "e8434c77-10df-4456-af27-acb95d624189" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+}

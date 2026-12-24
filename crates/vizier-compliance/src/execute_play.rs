@@ -1,5 +1,5 @@
 //! A committed land play can open the same trigger-placement choices as a cast.
-use super::{ActionStatus, ComplianceError, Driver, proto};
+use super::{ActionStatus, ComplianceError, Driver, proto, require_answer};
 use vizier_core::PlayerId;
 use vizier_magic::{MagicCommand, MagicEngine};
 
@@ -22,9 +22,7 @@ impl Driver {
             MagicCommand::PlayLand { object }
         };
         let status = self.one(engine, actor, command)?;
-        if matches!(status, ActionStatus::Committed)
-            && self.suspend_for_committed_choice(engine, next)?
-        {
+        if matches!(status, ActionStatus::Committed) && require_answer(engine, next)? {
             return Ok(ActionStatus::Suspended);
         }
         Ok(status)

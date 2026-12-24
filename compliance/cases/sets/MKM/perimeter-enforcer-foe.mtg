@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.perimeter-enforcer-foe";
+case = "An opponent's Detective does not pump Perimeter Enforcer, so it dies when it blocks a one power creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Perimeter Enforcer"];
+covers = ["603.2", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "be8d3788-709b-4d10-861c-a6f27d4b63a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7aae54a6-3011-4867-b5ee-21a2111aecc6" as $theirs { owner = B; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $theirs;
+  B attack [$hawk] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $hawk];
+}

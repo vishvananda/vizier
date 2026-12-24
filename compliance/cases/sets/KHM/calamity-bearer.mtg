@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.calamity-bearer";
+case = "Your Giants deal double damage to a creature and to a player, your Bears and the Giant of the opponent do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Calamity Bearer"];
+covers = ["614.1a", "120.3a", "120.3e", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3f7c4ac-b788-4307-9bc3-d99ce310e07c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2298eb28-425d-4e87-990b-6bc0ef9bcfda" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $giant, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+}

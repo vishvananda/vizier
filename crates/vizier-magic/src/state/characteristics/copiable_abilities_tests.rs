@@ -109,6 +109,7 @@ fn copied_face_down_and_mutated_abilities_keep_copiable_layer_order() {
         copiable: copied,
         copied_from: ObjectReference::Live(original.id),
         established_at: Timestamp(1),
+        beneath: Vec::new(),
     }));
     assert!(
         copiable_ability_ids(&object, catalog, &rules)

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.facts.two_color_devotion_of_seven";
+case = "March of the Canonized creates a Demon at a devotion of seven to white and black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "facts", "persistence:facts-two-color-devotion-of-seven"];
+covers = ["603.4", "700.5"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "9eb427ab-1483-4c40-8cb2-fd463e1e5fe0" as $march { owner = A; controller = A; zone = battlefield; }
+  card oracle "fcedc288-5e27-45a2-a07b-06c7aa7a9230" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "fcedc288-5e27-45a2-a07b-06c7aa7a9230" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "fcedc288-5e27-45a2-a07b-06c7aa7a9230" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $hawk { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

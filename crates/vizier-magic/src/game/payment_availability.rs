@@ -37,7 +37,7 @@ impl MagicEngine {
         include_sacrifices: bool,
         prospective: bool,
     ) -> Vec<ManaAbilityActivation> {
-        let (reserved, untap_source) = match subject {
+        let (mut reserved, untap_source) = match subject {
             InFlightSubject::ActivatedAbility(activation) => {
                 let symbol = self
                     .ability_for_subject(subject)
@@ -55,6 +55,31 @@ impl MagicEngine {
             ),
             _ => (Vec::new(), None),
         };
+        // A card that is being cast, or whose own ability is being activated
+        // outside the battlefield, is not also a source that leaves for mana
+        // (rules 601.2a and 602.2a).
+        match subject {
+            InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) => {
+                reserved.push(object);
+            }
+            InFlightSubject::ActivatedAbility(activation) => {
+                if self.is_zone_card(activation.source) {
+                    reserved.push(activation.source);
+                }
+            }
+            InFlightSubject::PlayLand(_)
+            | InFlightSubject::ResolutionAbility(_)
+            | InFlightSubject::ResolutionSpell(_)
+            | InFlightSubject::SpecialAction(_)
+            | InFlightSubject::TurnUntap(_)
+            | InFlightSubject::CombatDamage
+            | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
+            | InFlightSubject::TurnBoundary
+            | InFlightSubject::TriggerPlacement(_)
+            | InFlightSubject::OpeningHand => {}
+        }
         let available_sources = |sacrifice| match (prospective, sacrifice) {
             (true, _) => self.potential_counted_mana_abilities(player, sacrifice),
             (false, true) => self.mana_abilities_with_sacrifice_costs(player),

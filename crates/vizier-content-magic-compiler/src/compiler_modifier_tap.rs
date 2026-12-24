@@ -2,17 +2,13 @@
 
 use crate::{
     AbilityKind, AbilitySpec, EffectDuration, EffectPrimitive, EffectRecipient, EffectSpec,
-    MagicCharacteristicSetRelation, NumberExpr, SpellEffectSpec,
+    MagicCharacteristicSetRelation, NumberExpr,
 };
 use vizier_rules::{ActionKind, Capability, Operation, Program, Register, ValueType};
 
 enum TapRecipient {
     Target { tapped: bool, tap_first: bool },
     ControlledCreatures,
-}
-
-pub(super) fn supported(spec: &SpellEffectSpec) -> bool {
-    sequence(&spec.effects, spec.targets.len(), spec.duration.as_ref()).is_some()
 }
 
 fn sequence<'a>(

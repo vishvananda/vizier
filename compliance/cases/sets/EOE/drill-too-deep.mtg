@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EOE.drill-too-deep";
+case = "Drill Too Deep puts five charge counters on an own Planet and on an own Spacecraft and destroys an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Drill Too Deep"];
+covers = ["700.2a", "122.1", "701.8a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "df08ac72-010f-42f8-beb3-6d645c638e1e" as $planet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3aa0cda4-fb2d-4fd4-84f6-482089a85547" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3aa0cda4-fb2d-4fd4-84f6-482089a85547" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0413e0e4-c8f8-44c3-a749-c799766bc8cd" as $one { owner = A; zone = hand; }
+  card oracle "0413e0e4-c8f8-44c3-a749-c799766bc8cd" as $two { owner = A; zone = hand; }
+  card oracle "0413e0e4-c8f8-44c3-a749-c799766bc8cd" as $three { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$planet]; };
+  A cast $two choosing { mode_group 1 = [mode 1]; target_group 1 = [$ship]; };
+  A cast $three choosing { mode_group 1 = [mode 2]; target_group 1 = [$jar]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.hand_placement.nonbasic";
+case = "Walking Atlas can put a nonbasic land onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "hand-placement", "persistence:hand-placement-nonbasic"];
+covers = ["305.4", "400.7", "602.2", "608.2d"];
+
+state {
+  card oracle "855a4837-7fc8-4b97-afbd-daa88e322c89" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dc067bf-f78f-4ac4-b6e7-b305c42cf0bc" as $chosen { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = true;
+  checkpoint;
+  A choose for $source choice 0 = [$chosen];
+}

@@ -71,6 +71,81 @@ fn observed(
     })
 }
 
+#[test]
+fn life_gain_evidence_has_an_amount_and_rejects_retired_or_invalid_payloads() {
+    use vizier_magic::state::{HistoryFact, HistorySpan};
+    assert_eq!(
+        wire::HistoryLifeGain {
+            player: 2,
+            amount: 3
+        }
+        .encode_to_vec(),
+        [8, 2, 16, 6]
+    );
+    assert_eq!(
+        decode_canonical::<wire::HistoryLifeGain>(&[8, 2, 16, 6, 24, 1]),
+        Err(Error::Noncanonical)
+    );
+    assert_eq!(
+        version(RECIPIENT_HISTORY_CODEC_VERSION - 1),
+        Err(Error::UnsupportedVersion)
+    );
+    assert!(version(RECIPIENT_HISTORY_CODEC_VERSION).is_ok());
+    let record = observed(
+        1,
+        HistoryObservationKind::LifeGained {
+            player: PlayerId(2),
+            amount: GameInt::new(3),
+        },
+    );
+    let encoded = observations::encode_record(&record);
+    assert_eq!(
+        observations::decode_record(encoded.clone()).unwrap(),
+        record
+    );
+    let mut retired = encoded.clone();
+    let Some(wire::history_record::Kind::Observed(observation)) = &mut retired.kind else {
+        panic!("observation")
+    };
+    observation.kind = Some(wire::history_observation::Kind::LifeGainedPlayer(2));
+    assert!(observations::decode_record(retired).is_err());
+    let mut invalid = encoded;
+    let Some(wire::history_record::Kind::Observed(observation)) = &mut invalid.kind else {
+        panic!("observation")
+    };
+    observation.kind = Some(wire::history_observation::Kind::LifeGained(
+        wire::HistoryLifeGain {
+            player: 2,
+            amount: 0,
+        },
+    ));
+    assert!(observations::decode_record(invalid).is_err());
+
+    let fact = HistoryFact {
+        flow: HistoryFlowHandle(1),
+        turn: HistoryTurnHandle(1),
+        span: HistorySpan::Turn,
+        kind: HistoryFactKind::LifeGained {
+            player: PlayerId(2),
+            amount: GameInt::new(3),
+        },
+    };
+    let encoded = facts::encode(&fact);
+    assert_eq!(facts::decode(encoded.clone()).unwrap(), fact);
+    let mut retired = encoded.clone();
+    retired.kind = Some(wire::history_fact::Kind::LifeGainedPlayer(2));
+    assert!(facts::decode(retired).is_err());
+    let mut invalid = encoded;
+    invalid.kind = Some(wire::history_fact::Kind::LifeGained(
+        wire::HistoryLifeGain {
+            player: 2,
+            amount: -1,
+        },
+    ));
+    assert!(facts::decode(invalid).is_err());
+    assert_eq!(RECIPIENT_HISTORY_CODEC_VERSION, 4);
+}
+
 fn batch(records: Vec<HistoryRecord>) -> HistoryBatch {
     HistoryBatch {
         projection_epoch: 7,

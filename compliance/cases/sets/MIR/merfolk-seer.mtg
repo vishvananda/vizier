@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MIR.merfolk-seer";
+case = "Paying one and blue draws exactly one card and declining the second Merfolk Seer draws none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Merfolk Seer"];
+covers = ["603.6c", "118.12", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4 };
+  mana B = { red: 2 };
+  card oracle "2351a9fa-17b5-41fc-93d0-34731d54f915" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2351a9fa-17b5-41fc-93d0-34731d54f915" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $undrawn2;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $undrawn;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw;
+    }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A payment auto;
+  A pass priority;
+  B cast $bolt2 targeting $other;
+  A payment cancel;
+}

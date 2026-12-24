@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.repel-the-vile";
+case = "Repel the Vile exiles a creature with power four, and exiles an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Repel the Vile"];
+covers = ["700.2", "701.13a", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "aa108554-f1a0-45b6-aa15-597d42be7a8a" as $r1 { owner = A; zone = hand; }
+  card oracle "aa108554-f1a0-45b6-aa15-597d42be7a8a" as $r2 { owner = A; zone = hand; }
+  card oracle "a45e0854-28c7-41f5-a9fe-5b76a8070c5b" as $zheng { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $r1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$zheng]; };
+  A cast $r2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$anthem]; };
+}

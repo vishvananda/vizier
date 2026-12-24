@@ -290,11 +290,7 @@ mod tests {
 
     #[test]
     fn simultaneous_production_loss_returns_both_original_stakes() {
-        let pack = CardPack::from_artifact(include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../fixtures/cardpacks/supported-playtest.vzc"
-        )))
-        .expect("pack");
+        let pack = crate::game::test_support::supported_playtest_pack();
         assert_both_original_stakes_returned(pack);
     }
 

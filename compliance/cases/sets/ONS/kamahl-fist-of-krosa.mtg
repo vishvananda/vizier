@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.kamahl-fist-of-krosa";
+case = "Kamahl turns a land into a 1/1 creature that is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Kamahl, Fist of Krosa"];
+covers = ["602.2b", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "8b21146d-3e92-46e7-b5d9-8240fba5088e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land;
+}

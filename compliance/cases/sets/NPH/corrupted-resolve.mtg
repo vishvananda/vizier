@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NPH.corrupted-resolve";
+case = "Corrupted Resolve counters the spell of a poisoned player and not the spell of a player without poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Corrupted Resolve"];
+covers = ["122.1f", "608.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { counters = {"poison": 1}; }
+  mana A = {red: 1, blue: 1, colorless: 1};
+  mana B = {red: 1, blue: 1, colorless: 1};
+  card oracle "87837a94-05db-48fe-b810-26d8f92cfc58" as $r1 { owner = B; zone = hand; }
+  card oracle "87837a94-05db-48fe-b810-26d8f92cfc58" as $r2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ashock targeting B hold;
+  A pass priority;
+  B cast $r1 targeting $ashock;
+  A pass priority;
+  B cast $bshock targeting A hold;
+  B pass priority;
+  A cast $r2 targeting $bshock;
+}

@@ -48,12 +48,21 @@ pub(super) fn append(
             output.text("Sacrifice an artifact, enchantment, or token");
         }
         crate::AdditionalCostDefinition::Behold {
-            subtype, or_pay, ..
-        } => super::super::behold_render::append_cost(catalog, output, *subtype, *or_pay)?,
+            subtype,
+            or_pay,
+            exiled,
+            ..
+        } => {
+            super::super::behold_render::append_cost(catalog, output, *subtype, *or_pay)?;
+            if *exiled {
+                output.text(" and exile it");
+            }
+        }
         crate::AdditionalCostDefinition::CraftMaterials(recipe) => output.text(
             super::super::craft_render::material_cost_text(catalog, recipe)?,
         ),
         crate::AdditionalCostDefinition::Blight(amount) => append_blight(output, *amount),
+        crate::AdditionalCostDefinition::BlightX => output.text("Blight X"),
         crate::AdditionalCostDefinition::SacrificePermanents { predicate, count } => {
             append_sacrifice_permanents(catalog, output, predicate, *count)?;
         }
@@ -79,11 +88,20 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::ExileXCardsFromYourGraveyard => {
             output.text("exile X cards from your graveyard");
         }
+        crate::AdditionalCostDefinition::DiscardXCards(permanent_type) => {
+            output.text("discard X ");
+            if let Some(permanent_type) = permanent_type {
+                output.text(permanent_type.oracle_name().to_ascii_lowercase());
+                output.text(" ");
+            }
+            output.text("cards");
+        }
         crate::AdditionalCostDefinition::ExileCardsFromYourGraveyard {
             count,
+            card_types,
             exclude_source,
         } => {
-            append_graveyard_exile(output, *count, *exclude_source);
+            append_graveyard_exile(output, *count, card_types, *exclude_source);
         }
         crate::AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, card_types } => {
             output.text("Exile ");
@@ -94,6 +112,23 @@ pub(super) fn append(
             output.text(" ");
             super::append_card_type_list(output, card_types, "or");
             output.text(" cards from a single graveyard");
+        }
+        crate::AdditionalCostDefinition::MoveLibraryTop { count, destination } => {
+            output.text(match destination {
+                crate::LibraryTopDestination::Exile => "Exile the top ",
+                crate::LibraryTopDestination::Graveyard => "Mill the top ",
+            });
+            output.text(count.to_string());
+            output.text(" cards of your library");
+        }
+        crate::AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
+            output.text("Put a card an opponent owns from exile into that player's graveyard");
+        }
+        crate::AdditionalCostDefinition::SacrificeGrantingObject => {
+            output.text("Sacrifice the object that grants this ability");
+        }
+        crate::AdditionalCostDefinition::UnattachGrantingObject => {
+            output.text("Unattach the object that grants this ability");
         }
         crate::AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
             output.text("Exile the top card of your graveyard");
@@ -144,10 +179,10 @@ pub(super) fn append(
             append_tap_permanent_cost(output, catalog, predicate)?;
         }
         crate::AdditionalCostDefinition::TapPermanentCount { count, predicate } => {
-            append_permanent_tap_count_cost(output, catalog, *count, predicate, true);
+            append_permanent_tap_count_cost(output, catalog, *count, predicate, true)?;
         }
         crate::AdditionalCostDefinition::UntapPermanentCount { count, predicate } => {
-            append_permanent_tap_count_cost(output, catalog, *count, predicate, false);
+            append_permanent_tap_count_cost(output, catalog, *count, predicate, false)?;
         }
         crate::AdditionalCostDefinition::TapCreaturesTotalPower {
             minimum_power,
@@ -166,11 +201,22 @@ pub(super) fn append(
         }
         crate::AdditionalCostDefinition::ExertSource => output.text("Exert this creature"),
         crate::AdditionalCostDefinition::TapAttachedPermanent => output.text("Tap enchanted land"),
+        crate::AdditionalCostDefinition::DiscardHand => output.text("Discard your hand"),
         crate::AdditionalCostDefinition::DiscardChosenCard => output.text("Discard a card"),
         crate::AdditionalCostDefinition::DiscardPermanentsOfType {
             count,
             permanent_type,
         } => append_typed_discard(output, *count, *permanent_type),
+        // A node-lowered ability prints its display template instead.
+        crate::AdditionalCostDefinition::DiscardMatching { .. }
+        | crate::AdditionalCostDefinition::Counted { .. }
+        | crate::AdditionalCostDefinition::RemoveCountersExact { .. }
+        | crate::AdditionalCostDefinition::RemoveAnyCounters { .. }
+        | crate::AdditionalCostDefinition::Alternatives { .. } => {
+            return Err(crate::RulesTextErrorKind::InvalidProgramShape(
+                "object predicate cost",
+            ));
+        }
         crate::AdditionalCostDefinition::SacrificeTokenSubtype(subtype) => {
             output.text("Sacrifice a ");
             output.token(RulesTextToken::Subtype(*subtype, TermCase::Canonical));
@@ -195,6 +241,18 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::GainLife { recipient, amount } => {
             gain_life::append(output, recipient, amount)?;
         }
+        crate::AdditionalCostDefinition::PayPlayerCounters {
+            counter: crate::CounterKind::Energy,
+            count,
+        } => {
+            output.text("Pay ");
+            output.text("{E}".repeat(usize::from(*count)));
+        }
+        crate::AdditionalCostDefinition::PayPlayerCounters { .. } => {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "player counter cost",
+            ));
+        }
         crate::AdditionalCostDefinition::PayLife(count) => {
             output.text("Pay ");
             output.token(RulesTextToken::Number(NumberToken {
@@ -203,10 +261,31 @@ pub(super) fn append(
             }));
             output.text(" life");
         }
-        crate::AdditionalCostDefinition::ExileCardFromHand { color } => {
+        crate::AdditionalCostDefinition::RevealCardsFromHand { card, count } => {
+            output.text("Reveal ");
+            output.text(count.to_string());
+            output.text(" ");
+            output.text(match card {
+                crate::RevealedCard::Color(color) => color_name(*color),
+                crate::RevealedCard::Creature => "creature",
+                crate::RevealedCard::ColorlessCreature => "colorless creature",
+            });
+            output.text(" cards from your hand");
+        }
+        crate::AdditionalCostDefinition::ExileCardFromHand {
+            color,
+            mana_value_x,
+        } => {
             output.text("Exile a ");
-            output.text(color_name(*color));
-            output.text(" card from your hand");
+            if let Some(color) = color {
+                output.text(color_name(*color));
+                output.text(" ");
+            }
+            output.text("card");
+            if *mana_value_x {
+                output.text(" with mana value X");
+            }
+            output.text(" from your hand");
         }
         crate::AdditionalCostDefinition::DiscardCard { color, nonmatching } => {
             output.text("Discard a ");
@@ -298,57 +377,79 @@ fn append_permanent_tap_count_cost(
     count: u16,
     predicate: &TargetPredicate,
     tapped: bool,
-) {
-    let creatures = matches!(
-        predicate,
-        TargetPredicate::PermanentCharacteristics {
-            required_types, required_colors, required_supertypes, required_subtypes,
-            required_keywords, excluded_types, excluded_colors, excluded_supertypes,
-            excluded_subtypes, excluded_keywords,
-            controller: crate::TargetControllerRelation::SourceController,
-            owner: crate::TargetOwnerRelation::Any, nontoken: false, attacking: None,
-            exclude_source: false, comparisons,
-        } if required_types.as_slice() == catalog.registries.card_types.id_for("Creature")
-            .into_iter().collect::<Vec<_>>()
-            && required_colors.is_empty() && required_supertypes.is_empty()
-            && required_subtypes.is_empty() && required_keywords.is_empty()
-            && excluded_types.is_empty() && excluded_colors.is_empty()
-            && excluded_supertypes.is_empty() && excluded_subtypes.is_empty()
-            && excluded_keywords.is_empty() && comparisons.is_empty()
-    );
+) -> Result<(), RulesTextErrorKind> {
     output.text(if tapped { "Tap " } else { "Untap " });
     output.token(RulesTextToken::Number(NumberToken {
         expression: crate::NumberExpr::Constant(i64::from(count)),
         style: NumberStyle::Word,
     }));
-    if creatures {
-        output.text(if tapped { " untapped " } else { " tapped " });
-        output.text(if count == 1 {
-            "creature you control"
-        } else {
-            "creatures you control"
-        });
-    } else if let TargetPredicate::PermanentCharacteristics {
+    if let TargetPredicate::PermanentCharacteristics {
         required_types,
         required_colors,
+        required_supertypes,
+        required_subtypes,
+        required_keywords,
+        excluded_types,
+        excluded_colors,
+        excluded_supertypes,
+        excluded_subtypes,
+        excluded_keywords,
         controller: crate::TargetControllerRelation::SourceController,
         owner: crate::TargetOwnerRelation::Any,
-        ..
+        nontoken: false,
+        attacking: None,
+        exclude_source: false,
+        comparisons,
     } = predicate
-        && let [creature] = required_types.as_slice()
-        && catalog.registries.card_types.id_for("Creature") == Some(*creature)
-        && let [color] = required_colors.as_slice()
+        && required_supertypes.is_empty()
+        && required_keywords.is_empty()
+        && excluded_types.is_empty()
+        && excluded_colors.is_empty()
+        && excluded_supertypes.is_empty()
+        && excluded_subtypes.is_empty()
+        && excluded_keywords.is_empty()
+        && comparisons.is_empty()
     {
-        output.text(if tapped { " untapped " } else { " tapped " });
-        output.text(color_name(*color));
-        output.text(if count == 1 {
-            " creature you control"
-        } else {
-            " creatures you control"
-        });
+        let types = &catalog.registries.card_types;
+        let state = if tapped { " untapped " } else { " tapped " };
+        match (
+            required_types.as_slice(),
+            required_subtypes.as_slice(),
+            required_colors.as_slice(),
+        ) {
+            ([kind], [], [] | [_]) if types.id_for("Creature") == Some(*kind) => {
+                output.text(state);
+                if let [color] = required_colors.as_slice() {
+                    output.text(color_name(*color));
+                    output.text(" ");
+                }
+                output.text(if count == 1 { "creature" } else { "creatures" });
+            }
+            ([kind], [], []) if types.id_for("Artifact") == Some(*kind) => {
+                output.text(state);
+                output.text(if count == 1 { "artifact" } else { "artifacts" });
+            }
+            (kinds, [kind], [])
+                if kinds.is_empty() || matches!(kinds, [ty] if types.id_for("Land")==Some(*ty)) =>
+            {
+                output.text(state);
+                let token = RulesTextToken::Subtype(*kind, TermCase::Canonical);
+                if count == 1 {
+                    output.token(token);
+                } else {
+                    super::super::subtype_plural::append(catalog, output, token)?;
+                }
+            }
+            _ => {
+                output.text(" permanents");
+                return Ok(());
+            }
+        }
+        output.text(" you control");
     } else {
         output.text(" permanents");
     }
+    Ok(())
 }
 
 fn sacrifice_target_phrase(
@@ -636,7 +737,12 @@ fn append_sacrifice_permanents(
     Ok(())
 }
 
-fn append_graveyard_exile(output: &mut TokenBuilder, count: u16, exclude_source: bool) {
+fn append_graveyard_exile(
+    output: &mut TokenBuilder,
+    count: u16,
+    card_types: &[crate::CardTypeId],
+    exclude_source: bool,
+) {
     output.text("Exile ");
     output.token(RulesTextToken::Number(NumberToken {
         expression: crate::NumberExpr::Constant(i64::from(count)),
@@ -644,6 +750,10 @@ fn append_graveyard_exile(output: &mut TokenBuilder, count: u16, exclude_source:
     }));
     if exclude_source {
         output.text(" other");
+    }
+    if !card_types.is_empty() {
+        output.text(" ");
+        super::append_card_type_list(output, card_types, "or");
     }
     output.text(if count == 1 {
         " card from your graveyard"

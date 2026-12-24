@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M20.battalion-foot-soldier";
+case = "The entering Battalion Foot Soldier puts two cards of its name from the library into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Battalion Foot Soldier"];
+covers = ["603.6a", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "f6f39a85-28b9-49f3-ab90-2ff99169de42" as $one;
+    card oracle "f6f39a85-28b9-49f3-ab90-2ff99169de42" as $two;
+  }
+  card oracle "f6f39a85-28b9-49f3-ab90-2ff99169de42" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$one, $two];
+}

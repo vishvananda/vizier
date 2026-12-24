@@ -153,12 +153,16 @@ pub(crate) fn lower_unblocked_attacker_remove(effects: &[EffectSpec]) -> Option<
     else {
         return None;
     };
+    Some(unblocked_attacker_program())
+}
+
+pub(crate) fn unblocked_attacker_program() -> Program {
     let source = Register::new(0, ValueType::Object);
     let target = Register::new(1, ValueType::Target);
     let tapped = Register::new(2, ValueType::Bool);
     let objects = Register::new(3, ValueType::ObjectSet);
     let membership = Register::new(4, ValueType::CombatMembership);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -199,7 +203,7 @@ pub(crate) fn lower_unblocked_attacker_remove(effects: &[EffectSpec]) -> Option<
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 pub(crate) fn lower_optional_target_and_source_untap(spec: &crate::AbilitySpec) -> Option<Program> {
@@ -1169,7 +1173,7 @@ pub(super) fn source_plus_one_counter_program() -> Program {
     }
 }
 
-pub(super) fn player_counter_program(counter: crate::CounterKind, count: u32) -> Program {
+pub(crate) fn player_counter_program(counter: crate::CounterKind, count: u32) -> Program {
     let player = Register::new(0, ValueType::Player);
     let target = Register::new(1, ValueType::Target);
     let counter_kind = Register::new(2, ValueType::Int);
@@ -1252,7 +1256,9 @@ pub(crate) fn lower_attached_controller_damage_and_tap(effects: &[EffectSpec]) -
     })
 }
 
-fn tap_untapped_basic_lands_and_deal_damage_program(land_type: BasicLandType) -> Program {
+pub(crate) fn tap_untapped_basic_lands_and_deal_damage_program(
+    land_type: BasicLandType,
+) -> Program {
     let player = Register::new(0, ValueType::Player);
     let battlefield = Register::new(1, ValueType::Region);
     let land_type_register = Register::new(2, ValueType::Int);

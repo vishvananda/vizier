@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NCC.caldaia-guardian";
+case = "Another creature of A with mana value 4 and the Guardian itself each give two Citizens; a mana value 3 creature and the opponent's creature give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Caldaia Guardian"];
+covers = ["603.6c", "603.10a", "202.3", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 4 };
+  mana B = {};
+  card oracle "fd55d686-510e-4b6c-b8eb-458ee7c19fff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $theirs;
+  A cast $m2 targeting $three;
+  A cast $m3 targeting $mine;
+  A cast $m4 targeting $card;
+}

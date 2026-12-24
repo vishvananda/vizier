@@ -25,7 +25,18 @@ pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
         vizier_rules::ScalarChoiceKind::VoteOption
     );
     assert_eq!(domain(7).unwrap(), vizier_rules::ScalarChoiceKind::LandType);
-    assert!(domain(9).is_err());
+    assert_eq!(domain(9).unwrap(), vizier_rules::ScalarChoiceKind::Player);
+    assert_eq!(
+        domain(10).unwrap(),
+        vizier_rules::ScalarChoiceKind::Opponent
+    );
+    assert_eq!(
+        domain(15).unwrap(),
+        vizier_rules::ScalarChoiceKind::OtherPlayer
+    );
+    for gap in [16, 17, 25, 32, 63, 192] {
+        assert!(domain(gap).is_err());
+    }
     for index in [0, 1, 62] {
         let value = DecisionValue::VoteOption(index);
         assert_eq!(decode(encode(value)).unwrap(), value);

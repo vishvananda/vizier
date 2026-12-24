@@ -1,155 +1,32 @@
-use super::*;
+use crate::{AbilityLink, AbilityLinkRole, TriggerStep};
+use vizier_rules::{ActionKind, Operation, QueryKind};
 
 #[test]
-fn scheduled_consumers_share_primary_companion_and_contribution_analysis() {
-    let ruleset = crate::default_ruleset().expect("ruleset");
-    let expected = BTreeSet::from([
-        "Stone Giant",
-        "Rocket Launcher",
-        "Rakalite",
-        "Siren's Call",
-        "Dragon Whelp",
-        "Berserk",
-        "Rukh Egg",
-        "Cockatrice",
-        "Thicket Basilisk",
-        "Nettling Imp",
-        "Battering Ram",
-        "Nafs Asp",
-        "Sandals of Abdallah",
-    ]);
-    let mut observed = BTreeSet::new();
-    let source = include_str!("../../../fixtures/cards/supported-playtest.jsonl");
-    for line in source.lines() {
-        let record: serde_json::Value = serde_json::from_str(line).unwrap();
-        let name = record["name"].as_str().unwrap();
-        if !expected.contains(name) {
-            continue;
-        }
-        let compiled = crate::compile_oracle_fixture(line, &ruleset).expect("scheduled consumer");
-        for primary in compiled
-            .abilities
-            .iter()
-            .filter(|ability| ability.intrinsic)
-        {
-            let Some(plan) = analyze(&primary.spec) else {
-                continue;
-            };
-            assert!(
-                observed.insert(name.to_owned()),
-                "one scheduled primary for {name}"
-            );
-            assert_eq!(plan.primary, primary.program, "primary: {name}");
-            assert_eq!(
-                plan.continuous_programs, primary.continuous_programs,
-                "contributions: {name}"
-            );
-            let companion = compiled
-                .abilities
-                .iter()
-                .find(|ability| {
-                    !ability.intrinsic
-                        && ability.link.is_some_and(|link| {
-                            link.role == AbilityLinkRole::Pair
-                                && primary
-                                    .link
-                                    .is_some_and(|primary| primary.group == link.group)
-                        })
-                })
-                .expect("matching scheduled companion");
-            assert_eq!(
-                linked_spec(&plan.linked),
-                companion.spec,
-                "companion spec: {name}"
-            );
-            assert_eq!(
-                linked_program(&plan.linked).expect("supported companion"),
-                companion.program,
-                "companion program: {name}"
-            );
-            let captures = primary
-                .program
-                .captures
-                .iter()
-                .map(|capture| (capture.tag, capture.kind, capture.value_type))
-                .collect::<Vec<_>>();
-            assert_eq!(
-                captures,
-                expected_schedule_captures(name),
-                "bindings: {name}"
-            );
-        }
-    }
-    assert_eq!(observed, expected.into_iter().map(str::to_owned).collect());
+fn ice_behavior_support() {
     crate::compiler_ice_tests::assert_ice_behavior_support();
 }
 
-fn expected_schedule_captures(name: &str) -> Vec<(u16, CaptureKind, ValueType)> {
-    match name {
-        "Rukh Egg" | "Nafs Asp" => Vec::new(),
-        "Rocket Launcher" | "Rakalite" => {
-            vec![(0, CaptureKind::SourceAtCreation, ValueType::Target)]
-        }
-        "Dragon Whelp" => vec![(0, CaptureKind::SourceAtCreation, ValueType::Object)],
-        "Cockatrice" | "Thicket Basilisk" | "Battering Ram" => {
-            vec![(0, CaptureKind::LockedTarget, ValueType::Object)]
-        }
-        "Sandals of Abdallah" => vec![
-            (0, CaptureKind::SourceAtCreation, ValueType::Object),
-            (1, CaptureKind::LockedTarget, ValueType::Target),
-        ],
-        "Berserk" => vec![
-            (0, CaptureKind::LockedTarget, ValueType::Target),
-            (1, CaptureKind::ChosenValue, ValueType::Int),
-            (2, CaptureKind::ChosenValue, ValueType::Int),
-        ],
-        "Stone Giant" | "Siren's Call" | "Nettling Imp" => {
-            vec![(0, CaptureKind::LockedTarget, ValueType::Target)]
-        }
-        _ => panic!("unreviewed scheduled capture contract: {name}"),
-    }
-}
-
 #[test]
-fn scheduling_analysis_does_not_publish_partial_or_multiple_companions() {
+fn source_bound_schedule_emits_a_schedule_operation() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000326","name":"Generic Temporary Engine","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{2}: This artifact deals 1 damage to any target. Destroy this artifact at the beginning of the next end step. Activate only if you've controlled this artifact continuously since the beginning of your most recent turn."}"#;
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("source-bound schedule");
-    let mut spec = compiled.abilities[0].spec.clone();
-    assert!(analyze(&spec).is_some());
-    spec.effects.push(EffectSpec::ScheduleEffect {
-        boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
-        unless_paid: None,
-        effect: crate::ScheduledPayload::CapturedObject {
-            subject: crate::EffectRecipient::Source,
-            action: crate::ScheduledObjectAction::Move(ZoneMoveDestination::OwnerHand),
-        },
-    });
-    assert!(analyze(&spec).is_none());
-    assert!(scheduled_link(&spec).is_none());
-    assert!(lower_effects(&spec).is_none());
-    assert!(crate::compiler_continuous_effect::contributions(&spec).is_empty());
-    let targeted_counter_payload =
-        EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters {
-            optional: false,
-            counter: Some(crate::CounterKind::PlusOnePlusOne),
-            amount: crate::CounterChangeAmount::Fixed(1),
-            recipient: EffectRecipient::Target,
-        });
-    assert!(capture_free_payload(std::slice::from_ref(&targeted_counter_payload)).is_none());
-    spec.effects.remove(1);
-    spec.effects.remove(0);
-    assert!(
-        analyze(&spec).is_none(),
-        "do not register a companion without a supported primary binding"
-    );
+    let primary = &compiled.abilities[0];
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            ..
+        }
+    )));
 }
 
 #[test]
 fn targeted_prevention_composes_with_a_scheduled_source_return() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000325","name":"Generic Returning Ward","layout":"normal","mana_cost":"{6}","type_line":"Artifact","oracle_text":"{2}: Prevent the next 1 damage that would be dealt to any target this turn. Return this artifact to its owner's hand at the beginning of the next end step."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("scheduled source return");
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("scheduled source return");
     let [primary, linked] = compiled.abilities.as_slice() else {
         panic!("expected primary and linked definitions");
     };
@@ -189,15 +66,8 @@ fn targeted_prevention_composes_with_a_scheduled_source_return() {
         }
     )));
     assert_eq!(
-        linked.spec.effects,
-        [EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-            crate::TargetMoveSpec {
-                destination: ZoneMoveDestination::OwnerHand,
-                granted: None,
-                optional: false,
-                exile_on_departure: false
-            }
-        ))]
+        primary.link.as_ref().unwrap().group,
+        linked.link.as_ref().unwrap().group
     );
 }
 

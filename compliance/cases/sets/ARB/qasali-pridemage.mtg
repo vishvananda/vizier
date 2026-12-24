@@ -12,7 +12,7 @@ state {
   card "Qasali Pridemage" as $pridemage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Seal of Cleansing" as $target { owner = B; controller = B; zone = battlefield; }
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

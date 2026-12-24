@@ -18,16 +18,26 @@ mod devour;
 mod filtered_resolution;
 #[path = "gift_player_view_tests.rs"]
 mod gift;
+#[path = "graveyard_take_player_view_tests.rs"]
+mod graveyard_take;
 #[path = "player_view_imprint_tests.rs"]
 mod imprint;
 #[path = "learn_player_view_tests.rs"]
 mod learn;
+#[path = "library_tops_player_view_tests.rs"]
+mod library_tops;
+#[path = "literal_color_player_view_tests.rs"]
+mod literal_color;
 #[path = "player_view_multikicker_tests.rs"]
 mod multikicker;
 #[path = "public_object_selection_tests.rs"]
 mod public_object_selection;
 #[path = "player_view_return_spell_tests.rs"]
 mod return_spell;
+#[path = "snow_grant_player_view_tests.rs"]
+mod snow_grant;
+#[path = "source_zone_player_view_tests.rs"]
+mod source_zone;
 
 #[test]
 fn multiplayer_goad_and_poison_agree_through_player_view() {
@@ -60,6 +70,26 @@ fn multiplayer_goad_and_poison_agree_through_player_view() {
     ] {
         compare(&format!("compliance/cases/{case}.mtg"));
     }
+}
+
+#[test]
+fn printed_attack_trigger_goad_agrees_for_both_recipients() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../compliance/cases/foundation/03-combat/goad-attack-trigger.mtg"
+    ));
+    let source = source.replace("\"goad\",", "\"goad\", \"boundary:recipient-root-order\",");
+    let attack = source.replace("B attack [] at A hold;", "B attack [$subject] at A hold;");
+    let optional = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../compliance/cases/foundation/03-combat/goad-optional-declined.mtg"
+    ))
+    .replace("\"goad\",", "\"goad\", \"boundary:recipient-root-order\",");
+    crate::player_view_retained_cost_tests::compare_private_cases(&[
+        ("goad must attack", source.as_bytes(), "illegal;"),
+        ("goaded creature attacks", attack.as_bytes(), "legal;"),
+        ("optional goad declined", optional.as_bytes(), "legal;"),
+    ]);
 }
 
 #[test]
@@ -197,7 +227,7 @@ fn public_coordinated_groups_agree_through_player_view() {
         let result = execute_source_with_path(forged.as_bytes(), relative, path);
         assert_eq!(
             result.code,
-            2,
+            1,
             "{path:?} must reject an answer outside the pending choice: {}",
             String::from_utf8_lossy(&result.output)
         );
@@ -1606,3 +1636,398 @@ fn distinct_replicate_instances_and_cost_shapes_agree_through_player_view() {
         ),
     ]);
 }
+
+#[test]
+fn buyback_payment_and_resolution_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = [
+        "foundation/02-casting/buyback-mana-paid",
+        "foundation/02-casting/buyback-mana-unpaid",
+        "foundation/02-casting/buyback-countered",
+        "foundation/02-casting/buyback-all-targets-illegal",
+        "sets/TMP/searing-touch",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("buyback case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+}
+
+#[test]
+fn entwine_modes_and_payment_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = [
+        "foundation/02-casting/entwine-single-modes",
+        "foundation/02-casting/entwine-mana-paid",
+        "sets/5DN/rain-of-rust",
+        "sets/5DN/abuna-s-chant",
+        "sets/DST/barbed-lightning",
+        "sets/MH2/flourishing-strike",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("entwine case");
+        (relative, source)
+    });
+    let invalid = ["entwine-mana-insufficient", "entwine-wrong-color"].map(|case| {
+        let relative = format!("compliance/cases/foundation/02-casting/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("entwine refusal case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .chain(&invalid)
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+    for (relative, source) in invalid {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(
+            native.code,
+            1,
+            "native {relative}: {}",
+            String::from_utf8_lossy(&native.output)
+        );
+        assert_eq!(recipient.code, native.code, "recipient {relative}");
+        assert!(
+            String::from_utf8_lossy(&native.output).contains("cannot_pay"),
+            "native {relative}"
+        );
+        assert!(
+            String::from_utf8_lossy(&recipient.output).contains("no payment"),
+            "recipient {relative}"
+        );
+    }
+}
+
+#[test]
+fn splice_mana_and_host_selection_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = [
+        "sets/BOK/vital-surge",
+        "sets/CHK/desperate-ritual",
+        "foundation/02-casting/splice-unpaid",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("splice case");
+        (relative, source)
+    });
+    let invalid = [
+        "splice-wrong-zone",
+        "splice-other-hand",
+        "splice-non-arcane",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/foundation/02-casting/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("splice refusal case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .chain(&invalid)
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+    for (relative, source) in invalid {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(
+            native.code,
+            1,
+            "native {relative}: {}",
+            String::from_utf8_lossy(&native.output)
+        );
+        assert_eq!(
+            recipient.code,
+            1,
+            "recipient {relative}: {}",
+            String::from_utf8_lossy(&recipient.output)
+        );
+        assert!(!native.output.is_empty() && !recipient.output.is_empty());
+    }
+}
+
+#[test]
+fn scavenge_payment_and_last_known_power_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let load = |case: &str| {
+        let relative = format!("compliance/cases/foundation/scavenge/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("scavenge case");
+        (relative, source)
+    };
+    let cases = [
+        "zero-cost",
+        "paid-cost",
+        "exile-is-cost",
+        "zero-power",
+        "negative-power",
+        "last-known-power",
+        "target-departed",
+    ]
+    .map(load);
+    let invalid = [
+        "reject-foreign-graveyard",
+        "reject-noncreature",
+        "reject-unpaid",
+        "reject-opponent-turn",
+    ]
+    .map(load);
+    let sources = cases
+        .iter()
+        .chain(&invalid)
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+    for (relative, source) in invalid {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(
+            native.code,
+            1,
+            "native {relative}: {}",
+            String::from_utf8_lossy(&native.output)
+        );
+        assert_eq!(recipient.code, native.code, "recipient {relative}");
+        assert!(!native.output.is_empty(), "native {relative}");
+        assert!(!recipient.output.is_empty(), "recipient {relative}");
+    }
+}
+
+#[test]
+fn overload_forms_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let load = |case: &str| {
+        let relative = format!("compliance/cases/foundation/02-casting/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("overload case");
+        (relative, source)
+    };
+    let cases = [
+        "overload-all-controlled",
+        "overload-hexproof-targetless",
+        "overload-normal-single-target",
+        "overload-normal-fizzles",
+        "overload-resolution-subjects",
+        "overload-no-subjects",
+        "overload-expires",
+    ]
+    .map(load);
+    let invalid = ["overload-grant-hexproof", "overload-normal-grant-hexproof"].map(load);
+    let sources = cases
+        .iter()
+        .chain(&invalid)
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+    for (relative, source) in invalid {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(native.code, 1, "native {relative}");
+        assert_eq!(recipient.code, native.code, "recipient {relative}");
+        assert!(
+            !native.output.is_empty() && !recipient.output.is_empty(),
+            "{relative}"
+        );
+    }
+}
+
+#[test]
+fn kicker_spell_branches_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = [
+        "foundation/02-casting/kicker-spell-draw",
+        "foundation/02-casting/kicker-spell-draw-unpaid",
+        "sets/ZNR/field-research",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("kicker case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+}
+
+#[test]
+fn rampage_grants_and_combat_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = [
+        "foundation/03-combat/rampage-one-blocker-no-pump",
+        "foundation/03-combat/rampage-counts-blockers-beyond-first",
+        "foundation/03-combat/rampage-expires-at-end-of-turn",
+        "sets/LEG/frost-giant",
+        "sets/LEG/rapid-fire",
+    ]
+    .map(|case| {
+        let relative = format!("compliance/cases/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("rampage case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let mut run = crate::adapter::fixture_session_for_sources(&sources)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        compare_source_using(&relative, &source, &mut run);
+    }
+}
+
+#[test]
+fn battlefield_entry_subjects_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/src/testdata"));
+    let cases = ["primal-forcemage", "good-fortune-unicorn"].map(|case| {
+        let relative = format!("{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).expect("entry subject case");
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let oracle: Vec<vizier_content_magic::CardSource> = [
+        r#"{"oracle_id":"0daed54c-ced9-4910-b62f-693f25190607","name":"Primal Forcemage","layout":"normal","mana_cost":"{2}{G}","type_line":"Creature — Elf Shaman","power":"2","toughness":"2","oracle_text":"Whenever another creature you control enters, that creature gets +3/+3 until end of turn."}"#,
+        r#"{"oracle_id":"1e0cdff3-3ec5-41fc-8053-f072bae156b3","name":"Good-Fortune Unicorn","layout":"normal","mana_cost":"{1}{G}{W}","type_line":"Creature — Unicorn","power":"2","toughness":"2","oracle_text":"Whenever another creature you control enters, put a +1/+1 counter on that creature."}"#,
+    ].into_iter().map(|line| serde_json::from_str(line).unwrap()).collect();
+    let mut run = crate::adapter::fixture_session_for_sources_with_oracle(&sources, &oracle)
+        .expect("focused Oracle fixture compiler");
+    for (relative, source) in cases {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(
+            native.code,
+            0,
+            "{relative}: {}",
+            String::from_utf8_lossy(&native.output)
+        );
+        assert_eq!(recipient.code, native.code, "{relative}");
+        assert_eq!(recipient.output, native.output, "{relative}");
+        let check = std::fs::read_to_string(root.join(relative.replace(".mtg", ".check"))).unwrap();
+        let output = String::from_utf8_lossy(&native.output);
+        for fact in check.lines().filter(|line| !line.is_empty()) {
+            assert!(
+                output.lines().any(|line| line == fact),
+                "{relative}: missing {fact}\n{output}"
+            );
+        }
+    }
+}
+
+#[test]
+fn node_prepared_entry_and_cast_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let relative = "compliance/cases/foundation/05-effects/prepared-entry.mtg";
+    let source = std::fs::read(root.join(relative)).unwrap();
+    let oracle: vizier_content_magic::CardSource = serde_json::from_str(r#"{"oracle_id":"5ba7abbc-f6e8-40c2-800b-11efd10cca5b","name":"Landscape Painter // Vibrant Idea","layout":"prepare","keywords":["Prepared"],"card_faces":[{"name":"Landscape Painter","mana_cost":"{1}{U}","type_line":"Creature — Merfolk Wizard","power":"2","toughness":"1","oracle_text":"This creature enters prepared. (While it's prepared, you may cast a copy of its spell. Doing so unprepares it.)"},{"name":"Vibrant Idea","mana_cost":"{4}{U}","type_line":"Sorcery","oracle_text":"Draw two cards."}]}"#).unwrap();
+    let mut run =
+        crate::adapter::fixture_session_for_sources_with_oracle(&[&source], &[oracle]).unwrap();
+    let native = run(&source, relative, ExecutionPath::Native);
+    let recipient = run(&source, relative, ExecutionPath::PlayerView);
+    assert_eq!(
+        native.code,
+        0,
+        "{}",
+        String::from_utf8_lossy(&native.output)
+    );
+    assert_eq!(recipient.code, native.code);
+    assert_eq!(recipient.output, native.output);
+    let check = std::fs::read_to_string(root.join(relative.replace(".mtg", ".check"))).unwrap();
+    let output = String::from_utf8_lossy(&native.output);
+    for fact in check.lines().filter(|line| !line.is_empty()) {
+        assert!(
+            output.lines().any(|line| line == fact),
+            "missing {fact}\n{output}"
+        );
+    }
+}
+
+#[test]
+fn node_movement_arrivals_agree_through_player_view() {
+    let root = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
+    let cases = ["control", "meld-components", "token-and-draw"].map(|case| {
+        let relative = format!("compliance/cases/foundation/move-successors/{case}.mtg");
+        let source = std::fs::read(root.join(&relative)).unwrap();
+        (relative, source)
+    });
+    let sources = cases
+        .iter()
+        .map(|(_, source)| source.as_slice())
+        .collect::<Vec<_>>();
+    let oracle: vizier_content_magic::CardSource = serde_json::from_str(r#"{"oracle_id":"6879f5ce-7a1b-4606-bad1-885779b0d456","name":"Cloudshift","layout":"normal","mana_cost":"{W}","type_line":"Instant","oracle_text":"Exile target creature you control, then return that card to the battlefield under your control."}"#).unwrap();
+    let blur: vizier_content_magic::CardSource = serde_json::from_str(r#"{"oracle_id":"00b36996-43c6-42a5-892c-c7c8864cf973","name":"Blur","layout":"normal","mana_cost":"{2}{U}","type_line":"Instant","oracle_text":"Exile target creature you control, then return that card to the battlefield under its owner's control.\nDraw a card."}"#).unwrap();
+    let mut run =
+        crate::adapter::fixture_session_for_sources_with_oracle(&sources, &[oracle, blur]).unwrap();
+    for (relative, source) in cases {
+        let native = run(&source, &relative, ExecutionPath::Native);
+        let recipient = run(&source, &relative, ExecutionPath::PlayerView);
+        assert_eq!(
+            native.code,
+            0,
+            "{relative}: {}",
+            String::from_utf8_lossy(&native.output)
+        );
+        assert_eq!(recipient.code, native.code, "{relative}");
+        assert_eq!(recipient.output, native.output, "{relative}");
+        let check = std::fs::read_to_string(root.join(relative.replace(".mtg", ".check"))).unwrap();
+        let output = String::from_utf8_lossy(&native.output);
+        for fact in check.lines().filter(|line| !line.is_empty()) {
+            assert!(
+                output.lines().any(|line| line == fact),
+                "{relative}: missing {fact}\n{output}"
+            );
+        }
+    }
+}
+
+#[path = "switch_power_player_view_tests.rs"]
+mod switch_power;
+
+#[path = "single_base_player_view_tests.rs"]
+mod single_base;
+
+#[path = "block_capacity_player_view_tests.rs"]
+mod block_capacity;
+
+#[path = "temp_attack_player_view_tests.rs"]
+mod temp_attack;
+
+#[path = "defender_exception_player_view_tests.rs"]
+mod defender_exception;
+
+#[path = "toughness_damage_player_view_tests.rs"]
+mod toughness_damage;

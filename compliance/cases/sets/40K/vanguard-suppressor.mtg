@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.40K.vanguard-suppressor";
+case = "Squad paid twice makes two copies, and a flying Suppressor deals combat damage past a lured ground creature and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Vanguard Suppressor"];
+covers = ["702.157a", "707.2", "702.9b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 8 }; mana B = {};
+  card oracle "b7c48f87-bdef-4cef-a1c4-5b4d0b7a26cd" as $card { owner = A; zone = hand; }
+  card oracle "b7c48f87-bdef-4cef-a1c4-5b4d0b7a26cd" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $lure targeting $old;
+  A cast $card choosing { choice 0 = 2; };
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+}

@@ -55,8 +55,13 @@ pub(crate) fn numeric_amplify_is_typed_rendered_and_round_tripped() {
             crate::normalize_oracle_for_comparison(&plain, &keywords).unwrap(),
             crate::normalize_oracle_for_comparison(text, &keywords).unwrap()
         );
-        for multiplier in expected {
-            assert!(plain.contains(&format!("Amplify {multiplier}")));
+        if text.contains(", amplify ") {
+            // A keyword list keeps the printed comma and lower-case word.
+            assert_eq!(plain, text);
+        } else {
+            for multiplier in expected {
+                assert!(plain.contains(&format!("Amplify {multiplier}")));
+            }
         }
     }
     let mut encoded = program(3);

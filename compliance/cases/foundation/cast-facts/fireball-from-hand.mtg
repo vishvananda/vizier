@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cast_facts.fireball_from_hand";
+case = "Delayed Blast Fireball cast from hand deals two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-facts", "persistence:cast-facts-fireball-from-hand"];
+covers = ["601.2a", "608.2c", "702.143a", "702.143c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "99915b5a-5092-4900-8824-6de2aab1b2c1" as $spell { owner = A; zone = hand; }
+  card oracle "b4c404d8-9f2d-4429-ac36-449ae319abb7" as $creature { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

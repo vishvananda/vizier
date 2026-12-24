@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.grants3.granted_trigger_on_returned_attacker";
+case = "Olivia returns a creature attacking with the trigger that exiles it once she is gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "granted-ability", "combat", "graveyard", "persistence:grants3-granted-trigger-on-returned-attacker"];
+covers = ["508.4", "603.8", "611.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8922a91e-3d15-4351-8d77-e0d6bc4de82e" as $olivia { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$olivia] at B hold;
+  A choose for $olivia choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B cast $murder targeting $olivia;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

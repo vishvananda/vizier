@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKM.curious-inquiry";
+case = "The enchanted creature gets +1/+1 and investigates when it deals combat damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Curious Inquiry"];
+covers = ["613.4c", "603.2", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "52fe8101-82af-4aed-a395-54e7b7639bd2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A attack [$bear] at B;
+}

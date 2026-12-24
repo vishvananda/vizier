@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.creeping-peeper-door";
+case = "Creeping Peeper blue mana pays to unlock a door of a Room";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Creeping Peeper"];
+covers = ["106.6", "709.5e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "acf22340-7ff9-443f-a846-c44bb5a3f4e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b9ac4856-5cdb-479f-b0f5-7fa0b232a5ff" as $room { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $room ability printed 2;
+  A choose for $room choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

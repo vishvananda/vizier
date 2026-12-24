@@ -261,8 +261,13 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::Query { .. }
         | Operation::ResolveRegion { .. }
         | Operation::Select { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
         | Operation::CalculateCost { .. }
         | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
         | Operation::Choose { .. }
         | Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedAdd { .. }
@@ -270,6 +275,7 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }
         | Operation::AsTarget { .. }
         | Operation::Capture { .. }
@@ -280,6 +286,13 @@ fn permitted(operation: &Operation) -> bool {
         | Operation::NativeCall { .. }
         | Operation::ApplyAction { .. }
         | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
         | Operation::EmitRestriction { .. }
         | Operation::If { .. }
         | Operation::ForEach { .. }

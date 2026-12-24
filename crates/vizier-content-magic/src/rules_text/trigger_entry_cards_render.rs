@@ -3,17 +3,11 @@ use super::super::fragments::TokenBuilder;
 use super::super::token::{NumberStyle, NumberToken, RulesTextErrorKind, RulesTextToken};
 use super::SimpleTriggerContext;
 
-pub(super) fn opponent_discard(
-    output: &mut TokenBuilder,
-    context: SimpleTriggerContext,
-    count: i64,
-) -> Result<(), RulesTextErrorKind> {
-    if context != SimpleTriggerContext::SourceEnters {
-        return Err(RulesTextErrorKind::InvalidProgramShape(
-            "opponent discard entry",
-        ));
-    }
-    output.text(", each opponent discards ");
+pub(super) fn group_discard(output: &mut TokenBuilder, group: crate::DiscardGroup, count: i64) {
+    output.text(match group {
+        crate::DiscardGroup::Opponents => "each opponent discards ",
+        crate::DiscardGroup::All => "each player discards ",
+    });
     if count == 1 {
         output.text("a card.");
     } else {
@@ -23,7 +17,6 @@ pub(super) fn opponent_discard(
         }));
         output.text(" cards.");
     }
-    Ok(())
 }
 
 pub(super) fn mill(

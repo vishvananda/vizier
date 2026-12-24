@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.DOM.guardians-of-koilos";
+case = "Guardians of Koilos returns an artifact, a legendary creature and a Saga of its controller, and may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Guardians of Koilos"];
+covers = ["603.6a", "700.6", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 20 };
+  mana B = {};
+  card oracle "8f593bed-4be8-403d-bce2-fb769658e673" as $q1 { owner = A; zone = hand; }
+  card oracle "8f593bed-4be8-403d-bce2-fb769658e673" as $q2 { owner = A; zone = hand; }
+  card oracle "8f593bed-4be8-403d-bce2-fb769658e673" as $q3 { owner = A; zone = hand; }
+  card oracle "8f593bed-4be8-403d-bce2-fb769658e673" as $q4 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea58fb10-3d70-4c25-b317-615dfb20a48d" as $saga { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $q1;
+  A choose for $q1 choice 0 = $art;
+  A pass priority;
+  B pass priority;
+  A choose for $q1 choice 0 = true;
+  A cast $q2;
+  A choose for $q2 choice 0 = $legend;
+  A pass priority;
+  B pass priority;
+  A choose for $q2 choice 0 = true;
+  A cast $q3;
+  A choose for $q3 choice 0 = $saga;
+  A pass priority;
+  B pass priority;
+  A choose for $q3 choice 0 = true;
+  A cast $q4;
+  A choose for $q4 choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $q4 choice 0 = false;
+}

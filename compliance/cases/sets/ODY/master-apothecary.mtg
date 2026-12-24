@@ -8,7 +8,9 @@ tags = ["set:ODY", "Master Apothecary", "activation", "damage", "prevention", "t
 covers = ["602.2", "608.2c", "609.7", "615.1a", "615.7"];
 
 state {
-  mana B = { red: 3 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
   turn {
     number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
   }

@@ -39,6 +39,84 @@ struct PowerCost<'a> {
     predicate: TargetPredicate,
 }
 
+// CR 702.122 and 702.171. An as-though bonus is local to one payment.
+// Read current abilities so losing the pilot ability also removes its bonus.
+fn payment_power(engine: &MagicEngine, subject: InFlightSubject, object: ObjectId) -> Option<i64> {
+    use vizier_content_magic::{StaticRestriction, TotalPowerCost};
+    let current = engine.current_characteristics_shared(object).ok()?;
+    let catalog = engine.pack.catalog();
+    let kind = match catalog.total_power_cost(engine.ability_for_subject(subject)?) {
+        Some(TotalPowerCost::Crew(_)) => Some(vizier_rules::ToughnessPayment::Crew),
+        Some(TotalPowerCost::Saddle(_)) => Some(vizier_rules::ToughnessPayment::Saddle),
+        None => None,
+    };
+    // Rules 702.122a and 702.171a: the creature may pay with its toughness.
+    let toughness = engine
+        .static_restrictions(object)?
+        .iter()
+        .any(|restriction| {
+            matches!(
+                restriction,
+                StaticRestriction::Prohibition {
+                    act: vizier_rules::ProhibitedAct::PaysWithToughness(paid),
+                    ..
+                } if Some(*paid) == kind
+            )
+        });
+    let mut total = if toughness {
+        current.toughness?.get()
+    } else {
+        current.power?.get()
+    };
+    for id in &current.abilities {
+        for (_, restriction) in engine
+            .pack
+            .ability_static_restrictions(catalog.ability(*id)?)
+        {
+            if let StaticRestriction::TapPowerBonus { crew, saddle } = restriction {
+                let bonus = match catalog.total_power_cost(engine.ability_for_subject(subject)?) {
+                    Some(TotalPowerCost::Crew(_)) => *crew,
+                    Some(TotalPowerCost::Saddle(_)) => *saddle,
+                    None => 0,
+                };
+                total = total.checked_add(i64::from(bonus))?;
+            }
+        }
+    }
+    Some(total)
+}
+
+/// Whether a rule forbids the creature to crew a Vehicle (rule 702.122a).
+/// The rule does not reach saddling.
+fn crew_prohibited(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    object: ObjectId,
+) -> bool {
+    use vizier_content_magic::{StaticRestriction, TotalPowerCost};
+    let crews = engine.ability_for_subject(subject).is_some_and(|ability| {
+        matches!(
+            engine.pack.catalog().total_power_cost(ability),
+            Some(TotalPowerCost::Crew(_))
+        )
+    });
+    crews
+        && engine
+            .static_restrictions_for_player(object, Some(player))
+            .is_none_or(|restrictions| {
+                restrictions.iter().any(|restriction| {
+                    matches!(
+                        restriction,
+                        StaticRestriction::Prohibition {
+                            act: vizier_rules::ProhibitedAct::Crew,
+                            ..
+                        }
+                    )
+                })
+            })
+}
+
 impl vizier_engine::object_cost_threshold::ThresholdRules for PowerCost<'_> {
     type Choice = ObjectReference;
     type Object = ObjectId;
@@ -58,7 +136,10 @@ impl vizier_engine::object_cost_threshold::ThresholdRules for PowerCost<'_> {
         {
             return None;
         }
-        Some((*object, self.engine.power(*object)?.get()))
+        if crew_prohibited(self.engine, self.player, self.subject, *object) {
+            return None;
+        }
+        Some((*object, payment_power(self.engine, self.subject, *object)?))
     }
 }
 
@@ -146,10 +227,10 @@ pub(super) fn has_completion(
     };
     let mut maximum = current;
     for object in pending_objects(engine, player, subject, choices) {
-        let Some(power) = engine.power(object) else {
+        let Some(power) = payment_power(engine, subject, object) else {
             return false;
         };
-        maximum = maximum.saturating_add(power.get().max(0));
+        maximum = maximum.saturating_add(power.max(0));
     }
     maximum >= i64::from(minimum_power)
 }

@@ -60,10 +60,8 @@ pub(crate) fn optional_instruction_and_collection_trigger_round_trip_and_render(
     let report = RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None)
         .render_card(pack.catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);
-    let expected = format!(
-        "{text} (Create a Clue token. It's an artifact with \"{{2}}, Sacrifice this token: Draw a card.\")"
-    );
-    assert_eq!(report.plain_text(&pack.catalog).unwrap(), expected);
+    // The no-reminder display preserves the supplied Oracle text.
+    assert_eq!(report.plain_text(&pack.catalog).unwrap(), text);
 }
 
 pub(crate) fn reflexive_and_alternative_costs_round_trip_from_generic_oracle() {

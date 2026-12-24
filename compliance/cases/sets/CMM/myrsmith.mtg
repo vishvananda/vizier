@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.myrsmith";
+case = "Myrsmith makes one Myr for a paid artifact spell, none when the payment is declined, and does not trigger for another spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Myrsmith"];
+covers = ["603.2", "118.12", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "7fc3798a-3907-4f50-98a1-25b8e1977197" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $other { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $other;
+  A cast $first;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A payment activate $wastes;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

@@ -14,6 +14,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::MeldCandidates
             | QueryKind::Owner
             | QueryKind::ObjectManaValue
+            | QueryKind::SpellAnnouncedX
             | QueryKind::ObjectToughness
             | QueryKind::ObjectPower
             | QueryKind::ObjectIsTapped
@@ -21,14 +22,31 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectIsSuspected
             | QueryKind::SpellManaSpent
             | QueryKind::SpellManaColorsSpent
+            | QueryKind::SpellTimesKicked
+            | QueryKind::ConjureMark
+            | QueryKind::ConjuredSince
+            | QueryKind::IntensityAdded
+            | QueryKind::AbilityResolutionsThisTurn
+            | QueryKind::AnnouncedShare
+            | QueryKind::PermanentCastingMana
             | QueryKind::ObjectCastingManaColors
             | QueryKind::PlayerCardsDrawnThisTurn
+            | QueryKind::PlayerLifeGainedThisTurn
+            | QueryKind::PlayerGraveyardCardTypeCount
+            | QueryKind::PlayerPartySize
+            | QueryKind::PlayerExtreme
+            | QueryKind::PlayerGroupExtreme
+            | QueryKind::PlayerCounterExtreme
+            | QueryKind::FilteredCreatureDeathsThisTurn
+            | QueryKind::PlayerSpellsCastThisTurn
             | QueryKind::GiftWasPromised
             | QueryKind::GiftRecipient
+            | QueryKind::ModeChooser
             | QueryKind::SpellUsedTeamwork
             | QueryKind::SpellCastDuringOwnMainPhase
             | QueryKind::SpellWasKicked
             | QueryKind::SpellProwlPaid
+            | QueryKind::SpellCastTest
             | QueryKind::ObjectIsSnow
             | QueryKind::PlayerControlsSnowSwamp
             | QueryKind::ControlledPermanentColorCount
@@ -48,8 +66,11 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::PlayerDamageThisTurn
             | QueryKind::PlayerDamageByPermanentTypeThisTurn
             | QueryKind::ObjectCounterCount
+            | QueryKind::DamageUntilLethal
+            | QueryKind::DamageUntilLethalFromResolving
             | QueryKind::ObjectReferenceCounterCount
             | QueryKind::DepartedObjectHadCounters
+            | QueryKind::AbilityActionUntaken
             | QueryKind::ResolvingSourceCounterCount
             | QueryKind::VoidCondition
             | QueryKind::PlayerGainedLifeThisTurn
@@ -67,7 +88,11 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectStoredInteger
             | QueryKind::ObjectEntryLifePaid
             | QueryKind::ObjectOwner
+            | QueryKind::OpponentCount
             | QueryKind::PlayerLifeTotal
+            | QueryKind::PlayerStartingLife
+            | QueryKind::PlayerFact
+            | QueryKind::TurnWindow
             | QueryKind::PlayerSpeed
             | QueryKind::AnyPlayerLifeAtMost
             | QueryKind::AbilityActivationsThisTurn
@@ -82,6 +107,19 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectContinuouslyControlledSinceTimestamp
             | QueryKind::TargetSetSize
             | QueryKind::ObjectSetSize
+            | QueryKind::CounterKindTag
+            | QueryKind::PlayerSetSize
+            | QueryKind::PlayerInSet
+            | QueryKind::PlayerCopies
+            | QueryKind::PlayerCount
+            | QueryKind::DefendingPlayer
+            | QueryKind::AttackedRecipient
+            | QueryKind::PlayerAttacksPlayer
+            | QueryKind::AttachedPlayer
+            | QueryKind::ChosenAnchorWord
+            | QueryKind::ChosenPlayer
+            | QueryKind::PlayerAttackedPlayerThisTurn
+            | QueryKind::SoleObject
             | QueryKind::RegionObjectCount
             | QueryKind::TargetMatchesCharacteristics
             | QueryKind::ObjectHasCardName
@@ -91,16 +129,49 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::TargetManaValue
             | QueryKind::TargetHasColors
             | QueryKind::CurrentObject
+            | QueryKind::ObjectInformation
             | QueryKind::ImmediateSuccessor
             | QueryKind::AttachedObject
             | QueryKind::ImmediateSuccessorInRegion
             | QueryKind::TargetObject
             | QueryKind::OpponentOfPlayer
+            | QueryKind::PlayerSeatedAfter
             | QueryKind::ObjectDealtDamageToOpponentThisTurn
             | QueryKind::TargetHasKeyword
             | QueryKind::PlayersAreOpponents
+            | QueryKind::SamePlayer
+            | QueryKind::StackCopiesOfCards
             | QueryKind::OpponentsAtLeast
             | QueryKind::TargetIsSnow
+    )
+}
+
+/// Queries about the resolving spell or ability, its announcement or its
+/// targets. `RulesQuery` has no answer for them.
+pub(in crate::game) const fn reads_resolution(kind: QueryKind) -> bool {
+    matches!(
+        kind,
+        QueryKind::GiftRecipient
+            | QueryKind::ModeChooser
+            | QueryKind::GiftWasPromised
+            | QueryKind::ObjectCastingManaColors
+            | QueryKind::ResolvingSourceCounterCount
+            | QueryKind::DamageUntilLethalFromResolving
+            | QueryKind::SpellCastDuringOwnMainPhase
+            | QueryKind::SpellCastTest
+            | QueryKind::SpellManaColorsSpent
+            | QueryKind::SpellTimesKicked
+            | QueryKind::ConjureMark
+            | QueryKind::ConjuredSince
+            | QueryKind::IntensityAdded
+            | QueryKind::AbilityResolutionsThisTurn
+            | QueryKind::AnnouncedShare
+            | QueryKind::PermanentCastingMana
+            | QueryKind::SpellManaSpent
+            | QueryKind::SpellProwlPaid
+            | QueryKind::SpellUsedTeamwork
+            | QueryKind::SpellWasKicked
+            | QueryKind::TargetHasKeyword
     )
 }
 

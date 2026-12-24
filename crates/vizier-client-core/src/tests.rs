@@ -1245,6 +1245,7 @@ fn grouped_target_request() -> mtg::TypedDecision {
                         ordered: true,
                         allow_repeated: false,
                         candidate_partitions: Vec::new(),
+                        relations: Vec::new(),
                         candidates: [1, 2]
                             .into_iter()
                             .map(|value| mtg::ViewerTarget {
@@ -1348,6 +1349,7 @@ fn client_state(revision: u64, offer_id: u64) -> mtg::MagicClientState {
             ability_ordinal: None,
             ability_definition: None,
             mana_kind: None,
+            mana_combination: None,
             triggered_mana_options: Vec::new(),
             effect_handle: None,
             label: "Pass priority".to_owned(),

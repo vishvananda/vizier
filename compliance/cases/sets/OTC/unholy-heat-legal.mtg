@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTC.unholy-heat-legal";
+case = "Unholy Heat can target the creature beside the artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Unholy Heat"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "b23cba46-6ed2-442d-bc39-7c4933f6b083" as $card { owner = A; zone = hand; }
+  card oracle "b23cba46-6ed2-442d-bc39-7c4933f6b083" as $second { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $other;
+  A cast $second targeting $creature;
+}

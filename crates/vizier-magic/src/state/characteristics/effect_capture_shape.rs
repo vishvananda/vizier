@@ -99,6 +99,10 @@ impl CharacteristicEffectOperation {
             Self::SetColors {
                 target_capture,
                 color_captures,
+            }
+            | Self::AddColors {
+                target_capture,
+                color_captures,
             } => {
                 visit(target_capture, K::Object)?;
                 for index in color_captures {
@@ -150,7 +154,9 @@ impl CharacteristicEffectOperation {
                 visit(target_capture, K::Object)?;
                 visit(ability_capture, K::Ability)?;
             }
-            Self::SetBasicLandType { target_capture, .. } => visit(target_capture, K::Object)?,
+            Self::SetBasicLandType { target_capture, .. }
+            | Self::SetColorless { target_capture }
+            | Self::SwitchPowerToughness { target_capture } => visit(target_capture, K::Object)?,
             Self::SubstituteBasicLandType {
                 target_capture,
                 from_capture,
@@ -171,6 +177,7 @@ impl CharacteristicEffectOperation {
             }
             Self::BecomeAura
             | Self::BecomeNonAura
+            | Self::CopyValues
             | Self::AddCardType { .. }
             | Self::RemoveAllAbilities
             | Self::SetPowerToughnessToManaValue => {}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.VOW.panicked-bystander-two-life";
+case = "Two life gained by its controller and five by the opponent do not transform the Bystander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Panicked Bystander // Cackling Culprit"];
+covers = ["603.4", "119.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fc58a086-2743-4465-bf16-4a20701cd3b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $bless { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  A activate $mender ability printed 1;
+  A activate $chalice ability printed 1;
+  A pass priority;
+  B cast $bless;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

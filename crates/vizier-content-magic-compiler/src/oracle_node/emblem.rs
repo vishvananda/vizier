@@ -1,0 +1,696 @@
+//! The recipient creates the emblem in their command zone (rule 114).
+//! Its abilities have a new controller and no access to the creator's targets.
+//! Each one is lowered as the ability of a recipient, and an emblem is no
+//! object that its ability can read (rule 114.5).
+use super::bindings::Scope;
+use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
+use super::frame::{self, NodeAbility, NodeBody, NodeTriggered};
+use super::players;
+use super::static_ability::{NodeStatic, NodeStaticContribution};
+use super::trigger::NodeTrigger;
+use crate::gather::Gather as _;
+use crate::{
+    AbilityZone, SourceDisplay, SourceTapCondition, SourceToken, StaticControllerScope,
+    StaticObjectRelation, StaticPermanentSelector, TargetSpec, TargetSpecPredicate,
+    TargetSpecPredicateInput, TriggerActivationCostFilter, TriggerActivationKindFilter,
+    TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
+    TriggerSpec, TriggerSubject, ZoneChangeReasonFilter,
+};
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{
+    RulesTextToken, StaticOperation, StaticPlayerReference, StaticRestriction,
+};
+use vizier_rules::{ActionKind, Capability, Operation};
+
+pub(super) fn creation(program: &ir::Program) -> Option<&ir::Operation> {
+    let [
+        ir::Instruction::Effect {
+            operation: operation @ ir::Operation::CreateEmblem { .. },
+            ..
+        },
+    ] = program.instructions.as_slice()
+    else {
+        return None;
+    };
+    Some(operation)
+}
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    targets: Vec<TargetSpec>,
+    operation: &ir::Operation,
+) -> Lowered<NodeBody> {
+    let ir::Operation::CreateEmblem { actor, abilities } = operation else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("emblem creation"),
+        ));
+    };
+    // One emblem for one player: the controller, or one targeted player.
+    let program = if matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        && targets.is_empty()
+    {
+        crate::compiler_emblem::controller_program()
+    } else if let ir::PlayerSet::One(ir::PlayerRef::Target { slot, index: 0 }) = actor
+        && slot.0 == 0
+        && (targets == [crate::ability_spec::one(TargetSpecPredicate::Player)]
+            || targets
+                == [crate::ability_spec::one(
+                    TargetSpecPredicate::OpponentPlayer,
+                )])
+    {
+        crate::compiler_emblem::program()
+    } else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            actor,
+            NodeCapability::Engine("emblem recipient"),
+        ));
+    };
+    if abilities.is_empty() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("emblem without an ability"),
+        ));
+    }
+    let emblem = lowering.each("abilities", abilities, embedded)?;
+    Ok(NodeBody {
+        emblem,
+        targets,
+        ..NodeBody::from_program(program)
+    })
+}
+
+/// Emblem creation as one step of a resolution. The catalog links one
+/// template to the creating ability, so a second creation is refused.
+pub(super) fn step(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::CreateEmblem { actor, abilities } = operation else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("emblem creation"),
+        ));
+    };
+    if lowering.origin == AbilityOrigin::Emblem || !scope.emblem.is_empty() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("second emblem template of one ability"),
+        ));
+    }
+    if abilities.is_empty() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("emblem without an ability"),
+        ));
+    }
+    let recipients = lowering.field("actor", |lowering| {
+        players::visited_players(lowering, scope, actor)
+    });
+    let emblem = lowering.each("abilities", abilities, embedded);
+    let (recipients, emblem) = (recipients?, emblem?);
+    players::each_player(
+        scope,
+        recipients,
+        players::Timing::TurnOrder,
+        |scope, player| {
+            let ability = scope.bindings.ability(&mut scope.emitter);
+            scope
+                .emitter
+                .require(Capability::CoreAction(ActionKind::EmblemCreation));
+            scope.emitter.push(Operation::ApplyAction {
+                kind: ActionKind::EmblemCreation,
+                inputs: vec![player, ability],
+                continuation_slot: None,
+                item_bound: 1,
+            });
+        },
+    );
+    scope.emblem = emblem;
+    Ok(())
+}
+
+/// An emblem has no characteristics, so the frame of its trigger binds no
+/// value of the source (rule 114.3).
+pub(super) fn detach_source(origin: AbilityOrigin, trigger: &mut Lowered<NodeTrigger>) {
+    if origin == AbilityOrigin::Emblem
+        && let Ok(trigger) = trigger
+    {
+        trigger.reads_source = false;
+    }
+}
+
+/// One ability of the emblem, functioning in the command zone (rule 113.6).
+fn embedded(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    let lowered = lowering.on_recipient(|lowering| {
+        lowering.origin = AbilityOrigin::Emblem;
+        frame::lower_ability(lowering, ability)
+    })?;
+    let zones = Some(vec![AbilityZone::Command]);
+    let (lowered, unsupported) = match lowered {
+        NodeAbility::Triggered(mut triggered) => {
+            let unsupported = unsupported_trigger(&triggered);
+            triggered.zones = zones;
+            (NodeAbility::Triggered(triggered), unsupported)
+        }
+        NodeAbility::Static(mut node) => {
+            let unsupported = unsupported_static(&node);
+            node.zones = zones;
+            (NodeAbility::Static(node), unsupported)
+        }
+        other @ (NodeAbility::Spell(_)
+        | NodeAbility::Activated(_)
+        | NodeAbility::Keyword(_)
+        | NodeAbility::Prototype
+        | NodeAbility::DeckRule(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Replacement(_)
+        | NodeAbility::Group(_)) => (other, Some("emblem ability kind")),
+    };
+    match unsupported {
+        Some(reason) => Err(lowering.refuse("Ability", ability, NodeCapability::Engine(reason))),
+        None => Ok(lowered),
+    }
+}
+
+fn unsupported_trigger(triggered: &NodeTriggered) -> Option<&'static str> {
+    let NodeTriggered {
+        condition,
+        trigger,
+        body,
+        zones,
+    } = triggered;
+    if zones.is_some() {
+        return Some("emblem ability zones");
+    }
+    if condition.is_some() {
+        return Some("emblem trigger condition");
+    }
+    if let Some(reason) = std::iter::once(&trigger.spec)
+        .chain(&trigger.alternatives)
+        .find_map(unsupported_event)
+    {
+        return Some(reason);
+    }
+    // Each of these reads the event, never the source of the ability.
+    if !trigger.captures.iter().flatten().all(|capture| {
+        matches!(
+            capture,
+            TriggerCapture::ZoneChangeSuccessor
+                | TriggerCapture::ZoneChangePredecessor
+                | TriggerCapture::BattlefieldEntryActor
+                | TriggerCapture::BattlefieldEntryController
+                | TriggerCapture::SpellCaster
+                | TriggerCapture::DrawingPlayer
+                | TriggerCapture::DiscardingPlayer
+        )
+    }) {
+        return Some("emblem trigger capture");
+    }
+    // The parts of a body that the ordinary placement and resolution of a
+    // triggered ability supply without reading its source. Every other part
+    // keeps its empty value, so a new one is refused until it is admitted.
+    let admitted = NodeBody {
+        targets: body.targets.clone(),
+        tokens: body.tokens.clone(),
+        keywords: body.keywords.clone(),
+        keyword_actions: body.keyword_actions.clone(),
+        optional_resolution: body.optional_resolution,
+        continuous: body.continuous.clone(),
+        object_choice: body.object_choice.clone(),
+        preselected_library: body.preselected_library,
+        single_library_search: body.single_library_search,
+        instruction_library_search: body.instruction_library_search,
+        revealed_hand_library: body.revealed_hand_library,
+        event_player: body.event_player,
+        observed_permanent: body.observed_permanent,
+        ..NodeBody::from_program(body.program.clone())
+    };
+    (*body != admitted).then_some("emblem trigger body")
+}
+
+/// The reason the engine cannot collect this event for a command-zone source
+/// without reading that source, or none.
+fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
+    let TriggerSpec {
+        observation_condition,
+        event,
+        additional_events,
+        step,
+        source_tap_condition,
+        activation_cost_filter,
+        activation_kind_filter,
+        intervening_condition,
+        from_zone,
+        to_zone,
+        zone_change_reason,
+        object_filter,
+        controller_scope,
+        exclude_source,
+        subject,
+        resolution_payment,
+        resolution_sacrifice,
+    } = spec;
+    if let Some(reason) = uncollected(*event) {
+        return Some(reason);
+    }
+    if !additional_events.is_empty() {
+        return Some("emblem joined trigger events");
+    }
+    if intervening_condition.is_some() {
+        return Some("emblem trigger condition");
+    }
+    if resolution_payment.is_some() || resolution_sacrifice.is_some() {
+        return Some("emblem trigger payment");
+    }
+    if *subject != TriggerSubject::Any
+        || *exclude_source
+        || *source_tap_condition != SourceTapCondition::Any
+        || matches!(object_filter, Some(TargetSpecPredicate::ObjectMatching { inputs, .. })
+            if inputs.contains(&TargetSpecPredicateInput::Source))
+    {
+        return Some("emblem trigger source");
+    }
+    if *activation_cost_filter != TriggerActivationCostFilter::Any
+        || *activation_kind_filter != TriggerActivationKindFilter::Any
+        || !matches!(
+            zone_change_reason,
+            ZoneChangeReasonFilter::Any
+                | ZoneChangeReasonFilter::Sacrifice
+                | ZoneChangeReasonFilter::NotSacrifice
+                | ZoneChangeReasonFilter::Discard
+                | ZoneChangeReasonFilter::Cycling
+        )
+    {
+        return Some("emblem trigger filter");
+    }
+    if !matches!(
+        controller_scope,
+        TriggerControllerScope::Any
+            | TriggerControllerScope::SourceController
+            | TriggerControllerScope::OpponentOfSourceController
+    ) {
+        return Some("emblem trigger player");
+    }
+    // The step and draw collectors read no zone and no object.
+    let shape = match event {
+        TriggerEventKind::StepOrPhase => {
+            step.is_some() && from_zone.is_none() && to_zone.is_none() && object_filter.is_none()
+        }
+        TriggerEventKind::DrawCard => {
+            step.is_none() && from_zone.is_none() && to_zone.is_none() && object_filter.is_none()
+        }
+        TriggerEventKind::ZoneChange | TriggerEventKind::SpellCast => step.is_none(),
+        TriggerEventKind::DayNightChanged
+        | TriggerEventKind::EvidenceCollected
+        | TriggerEventKind::Reflexive
+        | TriggerEventKind::LastCounterRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+        | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
+        | TriggerEventKind::MiracleRevealed
+        | TriggerEventKind::RoomFullyUnlocked
+        | TriggerEventKind::RoomDoorUnlocked
+        | TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::PhasesIn
+        | TriggerEventKind::PhasesOut
+        | TriggerEventKind::Mutates
+        | TriggerEventKind::BecomesMonstrous
+        | TriggerEventKind::AbilityActivated
+        | TriggerEventKind::Damage
+        | TriggerEventKind::StateTrigger
+        | TriggerEventKind::CombatBlock
+        | TriggerEventKind::PermanentTapped
+        | TriggerEventKind::LandPlayed
+        | TriggerEventKind::AttackersDeclared
+        | TriggerEventKind::AttackerUnblocked
+        | TriggerEventKind::BecomesBlocking
+        | TriggerEventKind::BecomesBlocked
+        | TriggerEventKind::BecomesUntapped
+        | TriggerEventKind::ControllerChanged
+        | TriggerEventKind::LifeChange
+        | TriggerEventKind::BecomesTarget
+        | TriggerEventKind::BecomesPlotted
+        | TriggerEventKind::ClassLevel(_)
+        | TriggerEventKind::EnlistedAsAttacker
+        | TriggerEventKind::ExertedAsAttacker
+        | TriggerEventKind::CreatureBlocks
+        | TriggerEventKind::SpellCopied
+        | TriggerEventKind::LifeGain
+        | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::DungeonRoomEntered(_)
+        | TriggerEventKind::PlayerAction(_) => false,
+    };
+    if !shape {
+        return Some("emblem trigger filter");
+    }
+    let observed = observation_condition
+        .as_ref()
+        .is_none_or(|condition| match condition {
+            TriggerObservationCondition::DrawOrdinal(_)
+            | TriggerObservationCondition::ExceptFirstDrawOfDrawStep => {
+                *event == TriggerEventKind::DrawCard
+            }
+            TriggerObservationCondition::SpellCastOutsideHand
+            | TriggerObservationCondition::SpellManaValueParity { .. }
+            | TriggerObservationCondition::SpellManaValueAtMost(_)
+            | TriggerObservationCondition::SpellManaValueAtLeast(_)
+            | TriggerObservationCondition::SpellCardProperty(_)
+            | TriggerObservationCondition::SpellCastOrdinal(_)
+            | TriggerObservationCondition::TurnSpellOrdinal { .. }
+            | TriggerObservationCondition::QualifiedSpellCastOrdinal { .. } => {
+                *event == TriggerEventKind::SpellCast
+            }
+            TriggerObservationCondition::FromSourceControllersZone
+            | TriggerObservationCondition::ToSourceControllersZone => {
+                *event == TriggerEventKind::ZoneChange
+            }
+            TriggerObservationCondition::ControlledCombatDamageSourceSubtype(_)
+            | TriggerObservationCondition::HauntedCreatureDies
+            | TriggerObservationCondition::PermanentSet(_)
+            | TriggerObservationCondition::FriendlyTargetOrdinal(_)
+            | TriggerObservationCondition::SpellTargetsPermanentTypes(_)
+            | TriggerObservationCondition::SourceSaddled
+            | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
+            | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
+            | TriggerObservationCondition::DeclaredAttackers { .. }
+            | TriggerObservationCondition::AttackGroup { .. }
+            | TriggerObservationCondition::SourceHasKeyword(_)
+            | TriggerObservationCondition::OnlyOnceEachTurn
+            | TriggerObservationCondition::OnceEachTurn(_)
+            | TriggerObservationCondition::UseLimit(..)
+            | TriggerObservationCondition::AtEvent { .. }
+            // The card play also observes land plays, which no emblem does.
+            | TriggerObservationCondition::CardPlayed
+            | TriggerObservationCondition::CardPlayedFromExile
+            | TriggerObservationCondition::CardPlayedOutsideHand
+            | TriggerObservationCondition::DamagedPermanent(_)
+            | TriggerObservationCondition::ManaSpentReaches(_)
+            | TriggerObservationCondition::CounterTotalReaches(_)
+            | TriggerObservationCondition::LeavesWithoutDying
+            | TriggerObservationCondition::OriginNotBattlefield
+            | TriggerObservationCondition::CausedByOpponent
+            | TriggerObservationCondition::FirstAttackThisTurn
+            | TriggerObservationCondition::CountersBy(_)
+            | TriggerObservationCondition::Exploited
+            | TriggerObservationCondition::NotDeclaredAsAttacker
+            | TriggerObservationCondition::TargetedBy { .. } => false,
+        });
+    (!observed).then_some("emblem trigger observation")
+}
+
+/// An emblem is in no index of the battlefield. These collectors read it:
+/// `trigger_step_sources` for steps, `class_level` for draws, and
+/// `triggers_zone` for zone changes and casts. Each other collector walks
+/// permanents only, so its trigger would never fire.
+fn uncollected(event: TriggerEventKind) -> Option<&'static str> {
+    match event {
+        TriggerEventKind::StepOrPhase
+        | TriggerEventKind::DrawCard
+        | TriggerEventKind::ZoneChange
+        | TriggerEventKind::SpellCast => None,
+        TriggerEventKind::Damage => Some("emblem damage trigger"),
+        TriggerEventKind::CombatBlock
+        | TriggerEventKind::AttackersDeclared
+        | TriggerEventKind::AttackerUnblocked
+        | TriggerEventKind::BecomesBlocking
+        | TriggerEventKind::BecomesBlocked
+        | TriggerEventKind::CreatureBlocks
+        | TriggerEventKind::EnlistedAsAttacker
+        | TriggerEventKind::ExertedAsAttacker => Some("emblem combat trigger"),
+        TriggerEventKind::LifeChange | TriggerEventKind::LifeGain => Some("emblem life trigger"),
+        TriggerEventKind::PermanentTapped | TriggerEventKind::BecomesUntapped => {
+            Some("emblem tap trigger")
+        }
+        TriggerEventKind::PlayerAction(_) => Some("emblem player action trigger"),
+        TriggerEventKind::SpellCopied => Some("emblem spell copy trigger"),
+        TriggerEventKind::AbilityActivated => Some("emblem ability activation trigger"),
+        TriggerEventKind::DayNightChanged
+        | TriggerEventKind::EvidenceCollected
+        | TriggerEventKind::Reflexive
+        | TriggerEventKind::LastCounterRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+        | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
+        | TriggerEventKind::MiracleRevealed
+        | TriggerEventKind::RoomFullyUnlocked
+        | TriggerEventKind::RoomDoorUnlocked
+        | TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::PhasesIn
+        | TriggerEventKind::PhasesOut
+        | TriggerEventKind::Mutates
+        | TriggerEventKind::BecomesMonstrous
+        | TriggerEventKind::StateTrigger
+        | TriggerEventKind::LandPlayed
+        | TriggerEventKind::ControllerChanged
+        | TriggerEventKind::BecomesTarget
+        | TriggerEventKind::BecomesPlotted
+        | TriggerEventKind::ClassLevel(_)
+        | TriggerEventKind::SagaChapter(_)
+        | TriggerEventKind::DungeonRoomEntered(_) => Some("emblem trigger event"),
+    }
+}
+
+/// Power, toughness and keywords of the permanents a player group controls.
+/// The characteristic pass reads these from a command-zone source; the pack
+/// loader admits the same operations.
+fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
+    let NodeStatic {
+        contribution,
+        effects: _,
+        program,
+        zones,
+        grant,
+        additional_costs,
+        event_body,
+    } = node;
+    if event_body.is_some() {
+        return Some("emblem event body");
+    }
+    if !additional_costs.is_empty() {
+        return Some("emblem added cost");
+    }
+    if zones.is_some() {
+        return Some("emblem ability zones");
+    }
+    if grant.is_some() {
+        return Some("emblem granted ability");
+    }
+    // A maximum hand size changes no permanent, and the reader of play
+    // permissions finds an emblem's permission itself.
+    if contribution.is_none()
+        && (matches!(
+            vizier_content_magic::decode_static_restriction(program),
+            Ok(StaticRestriction::MaximumHandSize {
+                player: StaticPlayerReference::SourceController
+                    | StaticPlayerReference::Opponents
+                    | StaticPlayerReference::EachPlayer,
+                ..
+            })
+        ) || vizier_content_magic::has_static_play_permission(program))
+    {
+        return None;
+    }
+    let Some(NodeStaticContribution {
+        selector,
+        condition,
+        keywords: _,
+        keyword_only: _,
+        material,
+        value,
+    }) = contribution
+    else {
+        return Some("emblem static rule");
+    };
+    if condition.is_some() || material.is_some() || value.is_some() {
+        return Some("emblem static value or condition");
+    }
+    let StaticPermanentSelector {
+        controller,
+        source_tapped,
+        object_filter,
+        object_relation,
+        ..
+    } = selector;
+    if source_tapped.is_some()
+        || object_filter.is_some()
+        || !matches!(
+            object_relation,
+            StaticObjectRelation::Any
+                | StaticObjectRelation::Token
+                | StaticObjectRelation::Nontoken
+        )
+        || !matches!(
+            controller,
+            StaticControllerScope::Any
+                | StaticControllerScope::SourceController
+                | StaticControllerScope::OpponentOfSourceController
+        )
+    {
+        return Some("emblem static selector");
+    }
+    let admitted =
+        vizier_content_magic::decode_static_operations(program).is_ok_and(|operations| {
+            operations.iter().all(|operation| {
+                matches!(
+                    operation,
+                    StaticOperation::ModifyPowerToughness { .. }
+                        | StaticOperation::GrantSelectedKeyword(_)
+                )
+            })
+        });
+    (!admitted).then_some("emblem static operation")
+}
+
+pub(crate) fn compile(
+    ability: &NodeAbility,
+    display: &SourceDisplay,
+    ruleset: &vizier_rules::Ruleset,
+) -> Result<Option<Vec<crate::CompiledAbility>>, String> {
+    let body = match ability {
+        NodeAbility::Spell(body) => body,
+        NodeAbility::Activated(activation) => &activation.body,
+        NodeAbility::Triggered(triggered) => &triggered.body,
+        NodeAbility::Group(group) => {
+            if group.parts.iter().any(|part| creates(&part.ability)) {
+                return Err("emblem creation inside a group of abilities".to_owned());
+            }
+            return Ok(None);
+        }
+        NodeAbility::Keyword(_)
+        | NodeAbility::Prototype
+        | NodeAbility::DeckRule(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Static(_)
+        | NodeAbility::Replacement(_) => return Ok(None),
+    };
+    // A template links to the creating ability alone. A mode or a linked
+    // step that creates an emblem would lose its template.
+    if nested_creation(body) {
+        return Err("emblem creation inside a mode or a linked step".to_owned());
+    }
+    let emblem = &body.emblem;
+    if emblem.is_empty() {
+        if runs_creation(&body.program) {
+            return Err("emblem creation without its template".to_owned());
+        }
+        return Ok(None);
+    }
+    let quotes = quoted(display)
+        .filter(|quotes| quotes.len() == emblem.len())
+        .ok_or("missing attributed emblem ability")?;
+    let mut programs = Vec::new();
+    for (ordinal, (ability, quote)) in (0_u32..).zip(emblem.iter().zip(quotes)) {
+        programs.extend(
+            super::compiled::compiled_ability(
+                0,
+                usize::try_from(ordinal).map_err(|_| "emblem ability ordinal")?,
+                ordinal,
+                String::new(),
+                quote,
+                ability.clone(),
+                ruleset,
+            )
+            .map_err(|error| format!("invalid emblem ability: {error}"))?,
+        );
+    }
+    Ok(Some(programs))
+}
+
+fn runs_creation(program: &vizier_rules::Program) -> bool {
+    vizier_content_magic::any_operation(&program.operations, &|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::EmblemCreation,
+                ..
+            }
+        )
+    })
+}
+
+fn nested_creation(body: &NodeBody) -> bool {
+    body.scheduled
+        .iter()
+        .map(|part| &**part)
+        .chain(&body.continuous_grants)
+        .any(|part| creates(&part.ability))
+        || body.modes.as_ref().is_some_and(|modes| {
+            modes.modes.len() > 1 && modes.modes.iter().any(|mode| runs_creation(&mode.program))
+        })
+}
+
+/// Whether the ability, or an ability that it owns, creates an emblem.
+fn creates(ability: &NodeAbility) -> bool {
+    let body = match ability {
+        NodeAbility::Spell(body) => body,
+        NodeAbility::Activated(activation) => &activation.body,
+        NodeAbility::Triggered(triggered) => &triggered.body,
+        NodeAbility::Group(group) => return group.parts.iter().any(|part| creates(&part.ability)),
+        NodeAbility::Keyword(_)
+        | NodeAbility::Prototype
+        | NodeAbility::DeckRule(_)
+        | NodeAbility::Enchant(_)
+        | NodeAbility::Static(_)
+        | NodeAbility::Replacement(_) => return false,
+    };
+    !body.emblem.is_empty() || runs_creation(&body.program) || nested_creation(body)
+}
+
+/// Copy only the attributed contents of each quotation, in printed order.
+/// Registry words and symbols keep their token types when the creator is
+/// absent.
+pub(super) fn quoted(display: &SourceDisplay) -> Option<Vec<SourceDisplay>> {
+    let mut inside = false;
+    let mut quotes: Vec<Vec<SourceToken>> = Vec::new();
+    for token in &display.tokens {
+        if let SourceToken::Fixed(RulesTextToken::Text(text)) = token {
+            for (index, part) in text.split('"').enumerate() {
+                if index != 0 {
+                    inside = !inside;
+                    if inside {
+                        quotes.push(Vec::new());
+                    }
+                }
+                if inside && !part.is_empty() {
+                    quotes
+                        .last_mut()?
+                        .push(SourceToken::Fixed(RulesTextToken::Text(part.to_owned())));
+                }
+            }
+        } else if inside {
+            quotes.last_mut()?.push(token.clone());
+        }
+    }
+    (!inside && !quotes.is_empty() && quotes.iter().all(|quote| !quote.is_empty())).then(|| {
+        quotes
+            .into_iter()
+            .map(|tokens| SourceDisplay { tokens })
+            .gather()
+    })
+}
+
+pub(crate) fn bind(
+    definitions: &mut crate::compiler_emblem::Definitions,
+    creators: &[crate::CompiledAbility],
+    template: Option<Vec<crate::CompiledAbility>>,
+) -> bool {
+    let Some(template) = template else {
+        return true;
+    };
+    let [creator] = creators else { return false };
+    definitions
+        .insert((creator.face_index, creator.ordinal), template)
+        .is_none()
+}

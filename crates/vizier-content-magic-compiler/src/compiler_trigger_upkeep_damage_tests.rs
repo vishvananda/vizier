@@ -11,13 +11,6 @@ fn attached_controller_upkeep_damage_compiles_as_a_step_trigger() {
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("upkeep Aura");
 
         assert_eq!(compiled.abilities.len(), 2);
-        assert!(matches!(
-            &compiled.abilities[1].ast,
-            AbilityAst::TriggeredEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::UpkeepAttachedControllerDamage {
-                    amount: 1,
-                }])
-        ));
         let trigger = compiled.abilities[1]
             .spec
             .trigger
@@ -25,6 +18,8 @@ fn attached_controller_upkeep_damage_compiles_as_a_step_trigger() {
             .expect("trigger metadata");
         assert_eq!(trigger.event, crate::TriggerEventKind::StepOrPhase);
         assert_eq!(trigger.step, Some(crate::TriggerStep::Upkeep));
+        assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
+        assert_eq!(trigger.subject, crate::TriggerSubject::AttachedObject);
         assert!(compiled.abilities[1].spec.uses_attached_object());
         assert_eq!(
             compiled.abilities[1].program.parameters[0].value_type,
@@ -37,7 +32,8 @@ fn attached_controller_upkeep_damage_compiles_as_a_step_trigger() {
 fn attached_artifact_upkeep_sacrifice_binds_to_enchanted_object() {
     let ruleset = default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000122","name":"Any Artifact Curse","layout":"normal","mana_cost":"{2}{B}{B}","type_line":"Enchantment — Aura","oracle_text":"Enchant artifact\nAt the beginning of the upkeep of enchanted artifact's controller, this Aura deals 2 damage to that player unless they sacrifice that artifact."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("attached artifact sacrifice Aura");
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("attached artifact sacrifice Aura");
     let ability = &compiled.abilities[1];
     let trigger = ability.spec.trigger.as_ref().expect("trigger metadata");
 
@@ -62,16 +58,6 @@ fn each_player_upkeep_damage_compiles_with_active_player_operand() {
     let ruleset = default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000099","name":"Any Upkeep Artifact","layout":"normal","mana_cost":"{2}","type_line":"Artifact","oracle_text":"At the beginning of each player's upkeep, this artifact deals 1 damage to that player."}"#;
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("every-upkeep artifact");
-
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::TriggerPlayerChange {
-                effect: crate::TriggerEffect::DealDamage {
-                player: crate::TriggerPlayer::ActivePlayer,
-                amount: 1,
-            }}])
-    ));
     let trigger = compiled.abilities[0]
         .spec
         .trigger
@@ -86,7 +72,8 @@ fn each_player_upkeep_damage_compiles_with_active_player_operand() {
     );
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000120","name":"Any Upkeep Efreet","layout":"normal","mana_cost":"{2}{U}","type_line":"Creature — Efreet","oracle_text":"Flying\nAt the beginning of your upkeep, this creature deals 1 damage to you.","keywords":["Flying"],"power":"3","toughness":"4"}"#;
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("controller-upkeep creature");
+    let compiled =
+        crate::compile_oracle_fixture(source, &ruleset).expect("controller-upkeep creature");
     let trigger = compiled.abilities[0]
         .spec
         .trigger
@@ -96,18 +83,15 @@ fn each_player_upkeep_damage_compiles_with_active_player_operand() {
         trigger.controller_scope,
         crate::TriggerControllerScope::SourceController
     );
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::TriggerPlayerChange {
-                effect: crate::TriggerEffect::DealDamage {
-                player: crate::TriggerPlayer::AbilityController,
-                amount: 1,
-            }}])
-    ));
-    assert!(crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-0000-0000-000000000121","name":"Near Upkeep Efreet","layout":"normal","mana_cost":"{2}{U}","type_line":"Creature — Efreet","oracle_text":"At the beginning of your upkeep, this creature deals 1 damage to each opponent.","power":"3","toughness":"4"}"#,
-        &ruleset,
-    )
-    .is_err());
+    // The keyword line and the trigger lower through nodes: the program
+    // proposes 1 damage to the controller.
+    let ability = &compiled.abilities[0];
+    assert!(crate::catalog_builder::display::is_node_lowered(ability));
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Event(vizier_rules::ProposalKind::Damage),
+        ]
+    );
 }

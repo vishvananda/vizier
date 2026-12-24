@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JUD.dwarven-scorcher";
+case = "The controller of one target declines and it takes 1 damage, and the controller of another target takes 2 damage instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Dwarven Scorcher"];
+covers = ["602.2b", "608.2c", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a896cedb-f10a-48ac-82e7-6ae1e8b5a439" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a896cedb-f10a-48ac-82e7-6ae1e8b5a439" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $declined { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $paid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $declined;
+  B choose for $card choice 0 = false;
+  A activate $second ability printed 1 targeting $paid;
+  B choose for $second choice 0 = true;
+}

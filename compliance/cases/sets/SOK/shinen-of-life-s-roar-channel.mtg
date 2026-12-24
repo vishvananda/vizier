@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOK.shinen-of-life-s-roar-channel";
+case = "Channel makes all creatures able to block the target do so this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Shinen of Life's Roar"];
+covers = ["702.1", "509.1c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "7b9b3347-a374-40fd-a12a-73187225194e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bears;
+  A attack [$bears, $bard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $bears, $b2 -> $bears];
+  A assign combat_damage from $bears = [$b1: 2, $b2: 0];
+}

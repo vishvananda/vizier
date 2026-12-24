@@ -22,7 +22,7 @@ pub(super) fn begin(
                 plan,
                 active,
             );
-            if !matches!(outcome, MagicOutcome::Committed(_)) {
+            if !outcome.accepted_boundary() {
                 engine.in_flight = suspended;
             }
             Some(outcome)
@@ -52,7 +52,9 @@ fn plan(
             matches!(&effect.kind, EffectKind::DelayedTrigger(trigger)
                 if trigger.event_kind == super::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE)
         });
-    if scheduled.observed.is_empty() && !watches_control {
+    // A trigger can wait here only after an effect ended the turn (724.1f).
+    let waiting = !engine.active_flow().pending_triggers.is_empty();
+    if scheduled.observed.is_empty() && !watches_control && !waiting {
         return Ok(None);
     }
     engine.cleanup_turn_facts(&transition, &mut events);
@@ -66,6 +68,7 @@ fn plan(
         ..BoundaryPlan::default()
     };
     if watches_control
+        && !waiting
         && !engine.rule_boundary_would_trigger(CLEANUP_PRIORITY_RULE, plan.clone())?
     {
         return Ok(None);

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.return_payment.upkeep_type";
+case = "An Island can pay the upkeep return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "return-payment"];
+covers = ["118.12", "608.2c", "701.21a", "400.3", "503.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "050dac46-9ba0-4b8a-b61b-1c7ec6f3723a" as $source { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = [$island];
+}

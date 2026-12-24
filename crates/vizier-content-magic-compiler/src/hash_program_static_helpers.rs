@@ -129,6 +129,10 @@ pub(crate) fn hash_activated_cost_modifier(
     }
     hash_permanent_type(hash, selector.permanent_type);
     hash.tag(selector.object_relation.tag());
+    if let Some(domain) = selector.object_relation.zone_domain() {
+        hash.tag(domain.zones.bits());
+        hash.tag(domain.subject.tag());
+    }
     if selector.target_relation == crate::StaticActivatedAbilityTargetRelation::TargetsSource {
         hash.tag(1);
     }

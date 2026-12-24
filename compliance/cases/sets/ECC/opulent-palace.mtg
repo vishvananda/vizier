@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECC.opulent-palace";
+case = "Opulent Palace enters tapped and adds each of its three printed colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Opulent Palace"];
+covers = ["614.1d", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982" as $played { owner = A; zone = hand; }
+  card oracle "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982" as $source_b { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_b { owner = A; zone = hand; }
+  card oracle "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982" as $source_g { owner = A; controller = A; zone = battlefield; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_g { owner = A; zone = hand; }
+  card oracle "f9e7e855-1e3b-42d3-91b0-64ba8b5b8982" as $source_u { owner = A; controller = A; zone = battlefield; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_u { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+  A cast $spell_b;
+  A cast $spell_g;
+  A cast $spell_u;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.HOB.bofur-reliable-guardian-lifelink";
+case = "Bofur attacks and lifelink gains its controller one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Bofur, Reliable Guardian // Concerted Care"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a0e35ac-6c03-4922-b3b4-e419419fe3d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

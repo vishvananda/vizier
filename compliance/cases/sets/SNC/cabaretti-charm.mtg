@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SNC.cabaretti-charm";
+case = "Cabaretti Charm makes two Citizens, deals damage for your three creatures to a creature and a planeswalker, and gives your creatures +1/+1 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Cabaretti Charm"];
+covers = ["700.2a", "111.4", "120.3c", "120.3e", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, green: 4, white: 4 };
+  mana B = {};
+  card oracle "36d8b701-f5dc-42c0-9869-268f8149cbd1" as $tokens { owner = A; zone = hand; }
+  card oracle "36d8b701-f5dc-42c0-9869-268f8149cbd1" as $hit { owner = A; zone = hand; }
+  card oracle "36d8b701-f5dc-42c0-9869-268f8149cbd1" as $walk { owner = A; zone = hand; }
+  card oracle "36d8b701-f5dc-42c0-9869-268f8149cbd1" as $pump { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $tokens choosing { mode_group 1 = [mode 3]; };
+  A cast $hit choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A cast $walk choosing { mode_group 1 = [mode 1]; target_group 1 = [$jace]; };
+  A cast $pump choosing { mode_group 1 = [mode 2]; };
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$mem -> $bears];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bears = [$mem: 1, B: 2];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.summon-bahamut-three";
+case = "Chapter three draws exactly two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Bahamut"];
+covers = ["714.2b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe9f6825-597b-4d80-ab7c-f4ee4e824b6f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

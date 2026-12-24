@@ -38,6 +38,14 @@ pub(super) fn lower_destroy_target_snow_rider(spec: &crate::AbilitySpec) -> Opti
         }) => SnowLandRider::Life,
         _ => return None,
     };
+    Some(destroy_then_if_snow(*regeneration_allowed, rider, 1))
+}
+
+pub(crate) fn destroy_then_if_snow(
+    regeneration_allowed: bool,
+    rider: SnowLandRider,
+    quantity: i64,
+) -> Program {
     let target = Register::new(0, ValueType::Target);
     let controller = Register::new(1, ValueType::Player);
     let snow = Register::new(2, ValueType::Bool);
@@ -64,11 +72,11 @@ pub(super) fn lower_destroy_target_snow_rider(spec: &crate::AbilitySpec) -> Opti
     operations.extend([
         Operation::ConstInt {
             out: amount,
-            value: 1,
+            value: quantity,
         },
         Operation::ConstBool {
             out: regeneration,
-            value: *regeneration_allowed,
+            value: regeneration_allowed,
         },
         Operation::ApplyAction {
             kind: ActionKind::DestroyObject,
@@ -92,7 +100,7 @@ pub(super) fn lower_destroy_target_snow_rider(spec: &crate::AbilitySpec) -> Opti
         Capability::CoreAction(ActionKind::DestroyObject),
     ]);
     required_capabilities.insert(rider.capability());
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -104,11 +112,11 @@ pub(super) fn lower_destroy_target_snow_rider(spec: &crate::AbilitySpec) -> Opti
         captures: Vec::new(),
         required_capabilities,
         operations,
-    })
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum SnowLandRider {
+pub(crate) enum SnowLandRider {
     Damage,
     Life,
 }

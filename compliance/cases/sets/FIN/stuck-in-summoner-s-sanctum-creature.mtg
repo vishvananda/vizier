@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.stuck-in-summoner-s-sanctum-creature";
+case = "A nonartifact creature can be enchanted and becomes tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Stuck in Summoner's Sanctum"];
+covers = ["702.5a", "303.4a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "84d308ce-c3c5-4612-accc-6e6cc68a33be" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+}

@@ -62,7 +62,7 @@ fn resolve_checked(
             None,
             &TargetRef::Object(*object),
             request.tapped,
-            None,
+            Some(ability.controller),
             &mut middle,
         )?;
     }
@@ -73,6 +73,8 @@ fn resolve_checked(
         engine.in_flight = None;
     }
     let plan = BoundaryPlan {
+        lifelink: None,
+        reveal_grants: Vec::new(),
         payment_prefix: Vec::new(),
         before: vec![super::resolve::start_resolving(engine, stack_object)],
         before_zone_change_batches: Vec::new(),

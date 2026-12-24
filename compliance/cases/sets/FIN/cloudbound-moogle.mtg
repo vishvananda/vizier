@@ -10,7 +10,13 @@ covers = ["115.1d", "122.1", "603.2", "608.2b", "702.29d", "701.23a", "701.24a"]
 state {
   card "Cloudbound Moogle" as $flying_blocker { owner = B; controller = B; zone = battlefield; }
   card "Ornithopter" as $flyer { counters = {"+0/+1": 18}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { white: 2, colorless: 5 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
   card "Cloudbound Moogle" as $entrant { owner = A; controller = A; zone = hand; }
   card "Cloudbound Moogle" as $cycler { owner = A; controller = A; zone = hand; }
   card "Devoted Hero" as $target { owner = A; controller = A; zone = battlefield; }

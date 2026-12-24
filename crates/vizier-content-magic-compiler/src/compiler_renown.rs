@@ -1,6 +1,8 @@
 //! CR 702.112, lowered as a source combat-damage trigger with an intervening if.
+#[cfg(test)]
+use crate::AbilityAst;
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, TargetSpecPredicate, TriggerConditionSpec,
+    AbilityKind, AbilitySpec, EffectSpec, TargetSpecPredicate, TriggerConditionSpec,
     TriggerEventKind, TriggerSubject,
 };
 use std::collections::BTreeSet;
@@ -9,6 +11,7 @@ use vizier_rules::{
     Register, ValueType,
 };
 
+#[cfg(test)]
 pub(crate) fn renown(amount: i64) -> (AbilityAst, &'static str, &'static str) {
     let mut ast = crate::compiler_triggers::damage_trigger_ast(
         TriggerSubject::SourceCombatDamage,

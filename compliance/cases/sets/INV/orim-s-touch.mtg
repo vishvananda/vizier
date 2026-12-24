@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.INV.orim-s-touch";
+case = "Unkicked, Orim's Touch prevents the next 2 damage to a creature; kicked, the next 4 damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Orim's Touch"];
+covers = ["702.33a", "615.1a", "615.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1, red: 3 };
+  card oracle "cc22c210-efd0-494c-8560-448b038b3c5f" as $plain { owner = A; zone = hand; }
+  card oracle "cc22c210-efd0-494c-8560-448b038b3c5f" as $kicked { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; target_group 1 = [$c1]; };
+  A cast $bolt1 targeting $c1;
+  A cast $kicked choosing { choice 0 = true; target_group 1 = [A]; };
+  A cast $bolt2 targeting A;
+  A cast $shock targeting A;
+}

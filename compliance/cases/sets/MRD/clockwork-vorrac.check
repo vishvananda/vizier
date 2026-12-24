@@ -1,0 +1,15 @@
+legal;
+$new.zone = battlefield;
+$new.counter["+1/+1"] = 4;
+$new.power = 4;
+$new.toughness = 4;
+$tap.tapped = true;
+$tap.counter["+1/+1"] = 2;
+$tap.power = 2;
+$atk.zone = battlefield;
+$atk.counter["+1/+1"] = 2;
+$atk.power = 2;
+$atk.damage = 1;
+$blocker.zone = B.graveyard;
+B.life = 18;
+stack.objects = [];

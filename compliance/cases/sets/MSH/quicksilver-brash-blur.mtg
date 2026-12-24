@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.quicksilver-brash-blur";
+case = "Cast this turn he powers up for four, gets one counter of each kind, and attacks with haste and double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Quicksilver, Brash Blur"];
+covers = ["702.10b", "702.4b", "602.2b", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b76ce131-e51a-445e-8216-00df5904ab93" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

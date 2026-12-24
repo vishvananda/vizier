@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-second-step-takes-its-creatures-before-the-first-step",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-second-step-takes-its-creatures-before-the-first-step",
+   "kind": "engine",
+   "card": "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
+   "name": "Unity of Purpose",
+   "case": "set.OGW.unity-of-purpose-new",
+   "task": "B515",
+   "kit": "B13",
+   "catalog_hash": "4aa1f764700dda3beb2afbeeb2a5482eaf2bc392fe2b15abe790a1b70e64837d",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "At the resolution of Unity of Purpose the creature that just got its +1/+1 counter from support is one with a +1/+1 counter on it and must be untapped (608.2c); it stays tapped, while a creature that had the counter before is untapped.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=False); observed TypedValue(kind='boolean', value=True); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=False); observed TypedValue(kind='boolean', value=True); ",
+   "check_sha": "18121e0b7f3640ac",
+   "mtg_sha": "da0590526b3aa160",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-second-step-takes-its-creatures-before-the-first-step",
+   "kind": "engine",
+   "card": "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
+   "name": "Unity of Purpose",
+   "case": "set.OGW.unity-of-purpose",
+   "task": "B515",
+   "kit": "B13",
+   "catalog_hash": "4aa1f764700dda3beb2afbeeb2a5482eaf2bc392fe2b15abe790a1b70e64837d",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "At the resolution of Unity of Purpose the creature that just got its +1/+1 counter from support is one with a +1/+1 counter on it and must be untapped (608.2c); it stays tapped, while a creature that had the counter before is untapped.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=False); observed TypedValue(kind='boolean', value=True); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=False); observed TypedValue(kind='boolean', value=True); ",
+   "check_sha": "e023f0471046e4ac",
+   "mtg_sha": "247c3ec57991cdfb",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.OGW.unity-of-purpose-new",
+  "mtg": "compliance = 5;\nid = \"set.OGW.unity-of-purpose-new\";\ncase = \"Unity of Purpose untaps a creature that has just received its counter from the spell itself\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:OGW\", \"Unity of Purpose\"];\ncovers = [\"701.41a\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"9fbcae6e-5523-47a3-b0ff-ab7a8bb72822\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; tapped = true; }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = [$mine]; };\n}\n",
+  "check": "legal;\n$mine.counter[\"+1/+1\"] = 1;\n$mine.tapped = false;\n"
+ }
+}

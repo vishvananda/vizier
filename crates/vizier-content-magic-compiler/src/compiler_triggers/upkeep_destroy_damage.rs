@@ -7,48 +7,7 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, SourceTapCondition, TriggerControllerScope,
-    TriggerEffect, TriggerPlayer, TriggerStep,
-};
-
-pub(crate) fn destroy_unless_paid(
-    cost: crate::ManaCostExpr,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.resolution_payment = Some(crate::ResolutionPaymentSpec {
-        cost: crate::ResolutionPaymentCostSpec::Fixed(cost),
-        payer: TriggerPlayer::AbilityController,
-        effect_on: crate::ResolutionPaymentOutcome::Declined,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    });
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Source,
-                    regeneration_allowed: true,
-                },
-                EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::DealDamage {
-                        player: TriggerPlayer::AbilityController,
-                        amount,
-                    },
-                },
-            ],
-        ),
-        "trigger.upkeep_destroy_unless_paid_damage",
-        "trigger.upkeep_destroy_then_controller_damage",
-    )
-}
+use crate::{EffectRecipient, EffectSpec, TriggerEffect, TriggerPlayer};
 
 pub(crate) fn lower(effects: &[EffectSpec]) -> Option<Program> {
     let [

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.expressive-firedancer-five";
+case = "Expressive Firedancer gains double strike for a five-mana instant and grows again for a one-mana instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Expressive Firedancer"];
+covers = ["603.2", "702.4b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f1812d69-c016-4bc3-b899-ed47f5e893e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d95fc2cb-5e49-4a22-a93e-d21cf64dcd84" as $frenzy { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $frenzy choosing { variable x = 4; target_group 1 = [$bear]; };
+  A cast $shock targeting B;
+  A attack [$card] at B;
+}

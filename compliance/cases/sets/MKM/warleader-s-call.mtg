@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKM.warleader-s-call";
+case = "Creatures of the controller get +1/+1 and a creature that enters under that control makes the enchantment deal one damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Warleader's Call"];
+covers = ["611.3a", "613.4c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 }; mana B = {};
+  card oracle "a751c07b-fc21-4854-96e7-f71abf4e86c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+}

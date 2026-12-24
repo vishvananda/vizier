@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMN.markov-crusader";
+case = "With another Vampire, Markov Crusader attacks on the turn it is cast and its lifelink gains four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Markov Crusader"];
+covers = ["702.10b", "702.15b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0a8511b9-ed7d-4e33-9c2f-96b9a4c535e2" as $card { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

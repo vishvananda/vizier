@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.5DN.grinding-station";
+case = "Grinding Station mills three per artifact sacrificed, untaps when an artifact enters and ignores a nonartifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Grinding Station"];
+covers = ["602.2b", "701.17a", "603.6a", "701.21a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0fcd476f-4db8-4293-9388-1678a0043c9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $seventh;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c6;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { sacrifice = $fodder; };
+  A cast $memnite;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 1 targeting B choosing { sacrifice = $memnite; };
+  A cast $bears;
+}

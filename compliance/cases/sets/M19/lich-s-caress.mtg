@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M19.lich-s-caress";
+case = "Lich's Caress destroys a creature and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Lich's Caress"];
+covers = ["701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "01b3af6d-ab7d-4137-a94a-1cf2cbfd9d44" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

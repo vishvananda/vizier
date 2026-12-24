@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SOS.scolding-administrator";
+case = "Instants and sorceries that target a creature each add one counter, and the counters move when the Administrator dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Scolding Administrator"];
+covers = ["603.2", "122.1a", "603.4", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1, white: 1 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "3b8240ad-71d3-4117-8531-6c8e79bffdb9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b8240ad-71d3-4117-8531-6c8e79bffdb9" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A pass priority;
+  B cast $k1 targeting $plain;
+  A cast $s1 targeting $theirs;
+  A cast $haze targeting $mine;
+  A cast $s2 targeting B;
+  A cast $aura targeting $mine;
+  A pass priority;
+  B cast $k2 targeting $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

@@ -32,6 +32,9 @@ pub(in super::super) fn hash_activation_spec(
             if activation.source_disposition == crate::ActivationSourceDisposition::Discard {
                 hash.tag(29);
             }
+            if activation.source_disposition == crate::ActivationSourceDisposition::Cycle {
+                hash.tag(30);
+            }
             hash.tag(
                 u8::from(activation.mana_ability)
                     | (u8::from(activation.notes_mana_kind_slot.is_some()) << 1),
@@ -44,31 +47,10 @@ pub(in super::super) fn hash_activation_spec(
                 super::super::hash_mana_color(hash, *color);
             }
             super::super::hash_len(hash, activation.mana_spend_restrictions.len());
-            for restriction in &activation.mana_spend_restrictions {
-                match restriction {
-                    crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(permanent_type) => {
-                        hash.tag(1);
-                        hash.tag(permanent_type.runtime_bit());
-                    }
-                    crate::ManaSpendRestrictionSpec::ActivateAbilityOfPermanentType(
-                        permanent_type,
-                    ) => {
-                        hash.tag(2);
-                        hash.tag(permanent_type.runtime_bit());
-                    }
-                    crate::ManaSpendRestrictionSpec::CastSpellWithPermanentTypeOrNonSpellCosts(
-                        kind,
-                    ) => {
-                        hash.tag(4);
-                        hash.u32(u32::from(kind.runtime_bit()));
-                    }
-                    crate::ManaSpendRestrictionSpec::PayCumulativeUpkeep => hash.tag(3),
-                    crate::ManaSpendRestrictionSpec::CastEquipmentOrActivateEquip => hash.tag(5),
-                    crate::ManaSpendRestrictionSpec::NotForGenericCosts => hash.tag(6),
-                    crate::ManaSpendRestrictionSpec::CastAnySpell => hash.tag(7),
-                    crate::ManaSpendRestrictionSpec::ActivateAbility => hash.tag(8),
-                }
-            }
+            super::super::dynamic_mana_restrictions::hash(
+                hash,
+                &activation.mana_spend_restrictions,
+            );
             activation.timing.hash_into(hash);
             if let Some(subtype) = &activation.graveyard_subtype {
                 hash.tag(12);
@@ -81,6 +63,7 @@ pub(in super::super) fn hash_activation_spec(
                         hash.tag(12);
                         hash.u32(subtype.index());
                     }
+                    crate::ActivationConditionValue::AbilityConditionProgram => hash.tag(25),
                     crate::ActivationConditionValue::SourceClassLevel => hash.tag(9),
                     crate::ActivationConditionValue::ActivatorHandSize => hash.tag(1),
                     crate::ActivationConditionValue::ActivatorControlsCreaturePowerAtLeast(
@@ -116,6 +99,18 @@ pub(in super::super) fn hash_activation_spec(
                         }
                     }
                     crate::ActivationConditionValue::ActivatorHasCitysBlessing => hash.tag(17),
+                    crate::ActivationConditionValue::SourcePower => hash.tag(18),
+                    crate::ActivationConditionValue::SourceIsAttacking => hash.tag(19),
+                    crate::ActivationConditionValue::CreaturesDiedThisTurn => hash.tag(20),
+                    crate::ActivationConditionValue::ActivatorAttackedThisTurn => hash.tag(21),
+                    crate::ActivationConditionValue::ActivatorGraveyardCardTypes => hash.tag(22),
+                    crate::ActivationConditionValue::MaximumOpponentPoison => hash.tag(23),
+                    crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier) => {
+                        hash.tag(24);
+                        hash.tag(
+                            qualifier.map_or(0, vizier_content_magic::SpellCastQualifier::tag),
+                        );
+                    }
                 }
                 hash.tag(condition.comparison.tag());
                 hash.i64(condition.operand);
@@ -137,6 +132,11 @@ pub(in super::super) fn hash_activation_spec(
                 }
             }
             hash.tag(activation.authority.tag());
+            // The equip mark is absent from other abilities, whose recorded
+            // hashes do not change.
+            if activation.equip {
+                hash.tag(9);
+            }
         }
         None => hash.bool(false),
     }

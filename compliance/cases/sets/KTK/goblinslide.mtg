@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KTK.goblinslide";
+case = "Goblinslide makes a hasty red Goblin only when its controller pays for a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Goblinslide"];
+covers = ["603.2", "118.12", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "4885354f-0b77-47b6-b8f7-00753804436f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $bolt targeting B hold;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+}

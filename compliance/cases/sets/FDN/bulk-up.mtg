@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.bulk-up";
+case = "Bulk Up doubles the power of a creature, is cast again with flashback for a second doubling and is then exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Bulk Up"];
+covers = ["701.10b", "702.34a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "fade8af0-5fdb-4237-9dd6-48bfd1d62767" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A cast $card targeting $giant;
+}

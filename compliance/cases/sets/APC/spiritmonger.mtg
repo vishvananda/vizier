@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.APC.spiritmonger";
+case = "Spiritmonger becomes white, gets one counter for damage to a blocker, and regenerates from Doom Blade";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Spiritmonger"];
+covers = ["603.2", "122.1", "701.19a", "105.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "3913c7f2-86b7-4dd4-84a6-9bd4c1c66781" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $doom { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $doom targeting $card;
+}

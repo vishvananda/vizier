@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KLD.tezzeret-s-ambition-artifact";
+case = "Tezzeret's Ambition discards nothing when its controller controls an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Tezzeret's Ambition"];
+covers = ["608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "91486e70-94e4-431f-8899-fef019bb206e" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $old { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $rest; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d1; }
+}
+
+actions {
+  A cast $card;
+}

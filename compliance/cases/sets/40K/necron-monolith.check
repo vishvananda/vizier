@@ -1,0 +1,14 @@
+legal;
+$monolith.zone = battlefield;
+$murder.zone = B.graveyard;
+B.life = 13;
+$top.zone = A.graveyard;
+$second.zone = A.graveyard;
+$third.zone = A.graveyard;
+$fourth.zone = A.library;
+$created_token_1.name = "Necron Warrior Token";
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+battlefield.objects = [$monolith, $pilot, $blocker, $swamp_1, $swamp_2, $swamp_3, $created_token_1, $created_token_2];

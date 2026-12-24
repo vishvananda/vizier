@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.reigning-victor-end";
+case = "The Warrior token is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Reigning Victor"];
+covers = ["702.181a", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b8c5e481-371c-4999-bb2c-347a2aa33171" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$old] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

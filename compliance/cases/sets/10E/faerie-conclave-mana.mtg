@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.10E.faerie-conclave-mana";
+case = "Faerie Conclave makes blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Faerie Conclave"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0c25f6b1-8fb3-4406-9605-0282d2dbbcec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wiz;
+}

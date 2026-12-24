@@ -512,11 +512,7 @@ pub(super) fn resume_search(
     if !outcome.accepted_boundary() && engine.in_flight.is_none() {
         engine.in_flight = Some(cursor);
     }
-    if let Some(stored) = engine.idempotency.get_mut(&key) {
-        stored.record_resume(meta, command);
-        stored.outcome = outcome.clone();
-    }
-    outcome
+    engine.record_resumed_outcome(key, meta, command, outcome)
 }
 
 fn finish_search(

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MOC.smitten-swordmaster";
+case = "Curry Favor counts the two Knights of its controller, and Smitten Swordmaster cast from exile attacks with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Smitten Swordmaster // Curry Favor"];
+covers = ["715.3d", "119.3", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "11ad6e75-9bbd-40ea-b04a-e6a61db3bcda" as $card { owner = A; zone = hand; }
+  card oracle "76cd10a0-36af-4f56-87c1-f72dee07b27c" as $k1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $k2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA3; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

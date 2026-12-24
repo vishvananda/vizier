@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOK.shape-stealer";
+case = "A blocked Shape Stealer takes the base power and toughness of its blocker and keeps its counter on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Shape Stealer"];
+covers = ["509.1h", "603.2", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fa9a6617-fd89-490e-9ca5-8e6da99d89ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "c95cebf7-c28c-4453-b5e4-e895d621f290" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$guard -> $card];
+}

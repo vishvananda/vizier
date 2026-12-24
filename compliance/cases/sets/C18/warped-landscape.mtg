@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C18.warped-landscape";
+case = "Warped Landscape is sacrificed to put a basic land onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Warped Landscape"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "543e6bb3-a867-43bf-a737-2f5d6d8dc631" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $basic;
+}

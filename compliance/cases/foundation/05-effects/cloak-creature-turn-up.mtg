@@ -9,6 +9,11 @@ covers = ["701.58", "708.2"];
 
 
 state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card oracle "e8aa0d7d-e5f6-4d66-bdc1-315483e1b256" as $source { owner = A; controller = A; zone = battlefield; }
@@ -24,5 +29,10 @@ actions {
   B pass priority;
   A choose for $source choice 0 = $subject;
   A attack [] at B hold;
+  A activate $a_island_1 ability printed 1;
+  A activate $a_island_2 ability printed 1;
+  A activate $a_wastes_1 ability printed 1;
+  A activate $a_wastes_2 ability printed 1;
+  A activate $a_wastes_3 ability printed 1;
   A activate $subject ability printed 1;
 }

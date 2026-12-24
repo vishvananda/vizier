@@ -1,12 +1,9 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{
-        EffectSpec, PermanentType, TargetSpecPredicate, ZoneMoveDestination, compile_json_line,
-        default_ruleset,
-    };
-    use vizier_rules::RegionKind;
+    use crate::{PermanentType, TargetSpecPredicate, compile_json_line, default_ruleset};
 
-    pub(crate) fn compiles_attached_object_owner_library_shuffle() {
+    #[test]
+    fn compiles_attached_object_owner_library_shuffle() {
         let card = crate::compiler_activated_tests::compile_activation_fixture(
             "Enchant creature\n{2}{U}: Shuffle enchanted creature into its owner's library.",
             "Enchantment — Aura",
@@ -17,20 +14,10 @@ pub(crate) mod tests {
             .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
             .expect("attached shuffle activation");
         assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::MoveAttachedObject {
-                    policy: crate::MagicAttachedMovementPolicy {
-                        tapped: false,
-                        shuffle_library: true
-                    },
-                    destination: ZoneMoveDestination::OwnerRegion {
-                        region: RegionKind::Library,
-                        placement: crate::ZoneMovePlacement::Top,
-                    },
-                }
-            )]
+            ability.program,
+            crate::compiler_ordered_zones::attached_library::lower_program()
         );
+        assert!(ability.uses_attached_object);
     }
 
     pub(crate) fn compiles_aura_reattachment_with_attached_creature_exclusion() {
@@ -63,10 +50,6 @@ pub(crate) mod tests {
             TargetSpecPredicate::PermanentTypesOtherThanAttachedObject(vec![
                 PermanentType::Creature
             ])
-        );
-        assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::AttachSourceToTarget { optional: false }]
         );
         let evidence =
             crate::draft_evidence(std::slice::from_ref(&compiled)).expect("draft evidence");

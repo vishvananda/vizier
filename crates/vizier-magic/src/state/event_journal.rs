@@ -28,6 +28,10 @@ use crate::state::{
 /// event is applied: the objects whose own records it writes, cursors only,
 /// or everything, when it can change what affects any object.
 impl MagicState {
+    pub(crate) fn expires_rules_input(&self) -> bool {
+        expires_rules_input(self)
+    }
+
     /// These mutations exclusively move command/event cursors and cannot
     /// affect characteristics unless a timed rules input expires.
     pub(crate) fn control_dependent_boundary(&self, kind: &MagicEventKind) -> bool {
@@ -42,7 +46,9 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::RoomDoorsUnlocked { room: object, .. }
         | MagicEventKind::PermanentChanged { object, .. }
         | MagicEventKind::DamageChanged { object, .. }
-        | MagicEventKind::StackChoicesChanged { object, .. } => MemoChange::Objects(vec![*object]),
+        | MagicEventKind::StackChoicesChanged { object, .. } => {
+            MemoChange::Objects(smallvec::smallvec![*object])
+        }
         MagicEventKind::DamageDealt(damage) => MemoChange::Objects(
             damage
                 .assignments
@@ -70,6 +76,7 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::ObjectInformationCaptured(_) => MemoChange::Cursor,
         // Players, the turn, combat and region order: no object's own
         // record, so what was derived from one alone stands.
@@ -93,7 +100,9 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::MatchStatusChanged { .. }
         | MagicEventKind::RegionShuffled(_)
         | MagicEventKind::RegionReordered(_)
-        | MagicEventKind::RegionRandomSelection(_) => MemoChange::Objects(Vec::new()),
+        | MagicEventKind::RegionRandomSelection(_) => {
+            MemoChange::Objects(smallvec::SmallVec::new())
+        }
         MagicEventKind::EffectCreated(effect) => effect_change(state, effect),
         MagicEventKind::EffectRemoved { before, .. }
         | MagicEventKind::RegenerationShieldUsed { before, .. } => effect_change(state, before),
@@ -125,27 +134,45 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
 /// This covers timed rules records, not the separate knowledge-grant deadlines
 /// used by projection and observers; it is not an observer-validity predicate.
 fn expires_rules_input(state: &MagicState) -> bool {
-    let expires = |duration: &Duration| matches!(duration, Duration::UntilEvent(event) if *event == state.next_event);
-    state
-        .effects()
-        .iter()
-        .any(|(_, effect)| expires(&effect.duration))
-        || state
+    let next = state.next_event;
+    let expires =
+        |duration: &Duration| matches!(duration, Duration::UntilEvent(event) if *event == next);
+    if !state.effects().is_empty()
+        && state
+            .effects()
+            .iter()
+            .any(|(_, effect)| expires(&effect.duration))
+    {
+        return true;
+    }
+    if !state.relations().is_empty()
+        && state
             .relations()
             .iter()
             .any(|(_, relation)| expires(&relation.duration))
-        || state.instances.iter().any(|(_, game)| {
-            game.designations
-                .iter()
-                .chain(
-                    game.players
-                        .values()
-                        .flat_map(|player| &player.designations),
-                )
-                .chain(game.teams.values().flat_map(|team| &team.designations))
-                .any(|designation| expires(&designation.duration))
-        })
-        || state.has_object_designation_expiring_at(state.next_event)
+    {
+        return true;
+    }
+    for (_, game) in state.instances.iter() {
+        if !game.designations.is_empty() && game.designations.iter().any(|d| expires(&d.duration)) {
+            return true;
+        }
+        for player in game.players.values() {
+            if !player.designations.is_empty()
+                && player.designations.iter().any(|d| expires(&d.duration))
+            {
+                return true;
+            }
+        }
+        for team in game.teams.values() {
+            if !team.designations.is_empty()
+                && team.designations.iter().any(|d| expires(&d.duration))
+            {
+                return true;
+            }
+        }
+    }
+    state.has_object_designation_expiring_at(next)
 }
 
 /// An effect changes the characteristics of the objects it affects and
@@ -159,7 +186,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
             EffectKind::Replacement(_)
             | EffectKind::Prevention(_)
             | EffectKind::DelayedTrigger(_)
-            | EffectKind::Scheduled(_) => MemoChange::Objects(Vec::new()),
+            | EffectKind::Scheduled(_) => MemoChange::Objects(smallvec::SmallVec::new()),
         };
     };
     // A granted ability may introduce a static source that affects objects
@@ -179,7 +206,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
                 ObjectReference::Live(object) => Some(*object),
                 ObjectReference::LastKnown(_) => None,
             })
-            .collect::<Vec<_>>()
+            .collect::<smallvec::SmallVec<_>>()
     };
     match &continuous.affected {
         AffectedSetPolicy::Locked(objects) | AffectedSetPolicy::LockedSpellToPermanent(objects) => {
@@ -194,7 +221,7 @@ fn effect_change(state: &MagicState, effect: &EffectState) -> MemoChange {
             let RulesSource::Object(ObjectReference::Live(source)) = effect.source else {
                 return MemoChange::Everything;
             };
-            let mut objects = vec![source];
+            let mut objects = smallvec::smallvec![source];
             objects.extend(
                 state
                     .relations()
@@ -235,7 +262,7 @@ fn zone_change(state: &MagicState, batch: &ZoneChangeBatch) -> MemoChange {
     if !batch.records.is_empty() {
         return MemoChange::Everything;
     }
-    let mut objects = Vec::new();
+    let mut objects = smallvec::SmallVec::new();
     for transition in &batch.transitions {
         if state.known_static_source(transition.old_object) != Some(false) {
             return MemoChange::Everything;
@@ -390,6 +417,7 @@ impl<'a> EventTransaction<'a> {
                     | MagicEventKind::EvidenceCollected { .. }
                     | MagicEventKind::CardsLookedAt { .. }
                     | MagicEventKind::Surveilled { .. }
+                    | MagicEventKind::KeywordActionPerformed { .. }
                     | MagicEventKind::ObjectInformationCaptured(_)
             );
         crate::state::forget_derived(self.journal.state());
@@ -610,7 +638,8 @@ fn prepare_undo(
         MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
-        | MagicEventKind::Surveilled { .. } => Ok(MagicUndo(Box::new(|_| {}))),
+        | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. } => Ok(MagicUndo(Box::new(|_| {}))),
         MagicEventKind::RulesHistoryChanged { game, .. } => {
             let id = *game;
             let history = state

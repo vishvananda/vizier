@@ -6,7 +6,13 @@
     "730"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.J25.snapping-gnarlid",
+    "set.J25.snapping-gnarlid-nonland"
+  ]
 }

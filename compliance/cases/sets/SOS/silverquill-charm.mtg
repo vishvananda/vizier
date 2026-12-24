@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.silverquill-charm";
+case = "Silverquill Charm puts two counters, exiles a creature with power two, and drains three from the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Silverquill Charm"];
+covers = ["700.2", "122.1a", "701.13a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 3 };
+  mana B = {};
+  card oracle "d985b12e-2731-4ccf-9f51-90218b20b42a" as $grow { owner = A; zone = hand; }
+  card oracle "d985b12e-2731-4ccf-9f51-90218b20b42a" as $exile { owner = A; zone = hand; }
+  card oracle "d985b12e-2731-4ccf-9f51-90218b20b42a" as $drain { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $grow choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A cast $exile choosing { mode_group 1 = [mode 2]; target_group 1 = [$small]; };
+  A cast $drain choosing { mode_group 1 = [mode 3]; };
+}

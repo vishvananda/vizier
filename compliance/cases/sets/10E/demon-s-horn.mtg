@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.10E.demon-s-horn";
+case = "Demon's Horn gains its controller one life for a black spell of either player, only when accepted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Demon's Horn"];
+covers = ["603.2", "603.3", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = { black: 1 };
+  card oracle "ee38377f-8d3a-402e-a5d7-a01cfe3a5322" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $offcolor { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $declined { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $offcolor targeting B;
+  A cast $declined hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,833 @@
+//! A predicate over one object, evaluated by `SelectMatching`.
+
+use crate::{EntryValueKind, IntegerComparison, ValueType};
+
+/// An integer characteristic read from the candidate itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectNumber {
+    Power,
+    Toughness,
+    ManaValue,
+    /// How many of the five colors the object has (rule 105.2).
+    ColorCount,
+    /// The sum of the current power and toughness of one object.
+    PowerPlusToughness,
+}
+
+impl ObjectNumber {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Power => 1,
+            Self::Toughness => 2,
+            Self::ManaValue => 3,
+            Self::ColorCount => 4,
+            Self::PowerPlusToughness => 27,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Power),
+            2 => Some(Self::Toughness),
+            3 => Some(Self::ManaValue),
+            4 => Some(Self::ColorCount),
+            27 => Some(Self::PowerPlusToughness),
+            _ => None,
+        }
+    }
+}
+
+/// A reduction over the current numeric characteristics of a selection.
+/// An empty selection yields zero, even for an extremum (rule 107.2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectReduction {
+    Sum,
+    Maximum,
+    Minimum,
+    CountDistinct,
+}
+
+impl ObjectReduction {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Sum => 1,
+            Self::Maximum => 2,
+            Self::Minimum => 3,
+            Self::CountDistinct => 4,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Sum),
+            2 => Some(Self::Maximum),
+            3 => Some(Self::Minimum),
+            4 => Some(Self::CountDistinct),
+            _ => None,
+        }
+    }
+}
+
+/// A quality of an object that has any number of values, also none
+/// (rules 105.2, 122.1, 201.2 and 205).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectQuality {
+    Name,
+    CardType,
+    CreatureType,
+    Color,
+    CounterKind,
+}
+
+/// What a reduction reads from each selected object. The two kinds share one
+/// tag space.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectMeasure {
+    Number(ObjectNumber),
+    /// Only a distinct count reads the values of a quality.
+    Quality(ObjectQuality),
+    /// The counters of one kind, or of every kind. Only a sum reads them.
+    Counters(Option<crate::CounterKind>),
+}
+
+/// The wire tag of [`ObjectMeasure::Counters`], above the tag of
+/// [`SharedQuality::CardTypeAmong`]. The counter kind follows it.
+pub const COUNTERS_MEASURE_TAG: u8 = 11;
+
+impl ObjectMeasure {
+    /// The byte after [`Self::tag`]: the counter kind, or zero for every kind.
+    #[must_use]
+    pub const fn operand(self) -> Option<u8> {
+        match self {
+            Self::Number(_) | Self::Quality(_) => None,
+            Self::Counters(None) => Some(0),
+            Self::Counters(Some(kind)) => Some(kind.tag()),
+        }
+    }
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Number(number) => number.tag(),
+            Self::Quality(ObjectQuality::Name) => 5,
+            Self::Quality(ObjectQuality::CardType) => 6,
+            Self::Quality(ObjectQuality::CreatureType) => 7,
+            Self::Quality(ObjectQuality::Color) => 8,
+            Self::Quality(ObjectQuality::CounterKind) => 9,
+            Self::Counters(_) => COUNTERS_MEASURE_TAG,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            5 => Some(Self::Quality(ObjectQuality::Name)),
+            6 => Some(Self::Quality(ObjectQuality::CardType)),
+            7 => Some(Self::Quality(ObjectQuality::CreatureType)),
+            8 => Some(Self::Quality(ObjectQuality::Color)),
+            9 => Some(Self::Quality(ObjectQuality::CounterKind)),
+            _ => match ObjectNumber::from_tag(tag) {
+                Some(number) => Some(Self::Number(number)),
+                None => None,
+            },
+        }
+    }
+}
+
+/// The quality by which a candidate is compared with other objects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SharedQuality {
+    /// A quality that a distinct count also reads.
+    Of(ObjectQuality),
+    /// A card type among these, as the runtime bits of the region card types:
+    /// "shares a permanent type with".
+    CardTypeAmong(u8),
+}
+
+/// The wire tag of [`SharedQuality::CardTypeAmong`], above the tags of
+/// [`ObjectMeasure`]. The mask follows it.
+pub const SHARED_CARD_TYPE_AMONG_TAG: u8 = 10;
+
+/// What a candidate is compared with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SharedWith {
+    /// The object in the input.
+    Object,
+    /// At least one object of the set in the input.
+    AnyOf,
+    /// At least one object of the set in the input that is not the candidate.
+    AnotherOf,
+    /// A value that the most objects of the set in the input have. Each
+    /// value with that count qualifies.
+    MostCommonOf,
+}
+
+impl SharedWith {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Object => 1,
+            Self::AnyOf => 2,
+            Self::AnotherOf => 3,
+            Self::MostCommonOf => 4,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Object),
+            2 => Some(Self::AnyOf),
+            3 => Some(Self::AnotherOf),
+            4 => Some(Self::MostCommonOf),
+            _ => None,
+        }
+    }
+
+    /// The type of the input that holds the other object or objects.
+    #[must_use]
+    pub const fn input_type(self) -> ValueType {
+        match self {
+            Self::Object => ValueType::Object,
+            Self::AnyOf | Self::AnotherOf | Self::MostCommonOf => ValueType::ObjectSet,
+        }
+    }
+}
+
+/// A keyword that an object has in any form, with any cost or parameter
+/// (rule 702).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum KeywordFamilyFact {
+    /// The card prints the cost (rule 702.34).
+    Flashback,
+    /// The card prints the cost (rule 702.146).
+    Disturb,
+    /// The card prints the cost (rule 702.173).
+    Freerunning,
+    /// The card prints a kicker cost (rule 702.33).
+    Kicker,
+    /// The card prints the cost (rule 702.140).
+    Mutate,
+    /// The object has a cycling or typecycling ability (rule 702.29).
+    Cycling,
+    /// The object has a morph or megamorph ability (rule 702.37).
+    Morph,
+    /// The object has a disguise ability (rule 702.168).
+    Disguise,
+    /// The object has a toxic ability (rule 702.164).
+    Toxic,
+    /// The object has a decayed ability (rule 702.147).
+    Decayed,
+    /// The object has an unearth ability (rule 702.84).
+    Unearth,
+    /// The object has a modular ability (rule 702.43).
+    Modular,
+    /// The object has a fading ability (rule 702.32).
+    Fading,
+    /// The object has an exhaust ability (rule 702.177).
+    Exhaust,
+    /// The object has an embalm ability (rule 702.128).
+    Embalm,
+    /// The object has an eternalize ability (rule 702.129).
+    Eternalize,
+    /// The object has a warp ability (rule 702.185).
+    Warp,
+    /// The object has a blitz ability (rule 702.152).
+    Blitz,
+    /// The object has a foretell ability (rule 702.143).
+    Foretell,
+    /// The card has doctor's companion (rule 702.124).
+    DoctorsCompanion,
+}
+
+impl KeywordFamilyFact {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Flashback => 1,
+            Self::Disturb => 2,
+            Self::Freerunning => 3,
+            Self::Kicker => 4,
+            Self::Mutate => 5,
+            Self::Cycling => 6,
+            Self::Morph => 7,
+            Self::Disguise => 8,
+            Self::Toxic => 9,
+            Self::Decayed => 10,
+            Self::Unearth => 11,
+            Self::Modular => 12,
+            Self::Fading => 13,
+            Self::Exhaust => 14,
+            Self::Embalm => 15,
+            Self::Eternalize => 16,
+            Self::Warp => 17,
+            Self::Blitz => 18,
+            Self::Foretell => 19,
+            Self::DoctorsCompanion => 20,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Flashback),
+            2 => Some(Self::Disturb),
+            3 => Some(Self::Freerunning),
+            4 => Some(Self::Kicker),
+            5 => Some(Self::Mutate),
+            6 => Some(Self::Cycling),
+            7 => Some(Self::Morph),
+            8 => Some(Self::Disguise),
+            9 => Some(Self::Toxic),
+            10 => Some(Self::Decayed),
+            11 => Some(Self::Unearth),
+            12 => Some(Self::Modular),
+            13 => Some(Self::Fading),
+            14 => Some(Self::Exhaust),
+            15 => Some(Self::Embalm),
+            16 => Some(Self::Eternalize),
+            17 => Some(Self::Warp),
+            18 => Some(Self::Blitz),
+            19 => Some(Self::Foretell),
+            20 => Some(Self::DoctorsCompanion),
+            _ => None,
+        }
+    }
+}
+
+/// Which part of an attack names the player (rules 508.1 and 508.5).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum AttackedKind {
+    /// The player is attacked: "attacking you".
+    Player,
+    /// The player or a planeswalker that the player controls is attacked.
+    PlayerOrPlaneswalker,
+    /// The player is the defending player of the attacker, whatever the
+    /// attacker attacks.
+    DefendingPlayer,
+}
+
+impl AttackedKind {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Player => 1,
+            Self::PlayerOrPlaneswalker => 2,
+            Self::DefendingPlayer => 3,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Player),
+            2 => Some(Self::PlayerOrPlaneswalker),
+            3 => Some(Self::DefendingPlayer),
+            _ => None,
+        }
+    }
+}
+
+/// Which side of a block the candidate is on (rule 509.1g and 509.1h).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum BlockRole {
+    /// The candidate is blocking the other object.
+    Blocker,
+    /// The candidate is blocked by the other object.
+    Blocked,
+}
+
+impl BlockRole {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Blocker => 1,
+            Self::Blocked => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Blocker),
+            2 => Some(Self::Blocked),
+            _ => None,
+        }
+    }
+}
+
+/// The players that a spell or ability on the stack targets (rule 115.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum TargetedPlayers {
+    /// Any player.
+    Any,
+    /// The player in this input.
+    Player(u16),
+    /// An opponent of the player in this input.
+    OpponentOf(u16),
+}
+
+impl TargetedPlayers {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 1,
+            Self::Player(_) => 2,
+            Self::OpponentOf(_) => 3,
+        }
+    }
+
+    #[must_use]
+    pub const fn input(self) -> Option<u16> {
+        match self {
+            Self::Any => None,
+            Self::Player(input) | Self::OpponentOf(input) => Some(input),
+        }
+    }
+}
+
+/// The kind of zone that a spell was cast from (rule 601.2a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CastZone {
+    Any,
+    Hand,
+    Graveyard,
+    Exile,
+    Library,
+}
+
+impl CastZone {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 1,
+            Self::Hand => 2,
+            Self::Graveyard => 3,
+            Self::Exile => 4,
+            Self::Library => 5,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Any),
+            2 => Some(Self::Hand),
+            3 => Some(Self::Graveyard),
+            4 => Some(Self::Exile),
+            5 => Some(Self::Library),
+            _ => None,
+        }
+    }
+}
+
+/// A fact about a spell or ability on the stack (rules 113.1 and 115.1). A
+/// permanent or a card has none of them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StackFact {
+    Spell,
+    /// An activated ability.
+    Activated,
+    /// A triggered ability, reflexive or delayed ones included.
+    Triggered,
+    /// An activated or triggered ability.
+    Ability,
+    /// The spell or ability has exactly one target.
+    SingleTarget,
+    /// An activated ability with a loyalty cost (rule 606.2).
+    Loyalty,
+    /// A mana ability, which never uses the stack (rules 605.3b and 605.4a).
+    Mana,
+}
+
+impl StackFact {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Spell => 1,
+            Self::Activated => 2,
+            Self::Triggered => 3,
+            Self::Ability => 4,
+            Self::SingleTarget => 5,
+            Self::Loyalty => 6,
+            Self::Mana => 7,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Spell),
+            2 => Some(Self::Activated),
+            3 => Some(Self::Triggered),
+            4 => Some(Self::Ability),
+            5 => Some(Self::SingleTarget),
+            6 => Some(Self::Loyalty),
+            7 => Some(Self::Mana),
+            _ => None,
+        }
+    }
+}
+
+/// Whose zone the spell was cast from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CastZoneOwner {
+    Any,
+    /// The player who cast the spell.
+    Caster,
+    /// The player in this input.
+    Player(u16),
+}
+
+impl CastZoneOwner {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Any => 0,
+            Self::Caster => 1,
+            Self::Player(_) => 2,
+        }
+    }
+}
+
+/// The most nodes one predicate admits.
+pub const MAXIMUM_PREDICATE_NODES: usize = 64;
+/// The deepest nesting of connectives one predicate admits.
+pub const MAXIMUM_PREDICATE_DEPTH: usize = 8;
+
+/// Conjunction, disjunction, negation and typed atoms over one object. An
+/// atom that reads a value the program computes names an input of the
+/// operation by position. Literal atoms carry the engine's runtime tags.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ObjectPredicate {
+    /// Every member holds.
+    All(Vec<ObjectPredicate>),
+    /// At least one member holds.
+    Any(Vec<ObjectPredicate>),
+    Not(Box<ObjectPredicate>),
+    /// The object has one of these card types, as the runtime bits of the
+    /// region card types: the five permanent types, battle, instant and
+    /// sorcery.
+    CardTypes(u8),
+    /// The object has the supertype with this runtime tag.
+    Supertype(i64),
+    /// The object has the subtype in this input.
+    Subtype(u16),
+    /// The object has one of these colors, as runtime color bits. Each bit
+    /// is a color word, which a text-changing effect can respell.
+    Colors(u8),
+    /// The object has no color (rule 105.2c). This is not a color word.
+    Colorless,
+    /// The object has the keyword with this runtime tag.
+    Keyword(i64),
+    /// The player in this input controls the object.
+    ControlledBy(u16),
+    /// An opponent of the player in this input controls the object.
+    ControlledByOpponentOf(u16),
+    /// The player in this input owns the object.
+    OwnedBy(u16),
+    /// An opponent of the player in this input owns the object.
+    OwnedByOpponentOf(u16),
+    /// The candidate is the object in this input (rule 400.7).
+    SameObject(u16),
+    /// Compare the candidate's current characteristic with a fixed bound.
+    Compare {
+        number: ObjectNumber,
+        comparison: IntegerComparison,
+        value: i64,
+    },
+    /// Compare the candidate's current characteristic with the integer in
+    /// this input, a value the program computed before the selection (rule
+    /// 608.2h). An object that is not a creature has no power or toughness,
+    /// so no comparison of them holds (rule 208.3).
+    CompareInput {
+        number: ObjectNumber,
+        comparison: IntegerComparison,
+        input: u16,
+    },
+    /// A permanent with a counter, Equipment, or a friendly Aura (rule 700.9).
+    Modified,
+    /// True for at least one positive counter of any kind (rule 122).
+    HasCounter,
+    /// Compare the count of a named counter on the candidate. With no kind,
+    /// compare the count of its counters of every kind together (rule 122.1).
+    CounterCount {
+        kind: Option<crate::CounterKind>,
+        comparison: IntegerComparison,
+        value: i64,
+    },
+    Token,
+    Tapped,
+    Attacking,
+    Blocking,
+    /// A semantic identity that the catalog resolves before selecting objects.
+    CardName(Box<vizier_core::Hash256>),
+    /// The object is in this state.
+    State(crate::ObjectStateFact),
+    /// The object has the color, creature type, basic land type or card type
+    /// that the object in input `source` chose as it entered (rule 607.2d).
+    /// A source that left is read as it last was (rule 113.7a). While it has
+    /// no recorded choice, the atom matches nothing, also under `Not`.
+    ChosenBySource {
+        kind: EntryValueKind,
+        source: u16,
+    },
+    /// The object has the color in this input, which the resolution chose.
+    HasColorInput(u16),
+    /// The candidate is attached to an object that satisfies the member
+    /// (rules 301.5 and 303.4). The member reads that host, not the
+    /// candidate. A candidate that is attached to no object does not match.
+    AttachedTo(Box<ObjectPredicate>),
+    /// The candidate has a value of `quality` in common with what `with`
+    /// names in this input (rules 105.2, 201.2a and 205). An object with no
+    /// value, for example a colorless object for a color, shares nothing. An
+    /// object that left is read as it last was (rule 608.2h). The values of a
+    /// set are read once for all candidates.
+    Shares {
+        quality: SharedQuality,
+        with: SharedWith,
+        input: u16,
+    },
+    /// The object has a keyword of this family.
+    KeywordFamily(KeywordFamilyFact),
+    /// The candidate is attacking, and the player in this input is what
+    /// `defender` names of that attack.
+    AttackingPlayer {
+        defender: AttackedKind,
+        input: u16,
+    },
+    /// The candidate and the object in this input are a blocker and the
+    /// creature it blocks, in the order that `role` states.
+    BlockRelation {
+        role: BlockRole,
+        input: u16,
+    },
+    /// The candidate is one of the objects of the set in this input.
+    InSet {
+        input: u16,
+    },
+    /// An Aura or other permanent that is attached to the player in this
+    /// input (rule 303.4).
+    AttachedToPlayer {
+        input: u16,
+    },
+    /// Some permanent that is attached to the candidate satisfies the test
+    /// (rules 301.5 and 303.4).
+    HasAttached(Box<ObjectPredicate>),
+    /// The candidate blocks, or is blocked by, some creature that the member
+    /// matches (rule 509.1). The role is the side of the candidate.
+    InBlockWith {
+        role: BlockRole,
+        member: Box<ObjectPredicate>,
+    },
+    /// The candidate is paired with a creature that the member matches
+    /// (rule 702.95b).
+    PairedWith(Box<ObjectPredicate>),
+    /// Some permanent that the spell or ability targets satisfies the test.
+    /// The targets are chosen as it is announced (rules 115.1 and 601.2c).
+    TargetsPermanent(Box<ObjectPredicate>),
+    /// The spell or ability targets one of these players.
+    TargetsPlayer(TargetedPlayers),
+    /// The candidate is a spell or ability on the stack with this fact.
+    OnStack(StackFact),
+    /// The candidate is an ability on the stack, and its source satisfies the
+    /// member. The member reads the source, which is read as it last was when
+    /// it left (rules 113.7a and 608.2h).
+    AbilityOf(Box<ObjectPredicate>),
+    /// The candidate is a spell that was cast from a zone of this kind, and
+    /// by the player in input `by` when that is stated (rule 601.2). A copy
+    /// of a spell was not cast (rule 707.10).
+    CastFrom {
+        zone: CastZone,
+        owner: CastZoneOwner,
+        by: Option<u16>,
+    },
+    /// The object in this input dealt damage to the candidate this turn
+    /// (rule 120.3).
+    DamagedThisTurnBy(u16),
+    /// The candidate dealt damage this turn to the player in this input.
+    DamagedPlayerThisTurn(u16),
+    /// The candidate has an activated ability that isn't a mana ability
+    /// (rules 602.1 and 605.1a).
+    NonManaActivatedAbility,
+    /// The object has one of the five basic land types (rule 305.6). This is
+    /// a fixed category and no subtype word, so a text change leaves it.
+    HasBasicLandType,
+    /// A fact of the card or token that represents the object, or of its
+    /// printed mana cost.
+    CardProperty(crate::CardProperty),
+    /// The object has the card name in this input, which the resolution
+    /// chose (rules 201.2 and 608.2d).
+    HasCardNameInput(u16),
+    /// Mana from a source that satisfies the member was spent on the
+    /// candidate (rules 106.3 and 601.2h). With `activation`, on the
+    /// activated ability that is resolving, and no candidate is read
+    /// (rule 602.2b). The member reads the source, as it last was when it
+    /// left (rule 608.2h).
+    ManaSpentFrom {
+        activation: bool,
+        source: Box<ObjectPredicate>,
+    },
+}
+
+impl ObjectPredicate {
+    /// The number of nodes, connectives included.
+    #[must_use]
+    pub fn nodes(&self) -> usize {
+        1 + self.children().iter().map(Self::nodes).sum::<usize>()
+    }
+
+    /// The nesting depth of connectives; an atom has depth zero.
+    #[must_use]
+    pub fn depth(&self) -> usize {
+        self.children()
+            .iter()
+            .map(|child| 1 + child.depth())
+            .max()
+            .unwrap_or(0)
+    }
+
+    /// The members of a connective, or the host test of an attachment.
+    #[must_use]
+    pub fn children(&self) -> &[ObjectPredicate] {
+        match self {
+            Self::All(members) | Self::Any(members) => members,
+            Self::Not(member)
+            | Self::AttachedTo(member)
+            | Self::HasAttached(member)
+            | Self::PairedWith(member)
+            | Self::InBlockWith { member, .. }
+            | Self::TargetsPermanent(member)
+            | Self::AbilityOf(member)
+            | Self::ManaSpentFrom { source: member, .. } => std::slice::from_ref(member),
+            Self::CardTypes(_)
+            | Self::Supertype(_)
+            | Self::Subtype(_)
+            | Self::Colors(_)
+            | Self::Colorless
+            | Self::Keyword(_)
+            | Self::ControlledBy(_)
+            | Self::ControlledByOpponentOf(_)
+            | Self::SameObject(_)
+            | Self::OwnedBy(_)
+            | Self::OwnedByOpponentOf(_)
+            | Self::Compare { .. }
+            | Self::CompareInput { .. }
+            | Self::Modified
+            | Self::HasCounter
+            | Self::CounterCount { .. }
+            | Self::Token
+            | Self::Tapped
+            | Self::Attacking
+            | Self::CardName(_)
+            | Self::State(_)
+            | Self::ChosenBySource { .. }
+            | Self::HasColorInput(_)
+            | Self::Shares { .. }
+            | Self::KeywordFamily(_)
+            | Self::AttackingPlayer { .. }
+            | Self::BlockRelation { .. }
+            | Self::InSet { .. }
+            | Self::AttachedToPlayer { .. }
+            | Self::TargetsPlayer(_)
+            | Self::OnStack(_)
+            | Self::CastFrom { .. }
+            | Self::DamagedThisTurnBy(_)
+            | Self::DamagedPlayerThisTurn(_)
+            | Self::NonManaActivatedAbility
+            | Self::HasBasicLandType
+            | Self::CardProperty(_)
+            | Self::HasCardNameInput(_)
+            | Self::Blocking => &[],
+        }
+    }
+
+    /// Every input the node reads, with the type it requires. An atom can
+    /// read two players: the caster and the owner of the zone.
+    pub fn inputs(&self) -> impl Iterator<Item = (u16, ValueType)> {
+        let owner = if let Self::CastFrom {
+            owner: CastZoneOwner::Player(input),
+            ..
+        } = self
+        {
+            Some((*input, ValueType::Player))
+        } else {
+            None
+        };
+        self.input().into_iter().chain(owner)
+    }
+
+    /// The input an atom reads and the type it requires. [`Self::inputs`]
+    /// also gives the second input of an atom that has one.
+    #[must_use]
+    pub const fn input(&self) -> Option<(u16, ValueType)> {
+        match self {
+            Self::SameObject(input)
+            | Self::DamagedThisTurnBy(input)
+            | Self::BlockRelation { input, .. }
+            | Self::ChosenBySource { source: input, .. } => Some((*input, ValueType::Object)),
+            Self::Shares { with, input, .. } => Some((*input, with.input_type())),
+            Self::HasColorInput(input) => Some((*input, ValueType::Color)),
+            Self::HasCardNameInput(input) => Some((*input, ValueType::CardName)),
+            Self::Subtype(input) => Some((*input, ValueType::Subtype)),
+            Self::InSet { input } => Some((*input, ValueType::ObjectSet)),
+            Self::TargetsPlayer(
+                TargetedPlayers::Player(input) | TargetedPlayers::OpponentOf(input),
+            )
+            | Self::CastFrom {
+                by: Some(input), ..
+            }
+            | Self::AttachedToPlayer { input }
+            | Self::AttackingPlayer { input, .. }
+            | Self::ControlledBy(input)
+            | Self::ControlledByOpponentOf(input)
+            | Self::DamagedPlayerThisTurn(input)
+            | Self::OwnedBy(input)
+            | Self::OwnedByOpponentOf(input) => Some((*input, ValueType::Player)),
+            Self::CompareInput { input, .. } => Some((*input, ValueType::Int)),
+            Self::All(_)
+            | Self::Any(_)
+            | Self::Not(_)
+            | Self::AttachedTo(_)
+            | Self::HasAttached(_)
+            | Self::PairedWith(_)
+            | Self::InBlockWith { .. }
+            | Self::ManaSpentFrom { .. }
+            | Self::CardTypes(_)
+            | Self::Supertype(_)
+            | Self::Colors(_)
+            | Self::Colorless
+            | Self::Keyword(_)
+            | Self::Compare { .. }
+            | Self::Modified
+            | Self::HasCounter
+            | Self::CounterCount { .. }
+            | Self::Token
+            | Self::Tapped
+            | Self::Attacking
+            | Self::CardName(_)
+            | Self::State(_)
+            | Self::KeywordFamily(_)
+            | Self::TargetsPermanent(_)
+            | Self::TargetsPlayer(TargetedPlayers::Any)
+            | Self::OnStack(_)
+            | Self::AbilityOf(_)
+            | Self::CastFrom { by: None, .. }
+            | Self::NonManaActivatedAbility
+            | Self::HasBasicLandType
+            | Self::CardProperty(_)
+            | Self::Blocking => None,
+        }
+    }
+
+    /// Visit every node, parents before children.
+    pub fn visit(&self, visit: &mut impl FnMut(&ObjectPredicate)) {
+        visit(self);
+        for child in self.children() {
+            child.visit(visit);
+        }
+    }
+}

@@ -23,7 +23,10 @@ state {
   }
   card "Cosmium Blast" as $attacker_blast { owner = B; controller = B; zone = hand; }
   card "Cosmium Blast" as $blocker_blast { owner = B; controller = B; zone = hand; }
-  mana B = { white: 2, colorless: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "614"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.number_readers.reduction_locked_before_mana_sacrifice"
+  ],
+  "set_cases": [
+    "set.MSC.wall-off",
+    "set.MSC.wall-off-defender",
+    "set.MSC.wall-off-defender-partner"
+  ]
 }

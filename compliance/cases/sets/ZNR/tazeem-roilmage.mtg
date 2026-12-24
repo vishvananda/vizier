@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZNR.tazeem-roilmage";
+case = "Unkicked Roilmage returns nothing and two kicked ones return an instant and then a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Tazeem Roilmage"];
+covers = ["702.33a", "702.33d", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 11 };
+  mana B = {};
+  card oracle "55a277b4-575f-463b-913c-7857acad20be" as $card { owner = A; zone = hand; }
+  card oracle "55a277b4-575f-463b-913c-7857acad20be" as $k1 { owner = A; zone = hand; }
+  card oracle "55a277b4-575f-463b-913c-7857acad20be" as $k2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A cast $k1 choosing { choice 0 = true; };
+  A choose for $k1 choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A cast $k2 choosing { choice 0 = true; };
+  A choose for $k2 choice 0 = $div;
+  A pass priority;
+  B pass priority;
+}

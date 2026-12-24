@@ -27,6 +27,7 @@ pub(super) fn counted_cost_has_completion(
                 | Cost::UntapPermanentCount { .. }
                 | Cost::ReturnPermanentsToHand { .. }
                 | Cost::DiscardPermanentsOfType { .. }
+                | Cost::DiscardMatching { .. }
                 | Cost::ExileCardsFromYourGraveyard { .. }]
         )
     {

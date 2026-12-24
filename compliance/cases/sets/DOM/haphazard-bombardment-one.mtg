@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DOM.haphazard-bombardment-one";
+case = "With only one marked permanent nothing is destroyed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Haphazard Bombardment"];
+seed = 1;
+covers = ["603.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "fc1eb1c9-b22b-41a1-8b13-94a0e758db0f" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$b1];
+
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

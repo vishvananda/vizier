@@ -16,7 +16,10 @@ pub(super) fn matches(
     source: &ObjectReference,
     target: &TargetRef,
 ) -> bool {
-    if *predicate != TargetPredicate::SourceControllerLibraryCardWithSourceManaValue {
+    // Transfigure searches for a creature card only (rule 702.71a).
+    let creature =
+        *predicate == TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue;
+    if !creature && *predicate != TargetPredicate::SourceControllerLibraryCardWithSourceManaValue {
         return super::query::predicate_matches(query, predicate, controller, None, target);
     }
     let TargetRef::Object(object) = target else {
@@ -29,9 +32,21 @@ pub(super) fn matches(
         *object,
         &[],
         None,
-    ) && query
-        .object_reference_mana_value(source)
-        .is_some_and(|source_value| {
-            query.object_reference_mana_value(&ObjectReference::Live(*object)) == Some(source_value)
-        })
+    ) && (!creature
+        || super::query::object_card_has_type(
+            query,
+            *object,
+            query
+                .pack
+                .catalog()
+                .registries
+                .card_types
+                .id_for("Creature"),
+        ))
+        && query
+            .object_reference_mana_value(source)
+            .is_some_and(|source_value| {
+                query.object_reference_mana_value(&ObjectReference::Live(*object))
+                    == Some(source_value)
+            })
 }

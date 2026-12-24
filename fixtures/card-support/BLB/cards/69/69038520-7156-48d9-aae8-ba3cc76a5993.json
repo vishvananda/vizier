@@ -5,8 +5,15 @@
   "collector_numbers": [
     "136"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.BLB.frilled-sparkshooter",
+    "set.BLB.frilled-sparkshooter-double",
+    "set.BLB.frilled-sparkshooter-single"
+  ]
 }

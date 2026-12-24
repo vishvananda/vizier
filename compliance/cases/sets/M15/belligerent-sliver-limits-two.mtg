@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.M15.belligerent-sliver-limits-two";
+case = "A Sliver of the opponent and a creature that is no Sliver can each be blocked by one creature, another own Sliver needs two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Belligerent Sliver"];
+covers = ["702.111b", "509.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7d54a535-e924-47c7-81db-e04df1c3f44e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop_3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_top; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_next; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_top; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_next; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  A block [$card -> $theirs];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$mine, $bear] at B hold;
+  B block [$thop_1 -> $bear, $thop_2 -> $mine, $thop_3 -> $mine];
+  A assign combat_damage from $mine = [$thop_2: 1, $thop_3: 0];
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "275"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.J25.valkyrie-harbinger",
+    "set.J25.valkyrie-harbinger-block",
+    "set.J25.valkyrie-harbinger-their-turn",
+    "set.J25.valkyrie-harbinger-token-block",
+    "set.J25.valkyrie-harbinger-unblocked"
+  ]
 }

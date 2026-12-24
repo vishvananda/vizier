@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ISD.ghoulcaller-s-chant";
+case = "Ghoulcaller's Chant returns one creature card, or two Zombie cards, from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Ghoulcaller's Chant"];
+covers = ["700.2a", "601.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  card oracle "b685fff3-f1b4-42d5-9b7b-e0885bcc92d2" as $one { owner = A; zone = hand; }
+  card oracle "b685fff3-f1b4-42d5-9b7b-e0885bcc92d2" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z1 { owner = A; zone = graveyard; }
+  card oracle "1e775053-ab50-4cf7-8eef-e19a6eb79e1b" as $z2 { owner = A; zone = graveyard; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $z3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$z1, $z2]; };
+}

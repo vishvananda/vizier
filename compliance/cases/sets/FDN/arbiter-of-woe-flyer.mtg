@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FDN.arbiter-of-woe-flyer";
+case = "Arbiter of Woe blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Arbiter of Woe"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "540693f3-985c-4a4a-945c-c957c5aad395" as $arbiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $skirm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  B attack [$skirm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$arbiter -> $skirm];
+}

@@ -24,6 +24,32 @@ impl MagicState {
         })
     }
 
+    /// The same proof for a spell or a card outside the battlefield, which a
+    /// contribution reaches only from the sources that the index names.
+    pub(crate) fn has_no_static_zone_sources(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index.zone_reaching.is_empty()
+                && index.static_granters.is_empty()
+                && index.keyword_removal_sources.is_empty()
+                && index.keyword_grant_sources.all.is_empty()
+        })
+    }
+
+    /// The caller must exclude retained effects, including ability grants.
+    pub(crate) fn has_printed_control_source(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_static_source_index(game, catalog, rules, |index| !index.control.all.is_empty())
+    }
+
     pub(crate) fn has_static_base_power_toughness_sources(
         &self,
         game: GameInstanceId,
@@ -53,8 +79,22 @@ impl MagicState {
         {
             return Ok(true);
         }
+        // A granted static ability supplies its contributions too.
         self.with_static_source_index(game, catalog, rules, |index| {
-            !index.sources(scope).is_empty()
+            !index.sources(scope).is_empty() || !index.static_granters.is_empty()
+        })
+    }
+
+    /// Whether an object of `game` grants a static ability that has a
+    /// contribution.
+    pub(crate) fn has_static_ability_granters(
+        &self,
+        game: GameInstanceId,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+    ) -> Result<bool, CharacteristicError> {
+        self.with_static_source_index(game, catalog, rules, |index| {
+            !index.static_granters.is_empty()
         })
     }
     pub(crate) fn static_ability_removal_sources(
@@ -69,7 +109,7 @@ impl MagicState {
             rules,
             |index| -> Result<_, CharacteristicError> {
                 if index.ability_removal_sources.is_empty() {
-                    return Ok(Vec::new());
+                    return Ok(None);
                 }
                 // A granted ability can change which printed sources qualify.
                 let sources = if super::super::verifying_memos()
@@ -80,9 +120,13 @@ impl MagicState {
                 } else {
                     &index.ability_removal_sources
                 };
-                Ok(sources.clone())
+                Ok(Some(sources.clone()))
             },
         )??;
+        // An empty index proves absence without a candidate query.
+        let Some(sources) = sources else {
+            return Ok(Vec::new());
+        };
         #[cfg(any(test, feature = "runtime-profiling"))]
         super::super::profile::record_static_contribution_source_query(sources.len());
         if !sources.is_empty() {

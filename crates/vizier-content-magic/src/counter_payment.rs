@@ -68,6 +68,51 @@ impl CounterPaymentSpec {
             .then_some(*value)
     }
 
+    /// Whether this mode's mana tax is fixed by the announcement: the program
+    /// computes it from constants and announced numbers alone, such as "twice
+    /// {X}", so a rebuilt occurrence asks for the same amount. The work is
+    /// linear in the program.
+    #[must_use]
+    pub fn announced_mana_mode(program: &vizier_rules::Program) -> bool {
+        use vizier_rules::{ActionKind, Operation, ProgramKind, ValueType};
+
+        let [
+            Operation::ValidateTarget {
+                target,
+                target_spec: 1,
+            },
+            amount @ ..,
+            Operation::ApplyAction {
+                kind: ActionKind::CounterTargetUnlessControllerPays,
+                inputs,
+                continuation_slot: Some(0),
+                item_bound: 1,
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
+            return false;
+        };
+        program.kind == ProgramKind::Resolution
+            && program.captures.is_empty()
+            && program
+                .parameters
+                .iter()
+                .all(|parameter| parameter == target || parameter.value_type == ValueType::Int)
+            && inputs.first() == Some(target)
+            && amount.iter().all(|operation| {
+                matches!(
+                    operation,
+                    Operation::ConstInt { value: 0.., .. }
+                        | Operation::ConstBool { value: false, .. }
+                        | Operation::CheckedAdd { .. }
+                        | Operation::CheckedSubtract { .. }
+                        | Operation::CheckedSubtractFloorZero { .. }
+                        | Operation::CheckedMultiply { .. }
+                )
+            })
+    }
+
     /// The amount operand's reserved encoding for the target's toughness.
     pub const TARGET_TOUGHNESS_SENTINEL: i64 = -1;
     const MANA_ALTERNATIVES_OFFSET: i64 = 2;

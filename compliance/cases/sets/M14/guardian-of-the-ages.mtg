@@ -1,0 +1,61 @@
+compliance = 5;
+id = "set.M14.guardian-of-the-ages";
+case = "An attack removes defender and grants trample for good, and a later attack does not trigger Guardian again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Guardian of the Ages"];
+covers = ["508.3a", "603.4", "611.2a", "702.3b", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "1bf88f66-b673-4652-981b-3ea5d28f5c29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $a3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d0; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $e1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $e0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; }
+}
+
+actions {
+  B attack [$a1] at A hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$a2 -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$a2: 2, B: 5];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$a3] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

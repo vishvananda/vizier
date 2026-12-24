@@ -6,8 +6,17 @@
     "160",
     "315"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.DFT.earthrumbler",
+    "set.DFT.earthrumbler-creature",
+    "set.DFT.earthrumbler-crew-exact",
+    "set.DFT.earthrumbler-crew-short",
+    "set.DFT.earthrumbler-instant"
+  ]
 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKC.jeska-s-will-one";
+case = "Without a commander Jeska's Will takes one mode and adds red mana for each card in the hand of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Jeska's Will"];
+covers = ["700.2", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {  };
+  card oracle "0fd114c4-092b-4e28-b0dc-ef529f3bc73e" as $c1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3;
+    card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $t2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t1;
+  }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

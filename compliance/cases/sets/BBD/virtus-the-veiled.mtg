@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.virtus-the-veiled";
+case = "Virtus deals combat damage and the player loses half their life rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Virtus the Veiled"];
+covers = ["603.2", "119.3", "107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "6da4f16c-f187-479e-b19b-78a137b1abe5" as $virtus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$virtus] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

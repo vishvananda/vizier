@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CHK.untaidake-the-cloud-keeper-enters";
+case = "Untaidake enters the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Untaidake, the Cloud Keeper"];
+covers = ["614.1c", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "362f25a6-01ff-4c53-be52-c6346a9b0065" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

@@ -1,11 +1,25 @@
 //! New payment encodings keep the existing cost tag space stable.
 use super::ArtifactError;
 use crate::artifact::codec::Encoder;
-use crate::{NumberExpr, TargetPredicate};
+use crate::{CardTypeId, NumberExpr, TargetPredicate};
 
-pub(super) fn exile(encoder: &mut Encoder, count: u16, exclude_source: bool) {
-    encoder.u8(if exclude_source { 23 } else { 43 });
-    encoder.u16(count);
+pub(super) fn exile(
+    encoder: &mut Encoder,
+    count: u16,
+    card_types: &[CardTypeId],
+    exclude_source: bool,
+) -> Result<(), ArtifactError> {
+    // Untyped costs keep their published bytes; a typed pool has its own tag.
+    if card_types.is_empty() {
+        encoder.u8(if exclude_source { 23 } else { 43 });
+        encoder.u16(count);
+        Ok(())
+    } else {
+        encoder.u8(49);
+        encoder.u16(count);
+        encoder.bool(exclude_source);
+        super::super::values::encode_ids(encoder, card_types)
+    }
 }
 
 pub(super) fn gain(
@@ -44,6 +58,7 @@ pub(in crate::artifact::catalog) mod tests {
             (
                 AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                     count: 4,
+                    card_types: Vec::new(),
                     exclude_source: true,
                 },
                 23,
@@ -51,6 +66,7 @@ pub(in crate::artifact::catalog) mod tests {
             (
                 AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                     count: 4,
+                    card_types: Vec::new(),
                     exclude_source: false,
                 },
                 43,

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.delayed_created.pumped_creature_returns_at_end_step";
+case = "Dragon Mask returns its creature to hand at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:delayed-created-pumped-creature-returns-at-end-step"];
+covers = ["603.7a", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "fce29dd8-23b1-465c-a977-526f716dc8f6" as $mask { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $mask ability printed 1 targeting $giant;
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A;
+}

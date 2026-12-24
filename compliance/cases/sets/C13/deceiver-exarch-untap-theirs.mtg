@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C13.deceiver-exarch-untap-theirs";
+case = "The untap mode of Deceiver Exarch cannot target a permanent of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Deceiver Exarch"];
+covers = ["603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3c939ea6-68b7-4965-b1d3-af1d3dc79778" as $s1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $s1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s1 choice 0 = 1;
+  A choose for $s1 choice 0 = $theirs;
+}

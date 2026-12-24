@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.spine-of-ish-sah";
+case = "Spine destroys a permanent on entering and returns to the hand when it is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Spine of Ish Sah"];
+covers = ["603.6a", "701.8a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 8 };
+  mana B = {};
+  card oracle "02f062f5-8012-4440-ac12-49fc49822106" as $card { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority; B pass priority;
+  A cast $sh targeting $card;
+}

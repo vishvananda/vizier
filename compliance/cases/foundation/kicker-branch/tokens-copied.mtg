@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.kicker_branch.tokens_copied";
+case = "A copy of a kicked Saproling Migration creates four tokens too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "kicker", "persistence:kicker-branch-tokens-copied"];
+covers = ["702.33d", "707.10"];
+
+state {
+  mana A = { green: 1, red: 2, colorless: 5 };
+  card oracle "bbbb80bd-76fa-4155-929b-4a3565d1cb35" as $spell { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $copy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold choosing { choice 0 = true; };
+  A cast $copy hold choosing { target_group 1 = [$spell]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

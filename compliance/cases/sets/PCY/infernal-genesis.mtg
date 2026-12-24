@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.PCY.infernal-genesis";
+case = "In each upkeep the active player mills a card and creates as many Minions as its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Infernal Genesis"];
+covers = ["603.2", "701.17a", "608.2c", "111.2", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3ce3473-e3bc-4b7c-ae57-957e6c40dc7a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_mill; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_mill; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,10 +1,11 @@
 //! Food creation shares one typed token definition across spell and trigger wording.
 
-use crate::ability_spec::{activated_effects, one, ordinary_activation, spell_effects};
+#[cfg(test)]
+use crate::AbilityAst;
+use crate::ability_spec::{activated_effects, ordinary_activation};
 use crate::{
-    AbilityAst, AbilityZone, ActivationSourceDisposition, EffectPrimitive, EffectRecipient,
-    EffectSpec, ManaCostExpr, ManaSymbol, NumberExpr, ResolutionNumberExpression,
-    TargetSpecPredicate, TokenSpec,
+    ActivationSourceDisposition, EffectPrimitive, EffectRecipient, EffectSpec, ManaCostExpr,
+    ManaSymbol, NumberExpr, ResolutionNumberExpression, TokenSpec,
 };
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProgramKind, ProposalKind, Register, ValueType,
@@ -107,65 +108,6 @@ pub(super) fn token() -> TokenSpec {
     crate::compiler_token::artifact_token("Food", ability)
 }
 
-pub(crate) fn destroy_then_create_food(
-    target: TargetSpecPredicate,
-    regeneration_allowed: bool,
-    effect: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(target)],
-            vec![
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed,
-                },
-                effect,
-            ],
-            None,
-        ),
-        "spell.destroy_then_create_food",
-        "object.create_food_after_destroy",
-    )
-}
-
-pub(crate) fn destroy_then_create_creature_token(
-    target: TargetSpecPredicate,
-    effect: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(target)],
-            vec![
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed: true,
-                },
-                effect,
-            ],
-            None,
-        ),
-        "spell.destroy_then_create_creature_token",
-        "object.create_creature_token_after_destroy",
-    )
-}
-
-pub(crate) fn zone_trigger(
-    entry: bool,
-    effect: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    let (from, to) = if entry {
-        (None, AbilityZone::Battlefield)
-    } else {
-        (Some(AbilityZone::Battlefield), AbilityZone::Graveyard)
-    };
-    (
-        crate::compiler_triggers::source_zone_change_effect_ast(from, Some(to), effect),
-        "trigger.source_zone_change_create_food",
-        "object.create_food_trigger",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
@@ -245,7 +187,7 @@ pub(crate) mod tests {
                 compiled
                     .tokens
                     .iter()
-                    .any(|token| token.spec.name == "Food"),
+                    .any(|token| token.spec.name == "Food Token"),
                 "{text}"
             );
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
@@ -259,7 +201,7 @@ pub(crate) mod tests {
                         .registries
                         .card_names
                         .get(token.name)
-                        .is_some_and(|name| name.external_id == "Food")
+                        .is_some_and(|name| name.external_id == "Food Token")
                 })
                 .expect("linked Food token");
             assert!(

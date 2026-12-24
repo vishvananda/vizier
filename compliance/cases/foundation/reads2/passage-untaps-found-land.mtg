@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.reads2.passage_untaps_found_land";
+case = "Fabled Passage untaps the land that it found when four lands are controlled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "reads2", "persistence:reads2-passage-untaps-found-land"];
+covers = ["400.7j", "608.2c", "701.21a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0c85b8f7-0bd0-4680-9ec5-d4b110460a54" as $passage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found { owner = A; zone = library; }
+  mana A = {};
+}
+
+actions {
+  A activate $passage ability printed 1;
+  checkpoint;
+  A choose for $passage choice 0 = [$found];
+}

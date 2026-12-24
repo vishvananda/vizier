@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GRN.legion-guildmage-self";
+case = "Legion Guildmage cannot tap itself because its second ability targets another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Legion Guildmage"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "bb33abbe-b43c-4a74-b2db-cce949f0edf2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bb33abbe-b43c-4a74-b2db-cce949f0edf2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A activate $second ability printed 2 targeting $second;
+}

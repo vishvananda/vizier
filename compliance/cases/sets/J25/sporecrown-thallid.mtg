@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.sporecrown-thallid";
+case = "Other Fungus and Saproling creatures of its controller get +1/+1, not itself, not a Bear and not a Fungus of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sporecrown Thallid"];
+covers = ["604.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "d0c2ca8a-c5d4-4684-bacb-46c04f47c276" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $fungus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $their_fungus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sprout;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.ALA.scourglass",
+    "set.ALA.scourglass-main",
+    "set.ALA.scourglass-partner",
+    "set.ALA.scourglass-their-upkeep",
+    "set.ALA.scourglass-their-upkeep-partner"
+  ]
 }

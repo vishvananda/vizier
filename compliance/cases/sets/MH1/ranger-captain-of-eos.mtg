@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH1.ranger-captain-of-eos";
+case = "Ranger-Captain fetches a creature of mana value one, and after its sacrifice the opponent can still cast a creature and the controller a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Ranger-Captain of Eos"];
+covers = ["603.6a", "701.23a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1, red: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "cada3481-cc2b-4412-b9b5-0436af53aad2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dwarf;
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $reinf;
+  A cast $ashock targeting B;
+}

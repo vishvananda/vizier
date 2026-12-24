@@ -5,8 +5,17 @@
   "collector_numbers": [
     "129"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.M20.chandra-s-embercat",
+    "set.M20.chandra-s-embercat-chandra",
+    "set.M20.chandra-s-embercat-ignition",
+    "set.M20.chandra-s-embercat-ignition-partner",
+    "set.M20.chandra-s-embercat-non-elemental"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DIS.psychotic-fury";
+case = "Psychotic Fury gives a multicolored creature double strike and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Psychotic Fury"];
+covers = ["702.4b", "510.4", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1bf982e9-5868-46bf-81e3-f29ada33d169" as $card { owner = A; zone = hand; }
+  card oracle "04b1280a-b084-4f65-a3f4-2ba41d6c26fa" as $blade { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card targeting $blade;
+  A attack [$blade] at B;
+}

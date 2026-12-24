@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOS.spellbook-seeker";
+case = "Spellbook Seeker enters prepared and its Careful Study draws two cards and discards two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Spellbook Seeker // Careful Study"];
+covers = ["722.3a", "722.3c", "121.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "df5e4100-8c83-42d6-af96-1a1ec84a9210" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib1; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A choose for $created_copy_1 choice 0 = $old1;
+  A choose for $created_copy_1 choice 0 = $lib1;
+}

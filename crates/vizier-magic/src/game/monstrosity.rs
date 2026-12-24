@@ -17,6 +17,25 @@ pub(super) fn plan(
     )
 }
 
+/// Monstrosity is a designation, independent of how many +1/+1 counters
+/// a permanent holds. Only its first acquisition in this incarnation fires.
+pub(super) fn acquired(
+    before: &[crate::state::DesignationState],
+    after: &[crate::state::DesignationState],
+) -> bool {
+    use crate::state::{Duration, RulesSource, TypedValue};
+    !before
+        .iter()
+        .any(|entry| entry.kind == MONSTROUS_DESIGNATION)
+        && after.iter().any(|entry| {
+            entry.kind == MONSTROUS_DESIGNATION
+                && entry.slot == 0
+                && matches!(entry.value, TypedValue::Bool(true))
+                && matches!(entry.source, RulesSource::Rule(RuleTag(70137)))
+                && matches!(entry.duration, Duration::Permanent)
+        })
+}
+
 #[cfg(test)]
 #[path = "monstrosity_tests.rs"]
 pub(in crate::game) mod tests;

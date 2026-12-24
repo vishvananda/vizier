@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMP.selenia-dark-angel";
+case = "Selenia is blocked by a creature that blocks only fliers, and two life returns her to her owner's hand before damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Selenia, Dark Angel"];
+covers = ["602.2b", "119.4", "702.9b", "506.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3db1ac09-e35a-4f50-97c4-f65dbc28daef" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A activate $card ability printed 2;
+}

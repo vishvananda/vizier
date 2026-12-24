@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C13.vivid-crag";
+case = "Vivid Crag enters tapped with two charge counters, taps for red, and removes one counter to add white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Vivid Crag"];
+covers = ["614.1c", "122.6a", "605.3a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8e2efe0-33a4-4303-9e83-ac42ea5df8cb" as $card { owner = A; zone = hand; }
+  card oracle "d8e2efe0-33a4-4303-9e83-ac42ea5df8cb" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8e2efe0-33a4-4303-9e83-ac42ea5df8cb" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $spell_white { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell_red { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A cast $spell_white choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $spell_red targeting B;
+}

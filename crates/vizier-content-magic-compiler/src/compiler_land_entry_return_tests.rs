@@ -1,5 +1,3 @@
-use super::*;
-
 const RETURN: &str = "When this land enters, return a land you control to its owner's hand.";
 
 pub(super) fn entry_return_compiles_roundtrips_and_renders_without_identity() {
@@ -15,25 +13,28 @@ pub(super) fn entry_return_compiles_roundtrips_and_renders_without_identity() {
             "layout": "normal", "type_line": "Land — Desert", "oracle_text": oracle,
         })
         .to_string();
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("entry return");
-        let ability = &compiled.abilities[0];
+        let default = crate::compile_oracle_fixture(&source, &ruleset).expect("default compile");
+        let ability = &default.abilities[0];
         assert!(
             ability.spec.targets.is_empty(),
             "the land is chosen, never targeted"
         );
-        assert_eq!(
-            ability.spec.resolution_object_choice,
-            choice(&ability.spec.effects)
-        );
-        assert!(matches!(
-            &ability.spec.effects[0],
-            EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet {
-                choice: vizier_content_text::effect::ObjectSetChoice::One,
-                ..
-            })
-        ));
+        if tail.is_empty() {
+            assert!(ability.program.operations.iter().any(|op| matches!(
+                op,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::ObjectSelection,
+                    ..
+                }
+            )));
+        } else {
+            assert_eq!(
+                ability.spec.resolution_object_choice.as_ref(),
+                Some(&super::land_choice())
+            );
+        }
         ruleset.verify(&ability.program).expect("typed program");
-        let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
+        let evidence = crate::draft_evidence(&[default]).expect("evidence");
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).expect("artifact");
         let pack = crate::load_cardpack(&bytes).expect("roundtrip");
         crate::catalog_ability_shapes(&pack.catalog).expect("typed shape");

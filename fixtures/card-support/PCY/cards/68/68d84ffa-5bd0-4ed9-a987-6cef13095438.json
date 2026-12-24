@@ -5,8 +5,15 @@
   "collector_numbers": [
     "109"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.10E.avatar-of-might",
+    "set.10E.avatar-of-might-four-more",
+    "set.10E.avatar-of-might-three-more"
+  ]
 }

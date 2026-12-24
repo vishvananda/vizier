@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.drossclaw-germ";
+case = "Living weapon makes a black 0/0 Phyrexian Germ that is 1/1 with the Equipment attached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Drossclaw"];
+covers = ["702.92a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cda1ac77-3986-4600-9835-b0c0063ecc2f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

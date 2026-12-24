@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.cost_branches.additional_sacrifice_declined";
+case = "An unpaid optional sacrifice keeps the permanent and the smaller damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "near-miss"];
+covers = ["601.2b", "601.2f", "608.2c", "118.8"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "1779af8e-38fc-4043-b5fa-ee16a7ea840c" as $spell { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $kept { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [$wurm]; };
+}

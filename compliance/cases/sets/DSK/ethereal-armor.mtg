@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.ethereal-armor";
+case = "The enchanted creature gets plus one for each of three enchantments its controller has and kills its blocker with first strike unharmed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Ethereal Armor"];
+covers = ["303.4a", "613.4c", "702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "dbba75f5-2404-4bd5-982b-f6c4effa5316" as $armor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $mine1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $mine2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3a7478d7-b33e-4227-8cc3-b30643624d56" as $plant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $armor targeting $host;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$plant -> $host];
+}

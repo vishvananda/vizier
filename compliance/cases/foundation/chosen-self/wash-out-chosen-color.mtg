@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.chosen_self.wash_out_chosen_color";
+case = "Wash Out returns every permanent of the color chosen as it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "chosen-value", "color", "return", "persistence:chosen-self-wash-out-chosen-color"];
+covers = ["608.2d", "105.2"];
+
+state {
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $their_piker { owner = B; controller = B; zone = battlefield; }
+  card oracle "54748cb1-d92a-4212-ad76-417ee79b5ef1" as $washout { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $washout hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $washout choice 0 = 4;
+}

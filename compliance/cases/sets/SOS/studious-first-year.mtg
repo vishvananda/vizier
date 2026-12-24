@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.studious-first-year";
+case = "The First-Year enters prepared, and the copy of Rampant Growth puts a basic land from the library onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Studious First-Year // Rampant Growth"];
+covers = ["614.1c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "58b0c737-0a84-4f9a-b3b7-300c5de43874" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A choose for $created_copy_1 choice 0 = [$forest];
+}

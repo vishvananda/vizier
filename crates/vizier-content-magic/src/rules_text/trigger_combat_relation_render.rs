@@ -406,12 +406,11 @@ pub(super) fn render_beginning_combat_delayed_related_keyword(
         .ok_or(RulesTextErrorKind::InvalidProgramShape(
             "beginning-combat delayed companion resolution",
         ))?;
-    let keyword = validate_keyword_resolution(companion_resolution, true)?;
-    if !has_source_combat_opponent_selection(companion_resolution) {
-        return Err(RulesTextErrorKind::InvalidProgramShape(
-            "beginning-combat delayed related-object selection",
-        ));
-    }
+    let keyword = crate::combat_pair_keyword::keyword(companion_resolution)
+        .and_then(GrantedKeyword::from_runtime_tag)
+        .ok_or(RulesTextErrorKind::InvalidProgramShape(
+            "beginning-combat delayed pair keyword",
+        ))?;
     let [contribution] = ability.programs.continuous.as_slice() else {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "beginning-combat delayed keyword contribution",

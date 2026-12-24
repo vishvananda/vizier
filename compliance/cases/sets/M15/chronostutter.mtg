@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M15.chronostutter";
+case = "Chronostutter puts the target creature into the library of its owner second from the top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Chronostutter"];
+covers = ["401.7", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a7c46e5f-6e3a-405b-86fa-404d3b6971db" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b3; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

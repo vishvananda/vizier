@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.combat3.nongreen_spell_cannot_target";
+case = "Gaea's Revenge cannot be the target of a nongreen spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-nongreen-spell-cannot-target"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "26f6cc1e-d85e-45a3-a1ed-7f09d7cfc7df" as $revenge { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  A cast $shock targeting $revenge;
+}

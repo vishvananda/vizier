@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.giant-man-gargantuan-genius-green";
+case = "The mana that Giant-Man adds is green and pays for Kalonian Tusker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Giant-Man, Gargantuan Genius"];
+covers = ["603.2", "106.4", "505.1a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "effa84e6-0aee-422f-81e9-3feeca38eda2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $spell;
+}

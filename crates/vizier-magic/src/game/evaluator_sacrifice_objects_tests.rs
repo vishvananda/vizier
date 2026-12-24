@@ -69,6 +69,8 @@ fn filtered_selection_preserves_candidates() {
                 objects: vec![card],
                 count: 2,
                 library_owner: None,
+                by_chance: false,
+                test: None,
                 policy: vizier_rules::LibrarySelectionPolicy {
                     require_count: true,
                     ordered: false

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.APC.order-chaos";
+case = "Chaos lets a lured attacker go unblocked this turn, and the caster creature blocks again on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Order // Chaos"];
+covers = ["509.1b", "509.1c", "514.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bc540259-459d-4561-9268-c4f323ea62d2" as $o1 { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl2;
+  }
+}
+
+actions {
+  A cast $lure targeting $att;
+  A cast $o1 choosing { mode_group 1 = [mode 2]; };
+  A attack [$att] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$foe] at A hold;
+  B pass priority; A pass priority;
+  A block [$crab -> $foe];
+}

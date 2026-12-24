@@ -1,11 +1,14 @@
 //! Capture damage result facts at the proposal boundary, not at a later query.
 
 use super::{EngineFault, MagicEngine};
+use crate::game::query::RulesQuery;
 use crate::state::{
     DamageEvent, DamageOutcome, DamageRecipient, DamageRecipientOutcome, LOYALTY_COUNTER,
-    MagicEventKind, TargetRef,
+    MagicEventKind, ObjectRole, TargetRef,
 };
-use vizier_core::{CheckedI64, PlayerId};
+use std::collections::BTreeMap;
+use vizier_content_magic::CardTypeId;
+use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 pub(super) fn observe(
     engine: &MagicEngine,
@@ -39,7 +42,98 @@ pub(super) fn observe(
             .checked_add(amount)
             .ok_or(EngineFault::ProgramEvaluation)?;
     }
+    let query = engine.rules_query();
+    for recipient in &mut result.recipients {
+        if let TargetRef::Object(object) = recipient.target {
+            recipient.excess = excess(query, object, recipient.amount, recipient.bound, damage)?;
+        }
+    }
     Ok(result)
+}
+
+/// The excess damage that the event deals to each damaged permanent. `query`
+/// reads the state before the damage; a watch of excess damage takes this,
+/// because the event itself does not keep it. Work is one pass of the
+/// recipients and one read of each damaged permanent.
+pub(super) fn excess_by_object(
+    query: RulesQuery<'_>,
+    damage: &DamageEvent,
+) -> Result<BTreeMap<ObjectId, i64>, EngineFault> {
+    let mut totals = BTreeMap::new();
+    for recipient in damage
+        .assignments
+        .iter()
+        .flat_map(|assignment| &assignment.recipients)
+    {
+        let DamageRecipient::Object { object, amount } = recipient else {
+            continue;
+        };
+        let total: &mut i64 = totals.entry(*object).or_default();
+        *total = total
+            .checked_add(amount.get())
+            .ok_or(EngineFault::ProgramEvaluation)?;
+    }
+    for (object, total) in &mut totals {
+        let loyalty = query
+            .object(*object)
+            .and_then(|state| state.counters.get(&LOYALTY_COUNTER).copied())
+            .map_or(0, CheckedI64::get);
+        *total = excess(query, *object, *total, loyalty, Some(damage))?;
+    }
+    Ok(totals)
+}
+
+/// Rule 120.10, from the state before the damage. Lethal damage counts the
+/// damage that is marked and deathtouch (rule 702.2c). `bound` is the loyalty
+/// of a planeswalker before the damage.
+fn excess(
+    query: RulesQuery<'_>,
+    object: ObjectId,
+    amount: i64,
+    bound: i64,
+    damage: Option<&DamageEvent>,
+) -> Result<i64, EngineFault> {
+    let Some(permanent) = query.object(object).and_then(|state| match &state.role {
+        ObjectRole::Permanent(permanent) => Some(permanent),
+        _ => None,
+    }) else {
+        return Ok(0);
+    };
+    let characteristics = query
+        .current_characteristics(object)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let is = |card_type: Option<CardTypeId>| {
+        card_type.is_some_and(|card_type| characteristics.type_line.card_types.contains(&card_type))
+    };
+    let mut excess = 0;
+    if is(query.pack.planeswalker_type()) {
+        excess = amount.saturating_sub(bound).max(0);
+    }
+    if is(query.pack.creature_type())
+        && let Some(toughness) = characteristics.toughness
+    {
+        let deathtouch = damage.into_iter().flat_map(|damage| &damage.assignments).any(
+            |assignment| {
+                assignment.deathtouch
+                    && assignment.recipients.iter().any(|recipient| {
+                        matches!(recipient, DamageRecipient::Object { object: hit, .. } if *hit == object)
+                    })
+            },
+        );
+        let mut lethal = if permanent.damage.deathtouch_sources.is_empty() {
+            toughness
+                .get()
+                .saturating_sub(permanent.damage.marked.get())
+                .max(0)
+        } else {
+            0
+        };
+        if deathtouch {
+            lethal = lethal.min(1);
+        }
+        excess = excess.max(amount.saturating_sub(lethal).max(0));
+    }
+    Ok(excess)
 }
 
 fn include_recipient(
@@ -63,6 +157,7 @@ fn include_recipient(
             bound: recipient_bound(engine, &target, mutations)?,
             target,
             amount,
+            excess: 0,
         });
     }
     Ok(())

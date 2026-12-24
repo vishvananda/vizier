@@ -314,7 +314,10 @@ pub(crate) fn dirigible_untap_is_optional_costs_four_and_is_source_local() {
     facts(DIRIGIBLE, usize::MAX, &["$dirigible.tapped = false;"]);
     let declined = DIRIGIBLE.replace("B payment auto;", "B payment cancel;");
     facts(&declined, usize::MAX, &["$dirigible.tapped = true;"]);
-    let short = DIRIGIBLE.replace("colorless: 4", "colorless: 3");
+    let fourth =
+        "card \"Wastes\" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }";
+    assert!(DIRIGIBLE.contains(fourth));
+    let short = DIRIGIBLE.replace(fourth, "");
     run(&short, usize::MAX, false);
     let ordinary = DIRIGIBLE.replace("state {", "state {\n card \"Forest\" as $ordinary { owner = B; controller = B; zone = battlefield; tapped = true; }");
     facts(

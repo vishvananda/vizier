@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.another-chance-nomill";
+case = "Another Chance may skip the mill and may return only one creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Another Chance"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "df9cdc11-cb92-46ce-a83d-eb26e3cd004a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gy_land { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = [$old];
+}

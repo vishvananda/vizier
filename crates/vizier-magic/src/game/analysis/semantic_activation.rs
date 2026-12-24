@@ -58,6 +58,10 @@ pub struct SemanticActivatedAnnouncement {
     pub link_origin: Option<SemanticObjectReference>,
     /// Public tap history retained by a pending source-bound duration.
     pub source_tap_epoch: Option<super::SemanticTimestamp>,
+    /// Color words of the stack ability after substitutions at activation:
+    /// at most four, without repeats, in the order white, blue, black, red,
+    /// green.
+    pub color_words: Vec<crate::state::Color>,
 }
 
 /// Already-mapped local facts supplied by an independent construction owner.
@@ -86,7 +90,11 @@ pub(super) fn export(
     }
     let definition = definition(engine, ability.definition)?;
     let permitted = ability.controller == viewer
-        || super::semantic_announcement_visibility::public_activation_selection(engine, ability);
+        || super::semantic_announcement_visibility::public_activation_selection(
+            engine,
+            Some(viewer),
+            ability,
+        );
     check_choices(definition, &ability.choices, permitted)?;
     if ability.captured.len() > crate::MAX_ENUMERATED_OBJECT_POSITIONS {
         return Err(SimulationError::WorkBudget);
@@ -125,6 +133,16 @@ pub(super) fn export(
     } else {
         &ability.captured
     };
+    let tail_index = captures.len();
+    let catalog = engine.pack.catalog();
+    let (captures, words) =
+        crate::game::activation_announcement::split_color_words(catalog, definition, captures);
+    let color_words: Vec<_> = words.iter().filter_map(color_word).collect();
+    if let Some(printed) = crate::game::activation_announcement::color_words(catalog, definition)
+        && !crate::game::activation_announcement::valid_color_words(&color_words, printed)
+    {
+        return Err(SimulationError::IncompleteKnowledge);
+    }
     if expected.len() != captures.len() {
         return Err(SimulationError::IncompleteKnowledge);
     }
@@ -140,7 +158,7 @@ pub(super) fn export(
         }
     }
     let ninjutsu = if crate::game::ninjutsu::is_ability(definition) {
-        let tail = &ability.captured[captures.len()..];
+        let tail = &ability.captured[tail_index..];
         let (defender, player) = match tail {
             [TypedValue::Player(defender), TypedValue::Player(player)] => {
                 (SemanticReferenceTarget::Player(*defender), *player)
@@ -166,6 +184,7 @@ pub(super) fn export(
         controller: ability.controller,
         ninjutsu,
         link_origin,
+        color_words,
         source_tap_epoch: ability
             .source_tap_epoch
             .map(|epoch| history.timestamp(epoch))
@@ -211,6 +230,18 @@ impl SemanticActivatedAnnouncement {
             };
             resume(engine, reference)?;
         }
+        let words_match =
+            crate::game::activation_announcement::color_words(engine.pack.catalog(), definition)
+                .map_or(self.color_words.is_empty(), |printed| {
+                    crate::game::activation_announcement::valid_color_words(
+                        &self.color_words,
+                        printed,
+                    )
+                });
+        if !words_match {
+            return Err(SimulationError::InvalidObservation);
+        }
+        captured.extend(self.color_words.iter().copied().map(TypedValue::Color));
         match (&self.link_origin, local.link_origin) {
             (Some(_), Some(mut origin)) if requires_origin(engine, definition) => {
                 resume(engine, &mut origin)?;
@@ -330,6 +361,15 @@ fn resume(engine: &MagicEngine, reference: &mut ObjectReference) -> Result<(), S
         .rules_query()
         .resume_information_reference(reference)
         .ok_or(SimulationError::IncompleteKnowledge)
+}
+
+/// The color of a captured word. The other captures name no word.
+pub(super) fn color_word(value: &TypedValue) -> Option<crate::state::Color> {
+    if let TypedValue::Color(color) = value {
+        Some(*color)
+    } else {
+        None
+    }
 }
 
 fn requires_origin(engine: &MagicEngine, definition: &AbilityDefinition) -> bool {

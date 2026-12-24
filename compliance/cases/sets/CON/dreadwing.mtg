@@ -14,7 +14,9 @@ state {
     counters = {"+0/+1": 2, "-1/-1": 1};
   }
   card "Dreadwing" as $dreadwing { owner = B; controller = B; zone = battlefield; }
-  mana B = { colorless: 1, blue: 1, red: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

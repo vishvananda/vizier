@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AER.deadeye-harpooner";
+case = "Only a departure of a permanent of its controller lets the Harpooner destroy a tapped creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Deadeye Harpooner"];
+covers = ["603.4", "603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "959e1f72-4ba2-4c87-95d1-ca0265dc128c" as $c1 { owner = A; zone = hand; }
+  card oracle "959e1f72-4ba2-4c87-95d1-ca0265dc128c" as $c2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s1 targeting $gone;
+  A cast $c1;
+  A cast $s2 targeting $mine;
+  A cast $c2;
+  A choose for $c2 choice 0 = $tapped;
+  A pass priority;
+  B pass priority;
+}

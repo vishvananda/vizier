@@ -1,0 +1,8 @@
+legal;
+$drake.zone = B.graveyard;
+$card.zone = A.graveyard;
+$created_token_1.controller = B;
+$created_token_2.controller = A;
+$created_token_1.subtypes = ["Lander"];
+$created_token_2.subtypes = ["Lander"];
+battlefield.objects = [$created_token_1, $created_token_2];

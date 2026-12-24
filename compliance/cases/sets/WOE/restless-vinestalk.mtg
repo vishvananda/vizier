@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.restless-vinestalk";
+case = "Restless Vinestalk becomes a 5/5 trample Plant, attacks, and makes a 1/6 blocker a 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Restless Vinestalk"];
+covers = ["613.1d", "613.4b", "702.19b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0935faa2-fb90-48db-8a92-906ba0f374c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+  A assign combat_damage from $card = [$crab: 3, B: 2];
+}

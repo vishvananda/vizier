@@ -6,6 +6,31 @@ use crate::state::{
 use vizier_core::{ObjectId, PlayerId};
 
 impl RulesQuery<'_> {
+    pub(super) fn switch_power_toughness_effect(
+        &self,
+        effect_id: EffectId,
+        source_object: &ObjectReference,
+        controller: PlayerId,
+        program: vizier_content_magic::ProgramId,
+        target: ObjectId,
+    ) -> MagicEventKind {
+        self.power_toughness_effect_from_captures(
+            effect_id,
+            source_object,
+            controller,
+            program,
+            (
+                target,
+                vec![TypedValue::Object(ObjectReference::Live(target))],
+            ),
+            (
+                super::command::SWITCH_POWER_TOUGHNESS_EFFECT,
+                PowerToughnessLayer::Switch,
+                Duration::Permanent,
+            ),
+        )
+    }
+
     pub(super) fn pump_effect(
         &self,
         effect_id: EffectId,

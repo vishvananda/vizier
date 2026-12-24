@@ -113,6 +113,7 @@ pub(super) fn encode(
         let Some(MagicEventKind::EffectCreated(mut effect)) = query.grant_ability_effect(
             id,
             super::effect_creation::ContinuousEffectContext {
+                color_words: None,
                 source_object: &source,
                 duration_source: &source,
                 controller: state.controller,

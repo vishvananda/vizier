@@ -14,11 +14,7 @@ fn published_live_programs_do_not_bypass_separate_resolution_handlers() {
     super::scry_entry_tests::entry_scry_uses_existing_resumable_evaluator();
     assert_destroy_surveil_invocation();
     super::top_destination::tests::destroy_precedes_surveil_and_subset_choices_resume_without_repeating_it();
-    let pack = crate::CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("published pack admission");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let mut inspected = 0;
     let mut graveyard_attachments = 0;
     for definition in &pack.catalog().abilities {
@@ -38,6 +34,12 @@ fn published_live_programs_do_not_bypass_separate_resolution_handlers() {
             }));
             assert!(!super::supports_invocation(definition, program));
             graveyard_attachments += 1;
+            continue;
+        }
+        if definition.resolution_sacrifice.is_some() {
+            // The sacrifice question has its own owner. It commits the answer
+            // and then runs the consequence whole.
+            assert!(!super::supports_invocation(definition, program));
             continue;
         }
         inspected += 1;

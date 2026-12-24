@@ -13,7 +13,10 @@ state {
   card "Uktabi Faerie" as $faerie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
-  mana A = { colorless: 3, green: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -22,6 +22,49 @@ impl CardPack {
                     .any(|contribution| contribution.program == **program)
             })
             .filter_map(|program| Some((*program, self.static_restriction(*program)?)))
+            // A casting condition, a conditional flash and a casting ability
+            // are rules of the card as it is cast, which only the casting
+            // check reads.
+            .filter(|(_, restriction)| {
+                !matches!(
+                    restriction,
+                    StaticRestriction::CastOnlyIf
+                        | StaticRestriction::FlashIfCondition
+                        | StaticRestriction::CastingAbility(_)
+                )
+            })
+    }
+
+    /// The condition program of an "as though it had flash if" ability.
+    pub(crate) fn ability_flash_condition(&self, ability: &AbilityDefinition) -> Option<ProgramId> {
+        let condition = ability.programs.condition?;
+        ability
+            .programs
+            .continuous
+            .iter()
+            .any(|program| {
+                matches!(
+                    self.static_restriction(*program),
+                    Some(StaticRestriction::FlashIfCondition)
+                )
+            })
+            .then_some(condition)
+    }
+
+    /// The condition program of a "cast this spell only" ability.
+    pub(crate) fn ability_cast_condition(&self, ability: &AbilityDefinition) -> Option<ProgramId> {
+        let condition = ability.programs.condition?;
+        ability
+            .programs
+            .continuous
+            .iter()
+            .any(|program| {
+                matches!(
+                    self.static_restriction(*program),
+                    Some(StaticRestriction::CastOnlyIf)
+                )
+            })
+            .then_some(condition)
     }
 }
 

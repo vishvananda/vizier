@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.flametongue-yearling";
+case = "Kicked twice it enters with two counters and deals damage equal to its power of four to the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Flametongue Yearling"];
+covers = ["702.33c", "614.1c", "603.6a", "120.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  card oracle "8181f131-626b-4f9a-812c-9fddaae58025" as $ftl { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ftl choosing { choice 0 = 2; };
+  A choose for $ftl choice 0 = $turtle;
+  A pass priority;
+  B pass priority;
+}

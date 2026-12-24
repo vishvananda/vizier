@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VIS.quirion-druid";
+case = "A Mountain becomes a green 2/2 creature that is still a land, and stays so on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Quirion Druid"];
+covers = ["602.2b", "611.2a", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 }; mana B = {};
+  card oracle "cdc0621a-5a88-46a0-90fa-87ba1e7e1eb2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $u; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

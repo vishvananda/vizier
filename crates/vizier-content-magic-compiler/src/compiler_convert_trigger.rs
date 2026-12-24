@@ -1,37 +1,6 @@
 //! Convert's conditional followup composes the canonical face action and token proposal.
-use crate::{
-    AbilityAst, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-    TriggerSubject,
-};
+use crate::EffectSpec;
 use vizier_rules::Program;
-
-pub(crate) fn parity_token(
-    odd: bool,
-    token: crate::TokenSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.event = TriggerEventKind::SpellCast;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::Any;
-    trigger.object_filter = Some(crate::TargetSpecPredicate::Spell);
-    let mut ast = crate::ability_spec::trigger_ast(
-        trigger,
-        vec![EffectSpec::ConvertThenCreateToken { token }],
-    );
-    if let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast {
-        trigger.observation_condition =
-            Some(crate::TriggerObservationCondition::SpellManaValueParity { odd });
-    }
-    (
-        ast,
-        "trigger.convert_parity_token",
-        "layout.convert.parity_token",
-    )
-}
 
 pub(crate) fn lower(effect: &EffectSpec) -> Option<Program> {
     if !matches!(effect, EffectSpec::ConvertThenCreateToken { .. }) {

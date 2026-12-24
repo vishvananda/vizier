@@ -5,8 +5,14 @@
   "collector_numbers": [
     "245"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.CMM.tomb-of-the-spirit-dragon",
+    "set.CMM.tomb-of-the-spirit-dragon-mana"
+  ]
 }

@@ -54,6 +54,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
         collect(
             engine.rules_query(),
             &damage,
+            &std::collections::BTreeMap::default(),
             engine.state.next_event,
             &mut observed,
         )
@@ -71,6 +72,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -81,6 +83,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -94,6 +97,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -107,6 +111,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -133,10 +138,12 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
         copiable,
         copied_from: ObjectReference::Live(other),
         established_at: timestamp,
+        beneath: Vec::new(),
     }));
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -155,6 +162,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
     collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )

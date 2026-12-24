@@ -5,8 +5,15 @@
   "collector_numbers": [
     "401"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.JMP.grave-bramble",
+    "set.JMP.grave-bramble-attacker",
+    "set.JMP.grave-bramble-defender"
+  ]
 }

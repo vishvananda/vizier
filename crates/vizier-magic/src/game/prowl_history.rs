@@ -52,13 +52,10 @@ pub(super) fn snapshot(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
-    event: &MagicEventKind,
+    damage: &crate::state::DamageEvent,
     checked: bool,
 ) -> Result<Option<DamageTypes>, EngineFault> {
-    let MagicEventKind::DamageDealt(damage) = event else {
-        return Ok(None);
-    };
-    if pack.prowl_face.is_none() {
+    if !pack.has_prowl() {
         return Ok(None);
     }
     let Some(duration) = duration(state) else {
@@ -99,11 +96,8 @@ pub(super) fn snapshot(
 /// commit. Their records and identities must be preserved in this update.
 pub(super) fn record(
     state: &MagicState,
-    captured: Option<DamageTypes>,
+    DamageTypes { duration, types }: DamageTypes,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let Some(DamageTypes { duration, types }) = captured else {
-        return Ok(Vec::new());
-    };
     let mut events = Vec::new();
     for (player, types) in types {
         let Some(player_state) = state.active_instance().players.get(&player) else {

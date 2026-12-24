@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.valorous-stance";
+case = "One mode makes a creature survive Murder and the other destroys a creature with toughness exactly four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Valorous Stance"];
+covers = ["700.2", "702.12b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 3 };
+  card oracle "1f938353-9081-4dc1-b8e7-d18ece038bd4" as $first { owner = A; zone = hand; }
+  card oracle "1f938353-9081-4dc1-b8e7-d18ece038bd4" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A cast $murder targeting $mine;
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$four]; };
+}

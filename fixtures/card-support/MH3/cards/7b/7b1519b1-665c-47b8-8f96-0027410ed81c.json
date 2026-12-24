@@ -5,8 +5,16 @@
   "collector_numbers": [
     "137"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled-entry-counters.overlapping-subtype-entry",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MH3.skittering-precursor",
+    "set.MH3.skittering-precursor-menace",
+    "set.MH3.skittering-precursor-menace-partner",
+    "set.MH3.skittering-precursor-spawn"
+  ]
 }

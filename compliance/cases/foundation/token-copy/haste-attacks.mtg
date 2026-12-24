@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.token_copy.haste_attacks";
+case = "A copy with haste attacks on the turn it is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "token-copy", "persistence:token-copy-haste-attacks"];
+covers = ["702.10b", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "112f2b3f-32e7-40b1-b80e-0b99184a840c" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting $original hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A attack [$created_token_1] at B hold;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECC.cathartic-reunion";
+case = "Cathartic Reunion discards exactly two cards as a cost and draws exactly three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Cathartic Reunion"];
+covers = ["601.2b", "601.2h", "701.9a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $card choosing { discard = $x; discard = $y; };
+}

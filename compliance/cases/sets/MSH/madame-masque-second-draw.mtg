@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSH.madame-masque-second-draw";
+case = "The second draw of the turn makes one Villain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Madame Masque"];
+covers = ["603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+}
+
+actions {
+  A cast $reach1;
+  A cast $reach2;
+}

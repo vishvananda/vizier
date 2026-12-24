@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LRW.nectar-faerie";
+case = "Two Nectar Faeries give lifelink to a Faerie and to an Elf, and the Faerie flies into a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Nectar Faerie"];
+covers = ["602.2b", "702.15b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "6d0a2e5f-af10-4754-81d7-b7afa6282d7d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d0a2e5f-af10-4754-81d7-b7afa6282d7d" as $healer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6d0a2e5f-af10-4754-81d7-b7afa6282d7d" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $healer ability printed 2 targeting $card;
+  A activate $helper ability printed 2 targeting $elf;
+  A attack [$card, $elf] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

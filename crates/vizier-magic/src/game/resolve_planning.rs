@@ -143,7 +143,9 @@ pub(super) fn plan_zone_move(
     movement: &crate::state::EvaluatedZoneMove,
     plan: &mut SpellResolutionPlan,
 ) -> Result<(), EngineFault> {
-    if let Some(request) = super::super::zone_move::plan_evaluated(engine, movement)? {
+    let request =
+        super::super::entry_effects::plan_move(engine.rules_query(), &plan.arrivals, movement)?;
+    if let Some(request) = request {
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
             &request,
@@ -159,7 +161,8 @@ pub(super) fn plan_zone_move_batch(
     moves: Vec<crate::state::EvaluatedZoneMove>,
     plan: &mut SpellResolutionPlan,
 ) -> Result<(), EngineFault> {
-    let requests = super::super::zone_move::plan_batch(engine, moves)?;
+    let requests =
+        super::super::entry_effects::plan_batch(engine.rules_query(), &plan.arrivals, moves)?;
     for request in &requests {
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
@@ -192,7 +195,9 @@ pub(super) fn plan_conditional_zone_move(
     if !matches!(effect, ProgramEffect::ZoneMoveThen { .. }) {
         return Ok(false);
     }
-    if let Some(conditional) = super::super::conditional_zone_move::plan_effect(engine, effect)? {
+    if let Some(conditional) =
+        super::super::conditional_zone_move::plan_effect(engine, &plan.arrivals, effect)?
+    {
         plan.conditional_zone_moves.push(conditional);
     }
     Ok(true)
@@ -258,10 +263,18 @@ pub(super) fn plan_object_value(
     effect: &ProgramEffect,
     plan: &mut SpellResolutionPlan,
 ) -> Result<bool, EngineFault> {
-    crate::game::value_effect::plan(
+    let start = plan.mutations.len();
+    let handled = crate::game::value_effect::plan(
         engine,
         &crate::state::RulesSource::Object(crate::state::ObjectReference::Live(object)),
         effect,
         &mut plan.mutations,
-    )
+    )?;
+    if handled
+        && matches!(effect, ProgramEffect::RevealObjects { .. })
+        && start < plan.mutations.len()
+    {
+        plan.reveal_grants.push(plan.mutations[start..].to_vec());
+    }
+    Ok(handled)
 }

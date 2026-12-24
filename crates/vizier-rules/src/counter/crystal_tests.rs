@@ -31,7 +31,20 @@ pub(crate) fn crystal_identity_preserves_existing_tags_and_counter_choices() {
     ] {
         assert_eq!(CounterKind::from_runtime_tag(tag), Some(kind));
     }
-    assert_eq!(CounterKind::from_runtime_tag(64), None);
+    assert_eq!(CounterKind::from_runtime_tag(64), Some(CounterKind::Aim));
+    assert_eq!(CounterKind::from_runtime_tag(220), Some(CounterKind::Wreck));
+    assert_eq!(
+        CounterKind::from_runtime_tag(221),
+        Some(CounterKind::Training)
+    );
+    assert_eq!(CounterKind::from_runtime_tag(222), Some(CounterKind::Acorn));
+    assert_eq!(CounterKind::from_runtime_tag(232), Some(CounterKind::Rad));
+    assert_eq!(CounterKind::from_runtime_tag(233), Some(CounterKind::Aegis));
+    assert_eq!(
+        CounterKind::from_runtime_tag(249),
+        Some(CounterKind::Voyage)
+    );
+    assert_eq!(CounterKind::from_runtime_tag(250), None);
     assert_eq!(CounterKind::from_runtime_tag(255), None);
     let choices = [CounterKind::Crystal, CounterKind::Charge];
     let tag = CounterKind::runtime_choice_tag(&choices).unwrap();

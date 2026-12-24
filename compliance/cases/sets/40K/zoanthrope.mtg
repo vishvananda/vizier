@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.40K.zoanthrope";
+case = "Zoanthrope cast with X = 5 draws and deals five damage, and a flying Zoanthrope with ward 2 survives one taxed Shock and attacks past a lured ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Zoanthrope"];
+covers = ["107.3m", "702.156a", "702.21a", "702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, red: 1, colorless: 6 }; mana B = { red: 2, colorless: 2 };
+  card oracle "e7d79fbe-b02c-41c7-8b0a-6477feb1da7a" as $card { owner = A; zone = hand; }
+  card oracle "e7d79fbe-b02c-41c7-8b0a-6477feb1da7a" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $lure targeting $old;
+  A cast $card choosing { variable x = 5; };
+  A choose for $card choice 0 = ordered [2, 1];
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $s1 hold targeting $old;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 hold targeting $old;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

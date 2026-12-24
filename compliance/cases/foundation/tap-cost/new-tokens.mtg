@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.tap_cost.new_tokens";
+case = "Baylen draws by tapping three of four tokens created this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tap-cost"];
+covers = ["111.1", "118.3", "302.6", "601.2h", "602.2b", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "73dc28a7-37ac-4b16-aa00-967c9c44d979" as $baylen { owner = A; controller = A; zone = battlefield; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $first { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $second { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A activate $baylen ability printed 2 choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; sacrifice = $created_token_3; };
+}

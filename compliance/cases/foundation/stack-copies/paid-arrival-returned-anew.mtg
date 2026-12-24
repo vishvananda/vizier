@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.stack_copies.paid_arrival_returned_anew";
+case = "Sneak Attack does not sacrifice a creature that left the battlefield and came back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "delayed-trigger", "near-miss", "persistence:stack-copies-paid-arrival-returned-anew"];
+covers = ["400.7", "603.7b", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e7aee670-e6ac-4b3a-b3d1-7b7013db8f3d" as $source { owner = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $chosen { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $draw { owner = A; zone = library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second_draw { owner = A; zone = library; }
+  mana A = { red: 1, white: 1 };
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+  A choose for $source choice 0 = [$chosen];
+  A pass priority;
+  B pass priority;
+  A cast $shift targeting $chosen;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

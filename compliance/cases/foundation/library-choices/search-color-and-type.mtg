@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.library_choices.search_color_and_type";
+case = "Merchant Scroll finds a blue instant card and not a red instant card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-choices", "persistence:library-choices-search-color-and-type"];
+covers = ["608.2c", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "86cebe2a-95e7-4f22-99cc-e805aeaf347e" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = $counter;
+}

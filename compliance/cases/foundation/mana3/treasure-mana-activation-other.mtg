@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana3.treasure_mana_activation_other";
+case = "Mana from no Treasure that paid an activation gives the pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f87df7d4-99e2-4340-9d0a-b96c397555db" as $fixer { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, red: 1 };
+}
+
+actions {
+  A activate $fixer ability printed 1;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.spider";
+case = "Spider Manifestation untaps as the qualifying spell waits to resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-spider"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8281f2b9-e81b-48da-812a-8713b2adf8ab" as $source { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

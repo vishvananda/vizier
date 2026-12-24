@@ -1,6 +1,5 @@
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityTrait, CardDefId, FaceDefId, Layout, StaticOperation,
-    TriggerEventKind,
+    AbilityDefinition, AbilityKind, AbilityTrait, CardDefId, FaceDefId, Layout, TriggerEventKind,
 };
 
 use super::CardPack;
@@ -38,23 +37,23 @@ impl CardPack {
         let Some(face) = self.catalog.face(id) else {
             return false;
         };
-        self.abilities_of_face(id)
-            .into_iter()
+        self.iter_abilities_of_face(id)
             .any(|a| self.has_cleanup_flash(a))
             || self
                 .core_types
                 .instant
                 .is_some_and(|instant| face.type_line.card_types.contains(&instant))
-            || self
-                .catalog
-                .registries
-                .keywords
-                .id_for("Flash")
-                .is_some_and(|flash| face.keywords.contains(&flash))
+            || (!face.keywords.is_empty()
+                && self
+                    .catalog
+                    .registries
+                    .keywords
+                    .id_for("Flash")
+                    .is_some_and(|flash| face.keywords.contains(&flash)))
     }
 
     pub(crate) fn spell_ability_of_face(&self, id: FaceDefId) -> Option<&AbilityDefinition> {
-        self.abilities_of_face(id).into_iter().find(|ability| {
+        self.iter_abilities_of_face(id).find(|ability| {
             ability.kind == AbilityKind::Spell
                 && ability.traits.contains(&AbilityTrait::SpellAbility)
                 && ability.programs.resolution.is_some()
@@ -62,7 +61,7 @@ impl CardPack {
     }
 
     pub(crate) fn aura_spell_ability_of_face(&self, id: FaceDefId) -> Option<&AbilityDefinition> {
-        self.abilities_of_face(id).into_iter().find(|ability| {
+        self.iter_abilities_of_face(id).find(|ability| {
             ability.kind == AbilityKind::Spell
                 && ability.traits.contains(&AbilityTrait::AuraSpell)
                 && ability.targets.len() == 1
@@ -80,28 +79,40 @@ impl CardPack {
     }
 
     pub(crate) fn is_aura_face(&self, id: FaceDefId) -> bool {
-        self.catalog.face(id).is_some_and(|face| {
-            self.catalog
-                .registries
-                .subtypes
-                .id_for("Aura")
-                .is_some_and(|aura| face.type_line.subtypes.contains(&aura))
-        })
+        let Some(aura) = self.aura_subtype() else {
+            return false;
+        };
+        self.catalog
+            .face(id)
+            .is_some_and(|face| face.type_line.subtypes.contains(&aura))
+    }
+
+    pub(crate) fn iter_abilities_of_face(
+        &self,
+        id: FaceDefId,
+    ) -> impl Iterator<Item = &AbilityDefinition> {
+        self.catalog
+            .face(id)
+            .into_iter()
+            .flat_map(|face| face.abilities.iter())
+            .filter_map(|ability| self.catalog.ability(*ability))
     }
 
     pub(crate) fn abilities_of_face(&self, id: FaceDefId) -> Vec<&AbilityDefinition> {
-        self.catalog.face(id).map_or_else(Vec::new, |face| {
-            face.abilities
-                .iter()
-                .filter_map(|ability| self.catalog.ability(*ability))
-                .collect()
-        })
+        self.iter_abilities_of_face(id).collect()
     }
 
     pub(crate) fn face_enters_tapped(&self, id: FaceDefId) -> bool {
-        self.abilities_of_face(id).into_iter().any(|ability| {
-            self.replacement_operation(ability) == Some(StaticOperation::EntersTapped)
-        })
+        self.iter_abilities_of_face(id)
+            .any(|ability| self.always_enters_tapped(ability))
+    }
+
+    pub(crate) fn face_entry_tap_conditions(
+        &self,
+        id: FaceDefId,
+    ) -> impl Iterator<Item = vizier_content_magic::ProgramId> + '_ {
+        self.iter_abilities_of_face(id)
+            .filter_map(|ability| self.entry_tap_condition(ability))
     }
 
     pub(crate) fn face_entry_tap_exceptions(

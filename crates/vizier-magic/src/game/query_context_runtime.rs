@@ -1,10 +1,12 @@
 use super::RulesQuery;
-use crate::game::evaluator::{RuntimeLookup, RuntimeQueries, RuntimeRegionObjects};
+use crate::game::evaluator::{
+    CastOriginRead, QualityValue, RuntimeLookup, RuntimeQueries, RuntimeRegionObjects, StackTargets,
+};
 use crate::game::query::{
     attached_object_for_reference, object_has_original_expansion, region_zone,
 };
 use crate::state::{
-    BLOCKED_SINCE_UPKEEP_DESIGNATION, ObjectLocation, ObjectReference, ObjectRole,
+    BLOCKED_SINCE_UPKEEP_DESIGNATION, CardSubstrate, ObjectLocation, ObjectReference, ObjectRole,
     RelationEndpoint, RelationKind, TypedValue, ZoneKind,
 };
 use std::collections::BTreeSet;
@@ -16,7 +18,282 @@ use vizier_rules::{CardProperty, RegionKind};
 #[path = "query_context_runtime_aura_tests.rs"]
 pub(in crate::game) mod aura_tests;
 
+#[path = "query_opponents.rs"]
+mod opponents;
+
+#[path = "query_keyword_family.rs"]
+mod keyword_families;
+#[path = "query_object_qualities.rs"]
+mod qualities;
+
+/// The names one object has. Only a split card and a fused spell have two, and
+/// an object with no name has none.
+pub(in crate::game) type CardNames = [Option<vizier_content_magic::CardNameId>; 2];
+
+impl RulesQuery<'_> {
+    /// The names of an object, current or last known (rules 201.2a, 708.2a and
+    /// 709.4).
+    pub(in crate::game) fn object_card_names(
+        &self,
+        reference: &ObjectReference,
+    ) -> Option<CardNames> {
+        let object = self.reference_object(reference)?;
+        let card = object.representation.card_like();
+        if card.is_some_and(|card| card.face.face_down.is_some()) {
+            return Some([None, None]);
+        }
+        let current_name = match reference {
+            ObjectReference::Live(object) => {
+                self.current_characteristics_shared(*object).ok()?.name
+            }
+            ObjectReference::LastKnown(known) => self.last_known(*known)?.characteristics.name,
+        };
+        // A copy of a face-down object takes the listed characteristics, which
+        // have no name (rule 708.2a). Their name field is only a placeholder.
+        if card
+            .and_then(|card| card.copy.as_ref())
+            .is_some_and(|copy| {
+                copy.copiable.name == current_name
+                    && self
+                        .characteristic_rules
+                        .is_face_down_values(&copy.copiable)
+            })
+        {
+            return Some([None, None]);
+        }
+        let catalog = self.pack.catalog();
+        if let Some(card) = card
+            && card.copy.is_none()
+            && catalog.face(card.face.face)?.name == current_name
+            && let Some(definition) = card.card_definition()
+            && let Some([left, right]) = self.pack.split_halves(definition)
+            && (!matches!(object.role, ObjectRole::Spell(_))
+                || self.pack.fused_face(definition) == Some(card.face.face))
+        {
+            // A split card in a zone and a fused spell each have both half names.
+            return Some([left, right].map(|half| catalog.face(half).map(|face| face.name)));
+        }
+        Some([Some(current_name), None])
+    }
+
+    /// Activation gates can stop at their minimum. Numeric expressions
+    /// require the exact cardinality, including all types of multitype cards.
+    pub(in crate::game) fn player_graveyard_types(
+        &self,
+        player: PlayerId,
+        minimum: Option<i64>,
+    ) -> Option<i64> {
+        let location = self.optional_location(ZoneKind::Graveyard, Some(player))?;
+        self.graveyard_type_count(self.objects_in(location).iter().copied(), minimum)
+    }
+
+    pub(in crate::game) fn graveyard_type_count(
+        &self,
+        cards: impl Iterator<Item = vizier_core::ObjectId>,
+        minimum: Option<i64>,
+    ) -> Option<i64> {
+        let mut types = std::collections::BTreeSet::new();
+        let minimum = minimum.map_or(Some(usize::MAX), |n| usize::try_from(n).ok())?;
+        for id in cards {
+            let card = self.object(id)?;
+            if matches!(card.role, crate::state::ObjectRole::ZoneCard) {
+                let current = self.current_characteristics_shared(id).ok()?;
+                types.extend(current.type_line.card_types.iter().copied());
+                if types.len() >= minimum {
+                    break;
+                }
+            }
+        }
+        i64::try_from(types.len()).ok()
+    }
+
+    /// Apply a player predicate to the ring and subtract the activator's
+    /// team once. A pairwise opponent check would scan the teams per player.
+    pub(in crate::game) fn count_matching_opponents(
+        &self,
+        player: PlayerId,
+        matches: impl Fn(&crate::state::PlayerState) -> bool,
+    ) -> Option<i64> {
+        self.player(player)?;
+        let game = self.active_game();
+        opponents::count(
+            player,
+            &game.player_ring,
+            game.teams.values().map(|team| team.members.as_slice()),
+            |candidate| {
+                self.player(candidate).is_some_and(|state| {
+                    matches!(
+                        state.participation,
+                        crate::state::PlayerParticipation::Playing
+                    ) && matches(state)
+                })
+            },
+        )
+    }
+}
+
 impl RuntimeQueries for RulesQuery<'_> {
+    fn entering_matches(
+        &self,
+        objects: &[ObjectReference],
+        owners_control: bool,
+        predicate: &vizier_rules::ObjectPredicate,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<Vec<ObjectReference>> {
+        let controller = if owners_control {
+            None
+        } else {
+            Some(crate::game::counter_actor::resolving_controller(*self)?)
+        };
+        crate::game::entering_match::matching(
+            self,
+            objects,
+            controller,
+            predicate,
+            inputs,
+            substitutions,
+        )
+    }
+
+    /// Work: one visit of each card and of each object on the stack.
+    fn stack_copies_of(&self, cards: &[ObjectReference]) -> Option<usize> {
+        let cards = cards
+            .iter()
+            .filter_map(|card| match card {
+                ObjectReference::Live(card) => Some(*card),
+                ObjectReference::LastKnown(_) => None,
+            })
+            .collect::<std::collections::BTreeSet<_>>();
+        Some(
+            self.stack_objects()
+                .iter()
+                .copied()
+                .filter(|&spell| {
+                    self.object(spell)
+                        .and_then(|object| object.representation.card_like())
+                        .filter(|card| {
+                            matches!(
+                                card.substrate,
+                                crate::state::CardSubstrate::Virtual {
+                                    kind: crate::state::VirtualObjectKind::SpellCopy,
+                                    ..
+                                }
+                            )
+                        })
+                        .and_then(|card| card.copy.as_ref())
+                        .is_some_and(|copy| {
+                            matches!(copy.copied_from, ObjectReference::Live(card) if cards.contains(&card))
+                        })
+                })
+                .count(),
+        )
+    }
+
+    fn outside_game_choices(
+        &self,
+        player: PlayerId,
+        predicate: &vizier_rules::ObjectPredicate,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+        also: &[ObjectReference],
+    ) -> Option<Vec<crate::state::CardComponentId>> {
+        crate::game::outside_game_choice::candidates(
+            self,
+            player,
+            predicate,
+            inputs,
+            substitutions,
+            also,
+        )
+    }
+
+    fn conjure_mark(&self) -> Option<i64> {
+        i64::try_from(self.state.next_event.0).ok()
+    }
+
+    fn conjured_since(&self, mark: i64) -> Option<Vec<ObjectReference>> {
+        let mark = u64::try_from(mark).ok()?;
+        let conjured = self
+            .state
+            .named_conjured_in(self.address().game, crate::game::MAXIMUM_LIVE_ARENA_ENTRIES)?
+            .into_iter()
+            .filter(|id| {
+                self.object(*id)
+                    .and_then(|object| object.representation.card_like())
+                    .is_some_and(|card| {
+                        matches!(
+                            card.substrate,
+                            CardSubstrate::Virtual { created_by, .. } if created_by.0 >= mark
+                        )
+                    })
+            })
+            .map(ObjectReference::Live)
+            .collect::<Vec<_>>();
+        (conjured.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).then_some(conjured)
+    }
+
+    fn intensity_added(&self, card: &ObjectReference) -> Option<i64> {
+        let rows = &self.reference_object(card)?.designations;
+        Some(crate::state::perpetual::intensity(rows).get())
+    }
+
+    fn source_text_substitutions(&self) -> Vec<crate::state::TextWordSubstitution> {
+        self.guard_words().to_vec()
+    }
+
+    fn object_stack_targets(&self, object: &ObjectReference) -> Option<StackTargets> {
+        let ObjectReference::Live(object) = object else {
+            return None;
+        };
+        let choices = match &self.object(*object)?.role {
+            ObjectRole::Spell(spell) => &spell.choices,
+            ObjectRole::StackAbility(ability) => &ability.choices,
+            ObjectRole::Permanent(_)
+            | ObjectRole::ZoneCard
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => return None,
+        };
+        Some(crate::game::cast_record::stack_targets(*self, choices))
+    }
+
+    fn object_stack_fact(
+        &self,
+        object: &ObjectReference,
+        fact: vizier_rules::StackFact,
+    ) -> Option<bool> {
+        let ObjectReference::Live(object) = object else {
+            return None;
+        };
+        Some(crate::game::stack_fact::holds(*self, *object, fact))
+    }
+
+    fn object_ability_source(&self, object: &ObjectReference) -> Option<Option<ObjectReference>> {
+        let ObjectReference::Live(object) = object else {
+            return None;
+        };
+        Some(match &self.object(*object)?.role {
+            ObjectRole::StackAbility(ability) => Some(ability.source.clone()),
+            ObjectRole::Spell(_)
+            | ObjectRole::Permanent(_)
+            | ObjectRole::ZoneCard
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => None,
+        })
+    }
+
+    fn object_cast_origin(&self, object: &ObjectReference) -> Option<Option<CastOriginRead>> {
+        let ObjectReference::Live(object) = object else {
+            return None;
+        };
+        let role = &self.object(*object)?.role;
+        // A card in a zone was not cast. An entry condition reads one.
+        if matches!(role, ObjectRole::ZoneCard) {
+            return Some(None);
+        }
+        crate::game::cast_record::spell_origin(*self, role)
+    }
+
     fn death_arrivals_of_creatures_damaged_by_source(
         &self,
         source: &ObjectReference,
@@ -138,34 +415,36 @@ impl RuntimeQueries for RulesQuery<'_> {
         reference: &ObjectReference,
         names: &[vizier_content_magic::CardNameId],
     ) -> Option<bool> {
-        let object = self.reference_object(reference)?;
-        let card = object.representation.card_like();
-        if card.is_some_and(|card| card.face.face_down.is_some()) {
-            return Some(false);
-        }
-        let current_name = match reference {
-            ObjectReference::Live(object) => {
-                self.current_characteristics_shared(*object).ok()?.name
-            }
-            ObjectReference::LastKnown(known) => self.last_known(*known)?.characteristics.name,
-        };
-        let catalog = self.pack.catalog();
-        if let Some(card) = card
-            && card.copy.is_none()
-            && catalog.face(card.face.face)?.name == current_name
-            && let Some(definition) = card.card_definition()
-            && let Some(halves) = self.pack.split_halves(definition)
-            && (!matches!(object.role, ObjectRole::Spell(_))
-                || self.pack.fused_face(definition) == Some(card.face.face))
-        {
-            // A split card in a zone and a fused spell each have both half names.
-            return Some(halves.into_iter().any(|half| {
-                catalog
-                    .face(half)
-                    .is_some_and(|face| names.contains(&face.name))
-            }));
-        }
-        Some(names.contains(&current_name))
+        let own = self.object_card_names(reference)?;
+        Some(own.into_iter().flatten().any(|name| names.contains(&name)))
+    }
+
+    fn object_qualities(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::ObjectQuality,
+    ) -> Option<Vec<QualityValue>> {
+        self.qualities_of(object, quality)
+    }
+
+    fn object_has_nonmana_activated_ability(&self, object: &ObjectReference) -> Option<bool> {
+        self.nonmana_activated_ability(object)
+    }
+
+    fn object_has_keyword_family(
+        &self,
+        object: &ObjectReference,
+        family: vizier_rules::KeywordFamilyFact,
+    ) -> Option<bool> {
+        self.keyword_family(object, family)
+    }
+
+    fn object_shared_values(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        self.shared_values(object, quality)
     }
 
     fn object_has_card_name(
@@ -203,6 +482,14 @@ impl RuntimeQueries for RulesQuery<'_> {
             }
         }
         RuntimeLookup::from_complete(self.current_reference(reference))
+    }
+
+    fn object_information(&self, reference: &ObjectReference) -> RuntimeLookup<ObjectReference> {
+        let mut current = reference.clone();
+        if self.resume_information_reference(&mut current).is_none() {
+            return RuntimeLookup::Absent;
+        }
+        RuntimeLookup::from_complete(self.information_reference(&current))
     }
 
     fn immediate_successor(&self, reference: &ObjectReference) -> RuntimeLookup<ObjectReference> {
@@ -250,7 +537,13 @@ impl RuntimeQueries for RulesQuery<'_> {
         let crate::state::TargetRef::Object(object) = target else {
             return None;
         };
-        self.owner(*object)
+        if self.object(*object).is_some() {
+            return self.owner(*object);
+        }
+        // The target has left: its last known owner (rule 608.2h).
+        let mut departed = ObjectReference::Live(*object);
+        self.resume_information_reference(&mut departed)?;
+        self.reference_owner(&departed)
     }
 
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
@@ -275,12 +568,13 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn region_object_count(&self, region: ObjectLocation) -> Option<i64> {
-        if let Some(domain) = self.cost_regions {
-            return domain
-                .count(self.state.header.match_id, self.context, region)
-                .map(i64::from);
-        }
-        i64::try_from(self.context.objects_in(region)?.len()).ok()
+        self.context.objects_in(region)?;
+        let count = if let Some(domain) = self.cost_regions {
+            i64::from(domain.count(self.state.header.match_id, self.context, region)?)
+        } else {
+            i64::try_from(self.context.objects_in(region)?.len()).ok()?
+        };
+        Some(count - i64::from(self.lists_announced_spell(region)))
     }
 
     fn object_can_move_to_region(
@@ -376,12 +670,16 @@ impl RuntimeQueries for RulesQuery<'_> {
                 .card_definition()
                 .and_then(|definition| self.pack.split_halves(definition))
         {
-            return Some(halves.into_iter().any(|face| {
+            let printed = halves.into_iter().any(|face| {
                 self.pack
                     .catalog()
                     .face(face)
                     .is_some_and(|face| includes(&face.type_line))
-            }));
+            });
+            // An effect on the cards of a zone can add a type to both halves.
+            if printed {
+                return Some(true);
+            }
         }
         match reference {
             ObjectReference::Live(object) => Some(includes(
@@ -398,12 +696,7 @@ impl RuntimeQueries for RulesQuery<'_> {
         object: &ObjectReference,
         supertype: vizier_content_magic::Supertype,
     ) -> Option<bool> {
-        let id = self
-            .pack
-            .catalog()
-            .registries
-            .supertypes
-            .id_for(supertype.oracle_name());
+        let id = self.pack.supertype_id(supertype);
         match object {
             ObjectReference::Live(object) => {
                 let characteristics = self.current_characteristics_shared(*object).ok()?;
@@ -513,6 +806,19 @@ impl RuntimeQueries for RulesQuery<'_> {
         crate::game::kinship::share_objects(*self, left, right)
     }
 
+    fn chosen_quality(
+        &self,
+        source: &ObjectReference,
+        kind: vizier_rules::EntryValueKind,
+    ) -> Result<
+        Option<crate::game::evaluator::ChosenQuality>,
+        crate::game::evaluator::EvaluationError,
+    > {
+        Ok(self.reference_object(source).and_then(|object| {
+            crate::game::evaluator::chosen_quality(self.state, self.pack, object, kind)
+        }))
+    }
+
     fn object_has_subtype_id(
         &self,
         object: &ObjectReference,
@@ -594,6 +900,15 @@ impl RuntimeQueries for RulesQuery<'_> {
         }))
     }
 
+    fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        Some(
+            crate::state::exile_record::cards(self.state, source)
+                .into_iter()
+                .map(ObjectReference::Live)
+                .collect(),
+        )
+    }
+
     fn object_was_created_by(
         &self,
         object: &ObjectReference,
@@ -619,6 +934,15 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn object_is_attacking(&self, object: &ObjectReference) -> Option<bool> {
         self.reference_object(object)?;
+        // A departed creature was attacking if its snapshot says so.
+        if let ObjectReference::LastKnown(id) = object {
+            let relations = &self.last_known(*id)?.relations;
+            return Some(
+                relations
+                    .iter()
+                    .any(|relation| relation.kind == RelationKind::CombatAttacking),
+            );
+        }
         let ObjectReference::Live(object) = object else {
             return Some(false);
         };
@@ -628,6 +952,173 @@ impl RuntimeQueries for RulesQuery<'_> {
                 .iter()
                 .any(|attacker| attacker.attacker == *object)
         }))
+    }
+
+    fn object_attacks_player(
+        &self,
+        object: &ObjectReference,
+        defender: vizier_rules::AttackedKind,
+        player: PlayerId,
+    ) -> Option<bool> {
+        use crate::state::DefenderRef;
+        use vizier_rules::AttackedKind;
+        self.reference_object(object)?;
+        let ObjectReference::Live(object) = object else {
+            return Some(false);
+        };
+        let Some(assignment) = self.active_flow().combat.as_ref().and_then(|combat| {
+            combat
+                .attackers
+                .iter()
+                .find(|assignment| assignment.attacker == *object)
+        }) else {
+            return Some(false);
+        };
+        // A planeswalker that left combat leaves its attacker with a
+        // defending player and no defender (rule 506.4c).
+        let attacked = assignment.current_defender.as_ref();
+        Some(match defender {
+            AttackedKind::DefendingPlayer => assignment.defending_player == player,
+            AttackedKind::Player => matches!(
+                attacked,
+                Some(DefenderRef::Player(attacked)) if *attacked == player
+            ),
+            AttackedKind::PlayerOrPlaneswalker => match attacked {
+                Some(DefenderRef::Player(attacked)) => *attacked == player,
+                Some(DefenderRef::Planeswalker(walker)) => {
+                    self.object_controller(walker) == Some(player)
+                }
+                Some(DefenderRef::Battle(_)) | None => false,
+            },
+        })
+    }
+
+    fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
+        self.reference_object(blocker)?;
+        let attacker = self.as_it_last_was(attacker)?;
+        self.reference_object(&attacker)?;
+        let ObjectReference::Live(blocker) = blocker else {
+            return Some(false);
+        };
+        let Some(assignment) = self.active_flow().combat.as_ref().and_then(|combat| {
+            combat
+                .blockers
+                .iter()
+                .find(|assignment| assignment.blocker == *blocker)
+        }) else {
+            return Some(false);
+        };
+        Some(match attacker.as_ref() {
+            ObjectReference::Live(attacker) => assignment.attackers.contains(attacker),
+            // A departed attacker leaves its blockers blocking. They are the
+            // creatures that blocked it as it last was (rules 509.1h and
+            // 608.2h). Work: one pass over the combat records of this turn.
+            ObjectReference::LastKnown(_) => {
+                crate::game::combat_opponents::opponents(*self, &attacker)?.contains(blocker)
+            }
+        })
+    }
+
+    fn object_block_partners(
+        &self,
+        object: &ObjectReference,
+        role: vizier_rules::BlockRole,
+    ) -> Option<Vec<ObjectReference>> {
+        self.reference_object(object)?;
+        // A departed creature has no place in this combat.
+        let ObjectReference::Live(object) = object else {
+            return Some(Vec::new());
+        };
+        let Some(combat) = self.active_flow().combat.as_ref() else {
+            return Some(Vec::new());
+        };
+        let partners = match role {
+            vizier_rules::BlockRole::Blocker => combat
+                .blockers
+                .iter()
+                .filter(|assignment| assignment.blocker == *object)
+                .flat_map(|assignment| assignment.attackers.iter().copied())
+                .map(ObjectReference::Live)
+                .collect(),
+            vizier_rules::BlockRole::Blocked => combat
+                .blockers
+                .iter()
+                .filter(|assignment| assignment.attackers.contains(object))
+                .map(|assignment| ObjectReference::Live(assignment.blocker))
+                .collect(),
+        };
+        Some(partners)
+    }
+
+    fn object_paired_partner(&self, object: &ObjectReference) -> Option<Option<ObjectReference>> {
+        self.reference_object(object)?;
+        // A departed creature is paired with no creature.
+        let ObjectReference::Live(object) = object else {
+            return Some(None);
+        };
+        Some(self.paired_partner(*object).map(ObjectReference::Live))
+    }
+
+    fn spell_mana_spent(&self, color: Option<vizier_content_magic::ManaColor>) -> Option<i64> {
+        let source = ObjectReference::Live(self.entering_spell()?);
+        Some(crate::game::mana_spent::source_count(*self, &source, color))
+    }
+    fn spell_snow_mana_spent(&self) -> Option<i64> {
+        let source = ObjectReference::Live(self.entering_spell()?);
+        Some(crate::game::mana_spent::source_payment(*self, &source).snow())
+    }
+    fn spell_mana_total(&self) -> Option<i64> {
+        let source = ObjectReference::Live(self.entering_spell()?);
+        Some(crate::game::mana_spent::source_payment(*self, &source).total())
+    }
+    fn spell_mana_colors_spent(&self) -> Option<i64> {
+        let source = ObjectReference::Live(self.entering_spell()?);
+        Some(crate::game::converge::source_count(*self, &source))
+    }
+
+    fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        crate::game::spent_mana_sources::of(*self, object)
+    }
+    fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        crate::game::spent_mana_sources::of_activation(*self)
+    }
+
+    fn object_attachments(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        self.reference_object(object)?;
+        // A departed host keeps no attachment here.
+        let ObjectReference::Live(host) = object else {
+            return None;
+        };
+        let sources = self
+            .state
+            .attachment_sources(self.address().game, *host)
+            .ok()?;
+        Some(
+            sources
+                .iter()
+                .filter(|source| self.object(**source).is_some())
+                .map(|source| ObjectReference::Live(*source))
+                .collect(),
+        )
+    }
+
+    fn player_attachments(&self, player: PlayerId) -> Option<Vec<ObjectReference>> {
+        Some(
+            self.context
+                .relations()
+                .filter(|(_, relation)| {
+                    relation.kind == RelationKind::Attachment
+                        && relation.to == RelationEndpoint::Player(player)
+                })
+                .filter_map(|(_, relation)| {
+                    if let RelationEndpoint::Object(source) = relation.from {
+                        self.object(source).map(|_| ObjectReference::Live(source))
+                    } else {
+                        None
+                    }
+                })
+                .collect(),
+        )
     }
 
     fn object_is_blocking(&self, object: &ObjectReference) -> Option<bool> {
@@ -695,6 +1186,32 @@ impl RuntimeQueries for RulesQuery<'_> {
                 .iter()
                 .any(|record| record.kind == crate::state::SUSPECTED_DESIGNATION),
         )
+    }
+
+    fn object_has_state(
+        &self,
+        object: &ObjectReference,
+        fact: vizier_rules::ObjectStateFact,
+    ) -> Option<bool> {
+        super::object_state::holds(self, object, fact)
+    }
+
+    fn object_was_damaged_by(
+        &self,
+        object: &ObjectReference,
+        source: &ObjectReference,
+    ) -> Option<bool> {
+        let record = self.reference_object(object)?;
+        Some(crate::state::characteristics::damaged_by_this_turn(
+            self.state, record, object, source,
+        ))
+    }
+
+    fn object_damaged_player(&self, object: &ObjectReference, player: PlayerId) -> Option<bool> {
+        let record = self.reference_object(object)?;
+        Some(crate::state::characteristics::damaged_player_this_turn(
+            self.state, record, object, player,
+        ))
     }
 
     fn object_is_tapped(&self, object: &ObjectReference) -> Option<bool> {
@@ -831,8 +1348,65 @@ impl RuntimeQueries for RulesQuery<'_> {
                         .collect::<BTreeSet<_>>()
                 }
             },
+            // Rule 508.5. An object that is not attacking has no defending
+            // player, so the set is empty.
+            vizier_rules::ObjectRelationKind::DefendingPlayerPermanents => {
+                let ObjectReference::Live(attacker) = object else {
+                    return Some(Vec::new());
+                };
+                let defender = self.active_flow().combat.as_ref().and_then(|combat| {
+                    combat
+                        .attackers
+                        .iter()
+                        .find(|entry| entry.attacker == *attacker)
+                        .map(|entry| entry.defending_player)
+                });
+                match defender {
+                    Some(defender) => self
+                        .rules_objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+                        .filter(|permanent| self.controller(*permanent) == Some(defender))
+                        .collect(),
+                    None => BTreeSet::new(),
+                }
+            }
+            vizier_rules::ObjectRelationKind::Attachments => {
+                // A host that left keeps what was attached to it as it left
+                // (rule 608.2h).
+                let relations: Vec<_> = match object {
+                    ObjectReference::Live(host) => self
+                        .context
+                        .relations()
+                        .map(|(_, relation)| (relation.kind, relation.from, relation.to, *host))
+                        .collect(),
+                    ObjectReference::LastKnown(known) => {
+                        let snapshot = self.last_known(*known)?;
+                        let host = snapshot.object.id;
+                        snapshot
+                            .relations
+                            .iter()
+                            .map(|relation| (relation.kind, relation.from, relation.to, host))
+                            .collect()
+                    }
+                };
+                relations
+                    .into_iter()
+                    .filter_map(|(kind, from, to, host)| {
+                        if kind == RelationKind::Attachment
+                            && to == RelationEndpoint::Object(host)
+                            && let RelationEndpoint::Object(attachment) = from
+                        {
+                            Some(attachment)
+                        } else {
+                            None
+                        }
+                    })
+                    .collect()
+            }
             vizier_rules::ObjectRelationKind::SharesCreatureType => {
                 crate::game::kinship::shared_creature_type_objects(*self, object)?
+            }
+            vizier_rules::ObjectRelationKind::CombatOpponentThisTurn => {
+                crate::game::combat_opponents::opponents(*self, object)?
             }
             vizier_rules::ObjectRelationKind::CurrentBlockers => {
                 let ObjectReference::Live(attacker) = object else {
@@ -852,7 +1426,11 @@ impl RuntimeQueries for RulesQuery<'_> {
                 .into_iter()
                 .filter_map(|opponent| {
                     let mut reference = ObjectReference::Live(opponent);
-                    if relation_kind == vizier_rules::ObjectRelationKind::Attachment {
+                    // An attachment of a departed host can have left too.
+                    if relation_kind == vizier_rules::ObjectRelationKind::Attachment
+                        || relation_kind == vizier_rules::ObjectRelationKind::Attachments
+                            && matches!(object, ObjectReference::LastKnown(_))
+                    {
                         self.resume_information_reference(&mut reference)?;
                     } else {
                         self.object(opponent)?;
@@ -969,12 +1547,42 @@ impl RuntimeQueries for RulesQuery<'_> {
             CardProperty::ManaCostContainsX => {
                 Some(self.object_mana_cost_contains_x(reference, object, card))
             }
+            CardProperty::ManaCostContainsHybrid => {
+                Some(
+                    self.object_mana_cost_has(reference, object, card, |symbol| {
+                        matches!(
+                            symbol,
+                            vizier_content_magic::ManaSymbol::Hybrid(..)
+                                | vizier_content_magic::ManaSymbol::GenericHybrid(..)
+                        )
+                    }),
+                )
+            }
+            CardProperty::ManaCostContainsPhyrexian => Some(self.object_mana_cost_has(
+                reference,
+                object,
+                card,
+                |symbol| matches!(symbol, vizier_content_magic::ManaSymbol::Phyrexian(..)),
+            )),
+            CardProperty::Transformed => Some(self.is_transformed(object, card)),
+            // Rule 702.33d. The choice is a fact of the spell.
+            CardProperty::WasKicked => Some(crate::game::kicker_record::times_kicked(object) > 0),
         }
     }
 
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
-        self.object_reference_mana_value(object)
+        self.object_reference_mana_value(self.as_it_last_was(object)?.as_ref())
             .map(crate::state::GameInt::get)
+    }
+    fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
+        self.reference_object(object)
+            .map(crate::game::kicker_record::cast_x)
+    }
+    fn object_payable_mana_cost(
+        &self,
+        object: &ObjectReference,
+    ) -> Option<Vec<crate::state::ManaRequirement>> {
+        self.payable_reference_mana_requirements(object)
     }
 
     fn emerge_sacrifice_toughness(&self, object: &ObjectReference, otherwise: i64) -> Option<i64> {
@@ -983,16 +1591,20 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn object_toughness(&self, object: &ObjectReference) -> Option<i64> {
         match object {
-            ObjectReference::Live(object) => self
-                .current_characteristics_shared(*object)
-                .ok()?
-                .toughness
-                .map(crate::state::GameInt::get),
-            ObjectReference::LastKnown(last_known) => self
-                .last_known(*last_known)?
-                .characteristics
-                .toughness
-                .map(crate::state::GameInt::get),
+            // CR 208.5: undefined toughness is zero when a rule needs it.
+            // Unknown references still fail rather than manufacturing information.
+            ObjectReference::Live(object) => Some(
+                self.measured_characteristics(*object)
+                    .ok()?
+                    .toughness
+                    .map_or(0, crate::state::GameInt::get),
+            ),
+            ObjectReference::LastKnown(last_known) => Some(
+                self.last_known(*last_known)?
+                    .characteristics
+                    .toughness
+                    .map_or(0, crate::state::GameInt::get),
+            ),
         }
     }
 
@@ -1001,7 +1613,7 @@ impl RuntimeQueries for RulesQuery<'_> {
             // CR 208.5: an undefined power is zero when a rule needs it.
             // Unknown references still fail rather than manufacturing information.
             ObjectReference::Live(object) => Some(
-                self.current_characteristics_shared(*object)
+                self.measured_characteristics(*object)
                     .ok()?
                     .power
                     .map_or(0, crate::state::GameInt::get),
@@ -1159,6 +1771,14 @@ impl RuntimeQueries for RulesQuery<'_> {
         }))
     }
 
+    fn turn_window_is_open(
+        &self,
+        player: PlayerId,
+        window: vizier_rules::TurnWindow,
+    ) -> Option<bool> {
+        Some(crate::game::turn_window::is_open(self, window, player))
+    }
+
     fn active_player(&self) -> RuntimeLookup<PlayerId> {
         RuntimeLookup::from_complete(RulesQuery::active_player(self))
     }
@@ -1240,8 +1860,59 @@ impl RuntimeQueries for RulesQuery<'_> {
         .ok()
     }
 
+    fn players_in_scope(
+        &self,
+        reference: PlayerId,
+        scope: vizier_rules::PlayerScope,
+    ) -> Option<Vec<PlayerId>> {
+        self.player(reference)?;
+        Some(
+            self.participating_players_iter()
+                .filter(|player| match scope {
+                    vizier_rules::PlayerScope::All => true,
+                    vizier_rules::PlayerScope::Opponents => {
+                        RulesQuery::players_are_opponents(self, reference, *player)
+                    }
+                    vizier_rules::PlayerScope::Others => *player != reference,
+                })
+                .collect(),
+        )
+    }
+
+    fn player_measure(
+        &self,
+        player: PlayerId,
+        measure: vizier_rules::PlayerMeasure,
+    ) -> Option<i64> {
+        use vizier_rules::PlayerMeasure;
+        match measure {
+            PlayerMeasure::Life => RuntimeQueries::player_life_total(self, player),
+            PlayerMeasure::HandSize => RuntimeQueries::player_hand_size(self, player),
+            PlayerMeasure::GraveyardSize => {
+                self.player(player)?;
+                self.region_object_count(self.location(ZoneKind::Graveyard, Some(player)))
+            }
+            PlayerMeasure::LifeLost => self.player_fact(player, vizier_rules::PlayerFact::LifeLost),
+            PlayerMeasure::DamageTaken => RuntimeQueries::player_damage_this_turn(self, player),
+            PlayerMeasure::CardsDrawn => RuntimeQueries::player_cards_drawn_this_turn(self, player),
+            PlayerMeasure::Speed => RuntimeQueries::player_speed(self, player),
+            PlayerMeasure::LibrarySize => {
+                self.player(player)?;
+                self.region_object_count(self.location(ZoneKind::Library, Some(player)))
+            }
+        }
+    }
+
     fn player_speed(&self, player: PlayerId) -> Option<i64> {
         Some(i64::from(self.player(player)?.speed.value))
+    }
+
+    fn opponent_count(&self, player: PlayerId) -> Option<i64> {
+        self.count_matching_opponents(player, |_| true)
+    }
+
+    fn player_starting_life(&self, player: PlayerId) -> Option<i64> {
+        Some(self.player(player)?.starting_life.get())
     }
 
     fn player_life_total(&self, player: PlayerId) -> Option<i64> {
@@ -1349,11 +2020,47 @@ impl RuntimeQueries for RulesQuery<'_> {
         crate::game::countered_creatures::count(*self, player, counter).ok()
     }
 
+    fn object_is_modified(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        let id = match object {
+            ObjectReference::Live(id) => id,
+            // Its last known information (rule 603.10a).
+            ObjectReference::LastKnown(id) => {
+                return super::object_state::last_known_modified(self, *id);
+            }
+        };
+        self.reference_object(object)?;
+        let current = self.current_characteristics_shared(*id).ok()?;
+        crate::state::characteristics::is_modified(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            *id,
+            &current,
+        )
+        .ok()
+    }
+    fn object_reference_has_counter(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        Some(
+            self.reference_object(object)?
+                .counters
+                .values()
+                .any(|count| count.get() > 0),
+        )
+    }
     fn object_reference_counter_count(
         &self,
         object: &crate::state::ObjectReference,
         counter_kind: i64,
     ) -> Option<i64> {
+        // No counter kind has the tag zero: it asks for the counters of
+        // every kind together (rule 122.1).
+        if counter_kind == 0 {
+            return self
+                .reference_object(object)?
+                .counters
+                .values()
+                .try_fold(0_i64, |total, count| total.checked_add(count.get().max(0)));
+        }
         let kind = crate::game::source_counter::kind_id_from_runtime_tag(counter_kind)?;
         Some(
             self.reference_object(object)?
@@ -1383,6 +2090,39 @@ impl RuntimeQueries for RulesQuery<'_> {
         )
     }
 
+    fn damage_until_lethal(
+        &self,
+        target: &crate::state::TargetRef,
+        source: &ObjectReference,
+    ) -> Option<i64> {
+        let crate::state::TargetRef::Object(object) = *target else {
+            return None;
+        };
+        let characteristics = self.current_characteristics_shared(object).ok()?;
+        let Some(toughness) = characteristics.toughness else {
+            return Some(i64::MAX);
+        };
+        let crate::state::ObjectRole::Permanent(permanent) =
+            &self.state.objects().get(object)?.role
+        else {
+            return None;
+        };
+        let remaining = toughness
+            .get()
+            .saturating_sub(permanent.damage.marked.get())
+            .max(0);
+        let deathtouch = RuntimeQueries::object_has_keyword(
+            self,
+            source,
+            vizier_content_magic::GrantedKeyword::Deathtouch,
+        )?;
+        Some(if deathtouch {
+            remaining.min(1)
+        } else {
+            remaining
+        })
+    }
+
     fn object_counter_count(
         &self,
         target: &crate::state::TargetRef,
@@ -1393,6 +2133,77 @@ impl RuntimeQueries for RulesQuery<'_> {
 
     fn player_gained_life_this_turn(&self, player: PlayerId) -> Option<bool> {
         crate::game::infusion::active(*self, player)
+    }
+    fn player_cards_drawn_this_turn(&self, player: PlayerId) -> Option<i64> {
+        let usage = &self.player(player)?.turn_usage;
+        Some(if usage.turn == self.active_flow().turn.turn {
+            usage.cards_drawn.get()
+        } else {
+            0
+        })
+    }
+
+    fn player_spells_cast_this_turn(
+        &self,
+        player: PlayerId,
+        qualifier: Option<vizier_content_magic::SpellCastQualifier>,
+    ) -> Option<i64> {
+        let usage = &self.player(player)?.turn_usage;
+        Some(if usage.turn == self.active_flow().turn.turn {
+            qualifier
+                .map_or(usage.spells_cast, |kind| {
+                    usage.qualified_spells_cast[kind.index()]
+                })
+                .get()
+        } else {
+            0
+        })
+    }
+    fn player_graveyard_card_type_count(&self, player: PlayerId) -> Option<i64> {
+        self.player_graveyard_types(player, None)
+    }
+    fn player_party_size(&self, player: PlayerId) -> Option<i64> {
+        crate::game::cost_party::count(*self, player).map(i64::from)
+    }
+    fn player_fact(&self, player: PlayerId, fact: vizier_rules::PlayerFact) -> Option<i64> {
+        crate::game::player_facts::read(*self, player, fact)
+    }
+    fn object_player(
+        &self,
+        kind: vizier_rules::QueryKind,
+        object: &ObjectReference,
+    ) -> RuntimeLookup<PlayerId> {
+        crate::game::player_relations::object_player(*self, kind, object)
+    }
+    fn object_chose_anchor_word(&self, object: &ObjectReference, word: i64) -> Option<bool> {
+        crate::game::player_relations::chose_anchor_word(*self, object, word)
+    }
+
+    fn attacked_recipient(
+        &self,
+        attacker: &ObjectReference,
+    ) -> crate::game::evaluator::RuntimeLookup<crate::state::TargetRef> {
+        crate::game::player_relations::attacked_recipient(*self, attacker)
+    }
+    fn players_relation(
+        &self,
+        kind: vizier_rules::QueryKind,
+        first: PlayerId,
+        second: PlayerId,
+    ) -> Option<bool> {
+        crate::game::player_relations::players_relation(*self, kind, first, second)
+    }
+    fn moves_this_turn(
+        &self,
+        moves: vizier_rules::HistoryMoveQuery,
+        predicate: Option<&vizier_rules::ObjectPredicate>,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<i64> {
+        crate::game::filtered_history::count(*self, moves, predicate, inputs, substitutions)
+    }
+    fn player_life_gained_this_turn(&self, player: PlayerId) -> Option<i64> {
+        crate::game::infusion::amount(*self, player)
     }
     fn player_nonhand_spells_cast_this_turn(&self, player: PlayerId) -> Option<i64> {
         let usage = &self.player(player)?.turn_usage;
@@ -1427,16 +2238,30 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::game::void_history::condition(*self))
     }
 
+    fn filtered_creature_deaths_this_turn(
+        &self,
+        player: vizier_core::PlayerId,
+        filter: vizier_rules::CreatureDeathFilter,
+    ) -> Option<i64> {
+        super::death_history::filtered(*self, player, filter)
+    }
+
     fn creatures_died_this_turn(&self) -> Option<i64> {
         super::death_history::creatures_died_this_turn(self).ok()
     }
 
     fn target_controller(&self, target: &crate::state::TargetRef) -> Option<PlayerId> {
         match target {
-            crate::state::TargetRef::Object(object) => {
+            crate::state::TargetRef::Object(object) if self.object(*object).is_some() => {
                 self.current_characteristics_shared(*object)
                     .ok()?
                     .controller
+            }
+            // The target has left: its last known controller (rule 608.2h).
+            crate::state::TargetRef::Object(object) => {
+                let mut departed = ObjectReference::Live(*object);
+                self.resume_information_reference(&mut departed)?;
+                self.object_controller(&departed)
             }
             crate::state::TargetRef::Player(player) => self.player(*player).map(|_| *player),
             crate::state::TargetRef::Team(_) => None,
@@ -1469,19 +2294,33 @@ impl RuntimeQueries for RulesQuery<'_> {
         let crate::state::TargetRef::Object(object) = target else {
             return None;
         };
-        self.current_characteristics_shared(*object)
-            .ok()?
-            .power
-            .map(crate::state::GameInt::get)
+        // CR 608.2h: an earlier instruction can move the target that this
+        // one reads.
+        match self
+            .as_it_last_was(&ObjectReference::Live(*object))?
+            .as_ref()
+        {
+            ObjectReference::Live(object) => {
+                self.current_characteristics_shared(*object).ok()?.power
+            }
+            ObjectReference::LastKnown(known) => self.last_known(*known)?.characteristics.power,
+        }
+        .map(crate::state::GameInt::get)
     }
 
     fn target_toughness(&self, target: &crate::state::TargetRef) -> Option<i64> {
         let crate::state::TargetRef::Object(object) = target else {
             return None;
         };
-        self.current_characteristics_shared(*object)
-            .ok()?
-            .toughness
-            .map(crate::state::GameInt::get)
+        match self
+            .as_it_last_was(&ObjectReference::Live(*object))?
+            .as_ref()
+        {
+            ObjectReference::Live(object) => {
+                self.current_characteristics_shared(*object).ok()?.toughness
+            }
+            ObjectReference::LastKnown(known) => self.last_known(*known)?.characteristics.toughness,
+        }
+        .map(crate::state::GameInt::get)
     }
 }

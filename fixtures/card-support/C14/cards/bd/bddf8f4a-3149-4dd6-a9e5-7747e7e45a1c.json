@@ -5,8 +5,15 @@
   "collector_numbers": [
     "217"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MH3.sylvan-safekeeper",
+    "set.MH3.sylvan-safekeeper-own",
+    "set.MH3.sylvan-safekeeper-theirs"
+  ]
 }

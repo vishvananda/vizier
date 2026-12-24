@@ -5,8 +5,15 @@
   "collector_numbers": [
     "143"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell"
+  ],
+  "set_cases": [
+    "set.DSC.tainted-wood",
+    "set.DSC.tainted-wood-black",
+    "set.DSC.tainted-wood-colorless",
+    "set.DSC.tainted-wood-no-swamp"
+  ]
 }

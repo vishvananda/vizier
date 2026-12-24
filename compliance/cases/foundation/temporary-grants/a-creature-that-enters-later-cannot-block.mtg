@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_creature_that_enters_later_cannot_block";
+case = "Falter also stops a creature that enters after it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-creature-that-enters-later-cannot-block"];
+covers = ["509.1b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d4b50749-a016-4aff-8d70-a1707cabf57b" as $falter { owner = A; zone = hand; }
+  card oracle "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b" as $late { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $falter;
+  checkpoint;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B activate $f1 ability printed 1;
+  B activate $f2 ability printed 1;
+  B activate $f3 ability printed 1;
+  B activate $f4 ability printed 1;
+  B cast $late hold;
+  B pass priority;
+  A pass priority;
+  B block [$late -> $attacker];
+}

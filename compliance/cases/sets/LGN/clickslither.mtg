@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LGN.clickslither";
+case = "Clickslither attacks on the turn it came, gets +2/+2 and trample for a sacrificed Goblin, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Clickslither"];
+covers = ["702.10b", "702.19b", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 1 };
+  mana B = {};
+  card oracle "436f9a5d-ec26-4c88-9851-b88fe742fa67" as $card { owner = A; zone = hand; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { sacrifice = $goblin; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bear: 2, B: 3];
+}

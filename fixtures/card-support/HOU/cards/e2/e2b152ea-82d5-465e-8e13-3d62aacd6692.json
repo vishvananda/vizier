@@ -5,8 +5,16 @@
   "collector_numbers": [
     "154"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_top.land_taken",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.HOU.reason",
+    "set.HOU.reason-graveyard",
+    "set.HOU.reason-hand",
+    "set.HOU.reason-yes-land"
+  ]
 }

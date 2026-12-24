@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MOM.captive-weird";
+case = "The Weird transforms by paying two life, exiles the top card, and the card is cast in the next turn while the Conjurer can attack for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Captive Weird // Compleated Conjurer"];
+covers = ["107.4f", "701.27a", "603.2", "611.2a", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "ac5487ba-6d6e-47ee-ae29-776e186789cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ex; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b3; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ex targeting B;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

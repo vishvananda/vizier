@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOM.lifesmith";
+case = "An artifact spell lets A pay one to gain three life, A can decline, and a creature spell triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Lifesmith"];
+covers = ["603.2", "118.12", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "95f5c0ac-8835-4b31-863b-84f5273aac50" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 hold;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+  A cast $m2 hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $bear hold;
+  A pass priority; B pass priority;
+}

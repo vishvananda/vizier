@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BRO.symmetry-matrix";
+case = "A creature of its controller with equal power and toughness lets the controller pay one to draw, and other creatures do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Symmetry Matrix"];
+covers = ["603.2", "603.6a", "118.12", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 4 };
+  mana B = { white: 1 };
+  card oracle "2f6d129c-e6ad-4f35-b8b1-56a101fdd5db" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear2 { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $bear;
+  A payment auto;
+  A cast $piker;
+  A cast $bear2;
+  A payment cancel;
+  A pass priority;
+  B cast $guard;
+}

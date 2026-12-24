@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.second_effect.stolen_creature";
+case = "Traitorous Instinct takes, untaps, pumps and hastens one creature, and all of it ends at cleanup";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "second-effect", "persistence:second-effect-stolen-creature"];
+covers = ["514.2", "608.2c", "611.2a", "613.7b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "92d2df7e-9f5c-4c28-a891-b69010bc0001" as $instinct { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { controlled_since = before_current_turn; tapped = true; owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $instinct targeting $giant;
+  checkpoint;
+  A attack [$giant] at B;
+  B attack [$giant] at A;
+}

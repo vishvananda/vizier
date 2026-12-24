@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BBD.chakram-slinger";
+case = "Chakram Slinger taps to deal two damage to the targeted player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Chakram Slinger"];
+covers = ["602.2b", "120.3a", "702.124a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5a2568fd-4c22-413e-87e2-a384002ded38" as $new { owner = A; zone = hand; }
+  card oracle "5a2568fd-4c22-413e-87e2-a384002ded38" as $sling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "8ad2ecd5-2d50-4a54-a672-335d7e636a5a" as $mate; }
+}
+
+actions {
+  A activate $sling ability printed 2 targeting B;
+  A cast $new;
+  A choose for $new choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $new choice 0 = true;
+  A choose for $new choice 0 = $mate;
+}

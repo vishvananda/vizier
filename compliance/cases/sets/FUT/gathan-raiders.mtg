@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FUT.gathan-raiders";
+case = "Raiders is cast face down and turned face up by discarding the last card, then it gets the hellbent bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Gathan Raiders"];
+covers = ["702.37a", "702.37e", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "31ea0a21-9c47-4917-9df9-3469b6e5243d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2 choosing { discard = $bear; };
+}

@@ -64,7 +64,7 @@ pub(super) fn export(
     };
     // Complete equality rejects stale captures, changed historical query
     // results and any prefix this bounded production replay cannot retain.
-    if rebuilt != *evaluation {
+    if !crate::game::resolution_evaluation::same_pending(engine, &rebuilt, evaluation) {
         return Ok(None);
     }
     let Some(subject) = pending_resolution_subject(engine, cursor, context)? else {

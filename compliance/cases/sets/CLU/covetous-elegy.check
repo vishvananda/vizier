@@ -1,0 +1,15 @@
+legal;
+$a1.zone = battlefield;
+$a2.zone = A.graveyard;
+$a3.zone = A.graveyard;
+$b1.zone = battlefield;
+$b2.zone = battlefield;
+$b3.zone = B.graveyard;
+$land.zone = battlefield;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.tapped = true;
+$created_token_1.controller = A;
+$created_token_2.tapped = true;
+$created_token_2.controller = A;
+$created_token_3.zone = absent;
+stack.objects = [];

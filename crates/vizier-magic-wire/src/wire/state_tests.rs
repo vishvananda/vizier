@@ -421,6 +421,7 @@ fn state_with_complete_combat() -> EditableState {
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
+        declared_defenders: std::collections::BTreeSet::new(),
         player_attacks: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: CombatStage::Damage,
@@ -472,7 +473,7 @@ fn state_with_complete_combat() -> EditableState {
                 declared_at: EventSeq(8),
             },
         ],
-        damage_step: Some(DamageStepState {
+        damage_step: Some(Box::new(DamageStepState {
             kind: DamageStepKind::FirstStrike,
             assignment_phase: vizier_magic::state::DamageAssignmentPhase::Blockers,
             first_step_occurred: true,
@@ -494,7 +495,7 @@ fn state_with_complete_combat() -> EditableState {
                     },
                 ],
             }],
-        }),
+        })),
     };
     let address = *state.scheduler.runnable.front().expect("root flow");
     let flow = state

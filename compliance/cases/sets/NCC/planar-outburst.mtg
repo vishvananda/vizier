@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NCC.planar-outburst";
+case = "Planar Outburst destroys nonland creatures of both players, and awakened it then makes a land a 0/0 Elemental with four counters and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Planar Outburst"];
+covers = ["701.8a", "702.113a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, colorless: 8 };
+  mana B = {};
+  card oracle "ff0d05b9-0c9c-4217-abd2-7e7757a0c4c9" as $normal { owner = A; zone = hand; }
+  card oracle "ff0d05b9-0c9c-4217-abd2-7e7757a0c4c9" as $awaken { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $late { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A play $land;
+  A cast $awaken choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+  A attack [$land] at B;
+}

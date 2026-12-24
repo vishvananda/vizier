@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.razorgrass-ambush-tapped";
+case = "Declining the payment, the land enters tapped and no life is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Razorgrass Ambush // Razorgrass Field"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "5da954fa-9001-4557-825c-1462035d21ed" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+  A choose for $card choice 0 = 1;
+}

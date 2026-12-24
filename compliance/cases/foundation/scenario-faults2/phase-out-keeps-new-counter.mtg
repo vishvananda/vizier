@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.scenario_faults2.phase_out_keeps_new_counter";
+case = "A creature gets a counter and then phases out with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["122.1", "608.2c", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "82506e51-3fe1-446f-83c9-69e67583cefc" as $slip { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $slip targeting $bears;
+}

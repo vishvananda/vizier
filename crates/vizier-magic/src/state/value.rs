@@ -5,6 +5,14 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::{CardComponentId, DesignationKindId, LastKnownId, RuleTag};
 
+/// Declaration history read by attack eligibility queries (CR 508.1).
+pub(crate) const COULD_ATTACK: DesignationKindId = DesignationKindId(31);
+/// On an attacker: the player it was declared to attack, or whose
+/// planeswalker or battle it was declared to attack (rule 508.5).
+pub(crate) const DECLARED_DEFENDER: DesignationKindId = DesignationKindId(35);
+/// On an attacking player: a player they attacked this turn.
+pub(crate) const ATTACKED_PLAYER: DesignationKindId = DesignationKindId(36);
+
 pub const CLASS_LEVEL_DESIGNATION: DesignationKindId = DesignationKindId(14);
 pub const CHOSEN_BASIC_LAND_TYPE_DESIGNATION: DesignationKindId = DesignationKindId(3);
 pub const CHOSEN_PLAYER_DESIGNATION: DesignationKindId = DesignationKindId(4);
@@ -15,6 +23,8 @@ pub const CHOSEN_CREATURE_TYPE_DESIGNATION: DesignationKindId = DesignationKindI
 /// Provisional chosen-card-type tag for entry declarations.
 pub const CHOSEN_CARD_TYPE_DESIGNATION: DesignationKindId = DesignationKindId(33);
 pub const CHOSEN_CARD_NAME_DESIGNATION: DesignationKindId = DesignationKindId(8);
+/// The anchor word a permanent's controller chose, as its tag.
+pub const CHOSEN_ANCHOR_WORD_DESIGNATION: DesignationKindId = DesignationKindId(60);
 pub const BLOCKED_SINCE_UPKEEP_DESIGNATION: DesignationKindId = DesignationKindId(9);
 pub const BLOCKED_THIS_TURN_DESIGNATION: DesignationKindId = DesignationKindId(10);
 pub const SUSPECTED_DESIGNATION: DesignationKindId = DesignationKindId(22);
@@ -22,6 +32,14 @@ pub const SADDLED_DESIGNATION: DesignationKindId = DesignationKindId(17);
 pub const SOLVED_DESIGNATION: DesignationKindId = DesignationKindId(25);
 pub const ENDURING_STORY_DESIGNATION: DesignationKindId = DesignationKindId(30);
 pub const RIOT_HASTE_DESIGNATION: DesignationKindId = DesignationKindId(26);
+/// Haste that spent mana gave the spell this permanent was (CR 106.6a).
+pub const MANA_HASTE_DESIGNATION: DesignationKindId = DesignationKindId(42);
+/// The times that the spell which became this permanent was kicked.
+pub const KICKER_DESIGNATION: DesignationKindId = DesignationKindId(37);
+/// The optional costs paid for the spell that this permanent was (CR 400.7d).
+pub const CAST_COSTS_DESIGNATION: DesignationKindId = DesignationKindId(63);
+/// The value of X of the spell that became the permanent (rule 107.3m).
+pub const CAST_X_DESIGNATION: DesignationKindId = DesignationKindId(107_013);
 pub const RENOWNED_DESIGNATION: DesignationKindId = DesignationKindId(20);
 pub const MONARCH_DESIGNATION: DesignationKindId = DesignationKindId(21);
 pub const TRANSFORMED_AT_DESIGNATION: DesignationKindId = DesignationKindId(19);

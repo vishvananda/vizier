@@ -32,7 +32,7 @@ pub(super) fn push(
     push_continuous_effect(
         engine,
         effect_ids,
-        ContinuousEffectContext::for_stack_ability(source, ability),
+        ContinuousEffectContext::for_stack_ability(engine.pack.catalog(), source, ability),
         &ContinuousEffectRequest {
             resolution: request.resolution,
             ability: request.definition,

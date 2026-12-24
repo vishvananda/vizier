@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.exile_links.exile_record_look_outlives_source";
+case = "The controller of Bane Alley Broker keeps looking at its face-down card after the Broker dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "exile-links", "persistence:exile-record-face-down-look"];
+covers = ["406.3", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4993e373-4b76-4582-a789-6a3123e7ca89" as $broker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $drawn { owner = A; zone = library; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  A activate $broker ability printed 1;
+  A choose for $broker choice 0 = [$drawn];
+  checkpoint;
+  A pass priority;
+  B cast $murder targeting $broker;
+  checkpoint;
+  A pass priority;
+}

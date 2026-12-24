@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WWK.hedron-rover";
+case = "Hedron Rover gets the bonus when a land of its controller enters and the opposing copy does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Hedron Rover"];
+covers = ["603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1b2826ea-a3d5-4b8a-b362-0b0880d1cc48" as $construct { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b2826ea-a3d5-4b8a-b362-0b0880d1cc48" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

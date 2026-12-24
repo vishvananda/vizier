@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MRD.rustspore-ram";
+case = "Rustspore Ram destroys the chosen Equipment when it enters and leaves another Equipment and a non-Equipment artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Rustspore Ram"];
+covers = ["603.6a", "115.1d", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "a45b3934-1c9b-4cff-98b1-c9ac2f7759ea" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sword;
+  A pass priority;
+  B pass priority;
+}

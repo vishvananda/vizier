@@ -6,7 +6,15 @@
     "167"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.BRO.argothian-opportunist",
+    "set.BRO.argothian-opportunist-kind",
+    "set.BRO.argothian-opportunist-mana",
+    "set.BRO.argothian-opportunist-restrict"
+  ]
 }

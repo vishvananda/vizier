@@ -1,0 +1,14 @@
+legal;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$top.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white, black];
+$created_token_1.subtypes = ["Spirit"];
+$thopter.damage = 1;
+A.life = 20;
+battlefield.objects = [$thopter, $created_token_1];

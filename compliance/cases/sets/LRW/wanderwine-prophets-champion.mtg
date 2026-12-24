@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.wanderwine-prophets-champion";
+case = "Wanderwine Prophets champions another Merfolk, and that card returns when the Prophets leave the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Wanderwine Prophets"];
+covers = ["702.72a", "607.2", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "9ab36915-b600-4970-961a-403f5da0dba1" as $card { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $fish;
+  A cast $m targeting $card;
+}

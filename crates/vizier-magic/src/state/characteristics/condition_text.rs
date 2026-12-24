@@ -100,11 +100,43 @@ pub(super) fn substitute_static_selector<'a>(
                 if result.color == Some(runtime_color_to_mana(from)) {
                     result.to_mut().color = Some(runtime_color_to_mana(to));
                 }
+                if result.predicate.is_some()
+                    && let Some(predicate) = result.to_mut().predicate.as_mut()
+                {
+                    crate::game::static_predicate::respell_colors(
+                        &mut predicate.predicate,
+                        std::slice::from_ref(substitution),
+                    );
+                }
             }
             TextWordSubstitution::BasicLandType { from, to } => {
                 let Some(from) = catalog.registries.subtypes.id_for(from.oracle_name()) else {
                     continue;
                 };
+                let words = |result: &StaticSelectorDefinition| {
+                    result.predicate.as_deref().is_some_and(|predicate| {
+                        predicate
+                            .inputs
+                            .contains(&vizier_content_magic::TargetPredicateInput::Subtype(from))
+                    })
+                };
+                if words(&result) {
+                    let to = catalog
+                        .registries
+                        .subtypes
+                        .id_for(to.oracle_name())
+                        .ok_or(CharacteristicError::UnknownEffectSelector)?;
+                    let inputs = result
+                        .to_mut()
+                        .predicate
+                        .iter_mut()
+                        .flat_map(|p| &mut p.inputs);
+                    for input in inputs {
+                        if *input == vizier_content_magic::TargetPredicateInput::Subtype(from) {
+                            *input = vizier_content_magic::TargetPredicateInput::Subtype(to);
+                        }
+                    }
+                }
                 if result.subtypes.contains(&from) {
                     let to = catalog
                         .registries

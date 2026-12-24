@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MRD.leveler";
+case = "Leveler exiles every card of the library of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Leveler"];
+covers = ["603.6a", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "ba1d34ab-7529-4f47-a5e7-7d8f66d7b901" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l3; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs; }
+}
+
+actions {
+  A cast $card;
+}

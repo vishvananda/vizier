@@ -1,39 +1,5 @@
 //! CR 702.32: numbered entry replacement and mandatory controller-upkeep trigger.
-use crate::{AbilityAst, CounterKind, EffectCondition, EffectSpec, ResolutionNumberExpression};
-
-pub(super) fn fading(count: u32) -> Vec<(AbilityAst, &'static str, &'static str)> {
-    let counter = CounterKind::Fade;
-    vec![
-        (
-            crate::ability_spec::static_effect_ast(EffectSpec::EntersWithCounters {
-                counter,
-                count: crate::EntryCounterAmount::Expression(crate::NumberExpr::Constant(
-                    i64::from(count),
-                )),
-            }),
-            "keyword.fading.entry",
-            "keyword.fading.entry",
-        ),
-        (
-            crate::ability_spec::step_trigger_ast(
-                crate::TriggerStep::Upkeep,
-                crate::TriggerControllerScope::SourceController,
-                crate::SourceTapCondition::Any,
-                EffectSpec::Conditional {
-                    condition: EffectCondition::SourceCounterCountAtLeast { counter, count: 1 },
-                    effect: Box::new(EffectSpec::ChangeSourceCounters {
-                        counter,
-                        amount: ResolutionNumberExpression::Constant(-1),
-                        maximum: None,
-                    }),
-                    otherwise: Some(Box::new(EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice)),
-                },
-            ),
-            "keyword.fading.upkeep",
-            "keyword.fading.upkeep",
-        ),
-    ]
-}
+use crate::{EffectCondition, EffectSpec, ResolutionNumberExpression};
 
 pub(super) fn lower_counter_fallback(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     let [

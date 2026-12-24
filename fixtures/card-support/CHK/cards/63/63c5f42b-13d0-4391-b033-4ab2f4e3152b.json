@@ -5,8 +5,19 @@
   "collector_numbers": [
     "89"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.CHK.soratami-rainshaper",
+    "set.CHK.soratami-rainshaper-fly",
+    "set.CHK.soratami-rainshaper-flying",
+    "set.CHK.soratami-rainshaper-own",
+    "set.CHK.soratami-rainshaper-response",
+    "set.CHK.soratami-rainshaper-shroud",
+    "set.CHK.soratami-rainshaper-theirs"
+  ]
 }

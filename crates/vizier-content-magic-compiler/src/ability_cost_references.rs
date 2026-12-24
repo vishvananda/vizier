@@ -1,10 +1,28 @@
 //! Registry references from common costs and Magic compound cost leaves.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use crate::ability_spec::PermanentAlternativeSpec as PermanentAlternative;
 use crate::{
     AdditionalCostExtension as Extension, AdditionalCostSpec, GrantedKeyword, PermanentType,
 };
+fn alternative_predicate(
+    permanent: Option<&PermanentAlternative>,
+) -> Option<&crate::TargetSpecPredicate> {
+    match permanent {
+        Some(PermanentAlternative::Sacrifice(predicate) | PermanentAlternative::Tap(predicate)) => {
+            Some(predicate)
+        }
+        Some(PermanentAlternative::Blight(_)) | None => None,
+    }
+}
+
 pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
     match cost {
+        AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => permanent_types(each),
+        AdditionalCostSpec::Extension(Extension::Alternatives { permanent, .. }) => {
+            alternative_predicate(permanent.as_ref())
+                .map(crate::TargetSpecPredicate::permanent_types)
+                .unwrap_or_default()
+        }
         AdditionalCostSpec::Extension(Extension::CraftMaterials(recipe)) => recipe
             .materials
             .iter()
@@ -23,7 +41,9 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
         }
         | AdditionalCostSpec::Sacrifice(predicate)
         | AdditionalCostSpec::Extension(
-            Extension::SacrificePermanentWithManaValue { predicate, .. }
+            Extension::RemoveCountersExact { predicate, .. }
+            | Extension::RemoveAnyCounters { predicate, .. }
+            | Extension::SacrificePermanentWithManaValue { predicate, .. }
             | Extension::SacrificePermanentOrPay { predicate, .. }
             | Extension::SacrificePermanentOrPayMana { predicate, .. }
             | Extension::SacrificeAnotherPermanent(predicate)
@@ -41,6 +61,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
         }) => permanent_types.clone(),
         AdditionalCostSpec::Extension(
             Extension::Blight(_)
+            | Extension::BlightX
             | Extension::SacrificeAttachedCreature
             | Extension::TapCreaturesTotalPower { .. },
         ) => {
@@ -50,23 +71,35 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             permanent_type,
             ..
         }) => vec![*permanent_type],
+        AdditionalCostSpec::Extension(Extension::DiscardXCards(permanent_type)) => {
+            permanent_type.iter().copied().collect()
+        }
         AdditionalCostSpec::Extension(
             Extension::CollectEvidence(_)
             | Extension::Flash(_)
             | Extension::Waterbend(_)
+            | Extension::DiscardHand
+            | Extension::MoveLibraryTop { .. }
+            | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
             | Extension::SacrificeTokenSubtype(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
             | Extension::ExileTopCardOfYourGraveyard
+            | Extension::SacrificeGrantingObject
+            | Extension::UnattachGrantingObject
+            | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
             | Extension::DiscardCard { .. }
+            | Extension::ExileCardFromHand { .. }
+            | Extension::RevealCardsFromHand { .. }
             | Extension::DiscardLastCardDrawnThisTurn
-            | Extension::DiscardRandomCards(_),
+            | Extension::DiscardRandomCards(_)
+            | Extension::DiscardMatching { .. },
         )
         | AdditionalCostSpec::PutSourceCounters { .. }
         | AdditionalCostSpec::RemoveSourceCounters { .. }
@@ -77,6 +110,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
 
 pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
     match cost {
+        AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => token_subtype(each),
         AdditionalCostSpec::Extension(
             Extension::Behold { subtype, .. } | Extension::SacrificeTokenSubtype(subtype),
         ) => Some(subtype.as_str()),
@@ -88,6 +122,8 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             Extension::CollectEvidence(_)
             | Extension::Flash(_)
             | Extension::Waterbend(_)
+            | Extension::DiscardHand
+            | Extension::PayPlayerCounters { .. }
             | Extension::CraftMaterials(_)
             | Extension::SacrificePermanentWithManaValue { .. }
             | Extension::SacrificePermanentOrPay { .. }
@@ -99,12 +135,17 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::ReturnPermanentsToHand { .. }
             | Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
+            | Extension::SacrificeGrantingObject
+            | Extension::UnattachGrantingObject
+            | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::TapPermanentCount { .. }
             | Extension::UntapPermanentCount { .. }
             | Extension::TapCreaturesTotalPower { .. }
             | Extension::Blight(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
+            | Extension::BlightX
+            | Extension::DiscardXCards(_)
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::ForecastReveal { .. }
@@ -112,8 +153,15 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::DiscardChosenCard
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
+            | Extension::ExileCardFromHand { .. }
+            | Extension::RevealCardsFromHand { .. }
             | Extension::DiscardLastCardDrawnThisTurn
-            | Extension::DiscardRandomCards(_),
+            | Extension::DiscardRandomCards(_)
+            | Extension::Alternatives { .. }
+            | Extension::DiscardMatching { .. }
+            | Extension::RemoveCountersExact { .. }
+            | Extension::RemoveAnyCounters { .. }
+            | Extension::MoveLibraryTop { .. },
         )
         | AdditionalCostSpec::Exile(_)
         | AdditionalCostSpec::Exhaust(_)
@@ -124,6 +172,19 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
 
 pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
     match cost {
+        AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => subtypes(each),
+        AdditionalCostSpec::Extension(Extension::Alternatives {
+            permanent, discard, ..
+        }) => alternative_predicate(permanent.as_ref())
+            .into_iter()
+            .flat_map(|predicate| predicate.subtypes())
+            .chain(
+                discard
+                    .iter()
+                    .filter_map(|discard| discard.object.as_ref())
+                    .flat_map(crate::ability_spec::SelectionPredicateSpec::subtypes),
+            )
+            .collect(),
         AdditionalCostSpec::Extension(Extension::CraftMaterials(recipe)) => recipe
             .materials
             .iter()
@@ -134,13 +195,18 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
                 | vizier_content_magic::craft::CraftMaterial::NonlandWithActivatedAbility => None,
             })
             .collect(),
+        AdditionalCostSpec::Extension(Extension::DiscardMatching { object, .. }) => {
+            object.subtypes().collect()
+        }
         AdditionalCostSpec::RemoveCounters {
             selection: predicate,
             ..
         }
         | AdditionalCostSpec::Sacrifice(predicate)
         | AdditionalCostSpec::Extension(
-            Extension::SacrificePermanentWithManaValue { predicate, .. }
+            Extension::RemoveCountersExact { predicate, .. }
+            | Extension::RemoveAnyCounters { predicate, .. }
+            | Extension::SacrificePermanentWithManaValue { predicate, .. }
             | Extension::SacrificePermanentOrPay { predicate, .. }
             | Extension::SacrificePermanentOrPayMana { predicate, .. }
             | Extension::SacrificeAnotherPermanent(predicate)
@@ -155,20 +221,30 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
         AdditionalCostSpec::Extension(
             Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::ExileTopCardOfYourGraveyard
+            | Extension::SacrificeGrantingObject
+            | Extension::UnattachGrantingObject
+            | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
+            | Extension::ExileCardFromHand { .. }
+            | Extension::RevealCardsFromHand { .. }
             | Extension::CollectEvidence(_)
             | Extension::Flash(_)
             | Extension::Waterbend(_)
+            | Extension::DiscardHand
+            | Extension::MoveLibraryTop { .. }
+            | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
             | Extension::SacrificeTokenSubtype(_)
             | Extension::SacrificeAttachedCreature
             | Extension::Blight(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
+            | Extension::BlightX
+            | Extension::DiscardXCards(_)
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::TapCreaturesTotalPower { .. }
@@ -184,13 +260,21 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
 
 pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
     match cost {
+        AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => supertypes(each),
+        AdditionalCostSpec::Extension(Extension::Alternatives { permanent, .. }) => {
+            alternative_predicate(permanent.as_ref())
+                .map(|predicate| predicate.supertypes())
+                .unwrap_or_default()
+        }
         AdditionalCostSpec::RemoveCounters {
             selection: predicate,
             ..
         }
         | AdditionalCostSpec::Sacrifice(predicate)
         | AdditionalCostSpec::Extension(
-            Extension::SacrificePermanentWithManaValue { predicate, .. }
+            Extension::RemoveCountersExact { predicate, .. }
+            | Extension::RemoveAnyCounters { predicate, .. }
+            | Extension::SacrificePermanentWithManaValue { predicate, .. }
             | Extension::SacrificePermanentOrPay { predicate, .. }
             | Extension::SacrificePermanentOrPayMana { predicate, .. }
             | Extension::SacrificeAnotherPermanent(predicate)
@@ -210,21 +294,32 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::DiscardChosenCard
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
+            | Extension::ExileCardFromHand { .. }
+            | Extension::RevealCardsFromHand { .. }
             | Extension::CollectEvidence(_)
             | Extension::Flash(_)
             | Extension::Waterbend(_)
+            | Extension::DiscardHand
+            | Extension::MoveLibraryTop { .. }
+            | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
             | Extension::SacrificeTokenSubtype(_)
             | Extension::SacrificeAttachedCreature
             | Extension::Blight(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
+            | Extension::BlightX
+            | Extension::DiscardXCards(_)
             | Extension::ExileTopCardOfYourGraveyard
+            | Extension::SacrificeGrantingObject
+            | Extension::UnattachGrantingObject
+            | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::TapCreaturesTotalPower { .. }
             | Extension::DiscardLastCardDrawnThisTurn
-            | Extension::DiscardRandomCards(_),
+            | Extension::DiscardRandomCards(_)
+            | Extension::DiscardMatching { .. },
         )
         | AdditionalCostSpec::PutSourceCounters { .. }
         | AdditionalCostSpec::RemoveSourceCounters { .. }
@@ -235,13 +330,21 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
 
 pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
     match cost {
+        AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => keywords(each),
+        AdditionalCostSpec::Extension(Extension::Alternatives { permanent, .. }) => {
+            alternative_predicate(permanent.as_ref())
+                .map(crate::TargetSpecPredicate::keywords)
+                .unwrap_or_default()
+        }
         AdditionalCostSpec::RemoveCounters {
             selection: predicate,
             ..
         }
         | AdditionalCostSpec::Sacrifice(predicate)
         | AdditionalCostSpec::Extension(
-            Extension::SacrificePermanentWithManaValue { predicate, .. }
+            Extension::RemoveCountersExact { predicate, .. }
+            | Extension::RemoveAnyCounters { predicate, .. }
+            | Extension::SacrificePermanentWithManaValue { predicate, .. }
             | Extension::SacrificePermanentOrPay { predicate, .. }
             | Extension::SacrificePermanentOrPayMana { predicate, .. }
             | Extension::SacrificeAnotherPermanent(predicate)
@@ -257,8 +360,14 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::CollectEvidence(_)
             | Extension::ExileTopCardOfYourGraveyard
+            | Extension::SacrificeGrantingObject
+            | Extension::UnattachGrantingObject
+            | Extension::PutOpponentExiledCardIntoGraveyard
             | Extension::Flash(_)
             | Extension::Waterbend(_)
+            | Extension::DiscardHand
+            | Extension::MoveLibraryTop { .. }
+            | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
             | Extension::CraftMaterials(_)
             | Extension::SacrificeTokenSubtype(_)
@@ -266,6 +375,8 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::Blight(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
+            | Extension::BlightX
+            | Extension::DiscardXCards(_)
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::TapCreaturesTotalPower { .. }
@@ -274,8 +385,11 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::DiscardChosenCard
             | Extension::DiscardLastCardDrawnThisTurn
             | Extension::DiscardRandomCards(_)
+            | Extension::DiscardMatching { .. }
             | Extension::DiscardPermanentsOfType { .. }
-            | Extension::DiscardCard { .. },
+            | Extension::DiscardCard { .. }
+            | Extension::ExileCardFromHand { .. }
+            | Extension::RevealCardsFromHand { .. },
         )
         | AdditionalCostSpec::PutSourceCounters { .. }
         | AdditionalCostSpec::RemoveSourceCounters { .. }

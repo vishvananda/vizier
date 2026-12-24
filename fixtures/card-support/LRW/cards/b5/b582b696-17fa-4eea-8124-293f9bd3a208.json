@@ -5,8 +5,15 @@
   "collector_numbers": [
     "123"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_kinds.shield_order",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.LRW.mad-auntie",
+    "set.LRW.mad-auntie-other",
+    "set.LRW.mad-auntie-selfb"
+  ]
 }

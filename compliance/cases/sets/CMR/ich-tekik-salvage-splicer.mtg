@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.ich-tekik-salvage-splicer";
+case = "Ich-Tekik creates a Golem and gets one counter on itself and on its controller's Golem when an artifact dies, but not when another creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ich-Tekik, Salvage Splicer"];
+covers = ["603.6a", "603.6c", "111.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4, red: 2 };
+  card oracle "fcbada94-54fe-4330-8303-c46162420228" as $ich { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = B; controller = B; zone = battlefield; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $theirgolem { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ich;
+  A cast $shock targeting $bear;
+  A cast $second targeting $construct;
+}

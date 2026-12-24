@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.qala-ajani-s-pridemate";
+case = "Qala gets a counter when her controller gains one life and gives only the other attacker plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Qala, Ajani's Pridemate"];
+covers = ["603.2", "122.1a", "613.4c", "508.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1fc1b0d7-7f15-4d00-bc8f-e06489afd425" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card, $friend] at B hold;
+  A pass priority;
+  B pass priority;
+}

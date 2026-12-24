@@ -1,0 +1,9 @@
+legal;
+$forest.power = 4;
+$forest.toughness = 4;
+$forest.card_types = ["Land", "Creature"];
+$forest.subtypes = ["Forest", "Elemental"];
+$forest.zone = battlefield;
+$blocker.zone = B.graveyard;
+B.life = 17;
+A.mana[0].amount = absent;

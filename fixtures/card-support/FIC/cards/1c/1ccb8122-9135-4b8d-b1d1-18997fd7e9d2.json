@@ -6,8 +6,17 @@
     "27",
     "195"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.life_amount.nested_gains"
+  ],
+  "set_cases": [
+    "set.FIC.summon-ixion",
+    "set.FIC.summon-ixion-leaves",
+    "set.FIC.summon-ixion-strike",
+    "set.FIC.summon-ixion-third",
+    "set.FIC.summon-ixion-three-targets"
+  ]
 }

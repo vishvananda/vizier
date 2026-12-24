@@ -25,6 +25,140 @@ compiler thread stack:
 RUST_MIN_STACK=33554432 python3 tools/engine-comparison/run.py
 ```
 
+## Search comparisons
+
+The default comparison uses the vertical slice. To measure the same
+game with the full supported catalog, build both revisions with
+`--features supported-pack` and save the executables separately. The
+scenario name gains a `-supported` suffix so the paired runner rejects a
+mixed comparison. Pack loading stays outside the timed loop. Include
+60, 240 and 960 cards per player to expose observers whose work grows
+with the number of unused cards in libraries.
+
+Use Cantrip's native release profile for both engines. Its benchmark profile
+inherits release. Build from a clean environment with the same Rust toolchain,
+Cantrip revision and system allocator for both Vizier revisions. Leave CPU,
+linker and allocator overrides unset. Exclude profile-guided builds and
+post-link rewriting from these measurements. `run.py` compares the two
+release profiles before building. Both runners reject common environment
+overrides. When comparing preserved binaries, check their build settings
+when you create them. Their hashes identify the executables but cannot
+verify which flags were used to build them.
+
+`--search-only` retains transcript preparation and priority checks. It times
+equal numbers of complete Search and Cantrip games, reversing engine order
+each round and checking final states outside the timer. Round zero warms
+both engines. The default mode also times Production and branch traversal.
+
+```sh
+RUST_MIN_STACK=33554432 cargo build --release --locked \
+  --manifest-path tools/engine-comparison/Cargo.toml --bin engine-comparison \
+  --target-dir target/engine-comparison
+target/engine-comparison/release/engine-comparison --search-only \
+  --games 24 --rounds 5 --deck-size 60
+```
+
+For a paired comparison, preserve the executable from each checkout with
+the same harness. Stop competing builds and keep the process on one idle
+physical core. On Linux, prefix the command with `taskset -c` and an
+available logical CPU number.
+
+```sh
+python3 tools/engine-comparison/compare-search.py \
+  --baseline /path/to/before --candidate /path/to/after \
+  --output target/performance/search --games 24 --rounds 5 --pairs 4 \
+  --deck-sizes 60 240
+```
+
+The runner reverses process order each pair. In the new output directory,
+`summary.json` records both binary hashes, the games, and the median thread
+CPU per game for both engines. Each ratio divides Search by Cantrip from the
+same executable. Keep all rounds and review the per-process load records
+alongside the ratios.
+
+For throughput across independent games, add `--group-width 4` to the
+Search command, the paired runner or the hardware counter runner. Both
+engines advance one command per game in turn until that group finishes.
+The last group can be shorter. Width one measures the scheduling overhead.
+Omit the option to measure ordinary sequential play. Keep widths separate
+when comparing binaries. The scripts check the reported width.
+
+The benchmark uses identical transcripts within a group. This measures
+reuse when games take similar paths. For an adaptive policy, pass a slice
+of independent Search engines to `MagicEngine::run_search_group`. Supply
+the next command for each position and use the original slice index to
+associate outcomes with positions. A policy may finish a line by returning
+`None`. The caller chooses the width by chunking its positions. This API
+discards completed history, so use disposable forks.
+
+### Search hardware counters on Linux
+
+Use the same default release executable for both engines. The runner
+uses Linux `perf` control pipes to enable events after warmup and game
+setup, then disable them before final-state comparisons and disposal.
+Each process plays both engines and counts only one. The order reverses
+between groups and between pairs. Each counter group must run without
+multiplexing. The commands below use Broadwell events. Check `perf list`
+on other CPUs and choose equivalent groups supported by that PMU.
+
+```sh
+binary=target/engine-comparison/release/engine-comparison
+python3 tools/engine-comparison/perf-search.py --binary "$binary" \
+  --output target/performance/counts-60 --cpu "$cpu" \
+  --games 16 --rounds 3 --pairs 3 --deck-size 60 \
+  --group cycles,instructions,icache.misses,icache.ifdata_stall,itlb_misses.walk_duration \
+  --group cycles,instructions,branches,branch-misses,int_misc.recovery_cycles \
+  --group cycles,instructions,cycle_activity.stalls_mem_any,cycle_activity.stalls_l1d_miss,cycle_activity.stalls_l2_miss \
+  --group cycles,instructions,idq_uops_not_delivered.core,uops_retired.retire_slots,uops_issued.any \
+  --group cycles,instructions,l2_rqsts.code_rd_hit,l2_rqsts.code_rd_miss,itlb_misses.walk_completed \
+  --group cycles,instructions,mem_load_uops_retired.l1_miss,mem_load_uops_retired.l2_miss,mem_load_uops_retired.l3_miss \
+  --group cycles,instructions,idq.dsb_uops,idq.mite_uops,dsb2mite_switches.penalty_cycles \
+  --group cycles,instructions,cycle_activity.stalls_total,resource_stalls.sb,dtlb_load_misses.walk_completed \
+  --group cycles,instructions,br_misp_retired.conditional,br_misp_retired.ret,idq_uops_not_delivered.cycles_0_uops_deliv.core
+```
+
+Set `cpu` to an idle logical CPU with an idle sibling. Repeat with
+`--deck-size 240` and a fresh output directory. The CSV files preserve
+each group. The summary takes the median per game across captures of each
+event. Inspect the counters together. A cycle can appear in multiple
+stall events, and counter diagnostics have their own overhead. Use the
+separate paired timing run for performance claims.
+
+For the [code footprint investigation](../../design/engine-performance.md#search-cache-misses-and-stalls),
+record samples in separate runs. These raw event selectors are specific
+to the Broadwell PMU. The first run samples cycles, instruction fetch
+stalls and mispredicted branches. The second captures short hardware
+call stacks for fetch stalls and load misses in L2.
+
+```sh
+python3 tools/engine-comparison/perf-search.py --binary "$binary" \
+  --output target/performance/locations --cpu "$cpu" --games 40 --rounds 18 \
+  --record 'cycles/period=350029/u,cpu/event=0x80,umask=0x4,period=100019/u,cpu/event=0xc5,umask=0x4,period=1801/upp'
+python3 tools/engine-comparison/perf-search.py --binary "$binary" \
+  --output target/performance/stacks --cpu "$cpu" --games 32 --rounds 8 \
+  --record 'cpu/event=0x80,umask=0x4,period=146969/u,cpu/event=0xd1,umask=0x10,period=2153/upp' \
+  --call-graph
+perf script --no-inline -F event,ip,sym,dso -i target/performance/stacks/0-0-raw_game_search.data
+```
+
+For each engine and event, group sampled instruction addresses into
+4 KiB pages and rank pages by sample count. Count the smallest set
+covering 90% of samples. Repeat with symbol names in place of pages.
+Keep processes separate because their addresses can differ. For call
+stacks count a function once per sample regardless of recursion.
+
+For independent captures without call stacks, use the same sample count
+for each event and engine. This reduces the bias from sampling one engine
+more often. The command reports the median over 15 reproducible draws
+without replacement. It ranks 64-byte, 256-byte and 4 KiB address regions
+and symbols separately. Use a sample count no larger than the smallest
+event count in any file.
+
+```sh
+python3 tools/engine-comparison/search-footprint.py --samples 10000 \
+  target/performance/locations/0-0-raw_game*.data
+```
+
 ## Instruction counts under load
 
 On supported macOS hosts, count process instructions and cycles around the same
@@ -439,22 +573,6 @@ These paths are local preserved binaries, not checked-in artifacts. Rebuilding
 another revision requires its matching source tree and the same sibling Cantrip
 revision. The resulting measurements cover raw execution and the existing
 traversal scenarios; they do not time a complete bot's policy and tree search.
-
-To isolate link-time optimization, compare two builds of the same revision.
-Keep the ordinary profile above as the baseline, then build the alternative in
-a separate target directory:
-
-```sh
-CARGO_PROFILE_RELEASE_LTO=thin cargo build --release --locked \
-  --manifest-path tools/engine-comparison/Cargo.toml \
-  --target-dir target/engine-comparison-thin --bin engine-comparison
-```
-
-Preserve that binary before repeating with `--features allocations`. Record
-the profile override alongside the binary fingerprints. Both engines in each
-binary receive the same settings; Cantrip is therefore also optimized in this
-experiment, and its time is not an unchanged control. Compare the resulting
-Vizier/Cantrip ratio as well as each engine's before/after time.
 
 ## Large allocation call sites
 

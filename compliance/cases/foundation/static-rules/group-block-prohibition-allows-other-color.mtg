@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_rules.group_block_prohibition_allows_other_color";
+case = "A creature that is not black can block under the prohibition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-rules", "foundation:5", "boundary:recipient-root-order", "persistence:static-rules-group-block-prohibition-allows-other-color"];
+covers = ["509.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cd854e00-c9da-4593-8402-4bae637f5185" as $light { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  checkpoint;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.goreclaw-terror-of-qal-sisma";
+case = "Goreclaw attacking gives its controller's creatures with power four or more plus one and trample and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Goreclaw, Terror of Qal Sisma"];
+covers = ["603.2", "611.2c", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "befb211f-37ca-4083-98d4-9ff1f28be3f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hill { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $boar, $hill] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$bear -> $boar];
+  A pass priority; B pass priority;
+  A assign combat_damage from $boar = [$bear: 2, B: 3];
+}

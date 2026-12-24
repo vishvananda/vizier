@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLC.flubs-the-fool-third-land";
+case = "Flubs allows only one additional land, so a third land play is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Flubs, the Fool"];
+covers = ["305.2", "305.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "29356966-652d-4456-84c8-7aeab5fc8d05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third; }
+}
+
+actions {
+  A play $first;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $junk;
+  A play $second;
+  A pass priority; B pass priority;
+  A play $third;
+}

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.NEM.aether-barrier";
+case = "Each player who casts a creature spell sacrifices a chosen permanent or pays one, and other spells are not taxed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Aether Barrier"];
+covers = ["603.2", "118.12a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0fe602b7-9f88-4d3d-af24-7790df867ed5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guardian { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $elf hold;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A choose for $card choice 0 = [$spare];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $guardian hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

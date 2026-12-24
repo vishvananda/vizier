@@ -34,13 +34,15 @@ impl MagicEngine {
                 ability.kind == vizier_content_magic::AbilityKind::Activated
                     && ability.active_zones.zones.contains(&zone)
                     && ability.activation.is_some()
-                    && (vizier_content_magic::decode_morph(self.pack.catalog(), ability).is_some()
+                    && (super::super::morph::is_printed_morph(&self.pack, ability)
                         || ability
                             .programs
                             .resolution
                             .and_then(|program| self.pack.catalog().program(program))
                             .is_some_and(|program| {
-                                super::super::program_action::turns_face_up(&program.operations)
+                                super::super::program_action::turns_source_face_up(
+                                    &program.operations,
+                                )
                             }))
             })
             .map(|ability| (ability.ordinal, ability))

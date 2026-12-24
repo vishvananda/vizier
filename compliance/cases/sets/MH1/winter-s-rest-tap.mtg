@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.winter-s-rest-tap";
+case = "Winter's Rest taps the enchanted creature when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Winter's Rest"];
+covers = ["603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "9df37d14-89fa-4a28-98ee-426062b5740d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+}

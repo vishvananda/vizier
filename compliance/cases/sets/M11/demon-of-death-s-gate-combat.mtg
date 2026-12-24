@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M11.demon-of-death-s-gate-combat";
+case = "The Demon tramples over a flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Demon of Death's Gate"];
+covers = ["702.19b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be465805-1a37-4212-acf1-5dfec890b338" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$flyer -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$flyer: 2, B: 7];
+}

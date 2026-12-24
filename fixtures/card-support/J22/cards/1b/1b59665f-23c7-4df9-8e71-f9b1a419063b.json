@@ -5,8 +5,17 @@
   "collector_numbers": [
     "167"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.STX.combat-professor",
+    "set.STX.combat-professor-blocked",
+    "set.STX.combat-professor-flying",
+    "set.STX.combat-professor-foe",
+    "set.STX.combat-professor-mine"
+  ]
 }

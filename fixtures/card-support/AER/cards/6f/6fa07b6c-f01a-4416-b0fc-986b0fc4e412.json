@@ -5,8 +5,15 @@
   "collector_numbers": [
     "133"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.AER.renegade-rallier",
+    "set.AER.renegade-rallier-three",
+    "set.AER.renegade-rallier-two"
+  ]
 }

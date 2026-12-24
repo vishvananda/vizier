@@ -5,8 +5,15 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.M20.faerie-miscreant",
+    "set.M20.faerie-miscreant-ground",
+    "set.M20.faerie-miscreant-ground-none"
+  ]
 }

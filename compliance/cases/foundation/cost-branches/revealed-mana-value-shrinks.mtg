@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.cost_branches.revealed_mana_value_shrinks";
+case = "The target gets -X/-X for the revealed mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "reveal"];
+covers = ["701.20a", "608.2h", "613.4c"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "1e8ff8b3-5b7f-47f2-9321-7a3b6f6e88aa" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $shown { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { sacrifice = $shown; target_group 1 = [$theirs]; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.operations.each_modified_creature_deals_power";
+case = "Signature Slam counts the counter it just put and deals the damage of only the modified creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "operations"];
+covers = ["120.2b", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "5ae23752-47a6-4031-8398-b8f6c77cfaad" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $slammed { owner = A; controller = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $modified { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = A; controller = A; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$slammed]; target_group 2 = [$target]; };
+}

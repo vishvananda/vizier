@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FIN.matoya-archon-elder";
+case = "Matoya draws one card for a scry and one card for a surveil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Matoya, Archon Elder"];
+covers = ["701.22a", "701.25a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "ef6c0054-3a89-4fac-b822-37c7d2514489" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f0959ff-4464-4738-9d79-5b06f368f144" as $mascot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l6; }
+}
+
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $un targeting $bear;
+  A choose for $mascot choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

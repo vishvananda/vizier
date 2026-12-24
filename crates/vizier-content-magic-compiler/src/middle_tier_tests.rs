@@ -115,16 +115,27 @@ fn census_descends_through_every_effect_container() {
 }
 
 #[test]
-fn compiled_subgame_census_includes_aftermath() {
+fn subgame_census_distinguishes_structured_aftermath_from_direct_program() {
     let source = include_str!("../../../fixtures/cards/subgame.jsonl");
     let card = crate::compile_oracle_fixture(source, &crate::default_ruleset().unwrap()).unwrap();
     let usage = MiddleTierUsage::from_card(&card);
-    assert!(usage.effect_spec.contains("PlaySubgame"));
+    assert!(card.abilities[0].resolution_subgame.is_some());
+    assert!(!usage.effect_spec.contains("PlaySubgame"));
     assert!(
-        usage
+        !usage
             .effect_spec
             .contains("SelectedPlayersLoseLifeFraction")
     );
+
+    let (ast, ..) = crate::compiler_subgame::library_subgame_life_loss(
+        SubgameResultPlayers::Nonwinners,
+        2,
+        vizier_rules::IntegerDivisionRounding::Ceiling,
+    );
+    let mut variants = BTreeSet::new();
+    collect_ability_spec(&AbilitySpec::from_ast(&ast), &mut variants);
+    assert!(variants.contains("PlaySubgame"));
+    assert!(variants.contains("SelectedPlayersLoseLifeFraction"));
 }
 
 #[test]

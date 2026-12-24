@@ -5,8 +5,17 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.SNC.sewer-crocodile",
+    "set.SNC.sewer-crocodile-blocked",
+    "set.SNC.sewer-crocodile-five",
+    "set.SNC.sewer-crocodile-four",
+    "set.SNC.sewer-crocodile-full",
+    "set.SNC.sewer-crocodile-opponent-values"
+  ]
 }

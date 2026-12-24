@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.OTJ.baron-bertram-graywater-token";
+case = "Two tokens that enter together give one black 1/1 Vampire Rogue with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Baron Bertram Graywater"];
+covers = ["603.2c", "111.3", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "e25b516c-bf95-42bc-8b1e-04617a3d28df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+}

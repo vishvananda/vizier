@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSK.glimmerburst";
+case = "Glimmerburst draws two cards and makes one 1/1 white Glimmer enchantment creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Glimmerburst"];
+covers = ["111.1", "111.3", "121.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a26820b9-3bec-41b2-9812-99e4a2211297" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al1; }
+}
+
+actions {
+  A cast $card;
+}

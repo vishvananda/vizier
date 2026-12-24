@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MRD.skeleton-shard-black";
+case = "Skeleton Shard is paid with one black mana and taps to return an artifact creature card from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Skeleton Shard"];
+covers = ["602.2b", "118.9", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "076fa82d-2a62-4590-bff7-69f0d3bee647" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $golem { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $plain_art { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain_creature { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $golem;
+}

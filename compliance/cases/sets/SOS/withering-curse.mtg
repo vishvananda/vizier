@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOS.withering-curse";
+case = "When only the opponent has gained life, Withering Curse gives all creatures of both players -2/-2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Withering Curse"];
+covers = ["611.2c", "613.4c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "fddd1c39-bdf8-4aee-897c-666498cc4dd3" as $card { owner = A; zone = hand; }
+  card oracle "8079007c-a07a-4d71-bb08-e1dd215297de" as $wine { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $wine;
+  A cast $card;
+}

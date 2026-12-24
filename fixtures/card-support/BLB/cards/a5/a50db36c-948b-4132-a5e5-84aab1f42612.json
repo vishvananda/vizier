@@ -5,8 +5,18 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.BLB.skyskipper-duo",
+    "set.BLB.skyskipper-duo-exiled",
+    "set.BLB.skyskipper-duo-ground-block",
+    "set.BLB.skyskipper-duo-ground-partner",
+    "set.BLB.skyskipper-duo-self",
+    "set.BLB.skyskipper-duo-two"
+  ]
 }

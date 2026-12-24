@@ -22,6 +22,21 @@ pub(super) fn resolve(
     ) {
         return Some(outcome);
     }
+    // Group discard can produce zero, one or several actions. The
+    // group planner re-evaluates the complete program at each choice.
+    if matches!(
+        effects.first(),
+        None | Some(ProgramEffect::CoreAction(
+            CoreActionEffect::TargetHandDiscardByChooser { .. }
+        ))
+    ) && super::chosen_hand_discard::group::is_group(engine, spell_object)
+    {
+        return Some(super::chosen_hand_discard::resolve_chosen_discard(
+            engine,
+            meta,
+            spell_object,
+        ));
+    }
     if let Some(ProgramEffect::CoreAction(CoreActionEffect::TargetHandDiscardByChooser {
         player,
         chooser,

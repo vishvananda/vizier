@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.keyword_actions.die_result_number";
+case = "Vegetation Abomination gains its controller life equal to the die result";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-die-result-number"];
+covers = ["602.2a", "608.2c", "706.2", "706.4"];
+
+state {
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $plant { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $plant ability printed 2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

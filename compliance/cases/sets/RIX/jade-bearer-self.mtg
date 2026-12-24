@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.jade-bearer-self";
+case = "The Jade Bearer cannot target itself because the text says another Merfolk";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Jade Bearer"];
+covers = ["115.10", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "72ddbc9b-f584-433f-9d2d-6e4c374129c4" as $card { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e3ac78c-8a98-4786-b86c-ecfe61e13c83" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $beast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFC.storvald-frost-giant-jarl-attack";
+case = "The attack trigger with the second mode gives a creature of the opponent base power and toughness 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Storvald, Frost Giant Jarl"];
+covers = ["508.1m", "700.2a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d7802a7-df6e-47fb-9065-c7461ea24a19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $wall;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THS.gainsay";
+case = "Gainsay counters a blue creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Gainsay"];
+covers = ["701.6a", "115.1a", "105.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "5115eb6b-efae-4561-912a-f7909cc75775" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

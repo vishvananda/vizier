@@ -1,0 +1,67 @@
+compliance = 5;
+id = "set.J25.prosperous-thief";
+case = "Prosperous Thief makes one Treasure for its own damage and one for two Rogues together, and none for a Bear or a Rogue of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Prosperous Thief"];
+covers = ["702.49a", "603.2c", "603.2", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6d03971a-8365-449a-8fbe-07b5b9bb42dc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $q1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $q2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  B block [];
+  A activate $card ability printed 1 hold choosing { sacrifice = $bear; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$q1, $q2] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$theirs] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$other] at B;
+}

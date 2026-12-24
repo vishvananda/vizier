@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.the-fire-crystal-other";
+case = "The Fire Crystal of one player does not give haste to the creature of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Fire Crystal"];
+covers = ["302.6", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "57276db8-9d8d-4587-ae88-dfdc44343f17" as $crystal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear;
+  B attack [$bear] at A;
+}

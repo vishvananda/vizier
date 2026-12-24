@@ -1,0 +1,12 @@
+legal;
+$eld.zone = A.hand;
+$eld2.zone = A.graveyard;
+$nope.zone = A.graveyard;
+$sl.zone = battlefield;
+$created_token_1.subtypes = ["Eldrazi", "Scion"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = [];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$card, $sl, $created_token_1];
+stack.objects = [];

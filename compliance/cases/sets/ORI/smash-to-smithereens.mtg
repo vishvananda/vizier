@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ORI.smash-to-smithereens";
+case = "Smash to Smithereens destroys an artifact and its controller, not its owner or the caster, loses life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Smash to Smithereens"];
+covers = ["701.8a", "120.3a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e0583f29-c344-4b56-b0dc-bef1089a95c7" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $art;
+}

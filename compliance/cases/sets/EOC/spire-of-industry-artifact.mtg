@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOC.spire-of-industry-artifact";
+case = "With its own artifact the Spire makes colored mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Spire of Industry"];
+covers = ["602.5", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55a519b4-61cb-448a-875b-4d6dbe00580f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $first { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+}

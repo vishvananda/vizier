@@ -5,8 +5,19 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.5DN.auriok-champion",
+    "set.5DN.auriok-champion-black",
+    "set.5DN.auriok-champion-black-ok",
+    "set.5DN.auriok-champion-combat",
+    "set.5DN.auriok-champion-red",
+    "set.5DN.auriok-champion-red-ok",
+    "set.5DN.auriok-champion-theirs"
+  ]
 }

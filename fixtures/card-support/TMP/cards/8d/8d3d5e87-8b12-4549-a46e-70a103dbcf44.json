@@ -5,8 +5,16 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.TMP.blood-frenzy-attacker",
+    "set.TMP.blood-frenzy-blocker",
+    "set.TMP.blood-frenzy-late",
+    "set.TMP.blood-frenzy-unblocked"
+  ]
 }

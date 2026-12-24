@@ -228,29 +228,18 @@ fn lower_attached(spec: &crate::AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 mod remove_all_target_tests {
-    use super::*;
-
     #[test]
-    fn printed_vampire_hexmage_compiles_renders_and_guards_target_binding() {
+    fn printed_vampire_hexmage_compiles_and_renders() {
         let source = r#"{"oracle_id":"fcb2a95b-cef0-4b29-8b2b-538f380aff2b","name":"Vampire Hexmage","layout":"normal","mana_cost":"{B}{B}","type_line":"Creature — Vampire Shaman","oracle_text":"First strike\nSacrifice this creature: Remove all counters from target permanent.","power":"2","toughness":"1","colors":["B"],"color_identity":["B"],"keywords":["First strike"]}"#;
-        let compiled = crate::compile_oracle_fixture(source, &crate::default_ruleset().unwrap())
-            .expect("printed Vampire Hexmage");
-        let ability = compiled
+        let ruleset = crate::default_ruleset().unwrap();
+        let compiled =
+            crate::compile_oracle_fixture(source, &ruleset).expect("printed Vampire Hexmage");
+        let node = compiled
             .abilities
             .iter()
-            .find(|ability| ability.mechanic_id == "counter.remove_all_target")
-            .expect("remove all counters ability");
-        assert_eq!(
-            ability.program,
-            vizier_content_magic::target_remove_all_counters_program()
-        );
-        assert!(lower(&ability.spec).is_some());
-        let mut wrong_target = ability.spec.clone();
-        wrong_target.targets.clear();
-        assert!(lower(&wrong_target).is_none());
-        let mut wrong_kind = ability.spec.clone();
-        wrong_kind.kind = crate::AbilityKind::Triggered;
-        assert!(lower(&wrong_kind).is_none());
+            .find(|ability| ability.spec.activation.is_some())
+            .expect("sacrifice activation");
+        assert!(crate::catalog_builder::display::is_node_lowered(node));
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let pack = crate::load_cardpack(&artifact).expect("pack");

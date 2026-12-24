@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.HOU.eternal-of-harsh-truths";
+case = "A blocked Eternal makes the defender lose 2, and an unblocked one draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Eternal of Harsh Truths"];
+covers = ["702.130a", "509.3g", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c09d646-afea-4fd0-9752-04820b81cc5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c09d646-afea-4fd0-9752-04820b81cc5b" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $l1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $l2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $l3; }
+}
+
+actions {
+  A attack [$card, $card2] at B hold;
+  A pass priority; B pass priority;
+  B block [$turtle -> $card];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

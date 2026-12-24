@@ -1,17 +1,26 @@
 //! The counted source-reference form of the canonical token-copy proposal.
 use super::{
-    EvaluationError, ProgramEffect, Register, RegisterFile, int_value, object_value, player_value,
-    token_definition_value,
+    EvaluationError, ProgramEffect, Register, RegisterFile, bool_value, int_value, object_value,
+    player_value, token_definition_value,
 };
 pub(super) fn evaluate(
     inputs: &[Register],
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    let [source, definition, player, count] = inputs else {
+    // The optional fifth and sixth inputs are how the tokens enter: tapped,
+    // and attacking.
+    let [source, definition, player, count, entry @ ..] = inputs else {
         return Err(EvaluationError::UnsupportedProposal(
             vizier_rules::ProposalKind::CreateTokenCopy,
         ));
+    };
+    let flag = |index: usize| {
+        entry
+            .get(index)
+            .map(|value| bool_value(registers, value.index))
+            .transpose()
+            .map(|value| value.unwrap_or(false))
     };
     let amount = int_value(registers, count.index)?;
     let count = u16::try_from(amount)
@@ -23,6 +32,8 @@ pub(super) fn evaluate(
         definition: token_definition_value(registers, definition.index)?,
         controller: player_value(registers, player.index)?,
         count,
+        tapped: flag(0)?,
+        attacking: flag(1)?,
     });
     Ok(())
 }

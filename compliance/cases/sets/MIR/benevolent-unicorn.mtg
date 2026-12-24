@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MIR.benevolent-unicorn";
+case = "Spells of either player deal one less damage while an ability and combat deal full damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Benevolent Unicorn"];
+covers = ["614.1a", "120.3a", "120.3e", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "b437c963-def5-40d6-b567-ae9f1d2a0fa5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting B;
+  A cast $b2 targeting $theirs;
+  A activate $pinger ability printed 1 targeting B;
+  A pass priority;
+  B cast $b3 targeting A;
+  A attack [$bear] at B;
+}

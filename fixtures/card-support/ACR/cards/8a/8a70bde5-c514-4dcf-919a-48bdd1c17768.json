@@ -7,8 +7,15 @@
     "141",
     "230"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.ACR.basim-ibn-ishaq",
+    "set.ACR.basim-ibn-ishaq-blocked",
+    "set.ACR.basim-ibn-ishaq-unblockable"
+  ]
 }

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FUT.akroma-s-memorial";
+case = "A new creature attacks at once and a wurm with trample and first strike kills its flying blocker unharmed and stays untapped.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Akroma's Memorial"];
+covers = ["702.10b", "702.19b", "702.7b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "967e8b3f-8266-4d9a-a38b-d0e10184e1e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A cast $shock targeting $ogre;
+  A attack [$new, $wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$drake -> $wurm];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $wurm = [$drake: 2, B: 4];
+}

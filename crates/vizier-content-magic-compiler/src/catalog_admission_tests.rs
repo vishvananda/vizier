@@ -28,9 +28,11 @@ fn structured_card() -> CompiledCard {
         &default_ruleset().unwrap(),
     )
     .unwrap();
-    // Reuse the canonical renderer tags without claiming a parsed origin.
+    // Reuse the canonical renderer tags and display without claiming a
+    // parsed origin.
     compiled.abilities[0].syntax_form = oracle.syntax_form;
     compiled.abilities[0].mechanic_id = oracle.mechanic_id;
+    compiled.abilities[0].display = oracle.display;
     compile_catalog(
         &default_ruleset().unwrap(),
         vec![compiled.clone()],
@@ -129,7 +131,7 @@ fn owned_catalog_admission_refuses_stale_indexes_until_they_are_rebuilt() {
 }
 
 #[test]
-fn appended_catalogs_preserve_parent_ids_and_record_required_sources() {
+fn appended_catalogs_preserve_parent_ids_and_validate_sources() {
     let rules = default_ruleset().unwrap();
     let parent = compile_catalog(
         &rules,
@@ -138,8 +140,8 @@ fn appended_catalogs_preserve_parent_ids_and_record_required_sources() {
         CatalogRulesTextPolicy::RequireComplete,
     )
     .unwrap();
-    let addition = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000331","name":"Append probe","layout":"normal","mana_cost":"{U}","type_line":"Creature — Bird","oracle_text":"Flying","keywords":["Flying"],"power":"1","toughness":"1"}"#,
+    let addition = crate::compiler::compile_oracle_fixture(
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000331","name":"Append probe","layout":"normal","mana_cost":"{U}","type_line":"Creature — Bird","oracle_text":"Flying\nDevoid","keywords":["Flying","Devoid"],"power":"1","toughness":"1"}"#,
         &rules,
     ).unwrap();
     let extended =
@@ -151,9 +153,8 @@ fn appended_catalogs_preserve_parent_ids_and_record_required_sources() {
             .id_for_oracle(&parent.catalog.cards[0].oracle_id),
         Some(parent.catalog.cards[0].id)
     );
-    assert!(!extended.syntax_evidence.uses().is_empty());
     let mut missing = addition;
-    missing.frame_syntax.clear();
+    missing.card.keywords.clear();
     assert!(matches!(
         crate::extend_catalog(&parent.catalog, &parent.ruleset, vec![missing]),
         Err(CatalogCompilationError::Compilation(coverage))
@@ -218,13 +219,21 @@ fn dungeon_room_admission_keeps_source_subject_and_exact_room_identity() {
         .flat_map(vizier_content_magic::dungeon::DungeonDefinition::rooms)
         .find(|room| {
             let ability = pack.catalog.ability(room.ability).unwrap();
-            pack.catalog
-                .registries
-                .mechanics
-                .get(ability.mechanic)
-                .unwrap()
-                .external_id
-                == "draw.controller_numeric"
+            ability
+                .programs
+                .resolution
+                .and_then(|id| pack.catalog.program(id))
+                .is_some_and(|program| {
+                    program.operations.iter().any(|op| {
+                        matches!(
+                            op,
+                            vizier_rules::Operation::ProposeEvent {
+                                kind: vizier_rules::ProposalKind::Draw,
+                                ..
+                            }
+                        )
+                    })
+                })
         })
         .expect("the printed diagrams contain an ordinary draw room");
     let mut catalog = pack.catalog.clone();

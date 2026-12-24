@@ -32,10 +32,13 @@ pub(super) fn for_spec(
             trigger.event,
             crate::TriggerEventKind::AttackersDeclared | crate::TriggerEventKind::AttackerUnblocked
         )
-        && spec
-            .targets
-            .iter()
-            .any(|target| target.predicate == crate::TargetSpecPredicate::DefendingPlayerCreature)
+        && spec.targets.iter().any(|target| {
+            matches!(
+                target.predicate,
+                crate::TargetSpecPredicate::DefendingPlayerCreature
+                    | crate::TargetSpecPredicate::DefendingPlayerPermanentTypes(_)
+            )
+        })
     {
         return vec![crate::TriggerCapture::DefendingPlayer];
     }

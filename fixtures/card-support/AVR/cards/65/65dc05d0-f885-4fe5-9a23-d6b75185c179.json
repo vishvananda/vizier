@@ -5,8 +5,14 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.CMR.peel-from-reality",
+    "set.CMR.peel-from-reality-two-own",
+    "set.CMR.peel-from-reality-two-own-legal"
+  ]
 }

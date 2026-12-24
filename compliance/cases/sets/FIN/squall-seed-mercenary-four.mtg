@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FIN.squall-seed-mercenary-four";
+case = "A permanent card of mana value four is not a legal target for Squall";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Squall, SeeD Mercenary"];
+covers = ["115.1a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e2348e0e-eeca-47b5-9417-bf4470ec29bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = A; zone = graveyard; }
+  card oracle "b8942c72-16ce-4f2f-875f-97a56e85a03e" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $four;
+}

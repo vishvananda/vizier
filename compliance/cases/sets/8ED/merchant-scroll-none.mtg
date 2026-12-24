@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.8ED.merchant-scroll-none";
+case = "With no blue instant card in the library the search takes nothing and the library is still shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Merchant Scroll"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "86cebe2a-95e7-4f22-99cc-e805aeaf347e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab;
+    card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A cast $card;
+}

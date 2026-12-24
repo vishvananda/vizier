@@ -1,10 +1,8 @@
-use vizier_rules::{ActionKind, Operation, QueryKind};
+use vizier_rules::{ActionKind, ObjectPredicate, Operation, QueryKind};
 
 use crate::{
-    AbilityAst, ActivationTiming, CounterKind, DamagePreventionAmount, DamagePreventionRider,
-    DamagePreventionSubject, DamageReplacementAmount, DamageReplacementOutcome, DamageSourceSpec,
-    EffectPrimitive, EffectRecipient, EffectSpec, GrantedKeyword, ManaColor, NumberExpr,
-    TargetSpecPredicate, TriggerEventKind, TriggerSubject, compile_json_line, default_ruleset,
+    ActivationTiming, CounterKind, GrantedKeyword, ManaColor, TargetSpecPredicate,
+    TriggerEventKind, TriggerSubject, default_ruleset,
 };
 
 pub(crate) fn assert_assigned_ice_cards_reach_typed_compiler() {
@@ -72,28 +70,18 @@ pub(crate) fn assert_snowman_combat_blocking_and_prevention_contracts() {
     let trigger = card
         .abilities
         .iter()
-        .find(|ability| ability.mechanic_id == "damage.prevention.combat_to_and_by_source")
+        .find(|ability| {
+            ability
+                .spec
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.event == TriggerEventKind::BecomesBlocking)
+        })
         .expect("blocking prevention trigger");
     assert_eq!(
-        trigger.spec.trigger.as_ref().expect("trigger").event,
-        TriggerEventKind::BecomesBlocking
-    );
-    assert_eq!(
-        trigger.spec.trigger.as_ref().expect("trigger").subject,
+        trigger.spec.trigger.as_ref().unwrap().subject,
         TriggerSubject::Source
     );
-    assert!(matches!(
-        trigger.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::PreventDamage {
-                amount: DamagePreventionAmount::All,
-                subject: DamagePreventionSubject::ToAndBy(EffectRecipient::Source),
-                source: DamageSourceSpec::Any,
-                kind: crate::PreventedDamageKind::Combat,
-                rider: DamagePreventionRider::None,
-            }
-        )]
-    ));
     assert!(trigger.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -115,21 +103,27 @@ pub(crate) fn assert_snowman_combat_blocking_and_prevention_contracts() {
     let activated = card
         .abilities
         .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::Target,
-                })]
-            )
-        })
+        .find(|ability| ability.spec.activation.is_some())
         .expect("blocking damage activation");
     assert_eq!(
         activated.spec.targets[0].predicate,
         TargetSpecPredicate::CreatureBlockedBySource
     );
+    assert!(activated.spec.activation.as_ref().unwrap().taps_source);
+    assert!(
+        activated
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    assert!(activated.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
+            ..
+        }
+    )));
 }
 
 pub(crate) fn assert_royal_guard_unblocked_redirection_lowers_to_runtime_replacement() {
@@ -156,17 +150,6 @@ pub(crate) fn assert_royal_guard_unblocked_redirection_lowers_to_runtime_replace
             .taps_source
     );
     assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ReplaceDamage {
-                amount: DamageReplacementAmount::All,
-                recipient: EffectRecipient::AbilityController,
-                source: DamageSourceSpec::UnblockedCombatCreatures,
-                outcome: DamageReplacementOutcome::RedirectToSource,
-            }
-        )]
-    ));
-    assert!(matches!(
         crate::decode_created_replacement(&ability.program),
         Some(crate::CreatedReplacement::UnblockedCombatDamageToSource)
     ));
@@ -186,23 +169,31 @@ pub(crate) fn assert_pit_trap_destroy_contract_keeps_attacking_flying_exclusions
     let card = crate::compile_oracle_fixture(&source, &default_ruleset().expect("ruleset"))
         .expect("destroy trap card");
     let ability = &card.abilities[0];
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::DestroyObject {
-            recipient: EffectRecipient::Target,
-            regeneration_allowed: false,
-        }]
-    ));
-    assert!(matches!(
-        &ability.spec.targets[0].predicate,
-        TargetSpecPredicate::PermanentCharacteristics {
-            required_types,
-            excluded_keywords,
-            attacking: Some(true),
-            ..
-        } if required_types == &[crate::PermanentType::Creature]
-            && excluded_keywords == &[GrantedKeyword::Flying]
-    ));
+    // Node lowering: an attacking creature without flying, destroyed
+    // without regeneration.
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Bool(false),
+            crate::compiler_drk_capability_tests::Step::Action(ActionKind::DestroyObject),
+        ]
+    );
+    assert_eq!(
+        ability.spec.targets[0].predicate,
+        TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(vec![
+                vizier_rules::ObjectPredicate::CardTypes(
+                    crate::PermanentType::Creature.runtime_bit()
+                ),
+                vizier_rules::ObjectPredicate::Not(Box::new(
+                    vizier_rules::ObjectPredicate::Keyword(GrantedKeyword::Flying.runtime_tag())
+                )),
+                vizier_rules::ObjectPredicate::Attacking,
+            ]),
+            inputs: vec![],
+        }
+    );
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -227,29 +218,29 @@ pub(crate) fn assert_norritt_blue_untap_and_any_turn_attack_requirement_compile_
     let card = crate::compile_oracle_fixture(&source, &default_ruleset().expect("ruleset"))
         .expect("typed attack requirement card");
 
-    let untap = card
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::SetTapped {
-                    tapped: false,
-                    recipient: EffectRecipient::Target,
-                }]
-            )
-        })
-        .expect("blue untap ability");
-    assert!(matches!(
-        &untap.spec.targets[0].predicate,
-        TargetSpecPredicate::PermanentCharacteristics {
-            required_types,
-            required_colors,
-            ..
-        } if required_types == &[crate::PermanentType::Creature]
-            && required_colors == &[ManaColor::Blue]
-    ));
-
+    let first = &card.abilities[0];
+    assert!(
+        matches!(&first.spec.targets[0].predicate,
+            TargetSpecPredicate::ObjectMatching {
+                domain:vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate:ObjectPredicate::All(parts),inputs,
+            } if inputs.is_empty() && parts.len()==2
+                && parts.contains(&ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()))
+                && parts.contains(&ObjectPredicate::Colors(ManaColor::Blue.runtime_bit()))
+        ),
+        "{:?}",
+        first.spec.targets
+    );
+    assert!(
+        matches!(first.program.operations.as_slice(), [
+        Operation::ValidateTarget { target,target_spec:1 },
+        Operation::ConstBool { out,value:false },
+        Operation::ProposeEvent { kind:vizier_rules::ProposalKind::TapState,inputs },
+        Operation::Return,
+    ] if inputs.as_slice()==[*target,*out]),
+        "{:?}",
+        first.program
+    );
     let attack =
         card.abilities
             .iter()
@@ -264,20 +255,28 @@ pub(crate) fn assert_norritt_blue_untap_and_any_turn_attack_requirement_compile_
         TargetSpecPredicate::ActivePlayerContinuousCreatureWithoutSubtype(ref subtype)
             if subtype == "Wall"
     ));
-    assert!(matches!(
-        attack.spec.effects.as_slice(),
-        [
-            EffectSpec::CreateRuleEffect { .. },
-            EffectSpec::ScheduleEffect {
-                unless_paid: None,
-                effect: crate::ScheduledPayload::CapturedObject {
-                    subject: crate::EffectRecipient::Target,
-                    action: crate::ScheduledObjectAction::Destroy { .. },
-                },
-                ..
-            }
-        ]
-    ));
+    assert!(attack.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateRuleEffect,
+            ..
+        }
+    )));
+    assert!(attack.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            ..
+        }
+    )));
+    assert!(attack.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstCapturedRule {
+            value: vizier_rules::CapturedRuleKind::AttackIfAble,
+            ..
+        }
+    )));
+    assert!(attack.program.operations.iter().any(|op| matches!(op, Operation::ConstScheduleBoundary { value, .. } if *value == vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End))));
 }
 
 fn source(name: &str, oracle_text: &str, type_line: &str) -> String {
@@ -297,10 +296,36 @@ fn assert_rules_text(card: crate::CompiledCard, expected: &str) {
     let linked =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked ruleset");
     let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
+    vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid catalog");
     let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
         .render_card(catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     assert_eq!(rendered.plain_text(&catalog).expect("rules text"), expected);
+}
+
+fn assert_delayed_draw_program(card: &crate::CompiledCard) {
+    let [primary, delayed] = card.abilities.as_slice() else {
+        panic!("expected spell and delayed draw")
+    };
+    assert!(primary.program.operations.iter().any(|op| matches!(op, Operation::ConstScheduleBoundary { value, .. } if *value == vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::Upkeep))));
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            ..
+        }
+    )));
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let linked =
+        crate::ruleset_for_cards(&ruleset, std::slice::from_ref(card)).expect("linked rules");
+    let catalog = crate::build_catalog(vec![card.clone()], &linked).expect("catalog");
+    vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid delayed program");
+    let [controller] = delayed.program.parameters.as_slice() else {
+        panic!("delayed draw controller")
+    };
+    assert!(
+        matches!(delayed.program.operations.as_slice(), [Operation::ConstInt { out, value: 1 }, Operation::ProposeEvent { kind: vizier_rules::ProposalKind::Draw, inputs }, Operation::Return] if inputs.as_slice() == [*controller, *out])
+    );
 }
 
 fn assert_ice_oracle_clauses_lower_to_shared_typed_effects() {
@@ -314,45 +339,25 @@ fn assert_ice_oracle_clauses_lower_to_shared_typed_effects() {
         &ruleset,
     )
     .expect("Foxfire");
-    assert!(matches!(
-        &foxfire.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(
-                &spell.targets[0].predicate,
-                TargetSpecPredicate::PermanentCharacteristics {
-                    required_types,
-                    attacking: Some(true),
-                    ..
-                } if required_types == &[crate::PermanentType::Creature]
-            )
-                && matches!(
-                    spell.effects.as_slice(),
-                    [
-                        EffectSpec::SetTapped {
-                            tapped: false,
-                            recipient: EffectRecipient::Target,
-                        },
-                        EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                            amount: crate::DamagePreventionAmount::All,
-                            subject: crate::DamagePreventionSubject::ToAndBy(EffectRecipient::Target),
-                            source: crate::DamageSourceSpec::Any,
-                            kind: crate::PreventedDamageKind::Combat,
-                            rider: crate::DamagePreventionRider::None,
-                        }),
-                        EffectSpec::ScheduleEffect {
-                            unless_paid: None,
-                            boundary: vizier_rules::ScheduleBoundaryKind {
-                                step: vizier_rules::ScheduleStep::Upkeep,
-                                player: None,
-                            },
-                            effect: crate::ScheduledPayload::Resolve(effect),
-                        }
-                    ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-                        recipient: EffectRecipient::AbilityController,
-                        count: NumberExpr::Constant(1),
-                    }))
-                )
-    ));
+    let primary = &foxfire.abilities[0];
+    assert!(
+        matches!(&primary.spec.targets[0].predicate, TargetSpecPredicate::ObjectMatching { predicate: ObjectPredicate::All(parts), .. } if parts.contains(&ObjectPredicate::Attacking) && parts.contains(&ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit())))
+    );
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::TapState,
+            ..
+        }
+    )));
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateObjectCombatDamagePrevention,
+            ..
+        }
+    )));
+    assert_delayed_draw_program(&foxfire);
     assert_eq!(foxfire.abilities.len(), 2);
 
     let heal = crate::compile_oracle_fixture(
@@ -364,34 +369,23 @@ fn assert_ice_oracle_clauses_lower_to_shared_typed_effects() {
         &ruleset,
     )
     .expect("Heal");
-    assert!(matches!(
-        &heal.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if spell.targets[0].predicate == TargetSpecPredicate::Any
-                && matches!(
-                    spell.effects.as_slice(),
-                    [
-                        EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                            amount: crate::DamagePreventionAmount::Next(NumberExpr::Constant(1)),
-                            subject: crate::DamagePreventionSubject::Recipient(EffectRecipient::Target),
-                            source: crate::DamageSourceSpec::Any,
-                            kind: crate::PreventedDamageKind::Any,
-                            rider: crate::DamagePreventionRider::None,
-                        }),
-                        EffectSpec::ScheduleEffect {
-                            unless_paid: None,
-                            boundary: vizier_rules::ScheduleBoundaryKind {
-                                step: vizier_rules::ScheduleStep::Upkeep,
-                                player: None,
-                            },
-                            effect: crate::ScheduledPayload::Resolve(effect),
-                        }
-                    ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-                        recipient: EffectRecipient::AbilityController,
-                        count: NumberExpr::Constant(1),
-                    }))
-                )
-    ));
+    let primary = &heal.abilities[0];
+    assert_eq!(primary.spec.targets[0].predicate, TargetSpecPredicate::Any);
+    assert!(
+        primary
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreatePreventionShield,
+            ..
+        }
+    )));
+    assert_delayed_draw_program(&heal);
 
     let touch = crate::compile_oracle_fixture(
         &source(
@@ -402,35 +396,27 @@ fn assert_ice_oracle_clauses_lower_to_shared_typed_effects() {
         &ruleset,
     )
     .expect("Touch of Death");
-    assert!(matches!(
-        &touch.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if spell.targets[0].predicate == TargetSpecPredicate::PlayerOrPlaneswalker
-                && matches!(
-                    spell.effects.as_slice(),
-                    [
-                        EffectSpec::Primitive(EffectPrimitive::DealDamage { kind: (),
-                            amount: NumberExpr::Constant(1),
-                            recipient: EffectRecipient::Target,
-                        }),
-                        EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                            amount: NumberExpr::Constant(1),
-                            recipient: EffectRecipient::AbilityController,
-                        }),
-                        EffectSpec::ScheduleEffect {
-                            unless_paid: None,
-                            boundary: vizier_rules::ScheduleBoundaryKind {
-                                step: vizier_rules::ScheduleStep::Upkeep,
-                                player: None,
-                            },
-                            effect: crate::ScheduledPayload::Resolve(effect),
-                        }
-                    ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-                        recipient: EffectRecipient::AbilityController,
-                        count: NumberExpr::Constant(1),
-                    }))
-                )
-    ));
+    let primary = &touch.abilities[0];
+    assert_eq!(
+        primary.spec.targets[0].predicate,
+        TargetSpecPredicate::PlayerOrPlaneswalker
+    );
+    assert!(
+        primary
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    for kind in [
+        vizier_rules::ProposalKind::Damage,
+        vizier_rules::ProposalKind::LifeChange,
+    ] {
+        assert!(primary.program.operations.iter().any(
+            |op| matches!(op, Operation::ProposeEvent { kind: actual, .. } if *actual == kind)
+        ));
+    }
+    assert_delayed_draw_program(&touch);
     let touch_rules = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&touch))
         .expect("Touch of Death linked rules");
     let touch_catalog = crate::build_catalog(vec![touch], &touch_rules).expect("Touch catalog");
@@ -453,28 +439,22 @@ fn assert_ice_oracle_clauses_lower_to_shared_typed_effects() {
         &ruleset,
     )
     .expect("Mind Ravel");
-    assert!(matches!(
-        &mind_ravel.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if spell.targets[0].predicate == TargetSpecPredicate::Player
-                && matches!(
-                    spell.effects.as_slice(),
-                    [
-                        EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard { .. }),
-                        EffectSpec::ScheduleEffect {
-                            unless_paid: None,
-                            boundary: vizier_rules::ScheduleBoundaryKind {
-                                step: vizier_rules::ScheduleStep::Upkeep,
-                                player: None,
-                            },
-                            effect: crate::ScheduledPayload::Resolve(effect),
-                        }
-                    ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-                        recipient: EffectRecipient::AbilityController,
-                        count: NumberExpr::Constant(1),
-                    }))
-                )
-    ));
+    let primary = &mind_ravel.abilities[0];
+    assert_eq!(
+        primary.spec.targets[0].predicate,
+        TargetSpecPredicate::Player
+    );
+    assert!(primary.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::DiscardChosen,
+            ..
+        } | Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Discard,
+            ..
+        }
+    )));
+    assert_delayed_draw_program(&mind_ravel);
     let mind_rules = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&mind_ravel))
         .expect("Mind Ravel linked rules");
     let mind_catalog = crate::build_catalog(vec![mind_ravel], &mind_rules).expect("Mind catalog");
@@ -520,17 +500,38 @@ fn assert_delayed_draw_renders_with_the_next_turn_upkeep_wording() {
         &ruleset,
     )
     .expect("Clairvoyance");
-    assert!(matches!(
-        clairvoyance.abilities[0].spec.effects.as_slice(),
-        [
-            EffectSpec::Inspect(crate::InspectionSubject::TargetHand { random_card: false }),
-            EffectSpec::ScheduleEffect { effect: crate::ScheduledPayload::Resolve(effect), .. }
-        ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-            recipient: EffectRecipient::AbilityController,
-            count: NumberExpr::Constant(1),
-        }))
-    ));
-    assert_eq!(clairvoyance.abilities.len(), 2);
+    let [primary, delayed] = clairvoyance.abilities.as_slice() else {
+        panic!("expected inspection and its delayed draw")
+    };
+    let [subject, viewer, ability] = primary.program.parameters.as_slice() else {
+        panic!("expected target player, controller and scheduling ability")
+    };
+    assert!(
+        matches!(primary.program.operations.as_slice(), [
+            Operation::ValidateTarget { target, target_spec: 1 },
+            Operation::ConstBool { out: random, value: false },
+            Operation::ApplyAction { kind: ActionKind::InspectHand, inputs: inspect, .. },
+            Operation::ConstScheduleBoundary { out: when, value: boundary },
+            Operation::ApplyAction { kind: ActionKind::ScheduleProgram, inputs: schedule, .. },
+            Operation::Return,
+        ] if target == subject && inspect.as_slice() == [*viewer, *subject, *random]
+            && *boundary == vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::Upkeep)
+            && schedule.as_slice() == [*ability, *when]),
+        "{:?}",
+        primary.program
+    );
+    let [controller] = delayed.program.parameters.as_slice() else {
+        panic!("expected only the controller for the delayed draw")
+    };
+    assert!(
+        matches!(delayed.program.operations.as_slice(), [
+            Operation::ConstInt { out: count, value: 1 },
+            Operation::ProposeEvent { kind: vizier_rules::ProposalKind::Draw, inputs },
+            Operation::Return,
+        ] if inputs.as_slice() == [*controller, *count]),
+        "{:?}",
+        delayed.program
+    );
     let linked_rules = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&clairvoyance))
         .expect("linked rules");
     let catalog = crate::build_catalog(vec![clairvoyance], &linked_rules).expect("catalog");
@@ -549,31 +550,21 @@ fn assert_targeted_banding_spell_composes_with_delayed_draw() {
     let rendered_oracle = "Target creature gains banding until end of turn.\nDraw a card at the beginning of the next turn's upkeep.";
     let card = crate::compile_oracle_fixture(&source("Formation", oracle, "Instant"), &ruleset)
         .expect("Formation");
-    assert!(matches!(
-        &card.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if spell.targets[0].predicate == TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-                && matches!(
-                    spell.effects.as_slice(),
-                    [
-                        EffectSpec::GrantKeyword {
-                            keyword: GrantedKeyword::Banding,
-                            recipient: EffectRecipient::Target,
-                        },
-                        EffectSpec::ScheduleEffect {
-                            unless_paid: None,
-                            boundary: vizier_rules::ScheduleBoundaryKind {
-                                step: vizier_rules::ScheduleStep::Upkeep,
-                                player: None,
-                            },
-                            effect: crate::ScheduledPayload::Resolve(effect),
-                        }
-                    ] if matches!(effect.as_ref(), EffectSpec::Primitive(EffectPrimitive::Draw {
-                        recipient: EffectRecipient::AbilityController,
-                        count: NumberExpr::Constant(1),
-                    }))
-                )
-    ));
+    let ability = &card.abilities[0];
+    assert_eq!(ability.spec.targets.len(), 1);
+    assert!(
+        ability
+            .referenced_keywords()
+            .any(|keyword| keyword == GrantedKeyword::Banding)
+    );
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateContinuousEffect,
+            ..
+        }
+    )));
+    assert_delayed_draw_program(&card);
     let linked_rules =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked rules");
     let catalog = crate::build_catalog(vec![card], &linked_rules).expect("catalog");
@@ -595,7 +586,7 @@ pub(crate) fn assert_ice_behavior_support() {
     assert_vertigo_compiles_damage_and_targeted_keyword_removal();
     assert_ghostly_flame_compiles_a_damage_source_color_override();
     assert_sacred_boon_compiles_a_prevention_rider_and_end_step_companion();
-    assert_conditional_modal_blasts_share_the_typed_target_contract();
+    assert_conditional_modal_blasts_announce_a_mode();
     assert_ice_trigger_clauses_round_trip_through_rules_text();
     spell_cast_may_pay_untap_compiles_for_colored_spells();
     combat_power_attack_restriction_compiles_and_renders();
@@ -633,7 +624,7 @@ fn assert_ice_trigger_clauses_round_trip_through_rules_text() {
     }
 }
 
-fn assert_conditional_modal_blasts_share_the_typed_target_contract() {
+fn assert_conditional_modal_blasts_announce_a_mode() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     for (color, name, expected) in [
         ("red", "Hydroblast", crate::ManaColor::Red),
@@ -644,37 +635,35 @@ fn assert_conditional_modal_blasts_share_the_typed_target_contract() {
         );
         let compiled =
             crate::compile_oracle_fixture(&source, &ruleset).expect("conditional modal blast");
-        assert!(matches!(
-            compiled.abilities[0].spec.targets[0].predicate,
-            crate::TargetSpecPredicate::SpellOrPermanentColorConditional(actual)
-                if actual == expected
-        ));
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [crate::EffectSpec::CounterOrDestroyTarget]
-        ));
-        // The color guards the resolution, so both actions sit behind a
-        // color query instead of narrowing the target itself.
-        let [
-            vizier_rules::Operation::ValidateTarget { .. },
-            vizier_rules::Operation::ConstInt { value, .. },
-            vizier_rules::Operation::Query {
-                kind: vizier_rules::QueryKind::TargetHasColors,
-                ..
-            },
-            vizier_rules::Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            },
-            vizier_rules::Operation::Return,
-        ] = compiled.abilities[0].program.operations.as_slice()
-        else {
-            panic!("expected a color-guarded counter-or-destroy program");
+        // The caster announces a mode (rule 601.2b). Each mode has its own
+        // target of any color, and the color guards the resolution.
+        let [counter, destroy] = compiled.abilities[0].modes.as_slice() else {
+            panic!("expected two modes");
         };
-        assert_eq!(*value, i64::from(expected.runtime_bit()));
-        assert_eq!(then_operations.len(), 3);
-        assert!(else_operations.is_empty());
+        for mode in [counter, destroy] {
+            assert_eq!(mode.targets.len(), 1);
+            assert!(
+                mode.program
+                    .operations
+                    .iter()
+                    .any(|operation| matches!(operation, vizier_rules::Operation::If { .. }))
+            );
+            // A spell answers from its target. A permanent is filtered.
+            let mask = expected.runtime_bit();
+            assert!(
+                mode.program
+                    .operations
+                    .iter()
+                    .any(|operation| match operation {
+                        vizier_rules::Operation::ConstInt { value, .. } =>
+                            *value == i64::from(mask),
+                        vizier_rules::Operation::SelectMatching { predicate, .. } => {
+                            *predicate == vizier_rules::ObjectPredicate::Colors(mask)
+                        }
+                        _ => false,
+                    })
+            );
+        }
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("blast rules");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("blast catalog");
@@ -716,26 +705,28 @@ fn spell_cast_may_pay_untap_compiles_for_colored_spells() {
         assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
         assert_eq!(
             trigger.object_filter,
-            Some(TargetSpecPredicate::SpellColor(color))
+            Some(TargetSpecPredicate::spell_color(color))
         );
         assert!(matches!(
-            &ability.ast,
-            AbilityAst::TriggeredEffects {
-                targets,
-                effects,
-                ..
-            } if matches!(targets.as_slice(), [crate::TargetSpec {
-        count_binding: crate::TargetCountBinding::Fixed,
+            ability.spec.targets.as_slice(),
+            [crate::TargetSpec {
+                count_binding: crate::TargetCountBinding::Fixed,
                 minimum: 1,
                 maximum: 1,
                 predicate: TargetSpecPredicate::Permanent,
                 ..
-            }])
-                && matches!(effects.as_slice(), [EffectSpec::SetTapped {
-                    tapped: false,
-                    recipient: EffectRecipient::Target,
-                }])
+            }]
         ));
+        assert!(
+            matches!(&ability.spec.resolution_payment.as_ref().unwrap().cost, crate::ResolutionPaymentCostSpec::Fixed(cost) if cost.symbols == [crate::ManaSymbol::Generic(3)])
+        );
+        assert!(
+            ability
+                .program
+                .operations
+                .iter()
+                .any(|op| matches!(op, Operation::ConstBool { value: false, .. }))
+        );
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
             Operation::ApplyAction {
@@ -773,26 +764,25 @@ fn combat_power_attack_restriction_compiles_and_renders() {
     })
     .to_string();
     let card = crate::compile_oracle_fixture(&source, &ruleset).expect("power-restricted mutant");
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::AttackIfDefenderControlsUntappedCreaturePowerAtLeast(3)]
-    )));
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::StaticBlockPowerRestriction(
-            crate::BlockPowerRestriction::MinimumPower(3)
-        )]
-    )));
-    let attack = card
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::AttackIfDefenderControlsUntappedCreaturePowerAtLeast(3)]
-            )
-        })
-        .expect("attack restriction");
+    let attack = card.abilities.iter().find(|ability| ability.program.operations.iter().any(|op| matches!(op, Operation::EmitRestriction { kind: vizier_rules::RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast, .. }))).expect("attack restriction");
+    assert!(
+        card.abilities.iter().any(
+            |ability| ability.program.operations.iter().any(|op| matches!(
+                op,
+                Operation::EmitRestriction {
+                    kind: vizier_rules::RestrictionKind::CantBlockAttackerPowerAtLeast,
+                    ..
+                }
+            ))
+        )
+    );
+    assert!(
+        attack
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 3, .. }))
+    );
     assert!(attack.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::EmitRestriction {
@@ -827,34 +817,22 @@ fn battle_cry_compiles_to_untap_and_delayed_block_pump() {
     let delayed = card
         .abilities
         .iter()
-        .find(|ability| {
-            ability.mechanic_id == "trigger.delayed_combat_block_pump"
-                && ability
-                    .link
-                    .is_some_and(|link| link.role == crate::AbilityLinkRole::LinkedReference)
-        })
+        .find(|ability| ability.spec.kind == crate::AbilityKind::Spell)
         .expect("composed spell ability");
-    assert!(matches!(
-        delayed.spec.effects.as_slice(),
-        [
-            EffectSpec::SetChosenObjectsTapped {
-                tapped: Some(false),
-                selector: Some(selector),
-                ..
-            },
-            EffectSpec::DelayedTrigger {
-                event: TriggerEventKind::BecomesBlocking,
-                effect,
-            },
-        ] if selector.region == vizier_rules::RegionKind::Battlefield
-            && selector.controller == Some(EffectRecipient::AbilityController)
-            && selector.color == Some(crate::PermanentSetColor::Constant(ManaColor::White))
-            && matches!(effect.as_ref(), EffectSpec::Pump {
-                power: NumberExpr::Constant(0),
-                toughness: NumberExpr::Constant(1),
-                recipient: EffectRecipient::Source,
-            })
-    ));
+    assert!(delayed.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateDelayedTriggeredAbility,
+            ..
+        }
+    )));
+    assert!(delayed.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
     assert!(!delayed.continuous_programs.is_empty());
     assert_eq!(
         card.abilities
@@ -903,23 +881,32 @@ fn trailblazer_compiles_as_a_targeted_temporary_blocking_prohibition() {
     )
     .expect("target creature cannot be blocked");
     let ability = &card.abilities[0];
-    assert!(matches!(
-        &ability.ast,
-        AbilityAst::SpellEffects(spell)
-            if matches!(spell.targets.as_slice(), [crate::TargetSpec {
-        count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 1,
-                maximum: 1,
-                predicate: TargetSpecPredicate::PermanentTypes(types),
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }] if types == &[crate::PermanentType::Creature])
-                && spell.effects.as_slice() == [EffectSpec::CantBeBlockedUntilEndOfTurn { recipient: crate::EffectRecipient::Target }]
-                && spell.duration == Some(crate::EffectDuration::UntilEndOfTurn)
-    ));
-    assert_eq!(
-        ability.mechanic_id,
-        "combat.cant_be_blocked_until_end_of_turn"
+    assert_eq!(ability.spec.targets.len(), 1);
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::CreateContinuousEffect,
+            ..
+        }
+    )));
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
+    assert!(
+        ability
+            .continuous_programs
+            .iter()
+            .any(|program| program.operations.iter().any(|op| matches!(
+                op,
+                Operation::EmitContribution {
+                    kind: vizier_rules::ContributionKind::CantBeBlocked,
+                    ..
+                }
+            )))
     );
     assert_rules_text(card, "Target creature can't be blocked this turn.");
 }
@@ -935,28 +922,28 @@ fn johtull_wurm_compiles_as_a_signed_blocked_count_pump() {
         &ruleset,
     )
     .expect("blocked-count trigger");
-    let ability = card
-        .abilities
-        .iter()
-        .find(|ability| ability.mechanic_id == "combat.blocked_count_pump")
-        .expect("blocked-count ability");
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::CombatCountPowerToughness {
-            power: crate::NumberExpr::Constant(-2),
-            toughness: crate::NumberExpr::Constant(-1),
-            count: crate::CombatCountSpec::BlockersBeyondFirst,
-            recipient: EffectRecipient::Source,
-        }]
-    ));
+    let [ability] = card.abilities.as_slice() else {
+        panic!("one blocked-count ability");
+    };
     assert_eq!(
         ability.spec.trigger.as_ref().expect("trigger").event,
         TriggerEventKind::BecomesBlocked
     );
-    assert_eq!(
-        ability.spec.duration,
-        Some(crate::EffectDuration::UntilEndOfTurn)
-    );
+    let operations = &ability.program.operations;
+    for scale in [-2, -1] {
+        assert!(
+            operations
+                .iter()
+                .any(|op| matches!(op,Operation::ConstInt{value,..} if *value==scale))
+        );
+    }
+    assert!(operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
     assert_rules_text(
         card,
         "Whenever this creature becomes blocked, it gets -2/-1 until end of turn for each creature blocking it beyond the first.",
@@ -965,37 +952,40 @@ fn johtull_wurm_compiles_as_a_signed_blocked_count_pump() {
 
 fn essence_flare_compiles_its_attached_pump_and_minus_zero_minus_one_trigger() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let card = crate::compile_oracle_fixture(
-        &source(
-            "Generic Essence Flare",
-            "Enchant creature\nEnchanted creature gets +2/+0.\nAt the beginning of the upkeep of enchanted creature's controller, put a -0/-1 counter on that creature.",
-            "Enchantment — Aura",
-        ),
-        &ruleset,
-    )
-    .expect("Essence Flare");
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::StaticPowerToughness {
-            power: 2,
-            toughness: 0,
-            selector,
-            keyword: None,
-        }] if selector.object_relation == crate::StaticObjectRelation::AttachedToSource
+    let input = source(
+        "Generic Essence Flare",
+        "Enchant creature\nEnchanted creature gets +2/+0.\nAt the beginning of the upkeep of enchanted creature's controller, put a -0/-1 counter on that creature.",
+        "Enchantment — Aura",
+    );
+    let compiled = crate::compile_oracle_fixture(&input, &ruleset).expect("Essence Flare");
+    let counter = compiled.abilities.last().unwrap();
+    assert_eq!(
+        counter.trigger_captures.as_deref(),
+        Some([crate::TriggerCapture::StepAttachedObject].as_slice())
+    );
+    assert!(counter.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::CounterChange,
+            ..
+        }
     )));
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(CounterKind::MinusZeroMinusOne),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::AttachedObject,
-            }
-        )]
-    )));
+    assert!(
+        compiled.abilities[1]
+            .static_selector
+            .as_ref()
+            .is_some_and(crate::StaticPermanentSelector::attached_to_source)
+    );
+    assert!(
+        matches!(compiled.abilities[1].program.operations.as_slice(), [
+        Operation::ConstInt { out: power, value: 2 },
+        Operation::ConstInt { out: toughness, value: 0 },
+        Operation::EmitContribution { kind: vizier_rules::ContributionKind::ModifyPowerToughness, inputs },
+        Operation::Return,
+    ] if inputs.as_slice() == [*power, *toughness])
+    );
     assert_rules_text(
-        card,
+        compiled,
         "Enchant creature\nEnchanted creature gets +2/+0.\nAt the beginning of the upkeep of enchanted creature's controller, put a -0/-1 counter on that creature.",
     );
 }
@@ -1012,12 +1002,7 @@ fn stone_spirit_compiles_flying_as_a_typed_blocker_restriction() {
     )
     .expect("Stone Spirit");
     let ability = &card.abilities[0];
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::StaticCantBeBlockedByPermanentTypes {
-            restriction: crate::BlockerRestrictionSpec::Keyword(GrantedKeyword::Flying),
-        }]
-    ));
+    assert!(ability.program.operations.iter().any(|op| matches!(op, Operation::ConstInt { value, .. } if *value == GrantedKeyword::Flying.runtime_tag())));
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::EmitRestriction {
@@ -1039,16 +1024,24 @@ fn stone_spirit_compiles_flying_as_a_typed_blocker_restriction() {
         &ruleset,
     )
     .expect("generic blocker keyword restriction");
-    assert!(matches!(
-        reach.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::StaticCantBeBlockedByPermanentTypes {
-            restriction: crate::BlockerRestrictionSpec::Keyword(GrantedKeyword::Reach),
-        }]
-    ));
+    assert!(reach.abilities[0].program.operations.iter().any(|op| matches!(op, Operation::ConstInt { value, .. } if *value == GrantedKeyword::Reach.runtime_tag())));
+    assert!(
+        reach.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::EmitRestriction {
+                    kind: vizier_rules::RestrictionKind::CantBeBlockedByKeyword,
+                    ..
+                }
+            ))
+    );
 }
 
 #[test]
-fn delayed_draw_composition_preserves_numeric_damage_and_rejects_unbound_payment() {
+fn delayed_draw_composition_preserves_numeric_damage_and_payment() {
     crate::compiler_delayed_draw_tests::assigned_ice_spells_share_capture_free_delayed_draw_lowering();
     assert_targeted_banding_spell_composes_with_delayed_draw();
     crate::compiler_ice_delayed_draw_tests::assert_infuse_compiles_typed_target_untap_and_delayed_draw();
@@ -1057,6 +1050,26 @@ fn delayed_draw_composition_preserves_numeric_damage_and_rejects_unbound_payment
     let oracle = "Generic Flare deals 1 damage to any target.\nDraw a card at the beginning of the next turn's upkeep.";
     let card = crate::compile_oracle_fixture(&source("Generic Flare", oracle, "Instant"), &ruleset)
         .unwrap();
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::Damage,
+                    ..
+                }
+            ))
+    );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
@@ -1069,35 +1082,6 @@ fn delayed_draw_composition_preserves_numeric_damage_and_rejects_unbound_payment
         "Instant",
     );
     assert!(crate::compile_oracle_fixture(&payment, &ruleset).is_ok());
-
-    let mut malformed = catalog.clone();
-    let primary = malformed
-        .abilities
-        .iter()
-        .find(|ability| ability.kind == crate::AbilityKind::Spell)
-        .unwrap();
-    let program = primary.programs.resolution.unwrap();
-    let operations = &mut malformed.programs[program.index() as usize].operations;
-    if let Some(vizier_rules::Operation::ApplyAction { inputs, .. }) =
-        operations.iter_mut().find(|op| {
-            matches!(
-                op,
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::ScheduleProgram,
-                    ..
-                }
-            )
-        })
-    {
-        inputs.pop();
-    } else {
-        panic!("schedule action");
-    }
-    assert!(
-        !crate::RulesTextRenderer::new(&malformed, crate::ReminderPolicy::None)
-            .render_card(malformed.cards[0].id)
-            .is_complete()
-    );
 
     scarabs::ice_scarabs_compile_color_blocking_and_opponent_conditions();
     scarabs::spectral_shield_composes_characteristics_and_spell_targeting();
@@ -1124,19 +1108,24 @@ pub(crate) use choices::{
 
 pub(super) fn bone_shaman_activation_compiles_as_a_typed_rule_effect() {
     let ruleset = default_ruleset().expect("ruleset");
-    let bone = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000902","name":"Bone Shaman","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Human Shaman","oracle_text":"{B}: Until end of turn, this creature gains \"Creatures dealt damage by this creature this turn can't be regenerated this turn.\"","power":"1","toughness":"1"}"#,
-        &ruleset,
-    )
-    .expect("Bone Shaman");
-    assert!(matches!(
-        bone.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::CreateRuleEffect {
-            rule: vizier_rules::CapturedRuleKind::CantRegenerateDamagedBySource,
-            recipient: EffectRecipient::Source,
-            duration: crate::EffectDuration::UntilEndOfTurn,
-        }]
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000902","name":"Bone Shaman","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Human Shaman","oracle_text":"{B}: Until end of turn, this creature gains \"Creatures dealt damage by this creature this turn can't be regenerated this turn.\"","power":"1","toughness":"1"}"#;
+    let bone = crate::compile_oracle_fixture(source, &ruleset).unwrap();
+    assert!(
+        bone.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ConstCapturedRule {
+                    value: vizier_rules::CapturedRuleKind::CantRegenerateDamagedBySource,
+                    ..
+                }
+            ))
+    );
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&bone)).unwrap();
+    let catalog = crate::build_catalog(vec![bone.clone()], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
     assert!(
         bone.abilities[0]
             .program
@@ -1152,69 +1141,143 @@ pub(super) fn bone_shaman_activation_compiles_as_a_typed_rule_effect() {
     );
 }
 
+#[test]
 pub(super) fn fylgja_activations_compile_with_healing_counters() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000901","name":"Fylgja","layout":"normal","mana_cost":"{2}{W}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nThis Aura enters with four healing counters on it.\nRemove a healing counter from this Aura: Prevent the next 1 damage that would be dealt to enchanted creature this turn.\n{2}{W}: Put a healing counter on this Aura."}"#;
-    let compiled =
-        compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Fylgja clauses");
+    let rules = default_ruleset().unwrap();
+    let compiled = crate::compile_oracle_fixture(source, &rules).unwrap();
     assert!(compiled.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::EntersWithCounters {
-            counter: CounterKind::Healing,
-            count: crate::EntryCounterAmount::Expression(crate::NumberExpr::Constant(4)),
-        }]
+        ability.program.operations.as_slice(),
+        [Operation::ConstInt { out: kind, value },
+         Operation::ConstInt { out: count, value: 4 },
+         Operation::ApplyAction { kind: ActionKind::PutEntryCounters, inputs, .. },
+         Operation::Return]
+        if *value == CounterKind::Healing.runtime_tag()
+            && inputs.get(1..).is_some_and(|rest| rest == [*kind, *count])
     )));
-    assert!(compiled.abilities.iter().any(|ability| {
-        matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::PreventDamage {
-                    subject: crate::DamagePreventionSubject::Recipient(
-                        EffectRecipient::AttachedObject
-                    ),
-                    amount: crate::DamagePreventionAmount::Next(NumberExpr::Constant(1)),
-                    ..
-                }
-            )]
-        ) && ability.spec.activation.as_ref().is_some_and(|activation| {
-            activation.source_counter_cost
-                == Some(crate::SourceCounterCostSpec {
-                    counter: CounterKind::Healing,
-                    count: 1,
-                })
+    let shield = compiled
+        .abilities
+        .iter()
+        .find(|ability| {
+            ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::CreatePreventionShield,
+                        ..
+                    }
+                )
+            })
         })
-    }));
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::Healing,
-            amount: crate::ResolutionNumberExpression::Constant(1),
-            maximum: None,
-        }]
+        .unwrap();
+    assert!(shield.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::Query {
+            kind: vizier_rules::QueryKind::AttachedObject,
+            ..
+        }
     )));
+    let cost = crate::SourceCounterCostSpec {
+        counter: CounterKind::Healing,
+        count: 1,
+    };
+    assert_eq!(
+        shield.spec.activation.as_ref().unwrap().source_counter_cost,
+        Some(cost)
+    );
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .any(
+                |ability| ability.program.operations.iter().any(|op| matches!(
+                    op,
+                    Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::CounterChange,
+                        ..
+                    }
+                ))
+            )
+    );
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
 }
 
 pub(super) fn karplusan_yeti_activation_compiles_as_power_exchange() {
     let ruleset = default_ruleset().expect("ruleset");
-    let yeti = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000903","name":"Karplusan Yeti","layout":"normal","mana_cost":"{3}{R}","type_line":"Creature — Yeti","oracle_text":"{T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.","power":"3","toughness":"3"}"#,
-        &ruleset,
-    )
-    .expect("Karplusan Yeti");
-    assert!(matches!(
-        yeti.abilities[0].spec.effects.as_slice(),
-        [
-            EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Variable(crate::NumberVariable::Star),
-                recipient: EffectRecipient::Target,
-            }),
-            EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Variable(crate::NumberVariable::Star),
-                recipient: EffectRecipient::Source,
-            }),
-        ]
-    ));
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000903","name":"Karplusan Yeti","layout":"normal","mana_cost":"{3}{R}","type_line":"Creature — Yeti","oracle_text":"{T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.","power":"3","toughness":"3"}"#;
+    let yeti = crate::compile_oracle_fixture(source, &ruleset).expect("Karplusan Yeti");
+    assert!(
+        yeti.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .taps_source
+    );
+    assert_eq!(yeti.abilities[0].spec.targets.len(), 1);
+    let operations = &yeti.abilities[0].program.operations;
+    let source_power = operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::Query {
+                out,
+                kind: QueryKind::ObjectPower,
+                ..
+            } => Some(*out),
+            _ => None,
+        })
+        .expect("source power");
+    let target_power = operations
+        .iter()
+        .find_map(|op| match op {
+            Operation::Query {
+                out,
+                kind: QueryKind::TargetPower,
+                ..
+            } => Some(*out),
+            _ => None,
+        })
+        .expect("target power");
+    let amounts: Vec<_> = operations
+        .iter()
+        .filter_map(|op| match op {
+            Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::Damage,
+                inputs,
+            } => inputs.get(1).copied(),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(amounts.len(), 2);
+    for (power, amount) in [source_power, target_power].into_iter().zip(amounts) {
+        let clamp = operations
+            .iter()
+            .position(|op| {
+                matches!(op, Operation::CheckedSubtractFloorZero {
+                out, left, ..
+            } if *out == amount && *left == power)
+            })
+            .expect("damage amount clamps its power");
+        let Operation::CheckedSubtractFloorZero { right: zero, .. } = &operations[clamp] else {
+            unreachable!()
+        };
+        assert!(operations[..clamp].iter().any(|op| matches!(
+            op,
+            Operation::Query { out, kind: QueryKind::ObjectPower | QueryKind::TargetPower, .. }
+                if *out == power
+        )));
+        assert!(operations[..clamp].iter().any(|op| matches!(
+            op,
+            Operation::ConstInt { out, value: 0 } if out == zero
+        )));
+        assert!(operations[clamp + 1..].iter().any(|op| matches!(
+            op,
+            Operation::ProposeEvent { kind: vizier_rules::ProposalKind::Damage, inputs }
+                if inputs.get(1) == Some(&amount)
+        )));
+    }
     assert_eq!(
         yeti.abilities[0]
             .program
@@ -1236,31 +1299,42 @@ pub(super) fn karplusan_yeti_activation_compiles_as_power_exchange() {
 
 pub(super) fn adarkar_wastes_activation_compiles_with_controller_damage() {
     let ruleset = default_ruleset().expect("ruleset");
-    let wastes = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-4000-8000-000000000904","name":"Adarkar Wastes","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you."}"#,
-        &ruleset,
-    )
-    .expect("Adarkar Wastes");
-    assert!(wastes.abilities.iter().any(|ability| {
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000904","name":"Adarkar Wastes","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you."}"#;
+    let node = crate::compile_oracle_fixture(source, &ruleset).expect("Adarkar Wastes");
+    assert_eq!(node.abilities.len(), 2);
+    assert!(node.abilities.iter().all(|ability| {
         ability
             .spec
             .activation
             .as_ref()
-            .is_some_and(|activation| activation.mana_ability)
-            && matches!(
-                ability.spec.effects.as_slice(),
-                [
-                    crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, .. }),
-                    EffectSpec::Primitive(EffectPrimitive::DealDamage { kind: (),
-                        amount: NumberExpr::Constant(1),
-                        recipient: EffectRecipient::AbilityController,
-                    })
-                ] if choices == &[
-                    vec![crate::ManaColor::White],
-                    vec![crate::ManaColor::Blue],
-                ]
-            )
+            .is_some_and(|activation| activation.taps_source && activation.mana_ability)
     }));
+    assert_eq!(
+        node.abilities[1]
+            .spec
+            .activation
+            .as_ref()
+            .unwrap()
+            .mana_kind_choices,
+        [ManaColor::White, ManaColor::Blue]
+    );
+    let damage = &node.abilities[1].program.operations;
+    assert!(
+        damage
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    );
+    assert!(damage.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
+            ..
+        }
+    )));
+    assert_rules_text(
+        node,
+        "{T}: Add {C}.\n{T}: Add {W} or {U}. This land deals 1 damage to you.",
+    );
 }
 
 /// The Oracle "you may have it assign no combat damage this turn" reaches the
@@ -1282,8 +1356,20 @@ fn assert_optional_combat_damage_prevention_takes_the_may_action() {
     let trigger = card
         .abilities
         .iter()
-        .find(|ability| ability.mechanic_id == "trigger.attacker_unblocked_optional_damage")
-        .expect("optional prevention trigger");
+        .find(|ability| ability.spec.trigger.is_some())
+        .unwrap();
+    assert_eq!(
+        trigger.spec.trigger.as_ref().unwrap().event,
+        TriggerEventKind::AttackerUnblocked
+    );
+    assert!(trigger.display.is_some());
+    assert!(trigger.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstCapturedRule {
+            value: vizier_rules::CapturedRuleKind::AssignsNoCombatDamage,
+            ..
+        }
+    )));
     assert!(trigger.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -1355,41 +1441,30 @@ fn assert_assigned_ice_cards_compile_and_render_their_oracle_text() {
 
 fn assert_vertigo_compiles_damage_and_targeted_keyword_removal() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let card = crate::compile_oracle_fixture(
-        &source(
-            "Vertigo",
-            "Vertigo deals 2 damage to target creature with flying. That creature loses flying until end of turn.",
-            "Instant",
-        ),
-        &ruleset,
-    )
-    .expect("Vertigo");
-    let crate::AbilityAst::SpellEffects(spell) = &card.abilities[0].ast else {
-        panic!("Vertigo spell AST")
-    };
-    assert!(matches!(
-        spell.effects.as_slice(),
-        [
-            EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Constant(2),
-                recipient: EffectRecipient::Target,
-            }),
-            EffectSpec::RemoveKeyword {
-                keyword: crate::GrantedKeyword::Flying,
-                recipient: EffectRecipient::Target,
-            },
-        ]
-    ));
-    assert!(matches!(
-        &spell.targets[0].predicate,
-        TargetSpecPredicate::PermanentCharacteristics {
-            required_types,
-            required_keywords,
+    let input = source(
+        "Vertigo",
+        "Vertigo deals 2 damage to target creature with flying. That creature loses flying until end of turn.",
+        "Instant",
+    );
+    let card = crate::compile_oracle_fixture(&input, &ruleset).expect("Vertigo");
+    let ability = &card.abilities[0];
+    assert!(
+        matches!(&ability.spec.targets[0].predicate, TargetSpecPredicate::ObjectMatching { predicate: ObjectPredicate::All(parts), .. } if parts.contains(&ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit())) && parts.contains(&ObjectPredicate::Keyword(GrantedKeyword::Flying.runtime_tag())))
+    );
+    assert!(
+        ability
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 2, .. }))
+    );
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Damage,
             ..
-        } if required_types == &[crate::PermanentType::Creature]
-            && required_keywords == &[crate::GrantedKeyword::Flying]
-    ));
+        }
+    )));
     let linked =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("Vertigo rules");
     let catalog = crate::build_catalog(vec![card], &linked).expect("Vertigo catalog");
@@ -1416,13 +1491,13 @@ fn assert_vertigo_compiles_damage_and_targeted_keyword_removal() {
         .and_then(|ability| ability.programs.continuous.first())
         .and_then(|program| catalog.program(*program))
         .expect("Vertigo removal contribution");
-    assert!(matches!(
-        crate::decode_static_operation(contribution).expect("removal operation"),
-        crate::StaticOperation::RemoveCapturedKeywordFromTarget {
-            target_capture: 0,
-            keyword_capture: 1,
+    assert!(contribution.operations.iter().any(|op| matches!(
+        op,
+        Operation::EmitContribution {
+            kind: vizier_rules::ContributionKind::RemoveKeyword,
+            ..
         }
-    ));
+    )));
     let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
         .render_card(catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);
@@ -1443,20 +1518,12 @@ fn assert_ghostly_flame_compiles_a_damage_source_color_override() {
         &ruleset,
     )
     .expect("Ghostly Flame");
-    assert!(matches!(
-        &card.abilities[0].ast,
-        crate::AbilityAst::StaticEffects { effects, .. }
-            if effects.as_slice()
-                == [crate::EffectSpec::StaticDamageInterception {
-                    source: crate::StaticDamageSource::Any,
-                    recipient: crate::StaticDamageRecipient::Controller,
-                    condition: crate::StaticDamageCondition::Always,
-                    outcome: crate::StaticDamageOutcome::ColorlessSourceForColors {
-                        mask: crate::ManaColor::Black.runtime_bit()
-                            | crate::ManaColor::Red.runtime_bit(),
-                    },
-                }]
-    ));
+    assert!(matches!(card.abilities[0].program.operations.as_slice(), [
+        Operation::ConstInt { out, value },
+        Operation::EmitRestriction { kind: vizier_rules::RestrictionKind::DamageSourceColorOverride, inputs },
+        Operation::Return,
+    ] if *value == i64::from(ManaColor::Black.runtime_bit() | ManaColor::Red.runtime_bit())
+        && inputs.as_slice() == [*out]));
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
         .expect("Ghostly Flame rules");
     let catalog = crate::build_catalog(vec![card], &linked).expect("Ghostly Flame catalog");

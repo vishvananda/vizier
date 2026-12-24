@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.marsh-flats";
+case = "Marsh Flats pays one life and its own sacrifice to put a Plains and then a Swamp untapped onto the battlefield, and finds no Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Marsh Flats"];
+covers = ["602.2b", "118.3", "701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dab520d0-20b4-4273-ba6b-eb07f85ea433" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dab520d0-20b4-4273-ba6b-eb07f85ea433" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dab520d0-20b4-4273-ba6b-eb07f85ea433" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wrong; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $two; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $one; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $one;
+  A activate $second ability printed 1;
+  A choose for $second choice 0 = $two;
+  A activate $third ability printed 1;
+}

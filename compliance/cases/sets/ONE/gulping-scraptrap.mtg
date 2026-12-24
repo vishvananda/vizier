@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.gulping-scraptrap";
+case = "Gulping Scraptrap proliferates once when one copy dies and once when another copy enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Gulping Scraptrap"];
+covers = ["603.6a", "603.6c", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  card oracle "d9e48750-d930-4095-abf0-dec2ac53be81" as $dier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9e48750-d930-4095-abf0-dec2ac53be81" as $enter { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $m targeting $dier;
+  A choose for $dier choice 0 = [$b];
+  A cast $enter;
+  A choose for $enter choice 0 = [$b];
+}

@@ -4,7 +4,7 @@
 //! instead of the compiled-in supported pack, which is how
 //! `scripts/bench_board_keys.py` tells a pack change from a key change.
 //!
-//! Run `cargo run -p vizier-magic --features bench-boards --example bench_board_keys -- [PACK.vzc]`.
+//! Run `cargo run -p vizier-magic --features bench-boards --example bench_board_keys -- [PACK]`.
 
 use std::fmt::Write as _;
 use std::process::ExitCode;
@@ -13,14 +13,8 @@ use vizier_magic::{CardPack, bench_boards};
 
 fn main() -> ExitCode {
     let pack = match std::env::args_os().nth(1) {
-        Some(path) => match std::fs::read(&path) {
-            Ok(bytes) => match CardPack::from_artifact(&bytes) {
-                Ok(pack) => pack,
-                Err(error) => {
-                    eprintln!("{}: {error}", std::path::Path::new(&path).display());
-                    return ExitCode::FAILURE;
-                }
-            },
+        Some(path) => match CardPack::load(std::path::Path::new(&path), None) {
+            Ok(pack) => pack,
             Err(error) => {
                 eprintln!("{}: {error}", std::path::Path::new(&path).display());
                 return ExitCode::FAILURE;

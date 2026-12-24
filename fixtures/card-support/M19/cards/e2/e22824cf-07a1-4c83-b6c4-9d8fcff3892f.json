@@ -5,8 +5,17 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.search_subtype",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.M19.tezzeret-artifice-master",
+    "set.M19.tezzeret-artifice-master-draw-one",
+    "set.M19.tezzeret-artifice-master-draw-two",
+    "set.M19.tezzeret-artifice-master-token",
+    "set.M19.tezzeret-artifice-master-ultimate"
+  ]
 }

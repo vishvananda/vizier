@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.chandra-s-embercat";
+case = "Chandra's Embercat red mana casts an Elemental spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Chandra's Embercat"];
+covers = ["106.6", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e75bec5c-538d-44ce-a6c7-85580d04fac8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c552bd73-ce75-40fd-9d80-9e90b6f45274" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

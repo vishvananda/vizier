@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/name",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/name",
+   "kind": "engine",
+   "card": "d83bb32d-f409-421a-9d93-bd7ea3240b47",
+   "name": "Erayo, Soratami Ascendant // Erayo's Essence",
+   "case": "set.SOK.erayo-soratami-ascendant-fourth",
+   "task": "B202",
+   "kit": "B07",
+   "catalog_hash": "73c3f89cf2c4e9828f6160813387ff16115ee401012276f3b00754fc7f51451b",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Erayo's trigger must fire when the fourth spell of the turn is cast by any player. Three spells by A and then a Shock by B: Erayo must flip, but it stays unflipped. The same count with four spells by A flips.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value=\"Erayo's Essence\"); observed TypedValue(kind='string', value='Erayo, Soratami Ascendant'); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='string', value=\"Erayo's Essence\"); observed TypedValue(kind='string', value='Erayo, Soratami Ascendant'); ",
+   "check_sha": "f6c83ba3550bc76b",
+   "mtg_sha": "34099b559fcd39e5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SOK.erayo-soratami-ascendant-fourth",
+  "mtg": "compliance = 5;\nid = \"set.SOK.erayo-soratami-ascendant-fourth\";\ncase = \"The fourth spell of a turn flips Erayo also when the opponent casts it\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SOK\", \"Erayo, Soratami Ascendant // Erayo's Essence\"];\ncovers = [\"710.1\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"d83bb32d-f409-421a-9d93-bd7ea3240b47\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $b1 { owner = A; zone = hand; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $b2 { owner = A; zone = hand; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $b3 { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $early { owner = B; zone = hand; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $bm1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $b1;\n  A cast $b2;\n  A cast $b3;\n  A pass priority;\n  B cast $early targeting $crab;\n}\n",
+  "check": "legal;\n$card.name = \"Erayo's Essence\";\n$early.zone = B.graveyard;\n$crab.damage = 2;\nstack.objects = [];\n"
+ }
+}

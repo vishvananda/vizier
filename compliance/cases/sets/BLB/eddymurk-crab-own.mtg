@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.eddymurk-crab-own";
+case = "On its controller turn the Crab enters untapped and may tap only one creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Eddymurk Crab"];
+covers = ["614.1d", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3c345e24-1726-45ac-91ca-e348d1e7acfe" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$t1];
+  A pass priority;
+  B pass priority;
+}

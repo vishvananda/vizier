@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.wizard-s-lightning";
+case = "Wizard's Lightning costs full price while only the opponent has a Wizard and two less with an own Wizard, and deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Wizard's Lightning"];
+covers = ["601.2f", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2bd81743-84c8-43ec-86f5-68230036827b" as $card { owner = A; zone = hand; }
+  card oracle "2bd81743-84c8-43ec-86f5-68230036827b" as $second { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $own { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $own;
+  A cast $second targeting $crab;
+}

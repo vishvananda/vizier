@@ -1,6 +1,5 @@
 use super::{
-    CatalogAssembler, CatalogError, CostExprId, ManaCostExpr, ManaKind, ManaSymbol, dense_id,
-    parse_mana_kind,
+    CatalogAssembler, CatalogError, CostExprId, ManaCostExpr, ManaKind, ManaSymbol, parse_mana_kind,
 };
 
 pub(super) fn add_typed_mana_cost(
@@ -8,7 +7,7 @@ pub(super) fn add_typed_mana_cost(
     cost: Option<&ManaCostExpr>,
 ) -> Result<Option<CostExprId>, CatalogError> {
     cost.map(|cost| {
-        let id = dense_id(catalog.cost_count())?;
+        let id = catalog.next_cost_id()?;
         catalog.push_cost(cost.clone());
         Ok(id)
     })

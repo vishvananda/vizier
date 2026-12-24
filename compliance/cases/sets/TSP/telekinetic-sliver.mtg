@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TSP.telekinetic-sliver";
+case = "The opponent's Sliver taps itself to tap a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Telekinetic Sliver"];
+covers = ["602.2", "701.26a", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31ec6a73-f742-4dc6-809d-28d3c461c2a0" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $sliver ability printed 1 targeting $land;
+}

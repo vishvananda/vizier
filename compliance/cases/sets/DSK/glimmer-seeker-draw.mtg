@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.glimmer-seeker-draw";
+case = "A tapped Glimmer Seeker with a Glimmer creature draws one card and makes no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Glimmer Seeker"];
+covers = ["505.1", "603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cbb5526b-3aa1-43d9-acdb-bd230ce3fe63" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd63bfda-e20a-4476-8a61-cdb51355a227" as $glimmer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+}

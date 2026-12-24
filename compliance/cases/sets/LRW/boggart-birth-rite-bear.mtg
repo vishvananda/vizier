@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LRW.boggart-birth-rite-bear";
+case = "Boggart Birth Rite cannot target a creature card that is no Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Boggart Birth Rite"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "030e9e3e-ce78-4c3b-bd83-969c07c70459" as $card { owner = A; zone = hand; }
+  card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $fire { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

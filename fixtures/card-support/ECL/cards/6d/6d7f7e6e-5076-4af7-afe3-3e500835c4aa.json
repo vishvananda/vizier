@@ -5,8 +5,15 @@
   "collector_numbers": [
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.counted_tap.clock"
+  ],
+  "set_cases": [
+    "set.ECL.gravelgill-scoundrel",
+    "set.ECL.gravelgill-scoundrel-alone",
+    "set.ECL.gravelgill-scoundrel-decline"
+  ]
 }

@@ -159,7 +159,9 @@ fn redirection_source_choice_resumes_from_checkpoint_bytes() {
         .expect("chosen-source decision");
     assert!(matches!(
         pending_source_choice(&engine),
-        Some(SourceChoiceInstruction::Redirection(target)) if target == creature
+        Some(SourceChoiceInstruction::Bind(
+            crate::state::ChosenSourceFilter::Any
+        ))
     ));
 
     let pinger = object(&engine, device, ZoneKind::Battlefield);

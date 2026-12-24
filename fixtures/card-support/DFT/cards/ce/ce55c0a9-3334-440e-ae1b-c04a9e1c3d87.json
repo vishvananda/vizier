@@ -6,7 +6,14 @@
     "66"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cycling_events.type",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.DFT.stall-out",
+    "set.DFT.stall-out-artifact",
+    "set.DFT.stall-out-legal"
+  ]
 }

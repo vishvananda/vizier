@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.return_payment.untapped";
+case = "Returning an untapped Plains keeps the newly played tapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "return-payment"];
+covers = ["118.12", "608.2c", "701.21a", "400.3", "603.6a"];
+
+state {
+  card oracle "d4e875d9-2245-470d-aa2f-1dfe66ce2d15" as $source { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = battlefield; }
+}
+
+actions {
+  A play $source;
+  A pass priority; B pass priority;
+  A choose for $source choice 0 = [$land];
+}

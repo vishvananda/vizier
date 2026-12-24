@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDC.haven-of-the-spirit-dragon-colorless-legal";
+case = "Colorless mana of the Haven pays a generic cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Haven of the Spirit Dragon"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "acc9c16a-5e72-43bd-87e1-56a16aa892f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

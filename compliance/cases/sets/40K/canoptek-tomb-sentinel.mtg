@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.canoptek-tomb-sentinel";
+case = "An unearthed Canoptek Tomb Sentinel exiles a chosen nonland permanent and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Canoptek Tomb Sentinel"];
+covers = ["702.84a", "603.6a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "678b3fb5-aa9f-4268-9433-2a89dd37b927" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

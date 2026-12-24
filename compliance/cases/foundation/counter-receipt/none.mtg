@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.counter_receipt.none";
+case = "Leeches deals no damage when the player has no poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-receipt", "persistence:counter-receipt-none"];
+covers = ["122.1", "608.2c", "120.3a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"charge": 2}; }
+  player A { counters = {"poison": 4, "charge": 2}; }
+  card oracle "0a265cb5-47c7-4e06-9030-602e17bedae5" as $spell { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast $spell targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "92"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
+  "set_cases": [
+    "set.WOE.fell-horseman",
+    "set.WOE.fell-horseman-creature",
+    "set.WOE.fell-horseman-noncreature",
+    "set.WOE.fell-horseman-owner"
+  ]
 }

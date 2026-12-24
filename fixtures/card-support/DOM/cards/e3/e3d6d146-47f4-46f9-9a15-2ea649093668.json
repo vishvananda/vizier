@@ -5,8 +5,16 @@
   "collector_numbers": [
     "165"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.DOM.grunn-the-lonely-king",
+    "set.DOM.grunn-the-lonely-king-alone",
+    "set.DOM.grunn-the-lonely-king-company",
+    "set.DOM.grunn-the-lonely-king-unkicked"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONS.fade-from-memory";
+case = "Fade from Memory exiles one card from the graveyard of the opponent, and a second copy cycles for a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Fade from Memory"];
+covers = ["406.1", "115.1a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "7c943883-06af-45a4-b5ed-b4564835dbb0" as $c1 { owner = A; zone = hand; }
+  card oracle "7c943883-06af-45a4-b5ed-b4564835dbb0" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = B; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $stays { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A cast $c1 targeting $gone;
+  A activate $c2 ability printed 2;
+}

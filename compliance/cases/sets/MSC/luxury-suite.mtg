@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.luxury-suite";
+case = "Luxury Suite enters untapped with two opponents and adds black or red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Luxury Suite"];
+covers = ["614.1d", "605.1a", "106.1a", "102.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "819e1765-8325-4e6f-89c1-63ea86de369f" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "819e1765-8325-4e6f-89c1-63ea86de369f" as $first { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_1 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A cast $spell_1;
+  A cast $spell_2;
+}

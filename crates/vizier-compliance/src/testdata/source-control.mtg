@@ -1,0 +1,22 @@
+compliance = 5;
+id = "node.duration.source_control";
+case = "Mind Flayer takes the target for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["continuous", "control", "duration", "entry-trigger"];
+covers = ["109.5", "603.3d", "611.2b", "613.1b"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "8dd473c7-afd9-40f1-bb8e-0a00f4687318" as $flayer hold;
+  A pass priority; B pass priority;
+  A choose for $flayer choice 0 = $bear;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+}

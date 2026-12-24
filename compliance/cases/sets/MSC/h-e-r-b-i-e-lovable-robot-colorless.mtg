@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSC.h-e-r-b-i-e-lovable-robot-colorless";
+case = "H.E.R.B.I.E. taps for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "H.E.R.B.I.E., Lovable Robot"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "064a2f4a-ff3f-4622-8727-24b22965416d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

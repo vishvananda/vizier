@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CHK.the-unspeakable";
+case = "The Unspeakable flies, tramples and returns an Arcane card from the graveyard after damaging a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "The Unspeakable"];
+covers = ["702.9b", "702.19b", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "64e413c9-96e5-43c3-a182-84d53fef4327" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$widow: 3, B: 3];
+  A choose for $card choice 0 = $mists;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

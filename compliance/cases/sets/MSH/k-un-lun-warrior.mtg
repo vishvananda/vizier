@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSH.k-un-lun-warrior";
+case = "K'un-Lun Warrior draws one card for a sacrificed artifact or a discarded card, and none when the player declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "K'un-Lun Warrior"];
+covers = ["603.6a", "608.2d", "701.21a", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "0618a217-2a6e-4fa1-bfe6-89c6612a594d" as $card { owner = A; zone = hand; }
+  card oracle "0618a217-2a6e-4fa1-bfe6-89c6612a594d" as $second { owner = A; zone = hand; }
+  card oracle "0618a217-2a6e-4fa1-bfe6-89c6612a594d" as $third { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $more; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bauble;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $shock;
+  A cast $third;
+  A choose for $third choice 0 = false;
+}

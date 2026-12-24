@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.filter_facts.creature_without_toxic_draws_nothing";
+case = "Compleat Devotion draws no card for a target without toxic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-creature-without-toxic-draws-nothing"];
+covers = ["608.2c", "702.164a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c2a6cfb7-e5bd-49c8-aa51-fd5203eca8b8" as $devotion { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "b0102259-7a2c-470e-b04b-4a1f615d057c" as $drawn { owner = A; zone = library; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A cast $devotion targeting $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

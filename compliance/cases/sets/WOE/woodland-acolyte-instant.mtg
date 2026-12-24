@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.woodland-acolyte-instant";
+case = "Mend the Wilds cannot target an instant card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Woodland Acolyte // Mend the Wilds"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "ba610f08-61a7-47fe-9a80-32b5ce51b118" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $perm { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $o;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$other]; };
+}

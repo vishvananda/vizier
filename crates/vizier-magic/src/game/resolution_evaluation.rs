@@ -38,6 +38,8 @@ mod choice;
 pub(in crate::game) mod clash;
 #[path = "resolution_evaluation_clash_work.rs"]
 pub(in crate::game) mod clash_work;
+#[path = "resolution_evaluation_coins.rs"]
+mod coins;
 #[path = "resolution_evaluation_copy_card.rs"]
 pub(in crate::game) mod copy_card;
 #[path = "resolution_evaluation_counter_adjustment.rs"]
@@ -50,6 +52,10 @@ mod kinship_prefix;
 pub(in crate::game) mod object_selection;
 #[path = "resolution_evaluation_optional_equipment.rs"]
 pub(in crate::game) mod optional_equipment;
+#[path = "resolution_evaluation_piles.rs"]
+pub(in crate::game) mod piles;
+#[path = "resolution_evaluation_players_selection.rs"]
+pub(in crate::game) mod players_selection;
 #[path = "resolution_evaluation_public_library_piles.rs"]
 pub(in crate::game) mod public_library_piles;
 #[path = "resolution_evaluation_recruit.rs"]
@@ -77,8 +83,8 @@ mod connive;
 #[path = "resolution_evaluation_connive_prefix.rs"]
 mod connive_prefix;
 pub(in crate::game) use connive_prefix::{
-    rebuild_discard as rebuild_connive_prefix, rebuild_subset as rebuild_phase_out_prefix,
-    recover as recover_connive_prefix,
+    looped as looped_connive, rebuild_discard as rebuild_connive_prefix,
+    rebuild_subset as rebuild_phase_out_prefix, recover as recover_connive_prefix,
 };
 #[path = "resolution_evaluation_chosen_movement.rs"]
 mod chosen_movement;
@@ -157,9 +163,8 @@ mod discard_prefix;
 mod teamwork_discard_prefix;
 pub(in crate::game) use discard::valid_spell_placement as valid_discard_spell_placement;
 pub(in crate::game) use discard_prefix::rebuild as rebuild_discard_placement_prefix;
-pub(in crate::game) use request_prefix::rebuild_revealed_hand_request;
-#[path = "resolution_evaluation_modal_discard_prefix.rs"]
-mod modal_discard_prefix;
+pub(in crate::game) use held_discard::same_point as same_held_discard_point;
+pub(in crate::game) use request_prefix::{held_discard_revealed, rebuild_revealed_hand_request};
 #[path = "resolution_evaluation_modal_prefix.rs"]
 mod modal_prefix;
 #[path = "resolution_evaluation_ordered_observation.rs"]
@@ -198,6 +203,12 @@ mod entry;
 pub(in crate::game) mod entry_copy;
 #[path = "resolution_evaluation_entry_integer.rs"]
 pub(in crate::game) mod entry_integer;
+#[path = "resolution_evaluation_entry_recorded.rs"]
+mod entry_recorded;
+pub(in crate::game) use entry_recorded::{
+    commit_asking_entries, hidden_from as entry_question_hidden_from,
+    rebuild as rebuild_recorded_entry, recorded_for as recorded_entry_cards,
+};
 #[path = "resolution_evaluation_sequential_entry.rs"]
 pub(in crate::game) mod sequential_entry;
 #[cfg(test)]
@@ -205,25 +216,27 @@ pub(in crate::game) use entry_integer::tests::{
     effect_entry_pending, frozen_entries_share_the_integer_declaration,
 };
 pub(in crate::game) use entry_integer::{
-    pending as entry_integer_pending, resume as resume_entry_integer,
-    resume_defender_selection as resume_entry_defender_selection,
+    host_pending as entry_host_pending, pending as entry_integer_pending,
+    resume as resume_entry_integer, resume_defender_selection as resume_entry_defender_selection,
     variable as entry_integer_variable,
 };
 #[path = "resolution_evaluation_explore.rs"]
 mod explore;
-#[path = "resolution_evaluation_learn.rs"]
-pub(in crate::game) mod learn;
 #[path = "resolution_evaluation_library_top.rs"]
 mod library_top;
 #[path = "resolution_evaluation_modal.rs"]
 pub(in crate::game) mod modal;
 #[path = "resolution_evaluation_modal_counter_payment.rs"]
 pub(in crate::game) mod modal_counter_payment;
+#[path = "resolution_evaluation_outside_card.rs"]
+pub(in crate::game) mod outside_card;
 #[path = "resolution_evaluation_splice.rs"]
 mod splice;
 pub(in crate::game) use modal::{all_modal_targets_illegal, mode_choices};
 #[path = "resolution_evaluation_called_coins.rs"]
 pub(in crate::game) mod called_coins;
+#[path = "resolution_evaluation_die.rs"]
+mod die;
 #[path = "resolution_evaluation_library_mill.rs"]
 pub(in crate::game) mod library_mill;
 #[path = "resolution_evaluation_object_coins.rs"]
@@ -268,13 +281,21 @@ pub(in crate::game) use resource_payment::venture;
 #[cfg(test)]
 pub(super) use source_choice::source_choices_include_referred_departed_incarnations_without_unrelated_history;
 pub(in crate::game) use venture::resume as resume_venture;
+#[path = "resolution_evaluation_staged_prefix.rs"]
+mod staged_prefix;
+pub(in crate::game) use staged_prefix::{
+    ResolutionRecord, progress as resolution_progress, rebuild_value as rebuild_staged_value,
+    same_pending,
+};
+#[path = "resolution_evaluation_mana_payment.rs"]
+pub(in crate::game) mod mana_payment;
 #[path = "resolution_evaluation_value_choice.rs"]
 mod value_choice;
-#[path = "resolution_evaluation_waterbend.rs"]
-pub(in crate::game) mod waterbend;
-pub(in crate::game) use request_prefix::rebuild_waterbend as rebuild_waterbend_prefix;
+pub(in crate::game) use request_prefix::rebuild_mana_payment as rebuild_mana_payment_prefix;
 #[path = "resolution_evaluation_work.rs"]
 mod work;
+#[path = "resolution_evaluation_zone_groups.rs"]
+mod zone_groups;
 
 #[cfg(test)]
 #[path = "resolution_tap_state_draw_tests.rs"]
@@ -314,8 +335,8 @@ pub(super) use discard::{
 };
 pub(super) use draw::{rebuild_remaining_draws, replacement_effect, resume as resume_draw};
 pub(super) use entry::{
-    begin, begin_after_counter_payment, begin_after_object_choice, begin_after_payment,
-    begin_after_spell_mode, begin_spell, clear_completed_cursor, is_resolving,
+    begin, begin_after_object_choice, begin_after_payment, begin_after_spell_mode, begin_spell,
+    clear_completed_cursor, is_resolving,
 };
 pub(super) use explore::{current_choice as explore_choice, pending as pending_explore};
 pub(super) use library_top::{
@@ -341,11 +362,32 @@ pub(super) use source_choice::{
     resume as resume_source,
 };
 pub(super) use value_choice::resume as resume_value;
+
+/// Whether the pending value choice names a number that the chooser pays.
+pub(super) fn chooses_amount(engine: &MagicEngine) -> bool {
+    engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .and_then(|evaluation| evaluation.requests.front())
+        .is_some_and(|request| {
+            matches!(
+                request,
+                crate::state::EvaluationRequest::ValueChoice(request)
+                    if matches!(
+                        request.domain,
+                        vizier_rules::ScalarChoiceKind::EnergyAmount
+                            | vizier_rules::ScalarChoiceKind::LifeAmount
+                    )
+            )
+        })
+}
 pub(super) use work::{resume as resume_work, validate as validate_work};
 
 pub(in crate::game) use entry_integer::{
-    finish_values as finish_entry_values, prepared_value_stage as prepared_entry_value_stage,
-    public_history as public_entry_history, value_declarations as entry_value_declarations,
+    admit_unasked as admit_unasked_entries, finish_values as finish_entry_values,
+    prepared_value_stage as prepared_entry_value_stage, public_history as public_entry_history,
+    reserved_life as entry_reserved_life, value_declarations as entry_value_declarations,
 };
 
 pub(in crate::game) fn initial_evaluation(
@@ -365,9 +407,138 @@ pub(super) fn is_blessing_branch(program: &vizier_rules::Program) -> bool {
     )
 }
 
+/// Whether the program reads what an earlier instruction of it commits: the
+/// cards of a conjure, or an intensity that it can raise.
+pub(super) fn reads_committed(program: &vizier_rules::Program) -> bool {
+    vizier_content_magic::any_operation(&program.operations, &|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::Query {
+                kind: vizier_rules::QueryKind::ConjuredSince
+                    | vizier_rules::QueryKind::IntensityAdded,
+                ..
+            }
+        )
+    })
+}
+
+/// Whether an operation in any block publishes a result that exists only
+/// after the cursor commits its event.
+fn reads_committed_results(operations: &[vizier_rules::Operation]) -> bool {
+    operations.iter().any(|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::Select {
+                selector: vizier_rules::SelectorKind::ObjectsDealtDamage,
+                ..
+            } | vizier_rules::Operation::ProposeEventWithResult {
+                kind: vizier_rules::ProposalKind::ZoneMove
+                    | vizier_rules::ProposalKind::CounterChange
+                    | vizier_rules::ProposalKind::DestroyObjects
+                    | vizier_rules::ProposalKind::CreateToken
+                    | vizier_rules::ProposalKind::CreateTokenCopy,
+                ..
+            }
+        ) || vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(reads_committed_results)
+    })
+}
+
+/// An object is destroyed or sacrificed, and a later instruction reads the
+/// counters that an earlier one placed.
+fn reads_counters_after_destruction(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Capability};
+    [ActionKind::DestroyObject, ActionKind::SacrificeObject]
+        .into_iter()
+        .any(|kind| {
+            program
+                .required_capabilities
+                .contains(&Capability::CoreAction(kind))
+        })
+        && program.operations.windows(2).any(|adjacent| {
+            matches!(
+                adjacent,
+                [
+                    vizier_rules::Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::CounterChange,
+                        ..
+                    },
+                    vizier_rules::Operation::Query {
+                        kind: vizier_rules::QueryKind::ObjectCounterCount,
+                        ..
+                    },
+                ]
+            )
+        })
+}
+
 pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     use vizier_rules::{ActionKind, Capability};
-    if is_blessing_branch(program) {
+    // Only the effect path asks for the new targets of a copy of another
+    // object, so the instruction cursor never takes one.
+    if [
+        ActionKind::CopyStackObject,
+        ActionKind::CopyStackObjectForEach,
+    ]
+    .into_iter()
+    .any(|kind| {
+        program
+            .required_capabilities
+            .contains(&Capability::CoreAction(kind))
+    }) {
+        return false;
+    }
+    if is_blessing_branch(program)
+        // Only the cursor asks for the new targets of a spell's own copy.
+        || program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::CopyResolvingSpell))
+        // Each pass of a repeated process reads what the last one left.
+        || program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::RepeatProcess))
+        || program
+            .required_capabilities
+            .contains(&Capability::CoreAction(ActionKind::RepeatProcessCapped))
+        || vizier_rules::choice_prefix::staged_sequence(program)
+        // A look after an effect reads what the effect left.
+        || vizier_rules::choice_prefix::looks_after_change(program)
+        // A test of an object reads what the earlier instructions left.
+        || vizier_rules::choice_prefix::tests_after_effect(program)
+        // A batch of several players commits before a later instruction.
+        || vizier_rules::choice_prefix::batch_among_effects(program)
+        || vizier_rules::choice_prefix::result_move_in_branch(program)
+        // Only the cursor freezes an entry that asks what it attacks.
+        || requirements::asks_attacked(program)
+        || requirements::hand_batch(program) == requirements::HandBatch::NeedsCursor
+        // A later selection reads the result of a damage proposal.
+        || (program
+            .required_capabilities
+            .contains(&Capability::CandidateSelection)
+            && program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    vizier_rules::Operation::ProposeEventWithResult {
+                        kind: vizier_rules::ProposalKind::Damage,
+                        ..
+                    }
+                )
+            }))
+        // Damage that follows reads the effect, so it commits first.
+        || [
+            ActionKind::ForbidDamagePreventionThisTurn,
+            ActionKind::ForbidOwnDamagePrevention,
+        ]
+        .into_iter()
+        .any(|action| {
+            [Capability::CoreAction(action), Capability::DamageProposal]
+                .iter()
+                .all(|capability| program.required_capabilities.contains(capability))
+        })
+        || requirements::computed_untargeted_discard(program)
+        || reads_committed(program)
+    {
         return true;
     }
     if let Some(exile_play) = vizier_rules::top_exile_play(program) {
@@ -383,24 +554,17 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     {
         return true;
     }
-    if program.operations.iter().any(|operation| {
-        matches!(
-            operation,
-            vizier_rules::Operation::Select {
-                selector: vizier_rules::SelectorKind::ObjectsDealtDamage,
-                ..
-            } | vizier_rules::Operation::ProposeEventWithResult {
-                kind: vizier_rules::ProposalKind::ZoneMove
-                    | vizier_rules::ProposalKind::DestroyObjects,
-                ..
-            }
-        )
-    }) {
+    if reads_committed_results(&program.operations) {
         return true;
     }
     // Pure draw/life sequences preserve printed order through the cursor.
     // Programs with additional capabilities retain their specialized owners.
-    if (program.required_capabilities.len() == 2
+    if (program
+        .required_capabilities
+        .iter()
+        .filter(|capability| !vizier_rules::is_resolving_spell_exit_capability(capability))
+        .count()
+        == 2
         && program
             .required_capabilities
             .contains(&Capability::DrawProposal)
@@ -416,25 +580,31 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     {
         return true;
     }
-    if ordered_object_effects(program) {
+    if ordered_object_effects(program)
+        || requirements::draw_and_library_movement(program)
+        || requirements::reads_graveyard_after_move(program)
+        || requirements::selects_after_token_creation(program)
+        || requirements::selects_after_counter_change(program)
+        || requirements::reads_after_move(program)
+        || requirements::measures_after_effect(program)
+        || requirements::counts_after_guarded_placement(program)
+        || zone_groups::requires_staging(program)
+    {
         return true;
     }
     if draw_history::requires_staging(program) {
         return true;
     }
-    // A later power query and draw must observe the counters actually placed,
-    // including replacements, before evaluating their condition.
-    if program
-        .required_capabilities
-        .contains(&Capability::CounterChangeProposal)
-        && program
-            .required_capabilities
-            .contains(&Capability::DrawProposal)
+    // Draw conditions and fights read power after the preceding
+    // counter placement, including any replacements (608.2c, 701.14a).
+    let capabilities = &program.required_capabilities;
+    if capabilities.contains(&Capability::CounterChangeProposal)
+        && (capabilities.contains(&Capability::DrawProposal)
+            || capabilities.contains(&Capability::CoreAction(ActionKind::Fight)))
     {
         return true;
     }
-    if super::counter_unless_paid_sequence::has_tail(program)
-        || vizier_content_magic::inspected_top_reorder::decode(program).is_some()
+    if vizier_content_magic::inspected_top_reorder::decode(program).is_some()
         || vizier_content_magic::inspected_library_hand::decode(program).is_some()
     {
         return false;
@@ -457,6 +627,17 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     {
         return true;
     }
+    // A number of an object includes the counters and the continuous effects
+    // that the earlier instructions gave it.
+    // A fact of a player includes what the earlier instructions did.
+    if supports_actions(program)
+        && (vizier_rules::choice_prefix::reads_number_after_change(program)
+            || vizier_rules::choice_prefix::reads_fact_after_change(program)
+            || vizier_rules::choice_prefix::selects_after_continuous_effect(program)
+            || vizier_rules::choice_prefix::reads_count_after_change(program))
+    {
+        return true;
+    }
     // A resource quantity may read the power changed by a preceding counter proposal.
     if program
         .required_capabilities
@@ -465,6 +646,27 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
             .required_capabilities
             .contains(&Capability::CoreAction(ActionKind::AddResource))
     {
+        return true;
+    }
+    // A random discard chooses from the hand that the earlier draws and
+    // moves leave.
+    if vizier_rules::choice_prefix::random_discard_follows_change(program) {
+        return true;
+    }
+    // A die or coin result exists only after it is committed.
+    if [
+        ActionKind::RollDie,
+        ActionKind::RollDice,
+        ActionKind::FlipCoins,
+        ActionKind::FlipCalledCoins,
+        ActionKind::FlipUntilLoss,
+    ]
+    .into_iter()
+    .any(|kind| {
+        program
+            .required_capabilities
+            .contains(&Capability::CoreAction(kind))
+    }) {
         return true;
     }
     if adamant::handles(program)
@@ -492,6 +694,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
             ActionKind::DestroyObject,
             ActionKind::DestroyObjects,
             ActionKind::CounterStackObject,
+            ActionKind::CounterStackObjectTo,
         ]
         .into_iter()
         .any(|kind| {
@@ -502,22 +705,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     {
         return true;
     }
-    if program
-        .required_capabilities
-        .contains(&Capability::CoreAction(ActionKind::CreateContinuousEffect))
-        && program
-            .required_capabilities
-            .contains(&Capability::CoreAction(ActionKind::ReorderRegionTop))
-    {
-        return true;
-    }
-    if program
-        .required_capabilities
-        .contains(&Capability::CreateTokenProposal)
-        && program
-            .required_capabilities
-            .contains(&Capability::CoreAction(ActionKind::ReorderRegionTop))
-    {
+    if vizier_content_magic::sequence_staging::reorder_follows_effects(program) {
         return true;
     }
     if vizier_content_magic::attached_counter_threshold::decode(program).is_some()
@@ -525,48 +713,16 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     {
         return true;
     }
-    if [ActionKind::DestroyObject, ActionKind::SacrificeObject]
-        .into_iter()
-        .any(|kind| {
-            program
-                .required_capabilities
-                .contains(&Capability::CoreAction(kind))
-        })
-        && program.operations.windows(2).any(|adjacent| {
-            matches!(
-                adjacent,
-                [
-                    vizier_rules::Operation::ProposeEvent {
-                        kind: vizier_rules::ProposalKind::CounterChange,
-                        ..
-                    },
-                    vizier_rules::Operation::Query {
-                        kind: vizier_rules::QueryKind::ObjectCounterCount,
-                        ..
-                    },
-                ]
-            )
-        })
-    {
+    if reads_counters_after_destruction(program) {
         return true;
     }
     if value_choice::program_chooses(&program.operations) {
         return true;
     }
-    (program.required_capabilities.iter().any(|capability| matches!(capability,
-        Capability::CoreAction(vizier_rules::ActionKind::CounterStackObject | vizier_rules::ActionKind::DestroyObject | vizier_rules::ActionKind::RelocateObject)))
-
-        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::InspectLibraryTop))
-        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
-        || ((program.kind == vizier_rules::ProgramKind::TriggerResolution
-        || program.required_capabilities.contains(&Capability::DrawProposal)
-        || program.required_capabilities.contains(&Capability::DamageProposal))
-        && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
-        || (program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::DestroyObject))
-            && program.required_capabilities.contains(&Capability::CoreAction(vizier_rules::ActionKind::ReorderRegionTop)))
-        || program.required_capabilities.iter().any(|capability| {
+    program.required_capabilities.iter().any(|capability| {
         matches!(capability, Capability::CoreAction(kind) if requirements::uses_evaluator(*kind))
     }) || requirements::has_coordinated_sequence(program)
+        || requirements::reads_performed_counts(program)
         || vizier_content_magic::cloak_program::decode(program).is_some_and(|instruction|instruction.procedure==vizier_rules::CloakProcedure::DisguiseSubset)
 }
 
@@ -581,20 +737,35 @@ fn ordered_object_effects(program: &vizier_rules::Program) -> bool {
             ..
         })
     );
+    // A set tapped by one instruction may be selected again in the
+    // next instruction. Its new tap state must be committed before that
+    // selection, even when both effects cover different sets (608.2c).
+    let taps_set = program
+        .required_capabilities
+        .contains(&Capability::CoreAction(ActionKind::SetObjectTapped));
     program.required_capabilities.iter().all(|capability| {
         matches!(
             capability,
             Capability::TargetValidation
                 | Capability::CounterChangeProposal
                 | Capability::CoreAction(ActionKind::DestroyObject | ActionKind::SetObjectTapped)
-        ) || (bounded_targets
-            && matches!(
-                capability,
-                Capability::CandidateSelection
-                    | Capability::DrawProposal
-                    | Capability::LifeChangeProposal
-                    | Capability::CoreAction(ActionKind::DestroyObjects)
-            ))
+        ) || vizier_rules::is_resolving_spell_exit_capability(capability)
+            || (taps_set
+                && matches!(
+                    capability,
+                    Capability::CandidateSelection
+                        | Capability::RegionQuery
+                        | Capability::StateQuery
+                        | Capability::TapStateProposal
+                ))
+            || (bounded_targets
+                && matches!(
+                    capability,
+                    Capability::CandidateSelection
+                        | Capability::DrawProposal
+                        | Capability::LifeChangeProposal
+                        | Capability::CoreAction(ActionKind::DestroyObjects)
+                ))
     }) && program
         .operations
         .iter()
@@ -602,7 +773,7 @@ fn ordered_object_effects(program: &vizier_rules::Program) -> bool {
             matches!(
                 operation,
                 Operation::ProposeEvent {
-                    kind: ProposalKind::CounterChange,
+                    kind: ProposalKind::CounterChange | ProposalKind::TapState,
                     ..
                 } | Operation::ApplyAction {
                     kind: ActionKind::DestroyObject | ActionKind::SetObjectTapped,
@@ -625,6 +796,12 @@ fn ordered_object_effects(program: &vizier_rules::Program) -> bool {
         .is_some()
 }
 
+/// A stack ability also stages the draws that follow its library shuffles.
+pub(super) fn handles_ability(program: &vizier_rules::Program) -> bool {
+    handles(program)
+        || requirements::hand_batch(program) == requirements::HandBatch::DrawsAfterShuffle
+}
+
 pub(super) fn supports_invocation(
     definition: &vizier_content_magic::AbilityDefinition,
     program: &vizier_rules::Program,
@@ -643,6 +820,36 @@ pub(super) fn supports_invocation(
             .is_none_or(|payment| {
                 payment.preparation_program.is_none() && payment.alternate_program.is_none()
             })
+        && supports_actions(program)
+}
+
+/// Whether the instruction cursor runs this program after a decision that the
+/// engine asked before it: a payment, a sacrifice, or an object or number
+/// choice. The decision commits first and its result stays in the choices of
+/// the stack ability, from which every later wait rebuilds. Only the question
+/// of an attacking entry is admitted here. The work is linear in the program.
+pub(super) fn asks_after_decision(
+    definition: &vizier_content_magic::AbilityDefinition,
+    id: vizier_content_magic::ProgramId,
+    program: &vizier_rules::Program,
+) -> bool {
+    requirements::asks_attacked(program)
+        && definition.kind != vizier_content_magic::AbilityKind::Spell
+        && definition.programs.resolution == Some(id)
+        && definition.resolution_subgame.is_none()
+        // A payment repeated for each life lost keeps the resolution open.
+        && (definition.resolution_payment.is_none()
+            || definition.trigger.as_ref().is_none_or(|trigger| {
+                !trigger
+                    .captures
+                    .contains(&vizier_content_magic::TriggerCapture::LifeLost)
+            }))
+        // A decision can move the objects that such a parameter would name.
+        && (definition.resolution_sacrifice.is_none() && definition.resolution_payment.is_none()
+            || program
+                .parameters
+                .iter()
+                .all(|parameter| parameter.value_type != vizier_rules::ValueType::ObjectSet))
         && supports_actions(program)
 }
 
@@ -687,21 +894,13 @@ fn supports_actions(program: &vizier_rules::Program) -> bool {
             || vizier_content_magic::bounded_player_draws::decode(program).is_some())
         && vizier_content_magic::decode_object_stored_integer(program)
             .is_ok_and(|value| value.is_none())
-        && [
-            ActionKind::MayDrawCards,
-            ActionKind::MayBecomeCopyOfTarget,
-            ActionKind::MayMoveObject,
-            ActionKind::MayAttachObject,
-            ActionKind::GraveyardAttachmentChoice,
-            ActionKind::ChooseAndDestroyOneObject,
-            ActionKind::PartitionDefendersAndRestrictBlocks,
-        ]
-        .into_iter()
-        .all(|kind| {
-            !program
-                .required_capabilities
-                .contains(&Capability::CoreAction(kind))
-        })
+        && vizier_rules::choice_prefix::ACTIONS_WITHOUT_CURSOR
+            .into_iter()
+            .all(|kind| {
+                !program
+                    .required_capabilities
+                    .contains(&Capability::CoreAction(kind))
+            })
 }
 
 /// Optional color selection pauses before the trigger program is evaluated;
@@ -749,7 +948,28 @@ pub(super) fn supports_optional_color_invocation(
         })
 }
 
+/// Wait for the next entry question of a suspended entry.
+/// The entry question that the cursor holds, as the outcome of its command.
+pub(in crate::game) fn entry_choice_pending(engine: &MagicEngine) -> Option<MagicOutcome> {
+    engine
+        .in_flight
+        .as_ref()
+        .map(|cursor| choice::pending_outcome(engine, cursor))
+}
+
+pub(in crate::game) fn continue_entry_choice(
+    engine: &mut MagicEngine,
+    player: PlayerId,
+    stage: InFlightStage,
+    evaluation: ProgramEvaluation,
+) -> MagicOutcome {
+    choice::continue_choice(engine, player, stage, evaluation, true)
+}
+
 pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<(), EngineFault> {
+    if matches!(cursor.subject, InFlightSubject::ReturnEntry(_)) {
+        return crate::game::linked_exile::entry::validate(engine, cursor);
+    }
     if cursor
         .subject
         .object_opt()
@@ -778,7 +998,10 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
     if !evaluation.entry_copy_answers.is_empty()
         && !matches!(
             evaluation.requests.front(),
-            Some(crate::state::EvaluationRequest::EntryInteger(_))
+            Some(
+                crate::state::EvaluationRequest::EntryInteger(_)
+                    | crate::state::EvaluationRequest::EntryDevour(_)
+            )
         )
     {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -836,7 +1059,7 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         || !engine.rules_query().is_resolving_object(object)
         || evaluation.continuation.failed
         || (evaluation.continuation.cursor.complete
-            && !matches!(evaluation.requests.front(), Some(crate::state::EvaluationRequest::EntryInteger(request)) if request.complete)
+            && !matches!(evaluation.requests.front(), Some(crate::state::EvaluationRequest::EntryInteger(request)) if request.complete || request.recorded.is_some())
             && !(matches!(cursor.stage, InFlightStage::DiscardPlacementChoice { .. })
                 && shuffle_hands::discard_bonus(engine, evaluation).is_some()))
         || !engine
@@ -865,8 +1088,8 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         voting_payoff::recover(engine, object, evaluation)?;
     }
     match evaluation.requests.front() {
-        Some(crate::state::EvaluationRequest::LearnLesson(player)) => {
-            learn::validate(engine, cursor, *player)?;
+        Some(crate::state::EvaluationRequest::OutsideCard(request)) => {
+            outside_card::validate(cursor, request)?;
         }
         Some(crate::state::EvaluationRequest::ObjectSelection(request)) => {
             object_selection::validate(engine, cursor, request)?;
@@ -874,6 +1097,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         Some(crate::state::EvaluationRequest::BoundedPlayerDraws(_)) => {}
         Some(crate::state::EvaluationRequest::SimultaneousSacrifice(request)) => {
             simultaneous_sacrifice::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::PlayersObjectSelection(request)) => {
+            players_selection::validate(engine, cursor, request)?;
         }
         Some(crate::state::EvaluationRequest::PublicLibraryPiles(_)) => {
             public_library_piles::validate(engine, cursor)?;
@@ -930,8 +1156,8 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         Some(crate::state::EvaluationRequest::CounterPayment(request)) => {
             modal_counter_payment::validate(engine, cursor, evaluation, *request)?;
         }
-        Some(crate::state::EvaluationRequest::Waterbend(request)) => {
-            waterbend::validate(engine, cursor, *request)?;
+        Some(crate::state::EvaluationRequest::ManaPayment(request)) => {
+            mana_payment::validate(engine, cursor, evaluation, request)?;
         }
         Some(crate::state::EvaluationRequest::AdjustExistingCounters(request)) => {
             counter_adjustment::validate(engine, cursor, request)?;
@@ -1044,6 +1270,13 @@ pub(in crate::game) fn run(
     mut evaluation: ProgramEvaluation,
     prefix: Option<Prefix>,
 ) -> MagicOutcome {
+    // A returning card has no program: the release owns what follows.
+    if matches!(
+        engine.in_flight.as_ref().map(|cursor| cursor.subject),
+        Some(InFlightSubject::ReturnEntry(_))
+    ) {
+        return crate::game::linked_exile::entry::advance(engine, meta, evaluation);
+    }
     if prefix.is_none()
         && matches!(
             evaluation.requests.front(),
@@ -1068,7 +1301,9 @@ pub(in crate::game) fn run(
         state: engine.state.clone(),
         cause: CauseRef::Command(meta.command_id),
         available: u64::from(engine.work_budget),
-        cursor: (prefix.is_some() || !evaluation.requests.is_empty())
+        cursor: (prefix.is_some()
+            || !evaluation.requests.is_empty()
+            || evaluation.awaits_discard_placement)
             .then(|| engine.in_flight.clone())
             .flatten(),
     };
@@ -1096,6 +1331,13 @@ pub(in crate::game) fn run(
     }
     let source = RulesSource::Object(ObjectReference::Live(object));
     if let Some((player, stage)) = decision {
+        if matches!(stage, InFlightStage::Targets { .. })
+            && crate::game::copy_spell_resolving::holds(engine, object)
+        {
+            return crate::game::copy_spell_resolving::suspend(
+                engine, meta, object, initial, player, stage,
+            );
+        }
         if initial.mutations.is_empty() {
             return choice::continue_choice(engine, player, stage, evaluation, retain_answers);
         }
@@ -1136,6 +1378,20 @@ pub(in crate::game) fn run(
 
 type Choice = (PlayerId, InFlightStage);
 
+/// A value that was read after a move can still name the object that left. A
+/// pending decision keeps the record of that object instead (rule 608.2h).
+/// The work is linear in the retained values.
+fn rebind_departed(engine: &MagicEngine, state: &MagicState, evaluation: &mut ProgramEvaluation) {
+    let query = engine.query_environment().query(state);
+    let Ok(()) = evaluation
+        .continuation
+        .try_map_information_references(|reference| {
+            // A reference with no record stays as it is.
+            let _ = query.resume_information_reference(reference);
+            Ok::<(), std::convert::Infallible>(())
+        });
+}
+
 pub(in crate::game) fn resolution_prefix(view: &MagicEngine, object: ObjectId) -> BoundaryPlan {
     BoundaryPlan {
         before: (!view.rules_query().is_resolving_object(object))
@@ -1175,8 +1431,9 @@ fn prepare(
         mut cursor,
     } = preparation;
     let mut initial = InitialPlan::default();
-    let mut retain_answers =
-        !evaluation.requests.is_empty() || matches!(pending, Some(Prefix::ResumeHandRestock));
+    let mut retain_answers = !evaluation.requests.is_empty()
+        || evaluation.awaits_discard_placement
+        || matches!(pending, Some(Prefix::ResumeHandRestock));
     loop {
         let refreshing = matches!(pending, Some(Prefix::RefreshRequest(_)));
         // The prefix has no part in the pending request's replacement chain.
@@ -1193,6 +1450,10 @@ fn prepare(
         let before_coins = object_coins::charged(evaluation);
         let before_mill = library_mill::charged(evaluation);
         let before_replenished = evaluation.clash_replenished_work;
+        let held = evaluation
+            .awaits_discard_placement
+            .then(|| cursor.clone())
+            .flatten();
         let step = engine.query_staged_state_with_cursor(state, cursor.take(), |view| {
             if let Some(Prefix::FinishInitial(initial)) = pending.as_ref() {
                 let initial = initial.clone();
@@ -1236,6 +1497,9 @@ fn prepare(
                 }
             }
         })?;
+        creation_result::observe(engine, evaluation, &step.events)?;
+        discard_receipt::observe(engine, evaluation, &step.events)?;
+        performed_totals::observe(engine, evaluation, &step.events)?;
         let after_work = evaluation
             .continuation
             .state
@@ -1283,6 +1547,8 @@ fn prepare(
                         .resume_information_reference(reference)
                         .ok_or(EngineFault::ProgramEvaluation)
                 })?;
+        } else if step.decision.is_some() {
+            rebind_departed(engine, &step.state, evaluation);
         }
         if let Some(event) = step.events.last() {
             cause = CauseRef::Event(event.sequence);
@@ -1295,6 +1561,17 @@ fn prepare(
             // A post-request decision (such as where to discard the drawn
             // card) must not inherit answers from the completed draw.
             retain_answers = false;
+        }
+        // The answers of a held discard are in the cursor, which a work slice
+        // does not keep. The answering command repeats the bounded
+        // instructions before the discard, so it takes their work itself.
+        if evaluation.awaits_discard_placement
+            && let Some(required) = step.work_required
+        {
+            available = available.max(required);
+            state = step.state;
+            cursor = held;
+            continue;
         }
         if step.complete || step.decision.is_some() || step.work_required.is_some() {
             if step.decision.is_some() {
@@ -1327,6 +1604,51 @@ pub(in crate::game) struct Step {
     pub(in crate::game) pending: Option<BoundaryPlan>,
     pub(in crate::game) complete: bool,
     pub(in crate::game) work_required: Option<u64>,
+}
+
+/// A die roll and an exploration each commit a public event before the next
+/// instruction reads it.
+fn stage_public_action(
+    view: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    effects: &[super::evaluator::ProgramEffect],
+) -> Result<Option<Step>, EngineFault> {
+    if let [super::evaluator::ProgramEffect::RollDie { player, sides }] = effects {
+        return die::step(view, object, evaluation, cause, (*player, *sides)).map(Some);
+    }
+    if let [
+        super::evaluator::ProgramEffect::RollDice {
+            player,
+            sides,
+            dice,
+        },
+    ] = effects
+    {
+        let roll = (*player, *sides, *dice);
+        return die::several(view, object, evaluation, cause, roll).map(Some);
+    }
+    if let [
+        super::evaluator::ProgramEffect::FlipCoins {
+            count,
+            caller,
+            until_loss,
+        },
+    ] = effects
+    {
+        let flips = (*count, *caller, *until_loss);
+        return coins::step(view, object, evaluation, cause, flips).map(Some);
+    }
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(super::evaluator::CoreActionEffect::Explore {
+            explorer,
+        }),
+    ] = effects
+    {
+        return explore::step(view, object, evaluation, cause, explorer).map(Some);
+    }
+    Ok(None)
 }
 
 fn stage_hand_or_cipher(
@@ -1377,6 +1699,56 @@ fn stage_hand_or_cipher(
     Ok(None)
 }
 
+/// The entry of a planned permanent asks a decision. The resolving marker
+/// commits before the prompt.
+fn request_entry_decision(
+    view: &MagicEngine,
+    object: ObjectId,
+    context: &context::Context<'_>,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    (effects, complete, reconstructing_entry): (&[super::evaluator::ProgramEffect], bool, bool),
+) -> Result<Step, EngineFault> {
+    let copy_answers = evaluation.entry_copy_answers.clone();
+    // The resolving marker commits before the entry prompt. Plan future
+    // entries in that state so their timestamps follow the public prefix.
+    let prefix = resolution_prefix(view, object);
+    let commits_prefix = !prefix.before.is_empty();
+    let (state, _, _) = stage_prepared(view, object, cause, prefix)?;
+    let mut entry_view = view.clone();
+    entry_view.state = state;
+    // Opening an entry decision commits a command boundary even when an
+    // earlier instruction already installed the resolving marker. A dry
+    // reconstruction starts after that boundary and must not reserve it again.
+    if commits_prefix || !reconstructing_entry {
+        entry_view.state.next_timestamp = crate::state::Timestamp(
+            entry_view
+                .state
+                .next_timestamp
+                .0
+                .checked_add(1)
+                .ok_or(EngineFault::InvalidResolutionEffect)?,
+        );
+    }
+    let entry_plan =
+        context.plan_evaluation(&entry_view, object, evaluation, effects.to_vec(), complete)?;
+    let Err(mut request) = freeze_entry_plan(
+        &entry_view,
+        initial_mutations(entry_plan),
+        complete,
+        &copy_answers,
+    )?
+    else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    entry_recorded::record_answer(evaluation, &mut request)?;
+    if let crate::state::EvaluationRequest::EntryInteger(entry) = &request {
+        entry_copy::refuse_unreplayable(&entry_view, evaluation, entry, &copy_answers)?;
+    }
+    evaluation.requests.push_back(request);
+    request::step(view, object, context, evaluation, cause)
+}
+
 fn evaluate_step(
     view: &MagicEngine,
     object: ObjectId,
@@ -1386,7 +1758,11 @@ fn evaluate_step(
     available: u64,
     reconstructing_entry: bool,
 ) -> Result<Step, EngineFault> {
-    if let Some(cursor) = &view.in_flight
+    // A held discard has not happened: evaluate its instructions again, and
+    // the planner reads the answered placement. The mark stays while work
+    // slices end before those instructions.
+    if !evaluation.awaits_discard_placement
+        && let Some(cursor) = &view.in_flight
         && let InFlightStage::DiscardPlacementChoice { cards, .. } = &cursor.stage
     {
         if let Some(bonus) = shuffle_hands::discard_bonus(view, evaluation) {
@@ -1410,6 +1786,9 @@ fn evaluate_step(
     }
     let before = evaluation.clone();
     let mut chunk = context.resume(view.rules_query(), object, evaluation, available)?;
+    if !matches!(chunk.stop, super::evaluator::sequence::Stop::Work { .. }) {
+        evaluation.awaits_discard_placement = false;
+    }
     if let Some(step) = stage_hand_or_cipher(view, object, evaluation, cause, &chunk.effects)? {
         return Ok(step);
     }
@@ -1439,13 +1818,23 @@ fn evaluate_step(
         chunk.effects.clear();
         chunk.complete = true;
     }
-    if let [
-        super::evaluator::ProgramEffect::CoreAction(super::evaluator::CoreActionEffect::Explore {
-            explorer,
-        }),
-    ] = chunk.effects.as_slice()
-    {
-        return explore::step(view, object, evaluation, cause, explorer);
+    if let Some(step) = stage_public_action(view, object, evaluation, cause, &chunk.effects)? {
+        return Ok(step);
+    }
+    let mut resolving_copies = Vec::new();
+    match crate::game::copy_spell_resolving::reached(view, object, &chunk.effects)? {
+        Some(crate::game::copy_spell_resolving::Reached::Ask(step)) => {
+            // The answer ends the spell, so no mode can be left.
+            if modal::next(view.rules_query(), context, evaluation)?.is_some() {
+                return Err(EngineFault::ProgramEvaluation);
+            }
+            return Ok(*step);
+        }
+        Some(crate::game::copy_spell_resolving::Reached::Make(created)) => {
+            resolving_copies = created;
+            chunk.effects.clear();
+        }
+        None => {}
     }
     if let [
         super::evaluator::ProgramEffect::CoreAction(
@@ -1464,7 +1853,7 @@ fn evaluate_step(
             chunk.complete && modal::next(view.rules_query(), context, evaluation)?.is_none();
         return Ok(step);
     }
-    if let Some(step) = destruction::step(view, object, evaluation, before, cause, &chunk.effects)?
+    if let Some(step) = destruction::step(view, object, evaluation, &before, cause, &chunk.effects)?
     {
         return Ok(step);
     }
@@ -1544,84 +1933,56 @@ fn evaluate_step(
     if chunk.complete && modal::next(view.rules_query(), context, evaluation)?.is_some() {
         chunk.complete = false;
     }
-    let plan = context.plan_evaluation(
+    let mut plan = context.plan_evaluation(
         view,
         object,
         evaluation,
         chunk.effects.clone(),
         chunk.complete,
     )?;
-    if matches!(
-        entry_copy::freeze(
-            view,
-            initial_mutations(plan.clone()),
+    plan.before.extend(resolving_copies);
+    let copy_answers = evaluation.entry_copy_answers.clone();
+    if freeze_entry_plan(
+        view,
+        initial_mutations(plan.clone()),
+        chunk.complete,
+        &copy_answers,
+    )?
+    .is_err()
+    {
+        let planned = (
+            chunk.effects.as_slice(),
             chunk.complete,
-            &chunk.effects,
-            &evaluation.entry_copy_answers,
-        )?,
-        entry_copy::FrozenEntry::Suspended(..)
-    ) {
-        // The resolving marker commits before the entry prompt. Plan future
-        // entries in that state so their timestamps follow the public prefix.
-        let prefix = resolution_prefix(view, object);
-        let commits_prefix = !prefix.before.is_empty();
-        let (state, _, _) = stage_prepared(view, object, cause, prefix)?;
-        let mut entry_view = view.clone();
-        entry_view.state = state;
-        // Opening an entry decision commits a command boundary even when an
-        // earlier instruction already installed the resolving marker. A dry
-        // reconstruction starts after that boundary and must not reserve it again.
-        if commits_prefix || !reconstructing_entry {
-            entry_view.state.next_timestamp = crate::state::Timestamp(
-                entry_view
-                    .state
-                    .next_timestamp
-                    .0
-                    .checked_add(1)
-                    .ok_or(EngineFault::InvalidResolutionEffect)?,
-            );
-        }
-        let entry_plan = context.plan_evaluation(
-            &entry_view,
-            object,
-            evaluation,
-            chunk.effects.clone(),
-            chunk.complete,
-        )?;
-        let entry_copy::FrozenEntry::Suspended(request, copy) = entry_copy::freeze(
-            &entry_view,
-            initial_mutations(entry_plan),
-            chunk.complete,
-            &chunk.effects,
-            &evaluation.entry_copy_answers,
-        )?
-        else {
-            return Err(EngineFault::InvalidResolutionEffect);
-        };
-        evaluation.requests.push_back(request);
-        if let Some(offer) = copy {
-            return entry_copy::step(view, object, cause, offer);
-        }
-        return request::step(view, object, context, evaluation, cause);
+            reconstructing_entry,
+        );
+        return request_entry_decision(view, object, context, evaluation, cause, planned);
     }
     if !evaluation.entry_copy_answers.is_empty() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    let (state, initial, events) = stage(view, object, cause, plan)?;
-    if binding_movement {
-        movement_result::observe(view, evaluation, &events)?;
+    let mut step = held_discard::step(view, object, cause, plan, evaluation, before)?;
+    if step.decision.is_none() {
+        if binding_movement {
+            movement_result::observe(view, evaluation, &step.events)?;
+        }
+        counter_receipt::observe(view, object, evaluation, &chunk.effects, &step.events)?;
+        sacrifice_receipt::observe(view, evaluation, &chunk.effects, &step.events)?;
+        step.complete = chunk.complete;
     }
-    sacrifice_receipt::observe(view, evaluation, &chunk.effects, &events)?;
-    Ok(Step {
-        state,
-        initial,
-        events,
-        decision: None,
-        pending: None,
-        complete: chunk.complete,
-        work_required: None,
-    })
+    Ok(step)
 }
+
+#[path = "resolution_evaluation_counter_receipt.rs"]
+mod counter_receipt;
+
+#[path = "resolution_evaluation_creation_result.rs"]
+mod creation_result;
+#[path = "resolution_evaluation_discard_receipt.rs"]
+mod discard_receipt;
+#[path = "resolution_evaluation_held_discard.rs"]
+mod held_discard;
+#[path = "resolution_evaluation_performed_totals.rs"]
+mod performed_totals;
 
 #[path = "resolution_evaluation_movement_result.rs"]
 mod movement_result;
@@ -1646,7 +2007,9 @@ pub(in crate::game) fn stage_prepared(
     cause: CauseRef,
     plan: BoundaryPlan,
 ) -> Result<(MagicState, InitialPlan, Vec<CommittedEvent>), EngineFault> {
-    let initial = initial_mutations(plan);
+    let mut initial = initial_mutations(plan);
+    // A question that reaches this point has no continuation: refuse it.
+    entry_integer::admit_unasked(view, &mut initial.mutations)?;
     let (state, events) = view.preview_initial_mutations(
         &view.state,
         RulesSource::Object(ObjectReference::Live(object)),
@@ -1724,13 +2087,16 @@ pub(in crate::game) fn freeze_entry_plan(
     view: &MagicEngine,
     initial: InitialPlan,
     complete: bool,
+    copy_answers: &[Option<ObjectId>],
 ) -> Result<Result<InitialPlan, crate::state::EvaluationRequest>, EngineFault> {
-    let initial = match entry_integer::freeze_initial(view, initial, complete)? {
+    let initial = match entry_integer::freeze_initial(view, initial, complete, copy_answers)? {
         Ok(initial) => initial,
         Err(request) => return Ok(Err(crate::state::EvaluationRequest::EntryInteger(request))),
     };
-    devour::freeze_initial(view, initial, complete)
-        .map(|result| result.map_err(crate::state::EvaluationRequest::EntryDevour))
+    Ok(match devour::freeze_initial(view, initial, complete)? {
+        Ok(initial) => Ok(initial),
+        Err(request) => Err(crate::state::EvaluationRequest::EntryDevour(request)),
+    })
 }
 
 pub(in crate::game) use request_prefix::rebuild_library_choice as rebuild_library_choice_prefix;

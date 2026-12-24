@@ -18,6 +18,10 @@ pub(super) const CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT: RuleTag =
     crate::state::CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT;
 pub(super) const EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING: RuleTag =
     crate::state::EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING;
+pub(super) use crate::state::{
+    EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING, EXILE_DYING_CREATURES,
+    EXILE_DYING_OPPOSING_CREATURES, EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD,
+};
 pub(super) const CANT_ATTACK: RuleTag = RuleTag(58);
 pub(super) const ASSIGNS_NO_COMBAT_DAMAGE: RuleTag = RuleTag(510_001);
 /// Player-scoped spell timing permission through the recorded EOT duration.
@@ -97,19 +101,7 @@ pub(super) fn create<'a>(
                 super::attack_requirement::ATTACK_IF_ABLE,
             )
         }
-        CapturedRuleKind::BlockSourceIfAble => {
-            let Subject::Object(object) = &request.subject else {
-                return Err(EngineFault::InvalidResolutionEffect);
-            };
-            if !live_permanent(engine, object) {
-                return Ok(None);
-            }
-            (
-                RuleQueryKind::Requirement,
-                super::provoke::BLOCK_SOURCE_IF_ABLE,
-            )
-        }
-        CapturedRuleKind::Goad => {
+        CapturedRuleKind::Goad | CapturedRuleKind::LastingGoad => {
             let Subject::Object(object) = &request.subject else {
                 return Err(EngineFault::InvalidResolutionEffect);
             };
@@ -181,7 +173,13 @@ pub(super) fn create<'a>(
             let Subject::Object(object) = &request.subject else {
                 return Err(EngineFault::InvalidResolutionEffect);
             };
-            if !live_permanent(engine, object) {
+            // A resolving spell names itself: the creatures that it dealt
+            // damage to are exiled instead of dying (rule 614.6).
+            let resolving_source = request.rule
+                == CapturedRuleKind::ExileDamagedBySourceInsteadOfDying
+                && object == request.source
+                && resolving_spell(engine, object);
+            if !resolving_source && !live_permanent(engine, object) {
                 return Ok(None);
             }
             (
@@ -196,6 +194,70 @@ pub(super) fn create<'a>(
         CapturedRuleKind::RememberLinkedExilePayment
         | CapturedRuleKind::RestoreLinkedExilePayment => {
             return Err(EngineFault::InvalidResolutionEffect);
+        }
+        CapturedRuleKind::ExileDyingCreatures | CapturedRuleKind::ExileDyingOpposingCreatures => {
+            if !matches!(&request.subject, Subject::Player(_)) {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            (
+                RuleQueryKind::Restriction,
+                if request.rule == CapturedRuleKind::ExileDyingCreatures {
+                    EXILE_DYING_CREATURES
+                } else {
+                    EXILE_DYING_OPPOSING_CREATURES
+                },
+            )
+        }
+        CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard => {
+            if !matches!(&request.subject, Subject::Player(_)) {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            (
+                RuleQueryKind::Restriction,
+                EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD,
+            )
+        }
+        CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying => {
+            let Subject::Object(object) = &request.subject else {
+                return Err(EngineFault::InvalidResolutionEffect);
+            };
+            if !(object == request.source && resolving_spell(engine, object)) {
+                return Ok(None);
+            }
+            (
+                RuleQueryKind::Restriction,
+                EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING,
+            )
+        }
+        CapturedRuleKind::MustBeBlockedIfAble | CapturedRuleKind::MustBeBlockedByAllAble => {
+            let Subject::Object(object) = &request.subject else {
+                return Err(EngineFault::InvalidResolutionEffect);
+            };
+            // A creature that left the battlefield is a new object (400.7).
+            if !live_permanent(engine, object) {
+                return Ok(None);
+            }
+            (
+                RuleQueryKind::Requirement,
+                if request.rule == CapturedRuleKind::MustBeBlockedIfAble {
+                    super::forced_blocking::BLOCKED_IF_ABLE_REQUIREMENT
+                } else {
+                    super::forced_blocking::ALL_ABLE_BLOCK_REQUIREMENT
+                },
+            )
+        }
+        CapturedRuleKind::BlockIfAble => {
+            let Subject::Object(object) = &request.subject else {
+                return Err(EngineFault::InvalidResolutionEffect);
+            };
+            // A creature that left the battlefield is a new object (400.7).
+            if !live_permanent(engine, object) {
+                return Ok(None);
+            }
+            (
+                RuleQueryKind::Requirement,
+                super::forced_blocking::BLOCK_IF_ABLE_REQUIREMENT,
+            )
         }
         CapturedRuleKind::ControlBlockers => (RuleQueryKind::Permission, CONTROL_BLOCKERS),
         CapturedRuleKind::CastSpellsAsThoughFlash => {
@@ -234,6 +296,29 @@ pub(super) fn create<'a>(
             (RuleQueryKind::Restriction, CANT_ATTACK)
         }
     };
+    Ok(Some(effect(engine, request, kind, query)))
+}
+
+/// A token that this plan creates must attack that player this turn. It is
+/// not a permanent yet, so nothing is asked of it here.
+pub(super) fn entering_attack_requirement(
+    engine: RulesQuery<'_>,
+    request: QueryEffectRequest<'_>,
+) -> MagicEventKind {
+    effect(
+        engine,
+        request,
+        RuleQueryKind::Requirement,
+        super::attack_requirement::ATTACK_IF_ABLE,
+    )
+}
+
+fn effect(
+    engine: RulesQuery<'_>,
+    request: QueryEffectRequest<'_>,
+    kind: RuleQueryKind,
+    query: RuleTag,
+) -> MagicEventKind {
     let captured = match request.subject {
         Subject::Player(player) => vec![TypedValue::Player(player)],
         Subject::Object(object) => vec![TypedValue::Object(object)],
@@ -241,7 +326,7 @@ pub(super) fn create<'a>(
             vec![TypedValue::Object(object), TypedValue::Player(player)]
         }
     };
-    Ok(Some(MagicEventKind::EffectCreated(EffectState {
+    MagicEventKind::EffectCreated(EffectState {
         id: request.id,
         game: engine.address().game,
         flow: Some(engine.active_flow_id()),
@@ -259,7 +344,7 @@ pub(super) fn create<'a>(
                 created_during: engine.active_flow().turn.turn,
             }
         } else {
-            super::effect_creation::effect_duration(
+            super::effect_creation::query_duration(
                 engine,
                 request.duration,
                 request.source,
@@ -274,7 +359,7 @@ pub(super) fn create<'a>(
             priority: 0,
         }),
         captured,
-    })))
+    })
 }
 
 /// Whether this player has an active, well-formed spell-only Flash permission.
@@ -323,6 +408,15 @@ pub(super) fn blocker_controller<'a>(engine: impl Into<RulesQuery<'a>>) -> Optio
             _ => None,
         })
         .last()
+}
+
+fn resolving_spell(engine: RulesQuery<'_>, object: &ObjectReference) -> bool {
+    let ObjectReference::Live(spell) = object else {
+        return false;
+    };
+    engine.object(*spell).is_some_and(|state| {
+        state.game == engine.address().game && matches!(state.role, ObjectRole::Spell(_))
+    })
 }
 
 fn live_permanent(engine: RulesQuery<'_>, object: &ObjectReference) -> bool {
@@ -392,28 +486,29 @@ pub(super) fn attack_prohibited<'a>(engine: impl Into<RulesQuery<'a>>, object: O
     let engine = engine.into();
     #[cfg(any(test, feature = "runtime-profiling"))]
     let mut scanned = 0;
-    let result = engine.effects().any(|(_, effect)| {
-        #[cfg(any(test, feature = "runtime-profiling"))]
-        {
-            scanned += 1;
-        }
-        let EffectKind::Query(value) = &effect.kind else {
-            return false;
-        };
-        if value.kind != RuleQueryKind::Restriction {
-            return false;
-        }
-        let applies = match (value.query, effect.captured.as_slice()) {
-            // Global restrictions use the ability controller as their capture.
-            (CANT_ATTACK, [TypedValue::Player(_)]) => true,
-            (
-                CANT_ATTACK | super::detain::DETAIN,
-                [TypedValue::Object(ObjectReference::Live(subject))],
-            ) => *subject == object,
-            _ => false,
-        };
-        applies && engine.duration_active(&effect.duration)
-    });
+    let result = super::live_rules::binds(engine, object, vizier_rules::LiveRule::CantAttack)
+        || engine.effects().any(|(_, effect)| {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            {
+                scanned += 1;
+            }
+            let EffectKind::Query(value) = &effect.kind else {
+                return false;
+            };
+            if value.kind != RuleQueryKind::Restriction {
+                return false;
+            }
+            let applies = match (value.query, effect.captured.as_slice()) {
+                // Global restrictions use the ability controller as their capture.
+                (CANT_ATTACK, [TypedValue::Player(_)]) => true,
+                (
+                    CANT_ATTACK | super::detain::DETAIN,
+                    [TypedValue::Object(ObjectReference::Live(subject))],
+                ) => *subject == object,
+                _ => false,
+            };
+            applies && engine.duration_active(&effect.duration)
+        });
     #[cfg(any(test, feature = "runtime-profiling"))]
     crate::state::profile::record_captured_rule_query(scanned);
     result

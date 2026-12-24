@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M19.court-cleric";
+case = "Court Cleric gets +1/+1 and gains life with an Ajani of its controller, but not with an Ajani of the opponent and another planeswalker of its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Court Cleric"];
+covers = ["611.3a", "613.4c", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dec9edbb-677b-4773-8bc4-b388d7592276" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d5ff280-7f4d-4801-aefd-9b6e6b1f2818" as $ajani { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "dec9edbb-677b-4773-8bc4-b388d7592276" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A attack [$card] at B;
+}

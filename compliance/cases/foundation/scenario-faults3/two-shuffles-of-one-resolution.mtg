@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.scenario-faults3.two-shuffles-of-one-resolution";
+case = "A spell that searches and then shuffles itself in shuffles the library twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Green Sun's Zenith", "shuffle"];
+covers = ["701.24c", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0d96b60b-a060-48ee-bb83-93f1c4a10669" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $big;
+    card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white;
+    card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $noncreature;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fit;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = 1;
+}

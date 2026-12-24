@@ -5,7 +5,6 @@ use super::{
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn evaluate(
-    kind: ActionKind,
     inputs: &[Register],
     registers: &RegisterFile,
     captures: &BTreeMap<u16, RuntimeValue>,
@@ -13,15 +12,23 @@ pub(super) fn evaluate(
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
     let [ability, subject, duration] = inputs else {
-        return Err(EvaluationError::UnsupportedAction(kind));
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::CreateDelayedTriggeredAbility,
+        ));
     };
+    // A creation can follow a choice or a move whose object set the program
+    // still holds. A created ability cannot take a set, so it is not offered.
+    let captures: BTreeMap<u16, RuntimeValue> = captures
+        .iter()
+        .filter(|(_, value)| value.value_type() != vizier_rules::ValueType::ObjectSet)
+        .map(|(tag, value)| (*tag, value.clone()))
+        .collect();
     if invalid_captures.is_empty() {
         effects.push(ProgramEffect::CreateDelayedTriggeredAbility {
-            next_spell: kind == ActionKind::DeferSpellAbility,
             ability: ability_value(registers, ability.index)?,
             subject: target_value(registers, subject.index)?.clone(),
             duration: duration_value(registers, duration.index)?,
-            captures: program_captures(captures)?,
+            captures: program_captures(&captures)?,
         });
     }
     Ok(())

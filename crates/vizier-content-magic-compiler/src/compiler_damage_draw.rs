@@ -18,8 +18,15 @@ pub(crate) mod tests {
             "oracle_text": "Target creature deals 1 damage to any target.\nDraw a card.",
         })
         .to_string();
-        crate::compile_oracle_fixture(&source, &ruleset)
-            .expect_err("a creature damage source needs its own typed source operand");
+        let node = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+        let ability = &node.abilities[0];
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+        let program = &ability.program;
+        let target = program.parameters[0];
+        assert!(program.operations.windows(2).any(|ops| matches!(ops,
+            [Operation::Query { kind: vizier_rules::QueryKind::TargetObject, out, inputs },
+             Operation::Capture { capture_tag: vizier_rules::DAMAGE_SOURCE_CAPTURE, value }]
+            if inputs == &[target] && out == value)));
     }
 
     fn targeted_damage_and_optional_controller_damage_resolve_before_draw() {

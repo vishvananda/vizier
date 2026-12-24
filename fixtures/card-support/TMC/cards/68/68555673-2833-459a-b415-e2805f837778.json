@@ -6,8 +6,17 @@
     "34",
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_source.power_damage_to_the_caster"
+  ],
+  "set_cases": [
+    "set.TMC.super-combo",
+    "set.TMC.super-combo-once",
+    "set.TMC.super-combo-recipient-bad",
+    "set.TMC.super-combo-recipient-ok",
+    "set.TMC.super-combo-source-bad",
+    "set.TMC.super-combo-source-ok"
+  ]
 }

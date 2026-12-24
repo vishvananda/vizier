@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCC.zegana-utopian-speaker-not-yours";
+case = "Zegana gives no trample to an opponent's creature with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Zegana, Utopian Speaker"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "04260930-ff38-4b35-9ec4-e89196a4f2c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$foe] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$cadet -> $foe];
+  B pass priority;
+  A pass priority;
+  B assign combat_damage from $foe = [$cadet: 1, A: 2];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.wall-of-forgotten-pharaohs-theirs";
+case = "A Desert of the opponent does not allow the activation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Wall of Forgotten Pharaohs"];
+covers = ["602.5", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7ab15fcd-8371-4b3c-b534-e9ef44249213" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = hand; }
+}
+
+actions {
+  A play $swamp;
+  A activate $card ability printed 2 targeting B;
+}

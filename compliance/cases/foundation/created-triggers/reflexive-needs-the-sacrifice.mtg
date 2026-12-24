@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.created_triggers.reflexive_needs_the_sacrifice";
+case = "Brokers Hideout that left before its trigger resolves is not sacrificed and does not search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-triggers", "persistence:created-triggers-reflexive-needs-the-sacrifice"];
+covers = ["603.12", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "bd002797-a545-4bee-88bf-b878436e7cca" as $hideout { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found { owner = A; zone = library; }
+  mana B = { blue: 2 };
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = B; zone = hand; }
+}
+
+actions {
+  A play $hideout;
+  A pass priority;
+  checkpoint;
+  B cast $boomerang targeting $hideout;
+}

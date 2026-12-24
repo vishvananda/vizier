@@ -110,6 +110,54 @@ fn assert_departed_permanent_retires_its_watcher() {
     assert_eq!(engine.stack_objects().len(), 1);
 }
 
+#[test]
+fn controller_subscriptions_survive_rollback_and_stay_on_their_own_fork() {
+    let Fixture {
+        mut engine,
+        borrower,
+        target,
+        ..
+    } = fixture();
+    engine.set_execution_mode(super::ExecutionMode::Checked);
+    let subscriptions = |engine: &MagicEngine| {
+        engine.state.delayed_trigger_candidates(
+            engine.state.root_game,
+            crate::game::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE,
+        )
+    };
+    // Populate the index before the effect exists, then exercise creation.
+    assert!(subscriptions(&engine).is_empty());
+    activate_targeted_ability(&mut engine, A, borrower, target);
+    pass(&mut engine, "resolve borrow 1");
+    pass(&mut engine, "resolve borrow 2");
+    let ids = subscriptions(&engine);
+    assert_eq!(ids.len(), 1);
+    let mut fork = engine.clone();
+
+    let removal = MagicEventKind::EffectRemoved {
+        effect: ids[0],
+        before: engine.state.effects().get(ids[0]).unwrap().clone(),
+    };
+    let prior = engine.state.clone();
+    let outcome = engine.commit(
+        meta(&engine, A, engine.state.revision.0 + 1),
+        RulesSource::Rule(RuleTag(997)),
+        vec![removal.clone(), removal],
+    );
+    assert!(
+        matches!(outcome, crate::MagicOutcome::Faulted(_)),
+        "{outcome:?}"
+    );
+    assert_eq!(engine.state, prior);
+    assert_eq!(subscriptions(&engine), ids);
+
+    exile(&mut fork, target);
+    assert!(subscriptions(&fork).is_empty());
+    assert_eq!(fork.stack_objects().len(), 1);
+    assert_eq!(subscriptions(&engine), ids);
+    assert_eq!(delayed_trigger_count(&engine), 1);
+}
+
 fn delayed_trigger_count(engine: &MagicEngine) -> usize {
     engine
         .rules_query()
@@ -210,11 +258,63 @@ fn assert_expiring_control_effect_fires_the_trigger() {
     );
 }
 
+/// The control effect fires a previous observer before the new observer
+/// registers. Both creations already have their own reserved effect IDs.
+#[test]
+fn overlapping_controller_change_watchers_fire_once_and_preserve_the_next_registration() {
+    for mode in [
+        super::ExecutionMode::Checked,
+        super::ExecutionMode::Production,
+    ] {
+        let Fixture {
+            mut engine,
+            borrower,
+            borrower_two,
+            target,
+            control_device,
+            ..
+        } = fixture_with_device(BORROWER);
+        engine.set_execution_mode(mode);
+        activate_targeted_ability(&mut engine, A, borrower, target);
+        pass(&mut engine, "first loan 1");
+        pass(&mut engine, "first loan 2");
+        assert_eq!(delayed_trigger_count(&engine), 1);
+        assert_eq!(engine.controller(target), Some(A));
+        pass(&mut engine, "give B priority");
+        for (player, source) in [(B, control_device), (A, borrower_two)] {
+            activate_targeted_ability(&mut engine, player, source, target);
+            pass(&mut engine, "transfer 1");
+            pass(&mut engine, "transfer 2");
+            assert_eq!(engine.controller(target), Some(player));
+            assert!(!tapped(&engine, target));
+            assert_eq!(engine.stack_objects().len(), 1);
+            assert_eq!(delayed_trigger_count(&engine), 1);
+            pass(&mut engine, "tap 1");
+            pass(&mut engine, "tap 2");
+            assert!(tapped(&engine, target));
+            assert!(engine.stack_objects().is_empty());
+        }
+        exile(&mut engine, target);
+        assert_eq!(delayed_trigger_count(&engine), 0);
+        assert_eq!(engine.stack_objects().len(), 1);
+    }
+}
+
 fn fixture() -> Fixture {
+    fixture_with_device(CONTROL_DEVICE)
+}
+
+fn fixture_with_device(device: &str) -> Fixture {
     let mut borrower = source(
         BORROWER,
         "Generic Unseen Borrower",
-        "Creature — Human Wizard",
+        // B has not started a turn yet in the overlapping loan fixture.
+        // Both players need to be able to pay a tap cost immediately.
+        if device == BORROWER {
+            "Artifact"
+        } else {
+            "Creature — Human Wizard"
+        },
         "{1}{U}, {T}: Untap target artifact an opponent controls and gain control of it until end of turn. It gains haste until end of turn. When you lose control of the artifact, tap it.",
     );
     borrower.mana_cost = Some("{1}{U}".into());
@@ -238,9 +338,8 @@ fn fixture() -> Fixture {
     );
     let pack = CardPack::from_sources(vec![borrower, target, target_two, control_device])
         .expect("controller-change Oracle compilation");
-    let [borrower, target, target_two, control_device] =
-        [BORROWER, TARGET, TARGET_TWO, CONTROL_DEVICE]
-            .map(|oracle| pack.id_for_oracle(oracle).expect("definition"));
+    let [borrower, target, target_two, control_device] = [BORROWER, TARGET, TARGET_TWO, device]
+        .map(|oracle| pack.id_for_oracle(oracle).expect("definition"));
     let mut engine = MagicEngine::new_with_opening_hands(
         MatchId(*b"control-loss-tap"),
         [67; 32],
@@ -264,7 +363,7 @@ fn fixture() -> Fixture {
         player.unlimited_mana = true;
     }
     let [borrower, borrower_two, target, target_two, control_device] =
-        install_on_battlefield(&mut engine);
+        install_on_battlefield(&mut engine, device);
     Fixture {
         engine,
         borrower,
@@ -275,7 +374,7 @@ fn fixture() -> Fixture {
     }
 }
 
-fn install_on_battlefield(engine: &mut MagicEngine) -> [ObjectId; 5] {
+fn install_on_battlefield(engine: &mut MagicEngine, device: &str) -> [ObjectId; 5] {
     let borrower_definition = engine.pack.id_for_oracle(BORROWER).expect("definition");
     let borrowers = engine
         .objects_in(engine.location(ZoneKind::Hand, Some(A)))
@@ -288,10 +387,7 @@ fn install_on_battlefield(engine: &mut MagicEngine) -> [ObjectId; 5] {
         (borrowers[1], A),
         (object_in(engine, Some(B), ZoneKind::Hand, TARGET), B),
         (object_in(engine, Some(B), ZoneKind::Hand, TARGET_TWO), B),
-        (
-            object_in(engine, Some(B), ZoneKind::Hand, CONTROL_DEVICE),
-            B,
-        ),
+        (object_in(engine, Some(B), ZoneKind::Hand, device), B),
     ];
     let requests = setup
         .into_iter()

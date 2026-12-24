@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.flamekin-village-reveal";
+case = "A revealed Elemental card lets Flamekin Village enter untapped and make red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Flamekin Village"];
+covers = ["614.1c", "605.1a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "34a1eb04-08f6-49d8-a1d1-b987a76bd8b1" as $land { owner = A; zone = hand; }
+  card oracle "1a6e8369-241f-4ddc-b4cd-a974d6b689a7" as $elem { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $land choice 0 = 2;
+  A cast $bolt targeting B;
+}

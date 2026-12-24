@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WOE.edgewall-pack";
+case = "Entering creates one black 1/1 Rat creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Edgewall Pack"];
+covers = ["603.6a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ef702a1a-4ace-43e0-8e86-dcceb0b1e4d5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

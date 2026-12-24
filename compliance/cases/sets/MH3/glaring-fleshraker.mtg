@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.glaring-fleshraker";
+case = "Its own entry and a green creature do nothing; a colorless creature spell makes a Spawn, and the Spawn and the creature each cause one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Glaring Fleshraker"];
+covers = ["603.2", "603.6a", "111.1", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7, green: 1 };
+  mana B = {};
+  card oracle "0ffce5e0-6b1d-4d1a-9318-1a1a219df532" as $card { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $green { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $construct;
+  A cast $green;
+}

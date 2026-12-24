@@ -2,6 +2,7 @@
 use crate::{AbilityKind, AbilitySpec, EffectRecipient, EffectSpec};
 use vizier_rules::Program;
 
+#[cfg(test)]
 pub(crate) fn tap_and_remove_counters() -> (crate::AbilityAst, &'static str, &'static str) {
     (
         super::source_entry_trigger_ast(

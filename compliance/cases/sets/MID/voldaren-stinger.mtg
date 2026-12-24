@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.voldaren-stinger";
+case = "The attacking Stinger has first strike and kills the blocking Stinger, which has none, before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Voldaren Stinger"];
+covers = ["702.7b", "611.3a", "602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5bd66394-6e1e-4b13-8824-e83768fb533e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5bd66394-6e1e-4b13-8824-e83768fb533e" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $card];
+}

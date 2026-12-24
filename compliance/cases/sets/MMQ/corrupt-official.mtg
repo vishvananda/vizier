@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MMQ.corrupt-official";
+case = "A blocked Official makes the defender discard one card at random and regenerates from the blocker's damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Corrupt Official"];
+seed = 7;
+covers = ["603.2", "701.9b", "701.19a", "509.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c152b677-5e75-43da-be1d-876b7b83e2f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

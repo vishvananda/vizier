@@ -1,63 +1,277 @@
-//! Construct the native card for a verified public named-conjure instruction.
+//! Construct the native cards that a conjure creates.
 
 use std::collections::BTreeMap;
 
-use vizier_content_magic::{AbilityDefId, CardDefId, named_conjure};
+use vizier_content_magic::CardDefId;
 use vizier_core::{EventSeq, ObjectId, PlayerId};
+use vizier_rules::ConjureZone;
 
 use super::core_action_plan::CoreActionSource;
+use super::perpetual::PerpetualRequest;
 use super::{EngineFault, MagicEngine};
+use crate::state::perpetual::{PerpetualChange, is_record};
 use crate::state::{
     CardLikeRepresentation, CardSubstrate, FaceOrientation, FaceState, MagicEventKind,
-    ObjectLocation, ObjectProvenance, ObjectRole, ObjectState, PlayerParticipation,
-    RegionPlacement, Representation, VirtualObjectKind, ZoneKind,
+    ObjectLocation, ObjectProvenance, ObjectReference, ObjectRole, ObjectState,
+    PlayerParticipation, RegionPlacement, Representation, VirtualObjectKind, ZoneKind,
 };
 
-pub(super) fn plan(
+/// The definition that the resolving ability or spell links.
+fn linked_definition(engine: &MagicEngine, source: &CoreActionSource<'_>) -> Option<CardDefId> {
+    let query = engine.rules_query();
+    let object = query.reference_object(&source.stack_object)?;
+    let ability = if let ObjectRole::StackAbility(invocation) = &object.role {
+        engine.pack.catalog().ability(invocation.definition)?
+    } else {
+        engine.spell_ability(object.id)?
+    };
+    (ability.programs.resolution == Some(source.program))
+        .then_some(ability.named_conjure_definition)
+        .flatten()
+}
+
+/// `count` new cards of the linked definition, owned by `player`. The work
+/// is linear in the events of this resolution and in `count`.
+pub(super) fn plan_cards(
     engine: &MagicEngine,
     source: &CoreActionSource<'_>,
-    player: PlayerId,
-    ability: AbilityDefId,
+    (player, count, zone): (PlayerId, u16, ConjureZone),
     pending: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     let query = engine.rules_query();
-    if source.controller != player
+    if count == 0
         || !query
             .active_game()
             .players
             .get(&player)
             .is_some_and(|state| state.participation == PlayerParticipation::Playing)
     {
-        return Err(EngineFault::TriggerPlayer);
+        return Ok(());
     }
-    let invocation = query
-        .reference_object(&source.stack_object)
-        .and_then(|object| match &object.role {
-            ObjectRole::StackAbility(invocation) => Some(invocation),
-            _ => None,
-        })
-        .filter(|invocation| invocation.definition == ability)
+    let definition = linked_definition(engine, source).ok_or(EngineFault::AbilityDefinition)?;
+    let location = location(engine, player, zone)?;
+    let mut created = Vec::with_capacity(usize::from(count));
+    for id in new_ids(engine, pending, usize::from(count))? {
+        let mut object =
+            card(engine, id, definition, player, location).ok_or(EngineFault::AbilityDefinition)?;
+        if let Some((tapped, _)) = zone.entry() {
+            enter(engine, &mut object, definition, player, tapped)?;
+        }
+        created.push(MagicEventKind::ObjectCreated {
+            object,
+            placement: RegionPlacement::Top,
+        });
+    }
+    // The defending player of each attacker is chosen as for a token that
+    // enters attacking (rule 508.4).
+    let combat = if let Some((_, true)) = zone.entry() {
+        super::token_attacking::plan(
+            engine,
+            player,
+            super::evaluator::TokenAttack::Chosen,
+            pending,
+            &created,
+        )?
+    } else {
+        Vec::new()
+    };
+    pending.extend(created);
+    pending.extend(combat);
+    Ok(())
+}
+
+/// The new card enters the battlefield as a permanent, with what its own
+/// abilities and the permanents there say about its entry (rules 122.6a and
+/// 614.12). The catalog refuses a card whose entry needs a choice.
+fn enter(
+    engine: &MagicEngine,
+    object: &mut ObjectState,
+    definition: CardDefId,
+    controller: PlayerId,
+    tapped: bool,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    let catalog = engine.pack.catalog();
+    let face = catalog
+        .card(definition)
+        .and_then(|card| catalog.face(card.default_face))
         .ok_or(EngineFault::AbilityDefinition)?;
-    let definition = engine
-        .pack
-        .catalog()
-        .ability(invocation.definition)
-        .filter(|ability| ability.programs.resolution == Some(source.program))
-        .and_then(|ability| ability.named_conjure_definition)
-        .ok_or(EngineFault::AbilityDefinition)?;
-    let hand = query
-        .optional_location(ZoneKind::Hand, Some(player))
-        .ok_or(EngineFault::InvalidResolutionEffect)?;
-    // The verified action is a whole single-effect trigger.
-    let id = engine
+    let timestamp = engine.state.next_timestamp;
+    let mut counters = query.entry_counters_for_abilities(
+        &face.abilities,
+        None,
+        None,
+        controller,
+        Some(object.id),
+    )?;
+    if let Some(loyalty) = super::planeswalker_loyalty::starting_loyalty(face.loyalty.as_ref())? {
+        counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
+    }
+    object.keyword_counter_stamps =
+        crate::state::keyword_counter_stamps::initial(&counters, timestamp);
+    object.counters = counters;
+    object.role = super::actions::permanent(controller, timestamp, false);
+    let tapped = tapped
+        || query.entry_abilities_enter_tapped(object.id, &face.abilities, controller)?
+        || query.permanent_types_enter_tapped_with_types(controller, || {
+            query
+                .prospective_created_permanent(object)
+                .map(|current| current.type_line)
+        })?;
+    if let ObjectRole::Permanent(permanent) = &mut object.role {
+        permanent.set_tapped(tapped, timestamp);
+    }
+    Ok(())
+}
+
+fn location(
+    engine: &MagicEngine,
+    player: PlayerId,
+    zone: ConjureZone,
+) -> Result<ObjectLocation, EngineFault> {
+    let (zone, owner) = match zone {
+        ConjureZone::Hand => (ZoneKind::Hand, Some(player)),
+        ConjureZone::Graveyard => (ZoneKind::Graveyard, Some(player)),
+        ConjureZone::LibraryTop => (ZoneKind::Library, Some(player)),
+        ConjureZone::Battlefield
+        | ConjureZone::BattlefieldTapped
+        | ConjureZone::BattlefieldAttacking
+        | ConjureZone::BattlefieldTappedAttacking => (ZoneKind::Battlefield, None),
+    };
+    engine
+        .rules_query()
+        .optional_location(zone, owner)
+        .ok_or(EngineFault::InvalidResolutionEffect)
+}
+
+/// Identities for `count` new objects. Earlier instructions of this
+/// resolution may create objects too.
+fn new_ids(
+    engine: &MagicEngine,
+    pending: &[MagicEventKind],
+    count: usize,
+) -> Result<Vec<ObjectId>, EngineFault> {
+    let reserved = pending
+        .iter()
+        .filter(|event| matches!(event, MagicEventKind::ObjectCreated { .. }))
+        .count();
+    let ids = engine
         .state
         .objects()
-        .next_ids_with_limit(1, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
-        .map_err(|_| EngineFault::Arena)?[0];
-    pending.push(MagicEventKind::ObjectCreated {
-        object: card(engine, id, definition, player, hand).ok_or(EngineFault::AbilityDefinition)?,
-        placement: RegionPlacement::Top,
-    });
+        .next_ids_with_limit(reserved + count, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| EngineFault::Arena)?;
+    Ok(ids.into_iter().skip(reserved).collect())
+}
+
+/// Double team: the controller of the ability conjures a duplicate of its
+/// source into their hand, then both perpetually lose double team. A token is
+/// no card, so nothing happens to it.
+pub(super) fn plan_double_team(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    pending: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let creature = engine
+        .rules_query()
+        .reference_object(&source.stack_object)
+        .and_then(|object| match &object.role {
+            ObjectRole::StackAbility(invocation) => Some(invocation.source.clone()),
+            _ => None,
+        })
+        .ok_or(EngineFault::AbilityDefinition)?;
+    plan_duplicates(
+        engine,
+        (source.controller, &[creature], 1, ConjureZone::Hand),
+        true,
+        pending,
+    )
+}
+
+/// The card of a duplicate of this object. A copy effect gives the duplicate
+/// the card of the copied name (rule 707.2). A token and a face-down object
+/// give none.
+fn duplicate_definition(engine: &MagicEngine, original: &ObjectState) -> Option<CardDefId> {
+    let card = original.representation.card_like()?;
+    if card.face.face_down.is_some() {
+        return None;
+    }
+    match &card.copy {
+        Some(copy) => engine
+            .pack
+            .catalog()
+            .definition_for_name(copy.copiable.name),
+        None => card.card_definition(),
+    }
+}
+
+/// `count` new cards for each object, duplicates of its card with the perpetual
+/// record of the original. With double team, the original and the duplicate
+/// lose it. Work is linear in the new cards and in the events of this
+/// resolution.
+pub(super) fn plan_duplicates(
+    engine: &MagicEngine,
+    (player, objects, count, zone): (PlayerId, &[ObjectReference], u16, ConjureZone),
+    lose_double_team: bool,
+    pending: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    // The entry rules of a card that the pack does not name in advance are
+    // unknown, so no duplicate enters the battlefield.
+    if zone.entry().is_some()
+        || objects.len().saturating_mul(usize::from(count))
+            > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+    {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    if !query
+        .active_game()
+        .players
+        .get(&player)
+        .is_some_and(|state| state.participation == PlayerParticipation::Playing)
+    {
+        return Ok(());
+    }
+    let location = location(engine, player, zone)?;
+    for reference in objects {
+        let Some(original) = query.reference_object(reference) else {
+            continue;
+        };
+        let Some(definition) = duplicate_definition(engine, original) else {
+            continue;
+        };
+        // The record follows the card to the zone where it is now.
+        let current = match query.current_reference(reference) {
+            Some(ObjectReference::Live(id)) => engine.state.objects().get(id),
+            Some(ObjectReference::LastKnown(_)) | None => None,
+        };
+        let mut record = current
+            .unwrap_or(original)
+            .designations
+            .iter()
+            .filter(|row| is_record(row.kind))
+            .cloned()
+            .collect::<Vec<_>>();
+        if lose_double_team {
+            PerpetualChange::LoseDoubleTeam
+                .record(&mut record, engine.state.next_timestamp)
+                .ok_or(EngineFault::InvalidResolutionEffect)?;
+            super::perpetual::plan(
+                engine,
+                std::slice::from_ref(reference),
+                &PerpetualRequest::LoseDoubleTeam,
+                pending,
+            )?;
+        }
+        for id in new_ids(engine, pending, usize::from(count))? {
+            let mut object = card(engine, id, definition, player, location)
+                .ok_or(EngineFault::AbilityDefinition)?;
+            object.designations.clone_from(&record);
+            pending.push(MagicEventKind::ObjectCreated {
+                object,
+                placement: RegionPlacement::Top,
+            });
+        }
+    }
     Ok(())
 }
 
@@ -82,7 +296,9 @@ pub(super) fn card(
     owner: PlayerId,
     location: ObjectLocation,
 ) -> Option<ObjectState> {
-    let face = named_conjure::default_face(engine.pack.catalog(), definition)?;
+    // The catalog admits a named conjure only of a plain card. A duplicate
+    // can be of a card with several faces, which enters on its default face.
+    let face = engine.pack.catalog().card(definition)?.default_face;
     let timestamp = engine.state.next_timestamp;
     let event = engine.state.next_event;
     Some(ObjectState {
@@ -97,7 +313,7 @@ pub(super) fn card(
                 created_by: event,
             },
             face: FaceState {
-                face: face.id,
+                face,
                 face_down: None,
                 orientation: FaceOrientation::Normal,
                 cast_method: None,

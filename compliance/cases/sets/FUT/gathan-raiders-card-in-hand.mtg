@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FUT.gathan-raiders-card-in-hand";
+case = "Raiders deals three damage while A holds a card and gets the bonus when the hand is empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Gathan Raiders"];
+covers = ["611.3a", "613.4c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31ea0a21-9c47-4917-9df9-3469b6e5243d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $m;
+}

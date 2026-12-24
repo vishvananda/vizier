@@ -34,6 +34,7 @@ pub(super) fn life_payment_round_trips_view_action_and_stored_command() {
         allow_standalone_mana_activation: false,
         teamwork_available: false.into(),
         kicker_available: false,
+        second_kicker_available: false,
         replicate_available: Vec::new(),
         bargain_available: false.into(),
         buyback_available: false.into(),

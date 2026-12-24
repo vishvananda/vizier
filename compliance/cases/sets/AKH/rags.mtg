@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AKH.rags";
+case = "Rags shrinks all creatures, then Riches takes the creature that each opponent chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Rags // Riches"];
+covers = ["613.4c", "702.127a", "613.1b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, blue: 2, colorless: 7 };
+  mana B = {};
+  mana C = {};
+  card oracle "c2c66419-c2ca-4259-afc6-eaec6d3bb897" as $card { owner = A; zone = hand; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $weak { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $c2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  B choose for $card choice 0 = $b1;
+  C choose for $card choice 0 = $c2;
+}

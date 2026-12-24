@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SLD.circular-logic";
+case = "Circular Logic asks {1} for each card in its caster's graveyard: a paid spell resolves and an unpaid one is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Circular Logic"];
+covers = ["118.12", "701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "b071bbaf-79fa-413b-807b-2cc86c8a8125" as $first { owner = A; zone = hand; }
+  card oracle "b071bbaf-79fa-413b-807b-2cc86c8a8125" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $first targeting $s1 hold;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A hold;
+  B pass priority;
+  A cast $second targeting $s2 hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

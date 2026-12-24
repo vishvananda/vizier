@@ -5,8 +5,17 @@
   "collector_numbers": [
     "253"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.MSH.ultron-drone",
+    "set.MSH.ultron-drone-again",
+    "set.MSH.ultron-drone-full",
+    "set.MSH.ultron-drone-full-short",
+    "set.MSH.ultron-drone-other"
+  ]
 }

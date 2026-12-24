@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VIS.knight-of-valor-twice-partner";
+case = "Each of two Knights activates once in the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Knight of Valor"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f2edb543-de33-4eed-892c-98038eec96e2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f2edb543-de33-4eed-892c-98038eec96e2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $second ability printed 2;
+}

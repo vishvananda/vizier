@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.BRO.arbalest-engineers";
+case = "The three enter modes work: one damage, a counter with trample and haste, and a tapped Powerstone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Arbalest Engineers"];
+covers = ["603.6a", "700.2b", "120.3a", "702.19b", "702.10b", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "06bea0b2-1d0f-4d64-a13e-723d08042e83" as $shot { owner = A; zone = hand; }
+  card oracle "06bea0b2-1d0f-4d64-a13e-723d08042e83" as $stone { owner = A; zone = hand; }
+  card oracle "06bea0b2-1d0f-4d64-a13e-723d08042e83" as $boost { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shot;
+  A choose for $shot choice 0 = 1;
+  A choose for $shot choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $stone;
+  A choose for $stone choice 0 = 3;
+  A pass priority;
+  B pass priority;
+  A cast $boost;
+  A choose for $boost choice 0 = 2;
+  A choose for $boost choice 0 = $boost;
+  A pass priority;
+  B pass priority;
+  A attack [$boost] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$elf -> $boost];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $boost = [$elf: 1, B: 2];
+}

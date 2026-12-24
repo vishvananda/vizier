@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.movement_mana.greenseeker_leaves_a_creature";
+case = "A card that is not a land stays on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "movement-mana"];
+covers = ["608.2c", "608.2d", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5c43c1d7-1899-45c1-992b-443873890d78" as $dryad { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A activate $dryad ability printed 1;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFC.component-pouch-low";
+case = "A d20 result of 9 or less puts one component counter on the tapped Component Pouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Component Pouch"];
+seed = 2;
+covers = ["602.2b", "706.2", "706.3", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4bb1863e-50f3-4e08-884e-1f58ee55817f" as $card { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -14,8 +14,8 @@ pub use action_offer::{
 #[path = "types_combat.rs"]
 mod combat;
 pub use combat::{
-    VisibleAttackOption, VisibleAttacker, VisibleBlockGroup, VisibleBlockOption, VisibleBlocker,
-    VisibleCombat,
+    VisibleAttackDemand, VisibleAttackLimit, VisibleAttackOption, VisibleAttacker,
+    VisibleBlockGroup, VisibleBlockOption, VisibleBlocker, VisibleCombat, VisibleCombatLimits,
 };
 
 #[path = "types_payment.rs"]
@@ -51,7 +51,7 @@ pub use value::{PendingValueDecision, VisibleValueDecision};
 pub type MagicBatch = crate::state::CommittedBatch;
 pub type MagicEvent = crate::state::CommittedEvent;
 pub use crate::state::DamageInterception;
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Target {
     Player(PlayerId),
     Object(ObjectId),
@@ -202,7 +202,7 @@ pub enum MagicCommand {
 pub struct ManaAbilityActivation {
     pub source: ObjectId,
     pub ability_ordinal: u32,
-    pub mana_kind: Option<crate::state::ManaKind>,
+    pub mana_kind: Option<crate::state::ManaPick>,
     /// The exact number of source counters paid by this activation.
     pub counters_removed: Option<u32>,
     /// The chosen permanent paid for this mana activation, if it has one.
@@ -359,6 +359,7 @@ impl PendingCardNameDecision {
                 | crate::state::DecisionValue::BasicLandType(_)
                 | crate::state::DecisionValue::CounterKind(_)
                 | crate::state::DecisionValue::LandType(_)
+                | crate::state::DecisionValue::Player(_)
                 | crate::state::DecisionValue::CreatureType(_) => None,
             })
             .collect::<Option<Vec<_>>>()?;
@@ -488,20 +489,61 @@ pub enum ReplacementChoiceKind {
     UmbraArmor,
     AuraIndestructible,
     DestructionRemoveDamage,
+    /// Remove a shield counter instead of the destruction (CR 122.1c).
+    ShieldCounter,
+    /// A permanent's own move to its owner's library instead of dying.
+    DeathToLibrary,
+    /// Lose that much life instead of gaining it.
+    LifeGainAsLoss,
+    /// Gain no life.
+    LifeGainPrevented,
+    /// Put that many times as many counters.
+    CountMultiplied,
+    /// Put that many more counters, or add tokens.
+    CountIncreased,
+    /// Put half as many counters.
+    CountHalved,
+    /// Create other tokens.
+    CountOfTokens,
 }
 
 impl ReplacementChoiceKind {
     pub(in crate::game) const fn is_death_zone_move(self) -> bool {
         match self {
-            Self::DeathExile | Self::DeathReturnToHand => true,
+            Self::DeathExile | Self::DeathReturnToHand | Self::DeathToLibrary => true,
             Self::SkipDraw
             | Self::SkipTurn
             | Self::LifeGainWithDraw
+            | Self::LifeGainAsLoss
+            | Self::LifeGainPrevented
             | Self::Regeneration
             | Self::UmbraArmor
             | Self::AuraIndestructible
-            | Self::DestructionRemoveDamage => false,
+            | Self::DestructionRemoveDamage
+            | Self::ShieldCounter
+            | Self::CountMultiplied
+            | Self::CountIncreased
+            | Self::CountHalved
+            | Self::CountOfTokens => false,
         }
+    }
+
+    /// A replacement of one life gain.
+    #[must_use]
+    pub const fn is_life_gain(self) -> bool {
+        matches!(
+            self,
+            Self::LifeGainWithDraw | Self::LifeGainAsLoss | Self::LifeGainPrevented
+        )
+    }
+
+    /// A rule that changes a number of counters or tokens.
+    #[must_use]
+    pub const fn is_count(self) -> bool {
+        matches!(
+            self,
+            Self::CountMultiplied | Self::CountIncreased | Self::CountHalved | Self::CountOfTokens
+        )
     }
 
     #[must_use]
@@ -512,6 +554,11 @@ impl ReplacementChoiceKind {
                 | Self::UmbraArmor
                 | Self::AuraIndestructible
                 | Self::DestructionRemoveDamage
+                | Self::ShieldCounter
+                | Self::CountMultiplied
+                | Self::CountIncreased
+                | Self::CountHalved
+                | Self::CountOfTokens
         )
     }
 
@@ -732,10 +779,13 @@ impl DamageInterceptionOption {
             | DamageInterception::EffectForObject { .. }
             | DamageInterception::DeclineForObject { .. } => DamageInterceptionBasis::CreatedEffect,
             DamageInterception::StaticAbility { .. }
-            | DamageInterception::StaticAbilityForOccurrence { .. } => {
+            | DamageInterception::StaticAbilityForOccurrence { .. }
+            | DamageInterception::StaticAbilityForAffected { .. } => {
                 DamageInterceptionBasis::StaticAbility
             }
-            DamageInterception::CounterBacked { .. } => DamageInterceptionBasis::CounterBacked,
+            DamageInterception::CounterBacked { .. } | DamageInterception::ShieldCounter { .. } => {
+                DamageInterceptionBasis::CounterBacked
+            }
         }
     }
 }
@@ -962,13 +1012,21 @@ impl PendingTargetDecision {
 
 #[path = "target_request_types.rs"]
 mod target_request_types;
-pub use target_request_types::{PendingTargetGroup, TargetGroupRequest};
+pub use target_request_types::{
+    PendingTargetGroup, TargetGroupRelation, TargetGroupRequest, TargetGroupRule,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each field is one offer of the payment"
+)]
 pub struct PendingManaPaymentDecision {
     pub replicate_available: Vec<vizier_content_magic::AbilityDefId>,
     pub teamwork_available: TeamworkAvailability,
     pub kicker_available: bool,
+    /// The second printed kicker can be elected.
+    pub second_kicker_available: bool,
     pub bargain_available: BargainAvailability,
     pub buyback_available: bool,
     pub id: DecisionId,
@@ -978,6 +1036,9 @@ pub struct PendingManaPaymentDecision {
     pub sources: Vec<ManaAbilityActivation>,
     pub special_sources: Vec<EffectId>,
     pub sacrifices: Vec<ObjectId>,
+    /// The counters that the payer can name, for a cost that takes counters
+    /// of any kind.
+    pub counters: Vec<crate::state::CounterPick>,
     pub expected_revision: StateRevision,
     pub cancelable: bool,
 }
@@ -1026,10 +1087,15 @@ impl MagicOutcome {
         matches!(self, Self::Rejected(_) | Self::Faulted(_))
     }
 
+    /// Whether an answer was accepted. A commit can open a choice of its
+    /// own, so a caller must not restore the answered decision over it.
     pub(crate) const fn accepted_boundary(&self) -> bool {
         matches!(
             self,
-            Self::Committed(_) | Self::WorkYield(_) | Self::SuspendedDamageOrder(_)
+            Self::Committed(_)
+                | Self::WorkYield(_)
+                | Self::SuspendedDamageOrder(_)
+                | Self::SuspendedModes(_)
         )
     }
 
@@ -1044,6 +1110,7 @@ impl MagicOutcome {
                 | Self::SuspendedObjectGroup(_)
                 | Self::SuspendedPayment(_)
                 | Self::SuspendedValueChoice(_)
+                | Self::SuspendedModes(_)
         )
     }
 }
@@ -1327,7 +1394,7 @@ pub struct VisibleModeDecision {
     pub labels: std::collections::BTreeMap<u32, String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum VisibleTarget {
     Player(PlayerId),
     Handle(u64),

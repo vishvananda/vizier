@@ -13,6 +13,15 @@ pub(super) fn survives(
     current: &CurrentCharacteristics,
     timestamp: Timestamp,
 ) -> Result<bool, CharacteristicError> {
+    if query
+        .state
+        .objects()
+        .get(object)
+        .and_then(|object| crate::state::perpetual::lost_all_abilities(&object.designations))
+        .is_some_and(|removal| removal >= timestamp)
+    {
+        return Ok(false);
+    }
     for effect in layer_order::ordered_applicable_effects(query.state, object)? {
         if effect.timestamp >= timestamp
             && query.rules.effect_operation(effect.operation)

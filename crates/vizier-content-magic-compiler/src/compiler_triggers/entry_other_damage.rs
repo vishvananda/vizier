@@ -11,6 +11,10 @@ pub(crate) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     else {
         return None;
     };
+    Some(other_creature_damage(amount, kind))
+}
+
+pub(crate) fn other_creature_damage(amount: &crate::NumberExpr, kind: AbilityKind) -> Program {
     let mut program = crate::compiler_numeric::selected_mass_damage(
         amount,
         &crate::MassDamageSelector {
@@ -26,7 +30,7 @@ pub(crate) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     if kind == AbilityKind::Triggered {
         program.kind = ProgramKind::TriggerResolution;
     }
-    Some(program)
+    program
 }
 
 #[cfg(test)]

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.avalanche-caller";
+case = "A snow land that was just played becomes a 4/4 Elemental land creature and attacks for four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Avalanche Caller"];
+covers = ["602.2b", "205.1b", "613.4b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c66dc0d3-b98c-40a2-be35-e455b4658828" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $land { owner = A; zone = hand; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 targeting $land;
+  A attack [$land] at B;
+}

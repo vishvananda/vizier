@@ -1,8 +1,9 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{EffectSpec, GrantedKeyword, StaticPermanentEffect, TargetSpecPredicate};
+    use crate::TargetSpecPredicate;
 
-    pub(crate) fn enchant_creature_with_another_aura_requires_existing_aura_attachment() {
+    #[test]
+    fn enchant_creature_with_another_aura_requires_existing_aura_attachment() {
         let rules = crate::default_ruleset().expect("ruleset");
         let source = serde_json::json!({
             "oracle_id": "0f5ac364-447b-4c43-9aed-6098dc0bab82",
@@ -24,17 +25,6 @@ pub(crate) mod tests {
             compiled.abilities[0].spec.targets.as_slice(),
             [target] if target.predicate == TargetSpecPredicate::CreatureWithAttachedAura
         ));
-        assert!(compiled.abilities.iter().any(|ability| matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-                if selector.attached_to_source()
-                    && effects == &[
-                        StaticPermanentEffect::ModifyPowerToughness { power: 3, toughness: 3 },
-                        StaticPermanentEffect::GrantKeyword(GrantedKeyword::FirstStrike),
-                        StaticPermanentEffect::GrantKeyword(GrantedKeyword::Vigilance),
-                        StaticPermanentEffect::GrantKeyword(GrantedKeyword::Lifelink),
-                    ]
-        )));
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("link Aura card ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("build Aura catalog");

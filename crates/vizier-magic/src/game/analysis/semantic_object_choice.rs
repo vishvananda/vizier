@@ -40,7 +40,9 @@ pub(super) fn export(
         InFlightSubject::ActivatedAbility(_) => {
             return attached_restrictions::export(engine, context, cursor);
         }
-        InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_) => {}
+        InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::ResolutionAbility(_)
+        | InFlightSubject::ReturnEntry(_) => {}
         InFlightSubject::Cast(_)
         | InFlightSubject::CastBack(_)
         | InFlightSubject::PlayLand(_)
@@ -152,12 +154,8 @@ pub(super) fn export(
             return Ok(None);
         }
     }
-    let hand_order = crate::game::target_hand_search::current_hand_choice(
-        engine,
-        cursor.subject.object(),
-        chosen,
-    )
-    .is_some();
+    let offers_a_set =
+        crate::game::object_choice::offers_a_set(engine, cursor.subject.object(), chosen);
     let bind = |objects: &[ObjectId]| {
         objects
             .iter()
@@ -184,29 +182,7 @@ pub(super) fn export(
     };
     // A typed object selection offers set membership. Procedures that expose
     // positional candidates keep their original order.
-    if origin != SemanticObjectChoiceOrigin::Direct
-        || crate::game::resolution_object_choice::current_object_choice(
-            engine,
-            cursor.subject.object(),
-        )
-        .is_some()
-        || crate::game::aura_reattachment::current_choice(engine, cursor.subject.object()).is_some()
-        || crate::game::linked_exile_mana::current_choice(
-            engine.rules_query(),
-            cursor.subject.object(),
-        )
-        .is_some()
-        || crate::game::resolution_opponent_control::upkeep::creature_choice(
-            engine,
-            cursor.subject.object(),
-        )
-        .is_some()
-        || crate::game::object_choice::payment_object_choice_pending(
-            engine,
-            cursor.subject.object(),
-        )
-        || hand_order
-    {
+    if offers_a_set {
         candidates.sort_unstable();
     }
     Ok(Some(SemanticPendingObjectChoice {
@@ -339,6 +315,7 @@ fn inspect_candidates(
                     definition,
                     owner,
                     depth: None,
+                    perpetual: Vec::new(),
                 },
             );
         }
@@ -438,6 +415,18 @@ fn evaluated_origin(
         return (rebuilt == *evaluation && engine.validate_in_flight().is_ok())
             .then_some(SemanticObjectChoiceOrigin::Direct);
     }
+    // A return from exile is an action of the rules. Its one question over
+    // objects is what an entering copy copies.
+    if matches!(cursor.subject, InFlightSubject::ReturnEntry(_)) {
+        return (chosen.is_empty()
+            && crate::game::resolution_evaluation::entry_copy::current(
+                engine,
+                cursor.subject.object(),
+            )
+            .is_some()
+            && engine.validate_in_flight().is_ok())
+        .then_some(SemanticObjectChoiceOrigin::EvaluatedEntryCopy);
+    }
     if !matches!(cursor.subject, InFlightSubject::ResolutionAbility(_))
         || !matches!(
             engine
@@ -486,11 +475,11 @@ fn evaluated_origin(
                 request.remaining,
             )
             .ok()?;
-            (chosen.is_empty() && rebuilt == *evaluation).then_some(
-                SemanticObjectChoiceOrigin::EvaluatedPopulate {
-                    remaining: request.remaining,
-                },
-            )
+            (chosen.is_empty()
+                && crate::game::resolution_evaluation::same_pending(engine, &rebuilt, evaluation))
+            .then_some(SemanticObjectChoiceOrigin::EvaluatedPopulate {
+                remaining: request.remaining,
+            })
         }
         EvaluationRequest::Discover(_) => {
             let rebuilt = crate::game::resolution_evaluation::rebuild_discover_direct(
@@ -533,13 +522,27 @@ fn evaluated_origin(
             .then_some(SemanticObjectChoiceOrigin::EvaluatedDiscard)
         }
         EvaluationRequest::ConniveDiscard(_) => {
-            crate::game::resolution_evaluation::recover_connive_prefix(
+            let (program, _) = engine.pack.verified_program(evaluation.program)?;
+            if crate::game::resolution_evaluation::looped_connive(program) {
+                return crate::game::resolution_evaluation::recover_connive_prefix(
+                    engine,
+                    cursor.subject.object(),
+                    evaluation,
+                )
+                .ok()
+                .map(|occurrence| SemanticObjectChoiceOrigin::EvaluatedConnive { occurrence });
+            }
+            let rebuilt = crate::game::resolution_evaluation::rebuild_discard_prefix(
                 engine,
                 cursor.subject.object(),
-                evaluation,
+                cursor.decision_player,
             )
-            .ok()
-            .map(|occurrence| SemanticObjectChoiceOrigin::EvaluatedConnive { occurrence })
+            .ok()?;
+            (rebuilt == *evaluation
+                || crate::game::resolution_evaluation::equivalent_region_card_pending(
+                    engine, &rebuilt, evaluation,
+                ))
+            .then_some(SemanticObjectChoiceOrigin::EvaluatedDiscard)
         }
         EvaluationRequest::LibraryMillWalk(_)
         | EvaluationRequest::ObjectCoinFlips(_)
@@ -568,8 +571,8 @@ fn evaluated_origin(
         | EvaluationRequest::BasicLandSearch(_)
         | EvaluationRequest::RegionCardMove(_)
         | EvaluationRequest::Proliferate(_)
-        | EvaluationRequest::LearnLesson(_)
-        | EvaluationRequest::Waterbend(_)
+        | EvaluationRequest::OutsideCard(_)
+        | EvaluationRequest::ManaPayment(_)
         | EvaluationRequest::CounterPayment(_)
         | EvaluationRequest::ResourcePayment(_)
         | EvaluationRequest::Venture(_)
@@ -585,6 +588,7 @@ fn evaluated_origin(
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)
         | EvaluationRequest::SimultaneousSacrifice(_)
+        | EvaluationRequest::PlayersObjectSelection(_)
         | EvaluationRequest::PhaseOutSubset(_)
         | EvaluationRequest::MiracleReveal { .. }
         | EvaluationRequest::Damage(_)

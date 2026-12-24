@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.sunscorched-divide";
+case = "Sunscorched Divide is paid for and tapped, and its mana pays for a red, white spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Sunscorched Divide"];
+covers = ["602.2b", "605.3a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "8d2b2675-19df-4f40-9e8e-196ec097b91c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $red { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $red;
+  A cast $white;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "66"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-subtype-lowering.snow-forestwalk",
+    "foundation.shared_proofs.granted_mountainwalk_stops_a_block"
+  ],
+  "set_cases": [
+    "set.JUD.filth",
+    "set.JUD.filth-alive",
+    "set.JUD.filth-graveyard",
+    "set.JUD.filth-no-swamp",
+    "set.JUD.filth-swamp"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOU.nissa-s-defeat";
+case = "Nissa's Defeat destroys a Forest, a green enchantment, another green planeswalker and a Nissa, and only the Nissa gives one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Nissa's Defeat"];
+covers = ["115.1a", "205.3", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 8 };
+  mana B = {};
+  card oracle "5f808e3b-6b69-4b46-8a92-36d960527acc" as $c1 { owner = A; zone = hand; }
+  card oracle "5f808e3b-6b69-4b46-8a92-36d960527acc" as $c2 { owner = A; zone = hand; }
+  card oracle "5f808e3b-6b69-4b46-8a92-36d960527acc" as $c3 { owner = A; zone = hand; }
+  card oracle "5f808e3b-6b69-4b46-8a92-36d960527acc" as $c4 { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "5e2aff26-c9f0-4e4b-bc5e-b2cb46e04293" as $nissa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $c1 targeting $forest;
+  A cast $c2 targeting $ench;
+  A cast $c3 targeting $garruk;
+  A cast $c4 targeting $nissa;
+}

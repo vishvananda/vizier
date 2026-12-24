@@ -8,7 +8,7 @@ tags = ["set:ICE", "Warning", "combat", "damage", "prevention", "targeting"];
 covers = ["115.1a", "120.3", "506.4", "508.1", "509.1a", "608.2c", "615.1a", "615.7"];
 
 state {
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Barbarian Horde" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

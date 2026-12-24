@@ -3,10 +3,10 @@ use super::{
     client_projection::{decode_target_group, encode_target_group},
 };
 use crate::{
-    VisibleActionPreview, VisibleAttackOption, VisibleBlockGroup, VisibleBlockOption,
-    VisibleDecisionSource,
+    VisibleActionPreview, VisibleAttackDemand, VisibleAttackLimit, VisibleAttackOption,
+    VisibleBlockGroup, VisibleBlockOption, VisibleCombatLimits, VisibleDecisionSource,
 };
-use vizier_protocol::vizier::mtg::v2 as wire;
+use vizier_protocol::vizier::{core::v1 as core, mtg::v2 as wire};
 
 pub(super) fn encode_source(value: &VisibleDecisionSource) -> wire::DecisionSource {
     wire::DecisionSource {
@@ -44,6 +44,30 @@ pub(super) fn encode_preview(value: &VisibleActionPreview) -> wire::ActionPrevie
                 defender: a.defender.0,
                 required: a.required,
                 blockers: a.blockers.clone(),
+                requirement_count: a.requirement_count,
+                other_requirement_count: a.other_requirement_count,
+            })
+            .collect(),
+        attack_limits: value
+            .limits
+            .attackers
+            .iter()
+            .map(|limit| wire::AttackLimit {
+                defender: limit.defender.map(super::attack_defenders::encode_visible),
+                most: limit.most,
+            })
+            .collect(),
+        block_limit: value.limits.blockers,
+        attack_requirement_count: value.limits.attack_requirements,
+        attack_demands: value
+            .limits
+            .demands
+            .iter()
+            .map(|demand| wire::AttackDemand {
+                defender: demand
+                    .defender
+                    .map(|player| core::PlayerId { value: player.0 }),
+                count: demand.count,
             })
             .collect(),
         blocks: value
@@ -94,6 +118,8 @@ pub(super) fn decode_preview(
                     defender: vizier_core::PlayerId(a.defender),
                     required: a.required,
                     blockers: a.blockers,
+                    requirement_count: a.requirement_count,
+                    other_requirement_count: a.other_requirement_count,
                 })
             })
             .collect::<Result<_, WireError>>()?,
@@ -115,5 +141,32 @@ pub(super) fn decode_preview(
                     .collect(),
             })
             .collect(),
+        limits: VisibleCombatLimits {
+            attackers: value
+                .attack_limits
+                .into_iter()
+                .map(|limit| {
+                    Ok(VisibleAttackLimit {
+                        defender: limit
+                            .defender
+                            .map(super::attack_defenders::decode_visible)
+                            .transpose()?,
+                        most: limit.most,
+                    })
+                })
+                .collect::<Result<_, WireError>>()?,
+            blockers: value.block_limit,
+            attack_requirements: value.attack_requirement_count,
+            demands: value
+                .attack_demands
+                .into_iter()
+                .map(|demand| VisibleAttackDemand {
+                    defender: demand
+                        .defender
+                        .map(|player| vizier_core::PlayerId(player.value)),
+                    count: demand.count,
+                })
+                .collect(),
+        },
     })
 }

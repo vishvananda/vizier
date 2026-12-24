@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.colossal-badger";
+case = "Dig Deep mills four and adds a counter for each of the two creature cards milled, then Colossal Badger is cast from exile and gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Colossal Badger // Dig Deep"];
+covers = ["715.3a", "715.3d", "701.17a", "122.1a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "96aab05a-49bc-418a-9980-f3322955de1e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A cast $card;
+}

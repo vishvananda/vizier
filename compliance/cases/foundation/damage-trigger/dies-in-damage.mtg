@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.damage_trigger.dies_in_damage";
+case = "A creature with a counter that dies from the same combat damage still triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-trigger", "persistence:damage-trigger-dies-in-damage"];
+covers = ["510.2", "603.10", "704.3", "702.19b"];
+
+state {
+  card oracle "206913aa-4d73-4465-8311-8054a22c0743" as $fillet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2a8fcf9-2ec2-40a9-9955-90f8605b11a3" as $mammoth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; damage = 2; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A attack [$mammoth] at B hold;
+  B block [$blocker -> $mammoth];
+  A assign combat_damage from $mammoth = [$blocker: 1, B: 3];
+  checkpoint;
+  A pass priority; B pass priority;
+}

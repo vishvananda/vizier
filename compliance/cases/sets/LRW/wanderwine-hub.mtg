@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LRW.wanderwine-hub";
+case = "Revealing a card of the named type lets the land enter untapped for each of its colors, and a copy without a reveal enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Wanderwine Hub"];
+covers = ["614.1c", "614.12", "605.3b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c3b46bd6-b3ef-452d-a916-995c44f1da07" as $l1 { owner = A; zone = hand; }
+  card oracle "c3b46bd6-b3ef-452d-a916-995c44f1da07" as $l2 { owner = A; zone = hand; }
+  card oracle "c3b46bd6-b3ef-452d-a916-995c44f1da07" as $l3 { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $shown { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $l1;
+  A choose for $l1 choice 0 = 2;
+  A cast $s1;
+  A play $l2;
+  A choose for $l2 choice 0 = 2;
+  A play $l3;
+  A choose for $l3 choice 0 = 1;
+  A cast $shown;
+}

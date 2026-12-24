@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.thunderhawk-gunship-crew-short";
+case = "The crew cost of Thunderhawk Gunship is refused with too little power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Thunderhawk Gunship"];
+covers = ["702.122a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d64a4ad2-c80e-4a7f-93f2-b702916dba07" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bauble;
+  A activate $card ability printed 4 choosing { sacrifice = $trader; };
+}

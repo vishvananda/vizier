@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DMC.shizo-death-s-storehouse";
+case = "Shizo gives a legendary creature fear, so only a black and an artifact creature block it under Lure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Shizo, Death's Storehouse"];
+covers = ["602.2b", "702.36b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "008f2698-1721-45a3-8353-10f2f400dc8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $legend;
+  A cast $lure targeting $legend;
+  A attack [$legend] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$memnite -> $legend, $black -> $legend];
+  A assign combat_damage from $legend = [$memnite: 1, $black: 5];
+}

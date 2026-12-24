@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.scenario_faults.triggered_time_travel_controller";
+case = "Time travel after combat damage acts on the permanents of its controller, not of the damaged player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "time-travel", "combat", "trigger"];
+covers = ["510.2", "603.3", "701.56a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "247a0c13-c611-4c00-bedf-ecf7ea6bb956" as $beetle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; controller = A; zone = battlefield; counters = {"time": 2}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; counters = {"time": 2}; }
+}
+
+actions {
+  A attack [$beetle] at B;
+  A choose for $beetle choice 0 = true;
+  A choose for $beetle choice 0 = false;
+}

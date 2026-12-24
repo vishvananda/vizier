@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MBS.steel-sabotage";
+case = "Steel Sabotage counters an artifact spell with one copy and returns an artifact to its owner's hand with the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Steel Sabotage"];
+covers = ["701.6a", "115.1", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e71fc56-0332-4e5e-8658-9257cc0d8a1d" as $one { owner = A; zone = hand; }
+  card oracle "0e71fc56-0332-4e5e-8658-9257cc0d8a1d" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sword hold;
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$sword]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$memnite]; };
+}

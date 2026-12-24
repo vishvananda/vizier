@@ -1,46 +1,5 @@
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, StaticPermanentEffect,
-};
+use crate::{AbilityKind, AbilitySpec, EffectRecipient, EffectSpec};
 use vizier_rules::{ContributionKind, Operation, Program, Register, ValueType};
-
-pub(crate) fn attached_with_ability(
-    selector: crate::StaticPermanentSelector,
-    card_type: crate::PermanentType,
-    subtype: Option<String>,
-    colorless: bool,
-    (granted, granted_syntax, granted_mechanic): (AbilityAst, &'static str, &'static str),
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut transformations = vec![StaticPermanentEffect::ChangeCardTypes {
-        card_types: vec![card_type],
-        subtype,
-        type_change: crate::CardTypeChangeMode::Replace,
-    }];
-    if colorless {
-        transformations.push(StaticPermanentEffect::SetColors(Vec::new()));
-    }
-    transformations.push(StaticPermanentEffect::RemoveAllAbilities);
-    (
-        AbilityAst::StaticEffects {
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            effects: vec![
-                EffectSpec::StaticSelectedPermanentEffects {
-                    selector,
-                    effects: transformations,
-                },
-                EffectSpec::GiveAbility {
-                    recipient: EffectRecipient::AttachedObject,
-                    granted: Box::new(granted),
-                    granted_syntax,
-                    granted_mechanic,
-                    granted_ability_ordinal: 0,
-                },
-            ],
-            duration: Some(crate::EffectDuration::WhileSource),
-        },
-        "static.attached_transformation_with_ability",
-        "continuous.attached_transformation_with_ability",
-    )
-}
 
 pub(crate) fn lower_composed(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Static {

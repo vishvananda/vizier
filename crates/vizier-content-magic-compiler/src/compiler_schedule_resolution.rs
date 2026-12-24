@@ -19,13 +19,13 @@ type ProgramOutput<'a> = (
 );
 
 #[derive(Clone, Copy)]
-pub(super) enum Recipient {
+pub(crate) enum Recipient {
     Source,
     Target,
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum Immediate {
+pub(crate) enum Immediate {
     None,
     Mana {
         color: crate::ManaColor,
@@ -49,7 +49,7 @@ pub(super) enum Immediate {
 }
 
 #[derive(Clone, Copy)]
-pub(super) enum Registration {
+pub(crate) enum Registration {
     Boundary {
         boundary: ScheduleBoundaryKind,
         activation_threshold: Option<u32>,
@@ -75,7 +75,7 @@ struct LoweringSetup {
     source_target: Option<Register>,
 }
 
-pub(super) fn lower_delayed_spell_cast(effect_duration: DurationKind) -> Program {
+pub(crate) fn lower_delayed_spell_cast(effect_duration: DurationKind) -> Program {
     let source = Register::new(0, ValueType::Object);
     let ability = Register::new(1, ValueType::Ability);
     let target = Register::new(2, ValueType::Target);
@@ -111,7 +111,7 @@ pub(super) fn lower_delayed_spell_cast(effect_duration: DurationKind) -> Program
 
 /// The caller supplies the contribution programs and linked payload separately.
 /// Neither their count nor the delayed action selects a resolution template.
-pub(super) fn lower(
+pub(crate) fn lower(
     recipient: Recipient,
     immediate: Immediate,
     registration: Registration,
@@ -120,7 +120,7 @@ pub(super) fn lower(
     lower_parts(recipient, immediate, registration, Some(effect_duration))
 }
 
-pub(super) fn lower_boundary_only(
+pub(crate) fn lower_boundary_only(
     recipient: Recipient,
     boundary: vizier_rules::ScheduleBoundaryKind,
 ) -> Option<Program> {

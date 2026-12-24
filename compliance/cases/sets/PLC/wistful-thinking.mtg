@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLC.wistful-thinking";
+case = "Wistful Thinking makes the target player draw two cards and then discard four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Wistful Thinking"];
+covers = ["121.2", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "a936b84c-c350-4a1f-b4a7-86316f11c67f" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h3 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $low; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
+  B choose for $card choice 0 = $top;
+  B choose for $card choice 0 = $second;
+}

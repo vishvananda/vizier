@@ -3,7 +3,7 @@ use std::time::Instant;
 
 use serde::Serialize;
 
-use super::p32::{MOUNTAIN, SUPPORTED_CARDPACK, build_engine};
+use super::p32::{MOUNTAIN, build_engine};
 use super::stats::{DurationSummary, summarize};
 use super::{PerformanceConfig, PerformanceError, workload_error};
 use crate::CardPack;
@@ -112,7 +112,7 @@ pub(super) fn measure_allocations(
 }
 
 fn load_pack() -> Result<CardPack, PerformanceError> {
-    CardPack::from_artifact(SUPPORTED_CARDPACK)
+    CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("custom-IR cardpack: {error}")))
 }
 

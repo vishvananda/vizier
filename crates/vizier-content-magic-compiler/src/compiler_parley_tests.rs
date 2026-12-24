@@ -1,5 +1,3 @@
-use super::*;
-
 const BODY: &str = "Each player reveals the top card of their library. For each nonland card revealed this way, you create a 3/3 green Elephant creature token. Then each player draws a card.";
 
 fn counted_reveal_compiles_and_renders_without_card_identity() {
@@ -14,10 +12,8 @@ fn counted_reveal_compiles_and_renders_without_card_identity() {
         .to_string();
         let card = crate::compile_json_line(&source, &ruleset).unwrap();
         assert_eq!(card.abilities.len(), 1);
-        assert!(matches!(
-            card.abilities[0].spec.effects[0],
-            EffectSpec::Primitive(EffectPrimitive::CountedTopReveal { .. })
-        ));
+        let node = &card.abilities[0];
+        assert!(node.display.is_some());
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)

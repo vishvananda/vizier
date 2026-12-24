@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.2X2.grand-arbiter-augustin-iv-tax";
+case = "The opponent cannot cast a red instant with only one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Grand Arbiter Augustin IV"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "1f8d4d5f-e82f-45f3-823e-1bb6b536eb18" as $arbiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $trooper { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $trooper;
+  A cast $drake;
+  A pass priority;
+  B cast $shock targeting $trooper;
+}

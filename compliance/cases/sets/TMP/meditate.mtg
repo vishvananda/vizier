@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TMP.meditate";
+case = "Meditate draws four and its caster skips the next turn so the opponent takes two turns in a row";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Meditate"];
+covers = ["121.2", "614.10", "500.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f79f84c9-2023-4348-863b-a3b4bc382904" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -11,11 +11,6 @@ use vizier_core::{MatchId, PlayerId};
 use crate::state::ZoneKind;
 use crate::{CardPack, HypotheticalPosition, MagicEngine, PuzzleCard, PuzzleSetup};
 
-const CARDPACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
-
 pub const SWAMP: &str = "56719f6a-1a6c-4c0a-8d21-18f7d7350b68";
 pub const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
 pub const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
@@ -156,7 +151,7 @@ fn wide() -> Vec<(&'static str, u32, ZoneKind)> {
 #[must_use]
 pub fn pack() -> CardPack {
     static PACK: OnceLock<CardPack> = OnceLock::new();
-    PACK.get_or_init(|| CardPack::from_artifact(CARDPACK).expect("supported playtest cardpack"))
+    PACK.get_or_init(|| CardPack::supported_playtest().expect("supported playtest cardpack"))
         .clone()
 }
 

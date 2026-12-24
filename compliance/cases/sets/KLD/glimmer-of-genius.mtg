@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KLD.glimmer-of-genius";
+case = "Glimmer of Genius scries two, draws exactly two cards and gives its caster two energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Glimmer of Genius"];
+covers = ["701.22a", "121.1", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b9c58cfb-b7d5-4e86-a5d3-efb07192aa22" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$c2];
+}

@@ -16,7 +16,8 @@ state {
   card "Devoted Hero" as $first { owner = A; controller = A; zone = battlefield; tapped = false; }
   card "Devoted Hero" as $second { owner = A; controller = A; zone = battlefield; tapped = false; }
   card "Warrior's Stand" as $spell { owner = A; zone = hand; }
-  mana A = { white: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.suspicious-shambler";
+case = "Suspicious Shambler is exiled from the graveyard and creates exactly two 2/2 black Zombie tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Suspicious Shambler"];
+covers = ["602.2b", "113.6m", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "ea6ee33f-0cba-4e96-817f-dc89c9064ead" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

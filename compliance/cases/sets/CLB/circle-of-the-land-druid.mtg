@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.circle-of-the-land-druid";
+case = "Circle of the Land Druid may mill four cards on entry and returns a land card when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Circle of the Land Druid"];
+covers = ["603.6a", "701.17a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "b6cc351e-6afd-4427-998d-e06e430cd0e6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d5;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.STX.spiteful-squad";
+case = "Spiteful Squad enters with two counters, kills with deathtouch and puts its counters on a creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Spiteful Squad"];
+covers = ["614.12", "702.2b", "603.6c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "41ee78ce-a5ef-4f88-b479-2eb6651123f7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$wurm] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $wurm];
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $bear;
+  B pass priority; A pass priority;
+}

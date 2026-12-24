@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOK.molting-skin";
+case = "Returning Molting Skin to its owner's hand regenerates the target creature through a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Molting Skin"];
+covers = ["701.19a", "602.2b", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = { red: 1 };
+  card oracle "8262dbb3-7abb-4de8-9a1d-edee71906a10" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$guard]; return = [$card]; };
+  A pass priority;
+  B cast $shock targeting $guard;
+}

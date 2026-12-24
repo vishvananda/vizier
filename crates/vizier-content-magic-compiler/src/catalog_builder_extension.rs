@@ -31,5 +31,11 @@ pub(crate) fn append(
     let additions = collect_registries(&cards, ruleset, Some(&parent.registries))?;
     let mut catalog = parent.clone();
     catalog.registries = additions;
-    CatalogBuilder::with_catalog(CatalogAssembler::from_catalog(catalog), true).build(cards)
+    // Only a release with reserved IDs has gaps here.
+    let assembler = if parent.has_dense_tables() {
+        CatalogAssembler::from_catalog(catalog)
+    } else {
+        CatalogAssembler::from_release(catalog)
+    };
+    CatalogBuilder::with_catalog(assembler, true).build(cards)
 }

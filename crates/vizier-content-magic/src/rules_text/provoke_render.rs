@@ -55,9 +55,13 @@ impl RulesTextRenderer<'_> {
                 .into()
             || ability.captures != crate::provoke::resolution_program().captures
             || !ability.static_contributions.is_empty()
+            || !matches!(ability.programs.continuous.as_slice(), [contribution]
+                if self.catalog.program(*contribution)
+                    == Some(&crate::provoke::contribution_program()))
             || ability.programs
                 != (AbilityPrograms {
                     resolution: ability.programs.resolution,
+                    continuous: ability.programs.continuous.clone(),
                     ..AbilityPrograms::default()
                 })
             || ability

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PLC.vitaspore-thallid";
+case = "Vitaspore Thallid gains a third spore counter, pays three per Saproling and gives haste for a sacrificed Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Vitaspore Thallid"];
+covers = ["603.2", "122.1", "111.4", "702.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8940f80b-9c8d-48c0-97c0-c18d77797911" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 5}; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $hero;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_2; target_group 1 = [$hero]; };
+  A attack [$hero] at B;
+}

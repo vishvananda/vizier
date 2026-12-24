@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.ramunap-ruins-mana";
+case = "Ramunap Ruins adds colorless mana for a tap and red mana for a tap and one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Ramunap Ruins"];
+covers = ["106.3", "605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0d35864-1edc-4af1-9b89-3d7e94908011" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d0d35864-1edc-4af1-9b89-3d7e94908011" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $second ability printed 2;
+}

@@ -70,6 +70,7 @@ pub(super) fn ast(
             graveyard_subtype: None,
             tracking: vizier_content_magic::ActivationTracking::None,
             authority: vizier_content_magic::ActivationAuthority::Controller,
+            equip: false,
             resolution_payment: None,
             resolution_object_choice: None,
             resolution_objects: Vec::new(),
@@ -80,13 +81,7 @@ pub(super) fn ast(
             allow_repetition: false,
             extension: vizier_content_magic::ModeChoiceExtension {
                 choose_on_resolution: true,
-                commander_both: false,
-                spree_costs: Vec::new(),
-                awaken: None,
-                cleave: None,
-                overload: None,
-                escalate: None,
-                entwine: None,
+                ..vizier_content_magic::ModeChoiceExtension::default()
             },
             minimum: 1,
             maximum: 1,

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECC.oft-nabbed-goat-dies";
+case = "A Goat with two counters dies so its owner draws two and the other player loses two, and a Goat without counters does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Oft-Nabbed Goat"];
+covers = ["603.4", "603.6c", "603.10a", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {colorless: 3, black: 4};
+  card oracle "63193ad4-bbd2-4cc3-98e2-9f6b985e8ae7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "63193ad4-bbd2-4cc3-98e2-9f6b985e8ae7" as $clean { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  B activate $card ability printed 1;
+  B cast $m1 targeting $card;
+  B cast $m2 targeting $clean;
+}

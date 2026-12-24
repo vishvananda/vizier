@@ -1,31 +1,5 @@
 //! Original werewolf transformation is an intervening-if trigger, independent
 //! of the day/night designation and of which player took the preceding turn.
-use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, SourceTapCondition, TriggerConditionSpec,
-    TriggerControllerScope, TriggerStep, TriggerSubject,
-};
-
-pub(crate) fn previous_turn_spells(
-    condition: TriggerConditionSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::Any,
-        SourceTapCondition::Any,
-    );
-    trigger.subject = TriggerSubject::Source;
-    trigger.intervening_condition = Some(condition);
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::Transform {
-                recipient: EffectRecipient::Source,
-            }],
-        ),
-        "trigger.upkeep_previous_turn_spells_transform",
-        "trigger.upkeep_previous_turn_spells_transform",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

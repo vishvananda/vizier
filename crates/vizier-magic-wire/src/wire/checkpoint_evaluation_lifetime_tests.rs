@@ -369,14 +369,24 @@ fn evaluated_work_rejects_stale_information_with_a_recomputed_hash() {
     }
     let valid = encode_checkpoint_bytes(&engine);
     decode_checkpoint_bytes(&valid, pack.clone()).expect("valid retired resolving work");
-    for reference in [
-        ObjectReference::Live(old),
-        ObjectReference::Live(vizier_core::ObjectId::from_parts(
-            old.slot,
-            old.generation + 10,
-        )),
-        ObjectReference::LastKnown(vizier_magic::state::LastKnownId::from_index(u32::MAX)),
+    // A register can keep the reference of the object that the resolution
+    // moved: its last known information answers (rule 608.2h). An object
+    // that never existed has none.
+    for (reference, answers) in [
+        (ObjectReference::Live(old), true),
+        (
+            ObjectReference::Live(vizier_core::ObjectId::from_parts(
+                old.slot,
+                old.generation + 10,
+            )),
+            false,
+        ),
+        (
+            ObjectReference::LastKnown(vizier_magic::state::LastKnownId::from_index(u32::MAX)),
+            false,
+        ),
     ] {
+        let stale = format!("{reference:?}");
         let mut record = engine.serialization_record();
         let retained = record
             .boundary_work
@@ -406,6 +416,10 @@ fn evaluated_work_rejects_stale_information_with_a_recomputed_hash() {
             .validate_for_program(program, pack.ruleset().verify(program).unwrap())
             .expect("corrupt identity still satisfies the typed program position");
         retained.resume_hash = retained.calculate_hash();
-        assert!(MagicEngine::from_serialization_record(pack.clone(), record).is_err());
+        assert_eq!(
+            MagicEngine::from_serialization_record(pack.clone(), record).is_ok(),
+            answers,
+            "{stale}"
+        );
     }
 }

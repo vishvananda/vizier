@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKM.concealed-weapon-facedown";
+case = "Cast face down for three it is a colorless 2/2 creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Concealed Weapon"];
+covers = ["702.168a", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {  };
+  card oracle "104565b1-2db8-4c01-ae3d-14087768be45" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

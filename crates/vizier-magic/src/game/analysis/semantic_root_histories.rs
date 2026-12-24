@@ -132,7 +132,7 @@ pub(super) fn install(
         .snapshots
         .iter()
         .filter(|row| {
-            (row.representation.is_token() || row.representation.is_spell_copy())
+            row.representation.leaves_no_card()
                 && match row.incarnation {
                     crate::SemanticIncarnation::Departed(id) => departed_incarnations.insert(id),
                     crate::SemanticIncarnation::Present(_) => false,
@@ -405,13 +405,26 @@ fn stand_cards<'a>(
         standing_state.role = away.role;
         standing_state.keyword_counter_stamps = away.keyword_counter_stamps;
         super::foretell::restore(engine, snapshot, standing_state, binder)?;
+        // A perpetual record rides the move from the card's present place.
+        // The snapshot states the designations of this incarnation.
+        standing_state
+            .designations
+            .retain(|row| !crate::state::perpetual::is_record(row.kind));
         let object = standing_state.id;
-        let designations = root_designations(
+        // A record can name an object that this loop restores later, such as a
+        // land that left after the creature that it paid for.
+        let designations = match root_designations(
             engine,
             &initial.designations,
             binder,
             Some((snapshot.handle, object)),
-        )?;
+        ) {
+            Err(Error::IncompleteKnowledge) => {
+                index += 1;
+                continue;
+            }
+            result => result?,
+        };
         setup
             .stage(vec![MagicEventKind::ZoneChanged(batch)])
             .map_err(setup_error)?;
@@ -844,7 +857,8 @@ fn ready_live_tokens(
     Ok(())
 }
 
-/// Stand departed tokens and spell copies without opening inventory witnesses.
+/// Stand departed tokens, spell copies and dungeons without opening
+/// inventory witnesses.
 fn stand_departed_derived_objects<'a>(
     setup: &mut SemanticSetup,
     pending: &mut Vec<&'a SemanticSnapshotIdentity>,
@@ -857,10 +871,10 @@ fn stand_departed_derived_objects<'a>(
     while index < pending.len() {
         let snapshot = pending[index];
         let initial = super::standing_damage::initial_row(snapshot);
-        let result = if initial.representation.is_spell_copy() {
-            super::derived::create_departed_spell_copy(setup, &initial, locations, binder)
-        } else {
+        let result = if initial.representation.is_token() {
             create_token(setup, &initial, RegionPlacement::Top, locations, binder)
+        } else {
+            super::derived::create_departed(setup, &initial, locations, binder)
         };
         let object = match result {
             Err(SimulationError::IncompleteKnowledge) => {
@@ -1002,7 +1016,7 @@ fn indirect_departure(
     setup: &mut SemanticSetup,
     card: &StandingCard<'_>,
     standing: &Standing<'_>,
-    binder: &RootBinder<'_>,
+    binder: &mut RootBinder<'_>,
 ) -> Result<(ObjectId, crate::state::LastKnownId), SimulationError> {
     let engine = setup.engine();
     let query = engine.rules_query();

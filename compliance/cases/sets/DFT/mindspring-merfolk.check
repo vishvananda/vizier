@@ -1,0 +1,16 @@
+legal;
+$card.tapped = true;
+A.cards_drawn = 2;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$d3.zone = A.library;
+$card.counter["+1/+1"] = 1;
+$mine.counter["+1/+1"] = 1;
+$theirs.counter["+1/+1"] = absent;
+$bear.counter["+1/+1"] = absent;
+$card.power = 2;
+$i1.tapped = true;
+$i2.tapped = true;
+$i3.tapped = true;
+$i4.tapped = true;
+stack.objects = [];

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.pillardrop-rescuer-short";
+case = "Pillardrop Rescuer returns a mana value three creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Pillardrop Rescuer"];
+covers = ["202.3", "601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "5cf9002d-6c04-420b-8c3b-0a17f674bb09" as $card { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $three { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+}

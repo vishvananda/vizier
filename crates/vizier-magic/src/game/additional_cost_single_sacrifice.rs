@@ -93,6 +93,7 @@ pub(super) fn is_cost(cost: &AdditionalCostDefinition) -> bool {
             | AdditionalCostDefinition::SacrificePermanent(_)
             | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
             | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+            | AdditionalCostDefinition::Alternatives { .. }
             | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
             | AdditionalCostDefinition::SacrificeAnotherPermanent(_)
             | AdditionalCostDefinition::SacrificeTokenSubtype(_)

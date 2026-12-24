@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.P02.apprentice-sorcerer";
+case = "Apprentice Sorcerer deals one damage before attackers in its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Apprentice Sorcerer"];
+covers = ["602.5b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e26bf39f-2d1a-4bc1-aed2-d6d4505f1018" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

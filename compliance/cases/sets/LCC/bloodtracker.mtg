@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCC.bloodtracker";
+case = "Two activations cost black mana and two life each, and Bloodtracker leaving the battlefield draws a card for each of its two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Bloodtracker"];
+covers = ["602.2b", "119.4", "122.1a", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 1 };
+  mana B = {};
+  card oracle "fcf9ced2-867d-4bc5-b7b6-6153ed2cac97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A cast $unsummon targeting $card;
+}

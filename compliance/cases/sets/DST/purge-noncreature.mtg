@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DST.purge-noncreature";
+case = "Purge cannot target an artifact that is not a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Purge"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d06f0f7c-0270-44be-991a-a5ebbddb0900" as $p1 { owner = A; zone = hand; }
+  card oracle "d06f0f7c-0270-44be-991a-a5ebbddb0900" as $p2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = B; controller = B; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $p1 targeting $memnite;
+  A cast $p2 targeting $bauble;
+}

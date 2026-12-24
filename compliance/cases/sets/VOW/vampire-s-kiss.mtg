@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.VOW.vampire-s-kiss";
+case = "The target player loses two life, and the caster gains two life and creates two Blood tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Vampire's Kiss"];
+covers = ["119.3", "111.10g", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "105cea6e-18e9-4dec-a533-0dca4d41320b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

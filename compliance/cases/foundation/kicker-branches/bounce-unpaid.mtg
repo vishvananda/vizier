@@ -1,0 +1,25 @@
+compliance = 4;
+id = "foundation.kicker.bounce_unpaid";
+case = "Blink of an Eye returns a borrowed creature to its owner's hand with kicker unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "kicker", "targeting"];
+covers = ["601.2b", "601.2f", "608.2b", "702.33"];
+
+template {
+  subject @spell from "Blink of an Eye";
+}
+
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card @spell as $spell { owner = A; zone = hand; }
+  card "Runeclaw Bear" as $target { owner = B; controller = A; zone = battlefield; }
+  card "Island" as $draw0 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$target]; choice 0 = false; };
+  A pass priority;
+  B pass priority;
+}

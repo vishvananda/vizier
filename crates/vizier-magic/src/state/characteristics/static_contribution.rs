@@ -8,7 +8,7 @@ use super::{
     CharacteristicEffectOperation, CharacteristicError, CharacteristicQuery, CharacteristicRules,
     CurrentCharacteristics, MatchingStaticContribution, PermanentSetCharacteristics,
     PowerToughnessDelta, apply_scaled_delta, card_owner, derive_before_power_toughness,
-    matching_static_contributions_for_scope,
+    matching_static_contributions_for_scope, static_matching::MatchingScope,
 };
 use crate::state::{CHOSEN_BASIC_LAND_TYPE_DESIGNATION, Timestamp, TypedValue, duration_active};
 use crate::state::{MagicState, ObjectRole, RegionScope, StaticContributionSourceScope, ZoneKind};
@@ -21,7 +21,7 @@ mod attached_aura_equipment;
 mod static_grant_sources;
 pub(crate) use static_grant_sources::{graveyard_materials, sources as grant_sources};
 #[path = "static_contribution_color.rs"]
-mod color;
+pub(super) mod color;
 #[path = "static_contribution_condition.rs"]
 mod condition;
 #[path = "static_contribution_graveyard_abilities.rs"]
@@ -44,7 +44,10 @@ mod selected_characteristics;
 mod spell_cards;
 #[path = "static_type_layer.rs"]
 mod type_layer;
+#[path = "static_value_scaled.rs"]
+mod value_scaled;
 pub(super) use type_layer::is_type_operation;
+pub(super) use value_scaled::{counted as scaled_count, define as define_by_value, value_of};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Phase {
@@ -676,25 +679,29 @@ fn apply_through_phase<'a>(
 ) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
     let (state, catalog, rules) = (query.state, query.catalog, query.rules);
     let (first_phase, last_phase) = phases.into_inner();
-    let scope = if last_phase == Phase::Modifier {
-        StaticContributionSourceScope::All
-    } else {
-        StaticContributionSourceScope::BeforePowerToughness
-    };
-    let mut contributions = matching_static_contributions_for_scope(
-        state,
-        catalog,
-        rules,
-        object,
-        current,
-        scope,
+    let scope = MatchingScope {
+        sources: if last_phase == Phase::Modifier {
+            StaticContributionSourceScope::All
+        } else {
+            StaticContributionSourceScope::BeforePowerToughness
+        },
         include_retained,
-    )?;
+        // A granted ability exists from layer 6 (rule 613.1f).
+        granted: last_phase >= Phase::Ability,
+        defer_keywords: first_phase <= Phase::Ability && last_phase >= Phase::Ability,
+    };
+    let mut contributions =
+        matching_static_contributions_for_scope(state, catalog, rules, object, current, scope)?;
     if contributions.is_empty() && deferred_effects.is_none() {
         if first_phase <= Phase::Ability
             && last_phase >= Phase::Ability
             && (super::suspect::timestamp(state, object).is_some()
-                || super::rules_grants::riot_timestamp(state, object).is_some())
+                || super::rules_grants::riot_timestamp(state, object).is_some()
+                || state.objects().get(object).is_some_and(|object| {
+                    crate::state::perpetual::ability_changes(&object.designations)
+                        .next()
+                        .is_some()
+                }))
             && state.has_static_contribution_sources(
                 query
                     .state
@@ -729,10 +736,7 @@ fn apply_through_phase<'a>(
                 query,
                 object,
                 current,
-                type_layer::MatchingScope {
-                    sources: scope,
-                    include_retained,
-                },
+                scope,
                 contributions,
                 &mut continuations,
                 deferred_effects.unwrap_or_default(),
@@ -745,14 +749,13 @@ fn apply_through_phase<'a>(
             if phase == last_phase {
                 break;
             }
+            // The later layers read the keywords that this one left.
+            let after = MatchingScope {
+                defer_keywords: false,
+                ..scope
+            };
             contributions = matching_static_contributions_for_scope(
-                state,
-                catalog,
-                rules,
-                object,
-                current,
-                scope,
-                include_retained,
+                state, catalog, rules, object, current, after,
             )?;
             continue;
         }
@@ -785,17 +788,11 @@ fn apply_through_phase<'a>(
         }
         if changed {
             contributions = matching_static_contributions_for_scope(
-                state,
-                catalog,
-                rules,
-                object,
-                current,
-                scope,
-                include_retained,
+                state, catalog, rules, object, current, scope,
             )?;
         }
     }
-    Ok(continuations.artifact_bases)
+    Ok(continuations.locked_bases)
 }
 
 impl MatchingStaticContribution<'_> {
@@ -807,10 +804,14 @@ impl MatchingStaticContribution<'_> {
         &self,
         query: &mut CharacteristicQuery<'_>,
     ) -> Result<bool, CharacteristicError> {
-        match &self.condition {
-            None => Ok(true),
-            Some(condition) => query.condition_holds(self.source, condition.as_ref()),
+        let Some(condition) = &self.condition else {
+            return Ok(true);
+        };
+        // A change of layers 1 to 5 waits for what its condition depends on.
+        if let Some(value) = super::early_conditions::answer(query, self, condition.as_ref())? {
+            return Ok(value);
         }
+        query.condition_holds(self.source, condition.as_ref())
     }
 }
 
@@ -916,7 +917,7 @@ pub(super) fn apply_one(
 
 include!("static_active_contribution.rs");
 
-fn apply_selected_supertype(
+pub(super) fn apply_selected_supertype(
     catalog: &DefinitionCatalog,
     current: &mut CurrentCharacteristics,
     supertype: vizier_content_magic::Supertype,

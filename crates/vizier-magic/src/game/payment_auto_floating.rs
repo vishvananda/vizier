@@ -90,12 +90,15 @@ fn for_alternatives(
     let permissions = engine.mana_spend_permissions(player);
     let unlimited = engine.unlimited_mana_for(player);
     for source in sources {
-        pool.pay(
-            &engine.mana_activation_requirements(*source)?,
-            &engine.mana_spend_kind_for_activation_source(source.source),
-            &permissions,
-            unlimited,
-        )?;
+        let requirements = engine.mana_activation_requirements(*source)?;
+        if !requirements.is_empty() {
+            pool.pay(
+                &requirements,
+                &engine.mana_spend_kind_for_activation_source(source.source),
+                &permissions,
+                unlimited,
+            )?;
+        }
         pool.units.extend(
             engine
                 .mana_units(*source)?

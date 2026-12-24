@@ -5,8 +5,15 @@
   "collector_numbers": [
     "636"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.DOM.broken-bond",
+    "set.DOM.broken-bond-creature",
+    "set.DOM.broken-bond-plain"
+  ]
 }

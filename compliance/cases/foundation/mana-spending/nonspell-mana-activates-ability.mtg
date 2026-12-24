@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.mana_spending.nonspell_mana_activates_ability";
+case = "Mana that cannot be spent to cast spells pays an activation cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spending"];
+covers = ["106.6", "503.1a", "603.5"];
+
+state {
+  turn { number = 1; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "6c31f06d-bf02-48a7-9c17-be2a226b8eae" as $turbine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $millstone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = B; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $turbine choice 0 = true;
+  A activate $millstone ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+}

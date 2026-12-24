@@ -5,8 +5,14 @@
   "collector_numbers": [
     "223"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.5DN.grinding-station",
+    "set.5DN.grinding-station-decline"
+  ]
 }

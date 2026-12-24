@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.choices4.chosen_counters_up_to_number";
+case = "Render Inert removes three counters of chosen kinds and then draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-chosen-counters-up-to-number"];
+covers = ["122.1", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e9ece3c6-81c2-441a-acce-c109aaa9026b" as $inert { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { counters = {"+1/+1": 2, "charge": 2}; owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $inert targeting $bear;
+  checkpoint;
+  A choose for $inert choice 0 = 4;
+  checkpoint;
+  A choose for $inert choice 0 = "charge";
+  checkpoint;
+  A choose for $inert choice 0 = "+1/+1";
+  A choose for $inert choice 0 = "charge";
+}

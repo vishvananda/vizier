@@ -1,47 +1,6 @@
 //! CR 702.53: a sorcery-speed hand activation, with discard paid as a cost.
-use crate::{
-    AbilityAst, ActivationTiming, EffectPlayer, EffectSpec, ResolutionObjectChoiceSpec,
-    TargetSpecPredicate, TriggerPlayer, ZoneMoveDestination, ZoneMovePlacement,
-};
-
-pub(crate) fn transmute(
-    mut activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.timing = ActivationTiming::Sorcery;
-    activation.resolution_object_choice = Some(Box::new(ResolutionObjectChoiceSpec {
-        predicate: TargetSpecPredicate::SourceControllerLibraryCardWithSourceManaValue,
-        source_player: TriggerPlayer::AbilityController,
-        chooser: TriggerPlayer::AbilityController,
-        minimum: 0,
-        maximum: 1,
-        reveal: true,
-    }));
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: crate::LibrarySearchPlan::Fixed {
-                        owner: EffectPlayer::AbilityController,
-                        count: 1,
-                    },
-                    destination: ZoneMoveDestination::PlayerRegion {
-                        region: vizier_rules::RegionKind::Hand,
-                        player: EffectPlayer::AbilityController,
-                        placement: ZoneMovePlacement::Top,
-                    },
-                    optional: false,
-                },
-            )],
-            duration: None,
-        },
-        "keyword.transmute_mana",
-        "card_flow.transmute",
-    )
-}
+#[cfg(test)]
+use crate::{ActivationTiming, TargetSpecPredicate};
 
 #[cfg(test)]
 pub(crate) mod tests {

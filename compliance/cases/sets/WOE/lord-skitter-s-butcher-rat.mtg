@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WOE.lord-skitter-s-butcher-rat";
+case = "The Rat token of the Butcher cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Lord Skitter's Butcher"];
+covers = ["509.1b", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "467f756f-75db-4748-99d3-62651776adfe" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00b36996-43c6-42a5-892c-c7c8864cf973" as $blur { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority;
+  A cast $blur hold targeting $c1;
+  A pass priority;
+  B pass priority;
+  A choose for $c1 choice 0 = 1;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $theirs];
+}

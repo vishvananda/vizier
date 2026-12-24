@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.play_rules.sick_creature_without_elixir";
+case = "A creature cast this turn cannot activate its tap ability without Thousand-Year Elixir";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["302.6", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sorcerer;
+  A activate $sorcerer ability printed 1 targeting B;
+}

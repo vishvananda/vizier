@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEM.mossdog";
+case = "Mossdog gets a counter for an opposing ability and an opposing spell but not for its controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Mossdog"];
+covers = ["603.2", "115.1", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+  card oracle "95cc3652-b78b-473b-84cf-0dd3a7006219" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $ping { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $gg targeting $card;
+  A pass priority;
+  B activate $ping ability printed 1 targeting $card;
+  A pass priority;
+  B cast $shock targeting $card;
+}

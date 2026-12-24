@@ -53,10 +53,12 @@ fn render_colors(colors: ColorSet) -> Vec<RulesTextToken> {
         },
         power: None,
         toughness: None,
+        loyalty: None,
         abilities: Vec::<AbilityDefId>::new(),
         keywords: Vec::new(),
         abilities_as_sentence: false,
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
     };
     let mut output = TokenBuilder::default();
     append_token_characteristics(&mut output, &token);

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ZNR.nimble-trapfinder-itself";
+case = "A Trapfinder that enters makes the other Trapfinder unblockable but not itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Nimble Trapfinder"];
+covers = ["509.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, green: 2, colorless: 1 };
+  card oracle "e95a9488-3f86-4598-9c6e-6b1b959f8570" as $card { owner = A; zone = hand; }
+  card oracle "e95a9488-3f86-4598-9c6e-6b1b959f8570" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "3501a839-eef5-44e4-8637-b5754780454e" as $haste { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+}
+
+actions {
+  A cast $lure targeting $old;
+  A cast $card;
+  A cast $haste targeting $card;
+  A attack [$old, $card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

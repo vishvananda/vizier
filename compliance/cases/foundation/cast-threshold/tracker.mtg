@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.tracker";
+case = "Skybeast Tracker creates a Food when its controller casts a five mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-tracker"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2c53a913-8a99-4a15-9c47-e79af026dc05" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

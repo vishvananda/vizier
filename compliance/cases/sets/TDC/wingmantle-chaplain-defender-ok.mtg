@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDC.wingmantle-chaplain-defender-ok";
+case = "No creature is declared as an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Wingmantle Chaplain"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99e24041-910e-4ae2-a55b-b938d752eeff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

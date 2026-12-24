@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ACR.fatal-push";
+case = "Fatal Push destroys up to mana value two, and up to mana value four after a permanent of its caster left the battlefield this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Fatal Push"];
+covers = ["202.3", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6 };
+  mana B = {};
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p1 { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p2 { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p3 { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p4 { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p5 { owner = A; zone = hand; }
+  card oracle "16437a83-be52-44cd-a768-a767c9347eb2" as $p6 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btwo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $bthree { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bfour { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $p1 targeting $btwo;
+  A cast $p2 targeting $bthree;
+  A cast $p3 targeting $bfour;
+  A cast $p4 targeting $own;
+  A cast $p5 targeting $four2;
+  A cast $p6 targeting $five;
+}

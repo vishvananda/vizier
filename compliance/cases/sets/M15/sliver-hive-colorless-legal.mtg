@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M15.sliver-hive-colorless-legal";
+case = "Colorless mana of the Hive pays a generic cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Sliver Hive"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e7286688-ffbe-4d25-ad55-27990f005368" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

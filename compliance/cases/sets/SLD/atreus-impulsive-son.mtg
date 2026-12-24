@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.atreus-impulsive-son";
+case = "Atreus draws a card for each of two experience counters, discards one card and deals two damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Atreus, Impulsive Son"];
+covers = ["602.2b", "121.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"experience": 2}; }
+  player B { life = 20; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "f6a4298c-3d9d-43e1-b32c-b168c02ad503" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $keep;
+}

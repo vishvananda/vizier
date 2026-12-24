@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.mana3.geoscope_two_basic_types";
+case = "Prismatic Geoscope divides mana for two basic land types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["207.2c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "be838f57-4e74-44ad-aee1-506e63b0ff37" as $geoscope { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $geoscope ability printed 2 producing white green;
+  A cast $wolf;
+  A pass priority;
+  B pass priority;
+}

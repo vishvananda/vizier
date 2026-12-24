@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J22.termination-facilitator";
+case = "A damaged creature of the opponent with a bounty counter is destroyed, but not one of A or one without a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Termination Facilitator"];
+covers = ["602.2b", "122.1", "603.2", "701.8a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "56edd306-8676-49c4-b3c3-5ff840536c3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56edd306-8676-49c4-b3c3-5ff840536c3a" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $marked { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $plain { owner = B; controller = B; zone = battlefield; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $marked;
+  A activate $second ability printed 1 targeting $mine;
+  A cast $tremor;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

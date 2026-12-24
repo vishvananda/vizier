@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ZNR.ondu-inversion";
+case = "Skyruins enters tapped, another taps for white, and Ondu Inversion destroys every nonland permanent and no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Ondu Inversion // Ondu Skyruins"];
+covers = ["712.11", "614.1c", "605.1a", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "15fc4e74-300e-4c2d-8ed7-004553b2f7c2" as $card { owner = A; zone = hand; }
+  card oracle "15fc4e74-300e-4c2d-8ed7-004553b2f7c2" as $entering { owner = A; zone = hand; }
+  card oracle "15fc4e74-300e-4c2d-8ed7-004553b2f7c2" as $source { owner = A; controller = A; zone = battlefield; face = back; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $entering face back;
+  A cast $card;
+}

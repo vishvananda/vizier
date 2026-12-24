@@ -8,7 +8,10 @@ tags = ["set:PLC", "Bog Serpent", "attack-restriction", "swamp", "state-trigger"
 covers = ["508.1c", "603.8", "701.17a"];
 
 state {
-  mana B = { colorless: 3, red: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Bog Serpent" as $serpent {

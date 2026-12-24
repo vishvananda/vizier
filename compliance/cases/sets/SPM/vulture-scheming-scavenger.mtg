@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.SPM.vulture-scheming-scavenger";
+case = "Vulture's attack gives flying to another Villain of its controller, not to Vulture after it lost its abilities, not to a creature that is no Villain and not to an opposing Villain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Vulture, Scheming Scavenger"];
+covers = ["702.9b", "509.1c", "603.2", "611.2c", "613.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "0409765a-bbb4-465e-99b3-3687bffc3cf9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fecfbef-e521-4025-94ea-451c9abde3de" as $villain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47654b36-b215-4333-aa70-d88d627447e3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ad8963b-8091-4787-9147-20a1fe7bf0fb" as $wasp { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 1; };
+  A cast $lure targeting $villain;
+  A attack [$card, $villain, $ogre] at B hold;
+  A pass priority;
+  B cast $wasp hold;
+  B pass priority;
+  A pass priority;
+  B choose for $wasp choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B block [$bear -> $card, $theirs -> $ogre, $wasp -> $villain];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

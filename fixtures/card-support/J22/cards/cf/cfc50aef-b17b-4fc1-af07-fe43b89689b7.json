@@ -5,8 +5,15 @@
   "collector_numbers": [
     "483"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_taps",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.OGW.vampire-envoy",
+    "set.OGW.vampire-envoy-block",
+    "set.OGW.vampire-envoy-unblocked"
+  ]
 }

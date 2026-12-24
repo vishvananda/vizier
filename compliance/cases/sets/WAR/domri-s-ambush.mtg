@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.domri-s-ambush";
+case = "One Domri's Ambush makes a creature damage an opposing creature and a second one a planeswalker, each after one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Domri's Ambush"];
+covers = ["608.2c", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2 };
+  mana B = {};
+  card oracle "a481f910-59a8-48b0-a8e4-c24675e1a67d" as $card { owner = A; zone = hand; }
+  card oracle "a481f910-59a8-48b0-a8e4-c24675e1a67d" as $card_2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A cast $card_2 choosing { target_group 1 = [$mine_2]; target_group 2 = [$walker]; };
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.next_spell.increase_next_opponent_spell";
+case = "Stalwart Realmwarden taxes only the next noncreature spell of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "next-spell", "persistence:next-spell-increase-next-opponent-spell"];
+covers = ["601.2f", "601.2i", "603.6a", "611.2a"];
+
+state {
+  mana A = { white: 2, colorless: 1 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "4dd704bc-861a-420f-8016-c73e9bbcbb04" as $warden { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $warden hold;
+  A pass priority;
+  B pass priority;
+  A choose for $warden choice 0 = B;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B cast $first targeting A hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B activate $mountain ability printed 1;
+  B cast $second targeting A hold;
+  B pass priority;
+  A pass priority;
+}

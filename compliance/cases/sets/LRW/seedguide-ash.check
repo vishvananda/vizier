@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$other.zone = A.graveyard;
+$forest.zone = battlefield;
+$snow.zone = battlefield;
+$trop.zone = battlefield;
+$forest.tapped = true;
+$snow.tapped = true;
+$trop.tapped = true;
+$spare.zone = A.library;
+$island.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

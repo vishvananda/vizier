@@ -277,7 +277,7 @@ def merged_obligations(target, claims, changed, read):
     opened = serialized.integrator_opened(changed, claims['boundaries'], read)
     held = sorted(set(claims['boundaries']) | set(opened))
     job = {'job_id': target[:12], 'claims': {'serialized_boundaries': held}, 'cards': []}
-    return {**serialized.require_obligations(changed, job, read), 'opened': opened}
+    return {**serialized.require_obligations(changed, job, read, merged=True), 'opened': opened}
 
 
 MERGED_REFUSED = 'handoff proposal breaks the serialized admission rules of a boundary it changes: '

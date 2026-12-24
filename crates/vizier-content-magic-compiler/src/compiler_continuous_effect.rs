@@ -36,6 +36,8 @@ use crate::{
 
 #[path = "compiler_continuous_effect_color_control.rs"]
 mod color_control;
+#[cfg(feature = "oracle-grammar")]
+pub(crate) use color_control::{captured_color_contribution, source_chosen_color_contribution};
 #[path = "compiler_continuous_combat_role.rs"]
 mod combat_role;
 #[path = "compiler_continuous_effect_composed.rs"]
@@ -44,9 +46,10 @@ mod composed;
 mod conditional_controller;
 use conditional_controller::conditional_controller_contributions;
 #[path = "compiler_continuous_effect/attached_animation.rs"]
-mod attached_animation;
+pub(crate) mod attached_animation;
 #[path = "compiler_continuous_effect_contributions.rs"]
 mod contributions;
+pub(crate) use contributions::captured_mana_value_power_toughness_contribution;
 pub(super) mod controller_damage;
 #[path = "compiler_continuous_effect/direct_grant.rs"]
 mod direct_grant;
@@ -63,9 +66,9 @@ pub(crate) mod targeted_pump_sequence;
 
 pub(super) use combat_role::captured_unblockable_contribution;
 pub(super) use combat_role::{
-    blocked_count_pump_resolution, object_set_animation_resolution, object_set_pump_resolution,
-    rampage_pump_resolution, rampage_resolution, related_keyword_resolution,
-    source_combat_role_count_pump_resolution, source_pump_resolution,
+    blocked_count_pump_resolution, combat_set_pump, object_set_animation_resolution,
+    object_set_pump_resolution, rampage_pump_resolution, rampage_resolution,
+    related_keyword_resolution, source_combat_role_count_pump_resolution, source_pump_resolution,
 };
 use combat_role::{
     captured_cant_be_blocked_by_walls_contribution, captured_no_defender_contribution,
@@ -120,9 +123,6 @@ pub(super) fn contributions(spec: &AbilitySpec) -> Vec<Program> {
         return programs;
     }
     if let Some(programs) = crate::compiler_addendum::contributions(spec) {
-        return programs;
-    }
-    if let Some(programs) = crate::compiler_voting::contributions(spec) {
         return programs;
     }
     if let Some(programs) = regeneration::contributions(spec) {
@@ -1457,7 +1457,7 @@ fn captured_target_value_contribution(
 
 #[path = "compiler_continuous_card_types.rs"]
 mod card_types;
-use card_types::captured_card_type_contribution;
+pub(crate) use card_types::captured_card_type_contribution;
 
 #[path = "compiler_continuous_scalar.rs"]
 mod scalar;

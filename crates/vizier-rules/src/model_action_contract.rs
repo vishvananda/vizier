@@ -30,6 +30,8 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
         kind,
         ActionKind::RandomHandProcedure
             | ActionKind::ManageLinkedExile
+            | ActionKind::ManageLinkedExileSet
+            | ActionKind::ManageMonarchExile
             | ActionKind::RepeatCoinFlipDamage
     ) {
         return resolution_action_contract(kind);
@@ -200,11 +202,21 @@ pub(super) const fn simple_action_contract(kind: ActionKind) -> ActionContract {
         ActionKind::GrantExtraTurn | ActionKind::IncreaseSpeed | ActionKind::LoseGame => (
             &[ValueType::Player],
             &[],
-            if matches!(kind, ActionKind::LoseGame) {
-                &[ProgramKind::TriggerResolution]
-            } else {
-                RESOLUTION
-            },
+            RESOLUTION,
+            ActionVisibility::Public,
+            ActionSuspension::Never,
+        ),
+        ActionKind::RepeatProcess | ActionKind::ProcessStart => (
+            &[],
+            &[],
+            RESOLUTION,
+            ActionVisibility::Public,
+            ActionSuspension::Never,
+        ),
+        ActionKind::RepeatProcessCapped => (
+            &[ValueType::Int],
+            &[],
+            RESOLUTION,
             ActionVisibility::Public,
             ActionSuspension::Never,
         ),
@@ -339,6 +351,13 @@ const fn resolution_action_contract(kind: ActionKind) -> ActionContract {
         ),
         ActionKind::ManageLinkedExile => (
             &[ValueType::Target, ValueType::Int],
+            &[Capability::ZoneMoveProposal],
+            RESOLUTION,
+            ActionVisibility::Public,
+            ActionSuspension::Never,
+        ),
+        ActionKind::ManageLinkedExileSet | ActionKind::ManageMonarchExile => (
+            &[ValueType::ObjectSet],
             &[Capability::ZoneMoveProposal],
             RESOLUTION,
             ActionVisibility::Public,
@@ -501,6 +520,19 @@ pub(super) const fn ordered_zone_contract(kind: ActionKind) -> ActionContract {
                 ValueType::Player,
                 ValueType::Region,
                 ValueType::Region,
+                ValueType::Int,
+            ],
+            &[Capability::CandidateSelection, Capability::PlayerDecision],
+            RESOLUTION_OR_TRIGGER,
+            ActionVisibility::ControllerPrivate,
+            ActionSuspension::TypedContinuation,
+        ),
+        ActionKind::OfferPlays => (
+            &[
+                ValueType::Player,
+                ValueType::ObjectSet,
+                ValueType::Int,
+                ValueType::Int,
                 ValueType::Int,
             ],
             &[Capability::CandidateSelection, Capability::PlayerDecision],
@@ -695,12 +727,20 @@ pub(super) const fn combat_assignment_contract(kind: ActionKind) -> ActionContra
     }
 }
 
-/// CR 114.6: changing one target of a spell that has a single target.
+/// Retired: `RetargetStackObject` does this. The number stays because the
+/// stable base ruleset names it.
 pub(super) const fn reassign_spell_target_contract() -> ActionContract {
+    let mut contract = retarget_stack_object_contract();
+    contract.inputs = &[ValueType::Target];
+    contract
+}
+
+/// CR 115.7: new targets for a spell or ability on the stack.
+pub(super) const fn retarget_stack_object_contract() -> ActionContract {
     ActionContract {
-        inputs: &[ValueType::Target],
+        inputs: &[ValueType::Object, ValueType::Player, ValueType::Int],
         required_capabilities: &[Capability::CandidateSelection, Capability::PlayerDecision],
-        allowed_program_kinds: &[ProgramKind::Resolution],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
         visibility: ActionVisibility::Public,
         suspension: ActionSuspension::TypedContinuation,
         base_work: 2,
@@ -755,6 +795,19 @@ pub(super) const fn attach_target_contract() -> ActionContract {
 pub(super) const fn attach_source_contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Target],
+        required_capabilities: &[Capability::TargetValidation],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+/// Attaches each member of a set to one object or player.
+pub(super) const fn attach_objects_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::ObjectSet, ValueType::Target],
         required_capabilities: &[Capability::TargetValidation],
         allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
         visibility: ActionVisibility::Public,
@@ -844,12 +897,7 @@ pub(super) const fn copy_decision_contract(kind: ActionKind) -> ActionContract {
     let (inputs, allowed_program_kinds): (&'static [ValueType], &'static [ProgramKind]) = match kind
     {
         ActionKind::ChooseEntryCopy => (
-            &[
-                ValueType::Int,
-                ValueType::Int,
-                ValueType::Bool,
-                ValueType::Bool,
-            ],
+            &[ValueType::ObjectSet, ValueType::Bool, ValueType::Bool],
             &[ProgramKind::Replacement],
         ),
         ActionKind::CopyTargetSpell => (
@@ -904,6 +952,46 @@ pub(super) const fn entry_integer_decision_contract() -> ActionContract {
         allowed_program_kinds: &[ProgramKind::Replacement],
         visibility: ActionVisibility::Public,
         suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+/// The number of counters to choose and the two or three kinds offered.
+pub(super) const fn entry_counter_choice_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        required_capabilities: &[Capability::CandidateSelection, Capability::PlayerDecision],
+        allowed_program_kinds: &[ProgramKind::Replacement],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 1,
+    }
+}
+
+/// The program's captured answer to its most recent entry offer.
+pub const ENTRY_OFFER_CAPTURE: u16 = 65_519;
+
+/// An offer of a cost, made as a permanent enters, asks its payer. The cost
+/// is the operand: one or two subtypes of the card to reveal, or in a
+/// replacement the alternate form, an amount of life.
+pub(super) const fn entry_payment_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Subtype],
+        required_capabilities: &[Capability::CandidateSelection, Capability::PlayerDecision],
+        allowed_program_kinds: &[ProgramKind::Replacement],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuationWithCaptures(&[CaptureSpec {
+            tag: ENTRY_OFFER_CAPTURE,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Bool,
+        }]),
         base_work: 2,
         per_item_work: 1,
     }
@@ -968,6 +1056,27 @@ pub(super) const fn prevention_contract(kind: ActionKind) -> ActionContract {
             ActionSuspension::Never,
         ),
         ActionKind::CreateCombatDamagePrevention => (&[], &[], ActionSuspension::Never),
+        ActionKind::CreateDamageEffect => (
+            // Damage, change, change value, players, budget, next time only,
+            // rider, duration, then the form of the source, of the
+            // recipient and of the redirection recipient. The operands that
+            // those forms name follow in that order.
+            &[
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Int,
+                ValueType::Duration,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+            ],
+            &[],
+            ActionSuspension::Never,
+        ),
         ActionKind::InstallAttackingCreaturesWithoutFlyingDamagePrevention => {
             (&[ValueType::Player], &[], ActionSuspension::Never)
         }
@@ -998,6 +1107,12 @@ pub(super) const fn prevention_contract(kind: ActionKind) -> ActionContract {
         | ActionKind::ShieldObjectFromChosenSource
         | ActionKind::PreventChosenSourceDamageToTarget => (
             &[ValueType::Target],
+            DECISION,
+            ActionSuspension::TypedContinuation,
+        ),
+        ActionKind::ChooseDamageSource => (
+            // The kind of the filter and its mask.
+            &[ValueType::Int, ValueType::Int],
             DECISION,
             ActionSuspension::TypedContinuation,
         ),

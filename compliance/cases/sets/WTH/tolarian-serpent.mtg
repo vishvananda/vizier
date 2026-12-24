@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.WTH.tolarian-serpent";
+case = "The Serpent mills seven cards at the upkeep of its controller and none at the upkeep of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Tolarian Serpent"];
+covers = ["503.1a", "603.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "684e18bf-1390-4d12-8e7a-e8562db64dbb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a9;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a8;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a7;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a6;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a5;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a3;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1;
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

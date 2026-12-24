@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$land.zone = A.hand;
+$other.tapped = true;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+A.mana[1].kind = black;
+A.mana[1].amount = 1;

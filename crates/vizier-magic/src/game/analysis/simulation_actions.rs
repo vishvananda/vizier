@@ -10,9 +10,7 @@ use std::{
 use vizier_core::{Hash256, ObjectId, PlayerId};
 
 use super::{HypotheticalPosition, SimulationError};
-use crate::state::{
-    DecisionValue, EffectId, GameInt, ManaKind, ModeId, TextWordSubstitution, VariableId,
-};
+use crate::state::{DecisionValue, EffectId, GameInt, ModeId, TextWordSubstitution, VariableId};
 use crate::{
     AnalysisHandle, BlockAssignment, CombatDamageChoice, CombatDamageTarget, MagicCommand,
     MagicEngine, MagicView, ManaPaymentChoice, SemanticEffectHandle, ViewerProjection,
@@ -53,7 +51,7 @@ pub enum SimulationActionKind {
     PaySource {
         source: AnalysisHandle,
         ordinal: u32,
-        mana: Option<ManaKind>,
+        mana: Option<crate::state::ManaPick>,
         sacrifice: Option<AnalysisHandle>,
         counters_removed: Option<u32>,
         accepted: Option<Vec<super::SemanticTriggeredManaSelection>>,
@@ -76,6 +74,7 @@ pub enum SimulationActionKind {
     Bargain,
     Teamwork,
     Kick,
+    KickSecond,
     Replicate(vizier_content_magic::AbilityDefId),
     Buyback,
     Splice {
@@ -87,7 +86,7 @@ pub enum SimulationActionKind {
     ActivateMana {
         source: AnalysisHandle,
         ordinal: u32,
-        mana: Option<ManaKind>,
+        mana: Option<crate::state::ManaPick>,
         accepted: Option<Vec<super::SemanticTriggeredManaSelection>>,
     },
     ActivateAbility {
@@ -115,10 +114,12 @@ pub enum SimulationActionKind {
     ChooseManaAbility {
         source: AnalysisHandle,
         ordinal: u32,
-        mana: Option<ManaKind>,
+        mana: Option<crate::state::ManaPick>,
     },
     /// A permanent sacrificed for an additional cost during payment.
     SacrificeForPayment(AnalysisHandle),
+    /// One counter named for a cost of counters of any kind.
+    RemoveCounterForPayment(super::SemanticCounterOffer),
     ChooseTappedState {
         target: AnalysisHandle,
         tapped: bool,
@@ -190,6 +191,9 @@ pub(super) struct Context {
     /// For a choice of one object at a time, the definition and owner of
     /// each card chosen so far.
     pub(super) chosen_cards: Vec<(vizier_content_magic::CardDefId, PlayerId)>,
+    /// For a pending selection with a condition on its answer, the answers
+    /// that the generator offers.
+    pub(super) tested_selection: Option<Vec<Vec<ObjectId>>>,
     /// For an open text-word choice, the substitutions that change its
     /// target. The rest leave the target exactly as it was, so each is the
     /// same decision as any other; a search reads the first of them only.
@@ -350,6 +354,12 @@ impl Context {
             lethal_damage: lethal,
             trigger_classes,
             chosen_cards: chosen_cards(engine),
+            tested_selection: crate::game::resolution_evaluation::object_selection::tested_answers(
+                engine,
+            )
+            .or_else(|| {
+                crate::game::resolution_evaluation::players_selection::tested_answers(engine)
+            }),
             target_outcomes: BTreeMap::new(),
             classes,
             text_word_changes: text_word_changes(engine, &view, &projection),
@@ -478,6 +488,12 @@ impl Context {
             lethal_damage: lethal_damage(engine, &view, &projection),
             trigger_classes: trigger_classes(engine, &view, &handles, &classes),
             chosen_cards: chosen_cards(engine),
+            tested_selection: crate::game::resolution_evaluation::object_selection::tested_answers(
+                engine,
+            )
+            .or_else(|| {
+                crate::game::resolution_evaluation::players_selection::tested_answers(engine)
+            }),
             target_outcomes: BTreeMap::new(),
             classes,
             text_word_changes: text_word_changes(engine, &view, &projection),
@@ -774,9 +790,16 @@ pub(super) fn context_actions(
             }
         }
         for offer in &payment.sacrifices {
-            kinds.push(SimulationActionKind::SacrificeForPayment(
-                context.handle(offer.object)?,
-            ));
+            let object = context.handle(offer.object)?;
+            kinds.push(match offer.counter {
+                Some(kind) => {
+                    SimulationActionKind::RemoveCounterForPayment(super::SemanticCounterOffer {
+                        object,
+                        kind,
+                    })
+                }
+                None => SimulationActionKind::SacrificeForPayment(object),
+            });
         }
         for offer in &payment.floating {
             kinds.push(SimulationActionKind::SpendFloating(offer.unit));
@@ -794,6 +817,9 @@ pub(super) fn context_actions(
         }
         if payment.kicker_available {
             kinds.push(SimulationActionKind::Kick);
+        }
+        if payment.second_kicker_available {
+            kinds.push(SimulationActionKind::KickSecond);
         }
         kinds.extend(
             payment
@@ -837,7 +863,19 @@ pub(super) fn context_actions(
             kinds.push(SimulationActionKind::SelectCards(Vec::new()));
         }
         let selection_limit = limit.saturating_sub(kinds.len()).saturating_add(1);
-        enumeration_complete &= if choice.ordered {
+        enumeration_complete &= if let Some(answers) = &context.tested_selection {
+            // A condition on the whole answer: a few legal answers, and not
+            // every subset.
+            for answer in answers {
+                let mut cards = answer
+                    .iter()
+                    .map(|object| context.bound_object(*object))
+                    .collect::<Result<Vec<_>, _>>()?;
+                cards.sort();
+                kinds.push(SimulationActionKind::SelectCards(cards));
+            }
+            false
+        } else if choice.ordered {
             super::simulation_choice_actions::ordered(
                 &cards,
                 minimum,
@@ -1101,6 +1139,7 @@ pub(super) fn context_command(
         | SimulationActionKind::ChooseComponent(_)
         | SimulationActionKind::ChooseManaAbility { .. }
         | SimulationActionKind::SacrificeForPayment(_)
+        | SimulationActionKind::RemoveCounterForPayment(_)
         | SimulationActionKind::PaySource { .. }
         | SimulationActionKind::PaySpecial(_)
         | SimulationActionKind::SpendFloating(_)
@@ -1120,6 +1159,7 @@ pub(super) fn context_command(
         | SimulationActionKind::Teamwork
         | SimulationActionKind::Bargain
         | SimulationActionKind::Kick
+        | SimulationActionKind::KickSecond
         | SimulationActionKind::Replicate(_)
         | SimulationActionKind::Buyback
         | SimulationActionKind::Splice { .. }
@@ -1146,6 +1186,12 @@ pub(super) fn context_command(
                         return Err(SimulationError::InvalidAction);
                     }
                     ManaPaymentChoice::Bargain
+                }
+                SimulationActionKind::KickSecond => {
+                    if !payment.second_kicker_available {
+                        return Err(SimulationError::InvalidAction);
+                    }
+                    ManaPaymentChoice::KickSecond
                 }
                 SimulationActionKind::Kick => {
                     if !payment.kicker_available {
@@ -1296,6 +1342,11 @@ fn permanent_classes(
         hash.bool(characteristics.controller.is_some_and(|controller| {
             engine.continuously_controlled_since_controllers_turn(*object, controller)
         }));
+        hash.bool(
+            characteristics
+                .controller
+                .is_some_and(|controller| engine.symbol_costs_ready(*object, controller, None)),
+        );
         hash.i64(permanent.damage.marked.get());
         hash.bool(!permanent.damage.deathtouch_sources.is_empty());
         hash.bytes(format!("{:?}", permanent.last_declared_attacker_turn).as_bytes());

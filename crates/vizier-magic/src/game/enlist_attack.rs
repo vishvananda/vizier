@@ -16,20 +16,20 @@ fn instances(
 ) -> Result<Vec<(ObjectId, AbilityDefinition)>, EngineFault> {
     let mut result = Vec::new();
     for source in attackers {
-        for id in engine
+        let current = engine
             .current_characteristics(*source)
-            .map_err(|_| EngineFault::Characteristics)?
-            .abilities
-        {
-            let ability = engine
-                .pack
-                .catalog()
-                .ability(id)
-                .ok_or(EngineFault::ProgramEvaluation)?;
-            if vizier_content_magic::is_enlist_keyword(engine.pack.catalog(), ability) {
-                result.push((*source, ability.clone()));
-            }
-        }
+            .map_err(|_| EngineFault::Characteristics)?;
+        let instances = engine
+            .rules_query()
+            .ability_instances(*source, &current.abilities, |ability| {
+                vizier_content_magic::is_enlist_keyword(engine.pack.catalog(), ability)
+            })
+            .map_err(|_| EngineFault::Characteristics)?;
+        result.extend(
+            instances
+                .into_iter()
+                .map(|ability| (*source, ability.clone())),
+        );
     }
     Ok(result)
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.arachnus-web-attack-other";
+case = "Arachnus Web: a creature that is not enchanted can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Arachnus Web"];
+covers = ["303.4a", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8b25f353-0798-4a03-a928-6a701a919468" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A cast $aura targeting $host;
+  A attack [$other] at B;
+}

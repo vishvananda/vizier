@@ -22,13 +22,21 @@ pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
         return None;
     };
     let tail = lower_effect(movement)?;
-    let mut program = super::mill::mill_controller_player_program(count);
+    Some(after_mill(
+        super::mill::mill_controller_player_program(count),
+        tail,
+    ))
+}
+
+/// The decision reads the graveyard after the mill has committed, so
+/// cards already present and cards just milled are both eligible.
+pub(crate) fn after_mill(mut program: Program, tail: Program) -> Program {
     program.operations.pop();
     program.operations.extend(tail.operations);
     program
         .required_capabilities
         .extend(tail.required_capabilities);
-    Some(program)
+    program
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
@@ -40,11 +48,19 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     else {
         return None;
     };
+    Some(selection(*source, *destination, card_types))
+}
+
+pub(crate) fn selection(
+    source: vizier_rules::RegionKind,
+    destination: vizier_rules::RegionKind,
+    card_types: &[crate::PermanentType],
+) -> Program {
     let player = Register::new(0, ValueType::Player);
     let source_region = Register::new(7, ValueType::Region);
     let destination_region = Register::new(8, ValueType::Region);
     let types = Register::new(9, ValueType::Int);
-    Some(Program {
+    Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -60,13 +76,13 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
         operations: vec![
             Operation::ResolveRegion {
                 out: source_region,
-                kind: *source,
+                kind: source,
                 owner: Some(player),
             },
             Operation::ResolveRegion {
                 out: destination_region,
-                kind: *destination,
-                owner: (*destination != vizier_rules::RegionKind::Battlefield).then_some(player),
+                kind: destination,
+                owner: (destination != vizier_rules::RegionKind::Battlefield).then_some(player),
             },
             Operation::ConstInt {
                 out: types,
@@ -84,5 +100,5 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }

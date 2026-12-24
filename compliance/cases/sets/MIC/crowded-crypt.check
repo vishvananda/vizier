@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$one.zone = A.graveyard;
+$two.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+B.life = 16;
+A.life = 18;
+$created_token_1.name = "Zombie Token";
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+battlefield.objects = [$created_token_1];
+stack.objects = [];

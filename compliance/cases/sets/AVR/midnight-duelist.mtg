@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AVR.midnight-duelist";
+case = "Midnight Duelist takes no damage from the Vampire creature it blocks while a second copy dies blocking Grizzly Bears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Midnight Duelist"];
+covers = ["702.16e", "510.1c", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e8e2e1e9-13a6-4cfd-b9ed-2080e984844d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e8e2e1e9-13a6-4cfd-b9ed-2080e984844d" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $prot { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$prot, $bears] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $prot, $other -> $bears];
+}

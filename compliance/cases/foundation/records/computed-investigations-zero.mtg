@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.records.computed_investigations_zero";
+case = "An amount of zero investigates nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "records"];
+covers = ["701.16a", "107.1b", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8c90b558-de07-4689-9427-da68d823c2e8" as $james { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $james choosing { mode_group 1 = [mode 2]; variable x = 0; };
+}

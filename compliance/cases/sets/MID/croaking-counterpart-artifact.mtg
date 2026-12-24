@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.croaking-counterpart-artifact";
+case = "The copy of an artifact creature stays an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Croaking Counterpart"];
+covers = ["707.9b", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "142b2f24-49f6-4ef8-9731-9ae2e513f796" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $thopter;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LTC.lidless-gaze";
+case = "A plays the land from its exiled top card now and casts the card of B on its next turn with mana of another type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Lidless Gaze"];
+covers = ["702.34a", "701.13a", "118.14", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "287aae84-b098-456e-b9cb-8eac51c36360" as $card { owner = A; zone = A.graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_next; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_top; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_next; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_top; }
+}
+
+actions {
+  A cast $card;
+  A play $a_top;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $b_top;
+}

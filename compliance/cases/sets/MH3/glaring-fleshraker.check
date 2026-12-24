@@ -1,0 +1,12 @@
+legal;
+B.life = 18;
+A.life = 20;
+$card.zone = battlefield;
+$construct.zone = battlefield;
+$green.zone = battlefield;
+$created_token_1.subtypes = ["Eldrazi", "Spawn"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+battlefield.objects = [$card, $construct, $green, $created_token_1];
+stack.objects = [];

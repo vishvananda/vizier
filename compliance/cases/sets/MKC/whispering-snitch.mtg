@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MKC.whispering-snitch";
+case = "Two surveils in one turn make Whispering Snitch drain one only the first time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Whispering Snitch"];
+covers = ["603.2", "701.25a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "b6836023-4475-415e-9671-980d9eb6e762" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ac23863-0aa7-41bc-b9b7-c5f0566172cf" as $sprite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c2c47e13-b581-41a8-a4af-542557a6249a" as $pixie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A attack [$sprite, $pixie] at B hold;
+  A choose for $sprite choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $sprite choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $pixie choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.hare-apparent";
+case = "Hare Apparent makes one Rabbit for each other Hare Apparent that its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Hare Apparent"];
+covers = ["603.6a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3c1619bd-db5e-4df6-a196-0a9d62374f6d" as $card { owner = A; zone = hand; }
+  card oracle "3c1619bd-db5e-4df6-a196-0a9d62374f6d" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "3c1619bd-db5e-4df6-a196-0a9d62374f6d" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "3c1619bd-db5e-4df6-a196-0a9d62374f6d" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

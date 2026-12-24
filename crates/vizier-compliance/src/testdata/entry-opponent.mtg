@@ -1,0 +1,25 @@
+compliance = 5;
+id = "node.entry.opponent_changes";
+case = "Blood Seeker remembers the opponent who controlled the entering creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "control", "entry", "life", "boundary:recipient-root-order"];
+covers = ["603.2", "603.3a", "603.6a"];
+
+state {
+  mana A = { colorless: 1, green: 1, blue: 1 };
+  mana B = { colorless: 3, blue: 1 };
+  card oracle "41087db6-34c4-4e2b-9f54-5e4488ca9c0b" as $seeker { owner = B; zone = battlefield; }
+}
+actions {
+  A cast oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+  B cast oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray targeting $bear hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  B choose for $seeker choice 0 = true;
+}

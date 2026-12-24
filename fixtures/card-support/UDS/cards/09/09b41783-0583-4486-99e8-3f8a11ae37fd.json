@@ -5,8 +5,14 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.casting.enchant_creature_pump"
+  ],
+  "set_cases": [
+    "set.UDS.chime-of-night",
+    "set.UDS.chime-of-night-black"
+  ]
 }

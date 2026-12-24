@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.GTC.gruul-charm";
+case = "The three modes damage each flyer by three, return an owned creature to its owner's control and stop ground creatures from blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Gruul Charm"];
+covers = ["700.2a", "120.3e", "613.1b", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 5, colorless: 1 };
+  mana B = {};
+  card oracle "e552cab2-cee0-4420-9419-4bada4b2f241" as $burn { owner = A; zone = hand; }
+  card oracle "e552cab2-cee0-4420-9419-4bada4b2f241" as $take { owner = A; zone = hand; }
+  card oracle "e552cab2-cee0-4420-9419-4bada4b2f241" as $falter { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $aflyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stolen { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $bflyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bown { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $burn choosing { mode_group 1 = [mode 3]; };
+  A cast $take choosing { mode_group 1 = [mode 2]; };
+  A cast $falter choosing { mode_group 1 = [mode 1]; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bflyer -> $attacker];
+}

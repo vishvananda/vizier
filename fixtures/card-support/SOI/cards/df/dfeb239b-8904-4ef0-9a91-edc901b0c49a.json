@@ -5,8 +5,14 @@
   "collector_numbers": [
     "228"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.events.targeted_by_your_own_spell"
+  ],
+  "set_cases": [
+    "set.SOI.silverfur-partisan",
+    "set.SOI.silverfur-partisan-sorcery"
+  ]
 }

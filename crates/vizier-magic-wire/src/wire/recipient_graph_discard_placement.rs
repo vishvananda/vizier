@@ -1,4 +1,5 @@
-//! Chooser-bound Balance or random-discard placement continuation.
+//! Chooser-bound discard placement continuation.
+#![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::BTreeSet;
 
@@ -13,6 +14,26 @@ use super::{
     WireError, WireErrorKind, Wired, encode_pending_subject, invalid, nonzero, proto,
     semantic_pending_subject,
 };
+
+fn validate_subject(subject: SemanticPendingSubject, random_count: u32) -> Wired<()> {
+    use SemanticPendingSubject as Subject;
+    match subject {
+        Subject::ResolutionSpell(_) => Ok(()),
+        // A simultaneous discard can resolve on an ability. Random placement
+        // still requires the spell that supplied the random witness.
+        Subject::ResolutionAbility(_) if random_count == 0 => Ok(()),
+        Subject::ResolutionAbility(_)
+        | Subject::Cast(_)
+        | Subject::CastBack(_)
+        | Subject::CastFace { .. }
+        | Subject::RetainedResolutionAbility(_)
+        | Subject::SpecialAction(_)
+        | Subject::ActivatedAbility { .. }
+        | Subject::CombatDeclaration
+        | Subject::ReturnEntry(_)
+        | Subject::TurnBoundary => Err(invalid("graph.pending_discard_placement.subject")),
+    }
+}
 
 fn validate(
     cards: &[u64],
@@ -65,13 +86,8 @@ fn validate(
 pub(super) fn encode(
     value: &SemanticPendingDiscardPlacement,
 ) -> Wired<proto::PendingDiscardPlacement> {
-    let (subject, subject_kind, ordinal) = encode_pending_subject(value.subject);
-    if ordinal.is_some()
-        || !(subject_kind == 2
-            || (subject_kind == 3 && value.origin != SemanticDiscardPlacementOrigin::Legacy))
-    {
-        return Err(invalid("graph.pending_discard_placement.subject"));
-    }
+    validate_subject(value.subject, value.random_count)?;
+    let (subject, subject_kind, _) = encode_pending_subject(value.subject);
     nonzero(value.source.0, "graph.pending_discard_placement.source")?;
     let cards = value
         .cards
@@ -117,12 +133,7 @@ pub(super) fn decode(
         2 => SemanticDiscardPlacementOrigin::DrawObservation,
         _ => return Err(invalid("graph.pending_discard_placement.evaluation_origin")),
     };
-    if !(matches!(subject, SemanticPendingSubject::ResolutionSpell(_))
-        || (origin != SemanticDiscardPlacementOrigin::Legacy
-            && matches!(subject, SemanticPendingSubject::ResolutionAbility(_))))
-    {
-        return Err(invalid("graph.pending_discard_placement.subject"));
-    }
+    validate_subject(subject, value.random_count)?;
     nonzero(value.source, "graph.pending_discard_placement.source")?;
     validate(&value.cards, value.prior.len(), value.random_count, origin)?;
     check_prior_placements(origin, value.random_count, value.prior_placements.len())?;

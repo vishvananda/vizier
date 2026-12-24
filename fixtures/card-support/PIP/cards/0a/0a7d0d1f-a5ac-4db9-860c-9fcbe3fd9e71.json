@@ -8,8 +8,16 @@
     "619",
     "864"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.damage_trigger.dies_in_damage"
+  ],
+  "set_cases": [
+    "set.PIP.alpha-deathclaw",
+    "set.PIP.alpha-deathclaw-enters",
+    "set.PIP.alpha-deathclaw-menace",
+    "set.PIP.alpha-deathclaw-pair"
+  ]
 }

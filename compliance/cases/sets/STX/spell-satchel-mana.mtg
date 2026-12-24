@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.STX.spell-satchel-mana";
+case = "Removing one book counter and tapping gives one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Spell Satchel"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "912c5e71-554c-4e31-8831-018760752eb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"book": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

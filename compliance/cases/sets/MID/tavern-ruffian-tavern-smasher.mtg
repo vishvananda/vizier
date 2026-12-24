@@ -8,7 +8,8 @@ tags = ["set:MID", "Tavern Ruffian // Tavern Smasher", "daybound", "nightbound",
 covers = ["702.145b", "702.145c", "702.145d", "702.145e", "702.145f", "702.145g"];
 
 state {
-  mana B = { white: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Tavern Ruffian // Tavern Smasher" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

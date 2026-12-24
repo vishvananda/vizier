@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ORI.nivix-barrier-defender-ok";
+case = "No creature is declared as an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Nivix Barrier"];
+covers = ["702.3b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aa4cb5fb-e81c-410f-8986-645671b0a1d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

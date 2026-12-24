@@ -27,6 +27,13 @@ fn append(source: &str, more: &str) -> String {
 fn without_last_action(source: &str) -> String {
     format!("{}\n}}", source.rsplit_once("\n  ").unwrap().0)
 }
+/// Add `count` more untapped lands for player A; `first` numbers the aliases.
+fn more_lands(source: &str, name: &str, first: usize, count: usize) -> String {
+    let alias = format!("a_{}", name.to_lowercase());
+    let cards = crate::script_permanents::named("A", name, &alias, first..first + count);
+    assert!(source.contains("state {"));
+    source.replacen("state {", &format!("state {{{cards}"), 1)
+}
 fn compiler() -> CasePackCompiler {
     CasePackCompiler::for_named_cards(&[
         "Wall of Roots",
@@ -537,9 +544,7 @@ pub(crate) fn mantle_duration_and_repeat() {
     run(
         &compiler,
         &append(
-            &MANTLE
-                .replace("black: 2", "black: 4")
-                .replace("colorless: 1", "colorless: 2"),
+            &more_lands(&more_lands(MANTLE, "Swamp", 3, 2), "Island", 2, 1),
             "A cast \"Murder\" as $again targeting $creature;",
         ),
         true,
@@ -548,7 +553,7 @@ pub(crate) fn mantle_duration_and_repeat() {
             "$mantle.zone = A.graveyard;",
         ],
     );
-    let repeated = MANTLE.replace("red: 2", "red: 3");
+    let repeated = more_lands(MANTLE, "Mountain", 3, 1);
     run(
         &compiler,
         &actions(

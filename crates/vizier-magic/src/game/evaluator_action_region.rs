@@ -7,6 +7,7 @@ const fn is_region_action(kind: ActionKind) -> bool {
             | ActionKind::SearchRegion
             | ActionKind::WarpExileSource
             | ActionKind::ExileTopForPlay
+            | ActionKind::OfferPlays
             | ActionKind::RegisterTopExilePlayGrant
             | ActionKind::RandomlyExileTopCards
             | ActionKind::ShuffleLibrary
@@ -110,6 +111,51 @@ fn evaluate_region_action(
             CoreActionEffect::RegisterTopExilePlayGrant {
                 player: player_value(registers, player.index)?,
             }
+        }
+        (
+            ActionKind::OfferPlays,
+            [player, cards, terms, plays, types] | [player, cards, terms, plays, types, _],
+        ) => {
+            let code = int_value(registers, terms.index)?;
+            let mask = int_value(registers, types.index)?;
+            let maximum_mana_value = if let [.., maximum] = inputs
+                && inputs.len() == 6
+            {
+                Some(int_value(registers, maximum.index)?)
+            } else {
+                None
+            };
+            let count = int_value(registers, plays.index)?;
+            let offered = object_set_value(registers, cards.index)?;
+            // A card that left is no longer the card that the instruction
+            // named (rule 400.7). No play gives no offer.
+            let cards = if count > 0 {
+                offered
+                    .iter()
+                    .filter_map(|reference| match reference {
+                        crate::state::ObjectReference::Live(card) => Some(*card),
+                        crate::state::ObjectReference::LastKnown(_) => None,
+                    })
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .into_iter()
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            effects.push(ProgramEffect::OfferPlays {
+                player: player_value(registers, player.index)?,
+                cards,
+                plays: u16::try_from(count.clamp(1, i64::from(vizier_rules::MAXIMUM_OFFERED_PLAYS)))
+                    .map_err(|_| EvaluationError::InvalidActionCount(count))?,
+                offer: crate::state::OfferCast {
+                    terms: vizier_rules::OfferTerms::from_code(code)
+                        .ok_or(EvaluationError::InvalidActionCount(code))?,
+                    card_types: u8::try_from(mask)
+                        .map_err(|_| EvaluationError::InvalidActionCount(mask))?,
+                    maximum_mana_value,
+                },
+            });
+            return Ok(());
         }
         (ActionKind::ExileTopForPlay, [player, count] | [player, count, _]) => {
             let value = int_value(registers, count.index)?;
@@ -264,7 +310,7 @@ fn evaluate_region_action(
             let count_value = int_value(registers, count.index)?;
             let count = u16::try_from(count_value)
                 .ok()
-                .filter(|value| (1..=MAXIMUM_BOUNDED_ITEMS).contains(value))
+                .filter(|value| *value <= MAXIMUM_BOUNDED_ITEMS)
                 .ok_or(EvaluationError::InvalidActionCount(count_value))?;
             CoreActionEffect::ReorderRegionTop {
                 player: player_value(registers, player.index)?,

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.infuse-with-vitality";
+case = "Infuse with Vitality gives deathtouch and a tapped return under the owner's control and two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Infuse with Vitality"];
+covers = ["702.2b", "603.6c", "611.2a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "6799217a-030c-4c1b-9de3-99725c6ef4cf" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $stolen;
+  A attack [$stolen] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $stolen];
+}

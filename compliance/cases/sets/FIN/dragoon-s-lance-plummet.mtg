@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.dragoon-s-lance-plummet";
+case = "On your turn a spell that needs a creature with flying can destroy the equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Dragoon's Lance"];
+covers = ["702.9a", "611.3a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $lance ability printed 4 targeting $crab;
+  A pass priority;
+  B cast $plummet targeting $crab;
+}

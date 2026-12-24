@@ -5,8 +5,14 @@
   "collector_numbers": [
     "38"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.M19.star-crowned-stag",
+    "set.M19.star-crowned-stag-own"
+  ]
 }

@@ -232,10 +232,26 @@ pub(crate) fn glee_restrictions_costs_and_activation_time_condition() {
             CaseCategory::Illegal,
         );
     }
-    for mana in ["colorless: 3, black: 0", "colorless: 1, black: 1"] {
+    // No black source, then too few sources.
+    let no_black = GLEE.0.replace(
+        "card \"Swamp\" as $a_swamp_1 ",
+        "card \"Island\" as $a_swamp_1 ",
+    );
+    let line = |alias: &str| {
+        GLEE.0
+            .lines()
+            .find(|line| line.contains(alias))
+            .expect("declared land")
+    };
+    let too_few = GLEE
+        .0
+        .replace(line("$a_island_2 "), "")
+        .replace(line("$a_island_3 "), "");
+    for changed in [no_black, too_few] {
+        assert_ne!(changed, GLEE.0);
         run(
             &actions(
-                &GLEE.0.replace("colorless: 3, black: 1", mana),
+                &changed,
                 "A activate $glee ability printed 1 targeting B choosing { discard = $discard; };",
             ),
             CaseCategory::Illegal,
@@ -274,10 +290,15 @@ pub(crate) fn glee_restrictions_costs_and_activation_time_condition() {
             "$drawn2.zone = A.hand;",
         ],
     );
+    // A fifth land keeps the condition, not the payment, as the refusal.
+    let spare = state(
+        GLEE.0,
+        "card \"Island\" as $a_island_4 { owner = A; controller = A; zone = battlefield; }",
+    );
     run(
         &actions(
-            GLEE.0,
-            &format!("{} A activate $glee ability printed 2;", body(GLEE.0)),
+            &spare,
+            "A activate $glee ability printed 1 targeting B choosing { discard = $discard; }; A activate $glee ability printed 2; A activate $glee ability printed 2;",
         ),
         CaseCategory::Illegal,
     );

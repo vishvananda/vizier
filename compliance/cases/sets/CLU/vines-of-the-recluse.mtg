@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLU.vines-of-the-recluse";
+case = "Vines of the Recluse untaps a tapped creature and gives it +1/+2 and reach, so that it blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Vines of the Recluse"];
+covers = ["611.2a", "613.4c", "702.17b", "701.26b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5372445b-5f67-435e-a736-61c6cb4f9c6e" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = A; controller = A; zone = battlefield;  tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield;  tapped = true; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield;  controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority;
+  A cast $spell targeting $blocker hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$blocker -> $drake];
+}

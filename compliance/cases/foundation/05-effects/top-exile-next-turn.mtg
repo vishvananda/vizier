@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.top_exile_next_turn";
+case = "Wrenn's Resolve permits its controller to cast an exiled instant on the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "exile", "casting", "duration", "boundary:recipient-root-order"];
+covers = ["400.7", "601.2a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "a7d8c99c-cd44-4bad-82e6-7c7cff9bd89f" as $resolve { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+  zone A.library bottom_to_top {
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A cast $resolve;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $bolt targeting B;
+}

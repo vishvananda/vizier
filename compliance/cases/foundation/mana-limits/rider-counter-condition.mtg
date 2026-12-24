@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mana_limits.rider_counter_condition";
+case = "Animal Attendant mana gives a counter to a non-Human creature only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-rider-counter-condition"];
+covers = ["106.6", "614.1c"];
+
+state {
+  card oracle "787e6cc6-d97a-4229-97d1-ec2377d138d3" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "787e6cc6-d97a-4229-97d1-ec2377d138d3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $cat { owner = A; zone = hand; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $human { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $first ability printed 1 producing white;
+  A cast $cat;
+  A activate $second ability printed 1 producing white;
+  checkpoint;
+  A cast $human;
+}

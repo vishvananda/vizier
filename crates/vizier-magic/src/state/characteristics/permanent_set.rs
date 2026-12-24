@@ -84,7 +84,32 @@ pub(crate) fn derive_before_abilities(
     })
 }
 
-pub(super) fn derive_before_power_toughness_without_static(
+/// What a static ability's guard program can read of an object: layers 1 to 5
+/// (rule 613.1). The keywords, abilities, power and toughness that later
+/// layers set are cleared, so the program cannot read a partial result.
+pub(crate) fn derive_for_guard(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    super::memo::before_abilities(state, object_id, || {
+        let mut current = derive_early_characteristics(
+            state,
+            catalog,
+            rules,
+            object_id,
+            StaticBoundary::BeforeAbilities,
+        )?;
+        current.keywords.clear();
+        current.abilities.clear();
+        current.power = None;
+        current.toughness = None;
+        Ok(current)
+    })
+}
+
+pub(crate) fn derive_before_power_toughness_without_static(
     state: &MagicState,
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
@@ -106,6 +131,20 @@ enum StaticBoundary {
     WithoutStatic,
     BeforeAbilities,
     BeforePowerToughness,
+    Lent,
+}
+
+/// What `object_id` lends to a borrower of its abilities or keywords: what
+/// layers 1 to 6 leave of it, without what it borrows itself. The borrower
+/// follows each borrowed collection itself, so no derivation returns to the
+/// one that asks.
+pub(super) fn derive_lent(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object_id: ObjectId,
+) -> Result<CurrentCharacteristics, CharacteristicError> {
+    derive_early_characteristics(state, catalog, rules, object_id, StaticBoundary::Lent)
 }
 
 fn derive_early_characteristics(
@@ -121,8 +160,15 @@ fn derive_early_characteristics(
         .objects()
         .get(object_id)
         .ok_or(CharacteristicError::UnknownObject)?;
+    // The source of an emblem's static ability has only its abilities, and no
+    // effect changes them (rules 114.3 and 114.5).
+    if let Some(metadata) = crate::state::emblem::retained_metadata(catalog, object) {
+        return Ok(metadata);
+    }
     let mut current = base_characteristics(object, catalog, rules)?;
+    super::defined_choices::apply(state, object_id, catalog, rules, &mut current)?;
     super::bestow::apply(state, object_id, catalog, &mut current);
+    super::impending::apply(state, object_id, catalog, &mut current);
     super::reconfigure::apply(state, object_id, catalog, &mut current);
     let effects = layer_order::ordered_applicable_effects(state, object_id)?;
     let application = CharacteristicEffectApplication {
@@ -136,13 +182,16 @@ fn derive_early_characteristics(
         StaticBoundary::WithoutStatic => {
             application.apply_before_layer(&effects, &mut current, boundary)?;
         }
-        StaticBoundary::BeforeAbilities | StaticBoundary::BeforePowerToughness => {
+        StaticBoundary::BeforeAbilities
+        | StaticBoundary::BeforePowerToughness
+        | StaticBoundary::Lent => {
             application.apply_before_layer_with_statics_deferred(
                 &effects,
                 &mut current,
                 boundary,
             )?;
             let query = &mut super::CharacteristicQuery::reference(state, catalog, rules);
+            query.lending = matches!(static_boundary, StaticBoundary::Lent);
             if matches!(static_boundary, StaticBoundary::BeforeAbilities) {
                 static_contribution::apply_before_abilities(
                     query,

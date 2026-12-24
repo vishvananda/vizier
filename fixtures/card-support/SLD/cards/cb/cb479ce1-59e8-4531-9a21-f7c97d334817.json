@@ -5,8 +5,16 @@
   "collector_numbers": [
     "1379"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.skip_turn",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.8ED.blinding-angel",
+    "set.8ED.blinding-angel-block",
+    "set.8ED.blinding-angel-next-turn",
+    "set.8ED.blinding-angel-unblocked"
+  ]
 }

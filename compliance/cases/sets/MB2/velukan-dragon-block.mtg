@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MB2.velukan-dragon-block";
+case = "The Dragon blocks, rolls a die and deals its raised power to the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Velukan Dragon"];
+seed = 3;
+covers = ["603.2", "706.2", "611.2a", "510.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "667aef37-a47a-4593-a252-807c02416863" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ancients { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$ancients] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $ancients];
+}

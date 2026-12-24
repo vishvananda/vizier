@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOR.diviner-s-wand-no-block";
+case = "The host of Diviner's Wand grows after a draw and attacks while the defender declares no block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Diviner's Wand"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "c08ce0ec-e3fc-4fc3-a7b0-ce8e8fd079c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $bear;
+  A activate $bear ability printed 2;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

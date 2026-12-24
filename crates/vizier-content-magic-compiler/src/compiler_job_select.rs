@@ -1,19 +1,6 @@
 //! CR 702.182: the Equipment keyword has one fixed Hero body and entry trigger.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(crate) fn job_select() -> (AbilityAst, &'static str, &'static str) {
-    let token = crate::compiler_token::creature_token("Hero Token", Vec::new(), &["Hero"], 1, 1);
-    (
-        crate::compiler_triggers::source_zone_change_effect_ast(
-            None,
-            Some(AbilityZone::Battlefield),
-            EffectSpec::JobSelect(token),
-        ),
-        "keyword.job_select",
-        "keyword.job_select",
-    )
-}
 
 pub(crate) fn remove_lowered_keyword(
     card: &mut crate::NormalizedCard,

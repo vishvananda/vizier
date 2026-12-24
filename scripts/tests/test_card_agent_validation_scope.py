@@ -19,6 +19,7 @@ import card_agent_reports as reports
 import card_agent_validation_scope as scope
 import rust_test_lanes as analysis
 import rust_bot_test_lane as bots
+import supported_pack
 import verify
 
 
@@ -35,6 +36,9 @@ class ScopeTests(unittest.TestCase):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scope.ROOT / name, path)
+        # The stages name the pack by its form; git does not see an empty directory.
+        if supported_pack.is_release():
+            (self.root / supported_pack.DIRECTORY).mkdir(parents=True)
         self.base = self.commit('Initial selector and fixture')
 
     def git(self, *args):

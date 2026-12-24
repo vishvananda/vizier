@@ -5,8 +5,9 @@ use crate::TokenDefinition;
 pub(super) fn encode(
     encoder: &mut Encoder,
     tokens: &crate::CatalogTable<TokenDefinition>,
+    followed: bool,
 ) -> Result<(), ArtifactError> {
-    if tokens.iter().any(|token| token.transform_into.is_some()) {
+    if followed || tokens.iter().any(|token| token.transform_into.is_some()) {
         super::encode_vec(encoder, tokens, |encoder, token| {
             encoder.bool(token.transform_into.is_some());
             if let Some(back) = token.transform_into {

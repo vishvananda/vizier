@@ -164,7 +164,8 @@ pub(crate) fn wire_pack(source: &str) -> CardPack {
         .collect::<Vec<_>>()
         .join("\n");
     let artifact = crate::game::test_support::oracle_fixture_artifact(&source);
-    CardPack::from_artifact(&artifact).unwrap()
+    CardPack::from_artifact(&artifact)
+        .unwrap_or_else(|error| panic!("card pack: {error:?}\n{source}"))
 }
 
 fn exercise(suffix: &str) {

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH3.reckless-pyrosurfer";
+case = "Reckless Pyrosurfer attacks the turn it is cast, and one land of its controller gives the other attacker one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Reckless Pyrosurfer"];
+covers = ["702.10b", "702.91a", "603.6a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "65c35934-796c-4495-a6b5-eea654dfcd55" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $orn;
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $theirs;
+  A play $forest;
+  A pass priority; B pass priority;
+  A attack [$card, $bear] at B;
+}

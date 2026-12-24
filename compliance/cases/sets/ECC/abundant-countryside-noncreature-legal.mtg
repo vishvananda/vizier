@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECC.abundant-countryside-noncreature-legal";
+case = "Creature-only mana casts a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Abundant Countryside"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e3eb6f90-ccfc-41e7-bff6-0b378226bc7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

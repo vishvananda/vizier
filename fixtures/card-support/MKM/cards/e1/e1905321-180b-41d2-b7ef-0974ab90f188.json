@@ -5,8 +5,15 @@
   "collector_numbers": [
     "125"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.MKM.felonious-rage",
+    "set.MKM.felonious-rage-mine",
+    "set.MKM.felonious-rage-theirs"
+  ]
 }

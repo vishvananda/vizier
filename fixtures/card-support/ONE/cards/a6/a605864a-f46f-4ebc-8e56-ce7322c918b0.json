@@ -7,8 +7,15 @@
     "286",
     "426"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.ONE.sinew-dancer",
+    "set.ONE.sinew-dancer-corrupted",
+    "set.ONE.sinew-dancer-two-poison"
+  ]
 }

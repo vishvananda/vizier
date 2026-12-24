@@ -2,10 +2,10 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use crate::game::graveyard_spell_permission::{
-    USED_GRAVEYARD_GRANT, decode_grant, permanent_spell_value,
+    decode_grant, permanent_spell_value, recipient_spent,
 };
-use crate::state::{Duration, EffectKind, RuleQueryKind, StackChoices, TypedValue};
-use crate::{CardPack, SemanticCostSource, SemanticObjectReference, SemanticReferenceGraph};
+use crate::state::StackChoices;
+use crate::{CardPack, SemanticReferenceGraph};
 use vizier_content_magic::CardDefId;
 use vizier_core::PlayerId;
 
@@ -24,28 +24,25 @@ pub(super) fn allows(
     else {
         return false;
     };
-    let mut grants = graph.battlefield.iter().filter(|row| {
-        row.characteristics.controller == Some(player)
-            && row.permanent.as_ref().is_some_and(|row| !row.phased_out)
-    }).flat_map(|row| {
-        row.characteristics.abilities.iter().filter_map(move |ability| {
-            let (program, maximum) = decode_grant(pack, *ability)?;
-            (value <= i64::from(maximum)).then_some((row.handle, *ability, program))
+    let mut grants = graph
+        .battlefield
+        .iter()
+        .filter(|row| {
+            row.characteristics.controller == Some(player)
+                && row.permanent.as_ref().is_some_and(|row| !row.phased_out)
         })
-    }).filter(|(handle, ability, program)| {
-        !graph.effects.iter().any(|effect| {
-            effect.source == SemanticCostSource::Object(SemanticObjectReference::Present(*handle))
-                && effect.controller == Some(player)
-                && effect.program == *program
-                && matches!(&effect.duration, Duration::UntilEndOfTurn(turn) if turn.turn == graph.turn.turn)
-                && matches!(&effect.kind, EffectKind::Query(rule)
-                    if rule.kind == RuleQueryKind::Restriction
-                        && rule.query == USED_GRAVEYARD_GRANT
-                        && rule.priority == 0
-                        && rule.predicate.is_none())
-                && matches!(&effect.captured[..], [TypedValue::AbilityDefinition(id)] if id == ability)
+        .flat_map(|row| {
+            row.characteristics
+                .abilities
+                .iter()
+                .filter_map(move |ability| {
+                    let (program, maximum) = decode_grant(pack, *ability)?;
+                    (value <= i64::from(maximum)).then_some((row.handle, *ability, program))
+                })
         })
-    });
+        .filter(|(handle, ability, program)| {
+            !recipient_spent(graph, player, *handle, *ability, *program)
+        });
     // Native currently issues only an unambiguous grant-backed announcement.
     grants.next().is_some() && grants.next().is_none()
 }

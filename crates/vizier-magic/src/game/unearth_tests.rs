@@ -4,7 +4,7 @@ use crate::state::{ObjectRole, ZoneKind};
 use vizier_core::{MatchId, PlayerId};
 
 const SUBJECT: &str = "00000000-0000-4000-8000-00000000b002";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-00000000b002","name":"Generic Unearth Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Beast","oracle_text":"Unearth {0}","power":"3","toughness":"3","keywords":["Unearth"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-00000000b002","name":"Generic Unearth Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Beast","oracle_text":"Unearth {0}","power":"3","toughness":"3","keywords":["Unearth"]}"#;
 
 #[test]
 fn unearth_concurrent_instances_exile_only_the_returned_incarnations() {

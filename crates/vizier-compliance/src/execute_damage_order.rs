@@ -1,8 +1,8 @@
 use vizier_core::PlayerId;
-use vizier_magic::{DamageInterceptionKind, MagicCommand, MagicEngine, MagicOutcome};
+use vizier_magic::{DamageInterceptionKind, MagicCommand, MagicEngine};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, Driver, outcome_status};
+use super::{ActionStatus, Driver, answered};
 use crate::ComplianceError;
 
 impl Driver {
@@ -12,18 +12,14 @@ impl Driver {
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingDamageOrderDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self.pending_damage_order.take().ok_or_else(|| {
-            ComplianceError::invalid("general choice action has no pending damage replacement")
-        })?;
         if pending.authority != actor {
-            self.pending_damage_order = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
         }
         if action.occurrence != 0 {
-            self.pending_damage_order = Some(pending);
             return Err(ComplianceError::invalid(
                 "damage replacement choice currently requires occurrence zero",
             ));
@@ -76,7 +72,6 @@ impl Driver {
             matching
         };
         let [option] = matching.as_slice() else {
-            self.pending_damage_order = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice source does not have the requested damage replacement".to_owned(),
             ));
@@ -93,21 +88,6 @@ impl Driver {
                 option: *option,
             },
         )?;
-        if matches!(
-            outcome,
-            MagicOutcome::SuspendedDamageOrder(_)
-                | MagicOutcome::SuspendedReplacement(_)
-                | MagicOutcome::SuspendedObjectChoice(_)
-                | MagicOutcome::SuspendedObjectGroup(_)
-                | MagicOutcome::SuspendedDiscardPlacement(_)
-        ) {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "damage replacement choice suspended for another decision with no following choice action",
-                ));
-            }
-            return self.primitive_outcome(outcome);
-        }
-        outcome_status(&outcome)
+        answered(engine, &outcome, next)
     }
 }

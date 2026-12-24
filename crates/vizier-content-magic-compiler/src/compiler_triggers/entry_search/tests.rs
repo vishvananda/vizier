@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn entry_search_compiles_renders_and_roundtrips_without_identity() {
     let base = crate::default_ruleset().unwrap();
     for entry in ["enters", "enters the battlefield"] {
@@ -12,15 +10,11 @@ pub(crate) fn entry_search_compiles_renders_and_roundtrips_without_identity() {
             "power":"3", "toughness":"4", "oracle_text":oracle,
         });
         let compiled = crate::compile_oracle_fixture(&source.to_string(), &base).unwrap();
-        let spec = &compiled.abilities[0].spec;
-        assert!(matches!(
-            spec.effects.as_slice(),
-            [EffectSpec::Primitive(EffectPrimitive::SearchRegion {
-                optional: true,
-                ..
-            })]
-        ));
-        let choice = spec.resolution_object_choice.as_ref().unwrap();
+        let choice = compiled.abilities[0]
+            .spec
+            .resolution_object_choice
+            .as_ref()
+            .unwrap();
         assert_eq!(
             (choice.minimum, choice.maximum, choice.reveal),
             (0, 1, true)
@@ -49,9 +43,6 @@ pub(crate) fn entry_search_compiles_renders_and_roundtrips_without_identity() {
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
-        assert_eq!(
-            rendered.plain_text(&catalog).unwrap(),
-            oracle.replace("enters the battlefield", "enters")
-        );
+        assert_eq!(rendered.plain_text(&catalog).unwrap(), oracle);
     }
 }

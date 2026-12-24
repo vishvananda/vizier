@@ -21,7 +21,11 @@ state {
     controlled_since = before_current_turn;
   }
   card "Forest" as $land { owner = B; controller = B; zone = battlefield; }
-  mana B = { colorless: 3, black: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

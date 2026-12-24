@@ -5,8 +5,17 @@
   "collector_numbers": [
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.turn.upkeep_life_loss_one",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.SOI.aberrant-researcher",
+    "set.SOI.aberrant-researcher-creature",
+    "set.SOI.aberrant-researcher-front-flying",
+    "set.SOI.aberrant-researcher-ground",
+    "set.SOI.aberrant-researcher-instant"
+  ]
 }

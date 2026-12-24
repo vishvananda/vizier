@@ -6,7 +6,14 @@
     "20"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.WOE.moment-of-valor",
+    "set.WOE.moment-of-valor-four",
+    "set.WOE.moment-of-valor-three"
+  ]
 }

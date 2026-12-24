@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.death_subject.away";
+case = "Exiling the graveyard card in response leaves the recorded battlefield power intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-subject", "persistence:death-subject-away"];
+covers = ["603.3d", "603.6c", "603.10a", "608.2h", "700.4", "400.7"];
+
+state {
+  card oracle "d0db5996-f749-48d2-8fb3-a69104113828" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $kill targeting $dead hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $ally;
+  A activate $crypt ability printed 1 targeting A hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

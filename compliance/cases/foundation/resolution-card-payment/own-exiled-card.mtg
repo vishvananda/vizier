@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.resolution_card_payment.own_exiled_card";
+case = "Wasteland Strangler cannot pay with a card that its controller owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payment", "persistence:resolution-card-payment-own-exiled-card"];
+covers = ["108.3", "118.3", "608.2d"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "197f3b17-ce21-430e-8e41-f5d02d5e3637" as $strangler { owner = A; zone = hand; }
+  card oracle "ac41171e-c454-49e9-9004-c082ae099630" as $golem { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $strangler hold;
+  A pass priority;
+  B pass priority;
+  A choose for $strangler choice 0 = $golem;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $strangler choice 0 = [$mine];
+}

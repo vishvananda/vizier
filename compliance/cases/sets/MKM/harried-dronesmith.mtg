@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKM.harried-dronesmith";
+case = "Dronesmith makes a hasty Thopter that attacks and is sacrificed at the next end step of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Harried Dronesmith"];
+covers = ["603.2", "702.10b", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "a6e2d8bd-8fe7-4de0-af25-7ad3e9dcb81b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.GTC.shadow-alley-denizen";
+case = "A black creature gives the chosen green creature intimidate, and an artifact creature can still block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Shadow Alley Denizen"];
+covers = ["603.6a", "702.13b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "3dd2f3de-98cc-4263-bd16-b5803e48e892" as $card { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $rats hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$art -> $mine];
+}

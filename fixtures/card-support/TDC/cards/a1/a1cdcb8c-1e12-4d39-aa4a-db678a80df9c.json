@@ -5,8 +5,17 @@
   "collector_numbers": [
     "146"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.TDC.baral-s-expertise",
+    "set.TDC.baral-s-expertise-enchantment",
+    "set.TDC.baral-s-expertise-five",
+    "set.TDC.baral-s-expertise-plain",
+    "set.TDC.baral-s-expertise-targets"
+  ]
 }

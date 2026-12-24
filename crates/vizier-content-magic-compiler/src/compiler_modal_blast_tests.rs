@@ -1,5 +1,5 @@
 #[test]
-fn opposing_color_modal_blasts_lower_to_one_zone_disjoint_target() {
+fn opposing_color_modal_blasts_keep_separate_spell_and_permanent_targets() {
     crate::compiler_library_search_basic_land_tests::run();
     crate::compiler_modal_choose_one_or_more_tests::run();
     crate::compiler_modal_choose_two_tests::run();
@@ -14,43 +14,39 @@ fn opposing_color_modal_blasts_lower_to_one_zone_disjoint_target() {
         let source = format!(
             r#"{{"oracle_id":"00000000-0000-0000-0000-000000000238","name":"{name}","layout":"normal","mana_cost":"{{U}}","type_line":"Instant","oracle_text":"Choose one —\n• Counter target {color} spell.\n• Destroy target {color} permanent."}}"#
         );
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("modal blast");
-        assert_eq!(compiled.abilities.len(), 1);
+        let node = crate::compile_oracle_fixture(&source, &ruleset).expect("modal blast");
+        let modes = &node.abilities[0].modes;
+        assert_eq!(modes.len(), 2);
         assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [crate::EffectSpec::CounterOrDestroyTarget]
+            modes[0].targets[0].predicate,
+            crate::TargetSpecPredicate::SpellColors(_)
         ));
-        assert!(compiled.abilities[0].source.starts_with("Choose one —\n• "));
-        assert!(matches!(
-            compiled.abilities[0].spec.targets[0].predicate,
-            crate::TargetSpecPredicate::SpellOrPermanentColor(_)
-        ));
-        assert!(matches!(
-            compiled.abilities[0].program.operations.as_slice(),
-            [
-                vizier_rules::Operation::ValidateTarget { .. },
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::CounterStackObject,
-                    ..
-                },
-                vizier_rules::Operation::ConstBool { value: true, .. },
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::DestroyObject,
-                    ..
-                },
-                vizier_rules::Operation::Return,
-            ]
-        ));
+        assert_ne!(modes[0].targets, modes[1].targets);
+        assert_eq!(node.abilities.len(), 1);
+        for (mode, action) in modes.iter().zip([
+            vizier_rules::ActionKind::CounterStackObject,
+            vizier_rules::ActionKind::DestroyObject,
+        ]) {
+            assert!(mode.program.operations.iter().any(|operation| matches!(operation,
+                vizier_rules::Operation::ApplyAction { kind, .. } if *kind == action
+            )));
+        }
     }
-    assert!(crate::compiler_modal::compile_test_modal(
-        "Choose one or both —\n• Exile target artifact.\n• Nonsense.",
-        &[],
-    ).is_err());
+    assert!(
+        crate::compiler_modal::compile_test_modal(
+            "Choose one or both —\n• Exile target artifact.\n• Nonsense.",
+            &[],
+        )
+        .is_err()
+    );
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000239","name":"Generic Double Exile","layout":"normal","mana_cost":"{3}{W}","type_line":"Instant","oracle_text":"Choose one or both —\n• Exile target artifact.\n• Exile target enchantment."}"#;
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("compile one-or-both");
     let choice = compiled.abilities[0].spec.mode_choice.as_ref().unwrap();
-    assert_eq!((choice.minimum, choice.maximum, choice.modes.len()), (1, 2, 2));
+    assert_eq!(
+        (choice.minimum, choice.maximum, choice.modes.len()),
+        (1, 2, 2)
+    );
     assert_ne!(choice.modes[0].targets, choice.modes[1].targets);
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");

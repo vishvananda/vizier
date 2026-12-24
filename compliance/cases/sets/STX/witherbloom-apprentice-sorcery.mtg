@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.STX.witherbloom-apprentice-sorcery";
+case = "A sorcery triggers the magecraft ability once and a creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Witherbloom Apprentice"];
+covers = ["603.2", "707.10", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "696f554d-0485-48a5-9273-3f6fb7d16a5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thopter;
+  A cast $spear targeting B;
+}

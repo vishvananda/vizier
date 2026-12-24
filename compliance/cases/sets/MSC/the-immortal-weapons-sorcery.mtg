@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.the-immortal-weapons-sorcery";
+case = "The Immortal Weapons returns a sorcery card from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "The Immortal Weapons"];
+covers = ["603.6a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "760d6cb2-5d8a-495c-9853-f96a1efa5775" as $card { owner = A; zone = hand; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $fell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $fell;
+  A pass priority; B pass priority;
+}

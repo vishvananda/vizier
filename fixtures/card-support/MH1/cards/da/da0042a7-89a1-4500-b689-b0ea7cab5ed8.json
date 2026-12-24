@@ -5,8 +5,15 @@
   "collector_numbers": [
     "215"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.MH1.thundering-djinn",
+    "set.MH1.thundering-djinn-ground",
+    "set.MH1.thundering-djinn-ground-none"
+  ]
 }

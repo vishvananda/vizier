@@ -5,8 +5,17 @@
   "collector_numbers": [
     "262"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.random-combat-attacker.raving-dead-postdamage-life"
+  ],
+  "set_cases": [
+    "set.MIR.emberwilde-caliph",
+    "set.MIR.emberwilde-caliph-attacks",
+    "set.MIR.emberwilde-caliph-blocked",
+    "set.MIR.emberwilde-caliph-must",
+    "set.MIR.emberwilde-caliph-unblocked"
+  ]
 }

@@ -1,34 +1,8 @@
 //! Casting-history-dependent entry effects use a captured count, never live state.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr,
-    NumberQuery,
+    AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, NumberQuery,
 };
 use vizier_rules::{Capability, Operation, Program, ProposalKind, Register, ValueType};
-
-pub(crate) fn entry_life(multiplier: u16) -> (AbilityAst, &'static str, &'static str) {
-    let effect = EffectSpec::Primitive(EffectPrimitive::LifeGain {
-        amount: NumberExpr::Extension(NumberQuery::TimesKicked(multiplier)),
-        recipient: EffectRecipient::AbilityController,
-    });
-    let ast = super::event_ast::zone_change_effect_trigger_ast(
-        super::event_ast::ZoneChangeTriggerParts {
-            from_zone: None,
-            to_zone: Some(crate::AbilityZone::Battlefield),
-            zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-            permanent_types: Vec::new(),
-            controller_scope: crate::TriggerControllerScope::Any,
-            exclude_source: false,
-            subject: crate::TriggerSubject::Source,
-        },
-        None,
-        effect,
-    );
-    (
-        ast,
-        "trigger.source_enters_kicker_count_life",
-        "trigger.multikicker_entry_life",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Triggered || !spec.targets.is_empty() {

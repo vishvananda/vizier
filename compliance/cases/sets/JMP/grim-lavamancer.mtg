@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.grim-lavamancer";
+case = "Grim Lavamancer pays red, taps and exiles two cards of its graveyard to deal two damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Grim Lavamancer"];
+covers = ["602.2b", "118.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "37445e06-88a1-4e2e-a432-383736c9b977" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { exile = $g1; exile = $g2; };
+}

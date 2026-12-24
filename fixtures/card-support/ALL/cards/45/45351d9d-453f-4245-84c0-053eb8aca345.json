@@ -6,8 +6,15 @@
     "82a",
     "82b"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.ALL.varchild-s-crusader",
+    "set.ALL.varchild-s-crusader-bear",
+    "set.ALL.varchild-s-crusader-wall"
+  ]
 }

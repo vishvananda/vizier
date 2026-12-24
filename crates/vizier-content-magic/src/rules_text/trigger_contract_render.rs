@@ -644,6 +644,7 @@ fn render_per_selected_payment(
         || payment.effect_on != ResolutionPaymentOutcome::Paid
         || selection.controller != Some(TriggerPlayer::ActivePlayer)
         || selection.creator.is_some()
+        || selection.object.is_some()
     {
         return Err(RulesTextErrorKind::InvalidProgramShape(
             "each-player upkeep selection payment",

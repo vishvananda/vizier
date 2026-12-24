@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.den-of-the-bugbear-animated";
+case = "The animated Den is a red three two Goblin land that makes a tapped and attacking Goblin token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Den of the Bugbear"];
+covers = ["602.2b", "611.2a", "508.4", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f451b8f0-1ff5-4e8d-9f30-9352d83ed687" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

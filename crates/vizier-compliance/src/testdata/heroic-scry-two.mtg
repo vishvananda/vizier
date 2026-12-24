@@ -30,8 +30,9 @@ state {
 
 actions {
   A cast $spell targeting $subject;
-  A choose for $subject choice 0 = $top;
-  A choose for $subject choice 0 = [];
+  A choose for $subject choice 0 = ordered [];
+  checkpoint;
+  A choose for $subject choice 0 = ordered [$bottom, $top];
   A pass priority;
   B pass priority;
 }

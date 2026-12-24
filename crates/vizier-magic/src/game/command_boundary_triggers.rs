@@ -4,6 +4,7 @@ use super::{
     MAXIMUM_BOUNDARY_EVENTS, MagicEventKind, RulesEnvironment, RulesSource,
     can_place_boundary_triggers, stage_boundary_events, state_based, triggers,
 };
+use crate::game::trigger_rule;
 
 /// Waiting-work hook used only after the common driver finds a stable batch.
 pub(super) fn prepare_boundary_triggers(
@@ -30,6 +31,7 @@ fn materialize_boundary_triggers(
     tail: &mut BoundaryTail,
 ) -> Result<(), EngineFault> {
     collect_turn_transition_triggers(transaction, queries, tail)?;
+    let observed = tail.observed_triggers.len();
     let unobserved = tail.events.partition_point(|event| {
         tail.observed_through
             .is_some_and(|sequence| event.sequence <= sequence)
@@ -39,6 +41,11 @@ fn materialize_boundary_triggers(
         &tail.events[unobserved..],
         &mut tail.observed_triggers,
     );
+    crate::game::counter_removal_trigger::collect_in_exile(
+        queries.query(transaction.state()),
+        &tail.events[unobserved..],
+        &mut tail.observed_triggers,
+    )?;
     crate::game::plot::collect_plotted(
         queries.query(transaction.state()),
         &tail.events[unobserved..],
@@ -49,6 +56,11 @@ fn materialize_boundary_triggers(
         tail.parent,
         &mut tail.observed_triggers,
         transaction.validates_indexes(),
+    )?;
+    trigger_rule::apply_uncaused(
+        queries.query(transaction.state()),
+        &mut tail.observed_triggers,
+        observed,
     )?;
     tail.observed_through = tail.events.last().map(|event| event.sequence);
     enqueue_observed_triggers(transaction, queries, tail)
@@ -63,6 +75,7 @@ pub(super) fn collect_turn_transition_triggers(
     queries: RulesEnvironment<'_>,
     tail: &mut BoundaryTail,
 ) -> Result<(), EngineFault> {
+    let observed = tail.observed_triggers.len();
     for event in tail.events.iter().filter(|event| {
         tail.observed_through
             .is_none_or(|sequence| event.sequence > sequence)
@@ -88,7 +101,11 @@ pub(super) fn collect_turn_transition_triggers(
             )?;
         }
     }
-    Ok(())
+    trigger_rule::apply_uncaused(
+        queries.query(transaction.state()),
+        &mut tail.observed_triggers,
+        observed,
+    )
 }
 
 pub(super) fn enqueue_observed_triggers(
@@ -102,10 +119,15 @@ pub(super) fn enqueue_observed_triggers(
         queries,
         &mut tail.observed_triggers,
     )?;
-    let trigger_mutations = triggers::enqueue_triggers(
+    let mut trigger_mutations = crate::game::trigger_once_each_turn::admit_queued(
+        transaction.state(),
+        queries,
+        &mut tail.observed_triggers,
+    )?;
+    trigger_mutations.extend(triggers::enqueue_triggers(
         transaction.state(),
         std::mem::take(&mut tail.observed_triggers),
-    )?;
+    )?);
     if !trigger_mutations.is_empty() {
         let mut ignored_triggers = Vec::new();
         let mut context = BoundaryContext {
@@ -116,6 +138,7 @@ pub(super) fn enqueue_observed_triggers(
             source: RulesSource::Rule(state_based::STATE_BASED_RULE),
             deferred_life_losses: None,
             control_changes: None,
+            lifelink: Vec::new(),
         };
         let staged = stage_boundary_events(
             transaction,
@@ -165,6 +188,7 @@ fn place_boundary_triggers(
             source: RulesSource::Rule(state_based::STATE_BASED_RULE),
             deferred_life_losses: None,
             control_changes: None,
+            lifelink: Vec::new(),
         };
         let staged = stage_boundary_events(
             transaction,
@@ -178,8 +202,13 @@ fn place_boundary_triggers(
             .ok_or(EngineFault::EmptyTriggerEvent)?
             .sequence;
         tail.events.extend(staged);
-        if !observed.is_empty() {
-            let queued = triggers::enqueue_triggers(transaction.state(), observed)?;
+        let mut queued = crate::game::trigger_once_each_turn::admit_queued(
+            transaction.state(),
+            queries,
+            &mut observed,
+        )?;
+        queued.extend(triggers::enqueue_triggers(transaction.state(), observed)?);
+        if !queued.is_empty() {
             let mut ignored = Vec::new();
             let mut context = BoundaryContext {
                 pack,
@@ -189,6 +218,7 @@ fn place_boundary_triggers(
                 source: RulesSource::Rule(state_based::STATE_BASED_RULE),
                 deferred_life_losses: None,
                 control_changes: None,
+                lifelink: Vec::new(),
             };
             let staged = stage_boundary_events(
                 transaction,

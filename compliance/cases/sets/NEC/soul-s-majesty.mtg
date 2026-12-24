@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEC.soul-s-majesty";
+case = "Soul's Majesty draws three cards for the targeted 3/3, not for the other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Soul's Majesty"];
+covers = ["115.1a", "608.2h", "121.1", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "50fd4cf3-c347-4eb9-ab15-a9b0c5ea8b0f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A cast $card targeting $mine;
+}

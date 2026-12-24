@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.heir-of-the-ancient-fang";
+case = "The Heir gets its counter only once its controller has a modified creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Heir of the Ancient Fang"];
+covers = ["614.1c", "614.12", "700.9", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "6bcdbded-46f0-44b9-86ad-edd6414e7ef6" as $first { owner = A; zone = hand; }
+  card oracle "6bcdbded-46f0-44b9-86ad-edd6414e7ef6" as $second { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $first;
+  A cast $aura targeting $mine;
+  A cast $second;
+}

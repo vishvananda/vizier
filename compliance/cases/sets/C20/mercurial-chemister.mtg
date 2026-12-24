@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C20.mercurial-chemister";
+case = "Mercurial Chemister draws two cards, and another one discards a card to deal damage equal to its mana value to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Mercurial Chemister"];
+covers = ["602.2b", "121.2", "701.9a", "120.3e", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "4243baf6-9ac2-4f87-988d-3ebf5e177f3b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4243baf6-9ac2-4f87-988d-3ebf5e177f3b" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $first; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $two ability printed 2 choosing { discard = $air; target_group 1 = [$target]; };
+}

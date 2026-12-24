@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DMC.iridian-maelstrom";
+case = "Iridian Maelstrom destroys creatures of no, one, two and three colors and leaves a five color creature and noncreature permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Iridian Maelstrom"];
+covers = ["105.2", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "92cc43e5-782f-4540-bc60-3d18f357caf3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $tri { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $own_five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

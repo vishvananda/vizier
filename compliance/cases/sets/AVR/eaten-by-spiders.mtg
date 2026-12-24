@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AVR.eaten-by-spiders";
+case = "Eaten by Spiders destroys a flying creature with both Equipment attached to it, and no other Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Eaten by Spiders"];
+covers = ["701.8a", "301.5", "702.6a", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = { colorless: 3 };
+  card oracle "d4c04cec-3a0d-4e86-95ed-8d367fe7220d" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15cc068c-f424-433e-b165-8457c62a4b35" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $loose { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $sword ability printed 2 targeting $drake;
+  B activate $splitter ability printed 2 targeting $drake;
+  B activate $boots ability printed 2 targeting $other;
+  B pass priority;
+  A cast $card targeting $drake;
+}

@@ -7,7 +7,7 @@ defaults = isolated_action_v3;
 tags = ["foundation", "countered-creatures", "trample", "boundary:recipient-root-order", "persistence:countered-source-present"];
 covers = ["122.1", "508.1", "509.1", "611.3b", "613.1f", "702.19b"];
 state {
-  mana A = { blue: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card oracle "5cdeb1fe-9ce3-4088-a35c-dcfb762f76d8" as $guide { owner = A; controller = A; zone = battlefield; }
   card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; }
   card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $unrelated { owner = B; controller = B; zone = battlefield; }

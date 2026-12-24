@@ -1,0 +1,8 @@
+legal;
+$spell.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Thopter"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$source, $created_token_1, $spell];
+stack.objects = [];

@@ -6,8 +6,17 @@
     "16",
     "51"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.turn.maximum_hand_size_chosen_player"
+  ],
+  "set_cases": [
+    "set.BLC.twenty-toed-toad",
+    "set.BLC.twenty-toed-toad-alone",
+    "set.BLC.twenty-toed-toad-counters",
+    "set.BLC.twenty-toed-toad-hand",
+    "set.BLC.twenty-toed-toad-two"
+  ]
 }

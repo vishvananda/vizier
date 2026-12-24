@@ -42,11 +42,14 @@ fn render_with_policy(
     reminder: bool,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let choice = ability.mode_choice.as_ref().ok_or(invalid())?;
-    let spree = !choice.spree_costs.is_empty();
+    let costed = !choice.spree_costs.is_empty();
+    // Tiered chooses one costed mode; spree may choose every mode.
+    let tiered = costed && choice.maximum == 1;
+    let spree = costed && !tiered;
     let one_or_more = choice.minimum == 1
         && usize::from(choice.maximum) == choice.modes.len()
         && choice.modes.len() >= 2;
-    if !spree
+    if !costed
         && choice.entwine.is_none()
         && !matches!(
             (choice.minimum, choice.maximum),
@@ -57,9 +60,9 @@ fn render_with_policy(
     {
         return Err(invalid());
     }
-    if spree
+    if costed
         && (choice.minimum != 1
-            || usize::from(choice.maximum) != choice.modes.len()
+            || (spree && usize::from(choice.maximum) != choice.modes.len())
             || choice.spree_costs.len() != choice.modes.len()
             || choice.entwine.is_some()
             || choice.cleave.is_some()
@@ -67,6 +70,9 @@ fn render_with_policy(
             || choice.awaken.is_some()
             || ability.activation.is_some())
     {
+        return Err(invalid());
+    }
+    if choice.unchosen.is_some() && (choice.minimum, choice.maximum) != (1, 1) {
         return Err(invalid());
     }
     let mut output = TokenBuilder::default();
@@ -98,6 +104,23 @@ fn render_with_policy(
         "Choose one. If you control a commander as you cast this spell, you may choose both instead."
     } else if spree {
         "Spree"
+    } else if tiered {
+        "Tiered"
+    } else if choice.chooser == crate::ModeChooser::Random {
+        "choose one at random —"
+    } else if choice.chooser == crate::ModeChooser::Opponent {
+        "An opponent chooses one —"
+    } else if let Some(history) = choice.unchosen {
+        match (history, ability.trigger.is_some()) {
+            (crate::ModeHistory::ThisTurn, true) => {
+                "choose one that hasn't been chosen this turn —"
+            }
+            (crate::ModeHistory::ThisTurn, false) => {
+                "Choose one that hasn't been chosen this turn —"
+            }
+            (crate::ModeHistory::ThisGame, true) => "choose one that hasn't been chosen —",
+            (crate::ModeHistory::ThisGame, false) => "Choose one that hasn't been chosen —",
+        }
     } else if choice.allow_repetition {
         if choice.minimum != 3 || choice.maximum != 3 {
             return Err(invalid());
@@ -160,6 +183,13 @@ fn render_with_policy(
             .clone_from(&mode.continuous_programs);
         if spree {
             output.text("\n+ ");
+            output.extend(super::fragments::mana_cost_tokens(
+                catalog,
+                choice.spree_costs[index],
+            )?);
+            output.text(" — ");
+        } else if tiered {
+            output.text("\n• ");
             output.extend(super::fragments::mana_cost_tokens(
                 catalog,
                 choice.spree_costs[index],

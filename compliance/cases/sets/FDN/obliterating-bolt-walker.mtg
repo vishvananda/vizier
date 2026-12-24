@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.obliterating-bolt-walker";
+case = "Obliterating Bolt deals 4 damage to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Obliterating Bolt"];
+covers = ["120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "57fe941c-a830-4570-afe2-18f93c7a7b84" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card targeting $walker;
+}

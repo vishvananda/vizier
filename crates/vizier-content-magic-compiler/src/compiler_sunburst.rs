@@ -1,13 +1,4 @@
 //! Oracle recognition for sunburst, including modular's variable entry amount.
-use crate::{AbilityAst, EffectSpec};
-
-pub(super) fn sunburst() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Sunburst),
-        "keyword.sunburst",
-        "keyword.sunburst.entry",
-    )
-}
 
 pub(super) fn is_sunburst(ability: &crate::CompiledAbility) -> bool {
     ability.program == vizier_content_magic::sunburst::program()

@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.SOC.lattice-library";
+case = "Lattice Library makes a Fractal with its two study counters when it enters and for only the first X spell of a later turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Lattice Library"];
+covers = ["614.1c", "603.6a", "603.2", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0030578c-afaf-4072-a62b-2510bdceb64a" as $card { owner = A; zone = hand; }
+  card oracle "cdf9fab2-bfdb-4bf3-a06a-b21e07600e23" as $same { owner = A; zone = hand; }
+  card oracle "cdf9fab2-bfdb-4bf3-a06a-b21e07600e23" as $theirs { owner = B; zone = hand; }
+  card oracle "cdf9fab2-bfdb-4bf3-a06a-b21e07600e23" as $first { owner = A; zone = hand; }
+  card oracle "cdf9fab2-bfdb-4bf3-a06a-b21e07600e23" as $next { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A cast $same choosing { variable x = 0; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast $theirs choosing { variable x = 0; };
+  B pass priority;
+  A cast $first choosing { variable x = 0; };
+  B pass priority;
+  A cast $next choosing { variable x = 0; };
+}

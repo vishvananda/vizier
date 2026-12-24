@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.grouped_typecycling_forest";
+case = "The second typecycling ability searches for its own land subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "typecycling", "search", "discard", "shuffle"];
+covers = ["602.2b", "702.29d", "701.23a", "701.24a"];
+
+state {
+  mana A = { colorless: 2 };
+  card oracle "d0a3b261-3daf-4082-8bc5-e66326a6c382" as $cycler { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $match { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = $match;
+}

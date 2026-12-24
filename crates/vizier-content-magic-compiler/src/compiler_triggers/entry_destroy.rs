@@ -1,31 +1,7 @@
 //! Source entry composes the existing targeted destruction and trigger owners.
-use crate::{AbilityAst, EffectRecipient, EffectSpec, TargetSpecPredicate};
-
-pub(crate) fn entry_destroy(
-    predicate: TargetSpecPredicate,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut ast = super::source_entry_trigger_ast(
-        None,
-        None,
-        vec![EffectSpec::DestroyObject {
-            recipient: EffectRecipient::Target,
-            regeneration_allowed: true,
-        }],
-    );
-    let AbilityAst::TriggeredEffects { targets, .. } = &mut ast else {
-        unreachable!("source entry constructor returns a triggered ability");
-    };
-    targets.push(crate::ability_spec::one(predicate));
-    (
-        ast,
-        "trigger.source_enters_destroy_target",
-        "trigger.source_enters_destroy_target",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{
         AbilityZone, PermanentType, TargetSpecPredicate, TriggerEventKind, TriggerSubject,
     };
@@ -53,12 +29,13 @@ pub(crate) mod tests {
                     TargetSpecPredicate::PermanentTypes(vec![kind])
                 )]
             );
-            assert_eq!(
-                ability.spec.effects,
-                [EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed: true,
-                }]
+            assert!(crate::catalog_builder::display::is_node_lowered(ability));
+            assert!(
+                crate::compiler_drk_capability_tests::steps(ability).contains(
+                    &crate::compiler_drk_capability_tests::Step::Action(
+                        vizier_rules::ActionKind::DestroyObject
+                    )
+                )
             );
         }
     }

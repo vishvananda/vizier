@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOI.lamplighter-of-selhoff-bear";
+case = "Grizzly Bears is no other Zombie for the first Lamplighter of Selhoff, while the second one finds the first and loots";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Lamplighter of Selhoff"];
+covers = ["603.4", "603.6a", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 8 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a88c5540-a242-49bc-a725-39b9fda085c3" as $first { owner = A; zone = hand; }
+  card oracle "a88c5540-a242-49bc-a725-39b9fda085c3" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $pitch { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $left;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $pitch;
+}

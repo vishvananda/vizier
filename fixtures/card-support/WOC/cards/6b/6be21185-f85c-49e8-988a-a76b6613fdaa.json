@@ -6,8 +6,14 @@
     "17",
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.granted_abilities.two_attack_grants"
+  ],
+  "set_cases": [
+    "set.WOC.giant-inheritance",
+    "set.WOC.giant-inheritance-return"
+  ]
 }

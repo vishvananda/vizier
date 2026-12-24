@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.trigger_types.opposing";
+case = "An artifact creature controlled by the opponent does not trigger Al Bhed Salvagers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "death", "trigger", "persistence:trigger-types-opposing"];
+covers = ["205.2b", "603.2c", "603.6c", "603.10a", "700.4"];
+
+state {
+  card oracle "43f81514-e812-4e17-9b1a-704c136d8ffd" as $watcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 1, red: 1 };
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $dying { owner = A; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $dying hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

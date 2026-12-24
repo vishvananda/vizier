@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ability_kinds.otherwise_white_host_gets_bonus";
+case = "A white enchanted creature gets the change of the condition";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+state {
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "1521f26b-9972-4e95-9e14-3ccbb078a1c8" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

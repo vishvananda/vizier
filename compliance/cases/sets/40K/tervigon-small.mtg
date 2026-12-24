@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.40K.tervigon-small";
+case = "With X = 4 Tervigon gets four counters and draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Tervigon"];
+covers = ["702.156a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 }; mana B = {};
+  card oracle "a82842b8-cc2e-44fa-b869-7bccc16ca74f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+}

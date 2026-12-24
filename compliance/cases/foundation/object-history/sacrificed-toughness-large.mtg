@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.object_history.sacrificed_toughness_large";
+case = "Witch's Oven reads the toughness that the sacrificed creature had on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-history", "persistence:object-history-sacrificed-toughness-large"];
+covers = ["122.1a", "608.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8fa0fe02-2452-4386-8e0c-165757b0f0a3" as $oven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $oven ability printed 1 hold choosing { sacrifice = $victim; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

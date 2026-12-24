@@ -354,6 +354,7 @@ fn scheduled_public_choices_require_schema_113_and_typed_trigger_captures() {
                 definition: vizier_content_magic::AbilityDefId::from_index(0),
                 owner: PlayerId(1),
                 controller: PlayerId(1),
+                color_words: Vec::new(),
                 captures: vec![vizier_magic::SemanticTriggerCapture::BasicLandType(
                     land_type,
                 )],
@@ -568,6 +569,7 @@ fn first_damage_order_round_trips_bound_options() {
             mana_kind: Some(999),
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }),
     );
     assert_eq!(rejection(&pack, &bad_mana), WireErrorKind::UnknownEnum);
@@ -762,6 +764,15 @@ fn balance_discard_placement_round_trips_bound_history() {
         .expect("placement");
     placement.prior.clear();
     placement.random_count = 2;
+    let mut invalid_subject = random.clone();
+    for tag in [3, u32::MAX] {
+        invalid_subject
+            .pending_discard_placement
+            .as_mut()
+            .expect("placement")
+            .subject_kind = tag;
+        assert!(decode_reference_graph(&invalid_subject.encode_to_vec(), &pack).is_err());
+    }
     let random_graph = decode_reference_graph(&random.encode_to_vec(), &pack).expect("random");
     assert_eq!(
         decode_reference_graph(
@@ -1012,12 +1023,14 @@ fn temporary_revealed_draws_round_trip_without_hidden_neighbors() {
         definition,
         owner: message.viewer,
         depth: 0,
+        perpetual: Vec::new(),
     });
     message.prior_revealed_draws = vec![proto::RevealedDrawCard {
         handle: hand_handle + 100_001,
         definition,
         owner: message.viewer,
         depth: 1,
+        perpetual: Vec::new(),
     }];
     let graph = decode_reference_graph(&message.encode_to_vec(), &pack).expect("revealed draw");
     assert_eq!(
@@ -1056,6 +1069,7 @@ fn positioned_library_card_round_trips_without_hidden_neighbors() {
         definition: hand.definition,
         owner: message.viewer,
         depth: 0,
+        perpetual: Vec::new(),
     }];
     let graph = decode_reference_graph(&message.encode_to_vec(), &pack).expect("known library");
     assert_eq!(graph.visible_library.len(), 1);
@@ -1115,6 +1129,7 @@ fn visible_other_hand_round_trips_without_hidden_neighbors() {
         handle: message.recipient_hand[0].handle + 200_000,
         definition,
         owner: if message.viewer == 1 { 2 } else { 1 },
+        perpetual: Vec::new(),
     }];
     let graph = decode_reference_graph(&message.encode_to_vec(), &pack).expect("visible hand");
     assert_eq!(graph.visible_other_hands.len(), 1);

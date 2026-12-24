@@ -1,13 +1,17 @@
+#[path = "evaluator_player_extremes.rs"]
+mod player_extremes;
 #[path = "evaluator_query_boolean.rs"]
 mod query_boolean;
 #[path = "evaluator_query_kinds.rs"]
 mod query_kinds;
 use crate::state::{EvaluatedProposal, EvaluatedZoneMove};
 use query_kinds::is_runtime_query;
+pub(in crate::game) use query_kinds::reads_resolution;
 use std::collections::BTreeSet;
 use std::fmt;
 pub(super) use token_creation::meld;
 
+use vizier_content_magic::continuous_group::continuous_group;
 use vizier_content_magic::{BasicLandType, GrantedKeyword, PermanentType, TokenDefId};
 use vizier_core::PlayerId;
 use vizier_rules::{
@@ -122,9 +126,18 @@ mod ordered_resolution_action_tests;
 #[cfg(test)]
 #[path = "evaluator_owner_action_tests.rs"]
 mod owner_action_tests;
+#[path = "evaluator_payment.rs"]
+mod payment;
 #[cfg(test)]
 #[path = "evaluator_phase_mana_tests.rs"]
 mod phase_mana_tests;
+#[path = "evaluator_predicate.rs"]
+mod predicate;
+#[path = "evaluator_relation_query.rs"]
+mod relation_query;
+pub(in crate::game) use predicate::{
+    ChosenQuality, PredicateInput, chosen_quality, holds as predicate_holds, object_number,
+};
 #[cfg(test)]
 #[path = "evaluator_prevention_tests.rs"]
 mod prevention_tests;
@@ -160,12 +173,11 @@ pub(super) mod sequence;
 #[cfg(test)]
 #[path = "evaluator_sequence_tests.rs"]
 mod sequence_tests;
+#[path = "evaluator_shared_values.rs"]
+mod shared_values;
 #[cfg(test)]
 #[path = "evaluator_source_counter_life_tests.rs"]
 mod source_counter_life_tests;
-#[cfg(test)]
-#[path = "evaluator_spell_mastery_tests.rs"]
-mod spell_mastery_tests;
 #[cfg(test)]
 #[path = "evaluator_target_player_mana_tests.rs"]
 mod target_player_mana_tests;
@@ -197,12 +209,16 @@ pub(in crate::game) use work::operation_work;
 mod work_tests;
 
 pub(super) use effect::{
-    ChosenSourceFilter, CoreActionEffect, DestroySelection, HandDiscardFilter, ObjectSetZoneChange,
-    ProgramCapture, ProgramCaptureValue, ProgramEffect, RelocationEffects,
+    ChosenSourceFilter, CoreActionEffect, DestroySelection, ExileViewer, HandDiscardFilter,
+    ObjectSetZoneChange, ProgramCapture, ProgramCaptureValue, ProgramEffect, RelocationEffects,
+    TokenAttack,
 };
 pub use runtime::RegionObjectKnowledge;
 use runtime::RegisterFile;
-pub(super) use runtime::{RuntimeLookup, RuntimeQueries, RuntimeRegionObjects, RuntimeValue};
+pub(in crate::game) use runtime::{CastOriginRead, StackTargets};
+pub(super) use runtime::{
+    QualityValue, RuntimeLookup, RuntimeQueries, RuntimeRegionObjects, RuntimeValue,
+};
 use values::positive_mana_amount;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -252,6 +268,8 @@ pub enum EvaluationError {
     MissingObjectOwner,
     MissingRegion,
     MissingSelectorQuery(SelectorKind),
+    /// An object predicate atom could not be answered for a member.
+    MissingPredicateQuery,
     MissingStateQuery(QueryKind),
     UnavailableSelectorQuery(SelectorKind),
     UnavailableStateQuery(QueryKind),
@@ -351,6 +369,7 @@ impl fmt::Display for EvaluationError {
             Self::MissingSelectorQuery(kind) => {
                 write!(formatter, "selector query {kind:?} failed")
             }
+            Self::MissingPredicateQuery => write!(formatter, "object predicate query failed"),
             Self::MissingStateQuery(kind) => write!(formatter, "state query {kind:?} failed"),
             Self::UnavailableSelectorQuery(kind) => {
                 write!(formatter, "selector query {kind:?} needs unavailable state")
@@ -471,6 +490,9 @@ fn evaluate_query(
     registers: &mut RegisterFile,
     state: &mut EvaluationState,
 ) -> Result<(), EvaluationError> {
+    // ForEach reuses the output register. Absence in an earlier iteration
+    // must not suppress a later lookup of a different object (CR 608.2c).
+    state.invalid_registers.remove(&out.index);
     if has_invalid_register(inputs, &state.invalid_registers) {
         state.invalid_registers.insert(out.index);
     } else if kind == QueryKind::ActivePlayer {
@@ -519,7 +541,52 @@ fn evaluate_query(
         }
     } else if matches!(
         kind,
-        QueryKind::CurrentObject | QueryKind::ImmediateSuccessor
+        QueryKind::DefendingPlayer | QueryKind::AttachedPlayer | QueryKind::ChosenPlayer
+    ) {
+        let [object] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        match queries.object_player(kind, object_value(registers, object.index)?) {
+            RuntimeLookup::Present(player) => {
+                registers.insert(out.index, RuntimeValue::Player(player));
+            }
+            RuntimeLookup::Absent => {
+                state.invalid_registers.insert(out.index);
+            }
+            RuntimeLookup::Unavailable => return Err(EvaluationError::UnavailableStateQuery(kind)),
+        }
+    } else if kind == QueryKind::AttackedRecipient {
+        let [object] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        match queries.attacked_recipient(object_value(registers, object.index)?) {
+            RuntimeLookup::Present(recipient) => {
+                registers.insert(out.index, RuntimeValue::Target(recipient));
+            }
+            RuntimeLookup::Absent => {
+                state.invalid_registers.insert(out.index);
+            }
+            RuntimeLookup::Unavailable => return Err(EvaluationError::UnavailableStateQuery(kind)),
+        }
+    } else if kind == QueryKind::AnnouncedShare {
+        let [target, ability, group, total] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        let share = announced_share(queries, (*target, *ability, *group, *total), registers)?;
+        registers.insert(out.index, RuntimeValue::Int(share));
+    } else if kind == QueryKind::SoleObject {
+        let [objects] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        if let [only] = object_set_value(registers, objects.index)? {
+            let only = only.clone();
+            registers.insert(out.index, RuntimeValue::Object(only));
+        } else {
+            state.invalid_registers.insert(out.index);
+        }
+    } else if matches!(
+        kind,
+        QueryKind::CurrentObject | QueryKind::ObjectInformation | QueryKind::ImmediateSuccessor
     ) {
         let [object] = inputs else {
             return Err(EvaluationError::UnsupportedOperation("Query"));
@@ -527,6 +594,8 @@ fn evaluate_query(
         let reference = object_value(registers, object.index)?;
         let current = if kind == QueryKind::ImmediateSuccessor {
             queries.immediate_successor(reference)
+        } else if kind == QueryKind::ObjectInformation {
+            queries.object_information(reference)
         } else {
             queries.current_object(reference)
         };
@@ -586,6 +655,34 @@ fn evaluate_select(
     Ok(())
 }
 
+fn evaluate_select_matching(
+    queries: &dyn RuntimeQueries,
+    operation: &Operation,
+    registers: &mut RegisterFile,
+    state: &mut EvaluationState,
+) -> Result<(), EvaluationError> {
+    let Operation::SelectMatching {
+        out,
+        objects,
+        predicate,
+        inputs,
+        maximum,
+    } = operation
+    else {
+        unreachable!("predicate selection dispatcher only accepts SelectMatching")
+    };
+    if state.invalid_registers.contains(&objects.index)
+        || has_invalid_register(inputs, &state.invalid_registers)
+    {
+        state.invalid_registers.insert(out.index);
+    } else {
+        let selected =
+            predicate::select(queries, *objects, predicate, inputs, *maximum, registers)?;
+        registers.insert(out.index, selected);
+    }
+    Ok(())
+}
+
 fn evaluate_resolve_region(
     queries: &dyn RuntimeQueries,
     operation: &Operation,
@@ -621,6 +718,22 @@ fn evaluate_capture(
     let Operation::Capture { capture_tag, value } = operation else {
         unreachable!("capture dispatcher only accepts capture operations")
     };
+    // An event role only directs the binding of a parameter. A schedule or
+    // a replacement that this program creates does not receive it.
+    if vizier_content_magic::EventRole::is_capture_tag(*capture_tag) {
+        return Ok(());
+    }
+    if vizier_rules::choice_prefix::gathered_capture(*capture_tag) {
+        return gather(*capture_tag, *value, registers, state);
+    }
+    // A continuous creation reads the range of tags written last.
+    let group = continuous_group(*capture_tag);
+    state
+        .captures
+        .retain(|tag, _| continuous_group(*tag) <= group);
+    state
+        .invalid_captures
+        .retain(|tag| continuous_group(*tag) <= group);
     if state.invalid_registers.contains(&value.index) {
         state.captures.remove(capture_tag);
         state.invalid_captures.insert(*capture_tag);
@@ -634,6 +747,53 @@ fn evaluate_capture(
     Ok(())
 }
 
+/// Add what one visit of a loop names to the set that the loop gathers. The
+/// work is linear in the added items.
+fn gather(
+    capture_tag: u16,
+    value: Register,
+    registers: &RegisterFile,
+    state: &mut EvaluationState,
+) -> Result<(), EvaluationError> {
+    if state.invalid_registers.contains(&value.index) {
+        return Ok(());
+    }
+    let added = require(registers, value.index, value.value_type)?.clone();
+    let held = state.captures.entry(capture_tag).or_insert_with(|| {
+        if matches!(value.value_type, ValueType::Player | ValueType::PlayerSet) {
+            RuntimeValue::PlayerSet(Vec::new())
+        } else {
+            RuntimeValue::ObjectSet(Vec::new())
+        }
+    });
+    let expected = held.value_type();
+    if let (RuntimeValue::PlayerSet(players), RuntimeValue::Player(player)) = (&mut *held, &added) {
+        players.push(*player);
+    } else if let (RuntimeValue::PlayerSet(players), RuntimeValue::PlayerSet(added)) =
+        (&mut *held, &added)
+    {
+        if players.len() + added.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+            return Err(EvaluationError::UnsupportedOperation(
+                "amounts of players past their bound",
+            ));
+        }
+        players.extend_from_slice(added);
+    } else if let (RuntimeValue::ObjectSet(objects), RuntimeValue::ObjectSet(added)) =
+        (&mut *held, &added)
+    {
+        objects.extend_from_slice(added);
+    } else if let (RuntimeValue::ObjectSet(objects), RuntimeValue::Object(added)) = (held, &added) {
+        objects.push(added.clone());
+    } else {
+        return Err(EvaluationError::RegisterType {
+            register: value.index,
+            expected,
+            actual: value.value_type,
+        });
+    }
+    Ok(())
+}
+
 fn evaluate_result_proposal(
     out: Register,
     kind: ProposalKind,
@@ -642,11 +802,31 @@ fn evaluate_result_proposal(
     state: &mut EvaluationState,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    if has_invalid_register(inputs, &state.invalid_registers) {
+    // An absent source cannot lose counters. Its untargeted trigger
+    // still resolves (113.7a). The entry point has already checked the
+    // legality of declared targets (608.2b).
+    if kind == ProposalKind::CounterChange
+        && let [recipient, _, _] = inputs
+        && state.invalid_registers.contains(&recipient.index)
+    {
+        registers.insert(out.index, RuntimeValue::Int(0));
+    } else if has_invalid_register(inputs, &state.invalid_registers) {
         state.invalid_registers.insert(out.index);
     } else {
         evaluate_proposal_with_result(out, kind, inputs, registers, effects)?;
-        let pending = if matches!(kind, ProposalKind::ZoneMove | ProposalKind::DestroyObjects) {
+        if kind == ProposalKind::CounterChange {
+            // No value exists before staging. The resolution cursor binds
+            // the actual count before the next instruction may read it.
+            return Ok(());
+        }
+        // A creation's set stays empty until the cursor commits it.
+        let pending = if matches!(
+            kind,
+            ProposalKind::ZoneMove
+                | ProposalKind::DestroyObjects
+                | ProposalKind::CreateToken
+                | ProposalKind::CreateTokenCopy
+        ) {
             RuntimeValue::ObjectSet(Vec::new())
         } else {
             RuntimeValue::DamageResult(out.index)
@@ -661,6 +841,14 @@ fn evaluate_integer_operation(
     registers: &mut RegisterFile,
     state: &mut EvaluationState,
 ) -> Result<(), EvaluationError> {
+    if let Operation::IntegerFunction {
+        out,
+        function,
+        inputs,
+    } = operation
+    {
+        return integer::function(*out, *function, inputs, registers, state);
+    }
     if let Operation::CheckedNegate { out, input } = operation {
         if state.invalid_registers.contains(&input.index) {
             state.invalid_registers.insert(out.index);
@@ -753,6 +941,13 @@ fn evaluate_runtime_query(
         (QueryKind::SpellManaSpent, [color]) => {
             mana_spent::evaluate(queries, out, *color, registers)
         }
+        (QueryKind::PermanentCastingMana, [selector]) => {
+            let amount = queries
+                .permanent_casting_mana(int_value(registers, selector.index)?)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(amount));
+            Ok(())
+        }
         (QueryKind::ObjectCastingManaColors, [object]) => {
             let count = queries
                 .object_casting_mana_colors(object_value(registers, object.index)?)
@@ -770,6 +965,41 @@ fn evaluate_runtime_query(
         (QueryKind::SpellManaColorsSpent, []) => {
             let count = queries
                 .spell_mana_colors_spent()
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(count));
+            Ok(())
+        }
+        (QueryKind::SpellTimesKicked, []) => {
+            let count = queries
+                .spell_times_kicked()
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(count));
+            Ok(())
+        }
+        (QueryKind::ConjureMark, []) => {
+            let mark = queries
+                .conjure_mark()
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(mark));
+            Ok(())
+        }
+        (QueryKind::IntensityAdded, [card]) => {
+            let added = queries
+                .intensity_added(object_value(registers, card.index)?)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Int(added));
+            Ok(())
+        }
+        (QueryKind::ConjuredSince, [mark]) => {
+            let cards = queries
+                .conjured_since(int_value(registers, mark.index)?)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::ObjectSet(cards));
+            Ok(())
+        }
+        (QueryKind::AbilityResolutionsThisTurn, []) => {
+            let count = queries
+                .ability_resolutions_this_turn()
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;
             registers.insert(out.index, RuntimeValue::Int(count));
             Ok(())
@@ -807,6 +1037,13 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Player(value));
             Ok(())
         }
+        (QueryKind::ModeChooser, []) => {
+            let value = queries
+                .mode_chooser()
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Player(value));
+            Ok(())
+        }
         (QueryKind::SpellUsedTeamwork, []) => {
             let paid = queries
                 .spell_used_teamwork()
@@ -826,6 +1063,17 @@ fn evaluate_runtime_query(
                 .spell_was_kicked()
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;
             registers.insert(out.index, RuntimeValue::Bool(times_kicked));
+            Ok(())
+        }
+        (QueryKind::SpellCastTest, [code]) => {
+            let test = u16::try_from(int_value(registers, code.index)?)
+                .ok()
+                .and_then(vizier_content_magic::CastTest::from_code)
+                .ok_or(EvaluationError::UnsupportedOperation("cast test"))?;
+            let holds = queries
+                .spell_cast_test(test)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Bool(holds));
             Ok(())
         }
         (QueryKind::SpellProwlPaid, []) => {
@@ -863,6 +1111,66 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(count));
             Ok(())
         }
+        (QueryKind::StackCopiesOfCards, [cards]) => {
+            let count = queries
+                .stack_copies_of(object_set_value(registers, cards.index)?)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            let count = i64::try_from(count).map_err(|_| EvaluationError::IntegerOverflow)?;
+            registers.insert(out.index, RuntimeValue::Int(count));
+            Ok(())
+        }
+        (QueryKind::CounterKindTag, [kind]) => {
+            let RuntimeValue::CounterKind(id) = require(registers, kind.index, kind.value_type)?
+            else {
+                return Err(EvaluationError::UnsupportedOperation(
+                    "tag of another value",
+                ));
+            };
+            let tag = vizier_rules::CounterKind::ALL
+                .iter()
+                .copied()
+                .find(|counter| crate::game::counter_kind::kind_id(*counter) == *id)
+                .ok_or(EvaluationError::UnsupportedOperation(
+                    "counter kind without a tag",
+                ))?
+                .runtime_tag();
+            registers.insert(out.index, RuntimeValue::Int(tag));
+            Ok(())
+        }
+        (QueryKind::PlayerSetSize, [players]) => {
+            let values = player_set_value(registers, players.index)?;
+            let count =
+                i64::try_from(values.len()).map_err(|_| EvaluationError::IntegerOverflow)?;
+            registers.insert(out.index, RuntimeValue::Int(count));
+            Ok(())
+        }
+        (QueryKind::PlayerCopies, [player, count]) => {
+            let player = player_value(registers, player.index)?;
+            let count = usize::try_from(int_value(registers, count.index)?)
+                .ok()
+                .filter(|count| *count <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
+                .ok_or(EvaluationError::UnsupportedOperation(
+                    "amounts of players past their bound",
+                ))?;
+            registers.insert(out.index, RuntimeValue::PlayerSet(vec![player; count]));
+            Ok(())
+        }
+        (QueryKind::PlayerCount, [player, players]) => {
+            let player = player_value(registers, player.index)?;
+            let found = player_set_value(registers, players.index)?
+                .iter()
+                .filter(|named| **named == player)
+                .count();
+            let found = i64::try_from(found).map_err(|_| EvaluationError::IntegerOverflow)?;
+            registers.insert(out.index, RuntimeValue::Int(found));
+            Ok(())
+        }
+        (QueryKind::PlayerInSet, [player, players]) => {
+            let player = player_value(registers, player.index)?;
+            let found = player_set_value(registers, players.index)?.contains(&player);
+            registers.insert(out.index, RuntimeValue::Bool(found));
+            Ok(())
+        }
         (QueryKind::Controller, [object]) => {
             let object = object_value(registers, object.index)?;
             let controller = queries
@@ -894,6 +1202,25 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Player(opponent));
             Ok(())
         }
+        (QueryKind::PlayerSeatedAfter, [player, seats]) => {
+            let player = player_value(registers, player.index)?;
+            let seats = int_value(registers, seats.index)?;
+            // The turn order from the active player keeps the seats in order
+            // and holds only the players in the game.
+            let players = queries.players_in_turn_order();
+            let seat = players
+                .iter()
+                .position(|candidate| *candidate == player)
+                .zip(i64::try_from(players.len()).ok())
+                .and_then(|(seat, count)| {
+                    let seat = i64::try_from(seat).ok()?.checked_add(seats)?;
+                    usize::try_from(seat.rem_euclid(count)).ok()
+                })
+                .and_then(|seat| players.get(seat).copied())
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            registers.insert(out.index, RuntimeValue::Player(seat));
+            Ok(())
+        }
         (QueryKind::OpponentsAtLeast, [player, minimum]) => {
             let minimum = u16::try_from(int_value(registers, minimum.index)?)
                 .map_err(|_| EvaluationError::UnsupportedOperation("opponent threshold"))?;
@@ -901,6 +1228,12 @@ fn evaluate_runtime_query(
                 .opponents_at_least(player_value(registers, player.index)?, minimum)
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;
             registers.insert(out.index, RuntimeValue::Bool(matches));
+            Ok(())
+        }
+        (QueryKind::SamePlayer, [left, right]) => {
+            let same =
+                player_value(registers, left.index)? == player_value(registers, right.index)?;
+            registers.insert(out.index, RuntimeValue::Bool(same));
             Ok(())
         }
         (QueryKind::PlayersAreOpponents, [left, right]) => {
@@ -925,7 +1258,9 @@ fn evaluate_state_query(
     registers: &mut RegisterFile,
 ) -> Result<(), EvaluationError> {
     if counter_query::evaluate(queries, out, kind, inputs, registers)?
+        || player_extremes::evaluate(queries, out, kind, inputs, registers)?
         || attack_history::evaluate(queries, out, kind, inputs, registers)?
+        || relation_query::evaluate(queries, out, kind, inputs, registers)?
         || bloodthirst::evaluate(queries, out, kind, inputs, registers)?
         || infusion::evaluate(queries, out, kind, inputs, registers)?
         || revolt::evaluate(queries, out, kind, inputs, registers)?
@@ -933,6 +1268,19 @@ fn evaluate_state_query(
         || transform_query::evaluate(queries, out, kind, inputs, registers)?
         || object_numeric::evaluate(queries, out, kind, inputs, registers)?
     {
+        return Ok(());
+    }
+    if let (QueryKind::TurnWindow, [player, window]) = (kind, inputs) {
+        let tag = int_value(registers, window.index)?;
+        let open = u8::try_from(tag)
+            .ok()
+            .and_then(vizier_rules::TurnWindow::from_tag)
+            .and_then(|window| {
+                let player = player_value(registers, player.index).ok()?;
+                queries.turn_window_is_open(player, window)
+            })
+            .ok_or(EvaluationError::MissingStateQuery(kind))?;
+        registers.insert(out.index, RuntimeValue::Bool(open));
         return Ok(());
     }
     if let (QueryKind::ObjectDealtDamageToOpponentThisTurn, [object, player]) = (kind, inputs) {
@@ -1048,8 +1396,14 @@ fn evaluate_state_query(
         (QueryKind::PlayerSpeed, [player]) => queries
             .player_speed(player_value(registers, player.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
+        (QueryKind::OpponentCount, [player]) => queries
+            .opponent_count(player_value(registers, player.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::PlayerLifeTotal, [player]) => queries
             .player_life_total(player_value(registers, player.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?,
+        (QueryKind::PlayerStartingLife, [player]) => queries
+            .player_starting_life(player_value(registers, player.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::ControlledBasicLandTypeCount, [player]) => queries
             .controlled_basic_land_type_count(player_value(registers, player.index)?)
@@ -1069,6 +1423,9 @@ fn evaluate_state_query(
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::PlayerDamageThisTurn, [player]) => queries
             .player_damage_this_turn(player_value(registers, player.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?,
+        (QueryKind::PlayerLifeGainedThisTurn, [player]) => queries
+            .player_life_gained_this_turn(player_value(registers, player.index)?)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::PlayerDamageByPermanentTypeThisTurn, [player, permanent_type]) => {
             let mask = int_value(registers, permanent_type.index)?;
@@ -1186,6 +1543,35 @@ fn evaluate_zone_move(
     })
 }
 
+/// The share that was announced for one target, after a check of the total.
+fn announced_share(
+    queries: &dyn RuntimeQueries,
+    (target, ability, group, total): (
+        vizier_rules::Register,
+        vizier_rules::Register,
+        vizier_rules::Register,
+        vizier_rules::Register,
+    ),
+    registers: &RegisterFile,
+) -> Result<i64, EvaluationError> {
+    let ability = ability_value(registers, ability.index)?;
+    let group = int_value(registers, group.index)?;
+    let expected = int_value(registers, total.index)?;
+    let total = queries
+        .selected_target_division_total(ability, group)
+        .ok_or(EvaluationError::MissingTargetDivision)?;
+    if total != expected {
+        return Err(EvaluationError::InvalidTargetDivision {
+            expected,
+            actual: total,
+        });
+    }
+    let target = target_value(registers, target.index)?;
+    queries
+        .selected_target_division(target, group)
+        .ok_or(EvaluationError::MissingTargetDivision)
+}
+
 fn evaluate_proposal(
     queries: &dyn RuntimeQueries,
     kind: ProposalKind,
@@ -1200,22 +1586,8 @@ fn evaluate_proposal(
                 && group.value_type == ValueType::Int
                 && amount.value_type == ValueType::Int =>
         {
-            let ability = ability_value(registers, ability.index)?;
-            let group = int_value(registers, group.index)?;
-            let expected = int_value(registers, amount.index)?;
-            let total = queries
-                .selected_target_division_total(ability, group)
-                .ok_or(EvaluationError::MissingTargetDivision)?;
-            if total != expected {
-                return Err(EvaluationError::InvalidTargetDivision {
-                    expected,
-                    actual: total,
-                });
-            }
+            let amount = announced_share(queries, (*target, *ability, *group, *amount), registers)?;
             let target = target_value(registers, target.index)?.clone();
-            let amount = queries
-                .selected_target_division(&target, group)
-                .ok_or(EvaluationError::MissingTargetDivision)?;
             effects.push(ProgramEffect::Damage { target, amount });
             Ok(())
         }
@@ -1282,29 +1654,8 @@ fn evaluate_proposal(
             });
             Ok(())
         }
-        (
-            ProposalKind::CreateToken,
-            [definition, player, count]
-            | [definition, player, count, _]
-            | [definition, player, count, _, _],
-        ) => {
-            effects.push(token_creation::evaluate(
-                registers,
-                inputs,
-                [*definition, *player, *count],
-            )?);
-            Ok(())
-        }
-        (ProposalKind::CreateTokenCopy, [_, _, _, _]) => {
-            copy_tokens::evaluate(inputs, registers, effects)
-        }
-        (ProposalKind::CreateTokenCopy, [target, definition, player]) => {
-            effects.push(ProgramEffect::CreateCopyToken {
-                definition: token_definition_value(registers, definition.index)?,
-                controller: player_value(registers, player.index)?,
-                target: target_value(registers, target.index)?.clone(),
-            });
-            Ok(())
+        (ProposalKind::CreateToken | ProposalKind::CreateTokenCopy, _) => {
+            evaluate_creation(kind, inputs, registers, effects)
         }
         (ProposalKind::Discard, [object]) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::DiscardObject {
@@ -1354,6 +1705,12 @@ fn evaluate_proposal_with_result(
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
+    if matches!(
+        kind,
+        ProposalKind::CreateToken | ProposalKind::CreateTokenCopy
+    ) {
+        return evaluate_creation(kind, inputs, registers, effects);
+    }
     let effect = match (kind, inputs) {
         (ProposalKind::ZoneMove, [objects, destination, controller, owner, tapped]) => {
             ProgramEffect::MoveObjectsWithResult {
@@ -1363,6 +1720,57 @@ fn evaluate_proposal_with_result(
                     .then(|| player_value(registers, controller.index))
                     .transpose()?,
                 enters_tapped: bool_value(registers, tapped.index)?,
+                entry_counters: None,
+                face_down: None,
+            }
+        }
+        (ProposalKind::ZoneMove, [objects, destination, controller, owner, tapped, viewer]) => {
+            ProgramEffect::MoveObjectsWithResult {
+                objects: bounded_result_objects(registers, *objects)?.to_vec(),
+                destination: region_value(registers, destination.index)?,
+                controller: (!bool_value(registers, owner.index)?)
+                    .then(|| player_value(registers, controller.index))
+                    .transpose()?,
+                enters_tapped: bool_value(registers, tapped.index)?,
+                entry_counters: None,
+                face_down: Some(if viewer.value_type == vizier_rules::ValueType::Player {
+                    ExileViewer::Player(player_value(registers, viewer.index)?)
+                } else if bool_value(registers, viewer.index)? {
+                    ExileViewer::Looker(player_value(registers, controller.index)?)
+                } else {
+                    ExileViewer::Nobody
+                }),
+            }
+        }
+        (
+            ProposalKind::ZoneMove,
+            [
+                objects,
+                destination,
+                controller,
+                owner,
+                tapped,
+                counter,
+                amount,
+            ],
+        ) => ProgramEffect::MoveObjectsWithResult {
+            objects: bounded_result_objects(registers, *objects)?.to_vec(),
+            destination: region_value(registers, destination.index)?,
+            controller: (!bool_value(registers, owner.index)?)
+                .then(|| player_value(registers, controller.index))
+                .transpose()?,
+            enters_tapped: bool_value(registers, tapped.index)?,
+            entry_counters: Some((
+                int_value(registers, counter.index)?,
+                int_value(registers, amount.index)?,
+            )),
+            face_down: None,
+        },
+        (ProposalKind::CounterChange, [target, counter_kind, amount]) => {
+            ProgramEffect::CounterChange {
+                target: target_value(registers, target.index)?.clone(),
+                counter_kind: int_value(registers, counter_kind.index)?,
+                amount: int_value(registers, amount.index)?,
             }
         }
         (ProposalKind::Damage, [target, amount]) => ProgramEffect::DamageWithResult {
@@ -1381,6 +1789,43 @@ fn evaluate_proposal_with_result(
     };
     effects.push(effect);
     Ok(())
+}
+
+/// The effect of a token creation, with or without a result.
+fn evaluate_creation(
+    kind: ProposalKind,
+    inputs: &[vizier_rules::Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    match (kind, inputs) {
+        (
+            ProposalKind::CreateToken,
+            [definition, player, count]
+            | [definition, player, count, _]
+            | [definition, player, count, _, _]
+            | [definition, player, count, _, _, _],
+        ) => {
+            effects.push(token_creation::evaluate(
+                registers,
+                inputs,
+                [*definition, *player, *count],
+            )?);
+            Ok(())
+        }
+        (ProposalKind::CreateTokenCopy, [_, _, _, _] | [_, _, _, _, _] | [_, _, _, _, _, _]) => {
+            copy_tokens::evaluate(inputs, registers, effects)
+        }
+        (ProposalKind::CreateTokenCopy, [target, definition, player]) => {
+            effects.push(ProgramEffect::CreateCopyToken {
+                definition: token_definition_value(registers, definition.index)?,
+                controller: player_value(registers, player.index)?,
+                target: target_value(registers, target.index)?.clone(),
+            });
+            Ok(())
+        }
+        _ => Err(EvaluationError::UnsupportedProposal(kind)),
+    }
 }
 
 fn bounded_result_objects(

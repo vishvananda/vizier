@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NCC.nightmare-unmaking";
+case = "Nightmare Unmaking exiles creatures of either player with power above, then below, the number of cards in your hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Nightmare Unmaking"];
+covers = ["700.2a", "608.2h", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  card oracle "285fecb7-f872-454d-ac2f-bc5615c70cd8" as $above { owner = A; zone = hand; }
+  card oracle "285fecb7-f872-454d-ac2f-bc5615c70cd8" as $below { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $above choosing { mode_group 1 = [mode 1]; };
+  A cast $below choosing { mode_group 1 = [mode 2]; };
+}

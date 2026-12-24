@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.become_copy.newest_copy_wins";
+case = "The later of two copy effects supplies the values";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy"];
+covers = ["613.2a", "613.7", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "400c9fd8-c307-4b27-af6a-73e100717881" as $sharer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $changeling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14221c18-7801-49c9-a2c8-53b8c5181d63" as $cytoshape { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw { owner = B; zone = library; }
+  mana A = { blue: 2, green: 1, colorless: 3 };
+  mana B = {};
+}
+
+actions {
+  A activate $sharer ability printed 2 choosing { target_group 1 = [$changeling]; target_group 2 = [$giant]; };
+  A cast $cytoshape targeting $changeling;
+  A choose for $cytoshape choice 0 = [$bears];
+}

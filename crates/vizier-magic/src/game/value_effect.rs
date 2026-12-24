@@ -49,7 +49,8 @@ pub(super) fn plan(
                 DecisionValue::VoteOption(_)
                 | DecisionValue::Bool(_)
                 | DecisionValue::CounterKind(_)
-                | DecisionValue::LandType(_) => {
+                | DecisionValue::LandType(_)
+                | DecisionValue::Player(_) => {
                     return Err(EngineFault::InvalidResolutionEffect);
                 }
                 DecisionValue::BasicLandType(land_type) => (

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.amounts3.greatest_of_their_own_is_each_opponents_choice";
+case = "Soul Shatter lets the opponent choose among their own creatures of the greatest mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["101.4", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $elemental { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "615927c2-3fb0-4e64-a1a7-55fb56de1423" as $shatter { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $shatter hold;
+  A pass priority; B pass priority;
+  B choose for $shatter choice 0 = [$second];
+}

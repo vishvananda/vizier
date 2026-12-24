@@ -1,0 +1,15 @@
+compliance = 5;
+id = "node.aggregate.empty";
+case = "Use zero when no controlled permanent supplies a mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["aggregate", "boundary:recipient-root-order"];
+covers = ["107.2", "608.2h", "202.3"];
+state {
+  mana A = { colorless: 3, red: 2 };
+  card oracle "00181784-9213-492a-ba8c-2028969b049e" as $spell { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting B;
+}

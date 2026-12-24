@@ -1,0 +1,30 @@
+compliance = 3;
+id = "foundation.turn.last_net_counter_releases_untap";
+case = "An enchanted creature untaps after its controller removes the last net counter from the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "attachment", "activation-authority", "counter", "untap-step"];
+covers = ["118.5", "122.1", "303.4", "502.3", "602.2b", "611.3a", "611.3b"];
+
+state {
+  mana A = { blue: 4, colorless: 4 };
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Memnite" as $locked { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Memnite" as $released { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card "Merseine" as $first { owner = A; zone = hand; }
+  card "Merseine" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $locked;
+  A cast $second targeting $released;
+  A pass priority; B activate $first ability printed 4;
+  A pass priority; B activate $first ability printed 4;
+  A pass priority; B activate $second ability printed 4;
+  A pass priority; B activate $second ability printed 4;
+  A pass priority; B activate $second ability printed 4;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

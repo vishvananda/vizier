@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RTR.rakdos-keyrune-devil";
+case = "The animated Keyrune attacks as a 3/1 black and red Devil with first strike and kills its blocker unharmed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Rakdos Keyrune"];
+covers = ["602.2b", "611.2a", "702.7b", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "3986b284-f943-4570-ba26-3419910feeef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$azusa -> $card];
+}

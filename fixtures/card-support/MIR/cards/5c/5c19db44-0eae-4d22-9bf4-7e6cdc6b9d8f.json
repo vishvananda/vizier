@@ -5,8 +5,15 @@
   "collector_numbers": [
     "263"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.bolt_damages_player",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.MIR.energy-bolt",
+    "set.MIR.energy-bolt-creature",
+    "set.MIR.energy-bolt-walker"
+  ]
 }

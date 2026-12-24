@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RTR.survey-the-wreckage";
+case = "Survey the Wreckage destroys a land and gives its caster a 1/1 red Goblin token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Survey the Wreckage"];
+covers = ["111.2", "701.7a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "35df2d01-2f9f-49a7-8fa1-cfaa52e5c7b6" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+}

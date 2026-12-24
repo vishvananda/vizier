@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KHM.fall-of-the-impostor-three";
+case = "Chapter three exiles the greatest creature of B and not the greater creature of A or the smaller one of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Fall of the Impostor"];
+covers = ["714.2b", "714.4", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54deeeef-be90-4975-9213-8355ddf3ce0c" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 10}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $three choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $three choice 0 = $bark;
+}

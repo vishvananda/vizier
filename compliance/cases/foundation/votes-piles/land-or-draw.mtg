@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.votes_piles.land_or_draw";
+case = "Each opponent who put no land onto the battlefield draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:votes-piles-land-or-draw", "each-player", "choice", "zone-change"];
+covers = ["402.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53ee4254-fef7-49ec-aafc-0320987764e6" as $pair { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_land { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $a_drawn { owner = A; zone = library; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_drawn { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $pair choice 0 = [$a_land];
+  checkpoint;
+  B choose for $pair choice 0 = [];
+}

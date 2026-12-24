@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UNF.dissatisfied-customer";
+case = "Dissatisfied Customer rolls a 3 as it enters and then attacks in the air the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Dissatisfied Customer"];
+seed = 31;
+covers = ["706.2", "119.3", "702.9b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "15cea1c7-2c11-4e33-9b71-9ed94091bcac" as $card { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

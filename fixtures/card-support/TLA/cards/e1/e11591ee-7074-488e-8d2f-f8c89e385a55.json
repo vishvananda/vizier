@@ -5,8 +5,19 @@
   "collector_numbers": [
     "104"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.static_draw_count.menace"
+  ],
+  "set_cases": [
+    "set.TLA.hog-monkey",
+    "set.TLA.hog-monkey-once",
+    "set.TLA.hog-monkey-one-blocker",
+    "set.TLA.hog-monkey-one-partner",
+    "set.TLA.hog-monkey-theirs",
+    "set.TLA.hog-monkey-theirs-partner",
+    "set.TLA.hog-monkey-twice"
+  ]
 }

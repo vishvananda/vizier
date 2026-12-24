@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.keen-buccaneer";
+case = "Its exhaust ability loots one card and adds one counter, and it attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Keen Buccaneer"];
+covers = ["602.2b", "702.20b", "608.2c", "702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8cadf9c0-9a63-4cde-a6be-0ae86890c831" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $junk;
+  A attack [$card] at B;
+}

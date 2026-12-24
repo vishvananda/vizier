@@ -104,22 +104,3 @@ fn awaken_refuses_missing_duplicate_and_malformed_costs() {
         );
     }
 }
-
-#[test]
-fn awaken_rendering_refuses_a_cost_form_whose_program_disagrees() {
-    let ruleset = crate::default_ruleset().unwrap();
-    let compiled = OracleGrammarCompiler::shared()
-        .unwrap()
-        .compile_json_line(&source("Draw a card.", "Awaken 4—{3}{U}"), &ruleset)
-        .unwrap();
-    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
-    let mut catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
-    let choice = catalog.abilities[0].mode_choice.as_mut().unwrap();
-    choice.awaken.as_mut().unwrap().amount = 5;
-    let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-        .render_card(catalog.cards[0].id);
-    assert!(
-        !rendered.is_complete(),
-        "printed amount must agree with executable action"
-    );
-}

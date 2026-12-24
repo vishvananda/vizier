@@ -5,8 +5,19 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.state_trigger_waits_once",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.HML.marjhan",
+    "set.HML.marjhan-attack",
+    "set.HML.marjhan-dry",
+    "set.HML.marjhan-main",
+    "set.HML.marjhan-no-island",
+    "set.HML.marjhan-ping",
+    "set.HML.marjhan-upkeep"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.CHK.teller-of-tales",
+    "set.CHK.teller-of-tales-block",
+    "set.CHK.teller-of-tales-unblocked"
+  ]
 }

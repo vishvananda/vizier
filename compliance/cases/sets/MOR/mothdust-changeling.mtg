@@ -13,8 +13,10 @@ state {
   card "Mothdust Changeling" as $changeling { counters = {"+1/+1": 3}; owner = A; controller = A; zone = battlefield; tapped = false; }
   card "Amphin Cutthroat" as $tapper { counters = {"-1/-1": 1}; owner = A; controller = A; zone = battlefield; tapped = false; }
   card "Island" as $draw { owner = B; zone = B.library; }
-  mana A = { green: 1 };
-  mana B = { red: 2, colorless: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -10,6 +10,21 @@ pub(super) fn plan(
     action: &CoreActionEffect,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
+    if let CoreActionEffect::CreateCopiesForEachOpponent {
+        copied,
+        definition,
+        ability,
+        boundary,
+    } = action
+    {
+        return copies_for_each_opponent(
+            engine,
+            context,
+            (copied, *definition),
+            (*ability, *boundary),
+            sink,
+        );
+    }
     let attacking = matches!(
         action,
         CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice { .. }
@@ -37,10 +52,15 @@ pub(super) fn plan(
     let creation = ProgramEffect::CreateToken {
         definition: *definition,
         creation_colors: None,
+        creation_x: None,
         controller: *controller,
         count: *count,
         tapped: attacking,
-        attacking,
+        attacking: if attacking {
+            crate::game::evaluator::TokenAttack::Chosen
+        } else {
+            crate::game::evaluator::TokenAttack::Not
+        },
     };
     let events =
         super::token_creation::plan_effect(engine, &context.source, &creation, sink.mutations)?;
@@ -57,6 +77,107 @@ pub(super) fn plan(
         events,
     )?;
     sink.mutations.extend(events);
+    Ok(())
+}
+
+/// One token copy for each opponent, with haste, that must attack that player
+/// this turn if able, and one delayed instruction on all of them (rule
+/// 702.141a). Work is linear in the tokens.
+fn copies_for_each_opponent(
+    engine: &MagicEngine,
+    context: &CoreActionSource<'_>,
+    (copied, definition): (&ObjectReference, vizier_content_magic::TokenDefId),
+    (ability, boundary): (
+        vizier_content_magic::AbilityDefId,
+        vizier_rules::ScheduleBoundaryKind,
+    ),
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let mut created = Vec::new();
+    for player in engine.legal_defenders(context.controller) {
+        let events = super::token_creation::plan_copy_reference_after(
+            engine,
+            &context.source,
+            context.controller,
+            definition,
+            copied,
+            sink.mutations,
+        )?;
+        created.extend(events.iter().filter_map(|event| match event {
+            MagicEventKind::ObjectCreated { object, .. } => Some((object.id, player)),
+            _ => None,
+        }));
+        sink.mutations.extend(events);
+    }
+    if created.is_empty() {
+        return Ok(());
+    }
+    let count = created
+        .len()
+        .checked_mul(2)
+        .and_then(|count| count.checked_add(1))
+        .ok_or(EngineFault::EffectIdentity)?;
+    let mut ids = engine
+        .state
+        .effects()
+        .next_ids_with_limit(count, super::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| EngineFault::EffectIdentity)?
+        .into_iter();
+    let haste = engine
+        .pack
+        .catalog()
+        .registries
+        .keywords
+        .id_for("Haste")
+        .ok_or(EngineFault::Characteristics)?;
+    let mut captures = Vec::with_capacity(created.len());
+    for (index, (object, player)) in created.into_iter().enumerate() {
+        let token = ObjectReference::Live(object);
+        let MagicEventKind::EffectCreated(mut grant) = engine.rules_query().keyword_effect(
+            ids.next().ok_or(EngineFault::EffectIdentity)?,
+            &token,
+            context.controller,
+            context.program,
+            object,
+            haste,
+        ) else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        grant.duration = crate::state::Duration::Permanent;
+        sink.mutations.push(MagicEventKind::EffectCreated(grant));
+        sink.mutations
+            .push(super::rule_query_effect::entering_attack_requirement(
+                engine.rules_query(),
+                super::rule_query_effect::QueryEffectRequest {
+                    id: ids.next().ok_or(EngineFault::EffectIdentity)?,
+                    source: &context.source,
+                    controller: context.controller,
+                    program: context.program,
+                    subject: super::rule_query_effect::Subject::DirectedAttack(
+                        token.clone(),
+                        player,
+                    ),
+                    duration: vizier_rules::DurationKind::UntilEndOfTurn,
+                    rule: vizier_rules::CapturedRuleKind::AttackIfAble,
+                },
+            ));
+        captures.push(ProgramCapture {
+            tag: u16::try_from(index).map_err(|_| EngineFault::Arena)?,
+            value: ProgramCaptureValue::Object(token),
+        });
+    }
+    sink.mutations.push(super::schedule::program_event(
+        engine.rules_query(),
+        ids.next().ok_or(EngineFault::EffectIdentity)?,
+        super::schedule::ScheduledProgramContext {
+            source: context.source.clone(),
+            controller: context.controller,
+            provenance_program: context.program,
+        },
+        ability,
+        boundary,
+        &captures,
+    )?);
     Ok(())
 }
 

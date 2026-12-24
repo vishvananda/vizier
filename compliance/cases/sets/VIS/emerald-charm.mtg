@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.VIS.emerald-charm";
+case = "Emerald Charm untaps a permanent, destroys an enchantment, and takes flying away from an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Emerald Charm"];
+covers = ["700.2a", "701.26b", "701.8a", "702.9b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "f1d8e9a6-1903-4be5-8609-1009a463f393" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "904b3db5-70bc-4d49-9887-f504aff8666f" as $c1 { owner = A; zone = hand; }
+  card oracle "904b3db5-70bc-4d49-9887-f504aff8666f" as $c2 { owner = A; zone = hand; }
+  card oracle "904b3db5-70bc-4d49-9887-f504aff8666f" as $c3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$land]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$anthem]; };
+  A cast $c3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$drake]; };
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $drake];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLC.octomancer-each";
+case = "At the end step of the other player a token that entered in that turn is copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Octomancer"];
+covers = ["513.1a", "603.3d", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1cf7e5a0-cc8f-4bf7-9767-2f3bcae26339" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $raise;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $created_token_1;
+  B pass priority;
+  A pass priority;
+}

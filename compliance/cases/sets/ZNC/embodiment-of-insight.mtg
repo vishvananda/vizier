@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.ZNC.embodiment-of-insight";
+case = "Only a land of the controller triggers, the Forest becomes a hasty 3/3 with vigilance and the land creature of the other player taps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNC", "Embodiment of Insight"];
+covers = ["702.20b", "603.5", "205.1b", "702.10b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee1c7532-dc97-432d-964f-1c4087ab5248" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bd; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bd2; }
+}
+
+actions {
+  A play $forest;
+  A choose for $card choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $mem;
+  A attack [$card, $forest, $bear] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B play $bland;
+  B attack [$arbor] at A;
+}

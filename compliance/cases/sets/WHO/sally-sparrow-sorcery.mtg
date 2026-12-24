@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.sally-sparrow-sorcery";
+case = "Sally does not give flash to a sorcery, so A cannot cast one on B turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sally Sparrow"];
+covers = ["702.8a", "307.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "5c924f9f-84e2-4051-ae18-0c2cc57cf464" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $bless;
+}

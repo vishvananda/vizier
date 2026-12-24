@@ -5,8 +5,16 @@
   "collector_numbers": [
     "155"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.LCC.emperor-mihail-ii",
+    "set.LCC.emperor-mihail-ii-bear",
+    "set.LCC.emperor-mihail-ii-declined",
+    "set.LCC.emperor-mihail-ii-fish"
+  ]
 }

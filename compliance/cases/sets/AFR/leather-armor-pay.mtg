@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFR.leather-armor-pay";
+case = "The ward of Leather Armor is paid with one mana and the spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Leather Armor"];
+covers = ["702.21a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 4 };
+  card oracle "7a6ce270-c261-422f-845f-11c22602a274" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bearer;
+  A pass priority;
+  B cast $m1 targeting $bearer hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

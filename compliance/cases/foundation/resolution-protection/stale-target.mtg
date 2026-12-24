@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.resolution_protection.stale_target";
+case = "A dead target leaves no color choice to answer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "resolution-protection"];
+covers = ["608.2d", "702.16", "611.2a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "60433b48-d27f-413c-905c-43839b1943f1" as $mother { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $mother ability printed 1 targeting $bear hold;
+  A cast $shock targeting $bear;
+}

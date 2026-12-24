@@ -1,6 +1,13 @@
 //! Copiable token exceptions retain names, abilities, supertypes and card types.
 use crate::state::CopiableValues;
-use vizier_content_magic::TokenDefinition;
+use std::collections::BTreeSet;
+use vizier_content_magic::token_copy_program::CopyChange;
+use vizier_content_magic::{
+    AbilityDefId, AbilityKind, AbilityTrait, AbilityZone, DefinedChoice, DefinitionCatalog,
+    NumberExpr, StaticOperation, TokenDefinition, TypeList,
+};
+
+use super::EngineFault;
 
 pub(super) fn apply(values: &mut CopiableValues, token: &TokenDefinition) {
     values.colors = token.colors;
@@ -11,4 +18,168 @@ pub(super) fn apply(values: &mut CopiableValues, token: &TokenDefinition) {
         }
     }
     values.type_line.subtypes.sort();
+}
+
+/// Apply the listed exceptions to the copied values (707.9a, 707.9b). One pass
+/// over the changes. A value that an exception sets also removes the copied
+/// ability that defines it (707.9d).
+pub(in crate::game) fn apply_changes(
+    values: &mut CopiableValues,
+    token: &TokenDefinition,
+    catalog: &DefinitionCatalog,
+) -> Result<(), EngineFault> {
+    let line = &token.type_line;
+    for change in &token.copy_changes {
+        match change {
+            CopyChange::RemoveSupertypes => values
+                .type_line
+                .supertypes
+                .retain(|kind| !line.supertypes.contains(kind)),
+            CopyChange::AddSupertypes => {
+                union(&mut values.type_line.supertypes, &line.supertypes);
+            }
+            CopyChange::SetCardTypes => {
+                crate::state::characteristics::set_card_types(
+                    catalog,
+                    &mut values.type_line,
+                    &line.card_types,
+                );
+                let creature = ["Creature", "Kindred"].iter().any(|name| {
+                    catalog
+                        .registries
+                        .card_types
+                        .id_for(name)
+                        .is_some_and(|kind| values.type_line.card_types.contains(&kind))
+                });
+                if !creature {
+                    drop_keyword(values, catalog, "Changeling");
+                }
+            }
+            CopyChange::AddCardTypes => {
+                union(&mut values.type_line.card_types, &line.card_types);
+            }
+            // Setting creature types keeps the other subtypes and every
+            // card type (205.1a).
+            CopyChange::SetCreatureTypes => {
+                drop_keyword(values, catalog, "Changeling");
+                values.abilities.retain(|id| {
+                    !vizier_content_magic::defined_characteristics(catalog, &[*id]).any(
+                        |(_, choice, subtypes)| {
+                            matches!(
+                                choice,
+                                Some(
+                                    DefinedChoice::CreatureType | DefinedChoice::EveryCreatureType
+                                )
+                            ) || subtypes.iter().any(Option::is_some)
+                        },
+                    )
+                });
+                let creature_types = vizier_content_magic::CREATURE_SUBTYPES
+                    .lines()
+                    .filter_map(|name| catalog.registries.subtypes.id_for(name))
+                    .collect::<BTreeSet<_>>();
+                values
+                    .type_line
+                    .subtypes
+                    .retain(|kind| !creature_types.contains(kind));
+                union(&mut values.type_line.subtypes, &line.subtypes);
+            }
+            // Only a creature or kindred object can have a creature type
+            // (205.3d).
+            CopyChange::AddCreatureTypes => {
+                let typed = ["Creature", "Kindred"].iter().any(|name| {
+                    catalog
+                        .registries
+                        .card_types
+                        .id_for(name)
+                        .is_some_and(|kind| values.type_line.card_types.contains(&kind))
+                });
+                if typed {
+                    union(&mut values.type_line.subtypes, &line.subtypes);
+                }
+            }
+            CopyChange::SetColors => {
+                values.colors = token.colors;
+                drop_keyword(values, catalog, "Devoid");
+                values.abilities.retain(|id| {
+                    let states_only_types = vizier_content_magic::defined_characteristics(
+                        catalog,
+                        &[*id],
+                    )
+                    .any(|(colors, choice, _)| colors == 0 && choice != Some(DefinedChoice::Color));
+                    defines_power_toughness(catalog, *id)
+                        || states_only_types
+                        || !catalog.ability(*id).is_some_and(|ability| {
+                            ability
+                                .traits
+                                .contains(&AbilityTrait::CharacteristicDefining)
+                        })
+                });
+            }
+            CopyChange::AddColors => {
+                values.colors = vizier_content_magic::ColorSet::from_bits(
+                    values.colors.bits() | token.colors.bits(),
+                )
+                .map_err(|_| EngineFault::Characteristics)?;
+            }
+            CopyChange::SetPowerToughness => {
+                let (Some(NumberExpr::Constant(power)), Some(NumberExpr::Constant(toughness))) =
+                    (token.power.as_ref(), token.toughness.as_ref())
+                else {
+                    return Err(EngineFault::AbilityDefinition);
+                };
+                values.power = Some((*power).into());
+                values.toughness = Some((*toughness).into());
+                values
+                    .abilities
+                    .retain(|id| !defines_power_toughness(catalog, *id));
+            }
+            CopyChange::AddAbilities => {
+                for keyword in &token.keywords {
+                    if !values.keywords.contains(keyword) {
+                        values.keywords.push(*keyword);
+                    }
+                }
+                values.keywords.sort_unstable();
+                values.abilities.extend(token.abilities.iter().copied());
+            }
+            CopyChange::SetName => values.name = token.name,
+        }
+    }
+    Ok(())
+}
+
+fn union<T: Copy + Ord>(into: &mut TypeList<T>, added: &TypeList<T>) {
+    for value in added {
+        if !into.contains(value) {
+            into.push(*value);
+        }
+    }
+    into.sort_unstable();
+}
+
+fn drop_keyword(values: &mut CopiableValues, catalog: &DefinitionCatalog, name: &str) {
+    if let Some(keyword) = catalog.registries.keywords.id_for(name) {
+        values.keywords.retain(|value| *value != keyword);
+    }
+}
+
+fn defines_power_toughness(catalog: &DefinitionCatalog, id: AbilityDefId) -> bool {
+    catalog.ability(id).is_some_and(|ability| {
+        ability.kind == AbilityKind::Static
+            && ability.active_zones.zones.contains(&AbilityZone::Any)
+            && ability
+                .programs
+                .continuous
+                .iter()
+                .copied()
+                .chain(ability.static_contributions.iter().map(|one| one.program))
+                .any(|program| {
+                    matches!(
+                        catalog.static_operations(program),
+                        Ok([StaticOperation::DefinePowerToughness { .. }
+                            | StaticOperation::DefinePowerToughnessByValue { .. }])
+                    )
+                })
+    })
 }

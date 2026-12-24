@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.mishra-s-self-replicator-saga";
+case = "A Saga spell is historic and the paid trigger makes a copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Mishra's Self-Replicator"];
+covers = ["603.2", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5546d127-a961-4e33-bbc9-06ee14b0cb04" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

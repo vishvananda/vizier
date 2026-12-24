@@ -8,6 +8,9 @@ tags = ["set:BRO", "Dwarven Forge-Chanter", "ward", "pay-life", "prowess", "nonc
 covers = ["702.21a", "702.108a", "603.2", "601.2c"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }
@@ -35,6 +38,9 @@ actions {
   A pass priority;
   B pass priority;
   A pass priority;
+  B activate $b_swamp_1 ability printed 1;
+  B activate $b_swamp_2 ability printed 1;
+  B activate $b_swamp_3 ability printed 1;
   B cast "Murder" as $declined targeting $chanter;
   B payment cancel;
 }

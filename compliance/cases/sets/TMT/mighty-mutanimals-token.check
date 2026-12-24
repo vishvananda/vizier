@@ -1,0 +1,8 @@
+legal;
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Mutant"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$mine.counter["+1/+1"] = 1;
+battlefield.objects = [$card, $mine, $created_token_1];

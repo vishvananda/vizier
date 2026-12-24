@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.sun-blessed-healer";
+case = "An unkicked Healer returns nothing, a kicked one returns a mana value 2 card, and an attacking Healer gains its controller 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Sun-Blessed Healer"];
+covers = ["702.33a", "603.4", "702.15b", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {};
+  card oracle "1729c6f2-2452-4fbc-a1bc-3e625f2ad8e1" as $plain { owner = A; zone = hand; }
+  card oracle "1729c6f2-2452-4fbc-a1bc-3e625f2ad8e1" as $kicked { owner = A; zone = hand; }
+  card oracle "1729c6f2-2452-4fbc-a1bc-3e625f2ad8e1" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $plain;
+  A cast $kicked choosing { choice 0 = true; };
+  A choose for $kicked choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$old] at B;
+}

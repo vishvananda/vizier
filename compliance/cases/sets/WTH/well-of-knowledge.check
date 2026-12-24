@@ -1,0 +1,9 @@
+legal;
+turn.active_player = B;
+B.cards_drawn = 2;
+A.cards_drawn = 0;
+$bm.zone = B.hand;
+$bu.zone = B.library;
+$b1.tapped = true;
+$b2.tapped = true;
+stack.objects = [];

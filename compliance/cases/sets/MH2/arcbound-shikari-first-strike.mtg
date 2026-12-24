@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.arcbound-shikari-first-strike";
+case = "Shikari deals first-strike damage and takes none from the creature that it kills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Arcbound Shikari"];
+covers = ["702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "acb8d6a0-4bbd-4a42-bcac-3656367cc051" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+}

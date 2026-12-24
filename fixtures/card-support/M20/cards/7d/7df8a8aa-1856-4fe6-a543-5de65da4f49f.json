@@ -5,8 +5,14 @@
   "collector_numbers": [
     "106"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.M20.legion-s-end",
+    "set.M20.legion-s-end-big"
+  ]
 }

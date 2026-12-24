@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.created_trigger.death_watch_departed_source";
+case = "Infested Thrinax leaves and its watcher counts its own death at its last power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:created-trigger-death-watch-departed-source"];
+covers = ["603.7a", "603.7e", "608.2h", "700.4"];
+
+state {
+  mana A = { black: 3, green: 1, colorless: 4 };
+  card oracle "860b5e4c-45bd-4ba1-930a-36a1450ebd37" as $thrinax { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thrinax hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $murder targeting $thrinax hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

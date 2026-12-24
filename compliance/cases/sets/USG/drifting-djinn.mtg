@@ -27,8 +27,10 @@ state {
   card "Drifting Djinn" as $cycler { owner = A; controller = A; zone = hand; }
   card "Urza's Bauble" as $drawn { owner = A; zone = library; }
   card "Mountain" as $draw_card { owner = B; zone = library; }
-  mana B = { blue: 1, colorless: 1 };
-  mana A = { colorless: 2 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

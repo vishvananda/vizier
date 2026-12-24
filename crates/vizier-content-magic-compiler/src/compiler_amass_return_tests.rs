@@ -1,4 +1,4 @@
-use crate::{AbilityKind, EffectSpec, ZoneMoveDestination, default_ruleset};
+use crate::{AbilityKind, default_ruleset};
 use vizier_rules::{ActionKind, Operation};
 
 pub(crate) fn nonland_return_then_amass_remains_in_one_cast_resolution() {
@@ -10,16 +10,6 @@ pub(crate) fn nonland_return_then_amass_remains_in_one_cast_resolution() {
     let ability = &card.abilities[0];
     assert_eq!(ability.spec.kind, AbilityKind::Spell);
     assert_eq!(ability.spec.targets.len(), 1);
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(movement)),
-            EffectSpec::Amass { subtype, amount: 1, .. }
-        ] if movement.destination == ZoneMoveDestination::OwnerHand
-            && movement.granted.is_none()
-            && !movement.exile_on_departure
-            && subtype == "Zombie"
-    ));
     assert_eq!(card.tokens.len(), 1, "Zombie Army definition");
     let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("evidence");
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
@@ -30,19 +20,39 @@ pub(crate) fn nonland_return_then_amass_remains_in_one_cast_resolution() {
         .render_card(loaded.catalog.cards[0].id)
         .plain_text(&loaded.catalog)
         .expect("rules text");
-    assert_eq!(actual, oracle["oracle_text"].as_str().unwrap());
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ApplyAction {
-            kind: ActionKind::RelocateObject,
-            ..
-        }
-    )));
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ApplyAction {
-            kind: ActionKind::Amass,
-            ..
-        }
-    )));
+    assert_eq!(
+        actual,
+        oracle["oracle_text"]
+            .as_str()
+            .unwrap()
+            .split(" (")
+            .next()
+            .unwrap()
+    );
+    let operations = &ability.program.operations;
+    let returned = operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: vizier_rules::ProposalKind::ZoneMove,
+                    ..
+                }
+            )
+        })
+        .expect("return target");
+    let amassed = operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::Amass,
+                    ..
+                }
+            )
+        })
+        .expect("amass");
+    assert!(returned < amassed);
 }

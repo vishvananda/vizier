@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CON.scornful-aether-lich-block";
+case = "Scornful Aether-Lich with fear cannot be blocked by a green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Scornful Aether-Lich"];
+covers = ["702.36b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+  card oracle "f8834831-5571-466d-9227-bb91ca2dce3f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

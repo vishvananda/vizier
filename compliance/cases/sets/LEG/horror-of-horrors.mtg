@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LEG.horror-of-horrors";
+case = "Sacrificing a Swamp regenerates a black creature that Murder would destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Horror of Horrors"];
+covers = ["602.2b", "701.19a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "b2e1a1c4-9147-4dfc-b202-c3d3f9c2d3dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $wraith choosing { sacrifice = $swamp; };
+  A cast $murder targeting $wraith;
+}

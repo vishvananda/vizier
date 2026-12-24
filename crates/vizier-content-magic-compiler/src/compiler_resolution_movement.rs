@@ -89,7 +89,7 @@ pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
     }
 }
 
-fn move_source(destination: ZoneMoveDestination) -> Option<Program> {
+pub(crate) fn move_source(destination: ZoneMoveDestination) -> Option<Program> {
     let source = Register::new(0, ValueType::Target);
     let controller = Register::new(1, ValueType::Player);
     let mut registers = RegisterAllocator::new(2);
@@ -117,7 +117,7 @@ fn move_source(destination: ZoneMoveDestination) -> Option<Program> {
     ))
 }
 
-fn simultaneous_target_and_source(
+pub(crate) fn simultaneous_target_and_source(
     target_destination: ZoneMoveDestination,
     source_destination: ZoneMoveDestination,
 ) -> Option<Program> {
@@ -395,25 +395,7 @@ fn deferred_object_set_move(
 }
 
 fn resolution_object_effects(spec: &crate::AbilitySpec, effects: &[EffectSpec]) -> Option<Program> {
-    if spec.resolution_objects.is_empty() {
-        return None;
-    }
-    let object_parameters = (0..spec.resolution_objects.len())
-        .map(|index| {
-            u16::try_from(index)
-                .ok()
-                .map(|index| Register::new(index, ValueType::Object))
-        })
-        .collect::<Option<Vec<_>>>()?;
-    let controller = Register::new(
-        u16::try_from(object_parameters.len()).ok()?,
-        ValueType::Player,
-    );
-    let mut parameters = object_parameters.clone();
-    parameters.push(controller);
-    let mut registers = RegisterAllocator::new(controller.index.checked_add(1)?);
-    let mut capabilities = BTreeSet::from([Capability::StateQuery]);
-    let mut operations = Vec::new();
+    let mut stage = ObjectStage::new(spec.resolution_objects.len())?;
     for effect in effects {
         match effect {
             EffectSpec::Primitive(crate::EffectPrimitive::MoveResolutionObject {
@@ -421,106 +403,202 @@ fn resolution_object_effects(spec: &crate::AbilitySpec, effects: &[EffectSpec]) 
                 destination,
                 entry: None,
             }) => {
-                let original = *object_parameters.get(usize::from(*object_index))?;
-                let current = current_object(original, &mut operations, &mut registers);
-                let target = registers.next(ValueType::Target);
-                let destination = object_destination_register(
-                    *destination,
-                    current,
-                    controller,
-                    &mut operations,
-                    &mut registers,
-                    &mut capabilities,
-                )?;
-                operations.extend([
-                    Operation::AsTarget {
-                        out: target,
-                        input: current,
-                    },
-                    Operation::ProposeEvent {
-                        kind: ProposalKind::ZoneMove,
-                        inputs: vec![target, destination, controller],
-                    },
-                ]);
-                capabilities.insert(Capability::ZoneMoveProposal);
+                stage.move_to(*object_index, *destination)?;
             }
             EffectSpec::Primitive(crate::EffectPrimitive::ChangeResolutionObjectOwner {
                 object: object_index,
                 owner,
                 required_region,
             }) => {
-                let original = *object_parameters.get(usize::from(*object_index))?;
-                let current = current_object(original, &mut operations, &mut registers);
-                let target = registers.next(ValueType::Target);
-                operations.push(Operation::AsTarget {
-                    out: target,
-                    input: current,
-                });
-                let owner = match owner {
-                    ResolutionObjectOwnerSpec::AbilityController => controller,
-                    ResolutionObjectOwnerSpec::ResolutionObjectOwner(index) => {
-                        let owner_object = *object_parameters.get(usize::from(*index))?;
-                        let current_owner_object =
-                            current_object(owner_object, &mut operations, &mut registers);
-                        let owner = registers.next(ValueType::Player);
-                        operations.push(Operation::Query {
-                            out: owner,
-                            kind: QueryKind::ObjectOwner,
-                            inputs: vec![current_owner_object],
-                        });
-                        capabilities.insert(Capability::OwnerQuery);
-                        owner
-                    }
-                };
-                let action = Operation::ApplyAction {
-                    kind: ActionKind::ChangeObjectOwner,
-                    inputs: vec![target, owner],
-                    continuation_slot: None,
-                    item_bound: 1,
-                };
-                if let Some(region) = required_region {
-                    capabilities.insert(Capability::RegionQuery);
-                    let required = registers.next(ValueType::Region);
-                    let condition = registers.next(ValueType::Bool);
-                    operations.extend([
-                        Operation::ResolveRegion {
-                            out: required,
-                            kind: *region,
-                            owner: None,
-                        },
-                        Operation::Query {
-                            out: condition,
-                            kind: QueryKind::ObjectInRegion,
-                            inputs: vec![current, required],
-                        },
-                        Operation::If {
-                            condition,
-                            then_operations: vec![action],
-                            else_operations: Vec::new(),
-                        },
-                    ]);
-                } else {
-                    operations.push(action);
-                }
-                capabilities.insert(Capability::CoreAction(ActionKind::ChangeObjectOwner));
+                stage.assign_owner(*object_index, *owner, *required_region)?;
             }
             _ => return None,
         }
     }
-    operations.push(Operation::Return);
-    Some(resolution_program(parameters, capabilities, operations))
+    Some(stage.finish())
 }
 
-fn current_object(
+/// Build one resolution stage from the originally captured objects and controller.
+pub(crate) struct ObjectStage {
+    parameters: Vec<Register>,
+    arrival_region: Option<Register>,
+    controller: Register,
+    registers: RegisterAllocator,
+    capabilities: BTreeSet<Capability>,
+    operations: Vec<Operation>,
+}
+
+impl ObjectStage {
+    pub(crate) fn new(count: usize) -> Option<Self> {
+        if count == 0 {
+            return None;
+        }
+        let controller = Register::new(u16::try_from(count).ok()?, ValueType::Player);
+        let parameters = (0..controller.index)
+            .map(|i| Register::new(i, ValueType::Object))
+            .collect();
+        Some(Self {
+            parameters,
+            arrival_region: None,
+            controller,
+            registers: RegisterAllocator::new(controller.index.checked_add(1)?),
+            capabilities: BTreeSet::from([Capability::StateQuery]),
+            operations: Vec::new(),
+        })
+    }
+
+    /// Each operand denotes the immediate arrival of a particular departure.
+    /// If the move fails or is replaced the dependent operation is skipped.
+    pub(crate) fn from_exile(count: usize) -> Option<Self> {
+        let mut stage = Self::new(count)?;
+        let region = stage.registers.next(ValueType::Region);
+        stage.capabilities.insert(Capability::RegionQuery);
+        stage.operations.push(Operation::ResolveRegion {
+            out: region,
+            kind: vizier_rules::RegionKind::Exile,
+            owner: None,
+        });
+        stage.arrival_region = Some(region);
+        Some(stage)
+    }
+
+    pub(crate) fn move_to(
+        &mut self,
+        object_index: u16,
+        destination: ZoneMoveDestination,
+    ) -> Option<()> {
+        let Self {
+            parameters: object_parameters,
+            arrival_region,
+            controller,
+            operations,
+            registers,
+            capabilities,
+        } = self;
+        let controller = *controller;
+        let original = *object_parameters.get(usize::from(object_index))?;
+        let current = stage_object(original, *arrival_region, operations, registers);
+        let target = registers.next(ValueType::Target);
+        let destination = object_destination_register(
+            destination,
+            current,
+            controller,
+            operations,
+            registers,
+            capabilities,
+        )?;
+        operations.extend([
+            Operation::AsTarget {
+                out: target,
+                input: current,
+            },
+            Operation::ProposeEvent {
+                kind: ProposalKind::ZoneMove,
+                inputs: vec![target, destination, controller],
+            },
+        ]);
+        capabilities.insert(Capability::ZoneMoveProposal);
+        Some(())
+    }
+
+    pub(crate) fn assign_owner(
+        &mut self,
+        object_index: u16,
+        owner: ResolutionObjectOwnerSpec,
+        required_region: Option<vizier_rules::RegionKind>,
+    ) -> Option<()> {
+        let Self {
+            parameters: object_parameters,
+            arrival_region,
+            controller,
+            operations,
+            registers,
+            capabilities,
+        } = self;
+        let controller = *controller;
+        let original = *object_parameters.get(usize::from(object_index))?;
+        let current = stage_object(original, *arrival_region, operations, registers);
+        let target = registers.next(ValueType::Target);
+        operations.push(Operation::AsTarget {
+            out: target,
+            input: current,
+        });
+        let owner = match owner {
+            ResolutionObjectOwnerSpec::AbilityController => controller,
+            ResolutionObjectOwnerSpec::ResolutionObjectOwner(index) => {
+                let owner_object = *object_parameters.get(usize::from(index))?;
+                let current_owner_object =
+                    stage_object(owner_object, *arrival_region, operations, registers);
+                let owner = registers.next(ValueType::Player);
+                operations.push(Operation::Query {
+                    out: owner,
+                    kind: QueryKind::ObjectOwner,
+                    inputs: vec![current_owner_object],
+                });
+                capabilities.insert(Capability::OwnerQuery);
+                owner
+            }
+        };
+        let action = Operation::ApplyAction {
+            kind: ActionKind::ChangeObjectOwner,
+            inputs: vec![target, owner],
+            continuation_slot: None,
+            item_bound: 1,
+        };
+        if let Some(region) = required_region {
+            capabilities.insert(Capability::RegionQuery);
+            let required = registers.next(ValueType::Region);
+            let condition = registers.next(ValueType::Bool);
+            operations.extend([
+                Operation::ResolveRegion {
+                    out: required,
+                    kind: region,
+                    owner: None,
+                },
+                Operation::Query {
+                    out: condition,
+                    kind: QueryKind::ObjectInRegion,
+                    inputs: vec![current, required],
+                },
+                Operation::If {
+                    condition,
+                    then_operations: vec![action],
+                    else_operations: Vec::new(),
+                },
+            ]);
+        } else {
+            operations.push(action);
+        }
+        capabilities.insert(Capability::CoreAction(ActionKind::ChangeObjectOwner));
+        Some(())
+    }
+
+    pub(crate) fn finish(mut self) -> Program {
+        self.parameters.push(self.controller);
+        self.operations.push(Operation::Return);
+        resolution_program(self.parameters, self.capabilities, self.operations)
+    }
+}
+
+fn stage_object(
     original: Register,
+    arrival: Option<Register>,
     operations: &mut Vec<Operation>,
     registers: &mut RegisterAllocator,
 ) -> Register {
     let current = registers.next(ValueType::Object);
+    let (kind, inputs) = if let Some(region) = arrival {
+        (
+            QueryKind::ImmediateSuccessorInRegion,
+            vec![original, region],
+        )
+    } else {
+        (QueryKind::CurrentObject, vec![original])
+    };
     operations.push(Operation::Query {
         out: current,
-        kind: QueryKind::CurrentObject,
-        inputs: vec![original],
+        kind,
+        inputs,
     });
     current
 }

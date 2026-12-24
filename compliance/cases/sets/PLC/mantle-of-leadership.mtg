@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLC.mantle-of-leadership";
+case = "Mantle of Leadership is cast on the opponent turn and pumps its creature when a creature of the opponent enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Mantle of Leadership"];
+covers = ["702.8a", "603.6a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65c0d59b-3a94-49af-94cd-2ab4820a51f3" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $bear;
+  B cast $orni;
+  B pass priority;
+  A pass priority;
+}

@@ -5,75 +5,16 @@ use crate::SemanticScalarQueryObservation;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{DecisionValue, EvaluationRequest, ProgramEvaluation};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActionKind, Operation, ProposalKind};
+use vizier_rules::Operation;
 
-pub(in crate::game) fn read_only_operation(operation: &Operation) -> bool {
-    match operation {
-        Operation::ConstInt { .. }
-        | Operation::ConstBool { .. }
-        | Operation::ConstDuration { .. }
-        | Operation::ConstScheduleBoundary { .. }
-        | Operation::ConstEntryValueDomain { .. }
-        | Operation::ConstVoteDomain { .. }
-        | Operation::ConstCapturedRule { .. }
-        | Operation::ConstCombatMembership { .. }
-        | Operation::AsObjectSet { .. }
-        | Operation::ConstSubtype { .. }
-        | Operation::LoadCapture { .. }
-        | Operation::Query { .. }
-        | Operation::ResolveRegion { .. }
-        | Operation::Select { .. }
-        | Operation::ValidateTarget { .. }
-        | Operation::CalculateCost { .. }
-        | Operation::Capture { .. }
-        | Operation::CheckedSubtractFloorZero { .. }
-        | Operation::CheckedAdd { .. }
-        | Operation::CheckedSubtract { .. }
-        | Operation::CompareInt { .. }
-        | Operation::CheckedDivide { .. }
-        | Operation::CheckedNegate { .. }
-        | Operation::CheckedMultiply { .. }
-        | Operation::AsTarget { .. } => true,
-        Operation::PayCost { .. }
-        | Operation::Choose { .. }
-        | Operation::ProposeEvent { .. }
-        | Operation::ProposeEventWithResult { .. }
-        | Operation::ProposeZoneMoveThen { .. }
-        | Operation::ReplaceDamage { .. }
-        | Operation::NativeCall { .. }
-        | Operation::ApplyAction { .. }
-        | Operation::EmitContribution { .. }
-        | Operation::EmitRestriction { .. }
-        | Operation::If { .. }
-        | Operation::ForEach { .. }
-        | Operation::Simultaneous { .. }
-        | Operation::Return
-        | Operation::Fail { .. } => false,
-    }
-}
+pub(in crate::game) use vizier_rules::choice_prefix::read_only as read_only_operation;
 
 /// These proposals do not return a value or suspend an instruction. A retained
 /// evaluation is recoverable only if the caller also proves that its complete
 /// register/capture state agrees with reevaluation against the current state.
 pub(in crate::game) fn committed_prefix_operation(operation: &Operation) -> bool {
     super::target_tap_prefix::committed(operation)
-        || matches!(
-            operation,
-            Operation::ProposeEvent {
-                kind: ProposalKind::LifeChange
-                    | ProposalKind::CounterChange
-                    | ProposalKind::TapState
-                    | ProposalKind::Draw
-                    | ProposalKind::Damage,
-                ..
-            } | Operation::ApplyAction {
-                kind: ActionKind::CreateContinuousEffect
-                    | ActionKind::SetObjectTapped
-                    | ActionKind::InspectLibraryTop,
-                continuation_slot: None,
-                ..
-            }
-        )
+        || vizier_rules::choice_prefix::committed(operation)
 }
 
 /// Use the production interpreter to reconstruct values, not the event planner.
@@ -143,6 +84,9 @@ fn run(
         .ok_or(EngineFault::AbilityProgram)?;
     let mut answers = prior.iter();
     let mut committed = false;
+    // A query in a branch keeps no historical answer. Without a committed
+    // effect the state is the one that it read, so it answers the same again.
+    let mut branch_query = false;
     let mut available: u64 = 16_384;
     // Each successful iteration consumes at least one instruction. Cap this
     // additional root/export traversal independently of a legal game's size.
@@ -163,9 +107,7 @@ fn run(
         let operation = operations
             .get(index as usize)
             .ok_or(EngineFault::InvalidInFlightCursor)?;
-        if !before.frames.is_empty() && matches!(operation, Operation::Query { .. }) {
-            return Err(EngineFault::InvalidInFlightCursor);
-        }
+        branch_query |= !before.frames.is_empty() && matches!(operation, Operation::Query { .. });
         if committed_prefix_operation(operation) {
             committed = true;
         } else if !read_only_operation(operation)
@@ -233,9 +175,12 @@ fn run(
             evaluation.requests = requests;
             super::request::validate(engine, &evaluation)?;
             let Some(answer) = answers.next() else {
+                if branch_query && committed {
+                    return Err(EngineFault::InvalidInFlightCursor);
+                }
                 return Ok((evaluation, committed, evidence.finish()?));
             };
-            if answer.domain() != request.domain
+            if !answer.is_in(request.domain)
                 || !super::value_choice::candidates(engine, request).contains(answer)
             {
                 return Err(EngineFault::InvalidInFlightChoices);

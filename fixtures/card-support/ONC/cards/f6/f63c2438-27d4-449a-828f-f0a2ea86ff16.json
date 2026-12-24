@@ -5,8 +5,15 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.player_facts.monarch_counter"
+  ],
+  "set_cases": [
+    "set.CMR.court-of-grace",
+    "set.CMR.court-of-grace-monarch",
+    "set.CMR.court-of-grace-spirit"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.kaheera-the-orphanguard-companion";
+case = "Kaheera comes from outside the game for three mana and is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Kaheera, the Orphanguard"];
+covers = ["702.139a", "116.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, white: 2 };
+  mana B = {};
+  player A { outside_game = [oracle "35428c77-9731-4d4d-8f75-e939a491cf86"]; companion = oracle "35428c77-9731-4d4d-8f75-e939a491cf86"; }
+
+}
+
+actions {
+  A take special_action;
+  A cast oracle "35428c77-9731-4d4d-8f75-e939a491cf86" as $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.crackling-cyclops";
+case = "One noncreature spell gives the Cyclops three power for its attack and a creature spell gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Crackling Cyclops"];
+covers = ["603.2", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "16ab9451-f3da-4f61-8e2b-d9c84e0e5428" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears;
+  A cast $jar;
+  A attack [$card] at B;
+}

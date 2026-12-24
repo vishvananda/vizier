@@ -75,6 +75,7 @@ pub mod search_selection;
 pub mod state_based;
 pub mod target;
 pub mod target_filter;
+pub mod target_relation;
 pub mod temporary_move;
 pub mod transition;
 pub mod trigger;

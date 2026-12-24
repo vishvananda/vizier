@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AKH.shadowstorm-vizier";
+case = "One cycling and one plain discard each give one bonus, and the opponent's discard gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Shadowstorm Vizier"];
+covers = ["702.29a", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1 };
+  mana B = {};
+  card oracle "b3e5b559-660c-4e14-9209-29efc07d3563" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A cast $crime targeting B;
+  B choose for $crime choice 0 = $theirs;
+  A activate $spray ability printed 2;
+  A cast $crime2 targeting A;
+  A choose for $crime2 choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

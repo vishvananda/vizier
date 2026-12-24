@@ -9,7 +9,7 @@ covers = ["509.1h", "510.1b", "609.7a", "615.9"];
 
 state {
   player B { life = 20; }
-  mana B = { colorless: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Forcefield" as $shield { owner = B; controller = B; zone = battlefield; }
   card "Centaur Courser" as $direct { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Centaur Courser" as $side { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

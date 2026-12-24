@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.inspirited-vanguard";
+case = "Inspirited Vanguard endures 2 when it attacks as a token and when it enters as counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Inspirited Vanguard"];
+covers = ["701.63a", "603.6a", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 }; mana B = {};
+  card oracle "db756a16-3db6-4bde-bbc2-ecee3ee9d9d3" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "db756a16-3db6-4bde-bbc2-ecee3ee9d9d3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $old choice 0 = false;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MIR.jungle-patrol";
+case = "Jungle Patrol makes a Wood token and sacrifices it for red mana that pays for Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Jungle Patrol"];
+covers = ["602.2b", "605.3b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5bc8e918-7824-4ad7-a5c0-05537ce81641" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; };
+  A cast $spell targeting B;
+}

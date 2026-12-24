@@ -1,0 +1,210 @@
+//! Owner of the members of a grouped event: "those creatures", "them" and
+//! "that many" after "whenever one or more" (rule 603.2c). The trigger stores
+//! each member once, as one list. A count or a value reads the whole list, a
+//! member that left as it last existed (rule 608.2h). An action takes only the
+//! members that are still where the event left them (rule 400.7).
+//!
+//! Work: the collector of the event makes one pass over its members, and each
+//! read of the list one pass over the stored members.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::event_members::hides_members;
+use vizier_rules::{Capability, Operation, Register, SelectorKind, ValueType};
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::objects::Objects;
+use super::trigger::NodeTrigger;
+use super::{event_attack, frame};
+use crate::{AbilityZone, TriggerCapture, TriggerEventKind, TriggerSubject};
+
+/// Where the members are when the trigger resolves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Group {
+    /// The event left them on the battlefield or in a public zone.
+    Present,
+    /// The event removed them from the battlefield or a graveyard.
+    Departed,
+}
+
+/// The members that one program can read.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Members {
+    group: Group,
+    /// The one set input of the program that holds them.
+    input: Option<Register>,
+}
+
+impl Members {
+    pub(super) fn new(group: Group) -> Self {
+        Self { group, input: None }
+    }
+}
+
+/// The members that the trigger of a body can keep. A declaration of
+/// attackers is one event also when the subscription does not yet group it.
+pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
+    let spec = &trigger.spec;
+    let grouped = spec.subject == TriggerSubject::SimultaneousMatching
+        || spec.event == TriggerEventKind::AttackersDeclared && spec.subject == TriggerSubject::Any;
+    if !grouped
+        || !trigger.alternatives.is_empty()
+        || !spec.additional_events.is_empty()
+        || hides_members(spec.from_zone, spec.to_zone)
+    {
+        return None;
+    }
+    Some(
+        if spec.to_zone != Some(AbilityZone::Battlefield)
+            && matches!(
+                spec.from_zone,
+                Some(AbilityZone::Battlefield | AbilityZone::Graveyard)
+            )
+        {
+            Group::Departed
+        } else {
+            Group::Present
+        },
+    )
+}
+
+fn input(lowering: &mut Lowering, scope: &mut Scope) -> Option<(Group, Register)> {
+    let members = scope.event_members.as_mut()?;
+    let register = *members
+        .input
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::ObjectSet));
+    lowering.event_members_read = true;
+    Some((members.group, register))
+}
+
+/// Every member, for a reader that does not act on them. `None` when the set
+/// is not the event's, or the program has no members.
+pub(super) fn all(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Register> {
+    if !matches!(objects, ir::ObjectSet::EventGroup) {
+        return None;
+    }
+    input(lowering, scope).map(|(_, register)| register)
+}
+
+/// The members that an instruction acts on.
+pub(super) fn acted(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Objects>> {
+    if !matches!(objects, ir::ObjectSet::EventGroup) {
+        return None;
+    }
+    let (group, all) = input(lowering, scope)?;
+    if group == Group::Departed {
+        return Some(Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("action on the members that left their zone"),
+        )));
+    }
+    let present = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: present,
+        selector: SelectorKind::PresentObjects,
+        inputs: vec![all],
+        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    });
+    Some(Ok(Objects::Set(
+        present,
+        vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    )))
+}
+
+/// Make the trigger of a body that read the members keep them. The list takes
+/// the place of each other value that the trigger could store.
+pub(super) fn keep(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &mut NodeTrigger,
+    body: &frame::NodeBody,
+    guarded: bool,
+    limited: bool,
+) -> Lowered<()> {
+    let ir::Ability::Triggered { event, .. } = ability else {
+        return Err(lowering.refuse("Ability", ability, NodeCapability::Lowering));
+    };
+    let refuse = |lowering: &mut Lowering, gap| {
+        Err(lowering.refuse("Ability", ability, NodeCapability::Engine(gap)))
+    };
+    // The condition reads the event before the trigger stores its members.
+    if guarded {
+        return refuse(lowering, "grouped members under a trigger condition");
+    }
+    // The collector of a departure that triggers once stores no member.
+    if limited && group(trigger) == Some(Group::Departed) {
+        return refuse(lowering, "limited departure trigger with its members");
+    }
+    if body.modes.is_some()
+        || body.payment.is_some()
+        || body.payment_preparation.is_some()
+        || body.payment_branches.is_some()
+        || body.payment_alternate.is_some()
+        || body.controller_sacrifice.is_some()
+        || body.spell_payment.is_some()
+        || body.event_player.is_some()
+        || body.observed_permanent.is_some()
+        || body.event_amount_read
+        || body.event_successor_read
+        || body.exploit_read
+        || body.activated_stack_read
+        || body
+            .program
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.value_type == ValueType::ObjectSet)
+            .count()
+            != 1
+    {
+        return refuse(lowering, "grouped members beside another resolution input");
+    }
+    if trigger.spec.subject != TriggerSubject::SimultaneousMatching {
+        group_attackers(lowering, event, trigger)?;
+    }
+    trigger.captures = Some(vec![TriggerCapture::EventMembers]);
+    Ok(())
+}
+
+/// A body that names the attackers needs the subscription that tests each of
+/// them, "whenever one or more creatures attack" (rule 508.3).
+fn group_attackers(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    trigger: &mut NodeTrigger,
+) -> Lowered<()> {
+    if trigger.spec.observation_condition.is_none()
+        && let ir::EventSpec::Batch {
+            event: inner,
+            per: ir::BatchPer::Whole,
+            count: None,
+            including: None,
+        } = event
+        && let ir::EventSpec::Attack {
+            attackers,
+            by,
+            defenders: ir::AttackDefenders::Any,
+        } = inner.as_ref()
+    {
+        let grouped = event_attack::group_declaration(lowering, attackers, by.as_ref(), 1, false)?;
+        trigger.spec.subject = grouped.spec.subject;
+        trigger.spec.object_filter = grouped.spec.object_filter;
+        trigger.spec.controller_scope = grouped.spec.controller_scope;
+        return Ok(());
+    }
+    Err(lowering.refuse(
+        "EventSpec",
+        event,
+        NodeCapability::Engine("members of this attack event"),
+    ))
+}

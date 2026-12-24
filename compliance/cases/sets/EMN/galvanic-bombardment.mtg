@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EMN.galvanic-bombardment";
+case = "Galvanic Bombardment deals 2 damage, then 3, then 4 as copies of it collect in the graveyard of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Galvanic Bombardment"];
+covers = ["120.3e", "608.2h", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $first { owner = A; zone = hand; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $second { owner = A; zone = hand; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $third { owner = A; zone = hand; }
+  card oracle "13d8347f-adb9-41b5-a7b0-a6153bcf2d6c" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other_card { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $crab_1;
+  A cast $second targeting $crab_2;
+  A cast $third targeting $crab_3;
+}

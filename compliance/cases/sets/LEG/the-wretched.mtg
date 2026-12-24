@@ -8,7 +8,9 @@ tags = ["set:LEG", "The Wretched", "combat", "blocking", "delayed-trigger", "con
 covers = ["509.1h", "603.2", "603.7b", "611.2a", "611.2b"];
 
 state {
-  mana B = { black: 2, colorless: 1 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "The Wretched" as $wretched {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

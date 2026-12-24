@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.postmortem-professor-noblock";
+case = "Postmortem Professor cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Postmortem Professor"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0859d16e-2a1f-4b48-8687-99af8a8bdb38" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

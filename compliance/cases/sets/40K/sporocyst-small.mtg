@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.sporocyst-small";
+case = "With X = 4 Sporocyst gets four counters and draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sporocyst"];
+covers = ["702.156a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 8 }; mana B = {};
+  card oracle "ed58a617-cf86-4c2e-8044-1af37b1a1465" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; };
+  A choose for $card choice 0 = [$f1];
+}

@@ -78,6 +78,7 @@ impl ActionBinding {
                 source_is(o, a.source)
                     && o.ability_ordinal == Some(a.ordinal)
                     && o.mana_kind == a.mana
+                    && o.mana_combination == a.mana_combination
             }),
             Kind::ActivateSpecialMana(effect) => self.offered(Offer::TakeSpecialAction, |o| {
                 effect != 0 && o.effect_handle == Some(effect)

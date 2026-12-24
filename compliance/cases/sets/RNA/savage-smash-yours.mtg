@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RNA.savage-smash-yours";
+case = "Savage Smash cannot take a creature that you do not control as its first target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Savage Smash"];
+covers = ["601.2c", "611.2a", "701.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "676c0315-1cb3-4d80-b136-16d88fd612cb" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $forest;
+  A cast $card choosing { target_group 1 = [$other]; target_group 2 = [$theirs]; };
+}

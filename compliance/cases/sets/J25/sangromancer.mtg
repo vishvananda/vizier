@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.J25.sangromancer";
+case = "Sangromancer gains three life for an opposing creature dying and three for an opponent discarding, and nothing for its controller's own creature or discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sangromancer"];
+covers = ["603.6c", "603.2", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2 };
+  mana B = {};
+  card oracle "920445ab-0ac2-4de7-bc1c-f5e58eb4424c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $bh { owner = B; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $ah { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $t;
+  A choose for $card choice 0 = true;
+  A cast $s2 targeting $own;
+  A cast $c1 targeting B;
+  B choose for $c1 choice 0 = $bh;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $c2 targeting A;
+  A choose for $c2 choice 0 = $ah;
+}

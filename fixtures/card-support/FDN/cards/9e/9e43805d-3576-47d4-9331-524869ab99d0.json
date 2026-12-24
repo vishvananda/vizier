@@ -5,8 +5,18 @@
   "collector_numbers": [
     "198"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_blocking_requirement_requires_all_able",
+    "foundation.created_at_end.three"
+  ],
+  "set_cases": [
+    "set.FDN.flamewake-phoenix",
+    "set.FDN.flamewake-phoenix-block",
+    "set.FDN.flamewake-phoenix-declined",
+    "set.FDN.flamewake-phoenix-ferocious",
+    "set.FDN.flamewake-phoenix-must",
+    "set.FDN.flamewake-phoenix-unblocked"
+  ]
 }

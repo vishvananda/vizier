@@ -7,8 +7,18 @@
     "215",
     "251"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.HOB.bofur-reliable-guardian",
+    "set.HOB.bofur-reliable-guardian-hexproof",
+    "set.HOB.bofur-reliable-guardian-lifelink",
+    "set.HOB.bofur-reliable-guardian-mine",
+    "set.HOB.bofur-reliable-guardian-other",
+    "set.HOB.bofur-reliable-guardian-theirs"
+  ]
 }

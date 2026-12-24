@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMT.shredder-unrelenting-attack";
+case = "Shredder has deathtouch and, when it attacks, gives it to another creature of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Shredder, Unrelenting"];
+covers = ["702.2b", "603.2", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "59d96fc0-6580-43c2-8c6a-dcf983644561" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $hatch { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7c91ae5d-0320-46a7-98d2-df0918202478" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = $other;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$big -> $card, $hatch -> $other];
+}

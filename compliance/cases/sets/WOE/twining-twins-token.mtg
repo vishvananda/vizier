@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.twining-twins-token";
+case = "Swift Spiral cannot target a creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Twining Twins"];
+covers = ["115.1", "601.2c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "105aea98-8eb9-4fb2-a0cb-7c7513317c5b" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$created_token_1]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.lavaclaw-reaches-mana";
+case = "Lavaclaw Reaches makes black or red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Lavaclaw Reaches"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "340de307-982a-4b26-9dc0-99113dc766cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "340de307-982a-4b26-9dc0-99113dc766cd" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $quag;
+  A cast $dwarf;
+}

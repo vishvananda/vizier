@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.take-to-the-streets";
+case = "Take to the Streets gives creatures plus two, and Citizens of its caster one more and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Take to the Streets"];
+covers = ["702.20b", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b3606b80-8d1b-4417-8902-a7ccf6b97cbb" as $card { owner = A; zone = hand; }
+  card oracle "3faab84f-7055-4554-b948-181928d8d4e2" as $citizen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$citizen, $own] at B;
+}

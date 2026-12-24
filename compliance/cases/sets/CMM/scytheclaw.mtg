@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.scytheclaw";
+case = "The moved Scytheclaw gives +1/+1 and its combat damage makes the player lose half their life rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Scytheclaw"];
+covers = ["702.6a", "510.2", "603.2", "107.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "a75ddd9c-2574-46e9-ac85-58082789ff3e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 4 targeting $bear;
+  A attack [$bear] at B;
+}

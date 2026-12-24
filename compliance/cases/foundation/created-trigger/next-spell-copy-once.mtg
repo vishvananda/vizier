@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.created_trigger.next_spell_copy_once";
+case = "Dual Strike skips a spell that is too large, copies the next match and then is spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:created-trigger-next-spell-copy-once"];
+covers = ["603.7a", "603.7b", "603.7d", "707.10", "707.10c"];
+
+state {
+  mana A = { red: 8, colorless: 4 };
+  card oracle "a498ca5f-7743-47b7-a57a-471efa1a99e8" as $strike { owner = A; zone = hand; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $strike hold;
+  A pass priority; B pass priority;
+  A cast $axe targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $first targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $strike choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting B hold;
+  A pass priority; B pass priority;
+}

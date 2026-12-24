@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKC.hidden-dragonslayer-lifelink";
+case = "Hidden Dragonslayer attacks and its controller gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Hidden Dragonslayer"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "862af5c4-cb34-4bfa-a7ff-209e103defd6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

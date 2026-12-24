@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.party_size.damage";
+case = "Synchronized Spellcraft counts the party separately from its four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "party-size"];
+covers = ["700.8", "608.2h", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "bfdb13b9-7050-43a3-ac5f-d427942b1616" as $spell { owner = A; zone = hand; }
+  card oracle "a9e28134-382b-45e5-8fd0-cc0e7d56fd0c" as $dual { owner = A; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = battlefield; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell targeting $target;
+}

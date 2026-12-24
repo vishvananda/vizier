@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KLD.architect-of-the-untamed-seven";
+case = "Seven energy are not enough to create the Beast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Architect of the Untamed"];
+covers = ["107.14", "118.3"];
+
+state {
+  player A { counters = {"energy": 6}; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be6cab52-b3ae-46a2-a581-2468a49bff25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

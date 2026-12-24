@@ -7,7 +7,7 @@ use vizier_content_magic::ProgramId;
 use vizier_core::{EventSeq, ObjectId, ValidateDomain};
 use vizier_rules::ProposalKind;
 
-use super::p32::{MOUNTAIN, PLAYER, SUPPORTED_CARDPACK, build_engine};
+use super::p32::{MOUNTAIN, PLAYER, build_engine};
 use super::stats::{DurationSummary, summarize};
 use super::{PerformanceConfig, PerformanceError, workload_error};
 use crate::state::{
@@ -131,7 +131,7 @@ pub(super) fn measure_allocations(
 }
 
 fn load_pack() -> Result<CardPack, PerformanceError> {
-    CardPack::from_artifact(SUPPORTED_CARDPACK)
+    CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("payment-tap cardpack: {error}")))
 }
 

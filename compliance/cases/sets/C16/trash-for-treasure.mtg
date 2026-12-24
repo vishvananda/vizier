@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C16.trash-for-treasure";
+case = "Trash for Treasure sacrifices an artifact and returns another artifact card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Trash for Treasure"];
+covers = ["601.2h", "701.21a", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e69279f6-50a1-4db5-83be-30a2ea7fc6a9" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $ring choosing { sacrifice = $bauble; };
+}

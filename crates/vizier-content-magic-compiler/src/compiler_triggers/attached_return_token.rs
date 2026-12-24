@@ -1,41 +1,4 @@
 //! An attached creature's death returns its Aura and creates a token.
-use crate::{AbilityZone, EffectSpec, PermanentType, TriggerControllerScope, TriggerSubject};
-
-pub(crate) fn return_aura_and_create_token(
-    token: crate::TokenSpec,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    let move_source =
-        EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(crate::SourceMovement {
-            object: crate::SourceMovementObject::Source,
-            optional: false,
-            destination: crate::ZoneMoveDestination::OwnerHand,
-            followup: None,
-        }));
-    let ast = super::event_ast::zone_change_effects_trigger_ast(
-        super::event_ast::ZoneChangeTriggerParts {
-            from_zone: Some(AbilityZone::Battlefield),
-            to_zone: Some(AbilityZone::Graveyard),
-            zone_change_reason: crate::ZoneChangeReasonFilter::DiesOrExiled,
-            permanent_types: vec![PermanentType::Creature],
-            controller_scope: TriggerControllerScope::Any,
-            exclude_source: false,
-            subject: TriggerSubject::AttachedObject,
-        },
-        None,
-        vec![
-            move_source,
-            EffectSpec::CreateToken {
-                count: crate::ResolutionNumberExpression::Constant(1),
-                token,
-            },
-        ],
-    );
-    (
-        ast,
-        "trigger.attached_creature_dies_return_and_create_token",
-        "trigger.attached_return_token",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

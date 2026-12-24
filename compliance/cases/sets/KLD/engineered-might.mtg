@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.KLD.engineered-might";
+case = "Engineered Might gives your creatures +2/+2 and vigilance, and another gives one of them +5/+5 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Engineered Might"];
+covers = ["700.2a", "611.2c", "702.19b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, colorless: 6 };
+  card oracle "38462d26-f252-4055-9f1a-59bc3ab2c75e" as $team { owner = A; zone = hand; }
+  card oracle "38462d26-f252-4055-9f1a-59bc3ab2c75e" as $big { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $team choosing { mode_group 1 = [mode 2]; };
+  A cast $big choosing { mode_group 1 = [mode 1]; target_group 1 = [$x]; };
+  A attack [$x, $y] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $x];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $x = [$theirs: 6, B: 3];
+}

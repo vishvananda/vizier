@@ -306,7 +306,33 @@ impl RuntimeQueries for OrderedPlayers {
     }
 }
 
+thread_local! {
+    static NAME_READS: std::cell::Cell<(u32, u32)> = const { std::cell::Cell::new((0, 0)) };
+}
+
 impl RuntimeQueries for FixedStateQueries {
+    fn resolve_card_name(
+        &self,
+        hash: vizier_core::Hash256,
+    ) -> Option<vizier_content_magic::CardNameId> {
+        let (lookups, reads) = NAME_READS.get();
+        NAME_READS.set((lookups + 1, reads));
+        (hash.0 == [23; 32]).then(|| vizier_content_magic::CardNameId::from_index(7))
+    }
+
+    fn object_has_card_name(
+        &self,
+        object: &ObjectReference,
+        name: vizier_content_magic::CardNameId,
+    ) -> Option<bool> {
+        let (lookups, reads) = NAME_READS.get();
+        NAME_READS.set((lookups, reads + 1));
+        let ObjectReference::Live(id) = object else {
+            return None;
+        };
+        Some(name.index() == 7 && id.slot.is_multiple_of(2))
+    }
+
     fn related_objects(
         &self,
         object: &ObjectReference,
@@ -426,5 +452,41 @@ impl RuntimeQueries for FixedStateQueries {
 
     fn target_power(&self, _target: &TargetRef) -> Option<i64> {
         Some(11)
+    }
+}
+
+#[test]
+fn name_predicate_binds_once_and_reads_each_live_candidate_once() {
+    use super::super::{EvaluationError, RegisterFile, RuntimeValue, predicate};
+    use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Register, ValueType};
+
+    let names = ObjectPredicate::CardName(Box::new(vizier_core::Hash256([23; 32])));
+    let objects = Register::new(0, ValueType::ObjectSet);
+    for size in [50, 200, 800] {
+        let mut registers = RegisterFile::new(1);
+        let candidates: Vec<_> = (0..size)
+            .map(|index| ObjectReference::Live(ObjectId::from_parts(index, 1)))
+            .collect();
+        let expected = candidates.iter().step_by(2).cloned().collect();
+        registers.insert(objects.index, RuntimeValue::ObjectSet(candidates));
+        NAME_READS.set((0, 0));
+        let select = |predicate| {
+            predicate::select(
+                &FixedStateQueries,
+                objects,
+                predicate,
+                &[],
+                MAXIMUM_BOUNDED_ITEMS,
+                &registers,
+            )
+        };
+        assert_eq!(select(&names), Ok(RuntimeValue::ObjectSet(expected)));
+        assert_eq!(NAME_READS.get(), (1, size));
+        let unknown = ObjectPredicate::CardName(Box::new(vizier_core::Hash256([24; 32])));
+        assert_eq!(
+            select(&unknown),
+            Err(EvaluationError::MissingPredicateQuery)
+        );
+        assert_eq!(NAME_READS.get(), (2, size));
     }
 }

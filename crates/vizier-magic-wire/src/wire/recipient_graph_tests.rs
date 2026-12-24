@@ -304,6 +304,7 @@ fn pending_spell_modes_round_trip_without_private_cursor_fences() {
     let spell = message.stack[0].object;
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
@@ -406,6 +407,7 @@ fn pending_cast_modes_require_current_schema_and_round_trip() {
     let (pack, mut message) = spell_fixture();
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
@@ -442,6 +444,7 @@ fn ability_modes_require_schema_40_and_activation_ordinal() {
     let (pack, mut message) = spell_fixture();
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
@@ -501,6 +504,7 @@ fn pending_entry_values_reject_nonpublic_choice_types() {
         }],
         land_play: false,
         land_face: None,
+        land_copy: None,
         spell: message.stack[0].object,
         command_player: 2,
         decision_player: 1,
@@ -557,7 +561,7 @@ fn payment_sources_require_current_schema_and_valid_handles() {
     announcement.triggered = None;
     message.pending_payment = Some(proto::PendingPayment {
         assist: None,
-        waterbend: false,
+        instruction_payment: false,
         mode_position: None,
         cast_face: None,
         combat_declaration: None,
@@ -572,6 +576,7 @@ fn payment_sources_require_current_schema_and_valid_handles() {
             mana_kind: None,
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }],
         source_rewards: Vec::new(),
         selected_special_sources: Vec::new(),
@@ -579,6 +584,7 @@ fn payment_sources_require_current_schema_and_valid_handles() {
         offered_sources: Vec::new(),
         offered_special_sources: Vec::new(),
         offered_sacrifices: Vec::new(),
+        offered_counters: Vec::new(),
         choosable_floating: Vec::new(),
         cancelable: false,
         remaining: Vec::new(),
@@ -651,7 +657,7 @@ fn activated_ability_payment_requires_schema_39_and_ordinal() {
     message.pending = true;
     message.pending_payment = Some(proto::PendingPayment {
         assist: None,
-        waterbend: false,
+        instruction_payment: false,
         mode_position: None,
         cast_face: None,
         combat_declaration: None,
@@ -670,6 +676,7 @@ fn activated_ability_payment_requires_schema_39_and_ordinal() {
         offered_sources: Vec::new(),
         offered_special_sources: Vec::new(),
         offered_sacrifices: Vec::new(),
+        offered_counters: Vec::new(),
         choosable_floating: Vec::new(),
         cancelable: false,
         remaining: Vec::new(),
@@ -700,6 +707,7 @@ fn activated_ability_payment_requires_schema_39_and_ordinal() {
             mana_kind: Some(mtg::ManaKind::Blue as i32),
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }),
         triggered_mana: Some(proto::TriggeredManaSelections {
             selections: Vec::new(),
@@ -837,6 +845,7 @@ fn activated_ability_choices_require_schema_41_and_ordinal() {
                 mana_kind: None,
                 sacrifice: None,
                 counters_removed: None,
+                mana_combination: None,
             }),
             triggered_mana: None,
         });
@@ -1015,6 +1024,7 @@ fn resolution_object_choices_require_schema_44_and_bound_handles() {
             definition: forest_definition,
             owner: 1,
             depth: None,
+            perpetual: Vec::new(),
         });
     let inspected = decode_reference_graph(&inspected.encode_to_vec(), &pack).expect("inspection");
     assert_eq!(
@@ -1033,6 +1043,7 @@ fn resolution_object_choices_require_schema_44_and_bound_handles() {
             definition: forest_definition,
             owner: 2,
             depth: None,
+            perpetual: Vec::new(),
         });
     let opponent_inspection =
         decode_reference_graph(&opponent_inspection.encode_to_vec(), &pack).expect("opponent");
@@ -1081,6 +1092,7 @@ fn resolution_object_choices_require_schema_44_and_bound_handles() {
             definition: u32::MAX,
             owner: 1,
             depth: None,
+            perpetual: Vec::new(),
         });
     }
     assert_eq!(
@@ -1158,6 +1170,7 @@ fn forced_mana_choice_requires_schema_45_and_bound_lands() {
             mana_kind: None,
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }],
         candidates: vec![proto::SelectedManaSource {
             source: land,
@@ -1165,6 +1178,7 @@ fn forced_mana_choice_requires_schema_45_and_bound_lands() {
             mana_kind: None,
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }],
     });
     let graph = decode_reference_graph(&message.encode_to_vec(), &pack).expect("mana choice");
@@ -1371,6 +1385,7 @@ fn object_group_history_binds_choice_players_and_candidates() {
             definition: forest_definition,
             owner: 2,
             depth: None,
+            perpetual: Vec::new(),
         });
     let decoded = decode_reference_graph(&inspected.encode_to_vec(), &pack).expect("inspection");
     assert_eq!(

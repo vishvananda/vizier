@@ -35,16 +35,7 @@ pub(super) fn structured(
         target_count_cost_increase: None,
         mode_choice: Some(ModeChoiceSpec {
             allow_repetition: false,
-            extension: vizier_content_magic::ModeChoiceExtension {
-                choose_on_resolution: false,
-                commander_both: false,
-                spree_costs: Vec::new(),
-                awaken: None,
-                cleave: None,
-                overload: None,
-                escalate: None,
-                entwine: None,
-            },
+            extension: vizier_content_magic::ModeChoiceExtension::default(),
             minimum: 1,
             maximum: 1,
             modes: vec![
@@ -119,16 +110,7 @@ fn exile_one_or_both(operation: &proto::TypedOperation) -> Result<AbilityAst, Co
         target_count_cost_increase: None,
         mode_choice: Some(ModeChoiceSpec {
             allow_repetition: false,
-            extension: vizier_content_magic::ModeChoiceExtension {
-                choose_on_resolution: false,
-                commander_both: false,
-                spree_costs: Vec::new(),
-                awaken: None,
-                cleave: None,
-                overload: None,
-                escalate: None,
-                entwine: None,
-            },
+            extension: vizier_content_magic::ModeChoiceExtension::default(),
             minimum: 1,
             maximum: 2,
             modes: modes.clone(),

@@ -11,7 +11,9 @@ use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     PendingTargetDecision, PendingVariable, PendingVariableDecision, VariableSelection,
 };
-use crate::state::{ObjectRole, StackChoices, TargetRef, VariableId};
+use crate::state::{
+    ObjectRole, StackChoices, TargetGroup, TargetOccurrenceId, TargetRef, TargetSpecId, VariableId,
+};
 
 pub(in crate::game) fn activation_minimum_x(
     engine: &MagicEngine,
@@ -49,8 +51,17 @@ impl MagicEngine {
     ) -> bool {
         use super::in_flight::InFlightSubject;
         match subject {
+            InFlightSubject::ResolutionAbility(object)
+                if super::chosen_life_payment::is_payment(self.rules_query(), object) =>
+            {
+                super::chosen_life_payment::can_decline(self.rules_query(), object)
+            }
             InFlightSubject::ResolutionAbility(object) => {
                 super::resolution_resource_payment::has_number_payment(self.rules_query(), object)
+                    || super::resolution_payment_stage::offers_any_amount(
+                        self.rules_query(),
+                        object,
+                    )
                     || self
                         .resolution_stored_integer_choice(object)
                         .is_ok_and(|choice| choice.is_some_and(|choice| choice.optional))
@@ -69,6 +80,18 @@ impl MagicEngine {
             super::in_flight::InFlightSubject::Cast(_)
                 | super::in_flight::InFlightSubject::CastBack(_)
         ) && super::cascade::is_free_cast(self, subject.object())
+        {
+            return false;
+        }
+        // An offered cost has no X, so X is zero (rule 107.3b).
+        if super::offered_cost::elected(self, subject.object()).is_some()
+            || super::play_permission::price(
+                self,
+                subject.object(),
+                matches!(subject, super::in_flight::InFlightSubject::CastBack(_)),
+                &StackChoices::default(),
+            )
+            .is_some()
         {
             return false;
         }
@@ -192,7 +215,9 @@ impl MagicEngine {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
+        let adventure_selected = self.chose_adventure_face(subject.object());
         if bestow_selected
+            || adventure_selected
             || sneak_selected
             || blitz_selected
             || prowl_selected
@@ -227,7 +252,7 @@ impl MagicEngine {
                 sneak: sneak_selected.then_some(crate::state::SneakCostElection),
                 ..Default::default()
             };
-            if bestow_selected {
+            if bestow_selected || adventure_selected {
                 choices.modes.push(crate::state::ModeId(2));
             }
             if let Err(error) = in_flight.begin_variables(variables, choices) {
@@ -422,6 +447,12 @@ impl MagicEngine {
         if let Some(spell_choices) = spell_choices {
             return self.resolution_spell_number_variable(object, &spell_choices);
         }
+        if super::chosen_life_payment::is_payment(self.rules_query(), object) {
+            return Ok(super::chosen_life_payment::choice(
+                self.rules_query(),
+                object,
+            ));
+        }
         if super::player_counter_payment::is_payment(self.rules_query(), object) {
             return Ok(super::player_counter_payment::choice(
                 self.rules_query(),
@@ -488,15 +519,13 @@ impl MagicEngine {
         let outcome = self.apply_variable_choice(meta, decision_id, decision_revision, selections);
         // A rejected answer must not poison a later legal answer with the same
         // payload (for example, one submitted by the actual deciding player).
-        if !matches!(
+        if matches!(
             outcome,
             MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)
-        ) && let Some(stored) = self.idempotency.get_mut(&key)
-        {
-            stored.record_resume(meta, command);
-            stored.outcome = outcome.clone();
+        ) {
+            return outcome;
         }
-        outcome
+        self.record_resumed_outcome(key, meta, command, outcome)
     }
 
     fn apply_variable_choice(
@@ -534,7 +563,15 @@ impl MagicEngine {
                 return outcome;
             }
             if let super::in_flight::InFlightSubject::ResolutionAbility(object) = subject {
+                if super::chosen_life_payment::is_payment(self.rules_query(), object)
+                    && !super::chosen_life_payment::can_decline(self.rules_query(), object)
+                {
+                    return rejected(CommandRejection::IllegalVariableDecision);
+                }
                 if super::resolution_resource_payment::has_number_payment(
+                    self.rules_query(),
+                    object,
+                ) || super::resolution_payment_stage::offers_any_amount(
                     self.rules_query(),
                     object,
                 ) {
@@ -565,6 +602,18 @@ impl MagicEngine {
         };
         let mut choices = prior_choices.clone();
         choices.variables.extend(variable_choices.variables);
+        if super::kicker_variable::awaits(self, subject, prior_choices) {
+            return super::kicker_variable::resume_payment(self, choices);
+        }
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && super::suspend::is_suspend_action(self, activation)
+        {
+            let Some(value) = choices.variables.get(&VariableId(0)).copied() else {
+                return rejected(CommandRejection::IllegalVariableDecision);
+            };
+            self.in_flight = None;
+            return super::suspend::execute(self, meta, activation.source, Some(value));
+        }
         if super::resolution_evaluation::bounded_draws::progress(in_flight).is_some() {
             let cursor = in_flight.clone();
             return super::resolution_evaluation::bounded_draws::choose(self, &cursor, &choices);
@@ -612,7 +661,8 @@ impl MagicEngine {
                 Err(error) => return faulted(error),
             }
         }
-        let payable = self.subject_can_pay(decision_player, subject, &choices);
+        let payable = self.subject_can_pay(decision_player, subject, &choices)
+            || self.payable_for_reducing_targets(decision_player, subject, &choices);
         if !payable && !super::controlled_play::is_instructed_cast(self, subject) {
             return rejected(CommandRejection::CannotPay);
         }
@@ -753,9 +803,23 @@ impl MagicEngine {
                         || super::web_slinging::selected(self, object)
                 })
                 .hash(&mut hasher);
+            // Each of these casts by another cost, so each asks another range.
+            subject
+                .object_opt()
+                .map(|object| {
+                    (
+                        super::bestow::selected(self, object),
+                        super::sneak::selected(self, object),
+                    )
+                })
+                .hash(&mut hasher);
             subject
                 .object_opt()
                 .is_some_and(|object| super::spectacle::selected(self, object))
+                .hash(&mut hasher);
+            subject
+                .object_opt()
+                .and_then(|object| self.selected_spell_face(object))
                 .hash(&mut hasher);
             if let Some(cost) =
                 super::casting_form::selected_cost(self, subject, &StackChoices::default())
@@ -817,7 +881,8 @@ impl MagicEngine {
             super::in_flight::InFlightSubject::Cast(_)
                 | super::in_flight::InFlightSubject::CastBack(_)
         ) && (super::delayed_free_cast::is_free_cast(self, subject.object())
-            || super::airbend::can_cast(self, subject.object(), player))
+            || super::airbend::can_cast(self, subject.object(), player)
+            || super::play_grant::free(self, player, subject.object()))
             && self
                 .selected_spell_face(subject.object())
                 .is_some_and(|face| self.pack.face_has_variable_mana_cost(face))
@@ -831,6 +896,16 @@ impl MagicEngine {
             return Ok(legal_zero
                 .then(|| self.fixed_variable_range(player, subject, 0))
                 .flatten());
+        }
+        // "Suspend X" is a special action, whose ability states no activation.
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && super::suspend::is_suspend_action(self, activation)
+        {
+            return Ok(super::suspend::variable_range(
+                self,
+                activation.source,
+                player,
+            ));
         }
         if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
             && let Some(ability) = self.effective_activated_ability_definition(
@@ -883,23 +958,7 @@ impl MagicEngine {
             .ability_for_subject(subject)
             .is_some_and(super::target_reassignment::spell_target_defines_x)
         {
-            let query = self.rules_query();
-            let mut values = self
-                .legal_target_groups_for_subject_with_variables(subject, None)
-                .into_iter()
-                .flat_map(|group| group.legal_targets)
-                .filter_map(|target| {
-                    super::target_reassignment::spell_target_cost(
-                        query,
-                        &super::actions::target_reference(target),
-                    )
-                })
-                .collect::<Vec<_>>();
-            values.sort_unstable();
-            values.dedup();
-            values
-                .retain(|value| self.subject_can_pay(player, subject, &choices_for_x(value.get())));
-            return Ok(PendingVariable::from_sorted_values(VariableId(0), values));
+            return Ok(self.spell_target_cost_range(player, subject));
         }
         let additional_cost_range = self.chosen_x_additional_cost_range(player, subject);
         if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
@@ -929,8 +988,138 @@ impl MagicEngine {
                 .as_ref()
                 .map_or(0, |range| range.minimum),
         );
+        // A cost part bounds X by what it can take. Where the mana cost
+        // prints X too, one number must satisfy both (rule 107.3i). Else
+        // that part gives the maximum, and no mana source is read.
+        let in_mana_cost = self.mana_cost_has_variable(subject);
+        let mut maximum = if let Some(range) = &additional_cost_range
+            && !in_mana_cost
+        {
+            range.maximum
+        } else {
+            self.mana_available_for_x(player, subject)?
+        };
+        let mut limit = i64::MAX;
+        if let Some(range) = &additional_cost_range {
+            limit = limit.min(range.maximum);
+        }
+        if let Some(target_maximum) =
+            super::query_target_offers::chosen_target_maximum(self, subject)
+        {
+            limit = limit.min(target_maximum);
+        }
+        if let Some(variable_maximum) = self
+            .ability_for_subject(subject)
+            .and_then(|ability| ability.variable_maximum)
+        {
+            limit = limit.min(match variable_maximum {
+                vizier_content_magic::VariableMaximum::ControlledSnowLands => {
+                    self.rules_query().controlled_snow_land_count(player)?
+                }
+                vizier_content_magic::VariableMaximum::GreatestControlledToughness => {
+                    super::keyword_action_blight::greatest_toughness(self, player)
+                }
+            });
+        }
+        if let Some(discards) = super::additional_cost::discard_x::maximum(self, player, subject) {
+            limit = limit.min(discards);
+        }
+        maximum = maximum.min(limit);
+        // A value is payable when the cost can be paid for some targets that
+        // the player may still choose (rules 601.2b, 601.2f).
+        let reducing = self.cost_reducing_targets(subject);
+        let payable = |value: i64| {
+            let choices = choices_for_x(value);
+            self.subject_can_pay(player, subject, &choices)
+                || reducing.as_ref().is_some_and(|groups| {
+                    let targeted = StackChoices {
+                        target_groups: groups.clone(),
+                        ..choices
+                    };
+                    self.subject_can_pay(player, subject, &targeted)
+                })
+        };
+        if in_mana_cost {
+            maximum = self.maximum_x_after_cost_changes(subject, minimum, maximum, limit, &payable);
+        }
+        if maximum < minimum {
+            return Ok(None);
+        }
+        if super::additional_cost::counted::reduces(self, subject) {
+            return Ok(
+                super::additional_cost::counted::payable_bounds(minimum, maximum, payable).map(
+                    |(first, last)| {
+                        PendingVariable::interval(
+                            VariableId(0),
+                            CheckedI64::new(first),
+                            CheckedI64::new(last),
+                        )
+                    },
+                ),
+            );
+        }
+        if let Some(values) = additional_cost_range
+            .as_ref()
+            .and_then(|range| range.values.as_ref())
+        {
+            let mut listed = values
+                .iter()
+                .copied()
+                .filter(|value| *value >= minimum && *value <= maximum && payable(*value));
+            let Some(first) = listed.next() else {
+                return Ok(None);
+            };
+            let last = listed.next_back().unwrap_or(first);
+            return Ok(Some(PendingVariable::interval(
+                VariableId(0),
+                CheckedI64::new(first),
+                CheckedI64::new(last),
+            )));
+        }
+        if !payable(minimum) {
+            return Ok(None);
+        }
+        let low = greatest_payable(minimum, maximum, &payable);
+        Ok(Some(PendingVariable {
+            allowed_values: Vec::new(),
+            id: VariableId(0),
+            minimum: CheckedI64::new(minimum),
+            maximum: CheckedI64::new(low),
+        }))
+    }
+
+    /// The values of X that the text defines as the cost of a target spell.
+    fn spell_target_cost_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Option<PendingVariable> {
+        let query = self.rules_query();
+        let mut values = self
+            .legal_target_groups_for_subject_with_variables(subject, None)
+            .into_iter()
+            .flat_map(|group| group.legal_targets)
+            .filter_map(|target| {
+                super::target_reassignment::spell_target_cost(
+                    query,
+                    &super::actions::target_reference(target),
+                )
+            })
+            .collect::<Vec<_>>();
+        values.sort_unstable();
+        values.dedup();
+        values.retain(|value| self.subject_can_pay(player, subject, &choices_for_x(value.get())));
+        PendingVariable::from_sorted_values(VariableId(0), values)
+    }
+
+    /// The greatest amount that the player can put into an X of a mana cost.
+    fn mana_available_for_x(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Result<i64, EngineFault> {
         let unlimited = self.unlimited_mana_for(player);
-        let mut maximum = if unlimited.every_kind {
+        let available = if unlimited.every_kind {
             i64::MAX
         } else if unlimited.kinds.is_empty() {
             self.maximum_available_mana(player, subject)?
@@ -940,70 +1129,187 @@ impl MagicEngine {
             self.maximum_available_mana(player, subject)?
                 .saturating_add(self.assumed_mana_horizon())
         };
-        maximum = maximum.saturating_add(super::payment::assist::additional_capacity(
-            self, player, subject,
-        )?);
-        if let Some(range) = &additional_cost_range {
-            maximum = maximum.max(range.maximum);
-        }
-        if let Some(target_maximum) =
-            super::query_target_offers::chosen_target_maximum(self, subject)
-        {
-            maximum = maximum.min(target_maximum);
-        }
-        if let Some(limit) = self
-            .ability_for_subject(subject)
-            .and_then(|ability| ability.variable_maximum)
-        {
-            maximum = maximum.min(match limit {
-                vizier_content_magic::VariableMaximum::ControlledSnowLands => {
-                    self.rules_query().controlled_snow_land_count(player)?
-                }
-            });
-        }
-        if maximum < minimum {
+        Ok(
+            available.saturating_add(super::payment::assist::additional_capacity(
+                self, player, subject,
+            )?),
+        )
+    }
+
+    /// The values of an X in a mana cost that `choices` elect, such as the
+    /// one of "Kicker {X}".
+    pub(super) fn elected_x_range(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Result<Option<PendingVariable>, EngineFault> {
+        let payable = |value: i64| {
+            let mut with_x = choices.clone();
+            with_x
+                .variables
+                .insert(VariableId(0), CheckedI64::new(value));
+            self.subject_can_pay(player, subject, &with_x)
+        };
+        if !payable(0) {
             return Ok(None);
         }
-        if let Some(values) = additional_cost_range
-            .as_ref()
-            .and_then(|range| range.values.as_ref())
-        {
-            let mut payable = values.iter().copied().filter(|value| {
-                *value >= minimum
-                    && *value <= maximum
-                    && self.subject_can_pay(player, subject, &choices_for_x(*value))
-            });
-            let Some(first) = payable.next() else {
-                return Ok(None);
-            };
-            let last = payable.last().unwrap_or(first);
-            return Ok(Some(PendingVariable::interval(
-                VariableId(0),
-                CheckedI64::new(first),
-                CheckedI64::new(last),
-            )));
+        let available = self.mana_available_for_x(player, subject)?;
+        let maximum = self.maximum_x_after_cost_changes(subject, 0, available, i64::MAX, &payable);
+        Ok(Some(PendingVariable::interval(
+            VariableId(0),
+            CheckedI64::ZERO,
+            CheckedI64::new(greatest_payable(0, maximum, &payable)),
+        )))
+    }
+
+    /// The mana that the board produces does not bound X: the total cost is
+    /// what is left after increases and reductions (rule 601.2f), and a
+    /// reduction can pay for a part of X. Payment also has ways that are not
+    /// mana (convoke, delve, improvise). So where the whole of `maximum` is
+    /// payable, look further until a value is not. Each step doubles, so the
+    /// work is at most twice the binary logarithm of the answer in payment
+    /// checks. A cost that does not grow with X is not searched.
+    fn maximum_x_after_cost_changes(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        minimum: i64,
+        maximum: i64,
+        limit: i64,
+        payable: &dyn Fn(i64) -> bool,
+    ) -> i64 {
+        let mut reached = maximum.max(minimum);
+        if reached >= limit || !self.mana_demand_grows_with_x(subject) || !payable(reached) {
+            return maximum;
         }
-        let minimum_choices = choices_for_x(minimum);
-        if !self.subject_can_pay(player, subject, &minimum_choices) {
-            return Ok(None);
-        }
-        let mut low = minimum;
-        let mut high = maximum;
-        while low < high {
-            let distance = high - low;
-            let middle = low + distance / 2 + distance % 2;
-            if self.subject_can_pay(player, subject, &choices_for_x(middle)) {
-                low = middle;
-            } else {
-                high = middle - 1;
+        let mut step = 1_i64;
+        while reached < limit {
+            let next = reached.saturating_add(step).min(limit);
+            if !payable(next) {
+                // `reached` is payable and `next` is not.
+                return next - 1;
             }
+            reached = next;
+            step = step.saturating_mul(2);
         }
-        Ok(Some(PendingVariable {
-            allowed_values: Vec::new(),
-            id: VariableId(0),
-            minimum: CheckedI64::new(minimum),
-            maximum: CheckedI64::new(low),
-        }))
+        reached
+    }
+
+    /// Whether targets that are still to choose can reduce the cost to one
+    /// that the player pays (rules 601.2b, 601.2f).
+    fn payable_for_reducing_targets(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> bool {
+        choices.target_groups.is_empty()
+            && self.cost_reducing_targets(subject).is_some_and(|groups| {
+                let targeted = StackChoices {
+                    target_groups: groups,
+                    ..choices.clone()
+                };
+                self.subject_can_pay(player, subject, &targeted)
+            })
+    }
+
+    /// Targets under which a reduction by targets applies (rule 601.2f): in
+    /// each target group the legal target that leaves the least mana to pay.
+    /// `None` where no legal target changes the price. One price is read for
+    /// each legal target.
+    fn cost_reducing_targets(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+    ) -> Option<Vec<TargetGroup>> {
+        const BEYOND_REDUCTIONS: i64 = 1 << 30;
+        let base = choices_for_x(BEYOND_REDUCTIONS);
+        let groups = self.legal_target_groups_for_subject_with_choices(subject, &base);
+        if !self.has_legal_targeted_cost_reduction(subject, &groups) {
+            return None;
+        }
+        let chosen = groups.iter().filter_map(|group| {
+            let single = |target: &super::Target| TargetGroup {
+                occurrence: TargetOccurrenceId(u64::from(group.id)),
+                restriction: TargetSpecId(group.id),
+                targets: vec![super::resolve_targets::target_ref(*target)],
+            };
+            group
+                .legal_targets
+                .iter()
+                .filter(|_| group.maximum > 0)
+                .map(single)
+                .min_by_key(|candidate| {
+                    let targeted = StackChoices {
+                        target_groups: vec![candidate.clone()],
+                        ..base.clone()
+                    };
+                    self.requirements_options_with_static_modifiers(subject, &targeted)
+                        .into_iter()
+                        .flatten()
+                        .map(|(requirements, _)| {
+                            requirements.iter().fold(0_i64, |total, requirement| {
+                                total.saturating_add(required_mana(requirement))
+                            })
+                        })
+                        .min()
+                        .unwrap_or(i64::MAX)
+                })
+        });
+        Some(chosen.collect())
+    }
+
+    /// Whether the total mana cost has no fixed size: X larger than every
+    /// reduction makes it larger.
+    fn mana_demand_grows_with_x(&self, subject: super::in_flight::InFlightSubject) -> bool {
+        const BEYOND_REDUCTIONS: i64 = 1 << 30;
+        let demand = |value| {
+            self.requirements_options_with_static_modifiers(subject, &choices_for_x(value))?
+                .iter()
+                .map(|(requirements, _)| {
+                    requirements.iter().fold(0_i64, |total, requirement| {
+                        total.saturating_add(required_mana(requirement))
+                    })
+                })
+                .min()
+        };
+        matches!(
+            (demand(0), demand(BEYOND_REDUCTIONS)),
+            (Some(none), Some(large)) if large > none
+        )
+    }
+
+    /// Whether the mana cost of the subject prints X.
+    fn mana_cost_has_variable(&self, subject: super::in_flight::InFlightSubject) -> bool {
+        use super::in_flight::InFlightSubject as Subject;
+        match subject {
+            Subject::Cast(object) if super::surge::selected(self, object) => {
+                super::surge::mana_variable(self, object)
+            }
+            Subject::Cast(object) => self
+                .selected_spell_face(object)
+                .is_some_and(|face| self.pack.face_has_variable_mana_cost(face)),
+            Subject::CastBack(object) => self
+                .card_definition(object)
+                .is_some_and(|definition| self.pack.cast_back_has_variable_mana_cost(definition)),
+            Subject::ActivatedAbility(activation) => self
+                .effective_activated_ability_definition(
+                    activation.source,
+                    activation.ability_ordinal,
+                )
+                .is_some_and(|ability| self.pack.activation_has_variable_mana_cost(ability)),
+            Subject::PlayLand(_)
+            | Subject::ResolutionAbility(_)
+            | Subject::ResolutionSpell(_)
+            | Subject::SpecialAction(_)
+            | Subject::TurnUntap(_)
+            | Subject::CombatDamage
+            | Subject::CombatDamageAssignment
+            | Subject::CombatDeclaration
+            | Subject::ReturnEntry(_)
+            | Subject::TurnBoundary
+            | Subject::TriggerPlacement(_)
+            | Subject::OpeningHand => false,
+        }
     }
 
     /// How much mana beyond what the board produces a variable could still
@@ -1011,7 +1317,7 @@ impl MagicEngine {
     /// every creature's toughness, which bound what damage or counters can
     /// change, plus a margin. The assumption itself already leaves the
     /// enumeration incomplete, so this bounds it without deciding anything.
-    fn assumed_mana_horizon(&self) -> i64 {
+    pub(super) fn assumed_mana_horizon(&self) -> i64 {
         use crate::state::{ObjectRole, ZoneKind};
         let query = self.rules_query();
         let mut horizon = 8_i64;
@@ -1040,6 +1346,8 @@ impl MagicEngine {
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,
     ) -> Result<i64, EngineFault> {
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        crate::state::profile::record_available_mana_maximum();
         let mut maximum = self
             .player(player)
             .ok_or(EngineFault::VariableRangeOverflow)?
@@ -1094,6 +1402,34 @@ fn variable_choices(
         variables,
         ..StackChoices::default()
     })
+}
+
+fn required_mana(requirement: &crate::state::ManaRequirement) -> i64 {
+    use crate::state::ManaRequirement as Need;
+    match requirement {
+        Need::Generic(amount)
+        | Need::Colored(_, amount)
+        | Need::Hybrid(_, _, amount)
+        | Need::Colorless(amount)
+        | Need::Snow(amount) => amount.get(),
+    }
+}
+
+/// The greatest payable value from `minimum` to `maximum`. `minimum` is
+/// payable, and payment only gets harder as X grows.
+fn greatest_payable(minimum: i64, maximum: i64, payable: &dyn Fn(i64) -> bool) -> i64 {
+    let mut low = minimum;
+    let mut high = maximum;
+    while low < high {
+        let distance = high - low;
+        let middle = low + distance / 2 + distance % 2;
+        if payable(middle) {
+            low = middle;
+        } else {
+            high = middle - 1;
+        }
+    }
+    low
 }
 
 fn choices_for_x(value: i64) -> StackChoices {

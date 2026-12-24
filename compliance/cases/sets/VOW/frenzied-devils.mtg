@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOW.frenzied-devils";
+case = "Frenzied Devils attacks in the turn it is cast and gets +2/+2 from a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Frenzied Devils"];
+covers = ["702.10b", "603.2", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "4c912e9a-21f9-4058-b28c-43f319e35d09" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting B;
+  A attack [$card] at B;
+}

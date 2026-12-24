@@ -5,8 +5,15 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.M19.vine-mare",
+    "set.M19.vine-mare-hexproof",
+    "set.M19.vine-mare-hexproof-other"
+  ]
 }

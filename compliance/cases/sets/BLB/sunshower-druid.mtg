@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.sunshower-druid";
+case = "Sunshower Druid puts one counter on the opponent's creature when it enters and its controller gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sunshower Druid"];
+covers = ["603.6a", "603.3d", "122.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "7a70faf5-cc04-402b-92e3-67746788f510" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $enemy;
+  A pass priority; B pass priority;
+}

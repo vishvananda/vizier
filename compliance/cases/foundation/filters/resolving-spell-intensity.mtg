@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.filters.resolving_spell_intensity";
+case = "Ribald Shanty deals damage equal to its starting intensity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filters", "source-spell", "persistence:filters-resolving-spell-intensity"];
+covers = ["120.1", "608.2c"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "aab3b43f-dea4-42c6-abaa-55b3a914259a" as $shanty { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shanty hold choosing { target_group 1 = [$giant]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

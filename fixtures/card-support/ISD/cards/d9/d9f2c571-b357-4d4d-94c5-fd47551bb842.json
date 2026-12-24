@@ -5,8 +5,15 @@
   "collector_numbers": [
     "92"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.ISD.bump-in-the-night",
+    "set.ISD.bump-in-the-night-opponent",
+    "set.ISD.bump-in-the-night-self"
+  ]
 }

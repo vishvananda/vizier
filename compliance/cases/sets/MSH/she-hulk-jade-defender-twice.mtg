@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.she-hulk-jade-defender-twice";
+case = "The power-up cannot be activated a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "She-Hulk, Jade Defender"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 5 };
+  mana B = {};
+  card oracle "bbd0a2a4-f81b-4a6b-bc4d-d7e53dc51333" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { target_group 1 = []; };
+  A activate $card ability printed 2 choosing { target_group 1 = []; };
+}

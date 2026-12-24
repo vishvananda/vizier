@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.mm-menon-the-right-hand-their-artifact";
+case = "An artifact of the opponent does not get the mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Mm'menon, the Right Hand"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de58fa4b-eeeb-4dc8-aab9-6521b15678cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 2;
+  A pass priority;
+  B activate $theirs ability printed 2;
+}

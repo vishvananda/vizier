@@ -5,8 +5,15 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.subtype_change.equipment_adds_type"
+  ],
+  "set_cases": [
+    "set.THS.sealock-monster",
+    "set.THS.sealock-monster-own-island",
+    "set.THS.sealock-monster-their-island"
+  ]
 }

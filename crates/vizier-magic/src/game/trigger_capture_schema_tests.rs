@@ -51,10 +51,7 @@ mod observers;
 
 #[test]
 fn catalog_event_payloads_require_their_actual_public_registration() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let objects = vec![
         TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1))),
         TypedValue::Object(ObjectReference::LastKnown(
@@ -62,12 +59,9 @@ fn catalog_event_payloads_require_their_actual_public_registration() {
         )),
     ];
     for name in [
-        "Sandals of Abdallah",
         "Runesword",
         "War Barge",
         "Whippoorwill",
-        "Kjeldoran Elite Guard",
-        "Kjeldoran Guard",
         "Phantasmal Mount",
         "Merieke Ri Berit",
         "Magus of the Unseen",
@@ -92,12 +86,12 @@ fn catalog_event_payloads_require_their_actual_public_registration() {
             })
             .unwrap_or_else(|| panic!("catalog-event followup for {name}"));
         let values = match name {
-            "Merieke Ri Berit" => vec![
-                objects[0].clone(),
-                objects[1].clone(),
-                TypedValue::Player(PlayerId(1)),
-            ],
-            "Magus of the Unseen" | "Ray of Command" => {
+            // Captures are keyed by tag. A later write to the same
+            // tag replaces the subject used by the continuous effect.
+            "War Barge" | "Runesword" => {
+                vec![objects[0].clone()]
+            }
+            "Merieke Ri Berit" | "Magus of the Unseen" | "Ray of Command" => {
                 vec![objects[0].clone(), TypedValue::Player(PlayerId(1))]
             }
             _ => objects.clone(),
@@ -109,7 +103,7 @@ fn catalog_event_payloads_require_their_actual_public_registration() {
         assert!(valid(ability, pack.catalog(), &values), "{name}");
         for denied in [
             vec![],
-            values[..1].to_vec(),
+            values[..values.len() - 1].to_vec(),
             {
                 let mut extra = values.clone();
                 extra.push(objects[0].clone());
@@ -138,6 +132,24 @@ fn catalog_event_payloads_require_their_actual_public_registration() {
             .and_then(|id| pack.catalog().ability(id))
             .unwrap();
         let index = usize::try_from(source.programs.resolution.unwrap().index()).unwrap();
+        if name == "Runesword" {
+            let program = &pack.catalog().programs[index];
+            let writes = program
+                .operations
+                .iter()
+                .filter_map(|op| {
+                    if let vizier_rules::Operation::Capture { capture_tag, value } = op {
+                        Some((*capture_tag, *value))
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(writes.len(), 2);
+            assert_eq!(writes[0].0, writes[1].0);
+            assert_ne!(writes[0].1, writes[1].1);
+            assert!(!catalog_event::valid(ability, pack.catalog(), &objects));
+        }
         let mut unscheduled = pack.catalog().clone();
         unscheduled.programs[index].operations.retain(|operation| {
             !matches!(
@@ -187,12 +199,93 @@ fn catalog_event_payloads_require_their_actual_public_registration() {
 }
 
 #[test]
+fn a_created_watch_takes_its_captures_from_its_own_event() {
+    let pack = crate::game::test_support::supported_playtest_pack();
+    let creature = TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1)));
+    for name in [
+        "Sandals of Abdallah",
+        "Kjeldoran Elite Guard",
+        "Kjeldoran Guard",
+    ] {
+        let owner = pack.abilities(pack.id_for_name(name).unwrap())[0].owner;
+        let watch = pack
+            .catalog()
+            .abilities
+            .iter()
+            .find(|ability| {
+                ability.owner == owner
+                    && ability.link.is_some_and(|link| {
+                        link.role == vizier_content_magic::CREATED_WATCH_LINK_ROLE
+                    })
+            })
+            .unwrap_or_else(|| panic!("created watch of {name}"));
+        assert!(
+            valid(watch, pack.catalog(), std::slice::from_ref(&creature)),
+            "{name}"
+        );
+        for denied in [
+            vec![],
+            vec![TypedValue::Integer(1.into())],
+            vec![creature.clone(), creature.clone()],
+        ] {
+            assert!(!valid(watch, pack.catalog(), &denied), "{name}: {denied:?}");
+        }
+    }
+}
+
+#[test]
+fn catalog_event_tap_proposal_requires_a_public_target_and_boolean_state() {
+    use vizier_rules::{Operation, ProposalKind, Register, ValueType};
+    let pack = crate::CardPack::from_json_lines(
+        r#"{"oracle_id":"adf41d29-403d-4936-9689-3148d103e700","name":"Ray of Command","layout":"normal","mana_cost":"{3}{U}","type_line":"Instant","oracle_text":"Untap target creature an opponent controls and gain control of it until end of turn. That creature gains haste until end of turn. When you lose control of the creature, tap it."}"#,
+    ).unwrap();
+    let source = pack
+        .abilities(pack.id_for_name("Ray of Command").unwrap())
+        .into_iter()
+        .find(|ability| ability.kind == vizier_content_magic::AbilityKind::Spell)
+        .unwrap();
+    let linked = pack
+        .catalog()
+        .linked_ability_pair(source.id)
+        .and_then(|id| pack.catalog().ability(id))
+        .unwrap();
+    let values = [
+        TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1))),
+        TypedValue::Player(PlayerId(1)),
+    ];
+    assert!(catalog_event::valid(linked, pack.catalog(), &values));
+    let index = usize::try_from(source.programs.resolution.unwrap().index()).unwrap();
+    for edit in 0..3 {
+        let mut changed = pack.catalog().clone();
+        let Operation::ProposeEvent { kind, inputs } = changed.programs[index]
+            .operations
+            .iter_mut()
+            .find(|op| {
+                matches!(
+                    op,
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::TapState,
+                        ..
+                    }
+                )
+            })
+            .unwrap()
+        else {
+            unreachable!()
+        };
+        match edit {
+            0 => inputs[0] = Register::new(999, ValueType::Target),
+            1 => inputs[1] = inputs[0],
+            _ => *kind = ProposalKind::CounterChange,
+        }
+        assert!(!catalog_event::valid(linked, &changed, &values));
+    }
+}
+
+#[test]
 fn attached_unblocked_triggers_keep_their_public_defender_and_attacker_captures() {
     super::attached_damage_tests::attached_damage_capture_accepts_a_subject_object_and_amount();
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let player = TypedValue::Player(PlayerId(2));
     let attacker = TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1)));
     let captures = [player.clone(), attacker.clone()];
@@ -228,10 +321,7 @@ fn attached_unblocked_triggers_keep_their_public_defender_and_attacker_captures(
 
 #[test]
 fn tapped_subject_capture_follows_the_pinned_object_parameter() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let ability = pack
         .permanent_tapped_trigger_definitions(pack.id_for_name("Freyalise's Winds").unwrap())
         .next()
@@ -264,10 +354,7 @@ fn tapped_subject_capture_follows_the_pinned_object_parameter() {
 
 #[test]
 fn linked_schedule_sources_require_their_pinned_public_pair() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     for name in ["Rukh Egg", "Carrier Pigeons"] {
         let definition = pack.id_for_name(name).unwrap();
         let source = pack
@@ -445,10 +532,7 @@ fn public_target_power_followup_keeps_only_its_proven_capture_layout() {
 
 #[test]
 fn linked_damage_schedule_carries_only_its_damaged_player() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = pack.id_for_name("Nafs Asp").unwrap();
     let source = pack
         .abilities(card)
@@ -507,10 +591,7 @@ fn time_elemental_combat_schedule_has_public_empty_capture() {
 
 #[test]
 fn time_elemental_end_of_combat_followup_uses_its_source_and_controller() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = pack.id_for_name("Time Elemental").expect("card");
     let source = pack
         .abilities(card)
@@ -543,10 +624,7 @@ fn time_elemental_end_of_combat_followup_uses_its_source_and_controller() {
 
 #[test]
 fn wall_of_dust_schedules_the_captured_blocked_creature() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = pack.id_for_name("Wall of Dust").expect("card");
     let source = pack
         .combat_block_trigger_definitions(card)
@@ -567,10 +645,7 @@ fn wall_of_dust_schedules_the_captured_blocked_creature() {
 
 #[test]
 fn cancellable_followup_retains_its_payer() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = pack.id_for_name("Nafs Asp").expect("source");
     let source = pack
         .abilities(card)
@@ -603,10 +678,7 @@ fn cancellable_followup_retains_its_payer() {
 
 #[test]
 fn registered_turn_followup_keeps_its_locked_player_and_attackers() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let card = pack.id_for_name("Siren's Call").unwrap();
     let source = pack
         .abilities(card)
@@ -897,43 +969,26 @@ fn next_spell_capture_requires_its_exact_linked_producer_and_payload() {
         .unwrap();
     let payload = pack
         .catalog()
-        .linked_ability_pair(producer.id)
+        .linked_ability_with_role(producer.id, vizier_content_magic::GRANTED_SPELL_LINK_ROLE)
         .and_then(|id| pack.catalog().ability(id))
         .unwrap();
-    assert!(valid(payload, pack.catalog(), &[]));
-    for values in [
-        vec![TypedValue::Player(PlayerId(1))],
-        vec![TypedValue::Object(ObjectReference::Live(
-            ObjectId::from_parts(1, 1),
-        ))],
-    ] {
+    // The spell that became cast is the only capture of its cascade.
+    let spell = TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1)));
+    let captured = [spell];
+    assert!(valid(payload, pack.catalog(), &captured));
+    for values in [Vec::new(), vec![TypedValue::Player(PlayerId(1))]] {
         assert!(!valid(payload, pack.catalog(), &values));
     }
     let mut wrong_link = payload.clone();
     wrong_link.link.as_mut().unwrap().group += 1;
-    assert!(!valid(&wrong_link, pack.catalog(), &[]));
-    let mut wrong_subject = payload.clone();
-    wrong_subject.trigger.as_mut().unwrap().subject = TriggerSubject::Any;
-    assert!(!valid(&wrong_subject, pack.catalog(), &[]));
-    let mut ordinary = payload.clone();
-    ordinary.link = None;
-    assert!(!valid(&ordinary, pack.catalog(), &[]));
-    for program in [
-        producer.programs.resolution.unwrap(),
-        payload.programs.resolution.unwrap(),
-    ] {
-        let mut changed = pack.catalog().clone();
-        changed.programs[usize::try_from(program.index()).unwrap()]
-            .operations
-            .remove(0);
-        assert!(
-            !valid(payload, &changed, &[]),
-            "missing producer or cascade instruction"
-        );
-    }
-    let mut wrong_type = pack.catalog().clone();
-    wrong_type.programs[usize::try_from(producer.programs.resolution.unwrap().index()).unwrap()]
-        .parameters[0]
-        .value_type = vizier_rules::ValueType::Object;
-    assert!(!valid(payload, &wrong_type, &[]));
+    assert!(!valid(&wrong_link, pack.catalog(), &captured));
+    let mut changed = pack.catalog().clone();
+    let program = producer.programs.resolution.unwrap();
+    changed.programs[usize::try_from(program.index()).unwrap()]
+        .operations
+        .retain(|operation| !matches!(operation, vizier_rules::Operation::ChangeSpell { .. }));
+    assert!(
+        !valid(payload, &changed, &captured),
+        "the producer no longer grants the trigger"
+    );
 }

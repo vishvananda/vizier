@@ -13,7 +13,7 @@ state {
   card "Uktabi Efreet" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

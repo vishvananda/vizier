@@ -5,8 +5,15 @@
   "collector_numbers": [
     "195"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.CLB.stirring-bard",
+    "set.CLB.stirring-bard-attacker",
+    "set.CLB.stirring-bard-defender"
+  ]
 }

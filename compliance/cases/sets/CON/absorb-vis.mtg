@@ -10,7 +10,17 @@ covers = ["115.1a", "119.3", "608.2c", "602.2b", "702.29d", "701.23a", "701.24a"
 state {
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { black: 3, colorless: 8 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
   card "Absorb Vis" as $spell { owner = A; controller = A; zone = hand; }
   card "Absorb Vis" as $declining_cycler { owner = A; controller = A; zone = hand; }
   card "Absorb Vis" as $cycler { owner = A; controller = A; zone = hand; }

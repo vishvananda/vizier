@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLS.marsh-crocodile";
+case = "Marsh Crocodile makes each player discard a card and returns a chosen black creature of its controller to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Marsh Crocodile"];
+covers = ["603.3b", "603.6a", "701.9a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1d6f3934-d8f1-4758-b87a-8df8d7dc492c" as $card { owner = A; zone = hand; }
+  card oracle "5fba553e-81b9-419b-aa20-b2a7cfcd042b" as $black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $mine { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$mine];
+  B choose for $card choice 0 = [$theirs];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $black;
+}

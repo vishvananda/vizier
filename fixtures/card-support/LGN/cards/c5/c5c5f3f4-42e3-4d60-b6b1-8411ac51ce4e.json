@@ -5,8 +5,16 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.cant_be_blocked_by_wall_rejects_wall",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.LGN.cephalid-pathmage",
+    "set.LGN.cephalid-pathmage-self-attack",
+    "set.LGN.cephalid-pathmage-self-blocked",
+    "set.LGN.cephalid-pathmage-target-blocked"
+  ]
 }

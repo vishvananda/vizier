@@ -5,8 +5,15 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.APC.raka-sanctuary",
+    "set.APC.raka-sanctuary-both",
+    "set.APC.raka-sanctuary-second"
+  ]
 }

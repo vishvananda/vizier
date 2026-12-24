@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.C20.shabraz-the-skyshark";
+case = "Shabraz fetches Brallin, grows and gains life for each of two drawn cards, and gives a Human flying against an earthquake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Shabraz, the Skyshark"];
+covers = ["702.124j", "702.9", "603.2", "121.2", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, red: 1, colorless: 6 };
+  mana B = { blue: 1 };
+  card oracle "7599fe9a-b6a5-491b-a308-aef3bf1e9daf" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "464df46a-079b-47c1-95e7-930160abef2f" as $brallin; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_draw; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $brallin;
+  A cast $divination;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $mists;
+  A activate $card ability printed 4 targeting $human;
+  A cast $quake choosing { variable x = 1; };
+}

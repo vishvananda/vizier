@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THS.flamespeaker-adept";
+case = "After a scry Flamespeaker Adept is a 4/3 with first strike and kills a 3/3 blocker before it takes damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Flamespeaker Adept"];
+covers = ["701.22a", "702.7b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "ab0707fb-b404-433d-b845-0d50d01cd72e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; }
+}
+
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w -> $card];
+}

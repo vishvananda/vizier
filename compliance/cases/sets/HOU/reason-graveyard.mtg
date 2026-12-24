@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOU.reason-graveyard";
+case = "Believe can be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Reason // Believe"];
+covers = ["702.127a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "e2b152ea-82d5-465e-8e13-3d62aacd6692" as $card { owner = A; zone = graveyard; }
+  card oracle "e2b152ea-82d5-465e-8e13-3d62aacd6692" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a;
+  }
+}
+
+actions {
+  A cast $other choosing { mode_group 1 = [mode 1]; };
+  A choose for $other choice 0 = [];
+  A choose for $other choice 0 = $a;
+  A choose for $other choice 0 = $b;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

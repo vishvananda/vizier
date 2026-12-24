@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THB.treacherous-blessing";
+case = "Treacherous Blessing draws three, takes one life for a spell and is sacrificed when a spell targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Treacherous Blessing"];
+covers = ["603.6a", "603.2", "701.21a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "17f573c4-3ed4-453e-bfbe-4e42d54633e5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boomerang { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib4; }
+}
+
+actions {
+  A cast $card;
+  A cast $spell;
+  A pass priority;
+  B cast $boomerang targeting $card;
+}

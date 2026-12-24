@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.graveyard_pump.no_creatures";
+case = "Exoskeletal Armor counts creature cards across graveyards (no-creatures)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "continuous", "boundary:recipient-root-order"];
+covers = ["303.4", "613.1g", "613.4c"];
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "29358dcd-b26a-4720-9daa-7baa648e3540" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $subject { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $grave_a { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $grave_b { owner = B; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $other { owner = A; zone = graveyard; }
+}
+actions {
+  A cast $aura targeting $subject;
+}

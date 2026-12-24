@@ -21,7 +21,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     }
     let mut branch = spec.clone();
     branch.effects.clone_from(success);
-    let mut program = if success.is_empty() {
+    let program = if success.is_empty() {
         Program {
             version: vizier_rules::IR_VERSION,
             continuation_version: vizier_rules::CONTINUATION_VERSION,
@@ -38,6 +38,33 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     } else {
         crate::compiler::lower_spec(&branch)
     };
+    let mut steps = Vec::new();
+    for effect in prefix {
+        let (proposal, amount, capability) = match effect {
+            EffectSpec::Primitive(crate::EffectPrimitive::Draw {
+                count: NumberExpr::Constant(count),
+                recipient: EffectRecipient::AbilityController,
+            }) => (ProposalKind::Draw, *count, Capability::DrawProposal),
+            EffectSpec::LoseLife {
+                amount: NumberExpr::Constant(amount),
+                recipient: EffectRecipient::AbilityController,
+            } => (
+                ProposalKind::LifeChange,
+                -*amount,
+                Capability::LifeChangeProposal,
+            ),
+            _ => return None,
+        };
+        steps.push((proposal, amount, capability));
+    }
+    with_win(program, steps, *repeat_process)
+}
+
+pub(crate) fn with_win(
+    mut program: Program,
+    steps: Vec<(ProposalKind, i64, Capability)>,
+    repeat_process: bool,
+) -> Option<Program> {
     let ruleset = crate::default_ruleset().ok()?;
     let mut next = u16::try_from(ruleset.verify(&program).ok()?.register_count).ok()?;
     let mut allocate = |kind| {
@@ -57,22 +84,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
         player
     };
     let mut operations = Vec::new();
-    for effect in prefix {
-        let (proposal, amount, capability) = match effect {
-            EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: NumberExpr::Constant(count),
-                recipient: EffectRecipient::AbilityController,
-            }) => (ProposalKind::Draw, *count, Capability::DrawProposal),
-            EffectSpec::LoseLife {
-                amount: NumberExpr::Constant(amount),
-                recipient: EffectRecipient::AbilityController,
-            } => (
-                ProposalKind::LifeChange,
-                -*amount,
-                Capability::LifeChangeProposal,
-            ),
-            _ => return None,
-        };
+    for (proposal, amount, capability) in steps {
         let value = allocate(ValueType::Int);
         operations.extend([
             Operation::ConstInt {
@@ -91,7 +103,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     operations.extend([
         Operation::ConstBool {
             out: repeat,
-            value: *repeat_process,
+            value: repeat_process,
         },
         Operation::ApplyAction {
             kind: ActionKind::Clash,

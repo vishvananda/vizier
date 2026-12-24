@@ -5,8 +5,21 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.MBS.concussive-bolt",
+    "set.MBS.concussive-bolt-block",
+    "set.MBS.concussive-bolt-creature",
+    "set.MBS.concussive-bolt-player",
+    "set.MBS.concussive-bolt-self",
+    "set.MBS.concussive-bolt-two-artifacts",
+    "set.MBS.concussive-bolt-walker",
+    "set.MBS.concussive-bolt-walker-block",
+    "set.MBS.concussive-bolt-walker-two-artifacts"
+  ]
 }

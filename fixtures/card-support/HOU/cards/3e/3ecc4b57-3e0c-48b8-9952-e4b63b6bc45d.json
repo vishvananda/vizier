@@ -5,8 +5,16 @@
   "collector_numbers": [
     "152"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.blocked_stays",
+    "foundation.static_count.creatures_with_keyword"
+  ],
+  "set_cases": [
+    "set.HOU.appeal",
+    "set.HOU.appeal-aftermath",
+    "set.HOU.appeal-from-graveyard",
+    "set.HOU.appeal-own"
+  ]
 }

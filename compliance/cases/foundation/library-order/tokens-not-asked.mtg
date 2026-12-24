@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_order.tokens_not_asked";
+case = "Tokens beside one card take no place in a library and ask for no order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-order", "persistence:library-order-tokens-not-asked"];
+covers = ["111.7", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "dcaaddee-00b1-495c-9161-40c91c900aac" as $spell { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+  mana A = { white: 4, colorless: 4 };
+}
+
+actions {
+  A cast $alarm;
+  checkpoint;
+  A cast $spell;
+}

@@ -5,9 +5,9 @@ use vizier_engine::producer_optimization::{
 };
 
 use super::{
-    EquivalentSource, EquivalentSourcePlan, ManaRequirement, PaymentOption, PlanRequest,
-    SourceCapabilitySignature, damage::BestPlans, equivalent_source_preference,
-    source_capability_signature,
+    EquivalentSource, EquivalentSourcePlan, PaymentOption, PlanRequest, SourceCapabilitySignature,
+    capacity::least_count, damage::BestPlans, options_by_source, source_capability_signature,
+    source_preference,
 };
 
 #[cfg(any(test, feature = "runtime-profiling"))]
@@ -28,7 +28,7 @@ pub(super) fn fixed_source_plan_exists(
 ) -> Option<bool> {
     let groups = source_groups(request, available, sources)?;
     let members = group_members(&groups);
-    for activation_count in 0..=sources.len() {
+    for activation_count in least_count(request, available)..=sources.len() {
         let mut search = super::optimized::Rules::new(request);
         let complete = collect_groups(
             &mut search,
@@ -46,8 +46,9 @@ pub(super) fn fixed_source_plan_exists(
         if !search.candidates.is_empty() {
             return Some(true);
         }
+        // The plain search decides what a truncated count does not.
         if !complete {
-            return Some(false);
+            return None;
         }
     }
     Some(false)
@@ -66,7 +67,11 @@ pub(super) fn fixed_source_plan(
     #[cfg(any(test, feature = "runtime-profiling"))]
     let mut branches_pruned = 0;
     let mut best = BestPlans::default();
-    for activation_count in 0..=sources.len() {
+    let least = least_count(request, available);
+    if least > sources.len() {
+        return EquivalentSourcePlan::Result(None);
+    }
+    for activation_count in least..=sources.len() {
         let mut search = super::optimized::Rules::new(request);
         let mut progress = Progress::default();
         let complete = collect_groups(
@@ -94,7 +99,12 @@ pub(super) fn fixed_source_plan(
                 sources.len() - groups.len(),
                 branches_pruned,
             );
-            return EquivalentSourcePlan::Result(complete.then(|| best.finish(request)).flatten());
+            let plan = best.finish(request);
+            return if complete || plan.is_some() {
+                EquivalentSourcePlan::Result(plan)
+            } else {
+                EquivalentSourcePlan::Truncated
+            };
         }
     }
     unreachable!("the final source count returns a result")
@@ -112,25 +122,17 @@ fn source_groups(
     {
         return None;
     }
-    let generic_only = request
-        .requirements
-        .iter()
-        .all(|requirement| matches!(requirement, ManaRequirement::Generic(_)));
     let mut groups: Vec<SourceGroup> = Vec::new();
+    let mut by_source = options_by_source(available);
     for source in sources {
-        let options = available
-            .iter()
-            .filter(|option| option.activation.source == *source)
-            .cloned()
-            .collect::<Vec<_>>();
+        let options = by_source.remove(source).unwrap_or_default();
         // Multiple choices and activation costs retain their existing search.
         if options.len() != 1 {
             return None;
         }
         let signature = source_capability_signature(request, *source, &options)?;
-        let preference = equivalent_source_preference(request, *source, &signature, generic_only);
+        let preference = source_preference(request, options[0].activation);
         let member = EquivalentSource {
-            source: *source,
             options,
             preference,
         };

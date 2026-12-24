@@ -9,6 +9,7 @@ covers = ["603.6a", "701.35a", "611.2a", "508.1c", "509.1b", "702.9a"];
 
 
 state {
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Marble Chalice" as $artifact { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

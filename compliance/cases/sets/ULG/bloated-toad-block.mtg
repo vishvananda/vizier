@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ULG.bloated-toad-block";
+case = "A blue creature cannot block Bloated Toad";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Bloated Toad"];
+covers = ["702.16f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ddcc7a5-c869-49fd-baa1-ab5f5f456f90" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$guard] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $guard];
+}

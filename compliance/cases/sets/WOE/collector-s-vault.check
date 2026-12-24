@@ -1,0 +1,13 @@
+legal;
+$card.tapped = true;
+$land1.tapped = true;
+$land2.tapped = true;
+$top.zone = A.graveyard;
+$kept.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.colors = [];
+$created_token_1.controller = A;
+stack.objects = [];

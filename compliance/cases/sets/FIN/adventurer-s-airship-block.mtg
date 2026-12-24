@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FIN.adventurer-s-airship-block";
+case = "A crewed Adventurer's Airship with flying blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Adventurer's Airship"];
+covers = ["702.122a", "702.9b", "509.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e3016295-00f7-4daf-91b0-57653733b103" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A activate $card ability printed 3 hold choosing { sacrifice = $bear; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

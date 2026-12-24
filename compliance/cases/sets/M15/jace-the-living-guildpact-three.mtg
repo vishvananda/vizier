@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M15.jace-the-living-guildpact-three";
+case = "Jace's -3 returns a borrowed creature to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Jace, the Living Guildpact"];
+covers = ["606.4", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55259de3-561d-4a9e-bb28-63c6a7ac5c68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $prey { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $prey;
+}

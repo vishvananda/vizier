@@ -6,7 +6,7 @@ use vizier_content_magic::{AbilityDefId, TokenDefId};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{DurationKind, ScheduleBoundaryKind};
 
-use super::{EvaluatedProposal, ObjectLocation, ObjectReference, TargetRef};
+use super::{EvaluatedProposal, ManaRequirement, ObjectLocation, ObjectReference, TargetRef};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationValue {
@@ -53,6 +53,9 @@ pub struct DamageRecipientOutcome {
     pub target: TargetRef,
     pub amount: i64,
     pub bound: i64,
+    /// The damage past lethal damage to a creature, or past the loyalty of a
+    /// planeswalker (rule 120.10).
+    pub excess: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -219,6 +222,9 @@ pub struct ProgramEvaluation {
     pub completed_vote: Option<Box<super::VotingInstruction>>,
     /// Ordered as-copy choices for the current uncommitted token entry.
     pub entry_copy_answers: Vec<Option<vizier_core::ObjectId>>,
+    /// A placement question holds a discard of the next instructions. The IR
+    /// cursor is before them, so the answer evaluates them again (rule 614.1).
+    pub awaits_discard_placement: bool,
     pub program: vizier_content_magic::ProgramId,
     pub continuation: EvaluationContinuation,
     /// Ordered requests emitted by the current instruction. The IR cursor is
@@ -236,6 +242,18 @@ impl ProgramEvaluation {
     }
 }
 
+/// A choice of one card from outside the game (rule 400.11). The chooser
+/// alone knows the candidates.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OutsideCardInstruction {
+    pub player: PlayerId,
+    /// The cards of the pool, fixed as the instruction is followed.
+    pub candidates: Vec<super::CardComponentId>,
+    pub reveal: bool,
+    /// The chosen card goes on top of the library instead of into the hand.
+    pub top_of_library: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluationRequest {
     Vote(Box<super::VotingInstruction>),
@@ -244,10 +262,11 @@ pub enum EvaluationRequest {
     CounterDistribution(CounterDistributionInstruction),
     BoundedPlayerDraws(BoundedDrawBatch),
     SimultaneousSacrifice(super::SimultaneousSacrificeInstruction),
+    PlayersObjectSelection(super::PlayersObjectSelectionInstruction),
     AttackingCopies(super::AttackingCopyInstruction),
-    LearnLesson(PlayerId),
+    OutsideCard(OutsideCardInstruction),
     Clash(super::ClashInstruction),
-    Waterbend(WaterbendInstruction),
+    ManaPayment(ManaPaymentInstruction),
     CounterPayment(CounterPaymentInstruction),
     AdjustExistingCounters(CounterAdjustmentInstruction),
     EntryDevour(EntryDevourInstruction),
@@ -411,6 +430,13 @@ pub struct EntryIntegerInstruction {
     /// Chosen defenders, in effect-entry order; these are not targets.
     pub defenders: Vec<(ObjectId, TargetRef)>,
     pub values: Vec<(ObjectId, Vec<Option<super::TypedValue>>)>,
+    /// Set when the program replay cannot rebuild this request: a commit or a
+    /// card selection froze the entry. It holds the cards that the resolution
+    /// chose to put onto the battlefield.
+    pub recorded: Option<Vec<ObjectId>>,
+    /// Set when the entry copy questions are answered and each chosen copy is
+    /// written to its entrant. They are asked before every other question.
+    pub copies_settled: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -557,9 +583,16 @@ impl ChosenSourceFilter {
             (Kind::Any, 0) => Self::Any,
             (Kind::Color, mask) => Self::Color(mask),
             (Kind::PermanentType, mask) => Self::PermanentTypes(mask),
-            _ => return None,
+            // A permanent with no chosen color describes no source.
+            (Kind::ChosenColor, color) => Self::Color(
+                vizier_content_magic::ManaColor::ALL
+                    .into_iter()
+                    .find(|candidate| *candidate as u8 == color)
+                    .map_or(0, vizier_content_magic::ManaColor::runtime_bit),
+            ),
+            (Kind::Any | Kind::Source, _) => return None,
         };
-        SourceChoiceInstruction::Prevention(filter)
+        SourceChoiceInstruction::Bind(filter)
             .is_valid()
             .then_some(filter)
     }
@@ -572,7 +605,11 @@ pub enum SourceChoiceInstruction {
     Redirection(ObjectId),
     GainLife,
     Reflection,
-    UnblockedCombat { unprevented: i64 },
+    UnblockedCombat {
+        unprevented: i64,
+    },
+    /// Only choose: the answer is captured for a later instruction.
+    Bind(ChosenSourceFilter),
 }
 
 impl SourceChoiceInstruction {
@@ -580,14 +617,22 @@ impl SourceChoiceInstruction {
     pub fn is_valid(self) -> bool {
         match self {
             Self::Prevention(ChosenSourceFilter::Color(mask)) => mask != 0 && mask & !0b1_1111 == 0,
-            Self::Prevention(ChosenSourceFilter::PermanentTypes(mask)) => {
+            // A choice by the color of a permanent that has none offers nothing.
+            Self::Bind(ChosenSourceFilter::Color(mask)) => mask & !0b1_1111 == 0,
+            Self::Prevention(ChosenSourceFilter::PermanentTypes(mask))
+            | Self::Bind(ChosenSourceFilter::PermanentTypes(mask)) => {
                 let known = vizier_content_magic::PermanentType::ALL
                     .into_iter()
                     .fold(0, |known, value| known | value.runtime_bit());
                 mask != 0 && mask & !known == 0
             }
             Self::UnblockedCombat { unprevented } => unprevented >= 0,
-            _ => true,
+            Self::Prevention(ChosenSourceFilter::Any)
+            | Self::Bind(ChosenSourceFilter::Any)
+            | Self::HalfPrevention
+            | Self::Redirection(_)
+            | Self::GainLife
+            | Self::Reflection => true,
         }
     }
 }
@@ -623,6 +668,10 @@ pub struct ObjectSelectionInstruction {
     pub count: u16,
     pub library_owner: Option<PlayerId>,
     pub policy: vizier_rules::LibrarySelectionPolicy,
+    /// The game draws the objects at random; no player decides.
+    pub by_chance: bool,
+    /// What the whole answer meets.
+    pub test: Option<super::SelectionTest>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -648,10 +697,25 @@ pub struct DrawCastInstruction {
     /// Explicit copy provenance; absent for the original revealed-draw instruction.
     pub copy: Option<CopyCastInstruction>,
     pub exile_play: Option<ExilePlayStage>,
+    /// An offer to cast or play cards of a set (rule 608.2g). Then `drawn`
+    /// holds the offered cards that are left, and `count` the plays left.
+    pub offer: Option<OfferCast>,
     pub player: PlayerId,
     pub count: u16,
     pub drawn: Vec<ObjectId>,
     pub selected: Option<ObjectId>,
+}
+
+/// The terms of an offer and what an offered spell must be. The conditions
+/// read the face that is cast (rule 601.3e), so each face of a card is tested
+/// by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct OfferCast {
+    pub terms: vizier_rules::OfferTerms,
+    /// The spell has one of these card types, as the runtime bits of the
+    /// region card types. Zero accepts every spell.
+    pub card_types: u8,
+    pub maximum_mana_value: Option<i64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -676,11 +740,49 @@ pub enum DrawObservation {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WaterbendInstruction {
+/// One locked mana cost that a resolving instruction asks a player to pay.
+/// The player can always decline.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManaPaymentInstruction {
     pub player: PlayerId,
-    pub cost: u32,
-    pub discard_count: u16,
+    /// Locked when the instruction began (rules 601.2f and 608.2h).
+    pub cost: Vec<ManaRequirement>,
+    pub settlement: ManaPaymentSettlement,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ManaPaymentSettlement {
+    /// Later instructions read from this register whether the player paid.
+    Answer(u16),
+    /// Waterbend: tapped artifacts and creatures help to pay (rule 701.67),
+    /// and a player who does not pay discards this many cards.
+    WaterbendOrDiscard(u16),
+}
+
+impl ManaPaymentInstruction {
+    /// The generic mana in the cost.
+    #[must_use]
+    pub fn generic_amount(&self) -> u32 {
+        self.cost
+            .iter()
+            .filter_map(|requirement| match requirement {
+                ManaRequirement::Generic(amount) => u32::try_from(amount.get()).ok(),
+                ManaRequirement::Colored(..)
+                | ManaRequirement::Hybrid(..)
+                | ManaRequirement::Colorless(_)
+                | ManaRequirement::Snow(_) => None,
+            })
+            .fold(0, u32::saturating_add)
+    }
+
+    /// The most that permanents can help with, for a waterbend payment.
+    #[must_use]
+    pub fn waterbend_maximum(&self) -> Option<u32> {
+        match self.settlement {
+            ManaPaymentSettlement::WaterbendOrDiscard(_) => Some(self.generic_amount()),
+            ManaPaymentSettlement::Answer(_) => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -701,6 +803,7 @@ pub enum DecisionValue {
     CreatureType(vizier_content_magic::SubtypeId),
     LandType(vizier_content_magic::LandType),
     CounterKind(super::CounterKindId),
+    Player(PlayerId),
 }
 
 impl DecisionValue {
@@ -715,7 +818,74 @@ impl DecisionValue {
             Self::CreatureType(_) => vizier_rules::ScalarChoiceKind::CreatureType,
             Self::LandType(_) => vizier_rules::ScalarChoiceKind::LandType,
             Self::CounterKind(_) => vizier_rules::ScalarChoiceKind::CounterKind,
+            Self::Player(_) => vizier_rules::ScalarChoiceKind::Player,
         }
+    }
+    /// Whether the value answers a decision of this domain. A choice among
+    /// instructions takes a numbered option.
+    #[must_use]
+    pub fn is_in(self, domain: vizier_rules::ScalarChoiceKind) -> bool {
+        match self {
+            Self::VoteOption(option) => {
+                matches!(
+                    domain,
+                    vizier_rules::ScalarChoiceKind::VoteOption
+                        | vizier_rules::ScalarChoiceKind::EnergyAmount
+                        | vizier_rules::ScalarChoiceKind::LifeAmount
+                ) || matches!(domain, vizier_rules::ScalarChoiceKind::Branch(count)
+                        if option < u16::from(count))
+                    || matches!(domain, vizier_rules::ScalarChoiceKind::BranchSubset(mask)
+                        if option < 8 && u16::from(mask) & (1 << option) != 0)
+            }
+            Self::Color(color) => {
+                domain == vizier_rules::ScalarChoiceKind::Color
+                    || matches!(domain, vizier_rules::ScalarChoiceKind::ColorSubset(mask)
+                        if mask & (1 << color as u8) != 0)
+            }
+            Self::Player(_) => matches!(
+                domain,
+                vizier_rules::ScalarChoiceKind::Player
+                    | vizier_rules::ScalarChoiceKind::Opponent
+                    | vizier_rules::ScalarChoiceKind::RandomPlayer
+                    | vizier_rules::ScalarChoiceKind::RandomOpponent
+                    | vizier_rules::ScalarChoiceKind::OtherPlayer
+            ),
+            Self::CardName(_)
+            | Self::Bool(_)
+            | Self::BasicLandType(_)
+            | Self::CreatureType(_)
+            | Self::LandType(_)
+            | Self::CounterKind(_) => self.domain() == domain,
+        }
+    }
+    /// The answer that an evaluation holds for a decision of this kind.
+    #[must_use]
+    pub fn from_evaluation(
+        value: &EvaluationValue,
+        kind: vizier_rules::DecisionKind,
+    ) -> Option<Self> {
+        use vizier_rules::DecisionKind as Kind;
+        let answer = match (kind, value) {
+            (Kind::NameCard, EvaluationValue::CardName(value)) => Self::CardName(*value),
+            (Kind::Color, EvaluationValue::Color(value)) => Self::Color(*value),
+            (Kind::Boolean, EvaluationValue::Bool(value)) => Self::Bool(*value),
+            (Kind::BasicLandType, EvaluationValue::BasicLandType(value)) => {
+                Self::BasicLandType(*value)
+            }
+            (Kind::CreatureType, EvaluationValue::CreatureType(value)) => {
+                Self::CreatureType(*value)
+            }
+            (Kind::CounterKind, EvaluationValue::CounterKind(value)) => Self::CounterKind(*value),
+            (Kind::Player, EvaluationValue::Player(value)) => Self::Player(*value),
+            (Kind::Branch, EvaluationValue::Int(value)) => {
+                Self::VoteOption(u16::try_from(*value).ok()?)
+            }
+            (Kind::LandType, EvaluationValue::Int(value)) => Self::LandType(
+                vizier_content_magic::LandType::from_tag((*value).try_into().ok()?)?,
+            ),
+            _ => return None,
+        };
+        Some(answer)
     }
     #[must_use]
     pub const fn evaluation_value(self) -> EvaluationValue {
@@ -728,6 +898,7 @@ impl DecisionValue {
             Self::CreatureType(value) => EvaluationValue::CreatureType(value),
             Self::LandType(value) => EvaluationValue::Int(value.tag() as i64),
             Self::CounterKind(value) => EvaluationValue::CounterKind(value),
+            Self::Player(value) => EvaluationValue::Player(value),
         }
     }
 }

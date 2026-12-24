@@ -1,7 +1,7 @@
 use vizier_content_magic::BasicLandType;
 use vizier_magic::state::{Color, TextWordSubstitution};
 
-use super::{ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, proto};
+use super::{ActionStatus, ComplianceError, Driver, MagicEngine, PlayerId, proto, taken_over};
 
 impl Driver {
     pub(super) fn choose_text_word(
@@ -9,26 +9,20 @@ impl Driver {
         engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
+        pending: &vizier_magic::PendingTextWordDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_text_word
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("text-word choice has no pending decision"))?;
         if pending.authority != actor {
-            self.pending_text_word = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
         }
         if action.occurrence != 0 || self.object(engine, &action.source)? != pending.source {
-            self.pending_text_word = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice source does not match the resolving spell".to_owned(),
             ));
         }
         let substitution = decode_substitution(action.value.as_ref())?;
         let Some(command) = pending.choose(substitution) else {
-            self.pending_text_word = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "text-word choice must use distinct words from its requested domain".to_owned(),
             ));
@@ -41,23 +35,7 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        match outcome {
-            vizier_magic::MagicOutcome::Committed(_) => Ok(ActionStatus::Committed),
-            vizier_magic::MagicOutcome::Rejected(reason) => {
-                self.pending_text_word = Some(pending);
-                Ok(ActionStatus::Rejected(format!("{reason}")))
-            }
-            vizier_magic::MagicOutcome::Faulted(error) => {
-                self.pending_text_word = Some(pending);
-                Err(ComplianceError::fault(format!("engine fault: {error}")))
-            }
-            _ => {
-                self.pending_text_word = Some(pending);
-                Err(ComplianceError::invalid(
-                    "text-word answer did not complete the mandatory choice",
-                ))
-            }
-        }
+        taken_over(engine, &outcome)
     }
 }
 

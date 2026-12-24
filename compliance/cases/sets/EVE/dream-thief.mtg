@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EVE.dream-thief";
+case = "Dream Thief draws nothing as the only blue spell and draws one card after another blue spell, and it flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Dream Thief"];
+covers = ["603.2", "603.4", "608.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "55be0fd0-b371-4b9e-920f-3123bb37a1e0" as $t1 { owner = A; zone = hand; }
+  card oracle "55be0fd0-b371-4b9e-920f-3123bb37a1e0" as $t2 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; }
+}
+
+actions {
+  A cast $t1;
+  A cast $t2;
+  A cast $fault choosing { variable x = 1; };
+}

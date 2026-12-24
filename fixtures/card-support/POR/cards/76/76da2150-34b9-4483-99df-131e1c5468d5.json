@@ -5,8 +5,16 @@
   "collector_numbers": [
     "80"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.POR.assassin-s-blade",
+    "set.POR.assassin-s-blade-face",
+    "set.POR.assassin-s-blade-idle",
+    "set.POR.assassin-s-blade-late",
+    "set.POR.assassin-s-blade-walker"
+  ]
 }

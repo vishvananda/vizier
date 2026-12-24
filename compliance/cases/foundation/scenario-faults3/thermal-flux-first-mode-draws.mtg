@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.scenario_faults3.thermal_flux_first_mode_draws";
+case = "Thermal Flux draws at the next upkeep after its first mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-trigger"];
+covers = ["603.7", "608.2c", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "90fe98df-4f87-49ff-b562-0ed51d1d3a1c" as $flux { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_card { owner = A; zone = library; }
+}
+
+actions {
+  A cast $flux choosing { mode_group 1 = [mode 1]; target_group 1 = [$land]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

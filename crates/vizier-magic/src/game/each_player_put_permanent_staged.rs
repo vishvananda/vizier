@@ -28,6 +28,7 @@ pub(super) fn begin(
         meta,
         stack,
         InitialPlan {
+            lifelink: Vec::new(),
             mutations: vec![
                 InitialMutation::Reveal(selected),
                 InitialMutation::Events(vec![MagicEventKind::StackChoicesChanged {

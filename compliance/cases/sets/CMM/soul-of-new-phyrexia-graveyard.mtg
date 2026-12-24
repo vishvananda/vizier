@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.soul-of-new-phyrexia-graveyard";
+case = "Exiling Soul of New Phyrexia from the graveyard keeps its controller's black creature alive through Cleanse";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Soul of New Phyrexia"];
+covers = ["602.2b", "702.12b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 7 };
+  mana B = {};
+  card oracle "add500e1-8eeb-45d7-a10d-2fae2cc69233" as $card { owner = A; zone = graveyard; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a610c77c-fe31-4465-a1c1-392db4ce4ed1" as $cleanse { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $cleanse;
+}

@@ -676,6 +676,7 @@ struct CopyState {
     copiable: CopiableValues,
     copied_from: ObjectReference,
     established_at: Timestamp,
+    beneath: Vec<CopyState>,
 }
 
 enum ComponentArrangement {
@@ -689,7 +690,9 @@ enum ComponentArrangement {
 a token definition, or a rules-created virtual card or spell copy. `CopyState`
 overlays copied values without erasing that substrate. `CopiableValues` is a
 typed characteristic record captured under the copy rules. It is not a pointer
-to the copied object's current characteristics.
+to the copied object's current characteristics. A copy effect that can end
+keeps the older copy layers in `beneath`. When it ends, its layer is removed
+and the layer below shows again.
 
 ```rust
 enum ObjectRole {

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "7"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "set_cases": [
+    "set.10E.high-ground",
+    "set.10E.high-ground-opponent",
+    "set.10E.high-ground-opponent-partner",
+    "set.10E.high-ground-three",
+    "set.10E.high-ground-three-partner"
+  ]
 }

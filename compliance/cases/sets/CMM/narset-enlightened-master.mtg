@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CMM.narset-enlightened-master";
+case = "Narset exiles the top four cards on attacking, casts an instant and a sorcery from among them for no mana, and strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Narset, Enlightened Master"];
+covers = ["508.1m", "601.2b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeaf7768-ed67-487d-8506-e667babb88ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $fifth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $beast; card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bolt targeting B;
+  A cast $bless;
+}

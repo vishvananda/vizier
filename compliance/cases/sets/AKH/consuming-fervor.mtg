@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AKH.consuming-fervor";
+case = "The host gets +3/+3 and one -1/-1 counter at the upkeep of its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Consuming Fervor"];
+covers = ["503.1a", "613.4c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "16dddf03-449c-4df0-9902-f8901f05656e" as $card { owner = A; zone = hand; }
+  card oracle "16dddf03-449c-4df0-9902-f8901f05656e" as $card2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A cast $card2 targeting $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

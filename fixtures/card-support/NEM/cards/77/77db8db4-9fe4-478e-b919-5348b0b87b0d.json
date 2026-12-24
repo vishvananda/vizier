@@ -5,8 +5,14 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.C15.dominate",
+    "set.C15.dominate-legal",
+    "set.C15.dominate-too-big"
+  ]
 }

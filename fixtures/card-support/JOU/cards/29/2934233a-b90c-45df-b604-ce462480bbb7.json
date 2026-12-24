@@ -5,8 +5,18 @@
   "collector_numbers": [
     "125"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.JOU.goldenhide-ox",
+    "set.JOU.goldenhide-ox-enters",
+    "set.JOU.goldenhide-ox-enters-partner",
+    "set.JOU.goldenhide-ox-other",
+    "set.JOU.goldenhide-ox-other-partner",
+    "set.JOU.goldenhide-ox-theirs"
+  ]
 }

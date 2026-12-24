@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MRD.turn-to-dust";
+case = "Turn to Dust destroys an Equipment and the green mana that it adds pays for a second Turn to Dust";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Turn to Dust"];
+covers = ["701.8a", "106.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "56828166-eaa3-4711-91b6-401a3e3b733f" as $card { owner = A; zone = hand; }
+  card oracle "56828166-eaa3-4711-91b6-401a3e3b733f" as $second { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $blade { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $sword;
+  A cast $second targeting $blade;
+}

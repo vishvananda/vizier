@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.casts.any_number_land_refused";
+case = "Etali cannot cast an exiled land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "casts", "persistence:casts-any-number-land-refused"];
+covers = ["305.9", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "078def07-ae5d-4591-8db6-d156834aab97" as $etali { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; }
+  zone B.library bottom_to_top { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt; }
+}
+
+actions {
+  A attack [$etali] at B;
+  checkpoint;
+  A choose for $etali choice 0 = $mountain;
+}

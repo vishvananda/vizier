@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.warping-wail-two-two";
+case = "A creature with power and toughness two is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Warping Wail"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $a { owner = A; zone = hand; }
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $b { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $a choosing { mode_group 1 = [mode 1]; target_group 1 = [$first]; };
+  A cast $b choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; };
+}

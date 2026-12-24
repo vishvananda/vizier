@@ -30,17 +30,6 @@ pub(super) fn plan(
         source,
         sink.mutations,
     )?;
-    let [MagicEventKind::ObjectCreated { object, .. }] = events.as_mut_slice() else {
-        return Err(EngineFault::Arena);
-    };
-    let token = object.id;
-    let Representation::CardLike(representation) = &mut object.representation else {
-        return Err(EngineFault::Characteristics);
-    };
-    let copy = representation
-        .copy
-        .as_mut()
-        .ok_or(EngineFault::Characteristics)?;
     let added = engine
         .pack
         .catalog()
@@ -48,39 +37,58 @@ pub(super) fn plan(
         .keywords
         .id_for(keyword.oracle_name())
         .ok_or(EngineFault::AbilityDefinition)?;
-    if !copy.copiable.keywords.contains(&added) {
-        copy.copiable.keywords.push(added);
-    }
-    copy.copiable.keywords.sort();
-    if *loses_soulbond {
-        if let Some(removed) = engine.pack.catalog().registries.keywords.id_for("Soulbond") {
-            copy.copiable.keywords.retain(|keyword| *keyword != removed);
+    let mut tokens = Vec::new();
+    for event in &mut events {
+        let MagicEventKind::ObjectCreated { object, .. } = event else {
+            return Err(EngineFault::Arena);
+        };
+        let token = object.id;
+        let Representation::CardLike(representation) = &mut object.representation else {
+            return Err(EngineFault::Characteristics);
+        };
+        // A token that a count rule adds or puts in its place is no copy.
+        let Some(copy) = representation.copy.as_mut() else {
+            continue;
+        };
+        tokens.push(token);
+        if !copy.copiable.keywords.contains(&added) {
+            copy.copiable.keywords.push(added);
         }
-        copy.copiable.abilities.retain(|id| {
-            engine.pack.catalog().ability(*id).is_none_or(|ability| {
-                ability.trigger.as_ref().is_none_or(|trigger| {
-                    trigger.intervening_condition
-                        != Some(vizier_content_magic::TriggerConditionDefinition::SoulbondAvailable)
+        copy.copiable.keywords.sort();
+        if *loses_soulbond {
+            if let Some(removed) = engine.pack.catalog().registries.keywords.id_for("Soulbond") {
+                copy.copiable.keywords.retain(|keyword| *keyword != removed);
+            }
+            copy.copiable.abilities.retain(|id| {
+                engine.pack.catalog().ability(*id).is_none_or(|ability| {
+                    ability.trigger.as_ref().is_none_or(|trigger| {
+                        trigger.intervening_condition
+                            != Some(
+                                vizier_content_magic::TriggerConditionDefinition::SoulbondAvailable,
+                            )
+                    })
                 })
-            })
-        });
+            });
+        }
     }
-    let effect_id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-    events.push(super::schedule::program_event(
-        engine.rules_query(),
-        effect_id,
-        super::schedule::ScheduledProgramContext {
-            source: context.source.clone(),
-            controller: *controller,
-            provenance_program: context.program,
-        },
-        *ability,
-        *boundary,
-        &[ProgramCapture {
-            tag: 0,
-            value: ProgramCaptureValue::Object(ObjectReference::Live(token)),
-        }],
-    )?);
+    for token in tokens {
+        let effect_id = sink.effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+        events.push(super::schedule::program_event(
+            engine.rules_query(),
+            effect_id,
+            super::schedule::ScheduledProgramContext {
+                source: context.source.clone(),
+                controller: *controller,
+                provenance_program: context.program,
+            },
+            *ability,
+            *boundary,
+            &[ProgramCapture {
+                tag: 0,
+                value: ProgramCaptureValue::Object(ObjectReference::Live(token)),
+            }],
+        )?);
+    }
     sink.mutations.extend(events);
     Ok(())
 }

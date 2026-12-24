@@ -1,0 +1,23 @@
+compliance = 3;
+id = "node.casting.fixed_energy_additional";
+case = "An additional energy cost is paid when a spell is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["energy", "casting", "boundary:recipient-root-order"];
+covers = ["118.3", "107.14", "601.2f"];
+definitions {
+  card @subject { name = "Generic Energy Additional Cost"; types = [sorcery]; mana_cost = [generic 1]; oracle_text = "As an additional cost to cast this spell, pay {E}{E}.\nDraw a card."; }
+}
+state {
+  mana A = { colorless: 1 };
+  player A { life = 20; counters = {"energy": 3}; }
+  player B { life = 20; counters = {"energy": 2}; }
+  card @subject as $spell { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+actions {
+  checkpoint;
+  A cast $spell;
+  checkpoint;
+}

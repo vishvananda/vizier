@@ -642,6 +642,54 @@ fn bronze_decline_still_transfers_the_target_when_the_source_is_gone() {
     assert_eq!(engine.owner(graveyard_source), Some(PlayerId(1)));
 }
 
+#[test]
+fn bronze_paid_cannot_move_a_source_returned_to_hand() {
+    let (mut engine, source, target) = engine_with_setup(BRONZE, 20);
+    let mut command = 1;
+    activate_with_target(&mut engine, &mut command, source, target);
+    move_object(
+        &mut engine,
+        command,
+        source,
+        ZoneKind::Hand,
+        Some(PlayerId(1)),
+    );
+    command += 1;
+    let decision = resolve_to_life_choice(&mut engine, &mut command);
+    submit(
+        &mut engine,
+        PlayerId(2),
+        &mut command,
+        decision.choose(decision.candidates[0]).expect("pay life"),
+    );
+
+    let exiled_target = object_in(&engine, None, ZoneKind::Exile, TARGET);
+    assert_eq!(engine.owner(exiled_target), Some(PlayerId(2)));
+    assert_eq!(engine.player(PlayerId(2)).unwrap().life.get(), 10);
+    assert!(zone_contains(
+        &engine,
+        Some(PlayerId(1)),
+        ZoneKind::Hand,
+        BRONZE
+    ));
+}
+
+#[test]
+fn bronze_decline_cannot_transfer_an_independently_exiled_source() {
+    let (mut engine, source, target) = engine_with_setup(BRONZE, 20);
+    let mut command = 1;
+    activate_with_target(&mut engine, &mut command, source, target);
+    move_object(&mut engine, command, source, ZoneKind::Exile, None);
+    command += 1;
+    let decision = resolve_to_life_choice(&mut engine, &mut command);
+    submit(&mut engine, PlayerId(2), &mut command, decision.cancel());
+
+    let exiled_target = object_in(&engine, None, ZoneKind::Exile, TARGET);
+    assert_eq!(engine.owner(exiled_target), Some(PlayerId(1)));
+    let exiled_source = object_in(&engine, None, ZoneKind::Exile, BRONZE);
+    assert_eq!(engine.owner(exiled_source), Some(PlayerId(1)));
+}
+
 fn zone_contains(
     engine: &MagicEngine,
     player: Option<PlayerId>,

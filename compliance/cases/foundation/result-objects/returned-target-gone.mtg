@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.result_objects.returned_target_gone";
+case = "Bond of Revival returns nothing when its target left the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "result-objects", "persistence:result-objects-returned-target-gone"];
+covers = ["400.7", "608.2b"];
+
+state {
+  card oracle "62cca25f-3bf7-4b67-97d5-280bf2544722" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "c6a2e410-b182-48d1-aeb2-bc8de27e9cd2" as $cremate { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$bears]; };
+  A pass priority;
+  B cast $cremate hold choosing { target_group 1 = [$bears]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+}

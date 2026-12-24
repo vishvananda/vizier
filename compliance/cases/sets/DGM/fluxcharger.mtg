@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.DGM.fluxcharger";
+case = "Instants and sorceries each let Fluxcharger switch or not, a creature spell does nothing, and it attacks as a 5/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Fluxcharger"];
+covers = ["603.2", "613.4d", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2, blue: 1 };
+  mana B = {};
+  card oracle "99bba323-b5a4-4ff3-8ad1-2a19ed119069" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless2 { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $wand { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock1 targeting B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $bless1;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A cast $shock2 targeting B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $bless2;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $wand;
+  A attack [$card] at B;
+}

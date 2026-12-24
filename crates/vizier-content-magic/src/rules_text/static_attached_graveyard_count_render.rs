@@ -21,6 +21,7 @@ pub(super) fn render(
         .ok_or_else(invalid)?;
     let expected = crate::StaticSelectorDefinition {
         permanent_types: vec![creature],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -29,10 +30,11 @@ pub(super) fn render(
         controller: crate::StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::AttachedToSource,
+        predicate: None,
     };
     if !subject_count || power != -1 || toughness != -1 || selector != Some(&expected) {
         return Err(invalid());

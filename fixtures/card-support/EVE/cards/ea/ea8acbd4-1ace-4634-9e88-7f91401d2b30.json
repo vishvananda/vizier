@@ -5,8 +5,16 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.EVE.needle-specter",
+    "set.EVE.needle-specter-block",
+    "set.EVE.needle-specter-unblocked",
+    "set.EVE.needle-specter-wither"
+  ]
 }

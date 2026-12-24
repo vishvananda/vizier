@@ -38,10 +38,6 @@ pub(crate) fn recognized_creature_subtype(value: &str) -> bool {
     vizier_content_magic::is_creature_subtype(value)
 }
 
-pub(crate) fn creature_with_keyword(keyword: crate::GrantedKeyword) -> TargetSpecPredicate {
-    creature_characteristics(vec![keyword], crate::TargetSpecControllerRelation::Any)
-}
-
 pub(crate) fn creature_characteristics(
     required_keywords: Vec<crate::GrantedKeyword>,
     controller: crate::TargetSpecControllerRelation,
@@ -58,27 +54,6 @@ pub(crate) fn creature_characteristics(
         excluded_subtypes: Vec::new(),
         excluded_keywords: Vec::new(),
         controller,
-        owner: crate::TargetSpecOwnerRelation::Any,
-        nontoken: false,
-        attacking: None,
-        exclude_source: false,
-        comparisons: Vec::new(),
-    }
-}
-
-pub(crate) fn artifact_creature_target() -> TargetSpecPredicate {
-    TargetSpecPredicate::PermanentCharacteristics {
-        required_types: vec![PermanentType::Artifact, PermanentType::Creature],
-        required_supertypes: Vec::new(),
-        required_subtypes: Vec::new(),
-        required_keywords: Vec::new(),
-        required_colors: Vec::new(),
-        excluded_types: Vec::new(),
-        excluded_colors: Vec::new(),
-        excluded_supertypes: Vec::new(),
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        controller: crate::TargetSpecControllerRelation::Any,
         owner: crate::TargetSpecOwnerRelation::Any,
         nontoken: false,
         attacking: None,

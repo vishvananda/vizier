@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.shared_proofs.granted_intimidate_ends_at_end_of_turn";
+case = "Intimidate and the bonus that Korozda Guildmage gives end with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "shared-proof", "intimidate", "until-end-of-turn"];
+covers = ["514.2", "611.2a", "702.13b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b209b4ae-ceba-4a98-b307-222d3c78f8a1" as $mage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A activate $mage ability printed 1 targeting $bears;
+  A pass priority;
+  B pass priority;
+  B attack [$bears] at A hold;
+  B pass priority;
+  A block [$ogre -> $bears];
+}

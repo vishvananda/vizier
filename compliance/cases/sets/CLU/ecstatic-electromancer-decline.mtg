@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CLU.ecstatic-electromancer-decline";
+case = "Declining the discard at both triggers draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Ecstatic Electromancer"];
+covers = ["603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "2ad9f28c-94a9-4884-9e3b-42341adfaa5d" as $card { owner = A; zone = A.hand; }
+  card oracle "2ad9f28c-94a9-4884-9e3b-42341adfaa5d" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = A.hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = A.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $old choice 0 = false;
+  B block [];
+}

@@ -4,11 +4,7 @@ use super::simulation_target_outcome::{TargetOutcome, card_reads_size, card_targ
 use crate::CardPack;
 
 fn pack() -> CardPack {
-    CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .unwrap()
+    crate::game::test_support::supported_playtest_pack()
 }
 
 fn outcomes(pack: &CardPack, name: &str) -> Vec<Vec<TargetOutcome>> {

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.delayed_created.death_next_turn_nothing";
+case = "Searing Blood deals no further damage when the creature dies on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:delayed-created-death-next-turn-nothing"];
+covers = ["514.2", "603.7b", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  card oracle "902b82fd-bb18-4833-b427-af8c9751f870" as $searing { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $searing targeting $giant hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A;
+  B cast $murder targeting $giant hold;
+  B pass priority; A pass priority;
+}

@@ -14,7 +14,11 @@ state {
   card "Chapel Geist" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Dwarven Trader" as $ally { owner = B; controller = B; zone = battlefield; }
   card "Merfolk of the Pearl Trident" as $observer { owner = A; controller = A; zone = battlefield; }
-  mana B = { white: 5 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_5 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

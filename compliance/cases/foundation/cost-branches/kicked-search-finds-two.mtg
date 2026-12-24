@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cost_branches.kicked_search_finds_two";
+case = "The kicked form of a search finds two basic lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "kicker", "search"];
+covers = ["601.2b", "608.2c", "701.23a", "702.33g"];
+
+state {
+  mana A = { green: 1, colorless: 4 };
+  card oracle "645ab3c7-ee1d-4dd0-811f-2dc7f7c7e792" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+  A choose for $spell choice 0 = [$forest, $plains];
+}

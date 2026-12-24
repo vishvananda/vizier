@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.tests_g.traprunner_tokens_count_the_won_flips";
+case = "Goblin Traprunner creates one attacking token for each of its three flips that its controller wins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["boundary:recipient-root-order", "foundation:5", "tests-g", "coin-flip", "persistence:tests-g-traprunner"];
+covers = ["508.4", "705.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "fbdffef0-9119-4650-9f92-58e8a664db6f" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$runner] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B block [];
+}

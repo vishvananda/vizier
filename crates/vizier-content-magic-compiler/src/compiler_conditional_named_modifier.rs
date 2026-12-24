@@ -1,4 +1,5 @@
 //! Syntax labels preserve how a source creature is named in a conditional modifier.
+#[cfg(test)]
 pub(crate) fn source_syntax(card_name: &str, subject: &str) -> Option<&'static str> {
     if subject == card_name {
         Some("static.conditional_permanent_set_named")

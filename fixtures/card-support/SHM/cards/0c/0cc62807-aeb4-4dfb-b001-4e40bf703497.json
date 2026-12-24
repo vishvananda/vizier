@@ -5,8 +5,16 @@
   "collector_numbers": [
     "93"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_abilities.persist_from_activation",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.SHM.furystoke-giant",
+    "set.SHM.furystoke-giant-other",
+    "set.SHM.furystoke-giant-own",
+    "set.SHM.furystoke-giant-theirs"
+  ]
 }

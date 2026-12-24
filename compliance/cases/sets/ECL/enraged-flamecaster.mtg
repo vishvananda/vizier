@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.enraged-flamecaster";
+case = "A mana value 4 spell makes Flamecaster deal 2 damage to the opponent, a mana value 3 spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Enraged Flamecaster"];
+covers = ["603.2", "202.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 5 }; mana B = {};
+  card oracle "e35d7886-8c03-471c-b598-118d7eceddb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $three { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $four;
+  A cast $three;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.aquatic-incursion-partner";
+case = "An opponent may target a Merfolk without hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Aquatic Incursion"];
+covers = ["702.11b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "e4212b05-d397-49fb-af8b-9e52a60e6d1e" as $card { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $shock targeting $fish;
+}

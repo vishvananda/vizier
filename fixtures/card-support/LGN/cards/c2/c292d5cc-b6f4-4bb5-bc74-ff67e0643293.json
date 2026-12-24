@@ -5,8 +5,16 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached-keyword-removal-earlier-grant",
+    "foundation.provoke.wrong_attacker"
+  ],
+  "set_cases": [
+    "set.LGN.swooping-talon",
+    "set.LGN.swooping-talon-flying",
+    "set.LGN.swooping-talon-must-block",
+    "set.LGN.swooping-talon-unblocked"
+  ]
 }

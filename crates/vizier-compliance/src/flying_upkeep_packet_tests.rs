@@ -140,9 +140,21 @@ pub(crate) fn sapphire_leech_requires_blue_for_its_controller_only_and_stacks() 
 }
 
 pub(crate) fn upkeep_payment_can_be_declined_and_rejects_wrong_player_or_insufficient_mana() {
-    for (source, alias, wrong_mana) in [
-        (DRAKE, "drake", "colorless: 1"),
-        (HARPY, "harpy", "colorless: 1"),
+    // Each pair changes the lands so that B cannot pay: no blue source for the
+    // Drake, and only one source for the Harpy.
+    for (source, alias, land, wrong_land) in [
+        (
+            DRAKE,
+            "drake",
+            "card \"Island\" as $b_island_1",
+            "card \"Wastes\" as $b_island_1",
+        ),
+        (
+            HARPY,
+            "harpy",
+            "card \"Wastes\" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }",
+            "",
+        ),
     ] {
         let prefix = source
             .split_once("actions {")
@@ -162,13 +174,9 @@ pub(crate) fn upkeep_payment_can_be_declined_and_rejects_wrong_player_or_insuffi
             &format!("{prefix} A payment auto;"),
             CaseCategory::Illegal,
         );
-        let cost = if alias == "drake" {
-            "blue: 1"
-        } else {
-            "colorless: 2"
-        };
+        assert!(source.contains(land));
         run(
-            &source.replace(cost, wrong_mana),
+            &source.replace(land, wrong_land),
             &format!("{prefix} B payment auto;"),
             CaseCategory::Illegal,
         );

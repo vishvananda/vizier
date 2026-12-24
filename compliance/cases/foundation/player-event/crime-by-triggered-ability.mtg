@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.player_event.crime_by_triggered_ability";
+case = "A triggered ability commits a crime when its target is chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["603.3d", "700.13"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "aa44171d-1c76-40a7-82fc-5ef2abbca647" as $peacemaker { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "b215196a-3716-451f-bdbd-d16c05ace5b4" as $kavu { owner = B; zone = hand; }
+  mana B = { red: 1, colorless: 3 };
+}
+
+actions {
+  B cast $kavu hold;
+  B pass priority; A pass priority;
+  B choose for $kavu choice 0 = $giant;
+  B pass priority; A pass priority;
+  A choose for $peacemaker choice 0 = [$peacemaker];
+  B pass priority; A pass priority;
+}

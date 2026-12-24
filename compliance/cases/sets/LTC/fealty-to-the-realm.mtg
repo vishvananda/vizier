@@ -13,8 +13,31 @@ state {
   card "Rip-Clan Crasher" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $adraw { owner = A; zone = library; }
   card "Urza's Bauble" as $bdraw { owner = B; zone = library; }
-  mana A = { colorless: 10, blue: 10 };
-  mana B = { black: 2, colorless: 3 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_9 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_10 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_4 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_5 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_6 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_7 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_8 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_9 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_10 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
   card "Palace Sentinels" as $claimant { owner = B; zone = graveyard; }
 }
 

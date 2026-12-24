@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MSC.rejuvenating-springs-one-opponent";
+case = "Rejuvenating Springs enters tapped when its controller has only one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Rejuvenating Springs"];
+covers = ["102.2", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "d1620449-930a-4895-a143-fd2a0a3c8b17" as $played { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+}

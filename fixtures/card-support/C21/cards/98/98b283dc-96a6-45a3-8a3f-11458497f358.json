@@ -5,8 +5,17 @@
   "collector_numbers": [
     "230"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.effects.artifact_protection_rejects_blocker"
+  ],
+  "set_cases": [
+    "set.C21.teysa-envoy-of-ghosts",
+    "set.C21.teysa-envoy-of-ghosts-blocked",
+    "set.C21.teysa-envoy-of-ghosts-token",
+    "set.C21.teysa-envoy-of-ghosts-token-partner",
+    "set.C21.teysa-envoy-of-ghosts-vigilance"
+  ]
 }

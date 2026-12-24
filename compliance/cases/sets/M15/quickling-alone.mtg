@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M15.quickling-alone";
+case = "With no other creature of its controller Quickling is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Quickling"];
+covers = ["603.6a", "118.12a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "109899e1-abd7-4582-8b67-b0852755bf75" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

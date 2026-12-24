@@ -7,6 +7,7 @@ use vizier_content_magic::AbilityDefId;
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
 use super::{EngineFault, ObservedTrigger};
+use crate::game::control_continuity::Pending;
 use crate::game::query::RulesQuery;
 use crate::game::query_environment::RulesEnvironment;
 use crate::state::{
@@ -14,26 +15,11 @@ use crate::state::{
     ObjectReference, ObjectRole, RulesSource, TypedValue,
 };
 
-/// One watched permanent as it stood before the staged event.
-#[derive(Debug, Clone)]
-struct ControllerChangeSnapshotEntry {
-    address: FlowAddress,
-    effect: EffectId,
-    controller: PlayerId,
-}
-
+/// Only use the map for lookups. The effect traversal determines the order
+/// of observations even when a single event changes many controllers.
 #[derive(Debug, Clone, Default)]
 pub(in crate::game) struct ControllerChangeSnapshot {
-    entries: Vec<ControllerChangeSnapshotEntry>,
-}
-
-impl ControllerChangeSnapshot {
-    fn controller(&self, address: FlowAddress, effect: EffectId) -> Option<PlayerId> {
-        self.entries
-            .iter()
-            .find(|entry| entry.address == address && entry.effect == effect)
-            .map(|entry| entry.controller)
-    }
+    entries: std::collections::HashMap<(FlowAddress, EffectId), PlayerId>,
 }
 
 /// A live delayed ability watching one permanent's controller.
@@ -62,31 +48,31 @@ enum SubjectState {
 pub(in crate::game) fn snapshot_controller_changes(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
-) -> ControllerChangeSnapshot {
+) -> Option<ControllerChangeSnapshot> {
     let mut snapshot = ControllerChangeSnapshot::default();
     // Every watcher is a retained delayed effect. No effects means no flow
     // traversal or characteristic query can contribute a snapshot entry.
     if state.effects().is_empty() {
-        return snapshot;
+        return None;
     }
     let _: Result<(), EngineFault> = visit_running_flows(state, queries, |query| {
-        for watcher in watchers(&query) {
+        for watcher in watchers(state, &query) {
             let SubjectState::Controlled(controller) = watcher.subject else {
                 continue;
             };
-            snapshot.entries.push(ControllerChangeSnapshotEntry {
-                address: query.address(),
-                effect: watcher.id,
-                controller,
-            });
+            snapshot
+                .entries
+                .insert((query.address(), watcher.id), controller);
         }
         Ok(())
     });
-    snapshot
+    // A watcher created by the event has no prior controller to compare.
+    (!snapshot.entries.is_empty()).then_some(snapshot)
 }
 
-/// Queues every watcher whose controller lost the permanent and returns the
-/// mutations that retire them, because a delayed ability triggers only once.
+/// Queue every watcher whose controller lost the permanent. Retire it
+/// exactly once, staging the removal at the end of a prepared group or
+/// returning it directly outside one.
 ///
 /// Departure also ends control (603.10d). The ability still goes on the stack
 /// even if the captured incarnation is no longer on the battlefield when the
@@ -98,16 +84,12 @@ pub(in crate::game) fn collect_controller_change_triggers(
     snapshot: &ControllerChangeSnapshot,
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
+    mut pending: Option<&mut Pending>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    // A watcher created during this event has no prior controller to compare.
-    // The reference loop below cannot emit anything without a snapshot entry.
-    if snapshot.entries.is_empty() {
-        return Ok(Vec::new());
-    }
     let mut removals = Vec::new();
     visit_running_flows(state, queries, |query| {
-        for watcher in watchers(&query) {
-            let Some(previous) = snapshot.controller(query.address(), watcher.id) else {
+        for watcher in watchers(state, &query) {
+            let Some(&previous) = snapshot.entries.get(&(query.address(), watcher.id)) else {
                 continue;
             };
             let controller = watcher
@@ -115,20 +97,26 @@ pub(in crate::game) fn collect_controller_change_triggers(
                 .controller
                 .ok_or(EngineFault::UnsupportedTriggerEffect)?;
             match watcher.subject {
-                SubjectState::Departed if previous == controller => {}
-                SubjectState::Departed => {
-                    removals.push(MagicEventKind::EffectRemoved {
-                        effect: watcher.id,
-                        before: watcher.effect.clone(),
-                    });
+                SubjectState::Phased => continue,
+                SubjectState::Controlled(current)
+                    if previous != controller || current == previous =>
+                {
                     continue;
                 }
-                SubjectState::Phased => continue,
-                SubjectState::Controlled(current) => {
-                    if previous != controller || current == previous {
-                        continue;
-                    }
+                SubjectState::Departed | SubjectState::Controlled(_) => {}
+            }
+            if let Some(group) = pending.as_deref_mut() {
+                if !group.retire(watcher.id) {
+                    continue;
                 }
+            } else {
+                removals.push(MagicEventKind::EffectRemoved {
+                    effect: watcher.id,
+                    before: watcher.effect.clone(),
+                });
+            }
+            if previous != controller {
+                continue;
             }
             let RulesSource::Object(source) = &watcher.effect.source else {
                 return Err(EngineFault::UnsupportedTriggerEffect);
@@ -153,10 +141,6 @@ pub(in crate::game) fn collect_controller_change_triggers(
                 controller,
                 caused_by,
                 captured: payload.to_vec(),
-            });
-            removals.push(MagicEventKind::EffectRemoved {
-                effect: watcher.id,
-                before: watcher.effect.clone(),
             });
         }
         Ok(())
@@ -188,10 +172,24 @@ fn visit_running_flows(
     Ok(())
 }
 
-fn watchers<'a>(query: &RulesQuery<'a>) -> Vec<Watcher<'a>> {
-    query
-        .effects()
-        .filter_map(|(id, effect)| watcher(query, id, effect))
+fn watchers<'a>(state: &MagicState, query: &RulesQuery<'a>) -> Vec<Watcher<'a>> {
+    let ids = state.delayed_trigger_candidates(
+        query.address().game,
+        crate::game::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE,
+    );
+    if crate::state::verifying_memos() {
+        let reference: Vec<_> = query
+            .effects()
+            .filter_map(|(id, effect)| {
+                matches!(&effect.kind, EffectKind::DelayedTrigger(trigger)
+                if trigger.event_kind == crate::game::schedule::CATALOG_CONTROLLER_CHANGE_SCHEDULE)
+                .then_some(id)
+            })
+            .collect();
+        assert_eq!(ids, reference, "controller change subscriptions");
+    }
+    ids.into_iter()
+        .filter_map(|id| watcher(query, id, query.effect(id)?))
         .collect()
 }
 

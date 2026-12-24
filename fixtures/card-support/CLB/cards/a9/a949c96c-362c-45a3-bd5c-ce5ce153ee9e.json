@@ -5,8 +5,14 @@
   "collector_numbers": [
     "926"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.CLB.terrain-generator",
+    "set.CLB.terrain-generator-decline"
+  ]
 }

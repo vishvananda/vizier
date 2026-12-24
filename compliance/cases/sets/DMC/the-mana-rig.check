@@ -1,0 +1,11 @@
+legal;
+$created_token_1.subtypes = ["Powerstone"];
+$created_token_1.tapped = true;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $created_token_1, $elf, $m1, $m2, $m3, $m4, $m5, $m6, $m7, $m8, $m9, $out];
+$a.zone = A.hand;
+$c.zone = A.hand;
+$b.zone = A.library;
+$deep.zone = A.library;
+$card.tapped = true;
+A.library.objects = [$b, $deep];

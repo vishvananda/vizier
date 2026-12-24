@@ -5,8 +5,14 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.BRO.repair-and-recharge",
+    "set.BRO.repair-and-recharge-creature"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.play_rules.offered_cost_of_five_colors";
+case = "Fist of Suns offers a cost of one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["118.9", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "6fd5e591-fae8-4128-a4d3-a848c8a8ffda" as $fist { owner = A; controller = A; zone = battlefield; }
+  card oracle "bacb9d63-5950-4bcd-a056-40c02ecf4ce8" as $golem { owner = A; zone = hand; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+}
+
+actions {
+  A cast $golem hold choosing { mode_group 1 = [mode 701600]; };
+  A pass priority;
+  B pass priority;
+}

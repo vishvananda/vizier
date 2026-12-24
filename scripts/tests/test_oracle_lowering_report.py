@@ -6,11 +6,37 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from oracle_ast_inventory import SchemaInventory
+from oracle_ast_inventory import SchemaInventory, card_counts, compiler_outcomes
 import oracle_lowering_report as report
 
 
 class LoweringReviewTests(unittest.TestCase):
+    def test_coverage_counts_cards_once_and_only_uses_admitted_paths(self):
+        rows = [
+            {"card": {"oracle_id": "a", "name": "A"}, "catalog_hash": "a",
+             "lowering": {"path": "node"}},
+            {"card": {"oracle_id": "b", "name": "B"}, "catalog_hash": "b",
+             "lowering": {"path": "matcher"}},
+            {"card": {"oracle_id": "c", "name": "C"}, "unsupported": [{}],
+             "lowering": {"path": "matcher"}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            audit = Path(directory) / "audit.jsonl"
+            audit.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+            outcomes = compiler_outcomes(audit)
+        faces = [{"oracle_id": oracle_id, "status": "unique"} for oracle_id in "aabcd"]
+        faces.append({"oracle_id": "a", "status": "ambiguous"})
+
+        def coverage(indices):
+            counts, paths = card_counts(indices, faces, outcomes)
+            return report.form_coverage({"unique_card_outcomes": counts,
+                                         "compiled_card_paths": paths})
+
+        self.assertEqual(coverage(range(6)), ("node", 1, 1, 0, 0))
+        self.assertEqual(coverage(range(2, 6)), ("matcher", 0, 1, 0, 0))
+        self.assertEqual(coverage(range(3, 6)), ("refused", 0, 0, 0, 0))
+        self.assertEqual(coverage(range(4, 6)), ("no_audit", 0, 0, 0, 0))
+
     def test_inventory_prefers_an_exact_verified_admitted_occurrence(self):
         visitor = SchemaInventory({
             "Card": {"Enum": {"adjacent": True, "variants": [("Probe", "Unit")]}},
@@ -48,6 +74,8 @@ class LoweringReviewTests(unittest.TestCase):
         self.assertEqual(rows["Operation::Move"]["lowering_status"], "unreviewed")
         self.assertEqual(rows["Operation::Move"]["admitted_status"], "partial")
         self.assertEqual(rows["Operation::Move"]["admitted_basis"], "catalog_witness")
+        self.assertEqual(rows["Operation::Move"]["best_card_witness"], "other_compiled")
+        self.assertEqual(rows["Operation::Move"]["other_compiled_cards"], "4")
         self.assertEqual(rows["Operation::Search"]["lowering_status"], "partial")
         self.assertEqual(rows["Operation::Search"]["lowering_evidence"], entry["evidence"])
         self.assertEqual(rows["Operation::Search"]["admitted_status"], "")

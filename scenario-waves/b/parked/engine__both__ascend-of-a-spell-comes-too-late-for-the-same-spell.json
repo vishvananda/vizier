@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/ascend-of-a-spell-comes-too-late-for-the-same-spell",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/ascend-of-a-spell-comes-too-late-for-the-same-spell",
+   "kind": "engine",
+   "card": "a6e12be3-4166-4bd7-8254-e28b7c8588c7",
+   "name": "Expel from Orazca",
+   "case": "set.RIX.expel-from-orazca-own-ascend",
+   "task": "B412",
+   "kit": "B11",
+   "catalog_hash": "8ff4d7fea9cf31c5555ec1f2b2a2ef187fd5b5d02945539da2cb28875dd82718",
+   "boundary": "both",
+   "rule": "702.131a",
+   "note": "A controls ten permanents and the only source of the blessing is Expel's own ascend, which by the rules applies as the spell resolves before the return, so A is offered to put the creature on top of its owner's library (missing line: A choose for $c1 choice 0 = true;). The engine asks nothing and returns it to the hand. A second Expel cast afterwards does ask.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='old'), TypedValue(kind='object', value='top')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='old'),), True)); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='old'), TypedValue(kind='object', value='top')), True)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='old'),), True)); ",
+   "check_sha": "cd26d6a51e0fcc37",
+   "mtg_sha": "9ef2deb98c55197d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.RIX.expel-from-orazca-own-ascend",
+  "mtg": "compliance = 5;\nid = \"set.RIX.expel-from-orazca-own-ascend\";\ncase = \"Expel's own ascend gives the blessing as it resolves, so the permanent may go on top of the library\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:RIX\", \"Expel from Orazca\"];\ncovers = [\"702.131a\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"a6e12be3-4166-4bd7-8254-e28b7c8588c7\" as $c1 { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g9 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g10 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $top { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $old; }\n}\n\nactions {\n  A cast $c1 targeting $top;\n}\n",
+  "check": "legal;\nB.library.objects = [$old, $top];\n$c1.zone = A.graveyard;\n"
+ }
+}

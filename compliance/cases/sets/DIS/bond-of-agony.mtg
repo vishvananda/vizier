@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.DIS.bond-of-agony";
+case = "Bond of Agony with X of three costs three life and makes the other player lose three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Bond of Agony"];
+covers = ["107.3a", "119.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "8e7bd5ae-005a-47d8-90bc-69f48cd8793d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

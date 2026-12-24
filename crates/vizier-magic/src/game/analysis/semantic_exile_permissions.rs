@@ -30,6 +30,23 @@ pub(super) fn project<'a>(
         }
         return Ok(Some(Cow::Borrowed(effect)));
     }
+    if tag == crate::game::play_grant::PLAY_GRANTED_CARD {
+        if !effect_capture_layout::query_captures_match(query, &effect.captured) {
+            return Err(SimulationError::InvalidObservation);
+        }
+        let Some(TypedValue::Object(card)) = effect.captured.first() else {
+            return Err(SimulationError::InvalidObservation);
+        };
+        // The effect names one incarnation. Once the card has left its zone,
+        // the reference is retained information and no grant can apply.
+        return Ok(match card {
+            ObjectReference::Live(card) => engine
+                .rules_query()
+                .object(*card)
+                .map(|_| Cow::Borrowed(effect)),
+            ObjectReference::LastKnown(_) => None,
+        });
+    }
     if tag == crate::state::REPLACEABLE_TOP_EXILE_GRANT {
         if !crate::game::top_exile_grant::validate(engine.rules_query(), effect) {
             return Err(SimulationError::InvalidObservation);
@@ -43,6 +60,7 @@ pub(super) fn project<'a>(
         linked_exile_mana::PAYMENT_NOTE,
         plot::PLOT_CAST,
         warp::WARP_PERMISSION,
+        crate::game::gained_suspend::GAINED_SUSPEND,
     ]
     .contains(&tag)
     {
@@ -53,7 +71,7 @@ pub(super) fn project<'a>(
     }
     let captured = if tag == crate::game::airbend::AIRBEND_CAST
         || tag == library_top_exile::PLAY_EXILED_CARD
-        || (tag == plot::PLOT_CAST || tag == warp::WARP_PERMISSION)
+        || card_then_facts(tag)
     {
         let Some(TypedValue::Object(reference)) = effect.captured.first() else {
             return Err(SimulationError::InvalidObservation);
@@ -82,12 +100,12 @@ pub(super) fn project<'a>(
     let mut result = effect.clone();
     if tag == crate::game::airbend::AIRBEND_CAST
         || tag == library_top_exile::PLAY_EXILED_CARD
-        || (tag == plot::PLOT_CAST || tag == warp::WARP_PERMISSION)
+        || card_then_facts(tag)
     {
         let current = current.ok_or(SimulationError::InvalidObservation)?;
         result.source = RulesSource::Object(current.clone());
         result.captured = vec![TypedValue::Object(current)];
-        if tag == plot::PLOT_CAST || tag == warp::WARP_PERMISSION {
+        if card_then_facts(tag) {
             result.captured.extend_from_slice(&effect.captured[1..]);
         }
     } else if tag == linked_exile_mana::CAST_PERMISSION {
@@ -135,4 +153,15 @@ fn departed_public_exile(
         .next()
         .is_none()
         .then_some(ObjectReference::LastKnown(id))
+}
+
+/// A permission whose first capture is the exiled card and whose source is
+/// that card: the later captures are facts that the root keeps.
+fn card_then_facts(tag: crate::state::RuleTag) -> bool {
+    [
+        plot::PLOT_CAST,
+        warp::WARP_PERMISSION,
+        crate::game::gained_suspend::GAINED_SUSPEND,
+    ]
+    .contains(&tag)
 }

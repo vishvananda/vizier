@@ -113,9 +113,14 @@ fn operations(values: &[Operation]) -> bool {
         | Operation::ConstSubtype { .. }
         | Operation::ResolveRegion { .. }
         | Operation::Select { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
         | Operation::ValidateTarget { .. }
         | Operation::CalculateCost { .. }
         | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
         | Operation::Choose { .. }
         | Operation::Capture { .. }
         | Operation::CheckedSubtractFloorZero { .. }
@@ -124,12 +129,20 @@ fn operations(values: &[Operation]) -> bool {
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }
         | Operation::AsTarget { .. }
         | Operation::ProposeEvent { .. }
         | Operation::ProposeEventWithResult { .. }
         | Operation::ReplaceDamage { .. }
         | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
         | Operation::EmitRestriction { .. }
         | Operation::Return
         | Operation::Fail { .. } => true,

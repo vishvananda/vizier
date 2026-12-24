@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/engine-fault-invalid_resolution_effect",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-invalid_resolution_effect",
+   "kind": "engine",
+   "card": "55b0518e-9c87-4f0e-81c2-9c984f760be1",
+   "name": "Twist Reality",
+   "case": "set.DSK.twist-reality-dread",
+   "task": "A500",
+   "kit": "K11",
+   "catalog_hash": "81f6a014439315faf4d8390fe853ab933fa34f51f19d3957437528135d472507",
+   "boundary": "both",
+   "rule": "701.62a",
+   "note": "Mode two must manifest dread: look at the top two cards, put one face down as a 2/2 creature and the other into the graveyard. The engine stops at resolution with invalid_resolution_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "9b1741eadb755dd0",
+   "mtg_sha": "60f6cbaca491cb7d",
+   "state": "open"
+  }
+ ]
+}

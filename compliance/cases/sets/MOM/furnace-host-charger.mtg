@@ -8,7 +8,14 @@ tags = ["set:MOM", "Furnace Host Charger", "haste", "mountaincycling", "combat"]
 covers = ["302.6", "508.1c", "702.10a", "702.29d", "701.23a", "701.24a"];
 
 state {
-  mana A = { red: 1, colorless: 7 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
   player B { life = 20; }
   card "Furnace Host Charger" as $attacker { owner = A; controller = A; zone = hand; }
   card "Furnace Host Charger" as $cycler { owner = A; controller = A; zone = hand; }

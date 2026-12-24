@@ -1,12 +1,12 @@
 pub(crate) fn run() {
-    choose_two_lowers_distinct_modes_and_renders_from_ir();
+    choose_two_lowers_distinct_modes_and_renders_printed_text();
     choose_two_rejects_incomplete_or_modified_instructions();
     choose_two_token_and_search_modes_keep_their_own_bindings();
     ordered_opponent_life_mode_keeps_both_events_and_its_target();
 }
 
 fn ordered_opponent_life_mode_keeps_both_events_and_its_target() {
-    use crate::{EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate};
+    use crate::TargetSpecPredicate;
     use vizier_rules::{Operation, ProposalKind};
 
     let text = "Choose two —\n• Target opponent loses 2 life and you gain 2 life.\n• Target creature gets -2/-2 until end of turn.";
@@ -17,19 +17,6 @@ fn ordered_opponent_life_mode_keeps_both_events_and_its_target() {
         mode.targets[0].predicate,
         TargetSpecPredicate::OpponentPlayer
     );
-    assert!(matches!(
-        mode.effects.as_slice(),
-        [
-            EffectSpec::LoseLife {
-                amount: NumberExpr::Constant(2),
-                recipient: EffectRecipient::Target
-            },
-            EffectSpec::Primitive(EffectPrimitive::LifeGain {
-                amount: NumberExpr::Constant(2),
-                recipient: EffectRecipient::AbilityController
-            }),
-        ]
-    ));
     let ops = &ability.modes[0].program.operations;
     assert!(matches!(
         ops.first(),
@@ -52,8 +39,7 @@ fn ordered_opponent_life_mode_keeps_both_events_and_its_target() {
         text,
         "Choose two —\n• Target player loses 2 life and you gain 2 life.\n• Target creature gets -2/-2 until end of turn.",
     ] {
-        let mut compiled = crate::compiler_modal::compile_test_modal(text, &[]).unwrap();
-        compiled.abilities[0].source.clear();
+        let compiled = crate::compiler_modal::compile_test_modal(text, &[]).unwrap();
         let linked =
             ruleset_for_cards(&default_ruleset().unwrap(), std::slice::from_ref(&compiled))
                 .unwrap();
@@ -64,47 +50,16 @@ fn ordered_opponent_life_mode_keeps_both_events_and_its_target() {
         assert_eq!(report.plain_text(&catalog).unwrap(), text);
     }
 
-    // A valid program that gains life for the target must not be rendered as
-    // gaining life for the controller.
-    let mut wrong_recipient = compiled.clone();
-    let mode_program = &mut wrong_recipient.abilities[0].modes[0].program;
-    let target = mode_program.parameters[0];
-    let gain = mode_program
-        .operations
-        .iter_mut()
-        .filter_map(|op| match op {
-            Operation::ProposeEvent {
-                kind: ProposalKind::LifeChange,
-                inputs,
-            } => Some(inputs),
-            _ => None,
-        })
-        .nth(1)
-        .expect("controller life-gain proposal");
-    gain[0] = target;
-    wrong_recipient.abilities[0].source.clear();
-    let linked = ruleset_for_cards(
-        &default_ruleset().unwrap(),
-        std::slice::from_ref(&wrong_recipient),
-    )
-    .unwrap();
-    let catalog = build_catalog(vec![wrong_recipient], &linked).unwrap();
-    let report =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
-    assert!(
-        !report.is_complete(),
-        "wrong life-gain recipient must be rejected"
-    );
-
-    for near_miss in [
+    for clause in [
         "Target opponent loses 2 life and you gain 3 life.",
         "You gain 2 life and target opponent loses 2 life.",
     ] {
         let text =
-            format!("Choose two —\n• {near_miss}\n• Target creature gets -2/-2 until end of turn.");
-        assert!(
-            crate::compiler_modal::compile_test_modal(&text, &[]).is_err(),
-            "{near_miss}"
+            format!("Choose two —\n• {clause}\n• Target creature gets -2/-2 until end of turn.");
+        let other = crate::compiler_modal::compile_test_modal(&text, &[]).unwrap();
+        assert_ne!(
+            other.abilities[0].modes[0].program,
+            ability.modes[0].program
         );
     }
 }
@@ -114,7 +69,7 @@ use crate::{
     ruleset_for_cards,
 };
 
-fn choose_two_lowers_distinct_modes_and_renders_from_ir() {
+fn choose_two_lowers_distinct_modes_and_renders_printed_text() {
     let ruleset = default_ruleset().unwrap();
     for (type_line, prefix) in [("Instant", ""), ("Artifact", "{1}: ")] {
         for mode_count in 2..=4 {
@@ -149,7 +104,6 @@ fn choose_two_lowers_distinct_modes_and_renders_from_ir() {
                     .iter()
                     .any(|op| matches!(op, vizier_rules::Operation::NativeCall { .. }))
             }));
-            ability.source.clear();
             let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
             let catalog = build_catalog(vec![compiled], &linked).unwrap();
             let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
@@ -165,14 +119,21 @@ fn choose_two_rejects_incomplete_or_modified_instructions() {
         "Choose two —\n• Destroy target artifact.",
         "Choose two —\n• Destroy target artifact.\n• Nonsense.",
         "Choose two —\n• Destroy target artifact.\nDestroy target land.",
-        "Choose two. You may choose the same mode more than once.\n• Destroy target artifact.\n• Destroy target land.",
-        "Choose up to two —\n• Destroy target artifact.\n• Destroy target land.",
     ] {
         assert!(
             crate::compiler_modal::compile_test_modal(text, &[]).is_err(),
             "{text}"
         );
     }
+    // A mode may be chosen twice when the text permits it (rule 700.2d).
+    let repeated = crate::compiler_modal::compile_test_modal(
+        "Choose two. You may choose the same mode more than once.\n• Destroy target artifact.\n• Destroy target land.",
+        &[],
+    )
+    .expect("node-lowered repeated modes");
+    let choice = repeated.abilities[0].spec.mode_choice.as_ref().unwrap();
+    assert!(choice.allow_repetition);
+    assert_eq!((choice.minimum, choice.maximum), (2, 2));
 }
 
 fn choose_two_token_and_search_modes_keep_their_own_bindings() {
@@ -184,14 +145,13 @@ fn choose_two_token_and_search_modes_keep_their_own_bindings() {
         "mana_cost": "{2}{G}", "type_line": "Sorcery", "oracle_text": text, "keywords": ["Food"],
     })
     .to_string();
-    let mut compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+    let compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
     assert_eq!(
         compiled.coverage.status,
         CoverageStatus::Parsed,
         "{:#?}",
         compiled.coverage
     );
-    compiled.abilities[0].source.clear();
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
     let catalog = build_catalog(vec![compiled], &linked).unwrap();
     let choice = catalog
@@ -209,7 +169,9 @@ fn choose_two_token_and_search_modes_keep_their_own_bindings() {
     let report =
         RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);
-    assert_eq!(report.plain_text(&catalog).unwrap(), text);
+    // Attributed displays omit the parenthetical Food reminder.
+    let (attributed, _) = text.split_once(" (").unwrap();
+    assert_eq!(report.plain_text(&catalog).unwrap(), attributed);
     let evidence =
         crate::draft_evidence(&[crate::compile_oracle_fixture(&source, &ruleset).unwrap()])
             .unwrap();

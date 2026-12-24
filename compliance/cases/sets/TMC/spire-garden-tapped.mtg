@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMC.spire-garden-tapped";
+case = "Spire Garden enters tapped with one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Spire Garden"];
+covers = ["614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "45fe016e-1a09-410c-bbe3-4663ba06c5b7" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+}

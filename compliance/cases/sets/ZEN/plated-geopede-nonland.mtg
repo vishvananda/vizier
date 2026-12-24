@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZEN.plated-geopede-nonland";
+case = "Plated Geopede gets +2/+2 once for a land of its controller and nothing for an artifact creature that enters after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Plated Geopede"];
+covers = ["603.2", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1efc4fd-2978-4434-8fdf-ddc05484ebb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+}

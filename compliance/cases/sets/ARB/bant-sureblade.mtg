@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ARB.bant-sureblade";
+case = "With another multicolored permanent it grows and strikes first while a lone one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Bant Sureblade"];
+covers = ["613.4c", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "610adb2b-9d52-4b70-92d1-0c7adeb93552" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "610adb2b-9d52-4b70-92d1-0c7adeb93552" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$lord] at B hold;
+  B block [$blocker -> $lord];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+
+}

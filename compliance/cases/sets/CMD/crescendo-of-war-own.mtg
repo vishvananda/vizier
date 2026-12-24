@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMD.crescendo-of-war-own";
+case = "On the turn of A the attacker of A gets one power for one counter and the blocker of B gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Crescendo of War"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3c6a8ad8-9b40-4136-9cfd-2b4cf9a9d900" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"strife": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $a];
+}

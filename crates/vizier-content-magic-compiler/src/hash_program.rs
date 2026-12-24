@@ -61,6 +61,7 @@ mod static_damage;
 mod static_selector;
 #[path = "hash_program_types.rs"]
 pub(crate) mod types;
+pub(crate) use special::hash_effect_condition;
 use static_selector::hash_selected_permanent_effects;
 pub(crate) use static_selector::hash_static_selector;
 pub(super) use types::hash_permanent_types;
@@ -91,9 +92,14 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
     special::hash_activation_spec(hash, value.activation.as_ref());
     costs::hash(hash, &value.additional_costs);
     types::hash_optional_mana_kind_set(hash, value.variable_mana_requirement);
+    if let Some(kind) = value.variable_mana_life_gain_bound {
+        hash.tag(2);
+        types::hash_mana_kind(hash, kind);
+    }
     hash.tag(match value.variable_maximum {
         None => 0,
         Some(crate::VariableMaximum::ControlledSnowLands) => 1,
+        Some(crate::VariableMaximum::GreatestControlledToughness) => 2,
     });
     hash_len(hash, value.targets.len());
     for target in &value.targets {
@@ -105,6 +111,7 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
         hash.tag(match target.chooser {
             crate::TargetChooser::AbilityController => 1,
             crate::TargetChooser::AbilityControllerForEachOpponent => 3,
+            crate::TargetChooser::AbilityControllerForEachPlayer => 4,
             crate::TargetChooser::OpponentChosenByAbilityController => 2,
         });
     }
@@ -127,6 +134,7 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
             crate::TriggerActivationKindFilter::Any => 1,
             crate::TriggerActivationKindFilter::Mana => 2,
             crate::TriggerActivationKindFilter::NonMana => 3,
+            crate::TriggerActivationKindFilter::Loyalty => 4,
         });
         trigger_condition::hash(hash, trigger.intervening_condition.as_ref());
         hash_option_ability_zone(hash, trigger.from_zone);
@@ -866,10 +874,6 @@ pub(crate) fn hash_effect_spec(hash: &mut CanonicalHasher, effect: &crate::Effec
         hash_effect_recipient(hash, *recipient);
         return;
     }
-    if let EffectSpec::Primitive(crate::EffectPrimitive::ConductVote(vote)) = effect {
-        crate::hash::voting::hash_spec(hash, vote);
-        return;
-    }
     if crate::compiler_radiance::hash_effect(hash, effect) {
         return;
     }
@@ -1260,7 +1264,6 @@ macro_rules! delegated_hash_effects {
         | EffectSpec::Phasing { .. }
         | EffectSpec::PhaseOutUntilSourceLeaves { .. }
         | EffectSpec::PhaseOutAttachedObjectUntilNextUntap
-        | EffectSpec::ScheduledSpellAbility { .. }
         | EffectSpec::PositionAttachedObjectInLibrary { .. }
         | EffectSpec::ReturnTargetAndAttachedAurasToOwnersHands { .. }
          | EffectSpec::CreateToken { .. } | EffectSpec::CreateTokenWithAttachmentCounters { .. } | EffectSpec::JobSelect(_) | EffectSpec::ChooseTappedState { .. }
@@ -1268,7 +1271,6 @@ macro_rules! delegated_hash_effects {
         | EffectSpec::DuplicateDepartedCounters
         | EffectSpec::DistributeCountersAtResolution { .. }
         | EffectSpec::SimultaneousSacrifice { .. }
-        | EffectSpec::ConjureNamedCard { .. }
         | EffectSpec::EmblemCreation { .. }
         | EffectSpec::AdjustExistingCounters
         | EffectSpec::PlaceCountersByObjectValue { .. }
@@ -1623,10 +1625,6 @@ fn hash_non_delegated_effect(hash: &mut CanonicalHasher, effect: &crate::EffectS
             }
         }
 
-        EffectSpec::Primitive(crate::EffectPrimitive::ConductVote(vote)) => {
-            crate::hash::voting::hash_spec(hash, vote);
-        }
-
         EffectSpec::AttackingTokenBatchWithDelayedSacrifice { count, token } => {
             hash.bytes(b"effect.attacking-token-batch-v1");
             hash_token_spec(
@@ -1826,7 +1824,7 @@ mod static_effect;
 use static_effect::hash_static_effect;
 #[path = "hash_token_spec.rs"]
 mod token_spec;
-pub(crate) use token_spec::hash_token_spec;
+pub(crate) use token_spec::{hash_token_definition, hash_token_entry, hash_token_spec};
 #[path = "hash_program_static_helpers.rs"]
 mod static_helpers;
 pub(crate) use static_helpers::hash_effect_recipient;

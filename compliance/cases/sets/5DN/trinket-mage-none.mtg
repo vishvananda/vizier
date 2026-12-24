@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.5DN.trinket-mage-none";
+case = "Trinket Mage finds no artifact with mana value 2 and no nonartifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Trinket Mage"];
+covers = ["603.6a", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $two;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  card oracle "ffc95093-24a2-4616-a44a-24788e8df9c8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

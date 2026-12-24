@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.emry-lurker-of-the-loch-cast";
+case = "Emry taps and lets you cast the chosen artifact card from your graveyard this turn for its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Emry, Lurker of the Loch"];
+covers = ["602.2b", "601.3", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "da3e7d3d-2ca0-40c3-9602-fca37c92f507" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $m { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $m;
+  A cast $m;
+}

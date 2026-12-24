@@ -2,9 +2,12 @@ use std::collections::BTreeMap;
 
 use super::actions::{TargetOfferBindings, target_reference};
 use super::query::RulesQuery;
+use super::query_target_relations::{self as relations, SharedPlayer, shared_player};
 use super::{PendingTargetGroup, Target};
 use crate::state::{ObjectReference, StackChoices, VariableId, ZoneKind};
-use vizier_content_magic::{AbilityDefinition, TargetPredicate};
+use vizier_content_magic::{
+    AbilityDefinition, TargetPredicate, TargetPredicateInput, TargetRelation,
+};
 use vizier_core::PlayerId;
 
 #[cfg(test)]
@@ -89,11 +92,35 @@ impl RulesQuery<'_> {
                         .map_or(0, |count| count.get());
                     maximum = maximum.min(u32::try_from(count).unwrap_or(0));
                 }
-                (maximum != 0).then(|| {
-                    let (predicate, same_controller) = match &group.predicate {
-                        TargetPredicate::SameController(inner) => (inner.as_ref(), true),
-                        predicate => (predicate, false),
+                // A group with a computed count stays when the count is zero,
+                // because the body reads the group by its position.
+                // A count that the targets equal sets both bounds.
+                let mut minimum = minimum;
+                let exact = relations::stated(&group.predicate).find_map(|relation| {
+                    if let TargetRelation::ExactCount(count) = relation {
+                        self.target_group_count(count, source_controller, source, &bindings)
+                    } else {
+                        None
+                    }
+                });
+                if let Some(exact) = exact {
+                    minimum = exact;
+                    maximum = maximum.min(exact);
+                }
+                let (stated, counted) =
+                    if let TargetPredicate::UpToCount { count, inner } = &group.predicate {
+                        if let Some(most) =
+                            self.target_group_count(count, source_controller, source, &bindings)
+                        {
+                            maximum = maximum.min(most);
+                        }
+                        (inner.as_ref(), true)
+                    } else {
+                        (&group.predicate, exact.is_some())
                     };
+                (maximum != 0 || counted).then(|| {
+                    let predicate = stated.individual();
+                    let shared = shared_player(stated);
                     let mut legal_targets = self.targets_for_predicate(
                         predicate,
                         source_controller,
@@ -113,7 +140,7 @@ impl RulesQuery<'_> {
                             target_player: dependent_target_player(bindings.choices, predicate),
                             matching_target: dependent_target_object(bindings.choices, predicate),
                         },
-                        excluded_announced_targets(bindings.choices, predicate),
+                        &excluded_announced_targets(bindings.choices, stated),
                     );
                     if let Some(host) = self.attachment_host_to_exclude(ability, index, &bindings) {
                         legal_targets.retain(|candidate| *candidate != Target::Object(host));
@@ -126,11 +153,23 @@ impl RulesQuery<'_> {
                     {
                         legal_targets.retain(|candidate| *candidate != Target::Object(subject));
                     }
-                    let candidate_partitions = if same_controller {
-                        self.controller_partitions(&legal_targets)
-                    } else {
-                        Vec::new()
-                    };
+                    let candidate_partitions = shared.map_or_else(Vec::new, |shared| {
+                        self.player_partitions(&legal_targets, shared)
+                    });
+                    let relations = relations::stated(stated)
+                        .filter(|relation| !matches!(relation, TargetRelation::ExactCount(_)))
+                        .map(|relation| {
+                            self.target_relation(relation, &legal_targets, |input| {
+                                let number = self.target_group_count(
+                                    input,
+                                    source_controller,
+                                    source,
+                                    &bindings,
+                                );
+                                number.map(i64::from)
+                            })
+                        })
+                        .collect();
                     let mut offer = PendingTargetGroup {
                         id: u32::try_from(index + 1).expect("bounded ability target groups"),
                         minimum,
@@ -139,11 +178,13 @@ impl RulesQuery<'_> {
                         allow_repeated: !group.distinct,
                         legal_targets,
                         candidate_partitions,
+                        relations,
                     };
-                    if same_controller && offer.candidate_partitions.is_empty() {
+                    if shared.is_some() && offer.candidate_partitions.is_empty() {
                         offer.legal_targets.clear();
                     }
                     super::target_selection::restrict_offer_to_partitions(&mut offer);
+                    relations::restrict(&mut offer);
                     offer
                 })
             })
@@ -154,15 +195,49 @@ impl RulesQuery<'_> {
         crate::game::opponent_target_groups::expand(*self, &targets, source_controller, groups)
     }
 
-    fn controller_partitions(&self, candidates: &[Target]) -> Vec<Vec<Target>> {
+    /// The number that a computed count of targets states, or none while X is
+    /// not chosen. A program that gives no number admits no target.
+    fn target_group_count(
+        &self,
+        count: &TargetPredicateInput,
+        controller: PlayerId,
+        source: &ObjectReference,
+        bindings: &TargetOfferBindings<'_>,
+    ) -> Option<u32> {
+        let value = match count {
+            TargetPredicateInput::ChosenX => bindings.variables?.get(&VariableId(0))?.get(),
+            TargetPredicateInput::Counted { program, register } => {
+                super::condition_program::count(*self, *program, *register, source, controller)
+                    .unwrap_or(0)
+            }
+            TargetPredicateInput::EventAmount => bindings.observation.event_amount().unwrap_or(0),
+            TargetPredicateInput::Source
+            | TargetPredicateInput::Controller
+            | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::DefendingPlayer
+            | TargetPredicateInput::ActivePlayer
+            | TargetPredicateInput::EventObject(_)
+            | TargetPredicateInput::EventPlayer
+            | TargetPredicateInput::Subtype(_) => 0,
+        };
+        Some(u32::try_from(value.max(0)).unwrap_or(u32::MAX))
+    }
+
+    /// One set of candidates for each player, so that a proposed answer is
+    /// inside one set.
+    fn player_partitions(&self, candidates: &[Target], shared: SharedPlayer) -> Vec<Vec<Target>> {
         let mut partitions = std::collections::BTreeMap::new();
         for target in candidates {
             let Target::Object(object) = target else {
                 continue;
             };
-            if let Ok(Some(controller)) = self.current_controller(*object) {
+            let player = match shared {
+                SharedPlayer::Controller => self.current_controller(*object).ok().flatten(),
+                SharedPlayer::Owner => self.owner(*object),
+            };
+            if let Some(player) = player {
                 partitions
-                    .entry(controller)
+                    .entry(player)
                     .or_insert_with(Vec::new)
                     .push(*target);
             }
@@ -235,6 +310,16 @@ impl RulesQuery<'_> {
         context: super::query::TargetingContext,
         excluded_targets: &[crate::state::TargetRef],
     ) -> Vec<Target> {
+        // One reading of each computed bound serves every candidate.
+        let bounded = super::query_target_bounds::read(
+            *self,
+            predicate,
+            source_controller,
+            source,
+            variables,
+            context.observation.event_object().as_ref(),
+        );
+        let predicate = bounded.as_ref().unwrap_or(predicate);
         let mut candidates = self
             .active_game()
             .player_ring
@@ -296,7 +381,11 @@ impl RulesQuery<'_> {
                     .copied()
                     .map(Target::Object),
             ),
-            TargetPredicate::SourceControllerGraveyardCreatureWithMutate
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::ControllerGraveyard,
+                ..
+            }
+            | TargetPredicate::SourceControllerGraveyardCreatureWithMutate
             | TargetPredicate::SourceControllerZoneCreatureCardsWithAnySubtype {
                 zone: vizier_content_magic::AbilityZone::Graveyard,
                 ..
@@ -339,7 +428,11 @@ impl RulesQuery<'_> {
                     );
                 }
             }
-            TargetPredicate::ZoneCards {
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Graveyard,
+                ..
+            }
+            | TargetPredicate::ZoneCards {
                 zone: vizier_content_magic::AbilityZone::Graveyard,
                 ..
             } => {
@@ -380,7 +473,7 @@ impl RulesQuery<'_> {
                 self.objects_in(self.location(ZoneKind::Battlefield, None))
                     .iter()
                     .copied()
-                    .chain(self.stack_objects())
+                    .chain(self.stack_objects().iter().copied())
                     .map(Target::Object),
             ),
         }
@@ -403,21 +496,48 @@ impl RulesQuery<'_> {
     }
 }
 
-pub(super) fn excluded_announced_targets<'a>(
-    choices: Option<&'a StackChoices>,
+pub(super) fn excluded_announced_targets(
+    choices: Option<&StackChoices>,
     predicate: &TargetPredicate,
-) -> &'a [crate::state::TargetRef] {
-    let TargetPredicate::PermanentTypesOtherThanTarget { target_group, .. } = predicate else {
-        return &[];
+) -> Vec<crate::state::TargetRef> {
+    let mut groups = relations::stated(predicate)
+        .filter_map(other_than_group)
+        .collect::<Vec<_>>();
+    if let TargetPredicate::PermanentTypesOtherThanTarget { target_group, .. } =
+        predicate.individual()
+    {
+        groups.push(*target_group);
+    }
+    let Some(choices) = choices else {
+        return Vec::new();
     };
     choices
-        .and_then(|choices| {
-            choices
-                .target_groups
+        .target_groups
+        .iter()
+        .filter(|group| {
+            groups
                 .iter()
-                .find(|group| group.restriction.0 == u32::from(*target_group))
+                .any(|other| group.restriction.0 == u32::from(*other))
         })
-        .map_or(&[], |group| group.targets.as_slice())
+        .flat_map(|group| group.targets.iter().cloned())
+        .collect()
+}
+
+fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u16> {
+    match relation {
+        TargetRelation::OtherThanTargets { target_group } => Some(*target_group),
+        TargetRelation::ExactCount(_)
+        | TargetRelation::DifferentNames
+        | TargetRelation::DifferentControllers
+        | TargetRelation::DifferentOwners
+        | TargetRelation::DifferentManaValues
+        | TargetRelation::DifferentPowers
+        | TargetRelation::SharedCardType
+        | TargetRelation::SharedCreatureType
+        | TargetRelation::OneOfEachCardType
+        | TargetRelation::TotalAtMost { .. }
+        | TargetRelation::ControlledByTargetPlayer { .. } => None,
+    }
 }
 
 fn dependent_target_player(
@@ -442,35 +562,113 @@ fn dependent_target_player(
     }
 }
 
-/// A required distinct slot with one candidate rules that candidate out
-/// of its earlier single-target group. Optional slots can always be empty.
+/// What a required later group leaves no completion for, removed from the
+/// earlier group. Optional slots can always be empty.
 fn restrict_single_distinct_recipient(
     targets: &[&vizier_content_magic::TargetGroupDefinition],
     groups: &mut [PendingTargetGroup],
 ) {
     for (index, target) in targets.iter().enumerate() {
-        let (TargetPredicate::PermanentOtherThanTarget { target_group }
-        | TargetPredicate::PermanentTypesOtherThanTarget { target_group, .. }) = target.predicate
-        else {
-            continue;
-        };
+        let mut others = relations::stated(&target.predicate)
+            .filter_map(other_than_group)
+            .collect::<Vec<_>>();
+        if let TargetPredicate::PermanentOtherThanTarget { target_group }
+        | TargetPredicate::PermanentTypesOtherThanTarget { target_group, .. } =
+            target.predicate.individual()
+        {
+            others.push(*target_group);
+        }
         let id = u32::try_from(index + 1).expect("bounded ability target groups");
-        let Some(group) = groups
+        let Some(position) = groups
             .iter()
-            .find(|group| group.id == id && group.minimum == 1)
+            .position(|group| group.id == id && group.minimum == 1)
         else {
             continue;
         };
-        let [only] = group.legal_targets.as_slice() else {
+        remove_without_seat(groups, position, &others);
+        if too_few_others(groups, position, &others) {
+            groups[position].legal_targets.clear();
+            continue;
+        }
+        let [only] = groups[position].legal_targets.as_slice() else {
             continue;
         };
         let only = *only;
-        if let Some(earlier) = groups
-            .iter_mut()
-            .find(|group| group.id == u32::from(target_group))
-        {
-            earlier.legal_targets.retain(|target| *target != only);
+        for other in others {
+            if let Some(earlier) = groups
+                .iter_mut()
+                .find(|group| group.id == u32::from(other) && group.maximum == 1)
+            {
+                earlier.legal_targets.retain(|target| *target != only);
+            }
         }
+    }
+}
+
+/// "A third target creature" needs three of them: the slot and each earlier
+/// slot that it differs from take one each.
+fn too_few_others(groups: &[PendingTargetGroup], position: usize, others: &[u16]) -> bool {
+    let mut candidates = groups[position]
+        .legal_targets
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    let mut needed = 1;
+    for group in groups {
+        if group.minimum == 1
+            && group.maximum == 1
+            && others.iter().any(|other| group.id == u32::from(*other))
+        {
+            needed += 1;
+            candidates.extend(group.legal_targets.iter().copied());
+        }
+    }
+    candidates.len() < needed
+}
+
+/// "Target creature that player controls": the earlier slot can name only a
+/// player for whom this slot has a candidate.
+fn remove_without_seat(groups: &mut [PendingTargetGroup], position: usize, others: &[u16]) {
+    let Some(relation) = groups[position].relations.iter().find(|relation| {
+        matches!(
+            relation.rule,
+            vizier_engine::target_relation::TargetGroupRule::ControlledByChosenOf(_)
+        )
+    }) else {
+        return;
+    };
+    let vizier_engine::target_relation::TargetGroupRule::ControlledByChosenOf(named) =
+        relation.rule
+    else {
+        return;
+    };
+    let seats = relation
+        .members
+        .iter()
+        .map(|(member, values)| (*member, values.first().copied()))
+        .collect::<std::collections::BTreeMap<_, _>>();
+    let mut of_seat = std::collections::BTreeMap::<i64, usize>::new();
+    let candidates = groups[position]
+        .legal_targets
+        .iter()
+        .copied()
+        .collect::<std::collections::BTreeSet<_>>();
+    for candidate in &candidates {
+        if let Some(Some(seat)) = seats.get(candidate) {
+            *of_seat.entry(*seat).or_default() += 1;
+        }
+    }
+    let excluded = others.iter().any(|other| u32::from(*other) == named);
+    if let Some(earlier) = groups
+        .iter_mut()
+        .find(|group| group.id == named && group.maximum == 1)
+    {
+        earlier.legal_targets.retain(|target| {
+            seats.get(target).copied().flatten().is_some_and(|seat| {
+                let itself = usize::from(excluded && candidates.contains(target));
+                of_seat.get(&seat).copied().unwrap_or(0) > itself
+            })
+        });
     }
 }
 

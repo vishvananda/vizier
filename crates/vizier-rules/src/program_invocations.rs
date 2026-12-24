@@ -32,6 +32,13 @@ pub struct ProgramInvocations {
     pub actions_are_isolated: bool,
 }
 
+/// [`ProgramInvocations::actions_are_isolated`] without the actions of kind
+/// `record`, which state a fact beside the one effect (rule 603.2h).
+#[must_use]
+pub fn actions_are_isolated_beside(program: &Program, record: ActionKind) -> bool {
+    isolation::action_bound(&program.operations, Some(record)).is_some_and(|n| n <= 1)
+}
+
 /// Inspect core-action uses in an already-verified program, including branches.
 ///
 /// This is an admission fact inventory, not evaluation or constant folding.
@@ -41,7 +48,8 @@ pub struct ProgramInvocations {
 #[must_use]
 pub fn inspect_invocations(program: &Program) -> ProgramInvocations {
     let mut result = ProgramInvocations {
-        actions_are_isolated: isolation::action_bound(&program.operations).is_some_and(|n| n <= 1),
+        actions_are_isolated: isolation::action_bound(&program.operations, None)
+            .is_some_and(|n| n <= 1),
         ..ProgramInvocations::default()
     };
     let mut scopes = vec![(program.operations.as_slice(), BTreeMap::new())];
@@ -58,7 +66,11 @@ pub fn inspect_invocations(program: &Program) -> ProgramInvocations {
             Operation::ConstBool { out, value } => {
                 constants.insert(out.index, DirectConstant::Boolean(*value));
             }
-            Operation::Choose { .. } => result.chooses = true,
+            Operation::Choose { .. } | Operation::ChooseOutsideCard { .. } => {
+                result.chooses = true;
+            }
+            // A spell exit has no effect while the program is evaluated.
+            Operation::ApplyAction { kind, .. } if kind.is_resolving_spell_exit() => {}
             Operation::ApplyAction { kind, inputs, .. } => {
                 result.actions.push(ActionInvocation {
                     kind: *kind,

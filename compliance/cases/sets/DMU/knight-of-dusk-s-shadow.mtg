@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DMU.knight-of-dusk-s-shadow";
+case = "The Knight grows by one, stops only its opponent from gaining life and hits for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Knight of Dusk's Shadow"];
+covers = ["119.7", "611.2a", "602.2b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, white: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "815ae30f-f455-4795-96eb-4bcc41d415e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $passage { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $passage;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

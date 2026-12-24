@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTC.asceticism-regenerate";
+case = "Regenerate saves your creature from destruction, and your own spells can target your creatures and those of the opponent.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Asceticism"];
+covers = ["702.11b", "701.19a", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "9396546c-d067-4ce3-9c3d-b62cca970b4f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $mine;
+  A cast $m targeting $mine;
+  A cast $s targeting $theirs;
+}

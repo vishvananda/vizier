@@ -49,10 +49,13 @@ pub(crate) fn inspired_effects_compile_render_and_roundtrip_generically() {
             let rendered = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(rendered.is_complete(), "{text}: {:?}", rendered.errors);
-            // Oracle expresses a single counter with 'a', irrespective of numeric parsing.
-            let expected = text
-                .replace("put two", "put 2")
-                .replace("draw three", "draw 3");
+            // The node template keeps the number words of the attributed source.
+            let expected = if crate::catalog_builder::display::is_node_lowered(&card.abilities[0]) {
+                text.clone()
+            } else {
+                text.replace("put two", "put 2")
+                    .replace("draw three", "draw 3")
+            };
             assert_eq!(rendered.plain_text(&catalog).expect("text"), expected);
             let evidence = crate::draft_evidence(&[card]).expect("evidence");
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).expect("encode");

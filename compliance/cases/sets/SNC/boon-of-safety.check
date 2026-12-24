@@ -1,0 +1,9 @@
+legal;
+$target.zone = battlefield;
+$target.damage = 0;
+$target.counter["shield"] = absent;
+$other.counter["shield"] = absent;
+A.library.objects = [$a2, $a1];
+$card.zone = A.graveyard;
+$shock.zone = A.graveyard;
+stack.objects = [];

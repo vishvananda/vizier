@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSC.wolfsbane-highland-hero-once";
+case = "Wolfsbane can be activated once in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Wolfsbane, Highland Hero"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "23d3ff11-bf19-4315-b53b-3e4f20c6a89b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

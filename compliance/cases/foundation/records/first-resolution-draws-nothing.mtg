@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.records.first_resolution_draws_nothing";
+case = "The first resolution of the ability this turn draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "records"];
+covers = ["603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c5173332-68ad-456e-ad85-dd7475464d94" as $voyager { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $one { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast $one;
+}

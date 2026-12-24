@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M15.krenko-s-enforcer-red";
+case = "A red creature can block Krenko's Enforcer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Krenko's Enforcer"];
+covers = ["702.13b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d9787e3-f482-4a98-95af-0438ed09c96c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$blk -> $card];
+}

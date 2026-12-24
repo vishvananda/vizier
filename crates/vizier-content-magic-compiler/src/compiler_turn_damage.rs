@@ -5,37 +5,7 @@ use vizier_rules::{
     QueryKind, Register, ValueType,
 };
 
-use crate::ability_spec::{one, spell_effects};
-use crate::{AbilityAst, EffectSpec, PermanentType, TargetSpecPredicate};
-
-pub(crate) fn gain_twice_artifact_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::GainLifeEqualToDamageByPermanentTypeThisTurn {
-                permanent_type: PermanentType::Artifact,
-                multiplier: 2,
-            }],
-            None,
-        ),
-        "life.gain_equal_to_filtered_damage_this_turn",
-        "life.gain_filtered_damage_turn_total",
-    )
-}
-
-pub(crate) fn gain_then_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::SourceControllerPermanentTypes(
-                vec![PermanentType::Creature],
-            ))],
-            vec![EffectSpec::GainLifeThenDamageControllerCreatureEqualToControllerDamageThisTurn],
-            None,
-        ),
-        "life.gain_then_damage_controller_creature_equal_to_damage_this_turn",
-        "damage.controller_turn_total",
-    )
-}
+use crate::{EffectSpec, PermanentType};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     match effect {
@@ -140,7 +110,7 @@ fn turn_damage_transfer_program() -> Program {
 mod tests {
     use vizier_rules::{Operation, ProposalKind, QueryKind};
 
-    use crate::{AbilityAst, EffectSpec, default_ruleset};
+    use crate::default_ruleset;
 
     #[test]
     fn turn_damage_transfer_compiles_without_card_identity() {
@@ -149,13 +119,8 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &ruleset).expect("turn damage transfer");
 
-        assert!(matches!(
-            compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if matches!(
-                    spec.effects.as_slice(),
-                    [EffectSpec::GainLifeThenDamageControllerCreatureEqualToControllerDamageThisTurn]
-                )
+        assert!(crate::catalog_builder::display::is_node_lowered(
+            &compiled.abilities[0]
         ));
         assert!(matches!(
             compiled.abilities[0].program.operations.as_slice(),
@@ -192,34 +157,24 @@ mod tests {
         let compiled = crate::compile_oracle_fixture(source, &ruleset)
             .expect("filtered turn damage life gain");
 
-        assert!(matches!(
-            compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if matches!(
-                    spec.effects.as_slice(),
-                    [EffectSpec::GainLifeEqualToDamageByPermanentTypeThisTurn {
-                        permanent_type: crate::PermanentType::Artifact,
-                        multiplier: 2,
-                    }]
-                )
+        assert!(crate::catalog_builder::display::is_node_lowered(
+            &compiled.abilities[0]
         ));
-        assert!(matches!(
-            compiled.abilities[0].program.operations.as_slice(),
-            [
-                Operation::ConstInt { .. },
-                Operation::Query {
-                    kind: QueryKind::PlayerDamageByPermanentTypeThisTurn,
-                    ..
-                },
-                Operation::ConstInt { value: 2, .. },
-                Operation::CheckedMultiply { .. },
-                Operation::ProposeEvent {
-                    kind: ProposalKind::LifeChange,
-                    ..
-                },
-                Operation::Return,
-            ]
-        ));
+        let program = &compiled.abilities[0].program;
+        let [player] = program.parameters.as_slice() else {
+            panic!("one controller")
+        };
+        assert!(matches!(program.operations.as_slice(), [
+            Operation::ConstInt {out: mask, value},
+            Operation::Query {out: total, kind: QueryKind::PlayerDamageByPermanentTypeThisTurn, inputs: history},
+            Operation::ConstInt {out: twice, value: 2},
+            Operation::CheckedMultiply {out: gain, left, right},
+            Operation::ProposeEvent {kind: ProposalKind::LifeChange, inputs},
+            Operation::Return,
+        ] if *value == i64::from(crate::PermanentType::Artifact.runtime_bit())
+            && history.as_slice() == [*player, *mask]
+            && (*left, *right) == (*twice, *total)
+            && inputs.as_slice() == [*player, *gain]));
         assert!(
             !compiled.abilities[0]
                 .program

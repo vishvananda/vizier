@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.RAV.cerulean-sphinx";
+case = "Paying blue mana shuffles the Sphinx into the library of its owner, not of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Cerulean Sphinx"];
+covers = ["602.2b", "701.24a", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "296de325-cc1a-4cfa-a72d-80a2a5e18d10" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

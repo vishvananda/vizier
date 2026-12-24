@@ -1,4 +1,4 @@
-use crate::{AbilityAst, EffectSpec, GrantedKeyword, StaticControllerScope, StaticObjectRelation};
+use crate::{GrantedKeyword, StaticControllerScope, StaticObjectRelation};
 
 pub(super) fn other_subtype_keyword_grant_uses_the_controlled_other_selector() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000e571","name":"Generic Giant Lord","layout":"normal","mana_cost":"{3}{R}{R}","type_line":"Creature — Giant Warrior","oracle_text":"Other Giants you control have double strike.","power":"2","toughness":"5"}"#;
@@ -14,35 +14,29 @@ pub(super) fn other_subtype_keyword_grant_uses_the_controlled_other_selector() {
         .expect("rendered keyword grant");
     assert_eq!(rendered, "Other Giants you control have double strike.");
     assert_eq!(compiled.abilities.len(), 1);
-    let AbilityAst::StaticEffects { effects, .. } = &compiled.abilities[0].ast else {
-        panic!(
-            "expected a static ability, got {:#?}",
-            compiled.abilities[0].ast
-        );
-    };
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: 0,
-            selector,
-            keyword: Some(GrantedKeyword::DoubleStrike),
-        }] if selector.subtypes == ["Giant"]
-            && selector.controller == StaticControllerScope::SourceController
-            && selector.object_relation == StaticObjectRelation::OtherThanSource
-    ));
+    let ability = &compiled.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(selector.subtypes, ["Giant"]);
+    assert_eq!(selector.controller, StaticControllerScope::SourceController);
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::OtherThanSource
+    );
+    assert!(ability.keywords.contains(&GrantedKeyword::DoubleStrike));
 }
 
 pub(super) fn explicit_creature_subject_preserves_the_subtype() {
-    let compiled = crate::compiler_static_power_toughness::compile_static_fixture(
-        "Other Minotaur creatures you control have deathtouch.",
-        "Enchantment",
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000a47","name":"Generic Static Fixture","layout":"normal","type_line":"Enchantment","mana_cost":"{2}","oracle_text":"Other Minotaur creatures you control have deathtouch."}"#;
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let card = crate::compile_oracle_fixture(source, &ruleset).expect("keyword grant");
+    let compiled = &card.abilities[0];
+    let selector = compiled.static_selector.as_ref().expect("typed selector");
+    assert_eq!(selector.subtypes, ["Minotaur"]);
+    assert_eq!(selector.permanent_types, [crate::PermanentType::Creature]);
+    assert_eq!(selector.controller, StaticControllerScope::SourceController);
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::OtherThanSource
     );
-    assert!(
-        matches!(&compiled.ast, AbilityAst::StaticEffects { effects, .. }
-        if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-            selector, keyword: Some(GrantedKeyword::Deathtouch), ..
-        }] if selector.subtypes == ["Minotaur"]
-            && selector.permanent_types == [crate::PermanentType::Creature]))
-    );
+    assert!(compiled.keywords.contains(&GrantedKeyword::Deathtouch));
 }

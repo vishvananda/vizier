@@ -9,17 +9,28 @@ pub(in crate::game) fn is_group(engine: &MagicEngine, object: ObjectId) -> bool 
     count(engine, object).is_some()
 }
 fn count(engine: &MagicEngine, object: ObjectId) -> Option<i64> {
-    let ObjectRole::StackAbility(ability) = &engine.state.objects().get(object)?.role else {
-        return None;
+    let id = match &engine.state.objects().get(object)?.role {
+        ObjectRole::StackAbility(ability) => ability.program,
+        ObjectRole::Spell(spell) => spell.program,
+        _ => return None,
     };
-    vizier_content_magic::decode_opponent_discard(engine.pack.verified_program(ability.program)?.0)
+    let (_, count) =
+        vizier_content_magic::decode_group_discard(engine.pack.verified_program(id)?.0)?;
+    Some(count)
 }
 pub(super) fn action(engine: &MagicEngine, object: ObjectId) -> Option<Action> {
     let count = count(engine, object)?;
-    let ObjectRole::StackAbility(ability) = &engine.state.objects().get(object)?.role else {
-        return None;
+    let (controller, effects) = match &engine.state.objects().get(object)?.role {
+        ObjectRole::StackAbility(ability) => {
+            (ability.controller, super::ability_effects(engine, ability)?)
+        }
+        ObjectRole::Spell(spell) => (
+            spell.controller,
+            super::spell_effects(engine, object, spell)?,
+        ),
+        _ => return None,
     };
-    let effects = super::ability_effects(engine, ability)?;
+    let mut seen = std::collections::BTreeSet::new();
     let mut players = Vec::new();
     for effect in effects {
         let super::super::evaluator::ProgramEffect::CoreAction(
@@ -38,7 +49,7 @@ pub(super) fn action(engine: &MagicEngine, object: ObjectId) -> Option<Action> {
         };
         if player != chooser
             || actual != count
-            || players.contains(&player)
+            || !seen.insert(player)
             || optional
             || filter != super::super::evaluator::HandDiscardFilter::ExcludedTypes(0)
         {
@@ -48,8 +59,8 @@ pub(super) fn action(engine: &MagicEngine, object: ObjectId) -> Option<Action> {
     }
     Some(Action {
         players: Some(players),
-        player: ability.controller,
-        chooser: ability.controller,
+        player: controller,
+        chooser: controller,
         count,
         look: false,
         reveal: false,
@@ -211,11 +222,79 @@ fn plan_with_placements(
         }
     }
 }
+/// Rebuild after the concession owner has removed the departing player's
+/// answers. Reuse the original selection domains and simultaneous move plan.
+pub(in crate::game) fn after_departure(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Result<crate::game::concession::MultiplayerProgress, EngineFault> {
+    use crate::game::command::BoundaryPreparation;
+    use crate::game::concession::{MultiplayerProgress as Next, ResolutionNext};
+    let action = action(engine, object).ok_or(EngineFault::InvalidInFlightChoices)?;
+    Ok(match plan(engine, object, &action)? {
+        Progress::Choice { chooser, spec, .. } => Next::Group(chooser, spec),
+        Progress::DiscardPlacement {
+            player,
+            source,
+            cards,
+        } => Next::Placement(player, source, cards),
+        Progress::Complete(batches)
+            if engine.rules_query().resolution_ability(object).is_some() =>
+        {
+            let reference = engine
+                .rules_query()
+                .resolution_reference(object)
+                .ok_or(EngineFault::StackObject)?;
+            let plan = crate::game::triggers::stack_effect_boundary_plan(
+                engine,
+                &reference,
+                super::ability_commit(Vec::new(), batches, None),
+            )
+            .map_err(|_| EngineFault::InvalidInFlightChoices)?;
+            let BoundaryPreparation::Ready(plan) = engine.prepare_boundary_plan(plan)? else {
+                return Err(EngineFault::InvalidInFlightChoices);
+            };
+            Next::Prepared(plan, ResolutionNext::Complete(engine.priority_starter()))
+        }
+        Progress::Complete(batches) => Next::Complete {
+            batches,
+            middle: Vec::new(),
+        },
+    })
+}
+
+// A single affected player can make the same hand selection and then
+// choose a destination (CR 701.9c). Preserve the chooser and the exact
+// selection domain for recipient reconstruction. A look at someone
+// else's hand requires its own knowledge history.
+fn direct_hand_action(engine: &MagicEngine, object: ObjectId) -> Option<Action> {
+    if !super::is_spell(engine, object) {
+        return None;
+    }
+    let action = super::action(engine, object)?;
+    (action.players.is_none()
+        && action.player == action.chooser
+        && !action.look
+        && !action.reveal
+        && !action.optional
+        && action.count > 0
+        && action.filter == super::super::evaluator::HandDiscardFilter::ExcludedTypes(0))
+    .then_some(action)
+}
+
+pub(in crate::game) fn supports_history(engine: &MagicEngine, object: ObjectId) -> bool {
+    is_group(engine, object) || direct_hand_action(engine, object).is_some()
+}
+
+fn history_action(engine: &MagicEngine, object: ObjectId) -> Option<Action> {
+    action(engine, object).or_else(|| direct_hand_action(engine, object))
+}
+
 pub(in crate::game) fn prior_players(
     engine: &MagicEngine,
     object: ObjectId,
 ) -> Option<Vec<PlayerId>> {
-    let action = action(engine, object)?;
+    let action = history_action(engine, object)?;
     plan(engine, object, &action).ok()?;
     let specs = specs(engine, object, &action).ok()?;
     let count = engine.in_flight.as_ref()?.object_group_selections.len();
@@ -231,7 +310,7 @@ pub(in crate::game) fn current_placement(
     engine: &MagicEngine,
     object: ObjectId,
 ) -> Option<(PlayerId, ObjectId, Vec<ObjectId>)> {
-    match plan(engine, object, &action(engine, object)?).ok()? {
+    match plan(engine, object, &history_action(engine, object)?).ok()? {
         Progress::DiscardPlacement {
             player,
             source,
@@ -246,7 +325,7 @@ pub(in crate::game) fn prior_placement_players(
     object: ObjectId,
 ) -> Option<Vec<PlayerId>> {
     let mut players = Vec::new();
-    plan_with_placements(engine, object, &action(engine, object)?, |player| {
+    plan_with_placements(engine, object, &history_action(engine, object)?, |player| {
         players.push(player);
     })
     .ok()?;

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.C17.ojutai-soul-of-winter";
+case = "The attack of Ojutai taps the chosen permanent, which stays tapped through the next untap step of its controller, while Ojutai stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Ojutai, Soul of Winter"];
+covers = ["508.1", "603.2", "502.3", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27d7f737-59a4-4948-9b2e-599ae848e054" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libB3; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $held;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

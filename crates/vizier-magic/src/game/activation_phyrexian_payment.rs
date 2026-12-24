@@ -49,7 +49,7 @@ struct ManaActivationCommit<'a> {
     meta: MagicCommandMeta,
     activation: AbilityActivation,
     choices: &'a StackChoices,
-    selected_mana_kind: Option<crate::state::ManaKind>,
+    selected_mana_kind: Option<crate::state::ManaPick>,
     ability_source: ObjectReference,
     before_mana: Vec<ManaUnit>,
     after_mana: Vec<ManaUnit>,

@@ -6,7 +6,16 @@
     "224"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.LEG.chromium",
+    "set.LEG.chromium-flyer",
+    "set.LEG.chromium-ground",
+    "set.LEG.chromium-upkeep-declined",
+    "set.LEG.chromium-upkeep-paid"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WOE.fell-horseman";
+case = "Deathly Ride returns a creature card, and Fell Horseman cast from exile goes to the bottom of the library when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Fell Horseman // Deathly Ride"];
+covers = ["715.3d", "603.6c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4, blue: 1 };
+  mana B = { red: 1 };
+  card oracle "fab8d954-807b-426f-8057-99a5d2fec618" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$dead]; };
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting $card;
+  A cast $opt hold;
+  A pass priority;
+  B pass priority;
+  A choose for $opt choice 0 = [];
+}

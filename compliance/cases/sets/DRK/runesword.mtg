@@ -13,8 +13,10 @@ state {
   card "Runesword" as $sword { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Drudge Skeletons" as $blocker { counters = {"+1/+1": 3}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { colorless: 3 };
-  mana B = { black: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

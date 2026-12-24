@@ -4,8 +4,12 @@
 use std::collections::BTreeSet;
 
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, CounterKind, EffectRecipient, EffectSpec, NumberExpr,
-    PlayerCounterRecipients, TargetSpecPredicate,
+    AbilityKind, AbilitySpec, CounterKind, EffectRecipient, EffectSpec, NumberExpr,
+    PlayerCounterRecipients,
+};
+#[cfg(test)]
+use crate::{
+    TargetSpecPredicate,
     ability_spec::{one, spell_effects},
 };
 use vizier_rules::{
@@ -14,94 +18,13 @@ use vizier_rules::{
     SelectorKind, ValueType,
 };
 
+#[cfg(test)]
 fn change(amount: i64, recipients: PlayerCounterRecipients) -> EffectSpec {
     EffectSpec::Primitive(crate::EffectPrimitive::ApplyPlayerCounters {
         counter: CounterKind::Poison,
         amount,
         recipients,
     })
-}
-
-pub(crate) fn destroy_then_poison(
-    predicate: TargetSpecPredicate,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(predicate)],
-            vec![
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed: true,
-                },
-                change(amount, PlayerCounterRecipients::TargetController),
-            ],
-            None,
-        ),
-        "spell.destroy_target_then_counter_controller",
-        "counter.player_change",
-    )
-}
-
-pub(crate) fn draw_lose_life_poison(
-    draw: i64,
-    life: i64,
-    amount: i64,
-    targeted: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let (targets, recipient, poisoned, syntax) = if targeted {
-        (
-            vec![one(TargetSpecPredicate::Player)],
-            EffectRecipient::Target,
-            PlayerCounterRecipients::Target,
-            "spell.target_draw_life_counters",
-        )
-    } else {
-        (
-            Vec::new(),
-            EffectRecipient::AbilityController,
-            PlayerCounterRecipients::EachOpponent,
-            "spell.controller_draw_life_opponent_counters",
-        )
-    };
-    (
-        spell_effects(
-            targets,
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(draw),
-                    recipient,
-                }),
-                EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                    amount: NumberExpr::Constant(-life),
-                    recipient,
-                }),
-                change(amount, poisoned),
-            ],
-            None,
-        ),
-        syntax,
-        "counter.player_change",
-    )
-}
-
-pub(crate) fn poison_spell(
-    amount: i64,
-    recipients: PlayerCounterRecipients,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            if recipients == PlayerCounterRecipients::Target {
-                vec![one(TargetSpecPredicate::Player)]
-            } else {
-                Vec::new()
-            },
-            vec![change(amount, recipients)],
-            None,
-        ),
-        "spell.player_counter_change",
-        "counter.player_change",
-    )
 }
 
 fn player_counter(effect: &EffectSpec) -> Option<(CounterKind, i64, PlayerCounterRecipients)> {
@@ -345,7 +268,8 @@ pub(crate) mod tests {
         for operation in operations {
             match operation {
                 Operation::ProposeEvent { .. } => *count += 1,
-                Operation::ForEach { operations, .. } => count_proposals(operations, count),
+                Operation::ForEach { operations, .. }
+                | Operation::Simultaneous { operations, .. } => count_proposals(operations, count),
                 Operation::If {
                     then_operations,
                     else_operations,

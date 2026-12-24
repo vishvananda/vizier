@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.keyword_actions.celestus_neither_to_night";
+case = "The Celestus takes the otherwise branch when it is neither day nor night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-celestus-neither-to-night"];
+covers = ["602.2a", "608.2c", "702.145d", "731.1", "731.1a"];
+
+state {
+  card oracle "c0ad2b5f-066b-424b-bddf-d3014731e599" as $celestus { owner = A; zone = battlefield; }
+  card oracle "73a3b9a1-37a0-469a-9557-8c118a1ee78f" as $late { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = {};
+}
+
+actions {
+  A activate $celestus ability printed 3 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $late;
+}

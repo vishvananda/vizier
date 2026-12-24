@@ -5,8 +5,14 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.skip_turn",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.JUD.wormfang-manta",
+    "set.JUD.wormfang-manta-leaves"
+  ]
 }

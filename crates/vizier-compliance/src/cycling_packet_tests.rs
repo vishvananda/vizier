@@ -116,7 +116,10 @@ fn mongoose_rejects_one_blocker_after_its_entry_and_typecycling_resolve(compiler
 }
 
 fn starstorm_cycling_requires_three_mana_after_paying_for_x(compiler: &PacketCompiler) {
-    let source = STORM.replace("red: 2, colorless: 6", "red: 2, colorless: 5");
+    let last = "card \"Wastes\" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }";
+    assert!(STORM.contains(last));
+    // The empty declared pool keeps default completion from paying the cast.
+    let source = STORM.replace(last, "mana A = { red: 0 };");
     let (result, count) = execute(compiler, &source, "Starstorm");
     assert_final_rejected(&result, count);
 }

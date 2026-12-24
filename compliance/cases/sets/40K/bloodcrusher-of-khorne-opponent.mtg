@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.bloodcrusher-of-khorne-opponent";
+case = "An opposing creature does not get trample from Bloodcrusher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Bloodcrusher of Khorne"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ae5b9251-2e2d-4e12-b4b4-da051683f970" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$other] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$c1 -> $other];
+  B pass priority;
+  A pass priority;
+  B assign combat_damage from $other = [$c1: 1, A: 5];
+}

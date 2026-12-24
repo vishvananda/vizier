@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.face_down = false;
+$card.power = 1;
+$card.toughness = 4;
+$card.controller = A;
+$x.controller = B;
+$y.controller = B;
+$z.controller = A;
+$theirs.controller = B;
+A.cards_drawn = 2;
+$top.zone = A.hand;
+$second.zone = A.hand;
+$bottom.zone = A.library;
+stack.objects = [];

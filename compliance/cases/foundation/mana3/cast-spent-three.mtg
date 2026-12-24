@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana3.cast_spent_three";
+case = "Sahagin gets no counter when three mana was spent, with a fourth left in the pool";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["601.2h", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "24310f49-2156-4c0d-b3b1-40ca3182474f" as $fish { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_0 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_2 { owner = A; zone = library; }
+  mana A = { blue: 4 };
+}
+
+actions {
+  A cast $spell;
+}

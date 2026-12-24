@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DTK.cunning-breezedancer-stats";
+case = "After a noncreature spell of its controller Cunning Breezedancer is six/six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Cunning Breezedancer"];
+covers = ["603.2", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "ba997e44-fc80-4463-ad3f-6497be26df0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

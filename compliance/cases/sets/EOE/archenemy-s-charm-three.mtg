@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.archenemy-s-charm-three";
+case = "The return mode cannot target three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Archenemy's Charm"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "edcb0248-e7c9-4df9-8dba-982048654fd2" as $back { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gbear { owner = A; zone = graveyard; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $gjace { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gthird { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $back choosing { mode_group 1 = [mode 2]; target_group 1 = [$gbear, $gjace, $gthird]; };
+}

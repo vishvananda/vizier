@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.palani-s-hatcher";
+case = "Palani's Hatcher makes two Eggs, sacrifices one of them for a 3/3 at combat and gives its other Dinosaurs haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Palani's Hatcher"];
+covers = ["603.6a", "603.4", "507.1", "702.10b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ce6b6869-e4d7-4156-b66d-57fc224e4b20" as $card { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; zone = hand; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $foreign { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $raptor;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$created_token_1];
+  A attack [$raptor, $created_token_2] at B;
+}

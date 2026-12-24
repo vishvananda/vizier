@@ -5,8 +5,16 @@
   "collector_numbers": [
     "33"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.SOM.grand-architect",
+    "set.SOM.grand-architect-ability",
+    "set.SOM.grand-architect-artifact-partner",
+    "set.SOM.grand-architect-restricted"
+  ]
 }

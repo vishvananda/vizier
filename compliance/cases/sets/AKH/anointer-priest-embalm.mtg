@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AKH.anointer-priest-embalm";
+case = "An embalmed Anointer Priest is a white Zombie token that gains one life for itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Anointer Priest"];
+covers = ["702.128a", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4e0b9273-6614-41a8-9738-959349c0717b" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

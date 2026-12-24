@@ -1,0 +1,13 @@
+legal;
+$bears.zone = B.graveyard;
+$teyo.zone = B.graveyard;
+$card.zone = A.graveyard;
+$card2.zone = A.graveyard;
+$created_token_1.subtypes = ["Blood"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.colors = [];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Blood"];
+$created_token_2.controller = A;
+battlefield.objects = [$created_token_1, $created_token_2];
+stack.objects = [];

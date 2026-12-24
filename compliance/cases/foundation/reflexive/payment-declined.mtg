@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.reflexive.payment_declined";
+case = "Declining the payment creates no reflexive trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "reflexive-trigger", "persistence:reflexive-payment-declined"];
+covers = ["118.12", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "2d09e689-c163-48c5-af5d-766f110d041e" as $tyrranax { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment cancel;
+}

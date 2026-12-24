@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$own.zone = battlefield;
+$b_chosen.zone = B.graveyard;
+$b_kept.zone = battlefield;
+$b_artifact.zone = battlefield;
+$c_walker.zone = C.graveyard;
+$c_land.zone = battlefield;
+A.counter["poison"] = 1;
+B.counter["poison"] = 3;
+C.counter["poison"] = 4;
+stack.objects = [];

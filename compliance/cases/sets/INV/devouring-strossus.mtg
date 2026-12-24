@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.INV.devouring-strossus";
+case = "Devouring Strossus flies past ground creatures and tramples over its flying blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Devouring Strossus"];
+covers = ["702.9b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "8f2ab0a8-9d60-493b-a284-9ed7fa07e5ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$orn -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$orn: 2, B: 7];
+}

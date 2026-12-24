@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.choices4.chosen_counter_removed";
+case = "Thrull Parasite removes the chosen kind of counter from a permanent with two kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-chosen-counter-removed"];
+covers = ["122.1", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "577eb51d-7979-4f97-a8b1-e31242720611" as $parasite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { counters = {"+1/+1": 1, "charge": 2}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $parasite ability printed 2 targeting $bear;
+  checkpoint;
+  A choose for $parasite choice 0 = "charge";
+}

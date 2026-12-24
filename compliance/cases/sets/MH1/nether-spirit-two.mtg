@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MH1.nether-spirit-two";
+case = "Two Nether Spirits in one graveyard stop each other, while a lone one of the opponent returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Nether Spirit"];
+covers = ["503.1a", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "194e2563-c0bf-4151-bbb0-0d626130b055" as $twin1 { owner = A; zone = graveyard; }
+  card oracle "194e2563-c0bf-4151-bbb0-0d626130b055" as $twin2 { owner = A; zone = graveyard; }
+  card oracle "194e2563-c0bf-4151-bbb0-0d626130b055" as $other { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $other choice 0 = true;
+}

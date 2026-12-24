@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.8ED.sneaky-homunculus-blocks";
+case = "Sneaky Homunculus can block a creature with power one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Sneaky Homunculus"];
+covers = ["509.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b76bb3b-1ada-4c78-bd13-3464371d4fa0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $att];
+}

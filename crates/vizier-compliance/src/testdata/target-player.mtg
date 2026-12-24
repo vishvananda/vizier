@@ -1,0 +1,19 @@
+compliance = 5;
+id = "node.target.player";
+case = "The player hit by Acorn Catapult creates the token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "target", "token"];
+covers = ["111.2", "115.4", "608.2h"];
+
+state {
+  mana A = { colorless: 1 };
+  card oracle "56d13879-2dc5-4d84-918b-4bd1a5fc2a33" as $source { owner = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = A; zone = battlefield; }
+}
+actions {
+  A activate $source ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

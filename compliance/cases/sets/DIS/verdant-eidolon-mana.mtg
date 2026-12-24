@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DIS.verdant-eidolon-mana";
+case = "Verdant Eidolon makes exactly three mana of one chosen color when sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Verdant Eidolon"];
+covers = ["605.1a", "106.4", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "a3acc388-4015-42e4-88ff-b35a91134d12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 producing black;
+}

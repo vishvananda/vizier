@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AER.dispersal-technician";
+case = "The first Technician declines and the second returns a borrowed artifact to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Dispersal Technician"];
+covers = ["603.6a", "603.5", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 8 };
+  mana B = {};
+  card oracle "47a66451-8a4e-4fc6-8685-96e1feb8f997" as $first { owner = A; zone = hand; }
+  card oracle "47a66451-8a4e-4fc6-8685-96e1feb8f997" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = false;
+  A cast $card;
+  A choose for $card choice 0 = $sword;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

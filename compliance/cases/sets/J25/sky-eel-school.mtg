@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J25.sky-eel-school";
+case = "Sky-Eel School draws a card and then discards one when it enters, and flies past a ground creature that must block it if able";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sky-Eel School"];
+covers = ["603.6a", "121.1", "701.9a", "608.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4, green: 2 };
+  mana B = {};
+  card oracle "c90ea9d5-82f7-4b92-8cb1-10d0a7378e8c" as $card { owner = A; zone = hand; }
+  card oracle "c90ea9d5-82f7-4b92-8cb1-10d0a7378e8c" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $lure targeting $old;
+  A cast $card;
+  A choose for $card choice 0 = $top;
+  A attack [$old] at B hold;
+  B block [$talon -> $old];
+}

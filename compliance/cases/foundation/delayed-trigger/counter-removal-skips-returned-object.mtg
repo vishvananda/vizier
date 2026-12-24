@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.delayed_trigger.counter_removal_skips_returned_object";
+case = "A Clockwork Beetle that left and returned keeps both counters at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["delayed-trigger", "boundary:recipient-root-order", "persistence:delayed-trigger-counter-removal-skips-returned-object"];
+covers = ["400.7", "511.2", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7b9ddff4-82f5-4068-8105-116b8a6180d5" as $beetle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$beetle] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $shift targeting $beetle;
+}

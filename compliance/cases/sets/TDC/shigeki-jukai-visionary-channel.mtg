@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.shigeki-jukai-visionary-channel";
+case = "Channel with X two returns two nonlegendary cards and discards Shigeki";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Shigeki, Jukai Visionary"];
+covers = ["602.2b", "107.3a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  card oracle "cbad3570-5417-42e6-b3ef-f42194098314" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = graveyard; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $y { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 2; target_group 1 = [$x, $y]; };
+}

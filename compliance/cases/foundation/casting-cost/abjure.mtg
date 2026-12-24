@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.casting_cost.abjure";
+case = "Abjure sacrifices a blue permanent as it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "additional-cost", "persistence:casting-cost-abjure"];
+covers = ["118.8", "601.2b", "601.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = { red: 1 };
+  card oracle "dd97e457-07eb-4918-b780-ae7ff42a37e7" as $abjure { owner = B; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fodder { owner = B; controller = B; zone = battlefield; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $bolt hold choosing { target_group 1 = [B]; };
+  A pass priority;
+  B cast $abjure hold choosing { target_group 1 = [$bolt]; sacrifice = $fodder; };
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

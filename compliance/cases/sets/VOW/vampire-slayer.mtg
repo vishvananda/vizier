@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.VOW.vampire-slayer";
+case = "Vampire Slayer destroys a Vampire that it damages, and does not destroy another creature that it damages";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Vampire Slayer"];
+covers = ["603.2", "701.8a", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bae41d41-9dbe-4d6b-bf5d-8a7d7041462c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bae41d41-9dbe-4d6b-bf5d-8a7d7041462c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $vamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$vamp -> $card, $spider -> $second];
+}

@@ -1,10 +1,13 @@
 //! Last-counter triggers that destroy an enchanted permanent and damage its controller.
 
+#[cfg(test)]
+use crate::{AbilityAst, SourceTapCondition, TriggerSpec};
 use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, SourceTapCondition, TriggerControllerScope,
-    TriggerEffect, TriggerEventKind, TriggerPlayer, TriggerSpec, TriggerSubject,
+    EffectRecipient, EffectSpec, TriggerControllerScope, TriggerEffect, TriggerEventKind,
+    TriggerPlayer, TriggerSubject,
 };
 
+#[cfg(test)]
 pub(crate) fn destroy_attached_and_damage(
     counter: crate::CounterKind,
     amount: i64,

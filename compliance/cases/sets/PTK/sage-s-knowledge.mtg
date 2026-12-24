@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PTK.sage-s-knowledge";
+case = "Sage's Knowledge returns a sorcery card from your graveyard to your hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Sage's Knowledge"];
+covers = ["115.1a", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b8ffd53b-5b10-4866-83fe-630eee58c514" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorc { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $inst { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $sorc;
+}

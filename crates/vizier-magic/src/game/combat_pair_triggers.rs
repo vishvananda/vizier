@@ -19,9 +19,6 @@ pub(super) fn observe_pair(
     caused_by: EventSeq,
     output: &mut Vec<super::triggers::ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let Some(definition) = engine.card_definition(source) else {
-        return Ok(());
-    };
     let source_controller = engine
         .current_characteristics(source)
         .map_err(|_| EngineFault::Characteristics)?
@@ -31,7 +28,14 @@ pub(super) fn observe_pair(
         .current_characteristics(subject)
         .map_err(|_| EngineFault::Characteristics)?
         .controller;
-    for ability in engine.pack.combat_block_trigger_definitions(definition) {
+    // A creature put onto the battlefield blocking did not block (rules
+    // 509.3a and 509.3b). The attacker does become blocked by it (509.3d).
+    let blocked = observation.role != TriggerSubject::CombatBlocker
+        || observation.origin != BlockOrigin::PutBlocking;
+    for ability in block_definitions(engine, source)?
+        .into_iter()
+        .filter(|_| blocked)
+    {
         let trigger = ability
             .trigger
             .as_ref()
@@ -40,7 +44,6 @@ pub(super) fn observe_pair(
             || (observation.origin != BlockOrigin::PutBlocking
                 && trigger.observes(TriggerEventKind::CreatureBlocks));
         if !observes
-            || trigger.condition_program.is_some()
             || (trigger.subject != TriggerSubject::Any && trigger.subject != observation.role)
             || !trigger.object_filter.as_ref().is_none_or(|predicate| {
                 super::query::predicate_matches(
@@ -63,8 +66,12 @@ pub(super) fn observe_pair(
             source: ObjectReference::Live(source),
             controller: source_controller,
             caused_by,
-            captured: vec![TypedValue::Object(ObjectReference::Live(subject))],
+            captured: pair_values(trigger, source, subject, observation.role),
         });
+    }
+    // The Ring emblem watches from the command zone, once for each pair.
+    if observation.role == TriggerSubject::CombatAttacker {
+        super::ring::observe_blocked(engine, source, subject, caused_by, output)?;
     }
     super::combat_attached_triggers::observe_pair(
         engine,
@@ -75,4 +82,54 @@ pub(super) fn observe_pair(
         output,
     )?;
     Ok(())
+}
+
+/// What a block observer keeps: the other creature and, for an ability that
+/// names the attacker or the blocker, both creatures of the pair as of the
+/// event. `role` is the role of `combatant`.
+pub(super) fn pair_values(
+    trigger: &vizier_content_magic::TriggerDefinition,
+    combatant: ObjectId,
+    other: ObjectId,
+    role: TriggerSubject,
+) -> Vec<TypedValue> {
+    let object = |id| TypedValue::Object(ObjectReference::Live(id));
+    let mut values = vec![object(other)];
+    if trigger.captures == [vizier_content_magic::TriggerCapture::BlockPairMembers] {
+        let (attacker, blocker) = if role == TriggerSubject::CombatAttacker {
+            (combatant, other)
+        } else {
+            (other, combatant)
+        };
+        values.extend([object(attacker), object(blocker)]);
+    }
+    values
+}
+
+/// The block triggers the permanent has now, printed or granted, one for
+/// each instance (rules 113.3 and 702.25b). A token has no card definition.
+fn block_definitions(
+    engine: &MagicEngine,
+    source: ObjectId,
+) -> Result<Vec<&vizier_content_magic::AbilityDefinition>, EngineFault> {
+    let mut definitions = super::combat_trigger_definitions::definitions(
+        engine,
+        source,
+        TriggerEventKind::CombatBlock,
+    )?;
+    definitions.extend(
+        super::combat_trigger_definitions::definitions(
+            engine,
+            source,
+            TriggerEventKind::CreatureBlocks,
+        )?
+        .into_iter()
+        .filter(|ability| {
+            ability
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| !trigger.observes(TriggerEventKind::CombatBlock))
+        }),
+    );
+    Ok(definitions)
 }

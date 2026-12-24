@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.quick-sliver-bear";
+case = "A spell that is not a Sliver does not get flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Quick Sliver"];
+covers = ["702.8a", "117.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "530a5740-041c-42df-8fe0-fcea87258038" as $card { owner = B; zone = hand; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $mine { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $card;
+  A pass priority;
+  B cast $bear;
+}

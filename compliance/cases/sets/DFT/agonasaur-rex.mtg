@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.DFT.agonasaur-rex";
+case = "Cycling two copies gives two counters, trample and indestructible to a creature and then to a Vehicle, and Rex itself tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Agonasaur Rex"];
+covers = ["702.29c", "702.19b", "702.12b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "1ad5766b-9ae3-437b-bd91-c4c988a8b095" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1ad5766b-9ae3-437b-bd91-c4c988a8b095" as $one { owner = A; zone = hand; }
+  card oracle "1ad5766b-9ae3-437b-bd91-c4c988a8b095" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $chump1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $chump2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A activate $one ability printed 2;
+  A choose for $one choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $two ability printed 2;
+  A choose for $two choice 0 = $boat;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $murder targeting $bear;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$chump1 -> $card, $chump2 -> $bear];
+  A assign combat_damage from $card = [$chump1: 1, B: 7];
+  A assign combat_damage from $bear = [$chump2: 1, B: 3];
+}

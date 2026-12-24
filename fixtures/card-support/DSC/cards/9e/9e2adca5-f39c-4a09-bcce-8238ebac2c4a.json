@@ -5,8 +5,15 @@
   "collector_numbers": [
     "72"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.C14.cackling-counterpart",
+    "set.C14.cackling-counterpart-own",
+    "set.C14.cackling-counterpart-theirs"
+  ]
 }

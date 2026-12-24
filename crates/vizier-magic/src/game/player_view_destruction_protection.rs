@@ -60,7 +60,14 @@ pub(super) fn validate(
                 Some(aura.0),
                 None,
             ),
-            Protection::UmbraArmor(_) | Protection::AuraIndestructible(_) => return Err(WRONG),
+            Protection::ShieldCounter(permanent) if permanent == pending.target => (
+                ReplacementChoiceKind::ShieldCounter,
+                Some(permanent.0),
+                None,
+            ),
+            Protection::UmbraArmor(_)
+            | Protection::AuraIndestructible(_)
+            | Protection::ShieldCounter(_) => return Err(WRONG),
         };
         if visible.id != ordinal
             || visible.kind != kind

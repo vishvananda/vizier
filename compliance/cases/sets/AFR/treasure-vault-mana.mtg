@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.treasure-vault-mana";
+case = "Treasure Vault taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Treasure Vault"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3c43efd6-b1a8-452c-ae20-9a936c3340ab" as $card { owner = A; controller = A; zone = battlefield;  }
+
+}
+
+actions {
+  A activate $card ability printed 1;
+}

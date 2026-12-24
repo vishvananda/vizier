@@ -1,0 +1,18 @@
+legal;
+$card.power = 3;
+$card.toughness = 3;
+$dwarf.power = 2;
+$dwarf.toughness = 4;
+$t1.power = 1;
+$t1.toughness = 3;
+$foe.power = 2;
+$foe.toughness = 2;
+$bdwarf.zone = battlefield;
+$bdwarf.power = 1;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Dwarf"];
+$created_token_2.power = 3;
+battlefield.objects = [$card, $dwarf, $t1, $t2, $t3, $foe, $bdwarf, $bplains, $created_token_1, $created_token_2];
+stack.objects = [];

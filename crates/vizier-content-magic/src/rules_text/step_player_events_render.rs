@@ -127,6 +127,12 @@ fn append_boundary(
         TriggerStep::Upkeep if scope == TriggerControllerScope::Any => {
             output.text("At the beginning of each upkeep, ");
         }
+        TriggerStep::PostcombatMainPhase if scope == TriggerControllerScope::SourceController => {
+            output.text("At the beginning of each of your postcombat main phases, ");
+        }
+        TriggerStep::PostcombatMainPhase if scope == TriggerControllerScope::Any => {
+            output.text("At the beginning of each postcombat main phase, ");
+        }
         TriggerStep::End if scope == TriggerControllerScope::Any => {
             output.text("At the beginning of each end step, ");
         }
@@ -136,6 +142,8 @@ fn append_boundary(
                 TriggerStep::Draw => "draw step",
                 TriggerStep::FirstMainPhase => "first main phase",
                 TriggerStep::SecondMainPhase => "second main phase",
+                TriggerStep::PostcombatMainPhase => "postcombat main phase",
+                TriggerStep::MainPhase => "main phase",
                 TriggerStep::End => "end step",
                 TriggerStep::BeginningOfCombat
                 | TriggerStep::EndOfCombat

@@ -28,10 +28,6 @@ pub(super) mod tests {
                 crate::compile_oracle_fixture(&source, &crate::default_ruleset().expect("ruleset"))
                     .expect("opposing type entry rule");
             assert_eq!(
-                compiled.abilities[0].mechanic_id,
-                "replacement.opponents_permanent_types_enter_tapped"
-            );
-            assert_eq!(
                 crate::decode_static_restriction(&compiled.abilities[0].program),
                 Ok(StaticRestriction::OpponentsPermanentTypesEnterTapped {
                     permanent_types: types

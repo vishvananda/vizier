@@ -17,7 +17,7 @@ fn lotus_sacrifice_retains_face_and_lineage_on_a_new_graveyard_handle() {
         .unwrap()
         .sources
         .iter()
-        .find(|row| row.mana_kind == Some(crate::state::ManaKind::Green))
+        .find(|row| row.mana_kind == Some(crate::state::ManaKind::Green.into()))
         .unwrap();
     let before = fixture.engine.serialization_record();
     let quote = fixture.quote(&[offer.id]).expect("Lotus quote");
@@ -101,7 +101,8 @@ fn standalone_quotes_include_effective_characteristics_and_hide_opponent_hand_fa
         .actions
         .iter()
         .find(|row| {
-            row.source == Some(lotus.handle) && row.mana_kind == Some(crate::state::ManaKind::Green)
+            row.source == Some(lotus.handle)
+                && row.mana_kind == Some(crate::state::ManaKind::Green.into())
         })
         .unwrap();
     let before = fixture.engine.serialization_record();

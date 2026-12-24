@@ -17,6 +17,7 @@ pub(crate) mod entry;
 #[path = "compiler_surveil_upkeep.rs"]
 pub(crate) mod upkeep;
 
+#[cfg(test)]
 pub(crate) fn effect(count: u16) -> EffectSpec {
     EffectSpec::ReorderRegionTop {
         count,
@@ -164,7 +165,11 @@ mod tests {
             "keywords": ["Surveil"]
         }).to_string();
         let compiled = crate::compile_json_line(&source, &ruleset).expect("surveil spell");
-        assert_eq!(compiled.abilities[0].mechanic_id, "zone.surveil");
+        // Node lowering emits the same program under the spell mechanic.
+        assert_eq!(compiled.abilities[0].mechanic_id, "oracle.spell");
+        assert!(crate::catalog_builder::display::is_node_lowered(
+            &compiled.abilities[0]
+        ));
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("linked ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
@@ -194,7 +199,11 @@ mod tests {
             })
             .to_string();
             let compiled = crate::compile_json_line(&source, &ruleset).expect("surveil activation");
-            assert_eq!(compiled.abilities[0].mechanic_id, "zone.surveil");
+            // Node lowering emits the same program under the spell mechanic.
+            assert_eq!(compiled.abilities[0].mechanic_id, "oracle.activated");
+            assert!(crate::catalog_builder::display::is_node_lowered(
+                &compiled.abilities[0]
+            ));
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
             let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

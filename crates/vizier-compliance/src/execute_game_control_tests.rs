@@ -102,7 +102,7 @@ fn concession_adapter_replaces_a_departed_opening_hand_chooser() {
         ));
         if index == 9 {
             assert_eq!(
-                driver.pending_object_group.as_ref().unwrap().player,
+                engine.pending_object_group_decision().unwrap().player,
                 PlayerId(2)
             );
         }
@@ -670,24 +670,26 @@ fn mulligan_adapter_tracks_successive_bottom_choices_and_keeps() {
         let next = actions
             .get(index + 1)
             .and_then(|action| action.kind.as_ref());
-        assert!(matches!(
-            driver.execute(&mut engine, action, next).unwrap(),
-            ActionStatus::Committed
-        ));
+        let status = driver.execute(&mut engine, action, next).unwrap();
+        // The answer of A leaves the question to B open.
+        if index == 3 {
+            assert!(matches!(status, ActionStatus::Suspended));
+        } else {
+            assert!(matches!(status, ActionStatus::Committed));
+        }
         if index == 1 {
             assert_eq!(
-                driver.pending_object_group.as_ref().unwrap().player,
+                engine.pending_object_group_decision().unwrap().player,
                 PlayerId(1)
             );
         }
         if index == 3 {
             assert_eq!(
-                driver.pending_object_group.as_ref().unwrap().player,
+                engine.pending_object_group_decision().unwrap().player,
                 PlayerId(2)
             );
         }
     }
-    assert!(driver.pending_object_group.is_none());
     assert!(engine.pending_object_group_decision().is_none());
     let view = engine.project(PlayerId(1));
     assert!(view.priority.holder.is_some());
@@ -708,14 +710,14 @@ fn concession_clears_cached_choices_without_resetting_command_identity() {
                 ActionStatus::Committed
             ));
         }
-        assert!(driver.pending_object_group.is_some());
-        let pending = driver.pending_object_group.clone();
+        let pending = engine.pending_object_group_decision();
+        assert!(pending.is_some());
         let keep = actions("A keep opening_hand;").remove(0);
         assert!(matches!(
             driver.execute(&mut engine, &keep, None).unwrap(),
             ActionStatus::Rejected(_)
         ));
-        assert_eq!(driver.pending_object_group, pending);
+        assert_eq!(engine.pending_object_group_decision(), pending);
         driver.settle_after_payment = true;
         driver.settle_after_target_choice = true;
         let next = driver.next_command;
@@ -729,7 +731,6 @@ fn concession_clears_cached_choices_without_resetting_command_identity() {
         assert_eq!(driver.players, player_ids);
         assert!(!driver.settle_after_payment);
         assert!(!driver.settle_after_target_choice);
-        assert!(driver.pending_object_group.is_none());
         assert!(engine.pending_object_group_decision().is_none());
         assert!(matches!(
             engine.state().status(),

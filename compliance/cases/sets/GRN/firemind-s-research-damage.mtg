@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.GRN.firemind-s-research-damage";
+case = "Five removed charge counters make the enchantment deal five damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Firemind's Research"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 }; mana B = {};
+  card oracle "edac6c23-cff5-4ee2-9227-756b1dc6ab0c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 6}; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting B;
+}

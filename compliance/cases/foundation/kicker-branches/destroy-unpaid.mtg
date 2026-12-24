@@ -1,0 +1,26 @@
+compliance = 4;
+id = "foundation.kicker.destroy_unpaid";
+case = "Dismantling Blow resolves on its original target with kicker unpaid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "kicker", "targeting"];
+covers = ["601.2b", "601.2f", "608.2b", "702.33"];
+
+template {
+  subject @spell from "Dismantling Blow";
+}
+
+state {
+  mana A = { colorless: 2, white: 1 };
+  card @spell as $spell { owner = A; zone = hand; }
+  card "Mind Stone" as $target { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $draw0 { owner = A; zone = library; }
+  card "Island" as $draw1 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$target]; choice 0 = false; };
+  A pass priority;
+  B pass priority;
+}

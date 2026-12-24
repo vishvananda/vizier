@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.ONS.sunfire-balm";
+case = "Sunfire Balm prevents four damage, and cycling it prevents one damage only if its controller chooses to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Sunfire Balm"];
+covers = ["615.1a", "615.7", "702.29a", "702.29c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4 };
+  mana B = { red: 4 };
+  card oracle "61d2f269-8674-4429-a07c-59972afd9ede" as $c1 { owner = A; zone = hand; }
+  card oracle "61d2f269-8674-4429-a07c-59972afd9ede" as $c2 { owner = A; zone = hand; }
+  card oracle "61d2f269-8674-4429-a07c-59972afd9ede" as $c3 { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b3 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b4 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A cast $c1 targeting $big;
+  A activate $c2 ability printed 2;
+  A choose for $c2 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $c2 choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A activate $c3 ability printed 2;
+  A choose for $c3 choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $c3 choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $b1 targeting $big;
+  A pass priority;
+  B cast $b2 targeting $big;
+  A pass priority;
+  B cast $b3 targeting B;
+  A pass priority;
+  B cast $b4 targeting A;
+}

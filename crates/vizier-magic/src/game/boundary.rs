@@ -28,7 +28,13 @@ pub(super) struct BoundaryTransition {
 impl BoundaryTransition {
     pub(super) fn between(before: &TurnMachineState, after: &TurnMachineState) -> Self {
         let turn_changed = before.turn != after.turn;
-        let phase_changed = turn_changed || before.phase != after.phase;
+        // An added phase can repeat the kind of the phase before it (CR 500.8).
+        let phase_repeats = (before.step == Some(StepKind::EndOfCombat)
+            && after.step == Some(StepKind::BeginningOfCombat))
+            || (before.step.is_none()
+                && after.step.is_none()
+                && before.step_ordinal != after.step_ordinal);
+        let phase_changed = turn_changed || before.phase != after.phase || phase_repeats;
         let step_changed =
             phase_changed || before.step != after.step || before.step_ordinal != after.step_ordinal;
         let mut occurrences = SmallVec::new();
@@ -137,6 +143,22 @@ impl BoundaryTransition {
                             && occurrence.active_player == Some(*player)
                     })
             }
+            Duration::DuringNextTurn {
+                game: duration_game,
+                flow: duration_flow,
+                player,
+                created_during,
+            } => {
+                // The turn is over when its cleanup step ends.
+                *duration_game == game
+                    && *duration_flow == flow
+                    && self.occurrences.iter().any(|occurrence| {
+                        occurrence.edge == BoundaryEdge::End
+                            && matches!(occurrence.part, ScheduledPart::Turn(_))
+                            && occurrence.turn > *created_during
+                            && occurrence.active_player == Some(*player)
+                    })
+            }
             Duration::UntilNextStep {
                 game: duration_game,
                 flow: duration_flow,
@@ -147,15 +169,26 @@ impl BoundaryTransition {
                 *duration_game == game
                     && *duration_flow == flow
                     && self.occurrences.iter().any(|occurrence| {
-                        occurrence.edge == BoundaryEdge::Start
-                            && occurrence.part == ScheduledPart::Step(*step)
-                            && occurrence.turn > *created_during
+                        // A draw deadline is the end of the upkeep step,
+                        // whether or not a draw step follows.
+                        let (edge, part) = if *step == StepKind::Draw {
+                            (BoundaryEdge::End, StepKind::Upkeep)
+                        } else {
+                            (BoundaryEdge::Start, *step)
+                        };
+                        occurrence.edge == edge
+                            && occurrence.part == ScheduledPart::Step(part)
+                            // The end step of the turn that made the
+                            // effect can be the next one.
+                            && (occurrence.turn > *created_during
+                                || *step == StepKind::End && occurrence.turn == *created_during)
                             && occurrence.active_player == Some(*player)
                     })
             }
             Duration::Permanent
             | Duration::UntilControllerUntap(_)
             | Duration::WhileSource(_)
+            | Duration::WhileSourceControlled(_)
             | Duration::MiracleReveal { .. }
             | Duration::WhileSourceRemainsTapped { .. }
             | Duration::UntilEvent(_)
@@ -225,6 +258,31 @@ mod tests {
 
     use super::*;
     use crate::state::Timestamp;
+
+    #[test]
+    fn combat_subscription_expires_before_a_later_combat_but_keyword_lasts_to_cleanup() {
+        let scope = crate::state::TurnIdRef {
+            game: GameInstanceId::from_index(1),
+            flow: FlowId::from_parts(1, 1),
+            turn: TurnId(1),
+        };
+        let end = turn(1, 1, PhaseKind::Combat, Some(StepKind::EndOfCombat));
+        let after = turn(1, 1, PhaseKind::PostcombatMain, None);
+        let transition = BoundaryTransition::between(&end, &after);
+        assert!(transition.expires_duration(
+            &Duration::UntilEndOfCombat(scope),
+            scope.game,
+            scope.flow
+        ));
+        assert!(!transition.expires_duration(
+            &Duration::UntilEndOfTurn(scope),
+            scope.game,
+            scope.flow
+        ));
+        let later = turn(1, 1, PhaseKind::Combat, Some(StepKind::BeginningOfCombat));
+        let next = BoundaryTransition::between(&after, &later);
+        assert!(!next.expires_duration(&Duration::UntilEndOfTurn(scope), scope.game, scope.flow));
+    }
 
     #[test]
     fn unchanged_positions_have_no_boundary_but_repeated_steps_do() {
@@ -330,6 +388,28 @@ mod tests {
         assert!(!transition.expires_mana(ManaExpiry::Turn));
         assert!(!transition.expires_mana(ManaExpiry::Never));
         assert_eq!(transition.started_step(), None);
+    }
+
+    #[test]
+    fn combat_deadline_expires_before_a_second_combat_in_the_same_turn() {
+        let game = GameInstanceId::from_index(0);
+        let flow = FlowId::from_parts(0, 1);
+        let reference = crate::state::TurnIdRef {
+            game,
+            flow,
+            turn: TurnId(1),
+        };
+        let combat_duration = Duration::UntilEndOfCombat(reference);
+        let turn_duration = Duration::UntilEndOfTurn(reference);
+        let first_end = turn(1, 1, PhaseKind::Combat, Some(StepKind::EndOfCombat));
+        let main = turn(1, 1, PhaseKind::PostcombatMain, None);
+        let second_start = turn(1, 1, PhaseKind::Combat, Some(StepKind::BeginningOfCombat));
+        let end_first = BoundaryTransition::between(&first_end, &main);
+        let start_second = BoundaryTransition::between(&main, &second_start);
+
+        assert!(end_first.expires_duration(&combat_duration, game, flow));
+        assert!(!end_first.expires_duration(&turn_duration, game, flow));
+        assert!(!start_second.expires_duration(&turn_duration, game, flow));
     }
 
     #[test]
@@ -471,6 +551,8 @@ mod tests {
             upcoming_turns: VecDeque::new(),
             skipped: BTreeSet::new(),
             extra_phases: VecDeque::new(),
+            resume_phase: None,
+            pending_skips: std::collections::BTreeMap::new(),
         }
     }
 

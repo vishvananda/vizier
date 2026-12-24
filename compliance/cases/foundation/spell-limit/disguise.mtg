@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.spell_limit.disguise";
+case = "Rule of Law also stops a second spell cast face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2e", "601.2i", "611.3b", "702.168", "708.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53e88e64-6f82-4154-a66e-6aeb0154b368" as $law { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $first { owner = A; zone = hand; }
+  card oracle "e121f9cb-ed25-4be1-9822-b68cce2f2623" as $disguise { owner = A; zone = hand; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A cast $first;
+  A activate $disguise ability printed 2;
+}

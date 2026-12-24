@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C17.skeletal-vampire";
+case = "Skeletal Vampire makes flying Bats, trades a Bat for two more, and regenerates from Murder by sacrificing a Bat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Skeletal Vampire"];
+covers = ["702.9a", "603.6a", "602.2b", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 2, colorless: 10 };
+  mana B = {};
+  card oracle "7ed8a69b-fba0-4d4d-98b2-311a92373669" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; };
+  A cast $fault choosing { variable x = 3; };
+  A activate $card ability printed 4 choosing { sacrifice = $created_token_1; };
+  A pass priority;
+  B cast $murder targeting $card;
+}

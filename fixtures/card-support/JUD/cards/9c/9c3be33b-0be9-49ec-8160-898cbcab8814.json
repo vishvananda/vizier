@@ -5,8 +5,16 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.JUD.toxic-stench",
+    "set.JUD.toxic-stench-black",
+    "set.JUD.toxic-stench-nonblack-resolves",
+    "set.JUD.toxic-stench-threshold"
+  ]
 }

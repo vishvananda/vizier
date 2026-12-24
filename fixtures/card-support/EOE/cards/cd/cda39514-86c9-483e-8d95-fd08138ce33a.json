@@ -6,8 +6,16 @@
     "219",
     "348"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.EOE.infinite-guideline-station",
+    "set.EOE.infinite-guideline-station-attack",
+    "set.EOE.infinite-guideline-station-below",
+    "set.EOE.infinite-guideline-station-block"
+  ]
 }

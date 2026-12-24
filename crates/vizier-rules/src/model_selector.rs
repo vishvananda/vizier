@@ -15,6 +15,13 @@ pub enum ObjectRelationKind {
     Attachment,
     SharesCreatureType,
     CurrentBlockers,
+    /// Creatures that blocked or were blocked by this incarnation this turn.
+    CombatOpponentThisTurn,
+    /// The permanents that the defending player of this attacking creature
+    /// controls (rule 508.5). Empty for an object that is not attacking.
+    DefendingPlayerPermanents,
+    /// The permanents attached to this object (rule 301.5).
+    Attachments,
 }
 
 impl ObjectRelationKind {
@@ -26,6 +33,9 @@ impl ObjectRelationKind {
             Self::Attachment => 3,
             Self::SharesCreatureType => 4,
             Self::CurrentBlockers => 5,
+            Self::CombatOpponentThisTurn => 6,
+            Self::DefendingPlayerPermanents => 7,
+            Self::Attachments => 8,
         }
     }
 
@@ -37,16 +47,27 @@ impl ObjectRelationKind {
             3 => Some(Self::Attachment),
             4 => Some(Self::SharesCreatureType),
             5 => Some(Self::CurrentBlockers),
+            6 => Some(Self::CombatOpponentThisTurn),
+            7 => Some(Self::DefendingPlayerPermanents),
+            8 => Some(Self::Attachments),
             _ => None,
         }
     }
 }
 
 /// Properties of a card's faces or its rules mana cost.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CardProperty {
     DoubleFaced,
     ManaCostContainsX,
+    /// The spell was cast with its kicker or multikicker paid (rule 702.33d).
+    WasKicked,
+    /// A double-faced permanent with its back face up (rule 701.27g).
+    Transformed,
+    /// The mana cost has a hybrid mana symbol (rule 107.4e).
+    ManaCostContainsHybrid,
+    /// The mana cost has a Phyrexian mana symbol (rule 107.4f).
+    ManaCostContainsPhyrexian,
 }
 
 impl CardProperty {
@@ -55,6 +76,10 @@ impl CardProperty {
         match self {
             Self::DoubleFaced => 1,
             Self::ManaCostContainsX => 2,
+            Self::WasKicked => 3,
+            Self::Transformed => 4,
+            Self::ManaCostContainsHybrid => 5,
+            Self::ManaCostContainsPhyrexian => 6,
         }
     }
 
@@ -63,6 +88,10 @@ impl CardProperty {
         match tag {
             1 => Some(Self::DoubleFaced),
             2 => Some(Self::ManaCostContainsX),
+            3 => Some(Self::WasKicked),
+            4 => Some(Self::Transformed),
+            5 => Some(Self::ManaCostContainsHybrid),
+            6 => Some(Self::ManaCostContainsPhyrexian),
             _ => None,
         }
     }
@@ -133,6 +162,11 @@ pub enum SelectorKind {
     ObjectsDealtDamage,
     DeathArrivalsOfCreaturesDamagedBySource,
     CounterKindsForTransfer,
+    /// The kinds of counters on a permanent, for one removal of several: the
+    /// inputs are the permanent, the number of removals, and the place of
+    /// this one. There is no domain once the number is reached or no counter
+    /// is left (rule 122.1).
+    CounterKindsToRemove,
     /// Keep object incarnations in a target set in their first occurrence order.
     ObjectsFromTargets,
     ObjectsInSetWithSupertype,
@@ -155,6 +189,67 @@ pub enum SelectorKind {
     ObjectsInGraveyardsOfPlayers,
     /// Match any of the given region card types, including instant and sorcery.
     ObjectsInSetByRegionCardType,
+    /// The members of the first set and then the other members of the second.
+    ObjectSetUnion,
+    /// The hand cards of each player, in player order and then in hand order.
+    ObjectsInHandsOfPlayers,
+    /// The domain of a choice among this many instructions.
+    BranchOptions,
+    /// Keep the members that still name their object (rule 400.7).
+    PresentObjects,
+    /// The cards in exile that are on the record of this object: those that
+    /// its linked abilities exiled (rule 607.2a) and those that crafted it.
+    /// The work is the length of that record, not the size of exile.
+    ObjectsExiledWithObject,
+    /// Each player in turn order, starting with the given player.
+    PlayersInTurnOrderFrom,
+    /// The objects of a set in the turn order of their controllers, and then
+    /// in the order of the set (rule 101.4).
+    ObjectsByControllerInTurnOrder,
+    /// The targets of a set in the turn order of the players: a player is its
+    /// own, an object goes with its controller, and one player's targets keep
+    /// their announced order (rules 101.4 and 608.2f).
+    TargetsByControllerInTurnOrder,
+    /// The domain of a choice among some colors.
+    ColorSubsetOptions,
+    /// The domain of a choice among the instructions that can be carried out
+    /// now (rule 608.2d). Each input says it of one printed instruction.
+    PossibleBranchOptions,
+    /// Every player of the game.
+    PlayerChoiceOptions,
+    /// The opponents of the chooser.
+    OpponentChoiceOptions,
+    /// The numbers of energy counters that the chooser can pay.
+    EnergyAmountOptions,
+    /// The amounts of life that the chooser can pay.
+    LifeAmountOptions,
+    /// The members of a set that are nearest the top of an ordered region,
+    /// at most the count, from the top (rule 404.1). The work is linear in the
+    /// size of the region.
+    TopObjectsOfSetInRegion,
+    /// The excess damage that the resolved proposal dealt to these objects
+    /// (rule 120.10).
+    ExcessDamageDealt,
+    /// The owners of the objects of a set, each once, in turn order. A
+    /// program holds them across the move of those objects (rules 701.24c
+    /// and 701.24d). The work is linear in the set and the players.
+    OwnersOfObjects,
+    /// The members of a set that are in their owners' graveyards. The work
+    /// is linear in the set.
+    ObjectsInSetInGraveyards,
+    /// The members of an ordered region that are nearest its bottom, at most
+    /// the count, from the bottom (rule 401.1). The work is linear in the
+    /// count.
+    BottomObjectsInRegion,
+    /// The members of an ordered region from its top through the last of the
+    /// first N that the second set holds, or all members when it holds fewer:
+    /// the cards that one reads until that many match. One pass over the
+    /// region.
+    TopObjectsThroughMatch,
+    /// The members of an ordered region from its top until their total mana
+    /// value is at least the number, or all members. One pass over the
+    /// region.
+    TopObjectsThroughManaValue,
 }
 
 impl SelectorKind {
@@ -209,6 +304,7 @@ impl SelectorKind {
             Self::ObjectsDealtDamage => 46,
             Self::DeathArrivalsOfCreaturesDamagedBySource => 47,
             Self::CounterKindsForTransfer => 48,
+            Self::CounterKindsToRemove => 215,
             Self::ObjectsFromTargets => 49,
             Self::ObjectsInSetWithSupertype => 50,
             Self::ObjectsInSetWithAnySubtype => 51,
@@ -225,6 +321,27 @@ impl SelectorKind {
             Self::ObjectsInSetWithCardProperty => 62,
             Self::ObjectsInGraveyardsOfPlayers => 63,
             Self::ObjectsInSetByRegionCardType => 64,
+            Self::ObjectSetUnion => 65,
+            Self::ObjectsInHandsOfPlayers => 66,
+            Self::BranchOptions => 67,
+            Self::PresentObjects => 116,
+            Self::ObjectsExiledWithObject => 178,
+            Self::PlayersInTurnOrderFrom => 162,
+            Self::ObjectsByControllerInTurnOrder => 163,
+            Self::TargetsByControllerInTurnOrder => 164,
+            Self::ColorSubsetOptions => 190,
+            Self::PossibleBranchOptions => 188,
+            Self::PlayerChoiceOptions => 189,
+            Self::OpponentChoiceOptions => 214,
+            Self::EnergyAmountOptions => 249,
+            Self::LifeAmountOptions => 250,
+            Self::TopObjectsOfSetInRegion => 179,
+            Self::ExcessDamageDealt => 198,
+            Self::OwnersOfObjects => 202,
+            Self::ObjectsInSetInGraveyards => 158,
+            Self::BottomObjectsInRegion => 240,
+            Self::TopObjectsThroughMatch => 241,
+            Self::TopObjectsThroughManaValue => 242,
         }
     }
 
@@ -279,6 +396,7 @@ impl SelectorKind {
             46 => Some(Self::ObjectsDealtDamage),
             47 => Some(Self::DeathArrivalsOfCreaturesDamagedBySource),
             48 => Some(Self::CounterKindsForTransfer),
+            215 => Some(Self::CounterKindsToRemove),
             49 => Some(Self::ObjectsFromTargets),
             50 => Some(Self::ObjectsInSetWithSupertype),
             51 => Some(Self::ObjectsInSetWithAnySubtype),
@@ -295,6 +413,27 @@ impl SelectorKind {
             62 => Some(Self::ObjectsInSetWithCardProperty),
             63 => Some(Self::ObjectsInGraveyardsOfPlayers),
             64 => Some(Self::ObjectsInSetByRegionCardType),
+            65 => Some(Self::ObjectSetUnion),
+            66 => Some(Self::ObjectsInHandsOfPlayers),
+            67 => Some(Self::BranchOptions),
+            116 => Some(Self::PresentObjects),
+            178 => Some(Self::ObjectsExiledWithObject),
+            162 => Some(Self::PlayersInTurnOrderFrom),
+            163 => Some(Self::ObjectsByControllerInTurnOrder),
+            164 => Some(Self::TargetsByControllerInTurnOrder),
+            188 => Some(Self::PossibleBranchOptions),
+            189 => Some(Self::PlayerChoiceOptions),
+            214 => Some(Self::OpponentChoiceOptions),
+            249 => Some(Self::EnergyAmountOptions),
+            250 => Some(Self::LifeAmountOptions),
+            190 => Some(Self::ColorSubsetOptions),
+            179 => Some(Self::TopObjectsOfSetInRegion),
+            198 => Some(Self::ExcessDamageDealt),
+            202 => Some(Self::OwnersOfObjects),
+            158 => Some(Self::ObjectsInSetInGraveyards),
+            240 => Some(Self::BottomObjectsInRegion),
+            241 => Some(Self::TopObjectsThroughMatch),
+            242 => Some(Self::TopObjectsThroughManaValue),
             _ => None,
         }
     }

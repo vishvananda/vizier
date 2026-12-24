@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.expressive-firedancer";
+case = "Expressive Firedancer grows by one for a four-mana sorcery without double strike and not for a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Expressive Firedancer"];
+covers = ["603.2", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f1812d69-c016-4bc3-b899-ed47f5e893e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "02e2dbde-2373-4f29-bd9d-787f1805b061" as $missile { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $missile targeting B;
+  A attack [$card] at B;
+}

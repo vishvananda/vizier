@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.flux-channeler";
+case = "Flux Channeler proliferates for a noncreature spell of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Flux Channeler"];
+covers = ["601.2i", "603.2", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { green: 1 };
+  card oracle "83874e60-291b-47a7-ba9f-69437fa7e3c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $crit { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sa { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sb { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $crit;
+  A pass priority;
+  B cast $sb;
+  A cast $sa;
+  A choose for $card choice 0 = [$b];
+  A pass priority; B pass priority;
+}

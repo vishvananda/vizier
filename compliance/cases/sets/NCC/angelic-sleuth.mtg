@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NCC.angelic-sleuth";
+case = "Angelic Sleuth investigates once, for its controllers countered Bear that returns to hand, and not for other departures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Angelic Sleuth"];
+covers = ["603.2", "603.4", "603.10a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 1 };
+  mana B = {  };
+  card oracle "2579e9e0-b00f-4a1b-8fce-15d06bb7fe5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $counted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $counted;
+  A cast $bolt1 targeting $plain;
+  A cast $bolt2 targeting $theirs;
+  A cast $murder targeting $card;
+}

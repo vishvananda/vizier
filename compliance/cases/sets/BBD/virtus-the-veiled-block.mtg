@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.virtus-the-veiled-block";
+case = "Virtus destroys a larger blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Virtus the Veiled"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "6da4f16c-f187-479e-b19b-78a137b1abe5" as $virtus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$virtus] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $virtus];
+}

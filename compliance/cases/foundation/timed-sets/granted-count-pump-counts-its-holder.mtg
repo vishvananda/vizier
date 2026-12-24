@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.timed_sets.granted_count_pump_counts_its_holder";
+case = "The animated Equipment counts itself for its granted pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "958d81c2-ca09-4275-890e-3bb595317325" as $armor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $armor ability printed 3;
+  A attack [$armor] at B;
+}

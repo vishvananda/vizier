@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/engine-fault-program_evaluation-when-the-enchanted-creature-of-an-aura-dies",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/engine-fault-program_evaluation-when-the-enchanted-creature-of-an-aura-dies",
+   "kind": "engine",
+   "card": "9cd8ca01-e8a9-47ea-8899-b016a2dcaea8",
+   "name": "Infectious Bloodlust",
+   "case": "set.ORI.infectious-bloodlust-dies",
+   "task": "B400",
+   "kit": "B11",
+   "catalog_hash": "1d446500857356394766b277a5cc1daa84894eeca9caea46f75692a883e7293b",
+   "boundary": "both",
+   "rule": "603.6c",
+   "note": "When the enchanted creature dies, the Aura's trigger must look back (603.10a) and let its controller decline or search for Infectious Bloodlust. Instead the engine stops with 'engine fault: program_evaluation' on the Lightning Bolt cast that kills the creature, on both boundaries; the main case infectious-bloodlust stops the same way.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "16c758b62e3f103b",
+   "mtg_sha": "b16537af834dd24a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ORI.infectious-bloodlust-dies",
+  "mtg": "compliance = 5;\nid = \"set.ORI.infectious-bloodlust-dies\";\ncase = \"When the enchanted creature dies its controller declines the search\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ORI\", \"Infectious Bloodlust\"];\ncovers = [\"603.6c\", \"603.5\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"9cd8ca01-e8a9-47ea-8899-b016a2dcaea8\" as $card { owner = A; zone = hand; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $bolt { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"9cd8ca01-e8a9-47ea-8899-b016a2dcaea8\" as $second; }\n}\n\nactions {\n  A cast $card targeting $bear;\n  A cast $bolt targeting $bear;\n  A choose for $card choice 0 = false;\n}\n",
+  "check": "legal;\n$bear.zone = A.graveyard;\n$card.zone = A.graveyard;\n$second.zone = A.library;\nstack.objects = [];\n"
+ }
+}

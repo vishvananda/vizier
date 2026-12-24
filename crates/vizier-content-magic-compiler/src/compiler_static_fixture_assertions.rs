@@ -1,3 +1,4 @@
+#[test]
 fn assert_halls_of_mist_compiles_last_turn_attack_restriction() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"57d7deaf-ee08-49ab-b239-1c77a1f65225","name":"Halls of Mist","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nCreatures that attacked during their controller's last turn can't attack.","keywords":["Cumulative upkeep"]}"#;
@@ -35,10 +36,10 @@ fn assert_brand_of_ill_omen_compiles_attached_controller_spell_restriction() {
         .abilities
         .iter()
         .find(|ability| {
-            matches!(
-                ability.spec.effects.as_slice(),
-                [EffectSpec::StaticSelectedPermanentEffects { .. }]
-            )
+            ability
+                .static_selector
+                .as_ref()
+                .is_some_and(crate::StaticPermanentSelector::attached_to_source)
         })
         .expect("attached casting restriction");
     assert_eq!(
@@ -58,6 +59,7 @@ fn assert_brand_of_ill_omen_compiles_attached_controller_spell_restriction() {
     );
 }
 
+#[test]
 fn global_keyword_removal_rejects_invalid_program_kind_and_operand() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"8ddf93fe-980b-4dc4-b56f-6a2ee50100a6","name":"Gravity Sphere","layout":"normal","mana_cost":"{2}{R}","type_line":"World Enchantment","oracle_text":"All creatures lose flying."}"#;

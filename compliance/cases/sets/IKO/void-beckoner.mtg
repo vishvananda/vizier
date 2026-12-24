@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.IKO.void-beckoner";
+case = "Cycling a second Beckoner gives a Trooper a deathtouch counter, and the Trooper and the Beckoner destroy blockers with more toughness than their damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Void Beckoner"];
+covers = ["702.2b", "702.29c", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7185e345-d8a1-4dd3-a071-f90f265634b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7185e345-d8a1-4dd3-a071-f90f265634b4" as $cycled { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $troop { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn; }
+}
+
+actions {
+  A activate $cycled ability printed 2;
+  A choose for $cycled choice 0 = $troop;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $troop] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$s1 -> $card, $s2 -> $troop];
+}

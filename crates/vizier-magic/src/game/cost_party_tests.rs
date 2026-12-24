@@ -1,4 +1,19 @@
-use super::party_size;
+fn party_size(members: impl IntoIterator<Item = u8>) -> u32 {
+    super::maximum(members.into_iter().map(Some)).unwrap()
+}
+
+#[test]
+fn maximum_scans_each_candidate_at_most_once_and_stops_at_four() {
+    for n in [50, 200, 800] {
+        for (mask, expected, work) in [(1, Some(1), n), (15, Some(4), 4)] {
+            let mut visits = 0;
+            let members = std::iter::repeat_n(Some(mask), n).inspect(|_| visits += 1);
+            assert_eq!(super::maximum(members), expected);
+            assert_eq!(visits, work);
+        }
+    }
+    assert_eq!(super::maximum([Some(1), None].into_iter()), None);
+}
 
 pub(crate) fn maximum_party_assigns_distinct_creatures_and_reassigns_overlaps() {
     assert_eq!(party_size([]), 0);

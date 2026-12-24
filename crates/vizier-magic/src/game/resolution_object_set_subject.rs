@@ -1,5 +1,7 @@
 //! Bind the common selection procedure to the live resolving role.
 
+use std::borrow::Cow;
+
 use vizier_content_magic::{AbilityDefinition, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
 
@@ -20,15 +22,21 @@ pub(in crate::game) enum Subject<'a> {
 }
 
 impl<'a> Subject<'a> {
+    /// The resolving object with the ability as which it resolves: a spell of
+    /// a casting branch has the choice of its chosen form.
     pub(super) fn load(
         engine: &'a MagicEngine,
         object: ObjectId,
-    ) -> Option<(Self, &'a AbilityDefinition)> {
+    ) -> Option<(Self, Cow<'a, AbilityDefinition>)> {
         match &engine.rules_query().object(object)?.role {
-            ObjectRole::Spell(spell) => Some((Self::Spell(spell), engine.spell_ability(object)?)),
+            // A form of a casting branch states its own choice.
+            ObjectRole::Spell(spell) => Some((
+                Self::Spell(spell),
+                engine.rules_query().resolving_spell_ability(object)?,
+            )),
             ObjectRole::StackAbility(ability) => Some((
                 Self::Ability(ability),
-                engine.pack.catalog().ability(ability.definition)?,
+                Cow::Borrowed(engine.pack.catalog().ability(ability.definition)?),
             )),
             ObjectRole::ZoneCard
             | ObjectRole::Permanent(_)

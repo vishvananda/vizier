@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.INV.vile-consumption";
+case = "In the upkeep of B each creature of B is sacrificed unless B pays 1 life for it, and the creature of A is not asked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Vile Consumption"];
+covers = ["503.1a", "603.2", "118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "b6a005db-e7e2-4b88-bc8a-c257bcc31cf5" as $vile { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $paid { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $lost { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $paid choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

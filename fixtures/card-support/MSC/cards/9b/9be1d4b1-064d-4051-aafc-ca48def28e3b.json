@@ -5,8 +5,16 @@
   "collector_numbers": [
     "625"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MSC.impossible-man",
+    "set.MSC.impossible-man-flyer",
+    "set.MSC.impossible-man-ground",
+    "set.MSC.impossible-man-self"
+  ]
 }

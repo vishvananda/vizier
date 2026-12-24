@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRF.sage-eye-avengers";
+case = "Prowess makes the Avengers a 5/6 so that its attack can return a creature with power four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Sage-Eye Avengers"];
+covers = ["702.108a", "508.1m", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 }; mana B = {};
+  card oracle "97a1b49e-d6bc-46ba-88c1-991057e64170" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell { owner = A; zone = hand; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $vamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; }
+}
+
+actions {
+  A cast $spell;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $vamp;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

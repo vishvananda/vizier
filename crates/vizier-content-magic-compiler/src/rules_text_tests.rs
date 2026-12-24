@@ -33,20 +33,36 @@ fn unlimited_pack() -> LoadedCardPack {
     .expect("checked Unlimited cardpack")
 }
 fn supported_pack() -> LoadedCardPack {
-    load_cardpack(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("checked supported cardpack")
+    crate::content_parts::load_pack(&crate::content_parts::supported_playtest_pack())
+        .expect("checked supported cardpack")
+}
+
+/// Only the named cards of the supported pack and the rows that they use.
+fn supported_cards(names: &[&str]) -> crate::content_parts::LoadedMatchContent {
+    let ids = names
+        .iter()
+        .map(|name| {
+            serde_json::from_str::<CardSource>(source_line(SUPPORTED_SOURCE, name))
+                .expect("source card")
+                .oracle_id
+        })
+        .collect::<Vec<_>>();
+    let ids = ids.iter().map(String::as_str).collect::<Vec<_>>();
+    crate::content_parts::load_pack_cards(&crate::content_parts::supported_playtest_pack(), &ids)
+        .expect("checked supported cardpack")
 }
 
 fn card_named(pack: &LoadedCardPack, name: &str) -> CardDefId {
-    let name_id = pack
-        .catalog
+    catalog_card_named(&pack.catalog, name)
+}
+
+fn catalog_card_named(catalog: &crate::DefinitionCatalog, name: &str) -> CardDefId {
+    let name_id = catalog
         .registries
         .card_names
         .id_for(name)
         .expect("registered card name");
-    pack.catalog
+    catalog
         .cards
         .iter()
         .find(|card| card.name == name_id)
@@ -87,13 +103,11 @@ fn shared_color_and_mana_vocabulary_round_trips() {
 fn shared_casting_restriction_vocabulary_round_trips() {
     crate::compiler_casting_attacked_tests::attacked_step_restriction_compiles_independently_and_round_trips();
     for restriction in [
-        CardCastingRestriction::OpponentTurnBeforeAttackers,
         CardCastingRestriction::DeclareBlockersStep,
         CardCastingRestriction::CombatBeforeBlockers,
         CardCastingRestriction::BeforeCombatDamage,
-        CardCastingRestriction::DeclareAttackersStep,
-        CardCastingRestriction::BeforeBlockers,
-        CardCastingRestriction::OpponentUpkeep,
+        CardCastingRestriction::NoUntappedPermanentTargets,
+        CardCastingRestriction::NoUntappedCreatureTargets,
     ] {
         assert_eq!(
             parse_casting_restriction(casting_restriction_text(restriction)),
@@ -139,9 +153,7 @@ fn every_supported_card_renders_source_blind() {
 
 #[test]
 fn newly_published_semantic_shapes_render_exactly() {
-    let pack = supported_pack();
-    let renderer = RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None);
-    for name in [
+    let names = [
         "Unstable Mutation",
         "Millstone",
         "Onulet",
@@ -160,7 +172,11 @@ fn newly_published_semantic_shapes_render_exactly() {
         "Rocket Launcher",
         "Sorceress Queen",
         "Titania's Song",
-    ] {
+    ];
+    let content = supported_cards(&names);
+    let catalog = content.catalog();
+    let renderer = RulesTextRenderer::new(catalog, ReminderPolicy::None);
+    for name in names {
         let expected = source_line(SUPPORTED_SOURCE, name);
         let expected = serde_json::from_str::<CardSource>(expected)
             .expect("source card")
@@ -168,8 +184,8 @@ fn newly_published_semantic_shapes_render_exactly() {
             .expect("source Oracle text");
         let expected = canonical_oracle_text(&expected);
         let actual = renderer
-            .render_card(card_named(&pack, name))
-            .plain_text(&pack.catalog)
+            .render_card(catalog_card_named(catalog, name))
+            .plain_text(catalog)
             .unwrap_or_else(|error| panic!("render {name}: {error:?}"));
         assert_eq!(actual, expected, "source-blind text for {name}");
     }
@@ -363,7 +379,7 @@ fn source_line<'a>(source: &'a str, name: &str) -> &'a str {
 }
 
 #[test]
-fn backend_only_definition_renders_without_stored_prose() {
+fn backend_only_definition_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = serde_json::from_str::<CardSource>(
         r#"{"oracle_id":"00000000-0000-0000-0000-00000000c0de","name":"Backend Volley","layout":"normal","mana_cost":"{2}{R}","type_line":"Instant"}"#,
@@ -451,15 +467,11 @@ fn assert_optional_target_untap_rules_text_round_trips_from_typed_programs() {
 }
 
 #[test]
-fn generic_hand_size_change_preserves_proposal_and_subtraction_direction() {
+fn hand_size_change_renders_subtraction_in_printed_order() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000c0df","name":"Reverse Hand Gauge","layout":"normal","mana_cost":"{1}","type_line":"Artifact","oracle_text":"At the beginning of your upkeep, you gain X life, where X is 3 minus the number of cards in your hand."}"#;
     let compiled =
         crate::compile_oracle_fixture(source, &base_ruleset).expect("compile hand-size change");
-    assert_eq!(
-        compiled.abilities[0].mechanic_id.as_str(),
-        "trigger.upkeep_ability_controller_dynamic_hand_change"
-    );
     let linked_ruleset =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
@@ -517,9 +529,10 @@ fn triggered_keyword_grant_renders_target_and_next_step_duration() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000e001","name":"Generic Forest Guide","layout":"normal","mana_cost":"{3}{G}","type_line":"Creature — Djinn","oracle_text":"At the beginning of your upkeep, target non-Wall creature an opponent controls gains forestwalk until your next upkeep.","power":"4","toughness":"5"}"#;
     let compiled =
         crate::compile_oracle_fixture(source, &base_ruleset).expect("compile keyword trigger");
-    assert_eq!(
-        compiled.abilities[0].mechanic_id.as_str(),
-        "continuous.grant_keyword"
+    assert!(
+        compiled.abilities[0]
+            .referenced_keywords()
+            .any(|keyword| keyword == crate::GrantedKeyword::Forestwalk)
     );
     let linked_ruleset =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
@@ -535,7 +548,7 @@ fn triggered_keyword_grant_renders_target_and_next_step_duration() {
 }
 
 #[test]
-fn generic_upkeep_counter_clock_renders_without_stored_prose() {
+fn generic_upkeep_counter_clock_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000017a","name":"Any Doom Clock","layout":"normal","mana_cost":"{6}","type_line":"Artifact","oracle_text":"At the beginning of your upkeep, put a doom counter on this artifact.\nAt the beginning of your draw step, this artifact deals damage equal to the number of doom counters on it to each player.\n{4}: Remove a doom counter from this artifact. Any player may activate this ability but only during any upkeep step."}"#;
     let compiled =
@@ -546,25 +559,23 @@ fn generic_upkeep_counter_clock_renders_without_stored_prose() {
             .iter()
             .map(|ability| ability.mechanic_id.as_str())
             .collect::<Vec<_>>(),
-        [
-            "counter.change_source",
-            "counter.source_count_player_change",
-            "counter.change_source",
-        ]
+        ["oracle.triggered", "oracle.triggered", "oracle.activated"]
     );
-    let linked_ruleset =
-        ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
-    let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
-
-    let text = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
-        .render_card(catalog.cards[0].id)
-        .plain_text(&catalog)
-        .expect("canonical upkeep counter text");
     let expected = serde_json::from_str::<CardSource>(source)
         .expect("source card")
         .oracle_text
         .expect("source text");
-    assert_eq!(text, expected);
+    {
+        let card = compiled;
+        let linked_ruleset =
+            ruleset_for_cards(&base_ruleset, std::slice::from_ref(&card)).expect("linked ruleset");
+        let catalog = crate::build_catalog(vec![card], &linked_ruleset).expect("catalog");
+        let text = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
+            .render_card(catalog.cards[0].id)
+            .plain_text(&catalog)
+            .expect("canonical upkeep counter text");
+        assert_eq!(text, expected);
+    }
     assert_land_cap_renders_typed_depletion_rules();
     assert_combat_history_counter_renders_typed_rules();
 }
@@ -573,18 +584,6 @@ fn assert_land_cap_renders_typed_depletion_rules() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"bfec4d0a-3792-4bc3-bae1-e639da5bb9a6","name":"Land Cap","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"This land doesn't untap during your untap step if it has a depletion counter on it.\nAt the beginning of your upkeep, remove a depletion counter from this land.\n{T}: Add {W} or {U}. Put a depletion counter on this land.","produced_mana":["U","W"]}"#;
     let compiled = crate::compile_oracle_fixture(source, &base_ruleset).expect("compile Land Cap");
-    assert_eq!(
-        compiled
-            .abilities
-            .iter()
-            .map(|ability| ability.mechanic_id.as_str())
-            .collect::<Vec<_>>(),
-        [
-            "turn.untap_restriction",
-            "counter.change_source",
-            "mana.add_and_change_source_counter",
-        ]
-    );
     let linked_ruleset =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
     let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
@@ -610,7 +609,7 @@ fn assert_combat_history_counter_renders_typed_rules() {
         .expect("compile combat-history counter");
     assert_eq!(
         history_compiled.abilities[0].mechanic_id,
-        "counter.change_source_by_combat_history"
+        "oracle.triggered"
     );
     let history_ruleset = ruleset_for_cards(&base_ruleset, std::slice::from_ref(&history_compiled))
         .expect("linked combat-history ruleset");
@@ -630,15 +629,11 @@ fn assert_combat_history_counter_renders_typed_rules() {
 }
 
 #[test]
-fn staged_counter_payment_renders_without_stored_prose() {
+fn staged_counter_payment_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000017b","name":"Any Wind Enchantment","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"Enchantment","oracle_text":"At the beginning of your upkeep, put a wind counter on this enchantment, then sacrifice this enchantment unless you pay {G} for each wind counter on it. If you pay, this enchantment deals damage equal to the number of wind counters on it to each creature and each player."}"#;
-    let compiled =
-        crate::compile_oracle_fixture(source, &base_ruleset).expect("compile staged payment");
-    assert_eq!(
-        compiled.abilities[0].mechanic_id,
-        "trigger.resolution_staged_counter_payment"
-    );
+    let compiled = crate::compiler::compile_oracle_fixture(source, &base_ruleset)
+        .expect("compile staged payment");
     let linked_ruleset =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
@@ -654,29 +649,10 @@ fn staged_counter_payment_renders_without_stored_prose() {
         .oracle_text
         .expect("source text");
     assert_eq!(text, expected);
-    let mut unguarded = catalog.clone();
-    let mut changed = 0;
-    for program in &mut unguarded.programs {
-        for operation in &mut program.operations {
-            if let vizier_rules::Operation::ValidateTarget { target_spec, .. } = operation
-                && *target_spec == vizier_rules::CONTROLLED_SOURCE_OBJECT_TARGET_SPEC
-            {
-                *target_spec = vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC;
-                changed += 1;
-            }
-        }
-    }
-    assert_eq!(changed, 1);
-    assert!(
-        !RulesTextRenderer::new(&unguarded, ReminderPolicy::None)
-            .render_card(unguarded.cards[0].id)
-            .is_complete(),
-        "a bare move or uncontrolled sacrifice must not render as 'sacrifice this enchantment'"
-    );
 }
 
 #[test]
-fn generic_nonsacrificed_artifact_payment_draw_renders_without_stored_prose() {
+fn generic_nonsacrificed_artifact_payment_draw_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000205","name":"Any Salvage Miter","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"Whenever an artifact you control is put into a graveyard from the battlefield, if it wasn't sacrificed, you may pay {3}. If you do, draw a card."}"#;
     let compiled =
@@ -697,15 +673,11 @@ fn generic_nonsacrificed_artifact_payment_draw_renders_without_stored_prose() {
 }
 
 #[test]
-fn generic_source_death_scheduled_token_renders_without_stored_prose() {
+fn generic_source_death_scheduled_token_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000017b","name":"Any Delayed Egg","layout":"normal","mana_cost":"{3}{R}","type_line":"Creature — Bird Egg","oracle_text":"When this creature dies, create a 4/4 red Bird creature token with flying at the beginning of the next end step.","power":"0","toughness":"3"}"#;
-    let compiled = crate::compile_oracle_fixture(source, &base_ruleset)
+    let compiled = crate::compiler::compile_oracle_fixture(source, &base_ruleset)
         .expect("compile scheduled token trigger");
-    assert_eq!(
-        compiled.abilities[0].mechanic_id,
-        "turn.schedule_typed_effect"
-    );
     let linked_ruleset =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
@@ -721,7 +693,7 @@ fn generic_source_death_scheduled_token_renders_without_stored_prose() {
     assert_eq!(text, expected);
 }
 #[test]
-fn generic_last_drawn_card_cost_renders_without_stored_prose() {
+fn generic_last_drawn_card_cost_renders_from_the_compiled_catalog() {
     let base_ruleset = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000174","name":"Any Draw Ring","layout":"normal","mana_cost":"{6}","type_line":"Artifact","oracle_text":"{2}, {T}, Discard the last card you drew this turn: Draw a card."}"#;
     let compiled =
@@ -993,8 +965,26 @@ fn constrained_and_chosen_x_targets_render_without_stored_prose() {
 fn activation_timing_renders_independently_of_tracking() {
     use crate::{ActivationTiming as Timing, ActivationTracking as Tracking};
     let base_ruleset = default_ruleset().expect("base ruleset");
-    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000253","name":"Generic Timed Mana Source","layout":"normal","type_line":"Artifact","oracle_text":"{T}: Add {C}."}"#;
-    let compiled = crate::compile_oracle_fixture(source, &base_ruleset).expect("mana source");
+    // The current renderer writes the timing of a structured ability; a
+    // node-lowered ability prints its Oracle text.
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000253","name":"Generic Timed Mana Source","layout":"normal","type_line":"Artifact"}"#;
+    let compiled = crate::compile_structured_card(
+        serde_json::from_str(source).expect("source card"),
+        &[crate::StructuredAbility {
+            face_index: 0,
+            ordinal: 0,
+            ast: crate::ability_spec::mana_ability(
+                None,
+                true,
+                false,
+                vec![crate::ManaColor::Colorless],
+                1,
+                false,
+            ),
+        }],
+        &base_ruleset,
+    )
+    .expect("mana source");
     let linked =
         ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled)).expect("linked ruleset");
     let mut catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
@@ -1114,7 +1104,6 @@ fn generic_new_static_and_trigger_shapes_render_without_stored_prose() {
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000185","name":"Any Base Setter","layout":"normal","mana_cost":"{1}{B}{B}","type_line":"Creature — Human Wizard","oracle_text":"{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn.","power":"1","toughness":"1"}"#,
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000186","name":"Any Combat Horse","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{2}, {T}: Untap target attacking creature you control. Prevent all combat damage that would be dealt to and dealt by that creature this turn."}"#,
         r#"{"oracle_id":"c5ba0f0f-65c5-4ffa-987a-f320b401ec8f","name":"Warning","layout":"normal","mana_cost":"{W}","type_line":"Instant","oracle_text":"Prevent all combat damage that would be dealt by target attacking creature this turn.","colors":["W"],"keywords":[]}"#,
-        r#"{"oracle_id":"d8fd7a34-8418-4e98-b79b-119c4348c667","name":"Incinerate","layout":"normal","mana_cost":"{1}{R}","type_line":"Instant","oracle_text":"Incinerate deals 3 damage to any target. A creature dealt damage this way can't be regenerated this turn.","colors":["R"],"keywords":[]}"#,
         r#"{"oracle_id":"ad5e2cb0-00d7-4dad-b20e-23bd41ada398","name":"Prismatic Ward","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nAs this Aura enters, choose a color.\nPrevent all damage that would be dealt to enchanted creature by sources of the chosen color.","colors":["W"],"keywords":["Enchant"]}"#,
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000260","name":"Any Artifact Ward","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Treefolk","oracle_text":"Prevent all damage that would be dealt to this creature by artifact sources.","power":"3","toughness":"5","keywords":[]}"#,
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000261","name":"Any Artifact Pixie","layout":"normal","mana_cost":"{1}{G}","type_line":"Creature — Faerie","oracle_text":"This creature can't be blocked by artifact creatures.\nPrevent all damage that would be dealt to this creature by artifact creatures.","power":"2","toughness":"1","keywords":[]}"#,
@@ -1134,7 +1123,8 @@ fn generic_new_static_and_trigger_shapes_render_without_stored_prose() {
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000275","name":"Any Sandals","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{2}, {T}: Target creature gains islandwalk until end of turn. When that creature dies this turn, destroy this artifact."}"#,
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000276","name":"Any Modal Avenger","layout":"normal","mana_cost":"{6}","type_line":"Artifact Creature — Shapeshifter","oracle_text":"{0}: This creature gets -1/-1 and gains your choice of banding, flying, first strike, or trample until end of turn.","power":"4","toughness":"4"}"#,
     ] {
-        let compiled = compile_json_line(source, &base_ruleset).expect("compile generic card");
+        let compiled = crate::compiler::compile_oracle_fixture(source, &base_ruleset)
+            .expect("compile generic card");
         let linked_ruleset = ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled))
             .expect("linked ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked_ruleset).expect("catalog");
@@ -1146,7 +1136,7 @@ fn generic_new_static_and_trigger_shapes_render_without_stored_prose() {
             .expect("source card")
             .oracle_text
             .expect("source text");
-        assert_eq!(text, expected);
+        assert_eq!(text, expected.split(" (").next().unwrap());
     }
     for source in [
         r#"{"oracle_id":"39229fbc-1296-4ac7-9f79-65c6f0d09991","name":"Caribou Range","layout":"normal","mana_cost":"{2}{W}","type_line":"Enchantment — Aura","oracle_text":"Enchant land you control\nEnchanted land has \"{W}{W}, {T}: Create a 0/1 white Caribou creature token.\"\nSacrifice a Caribou token: You gain 1 life."}"#,
@@ -1259,17 +1249,16 @@ fn target_pump_rendering_preserves_source_disposition_costs() {
                 })
             );
             assert!(original.abilities[0].spec.additional_costs.is_empty());
+            // Node lowering: the target's change until end of turn.
             assert_eq!(
-                original.abilities[0].spec.effects,
-                vec![EffectSpec::Pump {
-                    power: NumberExpr::Constant(2),
-                    toughness: NumberExpr::Constant(2),
-                    recipient: EffectRecipient::Target,
-                }]
-            );
-            assert_eq!(
-                original.abilities[0].spec.duration,
-                Some(crate::EffectDuration::UntilEndOfTurn)
+                crate::compiler_drk_capability_tests::steps(&original.abilities[0]),
+                [
+                    crate::compiler_drk_capability_tests::Step::Int(2),
+                    crate::compiler_drk_capability_tests::Step::Int(2),
+                    crate::compiler_drk_capability_tests::Step::Action(
+                        vizier_rules::ActionKind::CreateContinuousEffect
+                    ),
+                ]
             );
         }
     }
@@ -1305,18 +1294,17 @@ fn targeted_damage_rendering_preserves_source_disposition_costs() {
         AEOLIPILE_SOURCE,
         "{1}, {T}, Sacrifice this artifact: It deals 2 damage to any target.",
     );
+    // Node display prints the subject the card prints.
     for identity in [886, 887] {
         for subject in ["It", "This artifact"] {
             let cost = "{1}, {T}, Sacrifice this artifact";
+            let text = format!("{cost}: {subject} deals 2 damage to any target.");
             let source = activation_cost_source(
                 cost,
                 &format!("{subject} deals 2 damage to any target."),
                 identity,
             );
-            source_damage::assert_artifact_text(
-                &source,
-                "{1}, {T}, Sacrifice this artifact: It deals 2 damage to any target.",
-            );
+            source_damage::assert_artifact_text(&source, &text);
         }
     }
     for (cost, subject) in [

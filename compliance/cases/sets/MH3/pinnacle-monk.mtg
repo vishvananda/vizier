@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.pinnacle-monk";
+case = "Pinnacle Monk returns an instant and prowess counts that noncreature spell but no creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Pinnacle Monk // Mystic Peak"];
+covers = ["702.108a", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "f3d48efa-910a-4872-a5b1-a353c5dbce99" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gy { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gy;
+  A pass priority;
+  B pass priority;
+  A cast $mem;
+  A cast $gy targeting B;
+}

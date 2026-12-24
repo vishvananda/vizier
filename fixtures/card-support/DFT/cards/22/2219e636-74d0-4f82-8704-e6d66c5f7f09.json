@@ -6,8 +6,18 @@
     "220",
     "327"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attack-treasure.source-attack",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.DFT.rocketeer-boostbuggy",
+    "set.DFT.rocketeer-boostbuggy-crew-exact",
+    "set.DFT.rocketeer-boostbuggy-crew-short",
+    "set.DFT.rocketeer-boostbuggy-lasts",
+    "set.DFT.rocketeer-boostbuggy-once",
+    "set.DFT.rocketeer-boostbuggy-twice"
+  ]
 }

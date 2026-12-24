@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMP.broken-fall";
+case = "Broken Fall returns to the hand of its owner and regenerates a creature against a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Broken Fall"];
+covers = ["602.2b", "701.19a", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "79791c7f-dd33-406a-8c2e-6b722abd5161" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s targeting $bear hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { target_group 1 = [$bear]; return = [$card]; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.zone_costs.casting_from_graveyard";
+case = "Cobbled Lancer cast from the graveyard exiles another creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-costs", "persistence:zone-costs-casting-from-graveyard"];
+covers = ["118.8", "601.2a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1 };
+  card oracle "3bc757c1-3adb-4321-8832-8e1cc9e687f7" as $lurrus { owner = A; controller = A; zone = battlefield; }
+  card oracle "200bbf1d-835d-4d61-a6ab-a0b2abfbed79" as $lancer { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $lancer hold choosing { exile = $one; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

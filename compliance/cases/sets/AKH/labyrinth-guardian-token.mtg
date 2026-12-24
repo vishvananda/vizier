@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AKH.labyrinth-guardian-token";
+case = "The embalmed Guardian token is sacrificed when a spell targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Labyrinth Guardian"];
+covers = ["702.128a", "707.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "867ee3e7-88df-4e4b-b199-f441a8460573" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $sh targeting $created_token_1;
+}

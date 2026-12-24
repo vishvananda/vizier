@@ -8,7 +8,9 @@ tags = ["set:MIR", "Patagia Golem", "activated-ability", "flying", "duration", "
 covers = ["602.2b", "611.2a", "613.1f", "509.1b", "702.9b"];
 
 state {
-  mana B = { green: 3 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_3 { owner = B; controller = B; zone = battlefield; }
   card "Patagia Golem" as $golem {
     owner = B; controller = B; zone = battlefield;
     controlled_since = before_current_turn;

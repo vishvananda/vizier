@@ -28,10 +28,17 @@ pub enum GrantedKeyword {
     Haste,
     Hexproof,
     HexproofFrom(super::HexproofFromQuality),
+    /// "Hexproof from" a quality that no color names (rule 702.11d). The
+    /// keyword marks the object, so that losing hexproof loses it too (rule
+    /// 702.11e); the quality is the predicate of the object's targeting rule.
+    HexproofFromDescribed,
     Menace,
     Shroud,
     BandsWithOther,
     BandsWithOtherLegendary,
+    /// Read by predicates and by the timing of a cast (rule 702.8), printed
+    /// or granted.
+    Flash,
 }
 
 impl GrantedKeyword {
@@ -48,7 +55,17 @@ impl GrantedKeyword {
         (crate::CounterKind::Menace, Self::Menace),
         (crate::CounterKind::Vigilance, Self::Vigilance),
         (crate::CounterKind::Indestructible, Self::Indestructible),
+        (crate::CounterKind::Shadow, Self::Shadow),
+        (crate::CounterKind::Haste, Self::Haste),
     ];
+
+    /// The keyword granted by this counter under rule 122.1b.
+    #[must_use]
+    pub fn from_counter(counter: crate::CounterKind) -> Option<Self> {
+        Self::COUNTERS
+            .iter()
+            .find_map(|(kind, keyword)| (*kind == counter).then_some(*keyword))
+    }
 
     #[must_use]
     pub const fn oracle_name(self) -> &'static str {
@@ -58,6 +75,7 @@ impl GrantedKeyword {
             Self::Deathtouch => "Deathtouch",
             Self::DoubleStrike => "Double strike",
             Self::Fear => "Fear",
+            Self::Flash => "Flash",
             Self::Flanking => "Flanking",
             Self::Flying => "Flying",
             Self::Forestwalk => "Forestwalk",
@@ -81,6 +99,7 @@ impl GrantedKeyword {
             Self::Haste => "Haste",
             Self::Hexproof => "Hexproof",
             Self::HexproofFrom(quality) => quality.oracle_name(),
+            Self::HexproofFromDescribed => "Hexproof from a quality",
             Self::Menace => "Menace",
             Self::Shroud => "Shroud",
             Self::BandsWithOther => "Bands with Other",
@@ -96,6 +115,7 @@ impl GrantedKeyword {
             Self::Deathtouch => 18,
             Self::DoubleStrike => 21,
             Self::Fear => 7,
+            Self::Flash => 38,
             Self::Flanking => 27,
             Self::Flying => 1,
             Self::Forestwalk => 12,
@@ -119,12 +139,16 @@ impl GrantedKeyword {
             Self::Haste => 13,
             Self::Hexproof => 22,
             Self::HexproofFrom(quality) => quality.runtime_tag(),
+            Self::HexproofFromDescribed => 42,
             Self::Menace => 14,
             Self::Shroud => 15,
             Self::BandsWithOther => 17,
             Self::BandsWithOtherLegendary => 20,
         }
     }
+
+    /// The largest runtime tag.
+    pub const LAST_TAG: i64 = 38;
 
     #[must_use]
     pub const fn from_runtime_tag(tag: i64) -> Option<Self> {
@@ -166,6 +190,8 @@ impl GrantedKeyword {
             35 => Some(Self::HexproofFrom(super::HexproofFromQuality::Red)),
             36 => Some(Self::HexproofFrom(super::HexproofFromQuality::Green)),
             37 => Some(Self::HexproofFrom(super::HexproofFromQuality::Monocolored)),
+            38 => Some(Self::Flash),
+            42 => Some(Self::HexproofFromDescribed),
             _ => None,
         }
     }
@@ -187,7 +213,7 @@ mod tests {
             assert_eq!(keyword.runtime_tag(), tag);
             assert_eq!(GrantedKeyword::from_runtime_tag(tag), Some(keyword));
         }
-        assert_eq!(GrantedKeyword::from_runtime_tag(38), None);
+        assert_eq!(GrantedKeyword::from_runtime_tag(39), None);
         for (event, tag) in [
             (crate::TriggerEventKind::ClassLevel(0), 19),
             (crate::TriggerEventKind::DrawCard, 20),

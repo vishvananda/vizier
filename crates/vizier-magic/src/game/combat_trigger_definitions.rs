@@ -19,8 +19,18 @@ pub(super) fn definitions_with_query(
     let characteristics = query
         .current_characteristics_shared(source)
         .map_err(|_| EngineFault::Characteristics)?;
-    let definitions = characteristics
-        .abilities
+    current_instances(query, source, event, &characteristics.abilities)
+}
+
+/// A trigger belongs to its current host, including every active grant.
+/// Callers observing the host's controller already have its ability list.
+pub(super) fn current_instances<'a>(
+    query: super::query::RulesQuery<'a>,
+    source: ObjectId,
+    event: TriggerEventKind,
+    abilities: &[vizier_content_magic::AbilityDefId],
+) -> Result<Vec<&'a AbilityDefinition>, EngineFault> {
+    let definitions = abilities
         .iter()
         .copied()
         .filter_map(|ability| query.pack.catalog().ability(ability))
@@ -36,7 +46,7 @@ pub(super) fn definitions_with_query(
         .map(|ability| ability.id);
     Ok(vizier_engine::trigger::expand_instances(definitions, |id| {
         query
-            .ability_instance_count(source, id, &characteristics.abilities)
+            .ability_instance_count(source, id, abilities)
             .map_err(|_| EngineFault::Characteristics)
     })?
     .into_iter()

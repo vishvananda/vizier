@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BFZ.spawning-bed";
+case = "Spawning Bed creates three 1/1 Eldrazi Scions that can be sacrificed for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Spawning Bed"];
+covers = ["602.2b", "106.1b", "111.3", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "49e43de3-460b-4562-aef6-da43bd56debc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49e43de3-460b-4562-aef6-da43bd56debc" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $two ability printed 2;
+  A cast $ring;
+  A activate $created_token_3 ability printed 1;
+  A cast $ring2;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.gorion-wise-mentor";
+case = "Gorion copies an Adventure spell with a new target, can decline, and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gorion, Wise Mentor"];
+covers = ["603.2", "707.10", "707.10c", "702.20b", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "195bd8fe-581c-44ed-b7f8-e800df3502ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef02f2b-b611-40c3-a1d5-8b34989643cf" as $first { owner = A; zone = hand; }
+  card oracle "3ef02f2b-b611-40c3-a1d5-8b34989643cf" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$one]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $two;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$one]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

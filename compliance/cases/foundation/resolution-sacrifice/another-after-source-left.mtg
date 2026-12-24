@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.resolution_sacrifice.another_after_source_left";
+case = "The Sackville-Bagginses trigger can still sacrifice another permanent after its source dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sacrifice", "payment", "persistence:resolution-sacrifice-another-after-source-left"];
+covers = ["118.12", "608.2d", "701.21a", "400.7", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "e3a665f9-6e51-4e0d-923b-e9552d5978a4" as $sack { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $sack hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting $sack hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $sack choice 0 = [$bauble];
+}

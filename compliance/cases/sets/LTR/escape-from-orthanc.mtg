@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.escape-from-orthanc";
+case = "The tapped creature is untapped, grows by 1/3 and attacks in the air past a ground creature that must otherwise block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Escape from Orthanc"];
+covers = ["702.9b", "613.4c", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 1 };
+  card oracle "f2025f2e-c931-48dd-af21-8f0a591befb4" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $target;
+  A cast $card targeting $target;
+  A attack [$target] at B hold;
+  B block [$flyer -> $target];
+}

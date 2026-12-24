@@ -6,8 +6,21 @@
     "37",
     "360"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.FIN.summon-primal-garuda",
+    "set.FIN.summon-primal-garuda-grant-block",
+    "set.FIN.summon-primal-garuda-grant-legal",
+    "set.FIN.summon-primal-garuda-own-block",
+    "set.FIN.summon-primal-garuda-own-legal",
+    "set.FIN.summon-primal-garuda-own-target",
+    "set.FIN.summon-primal-garuda-theirs",
+    "set.FIN.summon-primal-garuda-three",
+    "set.FIN.summon-primal-garuda-two"
+  ]
 }

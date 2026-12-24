@@ -8,7 +8,8 @@ tags = ["set:LRW", "Kithkin Greatheart", "Giant", "first-strike", "continuous-ef
 covers = ["611.3a", "613.4c", "702.7a", "702.7b"];
 
 state {
-  mana B = { colorless: 1, blue: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   card "Kithkin Greatheart" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Bonebreaker Giant" as $giant { owner = B; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

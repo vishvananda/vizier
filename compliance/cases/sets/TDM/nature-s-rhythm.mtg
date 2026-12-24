@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.nature-s-rhythm";
+case = "Nature's Rhythm finds a creature card with mana value X or less, shuffles, and is cast again with harmonize, reduced by the tapped creature, then exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Nature's Rhythm"];
+covers = ["701.23b", "202.3", "702.180a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6, colorless: 6 };
+  mana B = {};
+  card oracle "0259f063-3e3f-4e07-9066-f748d4819829" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c_wurm; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $a_drake; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = 1;
+  A cast $card choosing { variable x = 6; sacrifice = $b_bears; };
+  A choose for $card choice 0 = $c_wurm;
+}

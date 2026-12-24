@@ -36,6 +36,17 @@ pub(super) fn allowed(
     player: PlayerId,
     reason: EndReason,
 ) -> Result<bool, EngineFault> {
+    // A player can always concede (rule 104.3a).
+    if reason == EndReason::Concession {
+        return Ok(true);
+    }
+    if super::prohibition::player_prohibited(
+        query,
+        player,
+        super::prohibition::PlayerAct::LoseGame,
+    )? {
+        return Ok(false);
+    }
     if reason != EndReason::LifeTotal {
         return Ok(true);
     }
@@ -52,12 +63,12 @@ pub(super) fn has_restriction(
     expected: &StaticRestriction,
 ) -> Result<bool, EngineFault> {
     let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.objects_in(battlefield) {
+    for source in query.battlefield_ability_sources(battlefield) {
         if source_has_restriction(query, *source, player, expected)? {
             return Ok(true);
         }
     }
-    Ok(false)
+    super::player_rule_effect::has_restriction(query, player, expected)
 }
 
 pub(super) fn source_has_restriction(
@@ -78,11 +89,22 @@ pub(super) fn source_has_restriction(
     let characteristics = query
         .current_characteristics_shared(source)
         .map_err(|_| EngineFault::Characteristics)?;
-    Ok(characteristics.controller == Some(player)
-        && characteristics
-            .abilities
-            .iter()
-            .filter_map(|ability| query.pack.catalog().ability(*ability))
-            .flat_map(|ability| query.pack.ability_static_restrictions(ability))
-            .any(|(_, restriction)| restriction == expected))
+    if characteristics.controller != Some(player) {
+        return Ok(false);
+    }
+    for ability in characteristics
+        .abilities
+        .iter()
+        .filter_map(|ability| query.pack.catalog().ability(*ability))
+    {
+        if query
+            .pack
+            .ability_static_restrictions(ability)
+            .any(|(_, restriction)| restriction == expected)
+            && query.static_guard_holds(source, ability.programs.condition)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }

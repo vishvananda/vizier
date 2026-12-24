@@ -14,7 +14,9 @@ definitions {
 }
 
 state {
-  mana B = { colorless: 1, black: 2 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Crimson Kobolds" as $opponent { owner = B; controller = B; zone = battlefield; }

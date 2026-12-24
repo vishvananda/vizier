@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.glory-bound-initiate";
+case = "An exerted Initiate attacks as a 4/4 with lifelink while a second copy that declines stays 3/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Glory-Bound Initiate"];
+covers = ["701.43a", "702.15b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b5582be1-6c2f-4052-80da-bf8f1913567b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5582be1-6c2f-4052-80da-bf8f1913567b" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $plain] at B hold;
+  A choose for $card choice 0 = [$card];
+  A pass priority; B pass priority;
+  B block [];
+}

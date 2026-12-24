@@ -5,8 +5,18 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.WOE.johann-apprentice-sorcerer-creature",
+    "set.WOE.johann-apprentice-sorcerer-creature-legal",
+    "set.WOE.johann-apprentice-sorcerer-instant",
+    "set.WOE.johann-apprentice-sorcerer-sorcery",
+    "set.WOE.johann-apprentice-sorcerer-twice",
+    "set.WOE.johann-apprentice-sorcerer-twice-legal"
+  ]
 }

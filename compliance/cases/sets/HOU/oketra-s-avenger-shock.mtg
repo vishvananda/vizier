@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.oketra-s-avenger-shock";
+case = "Noncombat damage is not prevented and kills an exerted Avenger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Oketra's Avenger"];
+covers = ["615.1a", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "8f064160-3afe-408a-85b4-b335eae8571c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$card];
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting $card;
+}

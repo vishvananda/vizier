@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.the-third-doctor-treasure";
+case = "The Third Doctor makes a Treasure token when you choose it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Third Doctor"];
+covers = ["111.10", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2a73db99-5e31-49a8-91e7-b28b3434585d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+}

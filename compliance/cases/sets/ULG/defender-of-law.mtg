@@ -10,7 +10,9 @@ covers = ["509.1b", "702.8", "702.16a", "702.16f"];
 state {
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
-  mana A = { white: 1, colorless: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Defender of Law" as $defender { owner = A; controller = A; zone = hand; }
   card "Defiant Khenra" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
 }

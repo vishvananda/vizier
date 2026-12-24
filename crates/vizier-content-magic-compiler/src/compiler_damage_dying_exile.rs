@@ -1,43 +1,11 @@
 //! Damage and a turn-limited replacement share the existing Magic death hook.
-use crate::{
-    AbilityAst, EffectDuration, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-    TargetSpecPredicate,
-};
+use crate::{EffectDuration, EffectRecipient, EffectSpec, NumberExpr, NumberVariable};
 use std::collections::BTreeSet;
 use vizier_rules::DurationKind;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     ProposalKind, QueryKind, Register, ValueType,
 };
-
-pub(crate) fn spell(
-    target: TargetSpecPredicate,
-    amount: NumberExpr,
-    prohibits_regeneration: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut effects = vec![
-        EffectSpec::CreateDyingCreatureExileReplacement {
-            recipient: EffectRecipient::Target,
-        },
-        EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-            kind: (),
-            amount,
-            recipient: EffectRecipient::Target,
-        }),
-    ];
-    if prohibits_regeneration {
-        effects.push(EffectSpec::CantBeRegeneratedUntilEndOfTurn);
-    }
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(target)],
-            effects,
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.ordered_effects",
-        "effects.ordered",
-    )
-}
 
 pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target_spec] = spec.targets.as_slice() else {

@@ -1,0 +1,11 @@
+legal;
+$card.subtypes = ["Swamp"];
+$mountain.subtypes = ["Mountain", "Swamp"];
+$plains.subtypes = ["Plains", "Swamp"];
+$held.subtypes = ["Plains"];
+$card.tapped = true;
+$mountain.tapped = true;
+$plains.tapped = true;
+$w1.zone = battlefield;
+$w2.zone = battlefield;
+B.mana[0].amount = 3;

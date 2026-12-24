@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOB.stone-by-sunlight";
+case = "Stone by Sunlight destroys a creature with power four, and makes a creature an indestructible artifact that survives being destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Stone by Sunlight"];
+covers = ["700.2", "701.8a", "702.12b", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {  };
+  card oracle "7907bbf0-f6d9-4e5b-b5de-73cd94979f98" as $c1 { owner = A; zone = hand; }
+  card oracle "7907bbf0-f6d9-4e5b-b5de-73cd94979f98" as $c2 { owner = A; zone = hand; }
+  card oracle "7907bbf0-f6d9-4e5b-b5de-73cd94979f98" as $c3 { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $doomed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $saved { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$doomed]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$saved]; };
+  A cast $c3 choosing { mode_group 1 = [mode 1]; target_group 1 = [$saved]; };
+}

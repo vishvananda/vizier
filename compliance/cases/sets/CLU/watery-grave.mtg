@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLU.watery-grave";
+case = "Watery Grave enters untapped for 2 life and makes blue mana, and enters tapped with no life lost when the player declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Watery Grave"];
+covers = ["614.1c", "614.12a", "305.6", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $exploration { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc9ec820-4245-4a96-b009-5308a818ca58" as $paid { owner = A; zone = hand; }
+  card oracle "fc9ec820-4245-4a96-b009-5308a818ca58" as $declined { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A play $paid;
+  A choose for $paid choice 0 = 2;
+  A cast $spell;
+  A play $declined;
+  A choose for $declined choice 0 = 1;
+}

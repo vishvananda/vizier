@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$crab.damage = 3;
+$crab.zone = battlefield;
+battlefield.objects = [$crab, $m1, $m2, $m3, $m4, $m5, $created_token_1];
+$created_token_1.subtypes = ["Robot"];
+$created_token_1.controller = A;
+$m5.tapped = true;
+stack.objects = [];

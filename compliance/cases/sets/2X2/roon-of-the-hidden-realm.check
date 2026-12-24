@@ -1,0 +1,11 @@
+legal;
+B.life = 18;
+$blocker.zone = B.graveyard;
+$card.tapped = true;
+$loan.zone = battlefield;
+$loan.controller = B;
+$loan.counter["+1/+1"] = absent;
+$f1.tapped = true;
+$f2.tapped = true;
+turn.phase = ending;
+stack.objects = [];

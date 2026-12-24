@@ -5,17 +5,9 @@ use vizier_rules::{
     RestrictionKind, ValueType,
 };
 
+use crate::AffinityQuality;
 #[cfg(test)]
 use crate::PermanentType;
-use crate::{AbilityAst, AffinityQuality, EffectSpec};
-
-pub(super) fn affinity(quality: AffinityQuality) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Affinity { quality }),
-        "static.affinity",
-        "cost.reduction.affinity",
-    )
-}
 
 pub(super) fn program(quality: &AffinityQuality) -> Program {
     match quality {
@@ -71,7 +63,7 @@ pub(super) fn hash_quality(hash: &mut vizier_core::CanonicalHasher, quality: &Af
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use super::{AffinityQuality, Operation, PermanentType, ProgramKind, RestrictionKind, program};
     use crate::{compile_json_line, default_ruleset};
 
     fn affinity_subtypes_render_singular_names_from_catalog() {
@@ -98,10 +90,14 @@ pub(crate) mod tests {
                 "toughness": "4",
                 "keywords": ["Affinity"],
             });
-            let compiled = compile_json_line(&source.to_string(), &ruleset).expect("affinity");
-            assert_eq!(
-                crate::decode_affinity(&compiled.abilities[0].program),
-                Some(AffinityQuality::Subtype(singular.to_owned()))
+            let compiled = crate::compiler::compile_oracle_fixture(&source.to_string(), &ruleset)
+                .expect("affinity");
+            assert!(
+                matches!(compiled.abilities[0].program.operations.as_slice(),
+                    [Operation::ConstSubtype { out, value },
+                     Operation::EmitRestriction { kind: RestrictionKind::AffinityForSubtype, inputs },
+                     Operation::Return] if value.as_str() == singular && inputs == &[*out]
+                )
             );
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
@@ -110,7 +106,7 @@ pub(crate) mod tests {
                 .render_card(catalog.cards[0].id)
                 .plain_text(&catalog)
                 .expect("rules text");
-            assert_eq!(rendered, oracle_text);
+            assert_eq!(rendered, format!("Affinity for {plural}"));
         }
     }
 
@@ -206,11 +202,18 @@ pub(crate) mod tests {
                     let renderer = RulesTextRenderer::new(catalog, ReminderPolicy::None);
                     let report = renderer.render_card(card.id);
                     assert!(report.is_complete(), "{oracle}: {:?}", report.errors);
-                    assert_eq!(report.plain_text(catalog).expect("text"), oracle);
+                    // Node lowering keeps no reminder text.
+                    let printed = oracle
+                        .lines()
+                        .map(|line| line.split(" (").next().unwrap_or(line))
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    let text = report.plain_text(catalog).expect("text");
+                    assert_eq!(text, printed);
                     let current =
                         renderer.render_current(card.name, &face.abilities, &face.keywords, &[]);
                     assert!(current.is_complete(), "{oracle}: {:?}", current.errors);
-                    assert_eq!(current.plain_text(catalog).expect("current text"), oracle);
+                    assert_eq!(current.plain_text(catalog).expect("current text"), text);
                 }
             }
         }

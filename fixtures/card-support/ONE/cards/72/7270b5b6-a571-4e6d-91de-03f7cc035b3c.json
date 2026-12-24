@@ -5,8 +5,15 @@
   "collector_numbers": [
     "50"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.subtype_change.animation_ends_at_cleanup",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.ONE.eye-of-malcator",
+    "set.ONE.eye-of-malcator-self",
+    "set.ONE.eye-of-malcator-types"
+  ]
 }

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SHM.consign-to-dream";
+case = "Consign to Dream puts a red or green permanent on top of its library and returns another to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Consign to Dream"];
+covers = ["400.3", "401.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "624bdbfb-b611-43b6-a3c5-cc8b11dbfaae" as $c1 { owner = A; zone = hand; }
+  card oracle "624bdbfb-b611-43b6-a3c5-cc8b11dbfaae" as $c2 { owner = A; zone = hand; }
+  card oracle "624bdbfb-b611-43b6-a3c5-cc8b11dbfaae" as $c3 { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $red { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  A cast $c1 targeting $red;
+  A cast $c2 targeting $green;
+  A cast $c3 targeting $blue;
+}

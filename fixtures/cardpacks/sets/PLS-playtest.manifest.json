@@ -1,4 +1,16 @@
 {
+  "-2": {
+    "name": "Saproling Token",
+    "cost": "",
+    "type": "Token Creature — Saproling",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Hippo Token",
+    "cost": "",
+    "type": "Token Creature — Hippo",
+    "rules_text": ""
+  },
   "0": {
     "name": "Stone Kavu",
     "cost": "4G",
@@ -6,135 +18,567 @@
     "rules_text": "{R}: This creature gets +1/+0 until end of turn.\n{W}: This creature gets +0/+1 until end of turn."
   },
   "1": {
+    "name": "Diabolic Intent",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a card, put that card into your hand, then shuffle."
+  },
+  "2": {
     "name": "Mire Kavu",
     "cost": "3R",
     "type": "Creature — Kavu",
     "rules_text": "This creature gets +1/+1 as long as you control a Swamp."
   },
-  "2": {
+  "3": {
+    "name": "Daring Leap",
+    "cost": "1WU",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+1 and gains flying and first strike until end of turn."
+  },
+  "4": {
+    "name": "Horned Kavu",
+    "cost": "RG",
+    "type": "Creature — Kavu",
+    "rules_text": "When this creature enters, return a red or green creature you control to its owner's hand."
+  },
+  "5": {
+    "name": "Malicious Advice",
+    "cost": "XUB",
+    "type": "Instant",
+    "rules_text": "Tap X target artifacts, creatures, and/or lands. You lose X life."
+  },
+  "6": {
+    "name": "Steel Leaf Paladin",
+    "cost": "4GW",
+    "type": "Creature — Elf Knight",
+    "rules_text": "First strike\nWhen this creature enters, return a green or white creature you control to its owner's hand."
+  },
+  "7": {
+    "name": "Honorable Scout",
+    "cost": "W",
+    "type": "Creature — Human Soldier Scout",
+    "rules_text": "When this creature enters, you gain 2 life for each black and/or red creature target opponent controls."
+  },
+  "8": {
     "name": "Keldon Mantle",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\n{B}: Regenerate enchanted creature.\n{R}: Enchanted creature gets +1/+0 until end of turn.\n{G}: Enchanted creature gains trample until end of turn."
   },
-  "3": {
+  "9": {
+    "name": "Pygmy Kavu",
+    "cost": "3G",
+    "type": "Creature — Kavu",
+    "rules_text": "When this creature enters, draw a card for each black creature your opponents control."
+  },
+  "10": {
+    "name": "Sunken Hope",
+    "cost": "3UU",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each player's upkeep, that player returns a creature they control to its owner's hand."
+  },
+  "11": {
+    "name": "Darigaaz's Caldera",
+    "cost": "",
+    "type": "Land — Lair",
+    "rules_text": "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {B}, {R}, or {G}."
+  },
+  "12": {
+    "name": "Marsh Crocodile",
+    "cost": "2UB",
+    "type": "Creature — Crocodile",
+    "rules_text": "When this creature enters, return a blue or black creature you control to its owner's hand.\nWhen this creature enters, each player discards a card."
+  },
+  "13": {
+    "name": "Lava Zombie",
+    "cost": "1BR",
+    "type": "Creature — Zombie",
+    "rules_text": "When this creature enters, return a black or red creature you control to its owner's hand.\n{2}: This creature gets +1/+0 until end of turn."
+  },
+  "14": {
     "name": "Ancient Spider",
     "cost": "2GW",
     "type": "Creature — Spider",
     "rules_text": "Reach, First strike"
   },
-  "4": {
+  "15": {
+    "name": "Hull Breach",
+    "cost": "RG",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Destroy target artifact and target enchantment."
+  },
+  "16": {
     "name": "Insolence",
     "cost": "2R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhenever enchanted creature becomes tapped, this Aura deals 2 damage to that creature's controller."
   },
-  "5": {
+  "17": {
+    "name": "Ertai, the Corrupted",
+    "cost": "2WUB",
+    "type": "Legendary Creature — Phyrexian Human Wizard",
+    "rules_text": "{U}, {T}, Sacrifice a creature or enchantment: Counter target spell."
+  },
+  "18": {
+    "name": "Sisay's Ingenuity",
+    "cost": "U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature has \"{2}{U}: Target creature becomes the color of your choice until end of turn.\""
+  },
+  "19": {
+    "name": "Stratadon",
+    "cost": "10",
+    "type": "Artifact Creature — Beast",
+    "rules_text": "Domain — This spell costs {1} less to cast for each basic land type among lands you control.\nTrample"
+  },
+  "20": {
+    "name": "Thornscape Familiar",
+    "cost": "1G",
+    "type": "Creature — Insect",
+    "rules_text": "Red spells and white spells you cast cost {1} less to cast."
+  },
+  "21": {
+    "name": "Thunderscape Familiar",
+    "cost": "1R",
+    "type": "Creature — Kavu",
+    "rules_text": "First strike\nBlack spells and green spells you cast cost {1} less to cast."
+  },
+  "22": {
     "name": "Mana Cylix",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add one mana of any color."
   },
-  "6": {
+  "23": {
+    "name": "Eladamri's Call",
+    "cost": "GW",
+    "type": "Instant",
+    "rules_text": "Search your library for a creature card, reveal that card, put it into your hand, then shuffle."
+  },
+  "24": {
+    "name": "Aurora Griffin",
+    "cost": "3W",
+    "type": "Creature — Griffin",
+    "rules_text": "Flying\n{W}: Target permanent becomes white until end of turn."
+  },
+  "25": {
     "name": "Aura Blast",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Destroy target enchantment.\nDraw a card."
   },
-  "7": {
+  "26": {
+    "name": "Gainsay",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target blue spell."
+  },
+  "27": {
+    "name": "Samite Pilgrim",
+    "cost": "1W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Domain — {T}: Prevent the next X damage that would be dealt to target creature this turn, where X is the number of basic land types among lands you control."
+  },
+  "28": {
+    "name": "Phyrexian Tyranny",
+    "cost": "UBR",
+    "type": "Enchantment",
+    "rules_text": "Whenever a player draws a card, that player loses 2 life unless they pay {2}."
+  },
+  "29": {
+    "name": "Nightscape Familiar",
+    "cost": "1B",
+    "type": "Creature — Zombie",
+    "rules_text": "Blue spells and red spells you cast cost {1} less to cast.\n{1}{B}: Regenerate this creature."
+  },
+  "30": {
+    "name": "Terminal Moraine",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle."
+  },
+  "31": {
+    "name": "Nemata, Grove Guardian",
+    "cost": "4GG",
+    "type": "Legendary Creature — Treefolk",
+    "rules_text": "{2}{G}: Create a 1/1 green Saproling creature token.\nSacrifice a Saproling: Saproling creatures get +1/+1 until end of turn."
+  },
+  "32": {
     "name": "Deadapult",
     "cost": "2R",
     "type": "Enchantment",
     "rules_text": "{R}, Sacrifice a Zombie: This enchantment deals 2 damage to any target."
   },
-  "8": {
+  "33": {
+    "name": "Sunscape Familiar",
+    "cost": "1W",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\nGreen spells and blue spells you cast cost {1} less to cast."
+  },
+  "34": {
     "name": "Terminate",
     "cost": "BR",
     "type": "Instant",
     "rules_text": "Destroy target creature. It can't be regenerated."
   },
-  "9": {
+  "35": {
     "name": "Slay",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Destroy target green creature. It can't be regenerated.\nDraw a card."
   },
-  "10": {
+  "36": {
+    "name": "Escape Routes",
+    "cost": "2U",
+    "type": "Enchantment",
+    "rules_text": "{2}{U}: Return target white or black creature you control to its owner's hand."
+  },
+  "37": {
+    "name": "Strafe",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Strafe deals 3 damage to target nonred creature."
+  },
+  "38": {
+    "name": "Forsaken City",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land doesn't untap during your untap step.\nAt the beginning of your upkeep, you may exile a card from your hand. If you do, untap this land.\n{T}: Add one mana of any color."
+  },
+  "39": {
+    "name": "Gaea's Might",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Domain — Target creature gets +1/+1 until end of turn for each basic land type among lands you control."
+  },
+  "40": {
     "name": "Quirion Explorer",
     "cost": "1G",
     "type": "Creature — Elf Druid Scout",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "11": {
+  "41": {
+    "name": "Lord of the Undead",
+    "cost": "1BB",
+    "type": "Creature — Zombie",
+    "rules_text": "Other Zombie creatures get +1/+1.\n{1}{B}, {T}: Return target Zombie card from your graveyard to your hand."
+  },
+  "42": {
+    "name": "Disciple of Kangee",
+    "cost": "2W",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{U}, {T}: Target creature gains flying and becomes blue until end of turn."
+  },
+  "43": {
+    "name": "Treva's Ruins",
+    "cost": "",
+    "type": "Land — Lair",
+    "rules_text": "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {G}, {W}, or {U}."
+  },
+  "44": {
+    "name": "Caldera Kavu",
+    "cost": "2R",
+    "type": "Creature — Kavu",
+    "rules_text": "{1}{B}: This creature gets +1/+1 until end of turn.\n{G}: This creature becomes the color of your choice until end of turn."
+  },
+  "45": {
+    "name": "Lashknife Barrier",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, draw a card.\nIf a source would deal damage to a creature you control, it deals that much damage minus 1 to that creature instead."
+  },
+  "46": {
     "name": "Darigaaz's Charm",
     "cost": "BRG",
     "type": "Instant",
     "rules_text": "Choose one —\n• Return target creature card from your graveyard to your hand.\n• Darigaaz's Charm deals 3 damage to any target.\n• Target creature gets +3/+3 until end of turn."
   },
-  "12": {
+  "47": {
     "name": "Multani's Harmony",
     "cost": "G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{T}: Add one mana of any color.\""
   },
-  "13": {
+  "48": {
+    "name": "Cavern Harpy",
+    "cost": "UB",
+    "type": "Creature — Harpy Beast",
+    "rules_text": "Flying\nWhen this creature enters, return a blue or black creature you control to its owner's hand.\nPay 1 life: Return this creature to its owner's hand."
+  },
+  "49": {
+    "name": "Sparkcaster",
+    "cost": "2RG",
+    "type": "Creature — Kavu",
+    "rules_text": "When this creature enters, return a red or green creature you control to its owner's hand.\nWhen this creature enters, it deals 1 damage to target player or planeswalker."
+  },
+  "50": {
+    "name": "Exotic Disease",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Domain — Target player loses X life and you gain X life, where X is the number of basic land types among lands you control."
+  },
+  "51": {
+    "name": "Questing Phelddagrif",
+    "cost": "1GWU",
+    "type": "Creature — Phelddagrif",
+    "rules_text": "{G}: This creature gets +1/+1 until end of turn. Target opponent creates a 1/1 green Hippo creature token.\n{W}: This creature gains protection from black and from red until end of turn. Target opponent gains 2 life.\n{U}: This creature gains flying until end of turn. Target opponent may draw a card."
+  },
+  "52": {
     "name": "Amphibious Kavu",
     "cost": "2G",
     "type": "Creature — Kavu",
     "rules_text": "Whenever this creature blocks or becomes blocked by one or more blue and/or black creatures, this creature gets +3/+3 until end of turn."
   },
-  "14": {
+  "53": {
     "name": "Allied Strategies",
     "cost": "4U",
     "type": "Sorcery",
     "rules_text": "Domain — Target player draws a card for each basic land type among lands they control."
   },
-  "15": {
+  "54": {
+    "name": "Stormscape Familiar",
+    "cost": "1U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhite spells and black spells you cast cost {1} less to cast."
+  },
+  "55": {
+    "name": "Mogg Sentry",
+    "cost": "R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Whenever an opponent casts a spell, this creature gets +2/+2 until end of turn."
+  },
+  "56": {
+    "name": "Phyrexian Scuta",
+    "cost": "3B",
+    "type": "Creature — Phyrexian Zombie",
+    "rules_text": "Kicker—Pay 3 life.\nIf this creature was kicked, it enters with two +1/+1 counters on it."
+  },
+  "57": {
     "name": "Flametongue Kavu",
     "cost": "3R",
     "type": "Creature — Kavu",
     "rules_text": "When this creature enters, it deals 4 damage to target creature."
   },
-  "16": {
+  "58": {
     "name": "Slingshot Goblin",
     "cost": "2R",
     "type": "Creature — Goblin",
     "rules_text": "{R}, {T}: This creature deals 2 damage to target blue creature."
   },
-  "17": {
+  "59": {
+    "name": "Star Compass",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "This artifact enters tapped.\n{T}: Add one mana of any color that a basic land you control could produce."
+  },
+  "60": {
+    "name": "Razing Snidd",
+    "cost": "4BR",
+    "type": "Creature — Beast",
+    "rules_text": "When this creature enters, return a black or red creature you control to its owner's hand.\nWhen this creature enters, each player sacrifices a land of their choice."
+  },
+  "61": {
     "name": "Implode",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Destroy target land.\nDraw a card."
   },
-  "18": {
+  "62": {
+    "name": "Hobble",
+    "cost": "2W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature can't attack.\nEnchanted creature can't block if it's black."
+  },
+  "63": {
+    "name": "Arctic Merfolk",
+    "cost": "1U",
+    "type": "Creature — Merfolk",
+    "rules_text": "Kicker—Return a creature you control to its owner's hand.\nIf this creature was kicked, it enters with a +1/+1 counter on it."
+  },
+  "64": {
+    "name": "Tahngarth, Talruum Hero",
+    "cost": "3RR",
+    "type": "Legendary Creature — Minotaur Warrior",
+    "rules_text": "Vigilance\n{1}{R}, {T}: Tahngarth deals damage equal to its power to target creature. That creature deals damage equal to its power to Tahngarth."
+  },
+  "65": {
+    "name": "Morgue Toad",
+    "cost": "2B",
+    "type": "Creature — Frog",
+    "rules_text": "Sacrifice this creature: Add {U}{R}."
+  },
+  "66": {
+    "name": "Natural Emergence",
+    "cost": "2RG",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, return a red or green enchantment you control to its owner's hand.\nLands you control are 2/2 creatures with first strike. They're still lands."
+  },
+  "67": {
+    "name": "Dark Suspicions",
+    "cost": "2BB",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each opponent's upkeep, that player loses X life, where X is the number of cards in that player's hand minus the number of cards in your hand."
+  },
+  "68": {
     "name": "Volcano Imp",
     "cost": "3B",
     "type": "Creature — Imp",
     "rules_text": "Flying\n{1}{R}: This creature gains first strike until end of turn."
   },
-  "19": {
+  "69": {
+    "name": "Kavu Recluse",
+    "cost": "2R",
+    "type": "Creature — Kavu",
+    "rules_text": "{T}: Target land becomes a Forest until end of turn."
+  },
+  "70": {
+    "name": "Hunting Drake",
+    "cost": "4U",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\nWhen this creature enters, put target red or green creature on top of its owner's library."
+  },
+  "71": {
+    "name": "Dromar's Cavern",
+    "cost": "",
+    "type": "Land — Lair",
+    "rules_text": "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {W}, {U}, or {B}."
+  },
+  "72": {
+    "name": "Fleetfoot Panther",
+    "cost": "1GW",
+    "type": "Creature — Cat",
+    "rules_text": "Flash\nWhen this creature enters, return a green or white creature you control to its owner's hand."
+  },
+  "73": {
+    "name": "Gerrard's Command",
+    "cost": "GW",
+    "type": "Instant",
+    "rules_text": "Untap target creature. It gets +3/+3 until end of turn."
+  },
+  "74": {
+    "name": "Sinister Strength",
+    "cost": "1B",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +3/+1 and is black."
+  },
+  "75": {
+    "name": "Phyrexian Bloodstock",
+    "cost": "4B",
+    "type": "Creature — Phyrexian Zombie",
+    "rules_text": "When this creature leaves the battlefield, destroy target white creature. It can't be regenerated."
+  },
+  "76": {
+    "name": "Rith's Grove",
+    "cost": "",
+    "type": "Land — Lair",
+    "rules_text": "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {R}, {G}, or {W}."
+  },
+  "77": {
+    "name": "Death Bomb",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target nonblack creature. It can't be regenerated. Its controller loses 2 life."
+  },
+  "78": {
+    "name": "Root Greevil",
+    "cost": "3G",
+    "type": "Creature — Beast",
+    "rules_text": "{2}{G}, {T}, Sacrifice this creature: Destroy all enchantments of the color of your choice."
+  },
+  "79": {
+    "name": "Maggot Carrier",
+    "cost": "B",
+    "type": "Creature — Zombie",
+    "rules_text": "When this creature enters, each player loses 1 life."
+  },
+  "80": {
     "name": "Crosis's Charm",
     "cost": "UBR",
     "type": "Instant",
     "rules_text": "Choose one —\n• Return target permanent to its owner's hand.\n• Destroy target nonblack creature. It can't be regenerated.\n• Destroy target artifact."
   },
-  "20": {
+  "81": {
+    "name": "Singe",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Singe deals 1 damage to target creature. That creature becomes black until end of turn."
+  },
+  "82": {
+    "name": "Treva's Charm",
+    "cost": "GWU",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Destroy target enchantment.\n• Exile target attacking creature.\n• Draw a card, then discard a card."
+  },
+  "83": {
     "name": "Dromar's Charm",
     "cost": "WUB",
     "type": "Instant",
     "rules_text": "Choose one —\n• You gain 5 life.\n• Counter target spell.\n• Target creature gets -2/-2 until end of turn."
   },
-  "21": {
+  "84": {
+    "name": "Crosis's Catacombs",
+    "cost": "",
+    "type": "Land — Lair",
+    "rules_text": "When this land enters, sacrifice it unless you return a non-Lair land you control to its owner's hand.\n{T}: Add {U}, {B}, or {R}."
+  },
+  "85": {
+    "name": "Silver Drake",
+    "cost": "1WU",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\nWhen this creature enters, return a white or blue creature you control to its owner's hand."
+  },
+  "86": {
     "name": "Shriek of Dread",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature gains fear until end of turn."
   },
-  "22": {
+  "87": {
     "name": "Alpha Kavu",
     "cost": "2G",
     "type": "Creature — Kavu",
     "rules_text": "{1}{G}: Target Kavu creature gets -1/+1 until end of turn."
+  },
+  "88": {
+    "name": "Quirion Dryad",
+    "cost": "1G",
+    "type": "Creature — Dryad",
+    "rules_text": "Whenever you cast a spell that's white, blue, black, or red, put a +1/+1 counter on this creature."
+  },
+  "89": {
+    "name": "Heroic Defiance",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +3/+3 unless it shares a color with the most common color among all permanents or a color tied for most common."
+  },
+  "90": {
+    "name": "Destructive Flow",
+    "cost": "BRG",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each player's upkeep, that player sacrifices a nonbasic land of their choice."
+  },
+  "91": {
+    "name": "Waterspout Elemental",
+    "cost": "3UU",
+    "type": "Creature — Elemental",
+    "rules_text": "Kicker {U}\nFlying\nWhen this creature enters, if it was kicked, return all other creatures to their owners' hands and you skip your next turn."
+  },
+  "92": {
+    "name": "Shivan Wurm",
+    "cost": "3RG",
+    "type": "Creature — Wurm",
+    "rules_text": "Trample\nWhen this creature enters, return a red or green creature you control to its owner's hand."
+  },
+  "93": {
+    "name": "Dralnu's Crusade",
+    "cost": "1BR",
+    "type": "Enchantment",
+    "rules_text": "All Goblins get +1/+1.\nAll Goblins are black and are Zombies in addition to their other creature types."
+  },
+  "94": {
+    "name": "Skyshroud Blessing",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "All lands gain shroud until end of turn.\nDraw a card."
   }
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.thundering-broodwagon-five";
+case = "A permanent with mana value five cannot be chosen for the entering Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Thundering Broodwagon"];
+covers = ["603.6a", "701.8a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "817464d8-1e2d-4e12-96f8-5c7ec9b3e681" as $card { owner = A; zone = hand; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcad5b83-5513-4455-a9c9-716281505eaa" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $five;
+}

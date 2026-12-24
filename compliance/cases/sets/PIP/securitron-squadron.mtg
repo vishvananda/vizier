@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.securitron-squadron";
+case = "Squad paid once makes a copy that gets two counters, one from each Squadron";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Securitron Squadron"];
+covers = ["702.157a", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "96312b75-3110-4506-9f95-0c6c17d9da11" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 1; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

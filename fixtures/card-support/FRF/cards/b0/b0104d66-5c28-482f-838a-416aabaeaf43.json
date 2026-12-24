@@ -5,8 +5,16 @@
   "collector_numbers": [
     "127"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.FRF.destructor-dragon",
+    "set.FRF.destructor-dragon-creature",
+    "set.FRF.destructor-dragon-ground-block",
+    "set.FRF.destructor-dragon-ground-no-block"
+  ]
 }

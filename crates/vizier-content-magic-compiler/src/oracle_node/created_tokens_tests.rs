@@ -1,0 +1,103 @@
+//! Tokens that a later instruction reads, and power and toughness that the
+//! creating instruction gives.
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    CREATED_OBJECTS_CAPTURE, NativeRegistry, Operation, Program, ProposalKind, Register,
+};
+
+use super::frame::{NodeAbility, NodeBody};
+use super::tests::audit;
+
+fn spell(text: &str) -> NodeBody {
+    let mut audits = audit("Sorcery", text);
+    let Some(NodeAbility::Spell(body)) = audits[0].lowered.take() else {
+        panic!("{text} did not lower: {audits:?}");
+    };
+    vizier_rules::verify(&body.program, &NativeRegistry::default()).expect("a verified program");
+    body
+}
+
+fn creation_result(program: &Program) -> Option<Register> {
+    program.operations.iter().find_map(|operation| {
+        if let Operation::ProposeEventWithResult {
+            out,
+            kind: ProposalKind::CreateToken,
+            ..
+        } = operation
+        {
+            Some(*out)
+        } else {
+            None
+        }
+    })
+}
+
+fn refuses(text: &str) -> bool {
+    !audit("Sorcery", text)[0].refusals.is_empty()
+}
+
+#[test]
+fn a_later_effect_reads_the_result_of_the_creation() {
+    for text in [
+        "Create two 1/1 red Goblin creature tokens. Those tokens gain haste until end of turn.",
+        "Create a 0/0 green and blue Fractal creature token. Put three +1/+1 counters on it.",
+    ] {
+        let body = spell(text);
+        assert!(creation_result(&body.program).is_some(), "{text}");
+    }
+    // Nothing reads the tokens, so the proposal keeps no result.
+    let body = spell("Create two 1/1 red Goblin creature tokens.");
+    assert!(creation_result(&body.program).is_none());
+}
+
+#[test]
+fn a_delayed_movement_captures_exactly_the_created_tokens() {
+    let body = spell(
+        "Create three 2/2 white Knight creature tokens. Exile them at the beginning of the next cleanup step.",
+    );
+    let created = creation_result(&body.program).expect("a creation result");
+    assert!(body.program.operations.contains(&Operation::Capture {
+        capture_tag: CREATED_OBJECTS_CAPTURE,
+        value: created,
+    }));
+    assert!(body.scheduled.is_some());
+    // The capture would reach a later instruction of the same resolution.
+    assert!(refuses(
+        "Create three 2/2 white Knight creature tokens. Exile them at the beginning of the next cleanup step. You gain 1 life."
+    ));
+}
+
+#[test]
+fn a_given_size_is_the_sixth_input_of_the_creation() {
+    let body = spell(
+        "Create an X/X green Ooze creature token, where X is the number of creatures you control.",
+    );
+    assert_eq!(body.tokens[0].size_at_creation, [true, true]);
+    assert!(body.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ProposeEvent { kind: ProposalKind::CreateToken, inputs } if inputs.len() == 6
+    )));
+    let printed = spell("Create a 3/3 green Ooze creature token.");
+    assert_eq!(printed.tokens[0].size_at_creation, [false, false]);
+}
+
+#[test]
+fn a_noncreature_token_needs_no_power_and_toughness() {
+    let body = spell("Create a colorless artifact token named Scrap.");
+    assert_eq!(
+        body.tokens[0].permanent_types,
+        [crate::PermanentType::Artifact]
+    );
+}
+
+#[test]
+fn one_value_serves_only_numbers_that_read_the_same_expression() {
+    use super::tokens::created::size;
+    let x = ir::Expr::AnnouncedX;
+    let one = ir::Expr::Constant(1);
+    assert_eq!(size(&x, &x).map(|size| size.given), Some([true, true]));
+    assert_eq!(size(&one, &x).map(|size| size.given), Some([false, true]));
+    assert_eq!(size(&x, &one).map(|size| size.printed), Some([0, 1]));
+    assert!(size(&x, &ir::Expr::EventAmount).is_none());
+}

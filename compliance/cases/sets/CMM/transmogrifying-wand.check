@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.counter["charge"] = 2;
+$card.tapped = true;
+$bear.zone = B.graveyard;
+$created_token_1.controller = B;
+$created_token_1.owner = B;
+$created_token_1.power = 2;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Ox"];
+$created_token_1.card_types = ["Creature"];
+A.mana[0].amount = absent;

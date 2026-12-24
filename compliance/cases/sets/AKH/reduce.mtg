@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.AKH.reduce";
+case = "Reduce counters a spell unless three is paid, and Rubble keeps three lands tapped through their untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Reduce // Rubble"];
+covers = ["118.12a", "702.127a", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "cac993d5-28a1-48b6-9c2f-f216cb5f521d" as $card { owner = A; zone = hand; }
+  card oracle "cac993d5-28a1-48b6-9c2f-f216cb5f521d" as $second { owner = A; zone = hand; }
+  card oracle "beab66e0-2b6c-478f-ba42-8c0c216a527e" as $h1 { owner = B; zone = hand; }
+  card oracle "beab66e0-2b6c-478f-ba42-8c0c216a527e" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B cast $h1 targeting B hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$h1]; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $h2 targeting B hold;
+  B pass priority;
+  A cast $second hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$h2]; };
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$w1, $w2, $w3]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OGW.vampire-envoy";
+case = "The controller gains 1 life when the Envoy becomes tapped by attacking, and nothing for another attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Vampire Envoy"];
+covers = ["603.2", "508.1f", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cfc50aef-b17b-4fc1-af07-fe43b89689b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $other] at B;
+}

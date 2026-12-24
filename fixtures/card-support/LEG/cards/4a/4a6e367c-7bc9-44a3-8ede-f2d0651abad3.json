@@ -5,8 +5,15 @@
   "collector_numbers": [
     "270"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.LEG.xira-arien",
+    "set.LEG.xira-arien-air",
+    "set.LEG.xira-arien-ground"
+  ]
 }

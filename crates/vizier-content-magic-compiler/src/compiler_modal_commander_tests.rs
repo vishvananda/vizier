@@ -1,5 +1,5 @@
 //! Conditional modes compose arbitrary supported instructions without source identity.
-use crate::{CoverageStatus, NumberExpr, NumberVariable};
+use crate::CoverageStatus;
 
 const HEADER: &str =
     "Choose one. If you control a commander as you cast this spell, you may choose both instead.";
@@ -57,10 +57,17 @@ pub(crate) fn commander_modes_lower_render_and_roundtrip_without_source_text() {
                     .any(|op| matches!(op, vizier_rules::Operation::NativeCall { .. }))
             }));
             if second.contains("twice X") {
-                let x = NumberExpr::Variable(NumberVariable::ChosenX);
-                assert!(matches!(choice.modes[1].effects.as_slice(),
-                [crate::EffectSpec::Primitive(crate::EffectPrimitive::Mill { count, .. })]
-                if *count == NumberExpr::Add(Box::new(x.clone()), Box::new(x))));
+                use vizier_rules::{Operation, SelectorKind};
+                let program = &card.abilities[0].modes[1].program;
+                let [_, x] = program.parameters.as_slice() else {
+                    panic!("mill mode must take the target player and X");
+                };
+                assert_eq!(x.value_type, vizier_rules::ValueType::Int);
+                assert!(program.operations.windows(3).any(|ops| matches!(ops, [
+                    Operation::ConstInt { out: two, value: 2 },
+                    Operation::CheckedMultiply { out: count, left, right },
+                    Operation::Select { selector:SelectorKind::TopObjectsInRegion, inputs, .. }
+                ] if left == two && right == x && inputs.get(1) == Some(count))));
             }
             card.abilities[0].source.clear();
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();

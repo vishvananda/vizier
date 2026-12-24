@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GPT.parallectric-feedback";
+case = "Parallectric Feedback deals 6 damage to the controller of a creature spell with mana value 6, which stays on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Parallectric Feedback"];
+covers = ["202.3", "608.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { green: 2, colorless: 4 };
+  card oracle "a01071c5-aca5-4faa-8a8a-30b50b642f42" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $wurm hold;
+  B pass priority;
+  A cast $card targeting $wurm hold;
+  A pass priority;
+  B pass priority;
+}

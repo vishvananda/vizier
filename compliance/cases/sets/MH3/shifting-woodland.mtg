@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.shifting-woodland";
+case = "Without a Forest the Woodland enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Shifting Woodland"];
+covers = ["614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c2a4fe5-43e8-4e20-bef2-0278d18afc4b" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+}

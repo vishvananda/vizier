@@ -5,8 +5,15 @@
   "collector_numbers": [
     "159"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.TLA.war-balloon",
+    "set.TLA.war-balloon-crew",
+    "set.TLA.war-balloon-two"
+  ]
 }

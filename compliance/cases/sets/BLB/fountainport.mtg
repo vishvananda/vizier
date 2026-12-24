@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.fountainport";
+case = "One Fountainport makes a Treasure, a second sacrifices it to draw one card, and a third adds colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Fountainport"];
+covers = ["602.2b", "605.1a", "111.10a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "94e8b0a9-44a1-4dce-8d44-78681ae638a1" as $maker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94e8b0a9-44a1-4dce-8d44-78681ae638a1" as $drawer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94e8b0a9-44a1-4dce-8d44-78681ae638a1" as $mana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A activate $maker ability printed 4;
+  A activate $drawer ability printed 2 choosing { sacrifice = $created_token_1; };
+  A activate $mana ability printed 1;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DFT.debris-beetle";
+case = "The Beetle enters: the opponent loses 3 life and its controller gains 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Debris Beetle"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2b15d571-2f90-44f7-9153-20ed51253045" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

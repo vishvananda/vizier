@@ -5,8 +5,15 @@
   "collector_numbers": [
     "51"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.subtype_change.animation_ends_at_cleanup",
+    "foundation.temporary_grants.lost_flying_is_blocked"
+  ],
+  "set_cases": [
+    "set.TMT.retro-mutation",
+    "set.TMT.retro-mutation-attack",
+    "set.TMT.retro-mutation-other"
+  ]
 }

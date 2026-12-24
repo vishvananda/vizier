@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.ability_kinds.overload_returns_each";
+case = "An overloaded Cyclonic Rift returns each nonland permanent that A does not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "overload"];
+covers = ["601.2b", "702.96a", "702.96b"];
+
+state {
+  mana A = { blue: 1, colorless: 6 };
+  card oracle "d75b9c82-1b49-4c3e-a1b5-aeef57d6644b" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; };
+}

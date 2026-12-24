@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.object_filters.black_creature_cards";
+case = "Crypt of Agadeem adds black mana for each black creature card in its controllers graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "persistence:object-filters-black-creature-cards"];
+covers = ["105.2", "106.4", "605.1a"];
+
+state {
+  card oracle "4fe8af73-c84a-44bd-9739-ee5c8b027874" as $crypt { owner = A; controller = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $first { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $theirs { owner = B; zone = graveyard; }
+  card oracle "08dcda8e-704d-444e-a7ca-34586a7f42a7" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $crypt ability printed 3;
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [A];
+  A pass priority;
+  B pass priority;
+}

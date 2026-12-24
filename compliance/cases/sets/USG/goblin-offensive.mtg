@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.USG.goblin-offensive";
+case = "Goblin Offensive with X equal to three creates three red Goblins";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Goblin Offensive"];
+covers = ["107.3a", "601.2b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  card oracle "25cb5c86-83cd-4a06-b0d1-a0f6fc9158a6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

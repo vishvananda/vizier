@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NCC.indrik-stomphowler";
+case = "One Stomphowler destroys an artifact and another destroys an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Indrik Stomphowler"];
+covers = ["603.6a", "701.8a", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "de47a1e8-9c69-4af6-9d72-1bdd41352b32" as $card { owner = A; zone = hand; }
+  card oracle "de47a1e8-9c69-4af6-9d72-1bdd41352b32" as $card2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+  A pass priority; B pass priority;
+  A cast $card2;
+  A choose for $card2 choice 0 = $ench;
+  A pass priority; B pass priority;
+}

@@ -1,25 +1,6 @@
 //! CR 702.92: an untargeted entry trigger with a fixed Germ definition.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectPrimitive, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectPrimitive, EffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(super) fn living_weapon() -> (AbilityAst, &'static str, &'static str) {
-    let token = crate::compiler_token::creature_token(
-        "Phyrexian Germ Token",
-        vec![crate::ManaColor::Black],
-        &["Phyrexian", "Germ"],
-        0,
-        0,
-    );
-    (
-        crate::compiler_triggers::source_zone_change_effect_ast(
-            None,
-            Some(AbilityZone::Battlefield),
-            EffectSpec::Primitive(EffectPrimitive::TokenCreationWithSourceAttachment { token }),
-        ),
-        "keyword.living_weapon",
-        "keyword.living_weapon",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [EffectSpec::Primitive(EffectPrimitive::TokenCreationWithSourceAttachment { .. })] =

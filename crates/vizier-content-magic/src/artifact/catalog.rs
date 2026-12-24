@@ -10,7 +10,7 @@ use vizier_content_codec::program::{
 use vizier_rules::{DurationKind, Operation, Register, SelectorKind};
 #[path = "catalog_additional_cost_validation.rs"]
 mod additional_cost_validation;
-use additional_cost_validation::validate_additional_costs;
+use additional_cost_validation::{validate_ability_costs, validate_additional_costs};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
@@ -42,6 +42,8 @@ const MAX_NUMBER_DEPTH: usize = 64;
 mod ability_owner;
 #[path = "catalog_activation_condition.rs"]
 mod activation_condition;
+#[path = "catalog_activation_cost.rs"]
+mod activation_cost;
 #[path = "catalog_activation_timing.rs"]
 mod activation_timing;
 #[path = "catalog_additional_cost.rs"]
@@ -50,10 +52,14 @@ mod additional_cost;
 mod additional_cost_counters;
 #[path = "catalog_craft.rs"]
 mod craft;
+#[path = "catalog_display.rs"]
+mod display;
 #[path = "catalog_target_controller.rs"]
 mod target_controller;
 #[path = "catalog_target_dependencies.rs"]
 mod target_dependencies;
+#[path = "catalog_trigger_rule.rs"]
+mod trigger_rule;
 use target_dependencies::validate_target_dependencies;
 #[path = "catalog_adventure_keywords.rs"]
 mod adventure_keywords;
@@ -76,6 +82,8 @@ mod face_codec;
 mod face_keyword_scope;
 #[path = "catalog_finish.rs"]
 mod finish;
+#[path = "catalog_flashback_costs.rs"]
+mod flashback_costs;
 #[path = "catalog_freerunning.rs"]
 mod freerunning;
 #[path = "catalog_gift.rs"]
@@ -199,6 +207,7 @@ fn encode_base_with(
     let includes_miracle = miracle::encode_header(&mut encoder, &catalog.faces);
     let includes_escape = escape::encode_header(&mut encoder, &catalog.faces);
     let includes_graveyard_discard = graveyard_discard::encode_header(&mut encoder, &catalog.faces);
+    let includes_flashback_costs = flashback_costs::encode_header(&mut encoder, &catalog.faces);
 
     let (
         includes_static_supertype,
@@ -293,7 +302,11 @@ fn encode_base_with(
     if includes_graveyard_discard {
         graveyard_discard::encode(&mut encoder, &catalog.faces)?;
     }
-    token_presentation::encode(&mut encoder, &catalog.tokens)?;
+    if includes_flashback_costs {
+        flashback_costs::encode(&mut encoder, &catalog.faces)?;
+    }
+    // Only the rows of a release part come without the registries.
+    token_presentation::encode(&mut encoder, &catalog.tokens, !registries)?;
     Ok(encoder.finish())
 }
 pub(super) fn decode(bytes: &[u8], local: bool) -> Result<DefinitionCatalog, ArtifactError> {
@@ -327,6 +340,7 @@ fn decode_base_parts(
     let (includes_escape, bytes) = escape::decode_header(&mut decoder, bytes)?;
     let (includes_graveyard_discard, bytes) =
         graveyard_discard::decode_header(&mut decoder, bytes)?;
+    let (includes_flashback_costs, bytes) = flashback_costs::decode_header(&mut decoder, bytes)?;
 
     let (
         includes_required_supertypes,
@@ -421,6 +435,9 @@ fn decode_base_parts(
     }
     if includes_graveyard_discard {
         graveyard_discard::decode(&mut decoder, &mut faces)?;
+    }
+    if includes_flashback_costs {
+        flashback_costs::decode(&mut decoder, &mut faces)?;
     }
     token_presentation::decode(&mut decoder, &mut tokens)?;
     decoder.finish()?;
@@ -523,27 +540,49 @@ fn encode_card(
             crate::CardDeckRestriction::RequiresAnte => 1,
             crate::CardDeckRestriction::CanBeCommander => 2,
             crate::CardDeckRestriction::UnlimitedCopies => 3,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::Partner) => 4,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::CharacterSelect) => 5,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::FatherAndSon) => 6,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::FriendsForever) => 7,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::Survivors) => 8,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::With(_)) => 9,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::ChooseBackground) => 10,
+            crate::CardDeckRestriction::Partner(crate::PartnerAbility::DoctorsCompanion) => 11,
+            crate::CardDeckRestriction::CommanderPair(_) => 12,
+            crate::CardDeckRestriction::CommanderDeck(_) => 13,
+            crate::CardDeckRestriction::CopyLimit(_) => 14,
         });
+        if let crate::CardDeckRestriction::CopyLimit(limit) = restriction {
+            encoder.u8(*limit);
+        }
+        if let crate::CardDeckRestriction::CommanderPair(pairing) = restriction {
+            encoder.u8(pairing.code());
+        }
+        if let crate::CardDeckRestriction::CommanderDeck(allowance) = restriction {
+            encoder.u8(allowance.code());
+        }
+        if let crate::CardDeckRestriction::Partner(crate::PartnerAbility::With(name)) = restriction
+        {
+            encode_id(encoder, *name);
+        }
     }
     encoder.len(card.casting_restrictions.len())?;
     for restriction in &card.casting_restrictions {
         encoder.u8(match restriction {
-            crate::CardCastingRestriction::OpponentTurnBeforeAttackers => 1,
             crate::CardCastingRestriction::DeclareBlockersStep => 2,
             crate::CardCastingRestriction::CombatBeforeBlockers => 3,
             crate::CardCastingRestriction::BeforeCombatDamage => 4,
-            crate::CardCastingRestriction::DeclareAttackersStep => 5,
-            crate::CardCastingRestriction::BeforeBlockers => 6,
-            crate::CardCastingRestriction::CombatOnYourTurnBeforeBlockers => 7,
-            crate::CardCastingRestriction::OpponentUpkeep => 8,
             crate::CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
-            crate::CardCastingRestriction::ControlledSnowLand => 10,
-            crate::CardCastingRestriction::DeclareAttackersStepIfAttacked => 11,
             crate::CardCastingRestriction::NoUntappedPermanentTargets => 12,
+            crate::CardCastingRestriction::NoUntappedCreatureTargets => 13,
         });
     }
     Ok(())
 }
+const fn partner(form: crate::PartnerAbility) -> crate::CardDeckRestriction {
+    crate::CardDeckRestriction::Partner(form)
+}
+
 fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardDefinition, ArtifactError> {
     Ok(CardDefinition {
         id: decode_id(decoder)?,
@@ -570,24 +609,39 @@ fn decode_card(decoder: &mut Decoder<'_>, local: bool) -> Result<CardDefinition,
                 1 => Ok(crate::CardDeckRestriction::RequiresAnte),
                 2 => Ok(crate::CardDeckRestriction::CanBeCommander),
                 3 => Ok(crate::CardDeckRestriction::UnlimitedCopies),
+                4 => Ok(partner(crate::PartnerAbility::Partner)),
+                5 => Ok(partner(crate::PartnerAbility::CharacterSelect)),
+                6 => Ok(partner(crate::PartnerAbility::FatherAndSon)),
+                7 => Ok(partner(crate::PartnerAbility::FriendsForever)),
+                8 => Ok(partner(crate::PartnerAbility::Survivors)),
+                9 => Ok(partner(crate::PartnerAbility::With(decode_id(decoder)?))),
+                10 => Ok(partner(crate::PartnerAbility::ChooseBackground)),
+                11 => Ok(partner(crate::PartnerAbility::DoctorsCompanion)),
+                12 => {
+                    let code = decoder.u8()?;
+                    crate::CommanderPairing::from_code(code)
+                        .map(crate::CardDeckRestriction::CommanderPair)
+                        .ok_or_else(|| unknown("commander_pairing", code))
+                }
+                13 => {
+                    let code = decoder.u8()?;
+                    crate::CommanderAllowance::from_code(code)
+                        .map(crate::CardDeckRestriction::CommanderDeck)
+                        .ok_or_else(|| unknown("commander_allowance", code))
+                }
+                14 => Ok(crate::CardDeckRestriction::CopyLimit(decoder.u8()?)),
                 tag => Err(unknown("card_deck_restriction", tag)),
             })?
             .into_iter()
             .collect(),
         casting_restrictions: decoder
             .vec(|decoder| match decoder.u8()? {
-                1 => Ok(crate::CardCastingRestriction::OpponentTurnBeforeAttackers),
                 2 => Ok(crate::CardCastingRestriction::DeclareBlockersStep),
                 3 => Ok(crate::CardCastingRestriction::CombatBeforeBlockers),
                 4 => Ok(crate::CardCastingRestriction::BeforeCombatDamage),
-                5 => Ok(crate::CardCastingRestriction::DeclareAttackersStep),
-                6 => Ok(crate::CardCastingRestriction::BeforeBlockers),
-                7 => Ok(crate::CardCastingRestriction::CombatOnYourTurnBeforeBlockers),
-                8 => Ok(crate::CardCastingRestriction::OpponentUpkeep),
                 9 => Ok(crate::CardCastingRestriction::NoPermanentNamedOnBattlefield),
-                10 => Ok(crate::CardCastingRestriction::ControlledSnowLand),
-                11 => Ok(crate::CardCastingRestriction::DeclareAttackersStepIfAttacked),
                 12 => Ok(crate::CardCastingRestriction::NoUntappedPermanentTargets),
+                13 => Ok(crate::CardCastingRestriction::NoUntappedCreatureTargets),
                 tag => Err(unknown("card_casting_restriction", tag)),
             })?
             .into_iter()
@@ -605,6 +659,7 @@ fn encode_ability(
     encoder.u32(ability.ordinal);
     let kind = ability_kind_tag(ability.kind);
     encoder.u8(kind
+        | (u8::from(ability.trigger_rule.is_some()) << 5)
         | (u8::from(ability.named_conjure_definition.is_some()) << 6)
         | (u8::from(ability.emblem_definition.is_some()) << 7));
     if let Some(definition) = ability.emblem_definition {
@@ -632,6 +687,7 @@ fn encode_ability(
             crate::ActivationSourceDisposition::Sacrifice => 1,
             crate::ActivationSourceDisposition::Exile => 2,
             crate::ActivationSourceDisposition::Discard => 3,
+            crate::ActivationSourceDisposition::Cycle => 4,
         });
         encoder.option(activation.source_counter_cost.as_ref(), |encoder, cost| {
             encoder.u8(counter_kind_tag(cost.counter));
@@ -647,8 +703,16 @@ fn encode_ability(
                 Some(crate::ActivationManaCost::SourceObjectManaCost) => 12,
             }
             | (u8::from(activation.loyalty_cost.is_some()) << 4)
-            | (u8::from(activation.untaps_source) << 5);
+            | (u8::from(activation.untaps_source) << 5)
+            | (u8::from(activation.cost_adjustment.is_some()) << 6)
+            | (u8::from(activation.mana_colors_among.is_some()) << 7);
         encoder.u8(flags);
+        if let Some(predicate) = &activation.mana_colors_among {
+            values::encode_target_predicate(encoder, predicate)?;
+        }
+        if let Some(adjustment) = activation.cost_adjustment {
+            activation_cost::encode(encoder, adjustment);
+        }
         if let Some(cost) = activation.loyalty_cost {
             loyalty::encode(encoder, cost);
         }
@@ -702,6 +766,9 @@ fn encode_ability(
         Ok(())
     })?;
     encoder.option(ability.trigger.as_deref(), encode_trigger)?;
+    if let Some(rule) = ability.trigger_rule.as_deref() {
+        trigger_rule::encode(encoder, rule)?;
+    }
     encode_resolution_payment(encoder, ability.resolution_payment.as_deref())?;
     encode_resolution_sacrifice(encoder, ability.resolution_sacrifice.as_deref())?;
     encode_resolution_object_choice(encoder, ability.resolution_object_choice.as_deref())?;
@@ -736,7 +803,25 @@ fn encode_ability(
     })?;
     encode_ids(encoder, &ability.token_definitions)?;
     encode_id(encoder, ability.mechanic);
-    encode_program_bindings(encoder, &ability.programs)
+    encode_program_bindings(encoder, &ability.programs)?;
+    // A trailing section: a row without a body encodes as before. The byte 2
+    // is no presence byte of the display template that follows.
+    if let Some(body) = ability.programs.event_body {
+        encoder.u8(EVENT_BODY_MARKER);
+        encode_id(encoder, body);
+    }
+    display::encode(encoder, ability.display.as_deref())
+}
+
+const EVENT_BODY_MARKER: u8 = 2;
+
+/// The body of a replaced event, if the row has the section.
+fn decode_event_body(decoder: &mut Decoder<'_>) -> Result<Option<crate::ProgramId>, ArtifactError> {
+    if decoder.clone().u8()? != EVENT_BODY_MARKER {
+        return Ok(None);
+    }
+    decoder.u8()?;
+    decode_id(decoder).map(Some)
 }
 fn decode_ability(
     decoder: &mut Decoder<'_>,
@@ -748,7 +833,7 @@ fn decode_ability(
     let owner = ability_owner::decode(decoder)?;
     let ordinal = decoder.u32()?;
     let kind_flags = decoder.u8()?;
-    let kind = decode_ability_kind(kind_flags & 0x3f)?;
+    let kind = decode_ability_kind(kind_flags & 0x1f)?;
     let emblem_definition = (kind_flags & 0x80 != 0)
         .then(|| decode_id(decoder))
         .transpose()?;
@@ -778,6 +863,7 @@ fn decode_ability(
                     1 => crate::ActivationSourceDisposition::Sacrifice,
                     2 => crate::ActivationSourceDisposition::Exile,
                     3 => crate::ActivationSourceDisposition::Discard,
+                    4 => crate::ActivationSourceDisposition::Cycle,
                     tag => return Err(unknown("activation source disposition", tag)),
                 };
                 let source_counter_cost = decoder.option(|decoder| {
@@ -787,9 +873,12 @@ fn decode_ability(
                     })
                 })?;
                 let flags = decoder.u8()?;
-                if flags & !0b11_1111 != 0 {
-                    return Err(unknown("activation flags", flags));
-                }
+                let mana_colors_among = (flags & 128 != 0)
+                    .then(|| values::decode_target_predicate(decoder))
+                    .transpose()?;
+                let cost_adjustment = (flags & 64 != 0)
+                    .then(|| activation_cost::decode(decoder))
+                    .transpose()?;
                 let loyalty_cost = (flags & 16 != 0)
                     .then(|| loyalty::decode(decoder))
                     .transpose()?;
@@ -837,6 +926,8 @@ fn decode_ability(
                         tag => return Err(unknown("activation tracking", tag)),
                     },
                     authority: decode_activation_authority(decoder.u8()?)?,
+                    cost_adjustment,
+                    mana_colors_among,
                 })
             })?
             .map(Box::new),
@@ -852,6 +943,10 @@ fn decode_ability(
         variable_maximum: decoder.option(variable_maximum::decode)?,
         trigger: decoder
             .option(|decoder| decode_trigger(decoder, includes_required_supertypes))?
+            .map(Box::new),
+        trigger_rule: (kind_flags & 0x20 != 0)
+            .then(|| trigger_rule::decode(decoder))
+            .transpose()?
             .map(Box::new),
         resolution_payment: decode_resolution_payment(decoder)?.map(Box::new),
         resolution_sacrifice: decode_resolution_sacrifice(decoder)?.map(Box::new),
@@ -880,7 +975,12 @@ fn decode_ability(
         link: decoder.option(decode_link)?,
         token_definitions: decode_ids(decoder)?,
         mechanic: decode_id(decoder)?,
-        programs: decode_program_bindings(decoder)?,
+        programs: {
+            let mut programs = decode_program_bindings(decoder)?;
+            programs.event_body = decode_event_body(decoder)?;
+            programs
+        },
+        display: display::decode(decoder)?,
     })
 }
 fn encode_token(encoder: &mut Encoder, token: &TokenDefinition) -> Result<(), ArtifactError> {
@@ -906,10 +1006,12 @@ fn decode_token(decoder: &mut Decoder<'_>) -> Result<TokenDefinition, ArtifactEr
         type_line: decode_type_line(decoder)?,
         power: decode_option_number(decoder)?,
         toughness: decode_option_number(decoder)?,
+        loyalty: None,
         abilities: decode_ids(decoder)?,
         keywords: decode_ids(decoder)?,
         abilities_as_sentence: false,
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
     })
 }
 fn encode_cost(encoder: &mut Encoder, cost: &ManaCostExpr) -> Result<(), ArtifactError> {
@@ -976,8 +1078,10 @@ pub(super) use reference_validation::validate_catalog;
 
 #[path = "catalog_target_validation.rs"]
 mod target_validation;
+pub(crate) use target_validation::validate_matching_predicate;
 use target_validation::{
-    validate_target_predicate, validate_target_predicate_preserving_subtype_order,
+    validate_target_counts, validate_target_predicate,
+    validate_target_predicate_preserving_subtype_order,
 };
 include!("catalog_test_modules.rs");
 

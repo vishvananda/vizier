@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.card_layers.maskwood_goblin_spell";
+case = "Maskwood Nexus makes a creature spell a Goblin that Goblin Warchief reduces";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-maskwood-goblin-spell"];
+covers = ["613.1d", "601.2f", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $mask { owner = A; controller = A; zone = battlefield; }
+  card oracle "39882df0-c20f-469d-94ba-1617224e71a1" as $chief { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

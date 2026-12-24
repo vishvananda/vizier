@@ -5,8 +5,15 @@
   "collector_numbers": [
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.cost_parts.counter_removed"
+  ],
+  "set_cases": [
+    "set.ECC.hoofprints-of-the-stag",
+    "set.ECC.hoofprints-of-the-stag-own-turn",
+    "set.ECC.hoofprints-of-the-stag-their-turn"
+  ]
 }

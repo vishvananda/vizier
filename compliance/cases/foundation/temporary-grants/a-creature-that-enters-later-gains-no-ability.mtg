@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_creature_that_enters_later_gains_no_ability";
+case = "Shade's Breath gives no ability to a creature that enters after it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-creature-that-enters-later-gains-no-ability"];
+covers = ["611.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, green: 1, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b4a4de7-ec26-45ab-a460-e6c005000bf0" as $breath { owner = A; zone = hand; }
+  card oracle "f9ca35e1-24c5-46f4-a666-0dfe2c920e8b" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $breath;
+  A cast $late;
+  checkpoint;
+  A activate $bears ability printed 1;
+  A activate $late ability printed 1;
+}

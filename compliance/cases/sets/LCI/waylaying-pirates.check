@@ -1,0 +1,11 @@
+legal;
+$first.zone = battlefield;
+$ring.zone = battlefield;
+$card.zone = battlefield;
+$victim.tapped = true;
+$victim.counter["stun"] = 1;
+$idle.tapped = false;
+$idle.counter["stun"] = absent;
+$theirs.tapped = false;
+$theirs.counter["stun"] = absent;
+stack.objects = [];

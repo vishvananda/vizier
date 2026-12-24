@@ -122,10 +122,7 @@ fn sparse_iteration_equality_and_admission_distinguish_indices_from_positions() 
 
 #[test]
 fn selecting_all_dense_rows_keeps_artifact_bytes_and_hashes() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let original = crate::test_packs::slice();
     let mut selected = original.clone();
     macro_rules! select_all {
         ($($field:ident),+) => { $(
@@ -160,10 +157,7 @@ fn selecting_all_dense_rows_keeps_artifact_bytes_and_hashes() {
 
 #[test]
 fn sparse_cost_and_program_indices_enter_hashes_and_cannot_use_whole_pack_format() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let original = crate::test_packs::slice();
     let mut first = original.clone();
     first.catalog.costs =
         CatalogTable::from_indexed(vec![(3, original.catalog.costs[0].clone())]).unwrap();

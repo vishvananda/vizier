@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ODY.spiritualize";
+case = "Spiritualize lets its caster gain the damage that the targeted creature of the opponent deals, and no other damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Spiritualize"];
+covers = ["603.2", "119.3", "510.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "15c4a13e-33ae-4d08-bb1a-535d8b82ca07" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card targeting $wurm;
+  A attack [$crab, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $crab];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

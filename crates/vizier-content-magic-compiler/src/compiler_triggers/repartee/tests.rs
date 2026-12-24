@@ -47,10 +47,7 @@ pub(crate) fn repartee_effects_compile_render_and_roundtrip() {
             let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
-            assert_eq!(
-                report.plain_text(&catalog).unwrap(),
-                text.replace("two +1/+1", "2 +1/+1")
-            );
+            assert_eq!(report.plain_text(&catalog).unwrap(), text);
         }
     }
 }

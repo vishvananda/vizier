@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.power = 2;
+$card.toughness = 2;
+$mine.zone = A.hand;
+$theirs.zone = B.hand;
+$bear.zone = A.graveyard;
+$theirbear.zone = B.graveyard;
+$alive.zone = battlefield;
+A.mana[0].amount = absent;
+stack.objects = [];

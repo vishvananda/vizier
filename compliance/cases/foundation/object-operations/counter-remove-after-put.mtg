@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object_operations.counter_remove_after_put";
+case = "The fifth hatchling counter is counted and removed in the same resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations", "persistence:object-operations-counter-remove-after-put"];
+covers = ["122.1", "608.2c", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53175678-1f5c-4889-9086-66381b3ddc3a" as $subject { owner = A; controller = A; zone = battlefield; counters = {"hatchling": 3}; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  checkpoint;
+  A activate $subject ability printed 2;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.player_events2.parallax_dementia_destroys_its_last_host";
+case = "Parallax Dementia destroys the creature that it enchanted when it left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.10a", "608.2h", "702.32a"];
+
+state {
+  mana A = { black: 1, green: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ec7a7fb-0bf9-47fa-af2b-5b13b3af3947" as $dementia { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dementia targeting $bears;
+  A cast $naturalize targeting $dementia;
+}

@@ -465,6 +465,7 @@ class CardSetTests(unittest.TestCase):
                 json.dumps({"oracle_id": ORACLE_A, "name": "Shared", "set": "ARN"}) + "\n"
                 + json.dumps({"oracle_id": ORACLE_B, "name": "Other", "set": "ARN"}) + "\n"
             )
+            context.audit.write_text(json.dumps({"cards": []}))
             supported = root / "supported.jsonl"
             supported.write_text(json.dumps({"oracle_id": ORACLE_A, "name": "Shared"}) + "\n")
             records = [
@@ -475,6 +476,25 @@ class CardSetTests(unittest.TestCase):
                 context, records, supported
             ).decode().splitlines()]
             self.assertEqual([row["oracle_id"] for row in rows], [ORACLE_A])
+
+    def test_set_playtest_view_holds_the_cards_that_its_cards_name(self) -> None:
+        """A set can print a card that names a card of another set (rule 111.11)."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            context = card_set.set_context("ARN", root)
+            context.candidates.parent.mkdir(parents=True)
+            nest = {"oracle_id": ORACLE_B, "name": "Nest"}
+            context.candidates.write_text(json.dumps(nest) + "\n")
+            named = [{"oracle_id": ORACLE_A, "name": "Shared"}]
+            context.audit.write_text(json.dumps({"cards": [{**nest, "named_cards": named}]}))
+            supported = root / "supported.jsonl"
+            supported.write_text(json.dumps(nest) + "\n" + json.dumps(named[0]) + "\n")
+            records = [{**nest, "import_status": "compiled"}]
+            rows = card_set.playtest_source(context, records, supported).decode().splitlines()
+            self.assertEqual({json.loads(row)["name"] for row in rows}, {"Nest", "Shared"})
+            supported.write_text(json.dumps(nest) + "\n")
+            with self.assertRaisesRegex(ValueError, "names Shared, which is not supported"):
+                card_set.playtest_source(context, records, supported)
 
     def test_batch_playtest_matches_single_sets_and_shares_reads(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -491,6 +511,7 @@ class CardSetTests(unittest.TestCase):
                 context.candidates.write_text(
                     json.dumps({"oracle_id": oracle_id, "name": code, "set": code}) + "\n"
                 )
+                context.audit.write_text(json.dumps({"cards": []}))
                 records[code] = [{"oracle_id": oracle_id, "name": code, "import_status": "compiled"}]
 
             def run(codes: list[str], directory: str) -> dict[str, bytes]:
@@ -513,7 +534,7 @@ class CardSetTests(unittest.TestCase):
                     card_set, "shared_support_records", wraps=card_set.shared_support_records
                 ) as shared,
                 mock.patch.object(
-                    card_set, "supported_oracle_ids", wraps=card_set.supported_oracle_ids
+                    card_set, "supported_rows", wraps=card_set.supported_rows
                 ) as supported_reads,
             ):
                 single = {**run(["ARN"], "single"), **run(["ATQ"], "single")}

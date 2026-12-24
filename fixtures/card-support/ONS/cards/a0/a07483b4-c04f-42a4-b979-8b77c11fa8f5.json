@@ -5,8 +5,13 @@
   "collector_numbers": [
     "310"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.meld.unearth_hand_reset"
+  ],
+  "set_cases": [
+    "set.ONS.slate-of-ancestry"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOK.descendant-of-kiyomaro";
+case = "With more cards than the opponent the 3/5 Descendant gains three life on combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Descendant of Kiyomaro"];
+covers = ["611.3a", "613.4c", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "bbf07bec-9c02-455b-885d-7cb5fc77b5de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h1 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h2 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $o1 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B;
+}

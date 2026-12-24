@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.giott-king-of-the-dwarves-strike";
+case = "Giott deals combat damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Giott, King of the Dwarves"];
+covers = ["702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "c629fa91-e13c-494b-a95f-a91b7c52035a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

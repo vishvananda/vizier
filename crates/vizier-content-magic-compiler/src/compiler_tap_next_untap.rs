@@ -2,8 +2,6 @@
 use crate::{AbilitySpec, EffectRecipient, EffectSpec, ReplacementEffectSpec};
 use vizier_rules::{ActionKind, Capability, Operation, Program, Register, ValueType};
 
-pub(super) const MECHANIC: &str = "untap.tap_target_next_step_restriction";
-
 pub(super) fn is_pair(effects: &[EffectSpec]) -> bool {
     matches!(
         effects,

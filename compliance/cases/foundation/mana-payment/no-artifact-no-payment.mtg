@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mana_payment.no_artifact_no_payment";
+case = "Without an artifact to sacrifice no mana is asked for";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-payment", "persistence:mana-payment-no-artifact-no-payment"];
+covers = ["118.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "dd645241-2992-4c4e-a6a8-c2215d2340ae" as $smelter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+}

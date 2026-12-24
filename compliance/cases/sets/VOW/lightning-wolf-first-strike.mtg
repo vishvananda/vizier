@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.lightning-wolf-first-strike";
+case = "Lightning Wolf gains first strike and kills a 5/4 blocker before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Lightning Wolf"];
+covers = ["602.2b", "611.2a", "702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "d50f1ff7-d2bc-4e36-876d-77648f447f5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $card];
+}

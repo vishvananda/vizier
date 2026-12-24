@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.shatter-the-oath";
+case = "Shatter the Oath destroys a creature and an enchantment, and its second Wicked Role replaces the first so the opponent loses one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Shatter the Oath"];
+covers = ["701.8a", "111.10j", "303.7a", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  card oracle "f545870d-b628-4acb-88c7-37c2d72a5a85" as $card { owner = A; zone = hand; }
+  card oracle "f545870d-b628-4acb-88c7-37c2d72a5a85" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$victim]; target_group 2 = [$mine]; };
+  A cast $second choosing { target_group 1 = [$enchantment]; target_group 2 = [$mine]; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIC.shelinda-yevon-acolyte-lifelink";
+case = "Shelinda gains life with her combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Shelinda, Yevon Acolyte"];
+covers = ["702.15b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b06c9a4b-f309-45b3-ae5b-0ce3f067a5cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

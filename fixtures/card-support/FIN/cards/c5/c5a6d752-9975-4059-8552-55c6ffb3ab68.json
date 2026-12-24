@@ -5,8 +5,16 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.draw_discard.trigger_old"
+  ],
+  "set_cases": [
+    "set.FIN.rook-turret",
+    "set.FIN.rook-turret-air",
+    "set.FIN.rook-turret-ground",
+    "set.FIN.rook-turret-nonartifact"
+  ]
 }

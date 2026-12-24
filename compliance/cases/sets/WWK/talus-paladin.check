@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 2;
+$card.power = 4;
+$card.toughness = 5;
+$ally.counter["+1/+1"] = absent;
+A.life = 22;
+B.life = 18;
+$bears.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+stack.objects = [];

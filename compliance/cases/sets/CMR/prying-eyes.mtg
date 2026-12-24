@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMR.prying-eyes";
+case = "Prying Eyes draws four cards and then its caster discards exactly two of the cards then in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Prying Eyes"];
+covers = ["121.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "06b60766-a1fb-4ed0-93f6-8423008f75b4" as $spell { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $old1 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $old2 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib5;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib1;
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = $old1;
+  A choose for $spell choice 0 = $lib1;
+}

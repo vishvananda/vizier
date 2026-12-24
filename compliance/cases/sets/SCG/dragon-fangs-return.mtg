@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.dragon-fangs-return";
+case = "Dragon Fangs stays for a creature of mana value five and returns attached to a creature of mana value six when its owner says yes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Dragon Fangs"];
+covers = ["603.2", "603.6a", "113.6k", "303.4f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, colorless: 12 };
+  mana B = {};
+  card oracle "0131d2ac-d677-45fd-9729-a5428139cb5b" as $card { owner = A; zone = graveyard; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $five { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $again { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $five;
+  A cast $six;
+  A choose for $card choice 0 = false;
+  A cast $again;
+  A choose for $card choice 0 = true;
+}

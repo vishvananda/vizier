@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.careening-mine-cart-crew-exact";
+case = "A creature with power 1 crews Careening Mine Cart";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Careening Mine Cart"];
+covers = ["702.122a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3775748-ff62-469f-916b-8e551ccce23c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 2 choosing { sacrifice = $one; };
+}

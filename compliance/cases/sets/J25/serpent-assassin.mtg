@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J25.serpent-assassin";
+case = "Serpent Assassin may destroy a nonblack creature and its controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Serpent Assassin"];
+covers = ["603.6a", "603.3d", "701.8a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "3bc7d3a7-ddb4-4eaa-882e-404d8f2926fb" as $card { owner = A; zone = hand; }
+  card oracle "3bc7d3a7-ddb4-4eaa-882e-404d8f2926fb" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $prey { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $prey;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

@@ -156,8 +156,11 @@ impl<O, C, T, E> CardLikeRepresentation<O, C, T, E> {
         }
     }
 
-    /// Token substrate, including a copy of a spell that resolves as a permanent.
-    /// Card copies awaiting a cast have no captured copiable spell values.
+    /// Token substrate, or a copy with its copiable values: a copy of a spell,
+    /// which can resolve as a permanent, and a copy of a card that waits to be
+    /// cast. The next check of state-based actions removes such a copy outside
+    /// the stack and the battlefield (rule 704.5e). No check happens while the
+    /// effect that offers the copies resolves (rule 707.12).
     /// For an object that may still be on the stack, use `ObjectState::is_token`.
     #[must_use]
     pub fn is_token(&self) -> bool {
@@ -246,6 +249,10 @@ pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T
         created_by: O,
         /// Front-face colors specified by the creating effect after text changes.
         creation_colors: Option<ColorSet>,
+        /// The X of the definition's power and toughness, given when the
+        /// token was created (111.3). It is part of its copiable values.
+        /// Boxed so `CardSubstrate` stays 32 bytes for ordinary cards.
+        creation_x: Option<Box<i64>>,
     },
     Virtual {
         definition: CardDefId,
@@ -312,6 +319,9 @@ pub struct CopyState<O = ObjectReference, T = Timestamp> {
     pub copiable: CopiableValues,
     pub copied_from: O,
     pub established_at: T,
+    /// Older copy layers that this one hides, oldest first (CR 613.7).
+    /// Their own lists are empty. A copy without a duration keeps none.
+    pub beneath: Vec<CopyState<O, T>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -456,6 +466,14 @@ pub enum StackAbilityKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SneakCostElection;
 
+/// One counter that the payer names for a cost: the permanent and the kind
+/// of the counter (CR 601.2h).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CounterPick {
+    pub object: vizier_core::ObjectId,
+    pub kind: super::CounterKindId,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 #[expect(
     clippy::struct_excessive_bools,
@@ -466,6 +484,8 @@ pub struct StackChoices {
     pub web_slinging: bool,
     /// Locked collect-evidence alternative cost and its graveyard subset.
     pub collect_evidence: Option<(u16, Vec<ObjectReference>)>,
+    /// The other player who chose the modes of this spell (rule 700.2e).
+    pub mode_chooser: Option<vizier_core::PlayerId>,
     /// Ordered text copied onto this spell during casting (CR 702.47).
     pub splices: Vec<super::SplicedText>,
     pub gift: super::GiftPromise,
@@ -475,6 +495,8 @@ pub struct StackChoices {
     /// CR 601.2: locked before the spell is put on the stack; copies were not cast.
     pub cast_outside_sorcery_timing: crate::state::CastTiming,
     pub times_kicked: u32,
+    /// The second printed kicker was one of those kicks.
+    pub second_kicker: crate::state::SecondKickerPayment,
     /// Repeat counts keyed by the exact additional-cost ability elected at casting.
     /// The historical wire field name is retained for replicate and squad alike.
     pub replicate_payments: BTreeMap<vizier_content_magic::AbilityDefId, u32>,
@@ -492,6 +514,9 @@ pub struct StackChoices {
     pub evoked: bool,
     /// The surge alternative cost was elected before this spell was counted.
     pub surged: crate::state::SurgeCost,
+    /// The ability whose offered alternative cost the caster chose (CR 118.9
+    /// and 601.2b).
+    pub offered: Option<vizier_content_magic::AbilityDefId>,
     /// CR 702.119: the emerge alternative cost was elected.
     pub emerged: crate::state::EmergeCost,
     /// Warp alternative cost elected during announcement (CR 702.185).
@@ -516,9 +541,19 @@ pub struct StackChoices {
     pub target_groups: Vec<TargetGroup>,
     pub divisions: Vec<DivisionAssignment>,
     pub ordered_objects: Vec<ObjectReference>,
+    /// The counters that a payment names for its cost, in order. A payment
+    /// is committed whole, so no wait and no stack object keeps them.
+    pub counter_picks: Vec<CounterPick>,
 }
 
 impl StackChoices {
+    /// The kicks that are of the first or only printed kicker.
+    #[must_use]
+    pub fn first_kicks(&self) -> u32 {
+        let second = u32::from(self.second_kicker == crate::state::SecondKickerPayment::Paid);
+        self.times_kicked.saturating_sub(second)
+    }
+
     /// Whether mode announcement completed, including an explicit empty choice.
     #[must_use]
     pub fn modes_announced(&self) -> bool {

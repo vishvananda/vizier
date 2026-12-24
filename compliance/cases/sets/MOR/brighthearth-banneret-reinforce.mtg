@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOR.brighthearth-banneret-reinforce";
+case = "Reinforce puts one counter on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Brighthearth Banneret"];
+covers = ["702.77a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "04120095-74a5-4284-bfba-aeb0b509dc84" as $card { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+}

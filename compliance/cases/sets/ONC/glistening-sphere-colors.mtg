@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ONC.glistening-sphere-colors";
+case = "Five Glistening Spheres make one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Glistening Sphere"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "15679808-baba-4a11-b111-f313ce24197f" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15679808-baba-4a11-b111-f313ce24197f" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15679808-baba-4a11-b111-f313ce24197f" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15679808-baba-4a11-b111-f313ce24197f" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15679808-baba-4a11-b111-f313ce24197f" as $s5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $w { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $u { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $b { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $r { owner = A; zone = hand; }
+  card oracle "8b492764-10b6-4506-be11-22daa9220a91" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $w;
+  A cast $u;
+  A cast $b;
+  A cast $r;
+  A cast $g;
+}

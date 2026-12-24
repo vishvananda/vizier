@@ -215,19 +215,54 @@ fn duration_pack(cost: &str, duration: vizier_content_magic_compiler::EffectDura
     }
     // The equivalent condition-list spelling enters through the existing typed
     // source adapter; it does not require expanding the Oracle pump grammar.
-    conditional_duration_pack(source, vec![creature], duration)
+    conditional_duration_pack(
+        source,
+        vec![creature],
+        duration,
+        vizier_content_magic_compiler::EffectSpec::Pump {
+            power: vizier_content_magic_compiler::NumberExpr::Constant(2),
+            toughness: vizier_content_magic_compiler::NumberExpr::Constant(2),
+            recipient: vizier_content_magic_compiler::EffectRecipient::Target,
+        },
+        vec![
+            (
+                1,
+                vizier_content_magic_compiler::EffectSpec::SetTapped {
+                    tapped: false,
+                    recipient: vizier_content_magic_compiler::EffectRecipient::Source,
+                },
+            ),
+            (
+                2,
+                vizier_content_magic_compiler::EffectSpec::Primitive(
+                    vizier_content_magic_compiler::EffectPrimitive::ProduceResources {
+                        choices: vec![vec![vizier_content_magic_compiler::ManaColor::Colorless]],
+                        recipient:
+                            vizier_content_magic_compiler::ResourceRecipient::ActivatingPlayer,
+                        stored_kind: None,
+                        dynamic_count: None,
+                        validation: false,
+                    },
+                ),
+            ),
+        ],
+    )
 }
 
 fn conditional_duration_pack(
     mut source: vizier_content_magic_compiler::CardSource,
     companions: Vec<vizier_content_magic_compiler::CardSource>,
     duration: vizier_content_magic_compiler::EffectDuration,
+    effect: vizier_content_magic_compiler::EffectSpec,
+    extra_effects: Vec<(usize, vizier_content_magic_compiler::EffectSpec)>,
 ) -> CardPack {
     use vizier_content_magic_compiler::{
         AbilityAst, CardCompilerInput, CatalogRulesTextPolicy, StructuredAbility, compile_catalog,
         default_ruleset,
     };
     let ruleset = default_ruleset().unwrap();
+    // Preserve the parsed activation and targets, then supply the typed
+    // effect and condition for this engine-only duration fixture.
     let compiled = CardCompilerInput::Oracle(source.clone())
         .compile(&ruleset)
         .unwrap();
@@ -240,10 +275,22 @@ fn conditional_duration_pack(
             ast: ability.ast,
         })
         .collect();
-    let AbilityAst::ActivatedEffects { duration: slot, .. } = &mut abilities[0].ast else {
-        panic!("activated pump")
+    let AbilityAst::ActivatedEffects {
+        duration: slot,
+        effects,
+        ..
+    } = &mut abilities[0].ast
+    else {
+        panic!("activated effect")
     };
     *slot = Some(duration);
+    *effects = vec![effect];
+    for (index, effect) in extra_effects {
+        let AbilityAst::ActivatedEffects { effects, .. } = &mut abilities[index].ast else {
+            panic!("activated effect")
+        };
+        *effects = vec![effect];
+    }
     source.oracle_text = None;
     let cards = std::iter::once(CardCompilerInput::Structured { source, abilities })
         .chain(companions.into_iter().map(CardCompilerInput::Oracle))
@@ -841,7 +888,16 @@ fn control_duration_fixture(
     } else {
         // Comparison-only and affected-only variants share the typed compiler;
         // no additional Oracle grammar is needed to exercise their duration.
-        conditional_duration_pack(source, vec![witness, supply], duration)
+        conditional_duration_pack(
+            source,
+            vec![witness, supply],
+            duration,
+            vizier_content_magic_compiler::EffectSpec::SetController {
+                recipient: vizier_content_magic_compiler::EffectRecipient::Target,
+                controller: vizier_content_magic_compiler::EffectPlayer::AbilityController,
+            },
+            Vec::new(),
+        )
     };
     let device = pack.id_for_oracle(DEVICE).unwrap();
     let witness = pack.id_for_oracle(WITNESS).unwrap();

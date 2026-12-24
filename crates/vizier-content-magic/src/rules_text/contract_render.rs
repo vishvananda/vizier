@@ -8,9 +8,9 @@ use vizier_rules::{
 use crate::{
     AbilityDefinition, AbilityKind, AbilitySource, AbilityZone, CardTypeId, DefinitionCatalog,
     GrantedKeyword, ResolutionNumberExpression, ResolutionPaymentCost, ResolutionPaymentOutcome,
-    ResolutionSacrificeChooser, ResolutionSacrificeOutcome, StaticOperation, TargetChooser,
-    TargetGroupDefinition, TargetPredicate, TermCase, TriggerEventKind, TriggerPlayer,
-    decode_static_operation,
+    ResolutionSacrificeChooser, ResolutionSacrificeOutcome, RetargetChange, RetargetRule,
+    StaticOperation, TargetChooser, TargetGroupDefinition, TargetPredicate, TermCase,
+    TriggerEventKind, TriggerPlayer, decode_static_operation,
 };
 
 use super::decode::ProgramDecoder;
@@ -837,12 +837,7 @@ fn render_ice_card_capability(
                     "single-target spell reassignment contract",
                 ));
             }
-            let [action_target] = decoder.unique_action(ActionKind::ReassignSpellTarget)? else {
-                return Err(RulesTextErrorKind::InvalidProgramShape(
-                    "one target-reassignment action",
-                ));
-            };
-            decoder.require_validated_target(*action_target)?;
+            decoder.require_retarget(RetargetRule::new(RetargetChange::All))?;
             output.text("Change the target of target ");
             output.extend(target_phrase(catalog, target)?);
             output.text(".");
@@ -1077,12 +1072,12 @@ fn render_target_change_to_player(
             "target-change spell condition",
         ));
     }
-    let [action_target] = decoder.unique_action(ActionKind::ReassignSpellTarget)? else {
-        return Err(RulesTextErrorKind::InvalidProgramShape(
-            "one target-change action",
-        ));
-    };
-    decoder.require_validated_target(*action_target)?;
+    decoder.require_retarget(RetargetRule {
+        change: RetargetChange::All,
+        players_only: true,
+        may_decline: false,
+        creatures_only: false,
+    })?;
     let mut output = TokenBuilder::default();
     append_activation(&mut output, catalog, face, ability)?;
     output.text("Change the target of target spell with a single target if that target is you. The new target must be a player. X is twice the mana value of that spell.");

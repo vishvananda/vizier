@@ -1,12 +1,14 @@
+use std::env;
 use std::io::{self, Read, Write};
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::{borrow::Cow, env};
 
 use vizier_compliance::{
-    ComplianceErrorKind, ExecutionPath, MAXIMUM_INPUT_BYTES, SUPPORTED_ORACLE_PACK,
-    ability_list_in_oracle_pack, capabilities, check_published_oracle_pack,
-    execute_source_in_oracle_pack, expand_source_in_oracle_pack, run_batch_in_oracle_pack,
+    ComplianceErrorKind, ExecutionPath, MAXIMUM_INPUT_BYTES, ability_list_in_oracle_pack,
+    capabilities, check_published_oracle_pack, execute_source_in_oracle_pack,
+    expand_source_in_oracle_pack, run_batch_in_oracle_pack,
 };
+use vizier_content_magic::content_parts::supported_playtest_pack;
 
 fn main() -> ExitCode {
     match run() {
@@ -39,9 +41,9 @@ fn run() -> Result<u8, (u8, String)> {
         if index + 1 == arguments.len() {
             return Err((2, "--oracle-pack requires a path".to_owned()));
         }
-        let artifact = arguments.remove(index + 1);
+        let pack = arguments.remove(index + 1);
         arguments.remove(index);
-        Some(artifact)
+        Some(PathBuf::from(pack))
     } else {
         None
     };
@@ -58,28 +60,25 @@ fn run() -> Result<u8, (u8, String)> {
     if command == "capabilities" && arguments.len() == 1 {
         return write_capabilities(&capabilities());
     }
-    let bytes = match oracle_pack {
-        Some(artifact) => Cow::Owned(read_oracle_pack(&artifact)?),
-        None => Cow::Borrowed(SUPPORTED_ORACLE_PACK),
-    };
-    run_oracle_pack(&arguments, path, paired, &bytes)
+    let pack = oracle_pack.unwrap_or_else(supported_playtest_pack);
+    run_oracle_pack(&arguments, path, paired, &pack)
 }
 
 fn run_oracle_pack(
     arguments: &[String],
     path: ExecutionPath,
     paired: bool,
-    bytes: &[u8],
+    pack: &Path,
 ) -> Result<u8, (u8, String)> {
     match arguments {
         [command] if command == "check-published-pack" && path == ExecutionPath::Native => {
-            check_published_oracle_pack(bytes).map_err(|error| map_error(&error))?;
+            check_published_oracle_pack(pack).map_err(|error| map_error(&error))?;
             Ok(0)
         }
         [command] if command == "run" => {
             let source = read_stdin().map_err(|error| (4, error))?;
             write_result(&execute_source_in_oracle_pack(
-                &source, "<stdin>", path, bytes,
+                &source, "<stdin>", path, pack,
             ))
         }
         [command] if command == "batch" => {
@@ -88,14 +87,14 @@ fn run_oracle_pack(
                 &mut io::BufWriter::new(io::stdout().lock()),
                 path,
                 paired,
-                bytes,
+                pack,
             )
             .map_err(|error| map_error(&error))?;
             Ok(0)
         }
         [command] if command == "expand" => {
             let source = read_stdin().map_err(|error| (4, error))?;
-            let output = expand_source_in_oracle_pack(&source, "<stdin>", bytes)
+            let output = expand_source_in_oracle_pack(&source, "<stdin>", pack)
                 .map_err(|error| map_error(&error))?;
             io::stdout()
                 .write_all(&output)
@@ -104,7 +103,7 @@ fn run_oracle_pack(
         }
         [command, name] if command == "abilities" => {
             let output =
-                ability_list_in_oracle_pack(name, bytes).map_err(|error| map_error(&error))?;
+                ability_list_in_oracle_pack(name, pack).map_err(|error| map_error(&error))?;
             io::stdout()
                 .write_all(&output)
                 .map_err(|error| (4, format!("write abilities: {error}")))?;
@@ -115,15 +114,6 @@ fn run_oracle_pack(
             format!("invalid adapter command: {}", arguments.join(" ")),
         )),
     }
-}
-
-fn read_oracle_pack(artifact: &str) -> Result<Vec<u8>, (u8, String)> {
-    const MAX_PACK_BYTES: u64 = 16 * 1024 * 1024;
-    let mut bytes = Vec::new();
-    std::fs::File::open(artifact)
-        .and_then(|file| file.take(MAX_PACK_BYTES + 1).read_to_end(&mut bytes))
-        .map_err(|error| (4, format!("read Oracle pack: {error}")))?;
-    Ok(bytes)
 }
 
 fn write_capabilities(

@@ -8,6 +8,8 @@ tags = ["set:ONE", "uncounterable", "trample", "ward", "haste", "toxic", "parsed
 covers = ["702.11a", "702.21a", "702.10a", "702.164a", "601.2", "608.2b", "510.1c"];
 
 state {
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   mana A = { green: 3, blue: 1, colorless: 4 };
   mana B = { blue: 2, red: 1 };
   card "Forest" as $draw { owner = A; zone = library; }
@@ -24,6 +26,7 @@ actions {
   A pass priority;
   B pass priority;
   A pass priority;
+  B activate $b_mountain_1 ability printed 1;
   B cast "Lightning Bolt" as $bolt targeting $rex;
   B payment cancel;
   A attack [$rex] at B hold;

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "138"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-qualified-mana.basic-land",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.PLS.dromar-s-cavern",
+    "set.PLS.dromar-s-cavern-declined",
+    "set.PLS.dromar-s-cavern-mana",
+    "set.PLS.dromar-s-cavern-no-land"
+  ]
 }

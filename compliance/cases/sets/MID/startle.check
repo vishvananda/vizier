@@ -1,0 +1,13 @@
+legal;
+$wurm.power = 4;
+$wurm.toughness = 4;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.controller = A;
+battlefield.objects = [$wurm, $created_token_1];
+$top.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+$card.zone = A.graveyard;

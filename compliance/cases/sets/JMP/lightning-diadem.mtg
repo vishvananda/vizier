@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.lightning-diadem";
+case = "Lightning Diadem deals two damage to a player when it enters and gives the enchanted creature plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Lightning Diadem"];
+covers = ["303.4a", "603.6a", "120.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "1e4de77b-27cb-4afd-8d4b-1cc89f2a6986" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

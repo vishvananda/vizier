@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDC.atarka-world-render-other";
+case = "A Dragon that the opponent controls gets no double strike, so it trades with the blocking Atarka";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Atarka, World Render"];
+covers = ["603.2", "702.4b", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c0b3bbce-977c-42a9-afcb-dabdfc717c97" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $theirs];
+}

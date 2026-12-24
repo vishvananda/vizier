@@ -13,6 +13,8 @@ template {
 }
 
 state {
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
   mana A = { blue: 2 };
   turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
   card @saga as $saga { owner = B; controller = A; zone = battlefield; tapped = true; counters = {"lore": %{final_chapter - 1}, "charge": 1}; }

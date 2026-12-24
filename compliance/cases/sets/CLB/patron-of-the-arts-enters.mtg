@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.patron-of-the-arts-enters";
+case = "Patron of the Arts makes one Treasure when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Patron of the Arts"];
+covers = ["603.6a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "47f8df80-abc9-4d46-8078-8fbc23430259" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

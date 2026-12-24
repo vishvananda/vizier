@@ -16,10 +16,11 @@ pub(super) fn restore(
     choice: &SemanticPendingObjectGroup,
     subject: InFlightSubject,
 ) -> Result<bool, SimulationError> {
-    let Ok(evaluation) = crate::game::resolution_evaluation::selection_prefix::rebuild(
+    let Ok(evaluation) = crate::game::resolution_evaluation::selection_prefix::rebuild_in_mode(
         engine,
         subject.object(),
         choice.decision_player,
+        choice.mode_position,
     ) else {
         return Ok(false);
     };
@@ -27,7 +28,7 @@ pub(super) fn restore(
     if !choice.prior.is_empty()
         || !choice.prior_placements.is_empty()
         || !choice.inspected.is_empty()
-        || choice.mode_position.is_some()
+        || choice.mode_position != evaluation.mode_ordinal
         || choice.resource_payment.is_some()
         || choice.combat_declaration.is_some()
     {

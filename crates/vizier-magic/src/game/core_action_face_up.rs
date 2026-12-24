@@ -26,11 +26,69 @@ pub(super) fn plan(
         )?);
         return Ok(());
     }
+    if super::object_change::prohibited(
+        engine.rules_query(),
+        *object,
+        vizier_rules::ObjectChange::TurnFaceUp,
+    ) {
+        return Ok(());
+    }
     if let Some(mutation) = super::face_down_cast::turn_face_up_mutation(engine, *object) {
         sink.mutations.push(mutation);
         if *plus_one_counter {
             add_counter(engine, *object, sink.mutations)?;
         }
+        as_turned_face_up(engine, *object, sink.mutations)?;
+    }
+    Ok(())
+}
+
+/// The counters that the permanent's own "as turned face up" abilities put on
+/// it, in the transaction that turns it face up (rules 614.1e and 708.11).
+/// The abilities are those it has face up (rule 708.8).
+pub(super) fn as_turned_face_up(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    mutations: &mut Vec<crate::state::MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let Some(card) = engine
+        .state
+        .objects()
+        .get(object)
+        .and_then(|state| state.representation.card_like())
+    else {
+        return Ok(());
+    };
+    let abilities = match &card.copy {
+        Some(copy) => &copy.copiable.abilities[..],
+        None => card
+            .card_definition()
+            .and_then(|definition| engine.pack.default_face(definition))
+            .map_or(&[][..], |face| &face.abilities[..]),
+    };
+    let catalog = engine.pack.catalog();
+    let mut totals = std::collections::BTreeMap::<i64, i64>::new();
+    for program in abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .filter_map(|ability| ability.programs.replacement)
+        .filter_map(|id| catalog.program(id))
+    {
+        if let Ok(vizier_content_magic::StaticOperation::TurnedFaceUpCounters { counter, count }) =
+            vizier_content_magic::decode_static_operation(program)
+        {
+            let total = totals.entry(counter.runtime_tag()).or_default();
+            *total = total.saturating_add(i64::from(count));
+        }
+    }
+    for (counter, count) in totals {
+        super::source_counter::change_target(
+            engine,
+            &TargetRef::Object(object),
+            counter,
+            count,
+            mutations,
+        )?;
     }
     Ok(())
 }

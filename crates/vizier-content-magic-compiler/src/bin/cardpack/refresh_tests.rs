@@ -9,6 +9,8 @@ use crate::admission::admit_set;
 static NEXT_FIXTURE: AtomicUsize = AtomicUsize::new(0);
 const BEAR_ID: &str = "00000000-0000-4000-8000-000000000001";
 const GUILDGATE_ID: &str = "ad1712d8-809f-410c-8b91-ffe6fb8a69a1";
+const BOLT_ID: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
+const NEST_ID: &str = "00000000-0000-4000-8000-000000000002";
 
 struct Fixture(PathBuf);
 
@@ -133,7 +135,7 @@ fn refresh_requires_complete_output_triples_and_single_set_arity() {
 }
 
 #[test]
-fn refresh_demotes_a_compiled_card_whose_rules_text_does_not_render() {
+fn refresh_keeps_compiled_cards_whose_rules_text_renders() {
     let fixture = Fixture::new();
     fs::write(
         fixture.0.join("C13.json"),
@@ -180,7 +182,7 @@ fn refresh_demotes_a_compiled_card_whose_rules_text_does_not_render() {
 }
 
 #[test]
-fn admission_demotes_a_card_once_and_records_every_rendering_error() {
+fn admission_keeps_cards_with_renderable_mana_choices() {
     let card = |oracle_id: &str, name: &str, oracle_text: &str| {
         serde_json::from_value::<vizier_content_magic_compiler::CardSource>(serde_json::json!({
             "oracle_id": oracle_id, "name": name, "layout": "normal", "type_line": "Land", "mana_cost": "",
@@ -210,4 +212,44 @@ fn admission_demotes_a_card_once_and_records_every_rendering_error() {
     assert!(admission.coverage.cards.iter().all(|coverage| {
         coverage.status == vizier_content_magic_compiler::CoverageStatus::Parsed
     }));
+}
+
+/// A set can print a card whose named card is only in another set.
+#[test]
+fn a_card_that_a_set_names_is_linked_and_recorded() {
+    let fixture = Fixture::new();
+    let nest = serde_json::json!({
+        "object": "card", "lang": "en", "oracle_id": NEST_ID,
+        "name": "Bear Nest", "layout": "normal", "type_line": "Sorcery",
+        "mana_cost": "{G}", "oracle_text": "Conjure a card named Lightning Bolt into your hand.",
+        "colors": ["G"], "color_identity": ["G"],
+    });
+    // The grammar reads only the names of printed cards.
+    let bolt = serde_json::json!({
+        "object": "card", "lang": "en", "oracle_id": BOLT_ID,
+        "name": "Lightning Bolt", "layout": "normal", "type_line": "Instant",
+        "mana_cost": "{R}", "oracle_text": "Lightning Bolt deals 3 damage to any target.",
+        "colors": ["R"], "color_identity": ["R"],
+    });
+    let source = fixture.0.join("source.jsonl");
+    let cards = fs::read_to_string(&source).expect("source");
+    fs::write(&source, format!("{cards}{nest}\n{bolt}\n")).expect("source with the nest");
+    let inventory = fs::read_to_string(fixture.0.join("ARN.json")).expect("inventory");
+    fs::write(
+        fixture.0.join("ARN.json"),
+        inventory
+            .replace(BEAR_ID, NEST_ID)
+            .replace("Any Bear", "Bear Nest"),
+    )
+    .expect("inventory of the nest");
+    command(&mut fixture.arguments("named", &["ARN"]).into_iter(), false).expect("refresh");
+    let read = |suffix: &str| {
+        fs::read_to_string(fixture.0.join(format!("named/ARN.{suffix}"))).expect("output")
+    };
+    let candidates = read("jsonl");
+    assert_eq!(candidates.lines().count(), 1);
+    let audit: serde_json::Value = serde_json::from_str(&read("audit.json")).expect("audit");
+    assert!(candidates.contains("Bear Nest"), "{audit}");
+    assert_eq!(audit["cards"][0]["status"], "parsed");
+    assert_eq!(audit["cards"][0]["named_cards"][0]["oracle_id"], BOLT_ID);
 }

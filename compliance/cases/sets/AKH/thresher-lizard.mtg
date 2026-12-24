@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.thresher-lizard";
+case = "The Lizard grows with one card in hand and not with two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Thresher Lizard"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "46a69558-fad1-4a04-9bb6-8f971bbbb038" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = hand; }
+  card oracle "46a69558-fad1-4a04-9bb6-8f971bbbb038" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two_1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two_2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+}

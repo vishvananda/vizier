@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.LCC.zegana-utopian-speaker-alone";
+case = "Zegana entering with the only counter draws nothing, and her counter gives her trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Zegana, Utopian Speaker"];
+covers = ["603.4", "702.19b", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "04260930-ff38-4b35-9ec4-e89196a4f2c7" as $card { owner = A; zone = hand; }
+  card oracle "7c06a368-3306-48e0-825e-a8fdc81fa343" as $bio { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top; }
+}
+
+actions {
+  A activate $bio ability printed 1 producing green;
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$cadet -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$cadet: 1, B: 4];
+}

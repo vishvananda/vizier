@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.player_events2.robot_domination_third_plan";
+case = "Robot Domination is sacrificed as its third plan counter is put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["122.6", "603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4f69d2f9-c16a-4752-9026-794a29d73af8" as $domination { owner = A; controller = A; zone = battlefield; counters = {"plan": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  mana A = { red: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $shock targeting $bears;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

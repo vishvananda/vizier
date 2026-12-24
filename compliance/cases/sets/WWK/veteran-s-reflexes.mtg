@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WWK.veteran-s-reflexes";
+case = "Veteran's Reflexes gives the tapped creature +1/+1 and untaps only it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Veteran's Reflexes"];
+covers = ["613.4c", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+mana A = { white: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "efee0ca0-0897-4972-99c4-432561b6e9f8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

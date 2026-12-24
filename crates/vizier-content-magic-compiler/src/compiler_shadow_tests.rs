@@ -1,5 +1,5 @@
 use crate::{
-    CoverageStatus, EffectSpec, GrantedKeyword, ReminderPolicy, RulesTextRenderer, build_catalog,
+    CoverageStatus, GrantedKeyword, ReminderPolicy, RulesTextRenderer, build_catalog,
     compile_json_line, default_ruleset, ruleset_for_cards,
 };
 
@@ -43,13 +43,14 @@ pub(crate) fn shadow_grants_use_the_typed_keyword() {
     let compiled =
         compile_json_line(source, &default_ruleset().expect("ruleset")).expect("shadow grant");
     assert_eq!(compiled.coverage.status, CoverageStatus::Parsed);
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        crate::AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-                keyword: Some(GrantedKeyword::Shadow), selector, ..
-            }] if selector.attached_to_source())
-    ));
+    let ability = &compiled.abilities[1];
+    assert!(
+        ability
+            .static_selector
+            .as_ref()
+            .is_some_and(crate::StaticPermanentSelector::attached_to_source)
+    );
+    assert!(ability.keywords.contains(&GrantedKeyword::Shadow));
 }
 
 pub(crate) fn shadow_near_miss_is_rejected() {

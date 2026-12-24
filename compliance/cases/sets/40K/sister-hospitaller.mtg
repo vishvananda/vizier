@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.sister-hospitaller";
+case = "Sister Hospitaller returns a creature card from its controller graveyard and gains its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sister Hospitaller"];
+covers = ["603.6a", "202.3", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "06c39c1c-0e34-4ef0-bd06-23245cb9cc59" as $card { owner = A; zone = hand; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $foreign { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $horde;
+  A pass priority;
+  B pass priority;
+}

@@ -9,7 +9,10 @@ use crate::game::{
     EngineFault, MagicEngine, ManaAbilityActivation, TriggeredManaSelection,
     mana_activation_triggers, resolve,
 };
-use crate::state::{ManaExpiry, ManaUnit, ObjectReference, StackChoices, TargetRef, ZoneKind};
+use crate::state::{
+    ManaExpiry, ManaPick, ManaUnit, ObjectReference, StackChoices, TargetRef, ZoneKind,
+};
+use vizier_content_magic::ActivationSourceDisposition;
 
 #[path = "land_mana_qualification.rs"]
 pub(in crate::game) mod qualification;
@@ -119,7 +122,7 @@ impl MagicEngine {
             [] => return Ok(()),
             [kind] => *kind,
             _ => {
-                let Some(selected) = activation.mana_kind else {
+                let Some(selected) = activation.mana_kind.and_then(ManaPick::kind) else {
                     return Err(EngineFault::ManaAbilityShape);
                 };
                 if !kinds.contains(&selected) {
@@ -130,6 +133,45 @@ impl MagicEngine {
         };
         for unit in units {
             unit.kind = kind;
+        }
+        Ok(())
+    }
+
+    /// A permanent that is tapped for mana may produce several times as much
+    /// of it (rules 106.12b and 614.1a). This applies after the type of the
+    /// mana is settled, so the order of the two does not matter.
+    fn multiply_tapped_mana(
+        &self,
+        activation: ManaAbilityActivation,
+        units: &mut [ManaUnit],
+    ) -> Result<(), EngineFault> {
+        if units.is_empty() {
+            return Ok(());
+        }
+        let taps_source = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.activation.as_ref())
+            .ok_or(EngineFault::AbilityDefinition)?
+            .taps_source;
+        if !taps_source {
+            return Ok(());
+        }
+        let factor = self
+            .rules_query()
+            .tapped_mana_multiplier(activation.source)?;
+        if factor == 1 {
+            return Ok(());
+        }
+        let source = ObjectReference::Live(activation.source);
+        // Mana that another effect adds beside this production has that
+        // effect as its source and stays as it is.
+        for unit in units.iter_mut().filter(|unit| unit.source == source) {
+            unit.amount = unit
+                .amount
+                .get()
+                .checked_mul(factor)
+                .ok_or(EngineFault::ManaAbilityEffect)?
+                .into();
         }
         Ok(())
     }
@@ -187,12 +229,18 @@ impl MagicEngine {
         let Some(units) = self.mana_units_from_effects(activation, &effects)? else {
             return Ok(ManaProductionQuery::UnavailableChoice);
         };
+        // The ability and its program still run. Only retained effects and
+        // continuous abilities can modify or replace its output here.
+        if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
+            return Ok(classify_mana_production(units));
+        }
         let mut units = mana_activation_triggers::apply_mana_production_modifications(
             self.rules_query(),
             activation,
             units,
         )?;
         self.replace_land_mana_units(activation, &mut units)?;
+        self.multiply_tapped_mana(activation, &mut units)?;
         Ok(classify_mana_production(units))
     }
 
@@ -238,71 +286,86 @@ impl MagicEngine {
             .verified_program(program_id)
             .ok_or(EngineFault::ManaAbilityProgram)?;
         let controller = self
-            .controller(activation.source)
+            .rules_query()
+            .mana_source_player(activation.source)
             .ok_or(EngineFault::ManaAbilityPlayer)?;
-        let parameters =
-            if let Some(choices) = choices {
-                resolve::spell_program_inputs_for_source(
-                    program,
-                    ability,
-                    choices,
-                    controller,
-                    &ObjectReference::Live(activation.source),
-                )
-                .ok_or(EngineFault::ManaAbilityShape)?
-            } else {
-                let mut intrinsic_activation = activation;
-                let replaces_mana = activation_definition.taps_source
-                    && !self
-                        .land_tap_mana_replacements(activation.source)?
-                        .is_empty();
-                if (replaces_mana || activation.mana_kind.is_none())
-                    && let Some(scope) = vizier_content_magic::land_mana_scope(program)
-                {
-                    let kinds = self
-                        .rules_query()
-                        .qualified_land_mana_kinds(controller, scope)?;
-                    let available = activation_definition
-                        .mana_kind_choices
-                        .iter()
-                        .copied()
-                        .map(crate::cardpack::map_mana_kind)
-                        .find(|kind| kinds.contains(*kind));
-                    let Some(kind) = available else {
-                        return Ok(Some(Vec::new()));
-                    };
-                    if !replaces_mana {
-                        return Err(EngineFault::ManaAbilityShape.into());
-                    }
-                    intrinsic_activation.mana_kind = Some(kind);
-                } else if replaces_mana {
-                    intrinsic_activation.mana_kind = activation_definition
-                        .mana_kind_choices
-                        .first()
-                        .copied()
-                        .map(crate::cardpack::map_mana_kind);
+        let parameters = if let Some(choices) = choices {
+            resolve::spell_program_inputs_for_source(
+                program,
+                ability,
+                choices,
+                controller,
+                &ObjectReference::Live(activation.source),
+            )
+            .ok_or(EngineFault::ManaAbilityShape)?
+        } else {
+            // With no color among the permanents there is no kind to name.
+            if activation.mana_kind.is_none() && activation_definition.mana_colors_among.is_some() {
+                return Ok(Some(Vec::new()));
+            }
+            let mut intrinsic_activation = activation;
+            let replaces_mana = activation_definition.taps_source
+                && !self
+                    .land_tap_mana_replacements(activation.source)?
+                    .is_empty();
+            if (replaces_mana || activation.mana_kind.is_none())
+                && let Some(scope) = vizier_content_magic::land_mana_scope(program)
+            {
+                let kinds = self
+                    .rules_query()
+                    .qualified_land_mana_kinds(controller, scope)?;
+                let available = activation_definition
+                    .mana_kind_choices
+                    .iter()
+                    .copied()
+                    .map(crate::cardpack::map_mana_kind)
+                    .find(|kind| kinds.contains(*kind));
+                let Some(kind) = available else {
+                    return Ok(Some(Vec::new()));
+                };
+                if !replaces_mana {
+                    return Err(EngineFault::ManaAbilityShape.into());
                 }
-                let mut parameters = mana_program_inputs(
-                    program,
-                    controller,
-                    intrinsic_activation,
-                    &activation_definition.mana_kind_choices,
-                )
-                .ok_or(EngineFault::ManaAbilityShape)?;
-                if program.parameters.last().is_some_and(|parameter| {
-                    parameter.value_type == vizier_rules::ValueType::Ability
-                }) {
-                    parameters.push(RuntimeValue::Ability(ability.id));
-                }
-                parameters
-            };
-        classify_mana_evaluation(evaluate_verified(
+                intrinsic_activation.mana_kind = Some(kind.into());
+            } else if replaces_mana {
+                intrinsic_activation.mana_kind = activation_definition
+                    .mana_kind_choices
+                    .first()
+                    .copied()
+                    .map(|kind| crate::cardpack::map_mana_kind(kind).into());
+            }
+            let mut parameters = mana_program_inputs(
+                program,
+                controller,
+                intrinsic_activation,
+                &activation_definition.mana_kind_choices,
+            )
+            .ok_or(EngineFault::ManaAbilityShape)?;
+            if program
+                .parameters
+                .last()
+                .is_some_and(|parameter| parameter.value_type == vizier_rules::ValueType::Ability)
+            {
+                parameters.push(RuntimeValue::Ability(ability.id));
+            }
+            parameters
+        };
+        let effects = classify_mana_evaluation(evaluate_verified(
             &self.rules_query(),
             self.pack.ruleset(),
             program,
             verification,
             parameters,
-        ))
+        ))?;
+        Ok(match activation.mana_kind {
+            Some(ManaPick::Combination(combination))
+                if vizier_content_magic::mana_combination(program) =>
+            {
+                effects.map(|effects| crate::game::mana_combination::divide(effects, combination))
+            }
+            Some(ManaPick::Combination(_)) => Some(Vec::new()),
+            Some(ManaPick::Kind(_)) | None => effects,
+        })
     }
 
     fn mana_units_from_effects(
@@ -316,7 +379,8 @@ impl MagicEngine {
                 .map(Some);
         }
         let controller = self
-            .controller(activation.source)
+            .rules_query()
+            .mana_source_player(activation.source)
             .ok_or(EngineFault::ManaAbilityPlayer)?;
         let resource_count = effects
             .iter()
@@ -340,7 +404,10 @@ impl MagicEngine {
                     if *player == controller
             )
         }) || !effects[resource_count..].iter().all(|effect| {
-            matches!(effect, ProgramEffect::ScheduleProgram { .. })
+            matches!(
+                effect,
+                ProgramEffect::ScheduleProgram { .. } | ProgramEffect::LifeChange { .. }
+            )
                 || matches!(effect, ProgramEffect::RestrictObjectUntap { target: TargetRef::Object(object), .. } if *object == activation.source)
                 || matches!(effect, ProgramEffect::CounterChange {
                         target: TargetRef::Object(object),
@@ -349,6 +416,7 @@ impl MagicEngine {
                 || matches!(effect, ProgramEffect::Damage {
                         target: crate::state::TargetRef::Player(recipient), amount,
                     } if *recipient == controller && *amount > 0)
+                || sacrifices(effect, activation.source)
         }) {
             return Err(EngineFault::ManaAbilityShape);
         }
@@ -358,12 +426,12 @@ impl MagicEngine {
             .activation
             .as_ref()
             .ok_or(EngineFault::AbilityDefinition)?;
-        let restrictions = definition
-            .mana_spend_restrictions
-            .iter()
-            .map(|restriction| crate::state::ManaRestrictionId::from_definition(*restriction))
-            .collect::<Option<Vec<_>>>()
-            .ok_or(EngineFault::ManaAbilityShape)?;
+        let (restrictions, riders) = super::super::mana_unit_restrictions::for_units(
+            self.rules_query(),
+            &ObjectReference::Live(activation.source),
+            &definition.mana_spend_restrictions,
+        )
+        .ok_or(EngineFault::ManaAbilityShape)?;
         let snow = self
             .rules_query()
             .source_is_snow(&ObjectReference::Live(activation.source))
@@ -395,7 +463,7 @@ impl MagicEngine {
                     source: ObjectReference::Live(activation.source),
                     produced_by: self.state.next_event,
                     restrictions: restrictions.clone(),
-                    riders: Vec::new(),
+                    riders: riders.clone(),
                     snow,
                     cast_only: None,
                     expires: ManaExpiry::Step,
@@ -403,6 +471,44 @@ impl MagicEngine {
             })
             .collect::<Result<Option<Vec<_>>, EngineFault>>()?;
         Ok(units)
+    }
+
+    /// The disposition of the source that this activation leaves: the one of
+    /// its cost, or the sacrifice that its program makes after it adds mana.
+    pub(in crate::game) fn mana_source_disposition(
+        &self,
+        activation: ManaAbilityActivation,
+        cost: ActivationSourceDisposition,
+    ) -> Result<ActivationSourceDisposition, crate::game::EngineFault> {
+        let may_sacrifice = self
+            .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.programs.resolution)
+            .and_then(|program| self.pack.catalog().program(program))
+            .is_some_and(|program| {
+                [
+                    vizier_rules::ActionKind::SacrificeObject,
+                    vizier_rules::ActionKind::BatchSacrifice,
+                ]
+                .iter()
+                .any(|action| {
+                    program
+                        .required_capabilities
+                        .contains(&vizier_rules::Capability::CoreAction(*action))
+                })
+            });
+        if !may_sacrifice {
+            return Ok(cost);
+        }
+        let sacrificed = self.mana_effects(activation, None)?.is_some_and(|effects| {
+            effects
+                .iter()
+                .any(|effect| sacrifices(effect, activation.source))
+        });
+        Ok(if sacrificed {
+            ActivationSourceDisposition::Sacrifice
+        } else {
+            cost
+        })
     }
 
     pub(in crate::game) fn append_mana_followups(
@@ -426,7 +532,8 @@ impl MagicEngine {
             .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
             .ok_or(crate::game::EngineFault::AbilityDefinition)?;
         let controller = self
-            .controller(activation.source)
+            .rules_query()
+            .mana_source_player(activation.source)
             .ok_or(crate::game::EngineFault::AbilityDefinition)?;
         // A legal activation can produce no mana. Skip the evaluated resource
         // effects even when the selected ability produced no mana units.
@@ -448,6 +555,20 @@ impl MagicEngine {
                 continue;
             }
             if matches!(effect, ProgramEffect::CounterChange { .. }) {
+                continue;
+            }
+            // The sacrifice moves the source with the disposition of its cost.
+            if sacrifices(&effect, activation.source) {
+                continue;
+            }
+            // Life gain replacements apply where the command commits.
+            if let ProgramEffect::LifeChange { player, amount } = effect {
+                crate::game::trigger_effect::push_life_change(
+                    self.rules_query(),
+                    mutations,
+                    player,
+                    amount,
+                )?;
                 continue;
             }
             if let ProgramEffect::RestrictObjectUntap { target, duration } = effect {
@@ -491,10 +612,11 @@ impl MagicEngine {
     pub(in crate::game) fn apply_mana_ability_counter_changes(
         &self,
         activation: ManaAbilityActivation,
+        choices: Option<&StackChoices>,
         mutations: &mut Vec<crate::state::MagicEventKind>,
     ) -> Result<(), crate::game::EngineFault> {
         let effects = self
-            .mana_effects(activation, None)?
+            .mana_effects(activation, choices)?
             .ok_or(EngineFault::ManaAbilityEffect)?;
         for effect in effects {
             let ProgramEffect::CounterChange {
@@ -534,6 +656,7 @@ impl MagicEngine {
                 .ok_or(EngineFault::ManaAbilityEffect)?,
         )?;
         self.replace_land_mana_units(activation, &mut units)?;
+        self.multiply_tapped_mana(activation, &mut units)?;
         if let Some(produced_kind) = units.first().map(|unit| unit.kind) {
             units.extend(mana_activation_triggers::additional_mana_units(
                 self.rules_query(),
@@ -684,6 +807,17 @@ impl MagicEngine {
         }
         Ok(units)
     }
+}
+
+/// Whether the effect is the sacrifice of this source. A program with more
+/// than one instruction sacrifices the source as a set of one.
+fn sacrifices(effect: &ProgramEffect, source: vizier_core::ObjectId) -> bool {
+    matches!(effect, ProgramEffect::CoreAction(CoreActionEffect::SacrificeObject {
+        target: crate::state::TargetRef::Object(object),
+    }) if *object == source)
+        || matches!(effect, ProgramEffect::CoreAction(CoreActionEffect::BatchSacrifice {
+            objects,
+        }) if objects.as_slice() == [ObjectReference::Live(source)])
 }
 
 fn classify_mana_production(mut units: Vec<ManaUnit>) -> ManaProductionQuery {

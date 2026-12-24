@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.targets3.catalog_up_to_x_rejects_two";
+case = "Two artifacts are no legal answer for X equal to one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "sorcery", "illegal"];
+covers = ["107.3a", "601.2b", "601.2c"];
+
+state {
+  card oracle "1b704798-0c69-4c18-ac7e-42933ce90028" as $pest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $pest choosing { target_group 1 = [$first, $second]; variable x = 1; };
+}

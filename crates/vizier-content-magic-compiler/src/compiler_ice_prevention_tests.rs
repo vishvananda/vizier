@@ -1,42 +1,33 @@
 fn assert_sacred_boon_compiles_a_prevention_rider_and_end_step_companion() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let card = crate::compile_oracle_fixture(
-        &source(
-            "Sacred Boon",
-            "Prevent the next 3 damage that would be dealt to target creature this turn. At the beginning of the next end step, put a +0/+1 counter on that creature for each 1 damage prevented this way.",
-            "Instant",
-        ),
-        &ruleset,
-    )
-    .expect("Sacred Boon");
-    assert!(matches!(
-        &card.abilities[0].ast,
-        crate::AbilityAst::SpellEffects(spell)
-            if spell.targets[0].predicate
-                == TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-                && spell.effects.as_slice()
-                    == [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                        amount: crate::DamagePreventionAmount::Next(NumberExpr::Constant(3)),
-                        subject: crate::DamagePreventionSubject::Recipient(EffectRecipient::Target),
-                        source: crate::DamageSourceSpec::Any,
-                        kind: crate::PreventedDamageKind::Any,
-                        rider: crate::DamagePreventionRider::PutCountersEqualToPrevented {
-                            counter: crate::CounterKind::PlusZeroPlusOne,
-                            per: 1,
-                        },
-                    })]
-    ));
+    let input: crate::CardSource = serde_json::from_str(&source(
+        "Sacred Boon",
+        "Prevent the next 3 damage that would be dealt to target creature this turn. At the beginning of the next end step, put a +0/+1 counter on that creature for each 1 damage prevented this way.",
+        "Instant",
+    )).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) = compiler.compile_with_path(&input, &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{card:?}");
+    let card = card.expect("Sacred Boon");
+    assert_eq!(
+        card.abilities[0].spec.targets[0].predicate,
+        TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
+    );
     let shield_actions: Vec<_> = card.abilities[0]
         .program
         .operations
         .iter()
-        .filter_map(|operation| match operation {
-            vizier_rules::Operation::ApplyAction {
+        .filter_map(|operation| {
+            if let vizier_rules::Operation::ApplyAction {
                 kind: vizier_rules::ActionKind::PreventionShieldWithCounterRider,
                 inputs,
                 ..
-            } => Some(inputs.len()),
-            _ => None,
+            } = operation
+            {
+                Some(inputs.len())
+            } else {
+                None
+            }
         })
         .collect();
     assert_eq!(shield_actions, [5], "Sacred Boon must use its rider shield");

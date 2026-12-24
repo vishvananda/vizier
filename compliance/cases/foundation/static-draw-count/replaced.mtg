@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.static_draw_count.replaced";
+case = "Enduring Renewal replaces one of two draws so Eyekite remains at its printed power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-draw-count", "persistence:static-draw-count-replaced"];
+covers = ["121.1", "121.2", "611.3a", "613.1f", "613.4c", "614.6"];
+
+state {
+  card oracle "fb3f2677-a31d-49ad-a9d1-7324733938d6" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "47a080c4-ff04-4f52-aca0-2b8e4f4d931e" as $renewal { owner = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

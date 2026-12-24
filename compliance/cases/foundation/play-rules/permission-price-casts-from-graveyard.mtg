@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.permission_price_casts_from_graveyard";
+case = "Raffine's Guidance is cast from the graveyard for the cost that its permission states";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["118.9", "601.2b", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "ad3bf726-e0c2-4038-a66e-9a9dff439563" as $guidance { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $guidance targeting $bears;
+}

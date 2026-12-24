@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.villainous-hideout-villain-ability";
+case = "The black mana of a Villainous Hideout pays for an ability of a Villain source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Villainous Hideout"];
+covers = ["106.6", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd2888aa-71f3-47ee-ba33-7bb95d5bc836" as $h1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $villain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $villain ability printed 2;
+}

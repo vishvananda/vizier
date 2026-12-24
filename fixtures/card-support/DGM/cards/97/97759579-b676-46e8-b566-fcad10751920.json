@@ -5,8 +5,15 @@
   "collector_numbers": [
     "133"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.DGM.toil",
+    "set.DGM.toil-alone",
+    "set.DGM.toil-trouble-alone"
+  ]
 }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMC.roadkill-rodney";
+case = "Squad paid twice makes two token copies of Roadkill Rodney";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Roadkill Rodney"];
+covers = ["702.157a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "cd8761ef-b57b-456b-aa12-374ac825087e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 2; };
+}

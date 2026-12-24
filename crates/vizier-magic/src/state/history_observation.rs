@@ -3,11 +3,12 @@
 //! from an event. Input adapters own event-time characteristics and disclosure.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
+use std::sync::Arc;
 use vizier_core::PlayerId;
 
 use super::{
-    FlowId, GameInt, HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, ObjectReference,
-    RulesHistory, TurnId,
+    FlowId, GameInt, HistoryFact, HistoryFactKind, HistoryMove, HistoryRecipient, HistorySpan,
+    ObjectReference, PlayerTally, RulesHistory, TurnId,
 };
 
 /// One observed event in its rules flow and turn. References must identify
@@ -43,10 +44,21 @@ pub enum HistoryObservationKind<R = ObjectReference, T = TurnId> {
     /// A creature moved from the battlefield to a graveyard. Its first card
     /// arrivals are public and tied to this specific occurrence.
     CreatureDied { snapshot: R, arrivals: Vec<R> },
+    /// One public end of a move, with its characteristics at that moment.
+    Moved {
+        object: Option<R>,
+        change: Arc<HistoryMove>,
+    },
     /// Public departure control, retained without disclosing the destination.
     PermanentLeft { controller: PlayerId },
     /// An actual life increase after replacement effects.
-    LifeGained { player: PlayerId },
+    LifeGained { player: PlayerId, amount: GameInt },
+    /// One public act of a player, with no object identity.
+    Tallied {
+        player: PlayerId,
+        tally: PlayerTally,
+        amount: GameInt,
+    },
     /// A nonland permanent entered under this controller.
     NonlandPermanentEntered { controller: PlayerId },
     /// Completed draws, in occurrence order. An observer may know a draw
@@ -67,6 +79,8 @@ pub enum HistoryObservationKind<R = ObjectReference, T = TurnId> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HistoryObservationError {
     NonpositiveDamage,
+    NonpositiveLifeGain,
+    NonpositiveTally,
     DrawOrdinalExhausted,
     UnchangedTurn,
     UnchangedIncarnation,
@@ -132,9 +146,33 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 creature: snapshot.clone(),
                 arrivals: arrivals.clone(),
             },
-            HistoryObservationKind::LifeGained { player } => {
-                HistoryFactKind::LifeGained { player: *player }
+            HistoryObservationKind::LifeGained { player, amount } => {
+                if *amount <= GameInt::ZERO {
+                    return Err(HistoryObservationError::NonpositiveLifeGain);
+                }
+                HistoryFactKind::LifeGained {
+                    player: *player,
+                    amount: *amount,
+                }
             }
+            HistoryObservationKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => {
+                if *amount <= GameInt::ZERO {
+                    return Err(HistoryObservationError::NonpositiveTally);
+                }
+                HistoryFactKind::Tallied {
+                    player: *player,
+                    tally: *tally,
+                    amount: *amount,
+                }
+            }
+            HistoryObservationKind::Moved { object, change } => HistoryFactKind::Moved {
+                object: object.clone(),
+                change: change.clone(),
+            },
             HistoryObservationKind::PermanentLeft { controller } => {
                 HistoryFactKind::PermanentLeft {
                     controller: *controller,
@@ -176,7 +214,34 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 if *ending == observation.turn {
                     return Err(HistoryObservationError::UnchangedTurn);
                 }
+                // Rule 608.2i. A turn's facts end with it, so what the next
+                // turn reads of this one stays as facts of the next turn.
+                let lost = self
+                    .facts
+                    .iter()
+                    .filter_map(|fact| {
+                        if let HistoryFactKind::Tallied {
+                            player,
+                            tally: PlayerTally::LifeLost,
+                            amount,
+                        } = &fact.kind
+                            && fact.flow == observation.flow
+                            && fact.turn == *ending
+                        {
+                            Some((*player, *amount))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect::<Vec<_>>();
                 *self = self.at_turn(&observation.flow, &observation.turn);
+                for (player, amount) in lost {
+                    self.record(observation.fact(HistoryFactKind::Tallied {
+                        player,
+                        tally: PlayerTally::LifeLostLastTurn,
+                        amount,
+                    }));
+                }
                 self.record(HistoryFact {
                     flow: observation.flow.clone(),
                     turn: ending.clone(),
@@ -271,9 +336,25 @@ impl<R, T, F> HistoryObservation<R, T, F> {
                         .collect::<Result<_, _>>()?,
                 }
             }
-            HistoryObservationKind::LifeGained { player } => {
-                HistoryObservationKind::LifeGained { player: *player }
+            HistoryObservationKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => HistoryObservationKind::Tallied {
+                player: *player,
+                tally: *tally,
+                amount: *amount,
+            },
+            HistoryObservationKind::LifeGained { player, amount } => {
+                HistoryObservationKind::LifeGained {
+                    player: *player,
+                    amount: *amount,
+                }
             }
+            HistoryObservationKind::Moved { object, change } => HistoryObservationKind::Moved {
+                object: object.as_ref().map(&mut reference).transpose()?,
+                change: change.clone(),
+            },
             HistoryObservationKind::PermanentLeft { controller } => {
                 HistoryObservationKind::PermanentLeft {
                     controller: *controller,

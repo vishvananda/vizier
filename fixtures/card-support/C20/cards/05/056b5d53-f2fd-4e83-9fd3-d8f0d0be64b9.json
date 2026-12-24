@@ -5,8 +5,15 @@
   "collector_numbers": [
     "78"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.C20.bounty-agent",
+    "set.C20.bounty-agent-legend",
+    "set.C20.bounty-agent-nonlegend"
+  ]
 }

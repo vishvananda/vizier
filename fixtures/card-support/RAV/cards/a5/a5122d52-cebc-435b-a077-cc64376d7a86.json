@@ -5,8 +5,15 @@
   "collector_numbers": [
     "96"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.RAV.mortipede",
+    "set.RAV.mortipede-all",
+    "set.RAV.mortipede-noblock",
+    "set.RAV.mortipede-one"
+  ]
 }

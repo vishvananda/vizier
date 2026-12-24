@@ -5,8 +5,17 @@
   "collector_numbers": [
     "136"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.prevention.shielded_passage_one_creature"
+  ],
+  "set_cases": [
+    "set.PTK.heavy-fog",
+    "set.PTK.heavy-fog-attacked",
+    "set.PTK.heavy-fog-blockers",
+    "set.PTK.heavy-fog-open",
+    "set.PTK.heavy-fog-unattacked"
+  ]
 }

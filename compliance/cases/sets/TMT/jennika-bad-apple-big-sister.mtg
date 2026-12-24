@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.jennika-bad-apple-big-sister";
+case = "Jennika enters with a red Mutant token and a second copy is plainscycled for a Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Jennika, Bad Apple Big Sister"];
+covers = ["603.6a", "111.4", "702.29e", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "b55da4d3-2cad-4c89-ad3f-7d8397b64d52" as $card { owner = A; zone = hand; }
+  card oracle "b55da4d3-2cad-4c89-ad3f-7d8397b64d52" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl; }
+}
+
+actions {
+  A cast $card;
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = $pl;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.rosecot-knight-attack";
+case = "The Knight attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Rosecot Knight"];
+covers = ["702.20b", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b81a9cf5-4059-45fb-a4e1-f2fe6aa3c841" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

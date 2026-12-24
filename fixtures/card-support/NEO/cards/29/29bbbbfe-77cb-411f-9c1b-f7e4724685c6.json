@@ -5,8 +5,15 @@
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.land_remains",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.NEO.suit-up",
+    "set.NEO.suit-up-jar",
+    "set.NEO.suit-up-jar-partner"
+  ]
 }

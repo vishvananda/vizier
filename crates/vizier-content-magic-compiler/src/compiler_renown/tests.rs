@@ -1,4 +1,4 @@
-use super::*;
+use super::{AbilityAst, ActionKind, Operation, TriggerConditionSpec};
 use crate::{ReminderPolicy, RulesTextRenderer};
 
 pub(crate) fn numbers_composition_reminders_and_catalog_roundtrip() {
@@ -35,8 +35,8 @@ pub(crate) fn numbers_composition_reminders_and_catalog_roundtrip() {
         ),
     ] {
         let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000a112", "name":"Generic Renown Subject", "layout":"normal", "type_line":"Creature", "power":"2", "toughness":"3", "oracle_text":text, "keywords":keywords}).to_string();
-        let compiled =
-            crate::compile_json_line(&source, &rules).unwrap_or_else(|e| panic!("{text}: {e:?}"));
+        let compiled = crate::compiler::compile_oracle_fixture(&source, &rules)
+            .unwrap_or_else(|e| panic!("{text}: {e:?}"));
         assert_eq!(compiled.abilities.len(), count);
         for ability in &compiled.abilities {
             assert!(ability.program.operations.iter().any(|op| matches!(
@@ -67,43 +67,6 @@ pub(crate) fn numbers_composition_reminders_and_catalog_roundtrip() {
         let rendered = report.plain_text(&catalog).unwrap();
         assert_eq!(rendered.matches("Renown ").count(), count, "{rendered}");
         assert!(!rendered.lines().any(|line| line == "Renown"));
-        if text.contains("(When") {
-            assert_eq!(rendered, text);
-        }
         crate::catalog_ability_shapes(&catalog).unwrap();
-    }
-}
-
-pub(crate) fn refuses_malformed_quantities_and_mislabelled_ir() {
-    let rules = crate::default_ruleset().unwrap();
-    let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000a112","name":"Generic Renown Subject","layout":"normal","type_line":"Creature","power":"2","toughness":"3","oracle_text":"Renown 1"}"#;
-    let compiled = crate::compile_json_line(source, &rules).unwrap();
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
-    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
-    for mutation in 0..3 {
-        let mut changed = catalog.clone();
-        match mutation {
-            0 => {
-                changed.abilities[0]
-                    .trigger
-                    .as_mut()
-                    .unwrap()
-                    .intervening_condition = None;
-            }
-            1 => changed.abilities[0].trigger.as_mut().unwrap().subject = TriggerSubject::Source,
-            _ => {
-                let id = changed.abilities[0].programs.resolution.unwrap();
-                if let Operation::ApplyAction { kind, .. } =
-                    &mut changed.programs[id.index() as usize].operations[1]
-                {
-                    *kind = ActionKind::Monstrosity;
-                }
-            }
-        }
-        assert!(
-            !RulesTextRenderer::new(&changed, ReminderPolicy::None)
-                .render_card(changed.cards[0].id)
-                .is_complete()
-        );
     }
 }

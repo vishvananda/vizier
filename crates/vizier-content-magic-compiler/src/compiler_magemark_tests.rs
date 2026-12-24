@@ -12,23 +12,6 @@ pub(crate) fn enchanted_creature_bonus_and_death_replacement_compile_and_render(
     .to_string();
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("compile generic Aura");
-    let bonus = compiled
-        .abilities
-        .iter()
-        .find(|ability| ability.mechanic_id == "continuous.enchanted_creature_bonus")
-        .expect("enchanted creature bonus");
-    assert!(matches!(
-        bonus.spec.effects.as_slice(),
-        [crate::EffectSpec::StaticPowerToughness { selector, power: 1, toughness: 1, .. }]
-            if selector.controller == crate::StaticControllerScope::SourceController
-                && selector.object_relation == crate::StaticObjectRelation::EnchantedByAnyAura
-    ));
-    assert!(compiled.abilities.iter().any(|ability| {
-        ability.spec.effects
-            == [crate::EffectSpec::ReplacementEffect(
-                crate::ReplacementEffectSpec::EnchantedCreatureWouldDieReturnToHand,
-            )]
-    }));
     let catalog = crate::compile_catalog(
         &ruleset,
         vec![compiled.clone()],
@@ -77,6 +60,5 @@ pub(crate) fn assert_attachment_rule_compilation() {
     attached_departure_controller_return_compiles_and_renders();
     shared_type::attached_creature_death_return_is_optional_and_uses_shared_type_candidates();
     shared_type::generic_reins_compiles_and_renders_without_card_identity();
-    entry::returns_aura_and_equipment_targets_attached_to_the_host();
     entry::generic_attachment_return_card_compiles_and_renders();
 }

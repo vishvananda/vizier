@@ -5,8 +5,14 @@
   "collector_numbers": [
     "283"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.turn_history.land_played"
+  ],
+  "set_cases": [
+    "set.MKC.river-of-tears",
+    "set.MKC.river-of-tears-instead"
+  ]
 }

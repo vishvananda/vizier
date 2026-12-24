@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.cranial-ram";
+case = "Living weapon makes a black Germ that wears the Ram and counts two artifacts of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Cranial Ram"];
+covers = ["702.92a", "613.4c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "e958b3c5-0666-4a99-a933-e5cb8b0da9da" as $card { owner = A; zone = hand; }
+  card oracle "e69b8388-1311-427f-9300-42badd5338ff" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc748941-fd91-4a0e-b0c4-04c9092ff158" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

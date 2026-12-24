@@ -5,8 +5,17 @@
   "collector_numbers": [
     "168"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.sacrifice_observer.creature_accept"
+  ],
+  "set_cases": [
+    "set.SNC.body-dropper",
+    "set.SNC.body-dropper-menace",
+    "set.SNC.body-dropper-menace-ok",
+    "set.SNC.body-dropper-self",
+    "set.SNC.body-dropper-twin"
+  ]
 }

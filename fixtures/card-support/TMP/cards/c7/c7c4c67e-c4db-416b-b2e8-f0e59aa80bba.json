@@ -5,8 +5,15 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TMP.skyshroud-condor",
+    "set.TMP.skyshroud-condor-none",
+    "set.TMP.skyshroud-condor-other",
+    "set.TMP.skyshroud-condor-own"
+  ]
 }

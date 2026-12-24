@@ -1,0 +1,58 @@
+compliance = 5;
+id = "set.MSH.okoye-dora-milaje-leader";
+case = "Two Soldier tokens enter, and only your attacking tokens have first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Okoye, Dora Milaje Leader"];
+covers = ["603.6a", "702.7b", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "6d397d26-7e52-47b2-9880-2c10e90cfba4" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blk2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $raise;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$created_token_1] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$cadet -> $created_token_1];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1, $card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $created_token_1, $blk2 -> $card];
+}

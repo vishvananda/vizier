@@ -11,8 +11,9 @@ definitions {
 }
 
 state {
-  mana A = { green: 1, red: 1 };
-  mana B = { red: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Aven Redeemer" as $creature_redeemer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

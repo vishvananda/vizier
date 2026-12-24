@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BLB.war-squeak";
+case = "The targeted creature cannot block, and the enchanted creature that came this turn gets +1/+1 and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "War Squeak"];
+covers = ["603.6a", "509.1b", "702.10b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "54702a84-3125-41a7-a875-fe2ec870836d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $lurer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $u { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $lurer;
+  A cast $bear;
+  A cast $card targeting $bear;
+  A choose for $card choice 0 = $t;
+  A pass priority; B pass priority;
+  A attack [$bear, $lurer] at B hold;
+  A pass priority; B pass priority;
+  B block [$u -> $lurer];
+  A pass priority; B pass priority; A pass priority; B pass priority; A pass priority; B pass priority;
+}

@@ -1,6 +1,6 @@
 use super::{
     ActionStatus, ComplianceError, Driver, MagicCommand, MagicEngine, MagicOutcome,
-    ManaPaymentChoice, PlayerId, outcome_status, proto,
+    ManaPaymentChoice, PlayerId, proto, taken_over,
 };
 use vizier_magic::state::MagicEventKind;
 
@@ -10,14 +10,13 @@ mod assist_order;
 mod settlement;
 
 impl Driver {
-    /// Keeps `payment` pending with the parts `selection` names.
+    /// Keeps the parts `selection` names for `payment`, which stays open.
     fn stage(
         &mut self,
-        payment: vizier_magic::PendingManaPaymentDecision,
+        payment: &vizier_magic::PendingManaPaymentDecision,
         selection: vizier_magic::PaymentSelection,
     ) {
         self.staged_payment = Some((payment.id, selection));
-        self.pending_payment = Some(payment);
     }
 
     /// Pays what a combat declaration costs as the payer's auto-tapper
@@ -29,9 +28,8 @@ impl Driver {
         status: ActionStatus,
         next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        let Some(payer) = self
-            .pending_payment
-            .as_ref()
+        let Some(payer) = engine
+            .pending_payment()
             .filter(|payment| {
                 matches!(status, ActionStatus::Suspended)
                     && payment.subject == vizier_magic::PaymentSubject::CombatDeclaration
@@ -54,16 +52,15 @@ impl Driver {
         action: &proto::ChoosePaymentAction,
         next: Option<&proto::action::Kind>,
     ) -> Result<ActionStatus, ComplianceError> {
-        if self.pending_payment.is_none() && self.pending_object_choice.is_some() {
-            return self.choose_resolution_payment(engine, actor, action);
-        }
-        let payment = self
-            .pending_payment
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("payment action has no pending payment"))?;
+        let no_payment = || ComplianceError::invalid("payment action has no pending payment");
+        let Some(payment) = engine.pending_payment() else {
+            let pending = engine
+                .pending_object_choice_decision()
+                .ok_or_else(no_payment)?;
+            return self.choose_resolution_payment(engine, actor, action, &pending);
+        };
         let settles_spell = self.settle_after_payment;
         if payment.authority != actor {
-            self.pending_payment = Some(payment);
             return Ok(ActionStatus::Rejected(
                 "payment actor is not the decision authority".to_owned(),
             ));
@@ -96,6 +93,18 @@ impl Driver {
                 }
             }
             Some(proto::choose_payment_action::Choice::AutoPay(true)) => {
+                // Automatic payment plans every source itself. It would drop
+                // the sources and mana that the case named.
+                if !selection.sources.is_empty()
+                    || !selection.special_sources.is_empty()
+                    || !selection.floating.is_empty()
+                    || !selection.counters.is_empty()
+                {
+                    self.stage(&payment, selection);
+                    return Err(ComplianceError::invalid(
+                        "auto payment does not keep named sources; name them all and commit",
+                    ));
+                }
                 ManaPaymentChoice::AutoPay {
                     sacrifices: selection.sacrifices,
                 }
@@ -104,31 +113,40 @@ impl Driver {
                 ManaPaymentChoice::Pay(selection)
             }
             Some(proto::choose_payment_action::Choice::Cancel(true)) => ManaPaymentChoice::Cancel,
+            Some(proto::choose_payment_action::Choice::RemoveCounter(choice)) => {
+                let pick = vizier_magic::state::CounterPick {
+                    object: self.object(engine, &choice.permanent)?,
+                    kind: crate::fixture::counter_kind(&choice.counter)?,
+                };
+                selection.counters.push(pick);
+                self.stage(&payment, selection);
+                return Ok(ActionStatus::Suspended);
+            }
             Some(proto::choose_payment_action::Choice::ActivateSource(alias)) => {
                 let source = self.object(engine, alias)?;
-                return self.stage_source(engine, payment, selection, source, None);
+                return self.stage_source(engine, &payment, selection, source, None);
             }
             Some(proto::choose_payment_action::Choice::ActivateSacrificing(choice)) => {
                 let source = self.object(engine, &choice.source)?;
                 let sacrifice = self.object(engine, &choice.permanent)?;
-                return self.stage_source(engine, payment, selection, source, Some(sacrifice));
+                return self.stage_source(engine, &payment, selection, source, Some(sacrifice));
             }
             Some(proto::choose_payment_action::Choice::ActivateSpecial(true)) => {
                 // A special source may be named again, as Channel's is for
                 // each mana it makes; the payment decides at its commit.
                 let mut matches = payment.special_sources.iter().copied();
                 let Some(effect) = matches.next() else {
-                    self.stage(payment, selection);
+                    self.stage(&payment, selection);
                     return Ok(ActionStatus::Rejected(
                         "no special mana source is available".to_owned(),
                     ));
                 };
                 if matches.next().is_some() {
-                    self.stage(payment, selection);
+                    self.stage(&payment, selection);
                     return Err(ComplianceError::invalid("special mana source is ambiguous"));
                 }
                 selection.special_sources.push(effect);
-                self.stage(payment, selection);
+                self.stage(&payment, selection);
                 return Ok(ActionStatus::Suspended);
             }
             Some(proto::choose_payment_action::Choice::Spend(spend)) => {
@@ -144,7 +162,7 @@ impl Driver {
                     source,
                     &selection.floating,
                 ) else {
-                    self.stage(payment, selection);
+                    self.stage(&payment, selection);
                     return Ok(ActionStatus::Rejected(
                         "no floating mana of that kind pays this cost".to_owned(),
                     ));
@@ -160,11 +178,11 @@ impl Driver {
                         });
                 }
                 selection.floating.push(unit);
-                self.stage(payment, selection);
+                self.stage(&payment, selection);
                 return Ok(ActionStatus::Suspended);
             }
             _ => {
-                self.stage(payment, selection);
+                self.stage(&payment, selection);
                 return Err(ComplianceError::invalid("payment action has no choice"));
             }
         };
@@ -234,13 +252,13 @@ impl Driver {
             windows.verify(&outcome)?;
             self.payment_audit.assist_windows = false;
         }
-        self.finish_payment_action(engine, outcome, settles_spell, next)
+        self.finish_payment_action(engine, &outcome, settles_spell, next)
     }
 
     fn stage_source(
         &mut self,
         engine: &MagicEngine,
-        payment: vizier_magic::PendingManaPaymentDecision,
+        payment: &vizier_magic::PendingManaPaymentDecision,
         mut selection: vizier_magic::PaymentSelection,
         source: vizier_core::ObjectId,
         sacrifice: Option<vizier_core::ObjectId>,
@@ -254,7 +272,7 @@ impl Driver {
         if offers.is_empty() && sacrifice.is_none() && !selection.sources.is_empty() {
             offers = self
                 .player_views
-                .prospective_payment_sources(engine, &payment, &selection, source)?;
+                .prospective_payment_sources(engine, payment, &selection, source)?;
         }
         let mut matches = offers.into_iter();
         let Some(activation) = matches.next() else {
@@ -284,22 +302,17 @@ impl Driver {
         engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::ChoosePaymentAction,
+        pending: &vizier_magic::PendingObjectChoiceDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_object_choice
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("payment action has no pending payment"))?;
         let matches_pending = engine
             .pending_resolution_payment_decision()
             .is_some_and(|decision| decision.id == pending.id);
         if !matches_pending {
-            self.pending_object_choice = Some(pending);
             return Err(ComplianceError::invalid(
                 "payment action has no pending payment",
             ));
         }
         if pending.authority != actor {
-            self.pending_object_choice = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "payment actor is not the decision authority".to_owned(),
             ));
@@ -307,7 +320,6 @@ impl Driver {
         let command = match action.choice.as_ref() {
             Some(proto::choose_payment_action::Choice::AutoPay(true)) => {
                 let Some(command) = pending.choose(pending.source) else {
-                    self.pending_object_choice = Some(pending);
                     return Ok(ActionStatus::Rejected(
                         "resolution payment cannot be paid".to_owned(),
                     ));
@@ -316,7 +328,6 @@ impl Driver {
             }
             Some(proto::choose_payment_action::Choice::Cancel(true)) => pending.cancel(),
             _ => {
-                self.pending_object_choice = Some(pending);
                 return Err(ComplianceError::invalid(
                     "resolution payment requires auto or cancel",
                 ));
@@ -325,11 +336,12 @@ impl Driver {
         let command_id = engine
             .pending_command_id()
             .ok_or_else(|| ComplianceError::fault("payment lost its suspended command"))?;
-        outcome_status(&self.submit(
+        let outcome = self.submit(
             engine,
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
-        )?)
+        )?;
+        taken_over(engine, &outcome)
     }
 }
 

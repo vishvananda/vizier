@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.history3.activation_outside_the_battlefield_and_mana_ignored";
+case = "A cycled creature card and a mana ability do not count as activations of the described ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["602.2a", "605.1a", "702.29a", "109.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "48e8ae59-a234-498e-9dae-bac8d1424ea5" as $armasaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84a18b1f-5f9f-4e2b-87cd-c437bdf4d278" as $mauler { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cycled { owner = B; zone = library; }
+  mana A = {};
+  mana B = { colorless: 1 };
+}
+
+actions {
+  B activate $elves ability printed 1;
+  B activate $mauler ability printed 1;
+}

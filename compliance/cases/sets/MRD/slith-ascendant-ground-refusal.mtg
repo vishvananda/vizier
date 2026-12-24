@@ -9,6 +9,9 @@ covers = ["302.6", "510.2", "603.2", "122.1"];
 
 
 state {
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   mana A = { colorless: 2, green: 1 };
   card "Skyway Sniper" as $probe { owner = A; controller = A; zone = battlefield; }
   card "Grizzly Bears" as $ground { owner = B; controller = B; zone = battlefield; }

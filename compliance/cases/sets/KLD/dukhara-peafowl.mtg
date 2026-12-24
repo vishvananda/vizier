@@ -8,7 +8,7 @@ tags = ["set:KLD", "Dukhara Peafowl", "activated-ability", "flying", "combat"];
 covers = ["509.1b", "602.2b", "611.2a", "702.9b"];
 
 state {
-  mana B = { blue: 1 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   card "Dukhara Peafowl" as $peafowl {
     owner = B; controller = B; zone = battlefield;
     controlled_since = before_current_turn;

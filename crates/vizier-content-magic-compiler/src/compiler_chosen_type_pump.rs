@@ -1,7 +1,7 @@
 //! Chosen tribal bonuses reuse the static selector and ordinary locked-recipient effects.
 use crate::ability_spec::{ChosenValueUse, ValueChoiceSpec};
 use crate::{
-    AbilityAst, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec, StaticControllerScope,
+    AbilitySpec, EffectDuration, EffectRecipient, EffectSpec, StaticControllerScope,
     StaticObjectRelation, StaticPermanentEffect,
 };
 use vizier_rules::{Program, ScalarChoiceKind};
@@ -15,32 +15,6 @@ fn choice() -> ValueChoiceSpec {
         },
         optional: false,
     }
-}
-
-pub(crate) fn temporary_pump(
-    power: i64,
-    toughness: i64,
-    keyword: Option<crate::GrantedKeyword>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut selector = crate::compiler_static_power_toughness::creature_selector(None);
-    selector.controller = StaticControllerScope::SourceController;
-    selector.object_relation = StaticObjectRelation::ChosenCreatureType;
-    let mut effects = vec![StaticPermanentEffect::ModifyPowerToughness { power, toughness }];
-    if let Some(keyword) = keyword {
-        effects.push(StaticPermanentEffect::GrantKeyword(keyword));
-    }
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![
-                EffectSpec::ScalarValueChoice(choice()),
-                EffectSpec::StaticSelectedPermanentEffects { selector, effects },
-            ],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.chosen_type_power_toughness",
-        "continuous.chosen_type_power_toughness_until_end_of_turn",
-    )
 }
 
 fn values(spec: &AbilitySpec) -> Option<(i64, i64, Option<crate::GrantedKeyword>)> {
@@ -74,12 +48,16 @@ fn values(spec: &AbilitySpec) -> Option<(i64, i64, Option<crate::GrantedKeyword>
 
 pub(super) fn contributions(spec: &AbilitySpec) -> Option<Vec<Program>> {
     let (_, _, keyword) = values(spec)?;
+    Some(pump_contributions(keyword))
+}
+
+pub(crate) fn pump_contributions(keyword: Option<crate::GrantedKeyword>) -> Vec<Program> {
     let mut programs =
         vec![crate::compiler_continuous_effect::captured_power_toughness_contribution()];
     if keyword.is_some() {
         programs.push(crate::compiler_continuous_effect::captured_keyword_contribution_at(3));
     }
-    Some(programs)
+    programs
 }
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {

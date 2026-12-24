@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ORI.blightcaster";
+case = "An enchantment spell gives a target creature minus two minus two, A may decline for another, and a creature spell triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Blightcaster"];
+covers = ["603.2", "603.3d", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b40e2aae-3a1d-4bc2-bf67-e821ec800434" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal1 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $seal1 hold;
+  A choose for $card choice 0 = $w1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $seal2 hold;
+  A choose for $card choice 0 = $w2;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A cast $bear;
+  A pass priority; B pass priority;
+}

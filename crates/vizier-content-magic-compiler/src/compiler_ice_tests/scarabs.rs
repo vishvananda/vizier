@@ -1,4 +1,4 @@
-use super::*;
+use crate::EffectSpec;
 
 pub(super) fn ice_scarabs_compile_color_blocking_and_opponent_conditions() {
     let ruleset = crate::default_ruleset().expect("ruleset");
@@ -46,19 +46,25 @@ pub(super) fn ice_scarabs_compile_color_blocking_and_opponent_conditions() {
             [EffectSpec::StaticSelectedPermanentEffects { effects, .. }]
                 if effects == &[crate::StaticPermanentEffect::RestrictBlockersByColor(color)]
         ));
-        assert!(matches!(
-            card.abilities[2].spec.effects.as_slice(),
-            [EffectSpec::Conditional {
-                condition: crate::EffectCondition::OpponentControlsPermanent { color: actual },
-                effect,
-                otherwise: None,
-            }] if *actual == color
-                && matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-                    power: 2,
-                    toughness: 2,
-                    ..
-                })
-        ));
+        let ability = &card.abilities[2];
+        assert_eq!(
+            ability.static_condition,
+            Some(crate::EffectCondition::OpponentControlsPermanent { color })
+        );
+        assert!(
+            ability
+                .static_selector
+                .as_ref()
+                .is_some_and(crate::StaticPermanentSelector::attached_to_source)
+        );
+        assert_eq!(
+            crate::decode_static_operation(&ability.program),
+            Ok(crate::StaticOperation::ModifyPowerToughness {
+                power: 2,
+                toughness: 2,
+                keyword: None
+            })
+        );
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
             .expect("linked scarab ruleset");
         let catalog = crate::build_catalog(vec![card], &linked).expect("scarab catalog");
@@ -88,23 +94,35 @@ pub(super) fn spectral_shield_composes_characteristics_and_spell_targeting() {
     })
     .to_string();
     let card = crate::compile_oracle_fixture(&source, &ruleset).expect("Spectral Shield");
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::StaticSelectedPermanentEffects { effects, .. }]
-            if effects == &[
-                crate::StaticPermanentEffect::ModifyPowerToughness {
-                    power: 0,
-                    toughness: 2,
-                },
-                crate::StaticPermanentEffect::RestrictTargetingByPermanentTypes {
-                    origin: crate::StaticTargetingOrigin::Spell,
-                    permanent_types: Vec::new(),
-                },
-            ]
-    )));
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
         .expect("linked Spectral Shield ruleset");
     let catalog = crate::build_catalog(vec![card], &linked).expect("Spectral Shield catalog");
+    // Each part of the printed ability is one contribution.
+    let operations = catalog
+        .abilities
+        .iter()
+        .flat_map(|ability| &ability.static_contributions)
+        .flat_map(|contribution| {
+            catalog
+                .static_operations(contribution.program)
+                .expect("static operations")
+                .to_vec()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        operations,
+        vec![
+            crate::StaticOperation::ModifyPowerToughness {
+                power: 0,
+                toughness: 2,
+                keyword: None
+            },
+            crate::StaticOperation::CantBeTargetedByPermanentTypes {
+                origin: crate::StaticTargetingOrigin::Spell,
+                permanent_types: Vec::new()
+            },
+        ]
+    );
     let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
         .render_card(catalog.cards[0].id);
     assert!(report.is_complete(), "{:?}", report.errors);

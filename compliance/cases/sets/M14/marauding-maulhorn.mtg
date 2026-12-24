@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M14.marauding-maulhorn";
+case = "An Advocate of the Beast of the other player leaves Marauding Maulhorn forced to attack, so attacking without it is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Marauding Maulhorn"];
+covers = ["508.1d", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f4f0cd2-9777-4ea1-944d-306347dc48a2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1208cb6e-34b4-4a23-9a5b-a01229113e38" as $adv { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DMC.sultai-charm";
+case = "The modes destroy a one-color creature, an artifact and an enchantment, and draw two then discard one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Sultai Charm"];
+covers = ["700.2", "701.8a", "121.1", "701.9a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, green: 4, blue: 4 };
+  mana B = {};
+  card oracle "46ed38d1-e642-4cea-99ed-a9c17fd982b1" as $kill { owner = A; zone = hand; }
+  card oracle "46ed38d1-e642-4cea-99ed-a9c17fd982b1" as $art { owner = A; zone = hand; }
+  card oracle "46ed38d1-e642-4cea-99ed-a9c17fd982b1" as $ench { owner = A; zone = hand; }
+  card oracle "46ed38d1-e642-4cea-99ed-a9c17fd982b1" as $draw { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $held { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mono { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; }
+}
+
+actions {
+  A cast $kill choosing { mode_group 1 = [mode 1]; target_group 1 = [$mono]; };
+  A cast $art choosing { mode_group 1 = [mode 2]; target_group 1 = [$bauble]; };
+  A cast $ench choosing { mode_group 1 = [mode 2]; target_group 1 = [$seal]; };
+  A cast $draw choosing { mode_group 1 = [mode 3]; };
+  A choose for $draw choice 0 = $d1;
+}

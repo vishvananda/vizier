@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PLS.natural-emergence-green";
+case = "Natural Emergence returns an enchantment that is green and not red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Natural Emergence"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ce19d2dd-4b2c-493e-8963-ad97649248e2" as $card { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $green;
+}

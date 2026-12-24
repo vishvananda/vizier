@@ -6,7 +6,15 @@
     "16"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.EOE.exosuit-savior",
+    "set.EOE.exosuit-savior-air-block",
+    "set.EOE.exosuit-savior-ground-block",
+    "set.EOE.exosuit-savior-self"
+  ]
 }

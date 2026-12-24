@@ -1,35 +1,6 @@
 //! Cast-trigger composition over ordinary control, untap, base-stat and ability grants.
-use crate::{
-    AbilityAst, AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec, NumberExpr,
-    SourceTapCondition, TriggerControllerScope, TriggerStep,
-};
+use crate::{AbilitySpec, EffectDuration, EffectPlayer, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{Operation, Program};
-
-pub(crate) fn cast_control(
-    target: crate::TargetSpec,
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::EndOfCombat,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::SpellCast;
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(trigger),
-            active_zones: vec![crate::AbilityZone::Stack],
-            targets: vec![target],
-            mode_choice: None,
-            effects,
-            duration: Some(EffectDuration::UntilEndOfTurn),
-        },
-        "trigger.cast_temporary_control_and_abilities",
-        "continuous.cast_temporary_control_and_abilities",
-    )
-}
 
 fn parts(spec: &AbilitySpec) -> Option<AbilitySpec> {
     if spec.kind != crate::AbilityKind::Triggered
@@ -67,6 +38,10 @@ fn parts(spec: &AbilitySpec) -> Option<AbilitySpec> {
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     parts(spec)?;
+    // The program states one group for each opponent, not for each player.
+    if spec.targets.first()?.chooser == crate::TargetChooser::AbilityControllerForEachPlayer {
+        return None;
+    }
     Some(vizier_content_magic::annihilator_control_program::program(
         spec.targets.first()?.chooser == crate::TargetChooser::AbilityControllerForEachOpponent,
         base_values(spec),
@@ -102,15 +77,7 @@ pub(crate) fn contributions(spec: &AbilitySpec) -> Option<Vec<Program>> {
                 recipient: EffectRecipient::Target,
             }) => {
                 let _ = (power, toughness);
-                let mut base =
-                    crate::compiler_continuous_effect::captured_base_power_toughness_contribution();
-                base.captures = base_captures();
-                for operation in &mut base.operations {
-                    if let Operation::LoadCapture { capture_tag, .. } = operation {
-                        *capture_tag += 1;
-                    }
-                }
-                programs.push(base);
+                programs.push(base_contribution());
             }
             _ => return None,
         }
@@ -138,4 +105,15 @@ fn base_captures() -> Vec<vizier_rules::CaptureSpec> {
         capture.tag += 1;
     }
     captures
+}
+
+pub(crate) fn base_contribution() -> Program {
+    let mut base = crate::compiler_continuous_effect::captured_base_power_toughness_contribution();
+    base.captures = base_captures();
+    for operation in &mut base.operations {
+        if let Operation::LoadCapture { capture_tag, .. } = operation {
+            *capture_tag += 1;
+        }
+    }
+    base
 }

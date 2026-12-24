@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers.the_same_is_true_gives_the_flying_of_another_creature";
+case = "At the beginning of combat each creature gains the flying that one creature has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "triggered-ability"];
+covers = ["509.1b", "608.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "bad76170-c773-4be5-9457-20dc9f745cb4" as $odric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+}
+
+actions {
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$piker -> $bears];
+}

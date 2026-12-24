@@ -1,4 +1,10 @@
 {
+  "-2": {
+    "name": "Serf Token",
+    "cost": "",
+    "type": "Token Creature — Serf",
+    "rules_text": ""
+  },
   "-1": {
     "name": "Kelp",
     "cost": "",
@@ -6,243 +12,477 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Greater Werewolf",
+    "cost": "4B",
+    "type": "Creature — Werewolf",
+    "rules_text": "At end of combat, put a -0/-2 counter on each creature blocking or blocked by this creature."
+  },
+  "1": {
+    "name": "Sengir Autocrat",
+    "cost": "3B",
+    "type": "Creature — Human",
+    "rules_text": "When this creature enters, create three 0/1 black Serf creature tokens.\nWhen this creature leaves the battlefield, exile all Serf tokens."
+  },
+  "2": {
+    "name": "Ambush",
+    "cost": "3R",
+    "type": "Instant",
+    "rules_text": "Blocking creatures gain first strike until end of turn."
+  },
+  "3": {
+    "name": "Leeches",
+    "cost": "1WW",
+    "type": "Sorcery",
+    "rules_text": "Target player loses all poison counters. Leeches deals that much damage to that player."
+  },
+  "4": {
     "name": "Roots",
     "cost": "3G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature without flying\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "1": {
+  "5": {
     "name": "Soraya the Falconer",
     "cost": "1WW",
     "type": "Legendary Creature — Human",
     "rules_text": "Bird creatures get +1/+1.\n{1}{W}: Target Bird creature gains banding until end of turn."
   },
-  "2": {
+  "6": {
+    "name": "Reef Pirates",
+    "cost": "1UU",
+    "type": "Creature — Zombie Pirate",
+    "rules_text": "Whenever this creature deals damage to an opponent, that player mills a card."
+  },
+  "7": {
+    "name": "Koskun Keep",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add {R}.\n{2}, {T}: Add {B} or {G}."
+  },
+  "8": {
     "name": "Clockwork Steed",
     "cost": "4",
     "type": "Artifact Creature — Horse",
     "rules_text": "This creature enters with four +1/+0 counters on it.\nThis creature can't be blocked by artifact creatures.\nAt end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.\n{X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than four. Activate only during your upkeep."
   },
-  "3": {
+  "9": {
+    "name": "Clockwork Gnomes",
+    "cost": "4",
+    "type": "Artifact Creature — Gnome",
+    "rules_text": "{3}, {T}: Regenerate target artifact creature."
+  },
+  "10": {
     "name": "Leaping Lizard",
     "cost": "1GG",
     "type": "Creature — Lizard",
     "rules_text": "{1}{G}: This creature gets -0/-1 and gains flying until end of turn."
   },
-  "4": {
+  "11": {
     "name": "Shrink",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets -5/-0 until end of turn."
   },
-  "5": {
+  "12": {
+    "name": "Ghost Hounds",
+    "cost": "1B",
+    "type": "Creature — Dog Spirit",
+    "rules_text": "Vigilance\nWhenever this creature blocks or becomes blocked by a white creature, this creature gains first strike until end of turn."
+  },
+  "13": {
     "name": "Feast of the Unicorn",
     "cost": "3B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +4/+0."
   },
-  "6": {
+  "14": {
+    "name": "Heart Wolf",
+    "cost": "3R",
+    "type": "Creature — Wolf",
+    "rules_text": "First strike\n{T}: Target Dwarf creature gets +2/+0 and gains first strike until end of turn. When that creature leaves the battlefield this turn, sacrifice this creature. Activate only during combat."
+  },
+  "15": {
     "name": "Serra Paladin",
     "cost": "2WW",
     "type": "Creature — Human Knight",
     "rules_text": "{T}: Prevent the next 1 damage that would be dealt to any target this turn.\n{1}{W}{W}, {T}: Target creature gains vigilance until end of turn."
   },
-  "7": {
+  "16": {
+    "name": "Serra Bestiary",
+    "cost": "WW",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nAt the beginning of your upkeep, sacrifice this Aura unless you pay {W}{W}.\nEnchanted creature can't attack or block, and its activated abilities with {T} in their costs can't be activated."
+  },
+  "17": {
     "name": "Narwhal",
     "cost": "2UU",
     "type": "Creature — Whale",
     "rules_text": "First strike, protection from red"
   },
-  "8": {
+  "18": {
+    "name": "Coral Reef",
+    "cost": "UU",
+    "type": "Enchantment",
+    "rules_text": "This enchantment enters with four polyp counters on it.\nSacrifice an Island: Put two polyp counters on this enchantment.\n{U}, Tap an untapped blue creature you control, Remove a polyp counter from this enchantment: Put a +0/+1 counter on target creature."
+  },
+  "19": {
     "name": "Torture",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\n{1}{B}: Put a -1/-1 counter on enchanted creature."
   },
-  "9": {
+  "20": {
+    "name": "Veldrane of Sengir",
+    "cost": "5BB",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "{1}{B}{B}: Veldrane gets -3/-0 and gains forestwalk until end of turn."
+  },
+  "21": {
     "name": "Serra Inquisitors",
     "cost": "4W",
     "type": "Creature — Human Cleric",
     "rules_text": "Whenever this creature blocks or becomes blocked by one or more black creatures, this creature gets +2/+0 until end of turn."
   },
-  "10": {
+  "22": {
+    "name": "An-Havva Inn",
+    "cost": "1GG",
+    "type": "Sorcery",
+    "rules_text": "You gain X plus 1 life, where X is the number of green creatures on the battlefield."
+  },
+  "23": {
     "name": "Aliban's Tower",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target blocking creature gets +3/+1 until end of turn."
   },
-  "11": {
+  "24": {
     "name": "Ebony Rhino",
     "cost": "7",
     "type": "Artifact Creature — Rhino",
     "rules_text": "Trample"
   },
-  "12": {
+  "25": {
+    "name": "Evaporate",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Evaporate deals 1 damage to each white and/or blue creature."
+  },
+  "26": {
+    "name": "Marjhan",
+    "cost": "5UU",
+    "type": "Creature — Serpent",
+    "rules_text": "This creature doesn't untap during your untap step.\n{U}{U}, Sacrifice a creature: Untap this creature. Activate only during your upkeep.\nThis creature can't attack unless defending player controls an Island.\n{U}{U}: This creature gets -1/-0 until end of turn and deals 1 damage to target attacking creature without flying.\nWhen you control no Islands, sacrifice this creature."
+  },
+  "27": {
+    "name": "An-Havva Township",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add {G}.\n{2}, {T}: Add {R} or {W}."
+  },
+  "28": {
     "name": "Cemetery Gate",
     "cost": "2B",
     "type": "Creature — Wall",
     "rules_text": "Defender\nProtection from black"
   },
-  "13": {
+  "29": {
+    "name": "Feroz's Ban",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "Creature spells cost {2} more to cast."
+  },
+  "30": {
     "name": "Ambush Party",
     "cost": "4R",
     "type": "Creature — Human Rogue",
     "rules_text": "First strike, Haste"
   },
-  "14": {
+  "31": {
     "name": "Death Speakers",
     "cost": "W",
     "type": "Creature — Human Cleric",
     "rules_text": "Protection from black"
   },
-  "15": {
+  "32": {
     "name": "Grandmother Sengir",
     "cost": "4B",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "{1}{B}, {T}: Target creature gets -1/-1 until end of turn."
   },
-  "16": {
+  "33": {
+    "name": "Wizards' School",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add {U}.\n{2}, {T}: Add {W} or {B}."
+  },
+  "34": {
+    "name": "Chandler",
+    "cost": "4R",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "{R}{R}{R}, {T}: Destroy target artifact creature."
+  },
+  "35": {
     "name": "Willow Faerie",
     "cost": "1G",
     "type": "Creature — Faerie",
     "rules_text": "Flying"
   },
-  "17": {
+  "36": {
     "name": "Ihsan's Shade",
     "cost": "3BBB",
     "type": "Legendary Creature — Shade Knight",
     "rules_text": "Protection from white"
   },
-  "18": {
+  "37": {
+    "name": "Serrated Arrows",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with three arrowhead counters on it.\nAt the beginning of your upkeep, if there are no arrowhead counters on this artifact, sacrifice it.\n{T}, Remove an arrowhead counter from this artifact: Put a -1/-1 counter on target creature."
+  },
+  "38": {
+    "name": "Faerie Noble",
+    "cost": "2G",
+    "type": "Creature — Faerie Noble",
+    "rules_text": "Flying\nOther Faerie creatures you control get +0/+1.\n{T}: Other Faerie creatures you control get +1/+0 until end of turn."
+  },
+  "39": {
     "name": "Abbey Matron",
     "cost": "2W",
     "type": "Creature — Human Cleric",
     "rules_text": "{W}, {T}: This creature gets +0/+3 until end of turn."
   },
-  "19": {
+  "40": {
+    "name": "Willow Priestess",
+    "cost": "2GG",
+    "type": "Creature — Faerie Druid",
+    "rules_text": "{T}: You may put a Faerie permanent card from your hand onto the battlefield.\n{2}{G}: Target green creature gains protection from black until end of turn."
+  },
+  "41": {
+    "name": "Primal Order",
+    "cost": "2GG",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each player's upkeep, this enchantment deals damage to that player equal to the number of nonbasic lands they control."
+  },
+  "42": {
     "name": "Wall of Kelp",
     "cost": "UU",
     "type": "Creature — Plant Wall",
     "rules_text": "Defender\n{U}{U}, {T}: Create a 0/1 blue Plant Wall creature token with defender named Kelp."
   },
-  "20": {
+  "43": {
     "name": "Beast Walkers",
     "cost": "1WW",
     "type": "Creature — Human Beast Soldier",
     "rules_text": "{G}: This creature gains banding until end of turn."
   },
-  "21": {
+  "44": {
     "name": "Roterothopter",
     "cost": "1",
     "type": "Artifact Creature — Thopter",
     "rules_text": "Flying\n{2}: This creature gets +1/+0 until end of turn. Activate no more than twice each turn."
   },
-  "22": {
+  "45": {
     "name": "Black Carriage",
     "cost": "3BB",
     "type": "Creature — Horse",
     "rules_text": "Trample\nThis creature doesn't untap during your untap step.\nSacrifice a creature: Untap this creature. Activate only during your upkeep."
   },
-  "23": {
+  "46": {
+    "name": "Aysen Abbey",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add {W}.\n{2}, {T}: Add {G} or {U}."
+  },
+  "47": {
     "name": "Aysen Bureaucrats",
     "cost": "1W",
     "type": "Creature — Human Advisor",
     "rules_text": "{T}: Tap target creature with power 2 or less."
   },
-  "24": {
+  "48": {
+    "name": "Serra Aviary",
+    "cost": "3W",
+    "type": "World Enchantment",
+    "rules_text": "Creatures with flying get +1/+1."
+  },
+  "49": {
+    "name": "Folk of An-Havva",
+    "cost": "G",
+    "type": "Creature — Human",
+    "rules_text": "Whenever this creature blocks, it gets +2/+0 until end of turn."
+  },
+  "50": {
+    "name": "Merchant Scroll",
+    "cost": "1U",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a blue instant card, reveal that card, put it into your hand, then shuffle."
+  },
+  "51": {
     "name": "Anaba Bodyguard",
     "cost": "3R",
     "type": "Creature — Minotaur",
     "rules_text": "First strike"
   },
-  "25": {
+  "52": {
+    "name": "Rashka the Slayer",
+    "cost": "3WW",
+    "type": "Legendary Creature — Human Archer",
+    "rules_text": "Reach\nWhenever Rashka blocks one or more black creatures, Rashka gets +1/+2 until end of turn."
+  },
+  "53": {
+    "name": "Trade Caravan",
+    "cost": "W",
+    "type": "Creature — Human Nomad",
+    "rules_text": "At the beginning of your upkeep, put a currency counter on this creature.\nRemove two currency counters from this creature: Untap target basic land. Activate only during an opponent's upkeep."
+  },
+  "54": {
     "name": "Dry Spell",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Dry Spell deals 1 damage to each creature and each player."
   },
-  "26": {
+  "55": {
+    "name": "Anaba Ancestor",
+    "cost": "1R",
+    "type": "Creature — Minotaur Spirit",
+    "rules_text": "{T}: Another target Minotaur creature gets +1/+1 until end of turn."
+  },
+  "56": {
+    "name": "Joven",
+    "cost": "3RR",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "{R}{R}{R}, {T}: Destroy target noncreature artifact."
+  },
+  "57": {
     "name": "Clockwork Swarm",
     "cost": "4",
     "type": "Artifact Creature — Insect",
     "rules_text": "This creature enters with four +1/+0 counters on it.\nThis creature can't be blocked by Walls.\nAt end of combat, if this creature attacked or blocked this combat, remove a +1/+0 counter from it.\n{X}, {T}: Put up to X +1/+0 counters on this creature. This ability can't cause the total number of +1/+0 counters on this creature to be greater than four. Activate only during your upkeep."
   },
-  "27": {
+  "58": {
     "name": "Orcish Mine",
     "cost": "1RR",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nThis Aura enters with three ore counters on it.\nAt the beginning of your upkeep and whenever enchanted land becomes tapped, remove an ore counter from this Aura.\nWhen the last ore counter is removed from this Aura, destroy enchanted land and this Aura deals 2 damage to that land's controller."
   },
-  "28": {
+  "59": {
     "name": "Sengir Bats",
     "cost": "1BB",
     "type": "Creature — Bat",
     "rules_text": "Flying\nWhenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature."
   },
-  "29": {
+  "60": {
+    "name": "Joven's Tools",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "{4}, {T}: Target creature can't be blocked this turn except by Walls."
+  },
+  "61": {
     "name": "Sea Sprite",
     "cost": "1U",
     "type": "Creature — Faerie",
     "rules_text": "Flying, protection from red"
   },
-  "30": {
+  "62": {
     "name": "Dwarven Trader",
     "cost": "R",
     "type": "Creature — Dwarf",
     "rules_text": ""
   },
-  "31": {
+  "63": {
     "name": "Carapace",
     "cost": "G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +0/+2.\nSacrifice this Aura: Regenerate enchanted creature."
   },
-  "32": {
+  "64": {
     "name": "Anaba Shaman",
     "cost": "3R",
     "type": "Creature — Minotaur Shaman",
     "rules_text": "{R}, {T}: This creature deals 1 damage to any target."
   },
-  "33": {
+  "65": {
     "name": "Mesa Falcon",
     "cost": "1W",
     "type": "Creature — Bird",
     "rules_text": "Flying\n{1}{W}: This creature gets +0/+1 until end of turn."
   },
-  "34": {
+  "66": {
     "name": "Abbey Gargoyles",
     "cost": "2WWW",
     "type": "Creature — Gargoyle",
     "rules_text": "Flying, protection from red"
   },
-  "35": {
+  "67": {
+    "name": "Castle Sengir",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add {B}.\n{2}, {T}: Add {U} or {R}."
+  },
+  "68": {
+    "name": "Eron the Relentless",
+    "cost": "3RR",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "Haste\n{R}{R}{R}: Regenerate Eron."
+  },
+  "69": {
+    "name": "Headstone",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Exile target card from a graveyard.\nDraw a card at the beginning of the next turn's upkeep."
+  },
+  "70": {
+    "name": "Root Spider",
+    "cost": "3G",
+    "type": "Creature — Spider",
+    "rules_text": "Whenever this creature blocks, it gets +1/+0 and gains first strike until end of turn."
+  },
+  "71": {
     "name": "Hungry Mist",
     "cost": "2GG",
     "type": "Creature — Elemental",
     "rules_text": "At the beginning of your upkeep, sacrifice this creature unless you pay {G}{G}."
   },
-  "36": {
+  "72": {
     "name": "Didgeridoo",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{3}: You may put a Minotaur permanent card from your hand onto the battlefield."
   },
-  "37": {
+  "73": {
     "name": "Anaba Spirit Crafter",
     "cost": "2RR",
     "type": "Creature — Minotaur Shaman",
     "rules_text": "Minotaur creatures get +1/+0."
   },
-  "38": {
+  "74": {
     "name": "Mammoth Harness",
     "cost": "3G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature loses flying.\nWhenever enchanted creature blocks or becomes blocked by a creature, the other creature gains first strike until end of turn."
   },
-  "39": {
+  "75": {
     "name": "Dwarven Pony",
     "cost": "R",
     "type": "Creature — Horse",
     "rules_text": "{1}{R}, {T}: Target Dwarf creature gains mountainwalk until end of turn."
+  },
+  "76": {
+    "name": "Baron Sengir",
+    "cost": "5BBB",
+    "type": "Legendary Creature — Vampire Noble",
+    "rules_text": "Flying\nWhenever a creature dealt damage by Baron Sengir this turn dies, put a +2/+2 counter on Baron Sengir.\n{T}: Regenerate another target Vampire."
+  },
+  "77": {
+    "name": "Truce",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Each player may draw up to two cards. For each card less than two a player draws this way, that player gains 2 life."
+  },
+  "78": {
+    "name": "Aether Storm",
+    "cost": "3U",
+    "type": "Enchantment",
+    "rules_text": "Creature spells can't be cast.\nPay 4 life: Destroy this enchantment. It can't be regenerated. Any player may activate this ability."
   }
 }

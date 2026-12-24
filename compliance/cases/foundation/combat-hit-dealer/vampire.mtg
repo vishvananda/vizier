@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.combat_hit_dealer.vampire";
+case = "Rakish Heir puts a counter on the Vampire and skips a Human hitting the same player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat-hit-dealer", "persistence:combat-hit-dealer-vampire"];
+covers = ["510.2", "603.2c", "603.3a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3318c391-7aa1-4550-88a0-b29d8dca28b7" as $source { owner = A; zone = battlefield; }
+  card oracle "b753d7dd-4c6b-4472-a009-671572f927eb" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $one { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker, $one] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

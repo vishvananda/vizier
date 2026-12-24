@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.grismold-the-dreadsower";
+case = "Grismold tramples over its blocker and each player creates a green Plant at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Grismold, the Dreadsower"];
+covers = ["702.19b", "513.1", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d0d28e2c-416e-432c-b4bf-07f6302c52ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$trader -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$trader: 1, B: 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

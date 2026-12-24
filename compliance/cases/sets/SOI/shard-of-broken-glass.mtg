@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOI.shard-of-broken-glass";
+case = "Shard of Broken Glass gives plus one power and mills two cards when its host attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Shard of Broken Glass"];
+covers = ["508.3a", "701.17a", "613.4c", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "c6c2f370-fc33-4907-975c-a07af3dc664d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $third; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

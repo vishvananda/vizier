@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.rhino-barreling-brute";
+case = "After a spell of mana value four the attacking Rhino draws one card, tramples and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Rhino, Barreling Brute"];
+covers = ["603.4", "702.19b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 }; mana B = {};
+  card oracle "9a6bf8a3-7640-4890-ac62-d5028f41978b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $four;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blocker: 2, B: 4];
+}

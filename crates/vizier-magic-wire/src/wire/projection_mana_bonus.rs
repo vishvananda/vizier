@@ -12,7 +12,8 @@ use vizier_protocol::vizier::{core::v1 as core, mtg::v2 as wire};
 
 use super::super::{
     WireError, WireErrorKind, bounded, decode_ability_definition_id, decode_mana_kind,
-    encode_ability_definition_id, encode_mana_kind, required,
+    decode_mana_pick, encode_ability_definition_id, encode_mana_kind, encode_pick_combination,
+    encode_pick_kind, required,
 };
 
 /// Encode the typed source from a recipient quote at its position in a Pay.
@@ -40,7 +41,8 @@ pub fn encode_prospective_mana_pick(
                 value: source.source.0,
             }),
             ability_ordinal: source.ability_ordinal,
-            mana_kind: source.mana_kind.map(encode_mana_kind),
+            mana_kind: encode_pick_kind(source.mana_kind),
+            mana_combination: encode_pick_combination(source.mana_kind),
             triggered_mana: None,
         }),
     })
@@ -91,7 +93,7 @@ pub fn bind_prospective_mana_payment(
             SemanticSelectedManaSource {
                 source: AnalysisHandle(source),
                 ability_ordinal: activation.ability_ordinal,
-                mana_kind: activation.mana_kind.map(decode_mana_kind).transpose()?,
+                mana_kind: decode_mana_pick(activation.mana_kind, activation.mana_combination)?,
                 counters_removed: None,
                 sacrifice: None,
             },
@@ -159,7 +161,8 @@ pub(super) fn encode_command(
             "command.mana.source",
         )?),
         ability_ordinal: activation.ability_ordinal,
-        mana_kind: activation.mana_kind.map(encode_mana_kind),
+        mana_kind: encode_pick_kind(activation.mana_kind),
+        mana_combination: encode_pick_combination(activation.mana_kind),
         triggered_mana: accepted
             .map(|accepted| encode(accepted, project))
             .transpose()?,

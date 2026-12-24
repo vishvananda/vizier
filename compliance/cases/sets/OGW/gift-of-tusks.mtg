@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OGW.gift-of-tusks";
+case = "Gift of Tusks removes flying and makes the target a green 3/3 Elephant that a ground creature blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Gift of Tusks"];
+covers = ["613.1d", "613.1e", "613.1f", "613.4b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = {};
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c0307f8d-b39a-4180-8a45-ddc019ee39f6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority;
+  A cast $card targeting $drake hold;
+  A pass priority;
+  B pass priority;
+  A block [$bears -> $drake];
+}

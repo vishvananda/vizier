@@ -8,37 +8,8 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, EffectCondition, EffectRecipient, EffectSpec, NumberExpr, PermanentType,
-    TargetSpecPredicate,
+    EffectCondition, EffectRecipient, EffectSpec, NumberExpr, PermanentType, TargetSpecPredicate,
 };
-
-pub(crate) fn tap_creatures_then_damage_flying() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::chosen_x(
-                TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
-            )],
-            vec![
-                EffectSpec::SetTapped {
-                    tapped: true,
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::Conditional {
-                    condition: EffectCondition::TargetHasKeyword(crate::GrantedKeyword::Flying),
-                    effect: Box::new(EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                        kind: (),
-                        amount: NumberExpr::Constant(2),
-                        recipient: EffectRecipient::Target,
-                    })),
-                    otherwise: None,
-                },
-            ],
-            None,
-        ),
-        "spell.tap_targets_and_damage_flying",
-        "tap.target_creatures_damage_flying",
-    )
-}
 
 pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target] = spec.targets.as_slice() else {

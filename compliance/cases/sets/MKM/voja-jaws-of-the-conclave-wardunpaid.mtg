@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.voja-jaws-of-the-conclave-wardunpaid";
+case = "Declining the ward payment counters the Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Voja, Jaws of the Conclave"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "d94ff0b8-5499-4eeb-80f0-20c7fbf07499" as $card { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GPT.leyline-of-the-meek-theirs";
+case = "Creature tokens of the opponent of the Leyline controller also get plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Leyline of the Meek"];
+covers = ["613.4c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "971f7b30-0088-4e12-bc1a-262acc7f5f90" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $raise;
+}

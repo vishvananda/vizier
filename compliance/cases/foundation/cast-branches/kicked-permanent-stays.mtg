@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.cast_branches.kicked_permanent_stays";
+case = "The payment is still read in a later step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "cast-branches", "persistence:cast-branches-kicked-permanent-stays"];
+covers = ["400.7d", "603.4", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  card oracle "0c77d37e-791c-415e-b369-55e93147ec34" as $skizzik { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $skizzik hold choosing { choice 0 = true; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

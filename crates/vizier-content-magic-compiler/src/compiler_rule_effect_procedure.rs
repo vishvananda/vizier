@@ -17,7 +17,10 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
         procedure.optional,
         procedure.rules.len(),
     ) {
-        (CapturedRuleSelection::Target, true, 1) => Some(optional_target_program(procedure)),
+        (CapturedRuleSelection::Target, true, 1) => Some(optional_target_program(
+            procedure.rules[0].0,
+            lower_duration(procedure.rules[0].1.clone()),
+        )),
         (CapturedRuleSelection::CreaturesNotControlled, false, 1) => {
             Some(creature_set_program(procedure))
         }
@@ -114,7 +117,10 @@ fn target_group_program(procedure: &CapturedRuleProcedure, maximum: u16) -> Prog
     }
 }
 
-fn optional_target_program(procedure: &crate::CapturedRuleProcedure) -> Program {
+pub(crate) fn optional_target_program(
+    kind: vizier_rules::CapturedRuleKind,
+    lifetime: vizier_rules::DurationKind,
+) -> Program {
     let target = Register::new(0, ValueType::Target);
     let controller = Register::new(1, ValueType::Player);
     let options = Register::new(2, ValueType::DecisionOptionSet);
@@ -149,11 +155,11 @@ fn optional_target_program(procedure: &crate::CapturedRuleProcedure) -> Program 
             },
             Operation::ConstDuration {
                 out: duration,
-                value: lower_duration(procedure.rules[0].1.clone()),
+                value: lifetime,
             },
             Operation::ConstCapturedRule {
                 out: rule,
-                value: procedure.rules[0].0,
+                value: kind,
             },
             Operation::If {
                 condition: chosen,

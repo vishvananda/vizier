@@ -33,7 +33,9 @@ fn cloak_foundations_agree_through_both_player_views() {
 fn cloaked_creature_rebuilds_and_turns_up_in_both_independent_recipient_roots() {
     crate::player_view_face_down_tests::roots::turn_up_roots(
         include_str!("../../../compliance/cases/foundation/05-effects/cloak-creature-turn-up.mtg"),
-        6,
+        // The prefix ends with the land activations, which fill the pool that
+        // the turn-up spends.
+        12,
         0,
     );
 }

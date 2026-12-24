@@ -2,8 +2,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::{
     SemanticObjectChoiceOrigin, SemanticObjectReference, SemanticPendingObjectChoice,
-    SemanticPendingSubject, SemanticReferenceGraph, SemanticTriggerCapture,
-    SemanticTriggeredAnnouncement,
+    SemanticPendingSubject, SemanticReferenceGraph, SemanticReferenceTarget,
+    SemanticTriggerCapture, SemanticTriggeredAnnouncement,
 };
 use vizier_core::PlayerId;
 
@@ -14,6 +14,23 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
     trigger.controller == choice.decision_player
         || trigger.captures.as_slice() == [SemanticTriggerCapture::Player(choice.decision_player)]
         || observed_attacker_controller(graph, &trigger.captures) == Some(choice.decision_player)
+        || announced_player(graph, choice) == Some(choice.decision_player)
+}
+
+/// The one player that the waiting ability announced as its only target.
+fn announced_player(
+    graph: &SemanticReferenceGraph,
+    choice: &SemanticPendingObjectChoice,
+) -> Option<PlayerId> {
+    let handle = choice.candidates.first()?;
+    let entry = graph.stack.iter().find(|entry| entry.object == *handle)?;
+    let [group] = entry.references.target_groups.as_slice() else {
+        return None;
+    };
+    let [SemanticReferenceTarget::Player(player)] = group.as_slice() else {
+        return None;
+    };
+    Some(*player)
 }
 
 fn pending(
@@ -32,6 +49,7 @@ fn pending(
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => return None,
     };
@@ -124,7 +142,11 @@ pub(super) fn validate_pinned(
                 };
             }
             if vizier_content_magic::bound_library_search::supports_optional(pack.catalog(), ability, program) {
-                return trigger.controller == choice.decision_player;
+                return if ability.targets.is_empty() {
+                    trigger.controller == choice.decision_player
+                } else {
+                    announced_player(graph, choice) == Some(choice.decision_player)
+                };
             }
             if vizier_content_magic::optional_token_program::supports(ability, program)
                 || vizier_content_magic::casualty::is_optional_observed_copy(ability, program)

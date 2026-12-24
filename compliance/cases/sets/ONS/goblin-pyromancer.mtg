@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ONS.goblin-pyromancer";
+case = "Goblin Pyromancer gives all Goblin creatures three power when it enters and destroys all Goblins at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Goblin Pyromancer"];
+covers = ["603.6a", "611.2c", "510.1a", "513.1a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "696ee797-0c32-4bff-8c3d-02d05835b138" as $card { owner = A; controller = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero { owner = B; controller = B; zone = battlefield; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raiders { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A attack [$piker, $wurm, $bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$hero -> $wurm];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

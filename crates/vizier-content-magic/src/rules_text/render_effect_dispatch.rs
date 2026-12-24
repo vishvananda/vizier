@@ -263,6 +263,7 @@ impl RulesTextRenderer<'_> {
             | "modal.choose_up_to_one"
             | "modal.choose_one_or_both"
             | "modal.spree"
+            | "modal.tiered"
             | "modal.choose_one_or_more"
             | "modal.choose_two"
             | "modal.choose_three_repeated"

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.SOC.guardian-augmenter";
+case = "Flashed in against a Bolt, the Augmenter gives its controller's commander hexproof and two more power and toughness, but nothing to a noncommander or the opposing commander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Guardian Augmenter"];
+covers = ["702.8a", "702.11b", "613.4c", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 2, red: 1 };
+  mana B = { red: 2 };
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "d925e560-faa1-40a9-b25a-47065ee891e6" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting $cmd hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $crab;
+  B pass priority;
+  A cast $ashock targeting $foe;
+}

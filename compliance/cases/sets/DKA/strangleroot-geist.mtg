@@ -8,7 +8,15 @@ tags = ["set:DKA", "undying", "dies", "counters"];
 covers = ["702.93a", "603.4", "400.7", "122.1a"];
 
 state {
-  mana A = { colorless: 3, black: 6 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Strangleroot Geist" as $subject { owner = A; controller = A; zone = battlefield; }

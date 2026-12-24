@@ -1,0 +1,22 @@
+compliance = 5;
+id = "node.search.loam_larva_top";
+case = "Loam Larva reveals and puts the chosen basic land on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "search", "top-library", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.23b", "701.24a"];
+state {
+  mana A = { colorless: 1, green: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+  }
+}
+actions {
+  A cast oracle "528a19d7-ee79-45a5-b27f-e0bff4213193" as $source;
+  checkpoint;
+  A choose for $source choice 0 = $source;
+  checkpoint;
+  A choose for $source choice 0 = $forest;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLU.living-lightning";
+case = "Each dying Living Lightning returns its target from its controller graveyard, one an instant and one a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Living Lightning"];
+covers = ["603.6c", "603.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "1f4738db-be2e-4d02-ad0c-1b74dd6bbfdc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f4738db-be2e-4d02-ad0c-1b74dd6bbfdc" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = graveyard; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = $instant;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt2 targeting $other;
+  A choose for $other choice 0 = $sorcery;
+  A pass priority;
+  B pass priority;
+}

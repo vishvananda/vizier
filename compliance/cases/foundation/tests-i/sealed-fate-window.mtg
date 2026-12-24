@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.tests_i.sealed_fate_window";
+case = "Sealed Fate takes X cards of the opponent library, exiles one and reorders the rest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tests-i", "boundary:recipient-root-order", "foundation:5"];
+covers = ["107.3a", "401.4", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  card oracle "0b9b5856-9396-4a55-8675-58cd171df708" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own_low;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $own_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $third;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; variable x = 3; };
+  A choose for $spell choice 0 = [$second];
+  A choose for $spell choice 0 = ordered [$third, $top];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M15.liliana-vess-tutor";
+case = "The minus two puts the searched card on top of the shuffled library where it is drawn first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Liliana Vess"];
+covers = ["606.4", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a6c05941-2cfb-4dac-a7c0-ab808187eb7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $chosen; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f0; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f5; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f6; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f7; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f8; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $f9; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $chosen;
+  A cast $div;
+}

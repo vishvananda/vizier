@@ -10,7 +10,10 @@ covers = ["508.1", "602.2", "400.3", "608.2c", "702.142"];
 state {
   card "Draugr Recruiter" as $recruiter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Dwarven Trader" as $victim { owner = A; zone = A.graveyard; }
-  mana A = { black: 1, colorless: 3 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.starting_life.chalice_cross";
+case = "Chalice of Life transforms when the gain reaches ten above the starting total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "starting-life", "persistence:starting-life-chalice-cross"];
+covers = ["103.4", "119.1", "608.2h", "608.2c", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 29; }
+  card oracle "28df85d6-e13a-4178-a361-7015afd316ca" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMC.naya-charm";
+case = "It deals three damage, returns a card from a graveyard to its owner, and taps only the creatures of the target player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Naya Charm"];
+covers = ["700.2", "120.3e", "400.3", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 3, white: 3 };
+  card oracle "20cc0f3e-de69-4e5f-88b3-ae7e6c6b5996" as $first { owner = A; zone = hand; }
+  card oracle "20cc0f3e-de69-4e5f-88b3-ae7e6c6b5996" as $second { owner = A; zone = hand; }
+  card oracle "20cc0f3e-de69-4e5f-88b3-ae7e6c6b5996" as $third { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$dead]; };
+  A cast $third choosing { mode_group 1 = [mode 3]; target_group 1 = [B]; };
+}

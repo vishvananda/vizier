@@ -5,8 +5,15 @@
   "collector_numbers": [
     "65"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.attached_opponent_combat_draw_accept"
+  ],
+  "set_cases": [
+    "set.SCG.dragon-shadow",
+    "set.SCG.dragon-shadow-fear",
+    "set.SCG.dragon-shadow-fear-refused"
+  ]
 }

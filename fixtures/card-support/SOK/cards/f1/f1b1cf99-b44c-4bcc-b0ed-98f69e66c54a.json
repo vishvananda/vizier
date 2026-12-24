@@ -5,8 +5,15 @@
   "collector_numbers": [
     "78"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.SOK.kuon-ogre-ascendant",
+    "set.SOK.kuon-ogre-ascendant-own",
+    "set.SOK.kuon-ogre-ascendant-two"
+  ]
 }

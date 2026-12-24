@@ -10,6 +10,8 @@ use vizier_core::PlayerId;
 pub(in crate::game) fn bounded(
     query: RulesQuery<'_>,
     player: PlayerId,
+    source: vizier_core::ObjectId,
+    ability: vizier_content_magic::AbilityDefId,
     selector: ActivationObjectCount,
     stop_at: i64,
 ) -> Result<i64, EngineFault> {
@@ -57,6 +59,33 @@ pub(in crate::game) fn bounded(
             };
             battlefield(query, player, stop_at, |current| {
                 current.type_line.supertypes.contains(&snow)
+            })
+        }
+        ActivationObjectCount::ControlledLandTypes(mask) => {
+            let changes = crate::game::text_words::ability_substitutions(
+                query,
+                &crate::state::ObjectReference::Live(source),
+                ability,
+            );
+            let mut types = vizier_content_magic::BasicLandType::ALL
+                .into_iter()
+                .filter(|kind| mask & kind.runtime_bit() != 0)
+                .filter_map(|kind| {
+                    let kind = crate::state::substitute_basic_land_type(kind, &changes);
+                    query
+                        .pack
+                        .catalog()
+                        .registries
+                        .subtypes
+                        .id_for(kind.oracle_name())
+                });
+            let (first, second) = (types.next(), types.next());
+            battlefield(query, player, stop_at, |current| {
+                current
+                    .type_line
+                    .subtypes
+                    .iter()
+                    .any(|id| Some(*id) == first || Some(*id) == second)
             })
         }
         ActivationObjectCount::ControlledColor(color) => {

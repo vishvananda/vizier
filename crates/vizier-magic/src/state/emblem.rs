@@ -65,10 +65,11 @@ pub fn ability_face(
     vizier_content_magic::emblem_ability_face(catalog, definition)
 }
 
-// Retained records need a public source label and the verified abilities when
-// an emblem or an ability it supplied leaves its current zone. This snapshot
-// metadata does not give the live emblem any card characteristics.
-pub(super) fn retained_metadata(
+// An emblem has its abilities, a controller and no other characteristic
+// (rule 114.3). Retained records need this label and these abilities when an
+// ability that the emblem supplied leaves its zone. The static ability and
+// damage source readers use it too. It does not make the live emblem a card.
+pub(crate) fn retained_metadata(
     catalog: &vizier_content_magic::DefinitionCatalog,
     object: &super::ObjectState,
 ) -> Option<super::CurrentCharacteristics> {

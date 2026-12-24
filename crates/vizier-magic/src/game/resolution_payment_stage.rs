@@ -29,6 +29,7 @@ pub(super) fn mana_payer_matches<'a>(
     if !matches!(
         payment.cost,
         ResolutionPaymentCost::Fixed(_)
+            | ResolutionPaymentCost::CostList { .. }
             | ResolutionPaymentCost::FixedReflexive { .. }
             | ResolutionPaymentCost::DynamicGeneric(_)
     ) {
@@ -105,6 +106,18 @@ pub(super) fn mana_only_payer_matches(
         && valid_variables(query, object, choices)
 }
 
+/// Whether the resolution offers a payment whose amount the payer chooses.
+pub(super) fn offers_any_amount(query: RulesQuery<'_>, object: vizier_core::ObjectId) -> bool {
+    query.resolution_ability(object).is_some_and(|ability| {
+        query
+            .pack
+            .catalog()
+            .ability(ability.definition)
+            .and_then(|definition| definition.resolution_payment.as_ref())
+            .is_some_and(|payment| payment.cost == ResolutionPaymentCost::AnyAmount)
+    })
+}
+
 /// An opened payment owns locked operands, separate from the ability's
 /// already-announced targets and modes.
 pub(super) fn validate_locked_payment(
@@ -160,7 +173,9 @@ pub(super) fn begin_cost(
         );
     }
     match cost {
-        ResolutionPaymentCost::Fixed(_) | ResolutionPaymentCost::FixedReflexive { .. } => {
+        ResolutionPaymentCost::Fixed(_)
+        | ResolutionPaymentCost::CostList { .. }
+        | ResolutionPaymentCost::FixedReflexive { .. } => {
             engine.suspend_resolution_for_payment(meta, object, player)
         }
         ResolutionPaymentCost::PlayerCounters { .. } => {
@@ -169,7 +184,15 @@ pub(super) fn begin_cost(
         ResolutionPaymentCost::AnyAmount => {
             engine.suspend_resolution_for_variables(meta, object, player)
         }
+        ResolutionPaymentCost::AnyLife { .. } => {
+            let Some(range) = super::chosen_life_payment::choice(engine.rules_query(), object)
+            else {
+                return faulted(EngineFault::AbilityDefinition);
+            };
+            engine.suspend_resolution_for_effect_variable(meta, object, player, range)
+        }
         ResolutionPaymentCost::MoveSelectedPermanents { .. }
+        | ResolutionPaymentCost::MoveSelectedCards { .. }
         | ResolutionPaymentCost::CollectEvidence { .. } => {
             super::resolution_object_payment::begin(engine, meta, object)
         }
@@ -185,7 +208,8 @@ pub(super) fn begin_cost(
                 engine.suspend_resolution_for_object_choice(meta, object, player, candidates)
             }
         }
-        ResolutionPaymentCost::Life { .. }
+        ResolutionPaymentCost::FixedPlayerCounters { .. }
+        | ResolutionPaymentCost::Life { .. }
         | ResolutionPaymentCost::MillCards { .. }
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
@@ -334,18 +358,22 @@ pub(super) fn prepared_choices<'a>(
             Some(choices)
         }
         ResolutionPaymentCost::PlayerCounters { .. }
+        | ResolutionPaymentCost::CostList { .. }
         | ResolutionPaymentCost::AnyAmount
+        | ResolutionPaymentCost::AnyLife { .. }
         | ResolutionPaymentCost::DynamicGeneric(_)
         | ResolutionPaymentCost::PerSelectedPermanent { .. }
         | ResolutionPaymentCost::DiscardCards { .. }
         | ResolutionPaymentCost::MillCards { .. }
         | ResolutionPaymentCost::SourceCounters { .. }
         | ResolutionPaymentCost::MoveSelectedPermanents { .. }
+        | ResolutionPaymentCost::MoveSelectedCards { .. }
         | ResolutionPaymentCost::CollectEvidence { .. }
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCost::AnteTopCardOfLibrary
-        | ResolutionPaymentCost::Life { .. } => None,
+        | ResolutionPaymentCost::Life { .. }
+        | ResolutionPaymentCost::FixedPlayerCounters { .. } => None,
     }
 }
 
@@ -379,6 +407,10 @@ pub(super) fn valid_variables<'a>(
     if matches!(payment.cost, ResolutionPaymentCost::PlayerCounters { .. }) {
         return choices.variables.is_empty()
             || super::player_counter_payment::selected(engine, object, choices).is_some();
+    }
+    if matches!(payment.cost, ResolutionPaymentCost::AnyLife { .. }) {
+        return choices.variables.is_empty()
+            || super::chosen_life_payment::selected(engine, object, choices).is_some();
     }
     if matches!(payment.cost, ResolutionPaymentCost::AnyAmount) {
         return choices.variables.len() == 1

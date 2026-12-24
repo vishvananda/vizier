@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MRD.slith-strider";
+case = "The blocked Strider draws one card and the unblocked one gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Slith Strider"];
+covers = ["509.3c", "603.2", "510.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e52e48f-b7a0-4195-8fff-8baed7b7d3fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6e52e48f-b7a0-4195-8fff-8baed7b7d3fc" as $free { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A attack [$card, $free] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+}

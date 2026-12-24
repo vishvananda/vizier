@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CHK.eerie-procession";
+case = "Eerie Procession finds a card with the subtype Arcane and not a card that only has Arcane in its name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Eerie Procession"];
+covers = ["205.3k", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "58dde1b0-bb01-4f72-9408-21c0404c1cfd" as $card { owner = A; zone = hand; }
+  card oracle "d91ea728-2d69-42cb-bb5d-e2b058f0d7b1" as $ency { owner = A; zone = library; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

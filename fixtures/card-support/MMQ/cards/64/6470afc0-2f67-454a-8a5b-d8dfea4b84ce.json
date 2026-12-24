@@ -5,8 +5,16 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.offered_mana.graveyard_grows",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MMQ.extravagant-spirit",
+    "set.MMQ.extravagant-spirit-decline",
+    "set.MMQ.extravagant-spirit-fly",
+    "set.MMQ.extravagant-spirit-short"
+  ]
 }

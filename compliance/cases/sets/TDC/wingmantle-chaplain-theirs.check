@@ -1,0 +1,9 @@
+legal;
+$mine.zone = battlefield;
+$theirs.zone = battlefield;
+$land.tapped = true;
+$l2.zone = A.hand;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Bird"];
+battlefield.objects = [$card, $land, $theirs, $mine, $created_token_1];
+stack.objects = [];

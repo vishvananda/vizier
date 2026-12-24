@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.pestbrood-sloth-reach";
+case = "Reach lets it block a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Pestbrood Sloth"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "2970d09b-4bef-468e-8de5-f994c820ccc0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

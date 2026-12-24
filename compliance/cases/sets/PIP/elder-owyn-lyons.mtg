@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PIP.elder-owyn-lyons";
+case = "Elder Owyn Lyons returns an artifact card when it enters and when it dies, and gives ward one to its controller's artifacts only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Elder Owyn Lyons"];
+covers = ["603.6a", "603.6c", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2, red: 1 };
+  mana B = { black: 1, red: 1, colorless: 1 };
+  card oracle "19788405-7141-475e-94ee-d0c89488f50f" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $first { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $second { owner = A; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  card oracle "2f092562-9e17-43cd-aeb8-d0567f99363e" as $throat { owner = B; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt_b { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B cast $smelt_b targeting $mine hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A cast $smelt targeting $theirs;
+  A pass priority;
+  B cast $throat targeting $card;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+}

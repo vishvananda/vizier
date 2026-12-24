@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.angler-turtle-forced";
+case = "A creature of the opponent must attack when it can";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Angler Turtle"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a09da13e-f8a3-410e-941a-9912d2cfe7de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  B play $land;
+  B attack [] at A;
+}

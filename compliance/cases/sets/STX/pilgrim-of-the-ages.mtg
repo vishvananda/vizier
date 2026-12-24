@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.pilgrim-of-the-ages";
+case = "Pilgrim fetches a basic Plains when it enters, dies to Shock, and returns from the graveyard for six mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Pilgrim of the Ages"];
+covers = ["603.6a", "701.23a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 8 };
+  mana B = {};
+  card oracle "f67084bb-07f8-420a-ad6e-9ab9842d3ee6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $basic; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $basic;
+  A cast $shock targeting $card;
+  A activate $card ability printed 2;
+}

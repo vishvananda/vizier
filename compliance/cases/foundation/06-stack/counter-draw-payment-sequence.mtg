@@ -22,9 +22,7 @@ actions {
   A cast "Lightning Bolt" as $bolt targeting B hold;
   A pass priority;
   B cast $paid_runeboggle targeting $bolt;
-  checkpoint;
   A payment auto;
-  B cast $declined_runeboggle targeting $bolt;
   checkpoint;
-  A payment cancel;
+  B cast $declined_runeboggle targeting $bolt;
 }

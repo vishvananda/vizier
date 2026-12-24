@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_granted_ability_has_the_creature_as_its_source";
+case = "Lightning Volley damage comes from the green creature, not from the red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-granted-ability-has-the-creature-as-its-source"];
+covers = ["113.7a", "611.2c", "613.1f", "702.16b", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd8722e1-9c41-4037-ab7e-47e2aa9858a0" as $paladin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93b6083b-f49a-4641-b76f-8ccbec22f91d" as $volley { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $volley;
+  checkpoint;
+  A activate $bears ability printed 1 targeting $paladin;
+}

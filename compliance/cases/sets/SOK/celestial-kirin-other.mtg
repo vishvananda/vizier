@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.celestial-kirin-other";
+case = "A spell that is neither Spirit nor Arcane destroys nothing, while a Spirit spell then destroys its own mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Celestial Kirin"];
+covers = ["603.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a5f7967e-d357-4ab6-96ac-77262864f280" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87edb566-8929-4961-9c03-d3657a8c6feb" as $crystal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bless;
+  A cast $mass;
+}

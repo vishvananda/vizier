@@ -5,8 +5,14 @@
   "collector_numbers": [
     "114"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.TDM.narset-s-rebuke",
+    "set.TDM.narset-s-rebuke-damage"
+  ]
 }

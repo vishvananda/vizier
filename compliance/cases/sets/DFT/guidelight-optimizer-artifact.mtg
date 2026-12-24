@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.guidelight-optimizer-artifact";
+case = "The mana of the Optimizer casts an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Guidelight Optimizer"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "045488b3-0206-4dcd-91ab-59ec542f06c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; }
+}
+
+actions {
+  A cast $spell;
+}

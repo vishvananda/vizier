@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.INV.stand";
+case = "Stand prevents exactly 2 damage from the next sources, and Deliver returns a land to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Stand // Deliver"];
+covers = ["615.7", "709.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = { red: 2 };
+  card oracle "6343aa78-2df6-41f3-9366-4933f9e6a93e" as $stand { owner = A; zone = hand; }
+  card oracle "6343aa78-2df6-41f3-9366-4933f9e6a93e" as $deliver { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $stand choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A pass priority;
+  B cast $bolt targeting $crab;
+  A pass priority;
+  B cast $shock targeting $crab;
+  A cast $deliver choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+}

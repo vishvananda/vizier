@@ -5,8 +5,13 @@
   "collector_numbers": [
     "104"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.CN2.burn-away"
+  ]
 }

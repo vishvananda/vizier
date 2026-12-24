@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.briarbridge-tracker-vigilance";
+case = "Without a token it is a 2/3 that attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Briarbridge Tracker"];
+covers = ["702.20b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8fe6e954-f19b-4d11-83d3-74c634d51bad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A attack [$card] at B;
+}

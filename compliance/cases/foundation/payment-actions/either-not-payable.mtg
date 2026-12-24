@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.payment_actions.either_not_payable";
+case = "With neither cost payable there is no offer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "payment-actions", "persistence:payment-actions-either-not-payable", "near-miss"];
+covers = ["118.12", "608.2d", "701.9a", "701.21a"];
+
+state {
+  card oracle "0618a217-2a6e-4fa1-bfe6-89c6612a594d" as $warrior { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $warrior hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

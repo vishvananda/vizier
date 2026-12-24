@@ -1,0 +1,11 @@
+legal;
+$mine.zone = A.graveyard;
+$spider.zone = B.graveyard;
+A.life = 22;
+B.life = 20;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black, green];
+$created_token_1.subtypes = ["Elf"];
+$created_token_1.controller = A;
+battlefield.objects = [$created_token_1];

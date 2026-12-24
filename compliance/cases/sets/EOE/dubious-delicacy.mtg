@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EOE.dubious-delicacy";
+case = "Dubious Delicacy flashes in to shrink a creature, and two copies gain life and drain the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Dubious Delicacy"];
+covers = ["702.8a", "603.6a", "611.2a", "602.2b", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "697b8045-0edb-4f7b-a933-4d41ec2b53d5" as $card { owner = A; zone = hand; }
+  card oracle "697b8045-0edb-4f7b-a933-4d41ec2b53d5" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $giant;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3;
+  B pass priority;
+  A activate $other ability printed 4 targeting B;
+}

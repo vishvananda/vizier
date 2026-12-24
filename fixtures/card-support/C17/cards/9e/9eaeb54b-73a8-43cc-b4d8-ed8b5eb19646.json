@@ -5,8 +5,15 @@
   "collector_numbers": [
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.resolution_protection.response_white"
+  ],
+  "set_cases": [
+    "set.C17.mirror-of-the-forebears",
+    "set.C17.mirror-of-the-forebears-ends",
+    "set.C17.mirror-of-the-forebears-nonelf"
+  ]
 }

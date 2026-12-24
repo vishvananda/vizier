@@ -5,8 +5,17 @@
   "collector_numbers": [
     "115"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.MKM.caught-red-handed",
+    "set.MKM.caught-red-handed-can-block",
+    "set.MKM.caught-red-handed-cannot-block",
+    "set.MKM.caught-red-handed-one-blocker",
+    "set.MKM.caught-red-handed-two-blockers"
+  ]
 }

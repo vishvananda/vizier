@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.miner-s-guidewing-dies";
+case = "When Miner's Guidewing dies, the targeted creature of its controller explores a nonland card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Miner's Guidewing"];
+covers = ["603.6c", "701.44a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "eb161d0b-e534-463c-b1d1-7210bfba5d28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A cast $bolt targeting $card;
+  A choose for $card choice 0 = $friend;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$top];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NCC.mitotic-slime";
+case = "Mitotic Slime dies into two 2/2 Oozes, and one of them dies into two 1/1 Oozes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Mitotic Slime"];
+covers = ["603.6c", "111.3", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "1162c7ff-c0cb-469a-ad3c-322b0981ae1d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A cast $shock targeting $created_token_1;
+}

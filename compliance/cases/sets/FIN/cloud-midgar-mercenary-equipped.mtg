@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.FIN.cloud-midgar-mercenary-equipped";
+case = "A trigger of the Equipment on the equipped Cloud triggers twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cloud, Midgar Mercenary"];
+covers = ["603.2", "603.2d", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "33d2584b-bf29-4c22-bd45-14ba2fb98c0e" as $cloud { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d0901053-6de0-46d0-9ee3-8d40510236c1" as $feast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $card_1 { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $card_2 { owner = B; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $card_3 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $feast ability printed 3 targeting $cloud;
+  A attack [$cloud] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $feast choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  B choose for $feast choice 0 = $card_1;
+  A pass priority;
+  B pass priority;
+  B choose for $feast choice 0 = $card_2;
+}

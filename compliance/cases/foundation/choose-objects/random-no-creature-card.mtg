@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.choose_objects.random_no_creature_card";
+case = "Tariel draws nothing from a graveyard that holds no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choose-objects", "persistence:choose-objects-random-no-creature-card"];
+covers = ["608.2d", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9c00b503-ae5e-4ce3-ad6a-92b541b2e3cd" as $tariel { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $tariel ability printed 2 targeting B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

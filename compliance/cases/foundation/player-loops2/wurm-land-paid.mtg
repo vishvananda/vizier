@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.player_loops2.wurm_land_paid";
+case = "Argothian Wurm: a player without a land is not offered, and the player who sacrifices one stops the offer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "sacrifice", "first-willing", "persistence:player-loops2-wurm-land-paid"];
+covers = ["101.4", "118.3", "118.12a", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "f8aa1893-60e5-439e-9316-872a9f6b6c94" as $wurm { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wurm;
+  checkpoint;
+  B choose for $wurm choice 0 = true;
+  checkpoint;
+  B choose for $wurm choice 0 = [$land2];
+}

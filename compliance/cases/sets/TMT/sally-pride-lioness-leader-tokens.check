@@ -1,0 +1,12 @@
+legal;
+battlefield.objects = [$card, $bear, $theirs, $created_token_1, $created_token_2];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Mutant"];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_2.colors = [red];
+$created_token_2.subtypes = ["Mutant"];
+$bear.counter["+1/+1"] = absent;
+stack.objects = [];

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH1.tribute-mage-none";
+case = "Tribute Mage finds no artifact with mana value 1 or 3 and no nonartifact with mana value 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Tribute Mage"];
+covers = ["603.6a", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $one;
+    card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonart;
+  }
+  card oracle "c2b51295-8820-425f-a517-55231123c7de" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

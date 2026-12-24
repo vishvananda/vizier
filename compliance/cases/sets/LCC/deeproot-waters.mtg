@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.deeproot-waters";
+case = "A Merfolk spell makes one blue 1/1 Merfolk token and a Bear spell makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Deeproot Waters"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "8e7b31eb-7a91-4992-b24a-d81173e1dbc8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $fish;
+  A cast $plain;
+  A pass priority;
+  B cast $shock targeting $fish;
+}

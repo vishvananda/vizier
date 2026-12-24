@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMM.constricting-sliver-self";
+case = "Constricting Sliver exiles with its own entry, and only the card of a Sliver that leaves returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Constricting Sliver"];
+covers = ["604.1", "603.6a", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "fd26f893-6f45-44df-aa4e-c919fc118aff" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $am { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spark { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $b1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $am;
+  A choose for $am choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A choose for $am choice 0 = true;
+  A cast $spark targeting $am;
+}

@@ -1,0 +1,7 @@
+legal;
+$card.tapped = true;
+$bauble.zone = A.graveyard;
+$lady.zone = battlefield;
+B.life = 15;
+battlefield.objects = [$card, $lady];
+stack.objects = [];

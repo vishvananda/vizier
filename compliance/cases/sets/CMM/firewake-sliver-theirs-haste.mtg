@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.firewake-sliver-theirs-haste";
+case = "A new Sliver of the opponent has haste from Firewake Sliver too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Firewake Sliver"];
+covers = ["702.10b", "302.6", "611.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "b5a3c09d-e822-4e26-b569-7f5830a39e6a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $theirs;
+  B attack [$theirs] at A;
+}

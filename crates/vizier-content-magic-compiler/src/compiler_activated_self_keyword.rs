@@ -1,6 +1,7 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{AbilityAst, EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword};
+    use crate::GrantedKeyword;
+    use crate::compiler_drk_capability_tests::{Step, steps};
 
     pub(crate) fn activated_trample_grant_is_a_temporary_source_keyword() {
         let card = crate::compiler_activated_tests::compile_activation_fixture(
@@ -8,19 +9,15 @@ pub(crate) mod tests {
             "Creature",
         );
 
-        let AbilityAst::ActivatedEffects {
-            effects, duration, ..
-        } = &card.abilities[0].ast
-        else {
-            panic!("activated effects");
-        };
+        // Node lowering: one effect on the source that grants trample.
+        let ability = &card.abilities[0];
+        assert!(ability.spec.targets.is_empty());
+        assert_eq!(ability.keywords, [GrantedKeyword::Trample]);
         assert_eq!(
-            effects.as_slice(),
-            [EffectSpec::GrantKeyword {
-                keyword: GrantedKeyword::Trample,
-                recipient: EffectRecipient::Source,
-            }]
+            steps(ability).last(),
+            Some(&Step::Action(
+                vizier_rules::ActionKind::CreateContinuousEffect
+            ))
         );
-        assert_eq!(*duration, Some(EffectDuration::UntilEndOfTurn));
     }
 }

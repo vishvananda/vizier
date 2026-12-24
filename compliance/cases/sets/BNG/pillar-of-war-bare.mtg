@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BNG.pillar-of-war-bare";
+case = "An Aura on another creature does not let it attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Pillar of War"];
+covers = ["702.3b", "508.1c", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "50b931f9-f843-4129-a4c8-2bb7a051c063" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $holy targeting $other;
+  A attack [$card] at B;
+}

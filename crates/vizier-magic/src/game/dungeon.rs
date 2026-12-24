@@ -636,6 +636,7 @@ pub(in crate::game) mod venture_types {
             pub allow_standalone_mana_activation: bool,
             pub teamwork_available: crate::TeamworkAvailability,
             pub kicker_available: bool,
+            pub second_kicker_available: bool,
             pub replicate_available: Vec<vizier_content_magic::AbilityDefId>,
             pub bargain_available: crate::BargainAvailability,
             pub buyback_available: BuybackAvailability,

@@ -1,7 +1,4 @@
-use crate::{
-    AbilityAst, CardTypeChangeMode, EffectCondition, EffectDuration, EffectRecipient, EffectSpec,
-    PermanentType, TargetSpecPredicate,
-};
+use crate::EffectCondition;
 
 fn card_source(
     oracle_id: &str,
@@ -77,23 +74,17 @@ pub(crate) fn assert_ice_snow_landwalk_and_snow_condition_lower_to_typed_ir() {
         &ruleset,
     )
     .expect("snow condition compiles");
-    assert!(matches!(
-        &mammoths.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional {
-                condition: EffectCondition::SourceControllerControlsSnowLand,
-                effect,
-                otherwise: None,
-            }] if matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-                keyword: Some(crate::GrantedKeyword::Trample),
-                ..
-            }))
-    ));
+    let ability = &mammoths.abilities[0];
+    assert_eq!(
+        ability.static_condition,
+        Some(EffectCondition::SourceControllerControlsSnowLand)
+    );
+    assert!(ability.keywords.contains(&crate::GrantedKeyword::Trample));
     assert_ice_snow_land_animation_targets_a_snow_land_and_keeps_it_a_land();
 }
 
 pub(crate) fn assert_ice_snow_land_animation_targets_a_snow_land_and_keeps_it_a_land() {
-    let card = crate::compile_oracle_fixture(
+    let card = crate::compiler::compile_oracle_fixture(
         &card_source(
             "00000000-0000-4000-8000-000000000283",
             "Any Snow Conjurer",
@@ -106,32 +97,29 @@ pub(crate) fn assert_ice_snow_land_animation_targets_a_snow_land_and_keeps_it_a_
         &crate::default_ruleset().expect("ruleset"),
     )
     .expect("snow land animation compiles");
-    assert!(matches!(
-        &card.abilities[0].ast,
-        AbilityAst::ActivatedEffects {
-            activation,
-            targets,
-            effects,
-            duration: Some(EffectDuration::UntilEndOfTurn),
-            ..
-        } if activation.taps_source
-            && matches!(targets.as_slice(), [target]
-                if matches!(&target.predicate,
-                    TargetSpecPredicate::PermanentCharacteristics {
-                        required_types,
-                        required_supertypes,
-                        ..
-                    } if required_types == &[PermanentType::Land]
-                        && required_supertypes == &["Snow"]
-                ))
-            && matches!(effects.as_slice(), [
-                EffectSpec::ChangeCardTypes {
-                    recipient: EffectRecipient::Target,
-                    card_types,
-                    subtype: None,
-                    type_change: CardTypeChangeMode::RetainExisting,
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::SetBaseCharacteristics { recipient: EffectRecipient::Target, .. }),
-            ] if card_types == &[PermanentType::Creature])
+    let ability = &card.abilities[0];
+    assert!(
+        ability
+            .spec
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.taps_source)
+    );
+    assert!(matches!(ability.spec.targets.as_slice(),
+        [crate::TargetSpec { predicate: crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(filters), inputs,
+        }, .. }] if filters.len() == 2
+            && filters.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Land.runtime_bit()))
+            && filters.contains(&vizier_rules::ObjectPredicate::Supertype(crate::Supertype::Snow.runtime_tag()))
+            && inputs.is_empty()
     ));
+    let linked = crate::ruleset_for_cards(
+        &crate::default_ruleset().expect("ruleset"),
+        std::slice::from_ref(&card),
+    )
+    .expect("snow animation ruleset");
+    linked
+        .verify(&ability.program)
+        .expect("snow animation program");
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_rules.group_haste_attack_requirement_admits_both";
+case = "A creature that enters later attacks with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-rules", "foundation:5", "boundary:recipient-root-order", "persistence:static-rules-group-haste-attack-requirement-admits-both"];
+covers = ["508.1a", "508.1d", "611.3a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "c30e89fa-8993-468d-b2ee-093c3950f520" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $later { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $later;
+  A attack [$source, $later] at B hold;
+  checkpoint;
+  B block [];
+}

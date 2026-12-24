@@ -8,13 +8,18 @@ pub(crate) fn generic_counter_life_and_token_ballots_scale_and_render() {
         let card = crate::compile_json_line(&source.to_string(), &ruleset).unwrap();
         let program = &card.abilities[0].program;
         ruleset.verify(program).unwrap();
-        assert_eq!(
+        // A single vote already has unit weight. Only coefficients in the
+        // printed expression require a multiplication on the node path.
+        let products = |program: &vizier_rules::Program| {
             program
                 .operations
                 .iter()
                 .filter(|op| matches!(op, vizier_rules::Operation::CheckedMultiply { .. }))
-                .count(),
-            2
+                .count()
+        };
+        assert_eq!(
+            products(program),
+            if text.contains("two +1/+1") { 2 } else { 0 }
         );
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();

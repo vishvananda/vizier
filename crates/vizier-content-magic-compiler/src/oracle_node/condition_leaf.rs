@@ -1,0 +1,617 @@
+//! What every place that asks a condition shares: the other printed spellings
+//! of a condition, the read of a part of the turn, and the engine gap that a
+//! refusal names.
+//!
+//! An equivalence is between `Condition` nodes, so the owner of each operand
+//! still lowers it. Each rewrite makes a number of nodes that does not depend
+//! on the game.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    Capability, IntegerComparison, Operation, QueryKind, Register, TurnWindow, ValueType,
+};
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::player_facts;
+
+/// The same condition in the form whose owner reads it, for every place.
+pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
+    if let ir::Condition::MostCommonColor {
+        color,
+        objects,
+        tied,
+    } = condition
+    {
+        return most_common_color(color, objects, *tied);
+    }
+    if let ir::Condition::PlayerDid {
+        player,
+        event,
+        window,
+    } = condition
+    {
+        return happened(player, event, window);
+    }
+    // "Your first, second or third turn": one comparison for each number.
+    if let ir::Condition::Compare {
+        left,
+        test: ir::NumberTest::AnyOf(tests),
+    } = condition
+        && !tests.is_empty()
+        && tests.len() < vizier_rules::MAXIMUM_OPERATION_DEPTH
+        && tests
+            .iter()
+            .all(|test| matches!(test, ir::NumberTest::Compare { .. }))
+    {
+        return Some(ir::Condition::AnyOf(
+            tests
+                .iter()
+                .map(|test| ir::Condition::Compare {
+                    left: left.clone(),
+                    test: test.clone(),
+                })
+                .gather(),
+        ));
+    }
+    // "Two cards that share a color were milled": some color has that many of
+    // the cards, so five counts answer it (rule 105.2). A colorless card
+    // shares no color.
+    if let ir::Condition::SubsetMeets {
+        objects,
+        comparison: ir::Comparison::Equal | ir::Comparison::GreaterOrEqual,
+        amount: ir::Expr::Constant(count),
+        constraints,
+    } = condition
+        && *count >= 2
+        && matches!(
+            constraints.as_slice(),
+            [ir::SelectionConstraint::CommonProperty(
+                ir::DistinctProperty::Colors
+            )]
+        )
+    {
+        return Some(shared_color(objects, *count));
+    }
+    // Only a set that the player count reads is a count of one player.
+    if let ir::Condition::PlayerIn { player, players } = condition
+        && matches!(
+            players,
+            ir::PlayerSet::One(_) | ir::PlayerSet::OpponentsOf(_)
+        )
+    {
+        return Some(named_in(player, players));
+    }
+    // "In their upkeep": that player's turn, during an upkeep (rule 503.1).
+    if let ir::Condition::PlayerState {
+        player,
+        state: ir::PlayerState::InTheirUpkeep,
+    } = condition
+    {
+        let upkeep = ir::Condition::Window(ir::TurnWindow::Upkeep);
+        return Some(if matches!(player, ir::PlayerRef::Active) {
+            upkeep
+        } else {
+            ir::Condition::AllOf(vec![ir::Condition::PlayerIsActive(player.clone()), upkeep])
+        });
+    }
+    None
+}
+
+fn shared_color(objects: &ir::ObjectSet, count: i64) -> ir::Condition {
+    ir::Condition::AnyOf(
+        [
+            ir::ManaColor::White,
+            ir::ManaColor::Blue,
+            ir::ManaColor::Black,
+            ir::ManaColor::Red,
+            ir::ManaColor::Green,
+        ]
+        .into_iter()
+        .map(|color| ir::Condition::Compare {
+            left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Matching {
+                objects: Box::new(objects.clone()),
+                filter: ir::ObjectFilter::Color(color),
+            })),
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(count),
+            },
+        })
+        .gather(),
+    )
+}
+
+fn named_in(player: &ir::PlayerRef, players: &ir::PlayerSet) -> ir::Condition {
+    ir::Condition::Compare {
+        left: ir::Expr::CountPlayers(ir::PlayerSet::Intersection(vec![
+            ir::PlayerSet::One(player.clone()),
+            players.clone(),
+        ])),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    }
+}
+
+/// "An opponent was dealt ..." asked about one player's act: the history has
+/// at least one such event. Only an act that an event states is rewritten.
+fn happened(
+    player: &ir::PlayerRef,
+    history: &ir::PlayerHistory,
+    window: &ir::ObjectWindow,
+) -> Option<ir::Condition> {
+    let window = match window {
+        ir::ObjectWindow::ThisTurn => ir::HistoryWindow::ThisTurn,
+        ir::ObjectWindow::ThisCombat => ir::HistoryWindow::ThisCombat,
+        ir::ObjectWindow::ThisGame => ir::HistoryWindow::ThisGame,
+        ir::ObjectWindow::LastTurnOf(_)
+        | ir::ObjectWindow::SinceLastUpkeepOf(_)
+        | ir::ObjectWindow::SinceLastTurnOf(_)
+        | ir::ObjectWindow::LastCombatOf(_)
+        | ir::ObjectWindow::TurnOf(_) => return None,
+    };
+    let players = ir::PlayerSet::One(player.clone());
+    let yours = |filter: &ir::ObjectFilter| {
+        let controlled = ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(player.clone()));
+        if matches!(filter, ir::ObjectFilter::Any) {
+            controlled
+        } else {
+            ir::ObjectFilter::AllOf(vec![filter.clone(), controlled])
+        }
+    };
+    let event = match history {
+        ir::PlayerHistory::CastSpell(spells) => ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players,
+            spells: spells.as_ref().clone(),
+        },
+        ir::PlayerHistory::PermanentEntered(objects) => ir::EventSpec::ZoneChange {
+            from: None,
+            to: ir::EventZone::Battlefield,
+            objects: yours(objects),
+        },
+        ir::PlayerHistory::AttackedWith(objects) => {
+            if matches!(objects.as_ref(), ir::ObjectFilter::Any) {
+                ir::EventSpec::Player {
+                    event: ir::PlayerEvent::Attacks,
+                    players,
+                    objects: None,
+                }
+            } else {
+                ir::EventSpec::Object {
+                    event: ir::ObjectEvent::Attacks,
+                    objects: yours(objects),
+                }
+            }
+        }
+        ir::PlayerHistory::AttackedWithTotalPower(..)
+        | ir::PlayerHistory::AttackedBy(_)
+        | ir::PlayerHistory::AttackedPlayer(_)
+        | ir::PlayerHistory::AttackedDefender(_)
+        | ir::PlayerHistory::PlayedLandNotFromHand
+        | ir::PlayerHistory::PlayedFromExile(_)
+        | ir::PlayerHistory::ActivatedGraveyardAbility
+        | ir::PlayerHistory::ActivatedExhaust
+        | ir::PlayerHistory::WasDealtCombatDamage
+        | ir::PlayerHistory::PaidOrLostEnergy(..)
+        | ir::PlayerHistory::Cycled(..)
+        | ir::PlayerHistory::RolledDie(..)
+        | ir::PlayerHistory::WasMonarch
+        | ir::PlayerHistory::BentAllFour
+        | ir::PlayerHistory::VotedFor(_) => return None,
+    };
+    Some(ir::Condition::Compare {
+        left: ir::Expr::EventHistory {
+            event: Box::new(event),
+            window,
+            measure: ir::HistoryMeasure::Occurrences,
+        },
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    })
+}
+
+/// "Red is the most common color among all permanents or is tied for most
+/// common": there is a red one, and no other color has more. Five counts.
+fn most_common_color(
+    color: &ir::Operand,
+    objects: &ir::ObjectSet,
+    tied: bool,
+) -> Option<ir::Condition> {
+    let ir::Operand::Vocabulary { family, form } = color else {
+        return None;
+    };
+    if family != "Color" {
+        return None;
+    }
+    let ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter,
+    } = objects
+    else {
+        return None;
+    };
+    let colors = [
+        ("White", ir::ManaColor::White),
+        ("Blue", ir::ManaColor::Blue),
+        ("Black", ir::ManaColor::Black),
+        ("Red", ir::ManaColor::Red),
+        ("Green", ir::ManaColor::Green),
+    ];
+    let named = colors.iter().position(|(name, _)| name == form)?;
+    let count = |color: &ir::ManaColor| {
+        let color = ir::ObjectFilter::Color(color.clone());
+        ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+            scope: scope.clone(),
+            kind: kind.clone(),
+            filter: if matches!(filter, ir::ObjectFilter::Any) {
+                color
+            } else {
+                ir::ObjectFilter::AllOf(vec![filter.clone(), color])
+            },
+        }))
+    };
+    let compare = |comparison, value| ir::Condition::Compare {
+        left: count(&colors[named].1),
+        test: ir::NumberTest::Compare { comparison, value },
+    };
+    let mut parts = vec![compare(ir::Comparison::Greater, ir::Expr::Constant(0))];
+    for (position, (_, other)) in colors.iter().enumerate() {
+        if position != named {
+            let comparison = if tied {
+                ir::Comparison::GreaterOrEqual
+            } else {
+                ir::Comparison::Greater
+            };
+            parts.push(compare(comparison, count(other)));
+        }
+    }
+    Some(ir::Condition::AllOf(parts))
+}
+
+/// The engine's name of a printed part of the turn. `None` is a part that the
+/// engine cannot yet name exactly.
+pub(super) fn turn_window(window: ir::TurnWindow) -> Option<TurnWindow> {
+    use ir::TurnWindow as Printed;
+    Some(match window {
+        Printed::BeforeAttackersDeclared => TurnWindow::BeforeAttackersDeclared,
+        Printed::Combat => TurnWindow::Combat,
+        Printed::Upkeep => TurnWindow::Upkeep,
+        Printed::EndStep => TurnWindow::EndStep,
+        Printed::BeforeCombatDamage => TurnWindow::BeforeCombatDamage,
+        Printed::DeclareAttackers => TurnWindow::DeclareAttackersStep,
+        Printed::DeclareBlockers => TurnWindow::DeclareBlockersStep,
+        Printed::BeforeBlockersDeclared => TurnWindow::BeforeBlockersDeclared,
+        Printed::AfterBlockersDeclared => TurnWindow::AfterBlockersDeclared,
+        Printed::MainPhase => TurnWindow::MainPhase,
+        Printed::BeforeCombat => TurnWindow::BeforeCombat,
+        Printed::AfterCombat => TurnWindow::AfterCombat,
+        Printed::EndOfCombatStep => TurnWindow::EndOfCombatStep,
+        Printed::AfterUpkeep => TurnWindow::AfterUpkeep,
+        Printed::DrawStep => TurnWindow::DrawStep,
+        Printed::FirstCombat
+        | Printed::BeforeEndOfCombatStep
+        | Printed::BeforeEndStep
+        | Printed::BeforeFirstCombat
+        | Printed::UntapStep
+        | Printed::FirstEndStep
+        | Printed::ExtraTurn => return None,
+    })
+}
+
+/// The reads of the game that need no operand lowering, for every place.
+pub(super) fn read(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    if let ir::Condition::Window(part) = condition {
+        return player_facts::first_of_turn(scope, *part)
+            .or_else(|| window(scope, *part))
+            .map(Ok);
+    }
+    // "Until no one pays life" reads the payers of this pass.
+    if matches!(
+        condition,
+        ir::Condition::Outcome(ir::PriorOutcome::NoLifePaid)
+    ) && let Some(tag) = scope.paid_this_pass
+    {
+        return Some(Ok(nobody(scope, tag)));
+    }
+    if let Some(flipped) = super::coin_receipt::condition(lowering, scope, condition) {
+        return Some(flipped);
+    }
+    if let Some(took) = super::participation::condition(lowering, scope, condition) {
+        return Some(took);
+    }
+    if let Some(voted) = super::voting::condition(lowering, scope, condition) {
+        return Some(voted);
+    }
+    if let ir::Condition::IsPrime(value) = condition {
+        return Some(super::values::number_functions::is_prime(
+            lowering, scope, value,
+        ));
+    }
+    if matches!(condition, ir::Condition::ItsNight) {
+        return Some(player_facts::night(lowering, scope, condition));
+    }
+    if let ir::Condition::PlayerAttacks { attacker, defender } = condition {
+        return Some(attacks(lowering, scope, attacker, defender));
+    }
+    if let ir::Condition::ChosenWord(word) = condition {
+        return Some(chosen_word(lowering, scope, condition, word));
+    }
+    // "If you search your library this way" reads the answer of the search.
+    if let ir::Condition::Searched(result) = condition {
+        return super::card_sets::library_receipt(scope, result.0).map(Ok);
+    }
+    None
+}
+
+/// "If the chosen word is this one": an anchor word of the source's own entry
+/// choice (rule 607.2d). The face must offer the word.
+/// Whether the set of players in the capture is empty.
+fn nobody(scope: &mut Scope, tag: u16) -> Register {
+    let payers = super::receipt::load(scope, tag, ValueType::PlayerSet);
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: count,
+        kind: QueryKind::PlayerSetSize,
+        inputs: vec![payers],
+    });
+    let none = scope.emitter.constant(0);
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out,
+        comparison: IntegerComparison::Equal,
+        left: count,
+        right: none,
+    });
+    out
+}
+
+fn chosen_word(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    word: &str,
+) -> Lowered<Register> {
+    let offered = match lowering.single_entry_value() {
+        Some(crate::EntryValueKind::AnchorWords { first, second }) => [first, second]
+            .into_iter()
+            .find(|anchor| anchor.printed() == word),
+        Some(
+            crate::EntryValueKind::Opponent
+            | crate::EntryValueKind::Player
+            | crate::EntryValueKind::Color
+            | crate::EntryValueKind::BasicLandType
+            | crate::EntryValueKind::CreatureType
+            | crate::EntryValueKind::CardType
+            | crate::EntryValueKind::ColorExceptWhite
+            | crate::EntryValueKind::ColorExceptBlue
+            | crate::EntryValueKind::ColorExceptBlack
+            | crate::EntryValueKind::ColorExceptRed
+            | crate::EntryValueKind::ColorExceptGreen
+            | crate::EntryValueKind::Listed(_)
+            | crate::EntryValueKind::CardName(_),
+        )
+        | None => None,
+    };
+    let Some(anchor) = offered else {
+        return Err(lowering.refuse("Condition", condition, gap(condition)));
+    };
+    let Some(source) = scope.source_object() else {
+        return Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Engine("the source as an object in this frame"),
+        ));
+    };
+    let tag = scope.emitter.constant(i64::from(anchor.tag()));
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::ChosenAnchorWord,
+        inputs: vec![source, tag],
+    });
+    Ok(out)
+}
+
+/// "This player is attacking that one": a creature of the first attacks the
+/// second now.
+fn attacks(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    attacker: &ir::PlayerRef,
+    defender: &ir::PlayerRef,
+) -> Lowered<Register> {
+    let attacker = lowering.field("attacker", |lowering| {
+        super::players::lower_player(lowering, scope, attacker)
+    });
+    let defender = lowering.field("defender", |lowering| {
+        super::players::lower_player(lowering, scope, defender)
+    });
+    let inputs = vec![attacker?, defender?];
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::PlayerAttacksPlayer,
+        inputs,
+    });
+    Ok(out)
+}
+
+/// Whether the game is in a part of the turn now, whoever's turn it is.
+fn window(scope: &mut Scope, window: ir::TurnWindow) -> Option<Register> {
+    let window = turn_window(window)?;
+    let player = scope.controller();
+    let tag = scope.emitter.constant(i64::from(window.tag()));
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::TurnWindow,
+        inputs: vec![player, tag],
+    });
+    Some(out)
+}
+
+/// What the engine lacks for a condition that no owner read. A place that
+/// refuses such a condition names this.
+pub(super) fn gap(condition: &ir::Condition) -> NodeCapability {
+    use NodeCapability::{Binding, Engine, Slot};
+    match condition {
+        ir::Condition::Primitive { .. } => Engine("no read of a primitive condition"),
+        ir::Condition::Searched(_) => Engine("no receipt of a search"),
+        ir::Condition::TargetsMatch { .. } => Engine("a target condition reads only a permanent"),
+        ir::Condition::WasCastFrom { .. } => Engine("no read of the zone a spell was cast from"),
+        ir::Condition::ExistsPlayer { .. } => {
+            Engine("no test of some player in a resolving instruction")
+        }
+        ir::Condition::PaymentChosen(_) => Engine("record of this payment"),
+        ir::Condition::PlayerIsActive(_) => Slot("active player"),
+        ir::Condition::AllOf(_) | ir::Condition::AnyOf(_) => {
+            Engine("condition that combines tests of different moments")
+        }
+        ir::Condition::Not(_) => Slot("negated condition"),
+        ir::Condition::ObjectMatches { object, .. } => object_gap(object),
+        ir::Condition::Compare { .. } => Slot("comparison"),
+        ir::Condition::CoinFlip { .. } | ir::Condition::CoinCameUp { .. } => {
+            Engine("no flip receipt in this program")
+        }
+        ir::Condition::PhysicalFlip { .. } => Engine("no action at the physical table"),
+        ir::Condition::PlayerTook { .. } => {
+            Engine("no receipt of what one player's visit did here")
+        }
+        ir::Condition::Window(_) => Engine("no count of the combats or steps of a turn"),
+        ir::Condition::PlayerState { state, .. } => player_state_gap(*state),
+        ir::Condition::ChosenWord(_) => Engine("no entry choice of an anchor word"),
+        ir::Condition::GiftPromised(_) => Engine("no read of the promised gift here"),
+        ir::Condition::MostVotes { .. }
+        | ir::Condition::Voted(_)
+        | ir::Condition::AllVotedFor(_) => Engine("no vote in this program"),
+        ir::Condition::VotedFor { .. } | ir::Condition::VotedAs { .. } => {
+            Engine("no receipt of each player's vote")
+        }
+        ir::Condition::ItsNeitherDayNorNight => Engine("no read of an undecided day"),
+        ir::Condition::ItsNight => Slot("day or night"),
+        ir::Condition::SameTeam { .. } => Engine("no teams"),
+        ir::Condition::PlayerAttacks { .. } => Engine("no read of whom a player attacks"),
+        ir::Condition::SubsetMeets { .. } => Engine("no search for a subset within limits"),
+        ir::Condition::PlayerDid { .. } => Engine("no record of this act of a player"),
+        ir::Condition::ValueChosen(_) => Engine("record of the value that was chosen"),
+        ir::Condition::Outcome(outcome) => outcome_gap(outcome),
+        ir::Condition::MostCommonColor { .. } => Slot("most common color"),
+        // The node says the same for "directly above it" and for "one or
+        // more above it".
+        ir::Condition::GraveyardPosition { .. } => {
+            Engine("no read that tells a card directly above from one anywhere above")
+        }
+        ir::Condition::AsCast { .. } => Engine("no record of what was shown as a spell was cast"),
+        ir::Condition::PlayerIn { .. } => Engine("test that a player is in a set"),
+        ir::Condition::ValueChosenIs(_) => Binding("chosen player"),
+        ir::Condition::ChoseExtreme { .. } | ir::Condition::HadExtreme { .. } => {
+            Engine("no record of an extreme choice")
+        }
+        ir::Condition::TargetCount { .. } => Engine("no count of the targets that pass a test"),
+        ir::Condition::ChoseNth { .. } => Binding("ordinal choice receipt"),
+        ir::Condition::IsPrime(_) => Slot("primality of a number"),
+        ir::Condition::WonSubgame { .. } | ir::Condition::PlayedSubgame(_) => {
+            Binding("subgame receipt")
+        }
+        ir::Condition::CompletedDungeon { .. } => Engine("no record of completed dungeon names"),
+        ir::Condition::NotedForDraft { .. } => Engine("no draft notes"),
+        ir::Condition::FirstDrawInOwnDrawStep(_) => {
+            Engine("no record of the first draw of a draw step")
+        }
+        ir::Condition::RingBearerChosen(_) => {
+            Engine("no record of the creature a Ring temptation chose")
+        }
+        ir::Condition::MovedToOwnersLibrary { .. } => {
+            Engine("record of the cards put into a library")
+        }
+        ir::Condition::CastPerformed(_) => Engine("record of this cast"),
+        ir::Condition::LeftRavnicanGuild(_) | ir::Condition::InRavnicanGuildColor { .. } => {
+            Engine("no Ravnica guild membership")
+        }
+        ir::Condition::EventWasSacrifice => Engine("no cause of the matched departure"),
+        ir::Condition::PlayerPaymentChosen { .. } => Binding("receipt of one player's payment"),
+        ir::Condition::PaymentAlternative { .. } => Binding("payment alternative receipt"),
+    }
+}
+
+/// What the engine lacks for a test of an object that no owner can read.
+/// Oracle IR gives "that permanent" and a permanent "destroyed this way" one
+/// reference, so a destruction cannot stand for either.
+fn object_gap(object: &ir::ObjectRef) -> NodeCapability {
+    use NodeCapability::Engine;
+    if let ir::ObjectRef::Result { phase, .. } = object {
+        return Engine(match phase {
+            ir::ObjectPhase::Before => {
+                "no record of which object an earlier instruction destroyed or moved"
+            }
+            ir::ObjectPhase::After => "no read of the new object of an earlier instruction",
+        });
+    }
+    if matches!(object, ir::ObjectRef::EventSubject) {
+        return Engine("no last-known object of this event for a condition");
+    }
+    Engine("no read of this object test here")
+}
+
+fn player_state_gap(state: ir::PlayerState) -> NodeCapability {
+    use NodeCapability::{Engine, Slot};
+    match state {
+        ir::PlayerState::Monarch
+        | ir::PlayerState::Initiative
+        | ir::PlayerState::Descended
+        | ir::PlayerState::CitysBlessing
+        | ir::PlayerState::CompletedDungeon
+        | ir::PlayerState::FullParty
+        | ir::PlayerState::InTheirUpkeep
+        | ir::PlayerState::InTheirMainPhase
+        | ir::PlayerState::Poisoned
+        | ir::PlayerState::EnduringStory
+        | ir::PlayerState::CommittedCrime
+        | ir::PlayerState::BeingAttacked
+        | ir::PlayerState::StartingPlayer
+        | ir::PlayerState::MaxSpeed => Slot("player state"),
+        ir::PlayerState::ReceivedAVote => Engine("no receipt of each player's vote"),
+        ir::PlayerState::HasBoon => Engine("no boons"),
+        ir::PlayerState::CouldMulligan => Engine("no record of the mulligan choice"),
+        ir::PlayerState::WholePoolInDeck => Engine("no card pool"),
+        ir::PlayerState::PossibleDefender => Engine("no read of the possible defenders"),
+        ir::PlayerState::RolledHighest => Engine("no comparison of die rolls"),
+        ir::PlayerState::ShuffledThisWay => Engine("no receipt of who shuffled"),
+        ir::PlayerState::CanDraw => Engine("no read of whether a player can draw"),
+        ir::PlayerState::HeadChef => Engine("no draft roles"),
+    }
+}
+
+/// What the engine lacks for each outcome of an earlier event or instruction.
+fn outcome_gap(outcome: &ir::PriorOutcome) -> NodeCapability {
+    NodeCapability::Engine(match outcome {
+        ir::PriorOutcome::CostPaid => "no receipt of an earlier optional move",
+        ir::PriorOutcome::FreerunningPaid => "a freerunning fact outside the library branches",
+        ir::PriorOutcome::MayhemPaid => "no cast fact outside a resolving spell",
+        ir::PriorOutcome::NoLifePaid => "no receipt that no life was paid",
+        ir::PriorOutcome::NoVotes => "no receipt of a vote without ballots",
+        ir::PriorOutcome::NoSpellCast => "no receipt of an offer that cast nothing",
+        ir::PriorOutcome::WonClash => "no result of an observed clash",
+        ir::PriorOutcome::GuessedWrong => "no guessing procedure",
+        ir::PriorOutcome::RevealedPutInHand => "no receipt of the revealed card's move",
+        ir::PriorOutcome::Unearthed => "no read of an unearth return",
+        ir::PriorOutcome::ArtSticker => "sticker and attraction mechanics",
+        ir::PriorOutcome::TappedForAttacking => "no read of the attack declaration here",
+    })
+}

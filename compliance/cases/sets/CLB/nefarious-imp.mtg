@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.nefarious-imp";
+case = "Returning a permanent of its controller to hand makes the Imp scry one, a death of a permanent of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nefarious Imp"];
+covers = ["603.2", "603.10a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1 }; mana B = {};
+  card oracle "c412191f-46d7-4520-a76c-1f70a2e92ab6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $u { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a; }
+}
+
+actions {
+  A cast $s targeting $theirs;
+  A cast $u targeting $own;
+  A choose for $card choice 0 = $a;
+}

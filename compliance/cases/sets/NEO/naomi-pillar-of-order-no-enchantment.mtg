@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEO.naomi-pillar-of-order-no-enchantment";
+case = "Naomi does nothing on entering with only an artifact and creates one Samurai when she attacks after an enchantment arrives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Naomi, Pillar of Order"];
+covers = ["603.4", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "cd6018de-5791-4c13-b134-38c410f04872" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $late;
+  A attack [$card] at B;
+}

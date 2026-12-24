@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.life_amount.opponent";
+case = "Another player gaining seven life does not trigger Ageless Entity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-amount"];
+covers = ["119.3", "603.2", "603.3", "119.9", "603.3a"];
+
+state {
+  card oracle "2a93236d-f182-4826-8112-4048bb3cbaf9" as $source { owner = A; zone = battlefield; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $spell { owner = B; zone = hand; }
+  mana B = { white: 2, colorless: 2 };
+}
+
+actions {
+  A pass priority;
+  B cast $spell;
+}

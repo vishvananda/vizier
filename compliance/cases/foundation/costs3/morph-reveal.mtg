@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.costs3.morph_reveal";
+case = "Watcher of the Roost turns face up as a white card in hand is revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "costs3", "persistence:costs3-morph-reveal"];
+covers = ["701.20a", "702.37c", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "92cf18ab-dd7b-4bc8-8b85-a81b8cb5192c" as $subject { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $white { owner = A; zone = hand; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $subject ability printed 2;
+  checkpoint;
+  A activate $subject ability printed 2 choosing { exile = $white; };
+}

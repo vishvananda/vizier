@@ -5,8 +5,14 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.SOC.zulaport-cutthroat",
+    "set.SOC.zulaport-cutthroat-twin"
+  ]
 }

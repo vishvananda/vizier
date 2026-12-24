@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.dire-tactics";
+case = "Dire Tactics costs its caster life equal to the toughness of the exiled creature only while the caster controls no Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Dire Tactics"];
+covers = ["608.2h", "701.13a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2 };
+  mana B = {};
+  card oracle "0c8cb2ec-5b58-497c-a6e7-2d25512d5a44" as $card { owner = A; zone = hand; }
+  card oracle "0c8cb2ec-5b58-497c-a6e7-2d25512d5a44" as $card2 { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $theirhuman { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $first;
+  A cast $cadet;
+  A cast $card2 targeting $second;
+}

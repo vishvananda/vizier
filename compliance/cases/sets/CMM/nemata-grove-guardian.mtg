@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.nemata-grove-guardian";
+case = "Nemata makes two Saprolings, sacrifices one and pumps each Saproling and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Nemata, Grove Guardian"];
+covers = ["111.4", "602.2b", "611.2c", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5ce58279-7f1e-4ef7-a352-ecbaee31b6ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0cebb09-d10d-4b70-96be-82df0e5d52d3" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; };
+}

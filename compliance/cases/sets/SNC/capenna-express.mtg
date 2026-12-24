@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SNC.capenna-express";
+case = "Sacrificing a Treasure makes Capenna Express an artifact creature that attacks for six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Capenna Express"];
+covers = ["602.2b", "701.21a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "568432d1-c7fb-4da6-922a-22d4fa26284e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $keeper { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $keeper;
+  A activate $card ability printed 1 choosing { sacrifice = $created_token_1; };
+  A attack [$card] at B;
+}

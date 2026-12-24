@@ -45,12 +45,24 @@ pub(crate) fn collect(
     subtypes: &mut BTreeSet<String>,
     supertypes: &mut BTreeSet<String>,
 ) {
-    let Some(buyback) = spec else {
+    if let Some(buyback) = spec {
+        collect_costs(&buyback.additional_costs, card_types, subtypes, supertypes);
+    }
+}
+
+/// The registry names that a face-level list of cost components reads.
+pub(crate) fn collect_costs(
+    costs: &[AdditionalCostSpec],
+    card_types: &mut BTreeSet<String>,
+    subtypes: &mut BTreeSet<String>,
+    supertypes: &mut BTreeSet<String>,
+) {
+    if costs.is_empty() {
         return;
-    };
+    }
     let ast = crate::ability_spec::spell_effects(Vec::new(), Vec::new(), None);
     let mut spec = crate::AbilitySpec::from_ast(&ast);
-    spec.additional_costs.clone_from(&buyback.additional_costs);
+    spec.additional_costs = costs.to_vec();
     card_types.extend(
         spec.referenced_permanent_types()
             .map(|value| value.oracle_name().to_owned()),

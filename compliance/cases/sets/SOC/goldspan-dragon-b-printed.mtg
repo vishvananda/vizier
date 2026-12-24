@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOC.goldspan-dragon-b-printed";
+case = "An opponent's Treasure does not get the ability of Goldspan Dragon that its controller's Treasure has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Goldspan Dragon"];
+covers = ["613.1f", "604.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "716b3ea2-45b7-4a8f-af72-de7f4e510eff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "498c10c9-253d-4b15-b48c-1509381b17e8" as $wind { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A pass priority;
+  B cast $wind choosing { discard = $h; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_3 ability printed 2 producing red;
+  A pass priority;
+  B activate $created_token_1 ability printed 1 producing red;
+}

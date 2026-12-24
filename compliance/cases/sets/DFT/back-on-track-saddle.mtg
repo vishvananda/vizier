@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.back-on-track-saddle";
+case = "The Pilot token of Back on Track alone saddles a Mount with Saddle 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Back on Track"];
+covers = ["702.171a", "702.171b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "aaf46eaf-2e01-46ac-b79d-6b70739d11c2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $mount ability printed 3 choosing { sacrifice = $created_token_1; };
+  A attack [$mount] at B hold;
+  A pass priority;
+  B pass priority;
+}

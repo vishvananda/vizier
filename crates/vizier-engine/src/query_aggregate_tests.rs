@@ -156,3 +156,38 @@ fn sliced_query_errors_do_not_qualify_later_items() {
         assert_eq!(credit, 8);
     }
 }
+
+#[test]
+fn signed_aggregate_visits_each_item_once_at_every_board_size() {
+    for size in [50, 200, 800] {
+        let numbers: Vec<i64> = (1..=size).map(|i| -i64::from(i)).collect();
+        for (reduction, expected) in [
+            (Reduction::Sum, numbers.iter().sum()),
+            (Reduction::Maximum { floor: i64::MIN }, -1),
+            (Reduction::Minimum { ceiling: i64::MAX }, -i64::from(size)),
+        ] {
+            let mut reads = 0;
+            let result = integer(&numbers, Some(numbers.len()), reduction, |n| {
+                reads += 1;
+                Ok::<_, ()>(Some(*n))
+            });
+            assert_eq!(result, Ok(expected));
+            assert_eq!(reads, numbers.len());
+        }
+    }
+}
+
+#[test]
+fn distinct_aggregate_reads_each_candidate_once_at_every_board_size() {
+    for size in [50, 200, 800] {
+        for distinct in [1, 7, size] {
+            let mut reads = 0;
+            let result = crate::query_distinct::count(0..size, Some(size), |index| {
+                reads += 1;
+                Ok::<_, ()>(Some(index % distinct))
+            });
+            assert_eq!(result, Ok(i64::try_from(distinct).unwrap()));
+            assert_eq!(reads, size);
+        }
+    }
+}

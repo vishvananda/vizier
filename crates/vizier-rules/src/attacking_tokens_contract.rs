@@ -27,3 +27,18 @@ pub(crate) const fn batch_with_delayed_effect() -> ActionContract {
         ..contract()
     }
 }
+
+/// One token copy of an object for each opponent, followed by a delayed
+/// instruction on exactly those tokens.
+pub(crate) const fn copies_for_each_opponent() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Object,
+            ValueType::Definition,
+            ValueType::Ability,
+            ValueType::ScheduleBoundary,
+        ],
+        allowed_program_kinds: &[ProgramKind::Resolution],
+        ..contract()
+    }
+}

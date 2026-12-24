@@ -5,8 +5,17 @@
   "collector_numbers": [
     "194"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.C19.icefeather-aven",
+    "set.C19.icefeather-aven-blocked",
+    "set.C19.icefeather-aven-self",
+    "set.C19.icefeather-aven-self-partner",
+    "set.C19.icefeather-aven-unblocked"
+  ]
 }

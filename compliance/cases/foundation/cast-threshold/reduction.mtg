@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_threshold.reduction";
+case = "Goblin Electromancer reduces the mana paid for Blaze while Enraged Flamecaster sees mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-reduction"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "202.3e", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e35d7886-8c03-471c-b598-118d7eceddb4" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "81f06f84-1580-43c0-89d5-08d34541a519" as $discount { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 3; target_group 1 = [B]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

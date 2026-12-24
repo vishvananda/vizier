@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_order.one_card_each";
+case = "Two owners with one card each are not asked for an order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-order", "persistence:library-order-one-card-each"];
+covers = ["401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "23b36aef-961f-4a78-9652-8594ad73102e" as $spell { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; }
+  card oracle "c23e5b80-08d2-4e24-9908-fe2aa4f30f6f" as $tower { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_below; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_below; }
+  mana A = { green: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$wastes, $tower]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

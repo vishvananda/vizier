@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.KLD.guardian-of-the-great-conduit";
+case = "With a Nissa planeswalker the Guardian attacks for four without tapping and then blocks a flyer, and the opposing Guardian gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Guardian of the Great Conduit"];
+covers = ["611.3a", "613.4c", "702.20b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1342bd59-91d3-4a5b-b853-542a52d7da6d" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "113fc13a-6df9-4eed-b9d4-002a85a036a1" as $nissa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 2}; }
+  card oracle "1342bd59-91d3-4a5b-b853-542a52d7da6d" as $their_guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A attack [$guard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$gryff] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$guard -> $gryff];
+}

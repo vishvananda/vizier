@@ -1,4 +1,6 @@
-use crate::{EffectSpec, ReminderPolicy, RulesTextRenderer, StaticPermanentEffect};
+use crate::{
+    EffectSpec, ReminderPolicy, RulesTextRenderer, StaticOperation, StaticPermanentEffect,
+};
 
 pub(crate) fn attachment_locks_compile_decode_and_render_with_each_printed_exception() {
     for (index, subject, tail) in [
@@ -27,23 +29,41 @@ pub(crate) fn attachment_locks_compile_decode_and_render_with_each_printed_excep
         .to_string();
         let rules = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_json_line(&source, &rules).expect("typed lock");
-        let mut expected = vec![
-            StaticPermanentEffect::RestrictAttacking,
-            StaticPermanentEffect::RestrictBlocking,
-            StaticPermanentEffect::RestrictActivatedAbilities,
-        ];
-        if index >= 2 {
-            expected.push(
+        // The parts of a printed ability share its position. The offer to
+        // ignore the effect keeps the restrictions that it covers together.
+        let parts = compiled
+            .abilities
+            .iter()
+            .filter(|ability| ability.ordinal == 1)
+            .collect::<Vec<_>>();
+        if index < 2 {
+            let operations = parts
+                .iter()
+                .map(|ability| crate::decode_static_operations(&ability.program).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(
+                operations,
+                [
+                    vec![StaticOperation::CantAttack],
+                    vec![StaticOperation::CantBlock],
+                    vec![StaticOperation::CantActivateAbilities],
+                ]
+            );
+        } else {
+            let expected = [
+                StaticPermanentEffect::RestrictAttacking,
+                StaticPermanentEffect::RestrictBlocking,
+                StaticPermanentEffect::RestrictActivatedAbilities,
                 StaticPermanentEffect::AllowControllerIgnoreAttachedRestrictions {
                     sacrifice: index == 3,
                 },
-            );
+            ];
+            assert!(matches!(
+                parts[0].spec.effects.as_slice(),
+                [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
+                    if selector.attached_to_source() && effects[..] == expected
+            ));
         }
-        assert!(matches!(
-            compiled.abilities[1].spec.effects.as_slice(),
-            [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-                if selector.attached_to_source() && effects == &expected
-        ));
         let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
         let artifact = crate::compile_cardpack_artifact(&source, &evidence).expect("artifact");
         let pack = crate::load_cardpack(&artifact).expect("decode");

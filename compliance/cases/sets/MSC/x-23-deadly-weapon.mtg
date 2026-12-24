@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSC.x-23-deadly-weapon";
+case = "Another Mutant of its controller and X-23 each get one counter, but not for its own entry, a Bear or a Mutant of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "X-23, Deadly Weapon"];
+covers = ["603.2", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2b4dd121-b477-42ff-9dd1-5d0f957a509d" as $card { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $mutant { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $theirs { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A cast $mutant;
+  A cast $bear;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs;
+}

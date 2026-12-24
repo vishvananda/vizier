@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KLD.fabrication-module";
+case = "Paying four and tapping gives one energy, which puts one +1/+1 counter on your creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Fabrication Module"];
+covers = ["603.2", "602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "b057c8ff-f169-41cd-a594-026f1a6cb0f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

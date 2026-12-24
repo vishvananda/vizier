@@ -1,10 +1,6 @@
 //! Oracle flanking recognition and lowering through the combat-pair trigger owner.
 
-use crate::{
-    AbilityAst, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword,
-    NumberExpr, PermanentType, SourceTapCondition, TargetSpecPredicate, TriggerControllerScope,
-    TriggerStep, TriggerSubject,
-};
+use crate::AbilitySpec;
 
 pub(crate) fn validate_source_keyword(
     card: &crate::NormalizedCard,
@@ -25,34 +21,6 @@ pub(crate) fn validate_source_keyword(
             detail: "Flanking requires its printed combat trigger".to_owned(),
         });
     }
-}
-
-pub(crate) fn flanking() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::DeclareBlockers,
-        TriggerControllerScope::Any,
-        SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::CreatureBlocks;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::CombatAttacker;
-    trigger.object_filter = Some(TargetSpecPredicate::PermanentWithoutKeyword {
-        required_types: vec![PermanentType::Creature],
-        keyword: GrantedKeyword::Flanking,
-    });
-    (
-        crate::ability_spec::trigger_ast_with_duration(
-            trigger,
-            vec![EffectSpec::Pump {
-                power: NumberExpr::Constant(-1),
-                toughness: NumberExpr::Constant(-1),
-                recipient: EffectRecipient::ResolutionObject { index: 0 },
-            }],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "keyword.flanking",
-        "keyword.flanking",
-    )
 }
 
 pub(crate) fn contributions(spec: &AbilitySpec) -> Option<Vec<vizier_rules::Program>> {

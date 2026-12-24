@@ -5,8 +5,14 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "set_cases": [
+    "set.ULG.anthroplasm",
+    "set.ULG.anthroplasm-replace"
+  ]
 }

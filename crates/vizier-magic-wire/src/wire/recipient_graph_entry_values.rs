@@ -17,6 +17,7 @@ pub(super) fn encode(values: &SemanticPendingEntryValues) -> proto::PendingEntry
             .collect(),
         land_play: values.land_play,
         land_face: values.land_face.map(super::super::encode_face_id),
+        land_copy: values.land_copy.map(|handle| handle.0),
         spell: values.spell.0,
         command_player: values.command_player.0,
         decision_player: values.decision_player.0,
@@ -40,6 +41,11 @@ pub(super) fn decode(values: proto::PendingEntryValues) -> Wired<SemanticPending
                 super::super::decode_face_id(Some(face), "graph.pending_entry_values.land_face")
             })
             .transpose()?,
+        land_copy: values
+            .land_copy
+            .map(|handle| nonzero(handle, "graph.pending_entry_values.land_copy"))
+            .transpose()?
+            .map(AnalysisHandle),
         spell: AnalysisHandle(nonzero(values.spell, "graph.pending_entry_values.spell")?),
         command_player: vizier_core::PlayerId(values.command_player),
         decision_player: vizier_core::PlayerId(values.decision_player),
@@ -63,8 +69,12 @@ pub(super) fn encode_choices(
                     SemanticEntryValue::Color(color) => TypedValue::Color(color),
                     SemanticEntryValue::CreatureType(value) => TypedValue::CreatureType(value),
                     SemanticEntryValue::CardType(value) => TypedValue::CardType(value),
+                    SemanticEntryValue::CardName(value) => TypedValue::CardName(value),
                     SemanticEntryValue::BasicLandType(land_type) => {
                         TypedValue::BasicLandType(land_type)
+                    }
+                    SemanticEntryValue::Payment(ordinal) => {
+                        TypedValue::Integer(vizier_core::CheckedI64::new(i64::from(ordinal)))
                     }
                 })
             }),
@@ -92,16 +102,18 @@ fn decode_choices_with_field(
                     TypedValue::Color(color) => Ok(SemanticEntryValue::Color(color)),
                     TypedValue::CreatureType(value) => Ok(SemanticEntryValue::CreatureType(value)),
                     TypedValue::CardType(value) => Ok(SemanticEntryValue::CardType(value)),
+                    TypedValue::CardName(value) => Ok(SemanticEntryValue::CardName(value)),
                     TypedValue::BasicLandType(land_type) => {
                         Ok(SemanticEntryValue::BasicLandType(land_type))
                     }
+                    TypedValue::Integer(ordinal) => u32::try_from(ordinal.get())
+                        .map(SemanticEntryValue::Payment)
+                        .map_err(|_| WireError::new(WireErrorKind::InvalidDomain, field)),
                     TypedValue::Bool(_)
-                    | TypedValue::Integer(_)
                     | TypedValue::Object(_)
                     | TypedValue::Component(_)
                     | TypedValue::AbilityDefinition(_)
                     | TypedValue::CardDefinition(_)
-                    | TypedValue::CardName(_)
                     | TypedValue::KeywordAbility(_)
                     | TypedValue::Rule(_) => {
                         Err(WireError::new(WireErrorKind::InvalidDomain, field))

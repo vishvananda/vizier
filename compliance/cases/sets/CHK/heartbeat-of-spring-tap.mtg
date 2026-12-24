@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CHK.heartbeat-of-spring-tap";
+case = "Each land of either player that is tapped for mana adds one more mana of the type it produced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Heartbeat of Spring"];
+covers = ["106.12a", "605.1b", "605.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f15911a5-f597-452e-a015-b115339f28fc" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "88929373-b2c8-4a81-a809-fed87fd5b0d7" as $fish { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A cast $fish;
+  A pass priority;
+  B cast $shatter targeting $thopter;
+}

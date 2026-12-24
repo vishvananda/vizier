@@ -1,0 +1,13 @@
+legal;
+$card.card_types = ["Artifact", "Creature"];
+$card.subtypes = ["Dragon"];
+$card.colors = [black, red];
+$card.power = 4;
+$card.toughness = 4;
+$card.damage = 2;
+$card.tapped = false;
+$drake.zone = B.graveyard;
+$first.tapped = true;
+$second.tapped = true;
+$first.card_types = ["Artifact"];
+A.life = 20;

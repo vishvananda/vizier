@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.spectacular-tactics-hexproof-partner";
+case = "A creature that did not gain hexproof can be the target of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Spectacular Tactics"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "15948fdf-3f9e-4eed-b85b-c5a554ff0571" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A pass priority;
+  B cast $bolt targeting $other;
+}

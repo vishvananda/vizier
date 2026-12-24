@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.baron-bertram-graywater-nontoken";
+case = "A creature that is no token enters and no Vampire Rogue is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Baron Bertram Graywater"];
+covers = ["603.2", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e25b516c-bf95-42bc-8b1e-04617a3d28df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+A cast $m;
+A activate $card ability printed 2 choosing { sacrifice = $m; };
+}

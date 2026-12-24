@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.ONE.hexgold-halberd-rebel";
+case = "The Equipment is attached to its own Rebel, which attacks with first strike and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Hexgold Halberd"];
+covers = ["702.163a", "702.7b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c43b176a-9001-4fe4-bd9b-809880134067" as $card { owner = A; zone = hand; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $small { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B block [$small -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$small: 1, B: 1];
+}

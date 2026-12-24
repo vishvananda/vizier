@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.april-o-neil-kunoichi-trainee-power-three";
+case = "A creature with power three cannot block April O'Neil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "April O'Neil, Kunoichi Trainee"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3f166376-2739-411c-8f42-96f2ef28ef86" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1afa006b-1190-4047-a9fe-4215f20df8f2" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NCC.wingspan-mentor-partner";
+case = "Wingspan Mentor puts the counter on a non-Human creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Wingspan Mentor"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2b3b0e56-0b83-403b-bdfd-b5b7c0accf1b" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = $ally;
+  A pass priority; B pass priority;
+}

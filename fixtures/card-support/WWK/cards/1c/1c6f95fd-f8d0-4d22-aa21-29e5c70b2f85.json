@@ -5,8 +5,16 @@
   "collector_numbers": [
     "61"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.attackers",
+    "foundation.delayed_arrivals.simultaneous"
+  ],
+  "set_cases": [
+    "set.CMD.nemesis-trap",
+    "set.CMD.nemesis-trap-end",
+    "set.CMD.nemesis-trap-nowhite",
+    "set.CMD.nemesis-trap-nowhite-legal"
+  ]
 }

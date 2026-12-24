@@ -5,8 +5,15 @@
   "collector_numbers": [
     "33"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.delayed_arrivals.simultaneous"
+  ],
+  "set_cases": [
+    "set.J22.daring-piracy",
+    "set.J22.daring-piracy-one-blocker",
+    "set.J22.daring-piracy-two-blockers"
+  ]
 }

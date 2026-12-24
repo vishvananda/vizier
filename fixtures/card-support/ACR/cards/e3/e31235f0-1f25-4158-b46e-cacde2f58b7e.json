@@ -6,8 +6,17 @@
     "37",
     "218"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.game_actions.additional_combat"
+  ],
+  "set_cases": [
+    "set.ACR.overpowering-attack",
+    "set.ACR.overpowering-attack-allowed",
+    "set.ACR.overpowering-attack-main",
+    "set.ACR.overpowering-attack-no-assassin",
+    "set.ACR.overpowering-attack-phase"
+  ]
 }

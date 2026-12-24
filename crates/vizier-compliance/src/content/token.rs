@@ -109,10 +109,15 @@ pub(super) fn spec(
         subtypes,
         power,
         toughness,
+        loyalty: None,
         keywords,
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     };
     let token = if let Some(phrase) = predefined {
         let canonical = vizier_content_magic::predefined_token(&token.name)

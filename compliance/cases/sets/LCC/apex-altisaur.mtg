@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LCC.apex-altisaur";
+case = "Apex Altisaur fights when it enters and fights again each time it is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Apex Altisaur"];
+covers = ["603.6a", "701.14a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "fc467fe5-85ab-4c95-8d21-49096778b107" as $card { owner = A; zone = hand; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $slug { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $slug;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

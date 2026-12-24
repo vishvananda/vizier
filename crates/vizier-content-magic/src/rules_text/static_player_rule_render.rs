@@ -1,6 +1,7 @@
 //! Static player rules have one rendering owner beside permanent restrictions.
 use super::{NumberStyle, RulesTextErrorKind, RulesTextToken, TokenBuilder, number};
 use crate::{MaximumHandSize, StaticPlayerReference, StaticRestriction};
+use vizier_rules::ProhibitedPlayers;
 
 pub(super) fn render(
     restriction: &StaticRestriction,
@@ -10,6 +11,21 @@ pub(super) fn render(
             return Ok(render_maximum_hand_size(*player, *maximum));
         }
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
+        StaticRestriction::ControllerHasShroud => "You have shroud.",
+        StaticRestriction::GraveyardCardsCantBeTargeted => {
+            "Cards in graveyards can't be the targets of spells or abilities."
+        }
+        StaticRestriction::KeepsUnspentMana { players, types } => {
+            return Ok(vec![RulesTextToken::Text(render_kept_mana(
+                *players, *types,
+            ))]);
+        }
+        StaticRestriction::UnspentManaBecomes { mana_type, .. } => {
+            return Ok(vec![RulesTextToken::Text(format!(
+                "If you would lose unspent mana, that mana becomes {} instead.",
+                mana_type_name(*mana_type)
+            ))]);
+        }
         StaticRestriction::EffectDiscardMayTopdeck => {
             "If an effect causes you to discard a card, discard it, but you may put it on top of your library instead of into your graveyard."
         }
@@ -29,28 +45,64 @@ pub(super) fn render(
     Ok(vec![RulesTextToken::Text(text.to_owned())])
 }
 
+fn mana_type_name(mana_type: u8) -> &'static str {
+    ["white", "blue", "black", "red", "green", "colorless"]
+        .get(usize::from(mana_type))
+        .copied()
+        .unwrap_or("colorless")
+}
+
+fn render_kept_mana(players: ProhibitedPlayers, types: u8) -> String {
+    let named = (0..6)
+        .filter(|mana_type| types & (1 << mana_type) != 0)
+        .map(mana_type_name)
+        .collect::<Vec<_>>();
+    let mana = if named.len() == 6 {
+        "unspent mana".to_owned()
+    } else {
+        format!("unspent {} mana", named.join(" and "))
+    };
+    let subject = if players == ProhibitedPlayers::EachPlayer {
+        "Players don't"
+    } else {
+        "You don't"
+    };
+    format!("{subject} lose {mana} as steps and phases end.")
+}
+
 fn render_maximum_hand_size(
     player: StaticPlayerReference,
     maximum: MaximumHandSize,
 ) -> Vec<RulesTextToken> {
     let mut output = TokenBuilder::default();
-    match (player, maximum) {
-        (StaticPlayerReference::SourceController, MaximumHandSize::Unlimited) => {
-            output.text("You have no maximum hand size.");
-        }
-        (StaticPlayerReference::ChosenPlayer, MaximumHandSize::Unlimited) => {
-            output.text("The chosen player has no maximum hand size.");
-        }
-        (StaticPlayerReference::SourceController, MaximumHandSize::Fixed(value)) => {
-            output.text("Your maximum hand size is ");
-            output.token(number(i64::from(value), NumberStyle::Word));
-            output.text(".");
-        }
-        (StaticPlayerReference::ChosenPlayer, MaximumHandSize::Fixed(value)) => {
-            output.text("The chosen player's maximum hand size is ");
-            output.token(number(i64::from(value), NumberStyle::Word));
-            output.text(".");
-        }
+    if maximum == MaximumHandSize::Unlimited {
+        output.text(match player {
+            StaticPlayerReference::SourceController => "You have no maximum hand size.",
+            StaticPlayerReference::ChosenPlayer => "The chosen player has no maximum hand size.",
+            StaticPlayerReference::Opponents => "Your opponents have no maximum hand size.",
+            StaticPlayerReference::EachPlayer => "Players have no maximum hand size.",
+        });
+        return output.finish();
     }
+    output.text(match player {
+        StaticPlayerReference::SourceController => "Your maximum hand size is ",
+        StaticPlayerReference::ChosenPlayer => "The chosen player's maximum hand size is ",
+        StaticPlayerReference::Opponents => "Each opponent's maximum hand size is ",
+        StaticPlayerReference::EachPlayer => "Each player's maximum hand size is ",
+    });
+    let amount = match maximum {
+        MaximumHandSize::Fixed(value) => i64::from(value),
+        MaximumHandSize::Adjust(delta) => {
+            output.text(if delta < 0 {
+                "reduced by "
+            } else {
+                "increased by "
+            });
+            i64::from(delta).abs()
+        }
+        MaximumHandSize::Unlimited => unreachable!("rendered above"),
+    };
+    output.token(number(amount, NumberStyle::Word));
+    output.text(".");
     output.finish()
 }

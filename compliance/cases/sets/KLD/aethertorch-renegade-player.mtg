@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.aethertorch-renegade-player";
+case = "Aethertorch Renegade pays eight energy to deal six damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aethertorch Renegade"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7db864fe-e0b7-4b32-8706-2ad01f93f7ca" as $card { owner = A; zone = hand; }
+  card oracle "7db864fe-e0b7-4b32-8706-2ad01f93f7ca" as $card2 { owner = A; zone = hand; }
+  card oracle "7db864fe-e0b7-4b32-8706-2ad01f93f7ca" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $card2;
+  A activate $old ability printed 3 targeting B;
+}

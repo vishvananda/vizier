@@ -1,0 +1,400 @@
+//! A trigger event with a condition: "during your turn", "while ...". The
+//! condition is part of the event, so it is tested once, as the event
+//! happens, and not again at resolution (rules 603.2 and 603.2e).
+//!
+//! The ordinary event owner lowers the event and the intervening "if" owner
+//! lowers the condition. The ability frame sees the event without its
+//! condition and binds it as it binds a trigger that has an intervening "if".
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{Program, ProgramKind};
+
+use super::condition_frame::{self, Frame};
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::trigger::{self, NodeTrigger};
+use crate::{
+    AbilityZone, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
+    TriggerSpec, TriggerSubject,
+};
+
+/// The condition of each trigger of one ability, in printed order.
+pub(super) type Held = Vec<Option<Box<Program>>>;
+
+/// "Except the first one they draw in each of their draw steps". The usage
+/// record of the draw says which draw that is, so the observer tests it.
+fn except_first_draw(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    mut observed: NodeTrigger,
+) -> Lowered<NodeTrigger> {
+    for spec in std::iter::once(&mut observed.spec).chain(&mut observed.alternatives) {
+        if spec.event != TriggerEventKind::DrawCard || spec.observation_condition.is_some() {
+            return Err(lowering.refuse(
+                "Condition",
+                condition,
+                NodeCapability::Engine("draw step exception on another observed event"),
+            ));
+        }
+        spec.observation_condition =
+            Some(crate::TriggerObservationCondition::ExceptFirstDrawOfDrawStep);
+    }
+    Ok(observed)
+}
+
+pub(super) fn filtered(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    inner: &ir::EventSpec,
+    condition: &ir::Condition,
+) -> Lowered<NodeTrigger> {
+    let mut observed = lowering.field("event", |lowering| trigger::lower_event(lowering, inner))?;
+    if let ir::Condition::Not(excepted) = condition
+        && matches!(
+            excepted.as_ref(),
+            ir::Condition::FirstDrawInOwnDrawStep(ir::PlayerRef::EventSubject)
+        )
+    {
+        return except_first_draw(lowering, condition, observed);
+    }
+    let mut attacking_source = true;
+    let mut any_time = true;
+    for spec in std::iter::once(&observed.spec).chain(&observed.alternatives) {
+        admit(lowering, event, spec)?;
+        attacking_source &= spec.event == TriggerEventKind::AttackersDeclared
+            && spec.additional_events.is_empty()
+            && spec.subject == TriggerSubject::Source;
+        any_time &= reads_after_event(spec);
+    }
+    // A departure looks back (rule 603.10a), and a cast is observed while its
+    // costs can still change the game. There, only facts that neither changes.
+    if !any_time && !unchanged_by_event(condition) {
+        return Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Engine("state condition at a look-back, cast or tap event"),
+        ));
+    }
+    let frame = Frame {
+        slot: "event condition",
+        general: true,
+        // The observer of an event that it reads afterwards supplies the
+        // source, live on the battlefield as the event happens.
+        source: any_time,
+        subject_is_source: attacking_source,
+        step_player: false,
+        event_object: false,
+        event_object_present: false,
+        live: attacking_source,
+        event_spell: false,
+    };
+    // "During their turn" of an event that only you can cause is your turn.
+    // The condition then reads no value of the event.
+    let own = std::iter::once(&observed.spec)
+        .chain(&observed.alternatives)
+        .all(|spec| {
+            spec.controller_scope == TriggerControllerScope::SourceController
+                && matches!(
+                    spec.event,
+                    TriggerEventKind::LifeGain
+                        | TriggerEventKind::LifeChange
+                        | TriggerEventKind::DrawCard
+                )
+        });
+    let yours = ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController);
+    let condition = if own
+        && matches!(
+            condition,
+            ir::Condition::PlayerIsActive(ir::PlayerRef::EventSubject)
+        ) {
+        &yours
+    } else {
+        condition
+    };
+    let that_player = super::event_player::supplied(&observed);
+    // "Whenever you roll a 4 or higher": the test reads the number of the act.
+    let number = matches!(
+        observed.spec.event,
+        TriggerEventKind::PlayerAction(action) if action.has_amount()
+    ) && matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::EventAmount,
+            ..
+        }
+    );
+    let damage = observed.spec.event == TriggerEventKind::Damage;
+    let mut program = lowering.field("condition", |lowering| {
+        if damage || number {
+            condition_frame::lower_with_event_amount(lowering, condition, frame)
+        } else if that_player {
+            condition_frame::lower_with_event_player(lowering, condition, frame)
+        } else {
+            condition_frame::lower(lowering, condition, frame)
+        }
+    })?;
+    program.kind = ProgramKind::TriggerEventCondition;
+    for spec in std::iter::once(&mut observed.spec).chain(&mut observed.alternatives) {
+        attach(spec, Box::new(program.clone()));
+    }
+    Ok(observed)
+}
+
+/// A state trigger whose state needs a program (rule 603.8). The state is the
+/// event, so resolution does not test it again.
+pub(super) fn state(lowering: &mut Lowering, condition: &ir::Condition) -> Lowered<NodeTrigger> {
+    let frame = Frame {
+        slot: "event condition",
+        general: true,
+        source: true,
+        subject_is_source: false,
+        step_player: false,
+        event_object: false,
+        event_object_present: false,
+        live: false,
+        event_spell: false,
+    };
+    let mut program = lowering.field("condition", |lowering| {
+        condition_frame::lower(lowering, condition, frame)
+    })?;
+    program.kind = ProgramKind::TriggerEventCondition;
+    let mut observed = trigger::spec(TriggerEventKind::StateTrigger, TriggerSubject::Any);
+    observed.controller_scope = TriggerControllerScope::SourceController;
+    attach(&mut observed, Box::new(program));
+    Ok(NodeTrigger::single(observed, true))
+}
+
+/// Only an event whose observer tests the condition. Another observer would
+/// lose the condition or never fire.
+fn admit(lowering: &mut Lowering, event: &ir::EventSpec, spec: &TriggerSpec) -> Lowered<()> {
+    let observed = std::iter::once(spec.event)
+        .chain(spec.additional_events.iter().copied())
+        .all(|kind| {
+            matches!(
+                kind,
+                TriggerEventKind::ZoneChange
+                    | TriggerEventKind::SpellCast
+                    | TriggerEventKind::SpellCopied
+                    | TriggerEventKind::DrawCard
+                    | TriggerEventKind::LifeGain
+                    | TriggerEventKind::LifeChange
+                    | TriggerEventKind::AttackersDeclared
+                    | TriggerEventKind::PermanentTapped
+                    | TriggerEventKind::BecomesUntapped
+                    | TriggerEventKind::PlayerAction(_)
+            ) || kind == TriggerEventKind::Damage && damage_amount_observer(spec.subject)
+        })
+        // The attached and paired attack observers do not test a program.
+        && (spec.event != TriggerEventKind::AttackersDeclared
+            || matches!(spec.subject, TriggerSubject::Source | TriggerSubject::Any));
+    if !observed {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("program condition at this event observer"),
+        ));
+    }
+    // These observations are read by their own observer contract, which
+    // admits no program beside them.
+    let combines = spec.intervening_condition.is_none()
+        && !matches!(
+            spec.observation_condition,
+            Some(
+                TriggerObservationCondition::AtEvent { .. }
+                    | TriggerObservationCondition::OnceEachTurn(_)
+                    | TriggerObservationCondition::UseLimit(..)
+                    | TriggerObservationCondition::OnlyOnceEachTurn
+                    | TriggerObservationCondition::HauntedCreatureDies
+                    | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
+                    | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
+                    | TriggerObservationCondition::DeclaredAttackers { .. }
+                    | TriggerObservationCondition::AttackGroup { .. }
+                    | TriggerObservationCondition::CounterTotalReaches(_)
+                    | TriggerObservationCondition::LeavesWithoutDying
+                    | TriggerObservationCondition::OriginNotBattlefield
+                    | TriggerObservationCondition::CausedByOpponent
+                    | TriggerObservationCondition::FirstAttackThisTurn
+                    | TriggerObservationCondition::CountersBy(_)
+                    | TriggerObservationCondition::Exploited
+            )
+        );
+    if !combines {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("program condition beside this observation"),
+        ));
+    }
+    Ok(())
+}
+
+/// The damage observers that store the amount of the hit for a program that
+/// reads it (rule 120.4).
+fn damage_amount_observer(subject: TriggerSubject) -> bool {
+    matches!(
+        subject,
+        TriggerSubject::MatchingDamage(_)
+            | TriggerSubject::Source
+            | TriggerSubject::SourceCombatDamage
+            | TriggerSubject::DamageRecipientSource
+            | TriggerSubject::DamageRecipientController
+    )
+}
+
+/// Whether the event's observer reads the state that follows the event: an
+/// entry, a draw, a life change or an attack declaration.
+fn reads_after_event(spec: &TriggerSpec) -> bool {
+    std::iter::once(spec.event)
+        .chain(spec.additional_events.iter().copied())
+        .all(|kind| {
+            matches!(
+                kind,
+                TriggerEventKind::DrawCard
+                    | TriggerEventKind::LifeGain
+                    | TriggerEventKind::LifeChange
+                    | TriggerEventKind::AttackersDeclared
+            ) || (kind == TriggerEventKind::ZoneChange
+                && spec.to_zone == Some(AbilityZone::Battlefield)
+                && spec.from_zone != Some(AbilityZone::Battlefield))
+        })
+}
+
+/// Whose turn and which part of it, whether it is night, and who holds a
+/// designation.
+fn unchanged_by_event(condition: &ir::Condition) -> bool {
+    if let ir::Condition::Not(inner) = condition {
+        return unchanged_by_event(inner);
+    }
+    if let ir::Condition::AllOf(parts) | ir::Condition::AnyOf(parts) = condition {
+        return parts.iter().all(unchanged_by_event);
+    }
+    if let ir::Condition::ExistsPlayer { condition, .. } = condition {
+        return unchanged_by_event(condition);
+    }
+    matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::EventAmount,
+            test: ir::NumberTest::Compare {
+                value: ir::Expr::Constant(_),
+                ..
+            },
+        } | ir::Condition::PlayerIsActive(_)
+            | ir::Condition::Window(_)
+            | ir::Condition::ItsNight
+            | ir::Condition::PlayerState {
+                state: ir::PlayerState::Monarch | ir::PlayerState::CitysBlessing,
+                ..
+            }
+    )
+}
+
+fn attach(spec: &mut TriggerSpec, condition: Box<Program>) {
+    let observation = spec.observation_condition.take().map(Box::new);
+    spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
+        condition,
+        observation,
+    });
+}
+
+fn take(spec: &mut TriggerSpec) -> Option<Box<Program>> {
+    let Some(TriggerObservationCondition::AtEvent {
+        condition,
+        observation,
+    }) = spec
+        .observation_condition
+        .take_if(|held| matches!(held, TriggerObservationCondition::AtEvent { .. }))
+    else {
+        return None;
+    };
+    spec.observation_condition = observation.map(|inner| *inner);
+    Some(condition)
+}
+
+/// Whether no condition of the events reads a value of its event.
+pub(super) fn reads_no_value(held: &Held) -> bool {
+    held.iter().flatten().all(|program| {
+        !vizier_content_magic::reads_event_values(program)
+            && program
+                .parameters
+                .iter()
+                .all(|parameter| parameter.value_type != vizier_rules::ValueType::Int)
+    })
+}
+
+/// Take the event conditions off while the frame binds the event.
+pub(super) fn detach(trigger: Option<&mut NodeTrigger>) -> Option<Held> {
+    let trigger = trigger?;
+    let held: Held = std::iter::once(&mut trigger.spec)
+        .chain(&mut trigger.alternatives)
+        .map(take)
+        .gather();
+    held.iter().any(Option::is_some).then_some(held)
+}
+
+/// Put the event conditions back on the bound trigger.
+pub(super) fn restore(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    trigger: &mut NodeTrigger,
+    held: Option<Held>,
+) -> Lowered<()> {
+    let Some(held) = held else {
+        return Ok(());
+    };
+    if let ir::Ability::Triggered {
+        event,
+        intervening_if,
+        limits,
+        ..
+    } = ability
+    {
+        // A trigger has one condition program.
+        if intervening_if.is_some() {
+            return Err(lowering.refuse(
+                "Ability",
+                ability,
+                NodeCapability::Engine("event condition beside an intervening \"if\""),
+            ));
+        }
+        // A use limit must be spent after the condition is tested. The tap
+        // observer and the queue do so with the values of the event. Another
+        // observer can test only a fact of the turn that needs none, which no
+        // event changes.
+        let tests_first = std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                (matches!(
+                    spec.event,
+                    TriggerEventKind::PermanentTapped | TriggerEventKind::BecomesUntapped
+                ) || spec.event.admits_limit_when_queued())
+                    && spec.additional_events.is_empty()
+            });
+        let reads_the_turn = matches!(event, ir::EventSpec::Filtered { condition, .. }
+            if unchanged_by_event(condition))
+            && std::iter::once(&trigger.spec)
+                .chain(&trigger.alternatives)
+                .all(|spec| spec.event.tests_turn_condition_first())
+            && held
+                .iter()
+                .flatten()
+                .all(|program| program.captures.is_empty());
+        if !tests_first && (limits.total.is_some() || limits.per_turn.is_some() && !reads_the_turn)
+        {
+            return Err(lowering.refuse(
+                "Ability",
+                ability,
+                NodeCapability::Engine("use limit on an event condition"),
+            ));
+        }
+    }
+    for (spec, condition) in std::iter::once(&mut trigger.spec)
+        .chain(&mut trigger.alternatives)
+        .zip(held)
+    {
+        if let Some(condition) = condition {
+            attach(spec, condition);
+        }
+    }
+    Ok(())
+}

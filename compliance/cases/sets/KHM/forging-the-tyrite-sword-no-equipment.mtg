@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.forging-the-tyrite-sword-no-equipment";
+case = "An artifact that is not an Equipment cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Forging the Tyrite Sword"];
+covers = ["714.2b", "714.3c", "701.23a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "47a8f3a8-253b-4df9-9cfc-ff7df65d850c" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c0; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $rock; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

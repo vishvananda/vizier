@@ -1,6 +1,7 @@
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{ConditionalZoneMoveFollowup, ConditionalZoneMovePlan};
+use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
@@ -15,6 +16,8 @@ pub(super) struct RelocationPlan<'a> {
     pub destination: crate::state::ObjectLocation,
     pub controller: vizier_core::PlayerId,
     pub followups: &'a super::evaluator::RelocationEffects,
+    /// The effects that begin with this arrival.
+    pub arrivals: &'a [EffectState],
 }
 
 pub(super) fn plan(
@@ -62,43 +65,25 @@ pub(super) fn plan(
             return Ok(None);
         }
     }
-    let request = if relocation.followups.attacking.is_some() {
-        super::zone_move::plan_with_tapped(
-            engine,
-            relocation.target,
-            relocation.destination,
-            relocation.controller,
-            true,
-        )?
-    } else {
-        super::zone_move::plan(
-            engine,
-            relocation.target,
-            relocation.destination,
-            relocation.controller,
-        )?
-    };
+    let request =
+        super::entry_effects::with_arrivals(engine.rules_query(), relocation.arrivals, |query| {
+            super::zone_move::plan_with_tapped(
+                query,
+                relocation.target,
+                relocation.destination,
+                relocation.controller,
+                relocation.followups.tapped
+                    || relocation.followups.attacking.is_some()
+                    || relocation.followups.chooses_attacked,
+            )
+        })?;
     let Some(mut request) = request else {
         return Ok(None);
     };
     // "With counters" is part of entry, so ETB observations and entry
     // replacements see the complete successor. Keep the shared counter math.
     if let Some((counter, amount)) = relocation.followups.counter_change {
-        let kind = super::source_counter::kind_id_from_runtime_tag(counter)
-            .ok_or(EngineFault::ProgramEvaluation)?;
-        let crate::state::ZoneDestination::Move { counters, .. } = &mut request.destination else {
-            return Err(EngineFault::InvalidResolutionEffect);
-        };
-        let before = counters
-            .get(&kind)
-            .copied()
-            .unwrap_or(crate::state::GameInt::ZERO);
-        if let Some((_, after)) =
-            vizier_engine::counter::plan_change_after(before, amount.into(), std::iter::empty())
-                .map_err(|_| EngineFault::ProgramEvaluation)?
-        {
-            counters.insert(kind, after);
-        }
+        add_entry_counters(&mut request, counter, amount)?;
     }
     let continuous_effect = granted_ability
         .map(|_| effect_ids.next().ok_or(EngineFault::EffectIdentity))
@@ -138,10 +123,124 @@ pub(super) fn plan(
         })
         .into_iter()
         .collect();
-    if let Some(entry) = &relocation.followups.attacking {
+    // A player who is no defending player leaves the creature out of combat
+    // (rule 508.4a).
+    if let Some(entry) = &relocation.followups.attacking
+        && engine.active_player() == Some(entry.controller)
+        && engine
+            .legal_defenders(entry.controller)
+            .contains(&entry.defending_player)
+    {
         then.push(ConditionalZoneMoveFollowup::EnterAttacking(entry.clone()));
     }
+    if relocation.followups.chooses_attacked
+        && let Some(entry) = first_attack(engine, relocation.controller)
+    {
+        then.push(ConditionalZoneMoveFollowup::EnterAttackingChosen(entry));
+    }
     Ok(Some(ConditionalZoneMovePlan::Single { request, then }))
+}
+
+/// The replacement that exiles `target` instead of any other departure from
+/// the battlefield.
+fn departure_exile_event(
+    query: RulesQuery<'_>,
+    effect: EffectId,
+    source: &ObjectReference,
+    controller: vizier_core::PlayerId,
+    program: vizier_content_magic::ProgramId,
+    target: ObjectId,
+) -> MagicEventKind {
+    MagicEventKind::EffectCreated(EffectState {
+        id: effect,
+        game: query.address().game,
+        flow: Some(query.address().flow),
+        source: RulesSource::Object(source.clone()),
+        controller: Some(controller),
+        created_at: query.next_timestamp(),
+        duration: Duration::Permanent,
+        program,
+        kind: EffectKind::Replacement(crate::state::ReplacementEffect {
+            proposal_kind: vizier_rules::ProposalKind::ZoneMove,
+            predicate: Some(crate::state::LEAVES_BATTLEFIELD_EXILE_PREDICATE),
+            priority: crate::state::LEAVES_BATTLEFIELD_EXILE_CLASS,
+            remaining: None,
+        }),
+        captured: vec![TypedValue::Object(ObjectReference::Live(target))],
+    })
+}
+
+/// One departure replacement for each of `objects` that is still a permanent.
+/// An object that left the battlefield is a new object (rule 400.7), so it
+/// gets none.
+pub(super) fn departure_exile_events(
+    query: RulesQuery<'_>,
+    effect_ids: &mut impl Iterator<Item = EffectId>,
+    source: &ObjectReference,
+    controller: vizier_core::PlayerId,
+    program: vizier_content_magic::ProgramId,
+    objects: &[ObjectReference],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut mutations = Vec::new();
+    for object in objects {
+        let ObjectReference::Live(target) = object else {
+            continue;
+        };
+        if !matches!(
+            query.object(*target).map(|object| &object.role),
+            Some(ObjectRole::Permanent(_))
+        ) {
+            continue;
+        }
+        let effect = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+        mutations.push(departure_exile_event(
+            query, effect, source, controller, program, *target,
+        ));
+    }
+    Ok(mutations)
+}
+
+/// The entry of a creature that `controller` puts onto the battlefield
+/// attacking, before the choice of what it attacks. A creature of another
+/// player than the attacking one enters and does not attack (rule 508.4).
+/// The work is linear in the permanents.
+fn first_attack(
+    engine: &MagicEngine,
+    controller: PlayerId,
+) -> Option<crate::game::ninjutsu::AttackingEntry> {
+    if engine.active_player() != Some(controller) || engine.active_flow().combat.is_none() {
+        return None;
+    }
+    // The first of the choices, which holds when it is the only one.
+    let defending_player = *engine.legal_defenders(controller).first()?;
+    Some(crate::game::ninjutsu::AttackingEntry {
+        controller,
+        defender: TargetRef::Player(defending_player),
+        defending_player,
+    })
+}
+
+pub(super) fn add_entry_counters(
+    request: &mut crate::state::ZoneChangeRequest,
+    counter: i64,
+    amount: i64,
+) -> Result<(), EngineFault> {
+    let kind = super::source_counter::kind_id_from_runtime_tag(counter)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    let crate::state::ZoneDestination::Move { counters, .. } = &mut request.destination else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    let before = counters
+        .get(&kind)
+        .copied()
+        .unwrap_or(crate::state::GameInt::ZERO);
+    if let Some((_, after)) =
+        vizier_engine::counter::plan_change_after(before, amount.into(), std::iter::empty())
+            .map_err(|_| EngineFault::ProgramEvaluation)?
+    {
+        counters.insert(kind, after);
+    }
+    Ok(())
 }
 
 pub(super) fn stage_effects(
@@ -169,6 +268,7 @@ pub(super) fn stage_effects(
         let Some(MagicEventKind::EffectCreated(mut grant)) = query.grant_ability_effect(
             effect,
             super::effect_creation::ContinuousEffectContext {
+                color_words: None,
                 source_object: &context.source,
                 duration_source: &context.source,
                 controller: context.controller,
@@ -186,23 +286,14 @@ pub(super) fn stage_effects(
         mutations.push(MagicEventKind::EffectCreated(grant));
     }
     if let Some(effect) = context.replacement_effect {
-        mutations.push(MagicEventKind::EffectCreated(EffectState {
-            id: effect,
-            game: state.active_game_id(),
-            flow: Some(state.active_flow_address().flow),
-            source: RulesSource::Object(effect_source.clone()),
-            controller: Some(context.controller),
-            created_at: state.next_timestamp,
-            duration: Duration::Permanent,
-            program: context.program,
-            kind: EffectKind::Replacement(crate::state::ReplacementEffect {
-                proposal_kind: vizier_rules::ProposalKind::ZoneMove,
-                predicate: Some(crate::state::LEAVES_BATTLEFIELD_EXILE_PREDICATE),
-                priority: crate::state::LEAVES_BATTLEFIELD_EXILE_CLASS,
-                remaining: None,
-            }),
-            captured: vec![TypedValue::Object(ObjectReference::Live(context.target))],
-        }));
+        mutations.push(departure_exile_event(
+            query,
+            effect,
+            &effect_source,
+            context.controller,
+            context.program,
+            context.target,
+        ));
     }
     if let Some((haste_effect, schedule_effect, ability)) = context
         .haste_effect

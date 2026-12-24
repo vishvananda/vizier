@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SPM.angry-rabble";
+case = "Angry Rabble pings for a spell of mana value four only, grows by two counters and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Angry Rabble"];
+covers = ["603.2", "202.3", "120.3a", "602.2b", "122.1a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 11 };
+  card oracle "cf6dc79e-840c-4d47-8f94-c8623528acd2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $bell { owner = A; zone = hand; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $unicorn { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bell;
+  A cast $unicorn;
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bbear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bbear: 2, B: 2];
+}

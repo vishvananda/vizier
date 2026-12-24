@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.aeromoeba";
+case = "Aeromoeba switches to 4/2 by a discard and flies past a ground creature that Lure orders to block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Aeromoeba"];
+covers = ["602.2b", "613.4d", "702.9b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1e276998-9c54-4d68-a901-657853312d06" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pitch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A activate $card ability printed 2 choosing { discard = $pitch; };
+  A attack [$card] at B hold;
+  B block [];
+}

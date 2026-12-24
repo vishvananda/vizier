@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.10E.composite-golem";
+case = "The sacrificed Golem pays for one spell of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Composite Golem"];
+covers = ["605.1a", "605.3b", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "784970de-ef8c-4672-b5d0-24a4b0a978a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $w { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $u { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $b { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $w;
+  A cast $u;
+  A cast $b;
+  A cast $r targeting B;
+  A cast $g;
+}

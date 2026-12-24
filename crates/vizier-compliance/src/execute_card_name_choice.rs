@@ -1,9 +1,9 @@
 use vizier_content_magic::{BasicLandType, LandType};
 use vizier_core::PlayerId;
-use vizier_magic::{MagicEngine, MagicOutcome};
+use vizier_magic::MagicEngine;
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver};
+use super::{ActionStatus, ComplianceError, Driver, taken_over};
 
 impl Driver {
     pub(super) fn choose_card_name(
@@ -11,13 +11,9 @@ impl Driver {
         engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
+        pending: &vizier_magic::PendingValueDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_value
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("card-name choice has no pending decision"))?;
         if pending.authority != actor {
-            self.pending_value = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
@@ -29,7 +25,6 @@ impl Driver {
                 self.object(engine, &action.source)?,
             )
         {
-            self.pending_value = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice source does not match the resolving artifact".to_owned(),
             ));
@@ -75,8 +70,9 @@ impl Driver {
                 .subtypes
                 .id_for(name)
                 .map(vizier_magic::state::DecisionValue::CreatureType),
+            // No candidate stands for every card name.
             (
-                Some(vizier_magic::state::DecisionValue::CardName(_)),
+                Some(vizier_magic::state::DecisionValue::CardName(_)) | None,
                 Some(proto::value::Kind::RuleKey(name)),
             ) => engine
                 .card_pack()
@@ -94,13 +90,23 @@ impl Driver {
                 .and_then(|index| vizier_magic::state::Color::ALL.get(index).copied())
                 .map(vizier_magic::state::DecisionValue::Color),
             (
+                Some(vizier_magic::state::DecisionValue::Player(_)),
+                Some(proto::value::Kind::Player(name)),
+            ) => self
+                .players
+                .get(name)
+                .copied()
+                .map(vizier_magic::state::DecisionValue::Player),
+            (
                 Some(vizier_magic::state::DecisionValue::Bool(_)),
                 Some(proto::value::Kind::Boolean(value)),
             ) => Some(vizier_magic::state::DecisionValue::Bool(*value)),
             _ => None,
         };
-        let Some(selected) = selected.filter(|value| pending.candidates.contains(value)) else {
-            self.pending_value = Some(pending);
+        // The engine checks a name that no list holds.
+        let Some(selected) = selected
+            .filter(|value| pending.candidates.is_empty() || pending.candidates.contains(value))
+        else {
             return Ok(ActionStatus::Rejected(
                 "chosen value is not eligible".to_owned(),
             ));
@@ -118,27 +124,8 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        match outcome {
-            MagicOutcome::Committed(_) => {
-                if let Some(choice) = engine.pending_value_decision() {
-                    self.pending_value = Some(choice);
-                    Ok(ActionStatus::Suspended)
-                } else if let Some(choice) = engine.pending_object_choice_decision() {
-                    self.pending_object_choice = Some(choice);
-                    Ok(ActionStatus::Suspended)
-                } else {
-                    Ok(ActionStatus::Committed)
-                }
-            }
-            MagicOutcome::Rejected(reason) => {
-                self.pending_value = Some(pending);
-                Ok(ActionStatus::Rejected(format!("{reason}")))
-            }
-            MagicOutcome::Faulted(error) => {
-                self.pending_value = Some(pending);
-                Err(ComplianceError::fault(format!("engine fault: {error}")))
-            }
-            other => self.primitive_outcome(other),
-        }
+        // A yes can ask further: another value, objects, or the targets of a
+        // reflexive trigger (603.12).
+        taken_over(engine, &outcome)
     }
 }

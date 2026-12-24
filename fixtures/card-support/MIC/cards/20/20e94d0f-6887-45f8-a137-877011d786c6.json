@@ -5,8 +5,20 @@
   "collector_numbers": [
     "150"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.EMN.gisa-and-geralf",
+    "set.EMN.gisa-and-geralf-bear",
+    "set.EMN.gisa-and-geralf-my-turn",
+    "set.EMN.gisa-and-geralf-next-turn",
+    "set.EMN.gisa-and-geralf-once",
+    "set.EMN.gisa-and-geralf-their-turn",
+    "set.EMN.gisa-and-geralf-twice",
+    "set.EMN.gisa-and-geralf-zombie"
+  ]
 }

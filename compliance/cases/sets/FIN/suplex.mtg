@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FIN.suplex";
+case = "Suplex deals three to a creature and exiles it if it dies later, or exiles an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Suplex"];
+covers = ["700.2a", "120.3e", "614.1a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "2d1bbeda-2e81-4aaa-9494-094ec3dd6c3b" as $bolt { owner = A; zone = hand; }
+  card oracle "2d1bbeda-2e81-4aaa-9494-094ec3dd6c3b" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bolt choosing { mode_group 1 = [mode 1]; target_group 1 = [$wurm]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$jar]; };
+  A cast $m1 targeting $other;
+  A cast $m2 targeting $wurm;
+}

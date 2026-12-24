@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.resolution_card_payment.two_cards";
+case = "Skywarp Skaab draws after its controller exiles two creature cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payment", "persistence:resolution-card-payment-two-cards"];
+covers = ["118.3", "118.12", "608.2d"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "e11b2b6e-3819-4dcb-b64e-2dfe6a6b049d" as $skaab { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $skaab hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $skaab choice 0 = [$bear, $memnite];
+}

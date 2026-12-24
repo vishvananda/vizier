@@ -1,7 +1,9 @@
 //! Nontargeting entry returns compose the shared movement primitive and choice.
+#[cfg(test)]
+use crate::AbilityAst;
 use crate::{
-    AbilityAst, EffectCondition, EffectSpec, PermanentType, ResolutionObjectChoiceSpec,
-    TargetSpecPredicate, TriggerPlayer, ZoneMoveDestination,
+    EffectCondition, EffectSpec, PermanentType, ResolutionObjectChoiceSpec, TargetSpecPredicate,
+    TriggerPlayer, ZoneMoveDestination,
 };
 
 fn selector() -> crate::ObjectSetSelector {
@@ -24,6 +26,7 @@ fn selector() -> crate::ObjectSetSelector {
     }
 }
 
+#[cfg(test)]
 pub(super) fn entry_return(
     followup: Option<(String, u16)>,
 ) -> (AbilityAst, &'static str, &'static str) {
@@ -66,14 +69,18 @@ pub(crate) fn choice(effects: &[EffectSpec]) -> Option<ResolutionObjectChoiceSpe
         return None;
     };
     (selection.selector == selector() && selection.object_owner.is_none()).then_some(())?;
-    Some(ResolutionObjectChoiceSpec {
+    Some(land_choice())
+}
+
+pub(crate) fn land_choice() -> ResolutionObjectChoiceSpec {
+    ResolutionObjectChoiceSpec {
         predicate: TargetSpecPredicate::SourceControllerPermanentTypes(vec![PermanentType::Land]),
         source_player: TriggerPlayer::AbilityController,
         chooser: TriggerPlayer::AbilityController,
         minimum: 1,
         maximum: 1,
         reveal: false,
-    })
+    }
 }
 
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {

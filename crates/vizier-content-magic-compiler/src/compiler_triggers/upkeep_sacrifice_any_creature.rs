@@ -1,8 +1,10 @@
+#[cfg(test)]
 use crate::{
     AbilityAst, PermanentType, ResolutionSacrificeOutcome, ResolutionSacrificeSpec,
     TargetSpecPredicate, TriggerControllerScope, TriggerPlayer, TriggerStep,
 };
 
+#[cfg(test)]
 pub(crate) fn controller_sacrifices_creature() -> (AbilityAst, &'static str, &'static str) {
     let mut trigger = crate::ability_spec::step_trigger_spec(
         TriggerStep::Upkeep,

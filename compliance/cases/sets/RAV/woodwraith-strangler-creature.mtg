@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RAV.woodwraith-strangler-creature";
+case = "A creature card in your own graveyard pays the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Woodwraith Strangler"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  card oracle "c72ab66b-2011-449c-93a6-1808669653f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $noncreature { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { exile = $noncreature; };
+}

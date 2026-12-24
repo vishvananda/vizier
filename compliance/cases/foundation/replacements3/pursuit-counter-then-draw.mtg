@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.replacements3.pursuit_counter_then_draw";
+case = "Pursuit of Knowledge takes a study counter in place of one draw of two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "replacement-effect", "boundary:recipient-root-order"];
+covers = ["121.2", "614.1a", "614.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "7f5124a4-9ffd-475a-8b77-3ff59a9871a1" as $pursuit { owner = A; controller = A; zone = battlefield; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1;
+  }
+}
+
+actions {
+  A cast $divination hold;
+  A pass priority;
+  B pass priority;
+  A choose for $pursuit choice 0 = true;
+  A choose for $pursuit choice 0 = false;
+}

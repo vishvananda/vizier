@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.bitterthorn-nissa-s-animus";
+case = "Bitterthorn moves from its Germ to a creature whose attack fetches a basic land tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Bitterthorn, Nissa's Animus"];
+covers = ["702.92a", "702.6a", "613.4c", "508.3a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "5a57fba3-01e3-4852-8c45-7c910502bd03" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonland; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 4 targeting $host;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

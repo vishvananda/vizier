@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.crustacean-commando-token";
+case = "Crustacean Commando leaves exactly one colorless Mutagen artifact token on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Crustacean Commando"];
+covers = ["603.6a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b24a87af-407f-4c58-80b4-caab9c65a233" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

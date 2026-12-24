@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WTH.serrated-biskelion";
+case = "The Biskelion puts one -1/-1 counter on itself and one on the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Serrated Biskelion"];
+covers = ["122.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "c8552706-83f2-41d7-8068-75891abb8bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $big;
+}

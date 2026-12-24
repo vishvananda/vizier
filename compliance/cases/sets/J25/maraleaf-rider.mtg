@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.maraleaf-rider";
+case = "After a Food is sacrificed the targeted creature blocks Maraleaf Rider and both die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Maraleaf Rider"];
+covers = ["602.2b", "509.1c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "66412a7a-4ec0-41f0-80ad-eb483213ff81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A activate $card ability printed 1 hold targeting $bear choosing { sacrifice = $food; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

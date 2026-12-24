@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOS.cauldron-of-essence";
+case = "An opposing creature death drains nothing, and the sacrificed creature drains one while Cauldron returns a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Cauldron of Essence"];
+covers = ["603.6c", "119.3", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "a2f8cde8-bf7b-4234-89f0-a95f9dc937e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $sac { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ret { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $theirs;
+  A activate $card ability printed 2 targeting $ret choosing { sacrifice = $sac; };
+}

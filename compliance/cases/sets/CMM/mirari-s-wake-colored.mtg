@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.mirari-s-wake-colored";
+case = "One Forest pays two green mana symbols";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Mirari's Wake"];
+covers = ["605.1b", "106.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "852657c0-18a4-4b28-b9ae-7728acdb5044" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $warrior;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ULG.anthroplasm-replace";
+case = "Anthroplasm trades its two counters for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ULG", "Anthroplasm"];
+covers = ["602.2b", "107.3a", "122.1", "704.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "f7536d94-4062-4ccc-a086-1c47954b24c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 3; };
+}

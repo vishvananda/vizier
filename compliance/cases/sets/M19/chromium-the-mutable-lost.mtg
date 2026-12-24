@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M19.chromium-the-mutable-lost";
+case = "Chromium loses all abilities, so it cannot use its own ability a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Chromium, the Mutable"];
+covers = ["613.1f", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "58d8ff36-4a4d-40e0-b812-3d23b2c7606a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pitch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pitch2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4 choosing { discard = $pitch; };
+  A activate $card ability printed 4 choosing { discard = $pitch2; };
+}

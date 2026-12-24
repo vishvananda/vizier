@@ -1,0 +1,9 @@
+legal;
+$source.zone = battlefield;
+$found.zone = A.library;
+A.library.objects = [$other, $found];
+$other.zone = A.library;
+$opposing.zone = B.library;
+A.library.identity_epoch = 2;
+B.library.identity_epoch = 0;
+stack.objects = [];

@@ -11,10 +11,7 @@ pub(super) fn can_play(engine: &MagicEngine, object: ObjectId, player: PlayerId)
     };
     if current.location != engine.location(ZoneKind::Graveyard, Some(player))
         || engine.owner(object) != Some(player)
-        || engine
-            .card_definition(object)
-            .and_then(|id| engine.pack.default_face(id))
-            .is_none_or(|face| face.mayhem.is_none())
+        || cost_of(engine, object).is_none()
     {
         return false;
     }
@@ -38,17 +35,19 @@ pub(super) fn cost_id(
     player: PlayerId,
 ) -> Option<CostExprId> {
     can_play(engine, object, player).then_some(())?;
+    cost_of(engine, object)
+}
+
+fn cost_of(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
     let face = engine.pack.default_face(engine.card_definition(object)?)?;
-    Some(face.mayhem.as_ref()?.cost.unwrap_or(face.mana_cost))
+    let held = super::casting_abilities::held(engine, object);
+    super::casting_abilities::mayhem(&engine.pack, face, held.as_deref())
 }
 
 pub(super) fn discard_observations(
     state: &crate::state::MagicState,
     changes: &crate::state::ZoneChangeBatch,
-    facts: &mut std::collections::BTreeMap<
-        crate::state::GameInstanceId,
-        Vec<crate::state::HistoryObservation>,
-    >,
+    facts: &mut super::turn_history::GameObservations,
 ) {
     use crate::state::{HistoryObservation, HistoryObservationKind, ZoneMoveReason};
     let Some(context) = state.active_or_enclosing_flow(changes.game) else {
@@ -66,17 +65,17 @@ pub(super) fn discard_observations(
                 && Some(successor.to.location)
                     == context.location(ZoneKind::Graveyard, Some(player))
             {
-                facts
-                    .entry(changes.game)
-                    .or_default()
-                    .push(HistoryObservation {
+                facts.push(
+                    changes.game,
+                    HistoryObservation {
                         flow,
                         turn: active.turn.turn,
                         kind: HistoryObservationKind::CardDiscarded {
                             player,
                             card: ObjectReference::Live(successor.object.id),
                         },
-                    });
+                    },
+                );
             }
         }
     }

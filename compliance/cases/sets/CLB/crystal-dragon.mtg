@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.crystal-dragon";
+case = "Rob the Hoard returns an artifact, an enchantment and a legendary card, the Dragon is cast from exile, and a Dragon attacks in the air without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Crystal Dragon // Rob the Hoard"];
+covers = ["715.3a", "715.3d", "702.9a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, colorless: 8, red: 2 };
+  mana B = {};
+  card oracle "56b0cb64-b886-413e-bb20-392bf12d3926" as $card { owner = A; zone = hand; }
+  card oracle "56b0cb64-b886-413e-bb20-392bf12d3926" as $card2 { owner = A; zone = hand; }
+  card oracle "56b0cb64-b886-413e-bb20-392bf12d3926" as $card3 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fl { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = A; zone = graveyard; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $ench { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $leg { owner = A; zone = graveyard; }
+  card oracle "56b0cb64-b886-413e-bb20-392bf12d3926" as $atk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$art]; };
+  A cast $card2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$ench]; };
+  A cast $card3 choosing { mode_group 1 = [mode 2]; target_group 1 = [$leg]; };
+  A cast $card;
+  A cast $fl choosing { variable x = 1; };
+  A attack [$atk] at B;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "102"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.CHK.befoul",
+    "set.CHK.befoul-black",
+    "set.CHK.befoul-nonblack"
+  ]
 }

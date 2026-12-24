@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.sporocyst-fewer";
+case = "With X = 5 the search may stop at four lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Sporocyst"];
+covers = ["107.3m", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 10 }; mana B = {};
+  card oracle "ed58a617-cf86-4c2e-8044-1af37b1a1465" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 5; };
+  A choose for $card choice 0 = ordered [2, 1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$f1, $f2, $f3, $f4];
+}

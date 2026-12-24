@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.FIC.hraesvelgr-of-the-first-brood-ground";
+case = "A ground creature without reach cannot block Hraesvelgr";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Hraesvelgr of the First Brood"];
+covers = ["702.9", "702.20b", "702.21a", "603.2", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 2, red: 1, colorless: 6 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "44cbf70c-61cf-473e-901d-039956ced642" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 3}; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $lure targeting $bear;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $boots;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $boots ability printed 2 targeting $card;
+  A pass priority;
+  B cast $murder targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.C18.stitch-together";
+case = "Stitch Together returns a creature to hand with six cards in the graveyard and to the battlefield with seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Stitch Together"];
+covers = ["608.2c", "400.7", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 1 };
+  mana B = {};
+  card oracle "bc3d5911-3580-4132-9daf-2826495b5739" as $s1 { owner = A; zone = hand; }
+  card oracle "bc3d5911-3580-4132-9daf-2826495b5739" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c1 { owner = A; zone = graveyard; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $c2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g4 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far0 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far1 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far2 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far3 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far4 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far5 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far6 { owner = B; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $far7 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $s1 targeting $c1;
+  A cast $shock targeting B;
+  A cast $s2 targeting $c2;
+}

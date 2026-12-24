@@ -5,8 +5,15 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.RNA.spirit-of-the-spires",
+    "set.RNA.spirit-of-the-spires-flying",
+    "set.RNA.spirit-of-the-spires-flying-blocked"
+  ]
 }

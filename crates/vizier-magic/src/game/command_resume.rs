@@ -1,7 +1,7 @@
 //! Retained command identity and continuation ownership.
 use super::{
     ActorId, ClientCommandId, CommandRejection, MagicCommand, MagicCommandMeta, MagicEngine,
-    MagicOutcome, StoredOutcome, command,
+    MagicOutcome, StoredOutcome, command, in_flight::InFlightSubject,
 };
 
 impl MagicEngine {
@@ -59,10 +59,21 @@ impl MagicEngine {
         let Some(next) = self.in_flight.as_mut() else {
             return;
         };
-        if self
-            .idempotency
-            .contains_key(&(next.meta.actor, next.meta.command_id))
-        {
+        let opened = (next.meta.actor, next.meta.command_id);
+        if self.idempotency.contains_key(&opened) {
+            // An instructed cast runs under its caster, who can differ from
+            // the player of the command that began the resolution. The
+            // resolution that continues belongs to that command again.
+            if opened == key
+                && matches!(
+                    next.subject,
+                    InFlightSubject::ResolutionAbility(_) | InFlightSubject::ResolutionSpell(_)
+                )
+                && next.meta.player != root.player
+            {
+                next.meta.player = root.player;
+                next.refresh_hash();
+            }
             return;
         }
         next.meta.actor = root.actor;

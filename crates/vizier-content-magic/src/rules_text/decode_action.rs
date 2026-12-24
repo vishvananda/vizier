@@ -1,5 +1,5 @@
 impl<'a> ProgramDecoder<'a> {
-pub(in crate::rules_text) fn action(
+    pub(in crate::rules_text) fn action(
         &self,
         expected: ActionKind,
     ) -> Result<&'a [Register], RulesTextErrorKind> {
@@ -21,6 +21,13 @@ pub(in crate::rules_text) fn action(
                 | Operation::ProposeEventWithResult { .. }
                 | Operation::NativeCall { .. }
                 | Operation::EmitContribution { .. }
+                | Operation::EmitSpellCostAdjustment { .. }
+                | Operation::ChangeSpell { .. }
+                | Operation::EmitPlayPermission { .. }
+                | Operation::EmitProtection { .. }
+                | Operation::EmitProhibition { .. }
+                | Operation::EmitGraveyardExile { .. }
+                | Operation::EmitDamageRule { .. }
                 | Operation::EmitRestriction { .. }
                 | Operation::ReplaceDamage { .. }
                 | Operation::If { .. }

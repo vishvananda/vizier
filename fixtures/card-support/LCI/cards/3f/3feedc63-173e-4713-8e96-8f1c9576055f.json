@@ -5,8 +5,17 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.LCI.inverted-iceberg",
+    "set.LCI.inverted-iceberg-creature",
+    "set.LCI.inverted-iceberg-decline",
+    "set.LCI.inverted-iceberg-land",
+    "set.LCI.inverted-iceberg-untap"
+  ]
 }

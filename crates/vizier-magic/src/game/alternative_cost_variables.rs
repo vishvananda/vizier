@@ -8,7 +8,17 @@ pub(super) fn valid(engine: &MagicEngine, cost: CostExprId, choices: &StackChoic
     let Some(expression) = engine.pack.catalog().cost(cost) else {
         return false;
     };
-    let shape = if expression.symbols.contains(&ManaSymbol::Variable) {
+    holds(
+        engine,
+        cost,
+        choices,
+        expression.symbols.contains(&ManaSymbol::Variable),
+    )
+}
+
+/// The variables of a cost that states X, or of one that does not.
+fn holds(engine: &MagicEngine, cost: CostExprId, choices: &StackChoices, states_x: bool) -> bool {
+    let shape = if states_x {
         choices.variables.len() == 1
             && choices
                 .variables
@@ -37,6 +47,14 @@ pub(super) fn conditional_valid(
     } else {
         super::freerunning::cost(engine, object)
     };
+    // A hand card can state the X of an alternative whose mana has none
+    // (rules 107.3a and 601.2b).
+    if choices.prowl != crate::state::ProwlCost::Paid
+        && choices.surged.is_paid()
+        && super::surge::variable_cost(engine, object)
+    {
+        return cost.is_some_and(|cost| holds(engine, cost, choices, true));
+    }
     cost.is_some_and(|cost| valid(engine, cost, choices))
 }
 

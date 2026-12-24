@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.phyrexian-slayer-ground-none";
+case = "Phyrexian Slayer attacks and is not blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Phyrexian Slayer"];
+covers = ["702.9b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "da74cb57-f6de-4d05-a339-6412beb8df25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

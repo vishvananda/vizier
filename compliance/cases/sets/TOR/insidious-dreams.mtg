@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TOR.insidious-dreams";
+case = "Insidious Dreams discards two cards, finds two cards and puts them on top in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Insidious Dreams"];
+covers = ["601.2b", "107.3", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "4badd4e0-e5d7-4516-b220-cea2b02c79aa" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $haze { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $o3; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; discard = $x; discard = $y; };
+  A choose for $card choice 0 = [$first, $second];
+  A choose for $card choice 0 = ordered [$second, $first];
+  A cast $haze targeting $host;
+}

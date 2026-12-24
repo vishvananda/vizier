@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ORI.reclusive-artificer";
+case = "Reclusive Artificer deals damage equal to the two artifacts of its controller and attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Reclusive Artificer"];
+covers = ["702.10b", "603.6a", "608.2h", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "de2c7724-647c-4ca2-be4d-f0e348a59262" as $card { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $art_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

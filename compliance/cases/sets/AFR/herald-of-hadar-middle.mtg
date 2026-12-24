@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.herald-of-hadar-middle";
+case = "Circle of Death: a result of ten to nineteen drains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Herald of Hadar"];
+seed = 16;
+covers = ["706.2", "602.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "25ab42a5-ec1a-4510-b957-1d4f14fa10b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

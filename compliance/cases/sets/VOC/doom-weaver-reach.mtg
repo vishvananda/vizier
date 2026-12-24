@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VOC.doom-weaver-reach";
+case = "Doom Weaver has reach and blocks a flying attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Doom Weaver"];
+covers = ["702.17b", "509.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "172b94a0-2801-4623-aed8-902591c2d591" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A block [$card -> $flyer];
+}

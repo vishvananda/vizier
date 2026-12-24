@@ -130,6 +130,18 @@ pub(in crate::state) fn hash_duration<H: StateHasher>(hash: &mut H, value: &Dura
                 hash_entity_id(hash, turn.flow.slot, turn.flow.generation);
                 hash.u64(turn.turn.0);
             }
+            Duration::DuringNextTurn {
+                game,
+                flow,
+                player,
+                created_during,
+            } => {
+                hash.tag(14);
+                hash.u32(game.index());
+                hash_entity_id(hash, flow.slot, flow.generation);
+                hash.u32(player.0);
+                hash.u64(created_during.0);
+            }
             Duration::UntilNextTurn {
                 game,
                 flow,
@@ -176,6 +188,10 @@ pub(in crate::state) fn hash_duration<H: StateHasher>(hash: &mut H, value: &Dura
                 hash.tag(3);
                 hash_object_reference(hash, source);
             }
+            Duration::WhileSourceControlled(source) => {
+                hash.tag(13);
+                hash_object_reference(hash, source);
+            }
             Duration::WhileSourceRemainsTapped {
                 source,
                 tap_state_epoch,
@@ -220,6 +236,7 @@ pub(in crate::state) fn hash_relation_kind<H: StateHasher>(hash: &mut H, value: 
         RelationKind::Creator => 5,
         RelationKind::CombatOpponent => 6,
         RelationKind::CombatBandmate => 7,
+        RelationKind::CombatAttacking => 8,
     });
 }
 

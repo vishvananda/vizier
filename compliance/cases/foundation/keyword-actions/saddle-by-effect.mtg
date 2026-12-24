@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.keyword_actions.saddle_by_effect";
+case = "A Mount that an effect saddles triggers when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-saddle-by-effect"];
+covers = ["508.1m", "602.2a", "702.171b"];
+
+state {
+  card oracle "98005890-d566-4a27-906f-625513171e85" as $matrix { owner = A; zone = battlefield; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $jaguar { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A activate $matrix ability printed 2 hold choosing { target_group 1 = [$jaguar]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A attack [$jaguar] at B;
+}

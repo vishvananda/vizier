@@ -241,6 +241,7 @@ pub(super) fn render_upkeep_basic_land_sacrifice_untap(
         || !selection.excluded_keywords.is_empty()
         || selection.controller != Some(TriggerPlayer::AbilityController)
         || selection.creator.is_some()
+        || selection.object.is_some()
         || *quantity_variable != 0
         || *minimum == 0
         || minimum != maximum

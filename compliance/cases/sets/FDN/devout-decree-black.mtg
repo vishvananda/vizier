@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FDN.devout-decree-black";
+case = "A black creature is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Devout Decree"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "92f8c8b1-1fd5-4e80-b8a9-51671937aaf2" as $card { owner = A; zone = hand; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $low;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting $imp;
+  A choose for $card choice 0 = ordered [$top];
+}

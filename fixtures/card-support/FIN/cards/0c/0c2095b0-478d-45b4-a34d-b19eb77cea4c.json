@@ -5,8 +5,15 @@
   "collector_numbers": [
     "73"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.FIN.sidequest-card-collection",
+    "set.FIN.sidequest-card-collection-seven",
+    "set.FIN.sidequest-card-collection-their-turn"
+  ]
 }

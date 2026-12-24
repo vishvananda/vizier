@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C15.kalemne-disciple-of-iroas-kind";
+case = "A creature spell of mana value five gives an experience counter and an artifact spell of mana value five that is no creature gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Kalemne, Disciple of Iroas"];
+covers = ["603.2", "613.4c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "e100f9fc-b6fb-42ab-b9b3-796bede6804d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = A; zone = hand; }
+  card oracle "fec77e0a-433e-4d32-9260-e26a37f6ad23" as $lotus { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $golem;
+  A cast $lotus;
+}

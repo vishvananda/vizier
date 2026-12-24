@@ -18,16 +18,6 @@ pub(super) fn resolution_choice() -> crate::ResolutionObjectChoiceSpec {
     }
 }
 
-pub(super) fn reminder_mechanic(source: &str, mechanic: &'static str) -> &'static str {
-    if mechanic == "counter.bolster"
-        && source.contains("(Choose a creature with the least toughness")
-    {
-        "counter.bolster.reminder"
-    } else {
-        mechanic
-    }
-}
-
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let (amount, life) = match spec.effects.as_slice() {
         [EffectSpec::Bolster { amount }] => (*amount, None),
@@ -101,16 +91,26 @@ pub(crate) mod tests {
     use super::*;
     pub(crate) fn oracle_forms_compile_with_shared_action_and_resolution_choice() {
         let rules = crate::default_ruleset().unwrap();
-        for (kind, text) in [
-            ("Sorcery", "Bolster 3."),
-            ("Instant", "Bolster 4."),
-            ("Enchantment", "{2}{W}: Bolster 1."),
-            ("Instant", "You gain 4 life. Bolster 2."),
-            ("Creature", "When this creature enters, bolster 2."),
-            ("Creature", "When this creature dies, bolster 1."),
+        for (kind, text, life_gain) in [
+            ("Sorcery", "Bolster 3.", false),
+            ("Instant", "Bolster 4.", false),
+            ("Enchantment", "{2}{W}: Bolster 1.", false),
+            ("Instant", "You gain 4 life. Bolster 2.", true),
+            ("Creature", "When this creature enters, bolster 2.", false),
+            ("Creature", "When this creature dies, bolster 1.", false),
         ] {
             let json = serde_json::json!({"oracle_id":"00000000-0000-0000-0000-000000000001", "name":"Generic Foundation", "layout":"normal", "mana_cost":"{2}{W}", "type_line":kind, "oracle_text":text, "keywords":["Bolster"], "power":"2", "toughness":"3"});
             let card = crate::compile_json_line(&json.to_string(), &rules).unwrap();
+            if life_gain {
+                assert!(crate::catalog_builder::display::is_node_lowered(
+                    &card.abilities[0]
+                ));
+                let program = &card.abilities[0].program;
+                assert_eq!(
+                    vizier_content_magic::sequence_staging::bolster_after_life_gain(program),
+                    Some(2)
+                );
+            }
             assert_eq!(
                 card.coverage.status,
                 crate::CoverageStatus::Parsed,
@@ -163,12 +163,15 @@ pub(crate) mod tests {
             let artifact = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
             let loaded = crate::load_cardpack(&artifact).unwrap();
             assert_eq!(crate::encode_cardpack(&loaded).unwrap(), artifact);
-            let catalog = &loaded.catalog;
-            let rendered = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::Standard)
-                .render_card(catalog.cards[0].id)
-                .plain_text(catalog)
-                .unwrap();
-            assert_eq!(rendered, text);
+            let report =
+                crate::RulesTextRenderer::new(&loaded.catalog, crate::ReminderPolicy::None)
+                    .render_card(loaded.catalog.cards[0].id);
+            assert!(report.is_complete(), "{:?}", report.errors);
+            let rendered = report.plain_text(&loaded.catalog).unwrap();
+            assert_eq!(
+                crate::normalize_oracle_for_comparison(&rendered, &card.card.keywords).unwrap(),
+                crate::normalize_oracle_for_comparison(text, &card.card.keywords).unwrap()
+            );
         }
     }
 }

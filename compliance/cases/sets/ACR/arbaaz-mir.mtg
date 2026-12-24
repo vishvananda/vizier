@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.ACR.arbaaz-mir";
+case = "Arbaaz Mir pings and gains for itself, an artifact, a legendary creature and a Saga of A, not for other permanents, tokens or the artifact of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Arbaaz Mir"];
+covers = ["603.6a", "700.6", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 4, colorless: 6, green: 1 };
+  mana B = { colorless: 2 };
+  card oracle "a383ef16-1af8-4b3a-956c-c10a93768617" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $art { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; zone = hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $theirs { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw; }
+}
+
+actions {
+  A cast $card;
+  A cast $art;
+  A cast $legend;
+  A cast $saga;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $plain;
+  A activate $sac ability printed 2;
+  A pass priority;
+  B cast $theirs;
+  A pass priority;
+  B pass priority;
+}

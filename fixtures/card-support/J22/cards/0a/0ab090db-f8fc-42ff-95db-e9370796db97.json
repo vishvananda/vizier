@@ -5,8 +5,17 @@
   "collector_numbers": [
     "334"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.XLN.perilous-voyage",
+    "set.XLN.perilous-voyage-land",
+    "set.XLN.perilous-voyage-legal",
+    "set.XLN.perilous-voyage-own",
+    "set.XLN.perilous-voyage-three"
+  ]
 }

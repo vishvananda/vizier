@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SHM.safehold-sentry";
+case = "Safehold Sentry untaps as a cost and gets plus zero plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Safehold Sentry"];
+covers = ["602.2b", "107.6", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "22534fab-2c62-4113-bcea-f305ae9f664f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

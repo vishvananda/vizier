@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.conditional_casting.free";
+case = "Massacre is cast without mana while each player controls the named land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost", "persistence:conditional-casting-free"];
+covers = ["118.9", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ce1866e9-28de-4bcc-9999-11958e6c13a6" as $spell { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 2]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

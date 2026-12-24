@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECC.binding-the-old-gods-tapped";
+case = "The Forest card that chapter II finds enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Binding the Old Gods"];
+covers = ["714.2b", "714.3c", "701.23a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4050e5b3-07c2-461c-9852-a2c081c0198d" as $binding { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $d1; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $binding choice 0 = $trop;
+}

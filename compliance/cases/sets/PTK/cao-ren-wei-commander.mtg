@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PTK.cao-ren-wei-commander";
+case = "Cao Ren makes its controller lose 3 life when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Cao Ren, Wei Commander"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "99cbc054-2757-4c07-ad04-9ac67dad4abc" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

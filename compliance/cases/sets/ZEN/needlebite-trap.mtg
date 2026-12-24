@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZEN.needlebite-trap";
+case = "After an opponent gains life, Needlebite Trap costs one black mana, drains five and gains five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Needlebite Trap"];
+covers = ["118.9", "119.3", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "c8fedb0e-27d5-4fae-8058-3e9666a9661d" as $card { owner = A; zone = hand; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $mender ability printed 1;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

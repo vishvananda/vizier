@@ -99,6 +99,7 @@ pub(super) fn choices(
                 declared.extend(attackers);
                 declared.sort_unstable();
                 declared.dedup();
+                let from = output.len();
                 defenders_complete &= super::simulation_attack_defenders::append(
                     &declared,
                     defender,
@@ -106,12 +107,43 @@ pub(super) fn choices(
                     total_limit,
                     output,
                 );
+                if preview.limits.judges_attack() {
+                    retain_within_limits(context, preview, defender, from, output);
+                }
             });
             Ok(subsets_complete && defenders_complete)
         }
         VisibleActionKind::DeclareBlockers => blocks(context, offer, limit, output),
         VisibleActionKind::AssignCombatDamage => damage(context, offer, limit, output),
         _ => Err(SimulationError::InvalidAction),
+    }
+}
+
+/// Drops the declarations from `from` on that pass a stated attack limit.
+fn retain_within_limits(
+    context: &Context,
+    preview: &crate::VisibleActionPreview,
+    defender: vizier_core::PlayerId,
+    from: usize,
+    output: &mut Vec<SimulationActionKind>,
+) {
+    for kind in output.split_off(from) {
+        if let SimulationActionKind::Attack {
+            attackers,
+            attacker_defenders,
+            ..
+        } = &kind
+            && !super::simulation_attack_defenders::within_limits(
+                context,
+                preview,
+                attackers,
+                defender,
+                attacker_defenders,
+            )
+        {
+            continue;
+        }
+        output.push(kind);
     }
 }
 
@@ -253,7 +285,10 @@ fn blocks(
         &attackers,
         limit,
         |assignments| {
-            output.push(SimulationActionKind::Block(assignments));
+            // Each blocker stands once in an assignment.
+            if preview.limits.admits_blockers(assignments.len()) {
+                output.push(SimulationActionKind::Block(assignments));
+            }
         },
     ))
 }

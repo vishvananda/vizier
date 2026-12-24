@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SCG.raven-guild-master";
+case = "Raven Guild Master exiles ten cards of the hit player, and a second copy is cast face down and turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Raven Guild Master"];
+covers = ["510.1b", "603.2", "702.37a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "1dfaa773-7cd5-4489-9790-661cef4ed6f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1dfaa773-7cd5-4489-9790-661cef4ed6f3" as $morph { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l5; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l7; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l8; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l9; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l10; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l11; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l12; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A attack [$card] at B;
+}

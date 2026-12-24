@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TSB.ovinomancer-destroy";
+case = "Ovinomancer returns itself, destroys a creature despite its regeneration shield, and its controller gets a Sheep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Ovinomancer"];
+covers = ["602.2b", "701.8a", "701.19c", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { green: 1 };
+  card oracle "98026d30-a29f-4590-968f-b1b36926a275" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $boa ability printed 2;
+  A activate $card ability printed 2 choosing { target_group 1 = [$boa]; return = [$card]; };
+}

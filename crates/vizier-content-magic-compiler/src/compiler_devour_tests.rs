@@ -34,7 +34,7 @@ pub(crate) fn numeric_devour_is_typed_rendered_and_round_tripped() {
             .iter()
             .filter_map(
                 |ability| match crate::decode_static_operation(&ability.program) {
-                    Ok(StaticOperation::Devour { multiplier }) => Some(multiplier),
+                    Ok(StaticOperation::Devour { multiplier, .. }) => Some(multiplier),
                     _ => None,
                 },
             )
@@ -56,13 +56,22 @@ pub(crate) fn numeric_devour_is_typed_rendered_and_round_tripped() {
             crate::normalize_oracle_for_comparison(text, &keywords).unwrap()
         );
         for multiplier in expected {
-            assert!(plain.contains(&format!("Devour {multiplier}")));
+            // A comma-separated keyword keeps its printed lower case.
+            let word = if text.contains(", devour") {
+                "devour"
+            } else {
+                "Devour"
+            };
+            assert!(plain.contains(&format!("{word} {multiplier}")), "{plain}");
         }
     }
     let mut encoded = program(3);
     assert_eq!(
         crate::decode_static_operation(&encoded),
-        Ok(StaticOperation::Devour { multiplier: 3 })
+        Ok(StaticOperation::Devour {
+            multiplier: 3,
+            quality: vizier_content_magic::DevourQuality::Creature,
+        })
     );
     encoded.kind = ProgramKind::Resolution;
     assert!(crate::decode_static_operation(&encoded).is_err());
@@ -80,7 +89,7 @@ pub(crate) fn devour_near_misses_and_missing_numeric_text_are_refused() {
         "",
         "Devour",
         "Devour X",
-        "Devour artifact 2",
+        "Devour planeswalker 2",
         "Devour -1",
         "Devour +2",
         "Devour 4294967296",

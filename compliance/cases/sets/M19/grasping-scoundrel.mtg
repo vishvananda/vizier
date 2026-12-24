@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M19.grasping-scoundrel";
+case = "Only the attacking Pirate gets the bonus, not the idle one and not the blocking one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Grasping Scoundrel"];
+covers = ["611.3a", "613.4c", "508.1k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8c3298f-da96-46ee-8b46-ce1d0df95f62" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8c3298f-da96-46ee-8b46-ce1d0df95f62" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d8c3298f-da96-46ee-8b46-ce1d0df95f62" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$block -> $card];
+  A pass priority;
+}

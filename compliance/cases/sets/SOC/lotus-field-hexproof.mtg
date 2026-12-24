@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.lotus-field-hexproof";
+case = "An opponent cannot target Lotus Field";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Lotus Field"];
+covers = ["702.11b", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "134d5b82-7940-4b33-a922-7f9d1f403e50" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $up { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $up targeting $card;
+}

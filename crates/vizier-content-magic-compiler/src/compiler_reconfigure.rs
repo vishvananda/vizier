@@ -1,37 +1,7 @@
 //! CR 702.151 expands one printed keyword to two activated abilities.
-use crate::ability_spec::activated_effects;
-use crate::{AbilityAst, ActivationTiming, EffectPrimitive, EffectSpec};
+#[cfg(test)]
+use crate::ActivationTiming;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind};
-
-pub(super) fn reconfigure(
-    mut activation: crate::ActivationSpec,
-) -> Vec<(AbilityAst, &'static str, &'static str)> {
-    activation.timing = ActivationTiming::Sorcery;
-    let attach: AbilityAst = activated_effects(
-        activation.clone(),
-        vec![crate::compiler_equip::equip_target_spec()],
-        vec![EffectSpec::AttachSourceToTarget { optional: false }],
-        None,
-    );
-    let detach = activated_effects(
-        activation,
-        vec![],
-        vec![EffectSpec::Primitive(EffectPrimitive::DetachSource)],
-        None,
-    );
-    vec![
-        (
-            attach,
-            "keyword.reconfigure",
-            "attachment.reconfigure_attach",
-        ),
-        (
-            detach,
-            "keyword.reconfigure",
-            "attachment.reconfigure_detach",
-        ),
-    ]
-}
 
 pub(super) fn lower_detach() -> Program {
     Program {

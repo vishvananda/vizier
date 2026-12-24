@@ -10,8 +10,19 @@
     "790",
     "791"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.WHO.sonic-screwdriver",
+    "set.WHO.sonic-screwdriver-block",
+    "set.WHO.sonic-screwdriver-hit",
+    "set.WHO.sonic-screwdriver-other",
+    "set.WHO.sonic-screwdriver-scry",
+    "set.WHO.sonic-screwdriver-self",
+    "set.WHO.sonic-screwdriver-untap"
+  ]
 }

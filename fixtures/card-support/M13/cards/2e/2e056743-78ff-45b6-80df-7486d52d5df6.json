@@ -5,8 +5,17 @@
   "collector_numbers": [
     "49"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.M15.encrust",
+    "set.M15.encrust-mana",
+    "set.M15.encrust-mana-ok",
+    "set.M15.encrust-tap",
+    "set.M15.encrust-tap-ok"
+  ]
 }

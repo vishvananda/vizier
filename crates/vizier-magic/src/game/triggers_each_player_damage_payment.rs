@@ -139,6 +139,7 @@ pub(in crate::game) fn finish_step(
         engine,
         &reference,
         StackEffectCommit {
+            reveal_grants: Vec::new(),
             finalize: false,
             source_plan,
             payment_change: payment_change.into_iter().collect(),

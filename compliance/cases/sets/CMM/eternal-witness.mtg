@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.eternal-witness";
+case = "The first Witness declines and the second returns an instant card from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Eternal Witness"];
+covers = ["603.6a", "603.5", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 2 };
+  mana B = {};
+  card oracle "30b24e8e-3b0e-4d8e-90f3-f66eb7c1858c" as $first { owner = A; zone = hand; }
+  card oracle "30b24e8e-3b0e-4d8e-90f3-f66eb7c1858c" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = false;
+  A cast $card;
+  A choose for $card choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

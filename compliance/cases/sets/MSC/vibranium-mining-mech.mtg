@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSC.vibranium-mining-mech";
+case = "The Mech enters and creates a tapped colorless Vibranium artifact token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Vibranium Mining Mech"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "1bea6d02-186e-46d8-b788-d4cc37dbb480" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

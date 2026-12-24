@@ -7,8 +7,8 @@ use vizier_rules::{
 
 use super::{
     AbilityKind, AbilityLink, AbilityLinkRole, AbilitySpec, AbilityZone, CompiledAbility,
-    EffectSpec, LINKED_ORDINAL_BASE, LINKED_SYNTAX, TriggerControllerScope, TriggerEventKind,
-    TriggerSpec, TriggerStep, TriggerSubject,
+    EffectSpec, LINKED_SYNTAX, TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerStep,
+    TriggerSubject,
 };
 use crate::TriggerEffect;
 
@@ -26,12 +26,9 @@ pub(super) fn ability(
         .map_err(|error| error.to_string())?;
     Ok(CompiledAbility {
         face_index: u32::try_from(face).expect("source face index fits u32"),
-        ordinal: LINKED_ORDINAL_BASE
-            .checked_add(2)
-            .and_then(|base| {
-                base.checked_add(u32::try_from(ability).expect("source ability index fits u32"))
-            })
-            .expect("counter follow-up ability ordinal"),
+        ordinal: super::followup_ordinal(
+            u32::try_from(ability).expect("source ability index fits u32"),
+        ),
         intrinsic: false,
         class_level: None,
         solved: false,
@@ -57,11 +54,29 @@ pub(super) fn ability(
         spec,
         program,
         condition_program: None,
+        activation_cost_adjustment: None,
+        activation_mana_colors_among: None,
+        static_value: None,
         payment_preparation_program: None,
         payment_alternate_program: None,
+        event_body: None,
         continuous_programs: Vec::new(),
         verification,
         modes: Vec::new(),
+        display: None,
+        tokens: Vec::new(),
+        keywords: Vec::new(),
+        trigger_captures: None,
+        payment_capture: None,
+        entry_subtype: None,
+        trigger_optional: false,
+        uses_attached_object: false,
+        resolution_number_choice: None,
+        resolution_subgame: None,
+        static_selector: None,
+        static_condition: None,
+        named_conjure: None,
+        rampage: false,
     })
 }
 
@@ -73,6 +88,7 @@ fn spec() -> AbilitySpec {
         additional_costs: Vec::new(),
         target_count_cost_increase: None,
         variable_mana_requirement: None,
+        variable_mana_life_gain_bound: None,
         variable_maximum: None,
         variable_definition: None,
         targets: Vec::new(),
@@ -115,7 +131,7 @@ fn trigger_spec() -> TriggerSpec {
     }
 }
 
-fn program() -> Program {
+pub(crate) fn program() -> Program {
     let target = Register::new(0, ValueType::Target);
     let counter_kind = Register::new(1, ValueType::Int);
     let amount = Register::new(2, ValueType::Int);

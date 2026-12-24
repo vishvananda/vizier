@@ -4,7 +4,11 @@ use vizier_content_magic::AdditionalCostDefinition as Cost;
 
 pub(super) fn has_variable(cost: &Cost) -> bool {
     match cost {
-        Cost::RemoveCounters { .. } => true,
+        Cost::Counted { .. }
+        | Cost::RemoveCounters { .. }
+        | Cost::DiscardXCards(_)
+        | Cost::BlightX
+        | Cost::ExileXCardsFromYourGraveyard => true,
         Cost::GainLife { amount: value, .. } | Cost::PayLife(value) => {
             super::number_uses_chosen_x(value)
         }
@@ -19,6 +23,9 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::CollectEvidence(_)
         | Cost::Flash(_)
         | Cost::Waterbend(_)
+        | Cost::DiscardHand
+        | Cost::MoveLibraryTop { .. }
+        | Cost::PayPlayerCounters { .. }
         | Cost::ForecastReveal { .. }
         | Cost::SacrificeCreaturePowerAtLeast(_)
         | Cost::SacrificeAttachedCreature
@@ -39,15 +46,22 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::SacrificeTokenSubtype(_)
         | Cost::TapAttachedPermanent
         | Cost::ExertSource
-        | Cost::ExileXCardsFromYourGraveyard
         | Cost::ExileCardsFromYourGraveyard { .. }
         | Cost::ExileCardsFromSingleGraveyard { .. }
         | Cost::ExileTopCardOfYourGraveyard
+        | Cost::PutOpponentExiledCardIntoGraveyard
+        | Cost::RevealCardsFromHand { .. }
+        | Cost::SacrificeGrantingObject
+        | Cost::UnattachGrantingObject
         | Cost::TapPermanent(_)
         | Cost::TapPermanentCount { .. }
         | Cost::UntapPermanentCount { .. }
         | Cost::TapCreaturesTotalPower { .. }
         | Cost::DiscardLastCardDrawnThisTurn
+        | Cost::DiscardMatching { .. }
+        | Cost::Alternatives { .. }
+        | Cost::RemoveCountersExact { .. }
+        | Cost::RemoveAnyCounters { .. }
         | Cost::DiscardRandomCards(_)
         | Cost::PutSourceCounters { .. }
         | Cost::DiscardCard { .. } => false,

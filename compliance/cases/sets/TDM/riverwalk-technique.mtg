@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TDM.riverwalk-technique";
+case = "Riverwalk Technique lets an owner put a permanent on the top or the bottom of their library, and counters a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Riverwalk Technique"];
+covers = ["700.2", "701.6a", "401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 9 };
+  mana B = { red: 1 };
+  card oracle "a123aab8-3f3a-4187-abcb-21a99dcf13bb" as $w1 { owner = A; zone = hand; }
+  card oracle "a123aab8-3f3a-4187-abcb-21a99dcf13bb" as $w2 { owner = A; zone = hand; }
+  card oracle "a123aab8-3f3a-4187-abcb-21a99dcf13bb" as $w3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+  }
+}
+
+actions {
+  A cast $w1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$borrowed]; };
+  B choose for $w1 choice 0 = true;
+  A cast $w2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$seal]; };
+  B choose for $w2 choice 0 = false;
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $w3 choosing { mode_group 1 = [mode 2]; target_group 1 = [$s1]; };
+}

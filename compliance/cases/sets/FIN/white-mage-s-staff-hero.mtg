@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.white-mage-s-staff-hero";
+case = "The Hero created by job select is a 2/2 Hero Cleric while equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "White Mage's Staff"];
+covers = ["702.182a", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "af1acf07-39e2-441e-a1e0-1db535535e2e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

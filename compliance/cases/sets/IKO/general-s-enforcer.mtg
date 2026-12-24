@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.IKO.general-s-enforcer";
+case = "Only the controller's legendary Human is indestructible, and only the exiled creature card gives a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "General's Enforcer"];
+covers = ["702.12b", "613.1f", "602.2b", "608.2c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, white: 2, colorless: 7 };
+  mana B = {};
+  card oracle "8e953251-aa5c-4aa3-8e69-1ff1f609f3ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gshock { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $mine;
+  A cast $m2 targeting $theirs;
+  A cast $m3 targeting $cadet;
+  A activate $card ability printed 2 targeting $gshock;
+  A activate $card ability printed 2 targeting $gbear;
+}

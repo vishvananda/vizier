@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.neonate-s-rush";
+case = "Neonate's Rush costs one less with an own Vampire, damages a creature and its controller by one and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Neonate's Rush"];
+covers = ["601.2f", "120.3a", "120.3e", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 4 };
+  mana B = {};
+  card oracle "721aeedc-1de5-40d0-a04c-a2ebc056d06a" as $card { owner = A; zone = hand; }
+  card oracle "721aeedc-1de5-40d0-a04c-a2ebc056d06a" as $second { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vampire { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $vampire;
+  A cast $second targeting $own;
+}

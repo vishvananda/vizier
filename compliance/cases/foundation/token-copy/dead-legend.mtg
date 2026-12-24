@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.token_copy.dead_legend";
+case = "A dead legend returns as a smaller black Zombie that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "token-copy", "persistence:token-copy-dead-legend"];
+covers = ["603.10a", "707.9b", "707.9d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b3ab43f2-4f2b-4439-9254-0110ce443fdb" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $destroy targeting $original hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+}

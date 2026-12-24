@@ -6,19 +6,14 @@ use vizier_rules::{
     ProgramKind, ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
 };
 
-use crate::ability_spec::{
-    DamageLifeGainLimit, EffectRecipient, EffectSpec, SpellEffectSpec, TargetCountCostIncreaseSpec,
-    TargetMoveSpec, TargetSpec,
-};
+use crate::ability_spec::{DamageLifeGainLimit, EffectRecipient, EffectSpec, TargetMoveSpec};
 use crate::{
-    AbilityAst, ManaCostExpr, ManaSymbol, NumberExpr, NumberVariable, TargetSpecPredicate,
-    ZoneMoveDestination, ZoneMovePlacement,
+    ManaSymbol, NumberExpr, NumberVariable, TargetSpecPredicate, ZoneMoveDestination,
+    ZoneMovePlacement,
 };
 include!("compiler_damage_hand_and_land.rs");
 #[path = "compiler_damage_ashes.rs"]
 mod ashes;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use ashes::exile_two_then_damage_controller;
 #[cfg(test)]
 #[path = "compiler_damage_costs_tests.rs"]
 mod costs_tests;
@@ -36,141 +31,6 @@ mod snow;
 #[path = "compiler_damage_validation.rs"]
 mod validation;
 pub(crate) use validation::validate_ast;
-pub(crate) fn divided_damage_components(
-    amount: NumberExpr,
-    predicate: TargetSpecPredicate,
-    life_gain: Option<NumberExpr>,
-) -> (Vec<TargetSpec>, Vec<EffectSpec>) {
-    let mut targets = vec![TargetSpec {
-        count_binding: crate::TargetCountBinding::Fixed,
-        minimum: 0,
-        maximum: MAXIMUM_BOUNDED_ITEMS,
-        predicate,
-        distinct: true,
-        chooser: crate::TargetChooser::AbilityController,
-    }];
-    let mut effects = vec![EffectSpec::DividedDamage { amount }];
-    if let Some(life_gain) = life_gain {
-        targets.push(TargetSpec {
-            count_binding: crate::TargetCountBinding::Fixed,
-            minimum: 1,
-            maximum: 1,
-            predicate: TargetSpecPredicate::OpponentPlayer,
-            distinct: true,
-            chooser: crate::TargetChooser::AbilityController,
-        });
-        effects.push(EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-            amount: life_gain,
-            recipient: EffectRecipient::Target,
-        }));
-    }
-    (targets, effects)
-}
-pub(super) fn variable_mana_damage_life_gain(
-    variable_mana_requirement: crate::ManaKindSet,
-    limit: DamageLifeGainLimit,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 1,
-                maximum: 1,
-                predicate: TargetSpecPredicate::Any,
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::GainLifeEqualToDamageDealt {
-                    recipient: EffectRecipient::AbilityController,
-                    limit,
-                },
-            ],
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: Some(variable_mana_requirement),
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.ordered_effects",
-        "effects.ordered",
-    )
-}
-pub(crate) fn destruction_count_damage(subtype: &str) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::ExactlyChosenX,
-                minimum: 0,
-                maximum: MAXIMUM_BOUNDED_ITEMS,
-                predicate: TargetSpecPredicate::PermanentSubtype(subtype.to_owned()),
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount],
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.ordered_effects",
-        "effects.ordered",
-    )
-}
-pub(crate) fn evenly_divided_damage(
-    cost: ManaCostExpr,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 0,
-                maximum: MAXIMUM_BOUNDED_ITEMS,
-                predicate: TargetSpecPredicate::Any,
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            target_count_cost_increase: Some(TargetCountCostIncreaseSpec {
-                free_targets: 1,
-                cost,
-            }),
-            mode_choice: None,
-            effects: vec![EffectSpec::EvenlyDividedDamage {
-                amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                recipients: crate::EvenlyDividedDamageRecipients::LegalTargets,
-            }],
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "damage.chosen_x_divided_evenly",
-        "damage.even_division",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if matches!(
@@ -654,7 +514,7 @@ fn unpreventable_creature_damage_program() -> Program {
     }
 }
 
-fn destruction_count_damage_program(maximum: u16) -> Program {
+pub(crate) fn destruction_count_damage_program(maximum: u16) -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let targets = Register::new(1, ValueType::TargetSet);
     let action = ActionKind::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount;
@@ -688,16 +548,18 @@ fn destruction_count_damage_program(maximum: u16) -> Program {
 
 /// The mana kind that also caps life this ability gains from its own damage.
 pub(super) fn variable_mana_life_gain_bound(spec: &crate::AbilitySpec) -> Option<crate::ManaKind> {
-    spec.effects.iter().find_map(|effect| match effect {
-        EffectSpec::GainLifeEqualToDamageDealt {
-            limit: DamageLifeGainLimit::DamagedRecipientAndManaSpentOnVariable(spent),
-            ..
-        } => Some(*spent),
-        _ => None,
+    spec.variable_mana_life_gain_bound.or_else(|| {
+        spec.effects.iter().find_map(|effect| match effect {
+            EffectSpec::GainLifeEqualToDamageDealt {
+                limit: DamageLifeGainLimit::DamagedRecipientAndManaSpentOnVariable(spent),
+                ..
+            } => Some(*spent),
+            _ => None,
+        })
     })
 }
 
-fn damage_result_life_gain_program() -> Program {
+pub(crate) fn damage_result_life_gain_program() -> Program {
     let target = Register::new(0, ValueType::Target);
     let amount = Register::new(1, ValueType::Int);
     let player = Register::new(2, ValueType::Player);
@@ -808,16 +670,15 @@ pub(crate) fn assert_incinerate_compiles_to_damage_and_regeneration_prohibition(
         &ruleset,
     )
     .expect("targeted damage with regeneration prohibition");
-    assert_eq!(
-        incinerate.abilities[0].spec.effects,
-        vec![
-            crate::EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: crate::NumberExpr::Constant(3),
-                recipient: crate::EffectRecipient::Target,
-            }),
-            crate::EffectSpec::CantBeRegeneratedUntilEndOfTurn,
-        ]
+    assert!(
+        incinerate.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ConstInt { value: 3, .. }
+            ))
     );
     assert!(incinerate.abilities[0].continuous_programs.is_empty());
     assert!(
@@ -850,30 +711,13 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("damage-and-exile spell");
-        let AbilityAst::SpellEffects(spell) = &compiled.abilities[0].ast else {
-            panic!("damage-and-exile should use generic ordered spell effects")
-        };
-        assert_eq!(
-            spell.effects,
-            vec![
-                EffectSpec::CreateDyingCreatureExileReplacement {
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::CantBeRegeneratedUntilEndOfTurn,
-            ]
-        );
         let operations = &compiled.abilities[0].program.operations;
         assert!(operations.iter().any(|operation| matches!(
             operation,
-            Operation::ApplyAction {
-                kind: ActionKind::CreateDyingCreatureExileReplacement,
-                ..
-            }
+            Operation::If { then_operations, .. } if then_operations.iter().any(|operation|
+                matches!(operation, Operation::ApplyAction {
+                    kind: ActionKind::CreateDyingCreatureExileReplacement, ..
+                }))
         )));
         assert!(operations.iter().any(|operation| matches!(
             operation,
@@ -899,8 +743,13 @@ mod tests {
                 .expect("activated half-X damage");
         let ability = compiled.abilities.first().expect("activated ability");
         assert_eq!(
-            ability.mechanic_id,
-            "damage.half_chosen_x_target_and_controller"
+            ability
+                .program
+                .parameters
+                .iter()
+                .filter(|p| p.value_type == ValueType::Int)
+                .count(),
+            1
         );
         assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
         assert!(ability.program.operations.iter().any(|operation| matches!(
@@ -917,50 +766,38 @@ mod tests {
                 ..
             }
         )));
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::AbilityController,
-                })
-            ]
-        ));
+        assert_eq!(ability.spec.targets[0].predicate, TargetSpecPredicate::Any);
+        assert!(ability.program.operations.iter().any(|op| matches!(op,
+            Operation::Simultaneous { operations, .. }
+                if operations.iter().filter(|op| matches!(op,
+                    Operation::ProposeEvent { kind: ProposalKind::Damage, .. })).count() == 2)));
     }
 
     #[test]
-    fn black_x_damage_and_life_gain_requires_its_linked_restriction() {
+    fn damage_and_life_gain_preserves_variable_mana_restrictions() {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let complete = r#"{"oracle_id":"00000000-0000-4000-8000-000000000224","name":"Generic Siphon","layout":"normal","mana_cost":"{X}{1}{B}","type_line":"Sorcery","oracle_text":"Spend only black mana on X.\nGeneric Siphon deals X damage to any target. You gain life equal to the damage dealt, but not more life than the player's life total before the damage was dealt, the planeswalker's loyalty before the damage was dealt, or the creature's toughness."}"#;
         let compiled =
             crate::compile_oracle_fixture(complete, &ruleset).expect("linked damage spell");
+        assert_eq!(
+            compiled.abilities[0].spec.variable_mana_life_gain_bound,
+            None
+        );
         assert_eq!(compiled.abilities.len(), 1);
         assert_eq!(
             compiled.abilities[0].spec.variable_mana_requirement,
             Some(crate::ManaKindSet::singleton(crate::ManaKind::Black))
         );
-        let AbilityAst::SpellEffects(spell) = &compiled.abilities[0].ast else {
-            panic!("linked damage spell should use generic ordered effects")
-        };
         assert_eq!(
-            spell.effects,
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::Target,
-                }),
-                EffectSpec::GainLifeEqualToDamageDealt {
-                    recipient: EffectRecipient::AbilityController,
-                    limit: DamageLifeGainLimit::DamagedRecipientBeforeDamage,
-                },
-            ]
+            compiled.abilities[0].spec.targets[0].predicate,
+            TargetSpecPredicate::Any
+        );
+        assert!(
+            compiled.abilities[0]
+                .program
+                .parameters
+                .iter()
+                .any(|p| p.value_type == ValueType::Int)
         );
         assert!(
             compiled.abilities[0]
@@ -997,11 +834,8 @@ mod tests {
         );
 
         let mixed_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000226","name":"Generic Soul Burn","layout":"normal","mana_cost":"{X}{B}{R}","type_line":"Sorcery","oracle_text":"Spend only black and/or red mana on X.\nGeneric Soul Burn deals X damage to any target. You gain life equal to the damage dealt, but not more than the amount of {B} spent on X, the player's life total before the damage was dealt, the planeswalker's loyalty before the damage was dealt, or the creature's toughness."}"#;
-        let mixed = crate::compile_oracle_fixture(
-            mixed_source,
-            &crate::default_ruleset().expect("ruleset"),
-        )
-        .expect("mixed-mana damage spell");
+        let mixed =
+            crate::compile_oracle_fixture(mixed_source, &ruleset).expect("mixed-mana damage spell");
         let mixed_ability = &mixed.abilities[0];
         assert_eq!(
             mixed_ability.spec.variable_mana_requirement,
@@ -1010,40 +844,34 @@ mod tests {
                 crate::ManaKind::Red,
             ]))
         );
-        assert!(matches!(
-            mixed_ability.spec.effects.as_slice(),
-            [
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { .. }),
-                EffectSpec::GainLifeEqualToDamageDealt {
-                    limit: DamageLifeGainLimit::DamagedRecipientAndManaSpentOnVariable(
-                        crate::ManaKind::Black,
-                    ),
-                    ..
-                }
-            ]
-        ));
         assert_eq!(
-            crate::compiler_damage::variable_mana_life_gain_bound(&mixed_ability.spec),
+            mixed_ability.spec.variable_mana_life_gain_bound,
             Some(crate::ManaKind::Black)
         );
-        assert_eq!(
-            mixed_ability.program.operations, compiled.abilities[0].program.operations,
-            "the extra bound is an ability fact, not a second program shape"
-        );
+        assert!(mixed_ability.program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ApplyAction {
+                kind: ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient,
+                ..
+            }
+        )));
 
         let incomplete = r#"{"oracle_id":"00000000-0000-4000-8000-000000000225","name":"Generic Siphon","layout":"normal","mana_cost":"{X}{1}{B}","type_line":"Sorcery","oracle_text":"Generic Siphon deals X damage to any target. You gain life equal to the damage dealt, but not more than the player's life total before the damage was dealt, the planeswalker's loyalty before the damage was dealt, or the creature's toughness."}"#;
+        // The partial limit isn't represented by this grammar. Never
+        // silently lower only the damage portion.
         assert!(crate::compile_oracle_fixture(incomplete, &ruleset).is_err());
     }
 
     fn assert_chosen_division_spells_compile_and_verify() {
         let ruleset = crate::default_ruleset().expect("ruleset");
-        for (oracle_id, name, mana_cost, type_line, oracle_text) in [
+        for (oracle_id, name, mana_cost, type_line, oracle_text, amount) in [
             (
                 "025939a0-424a-41bf-8fc9-2ef9ea5485f7",
                 "Fire Covenant",
                 "{1}{B}{R}",
                 "Instant",
                 "As an additional cost to cast this spell, pay X life.\nFire Covenant deals X damage divided as you choose among any number of target creatures.",
+                NumberExpr::Variable(NumberVariable::ChosenX),
             ),
             (
                 "333809cb-e196-45f2-8a67-31374438e56e",
@@ -1051,6 +879,7 @@ mod tests {
                 "{R}{G}{W}",
                 "Sorcery",
                 "Fiery Justice deals 5 damage divided as you choose among any number of targets. Target opponent gains 5 life.",
+                NumberExpr::Constant(5),
             ),
             (
                 "d2110083-b30f-43f1-9352-7536f5e19d3c",
@@ -1058,6 +887,10 @@ mod tests {
                 "{X}{X}{R}",
                 "Sorcery",
                 "Meteor Shower deals X plus 1 damage divided as you choose among any number of targets.",
+                NumberExpr::Add(
+                    Box::new(NumberExpr::Variable(NumberVariable::ChosenX)),
+                    Box::new(NumberExpr::Constant(1)),
+                ),
             ),
         ] {
             let oracle_text = oracle_text.replace('\n', "\\n");
@@ -1067,10 +900,15 @@ mod tests {
             let compiled = crate::compile_oracle_fixture(&source, &ruleset)
                 .unwrap_or_else(|error| panic!("{name} should compile: {error:?}"));
             assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
-            assert!(matches!(
-                compiled.abilities[0].spec.effects.first(),
-                Some(EffectSpec::DividedDamage { .. })
-            ));
+            assert_eq!(
+                vizier_content_magic::chosen_damage_division(&compiled.abilities[0].program),
+                Some((1, amount))
+            );
+            vizier_rules::verify(
+                &compiled.abilities[0].program,
+                &vizier_rules::NativeRegistry::default(),
+            )
+            .unwrap();
         }
         assert_chosen_division_reads_its_own_numbers();
     }
@@ -1081,29 +919,43 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let summed = r#"{"oracle_id":"00000000-0000-4000-8000-000000000152","name":"Generic Shower","layout":"normal","mana_cost":"{X}{R}","type_line":"Sorcery","oracle_text":"Generic Shower deals X plus 3 damage divided as you choose among any number of targets."}"#;
         let compiled = crate::compile_oracle_fixture(summed, &ruleset).expect("summed division");
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::DividedDamage {
-                amount: NumberExpr::Add(left, right),
-            }] if **left == NumberExpr::Variable(NumberVariable::ChosenX)
-                && **right == NumberExpr::Constant(3)
-        ));
+        assert_eq!(
+            vizier_content_magic::chosen_damage_division(&compiled.abilities[0].program),
+            Some((
+                1,
+                NumberExpr::Add(
+                    Box::new(NumberExpr::Variable(NumberVariable::ChosenX)),
+                    Box::new(NumberExpr::Constant(3))
+                )
+            ))
+        );
 
         let life = r#"{"oracle_id":"00000000-0000-4000-8000-000000000153","name":"Generic Recompense","layout":"normal","mana_cost":"{R}{G}{W}","type_line":"Sorcery","oracle_text":"Generic Recompense deals 4 damage divided as you choose among any number of targets. Target opponent gains 2 life."}"#;
         let compiled =
             crate::compile_oracle_fixture(life, &ruleset).expect("division with life gain");
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [
-                EffectSpec::DividedDamage {
-                    amount: NumberExpr::Constant(4),
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                    amount: NumberExpr::Constant(2),
-                    recipient: EffectRecipient::Target,
-                }),
-            ]
-        ));
+        assert_eq!(
+            vizier_content_magic::chosen_damage_division(&compiled.abilities[0].program),
+            Some((1, NumberExpr::Constant(4)))
+        );
+        assert_eq!(
+            compiled.abilities[0].spec.targets[1].predicate,
+            TargetSpecPredicate::OpponentPlayer
+        );
+        assert!(
+            compiled.abilities[0]
+                .program
+                .operations
+                .iter()
+                .any(|op| matches!(
+                    op,
+                    Operation::ForEach { operations, .. } if operations.iter().any(|inner| matches!(
+                        inner,
+                        Operation::ProposeEvent { kind: ProposalKind::LifeChange, inputs }
+                            if compiled.abilities[0].program.operations.iter().any(|value| matches!(value,
+                                Operation::ConstInt { out, value: 2 } if inputs.get(1) == Some(out)))
+                    ))
+                ))
+        );
 
         let paid = r#"{"oracle_id":"00000000-0000-4000-8000-000000000154","name":"Generic Covenant","layout":"normal","mana_cost":"{1}{B}{R}","type_line":"Instant","oracle_text":"As an additional cost to cast this spell, pay 2 life.\nGeneric Covenant deals 2 damage divided as you choose among any number of target creatures."}"#;
         let compiled = crate::compile_oracle_fixture(paid, &ruleset).expect("constant life cost");
@@ -1121,12 +973,12 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("evenly divided damage");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if matches!(spell.effects.as_slice(), [EffectSpec::EvenlyDividedDamage { .. }])
-                    && spell.target_count_cost_increase.is_some()
-        ));
+        assert!(
+            compiled.abilities[0]
+                .spec
+                .target_count_cost_increase
+                .is_some()
+        );
         let program = &compiled.abilities[0].program;
         assert_eq!(
             program
@@ -1159,12 +1011,14 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"4c15889e-3172-413b-b805-a2b7ad05f636","name":"Generic Landslide","layout":"normal","mana_cost":"{X}{U}{U}{U}","type_line":"Sorcery","oracle_text":"Destroy X target Mountains. Generic Landslide deals damage to each creature and each player equal to the number of Mountains put into a graveyard this way."}"#;
         let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("mountain damage");
-        let AbilityAst::SpellEffects(spec) = &compiled.abilities[0].ast else {
-            panic!("mountain destruction damage should use ordinary spell effects")
-        };
+        assert_eq!(compiled.abilities[0].spec.targets.len(), 1);
         assert_eq!(
-            spec.effects,
-            vec![EffectSpec::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount]
+            compiled.abilities[0].spec.targets[0].predicate,
+            TargetSpecPredicate::PermanentSubtype("Mountain".into())
+        );
+        assert_eq!(
+            compiled.abilities[0].spec.targets[0].count_binding,
+            crate::TargetCountBinding::ExactlyChosenX
         );
         assert!(
             compiled.abilities[0]

@@ -1,4 +1,3 @@
-use crate::{AbilityAst, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{ActionKind, Operation};
 
 use crate::{
@@ -74,9 +73,7 @@ pub(in crate::compiler_ordered_zones) fn check_scry_compilation() {
 fn scry_then_draw_composes_in_oracle_order() {
     let ruleset = default_ruleset().expect("ruleset");
     for count in [1, 2, vizier_rules::MAXIMUM_BOUNDED_ITEMS] {
-        for (separator, draw_text, draw_count) in
-            [("\n", "Draw a card.", 1), (" ", "Draw two cards.", 2)]
-        {
+        for (separator, draw_text) in [("\n", "Draw a card."), (" ", "Draw two cards.")] {
             let oracle = format!("Scry {count}.{separator}{draw_text}");
             let source = serde_json::json!({
                 "oracle_id": "00000000-0000-4000-8000-00000000a112",
@@ -85,20 +82,11 @@ fn scry_then_draw_composes_in_oracle_order() {
                 "keywords": ["Scry"], "oracle_text": oracle
             })
             .to_string();
-            let compiled = compile_json_line(&source, &ruleset).expect("scry draw spell");
+            let compiled = crate::compiler::compile_oracle_fixture(&source, &ruleset)
+                .expect("scry draw spell");
             let [ability] = compiled.abilities.as_slice() else {
                 panic!("the instant has one spell ability");
             };
-            let AbilityAst::SpellEffects(spell) = &ability.ast else {
-                panic!("the instant compiles as spell effects");
-            };
-            assert!(matches!(spell.effects.as_slice(), [
-                EffectSpec::ReorderRegionTop { count: scry_count, .. },
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(amount),
-                    recipient: EffectRecipient::AbilityController,
-                })
-            ] if *scry_count == count && *amount == draw_count));
             let operations = &ability.program.operations;
             let scry = operations
                 .iter()
@@ -127,12 +115,11 @@ fn scry_then_draw_composes_in_oracle_order() {
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
             let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
-            crate::catalog_ability_shapes(&catalog).expect("typed cantrip shape");
             let rendered = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
                 .render_card(catalog.cards[0].id)
                 .plain_text(&catalog)
                 .expect("rendered cantrip");
-            assert_eq!(rendered, format!("Scry {count}.\n{draw_text}"));
+            assert_eq!(rendered, oracle);
         }
     }
 }

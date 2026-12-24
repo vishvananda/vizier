@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZNR.sejiri-shelter-own-creature";
+case = "Sejiri Shelter targets your own creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Sejiri Shelter // Sejiri Glacier"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d54e4e37-042b-44a5-918d-757308545d4d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $o;
+  A cast $card targeting $mine;
+  A choose for $card choice 0 = 4;
+}

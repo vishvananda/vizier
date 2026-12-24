@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.retrofitted-transmogrant";
+case = "Retrofitted Transmogrant returns from the graveyard tapped with two +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Retrofitted Transmogrant"];
+covers = ["602.2b", "113.6k", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "058dae67-807e-4542-ae51-f2b1216ffaed" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

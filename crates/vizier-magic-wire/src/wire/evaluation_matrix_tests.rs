@@ -11,10 +11,10 @@ use crate::state::{
     CoordinatedLandSelectionTappedCreature, CounterKindId, DamageEffectRemainder, DamageEvent,
     DamageInstruction, DamagePreventionProgress, DamageRecipient, DamageSourceAssignment,
     DiscardInstruction, DrawInstruction, DrawObservation, EffectId, EvaluatedProposal,
-    EvaluatedZoneMove, EvaluationBlockStep, EvaluationBranch, EvaluationContinuation,
-    EvaluationFrame, EvaluationGroup, EvaluationIteration, EvaluationRequest, EvaluationValue,
-    EvaluationWork, GameInstanceId, ObjectLocation, ObjectReference, ProgramEvaluation, RegionId,
-    SourceChoiceInstruction, TargetRef,
+    EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationBlockStep, EvaluationBranch,
+    EvaluationContinuation, EvaluationFrame, EvaluationGroup, EvaluationIteration,
+    EvaluationRequest, EvaluationValue, EvaluationWork, GameInstanceId, ObjectLocation,
+    ObjectReference, ProgramEvaluation, RegionId, SourceChoiceInstruction, TargetRef,
 };
 use crate::wire::variant_coverage::{assert_covered, variant_names};
 
@@ -58,6 +58,7 @@ variant_names!(duration_name, DURATIONS, DurationKind, {
     DurationKind::UntilNextStep { .. } => until_next_step,
     DurationKind::UntilNextTurn { .. } => until_next_turn,
     DurationKind::Permanent => permanent,
+    DurationKind::DuringNextTurn { .. } => during_next_turn,
 });
 
 variant_names!(branch_name, BRANCHES, EvaluationBranch, {
@@ -81,16 +82,19 @@ variant_names!(proposal_name, PROPOSALS, EvaluatedProposal, {
     EvaluatedProposal::Draw { .. } => draw,
     EvaluatedProposal::ZoneMove(_) => zone_move,
     EvaluatedProposal::ZoneMoveBatch { .. } => zone_move_batch,
+    EvaluatedProposal::LifeChange { .. } => life_change,
+    EvaluatedProposal::CreateToken(_) => create_token,
 });
 
 variant_names!(request_name, REQUESTS, EvaluationRequest, {
     EvaluationRequest::AttackingCopies(_) => attacking_copies,
-    EvaluationRequest::LearnLesson(_) => learn_lesson,
+    EvaluationRequest::OutsideCard(_) => outside_card,
     EvaluationRequest::Clash(_) => clash,
     EvaluationRequest::PublicLibraryPiles(_) => public_library_piles,
     EvaluationRequest::CounterDistribution(_) => counter_distribution,
     EvaluationRequest::BoundedPlayerDraws(_) => bounded_player_draws,
     EvaluationRequest::SimultaneousSacrifice(_) => simultaneous_sacrifice,
+    EvaluationRequest::PlayersObjectSelection(_) => players_object_selection,
     EvaluationRequest::ObjectSelection(_) => object_selection,
     EvaluationRequest::Vote(_) => vote,
     EvaluationRequest::Discover(_) => discover,
@@ -101,7 +105,7 @@ variant_names!(request_name, REQUESTS, EvaluationRequest, {
     EvaluationRequest::Venture(_) => venture,
     EvaluationRequest::BasicLandSearch(_) => basic_land_search,
     EvaluationRequest::RegionCardMove(_) => region_card_move,
-    EvaluationRequest::Waterbend(_) => waterbend,
+    EvaluationRequest::ManaPayment(_) => mana_payment,
     EvaluationRequest::CounterPayment(_) => counter_payment,
     EvaluationRequest::AdjustExistingCounters(_) => adjust_existing_counters,
     EvaluationRequest::PerformBlight(_) => blight,
@@ -133,6 +137,7 @@ variant_names!(source_choice_name, SOURCE_CHOICES, SourceChoiceInstruction, {
     SourceChoiceInstruction::Reflection => reflection,
     SourceChoiceInstruction::HalfPrevention => half_prevention,
     SourceChoiceInstruction::UnblockedCombat { .. } => unblocked_combat,
+    SourceChoiceInstruction::Bind(_) => bind,
 });
 
 variant_names!(filter_name, FILTERS, ChosenSourceFilter, {
@@ -158,7 +163,9 @@ variant_names!(interception_name, INTERCEPTIONS, DamageInterception, {
     DamageInterception::DeclineForObject { .. } => decline_for_object,
     DamageInterception::StaticAbility { .. } => static_ability,
     DamageInterception::StaticAbilityForOccurrence { .. } => static_ability_for_occurrence,
+    DamageInterception::StaticAbilityForAffected { .. } => static_ability_for_affected,
     DamageInterception::CounterBacked { .. } => counter_backed,
+    DamageInterception::ShieldCounter { .. } => shield_counter,
 });
 
 fn id(index: u32) -> ObjectId {
@@ -251,7 +258,32 @@ fn continuation() -> EvaluationContinuation {
             },
         ],
     };
+    let life_changes = EvaluationGroup::Simultaneous {
+        maximum: 2,
+        effects: vec![
+            EvaluatedProposal::LifeChange {
+                player: PlayerId(1),
+                amount: -2,
+            },
+            EvaluatedProposal::LifeChange {
+                player: PlayerId(2),
+                amount: 0,
+            },
+        ],
+    };
+    let creations = EvaluationGroup::Simultaneous {
+        maximum: 1,
+        effects: vec![EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
+            definition: vizier_content_magic::TokenDefId::from_index(1),
+            creation_x: Some(-1),
+            controller: PlayerId(2),
+            count: 3,
+            tapped: true,
+        })],
+    };
     value.cursor.frames = vec![
+        frame(EvaluationBranch::Simultaneous, Some(life_changes)),
+        frame(EvaluationBranch::Simultaneous, Some(creations)),
         frame(
             EvaluationBranch::Simultaneous,
             Some(EvaluationGroup::Simultaneous {
@@ -322,15 +354,25 @@ fn damage_progress() -> DamagePreventionProgress {
             program: ProgramId::from_index(0),
             occurrence: 1,
         },
+        DamageInterception::StaticAbilityForAffected {
+            source,
+            program: ProgramId::from_index(0),
+            affected: crate::DamageAffected::Player(PlayerId(1)),
+        },
         DamageInterception::CounterBacked {
             object: source,
             ability: AbilityDefId::from_index(0),
             counter: CounterKindId(1),
         },
+        DamageInterception::ShieldCounter { object: source },
     ]);
+    let shield = CounterKindId(u32::from(vizier_rules::CounterKind::Shield.tag()));
     progress
         .counter_changes
         .insert((source, CounterKindId(1)), (3_i64.into(), 1_i64.into()));
+    progress
+        .counter_changes
+        .insert((source, shield), (1_i64.into(), 0_i64.into()));
     progress.life_gains.insert(PlayerId(1), 2_i64.into());
     progress.choices_applied = 3;
     progress
@@ -342,6 +384,8 @@ fn object_selection() -> EvaluationRequest {
         candidates: vec![],
         count: 1,
         library_owner: Some(PlayerId(2)),
+        by_chance: false,
+        test: None,
         policy: vizier_rules::LibrarySelectionPolicy {
             require_count: true,
             ordered: true,
@@ -408,6 +452,22 @@ fn counter_distribution_request() -> EvaluationRequest {
     })
 }
 
+fn players_object_selection_request() -> EvaluationRequest {
+    EvaluationRequest::PlayersObjectSelection(crate::state::PlayersObjectSelectionInstruction {
+        player: PlayerId(1),
+        choosers: vizier_rules::ChoosingPlayers::Opponents,
+        candidates: vec![id(21), id(22)],
+        minimum: 0,
+        maximum: 1,
+        hands: true,
+        answers: vec![crate::state::PlayerObjectAnswer {
+            player: PlayerId(2),
+            objects: vec![id(21)],
+        }],
+        descriptions: vec![vec![id(21)], vec![id(21), id(22)]],
+    })
+}
+
 fn simultaneous_sacrifice_request() -> EvaluationRequest {
     EvaluationRequest::SimultaneousSacrifice(crate::state::SimultaneousSacrificeInstruction {
         player: PlayerId(1),
@@ -417,6 +477,7 @@ fn simultaneous_sacrifice_request() -> EvaluationRequest {
                 vizier_content_magic::simultaneous_sacrifice::SacrificeDomain::ArtifactCreature,
                 vizier_content_magic::simultaneous_sacrifice::SacrificeDomain::NonartifactCreature,
             ],
+            count: 1,
         },
         maximum: 16,
         preparation: Some(crate::state::SacrificePreparation {
@@ -448,6 +509,70 @@ fn object_coin_flips() -> EvaluationRequest {
     })
 }
 
+fn entry_integer() -> EvaluationRequest {
+    EvaluationRequest::EntryInteger(crate::state::EntryIntegerInstruction {
+        complete: true,
+        match_id: vizier_core::MatchId([4; 16]),
+        mutations: vec![crate::state::ResolutionMutation::ZoneChanges(vec![
+            crate::state::ZoneChangeRequest::retire(id(9)),
+        ])],
+        values: Vec::new(),
+        answered: vec![id(9)],
+        defenders: Vec::new(),
+        recorded: Some(vec![id(9)]),
+        copies_settled: false,
+    })
+}
+
+fn clash() -> EvaluationRequest {
+    EvaluationRequest::Clash(crate::state::ClashInstruction {
+        controller: PlayerId(1),
+        repeat_process: true,
+        opponent: Some(PlayerId(2)),
+        revealed: true,
+        cards: vec![crate::state::ClashCard {
+            player: PlayerId(1),
+            object: ObjectId::from_parts(61, 1),
+            mana_value: 7,
+            bottom: Some(true),
+        }],
+    })
+}
+
+fn mana_payment_answer() -> EvaluationRequest {
+    EvaluationRequest::ManaPayment(crate::state::ManaPaymentInstruction {
+        player: PlayerId(1),
+        cost: vec![
+            crate::state::ManaRequirement::Colored(crate::state::Color::Blue, 1.into()),
+            crate::state::ManaRequirement::Generic(2.into()),
+        ],
+        settlement: crate::state::ManaPaymentSettlement::Answer(4),
+    })
+}
+
+/// A coordinated land selection with one creature of each player tapped.
+fn coordinated_land_selection() -> EvaluationRequest {
+    EvaluationRequest::CoordinatedLandSelection(CoordinatedLandSelectionInstruction {
+        controller: PlayerId(1),
+        players: vec![PlayerId(1), PlayerId(2)],
+        phase: CoordinatedLandSelectionPhase::ChoosePlains {
+            player: 1,
+            creature: 1,
+        },
+        tapped: vec![
+            CoordinatedLandSelectionTappedCreature {
+                player: PlayerId(1),
+                creature: id(56),
+            },
+            CoordinatedLandSelectionTappedCreature {
+                player: PlayerId(2),
+                creature: id(57),
+            },
+        ],
+        chosen_plains: vec![id(58)],
+    })
+}
+
 fn requests() -> VecDeque<EvaluationRequest> {
     let creature = PermanentType::Creature.runtime_bit();
     let mut requests = VecDeque::from([
@@ -468,6 +593,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
         vote(),
         counter_distribution_request(),
         simultaneous_sacrifice_request(),
+        players_object_selection_request(),
         EvaluationRequest::AttackingCopies(crate::state::AttackingCopyInstruction {
             source: ObjectReference::Live(id(1)),
             definition: vizier_content_magic::TokenDefId::from_index(1),
@@ -475,19 +601,13 @@ fn requests() -> VecDeque<EvaluationRequest> {
             controller: PlayerId(1),
             defending_player: PlayerId(2),
         }),
-        EvaluationRequest::Clash(crate::state::ClashInstruction {
-            controller: PlayerId(1),
-            repeat_process: true,
-            opponent: Some(PlayerId(2)),
-            revealed: true,
-            cards: vec![crate::state::ClashCard {
-                player: PlayerId(1),
-                object: ObjectId::from_parts(61, 1),
-                mana_value: 7,
-                bottom: Some(true),
-            }],
+        clash(),
+        EvaluationRequest::OutsideCard(crate::state::OutsideCardInstruction {
+            player: PlayerId(1),
+            candidates: vec![crate::state::CardComponentId::from_index(3)],
+            reveal: true,
+            top_of_library: false,
         }),
-        EvaluationRequest::LearnLesson(PlayerId(1)),
         EvaluationRequest::Discover(crate::state::DiscoverInstruction {
             player: PlayerId(1),
             limit: 3,
@@ -501,16 +621,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             },
             answers: vec![vec![id(10)]],
         }),
-        EvaluationRequest::EntryInteger(crate::state::EntryIntegerInstruction {
-            complete: true,
-            match_id: vizier_core::MatchId([4; 16]),
-            mutations: vec![crate::state::ResolutionMutation::ZoneChanges(vec![
-                crate::state::ZoneChangeRequest::retire(id(9)),
-            ])],
-            values: Vec::new(),
-            answered: vec![id(9)],
-            defenders: Vec::new(),
-        }),
+        entry_integer(),
         EvaluationRequest::MiracleReveal {
             card: id(1),
             remainder: None,
@@ -523,6 +634,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
         EvaluationRequest::DrawCast(crate::state::DrawCastInstruction {
             copy: None,
             exile_play: None,
+            offer: None,
             player: PlayerId(1),
             count: 3,
             drawn: Vec::new(),
@@ -530,7 +642,30 @@ fn requests() -> VecDeque<EvaluationRequest> {
         }),
         EvaluationRequest::DrawCast(crate::state::DrawCastInstruction {
             copy: None,
+            exile_play: None,
+            offer: Some(crate::state::OfferCast {
+                terms: vizier_rules::OfferTerms {
+                    one_per_owner: false,
+                    copies: 0,
+                    lands: true,
+                    terms: vizier_rules::PlayTerms {
+                        free: true,
+                        exiles: true,
+                        ..vizier_rules::PlayTerms::NORMAL
+                    },
+                },
+                card_types: 3,
+                maximum_mana_value: Some(2),
+            }),
+            player: PlayerId(1),
+            count: 2,
+            drawn: vec![id(64), id(65)],
+            selected: None,
+        }),
+        EvaluationRequest::DrawCast(crate::state::DrawCastInstruction {
+            copy: None,
             exile_play: Some(crate::state::ExilePlayStage::PlayArrivals),
+            offer: None,
             player: PlayerId(2),
             count: 2,
             drawn: vec![id(62)],
@@ -604,11 +739,12 @@ fn requests() -> VecDeque<EvaluationRequest> {
             player: PlayerId(1),
             amount: 3.into(),
         }),
-        EvaluationRequest::Waterbend(crate::state::WaterbendInstruction {
+        EvaluationRequest::ManaPayment(crate::state::ManaPaymentInstruction {
             player: PlayerId(0),
-            cost: 3,
-            discard_count: 1,
+            cost: vec![crate::state::ManaRequirement::Generic(3.into())],
+            settlement: crate::state::ManaPaymentSettlement::WaterbendOrDiscard(1),
         }),
+        mana_payment_answer(),
         EvaluationRequest::ValueChoice(crate::state::ValueChoiceInstruction {
             player: PlayerId(2),
             domain: vizier_rules::ScalarChoiceKind::CardName,
@@ -665,25 +801,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             result: Some(4),
             progress: Some(Box::new(damage_progress())),
         }),
-        EvaluationRequest::CoordinatedLandSelection(CoordinatedLandSelectionInstruction {
-            controller: PlayerId(1),
-            players: vec![PlayerId(1), PlayerId(2)],
-            phase: CoordinatedLandSelectionPhase::ChoosePlains {
-                player: 1,
-                creature: 1,
-            },
-            tapped: vec![
-                CoordinatedLandSelectionTappedCreature {
-                    player: PlayerId(1),
-                    creature: id(56),
-                },
-                CoordinatedLandSelectionTappedCreature {
-                    player: PlayerId(2),
-                    creature: id(57),
-                },
-            ],
-            chosen_plains: vec![id(58)],
-        }),
+        coordinated_land_selection(),
     ]);
     requests.extend(source_requests(creature));
     requests
@@ -730,6 +848,7 @@ fn program_evaluation() -> ProgramEvaluation {
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: vec![Some(id(57)), None],
+        awaits_discard_placement: true,
         program: ProgramId::from_index(5),
         continuation: continuation(),
         requests,
@@ -834,11 +953,12 @@ fn every_bound_evaluation_variant_round_trips() {
             | EvaluationRequest::CounterDistribution(_)
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
+            | EvaluationRequest::PlayersObjectSelection(_)
             | EvaluationRequest::Vote(_)
             | EvaluationRequest::BasicLandSearch(_)
             | EvaluationRequest::RegionCardMove(_)
-            | EvaluationRequest::LearnLesson(_)
-            | EvaluationRequest::Waterbend(_)
+            | EvaluationRequest::OutsideCard(_)
+            | EvaluationRequest::ManaPayment(_)
             | EvaluationRequest::CounterPayment(_)
             | EvaluationRequest::AdjustExistingCounters(_)
             | EvaluationRequest::ValueChoice(_)
@@ -922,6 +1042,7 @@ fn source_requests(creature: u8) -> impl Iterator<Item = EvaluationRequest> {
         SourceChoiceInstruction::Reflection,
         SourceChoiceInstruction::HalfPrevention,
         SourceChoiceInstruction::UnblockedCombat { unprevented: 3 },
+        SourceChoiceInstruction::Bind(ChosenSourceFilter::Color(1)),
     ]
     .into_iter()
     .map(EvaluationRequest::SourceChoice)

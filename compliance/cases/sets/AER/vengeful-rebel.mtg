@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AER.vengeful-rebel";
+case = "Revolt ignores the death of a creature of the opponent and gives -3/-3 only after an own permanent left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Vengeful Rebel"];
+covers = ["603.4", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "273bf1a8-42a9-4db5-bd83-06db4cb5e5df" as $r1 { owner = A; zone = hand; }
+  card oracle "273bf1a8-42a9-4db5-bd83-06db4cb5e5df" as $r2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $small;
+  A cast $r1;
+  A cast $s2 targeting $own;
+  A cast $r2;
+  A choose for $r2 choice 0 = $big;
+  A pass priority; B pass priority;
+}

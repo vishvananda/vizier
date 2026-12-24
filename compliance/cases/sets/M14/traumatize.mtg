@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M14.traumatize";
+case = "Traumatize mills three of the seven cards of the target library, half rounded down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Traumatize"];
+covers = ["701.17a", "107.1a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e2ea7d01-6564-4a7f-b935-49a5e3978dac" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c7;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c6;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c5;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c4;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c3;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c2;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $a2;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $a1;
+  }
+}
+
+actions {
+  A cast $card targeting B;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C14.karoo-theirs";
+case = "Karoo is sacrificed when only the opponent controls an untapped Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Karoo"];
+covers = ["118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d4e875d9-2245-470d-aa2f-1dfe66ce2d15" as $new { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $new;
+  A pass priority;
+  B pass priority;
+}

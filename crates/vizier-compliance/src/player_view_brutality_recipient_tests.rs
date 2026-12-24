@@ -148,7 +148,7 @@ fn zone_definitions(
 }
 
 fn reject(engine: &mut MagicEngine, player: PlayerId, object: vizier_core::ObjectId) {
-    let decision = engine.pending_object_choice_decision().unwrap();
+    let decision = engine.pending_object_group_decision().unwrap();
     let revision = engine.state().revision();
     let meta = MagicCommandMeta {
         match_id: engine.match_id(),
@@ -162,10 +162,10 @@ fn reject(engine: &mut MagicEngine, player: PlayerId, object: vizier_core::Objec
     };
     let outcome = engine.submit(
         meta,
-        MagicCommand::ChooseObject {
+        MagicCommand::ChooseObjectGroup {
             decision_id: decision.id,
             decision_revision: decision.expected_revision,
-            object,
+            objects: vec![object],
         },
     );
     assert!(
@@ -194,10 +194,12 @@ fn prove(replacement: bool, chosen_name: &str, remaining_name: &str) {
     let bauble = engine.card_pack().id_for_name("Urza's Bauble").unwrap();
     let wanted = engine.card_pack().id_for_name(chosen_name).unwrap();
     let remaining = engine.card_pack().id_for_name(remaining_name).unwrap();
+    // The revealed hand is a card set, so the choice is a group of exactly one.
     let decision = engine
-        .pending_object_choice_decision()
+        .pending_object_group_decision()
         .expect("printed revealed hand choice");
     assert_eq!(decision.player, a);
+    assert_eq!((decision.minimum, decision.maximum), (1, 1));
     let candidates: Vec<_> = decision
         .candidates
         .iter()
@@ -261,20 +263,20 @@ fn prove(replacement: bool, chosen_name: &str, remaining_name: &str) {
     );
     assert!(shown.contains(&bolt) && shown.contains(&sorcery) && shown.contains(&bauble));
     assert_eq!(graph_b.recipient_hand.len(), 3);
-    assert!(graph_a.pending_object_choice.is_some());
+    assert!(graph_a.pending_object_group.is_some());
     assert!(
-        graph_b.pending_object_choice.is_none(),
+        graph_b.pending_object_group.is_none(),
         "the nonchooser does not receive an actionable decision"
     );
     match rebuild_recipient(&engine, b) {
-        Ok(root) => assert!(root.pending_object_choice_decision().is_none()),
+        Ok(root) => assert!(root.pending_object_group_decision().is_none()),
         Err(vizier_magic::SimulationError::IncompleteKnowledge) => {}
         Err(error) => panic!("unexpected nonchooser reconstruction failure: {error:?}"),
     }
     let mut root = rebuild_recipient(&engine, a).expect("chooser independent root");
     let mut native = crate::player_view_sequence_tests::checkpoint(&engine);
     for position in [&mut native, &mut root] {
-        let choice = position.pending_object_choice_decision().unwrap();
+        let choice = position.pending_object_group_decision().unwrap();
         let selected = *choice
             .candidates
             .iter()
@@ -283,10 +285,10 @@ fn prove(replacement: bool, chosen_name: &str, remaining_name: &str) {
         crate::player_view_sequence_tests::submit(
             position,
             a,
-            MagicCommand::ChooseObject {
+            MagicCommand::ChooseObjectGroup {
                 decision_id: choice.id,
                 decision_revision: choice.expected_revision,
-                object: selected,
+                objects: vec![selected],
             },
         );
     }
@@ -326,6 +328,26 @@ fn prove(replacement: bool, chosen_name: &str, remaining_name: &str) {
             "wrong replacement chooser: {denied:?}"
         );
         assert_eq!(native.state().revision(), revision);
+        // Even the owner cannot put one discarded card on top twice.
+        // Refusal must keep the pending choice usable after reconstruction.
+        let duplicate = native.submit(
+            MagicCommandMeta {
+                actor: ActorId(u64::from(b.0)),
+                player: b,
+                ..meta
+            },
+            MagicCommand::ChooseDiscardPlacement {
+                decision_id: choice.id,
+                decision_revision: choice.expected_revision,
+                library_top: vec![choice.cards[0]; 2],
+            },
+        );
+        assert!(
+            matches!(duplicate, MagicOutcome::Rejected(_)),
+            "{duplicate:?}"
+        );
+        assert_eq!(native.state().revision(), revision);
+        assert_eq!(native.pending_discard_placement_decision(), Some(choice));
         let mut placement_root =
             rebuild_recipient(&native, b).expect("discard owner's replacement root");
         for position in [&mut native, &mut root, &mut placement_root] {

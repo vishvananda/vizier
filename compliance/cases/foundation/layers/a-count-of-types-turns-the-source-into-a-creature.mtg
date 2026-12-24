@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers.a_count_of_types_turns_the_source_into_a_creature";
+case = "A type change applies while its source counts three artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["208.3", "508.1a", "613.1d", "613.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "57b22bc3-23e8-4632-b10a-495fac5c77c7" as $relic { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A attack [$relic] at B;
+}

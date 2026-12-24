@@ -21,6 +21,15 @@ pub(super) fn render(
         )
     };
     let payment = ability.resolution_payment.as_ref().ok_or_else(invalid)?;
+    if matches!(
+        payment.cost,
+        ResolutionPaymentCost::MoveSelectedPermanents {
+            destination: crate::AbilityZone::Hand,
+            ..
+        }
+    ) {
+        return return_or_sacrifice(catalog, face, ability);
+    }
     if payment.payer != TriggerPlayer::AbilityController
         || payment.effect_on != ResolutionPaymentOutcome::Paid
         || payment.preparation_program.is_some()
@@ -56,6 +65,7 @@ pub(super) fn render(
                 || selection.tapped.is_some()
                 || selection.controller.is_some()
                 || selection.creator != Some(crate::ResolutionObjectDefinition::Source)
+                || selection.object.is_some()
                 || exact_source_counter.is_some()
             {
                 return Err(invalid());
@@ -289,4 +299,111 @@ fn render_counter_cost(
     output.extend(object_subject(catalog, face, false));
 
     Ok(())
+}
+
+fn return_or_sacrifice(
+    catalog: &DefinitionCatalog,
+    face: AbilitySource<'_>,
+    ability: &AbilityDefinition,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    use super::token::TermCase;
+    use super::trigger_render::{SimpleTriggerContext, append_simple_trigger_prefix};
+    let invalid =
+        || RulesTextErrorKind::InvalidProgramShape("return permanents or sacrifice source");
+    let payment = ability.resolution_payment.as_ref().ok_or_else(invalid)?;
+    let ResolutionPaymentCost::MoveSelectedPermanents {
+        mandatory: false,
+        destination: crate::AbilityZone::Hand,
+        selection,
+        quantity_variable: 0,
+        minimum,
+        maximum,
+        exact_source_counter: None,
+    } = &payment.cost
+    else {
+        return Err(invalid());
+    };
+    if *minimum == 0
+        || minimum != maximum
+        || payment.payer != TriggerPlayer::AbilityController
+        || payment.effect_on != ResolutionPaymentOutcome::Declined
+        || payment.preparation_program.is_some()
+        || payment.alternate_program.is_some()
+        || selection.tapped == Some(true)
+        || selection.color.is_some()
+        || selection.creator.is_some()
+        || selection.object.is_some()
+        || !selection.excluded_keywords.is_empty()
+        || !matches!(
+            selection.controller,
+            None | Some(TriggerPlayer::AbilityController)
+        )
+    {
+        return Err(invalid());
+    }
+    let program = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+        .ok_or_else(invalid)?;
+    ProgramDecoder::new(program)?.sacrificed_target()?;
+    let mut out = TokenBuilder::default();
+    let ctx = append_simple_trigger_prefix(
+        &mut out,
+        catalog,
+        face,
+        ability,
+        ability.trigger.as_ref().ok_or_else(invalid)?,
+    )?;
+    match ctx {
+        SimpleTriggerContext::SourceEnters => out.text(", sacrifice it unless you return "),
+        SimpleTriggerContext::ControllerUpkeep => {
+            out.text(", sacrifice ");
+            out.extend(object_subject(catalog, face, false));
+            out.text(" unless you return ");
+        }
+        _ => return Err(invalid()),
+    }
+    let noun = match (
+        selection.card_types.as_slice(),
+        selection.required_subtypes.as_slice(),
+    ) {
+        ([ty], []) => RulesTextToken::CardType(*ty, TermCase::Lowercase),
+        ([], [ty]) => RulesTextToken::Subtype(*ty, TermCase::Canonical),
+        _ => return Err(invalid()),
+    };
+    let untapped = selection.tapped == Some(false);
+    if *minimum == 1 {
+        out.text(if untapped {
+            "an "
+        } else {
+            super::fragments::indefinite_article_for_text(&noun.plain_text(catalog)?)
+        });
+    } else {
+        out.token(RulesTextToken::Number(NumberToken {
+            expression: NumberExpr::Constant(i64::from(*minimum)),
+            style: NumberStyle::Word,
+        }));
+        out.text(" ");
+    }
+    if untapped {
+        out.text("untapped ");
+    }
+    if *minimum == 1 {
+        out.token(noun);
+    } else if matches!(noun, RulesTextToken::Subtype(..)) {
+        super::subtype_plural::append(catalog, &mut out, noun)?;
+    } else {
+        out.token(noun);
+        out.text("s");
+    }
+    if selection.controller.is_some() {
+        out.text(" you control");
+    }
+    out.text(if *minimum == 1 {
+        " to its owner's hand."
+    } else {
+        " to their owner's hand."
+    });
+    Ok(out.finish())
 }

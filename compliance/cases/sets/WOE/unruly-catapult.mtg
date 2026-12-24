@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.unruly-catapult";
+case = "Unruly Catapult untaps for an instant and for a sorcery, but not for a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Unruly Catapult"];
+covers = ["602.2b", "603.2", "307.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, green: 1, colorless: 1 }; mana B = {};
+  card oracle "b2b0a5d0-0084-43a4-b6dc-e893ef42cdb7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $shock targeting B;
+  A activate $card ability printed 2;
+  A cast $bless;
+  A activate $card ability printed 2;
+  A cast $bear;
+}

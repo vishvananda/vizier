@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMA.silvos-rogue-elemental-regenerate";
+case = "Silvos pays one green mana to regenerate and survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Silvos, Rogue Elemental"];
+covers = ["602.2b", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "665b8bbf-c30b-4875-a5c2-fc3b9767ecac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $murder targeting $card;
+}

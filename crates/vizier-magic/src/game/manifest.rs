@@ -6,7 +6,7 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::core_action_plan::CoreActionSink;
-use super::mana::{ManaSpendKind, spend_mana};
+use super::mana::spend_mana;
 use super::query::RulesQuery;
 use super::{
     AbilityActivation, CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
@@ -254,23 +254,29 @@ pub(super) fn turn_face_up(
     };
     let mut after_face = before_face.clone();
     after_face.face_down = None;
+    let mut before = vec![
+        MagicEventKind::ManaChanged {
+            game: engine.state.active_game_id(),
+            player: meta.player,
+            before: before_mana,
+            after: payment.remaining,
+        },
+        MagicEventKind::FaceStateChanged {
+            object,
+            before: before_face,
+            after: after_face,
+        },
+    ];
+    // A manifested card has its "as turned face up" abilities too (rule
+    // 708.8).
+    if let Err(error) = super::core_action_face_up::as_turned_face_up(engine, object, &mut before) {
+        return faulted(error);
+    }
     engine.commit_with_state_based_plan(
         meta,
         RulesSource::Object(ObjectReference::Live(object)),
         BoundaryPlan {
-            before: vec![
-                MagicEventKind::ManaChanged {
-                    game: engine.state.active_game_id(),
-                    player: meta.player,
-                    before: before_mana,
-                    after: payment.remaining,
-                },
-                MagicEventKind::FaceStateChanged {
-                    object,
-                    before: before_face,
-                    after: after_face,
-                },
-            ],
+            before,
             ..Default::default()
         },
         meta.player,
@@ -289,6 +295,13 @@ pub(super) fn face_up_payment(
             .objects_in(engine.location(ZoneKind::Battlefield, None))
             .contains(&object)
     {
+        return None;
+    }
+    if super::object_change::prohibited(
+        engine.rules_query(),
+        object,
+        vizier_rules::ObjectChange::TurnFaceUp,
+    ) {
         return None;
     }
     let card = engine
@@ -330,7 +343,8 @@ pub(super) fn face_up_payment(
         spend_mana(
             mana,
             requirements,
-            &ManaSpendKind::Other,
+            // This path pays the mana cost, not a morph cost (701.34e).
+            &engine.turn_face_up_spend_kind(object, false),
             &permissions,
             engine.unlimited_mana_for(player),
         )

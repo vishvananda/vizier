@@ -5,8 +5,15 @@
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.DTK.taigam-s-strike",
+    "set.DTK.taigam-s-strike-block",
+    "set.DTK.taigam-s-strike-partner"
+  ]
 }

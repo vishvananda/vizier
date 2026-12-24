@@ -43,14 +43,8 @@ pub(super) fn render(
     let face = renderer
         .ability_source(ability.owner)
         .ok_or(RulesTextErrorKind::MissingFace)?;
-    let program_index = renderer
-        .catalog
-        .programs
-        .iter()
-        .position(|candidate| std::ptr::eq(candidate, program))
-        .ok_or(RulesTextErrorKind::InvalidProgramShape(
-            "catalog resolution program index",
-        ))?;
+    let program_index = usize::try_from(program_id.index())
+        .map_err(|_| RulesTextErrorKind::InvalidProgramShape("catalog resolution program index"))?;
 
     let mut scratch = renderer.cantrip_catalog.borrow_mut();
     let catalog = scratch.get_or_insert_with(|| renderer.catalog.clone());

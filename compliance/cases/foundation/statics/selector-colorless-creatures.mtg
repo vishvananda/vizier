@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.statics.selector_colorless_creatures";
+case = "Tide Drifter raises the toughness of other colorless creatures of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "statics", "persistence:statics-selector-colorless-creatures"];
+covers = ["105.2c", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "428c18aa-b195-4cf2-a1a9-09723b26eb0a" as $drifter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $other_walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  checkpoint;
+  B pass priority;
+}

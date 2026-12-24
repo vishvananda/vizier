@@ -1,5 +1,7 @@
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec};
 
+#[cfg(test)]
 pub(crate) fn source_must_be_blocked_by_all_able() -> (AbilityAst, &'static str, &'static str) {
     must_be_blocked_by_all_able(
         crate::StaticObjectRelation::Source,
@@ -7,6 +9,7 @@ pub(crate) fn source_must_be_blocked_by_all_able() -> (AbilityAst, &'static str,
     )
 }
 
+#[cfg(test)]
 pub(crate) fn attached_must_be_blocked_by_all_able() -> (AbilityAst, &'static str, &'static str) {
     must_be_blocked_by_all_able(
         crate::StaticObjectRelation::AttachedToSource,
@@ -14,6 +17,7 @@ pub(crate) fn attached_must_be_blocked_by_all_able() -> (AbilityAst, &'static st
     )
 }
 
+#[cfg(test)]
 fn must_be_blocked_by_all_able(
     relation: crate::StaticObjectRelation,
     syntax: &'static str,

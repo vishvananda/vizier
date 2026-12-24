@@ -6,8 +6,14 @@
     "13",
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.MOC.darksteel-splicer",
+    "set.MOC.darksteel-splicer-theirs"
+  ]
 }

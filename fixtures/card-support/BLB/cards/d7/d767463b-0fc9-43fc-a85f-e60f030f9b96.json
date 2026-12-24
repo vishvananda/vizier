@@ -5,8 +5,14 @@
   "collector_numbers": [
     "135"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.BLB.flamecache-gecko",
+    "set.BLB.flamecache-gecko-mana"
+  ]
 }

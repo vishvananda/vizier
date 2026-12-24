@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C21.key-to-the-city-open";
+case = "Without a target Key to the City leaves the attacker blockable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Key to the City"];
+covers = ["509.1b", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a242c9bf-dab6-4996-bb3a-b4356f9ed0c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $d1; target_group 1 = []; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $attacker];
+}

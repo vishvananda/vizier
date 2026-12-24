@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.AFR.dragon-s-disciple-ward";
+case = "A controlled Dragon gives the counter and ward one, which the opposing Dragon does not get";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dragon's Disciple"];
+covers = ["614.1c", "702.21a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e5d3574-cc92-434a-a210-fcda906391c8" as $disciple { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $my_dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $their_dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $my_shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $their_shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $disciple;
+  A payment activate $p1;
+  A payment activate $p2;
+  A payment commit;
+  A choose for $disciple choice 0 = 1;
+  A cast $my_shock targeting $their_dragon;
+  A pass priority;
+  B cast $their_shock targeting $my_dragon hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B pass priority;
+}

@@ -14,15 +14,14 @@ import json
 import os
 from pathlib import Path
 import shlex
-import shutil
 import subprocess
 import time
 
 import card_agent_discovery_intake as intake
 import card_agent_discovery_run as run
+import supported_pack
 
 CONTRACT = 'card-discovery-sweep-v1'
-PACK = 'fixtures/cardpacks/supported-playtest.vzc'
 SEEDS = 'seeds.json'
 LEDGER = 'sweeps.jsonl'
 # The wrapper's own bounds; a timer tick stays well inside them.
@@ -115,14 +114,15 @@ def ship_and_ingest(ssh, ralph_runtime, ralph_root, output, execute=shell):
     root = ralph_root.rstrip('/')
     runs, destination = root + '/runs', f'{root}/runs/{output.name}'
     run = json.loads((output / 'run.json').read_text())
-    for key, suffix, name in (('runner', '.runner', 'player_view_discovery'), ('pack', '.vzc', 'pack.vzc')):
+    packed = (intake.RELEASE_SUFFIX, 'pack') if Path(run['pack']).is_dir() else ('.vzc', 'pack.vzc')
+    for key, suffix, name in (('runner', '.runner', 'player_view_discovery'), ('pack', *packed)):
         retained = f'{root}/intake/objects/{run[key + "_sha256"]}{suffix}'
         present = execute(['ssh', '-o', 'BatchMode=yes', ssh, f'test -e {shlex.quote(retained)} && echo yes || echo no'],
                           timeout=60).strip() == 'yes'
         if present:
             run[key] = retained
         else:
-            shutil.copyfile(run[key], output / name)
+            supported_pack.copy(run[key], output / name)
             run[key] = f'{destination}/{name}'
     (output / 'run.json').write_text(json.dumps(run, indent=2) + '\n')
     execute(['ssh', '-o', 'BatchMode=yes', ssh, f'mkdir -p {shlex.quote(runs)}'], timeout=60)
@@ -145,7 +145,7 @@ def replay_cases(runner, cases, output, base):
     """Replay frozen occurrences with the runner built at `base`; None when a case is not on this host."""
     results = []
     for case in cases:
-        if not Path(case['case']).is_file() or not Path(case['pack']).is_file():
+        if not Path(case['case']).is_file() or not Path(case['pack']).exists():
             return None
         passed, result = run.replay_one(runner, Path(case['pack']), case, Path(output) / case['case_id'], base)
         verdict = result.get('verdict') or {}
@@ -229,7 +229,7 @@ def sweep(state, repo, *, ssh, ralph_runtime, ralph_state, ralph_root, games=32,
         resolutions = [{'status': 'resolution failed', 'error': str(error)[:500]}]
     seed = next_seed(state, base)
     output = state / 'runs' / f'{base[:9]}-{seed}'
-    result = run.run(worktree, runner, worktree / PACK, output, seed=seed, games=games, steps=steps,
+    result = run.run(worktree, runner, worktree / supported_pack.pack_path(worktree), output, seed=seed, games=games, steps=steps,
                      game_ms=game_ms, profile=profile)
     # The seed advances once the run exists on disk, whatever it found: a retry must not repeat these games.
     advance_seed(state, base, seed, games)

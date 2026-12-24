@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.battlefield_move.aura_returns_attached_to_entering_creature";
+case = "An Aura card returns attached to the large creature that entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "battlefield-move", "persistence:battlefield-move-aura-returns-attached-to-entering-creature"];
+covers = ["303.4", "400.7", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0131d2ac-d677-45fd-9729-a5428139cb5b" as $fangs { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  mana A = { green: 6 };
+}
+
+actions {
+  A cast $wurm hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $fangs choice 0 = true;
+}

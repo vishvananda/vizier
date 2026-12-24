@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.colossal-dreadmask";
+case = "Colossal Dreadmask enters, creates a Germ and attaches to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Colossal Dreadmask"];
+covers = ["702.92a", "603.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1244902e-1a4e-4d3c-9a55-9be4602e3d2d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+}

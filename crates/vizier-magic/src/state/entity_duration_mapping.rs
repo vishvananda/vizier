@@ -72,6 +72,21 @@ impl<O, T, E, U, G, F> Duration<O, T, E, U, G, F> {
             },
             Self::UntilControllerUntap(target) => Duration::UntilControllerUntap(object(target)?),
             Self::WhileSource(source) => Duration::WhileSource(object(source)?),
+            Self::WhileSourceControlled(source) => Duration::WhileSourceControlled(object(source)?),
+            Self::DuringNextTurn {
+                game,
+                flow,
+                player,
+                created_during,
+            } => {
+                let turn = scope(game, flow, created_during)?;
+                Duration::DuringNextTurn {
+                    game: turn.game,
+                    flow: turn.flow,
+                    player: *player,
+                    created_during: turn.turn,
+                }
+            }
             Self::WhileSourceRemainsTapped {
                 source,
                 tap_state_epoch,

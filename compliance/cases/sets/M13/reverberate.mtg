@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.M13.reverberate";
+case = "Reverberate copies its controller's own sorcery, then copies an instant of the opponent and gives the copy a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Reverberate"];
+covers = ["707.10", "707.10c", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, white: 1 };
+  mana B = { red: 1 };
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $card { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $card2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $blessing hold;
+  A cast $card targeting $blessing hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card2 targeting $bolt hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

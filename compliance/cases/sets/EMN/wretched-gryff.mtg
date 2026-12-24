@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EMN.wretched-gryff";
+case = "Emerge sacrifices a two-mana creature to reduce the cost by two, and casting draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Wretched Gryff"];
+covers = ["702.119a", "601.2f", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "83d0c4bc-aab9-4c14-a7dc-a344fcce4fea" as $gryff { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $gryff choosing { mode_group 1 = [mode 2]; sacrifice = $bears; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.result_objects.returned_haste";
+case = "The creature card that Grave Upheaval puts onto the battlefield gains haste and can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "result-objects", "persistence:result-objects-returned-haste"];
+covers = ["400.7", "608.2c", "702.10b"];
+
+state {
+  card oracle "e5b43523-809a-4baf-b76d-9f59b82846b6" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$bears]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A attack [$bears] at B hold;
+}

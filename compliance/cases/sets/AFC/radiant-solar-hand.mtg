@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.radiant-solar-hand";
+case = "Radiant Solar is discarded from hand for W to venture and gain 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Radiant Solar"];
+covers = ["602.2b", "113.6m", "701.49a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "21a86dcd-03e3-409b-b214-5feed07db584" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+}

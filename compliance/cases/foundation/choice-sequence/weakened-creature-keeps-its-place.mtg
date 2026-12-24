@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.choice_sequence.weakened_creature_keeps_its_place";
+case = "A creature with toughness 0 is still there for the proliferate choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choice-sequence", "persistence:choice-sequence-weakened-creature-keeps-its-place"];
+covers = ["608.2c", "701.34a", "704.3", "704.5f"];
+
+state {
+  card oracle "e4912bc3-bee9-4a2f-a13e-3a99018f8a65" as $ichor { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; counters = {"+1/+1": 1}; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $ichor targeting $giant;
+  checkpoint;
+  A choose for $ichor choice 0 = [$giant];
+}

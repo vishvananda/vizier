@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DSK.mirror-room";
+case = "Mirror Room copies an own creature as a Reflection once, and after Fractured Realm is unlocked a later enters trigger happens twice while the opponent trigger does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Mirror Room // Fractured Realm"];
+covers = ["709.5", "707.2", "707.9", "603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, white: 1, colorless: 8 };
+  mana B = {};
+  card oracle "e7a1c21b-5966-4ce0-a925-0b3cb3c3db00" as $card { owner = A; zone = hand; }
+  card oracle "3faab84f-7055-4554-b948-181928d8d4e2" as $later { owner = A; zone = hand; }
+  card oracle "3faab84f-7055-4554-b948-181928d8d4e2" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $source;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 4;
+  A cast $later;
+  A choose for $later choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

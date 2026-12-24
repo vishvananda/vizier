@@ -39,6 +39,31 @@ A rule has one owner. Extend the typed owner that already expresses the nearest
 behavior before adding a new one, and never key behavior on a card name or
 Oracle ID.
 
+### Oracle lowering reset
+
+The [Oracle lowering reset](../oracle-lowering-reset.md) is open while
+`policy/serialized-boundaries.json` has a `reset` entry.
+
+- Oracle AST lowering lives in `oracle_node` in the compiler. Each AST type
+  has one owner, and the owner matches its enum exhaustively with no wildcard
+  arm. An owner lowers a variant or records a typed refusal.
+- Do not add a matcher, an `AbilityAst`, `EffectSpec` or `EffectPrimitive`
+  variant, a shape-specific renderer, or a card-shaped action, query or
+  selector. The reset deletes these types.
+- When node lowering refuses your card, return `needs_foundation` and name
+  the refusing form and path from the audit
+  (`oracle-grammar-audit`'s `node` field).
+- When the grammar gives the wrong meaning, include the failing input,
+  control, AST path, required operand and references in the handoff. Use
+  the [reference bug process](../oracle-grammar-cutover.md#report-a-reference-bug).
+  The coordinator checks for duplicates and files the issue.
+- A foundation does not move a serialized version and adds no migration
+  record. The integrator moves each changed boundary's versions once per
+  batch. `check` and `audit` refuse a packet that moves one.
+- A retained characterization case may move its command trace. `gates`
+  notes it, and the integrator re-records it. The case's own checks decide
+  whether the behavior is right.
+
 A serialized format is a foundation's to change. `check` and `audit` refuse a
 tree that changes the MTG wire crate, `proto/`, the state codec constants or
 the compatibility ledgers unless the job claims the serialized boundary that
@@ -50,7 +75,9 @@ version constants the claim implies move by exactly one, each with one appended
 `policy/version-migrations.json` record whose `compatibility_test` names tests
 in the tree, no other version constant moves, and a changed `.proto` keeps
 every existing field and enum value with its number. `check` and `audit` refuse
-the tree otherwise (`policy/serialized-boundaries.json`).
+the tree otherwise (`policy/serialized-boundaries.json`). While the
+[lowering reset](#oracle-lowering-reset) is open, the version move belongs to
+the integrator instead.
 
 The cardpack versions in `crates/vizier-content-magic/src/artifact.rs` are the
 integrator's, set once per batch when it recompiles the packs. A new catalog
@@ -86,23 +113,18 @@ Magic concept, it is Magic's.
   `vizier-magic` supplies Magic's hook and vocabulary and keeps its own storage.
   Extend the engine owner that exists before adding one; a second
   implementation of the same procedure in `vizier-magic` is a defect.
-- A game-neutral effect is a shared `EffectPrimitive` variant in
-  `vizier-content-text`, with typed leaves each game supplies; Magic reaches
-  it as `EffectSpec::Primitive`, lowers it through the shared procedure and
-  keeps its existing hash tags and operand encodings, so committed hashes and
-  wire bytes do not move. Never add a Magic-only `EffectSpec` variant for a
-  neutral verb. Shared additional costs, numeric expressions and modes extend
-  `AdditionalCostSpec`, `NumberExpr` and `ModeSpec` the same way. Each
-  compiler still admits only the operand combinations its game supports.
+- During the [lowering reset](#oracle-lowering-reset) an effect is a node
+  lowering owner that emits IR over rule-level actions. `EffectPrimitive`,
+  `AdditionalCostSpec`, `NumberExpr` and `ModeSpec` in `vizier-content-text`
+  get no new variant: the reset removes that crate.
 - Magic's own rules stay in `vizier-magic`, the compiler and `rules_text`:
   combat, mana and autotap, phases and steps, the seven layers, the Magic
   state-based list, keywords, Oracle recognizers and decoders.
 - Rules text: `vizier-content-text` owns shapes, envelopes, the selection
   algebra and selector grammar, and gap diagnostics, and holds no phrases.
-  A clause with a subject or target parses it through `selection` with the
-  game's dialect rows, never by spelling the subject into the form; a missing
-  word is a row in the game's dialect, a missing predicate an extension leaf
-  or a base variant ([shared rules-text grammar](../rules-text-grammar.md)).
+  During the reset, add no form, selector or dialect row to it: the Oracle
+  AST is the parse, and display text comes from
+  [templates](../oracle-lowering-reset.md#rules-text).
 - The shape of a foundation's edit does not change: leaf modules plus
   insertions into the dispatch hubs. A kernel crate never depends on a game
   crate (`check-dependencies` refuses it) and names no Magic concept; a game

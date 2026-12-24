@@ -6,8 +6,19 @@
     "7",
     "286"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.life_amount.payment"
+  ],
+  "set_cases": [
+    "set.MID.brutal-cathar",
+    "set.MID.brutal-cathar-first-strike",
+    "set.MID.brutal-cathar-leaves",
+    "set.MID.brutal-cathar-own",
+    "set.MID.brutal-cathar-transforms",
+    "set.MID.brutal-cathar-ward-decline",
+    "set.MID.brutal-cathar-ward-pay"
+  ]
 }

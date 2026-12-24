@@ -86,7 +86,7 @@ pub(super) fn encode_pending_object_group(
             .inspected
             .iter()
             .map(super::object_choice::encode_inspected)
-            .collect(),
+            .collect::<Wired<_>>()?,
     })
 }
 

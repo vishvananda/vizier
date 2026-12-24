@@ -10,7 +10,19 @@ covers = ["601.3", "602.2b", "608.2c", "701.17a", "702.8"];
 state {
   turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
   priority { holder = A; started_with = B; passed = [B]; }
-  mana A = { colorless: 13 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_9 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_10 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_11 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_12 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_13 { owner = A; controller = A; zone = battlefield; }
   card "Springjaw Trap" as $trap { owner = A; controller = A; zone = hand; }
   card "Springjaw Trap" as $creature_trap { owner = A; controller = A; zone = battlefield; }
   card "Springjaw Trap" as $walker_trap { owner = A; controller = A; zone = battlefield; }

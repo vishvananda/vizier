@@ -296,10 +296,12 @@ pub(crate) fn search_can_fail_to_find_and_rejects_nonbasic_or_opposing_land() {
         let parsed = parse_input(&invalid, "search-near-miss.mtg").unwrap();
         let pack = compiler().compile_fixture(&parsed).unwrap();
         let input = elaborate_input(parsed, &pack).unwrap();
-        let error = execute_fixture(build_fixture(&input, pack).unwrap(), &input)
-            .err()
-            .expect("excluded search answer");
-        assert_eq!(error.kind(), crate::ComplianceErrorKind::Invalid);
+        let result = execute_fixture(build_fixture(&input, pack).unwrap(), &input).unwrap();
+        assert_eq!(result.report.category, CaseCategory::Illegal);
+        assert_eq!(
+            result.report.diagnostic.as_deref(),
+            Some("object-group answer is outside the pending choice")
+        );
         let valid = actions(
             &source,
             "A cast $flashback; A choose for $flashback choice 0 = [$first];",

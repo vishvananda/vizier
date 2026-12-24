@@ -5,8 +5,16 @@
   "collector_numbers": [
     "197"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.MMQ.kyren-legate",
+    "set.MMQ.kyren-legate-no-mountain",
+    "set.MMQ.kyren-legate-no-plains",
+    "set.MMQ.kyren-legate-plains"
+  ]
 }

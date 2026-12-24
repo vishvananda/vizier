@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.borrowed-knowledge";
+case = "Borrowed Knowledge discards the hand and draws as many cards as the opponent holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Borrowed Knowledge"];
+covers = ["701.9a", "121.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0d6507b0-c986-49d1-aea3-77b2cf2a7433" as $spell { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $b2 { owner = B; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $b3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

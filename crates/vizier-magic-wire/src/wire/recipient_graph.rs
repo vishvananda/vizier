@@ -62,6 +62,8 @@ mod life_gain;
 use object_choice::dungeon;
 #[path = "recipient_graph_effect_copy_entry.rs"]
 mod effect_copy_entry;
+#[path = "recipient_graph_entry_selection.rs"]
+mod entry_selection;
 #[path = "recipient_graph_object_choice.rs"]
 mod object_choice;
 use object_choice::{encode_pending_object_choice, semantic_pending_object_choice};
@@ -157,7 +159,7 @@ use turn_codec::{semantic_turn, turn};
 
 /// Version of the graph message's layout and of where handles travel in it.
 /// The graph schema versions the meanings separately.
-pub const RECIPIENT_GRAPH_CODEC_VERSION: u32 = 83;
+pub const RECIPIENT_GRAPH_CODEC_VERSION: u32 = 87;
 /// An encoded graph above this size rejects before decoding.
 pub const MAXIMUM_RECIPIENT_GRAPH_BYTES: usize = 16 * 1024 * 1024;
 
@@ -196,14 +198,7 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
             .iter()
             .map(|row| object_row(row, |handle| handle.0))
             .collect::<Wired<_>>()?,
-        recipient_hand: value
-            .recipient_hand
-            .iter()
-            .map(|card| proto::VisibleHandCard {
-                handle: card.handle.0,
-                definition: card.definition.index(),
-            })
-            .collect(),
+        recipient_hand: visible_private::encode_recipient_hand(&value.recipient_hand)?,
         recipient_outside_game: visible_private::encode_outside_inventory(
             &value.recipient_outside_game,
         ),
@@ -211,10 +206,10 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
             .pending_component_choice
             .as_ref()
             .map(component_choice::encode),
-        visible_other_hands: visible_private::encode_hands(&value.visible_other_hands),
-        revealed_draw: visible_private::encode_revealed(value.revealed_draw),
-        prior_revealed_draws: visible_private::encode_library_cards(&value.prior_revealed_draws),
-        visible_library: visible_private::encode_library_cards(&value.visible_library),
+        visible_other_hands: visible_private::encode_hands(&value.visible_other_hands)?,
+        revealed_draw: visible_private::encode_revealed(value.revealed_draw.as_ref())?,
+        prior_revealed_draws: visible_private::encode_library_cards(&value.prior_revealed_draws)?,
+        visible_library: visible_private::encode_library_cards(&value.visible_library)?,
         library_top_look: value.library_top_look.iter().map(|owner| owner.0).collect(),
         library_cast_sources: library_permissions::encode_sources(&value.library_cast_sources),
         combat: value.combat.as_ref().map(combat).transpose()?,
@@ -247,10 +242,16 @@ pub fn encode_reference_graph(value: &SemanticReferenceGraph) -> Result<Vec<u8>,
             .as_ref()
             .map(encode_pending_targets)
             .transpose()?,
+        resolution_progress: value
+            .resolution_progress
+            .as_ref()
+            .map(value_choice::encode_progress)
+            .transpose()?,
         effect_copy_entry: value
             .effect_copy_entry
             .as_deref()
             .map(effect_copy_entry::encode),
+        entry_selection: entry_selection::encode(value.entry_selection.as_deref()),
         pending_object_choice: value
             .pending_object_choice
             .as_ref()
@@ -573,10 +574,15 @@ pub fn decode_reference_graph(
             .pending_targets
             .map(semantic_pending_targets)
             .transpose()?,
+        resolution_progress: message
+            .resolution_progress
+            .map(value_choice::decode_progress)
+            .transpose()?,
         effect_copy_entry: message
             .effect_copy_entry
             .map(effect_copy_entry::decode)
             .transpose()?,
+        entry_selection: entry_selection::decode(message.entry_selection)?,
         pending_object_choice: message
             .pending_object_choice
             .map(|choice| semantic_pending_object_choice(choice, pack))
@@ -701,6 +707,9 @@ fn validate_decoded_graph(graph: &SemanticReferenceGraph, pack: &CardPack) -> Wi
         .validate_effect_copy_entry()
         .map_err(topology::validation_error)?;
     graph
+        .validate_entry_selection()
+        .map_err(topology::validation_error)?;
+    graph
         .validate_retained_source_candidates()
         .map_err(topology::validation_error)?;
     foretell::validate(graph)?;
@@ -725,6 +734,7 @@ fn encode_zones(zones: &[SemanticZoneState]) -> Wired<Vec<proto::PublicZone>> {
                         definition_rule: 0,
                         handle: emblem.handle.0,
                         definition: Some(super::encode_card_id(emblem.definition)),
+                        created_at: emblem.created_at.0,
                     })
                     .collect(),
                 cards: zone
@@ -772,6 +782,10 @@ fn decode_zones(zones: Vec<proto::PublicZone>, pack: &CardPack) -> Wired<Vec<Sem
                             owner: PlayerId(emblem.owner),
                             definition,
                             handle: AnalysisHandle(emblem.handle),
+                            created_at: SemanticTimestamp(nonzero(
+                                emblem.created_at,
+                                "graph.zone.emblem.created_at",
+                            )?),
                         })
                     })
                     .collect::<Wired<_>>()?,
@@ -1047,6 +1061,34 @@ fn semantic_row<H>(
         return Err(invalid("graph.row.foretold_at"));
     }
     Ok(row)
+}
+
+/// The perpetual record of a concealed card row. A row states no other kind
+/// of designation.
+fn encode_record(rows: &[SemanticDesignation]) -> Wired<Vec<mtg::Designation>> {
+    rows.iter()
+        .map(|row| {
+            if !vizier_magic::perpetual_row_admitted(row) {
+                return Err(invalid("graph.perpetual"));
+            }
+            Ok(encode_designation(&designation(row)?))
+        })
+        .collect()
+}
+
+fn decode_record(
+    rows: Vec<mtg::Designation>,
+    field: &'static str,
+) -> Wired<Vec<SemanticDesignation>> {
+    rows.into_iter()
+        .map(|row| {
+            let row = semantic_designation(&decode_designation(row)?)?;
+            if !vizier_magic::perpetual_row_admitted(&row) {
+                return Err(invalid(field));
+            }
+            Ok(row)
+        })
+        .collect()
 }
 
 fn designation(value: &SemanticDesignation) -> Wired<vizier_magic::state::DesignationState> {

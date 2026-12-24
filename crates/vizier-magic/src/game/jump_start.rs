@@ -20,17 +20,22 @@ pub(super) fn has(pack: &CardPack, face: FaceDefId) -> bool {
 }
 
 pub(super) fn can_cast(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
-    engine.object_in_player_region(object, ZoneKind::Graveyard, player)
-        && engine.owner(object) == Some(player)
-        && engine
-            .card_definition(object)
-            .and_then(|card| engine.pack.catalog().card(card))
-            .is_some_and(|card| {
-                engine.selected_spell_face(object).map_or_else(
-                    || card.faces.iter().any(|face| has(&engine.pack, *face)),
-                    |face| has(&engine.pack, face),
-                )
-            })
+    if !engine.object_in_player_region(object, ZoneKind::Graveyard, player)
+        || engine.owner(object) != Some(player)
+    {
+        return false;
+    }
+    let Some(card) = engine
+        .card_definition(object)
+        .and_then(|card| engine.pack.catalog().card(card))
+    else {
+        return false;
+    };
+    let held = super::casting_abilities::held(engine, object);
+    let has = |face| super::casting_abilities::jump_start(&engine.pack, face, held.as_deref());
+    engine
+        .selected_spell_face(object)
+        .map_or_else(|| card.faces.iter().any(|face| has(*face)), has)
 }
 
 pub(super) fn discard_cost() -> AdditionalCostDefinition {

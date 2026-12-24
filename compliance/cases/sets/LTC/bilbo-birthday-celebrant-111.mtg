@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTC.bilbo-birthday-celebrant-111";
+case = "At 111 life the search ability can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Bilbo, Birthday Celebrant"];
+covers = ["614.1a", "602.5b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, green: 1, colorless: 2 };
+  mana B = {};
+  player A { life = 107; }
+  card oracle "5789520c-e4b2-44b2-b756-3f6b468dc55b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$bear, $crab];
+}

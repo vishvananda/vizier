@@ -101,12 +101,27 @@ fn rebuild_repetition_at_mode(
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let context = super::context::Context::load(engine.rules_query(), object)?;
-    let mut evaluation = super::modal_prefix::rebuild(engine, object, mode_position)?;
+    let position = super::modal_prefix::position(
+        engine,
+        &context,
+        object,
+        mode_position,
+        &|operation| matches!(operation, Operation::ApplyAction { kind: actual, .. } if *actual == kind),
+    )?;
+    let mut evaluation = super::modal_prefix::rebuild(engine, object, position)?;
     let (program, _) = engine
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if kind == ActionKind::Populate
+    let staged = super::staged_prefix::start(
+        engine,
+        &context,
+        object,
+        &mut evaluation,
+        &|operation| matches!(operation, Operation::ApplyAction { kind: actual, .. } if *actual == kind),
+    )?;
+    if !staged
+        && kind == ActionKind::Populate
         && program.operations.iter().any(|op| {
             matches!(
                 op,
@@ -121,11 +136,11 @@ fn rebuild_repetition_at_mode(
     }
     let mut available = 16_384u64;
     for _ in 0..1024 {
-        let before = evaluation.continuation.cursor.root_next;
-        let operation = program
-            .operations
-            .get(before as usize)
-            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        let (depth, before) = super::staged_prefix::place(&evaluation.continuation.cursor);
+        let operation = evaluation
+            .continuation
+            .next_instruction(program)
+            .map_err(|_| EngineFault::InvalidInFlightCursor)?;
         let terminal = matches!(
             operation,
             Operation::ApplyAction {
@@ -164,8 +179,7 @@ fn rebuild_repetition_at_mode(
         if chunk.fizzled
             || chunk.complete
             || cursor.complete
-            || !cursor.frames.is_empty()
-            || cursor.root_next != before + 1
+            || super::staged_prefix::place(cursor) != (depth, before + 1)
         {
             return Err(EngineFault::InvalidInFlightCursor);
         }
@@ -206,8 +220,8 @@ fn rebuild_repetition_at_mode(
                 | EvaluationRequest::CloakSubset(_)
                 | EvaluationRequest::Populate(_)
                 | EvaluationRequest::Proliferate(_)
-                | EvaluationRequest::LearnLesson(_)
-                | EvaluationRequest::Waterbend(_)
+                | EvaluationRequest::OutsideCard(_)
+                | EvaluationRequest::ManaPayment(_)
                 | EvaluationRequest::CounterPayment(_)
                 | EvaluationRequest::EntryDevour(_)
                 | EvaluationRequest::EntryInteger(_)
@@ -228,6 +242,7 @@ fn rebuild_repetition_at_mode(
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
+                | EvaluationRequest::PlayersObjectSelection(_)
                 | EvaluationRequest::PhaseOutSubset(_)
                 | EvaluationRequest::MiracleReveal { .. }
                 | EvaluationRequest::SourceChoice(_)

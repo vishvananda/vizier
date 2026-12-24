@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AER.aether-inspector";
+case = "The entering Inspector gives two energy, and the vigilant attacker pays them for a Servo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Aether Inspector"];
+covers = ["702.20b", "107.14", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9373a176-a5e9-4fdc-906b-bc6aef657e5b" as $card { owner = A; zone = hand; }
+  card oracle "9373a176-a5e9-4fdc-906b-bc6aef657e5b" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old] at B hold;
+  A pass priority; B pass priority;
+  A payment auto;
+}

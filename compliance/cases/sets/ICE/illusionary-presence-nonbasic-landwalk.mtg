@@ -8,6 +8,7 @@ tags = ["set:ICE", "Illusionary Presence", "land-type", "choice", "cumulative-up
 covers = ["503.1", "603.1", "603.2", "603.3", "608.2c", "611.3b", "702.14a", "702.24"];
 
 state {
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   card "Illusionary Presence" as $presence {
     owner = A; controller = A; zone = battlefield;

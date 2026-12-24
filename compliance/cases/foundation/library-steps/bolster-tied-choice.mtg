@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.library_steps.bolster_tied_choice";
+case = "Bolster after destruction lets the controller choose among tied creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "library-steps", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.39a"];
+
+state {
+  card oracle "9812bdf9-98b6-4b4d-8381-a7bbb25069d8" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $drake;
+  A choose for $spell choice 0 = [$second];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SPM.rhino-barreling-brute-haste";
+case = "Rhino attacks the turn it is cast and its own mana value of seven lets it draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Rhino, Barreling Brute"];
+covers = ["702.10b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 3 }; mana B = {};
+  card oracle "9a6bf8a3-7640-4890-ac62-d5028f41978b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

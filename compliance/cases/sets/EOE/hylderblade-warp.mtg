@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EOE.hylderblade-warp";
+case = "Hylderblade attaches at your end step after a spell was warped this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Hylderblade"];
+covers = ["603.4", "702.185a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "64ca59b8-6e90-46c8-8047-6172b9c84226" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94c9aea7-564d-4fc8-ae14-7b22cba18b95" as $mechan { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mechan choosing { mode_group 1 = [mode 2]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $one;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "35"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.SOC.sun-titan",
+    "set.SOC.sun-titan-four",
+    "set.SOC.sun-titan-three"
+  ]
 }

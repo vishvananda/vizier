@@ -5,8 +5,15 @@
   "collector_numbers": [
     "215"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.TSP.scryb-ranger",
+    "set.TSP.scryb-ranger-twice",
+    "set.TSP.scryb-ranger-untap"
+  ]
 }

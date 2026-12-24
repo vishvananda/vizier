@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.combat3.defender_without_enchantment";
+case = "Godhunter Octopus cannot attack a player who controls no enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-defender-without-enchantment"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "930b48b8-dbd1-4109-9eaa-7d7e9a04fa5b" as $octopus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  checkpoint;
+  A attack [$octopus] at B;
+}

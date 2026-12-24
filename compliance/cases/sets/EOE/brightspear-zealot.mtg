@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EOE.brightspear-zealot";
+case = "Brightspear Zealot attacks with two power after one spell of its controller, stays untapped, and gets +2/+0 with the second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Brightspear Zealot"];
+covers = ["611.3a", "613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31a0c9a2-c9bd-47f7-872b-a43fb64d873c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $theirshock targeting A;
+  A attack [$card] at B;
+  A cast $shock targeting B;
+}

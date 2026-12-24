@@ -5,8 +5,15 @@
   "collector_numbers": [
     "305"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.LRW.glen-elendra-pranksters",
+    "set.LRW.glen-elendra-pranksters-block",
+    "set.LRW.glen-elendra-pranksters-unblocked"
+  ]
 }

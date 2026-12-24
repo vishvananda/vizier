@@ -15,7 +15,8 @@ state {
   card "Militant Monk" as $monk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Lightning Bolt" as $first_damage { owner = A; controller = A; zone = A.hand; }
   card "Lightning Bolt" as $second_damage { owner = A; controller = A; zone = A.hand; }
-  mana A = { red: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

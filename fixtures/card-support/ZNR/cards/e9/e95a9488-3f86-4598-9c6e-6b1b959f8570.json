@@ -6,8 +6,18 @@
     "72",
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.ZNR.nimble-trapfinder",
+    "set.ZNR.nimble-trapfinder-cleric",
+    "set.ZNR.nimble-trapfinder-itself",
+    "set.ZNR.nimble-trapfinder-party",
+    "set.ZNR.nimble-trapfinder-taken",
+    "set.ZNR.nimble-trapfinder-warrior"
+  ]
 }

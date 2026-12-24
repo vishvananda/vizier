@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SHM.merrow-grimeblotter";
+case = "Merrow Grimeblotter untaps to give a creature minus two power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Merrow Grimeblotter"];
+covers = ["107.6", "602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4e9a63d2-b48b-4740-95ba-7966ada95baf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $wurm;
+}

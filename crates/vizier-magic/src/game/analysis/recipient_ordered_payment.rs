@@ -83,6 +83,7 @@ pub fn supports_ordered_resolution_mana_payment(
         | SemanticPendingSubject::ActivatedAbility { .. }
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::CombatDeclaration
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary => false,
     }
 }

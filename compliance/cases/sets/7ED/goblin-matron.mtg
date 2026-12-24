@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.7ED.goblin-matron";
+case = "Goblin Matron finds a Goblin card that is not a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Goblin Matron"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "145737a7-c597-4dec-b752-207c2d0501e3" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $gathering_w;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears_w;
+    card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $found;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain_w;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

@@ -15,8 +15,9 @@ state {
   card "Leopard-Spotted Jiao" as $fodder0 { owner = A; zone = graveyard; }
   card "Leopard-Spotted Jiao" as $fodder1 { owner = A; zone = graveyard; }
   card "Leopard-Spotted Jiao" as $fodder2 { owner = A; zone = graveyard; }
-  mana A = { black: 1, colorless: 1 };
-  mana B = { green: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

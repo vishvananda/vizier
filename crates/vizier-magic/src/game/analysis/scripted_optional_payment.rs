@@ -8,6 +8,7 @@ pub(super) fn election(choice: &ManaPaymentChoice) -> Result<Kind, SimulationErr
         ManaPaymentChoice::Teamwork => Ok(Kind::Teamwork),
         ManaPaymentChoice::Bargain => Ok(Kind::Bargain),
         ManaPaymentChoice::Kick => Ok(Kind::Kick),
+        ManaPaymentChoice::KickSecond => Ok(Kind::KickSecond),
         ManaPaymentChoice::Buyback => Ok(Kind::Buyback),
         ManaPaymentChoice::Pay(_)
         | ManaPaymentChoice::AutoPay { .. }

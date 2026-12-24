@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOS.infirmary-healer";
+case = "The Healer enters prepared, and the copy of Stream of Life with X equal to 4 gives B four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Infirmary Healer // Stream of Life"];
+covers = ["614.1c", "107.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "4cbbdebc-b807-4d7b-92dd-312637d2a5de" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting B choosing { variable x = 4; };
+}

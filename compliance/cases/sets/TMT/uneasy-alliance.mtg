@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.uneasy-alliance";
+case = "Uneasy Alliance is sacrificed for five mana to exile the enchanted creature and create a black Ninja token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Uneasy Alliance"];
+covers = ["303.4a", "602.2b", "701.21a", "701.13a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "989b93fe-cad0-4890-a228-8a20ca666f10" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A activate $card ability printed 3;
+}

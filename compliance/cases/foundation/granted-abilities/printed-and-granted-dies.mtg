@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.granted_abilities.printed_and_granted_dies";
+case = "A creature with a printed dies trigger gains the same text and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "zone-change", "persistence:granted-abilities-printed-and-granted-dies"];
+covers = ["113.2c", "603.2", "603.3b", "603.10a", "613.1f"];
+
+state {
+  card oracle "df4569d7-ee75-4ba0-bbc3-7766ac686523" as $crab { owner = A; controller = A; zone = battlefield; }
+  card oracle "3fc640dd-6292-4d36-82fb-bd366bc00bd3" as $scarring { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_draw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_draw { owner = A; zone = library; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $scarring targeting $crab;
+  A cast $murder targeting $crab hold;
+  A pass priority;
+  B pass priority;
+  A choose for $crab choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

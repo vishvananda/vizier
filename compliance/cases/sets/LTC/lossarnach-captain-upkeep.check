@@ -1,0 +1,12 @@
+legal;
+$created_token_1.subtypes = ["Human", "Soldier"];
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+$t1.tapped = true;
+$blocker.zone = B.graveyard;
+$card.zone = battlefield;
+$card.damage = 0;
+$draw.zone = A.hand;
+battlefield.objects = [$card, $t1, $created_token_1];

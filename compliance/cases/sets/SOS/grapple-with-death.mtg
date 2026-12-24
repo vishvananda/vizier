@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOS.grapple-with-death";
+case = "Grapple with Death destroys an artifact and a creature, and its controller gains one life each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Grapple with Death"];
+covers = ["115.1a", "119.3", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "dced5cab-1438-4264-b44c-54dc37ec73d3" as $g1 { owner = A; zone = hand; }
+  card oracle "dced5cab-1438-4264-b44c-54dc37ec73d3" as $g2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $g1 targeting $bauble;
+  A cast $g2 targeting $bear;
+}

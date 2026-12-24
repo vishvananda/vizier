@@ -23,19 +23,20 @@ fn restriction_fixture_binds_every_supported_value_and_retained_evidence() {
     crate::compiler_deck_copies::tests::permission_roundtrips_hashes_and_renders_from_catalog_metadata();
     crate::compiler_commander::tests::permissions_survive_artifact_roundtrip_and_render_from_typed_metadata();
     let input = cards();
-    let expected = [
-        CardCastingRestriction::OpponentTurnBeforeAttackers,
-        CardCastingRestriction::DeclareBlockersStep,
-        CardCastingRestriction::CombatBeforeBlockers,
-        CardCastingRestriction::CombatOnYourTurnBeforeBlockers,
-        CardCastingRestriction::BeforeCombatDamage,
-        CardCastingRestriction::DeclareAttackersStep,
-        CardCastingRestriction::BeforeBlockers,
-        CardCastingRestriction::OpponentUpkeep,
-        CardCastingRestriction::ControlledSnowLand,
-        CardCastingRestriction::NoPermanentNamedOnBattlefield,
-    ];
     for (index, card) in input.iter().enumerate() {
+        // The first nine clauses are conditions of the spell, not fields of the card.
+        if index < 9 {
+            assert!(card.frame_syntax.is_empty());
+            assert!(card.card.casting_restrictions.is_empty());
+            assert_eq!(
+                card.abilities
+                    .iter()
+                    .filter(|ability| ability.mechanic_id == "casting.condition")
+                    .count(),
+                1
+            );
+            continue;
+        }
         assert_eq!(card.frame_syntax.len(), 1);
         let origin = &card.frame_syntax[0];
         let source = origin.value();
@@ -45,19 +46,14 @@ fn restriction_fixture_binds_every_supported_value_and_retained_evidence() {
             origin.identity().fixtures,
             ["fixtures/cards/registered-card-restrictions.jsonl"]
         );
-        if let Some(restriction) = expected.get(index) {
+        if index == 9 {
             assert_eq!(
                 source.subject,
-                FrameSyntaxSubject::CastingRestriction(*restriction)
+                FrameSyntaxSubject::CastingRestriction(
+                    CardCastingRestriction::NoPermanentNamedOnBattlefield
+                )
             );
-            assert_eq!(
-                origin.identity().id,
-                if index == 9 {
-                    "mtg.frame.casting-restriction.named"
-                } else {
-                    "mtg.frame.casting-restriction.canonical"
-                }
-            );
+            assert_eq!(origin.identity().id, "mtg.frame.casting-restriction.named");
         } else {
             assert_eq!(
                 source.subject,
@@ -81,7 +77,7 @@ fn restriction_fixture_binds_every_supported_value_and_retained_evidence() {
         crate::CatalogRulesTextPolicy::RequireComplete,
     )
     .unwrap();
-    assert_eq!(admitted.frame_syntax.records.len(), 12);
+    assert_eq!(admitted.frame_syntax.records.len(), 3);
     assert_eq!(admitted.catalog, catalog(input.clone()));
     let evidence = crate::draft_evidence(&input).unwrap();
     let bytes = crate::compile_oracle_fixture_artifact(FIXTURE, &evidence).unwrap();
@@ -94,13 +90,13 @@ fn restriction_fixture_binds_every_supported_value_and_retained_evidence() {
 fn restriction_bindings_refuse_missing_or_replaced_card_fields() {
     let input = cards();
     let original = catalog(input.clone());
-    for index in [0, 10] {
+    for index in [9, 10] {
         let mut changed = original.clone();
-        if index == 0 {
+        if index == 9 {
             changed.cards[index].casting_restrictions.clear();
             changed.cards[index]
                 .casting_restrictions
-                .insert(CardCastingRestriction::ControlledSnowLand);
+                .insert(CardCastingRestriction::BeforeCombatDamage);
         } else {
             changed.cards[index].deck_restrictions.clear();
         }
@@ -110,12 +106,12 @@ fn restriction_bindings_refuse_missing_or_replaced_card_fields() {
         source[index].card.deck_restrictions.clear();
         assert!(prepare(&source).is_err());
     }
-    let altered = compile(&FIXTURE.lines().next().unwrap().replace(
-        "during an opponent's turn, before attackers are declared",
-        "if you control a snow land",
+    let altered = compile(&FIXTURE.lines().nth(9).unwrap().replace(
+        "only if no permanents named Restriction Probe 9 are on the battlefield",
+        "only before the combat damage step",
     ));
     let admitted = catalog(vec![altered]);
-    assert!(bind(prepare(&input[..1]).unwrap(), &admitted).is_err());
+    assert!(bind(prepare(&input[9..10]).unwrap(), &admitted).is_err());
 }
 #[test]
 fn split_face_restrictions_keep_source_order_and_card_ownership() {
@@ -127,12 +123,8 @@ fn split_face_restrictions_keep_source_order_and_card_ownership() {
             {"name": "Right", "type_line": "Instant", "mana_cost": "{U}", "oracle_text": "Draw a card.\nRemove this card from your deck before playing if you're not playing for ante."},
         ],
     });
-    let failure = crate::compile_oracle_fixture(&source.to_string(), &default_ruleset().unwrap())
+    crate::compile_oracle_fixture(&source.to_string(), &default_ruleset().unwrap())
         .expect_err("cast restriction needs a face-local field");
-    assert!(failure.diagnostics.iter().any(|diagnostic| {
-        diagnostic.face == Some(0)
-            && diagnostic.detail == "casting restriction requires a face-local catalog field"
-    }));
 
     source["card_faces"][0]["oracle_text"] = "Kicker {2}\nDraw a card.".into();
     let card = compile(&source.to_string());
@@ -188,7 +180,7 @@ fn restriction_near_misses_refuse_and_structured_rules_claim_no_parsed_origin() 
     let crate::AbilityAst::SpellEffects(ref mut spell) = ast else {
         panic!("expected spell")
     };
-    spell.casting_restriction = Some(CardCastingRestriction::ControlledSnowLand);
+    spell.casting_restriction = Some(CardCastingRestriction::DeclareBlockersStep);
     let mut source: crate::CardSource =
         serde_json::from_str(FIXTURE.lines().next().unwrap()).unwrap();
     source.oracle_text = None;
@@ -205,7 +197,7 @@ fn restriction_near_misses_refuse_and_structured_rules_claim_no_parsed_origin() 
     assert!(
         card.card
             .casting_restrictions
-            .contains(&CardCastingRestriction::ControlledSnowLand)
+            .contains(&CardCastingRestriction::DeclareBlockersStep)
     );
     assert!(card.frame_syntax.is_empty());
     assert!(

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLB.glidedive-duo";
+case = "When Glidedive Duo enters, each opponent loses 2 life and its controller gains 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Glidedive Duo"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "33c06c11-8d0a-45ce-adea-c9a7a8ac8779" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

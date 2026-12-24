@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOS.postmortem-professor";
+case = "Postmortem Professor drains on attack and returns from the graveyard by exiling an instant and, for another copy, a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Postmortem Professor"];
+covers = ["603.2", "119.3", "602.2b", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "0859d16e-2a1f-4b48-8687-99af8a8bdb38" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0859d16e-2a1f-4b48-8687-99af8a8bdb38" as $r1 { owner = A; zone = graveyard; }
+  card oracle "0859d16e-2a1f-4b48-8687-99af8a8bdb38" as $r2 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $r1 ability printed 3 choosing { exile = $instant; };
+  A activate $r2 ability printed 3 choosing { exile = $sorcery; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

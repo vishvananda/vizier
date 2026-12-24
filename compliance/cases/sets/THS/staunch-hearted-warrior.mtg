@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THS.staunch-hearted-warrior";
+case = "The Warrior gets two counters for a spell on itself and none for a spell on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Staunch-Hearted Warrior"];
+covers = ["603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "aa6244fb-e1f1-4b53-b530-a8c9d0712a5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g1 targeting $bear;
+  A cast $g2 targeting $card;
+}

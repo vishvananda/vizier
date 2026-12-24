@@ -21,7 +21,12 @@ state {
   card "Mountain" as $mountain2 { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $mountain3 { owner = A; controller = A; zone = battlefield; }
   card "Mountain" as $mountain4 { owner = A; controller = A; zone = battlefield; }
-  mana A = { colorless: 5, red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

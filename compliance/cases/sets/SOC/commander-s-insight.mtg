@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOC.commander-s-insight";
+case = "A target player who cast a commander twice from the command zone draws X of one plus two more cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Commander's Insight"];
+covers = ["903.8", "121.1", "107.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = { red: 2, black: 2, colorless: 5 };
+  card oracle "54d7d7f8-22cd-4859-b203-924d248b422b" as $card { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $boss { owner = B; zone = command; commander = B; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  B cast $boss;
+  B cast $murder targeting $boss;
+  B choose for $boss choice 0 = [$boss];
+  B cast $boss;
+  B pass priority;
+  A cast $card targeting B choosing { variable x = 1; };
+}

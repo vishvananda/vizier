@@ -23,6 +23,35 @@ pub(super) fn evaluate(
     Ok(())
 }
 
+/// One creation event of one token for each repetition (rule 701.16a).
+pub(super) fn evaluate_separately(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [definition, controller, times] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            vizier_rules::ActionKind::CreateTokensSeparately,
+        ));
+    };
+    let times = int_value(registers, times.index)?.max(0);
+    if times > i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(EvaluationError::InvalidTokenCount(times));
+    }
+    for _ in 0..times {
+        effects.push(ProgramEffect::CreateToken {
+            definition: super::super::token_definition_value(registers, definition.index)?,
+            creation_colors: None,
+            creation_x: None,
+            controller: player_value(registers, controller.index)?,
+            count: 1,
+            attacking: crate::game::evaluator::TokenAttack::Not,
+            tapped: false,
+        });
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 pub(crate) mod tests {
     use super::super::super::tests::NoQueries;

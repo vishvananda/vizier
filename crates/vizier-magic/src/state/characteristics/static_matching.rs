@@ -3,13 +3,22 @@ use super::{
     AbilityKind, AbilityZone, CardSubstrate, CharacteristicError, CharacteristicRules,
     CurrentCharacteristics, DefinitionCatalog, MagicState, MatchingStaticContribution, ObjectId,
     ObjectRole, StaticOperation, card_owner, condition_text, derive_before_power_toughness,
-    derive_before_power_toughness_without_static, static_selector, static_selector_matches,
-    static_source_abilities, substitute_permanent_condition, substitute_static_operation,
+    derive_before_power_toughness_without_static, static_granted, static_selector,
+    static_selector_matches, static_source_abilities, substitute_permanent_condition,
+    substitute_static_operation,
 };
 use crate::state::{ObjectState, Timestamp, ZoneKind};
+use vizier_content_magic::StaticObjectFilter;
 
 #[path = "retained_static_matching.rs"]
 pub(super) mod retained;
+
+/// The zone and timestamp of a spell that is the source of a contribution to
+/// itself. A spell supplies no other object.
+fn own_spell_scope(source: &ObjectState) -> Option<(AbilityZone, Timestamp)> {
+    matches!(source.role, ObjectRole::Spell(_))
+        .then_some((AbilityZone::Stack, source.entered_location_at))
+}
 
 pub(crate) fn source_scope(
     state: &MagicState,
@@ -38,13 +47,45 @@ pub(crate) fn source_scope(
             };
             Some((zone, source.entered_location_at))
         }
+        // Each emblem is its own object with its own timestamp (613.7).
+        ObjectRole::Emblem { .. } => Some((AbilityZone::Command, source.entered_location_at)),
         ObjectRole::Permanent(_)
         | ObjectRole::ZoneCard
         | ObjectRole::Spell(_)
         | ObjectRole::StackAbility(_)
-        | ObjectRole::InherentAbility(_)
-        | ObjectRole::Emblem { .. } => None,
+        | ObjectRole::InherentAbility(_) => None,
     }
+}
+
+/// Which sources a match reads.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct MatchingScope {
+    pub(super) sources: crate::state::StaticContributionSourceScope,
+    pub(super) include_retained: bool,
+    /// Read granted static abilities too. Only the layers from layer 6 ask.
+    pub(super) granted: bool,
+    /// Leave the keyword of a layer 6 grant to the layer, which learns what
+    /// each object has there (rule 613.8a). Every other reader passes the
+    /// characteristics after the layer.
+    pub(super) defer_keywords: bool,
+}
+
+/// The grants whose selector can read a keyword of the same layer. A static
+/// keyword grant is a modifier that carries the keyword.
+const fn grants_in_the_ability_layer(operation: &StaticOperation) -> bool {
+    matches!(
+        operation,
+        StaticOperation::GrantSelectedKeyword(_)
+            | StaticOperation::ModifyPowerToughness {
+                keyword: Some(_),
+                ..
+            }
+            | StaticOperation::GrantAbility {
+                independent: false,
+                only_if_no_rampage: false,
+                ..
+            }
+    )
 }
 
 pub(super) fn matching_static_contributions<'a>(
@@ -60,9 +101,69 @@ pub(super) fn matching_static_contributions<'a>(
         rules,
         object,
         current,
-        crate::state::StaticContributionSourceScope::All,
-        true,
+        MatchingScope {
+            sources: crate::state::StaticContributionSourceScope::All,
+            include_retained: true,
+            granted: true,
+            defer_keywords: false,
+        },
     )
+}
+
+/// The contributions of the rules that `asks` names which match `object` and
+/// whose guards hold now (rule 611.3a). The reader of a rule comes here, so
+/// no rule applies without its guard.
+pub(super) fn rule_contributions<'a>(
+    state: &MagicState,
+    catalog: &'a DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+    asks: impl Fn(&StaticOperation) -> bool,
+) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut held = Vec::new();
+    for contribution in matching_static_contributions(state, catalog, rules, object, current)? {
+        if asks(&contribution.operation) && contribution.condition_holds(&mut query)? {
+            held.push(contribution);
+        }
+    }
+    Ok(held)
+}
+
+/// Whether static contributions can apply to the object, and its permanent
+/// state when it is one.
+fn takes_contributions(target: &ObjectState) -> bool {
+    match &target.role {
+        ObjectRole::Permanent(permanent) => !permanent.phased_out,
+        ObjectRole::ZoneCard => target
+            .representation
+            .card_like()
+            .is_some_and(|card| !matches!(&card.substrate, CardSubstrate::Token { .. })),
+        ObjectRole::Spell(_) => true,
+        ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => false,
+    }
+}
+
+/// The keyword that a selector asks of the objects it describes.
+fn filtered_keyword(
+    catalog: &DefinitionCatalog,
+    filter: Option<&StaticObjectFilter>,
+) -> Option<vizier_content_magic::KeywordAbilityId> {
+    match filter {
+        Some(StaticObjectFilter::HasKeyword(keyword)) => {
+            catalog.registries.keywords.id_for(keyword.oracle_name())
+        }
+        Some(
+            StaticObjectFilter::AnyCounter
+            | StaticObjectFilter::Counter(_)
+            | StaticObjectFilter::Modified
+            | StaticObjectFilter::State(_),
+        )
+        | None => None,
+    }
 }
 
 pub(super) fn matching_static_contributions_for_scope<'a>(
@@ -71,42 +172,51 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
     rules: &CharacteristicRules,
     object: ObjectId,
     current: &CurrentCharacteristics,
-    scope: crate::state::StaticContributionSourceScope,
-    include_retained: bool,
+    MatchingScope {
+        sources: scope,
+        include_retained,
+        granted,
+        defer_keywords,
+    }: MatchingScope,
 ) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
+    #[cfg(any(test, feature = "runtime-profiling"))]
+    crate::state::profile::record_static_contribution_match();
     let target = state
         .objects()
         .get(object)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let target_permanent = match &target.role {
-        ObjectRole::Permanent(permanent) if !permanent.phased_out => Some(permanent),
-        ObjectRole::Permanent(_) => return Ok(Vec::new()),
-        ObjectRole::ZoneCard
-            if target
-                .representation
-                .card_like()
-                .is_some_and(|card| !matches!(&card.substrate, CardSubstrate::Token { .. })) =>
-        {
-            None
-        }
-        ObjectRole::Spell(_) => None,
-        ObjectRole::ZoneCard
-        | ObjectRole::StackAbility(_)
-        | ObjectRole::InherentAbility(_)
-        | ObjectRole::Emblem { .. } => {
-            return Ok(Vec::new());
-        }
+    if !takes_contributions(target) {
+        return Ok(Vec::new());
+    }
+    let target_permanent = if let ObjectRole::Permanent(permanent) = &target.role {
+        Some(permanent)
+    } else {
+        None
     };
 
     let mut contributions = Vec::new();
-    for source_id in state.static_contribution_sources_for_object(catalog, rules, scope, object)? {
+    let granted = if granted {
+        static_granted::statics(state, catalog, rules, target.game)?
+    } else {
+        None
+    };
+    let mut sources =
+        state.static_contribution_sources_for_object(catalog, rules, scope, object)?;
+    if let Some(granted) = &granted {
+        granted.add_sources(&mut sources, object);
+    }
+    for source_id in sources {
         let Some(source) = state.objects().get(source_id) else {
             continue;
         };
         if source.game != target.game {
             continue;
         }
-        let Some((source_zone, source_timestamp)) = source_scope(state, source) else {
+        let Some((source_zone, source_timestamp)) = source_scope(state, source).or_else(|| {
+            (source_id == object)
+                .then(|| own_spell_scope(source))
+                .flatten()
+        }) else {
             continue;
         };
         let source_current =
@@ -118,7 +228,23 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
             continue;
         };
         let text_substitutions = &source_current.text_substitutions;
-        for &ability_id in &source_current.abilities {
+        // A permanent and an emblem affect every object that their abilities
+        // describe (rule 113.6).
+        let in_play = source_zone == AbilityZone::Battlefield
+            || matches!(source.role, ObjectRole::Emblem { .. });
+        let granted_here = granted
+            .as_ref()
+            .map_or(&[][..], |granted| granted.of(source_id));
+        let abilities = source_current
+            .abilities
+            .iter()
+            .map(|&ability| (ability, source_timestamp, false))
+            .chain(
+                granted_here
+                    .iter()
+                    .map(|granted| (granted.ability, granted.timestamp, true)),
+            );
+        for (ability_id, ability_timestamp, is_granted) in abilities {
             let ability = catalog
                 .ability(ability_id)
                 .ok_or(CharacteristicError::UnknownAbility)?;
@@ -131,15 +257,19 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
             {
                 continue;
             }
+            // So does a card whose ability states its zone (rule 113.6b). An
+            // ability of every zone supplies only its own card there.
+            let supplies_others = in_play || ability.active_zones.zones.contains(&source_zone);
             for (ordinal, contribution) in ability.static_contributions.iter().enumerate() {
-                let selector = condition_text::substitute_static_selector(
+                let mut selector = condition_text::substitute_static_selector(
                     catalog,
                     &contribution.selector,
                     text_substitutions,
                 )?;
-                let self_grant = object == source_id
-                    && selector.object_relation
-                        == vizier_content_magic::StaticObjectRelation::Source;
+                let self_grant =
+                    object == source_id && selector.object_relation.describes_source_alone();
+                // A zone domain describes objects that are not permanents.
+                let zones = selector.object_relation.zone_domain().is_some();
                 let spell_grant = selector.spell_grant_filter().is_some_and(|filter| {
                     matches!(target.role, ObjectRole::Spell(_))
                         && filter.matches(catalog, &current.type_line)
@@ -153,16 +283,28 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                         .id_for("Creature")
                         .is_some_and(|creature| selector.permanent_types.as_slice() == [creature]);
                 // Nonpermanent sources only grant their own zone-scoped abilities.
-                if source_zone != AbilityZone::Battlefield && !self_grant {
+                if !supplies_others && !self_grant {
                     continue;
                 }
                 if target_permanent.is_none()
                     && !self_grant
+                    && !zones
                     && !spell_grant
                     && !graveyard_grant
                     && !static_selector::is_unrestricted(&selector)
                 {
                     continue;
+                }
+                let required = filtered_keyword(catalog, selector.object_filter.as_ref());
+                // A keyword that the catalog does not name is on no object,
+                // so its selector stays and selects nothing.
+                if defer_keywords
+                    && required.is_some()
+                    && catalog
+                        .static_operations(contribution.program)
+                        .is_ok_and(|operations| operations.iter().all(grants_in_the_ability_layer))
+                {
+                    selector.to_mut().object_filter = None;
                 }
                 if !contribution_matches(
                     state,
@@ -178,42 +320,23 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                 let operations = catalog
                     .static_operations(contribution.program)
                     .map_err(|_| CharacteristicError::UnknownEffectOperation)?;
-                let grants_self = self_grant
-                    && operations
-                        .iter()
-                        .all(|operation| matches!(operation, StaticOperation::GrantAbility { .. }));
-                let grants_spell = spell_grant
-                    && operations
-                        .iter()
-                        .all(|operation| matches!(operation, StaticOperation::GrantAbility { .. }));
-                // Zone-card selection is limited to actual graveyard activated
-                // abilities. It must not allow arbitrary static changes to cards.
-                let grants_graveyard = graveyard_grant
-                    && !operations.is_empty()
-                    && operations.iter().all(|operation| match operation {
-                        StaticOperation::GrantAbility {
-                            ordinal,
-                            independent: false,
-                            only_if_no_rampage: false,
-                        } => catalog
-                            .ability_on_owner(ability.owner, *ordinal)
-                            .and_then(|id| catalog.ability(id))
-                            .is_some_and(|granted| {
-                                granted.kind == AbilityKind::Activated
-                                    && granted.active_zones.zones == [AbilityZone::Graveyard]
-                            }),
-                        _ => false,
-                    });
-                if (source_zone != AbilityZone::Battlefield && !grants_self)
-                    || (target_permanent.is_none()
-                        && !grants_self
-                        && !grants_spell
-                        && !grants_graveyard
-                        && operations != [StaticOperation::AddSourceChosenColor])
-                {
+                if !zone_admits_operations(
+                    catalog,
+                    ability,
+                    operations,
+                    (supplies_others, target_permanent.is_some()),
+                    (self_grant, spell_grant, graveyard_grant),
+                    zones,
+                ) {
                     continue;
                 }
-                if static_source_abilities::abilities_removed(
+                // A granted ability already accounts for each loss of all
+                // abilities, in timestamp order.
+                if is_granted {
+                    if !static_source_abilities::applies_from_a_grant(operations) {
+                        continue;
+                    }
+                } else if static_source_abilities::abilities_removed(
                     state,
                     catalog,
                     rules,
@@ -249,27 +372,18 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                         source_controller,
                         source_ability: ability_id,
                         source_position: (ability.ordinal, ordinal, operation_ordinal),
-                        timestamp: source_timestamp,
-                        selected_keyword: match &operation {
-                            StaticOperation::GrantSelectedKeyword(keyword)
-                            | StaticOperation::RemoveSelectedKeyword(keyword)
-                            | StaticOperation::ModifyPowerToughness {
-                                keyword: Some(keyword),
-                                ..
-                            } => catalog
-                                .registries
-                                .keywords
-                                .id_for(keyword.oracle_name())
-                                .map(|keyword| {
-                                    super::substitute_landwalk_keyword(
-                                        catalog,
-                                        keyword,
-                                        text_substitutions,
-                                    )
-                                }),
-                            _ => None,
+                        // What a card states about itself applies first in
+                        // its layer (rule 613.3).
+                        timestamp: if self_grant && zones {
+                            Timestamp(0)
+                        } else {
+                            ability_timestamp
                         },
+                        selected_keyword: selected_keyword(catalog, &operation, text_substitutions),
+                        required_keyword: required
+                            .filter(|_| grants_in_the_ability_layer(&operation)),
                         operation,
+                        value: contribution.value,
                         condition: contribution
                             .condition
                             .as_ref()
@@ -301,6 +415,90 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
     Ok(contributions)
 }
 
+/// Whether the zones of the source and the target admit these operations. A
+/// source that is not in play, or a target that is not a permanent, takes only
+/// the grants that name it.
+fn zone_admits_operations(
+    catalog: &DefinitionCatalog,
+    ability: &vizier_content_magic::AbilityDefinition,
+    operations: &[StaticOperation],
+    (supplies_others, on_permanent): (bool, bool),
+    (self_grant, spell_grant, graveyard_grant): (bool, bool, bool),
+    zones: bool,
+) -> bool {
+    let grants_self = self_grant
+        && operations
+            .iter()
+            .all(|operation| matches!(operation, StaticOperation::GrantAbility { .. }));
+    // A spell takes an ability or a keyword, such as lifelink or deathtouch
+    // for the damage that it deals (CR 613.1f). A printed keyword grant is a
+    // change of zero power and toughness that carries the keyword.
+    let grants_spell = spell_grant
+        && operations.iter().all(|operation| {
+            matches!(
+                operation,
+                StaticOperation::GrantAbility { .. }
+                    | StaticOperation::GrantKeyword { .. }
+                    | StaticOperation::GrantSelectedKeyword(_)
+                    | StaticOperation::ModifyPowerToughness {
+                        power: 0,
+                        toughness: 0,
+                        keyword: Some(_),
+                    }
+            )
+        });
+    // Zone-card selection is limited to actual graveyard activated
+    // abilities. It must not allow arbitrary static changes to cards.
+    let grants_graveyard = graveyard_grant
+        && !operations.is_empty()
+        && operations.iter().all(|operation| match operation {
+            StaticOperation::GrantAbility {
+                ordinal,
+                independent: false,
+                only_if_no_rampage: false,
+            } => catalog
+                .ability_on_owner(ability.owner, *ordinal)
+                .and_then(|id| catalog.ability(id))
+                .is_some_and(|granted| {
+                    granted.kind == AbilityKind::Activated
+                        && granted.active_zones.zones == [AbilityZone::Graveyard]
+                }),
+            _ => false,
+        });
+    let supplied = supplies_others || grants_self || (self_grant && zones);
+    let recipient = on_permanent
+        || zones
+        || grants_self
+        || grants_spell
+        || grants_graveyard
+        || operations == [StaticOperation::AddSourceChosenColor];
+    supplied && recipient
+}
+
+/// The keyword that an operation on one selected keyword names, after text
+/// changes.
+fn selected_keyword(
+    catalog: &DefinitionCatalog,
+    operation: &StaticOperation,
+    text_substitutions: &[crate::state::TextWordSubstitution],
+) -> Option<vizier_content_magic::KeywordAbilityId> {
+    match operation {
+        StaticOperation::GrantSelectedKeyword(keyword)
+        | StaticOperation::RemoveSelectedKeyword(keyword)
+        | StaticOperation::ModifyPowerToughness {
+            keyword: Some(keyword),
+            ..
+        } => catalog
+            .registries
+            .keywords
+            .id_for(keyword.oracle_name())
+            .map(|keyword| {
+                super::substitute_landwalk_keyword(catalog, keyword, text_substitutions)
+            }),
+        _ => None,
+    }
+}
+
 fn contribution_matches(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -312,25 +510,17 @@ fn contribution_matches(
 ) -> Result<bool, CharacteristicError> {
     use vizier_content_magic::StaticObjectRelation;
 
-    let enchanted_by_any_aura = selector.object_relation
-        == StaticObjectRelation::EnchantedByAnyAura
-        && selector
-            .permanent_types
-            .iter()
-            .any(|kind| current.type_line.card_types.contains(kind))
-        && static_selector::is_enchanted_by_any_aura(state, catalog, rules, object)?;
     let matches = |selector| {
         static_selector_matches(
             state,
-            object,
-            source,
+            catalog,
+            rules,
+            (object, current),
+            (source, controller),
             selector,
-            controller,
-            current,
-            enchanted_by_any_aura,
         )
     };
-    if matches(selector) {
+    if matches(selector)? {
         return Ok(true);
     }
     if selector.object_relation != StaticObjectRelation::AttachedToSource
@@ -347,5 +537,5 @@ fn contribution_matches(
     let mut selector = selector.clone();
     selector.permanent_types.clear();
     selector.subtypes.clear();
-    Ok(matches(&selector))
+    matches(&selector)
 }

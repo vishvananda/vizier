@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$swamp.tapped = true;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie", "Berserker"];
+$created_token_2.zone = battlefield;
+$created_token_2.subtypes = ["Zombie", "Berserker"];
+$created_token_3.zone = absent;
+stack.objects = [];

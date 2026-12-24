@@ -116,13 +116,12 @@ fn each_surveil_land_can_keep_the_card_and_cannot_use_tapped_entry_or_bury_the_s
         let parsed = parse_input(&bad_choice, "uninspected-surveil-card.mtg").unwrap();
         let pack = compiler().compile_fixture(&parsed).unwrap();
         let input = elaborate_input(parsed, &pack).unwrap();
-        let error = execute_fixture(build_fixture(&input, pack).unwrap(), &input)
-            .err()
-            .expect("uninspected card refused");
-        assert_eq!(error.kind(), crate::ComplianceErrorKind::Invalid);
+        let refused = execute_fixture(build_fixture(&input, pack).unwrap(), &input)
+            .expect("an uninspected card is an illegal answer");
+        assert_eq!(refused.report.category, CaseCategory::Illegal);
         assert_eq!(
-            error.to_string(),
-            "object-group answer is outside the pending choice"
+            refused.report.diagnostic.as_deref(),
+            Some("object-group answer is outside the pending choice")
         );
     }
 }
@@ -222,15 +221,24 @@ pub(crate) fn batterskull_return_uses_owner_and_living_weapon_survives_source_de
         !output.contains("$created_token_1.zone = battlefield;"),
         "{output}"
     );
+    // The case pays from 18 Wastes. Keep only the first `count` of them.
+    let keep_lands = |count: usize| {
+        let mut source = EQUIPMENT.to_owned();
+        for index in count + 1..=18 {
+            let line = format!(
+                "card \"Wastes\" as $a_wastes_{index} {{ owner = A; controller = A; zone = battlefield; }}"
+            );
+            assert!(source.contains(&line));
+            source = source.replace(&line, "");
+        }
+        source
+    };
     let short_equip = actions(
-        &EQUIPMENT.replace("colorless: 18", "colorless: 4"),
+        &keep_lands(4),
         "A activate $equipper ability printed 4 targeting $carrier;",
     );
     run(&short_equip, CaseCategory::Illegal);
-    let short_return = actions(
-        &EQUIPMENT.replace("colorless: 18", "colorless: 2"),
-        "A activate $equipper ability printed 3;",
-    );
+    let short_return = actions(&keep_lands(2), "A activate $equipper ability printed 3;");
     run(&short_return, CaseCategory::Illegal);
     let late_equip = actions(
         &EQUIPMENT.replace(
@@ -240,10 +248,9 @@ pub(crate) fn batterskull_return_uses_owner_and_living_weapon_survives_source_de
         "A activate $equipper ability printed 4 targeting $carrier;",
     );
     run(&late_equip, CaseCategory::Illegal);
-    let foreign_activation = EQUIPMENT.replace(
-        "mana A = { colorless: 18 };",
-        "mana A = { colorless: 18 }; mana B = { colorless: 3 };",
-    );
+    // B can pay the cost, so only control of the source refuses it.
+    let lands = crate::script_permanents::named("B", "Wastes", "b_wastes", 1..=5);
+    let foreign_activation = EQUIPMENT.replacen("state {", &format!("state {{{lands}"), 1);
     run(
         &actions(
             &foreign_activation,

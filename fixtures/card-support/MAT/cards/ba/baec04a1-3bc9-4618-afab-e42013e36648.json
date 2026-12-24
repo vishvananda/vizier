@@ -9,8 +9,17 @@
     "152",
     "189"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_damages_opponent_random_discard",
+    "foundation.life_amount.nested_gains"
+  ],
+  "set_cases": [
+    "set.MAT.metropolis-reformer",
+    "set.MAT.metropolis-reformer-blocked",
+    "set.MAT.metropolis-reformer-creature",
+    "set.MAT.metropolis-reformer-player",
+    "set.MAT.metropolis-reformer-unblocked"
+  ]
 }

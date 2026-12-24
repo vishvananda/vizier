@@ -13,6 +13,10 @@ use crate::state::{
     ZoneMoveReason,
 };
 
+#[path = "additional_cost_alternatives.rs"]
+pub(super) mod alternatives;
+#[path = "additional_cost_any_counters.rs"]
+mod any_counters;
 #[path = "additional_cost_any_number.rs"]
 mod any_number;
 #[path = "additional_cost_attached_sacrifice.rs"]
@@ -30,12 +34,22 @@ use super::keyword_action_blight;
 mod candidates;
 #[path = "additional_cost_choice_count.rs"]
 mod choice_count;
+#[path = "additional_cost_composite.rs"]
+pub(super) mod composite;
+#[path = "additional_cost_counted.rs"]
+pub(super) mod counted;
 #[path = "additional_cost_counter_removal.rs"]
 mod counter_removal;
 #[path = "additional_cost_craft.rs"]
 pub(super) mod craft;
 #[path = "additional_cost_crew.rs"]
 mod crew;
+#[path = "additional_cost_discard_x.rs"]
+pub(super) mod discard_x;
+#[path = "additional_cost_exiled.rs"]
+pub(super) mod exiled;
+#[path = "additional_cost_grantor.rs"]
+pub(super) mod granted;
 #[path = "additional_cost_source_counters.rs"]
 mod source_counters;
 pub(super) use choice_count::additional_cost_object_choice_count;
@@ -53,10 +67,14 @@ mod gain_life;
 mod graveyard_exile;
 #[path = "additional_cost_graveyard_top.rs"]
 mod graveyard_top;
+#[path = "additional_cost_hand.rs"]
+pub(super) mod hand;
 #[path = "additional_cost_hand_exile.rs"]
 mod hand_exile;
 #[path = "additional_cost_land_tax.rs"]
 pub(super) mod land_tax;
+#[path = "additional_cost_library_top.rs"]
+pub(super) mod library_top;
 #[path = "additional_cost_life.rs"]
 mod life;
 #[path = "additional_cost_lock.rs"]
@@ -79,6 +97,27 @@ mod single_sacrifice;
 pub(super) mod untap;
 #[path = "additional_cost_variable.rs"]
 mod variable;
+
+/// The object whose ability or spell is being paid for.
+fn additional_cost_source_object(subject: super::in_flight::InFlightSubject) -> Option<ObjectId> {
+    use super::in_flight::InFlightSubject as Subject;
+    match subject {
+        Subject::ActivatedAbility(activation) => Some(activation.source),
+        Subject::Cast(object) | Subject::CastBack(object) => Some(object),
+        Subject::PlayLand(_)
+        | Subject::ResolutionAbility(_)
+        | Subject::ResolutionSpell(_)
+        | Subject::SpecialAction(_)
+        | Subject::TurnUntap(_)
+        | Subject::CombatDamage
+        | Subject::CombatDamageAssignment
+        | Subject::CombatDeclaration
+        | Subject::ReturnEntry(_)
+        | Subject::TurnBoundary
+        | Subject::TriggerPlacement(_)
+        | Subject::OpeningHand => None,
+    }
+}
 
 pub(super) struct AdditionalCostPlan {
     pub(super) mutations: Vec<MagicEventKind>,
@@ -134,10 +173,15 @@ impl MagicEngine {
             || !super::replicate::available(self, subject).is_empty()
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
                 if self.owner(object).is_some_and(|owner| super::graveyard_discard::any_discard_permission(self, object, owner)))
+            || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
+                if super::play_permission::added_costs(self, object, false, &StackChoices::default())
+                    .iter()
+                    .any(|cost| !matches!(cost, AdditionalCostDefinition::PayLife(_))))
             || super::payment::assist::intrinsic(self, subject)
             || super::teamwork::available(self, subject)
             || super::casualty::cost_for_subject(self, subject).is_some()
             || super::entwine::has_cost(self, subject)
+            || super::casting_branch::has_cost(self, subject)
             || super::escalate::has_cost(self, subject)
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
                 if self.owner(object).is_some_and(|owner| super::escape::can_cast(self, object, owner)))
@@ -148,15 +192,33 @@ impl MagicEngine {
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
                 if super::emerge::cost_id(self, object).is_some())
             || super::evoke::has_nonmana_cost(self, subject)
+            // A flashback cost without mana still asks for its other parts
+            // (CR 702.34a, 601.2h).
+            || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
+                if super::flashback::face(self, object)
+                    .is_some_and(|face| !face.flashback_additional_costs.is_empty()))
             || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
             if self.card_definition(object).and_then(|definition| self.pack.default_face(definition))
                 .is_some_and(|face| face.kicker_cost.is_some()))
             || self.static_sacrifice_count(subject) > 0
+            || matches!(subject, super::in_flight::InFlightSubject::Cast(object)
+                if !super::surge::selected_costs(self, object).is_empty())
+            // A combat declaration has a payment and no object.
+            || subject
+                .object_opt()
+                .and_then(|object| super::offered_cost::elected(self, object))
+                .is_some_and(|ability| {
+                    self.pack
+                        .catalog()
+                        .ability(ability)
+                        .is_some_and(|ability| !ability.additional_costs.is_empty())
+                })
             || self.ability_for_subject(subject).is_some_and(|ability| {
                 ability.additional_costs.iter().any(|cost| {
                     matches!(
                         cost,
                         AdditionalCostDefinition::CollectEvidence(_)
+                            | AdditionalCostDefinition::Counted { .. }
                             | AdditionalCostDefinition::ReturnUnblockedAttacker
                             | AdditionalCostDefinition::Behold { .. }
                             | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
@@ -164,6 +226,11 @@ impl MagicEngine {
                             | AdditionalCostDefinition::CraftMaterials(_)
                             | AdditionalCostDefinition::Blight(_)
                             | AdditionalCostDefinition::RemoveCounters { .. }
+                            | AdditionalCostDefinition::RemoveCountersExact { .. }
+                            | AdditionalCostDefinition::RemoveAnyCounters { .. }
+                            | AdditionalCostDefinition::DiscardMatching { .. }
+                            | AdditionalCostDefinition::RevealCardsFromHand { .. }
+                            | AdditionalCostDefinition::Alternatives { .. }
                             | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker
                             | AdditionalCostDefinition::SacrificeAttachedCreature
                             | AdditionalCostDefinition::SacrificePermanent(_)
@@ -177,9 +244,12 @@ impl MagicEngine {
                             | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
                             | AdditionalCostDefinition::SacrificeTokenSubtype(_)
                             | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+                            | AdditionalCostDefinition::BlightX
+                            | AdditionalCostDefinition::DiscardXCards(_)
                             | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
                             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
                             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+                            | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
                             | AdditionalCostDefinition::TapPermanent(_)
                             | AdditionalCostDefinition::TapPermanentCount { .. }
                             | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
@@ -210,14 +280,35 @@ impl MagicEngine {
             {
                 return false;
             }
+            [
+                AdditionalCostDefinition::RemoveCountersExact {
+                    predicate,
+                    counter,
+                    count,
+                },
+            ] if counter_removal::maximum(self, player, &costs[0])
+                .is_none_or(|maximum| maximum < i64::from(*count)) =>
+            {
+                return false;
+            }
+            [cost @ AdditionalCostDefinition::RemoveAnyCounters { .. }] => {
+                return any_counters::has_capacity(
+                    self,
+                    player,
+                    subject,
+                    cost,
+                    &choices.counter_picks,
+                );
+            }
             [AdditionalCostDefinition::Behold { subtype, .. }] => {
                 return behold::has_completion(self, player, subject, *subtype, choices);
             }
             [
-                AdditionalCostDefinition::SacrificePermanentOrPay { predicate, .. }
-                | AdditionalCostDefinition::SacrificePermanentOrPayMana { predicate, .. },
+                cost @ (AdditionalCostDefinition::SacrificePermanentOrPay { .. }
+                | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+                | AdditionalCostDefinition::Alternatives { .. }),
             ] => {
-                return sacrifice_or_pay::completion(self, player, subject, predicate, choices)
+                return sacrifice_or_pay::completion(self, player, subject, cost, choices)
                     .is_some();
             }
             [AdditionalCostDefinition::TapCreaturesTotalPower { minimum_power, .. }] => {
@@ -227,6 +318,14 @@ impl MagicEngine {
                 return !craft::pending(self, player, subject, recipe, choices).is_empty();
             }
             _ => {}
+        }
+        if composite::owns(self, subject, &costs) {
+            if !composite::has_completion(self, player, subject, &costs, choices) {
+                return false;
+            }
+            if self.static_sacrifice_count(subject) == 0 {
+                return true;
+            }
         }
         let static_count = self.static_sacrifice_count(subject);
         let Some(printed_count) =
@@ -279,6 +378,9 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         choices: &StackChoices,
     ) -> bool {
+        if let Some(costs) = composite::resolution_parts(self, subject) {
+            return composite::satisfied(self, player, subject, costs, choices);
+        }
         if matches!(
             subject,
             super::in_flight::InFlightSubject::ResolutionAbility(_)
@@ -349,7 +451,11 @@ impl MagicEngine {
         if !printed_satisfied || static_count == 0 {
             return printed_satisfied;
         }
-        let excluded = if matches!(costs.as_slice(), [AdditionalCostDefinition::Behold { .. }]) {
+        // A witness that stays can also be sacrificed to another cost.
+        let excluded = if matches!(
+            costs.as_slice(),
+            [AdditionalCostDefinition::Behold { exiled: false, .. }]
+        ) {
             &[]
         } else {
             &choices.ordered_objects[..printed_count]
@@ -372,10 +478,23 @@ impl MagicEngine {
         if chosen_discard::is_group(costs) {
             return chosen_discard::satisfied(self, player, subject, costs.len(), choices);
         }
+        if let [cost @ AdditionalCostDefinition::Alternatives { .. }] = costs {
+            return alternatives::satisfied(self, player, subject, cost, choices);
+        }
+        if composite::is_composite(costs) {
+            return composite::satisfied(self, player, subject, costs, choices);
+        }
         match (costs, choices.ordered_objects.as_slice()) {
             ([AdditionalCostDefinition::CollectEvidence(minimum)], _) => {
                 evidence::satisfied(self, player, subject, *minimum, choices)
             }
+            (
+                [
+                    cost @ (AdditionalCostDefinition::SacrificeGrantingObject
+                    | AdditionalCostDefinition::UnattachGrantingObject),
+                ],
+                [],
+            ) => granted::can_pay(self, player, subject, cost),
             ([AdditionalCostDefinition::ForecastReveal { .. }], []) => {
                 super::forecast::can_reveal(self, player, subject)
             }
@@ -390,6 +509,11 @@ impl MagicEngine {
                     && !self.selected_mana_activation_disposes(*object)
             }
             ([cost @ AdditionalCostDefinition::RemoveCounters { .. }], _) => {
+                counter_removal::satisfied(self, player, cost, choices)
+            }
+            ([cost @ AdditionalCostDefinition::RemoveCountersExact { count, .. }], objects)
+                if usize::from(*count) == objects.len() =>
+            {
                 counter_removal::satisfied(self, player, cost, choices)
             }
             (
@@ -409,7 +533,7 @@ impl MagicEngine {
                 or_pay.is_some()
                     || (*grants_flash
                         && (self.sorcery_timing(player)
-                            || super::rule_query_effect::cast_spells_as_flash(self, player)))
+                            || self.flash_permitted(player, subject.object(), None)))
             }
             (
                 [
@@ -485,19 +609,25 @@ impl MagicEngine {
                 [
                     AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                         count,
+                        card_types,
                         exclude_source,
                     },
                 ],
                 choices,
             ) => self.exile_graveyard_cost_objects_satisfied(
                 *count,
-                &[],
+                card_types,
                 choices,
                 Some((player, exclude_source.then_some(subject.object()))),
             ),
-            ([AdditionalCostDefinition::DiscardPermanentsOfType { count, .. }], objects)
-                if usize::from(*count) == objects.len() =>
-            {
+            (
+                [
+                    AdditionalCostDefinition::DiscardPermanentsOfType { count, .. }
+                    | AdditionalCostDefinition::DiscardMatching { count, .. }
+                    | AdditionalCostDefinition::RevealCardsFromHand { count, .. },
+                ],
+                objects,
+            ) if usize::from(*count) == objects.len() => {
                 objects.iter().enumerate().all(|(index, reference)| {
                     matches!(reference, ObjectReference::Live(object)
                         if self.additional_cost_object_matches(
@@ -514,6 +644,10 @@ impl MagicEngine {
                 choices,
             ) => self.exile_graveyard_cost_objects_satisfied(*count, card_types, choices, None),
             (
+                [AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard],
+                [ObjectReference::Live(object)],
+            ) => exiled::matches(self, player, *object),
+            (
                 [AdditionalCostDefinition::ExileTopCardOfYourGraveyard],
                 [ObjectReference::Live(object)],
             ) => self.additional_cost_object_matches(player, subject, &costs[0], *object, choices),
@@ -528,6 +662,9 @@ impl MagicEngine {
                 keyword_action_blight::matches(self, player, *amount, *object)
             }
             ([AdditionalCostDefinition::ExertSource], []) => super::exert::can_pay(self, subject),
+            ([cost @ AdditionalCostDefinition::RemoveAnyCounters { .. }], []) => {
+                any_counters::satisfied(self, player, subject, cost, &choices.counter_picks)
+            }
             ([cost @ AdditionalCostDefinition::PutSourceCounters { .. }], []) => {
                 source_counters::plan(self, player, subject, cost, choices, &[]).is_some()
             }
@@ -550,18 +687,36 @@ impl MagicEngine {
             ([AdditionalCostDefinition::UntapPermanentCount { count, predicate }], objects) => {
                 untap::can_reserve(self, player, subject, *count, predicate, objects)
             }
+            ([AdditionalCostDefinition::MoveLibraryTop { count, .. }], []) => {
+                library_top::payable(self, player, *count)
+            }
             ([AdditionalCostDefinition::DiscardLastCardDrawnThisTurn], []) => {
                 self.last_card_drawn_this_turn(player).is_some()
             }
             ([AdditionalCostDefinition::DiscardRandomCards(count)], []) => {
+                // The spell or source itself is no card to discard.
                 *count > 0
                     && self
                         .objects_in(self.location(ZoneKind::Hand, Some(player)))
-                        .len()
+                        .iter()
+                        .filter(|card| **card != subject.object())
+                        .count()
                         >= usize::from(*count)
             }
             ([AdditionalCostDefinition::GainLife { recipient, amount }], []) => {
                 gain_life::plan(self, player, recipient, amount, std::iter::empty()).is_some()
+            }
+            ([AdditionalCostDefinition::PayPlayerCounters { counter, count }], []) => {
+                *counter == vizier_content_magic::CounterKind::Energy
+                    && *count > 0
+                    && super::player_counter_cost::plan(
+                        self,
+                        player,
+                        *counter,
+                        &[u64::from(*count)],
+                        &[],
+                    )
+                    .is_some()
             }
             ([AdditionalCostDefinition::PayLife(count)], []) => {
                 life::satisfied(self, player, count, choices)
@@ -571,9 +726,17 @@ impl MagicEngine {
                 [ObjectReference::Live(object)],
             ) => self.colored_discard_cost_object_matches(player, *color, *nonmatching, *object),
             (
-                [AdditionalCostDefinition::ExileCardFromHand { color }],
+                [
+                    AdditionalCostDefinition::ExileCardFromHand {
+                        color,
+                        mana_value_x,
+                    },
+                ],
                 [ObjectReference::Live(object)],
-            ) => self.hand_exile_cost_matches(player, subject, *color, *object),
+            ) => {
+                self.hand_exile_cost_matches(player, subject, *color, *object)
+                    && self.hand_exile_value_matches(*mana_value_x, *object, choices)
+            }
             _ => false,
         }
     }
@@ -596,11 +759,12 @@ impl MagicEngine {
             return behold::pending_objects(self, player, subject, *subtype, choices);
         }
         if let [
-            AdditionalCostDefinition::SacrificePermanentOrPay { predicate, .. }
-            | AdditionalCostDefinition::SacrificePermanentOrPayMana { predicate, .. },
+            cost @ (AdditionalCostDefinition::SacrificePermanentOrPay { .. }
+            | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+            | AdditionalCostDefinition::Alternatives { .. }),
         ] = costs.as_slice()
         {
-            return sacrifice_or_pay::pending_objects(self, player, subject, predicate, choices);
+            return sacrifice_or_pay::pending_objects(self, player, subject, cost, choices);
         }
         if let [AdditionalCostDefinition::CollectEvidence(requirement)] = costs.as_slice() {
             return evidence::pending(self, player, subject, *requirement, choices);
@@ -625,8 +789,15 @@ impl MagicEngine {
         ) else {
             return Vec::new();
         };
+        if index < printed_count && composite::owns(self, subject, &costs) {
+            return composite::candidates(self, player, subject, &costs, choices);
+        }
         let objects = if index < printed_count {
-            if let [cost @ AdditionalCostDefinition::RemoveCounters { .. }] = costs.as_slice() {
+            if let [
+                cost @ (AdditionalCostDefinition::RemoveCounters { .. }
+                | AdditionalCostDefinition::RemoveCountersExact { .. }),
+            ] = costs.as_slice()
+            {
                 return counter_removal::objects(self, player, cost, choices);
             }
             let cost = if costs.len() == 1
@@ -772,16 +943,20 @@ impl MagicEngine {
         if choices.ordered_objects.len() >= printed_count {
             return self.pending_sacrifice_objects(player, subject, choices);
         }
+        if composite::owns(self, subject, &costs) {
+            return composite::candidates(self, player, subject, &costs, choices);
+        }
         if let [
             AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                 count,
+                card_types,
                 exclude_source,
             },
         ] = costs.as_slice()
         {
             return self.pending_exile_graveyard_objects(
                 *count,
-                &[],
+                card_types,
                 choices,
                 Some((player, exclude_source.then_some(subject.object()))),
             );
@@ -790,6 +965,15 @@ impl MagicEngine {
             costs.as_slice()
         {
             return self.pending_exile_graveyard_objects(*count, card_types, choices, None);
+        }
+        if matches!(
+            costs.as_slice(),
+            [AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard]
+        ) {
+            if !choices.ordered_objects.is_empty() {
+                return Vec::new();
+            }
+            return exiled::candidates(self, player);
         }
         if matches!(
             costs.as_slice(),
@@ -804,7 +988,10 @@ impl MagicEngine {
                 .into_iter()
                 .collect();
         }
-        if let [cost @ AdditionalCostDefinition::DiscardPermanentsOfType { .. }] = costs.as_slice()
+        if let [
+            cost @ (AdditionalCostDefinition::DiscardPermanentsOfType { .. }
+            | AdditionalCostDefinition::DiscardMatching { .. }),
+        ] = costs.as_slice()
         {
             return self.pending_typed_discard_objects(player, subject, cost, choices);
         }
@@ -826,8 +1013,10 @@ impl MagicEngine {
                 costs.first(),
                 Some(
                     AdditionalCostDefinition::RemoveCounters { .. }
+                        | AdditionalCostDefinition::RemoveCountersExact { .. }
                         | AdditionalCostDefinition::SacrificePermanents { .. }
                         | AdditionalCostDefinition::ReturnPermanentsToHand { .. }
+                        | AdditionalCostDefinition::RevealCardsFromHand { .. }
                 )
             ) {
             &costs[0]
@@ -908,6 +1097,13 @@ impl MagicEngine {
             return self.mana_source_keeps_untap_cost(activation, activation.source);
         }
         let tap_cost = self.in_flight.as_ref().is_some_and(|cursor| {
+            let alternative_tap = matches!(cursor.subject,
+            super::in_flight::InFlightSubject::Cast(object)
+                if super::surge::selected_costs(self, object).iter().any(|cost| matches!(
+                    cost,
+                    AdditionalCostDefinition::TapPermanent(_)
+                        | AdditionalCostDefinition::TapPermanentCount { .. }
+                )));
             let harmonize = match &cursor.stage {
                 super::in_flight::InFlightStage::Payment(choices) => {
                     super::graveyard_power_cast::selected_tap(self, cursor.subject, choices)
@@ -916,10 +1112,17 @@ impl MagicEngine {
                 _ => false,
             };
             harmonize
+                || alternative_tap
                 || self
                     .ability_for_subject(cursor.subject)
                     .is_some_and(|ability| {
                         ability.additional_costs.iter().any(|cost| {
+                            let cost = if let AdditionalCostDefinition::Counted { each, .. } = cost
+                            {
+                                each
+                            } else {
+                                cost
+                            };
                             matches!(
                                 cost,
                                 AdditionalCostDefinition::TapPermanent(_)
@@ -1002,6 +1205,29 @@ impl MagicEngine {
         predicate: &vizier_content_magic::TargetPredicate,
         object: ObjectId,
     ) -> bool {
+        if let TargetPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } = predicate
+        {
+            // The payer is "you" (602.2). The source is an identity, so
+            // "another" still excludes it, and the others stay eligible,
+            // after it leaves the battlefield during payment (400.7).
+            let source = additional_cost_source_object(subject).map(ObjectReference::Live);
+            let substitutions = source
+                .as_ref()
+                .map(|source| super::text_words::substitutions(self, source))
+                .unwrap_or_default();
+            return super::query::target_object_matches(
+                self.rules_query(),
+                player,
+                source.as_ref(),
+                object,
+                (*domain, predicate, inputs),
+                &substitutions,
+            );
+        }
         let Some((source_controller, source)) = self.additional_cost_source(subject) else {
             return super::query::predicate_matches(
                 self,
@@ -1018,12 +1244,7 @@ impl MagicEngine {
         &self,
         subject: super::in_flight::InFlightSubject,
     ) -> Option<(PlayerId, ObjectReference)> {
-        let source = match subject {
-            super::in_flight::InFlightSubject::ActivatedAbility(activation) => activation.source,
-            super::in_flight::InFlightSubject::Cast(object)
-            | super::in_flight::InFlightSubject::CastBack(object) => object,
-            _ => return None,
-        };
+        let source = additional_cost_source_object(subject)?;
         let controller = self.controller(source).or_else(|| self.owner(source))?;
         Some((controller, ObjectReference::Live(source)))
     }
@@ -1393,3 +1614,42 @@ impl MagicEngine {
 }
 
 include!("additional_cost_values.rs");
+
+impl MagicEngine {
+    /// The counters that the payment in flight can name next, for a cost
+    /// that takes counters of any kind (CR 601.2h).
+    pub(in crate::game) fn pending_counter_picks(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Vec<crate::state::CounterPick> {
+        match self
+            .additional_costs_for_subject(subject, choices)
+            .as_deref()
+        {
+            Some([cost]) => {
+                any_counters::offers(self, player, subject, cost, &choices.counter_picks)
+            }
+            Some(_) | None => Vec::new(),
+        }
+    }
+
+    /// The counter picks that complete a payment without a choice.
+    pub(in crate::game) fn forced_counter_picks(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+    ) -> Vec<crate::state::CounterPick> {
+        match self
+            .additional_costs_for_subject(subject, choices)
+            .as_deref()
+        {
+            Some([cost]) => {
+                any_counters::forced(self, player, subject, cost, &choices.counter_picks)
+            }
+            Some(_) | None => Vec::new(),
+        }
+    }
+}

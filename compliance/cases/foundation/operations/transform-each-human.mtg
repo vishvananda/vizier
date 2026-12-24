@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.operations.transform_each_human";
+case = "Moonmist transforms every double-faced Human and leaves a single-faced Human as it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "operations", "transform"];
+covers = ["608.2c", "701.27a", "701.27c"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "2c306e87-e3c8-4066-9be5-570e2f2d6bad" as $moonmist { owner = A; zone = hand; }
+  card oracle "c05c5375-d0d7-4cf2-92e6-76f86cd0febf" as $mine { owner = A; controller = A; zone = battlefield; face = front; controlled_since = before_current_turn; }
+  card oracle "c05c5375-d0d7-4cf2-92e6-76f86cd0febf" as $theirs { owner = B; controller = B; zone = battlefield; face = front; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $moonmist;
+}

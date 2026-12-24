@@ -1,4 +1,4 @@
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -10,6 +10,29 @@ use super::{
 };
 
 type EffectPart = (EffectId, usize);
+type AttachmentsByHost = BTreeMap<ObjectId, Vec<ObjectId>>;
+
+/// The object attachment relations of one game, read from either end.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct Attachments {
+    by_host: AttachmentsByHost,
+    host_of: BTreeMap<ObjectId, ObjectId>,
+}
+
+impl Attachments {
+    /// Keeps the first host of a source, in relation order.
+    fn insert(&mut self, relation: &super::RelationState) {
+        if let (
+            RelationKind::Attachment,
+            RelationEndpoint::Object(source),
+            RelationEndpoint::Object(host),
+        ) = (relation.kind, relation.from, relation.to)
+        {
+            self.by_host.entry(host).or_default().push(source);
+            self.host_of.entry(source).or_insert(host);
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CharacteristicIndexDirtyReason {
@@ -27,6 +50,7 @@ pub(crate) enum CharacteristicIndexDirtyReason {
 #[derive(Debug, Default)]
 pub(crate) struct CharacteristicEffectIndexCache {
     index: RefCell<Option<Arc<CharacteristicEffectIndex>>>,
+    attachments: OnceCell<Arc<Attachments>>,
 }
 
 #[cfg(test)]
@@ -40,6 +64,7 @@ impl Clone for CharacteristicEffectIndexCache {
     fn clone(&self) -> Self {
         Self {
             index: RefCell::new(self.index.borrow().clone()),
+            attachments: self.attachments.clone(),
         }
     }
 }
@@ -60,6 +85,41 @@ struct CharacteristicEffectIndex {
 }
 
 impl MagicState {
+    /// Only build the lookup if a selector asks for attachments.
+    /// Store relation endpoints only. Phasing, control and type are live.
+    pub(crate) fn attachment_sources(
+        &self,
+        game: GameInstanceId,
+        host: ObjectId,
+    ) -> Result<&[ObjectId], CharacteristicError> {
+        let by_host = &self.attachments(game)?.by_host;
+        Ok(by_host.get(&host).map_or(&[], Vec::as_slice))
+    }
+
+    /// The object that `source` is attached to, from the same lookup.
+    pub(crate) fn attachment_host(
+        &self,
+        game: GameInstanceId,
+        source: ObjectId,
+    ) -> Option<ObjectId> {
+        self.attachments(game).ok()?.host_of.get(&source).copied()
+    }
+
+    fn attachments(&self, game: GameInstanceId) -> Result<&Attachments, CharacteristicError> {
+        super::note_board_read();
+        let runtime = self
+            .instances
+            .runtime(game)
+            .ok_or(CharacteristicError::UnknownObject)?;
+        Ok(runtime.indexes.characteristics.attachments.get_or_init(|| {
+            let mut attachments = Attachments::default();
+            for (_, relation) in self.relations().in_game(game) {
+                attachments.insert(relation);
+            }
+            Arc::new(attachments)
+        }))
+    }
+
     pub(crate) fn characteristic_effect_candidates(
         &self,
         game: GameInstanceId,
@@ -171,11 +231,31 @@ impl MagicState {
         let _ = reason;
         if let Some(runtime) = self.instances.runtime_mut(game) {
             runtime.indexes.characteristics.index.get_mut().take();
+            runtime.indexes.characteristics.attachments.take();
         }
     }
 
     pub(crate) fn validate_characteristic_effect_index(&self) -> Result<bool, CharacteristicError> {
         for (game, _) in self.instances.iter() {
+            if let Some(actual) = self
+                .instances
+                .runtime(game)
+                .expect("live game")
+                .indexes
+                .characteristics
+                .attachments
+                .get()
+            {
+                let mut expected = Attachments::default();
+                for (_, relation) in self.relations().iter() {
+                    if relation.game == game {
+                        expected.insert(relation);
+                    }
+                }
+                if **actual != expected {
+                    return Ok(false);
+                }
+            }
             let complete = CharacteristicEffectIndex::build(self, game, true)?;
             let mut cached = self
                 .instances
@@ -404,6 +484,61 @@ mod tests {
             Ok(false),
             "the complete scan detects an omitted object entry"
         );
+    }
+
+    #[test]
+    fn attachment_sources_index_is_shared_until_a_relation_changes() {
+        for size in [50_u32, 200, 800] {
+            let rng = DeterministicRng::new(MatchId([1; 16]), [2; 32], 0).snapshot();
+            let mut state =
+                MagicState::new_two_player(MatchId([1; 16]), [PlayerId(1), PlayerId(2)], rng)
+                    .unwrap();
+            let game = state.root_game;
+            let insert = |state: &mut MagicState, slot: u32, host: u32, kind: RelationKind| {
+                let source = ObjectId::from_parts(slot, 1);
+                state
+                    .relations_mut()
+                    .insert_with(|id| crate::state::RelationState {
+                        id,
+                        game,
+                        kind,
+                        from: RelationEndpoint::Object(source),
+                        to: RelationEndpoint::Object(ObjectId::from_parts(host, 1)),
+                        source: RulesSource::Object(ObjectReference::Live(source)),
+                        created_at: Timestamp(1),
+                        duration: Duration::Permanent,
+                    })
+                    .unwrap();
+            };
+            for slot in 0..size {
+                insert(&mut state, slot, size + slot, RelationKind::Attachment);
+                insert(&mut state, slot, size + slot, RelationKind::Paired);
+            }
+            #[cfg(feature = "scan-profiling")]
+            crate::state::scan_profile::begin();
+            let mut visited = 0;
+            for slot in 0..size {
+                let candidates = state
+                    .attachment_sources(game, ObjectId::from_parts(size + slot, 1))
+                    .unwrap();
+                visited += candidates.len();
+                assert_eq!(candidates, &[ObjectId::from_parts(slot, 1)]);
+            }
+            assert_eq!(visited, size as usize);
+            #[cfg(feature = "scan-profiling")]
+            assert_eq!(relation_row_visits(), u64::from(2 * size));
+            assert!(state.validate_characteristic_effect_index().unwrap());
+            let first = ObjectId::from_parts(size, 1);
+            let mut branch = state.clone();
+            insert(&mut branch, size * 2, size, RelationKind::Attachment);
+            branch.invalidate_characteristic_effect_index_for(
+                game,
+                CharacteristicIndexDirtyReason::Relation,
+            );
+            assert_eq!(branch.attachment_sources(game, first).unwrap().len(), 2);
+            assert_eq!(state.attachment_sources(game, first).unwrap().len(), 1);
+            assert!(branch.validate_characteristic_effect_index().unwrap());
+        }
     }
 
     #[test]

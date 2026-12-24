@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WAR.loxodon-sergeant-vigilance";
+case = "Loxodon Sergeant attacks without becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Loxodon Sergeant"];
+covers = ["702.20b", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "126038e3-3e7b-4547-83e7-a7f6ec66f782" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

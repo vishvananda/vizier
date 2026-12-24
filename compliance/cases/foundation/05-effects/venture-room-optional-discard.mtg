@@ -1,0 +1,30 @@
+compliance = 4;
+id = "foundation.effects.venture-room-optional-discard";
+case = "Veils of Fear checks each player's discard before that player loses life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["venture-into-the-dungeon", "discard", "choice"];
+covers = ["701.49", "603.2", "608.2c", "118.12a", "701.9a"];
+
+template {
+  subject @subject from "Secret Door";
+}
+
+state {
+  mana A = { colorless: 8, blue: 2 };
+  card @subject as $subject { owner = A; controller = A; zone = battlefield; }
+  card "Darksteel Relic" as $discard { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $subject ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A activate $subject ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $subject choice 0 = 0;
+  A pass priority; B pass priority;
+  A choose for $entered_dungeon_1 choice 0 = [$discard];
+}

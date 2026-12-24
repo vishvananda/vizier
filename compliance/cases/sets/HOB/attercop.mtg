@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOB.attercop";
+case = "Attercop gets +1/+1 for a land of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Attercop"];
+covers = ["603.6a", "611.2a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "45d652c4-188e-4f00-acdd-1be014922cbc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "1bd3e453-aa21-4ee6-95c2-d6d920ee8e7a" as $theirexp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+}
+
+actions {
+  A play $forest;
+  A pass priority;
+  B pass priority;
+  A cast $orni;
+  A pass priority;
+  B activate $theirexp ability printed 1;
+  B choose for $theirexp choice 0 = $basic;
+  A attack [$card] at B;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.OTC.misfortune-teller";
+case = "Three entering Tellers exile a creature card, a land card and an instant and give a Rogue, a Treasure and three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Misfortune Teller"];
+covers = ["603.6a", "406.2", "111.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 9 };
+  mana B = {};
+  card oracle "bd1ccc6f-d281-413e-889e-1e022c3f2a99" as $card { owner = A; zone = hand; }
+  card oracle "bd1ccc6f-d281-413e-889e-1e022c3f2a99" as $t2 { owner = A; zone = hand; }
+  card oracle "bd1ccc6f-d281-413e-889e-1e022c3f2a99" as $t3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dead;
+  A pass priority; B pass priority;
+  A cast $t2;
+  A choose for $t2 choice 0 = $land;
+  A pass priority; B pass priority;
+  A cast $t3;
+  A choose for $t3 choice 0 = $spell;
+  A pass priority; B pass priority;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached-multicolored-protection-rejects-blocker",
+    "foundation.resolution_protection.response_white"
+  ],
+  "set_cases": [
+    "set.CHK.blessed-breath",
+    "set.CHK.blessed-breath-own",
+    "set.CHK.blessed-breath-splice",
+    "set.CHK.blessed-breath-theirs"
+  ]
 }

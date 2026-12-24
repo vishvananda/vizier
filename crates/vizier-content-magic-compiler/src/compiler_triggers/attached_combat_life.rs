@@ -1,22 +1,7 @@
 //! The damaging enchanted incarnation remains the subject during resolution.
-use crate::{AbilityAst, EffectSpec, TriggerEffect, TriggerSubject};
 use vizier_rules::{
     Capability, Operation, Program, ProgramKind, ProposalKind, QueryKind, Register, ValueType,
 };
-
-pub(crate) fn double_life() -> (AbilityAst, &'static str, &'static str) {
-    (
-        super::event_ast::damage_trigger_ast(
-            TriggerSubject::EnchantedCreatureCombatDamage,
-            Some(crate::TargetSpecPredicate::Player),
-            EffectSpec::TriggerPlayerChange {
-                effect: TriggerEffect::DoubleSubjectControllerLife,
-            },
-        ),
-        "trigger.attached_combat_double_life",
-        "trigger.attached_combat_double_life",
-    )
-}
 
 pub(super) fn lower() -> Program {
     let subject = Register::new(0, ValueType::Object);

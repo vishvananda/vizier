@@ -1,0 +1,16 @@
+compliance = 5;
+id = "foundation.combat.source_two_others_block";
+case = "A creature requiring two other blockers cannot block alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "blocking", "illegal", "boundary:recipient-root-order"];
+covers = ["509.1b", "604.1", "611.3b"];
+state {
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d99e1d08-32ca-49c5-97cc-e064d661202f" as $blocker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

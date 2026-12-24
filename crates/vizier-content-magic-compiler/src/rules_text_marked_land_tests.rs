@@ -66,9 +66,28 @@ fn marked_land_accepts_typed_operands_and_renamed_consumers() {
 
 #[test]
 fn marked_land_rejects_inconsistent_source_operands() {
+    // A land-type mismatch is visible only after the independently lowered
+    // target and action have been linked in the catalog.
+    let mut row = source(CounterKind::Mire, "Swamp", false);
+    row["oracle_text"] = row["oracle_text"]
+        .as_str()
+        .unwrap()
+        .replace("non-Swamp", "non-Forest")
+        .into();
+    let rules = crate::default_ruleset().unwrap();
+    if let Ok(card) = crate::compile_oracle_fixture(&row.to_string(), &rules) {
+        assert!(
+            crate::compile_catalog(
+                &rules,
+                vec![card],
+                None,
+                crate::CatalogRulesTextPolicy::RequireComplete
+            )
+            .is_err()
+        );
+    }
     let original = source(CounterKind::Mire, "Swamp", false);
     for (from, to) in [
-        ("non-Swamp", "non-Forest"),
         ("it has a mire", "it has a charge"),
         ("that a mire counter has", "that a charge counter has"),
         ("mire", "unknown"),
@@ -81,13 +100,28 @@ fn marked_land_rejects_inconsistent_source_operands() {
             .into();
         assert!(
             crate::compile_oracle_fixture(&row.to_string(), &crate::default_ruleset().unwrap())
-                .is_err()
+                .is_err(),
+            "{from}"
         );
     }
+    // A cleanup finds only the lands that the marking ability records.
+    let mut row = original.clone();
+    let cleanup = row["oracle_text"]
+        .as_str()
+        .unwrap()
+        .split_once('\n')
+        .unwrap()
+        .1
+        .to_owned();
+    row["oracle_text"] = cleanup.into();
+    assert!(
+        crate::compile_oracle_fixture(&row.to_string(), &rules).is_err(),
+        "cleanup without a mark"
+    );
 }
 
 #[test]
-fn marked_land_renderer_rejects_invalid_tags_and_register_wiring() {
+fn marked_land_catalog_rejects_invalid_tags_and_register_wiring() {
     let original = catalog(&source(CounterKind::Mire, "Swamp", false));
     for kind in [AbilityKind::Activated, AbilityKind::Triggered] {
         for tag in [-1, 0, 256, i64::MAX] {
@@ -99,7 +133,13 @@ fn marked_land_renderer_rejects_invalid_tags_and_register_wiring() {
                 panic!("counter");
             };
             *value = tag;
-            assert!(text(&changed).is_none());
+            assert!(
+                vizier_content_magic::validate_catalog(
+                    &changed,
+                    &crate::default_ruleset().unwrap()
+                )
+                .is_err()
+            );
         }
     }
     for mutation in 0..4 {
@@ -128,12 +168,16 @@ fn marked_land_renderer_rejects_invalid_tags_and_register_wiring() {
             _ => unreachable!(),
         }
         crate::default_ruleset().unwrap().verify(p).unwrap();
-        assert!(text(&changed).is_none(), "mutation {mutation}");
+        assert!(
+            vizier_content_magic::validate_catalog(&changed, &crate::default_ruleset().unwrap())
+                .is_err(),
+            "mutation {mutation}"
+        );
     }
 }
 
 #[test]
-fn marked_land_renderer_rejects_unmatched_metadata() {
+fn marked_land_catalog_rejects_unmatched_metadata() {
     let original = catalog(&source(CounterKind::Mire, "Swamp", false));
     for mutation in 0..6 {
         let mut changed = original.clone();
@@ -161,7 +205,11 @@ fn marked_land_renderer_rejects_unmatched_metadata() {
             }
             _ => unreachable!(),
         }
-        assert!(text(&changed).is_none(), "metadata {mutation}");
+        assert!(
+            vizier_content_magic::validate_catalog(&changed, &crate::default_ruleset().unwrap())
+                .is_err(),
+            "metadata {mutation}"
+        );
     }
 }
 

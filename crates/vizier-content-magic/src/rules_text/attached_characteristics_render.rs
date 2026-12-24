@@ -198,6 +198,7 @@ fn base_keyword_subtype(
     }
     let expected = crate::StaticSelectorDefinition {
         permanent_types: vec![catalog.registries.card_types.id_for("Creature")?],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -206,10 +207,11 @@ fn base_keyword_subtype(
         controller: crate::StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::AttachedToSource,
+        predicate: None,
     };
     if selector != &expected {
         return None;

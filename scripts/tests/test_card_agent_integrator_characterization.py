@@ -13,6 +13,7 @@ import card_agent_characterization as legacy
 import card_agent_characterization_dispatch as dispatch
 import card_agent_integrator_characterization as integration
 import card_agent_integrator_proof_sources as sources
+import lowering_reset
 from test_card_agent_characterization import example_baseline, example_probe
 
 
@@ -162,6 +163,14 @@ class IntegrationCharacterizationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'accepted base does not reproduce'):
             self.refresh('stale-target')
         self.assertEqual((self.root / legacy.BASELINE).read_bytes(), original)
+
+    def test_the_lowering_reset_rerecords_a_moved_command_trace(self):
+        self.assertFalse(lowering_reset.open_at(self.root, self.base))
+        self.probes['source']['cases'][0]['command_trace_hash'] = '9' * 64
+        with self.assertRaisesRegex(ValueError, 'changed retained command traces'):
+            integration.prove(self.baseline, self.probes['base'], self.probes['source'])
+        refreshed = integration.prove(self.baseline, self.probes['base'], self.probes['source'], reset=True)
+        self.assertEqual(refreshed['cases'][0]['command_trace_hash'], '9' * 64)
 
     def test_retained_proof_requires_its_manifest_and_exact_tree(self):
         record = self.refresh()

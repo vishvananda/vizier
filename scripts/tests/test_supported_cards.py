@@ -172,6 +172,7 @@ class SupportedCardsTests(unittest.TestCase):
         support.parent.mkdir(parents=True, exist_ok=True)
         support.write_text(json.dumps(record), encoding="utf-8")
         context.candidates.parent.mkdir(parents=True, exist_ok=True)
+        context.audit.write_text(json.dumps({"cards": []}), encoding="utf-8")
         context.candidates.write_text(
             json.dumps({"name": "Shared", "oracle_id": ORACLE_ID, "set": set_code})
             + "\n",

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.color_change.land_remains";
+case = "Creeping Tar Pit becomes a blue and black creature that is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "color-change", "activated-ability", "land-animation", "persistence:color-change-land-remains"];
+covers = ["105.2", "105.3", "205.1b", "613.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  card oracle "250cb58b-2924-4dff-92fe-ac0ebbbeb218" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 3 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+}

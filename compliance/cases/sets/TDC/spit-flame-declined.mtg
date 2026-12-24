@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.spit-flame-declined";
+case = "A declined payment for an entering Dragon leaves Spit Flame in the graveyard and the red mana unspent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Spit Flame"];
+covers = ["603.6a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "f63278e0-3c67-421d-87ce-67725e5e74df" as $old { owner = A; zone = graveyard; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $scion;
+  A payment cancel;
+}

@@ -1,6 +1,6 @@
 use super::{
     CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState, StaticOperation,
-    derive_without_static, matching_static_contributions,
+    derive_without_static, rule_contributions,
 };
 use crate::state::{RelationEndpoint, RelationKind};
 use vizier_core::{ObjectId, PlayerId};
@@ -14,15 +14,15 @@ pub(crate) fn attached_attack_requirement_objects(
 ) -> Result<Vec<ObjectId>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     let mut objects = Vec::new();
-    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
-        if contribution.operation != StaticOperation::AttacksAttachedControllerEachCombatIfAble
-            || crate::state::ignored_restrictions::ignored(
-                state,
-                contribution.source,
-                contribution.source_ability,
-                restriction_player,
-            )
-        {
+    for contribution in rule_contributions(state, catalog, rules, object, &current, |operation| {
+        *operation == StaticOperation::AttacksAttachedControllerEachCombatIfAble
+    })? {
+        if crate::state::ignored_restrictions::ignored(
+            state,
+            contribution.source,
+            contribution.source_ability,
+            restriction_player,
+        ) {
             continue;
         }
         let attached = state.relations().iter().find_map(|(_, relation)| {

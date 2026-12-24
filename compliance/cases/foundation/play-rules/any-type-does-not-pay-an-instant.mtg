@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.any_type_does_not_pay_an_instant";
+case = "Vizier of the Menagerie does not let blue mana pay for a red instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["609.4b", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4f890d42-e4f1-4eed-aa6c-718865de8927" as $vizier { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $spell targeting B;
+}

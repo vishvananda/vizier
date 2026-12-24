@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MRD.sphere-of-purity";
+case = "The Sphere takes one from each damage of an artifact to its controller but nothing from a creature, to a creature or to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Sphere of Purity"];
+covers = ["615.1a", "120.3a", "120.3e", "510.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 3 };
+  mana B = { colorless: 6 };
+  card oracle "790d3ee2-8b93-464c-9b16-afe62db0048c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $myrod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $puma { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $rod1 ability printed 1 targeting A;
+  B activate $rod2 ability printed 1 targeting $moss;
+  B pass priority;
+  A activate $myrod ability printed 1 targeting B;
+  B attack [$puma, $bear] at A;
+}

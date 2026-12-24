@@ -5,8 +5,15 @@
   "collector_numbers": [
     "192"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.AVR.sheltering-word",
+    "set.AVR.sheltering-word-mine",
+    "set.AVR.sheltering-word-theirs"
+  ]
 }

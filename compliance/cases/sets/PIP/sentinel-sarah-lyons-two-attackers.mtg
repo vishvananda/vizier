@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.sentinel-sarah-lyons-two-attackers";
+case = "With an artifact on the battlefield, she and only one other attacker do not trigger battalion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Sentinel Sarah Lyons"];
+covers = ["603.2", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "b368b1bd-3273-40a9-8102-27501f4d0e15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $a1;
+  A attack [$card, $b1] at B;
+}

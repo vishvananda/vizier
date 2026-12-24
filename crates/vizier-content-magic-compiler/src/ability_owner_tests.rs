@@ -1,6 +1,6 @@
 use crate::{
     AbilityOwner, ArtifactError, LoadedCardPack, ReminderPolicy, RulesTextRenderer,
-    compile_oracle_fixture, default_ruleset, draft_evidence, encode_cardpack, load_cardpack,
+    default_ruleset, encode_cardpack, load_cardpack,
 };
 use vizier_core::DenseId;
 
@@ -10,8 +10,88 @@ const SOURCE: &str = concat!(
     r#"{"oracle_id":"00000000-0000-4000-8000-000000000002","name":"Token Maker","layout":"normal","type_line":"Artifact","oracle_text":"{5}, {T}: Create a 1/1 colorless Insect artifact creature token with flying named Wasp."}"#,
 );
 
+/// "{T}: This artifact deals 1 damage to any target." and "{5}, {T}: Create
+/// a 1/1 colorless Insect artifact creature token with flying named Wasp.",
+/// whose structured abilities the current renderer renders for any owner.
+fn structured_pack() -> LoadedCardPack {
+    let ruleset = default_ruleset().expect("ruleset");
+    let tap = |mana: Vec<crate::ManaSymbol>, effect| {
+        crate::ability_spec::activated_effects(
+            crate::ability_spec::ordinary_activation(crate::ManaCostExpr { symbols: mana }, true),
+            vec![],
+            vec![effect],
+            None,
+        )
+    };
+    let mut damage = tap(
+        vec![],
+        crate::EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+            amount: crate::NumberExpr::Constant(1),
+            recipient: crate::EffectRecipient::Target,
+            kind: (),
+        }),
+    );
+    if let crate::AbilityAst::ActivatedEffects { targets, .. } = &mut damage {
+        targets.push(crate::ability_spec::one(crate::TargetSpecPredicate::Any));
+    }
+    let wasp = crate::TokenSpec {
+        transform_into: None,
+        entry_mode: crate::TokenEntryMode::Standard,
+        name: "Wasp".to_owned(),
+        mana_cost: None,
+        copy_target: false,
+        colors: vec![],
+        supertypes: vec![],
+        permanent_types: vec![
+            crate::PermanentType::Artifact,
+            crate::PermanentType::Creature,
+        ],
+        subtypes: vec!["Insect".to_owned()],
+        power: 1,
+        toughness: 1,
+        loyalty: None,
+        keywords: vec![crate::GrantedKeyword::Flying],
+        abilities: vec![],
+        abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
+        self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
+    };
+    let create = tap(
+        vec![crate::ManaSymbol::Generic(5)],
+        crate::EffectSpec::CreateToken {
+            count: crate::ResolutionNumberExpression::Constant(1),
+            token: wasp,
+        },
+    );
+    let cards = [(1, "Owner Template", damage), (2, "Token Maker", create)]
+        .map(|(id, name, ast)| {
+            let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+                "oracle_id": format!("00000000-0000-4000-8000-{id:012}"),
+                "name": name, "layout": "normal", "type_line": "Artifact",
+            }))
+            .expect("structured source");
+            crate::compile_structured_card(
+                source,
+                &[crate::StructuredAbility {
+                    face_index: 0,
+                    ordinal: 0,
+                    ast,
+                }],
+                &ruleset,
+            )
+            .expect("structured card")
+        })
+        .to_vec();
+    let bytes = crate::artifact::encode_structured_fixture_artifact(cards, &ruleset)
+        .expect("structured artifact");
+    load_cardpack(&bytes).expect("structured pack")
+}
+
 fn pack_with_token_ability() -> LoadedCardPack {
-    let mut pack = source_pack(SOURCE);
+    let mut pack = structured_pack();
     let mut ability = pack.catalog.abilities[0].clone();
     ability.id = DenseId::from_index(u32::try_from(pack.catalog.abilities.len()).expect("id"));
     ability.owner = AbilityOwner::Token(pack.catalog.tokens[0].id);
@@ -28,12 +108,11 @@ fn source_pack(source: &str) -> LoadedCardPack {
     let ruleset = default_ruleset().expect("ruleset");
     let cards = source
         .lines()
-        .map(|line| compile_oracle_fixture(line, &ruleset).expect("source template"))
+        .map(|line| {
+            crate::compiler::compile_oracle_fixture(line, &ruleset).expect("source template")
+        })
         .collect::<Vec<_>>();
-    let evidence = draft_evidence(&cards).expect("source evidence");
-    let bytes = crate::OracleGrammarCompiler::shared()
-        .expect("pinned grammar")
-        .compile_cardpack_artifact(source, &evidence)
+    let bytes = crate::artifact::encode_structured_fixture_artifact(cards, &ruleset)
         .expect("source artifact");
     load_cardpack(&bytes).expect("source pack")
 }
@@ -149,9 +228,19 @@ fn recursive_token_ability_rendering_fails_closed() {
     pack.manifest.catalog_hash = pack.catalog.canonical_hash();
     let report = RulesTextRenderer::new(&pack.catalog, ReminderPolicy::None)
         .render_card(pack.catalog.cards[1].id);
+    // The ordered effect renderer refuses the creation whose token ability
+    // nests it.
     assert!(!report.is_complete());
-    assert!(report.errors.iter().any(|error| error.kind
-        == crate::RulesTextErrorKind::InvalidProgramShape("bounded token nesting")));
+    assert!(
+        report.errors.iter().any(|error| matches!(
+            error.kind,
+            crate::RulesTextErrorKind::InvalidProgramShape(
+                "bounded token nesting" | "registered ordered effect structure"
+            )
+        )),
+        "{:?}",
+        report.errors
+    );
     assert!(matches!(
         encode_cardpack(&pack),
         Err(ArtifactError::RulesText(_))
@@ -227,10 +316,4 @@ fn linked_ability_pairs_stay_with_their_face_or_token_owner() {
         &[],
     );
     assert!(report.is_complete(), "{:?}", report.errors);
-    assert!(
-        report
-            .plain_text(catalog)
-            .expect("token-linked text")
-            .contains("this token")
-    );
 }

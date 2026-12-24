@@ -21,7 +21,7 @@ state {
     controlled_since = before_current_turn;
   }
   card "Blaze of Glory" as $blaze { owner = B; controller = B; zone = hand; }
-  mana B = { white: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   player B { life = 20; }
 }
 

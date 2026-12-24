@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCC.zacama-primal-calamity-returned";
+case = "A Zacama that returns without being cast leaves the lands tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Zacama, Primal Calamity"];
+covers = ["603.4", "608.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "23270e4a-a222-4ffb-a946-d0e20d665187" as $card { owner = A; zone = graveyard;  }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $z targeting $card;
+  A activate $card ability printed 5;
+}

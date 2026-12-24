@@ -127,6 +127,13 @@ fn resolve(
         Ok(None) => {}
         Err(error) => return faulted(error),
     }
+    for request in &requests {
+        if let Err(error) =
+            super::entry_payment::refuse_unasked_request(&engine.pack, &engine.state, request)
+        {
+            return faulted(error);
+        }
+    }
     requests.push(ZoneChangeRequest::retire(stack_object));
     let Ok(batch) = engine.zone_batch(&requests) else {
         return faulted(EngineFault::ZoneChange);
@@ -153,6 +160,8 @@ fn finish_without_move(
         meta,
         RulesSource::Object(ability.source.clone()),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![start_resolving(engine, stack_object)],
             before_zone_change_batches: Vec::new(),

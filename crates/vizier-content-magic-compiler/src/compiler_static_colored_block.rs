@@ -1,5 +1,3 @@
-#[cfg(test)]
-use crate::EffectSpec;
 use crate::{BlockPowerRestriction, ManaColor};
 use vizier_rules::{Program, RestrictionKind};
 
@@ -36,20 +34,7 @@ pub(crate) fn assert_colored_block_power_support() {
         "Creature — Goblin",
     );
     let ability = &card.abilities[0];
-    assert_eq!(
-        ability.syntax_form,
-        "static.cant_block_color_power_at_least"
-    );
-    assert_eq!(ability.mechanic_id, "combat.block_color_power_restriction");
-    assert_eq!(
-        ability.spec.effects,
-        [EffectSpec::StaticBlockPowerRestriction(
-            BlockPowerRestriction::MinimumPowerForColor {
-                minimum_power: 2,
-                color: ManaColor::White,
-            },
-        )]
-    );
+    assert!(crate::catalog_builder::display::is_node_lowered(ability));
     assert_eq!(
         vizier_content_magic::decode_static_restriction(&ability.program),
         Ok(

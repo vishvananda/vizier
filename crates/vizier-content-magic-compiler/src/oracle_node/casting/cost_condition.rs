@@ -1,0 +1,282 @@
+//! "This spell costs {N} less to cast if <condition>" for any condition that
+//! the shared condition frame or object predicate can state (rule 601.2f).
+//!
+//! The ability keeps one typed restriction with the amount. Its condition is
+//! a read-only program of the ability, which the engine runs for the caster as
+//! the total cost is determined. A target condition runs the same kind of
+//! program once for each announced target.
+
+use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CardType;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
+use vizier_content_magic::{ColoredCostReduction, CostTargetRole};
+use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
+
+use super::{
+    Lowered, Lowering, NodeAbility, NodeCapability, NodeStatic, TYPE, rule, self_reduction,
+};
+use crate::gather::Gather as _;
+use crate::oracle_node::bindings::{Bindings, Scope};
+use crate::oracle_node::condition_frame::{self, Frame};
+use crate::oracle_node::{filter, flow};
+
+const SLOT: &str = "cost reduction condition";
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    condition: &ir::Condition,
+    amount: u32,
+    colored: Option<ColoredCostReduction>,
+) -> Lowered<NodeAbility> {
+    let mut target_role = CostTargetRole::Permanent;
+    let (program, kind, syntax, mechanic) = if let ir::Condition::TargetsMatch {
+        object: ir::ObjectRef::Source,
+        kind: target_kind,
+        filter,
+    } = condition
+        && let Some(role) = match target_kind {
+            ir::ObjectKind::Permanent => Some(CostTargetRole::Permanent),
+            ir::ObjectKind::Spell => Some(CostTargetRole::Spell),
+            ir::ObjectKind::Card => Some(CostTargetRole::Card),
+            ir::ObjectKind::Any | ir::ObjectKind::Ability => None,
+        } {
+        target_role = role;
+        (
+            target_program(lowering, condition, filter)?,
+            RestrictionKind::SelfSpellCostReductionIfTargetMatches,
+            "static.conditional_target_cost",
+            "cost.reduction.self_if_target_matches",
+        )
+    } else {
+        if counts_the_spell(lowering, condition) {
+            return Err(lowering.refuse(
+                TYPE,
+                ability,
+                NodeCapability::Engine("cost reduction counted before the spell leaves its zone"),
+            ));
+        }
+        let program = lowering.field("condition", |lowering| {
+            condition_frame::lower_before_cast(
+                lowering,
+                condition,
+                Frame {
+                    slot: SLOT,
+                    general: true,
+                    source: false,
+                    subject_is_source: false,
+                    step_player: false,
+                    event_object: false,
+                    event_object_present: false,
+                    live: false,
+                    event_spell: false,
+                },
+            )
+        })?;
+        (
+            program,
+            RestrictionKind::SelfSpellCostReductionIfCondition,
+            "static.conditional_cost",
+            "cost.reduction.self_if_condition",
+        )
+    };
+    let mut lowered = rule(
+        syntax,
+        mechanic,
+        NodeAbility::Static(NodeStatic {
+            contribution: None,
+            grant: None,
+            effects: Vec::new(),
+            program: self_reduction(
+                kind,
+                &[i64::from(amount)]
+                    .into_iter()
+                    .chain(target_role.operand())
+                    .gather::<Vec<_>>(),
+                colored,
+            ),
+            zones: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }),
+    );
+    if let NodeAbility::Group(group) = &mut lowered {
+        for part in &mut group.parts {
+            part.condition = Some(program.clone());
+        }
+    }
+    Ok(lowered)
+}
+
+/// A program that accepts one announced target: its parameters are the target
+/// and the caster. The target is a live object (rule 601.2c), so every atom
+/// of the shared predicate can be read.
+fn target_program(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    object_filter: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    let mut scope = Scope::default();
+    scope.emitter.read_only();
+    scope.bindings = Bindings::with_source();
+    let Some(candidate) = scope.source_object() else {
+        return Err(lowering.refuse("Condition", condition, NodeCapability::Slot(SLOT)));
+    };
+    let caster = scope.controller();
+    let selection = lowering.field("filter", |lowering| {
+        filter::lower_reading(
+            lowering,
+            &mut scope,
+            filter::Reads::default(),
+            object_filter,
+        )
+    })?;
+    // The first parameter is the candidate, so no atom can read the source.
+    let readable = selection.zone.is_none()
+        && scope.emitter.body_is_empty()
+        && selection
+            .inputs
+            .iter()
+            .all(|input| matches!(input, filter::Input::Controller | filter::Input::Subtype(_)));
+    let Some(predicate) = selection.predicate.filter(|_| readable) else {
+        return Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Slot("targeted object condition"),
+        ));
+    };
+    let holds = flow::object_matches(lowering, &mut scope, candidate, predicate, selection.inputs)?;
+    scope.emitter.push(flow::conditional(
+        holds,
+        false,
+        Vec::new(),
+        vec![Operation::Fail { code: 1 }],
+    ));
+    let program = scope.emitter.finish(ProgramKind::TriggerCondition);
+    if program.parameters != [candidate, caster] || !program.captures.is_empty() {
+        return Err(lowering.refuse(
+            "Condition",
+            condition,
+            NodeCapability::Slot("condition parameters"),
+        ));
+    }
+    Ok(program)
+}
+
+/// Whether the condition can count the spell itself in a zone it is cast from.
+/// The spell has left that zone when its cost is determined (rules 601.2a and
+/// 601.2f), but the engine moves it only as the casting completes. A count is
+/// exact when the spell's printed card types cannot match its filter.
+fn counts_the_spell(lowering: &Lowering, condition: &ir::Condition) -> bool {
+    let mut reads = SpellReads {
+        card_types: lowering
+            .printed_face
+            .as_ref()
+            .map(|face| face.card_types.as_slice()),
+        opponents: Vec::new(),
+        counted: false,
+    };
+    condition.walk(&mut reads);
+    reads.counted
+}
+
+struct SpellReads<'a> {
+    card_types: Option<&'a [CardType]>,
+    /// Loop bindings that only ever name an opponent of the caster.
+    opponents: Vec<u32>,
+    counted: bool,
+}
+
+impl SpellReads<'_> {
+    fn opponent(&self, player: &ir::PlayerRef) -> bool {
+        matches!(player, ir::PlayerRef::Bound(binding) if self.opponents.contains(&binding.0))
+    }
+
+    fn opponents(&self, players: &ir::PlayerSet) -> bool {
+        if let ir::PlayerSet::One(player) = players {
+            return self.opponent(player);
+        }
+        matches!(
+            players,
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
+    }
+
+    /// Whether a card with the spell's types can never match the filter.
+    fn excludes(&self, filter: &ir::ObjectFilter) -> bool {
+        if let ir::ObjectFilter::CardType(kind) = filter {
+            return self.card_types.is_some_and(|types| {
+                !types
+                    .iter()
+                    .any(|own| std::mem::discriminant(own) == std::mem::discriminant(kind))
+            });
+        }
+        if let ir::ObjectFilter::AllOf(parts) = filter {
+            return parts.iter().any(|part| self.excludes(part));
+        }
+        if let ir::ObjectFilter::AnyOf(parts) = filter {
+            return !parts.is_empty() && parts.iter().all(|part| self.excludes(part));
+        }
+        false
+    }
+}
+
+impl Visitor for SpellReads<'_> {
+    fn condition(&mut self, condition: &ir::Condition) -> bool {
+        if let ir::Condition::ExistsPlayer {
+            players: ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+            binding,
+            ..
+        } = condition
+        {
+            self.opponents.push(binding.0);
+        }
+        true
+    }
+
+    fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
+        if let ir::ObjectSet::Zone { scope, filter, .. } = set {
+            let (zone, others) = match scope {
+                ir::ZoneScope::Shared(zone) => (zone, false),
+                ir::ZoneScope::Players { zone, players } => (zone, self.opponents(players)),
+            };
+            let cast_from = match zone {
+                ir::EventZone::Battlefield => false,
+                ir::EventZone::Graveyard
+                | ir::EventZone::Hand
+                | ir::EventZone::Library
+                | ir::EventZone::Exile
+                | ir::EventZone::Stack
+                | ir::EventZone::Command
+                | ir::EventZone::Ante
+                | ir::EventZone::Outside
+                | ir::EventZone::PlanarDeck => true,
+            };
+            if cast_from && !others && !self.excludes(filter) {
+                self.counted = true;
+            }
+        }
+        true
+    }
+
+    fn expr(&mut self, expr: &ir::Expr) -> bool {
+        if let ir::Expr::PlayerNumber {
+            player,
+            number: ir::PlayerNumber::CardsInHand,
+        } = expr
+            && !self.opponent(player)
+        {
+            self.counted = true;
+        }
+        if let ir::Expr::AmongPlayers {
+            players,
+            number: ir::PlayerNumber::CardsInHand,
+            ..
+        } = expr
+            && !self.opponents(players)
+        {
+            self.counted = true;
+        }
+        true
+    }
+}

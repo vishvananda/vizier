@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOB.warg-tactics";
+case = "Warg Tactics destroys a creature with flying, and its other mode adds one counter and trample to a creature of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Warg Tactics"];
+covers = ["700.2", "701.8a", "122.1a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d1663b51-37a1-45a0-b477-2d3e7dd0828e" as $kill { owner = A; zone = hand; }
+  card oracle "d1663b51-37a1-45a0-b477-2d3e7dd0828e" as $buff { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $kill choosing { mode_group 1 = [mode 1]; target_group 1 = [$flyer]; };
+  A cast $buff choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $mine];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $mine = [$blocker: 1, B: 2];
+}

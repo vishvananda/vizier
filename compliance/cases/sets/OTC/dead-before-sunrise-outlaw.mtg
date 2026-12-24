@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTC.dead-before-sunrise-outlaw";
+case = "The outlaw can use the ability from Dead Before Sunrise";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Dead Before Sunrise"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $merc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $lock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "949a02ad-7530-4b2b-a1e3-0c70324e23d6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $pirate ability printed 1 targeting $foe;
+}

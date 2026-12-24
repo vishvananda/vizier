@@ -5,8 +5,15 @@
   "collector_numbers": [
     "231"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.ONE.maze-skullbomb",
+    "set.ONE.maze-skullbomb-mine",
+    "set.ONE.maze-skullbomb-theirs"
+  ]
 }

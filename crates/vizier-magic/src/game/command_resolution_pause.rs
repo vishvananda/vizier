@@ -61,6 +61,27 @@ impl ResolutionDecision {
     }
 }
 
+/// A spell that a resolution casts waits above the resolving object. No player
+/// has priority until that object finishes (rules 608.2g, 117.3b), so a
+/// decision that the resolution asks for then withdraws priority.
+pub(in crate::game) fn withdraw_priority(
+    state: &crate::state::MagicState,
+    query: crate::game::query::RulesQuery<'_>,
+) -> Option<crate::state::MagicEventKind> {
+    let resolving = query.active_flow().stack.live_resolving()?;
+    let stack = query.objects_in(query.location(crate::state::ZoneKind::Stack, None));
+    let waits_below = stack.last() != Some(&resolving);
+    let priority = query.active_flow().priority.clone();
+    (waits_below && priority != crate::state::PriorityState::Unavailable).then(|| {
+        crate::state::MagicEventKind::PriorityChanged {
+            game: state.active_game_id(),
+            flow: query.active_flow_id(),
+            before: priority,
+            after: crate::state::PriorityState::Unavailable,
+        }
+    })
+}
+
 /// Zone changes can retire objects retained by a spell's frozen payment set.
 /// Bind those exact incarnations after staging, before state and cursor commit.
 pub(in crate::game) fn retain_payment_objects(
@@ -135,7 +156,15 @@ impl MagicEngine {
         } else {
             plan
         };
-        self.commit_resolution_pause_initial(meta, source, initial_mutations(plan), decision)
+        // The caller's decision follows these events, so no entry question can
+        // wait here. A plan that has one is refused.
+        let mut initial = initial_mutations(plan);
+        if let Err(error) =
+            crate::game::resolution_evaluation::admit_unasked_entries(self, &mut initial.mutations)
+        {
+            return faulted(error);
+        }
+        self.commit_resolution_pause_initial(meta, source, initial, decision)
     }
 
     pub(in crate::game) fn commit_resolution_pause_initial(

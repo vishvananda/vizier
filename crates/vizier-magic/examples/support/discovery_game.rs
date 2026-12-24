@@ -114,6 +114,7 @@ impl Trial<'_> {
                         action.kind,
                         SimulationActionKind::Bargain
                             | SimulationActionKind::Kick
+                            | SimulationActionKind::KickSecond
                             | SimulationActionKind::Buyback
                     )
                 })

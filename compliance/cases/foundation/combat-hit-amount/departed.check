@@ -1,0 +1,9 @@
+legal;
+$source.zone = B.hand;
+B.life = 18;
+battlefield.objects = [$attacker, $island, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+stack.objects = [];

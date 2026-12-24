@@ -44,5 +44,27 @@ impl SemanticReferenceGraph {
                 | vizier_content_magic::StaticLibraryTopPermission::Reveal
                 | vizier_content_magic::StaticLibraryTopPermission::CastSubtype(_) => false,
             })
+            || crate::game::play_permission::recipient_allows(
+                self,
+                pack,
+                owner,
+                Some(definition),
+                vizier_rules::PlayZone::LibraryTop,
+                back,
+                true,
+                (!back)
+                    .then(|| pack.default_face(definition))
+                    .flatten()
+                    .and_then(|face| {
+                        crate::game::recipient_zone_card::values(
+                            self,
+                            pack,
+                            owner,
+                            vizier_content_magic::StaticZones::LIBRARY,
+                            face.id,
+                        )
+                    })
+                    .as_ref(),
+            )
     }
 }

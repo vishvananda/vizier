@@ -5,8 +5,14 @@
   "collector_numbers": [
     "189"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.KLD.voltaic-brawler",
+    "set.KLD.voltaic-brawler-declined"
+  ]
 }

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.event_triggers.discard_cost_is_one_event";
+case = "Two cards discarded to pay one cost trigger once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-triggers", "discard", "trigger", "one-or-more", "additional-cost", "persistence:event-triggers-discard-cost-is-one-event"];
+covers = ["601.2h", "603.2c", "701.9a"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "97dcf9fb-3f2f-4aa6-959a-e3c4889c1673" as $tinybones { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f3c3e5f-6af3-4af2-8703-4ccc8ed8f675" as $reunion { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fifth;
+  }
+}
+
+actions {
+  A begin_cast $reunion;
+  A choose for $reunion choice 0 = [$one, $two];
+  A payment auto;
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

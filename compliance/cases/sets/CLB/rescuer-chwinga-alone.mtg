@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.rescuer-chwinga-alone";
+case = "Rescuer Chwinga returns nothing when its controller has no other permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Rescuer Chwinga"];
+covers = ["702.8a", "109.5", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "be1f0d72-14b5-41be-a37a-7abeb52ec0e5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A pass priority;
+}

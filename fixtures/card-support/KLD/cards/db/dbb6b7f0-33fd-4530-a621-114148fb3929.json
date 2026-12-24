@@ -5,8 +5,14 @@
   "collector_numbers": [
     "167"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.draw_life.fixed_source_attacks"
+  ],
+  "set_cases": [
+    "set.KLD.riparian-tiger",
+    "set.KLD.riparian-tiger-declined"
+  ]
 }

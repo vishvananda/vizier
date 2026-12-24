@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.moldgraf-millipede";
+case = "Moldgraf Millipede mills three cards and then gets a +1/+1 counter for each creature card in its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Moldgraf Millipede"];
+covers = ["603.6a", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "48edac92-0dd8-4274-bf1b-122243770540" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $o1 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c2; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $c1; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

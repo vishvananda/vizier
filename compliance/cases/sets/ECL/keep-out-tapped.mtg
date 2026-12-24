@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.keep-out-tapped";
+case = "The damage mode can target the tapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Keep Out"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "61cb927a-4cf8-49d6-ab4b-9e882bc08774" as $one { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+}

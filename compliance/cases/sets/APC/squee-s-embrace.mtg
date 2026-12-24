@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.APC.squee-s-embrace";
+case = "The host gets +2/+2; a dead host returns to its owner, another dead creature does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Squee's Embrace"];
+covers = ["603.6c", "613.4c", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 2, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "095f8dac-15b8-4c28-ae33-6dc71152bcc7" as $card { owner = A; zone = hand; }
+  card oracle "095f8dac-15b8-4c28-ae33-6dc71152bcc7" as $card2 { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $dies { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $stays;
+  A cast $card2 targeting $dies;
+  A cast $shock targeting $plain;
+  A cast $murder targeting $dies;
+}

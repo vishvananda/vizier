@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.scytheclaw-germ";
+case = "Living weapon creates a black Phyrexian Germ and attaches the Equipment to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Scytheclaw"];
+covers = ["702.92a", "111.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "a75ddd9c-2574-46e9-ac85-58082789ff3e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

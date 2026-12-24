@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.spectral-guardian-shroud";
+case = "An untapped Guardian lets an artifact creature be targeted but not an opposing noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Spectral Guardian"];
+covers = ["611.3a", "702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "87d734bc-4e4d-4013-91ed-c6bf1dde824e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $one { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one targeting $thopter;
+  A cast $two targeting $theirs;
+}

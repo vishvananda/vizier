@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LEG.avoid-fate-own-creature";
+case = "An instant that targets a creature of the Avoid Fate player is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Avoid Fate"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+  card oracle "c04dd88f-fb7f-43be-b586-7fc5642073dc" as $card { owner = A; zone = hand; }
+  card oracle "c04dd88f-fb7f-43be-b586-7fc5642073dc" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $mine hold;
+  B pass priority;
+  A cast $card targeting $shock;
+}

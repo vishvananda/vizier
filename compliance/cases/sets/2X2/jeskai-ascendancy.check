@@ -1,0 +1,15 @@
+legal;
+$mine.power = 4;
+$mine.toughness = 4;
+$m.power = 3;
+$m.toughness = 3;
+$mine.tapped = false;
+$theirs.power = 2;
+$theirs.toughness = 2;
+$theirs.tapped = true;
+A.cards_drawn = 1;
+$l1.zone = A.hand;
+$l2.zone = A.library;
+$junk.zone = A.graveyard;
+B.life = 16;
+stack.objects = [];

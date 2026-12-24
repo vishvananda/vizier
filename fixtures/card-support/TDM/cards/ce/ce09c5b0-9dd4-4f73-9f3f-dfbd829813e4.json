@@ -5,8 +5,14 @@
   "collector_numbers": [
     "109"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.TDM.iridescent-tiger",
+    "set.TDM.iridescent-tiger-then-reanimated"
+  ]
 }

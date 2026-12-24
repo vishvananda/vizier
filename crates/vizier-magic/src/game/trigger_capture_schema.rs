@@ -20,8 +20,21 @@ mod copy;
 #[path = "trigger_capture_schema_catalog.rs"]
 mod catalog_event;
 
+/// A registered payload receives its object from the creating ability.
+/// Its zone-change query follows that object, independently of the source.
+pub(super) fn registered_object(
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+    values: &[TypedValue],
+) -> bool {
+    matches!(values.first(), Some(TypedValue::Object(_)))
+        && catalog_event::valid(ability, catalog, values)
+}
+
 #[path = "trigger_capture_schema_blitz.rs"]
 mod blitz;
+#[path = "trigger_capture_schema_created_tokens.rs"]
+mod created_tokens;
 #[path = "trigger_capture_schema_creation_batch.rs"]
 mod creation_batch;
 #[path = "trigger_capture_schema_dash.rs"]
@@ -57,8 +70,55 @@ pub(super) fn valid(
     catalog: &DefinitionCatalog,
     values: &[TypedValue],
 ) -> bool {
+    // An event body stores the values of the replaced event.
+    if ability.programs.event_body.is_some() {
+        return values.iter().all(|value| {
+            matches!(
+                value,
+                TypedValue::Player(_) | TypedValue::Integer(_) | TypedValue::Object(_)
+            )
+        });
+    }
     if ability.kind != vizier_content_magic::AbilityKind::Triggered {
         return false;
+    }
+    if super::event_members::keeps(ability) {
+        return super::event_members::schema(values);
+    }
+    // A grouped discard stores only its count, for a program that reads it.
+    if vizier_content_magic::event_members::counts_members(ability)
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|program| {
+                vizier_content_magic::event_parameter(
+                    program,
+                    vizier_content_magic::EventRole::Amount,
+                )
+                .is_some()
+            })
+    {
+        return matches!(values, [TypedValue::Integer(_)]);
+    }
+    // A created reflexive trigger takes from its creator at most the object
+    // of the creator's event, then one number for each number parameter.
+    if ability
+        .link
+        .is_some_and(|link| link.role == vizier_content_magic::REFLEXIVE_LINK_ROLE)
+    {
+        let numbers = if let [TypedValue::Object(_), numbers @ ..] = values {
+            numbers
+        } else {
+            values
+        };
+        return numbers.len() <= usize::from(vizier_rules::REFLEXIVE_VALUE_CAPTURES)
+            && numbers
+                .iter()
+                .all(|value| matches!(value, TypedValue::Integer(_)))
+            && ability.trigger.as_ref().is_some_and(|trigger| {
+                trigger.event == TriggerEventKind::Reflexive && trigger.captures.is_empty()
+            });
     }
     if vizier_content_magic::regeneration_shield_rider::for_child(catalog, ability).is_some() {
         return values.is_empty();
@@ -94,6 +154,15 @@ pub(super) fn valid(
                 .as_ref()
                 .is_some_and(|trigger| trigger.captures.is_empty());
     }
+    if ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+        .is_some_and(vizier_content_magic::delayed_arrivals::owner_return)
+    {
+        return vizier_content_magic::delayed_arrivals::producer(catalog, ability).is_some()
+            && super::schedule::arrivals::valid(values);
+    }
     if selected_exile_return_payload(ability, catalog) {
         return values.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
             && values.iter().enumerate().all(|(index, value)| {
@@ -103,6 +172,10 @@ pub(super) fn valid(
     if vizier_content_magic::linked_exile_schedule::is_delayed_linked_exile_return(catalog, ability)
     {
         return matches!(values, [TypedValue::Object(_)]);
+    }
+    if super::paradigm::is_ability_for_catalog(catalog, ability) {
+        return matches!(values, [TypedValue::Object(_)])
+            && ability.active_zones.zones == [vizier_content_magic::AbilityZone::Stack];
     }
     if super::cipher::is_trigger(catalog, ability) {
         return matches!(values, [TypedValue::Object(_)])
@@ -126,9 +199,6 @@ pub(super) fn valid(
     if matches!(values, [TypedValue::Rule(_)]) {
         return super::suspend::last_counter_capture_valid(ability, catalog, values);
     }
-    if vizier_content_magic::scheduled_next_spell_capture_free(catalog, ability) {
-        return values.is_empty();
-    }
     if vizier_content_magic::next_spell_copy::is_payload(catalog, ability) {
         return vizier_content_magic::next_spell_copy::paired_producer(catalog, ability).is_some()
             && matches!(values, [TypedValue::Object(_)]);
@@ -141,6 +211,7 @@ pub(super) fn valid(
         || dash::valid(ability, catalog, values)
         || mobilize::valid(ability, catalog, values)
         || creation_batch::valid(ability, catalog, values)
+        || created_tokens::valid(ability, catalog, values)
         || myriad::valid(ability, catalog, values)
         || copy::valid(ability, catalog, values)
         || warp::valid(ability, catalog, values)
@@ -166,13 +237,11 @@ pub(super) fn valid(
         && !super::aura_return_attached::valid_capture(ability, catalog, values)
         && !super::champion::is_ability(catalog, ability)
         && !copy::entry_recopy(ability, catalog)
-        && !linked_combat_schedule(ability, catalog)
-        && !linked_damage_schedule(ability, catalog)
+        && !printed_link_member(ability, catalog)
         && !linked_combat_pair(ability, catalog)
-        && !linked_schedule_source(ability, catalog)
-        && !linked_observer_source(ability, catalog)
-        && !linked_hideaway_source(ability, catalog)
         && !linked_scheduled_followup(ability, catalog)
+        && !granted_spell_trigger(ability, catalog)
+        && super::schedule::created_watch_kind(ability).is_none()
     {
         return false;
     }
@@ -181,130 +250,83 @@ pub(super) fn valid(
         .any(|event| matches_event(event, trigger, ability, catalog, values))
 }
 
-/// These source observations are captured before their resolution executes.
-/// A linked resolution does not replace the native observer's public inputs.
-fn linked_observer_source(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
-    use vizier_content_magic::{AbilityZone, TriggerCapture};
-    let Some(trigger) = ability.trigger.as_ref() else {
-        return false;
-    };
-    let ordinary = match trigger.event {
-        TriggerEventKind::AttackersDeclared
-        | TriggerEventKind::BecomesBlocking
-        | TriggerEventKind::TurnsFaceUp => {
-            trigger.subject == TriggerSubject::Source && trigger.captures.is_empty()
-        }
-        TriggerEventKind::StepOrPhase => {
-            trigger.step.is_some()
-                && matches!(
-                    trigger.subject,
-                    TriggerSubject::Source | TriggerSubject::Any
-                )
-                && (trigger.captures.is_empty()
-                    || trigger.captures == [TriggerCapture::DamagedBySourceThisTurnDied])
-        }
-        TriggerEventKind::ZoneChange => {
-            matches!(
-                trigger.subject,
-                TriggerSubject::DamagedBySourceThisTurn
-                    | TriggerSubject::DamagedByAttachedSourceThisTurn
-            ) && trigger.from_zone == Some(AbilityZone::Battlefield)
-                && trigger.to_zone == Some(AbilityZone::Graveyard)
-                && trigger.captures.is_empty()
-        }
-        TriggerEventKind::Reflexive
-        | TriggerEventKind::EvidenceCollected
-        | TriggerEventKind::LastCounterRemoved(_)
-        | TriggerEventKind::MiracleRevealed
-        | TriggerEventKind::DayNightChanged
-        | TriggerEventKind::RoomFullyUnlocked
-        | TriggerEventKind::RoomDoorUnlocked
-        | TriggerEventKind::SpellCast
-        | TriggerEventKind::AbilityActivated
-        | TriggerEventKind::Damage
-        | TriggerEventKind::StateTrigger
-        | TriggerEventKind::CombatBlock
-        | TriggerEventKind::PermanentTapped
-        | TriggerEventKind::LandPlayed
-        | TriggerEventKind::AttackerUnblocked
-        | TriggerEventKind::BecomesBlocked
-        | TriggerEventKind::BecomesUntapped
-        | TriggerEventKind::ControllerChanged
-        | TriggerEventKind::LifeChange
-        | TriggerEventKind::BecomesTarget
-        | TriggerEventKind::BecomesPlotted
-        | TriggerEventKind::ClassLevel(_)
-        | TriggerEventKind::DrawCard
-        | TriggerEventKind::ExertedAsAttacker
-        | TriggerEventKind::CreatureBlocks
-        | TriggerEventKind::SpellCopied
-        | TriggerEventKind::LifeGain
-        | TriggerEventKind::SagaChapter(_)
-        | TriggerEventKind::EnlistedAsAttacker
-        | TriggerEventKind::DungeonRoomEntered(_) => false,
-    };
-    ordinary
-        && ability.kind == vizier_content_magic::AbilityKind::Triggered
-        && trigger.additional_events.is_empty()
+/// The trigger that a spell gains from an effect which waits for it (rules
+/// 702.40 and 702.85). The declaring ability grants a triggered keyword, and
+/// the trigger takes the captures of its own cast event.
+fn granted_spell_trigger(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    ability
+        .link
+        .is_some_and(|link| link.role == vizier_content_magic::GRANTED_SPELL_LINK_ROLE)
         && ability
-            .link
-            .is_some_and(|link| link.role == AbilityLinkRole::LinkedReference)
-        && ability
-            .programs
-            .resolution
-            .and_then(|id| catalog.program(id))
-            .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerResolution)
+            .trigger
+            .as_ref()
+            .is_some_and(|trigger| trigger.event == TriggerEventKind::SpellCast)
         && catalog
-            .linked_ability_pair(ability.id)
+            .linked_ability_with_role(ability.id, AbilityLinkRole::LinkedReference)
             .and_then(|id| catalog.ability(id))
-            .is_some_and(|followup| {
-                followup.owner == ability.owner
-                    && followup
-                        .link
-                        .zip(ability.link)
-                        .is_some_and(|(pair, source)| {
-                            pair.role == AbilityLinkRole::Pair && pair.group == source.group
-                        })
-                    && followup
-                        .programs
-                        .resolution
-                        .and_then(|id| catalog.program(id))
-                        .is_some()
+            .filter(|source| {
+                source.link.map(|link| link.group) == ability.link.map(|link| link.group)
+            })
+            .is_some_and(|source| {
+                // An effect that waits resolves; a static rule is continuous.
+                source
+                    .programs
+                    .resolution
+                    .into_iter()
+                    // A static rule of a permanent links its trigger too.
+                    .chain(source.programs.continuous.iter().copied())
+                    .filter_map(|id| catalog.program(id))
+                    .any(|program| grants_spell_trigger(&program.operations))
             })
 }
 
-fn linked_schedule_source(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
-    ability
-        .link
-        .is_some_and(|link| link.role == AbilityLinkRole::LinkedReference)
-        && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger.event == TriggerEventKind::ZoneChange
-                && trigger.additional_events.is_empty()
-                && trigger.subject == TriggerSubject::Source
-                && trigger.captures.is_empty()
-        })
-        && catalog
-            .linked_ability_pair(ability.id)
-            .and_then(|id| catalog.ability(id))
-            .is_some_and(|followup| {
-                followup.kind == vizier_content_magic::AbilityKind::Triggered
-                    && followup.owner == ability.owner
-                    && followup
-                        .link
-                        .zip(ability.link)
-                        .is_some_and(|(followup, source)| followup.group == source.group)
-                    && (linked_scheduled_followup(followup, catalog)
-                        || selected_exile_return_payload(followup, catalog))
+fn grants_spell_trigger(operations: &[vizier_rules::Operation]) -> bool {
+    operations.iter().any(|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::ChangeSpell { changes, .. }
+                if changes.iter().any(vizier_rules::SpellChange::grants_trigger)
+        ) || vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(grants_spell_trigger)
+    })
+}
+
+/// A trigger that is printed on its card and is part of a link. The link
+/// decides what the partner can use and does not change the event, so the
+/// trigger keeps the captures that [`matches_event`] states for that event.
+/// A created partner takes its values from its creator instead. A reference
+/// needs its partner, but no ability has to use what an exiler exiled.
+fn printed_link_member(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
+    let printed = |role| match role {
+        AbilityLinkRole::Exiler | AbilityLinkRole::LinkedReference | AbilityLinkRole::Imprint => {
+            true
+        }
+        AbilityLinkRole::Pair | AbilityLinkRole::Custom(_) => false,
+    };
+    let resolves = |ability: &AbilityDefinition| {
+        ability.mode_choice.is_some()
+            || ability
+                .programs
+                .resolution
+                .is_some_and(|id| catalog.program(id).is_some())
+    };
+    let Some(link) = ability.link.filter(|link| printed(link.role)) else {
+        return false;
+    };
+    let partner = |other: &AbilityDefinition| {
+        other.id != ability.id
+            && other.owner == ability.owner
+            && other.link.is_some_and(|other_link| {
+                other_link.group == link.group && (printed(other_link.role) || resolves(other))
             })
-        && ability
-            .programs
-            .resolution
-            .and_then(|id| catalog.program(id))
-            .is_some_and(|program| {
-                schedules_program(&program.operations)
-                    || *program
-                        == vizier_content_magic::selected_owned_nonland_exile_return_program()
-            })
+    };
+    resolves(ability)
+        && (link.role != AbilityLinkRole::LinkedReference
+            || catalog
+                .linked_ability_pair(ability.id)
+                .and_then(|id| catalog.ability(id))
+                .map_or_else(|| catalog.abilities.iter().any(partner), partner))
 }
 
 /// The staged chosen-set action itself schedules the paired program after the
@@ -347,45 +369,6 @@ fn selected_exile_return_payload(ability: &AbilityDefinition, catalog: &Definiti
             })
 }
 
-fn linked_damage_schedule(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
-    ability
-        .link
-        .is_some_and(|link| link.role == AbilityLinkRole::LinkedReference)
-        && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger.event == TriggerEventKind::Damage
-                && trigger.additional_events.is_empty()
-                && matches!(
-                    trigger.subject,
-                    TriggerSubject::Source | TriggerSubject::SourceCombatDamage
-                )
-                && trigger.captures.is_empty()
-                && matches!(
-                    trigger.object_filter,
-                    Some(
-                        TargetPredicate::Player
-                            | TargetPredicate::OpponentPlayer
-                            | TargetPredicate::PlayerOrPlaneswalker
-                    )
-                )
-        })
-        && catalog
-            .linked_ability_pair(ability.id)
-            .and_then(|id| catalog.ability(id))
-            .is_some_and(|followup| {
-                followup.owner == ability.owner
-                    && followup
-                        .link
-                        .zip(ability.link)
-                        .is_some_and(|(followup, source)| followup.group == source.group)
-                    && linked_scheduled_followup(followup, catalog)
-            })
-        && ability
-            .programs
-            .resolution
-            .and_then(|program| catalog.program(program))
-            .is_some_and(|program| schedules_program(&program.operations))
-}
-
 fn linked_combat_pair(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
     let Some(trigger) = ability.trigger.as_ref() else {
         return false;
@@ -415,25 +398,6 @@ fn linked_combat_pair(ability: &AbilityDefinition, catalog: &DefinitionCatalog) 
                         .and_then(|program| catalog.program(program))
                         .is_some_and(|program| schedules_program(&program.operations))
             })
-}
-
-fn linked_combat_schedule(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
-    ability
-        .link
-        .as_ref()
-        .is_some_and(|link| link.role == AbilityLinkRole::LinkedReference)
-        && ability.trigger.as_ref().is_some_and(|trigger| {
-            (trigger.event == TriggerEventKind::CombatBlock && trigger.additional_events.is_empty())
-                || (trigger.event == TriggerEventKind::AttackersDeclared
-                    && trigger.additional_events == [TriggerEventKind::BecomesBlocking]
-                    && trigger.subject == TriggerSubject::Source
-                    && trigger.captures.is_empty())
-        })
-        && ability
-            .programs
-            .resolution
-            .and_then(|program| catalog.program(program))
-            .is_some_and(|program| schedules_program(&program.operations))
 }
 
 fn linked_scheduled_followup(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
@@ -493,9 +457,14 @@ fn schedules_program(operations: &[vizier_rules::Operation]) -> bool {
         | vizier_rules::Operation::Query { .. }
         | vizier_rules::Operation::ResolveRegion { .. }
         | vizier_rules::Operation::Select { .. }
+        | vizier_rules::Operation::SelectMatching { .. }
+        | vizier_rules::Operation::SelectEntering { .. }
+        | vizier_rules::Operation::CountMoves { .. }
+        | vizier_rules::Operation::AggregateObjects { .. }
         | vizier_rules::Operation::ValidateTarget { .. }
         | vizier_rules::Operation::CalculateCost { .. }
         | vizier_rules::Operation::PayCost { .. }
+        | vizier_rules::Operation::ChooseOutsideCard { .. }
         | vizier_rules::Operation::Choose { .. }
         | vizier_rules::Operation::Capture { .. }
         | vizier_rules::Operation::CheckedSubtractFloorZero { .. }
@@ -504,6 +473,7 @@ fn schedules_program(operations: &[vizier_rules::Operation]) -> bool {
         | vizier_rules::Operation::CompareInt { .. }
         | vizier_rules::Operation::CheckedDivide { .. }
         | vizier_rules::Operation::CheckedNegate { .. }
+        | vizier_rules::Operation::IntegerFunction { .. }
         | vizier_rules::Operation::CheckedMultiply { .. }
         | vizier_rules::Operation::AsTarget { .. }
         | vizier_rules::Operation::ProposeEvent { .. }
@@ -513,6 +483,13 @@ fn schedules_program(operations: &[vizier_rules::Operation]) -> bool {
         | vizier_rules::Operation::NativeCall { .. }
         | vizier_rules::Operation::ApplyAction { .. }
         | vizier_rules::Operation::EmitContribution { .. }
+        | vizier_rules::Operation::EmitSpellCostAdjustment { .. }
+        | vizier_rules::Operation::ChangeSpell { .. }
+        | vizier_rules::Operation::EmitPlayPermission { .. }
+        | vizier_rules::Operation::EmitProtection { .. }
+        | vizier_rules::Operation::EmitProhibition { .. }
+        | vizier_rules::Operation::EmitGraveyardExile { .. }
+        | vizier_rules::Operation::EmitDamageRule { .. }
         | vizier_rules::Operation::EmitRestriction { .. }
         | vizier_rules::Operation::ForEach { .. }
         | vizier_rules::Operation::Simultaneous { .. }
@@ -596,25 +573,84 @@ fn matches_event(
     values: &[TypedValue],
 ) -> bool {
     use TypedValue::{Integer, Object, Player};
+    // The one value that every requesting observer puts before its own.
+    let values = if super::trigger_event_values::requests_event_player(catalog, ability, event) {
+        let [Player(_), rest @ ..] = values else {
+            return false;
+        };
+        rest
+    } else {
+        values
+    };
     match event {
         TriggerEventKind::Reflexive => {
             vizier_content_magic::player_counter_payment::valid_child(ability, catalog)
                 && matches!(values, [Integer(amount)] if amount.get() > 0)
         }
+        // One change of one permanent also keeps how many counters it was,
+        // for a body that reads it.
+        TriggerEventKind::CountersPlaced(_) | TriggerEventKind::CountersRemoved(_)
+            if trigger.subject != TriggerSubject::SimultaneousMatching
+                && matches!(values, [.., Integer(amount)] if amount.get() > 0) =>
+        {
+            matches!(values, [Integer(_)] | [Object(_), Integer(_)])
+        }
+        // The observer keeps the described permanent for "it".
+        TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::Mutates
+        | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
+        | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+            if trigger.described_subject().is_some() =>
+        {
+            matches!(values, [Object(_)])
+        }
         TriggerEventKind::LastCounterRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+        | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::ClassLevel(_)
+        | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
-        | TriggerEventKind::DrawCard
-        | TriggerEventKind::LifeGain
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::DayNightChanged
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked
-        | TriggerEventKind::TurnsFaceUp => values.is_empty(),
+        | TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::PhasesIn
+        | TriggerEventKind::PhasesOut
+        | TriggerEventKind::Mutates => values.is_empty(),
+        // An act supplies its number to a program that reads it.
+        TriggerEventKind::PlayerAction(action) => {
+            values.is_empty() || action.has_amount() && matches!(values, [Integer(_)])
+        }
+        TriggerEventKind::DrawCard => {
+            (trigger.captures.is_empty() && values.is_empty())
+                || (trigger.captures == [vizier_content_magic::TriggerCapture::DrawingPlayer]
+                    && matches!(values, [Player(_)]))
+        }
         TriggerEventKind::ZoneChange => {
-            if vizier_content_magic::discarded_card_exile::is_ability(catalog, ability) {
+            if trigger.subject == TriggerSubject::SimultaneousMatching {
+                // One trigger for the whole event keeps no member of it.
+                trigger.captures.is_empty() && values.is_empty()
+            } else if vizier_content_magic::discarded_card_exile::is_ability(catalog, ability) {
                 matches!(values, [] | [Object(_)])
+            } else if trigger.captures_discarding_player() {
+                matches!(values, [Player(_)])
+            } else if trigger.captures
+                == [vizier_content_magic::TriggerCapture::BattlefieldEntryController]
+            {
+                trigger.subject == TriggerSubject::Any
+                    && trigger.from_zone.is_none()
+                    && trigger.to_zone == Some(vizier_content_magic::AbilityZone::Battlefield)
+                    && trigger.controller_scope
+                        == vizier_content_magic::TriggerControllerScope::OpponentOfSourceController
+                    && matches!(values, [Player(_)])
             } else if trigger.captures
                 == [vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
             {
@@ -643,7 +679,13 @@ fn matches_event(
         | TriggerEventKind::SpellCopied
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::CombatBlock
-        | TriggerEventKind::CreatureBlocks => matches!(values, [Object(_)]),
+        | TriggerEventKind::CreatureBlocks => {
+            if trigger.captures == [vizier_content_magic::TriggerCapture::BlockPairMembers] {
+                matches!(values, [Object(_), Object(_), Object(_)])
+            } else {
+                matches!(values, [Object(_)])
+            }
+        }
         TriggerEventKind::SpellCast => spell_cast_values_match(trigger, values),
         TriggerEventKind::AbilityActivated => {
             matches!(values, [Player(_)])
@@ -665,12 +707,19 @@ fn matches_event(
         | TriggerEventKind::BecomesBlocked => {
             attacks::matches(event, trigger, ability, catalog, values)
         }
-        TriggerEventKind::LifeChange => {
-            matches!(
-                trigger.captures.as_slice(),
-                [vizier_content_magic::TriggerCapture::LifeLost]
-            ) && matches!(values, [Integer(amount)] if amount.get() > 0)
+        TriggerEventKind::LifeGain => {
+            (trigger.captures.is_empty() && values.is_empty())
+                || (trigger.captures == [vizier_content_magic::TriggerCapture::LifeGained]
+                    && matches!(values, [Integer(amount)] if amount.get() > 0))
         }
+        TriggerEventKind::LifeChange => match trigger.captures.as_slice() {
+            // No instruction reads the amount.
+            [] => values.is_empty(),
+            [vizier_content_magic::TriggerCapture::LifeLost] => {
+                matches!(values, [Integer(amount)] if amount.get() > 0)
+            }
+            _ => false,
+        },
         TriggerEventKind::StepOrPhase => {
             if linked_scheduled_followup(ability, catalog) {
                 if catalog
@@ -724,8 +773,10 @@ fn matches_event(
                                         && player.value_type == vizier_rules::ValueType::Player
                             )
                     });
+                // The payload binds its source, or takes the one object
+                // that its creator captured.
                 if source_combat_parameters && linked_combat_source_followup(ability, catalog) {
-                    return values.is_empty();
+                    return matches!(values, [] | [Object(_)]);
                 }
                 if player_parameters.is_some() {
                     return values.is_empty();
@@ -768,6 +819,7 @@ fn matches_event(
                         vizier_content_magic::TriggerCapture::DamagedBySourceThisTurnDied
                         | vizier_content_magic::TriggerCapture::PaidCounterAmount
                         | vizier_content_magic::TriggerCapture::LifeLost
+                        | vizier_content_magic::TriggerCapture::LifeGained
                         | vizier_content_magic::TriggerCapture::DefendingPlayer
                         | vizier_content_magic::TriggerCapture::EnlistedCreature
                         | vizier_content_magic::TriggerCapture::ActivatedStackAbility
@@ -785,21 +837,26 @@ fn matches_event(
                         | vizier_content_magic::TriggerCapture::DamageRecipientObject
                         | vizier_content_magic::TriggerCapture::StepAttachedObject
                         | vizier_content_magic::TriggerCapture::BattlefieldEntryActor
+                        | vizier_content_magic::TriggerCapture::DrawingPlayer
+                        | vizier_content_magic::TriggerCapture::BattlefieldEntryController
+        | vizier_content_magic::TriggerCapture::DiscardingPlayer
                         | vizier_content_magic::TriggerCapture::SpellCaster
                         | vizier_content_magic::TriggerCapture::PriorSpellsCastThisTurn
                         | vizier_content_magic::TriggerCapture::SpellManaSpent
-                        | vizier_content_magic::TriggerCapture::AttackingPlayer => false,
+                        | vizier_content_magic::TriggerCapture::AttackingPlayer
+                        | vizier_content_magic::TriggerCapture::EventMembers
+                        | vizier_content_magic::TriggerCapture::BlockPairMembers => false,
                     })
         }
         TriggerEventKind::ControllerChanged => false,
-        TriggerEventKind::BecomesUntapped => {
+        TriggerEventKind::BecomesUntapped if trigger.subject == TriggerSubject::Source => {
             trigger.subject == TriggerSubject::Source
                 && trigger.controller_scope
                     == vizier_content_magic::TriggerControllerScope::SourceController
                 && trigger.object_filter.is_none()
                 && matches!(values, [Player(_)])
         }
-        TriggerEventKind::PermanentTapped => {
+        TriggerEventKind::PermanentTapped | TriggerEventKind::BecomesUntapped => {
             let captures_object =
                 matches!(
                     trigger.subject,
@@ -816,8 +873,18 @@ fn matches_event(
         TriggerEventKind::Damage => damage::valid(
             trigger,
             values,
-            super::damage_triggers::captures_damage_amount(catalog, ability),
-            first_parameter_is(ability, catalog, vizier_rules::ValueType::Object),
+            super::damage_triggers::captures_event_amount(catalog, ability),
+            if matches!(
+                trigger.subject,
+                TriggerSubject::ControlledCreatureCombatDamage
+                    | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+            ) {
+                captures_combat_dealer(ability, catalog)
+            } else if matches!(trigger.subject, TriggerSubject::MatchingDamage(_)) {
+                super::damage_triggers::watched_object(catalog, ability).is_some()
+            } else {
+                first_parameter_is(ability, catalog, vizier_rules::ValueType::Object)
+            },
         ),
     }
 }
@@ -841,6 +908,41 @@ pub(super) fn captures_attached_object(
                 .any(|parameter| parameter.value_type == vizier_rules::ValueType::Object)
                 || vizier_content_magic::artifact_name_group_program::minimum(program).is_some()
         })
+}
+
+/// A guarded effect on the dealer takes the observed object and
+/// optionally the hit amount. Explicit ability sources have a separate capture.
+pub(super) fn captures_combat_dealer(
+    ability: &AbilityDefinition,
+    catalog: &DefinitionCatalog,
+) -> bool {
+    use vizier_rules::ValueType;
+    let Some(program) = ability
+        .programs
+        .resolution
+        .and_then(|id| catalog.program(id))
+    else {
+        return false;
+    };
+    // A program with event roles names the dealer as the object of the hit,
+    // and so can the intervening "if" (rule 603.4).
+    let condition = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.condition_program)
+        .and_then(|id| catalog.program(id));
+    if std::iter::once(program).chain(condition).any(|program| {
+        vizier_content_magic::event_parameter(program, vizier_content_magic::EventRole::Object)
+            .is_some()
+    }) {
+        return true;
+    }
+    let [dealer, rest @ ..] = program.parameters.as_slice() else {
+        return false;
+    };
+    program.captures.is_empty()
+        && dealer.value_type == ValueType::Object
+        && (rest.is_empty() || matches!(rest, [amount] if amount.value_type == ValueType::Int))
 }
 
 /// The resolution's subject operand, which attached damage collection fills
@@ -903,36 +1005,6 @@ fn spell_cast_values_match(
     }
 }
 
-// Both Hideaway modes observe a source zone change with exactly one object
-// capture. Linking changes resolution ownership, never that event schema.
-fn linked_hideaway_source(ability: &AbilityDefinition, catalog: &DefinitionCatalog) -> bool {
-    let Some(trigger) = &ability.trigger else {
-        return false;
-    };
-    let Some(program) = ability
-        .programs
-        .resolution
-        .and_then(|id| catalog.program(id))
-    else {
-        return false;
-    };
-    trigger.event == TriggerEventKind::ZoneChange
-        && trigger.subject == TriggerSubject::Source
-        && trigger.additional_events.is_empty()
-        && trigger.captures.is_empty()
-        && ability.link.is_some_and(
-            |link| match vizier_content_magic::decode_hideaway(program) {
-                Some((vizier_rules::HideawayProcedureKind::Inspect, _)) => {
-                    link.role == AbilityLinkRole::Exiler
-                }
-                Some((vizier_rules::HideawayProcedureKind::ReturnToHand, _)) => {
-                    link.role == AbilityLinkRole::LinkedReference
-                }
-                None => false,
-            },
-        )
-}
-
 #[cfg(test)]
 #[path = "trigger_capture_schema_opus_tests.rs"]
 pub(in crate::game) mod opus_tests;
@@ -962,7 +1034,7 @@ mod selected_exile_return_tests {
             .linked_ability_with_role(payload.id, AbilityLinkRole::LinkedReference)
             .and_then(|id| catalog.ability(id))
             .unwrap();
-        assert!(linked_schedule_source(source, catalog));
+        assert!(printed_link_member(source, catalog));
         let value = TypedValue::Object(ObjectReference::Live(ObjectId::from_parts(1, 1)));
         assert!(valid(source, catalog, std::slice::from_ref(&value)));
         assert!(valid(payload, catalog, &[]));

@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.LTR.strider-ranger-of-the-north";
+case = "Each land pumps one target by one, and only the one that reaches power four gains first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Strider, Ranger of the North"];
+covers = ["603.6a", "603.2", "611.2a", "608.2c", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "118f2cb6-2af9-4acc-b386-a8e8dded5793" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $theirs_scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = hand; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $gild { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $theirgild { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $orn;
+  A pass priority;
+  B activate $theirs_scout ability printed 1;
+  B choose for $theirs_scout choice 0 = true;
+  B choose for $theirs_scout choice 0 = $theirs;
+  A play $land;
+  A choose for $card choice 0 = $gild;
+  A pass priority;
+  B pass priority;
+  A activate $mine ability printed 1;
+  A choose for $mine choice 0 = true;
+  A choose for $mine choice 0 = $land2;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$gild, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$scion -> $gild, $theirgild -> $bear];
+}

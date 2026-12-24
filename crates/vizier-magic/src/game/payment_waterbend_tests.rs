@@ -17,7 +17,7 @@ pub(in crate::game) fn helpers_only_pay_generic_within_the_waterbend_component()
     });
     let mut permissions = ManaSpendPermissions::default();
     permissions.waterbend_maximum = 2;
-    let kind = ManaSpendKind::ActivatedAbility(Vec::new());
+    let kind = ManaSpendKind::ActivatedAbility(Vec::new().into());
     let spend = |requirements: &[ManaRequirement], permissions: &ManaSpendPermissions| {
         spend_mana(
             &helpers,
@@ -78,7 +78,7 @@ fn waterbend_assistance_cannot_be_used_as_delve_or_retained_mana() {
     let mut payment = spend_mana(
         &[helper],
         &[ManaRequirement::Generic(0_i64.into())],
-        &ManaSpendKind::ActivatedAbility(Vec::new()),
+        &ManaSpendKind::ActivatedAbility(Vec::new().into()),
         &permissions,
         UnlimitedMana::default(),
     )
@@ -92,7 +92,7 @@ fn waterbend_assistance_cannot_be_used_as_delve_or_retained_mana() {
         spend_mana(
             &payment.remaining,
             &[ManaRequirement::Generic(1_i64.into())],
-            &ManaSpendKind::Spell(Vec::new()),
+            &ManaSpendKind::Spell(Vec::new().into()),
             &ManaSpendPermissions::default(),
             UnlimitedMana::default(),
         )

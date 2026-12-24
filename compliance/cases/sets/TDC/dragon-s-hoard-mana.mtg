@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.dragon-s-hoard-mana";
+case = "Two copies of Dragon's Hoard tap for mana of two different colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Dragon's Hoard"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8cf77dc4-763b-41b7-a5da-0ef2734f08e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8cf77dc4-763b-41b7-a5da-0ef2734f08e6" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 producing red;
+  A activate $other ability printed 3 producing blue;
+}

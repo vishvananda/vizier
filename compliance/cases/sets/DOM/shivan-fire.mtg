@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.shivan-fire";
+case = "An unkicked Shivan Fire deals two damage and a kicked one deals four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Shivan Fire"];
+covers = ["702.33a", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "854fd120-9a51-4d37-9922-7e4b0464e0f5" as $first { owner = A; zone = hand; }
+  card oracle "854fd120-9a51-4d37-9922-7e4b0464e0f5" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $crab;
+  A cast $second choosing { target_group 1 = [$crab2]; choice 0 = true; };
+}

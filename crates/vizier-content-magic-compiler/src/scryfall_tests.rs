@@ -12,7 +12,7 @@ fn raw_adapter_classifies_nonsemantic_scryfall_fields() {
         BEAR_ID,
         "Any Bear",
         "Creature — Bear",
-        r#","artist":"Example","prices":{"usd":"1.00"},"legalities":{"legacy":"legal"},"attraction_lights":[2,6],"variation_of":"10000000-0000-4000-8000-000000000002","flavor_name":"Printed Alias""#,
+        r#","artist":"Example","prices":{"usd":"1.00"},"legalities":{"legacy":"legal"},"game_changer":true,"game_changer_category":"combo","attraction_lights":[2,6],"variation_of":"10000000-0000-4000-8000-000000000002","flavor_name":"Printed Alias""#,
     );
     let decoded = decode_scryfall_json_line(&source).expect("raw Scryfall source");
     assert_eq!(decoded.oracle_id, BEAR_ID);

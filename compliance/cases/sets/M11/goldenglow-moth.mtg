@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M11.goldenglow-moth";
+case = "Goldenglow Moth blocks a flying creature and its controller gains four life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Goldenglow Moth"];
+covers = ["702.9b", "509.1i", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dcfa697-5350-43b9-896f-c5eefcc3893a" as $card { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $drake];
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

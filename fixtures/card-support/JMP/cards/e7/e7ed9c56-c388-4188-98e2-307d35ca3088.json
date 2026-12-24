@@ -5,8 +5,14 @@
   "collector_numbers": [
     "5"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.JMP.steel-plume-marshal",
+    "set.JMP.steel-plume-marshal-flying"
+  ]
 }

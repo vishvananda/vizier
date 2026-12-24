@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.votes_piles.mayhem_unpaid";
+case = "A spell that was cast for its mana cost shrinks all creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "cast-fact", "mayhem"];
+covers = ["601.2f", "608.2c"];
+
+state {
+  card oracle "f2b376d2-a2f4-4d23-a1fb-eb7b6ebd0b7a" as $sand { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = battlefield; }
+  mana A = { black: 3 };
+}
+
+actions {
+  A cast $sand;
+}

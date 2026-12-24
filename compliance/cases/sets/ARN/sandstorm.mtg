@@ -17,7 +17,7 @@ state {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;
   }
-  mana B = { green: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana.stacked_land_mana_sources";
+case = "Wild Growth and an opponent's Mana Flare each add mana to the Forest's activator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "attachment", "aura", "land", "mana", "multiple", "trigger"];
+covers = ["106.12", "106.12a", "303.4", "605.1b", "605.3b"];
+
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "97159138-c34b-416e-b079-5c952383a243" as $flare { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $growth targeting $land;
+  A cast oracle "0ee14128-3bec-4b65-8ee4-619337d4ed45" as $spell;
+}

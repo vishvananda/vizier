@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.sythis-harvest-s-hand";
+case = "Sythis gains one life and draws one card for an enchantment spell and does nothing for a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sythis, Harvest's Hand"];
+covers = ["603.2", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1 };
+  mana B = {};
+  card oracle "0fc64fd6-f057-4056-9dca-47accb7ff036" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $enchantment { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $other { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; }
+}
+
+actions {
+  A cast $other;
+  A cast $enchantment;
+}

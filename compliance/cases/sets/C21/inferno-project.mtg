@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C21.inferno-project";
+case = "Inferno Project enters with four counters, the total mana value of the instant and sorcery cards in its controller graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Inferno Project"];
+covers = ["614.1c", "122.1a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "36d641d4-d3f5-4394-81d7-3209955a1628" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

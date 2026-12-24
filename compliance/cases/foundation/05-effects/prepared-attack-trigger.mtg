@@ -10,7 +10,9 @@ covers = ["722.1", "722.2", "722.3", "722.4"];
 state {
   card "Encouraging Aviator // Jump" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
-  mana A = { blue: 1, colorless: 1, green: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

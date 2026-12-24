@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BRO.terisian-mindbreaker";
+case = "Terisian Mindbreaker is unearthed, attacks with haste, mills half the defending library rounded up and is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Terisian Mindbreaker"];
+covers = ["702.84a", "508.1a", "701.17a", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 1 };
+  mana B = {};
+  card oracle "d16fcb45-7fe7-4640-a325-badb64cadd62" as $card { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b5; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

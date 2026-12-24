@@ -19,7 +19,7 @@ use vizier_core::ObjectId;
 fn instruction(cursor: &InFlightAction) -> Option<&AttackingCopyInstruction> {
     match cursor.evaluation.as_ref()?.requests.front()? {
         EvaluationRequest::AttackingCopies(request) => Some(request),
-        EvaluationRequest::LearnLesson(_)
+        EvaluationRequest::OutsideCard(_)
         | EvaluationRequest::Venture(_)
         | EvaluationRequest::ResourcePayment(_)
         | EvaluationRequest::DrawCast(_)
@@ -30,7 +30,7 @@ fn instruction(cursor: &InFlightAction) -> Option<&AttackingCopyInstruction> {
         | EvaluationRequest::EntryInteger(_)
         | EvaluationRequest::RegionCardMove(_)
         | EvaluationRequest::BasicLandSearch(_)
-        | EvaluationRequest::Waterbend(_)
+        | EvaluationRequest::ManaPayment(_)
         | EvaluationRequest::CounterPayment(_)
         | EvaluationRequest::ValueChoice(_)
         | EvaluationRequest::AdjustExistingCounters(_)
@@ -43,6 +43,7 @@ fn instruction(cursor: &InFlightAction) -> Option<&AttackingCopyInstruction> {
         | EvaluationRequest::PublicLibraryPiles(_)
         | EvaluationRequest::CounterDistribution(_)
         | EvaluationRequest::SimultaneousSacrifice(_)
+        | EvaluationRequest::PlayersObjectSelection(_)
         | EvaluationRequest::PhaseOutSubset(_)
         | EvaluationRequest::MiracleReveal { .. }
         | EvaluationRequest::LibraryTopChoice(_)
@@ -154,6 +155,7 @@ pub(super) fn groups(
                 ordered: false,
                 allow_repeated: false,
                 candidate_partitions: Vec::new(),
+                relations: Vec::new(),
                 legal_targets,
             }
         })
@@ -300,48 +302,54 @@ fn plan(
             &request.source,
             &plan.before,
         )?;
-        let [MagicEventKind::ObjectCreated { object, .. }] = copies.as_mut_slice() else {
-            return Err(EngineFault::Arena);
-        };
-        let ObjectRole::Permanent(permanent) = &mut object.role else {
-            return Err(EngineFault::Characteristics);
-        };
-        permanent.set_tapped(true, engine.state.next_timestamp);
-        captures.push(ProgramCapture {
-            tag: u16::try_from(captures.len()).map_err(|_| EngineFault::InvalidResolutionEffect)?,
-            value: ProgramCaptureValue::Object(ObjectReference::Live(object.id)),
-        });
-        let is_creature = object
-            .representation
-            .card_like()
-            .and_then(|card| card.copy.as_ref())
-            .is_some_and(|copy| {
-                engine
-                    .pack
-                    .creature_type()
-                    .is_some_and(|kind| copy.copiable.type_line.card_types.contains(&kind))
-            });
-        if let Some(after) = after.as_mut().filter(|_| is_creature) {
-            after.had_attackers = true;
-            let defender = match target {
-                Target::Player(player) => DefenderRef::Player(*player),
-                Target::Object(object) => DefenderRef::Planeswalker(ObjectReference::Live(*object)),
+        // A count rule can give several tokens for one creation.
+        for event in &mut copies {
+            let MagicEventKind::ObjectCreated { object, .. } = event else {
+                return Err(EngineFault::Arena);
             };
-            after.attackers.push(AttackerAssignment {
-                attacker: object.id,
-                controller: request.controller,
-                origin: AttackOrigin::PutAttacking,
-                declared_defender: defender.clone(),
-                current_defender: Some(defender),
-                defending_player: vizier_core::PlayerId(selection.group_id),
-                declared_at: engine.state.next_event,
-                block_status: BlockStatus::Unblocked,
-                band: None,
-                blockers_seen: BTreeSet::new(),
+            let ObjectRole::Permanent(permanent) = &mut object.role else {
+                return Err(EngineFault::Characteristics);
+            };
+            permanent.set_tapped(true, engine.state.next_timestamp);
+            captures.push(ProgramCapture {
+                tag: u16::try_from(captures.len())
+                    .map_err(|_| EngineFault::InvalidResolutionEffect)?,
+                value: ProgramCaptureValue::Object(ObjectReference::Live(object.id)),
             });
-            let player = vizier_core::PlayerId(selection.group_id);
-            if !after.defending_players.contains(&player) {
-                after.defending_players.push(player);
+            let is_creature = object
+                .representation
+                .card_like()
+                .and_then(|card| card.copy.as_ref())
+                .is_some_and(|copy| {
+                    engine
+                        .pack
+                        .creature_type()
+                        .is_some_and(|kind| copy.copiable.type_line.card_types.contains(&kind))
+                });
+            if let Some(after) = after.as_mut().filter(|_| is_creature) {
+                after.had_attackers = true;
+                let defender = match target {
+                    Target::Player(player) => DefenderRef::Player(*player),
+                    Target::Object(object) => {
+                        DefenderRef::Planeswalker(ObjectReference::Live(*object))
+                    }
+                };
+                after.attackers.push(AttackerAssignment {
+                    attacker: object.id,
+                    controller: request.controller,
+                    origin: AttackOrigin::PutAttacking,
+                    declared_defender: defender.clone(),
+                    current_defender: Some(defender),
+                    defending_player: vizier_core::PlayerId(selection.group_id),
+                    declared_at: engine.state.next_event,
+                    block_status: BlockStatus::Unblocked,
+                    band: None,
+                    blockers_seen: BTreeSet::new(),
+                });
+                let player = vizier_core::PlayerId(selection.group_id);
+                if !after.defending_players.contains(&player) {
+                    after.defending_players.push(player);
+                }
             }
         }
         plan.before.extend(copies);

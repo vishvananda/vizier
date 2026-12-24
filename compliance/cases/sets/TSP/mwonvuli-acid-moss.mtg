@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.mwonvuli-acid-moss";
+case = "Mwonvuli Acid-Moss destroys a land, puts a nonbasic Forest card from the library onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Mwonvuli Acid-Moss"];
+covers = ["701.8a", "701.23a", "701.24a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "53fb8118-f332-407b-add8-1b329e420226" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mount; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A choose for $card choice 0 = [$trop];
+}

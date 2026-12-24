@@ -64,3 +64,13 @@ fn indexed_creature_types_keep_exact_pinned_membership() {
         assert!(!crate::is_creature_subtype(value), "{value}");
     }
 }
+
+/// The names are the ones that a type line prints: with a straight
+/// apostrophe, and with the types of the Star Trek Update Bulletin.
+#[test]
+fn creature_types_have_their_printed_names() {
+    for name in ["C'tan", "Shi'ar", "Jem'Hadar", "Vau-N'Akat", "Q", "Officer"] {
+        assert!(crate::is_creature_subtype(name), "{name}");
+    }
+    assert!(!crate::CREATURE_SUBTYPES.contains('\u{2019}'));
+}

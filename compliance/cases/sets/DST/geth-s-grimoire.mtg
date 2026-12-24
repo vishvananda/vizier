@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DST.geth-s-grimoire";
+case = "Geth's Grimoire lets its controller draw one card when an opponent discards, and not when its controller discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Geth's Grimoire"];
+covers = ["603.2", "603.5", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "ef809e99-34a2-4471-8269-f56bf8037686" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $first { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a0; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2; }
+}
+
+actions {
+  A cast $first targeting A;
+  A choose for $first choice 0 = $mine;
+  A cast $second targeting B;
+  B choose for $second choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

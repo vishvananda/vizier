@@ -98,6 +98,23 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return rejected(CommandRejection::CannotPay);
         };
+        if super::additional_cost::composite::resolution_parts(self, subject).is_some() {
+            let Some(parts) = self.additional_cost_plan(
+                decision_player,
+                subject,
+                choices,
+                source_plan.preceding_zone_changes_and_captures(),
+                &source_plan.mutations,
+            ) else {
+                self.in_flight = in_flight;
+                return rejected(CommandRejection::CannotPay);
+            };
+            source_plan.mutations.extend(parts.mutations);
+            source_plan
+                .zone_change_batches
+                .extend(parts.zone_change_batches);
+            source_plan.random_discards.extend(parts.random_discards);
+        }
         let mana_change = MagicEventKind::ManaChanged {
             game: self.state.active_game_id(),
             player: decision_player,

@@ -1,0 +1,10 @@
+legal;
+$created_token_1.subtypes = ["Villain"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = [black];
+$created_token_1.power = 2;
+$created_token_2.toughness = 1;
+$created_token_2.subtypes = ["Villain"];
+battlefield.objects = [$card, $w1, $w2, $created_token_1, $created_token_2];
+B.life = 18;
+$card.counter["lore"] = 2;

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKC.connive-concoct";
+case = "Concoct surveils three cards and returns one creature card from your graveyard, also one just surveilled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Connive // Concoct"];
+covers = ["701.25a", "608.2c", "709.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6e07e7ae-1bb7-4831-adb9-a5e71b7d79e3" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $old { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $their_card { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [$top];
+  A choose for $card choice 0 = $second;
+  A choose for $card choice 0 = $top;
+}

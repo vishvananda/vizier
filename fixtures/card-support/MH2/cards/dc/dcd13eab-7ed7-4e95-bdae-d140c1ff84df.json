@@ -7,8 +7,16 @@
     "422",
     "466"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MH2.piru-the-volatile",
+    "set.MH2.piru-the-volatile-ground",
+    "set.MH2.piru-the-volatile-ground-ok",
+    "set.MH2.piru-the-volatile-paid"
+  ]
 }

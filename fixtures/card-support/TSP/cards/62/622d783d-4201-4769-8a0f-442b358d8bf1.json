@@ -5,8 +5,15 @@
   "collector_numbers": [
     "184"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.combat.attached_combat_prohibition_overrides_requirements"
+  ],
+  "set_cases": [
+    "set.CMR.undying-rage",
+    "set.CMR.undying-rage-block",
+    "set.CMR.undying-rage-return"
+  ]
 }

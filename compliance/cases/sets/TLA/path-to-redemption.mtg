@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLA.path-to-redemption";
+case = "Paying five and sacrificing the Aura exiles the enchanted creature and makes a 1/1 white Ally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Path to Redemption"];
+covers = ["602.2b", "701.21a", "608.2h", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "ac94860b-70b8-4624-9758-4bb024a56f60" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A activate $card ability printed 3;
+}

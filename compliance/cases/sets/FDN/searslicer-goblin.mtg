@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FDN.searslicer-goblin";
+case = "Searslicer Goblin makes a token only at the end step of a turn in which its controller attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Searslicer Goblin"];
+covers = ["603.4", "513.1", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A]; }
+  card oracle "86ec0b56-497f-481c-a03a-c4e64e8e7404" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

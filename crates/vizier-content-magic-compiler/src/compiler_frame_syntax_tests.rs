@@ -69,6 +69,9 @@ fn frame_fixture_exercises_each_registered_cost_and_typed_destination() {
                 FrameSyntaxSubject::GraveyardDiscardPermission => {
                     assert!(face.graveyard_discard_permission);
                 }
+                FrameSyntaxSubject::PartnerWith(ref partner) => {
+                    assert_eq!(card.card.partner_with.as_ref(), Some(partner));
+                }
             }
         }
         let mut plain = card.clone();

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.events.state_trigger_waits_once"
+  ],
+  "set_cases": [
+    "set.CN2.deadly-designs",
+    "set.CN2.deadly-designs-four",
+    "set.CN2.deadly-designs-gone",
+    "set.CN2.deadly-designs-no-targets",
+    "set.CN2.deadly-designs-three-targets",
+    "set.CN2.deadly-designs-two-targets"
+  ]
 }

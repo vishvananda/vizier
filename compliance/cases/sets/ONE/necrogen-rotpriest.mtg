@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ONE.necrogen-rotpriest";
+case = "Only the toxic creatures of the controller of Necrogen Rotpriest add a poison counter, and its ability gives deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Necrogen Rotpriest"];
+covers = ["702.164c", "603.2", "702.2b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7d9a424e-cab1-410f-9c04-ee0025d04169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $stalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $stalker;
+  A attack [$card, $stalker, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$turtle -> $stalker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$other] at A;
+}

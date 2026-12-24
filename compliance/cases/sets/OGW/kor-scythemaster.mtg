@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OGW.kor-scythemaster";
+case = "It has first strike when it attacks and not when it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Kor Scythemaster"];
+covers = ["611.3a", "702.7b", "506.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "21083222-12b6-4892-8078-1859140b7cc3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "21083222-12b6-4892-8078-1859140b7cc3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card, $theirs -> $attacker];
+}

@@ -1,0 +1,46 @@
+compliance = 5;
+id = "foundation.combat.staff_landwalk_exception";
+case = "Staff of the Ages lets keyword and typed landwalk attackers be blocked, and changes nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "Staff of the Ages", "combat", "landwalk", "static-ability"];
+covers = ["509.1b", "604.1", "702.14b", "702.14c"];
+
+state {
+  card oracle "86af21ba-58ad-45e8-a316-5411c870e415" as $staff {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b2f92310-3725-44c2-8953-8b280437217e" as $walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3247fca3-7458-47ee-875b-c55f2a3e2962" as $typed_walker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $flier {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $forest_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $desert_blocker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest {
+    owner = B; controller = B; zone = battlefield;
+  }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+
+actions {
+  A attack [$walker, $typed_walker, $flier] at B hold;
+  B block [$forest_blocker -> $walker, $desert_blocker -> $typed_walker];
+}

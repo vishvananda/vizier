@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SNC.freelance-muscle-block";
+case = "The blocking Muscle takes the power three of its controller other creatures and does not count itself or the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Freelance Muscle"];
+covers = ["509.1h", "608.2h", "510.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a749efc-e333-448e-8652-2dc4e6633e6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "014d00fc-434a-4b06-84b2-afd930677d61" as $claw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $theirs];
+  B pass priority; A pass priority;
+}

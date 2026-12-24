@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.static_draw_count.opposing_draw";
+case = "Drawing two cards for the defending player leaves Tome Anima blockable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-draw-count", "persistence:static-draw-count-opposing-draw"];
+covers = ["121.1", "121.2", "611.3a", "613.1f", "613.4c", "509.1b", "510.1a"];
+
+state {
+  card oracle "e4a68bb3-5a79-4764-8223-acddd16fb660" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+  card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $spell { owner = A; zone = hand; }
+  mana A = { black: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell targeting B;
+  checkpoint;
+  A attack [$source] at B hold;
+  B block [$foe -> $source];
+  A pass priority;
+  B pass priority;
+}

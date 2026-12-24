@@ -1,0 +1,15 @@
+legal;
+$one.zone = A.graveyard;
+$two.zone = A.graveyard;
+$kept.zone = battlefield;
+$card.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Carnivore";
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Beast"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 1;
+battlefield.objects = [$card, $kept, $created_token_1];
+stack.objects = [];

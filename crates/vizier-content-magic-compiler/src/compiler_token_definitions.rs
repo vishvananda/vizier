@@ -11,6 +11,16 @@ pub struct CompiledToken {
     pub abilities: Vec<CompiledAbility>,
 }
 
+/// The node-lowered abilities that replace a declaration when its token
+/// definition is compiled.
+#[derive(Clone, Copy, Default)]
+struct Links<'a> {
+    #[cfg(feature = "oracle-grammar")]
+    nodes: Option<&'a crate::oracle_node::TokenLinks>,
+    #[cfg(not(feature = "oracle-grammar"))]
+    nodes: std::marker::PhantomData<&'a ()>,
+}
+
 enum DefinitionState {
     // Absence from the request map is Unseen.
     InProgress,
@@ -47,10 +57,17 @@ pub(super) fn compile(
     abilities: &[CompiledAbility],
     ruleset: &Ruleset,
     coverage: &mut CardCoverage,
+    #[cfg(feature = "oracle-grammar")] links: Option<&crate::oracle_node::TokenLinks>,
 ) -> Vec<CompiledToken> {
+    let links = Links {
+        #[cfg(feature = "oracle-grammar")]
+        nodes: links,
+        #[cfg(not(feature = "oracle-grammar"))]
+        nodes: std::marker::PhantomData,
+    };
     let mut definitions = BTreeMap::new();
     for ability in abilities {
-        for token in ability.spec.referenced_tokens() {
+        for token in ability.referenced_tokens() {
             let result = validate_nesting(token, 0)
                 .map_err(DefinitionError::from)
                 .and_then(|()| {
@@ -59,6 +76,7 @@ pub(super) fn compile(
                         ruleset,
                         coverage,
                         &mut definitions,
+                        links,
                         ability.face_index,
                     )
                 });
@@ -117,6 +135,7 @@ fn request(
     ruleset: &Ruleset,
     coverage: &mut CardCoverage,
     definitions: &mut BTreeMap<TokenKey, DefinitionState>,
+    links: Links<'_>,
     source_face: u32,
 ) -> Result<(), DefinitionError> {
     let key = TokenKey::new(token);
@@ -134,7 +153,7 @@ fn request(
         return Err("token definitions exceed the bounded definition expansion".into());
     }
     definitions.insert(key.clone(), DefinitionState::InProgress);
-    let result = compile_body(token, ruleset, coverage, definitions, source_face);
+    let result = compile_body(token, ruleset, coverage, definitions, links, source_face);
     match result {
         Ok(abilities) => {
             definitions.insert(
@@ -158,12 +177,25 @@ fn compile_body(
     ruleset: &Ruleset,
     coverage: &mut CardCoverage,
     definitions: &mut BTreeMap<TokenKey, DefinitionState>,
+    links: Links<'_>,
     source_face: u32,
 ) -> Result<Vec<CompiledAbility>, DefinitionError> {
     crate::compiler_token::normalize_token(token)?;
     let previous_errors = coverage.diagnostics.len();
     let mut abilities = Vec::new();
     for (ordinal, ast) in token.abilities.iter().enumerate() {
+        #[cfg(feature = "oracle-grammar")]
+        if let Some(nodes) = links.nodes
+            && let Some(ability) = nodes.compile(
+                token,
+                ordinal,
+                usize::try_from(source_face).map_err(|_| "source face exceeds platform size")?,
+                ruleset,
+            )?
+        {
+            abilities.push(ability);
+            continue;
+        }
         let ast = normalize_structured_ast(ast)?;
         if AbilitySpec::from_ast(&ast).kind == crate::AbilityKind::Spell
             && !matches!(&ast, crate::AbilityAst::SpellEffects(spell) if spell.effects == [crate::EffectSpec::AuraAttachment])
@@ -184,30 +216,25 @@ fn compile_body(
         } else {
             token_ability_metadata(&ast)
         };
-        lower_and_record(
-            LowerRequest {
-                ast,
-                syntax,
-                mechanic,
-                source: syntax.to_owned(),
-                face: usize::try_from(source_face)
-                    .map_err(|_| "source face exceeds platform size")?,
-                ability: ordinal,
-            },
-            ruleset,
-            &mut abilities,
-            coverage,
-        );
+        let request = LowerRequest {
+            ast,
+            syntax,
+            mechanic,
+            source: syntax.to_owned(),
+            face: usize::try_from(source_face).map_err(|_| "source face exceeds platform size")?,
+            ability: ordinal,
+        };
+        lower_and_record(request, ruleset, &mut abilities, coverage);
     }
     if coverage.diagnostics.len() != previous_errors {
         return Err("token ability failed verification".into());
     }
     if let Some(back) = &token.transform_into {
-        request(back, ruleset, coverage, definitions, source_face)?;
+        request(back, ruleset, coverage, definitions, links, source_face)?;
     }
     for ability in &abilities {
-        for nested in ability.spec.referenced_tokens() {
-            request(nested, ruleset, coverage, definitions, source_face)?;
+        for nested in ability.referenced_tokens() {
+            request(nested, ruleset, coverage, definitions, links, source_face)?;
         }
     }
     Ok(abilities)
@@ -257,12 +284,26 @@ mod tests {
         let key = TokenKey::new(&token);
         let mut definitions = BTreeMap::from([(key.clone(), DefinitionState::InProgress)]);
         assert_eq!(
-            request(&token, &ruleset, &mut coverage, &mut definitions, 0),
+            request(
+                &token,
+                &ruleset,
+                &mut coverage,
+                &mut definitions,
+                Links::default(),
+                0
+            ),
             Err(DefinitionError::Cycle)
         );
         definitions.insert(key, DefinitionState::Failed);
         assert_eq!(
-            request(&token, &ruleset, &mut coverage, &mut definitions, 0),
+            request(
+                &token,
+                &ruleset,
+                &mut coverage,
+                &mut definitions,
+                Links::default(),
+                0
+            ),
             Err(DefinitionError::PreviouslyFailed)
         );
         assert!(

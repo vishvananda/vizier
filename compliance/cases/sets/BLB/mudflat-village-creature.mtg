@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.mudflat-village-creature";
+case = "Black Village mana casts a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Mudflat Village"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeeab1df-0b8b-4bc4-a5f9-aac413449bec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

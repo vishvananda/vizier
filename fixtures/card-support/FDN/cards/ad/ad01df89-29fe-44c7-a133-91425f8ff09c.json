@@ -5,8 +5,14 @@
   "collector_numbers": [
     "174"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.FDN.fake-your-own-death",
+    "set.FDN.fake-your-own-death-pump"
+  ]
 }

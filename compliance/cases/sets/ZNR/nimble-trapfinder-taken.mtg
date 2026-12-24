@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.ZNR.nimble-trapfinder-taken";
+case = "A creature that A takes after the full party trigger resolved draws no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Nimble Trapfinder"];
+covers = ["611.2c", "603.4", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e95a9488-3f86-4598-9c6e-6b1b959f8570" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $merieke { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa46ced5-b701-4aa3-b4a1-36fb15b80696" as $speed { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $merieke ability printed 2 targeting $stolen hold;
+  A pass priority;
+  B pass priority;
+  A cast $speed targeting $stolen hold;
+  A pass priority;
+  B pass priority;
+  A attack [$cleric, $stolen] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -33,10 +33,12 @@ pub struct SemanticAnnouncementChoices {
     pub collect_evidence: Option<(u16, Vec<super::SemanticObjectReference>)>,
     pub splices: Vec<SemanticSplicedText>,
     pub gift: crate::state::GiftPromise,
+    pub mode_chooser: Option<vizier_core::PlayerId>,
     /// Caster of this spell in their own main phase; copies were never cast.
     pub main_phase_caster: Option<vizier_core::PlayerId>,
     pub cast_outside_sorcery_timing: crate::state::CastTiming,
     pub times_kicked: u32,
+    pub second_kicker: crate::state::SecondKickerPayment,
     pub replicate_payments: BTreeMap<vizier_content_magic::AbilityDefId, u32>,
     pub teamwork_paid: crate::state::TeamworkPayment,
     pub bargained: crate::state::BargainPayment,
@@ -47,6 +49,7 @@ pub struct SemanticAnnouncementChoices {
     /// The surge alternative cost was elected before this spell was counted.
     pub web_slinging: bool,
     pub surged: crate::state::SurgeCost,
+    pub offered: Option<vizier_content_magic::AbilityDefId>,
     pub emerged: crate::state::EmergeCost,
     pub warped: crate::state::WarpCost,
     pub blitzed: crate::state::BlitzCost,
@@ -107,9 +110,11 @@ pub(super) fn export(
             })
             .collect::<Result<_, SimulationError>>()?,
         gift: choices.gift,
+        mode_chooser: choices.mode_chooser,
         main_phase_caster: choices.main_phase_caster,
         cast_outside_sorcery_timing: choices.cast_outside_sorcery_timing,
         times_kicked: choices.times_kicked,
+        second_kicker: choices.second_kicker,
         replicate_payments: choices.replicate_payments.clone(),
         teamwork_paid: choices.teamwork_paid,
         bargained: choices.bargained,
@@ -119,6 +124,7 @@ pub(super) fn export(
         evoked: choices.evoked,
         web_slinging: choices.web_slinging,
         surged: choices.surged,
+        offered: choices.offered,
         emerged: choices.emerged,
         warped: choices.warped,
         blitzed: choices.blitzed,
@@ -252,6 +258,8 @@ impl SemanticAnnouncementChoices {
             })
             .collect::<Result<_, SimulationError>>()?;
         let choices = StackChoices {
+            // A payment names its counters inside one command.
+            counter_picks: Vec::new(),
             collect_evidence: self
                 .collect_evidence
                 .as_ref()
@@ -283,9 +291,11 @@ impl SemanticAnnouncementChoices {
                 })
                 .collect::<Result<_, SimulationError>>()?,
             gift: self.gift,
+            mode_chooser: self.mode_chooser,
             main_phase_caster: self.main_phase_caster,
             cast_outside_sorcery_timing: self.cast_outside_sorcery_timing,
             times_kicked: self.times_kicked,
+            second_kicker: self.second_kicker,
             replicate_payments: self.replicate_payments.clone(),
             teamwork_paid: self.teamwork_paid,
             bargained: self.bargained,
@@ -295,6 +305,7 @@ impl SemanticAnnouncementChoices {
             evoked: self.evoked,
             web_slinging: self.web_slinging,
             surged: self.surged,
+            offered: self.offered,
             emerged: self.emerged,
             warped: self.warped,
             blitzed: self.blitzed,

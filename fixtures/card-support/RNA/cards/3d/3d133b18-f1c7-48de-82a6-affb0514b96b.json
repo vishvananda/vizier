@@ -5,8 +5,15 @@
   "collector_numbers": [
     "268"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.RNA.dovin-s-automaton",
+    "set.RNA.dovin-s-automaton-dovin",
+    "set.RNA.dovin-s-automaton-theirs"
+  ]
 }

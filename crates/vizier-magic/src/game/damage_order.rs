@@ -322,6 +322,7 @@ impl MagicEngine {
                 | super::in_flight::InFlightSubject::TurnUntap(_)
                 | super::in_flight::InFlightSubject::CombatDeclaration
                 | super::in_flight::InFlightSubject::TriggerPlacement(_)
+                | super::in_flight::InFlightSubject::ReturnEntry(_)
                 | super::in_flight::InFlightSubject::TurnBoundary
                 | super::in_flight::InFlightSubject::OpeningHand => {
                     faulted(EngineFault::InvalidInFlightCursor)
@@ -340,6 +341,7 @@ impl MagicEngine {
                 | MagicOutcome::SuspendedObjectChoice(_)
                 | MagicOutcome::SuspendedComponent(_)
                 | MagicOutcome::SuspendedDiscardPlacement(_)
+                | MagicOutcome::SuspendedModes(_)
         ) {
             self.in_flight = suspended;
         }

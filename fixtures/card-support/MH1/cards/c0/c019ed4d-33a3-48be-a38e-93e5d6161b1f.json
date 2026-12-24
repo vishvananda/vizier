@@ -5,8 +5,17 @@
   "collector_numbers": [
     "124"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.created_at_end.three"
+  ],
+  "set_cases": [
+    "set.MH1.force-of-rage",
+    "set.MH1.force-of-rage-blue-card",
+    "set.MH1.force-of-rage-kept",
+    "set.MH1.force-of-rage-own-turn",
+    "set.MH1.force-of-rage-pitch"
+  ]
 }

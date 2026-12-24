@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTR.the-watcher-in-the-water-theirs";
+case = "The death of an opponent's Tentacle does not trigger the controller's Watcher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "The Watcher in the Water"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 1 };
+  card oracle "a9ddb3dc-f289-46a1-af17-3a8523a26b0d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"stun": 9}; }
+  card oracle "a9ddb3dc-f289-46a1-af17-3a8523a26b0d" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"stun": 9}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $db2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $db;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $reach;
+  A cast $b targeting $created_token_1;
+  B choose for $other choice 0 = [];
+  B choose for $other choice 1 = [];
+  A pass priority; B pass priority;
+}

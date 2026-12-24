@@ -66,9 +66,10 @@ impl MagicEngine {
                 .filter(|(_, _, life)| preference.accepts(*life))
                 .collect::<Vec<_>>()
         } else {
-            let (requirements, life, modifiers) =
-                self.activation_requirements_with_life_option(activation, choices, false)?;
-            vec![(requirements, modifiers, life)]
+            self.requirements_options_with_static_modifiers(subject, choices)?
+                .into_iter()
+                .map(|(requirements, modifiers)| (requirements, modifiers, 0))
+                .collect()
         };
         let permissions = self.mana_spend_permissions_for_subject(player, subject);
         options
@@ -85,6 +86,22 @@ impl MagicEngine {
                     self.unlimited_mana_for(player),
                 )?;
                 Some((requirements, modifiers, life, payment))
+            })
+    }
+
+    /// Whether an activation cost holds a hybrid of generic and colored mana,
+    /// as "{3} or {B}" does: two requirement lists, not one.
+    pub(super) fn activation_has_generic_hybrid(
+        &self,
+        activation: super::AbilityActivation,
+    ) -> bool {
+        self.effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            .and_then(|ability| ability.activation.as_ref()?.mana_cost)
+            .and_then(|cost| self.pack.catalog().cost(cost))
+            .is_some_and(|cost| {
+                cost.symbols.iter().any(|symbol| {
+                    matches!(symbol, vizier_content_magic::ManaSymbol::GenericHybrid(..))
+                })
             })
     }
 
@@ -137,6 +154,7 @@ impl MagicEngine {
             | InFlightSubject::TurnUntap(_)
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment
+            | InFlightSubject::ReturnEntry(_)
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
             | InFlightSubject::OpeningHand => None,
@@ -197,6 +215,7 @@ impl MagicEngine {
                 special_sources: cursor.activated_special_mana.clone(),
                 floating,
                 sacrifices: Vec::new(),
+                counters: Vec::new(),
             });
         }
         Some(selections)

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.hexgold-slash";
+case = "Hexgold Slash deals 4 damage to a creature with toxic and 2 damage to a creature without it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Hexgold Slash"];
+covers = ["120.3e", "608.2c", "702.164"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "573a3afb-3a2a-41b7-ac1a-9685b90bffa3" as $first { owner = A; zone = hand; }
+  card oracle "573a3afb-3a2a-41b7-ac1a-9685b90bffa3" as $second { owner = A; zone = hand; }
+  card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $toxic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $toxic;
+  A cast $second targeting $plain;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "176"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.KHM.icehide-troll",
+    "set.KHM.icehide-troll-nonsnow",
+    "set.KHM.icehide-troll-snow"
+  ]
 }

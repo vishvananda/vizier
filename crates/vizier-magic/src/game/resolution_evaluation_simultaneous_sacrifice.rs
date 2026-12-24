@@ -1,9 +1,11 @@
 //! Prepare all sacrifice domains once, then collect one APNAP choice batch.
+//! A player owes one slot for each of two domains, or one slot for each counted
+//! permanent of a sole domain. One decision settles all the counted slots.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use vizier_content_magic::simultaneous_sacrifice::SacrificeScope;
+use vizier_content_magic::simultaneous_sacrifice::{SacrificePair, SacrificeScope};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::{Step, context::Context};
@@ -19,14 +21,36 @@ use crate::state::{
     TargetRef, ZoneKind,
 };
 
-/// Map an APNAP-ordered answer to its player and role, with no phantom roles.
-/// Only one- and two-domain procedures are meaningful; all callers currently
-/// use two until the single-domain wire and admission owners are ready.
-fn slot_address(position: usize, players: usize, roles: usize) -> Option<(usize, usize)> {
-    if !(1..=2).contains(&roles) || position >= players.checked_mul(roles)? {
+/// Map an APNAP-ordered answer to its player and slot, with no phantom slots.
+/// Each participant has the same number of slots.
+fn slot_address(position: usize, players: usize, slots: usize) -> Option<(usize, usize)> {
+    if !(1..=usize::from(u8::MAX)).contains(&slots) || position >= players.checked_mul(slots)? {
         return None;
     }
-    Some((position / roles, position % roles))
+    Some((position / slots, position % slots))
+}
+
+/// The slot layout of one instruction.
+#[derive(Clone, Copy)]
+struct Shape {
+    /// The number of domains.
+    roles: usize,
+    /// The number of slots that each player owes.
+    slots: usize,
+}
+
+impl Shape {
+    fn new(pair: SacrificePair) -> Option<Self> {
+        Some(Self {
+            roles: pair.role_count()?,
+            slots: pair.slot_count()?,
+        })
+    }
+
+    /// The number of permanents that one decision names.
+    fn choice_size(self) -> usize {
+        if self.roles == 1 { self.slots } else { 1 }
+    }
 }
 
 pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
@@ -46,8 +70,40 @@ pub(in crate::game) fn supports(engine: &MagicEngine, object: ObjectId) -> bool 
     Context::load(engine.rules_query(), object)
         .ok()
         .and_then(|context| engine.pack.catalog().program(context.program()))
-        .and_then(vizier_content_magic::simultaneous_sacrifice::decode)
-        .is_some()
+        .is_some_and(|program| {
+            // The node frame validates an announced player. The choice can
+            // be reconstructed from a single isolated action with no prior
+            // decision. Compound programs retain their own prefix proof.
+            use vizier_rules::{ActionKind, Capability};
+            let kind = ActionKind::SimultaneousSacrifice;
+            if !program
+                .required_capabilities
+                .contains(&Capability::CoreAction(kind))
+            {
+                return false;
+            }
+            let contract = kind.contract();
+            if program.required_capabilities.iter().all(|cap| {
+                *cap == Capability::TargetValidation
+                    || *cap == Capability::CoreAction(kind)
+                    || contract.required_capabilities.contains(cap)
+                    || vizier_rules::is_resolving_spell_exit_capability(cap)
+            }) {
+                let calls = vizier_rules::inspect_invocations(program);
+                if calls.actions_are_isolated
+                    && !calls.chooses
+                    && matches!(calls.actions.as_slice(), [call] if call.kind == kind)
+                {
+                    return true;
+                }
+            }
+            // A sacrifice that leads its program replays from the start,
+            // whatever the program does next. A staged sequence also reaches
+            // a sacrifice that follows effects.
+            vizier_content_magic::simultaneous_sacrifice::decode(program).is_some()
+                || vizier_content_magic::simultaneous_sacrifice::leads(program)
+                || vizier_rules::choice_prefix::staged_sequence(program)
+        })
 }
 
 fn prepare(
@@ -56,7 +112,7 @@ fn prepare(
 ) -> Result<SacrificePreparation, EngineFault> {
     let query = view.rules_query();
     let players = match request.pair.scope {
-        SacrificeScope::TargetPlayer => query
+        SacrificeScope::Player => query
             .player_is_playing(request.player)
             .then_some(request.player)
             .into_iter()
@@ -65,6 +121,7 @@ fn prepare(
             .players_in_apnap_order_iter()
             .filter(|player| query.players_are_opponents(request.player, *player))
             .collect(),
+        SacrificeScope::Players => query.players_in_apnap_order_iter().collect(),
     };
     if players.len() > usize::from(request.maximum) {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -129,17 +186,20 @@ fn prepare(
 fn candidates<'a>(
     query: RulesQuery<'_>,
     prepared: &'a SacrificePreparation,
-    roles: usize,
+    shape: Shape,
 ) -> Option<(PlayerId, &'a [ObjectId], Option<ObjectId>)> {
     let position = prepared.completed.len();
-    let (participant_index, role) = slot_address(position, prepared.players.len(), roles)?;
+    let (participant_index, slot) = slot_address(position, prepared.players.len(), shape.slots)?;
     let participant = prepared.players.get(participant_index)?;
     let [first, second] = &participant.candidates;
-    if role == 0 {
+    if shape.roles == 1 {
+        // The slots of a sole domain draw from one set.
+        Some((participant.player, first, None))
+    } else if slot == 0 {
         // When a distinct two-object assignment is possible, do not allow
         // the first choice to consume the only object for the second role.
         let exclude = match second.as_slice() {
-            [only] if roles == 2 && first.len() > 1 => Some(*only),
+            [only] if first.len() > 1 => Some(*only),
             _ => None,
         };
         Some((participant.player, first, exclude))
@@ -161,45 +221,60 @@ fn choose(prepared: &mut SacrificePreparation, selected: Option<ObjectId>) {
     });
 }
 
+/// The decision at the next slot, if the player has more permanents than the
+/// slots that the decision fills.
 fn choice(
     query: RulesQuery<'_>,
     prepared: &SacrificePreparation,
-    roles: usize,
+    shape: Shape,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
-    let (player, candidates, exclude) = candidates(query, prepared, roles)?;
+    // One decision covers all the slots of a sole domain, so it opens only at
+    // the first of them.
+    if shape.roles == 1 && !prepared.completed.len().is_multiple_of(shape.slots) {
+        return None;
+    }
+    let (player, candidates, exclude) = candidates(query, prepared, shape)?;
     let candidates = candidates
         .iter()
         .copied()
         .filter(|object| Some(*object) != exclude)
         .collect::<Vec<_>>();
-    (candidates.len() > 1).then_some((
+    let size = shape.choice_size();
+    let count = u32::try_from(size).ok()?;
+    (candidates.len() > size).then_some((
         player,
         ObjectGroupChoiceSpec {
             source: None,
             kind: ObjectGroupChoiceKind::SacrificePermanents,
-            minimum: 1,
-            maximum: 1,
+            minimum: count,
+            maximum: count,
             ordered: false,
             candidates,
         },
     ))
 }
 
+/// Settle each forced slot, up to the next decision.
 fn advance(
     query: RulesQuery<'_>,
     prepared: &mut SacrificePreparation,
-    roles: usize,
+    shape: Shape,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
-    while let Some((_, objects, exclude)) = candidates(query, prepared, roles) {
+    let size = shape.choice_size();
+    while let Some((_, objects, exclude)) = candidates(query, prepared, shape) {
         let mut available = objects
             .iter()
             .copied()
             .filter(|object| Some(*object) != exclude);
-        let first = available.next();
+        let forced = available.by_ref().take(size).collect::<Vec<_>>();
         if available.next().is_some() {
-            return choice(query, prepared, roles);
+            return choice(query, prepared, shape);
         }
-        choose(prepared, first);
+        // A player with too few permanents sacrifices all of them and leaves
+        // the other slots empty (rule 609.3).
+        for index in 0..size {
+            choose(prepared, forced.get(index).copied());
+        }
     }
     None
 }
@@ -221,10 +296,8 @@ pub(super) fn validate_instruction(
     request: &SimultaneousSacrificeInstruction,
 ) -> Result<(), EngineFault> {
     let maximum = usize::from(request.maximum);
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let Shape { roles, slots } =
+        Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
     if maximum == 0
         || request.maximum > vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || request.preparation.as_ref().is_some_and(|prepared| {
@@ -234,8 +307,10 @@ pub(super) fn validate_instruction(
                         .players
                         .iter()
                         .any(|player| !player.candidates[1].is_empty()))
-                || prepared.completed.len() > prepared.players.len() * roles
-                || evidence_count(prepared.completed.iter()) > maximum * roles
+                || prepared.completed.len() > prepared.players.len() * slots
+                // The slots of a sole domain are settled together.
+                || (roles == 1 && !prepared.completed.len().is_multiple_of(slots))
+                || evidence_count(prepared.completed.iter()) > maximum * slots
         })
     {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -258,12 +333,9 @@ pub(super) fn group(
         .preparation
         .as_ref()
         .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let roles = current
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let shape = Shape::new(current.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
     let (player, group) =
-        choice(engine.rules_query(), prepared, roles).ok_or(EngineFault::InvalidInFlightChoices)?;
+        choice(engine.rules_query(), prepared, shape).ok_or(EngineFault::InvalidInFlightChoices)?;
     let InFlightStage::ObjectGroupChoice {
         source,
         kind,
@@ -311,7 +383,12 @@ pub(super) fn validate(
         )?
         .0
     };
-    if cursor.evaluation.as_ref() != Some(&rebuilt) {
+    // A rebuild does not repeat the values of completed effects.
+    if !cursor
+        .evaluation
+        .as_ref()
+        .is_some_and(|waiting| super::same_pending(engine, &rebuilt, waiting))
+    {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(())
@@ -330,12 +407,10 @@ pub(super) fn step(
         None => prepare(view, &request)?,
     };
     let mut plan = super::resolution_prefix(view, object);
+    let mut sacrificed = BTreeSet::new();
     let query = view.rules_query();
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let decision = if let Some((player, group)) = advance(query, &mut prepared, roles) {
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    let decision = if let Some((player, group)) = advance(query, &mut prepared, shape) {
         request.preparation = Some(prepared);
         evaluation.requests[0] = EvaluationRequest::SimultaneousSacrifice(request);
         Some((
@@ -360,7 +435,7 @@ pub(super) fn step(
             else {
                 continue;
             };
-            let (participant, _) = slot_address(position, prepared.players.len(), roles)
+            let (participant, _) = slot_address(position, prepared.players.len(), shape.slots)
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
             if query.controller(object) != Some(prepared.players[participant].player) {
                 continue;
@@ -372,12 +447,16 @@ pub(super) fn step(
             }
         }
         if !requests.is_empty() {
+            sacrificed.extend(requests.iter().map(|request| request.object));
             plan.zone_change_batches.push(requests);
         }
         evaluation.requests.pop_front();
         None
     };
     let (state, initial, events) = super::stage_prepared(view, object, cause, plan)?;
+    if decision.is_none() {
+        super::sacrifice_receipt::record(view, evaluation, &sacrificed, &events)?;
+    }
     if decision.is_none() && crate::game::crafted_attack_selection::owns(view, evaluation) {
         crate::game::crafted_attack_selection::observe_sacrifices(evaluation, object, &events)?;
     }
@@ -398,10 +477,18 @@ pub(super) fn apply_answer(
     evaluation: &mut ProgramEvaluation,
     objects: &[ObjectId],
 ) -> Result<BoundaryPlan, EngineFault> {
-    let [selected] = objects else {
-        return Err(EngineFault::InvalidInFlightChoices);
+    let Some(EvaluationRequest::SimultaneousSacrifice(request)) = evaluation.requests.front()
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
     };
-    choose(prepared_mut(evaluation)?, Some(*selected));
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    if objects.len() != shape.choice_size() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let prepared = prepared_mut(evaluation)?;
+    for selected in objects {
+        choose(prepared, Some(*selected));
+    }
     Ok(super::resolution_prefix(engine, object))
 }
 
@@ -417,27 +504,31 @@ pub(in crate::game) fn rebuild(
         return Err(EngineFault::InvalidInFlightCursor);
     };
     let mut prepared = prepare(engine, request)?;
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
-    if prior.len() > prepared.players.len() * roles {
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    if prior.len() > prepared.players.len() * shape.slots {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     let mut players = Vec::with_capacity(prior.len());
     for answer in prior {
-        let (player, group) = advance(engine.rules_query(), &mut prepared, roles)
+        let (player, group) = advance(engine.rules_query(), &mut prepared, shape)
             .ok_or(EngineFault::InvalidInFlightChoices)?;
-        let [selected] = answer.objects.as_slice() else {
-            return Err(EngineFault::InvalidInFlightChoices);
-        };
-        if !group.same_selection_domain(&answer.choice) || !group.candidates.contains(selected) {
+        let distinct = answer.objects.iter().copied().collect::<BTreeSet<_>>();
+        if !group.same_selection_domain(&answer.choice)
+            || answer.objects.len() != shape.choice_size()
+            || distinct.len() != answer.objects.len()
+            || answer
+                .objects
+                .iter()
+                .any(|selected| group.candidates.binary_search(selected).is_err())
+        {
             return Err(EngineFault::InvalidInFlightChoices);
         }
         players.push(player);
-        choose(&mut prepared, Some(*selected));
+        for selected in &answer.objects {
+            choose(&mut prepared, Some(*selected));
+        }
     }
-    if advance(engine.rules_query(), &mut prepared, roles).map(|(player, _)| player)
+    if advance(engine.rules_query(), &mut prepared, shape).map(|(player, _)| player)
         != Some(chooser)
     {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -455,6 +546,15 @@ pub(super) fn initial(
     if !supports(engine, object) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
+    super::staged_prefix::reach(engine, &context, object, &mut evaluation, &|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::SimultaneousSacrifice,
+                ..
+            }
+        )
+    })?;
     let chunk = context.resume(engine.rules_query(), object, &mut evaluation, u64::MAX)?;
     if chunk.complete || chunk.fizzled {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -468,19 +568,19 @@ pub(in crate::game) type CompletedSlot = (PlayerId, u8, SacrificeAnswer);
 
 fn slots(
     prepared: &SacrificePreparation,
-    roles: usize,
+    per_player: usize,
 ) -> impl Iterator<Item = CompletedSlot> + '_ {
     prepared
         .completed
         .iter()
         .enumerate()
         .map(move |(position, selected)| {
-            let (participant, role) = slot_address(position, prepared.players.len(), roles)
+            let (participant, slot) = slot_address(position, prepared.players.len(), per_player)
                 .expect("bounded completed sacrifice slot");
             let player = prepared.players[participant].player;
             (
                 player,
-                u8::try_from(role).expect("two sacrifice roles"),
+                u8::try_from(slot).expect("bounded sacrifice slot"),
                 selected.clone(),
             )
         })
@@ -496,8 +596,8 @@ fn has_retained(prepared: &SacrificePreparation) -> bool {
 pub(in crate::game) fn retained_slots(cursor: &InFlightAction) -> Option<Vec<CompletedSlot>> {
     let current = request(cursor)?;
     let prepared = current.preparation.as_ref()?;
-    let roles = current.pair.role_count()?;
-    has_retained(prepared).then(|| slots(prepared, roles).collect())
+    let per_player = current.pair.slot_count()?;
+    has_retained(prepared).then(|| slots(prepared, per_player).collect())
 }
 
 pub(in crate::game) fn rebuild_completed(
@@ -512,13 +612,11 @@ pub(in crate::game) fn rebuild_completed(
         return Err(EngineFault::InvalidInFlightCursor);
     };
     let mut prepared = prepare(engine, request)?;
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
-    if completed.len() > prepared.players.len() * roles
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    if completed.len() > prepared.players.len() * shape.slots
+        || shape.roles == 1 && !completed.len().is_multiple_of(shape.slots)
         || evidence_count(completed.iter().map(|(_, _, answer)| answer))
-            > usize::from(request.maximum) * roles
+            > usize::from(request.maximum) * shape.slots
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -526,17 +624,19 @@ pub(in crate::game) fn rebuild_completed(
     let query = engine.rules_query();
     for (position, (player, role, answer)) in completed.iter().enumerate() {
         let (expected, candidates, exclude) =
-            candidates(query, &prepared, roles).ok_or(EngineFault::InvalidInFlightChoices)?;
-        let (_, expected_role) = slot_address(position, prepared.players.len(), roles)
+            candidates(query, &prepared, shape).ok_or(EngineFault::InvalidInFlightChoices)?;
+        let (_, expected_role) = slot_address(position, prepared.players.len(), shape.slots)
             .ok_or(EngineFault::InvalidInFlightChoices)?;
         if *player != expected || usize::from(*role) != expected_role {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        let mut available = candidates
-            .iter()
-            .copied()
-            .filter(|candidate| Some(*candidate) != exclude);
-        let domain = request.pair.domains[usize::from(*role)];
+        let mut available = candidates.iter().copied().filter(|candidate| {
+            Some(*candidate) != exclude && !selected_objects.contains(&(*player, *candidate))
+        });
+        let domain = request
+            .pair
+            .slot_domain(usize::from(*role))
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
         if answer.selected.is_some() && !answer.newly_eligible.is_empty() {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -570,7 +670,7 @@ pub(in crate::game) fn rebuild_completed(
         prepared.completed.push(answer.clone());
     }
     if !has_retained(&prepared)
-        || choice(query, &prepared, roles).map(|(player, _)| player) != Some(chooser)
+        || choice(query, &prepared, shape).map(|(player, _)| player) != Some(chooser)
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -639,6 +739,33 @@ fn ineligible_incarnations(
     Ok(objects)
 }
 
+/// The permanents that the earlier slots of the next slot's player already
+/// name. Only the slots of a sole domain share their candidates.
+fn taken_by_player(
+    query: RulesQuery<'_>,
+    prepared: &SacrificePreparation,
+    shape: Shape,
+    taken: &mut BTreeSet<ObjectId>,
+) {
+    if shape.roles != 1 {
+        return;
+    }
+    if prepared.completed.len().is_multiple_of(shape.slots) {
+        taken.clear();
+    } else if let Some(reference) = prepared
+        .completed
+        .last()
+        .and_then(|answer| answer.selected.as_ref())
+    {
+        taken.extend(match reference {
+            ObjectReference::Live(object) => Some(*object),
+            ObjectReference::LastKnown(snapshot) => {
+                query.last_known(*snapshot).map(|known| known.object.id)
+            }
+        });
+    }
+}
+
 pub(super) fn prepare_after_departure(
     view: &MagicEngine,
     evaluation: &ProgramEvaluation,
@@ -653,17 +780,16 @@ pub(super) fn prepare_after_departure(
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let query = view.rules_query();
     let mut updated = prepare(view, request)?;
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let mut remembered = surviving_slots(query, previous, roles);
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    let mut remembered = surviving_slots(query, previous, shape.slots);
     let mut captures = BTreeSet::new();
-    while let Some((player, objects, excluded)) = candidates(query, &updated, roles) {
-        let role = role(&updated, roles);
-        let Some(answer) = remembered.remove(&(player, role)) else {
+    let mut taken = BTreeSet::new();
+    while let Some((player, objects, excluded)) = candidates(query, &updated, shape) {
+        let slot = next_slot(&updated, shape);
+        let Some(answer) = remembered.remove(&(player, slot)) else {
             break;
         };
+        taken_by_player(query, &updated, shape, &mut taken);
         match answer.selected {
             Some(ObjectReference::Live(id)) if query.object(id).is_some() => {
                 if Some(id) == excluded || objects.binary_search(&id).is_err() {
@@ -675,15 +801,15 @@ pub(super) fn prepare_after_departure(
                 let known = ineligible_incarnations(
                     query,
                     player,
-                    request.pair.domains[usize::from(role)],
+                    request
+                        .pair
+                        .slot_domain(usize::from(slot))
+                        .ok_or(EngineFault::InvalidInFlightChoices)?,
                     &answer.newly_eligible,
                 )?;
-                captures.extend(
-                    objects
-                        .iter()
-                        .copied()
-                        .filter(|object| Some(*object) != excluded && !known.contains(object)),
-                );
+                captures.extend(objects.iter().copied().filter(|object| {
+                    Some(*object) != excluded && !taken.contains(object) && !known.contains(object)
+                }));
             }
         }
         updated.completed.push(answer);
@@ -698,18 +824,22 @@ pub(super) fn prepare_after_departure(
 fn surviving_slots(
     query: RulesQuery<'_>,
     previous: &SacrificePreparation,
-    roles: usize,
+    per_player: usize,
 ) -> BTreeMap<(PlayerId, u8), SacrificeAnswer> {
-    slots(previous, roles)
+    slots(previous, per_player)
         .filter(|(player, _, _)| query.player_is_playing(*player))
-        .map(|(player, role, selected)| ((player, role), selected))
+        .map(|(player, slot, selected)| ((player, slot), selected))
         .collect()
 }
 
-fn role(prepared: &SacrificePreparation, roles: usize) -> u8 {
-    let (_, role) = slot_address(prepared.completed.len(), prepared.players.len(), roles)
-        .expect("pending sacrifice role");
-    u8::try_from(role).expect("two sacrifice roles")
+fn next_slot(prepared: &SacrificePreparation, shape: Shape) -> u8 {
+    let (_, slot) = slot_address(
+        prepared.completed.len(),
+        prepared.players.len(),
+        shape.slots,
+    )
+    .expect("pending sacrifice slot");
+    u8::try_from(slot).expect("bounded sacrifice slot")
 }
 
 /// Normalize the completed prefix without re-opening any surviving player's choice.
@@ -728,17 +858,18 @@ pub(super) fn refresh_after_departure(
         .as_ref()
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let query = view.rules_query();
-    let roles = request
-        .pair
-        .role_count()
-        .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let mut remembered = surviving_slots(query, previous, roles);
-    let mut prior = Vec::new();
-    while let Some((player, objects, excluded)) = candidates(query, &updated, roles) {
-        let role = role(&updated, roles);
-        let Some(mut answer) = remembered.remove(&(player, role)) else {
+    let shape = Shape::new(request.pair).ok_or(EngineFault::InvalidInFlightCursor)?;
+    let mut remembered = surviving_slots(query, previous, shape.slots);
+    let mut prior: Vec<ObjectGroupSelection> = Vec::new();
+    let mut taken = BTreeSet::new();
+    // The decision that the slots of the current player answer, if any.
+    let mut open = None;
+    while let Some((player, objects, excluded)) = candidates(query, &updated, shape) {
+        let slot = next_slot(&updated, shape);
+        let Some(mut answer) = remembered.remove(&(player, slot)) else {
             break;
         };
+        taken_by_player(query, &updated, shape, &mut taken);
         if let Some(reference) = &mut answer.selected {
             if let ObjectReference::Live(object) = reference
                 && let Some(snapshot) = captures.get(object)
@@ -757,7 +888,7 @@ pub(super) fn refresh_after_departure(
             answer.newly_eligible = objects
                 .iter()
                 .copied()
-                .filter(|object| Some(*object) != excluded)
+                .filter(|object| Some(*object) != excluded && !taken.contains(object))
                 .map(|object| {
                     previous
                         .get(&object)
@@ -767,18 +898,27 @@ pub(super) fn refresh_after_departure(
                 })
                 .collect::<Result<_, _>>()?;
         }
+        if shape.roles != 1 || updated.completed.len().is_multiple_of(shape.slots) {
+            open = choice(query, &updated, shape).map(|(_, group)| (group, Vec::new()));
+        }
         if let Some(ObjectReference::Live(object)) = answer.selected
-            && let Some((_, group)) = choice(query, &updated, roles)
+            && let Some((group, selected)) = &mut open
         {
             if !group.candidates.contains(&object) {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
-            prior.push(ObjectGroupSelection {
-                choice: group,
-                objects: vec![object],
-            });
+            selected.push(object);
         }
         updated.completed.push(answer);
+        if (shape.roles != 1 || updated.completed.len().is_multiple_of(shape.slots))
+            && let Some((group, selected)) = open.take()
+            && selected.len() == shape.choice_size()
+        {
+            prior.push(ObjectGroupSelection {
+                choice: group,
+                objects: selected,
+            });
+        }
     }
     if !remembered.is_empty() {
         return Err(EngineFault::InvalidInFlightChoices);
@@ -795,7 +935,7 @@ mod slot_address_tests {
     use super::slot_address;
 
     #[test]
-    fn one_or_two_roles_follow_player_order_without_phantom_choices() {
+    fn slots_follow_player_order_without_phantom_choices() {
         assert_eq!(
             (0..3)
                 .map(|slot| slot_address(slot, 3, 1))
@@ -819,7 +959,9 @@ mod slot_address_tests {
         assert_eq!(slot_address(6, 3, 2), None);
         assert_eq!(slot_address(0, 0, 1), None);
         assert_eq!(slot_address(0, 3, 0), None);
-        assert_eq!(slot_address(0, 3, 3), None);
+        assert_eq!(slot_address(5, 2, 3), Some((1, 2)));
+        assert_eq!(slot_address(6, 2, 3), None);
+        assert_eq!(slot_address(0, 3, 256), None);
         assert_eq!(slot_address(0, usize::MAX, 2), None);
     }
     #[test]
@@ -871,6 +1013,7 @@ mod slot_address_tests {
             pair: SacrificePair {
                 scope: SacrificeScope::Opponents,
                 domains: [SacrificeDomain::Nonland, SacrificeDomain::Absent],
+                count: 1,
             },
             maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
             preparation: None,

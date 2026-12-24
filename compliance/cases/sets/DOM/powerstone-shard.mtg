@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DOM.powerstone-shard";
+case = "Powerstone Shard makes one colorless mana for each Powerstone Shard of its controller and for no other artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Powerstone Shard"];
+covers = ["605.1a", "106.1b", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "769c45ae-5d49-4815-944e-98790ad4efb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "769c45ae-5d49-4815-944e-98790ad4efb0" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "769c45ae-5d49-4815-944e-98790ad4efb0" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "769c45ae-5d49-4815-944e-98790ad4efb0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $construct;
+}

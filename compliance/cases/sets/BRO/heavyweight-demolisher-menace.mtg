@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRO.heavyweight-demolisher-menace";
+case = "One creature alone cannot block the unearthed Heavyweight Demolisher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Heavyweight Demolisher"];
+covers = ["702.84a", "702.111b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  card oracle "fe71ada0-ac86-4035-9b6b-4c24ae65034c" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$b1 -> $card];
+}

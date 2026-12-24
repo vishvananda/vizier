@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.object_moments.third_counter_transforms";
+case = "Hadana's Climb counts the counter that it has just put";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-moments", "persistence:object-moments-third-counter-transforms"];
+covers = ["608.2c", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "93b91d18-6acf-42e5-9a31-bc6e01f90c1f" as $climb { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $subject { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $climb choice 0 = $subject;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RTR.dark-revenant";
+case = "Dark Revenant that dies goes to the top of its owner's library, and its owner draws it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Dark Revenant"];
+covers = ["603.6c", "400.3", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7191f765-6e66-4bc4-8aa8-85280ac61d1e" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; }
+}
+
+actions {
+  A cast $bolt targeting $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

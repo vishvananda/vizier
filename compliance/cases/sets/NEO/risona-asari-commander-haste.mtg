@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NEO.risona-asari-commander-haste";
+case = "Risona attacks on the turn she is cast and gets an indestructible counter for her combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Risona, Asari Commander"];
+covers = ["702.10b", "510.1b", "603.2", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "44c4839f-c92a-4535-817b-1838c47fcb5e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

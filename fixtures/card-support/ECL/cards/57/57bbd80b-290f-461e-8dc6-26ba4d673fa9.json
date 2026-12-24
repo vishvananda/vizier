@@ -5,8 +5,16 @@
   "collector_numbers": [
     "99"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.ECL.dawnhand-eulogist",
+    "set.ECL.dawnhand-eulogist-noelf",
+    "set.ECL.dawnhand-eulogist-one-blocker",
+    "set.ECL.dawnhand-eulogist-two-blockers"
+  ]
 }

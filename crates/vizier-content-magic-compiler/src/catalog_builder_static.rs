@@ -9,6 +9,7 @@ pub(super) fn static_contributions(
     spec: &AbilitySpec,
     program: ProgramId,
     continuous_programs: &[ProgramId],
+    condition_program: Option<ProgramId>,
     registries: &SemanticRegistries,
 ) -> Result<Vec<StaticContribution>, CatalogError> {
     // Resolution-scoped selections create captured effects, never persistent static hooks.
@@ -46,37 +47,10 @@ pub(super) fn static_contributions(
             ) {
                 return None;
             }
-            let selector = match effect {
-                EffectSpec::StaticPowerToughness { selector, .. }
-                | EffectSpec::Primitive(
-                    crate::EffectPrimitive::ScaleCharacteristics { selector, .. }
-                    | crate::EffectPrimitive::ScaleCharacteristicsByCounters { selector, .. },
-                )
-                | EffectSpec::DistinctLandTypePowerToughness { selector, .. }
-                | EffectSpec::StaticGrantAbility { selector, .. }
-                | EffectSpec::StaticControl { selector }
-                | EffectSpec::StaticBasicLandType { selector, .. }
-                | EffectSpec::BasicLandManaReplacement { selector, .. }
-                | EffectSpec::StaticAttachedChosenBasicLandType { selector }
-                | EffectSpec::StaticAnimateBasicLand { selector, .. }
-                | EffectSpec::StaticAnimateNoncreatureArtifactManaValue { selector, .. }
-                | EffectSpec::StaticRemoveAllAbilities { selector, .. }
-                | EffectSpec::StaticSelectedPermanentEffects { selector, .. }
-                | EffectSpec::StaticAttachedProtectionFromColor { selector, .. }
-                | EffectSpec::StaticAttachedBlockableOnlyByWalls { selector }
-                | EffectSpec::StaticAttachedMustBeBlockedByAllAble { selector, .. }
-                | EffectSpec::CanAttackAsThoughNoDefenderUntilEndOfTurn {
-                    selector: Some(selector),
-                }
-                | EffectSpec::StaticAttachedCanAttackAsThoughHaste { selector, .. }
-                | EffectSpec::StaticAttachedPowerToughnessHalfControllerBasicLands {
-                    selector,
-                    ..
-                } => Some(selector.clone()),
-                _ => None,
-            };
+            let selector = effect.static_selector().cloned();
             let source_selector = StaticPermanentSelector {
                 permanent_types: Vec::new(),
+                type_match: crate::StaticTypeMatch::Any,
                 excluded_permanent_types: Vec::new(),
                 subtypes: Vec::new(),
                 supertype: None,
@@ -85,10 +59,11 @@ pub(super) fn static_contributions(
                 controller: crate::StaticControllerScope::Any,
                 tapped: None,
                 source_tapped: None,
-                with_counter: None,
+                object_filter: None,
                 attacking: false,
                 blocking: false,
                 object_relation: crate::StaticObjectRelation::Source,
+                predicate: None,
             };
             let selector = if matches!(effect, EffectSpec::ActivatedAbilitiesFromCards(_)) {
                 Some(source_selector.clone())
@@ -125,11 +100,16 @@ pub(super) fn static_contributions(
         )
         .map(|((selector, condition), program)| {
             Ok(StaticContribution {
+                value: None,
                 program,
                 layer: None,
                 condition: condition
                     .map(|condition| {
-                        crate::compiler_permanent_condition::lower(registries, condition)
+                        crate::compiler_permanent_condition::lower_static(
+                            registries,
+                            condition,
+                            condition_program,
+                        )
                     })
                     .transpose()?,
                 selector: static_selector_definition(registries, &selector)?,

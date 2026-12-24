@@ -5,8 +5,15 @@
   "collector_numbers": [
     "263"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.aura_entered_this_turn",
+    "foundation.vivid.cost_distinct_colors"
+  ],
+  "set_cases": [
+    "set.NEO.walking-skyscraper",
+    "set.NEO.walking-skyscraper-hexproof",
+    "set.NEO.walking-skyscraper-tapped"
+  ]
 }

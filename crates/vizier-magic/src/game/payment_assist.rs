@@ -236,6 +236,7 @@ pub(in crate::game) fn answer(
         | ManaPaymentChoice::Teamwork
         | ManaPaymentChoice::Replicate { .. }
         | ManaPaymentChoice::Kick
+        | ManaPaymentChoice::KickSecond
         | ManaPaymentChoice::Bargain
         | ManaPaymentChoice::Buyback
         | ManaPaymentChoice::Splice { .. }
@@ -541,7 +542,7 @@ pub(in crate::game) fn hash(hash: &mut CanonicalHasher, progress: &AssistProgres
                     hash.u32(source.source.slot);
                     hash.u32(source.source.generation);
                     hash.u32(source.ability_ordinal);
-                    super::super::in_flight::hash_optional_mana_kind(hash, source.mana_kind);
+                    super::super::in_flight::hash_optional_mana_pick(hash, source.mana_kind);
                     source.hash_cost_choices(hash);
                 }
             }
@@ -556,7 +557,7 @@ pub(in crate::game) fn hash(hash: &mut CanonicalHasher, progress: &AssistProgres
             hash.u32(source.source.slot);
             hash.u32(source.source.generation);
             hash.u32(source.ability_ordinal);
-            super::super::in_flight::hash_optional_mana_kind(hash, source.mana_kind);
+            super::super::in_flight::hash_optional_mana_pick(hash, source.mana_kind);
             source.hash_cost_choices(hash);
         }
         if !c.payment.triggered_mana.is_empty() {

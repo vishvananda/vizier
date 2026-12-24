@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.counter["+1/+1"] = 4;
+$new.zone = A.graveyard;
+$found.zone = A.hand;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

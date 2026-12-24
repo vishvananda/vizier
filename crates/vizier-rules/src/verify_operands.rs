@@ -25,6 +25,20 @@ pub(super) fn require_contract_inputs<A: ProgramAction>(
     {
         return require_inputs(inputs, alternate, registers);
     }
+    let variadic = kind.variadic_inputs();
+    if !variadic.is_empty()
+        && let Some((required, tail)) = inputs.split_at_checked(contract.inputs.len())
+    {
+        require_inputs(required, contract.inputs, registers)?;
+        for input in tail {
+            let expected = variadic
+                .iter()
+                .find(|expected| **expected == input.value_type)
+                .unwrap_or(&variadic[0]);
+            require_type(*input, *expected, registers)?;
+        }
+        return Ok(());
+    }
     let optional = kind.optional_inputs();
     if optional.is_empty() || inputs.len() == contract.inputs.len() {
         return require_inputs(inputs, contract.inputs, registers);
@@ -43,7 +57,12 @@ pub(super) fn require_contract_inputs<A: ProgramAction>(
             )
         })?;
     require_inputs(required, contract.inputs, registers)?;
-    require_inputs(tail, optional, registers)
+    let stated = if kind.optional_tail_may_stop() {
+        &optional[..tail.len().min(optional.len())]
+    } else {
+        optional
+    };
+    require_inputs(tail, stated, registers)
 }
 
 pub(super) fn require_inputs(

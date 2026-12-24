@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DTK.student-of-ojutai";
+case = "Student of Ojutai gains 2 life for its controller noncreature spell only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Student of Ojutai"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { black: 1 };
+  card oracle "0adcf8d2-6eb9-4679-8ad5-f28e2f4aba39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $bolt targeting B;
+  A pass priority;
+  B cast $ritual;
+}

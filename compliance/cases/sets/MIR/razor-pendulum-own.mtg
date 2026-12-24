@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MIR.razor-pendulum-own";
+case = "Razor Pendulum deals two damage to its controller at five life at their end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Razor Pendulum"];
+covers = ["603.4", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 5; }
+  card oracle "bf7c16db-01c9-41ed-bda6-c5326198ce77" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

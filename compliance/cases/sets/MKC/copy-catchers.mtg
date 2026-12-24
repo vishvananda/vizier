@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MKC.copy-catchers";
+case = "Surveilling lets the controller pay one and blue for a flying token copy of Copy Catchers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Copy Catchers"];
+covers = ["603.2", "701.25a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d8e276a8-1234-4b61-84cf-4bf231ea3129" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f0959ff-4464-4738-9d79-5b06f368f144" as $inkling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $salve hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$inkling]; };
+  A pass priority;
+  B pass priority;
+  A choose for $inkling choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A payment activate $u1;
+  A payment activate $u2;
+  A payment commit;
+}

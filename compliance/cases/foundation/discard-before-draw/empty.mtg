@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.discard_before_draw.empty";
+case = "Faithless Salvaging still draws when the caster has no cards left in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discard-before-draw"];
+covers = ["608.2c", "609.3", "701.9a", "121.1", "702.88a"];
+
+state {
+  card oracle "0366ccfd-c717-4ea2-8176-86e184f920f4" as $source { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 1, red: 1 };
+}
+
+actions {
+  A cast $source;
+}

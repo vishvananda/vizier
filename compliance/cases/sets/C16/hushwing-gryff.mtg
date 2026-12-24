@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C16.hushwing-gryff";
+case = "Flashed in on the opposing turn, the Gryff keeps Soul Warden and the entering creature's own ability from triggering";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Hushwing Gryff"];
+covers = ["702.8a", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db" as $card { owner = A; zone = hand; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $rein { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B cast $rein;
+}

@@ -74,12 +74,12 @@ pub(crate) fn mixed_keyword_and_typed_clause_render_in_oracle_order() {
 }
 
 #[test]
-fn printed_keyword_header_coexists_with_splice_escape_and_sneak() {
+fn printed_keyword_header_coexists_with_escape_and_sneak() {
     for extras in [
         "",
-        "\nSplice onto Arcane {U}",
+        "\nEscape—{2}{U}, Exile three other cards from your graveyard.",
         "\nSneak {U}",
-        "\nEscape—{2}{U}, Exile three other cards from your graveyard.\nSplice onto Arcane {U}\nSneak {U}",
+        "\nEscape—{2}{U}, Exile three other cards from your graveyard.\nSneak {U}",
     ] {
         let source = serde_json::json!({
             "oracle_id":"00000000-0000-4000-8000-000000000e72",
@@ -95,10 +95,6 @@ fn printed_keyword_header_coexists_with_splice_escape_and_sneak() {
         let loaded = crate::load_cardpack(&bytes).unwrap();
         assert_eq!(loaded.catalog.faces[0].keyword_ordinals, [0]);
         assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
-        assert_eq!(
-            !loaded.catalog.faces[0].splice.is_empty(),
-            extras.contains("Splice")
-        );
         assert_eq!(
             loaded.catalog.faces[0].sneak_cost.is_some(),
             extras.contains("Sneak")

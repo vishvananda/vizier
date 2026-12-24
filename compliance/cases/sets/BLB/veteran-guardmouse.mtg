@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLB.veteran-guardmouse";
+case = "A spell of its controller gives +1/+0, first strike and scry 1, and a second targeting in the turn adds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Veteran Guardmouse"];
+covers = ["603.2", "702.7b", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "2313a3f9-3eac-4684-a25e-6a6ae445a723" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+}
+
+actions {
+  A cast $shock targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $top;
+  A pass priority; B pass priority;
+  A activate $sorcerer ability printed 1 targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+}

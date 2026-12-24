@@ -10,7 +10,7 @@ use crate::CharacteristicCount;
 /// Returns an error when the typed action is present with a noncanonical shape.
 pub fn decode_entry_life_payment(
     program: &Program,
-) -> Result<Option<(u16, CharacteristicCount)>, StaticProgramError> {
+) -> Result<Option<(u16, Option<CharacteristicCount>)>, StaticProgramError> {
     let uses_action = program.operations.iter().any(|operation| {
         matches!(
             operation,
@@ -29,6 +29,9 @@ pub fn decode_entry_life_payment(
             }
         )
     });
+    if let Some(slot) = decode_life_total_payment(program)? {
+        return Ok(Some((slot, None)));
+    }
     if !uses_action || !uses_count_query {
         return Ok(None);
     }
@@ -77,8 +80,55 @@ pub fn decode_entry_life_payment(
     }
     Ok(Some((
         u16::try_from(*slot).map_err(|_| StaticProgramError)?,
-        maximum,
+        Some(maximum),
     )))
+}
+
+/// A payment bounded by the controller's life total alone (CR 119.4).
+fn decode_life_total_payment(program: &Program) -> Result<Option<u16>, StaticProgramError> {
+    let [
+        Operation::ConstInt {
+            out: slot_register,
+            value: slot,
+        },
+        Operation::ConstInt {
+            out: minimum_register,
+            value: 0,
+        },
+        Operation::Query {
+            out: controller,
+            kind: vizier_rules::QueryKind::Controller,
+            inputs: controller_inputs,
+        },
+        Operation::Query {
+            out: maximum_register,
+            kind: vizier_rules::QueryKind::PlayerLifeTotal,
+            inputs: life_inputs,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::ChooseEntryObjectInteger,
+            inputs: action_inputs,
+            continuation_slot: Some(0),
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return Ok(None);
+    };
+    let [source] = program.parameters.as_slice() else {
+        return Err(StaticProgramError);
+    };
+    if program.kind != ProgramKind::Replacement
+        || source.value_type != vizier_rules::ValueType::Object
+        || !program.captures.is_empty()
+        || controller_inputs.as_slice() != [*source]
+        || life_inputs.as_slice() != [*controller]
+        || action_inputs.as_slice() != [*slot_register, *minimum_register, *maximum_register]
+    {
+        return Err(StaticProgramError);
+    }
+    Ok(Some(u16::try_from(*slot).map_err(|_| StaticProgramError)?))
 }
 
 pub(super) fn decode_entry_life_payment_operation(
@@ -96,6 +146,9 @@ pub(super) fn decode_entry_life_payment_operation(
 pub fn decode_entry_stored_integer(
     program: &Program,
 ) -> Result<Option<StoredIntegerChoice>, StaticProgramError> {
+    if let Some(choice) = crate::entry_counter_choice::decode(program)? {
+        return Ok(Some(choice.declaration(0)));
+    }
     let uses_action = program.operations.iter().any(|operation| {
         matches!(
             operation,

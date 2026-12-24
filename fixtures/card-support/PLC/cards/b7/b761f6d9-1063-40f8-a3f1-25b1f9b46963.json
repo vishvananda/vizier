@@ -5,8 +5,13 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.static_count.creatures_with_keyword"
+  ],
+  "set_cases": [
+    "set.PLC.auramancer-s-guise"
+  ]
 }

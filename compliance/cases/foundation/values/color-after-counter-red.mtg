@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.values.color_after_counter_red";
+case = "The color chosen after the counter protects the creature from a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "persistence:values-color-after-counter-red"];
+covers = ["608.2d", "702.16b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2038f505-7b03-4c63-bc44-c5139729dd05" as $feat { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $feat hold choosing { target_group 1 = [$bears]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $feat choice 0 = 4;
+  A pass priority;
+  B cast $bolt choosing { target_group 1 = [$bears]; };
+}

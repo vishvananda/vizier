@@ -5,8 +5,14 @@
   "collector_numbers": [
     "237"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.TLE.fire-nation-archers",
+    "set.TLE.fire-nation-archers-reach"
+  ]
 }

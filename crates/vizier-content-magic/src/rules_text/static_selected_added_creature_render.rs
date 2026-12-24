@@ -38,7 +38,8 @@ pub(super) fn render(
         || selector.controller != StaticControllerScope::Any
         || selector.tapped.is_some()
         || selector.source_tapped.is_some()
-        || selector.with_counter.is_some()
+        || selector.object_filter.is_some()
+        || selector.predicate.is_some()
         || selector.attacking
         || selector.blocking
         || selector.object_relation != StaticObjectRelation::AttachedToSource

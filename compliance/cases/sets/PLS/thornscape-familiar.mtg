@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLS.thornscape-familiar";
+case = "A red spell and a white spell each cost one less and a green spell costs its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Thornscape Familiar"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3f92c684-f2fd-4fe5-bfb5-e27061d2c45b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $white { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bauble;
+  A cast $red;
+  A cast $white;
+  A cast $green;
+}

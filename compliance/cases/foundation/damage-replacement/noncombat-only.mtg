@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.damage_replacement.noncombat_only";
+case = "Mark of Asylum prevents damage from a spell and not combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement", "persistence:damage-replacement-noncombat-only", "prevention", "combat", "negative"];
+covers = ["510.2", "615.1a", "615.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d4327e06-ee89-459c-a43a-dc064e198fef" as $asylum { owner = B; controller = B; zone = battlefield; }
+  card oracle "655c59d5-8666-476c-b494-411fa2e243a7" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $struck { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $struck;
+  checkpoint;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B pass priority;
+}

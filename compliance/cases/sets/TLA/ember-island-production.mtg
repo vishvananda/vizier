@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLA.ember-island-production";
+case = "Ember Island Production copies an own legendary creature as a 4/4 Hero and an opposing one twice as a 2/2 Coward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Ember Island Production"];
+covers = ["707.2", "707.9", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6, colorless: 9 };
+  mana B = {};
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $mj { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b786547-67ed-49fa-9981-35c4c2175f62" as $one { owner = A; zone = hand; }
+  card oracle "0b786547-67ed-49fa-9981-35c4c2175f62" as $two { owner = A; zone = hand; }
+  card oracle "0b786547-67ed-49fa-9981-35c4c2175f62" as $three { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$mj]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$azusa]; };
+  A cast $three choosing { mode_group 1 = [mode 2]; target_group 1 = [$azusa]; };
+}

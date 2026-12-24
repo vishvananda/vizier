@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.digital.perpetual_outlasts_turn";
+case = "The perpetual part of Hypnotic Pattern stays after its until end of turn part ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "digital", "persistence:digital-perpetual-outlasts-turn"];
+covers = ["514.2", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "81754776-63ac-47a7-be94-6cfafcdbc3f4" as $pattern { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $pattern choosing { target_group 1 = [$giant]; target_group 2 = [$giant]; };
+  A attack [] at B;
+  checkpoint;
+  B attack [] at A;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.m-o-d-o-k";
+case = "M.O.D.O.K. pays three life to connive, then attacks in the air with lifelink while only opposing creatures shrink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "M.O.D.O.K."];
+covers = ["701.50a", "702.15b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe7cc414-42d0-4dad-8516-7a0be0860a67" as $modok { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A activate $modok ability printed 2;
+  A choose for $modok choice 0 = $junk;
+  A attack [$modok] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

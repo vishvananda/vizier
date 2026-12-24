@@ -1,5 +1,6 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
+use super::payment_rank::{PaymentRank, SourceRank, SourceRanks};
 use super::{MagicEngine, ManaAbilityActivation};
 use crate::state::{
     ManaExpiry, ManaKind, ManaRequirement, ManaRestrictionId, ManaRiderId, ManaUnit,
@@ -10,12 +11,16 @@ use vizier_core::ObjectId;
 mod capacity;
 #[path = "payment_search_damage.rs"]
 mod damage;
+#[path = "payment_search_direct.rs"]
+mod direct;
 #[path = "payment_search_groups.rs"]
 mod groups;
 #[path = "payment_search_opportunities.rs"]
 mod opportunities;
 #[path = "payment_search_optimized.rs"]
 mod optimized;
+#[path = "payment_search_symmetry.rs"]
+mod symmetry;
 
 #[derive(Clone)]
 pub(super) struct PlanRequest<'a> {
@@ -30,9 +35,10 @@ pub(super) struct PlanRequest<'a> {
     pub(super) activation_permissions: &'a super::mana::ManaSpendPermissions,
     pub(super) selected: &'a [ManaAbilityActivation],
     pub(super) base_pool: &'a [ManaUnit],
-    /// Sources whose remaining untapped state may matter to choices already
-    /// made for the spell or ability, such as an Aura's chosen land.
-    pub(super) protected_sources: &'a [vizier_core::ObjectId],
+    /// What spending each source gives up. It also keeps the sources whose
+    /// remaining untapped state may matter to choices already made for the
+    /// spell or ability, such as an Aura's chosen land.
+    pub(super) ranks: &'a SourceRanks,
     pub(super) static_cost_sources: &'a [vizier_core::ObjectId],
     /// Reserved helpers that need a mana activation before their untap cost.
     pub(super) required_taps: &'a [ObjectId],
@@ -86,21 +92,32 @@ fn search_plan(
         match equivalent_free_source_plan(request, &available, &sources, limit) {
             EquivalentSourcePlan::NotApplicable => {}
             EquivalentSourcePlan::Result(plan) => return plan,
+            EquivalentSourcePlan::Truncated => return direct::plan(request, &available),
         }
         match groups::fixed_source_plan(request, &available, &sources, limit) {
             EquivalentSourcePlan::NotApplicable => {}
             EquivalentSourcePlan::Result(plan) => return plan,
+            EquivalentSourcePlan::Truncated => return direct::plan(request, &available),
         }
     }
-    let capacity = visit_limit.and_then(|_| capacity::Capacity::new(request, &available));
+    if source_count > MAX_ENUMERATED_SOURCES {
+        return direct::plan(request, &available);
+    }
+    let (options_searched, symmetry) =
+        searched_options(request, &available, &sources, counted.is_some());
+    let capacity = visit_limit.and_then(|_| capacity::Capacity::new(request, &options_searched));
     let mut best = damage::BestPlans::default();
     for activation_count in request.required_taps.len()..=source_count {
-        let Some((options, sources)) =
-            capacity::options_for_count(capacity.as_ref(), activation_count, &available, &sources)
-        else {
+        let Some((options, sources)) = capacity::options_for_count(
+            capacity.as_ref(),
+            activation_count,
+            &options_searched,
+            &sources,
+        ) else {
             continue;
         };
         let mut search = PaymentPlanSearch {
+            symmetry: Some(&symmetry),
             life_loss_ceiling: best.ceiling(),
             order_sensitive: counted.is_some()
                 || options.iter().any(|option| !option.requirements.is_empty()),
@@ -120,10 +137,14 @@ fn search_plan(
             candidates: Vec::new(),
             stop_after_first: false,
         };
-        if !search.collect(activation_count, request.base_pool) {
-            return None;
-        }
+        let complete = search.collect(activation_count, request.base_pool);
         best.consider(&available, search.candidates);
+        if !complete {
+            // A truncated search proves nothing about what cannot be paid.
+            return best
+                .finish(request)
+                .or_else(|| direct::plan(request, &available));
+        }
         if best.is_safe() {
             break;
         }
@@ -160,6 +181,9 @@ fn has_plan(request: &PlanRequest<'_>, dependent_delve: bool) -> bool {
         match equivalent_free_source_plan(request, &available, &sources, visit_limit) {
             EquivalentSourcePlan::NotApplicable => {}
             EquivalentSourcePlan::Result(plan) => return plan.is_some(),
+            EquivalentSourcePlan::Truncated => {
+                return direct::plan(request, &available).is_some();
+            }
         }
         if let Some(exists) =
             groups::fixed_source_plan_exists(request, &available, &sources, visit_limit)
@@ -167,14 +191,23 @@ fn has_plan(request: &PlanRequest<'_>, dependent_delve: bool) -> bool {
             return exists;
         }
     }
-    let capacity = capacity::Capacity::new(request, &available);
+    if source_count > MAX_ENUMERATED_SOURCES {
+        return direct::plan(request, &available).is_some();
+    }
+    let (options_searched, symmetry) =
+        searched_options(request, &available, &sources, counted.is_some());
+    let capacity = capacity::Capacity::new(request, &options_searched);
     for activation_count in request.required_taps.len()..=source_count {
-        let Some((options, sources)) =
-            capacity::options_for_count(capacity.as_ref(), activation_count, &available, &sources)
-        else {
+        let Some((options, sources)) = capacity::options_for_count(
+            capacity.as_ref(),
+            activation_count,
+            &options_searched,
+            &sources,
+        ) else {
             continue;
         };
         let mut search = PaymentPlanSearch {
+            symmetry: Some(&symmetry),
             life_loss_ceiling: damage::BestPlans::default().ceiling(),
             order_sensitive: counted.is_some()
                 || options.iter().any(|option| !option.requirements.is_empty()),
@@ -194,14 +227,31 @@ fn has_plan(request: &PlanRequest<'_>, dependent_delve: bool) -> bool {
             candidates: Vec::new(),
             stop_after_first: true,
         };
-        if !search.collect(activation_count, request.base_pool) {
-            return false;
+        let complete = search.collect(activation_count, request.base_pool);
+        if !complete {
+            return !search.candidates.is_empty() || direct::plan(request, &available).is_some();
         }
         if !search.candidates.is_empty() {
             return true;
         }
     }
     false
+}
+
+/// The options and the source classes of the plain search. A counted probe
+/// tells sources apart, so it keeps every option and every order.
+fn searched_options(
+    request: &PlanRequest<'_>,
+    available: &[PaymentOption],
+    sources: &[ObjectId],
+    counted: bool,
+) -> (Vec<PaymentOption>, symmetry::Symmetry) {
+    if counted {
+        return (available.to_vec(), symmetry::Symmetry::default());
+    }
+    let options = symmetry::without_twin_colors(request.requirements, available);
+    let symmetry = symmetry::Symmetry::new(request, &options, sources);
+    (options, symmetry)
 }
 
 // A life cost must be affordable even when the generated mana would pay
@@ -237,7 +287,7 @@ fn with_dependent_delve<R>(
 ) -> Option<R> {
     let engine = request.engine;
     let player = request.player;
-    if !super::payment::delve::applies(engine, request.subject) {
+    if !super::payment::delve::applies(engine, player, request.subject) {
         return None;
     }
     let credits = request
@@ -265,7 +315,7 @@ fn with_dependent_delve<R>(
     })
 }
 
-fn completed_sources(
+pub(super) fn completed_sources(
     mut plan: Vec<ManaAbilityActivation>,
     record: &crate::state::PaymentRecord,
 ) -> Vec<ManaAbilityActivation> {
@@ -277,15 +327,30 @@ fn completed_sources(
     plan
 }
 
+/// The search over subsets of sources reads no more sources than this. The
+/// searches over equivalent sources have no such limit.
+const MAX_ENUMERATED_SOURCES: usize = 32;
+
+/// The activations of each source, in the order of `available`.
+fn options_by_source(
+    available: &[PaymentOption],
+) -> BTreeMap<vizier_core::ObjectId, Vec<PaymentOption>> {
+    let mut options = BTreeMap::<_, Vec<_>>::new();
+    for option in available {
+        options
+            .entry(option.activation.source)
+            .or_default()
+            .push(option.clone());
+    }
+    options
+}
+
 /// The activations a plan may use, with what each costs and produces, and
-/// their distinct sources; none when a source's output or cost is unknown or
-/// there are too many sources to enumerate.
+/// their distinct sources; none when a source's output or cost is unknown.
 fn payment_options(
     request: &PlanRequest<'_>,
     dependent_delve: bool,
 ) -> Option<(Vec<PaymentOption>, Vec<ObjectId>)> {
-    const MAX_ENUMERATED_SOURCES: usize = 32;
-
     let mut damage = damage::Costs::new(request.engine);
     let mut demand = None;
     let mut available = request
@@ -319,31 +384,37 @@ fn payment_options(
             {
                 produced.push(super::payment::delve::unit(card));
             }
+            let spend_kind = if requirements.is_empty() {
+                super::mana::ManaSpendKind::Other
+            } else {
+                request
+                    .engine
+                    .mana_spend_kind_for_activation_source(activation.source)
+            };
             Some(PaymentOption {
                 activation,
                 life_loss: 0,
                 life_cost: request.engine.mana_source_life_cost(activation),
-                spend_kind: request
-                    .engine
-                    .mana_spend_kind_for_activation_source(activation.source),
+                spend_kind,
                 requirements,
                 produced,
             })
         })
         .collect::<Vec<_>>();
-    let sources = available
+    // Every search takes the sources in the order of their ties.
+    let mut sources = available
         .iter()
         .map(|option| option.activation.source)
         .collect::<BTreeSet<_>>()
         .into_iter()
         .collect::<Vec<_>>();
+    sources.sort_by_cached_key(|source| request.ranks.place(request.engine, *source));
     #[cfg(any(test, feature = "runtime-profiling"))]
     crate::state::profile::record_payment_search(sources.len(), available.len());
-    if sources.len() > MAX_ENUMERATED_SOURCES
-        || request
-            .required_taps
-            .iter()
-            .any(|source| sources.binary_search(source).is_err())
+    if request
+        .required_taps
+        .iter()
+        .any(|source| !sources.contains(source))
     {
         return None;
     }
@@ -404,115 +475,26 @@ fn preferred_plan(
         .into_iter()
         .enumerate()
         .min_by_key(|(index, (plan, _))| {
-            let (irreversible, protected, creatures, colored, nonlands, flexibility, sources) =
-                plan_preference(request, plan);
+            let PaymentRank { kept, spent } = plan_preference(request, plan);
             (
-                irreversible,
-                protected,
+                kept,
                 std::cmp::Reverse(scores.as_ref().map_or(0, |scores| scores[*index])),
-                creatures,
-                colored,
-                nonlands,
-                flexibility,
-                sources,
+                spent,
             )
         })
         .map(|(_, (plan, _))| plan)
 }
 
 /// Ranks equally legal, minimum-source plans by the resources they leave open.
-/// Lower is preferred: irreversible sources last, then creatures, then
-/// flexible and non-land sources. For generic-only costs, naturally colorless
-/// production is preferred so colored sources remain available for later
-/// spells and abilities.
-fn plan_preference(
-    request: &PlanRequest<'_>,
-    plan: &[ManaAbilityActivation],
-) -> (u32, u32, u32, u32, u32, u32, Vec<vizier_core::ObjectId>) {
-    let generic_only = request
-        .requirements
-        .iter()
-        .all(|requirement| matches!(requirement, crate::state::ManaRequirement::Generic(_)));
-    let mut irreversible = 0;
-    let mut protected = 0;
-    let mut creatures = 0;
-    let mut colored_for_generic = 0;
-    let mut nonlands = 0;
-    let mut flexibility = 0;
-    let mut sources = Vec::new();
-    for activation in plan {
-        if sources.contains(&activation.source) {
-            continue;
-        }
-        sources.push(activation.source);
-        let preference = source_preference(request, *activation, generic_only);
-        irreversible += preference.0;
-        protected += preference.1;
-        creatures += preference.2;
-        colored_for_generic += preference.3;
-        nonlands += preference.4;
-        flexibility += preference.5;
-    }
-    sources.sort_unstable();
-    (
-        irreversible,
-        protected,
-        creatures,
-        colored_for_generic,
-        nonlands,
-        flexibility,
-        sources,
-    )
+/// Lower is preferred; `payment_rank` owns the order.
+fn plan_preference(request: &PlanRequest<'_>, plan: &[ManaAbilityActivation]) -> PaymentRank {
+    request.ranks.plan(request.engine, request.available, plan)
 }
 
-type SourcePreference = (u32, u32, u32, u32, u32, u32, vizier_core::ObjectId);
-
-fn source_preference(
-    request: &PlanRequest<'_>,
-    activation: ManaAbilityActivation,
-    generic_only: bool,
-) -> SourcePreference {
-    #[cfg(any(test, feature = "runtime-profiling"))]
-    crate::state::profile::record_payment_preference_characteristic_lookups(2);
-    let ability = request
-        .engine
-        .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
-        .and_then(|ability| ability.activation.as_ref());
-    let irreversible = u32::from(
-        super::payment::delve::is_delve(activation)
-            || ability.is_some_and(|ability| ability.source_disposition.leaves_battlefield()),
-    );
-    let protected = u32::from(request.protected_sources.contains(&activation.source));
-    let creatures = u32::from(request.engine.is_current_creature(activation.source));
-    let land = request
-        .engine
-        .object_has_permanent_type(activation.source, vizier_content_magic::PermanentType::Land)
-        .unwrap_or(false);
-    let naturally_colorless = request.engine.mana_units(activation).is_some_and(|units| {
-        !units.is_empty()
-            && units
-                .iter()
-                .all(|unit| unit.kind == crate::state::ManaKind::Colorless)
-    });
-    let colored_for_generic = u32::from(generic_only && !naturally_colorless);
-    let nonlands = u32::from(!land && !naturally_colorless);
-    let flexibility = u32::try_from(
-        request
-            .available
-            .iter()
-            .filter(|candidate| candidate.source == activation.source)
-            .count(),
-    )
-    .unwrap_or(u32::MAX);
-    (
-        irreversible,
-        protected,
-        creatures,
-        colored_for_generic,
-        nonlands,
-        flexibility,
-        activation.source,
-    )
+fn source_preference(request: &PlanRequest<'_>, activation: ManaAbilityActivation) -> SourceRank {
+    request
+        .ranks
+        .source(request.engine, request.available, activation)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -530,7 +512,7 @@ struct ProducedUnitSignature {
 struct ActivationOptionSignature {
     life_loss: u64,
     ability_ordinal: u32,
-    mana_kind: Option<ManaKind>,
+    mana_kind: Option<crate::state::ManaPick>,
     source_symbol_tap_state: Option<bool>,
     source_disposition: vizier_content_magic::ActivationSourceDisposition,
     produced: Vec<ProducedUnitSignature>,
@@ -550,9 +532,8 @@ struct SourceCapabilitySignature {
 
 #[derive(Clone)]
 struct EquivalentSource {
-    source: vizier_core::ObjectId,
     options: Vec<PaymentOption>,
-    preference: SourcePreference,
+    preference: SourceRank,
 }
 
 fn equivalent_free_source_plan(
@@ -568,18 +549,11 @@ fn equivalent_free_source_plan(
     {
         return EquivalentSourcePlan::NotApplicable;
     }
-    let generic_only = request
-        .requirements
-        .iter()
-        .all(|requirement| matches!(requirement, ManaRequirement::Generic(_)));
     let mut equivalent = Vec::with_capacity(sources.len());
     let mut expected_signature = None;
+    let mut by_source = options_by_source(available);
     for source in sources {
-        let mut options = available
-            .iter()
-            .filter(|option| option.activation.source == *source)
-            .cloned()
-            .collect::<Vec<_>>();
+        let mut options = by_source.remove(source).unwrap_or_default();
         options.sort_unstable_by_key(|option| {
             (
                 option.activation.ability_ordinal,
@@ -595,21 +569,21 @@ fn equivalent_free_source_plan(
         {
             return EquivalentSourcePlan::NotApplicable;
         }
-        let preference = equivalent_source_preference(request, *source, &signature, generic_only);
+        let preference = source_preference(request, options[0].activation);
         expected_signature = Some(signature);
         equivalent.push(EquivalentSource {
-            source: *source,
-            preference,
             options,
+            preference,
         });
     }
     equivalent.sort_unstable_by_key(|source| source.preference);
     #[cfg(any(test, feature = "runtime-profiling"))]
     let mut branches_pruned = 0;
     let mut best = damage::BestPlans::default();
-    for activation_count in 0..=sources.len() {
+    // Fewer sources than this cannot make enough mana.
+    for activation_count in capacity::least_count(request, available)..=sources.len() {
         let mut chosen = equivalent[..activation_count].to_vec();
-        chosen.sort_unstable_by_key(|source| source.source);
+        chosen.sort_unstable_by_key(|source| source.preference.place);
         let rows = chosen
             .into_iter()
             .map(|source| source.options)
@@ -629,12 +603,16 @@ fn equivalent_free_source_plan(
         {
             branches_pruned += binomial(sources.len(), activation_count).saturating_sub(1);
         }
+        best.consider(available, search.candidates);
         if !completed {
             #[cfg(any(test, feature = "runtime-profiling"))]
             record_equivalent_source_counts(sources.len(), branches_pruned);
-            return EquivalentSourcePlan::Result(None);
+            return best
+                .finish(request)
+                .map_or(EquivalentSourcePlan::Truncated, |plan| {
+                    EquivalentSourcePlan::Result(Some(plan))
+                });
         }
-        best.consider(available, search.candidates);
         if best.is_safe() {
             let plan = best.finish(request);
             #[cfg(any(test, feature = "runtime-profiling"))]
@@ -650,6 +628,8 @@ fn equivalent_free_source_plan(
 enum EquivalentSourcePlan {
     NotApplicable,
     Result(Option<Vec<ManaAbilityActivation>>),
+    /// The visit limit stopped the search before it found a plan.
+    Truncated,
 }
 
 fn source_capability_signature(
@@ -659,7 +639,7 @@ fn source_capability_signature(
 ) -> Option<SourceCapabilitySignature> {
     #[cfg(any(test, feature = "runtime-profiling"))]
     crate::state::profile::record_payment_preference_characteristic_lookups(2);
-    let current = request.engine.current_characteristics(source).ok()?;
+    let current = request.engine.current_characteristics_shared(source).ok()?;
     let option_signatures = options
         .iter()
         .map(|option| {
@@ -718,38 +698,13 @@ fn source_capability_signature(
         untap_replaced_by_stun: option_signatures
             .iter()
             .any(|option| option.source_symbol_tap_state == Some(false))
-            && super::stun::count(request.engine.rules_query(), source).get() > 0,
+            && super::counter_replacement::has(
+                request.engine.rules_query(),
+                source,
+                vizier_content_magic::CounterKind::Stun,
+            ),
         options: option_signatures,
     })
-}
-
-fn equivalent_source_preference(
-    request: &PlanRequest<'_>,
-    source: vizier_core::ObjectId,
-    capability: &SourceCapabilitySignature,
-    generic_only: bool,
-) -> SourcePreference {
-    let option = &capability.options[0];
-    let irreversible = u32::from(option.source_disposition.leaves_battlefield());
-    let protected = u32::from(request.protected_sources.contains(&source));
-    let creatures = u32::from(capability.creature);
-    let naturally_colorless = !option.produced.is_empty()
-        && option
-            .produced
-            .iter()
-            .all(|unit| unit.kind == ManaKind::Colorless);
-    let colored_for_generic = u32::from(generic_only && !naturally_colorless);
-    let nonlands = u32::from(!capability.land && !naturally_colorless);
-    let flexibility = u32::try_from(capability.options.len()).unwrap_or(u32::MAX);
-    (
-        irreversible,
-        protected,
-        creatures,
-        colored_for_generic,
-        nonlands,
-        flexibility,
-        source,
-    )
 }
 
 #[cfg(any(test, feature = "runtime-profiling"))]
@@ -793,6 +748,8 @@ fn binomial(total: usize, selected: usize) -> usize {
 }
 
 struct PaymentPlanSearch<'a, 'b> {
+    /// Without it, the search visits every order of sources and options.
+    symmetry: Option<&'b symmetry::Symmetry>,
     available: Vec<PaymentOption>,
     sources: Vec<vizier_core::ObjectId>,
     order_sensitive: bool,
@@ -855,7 +812,7 @@ mod tests {
                 sacrifice: None,
                 counters_removed: None,
             },
-            spend_kind: crate::game::mana::ManaSpendKind::ActivatedAbility(Vec::new()),
+            spend_kind: crate::game::mana::ManaSpendKind::ActivatedAbility(Vec::new().into()),
             requirements: Vec::new(),
             produced: vec![ManaUnit {
                 kind: ManaKind::Colorless,

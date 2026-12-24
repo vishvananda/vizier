@@ -4,8 +4,11 @@ pub(super) fn assert_spell_target_reduction_lowers_to_typed_modifier() {
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("target spell reduction");
     assert_eq!(compiled.abilities.len(), 1);
     assert_eq!(
-        crate::decode_static_cost_modifier(&compiled.abilities[0].program),
-        Ok(crate::StaticCostModifier::SpellTargetReduction { generic: 2 })
+        compiled.abilities[0].program,
+        crate::compiler_effects::constant_restriction_program(
+            vec![2],
+            vizier_rules::RestrictionKind::SpellCostReductionWhenTargetingSource,
+        )
     );
 }
 
@@ -14,15 +17,19 @@ pub(super) fn assert_graveyard_activated_abilities_lower_to_typed_contribution()
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("graveyard ability copy");
     assert_eq!(compiled.abilities.len(), 1);
-    assert_eq!(
-        crate::decode_static_operation(&compiled.abilities[0].program),
-        Ok(crate::StaticOperation::GrantActivatedAbilitiesFromAllGraveyards)
-    );
+    assert!(matches!(
+        compiled.abilities[0].program.operations.as_slice(),
+        [vizier_rules::Operation::EmitContribution {
+            kind: vizier_rules::ContributionKind::GrantActivatedAbilitiesFromAllGraveyards,
+            inputs,
+        }, vizier_rules::Operation::Return] if inputs.is_empty()
+    ));
 }
 
 pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render_together() {
     use crate::{ReminderPolicy, RulesTextRenderer};
-    use vizier_content_magic::{BasicLandType, StaticRestriction, decode_static_restriction};
+    use vizier_content_magic::BasicLandType;
+    use vizier_rules::RestrictionKind;
 
     let ruleset = crate::default_ruleset().expect("ruleset");
     let cases = [
@@ -32,7 +39,7 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
             "2",
             "3",
             "This creature attacks each combat if able.",
-            StaticRestriction::AttacksEachCombatIfAble,
+            (RestrictionKind::AttacksEachCombatIfAble, vec![]),
         ),
         (
             "Creature — Goblin Scout",
@@ -40,7 +47,7 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
             "1",
             "2",
             "This creature attacks each combat if able.",
-            StaticRestriction::AttacksEachCombatIfAble,
+            (RestrictionKind::AttacksEachCombatIfAble, vec![]),
         ),
         (
             "Creature — Elemental",
@@ -48,9 +55,10 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
             "4",
             "3",
             "This creature can't attack unless defending player controls an Island.",
-            StaticRestriction::CantAttackUnlessDefenderControlsBasicLand {
-                land_type: BasicLandType::Island,
-            },
+            (
+                RestrictionKind::CantAttackUnlessDefenderControlsBasicLand,
+                vec![i64::from(BasicLandType::Island.runtime_bit())],
+            ),
         ),
         (
             "Artifact Creature — Bird Construct",
@@ -58,7 +66,7 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
             "2",
             "1",
             "This creature can't block.",
-            StaticRestriction::CantBlock,
+            (RestrictionKind::CantBlockAttackerPowerAtLeast, vec![i64::MIN]),
         ),
     ];
     for (type_line, mana_cost, power, toughness, clause, restriction) in cases {
@@ -80,8 +88,8 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("restricted flyer");
         assert_eq!(compiled.abilities.len(), 1);
         assert_eq!(
-            decode_static_restriction(&compiled.abilities[0].program),
-            Ok(restriction),
+            compiled.abilities[0].program,
+            crate::compiler_effects::constant_restriction_program(restriction.1, restriction.0),
         );
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("linked restricted flyer ruleset");
@@ -105,48 +113,4 @@ pub(super) fn assert_flying_and_intrinsic_combat_restrictions_compile_and_render
             oracle_text
         );
     }
-}
-
-pub(super) fn global_land_animation_keeps_the_land_type() {
-    use super::*;
-    let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000612","name":"Generic Living Plane","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"World Enchantment","oracle_text":"All lands are 1/1 creatures that are still lands."}"#;
-    let ruleset = crate::default_ruleset().expect("ruleset");
-    let compiled = crate::compile_json_line(source, &ruleset).expect("global land animation");
-
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects {
-            effects,
-            ..
-        } if matches!(
-            effects.as_slice(),
-            [EffectSpec::StaticAnimateBasicLand {
-                power: 1,
-                toughness: 1,
-                selector,
-                ..
-            }] if selector.permanent_types == [PermanentType::Land]
-                && selector.subtypes.is_empty()
-                && selector.object_relation == crate::StaticObjectRelation::Any
-        )
-    ));
-    assert_eq!(
-        crate::decode_static_operation(&compiled.abilities[0].program),
-        Ok(StaticOperation::AnimateBasicLand {
-            power: 1,
-            toughness: 1,
-            color: None,
-        })
-    );
-    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
-        .expect("land animation ruleset");
-    let catalog = crate::build_catalog(vec![compiled], &linked).expect("land animation catalog");
-    let report =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
-    assert_eq!(
-        report
-            .plain_text(&catalog)
-            .expect("land animation rules text"),
-        "All lands are 1/1 creatures that are still lands."
-    );
 }

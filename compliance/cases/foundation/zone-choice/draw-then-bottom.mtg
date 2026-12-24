@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.zone_choice.draw_then_bottom";
+case = "Amass the Components can put a card that it drew on the bottom of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-choice", "persistence:zone-choice-draw-then-bottom"];
+covers = ["121.2", "400.7", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "0f623e23-81ae-4c35-b68b-e0a2f431cbad" as $source { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = [$bear];
+}

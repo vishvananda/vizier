@@ -18,7 +18,7 @@ state {
   card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_one { owner = B; zone = library; }
   card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_draw_two { owner = B; zone = library; }
   card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_draw { owner = A; zone = library; }
-  mana B = { red: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

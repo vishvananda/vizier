@@ -1,93 +1,10 @@
-use super::{
-    AbilityAst, EffectDuration, EffectRecipient, EffectSpec, NumberExpr, activated_effects,
-};
+use super::{EffectDuration, EffectRecipient, EffectSpec};
 use std::collections::BTreeSet;
 
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, CaptureKind, CaptureSpec, DurationKind,
     IR_VERSION, Operation, Program, ProgramKind, Register, ValueType,
 };
-
-pub(crate) fn keyword_and_controller_damage(
-    activation: crate::ActivationSpec,
-    keyword: crate::GrantedKeyword,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![
-                EffectSpec::GrantKeyword {
-                    keyword,
-                    recipient: EffectRecipient::Source,
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                    kind: (),
-                    amount: NumberExpr::Constant(amount),
-                    recipient: EffectRecipient::AbilityController,
-                }),
-            ],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.self_keyword_and_controller_damage_eot",
-        "continuous.grant_keyword_until_end_of_turn_and_controller_damage",
-    )
-}
-pub(crate) fn pump_and_controller_damage(
-    activation: crate::ActivationSpec,
-    stats: [i64; 2],
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        source_pump_and(
-            activation,
-            stats,
-            EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Constant(amount),
-                recipient: EffectRecipient::AbilityController,
-            }),
-        ),
-        "activated.self_pump_and_controller_damage_eot",
-        "continuous.pump_until_end_of_turn_and_controller_damage",
-    )
-}
-
-pub(crate) fn pump_and_ignore_defender(
-    activation: crate::ActivationSpec,
-    stats: [i64; 2],
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        source_pump_and(
-            activation,
-            stats,
-            EffectSpec::CanAttackAsThoughNoDefenderUntilEndOfTurn { selector: None },
-        ),
-        "activated.self_pump_and_ignore_defender_eot",
-        "continuous.pump_and_ignore_defender_until_end_of_turn",
-    )
-}
-
-fn source_pump_and(
-    activation: crate::ActivationSpec,
-    [power, toughness]: [i64; 2],
-    followup: EffectSpec,
-) -> AbilityAst {
-    activated_effects(
-        activation,
-        Vec::new(),
-        vec![
-            EffectSpec::Pump {
-                power: NumberExpr::Constant(power),
-                toughness: NumberExpr::Constant(toughness),
-                recipient: EffectRecipient::Source,
-            },
-            followup,
-        ],
-        Some(EffectDuration::UntilEndOfTurn),
-    )
-}
 
 pub fn lower_self_keyword_next_untap_and_tap(spec: &crate::AbilitySpec) -> Option<Program> {
     if !matches!(spec.kind, crate::AbilityKind::Activated)

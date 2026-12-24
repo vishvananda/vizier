@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/counter-hatchling",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-hatchling",
+   "kind": "engine",
+   "card": "5b6d933e-2830-4f5a-b244-a421aa9615dc",
+   "name": "Eumidian Hatchery",
+   "case": "set.EOC.eumidian-hatchery-counter",
+   "task": "A308",
+   "kit": "K07",
+   "catalog_hash": "14a5c05036666c9c3b8f4879ae56944ea69ee5bd33154334feffa8f0358b7fbc",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Each activation of the mana ability must add {B}, cost 1 life and put one hatchling counter on the land. Life and mana happen but no counter appears: after two activations on two turns the counter fact differs and the death trigger makes no token (with one preset counter and one activation it makes one token, not two).",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='hatchling'); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='hatchling'); ",
+   "check_sha": "9b0eb2b88ef829de",
+   "mtg_sha": "8d3d94fe7e0e7589",
+   "state": "open"
+  }
+ ]
+}

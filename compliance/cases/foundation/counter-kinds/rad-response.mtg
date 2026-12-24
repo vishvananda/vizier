@@ -1,0 +1,34 @@
+# Contaminated Drink adds one counter in response. A count taken when the ability
+# triggered would mill one card.
+compliance = 5;
+id = "foundation.counter_kinds.rad_response";
+case = "The rad ability reads the number of counters when it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-kinds", "persistence:counter-kinds-rad-response"];
+covers = ["122.1i", "603.4", "608.2h", "728.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { counters = {"rad": 1}; }
+  card oracle "ee327c5e-ed29-4de3-bf50-92488f51a3a5" as $drink { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = A; zone = battlefield; }
+  mana A = {};
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $later; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $now; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw_one; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A cast $drink hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

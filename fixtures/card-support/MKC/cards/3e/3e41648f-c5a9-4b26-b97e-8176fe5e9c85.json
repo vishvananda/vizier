@@ -5,8 +5,15 @@
   "collector_numbers": [
     "148"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.destroy-gain-life.invoke-indestructible"
+  ],
+  "set_cases": [
+    "set.DSC.brash-taunter",
+    "set.DSC.brash-taunter-other",
+    "set.DSC.brash-taunter-self"
+  ]
 }

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ELD.castle-garenbrig";
+case = "The Castle enters tapped without a Forest, untapped with one, and adds green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Castle Garenbrig"];
+covers = ["614.1c", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $az { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de75e5dd-8a52-406c-b55c-96d686885500" as $c1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = A; zone = hand; }
+  card oracle "de75e5dd-8a52-406c-b55c-96d686885500" as $c2 { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e { owner = A; zone = hand; }
+}
+
+actions {
+  A play $c1;
+  A play $basic;
+  A play $c2;
+  A activate $c2 ability printed 2;
+  A cast $e;
+}

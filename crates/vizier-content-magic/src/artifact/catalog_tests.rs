@@ -41,10 +41,10 @@ fn typed_action_program_round_trips_with_its_capability() {
     super::values::domain_number_tests::domain_numeric_tag_roundtrips_and_is_not_an_announcement_cost();
     crate::graveyard_count_program::tests::count_program_decoding_checks_region_owner_filter_and_consumer();
     super::values::graveyard_number_tests::graveyard_count_tag_roundtrips_and_refuses_unknown_type_masks();
-    super::permanent_condition::turn_type::tests::conditional_type_admission_requires_a_nonrecursive_turn_guard();
+    super::permanent_condition::turn_type::tests::conditional_type_admission_requires_a_nonrecursive_guard();
     super::harmonize::tests::harmonize_codec_preserves_legacy_bytes_and_refuses_invalid_costs();
     super::miracle::tests::miracle_codec_preserves_legacy_bytes_and_refuses_invalid_costs();
-    crate::vivid::tests::vivid_programs_verify_and_cost_decoder_refuses_mutated_contracts();
+    crate::vivid::tests::vivid_mana_and_draw_programs_verify();
     vivid_number_tests::vivid_number_preserves_its_tag_and_refuses_unbound_costs_and_unknown_tags();
     crate::counter_move::tests::exact_decoder_refuses_changed_transfer_operands();
     crate::model::loyalty::tests::loyalty_payment_preserves_sign_zero_and_chosen_x();
@@ -539,7 +539,9 @@ fn entry_decision_action_program_round_trips() {
     let mut encoder = Encoder::default();
     encode_operation(&mut encoder, &program.operations[0], 0).expect("domain constant");
     let domain_bytes = encoder.finish();
-    for tag in 5..=10 {
+    // The tags of the list, the first and last anchor word pairs, and the
+    // first and last name restrictions.
+    for tag in (5..=14).chain([16, 240, 241, 248]) {
         let mut bytes = domain_bytes.clone();
         *bytes.last_mut().expect("domain tag") = tag;
         assert_eq!(
@@ -550,7 +552,8 @@ fn entry_decision_action_program_round_trips() {
             }
         );
     }
-    for tag in [0, 11, 255] {
+    // The gap before the anchor word pairs and the tags after the last name.
+    for tag in [0, 15, 249, 255] {
         let mut invalid = domain_bytes.clone();
         *invalid.last_mut().expect("domain tag") = tag;
         assert!(decode_operation(&mut Decoder::new(&invalid).unwrap(), 0).is_err());
@@ -560,10 +563,9 @@ fn entry_decision_action_program_round_trips() {
 #[test]
 fn copy_decision_action_programs_round_trip() {
     let entry_inputs = [
-        Register::new(0, ValueType::Int),
-        Register::new(1, ValueType::Int),
+        Register::new(0, ValueType::ObjectSet),
+        Register::new(1, ValueType::Bool),
         Register::new(2, ValueType::Bool),
-        Register::new(3, ValueType::Bool),
     ];
     let target = Register::new(0, ValueType::Target);
     let copy_colors = Register::new(1, ValueType::Bool);

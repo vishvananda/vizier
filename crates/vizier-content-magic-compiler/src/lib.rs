@@ -6,6 +6,7 @@ mod ability_references;
 mod ability_spec;
 mod ability_static_rule;
 mod activated_ability_cards;
+mod activation_creature_total_power;
 mod artifact;
 #[cfg(test)]
 mod artifact_tests;
@@ -21,6 +22,7 @@ mod capacity_tests;
 mod catalog_ability_syntax;
 mod catalog_builder;
 mod catalog_compiler;
+mod catalog_ledger;
 pub use catalog_ability_syntax::{AbilityBinding, AbilityBindings, AbilitySource, LinkedAbility};
 mod catalog_frame_syntax;
 pub use catalog_frame_syntax::{FrameBinding, FrameBindings, FrameDefinition, FrameSubject};
@@ -50,7 +52,6 @@ mod compiler_activated_aura_untap;
 #[cfg(test)]
 mod compiler_activated_capability_tests;
 mod compiler_activated_characteristic_bundle;
-mod compiler_activated_color;
 mod compiler_activated_damage;
 mod compiler_activated_granted_sacrifice_draw;
 #[cfg(test)]
@@ -61,7 +62,6 @@ mod compiler_activated_mana_tests;
 mod compiler_activated_power_up_tests;
 mod compiler_activated_random_sacrifice;
 mod compiler_activated_self_pump;
-mod compiler_activated_snow;
 #[cfg(test)]
 mod compiler_activated_source_return_assertions;
 #[cfg(test)]
@@ -99,7 +99,6 @@ mod compiler_assigned_aura_tests;
 mod compiler_assigned_corpus_aura_tests;
 #[cfg(test)]
 mod compiler_assist_tests;
-mod compiler_attached_characteristic_override;
 #[cfg(test)]
 mod compiler_attached_characteristic_override_tests;
 #[cfg(test)]
@@ -190,7 +189,6 @@ mod compiler_combat_protection;
 mod compiler_commander;
 #[cfg(test)]
 mod compiler_commander_draw_life_tests;
-mod compiler_companion;
 #[cfg(test)]
 mod compiler_conditional_duration_tests;
 mod compiler_conditional_toughness_pump;
@@ -221,10 +219,8 @@ mod compiler_converted_cast;
 mod compiler_convoke_devour_order_tests;
 #[cfg(test)]
 mod compiler_convoke_tests;
-mod compiler_coordinated_land_selection;
 mod compiler_copy;
 mod compiler_copy_token;
-mod compiler_cost_modifier;
 #[cfg(test)]
 mod compiler_cost_modifier_graveyard;
 #[cfg(test)]
@@ -251,7 +247,6 @@ mod compiler_flanking;
 mod compiler_room;
 #[cfg(test)]
 mod compiler_room_printed_tests;
-mod compiler_selected_keyword;
 mod compiler_teamwork;
 mod compiler_voting;
 mod compiler_voting_per_ballot;
@@ -348,11 +343,8 @@ mod compiler_draw;
 mod compiler_draw_choose_cards;
 mod compiler_draw_each_player;
 mod compiler_draw_life;
-mod compiler_entry_counter_quantity;
-pub use compiler_entry_counter_quantity::{EntryCounterAmount, EntryCounterCountSpec};
 mod compiler_draw_observation;
 mod compiler_draw_replacement;
-mod compiler_fixed_draw_life;
 mod compiler_player_events;
 mod compiler_selected_count;
 pub use compiler_draw_life::DrawLifeCount;
@@ -391,7 +383,6 @@ mod compiler_exploit;
 mod compiler_explore;
 mod compiler_explore_target;
 mod compiler_extort;
-mod compiler_extremal_destruction;
 mod compiler_fabricate;
 #[cfg(test)]
 mod compiler_fabricate_tests;
@@ -406,8 +397,6 @@ mod compiler_fingerprint;
 mod compiler_firebending;
 #[cfg(test)]
 mod compiler_formidable;
-mod compiler_group_keyword;
-mod compiler_named_conjure;
 pub use compiler_firebending::ManaAmount;
 mod compiler_activation_word;
 mod compiler_aura_reincarnation;
@@ -484,7 +473,7 @@ mod compiler_infusion;
 mod compiler_initiative;
 #[cfg(test)]
 mod compiler_intimidate_tests;
-mod compiler_investigate;
+pub(crate) mod compiler_investigate;
 pub(crate) mod compiler_investigate_rider;
 mod compiler_investigate_set;
 mod compiler_job_select;
@@ -533,7 +522,6 @@ mod compiler_madness_tests;
 mod compiler_mana;
 #[cfg(test)]
 mod compiler_mana_counter_tests;
-mod compiler_mana_reflexive;
 mod compiler_mana_replacement;
 mod compiler_manifest;
 mod compiler_manifest_dread;
@@ -544,7 +532,6 @@ mod compiler_mayhem;
 #[cfg(test)]
 mod compiler_megamorph;
 mod compiler_prowl;
-mod compiler_prowl_effects;
 mod compiler_prowl_riders;
 mod compiler_public_object_move;
 mod compiler_put_attacking;
@@ -608,8 +595,9 @@ mod compiler_observed_pump;
 mod compiler_offspring;
 mod compiler_opening_battlefield;
 mod compiler_squad;
-pub use vizier_content_magic::SquadCost;
+pub use vizier_content_magic::{ModeHistory, SquadCost};
 mod compiler_bounded_player_draws;
+mod compiler_commander_rules;
 mod compiler_library_mill_walk;
 mod compiler_living_weapon;
 mod compiler_modifier_tap;
@@ -628,6 +616,7 @@ mod compiler_paradox;
 #[cfg(test)]
 mod compiler_parameterized_keyword_order;
 mod compiler_parley;
+mod compiler_partner;
 #[cfg(test)]
 mod compiler_party;
 mod compiler_permanent_condition;
@@ -692,8 +681,10 @@ mod compiler_time_travel;
 mod compiler_tribute;
 mod compiler_turn_mana;
 mod compiler_young_hero_role;
-pub use ability_spec::{CapturedRuleProcedure, CapturedRuleSelection};
+pub use ability_spec::{CapturedRuleProcedure, CapturedRuleSelection, EntryCounterAmount};
+mod trigger_rule_spec;
 pub use activated_ability_cards::Source as ActivatedAbilityCardSource;
+pub use trigger_rule_spec::{TriggerCauseSpec, TriggerRuleFilterSpec, TriggerRuleSpec};
 mod compiler_haunt;
 #[cfg(test)]
 mod compiler_read_ahead_tests;
@@ -716,7 +707,6 @@ mod compiler_skulk_tests;
 mod compiler_snow_land;
 mod compiler_snow_predicate;
 mod compiler_soulbond;
-mod compiler_soulbond_static;
 mod compiler_source_count_condition;
 #[cfg(test)]
 pub(crate) mod compiler_source_counter_activation_tests;
@@ -724,7 +714,6 @@ mod compiler_source_counter_draw;
 #[cfg(test)]
 mod compiler_source_counter_targets;
 mod compiler_source_counters;
-mod compiler_source_counters_death_condition;
 mod compiler_source_keyword_order;
 mod compiler_source_power_condition;
 mod compiler_source_power_mana;
@@ -741,9 +730,7 @@ mod compiler_splice_tests;
 mod compiler_split;
 #[cfg(test)]
 mod compiler_split_second_render_tests;
-mod compiler_staged_counter_payment;
 mod compiler_static;
-mod compiler_static_attached_aura;
 #[cfg(test)]
 mod compiler_static_attached_aura_tests;
 mod compiler_static_color_effects;
@@ -756,7 +743,6 @@ mod compiler_static_flying_blocking_tests;
 mod compiler_static_flying_only;
 #[cfg(test)]
 mod compiler_static_grant_tests;
-mod compiler_static_graveyard_abilities;
 mod compiler_static_land_play;
 #[cfg(test)]
 mod compiler_static_lord_support;
@@ -773,9 +759,7 @@ mod compiler_static_other_subtype_power_toughness;
 mod compiler_static_power_toughness;
 mod compiler_static_replacement;
 mod compiler_static_required_blocking;
-mod compiler_static_restrictions;
 mod compiler_static_selected;
-mod compiler_static_targeting_color;
 #[cfg(test)]
 mod compiler_static_turn_keyword;
 mod compiler_static_turn_restrictions;
@@ -783,7 +767,6 @@ mod compiler_static_turn_restrictions;
 mod compiler_static_unlimited_blocking_tests;
 mod compiler_station;
 mod compiler_station_counters;
-mod compiler_station_grants;
 #[cfg(test)]
 mod compiler_step_trigger_tests;
 mod compiler_storage_counters;
@@ -805,7 +788,6 @@ mod compiler_tap;
 mod compiler_tap_damage;
 mod compiler_tap_next_untap;
 mod compiler_tap_state_draw;
-mod compiler_tap_target;
 #[cfg(test)]
 mod compiler_tap_up_to_two_tests;
 mod compiler_target_counter_bundle;
@@ -814,7 +796,6 @@ mod compiler_target_group_effect;
 mod compiler_target_player;
 mod compiler_target_prevention;
 mod compiler_target_redirection;
-use compiler_dungeon::compiler_target_rule;
 mod compiler_temporary_control;
 mod compiler_temporary_control_role;
 mod compiler_temporary_pump;
@@ -826,7 +807,6 @@ mod compiler_token;
 mod compiler_token_copy;
 mod compiler_token_copy_exceptions;
 mod compiler_token_damage;
-mod compiler_token_reminder;
 pub use compiler_token::predefined_token;
 mod authoring_mana;
 pub use authoring_mana::{
@@ -838,7 +818,6 @@ pub use authoring_vocabulary::{
     authoring_vocabulary, authoring_vocabulary_from_catalog,
 };
 mod compiler_context_syntax;
-mod compiler_self_temporary;
 mod compiler_target_sacrifice;
 mod compiler_toxic;
 #[cfg(test)]
@@ -874,7 +853,6 @@ mod compiler_upkeep;
 mod compiler_upkeep_counter;
 mod compiler_value_choice;
 mod compiler_value_choice_attached;
-mod compiler_vanishing;
 #[cfg(test)]
 mod compiler_vanishing_tests;
 #[cfg(test)]
@@ -900,6 +878,7 @@ use compiler_dungeon::source_tests as dungeon_sources_tests;
 mod compiler_selector_tests;
 mod effect_structure;
 mod evidence;
+mod gather;
 mod hash;
 mod land_count_contribution;
 mod life_fraction;
@@ -949,20 +928,21 @@ mod validate;
 pub use ability_spec::{
     AbilitySpec, ActivatedCostScope, ActivationSpec, AdditionalCostExtension, AdditionalCostSpec,
     AwakenSpec, BasePowerToughnessValue, BinaryBranchKind, BlockPowerRestriction, BlockProhibition,
-    BlockerRestrictionSpec, BoundedZoneCardTypes, CleaveCostSpec, CloakSpec, CombatCountSpec,
-    CombatParticipationRole, CostModificationSubject, CounterChangeAmount, DamageLifeGainLimit,
-    DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
+    BlockerRestrictionSpec, BoundedZoneCardTypes, CastingBranchSpec, CleaveCostSpec, CloakSpec,
+    CombatCountSpec, CombatParticipationRole, CostModificationSubject, CounterChangeAmount,
+    DamageLifeGainLimit, DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
     DamageReplacementAmount, DamageReplacementOutcome, DamageSourceSpec, DelayedObjectEvent,
     DestructionPaymentPayer, DestructionPaymentSelection, EffectCondition, EffectDuration,
-    EffectPlayer, EffectRecipient, EffectSpec, EvenlyDividedDamageRecipients, ExploitPayoff,
-    FaceUpSubject, FightParticipant, GrantedMoveAbility, HandResetDraw, HandResetMovement,
-    HandShufflePlayers, InspectionSubject, LibrarySearchPlan, LibraryTopAction,
-    LifePaidManaPermissionSpec, LinkedExileProcedureKind, ManaKindSource, ManaValueOutput,
-    ModeChoiceExtension, ModeChoiceSpec, ModeSpec, ObjectNumericValue, ObjectRelationKind,
-    ObjectSetDestruction, ObjectSetExtremum, ObjectSetFilter, ObjectSetSelection,
-    ObjectSetSelector, ObjectSetTapHistory, ObjectSetZoneChangeFollowup, ObjectSetZoneChangeReason,
-    ObjectSetZoneChangeSelection, PhasingReturn, PhasingSubject, PlayerCounterRecipients,
-    PreventedDamageKind, PreventionPaymentSpec, RandomHandProcedureKind, RelatedObjectSetSelector,
+    EffectPlayer, EffectRecipient, EffectSpec, EntwineCostSpec, EvenlyDividedDamageRecipients,
+    ExploitPayoff, FaceUpSubject, FightParticipant, GrantedMoveAbility, GraveyardCardFilter,
+    HandResetDraw, HandResetMovement, HandShufflePlayers, InspectionSubject, LibrarySearchPlan,
+    LibraryTopAction, LifePaidManaPermissionSpec, LinkedExileProcedureKind, ManaKindSource,
+    ManaValueOutput, ModeChoiceExtension, ModeChoiceSpec, ModeCountSpec, ModeCountTestSpec,
+    ModeSpec, ObjectNumericValue, ObjectRelationKind, ObjectSetDestruction, ObjectSetExtremum,
+    ObjectSetFilter, ObjectSetSelection, ObjectSetSelector, ObjectSetTapHistory,
+    ObjectSetZoneChangeFollowup, ObjectSetZoneChangeReason, ObjectSetZoneChangeSelection,
+    PhasingReturn, PhasingSubject, PlayerCounterRecipients, PreventedDamageKind,
+    PreventionPaymentSpec, RandomHandProcedureKind, RelatedObjectSetSelector,
     ReplacementEffectSpec, ResolutionNumberExpressionSpec, ResolutionObjectChoiceSpec,
     ResolutionObjectSpec, ResolutionPaymentCostSpec, ResolutionPaymentSpec,
     ResolutionSacrificeSpec, ResourceSequenceKind, ScheduledObjectAction, ScheduledPayload,
@@ -971,7 +951,7 @@ pub use ability_spec::{
     TargetCountCostIncreaseSpec, TargetMoveSpec, TargetSpec, TargetSpecCharacteristic,
     TargetSpecCharacteristicComparison, TargetSpecComparison, TargetSpecControllerRelation,
     TargetSpecNumericComparison, TargetSpecNumericValue, TargetSpecObjectRole,
-    TargetSpecOwnerRelation, TargetSpecPredicate, TriggerConditionSpec,
+    TargetSpecOwnerRelation, TargetSpecPredicate, TargetSpecPredicateInput, TriggerConditionSpec,
     TriggerObservationCondition, TriggerSpec, UnblockedDamageAmount, VariableDefinition,
 };
 pub use artifact::{CardPackCompileError, card_source_hash};
@@ -989,16 +969,22 @@ pub use authoring::{
 pub use catalog_builder::build_catalog;
 pub use catalog_compiler::{
     CatalogAppendError, CatalogCompilationError, CatalogCompiler, CatalogRulesTextPolicy,
-    CompiledCatalog, CompiledExecutionCatalog, compile_catalog, compile_inputs, extend_catalog,
-    link_catalog_dependencies,
+    CompiledCatalog, CompiledExecutionCatalog, compile_catalog, compile_inputs,
+    compile_release_catalog, extend_catalog, link_catalog_dependencies,
 };
+pub use catalog_ledger::{IdLedger, LedgerError};
 pub use class_trigger_shape::decode_dies_draw;
 pub use compiler::{
     CardCompilerInput, CompiledAbility, CompiledCard, CompiledMode, CompiledToken, FrameSource,
-    FrameSyntax, FrameSyntaxSubject, StructuredAbility, compile_structured_card, default_ruleset,
+    FrameSyntax, FrameSyntaxSubject, SourceDisplay, SourceToken, StructuredAbility,
+    compile_structured_card, default_ruleset,
 };
 #[cfg(feature = "oracle-grammar")]
 pub use compiler::{OracleGrammarCompiler, OracleGrammarLoadError, OracleGrammarSnapshot};
+#[cfg(feature = "oracle-grammar")]
+pub mod oracle_audit;
+#[cfg(feature = "oracle-grammar")]
+pub mod oracle_node;
 #[cfg(test)]
 pub(crate) use compiler::{
     audit_oracle_fixtures, compile_json_line, compile_oracle_fixture, compiler_hash,

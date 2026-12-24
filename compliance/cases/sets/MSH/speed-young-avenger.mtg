@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MSH.speed-young-avenger";
+case = "Speed attacks in the turn it is cast; its controller pays for the reflexive trigger and only the creature with haste can block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Speed, Young Avenger"];
+covers = ["702.10b", "603.2", "603.12", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2fb0f2d2-ed1f-4181-91f2-684a71c34998" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $lure targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$goblin -> $card];
+}

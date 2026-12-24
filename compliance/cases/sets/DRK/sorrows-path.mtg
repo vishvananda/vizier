@@ -23,7 +23,8 @@ state {
 
 actions {
   A attack [$heavy -> B, $light -> B, $third_attacker -> C, $fourth_attacker -> C] at B hold;
-  B block [$small -> $heavy, $large -> $light, $third_blocker -> $third_attacker, $fourth_blocker -> $fourth_attacker];
+  B block [$small -> $heavy, $large -> $light];
+  C block [$third_blocker -> $third_attacker, $fourth_blocker -> $fourth_attacker];
   A activate $path ability printed 1 hold choosing { target_group 1 = [$large, $small]; };
   A pass priority; B pass priority; C pass priority;
   A pass priority; B pass priority; C pass priority;

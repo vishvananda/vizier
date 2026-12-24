@@ -237,9 +237,9 @@ pub(crate) fn players_are_opponents(
 ///
 /// Unified history and day/night require the combined codec and hash profile.
 /// Older games retain their exact runtime; no implicit upcaster is supplied.
-pub const MTG_STATE_CODEC_VERSION: CodecVersion = CodecVersion(166);
-pub const MTG_EVENT_CODEC_VERSION: CodecVersion = CodecVersion(123);
-pub const MTG_STATE_HASH_PROFILE: u32 = 130;
+pub const MTG_STATE_CODEC_VERSION: CodecVersion = CodecVersion(167);
+pub const MTG_EVENT_CODEC_VERSION: CodecVersion = CodecVersion(124);
+pub const MTG_STATE_HASH_PROFILE: u32 = 131;
 pub(crate) const SEMANTIC_SETUP_RULE: super::RuleTag = super::RuleTag(104);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -390,6 +390,8 @@ pub struct PlayerTurnUsage {
     pub turn: TurnId,
     pub lands_played: GameInt,
     pub cards_drawn: GameInt,
+    /// The player drew a card in the current draw step of their own turn.
+    pub drew_in_draw_step: bool,
     pub spells_cast: GameInt,
     pub previous_turn_spells_cast: GameInt,
     pub nonhand_spells_cast: GameInt,
@@ -447,6 +449,11 @@ pub struct TurnMachineState<U = TurnId, T = Timestamp, R = ObjectReference> {
     pub upcoming_turns: VecDeque<TurnGrant<R, T>>,
     pub skipped: BTreeSet<ScheduledPart<U>>,
     pub extra_phases: VecDeque<PhaseGrant<R, T>>,
+    /// The phase of the printed turn order to enter after the added phases
+    /// (CR 500.8). Present only while an added phase is in progress.
+    pub resume_phase: Option<PhaseKind>,
+    /// Occurrences that each player must still skip (CR 614.10a).
+    pub pending_skips: BTreeMap<TurnSkip, u16>,
 }
 
 impl TurnMachineState {
@@ -497,6 +504,13 @@ pub struct TurnGrant<R = ObjectReference, T = Timestamp> {
     pub created_at: T,
 }
 
+/// The player and the part of one pending skip.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct TurnSkip {
+    pub player: PlayerId,
+    pub part: vizier_rules::TurnSkipPart,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PhaseGrant<R = ObjectReference, T = Timestamp> {
     pub phase: PhaseKind,
@@ -544,6 +558,10 @@ pub struct CombatState<C = CombatId, O = ObjectId, R = ObjectReference, E = Even
     pub phase_owner: PlayerId,
     pub attacking_players: Vec<PlayerId>,
     pub defending_players: Vec<PlayerId>,
+    /// The defending players that have declared blockers while another has
+    /// not (rules 509.1, 802.4). Empty before the first and after the last
+    /// declaration.
+    pub declared_defenders: BTreeSet<PlayerId>,
     /// Declared direct player attacks (attacker controller, opponent), deduplicated.
     pub player_attacks: BTreeSet<(PlayerId, PlayerId)>,
     /// CR 508.8: declared or entered attacking in this combat, even if removed.
@@ -551,7 +569,7 @@ pub struct CombatState<C = CombatId, O = ObjectId, R = ObjectReference, E = Even
     pub stage: CombatStage,
     pub attackers: Vec<AttackerAssignment<O, R, E, B>>,
     pub blockers: Vec<BlockerAssignment<O, E>>,
-    pub damage_step: Option<DamageStepState<O, R>>,
+    pub damage_step: Option<Box<DamageStepState<O, R>>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -575,6 +593,13 @@ pub enum AttackOrigin {
     Declared,
     PutAttacking,
     EffectMadeAttacking,
+    /// Put onto the battlefield attacking the player that the effect states
+    /// (rule 508.4). No choice of a defender follows.
+    PutAttackingStated,
+    /// Put onto the battlefield attacking the player that the effect states
+    /// or a planeswalker of that player, which the controller chooses as it
+    /// enters (rule 508.4). The answer gives it `PutAttacking`.
+    PutAttackingSide,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

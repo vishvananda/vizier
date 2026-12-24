@@ -1,0 +1,12 @@
+legal;
+$victim.zone = B.graveyard;
+$card.zone = A.graveyard;
+B.life = 18;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Warrior"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.colors = [red];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+battlefield.objects = [$own, $created_token_1, $created_token_2];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.jaya-venerated-firemage";
+case = "Jaya deals exactly two damage herself, raises the damage of another red source of A by one, and raises neither a blue source nor a red source of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Jaya, Venerated Firemage"];
+covers = ["606.4", "614.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "10a87c58-2d8b-4658-b7d6-8dcbb44a2d2f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $ping { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  A activate $ping ability printed 1 targeting B;
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $bshock targeting A;
+}

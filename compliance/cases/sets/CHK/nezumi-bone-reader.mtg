@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CHK.nezumi-bone-reader";
+case = "Paying black and sacrificing a creature makes the targeted player discard one card of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Nezumi Bone-Reader"];
+covers = ["602.2b", "701.9a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "c77f8fee-8d2d-4cec-948f-2ca3e5b64070" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $h2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; target_group 1 = [B]; };
+  B choose for $card choice 0 = $h2;
+}

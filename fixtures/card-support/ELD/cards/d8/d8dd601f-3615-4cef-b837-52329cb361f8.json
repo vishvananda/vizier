@@ -5,8 +5,16 @@
   "collector_numbers": [
     "116"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.ELD.brimstone-trebuchet",
+    "set.ELD.brimstone-trebuchet-attack",
+    "set.ELD.brimstone-trebuchet-attack-partner",
+    "set.ELD.brimstone-trebuchet-reach"
+  ]
 }

@@ -21,6 +21,11 @@ pub(super) fn unannounced_modal_outcome(
         && (definition.chooses_modes_on_resolution()
             || engine.modal_ability_has_completion(subject))
     {
+        if super::super::command::trigger_modes::draws(engine, ability.definition) {
+            return Some(super::super::command::trigger_modes::draw(
+                engine, meta, object,
+            ));
+        }
         Some(engine.suspend_subject_for_modes(meta, subject))
     } else {
         None
@@ -72,18 +77,20 @@ pub(in crate::game) fn selected_mode_targets<'a>(
         .map(|mode| mode.targets.as_slice())
 }
 
-pub(super) fn all_selected_targets_illegal<'a>(
+pub(in crate::game) fn all_selected_targets_illegal<'a>(
     engine: impl Into<RulesQuery<'a>>,
     ability: &StackAbilityState,
     definition: &AbilityDefinition,
 ) -> bool {
     let groups = selected_mode_targets(definition, &ability.choices).unwrap_or(&definition.targets);
+    let query: RulesQuery<'a> = engine.into();
     let queries = AbilityTargetQueries {
         observation: crate::game::query::TargetObservation::for_ability(
             definition,
             &ability.captured,
+            query.active_flow().combat.as_ref(),
         ),
-        query: engine.into(),
+        query,
         ability: definition.id,
         groups,
         choices: &ability.choices,

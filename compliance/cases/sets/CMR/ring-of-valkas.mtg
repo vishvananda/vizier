@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CMR.ring-of-valkas";
+case = "The red creature cast this turn attacks and gets one counter in its controller upkeep, the green one none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Ring of Valkas"];
+covers = ["702.10b", "603.6b", "122.1a", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "412f57e8-76af-4636-bab0-e0940300ee2e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "412f57e8-76af-4636-bab0-e0940300ee2e" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $red { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $green { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $bl; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $bl2; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $al; }
+}
+
+actions {
+  A cast $red;
+  A cast $green;
+  A activate $card ability printed 3 targeting $red;
+  A activate $card2 ability printed 3 targeting $green;
+  A attack [$red, $green] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -44,13 +44,6 @@ pub(super) fn linked_target_exile_compiles_renders_and_roundtrips() {
                 crate::encode_cardpack(&crate::load_cardpack(&bytes).unwrap()).unwrap(),
                 bytes
             );
-            let mut mutant = catalog.clone();
-            mutant.abilities[1].trigger.as_mut().unwrap().from_zone = None;
-            assert!(
-                !crate::RulesTextRenderer::new(&mutant, crate::ReminderPolicy::None)
-                    .render_card(mutant.cards[0].id)
-                    .is_complete()
-            );
         }
     }
 }

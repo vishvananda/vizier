@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.KHM.arni-slays-the-troll";
+case = "Arni Slays the Troll fights, adds red mana and two counters, and gains life for the greatest power of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Arni Slays the Troll"];
+covers = ["714.2b", "701.14a", "106.4", "122.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "7cb47a7e-fe60-45a2-9c07-bd5c6ddca82d" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al4; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A choose for $card choice 1 = $victim;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority; B pass priority;
+  A cast $bolt targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

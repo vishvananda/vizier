@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.kicker_branch.counters_paid";
+case = "Wild Onslaught puts two counters on each creature you control when kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "kicker", "persistence:kicker-branch-counters-paid"];
+covers = ["122.1a", "702.33d", "702.33e"];
+
+state {
+  mana A = { green: 1, colorless: 7 };
+  card oracle "7ca9ef3e-e5b2-4eb5-87b3-0d97637428a0" as $spell { owner = A; zone = hand; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { choice 0 = true; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

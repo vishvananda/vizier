@@ -1,0 +1,54 @@
+compliance = 5;
+id = "set.M20.sage-s-row-denizen";
+case = "Only another blue creature of its controller entering makes the targeted player mill two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Sage's Row Denizen"];
+covers = ["603.6a", "603.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fc59aa9a-3abd-4479-a63e-ef0eeb35b5f2" as $card { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blue { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $theirs { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $blue hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $green;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs;
+  B pass priority;
+  A pass priority;
+}

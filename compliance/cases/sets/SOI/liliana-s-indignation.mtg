@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOI.liliana-s-indignation";
+case = "Liliana's Indignation with X three makes the target player lose two life for each of the two creature cards it milled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Liliana's Indignation"];
+covers = ["107.3a", "701.17a", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c724dd2e-c62d-4a20-a1b9-54264d0b811a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $oldbear { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $m3;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $m2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m1;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; variable x = 3; };
+}

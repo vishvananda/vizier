@@ -1,5 +1,4 @@
 use super::default_ruleset;
-use crate::{AbilityAst, EffectSpec};
 
 #[test]
 fn damage_to_player_schedules_independently_cancellable_life_loss() {
@@ -19,20 +18,27 @@ fn damage_to_player_schedules_independently_cancellable_life_loss() {
         trigger.object_filter,
         Some(crate::TargetSpecPredicate::Player)
     );
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::ScheduleEffect {
-                boundary: vizier_rules::ScheduleBoundaryKind { step: vizier_rules::ScheduleStep::Draw, player: Some(vizier_rules::DurationPlayer::EffectController) },
-                unless_paid: Some((crate::EffectRecipient::TriggerEventPlayer, 1)),
-                effect: crate::ScheduledPayload::Resolve(effect),
-            }] if matches!(effect.as_ref(), EffectSpec::TriggerPlayerChange {
-                effect: crate::TriggerEffect::LoseLife {
-                    player: crate::TriggerPlayer::AbilityController,
-                    amount: 1,
-                },
-            }))
-    ));
+    assert!(compiled.abilities[0].spec.effects.is_empty());
+    assert!(
+        compiled.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ConstScheduleBoundary {
+                    value: vizier_rules::ScheduleBoundaryKind {
+                        step: vizier_rules::ScheduleStep::Draw,
+                        player: Some(vizier_rules::DurationPlayer::EffectController),
+                    },
+                    ..
+                }
+            ))
+    );
+    assert_eq!(
+        compiled.abilities[0].link.as_ref().unwrap().group,
+        compiled.abilities[1].link.as_ref().unwrap().group
+    );
     assert!(
         compiled.abilities[0]
             .program

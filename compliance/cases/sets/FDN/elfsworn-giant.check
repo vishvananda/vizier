@@ -1,0 +1,13 @@
+legal;
+$drake.zone = B.graveyard;
+$card.damage = 2;
+A.life = 20;
+$bforest.zone = battlefield;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $forest, $thopter, $bforest, $created_token_1];
+stack.objects = [];

@@ -6,7 +6,13 @@
     "6"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.SPE.future-flight",
+    "set.SPE.future-flight-ground"
+  ]
 }

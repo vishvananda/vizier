@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOI.drogskol-cavalry-nonspirit";
+case = "A Spirit token gains two life and then a creature that is no Spirit gains none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Drogskol Cavalry"];
+covers = ["603.2", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a8bac5a8-5a60-4f7a-a4d6-cb922da92472" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $cadet;
+}

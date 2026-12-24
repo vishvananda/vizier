@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AVR.essence-harvest";
+case = "Essence Harvest drains for the greatest power among its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Essence Harvest"];
+covers = ["119.3", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "ae9a398e-f3a7-4878-a14d-0f6c2dac3d83" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b1 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting B;
+}

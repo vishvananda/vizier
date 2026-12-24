@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.syr-carah-the-bold-sorcery";
+case = "A sorcery of A that damages a player exiles the top card; an instant of A that damages a creature exiles nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Syr Carah, the Bold"];
+covers = ["603.2", "120.3a", "120.3e", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c3da0550-b816-4aed-8174-ddde199b6589" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "02e2dbde-2373-4f29-bd9d-787f1805b061" as $missile { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first; }
+}
+
+actions {
+  A cast $shock targeting $crab;
+  A cast $missile targeting B;
+}

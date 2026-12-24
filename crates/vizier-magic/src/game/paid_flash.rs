@@ -4,6 +4,17 @@ use crate::state::StackChoices;
 use std::borrow::Cow;
 use vizier_content_magic::{AbilityDefId, AdditionalCostDefinition, FaceDefId, ManaCostExpr};
 use vizier_core::ObjectId;
+impl MagicEngine {
+    /// Whether an effect gives this card flash (rules 613.1f and 702.8a). A
+    /// printed flash is a fact of the face that is cast, which the timing
+    /// check reads by itself.
+    pub(in crate::game) fn granted_flash(&self, object: ObjectId) -> bool {
+        self.card_definition(object)
+            .is_some_and(|card| !self.pack.has_keyword(card, "Flash"))
+            && self.object_has_keyword(object, "Flash")
+    }
+}
+
 pub(super) fn face_cost(
     engine: &MagicEngine,
     face: FaceDefId,
@@ -77,7 +88,7 @@ pub(super) fn timing_choices<'a>(
     };
     let object = subject.object();
     if !engine.sorcery_timing(player)
-        && !super::rule_query_effect::cast_spells_as_flash(engine, player)
+        && !engine.flash_permitted(player, object, Some(face.id))
         && !engine.pack.can_cast_face_at_instant_speed(face.id)
         && choices.sneak.is_none()
         && !super::sneak::selected(engine, object)

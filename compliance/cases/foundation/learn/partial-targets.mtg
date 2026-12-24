@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.learn.partial_targets";
+case = "Study Break taps its remaining legal target and its controller may discard to learn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "learn", "target", "persistence:learn-partial-targets"];
+covers = ["115.1", "608.2b", "608.2c", "701.48a"];
+
+state {
+  mana A = { colorless: 2, black: 2, white: 1 };
+  card oracle "7aae7c7b-0b31-4b48-a8d3-81c913f604cf" as $subject { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $discard { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast $subject hold choosing { target_group 1 = [$first, $second]; };
+  A cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $first hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $subject choice 0 = false;
+  A choose for $subject choice 0 = true;
+  checkpoint;
+  A choose for $subject choice 0 = $discard;
+}

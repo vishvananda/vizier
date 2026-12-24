@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONS.nosy-goblin";
+case = "Nosy Goblin taps and is sacrificed to destroy a face-down creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Nosy Goblin"];
+covers = ["602.2b", "701.8a", "708.2", "702.37c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "7bca544e-08d8-4e83-aa30-c7201a649a66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $down { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $down ability printed 2;
+  B pass priority;
+  A activate $card ability printed 1 targeting $down;
+}

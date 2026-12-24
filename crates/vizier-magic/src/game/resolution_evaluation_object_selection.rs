@@ -11,8 +11,14 @@ use crate::state::{
 use vizier_core::ObjectId;
 use vizier_engine::mode_selection::SelectionPolicy;
 
+#[path = "resolution_evaluation_object_selection_chance.rs"]
+mod chance;
+#[path = "resolution_evaluation_object_selection_descriptions.rs"]
+pub(in crate::game) mod descriptions;
 #[path = "resolution_evaluation_object_selection_request.rs"]
 mod request;
+#[path = "resolution_evaluation_object_selection_set_test.rs"]
+mod set_test;
 pub(in crate::game) use request::current;
 
 pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationRequest> {
@@ -23,6 +29,8 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationR
             count,
             library_owner,
             policy,
+            by_chance,
+            test,
         }),
     ] = effects
     else {
@@ -44,6 +52,8 @@ pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationR
             candidates,
             library_owner: *library_owner,
             policy: *policy,
+            by_chance: *by_chance,
+            test: test.clone(),
             count: u16::try_from((*count).min(i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)))
                 .ok()?,
         },
@@ -57,7 +67,7 @@ pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
         .is_some_and(|e| {
             matches!(
                 e.requests.front(),
-                Some(EvaluationRequest::ObjectSelection(_))
+                Some(EvaluationRequest::ObjectSelection(request)) if !request.by_chance
             )
         })
 }
@@ -65,7 +75,12 @@ pub(super) fn validate_instruction(
     engine: &MagicEngine,
     request: &ObjectSelectionInstruction,
 ) -> Result<(), EngineFault> {
-    if (request.library_owner.is_none() && request.policy.ordered)
+    if (request.by_chance
+        && (request.library_owner.is_some()
+            || !request.policy.require_count
+            || request.policy.ordered))
+        || (request.library_owner.is_none() && request.policy.ordered)
+        || !set_test::valid(request)
         || !engine.active_game().players.contains_key(&request.player)
         || request.count > vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || request.candidates.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
@@ -74,15 +89,18 @@ pub(super) fn validate_instruction(
     }
     if let Some(owner) = request.library_owner {
         let library = engine.location(crate::state::ZoneKind::Library, Some(owner));
+        // A search can also offer the graveyard, which all can see, and the
+        // hand of that player, which the searcher sees while the search runs
+        // (rules 400.2 and 701.23). `validate_sight` limits who can order
+        // another player's cards.
+        let graveyard = engine.location(crate::state::ZoneKind::Graveyard, Some(owner));
+        let hand = engine.location(crate::state::ZoneKind::Hand, Some(owner));
         if !engine.active_game().players.contains_key(&owner)
-            || (request.policy.ordered && owner != request.player)
             || request.candidates.windows(2).any(|pair| pair[0] >= pair[1])
             || request.candidates.iter().any(|id| {
-                engine
-                    .state
-                    .objects()
-                    .get(*id)
-                    .is_none_or(|card| card.location != library)
+                engine.state.objects().get(*id).is_none_or(|card| {
+                    card.location != library && card.location != graveyard && card.location != hand
+                })
             })
         {
             return Err(EngineFault::InvalidInFlightChoices);
@@ -90,6 +108,28 @@ pub(super) fn validate_instruction(
     } else if request.candidates.iter().enumerate().any(|(i, id)| {
         request.candidates[..i].contains(id) || engine.state.objects().get(*id).is_none()
     }) {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    Ok(())
+}
+/// The order of another player's library cards is a choice only of a player
+/// whom this program showed those cards (rule 608.2c).
+pub(super) fn validate_sight(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    request: &ObjectSelectionInstruction,
+) -> Result<(), EngineFault> {
+    let orders_other = request.policy.ordered
+        && request
+            .library_owner
+            .is_some_and(|owner| owner != request.player);
+    if orders_other
+        && !engine
+            .pack
+            .catalog()
+            .program(evaluation.program)
+            .is_some_and(vizier_rules::library_sight::ordered_selections_are_seen)
+    {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     Ok(())
@@ -112,6 +152,7 @@ pub(in crate::game) fn choice(
     }
     let count = u32::from(request.count)
         .min(u32::try_from(candidates.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?);
+    let count = set_test::most(engine.rules_query(), request, count);
     let optional = !request.policy.require_count
         || (request.library_owner.is_none()
             && (host.is_some() || optional_attachment(engine, object)));
@@ -132,11 +173,30 @@ pub(in crate::game) fn choice(
     Ok(ObjectGroupChoiceSpec {
         source,
         kind,
-        minimum: if optional { 0 } else { maximum },
+        minimum: if optional {
+            0
+        } else {
+            set_test::least(request, maximum)
+        },
         maximum,
         ordered: request.policy.ordered,
         candidates,
     })
+}
+
+/// The answers that the legal-action generator offers for a pending selection
+/// with a condition on the whole answer. `None` leaves the plain subsets.
+pub(in crate::game) fn tested_answers(engine: &MagicEngine) -> Option<Vec<Vec<ObjectId>>> {
+    let cursor = engine.in_flight.as_ref()?;
+    let request = current(cursor.evaluation.as_ref()?.requests.front()).ok()?;
+    request.test.as_ref()?;
+    let selection = choice(engine, cursor.subject.object_opt()?, request).ok()?;
+    Some(set_test::answers(
+        engine.rules_query(),
+        request,
+        usize::try_from(selection.minimum).ok()?,
+        usize::try_from(selection.maximum).ok()?,
+    ))
 }
 
 pub(in crate::game) fn current_library_choice(
@@ -153,6 +213,51 @@ pub(in crate::game) fn current_library_choice(
     (request.player == cursor.decision_player
         && super::object_group::matches_stage(&cursor.stage, &selection))
     .then_some((owner, selection.candidates))
+}
+
+/// The library cards that the searcher chose earlier in this resolution and
+/// that still wait in that library, besides the current candidates. The
+/// searcher knows them, so the view still shows them. A program whose
+/// selections have different choosers shows none.
+pub(in crate::game) fn earlier_library_picks(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Vec<ObjectId> {
+    let Some((owner, candidates)) = current_library_choice(engine, object) else {
+        return Vec::new();
+    };
+    let one_chooser = engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .and_then(|evaluation| engine.pack.catalog().program(evaluation.program))
+        .is_some_and(vizier_rules::library_sight::one_selection_chooser);
+    let Some(record) = one_chooser
+        .then(|| super::resolution_progress(engine))
+        .flatten()
+    else {
+        return Vec::new();
+    };
+    let library = engine.location(crate::state::ZoneKind::Library, Some(owner));
+    record
+        .selections
+        .iter()
+        .flatten()
+        .filter_map(|reference| match reference {
+            ObjectReference::Live(card) => Some(*card),
+            ObjectReference::LastKnown(_) => None,
+        })
+        .filter(|card| {
+            !candidates.contains(card)
+                && engine
+                    .state
+                    .objects()
+                    .get(*card)
+                    .is_some_and(|card| card.location == library)
+        })
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .collect()
 }
 
 fn is_sacrifice_choice(engine: &MagicEngine, object: ObjectId) -> bool {
@@ -188,6 +293,9 @@ pub(super) fn step(
     cause: CauseRef,
     request: &ObjectSelectionInstruction,
 ) -> Result<Step, EngineFault> {
+    if request.by_chance {
+        return chance::step(view, object, evaluation, cause, request);
+    }
     let choice = choice(view, object, request)?;
     let all_required = choice.kind == ObjectGroupChoiceKind::SacrificePermanents
         && usize::try_from(choice.minimum) == Ok(choice.candidates.len());
@@ -241,15 +349,7 @@ pub(super) fn apply_answer(
         .ok_or(EngineFault::InvalidInFlightCursor)?
         .subject
         .object();
-    let choice = choice(engine, object, request)?;
-    let policy = SelectionPolicy {
-        minimum: choice.minimum,
-        maximum: choice.maximum,
-        allow_repetition: false,
-    };
-    if !policy.accepts(&choice.candidates, selected) {
-        return Err(EngineFault::InvalidInFlightChoices);
-    }
+    check_answer(engine, object, request, selected)?;
     if crate::game::crafted_attack_selection::owns(engine, evaluation) {
         return crate::game::crafted_attack_selection::answer(
             engine,
@@ -273,6 +373,49 @@ pub(super) fn apply_answer(
     }
     store_selection(evaluation, selected);
     Ok(super::resolution_prefix(engine, object))
+}
+
+/// Whether an answer meets the condition that the selection puts on the
+/// whole set (rule 608.2d). The caller checks count and candidates.
+pub(super) fn answer_meets_condition(
+    engine: &MagicEngine,
+    request: &ObjectSelectionInstruction,
+    selected: &[ObjectId],
+) -> bool {
+    set_test::accepts(engine.rules_query(), request, selected)
+}
+
+fn check_answer(
+    engine: &MagicEngine,
+    object: ObjectId,
+    request: &ObjectSelectionInstruction,
+    selected: &[ObjectId],
+) -> Result<(), EngineFault> {
+    let choice = choice(engine, object, request)?;
+    let policy = SelectionPolicy {
+        minimum: choice.minimum,
+        maximum: choice.maximum,
+        allow_repetition: false,
+    };
+    (policy.accepts(&choice.candidates, selected)
+        && set_test::accepts(engine.rules_query(), request, selected))
+    .then_some(())
+    .ok_or(EngineFault::InvalidInFlightChoices)
+}
+
+/// Give a rebuilt selection its recorded answer.
+pub(super) fn replay_answer(
+    engine: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    selected: &[ObjectId],
+) -> Result<(), EngineFault> {
+    let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    check_answer(engine, object, request, selected)?;
+    store_selection(evaluation, selected);
+    Ok(())
 }
 
 fn store_selection(evaluation: &mut ProgramEvaluation, selected: &[ObjectId]) {

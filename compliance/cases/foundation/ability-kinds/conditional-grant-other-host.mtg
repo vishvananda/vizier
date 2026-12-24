@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ability_kinds.conditional_grant_other_host";
+case = "A host that is not legendary gets no pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "near-miss"];
+covers = ["604.1", "611.3a"];
+
+state {
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "fbfd7f38-be9a-49bf-8769-79e1e7e8dfdc" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

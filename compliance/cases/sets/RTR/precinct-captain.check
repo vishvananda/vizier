@@ -1,0 +1,12 @@
+legal;
+B.life = 18;
+$foe.zone = B.graveyard;
+$second.damage = 0;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Soldier"];
+battlefield.objects = [$card, $second, $created_token_1];
+stack.objects = [];

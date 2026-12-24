@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.murderous-rider";
+case = "Swift End destroys a creature and a planeswalker for two life each, and the Rider can then be cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Murderous Rider // Swift End"];
+covers = ["701.8a", "119.3", "715.3d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "1080c5b5-6651-4c6a-93e6-099fbe389e26" as $card { owner = A; zone = hand; }
+  card oracle "1080c5b5-6651-4c6a-93e6-099fbe389e26" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$giant]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$jace]; };
+  A cast $card;
+}

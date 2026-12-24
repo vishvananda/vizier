@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.claim";
+case = "Claim returns a two-mana creature, then Fame from the graveyard gives it haste and two power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Claim // Fame"];
+covers = ["702.127a", "202.3", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "16da9e4b-c6ee-4e70-8653-31ca147f3b01" as $split { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $split choosing { mode_group 1 = [mode 1]; target_group 1 = [$bears]; };
+  A cast $split choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A attack [$bears] at B;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "263"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.modifier_and_tap.reach_block"
+  ],
+  "set_cases": [
+    "set.LCI.swashbuckler-s-whip",
+    "set.LCI.swashbuckler-s-whip-creature",
+    "set.LCI.swashbuckler-s-whip-discover",
+    "set.LCI.swashbuckler-s-whip-reach"
+  ]
 }

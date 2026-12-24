@@ -35,7 +35,14 @@ pub(super) fn available(
     let Some(definition) = engine.card_definition(spell) else {
         return Vec::new();
     };
-    if !engine.pack.has_keyword(definition, "Convoke") {
+    if !engine.pack.has_keyword(definition, "Convoke")
+        && !crate::game::spell_change::grants_while_cast(
+            engine,
+            player,
+            subject,
+            &vizier_rules::SpellAbility::Convoke,
+        )
+    {
         return Vec::new();
     }
     engine
@@ -69,7 +76,7 @@ pub(super) fn available(
                         choices.push(ManaAbilityActivation {
                             source,
                             ability_ordinal: CONVOKE_ORDINAL,
-                            mana_kind: Some(kind),
+                            mana_kind: Some(kind.into()),
                             sacrifice: None,
                             counters_removed: None,
                         });
@@ -89,7 +96,10 @@ pub(in crate::game) fn unit(activation: ManaAbilityActivation) -> ManaUnit {
         return super::waterbend::unit(activation);
     }
     ManaUnit {
-        kind: activation.mana_kind.unwrap_or(ManaKind::Colorless),
+        kind: activation
+            .mana_kind
+            .and_then(crate::state::ManaPick::kind)
+            .unwrap_or(ManaKind::Colorless),
         amount: 1_i64.into(),
         source: ObjectReference::Live(activation.source),
         produced_by: CONVOKE_PAYMENT_EVENT,
@@ -194,7 +204,7 @@ pub(in crate::game) mod tests {
             super::super::super::mana::spend_mana(
                 &[ordinary_never],
                 &[crate::state::ManaRequirement::Colorless(1_i64.into())],
-                &super::super::super::mana::ManaSpendKind::Spell(Vec::new()),
+                &super::super::super::mana::ManaSpendKind::Spell(Vec::new().into()),
                 &super::super::super::mana::ManaSpendPermissions::default(),
                 super::super::super::mana::UnlimitedMana::default(),
             )
@@ -212,7 +222,7 @@ pub(in crate::game) mod tests {
             super::super::super::mana::spend_mana(
                 &[convoke_unit],
                 &[crate::state::ManaRequirement::Generic(1_i64.into())],
-                &super::super::super::mana::ManaSpendKind::ActivatedAbility(Vec::new()),
+                &super::super::super::mana::ManaSpendKind::ActivatedAbility(Vec::new().into()),
                 &super::super::super::mana::ManaSpendPermissions::default(),
                 super::super::super::mana::UnlimitedMana::default(),
             )
@@ -231,7 +241,7 @@ pub(in crate::game) mod tests {
         assert_eq!(
             plan.iter()
                 .filter(|source| source.source == helpers[0]
-                    && source.mana_kind == Some(ManaKind::White))
+                    && source.mana_kind == Some(ManaKind::White.into()))
                 .count(),
             1
         );

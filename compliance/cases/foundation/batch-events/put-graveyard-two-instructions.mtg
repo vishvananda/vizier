@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.batch_events.put_graveyard_two_instructions";
+case = "Two instructions of one resolution that each put a land into its owner's graveyard are two events";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-put-graveyard-two-instructions"];
+covers = ["603.2c", "603.6c", "608.2c", "701.17a"];
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card oracle "a5e54d2b-aad8-4ddd-af4b-13668913762b" as $gitrog { owner = A; controller = A; zone = battlefield; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; }
+  card oracle "8c83d21a-6138-409f-8e00-75dcd14388e2" as $spectacle { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second_draw;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first_draw;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $milled;
+  }
+}
+
+actions {
+  A cast $spectacle targeting $arbor hold;
+  A pass priority;
+  B pass priority;
+  A choose for $gitrog choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

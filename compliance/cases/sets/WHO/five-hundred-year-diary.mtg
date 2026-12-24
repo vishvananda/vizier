@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WHO.five-hundred-year-diary";
+case = "The Diary enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Five Hundred Year Diary"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9bdd6fea-d436-412b-a7b7-bbdba73dc986" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

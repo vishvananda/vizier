@@ -10,7 +10,7 @@ covers = ["503.1", "603.1", "603.2", "603.3", "605.1a", "608.2c"];
 state {
   turn { number = 2; active = B; phase = ending; step = end; upcoming = [A]; }
   priority { holder = A; started_with = B; passed = [B]; }
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Bottomless Vault" as $vault {
     owner = A; controller = A; zone = battlefield; tapped = true;
     controlled_since = before_current_turn;

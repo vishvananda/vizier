@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MH3.contaminated-landscape";
+case = "Contaminated Landscape cycles for its three colors, fetches each of its three basic land types tapped and no other card, and pays a colorless cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Contaminated Landscape"];
+covers = ["602.2b", "605.1a", "701.23a", "701.24a", "702.29a", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, green: 1 };
+  mana B = {};
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $colorless { owner = A; controller = A; zone = battlefield; }
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $fourth { owner = A; controller = A; zone = battlefield; }
+  card oracle "28196fd9-00c9-4cd0-b603-0eec8511ec79" as $cycled { owner = A; zone = hand; }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wrong; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A activate $cycled ability printed 3;
+  A activate $first ability printed 2;
+  A choose for $first choice 0 = $plains;
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = $island;
+  A activate $third ability printed 2;
+  A choose for $third choice 0 = $swamp;
+  A activate $fourth ability printed 2;
+  A cast $spell targeting $bear;
+}

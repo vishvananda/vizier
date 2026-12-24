@@ -23,7 +23,10 @@ state {
   card "Melancholy" as $aura { owner = A; zone = A.hand; }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana A = { black: 4 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

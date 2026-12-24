@@ -6,8 +6,17 @@
     "77",
     "398"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.MKM.barbed-servitor",
+    "set.MKM.barbed-servitor-cannot-block",
+    "set.MKM.barbed-servitor-menace",
+    "set.MKM.barbed-servitor-no-block",
+    "set.MKM.barbed-servitor-two-blockers"
+  ]
 }

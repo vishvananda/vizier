@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.heartstabber-mosquito";
+case = "The unkicked Mosquito destroys nothing and the kicked one destroys only the targeted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Heartstabber Mosquito"];
+covers = ["702.33a", "603.4", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 8 };
+  mana B = {};
+  card oracle "f8fca88f-5eab-4854-913c-44261720a4d2" as $plain { owner = A; zone = hand; }
+  card oracle "f8fca88f-5eab-4854-913c-44261720a4d2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain;
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $victim;
+  A pass priority; B pass priority;
+}

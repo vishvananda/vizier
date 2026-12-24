@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.card_layers.imoti_mana_value_cascade";
+case = "Imoti gives cascade to a spell of mana value 8 and not to one of mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-imoti-value"];
+covers = ["702.85a", "202.3", "611.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 11 };
+  card oracle "eca32dcd-6845-433e-a631-ed1f0ee78f25" as $imoti { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "597bce51-af89-4d13-9a97-667b4f4f4694" as $crusher { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $below; card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf;
+  }
+}
+
+actions {
+  checkpoint;
+  A cast $giant;
+  A cast $crusher hold;
+  A pass priority;
+  B pass priority;
+  A choose for $crusher choice 0 = $elf;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.XLN.huatli-dinosaur-knight-three";
+case = "Huatli's -3 has a Dinosaur deal damage equal to its power to a creature of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Huatli, Dinosaur Knight"];
+covers = ["606.4", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "04aa210a-235f-4e07-87d1-0d28cdf6888b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$dino]; target_group 2 = [$foe]; };
+}

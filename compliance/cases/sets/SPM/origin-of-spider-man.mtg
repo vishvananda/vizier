@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SPM.origin-of-spider-man";
+case = "Origin of Spider-Man makes a Spider, turns a Bear into a legendary Spider Hero with a counter, and gives it double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Origin of Spider-Man"];
+covers = ["714.2b", "714.3a", "714.3c", "122.1a", "205.1b", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7fbe9056-190f-40a1-bee9-59ebd6f981f5" as $saga { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A cast $saga;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$bear, $created_token_1] at B;
+}

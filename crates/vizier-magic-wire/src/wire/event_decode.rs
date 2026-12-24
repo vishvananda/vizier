@@ -121,6 +121,15 @@ pub(crate) fn decode_event_kind(
                 count: value.count,
             })
         }
+        Kind::KeywordActionPerformed(value) => Ok(MagicEventKind::KeywordActionPerformed {
+            game: decode_game_id(value.game, "keyword_action_performed.game")?,
+            player: decode_player(required(value.player, "keyword_action_performed.player")?),
+            action: vizier_magic::state::PerformedKeywordAction::from_tag(value.action)
+                .ok_or_else(|| {
+                    WireError::new(WireErrorKind::UnknownTag, "keyword_action_performed.action")
+                })?,
+            amount: value.amount,
+        }),
         Kind::Surveilled(value) => {
             if value.looked > value.requested {
                 return Err(WireError::new(
@@ -250,6 +259,7 @@ pub(crate) fn decode_event_kind(
             kind: decode_counter_kind_id(value.kind, "object_counter_changed.kind")?,
             before: value.before.into(),
             after: value.after.into(),
+            by: value.by.map(decode_player),
         }),
         Kind::ComponentOwnerChanged(value) => Ok(MagicEventKind::ComponentOwnerChanged {
             component: decode_component_id(value.component, "component_owner_changed.component")?,
@@ -427,6 +437,7 @@ fn decode_control_mutation(
         | Kind::EvidenceCollected(_)
         | Kind::CardsLookedAt(_)
         | Kind::Surveilled(_)
+        | Kind::KeywordActionPerformed(_)
         | Kind::RoomFullyUnlocked(_)
         | Kind::RoomDoorsUnlocked(_) => Err(WireError::new(
             WireErrorKind::UnknownTag,
@@ -919,6 +930,7 @@ pub(super) fn encode_zone_move_reason(value: ZoneMoveReason) -> wire::ZoneMoveRe
             ZoneMoveReason::Discard(cause) => Kind::Discard(match cause {
                 DiscardCause::Effect => wire::DiscardCause::Effect as i32,
                 DiscardCause::Cost => wire::DiscardCause::Cost as i32,
+                DiscardCause::Cycling => wire::DiscardCause::Cycling as i32,
                 DiscardCause::TurnBased => wire::DiscardCause::TurnBased as i32,
             }),
             ZoneMoveReason::Sacrifice => Kind::Sacrifice(wire::Empty {}),
@@ -938,6 +950,7 @@ pub(super) fn decode_zone_move_reason(
         Kind::Discard(value) => match wire::DiscardCause::try_from(value).ok() {
             Some(wire::DiscardCause::Effect) => Ok(ZoneMoveReason::Discard(DiscardCause::Effect)),
             Some(wire::DiscardCause::Cost) => Ok(ZoneMoveReason::Discard(DiscardCause::Cost)),
+            Some(wire::DiscardCause::Cycling) => Ok(ZoneMoveReason::Discard(DiscardCause::Cycling)),
             Some(wire::DiscardCause::TurnBased) => {
                 Ok(ZoneMoveReason::Discard(DiscardCause::TurnBased))
             }

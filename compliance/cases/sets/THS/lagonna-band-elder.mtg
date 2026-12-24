@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THS.lagonna-band-elder";
+case = "Lagonna-Band Elder gains three life only if its controller has an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Lagonna-Band Elder"];
+covers = ["603.4", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "60e3ccf2-63f5-4435-a752-1d82fefb55d7" as $first { owner = A; zone = hand; }
+  card oracle "60e3ccf2-63f5-4435-a752-1d82fefb55d7" as $second { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A cast $seal;
+  A cast $second;
+}

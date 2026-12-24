@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.charmed-stray";
+case = "Charmed Stray puts one counter on each other Charmed Stray of its controller only and attacks with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Charmed Stray"];
+covers = ["603.6a", "201.2", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "6781166b-f6ab-4076-8e97-0cd9342f1b41" as $card { owner = A; zone = hand; }
+  card oracle "6781166b-f6ab-4076-8e97-0cd9342f1b41" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6781166b-f6ab-4076-8e97-0cd9342f1b41" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6781166b-f6ab-4076-8e97-0cd9342f1b41" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  A attack [$one] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.APC.glade-gnarr";
+case = "Glade Gnarr grows for a blue spell of each player and not for a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Glade Gnarr"];
+covers = ["603.2", "601.2i", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { blue: 1 };
+  card oracle "1a42fd1d-a2c3-40c4-8c34-7a3559aa9caf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $first { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $second { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $red { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; }
+}
+
+actions {
+  A cast $first;
+  A pass priority;
+  B cast $second;
+  A cast $red targeting B;
+}

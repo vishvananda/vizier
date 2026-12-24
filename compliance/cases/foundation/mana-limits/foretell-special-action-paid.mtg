@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_limits.foretell_special_action_paid";
+case = "Karfell Harbinger mana pays part of the cost to foretell a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-foretell-special-action-paid"];
+covers = ["106.6", "116.2b", "702.143a"];
+
+state {
+  card oracle "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee05fc58-1356-4b2f-b9ce-bda8cc716aee" as $card { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A activate $card ability printed 2;
+}

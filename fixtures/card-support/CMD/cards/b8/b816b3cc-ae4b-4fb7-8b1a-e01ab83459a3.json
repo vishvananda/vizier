@@ -5,8 +5,16 @@
   "collector_numbers": [
     "187"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.bolt_damages_player",
+    "foundation.shared_filters.returned_entrant_deals_damage"
+  ],
+  "set_cases": [
+    "set.CMD.brion-stoutarm",
+    "set.CMD.brion-stoutarm-other",
+    "set.CMD.brion-stoutarm-self",
+    "set.CMD.brion-stoutarm-walker"
+  ]
 }

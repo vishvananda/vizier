@@ -13,7 +13,24 @@ covers = ["301.5", "301.5c", "303.4", "508.1f", "702.6a", "702.15a", "702.20a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { colorless: 18 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_9 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_10 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_11 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_12 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_13 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_14 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_15 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_16 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_17 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_18 { owner = A; controller = A; zone = battlefield; }
   player A { life = 20; }
   player B { life = 20; }
   card "Batterskull" as $living_weapon { owner = A; controller = A; zone = A.hand; }

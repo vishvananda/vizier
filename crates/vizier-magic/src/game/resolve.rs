@@ -13,8 +13,7 @@ use super::{
 use crate::state::EvaluatedProposal;
 use crate::state::{
     DamageRecipient, DamageSourceAssignment, EffectId, MagicEventKind, ObjectReference, ObjectRole,
-    PriorityState, RuleTag, RulesSource, StackChoices, TargetRef, TurnMachineState,
-    ZoneChangeRequest,
+    PriorityState, RulesSource, StackChoices, TargetRef, TurnMachineState, ZoneChangeRequest,
 };
 use vizier_core::{ObjectId, PlayerId, StateRevision};
 use vizier_rules::ValueType;
@@ -45,6 +44,7 @@ mod token;
 pub(super) use flow::InstantResolutionEffects;
 use flow::push_draw;
 pub(super) struct SpellResolutionPlan {
+    pub(super) reveal_grants: Vec<Vec<MagicEventKind>>,
     pub(super) mutations: Vec<MagicEventKind>,
     pub(super) after: Vec<MagicEventKind>,
     pub(super) before_requests: Vec<Vec<ZoneChangeRequest>>,
@@ -58,6 +58,8 @@ pub(super) struct SpellResolutionPlan {
     pub(super) source_assignments: Vec<DamageSourceAssignment>,
     pub(super) fight_after_modifier: Option<(TargetRef, TargetRef)>,
     pub(super) effect_ids: std::vec::IntoIter<EffectId>,
+    /// The planned effects of the objects that arrive in this resolution.
+    arrivals: Vec<crate::state::EffectState>,
     turn_before: TurnMachineState,
     pub(super) turn_after: TurnMachineState,
 }
@@ -232,6 +234,7 @@ impl MagicEngine {
             | super::in_flight::InFlightSubject::PlayLand(_)
             | super::in_flight::InFlightSubject::TurnUntap(_)
             | super::in_flight::InFlightSubject::TriggerPlacement(_)
+            | super::in_flight::InFlightSubject::ReturnEntry(_)
             | super::in_flight::InFlightSubject::TurnBoundary
             | super::in_flight::InFlightSubject::OpeningHand
             | super::in_flight::InFlightSubject::CombatDamage
@@ -442,20 +445,18 @@ impl MagicEngine {
         else {
             return faulted(EngineFault::StackObject);
         };
+        let record = self.ability_for_subject(subject).and_then(|ability| {
+            super::modes_chosen::record(self.rules_query(), ability, &source, &choices.modes, &[])
+        });
         let suspended = self.in_flight.take();
-        let outcome = self.commit(
-            meta,
-            RulesSource::Object(source),
-            vec![MagicEventKind::StackChoicesChanged {
-                object: subject.object(),
-                before,
-                after: Box::new(choices),
-            }],
-        );
-        if !matches!(
-            outcome,
-            MagicOutcome::Committed(_) | MagicOutcome::WorkYield(_)
-        ) {
+        let mut events = vec![MagicEventKind::StackChoicesChanged {
+            object: subject.object(),
+            before,
+            after: Box::new(choices),
+        }];
+        events.extend(record);
+        let outcome = self.commit(meta, RulesSource::Object(source), events);
+        if !outcome.accepted_boundary() {
             self.in_flight = suspended;
         } else if let Some(next) = self.in_flight.as_mut() {
             next.meta.actor = origin_meta.actor;
@@ -497,16 +498,17 @@ impl MagicEngine {
         // can address a new key and leave the suspended outcome orphaned.
         let key = self.resume_key(meta, command);
         let suspended = self.in_flight.take();
+        let Some(decision_player) = suspended.as_ref().map(|cursor| cursor.decision_player) else {
+            return faulted(EngineFault::DecisionRouting);
+        };
         let outcome = super::copy_spell::finish_suspended(
             self,
             meta,
             subject.object(),
+            decision_player,
             selected_choices.as_ref(),
         );
-        if !matches!(
-            outcome,
-            MagicOutcome::Committed(_) | MagicOutcome::WorkYield(_)
-        ) {
+        if !outcome.accepted_boundary() {
             self.in_flight = suspended;
         }
         self.record_resumed_outcome(key, meta, command.clone(), outcome)
@@ -545,10 +547,7 @@ impl MagicEngine {
             subject.object(),
             selected_choices.as_ref(),
         );
-        if !matches!(
-            outcome,
-            MagicOutcome::Committed(_) | MagicOutcome::WorkYield(_)
-        ) {
+        if !outcome.accepted_boundary() {
             self.in_flight = suspended;
         }
         self.record_resumed_outcome(key, meta, command.clone(), outcome)
@@ -583,10 +582,9 @@ impl MagicEngine {
             vizier_engine::priority::AfterPass::Handoff {
                 holder: next,
                 passed,
-            } => self.commit(
+            } => self.commit_priority_handoff(
                 meta,
-                RulesSource::Rule(RuleTag(2)),
-                vec![MagicEventKind::PriorityChanged {
+                MagicEventKind::PriorityChanged {
                     game: self.state.active_game_id(),
                     flow: self.active_flow_id(),
                     before: self.active_flow().priority.clone(),
@@ -596,7 +594,7 @@ impl MagicEngine {
                         passed,
                         revision: StateRevision(self.state.revision.0 + 1),
                     },
-                }],
+                },
             ),
             vizier_engine::priority::AfterPass::Resolve(top) => self.resolve_top(meta, top),
             vizier_engine::priority::AfterPass::EmptyStack => self.advance_empty_stack(meta),
@@ -639,13 +637,21 @@ impl MagicEngine {
         if !adventure_spell && self.pack.is_permanent_face(face) {
             return self.resolve_permanent_spell(meta, object, spell.controller);
         }
-        let Some(ability) = self.spell_ability(object).cloned() else {
+        let Some(ability) = self
+            .rules_query()
+            .resolving_spell_ability(object)
+            .map(std::borrow::Cow::into_owned)
+        else {
             return self.resolve_program_spell(meta, object, spell, Vec::new());
         };
         if let Some(outcome) =
             target_legality::finish_if_all_targets_illegal(self, meta, object, spell, &ability)
         {
             return outcome;
+        }
+        // A spell for which no mode was chosen resolves and does nothing.
+        if spell.choices.empty_modes_selected {
+            return self.resolve_program_spell(meta, object, spell, Vec::new());
         }
         if ability.chooses_modes_on_resolution() && spell.choices.modes.is_empty() {
             use super::in_flight::InFlightSubject;
@@ -878,9 +884,22 @@ impl MagicEngine {
             return outcome;
         }
         if let Some(outcome) =
-            self.resolve_target_relation_spell(meta, spell_object, spell, effects.as_slice())
+            self.resolve_target_relation_spell(meta, spell_object, effects.as_slice())
         {
             return outcome;
+        }
+        if let [
+            effect @ (ProgramEffect::CopyStackObject { .. }
+            | ProgramEffect::CopyStackObjectForEach { .. }),
+        ] = effects.as_slice()
+        {
+            return super::copy_spell::resolve_spell_copies(
+                self,
+                meta,
+                spell_object,
+                spell,
+                effect,
+            );
         }
         if let [ProgramEffect::CopyTargetSpell { target, .. }] = effects.as_slice() {
             return super::copy_spell::resolve_spell(self, meta, spell_object, spell, target);
@@ -966,6 +985,7 @@ impl MagicEngine {
             return faulted(EngineFault::EffectIdentity);
         };
         let mut plan = SpellResolutionPlan {
+            reveal_grants: Vec::new(),
             mutations: resolving_mutations(self, spell_object),
             after: Vec::new(),
             before_requests: Vec::new(),
@@ -979,6 +999,7 @@ impl MagicEngine {
             source_assignments: Vec::new(),
             fight_after_modifier: None,
             effect_ids: effect_ids.into_iter(),
+            arrivals: Vec::new(),
             turn_before: self.active_flow().turn.clone(),
             turn_after: self.active_flow().turn.clone(),
         };
@@ -1011,7 +1032,7 @@ impl MagicEngine {
         {
             return outcome;
         }
-        self.finish_instant_with_middle(
+        self.finish_instant_with_reveals(
             meta,
             spell_object,
             InstantResolutionEffects {
@@ -1025,6 +1046,7 @@ impl MagicEngine {
                 requests: plan.requests,
             },
             plan.middle_mutations,
+            plan.reveal_grants,
         )
     }
 
@@ -1032,12 +1054,11 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         spell_object: ObjectId,
-        spell: &crate::state::SpellState,
         effects: &[ProgramEffect],
     ) -> Option<MagicOutcome> {
         match effects {
-            [ProgramEffect::ReassignSpellTarget { target }] => Some(
-                super::target_reassignment::resolve_spell(self, meta, spell_object, spell, target),
+            [ProgramEffect::RetargetStackObject { .. }] => Some(
+                super::target_reassignment::resolve_spell(self, meta, spell_object),
             ),
             [ProgramEffect::ReassignDefendingBlocker { target }] => {
                 Some(self.resolve_combat_reassignment(meta, spell_object, target))
@@ -1149,7 +1170,10 @@ impl MagicEngine {
                 | EvaluatedProposal::CounterChangeBatch { .. },
             )
             | ProgramEffect::CounterChange { .. }
+            | ProgramEffect::ChangeSpell(_)
             | ProgramEffect::CreateRuleEffect { .. }
+            | ProgramEffect::ForbidDamagePrevention { .. }
+            | ProgramEffect::GrantPlay(_)
             | ProgramEffect::ZoneMoveThen { .. }
             | ProgramEffect::RelocateObject { .. }
             | ProgramEffect::CreateToken { .. }
@@ -1174,6 +1198,7 @@ impl MagicEngine {
             | ProgramEffect::CreateObjectCombatDamagePrevention { .. }
             | ProgramEffect::CreateSourceCombatDamagePrevention { .. }
             | ProgramEffect::CreateObjectDamagePrevention { .. }
+            | ProgramEffect::CreateDamageEffect(_)
             | ProgramEffect::PreventControllerDamageFromFlyingCreatures
             | ProgramEffect::PreventPlayerDamageFromAttackingCreaturesWithoutFlying {
                 ..
@@ -1183,6 +1208,17 @@ impl MagicEngine {
             }
             effect @ ProgramEffect::CreateLifePaidManaPermission { .. } => {
                 self.plan_life_paid_mana_permission_effect(spell_object, spell, effect, plan)?;
+            }
+            ProgramEffect::CreateDepartureExileReplacement { objects } => {
+                plan.mutations
+                    .extend(super::zone_move_followups::departure_exile_events(
+                        self.rules_query(),
+                        &mut plan.effect_ids,
+                        &ObjectReference::Live(spell_object),
+                        spell.controller,
+                        spell.program,
+                        &objects,
+                    )?);
             }
             ProgramEffect::CreateDyingCreatureExileReplacement { target, duration } => {
                 self.plan_dying_creature_exile_replacement(
@@ -1230,6 +1266,24 @@ impl MagicEngine {
                 },
                 plan,
             )?,
+            ProgramEffect::EntryContinuousEffect {
+                movement,
+                resolution,
+                ability,
+                duration,
+                captures,
+            } => self.plan_entry_effect(
+                spell_object,
+                spell,
+                &movement,
+                &super::effect_creation::ContinuousEffectRequest {
+                    ability,
+                    resolution,
+                    duration,
+                    captures: &captures,
+                },
+                plan,
+            )?,
             ProgramEffect::ConsultLibraryForNamedCard {
                 player,
                 name,
@@ -1263,6 +1317,7 @@ impl MagicEngine {
             ProgramEffect::RevealObjects { .. }
                 | ProgramEffect::RecordChosenValue { .. }
                 | ProgramEffect::ValueChoice { .. }
+                | ProgramEffect::ManaPayment(_)
                 | ProgramEffect::DamageEachPlayerUnlessPays { .. }
                 | ProgramEffect::CounterTargetUnlessControllerPays { .. }
                 | ProgramEffect::CounterTargetUnlessControllerPaysAlternatives { .. }
@@ -1279,6 +1334,7 @@ impl MagicEngine {
                 | ProgramEffect::CreateChosenSourceDamageRedirection { .. }
                 | ProgramEffect::PreventChosenSourceDamageToTarget { .. }
                 | ProgramEffect::CreateChosenSourceDamageReflection
+                | ProgramEffect::ChooseDamageSource { .. }
                 | ProgramEffect::CreateDamageRedirectionToPlayer { .. }
                 | ProgramEffect::RedirectAttachedDamageToTarget { .. }
                 | ProgramEffect::CreateChosenUnblockedCombatPreventionShield { .. }
@@ -1292,7 +1348,7 @@ impl MagicEngine {
                 | ProgramEffect::MoveAttachedObject { .. }
                 | ProgramEffect::MayAttachObject { .. }
                 | ProgramEffect::ReassignDefendingBlocker { .. }
-                | ProgramEffect::ReassignSpellTarget { .. }
+                | ProgramEffect::RetargetStackObject { .. }
                 | ProgramEffect::AttachTargetToTarget { .. }
                 | ProgramEffect::ReversibleAuraForm { .. }
                 | ProgramEffect::DetachSource
@@ -1300,6 +1356,8 @@ impl MagicEngine {
                 | ProgramEffect::ReassignBlocksBetweenAttackers { .. }
                 | ProgramEffect::CopyStackObject { .. }
                 | ProgramEffect::CopyTargetSpell { .. }
+                | ProgramEffect::CopyStackObjectForEach { .. }
+                | ProgramEffect::CopyResolvingSpell { .. }
                 | ProgramEffect::BecomeCopyOfTarget { .. }
                 | ProgramEffect::PartitionDefendersAndRestrictBlocks
                 | ProgramEffect::ControlPlayerToPlayChosenHandCard { .. }
@@ -1324,6 +1382,7 @@ impl MagicEngine {
                 | ProgramEffect::ChangeCombatMembership { .. }
                 | ProgramEffect::PhaseOutUntilSourceLeaves { .. }
                 | ProgramEffect::ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps { .. }
+                | ProgramEffect::ExileSetUntilSourceLeaves { .. }
                 | ProgramEffect::ExileGroupUntilNextEndStep { .. }
                 | ProgramEffect::ReturnDelayedExileGroup { .. }
                 | ProgramEffect::ImprintExiledTarget { .. }
@@ -1359,10 +1418,46 @@ impl MagicEngine {
         if super::resolve_targets::plan_early_effect(self, effect, plan)? {
             return Ok(true);
         }
-        if super::combat_effect::plan(self, effect, &mut plan.mutations) {
+        if super::combat_effect::plan(self, effect, &mut plan.mutations)? {
             return Ok(true);
         }
         if super::rule_query_effect::plan_spell(self, spell_object, spell, effect, plan)? {
+            return Ok(true);
+        }
+        if super::damage_prevention_prohibition::plan_spell(
+            self,
+            spell_object,
+            spell,
+            effect,
+            plan,
+        )? {
+            return Ok(true);
+        }
+        if let ProgramEffect::GrantPlay(requested) = effect {
+            super::play_grant::create(
+                self,
+                &mut plan.effect_ids,
+                &ObjectReference::Live(spell_object),
+                spell.controller,
+                spell.program,
+                requested,
+                &mut plan.mutations,
+            )?;
+            return Ok(true);
+        }
+        if let ProgramEffect::ChangeSpell(requested) = effect {
+            let origin = super::spell_change::Origin {
+                source: &ObjectReference::Live(spell_object),
+                controller: spell.controller,
+                program: spell.program,
+                ability: self.spell_ability(spell_object),
+            };
+            plan.mutations.extend(super::spell_change::create(
+                self.rules_query(),
+                &mut plan.effect_ids,
+                &origin,
+                requested,
+            )?);
             return Ok(true);
         }
         if schedule_effects::plan(self, spell_object, spell, effect, plan)? {
@@ -1406,6 +1501,7 @@ impl MagicEngine {
             destination: *destination,
             controller: *controller,
             followups,
+            arrivals: &plan.arrivals,
         };
         if let Some(zone_move) =
             super::zone_move_followups::plan(self, &relocation, &mut plan.effect_ids)?
@@ -1444,12 +1540,38 @@ impl MagicEngine {
             self,
             &mut plan.effect_ids,
             super::effect_creation::ContinuousEffectContext {
+                color_words: None,
                 source_object: &source,
                 duration_source: &source,
                 controller: spell.controller,
                 provenance_program: spell.program,
             },
             request,
+            &mut plan.mutations,
+        )
+    }
+    fn plan_entry_effect(
+        &self,
+        spell_object: ObjectId,
+        spell: &crate::state::SpellState,
+        movement: &crate::state::EvaluatedZoneMove,
+        request: &super::effect_creation::ContinuousEffectRequest<'_>,
+        plan: &mut SpellResolutionPlan,
+    ) -> Result<(), EngineFault> {
+        let source = ObjectReference::Live(spell_object);
+        super::entry_effects::plan(
+            self.rules_query(),
+            super::effect_creation::ContinuousEffectContext {
+                color_words: None,
+                source_object: &source,
+                duration_source: &source,
+                controller: spell.controller,
+                provenance_program: spell.program,
+            },
+            movement,
+            request,
+            &mut plan.effect_ids,
+            &mut plan.arrivals,
             &mut plan.mutations,
         )
     }
@@ -1480,12 +1602,23 @@ impl MagicEngine {
         Ok(())
     }
 
+    /// `actor` is the player whose spell or ability taps the permanent.
     pub(super) fn set_tapped_mutation(
         &self,
         target: &TargetRef,
         tapped: bool,
+        actor: Option<PlayerId>,
     ) -> Result<Option<MagicEventKind>, EngineFault> {
-        super::trigger_tapped::mutation(self.rules_query(), None, target, tapped)
+        let mut mutations = Vec::new();
+        super::trigger_tapped::push_mutation(
+            self.rules_query(),
+            None,
+            target,
+            tapped,
+            actor,
+            &mut mutations,
+        )?;
+        Ok(mutations.pop())
     }
 }
 

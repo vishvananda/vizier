@@ -1,7 +1,7 @@
 #[path = "token_copy_base_stats.rs"]
 mod copy_base_stats;
 #[path = "token_copy_characteristics.rs"]
-mod copy_characteristics;
+pub(in crate::game) mod copy_characteristics;
 #[path = "token_embalm.rs"]
 mod embalm;
 #[path = "token_creation_hooks.rs"]
@@ -10,7 +10,8 @@ mod hooks;
 use vizier_content_magic::{FaceDefId, TokenDefId};
 use vizier_core::{ObjectId, PlayerId};
 
-use super::evaluator::ProgramEffect;
+use super::counted_replacement::{Batch, CountRules};
+use super::evaluator::{ProgramEffect, TokenAttack};
 use super::{EngineFault, MagicEngine};
 use crate::state::{
     CardLikeRepresentation, CardSubstrate, CopiableValues, CopyState, CounterBag, FaceOrientation,
@@ -46,6 +47,8 @@ pub(super) fn plan_after(
     plan_batch(engine, source, controller, definition, count, pending, None)
 }
 
+/// One creation of tokens, as the count rules replace it (rules 111.2 and
+/// 614.1a). The rules are asked once for the creation, not once for a token.
 fn plan_batch(
     engine: &MagicEngine,
     source: &ObjectReference,
@@ -55,23 +58,167 @@ fn plan_batch(
     pending: &[MagicEventKind],
     entry: Option<&CopyEntry>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    if engine.pack.catalog().token(definition).is_none() {
-        return Err(EngineFault::AbilityDefinition);
-    }
-    let reserved = pending
+    let asked = Batch {
+        definition,
+        count: i64::from(count),
+        copy: entry.is_some(),
+    };
+    let mut reserved = pending
         .iter()
         .filter(|event| matches!(event, MagicEventKind::ObjectCreated { .. }))
         .count();
-    vizier_engine::creation_batch::plan(
+    let mut planned = Vec::new();
+    for batch in replaced_batches(engine, source, controller, asked, entry)? {
+        let events = create_batch(
+            engine,
+            source,
+            controller,
+            batch,
+            entry.filter(|_| batch.copy),
+            reserved,
+        )?;
+        reserved = reserved
+            .checked_add(events.len())
+            .ok_or(EngineFault::Arena)?;
+        planned.extend(events);
+    }
+    Ok(planned)
+}
+
+fn replaced_batches(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    controller: PlayerId,
+    asked: Batch,
+    entry: Option<&CopyEntry>,
+) -> Result<Vec<Batch>, EngineFault> {
+    if !engine.pack.has_count_rules() || asked.count == 0 {
+        return Ok(vec![asked]);
+    }
+    let query = engine.rules_query();
+    let rules = CountRules::gather(query)?;
+    if rules.is_empty() {
+        return Ok(vec![asked]);
+    }
+    rules.tokens(query, controller, asked, |batch, read| {
+        let first = engine
+            .state
+            .objects()
+            .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
+            .map_err(|_| EngineFault::Arena)?[0];
+        let MagicEventKind::ObjectCreated { object, .. } = create_token(
+            engine,
+            first,
+            source,
+            controller,
+            batch.definition,
+            entry.filter(|_| batch.copy),
+            &CounterBag::new(),
+        ) else {
+            return Err(EngineFault::Arena);
+        };
+        query.with_prospective_created_permanent(&object, read)
+    })
+}
+
+fn create_batch(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    controller: PlayerId,
+    batch: Batch,
+    entry: Option<&CopyEntry>,
+    reserved: usize,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let definition = batch.definition;
+    let count = u16::try_from(batch.count).map_err(|_| EngineFault::Arena)?;
+    let token = engine
+        .pack
+        .catalog()
+        .token(definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    // A token's own "enters with" abilities apply as it enters (rules
+    // 122.6a and 614.12). A copy takes those of its copiable values.
+    let mut own_counters = match entry {
+        Some(_) => CounterBag::new(),
+        None if token.abilities.is_empty() || count == 0 => CounterBag::new(),
+        None => {
+            let entering = engine
+                .state
+                .objects()
+                .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
+                .map_err(|_| EngineFault::Arena)?;
+            engine.rules_query().entry_counters_for_abilities(
+                &token.abilities,
+                None,
+                None,
+                controller,
+                entering.first().copied(),
+            )?
+        }
+    };
+    // A planeswalker enters with its starting loyalty (306.5b). A copy has
+    // that of its copiable values.
+    if entry.is_none()
+        && let Some(loyalty) =
+            super::planeswalker_loyalty::starting_loyalty(token.loyalty.as_ref())?
+    {
+        own_counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
+    }
+    let mut batch = vizier_engine::creation_batch::plan(
         &hooks::Hooks {
             engine,
             source,
             controller,
             definition,
             entry,
+            own_counters: &own_counters,
         },
         reserved,
         usize::from(count),
+    )?;
+    // Every token of one batch has the same values and controller, so the
+    // first one answers for all (rule 614.12).
+    if let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first()
+        && token_enters_tapped(engine, object, &token.abilities)?
+    {
+        enter_tapped(&mut batch)?;
+    }
+    Ok(batch)
+}
+
+/// Whether a planned object is a token of this definition.
+pub(super) fn of_definition(object: &ObjectState, definition: TokenDefId) -> bool {
+    matches!(
+        object.representation.card_like().map(|card| &card.substrate),
+        Some(CardSubstrate::Token { definition: found, .. }) if *found == definition
+    )
+}
+
+/// Whether a planned token enters tapped: by its own entry abilities or by a
+/// rule that changes how permanents enter (rules 111.1 and 614.1d). A copy has
+/// the abilities of its copiable values, not those of its definition.
+fn token_enters_tapped(
+    engine: &MagicEngine,
+    object: &ObjectState,
+    definition: &[vizier_content_magic::AbilityDefId],
+) -> Result<bool, EngineFault> {
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    let abilities = object
+        .representation
+        .card_like()
+        .and_then(|card| card.copy.as_deref())
+        .map_or(definition, |copy| &copy.copiable.abilities);
+    let controller = permanent.base_controller;
+    let query = engine.rules_query();
+    Ok(
+        query.entry_abilities_enter_tapped(object.id, abilities, controller)?
+            || query.permanent_types_enter_tapped_with_types(controller, || {
+                query
+                    .prospective_created_permanent(object)
+                    .map(|current| current.type_line)
+            })?,
     )
 }
 
@@ -107,6 +254,7 @@ pub(super) fn plan_effect(
         ProgramEffect::CreateToken {
             definition,
             creation_colors,
+            creation_x,
             controller,
             count,
             tapped,
@@ -118,10 +266,12 @@ pub(super) fn plan_effect(
                     if let Representation::CardLike(card) = &mut object.representation
                         && let CardSubstrate::Token {
                             creation_colors: colors,
+                            creation_x: x,
                             ..
                         } = &mut card.substrate
                     {
                         *colors = *creation_colors;
+                        *x = creation_x.map(Box::new);
                     }
                     if *tapped
                         && let crate::state::ObjectRole::Permanent(permanent) = &mut object.role
@@ -130,11 +280,12 @@ pub(super) fn plan_effect(
                     }
                 }
             }
-            if *attacking {
+            if *attacking != TokenAttack::Not {
                 events.extend(super::token_attacking::plan(
                     engine,
-                    source,
                     *controller,
+                    *attacking,
+                    pending,
                     &events,
                 )?);
             }
@@ -150,14 +301,31 @@ pub(super) fn plan_effect(
             controller,
             copied,
             count,
-        } => plan_copy_count_after(
-            engine,
-            source,
-            *controller,
-            *definition,
-            (copied, *count),
-            pending,
-        ),
+            tapped,
+            attacking,
+        } => {
+            let mut events = plan_copy_count_after(
+                engine,
+                source,
+                *controller,
+                *definition,
+                (copied, *count),
+                pending,
+            )?;
+            if *tapped {
+                enter_tapped(&mut events)?;
+            }
+            if *attacking {
+                events.extend(super::token_attacking::plan(
+                    engine,
+                    *controller,
+                    TokenAttack::Chosen,
+                    pending,
+                    &events,
+                )?);
+            }
+            Ok(events)
+        }
         ProgramEffect::CopyObjectWithBaseStats {
             token_characteristics,
             definition,
@@ -229,12 +397,18 @@ fn plan_copy_count_after(
         .rules_query()
         .reference_object(target)
         .ok_or(EngineFault::Characteristics)?;
-    let copiable = crate::state::copiable_values_for_object(
+    let mut copiable = crate::state::copiable_values_for_object(
         object,
         engine.pack.catalog(),
         &engine.characteristic_rules,
     )
     .map_err(|_| EngineFault::Characteristics)?;
+    let token = engine
+        .pack
+        .catalog()
+        .token(definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    copy_characteristics::apply_changes(&mut copiable, token, engine.pack.catalog())?;
     plan_with_copiable_values(
         engine,
         source,
@@ -256,21 +430,36 @@ fn plan_with_copiable_values(
     values: (&ObjectReference, CopiableValues),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let (target, copiable) = values;
-    let counters = engine.rules_query().entry_counters_for_abilities(
+    // A token has no object until it enters, so a condition program is given
+    // the identity that the first token will take (rule 614.12).
+    let entering = engine
+        .state
+        .objects()
+        .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
+        .map_err(|_| EngineFault::Arena)?;
+    let mut counters = engine.rules_query().entry_counters_for_abilities(
         &copiable.abilities,
         None,
         None,
         controller,
+        entering.first().copied(),
     )?;
+    // A planeswalker enters with its copiable loyalty (306.5b).
+    if let Some(loyalty) = copiable.loyalty
+        && loyalty > crate::state::GameInt::ZERO
+    {
+        counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
+    }
     let entry = CopyEntry {
         copy: CopyState {
             copiable,
             copied_from: target.clone(),
             established_at: engine.state.next_timestamp,
+            beneath: Vec::new(),
         },
         counters,
     };
-    let mut batch = plan_batch(
+    let batch = plan_batch(
         engine,
         source,
         controller,
@@ -282,18 +471,50 @@ fn plan_with_copiable_values(
     let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first() else {
         return Ok(batch);
     };
-    if copy_enters_tapped(engine, object)? {
-        for event in &mut batch {
-            let MagicEventKind::ObjectCreated { object, .. } = event else {
-                return Err(EngineFault::InvalidResolutionEffect);
-            };
-            let ObjectRole::Permanent(permanent) = &mut object.role else {
-                return Err(EngineFault::InvalidResolutionEffect);
-            };
-            permanent.set_tapped(true, object.entered_location_at);
-        }
+    let id = object.id;
+    if lacks_host(engine, &entry.copy.copiable, pending, batch.first(), id)? {
+        return Ok(Vec::new());
     }
     Ok(batch)
+}
+
+/// Whether the copy is an Aura with nothing to enchant, so no token is created
+/// (CR 303.4g). Every copy of one batch has the same hosts.
+fn lacks_host(
+    engine: &MagicEngine,
+    copiable: &CopiableValues,
+    pending: &[MagicEventKind],
+    first: Option<&MagicEventKind>,
+    token: vizier_core::ObjectId,
+) -> Result<bool, EngineFault> {
+    let enchants = copiable.abilities.iter().any(|id| {
+        engine.pack.catalog().ability(*id).is_some_and(|ability| {
+            ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::AuraSpell)
+        })
+    });
+    let Some(first) = first.filter(|_| enchants) else {
+        return Ok(false);
+    };
+    let mut events = pending.to_vec();
+    events.push(first.clone());
+    Ok(super::aura_entry::created_hosts(engine, events, token)?
+        .is_some_and(|hosts| hosts.is_empty()))
+}
+
+/// Each token of a new batch enters tapped.
+fn enter_tapped(batch: &mut [MagicEventKind]) -> Result<(), EngineFault> {
+    for event in batch {
+        let MagicEventKind::ObjectCreated { object, .. } = event else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        let ObjectRole::Permanent(permanent) = &mut object.role else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        permanent.set_tapped(true, object.entered_location_at);
+    }
+    Ok(())
 }
 
 pub(super) fn apply_entry_copy(
@@ -312,42 +533,17 @@ pub(super) fn apply_entry_copy(
         None,
         None,
         permanent.base_controller,
+        Some(object.id),
     )?;
     object.keyword_counter_stamps =
         crate::state::keyword_counter_stamps::initial(&object.counters, object.entered_location_at);
     card.copy = Some(Box::new(copy));
-    let tapped = copy_enters_tapped(engine, object)?;
+    let tapped = token_enters_tapped(engine, object, &[])?;
     let ObjectRole::Permanent(permanent) = &mut object.role else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
     permanent.set_tapped(tapped, object.entered_location_at);
     Ok(())
-}
-
-pub(super) fn copy_enters_tapped(
-    engine: &MagicEngine,
-    object: &ObjectState,
-) -> Result<bool, EngineFault> {
-    let Some(copy) = object
-        .representation
-        .card_like()
-        .and_then(|card| card.copy.as_deref())
-    else {
-        return Err(EngineFault::Characteristics);
-    };
-    let ObjectRole::Permanent(permanent) = &object.role else {
-        return Err(EngineFault::InvalidResolutionEffect);
-    };
-    let controller = permanent.base_controller;
-    let query = engine.rules_query();
-    Ok(
-        query.entry_abilities_enter_tapped(object.id, &copy.copiable.abilities, controller)?
-            || query.permanent_types_enter_tapped_with_types(controller, || {
-                query
-                    .prospective_created_permanent(object)
-                    .map(|current| current.type_line)
-            })?,
-    )
 }
 
 fn create_token(
@@ -357,6 +553,7 @@ fn create_token(
     controller: PlayerId,
     definition: TokenDefId,
     entry: Option<&CopyEntry>,
+    own_counters: &CounterBag,
 ) -> MagicEventKind {
     let timestamp = engine.state.next_timestamp;
     MagicEventKind::ObjectCreated {
@@ -370,6 +567,7 @@ fn create_token(
                     owner: controller,
                     created_by: source.clone(),
                     creation_colors: None,
+                    creation_x: None,
                 },
                 face: FaceState {
                     face: FaceDefId::from_index(0),
@@ -381,12 +579,11 @@ fn create_token(
                 copy: entry.map(|entry| Box::new(entry.copy.clone())),
             }),
             role: super::actions::permanent(controller, timestamp, false),
-            keyword_counter_stamps: entry.and_then(|entry| {
-                crate::state::keyword_counter_stamps::initial(&entry.counters, timestamp)
-            }),
-            counters: entry
-                .map(|entry| entry.counters.clone())
-                .unwrap_or_default(),
+            keyword_counter_stamps: crate::state::keyword_counter_stamps::initial(
+                entry.map_or(own_counters, |entry| &entry.counters),
+                timestamp,
+            ),
+            counters: entry.map_or(own_counters, |entry| &entry.counters).clone(),
             designations: Vec::new(),
             provenance: ObjectProvenance::created(id, engine.state.next_event),
             created_at: timestamp,

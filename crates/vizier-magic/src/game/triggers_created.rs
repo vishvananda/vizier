@@ -31,7 +31,9 @@ pub(in crate::game) fn collect_created_triggers(
         if matches!(context.instance().status, GameInstanceStatus::Running) {
             let query = RulesQuery::for_flow(state, context.address(), pack, rules)
                 .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+            let copied = output.len();
             spell_copy::collect(query, created, caused_by, output)?;
+            crate::game::trigger_rule::apply_uncaused(query, output, copied)?;
             super::super::token_creation_reflexive::collect(query, created, caused_by, output)?;
             if let Some(observed) = observation::created_observation(query, created)? {
                 let empty = ZoneChangeBatch {
@@ -64,10 +66,12 @@ pub(in crate::game) fn collect_created_triggers(
     Ok(removals)
 }
 
-pub(in crate::game) fn collect_face_up_triggers(
+/// The triggers on one permanent that turned face up or transformed: its own
+/// abilities as they are after the change, and the abilities that describe it.
+pub(in crate::game) fn collect_face_triggers(
     state: &MagicState,
     queries: crate::game::query_environment::RulesEnvironment<'_>,
-    object: ObjectId,
+    (event, object): (vizier_content_magic::TriggerEventKind, ObjectId),
     caused_by: EventSeq,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
@@ -95,11 +99,21 @@ pub(in crate::game) fn collect_face_up_triggers(
                 let controller = characteristics
                     .controller
                     .ok_or(EngineFault::CreatureOwner)?;
-                for id in characteristics.abilities.iter().copied() {
-                    let Some(ability) = query.pack.catalog().ability(id) else {
-                        continue;
-                    };
+                for ability in query
+                    .ability_instances(object, &characteristics.abilities, |ability| {
+                        ability
+                            .trigger
+                            .as_ref()
+                            .is_some_and(|trigger| trigger.observes(event))
+                    })
+                    .map_err(|_| EngineFault::Characteristics)?
+                {
                     if ability.kind != vizier_content_magic::AbilityKind::Triggered
+                        // The scan below observes each described subject.
+                        || ability
+                            .trigger
+                            .as_ref()
+                            .is_some_and(|trigger| trigger.described_subject().is_some())
                         || !ability
                             .traits
                             .contains(&vizier_content_magic::AbilityTrait::TriggeredAbility)
@@ -108,9 +122,6 @@ pub(in crate::game) fn collect_face_up_triggers(
                             .active_zones
                             .zones
                             .contains(&vizier_content_magic::AbilityZone::Battlefield)
-                        || !ability.trigger.as_ref().is_some_and(|trigger| {
-                            trigger.observes(vizier_content_magic::TriggerEventKind::TurnsFaceUp)
-                        })
                     {
                         continue;
                     }
@@ -123,6 +134,7 @@ pub(in crate::game) fn collect_face_up_triggers(
                         captured: Vec::new(),
                     });
                 }
+                observe_described(query, (event, object), caused_by, output)?;
             }
         }
         let Some(parent) = &context.instance().parent else {
@@ -132,6 +144,45 @@ pub(in crate::game) fn collect_face_up_triggers(
             game: parent.game,
             flow: parent.flow,
         };
+    }
+    Ok(())
+}
+
+/// "Whenever a permanent you control is turned face up": one trigger of each
+/// ability whose filter describes that permanent. One scan of the battlefield
+/// sources serves the event.
+fn observe_described(
+    query: RulesQuery<'_>,
+    (event, object): (vizier_content_magic::TriggerEventKind, ObjectId),
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let battlefield = query
+        .optional_location(ZoneKind::Battlefield, None)
+        .ok_or(EngineFault::ZoneTriggerRegion)?;
+    for source in query.battlefield_ability_sources(battlefield) {
+        if !query.object(*source).is_some_and(
+            |value| matches!(&value.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
+        ) {
+            continue;
+        }
+        let abilities =
+            crate::game::combat_trigger_definitions::definitions_with_query(query, *source, event)?;
+        if abilities.is_empty() {
+            continue;
+        }
+        let controller = query
+            .current_characteristics_shared(*source)
+            .map_err(|_| EngineFault::Characteristics)?
+            .controller
+            .ok_or(EngineFault::TriggerPlayer)?;
+        for ability in abilities {
+            if let Some(watcher) =
+                crate::game::described_subjects::Watcher::of(query, *source, controller, ability)
+            {
+                watcher.observe(&[object], caused_by, output);
+            }
+        }
     }
     Ok(())
 }

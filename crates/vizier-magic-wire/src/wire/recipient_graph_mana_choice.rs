@@ -6,9 +6,8 @@ use vizier_magic::{
     SemanticSelectedManaSource,
 };
 
-use super::{
-    WireError, WireErrorKind, Wired, decode_mana_kind, encode_mana_kind, invalid, nonzero, proto,
-};
+use super::{WireError, WireErrorKind, Wired, invalid, nonzero, proto};
+use crate::wire::{decode_mana_pick, encode_pick_combination, encode_pick_kind};
 
 pub(super) fn encode_selected_sources(
     sources: &[SemanticSelectedManaSource],
@@ -22,7 +21,8 @@ pub(super) fn encode_selected_source(
     proto::SelectedManaSource {
         source: source.source.0,
         ability_ordinal: source.ability_ordinal,
-        mana_kind: source.mana_kind.map(encode_mana_kind),
+        mana_kind: encode_pick_kind(source.mana_kind),
+        mana_combination: encode_pick_combination(source.mana_kind),
         sacrifice: source.sacrifice.map(|handle| handle.0),
         counters_removed: source.counters_removed,
     }
@@ -45,7 +45,7 @@ pub(super) fn semantic_selected_source(
     Ok(SemanticSelectedManaSource {
         source: AnalysisHandle(nonzero(source.source, field)?),
         ability_ordinal: source.ability_ordinal,
-        mana_kind: source.mana_kind.map(decode_mana_kind).transpose()?,
+        mana_kind: decode_mana_pick(source.mana_kind, source.mana_combination)?,
         sacrifice: source
             .sacrifice
             .map(|handle| nonzero(handle, field).map(AnalysisHandle))

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.group_trigger.blocks_gained_keyword";
+case = "Perimeter Captain sees the blocker that Guard Duty gives defender and not the other blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-trigger", "persistence:group-trigger-blocks-gained-keyword"];
+covers = ["509.3a", "603.10", "613.1f", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "05608055-d97a-4c8f-833d-47b3dd1ea255" as $captain { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $guarded { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b20e187-c200-40a0-8db2-481f0bf90168" as $duty { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $duty targeting $guarded;
+  A attack [$first, $second] at B hold;
+  B block [$guarded -> $first, $plain -> $second];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B choose for $captain choice 0 = $captain;
+}

@@ -1,0 +1,14 @@
+legal;
+$mine.zone = B.graveyard;
+$lent.zone = A.graveyard;
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.name = "Saproling Token";
+$created_token_2.card_types = ["Creature"];
+$created_token_2.subtypes = ["Saproling"];
+$created_token_2.colors = [green];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Soldier"];
+stack.objects = [];

@@ -25,18 +25,6 @@ pub(super) fn basic_land_colors(subtypes: &[String]) -> Vec<ManaColor> {
     .collect()
 }
 
-pub(super) fn parse_color(value: &str) -> Option<ManaColor> {
-    match value {
-        "W" => Some(ManaColor::White),
-        "U" => Some(ManaColor::Blue),
-        "B" => Some(ManaColor::Black),
-        "R" => Some(ManaColor::Red),
-        "G" => Some(ManaColor::Green),
-        "C" => Some(ManaColor::Colorless),
-        _ => None,
-    }
-}
-
 pub(super) fn targeted_draw(count_value: &NumberExpr, validate_target: bool) -> Program {
     if *count_value == NumberExpr::Extension(crate::NumberQuery::AdditionalCostObjectPower) {
         let mut program = vizier_content_text::draw_program(

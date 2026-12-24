@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOM.myr-galvanizer";
+case = "Myr Galvanizer pumps only other Myr creatures of its controller and untaps only those";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Myr Galvanizer"];
+covers = ["613.4c", "602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "e070028e-468a-41e9-9ddd-a8cd01551266" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd1b237a-7132-4875-b738-8ec65b85ea28" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

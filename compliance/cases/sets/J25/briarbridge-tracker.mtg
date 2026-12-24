@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.briarbridge-tracker";
+case = "Entering it investigates and gets two power from the Clue token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Briarbridge Tracker"];
+covers = ["701.16a", "613.4c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8fe6e954-f19b-4d11-83d3-74c634d51bad" as $card { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $card;
+}

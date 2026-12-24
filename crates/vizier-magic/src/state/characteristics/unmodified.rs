@@ -1,6 +1,6 @@
 //! The ordinary derivation's base is final when every modifying family is absent.
 use super::{CharacteristicError, CharacteristicQuery, CurrentCharacteristics};
-use crate::state::ObjectState;
+use crate::state::{ObjectRole, ObjectState};
 use vizier_content_magic::AbilityKind;
 
 pub(super) fn applies(
@@ -30,6 +30,15 @@ pub(super) fn applies(
     }
     // Base derivation already handled copiable values, basic land mana, faces,
     // and object-local ability filtering. No layer can now modify that result.
+    // Only the sources that reach beyond the permanents can modify a spell
+    // or a card outside the battlefield.
+    if matches!(object.role, ObjectRole::ZoneCard | ObjectRole::Spell(_))
+        && query
+            .state
+            .has_no_static_zone_sources(object.game, query.catalog, query.rules)?
+    {
+        return Ok(true);
+    }
     query
         .state
         .has_no_static_characteristic_sources(object.game, query.catalog, query.rules)

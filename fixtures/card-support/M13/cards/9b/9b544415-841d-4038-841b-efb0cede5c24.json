@@ -5,8 +5,13 @@
   "collector_numbers": [
     "44"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.auras.attached_artifact_copy_win",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.M13.battle-of-wits"
+  ]
 }

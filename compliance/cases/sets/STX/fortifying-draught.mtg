@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.fortifying-draught";
+case = "Fortifying Draught pumps by all the life its controller gained this turn and not by the life of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Fortifying Draught"];
+covers = ["608.2h", "119.3", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1 };
+  mana B = { white: 1 };
+  card oracle "a34c78c6-ffbc-4461-a66d-1253a7aa963b" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $their_salve { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $their_salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $card targeting $bear;
+}

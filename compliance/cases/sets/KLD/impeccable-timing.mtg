@@ -8,7 +8,10 @@ tags = ["set:KLD", "damage", "targeting", "white"];
 covers = ["115.1a", "120.3", "509.1a"];
 
 state {
-  mana B = { white: 4 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
   card "Kraken Hatchling" as $target {
     owner = A; controller = A; zone = battlefield;
   }

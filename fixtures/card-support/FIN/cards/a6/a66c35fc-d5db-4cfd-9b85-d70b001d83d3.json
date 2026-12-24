@@ -5,8 +5,19 @@
   "collector_numbers": [
     "17"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.subtype_change.equipment_adds_type"
+  ],
+  "set_cases": [
+    "set.FIN.dragoon-s-lance",
+    "set.FIN.dragoon-s-lance-attack",
+    "set.FIN.dragoon-s-lance-block",
+    "set.FIN.dragoon-s-lance-hero",
+    "set.FIN.dragoon-s-lance-plummet",
+    "set.FIN.dragoon-s-lance-their-turn",
+    "set.FIN.dragoon-s-lance-their-turn-flyer"
+  ]
 }

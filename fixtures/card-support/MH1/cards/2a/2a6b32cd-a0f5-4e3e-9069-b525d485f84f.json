@@ -5,8 +5,14 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.MH1.soul-strike-technique",
+    "set.MH1.soul-strike-technique-dies"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOI.not-forgotten";
+case = "Not Forgotten puts one card on top and one on the bottom of its owner library, and each cast gives its controller a flying white Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Not Forgotten"];
+covers = ["401.2", "608.2c", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e0fa6d08-1808-4a29-b1e4-5cec9d31d798" as $first { owner = A; zone = hand; }
+  card oracle "e0fa6d08-1808-4a29-b1e4-5cec9d31d798" as $second { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $own { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; }
+}
+
+actions {
+  A cast $first targeting $theirs;
+  A choose for $first choice 0 = true;
+  A cast $second targeting $own;
+  A choose for $second choice 0 = false;
+  A cast $fault choosing { variable x = 1; };
+}

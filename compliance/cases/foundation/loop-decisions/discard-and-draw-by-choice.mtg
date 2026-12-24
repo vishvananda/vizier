@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.loop_decisions.discard_and_draw_by_choice";
+case = "Raphael's Technique discards and redraws only the hand of the player who accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "loop-decisions", "persistence:loop-decisions-discard-and-draw-by-choice", "may", "discard", "draw", "each-player"];
+covers = ["101.4", "121.2c", "608.2d", "608.2e", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2, colorless: 4 };
+  card oracle "f58a5f8b-254c-4206-bdbe-55a23798ed2d" as $technique { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_held { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_held { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_seven;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_six;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_five;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_four;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_three;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_two;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_one;
+  }
+}
+
+actions {
+  A cast $technique;
+  checkpoint;
+  A choose for $technique choice 0 = false;
+  B choose for $technique choice 0 = true;
+}

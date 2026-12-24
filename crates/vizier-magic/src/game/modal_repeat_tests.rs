@@ -165,15 +165,16 @@ pub(crate) fn counter_mode_accepts_a_trigger_and_phasing_returns_at_the_controll
     ) else {
         panic!("modal decision");
     };
-    let MagicOutcome::Suspended(targets) = driver.submit(
+    let chosen = driver.submit(
         &mut engine,
         a,
         modes
             .choose_modes(vec![ModeId(1), ModeId(2), ModeId(3)])
             .unwrap(),
         String::new(),
-    ) else {
-        panic!("target decision");
+    );
+    let MagicOutcome::Suspended(targets) = chosen else {
+        panic!("target decision: {chosen:?}");
     };
     assert!(
         targets.groups[1]

@@ -1,0 +1,344 @@
+//! Operands of a permission to play cards from a zone (rules 116.2a, 305.1
+//! and 601.3). A static permission, a permission that a resolution grants and
+//! an offer as something resolves hold the same list of typed terms. A cost
+//! that a permission adds is content: the ability that states the permission
+//! holds it as its additional costs.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+/// The zone the permission names, relative to the player who has it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayZone {
+    Graveyard,
+    Exile,
+    LibraryTop,
+}
+
+/// Which cards of the zone the permission is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayPermissionCards {
+    /// The card that has the ability, which functions in that zone
+    /// (rule 113.6).
+    OwnCard,
+    /// Every card of the zone that satisfies the predicate. The ability
+    /// functions on the battlefield.
+    ZoneCards,
+    /// The card incarnations of a set register that satisfy the predicate,
+    /// for a player and a duration that a resolving spell or ability fixes
+    /// (rule 611.2c). The operands after the predicate's words are the cards,
+    /// the player and the duration. The zone is where the cards are then.
+    Granted,
+    /// The cards in exile on the record of the permission's source (rule
+    /// 607.2a) that satisfy the predicate, whoever owns them. A face-down
+    /// card is not named.
+    ExiledWith,
+}
+
+/// How the permanent of a permitted spell enters (rule 614.1c).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum EntryTerm {
+    #[default]
+    None,
+    /// One finality counter.
+    Finality,
+    /// One additional +1/+1 counter.
+    PlusOne,
+    /// Two additional +1/+1 counters.
+    TwoPlusOne,
+    /// One additional +1/+1 counter, for a creature spell only.
+    PlusOneCreature,
+    /// It enters tapped (rule 614.1d).
+    Tapped,
+}
+
+/// What a permission changes about a play. Each term is stated at most once.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct PlayTerms {
+    /// The spell is cast without paying its mana cost (rule 118.9), which
+    /// makes each announced X zero (rule 107.3b).
+    pub free: bool,
+    pub mana: GrantMana,
+    /// A permitted spell that would be put into a graveyard is exiled
+    /// instead (rule 614.1a).
+    pub exiles: bool,
+    pub entry: EntryTerm,
+}
+
+/// How mana can be spent for a permitted spell (rule 609.4b).
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum GrantMana {
+    /// Each unit keeps its own color.
+    #[default]
+    Normal,
+    AnyColor,
+    AnyType,
+}
+
+impl PlayTerms {
+    pub const NORMAL: Self = Self {
+        free: false,
+        mana: GrantMana::Normal,
+        exiles: false,
+        entry: EntryTerm::None,
+    };
+
+    /// The number of codes of the terms.
+    const CODES: u8 = 72;
+
+    /// A small code: the mana term, with three more for a free cast, six more
+    /// for a spell that is exiled and twelve for each entry term.
+    #[must_use]
+    pub const fn code(self) -> u8 {
+        let mana = match self.mana {
+            GrantMana::Normal => 0,
+            GrantMana::AnyColor => 1,
+            GrantMana::AnyType => 2,
+        };
+        let entry = match self.entry {
+            EntryTerm::None => 0,
+            EntryTerm::Finality => 1,
+            EntryTerm::PlusOne => 2,
+            EntryTerm::TwoPlusOne => 3,
+            EntryTerm::PlusOneCreature => 4,
+            EntryTerm::Tapped => 5,
+        };
+        mana + if self.free { 3 } else { 0 } + if self.exiles { 6 } else { 0 } + 12 * entry
+    }
+
+    /// Refuses every unknown code.
+    #[must_use]
+    pub const fn from_code(code: u8) -> Option<Self> {
+        if code >= Self::CODES {
+            return None;
+        }
+        let mana = match code % 3 {
+            0 => GrantMana::Normal,
+            1 => GrantMana::AnyColor,
+            _ => GrantMana::AnyType,
+        };
+        let entry = match code / 12 {
+            0 => EntryTerm::None,
+            1 => EntryTerm::Finality,
+            2 => EntryTerm::PlusOne,
+            3 => EntryTerm::TwoPlusOne,
+            4 => EntryTerm::PlusOneCreature,
+            _ => EntryTerm::Tapped,
+        };
+        Some(Self {
+            free: code % 6 >= 3,
+            mana,
+            exiles: code % 12 >= 6,
+            entry,
+        })
+    }
+}
+
+/// Whether the permission is to play lands, to cast spells, or both.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayActions {
+    Lands,
+    Spells,
+    LandsAndSpells,
+}
+
+/// How often one permission of one object can be used.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayFrequency {
+    Unlimited,
+    OnceEachTurn,
+    /// This many uses among the cards of one grant ("you may play one of
+    /// those cards"). A grant alone states it.
+    Total(u8),
+}
+
+/// The turns during which the permission applies.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PlayWindow {
+    AnyTurn,
+    OwnTurn,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct PlayPermission {
+    pub zone: PlayZone,
+    pub cards: PlayPermissionCards,
+    pub actions: PlayActions,
+    pub frequency: PlayFrequency,
+    pub window: PlayWindow,
+    pub terms: PlayTerms,
+}
+
+impl PlayPermission {
+    #[must_use]
+    pub const fn lands(self) -> bool {
+        match self.actions {
+            PlayActions::Lands | PlayActions::LandsAndSpells => true,
+            PlayActions::Spells => false,
+        }
+    }
+
+    #[must_use]
+    pub const fn spells(self) -> bool {
+        match self.actions {
+            PlayActions::Spells | PlayActions::LandsAndSpells => true,
+            PlayActions::Lands => false,
+        }
+    }
+
+    /// Whether the engine has a reader for this combination. A permission
+    /// for the cards of an exile record can change how mana is spent. A card's own
+    /// permission casts it from its graveyard or from exile without a use
+    /// limit. A permission for other cards names the graveyard or the top
+    /// of the library. A use limit counts casts only. A static permission
+    /// keeps the mana cost and the mana rules. A granted permission states no
+    /// entry term. A term changes casts, not land plays.
+    #[must_use]
+    pub const fn is_supported(self) -> bool {
+        let keeps_mana = !self.terms.free && matches!(self.terms.mana, GrantMana::Normal);
+        let zone = match self.cards {
+            PlayPermissionCards::OwnCard => match self.zone {
+                PlayZone::Graveyard | PlayZone::Exile => {
+                    keeps_mana
+                        && (matches!(self.zone, PlayZone::Graveyard)
+                            || (!self.terms.exiles && matches!(self.terms.entry, EntryTerm::None)))
+                        && matches!(self.actions, PlayActions::Spells)
+                        && matches!(self.frequency, PlayFrequency::Unlimited)
+                }
+                PlayZone::LibraryTop => false,
+            },
+            PlayPermissionCards::ZoneCards => match self.zone {
+                PlayZone::Graveyard | PlayZone::LibraryTop => keeps_mana,
+                PlayZone::Exile => false,
+            },
+            PlayPermissionCards::Granted => match self.zone {
+                PlayZone::Exile | PlayZone::Graveyard => {
+                    matches!(self.terms.entry, EntryTerm::None)
+                        && match self.frequency {
+                            PlayFrequency::Unlimited => true,
+                            PlayFrequency::Total(uses) => uses > 0 && uses <= 253,
+                            PlayFrequency::OnceEachTurn => false,
+                        }
+                        && matches!(self.window, PlayWindow::AnyTurn)
+                }
+                PlayZone::LibraryTop => false,
+            },
+            PlayPermissionCards::ExiledWith => {
+                matches!(self.zone, PlayZone::Exile)
+                    && !self.terms.free
+                    && matches!(self.terms.entry, EntryTerm::None)
+            }
+        };
+        zone && match self.frequency {
+            PlayFrequency::Unlimited => true,
+            PlayFrequency::OnceEachTurn => matches!(self.actions, PlayActions::Spells),
+            // A grant counts its land plays too.
+            PlayFrequency::Total(_) => matches!(self.cards, PlayPermissionCards::Granted),
+        }
+    }
+
+    /// The operand tags in hashes and on the wire.
+    #[must_use]
+    pub const fn tags(self) -> [u8; 5] {
+        [
+            match self.zone {
+                PlayZone::Graveyard => 1,
+                PlayZone::Exile => 2,
+                PlayZone::LibraryTop => 3,
+            },
+            self.cards_tag(),
+            match self.actions {
+                PlayActions::Lands => 1,
+                PlayActions::Spells => 2,
+                PlayActions::LandsAndSpells => 3,
+            },
+            match self.frequency {
+                PlayFrequency::Unlimited => 1,
+                PlayFrequency::OnceEachTurn => 2,
+                // `is_supported` keeps the count in the tag's range.
+                PlayFrequency::Total(uses) => uses.saturating_add(2),
+            },
+            match self.window {
+                PlayWindow::AnyTurn => 1,
+                PlayWindow::OwnTurn => 2,
+            },
+        ]
+    }
+
+    /// The cards and the terms in one tag. A permission without terms and a
+    /// granted permission with cost terms have the tags 1 to 14; every other
+    /// combination is from 16.
+    const fn cards_tag(self) -> u8 {
+        let code = self.terms.code();
+        match self.cards {
+            PlayPermissionCards::OwnCard if code == 0 => 1,
+            PlayPermissionCards::ZoneCards if code == 0 => 2,
+            PlayPermissionCards::Granted if code < 12 => 3 + code,
+            PlayPermissionCards::ExiledWith if code < 12 => 232 + code,
+            // No reader takes an entry term here, so no tag names one.
+            PlayPermissionCards::ExiledWith => 0,
+            PlayPermissionCards::OwnCard => 16 + 3 * code,
+            PlayPermissionCards::ZoneCards => 17 + 3 * code,
+            PlayPermissionCards::Granted => 18 + 3 * code,
+        }
+    }
+
+    /// Refuses every unknown tag.
+    #[must_use]
+    pub const fn from_tags(tags: [u8; 5]) -> Option<Self> {
+        let [zone, cards, actions, frequency, window] = tags;
+        let zone = match zone {
+            1 => PlayZone::Graveyard,
+            2 => PlayZone::Exile,
+            3 => PlayZone::LibraryTop,
+            _ => return None,
+        };
+        let (cards, code) = match cards {
+            1 => (PlayPermissionCards::OwnCard, 0),
+            2 => (PlayPermissionCards::ZoneCards, 0),
+            3..=14 => (PlayPermissionCards::Granted, cards - 3),
+            232..=243 => (PlayPermissionCards::ExiledWith, cards - 232),
+            16..=231 => (
+                match (cards - 16) % 3 {
+                    0 => PlayPermissionCards::OwnCard,
+                    1 => PlayPermissionCards::ZoneCards,
+                    _ => PlayPermissionCards::Granted,
+                },
+                (cards - 16) / 3,
+            ),
+            0 | 15 | 244.. => return None,
+        };
+        let Some(terms) = PlayTerms::from_code(code) else {
+            return None;
+        };
+        let actions = match actions {
+            1 => PlayActions::Lands,
+            2 => PlayActions::Spells,
+            3 => PlayActions::LandsAndSpells,
+            _ => return None,
+        };
+        let frequency = match frequency {
+            1 => PlayFrequency::Unlimited,
+            2 => PlayFrequency::OnceEachTurn,
+            0 => return None,
+            tag => PlayFrequency::Total(tag - 2),
+        };
+        let window = match window {
+            1 => PlayWindow::AnyTurn,
+            2 => PlayWindow::OwnTurn,
+            _ => return None,
+        };
+        let permission = Self {
+            zone,
+            cards,
+            actions,
+            frequency,
+            window,
+            terms,
+        };
+        // One tag names one combination.
+        if permission.cards_tag() != tags[1] {
+            return None;
+        }
+        Some(permission)
+    }
+}

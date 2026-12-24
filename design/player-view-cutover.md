@@ -1,6 +1,6 @@
 # PlayerView release and admission contracts
 
-Status: normative
+Status: active
 
 PlayerView carries each recipient's permitted current facts, choices and
 continuations. Vizier owns export, decoding, native recipient roots and the

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "190"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.face_down_bonus"
+  ],
+  "set_cases": [
+    "set.ONS.break-open",
+    "set.ONS.break-open-faceup",
+    "set.ONS.break-open-own"
+  ]
 }

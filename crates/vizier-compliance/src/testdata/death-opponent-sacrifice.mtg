@@ -1,0 +1,32 @@
+compliance = 5;
+id = "node.trigger.death_opponent_sacrifice";
+case = "Dictate of Erebos makes each opponent sacrifice a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "death", "multiplayer", "sacrifice"];
+covers = ["101.4", "603.6c", "608.2c", "701.21a"];
+
+state {
+  mana A = { red: 1 };
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7c777a41-e40a-4b40-96bf-8ddd5c12924c" as $source { owner = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $victim { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $own { owner = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_pay { owner = B; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_keep { owner = B; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $c_pay { owner = C; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $c_keep { owner = C; zone = battlefield; }
+}
+actions {
+  A cast $bolt targeting $victim hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  B choose for $source choice 0 = [$b_pay];
+  checkpoint;
+  C choose for $source choice 0 = [$c_pay];
+}

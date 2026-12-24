@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JMP.stone-haven-pilgrim";
+case = "With only an artifact the attacking Pilgrim gets plus one and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Stone Haven Pilgrim"];
+covers = ["603.4", "613.4c", "702.15b" ];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "264fafb7-3bd3-4bf1-81b2-2e436c9ca8d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

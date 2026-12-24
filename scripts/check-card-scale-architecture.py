@@ -17,6 +17,9 @@ import unicodedata
 from typing import Any, Iterable
 
 from card_agent_paths import ROOT
+import lowering_reset
+import supported_pack
+import vocabulary_budget
 
 sys.path.insert(0, str(ROOT / "compliance/runner"))
 from mtg_compliance.syntax import SyntaxFailure, parse_document
@@ -31,7 +34,6 @@ BUNDLED_DUNGEON_SOURCES = (
     Path("fixtures/cards/undercity.jsonl"),
 )
 SUPPORTED_SOURCE_PATH = Path("fixtures/cards/supported-playtest.jsonl")
-SUPPORTED_EVIDENCE_PATH = Path("fixtures/cardpacks/supported-playtest.evidence")
 ORACLE_FACES_PATH = Path("research/snapshots/oracle-faces.jsonl.gz")
 
 MIDDLE_TIER_ENUMS = {
@@ -545,14 +547,19 @@ def camel_tokens(value: str) -> tuple[str, ...]:
     )
 
 
+def supported_evidence(root: Path, evidence_path: Path | None) -> Path:
+    """The evidence a caller names, or that of the supported pack of `root`."""
+    return Path(supported_pack.evidence_path(root)) if evidence_path is None else evidence_path
+
+
 def middle_tier_input_paths(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
 ) -> list[Path]:
     paths = [
         root / source_path,
-        root / evidence_path,
+        root / supported_evidence(root, evidence_path),
         root / "research/snapshot-manifest.json",
         root / "crates/vizier-content-magic-compiler/src/ability_spec.rs",
         root / "crates/vizier-content-magic-compiler/src/compiler_types.rs",
@@ -589,7 +596,7 @@ def middle_tier_input_paths(
 def middle_tier_input_fingerprint(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
 ) -> str:
     digest = hashlib.sha256()
     for path in middle_tier_input_paths(root, source_path, evidence_path):
@@ -640,7 +647,7 @@ def effect_variants(root: Path, variants: list[str]) -> list[str]:
 def middle_tier_inventory(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
     trace: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if trace is None:
@@ -681,6 +688,8 @@ def middle_tier_inventory(
         if not isinstance(oracle_id, str) or not isinstance(name, str):
             errors.append(f"card {index} has an invalid identity")
             continue
+        if index >= len(cards) and not oracle_id and name.endswith(" Emblem"):
+            continue  # An emblem template has no source: the card that makes it holds it.
         if oracle_id in identities:
             errors.append(f"duplicate card identity {oracle_id}")
             continue
@@ -746,7 +755,7 @@ def middle_tier_inventory(
 def compile_middle_tier_census(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
 ) -> dict[str, Any]:
     faces = os.environ.get("VIZIER_ORACLE_FACES") or root / ORACLE_FACES_PATH
     with tempfile.TemporaryDirectory(prefix="vizier-middle-tier-") as directory:
@@ -765,7 +774,7 @@ def compile_middle_tier_census(
             "--",
             str(faces),
             str(root / source_path),
-            str(root / evidence_path),
+            str(root / supported_evidence(root, evidence_path)),
             str(raw),
         ]
         subprocess.run(command, cwd=root, check=True)
@@ -1134,7 +1143,7 @@ def compliance_inventory(root: Path) -> dict[str, Any]:
 def inventory(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
     census: dict[str, Any] | None = None,
     *,
     names: tuple[str, ...] | None = None,
@@ -1223,7 +1232,10 @@ def version_failures(
     actual: dict[str, Any],
     boundaries: list[dict[str, Any]],
     migrations: list[dict[str, Any]],
+    reset: bool = False,
 ) -> list[str]:
+    """While the lowering reset is open, a boundary may move past its
+    migration chain: reset close records one entry per boundary."""
     declarations = {
         (value["path"], value["constant"]): value["value"]
         for value in actual["versions"]
@@ -1310,7 +1322,7 @@ def version_failures(
         actual_value = declarations.get(location)
         if actual_value is None:
             continue
-        if actual_value != expected:
+        if actual_value != expected and not (reset and actual_value > expected):
             failures.append(
                 f"compatibility boundary {boundary_id} is {actual_value}; "
                 f"migration chain ends at {expected}"
@@ -1469,7 +1481,11 @@ def validate(
                 )
     failures.extend(middle_tier_failures(baseline, actual))
     failures.extend(authoring_owner_failures(root))
-    failures.extend(version_failures(actual, version_boundaries, migrations))
+    failures.extend(
+        version_failures(
+            actual, version_boundaries, migrations, lowering_reset.open_at(root)
+        )
+    )
     return failures
 
 
@@ -1527,6 +1543,12 @@ def growth_report(baseline: dict[str, Any], actual: dict[str, Any]) -> dict[str,
     }
 
 
+def budget_failures(root: Path) -> list[str]:
+    """Growth of a vocabulary the lowering reset budgets (scripts/vocabulary_budget.py)."""
+    current = vocabulary_budget.counts(root, enum_variants)
+    return [f"vocabulary budget: {failure}" for failure in vocabulary_budget.failures(root, current)]
+
+
 STALE_MIDDLE_TIER_FAILURE = (
     "middle-tier census is stale; run "
     "scripts/check-card-scale-architecture.py refresh-census"
@@ -1536,7 +1558,7 @@ STALE_MIDDLE_TIER_FAILURE = (
 def check(
     root: Path,
     source_path: Path = SUPPORTED_SOURCE_PATH,
-    evidence_path: Path = SUPPORTED_EVIDENCE_PATH,
+    evidence_path: Path | None = None,
     census: dict[str, Any] | None = None,
     *,
     defer_middle_tier_refresh: bool = False,
@@ -1549,11 +1571,15 @@ def check(
     actual = inventory(root, source_path, evidence_path, census, names=names)
     failures = validate(
         root, baseline, actual, descriptors, version_boundaries, migrations
-    )
+    ) + budget_failures(root)
     failures = architecture_failures(failures, defer_middle_tier_refresh)
     print("card-scale architecture growth:")
     for name, change in growth_report(baseline, actual).items():
         print(f"  {name}: {change:+d}")
+    print("vocabulary budget (design/oracle-lowering-reset.md#vocabulary-budget):")
+    limits = vocabulary_budget.allowed(vocabulary_budget.budget(root))
+    for name, count in vocabulary_budget.counts(root, enum_variants).items():
+        print(f"  {name}: {count} of {limits[name]}")
     print("middle-tier verified-card census:")
     for tier, usage in actual["middle_tier"]["variant_usage"].items():
         used = sum(value["count"] > 0 for value in usage.values())
@@ -1599,7 +1625,7 @@ def update(root: Path) -> int:
         validation_baseline = {**baseline, "middle_tier": actual["middle_tier"]}
     failures = validate(
         root, validation_baseline, actual, descriptors, version_boundaries, migrations
-    )
+    ) + budget_failures(root)
     if failures:
         for failure in failures:
             print(f"architecture debt: {failure}", file=sys.stderr)
@@ -1617,7 +1643,7 @@ def update(root: Path) -> int:
 def parse_args(arguments: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("check", "report", "update", "refresh-census")
+        "command", choices=("check", "report", "update", "refresh-census", "lower-budget")
     )
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument(
@@ -1701,6 +1727,10 @@ def main(arguments: list[str] | None = None) -> int:
             return 2
     if args.command == "report":
         print(json.dumps(inventory(root), indent=2, sort_keys=True))
+        return 0
+    if args.command == "lower-budget":
+        lowered = vocabulary_budget.lower(root, vocabulary_budget.counts(root, enum_variants))
+        print(f"Lowered {vocabulary_budget.BUDGET_PATH}: " + ", ".join(f"{k} {v}" for k, v in lowered.items()))
         return 0
     try:
         if args.candidate_source is not None:

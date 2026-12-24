@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.intercessor-s-arrest-activate-free";
+case = "An activated ability that is no mana ability works for a creature that is not enchanted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Intercessor's Arrest"];
+covers = ["602.5", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d75357f4-d439-48ff-8fd7-52a02f07cc81" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $y;
+  A activate $x ability printed 1 targeting B;
+}

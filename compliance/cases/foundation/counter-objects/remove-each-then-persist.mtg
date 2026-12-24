@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.counter_objects.remove_each_then_persist";
+case = "Heartmender removes the counter from its own creatures so persist returns one again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-objects", "persistence:counter-objects-remove-each-then-persist"];
+covers = ["503.1a", "609.3", "702.79a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "ab4cf0ba-617f-4ef6-a831-eb3b41b4ab34" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5470dcfa-4eff-43da-abf7-19922841f719" as $finks { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "68ca91ba-31fb-47e0-9b32-e4f3504cbbca" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $shock targeting $finks hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

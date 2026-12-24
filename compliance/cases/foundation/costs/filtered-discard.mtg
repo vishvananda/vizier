@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.costs.filtered_discard";
+case = "Abolish discards a Plains card instead of its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "costs", "discard"];
+covers = ["118.9", "601.2h", "701.9a"];
+
+state {
+  card oracle "d6d7faa8-ecc9-408b-9c46-a0f62c74f567" as $spell { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$artifact]; discard = $land; };
+}

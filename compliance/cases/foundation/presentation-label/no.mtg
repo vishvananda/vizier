@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.presentation_label.no";
+case = "The printed No ability of Fleet Captain Christopher Pike resolves at its own ordinal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "presentation-label", "persistence:presentation-label-no"];
+covers = ["207.2d", "602.2", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e0a9a7a2-c996-4e3e-817d-9283be690c39" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { blue: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = B; zone = battlefield; }
+}
+
+actions {
+  A activate $source ability printed 2 hold choosing { target_group 1 = [$first, $second]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

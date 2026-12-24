@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SHM.reaper-king";
+case = "Reaper King pumps only other Scarecrows of its controller, does not trigger for itself or a non-Scarecrow, and destroys a permanent when another Scarecrow enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Reaper King"];
+covers = ["613.4c", "603.2", "603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 14 };
+  mana B = {};
+  card oracle "70034860-5198-421f-871d-7c1676337b6e" as $card { owner = A; zone = hand; }
+  card oracle "cc2f945f-9048-4978-b61f-49eefb3d94d7" as $witch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "8138a9d7-63cb-4d40-ac9e-1a9b10766113" as $straw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2f945f-9048-4978-b61f-49eefb3d94d7" as $theirwitch { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A cast $card;
+  A cast $witch;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

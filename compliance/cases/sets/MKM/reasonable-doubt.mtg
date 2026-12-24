@@ -22,5 +22,4 @@ actions {
   B cast $paid choosing { target_group 1 = [$bolt]; target_group 2 = [$subject]; };
   A payment auto;
   B cast $declined choosing { target_group 1 = [$bolt]; target_group 2 = []; };
-  A payment cancel;
 }

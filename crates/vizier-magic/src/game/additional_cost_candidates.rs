@@ -16,8 +16,12 @@ impl MagicEngine {
             AdditionalCostDefinition::CollectEvidence(_) => {
                 super::evidence::candidates(self, player, choices)
             }
-            cost @ AdditionalCostDefinition::RemoveCounters { .. } => {
+            cost @ (AdditionalCostDefinition::RemoveCounters { .. }
+            | AdditionalCostDefinition::RemoveCountersExact { .. }) => {
                 super::counter_removal::objects(self, player, cost, choices)
+            }
+            cost @ AdditionalCostDefinition::Alternatives { .. } => {
+                super::sacrifice_or_pay::pending_objects(self, player, subject, cost, choices)
             }
             AdditionalCostDefinition::Behold { subtype, .. } => {
                 behold::candidates(self, player, subject, *subtype)
@@ -116,11 +120,56 @@ impl MagicEngine {
             AdditionalCostDefinition::Blight(amount) => {
                 keyword_action_blight::objects(self, player, *amount)
             }
-            AdditionalCostDefinition::ExileCardFromHand { color } => self
+            AdditionalCostDefinition::RevealCardsFromHand { card, count }
+                if choices.ordered_objects.len() < usize::from(*count) =>
+            {
+                self.objects_in(self.location(ZoneKind::Hand, Some(player)))
+                    .iter()
+                    .copied()
+                    .filter(|object| {
+                        self.revealed_cost_matches(player, subject, *card, *object)
+                            && !choices
+                                .ordered_objects
+                                .contains(&ObjectReference::Live(*object))
+                    })
+                    .collect()
+            }
+            AdditionalCostDefinition::RevealCardsFromHand { .. }
+            | AdditionalCostDefinition::RemoveSourceCounters { .. }
+            | AdditionalCostDefinition::RemoveAnyCounters { .. }
+            | AdditionalCostDefinition::ForecastReveal { .. }
+            | AdditionalCostDefinition::Flash(_)
+            | AdditionalCostDefinition::Waterbend(_)
+            | AdditionalCostDefinition::CraftMaterials(_)
+            | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
+            | AdditionalCostDefinition::DiscardRandomCards(_)
+            | AdditionalCostDefinition::ExertSource
+            | AdditionalCostDefinition::PutSourceCounters { .. }
+            | AdditionalCostDefinition::TapAttachedPermanent
+            | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
+            | AdditionalCostDefinition::DiscardMatching { .. }
+            | AdditionalCostDefinition::SacrificeGrantingObject
+            | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+            | AdditionalCostDefinition::BlightX
+            | AdditionalCostDefinition::DiscardXCards(_)
+            | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::DiscardHand
+            | AdditionalCostDefinition::MoveLibraryTop { .. }
+            | AdditionalCostDefinition::PayPlayerCounters { .. }
+            | AdditionalCostDefinition::Counted { .. }
+            | AdditionalCostDefinition::PayLife(_) => Vec::new(),
+            AdditionalCostDefinition::ExileCardFromHand {
+                color,
+                mana_value_x,
+            } => self
                 .objects_in(self.location(ZoneKind::Hand, Some(player)))
                 .iter()
                 .copied()
-                .filter(|object| self.hand_exile_cost_matches(player, subject, *color, *object))
+                .filter(|object| {
+                    self.hand_exile_cost_matches(player, subject, *color, *object)
+                        && self.hand_exile_value_matches(*mana_value_x, *object, choices)
+                })
                 .collect(),
             AdditionalCostDefinition::DiscardCard { color, nonmatching } => self
                 .objects_in(self.location(ZoneKind::Hand, Some(player)))
@@ -135,31 +184,24 @@ impl MagicEngine {
                         .contains(&ObjectReference::Live(*object))
                 })
                 .collect(),
-            AdditionalCostDefinition::RemoveSourceCounters { .. }
-            | AdditionalCostDefinition::ForecastReveal { .. }
-            | AdditionalCostDefinition::Flash(_)
-            | AdditionalCostDefinition::Waterbend(_)
-            | AdditionalCostDefinition::CraftMaterials(_)
-            | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
-            | AdditionalCostDefinition::DiscardRandomCards(_)
-            | AdditionalCostDefinition::ExertSource
-            | AdditionalCostDefinition::PutSourceCounters { .. }
-            | AdditionalCostDefinition::TapAttachedPermanent
-            | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
-            | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
-            | AdditionalCostDefinition::GainLife { .. }
-            | AdditionalCostDefinition::PayLife(_) => Vec::new(),
             AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                 count,
+                card_types,
                 exclude_source,
             } => self.pending_exile_graveyard_objects(
                 *count,
-                &[],
+                card_types,
                 choices,
                 Some((player, exclude_source.then_some(subject.object()))),
             ),
             AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, card_types } => {
                 self.pending_exile_graveyard_objects(*count, card_types, choices, None)
+            }
+            AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
+                if !choices.ordered_objects.is_empty() {
+                    return Vec::new();
+                }
+                super::exiled::candidates(self, player)
             }
             AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
                 if !choices.ordered_objects.is_empty() {

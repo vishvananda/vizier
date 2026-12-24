@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FDN.obliterating-bolt-exile";
+case = "Obliterating Bolt exiles the damaged creature when it dies later that turn, but not another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Obliterating Bolt"];
+covers = ["120.3e", "614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "57fe941c-a830-4570-afe2-18f93c7a7b84" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $murder targeting $crab;
+  A cast $other targeting $idle;
+}

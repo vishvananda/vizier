@@ -12,7 +12,33 @@ fn source(oracle: &str) -> String {
 
 fn catalog(oracle: &str) -> crate::DefinitionCatalog {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let compiled = crate::compile_json_line(&source(oracle), &ruleset).expect("scheduled card");
+    let mut compiled = crate::compile_json_line(&source(oracle), &ruleset).expect("scheduled card");
+    // Route this mutation fixture to the program renderer. The ordinary
+    // printed display is covered by the artifact round trip below.
+    let primary = &mut compiled.abilities[0];
+    primary.display = None;
+    "effects.ordered".clone_into(&mut primary.mechanic_id);
+    primary.spec.effects = vec![
+        EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+            kind: (),
+            amount: crate::NumberExpr::Constant(3),
+            recipient: EffectRecipient::Target,
+        }),
+        EffectSpec::ScheduleEffect {
+            boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
+            unless_paid: None,
+            effect: crate::ScheduledPayload::CapturedObject {
+                subject: EffectRecipient::Source,
+                action: crate::ScheduledObjectAction::Destroy { condition: None },
+            },
+        },
+    ];
+    primary.program = analyze(&primary.spec)
+        .expect("typed source schedule")
+        .primary;
+    primary.verification = ruleset
+        .verify(&primary.program)
+        .expect("verified source schedule");
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");
     crate::build_catalog(vec![compiled], &linked).expect("catalog")
@@ -48,6 +74,11 @@ fn source_destruction_and_return_schedules_round_trip() {
 fn source_schedule_rendering_rejects_unrepresented_bindings_and_payloads() {
     let oracle = "{2}: This artifact deals 3 damage to any target. Destroy this artifact at the beginning of the next end step.";
     let original = catalog(oracle);
+    assert!(
+        render(&original).is_complete(),
+        "{:?}",
+        render(&original).errors
+    );
     let primary = original
         .programs
         .iter()
@@ -140,9 +171,15 @@ fn source_schedule_parser_rejects_unknown_or_extra_clauses() {
     let valid = "{2}: This artifact deals 3 damage to any target. Destroy this artifact at the beginning of the next end step.";
     let rules = crate::default_ruleset().unwrap();
     crate::compile_oracle_fixture(&source(valid), &rules).expect("source schedule");
-    for suffix in [" Unknown effect.", " Activate only if an unknown condition."] {
+    for suffix in [
+        " Unknown effect.",
+        " Activate only if an unknown condition.",
+    ] {
         let text = format!("{valid}{suffix}");
-        assert!(crate::compile_oracle_fixture(&source(&text), &rules).is_err(), "{text}");
+        assert!(
+            crate::compile_oracle_fixture(&source(&text), &rules).is_err(),
+            "{text}"
+        );
     }
 }
 
@@ -154,13 +191,30 @@ fn typed_same_target_effects_keep_order_before_source_registration() {
     );
     let mut card = crate::compile_oracle_fixture(&source, &ruleset).expect("source schedule");
     let primary = &mut card.abilities[0];
-    primary.spec.effects.insert(
-        1,
-        EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (),
+    primary.display = None;
+    "effects.ordered".clone_into(&mut primary.mechanic_id);
+    primary.spec.effects = vec![
+        EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
+            amount: crate::DamagePreventionAmount::Next(crate::NumberExpr::Constant(2)),
+            subject: crate::DamagePreventionSubject::Recipient(EffectRecipient::Target),
+            source: crate::DamageSourceSpec::Any,
+            kind: crate::PreventedDamageKind::Any,
+            rider: crate::DamagePreventionRider::None,
+        }),
+        EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
+            kind: (),
             amount: crate::NumberExpr::Constant(3),
             recipient: EffectRecipient::Target,
         }),
-    );
+        EffectSpec::ScheduleEffect {
+            boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
+            unless_paid: None,
+            effect: crate::ScheduledPayload::CapturedObject {
+                subject: EffectRecipient::Source,
+                action: crate::ScheduledObjectAction::Destroy { condition: None },
+            },
+        },
+    ];
     primary.program = analyze(&primary.spec)
         .expect("independent immediate effects")
         .primary;

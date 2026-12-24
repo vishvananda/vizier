@@ -1,6 +1,6 @@
 use vizier_rules::{ActionKind, Operation};
 
-use crate::{EffectSpec, TargetSpecPredicate, compile_json_line, default_ruleset};
+use crate::{TargetSpecPredicate, compile_json_line, default_ruleset};
 
 pub(crate) fn assert_orcish_spy_looks_at_target_library_without_reordering() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -11,22 +11,20 @@ pub(crate) fn assert_orcish_spy_looks_at_target_library_without_reordering() {
         ability.spec.targets[0].predicate,
         TargetSpecPredicate::Player
     );
-    assert_eq!(
-        ability.spec.effects,
-        vec![EffectSpec::Inspect(crate::InspectionSubject::LibraryTop {
-            owner: crate::EffectPlayer::Target,
-            count: 3
-        })]
-    );
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
+    let [owner, viewer] = ability.program.parameters.as_slice() else {
+        panic!("library owner and viewer")
+    };
+    assert!(matches!(ability.program.operations.as_slice(), [
+        Operation::ValidateTarget {target, target_spec: 1},
+        Operation::ConstInt {out: count, value: 3},
         Operation::ApplyAction {
             kind: ActionKind::InspectLibraryTop,
             continuation_slot: None,
             item_bound: 3,
-            ..
-        }
-    )));
+            inputs,
+        },
+        Operation::Return,
+    ] if target == owner && inputs.as_slice() == [*viewer, *owner, *count]));
     assert!(!ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {

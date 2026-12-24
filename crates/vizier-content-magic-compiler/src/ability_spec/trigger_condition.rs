@@ -11,6 +11,8 @@ pub enum TriggerConditionSpec {
     SpellManaSpentGreaterThanSourcePowerOrToughness,
     MeldPartners,
     SourceWasCast,
+    /// How the entering object was cast (CR 400.7d).
+    CastFact(vizier_content_magic::CastTest),
     SourceGiftPromised,
     SourceWasBargained,
     SoulbondAvailable,
@@ -23,6 +25,8 @@ pub enum TriggerConditionSpec {
         minimum: u32,
     },
     SourceWasEvoked,
+    /// The permanent's impending cost was paid and it has a time counter.
+    SourceImpending,
     SourceWasWebSlung,
     SourceSpectaclePaid,
     SourceProwlPaid,

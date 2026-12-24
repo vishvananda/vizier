@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.VIS.mundungu";
+case = "A spell is countered when its controller declines to pay and survives when one mana and one life are paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Mundungu"];
+covers = ["602.2b", "118.12", "118.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "3fb4161d-a5b9-411d-942c-2fdb039e7bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3fb4161d-a5b9-411d-942c-2fdb039e7bde" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $b1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { target_group 1 = [$b1]; };
+  B payment cancel;
+  B cast $b2 targeting A hold;
+  B pass priority;
+  A activate $second ability printed 1 choosing { target_group 1 = [$b2]; };
+  B pass priority;
+  A pass priority;
+}

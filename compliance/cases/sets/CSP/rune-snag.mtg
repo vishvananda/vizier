@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CSP.rune-snag";
+case = "Rune Snag asks for two more for each Rune Snag in every graveyard, so a payment of six saves one Bolt and a declined payment loses the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Rune Snag"];
+covers = ["118.12", "701.6a", "201.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2, colorless: 6 };
+  card oracle "49bf3805-cc9e-4550-8a01-171282aa49c9" as $card { owner = A; zone = hand; }
+  card oracle "49bf3805-cc9e-4550-8a01-171282aa49c9" as $second { owner = A; zone = hand; }
+  card oracle "49bf3805-cc9e-4550-8a01-171282aa49c9" as $mine { owner = A; zone = graveyard; }
+  card oracle "49bf3805-cc9e-4550-8a01-171282aa49c9" as $theirs { owner = B; zone = graveyard; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $other { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $saved { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $lost { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $lost targeting A hold;
+  B cast $saved targeting A hold;
+  B pass priority;
+  A cast $card targeting $saved hold;
+  A pass priority;
+  B pass priority;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $lost hold;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+}

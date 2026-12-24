@@ -5,8 +5,7 @@ use vizier_rules::{
     Program, ProgramKind, ProposalKind, QueryKind, Register, ValueType,
 };
 
-use crate::ability_spec::{EffectSpec, activated_effects, mana_ability, one, spell_effects};
-use crate::{AbilityAst, ManaColor, ManaCostExpr, ManaSymbol, TargetSpecPredicate};
+use crate::ability_spec::EffectSpec;
 
 #[path = "compiler_activation_mana_any_combination.rs"]
 pub(crate) mod any_combination;
@@ -32,10 +31,6 @@ pub(super) use fixed::lower as lower_fixed;
 pub(super) use stored::lower as lower_stored;
 
 pub(super) use conditional::lower as lower_conditional;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use conditional::{controlled_land, resource_branches};
-
-const NOTED_MANA_KIND_SLOT: u16 = 0;
 
 pub(super) fn validated_resource_action_program(
     fixed_resource: Option<i64>,
@@ -93,60 +88,6 @@ pub(super) fn lower_source_dependent(effect: &EffectSpec) -> Option<Program> {
         .or_else(|| lower_source_counter_mana(effect))
 }
 
-pub(super) fn note_paid_mana_kind(
-    mut activation: crate::ActivationSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if !spends_exactly_one_mana(activation.mana_cost.as_ref()?) {
-        return None;
-    }
-    activation.notes_mana_kind_slot = Some(NOTED_MANA_KIND_SLOT);
-    Some((
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::ChangeSourceCounters {
-                counter: crate::CounterKind::Charge,
-                amount: crate::ResolutionNumberExpression::Constant(1),
-                maximum: None,
-            }],
-            None,
-        ),
-        "activated.record_counter_mana_kind",
-        "counter.record_mana_kind",
-    ))
-}
-
-pub(super) fn add_noted_mana_kind(
-    mut activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.mana_ability = true;
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::ProduceResources {
-                    choices: Vec::new(),
-                    recipient: crate::ResourceRecipient::ActivatingPlayer,
-                    stored_kind: Some(crate::ManaKindSource::NotedInteger(NOTED_MANA_KIND_SLOT)),
-                    dynamic_count: None,
-                    validation: false,
-                },
-            )],
-            None,
-        ),
-        "activated.add_last_noted_mana_kind",
-        "mana.add_last_noted_kind",
-    )
-}
-
-fn spends_exactly_one_mana(cost: &ManaCostExpr) -> bool {
-    matches!(
-        cost.symbols.as_slice(),
-        [ManaSymbol::Generic(1) | ManaSymbol::Kind(_)]
-    )
-}
-
 pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
     let activation = spec.activation.as_ref()?;
     if !activation.mana_ability || !spec.targets.is_empty() || spec.duration.is_some() {
@@ -173,6 +114,17 @@ pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
         return None;
     }
     let mut program = crate::compiler_effects::lower_mana(mana, true)?;
+    append_source_counter(&mut program, *counter, *counter_change)?;
+    Some(program)
+}
+
+/// Append the immediate source-counter effect used by mana payment. The
+/// caller must establish that production is positive and precedes this effect.
+pub(super) fn append_source_counter(
+    program: &mut Program,
+    counter: crate::CounterKind,
+    counter_change: i64,
+) -> Option<()> {
     let Some(Operation::Return) = program.operations.pop() else {
         return None;
     };
@@ -188,7 +140,7 @@ pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
         },
         Operation::ConstInt {
             out: counter_amount,
-            value: *counter_change,
+            value: counter_change,
         },
         Operation::ProposeEvent {
             kind: ProposalKind::CounterChange,
@@ -199,72 +151,7 @@ pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
     program
         .required_capabilities
         .insert(Capability::CounterChangeProposal);
-    Some(program)
-}
-
-pub(crate) fn forced_land_mana_transfer() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::ForcedLandManaTransfer],
-            None,
-        ),
-        "spell.ordered_effects",
-        "mana.forced_land_activations_and_pool_transfer",
-    )
-}
-
-#[cfg(feature = "oracle-grammar")]
-pub(super) fn controller_land_mana(
-    scope: vizier_rules::LandManaScope,
-    colors_only: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut kinds = ManaColor::ALL.to_vec();
-    if !colors_only {
-        kinds.push(ManaColor::Colorless);
-    }
-    let mut ability = mana_ability(None, true, false, kinds, 1, true);
-    let AbilityAst::ActivatedEffects { effects, .. } = &mut ability else {
-        unreachable!("mana ability uses the activated effect shape");
-    };
-    *effects = vec![EffectSpec::LandQualifiedMana(scope)];
-    (
-        ability,
-        "activated.tap_add_mana_controller_land_choice",
-        "mana.add_controller_land_kind",
-    )
-}
-
-pub(crate) fn opponent_land_mana() -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut ability = mana_ability(
-        None,
-        true,
-        false,
-        vec![
-            ManaColor::White,
-            ManaColor::Blue,
-            ManaColor::Black,
-            ManaColor::Red,
-            ManaColor::Green,
-        ],
-        1,
-        true,
-    );
-    let AbilityAst::ActivatedEffects { effects, .. } = &mut ability else {
-        return None;
-    };
-    let crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-        validation, ..
-    }) = effects.first_mut()?
-    else {
-        return None;
-    };
-    *validation = true;
-    Some((
-        ability,
-        "activated.tap_add_mana_opponent_land_choice",
-        "mana.add_opponent_land_kind",
-    ))
+    Some(())
 }
 
 /// One activation of a combination mana ability adds each chosen color in the
@@ -389,12 +276,16 @@ pub(super) fn lower_source_counter_mana(effect: &EffectSpec) -> Option<Program> 
         return None;
     };
     (fixed_amount == 1).then_some(())?;
+    Some(source_counter_mana(*counter, *color))
+}
+
+pub(crate) fn source_counter_mana(counter: crate::CounterKind, color: crate::ManaColor) -> Program {
     let player = Register::new(0, ValueType::Player);
     let source = Register::new(1, ValueType::Target);
     let counter_kind = Register::new(2, ValueType::Int);
     let amount = Register::new(3, ValueType::Int);
     let resource = Register::new(4, ValueType::Int);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::ActivatedCost,
@@ -406,12 +297,12 @@ pub(super) fn lower_source_counter_mana(effect: &EffectSpec) -> Option<Program> 
         ]),
         operations: {
             let mut operations =
-                source_counter_amount(*counter, counter_kind, amount, Some(source)).to_vec();
-            operations.extend(add_measured_resource(*color, player, resource, amount));
+                source_counter_amount(counter, counter_kind, amount, Some(source)).to_vec();
+            operations.extend(add_measured_resource(color, player, resource, amount));
             operations.push(Operation::Return);
             operations
         },
-    })
+    }
 }
 
 pub(super) fn lower_resolution_variable_mana(effect: &EffectSpec) -> Option<Program> {
@@ -509,35 +400,37 @@ pub(super) fn lower_variable_source_counter_mana(effect: &EffectSpec) -> Option<
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
-    matches!(effect, EffectSpec::ForcedLandManaTransfer).then(|| {
-        let target = Register::new(0, ValueType::Target);
-        Program {
-            version: IR_VERSION,
-            continuation_version: CONTINUATION_VERSION,
-            kind: ProgramKind::Resolution,
-            parameters: vec![target],
-            captures: Vec::new(),
-            required_capabilities: BTreeSet::from([
-                Capability::TargetValidation,
-                Capability::CandidateSelection,
-                Capability::PlayerDecision,
-                Capability::CoreAction(ActionKind::ForceLandManaAbilitiesAndTransferPool),
-            ]),
-            operations: vec![
-                Operation::ValidateTarget {
-                    target,
-                    target_spec: 1,
-                },
-                Operation::ApplyAction {
-                    kind: ActionKind::ForceLandManaAbilitiesAndTransferPool,
-                    inputs: vec![target],
-                    continuation_slot: Some(0),
-                    item_bound: MAXIMUM_BOUNDED_ITEMS,
-                },
-                Operation::Return,
-            ],
-        }
-    })
+    matches!(effect, EffectSpec::ForcedLandManaTransfer).then(transfer_program)
+}
+
+pub(crate) fn transfer_program() -> Program {
+    let target = Register::new(0, ValueType::Target);
+    Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::Resolution,
+        parameters: vec![target],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::from([
+            Capability::TargetValidation,
+            Capability::CandidateSelection,
+            Capability::PlayerDecision,
+            Capability::CoreAction(ActionKind::ForceLandManaAbilitiesAndTransferPool),
+        ]),
+        operations: vec![
+            Operation::ValidateTarget {
+                target,
+                target_spec: 1,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::ForceLandManaAbilitiesAndTransferPool,
+                inputs: vec![target],
+                continuation_slot: Some(0),
+                item_bound: MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::Return,
+        ],
+    }
 }
 
 /// Keep the damage proposal in the mana ability's ordered resolution program.
@@ -693,11 +586,6 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("forced mana transfer");
-        assert!(matches!(
-            compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(ref spec)
-                if spec.effects == [EffectSpec::ForcedLandManaTransfer]
-        ));
         assert_eq!(compiled.abilities[0].spec.targets.len(), 1);
         assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
         assert!(
@@ -729,11 +617,10 @@ mod tests {
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("restricted mana source");
         assert!(matches!(
-            compiled.abilities[0].ast,
-            AbilityAst::ActivatedEffects { ref activation, .. }
-                if activation.mana_spend_restrictions
-                    == [crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(
-                        crate::PermanentType::Artifact,
+            compiled.abilities[0].spec.activation.as_ref(),
+            Some(activation) if activation.mana_spend_restrictions
+                    == [crate::ManaSpendRestrictionSpec::cast_card_type(
+                        crate::RegionCardType::Permanent(crate::PermanentType::Artifact),
                     )]
         ));
         assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
@@ -742,11 +629,10 @@ mod tests {
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("artifact activation restriction");
         assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::ActivatedEffects { activation, .. }
-                if activation.mana_spend_restrictions
-                    == [crate::ManaSpendRestrictionSpec::ActivateAbilityOfPermanentType(
-                        crate::PermanentType::Artifact,
+            compiled.abilities[0].spec.activation.as_ref(),
+            Some(activation) if activation.mana_spend_restrictions
+                    == [crate::ManaSpendRestrictionSpec::activate_permanent_card_type(
+                        crate::RegionCardType::Permanent(crate::PermanentType::Artifact),
                     )]
         ));
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000812","name":"Generic Painful Dual Land","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"{T}: Add {C}.\n{T}: Add {G} or {W}. This land deals 1 damage to you.","produced_mana":["C","G","W"]}"#;
@@ -755,9 +641,8 @@ mod tests {
                 .expect("finite color land mana");
         assert_eq!(compiled.abilities.len(), 2);
         assert!(matches!(
-            &compiled.abilities[1].ast,
-            AbilityAst::ActivatedEffects { activation, .. }
-                if activation.mana_kind_choices == [ManaColor::Green, ManaColor::White]
+            compiled.abilities[1].spec.activation.as_ref(),
+            Some(activation) if activation.mana_kind_choices == [crate::ManaColor::Green, crate::ManaColor::White]
         ));
         let program = &compiled.abilities[1].program;
         assert_eq!(program.kind, ProgramKind::Resolution);
@@ -768,11 +653,6 @@ mod tests {
                 ..
             }
         )));
-        assert!(matches!(&compiled.abilities[1].ast,
-        AbilityAst::ActivatedEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { .. }), EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (),
-                amount: crate::NumberExpr::Constant(1), recipient: crate::EffectRecipient::AbilityController,
-            })])));
         super::controller_damage_tests::assert_foundation();
         creature_mana_ability_with_controller_damage_is_typed();
         pain_land_mana_choice_damage_round_trips_oracle_order();
@@ -798,21 +678,6 @@ mod tests {
             let compiled = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
                 .expect("pain land compiles");
             assert_eq!(compiled.abilities.len(), 2);
-            assert_eq!(
-                compiled.abilities[1].mechanic_id,
-                "mana.and_controller_damage"
-            );
-            assert!(matches!(
-                compiled.abilities[1].spec.effects.as_slice(),
-                [
-                    crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { .. }),
-                    EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                        kind: (),
-                        amount: crate::NumberExpr::Constant(1),
-                        recipient: crate::EffectRecipient::AbilityController,
-                    })
-                ]
-            ));
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
             let catalog = crate::build_catalog(vec![compiled.clone()], &linked).expect("catalog");
@@ -831,7 +696,6 @@ mod tests {
                 .expect("creature mana ability");
         assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
         let ability = compiled.abilities.first().expect("typed mana ability");
-        assert_eq!(ability.mechanic_id, "mana.and_controller_damage");
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
             Operation::ProposeEvent {
@@ -839,15 +703,5 @@ mod tests {
                 ..
             }
         )));
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, .. }),
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (),
-                    amount: crate::NumberExpr::Constant(1),
-                    recipient: crate::EffectRecipient::AbilityController,
-                })
-            ] if choices == &vec![vec![ManaColor::Black]]
-        ));
     }
 }

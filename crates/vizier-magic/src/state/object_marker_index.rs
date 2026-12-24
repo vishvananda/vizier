@@ -30,6 +30,8 @@ struct ObjectMarkerIndex {
     by_method: BTreeMap<RuleTag, Vec<ObjectId>>,
     tokens: Vec<ObjectId>,
     designations: Vec<ObjectId>,
+    // Keep event deadlines separate from permanent, turn and combat history.
+    designation_deadlines: Vec<(EventSeq, ObjectId)>,
     information_references: Vec<ObjectId>,
     face_down: BTreeMap<RuleTag, Vec<ObjectId>>,
     named_conjured: Vec<ObjectId>,
@@ -103,16 +105,33 @@ impl MagicState {
             .unwrap_or_default()
     }
 
+    /// Permanent designations have already been checked by the printed
+    /// source index. A token, a prepared copy or a marked card in another
+    /// zone still needs the full state-based check, including commander
+    /// return choices. Read all three sets from the same store version.
+    pub(crate) fn no_other_state_based_candidates(
+        &self,
+        game: GameInstanceId,
+        prepared_copy: RuleTag,
+    ) -> bool {
+        self.with_object_markers(game, |index| {
+            index.tokens.is_empty()
+                && !index.by_method.contains_key(&prepared_copy)
+                && index.designations.iter().all(|id| {
+                    self.objects()
+                        .get(*id)
+                        .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+                })
+        }) == Some(true)
+    }
+
     pub(crate) fn has_object_designation_expiring_at(&self, deadline: EventSeq) -> bool {
         self.instances.iter().any(|(game, _)| {
             self.with_object_markers(game, |index| {
-                index.designations.iter().any(|id| {
-                    self.objects().get(*id).is_some_and(|object| {
-                        object.designations.iter().any(|designation| {
-                            designation.duration == super::Duration::UntilEvent(deadline)
-                        })
-                    })
-                })
+                index
+                    .designation_deadlines
+                    .binary_search_by_key(&deadline, |(event, _)| *event)
+                    .is_ok()
             }) == Some(true)
         })
     }
@@ -151,6 +170,7 @@ impl ObjectMarkerIndex {
             by_method: BTreeMap::new(),
             tokens: Vec::new(),
             designations: Vec::new(),
+            designation_deadlines: Vec::new(),
             information_references: Vec::new(),
             face_down: BTreeMap::new(),
             named_conjured: Vec::new(),
@@ -169,6 +189,13 @@ impl ObjectMarkerIndex {
         };
         if !object.designations.is_empty() {
             add(&mut self.designations);
+            for mark in &object.designations {
+                if let super::Duration::UntilEvent(event) = mark.duration
+                    && let Err(position) = self.designation_deadlines.binary_search(&(event, id))
+                {
+                    self.designation_deadlines.insert(position, (event, id));
+                }
+            }
         }
         if may_rebind_information(object) {
             add(&mut self.information_references);
@@ -205,6 +232,8 @@ impl ObjectMarkerIndex {
         remove(&mut self.tokens);
         remove(&mut self.named_conjured);
         remove(&mut self.designations);
+        self.designation_deadlines
+            .retain(|&(_, object)| object != id);
         remove(&mut self.information_references);
         self.face_down.retain(|_, ids| remove(ids));
         self.by_method.retain(|_, ids| remove(ids));

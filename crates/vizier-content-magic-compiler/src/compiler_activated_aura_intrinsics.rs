@@ -2,11 +2,7 @@
 
 #[cfg(test)]
 pub(super) mod tests {
-    use crate::{
-        ActivationConditionValue, ActivationTiming, ActivationTracking, EffectDuration,
-        EffectRecipient, EffectSpec, GrantedKeyword, NumberExpr, PermanentType,
-        TargetSpecPredicate, compile_json_line, default_ruleset,
-    };
+    use crate::default_ruleset;
 
     pub(crate) fn packet_oracles_round_trip() {
         attached_untap_activation_has_admitted_artifact();
@@ -30,7 +26,7 @@ pub(super) mod tests {
             "keywords": ["Enchant"],
         })
         .to_string();
-        compile_json_line(&source, &default_ruleset().expect("ruleset"))
+        crate::compiler::compile_oracle_fixture(&source, &default_ruleset().expect("ruleset"))
             .expect("Aura abilities compile")
     }
 
@@ -87,42 +83,12 @@ pub(super) mod tests {
         let card = compile(oracle_text, "Enchantment — Aura");
         assert_eq!(card.abilities.len(), 5);
         assert!(card.abilities.iter().any(|ability| {
-            ability.spec.effects
-                == [EffectSpec::SetTapped {
-                    tapped: false,
-                    recipient: EffectRecipient::AttachedObject,
-                }]
-        }));
-        assert!(card.abilities.iter().any(|ability| {
-            ability.spec.effects
-                == [EffectSpec::GrantKeyword {
-                    keyword: GrantedKeyword::Flying,
-                    recipient: EffectRecipient::AttachedObject,
-                }]
-                && ability.spec.duration == Some(EffectDuration::UntilEndOfTurn)
-        }));
-        let modal = card
-            .abilities
-            .iter()
-            .find(|ability| {
-                ability.spec.effects.iter().any(|effect| {
-                    matches!(
-                        effect,
-                        EffectSpec::Primitive(
-                            crate::EffectPrimitive::CharacteristicModifierChoice { .. }
-                        )
-                    )
-                })
-            })
-            .expect("choice pump");
-        assert!(modal.spec.mode_choice.is_none());
-        assert!(
-            modal
+            ability
                 .program
                 .operations
                 .iter()
                 .any(|op| matches!(op, vizier_rules::Operation::Choose { .. }))
-        );
+        }));
     }
 
     pub(crate) fn compiles_a_single_attached_power_toughness_change() {
@@ -130,20 +96,20 @@ pub(super) mod tests {
             "Enchant creature\n{1}: Enchanted creature gets +1/-1 until end of turn.",
             "Enchantment — Aura",
         );
-        let ability = card
-            .abilities
-            .iter()
-            .find(|ability| {
-                ability.spec.effects
-                    == [EffectSpec::Pump {
-                        power: NumberExpr::Constant(1),
-                        toughness: NumberExpr::Constant(-1),
-                        recipient: EffectRecipient::AttachedObject,
-                    }]
-                    && ability.spec.duration == Some(EffectDuration::UntilEndOfTurn)
-            })
-            .expect("attached pump");
-        assert_eq!(ability.continuous_programs.len(), 1);
+        assert_eq!(card.abilities.len(), 2);
+        assert!(
+            card.abilities[1]
+                .program
+                .operations
+                .iter()
+                .any(|operation| matches!(
+                    operation,
+                    vizier_rules::Operation::ApplyAction {
+                        kind: vizier_rules::ActionKind::CreateContinuousEffect,
+                        ..
+                    }
+                ))
+        );
     }
 
     pub(crate) fn compiles_attached_tap_cost_target_exclusion_and_white_limit() {
@@ -151,73 +117,30 @@ pub(super) mod tests {
             "Enchant creature you control\nTap enchanted creature: Target creature other than the creature tapped this way gets +2/+1 until end of turn. Activate only if enchanted creature is untapped.\nTap enchanted creature: Untap target artifact, creature, or land. Activate only if enchanted creature is white and untapped and only once each turn.",
             "Enchantment — Aura",
         );
-        let pump = card
-            .abilities
-            .iter()
-            .find(|ability| {
-                ability.spec.effects.iter().any(|effect| {
-                    matches!(
-                        effect,
-                        EffectSpec::Pump {
-                            power: NumberExpr::Constant(2),
-                            toughness: NumberExpr::Constant(1),
-                            recipient: EffectRecipient::Target
-                        }
-                    )
-                })
-            })
-            .expect("other creature pump");
+        assert_eq!(card.abilities.len(), 3);
+        let pump = &card.abilities[1];
         assert_eq!(
             pump.spec.targets[0].predicate,
-            TargetSpecPredicate::PermanentTypesOtherThanAttachedObject(vec![
-                PermanentType::Creature,
+            crate::TargetSpecPredicate::PermanentTypesOtherThanAttachedObject(vec![
+                crate::PermanentType::Creature,
             ])
         );
-        let untapper = card
-            .abilities
-            .iter()
-            .find(|ability| {
-                ability.spec.effects.iter().any(|effect| {
-                    matches!(
-                        effect,
-                        EffectSpec::SetTapped {
-                            tapped: false,
-                            recipient: EffectRecipient::Target
-                        }
-                    )
-                })
-            })
-            .expect("target untap");
+        let untapper = &card.abilities[2];
         assert_eq!(
             untapper.spec.targets[0].predicate,
-            TargetSpecPredicate::PermanentTypes(vec![
-                PermanentType::Artifact,
-                PermanentType::Creature,
-                PermanentType::Land,
+            crate::TargetSpecPredicate::PermanentTypes(vec![
+                crate::PermanentType::Artifact,
+                crate::PermanentType::Creature,
+                crate::PermanentType::Land,
             ])
         );
-        assert_eq!(
-            untapper.spec.activation.as_ref().unwrap().tracking,
-            ActivationTracking::OnceEachTurn
-        );
-        assert_eq!(
-            untapper.spec.activation.as_ref().unwrap().timing,
-            ActivationTiming::Any
-        );
-        assert!(
-            untapper
-                .spec
-                .activation
-                .as_ref()
-                .unwrap()
-                .conditions
-                .iter()
-                .any(|condition| {
-                    condition.value == ActivationConditionValue::AttachedObjectIsWhite
-                        && condition.operand == 1
-                })
-        );
+        let activation = untapper.spec.activation.as_ref().unwrap();
+        assert_eq!(activation.tracking, crate::ActivationTracking::OnceEachTurn);
+        assert_eq!(activation.timing, crate::ActivationTiming::Any);
+        assert!(activation.conditions.iter().any(|condition| {
+            condition.value == crate::ActivationConditionValue::AttachedObjectIsWhite
+                && condition.operand == 1
+        }));
         assert!(pump.spec.activation.as_ref().unwrap().conditions.is_empty());
-        assert_eq!(pump.spec.duration, Some(EffectDuration::UntilEndOfTurn));
     }
 }

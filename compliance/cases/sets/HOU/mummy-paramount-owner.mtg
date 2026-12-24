@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.mummy-paramount-owner";
+case = "On one turn the opponent's Zombie adds nothing and a Zombie of its controller gives Mummy Paramount +1/+1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Mummy Paramount"];
+covers = ["603.2", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 2 };
+  card oracle "99cc909d-3cb2-499c-8231-41418745cd71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; zone = hand; }
+  card oracle "6dc0150d-7145-41e2-bd3d-2564d9d32301" as $tormod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A activate $crypt ability printed 1 targeting A;
+}

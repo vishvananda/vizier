@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.card_layers.teferi_flash_bears";
+case = "Teferi gives a creature card in hand flash so that it is cast on the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-teferi-flash"];
+covers = ["702.8a", "613.1f", "611.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "2b6cbd55-5adc-4a34-ac45-8531705a7ee1" as $teferi { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  checkpoint;
+  A cast $bears;
+}

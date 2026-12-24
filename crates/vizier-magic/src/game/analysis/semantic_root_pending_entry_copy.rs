@@ -1,4 +1,5 @@
-//! Independently recover an as-copy offer from its resolving production effect.
+//! Independently recover an as-copy offer from its resolving production effect
+//! or from the recorded cards of its entry.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{
@@ -28,9 +29,9 @@ pub(super) fn restore(
     }
     let subject = restore_subject(engine, graph, bindings, choice.subject)?;
     let object = match subject {
-        InFlightSubject::ResolutionAbility(object) | InFlightSubject::ResolutionSpell(object) => {
-            object
-        }
+        InFlightSubject::ResolutionAbility(object)
+        | InFlightSubject::ResolutionSpell(object)
+        | InFlightSubject::ReturnEntry(object) => object,
         InFlightSubject::Cast(_)
         | InFlightSubject::CastBack(_)
         | InFlightSubject::ActivatedAbility(_)
@@ -44,13 +45,16 @@ pub(super) fn restore(
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Err(Invalid),
     };
-    if !engine.rules_query().is_resolving_object(object) {
+    let returning = matches!(subject, InFlightSubject::ReturnEntry(_));
+    if !returning && !engine.rules_query().is_resolving_object(object) {
         return Err(Invalid);
     }
+    let seed = graph.recorded_entry_seed(engine, bindings)?;
     let (evaluation, player, candidates) = crate::game::resolution_evaluation::entry_copy::rebuild(
         engine,
-        object,
+        subject,
         &graph.entry_copy_answers(bindings)?,
+        seed,
     )
     .map_err(|_| Invalid)?;
     let mut observed = choice
@@ -73,6 +77,11 @@ pub(super) fn restore(
         candidates,
     )
     .map_err(|_| Invalid)?;
+    if returning {
+        cursor.subject = subject;
+    } else if crate::game::each_player_put_permanent::is_spell(engine, object) {
+        cursor.subject = InFlightSubject::ResolutionSpell(object);
+    }
     cursor.evaluation = Some(evaluation);
     cursor.refresh_hash();
     engine.in_flight = Some(cursor);

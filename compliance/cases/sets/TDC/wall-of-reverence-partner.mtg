@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDC.wall-of-reverence-partner";
+case = "Another creature beside Wall of Reverence attacks while the Wall stays back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Wall of Reverence"];
+covers = ["702.3b", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0810983f-818a-43e6-a7b5-ebe0bc8b9f6a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine] at B;
+}

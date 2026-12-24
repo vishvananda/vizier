@@ -8,7 +8,8 @@ tags = ["miracle", "draw", "casting", "persistence:miracle-turn-draw"];
 covers = ["121.1", "601.2", "603.2", "702.94a", "702.94b"];
 
 state {
- mana A = { blue: 2, white: 1, colorless: 4 };
+ card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+ card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
  zone A.library bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $spare; card oracle "d29551ab-e314-4872-9fc5-fe9a442dc8a9" as $subject; }
  card oracle "b77dfe2a-ebc9-46b0-9134-2ecb2abdd8be" as $source { owner = A; controller = A; zone = battlefield; }
  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }

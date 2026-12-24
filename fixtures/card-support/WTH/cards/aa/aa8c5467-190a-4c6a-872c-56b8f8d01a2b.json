@@ -5,8 +5,16 @@
   "collector_numbers": [
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MMQ.timid-drake-block",
+    "set.MMQ.timid-drake-open",
+    "set.MMQ.timid-drake-owner",
+    "set.MMQ.timid-drake-second"
+  ]
 }

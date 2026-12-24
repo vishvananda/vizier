@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SNC.illuminator-virtuoso";
+case = "Only your own spell targeting Illuminator Virtuoso makes it connive, and it deals damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Illuminator Virtuoso"];
+covers = ["603.2", "701.50a", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 }; mana B = {};
+  card oracle "ed2af15e-955b-43a1-80af-2484be373db3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+  card oracle "31585036-cdc3-47f5-9fc7-913212826f2a" as $bl { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $gg targeting $card;
+  A choose for $card choice 0 = $drawn;
+  A attack [$card] at B hold;
+  A pass priority;
+  B cast $bl targeting $card;
+}

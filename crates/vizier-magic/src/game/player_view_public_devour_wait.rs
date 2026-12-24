@@ -66,6 +66,7 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => false,
     };

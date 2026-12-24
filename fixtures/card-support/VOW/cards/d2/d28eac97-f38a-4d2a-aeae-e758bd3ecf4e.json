@@ -6,8 +6,14 @@
     "241",
     "312"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.VOW.markov-purifier",
+    "set.VOW.markov-purifier-decline"
+  ]
 }

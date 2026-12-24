@@ -11,7 +11,7 @@ use vizier_core::{MatchId, PlayerId};
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 const SUBJECT: &str = "00000000-0000-4000-8000-000000007152";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007152","name":"Generic Blitz Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nBlitz {0}","power":"3","toughness":"3","keywords":["Flash","Blitz"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007152","name":"Generic Blitz Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nBlitz {0}","power":"3","toughness":"3","keywords":["Flash","Blitz"]}"#;
 
 pub(crate) fn cost_election_checkpoint_haste_sacrifice_and_death_draw() {
     for blitzed in [BlitzCost::Unpaid, BlitzCost::Paid] {

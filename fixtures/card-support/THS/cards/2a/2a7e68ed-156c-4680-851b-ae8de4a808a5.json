@@ -5,8 +5,13 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.THS.wavecrash-triton"
+  ]
 }

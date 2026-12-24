@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.timed_rules.atarka_controller_life";
+case = "The controller of Atarka's Command still gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-atarka-controller-life"];
+covers = ["119.7", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1943cbb0-2b12-4450-90af-060b8c8627c3" as $command { owner = A; zone = hand; }
+  mana A = { red: 1, green: 1, white: 2, colorless: 2 };
+  mana B = { white: 2, colorless: 2 };
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $command choosing { mode_group 1 = [mode 1, mode 2]; };
+  checkpoint;
+  A cast $mercy;
+}

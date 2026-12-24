@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NEO.heiko-yamazaki-the-general-two";
+case = "Heiko and a Warrior attack together, so nothing triggers and Heiko tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Heiko Yamazaki, the General"];
+covers = ["506.5", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a4d67f2d-6b0f-4feb-bf7d-90ab4f2e46ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $war { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card, $war] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blk: 2, B: 1];
+}

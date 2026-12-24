@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BFZ.adverse-conditions-mana";
+case = "With no targets the Scion token is still created and it is sacrificed for mana that casts Sol Ring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Adverse Conditions"];
+covers = ["601.2c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7a5a81f7-1597-4972-8565-fd2a5667df99" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+  A activate $created_token_1 ability printed 1;
+  A cast $ring;
+}

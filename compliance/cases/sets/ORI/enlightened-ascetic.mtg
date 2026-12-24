@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ORI.enlightened-ascetic";
+case = "One Ascetic destroys an enchantment and a second one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Enlightened Ascetic"];
+covers = ["603.6a", "115.1d", "603.5", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "8fe257e5-b54a-4e56-8040-d2eaa0bb0a6a" as $a { owner = A; zone = hand; }
+  card oracle "8fe257e5-b54a-4e56-8040-d2eaa0bb0a6a" as $b { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $a;
+  A choose for $a choice 0 = $enchantment;
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = true;
+  A cast $b;
+  A choose for $b choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $b choice 0 = false;
+}

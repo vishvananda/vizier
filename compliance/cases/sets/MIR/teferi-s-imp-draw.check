@@ -1,0 +1,11 @@
+legal;
+turn.active_player = A;
+$card.zone = battlefield;
+$card.phased_out = false;
+$junk.zone = A.graveyard;
+$a1.zone = A.hand;
+$a2.zone = A.hand;
+$a3.zone = A.hand;
+$a4.zone = A.library;
+A.cards_drawn = 2;
+stack.objects = [];

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.grants3.source_color_at_threshold";
+case = "Possessed Aven with seven cards in its graveyard is black and larger, so Doom Blade cannot target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "layers", "color", "threshold", "near-miss", "persistence:grants3-source-color-at-threshold"];
+covers = ["105.3", "613.1e", "613.4c", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "1a5f1670-3e71-4379-90ee-a883c8dc6070" as $aven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $blade { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead0 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead5 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead6 { owner = A; zone = graveyard; }
+  mana B = { black: 1, colorless: 1 };
+}
+
+actions {
+  checkpoint;
+  B cast $blade targeting $aven;
+}

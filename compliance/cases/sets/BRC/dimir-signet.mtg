@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRC.dimir-signet";
+case = "Dimir Signet pays one mana and taps for {U}{B}, which pays for what needs those colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Dimir Signet"];
+covers = ["605.1a", "605.3b", "106.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "7d881c57-0bd9-4c57-aa4a-b10808b86143" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $reach;
+  A cast $ritual;
+}

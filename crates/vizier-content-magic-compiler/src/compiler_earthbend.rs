@@ -1,5 +1,5 @@
 //! CR 701.66: one target animation and one delayed successor return.
-use crate::ability_spec::{one, spell_effects, trigger_ast_with_targets};
+use crate::ability_spec::trigger_ast_with_targets;
 use crate::{
     AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectRecipient, EffectSpec, NumberExpr,
     PermanentType, SourceTapCondition, TargetSpecControllerRelation, TargetSpecOwnerRelation,
@@ -29,21 +29,6 @@ pub(super) fn land_target() -> TargetSpecPredicate {
     }
 }
 
-pub(crate) fn spell_with_effects(
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let targets = effects
-        .iter()
-        .filter(|effect| matches!(effect, EffectSpec::Earthbend { .. }))
-        .map(|_| one(land_target()))
-        .collect();
-    (
-        spell_effects(targets, effects, None),
-        "spell.earthbend",
-        "earthbend",
-    )
-}
-
 pub(crate) fn zone_trigger() -> TriggerSpec {
     TriggerSpec {
         observation_condition: None,
@@ -64,22 +49,6 @@ pub(crate) fn zone_trigger() -> TriggerSpec {
         resolution_payment: None,
         resolution_sacrifice: None,
     }
-}
-
-pub(crate) fn trigger_with_effects(
-    trigger: TriggerSpec,
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    let targets = effects
-        .iter()
-        .filter(|effect| matches!(effect, EffectSpec::Earthbend { .. }))
-        .map(|_| one(land_target()))
-        .collect();
-    (
-        trigger_ast_with_targets(trigger, targets, effects),
-        "trigger.earthbend",
-        "earthbend",
-    )
 }
 
 pub(super) fn prepare(
@@ -112,12 +81,20 @@ pub(super) fn prepare(
     })
 }
 
-pub(super) fn return_ability() -> AbilityAst {
+pub(crate) fn return_trigger() -> TriggerSpec {
     let mut trigger = zone_trigger();
     trigger.subject = TriggerSubject::Any;
     trigger.from_zone = Some(AbilityZone::Battlefield);
     trigger.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;
-    trigger_ast_with_targets(trigger, Vec::new(), vec![EffectSpec::EarthbendReturn])
+    trigger
+}
+
+pub(super) fn return_ability() -> AbilityAst {
+    trigger_ast_with_targets(
+        return_trigger(),
+        Vec::new(),
+        vec![EffectSpec::EarthbendReturn],
+    )
 }
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
@@ -220,7 +197,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     })
 }
 
-fn return_program() -> Program {
+pub(crate) fn return_program() -> Program {
     let object = Register::new(0, ValueType::Object);
     let player = Register::new(1, ValueType::Player);
     let target = Register::new(2, ValueType::Target);
@@ -282,16 +259,6 @@ pub(crate) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
         _ => return false,
     }
     true
-}
-
-pub(crate) fn reminder_mechanic(source: &str, mechanic: &'static str) -> &'static str {
-    if mechanic == "earthbend" && source.contains("(Target land you control becomes") {
-        "earthbend.reminder"
-    } else if mechanic == "earthbend" && source.contains("(To earthbend ") {
-        "earthbend.sequence_reminder"
-    } else {
-        mechanic
-    }
 }
 
 #[cfg(test)]

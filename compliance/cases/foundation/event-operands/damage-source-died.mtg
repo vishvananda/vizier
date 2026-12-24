@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.event_operands.damage_source_died";
+case = "Essence Sliver gives life to the last controller of a Sliver that died in the combat that dealt its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-operands", "persistence:event-operands-damage-source-died"];
+covers = ["510.2", "603.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1f35f5e3-ddd1-4293-96f8-1181bbda77eb" as $essence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metallic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$metallic] at B hold;
+  B block [$bears -> $metallic];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

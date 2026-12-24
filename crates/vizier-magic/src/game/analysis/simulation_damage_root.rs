@@ -38,6 +38,7 @@ pub(super) fn initialize(
         attacking_players: vec![active],
         defending_players: defenders,
         player_attacks: std::collections::BTreeSet::new(),
+        declared_defenders: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: combat.stage,
         attackers: combat
@@ -84,13 +85,13 @@ pub(super) fn initialize(
         // No first/double strike, triggers, blockers-seen effects or past damage
         // consumers exist in the admitted closure. Historical dead references
         // are intentionally not invented. Normal commands leave this step.
-        damage_step: Some(DamageStepState {
+        damage_step: Some(Box::new(DamageStepState {
             kind: DamageStepKind::Regular,
             assignment_phase: crate::state::DamageAssignmentPhase::default(),
             first_step_occurred: false,
             first_step_non_strikers: Vec::new(),
             assignments: Vec::new(),
-        }),
+        })),
     };
     after.record_blockers();
     Ok(Some(MagicEventKind::CombatChanged {

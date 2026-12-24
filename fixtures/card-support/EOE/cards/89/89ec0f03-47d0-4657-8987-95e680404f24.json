@@ -5,8 +5,15 @@
   "collector_numbers": [
     "13"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.EOE.dual-sun-technique",
+    "set.EOE.dual-sun-technique-plain",
+    "set.EOE.dual-sun-technique-theirs"
+  ]
 }

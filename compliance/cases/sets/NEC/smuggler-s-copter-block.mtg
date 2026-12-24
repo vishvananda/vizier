@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.NEC.smuggler-s-copter-block";
+case = "A blocking Smuggler's Copter lets its controller draw one card and then discard one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Smuggler's Copter"];
+covers = ["702.122a", "509.1", "603.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $card ability printed 3 hold choosing { sacrifice = $pilot; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+  B pass priority;
+  A pass priority;
+}

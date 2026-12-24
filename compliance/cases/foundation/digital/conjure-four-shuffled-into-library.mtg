@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.digital.conjure_four_shuffled_into_library";
+case = "The attack trigger of Toralf's Disciple conjures four Lightning Bolt cards into its controller's library, none into a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "digital", "persistence:digital-conjure-four-shuffled-into-library"];
+covers = ["508.1m", "603.2", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5bce8636-aa2f-4f0f-b374-60c1eb1d360a" as $disciple { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$disciple] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

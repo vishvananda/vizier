@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.INV.obsidian-acolyte";
+case = "Obsidian Acolyte blocks a black creature without damage and gives another creature protection from black so that a black spell has no legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Obsidian Acolyte"];
+covers = ["702.16b", "702.16e", "602.2b", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dd1e7e89-72d7-44d7-922c-f08f0b7d5166" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $spell { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell targeting $bear hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $attacker];
+}

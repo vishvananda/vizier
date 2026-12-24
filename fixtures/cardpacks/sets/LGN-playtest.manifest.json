@@ -1,257 +1,731 @@
 {
+  "-3": {
+    "name": "Sliver Token",
+    "cost": "",
+    "type": "Token Creature — Sliver",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Insect Token",
+    "cost": "",
+    "type": "Token Creature — Insect",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Bear Token",
+    "cost": "",
+    "type": "Token Creature — Bear",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Magma Sliver",
+    "cost": "3R",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: Target Sliver creature gets +X/+0 until end of turn, where X is the number of Slivers on the battlefield.\""
+  },
+  "1": {
+    "name": "Warped Researcher",
+    "cost": "4U",
+    "type": "Creature — Human Wizard Mutant",
+    "rules_text": "Whenever a player cycles a card, this creature gains flying and shroud until end of turn."
+  },
+  "2": {
     "name": "Goblin Clearcutter",
     "cost": "3R",
     "type": "Creature — Goblin",
     "rules_text": "{T}, Sacrifice a Forest: Add three mana in any combination of {R} and/or {G}."
   },
-  "1": {
+  "3": {
+    "name": "Phage the Untouchable",
+    "cost": "3BBBB",
+    "type": "Legendary Creature — Avatar Minion",
+    "rules_text": "When Phage enters, if you didn't cast it from your hand, you lose the game.\nWhenever Phage deals combat damage to a creature, destroy that creature. It can't be regenerated.\nWhenever Phage deals combat damage to a player, that player loses the game."
+  },
+  "4": {
     "name": "Akroma, Angel of Wrath",
     "cost": "5WWW",
     "type": "Legendary Creature — Angel",
     "rules_text": "Flying, First strike, Vigilance, Trample, Haste, protection from black and from red"
   },
-  "2": {
+  "5": {
     "name": "Blade Sliver",
     "cost": "2R",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures get +1/+0."
   },
-  "3": {
+  "6": {
+    "name": "Stoic Champion",
+    "cost": "WW",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Whenever a player cycles a card, this creature gets +2/+2 until end of turn."
+  },
+  "7": {
+    "name": "Vile Deacon",
+    "cost": "2BB",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Whenever this creature attacks, it gets +X/+X until end of turn, where X is the number of Clerics on the battlefield."
+  },
+  "8": {
+    "name": "Essence Sliver",
+    "cost": "3W",
+    "type": "Creature — Sliver",
+    "rules_text": "Whenever a Sliver deals damage, its controller gains that much life."
+  },
+  "9": {
+    "name": "Wirewood Hivemaster",
+    "cost": "1G",
+    "type": "Creature — Elf",
+    "rules_text": "Whenever another nontoken Elf enters, you may create a 1/1 green Insect creature token."
+  },
+  "10": {
+    "name": "Havoc Demon",
+    "cost": "5BB",
+    "type": "Creature — Demon",
+    "rules_text": "Flying\nWhen this creature dies, all creatures get -5/-5 until end of turn."
+  },
+  "11": {
     "name": "Mistform Seaswift",
     "cost": "3U",
     "type": "Creature — Illusion",
     "rules_text": "Flying\n{1}: This creature becomes the creature type of your choice until end of turn.\nMorph {1}{U}"
   },
-  "4": {
+  "12": {
+    "name": "Lavaborn Muse",
+    "cost": "3R",
+    "type": "Creature — Spirit",
+    "rules_text": "At the beginning of each opponent's upkeep, if that player has two or fewer cards in hand, this creature deals 3 damage to that player."
+  },
+  "13": {
     "name": "Primoc Escapee",
     "cost": "6U",
     "type": "Creature — Bird Beast",
     "rules_text": "Flying\nCycling {2}"
   },
-  "5": {
+  "14": {
+    "name": "Nantuko Vigilante",
+    "cost": "3G",
+    "type": "Creature — Insect Druid Mutant",
+    "rules_text": "Morph {1}{G}\nWhen this creature is turned face up, destroy target artifact or enchantment."
+  },
+  "15": {
+    "name": "Goblin Turncoat",
+    "cost": "1B",
+    "type": "Creature — Goblin Mercenary",
+    "rules_text": "Sacrifice a Goblin: Regenerate this creature."
+  },
+  "16": {
+    "name": "Withered Wretch",
+    "cost": "BB",
+    "type": "Creature — Zombie Cleric",
+    "rules_text": "{1}: Exile target card from a graveyard."
+  },
+  "17": {
     "name": "Macetail Hystrodon",
     "cost": "6R",
     "type": "Creature — Beast",
     "rules_text": "First strike, Haste\nCycling {3}"
   },
-  "6": {
+  "18": {
+    "name": "Vexing Beetle",
+    "cost": "4G",
+    "type": "Creature — Insect",
+    "rules_text": "This spell can't be countered.\nThis creature gets +3/+3 as long as no opponent controls a creature."
+  },
+  "19": {
     "name": "Deathmark Prelate",
     "cost": "3B",
     "type": "Creature — Human Cleric",
     "rules_text": "{2}{B}, {T}, Sacrifice a Zombie: Destroy target non-Zombie creature. It can't be regenerated. Activate only as a sorcery."
   },
-  "7": {
+  "20": {
+    "name": "Echo Tracer",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Morph {2}{U}\nWhen this creature is turned face up, return target creature to its owner's hand."
+  },
+  "21": {
     "name": "Zombie Brute",
     "cost": "6B",
     "type": "Creature — Zombie",
     "rules_text": "Amplify 1\nTrample"
   },
-  "8": {
+  "22": {
     "name": "Fugitive Wizard",
     "cost": "U",
     "type": "Creature — Human Wizard",
     "rules_text": ""
   },
-  "9": {
+  "23": {
+    "name": "Goblin Dynamo",
+    "cost": "5RR",
+    "type": "Creature — Goblin Mutant",
+    "rules_text": "{T}: This creature deals 1 damage to any target.\n{X}{R}, {T}, Sacrifice this creature: It deals X damage to any target."
+  },
+  "24": {
+    "name": "Keeper of the Nine Gales",
+    "cost": "2U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flying\n{T}, Tap two untapped Birds you control: Return target permanent to its owner's hand."
+  },
+  "25": {
     "name": "Skirk Outrider",
     "cost": "3R",
     "type": "Creature — Goblin",
     "rules_text": "As long as you control a Beast, this creature gets +2/+2 and has trample."
   },
-  "10": {
+  "26": {
+    "name": "Bloodstoke Howler",
+    "cost": "5R",
+    "type": "Creature — Beast",
+    "rules_text": "Morph {6}{R}\nWhen this creature is turned face up, Beast creatures you control get +3/+0 until end of turn."
+  },
+  "27": {
+    "name": "Embalmed Brawler",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "Amplify 1\nWhenever this creature attacks or blocks, you lose 1 life for each +1/+1 counter on it."
+  },
+  "28": {
+    "name": "Clickslither",
+    "cost": "1RRR",
+    "type": "Creature — Insect",
+    "rules_text": "Haste\nSacrifice a Goblin: This creature gets +2/+2 and gains trample until end of turn."
+  },
+  "29": {
+    "name": "Gempalm Incinerator",
+    "cost": "2R",
+    "type": "Creature — Goblin",
+    "rules_text": "Cycling {1}{R}\nWhen you cycle this card, you may have it deal X damage to target creature, where X is the number of Goblins on the battlefield."
+  },
+  "30": {
+    "name": "Gempalm Strider",
+    "cost": "1G",
+    "type": "Creature — Elf",
+    "rules_text": "Cycling {2}{G}{G}\nWhen you cycle this card, Elf creatures get +2/+2 until end of turn."
+  },
+  "31": {
     "name": "Goblin Grappler",
     "cost": "R",
     "type": "Creature — Goblin",
     "rules_text": "Provoke"
   },
-  "11": {
+  "32": {
+    "name": "Frenetic Raptor",
+    "cost": "5R",
+    "type": "Creature — Dinosaur Beast",
+    "rules_text": "Beasts can't block."
+  },
+  "33": {
     "name": "Starlight Invoker",
     "cost": "1W",
     "type": "Creature — Human Cleric Mutant",
     "rules_text": "{7}{W}: You gain 5 life."
   },
-  "12": {
+  "34": {
+    "name": "Timberwatch Elf",
+    "cost": "2G",
+    "type": "Creature — Elf",
+    "rules_text": "{T}: Target creature gets +X/+X until end of turn, where X is the number of Elves on the battlefield."
+  },
+  "35": {
+    "name": "Quick Sliver",
+    "cost": "1G",
+    "type": "Creature — Sliver",
+    "rules_text": "Flash\nAny player may cast Sliver spells as though they had flash."
+  },
+  "36": {
     "name": "Sootfeather Flock",
     "cost": "4B",
     "type": "Creature — Bird",
     "rules_text": "Flying\nMorph {3}{B}"
   },
-  "13": {
+  "37": {
     "name": "Crested Craghorn",
     "cost": "4R",
     "type": "Creature — Goat Beast",
     "rules_text": "Haste\nProvoke"
   },
-  "14": {
+  "38": {
+    "name": "Kilnmouth Dragon",
+    "cost": "5RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Amplify 3\nFlying\n{T}: This creature deals damage equal to the number of +1/+1 counters on it to any target."
+  },
+  "39": {
     "name": "Ridgetop Raptor",
     "cost": "3R",
     "type": "Creature — Dinosaur Beast",
     "rules_text": "Double strike"
   },
-  "15": {
+  "40": {
+    "name": "Noxious Ghoul",
+    "cost": "3BB",
+    "type": "Creature — Zombie",
+    "rules_text": "Whenever this creature or another Zombie enters, all non-Zombie creatures get -1/-1 until end of turn."
+  },
+  "41": {
+    "name": "Daru Mender",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Morph {W}\nWhen this creature is turned face up, regenerate target creature."
+  },
+  "42": {
     "name": "Enormous Baloth",
     "cost": "6G",
     "type": "Creature — Beast",
     "rules_text": ""
   },
-  "16": {
+  "43": {
+    "name": "Totem Speaker",
+    "cost": "4G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Whenever a Beast enters, you may gain 3 life."
+  },
+  "44": {
+    "name": "Drinker of Sorrow",
+    "cost": "2B",
+    "type": "Creature — Horror",
+    "rules_text": "This creature can't block.\nWhenever this creature deals combat damage, sacrifice a permanent."
+  },
+  "45": {
+    "name": "Dreamborn Muse",
+    "cost": "2UU",
+    "type": "Creature — Spirit",
+    "rules_text": "At the beginning of each player's upkeep, that player mills X cards, where X is the number of cards in their hand."
+  },
+  "46": {
     "name": "Blood Celebrant",
     "cost": "B",
     "type": "Creature — Human Cleric",
     "rules_text": "{B}, Pay 1 life: Add one mana of any color."
   },
-  "17": {
+  "47": {
+    "name": "Daru Stinger",
+    "cost": "3W",
+    "type": "Creature — Soldier",
+    "rules_text": "Amplify 1\n{T}: This creature deals damage equal to the number of +1/+1 counters on it to target attacking or blocking creature."
+  },
+  "48": {
+    "name": "Shifting Sliver",
+    "cost": "3U",
+    "type": "Creature — Sliver",
+    "rules_text": "Slivers can't be blocked except by Slivers."
+  },
+  "49": {
+    "name": "Brood Sliver",
+    "cost": "4G",
+    "type": "Creature — Sliver",
+    "rules_text": "Whenever a Sliver deals combat damage to a player, its controller may create a 1/1 colorless Sliver creature token."
+  },
+  "50": {
     "name": "Brontotherium",
     "cost": "4GG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nProvoke"
   },
-  "18": {
+  "51": {
     "name": "Defiant Elf",
     "cost": "G",
     "type": "Creature — Elf",
     "rules_text": "Trample"
   },
-  "19": {
+  "52": {
     "name": "Aven Envoy",
     "cost": "U",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying"
   },
-  "20": {
+  "53": {
+    "name": "Planar Guide",
+    "cost": "W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "{3}{W}, Exile this creature: Exile all creatures. At the beginning of the next end step, return those cards to the battlefield under their owners' control."
+  },
+  "54": {
+    "name": "Patron of the Wild",
+    "cost": "G",
+    "type": "Creature — Elf",
+    "rules_text": "Morph {2}{G}\nWhen this creature is turned face up, target creature gets +3/+3 until end of turn."
+  },
+  "55": {
     "name": "Aven Warhawk",
     "cost": "4W",
     "type": "Creature — Bird Soldier",
     "rules_text": "Amplify 1\nFlying"
   },
-  "21": {
+  "56": {
+    "name": "Daru Sanctifier",
+    "cost": "3W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Morph {1}{W}\nWhen this creature is turned face up, destroy target enchantment."
+  },
+  "57": {
+    "name": "Canopy Crawler",
+    "cost": "3G",
+    "type": "Creature — Beast",
+    "rules_text": "Amplify 1\n{T}: Target creature gets +1/+1 until end of turn for each +1/+1 counter on this creature."
+  },
+  "58": {
     "name": "Rockshard Elemental",
     "cost": "5RR",
     "type": "Creature — Elemental",
     "rules_text": "Double strike\nMorph {4}{R}{R}"
   },
-  "22": {
+  "59": {
+    "name": "Wingbeat Warrior",
+    "cost": "2W",
+    "type": "Creature — Bird Soldier Warrior",
+    "rules_text": "Flying\nMorph {2}{W}\nWhen this creature is turned face up, target creature gains first strike until end of turn."
+  },
+  "60": {
+    "name": "Shaleskin Plower",
+    "cost": "3R",
+    "type": "Creature — Beast",
+    "rules_text": "Morph {4}{R}\nWhen this creature is turned face up, destroy target land."
+  },
+  "61": {
     "name": "Keeneye Aven",
     "cost": "3U",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying\nCycling {2}"
   },
-  "23": {
+  "62": {
     "name": "Earthblighter",
     "cost": "1B",
     "type": "Creature — Human Cleric",
     "rules_text": "{2}{B}, {T}, Sacrifice a Goblin: Destroy target land."
   },
-  "24": {
+  "63": {
     "name": "Plated Sliver",
     "cost": "W",
     "type": "Creature — Sliver",
     "rules_text": "All Sliver creatures get +0/+1."
   },
-  "25": {
+  "64": {
     "name": "Needleshot Gourna",
     "cost": "4GG",
     "type": "Creature — Beast",
     "rules_text": "Reach"
   },
-  "26": {
+  "65": {
+    "name": "Skirk Marauder",
+    "cost": "1R",
+    "type": "Creature — Goblin",
+    "rules_text": "Morph {2}{R}\nWhen this creature is turned face up, it deals 2 damage to any target."
+  },
+  "66": {
+    "name": "Chromeshell Crab",
+    "cost": "4U",
+    "type": "Creature — Crab Beast",
+    "rules_text": "Morph {4}{U}\nWhen this creature is turned face up, you may exchange control of target creature you control and target creature an opponent controls."
+  },
+  "67": {
+    "name": "Unstable Hulk",
+    "cost": "1RR",
+    "type": "Creature — Goblin Mutant",
+    "rules_text": "Morph {3}{R}{R}\nWhen this creature is turned face up, it gets +6/+6 and gains trample until end of turn. You skip your next turn."
+  },
+  "68": {
+    "name": "Dermoplasm",
+    "cost": "2U",
+    "type": "Creature — Shapeshifter",
+    "rules_text": "Flying\nMorph {2}{U}{U}\nWhen this creature is turned face up, you may put a creature card with a morph ability from your hand onto the battlefield face up. If you do, return this creature to its owner's hand."
+  },
+  "69": {
+    "name": "Toxin Sliver",
+    "cost": "3B",
+    "type": "Creature — Sliver",
+    "rules_text": "Whenever a Sliver deals combat damage to a creature, destroy that creature. It can't be regenerated."
+  },
+  "70": {
+    "name": "Voidmage Apprentice",
+    "cost": "1U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Morph {2}{U}{U}\nWhen this creature is turned face up, counter target spell."
+  },
+  "71": {
+    "name": "Imperial Hellkite",
+    "cost": "5RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nMorph {6}{R}{R}\nWhen this creature is turned face up, you may search your library for a Dragon card, reveal it, put it into your hand, then shuffle."
+  },
+  "72": {
+    "name": "Deftblade Elite",
+    "cost": "W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Provoke\n{1}{W}: Prevent all combat damage that would be dealt to and dealt by this creature this turn."
+  },
+  "73": {
+    "name": "Crookclaw Elder",
+    "cost": "5U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flying\nTap two untapped Birds you control: Draw a card.\nTap two untapped Wizards you control: Target creature gains flying until end of turn."
+  },
+  "74": {
     "name": "Stonewood Invoker",
     "cost": "1G",
     "type": "Creature — Elf Mutant",
     "rules_text": "{7}{G}: This creature gets +5/+5 until end of turn."
   },
-  "27": {
+  "75": {
     "name": "Krosan Cloudscraper",
     "cost": "7GGG",
     "type": "Creature — Beast Mutant",
     "rules_text": "At the beginning of your upkeep, sacrifice this creature unless you pay {G}{G}.\nMorph {7}{G}{G}"
   },
-  "28": {
+  "76": {
+    "name": "Aphetto Exterminator",
+    "cost": "2B",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Morph {3}{B}\nWhen this creature is turned face up, target creature gets -3/-3 until end of turn."
+  },
+  "77": {
     "name": "Smokespew Invoker",
     "cost": "2B",
     "type": "Creature — Zombie Mutant",
     "rules_text": "{7}{B}: Target creature gets -3/-3 until end of turn."
   },
-  "29": {
+  "78": {
+    "name": "Berserk Murlodont",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever a Beast becomes blocked, it gets +1/+1 until end of turn for each creature blocking it."
+  },
+  "79": {
+    "name": "Celestial Gatekeeper",
+    "cost": "3WW",
+    "type": "Creature — Bird Cleric",
+    "rules_text": "Flying\nWhen this creature dies, exile it, then return up to two target Bird and/or Cleric permanent cards from your graveyard to the battlefield."
+  },
+  "80": {
+    "name": "Skirk Alarmist",
+    "cost": "1R",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Haste\n{T}: Turn target face-down creature you control face up. At the beginning of the next end step, sacrifice it."
+  },
+  "81": {
+    "name": "Glowrider",
+    "cost": "2W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Noncreature spells cost {1} more to cast."
+  },
+  "82": {
     "name": "Hundroog",
     "cost": "6G",
     "type": "Creature — Beast",
     "rules_text": "Cycling {3}"
   },
-  "30": {
+  "83": {
+    "name": "Spectral Sliver",
+    "cost": "2B",
+    "type": "Creature — Sliver Spirit",
+    "rules_text": "All Sliver creatures have \"{2}: This creature gets +1/+1 until end of turn.\""
+  },
+  "84": {
+    "name": "Crypt Sliver",
+    "cost": "1B",
+    "type": "Creature — Sliver",
+    "rules_text": "All Slivers have \"{T}: Regenerate target Sliver.\""
+  },
+  "85": {
+    "name": "Synapse Sliver",
+    "cost": "4U",
+    "type": "Creature — Sliver",
+    "rules_text": "Whenever a Sliver deals combat damage to a player, its controller may draw a card."
+  },
+  "86": {
+    "name": "Infernal Caretaker",
+    "cost": "3B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Morph {3}{B}\nWhen this creature is turned face up, return all Zombie cards from all graveyards to their owners' hands."
+  },
+  "87": {
+    "name": "Gempalm Polluter",
+    "cost": "5B",
+    "type": "Creature — Zombie",
+    "rules_text": "Cycling {B}{B}\nWhen you cycle this card, you may have target player lose life equal to the number of Zombies on the battlefield."
+  },
+  "88": {
+    "name": "Dripping Dead",
+    "cost": "4BB",
+    "type": "Creature — Zombie",
+    "rules_text": "This creature can't block.\nWhenever this creature deals combat damage to a creature, destroy that creature. It can't be regenerated."
+  },
+  "89": {
     "name": "Covert Operative",
     "cost": "4U",
     "type": "Creature — Human Wizard",
     "rules_text": "This creature can't be blocked."
   },
-  "31": {
+  "90": {
+    "name": "Swooping Talon",
+    "cost": "4WW",
+    "type": "Creature — Bird Soldier",
+    "rules_text": "Flying\n{1}: This creature loses flying until end of turn.\nProvoke"
+  },
+  "91": {
+    "name": "Gempalm Sorcerer",
+    "cost": "2U",
+    "type": "Creature — Human Wizard Sorcerer",
+    "rules_text": "Cycling {2}{U}\nWhen you cycle this card, Wizard creatures gain flying until end of turn."
+  },
+  "92": {
+    "name": "Skinthinner",
+    "cost": "1B",
+    "type": "Creature — Zombie",
+    "rules_text": "Morph {3}{B}{B}\nWhen this creature is turned face up, destroy target nonblack creature. It can't be regenerated."
+  },
+  "93": {
+    "name": "Cephalid Pathmage",
+    "cost": "2U",
+    "type": "Creature — Octopus Wizard",
+    "rules_text": "This creature can't be blocked.\n{T}, Sacrifice this creature: Target creature can't be blocked this turn."
+  },
+  "94": {
     "name": "Glintwing Invoker",
     "cost": "4U",
     "type": "Creature — Human Wizard Mutant",
     "rules_text": "{7}{U}: This creature gets +3/+3 and gains flying until end of turn."
   },
-  "32": {
+  "95": {
+    "name": "Gempalm Avenger",
+    "cost": "5W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Cycling {2}{W}\nWhen you cycle this card, Soldier creatures get +1/+1 and gain first strike until end of turn."
+  },
+  "96": {
     "name": "Akroma's Devoted",
     "cost": "3W",
     "type": "Creature — Human Cleric",
     "rules_text": "Cleric creatures have vigilance."
   },
-  "33": {
+  "97": {
+    "name": "Graveborn Muse",
+    "cost": "2BB",
+    "type": "Creature — Zombie Spirit",
+    "rules_text": "At the beginning of your upkeep, you draw X cards and lose X life, where X is the number of Zombies you control."
+  },
+  "98": {
+    "name": "Riptide Mangler",
+    "cost": "1U",
+    "type": "Creature — Beast",
+    "rules_text": "{1}{U}: This creature's base power becomes equal to target creature's power."
+  },
+  "99": {
+    "name": "Liege of the Axe",
+    "cost": "3W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Vigilance\nMorph {1}{W}\nWhen this creature is turned face up, untap it."
+  },
+  "100": {
     "name": "White Knight",
     "cost": "WW",
     "type": "Creature — Human Knight",
     "rules_text": "First strike\nProtection from black"
   },
-  "34": {
+  "101": {
     "name": "Krosan Vorine",
     "cost": "3G",
     "type": "Creature — Cat Beast",
     "rules_text": "Provoke\nThis creature can't be blocked by more than one creature."
   },
-  "35": {
+  "102": {
     "name": "Lowland Tracker",
     "cost": "4W",
     "type": "Creature — Human Soldier",
     "rules_text": "First strike\nProvoke"
   },
-  "36": {
+  "103": {
+    "name": "Primal Whisperer",
+    "cost": "4G",
+    "type": "Creature — Elf Soldier",
+    "rules_text": "This creature gets +2/+2 for each face-down creature on the battlefield.\nMorph {3}{G}"
+  },
+  "104": {
     "name": "Branchsnap Lorian",
     "cost": "1GG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nMorph {G}"
   },
-  "37": {
+  "105": {
+    "name": "Wall of Hope",
+    "cost": "W",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\nWhenever this creature is dealt damage, you gain that much life."
+  },
+  "106": {
+    "name": "Goblin Lookout",
+    "cost": "1R",
+    "type": "Creature — Goblin",
+    "rules_text": "{T}, Sacrifice a Goblin: Goblin creatures get +2/+0 until end of turn."
+  },
+  "107": {
+    "name": "Sunstrike Legionnaire",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "This creature doesn't untap during your untap step.\nWhenever another creature enters, untap this creature.\n{T}: Tap target creature with mana value 3 or less."
+  },
+  "108": {
     "name": "Glowering Rogon",
     "cost": "5G",
     "type": "Creature — Beast",
     "rules_text": "Amplify 1"
   },
-  "38": {
+  "109": {
+    "name": "Caller of the Claw",
+    "cost": "2G",
+    "type": "Creature — Elf",
+    "rules_text": "Flash\nWhen this creature enters, create a 2/2 green Bear creature token for each nontoken creature put into your graveyard from the battlefield this turn."
+  },
+  "110": {
     "name": "Feral Throwback",
     "cost": "4GG",
     "type": "Creature — Beast",
     "rules_text": "Amplify 2\nProvoke"
   },
-  "39": {
+  "111": {
     "name": "Flamewave Invoker",
     "cost": "2R",
     "type": "Creature — Goblin Mutant",
     "rules_text": "{7}{R}: This creature deals 5 damage to target player or planeswalker."
   },
-  "40": {
+  "112": {
+    "name": "Goblin Firebug",
+    "cost": "1R",
+    "type": "Creature — Goblin",
+    "rules_text": "When this creature leaves the battlefield, sacrifice a land."
+  },
+  "113": {
+    "name": "Hunter Sliver",
+    "cost": "1R",
+    "type": "Creature — Sliver",
+    "rules_text": "All Sliver creatures have provoke."
+  },
+  "114": {
     "name": "Merchant of Secrets",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, draw a card."
   },
-  "41": {
+  "115": {
+    "name": "Riptide Director",
+    "cost": "2UU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{2}{U}{U}, {T}: Draw a card for each Wizard you control."
+  },
+  "116": {
+    "name": "Defender of the Order",
+    "cost": "3W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Morph {W}{W}\nWhen this creature is turned face up, creatures you control get +0/+2 until end of turn."
+  },
+  "117": {
     "name": "Aven Redeemer",
     "cost": "3W",
     "type": "Creature — Bird Cleric",
     "rules_text": "Flying\n{T}: Prevent the next 2 damage that would be dealt to any target this turn."
   },
-  "42": {
+  "118": {
     "name": "Cloudreach Cavalry",
     "cost": "1W",
     "type": "Creature — Human Soldier",

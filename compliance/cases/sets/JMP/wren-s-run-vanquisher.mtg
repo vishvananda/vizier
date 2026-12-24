@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JMP.wren-s-run-vanquisher";
+case = "One copy is cast by revealing an Elf card, one by paying three more, and a third kills a large blocker with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Wren's Run Vanquisher"];
+covers = ["601.2b", "601.2f", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "fe9cdd15-a390-4a1e-bae9-474ce8d355b8" as $first { owner = A; zone = hand; }
+  card oracle "fe9cdd15-a390-4a1e-bae9-474ce8d355b8" as $second { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "fe9cdd15-a390-4a1e-bae9-474ce8d355b8" as $fighter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { sacrifice = $elf; };
+  A cast $second;
+  A attack [$fighter] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $fighter];
+}

@@ -1,0 +1,13 @@
+legal;
+B.life = 26;
+$orn.power = 1;
+$orn.toughness = 2;
+$mem.zone = battlefield;
+$bauble.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Mercenary"];
+$created_token_1.tapped = true;
+battlefield.objects = [$card, $orn, $mem, $bauble, $created_token_1];
+stack.objects = [];

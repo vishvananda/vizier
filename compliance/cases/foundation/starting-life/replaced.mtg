@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.starting_life.replaced";
+case = "Cosmos Elixir gains no life when dredge replaces its draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "starting-life", "persistence:starting-life-replaced"];
+covers = ["103.4", "119.1", "608.2h", "614.6", "702.52a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 24; }
+  card oracle "ed7300f4-831a-4ba4-b5e6-ceba8d079eaa" as $source { owner = A; zone = battlefield; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $dredger { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $dredger choice 0 = true;
+}

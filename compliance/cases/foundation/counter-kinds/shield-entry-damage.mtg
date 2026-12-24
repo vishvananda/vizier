@@ -1,0 +1,26 @@
+# Without the counter the 2 damage is lethal.
+compliance = 5;
+id = "foundation.counter_kinds.shield_entry_damage";
+case = "A creature that enters with a shield counter loses it to the first damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-kinds", "persistence:counter-kinds-shield-entry-damage"];
+covers = ["122.1c", "614.1c", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3cdd795b-13b8-4812-89ee-d248368f915b" as $mate { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { white: 1, red: 4, colorless: 3 };
+}
+
+actions {
+  A cast $mate hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $shock targeting $mate hold;
+  A pass priority;
+  B pass priority;
+}

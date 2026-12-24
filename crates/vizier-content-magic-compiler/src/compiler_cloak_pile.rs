@@ -1,54 +1,5 @@
 //! Typed exile, concealed pile randomization and cloak instructions.
-use crate::{
-    AbilityAst, EffectSpec, TargetSpecPredicate,
-    ability_spec::{one, spell_effects},
-};
-
-pub(crate) fn disguise_subset() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(Vec::new(), vec![disguise_subset_effect()], None),
-        "spell.cloak_disguise_subset",
-        "cloak",
-    )
-}
-
-pub(crate) fn disguise_subset_effect() -> EffectSpec {
-    EffectSpec::Cloak(crate::ability_spec::CloakSpec::DisguiseSubset)
-}
-
-pub(crate) fn force_face_up() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::FaceDownCreature)],
-            vec![EffectSpec::TurnSourceFaceUp {
-                subject: crate::ability_spec::FaceUpSubject::Target,
-            }],
-            None,
-        ),
-        "spell.turn_target_face_up",
-        "cloak.turn_face_up",
-    )
-}
-
-pub(crate) fn target_and_library(
-    target: TargetSpecPredicate,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(target)],
-            vec![EffectSpec::Cloak(
-                crate::ability_spec::CloakSpec::TargetAndLibrary {
-                    count,
-                    tapped: true,
-                },
-            )],
-            None,
-        ),
-        "spell.cloak_target_and_library",
-        "cloak",
-    )
-}
+use crate::EffectSpec;
 
 pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &EffectSpec) -> bool {
     match effect {

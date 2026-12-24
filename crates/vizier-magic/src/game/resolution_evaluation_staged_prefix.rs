@@ -1,0 +1,822 @@
+//! Rebuild a choice that follows completed effects of any kind.
+//!
+//! The completed effects are part of the state. The rebuild moves the cursor
+//! past them and evaluates only the reads that the choice or a later
+//! instruction needs. In a loop over players it also moves to the visit that
+//! waits. `vizier_rules::choice_prefix::staged_choice` states
+//! which programs permit this, for the compiler and for this module.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{
+    Operation, Program, ProposalKind,
+    choice_prefix::{
+        ChoiceBranch, ChoicePosition, StagedChoice, staged_choice, staged_sequence, visit_captures,
+        waiting_positions,
+    },
+};
+
+use super::super::evaluator::RuntimeValue;
+use crate::game::analysis::SemanticRecordedValue;
+use crate::game::{EngineFault, MagicEngine};
+use crate::state::{
+    DecisionValue, EvaluationBlockStep, EvaluationBranch, EvaluationCursor, EvaluationRequest,
+    EvaluationValue, LastKnownId, ObjectReference, ProgramEvaluation, TargetRef,
+};
+
+/// Where a resolution waits, and what a rebuild cannot evaluate again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::game) struct ResolutionRecord {
+    /// The number of the waiting instruction in [`waiting_positions`].
+    pub wait: u32,
+    /// The visit that waits, if a loop over players holds the instruction.
+    pub visit: Option<u32>,
+    /// The earlier answers of one value, in program order.
+    pub answers: Vec<DecisionValue>,
+    /// The objects of the earlier object choices, in program order. Each is
+    /// the exact incarnation that was chosen (rules 400.7 and 608.2h).
+    pub selections: Vec<Vec<ObjectReference>>,
+    /// The values of `StagedChoice::kept`, then of its `kept_captures`.
+    pub values: Vec<RecordedValue>,
+}
+
+/// The value of one register or capture in the record of a pause.
+pub(in crate::game) type RecordedValue = SemanticRecordedValue<ObjectReference>;
+
+/// The one instruction that `terminal` selects.
+fn only_position(
+    program: &Program,
+    terminal: &impl Fn(&Operation) -> bool,
+) -> Option<ChoicePosition> {
+    let mut found = ChoicePosition::find(&program.operations, terminal)?;
+    let position = found.pop()?;
+    found.is_empty().then_some(position)
+}
+
+/// The progress of the resolution that waits in the engine's cursor.
+pub(in crate::game) fn progress(engine: &MagicEngine) -> Option<ResolutionRecord> {
+    let evaluation = engine.in_flight.as_ref()?.evaluation.as_ref()?;
+    // A held discard is rebuilt from the state alone, and the work slices
+    // decide where its cursor stands, so it records no progress.
+    if evaluation.awaits_discard_placement {
+        return None;
+    }
+    evaluated_progress(engine, evaluation)
+}
+
+fn evaluated_progress(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+) -> Option<ResolutionRecord> {
+    let (program, _) = engine.pack.verified_program(evaluation.program)?;
+    if !staged_sequence(program) {
+        return None;
+    }
+    let reached = waiting_position(&evaluation.continuation.cursor)?;
+    let positions = waiting_positions(program)?;
+    // An entry question waits after the choice that it records.
+    let entry = matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::EntryInteger(request)) if request.recorded.is_some()
+    );
+    let wait = positions
+        .iter()
+        .rposition(|candidate| *candidate == reached || entry && candidate.leads_to(&reached))?;
+    let staged = staged_choice(program, &positions[wait])?;
+    let register = |index: u16| {
+        evaluation
+            .continuation
+            .registers
+            .values
+            .get(usize::from(index))?
+            .as_ref()
+    };
+    let answers = staged
+        .answers
+        .into_iter()
+        .map(|answer| DecisionValue::from_evaluation(register(answer.register.index)?, answer.kind))
+        .collect::<Option<_>>()?;
+    let selections = staged
+        .selections
+        .into_iter()
+        .map(|earlier| {
+            let EvaluationValue::ObjectSet(objects) = register(earlier.register.index)? else {
+                return None;
+            };
+            let mut objects = objects.clone();
+            objects.retain(|object| !left_unseen(engine, object));
+            (objects.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).then_some(objects)
+        })
+        .collect::<Option<_>>()?;
+    let registers = staged
+        .kept
+        .iter()
+        .map(|kept| RecordedValue::from_evaluation(register(kept.index)?));
+    // A record of no discard can be absent from the captures.
+    let captures = staged.kept_captures.iter().map(|tag| {
+        let value = evaluation.continuation.state.captures.get(tag);
+        // A locked object that left unseen is absent, as is a capture that
+        // nothing wrote (rule 611.2c).
+        if let Some(EvaluationValue::Target(TargetRef::Object(object))) = value
+            && left_unseen(engine, &ObjectReference::Live(*object))
+        {
+            return Some(RecordedValue::Absent);
+        }
+        value.map_or(Some(RecordedValue::Absent), RecordedValue::from_evaluation)
+    });
+    let mut values: Vec<_> = registers.chain(captures).collect::<Option<_>>()?;
+    for value in &mut values {
+        if let RecordedValue::Objects(objects) = value {
+            objects.retain(|object| !left_unseen(engine, object));
+        }
+    }
+    let visit = if positions[wait].in_loop() {
+        Some(waiting_visit(&evaluation.continuation.cursor)?)
+    } else {
+        None
+    };
+    Some(ResolutionRecord {
+        wait: u32::try_from(wait).ok()?,
+        visit,
+        answers,
+        selections,
+        values,
+    })
+}
+
+/// The recorded progress for this program: from the cursor that waits, or
+/// from the view that the engine is being rebuilt from.
+fn recorded(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> Option<ResolutionRecord> {
+    engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| cursor.evaluation.as_ref())
+        .filter(|waiting| waiting.program == evaluation.program)
+        .map_or_else(
+            || engine.resolution_progress.clone(),
+            |waiting| evaluated_progress(engine, waiting),
+        )
+}
+
+/// The position just before the cursor, or of the loop or group that holds
+/// the cursor.
+pub(super) fn waiting_position(cursor: &EvaluationCursor) -> Option<ChoicePosition> {
+    let next = cursor
+        .frames
+        .last()
+        .map_or(cursor.root_next, |frame| frame.next);
+    let mut branches = Vec::new();
+    for step in cursor.frames.last().map_or(&[][..], |frame| &frame.path) {
+        let at = usize::try_from(step.instruction).ok()?;
+        branches.push((
+            at,
+            match step.branch {
+                EvaluationBranch::Then => ChoiceBranch::Then,
+                EvaluationBranch::Else => ChoiceBranch::Else,
+                EvaluationBranch::Iteration => ChoiceBranch::Each,
+                EvaluationBranch::Simultaneous | EvaluationBranch::ZoneMoveThen => {
+                    return Some(ChoicePosition { branches, at });
+                }
+            },
+        ));
+    }
+    Some(ChoicePosition {
+        branches,
+        at: usize::try_from(next.checked_sub(1)?).ok()?,
+    })
+}
+
+/// The visit of the one loop that holds the cursor.
+fn waiting_visit(cursor: &EvaluationCursor) -> Option<u32> {
+    cursor
+        .frames
+        .iter()
+        .find_map(|frame| frame.iteration.as_ref())?
+        .next
+        .checked_sub(1)
+}
+
+/// The block that the cursor is in, and its next instruction there.
+pub(super) fn place(cursor: &EvaluationCursor) -> (usize, u32) {
+    (
+        cursor.frames.len(),
+        cursor
+            .frames
+            .last()
+            .map_or(cursor.root_next, |frame| frame.next),
+    )
+}
+
+fn move_to(cursor: &mut EvaluationCursor, index: usize) -> Result<(), EngineFault> {
+    let index = u32::try_from(index).map_err(|_| EngineFault::InvalidInFlightCursor)?;
+    *cursor
+        .frames
+        .last_mut()
+        .map_or(&mut cursor.root_next, |frame| &mut frame.next) = index;
+    Ok(())
+}
+
+/// Set a register that the rebuild does not evaluate. The file grows with
+/// each write, so it can end before this register. The condition around the
+/// two bodies of a casting branch is the last register of its program.
+fn store(evaluation: &mut ProgramEvaluation, index: u16, value: Option<EvaluationValue>) {
+    let values = &mut evaluation.continuation.registers.values;
+    let index = usize::from(index);
+    if values.len() <= index {
+        values.resize_with(index + 1, || None);
+    }
+    values[index] = value;
+}
+
+/// Open the branch that holds the choice. The position proves the condition.
+fn enter(
+    program: &Program,
+    evaluation: &mut ProgramEvaluation,
+    index: usize,
+    branch: ChoiceBranch,
+) -> Result<(), EngineFault> {
+    move_to(&mut evaluation.continuation.cursor, index)?;
+    let Operation::If { condition, .. } = evaluation
+        .continuation
+        .next_instruction(program)
+        .map_err(|_| EngineFault::InvalidInFlightCursor)?
+    else {
+        return Err(EngineFault::InvalidInFlightCursor);
+    };
+    store(
+        evaluation,
+        condition.index,
+        Some(RuntimeValue::Bool(branch == ChoiceBranch::Then)),
+    );
+    let step = match branch {
+        ChoiceBranch::Then => EvaluationBranch::Then,
+        ChoiceBranch::Else => EvaluationBranch::Else,
+        ChoiceBranch::Each => return Err(EngineFault::InvalidInFlightCursor),
+    };
+    let cursor = &mut evaluation.continuation.cursor;
+    let (_, instruction) = place(cursor);
+    cursor
+        .advance()
+        .map_err(|_| EngineFault::InvalidInFlightCursor)?;
+    cursor.push_frame(
+        EvaluationBlockStep {
+            instruction,
+            branch: step,
+        },
+        None,
+        None,
+    );
+    Ok(())
+}
+
+/// Open the block of the loop at the visit that waits. The loop itself gives
+/// its players, so the finished visits do not run again.
+fn visit_loop(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    index: usize,
+    visit: u32,
+) -> Result<(), EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    move_to(&mut evaluation.continuation.cursor, index)?;
+    let (depth, _) = place(&evaluation.continuation.cursor);
+    if !matches!(
+        evaluation
+            .continuation
+            .next_instruction(program)
+            .map_err(|_| EngineFault::InvalidInFlightCursor)?,
+        Operation::ForEach { .. }
+    ) {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let work = evaluation
+        .continuation
+        .next_operation_work(engine.pack.ruleset(), program)
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    let chunk = context.resume(engine.rules_query(), object, evaluation, work)?;
+    if chunk.fizzled || chunk.complete || !chunk.effects.is_empty() {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    if evaluation.continuation.cursor.frames.len() != depth + 1 {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let iteration = evaluation
+        .continuation
+        .cursor
+        .frames
+        .last_mut()
+        .and_then(|frame| frame.iteration.as_mut())
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let player = usize::try_from(visit)
+        .ok()
+        .and_then(|visit| iteration.values.get(visit))
+        .cloned()
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    iteration.next = visit
+        .checked_add(1)
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    let item = iteration.item;
+    store(evaluation, item, Some(player));
+    Ok(())
+}
+
+/// An instruction that the linear rebuild evaluates and discards itself.
+fn linear(operation: &Operation) -> bool {
+    super::read_only_operation(operation)
+        || super::committed_prefix_operation(operation)
+        || matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Draw,
+                ..
+            }
+        )
+}
+
+/// Move a new evaluation to its pending choice. The result is false if the
+/// linear rebuild follows the program or the rule does not permit the skip.
+pub(super) fn start(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    terminal: &impl Fn(&Operation) -> bool,
+) -> Result<bool, EngineFault> {
+    start_past(engine, context, object, evaluation, terminal, &linear)
+}
+
+/// `start` for an owner that evaluates the `repeated` instructions itself.
+pub(super) fn start_past(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    terminal: &impl Fn(&Operation) -> bool,
+    repeated: &impl Fn(&Operation) -> bool,
+) -> Result<bool, EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let Some((position, record)) = locate(engine, program, evaluation, terminal)? else {
+        return Ok(false);
+    };
+    // The linear rebuild reads the state again, so it cannot give a value
+    // that the record keeps.
+    if record
+        .as_ref()
+        .is_none_or(|record| record.values.is_empty())
+        && position.branches.is_empty()
+        && program.operations[..position.at]
+            .iter()
+            .all(|operation| repeated(operation) && !terminal(operation))
+    {
+        return Ok(false);
+    }
+    seek(engine, context, object, evaluation, &position, record)
+}
+
+/// The pending choice of the program and the earlier answers: from the record
+/// of the pause, or the one instruction that `terminal` selects.
+fn locate(
+    engine: &MagicEngine,
+    program: &Program,
+    evaluation: &ProgramEvaluation,
+    terminal: &impl Fn(&Operation) -> bool,
+) -> Result<Option<(ChoicePosition, Option<ResolutionRecord>)>, EngineFault> {
+    if let Some(progress) = recorded(engine, evaluation) {
+        let position = recorded_position(program, &progress, terminal)?;
+        Ok(Some((position, Some(progress))))
+    } else {
+        Ok(only_position(program, terminal).map(|position| (position, None)))
+    }
+}
+
+/// Move a new evaluation of a staged sequence past its completed effects, for
+/// an owner that otherwise evaluates from the start to its choice. Such an
+/// evaluation stops at the first effect, so it stays at the start if no effect
+/// precedes the choice.
+pub(super) fn reach(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    terminal: &impl Fn(&Operation) -> bool,
+) -> Result<(), EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    if !staged_sequence(program) {
+        return Ok(());
+    }
+    let (position, record) =
+        locate(engine, program, evaluation, terminal)?.ok_or(EngineFault::InvalidInFlightCursor)?;
+    let blocks = position
+        .blocks(program)
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let next = position
+        .branches
+        .iter()
+        .map(|(index, _)| *index)
+        .chain([position.at]);
+    let from_start = !position.in_loop()
+        && blocks
+            .iter()
+            .zip(next)
+            .all(|(block, next)| block.iter().take(next).all(super::read_only_operation));
+    if from_start || seek(engine, context, object, evaluation, &position, record)? {
+        Ok(())
+    } else {
+        Err(EngineFault::InvalidInFlightCursor)
+    }
+}
+
+/// Give a rebuild that does not replay the program the values that the
+/// record of its pause keeps.
+pub(super) fn restore_recorded(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    let Some(record) = recorded(engine, evaluation) else {
+        return Ok(());
+    };
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let position = recorded_position(program, &record, &|_| true)?;
+    let Some(staged) = staged_choice(program, &position) else {
+        return Ok(());
+    };
+    if record.values.len() != staged.kept.len() + staged.kept_captures.len() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    restore_values(engine, evaluation, &staged, record.values)
+}
+
+fn recorded_position(
+    program: &Program,
+    progress: &ResolutionRecord,
+    terminal: &impl Fn(&Operation) -> bool,
+) -> Result<ChoicePosition, EngineFault> {
+    usize::try_from(progress.wait)
+        .ok()
+        .and_then(|wait| waiting_positions(program)?.into_iter().nth(wait))
+        .filter(|position| {
+            position
+                .blocks(program)
+                .and_then(|blocks| blocks.last()?.get(position.at))
+                .is_some_and(terminal)
+        })
+        .ok_or(EngineFault::InvalidInFlightCursor)
+}
+
+/// Move a new evaluation to the position. The recorded answers and objects
+/// replace the earlier choices, so that no player answers twice.
+fn seek(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    position: &ChoicePosition,
+    record: Option<ResolutionRecord>,
+) -> Result<bool, EngineFault> {
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let Some(staged) = staged_choice(program, position) else {
+        return Ok(false);
+    };
+    // Without a record, no earlier choice can be in the position.
+    let (visit, answers, selections, values) = record.map_or_else(Default::default, |record| {
+        (
+            record.visit,
+            record.answers,
+            record.selections,
+            record.values,
+        )
+    });
+    if visit.is_some() != position.in_loop() {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    if answers.len() != staged.answers.len()
+        || selections.len() != staged.selections.len()
+        || values.len() != staged.kept.len() + staged.kept_captures.len()
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    let captured = values[staged.kept.len()..].to_vec();
+    restore_values(engine, evaluation, &staged, values)?;
+    for (earlier, objects) in staged.selections.iter().zip(selections) {
+        let value = EvaluationValue::ObjectSet(objects);
+        // A later effect reads the capture itself. The latest choice wins.
+        evaluation
+            .continuation
+            .state
+            .captures
+            .insert(earlier.capture, value.clone());
+        store(evaluation, earlier.register.index, Some(value));
+    }
+    for (recorded, value) in staged.answers.iter().zip(answers) {
+        if value.domain().decision_kind() != recorded.kind {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        store(
+            evaluation,
+            recorded.register.index,
+            Some(value.evaluation_value()),
+        );
+    }
+    let cursor = &evaluation.continuation.cursor;
+    if cursor.root_next != 0 || !cursor.frames.is_empty() || cursor.complete {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let mut branches = position.branches.iter();
+    for block in &staged.replay {
+        for &index in block {
+            move_to(&mut evaluation.continuation.cursor, index)?;
+            let (depth, before) = place(&evaluation.continuation.cursor);
+            let work = evaluation
+                .continuation
+                .next_operation_work(engine.pack.ruleset(), program)
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+            let chunk = context.resume(engine.rules_query(), object, evaluation, work)?;
+            if chunk.fizzled
+                || chunk.complete
+                || !chunk.effects.is_empty()
+                || place(&evaluation.continuation.cursor) != (depth, before + 1)
+            {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+        }
+        match (branches.next(), visit) {
+            (Some((index, ChoiceBranch::Each)), Some(visit)) => {
+                visit_loop(engine, context, object, evaluation, *index, visit)?;
+            }
+            (Some((index, branch @ (ChoiceBranch::Then | ChoiceBranch::Else))), _) => {
+                enter(program, evaluation, *index, *branch)?;
+            }
+            (Some((_, ChoiceBranch::Each)), None) => {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            (None, _) => {}
+        }
+    }
+    // The record has each capture as it was at the pause, so it is the last
+    // writer: a replayed or a selected value can be older.
+    restore_captures(engine, evaluation, &staged.kept_captures, captured);
+    move_to(&mut evaluation.continuation.cursor, position.at)?;
+    evaluation
+        .continuation
+        .state
+        .validated_targets
+        .extend(staged.targets);
+    Ok(true)
+}
+
+/// Put the recorded values back into their registers and captures.
+fn restore_values(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    staged: &StagedChoice,
+    values: Vec<RecordedValue>,
+) -> Result<(), EngineFault> {
+    let mut values = values.into_iter();
+    for (register, value) in staged.kept.iter().zip(values.by_ref()) {
+        if !value.has_type(register.value_type) {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        store(
+            evaluation,
+            register.index,
+            value.into_evaluation(&|id| retained_identity(engine, id)),
+        );
+    }
+    restore_captures(engine, evaluation, &staged.kept_captures, values);
+    Ok(())
+}
+
+/// The object that a retained record is about.
+fn retained_identity(engine: &MagicEngine, id: LastKnownId) -> Option<ObjectId> {
+    engine
+        .rules_query()
+        .last_known(id)
+        .map(|known| known.object.id)
+}
+
+fn restore_captures(
+    engine: &MagicEngine,
+    evaluation: &mut ProgramEvaluation,
+    tags: &[u16],
+    values: impl IntoIterator<Item = RecordedValue>,
+) {
+    for (tag, value) in tags.iter().zip(values) {
+        if let Some(value) = value.into_evaluation(&|id| retained_identity(engine, id)) {
+            evaluation.continuation.state.captures.insert(*tag, value);
+        }
+    }
+}
+
+/// Rebuild a pause at a choice of one value from its recorded progress.
+pub(in crate::game) fn rebuild_value(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    if !engine.rules_query().is_resolving_object(object) {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let context = super::context::Context::load(engine.rules_query(), object)?;
+    let mode = super::modal_prefix::position(engine, &context, object, None, &|operation| {
+        matches!(operation, Operation::Choose { .. })
+    })?;
+    let mut evaluation = super::modal_prefix::rebuild(engine, object, mode)?;
+    let progress = recorded(engine, &evaluation).ok_or(EngineFault::InvalidInFlightCursor)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let position = recorded_position(program, &progress, &|operation| {
+        matches!(operation, Operation::Choose { .. })
+    })?;
+    if !seek(
+        engine,
+        &context,
+        object,
+        &mut evaluation,
+        &position,
+        Some(progress),
+    )? {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
+    let work = evaluation
+        .continuation
+        .next_operation_work(engine.pack.ruleset(), program)
+        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    let chunk = context.resume(engine.rules_query(), object, &mut evaluation, work)?;
+    let requests = super::request::evaluated_requests(&chunk.effects, context.controller())
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    if chunk.fizzled
+        || chunk.complete
+        || requests.len() != 1
+        || !matches!(requests.front(), Some(EvaluationRequest::ValueChoice(request))
+            if request.player == chooser)
+    {
+        return Err(EngineFault::InvalidInFlightChoices);
+    }
+    evaluation.requests = requests;
+    super::request::validate(engine, &evaluation)?;
+    Ok(evaluation)
+}
+
+/// Whether a rebuilt evaluation is the one that waits, apart from values that
+/// no later instruction reads.
+pub(in crate::game) fn same_pending(
+    engine: &MagicEngine,
+    rebuilt: &ProgramEvaluation,
+    waiting: &ProgramEvaluation,
+) -> bool {
+    rebuilt == waiting || equivalent(engine, rebuilt, waiting)
+}
+
+/// Whether two evaluations wait at the same choice with the same values. A
+/// value that nothing reads later can differ, and so can the unspent work.
+pub(in crate::game) fn equivalent(
+    engine: &MagicEngine,
+    left: &ProgramEvaluation,
+    right: &ProgramEvaluation,
+) -> bool {
+    let Some((program, _)) = engine.pack.verified_program(left.program) else {
+        return false;
+    };
+    // The cursor is already past the instruction that waits.
+    let Some(position) = waiting_position(&left.continuation.cursor) else {
+        return false;
+    };
+    let Some(staged) = staged_choice(program, &position) else {
+        return false;
+    };
+    let mut first = canonical(engine, left, &staged);
+    let mut second = canonical(engine, right, &staged);
+    // Each visit writes these again, so a value of a finished visit that the
+    // rebuild does not have is dead.
+    for tag in visit_captures(program, &position) {
+        let (first, second) = (
+            &mut first.continuation.state,
+            &mut second.continuation.state,
+        );
+        if first.captures.contains_key(&tag) != second.captures.contains_key(&tag) {
+            first.captures.remove(&tag);
+            second.captures.remove(&tag);
+        }
+        if first.invalid_captures.contains(&tag) != second.invalid_captures.contains(&tag) {
+            first.invalid_captures.remove(&tag);
+            second.invalid_captures.remove(&tag);
+        }
+    }
+    left.program == right.program && first == second
+}
+
+/// Whether this names an object that left a hidden zone. It is a new object
+/// now (rule 400.7), so no later instruction acts on the old one, and no root
+/// can hold the reference.
+fn left_unseen(engine: &MagicEngine, reference: &ObjectReference) -> bool {
+    let query = engine.rules_query();
+    if matches!(reference, ObjectReference::Live(_)) && query.reference_object(reference).is_some()
+    {
+        return false;
+    }
+    let mut resolved = reference.clone();
+    if query.resume_information_reference(&mut resolved).is_none() {
+        return true;
+    }
+    let ObjectReference::LastKnown(id) = resolved else {
+        return false;
+    };
+    let hidden = query.last_known(id).is_some_and(|known| {
+        let location = known.object.location;
+        query
+            .active_game()
+            .regions
+            .get(location.region)
+            .and_then(|region| match location.container {
+                Some(container) => region
+                    .containers
+                    .get(container)
+                    .map(|container| container.visibility),
+                None => Some(region.visibility),
+            })
+            .is_some_and(crate::state::VisibilityPolicy::requires_identity_epoch)
+    });
+    hidden && !engine.public_announced_discard_snapshot(id)
+}
+
+fn canonical(
+    engine: &MagicEngine,
+    value: &ProgramEvaluation,
+    staged: &StagedChoice,
+) -> ProgramEvaluation {
+    // An offer in progress holds the cards that are left. A card that was
+    // played has left the set that the instruction named (rule 608.2g).
+    let offers = matches!(
+        value.requests.front(),
+        Some(EvaluationRequest::DrawCast(request)) if request.offer.is_some()
+    );
+    let live = if offers { &staged.later } else { &staged.live };
+    let mut value = value.clone();
+    let captured = value.continuation.state.captures.values_mut();
+    let registers = value.continuation.registers.values.iter_mut().flatten();
+    for held in registers.chain(captured) {
+        if let EvaluationValue::ObjectSet(objects) = held {
+            objects.retain(|object| !left_unseen(engine, object));
+        }
+    }
+    for (index, slot) in value.continuation.registers.values.iter_mut().enumerate() {
+        if !u16::try_from(index).is_ok_and(|index| live.contains(&index)) {
+            *slot = None;
+        }
+    }
+    // A rebuild does not reach the last registers of a completed effect.
+    let registers = &mut value.continuation.registers.values;
+    registers.truncate(
+        registers
+            .iter()
+            .rposition(Option::is_some)
+            .map_or(0, |last| last + 1),
+    );
+    let state = &mut value.continuation.state;
+    state.invalid_registers.retain(|index| live.contains(index));
+    state
+        .validated_targets
+        .retain(|index| staged.targets.contains(index));
+    if !staged.captures {
+        state.captures.clear();
+        state.invalid_captures.clear();
+    }
+    // The answer replaces these, and the rebuild skips what wrote them.
+    for capture in staged.overwritten {
+        state.captures.remove(&capture.tag);
+        state.invalid_captures.remove(&capture.tag);
+    }
+    // A record of no discard says nothing, so it can also be absent.
+    state.captures.retain(|tag, value| {
+        let empty = matches!(value, EvaluationValue::Int(0))
+            || matches!(value, EvaluationValue::ObjectSet(cards) if cards.is_empty());
+        !empty
+            || !vizier_rules::performed_total_capture(*tag)
+                && ![
+                    vizier_rules::DISCARDED_COUNT_CAPTURE,
+                    vizier_rules::DISCARDED_CARDS_CAPTURE,
+                ]
+                .contains(tag)
+    });
+    state.remaining_work = 0;
+    value
+}

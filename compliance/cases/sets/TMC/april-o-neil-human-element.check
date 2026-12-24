@@ -1,0 +1,11 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 6;
+$created_token_1.subtypes = ["Mutagen"];
+$created_token_2.subtypes = ["Mutagen"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.colors = [];
+battlefield.objects = [$card, $jar, $bears, $created_token_1, $created_token_2];
+A.life = 24;
+stack.objects = [];

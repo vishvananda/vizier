@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.P02.temple-elder-turn";
+case = "On the turn of the opponent the ability cannot be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Temple Elder"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a0ace0db-1bd6-4b30-b0e2-d266967707d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WWK.ruin-ghost";
+case = "Ruin Ghost exiles a land and returns it as a new permanent under the control of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Ruin Ghost"];
+covers = ["406.1", "400.7", "110.2a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "169705c3-32c1-4628-b108-c37ca5f27e24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $land { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land;
+}

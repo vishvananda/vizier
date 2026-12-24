@@ -66,6 +66,7 @@ fn composite_activations_keep_attach_and_detach_pairs() {
             assert_eq!(detach.mechanic_id, "attachment.reconfigure_detach");
             assert_eq!(attach.spec.targets.len(), 1);
             assert!(detach.spec.targets.is_empty());
+            assert_eq!(detach.ordinal, attach.ordinal + 1);
             assert_eq!(attach.spec.activation, detach.spec.activation);
         }
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();

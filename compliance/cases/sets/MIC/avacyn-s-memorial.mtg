@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MIC.avacyn-s-memorial";
+case = "Avacyn's Memorial survives Smelt and saves its controller's other legendary creature, but no ordinary creature and no legendary creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Avacyn's Memorial"];
+covers = ["702.12b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "a8abc5db-4e0b-488d-898a-8109690d5099" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ae8773a3-05f2-4074-9a53-033b0c127235" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $smelt targeting $card;
+  A cast $m1 targeting $legend;
+  A cast $m2 targeting $plain;
+  A cast $m3 targeting $theirs;
+}

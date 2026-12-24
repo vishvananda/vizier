@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_order.dead_card_left_graveyard";
+case = "A dies trigger does not bring back a card that left the graveyard before it resolved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "zone-change", "boundary:recipient-root-order"];
+covers = ["603.6c", "701.24c", "400.7"];
+
+state {
+  card oracle "2392a41a-59d3-4749-be94-4d9df0af9c4c" as $dragon { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "9db5aa54-3deb-45ee-82a2-e88a4367c6d9" as $purge { owner = B; zone = hand; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 1 };
+}
+
+actions {
+  A cast $murder targeting $dragon hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $purge targeting $dragon;
+  A pass priority;
+  B pass priority;
+}

@@ -50,6 +50,7 @@ pub(super) fn collect(
         repeated_cost_payments: std::collections::BTreeMap::new(),
         bargained: false.into(),
         cast_method: Some(CastMethod::Copy),
+        cast_record: None,
         old_object: created,
         old_lki: None,
         successor: Some(created),
@@ -75,7 +76,7 @@ pub(super) fn collect(
             .any(|kind| query.pack.creature_type() == Some(*kind)),
         permanent: false,
         spell: true,
-        permanent_death: observation::PermanentDeath::NotFirst,
+        permanent_departure: observation::PermanentDeparture::default(),
     };
     let empty = ZoneChangeBatch {
         game: query.address().game,
@@ -89,18 +90,15 @@ pub(super) fn collect(
         if source.stack_source || source.last_known {
             continue;
         }
-        for ability in source
-            .abilities
-            .iter()
-            .filter_map(|id| query.pack.catalog().ability(*id))
+        for ability in query
+            .ability_instances(source.old_object, &source.abilities, |ability| {
+                ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::SpellCopied))
+            })
+            .map_err(|_| EngineFault::Characteristics)?
         {
-            if !ability
-                .trigger
-                .as_ref()
-                .is_some_and(|trigger| trigger.observes(TriggerEventKind::SpellCopied))
-            {
-                continue;
-            }
             if observation::spell_cast_matches(
                 query,
                 ability,
@@ -108,13 +106,21 @@ pub(super) fn collect(
                 source.controller,
                 &source.reference,
             )? {
+                let mut captured = vec![TypedValue::Object(observed.reference.clone())];
+                crate::game::trigger_event_values::add_event_player(
+                    query.pack.catalog(),
+                    ability,
+                    TriggerEventKind::SpellCopied,
+                    observed.controller,
+                    &mut captured,
+                )?;
                 output.push(ObservedTrigger {
                     address: source.address,
                     ability: ability.clone(),
                     source: source.reference.clone(),
                     controller: source.controller,
                     caused_by,
-                    captured: vec![TypedValue::Object(observed.reference.clone())],
+                    captured,
                 });
             }
         }

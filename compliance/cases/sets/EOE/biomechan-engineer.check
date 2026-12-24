@@ -1,0 +1,12 @@
+legal;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$left.zone = A.library;
+$created_token_1.subtypes = ["Lander"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Robot"];
+$created_token_2.card_types = ["Artifact", "Creature"];
+$created_token_2.colors = [];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+battlefield.objects = [$card, $created_token_1, $created_token_2];

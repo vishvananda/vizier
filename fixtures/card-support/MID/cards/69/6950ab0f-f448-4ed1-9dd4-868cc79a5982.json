@@ -5,8 +5,14 @@
   "collector_numbers": [
     "43"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.effects.inspected_library_day_change"
+  ],
+  "set_cases": [
+    "set.MID.component-collector",
+    "set.MID.component-collector-night"
+  ]
 }

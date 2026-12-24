@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.sand-strangler-graveyard";
+case = "Sand Strangler deals three damage with only a Desert card in your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Sand Strangler"];
+covers = ["603.4", "603.6a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $dead { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c429716b-bd3a-4060-b8a3-82e3d6aecd88" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

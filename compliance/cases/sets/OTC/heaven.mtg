@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.heaven";
+case = "Heaven damages only fliers, then Earth cast from the graveyard damages only the others and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Heaven // Earth"];
+covers = ["702.127a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "03d3fee8-f7de-4152-8c18-6d279cc6c125" as $split { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $split choosing { mode_group 1 = [mode 1]; variable x = 1; };
+  A cast $split choosing { mode_group 1 = [mode 2]; variable x = 3; };
+}

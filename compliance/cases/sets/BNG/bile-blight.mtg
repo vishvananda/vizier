@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BNG.bile-blight";
+case = "Bile Blight gives the target and each other creature with its name -3/-3 once and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Bile Blight"];
+covers = ["201.2a", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $twin { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "0dd95516-893d-477e-a38c-3cc37c6e7ae0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

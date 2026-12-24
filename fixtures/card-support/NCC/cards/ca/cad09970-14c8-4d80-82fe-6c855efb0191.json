@@ -5,8 +5,16 @@
   "collector_numbers": [
     "243"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.draw_life.fixed_source_attacks"
+  ],
+  "set_cases": [
+    "set.CLB.bloodsoaked-champion",
+    "set.CLB.bloodsoaked-champion-block",
+    "set.CLB.bloodsoaked-champion-noattack",
+    "set.CLB.bloodsoaked-champion-noblock"
+  ]
 }

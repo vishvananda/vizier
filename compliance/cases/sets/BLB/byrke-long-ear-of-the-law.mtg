@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.byrke-long-ear-of-the-law";
+case = "Byrke gives a counter to each of two creatures on entry and doubles the counters of the attacker of its controller that has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Byrke, Long Ear of the Law"];
+covers = ["603.2", "603.6a", "701.10e", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "e9c6e4e6-0c3f-4048-93e6-161a1221ea36" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$own, $foe];
+  A pass priority;
+  B pass priority;
+  A attack [$own, $plain] at B;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.choices4.offered_x_beside_mana_paid";
+case = "Flameblast Dragon's controller pays {X}{R} once and X is what is paid above {R}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-offered-x-beside-mana-paid"];
+covers = ["107.3f", "118.3", "118.12", "603.3", "608.2d"];
+
+state {
+  card oracle "3180ee4f-66d7-4b73-bc10-9ee0c790ec18" as $dragon {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$dragon] at B hold;
+  A choose for $dragon choice 0 = B;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment activate $first;
+  A payment activate $second;
+  A payment activate $third;
+  A payment commit;
+  B block [];
+}

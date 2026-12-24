@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.history3.activation_of_a_permanent_observed";
+case = "An activated ability of an opposing creature triggers the observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["602.2a", "603.2", "109.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "48e8ae59-a234-498e-9dae-bac8d1424ea5" as $armasaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorcerer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  B activate $sorcerer ability printed 1 targeting A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $armasaur choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

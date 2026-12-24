@@ -63,6 +63,18 @@ def table(path=None):
     return _TABLE[key]
 
 
+def reset_open(read):
+    """Whether the Oracle lowering reset is open in the base tree (design/serialized-boundary-admission.md
+    #lowering-reset), so a diff cannot open it for itself.
+
+    While it is open a packet does not move a version: the integrator moves each changed boundary's versions once
+    per batch on the merged tree, and no move needs a migration record. Reset close removes the policy's `reset`
+    entry and appends one record per boundary.
+    """
+    import lowering_reset
+    return lowering_reset.parse(read('base', POLICY))
+
+
 def paths():
     """{boundary: owned paths}, the shape `card_agent_contract.BOUNDARY_PATHS` keeps."""
     return {name: row['paths'] for name, row in table().items()}
@@ -396,7 +408,7 @@ def _require_versions(changed, claimed, moved):
                 'version move is what older readers cannot detect')
 
 
-def _require_migrations(changed, moved, read):
+def _require_migrations(changed, moved, read, required=True):
     base = _json(read, 'base', MIGRATIONS) or []
     new = _json(read, 'new', MIGRATIONS) or []
     if MIGRATIONS in set(changed) and not moved:
@@ -426,7 +438,7 @@ def _require_migrations(changed, moved, read):
                 raise ValueError(f'{MIGRATIONS} record {index} names compatibility test {test}, which is not a '
                                  f'test function under {directory}')
         added[identity] = record
-    missing = sorted(set(moved) - set(added))
+    missing = sorted(set(moved) - set(added)) if required else []
     if missing:
         raise ValueError(f'{", ".join(missing)} moved without a {MIGRATIONS} record from the base value to the '
                          'new one')
@@ -477,13 +489,15 @@ def _require_additive_protos(changed, claimed, read):
             taken.setdefault(block, set()).add(number)
 
 
-def require_obligations(changed, job, read, claimed=None):
+def require_obligations(changed, job, read, claimed=None, merged=False):
     """Hold a diff to its claimed boundaries' obligations; return what moved and the records added.
 
     `read(ref, path)` returns the text of `path` at `ref` in {'base', 'new'} or None; a `TreeReader` also
     answers `contains`, which the migration record's named tests need. Runs after
     `card_agent_contract.require_declared_boundaries`, in the same places. `claimed` defaults to the job's
     `effective` boundaries; the handoff passes the claims alone for a review from before open authority.
+    `merged` marks the integrator's merged diff of a batch, which moves the versions while the lowering reset
+    is open (`reset_open`).
     """
     changed = sorted(set(changed))
     claimed = effective(job, changed) if claimed is None else sorted(claimed)
@@ -492,8 +506,16 @@ def require_obligations(changed, job, read, claimed=None):
             or owned_changes([path], claimed) for path in changed):
         return {'moved': {}, 'migrations': {}}   # nothing a boundary versions changed; read no tree
     moved = _moved(changed, claimed, read)
-    _require_versions(changed, claimed, moved)
-    migrations = _require_migrations(changed, moved, read)
+    reset = reset_open(read)
+    if reset and not merged:
+        if moved:
+            raise ValueError(
+                f'this packet moves {", ".join(sorted(moved))}; while the lowering reset is open the integrator '
+                'moves each changed boundary\'s versions once per batch and a packet does not move them '
+                '(design/serialized-boundary-admission.md#lowering-reset)')
+    else:
+        _require_versions(changed, claimed, moved)
+    migrations = _require_migrations(changed, moved, read, required=not reset)
     _require_additive_protos(changed, claimed, read)
     return {'moved': moved, 'migrations': migrations}
 

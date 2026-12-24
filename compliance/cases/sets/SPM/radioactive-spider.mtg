@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SPM.radioactive-spider";
+case = "One Radioactive Spider is sacrificed to search for the card that is both a Spider and a Hero, and another blocks a flyer and kills it with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Radioactive Spider"];
+covers = ["602.2b", "701.23a", "701.24a", "702.17b", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f15bd5c0-99ff-42c6-8eed-48de6df81b61" as $seeker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f15bd5c0-99ff-42c6-8eed-48de6df81b61" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider_only { owner = A; zone = library; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $hero_only { owner = A; zone = library; }
+  card oracle "8933297c-62f1-4df9-91b8-2d3481db77e5" as $spider_hero { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A activate $seeker ability printed 2;
+  A choose for $seeker choice 0 = $spider_hero;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$dragon] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$blocker -> $dragon];
+}

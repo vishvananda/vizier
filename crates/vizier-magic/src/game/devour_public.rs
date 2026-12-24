@@ -155,6 +155,7 @@ pub(in crate::game) fn validate_history(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Err(EngineFault::InvalidInFlightCursor),

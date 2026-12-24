@@ -128,17 +128,31 @@ fn menace_combat(card: &str, two: bool) -> String {
     let base = include_str!(
         "../../../compliance/cases/foundation/03-combat/menace-rejects-single-blocker.mtg"
     );
-    let source = base.replace(
-        "card @attacker as $attacker",
+    let source = replaced(
+        base,
+        "card \"Boggart Brute\" as $attacker",
         &format!("card \"{card}\" as $attacker"),
     );
     if two {
-        source
-            .replace("\n}\n\nactions {", "\n  card \"Balduvian Bears\" as $second { owner = B; controller = B; zone = battlefield; }\n}\n\nactions {")
-            .replace("B block [$blocker -> $attacker]", "B block [$blocker -> $attacker, $second -> $attacker]")
+        let source = replaced(
+            &source,
+            "\n}\n\nactions {",
+            "\n  card \"Balduvian Bears\" as $second { owner = B; controller = B; zone = battlefield; }\n}\n\nactions {",
+        );
+        replaced(
+            &source,
+            "B block [$blocker -> $attacker]",
+            "B block [$blocker -> $attacker, $second -> $attacker]",
+        )
     } else {
         source
     }
+}
+
+/// A replacement in a case script that changes nothing tests the wrong case.
+fn replaced(source: &str, from: &str, to: &str) -> String {
+    assert!(source.contains(from), "the case no longer has {from:?}");
+    source.replace(from, to)
 }
 
 fn each_catalog_menace_card_refuses_one_and_allows_two_blockers() {

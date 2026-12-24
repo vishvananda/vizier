@@ -3,6 +3,10 @@
 //! A game supplies its query, action and contribution leaves through
 //! [`Leaf`]; operation shapes, registers, captures and capabilities are
 //! encoded here for every game.
+use crate::program_predicate::{decode_predicate, encode_predicate};
+use crate::program_spell_change::{
+    decode_next_spell, decode_spell_change, encode_next_spell, encode_spell_changes,
+};
 use crate::program_tags::{
     decision_tag, decode_decision, decode_iteration_authority, decode_restriction_kind,
     decode_selector, iteration_authority_tag, selector_tag, unknown,
@@ -25,8 +29,23 @@ pub use crate::program_tags::{
 };
 pub use crate::program_values::{decode_capture, decode_register, encode_capture, encode_register};
 
+/// A zone of a counted move; zero names any zone.
+fn decode_history_zone<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<Option<vizier_rules::HistoryZone>, E> {
+    let tag = decoder.u8()?;
+    if tag == 0 {
+        return Ok(None);
+    }
+    vizier_rules::HistoryZone::from_tag(tag)
+        .map(Some)
+        .ok_or_else(|| unknown::<E>("history_zone", tag))
+}
+
 #[path = "program_arithmetic.rs"]
 mod arithmetic;
+#[path = "program_payment.rs"]
+mod payment;
 #[path = "program_rule_operands.rs"]
 mod rule_operands;
 #[path = "program_voting.rs"]
@@ -176,6 +195,96 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             encode_registers(encoder, inputs)?;
             encoder.u16(*maximum);
         }
+        Operation::SelectMatching {
+            out,
+            objects,
+            predicate,
+            inputs,
+            maximum,
+        } => {
+            encoder.u8(41);
+            encode_register(encoder, *out)?;
+            encode_register(encoder, *objects)?;
+            encode_predicate(encoder, predicate)?;
+            encode_registers(encoder, inputs)?;
+            encoder.u16(*maximum);
+        }
+        Operation::SelectEntering {
+            out,
+            objects,
+            predicate,
+            inputs,
+            maximum,
+            owners_control,
+        } => {
+            encoder.u8(58);
+            encode_register(encoder, *out)?;
+            encode_register(encoder, *objects)?;
+            encode_predicate(encoder, predicate)?;
+            encode_registers(encoder, inputs)?;
+            encoder.u16(*maximum);
+            encoder.bool(*owners_control);
+        }
+        Operation::ChooseOutsideCard {
+            player,
+            predicate,
+            inputs,
+            also,
+            top_of_library,
+            reveal,
+            continuation_slot,
+        } => {
+            encoder.u8(55);
+            encode_register(encoder, *player)?;
+            encode_predicate(encoder, predicate)?;
+            encode_registers(encoder, inputs)?;
+            encoder.option(also.as_ref(), |encoder, also| {
+                encode_register(encoder, *also)
+            })?;
+            encoder.bool(*top_of_library);
+            encoder.bool(*reveal);
+            encoder.u16(*continuation_slot);
+        }
+        Operation::CountMoves {
+            out,
+            moves,
+            predicate,
+            inputs,
+        } => {
+            if let Some((from, to)) = moves.plain_moves() {
+                encoder.u8(45);
+                encode_register(encoder, *out)?;
+                encoder.u8(from.map_or(0, vizier_rules::HistoryZone::tag));
+                encoder.u8(to.map_or(0, vizier_rules::HistoryZone::tag));
+            } else {
+                encoder.u8(48);
+                encode_register(encoder, *out)?;
+                for tag in moves.tags() {
+                    encoder.u8(tag);
+                }
+            }
+            encoder.option(predicate.as_ref(), |encoder, predicate| {
+                encode_predicate(encoder, predicate)
+            })?;
+            encode_registers(encoder, inputs)?;
+        }
+        Operation::AggregateObjects {
+            out,
+            objects,
+            measure,
+            reduction,
+            maximum,
+        } => {
+            encoder.u8(42);
+            encode_register(encoder, *out)?;
+            encode_register(encoder, *objects)?;
+            encoder.u8(measure.tag());
+            if let Some(operand) = measure.operand() {
+                encoder.u8(operand);
+            }
+            encoder.u8(reduction.tag());
+            encoder.u16(*maximum);
+        }
         Operation::ValidateTarget {
             target,
             target_spec,
@@ -188,10 +297,7 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             encoder.u8(6);
             encode_registers(encoder, &[*out, *base, *payer])?;
         }
-        Operation::PayCost { out, cost, payer } => {
-            encoder.u8(7);
-            encode_registers(encoder, &[*out, *cost, *payer])?;
-        }
+        Operation::PayCost { out, cost, payer } => payment::encode(encoder, *out, cost, *payer)?,
         Operation::Choose {
             out,
             player,
@@ -217,6 +323,7 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }) => arithmetic::encode(encoder, operation)?,
         Operation::AsTarget { out, input } => encode_as_target(encoder, *out, *input)?,
         Operation::ProposeEvent { kind, inputs } => encode_proposal(encoder, *kind, inputs)?,
@@ -267,6 +374,83 @@ pub fn encode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
         Operation::EmitContribution { kind, inputs } => {
             encoder.u8(22);
             kind.encode(encoder);
+            encode_registers(encoder, inputs)?;
+        }
+        Operation::EmitSpellCostAdjustment {
+            payer,
+            predicate,
+            inputs,
+            amount,
+            increase,
+        } => {
+            encoder.u8(43);
+            encoder.u8(payer.tag());
+            encoder.option(predicate.as_ref(), |encoder, predicate| {
+                encode_predicate(encoder, predicate)
+            })?;
+            encode_registers(encoder, inputs)?;
+            encoder.u32(*amount);
+            encoder.bool(*increase);
+        }
+        Operation::EmitProhibition {
+            act,
+            predicate,
+            inputs,
+        } => {
+            encoder.u8(46);
+            let (act, players) = act.tags();
+            encoder.u8(act);
+            encoder.u8(players);
+            encoder.option(predicate.as_ref(), |encoder, predicate| {
+                encode_predicate(encoder, predicate)
+            })?;
+            encode_registers(encoder, inputs)?;
+        }
+        Operation::ChangeSpell {
+            inputs,
+            next,
+            changes,
+        } => {
+            encoder.u8(50);
+            encode_registers(encoder, inputs)?;
+            encode_next_spell(encoder, next.as_ref())?;
+            encode_spell_changes(encoder, changes)?;
+        }
+        Operation::EmitPlayPermission {
+            permission,
+            predicate,
+            inputs,
+        } => {
+            encoder.u8(47);
+            for tag in permission.tags() {
+                encoder.u8(tag);
+            }
+            encoder.option(predicate.as_ref(), |encoder, predicate| {
+                encode_predicate(encoder, predicate)
+            })?;
+            encode_registers(encoder, inputs)?;
+        }
+        Operation::EmitGraveyardExile {
+            predicate,
+            inputs,
+            cards_only,
+            from_battlefield,
+        } => {
+            encoder.u8(51);
+            encoder.option(predicate.as_ref(), |encoder, predicate| {
+                encode_predicate(encoder, predicate)
+            })?;
+            encode_registers(encoder, inputs)?;
+            encoder.bool(*cards_only);
+            encoder.bool(*from_battlefield);
+        }
+        Operation::EmitDamageRule { rule } => {
+            encoder.u8(49);
+            rule_operands::encode_damage_rule(encoder, rule)?;
+        }
+        Operation::EmitProtection { quality, inputs } => {
+            encoder.u8(44);
+            encode_predicate(encoder, quality)?;
             encode_registers(encoder, inputs)?;
         }
         Operation::EmitRestriction { kind, inputs } => {
@@ -432,6 +616,84 @@ pub fn decode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             inputs: decoder.vec(decode_register)?,
             maximum: decoder.u16()?,
         },
+        58 => Operation::SelectEntering {
+            out: decode_register(decoder)?,
+            objects: decode_register(decoder)?,
+            predicate: decode_predicate(decoder)?,
+            inputs: decoder.vec(decode_register)?,
+            maximum: decoder.u16()?,
+            owners_control: decoder.bool()?,
+        },
+        41 => Operation::SelectMatching {
+            out: decode_register(decoder)?,
+            objects: decode_register(decoder)?,
+            predicate: decode_predicate(decoder)?,
+            inputs: decoder.vec(decode_register)?,
+            maximum: decoder.u16()?,
+        },
+        42 => {
+            let out = decode_register(decoder)?;
+            let objects = decode_register(decoder)?;
+            let tag = decoder.u8()?;
+            let measure = if tag == vizier_rules::COUNTERS_MEASURE_TAG {
+                let kind = decoder.u8()?;
+                vizier_rules::ObjectMeasure::Counters(match kind {
+                    0 => None,
+                    _ => Some(
+                        vizier_rules::CounterKind::from_runtime_tag(i64::from(kind))
+                            .ok_or_else(|| unknown::<E>("counter_kind", kind))?,
+                    ),
+                })
+            } else {
+                vizier_rules::ObjectMeasure::from_tag(tag)
+                    .ok_or_else(|| unknown::<E>("object_number", tag))?
+            };
+            let tag = decoder.u8()?;
+            let reduction = vizier_rules::ObjectReduction::from_tag(tag)
+                .ok_or_else(|| unknown::<E>("object_reduction", tag))?;
+            Operation::AggregateObjects {
+                out,
+                objects,
+                measure,
+                reduction,
+                maximum: decoder.u16()?,
+            }
+        }
+        45 => Operation::CountMoves {
+            out: decode_register(decoder)?,
+            moves: vizier_rules::HistoryMoveQuery::moves(
+                decode_history_zone(decoder)?,
+                decode_history_zone(decoder)?,
+            ),
+            predicate: decoder.option(decode_predicate)?,
+            inputs: decoder.vec(decode_register)?,
+        },
+        48 => {
+            let out = decode_register(decoder)?;
+            let mut tags = [0; 6];
+            for tag in &mut tags {
+                *tag = decoder.u8()?;
+            }
+            // A plain count of moves has one encoding, operation 45.
+            let moves = vizier_rules::HistoryMoveQuery::from_tags(tags)
+                .filter(|moves| moves.plain_moves().is_none())
+                .ok_or_else(|| unknown::<E>("history_query", tags[0]))?;
+            Operation::CountMoves {
+                out,
+                moves,
+                predicate: decoder.option(decode_predicate)?,
+                inputs: decoder.vec(decode_register)?,
+            }
+        }
+        55 => Operation::ChooseOutsideCard {
+            player: decode_register(decoder)?,
+            predicate: decode_predicate(decoder)?,
+            inputs: decoder.vec(decode_register)?,
+            also: decoder.option(decode_register)?,
+            top_of_library: decoder.bool()?,
+            reveal: decoder.bool()?,
+            continuation_slot: decoder.u16()?,
+        },
         5 => Operation::ValidateTarget {
             target: decode_register(decoder)?,
             target_spec: decoder.u32()?,
@@ -440,10 +702,11 @@ pub fn decode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
             let [out, base, payer] = decode_register_array(decoder)?;
             Operation::CalculateCost { out, base, payer }
         }
-        7 => {
-            let [out, cost, payer] = decode_register_array(decoder)?;
-            Operation::PayCost { out, cost, payer }
-        }
+        7 => payment::decode(decoder, false)?,
+        payment::MANDATORY => payment::decode(decoder, true)?,
+        payment::OF_OBJECT => payment::decode_of_object(decoder)?,
+        payment::ANY_AMOUNT => payment::decode_any_amount(decoder)?,
+        payment::REPEATED => payment::decode_repeated(decoder)?,
         8 => {
             let [out, player, options] = decode_register_array(decoder)?;
             Operation::Choose {
@@ -509,6 +772,51 @@ pub fn decode_operation<Q: Leaf<E>, A: Leaf<E> + ProgramAction, C: Leaf<E>, E: F
         },
         22 => Operation::EmitContribution {
             kind: C::decode(decoder)?,
+            inputs: decoder.vec(decode_register)?,
+        },
+        43 => {
+            let tag = decoder.u8()?;
+            Operation::EmitSpellCostAdjustment {
+                payer: vizier_rules::SpellCostPayer::from_tag(tag)
+                    .ok_or_else(|| unknown::<E>("spell_cost_payer", tag))?,
+                predicate: decoder.option(decode_predicate)?,
+                inputs: decoder.vec(decode_register)?,
+                amount: decoder.u32()?,
+                increase: decoder.bool()?,
+            }
+        }
+        46 => {
+            let act = decoder.u8()?;
+            let players = decoder.u8()?;
+            Operation::EmitProhibition {
+                act: vizier_rules::ProhibitedAct::from_tags(act, players)
+                    .ok_or_else(|| unknown::<E>("prohibited_act", act))?,
+                predicate: decoder.option(decode_predicate)?,
+                inputs: decoder.vec(decode_register)?,
+            }
+        }
+        50 => Operation::ChangeSpell {
+            inputs: decoder.vec(decode_register)?,
+            next: decode_next_spell(decoder)?,
+            changes: decoder.vec(decode_spell_change)?,
+        },
+        47 => {
+            let tags = [
+                decoder.u8()?,
+                decoder.u8()?,
+                decoder.u8()?,
+                decoder.u8()?,
+                decoder.u8()?,
+            ];
+            Operation::EmitPlayPermission {
+                permission: vizier_rules::PlayPermission::from_tags(tags)
+                    .ok_or_else(|| unknown::<E>("play_permission", tags[0]))?,
+                predicate: decoder.option(decode_predicate)?,
+                inputs: decoder.vec(decode_register)?,
+            }
+        }
+        44 => Operation::EmitProtection {
+            quality: decode_predicate(decoder)?,
             inputs: decoder.vec(decode_register)?,
         },
         23 => Operation::EmitRestriction {

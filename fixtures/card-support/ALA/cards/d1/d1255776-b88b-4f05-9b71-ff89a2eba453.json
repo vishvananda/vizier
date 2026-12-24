@@ -5,8 +5,16 @@
   "collector_numbers": [
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.ALA.goblin-assault",
+    "set.ALA.goblin-assault-idle",
+    "set.ALA.goblin-assault-theirs",
+    "set.ALA.goblin-assault-theirs-idle"
+  ]
 }

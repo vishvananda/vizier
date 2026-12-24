@@ -36,6 +36,16 @@ impl CanonicalEncode for EntryIntegerInstruction {
             hash.value(object);
             hash.value(defender);
         }
+        hash.bool(self.recorded.is_some());
+        if let Some(recorded) = &self.recorded {
+            hash_len(hash, recorded.len());
+            for object in recorded {
+                hash.value(object);
+            }
+        }
+        if self.copies_settled {
+            hash.bool(true);
+        }
     }
 }
 impl CanonicalEncode for ZoneChangeRequest {
@@ -124,6 +134,14 @@ impl CanonicalEncode for ZoneChangeRequest {
             hash.value(&grant.source);
             hash.u32(grant.ability.index());
         }
+        if let Some(host) = &self.entry_host {
+            hash.bytes(b"vizier.zone-mutation.entry-host.v1");
+            hash.value(host);
+        }
+        if let Some(host) = self.exiled_with {
+            hash.bytes(b"vizier.zone-mutation.exiled-with.v1");
+            hash.value(&host);
+        }
     }
 }
 impl CanonicalEncode for ResolutionMutation {
@@ -138,6 +156,13 @@ impl CanonicalEncode for ResolutionMutation {
                 hash.tag(1);
                 hash.value(target);
                 hash.value(entry);
+            }
+            Self::RevealKnowledge(events) => {
+                hash.tag(17);
+                hash_len(hash, events.len());
+                for event in events {
+                    hash.value(event);
+                }
             }
             Self::Events(events) => {
                 hash.tag(2);
@@ -365,6 +390,10 @@ impl CanonicalEncode for ConditionalZoneMoveFollowup {
                 hash.tag(1);
                 hash.value(entry);
             }
+            Self::EnterAttackingChosen(entry) => {
+                hash.tag(7);
+                hash.value(entry);
+            }
             Self::ZoneChanges(requests) => {
                 hash.tag(2);
                 hash_len(hash, requests.len());
@@ -425,6 +454,7 @@ fn discard_cause(hash: &mut CanonicalHasher, cause: DiscardCause) {
         DiscardCause::Effect => hash.tag(1),
         DiscardCause::Cost => hash.tag(2),
         DiscardCause::TurnBased => hash.tag(3),
+        DiscardCause::Cycling => hash.tag(4),
     }
 }
 fn optional_effect(hash: &mut CanonicalHasher, value: Option<EffectId>) {

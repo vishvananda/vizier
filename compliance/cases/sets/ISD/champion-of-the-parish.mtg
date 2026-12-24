@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ISD.champion-of-the-parish";
+case = "Only another Human you control gives Champion of the Parish one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Champion of the Parish"];
+covers = ["603.2", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "faeaa3eb-6eb8-4621-98c7-0c6f58bbff85" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "faeaa3eb-6eb8-4621-98c7-0c6f58bbff85" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $second;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs;
+}

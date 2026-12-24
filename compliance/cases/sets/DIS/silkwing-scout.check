@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$forest.controller = A;
+$trop.zone = A.library;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "32"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.ALL.phantasmal-sphere",
+    "set.ALL.phantasmal-sphere-declined"
+  ]
 }

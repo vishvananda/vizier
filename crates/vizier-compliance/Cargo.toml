@@ -24,5 +24,8 @@ vizier-magic = { workspace = true, features = ["performance-harness"] }
 vizier-magic-wire.workspace = true
 vizier-protocol = { workspace = true, features = ["reflection"] }
 
+[dev-dependencies]
+vizier-rules.workspace = true
+
 [lints]
 workspace = true

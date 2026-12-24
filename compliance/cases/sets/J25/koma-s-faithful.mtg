@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.koma-s-faithful";
+case = "Faithful gains life by lifelink as it dies in combat, and each player mills three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Koma's Faithful"];
+covers = ["702.15b", "603.6c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d705d77-4b1a-4a17-b3b7-e502f2f6f6e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a_left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

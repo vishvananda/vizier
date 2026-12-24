@@ -159,7 +159,10 @@ mod tests {
             crate::rules_text::characteristic_subtype_name(21),
             Some("Assassin")
         );
-        assert_eq!(crate::rules_text::characteristic_subtype_name(35), None);
+        assert_eq!(
+            crate::rules_text::characteristic_subtype_name(999_999),
+            None
+        );
         crate::card_self_reference::tests::shortened_names_preserve_personal_names_and_remove_titles();
         crate::mana_symbol_count::tests::colored_symbols_count_once_and_ignore_generic_variable_and_snow();
         crate::mana_symbol_count::tag_tests::numeric_tags_keep_scope_and_color_distinct();

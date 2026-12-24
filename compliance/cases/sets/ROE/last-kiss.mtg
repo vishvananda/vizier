@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ROE.last-kiss";
+case = "Last Kiss deals 2 damage to the target creature only and its caster gains 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Last Kiss"];
+covers = ["120.3e", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc59bf58-373d-4562-9a67-0721fcf2f098" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $victim;
+}

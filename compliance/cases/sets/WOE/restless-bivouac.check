@@ -1,0 +1,15 @@
+legal;
+$new.zone = battlefield;
+$new.tapped = true;
+$p.tapped = true;
+$q.tapped = true;
+$x0.tapped = true;
+$card.power = 2;
+$card.toughness = 2;
+$card.colors = [red, white];
+$card.subtypes = ["Ox"];
+$card.card_types = ["Land", "Creature"];
+$mine.counter["+1/+1"] = 1;
+$mine.power = 3;
+$theirs.counter["+1/+1"] = absent;
+B.life = 18;

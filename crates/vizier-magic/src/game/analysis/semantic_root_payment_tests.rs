@@ -8,10 +8,6 @@ const PHANTASMAL_CARD: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000000
 const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 const ATOG: &str = "3095f2cf-05c3-4381-929f-c526b6fc30a7";
 const THOPTER: &str = "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba";
-const PACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
 const CHANNEL: &str = "d1b815d1-2848-40d4-a555-66822d1becbc";
 const HOWLING_MINE: &str = "d26b27db-a567-4631-b4b6-7294222fbdd1";
 const PAID_ANY_COLOR: &str = "00000000-0000-4000-8000-0000000003a1";
@@ -91,7 +87,7 @@ fn paid_mana_color_survives_recipient_payment_rebinding() {
                 activation: crate::ManaAbilityActivation {
                     source,
                     ability_ordinal: 0,
-                    mana_kind: Some(ManaKind::Blue),
+                    mana_kind: Some(ManaKind::Blue.into()),
                     sacrifice: None,
                     counters_removed: None,
                 },
@@ -114,7 +110,7 @@ fn paid_mana_color_survives_recipient_payment_rebinding() {
             .expect("mana ability")
             .activation
             .mana_kind,
-        Some(ManaKind::Blue)
+        Some(ManaKind::Blue.into())
     );
     let (mut root, _) = MagicEngine::from_semantic_graph_with_bindings(
         MatchId([171; 16]),
@@ -138,7 +134,7 @@ fn paid_mana_color_survives_recipient_payment_rebinding() {
         .as_mut()
         .unwrap()
         .activation
-        .mana_kind = Some(ManaKind::Colorless);
+        .mana_kind = Some(ManaKind::Colorless.into());
     assert!(matches!(
         MagicEngine::from_semantic_graph_with_bindings(
             MatchId([172; 16]),
@@ -1127,7 +1123,7 @@ fn departed_upkeep_source_keeps_private_cost_queries_unlinked() {
 
 #[test]
 fn pending_activation_payment_builds_an_independent_recipient_root() {
-    let pack = CardPack::from_artifact(PACK).expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let atog = pack.id_for_oracle(ATOG).expect("Atog");
     let thopter = pack.id_for_oracle(THOPTER).expect("Thopter");
     let forest = pack.id_for_oracle(FOREST).expect("Forest");
@@ -1292,7 +1288,7 @@ fn check_payment_offer_integrity(
                 let Some(offer) = payment.offered_sources.first_mut() else {
                     continue;
                 };
-                offer.mana_kind = Some(crate::state::ManaKind::Colorless);
+                offer.mana_kind = Some(crate::state::ManaKind::Colorless.into());
             }
             1 => {
                 let Some(offer) = payment.offered_special_sources.first_mut() else {

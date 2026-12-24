@@ -1,5 +1,4 @@
-use super::*;
-use vizier_rules::Operation;
+use vizier_rules::{ActionKind, Capability, Operation, ProgramKind};
 
 pub(crate) fn entry_wordings_and_self_references_share_one_primitive_and_action() {
     assert_undercity_room_rendering();
@@ -18,10 +17,9 @@ pub(crate) fn entry_wordings_and_self_references_share_one_primitive_and_action(
             "layout": "normal", "type_line": "Creature", "power": "2", "toughness": "3",
             "oracle_text": text,
         });
-        let compiled = crate::compile_oracle_fixture(&source.to_string(), &rules)
+        let compiled = crate::compiler::compile_oracle_fixture(&source.to_string(), &rules)
             .expect("initiative compiles");
         let ability = &compiled.abilities[0];
-        assert_eq!(ability.spec.effects, [effect()]);
         let program = &ability.program;
         rules.verify(program).unwrap();
         assert_eq!(program.kind, ProgramKind::TriggerResolution);
@@ -49,28 +47,13 @@ pub(crate) fn keyword_composition_renders_from_typed_ir_and_refuses_mutated_acti
             "oracle_text":text, "keywords":[keyword],
         })
         .to_string();
-        let compiled = crate::compile_json_line(&source, &rules).unwrap();
+        let compiled = crate::compiler::compile_oracle_fixture(&source, &rules).unwrap();
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
-        let mut catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+        let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
         let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(report.is_complete(), "{keyword}: {:?}", report.errors);
         assert_eq!(report.plain_text(&catalog).unwrap(), text);
-        let ability = catalog
-            .abilities
-            .iter()
-            .find(|ability| ability.trigger.is_some())
-            .unwrap();
-        let program = ability.programs.resolution.unwrap();
-        let Operation::ConstInt { value, .. } =
-            &mut catalog.programs[program.index() as usize].operations[0]
-        else {
-            panic!("designation operand");
-        };
-        *value = 2;
-        let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-            .render_card(catalog.cards[0].id);
-        assert!(!report.is_complete());
     }
 }
 

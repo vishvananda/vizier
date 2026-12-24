@@ -56,7 +56,9 @@ impl Costs {
         {
             return Some(0);
         }
-        let immediate = if crate::game::mana_damage::deals_damage(engine, activation) {
+        let immediate = if crate::game::mana_damage::deals_damage(engine, activation)
+            || changes_life(engine, activation)
+        {
             effects_loss(
                 player,
                 &engine.mana_effects(activation, None).ok().flatten()?,
@@ -95,6 +97,7 @@ impl Costs {
                     before,
                     after: &after,
                     caused_by: engine.state.next_event,
+                    declaration: false,
                 },
                 &mut triggers,
             )
@@ -114,6 +117,20 @@ impl Costs {
         self.sources.push((activation, loss));
         Some(loss)
     }
+}
+
+/// Whether the mana ability itself changes a life total, as in "add one mana.
+/// Each player loses 1 life".
+fn changes_life(engine: &MagicEngine, activation: ManaAbilityActivation) -> bool {
+    engine
+        .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
+        .and_then(|ability| ability.programs.resolution)
+        .and_then(|program| engine.pack.verified_program(program))
+        .is_some_and(|(program, _)| {
+            program
+                .required_capabilities
+                .contains(&Capability::LifeChangeProposal)
+        })
 }
 
 fn trigger_loss(engine: &MagicEngine, player: PlayerId, trigger: &ObservedTrigger) -> Option<u64> {

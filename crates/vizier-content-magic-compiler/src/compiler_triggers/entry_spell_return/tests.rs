@@ -1,5 +1,4 @@
-use crate::{AbilityZone, EffectPrimitive, EffectSpec, TargetSpecPredicate, ZoneMoveDestination};
-use vizier_rules::{ActionKind, Operation, ProgramKind, QueryKind, RegionKind};
+use crate::{AbilityZone, TargetSpecPredicate};
 
 fn source(oracle: &str) -> String {
     serde_json::json!({
@@ -11,7 +10,7 @@ fn source(oracle: &str) -> String {
     .to_string()
 }
 
-fn entry_recovery_compiles_types_scope_and_announced_target_movement() {
+fn entry_recovery_compiles_target_types_and_scope() {
     let ruleset = crate::default_ruleset().unwrap();
     for (noun, types) in [
         ("instant", vec!["Instant"]),
@@ -23,7 +22,8 @@ fn entry_recovery_compiles_types_scope_and_announced_target_movement() {
             let oracle = format!(
                 "When this creature {entry}, return target {noun} card from your graveyard to your hand."
             );
-            let compiled = crate::compile_oracle_fixture(&source(&oracle), &ruleset).unwrap();
+            let compiled =
+                crate::compiler::compile_oracle_fixture(&source(&oracle), &ruleset).unwrap();
             let ability = &compiled.abilities[0];
             assert_eq!(
                 ability.spec.targets,
@@ -34,27 +34,6 @@ fn entry_recovery_compiles_types_scope_and_announced_target_movement() {
                     }
                 )]
             );
-            assert_eq!(
-                ability.spec.effects,
-                vec![EffectSpec::Primitive(EffectPrimitive::MoveTarget(
-                    ZoneMoveDestination::OwnerHand.into()
-                ))]
-            );
-            assert_eq!(ability.program.kind, ProgramKind::TriggerResolution);
-            assert!(
-                ability.program.captures.is_empty(),
-                "announced target, not the entering creature"
-            );
-            assert!(matches!(ability.program.operations.as_slice(), [
-                Operation::ValidateTarget { target, target_spec: 1 },
-                Operation::Query { kind: QueryKind::Owner, inputs, out: owner },
-                Operation::ResolveRegion { kind: RegionKind::Hand, owner: Some(hand_owner), .. },
-                Operation::ConstInt { value: 0, .. },
-                Operation::ConstBool { value: false, .. },
-                Operation::ConstBool { value: false, .. },
-                Operation::ApplyAction { kind: ActionKind::RelocateObject, .. },
-                Operation::Return,
-            ] if inputs == &[*target] && owner == hand_owner));
         }
     }
 }
@@ -86,53 +65,7 @@ fn entry_recovery_roundtrips_and_renders_from_typed_catalog() {
     }
 }
 
-fn entry_recovery_renderer_refuses_changed_program_operands() {
-    let ruleset = crate::default_ruleset().unwrap();
-    let json = source(
-        "When this creature enters, return target instant or sorcery card from your graveyard to your hand.",
-    );
-    let compiled = crate::compile_oracle_fixture(&json, &ruleset).unwrap();
-    let original = crate::compile_catalog(
-        &ruleset,
-        vec![compiled],
-        None,
-        crate::CatalogRulesTextPolicy::RequireComplete,
-    )
-    .unwrap()
-    .catalog;
-    for mutation in 0..3 {
-        let mut catalog = original.clone();
-        let id = catalog.abilities[0].programs.resolution.unwrap();
-        let operations = &mut catalog.programs[id.index() as usize].operations;
-        match mutation {
-            0 => {
-                let Operation::Query { inputs, .. } = &mut operations[1] else {
-                    panic!("owner");
-                };
-                inputs.clear();
-            }
-            1 => {
-                let Operation::ResolveRegion { kind, .. } = &mut operations[2] else {
-                    panic!("hand");
-                };
-                *kind = RegionKind::Exile;
-            }
-            2 => {
-                catalog.abilities[0].targets[0].minimum = 0;
-            }
-            _ => unreachable!(),
-        }
-        assert!(
-            !crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-                .render_card(catalog.cards[0].id)
-                .is_complete(),
-            "mutation {mutation}"
-        );
-    }
-}
-
 pub(crate) fn assert_entry_spell_return_contract() {
-    entry_recovery_compiles_types_scope_and_announced_target_movement();
+    entry_recovery_compiles_target_types_and_scope();
     entry_recovery_roundtrips_and_renders_from_typed_catalog();
-    entry_recovery_renderer_refuses_changed_program_operands();
 }

@@ -15,7 +15,8 @@ state {
   card "Sylvok Replica" as $enchantment_replica { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
   card "Seal of Cleansing" as $enchantment { owner = B; controller = B; zone = battlefield; }
-  mana A = { green: 2 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

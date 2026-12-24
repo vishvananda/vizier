@@ -5,8 +5,15 @@
   "collector_numbers": [
     "29"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.convoke_buyback",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.M15.return-to-the-ranks",
+    "set.M15.return-to-the-ranks-big",
+    "set.M15.return-to-the-ranks-small"
+  ]
 }

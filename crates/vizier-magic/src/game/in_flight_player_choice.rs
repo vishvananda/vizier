@@ -9,6 +9,8 @@ pub enum PlayerChoicePurpose {
     ResolutionOpponent,
     TargetChooser(StackChoices),
     ResolutionNumber(StackChoices),
+    /// The caster names the opponent who chooses the mode of the spell.
+    ModeChooser(StackChoices),
 }
 
 impl PlayerChoicePurpose {
@@ -26,6 +28,10 @@ impl PlayerChoicePurpose {
             }
             Self::ResolutionNumber(choices) => {
                 hash.tag(2);
+                hash.value(choices);
+            }
+            Self::ModeChooser(choices) => {
+                hash.tag(5);
                 hash.value(choices);
             }
         }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.yisan-the-wanderer-bard";
+case = "Yisan with one verse counter gets a second one and finds only a creature card with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Yisan, the Wanderer Bard"];
+covers = ["602.2b", "122.1", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7f4b0233-a2b0-41a2-8448-2df1f845148c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"verse": 1}; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a_one; card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $a_three; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b_two; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 1;
+}

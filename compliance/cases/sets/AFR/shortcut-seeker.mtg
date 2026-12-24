@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.shortcut-seeker";
+case = "Shortcut Seeker deals combat damage to a player and ventures into the Tomb of Annihilation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Shortcut Seeker"];
+covers = ["510.1b", "603.2", "701.49a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27cfa916-282d-476c-8ee9-ca7f0d84f551" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+}

@@ -1,137 +1,8 @@
-use vizier_rules::ScheduleBoundaryKind;
-
-use crate::{
-    AbilityAst, AbilityZone, EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword,
-    TargetSpecPredicate,
-};
-
-pub(super) fn target_damage_history_rules(
-    activation: crate::ActivationSpec,
-    target: TargetSpecPredicate,
-    power: i64,
-    toughness: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let ast = AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: Vec::new(),
-        targets: vec![crate::ability_spec::one(target)],
-        mode_choice: None,
-        effects: vec![
-            EffectSpec::Pump {
-                power: crate::NumberExpr::Constant(power),
-                toughness: crate::NumberExpr::Constant(toughness),
-                recipient: EffectRecipient::Target,
-            },
-            EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::CantRegenerateDamagedBySource,
-                recipient: EffectRecipient::Target,
-                duration: EffectDuration::UntilEndOfTurn,
-            },
-            EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::ExileDamagedBySourceInsteadOfDying,
-                recipient: EffectRecipient::Target,
-                duration: EffectDuration::UntilEndOfTurn,
-            },
-            EffectSpec::CreateDelayedZoneChangeTrigger {
-                event: crate::DelayedObjectEvent::ZoneChange {
-                    from_zone: AbilityZone::Battlefield,
-                    to_zone: AbilityZone::Any,
-                },
-                subject: EffectRecipient::Target,
-                effect: Box::new(EffectSpec::SacrificeBoundObject),
-            },
-        ],
-        duration: Some(EffectDuration::UntilEndOfTurn),
-    };
-    (
-        ast,
-        "activated.target_pump_damage_history_and_exile",
-        "continuous.target_pump_damage_history_and_exile",
-    )
-}
-
-pub(crate) fn target_pump_keyword_and_mutual_sacrifice(
-    activation: crate::ActivationSpec,
-    target: TargetSpecPredicate,
-    power: i64,
-    toughness: i64,
-    keyword: GrantedKeyword,
-) -> (AbilityAst, &'static str, &'static str) {
-    let effects = vec![
-        EffectSpec::Pump {
-            power: crate::NumberExpr::Constant(power),
-            toughness: crate::NumberExpr::Constant(toughness),
-            recipient: EffectRecipient::Target,
-        },
-        EffectSpec::GrantKeyword {
-            keyword,
-            recipient: EffectRecipient::Target,
-        },
-        EffectSpec::CreateDelayedZoneChangeTrigger {
-            event: crate::DelayedObjectEvent::ZoneChange {
-                from_zone: AbilityZone::Battlefield,
-                to_zone: AbilityZone::Any,
-            },
-            subject: EffectRecipient::Target,
-            effect: Box::new(EffectSpec::SacrificeBoundObject),
-        },
-        EffectSpec::CreateDelayedZoneChangeTrigger {
-            event: crate::DelayedObjectEvent::ZoneChange {
-                from_zone: AbilityZone::Battlefield,
-                to_zone: AbilityZone::Any,
-            },
-            subject: EffectRecipient::Source,
-            effect: Box::new(EffectSpec::SacrificeBoundObject),
-        },
-    ];
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![crate::ability_spec::one(target)],
-            effects,
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.target_pump_keyword_and_mutual_sacrifice",
-        "continuous.target_pump_keyword_and_mutual_sacrifice",
-    )
-}
-
-pub(crate) fn target_keyword_and_sacrifice(
-    activation: crate::ActivationSpec,
-    target: crate::TargetSpecPredicate,
-    keyword: GrantedKeyword,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![crate::ability_spec::one(target)],
-            vec![
-                EffectSpec::GrantKeyword {
-                    keyword,
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::ScheduleEffect {
-                    boundary: ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
-                    unless_paid: None,
-                    effect: crate::ScheduledPayload::CapturedObject {
-                        subject: crate::EffectRecipient::Target,
-                        action: crate::ScheduledObjectAction::SacrificeByAbilityController,
-                    },
-                },
-            ],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.target_grant_keyword_and_sacrifice_next_end_step",
-        "continuous.grant_keyword_and_delayed_sacrifice",
-    )
-}
-
 #[cfg(test)]
 mod tests {
-    use super::*;
-    use crate::{TriggerControllerScope, TriggerStep};
+    use crate::{AbilityZone, GrantedKeyword, TriggerControllerScope, TriggerStep};
 
-    fn compile_primary(text: &str, type_line: &str) -> crate::CompiledAbility {
+    fn compile_card(text: &str, type_line: &str) -> crate::CompiledCard {
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-000000000a48",
             "name": "Generic Delayed Ability Source",
@@ -143,128 +14,178 @@ mod tests {
             "oracle_text": text,
         });
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
-            .unwrap_or_else(|coverage| panic!("{text}: {:?}", coverage.diagnostics));
-        card.abilities.into_iter().next().expect("primary ability")
+        crate::compile_oracle_fixture(&source.to_string(), &ruleset)
+            .unwrap_or_else(|coverage| panic!("{text}: {:?}", coverage.diagnostics))
     }
 
     #[test]
     fn step_target_keyword_clause_is_composed_from_typed_parts() {
         let clause = "At the beginning of your upkeep, target non-Wall creature an opponent controls gains forestwalk until your next upkeep.";
-        let ability = compile_primary(clause, "Creature");
-        let ast = ability.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::TriggeredEffects { trigger, targets, effects, duration, .. }
-                if trigger.step == Some(TriggerStep::Upkeep)
-                    && trigger.controller_scope == TriggerControllerScope::SourceController
-                    && matches!(targets.as_slice(), [crate::TargetSpec {
-                        predicate: TargetSpecPredicate::PermanentCharacteristics {
-                            excluded_subtypes,
-                            controller: crate::TargetSpecControllerRelation::OpponentOfSourceController,
-                            ..
-                        },
-                        ..
-                    }] if excluded_subtypes == &["Wall"])
-                    && matches!(effects.as_slice(), [EffectSpec::GrantKeyword {
-                        keyword: GrantedKeyword::Forestwalk,
-                        recipient: EffectRecipient::Target,
-                    }])
-                    && duration == Some(EffectDuration::UntilNextStep {
-                        player: vizier_rules::DurationPlayer::EffectController,
-                        step: vizier_rules::DurationStep::Upkeep,
-                    })
-        ));
-        assert_eq!(ability.syntax_form, "trigger.step_grant_keyword");
-        assert_eq!(ability.mechanic_id, "continuous.grant_keyword");
+        let card = compile_card(clause, "Creature");
+        let ability = &card.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().expect("trigger");
+        assert_eq!(trigger.step, Some(TriggerStep::Upkeep));
+        assert_eq!(
+            trigger.controller_scope,
+            TriggerControllerScope::SourceController
+        );
+        let crate::TargetSpecPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } = &ability.spec.targets[0].predicate
+        else {
+            panic!("target predicate")
+        };
+        assert_eq!(*domain, vizier_content_magic::TargetObjectDomain::Permanent);
+        let vizier_rules::ObjectPredicate::All(parts) = predicate else {
+            panic!("combined filter")
+        };
+        assert!(parts.contains(&vizier_rules::ObjectPredicate::CardTypes(
+            crate::PermanentType::Creature.runtime_bit()
+        )));
+        assert!(parts.iter().any(|part| matches!(part,
+            vizier_rules::ObjectPredicate::ControlledByOpponentOf(index)
+                if inputs.get(usize::from(*index)) == Some(&crate::TargetSpecPredicateInput::Controller))));
+        assert!(parts.iter().any(|part| matches!(part,
+            vizier_rules::ObjectPredicate::Not(inner)
+                if matches!(inner.as_ref(), vizier_rules::ObjectPredicate::Subtype(index)
+                    if inputs.get(usize::from(*index)) == Some(&crate::TargetSpecPredicateInput::Subtype("Wall".to_owned()))))));
+        assert_keyword(
+            ability,
+            GrantedKeyword::Forestwalk,
+            &vizier_rules::DurationKind::UntilNextStep {
+                player: vizier_rules::DurationPlayer::EffectController,
+                step: vizier_rules::DurationStep::Upkeep,
+            },
+        );
     }
 
     #[test]
     fn beginning_of_combat_source_keyword_uses_the_same_typed_axes() {
         let clause = "At the beginning of combat on your turn, this creature gains banding until end of combat.";
-        let ability = compile_primary(clause, "Creature");
-        let ast = ability.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::TriggeredEffects { trigger, targets, effects, duration, .. }
-                if trigger.step == Some(TriggerStep::BeginningOfCombat)
-                    && targets.is_empty()
-                    && matches!(effects.as_slice(), [EffectSpec::GrantKeyword {
-                        keyword: GrantedKeyword::Banding,
-                        recipient: EffectRecipient::Source,
-                    }])
-                    && duration == Some(EffectDuration::UntilEndOfCombat)
-        ));
-        assert_eq!(ability.syntax_form, "trigger.step_grant_keyword");
-        assert_eq!(ability.mechanic_id, "continuous.grant_keyword");
+        let card = compile_card(clause, "Creature");
+        let ability = &card.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().expect("trigger");
+        assert_eq!(trigger.step, Some(TriggerStep::BeginningOfCombat));
+        assert_eq!(
+            trigger.controller_scope,
+            TriggerControllerScope::SourceController
+        );
+        assert!(ability.spec.targets.is_empty());
+        assert_keyword(
+            ability,
+            GrantedKeyword::Banding,
+            &vizier_rules::DurationKind::UntilEndOfCombat,
+        );
+    }
+
+    fn assert_keyword(
+        ability: &crate::CompiledAbility,
+        keyword: GrantedKeyword,
+        duration: &vizier_rules::DurationKind,
+    ) {
+        assert!(ability.program.operations.iter().any(|op| matches!(op,
+            vizier_rules::Operation::ConstDuration { value, .. } if value == duration)));
+        assert!(ability.continuous_programs.iter().any(|program| {
+            match crate::decode_static_operation(program) {
+                Ok(crate::StaticOperation::GrantKeyword { keyword: actual, .. }) => actual == keyword,
+                Ok(crate::StaticOperation::GrantCapturedKeyword { keyword_capture, .. }) => {
+                    ability.program.operations.iter().any(|op| matches!(op,
+                        vizier_rules::Operation::Capture { capture_tag, value }
+                            if *capture_tag == keyword_capture && ability.program.operations.iter().any(|constant| matches!(constant,
+                                vizier_rules::Operation::ConstInt { out, value: tag } if out == value && *tag == keyword.runtime_tag()))))
+                }
+                _ => false,
+            }
+        }));
+        assert!(ability.verification.worst_case_work > 0);
     }
 
     #[test]
     fn target_pump_sacrifices_keep_typed_delayed_bindings() {
-        let ability = compile_primary(
+        let card = compile_card(
             "{3}, {T}: Target creature you control gets +3/+3 until end of turn. Its controller sacrifices it at the beginning of the next end step.",
             "Artifact",
         );
-        let ast = ability.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::ActivatedEffects {
-                effects,
-                duration: Some(EffectDuration::UntilEndOfTurn),
+        let ability = &card.abilities[0];
+        assert!(
+            ability
+                .spec
+                .activation
+                .as_ref()
+                .expect("activation")
+                .taps_source
+        );
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ConstDuration {
+                value: vizier_rules::DurationKind::UntilEndOfTurn,
                 ..
-            } if matches!(effects.as_slice(), [
-                EffectSpec::Pump {
-                    power: crate::NumberExpr::Constant(3),
-                    toughness: crate::NumberExpr::Constant(3),
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::ScheduleEffect {
-                boundary: ScheduleBoundaryKind {
-                        step: vizier_rules::ScheduleStep::End,
-                        player: None,
-                    },
-                unless_paid: None,
-                effect: crate::ScheduledPayload::CapturedObject {
-                    subject: crate::EffectRecipient::Target,
-                    action: crate::ScheduledObjectAction::SacrificeByObjectController,
-                },
-            },
-            ])
-        ));
+            }
+        )));
+        assert!(ability.continuous_programs.iter().any(|program| matches!(
+            crate::decode_static_operation(program),
+            Ok(crate::StaticOperation::ModifyConstantPowerToughness {
+                power: 3,
+                toughness: 3,
+                ..
+            })
+        )));
+        assert!(ability.program.operations.iter().any(|op| matches!(op,
+            vizier_rules::Operation::ConstScheduleBoundary { value, .. }
+                if *value == vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End))));
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ScheduleProgram,
+                ..
+            }
+        )));
+
+        let child = &card.abilities[1];
         assert_eq!(
-            ability.syntax_form,
-            "activated.target_pump_and_sacrifice_next_end_step"
+            ability.link.as_ref().unwrap().group,
+            child.link.as_ref().unwrap().group
         );
-        assert_eq!(
-            ability.mechanic_id,
-            "continuous.target_pump_and_delayed_sacrifice"
-        );
+        assert!(child.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::SacrificeObject,
+                ..
+            }
+        )));
 
         let source = r#"{"oracle_id":"a1f6df2a-fc97-44d4-a0d1-902d8df94002","name":"Kjeldoran Elite Guard","layout":"normal","mana_cost":"{3}{W}","type_line":"Creature — Human Soldier","oracle_text":"{T}: Target creature gets +2/+2 until end of turn. When that creature leaves the battlefield this turn, sacrifice this creature. Activate only during combat.","power":"2","toughness":"2"}"#;
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("combat-only pump");
-        let activated = compiled
-            .abilities
-            .iter()
-            .find(|ability| {
-                ability.mechanic_id == "continuous.target_pump_and_delayed_source_sacrifice"
-            })
-            .expect("combat-only activated ability");
-        assert!(matches!(
-            activated.spec.effects.as_slice(),
-            [
-                EffectSpec::Pump { .. },
-                EffectSpec::CreateDelayedZoneChangeTrigger {
-                    event: crate::DelayedObjectEvent::ZoneChange {
-                        from_zone: AbilityZone::Battlefield,
-                        to_zone: AbilityZone::Any,
-                    },
-                    subject: EffectRecipient::Target,
-                    effect,
-                },
-            ] if matches!(effect.as_ref(), EffectSpec::SacrificeBoundObject)
-        ));
+        let [activated, child] = compiled.abilities.as_slice() else {
+            panic!("activation and its delayed trigger")
+        };
+        assert_eq!(
+            activated.link.as_ref().unwrap().group,
+            child.link.as_ref().unwrap().group
+        );
+        assert!(activated.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+                ..
+            }
+        )));
+        let trigger = child.spec.trigger.as_ref().unwrap();
+        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.to_zone, None);
+        // The created ability sacrifices its source as a printed one does.
+        assert!(child.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::SacrificeObject,
+                ..
+            }
+        )));
         let activation = activated.spec.activation.as_ref().expect("activation");
         assert_eq!(activation.timing, crate::ActivationTiming::Combat);
         assert!(activation.taps_source);
@@ -272,35 +193,43 @@ mod tests {
 
     #[test]
     fn target_death_source_destroy_compiles_without_card_identity_dispatch() {
-        let ability = compile_primary(
+        let card = compile_card(
             "{2}, {T}: Target creature gains islandwalk until end of turn. When that creature dies this turn, destroy this artifact.",
             "Artifact",
         );
-        let ast = ability.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::ActivatedEffects { activation, effects, .. }
-                if activation.taps_source
-                    && matches!(effects.as_slice(), [
-                        EffectSpec::GrantKeyword { keyword: GrantedKeyword::Islandwalk, .. },
-                        EffectSpec::CreateDelayedZoneChangeTrigger {
-                            event: crate::DelayedObjectEvent::ZoneChange {
-                                from_zone: AbilityZone::Battlefield,
-                                to_zone: AbilityZone::Graveyard,
-                            },
-                            subject: EffectRecipient::Target,
-                            ..
-                        }
-                    ])
-        ));
-        assert_eq!(
-            ability.syntax_form,
-            "activated.grant_keyword_and_destroy_source_when_target_dies"
+        let ability = &card.abilities[0];
+        assert!(
+            ability
+                .spec
+                .activation
+                .as_ref()
+                .expect("activation")
+                .taps_source
         );
-        assert_eq!(
-            ability.mechanic_id,
-            "continuous.grant_keyword_and_delayed_source_destroy_on_target_death"
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert_keyword(
+            ability,
+            GrantedKeyword::Islandwalk,
+            &vizier_rules::DurationKind::UntilEndOfTurn,
         );
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+                ..
+            }
+        )));
+        let child = &card.abilities[1];
+        let trigger = child.spec.trigger.as_ref().expect("delayed trigger");
+        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.to_zone, Some(AbilityZone::Graveyard));
+        assert!(child.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::DestroyObject,
+                ..
+            }
+        )));
         source_leaves_delayed_target_destroy_keeps_no_regeneration_typed();
     }
 
@@ -311,96 +240,73 @@ mod tests {
         )
         .expect("source-release schedule");
         let ability = &compiled.abilities[0];
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::ActivatedEffects {
-                effects,
-                duration: Some(EffectDuration::UntilEndOfTurn),
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert_keyword(
+            ability,
+            GrantedKeyword::Islandwalk,
+            &vizier_rules::DurationKind::UntilEndOfTurn,
+        );
+        let child = &compiled.abilities[1];
+        let trigger = child.spec.trigger.as_ref().expect("delayed trigger");
+        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.to_zone, None);
+        assert!(child.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::DestroyObject,
                 ..
-            } if matches!(effects.as_slice(), [
-                EffectSpec::GrantKeyword {
-                    keyword: GrantedKeyword::Islandwalk,
-                    recipient: EffectRecipient::Target,
-                },
-                EffectSpec::CreateDelayedZoneChangeTrigger {
-                    event: crate::DelayedObjectEvent::ZoneChange {
-                        from_zone: AbilityZone::Battlefield,
-                        to_zone: AbilityZone::Any,
-                    },
-                    subject: EffectRecipient::Source,
-                    effect,
-                },
-            ] if matches!(effect.as_ref(), EffectSpec::DestroyObject {
-                recipient: EffectRecipient::Target,
-                regeneration_allowed: false,
-            }))
-        ));
-        assert_eq!(
-            ability.syntax_form,
-            "activated.grant_keyword_and_destroy_target_when_source_leaves"
-        );
-        assert_eq!(
-            ability.mechanic_id,
-            "continuous.grant_keyword_and_delayed_target_destroy_on_source_leaves"
-        );
+            }
+        )));
+        assert!(child.program.operations.iter().any(|op| matches!(op,
+            vizier_rules::Operation::ApplyAction { kind: vizier_rules::ActionKind::DestroyObject, inputs, .. }
+                if child.program.operations.iter().any(|value| matches!(value,
+                    vizier_rules::Operation::ConstBool { out, value: false } if inputs.get(1) == Some(out))))));
         let program = &ability.program;
-        assert_eq!(program.parameters.len(), 3);
-        assert_eq!(program.captures.len(), 2);
-        assert!(matches!(
-            program.operations.as_slice(),
-            [
-                vizier_rules::Operation::ValidateTarget { .. },
-                vizier_rules::Operation::Capture { capture_tag: 0, .. },
-                vizier_rules::Operation::Capture { capture_tag: 1, .. },
-                vizier_rules::Operation::ConstDuration { .. },
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::CreateContinuousEffect,
-                    ..
-                },
-                vizier_rules::Operation::AsTarget { .. },
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
-                    ..
-                },
-                vizier_rules::Operation::Return,
-            ]
-        ));
+        assert!(program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+                ..
+            }
+        )));
     }
 
     #[test]
     fn target_sacrifice_and_mutual_sacrifice_keep_typed_delayed_bindings() {
-        let sacrifice = compile_primary(
+        let card = compile_card(
             "{U}{U}: Target creature you control gains flying until end of turn. Sacrifice it at the beginning of the next end step.",
             "Creature",
         );
-        let ast = sacrifice.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::ActivatedEffects { effects, .. }
-                if matches!(effects.as_slice(), [
-                    EffectSpec::GrantKeyword {
-                        keyword: GrantedKeyword::Flying,
-                        recipient: EffectRecipient::Target,
-                    },
-                    EffectSpec::ScheduleEffect {
-
-                unless_paid: None,
-                effect: crate::ScheduledPayload::CapturedObject {
-                    subject: crate::EffectRecipient::Target,
-                    action: crate::ScheduledObjectAction::SacrificeByAbilityController,
-                },
+        let sacrifice = &card.abilities[0];
+        assert_eq!(sacrifice.spec.targets.len(), 1);
+        assert_keyword(
+            sacrifice,
+            GrantedKeyword::Flying,
+            &vizier_rules::DurationKind::UntilEndOfTurn,
+        );
+        assert!(sacrifice.program.operations.iter().any(|op| matches!(op,
+            vizier_rules::Operation::ConstScheduleBoundary { value, .. }
+                if *value == vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End))));
+        assert!(sacrifice.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ScheduleProgram,
                 ..
-            },
-                ])
-        ));
+            }
+        )));
+
+        let child = &card.abilities[1];
         assert_eq!(
-            sacrifice.syntax_form,
-            "activated.target_grant_keyword_and_sacrifice_next_end_step"
+            sacrifice.link.as_ref().unwrap().group,
+            child.link.as_ref().unwrap().group
         );
-        assert_eq!(
-            sacrifice.mechanic_id,
-            "continuous.grant_keyword_and_delayed_sacrifice"
-        );
+        assert!(child.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::BatchSacrifice,
+                ..
+            }
+        )));
 
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000329","name":"Generic Mutual Mount","layout":"normal","mana_cost":"{2}{U}","type_line":"Creature — Horse","oracle_text":"Flying\n{T}: Target creature you control with toughness 2 or less gets +1/+1 and gains flying until end of turn. When this creature leaves the battlefield this turn, sacrifice that creature. When the creature leaves the battlefield this turn, sacrifice this creature.","power":"1","toughness":"1","keywords":["Flying"]}"#;
@@ -408,46 +314,6 @@ mod tests {
         let [primary, linked] = compiled.abilities.as_slice() else {
             panic!("primary and linked definitions")
         };
-        let AbilityAst::ActivatedEffects {
-            targets, effects, ..
-        } = &primary.ast
-        else {
-            panic!("activated effects")
-        };
-        assert!(matches!(
-            targets.as_slice(),
-            [crate::TargetSpec {
-                predicate: TargetSpecPredicate::CreatureToughnessAtMost {
-                    maximum: 2,
-                    controller: crate::TargetSpecControllerRelation::SourceController,
-                },
-                ..
-            }]
-        ));
-        assert!(matches!(
-            effects.as_slice(),
-            [
-                EffectSpec::Pump { .. },
-                EffectSpec::GrantKeyword { .. },
-                EffectSpec::CreateDelayedZoneChangeTrigger {
-                    event: crate::DelayedObjectEvent::ZoneChange {
-                        from_zone: AbilityZone::Battlefield,
-                        to_zone: AbilityZone::Any,
-                    },
-                    subject: EffectRecipient::Target,
-                    effect,
-                },
-                EffectSpec::CreateDelayedZoneChangeTrigger {
-                    event: crate::DelayedObjectEvent::ZoneChange {
-                        from_zone: AbilityZone::Battlefield,
-                        to_zone: AbilityZone::Any,
-                    },
-                    subject: EffectRecipient::Source,
-                    effect: second_effect,
-                },
-            ] if matches!(effect.as_ref(), EffectSpec::SacrificeBoundObject)
-                && matches!(second_effect.as_ref(), EffectSpec::SacrificeBoundObject)
-        ));
         assert_eq!(
             primary
                 .program
@@ -514,27 +380,23 @@ mod tests {
                 .expect("activation")
                 .taps_source
         );
-        assert_eq!(primary.spec.duration, Some(EffectDuration::UntilEndOfTurn));
-        assert!(matches!(
-            primary.spec.effects.as_slice(),
-            [
-                EffectSpec::GrantKeyword {
-                    keyword: GrantedKeyword::Flying,
-                    recipient: EffectRecipient::Target,
+        assert!(primary.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ConstDuration {
+                value: vizier_rules::DurationKind::UntilEndOfTurn,
+                ..
+            }
+        )));
+        assert!(primary.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ConstScheduleBoundary {
+                value: vizier_rules::ScheduleBoundaryKind {
+                    step: vizier_rules::ScheduleStep::End,
+                    player: None
                 },
-                EffectSpec::ScheduleEffect {
-                    boundary: ScheduleBoundaryKind {
-                        step: vizier_rules::ScheduleStep::End,
-                        player: None
-                    },
-                    unless_paid: None,
-                    effect: crate::ScheduledPayload::CapturedObject {
-                        subject: crate::EffectRecipient::Target,
-                        action: crate::ScheduledObjectAction::Destroy { condition: None },
-                    },
-                },
-            ]
-        ));
+                ..
+            }
+        )));
         assert!(primary.program.operations.iter().any(|operation| matches!(
             operation,
             vizier_rules::Operation::ApplyAction {
@@ -556,17 +418,21 @@ mod tests {
                 .iter()
                 .all(|operation| !matches!(operation, vizier_rules::Operation::NativeCall { .. }))
         );
-        assert_eq!(
+        assert!(
             primary
-                .continuous_programs
-                .iter()
-                .map(crate::decode_static_operation)
-                .collect::<Vec<_>>(),
-            [Ok(crate::StaticOperation::GrantKeyword {
-                target_capture: 0,
-                keyword: GrantedKeyword::Flying,
-            })]
+                .referenced_keywords()
+                .any(|keyword| keyword == GrantedKeyword::Flying)
         );
+        let [keyword] = primary.continuous_programs.as_slice() else {
+            panic!("one flying contribution")
+        };
+        assert!(keyword.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::EmitContribution {
+                kind: vizier_rules::ContributionKind::GrantKeyword,
+                ..
+            }
+        )));
         assert!(linked.program.operations.iter().any(|operation| matches!(
             operation,
             vizier_rules::Operation::ApplyAction {

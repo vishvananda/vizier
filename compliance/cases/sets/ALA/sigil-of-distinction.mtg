@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ALA.sigil-of-distinction";
+case = "Sigil of Distinction enters with three charge counters and Equip removes one of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sigil of Distinction"];
+covers = ["107.3m", "702.6a", "613.4c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "3aa3526b-bd06-417f-af29-5a9ff0844923" as $card { owner = A; zone = hand; }
+  card oracle "3aa3526b-bd06-417f-af29-5a9ff0844923" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 4}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A activate $card ability printed 3 targeting $bear;
+}

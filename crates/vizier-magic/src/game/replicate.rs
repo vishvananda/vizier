@@ -24,6 +24,7 @@ pub(super) fn face(
         | InFlightSubject::TurnUntap(_)
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand
@@ -276,6 +277,7 @@ pub(in crate::game) fn exile_count(
             | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
             | TriggerCapture::DamagedBySourceThisTurnDied
             | TriggerCapture::LifeLost
+            | TriggerCapture::LifeGained
             | TriggerCapture::DefendingPlayer
             | TriggerCapture::GiftRecipient
             | TriggerCapture::PriorSpellsCastThisTurn
@@ -283,8 +285,13 @@ pub(in crate::game) fn exile_count(
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::StepAttachedObject
             | TriggerCapture::BattlefieldEntryActor
+            | TriggerCapture::DrawingPlayer
+            | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardingPlayer
             | TriggerCapture::SpellCaster
             | TriggerCapture::AttackingPlayer
+            | TriggerCapture::EventMembers
+            | TriggerCapture::BlockPairMembers
             | TriggerCapture::EnlistedCreature => return None,
         }
     }

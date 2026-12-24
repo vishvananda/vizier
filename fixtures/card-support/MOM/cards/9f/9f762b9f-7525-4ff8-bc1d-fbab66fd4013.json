@@ -5,8 +5,15 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.MOM.scrollshift",
+    "set.MOM.scrollshift-land",
+    "set.MOM.scrollshift-land-partner"
+  ]
 }

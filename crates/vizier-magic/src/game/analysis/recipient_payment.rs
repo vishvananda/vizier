@@ -2,11 +2,11 @@
 //! engine. Inputs contain permitted state and an explicit announcement prefix;
 //! no damage estimates, source rankings or authoritative checkpoint enter here.
 
-#[cfg(test)]
-use std::collections::BTreeMap;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::recipient_payment_budget::Budget;
+#[path = "recipient_payment_common.rs"]
+mod payment_common;
 #[path = "recipient_payment_queue.rs"]
 mod payment_queue;
 use super::recipient_payment_choices::{self, AdditionalCosts};
@@ -17,13 +17,15 @@ use hidden_fence::HiddenFence;
 use vizier_core::{ObjectId, PlayerId};
 
 use super::{
-    MAX_SIMULATION_ACTIONS, PaymentPosition, PaymentTransition, SemanticSearchRequest,
-    SimulationAction, SimulationActionKind, SimulationDecision, SimulationError,
+    AnalysisHandle, MAX_SIMULATION_ACTIONS, PaymentPosition, PaymentTransition,
+    SemanticSearchRequest, SimulationAction, SimulationActionKind, SimulationDecision,
+    SimulationError,
 };
 use crate::bot_search::Deadline;
 use crate::game::in_flight::{InFlightStage, InFlightSubject};
+use crate::game::payment_rank::{PaymentRank, SourceRank, SourceRanks};
 use crate::state::{ObjectRole, StackAbilityKind, StackChoices, VariableId, ZoneKind};
-use crate::{AbilityActivation, CardPack, MagicEngine, VisibleActionKind};
+use crate::{AbilityActivation, CardPack, MagicEngine, ManaAbilityActivation, VisibleActionKind};
 
 /// Independent alternatives, not a sequence of spells the player can cast.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -369,7 +371,8 @@ fn plan_position_with_costs(
     let previous_stack = root
         .engine()
         .stack_objects()
-        .into_iter()
+        .iter()
+        .copied()
         .collect::<BTreeSet<_>>();
     let hidden = HiddenFence::new(root.engine(), root.actor());
     let battlefield = own_permanents(root.engine(), root.payer());
@@ -390,33 +393,53 @@ fn plan_position_with_costs(
         .collect::<Result<Vec<_>, _>>()?;
     parts.extend(floating.into_iter().map(crate::game::PaymentPart::Floating));
     let mut pending = PaymentQueue::new();
-    budget.truncated |= !pending.push(staged_root, initial.to_vec(), parts)?;
+    budget.truncated |= !pending.push(staged_root.clone(), initial.to_vec(), parts.clone())?;
+    let mut guide = None;
     let mut best = None;
     let mut best_key = None;
     let mut candidates = 0;
-    while let Some(payment_queue::Entry {
-        position,
-        steps,
-        parts,
-        life,
-        ..
-    }) = pending.pop()
-    {
-        if candidates == limits.candidates
-            || budget.nodes >= limits.nodes
-            || limits.deadline.is_some_and(Deadline::passed)
-        {
-            budget.truncated = true;
-            break;
-        }
+    let mut worth = SourceWorth::new(selected, root.payer(), cursor.subject, &protected);
+    loop {
+        let spent = candidates >= budget.limits.candidates
+            || budget.nodes >= budget.limits.nodes
+            || limits.deadline.is_some_and(Deadline::passed);
+        let next = pending.pop();
+        budget.truncated |= spent && next.is_some();
+        let Some(payment_queue::Entry {
+            position,
+            steps,
+            parts: held,
+            life,
+            ..
+        }) = next.filter(|_| !spent)
+        else {
+            // A walk that its bounds stopped proves nothing about payability.
+            if best.is_some() || guide.is_some() || !budget.truncated {
+                break;
+            }
+            guide = payment_common::Guide::begin(selected, &mut budget, candidates);
+            if guide.is_none() {
+                break;
+            }
+            pending = PaymentQueue::new();
+            pending.push(staged_root.clone(), initial.to_vec(), parts.clone())?;
+            continue;
+        };
         validate_cost_queries(&position, limits.outcome_scope)?;
         // Prioritize production-reported progress so a wide multicolor board
         // reaches complete payments before its frontier fills with shallow
         // permutations. Once a prefix can pay, extra resources are unnecessary.
         // Other orders remain candidates because costs and prevention can matter.
-        let (actions, complete) =
+        let (mut actions, complete) =
             recipient_payment_choices::choices(&position, &steps, costs, life)?;
         budget.truncated |= !complete;
+        if let Some(guide) = &guide {
+            guide.follow(&position, &held, &mut actions);
+        }
+        // Production order decides between equal prefixes, so offer first
+        // the sources that leave the most for a later payment.
+        worth.learn(&position, &actions)?;
+        actions.sort_by_key(|action| worth.one(action));
         for action in actions {
             let commit = matches!(
                 action.kind,
@@ -432,7 +455,7 @@ fn plan_position_with_costs(
                 };
                 let mut next_steps = steps.clone();
                 next_steps.push(action);
-                let mut next_parts = parts.clone();
+                let mut next_parts = held.clone();
                 next_parts.push(part);
                 let (next, floating) = next.staged_auto_floating();
                 next_parts.retain(|part| !matches!(part, crate::game::PaymentPart::Floating(_)));
@@ -443,7 +466,7 @@ fn plan_position_with_costs(
             let Ok(pay) = (if matches!(action.kind, SimulationActionKind::Pay(_)) {
                 Ok(action)
             } else {
-                root.payment_action(action.player, &parts)
+                root.payment_action(action.player, &held)
             }) else {
                 budget.truncated = true;
                 continue;
@@ -505,14 +528,17 @@ fn plan_position_with_costs(
             let lost = settled
                 .terminal()
                 .is_some_and(|terminal| !terminal.winners.contains(&player));
+            let PaymentRank { kept, spent } = worth.of(&next_steps);
             let key = (
                 lost,
                 std::cmp::Reverse(life),
                 consumed,
                 protected_used,
                 next_steps.len(),
+                kept,
                 std::cmp::Reverse(opportunities.map(|value| value.affordable)),
                 std::cmp::Reverse(opportunities.map(|value| value.offered_now)),
+                spent,
                 next_steps.clone(),
             );
             if best_key.as_ref().is_none_or(|old| &key < old) {
@@ -526,7 +552,7 @@ fn plan_position_with_costs(
                     changed_from_announcement: false,
                 });
             }
-            if candidates == limits.candidates {
+            if candidates >= budget.limits.candidates {
                 budget.truncated = true;
                 break;
             }
@@ -538,6 +564,102 @@ fn plan_position_with_costs(
         nodes: budget.nodes,
         truncated: budget.truncated,
     })
+}
+
+/// What spending each offered source gives up, in the order that the host's
+/// automatic payment uses (`payment_rank`). Each ability of a source is read
+/// once, when the walk first offers it.
+struct SourceWorth {
+    ranks: SourceRanks,
+    /// The activations that the host offers to this payment.
+    offers: Vec<ManaAbilityActivation>,
+    sources: BTreeMap<(AnalysisHandle, u32), SourceRank>,
+}
+
+impl SourceWorth {
+    fn new(
+        selected: &PaymentPosition,
+        payer: PlayerId,
+        subject: InFlightSubject,
+        protected: &[ObjectId],
+    ) -> Self {
+        Self {
+            ranks: SourceRanks::new(payer, protected),
+            offers: selected
+                .engine()
+                .payment_mana_candidates(payer, subject, false),
+            sources: BTreeMap::new(),
+        }
+    }
+
+    fn learn(
+        &mut self,
+        position: &PaymentPosition,
+        actions: &[SimulationAction],
+    ) -> Result<(), SimulationError> {
+        let mut context = None;
+        for action in actions {
+            let SimulationActionKind::PaySource {
+                source,
+                ordinal,
+                mana,
+                ..
+            } = action.kind
+            else {
+                continue;
+            };
+            if self.sources.contains_key(&(source, ordinal)) {
+                continue;
+            }
+            let context = match &context {
+                Some(context) => context,
+                None => context.insert(position.context()?),
+            };
+            let activation = ManaAbilityActivation {
+                source: context.object(source)?,
+                ability_ordinal: ordinal,
+                mana_kind: mana,
+                counters_removed: None,
+                sacrifice: None,
+            };
+            let rank = self
+                .ranks
+                .source(position.engine(), &self.offers, activation);
+            self.sources.insert((source, ordinal), rank);
+        }
+        Ok(())
+    }
+
+    /// The rank of the source that `action` spends; an action that spends no
+    /// source comes first.
+    fn one(&self, action: &SimulationAction) -> SourceRank {
+        let SimulationActionKind::PaySource {
+            source, ordinal, ..
+        } = action.kind
+        else {
+            return SourceRank::default();
+        };
+        self.sources
+            .get(&(source, ordinal))
+            .copied()
+            .unwrap_or_default()
+    }
+
+    /// The rank of the sources that these steps spend.
+    fn of(&self, steps: &[SimulationAction]) -> PaymentRank {
+        let mut seen = BTreeSet::new();
+        PaymentRank::of(steps.iter().filter_map(|step| {
+            let SimulationActionKind::PaySource {
+                source, ordinal, ..
+            } = step.kind
+            else {
+                return None;
+            };
+            seen.insert(source)
+                .then(|| self.sources.get(&(source, ordinal)).copied())
+                .flatten()
+        }))
+    }
 }
 
 fn own_permanents(engine: &MagicEngine, player: PlayerId) -> BTreeSet<ObjectId> {

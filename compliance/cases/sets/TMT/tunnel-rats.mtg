@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.tunnel-rats";
+case = "Tunnel Rats returns from the graveyard to the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Tunnel Rats"];
+covers = ["602.2b", "113.6k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0a8e5c48-885d-4ea8-9c68-a3e9213d4289" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -6,8 +6,17 @@
     "19",
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.dragon_changeling_spell"
+  ],
+  "set_cases": [
+    "set.ECC.springleaf-parade",
+    "set.ECC.springleaf-parade-nontoken",
+    "set.ECC.springleaf-parade-theirs",
+    "set.ECC.springleaf-parade-theirs-own",
+    "set.ECC.springleaf-parade-token"
+  ]
 }

@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$created_token_1.name = "Wasteland Raider";
+$created_token_1.power = 4;
+$created_token_2.name = "Wasteland Raider";
+$created_token_2.toughness = 3;
+$a1.zone = A.graveyard;
+$a2.zone = A.graveyard;
+$a3.zone = A.graveyard;
+$b1.zone = B.graveyard;
+$b2.zone = B.graveyard;
+$b3.zone = B.graveyard;
+$b4.zone = battlefield;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $b4];
+stack.objects = [];

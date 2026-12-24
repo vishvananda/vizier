@@ -1,34 +1,6 @@
 //! Oracle speed-dependent card flow, lowered to the shared player-speed query.
-use crate::{
-    AbilityAst, AbilityKind, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-    SourceTapCondition, TriggerControllerScope, TriggerStep,
-};
+use crate::{AbilityKind, EffectRecipient, EffectSpec, NumberExpr, NumberVariable};
 use vizier_rules::Program;
-
-pub(super) fn draw_and_lose_life() -> (AbilityAst, &'static str, &'static str) {
-    let speed = NumberExpr::Variable(NumberVariable::ControllerSpeed);
-    (
-        crate::ability_spec::trigger_ast(
-            crate::ability_spec::step_trigger_spec(
-                TriggerStep::End,
-                TriggerControllerScope::SourceController,
-                SourceTapCondition::Any,
-            ),
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: speed.clone(),
-                    recipient: EffectRecipient::AbilityController,
-                }),
-                EffectSpec::LoseLife {
-                    amount: speed,
-                    recipient: EffectRecipient::AbilityController,
-                },
-            ],
-        ),
-        "trigger.controller_end_step_speed_draw_life",
-        "card_flow.draw_and_lose_life_equal_to_speed",
-    )
-}
 
 pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
     let [

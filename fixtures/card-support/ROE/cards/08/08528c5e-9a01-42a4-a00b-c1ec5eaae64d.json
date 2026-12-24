@@ -5,8 +5,14 @@
   "collector_numbers": [
     "84"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.ROE.renegade-doppelganger",
+    "set.ROE.renegade-doppelganger-end"
+  ]
 }

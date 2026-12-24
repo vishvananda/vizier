@@ -5,8 +5,16 @@
   "collector_numbers": [
     "43"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.library_bottom.natural_obsolescence_replaced"
+  ],
+  "set_cases": [
+    "set.ALA.fatestitcher",
+    "set.ALA.fatestitcher-end",
+    "set.ALA.fatestitcher-other",
+    "set.ALA.fatestitcher-self"
+  ]
 }

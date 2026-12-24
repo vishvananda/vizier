@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.copies3.returned_aura_without_a_host_stays_exiled";
+case = "A returned Aura with nothing to enchant stays in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copies3", "persistence:copies3-returned-aura-without-a-host-stays-exiled"];
+covers = ["303.4g", "610.3", "610.3c"];
+
+state {
+  mana A = { white: 2, colorless: 3, green: 1, red: 1 };
+  mana B = { blue: 2, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "efb91243-2617-495f-adb0-1c26a669fb80" as $restraints { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $restraints targeting $bears;
+  A cast oracle "f28b21a6-f7ce-437a-8c5b-0423cb55cefb" as $light;
+  A choose for $light choice 0 = $restraints;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt targeting $bears;
+  A cast oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $nat targeting $light;
+}

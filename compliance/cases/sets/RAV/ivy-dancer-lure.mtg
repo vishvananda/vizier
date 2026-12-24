@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RAV.ivy-dancer-lure";
+case = "Under Lure no creature has to block the attacker with forestwalk, because none can";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Ivy Dancer"];
+covers = ["509.1c", "602.2b", "702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "f2e081be-87ef-457a-a5cb-2c2ff10cbcf5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A activate $card ability printed 1 targeting $attacker;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

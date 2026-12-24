@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONS.rotlung-reanimator";
+case = "Rotlung Reanimator makes a Zombie for each Cleric of either player that dies and for itself, not for another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Rotlung Reanimator"];
+covers = ["603.6c", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 4 };
+  mana B = {};
+  card oracle "de7f1725-833c-4784-94b1-7a33e36aec94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $minex { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $theirsx { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bearsx { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $cardx { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $minex targeting $mine;
+  A cast $theirsx targeting $theirs;
+  A cast $bearsx targeting $bears;
+  A cast $cardx targeting $card;
+}

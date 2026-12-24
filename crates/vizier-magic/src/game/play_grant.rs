@@ -1,0 +1,533 @@
+//! Permissions that a resolving spell or ability gives to play the cards of a
+//! set register until a duration ends (rules 116.2a, 118.9, 305.1, 601.3 and
+//! 611.2c).
+//!
+//! One effect names one player and one exact card incarnation (rule 400.7), so
+//! a card that leaves its zone and returns has no permission. The action and
+//! the filter are applied to the card's faces as the effect is created: both
+//! read printed characteristics, which do not change while the card waits.
+//!
+//! The captures are the card, one code and the terms, and for a grant with a
+//! count of uses the uses that are left. The effects of one grant share their
+//! source, time and program, and a use takes one from each of them. A negative code permits
+//! every face of one action; another code is the mask of the permitted faces,
+//! by their position on the card. The terms can waive the mana cost or let
+//! mana of another color or type pay it.
+//!
+//! A free grant is an alternative cost (rule 118.9a). It admits the cast of a
+//! face, and no other alternative cost of that card.
+//!
+//! Work: a creation is linear in the cards, their faces and the predicate. A
+//! read of one card is one pass over the active effects.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_content_magic::{CardDefId, FaceDefId, ProgramId};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{GrantMana, ObjectPredicate, PlayActions, PlayTerms, PlayZone};
+
+use super::evaluator::EvaluationError;
+use super::query::RulesQuery;
+use super::{EngineFault, MagicEngine};
+use crate::state::{
+    EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, ObjectRole,
+    RuleQueryEffect, RuleQueryKind, RulesSource, TypedValue, ZoneKind,
+};
+
+pub(crate) use crate::state::PLAY_GRANTED_CARD;
+
+/// One evaluated grant.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(in crate::game) struct Requested {
+    pub cards: Vec<ObjectReference>,
+    pub player: PlayerId,
+    pub duration: vizier_rules::DurationKind,
+    /// Where the cards are as the permission is given.
+    pub zone: PlayZone,
+    pub actions: PlayActions,
+    pub terms: PlayTerms,
+    pub predicate: Option<ObjectPredicate>,
+    /// The subtype words that the predicate reads, by position.
+    pub words: Vec<String>,
+    /// How many of the cards can be played; `None` is each of them.
+    pub uses: Option<u8>,
+}
+
+const fn action_code(actions: PlayActions) -> i64 {
+    match actions {
+        PlayActions::Lands => -1,
+        PlayActions::Spells => -2,
+        PlayActions::LandsAndSpells => -3,
+    }
+}
+
+const fn action_permits(actions: PlayActions, land: bool) -> bool {
+    match actions {
+        PlayActions::Lands => land,
+        PlayActions::Spells => !land,
+        PlayActions::LandsAndSpells => true,
+    }
+}
+
+fn code_permits(pack: &crate::CardPack, definition: CardDefId, code: i64, face: FaceDefId) -> bool {
+    let land = pack.is_land_face(face);
+    if code == action_code(PlayActions::Lands) {
+        return land;
+    }
+    if code == action_code(PlayActions::Spells) {
+        return !land;
+    }
+    if code == action_code(PlayActions::LandsAndSpells) {
+        return true;
+    }
+    pack.catalog()
+        .card(definition)
+        .and_then(|card| card.faces.iter().position(|candidate| *candidate == face))
+        .and_then(|position| u32::try_from(position).ok())
+        .and_then(|position| 1_i64.checked_shl(position))
+        .is_some_and(|bit| code >= 0 && code & bit != 0)
+}
+
+/// The code of one card, or `None` when the grant permits none of its faces.
+fn code(
+    engine: RulesQuery<'_>,
+    object: ObjectId,
+    definition: CardDefId,
+    requested: &Requested,
+) -> Option<i64> {
+    let pack = engine.pack;
+    let Some(predicate) = &requested.predicate else {
+        return Some(action_code(requested.actions));
+    };
+    let card = pack.catalog().card(definition)?;
+    let mut mask = 0_i64;
+    for (position, face) in card.faces.iter().take(63).enumerate() {
+        if action_permits(requested.actions, pack.is_land_face(*face))
+            && super::cost_spell_filter::face_matches_words(
+                pack,
+                Some((engine, object)),
+                *face,
+                predicate,
+                &requested.words,
+            )
+        {
+            mask |= 1_i64 << position;
+        }
+    }
+    (mask != 0).then_some(mask)
+}
+
+/// One effect for each card that is now in the named zone.
+pub(super) fn create<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    effect_ids: &mut impl Iterator<Item = EffectId>,
+    source: &ObjectReference,
+    controller: PlayerId,
+    program: ProgramId,
+    requested: &Requested,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let engine: RulesQuery<'a> = engine.into();
+    // A permission for as long as the player controls the source never
+    // starts when they do not control it as the effect is created (rule
+    // 611.2b).
+    if requested.duration == vizier_rules::DurationKind::WhileSource
+        && !matches!(source, ObjectReference::Live(source)
+            if engine.controller(*source) == Some(requested.player)
+                && engine
+                    .object(*source)
+                    .is_some_and(|row| matches!(row.role, ObjectRole::Permanent(_))))
+    {
+        return Ok(());
+    }
+    for reference in &requested.cards {
+        let Some((object, definition)) = card_in_zone(engine, reference, requested) else {
+            continue;
+        };
+        let Some(code) = code(engine, object, definition, requested) else {
+            continue;
+        };
+        let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+        mutations.push(MagicEventKind::EffectCreated(EffectState {
+            id,
+            game: engine.address().game,
+            flow: Some(engine.active_flow_id()),
+            source: RulesSource::Object(source.clone()),
+            controller: Some(requested.player),
+            created_at: engine.next_timestamp(),
+            duration: super::effect_creation::effect_duration(
+                engine,
+                requested.duration.clone(),
+                source,
+                controller,
+            ),
+            program,
+            kind: EffectKind::Query(RuleQueryEffect {
+                kind: RuleQueryKind::Permission,
+                query: PLAY_GRANTED_CARD,
+                predicate: None,
+                priority: 0,
+            }),
+            captured: [
+                TypedValue::Object(ObjectReference::Live(object)),
+                TypedValue::Integer(crate::state::GameInt::new(code)),
+                TypedValue::Integer(crate::state::GameInt::new(i64::from(
+                    requested.terms.code(),
+                ))),
+            ]
+            .into_iter()
+            .chain(
+                requested
+                    .uses
+                    .map(|uses| TypedValue::Integer(crate::state::GameInt::new(i64::from(uses)))),
+            )
+            .collect(),
+        }));
+    }
+    Ok(())
+}
+
+/// The card, if it is where the grant names it. A graveyard permission is
+/// for the player's own cards: the offers read no other graveyard.
+fn card_in_zone(
+    engine: RulesQuery<'_>,
+    reference: &ObjectReference,
+    requested: &Requested,
+) -> Option<(ObjectId, CardDefId)> {
+    let ObjectReference::Live(object) = *reference else {
+        return None;
+    };
+    let row = engine.object(object)?;
+    if !matches!(row.role, ObjectRole::ZoneCard) {
+        return None;
+    }
+    let location = match requested.zone {
+        PlayZone::Exile => engine.location(ZoneKind::Exile, None),
+        PlayZone::Graveyard => engine.location(ZoneKind::Graveyard, Some(requested.player)),
+        PlayZone::LibraryTop => return None,
+    };
+    if row.location != location {
+        return None;
+    }
+    Some((object, engine.card_definition(object)?))
+}
+
+/// Remove a permission that lasts while its player controls its source, once
+/// they do not (rule 611.2b). It does not return with a later control.
+pub(super) fn expire_uncontrolled(
+    state: &crate::state::MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    effect: &EffectState,
+    removals: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let RulesSource::Object(ObjectReference::Live(source)) = &effect.source else {
+        return Err(EngineFault::Characteristics);
+    };
+    let holds = crate::state::duration_active(state, &effect.duration)
+        && crate::state::derive_characteristics_shared(state, pack.catalog(), rules, *source)
+            .map_err(|_| EngineFault::Characteristics)?
+            .controller
+            == effect.controller;
+    if !holds {
+        removals.push(MagicEventKind::EffectRemoved {
+            effect: effect.id,
+            before: effect.clone(),
+        });
+    }
+    Ok(())
+}
+
+/// One active grant of a player for one incarnation.
+#[derive(Debug, Clone, Copy)]
+struct Grant {
+    code: i64,
+    terms: PlayTerms,
+}
+
+/// The active grants of `player` for this incarnation.
+fn grants(
+    engine: RulesQuery<'_>,
+    player: PlayerId,
+    object: ObjectId,
+) -> impl Iterator<Item = Grant> {
+    engine
+        .granted_effects(object)
+        .filter_map(move |(_, effect)| {
+            let EffectKind::Query(rule) = &effect.kind else {
+                return None;
+            };
+            let [
+                TypedValue::Object(ObjectReference::Live(card)),
+                TypedValue::Integer(code),
+                TypedValue::Integer(terms),
+                ..,
+            ] = effect.captured.as_slice()
+            else {
+                return None;
+            };
+            if rule.query != PLAY_GRANTED_CARD
+                || rule.kind != RuleQueryKind::Permission
+                || effect.controller != Some(player)
+                || *card != object
+                || !engine.duration_active(&effect.duration)
+            {
+                return None;
+            }
+            Some(Grant {
+                code: code.get(),
+                terms: u8::try_from(terms.get())
+                    .ok()
+                    .and_then(PlayTerms::from_code)?,
+            })
+        })
+}
+
+/// The grants that permit this face.
+fn permitting(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    face: FaceDefId,
+) -> impl Iterator<Item = Grant> {
+    let definition = engine.card_definition(object);
+    grants(engine.rules_query(), player, object).filter(move |grant| {
+        definition
+            .is_some_and(|definition| code_permits(&engine.pack, definition, grant.code, face))
+    })
+}
+
+/// The events of one use of a counted grant, when `player` plays `object` and
+/// no grant without a count names it. The oldest counted grant gives the use:
+/// each effect of that grant has one use less, and none is left at zero. Work:
+/// one pass over the effects.
+pub(super) fn spend(
+    engine: RulesQuery<'_>,
+    player: PlayerId,
+    object: ObjectId,
+) -> Vec<MagicEventKind> {
+    let names = |effect: &EffectState| {
+        matches!(&effect.kind, EffectKind::Query(rule)
+            if rule.query == PLAY_GRANTED_CARD && rule.kind == RuleQueryKind::Permission)
+            && effect.controller == Some(player)
+            && matches!(effect.captured.first(),
+                Some(TypedValue::Object(ObjectReference::Live(card))) if *card == object)
+            && engine.duration_active(&effect.duration)
+    };
+    let mut counted = None::<&EffectState>;
+    for (_, effect) in engine.effects() {
+        if !names(effect) {
+            continue;
+        }
+        if effect.captured.len() == 3 {
+            return Vec::new();
+        }
+        if counted.is_none_or(|oldest| effect.created_at < oldest.created_at) {
+            counted = Some(effect);
+        }
+    }
+    let Some(used) = counted else {
+        return Vec::new();
+    };
+    engine
+        .effects()
+        .map(|(_, effect)| effect)
+        .filter(|effect| {
+            effect.source == used.source
+                && effect.created_at == used.created_at
+                && effect.program == used.program
+                && effect.controller == used.controller
+        })
+        .filter_map(|effect| {
+            let [card, code, terms, TypedValue::Integer(left)] = effect.captured.as_slice() else {
+                return None;
+            };
+            let left = left.get().saturating_sub(1);
+            if left <= 0 {
+                return Some(MagicEventKind::EffectRemoved {
+                    effect: effect.id,
+                    before: effect.clone(),
+                });
+            }
+            let mut after = effect.clone();
+            after.captured = vec![
+                card.clone(),
+                code.clone(),
+                terms.clone(),
+                TypedValue::Integer(crate::state::GameInt::new(left)),
+            ];
+            Some(MagicEventKind::EffectChanged {
+                effect: effect.id,
+                before: effect.clone(),
+                after: Box::new(after),
+            })
+        })
+        .collect()
+}
+
+/// `spend` for a committed cast. A card in exile under a grant is cast by
+/// that grant at any cost. A card in a graveyard can have its own permission
+/// for another cost, so only a cast at the printed cost uses the grant. A
+/// copy uses none.
+pub(super) fn spend_staged_cast(
+    engine: RulesQuery<'_>,
+    request: &crate::state::ZoneChangeRequest,
+) -> Vec<MagicEventKind> {
+    if engine.effects().next().is_none() {
+        return Vec::new();
+    }
+    let crate::state::ZoneDestination::Move { role, .. } = &request.destination else {
+        return Vec::new();
+    };
+    let ObjectRole::Spell(spell) = role.as_ref() else {
+        return Vec::new();
+    };
+    let exiled = spell.cast_from == engine.location(ZoneKind::Exile, None);
+    let buried = spell.cast_from == engine.location(ZoneKind::Graveyard, Some(spell.controller));
+    let uses = match spell.cast_via {
+        crate::state::CastMethod::Normal => exiled || buried,
+        // An offered cost takes the place of the mana cost of a cast that
+        // the grant permits, so that cast uses the grant too.
+        crate::state::CastMethod::Alternative(tag) => {
+            exiled
+                || buried
+                    && (tag == super::cast_method::OFFER_EXILE_CAST
+                        || tag == super::offered_cost::CAST_TAG)
+        }
+        crate::state::CastMethod::Copy => false,
+    };
+    if !uses {
+        return Vec::new();
+    }
+    spend(engine, spell.controller, request.object)
+}
+
+/// Whether some grant of `player` names this card.
+pub(super) fn names(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    grants(engine.rules_query(), player, object)
+        .next()
+        .is_some()
+}
+
+/// Whether a grant lets `player` cast the announced face of this card.
+pub(super) fn may_cast(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    super::play_permission::announced_face(engine, object, back).is_some_and(|face| {
+        !engine.pack.is_land_face(face) && permitting(engine, player, object, face).next().is_some()
+    })
+}
+
+/// Whether a grant at the printed cost lets `player` cast some spell face of
+/// this card. Another alternative cost needs such a grant.
+pub(super) fn may_cast_paid(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    if !names(engine, player, object) {
+        return false;
+    }
+    let Some(card) = engine
+        .card_definition(object)
+        .and_then(|definition| engine.pack.catalog().card(definition))
+    else {
+        return false;
+    };
+    card.faces.iter().any(|face| {
+        !engine.pack.is_land_face(*face)
+            && permitting(engine, player, object, *face).any(|grant| !grant.terms.free)
+    })
+}
+
+/// Whether every grant for this cast exiles the spell instead of putting it
+/// into a graveyard. A grant without that term lets the player avoid it.
+pub(super) fn exiles(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    awaits_cast(engine, object) && {
+        let mut grants = grants(engine.rules_query(), player, object).peekable();
+        grants.peek().is_some() && grants.all(|grant| grant.terms.exiles)
+    }
+}
+
+/// Whether the cast of this exiled card by `player` pays no mana cost.
+pub(super) fn free(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    awaits_cast(engine, object)
+        && grants(engine.rules_query(), player, object).any(|grant| grant.terms.free)
+}
+
+/// How mana can be spent to cast this card.
+pub(super) fn mana(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> GrantMana {
+    if !awaits_cast(engine, object) {
+        return GrantMana::Normal;
+    }
+    grants(engine.rules_query(), player, object)
+        .map(|grant| grant.terms.mana)
+        .max()
+        .unwrap_or(GrantMana::Normal)
+}
+
+/// Whether the card is in a zone that a grant can name.
+fn awaits_cast(engine: &MagicEngine, object: ObjectId) -> bool {
+    let query = engine.rules_query();
+    let Some(row) = query.object(object) else {
+        return false;
+    };
+    row.location == query.location(ZoneKind::Exile, None)
+        || row.location == query.location(ZoneKind::Graveyard, query.owner(object))
+}
+
+/// The player who announces or pays for this cast.
+pub(super) fn caster(
+    engine: &MagicEngine,
+    subject: super::in_flight::InFlightSubject,
+) -> Option<PlayerId> {
+    engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| cursor.subject == subject)
+        .map(|cursor| cursor.decision_player)
+        .or_else(|| engine.priority_holder())
+}
+
+/// Whether the cast of this subject pays no mana cost because of a grant.
+pub(super) fn free_subject(
+    engine: &MagicEngine,
+    subject: super::in_flight::InFlightSubject,
+) -> bool {
+    matches!(
+        subject,
+        super::in_flight::InFlightSubject::Cast(_) | super::in_flight::InFlightSubject::CastBack(_)
+    ) && caster(engine, subject).is_some_and(|player| free(engine, player, subject.object()))
+}
+
+/// Whether a grant lets `player` play this card as a land. A card with two
+/// land faces needs both, because the face is chosen after the permission is
+/// read.
+pub(super) fn may_play_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    if !names(engine, player, object) {
+        return false;
+    }
+    let Some(definition) = engine.card_definition(object) else {
+        return false;
+    };
+    let mut faces = [
+        engine.pack.default_face(definition).map(|face| face.id),
+        engine.pack.modal_back_face(definition),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|face| engine.pack.is_land_face(*face))
+    .peekable();
+    faces.peek().is_some()
+        && faces.all(|face| permitting(engine, player, object, face).next().is_some())
+}
+
+/// The duration operand of a grant.
+pub(super) fn duration_value(
+    value: &super::evaluator::RuntimeValue,
+) -> Result<vizier_rules::DurationKind, EvaluationError> {
+    if let super::evaluator::RuntimeValue::Duration(duration) = value {
+        Ok(duration.clone())
+    } else {
+        Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"))
+    }
+}

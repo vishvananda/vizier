@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.STX.go-blank";
+case = "Go Blank makes the target player discard exactly two cards and then exiles only that player's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Go Blank"];
+covers = ["701.9a", "406.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "60186579-285b-4034-a782-431f79df5b07" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $kept { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $first;
+  B choose for $card choice 0 = $second;
+}

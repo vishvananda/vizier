@@ -1,6 +1,6 @@
 #[cfg(test)]
 pub(super) mod tests {
-    use crate::{AbilityAst, EffectSpec, GrantedKeyword, PermanentType, StaticPermanentEffect};
+    use crate::{PermanentType, StaticObjectRelation};
 
     pub(crate) fn attached_human_condition_grants_trample_and_roundtrips() {
         let rules = crate::default_ruleset().expect("ruleset");
@@ -18,22 +18,17 @@ pub(super) mod tests {
         let compiled = crate::compile_json_line(&source, &rules).unwrap_or_else(|failure| {
             panic!("compile Human condition: {:#?}", failure.diagnostics)
         });
-        let grant = compiled
-            .abilities
-            .iter()
-            .find(|ability| ability.mechanic_id == "continuous.attached_keywords")
-            .expect("conditional keyword ability");
-        assert!(matches!(
-            &grant.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                    selector,
-                    effects,
-                }] if selector.permanent_types == [PermanentType::Creature]
-                    && selector.subtypes == ["Human"]
-                    && selector.attached_to_source()
-                    && effects == &[StaticPermanentEffect::GrantKeyword(GrantedKeyword::Trample)])
-        ));
+        let grant = &compiled.abilities[2];
+        let selector = grant
+            .static_selector
+            .as_ref()
+            .expect("conditional selector");
+        assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+        assert_eq!(selector.subtypes, ["Human"]);
+        assert_eq!(
+            selector.object_relation,
+            StaticObjectRelation::AttachedToSource
+        );
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("link Aura ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("build catalog");

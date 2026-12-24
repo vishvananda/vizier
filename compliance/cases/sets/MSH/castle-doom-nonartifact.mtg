@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.castle-doom-nonartifact";
+case = "Artifact-only mana cannot cast a creature that is no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Castle Doom"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9bd013df-ad75-4099-940b-1765c58faf26" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing black;
+  A cast $s;
+}

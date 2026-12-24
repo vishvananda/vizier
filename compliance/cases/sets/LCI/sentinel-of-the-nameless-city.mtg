@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.sentinel-of-the-nameless-city";
+case = "One Sentinel makes a Map when it enters and another one when it attacks, and the attacker stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Sentinel of the Nameless City"];
+covers = ["603.6a", "508.1m", "702.20b", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a5bbfe32-2fb9-48a0-bc8a-e9899aac1fda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a5bbfe32-2fb9-48a0-bc8a-e9899aac1fda" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $second;
+  A attack [$card] at B;
+}

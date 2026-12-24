@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.shatter-the-oath-own-role";
+case = "Shatter the Oath attaches its Role to a creature of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Shatter the Oath"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  card oracle "f545870d-b628-4acb-88c7-37c2d72a5a85" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$victim]; target_group 2 = [$mine]; };
+}

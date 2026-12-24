@@ -21,7 +21,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
     // The entrant's controller answers even when the resolving host belongs to another player.
     let mut plan = BoundaryPlan::default();
     plan.zone_change_batches.push(vec![movement.clone()]);
-    let request = freeze_initial(&engine, initial_mutations(plan), true)
+    let request = freeze_initial(&engine, initial_mutations(plan), true, &[])
         .unwrap()
         .err()
         .unwrap();
@@ -39,6 +39,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
         .answer(&engine, &choice, designation.clone())
         .unwrap();
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations: vec![ResolutionMutation::ZoneChanges(vec![movement])],
         mana_activations: Vec::new(),
     };
@@ -76,6 +77,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
         copiable: values,
         copied_from: ObjectReference::Live(subject),
         established_at: engine.state.next_timestamp,
+        beneath: Vec::new(),
     }));
     let copy_choice = EntryOperand::Created(&mut created)
         .choice(&engine)
@@ -119,7 +121,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
         placement: crate::state::RegionPlacement::Top,
     });
     assert!(
-        freeze_initial(&engine, initial_mutations(plan), true)
+        freeze_initial(&engine, initial_mutations(plan), true, &[])
             .unwrap()
             .is_err()
     );
@@ -140,7 +142,7 @@ pub(in crate::game) fn frozen_entries_share_the_integer_declaration() {
         .unwrap(),
     ]);
     assert!(
-        freeze_initial(&ordinary, initial_mutations(plan), true)
+        freeze_initial(&ordinary, initial_mutations(plan), true, &[])
             .unwrap()
             .is_ok()
     );
@@ -265,7 +267,7 @@ fn concurrent_entries_keep_separate_answers() {
             })
             .collect(),
     );
-    let mut request = freeze_initial(&engine, initial_mutations(plan), true)
+    let mut request = freeze_initial(&engine, initial_mutations(plan), true, &[])
         .unwrap()
         .err()
         .unwrap();
@@ -356,7 +358,7 @@ fn concurrent_entry_choices_use_each_permanents_controller() {
             })
             .collect(),
     );
-    let mut request = freeze_initial(&engine, initial_mutations(plan), true)
+    let mut request = freeze_initial(&engine, initial_mutations(plan), true, &[])
         .unwrap()
         .err()
         .unwrap();
@@ -515,5 +517,38 @@ fn meld_result_observes_rhythm_before_choosing_riot() {
                 .get(),
             1
         );
+    }
+}
+
+#[test]
+fn a_movement_without_a_continuation_refuses_an_open_question() {
+    for (text, open) in [
+        (
+            "Read ahead\nI — You gain 1 life.\nII — You gain 2 life.\nIII — You gain 3 life.",
+            true,
+        ),
+        ("I — You gain 1 life.\nII — You gain 2 life.", false),
+    ] {
+        let (engine, _, subject) =
+            crate::game::saga::tests::entry_variants::setup(text, ZoneKind::Graveyard);
+        let mut plan = BoundaryPlan::default();
+        plan.zone_change_batches.push(vec![
+            crate::game::zone_move::plan(
+                engine.rules_query(),
+                &TargetRef::Object(subject),
+                engine.location(ZoneKind::Battlefield, None),
+                PlayerId(1),
+            )
+            .unwrap()
+            .unwrap(),
+        ]);
+        let mut mutations = initial_mutations(plan).mutations;
+        let admitted = admit_unasked(&engine, &mut mutations);
+        if open {
+            assert_eq!(admitted, Err(EngineFault::UnsupportedSpellProgram));
+        } else {
+            assert_eq!(admitted, Ok(()));
+        }
+        assert!(!mutations.is_empty());
     }
 }

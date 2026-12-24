@@ -22,11 +22,11 @@ pub(in crate::game::analysis) fn install_revealed_hand(
     use crate::state::{ObjectReference, RulesSource, ZoneKind};
     use SimulationError as Error;
 
-    let Some(choice) = graph
-        .pending_discard_placement
-        .as_ref()
-        .filter(|choice| choice.origin == crate::SemanticDiscardPlacementOrigin::EvaluatedDiscard)
-    else {
+    // A spell that has not started to resolve has shown no card yet.
+    let Some(choice) = graph.pending_discard_placement.as_ref().filter(|choice| {
+        choice.origin == crate::SemanticDiscardPlacementOrigin::EvaluatedDiscard
+            && graph.resolving.is_some()
+    }) else {
         return Ok(());
     };
     let crate::SemanticPendingSubject::ResolutionSpell(handle) = choice.subject else {
@@ -34,31 +34,47 @@ pub(in crate::game::analysis) fn install_revealed_hand(
     };
     let object = *bindings.get(&handle).ok_or(Error::InvalidObservation)?;
     let engine = setup.engine();
-    let Some(request) =
-        crate::game::resolution_evaluation::rebuild_revealed_hand_request(engine, object)
-            .map_err(|_| Error::InvalidObservation)?
-    else {
-        return Ok(());
+    let cards = choice
+        .cards
+        .iter()
+        .map(|handle| {
+            bindings
+                .get(handle)
+                .copied()
+                .ok_or(Error::InvalidObservation)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    // A generic program shows the hand in an earlier instruction. The older
+    // discard request reveals it with the choice.
+    let held = crate::game::resolution_evaluation::held_discard_revealed(engine, object, &cards);
+    let player = match held {
+        Some(false) => return Ok(()),
+        Some(true) => choice.decision_player,
+        None => {
+            let Some(request) =
+                crate::game::resolution_evaluation::rebuild_revealed_hand_request(engine, object)
+                    .map_err(|_| Error::InvalidObservation)?
+            else {
+                return Ok(());
+            };
+            if request.player != choice.decision_player || cards.len() != 1 {
+                return Err(Error::InvalidObservation);
+            }
+            request.player
+        }
     };
-    if request.player != choice.decision_player
-        || engine.decision_authority(choice.decision_player) != Some(graph.viewer)
-        || choice.cards.len() != 1
-    {
+    if engine.decision_authority(choice.decision_player) != Some(graph.viewer) {
         return Err(Error::InvalidObservation);
     }
-    let card = bindings
-        .get(&choice.cards[0])
-        .copied()
-        .ok_or(Error::InvalidObservation)?;
     crate::game::resolution_evaluation::rebuild_discard_placement_prefix(
         engine,
         object,
         choice.decision_player,
-        &[card],
+        &cards,
         choice.origin,
     )
     .map_err(|_| Error::InvalidObservation)?;
-    let player_hand = engine.location(ZoneKind::Hand, Some(request.player));
+    let player_hand = engine.location(ZoneKind::Hand, Some(player));
     let players = engine
         .active_game()
         .players
@@ -157,6 +173,7 @@ pub(super) fn restore(
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment
             | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
             | InFlightSubject::OpeningHand => return Err(Error::InvalidObservation),

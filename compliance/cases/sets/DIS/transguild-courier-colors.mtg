@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DIS.transguild-courier-colors";
+case = "Cast for four colorless mana, the Courier has all five colors, also in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Transguild Courier"];
+covers = ["105.2", "604.3", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "86f94f8e-f45e-42fc-8ad6-e9bdfaaa997d" as $card { owner = A; zone = hand; }
+  card oracle "86f94f8e-f45e-42fc-8ad6-e9bdfaaa997d" as $buried { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

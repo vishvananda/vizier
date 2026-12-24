@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_operations.exchange_with_empty_graveyard";
+case = "An exchange with an empty graveyard only empties the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations"];
+covers = ["701.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "82e36ba9-9652-4594-8660-86c766b47709" as $shift { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next { owner = A; zone = library; }
+}
+
+actions {
+  A cast $shift;
+}

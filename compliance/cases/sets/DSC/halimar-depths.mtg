@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DSC.halimar-depths";
+case = "Halimar Depths reorders the top three cards, and two other Depths give blue mana to draw them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Halimar Depths"];
+covers = ["614.1c", "603.6a", "701.20e", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42d121a2-5266-483a-ab16-e0a8073cd6a3" as $card { owner = A; zone = hand; }
+  card oracle "42d121a2-5266-483a-ab16-e0a8073cd6a3" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42d121a2-5266-483a-ab16-e0a8073cd6a3" as $d2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $third; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $second; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $third;
+  A choose for $card choice 0 = $first;
+  A cast $m1;
+  A cast $m2;
+}

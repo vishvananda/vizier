@@ -191,6 +191,18 @@ fn public_payload(program: &Program, values: &[TypedValue]) -> bool {
                 }
                 registered = true;
             }
+            // A tap proposal reads a known public subject and writes no
+            // register. The later registration still needs its own complete
+            // reference and capture proof.
+            Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::TapState,
+                inputs,
+            } if !registered
+                && matches!(inputs.as_slice(), [target, tapped]
+                if tapped.value_type == ValueType::Bool
+                    && target.value_type == ValueType::Target
+                    && matches!(references.get(&target.index),
+                        Some((ValueType::Target, Reference::Object | Reference::Target)))) => {}
             Operation::ValidateTarget { .. }
             | Operation::ApplyAction {
                 kind:
@@ -215,8 +227,13 @@ fn public_payload(program: &Program, values: &[TypedValue]) -> bool {
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
             | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::Choose { .. }
             | Operation::Capture { .. }
             | Operation::CheckedSubtractFloorZero { .. }
@@ -225,6 +242,7 @@ fn public_payload(program: &Program, values: &[TypedValue]) -> bool {
             | Operation::CompareInt { .. }
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::CheckedMultiply { .. }
             | Operation::AsTarget { .. }
             | Operation::ProposeEvent { .. }
@@ -234,6 +252,13 @@ fn public_payload(program: &Program, values: &[TypedValue]) -> bool {
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::If { .. }
             | Operation::ForEach { .. }

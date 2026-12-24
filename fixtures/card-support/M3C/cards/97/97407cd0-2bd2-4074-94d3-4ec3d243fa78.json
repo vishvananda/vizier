@@ -5,8 +5,15 @@
   "collector_numbers": [
     "411"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.LCC.rishkar-s-expertise",
+    "set.LCC.rishkar-s-expertise-refused",
+    "set.LCC.rishkar-s-expertise-six"
+  ]
 }

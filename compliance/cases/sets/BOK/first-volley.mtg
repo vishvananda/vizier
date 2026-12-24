@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.first-volley";
+case = "First Volley deals one damage to the target creature and one to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "First Volley"];
+covers = ["120.3e", "120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6a89457-1581-46d4-b75b-c5b8704d9f6f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $t;
+}

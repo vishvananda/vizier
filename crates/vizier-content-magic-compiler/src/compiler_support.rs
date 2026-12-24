@@ -1,9 +1,9 @@
 //! Support is a Magic keyword action expanding to existing typed targets and counters.
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, CounterChangeAmount, CounterKind, EffectRecipient,
-    EffectSpec, PermanentType, TargetSpec, TargetSpecPredicate,
-};
+use crate::{AbilityKind, AbilitySpec};
+#[cfg(test)]
+use crate::{PermanentType, TargetSpec, TargetSpecPredicate};
 
+#[cfg(test)]
 pub(crate) fn target(maximum: u16, exclude_source: bool) -> TargetSpec {
     let predicate = if exclude_source {
         TargetSpecPredicate::PermanentCharacteristics {
@@ -37,75 +37,13 @@ pub(crate) fn target(maximum: u16, exclude_source: bool) -> TargetSpec {
     }
 }
 
+#[cfg(test)]
 fn targets(maximum: u16, exclude_source: bool) -> Vec<TargetSpec> {
     if maximum == 0 {
         Vec::new()
     } else {
         vec![target(maximum, exclude_source)]
     }
-}
-
-fn effects(maximum: u16) -> Vec<EffectSpec> {
-    if maximum == 0 {
-        Vec::new()
-    } else {
-        vec![effect()]
-    }
-}
-
-pub(crate) fn effect() -> EffectSpec {
-    EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters {
-        optional: false,
-        counter: Some(CounterKind::PlusOnePlusOne),
-        amount: CounterChangeAmount::Fixed(1),
-        recipient: EffectRecipient::AnnouncedTargets,
-    })
-}
-
-pub(crate) fn support_entry(maximum: u16) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut ast = crate::compiler_triggers::source_zone_change_effect_ast(
-        None,
-        Some(crate::AbilityZone::Battlefield),
-        effect(),
-    );
-    let AbilityAst::TriggeredEffects {
-        targets: groups,
-        effects: body,
-        ..
-    } = &mut ast
-    else {
-        return None;
-    };
-    *groups = targets(maximum, true);
-    *body = effects(maximum);
-    Some((ast, "keyword.support.entry", "support"))
-}
-
-pub(crate) fn support_spell(maximum: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(targets(maximum, false), effects(maximum), None),
-        "keyword.support.spell",
-        "support",
-    )
-}
-
-pub(crate) fn support_activation(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    maximum: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: targets(maximum, true),
-            mode_choice: None,
-            effects: effects(maximum),
-            duration: None,
-        },
-        "keyword.support.activated",
-        "support",
-    )
 }
 
 pub(crate) fn lower_empty(spec: &AbilitySpec) -> Option<vizier_rules::Program> {

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "272"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.LCI.forgotten-monument",
+    "set.LCI.forgotten-monument-noncave",
+    "set.LCI.forgotten-monument-own",
+    "set.LCI.forgotten-monument-self",
+    "set.LCI.forgotten-monument-theirs"
+  ]
 }

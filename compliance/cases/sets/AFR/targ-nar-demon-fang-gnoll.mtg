@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.targ-nar-demon-fang-gnoll";
+case = "Doubled Targ Nar attacks with a 2/2 for total power six, so both attackers get +1/+0 and the idle creature does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Targ Nar, Demon-Fang Gnoll"];
+covers = ["602.2b", "603.4", "611.2a", "701.10a", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d53ef172-8c26-4469-94c6-bf7fe4d48dbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card, $x] at B;
+}

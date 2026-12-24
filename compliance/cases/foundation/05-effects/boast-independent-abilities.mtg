@@ -12,7 +12,12 @@ state {
   card oracle "2fdeb920-2e48-4308-9517-743eec219c04" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "d0d4ab83-8b9b-49cd-86b8-720abd0550f4" as $braggart { owner = A; zone = graveyard; }
   card oracle "b9227f38-7db7-4ea1-9482-94e5de3984fe" as $duskwielder { owner = B; zone = graveyard; }
-  mana A = { white: 2, colorless: 4 };
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

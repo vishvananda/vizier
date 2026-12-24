@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.records.converge_of_a_permanent";
+case = "An entry trigger counts the colors spent on the spell that the creature was";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "records", "persistence:records-converge-of-a-permanent"];
+covers = ["400.7d", "601.2h", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cdea4344-24b6-4659-a830-c51d4b348af5" as $epicure { owner = A; zone = hand; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $epicure hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

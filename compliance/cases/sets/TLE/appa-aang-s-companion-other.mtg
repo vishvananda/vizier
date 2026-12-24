@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLE.appa-aang-s-companion-other";
+case = "Under Gravity Sphere the other attacker is a legal target of the ability of Appa";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Appa, Aang's Companion"];
+covers = ["603.3d", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "215215b8-6ddc-4e94-8640-6d324ff65f9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ddf93fe-980b-4dc4-b56f-6a2ee50100a6" as $sphere { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $friend] at B hold;
+  A choose for $card choice 0 = $friend;
+}

@@ -10,7 +10,7 @@ covers = ["115.1a", "120.3", "602.2b", "608.2c", "615.1a", "615.7", "701.17a"];
 state {
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { white: 0, blue: 0, black: 0, red: 1, green: 0, colorless: 0 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   player A { life = 20; }
   player B { life = 20; }
   card "Barrenton Medic" as $medic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

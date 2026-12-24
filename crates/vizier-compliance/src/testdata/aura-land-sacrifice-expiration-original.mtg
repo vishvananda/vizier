@@ -11,7 +11,10 @@ definitions {
   card @subject { name = "Generic land Aura"; types = [enchantment]; subtypes = [aura]; oracle_text = "Enchant land you control\nEnchanted land is a 4/5 green Spirit creature with vigilance and haste. It's still a land.\nIf enchanted land would be destroyed, instead sacrifice this Aura and that land gains indestructible until end of turn.\nIndestructible"; }
 }
 state {
-  mana B = { colorless: 3, red: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_4 { owner = B; controller = B; zone = battlefield; }
   mana A = { colorless: 6, red: 2 };
   zone A.library bottom_to_top { card "Forest" as $reserve_a1; card "Forest" as $reserve_a2; }
   zone B.library bottom_to_top { card "Forest" as $reserve_b1; card "Forest" as $reserve_b2; }

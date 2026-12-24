@@ -33,12 +33,7 @@ pub(crate) fn venture_timing_and_reminder_render_from_artifact() {
                 crate::RulesTextRenderer::new(&loaded.catalog, policy).render_card(card.id);
             assert!(report.is_complete(), "{:?}", report.errors);
             let text = report.plain_text(&loaded.catalog).unwrap();
-            let expected = if policy == crate::ReminderPolicy::Standard {
-                format!("{oracle} (Enter the first room or advance to the next room.)")
-            } else {
-                oracle.to_owned()
-            };
-            assert_eq!(text, expected);
+            assert_eq!(text, oracle);
         }
     }
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PCY.flay-paid";
+case = "A player who pays one mana for Flay discards only one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Flay"];
+seed = 10;
+covers = ["608.2c", "118.12a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "987b74f4-02cb-4d47-94e5-d58a3c8e92e4" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  B payment activate $m;
+  B payment commit;
+}

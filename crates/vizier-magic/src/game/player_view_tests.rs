@@ -1182,8 +1182,14 @@ fn player_view_rejects_rebound_hand_and_battlefield_facts() {
         .find(|offer| offer.kind == crate::VisibleActionKind::ActivateManaAbility)
         .expect("mana offer");
     mana_offer.source = Some(original.recipient().graph().recipient_hand[0].handle.0);
+    // A card in hand can be a mana source, so only the pinned card refuses a
+    // land whose ability functions on the battlefield (rule 113.6).
     assert_eq!(
-        bindings::validate(&wrong_mana, original.recipient().graph()),
+        bindings::validate_pinned_offers(
+            &wrong_mana,
+            original.recipient().graph(),
+            engine.card_pack()
+        ),
         Err(PlayerViewError::InconsistentFact("offer.mana_source"))
     );
     let mut battlefield = original.view().clone();

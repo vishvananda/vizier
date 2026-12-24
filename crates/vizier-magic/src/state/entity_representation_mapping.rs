@@ -11,10 +11,23 @@ impl<O, T> CopyState<O, T> {
         mut object: impl FnMut(&O) -> Result<R, E>,
         mut timestamp: impl FnMut(&T) -> Result<U, E>,
     ) -> Result<CopyState<R, U>, E> {
+        let beneath = self
+            .beneath
+            .iter()
+            .map(|layer| {
+                Ok(CopyState {
+                    copiable: layer.copiable.clone(),
+                    copied_from: object(&layer.copied_from)?,
+                    established_at: timestamp(&layer.established_at)?,
+                    beneath: Vec::new(),
+                })
+            })
+            .collect::<Result<Vec<_>, E>>()?;
         Ok(CopyState {
             copiable: self.copiable.clone(),
             copied_from: object(&self.copied_from)?,
             established_at: timestamp(&self.established_at)?,
+            beneath,
         })
     }
 }
@@ -84,11 +97,13 @@ impl<O, C, T, E> CardLikeRepresentation<O, C, T, E> {
                 owner,
                 created_by,
                 creation_colors,
+                creation_x,
             } => CardSubstrate::Token {
                 definition: *definition,
                 owner: *owner,
                 created_by: object(created_by)?,
                 creation_colors: *creation_colors,
+                creation_x: creation_x.clone(),
             },
             CardSubstrate::Virtual {
                 definition,

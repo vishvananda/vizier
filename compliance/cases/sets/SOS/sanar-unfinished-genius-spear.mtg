@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.sanar-unfinished-genius-spear";
+case = "After a sorcery Sanar makes a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Sanar, Unfinished Genius // Wild Idea"];
+covers = ["602.5b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a8c44bd9-6470-47d7-934f-77c76a44a984" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell targeting B;
+  A activate $card ability printed 2;
+}

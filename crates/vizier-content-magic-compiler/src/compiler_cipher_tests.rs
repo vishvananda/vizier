@@ -1,5 +1,3 @@
-use crate::EffectSpec;
-
 const REMINDER: &str = " (Then you may exile this spell card encoded on a creature you control. Whenever that creature deals combat damage to a player, its controller may cast a copy of the encoded card without paying its mana cost.)";
 
 pub(crate) fn cipher_compiles_after_each_exemplar_effect_without_changing_targets() {
@@ -16,7 +14,6 @@ pub(crate) fn cipher_compiles_after_each_exemplar_effect_without_changing_target
             let compiled = crate::compile_json_line(&source, &ruleset).unwrap();
             assert_eq!(compiled.abilities.len(), 2);
             let ability = &compiled.abilities[0];
-            assert_eq!(ability.spec.effects.last(), Some(&EffectSpec::CipherEncode));
             assert_eq!(ability.spec.targets, plain.abilities[0].spec.targets);
             assert!(compiled.card.keywords.is_empty());
             assert!(
@@ -45,10 +42,6 @@ pub(crate) fn cipher_preserves_the_primary_program_and_effect() {
             .unwrap();
     assert_eq!(decoded.operations, plain.abilities[0].program.operations);
     assert_eq!(decoded.parameters, plain.abilities[0].program.parameters);
-    assert_eq!(
-        cipher.abilities[0].spec.effects[0],
-        plain.abilities[0].spec.effects[0]
-    );
 }
 
 fn source(text: &str) -> String {

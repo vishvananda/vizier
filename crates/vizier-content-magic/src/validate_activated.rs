@@ -8,6 +8,14 @@ pub(super) fn valid_activation_metadata(
 ) -> bool {
     ability.activation.as_ref().is_none_or(|activation| {
         valid_condition_references(activation, catalog)
+            // The condition and its program come together.
+            && activation.conditions.iter().any(|condition| {
+                condition.value == crate::ActivationConditionValue::AbilityConditionProgram
+            }) == ability.programs.condition.is_some()
+            && valid_cost_adjustment(activation, catalog)
+            // Only a mana choice narrows to colors among permanents.
+            && (activation.mana_colors_among.is_none()
+                || (activation.is_mana_ability && !activation.mana_kind_choices.is_empty()))
             && if activation.is_mana_ability {
                 ability
                     .programs
@@ -17,6 +25,19 @@ pub(super) fn valid_activation_metadata(
             } else {
                 activation.mana_kind_choices.is_empty()
             }
+    })
+}
+
+/// A cost adjustment names a read-only program and a positive amount.
+fn valid_cost_adjustment(
+    activation: &crate::ActivationDefinition,
+    catalog: &crate::DefinitionCatalog,
+) -> bool {
+    activation.cost_adjustment.is_none_or(|adjustment| {
+        adjustment.per > 0
+            && catalog
+                .program(adjustment.program)
+                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
     })
 }
 
@@ -32,6 +53,18 @@ pub(super) fn valid_condition_references(
             true
         }
     })
+}
+
+/// A cost paid with cards of the hand leaves the tap states of the
+/// battlefield alone, so it stands beside an untap symbol (rule 602.2b).
+fn pays_from_hand(cost: &crate::AdditionalCostDefinition) -> bool {
+    matches!(
+        cost,
+        crate::AdditionalCostDefinition::DiscardHand
+            | crate::AdditionalCostDefinition::DiscardChosenCard
+            | crate::AdditionalCostDefinition::DiscardPermanentsOfType { .. }
+            | crate::AdditionalCostDefinition::DiscardMatching { .. }
+    )
 }
 
 pub(super) fn valid_activated_ability_shape(ability: &AbilityDefinition) -> bool {
@@ -53,7 +86,7 @@ pub(super) fn valid_activated_ability_shape(ability: &AbilityDefinition) -> bool
             && activation.source_disposition == crate::ActivationSourceDisposition::None
             && activation.source_counter_cost.is_none()
             && ability.active_zones.zones.as_slice() == [crate::AbilityZone::Battlefield]
-            && (ability.additional_costs.is_empty() || counted_untap));
+            && (counted_untap || ability.additional_costs.iter().all(pays_from_hand)));
     let loyalty_is_valid = activation.loyalty_cost.is_some()
         == ability.traits.contains(&AbilityTrait::LoyaltyAbility)
         && activation.loyalty_cost.is_none_or(|_| {
@@ -101,7 +134,7 @@ pub(super) fn valid_activated_ability_shape(ability: &AbilityDefinition) -> bool
         ) => activation.mana_cost.is_none(),
         Some(crate::ActivationManaCost::Waterbend) => activation.mana_cost.is_some(),
     };
-    ability.additional_costs.len() <= 1
+    (ability.additional_costs.len() <= 1 || crate::cost_list_payable(&ability.additional_costs))
         && ability.trigger.is_none()
         && ability.static_contributions.is_empty()
         && ability.programs.cost.is_none()
@@ -109,7 +142,9 @@ pub(super) fn valid_activated_ability_shape(ability: &AbilityDefinition) -> bool
         && activation.is_mana_ability == has_mana_trait
         && loyalty_is_valid
         && untap_symbol_is_valid
-        && (!counted_untap || activation.untaps_source && !activation.is_mana_ability)
+        // The payment reserves the permanents until the mana abilities are
+        // done, which no mana ability can do for its own cost.
+        && (!counted_untap || !activation.is_mana_ability)
         && noted_mana_kind_is_valid
         && dynamic_mana_cost_is_valid
         && choice_shape_is_valid
@@ -160,6 +195,15 @@ fn valid_activation_conditions(activation: &crate::ActivationDefinition) -> bool
                 | crate::ActivationConditionValue::DefendingPlayerControlsSnowLand => {
                     condition.operand >= 0
                 }
+                crate::ActivationConditionValue::SourcePower => {
+                    condition.comparison == vizier_rules::IntegerComparison::GreaterThanOrEqual
+                }
+                crate::ActivationConditionValue::ActivatorSpellsCastThisTurn(_)
+                | crate::ActivationConditionValue::MaximumOpponentPoison
+                | crate::ActivationConditionValue::ActivatorGraveyardCardTypes => {
+                    condition.comparison == vizier_rules::IntegerComparison::GreaterThanOrEqual
+                        && condition.operand > 0
+                }
                 crate::ActivationConditionValue::ActivatorCreatureTotalPower => {
                     condition.comparison == vizier_rules::IntegerComparison::GreaterThanOrEqual
                         && condition.operand >= 0
@@ -171,9 +215,13 @@ fn valid_activation_conditions(activation: &crate::ActivationDefinition) -> bool
                 | crate::ActivationConditionValue::ActivatorControlsCreaturePowerAtLeast(_)
                 | crate::ActivationConditionValue::SourceIsBlocked
                 | crate::ActivationConditionValue::SourceAttackedThisTurn
+                | crate::ActivationConditionValue::SourceIsAttacking
+                | crate::ActivationConditionValue::ActivatorAttackedThisTurn
+                | crate::ActivationConditionValue::CreaturesDiedThisTurn
                 | crate::ActivationConditionValue::ActivatorControlsCreatureWithFlying
                 | crate::ActivationConditionValue::AttachedObjectIsWhite
-                | crate::ActivationConditionValue::ActivatorHasCitysBlessing => {
+                | crate::ActivationConditionValue::ActivatorHasCitysBlessing
+                | crate::ActivationConditionValue::AbilityConditionProgram => {
                     condition.comparison == vizier_rules::IntegerComparison::GreaterThanOrEqual
                         && condition.operand == 1
                 }

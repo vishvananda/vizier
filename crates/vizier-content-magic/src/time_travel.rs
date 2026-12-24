@@ -198,14 +198,31 @@ fn decisions(item: Register, base: u16, slot: u16) -> Vec<Operation> {
     ]
 }
 
+/// The number of operations before the canonical batches. A trigger that
+/// observes another player first captures its controller, so the program does
+/// not act for that player (rule 701.56a).
+#[must_use]
+pub fn controller_prefix(program: &Program) -> usize {
+    let controller = r(0, ValueType::Player);
+    usize::from(
+        program.captures.len() == 1
+            && crate::trigger_controller_parameter(program) == Some(controller)
+            && matches!(
+                program.operations.first(),
+                Some(Operation::Capture { value, .. }) if *value == controller
+            ),
+    )
+}
+
 /// Validate the canonical batches, optionally followed by a controller draw.
 #[must_use]
 pub fn repetitions(program: &Program) -> Option<u16> {
+    let prefix = controller_prefix(program);
     let times = u16::try_from(
         program
             .operations
             .iter()
-            .skip(3)
+            .skip(prefix + 3)
             .take_while(|op| matches!(op, Operation::Simultaneous { .. }))
             .count(),
     )
@@ -215,5 +232,6 @@ pub fn repetitions(program: &Program) -> Option<u16> {
     }
     let canonical = self::program(times, program.kind);
     let length = canonical.operations.len() - 1;
-    (program.operations.get(..length)? == &canonical.operations[..length]).then_some(times)
+    (program.operations.get(prefix..prefix + length)? == &canonical.operations[..length])
+        .then_some(times)
 }

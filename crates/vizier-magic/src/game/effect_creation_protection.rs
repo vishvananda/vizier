@@ -1,5 +1,5 @@
 //! Captured color protection is a public, target-bound rules grant.
-use super::{ContinuousEffectContext, EngineFault, ProgramCapture, captured_int};
+use super::{ContinuousEffectContext, EngineFault, ProgramCapture, ProgramCaptureValue};
 use crate::game::query::RulesQuery;
 use crate::state::{
     CAPTURED_COLOR_PROTECTION, Duration, EffectId, EffectKind, EffectState, MagicEventKind,
@@ -15,7 +15,19 @@ pub(super) fn mutation(
     target: Option<ObjectId>,
     colors_capture: u16,
 ) -> Result<MagicEventKind, EngineFault> {
-    let colors = captured_int(captures, colors_capture)?;
+    // Votes and recorded choices supply a bit mask. A scalar resolution
+    // decision carries a Color, whose ordinal is not a mask.
+    let value = captures
+        .iter()
+        .find(|capture| capture.tag == colors_capture)
+        .ok_or(EngineFault::Characteristics)?;
+    let colors = match value.value {
+        ProgramCaptureValue::Color(color) => {
+            i64::from(super::super::text_words::color_to_mana(color).runtime_bit())
+        }
+        ProgramCaptureValue::Int(mask) => mask,
+        _ => return Err(EngineFault::Characteristics),
+    };
     if !(1..=31).contains(&colors) {
         return Err(EngineFault::Characteristics);
     }

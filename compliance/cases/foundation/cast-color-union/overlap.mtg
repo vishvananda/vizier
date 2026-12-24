@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.cast_color_union.overlap";
+case = "One blue and black spell triggers the three-color filter once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "cast", "trigger", "color", "persistence:cast-color-union-overlap"];
+covers = ["105.2b", "202.2c", "601.2i", "603.2c"];
+
+state {
+  mana A = { blue: 1, black: 1 };
+  card oracle "3f86e6c6-fca5-43e9-88cc-4546cdd5f0ec" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f86e6c6-fca5-43e9-88cc-4546cdd5f0ec" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "19a39cc5-2134-4dee-932c-81389806c57b" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}

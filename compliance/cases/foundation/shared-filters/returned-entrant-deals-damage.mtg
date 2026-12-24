@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.shared_filters.returned_entrant_deals_damage";
+case = "A returned entrant of Warstorm Surge deals damage with its last known power and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "shared-filters", "persistence:shared-filters-returned-entrant-deals-damage"];
+covers = ["113.7a", "120.3f", "120.7", "603.6a", "608.2h", "702.15b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "42fb1a1c-ab3d-4cdc-a6ff-a591f7481583" as $surge { owner = A; controller = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $entrant { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $entrant hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $surge choice 0 = B;
+  A cast $growth hold targeting $entrant;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bounce hold targeting $entrant;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

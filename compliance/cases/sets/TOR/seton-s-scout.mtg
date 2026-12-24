@@ -26,7 +26,11 @@ state {
   card "Forest" as $b5 { owner = B; zone = graveyard; }
   card "Forest" as $b6 { owner = B; zone = graveyard; }
   card "Codex Shredder" as $recall { owner = B; controller = A; zone = battlefield; }
-  mana A = { colorless: 5 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
   card "Valiant Guard" as $ground { owner = B; controller = B; zone = battlefield; }
   card "Talonrend" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
 }

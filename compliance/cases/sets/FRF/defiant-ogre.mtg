@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRF.defiant-ogre";
+case = "One Ogre takes a counter and another destroys an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Defiant Ogre"];
+covers = ["603.6a", "700.2b", "122.1", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 10 };
+  mana B = {};
+  card oracle "db849660-1ad4-4af4-8822-40ba6c0b6d73" as $card { owner = A; zone = hand; }
+  card oracle "db849660-1ad4-4af4-8822-40ba6c0b6d73" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = [2];
+  A choose for $second choice 0 = $artifact;
+  A pass priority; B pass priority;
+}

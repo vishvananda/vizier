@@ -1,4 +1,5 @@
 //! Disclose only the recipient's own retained placement decisions.
+#![forbid(clippy::wildcard_enum_match_arm)]
 use super::object_group_choice::represented_handle;
 use super::{SemanticPriorDiscardPlacement, SimulationError};
 use crate::MagicEngine;
@@ -16,7 +17,9 @@ pub(super) fn bound_prior(
     if cursor.discard_placement_selections.len() > 64 || cursor.evaluation.is_some() {
         return Err(SimulationError::InvalidObservation);
     }
-    let InFlightSubject::ResolutionSpell(spell) = cursor.subject else {
+    let (InFlightSubject::ResolutionSpell(spell) | InFlightSubject::ResolutionAbility(spell)) =
+        cursor.subject
+    else {
         return Err(SimulationError::InvalidObservation);
     };
     let players = crate::game::multiplayer_group_history::prior_placement_players(engine, spell)

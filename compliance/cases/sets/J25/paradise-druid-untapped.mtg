@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.paradise-druid-untapped";
+case = "The opponent cannot target the untapped Druid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Paradise Druid"];
+covers = ["702.11b", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e119869d-1f66-402b-8251-d351965cf0d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $thopter;
+  A pass priority;
+  B cast $theirs targeting $card;
+}

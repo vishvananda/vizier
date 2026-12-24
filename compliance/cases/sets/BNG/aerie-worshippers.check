@@ -1,0 +1,15 @@
+legal;
+$card.tapped = false;
+$other.tapped = false;
+$created_token_1.name = "Bird Token";
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [blue];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Bird"];
+$created_token_1.damage = 0;
+$created_token_1.zone = battlefield;
+$created_token_2.zone = absent;
+$ground.damage = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

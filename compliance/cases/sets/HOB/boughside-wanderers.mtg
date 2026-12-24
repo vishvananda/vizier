@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.HOB.boughside-wanderers";
+case = "The Wanderers take a creature card from the top four, put the rest below the fifth card and grow only for an own land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Boughside Wanderers"];
+covers = ["603.6a", "701.20a", "401.4", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4, blue: 1 };
+  mana B = {};
+  card oracle "dc788b66-d03d-4066-be35-481be96ed2f7" as $card { owner = A; zone = hand; }
+  card oracle "dc788b66-d03d-4066-be35-481be96ed2f7" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mist { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $fifth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $s2; card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $s3; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A cast $thop;
+  A cast $mist;
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

@@ -1,5 +1,5 @@
 //! Oracle Learn clauses lower to the shared typed keyword-action program.
-use crate::{AbilityAst, AbilityKind, EffectSpec};
+use crate::{AbilityKind, EffectSpec};
 use vizier_rules::{Program, ProgramKind};
 pub(super) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     if !matches!(effect, EffectSpec::Learn) {
@@ -15,44 +15,6 @@ pub(super) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
 #[cfg(test)]
 #[path = "compiler_learn_tests.rs"]
 pub(crate) mod tests;
-
-pub(super) fn then_learn(
-    (primary, syntax, mechanic): (AbilityAst, &'static str, &'static str),
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut primary) = primary else {
-        return None;
-    };
-    let draw_or_life_gain = primary.targets.is_empty()
-        && matches!(
-            primary.effects.as_slice(),
-            [crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::Draw {
-                    recipient: crate::EffectRecipient::AbilityController,
-                    ..
-                } | crate::EffectPrimitive::LifeGain {
-                    recipient: crate::EffectRecipient::AbilityController,
-                    ..
-                }
-            )]
-        );
-    primary.effects.push(EffectSpec::Learn);
-    let ast = AbilityAst::SpellEffects(primary);
-    let spec = crate::AbilitySpec::from_ast(&ast);
-    lower_composed(&spec)?;
-    Some((
-        ast,
-        if draw_or_life_gain {
-            "spell.learn"
-        } else {
-            syntax
-        },
-        if draw_or_life_gain {
-            "card_flow.learn"
-        } else {
-            mechanic
-        },
-    ))
-}
 
 pub(super) fn lower_composed(spec: &crate::AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Spell {

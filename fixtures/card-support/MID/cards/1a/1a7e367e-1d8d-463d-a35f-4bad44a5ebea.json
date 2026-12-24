@@ -5,8 +5,20 @@
   "collector_numbers": [
     "256"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.land-qualified-mana.basic-land"
+  ],
+  "set_cases": [
+    "set.MID.mystic-skull-black",
+    "set.MID.mystic-skull-blue",
+    "set.MID.mystic-skull-green",
+    "set.MID.mystic-skull-opponent-land",
+    "set.MID.mystic-skull-opponent-land-own",
+    "set.MID.mystic-skull-red",
+    "set.MID.mystic-skull-transform",
+    "set.MID.mystic-skull-white"
+  ]
 }

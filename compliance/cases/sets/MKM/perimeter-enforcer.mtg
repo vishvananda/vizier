@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.perimeter-enforcer";
+case = "Perimeter Enforcer gets plus one plus one for each other Detective that enters under its controller, and its flying attack has lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Perimeter Enforcer"];
+covers = ["603.2", "702.15b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "be8d3788-709b-4d10-861c-a6f27d4b63a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "be8d3788-709b-4d10-861c-a6f27d4b63a6" as $second { owner = A; zone = hand; }
+  card oracle "7aae54a6-3011-4867-b5ee-21a2111aecc6" as $surveyor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $surveyor;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $bears;
+  A cast $second;
+  A attack [$card] at B;
+}

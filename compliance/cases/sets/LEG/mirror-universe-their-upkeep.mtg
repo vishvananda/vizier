@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LEG.mirror-universe-their-upkeep";
+case = "Mirror Universe cannot be activated in the upkeep of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Mirror Universe"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = B; phase = beginning; step = upkeep; upcoming = [A, B]; }
+  player A { life = 5; }
+  player B { life = 17; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d231d2f-5274-4b55-8262-9eb95654d183" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting B;
+}

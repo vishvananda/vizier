@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.number_values.cycled_card_is_not_two";
+case = "One cycled card does not count as both cycled and discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "number-values", "boundary:recipient-root-order", "persistence:number-values-cycled-card-is-not-two", "cycling", "cost-reduction"];
+covers = ["601.2f", "702.29a", "702.29d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "6ad18589-ece4-4809-80f6-6764d2822372" as $cerodon { owner = A; zone = hand; }
+  card oracle "b9e4d34a-ba91-4ad6-b886-daeeda6c9498" as $hollow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $cerodon ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $hollow;
+}

@@ -35,10 +35,15 @@ pub(super) fn token() -> TokenSpec {
             subtypes: vec!["Phyrexian".to_owned()],
             power: 0,
             toughness: 0,
+            loyalty: None,
             keywords: Vec::new(),
             abilities: Vec::new(),
             abilities_as_sentence: false,
+            ability_identities: std::collections::BTreeMap::default(),
             self_reference_is_creature: false,
+            copy_changes: Vec::new(),
+            named_card: false,
+            size_at_creation: [false; 2],
         })),
         name: "Incubator Token".to_owned(),
         copy_target: false,
@@ -48,21 +53,15 @@ pub(super) fn token() -> TokenSpec {
         subtypes: vec!["Incubator".to_owned()],
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: vec![transform],
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
-    }
-}
-
-pub(super) fn incubate(amount: i64) -> EffectSpec {
-    with_amount(ResolutionNumberExpression::Constant(amount))
-}
-
-pub(super) fn with_amount(amount: ResolutionNumberExpression) -> EffectSpec {
-    EffectSpec::Incubate {
-        amount,
-        token: token(),
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }
 

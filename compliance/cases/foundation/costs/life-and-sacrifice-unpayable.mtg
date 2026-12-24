@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.costs.life_and_sacrifice_unpayable";
+case = "Strands of Night cannot be activated without a Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "costs"];
+covers = ["118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0e8ae1f7-8926-414a-8434-db0b0f877505" as $strands { owner = A; controller = A; zone = battlefield; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $dead { owner = A; zone = graveyard; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A activate $strands ability printed 1 targeting $dead;
+}

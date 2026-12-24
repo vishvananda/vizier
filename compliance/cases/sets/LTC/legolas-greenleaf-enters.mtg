@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTC.legolas-greenleaf-enters";
+case = "Legolas gets no counter for its own entry and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Legolas Greenleaf"];
+covers = ["603.6a", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "beacbb51-51fe-47f7-a612-02cd93fbffdd" as $card { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

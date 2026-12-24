@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.choose_objects.one_land_of_each_type";
+case = "Sundering Titan destroys one chosen land for each basic land type that a land has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choose-objects", "persistence:choose-objects-one-land-of-each-type"];
+covers = ["603.3", "608.2c", "608.2d", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d17d071d-dbee-4d65-8435-137f35cd89ca" as $titan { owner = A; zone = hand; }
+  mana A = { colorless: 8 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; zone = battlefield; }
+}
+
+actions {
+  A cast $titan hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $titan choice 0 = [$forest, $island];
+}

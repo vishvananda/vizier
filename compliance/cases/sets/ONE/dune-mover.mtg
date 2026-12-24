@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.dune-mover";
+case = "Dune Mover searches for a basic land, shuffles, puts it on top and it is drawn next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Dune Mover"];
+covers = ["603.6a", "701.23a", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "38d2176c-1a1e-4030-9c63-e28ba4a69b6d" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $basic;
+  A cast $mists;
+}

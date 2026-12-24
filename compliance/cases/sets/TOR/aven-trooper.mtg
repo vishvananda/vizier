@@ -13,7 +13,9 @@ state {
   card "Aven Trooper" as $trooper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $discard { owner = A; zone = A.hand; }
-  mana A = { colorless: 2, white: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

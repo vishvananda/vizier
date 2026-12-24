@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keywords4.turn_target_face_down";
+case = "Backslide turns a creature with a morph ability face down";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4"];
+covers = ["702.37a", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6d9746bc-0b72-4ac4-b48a-742b63b1c41b" as $backslide { owner = A; zone = hand; }
+  card oracle "3607d700-5a05-4e68-8863-3514c68566ef" as $baloth { owner = B; controller = B; zone = battlefield; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $backslide targeting $baloth;
+}

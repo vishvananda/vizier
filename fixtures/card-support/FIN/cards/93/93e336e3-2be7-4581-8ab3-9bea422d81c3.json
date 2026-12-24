@@ -5,8 +5,18 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.FIN.cargo-ship",
+    "set.FIN.cargo-ship-artifact",
+    "set.FIN.cargo-ship-block",
+    "set.FIN.cargo-ship-creature",
+    "set.FIN.cargo-ship-equip",
+    "set.FIN.cargo-ship-mana"
+  ]
 }

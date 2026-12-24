@@ -11,9 +11,29 @@ pub trait ProgramAction: Copy + std::fmt::Debug + Eq + Ord + std::hash::Hash + '
 
     fn contract(self) -> ActionContractIr<Self>;
     fn tag(self) -> u16;
+    /// Whether a later owner reads this action only among the top-level
+    /// operations. The shared verifier refuses it in a block.
+    fn requires_top_level(self) -> bool {
+        false
+    }
+    /// Whether the action goes back to the start of its program.
+    fn repeats_program(self) -> bool {
+        false
+    }
     /// Optional operands form one complete tail after the required inputs.
     /// Partial tails and all other arities are refused by the shared verifier.
     fn optional_inputs(self) -> &'static [ValueType] {
+        &[]
+    }
+    /// Whether an invocation can state the first optional inputs and leave out
+    /// the ones after them. Without this, the optional tail is complete.
+    fn optional_tail_may_stop(self) -> bool {
+        false
+    }
+    /// Operands that can follow the required inputs in any number, each of
+    /// one of these types. The action reads their count from its required
+    /// inputs and refuses a count that does not agree.
+    fn variadic_inputs(self) -> &'static [ValueType] {
         &[]
     }
     /// A complete alternative to the required operands in this program kind.
@@ -46,21 +66,61 @@ impl ProgramAction for ActionKind {
     fn tag(self) -> u16 {
         self.tag()
     }
+    fn requires_top_level(self) -> bool {
+        self.is_resolving_spell_exit()
+    }
+    fn repeats_program(self) -> bool {
+        matches!(self, Self::RepeatProcess | Self::RepeatProcessCapped)
+    }
+    fn optional_tail_may_stop(self) -> bool {
+        matches!(
+            self,
+            Self::CopyStackObject | Self::CopyTargetSpell | Self::CopyStackObjectForEach
+        )
+    }
     fn optional_inputs(self) -> &'static [ValueType] {
         match self {
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
-            | Self::DiscardHand => &[ValueType::Int],
+            | Self::DiscardHand
+            // The greatest mana value of an offered spell.
+            | Self::OfferPlays => &[ValueType::Int],
             Self::RelocateObject => &[ValueType::Object, ValueType::ObjectSet, ValueType::Player],
-            Self::ShuffleLibrary => &[ValueType::ObjectSet],
+            Self::ShuffleLibrary | Self::Amass => &[ValueType::ObjectSet],
+            // The opponent of a clash that no one chooses.
+            Self::Clash | Self::MoveHandsToLibraries => &[ValueType::Player],
             Self::BindLibrarySelection => &[ValueType::Bool, ValueType::Bool, ValueType::Player],
             Self::ReorderRegionTop => &[ValueType::Region],
-            Self::ObjectSelection
+            // Whether the copies may take new targets (rule 707.10c). Absent,
+            // they may. Then the player who controls the copies (rule
+            // 707.10). Absent, the controller of the effect. Then the
+            // exceptions of the copy (rule 707.9), and whether they apply to
+            // a copy of a permanent spell alone. Absent, they always apply.
+            Self::CopyStackObject => &[
+                ValueType::Bool,
+                ValueType::Player,
+                ValueType::Definition,
+                ValueType::Bool,
+            ],
+            Self::CopyStackObjectForEach => &[ValueType::ObjectSet, ValueType::Definition],
+            // The player who controls the copy of the target spell, and the
+            // exceptions of that copy.
+            Self::CopyTargetSpell => &[ValueType::Player, ValueType::Definition],
+            // The one new target that the effect names (rule 115.7b).
+            Self::RetargetStackObject => &[ValueType::Object],
+            // The second subtype of a reveal offer.
+            Self::ElectEntryCost => &[ValueType::Subtype],
+            // For a relocation: the object enters tapped (rule 614.1c). For a
+            // selection: the count is required.
+            Self::CounteredObjectRelocation
+            | Self::ObjectSelection
             | Self::ChooseInspectedLibraryTopPlacement
             | Self::ReorderLibraryObjects => &[ValueType::Bool],
             Self::ObjectSetZoneChange => &[ValueType::Ability],
-            Self::MoveHandsToLibraries => &[ValueType::Player],
+            // The Army that the program chose (rule 701.47a). Without it the
+            // resolution object choice or the only Army names it.
+            Self::BecomeCopy => &[ValueType::Definition],
             Self::ExileTopForPlay => &[ValueType::Duration],
             Self::CreatePreventionShield => &[ValueType::Int, ValueType::Int],
             Self::CreateObjectCombatDamagePrevention => &[
@@ -73,8 +133,44 @@ impl ProgramAction for ActionKind {
         }
     }
 
+    fn variadic_inputs(self) -> &'static [ValueType] {
+        match self {
+            // The source, the recipient and the redirection recipient.
+            Self::CreateDamageEffect => &[ValueType::Target, ValueType::ObjectSet, ValueType::Int],
+            // The flags and the counters that the entry adds to the copy.
+            Self::ChooseEntryCopy => &[ValueType::Int],
+            // The required count, then a test of the whole answer: its code,
+            // a number bound and the groups.
+            Self::ObjectSelection => &[ValueType::Bool, ValueType::Int, ValueType::ObjectSet],
+            // The descriptions that the objects of one answer stand for.
+            Self::PlayersObjectSelection => &[ValueType::ObjectSet],
+            Self::ConditionalEntry => &[ValueType::ObjectSet, ValueType::Int],
+            _ => &[],
+        }
+    }
+
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
         match self {
+            // A search of several zones: chooser, the cards of the zones that
+            // need no question, count, whether one of them must be found,
+            // order, owner, the library cards and whether to search them.
+            Self::BindLibrarySelection
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[
+                    ValueType::Player,
+                    ValueType::ObjectSet,
+                    ValueType::Int,
+                    ValueType::Bool,
+                    ValueType::Bool,
+                    ValueType::Player,
+                    ValueType::ObjectSet,
+                    ValueType::Bool,
+                ]
+            }
             Self::SetObjectTapped
                 if matches!(
                     kind,
@@ -83,8 +179,44 @@ impl ProgramAction for ActionKind {
             {
                 &[ValueType::ObjectSet, ValueType::Bool]
             }
+            // A set that enters the battlefield together, each with the
+            // counters: objects, owners' control, tapped, kind, amount.
+            Self::CounteredObjectRelocation
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[
+                    ValueType::ObjectSet,
+                    ValueType::Bool,
+                    ValueType::Bool,
+                    ValueType::Int,
+                    ValueType::Int,
+                ]
+            }
+            Self::ElectEntryCost if matches!(kind, ProgramKind::Replacement) => &[ValueType::Int],
+            // Chance draws the objects in place of the player: the last
+            // operand, after the required count.
+            Self::ObjectSelection => &[
+                ValueType::Player,
+                ValueType::ObjectSet,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Bool,
+            ],
             Self::InspectLibraryTop => {
                 &[ValueType::Player, ValueType::Player, ValueType::ObjectSet]
+            }
+            // The dealers are permanents that the instruction reads, not an
+            // announced group.
+            Self::ApplySourcePowerDamageToTarget
+                if matches!(
+                    kind,
+                    ProgramKind::Resolution | ProgramKind::TriggerResolution
+                ) =>
+            {
+                &[ValueType::ObjectSet, ValueType::Target]
             }
             Self::InspectedLibraryCardToHand => {
                 &[ValueType::Player, ValueType::Int, ValueType::Region]

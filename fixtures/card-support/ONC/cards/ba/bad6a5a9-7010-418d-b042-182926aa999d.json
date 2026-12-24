@@ -6,8 +6,17 @@
     "8",
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.controlled_entry_damage.entry_type_overlap"
+  ],
+  "set_cases": [
+    "set.ONC.norn-s-choirmaster",
+    "set.ONC.norn-s-choirmaster-enters",
+    "set.ONC.norn-s-choirmaster-ground",
+    "set.ONC.norn-s-choirmaster-theirs",
+    "set.ONC.norn-s-choirmaster-unblocked"
+  ]
 }

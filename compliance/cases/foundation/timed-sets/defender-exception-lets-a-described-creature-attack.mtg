@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.timed_sets.defender_exception_lets_a_described_creature_attack";
+case = "A creature with defender attacks under the exception for its group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["508.1c", "611.2c", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "11284767-7095-4e0e-bc60-c69d58098348" as $gargoyle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A activate $gargoyle ability printed 2;
+  A attack [$gargoyle] at B;
+}

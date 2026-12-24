@@ -33,9 +33,10 @@ impl SemanticSetup {
                 .ok_or(SemanticSetupError::Content)?;
             let MagicEventKind::ObjectCreated { mut object, .. } =
                 crate::game::outside_game_entry::create(
-                    &self.engine,
+                    self.engine.card_pack(),
+                    self.engine
+                        .location(crate::state::ZoneKind::Hand, Some(owner)),
                     &self.engine.state,
-                    owner,
                     component,
                 )
                 .map_err(|_| SemanticSetupError::Content)?

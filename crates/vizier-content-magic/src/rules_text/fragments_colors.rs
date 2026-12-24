@@ -7,7 +7,7 @@ pub(in super::super) fn append_colors(output: &mut TokenBuilder, values: &[crate
     append_color_values(output, values);
 }
 
-pub(super) fn append_canonical_oracle_colors(
+pub(in super::super) fn append_canonical_oracle_colors(
     output: &mut TokenBuilder,
     values: &[crate::ManaColor],
 ) {

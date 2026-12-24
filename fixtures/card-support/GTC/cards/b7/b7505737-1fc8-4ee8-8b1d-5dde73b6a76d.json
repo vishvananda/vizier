@@ -5,8 +5,15 @@
   "collector_numbers": [
     "147"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.GTC.borborygmos-enraged",
+    "set.GTC.borborygmos-enraged-land",
+    "set.GTC.borborygmos-enraged-nonland"
+  ]
 }

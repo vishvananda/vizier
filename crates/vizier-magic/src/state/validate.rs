@@ -52,6 +52,9 @@ impl ValidateDomain for MagicState {
         if !self.validate_conditional_duration_effect_index() {
             return Err(StateValidationError::InvalidConditionalDurationEffectIndex);
         }
+        if !self.validate_created_watcher_index() {
+            return Err(StateValidationError::InvalidCreatedWatcherIndex);
+        }
         validate_last_known_and_records(self)
     }
 }
@@ -342,9 +345,6 @@ fn validate_object_shape(object: &super::ObjectState) -> Result<(), StateValidat
             validate_card_like(card_like)?;
             if let ObjectRole::Spell(spell) = role {
                 validate_stack_choices(&spell.choices)?;
-                if spell.choices.empty_modes_selected {
-                    return Err(StateValidationError::InvalidTargets);
-                }
                 validate_locked_cost(&spell.cost, &spell.payment)?;
             }
         }
@@ -482,7 +482,11 @@ pub(crate) fn validate_locked_cost<S, E>(
         || payment.payments.iter().any(|entry| {
             !ids.contains(&entry.requirement)
                 || entry.amount.get() <= 0
-                || entry.riders.iter().any(|rider| rider.0 != 1)
+                // A payment carries applied riders alone, which have no
+                // condition.
+                || entry.riders.iter().any(|rider| {
+                    rider.definition().is_none_or(|rider| rider.spell.is_some())
+                })
                 || !strictly_unique(&entry.riders)
                 || entry
                     .restrictions
@@ -583,6 +587,7 @@ pub enum StateValidationError {
     InvalidComponentLink,
     InvalidCharacteristicEffectIndex,
     InvalidConditionalDurationEffectIndex,
+    InvalidCreatedWatcherIndex,
     InvalidCombat,
     InvalidCounterBag,
     InvalidCost,

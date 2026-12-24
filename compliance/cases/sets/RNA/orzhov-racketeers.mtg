@@ -8,7 +8,18 @@ tags = ["set:RNA", "combat", "discard", "trigger"];
 covers = ["120.3a", "510.2", "603.2", "701.9a"];
 
 state {
-  mana A = { red: 2, colorless: 2, black: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
   card "Orzhov Racketeers" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $discard { owner = B; zone = hand; }
   card "Urza's Bauble" as $kept { owner = B; zone = hand; }

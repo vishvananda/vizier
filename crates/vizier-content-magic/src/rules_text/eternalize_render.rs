@@ -54,7 +54,6 @@ pub(super) fn render(
         || activation.timing != ActivationTiming::Sorcery
         || activation.source_disposition != ActivationSourceDisposition::Exile
         || activation.taps_source
-        || !ability.additional_costs.is_empty()
         || !ability.targets.is_empty()
         || source.value_type != ValueType::Object
         || definition.value_type != ValueType::Definition
@@ -75,7 +74,15 @@ pub(super) fn render(
     if cost.is_empty() {
         cost.push(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(0)));
     }
-    let mut output = vec![RulesTextToken::Text("Eternalize ".to_owned())];
+    // A cost with a part beside mana is printed after a dash (702.129a).
+    let parts = super::fragments::additional_cost_tokens(catalog, &ability.additional_costs)?;
+    let mut lead = "Eternalize ";
+    if !parts.is_empty() {
+        lead = "Eternalize\u{2014}";
+        cost.push(RulesTextToken::Text(", ".to_owned()));
+        cost.extend(parts);
+    }
+    let mut output = vec![RulesTextToken::Text(lead.to_owned())];
     output.extend(cost.clone());
     if reminder {
         output.push(RulesTextToken::Text(" (".to_owned()));

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOM.nezumi-freewheeler-back-menace";
+case = "The transform paid with white mana keeps the life total, and the 4/5 back face is blocked by two creatures and lives through 4 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Nezumi Freewheeler // Hideous Fleshwheeler"];
+covers = ["702.111b", "701.27a", "107.4f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e6fd0c7c-b164-4cf1-8910-0f8e680b2213" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$x -> $card, $y -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$x: 2, $y: 2];
+}

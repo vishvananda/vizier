@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.cephalid-facetaker";
+case = "The Facetaker becomes a 1/4 copy of an opposing Wurm that still cannot be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Cephalid Facetaker"];
+covers = ["603.2b", "707.2", "707.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "cfb41a2b-4d8b-47e3-a074-95a1bd502227" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [$card] at B;
+}

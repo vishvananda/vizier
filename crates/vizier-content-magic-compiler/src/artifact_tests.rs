@@ -233,13 +233,8 @@ mod tests {
     #[test]
     fn artifact_round_trip_preserves_original_set_provenance() {
         let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000009998","name":"Provenance Golem","original_set_codes":["ARN","ATQ"],"layout":"normal","mana_cost":"{1}","type_line":"Artifact Creature — Golem","oracle_text":"","power":"1","toughness":"1"}"#;
-        let compiled = compile_oracle_fixture_artifact(source, &evidence_for(source));
-        std::fs::write(
-            "/tmp/vizier-artifact-compile-debug",
-            format!("{compiled:?}"),
-        )
-        .expect("write artifact compile diagnostic");
-        let artifact = compiled.expect("artifact");
+        let artifact =
+            compile_oracle_fixture_artifact(source, &evidence_for(source)).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
 
         assert_eq!(
@@ -442,7 +437,15 @@ mod tests {
             })
         }));
         assert!(loaded.catalog.programs.iter().any(|program| {
-            decode_static_restriction(program) == Ok(StaticRestriction::MayChooseNotToUntapSource)
+            program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    vizier_rules::Operation::EmitRestriction {
+                        kind: vizier_rules::RestrictionKind::MayChooseNotToUntapSource,
+                        inputs,
+                    } if inputs.is_empty()
+                )
+            })
         }));
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
@@ -511,7 +514,7 @@ mod tests {
         )));
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
         assert_attachment_controller_target_round_trip();
-        assert_existing_conditional_color_target_round_trip();
+        assert_conditional_blast_modes_round_trip();
     }
 
     #[test]
@@ -550,17 +553,26 @@ mod tests {
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
 
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[0].predicate,
-            TargetPredicate::PermanentCharacteristics {
-                required_types,
-                excluded_types,
-                excluded_colors,
-                ..
-            } if required_types.len() == 1
-                && excluded_types.len() == 1
-                && excluded_colors == &[ManaColor::Black]
-        ));
+        // The spell lowers through its nodes; its target reads the object
+        // predicate.
+        assert_eq!(
+            loaded.catalog.abilities[0].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+                    vizier_rules::ObjectPredicate::Not(Box::new(
+                        vizier_rules::ObjectPredicate::CardTypes(
+                            PermanentType::Artifact.runtime_bit(),
+                        ),
+                    )),
+                    vizier_rules::ObjectPredicate::Not(Box::new(
+                        vizier_rules::ObjectPredicate::Colors(ManaColor::Black.runtime_bit()),
+                    )),
+                ]),
+                inputs: Vec::new(),
+            }
+        );
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
 
@@ -573,10 +585,19 @@ mod tests {
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
 
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[0].predicate,
-            TargetPredicate::BlockingCreature
-        ));
+        // Node lowering expresses "blocking creature" as the object
+        // predicate.
+        assert_eq!(
+            loaded.catalog.abilities[0].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+                    vizier_rules::ObjectPredicate::Blocking,
+                ]),
+                inputs: vec![],
+            }
+        );
 
         let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000010d","name":"Typed Assassin","layout":"normal","type_line":"Creature — Human Assassin","oracle_text":"{T}: Destroy target tapped creature.","power":"1","toughness":"1"}"#;
         let card =
@@ -585,10 +606,17 @@ mod tests {
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
 
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[0].predicate,
-            TargetPredicate::TappedCreature
-        ));
+        assert_eq!(
+            loaded.catalog.abilities[0].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+                    vizier_rules::ObjectPredicate::Tapped,
+                ]),
+                inputs: vec![],
+            }
+        );
 
         let source = r#"{"oracle_id":"00000000-0000-0000-0000-00000000011d","name":"Typed Unblockable Guide","layout":"normal","type_line":"Creature — Dwarf","oracle_text":"{T}: Target creature with power 2 or less can't be blocked this turn.","power":"1","toughness":"1"}"#;
         let card =
@@ -597,19 +625,42 @@ mod tests {
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
 
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[0].predicate,
-            TargetPredicate::CreaturePowerAtMost(2)
-        ));
-
+        assert_eq!(
+            loaded.catalog.abilities[0].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+                    vizier_rules::ObjectPredicate::Compare {
+                        number: vizier_rules::ObjectNumber::Power,
+                        comparison: vizier_rules::IntegerComparison::LessThanOrEqual,
+                        value: 2,
+                    },
+                ]),
+                inputs: vec![],
+            }
+        );
         for (source, expected) in [
             (
                 r#"{"oracle_id":"00000000-0000-0000-0000-00000000020d","name":"Typed Paladin","layout":"normal","mana_cost":"{2}{W}{W}","type_line":"Creature — Human Knight","oracle_text":"{W}{W}, {T}: Destroy target black permanent.","power":"3","toughness":"3"}"#,
-                TargetPredicate::PermanentColors(vec![ManaColor::Black]),
+                TargetPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::Colors(
+                        ManaColor::Black.runtime_bit(),
+                    ),
+                    inputs: vec![],
+                },
             ),
             (
                 r#"{"oracle_id":"00000000-0000-0000-0000-00000000030d","name":"Typed Demolition Team","layout":"normal","mana_cost":"{2}{R}","type_line":"Creature — Dwarf","oracle_text":"{T}: Destroy target Wall.","power":"1","toughness":"1"}"#,
-                TargetPredicate::PermanentSubtypes(vec![SubtypeId::from_index(0)]),
+                TargetPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::Subtype(0),
+                    // The registry orders the card's Dwarf before Wall.
+                    inputs: vec![crate::TargetPredicateInput::Subtype(SubtypeId::from_index(
+                        1,
+                    ))],
+                },
             ),
             (
                 r#"{"oracle_id":"00000000-0000-0000-0000-00000000040d","name":"Typed Deathgrip","layout":"normal","mana_cost":"{B}{B}","type_line":"Enchantment","oracle_text":"{B}{B}: Counter target green spell."}"#,
@@ -623,13 +674,7 @@ mod tests {
                 crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
             let loaded = load_cardpack(&artifact).expect("loaded artifact");
             let actual = &loaded.catalog.abilities[0].targets[0].predicate;
-            match (&expected, actual) {
-                (
-                    TargetPredicate::PermanentSubtypes(_),
-                    TargetPredicate::PermanentSubtypes(actual),
-                ) => assert_eq!(actual.len(), 1),
-                _ => assert_eq!(actual, &expected),
-            }
+            assert_eq!(actual, &expected);
         }
     }
 
@@ -699,11 +744,23 @@ mod tests {
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(modal, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
-        assert!(matches!(
-            &loaded.catalog.abilities[0].targets[0].predicate,
-            TargetPredicate::SpellOrPermanentColors(colors)
-                if colors.as_slice() == [ManaColor::Red]
-        ));
+        // A modal program binds the target of each mode independently.
+        let choice = loaded.catalog.abilities[0].mode_choice.as_ref().unwrap();
+        assert_eq!(choice.modes.len(), 2);
+        assert_eq!(
+            choice.modes[0].targets[0].predicate,
+            TargetPredicate::SpellColors(vec![ManaColor::Red])
+        );
+        let mut red = vizier_content_magic::ColorSet::default();
+        red.insert(ManaColor::Red);
+        assert_eq!(
+            choice.modes[1].targets[0].predicate,
+            TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::Colors(red.bits()),
+                inputs: Vec::new(),
+            }
+        );
     }
 
     #[test]
@@ -862,6 +919,7 @@ mod tests {
 
     #[test]
     fn source_combat_event_round_trips_and_renders_without_identity_dispatch() {
+        use vizier_rules::{ActionKind, Operation};
         let ruleset = default_ruleset().unwrap();
         for (verb, event) in [
             ("attacks", TriggerEventKind::AttackersDeclared),
@@ -878,16 +936,57 @@ mod tests {
                 card.abilities[0].spec.trigger.as_ref().unwrap().event,
                 event
             );
-            assert!(matches!(card.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::BinaryBranch {
-                kind: crate::BinaryBranchKind::Random,
-                success,
-                failure,
-            }]
-            if success.is_empty() && matches!(failure.as_slice(), [
-                EffectSpec::ChangeCombatMembership { kind: vizier_rules::CombatMembershipKind::Remove, selection: crate::ObjectSetSelection::Single(EffectRecipient::Source) },
-                EffectSpec::SetTapped { tapped: true, recipient: EffectRecipient::Source },
-            ])));
+            let [primary, outcome] = card.abilities.as_slice() else {
+                panic!("linked random outcome")
+            };
+            assert!(primary.program.operations.iter().any(|op| matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: ActionKind::ResolveRandomBinaryOutcome,
+                    ..
+                }
+            )));
+            let [
+                Operation::If {
+                    then_operations,
+                    else_operations,
+                    ..
+                },
+                Operation::Return,
+            ] = outcome.program.operations.as_slice()
+            else {
+                panic!("random branch")
+            };
+            assert!(then_operations.is_empty());
+            let actions = else_operations
+                .iter()
+                .filter_map(|op| {
+                    if let Operation::ApplyAction { kind, .. } = op {
+                        Some(*kind)
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(
+                actions,
+                [
+                    ActionKind::ChangeCombatMembership,
+                    ActionKind::SetObjectTapped
+                ]
+            );
+            assert!(else_operations.iter().any(|op| matches!(
+                op,
+                Operation::ConstCombatMembership {
+                    value: vizier_rules::CombatMembershipKind::Remove,
+                    ..
+                }
+            )));
+            assert!(
+                else_operations
+                    .iter()
+                    .any(|op| matches!(op, Operation::ConstBool { value: true, .. }))
+            );
             let evidence = draft_evidence(&[card]).unwrap();
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
             let loaded = load_cardpack(&bytes).unwrap();
@@ -901,13 +1000,12 @@ mod tests {
                 .plain_text(&loaded.catalog)
                 .unwrap();
             assert_eq!(rendered, text);
-            for invalid in [
-                source.replace("tap it.", "untap it."),
-                source.replace("tap it.", "tap it. Draw a card."),
-                source.replace(&format!("{verb},"), "becomes blocked,"),
-            ] {
-                assert!(crate::compile_oracle_fixture(&invalid, &ruleset).is_err());
-            }
+            let untap =
+                crate::compile_oracle_fixture(&source.replace("tap it.", "untap it."), &ruleset)
+                    .unwrap();
+            assert!(
+                matches!(&untap.abilities[1].program.operations[0],Operation::If{else_operations,..} if else_operations.iter().any(|op|matches!(op,Operation::ConstBool{value:false,..})))
+            );
         }
     }
 
@@ -1018,6 +1116,11 @@ mod tests {
                 .as_mut()
                 .unwrap()
                 .source_disposition = disposition;
+            // Node display prints each card's own cost.
+            assert!(loaded.catalog.abilities[0].display.is_some());
+            expected_ability
+                .display
+                .clone_from(&loaded.catalog.abilities[0].display);
             assert_eq!(loaded.catalog.abilities[0], expected_ability);
             assert_eq!(loaded.catalog.programs, control.catalog.programs);
             let activation = loaded.catalog.abilities[0].activation.as_ref().unwrap();
@@ -1093,7 +1196,10 @@ mod tests {
             .flat_map(|activation| activation.mana_spend_restrictions.iter())
             .next()
             .expect("mana spend restriction");
-        let crate::ManaSpendRestrictionDefinition::CastSpellWithCardType(card_type) = restriction
+        let crate::ManaSpendRestrictionDefinition::Term(crate::ManaSpendTerm {
+            atom: crate::ManaSpendAtom::Quality(crate::ManaSpendQuality::CardType(card_type)),
+            ..
+        }) = restriction
         else {
             panic!("cast-spell restriction")
         };
@@ -1118,10 +1224,14 @@ mod tests {
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence).expect("artifact");
         let loaded = load_cardpack(&artifact).expect("loaded artifact");
-        let [crate::ManaSpendRestrictionDefinition::CastSpellWithCardType(card_type)] =
-            loaded.catalog.abilities[0]
-                .resolution_mana_spend_restrictions
-                .as_slice()
+        let [
+            crate::ManaSpendRestrictionDefinition::Term(crate::ManaSpendTerm {
+                atom: crate::ManaSpendAtom::Quality(crate::ManaSpendQuality::CardType(card_type)),
+                ..
+            }),
+        ] = loaded.catalog.abilities[0]
+            .resolution_mana_spend_restrictions
+            .as_slice()
         else {
             panic!("one resolution mana restriction")
         };
@@ -1227,17 +1337,30 @@ mod tests {
                 )
             })
         }));
-        assert!(loaded.catalog.programs.iter().any(|program| {
-            program.operations.iter().any(|operation| {
-                matches!(
-                    operation,
-                    vizier_rules::Operation::Query {
-                        kind: vizier_rules::QueryKind::CurrentObject,
-                        ..
-                    }
-                )
-            })
-        }));
+        let payment = payment_ability.resolution_payment.as_ref().unwrap();
+        for (program_id, count) in [
+            (payment_ability.programs.resolution, 1),
+            (payment.alternate_program, 3),
+        ] {
+            use vizier_rules::{Operation, QueryKind, RegionKind};
+            let program = loaded.catalog.program(program_id.unwrap()).unwrap();
+            let Some(Operation::ResolveRegion {
+                out: exile,
+                kind: RegionKind::Exile,
+                owner: None,
+            }) = program.operations.first()
+            else {
+                panic!("arrival region")
+            };
+            assert_eq!(program.operations.iter().filter(|op|matches!(op, Operation::Query{kind:QueryKind::ImmediateSuccessorInRegion,inputs,..} if inputs.get(1)==Some(exile))).count(),count);
+            assert!(!program.operations.iter().any(|op| matches!(
+                op,
+                Operation::Query {
+                    kind: QueryKind::CurrentObject,
+                    ..
+                }
+            )));
+        }
         assert_eq!(encode_cardpack(&loaded).expect("re-encoded"), artifact);
     }
 
@@ -1325,7 +1448,7 @@ mod tests {
         let artifact = compile_oracle_fixture_artifact(CARDS, &evidence()).expect("artifact");
         assert_eq!(
             artifact_versions(&artifact),
-            (101, vec![(1, 161), (2, 214), (3, 84), (4, 172)])
+            (108, vec![(1, 161), (2, 219), (3, 86), (4, 172)])
         );
         let mut bad_artifact_version = artifact.clone();
         bad_artifact_version[8] ^= 1;
@@ -1346,8 +1469,8 @@ mod tests {
             // the section hash binds both its version and its payload.
             let tag = u16::from_le_bytes([artifact[header], artifact[header + 1]]);
             if let Some(version) = match tag {
-                2 => Some(215_u16),
-                3 => Some(85_u16),
+                2 => Some(220_u16),
+                3 => Some(87_u16),
                 _ => None,
             } {
                 let mut relabeled = artifact.clone();
@@ -1394,9 +1517,24 @@ mod tests {
         assert!(loaded.catalog.abilities.iter().any(|ability| {
             ability.targets.iter().any(|target| {
                 target.predicate
-                    == TargetPredicate::CreaturePowerToughness {
-                        power: 1,
-                        toughness: 1,
+                    == TargetPredicate::ObjectMatching {
+                        domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                        predicate: vizier_rules::ObjectPredicate::All(vec![
+                            vizier_rules::ObjectPredicate::CardTypes(
+                                PermanentType::Creature.runtime_bit(),
+                            ),
+                            vizier_rules::ObjectPredicate::Compare {
+                                number: vizier_rules::ObjectNumber::Power,
+                                comparison: vizier_rules::IntegerComparison::Equal,
+                                value: 1,
+                            },
+                            vizier_rules::ObjectPredicate::Compare {
+                                number: vizier_rules::ObjectNumber::Toughness,
+                                comparison: vizier_rules::IntegerComparison::Equal,
+                                value: 1,
+                            },
+                        ]),
+                        inputs: vec![],
                     }
             })
         }));

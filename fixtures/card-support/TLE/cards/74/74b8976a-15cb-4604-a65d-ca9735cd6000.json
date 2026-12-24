@@ -5,8 +5,19 @@
   "collector_numbers": [
     "97"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.TLE.unagi-s-spray",
+    "set.TLE.unagi-s-spray-fish",
+    "set.TLE.unagi-s-spray-octopus",
+    "set.TLE.unagi-s-spray-otter",
+    "set.TLE.unagi-s-spray-seal",
+    "set.TLE.unagi-s-spray-serpent",
+    "set.TLE.unagi-s-spray-whale"
+  ]
 }

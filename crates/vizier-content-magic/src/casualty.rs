@@ -25,15 +25,37 @@ pub fn is_copy_program(program: &Program) -> bool {
         )
 }
 
+/// One copy of one captured object that keeps its targets (rule 707.10).
+#[must_use]
+pub fn is_same_targets_copy_program(program: &Program) -> bool {
+    let [source] = program.parameters.as_slice() else {
+        return false;
+    };
+    program.kind == ProgramKind::TriggerResolution
+        && source.value_type == ValueType::Object
+        && program.captures.is_empty()
+        && matches!(
+            program.operations.as_slice(),
+            [
+                Operation::ConstInt { out: count, value: 1 },
+                Operation::ConstBool { out: retarget, value: false },
+                Operation::ApplyAction {
+                    kind: ActionKind::CopyStackObject,
+                    inputs,
+                    continuation_slot: Some(0),
+                    item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                },
+                Operation::Return,
+            ] if inputs.as_slice() == [*source, *count, *retarget]
+        )
+}
+
 /// Identifies the controller's optional decision before copying an observed spell.
 #[must_use]
 pub fn is_optional_observed_copy(ability: &AbilityDefinition, program: &Program) -> bool {
     ability.traits.contains(&AbilityTrait::OptionalResolution)
         && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger.event == TriggerEventKind::SpellCast
-                && trigger.captures.is_empty()
-                && trigger.condition_program.is_none()
-                && trigger.intervening_condition.is_none()
+            trigger.event == TriggerEventKind::SpellCast && trigger.captures.is_empty()
         })
         && ability.targets.is_empty()
         && ability.mode_choice.is_none()
@@ -41,7 +63,7 @@ pub fn is_optional_observed_copy(ability: &AbilityDefinition, program: &Program)
         && ability.resolution_sacrifice.is_none()
         && ability.resolution_object_choice.is_none()
         && ability.resolution_number_choice.is_none()
-        && is_copy_program(program)
+        && (is_copy_program(program) || is_same_targets_copy_program(program))
 }
 
 use vizier_rules::{

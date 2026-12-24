@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.reaper-from-the-abyss-demon";
+case = "Reaper from the Abyss cannot target a Demon, itself included";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Reaper from the Abyss"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d3a50d73-3a1f-43aa-ab97-c6c0031bb734" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $fodder;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+}

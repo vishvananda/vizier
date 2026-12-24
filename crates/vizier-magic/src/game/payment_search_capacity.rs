@@ -50,6 +50,36 @@ impl Capacity {
     }
 }
 
+/// The fewest sources whose best production can cover the cost. More than the
+/// number of sources when no set of them can. Colors and restrictions are not
+/// read, so the answer stays optimistic.
+pub(super) fn least_count(request: &PlanRequest<'_>, available: &[PaymentOption]) -> usize {
+    if request.unlimited_mana != super::super::mana::UnlimitedMana::default() {
+        return 0;
+    }
+    let mut sources = BTreeMap::<ObjectId, i128>::new();
+    for option in available {
+        let production = mana_quantity(&option.produced) - cost_quantity(&option.requirements);
+        sources
+            .entry(option.activation.source)
+            .and_modify(|best| *best = (*best).max(production))
+            .or_insert(production);
+    }
+    let mut productions = sources.into_values().collect::<Vec<_>>();
+    productions.sort_unstable_by_key(|&production| Reverse(production));
+    let needed = cost_quantity(request.requirements) - mana_quantity(request.base_pool);
+    let mut made = 0;
+    let mut count = 0;
+    while made < needed {
+        let Some(&production) = productions.get(count) else {
+            return productions.len() + 1;
+        };
+        made += production;
+        count += 1;
+    }
+    count
+}
+
 pub(super) fn options_for_count(
     capacity: Option<&Capacity>,
     count: usize,

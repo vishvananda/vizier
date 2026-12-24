@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WOE.aquatic-alchemist-sorcery";
+case = "Bubble Up can put a sorcery card on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Aquatic Alchemist // Bubble Up"];
+covers = ["601.2c", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "a78b063a-7f74-465a-9670-34f927f4bfe9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a78b063a-7f74-465a-9670-34f927f4bfe9" as $adv { owner = A; zone = hand; }
+  card oracle "0c3bf4e1-d91e-4dd3-a800-e40971222c71" as $quake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $adv choosing { mode_group 1 = [mode 2]; target_group 1 = [$quake]; };
+}

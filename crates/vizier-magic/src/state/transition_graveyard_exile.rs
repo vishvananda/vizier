@@ -1,14 +1,19 @@
-//! Graveyard-to-exile replacements read one pre-transition snapshot.
+//! Replacements of a move to a graveyard read one pre-transition snapshot:
+//! an exile, or an object's own move to its owner's library when it would die.
+use super::RegionPlacement;
 use super::{ZoneChangeContext, ZoneChangeError, ZoneChangeRequest, ZoneDestination};
+use crate::game::exile_record::reading_card;
+use crate::game::graveyard_exile_rule::{GraveyardExileRule, Moving, dying_to_library, rules_of};
 use crate::state::{
-    CardSubstrate, GameInstanceState, MagicState, ObjectLocation, ObjectRole, RegionScope,
-    VirtualObjectKind, ZoneKind, derive_characteristics_shared,
+    CardSubstrate, EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD, EffectKind, GameInstanceState,
+    MagicState, ObjectLocation, ObjectRole, RegionScope, TypedValue, VirtualObjectKind, ZoneKind,
+    derive_characteristics_shared,
 };
 use std::{
     borrow::Cow,
-    collections::{BTreeMap, btree_map::Entry},
+    collections::{BTreeMap, BTreeSet, btree_map::Entry},
 };
-use vizier_content_magic::{StaticRestriction, decode_static_restriction};
+use vizier_core::{ObjectId, PlayerId};
 
 pub(super) fn replace_requests<'a>(
     state: &MagicState,
@@ -16,9 +21,12 @@ pub(super) fn replace_requests<'a>(
     requests: &'a [ZoneChangeRequest],
 ) -> Result<Cow<'a, [ZoneChangeRequest]>, ZoneChangeError> {
     let mut replaced = Cow::Borrowed(requests);
-    let spell_types =
-        ["Instant", "Sorcery"].map(|name| context.catalog.registries.card_types.id_for(name));
-    let mut active_spell_card_rule = BTreeMap::new();
+    if !context.catalog.programs.replaces_graveyard_moves() {
+        return Ok(replaced);
+    }
+    let mut battlefield = BTreeMap::new();
+    // The players whose cards a resolved effect exiles, read once a batch.
+    let mut owners = None;
     for (index, request) in requests.iter().enumerate() {
         let ZoneDestination::Move { game, location, .. } = &request.destination else {
             continue;
@@ -34,103 +42,209 @@ pub(super) fn replace_requests<'a>(
         {
             continue;
         }
-        let current = derive_characteristics_shared(
-            state,
-            context.catalog,
-            context.characteristic_rules,
-            request.object,
-        )
-        .map_err(ZoneChangeError::Characteristics)?;
-        let marked = has_exile_rule(
-            context,
-            current.abilities.iter().copied(),
-            &StaticRestriction::ExileSourceInsteadOfGraveyard,
-        );
-        if !marked {
-            if !spell_types
-                .into_iter()
-                .flatten()
-                .any(|kind| current.type_line.card_types.contains(&kind))
-            {
-                continue;
-            }
-            let card_like = state
-                .objects()
-                .get(request.object)
-                .ok_or(ZoneChangeError::UnknownObject)?
-                .representation
-                .card_like();
-            if !card_like.is_some_and(|card| match &card.top_component().substrate {
-                CardSubstrate::Components { .. }
-                | CardSubstrate::Opaque { .. }
-                | CardSubstrate::Virtual {
-                    kind: VirtualObjectKind::Conjured | VirtualObjectKind::RulesCreated,
-                    ..
-                } => true,
-                CardSubstrate::Token { .. }
-                | CardSubstrate::Virtual {
-                    kind: VirtualObjectKind::SpellCopy,
-                    ..
-                } => false,
-            }) {
-                continue;
-            }
-            let active = match active_spell_card_rule.entry(*game) {
-                Entry::Occupied(found) => *found.get(),
-                Entry::Vacant(entry) => *entry.insert(has_battlefield_spell_card_replacement(
-                    state, context, instance,
-                )?),
-            };
-            if !active {
-                continue;
-            }
+        let current = derive(state, context, request.object)?;
+        let object = state
+            .objects()
+            .get(request.object)
+            .ok_or(ZoneChangeError::UnknownObject)?;
+        let on_battlefield = instance
+            .regions
+            .get(object.location.region)
+            .is_some_and(|region| region.kind == ZoneKind::Battlefield);
+        // An object's own rule of every zone is true of the object itself.
+        let mut exiled = rules_of(context.catalog, request.object, &current)
+            .any(|rule| rule.of_source_anywhere());
+        if !exiled && is_card(object) {
+            let owners = owners.get_or_insert_with(|| exiled_owners(state));
+            exiled = !owners.is_empty() && owners.contains(&super::effective_owner(state, object)?);
         }
-        let exile = instance
+        let mut by = None;
+        if !exiled {
+            let rules = match battlefield.entry(*game) {
+                Entry::Occupied(found) => found.into_mut(),
+                Entry::Vacant(entry) => entry.insert(battlefield_rules(state, context, instance)?),
+            };
+            let moving = Moving {
+                state,
+                catalog: context.catalog,
+                game: instance,
+                object: request.object,
+                current: &current,
+                on_battlefield,
+                is_card: is_card(object),
+            };
+            by = exiling_source(&moving, rules)?;
+            exiled = by.is_some();
+        }
+        // Where an exile and the object's own rule both apply, the exile is
+        // taken: a transition offers no choice of order. A caller that can
+        // ask offers both before it proposes the move (rule 616.1).
+        let (kind, scope, bottom) = if exiled {
+            (ZoneKind::Exile, RegionScope::Shared, None)
+        } else if let Some(bottom) =
+            dying_to_library(context.catalog, &current).filter(|_| on_battlefield)
+        {
+            let owner = super::effective_owner(state, object)?;
+            (ZoneKind::Library, RegionScope::Player(owner), Some(bottom))
+        } else {
+            continue;
+        };
+        let region = instance
             .regions
             .iter()
-            .find_map(|(id, region)| {
-                (region.kind == ZoneKind::Exile && region.scope == RegionScope::Shared)
-                    .then_some(id)
-            })
+            .find_map(|(id, region)| (region.kind == kind && region.scope == scope).then_some(id))
             .ok_or(ZoneChangeError::UnknownRegion)?;
-        let ZoneDestination::Move { location, .. } = &mut replaced.to_mut()[index].destination
+        let request = &mut replaced.to_mut()[index];
+        request.exiled_with = by.and_then(|source| reading_card(state, context.catalog, source));
+        let ZoneDestination::Move {
+            location,
+            placement,
+            ..
+        } = &mut request.destination
         else {
             unreachable!("checked move")
         };
         *location = ObjectLocation {
-            region: exile,
+            region,
             container: None,
         };
+        if let Some(bottom) = bottom {
+            *placement = if bottom {
+                RegionPlacement::Bottom
+            } else {
+                RegionPlacement::Top
+            };
+        }
     }
     Ok(replaced)
 }
 
-fn has_exile_rule(
-    context: &ZoneChangeContext<'_>,
-    abilities: impl IntoIterator<Item = vizier_content_magic::AbilityDefId>,
-    restriction: &StaticRestriction,
-) -> bool {
-    abilities
-        .into_iter()
-        .filter_map(|id| context.catalog.ability(id))
-        .flat_map(|ability| ability.programs.continuous.iter().copied())
-        .filter_map(|id| context.catalog.program(id))
-        .any(|program| {
-            decode_static_restriction(program).is_ok_and(|decoded| &decoded == restriction)
+/// The players whose cards are exiled instead of reaching their graveyard
+/// for the rest of the turn. The effect is removed as the turn ends.
+fn exiled_owners(state: &MagicState) -> BTreeSet<PlayerId> {
+    state
+        .effects()
+        .iter()
+        .filter_map(|(_, effect)| {
+            if let EffectKind::Query(rule) = &effect.kind
+                && rule.query == EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD
+                && let [TypedValue::Player(player)] = effect.captured.as_slice()
+            {
+                Some(*player)
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// Not a token and not a copy of a spell.
+fn is_card(object: &crate::state::ObjectState) -> bool {
+    object
+        .representation
+        .card_like()
+        .is_some_and(|card| match &card.top_component().substrate {
+            CardSubstrate::Components { .. }
+            | CardSubstrate::Opaque { .. }
+            | CardSubstrate::Virtual {
+                kind: VirtualObjectKind::Conjured | VirtualObjectKind::RulesCreated,
+                ..
+            } => true,
+            CardSubstrate::Token { .. }
+            | CardSubstrate::Virtual {
+                kind: VirtualObjectKind::SpellCopy,
+                ..
+            } => false,
         })
 }
 
-fn has_battlefield_spell_card_replacement(
+/// The source of the first of `rules` that exiles the moving object.
+fn exiling_source(
+    moving: &Moving<'_>,
+    rules: &[GraveyardExileRule],
+) -> Result<Option<ObjectId>, ZoneChangeError> {
+    for rule in rules {
+        if moving
+            .exiled_by(rule)
+            .ok_or(ZoneChangeError::TransitionMismatch)?
+        {
+            return Ok(Some(rule.source()));
+        }
+    }
+    Ok(None)
+}
+
+/// The static exiles of a move to a graveyard, for a caller that offers them
+/// beside other replacements of the same death (rule 616.1). The rules of the
+/// battlefield are derived once for every permanent that the caller asks
+/// about.
+#[derive(Default)]
+pub(crate) struct DyingExiles {
+    battlefield: Option<Vec<GraveyardExileRule>>,
+}
+
+impl DyingExiles {
+    /// The source of a rule that would exile the permanent `id` as it dies.
+    pub(crate) fn source(
+        &mut self,
+        state: &MagicState,
+        context: &ZoneChangeContext<'_>,
+        id: ObjectId,
+    ) -> Result<Option<ObjectId>, ZoneChangeError> {
+        if !context.catalog.programs.replaces_graveyard_moves() {
+            return Ok(None);
+        }
+        let current = derive(state, context, id)?;
+        if rules_of(context.catalog, id, &current).any(|rule| rule.of_source_anywhere()) {
+            return Ok(Some(id));
+        }
+        let instance = state
+            .instances
+            .get(state.active_game_id())
+            .ok_or(ZoneChangeError::UnknownRegion)?;
+        let rules = match &mut self.battlefield {
+            Some(rules) => rules,
+            empty @ None => empty.insert(battlefield_rules(state, context, instance)?),
+        };
+        let object = state
+            .objects()
+            .get(id)
+            .ok_or(ZoneChangeError::UnknownObject)?;
+        let moving = Moving {
+            state,
+            catalog: context.catalog,
+            game: instance,
+            object: id,
+            current: &current,
+            on_battlefield: true,
+            is_card: is_card(object),
+        };
+        exiling_source(&moving, rules)
+    }
+}
+
+fn derive(
+    state: &MagicState,
+    context: &ZoneChangeContext<'_>,
+    object: ObjectId,
+) -> Result<std::sync::Arc<crate::state::CurrentCharacteristics>, ZoneChangeError> {
+    derive_characteristics_shared(state, context.catalog, context.characteristic_rules, object)
+        .map_err(ZoneChangeError::Characteristics)
+}
+
+/// The graveyard replacements of the permanents of one game.
+fn battlefield_rules(
     state: &MagicState,
     context: &ZoneChangeContext<'_>,
     instance: &GameInstanceState,
-) -> Result<bool, ZoneChangeError> {
+) -> Result<Vec<GraveyardExileRule>, ZoneChangeError> {
     let Some(battlefield) = instance.regions.iter().find_map(|(_, region)| {
         (region.kind == ZoneKind::Battlefield && region.scope == RegionScope::Shared)
             .then_some(region)
     }) else {
-        return Ok(false);
+        return Ok(Vec::new());
     };
+    let mut rules = Vec::new();
     for object in &battlefield.loose_objects {
         let source = state
             .objects()
@@ -139,20 +253,8 @@ fn has_battlefield_spell_card_replacement(
         if !matches!(&source.role, ObjectRole::Permanent(p) if !p.phased_out) {
             continue;
         }
-        let current = derive_characteristics_shared(
-            state,
-            context.catalog,
-            context.characteristic_rules,
-            *object,
-        )
-        .map_err(ZoneChangeError::Characteristics)?;
-        if has_exile_rule(
-            context,
-            current.abilities.iter().copied(),
-            &StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard,
-        ) {
-            return Ok(true);
-        }
+        let current = derive(state, context, *object)?;
+        rules.extend(rules_of(context.catalog, *object, &current));
     }
-    Ok(false)
+    Ok(rules)
 }

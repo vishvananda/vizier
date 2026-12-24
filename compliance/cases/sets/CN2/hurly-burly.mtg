@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CN2.hurly-burly";
+case = "The first mode deals one damage to each creature without flying only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Hurly-Burly"];
+covers = ["700.2", "120.3e", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "2149f9f2-adcf-47d3-9564-326b5c0ced32" as $first { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9b7881b-915a-42f1-bd2f-0aaa900a8981" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9b7881b-915a-42f1-bd2f-0aaa900a8981" as $myflyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; };
+}

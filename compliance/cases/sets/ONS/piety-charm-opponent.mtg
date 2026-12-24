@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONS.piety-charm-opponent";
+case = "On the turn of the opponent, your vigilance does not reach the attacker of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Piety Charm"];
+covers = ["700.2", "611.2a", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "3d4ec57a-8541-42ed-9790-7933f96c8adf" as $boost { owner = A; zone = hand; }
+  card oracle "3d4ec57a-8541-42ed-9790-7933f96c8adf" as $vigil { owner = A; zone = hand; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $boost choosing { mode_group 1 = [mode 2]; target_group 1 = [$soldier]; };
+  B pass priority;
+  A cast $vigil choosing { mode_group 1 = [mode 3]; };
+  B attack [$foe] at A;
+}

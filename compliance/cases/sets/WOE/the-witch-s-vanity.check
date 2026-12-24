@@ -1,0 +1,12 @@
+legal;
+$bear.zone = B.graveyard;
+$bear2.zone = battlefield;
+$ogre.zone = battlefield;
+$mine.zone = A.graveyard;
+B.life = 16;
+$s1.tapped = true;
+$s2.tapped = true;
+$created_token_1.subtypes = ["Food"];
+$card.zone = A.graveyard;
+battlefield.objects = [$bear2, $ogre, $created_token_1, $s1, $s2];
+stack.objects = [];

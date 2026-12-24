@@ -252,7 +252,7 @@ pub(super) fn every_food_creator_produces_a_food_with_the_printed_life_ability()
             &[
                 "A.life = 20;",
                 "B.life = 20;",
-                "$created_food.name = \"Food\";",
+                "$created_food.name = \"Food Token\";",
                 "$created_food.card_types = [\"Artifact\"];",
                 "$created_food.subtypes = [\"Food\"];",
                 "$created_food.colors = [];",

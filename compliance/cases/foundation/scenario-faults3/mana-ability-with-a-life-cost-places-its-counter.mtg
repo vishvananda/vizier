@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.scenario_faults3.mana_ability_with_a_life_cost_places_its_counter";
+case = "A mana ability that costs life also places its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "mana", "counters"];
+covers = ["605.3b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  card oracle "5b6d933e-2830-4f5a-b244-a421aa9615dc" as $hatchery { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $hatchery ability printed 1;
+}

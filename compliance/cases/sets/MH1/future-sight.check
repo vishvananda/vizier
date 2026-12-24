@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$land.zone = battlefield;
+$land.tapped = true;
+$spell.zone = A.graveyard;
+$third.zone = A.hand;
+$bottom.zone = A.library;
+$held.zone = A.hand;
+A.lands_played = 1;
+A.library.objects = [$bottom];
+stack.objects = [];

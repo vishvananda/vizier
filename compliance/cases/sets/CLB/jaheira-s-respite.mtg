@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.CLB.jaheira-s-respite";
+case = "Two creatures attack, so Jaheiras Respite finds two basic lands tapped, shuffles and prevents all combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Jaheira's Respite"];
+covers = ["701.23a", "615.1", "510.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c19b04d-b307-4f70-b89e-af306374b9db" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $q;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $p2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $p1;
+  }
+}
+
+actions {
+  B attack [$a1, $a2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$blocker -> $a2];
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [$p1, $p2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

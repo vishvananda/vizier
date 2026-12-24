@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MOM.tangled-skyline-own-noblock";
+case = "A Phyrexian of A blocks a flyer, and the opponent declares no block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Tangled Skyline"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2965bae9-0d2b-42e1-b735-01ea57a72409" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $amine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; }
+}
+
+actions {
+  B attack [$angel] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$amine -> $angel];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

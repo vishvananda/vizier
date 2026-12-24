@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.helping-hand";
+case = "Helping Hand returns a creature card with mana value 3 to the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Helping Hand"];
+covers = ["608.2c", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "170a5dbc-6a43-4715-9501-178b1eb7b08c" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $drake;
+}

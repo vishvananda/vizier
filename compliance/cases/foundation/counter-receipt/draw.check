@@ -1,0 +1,8 @@
+legal;
+turn.phase = precombat_main;
+$source.counter["charge"] = 1;
+$source.counter["flood"] = 1;
+A.cards_drawn = 1;
+$d1.zone = A.hand;
+A.mana[0].amount = absent;
+stack.objects = [];

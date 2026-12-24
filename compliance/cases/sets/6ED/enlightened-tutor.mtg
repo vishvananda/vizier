@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.6ED.enlightened-tutor";
+case = "Enlightened Tutor finds an artifact card with one copy and an enchantment card with another, each drawn from the top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Enlightened Tutor"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "c5229c17-b7be-4b05-b683-f2277edc4849" as $first { owner = A; zone = hand; }
+  card oracle "c5229c17-b7be-4b05-b683-f2277edc4849" as $second { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $relic;
+    card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $aura;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler2;
+  }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $relic;
+  A cast $mists1;
+  A cast $second;
+  A choose for $second choice 0 = $aura;
+  A cast $mists2;
+}

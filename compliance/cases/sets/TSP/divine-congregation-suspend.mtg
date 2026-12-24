@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSP.divine-congregation-suspend";
+case = "Suspend exiles Divine Congregation with five time counters for one generic and one white mana without casting it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Divine Congregation"];
+covers = ["702.62a", "116.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a2fc892b-3840-45a0-bb1c-0d2cf7d14f2f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

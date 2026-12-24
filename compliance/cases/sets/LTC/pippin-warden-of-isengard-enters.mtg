@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTC.pippin-warden-of-isengard-enters";
+case = "Entering Pippin lets the target player search for Merry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Pippin, Warden of Isengard"];
+covers = ["702.124j", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "421ec8a8-2b20-4296-b8f7-010acc3f8097" as $new { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "1b600345-2b89-45bc-98c8-609fdd08a5fd" as $merry; }
+}
+
+actions {
+  A cast $new;
+  A choose for $new choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $new choice 0 = true;
+  B choose for $new choice 0 = $merry;
+}

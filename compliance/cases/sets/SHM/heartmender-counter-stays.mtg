@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.heartmender-counter-stays";
+case = "Of two dying Heartmenders only the one without a -1/-1 counter returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Heartmender"];
+covers = ["702.79a", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "ab4cf0ba-617f-4ef6-a831-eb3b41b4ab34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "ab4cf0ba-617f-4ef6-a831-eb3b41b4ab34" as $fresh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card;
+  B cast $shock2 targeting $fresh;
+}

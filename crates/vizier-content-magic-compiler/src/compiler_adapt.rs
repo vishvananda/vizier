@@ -1,21 +1,6 @@
 //! Adapt lowers to the existing conditional source-counter vocabulary.
 use crate::{CounterKind, EffectCondition, EffectSpec, ResolutionNumberExpression};
 
-pub(super) fn effect_for_amount(amount: i64) -> EffectSpec {
-    EffectSpec::Conditional {
-        condition: EffectCondition::SourceCounterCountExact {
-            counter: CounterKind::PlusOnePlusOne,
-            count: 0,
-        },
-        effect: Box::new(EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::PlusOnePlusOne,
-            amount: ResolutionNumberExpression::Constant(amount),
-            maximum: None,
-        }),
-        otherwise: None,
-    }
-}
-
 pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     if spec.kind != crate::AbilityKind::Activated || !spec.targets.is_empty() {
         return None;
@@ -106,12 +91,15 @@ pub(crate) mod tests {
                 vizier_content_magic::adapt_program::decode(&compiled.abilities[0].program),
                 Some(amount)
             );
-            let linked = ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
-            let catalog = build_catalog(vec![compiled], &linked).unwrap();
-            let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
-                .render_card(catalog.cards[0].id);
-            assert!(report.is_complete(), "{oracle}: {:?}", report.errors);
-            assert_eq!(report.plain_text(&catalog).unwrap(), oracle);
+            {
+                let expected = oracle.strip_suffix(reminder).unwrap();
+                let linked = ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+                let catalog = build_catalog(vec![compiled], &linked).unwrap();
+                let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
+                    .render_card(catalog.cards[0].id);
+                assert!(report.is_complete(), "{oracle}: {:?}", report.errors);
+                assert_eq!(report.plain_text(&catalog).unwrap(), expected);
+            }
         }
     }
 

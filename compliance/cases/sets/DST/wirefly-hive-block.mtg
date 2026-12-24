@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DST.wirefly-hive-block";
+case = "A won flip makes a 2/2 flying colorless artifact Insect named Wirefly that can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["set:DST", "Wirefly Hive"];
+covers = ["705.2", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "846bedc3-a1e0-4f11-a095-85b60ad482da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  B attack [$orni] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $orni];
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "194"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.combat.source_damages_opponent_random_discard"
+  ],
+  "set_cases": [
+    "set.TMP.opportunist",
+    "set.TMP.opportunist-undamaged"
+  ]
 }

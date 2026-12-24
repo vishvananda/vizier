@@ -67,7 +67,7 @@ fn verify_roots(held: &MagicEngine) {
 
 pub(crate) fn afflict_defender_and_departed_source_rebuild_for_both_recipients() {
     let compiler =
-        CasePackCompiler::for_named_cards(&["Mountain", "Bilbo's Deadly Slice"]).unwrap();
+        CasePackCompiler::for_named_cards(&["Mountain", "Swamp", "Bilbo's Deadly Slice"]).unwrap();
     for (source, triggers) in [
         (include_str!("testdata/root-afflict-becomes-blocked.mtg"), 1),
         (include_str!("testdata/root-afflict-source-leaves.mtg"), 2),

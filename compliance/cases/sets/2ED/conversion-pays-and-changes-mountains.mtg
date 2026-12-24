@@ -22,7 +22,8 @@ state {
   }
   card "Bandage" as $proof { owner = B; zone = hand; }
   card "Urza's Bauble" as $drawn { owner = B; zone = library; }
-  mana B = { white: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

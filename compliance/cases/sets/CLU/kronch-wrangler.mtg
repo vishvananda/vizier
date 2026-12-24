@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLU.kronch-wrangler";
+case = "A creature with power three gives Kronch Wrangler nothing, one with power four gives one counter, and the Wrangler tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Kronch Wrangler"];
+covers = ["702.19b", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "635dda8c-3761-4c87-8723-8cd09878516b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $three { owner = A; zone = hand; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $four { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $three;
+  A cast $four;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 1, B: 2];
+}

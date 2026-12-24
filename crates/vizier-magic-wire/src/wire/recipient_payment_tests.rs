@@ -18,6 +18,7 @@ fn report(opportunities: Option<PaymentOpportunities>) -> RecipientPaymentReport
                         special_sources: Vec::new(),
                         floating: Vec::new(),
                         sacrifices: Vec::new(),
+                        counters: Vec::new(),
                     }),
                 }],
             },

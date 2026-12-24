@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana3.treasure_mana_activation";
+case = "Mana from a Treasure that paid an activation gives a counter instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.3", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $hound { owner = A; controller = A; zone = battlefield; }
+  card oracle "f87df7d4-99e2-4340-9d0a-b96c397555db" as $fixer { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $hound ability printed 3 producing red;
+  A activate $fixer ability printed 1;
+  A pass priority;
+  B pass priority;
+}

@@ -8,7 +8,10 @@ tags = ["set:ELD", "Shinechaser", "artifact", "enchantment", "power", "toughness
 covers = ["611.3a", "611.3b", "613.4c"];
 
 state {
-  mana A = { colorless: 2, white: 2 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
   card "Shinechaser" as $shinechaser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $artifact { owner = A; controller = A; zone = battlefield; }
   card "Seal of Cleansing" as $enchantment { owner = A; controller = A; zone = battlefield; }

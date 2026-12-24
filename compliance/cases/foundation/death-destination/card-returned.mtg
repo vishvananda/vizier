@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.death_destination.card_returned";
+case = "A dead card leaves the graveyard and returns, so Patron of the Vein does not exile the new object";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "death-destination", "persistence:death-destination-card-returned"];
+covers = ["400.7", "603.6c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8dbc8fdb-36ce-4f30-b679-9c2029fcd9c6" as $patron { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "797155cd-faf4-4321-8629-c8c352392748" as $reclaim { owner = B; zone = hand; }
+  card oracle "83101ba8-a569-4827-8c53-9ca0dfcd59a7" as $scour { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = B; zone = library; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { green: 1, blue: 1 };
+}
+
+actions {
+  A cast $murder targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $reclaim targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $scour targeting B hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.carnage-interpreter";
+case = "Carnage Interpreter discards its controller's hand, investigates four times and is 5/5 with an empty hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Carnage Interpreter"];
+covers = ["603.6a", "701.9a", "701.16a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4bc79fb3-81bb-42ed-9bbb-93f8cede3094" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

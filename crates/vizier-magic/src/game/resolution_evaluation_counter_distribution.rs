@@ -89,6 +89,7 @@ pub(super) fn group(
             .map(Target::Object)
             .collect(),
         candidate_partitions: Vec::new(),
+        relations: Vec::new(),
     }))
 }
 

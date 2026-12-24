@@ -5,8 +5,17 @@
   "collector_numbers": [
     "82"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.goad_requires_attack",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.CMM.coveted-peacock",
+    "set.CMM.coveted-peacock-declined",
+    "set.CMM.coveted-peacock-flyer",
+    "set.CMM.coveted-peacock-ground",
+    "set.CMM.coveted-peacock-idle"
+  ]
 }

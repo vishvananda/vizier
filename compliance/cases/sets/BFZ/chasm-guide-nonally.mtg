@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BFZ.chasm-guide-nonally";
+case = "A non-Ally entering and an opposing Ally entering give no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Chasm Guide"];
+covers = ["603.2", "508.1a", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "446d3207-bff8-4edf-9b20-62abcc56427e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $plain hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $reinf hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$plain] at B;
+}

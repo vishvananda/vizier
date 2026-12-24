@@ -32,11 +32,37 @@ impl MagicEngine {
         let (mut mutations, mut requests, mut random_discards) =
             (Vec::new(), Vec::new(), Vec::new());
         let mut locked_choices = paid_flash::timing_choices(self, subject, choices).into_owned();
+        // The plan below reads the named counters; the stack object does not.
+        locked_choices.counter_picks.clear();
         match costs.as_slice() {
+            // A list of several parts, or a resolution payment's own list.
+            costs
+                if super::composite::resolution_parts(self, subject).is_some()
+                    || super::composite::is_composite(costs)
+                        && !super::passive::needs_no_plan(costs) =>
+            {
+                super::composite::plan(
+                    self,
+                    player,
+                    subject,
+                    costs,
+                    choices,
+                    printed_objects,
+                    preceding_mutations,
+                    &mut mutations,
+                    &mut random_discards,
+                    &mut sacrifice::PlanContext {
+                        preceding_zone_changes,
+                        requests: &mut requests,
+                        locked_choices: &mut locked_choices,
+                    },
+                )?;
+            }
             [
                 cost @ (AdditionalCostDefinition::PutSourceCounters { .. }
                 | AdditionalCostDefinition::RemoveSourceCounters { .. }
-                | AdditionalCostDefinition::RemoveCounters { .. }),
+                | AdditionalCostDefinition::RemoveCounters { .. }
+                | AdditionalCostDefinition::RemoveCountersExact { .. }),
             ] => {
                 super::source_counters::append(
                     self,
@@ -48,11 +74,39 @@ impl MagicEngine {
                     &mut mutations,
                 )?;
             }
+            [cost @ AdditionalCostDefinition::RemoveAnyCounters { .. }] => {
+                super::any_counters::append(
+                    self,
+                    player,
+                    subject,
+                    cost,
+                    &choices.counter_picks,
+                    preceding_mutations,
+                    &mut mutations,
+                )?;
+            }
             costs if super::passive::needs_no_plan(costs) => {}
             [AdditionalCostDefinition::CraftMaterials(_)] => {
                 return super::craft::plan(self, choices, preceding_zone_changes);
             }
             _ if expected > 0 && printed_objects.is_empty() => {}
+            [cost @ AdditionalCostDefinition::Alternatives { .. }] => {
+                super::alternatives::plan(
+                    self,
+                    player,
+                    subject,
+                    cost,
+                    choices,
+                    printed_objects,
+                    preceding_mutations,
+                    &mut mutations,
+                    &mut sacrifice::PlanContext {
+                        preceding_zone_changes,
+                        requests: &mut requests,
+                        locked_choices: &mut locked_choices,
+                    },
+                )?;
+            }
             [
                 AdditionalCostDefinition::SacrificePermanentOrPay { .. }
                 | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. },
@@ -106,6 +160,53 @@ impl MagicEngine {
                     },
                 )?;
             }
+            [AdditionalCostDefinition::SacrificeGrantingObject] => {
+                requests.push(vec![super::granted::sacrifice(self, player, subject)?]);
+            }
+            [AdditionalCostDefinition::UnattachGrantingObject] => {
+                mutations.push(super::granted::unattach(self, subject)?);
+            }
+            [AdditionalCostDefinition::RevealCardsFromHand { count, .. }] => {
+                // A quote can hold only some of the choices.
+                if printed_objects.len() == usize::from(*count) {
+                    let reveals = printed_objects
+                        .iter()
+                        .map(|reference| {
+                            if let ObjectReference::Live(object) = reference {
+                                Some((player, *object))
+                            } else {
+                                None
+                            }
+                        })
+                        .collect::<Option<Vec<_>>>()?;
+                    mutations.extend(
+                        crate::game::entry_payment::reveal_events(self, subject.object(), &reveals)
+                            .ok()?,
+                    );
+                }
+            }
+            [AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard] => {
+                // A quote can hold no choice yet.
+                if !printed_objects.is_empty() {
+                    let (request, last_known) =
+                        super::exiled::plan(self, player, printed_objects, preceding_zone_changes)?;
+                    requests.push(vec![request]);
+                    locked_choices.ordered_objects[0] = ObjectReference::LastKnown(last_known);
+                }
+            }
+            [AdditionalCostDefinition::Behold { exiled: true, .. }] => {
+                // A quote can hold no choice yet.
+                if let Some(ObjectReference::Live(object)) = printed_objects.first() {
+                    let index = self
+                        .state
+                        .last_known
+                        .len()
+                        .checked_add(preceding_zone_changes)?;
+                    let last_known = LastKnownId::from_index(u32::try_from(index).ok()?);
+                    requests.push(vec![self.additional_cost_exile_move(*object)]);
+                    locked_choices.ordered_objects[0] = ObjectReference::LastKnown(last_known);
+                }
+            }
             [AdditionalCostDefinition::ExilePermanent(_)] => {
                 let (request, last_known) = self.plan_exile_permanent_cost(
                     player,
@@ -134,7 +235,7 @@ impl MagicEngine {
                 )?;
             }
             costs if discard::accepts(costs) => {
-                super::lock::append_pairs(
+                super::lock::append_batch(
                     &mut requests,
                     &mut locked_choices,
                     self.plan_typed_discard_cost(
@@ -182,13 +283,25 @@ impl MagicEngine {
                 self.plan_exert_source_cost(subject, player, &mut mutations)?;
             }
             [AdditionalCostDefinition::TapAttachedPermanent] => {
-                mutations.push(super::attachment::plan(self, subject)?);
+                mutations.push(super::attachment::plan(self, subject, player)?);
                 locked_choices.ordered_objects.push(ObjectReference::Live(
                     self.untapped_attachment_for_cost(subject)?,
                 ));
             }
             [cost @ AdditionalCostDefinition::GainLife { .. }] => {
                 super::gain_life::append(self, player, cost, preceding_mutations, &mut mutations)?;
+            }
+            [AdditionalCostDefinition::PayPlayerCounters { counter, count }] => {
+                if *counter != vizier_content_magic::CounterKind::Energy || *count == 0 {
+                    return None;
+                }
+                mutations.extend(super::super::player_counter_cost::plan(
+                    self,
+                    player,
+                    *counter,
+                    &[u64::from(*count)],
+                    preceding_mutations,
+                )?);
             }
             [AdditionalCostDefinition::PayLife(count)] => {
                 mutations.push(self.printed_life_payment(
@@ -233,7 +346,7 @@ impl MagicEngine {
         })
     }
 
-    fn printed_life_payment(
+    pub(super) fn printed_life_payment(
         &self,
         player: PlayerId,
         count: &vizier_content_magic::NumberExpr,
@@ -257,7 +370,7 @@ impl MagicEngine {
         )
     }
 
-    fn plan_exert_source_cost(
+    pub(super) fn plan_exert_source_cost(
         &self,
         subject: super::super::in_flight::InFlightSubject,
         player: PlayerId,

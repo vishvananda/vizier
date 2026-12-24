@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.RNA.open-the-gates";
+case = "One copy finds a basic land card and the other a Gate card, and each search shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Open the Gates"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "f38e43b6-9a8c-4f6a-bd1c-d5c4913a28a1" as $first { owner = A; zone = hand; }
+  card oracle "f38e43b6-9a8c-4f6a-bd1c-d5c4913a28a1" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $maze;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $forest;
+  A cast $second;
+  A choose for $second choice 0 = $gate;
+}

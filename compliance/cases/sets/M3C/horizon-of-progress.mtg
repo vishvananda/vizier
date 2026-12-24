@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M3C.horizon-of-progress";
+case = "Horizon makes blue for one life, a second puts a land onto the battlefield tapped and a third is sacrificed to draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Horizon of Progress"];
+covers = ["106.7", "602.2b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "59a82f57-fe2f-4834-a4ee-4b948eef1e12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59a82f57-fe2f-4834-a4ee-4b948eef1e12" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59a82f57-fe2f-4834-a4ee-4b948eef1e12" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $land;
+  A activate $third ability printed 3;
+}

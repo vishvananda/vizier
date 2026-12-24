@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LGN.sunstrike-legionnaire-enters";
+case = "Another creature entering untaps Sunstrike Legionnaire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Sunstrike Legionnaire"];
+covers = ["603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e554646f-27c0-49b3-a92c-2191e87d87b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $t;
+}

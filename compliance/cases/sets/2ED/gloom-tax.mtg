@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.2ED.gloom-tax";
+case = "Gloom adds three to the white spells of both players and to the ability of a white enchantment, and to nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2ED", "Gloom"];
+covers = ["118.7", "601.2f", "602.2b", "604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 10 };
+  mana B = { white: 1, colorless: 4 };
+  card oracle "4d022f53-b1fb-4071-afcc-0af3214fe604" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a55202a9-bddb-40df-b93f-06678ae1e0ea" as $rampart { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $clean { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $sfire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33fcb05b-246d-4b82-8b0f-44d5f891b612" as $elder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock choosing { target_group 1 = [B]; };
+  A cast $rampart;
+  A activate $clean ability printed 1 targeting $memnite;
+  A activate $elder ability printed 1;
+  A activate $sfire ability printed 1 choosing { target_group 1 = [B]; };
+  A pass priority;
+  B cast $raise;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.donald-blake-guise-of-thor-once";
+case = "The power-up is activated once with the reduced cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Donald Blake, Guise of Thor"];
+covers = ["602.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f966ae40-4717-4f41-9437-0e38b01a8be9" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

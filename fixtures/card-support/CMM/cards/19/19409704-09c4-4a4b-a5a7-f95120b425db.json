@@ -5,8 +5,13 @@
   "collector_numbers": [
     "801"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.CMM.artisan-of-kozilek",
+    "set.CMM.artisan-of-kozilek-annihilator"
+  ]
 }

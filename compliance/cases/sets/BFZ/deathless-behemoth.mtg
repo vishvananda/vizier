@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.deathless-behemoth";
+case = "A vigilant Behemoth attacks and two creatures that are Eldrazi Scions pay to return another one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Deathless Behemoth"];
+covers = ["702.20b", "602.2b", "701.21a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78ee8cd8-de12-440f-8890-a78ab40b6be4" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78ee8cd8-de12-440f-8890-a78ab40b6be4" as $card { owner = A; zone = graveyard; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc08ac66-969c-4905-a2d6-16ff565be475" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B;
+  A activate $card ability printed 2 choosing { sacrifice = $first; sacrifice = $second; };
+}

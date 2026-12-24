@@ -4,27 +4,8 @@ use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
 };
 
-use crate::{AbilityAst, EffectRecipient, EffectSpec, PhasingReturn};
-
-pub(crate) fn phasing(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::Phasing {
-                recipient: crate::PhasingSubject::Individual(EffectRecipient::AttachedObject),
-                return_condition: PhasingReturn::NextUntap,
-            }],
-            duration: None,
-        },
-        "activated.attached_creature_phases_out_until_next_untap",
-        "phasing.attached_creature_until_next_untap",
-    )
-}
+#[cfg(test)]
+use crate::AbilityAst;
 
 pub(super) fn lower_attached_object_until_next_untap() -> Program {
     Program {
@@ -69,20 +50,10 @@ pub(crate) mod tests {
             panic!("activated effect")
         };
         assert!(targets.is_empty());
+        assert!(effects.is_empty());
         assert_eq!(
-            effects.as_slice(),
-            [EffectSpec::Phasing {
-                recipient: crate::PhasingSubject::Individual(EffectRecipient::AttachedObject),
-                return_condition: PhasingReturn::NextUntap
-            }]
-        );
-        assert_eq!(
-            ability.syntax_form,
-            "activated.attached_creature_phases_out_until_next_untap"
-        );
-        assert_eq!(
-            ability.mechanic_id,
-            "phasing.attached_creature_until_next_untap"
+            ability.program,
+            super::lower_attached_object_until_next_untap()
         );
     }
 }

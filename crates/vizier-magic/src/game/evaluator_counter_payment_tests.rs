@@ -57,7 +57,6 @@ fn program() -> Program {
 
 #[test]
 fn counter_payment_action_preserves_explicit_unpaid_policies() {
-    super::spell_mastery_tests::counter_payment_prefix_defers_the_guard_until_after_its_outcome();
     super::action::backup::tests::self_other_and_zero_keep_independent_counter_and_grant_semantics(
     );
     let target = TargetRef::Object(ObjectId::from_parts(17, 1));

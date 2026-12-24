@@ -24,10 +24,15 @@ pub(super) fn begin(
     credit: u64,
 ) -> MagicOutcome {
     let (initial_remaining_work, initial_clash_replenished_work) = initial_work;
+    // An answer continues the command that asked. A departure is a command
+    // of its own, and it owns the work that it starts.
     let meta = engine
         .in_flight
         .as_ref()
-        .filter(|cursor| matches!(&cursor.stage, InFlightStage::ValueChoice { .. }))
+        .filter(|cursor| {
+            matches!(&cursor.stage, InFlightStage::ValueChoice { .. })
+                && cursor.matches_resume_meta(meta)
+        })
         .map_or(meta, |cursor| cursor.meta);
     let remaining = match super::modal::remaining_work(engine.rules_query(), object, &evaluation) {
         Ok(value) => value,

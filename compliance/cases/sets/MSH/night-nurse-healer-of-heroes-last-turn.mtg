@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSH.night-nurse-healer-of-heroes-last-turn";
+case = "Night Nurse cannot target a card put into the graveyard on an earlier turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Night Nurse, Healer of Heroes"];
+covers = ["115.1", "601.2c", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e3559565-0512-4525-addb-bf27903bcd13" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $mb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $s1 targeting $old;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast $s2 targeting $new;
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $old;
+}

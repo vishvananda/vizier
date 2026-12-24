@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.summon-anima-four";
+case = "Chapter four makes B sacrifice a creature of its choice and lose three life, and A does neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Anima"];
+covers = ["714.2b", "701.17a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0990e57f-279e-4348-a049-e06187cc38d4" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $four choice 0 = [$b2];
+}

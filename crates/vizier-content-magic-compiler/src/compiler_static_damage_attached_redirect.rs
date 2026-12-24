@@ -1,24 +1,4 @@
 //! Redirect damage between the Aura controller and the enchanted creature.
-use crate::{
-    AbilityAst, EffectSpec, StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient,
-    StaticDamageSource,
-};
-
-pub(crate) fn redirect(
-    recipient: StaticDamageRecipient,
-    outcome: StaticDamageOutcome,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticDamageInterception {
-            source: StaticDamageSource::Any,
-            recipient,
-            condition: StaticDamageCondition::Always,
-            outcome,
-        }),
-        "static.damage_interception",
-        "damage.static_interception",
-    )
-}
 
 #[cfg(test)]
 #[path = "compiler_static_damage_attached_redirect_tests.rs"]

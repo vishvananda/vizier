@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EMN.lone-rider-front";
+case = "Lone Rider strikes first, kills its blocker before taking damage and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Lone Rider // It That Rides as One"];
+covers = ["702.7b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "849741a3-9e64-41a9-a4f4-d146a7d42389" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bl -> $card];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.chronomancer-itself";
+case = "Chronomancer cannot sacrifice itself for its draw ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Chronomancer"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "9833e3bd-6e7f-41b7-bf7e-ffb74ff17844" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fodder { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $spare;
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+}

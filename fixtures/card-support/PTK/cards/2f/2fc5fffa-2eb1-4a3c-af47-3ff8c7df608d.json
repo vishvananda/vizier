@@ -5,8 +5,18 @@
   "collector_numbers": [
     "128"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat-participation.attack-only-form-rejects-solo-attack",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.PTK.yuan-shao-the-indecisive-double",
+    "set.PTK.yuan-shao-the-indecisive-double-ok",
+    "set.PTK.yuan-shao-the-indecisive-double-self",
+    "set.PTK.yuan-shao-the-indecisive-horse",
+    "set.PTK.yuan-shao-the-indecisive-no-horse",
+    "set.PTK.yuan-shao-the-indecisive-two-turns"
+  ]
 }

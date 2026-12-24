@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.KLD.built-to-smash";
+case = "Built to Smash gives two attackers plus three, and only the artifact creature tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Built to Smash"];
+covers = ["508.1a", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c363f338-0777-45e6-b13c-f15ba026b63a" as $s1 { owner = A; zone = hand; }
+  card oracle "c363f338-0777-45e6-b13c-f15ba026b63a" as $s2 { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$golem, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$e1 -> $golem, $e2 -> $bear];
+  A cast $s1 targeting $golem hold;
+  A pass priority;
+  B pass priority;
+  A cast $s2 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $golem = [$e1: 1, B: 4];
+}

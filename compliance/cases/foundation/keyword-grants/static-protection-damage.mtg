@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.keyword_grants.static_protection_damage";
+case = "Absolute Law prevents red damage to the creatures of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword-grants", "persistence:keyword-grants-static-protection-damage"];
+covers = ["611.3a", "702.16e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f4aa8391-34d5-4ad2-a981-9aa08f8229db" as $law { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $pyro { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  checkpoint;
+  A cast $pyro;
+}

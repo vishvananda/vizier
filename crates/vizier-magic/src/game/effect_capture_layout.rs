@@ -17,11 +17,30 @@ pub(super) use scheduled::retained_boundary as scheduled_capture_boundary;
 /// the labeled defender partition lists object and label pairs. Their readers
 /// ignore each other's shape.
 pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [CaptureLayout]> {
-    use CaptureSlot::{AbilityDefinition, Bool, Integer, Object, Player, Recipient};
+    use CaptureSlot::{AbilityDefinition, Bool, Integer, Object, Operand, Player, Recipient};
     use RuleQueryKind::{Permission, Requirement, Restriction};
     if query.query == super::graveyard_spell_permission::USED_GRAVEYARD_GRANT {
         return (query.kind == Restriction && query.predicate.is_none() && query.priority == 0)
             .then_some(&[CaptureLayout::Fixed(&[AbilityDefinition])]);
+    }
+    if [
+        super::spell_change::AWAITED_SPELL_CHANGE,
+        super::spell_change::BOUND_SPELL_CHANGE,
+    ]
+    .contains(&query.query)
+    {
+        let layout: &'static [CaptureLayout] =
+            if query.query == super::spell_change::AWAITED_SPELL_CHANGE {
+                &[
+                    CaptureLayout::Fixed(&[Player, Integer]),
+                    CaptureLayout::Fixed(&[Player, Integer, AbilityDefinition]),
+                    CaptureLayout::Fixed(&[Player, Integer, Integer]),
+                ]
+            } else {
+                &[CaptureLayout::Fixed(&[Object, Integer])]
+            };
+        return (query.kind == Permission && query.predicate.is_none() && query.priority == 0)
+            .then_some(layout);
     }
     let partition = super::combat_partition::LABELED_DEFENDER_PARTITION;
     let sanctuary = super::skip_replacement::ISLAND_SANCTUARY_ATTACK_RESTRICTION;
@@ -29,10 +48,12 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         crate::state::ignored_restrictions::IGNORE_ATTACHED_RESTRICTIONS,
         super::airbend::AIRBEND_CAST,
         super::library_top_exile::PLAY_EXILED_CARD,
+        super::play_grant::PLAY_GRANTED_CARD,
         crate::state::REPLACEABLE_TOP_EXILE_GRANT,
         super::linked_exile_mana::CAST_PERMISSION,
         super::linked_exile_mana::PAYMENT_NOTE,
         super::plot::PLOT_CAST,
+        super::gained_suspend::GAINED_SUSPEND,
         super::warp::WARP_PERMISSION,
         super::rule_query_effect::CAST_SPELLS_AS_THOUGH_FLASH,
     ]
@@ -113,6 +134,13 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         {
             &[CaptureLayout::Fixed(&[Object, Integer])]
         }
+        (Permission, tag) if tag == super::gained_suspend::GAINED_SUSPEND => {
+            &[CaptureLayout::Fixed(&[Object, AbilityDefinition])]
+        }
+        (Permission, tag) if tag == super::play_grant::PLAY_GRANTED_CARD => &[
+            CaptureLayout::Fixed(&[Object, Integer, Integer]),
+            CaptureLayout::Fixed(&[Object, Integer, Integer, Integer]),
+        ],
         (Permission, tag) if tag == crate::state::imprint::LINKED_CARD => {
             &[CaptureLayout::Fixed(&[Object, Integer, Object])]
         }
@@ -130,16 +158,19 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             CaptureLayout::PrefixedPairs(&[Bool], [Integer, Integer]),
             CaptureLayout::PrefixedPairs(&[Bool, Object], [Integer, Integer]),
         ],
-        (Requirement, tag) if tag == super::forced_blocking::BLOCK_EACH_ATTACKER_REQUIREMENT => {
+        (Requirement, tag)
+            if tag == super::forced_blocking::BLOCK_EACH_ATTACKER_REQUIREMENT
+                || tag == super::forced_blocking::BLOCKED_IF_ABLE_REQUIREMENT
+                || tag == super::forced_blocking::ALL_ABLE_BLOCK_REQUIREMENT
+                || tag == super::forced_blocking::BLOCK_IF_ABLE_REQUIREMENT
+                || tag == super::unblockable::TIMED_BLOCK_REQUIREMENT =>
+        {
             &[CaptureLayout::Fixed(&[Object])]
         }
         (Requirement, tag) if tag == super::attack_requirement::ATTACK_IF_ABLE => &[
             CaptureLayout::Fixed(&[Recipient]),
             CaptureLayout::Fixed(&[Object, Player]),
         ],
-        (Requirement, tag) if tag == super::provoke::BLOCK_SOURCE_IF_ABLE => {
-            &[CaptureLayout::Fixed(&[Object])]
-        }
         (Requirement, tag) if tag == super::goad_requirement::GOAD => {
             &[CaptureLayout::Fixed(&[Object])]
         }
@@ -156,19 +187,57 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             &[CaptureLayout::Fixed(&[])]
         }
         (Restriction, tag)
+            if tag == super::player_rule_effect::PLAYER_STATIC_RULE
+                && query.predicate.is_none()
+                && query.priority == 0 =>
+        {
+            &[CaptureLayout::Fixed(&[Player])]
+        }
+        (Restriction, tag)
+            if (tag == crate::state::DAMAGE_CANT_BE_PREVENTED
+                || tag == crate::state::SOURCE_DAMAGE_CANT_BE_PREVENTED)
+                && query.predicate.is_none()
+                && query.priority == 0 =>
+        {
+            &[CaptureLayout::Fixed(&[])]
+        }
+        // The controller of the effect, then at most two players, objects or
+        // numbers that the rule names.
+        (Restriction, tag)
+            if tag == super::live_rules::LIVE_RULE
+                && query.predicate.is_none()
+                && query.priority == 0 =>
+        {
+            &[
+                CaptureLayout::Fixed(&[Player]),
+                CaptureLayout::Fixed(&[Player, Operand]),
+                CaptureLayout::Fixed(&[Player, Operand, Operand]),
+            ]
+        }
+        (Restriction, tag)
             if tag == super::rule_query_effect::CANT_BLOCK
                 || tag == super::rule_query_effect::CANT_BLOCK_SOURCE
                 || tag == super::detain::DETAIN
                 || tag == super::unblockable::CANT_BE_BLOCKED
                 || tag == super::unblockable::CANT_BE_BLOCKED_BY_WALLS
+                || tag == super::unblockable::CANT_BE_BLOCKED_BY_DESCRIBED
+                || tag == super::unblockable::TIMED_OBJECT_RULE
                 || tag == super::unblockable::CAN_ATTACK_AS_THOUGH_NO_DEFENDER
                 || tag == super::regeneration_prohibition::CANT_BE_REGENERATED
                 || tag == super::regeneration_prohibition::CANT_BE_REGENERATED_BY_SOURCE
                 || tag == super::rule_query_effect::CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT
                 || tag == super::rule_query_effect::EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING
+                || tag == super::rule_query_effect::EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING
                 || tag == super::rule_query_effect::ASSIGNS_NO_COMBAT_DAMAGE =>
         {
             &[CaptureLayout::Fixed(&[Object])]
+        }
+        (Restriction, tag)
+            if tag == super::rule_query_effect::EXILE_DYING_CREATURES
+                || tag == super::rule_query_effect::EXILE_DYING_OPPOSING_CREATURES
+                || tag == super::rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD =>
+        {
+            &[CaptureLayout::Fixed(&[Player])]
         }
         (Restriction, tag)
             if tag == super::damage_redirection::ACTIVATED_UNBLOCKED_DAMAGE_REDIRECTION =>
@@ -229,6 +298,26 @@ pub(crate) fn scheduled_layout<O, E>(scheduled: &ScheduledEffect<O, E>) -> Optio
             == (
                 super::linked_exile::TARGET_EXILE_RETURN_OPERATION,
                 super::linked_exile::TARGET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::SET_EXILE_RETURN_OPERATION,
+                super::linked_exile::SET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::HAND_EXILE_RETURN_OPERATION,
+                super::linked_exile::SET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::GRAVEYARD_EXILE_RETURN_OPERATION,
+                super::linked_exile::SET_EXILE_RULE,
+            )
+        || operation
+            == (
+                super::linked_exile::MONARCH_EXILE_RETURN_OPERATION,
+                super::linked_exile::SET_EXILE_RULE,
             )
         || operation
             == (
@@ -321,6 +410,9 @@ pub(crate) fn delayed_trigger_captures_disclosable<O: Ord, C>(
     {
         return true;
     }
+    if event_kind == super::paradigm::PARADIGM_SCHEDULE {
+        return matches!(captured, [TypedValue::Object(_)]);
+    }
     if event_kind == super::marked_land::COUNTER_CLEANUP_UPKEEP {
         return matches!(captured.split_first(),
             Some((TypedValue::Integer(counter), objects))
@@ -353,6 +445,54 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     trigger: &crate::state::DelayedTriggerEffect,
     captured: &[TypedValue<O, C>],
 ) -> bool {
+    if catalog
+        .program(program)
+        .and_then(vizier_content_magic::delayed_arrivals::capture)
+        .is_some()
+        || catalog
+            .ability(trigger.ability)
+            .and_then(|child| child.programs.resolution)
+            .and_then(|id| catalog.program(id))
+            .is_some_and(vizier_content_magic::delayed_arrivals::owner_return)
+    {
+        return catalog
+            .program(program)
+            .and_then(vizier_content_magic::delayed_arrivals::schedule)
+            .is_some_and(|boundary| {
+                trigger.event_kind == super::schedule::schedule_event_kind(boundary)
+            })
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.predicate.is_none()
+            && trigger.cancellation_cost.is_none()
+            && catalog
+                .ability(trigger.ability)
+                .and_then(|child| vizier_content_magic::delayed_arrivals::producer(catalog, child))
+                .is_some_and(|(id, _)| id == program)
+            && super::schedule::arrivals::valid(captured);
+    }
+    if let Some(payload) = catalog.ability(trigger.ability)
+        && let Some(event_kind) = super::schedule::created_watch_kind(payload)
+    {
+        // The one value is the object that a watcher of one object records.
+        return matches!(captured, [] | [TypedValue::Object(_)])
+            && trigger.event_kind == event_kind
+            && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
+            && trigger.predicate.is_none()
+            && trigger.cancellation_cost.is_none()
+            && catalog
+                .linked_ability_with_role(
+                    payload.id,
+                    vizier_content_magic::AbilityLinkRole::LinkedReference,
+                )
+                .and_then(|id| catalog.ability(id))
+                .is_some_and(|producer| {
+                    // A mode of a modal ability runs its own program.
+                    producer.programs.resolution == Some(program)
+                        || producer.mode_choice.as_ref().is_some_and(|choice| {
+                            choice.modes.iter().any(|mode| mode.program == program)
+                        })
+                });
+    }
     if let Some(payload) = catalog.ability(trigger.ability)
         && vizier_content_magic::next_spell_copy::is_payload(catalog, payload)
     {

@@ -11,16 +11,7 @@ fn source() -> serde_json::Value {
 }
 
 fn catalog(row: &serde_json::Value) -> DefinitionCatalog {
-    let ruleset = crate::default_ruleset().unwrap();
-    let compiled = crate::compile_oracle_fixture(&row.to_string(), &ruleset).unwrap();
-    crate::compile_catalog(
-        &ruleset,
-        vec![compiled],
-        None,
-        crate::CatalogRulesTextPolicy::RequireComplete,
-    )
-    .unwrap()
-    .catalog
+    super::program_catalog(&row.to_string(), "card_flow.named_library_consultation")
 }
 
 fn resolution(catalog: &mut DefinitionCatalog) -> &mut Program {
@@ -168,7 +159,8 @@ fn named_consultation_counts_render_and_round_trip() {
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let pack = crate::load_cardpack(&bytes).unwrap();
         assert_eq!(crate::encode_cardpack(&pack).unwrap(), bytes);
-        assert_eq!(text(&pack.catalog).as_deref(), Some(expected.as_str()));
+        assert_eq!(text(&pack.catalog).as_deref(), row["oracle_text"].as_str());
+        assert_eq!(text(&catalog(&row)).as_deref(), Some(expected.as_str()));
         assert!(hashes.insert(pack.catalog.canonical_hash()));
     }
 }

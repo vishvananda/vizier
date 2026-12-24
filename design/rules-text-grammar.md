@@ -2,6 +2,12 @@
 
 Status: active
 
+The [Oracle lowering reset](oracle-lowering-reset.md#3-retire-the-matcher-pipeline)
+removed the whole-ability matcher path. Magic parses with Oracle Grammar and
+lowers the Oracle AST by node. This page records the former design and the
+shared text machinery still used by structured inputs. Retire those
+dependencies before removing `vizier-content-text`.
+
 Owner decisions, 2026-10-14:
 
 - The base text crate (`vizier-content-text`) holds grammar machinery, clause

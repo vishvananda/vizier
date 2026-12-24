@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SCG.final-punishment";
+case = "Final Punishment makes the target lose the sum of the damage dealt to that player this turn and no damage of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Final Punishment"];
+covers = ["119.3", "120.3a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3, red: 3 };
+  mana B = {};
+  card oracle "74344ca9-b057-4864-a374-3b399389765f" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A cast $shock targeting B;
+  A cast $own targeting A;
+  A cast $card targeting B;
+}

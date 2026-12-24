@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.PLS.treva-s-charm";
+case = "Treva's Charm uses all three modes: exile an attacker, destroy an enchantment, and draw then discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Treva's Charm"];
+covers = ["700.2a", "701.8a", "701.13a", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e9795590-0918-49f9-b37c-1278c8616ab1" as $charm1 { owner = B; zone = hand; }
+  card oracle "e9795590-0918-49f9-b37c-1278c8616ab1" as $charm2 { owner = B; zone = hand; }
+  card oracle "e9795590-0918-49f9-b37c-1278c8616ab1" as $charm3 { owner = B; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $held { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island3 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker, $second] at B hold;
+  A pass priority;
+  B cast $charm1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  A pass priority;
+  B cast $charm2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$seal]; };
+  A pass priority;
+  B cast $charm3 choosing { mode_group 1 = [mode 3]; };
+  B choose for $charm3 choice 0 = $top;
+}

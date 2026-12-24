@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.unctus-s-retrofitter";
+case = "Unctus's Retrofitter makes an artifact of its controller a 4/4 artifact creature that can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Unctus's Retrofitter"];
+covers = ["603.6a", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "998d8d8a-743d-43f9-8e9b-42460f170243" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$relic];
+  A pass priority;
+  B pass priority;
+  A attack [$relic] at B;
+}

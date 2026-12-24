@@ -6,8 +6,15 @@
     "828",
     "833"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.LTR.mirkwood-channeler",
+    "set.LTR.mirkwood-channeler-foe",
+    "set.LTR.mirkwood-channeler-own"
+  ]
 }

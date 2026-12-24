@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.offers.clash_after_damage_tied";
+case = "Lash Out does no second damage when the clash is tied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "offers", "clash", "persistence:offers-clash-after-damage-tied"];
+covers = ["701.30a", "701.30b", "701.30c", "701.30d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "398d57bb-4653-4652-aa42-7cea4317be0a" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_top;
+  }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$victim]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = [];
+  B choose for $spell choice 0 = [];
+}

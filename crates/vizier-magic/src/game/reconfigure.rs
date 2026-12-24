@@ -57,6 +57,7 @@ pub(super) fn resolve_detach(
         meta,
         RulesSource::Object(source),
         super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             before,
             zone_change_batches: vec![vec![ZoneChangeRequest::retire(object)]],
             after: vec![super::resolve::stop_resolving(engine, object)],

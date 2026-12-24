@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.IKO.luminous-broodmoth";
+case = "Luminous Broodmoth returns your nonflying creatures once, under the control of the owner, but not flyers or creatures of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Luminous Broodmoth"];
+covers = ["603.6c", "603.10a", "122.1b", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 };
+  mana B = {};
+  card oracle "28c7c816-07e7-42fb-923c-bf149ba28b38" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2a8e14be-6f93-428d-a204-e2399dc93797" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock4 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock5 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock1 targeting $bear;
+  A cast $shock2 targeting $bear;
+  A cast $shock3 targeting $stolen;
+  A cast $shock4 targeting $drake;
+  A cast $shock5 targeting $theirs;
+}

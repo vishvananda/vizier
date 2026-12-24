@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use vizier_content_magic::{CardDefId, CostExprId, ManaSymbol};
+use vizier_content_magic::{CardDefId, CostExprId};
 
 use super::CardPack;
 use crate::state::{GameInt, ManaRequirement, VariableId};
@@ -57,29 +57,6 @@ impl CardPack {
         self.locked_cost_options(cost, variables, false)?
             .into_iter()
             .next()
-    }
-
-    pub(super) fn locked_cost_paying_phyrexian_life(
-        &self,
-        cost: CostExprId,
-        variables: &BTreeMap<VariableId, GameInt>,
-    ) -> Option<(Vec<ManaRequirement>, u32)> {
-        let symbols = &self.catalog.cost(cost)?.symbols;
-        let count = u32::try_from(
-            symbols
-                .iter()
-                .filter(|symbol| matches!(symbol, ManaSymbol::Phyrexian(_)))
-                .count(),
-        )
-        .ok()?;
-        if count == 0 {
-            return None;
-        }
-        let life = count.checked_mul(2)?;
-        self.locked_cost_payment_options(cost, variables)?
-            .into_iter()
-            .find(|option| option.life == life)
-            .map(|option| (option.requirements, option.life))
     }
 
     pub(crate) fn locked_cost_options(

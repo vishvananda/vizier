@@ -5,8 +5,18 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.modifier_and_tap.reach_block"
+  ],
+  "set_cases": [
+    "set.MH3.nyxborn-hydra",
+    "set.MH3.nyxborn-hydra-bestow",
+    "set.MH3.nyxborn-hydra-bestow-reach",
+    "set.MH3.nyxborn-hydra-cast",
+    "set.MH3.nyxborn-hydra-reach",
+    "set.MH3.nyxborn-hydra-trample"
+  ]
 }

@@ -1,8 +1,5 @@
 use super::default_ruleset;
-use crate::{
-    AbilityAst, AbilityZone, CharacteristicCount, CharacteristicExpression, EffectCondition,
-    EffectSpec, StaticOperation, StaticPermanentSelector,
-};
+use crate::{AbilityZone, CharacteristicCount, CharacteristicExpression, StaticOperation};
 
 #[test]
 fn characteristic_defining_counts_compile_without_card_identity_dispatch() {
@@ -44,11 +41,6 @@ fn characteristic_defining_counts_compile_without_card_identity_dispatch() {
         let compiled =
             crate::compile_oracle_fixture(source, &ruleset).expect("characteristic count");
         let ability = compiled.abilities.last().expect("count ability");
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics { definitions: crate::CharacteristicValues { values: [Some(CharacteristicExpression::Count(power)), Some(CharacteristicExpression::Count(toughness))], keys: std::marker::PhantomData } })] if *power == expected && *toughness == expected)
-        ));
         assert_eq!(
             crate::decode_static_operation(&ability.program),
             Ok(StaticOperation::DefinePowerToughness {
@@ -81,7 +73,6 @@ fn characteristic_defining_counts_compile_without_card_identity_dispatch() {
     }
     chosen_player_creature_count_renders_and_round_trips_with_its_offset();
     characteristic_defining_axes_support_graveyards_and_other_subtype_creatures();
-    snow_devil_compiles_blocking_snow_condition_as_typed_static_data();
     snow_land_riders_compile_to_query_then_conditional_proposals();
     crate::compiler_domain::tests::domain_variants_compile_and_render_from_typed_effects();
     crate::compiler_count_scaled::tests::artifact_count_variants_compile_decode_and_render_without_identity();
@@ -90,39 +81,6 @@ fn characteristic_defining_counts_compile_without_card_identity_dispatch() {
         other_color_power_toughness_excludes_only_the_source();
     crate::compiler_static_color_power_toughness::tests::
         noncolor_power_toughness_excludes_creatures_of_that_color();
-}
-
-fn snow_devil_compiles_blocking_snow_condition_as_typed_static_data() {
-    let source = r#"{"oracle_id":"e743b4ec-65bf-4e8d-ad87-6746a2e6ba73","name":"Snow Devil","layout":"normal","mana_cost":"{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature has flying.\nEnchanted creature has first strike as long as it's blocking and you control a snow land.","colors":["U"],"keywords":["Enchant"]}"#;
-    let compiled = crate::compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
-        .expect("Snow Devil compiles");
-    let ability = compiled
-        .abilities
-        .iter()
-        .find(|ability| ability.source.contains("first strike"))
-        .expect("conditional static ability");
-    let AbilityAst::StaticEffects { effects, .. } = &ability.ast else {
-        panic!("static effects");
-    };
-    let [
-        EffectSpec::Conditional {
-            condition: EffectCondition::SourceControllerControlsSnowLand,
-            effect,
-            otherwise: None,
-        },
-    ] = effects.as_slice()
-    else {
-        panic!("blocking snow condition");
-    };
-    let EffectSpec::StaticPowerToughness {
-        selector: StaticPermanentSelector { blocking, .. },
-        keyword: Some(crate::GrantedKeyword::FirstStrike),
-        ..
-    } = effect.as_ref()
-    else {
-        panic!("blocking selector");
-    };
-    assert!(*blocking);
 }
 
 fn snow_land_riders_compile_to_query_then_conditional_proposals() {
@@ -186,29 +144,6 @@ fn characteristic_defining_axes_support_graveyards_and_other_subtype_creatures()
         let compiled =
             crate::compile_oracle_fixture(source, &ruleset).expect("characteristic axes");
         let ability = compiled.abilities.last().expect("characteristic ability");
-        let [EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics { definitions })] =
-            ability.spec.effects.as_slice()
-        else {
-            panic!("shared characteristic definition");
-        };
-        assert_eq!(
-            definitions
-                .entries()
-                .map(|(key, value)| (key, value.clone()))
-                .collect::<Vec<_>>(),
-            [
-                (crate::MagicCharacteristic::Power, expected_power.clone()),
-                (
-                    crate::MagicCharacteristic::Toughness,
-                    expected_toughness.clone()
-                ),
-            ]
-        );
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if effects.as_slice() == [crate::EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics { definitions: crate::CharacteristicValues { values: [expected_power.clone(), expected_toughness.clone()], keys: std::marker::PhantomData } })]
-        ));
         assert_eq!(
             crate::decode_static_operation(&ability.program),
             Ok(StaticOperation::DefinePowerToughness {
@@ -285,11 +220,6 @@ fn characteristic_expressions_compose_count_arithmetic_before_power_toughness() 
             CharacteristicCount::OpponentsArtifacts,
         )),
     );
-    assert!(matches!(
-        &ability.ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if effects == &[crate::EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics { definitions: crate::CharacteristicValues { values: [Some(expression.clone()), Some(expression.clone())], keys: std::marker::PhantomData } })]
-    ));
     assert_eq!(
         crate::decode_static_operation(&ability.program),
         Ok(StaticOperation::DefinePowerToughness {
@@ -370,122 +300,54 @@ fn characteristic_expressions_and_power_toughness_axes_are_independent() {
 
 #[test]
 fn stored_integer_characteristics_compile_without_card_identity_dispatch() {
-    stored_integer_timing_keeps_entry_and_resolution_admission_separate();
     crate::compiler_read_ahead_tests::metadata_case_and_chapter_bounds_survive_artifact_and_text_roundtrips();
     let ruleset = default_ruleset().expect("ruleset");
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000605","name":"Any Variable Construct","layout":"normal","mana_cost":"{6}","type_line":"Artifact Creature — Shapeshifter","oracle_text":"As this creature enters, choose a number between 0 and 7.\nAt the beginning of your upkeep, you may choose a number between 0 and 7.\nAny Variable Construct's power is equal to the last chosen number and its toughness is equal to 7 minus that number.","power":"*","toughness":"7-*"}"#;
     let compiled =
         crate::compile_oracle_fixture(source, &ruleset).expect("stored integer characteristic");
 
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ChooseStoredInteger {
-                timing: crate::StoredIntegerTiming::Entry,
-                recipient: crate::EffectRecipient::Source,
-                slot: 0,
-                minimum: 0,
-                maximum: 7,
-                optional: false,
-            })])
-    )));
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics { definitions: crate::CharacteristicValues { values: [Some(CharacteristicExpression::StoredInteger { slot: 0, default: 0 }), Some(CharacteristicExpression::Subtract(_, _))], keys: std::marker::PhantomData } })])
-    )));
-    assert!(compiled.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ChooseStoredInteger { timing: crate::StoredIntegerTiming::Resolution, slot: 0, minimum: 0, maximum: 7, optional: true, .. })])
-    )));
-}
-
-fn stored_integer_timing_keeps_entry_and_resolution_admission_separate() {
-    use crate::{EffectPrimitive, EffectRecipient, EffectSpec, StoredIntegerTiming};
-
-    let effect = |timing, recipient, optional, minimum, maximum| {
-        EffectSpec::Primitive(EffectPrimitive::ChooseStoredInteger {
-            timing,
-            recipient,
-            slot: 17,
-            minimum,
-            maximum,
-            optional,
-        })
+    let expected = crate::StoredIntegerChoice {
+        slot: 0,
+        minimum: 0,
+        maximum: 7,
+        optional: false,
     };
-    let entry = effect(
-        StoredIntegerTiming::Entry,
-        EffectRecipient::Source,
-        false,
-        -5,
-        12,
-    );
-    assert!(crate::compiler_static::lower_effect(&entry).is_some());
-    for kind in [
-        crate::AbilityKind::Static,
-        crate::AbilityKind::Triggered,
-        crate::AbilityKind::Activated,
-        crate::AbilityKind::Spell,
-    ] {
-        assert!(crate::compiler_stored_integer::lower_effect(kind, &entry).is_none());
-    }
-    for invalid in [
-        effect(
-            StoredIntegerTiming::Entry,
-            EffectRecipient::Target,
-            false,
-            -5,
-            12,
-        ),
-        effect(
-            StoredIntegerTiming::Entry,
-            EffectRecipient::Source,
-            true,
-            -5,
-            12,
-        ),
-        effect(
-            StoredIntegerTiming::Entry,
-            EffectRecipient::Source,
-            false,
-            12,
-            -5,
-        ),
-    ] {
-        assert!(crate::compiler_static::lower_effect(&invalid).is_none());
-    }
-    let resolution = effect(
-        StoredIntegerTiming::Resolution,
-        EffectRecipient::Source,
-        true,
-        -5,
-        12,
-    );
-    assert!(crate::compiler_static::lower_effect(&resolution).is_none());
     assert!(
-        crate::compiler_stored_integer::lower_effect(crate::AbilityKind::Static, &resolution)
-            .is_none()
+        compiled
+            .abilities
+            .iter()
+            .any(
+                |ability| crate::decode_entry_stored_integer(&ability.program)
+                    == Ok(Some(expected))
+            )
     );
-    for (kind, expected) in [
-        (
-            crate::AbilityKind::Triggered,
-            vizier_rules::ProgramKind::TriggerResolution,
-        ),
-        (
-            crate::AbilityKind::Activated,
-            vizier_rules::ProgramKind::Resolution,
-        ),
-        (
-            crate::AbilityKind::Spell,
-            vizier_rules::ProgramKind::Resolution,
-        ),
-    ] {
-        assert_eq!(
-            crate::compiler_stored_integer::lower_effect(kind, &resolution)
-                .expect("resolution choice")
-                .kind,
-            expected
-        );
-    }
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .any(
+                |ability| crate::decode_object_stored_integer(&ability.program)
+                    == Ok(Some(crate::StoredIntegerChoice {
+                        optional: true,
+                        ..expected
+                    }))
+            )
+    );
+    let chosen = CharacteristicExpression::StoredInteger {
+        slot: 0,
+        default: 0,
+    };
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .any(|ability| crate::decode_static_operation(&ability.program)
+                == Ok(StaticOperation::DefinePowerToughness {
+                    power: Some(chosen.clone()),
+                    toughness: Some(CharacteristicExpression::Subtract(
+                        Box::new(CharacteristicExpression::Constant(7)),
+                        Box::new(chosen.clone())
+                    ))
+                }))
+    );
 }

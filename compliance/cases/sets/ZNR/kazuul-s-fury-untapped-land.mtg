@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.kazuul-s-fury-untapped-land";
+case = "A Mountain that is played pays for Lightning Bolt on the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Kazuul's Fury // Kazuul's Cliffs"];
+covers = ["305.1", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $cliffs { owner = A; zone = hand; }
+  card oracle "f8410804-632b-4f18-9a73-6dccc7e4582d" as $spare { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A play $cliffs;
+  A cast $bolt targeting B;
+}

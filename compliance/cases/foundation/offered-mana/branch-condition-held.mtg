@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.offered_mana.branch_condition_held";
+case = "Lofty Denial asks for four mana while its controller has a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-branch-condition-held"];
+covers = ["118.12", "118.12a", "608.2c"];
+
+state {
+  mana A = { red: 1, colorless: 4 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "d799a2c4-628a-45da-b9ca-0337c46e3e14" as $counter { owner = B; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $counter targeting $shock hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A payment auto;
+}

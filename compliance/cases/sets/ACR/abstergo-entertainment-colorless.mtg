@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ACR.abstergo-entertainment-colorless";
+case = "Abstergo adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Abstergo Entertainment"];
+covers = ["106.3", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d06a8026-1657-4404-8dff-64e44f1a14f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

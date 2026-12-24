@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.scarecrone";
+case = "Scarecrone sacrifices a Scarecrow to draw one card and returns that artifact creature from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Scarecrone"];
+covers = ["602.2b", "121.1", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "f45716dc-c613-4b14-865d-419395fb02f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2f945f-9048-4978-b61f-49eefb3d94d7" as $witch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $below; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $witch; };
+  A activate $card ability printed 2 targeting $witch;
+}

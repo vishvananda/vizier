@@ -114,7 +114,7 @@ pub(in crate::game) fn plan(
                         Protection::Aura(source) => source == answer,
                         Protection::AuraIndestructible { aura, .. } => aura == answer,
                         Protection::Regeneration(_) => target == *answer,
-                        Protection::DamageRemoval(_) => false,
+                        Protection::DamageRemoval(_) | Protection::ShieldCounter => false,
                     })
                     .copied()
                     .ok_or(EngineFault::InvalidInFlightChoices)?;
@@ -141,6 +141,7 @@ fn plan_bound(
             proposal.regeneration_allowed,
             &mut crate::game::regeneration::CombatProgress::new(),
             choices,
+            true,
             true,
         )
     })
@@ -187,7 +188,9 @@ pub(in crate::game) fn offered(
                 Ok(source)
             }
             Protection::Regeneration(_) => Ok(target),
-            Protection::DamageRemoval(_) => Err(EngineFault::InvalidInFlightChoices),
+            Protection::DamageRemoval(_) | Protection::ShieldCounter => {
+                Err(EngineFault::InvalidInFlightChoices)
+            }
         })
         .collect::<Result<_, _>>()?;
     Ok((chooser, candidates))
@@ -286,7 +289,7 @@ pub(super) fn step(
     view: &MagicEngine,
     object: ObjectId,
     evaluation: &mut ProgramEvaluation,
-    before: ProgramEvaluation,
+    before: &ProgramEvaluation,
     cause: CauseRef,
     effects: &[ProgramEffect],
 ) -> Result<Option<Step>, EngineFault> {
@@ -296,7 +299,7 @@ pub(super) fn step(
     let answers = view
         .in_flight
         .as_ref()
-        .filter(|cursor| cursor.evaluation.as_ref() == Some(&before))
+        .filter(|cursor| cursor.evaluation.as_ref() == Some(before))
         .and_then(chosen)
         .unwrap_or_default();
     let use_bound_offers = answers.is_empty() && proposal.controller_payments.is_none();
@@ -361,8 +364,7 @@ pub(super) fn step(
             *evaluation = rebuild_inputs(view, object, answers)
                 .ok()
                 .filter(|(_, after)| after == &*evaluation)
-                .map(|(input, _)| input)
-                .unwrap_or(before);
+                .map_or_else(|| before.clone(), |(input, _)| input);
             let (state, initial, events) =
                 super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
             Ok(Some(Step {
@@ -450,6 +452,24 @@ pub(super) fn finish(
 ) -> Result<Step, EngineFault> {
     let (state, initial, events) = super::stage(view, object, cause, plan)?;
     if let Some(receipt) = receipt {
+        let program = view
+            .pack
+            .catalog()
+            .program(evaluation.program)
+            .ok_or(EngineFault::AbilityProgram)?;
+        if let Some((tag, objects)) = super::movement_result::graveyard_departures(
+            view,
+            program,
+            &events,
+            receipt.requested.clone(),
+            vizier_rules::Register::new(receipt.result, vizier_rules::ValueType::ObjectSet),
+        ) {
+            evaluation
+                .continuation
+                .state
+                .captures
+                .insert(tag, EvaluationValue::ObjectSet(objects));
+        }
         let destroyed = super::movement_result::committed_before(&events, receipt.requested);
         let output = evaluation
             .continuation

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.hardbristle-bandit-crime";
+case = "A crime untaps the Bandit so it pays again, and the second crime of the turn does not untap it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hardbristle Bandit"];
+covers = ["700.13", "603.2", "603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting B;
+}

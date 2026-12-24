@@ -5,8 +5,15 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.DIS.cytoplast-manipulator",
+    "set.DIS.cytoplast-manipulator-control",
+    "set.DIS.cytoplast-manipulator-nocounter",
+    "set.DIS.cytoplast-manipulator-take"
+  ]
 }

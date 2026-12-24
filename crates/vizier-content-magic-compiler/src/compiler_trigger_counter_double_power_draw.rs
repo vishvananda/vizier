@@ -133,15 +133,10 @@ pub(crate) mod tests {
             .abilities
             .iter()
             .find(|ability| {
-                matches!(
-                    ability.spec.effects.first(),
-                    Some(crate::EffectSpec::Primitive(
-                        crate::EffectPrimitive::ChangeObjectCounters {
-                            amount: crate::CounterChangeAmount::SourceCount,
-                            ..
-                        }
-                    ))
-                )
+                ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.event == crate::TriggerEventKind::AttackersDeclared
+                        && trigger.subject == crate::TriggerSubject::Source
+                })
             })
             .expect("double-counter attack trigger");
         let program = &ability.program;

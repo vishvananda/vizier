@@ -11,6 +11,10 @@ state {
   card "Rotting Mastodon" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Sandblast" as $spell { owner = A; zone = A.hand; }
   card "Rotting Mastodon" as $target { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 1, colorless: 4 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
 }
 actions { A attack [$attacker] at B hold; A cast $spell targeting $attacker; }

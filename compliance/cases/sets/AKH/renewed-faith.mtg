@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.AKH.renewed-faith";
+case = "Renewed Faith gains six life when cast, and each cycling may gain two life and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Renewed Faith"];
+covers = ["608.2c", "702.29a", "702.29c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 4 };
+  mana B = {};
+  card oracle "aa4ecefa-808e-4706-af16-4ea5af9743fc" as $card { owner = A; zone = hand; }
+  card oracle "aa4ecefa-808e-4706-af16-4ea5af9743fc" as $c1 { owner = A; zone = hand; }
+  card oracle "aa4ecefa-808e-4706-af16-4ea5af9743fc" as $c2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t1;
+  }
+}
+
+actions {
+  A cast $card;
+  A activate $c1 ability printed 2;
+  A choose for $c1 choice 0 = true;
+  A pass priority; B pass priority;
+  A activate $c2 ability printed 2;
+  A choose for $c2 choice 0 = false;
+  A pass priority; B pass priority;
+}

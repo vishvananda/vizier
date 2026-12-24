@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFC.thorough-investigation";
+case = "Two attackers give one Clue, and only the sacrificed Clue ventures into Tomb of Annihilation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Thorough Investigation"];
+covers = ["508.1m", "701.16a", "701.21a", "701.49a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e7504407-bb72-4baf-be4a-8152e4198e2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A attack [$b1, $b2] at B hold;
+  A pass priority; B pass priority;
+  A activate $altar ability printed 1 hold choosing { sacrifice = $thopter; };
+  A activate $created_token_1 ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

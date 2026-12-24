@@ -55,6 +55,7 @@ impl MagicEngine {
                 ManaPaymentChoice::Teamwork
                     | ManaPaymentChoice::Replicate { .. }
                     | ManaPaymentChoice::Kick
+                    | ManaPaymentChoice::KickSecond
                     | ManaPaymentChoice::Bargain
                     | ManaPaymentChoice::Buyback
                     | ManaPaymentChoice::Splice { .. }
@@ -82,6 +83,9 @@ impl MagicEngine {
             ManaPaymentChoice::Teamwork => super::teamwork::elect(self, subject, &choices),
             ManaPaymentChoice::Buyback => self.elect_buyback(subject, &choices),
             ManaPaymentChoice::Kick => self.apply_kicker_payment_choice(subject, &choices),
+            ManaPaymentChoice::KickSecond => {
+                self.apply_second_kicker_payment_choice(subject, &choices)
+            }
             ManaPaymentChoice::Replicate { ability } => {
                 super::replicate::elect(self, subject, ability)
             }
@@ -143,8 +147,8 @@ impl MagicEngine {
                 if let Some(outcome) = super::resolution_evaluation::exile_play::cancel_cast(self) {
                     return outcome;
                 }
-                if super::resolution_evaluation::waterbend::current(self).is_some() {
-                    return super::resolution_evaluation::waterbend::finish(
+                if super::resolution_evaluation::mana_payment::current(self).is_some() {
+                    return super::resolution_evaluation::mana_payment::finish(
                         self,
                         meta,
                         subject.object(),
@@ -213,13 +217,59 @@ impl MagicEngine {
         else {
             return rejected(CommandRejection::IllegalPaymentDecision);
         };
-        if !cost.repeatable && choices.times_kicked > 0 {
+        if !cost.repeatable && choices.first_kicks() > 0 {
+            return rejected(CommandRejection::IllegalPaymentDecision);
+        }
+        let payer = self.in_flight.as_ref().map(|cursor| cursor.decision_player);
+        if !payer.is_some_and(|player| {
+            super::kicker_components::can_elect(self, player, subject, choices)
+        }) {
+            return rejected(CommandRejection::IllegalPaymentDecision);
+        }
+        let x_range = if super::kicker_variable::is_variable(self, subject)
+            && !choices.variables.contains_key(&crate::state::VariableId(0))
+        {
+            let mut elected = choices.clone();
+            elected.times_kicked = 1;
+            let range = payer
+                .ok_or(EngineFault::InvalidInFlightCursor)
+                .and_then(|player| self.elected_x_range(player, subject, &elected));
+            match range {
+                Ok(Some(range)) => Some(range),
+                Ok(None) => return rejected(CommandRejection::CannotPay),
+                Err(error) => return faulted(error),
+            }
+        } else {
+            None
+        };
+        let Some(in_flight) = self.in_flight.as_mut() else {
+            return rejected(CommandRejection::IllegalPaymentDecision);
+        };
+        if let Err(error) = in_flight.record_kicker(cost.repeatable) {
+            return faulted(error);
+        }
+        if let Some(range) = x_range {
+            return super::kicker_variable::ask(self, range);
+        }
+        self.pending_payment().map_or_else(
+            || faulted(EngineFault::PaymentProjection),
+            MagicOutcome::SuspendedPayment,
+        )
+    }
+
+    /// Elect the second kicker (rule 702.33b). Its cost is mana only.
+    fn apply_second_kicker_payment_choice(
+        &mut self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+    ) -> MagicOutcome {
+        if !super::kicker_components::can_elect_second(self, subject, choices) {
             return rejected(CommandRejection::IllegalPaymentDecision);
         }
         let Some(in_flight) = self.in_flight.as_mut() else {
             return rejected(CommandRejection::IllegalPaymentDecision);
         };
-        if let Err(error) = in_flight.record_kicker(cost.repeatable) {
+        if let Err(error) = in_flight.record_second_kicker() {
             return faulted(error);
         }
         self.pending_payment().map_or_else(
@@ -246,6 +296,27 @@ impl MagicEngine {
     ) -> Result<StackChoices, super::mana_ability_activation::Refusal> {
         for object in sacrifices {
             self.stage_payment(super::PaymentPart::Sacrifice(*object))?;
+        }
+        self.payment_stack_choices()
+            .ok_or(super::mana_ability_activation::Refusal::Rejected(
+                CommandRejection::IllegalPaymentDecision,
+            ))
+    }
+
+    /// Stages the named counters and then the ones that leave no choice.
+    fn stage_counter_picks(
+        &mut self,
+        payer: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        named: &[crate::state::CounterPick],
+    ) -> Result<StackChoices, super::mana_ability_activation::Refusal> {
+        for pick in named {
+            self.stage_payment(super::PaymentPart::Counter(*pick))?;
+        }
+        if let Some(choices) = self.payment_stack_choices() {
+            for pick in self.forced_counter_picks(payer, subject, &choices) {
+                self.stage_payment(super::PaymentPart::Counter(pick))?;
+            }
         }
         self.payment_stack_choices()
             .ok_or(super::mana_ability_activation::Refusal::Rejected(
@@ -284,7 +355,11 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::CannotPay);
         }
-        let choices = match self.stage_sacrifices(&selection.sacrifices) {
+        if let Err(refusal) = self.stage_sacrifices(&selection.sacrifices) {
+            return refusal.outcome();
+        }
+        let choices = match self.stage_counter_picks(decision_player, subject, &selection.counters)
+        {
             Ok(choices) => choices,
             Err(refusal) => return refusal.outcome(),
         };
@@ -374,6 +449,7 @@ impl MagicEngine {
                 | super::in_flight::InFlightSubject::TurnUntap(_)
                 | super::in_flight::InFlightSubject::CombatDamage
                 | super::in_flight::InFlightSubject::CombatDamageAssignment
+                | super::in_flight::InFlightSubject::ReturnEntry(_)
                 | super::in_flight::InFlightSubject::TurnBoundary
                 | super::in_flight::InFlightSubject::TriggerPlacement(_)
                 | super::in_flight::InFlightSubject::OpeningHand => {
@@ -394,7 +470,10 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         sacrifices: &[ObjectId],
     ) -> MagicOutcome {
-        let choices = match self.stage_sacrifices(sacrifices) {
+        if let Err(refusal) = self.stage_sacrifices(sacrifices) {
+            return refusal.outcome();
+        }
+        let choices = match self.stage_counter_picks(decision_player, subject, &[]) {
             Ok(choices) => choices,
             Err(refusal) => return refusal.outcome(),
         };
@@ -416,36 +495,8 @@ impl MagicEngine {
             return rejected(CommandRejection::IllegalPaymentDecision);
         };
         let selected = in_flight.activated_mana_abilities.clone();
-        let selected_special = in_flight.activated_special_mana.clone();
-        let protected_sources = payment_protected_sources(&choices);
-        let quote = |selected: &[ManaAbilityActivation]| {
-            alternatives.iter().find_map(|requirements| {
-                self.auto_pay_plan_for_subject_with_payment_selected_and_protected(
-                    decision_player,
-                    subject,
-                    requirements,
-                    selected,
-                    &selected_special,
-                    &protected_sources,
-                )
-            })
-        };
-        let sources = if super::web_slinging::waiting_for_tap(self, &choices) {
-            let return_object = super::web_slinging::needs_tap(self, &choices);
-            self.payable_mana_abilities_for_subject(decision_player, subject, &selected)
-                .into_iter()
-                .filter(|source| {
-                    Some(source.source) == return_object
-                        && super::web_slinging::taps_for_return(self, *source)
-                })
-                .find_map(|source| {
-                    let mut sources = selected.clone();
-                    sources.push(source);
-                    quote(&sources)
-                })
-        } else {
-            quote(&selected)
-        };
+        let sources =
+            self.automatic_payment_sources(decision_player, subject, &choices, &alternatives);
         let Some(sources) = sources else {
             if let Some(selection) = self.phyrexian_payment_selection(origin.player) {
                 return self.commit_selection(origin, decision_player, subject, &selection);
@@ -454,12 +505,57 @@ impl MagicEngine {
         };
         // Floating mana can fuel a converter as well as pay the final cost.
         // Choose only what the selected plan needs, leaving the rest floating.
-        if self
-            .choose_floating_for_auto_pay_with_sources(&sources)
-            .is_none()
-        {
+        let floating = if sources.is_empty() && selected.is_empty() {
+            self.choose_quoted_floating(&alternatives)
+        } else {
+            self.choose_floating_for_auto_pay_with_sources(&sources)
+        };
+        if floating.is_none() {
             return rejected(CommandRejection::CannotPay);
         }
         self.finish_paid_subject(origin, decision_player, subject, &choices, &sources)
+    }
+
+    /// The sources of the automatic payment of the payment in flight, with
+    /// those that it activated already. The host pays with them, and a
+    /// recipient that runs out of its walk follows them.
+    pub(in crate::game) fn automatic_payment_sources(
+        &self,
+        decision_player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+        alternatives: &[Vec<ManaRequirement>],
+    ) -> Option<Vec<ManaAbilityActivation>> {
+        let in_flight = self.in_flight.as_ref()?;
+        let selected = &in_flight.activated_mana_abilities;
+        let protected_sources = payment_protected_sources(choices);
+        let quote = |selected: &[ManaAbilityActivation]| {
+            alternatives.iter().find_map(|requirements| {
+                self.auto_pay_plan_for_subject_with_payment_selected_and_protected(
+                    decision_player,
+                    subject,
+                    requirements,
+                    selected,
+                    &in_flight.activated_special_mana,
+                    &protected_sources,
+                )
+            })
+        };
+        if !super::web_slinging::waiting_for_tap(self, choices) {
+            return quote(selected);
+        }
+        // The creature that returns taps for mana first (rule 702.188a).
+        let return_object = super::web_slinging::needs_tap(self, choices);
+        self.payable_mana_abilities_for_subject(decision_player, subject, selected)
+            .into_iter()
+            .filter(|source| {
+                Some(source.source) == return_object
+                    && super::web_slinging::taps_for_return(self, *source)
+            })
+            .find_map(|source| {
+                let mut sources = selected.clone();
+                sources.push(source);
+                quote(&sources)
+            })
     }
 }

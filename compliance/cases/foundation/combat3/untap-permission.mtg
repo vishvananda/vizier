@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.combat3.untap_permission";
+case = "Benders Waterskin untaps during the other players untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-untap-permission"];
+covers = ["502.3"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3bc46467-323f-4cbf-9d0a-f3d2ae3c3a34" as $skin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  checkpoint;
+  B pass priority;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DSK.spectral-snatcher";
+case = "Ward counters a Bolt when the opponent declines to discard, lets a second Bolt resolve after a discard, and ignores its controller's Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Spectral Snatcher"];
+covers = ["702.21a", "702.29e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "371762f6-e07b-4c0e-a4ee-6c35a3809eb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "371762f6-e07b-4c0e-a4ee-6c35a3809eb6" as $cyc { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; }
+}
+
+actions {
+  A cast $lure targeting $card;
+  A activate $cyc ability printed 2;
+  A choose for $cyc choice 0 = 1;
+  A pass priority;
+  B cast $b1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B cancel decision;
+  A pass priority;
+  B cast $b2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = $spare;
+  A pass priority;
+  B pass priority;
+}

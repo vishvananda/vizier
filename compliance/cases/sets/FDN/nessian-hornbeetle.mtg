@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FDN.nessian-hornbeetle";
+case = "Hornbeetle beside a 4-power creature gets one counter and a 4-power Hornbeetle with only a 3-power companion gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Nessian Hornbeetle"];
+covers = ["603.4", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "ab097f46-a7bf-4cf1-a96c-36b681fe79da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab097f46-a7bf-4cf1-a96c-36b681fe79da" as $card2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hill { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $b0; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $b1; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $b2; }
+  zone A.library bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a0; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a1; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [$hill] at A;
+}

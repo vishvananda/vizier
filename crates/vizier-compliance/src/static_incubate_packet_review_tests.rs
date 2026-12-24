@@ -286,9 +286,12 @@ fn achilles_costs_and_menace() {
         ),
         false,
     );
-    let unpaid = ACHILLES
-        .replace("black: 1", "black: 0")
-        .replace("  A choose for $ready choice 0 = $subject;", "");
+    let no_black = ACHILLES.replace(
+        "card \"Swamp\" as $a_swamp_1",
+        "card \"Island\" as $a_swamp_1",
+    );
+    assert_ne!(no_black, ACHILLES);
+    let unpaid = no_black.replace("  A choose for $ready choice 0 = $subject;", "");
     run(&unpaid, false);
     let ready = ACHILLES.replace(
         "zone = hand;",
@@ -358,14 +361,21 @@ fn historian_only_grants_to_attackers() {
         true,
     );
     keyword(&blocked, "attacker", "Double strike", false);
-    for mana in ["red: 4", "white: 4"] {
-        run(&HISTORIAN.replace("red: 2, white: 2", mana), true);
+    // The empty declared pool keeps default completion from paying, so the
+    // cast pays from the lands.
+    let lands_only = add_state(HISTORIAN, "mana A = { red: 0 };");
+    for (from, to) in [("Plains", "Mountain"), ("Mountain", "Plains")] {
+        let one_color = lands_only.replace(
+            &format!("card \"{from}\" as $a_"),
+            &format!("card \"{to}\" as $a_"),
+        );
+        assert_ne!(one_color, lands_only);
+        run(&one_color, true);
     }
+    let last = "card \"Plains\" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }";
+    assert!(lands_only.contains(last));
     run(
-        &actions(
-            &HISTORIAN.replace("red: 2, white: 2", "red: 3"),
-            "A cast $subject;",
-        ),
+        &actions(&lands_only.replace(last, ""), "A cast $subject;"),
         false,
     );
 }

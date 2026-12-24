@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.emblem.instant_cast_trigger";
+case = "Ral's emblem triggers on its owner's instant and not on a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "cast-trigger", "targeting", "near-miss", "loyalty", "boundary:recipient-root-order", "persistence:emblem-instant-cast-trigger"];
+covers = ["113.6p", "114.3", "114.4", "601.2i", "603.2", "603.3d", "704.5i"];
+
+state {
+  mana A = { green: 1, colorless: 1, red: 1 };
+  card oracle "f29f4c73-5e5c-4341-8582-2873fbe5c5a3" as $ral { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 8}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A activate $ral ability printed 3;
+  A cast $creature;
+  A cast $shock targeting B hold;
+  A choose for $created_emblem_1 choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

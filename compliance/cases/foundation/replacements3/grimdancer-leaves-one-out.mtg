@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.replacements3.grimdancer_leaves_one_out";
+case = "Grimdancer enters with two different counters of the three kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "counters", "replacement-effect", "boundary:recipient-root-order", "persistence:replacements3-grimdancer"];
+covers = ["122.1b", "614.1c"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  card oracle "4afd88fa-f8bb-46d4-9ba7-09419e6f858c" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 0;
+}

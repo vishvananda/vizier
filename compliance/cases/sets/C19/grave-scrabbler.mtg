@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.C19.grave-scrabbler";
+case = "A Scrabbler cast with madness returns a creature card of the opponent to hand, and a second one cast for its mana cost returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Grave Scrabbler"];
+covers = ["702.35a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1afaf1c-2311-4fdc-b78c-98bf1892d1de" as $card { owner = A; zone = hand; }
+  card oracle "b1afaf1c-2311-4fdc-b78c-98bf1892d1de" as $plain { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $plain;
+  A pass priority;
+  B pass priority;
+}

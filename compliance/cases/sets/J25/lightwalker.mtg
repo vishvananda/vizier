@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.lightwalker";
+case = "With a +1/+1 counter it flies and Tremor misses it, and without a counter Tremor kills it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Lightwalker"];
+covers = ["611.3a", "702.9a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "6f4848d4-a5dc-4c71-955c-ad2b1cbb7ede" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6f4848d4-a5dc-4c71-955c-ad2b1cbb7ede" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tremor;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.S99.eye-spy";
+case = "The first Eye Spy puts the top card into the graveyard and the second leaves the next card in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Eye Spy"];
+covers = ["401.5", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "0fef3f4f-18b6-452c-a634-c870709abcf5" as $e1 { owner = A; zone = hand; }
+  card oracle "0fef3f4f-18b6-452c-a634-c870709abcf5" as $e2 { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $e1 targeting B;
+  A choose for $e1 choice 0 = [$top];
+  A cast $e2 targeting B;
+  A choose for $e2 choice 0 = [];
+}

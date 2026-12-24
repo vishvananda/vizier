@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH1.prismatic-vista";
+case = "Prismatic Vista pays 1 life and its own sacrifice to put a basic land onto the battlefield and shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Prismatic Vista"];
+covers = ["602.2b", "119.4", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "032b8a0d-491a-4a12-ab9f-689010054d5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 1;
+}

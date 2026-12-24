@@ -5,8 +5,16 @@
   "collector_numbers": [
     "268"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat-participation.attack-only-form-rejects-solo-attack",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.FIN.relentless-x-atm092",
+    "set.FIN.relentless-x-atm092-return",
+    "set.FIN.relentless-x-atm092-tapped",
+    "set.FIN.relentless-x-atm092-two"
+  ]
 }

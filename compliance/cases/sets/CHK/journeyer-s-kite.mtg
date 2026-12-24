@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.journeyer-s-kite";
+case = "Journeyer's Kite finds only a basic land card and puts it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Journeyer's Kite"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "10aab5bc-5758-443b-ba4c-49f6c6d91262" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $shelf;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 1;
+}

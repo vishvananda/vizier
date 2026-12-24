@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOS.snarl-song";
+case = "Snarl Song paid with three colors creates two green and blue Fractals with three counters each and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Snarl Song"];
+covers = ["207.2c", "601.2h", "608.2c", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3b6fb13b-f126-4697-90a1-64b14ffcecd6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

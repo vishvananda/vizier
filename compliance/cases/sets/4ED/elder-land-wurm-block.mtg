@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.4ED.elder-land-wurm-block";
+case = "The Wurm loses defender when it blocks and tramples over a blocker in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:4ED", "Elder Land Wurm"];
+covers = ["509.3a", "702.3b", "702.19b", "613.1f"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5948381a-419d-4b8b-8ea2-ea623cb0d606" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_spare; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$memnite -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$memnite: 1, B: 4];
+}

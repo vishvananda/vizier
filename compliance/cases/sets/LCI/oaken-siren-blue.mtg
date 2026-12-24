@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LCI.oaken-siren-blue";
+case = "The mana of the tap ability of Oaken Siren is blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Oaken Siren"];
+covers = ["106.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a06a35a9-a23e-4a0a-90bc-84e7a52d2cef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

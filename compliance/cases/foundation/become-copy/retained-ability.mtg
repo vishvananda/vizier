@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.become_copy.retained_ability";
+case = "Dimir Doppelganger uses the ability it kept to become a second exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy", "persistence:become-copy-retained-ability"];
+covers = ["613.2a", "707.2", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1916f120-4418-404a-aed5-b95ebf60d3a3" as $doppel { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = B; zone = graveyard; }
+  mana A = { blue: 2, black: 2, colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A activate $doppel ability printed 1 targeting $giant;
+  checkpoint;
+  A activate $doppel ability printed 1 targeting $bears;
+}

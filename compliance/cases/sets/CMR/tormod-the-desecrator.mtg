@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMR.tormod-the-desecrator";
+case = "Tormod makes one tapped Zombie when several cards leave its controller graveyard and none for the opposing graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Tormod, the Desecrator"];
+covers = ["603.2c", "111.1", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6dc0150d-7145-41e2-bd3d-2564d9d32301" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt_b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own_1 { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $own_2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $crypt_a ability printed 1 targeting A;
+  A activate $crypt_b ability printed 1 targeting B;
+}

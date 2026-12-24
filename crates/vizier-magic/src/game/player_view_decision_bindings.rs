@@ -11,6 +11,7 @@ mod destruction_protection;
 mod voting;
 use std::collections::BTreeSet;
 
+use crate::game::TargetGroupRelation;
 use crate::{
     MagicView, ObjectGroupChoiceKind, PlayerViewError, ReplacementChoiceKind,
     SemanticDamageOrderSubject, SemanticDecisionControl, SemanticObjectReference,
@@ -252,6 +253,7 @@ fn validate_continuation_kind(
         (
             true,
             graph.pending_voting.is_some()
+                || graph.pending_entry_values.is_some()
                 || graph.pending_public_library_piles.is_some()
                 || graph.pending_value_choice.is_some()
                 || graph.pending_coin_flip.is_some(),
@@ -844,6 +846,24 @@ fn validate_death_replacement(
                 }
                 (ReplacementChoiceKind::DeathReturnToHand, Some(source))
             }
+            SemanticDeathOption::FinalityCounter(source) => {
+                if source != pending.target {
+                    return Err(Wrong("decision.replacement.death.source"));
+                }
+                (ReplacementChoiceKind::DeathExile, Some(source))
+            }
+            SemanticDeathOption::GraveyardExile(source) => {
+                if !permanent(source) {
+                    return Err(Wrong("decision.replacement.death.source"));
+                }
+                (ReplacementChoiceKind::DeathExile, Some(source))
+            }
+            SemanticDeathOption::Library { source, .. } => {
+                if source != pending.target {
+                    return Err(Wrong("decision.replacement.death.source"));
+                }
+                (ReplacementChoiceKind::DeathToLibrary, Some(source))
+            }
         };
         if usize::try_from(visible.id).ok() != Some(index + 1)
             || visible.kind != kind
@@ -937,11 +957,13 @@ fn validate_resolution_options(
                     {
                         return Err(Wrong("decision.replacement.life_gain"));
                     }
-                    (
-                        pending.decision_player,
-                        ReplacementChoiceKind::LifeGainWithDraw,
-                        pending.options.as_slice(),
-                    )
+                    // The order of count rules is asked the same way.
+                    let kind = if pending.counted {
+                        ReplacementChoiceKind::CountMultiplied
+                    } else {
+                        ReplacementChoiceKind::LifeGainWithDraw
+                    };
+                    (pending.decision_player, kind, pending.options.as_slice())
                 } else if let Some(pending) = &graph.pending_turn_replacement {
                     (
                         pending.decision_player,
@@ -1027,7 +1049,11 @@ fn replacement_options_match(
                     .ok()
                     .and_then(|index| index.checked_add(1))
                     == Some(option.id)
-                    && option.kind == kind
+                    // Each replacement of one life gain names its own outcome,
+                    // which the recipient root derives from the source.
+                    && (option.kind == kind
+                        || (kind.is_life_gain() && option.kind.is_life_gain())
+                        || (kind.is_count() && option.kind.is_count()))
                     && option.source == Some(source.0)
             })
 }
@@ -1066,6 +1092,21 @@ fn validate_targets(
             || visible.allow_repeated != group.allow_repeated
             || visible.candidates != candidates
             || visible.candidate_partitions != partitions
+            || visible.relations
+                != group
+                    .relations
+                    .iter()
+                    .map(|relation| {
+                        Ok(TargetGroupRelation {
+                            rule: relation.rule,
+                            members: relation
+                                .members
+                                .iter()
+                                .map(|(member, values)| Ok((target(member)?, values.clone())))
+                                .collect::<Result<Vec<_>, PlayerViewError>>()?,
+                        })
+                    })
+                    .collect::<Result<Vec<_>, PlayerViewError>>()?
             || visible.division_total != group.division_total
         {
             return Err(Wrong("decision.targets.options"));
@@ -1166,6 +1207,19 @@ fn validate_exile_face_wait(
     }
     let source = graph.draw_cast_source.as_ref().expect("exile face source");
     let reference = SemanticObjectReference::Present(source.source);
+    // An offer of a set has no exile receipt. Its chooser sees the offered
+    // cards, and no other recipient gets this source.
+    if offers_plays(graph, pack, source.source) {
+        return if graph
+            .decision_control
+            .is_some_and(|control| control.authority == graph.viewer)
+            && graph.resolving == Some(crate::SemanticResolvingReference::Object(reference))
+        {
+            Ok(())
+        } else {
+            Err(Wrong("decision.offer_face.source"))
+        };
+    }
     let check = || {
         let (entry, bound) = exile_producer(graph, pack, source.source)?;
         let receipt = &entry.references.ordered;
@@ -1202,11 +1256,15 @@ fn validate_exile_face_wait(
     }
 }
 
-fn exile_producer<'a>(
+/// The resolving row of an offer and the program that makes it.
+fn offer_producer<'a>(
     graph: &'a SemanticReferenceGraph,
-    pack: &crate::CardPack,
+    pack: &'a crate::CardPack,
     source: crate::AnalysisHandle,
-) -> Option<(&'a crate::SemanticStackReferences, u16)> {
+) -> Option<(
+    &'a crate::SemanticStackReferences,
+    vizier_content_magic::ProgramId,
+)> {
     let entry = graph.stack.iter().find(|row| row.object == source)?;
     let ability = entry
         .references
@@ -1224,10 +1282,36 @@ fn exile_producer<'a>(
         .or_else(|| {
             pack.spell_ability_of_face(entry.spell.as_ref()?.representation.known()?.face.face)
         })?;
-    let bound = crate::game::resolution_evaluation::exile_play::receipt_bound(
-        pack,
-        ability.primary_program()?,
-    )?;
+    Some((entry, ability.primary_program()?))
+}
+
+fn offers_plays(
+    graph: &SemanticReferenceGraph,
+    pack: &crate::CardPack,
+    source: crate::AnalysisHandle,
+) -> bool {
+    offer_producer(graph, pack, source)
+        .and_then(|(_, program)| pack.verified_program(program))
+        .is_some_and(|(program, _)| {
+            program.operations.iter().any(|operation| {
+                matches!(
+                    operation,
+                    vizier_rules::Operation::ApplyAction {
+                        kind: vizier_rules::ActionKind::OfferPlays,
+                        ..
+                    }
+                )
+            })
+        })
+}
+
+fn exile_producer<'a>(
+    graph: &'a SemanticReferenceGraph,
+    pack: &'a crate::CardPack,
+    source: crate::AnalysisHandle,
+) -> Option<(&'a crate::SemanticStackReferences, u16)> {
+    let (entry, program) = offer_producer(graph, pack, source)?;
+    let bound = crate::game::resolution_evaluation::exile_play::receipt_bound(pack, program)?;
     Some((entry, bound))
 }
 

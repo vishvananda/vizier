@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rule_changes.edifice_stops_its_target";
+case = "Edifice of Authority's target can't attack, though its sentence joins two rules to a third";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "combat", "duration"];
+covers = ["508.1c", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c16707e-24da-4a7e-9d24-d3731987f675" as $edifice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"brick": 3}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $held { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $edifice ability printed 2 targeting $held;
+  B attack [$held] at A;
+}

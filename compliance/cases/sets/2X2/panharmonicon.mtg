@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.2X2.panharmonicon";
+case = "Panharmonicon doubles my triggers for an entering creature or artifact but not for a land nor the trigger of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Panharmonicon"];
+covers = ["603.2d", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f19f28e5-9cad-4398-b2d4-9e7fefb23cb4" as $hart { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $theirwarden { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib3; }
+}
+
+actions {
+  A cast $koala;
+  A choose for $koala choice 0 = ordered [1, 2, 3, 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $ramen;
+  A choose for $ramen choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $plains;
+  A pass priority; B pass priority;
+  A choose for $hart choice 0 = true;
+}

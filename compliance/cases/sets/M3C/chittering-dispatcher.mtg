@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M3C.chittering-dispatcher";
+case = "Myriad attacks the other opponent with a copy that is exiled at end of combat and leaves a Spawn behind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Chittering Dispatcher"];
+covers = ["702.116a", "603.6c", "508.4"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "c1b276b7-f1b3-4f6f-b6a2-1315d805e0f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

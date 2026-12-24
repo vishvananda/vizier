@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.attached_type_keyword_loss";
+case = "Short Circuit removes flying while its host is a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Aura", "keyword-removal"];
+covers = ["702.9", "613.1f", "611.3b"];
+
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast oracle "5ea0e3a5-9c38-4da4-98a6-41c14be512d9" as $aura targeting $target;
+  A attack [$attacker] at B hold;
+  B block [$target -> $attacker];
+}

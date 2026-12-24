@@ -15,21 +15,20 @@ fn required(kind: ActionKind) -> BTreeSet<Capability> {
 
 #[test]
 fn copy_decision_actions_verify_exact_contracts() {
-    let permanent_type = Register::new(0, ValueType::Int);
-    let add_card_type = Register::new(1, ValueType::Int);
-    let copy_colors = Register::new(2, ValueType::Bool);
-    let retain_ability = Register::new(3, ValueType::Bool);
+    let pool = Register::new(0, ValueType::ObjectSet);
+    let copy_colors = Register::new(1, ValueType::Bool);
+    let retain_ability = Register::new(2, ValueType::Bool);
     let entry = Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Replacement,
-        parameters: vec![permanent_type, add_card_type, copy_colors, retain_ability],
+        parameters: vec![pool, copy_colors, retain_ability],
         captures: Vec::new(),
         required_capabilities: required(ActionKind::ChooseEntryCopy),
         operations: vec![
             Operation::ApplyAction {
                 kind: ActionKind::ChooseEntryCopy,
-                inputs: vec![permanent_type, add_card_type, copy_colors, retain_ability],
+                inputs: vec![pool, copy_colors, retain_ability],
                 continuation_slot: Some(0),
                 item_bound: 1,
             },

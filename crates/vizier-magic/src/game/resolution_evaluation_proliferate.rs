@@ -11,8 +11,8 @@ use crate::game::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
 };
 use crate::state::{
-    CauseRef, EvaluationRequest, MagicEventKind, ObjectRole, PlayerParticipation,
-    ProgramEvaluation, ProliferateInstruction, ZoneKind,
+    CauseRef, EvaluationRequest, MagicEventKind, ObjectRole, PerformedKeywordAction,
+    PlayerParticipation, ProgramEvaluation, ProliferateInstruction, ZoneKind,
 };
 
 pub(super) fn validate_instruction(
@@ -119,6 +119,7 @@ fn append_counter_changes(
                     after: before
                         .checked_add(1.into())
                         .map_err(|_| EngineFault::ProgramEvaluation)?,
+                    by: None,
                 });
             }
         }
@@ -157,6 +158,13 @@ fn apply_answer(
     };
     let mut plan = BoundaryPlan::default();
     append_counter_changes(engine, objects, players, &mut plan)?;
+    // One event for each time, also when nothing was chosen (CR 701.34a).
+    plan.after.push(MagicEventKind::KeywordActionPerformed {
+        game: engine.state.active_game_id(),
+        player: request.controller,
+        action: PerformedKeywordAction::Proliferate,
+        amount: 0,
+    });
     request.remaining = request
         .remaining
         .checked_sub(1)

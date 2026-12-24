@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.ring.two_temptations_keep_blocker";
+case = "After two temptations the creature that blocks the Ring-bearer stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ring"];
+covers = ["701.54c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2 };
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "796d3836-d820-440c-b0ad-5907b3cfcb10" as $brand1 { owner = A; zone = hand; }
+  card oracle "796d3836-d820-440c-b0ad-5907b3cfcb10" as $brand2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $brand1 targeting B;
+  A cast $brand2 targeting B;
+  A attack [$ogre] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $created_emblem_1 choice 0 = $spare;
+  B block [$turtle -> $ogre];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

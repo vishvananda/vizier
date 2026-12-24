@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TMT.stomped-by-the-foot";
+case = "Unkicked, Stomped by the Foot gives -2/-2; kicked with an artifact or a creature, it gives -5/-5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Stomped by the Foot"];
+covers = ["702.33a", "613.4c", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 3 };
+  card oracle "10185447-a13f-40d8-a8b6-39ce801f2fc0" as $c1 { owner = A; zone = hand; }
+  card oracle "10185447-a13f-40d8-a8b6-39ce801f2fc0" as $c2 { owner = A; zone = hand; }
+  card oracle "10185447-a13f-40d8-a8b6-39ce801f2fc0" as $c3 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3beba02f-4d50-4a93-a13b-78d4595bfbfc" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $cre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { choice 0 = false; target_group 1 = [$small]; };
+  A cast $c2 choosing { choice 0 = true; target_group 1 = [$big]; sacrifice = $art; };
+  A cast $c3 choosing { choice 0 = true; target_group 1 = [$victim]; sacrifice = $cre; };
+}

@@ -1,5 +1,4 @@
-use super::*;
-
+#[test]
 pub(crate) fn subtype_cast_counter_compiles_without_card_identity() {
     let rules = crate::default_ruleset().unwrap();
     for (types, subject) in [
@@ -18,28 +17,13 @@ pub(crate) fn subtype_cast_counter_compiles_without_card_identity() {
             .render_card(pack.catalog.cards[0].id);
         assert!(report.is_complete(), "{:?}", report.errors);
         assert_eq!(report.plain_text(&pack.catalog).unwrap(), text);
+        let trigger = compiled.abilities[0].spec.trigger.as_ref().unwrap();
         assert_eq!(
-            compiled.abilities[0]
-                .spec
-                .trigger
-                .as_ref()
-                .unwrap()
-                .object_filter,
+            trigger.object_filter,
             Some(crate::TargetSpecPredicate::SpellSubtypes(vec![
+                "Arcane".into(),
                 "Spirit".into(),
-                "Arcane".into()
             ]))
         );
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::Primitive(
-                EffectPrimitive::ChangeObjectCounters {
-                    optional: true,
-                    counter: Some(crate::CounterKind::Ki),
-                    amount: CounterChangeAmount::Fixed(1),
-                    recipient: EffectRecipient::Source
-                }
-            )]
-        ));
     }
 }

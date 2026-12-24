@@ -2,11 +2,7 @@ use super::{ArtifactError, Decoder, Encoder, decode, encode, splice};
 use crate::{CardTypeId, CostExprId, SpliceDefinition, SpliceQualification, SubtypeId};
 
 fn catalog() -> crate::DefinitionCatalog {
-    crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("legacy catalog")
-    .catalog
+    crate::test_packs::slice().catalog
 }
 
 pub(super) fn splice_catalog_round_trips_alongside_other_casting_costs() {
@@ -42,8 +38,8 @@ pub(super) fn splice_catalog_round_trips_alongside_other_casting_costs() {
     });
     face.flashback_cost = Some(cost);
     face.madness_cost = Some(cost);
-    let bytes = encode(&changed, false).expect("encode");
-    let decoded = decode(&bytes, false).expect("decode");
+    let bytes = encode(&changed, true).expect("encode");
+    let decoded = decode(&bytes, true).expect("decode");
     assert_eq!(changed.faces, decoded.faces);
     assert_ne!(original.canonical_hash(), decoded.canonical_hash());
     assert_eq!(changed.canonical_hash(), decoded.canonical_hash());
@@ -52,7 +48,7 @@ pub(super) fn splice_catalog_round_trips_alongside_other_casting_costs() {
     assert_ne!(decoded.canonical_hash(), reversed.canonical_hash());
     assert_eq!(
         original.faces,
-        decode(&encode(&original, false).unwrap(), false)
+        decode(&encode(&original, true).unwrap(), true)
             .unwrap()
             .faces
     );
@@ -86,7 +82,7 @@ pub(super) fn splice_decoder_rejects_unknown_tags_and_invalid_references() {
             cost,
         }];
         assert_eq!(
-            decode(&encode(&changed, false).unwrap(), false),
+            decode(&encode(&changed, true).unwrap(), true),
             Err(ArtifactError::InvalidReference)
         );
     }
@@ -96,7 +92,7 @@ pub(super) fn splice_decoder_rejects_unknown_tags_and_invalid_references() {
         cost: CostExprId::from_index(u32::MAX),
     }];
     assert_eq!(
-        decode(&encode(&changed, false).unwrap(), false),
+        decode(&encode(&changed, true).unwrap(), true),
         Err(ArtifactError::InvalidReference)
     );
     let mut encoder = Encoder::default();
@@ -142,9 +138,9 @@ fn splice_and_escape_catalog_headers_remain_independent() {
                 cost,
             }];
         }
-        let bytes = encode(&changed, false).unwrap();
-        let decoded = decode(&bytes, false).unwrap();
+        let bytes = encode(&changed, true).unwrap();
+        let decoded = decode(&bytes, true).unwrap();
         assert_eq!(changed, decoded);
-        assert_eq!(encode(&decoded, false).unwrap(), bytes);
+        assert_eq!(encode(&decoded, true).unwrap(), bytes);
     }
 }

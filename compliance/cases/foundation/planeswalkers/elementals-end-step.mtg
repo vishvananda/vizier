@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.planeswalker.elementals_end_step";
+case = "Chandra's two Elementals attack immediately and leave at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "planeswalker", "loyalty", "token", "haste", "delayed-trigger", "exile"];
+covers = ["606.4", "111.1", "702.10", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0c2a9131-f3d7-4f71-8bcc-3c169574b2e3" as $subject { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 1;
+  A attack [$created_token_1, $created_token_2] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

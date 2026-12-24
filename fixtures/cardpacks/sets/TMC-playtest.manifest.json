@@ -1,122 +1,530 @@
 {
+  "-11": {
+    "name": "Zombie Token",
+    "cost": "",
+    "type": "Token Creature — Zombie",
+    "rules_text": ""
+  },
+  "-10": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-9": {
+    "name": "Robot Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Robot",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Rat Token",
+    "cost": "",
+    "type": "Token Creature — Rat",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Ooze Token",
+    "cost": "",
+    "type": "Token Creature — Ooze",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Mutagen Token",
+    "cost": "",
+    "type": "Token Artifact — Mutagen",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Irma, Part-Time Mutant",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Food Token",
+    "cost": "",
+    "type": "Token Artifact — Food",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Legendary Creature",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Clue Token",
+    "cost": "",
+    "type": "Token Artifact — Clue",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Sodden Verdure",
+    "cost": "",
+    "type": "Land — Forest Island",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {U} or {G}.)"
+  },
+  "1": {
+    "name": "Waste Not",
+    "cost": "1B",
+    "type": "Enchantment",
+    "rules_text": "Whenever an opponent discards a creature card, create a 2/2 black Zombie creature token.\nWhenever an opponent discards a land card, add {B}{B}.\nWhenever an opponent discards a noncreature, nonland card, draw a card."
+  },
+  "2": {
+    "name": "Foe-liage",
+    "cost": "3G",
+    "type": "Creature — Plant Mutant",
+    "rules_text": "Whenever a land enters during your turn, put a +1/+1 counter on this creature."
+  },
+  "3": {
+    "name": "April O'Neil, Human Element",
+    "cost": "3U",
+    "type": "Legendary Creature — Human Detective",
+    "rules_text": "Whenever a player casts an artifact, instant, or sorcery spell, you create a Mutagen token."
+  },
+  "4": {
     "name": "Supreme Verdict",
     "cost": "1WWU",
     "type": "Sorcery",
     "rules_text": "This spell can't be countered.\nDestroy all creatures."
   },
-  "1": {
+  "5": {
     "name": "Hamato Ninpō",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Hamato Ninpō deals 4 damage to target attacking or blocking creature."
   },
-  "2": {
+  "6": {
+    "name": "Wave Goodbye",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Return each creature without a +1/+1 counter on it to its owner's hand."
+  },
+  "7": {
+    "name": "Tempestra, Dame of Games",
+    "cost": "1R",
+    "type": "Legendary Creature — Elemental Illusion",
+    "rules_text": "{2}{R}, {T}, Sacrifice an artifact: Create a token that's a copy of another target creature you control, except it isn't legendary. It gains haste. Sacrifice it at the beginning of the next end step."
+  },
+  "8": {
+    "name": "Continue?",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Choose up to four target creature cards in your graveyard that were put there from the battlefield this turn. Return them to the battlefield."
+  },
+  "9": {
     "name": "Grand Coliseum",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {C}.\n{T}: Add one mana of any color. This land deals 1 damage to you."
   },
-  "3": {
+  "10": {
+    "name": "Leatherhead, Iron Gator",
+    "cost": "5GG",
+    "type": "Legendary Creature — Crocodile Mutant Rogue",
+    "rules_text": "Trample, Haste\nWhenever Leatherhead attacks, put two +1/+1 counters on each creature you control."
+  },
+  "11": {
+    "name": "Casey Jones, Asphalt Hooligan",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Berserker",
+    "rules_text": "Double strike\n{4}: Double Casey Jones's power until end of turn. Any player may activate this ability."
+  },
+  "12": {
+    "name": "Ray Fillet, Wave Warrior",
+    "cost": "2U",
+    "type": "Legendary Creature — Fish Mutant",
+    "rules_text": "Flying\nEvolve\nWhenever a creature you control with a counter on it deals combat damage to a player, draw a card."
+  },
+  "13": {
+    "name": "Acidic Slime",
+    "cost": "3GG",
+    "type": "Creature — Ooze",
+    "rules_text": "Deathtouch\nWhen this creature enters, destroy target artifact, enchantment, or land."
+  },
+  "14": {
+    "name": "Raphael, the Muscle",
+    "cost": "4R",
+    "type": "Legendary Creature — Mutant Ninja Turtle",
+    "rules_text": "Double all damage that creatures you control with counters on them would deal.\nWhen Raphael enters, create a Mutagen token.\nPartner—Character select"
+  },
+  "15": {
+    "name": "Triceraton Regenta",
+    "cost": "2W",
+    "type": "Creature — Dinosaur Noble",
+    "rules_text": "Vigilance\nWhenever this creature attacks, untap up to one other target creature."
+  },
+  "16": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "4": {
+  "17": {
+    "name": "Together Forever",
+    "cost": "WW",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, support 2.\n{1}: Choose target creature with a counter on it. When that creature dies this turn, return that card to its owner's hand."
+  },
+  "18": {
+    "name": "Manhole Cover",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Flash\nWhen this artifact enters, target creature gains indestructible until end of turn.\n{2}, Sacrifice this artifact: Target player draws a card."
+  },
+  "19": {
+    "name": "Smoldering Marsh",
+    "cost": "",
+    "type": "Land — Swamp Mountain",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {R}.)"
+  },
+  "20": {
+    "name": "Definitely Not a Turtle",
+    "cost": "3",
+    "type": "Creature — Mutant Ninja Turtle",
+    "rules_text": "When this creature dies, look at the top six cards of your library. You may reveal a land or legendary Turtle card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "21": {
+    "name": "Vernal Fen",
+    "cost": "",
+    "type": "Land — Swamp Forest",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {G}.)"
+  },
+  "22": {
+    "name": "Spire Garden",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {R} or {G}."
+  },
+  "23": {
     "name": "Monster Mashup",
     "cost": "3R",
     "type": "Creature — Werewolf Fish Zombie Vampire",
     "rules_text": "Reach, Menace"
   },
-  "5": {
+  "24": {
+    "name": "April O'Neil, Live on the Scene",
+    "cost": "1U",
+    "type": "Legendary Creature — Human Detective",
+    "rules_text": "Whenever a Mutant, Ninja, or Turtle you control enters, investigate.\nPartner—Character select"
+  },
+  "25": {
+    "name": "Rocksteady, Mutant Marauder",
+    "cost": "2G",
+    "type": "Legendary Creature — Rhino Mutant",
+    "rules_text": "Partner with Bebop, Skull & Crossbones\nTrample\nWhenever another nontoken creature you control enters, put a +1/+1 counter on target creature."
+  },
+  "26": {
+    "name": "Chromatic Lantern",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Lands you control have \"{T}: Add one mana of any color.\"\n{T}: Add one mana of any color."
+  },
+  "27": {
     "name": "Dark Ritual",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Add {B}{B}{B}."
   },
-  "6": {
+  "28": {
     "name": "Ash Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\nBasic landcycling {1}"
   },
-  "7": {
+  "29": {
+    "name": "Ninja Pizza",
+    "cost": "2G",
+    "type": "Enchantment",
+    "rules_text": "Foods you control have \"{T}, Sacrifice this artifact: Add one mana of any color.\"\nAt the beginning of your second main phase, create a Food token."
+  },
+  "30": {
+    "name": "Bebop, Skull & Crossbones",
+    "cost": "1B",
+    "type": "Legendary Creature — Boar Mutant",
+    "rules_text": "Partner with Rocksteady, Mutant Marauder\nDeathtouch\nWhenever Bebop deals combat damage to a player, you may draw X cards, where X is the number of counters on Bebop. If you do, you lose X life."
+  },
+  "31": {
+    "name": "Dragonskull Summit",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Swamp or a Mountain.\n{T}: Add {B} or {R}."
+  },
+  "32": {
     "name": "Rain-Slicked Copse",
     "cost": "",
     "type": "Land — Forest Island",
     "rules_text": "This land enters tapped.\nCycling {2}\n({T}: Add {U} or {G}.)"
   },
-  "8": {
+  "33": {
+    "name": "Donatello, Rad Scientist",
+    "cost": "5U",
+    "type": "Legendary Creature — Mutant Ninja Turtle",
+    "rules_text": "Vigilance\nWhen Donatello enters, tap up to three target creatures your opponents control. Put a stun counter on each of them."
+  },
+  "34": {
+    "name": "Super Combo",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Replicate {2}\nTarget creature you control deals damage equal to its power to target creature an opponent controls."
+  },
+  "35": {
     "name": "Thriving Isle",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than blue.\n{T}: Add {U} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than blue.\n{T}: Add {U} or one mana of the chosen color."
   },
-  "9": {
+  "36": {
+    "name": "Vibrant Cityscape",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "37": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "10": {
+  "38": {
+    "name": "Raph's Bravado",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "During your turn, attacking creatures get +1/+0."
+  },
+  "39": {
+    "name": "Blasphemous Act",
+    "cost": "8R",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
+  },
+  "40": {
+    "name": "Undergrowth Stadium",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you have two or more opponents.\n{T}: Add {B} or {G}."
+  },
+  "41": {
+    "name": "Swift Demise",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Swift Demise deals 1 damage to target creature. Then destroy each creature you don't control that was dealt damage this turn."
+  },
+  "42": {
     "name": "Harmonize",
     "cost": "2GG",
     "type": "Sorcery",
     "rules_text": "Draw three cards."
   },
-  "11": {
+  "43": {
+    "name": "Exploding Barrel",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color. Put a pressure counter on this artifact.\n{8}, {T}, Sacrifice this artifact: It deals 20 damage to target creature. This ability costs {1} less to activate for each pressure counter on this artifact. Activate only as a sorcery."
+  },
+  "44": {
     "name": "Level Up",
     "cost": "1G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, put a +1/+1 counter on enchanted creature.\nEnchanted creature has \"Whenever this creature attacks, double the number of +1/+1 counters on it. Then if it has power 10 or greater, draw a card.\""
   },
-  "12": {
+  "45": {
+    "name": "Tokka & Rahzar, Unsupervised",
+    "cost": "2R",
+    "type": "Legendary Creature — Turtle Wolf Mutant",
+    "rules_text": "First strike\nWhenever another nontoken creature you control leaves the battlefield, put a +1/+1 counter on Tokka & Rahzar and create a Treasure token. This ability triggers only once each turn."
+  },
+  "46": {
     "name": "Ticked Off",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Target creature gains double strike until end of turn."
   },
-  "13": {
+  "47": {
+    "name": "Baxter, Fly in the Ointment",
+    "cost": "3U",
+    "type": "Legendary Creature — Insect Mutant Scientist",
+    "rules_text": "Whenever Baxter enters or attacks, each creature you control with a counter on it gains flying until end of turn.\nWhenever you draw a card, put a +1/+1 counter on Baxter."
+  },
+  "48": {
+    "name": "Big Mother Mouser",
+    "cost": "4",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "This creature enters with two +1/+1 counters on it.\nWhenever this creature attacks, double the number of +1/+1 counters on it.\nWhen this creature dies, create a number of 1/1 colorless Robot artifact creature tokens equal to the number of +1/+1 counters on this creature."
+  },
+  "49": {
     "name": "Leonardo, Worldly Warrior",
     "cost": "7W",
     "type": "Legendary Creature — Mutant Ninja Turtle",
-    "rules_text": "Affinity for creatures (This spell costs {1} less to cast for each creature you control.)\nDouble strike"
+    "rules_text": "Affinity for creatures\nDouble strike"
   },
-  "14": {
+  "50": {
+    "name": "Rootbound Crag",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Mountain or a Forest.\n{T}: Add {R} or {G}."
+  },
+  "51": {
     "name": "Utrom Monitor",
     "cost": "4U",
     "type": "Artifact Creature — Utrom Scientist",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nFlying"
+    "rules_text": "Affinity for artifacts\nFlying"
   },
-  "15": {
+  "52": {
+    "name": "Mona Lisa, Ever Adaptable",
+    "cost": "3G",
+    "type": "Legendary Creature — Lizard Mutant",
+    "rules_text": "Whenever a player casts a creature spell, you create a Mutagen token."
+  },
+  "53": {
+    "name": "Vanquish the Horde",
+    "cost": "6WW",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nDestroy all creatures."
+  },
+  "54": {
+    "name": "Electric Seaweed",
+    "cost": "2RR",
+    "type": "Creature — Plant Wall",
+    "rules_text": "Defender, Haste\nWhen this creature enters, until end of turn, whenever another creature dies, this creature deals 1 damage to each non-Wall creature.\n{T}: This creature deals 1 damage to any target."
+  },
+  "55": {
+    "name": "Evolving Wilds",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "56": {
     "name": "Thriving Grove",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than green.\n{T}: Add {G} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than green.\n{T}: Add {G} or one mana of the chosen color."
   },
-  "16": {
+  "57": {
     "name": "Thriving Moor",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color other than black.\n{T}: Add {B} or one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color other than black.\n{T}: Add {B} or one mana of the chosen color."
   },
-  "17": {
+  "58": {
+    "name": "Study the Classics",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Put a +1/+1 counter on target creature, then double the number of +1/+1 counters on it. You gain life equal to the number of +1/+1 counters on that creature."
+  },
+  "59": {
+    "name": "Double Jump",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Put a flying counter on target creature you control. Until end of turn, it has base power and toughness 5/5.\nFuse\n//\nTarget creature you control deals damage equal to its power to target creature an opponent controls.\nFuse"
+  },
+  "60": {
+    "name": "Sunken Hollow",
+    "cost": "",
+    "type": "Land — Island Swamp",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {U} or {B}.)"
+  },
+  "61": {
+    "name": "Roadkill Rodney",
+    "cost": "2",
+    "type": "Artifact Creature — Robot",
+    "rules_text": "Squad {3}\nDeathtouch\nWhenever this creature deals combat damage to a player, create a Mutagen token."
+  },
+  "62": {
+    "name": "Biogenic Ooze",
+    "cost": "3GG",
+    "type": "Creature — Ooze",
+    "rules_text": "When this creature enters, create a 2/2 green Ooze creature token.\nAt the beginning of your end step, put a +1/+1 counter on each Ooze you control.\n{1}{G}{G}{G}: Create a 2/2 green Ooze creature token."
+  },
+  "63": {
     "name": "Containment Protocol",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "18": {
+  "64": {
+    "name": "Rat King, Pale Piper",
+    "cost": "3B",
+    "type": "Legendary Creature — Rat Avatar",
+    "rules_text": "Menace\nWhenever Rat King or another nontoken creature you control leaves the battlefield, create a 1/1 black Rat creature token.\n{2}, Sacrifice a token: Draw a card."
+  },
+  "65": {
+    "name": "Big Apple, 3 a.m.",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color.\n{T}: Add one mana of the chosen color.\n{5}, {T}: Create a 1/1 black Rat creature token for each opponent you have."
+  },
+  "66": {
+    "name": "Irma, Part-Time Mutant",
+    "cost": "2U",
+    "type": "Legendary Creature — Human Mutant Shapeshifter",
+    "rules_text": "At the beginning of combat on your turn, Irma becomes a copy of up to one other target creature you control, except her name is Irma, Part-Time Mutant and she has this ability. Then put a +1/+1 counter on her."
+  },
+  "67": {
+    "name": "Cinder Glade",
+    "cost": "",
+    "type": "Land — Mountain Forest",
+    "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {R} or {G}.)"
+  },
+  "68": {
+    "name": "Prehistoric Turtlesaurus",
+    "cost": "4G",
+    "type": "Creature — Mutant Ninja Turtle Dinosaur",
+    "rules_text": "This spell costs {1} less to cast if you control a creature with a +1/+1 counter on it.\nVigilance"
+  },
+  "69": {
+    "name": "Michelangelo, On the Scene",
+    "cost": "4GG",
+    "type": "Legendary Creature — Mutant Ninja Turtle",
+    "rules_text": "Trample\nMichelangelo enters with a +1/+1 counter on him for each land you control.\nWhen Michelangelo dies, return this card to your hand."
+  },
+  "70": {
+    "name": "Game Over",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {2} less to cast if a player's life total is less than or equal to half their starting life total.\nDestroy all creatures."
+  },
+  "71": {
     "name": "Steelbane Hydra",
     "cost": "XGG",
     "type": "Creature — Turtle Hydra",
     "rules_text": "This creature enters with X +1/+1 counters on it.\n{2}{G}, Remove a +1/+1 counter from this creature: Destroy target artifact or enchantment."
   },
-  "19": {
+  "72": {
     "name": "City of Brass",
     "cost": "",
     "type": "Land",
     "rules_text": "Whenever this land becomes tapped, it deals 1 damage to you.\n{T}: Add one mana of any color."
+  },
+  "73": {
+    "name": "Leo's Guidance",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on each of up to three target creatures. Untap them."
+  },
+  "74": {
+    "name": "Hinterland Harbor",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control a Forest or an Island.\n{T}: Add {G} or {U}."
+  },
+  "75": {
+    "name": "Splinter, the Mentor",
+    "cost": "1B",
+    "type": "Legendary Creature — Mutant Ninja Rat",
+    "rules_text": "Menace\nWhenever Splinter or another nontoken creature you control leaves the battlefield, create a Mutagen token.\nPartner—Character select"
+  },
+  "76": {
+    "name": "Voracious Hydra",
+    "cost": "XGG",
+    "type": "Creature — Hydra",
+    "rules_text": "Trample\nThis creature enters with X +1/+1 counters on it.\nWhen this creature enters, choose one —\n• Double the number of +1/+1 counters on this creature.\n• This creature fights target creature you don't control."
   }
 }

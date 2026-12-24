@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.takenuma-bleeder-block";
+case = "The blocking Bleeder costs its controller one life while only the attacking player has a Demon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Takenuma Bleeder"];
+covers = ["509.1h", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee397a87-6933-4d2d-aac6-8dc4e96d524b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $theirs];
+  B pass priority; A pass priority;
+}

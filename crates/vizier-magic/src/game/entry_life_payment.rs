@@ -24,8 +24,16 @@ pub(super) fn choice(engine: &MagicEngine, stack_object: ObjectId) -> Option<(Pl
 pub(super) fn limit(
     engine: &MagicEngine,
     controller: PlayerId,
-    selector: vizier_content_magic::CharacteristicCount,
+    selector: Option<vizier_content_magic::CharacteristicCount>,
 ) -> Result<i64, EngineFault> {
+    let Some(selector) = selector else {
+        return Ok(engine
+            .player(controller)
+            .ok_or(EngineFault::ProgramEvaluation)?
+            .life
+            .get()
+            .max(0));
+    };
     if selector
         != vizier_content_magic::CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
     {

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.vivid-meadow";
+case = "Vivid Meadow enters tapped with two charge counters, taps for white, and removes one counter to add red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Vivid Meadow"];
+covers = ["614.1c", "122.6a", "605.3a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dee99df5-628f-4a4e-a203-4dfddc927373" as $card { owner = A; zone = hand; }
+  card oracle "dee99df5-628f-4a4e-a203-4dfddc927373" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dee99df5-628f-4a4e-a203-4dfddc927373" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell_red { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $spell_white { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A cast $spell_red targeting B;
+  A cast $spell_white choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

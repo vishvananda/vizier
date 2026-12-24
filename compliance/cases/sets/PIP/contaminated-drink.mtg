@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.contaminated-drink";
+case = "Contaminated Drink with X of three draws three cards and gives only its controller two rad counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Contaminated Drink"];
+covers = ["107.3a", "121.2", "122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ee327c5e-ed29-4de3-bf50-92488f51a3a5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

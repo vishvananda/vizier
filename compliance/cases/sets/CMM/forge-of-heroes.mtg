@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.forge-of-heroes";
+case = "A commander creature that entered this turn gets one +1/+1 counter; a second Forge makes the colorless mana that casts it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Forge of Heroes"];
+covers = ["602.2b", "122.1", "903.3", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "77807103-bcd5-479f-bedd-f5d97aa6d3d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "77807103-bcd5-479f-bedd-f5d97aa6d3d2" as $forge_mana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = hand; commander = A; }
+}
+
+actions {
+  A cast $azusa hold;
+  A payment activate $forest;
+  A payment activate $wastes;
+  A payment activate $forge_mana;
+  A payment commit;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 targeting $azusa;
+}

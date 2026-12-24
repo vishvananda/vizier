@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.touch_of_vitae.once";
+case = "One Touch of Vitae grant cannot be activated twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "granted-ability", "activation-limit"];
+covers = ["113.2c", "602.5", "611.2a"];
+
+state {
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "84f1e596-f56f-48c9-9bff-2c0bb2cea2d3" as $touch { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 2 };
+}
+actions {
+  A cast $touch targeting $creature;
+  A activate $creature ability printed 1;
+  A activate $creature ability printed 1;
+}

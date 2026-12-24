@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.combat.raging_river_two_defenders_reject_mismatched_pile";
+case = "Each defending player divides creatures before the attacker chooses labels";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "combat", "multiplayer", "blocking", "choice", "restriction"];
+covers = ["508.1", "509.1b", "603.2", "608.2c", "802.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card oracle "a2310312-6e1e-4e34-a351-9aef499a810f" as $river { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker_b { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker_c { owner = C; controller = C; zone = battlefield; }
+}
+actions {
+  A attack [$first -> B, $second -> C, $third -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $river choice 0 = $blocker_b;
+  B cancel decision;
+  C choose for $river choice 0 = $blocker_c;
+  C cancel decision;
+  A choose for $river choice 0 = $first;
+  A choose for $river choice 0 = $third;
+  A cancel decision;
+  B block [];
+  C block [$blocker_c -> $second];
+}

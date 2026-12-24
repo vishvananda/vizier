@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.attachments.destroy_equipment_after_lethal_damage";
+case = "Equipment is still attached after lethal damage, before state-based actions destroy the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-destroy-equipment-after-lethal-damage"];
+covers = ["608.2c", "701.8a", "704.3", "704.5g"];
+
+state {
+  mana A = { red: 2, colorless: 5 };
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "4339f621-8502-4433-a37a-654591ca1b43" as $slag { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $giant;
+  A activate $splitter ability printed 2 targeting $bears;
+  A cast $slag targeting $giant hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

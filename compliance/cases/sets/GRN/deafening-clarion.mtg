@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GRN.deafening-clarion";
+case = "Deafening Clarion deals three damage to each creature and gives lifelink only to the creatures of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Deafening Clarion"];
+covers = ["700.2", "120.3e", "702.15b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  card oracle "c9bbebbd-9f2d-499c-adb1-8d3170c3fd0d" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; };
+  A attack [$a] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b -> $a];
+}

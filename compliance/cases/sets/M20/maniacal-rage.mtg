@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M20.maniacal-rage";
+case = "Maniacal Rage changes the enchanted creature of the opponent to 4/4, and it need not block an attacker that all able creatures must block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Maniacal Rage"];
+covers = ["303.4a", "613.4c", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5dbb212-0399-475b-a831-921f7c76cdc4" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+  A attack [$bard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $bard];
+}

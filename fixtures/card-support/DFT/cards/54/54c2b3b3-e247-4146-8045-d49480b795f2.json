@@ -5,8 +5,14 @@
   "collector_numbers": [
     "239"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.DFT.racers-scoreboard",
+    "set.DFT.racers-scoreboard-max-speed"
+  ]
 }

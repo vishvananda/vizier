@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.shinka-the-bloodsoaked-keep";
+case = "Shinka gives an attacking legendary creature first strike, so it kills its blocker and takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Shinka, the Bloodsoaked Keep"];
+covers = ["602.2b", "702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "255b937f-c9c9-4ae9-815e-17418eba0602" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $legend;
+  A attack [$legend] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$azusa -> $legend];
+}

@@ -39,14 +39,27 @@ pub(super) fn render(
         .resolution
         .and_then(|id| catalog.program(id))
         .ok_or_else(invalid)?;
+    let mut output = TokenBuilder::default();
+    output.text("Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, ");
+    output.text(decode_kinship_payoff(program)?);
+    Ok(output.finish())
+}
+
+/// Decode only complete payoff programs whose player and amount operands
+/// the rules text can establish from the inspection binding.
+///
+/// # Errors
+/// Returns an invalid-program error if the inspection sequence, player
+/// binding or complete payoff cannot be decoded.
+pub fn decode_kinship_payoff(
+    program: &vizier_rules::Program,
+) -> Result<String, RulesTextErrorKind> {
     let prefix = crate::kinship::prefix();
     if !program.operations.starts_with(&prefix) {
         return Err(invalid());
     }
     let body = &program.operations[prefix.len()..];
     let player = Register::new(1, ValueType::Player);
-    let mut output = TokenBuilder::default();
-    output.text("Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, ");
     if let [
         Operation::ConstInt { out: amount, value },
         Operation::ProposeEvent {
@@ -59,11 +72,9 @@ pub(super) fn render(
         if *value < 0 || inputs.as_slice() != [player, *amount] {
             return Err(invalid());
         }
-        output.text(format!("you gain {value} life."));
-    } else {
-        output.text(group(body, player)?);
+        return Ok(format!("you gain {value} life."));
     }
-    Ok(output.finish())
+    group(body, player)
 }
 
 fn group(body: &[Operation], controller: Register) -> Result<String, RulesTextErrorKind> {
@@ -79,6 +90,23 @@ fn group(body: &[Operation], controller: Register) -> Result<String, RulesTextEr
             inputs: selection_inputs,
             maximum,
         },
+        iteration,
+        Operation::Return,
+    ] = body
+    else {
+        return Err(invalid());
+    };
+    // A shared amount and one simultaneous group move all opponents'
+    // cards together. Older programs batch each library independently.
+    let simultaneous = matches!(iteration, Operation::Simultaneous { .. });
+    let iteration = match iteration {
+        Operation::Simultaneous {
+            operations,
+            maximum: bound,
+        } if bound == maximum => operations.as_slice(),
+        op => std::slice::from_ref(op),
+    };
+    let [
         Operation::ForEach {
             collection,
             item,
@@ -86,8 +114,7 @@ fn group(body: &[Operation], controller: Register) -> Result<String, RulesTextEr
             authority: IterationAuthority::FiniteCollection,
             operations,
         },
-        Operation::Return,
-    ] = body
+    ] = iteration
     else {
         return Err(invalid());
     };
@@ -118,6 +145,9 @@ fn group(body: &[Operation], controller: Register) -> Result<String, RulesTextEr
         || !else_operations.is_empty()
     {
         return Err(invalid());
+    }
+    if simultaneous {
+        return mill(then_operations, *item, Some(constant.ok_or_else(invalid)?));
     }
     if let (
         Some((amount, value)),
@@ -154,10 +184,14 @@ fn group(body: &[Operation], controller: Register) -> Result<String, RulesTextEr
         }
         return Ok("each opponent discards a card.".to_owned());
     }
-    mill(then_operations, *item)
+    mill(then_operations, *item, None)
 }
 
-fn mill(body: &[Operation], player: Register) -> Result<String, RulesTextErrorKind> {
+fn mill(
+    body: &[Operation],
+    player: Register,
+    shared: Option<(Register, i64)>,
+) -> Result<String, RulesTextErrorKind> {
     use vizier_rules::RegionKind;
     let [
         Operation::ResolveRegion {
@@ -170,27 +204,40 @@ fn mill(body: &[Operation], player: Register) -> Result<String, RulesTextErrorKi
             kind: RegionKind::Graveyard,
             owner: Some(b),
         },
-        Operation::ConstInt { out: amount, value },
-        Operation::Select {
-            out: cards,
-            selector: SelectorKind::TopObjectsInRegion,
-            inputs,
-            maximum,
-        },
-        Operation::Simultaneous {
-            operations,
-            maximum: batch_max,
-        },
+        rest @ ..,
     ] = body
+    else {
+        return Err(invalid());
+    };
+    let (amount, value, selection, moves) = match (shared, rest) {
+        (
+            None,
+            [
+                Operation::ConstInt { out, value },
+                select,
+                Operation::Simultaneous {
+                    operations,
+                    maximum,
+                },
+            ],
+        ) if i64::from(*maximum) == *value => (*out, *value, select, operations.as_slice()),
+        (Some((out, value)), [select, each]) => (out, value, select, std::slice::from_ref(each)),
+        _ => return Err(invalid()),
+    };
+    let Operation::Select {
+        out: cards,
+        selector: SelectorKind::TopObjectsInRegion,
+        inputs,
+        maximum,
+    } = selection
     else {
         return Err(invalid());
     };
     if *a != player
         || *b != player
-        || inputs.as_slice() != [*library, *amount]
-        || i64::from(*maximum) != *value
-        || maximum != batch_max
-        || *value <= 0
+        || inputs.as_slice() != [*library, amount]
+        || i64::from(*maximum) != value
+        || value <= 0
     {
         return Err(invalid());
     }
@@ -202,7 +249,7 @@ fn mill(body: &[Operation], player: Register) -> Result<String, RulesTextErrorKi
             authority: IterationAuthority::FiniteCollection,
             operations,
         },
-    ] = operations.as_slice()
+    ] = moves
     else {
         return Err(invalid());
     };
@@ -224,7 +271,7 @@ fn mill(body: &[Operation], player: Register) -> Result<String, RulesTextErrorKi
         return Err(invalid());
     }
     // Oracle numbers one through nine in mill instructions use words.
-    let number = match *value {
+    let number = match value {
         1 => "a".to_owned(),
         2 => "two".to_owned(),
         3 => "three".to_owned(),
@@ -238,6 +285,6 @@ fn mill(body: &[Operation], player: Register) -> Result<String, RulesTextErrorKi
     };
     Ok(format!(
         "each opponent mills {number} card{}.",
-        if *value == 1 { "" } else { "s" }
+        if value == 1 { "" } else { "s" }
     ))
 }

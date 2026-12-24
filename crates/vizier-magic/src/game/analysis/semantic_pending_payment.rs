@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 
 use super::{
-    Closure, SemanticEffectManaOffer, SemanticPendingPayment, SemanticSelectedManaSource,
-    effect_handles, pending_announcement, pending_mana_ability,
+    Closure, SemanticCounterOffer, SemanticEffectManaOffer, SemanticPendingPayment,
+    SemanticSelectedManaSource, effect_handles, pending_announcement, pending_mana_ability,
 };
 use crate::game::analysis::simulation_actions::Context;
 use crate::game::in_flight::InFlightStage;
@@ -26,7 +26,8 @@ pub(super) fn export(
     };
     let mode_position =
         crate::game::resolution_evaluation::modal_counter_payment::position(engine, cursor);
-    let waterbend = crate::game::resolution_evaluation::waterbend::current(engine).is_some();
+    let instruction_payment =
+        crate::game::resolution_evaluation::mana_payment::current(engine).is_some();
     // The unannounced card and selected targets are the chooser's information.
     // Other recipients get only the pending marker until an opaque continuation
     // can reconstruct their root without revealing either.
@@ -36,7 +37,7 @@ pub(super) fn export(
         || (cursor.evaluation.is_some()
             && !crate::game::resolution_evaluation::public_discover_cast(engine, cursor)
             && crate::game::resolution_evaluation::draw_cast::instruction(engine).is_none()
-            && !waterbend
+            && !instruction_payment
             && mode_position.is_none())
         || cursor.boundary_damage.is_some()
         || (!cursor.object_group_selections.is_empty()
@@ -68,7 +69,7 @@ pub(super) fn export(
         };
         subject
     };
-    if (waterbend || mode_position.is_some())
+    if (instruction_payment || mode_position.is_some())
         && let crate::SemanticPendingSubject::ResolutionAbility(handle) = subject
         && matches!(
             engine
@@ -164,6 +165,17 @@ pub(super) fn export(
                                 .collect::<Result<_, _>>()?,
                             floating: c.payment.floating.clone(),
                             floating_assignments: c.payment.floating_assignments.clone(),
+                            counters: c
+                                .payment
+                                .counters
+                                .iter()
+                                .map(|pick| {
+                                    Ok(SemanticCounterOffer {
+                                        object: context.bound_object(pick.object)?,
+                                        kind: pick.kind,
+                                    })
+                                })
+                                .collect::<Result<_, SimulationError>>()?,
                             sacrifices: c
                                 .payment
                                 .sacrifices
@@ -176,7 +188,7 @@ pub(super) fn export(
                 Ok::<_, SimulationError>((progress.caster, progress.assistant, contribution))
             })
             .transpose()?,
-        waterbend,
+        instruction_payment,
         mode_position,
         subject,
         combat_declaration,
@@ -210,6 +222,16 @@ pub(super) fn export(
             .iter()
             .map(|object| context.bound_object(*object))
             .collect::<Result<_, _>>()?,
+        offered_counters: pending
+            .counters
+            .iter()
+            .map(|pick| {
+                Ok(SemanticCounterOffer {
+                    object: context.bound_object(pick.object)?,
+                    kind: pick.kind,
+                })
+            })
+            .collect::<Result<_, SimulationError>>()?,
         choosable_floating: engine.choosable_floating(),
         cancelable: pending.cancelable,
         remaining,

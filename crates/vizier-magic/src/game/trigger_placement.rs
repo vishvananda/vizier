@@ -9,7 +9,7 @@ use super::query_environment::RulesEnvironment;
 use crate::CardPack;
 use crate::state::{
     MagicEventKind, MagicState, ObjectRole, PendingTrigger, PriorityState, RegionPlacement,
-    StackAbilityKind, TriggerId, TriggerPlacement,
+    StackAbilityKind, StackAbilityState, TriggerId, TriggerPlacement,
 };
 
 pub(super) fn queue(state: &MagicState) -> &VecDeque<PendingTrigger> {
@@ -49,20 +49,23 @@ pub(super) fn is_pending_target(state: &MagicState, pack: &CardPack, object: Obj
         let ObjectRole::StackAbility(ability) = &object.role else {
             return false;
         };
-        matches!(
-            ability.kind,
-            StackAbilityKind::Triggered { .. } | StackAbilityKind::ReflexiveTriggered { .. }
-        ) && ability.choices.target_groups.is_empty()
-            && pack
-                .catalog()
-                .ability(ability.definition)
-                .is_some_and(|definition| {
-                    let targets =
-                        super::triggers::selected_mode_targets(definition, &ability.choices)
-                            .unwrap_or(&definition.targets);
-                    definition.trigger.is_some() && !targets.is_empty()
-                })
+        ability.choices.target_groups.is_empty() && takes_targets_after_placement(pack, ability)
     })
+}
+
+/// A triggered ability is put on the stack before its targets are chosen.
+pub(super) fn takes_targets_after_placement(pack: &CardPack, ability: &StackAbilityState) -> bool {
+    matches!(
+        ability.kind,
+        StackAbilityKind::Triggered { .. } | StackAbilityKind::ReflexiveTriggered { .. }
+    ) && pack
+        .catalog()
+        .ability(ability.definition)
+        .is_some_and(|definition| {
+            let targets = super::triggers::selected_mode_targets(definition, &ability.choices)
+                .unwrap_or(&definition.targets);
+            definition.trigger.is_some() && !targets.is_empty()
+        })
 }
 
 pub(super) fn pending_target(state: &MagicState, pack: &CardPack) -> Option<ObjectId> {
@@ -112,6 +115,8 @@ pub(super) fn next_events(
     let query = queries.query(state);
     if matches!(state.status, crate::state::MatchStatus::Ended { .. })
         || query.active_flow().stack.resolving.is_some()
+        // An event body on the stack resolves before anything joins it.
+        || super::event_body::on_stack(query).is_some()
     {
         return Ok(Vec::new());
     }
@@ -129,10 +134,15 @@ pub(super) fn next_events(
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        return Ok(vec![begin_pass(query)]);
+        return Ok(vec![
+            super::event_body::begin_pass(query).unwrap_or_else(|| begin_pass(query)),
+        ]);
     }
     if order_candidates(state).is_some() {
         return Ok(Vec::new());
+    }
+    if super::event_body::is_body_trigger(pack.catalog(), first) {
+        return super::event_body::place(state, query);
     }
     let mut count = 0;
     for trigger in queued {
@@ -151,7 +161,9 @@ pub(super) fn next_events(
             .catalog()
             .ability(*definition)
             .ok_or(EngineFault::AbilityDefinition)?;
-        if !ability.targets.is_empty() {
+        // A modal trigger is placed by itself, so that one of which no mode
+        // can be chosen is never put on the stack.
+        if !ability.targets.is_empty() || ability.announcement_mode_choice().is_some() {
             break;
         }
         count += 1;
@@ -170,19 +182,37 @@ pub(super) fn next_events(
             .ability(*definition)
             .ok_or(EngineFault::AbilityDefinition)?;
         queries.require_target_regions(state, &ability.targets, first.controller)?;
+        if let Some(choice) = ability.announcement_mode_choice() {
+            for mode in &choice.modes {
+                queries.require_target_regions(state, &mode.targets, first.controller)?;
+            }
+        }
         let groups = query.legal_target_groups_for_ability(
             ability,
             first.controller,
             source,
             TargetOfferBindings {
-                observation: super::query::TargetObservation::for_ability(ability, &first.captured),
+                observation: super::query::TargetObservation::for_ability(
+                    ability,
+                    &first.captured,
+                    query.active_flow().combat.as_ref(),
+                ),
                 variables: None,
                 modes: None,
                 choices: None,
                 source_colors: None,
             },
         );
-        if !target_groups_have_completion(&groups) {
+        // Rules 603.3c, 603.3d and 700.2b.
+        if !target_groups_have_completion(&groups)
+            || !super::modes_chosen::trigger_can_choose(
+                query,
+                ability,
+                first.controller,
+                source,
+                &first.captured,
+            )
+        {
             let mut after = queued.clone();
             after.pop_front();
             return Ok(vec![queue_event(state, after)]);
@@ -234,6 +264,7 @@ fn incomplete_target_events(
             observation: super::query::TargetObservation::for_ability(
                 definition,
                 &ability.captured,
+                query.active_flow().combat.as_ref(),
             ),
             variables: None,
             modes: None,

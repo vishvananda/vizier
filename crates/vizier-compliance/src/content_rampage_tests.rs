@@ -53,37 +53,42 @@ fn rampage_local_and_oracle_inputs_share_semantics() {
             .unwrap();
         assert_eq!(local.abilities.len(), oracle.abilities.len());
         for (local, oracle) in local.abilities.iter().zip(&oracle.abilities) {
-            assert_eq!(local.spec, oracle.spec);
+            // The structured compiler retains EffectSpec spelling. The node
+            // path emits its grant and trigger directly into the programs.
+            assert_eq!(local.spec.kind, oracle.spec.kind);
+            assert_eq!(local.spec.active_zones, oracle.spec.active_zones);
             assert_eq!(local.program, oracle.program);
             assert_eq!(local.continuous_programs, oracle.continuous_programs);
         }
-        let linked =
-            vizier_content_magic::ruleset_for_cards(&ruleset, std::slice::from_ref(&local))
+        for card in [local, oracle] {
+            let linked =
+                vizier_content_magic::ruleset_for_cards(&ruleset, std::slice::from_ref(&card))
+                    .unwrap();
+            let catalog = vizier_content_magic::build_catalog(vec![card], &linked).unwrap();
+            let grant = catalog
+                .abilities
+                .iter()
+                .find(|a| a.kind == vizier_content_magic::AbilityKind::Static)
                 .unwrap();
-        let catalog = vizier_content_magic::build_catalog(vec![local], &linked).unwrap();
-        let grant = catalog
-            .abilities
-            .iter()
-            .find(|a| a.kind == vizier_content_magic::AbilityKind::Static)
-            .unwrap();
-        assert_eq!(
-            vizier_content_magic::decode_rampage_keyword(&catalog, grant)
-                .unwrap()
-                .amount,
-            amount
-        );
-        let report = vizier_content_magic::RulesTextRenderer::new(
-            &catalog,
-            vizier_content_magic::ReminderPolicy::None,
-        )
-        .render_card(catalog.cards[0].id);
-        assert!(report.is_complete());
-        assert_eq!(
-            report.plain_text(&catalog).unwrap(),
-            format!(
-                "Rampage {amount} (Whenever this creature becomes blocked, it gets +{amount}/+{amount} until end of turn for each creature blocking it beyond the first.)"
+            assert_eq!(
+                vizier_content_magic::decode_rampage_keyword(&catalog, grant)
+                    .unwrap()
+                    .amount,
+                amount
+            );
+            let report = vizier_content_magic::RulesTextRenderer::new(
+                &catalog,
+                vizier_content_magic::ReminderPolicy::None,
             )
-        );
+            .render_card(catalog.cards[0].id);
+            assert!(report.is_complete());
+            assert_eq!(
+                report.plain_text(&catalog).unwrap(),
+                format!(
+                    "Rampage {amount} (Whenever this creature becomes blocked, it gets +{amount}/+{amount} until end of turn for each creature blocking it beyond the first.)"
+                )
+            );
+        }
     }
 }
 

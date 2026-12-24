@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.costs.two_discards_without_island";
+case = "Foil cannot discard two cards when neither is an Island card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "costs"];
+covers = ["118.3", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "7dde4eb6-e9d7-4259-abc2-3af738e0f00f" as $foil { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $first { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $other { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 1 };
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $foil choosing { target_group 1 = [$shock]; discard = $first; discard = $other; };
+}

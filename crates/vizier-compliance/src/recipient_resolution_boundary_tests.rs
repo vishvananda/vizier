@@ -41,7 +41,7 @@ fn suspended_resolution_preserves_saga_and_aura_until_the_boundary() {
             "The Weatherseed Treaty",
             "B choose for $effect choice 0 = [$later];",
             "B choose for $effect choice 0 = [$forest];",
-            2,
+            1,
         ),
         (
             "mindstab-aura",

@@ -8,6 +8,7 @@ pub(super) fn validate(choice: &SemanticPendingObjectChoice) -> Wired<()> {
     match choice.subject {
         SemanticPendingSubject::ResolutionSpell(_)
         | SemanticPendingSubject::ResolutionAbility(_)
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::SpecialAction(_) => Ok(()),
         SemanticPendingSubject::ActivatedAbility { .. } => {
             if choice.origin != SemanticObjectChoiceOrigin::Direct

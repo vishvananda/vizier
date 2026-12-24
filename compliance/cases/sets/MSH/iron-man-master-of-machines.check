@@ -1,0 +1,10 @@
+legal;
+$card.power = 3;
+$card.toughness = 4;
+$card.tapped = false;
+B.life = 14;
+A.cards_drawn = 1;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+stack.objects = [];

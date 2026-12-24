@@ -4,8 +4,7 @@ use crate::{
     CardPack,
     state::{
         CharacteristicQuery, CharacteristicRules, DesignationKindId, DesignationOccurrenceId,
-        DesignationState, Duration, MagicEventKind, MagicState, ObjectRole, RulesSource,
-        TypedValue,
+        DesignationState, Duration, MagicEventKind, MagicState, RulesSource, TypedValue,
         enduring_story::{DESIGNATION, RULE},
     },
 };
@@ -20,22 +19,19 @@ pub(super) fn permanent_mutations(
     checked: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let catalog = pack.catalog();
-    let Some(storied) = catalog.registries.keywords.id_for("Storied") else {
+    let Some(storied) = pack.storied_keyword else {
         return Ok(Vec::new());
     };
+    if !checked && state.has_stable_battlefield(state.active_game_id(), catalog, rules) {
+        return Ok(Vec::new());
+    }
     let artifact = catalog.registries.card_types.id_for("Artifact");
     let legendary = catalog.registries.supertypes.id_for("Legendary");
     let saga = catalog.registries.subtypes.id_for("Saga");
     let mut query = CharacteristicQuery::cached(state, catalog, rules, checked);
     let mut counts = BTreeMap::<PlayerId, usize>::new();
     let mut controllers = BTreeSet::new();
-    for (object, value) in state.active_objects() {
-        let ObjectRole::Permanent(permanent) = &value.role else {
-            continue;
-        };
-        if permanent.phased_out {
-            continue;
-        }
+    for object in super::query::active_permanents(state, checked) {
         let current = query
             .derive_shared(object)
             .map_err(|_| EngineFault::Characteristics)?;

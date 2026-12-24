@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana3.kicked_only_mana_unkicked";
+case = "Elfhame Druid mana cannot pay a spell that is not kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.6", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "519fccdb-fde4-42cb-b2ca-35fc36cf984a" as $druid { owner = A; controller = A; zone = battlefield; }
+  card oracle "df166d0e-f944-404d-83b9-8cf53e220774" as $kavu { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $druid ability printed 2;
+  A cast $kavu choosing { choice 0 = false; };
+}

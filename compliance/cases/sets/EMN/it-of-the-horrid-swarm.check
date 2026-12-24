@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$fodder.zone = A.graveyard;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.subtypes = ["Insect"];
+$created_token_1.colors = [green];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_2.subtypes = ["Insect"];
+$created_token_2.colors = [green];
+stack.objects = [];

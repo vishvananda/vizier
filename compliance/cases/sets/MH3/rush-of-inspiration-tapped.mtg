@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.rush-of-inspiration-tapped";
+case = "Crackling Falls entered tapped and cannot make mana that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Rush of Inspiration // Crackling Falls"];
+covers = ["614.1c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bbd569cc-bc21-46df-b8eb-5b5bcd8fe762" as $one { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = A; zone = hand; }
+}
+
+actions {
+  A play $one face back;
+  A cast $turtle;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTC.pippin-warden-of-isengard";
+case = "Pippin sacrifices four Foods so that only its controller's other creatures get +3/+3 and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Pippin, Warden of Isengard"];
+covers = ["602.2b", "611.2a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "421ec8a8-2b20-4296-b8f7-010acc3f8097" as $pippin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fresh { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $food1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $food2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $food3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $food4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $food5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $pippin ability printed 3 choosing { sacrifice = $food1; sacrifice = $food2; sacrifice = $food3; sacrifice = $food4; };
+  A attack [$fresh] at B;
+}

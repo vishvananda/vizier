@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.targets3.defending_player_artifact";
+case = "Kogla destroys an artifact of the defending player before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "trigger", "combat", "defending-player"];
+covers = ["508.1m", "508.5", "603.2", "601.2c"];
+
+state {
+  card oracle "8b21062e-97b0-4967-96df-30e8309f4fba" as $kogla { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b906923c-9997-4da5-a05e-53eb4d2dff32" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$kogla] at B hold;
+  A choose for $kogla choice 0 = $theirs;
+  A pass priority; B pass priority;
+}

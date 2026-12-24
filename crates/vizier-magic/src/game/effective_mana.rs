@@ -1,9 +1,10 @@
-use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait};
+use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::query::RulesQuery;
+use super::turn::LiveStaticRestriction;
 use super::{MagicEngine, ManaAbilityActivation};
-use crate::state::ObjectRole;
+use crate::state::{ObjectRole, ZoneKind};
 
 impl MagicEngine {
     pub(super) fn structurally_available_mana_abilities(
@@ -71,19 +72,41 @@ impl MagicEngine {
         check_count: bool,
     ) -> Vec<ManaAbilityActivation> {
         let _span = crate::state::profile::span("mana_structural_uncached");
+        let stable =
+            !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield();
+        // One read for all sources. A stable battlefield has no such rule. If
+        // the rules cannot be read, each activation is prohibited.
+        let rules = if stable {
+            super::turn::LiveStaticRestrictions::EMPTY
+        } else {
+            let Ok(rules) = self.live_static_restrictions() else {
+                return Vec::new();
+            };
+            rules
+        };
         let creature = self.pack.creature_type();
-        let haste = self.pack.catalog().registries.keywords.id_for("Haste");
         let mut query = self.characteristic_query();
         self.objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
             .iter()
             .copied()
             .filter(|object| {
                 self.state.objects().get(*object).is_some_and(|state| {
-                    matches!(&state.role, ObjectRole::Permanent(value) if !value.phased_out)
-                }) && self.controller(*object) == Some(player)
+                    let ObjectRole::Permanent(permanent) = &state.role else {
+                        return false;
+                    };
+                    !permanent.phased_out
+                        && if stable {
+                            permanent.base_controller == player
+                        } else {
+                            self.controller(*object) == Some(player)
+                        }
+                })
             })
             .flat_map(|source| {
-                if self.activated_abilities_prohibited(source, player) {
+                if !stable
+                    && (self.activated_abilities_prohibited(source, player)
+                        || self.activation_prohibited_under(&rules, player, source, None))
+                {
                     return Vec::new();
                 }
                 let Ok(current) = query.derive_shared(source) else {
@@ -91,7 +114,6 @@ impl MagicEngine {
                 };
                 let is_creature = creature
                     .is_some_and(|creature| current.type_line.card_types.contains(&creature));
-                let has_haste = haste.is_some_and(|haste| current.keywords.contains(&haste));
                 let Some(intrinsic) = self.state.active_object(source).and_then(|state| {
                     super::effective_ability_identity::intrinsic_ability_ids(
                         self.pack.catalog(),
@@ -102,6 +124,13 @@ impl MagicEngine {
                 };
                 let activations = self
                     .mana_abilities_with_ordinals(&current, &intrinsic)
+                    // An ability functions only in its zones (rule 113.6).
+                    .filter(|(_, ability)| {
+                        ability
+                            .active_zones
+                            .zones
+                            .contains(&AbilityZone::Battlefield)
+                    })
                     .filter(|(ordinal, ability)| {
                         if sacrifice_costs && !super::payment::nested_sacrifice::supported(ability)
                         {
@@ -114,10 +143,7 @@ impl MagicEngine {
                                 ability_ordinal: *ordinal,
                             },
                             ability,
-                        ) || (super::activation::mana_ability_needs_activation(ability)
-                            && flat_source_life_cost(ability).is_none()
-                            && ability.activation_time_source_counter_payment().is_none()
-                            && !sacrifice_costs)
+                        ) || (needs_announcement(ability) && !sacrifice_costs)
                             || !self.activation_limits_hold_with_count(
                                 player,
                                 super::AbilityActivation {
@@ -151,37 +177,18 @@ impl MagicEngine {
                                 permanent.tapped,
                                 || {
                                     !is_creature
-                                        || self.continuously_controlled_since_controllers_turn(
-                                            source, player,
-                                        )
-                                        || has_haste
+                                        || self.symbol_costs_ready(source, player, Some(&rules))
                                 },
                             )
                         })
                     })
-                    .flat_map(|(ability_ordinal, _ability)| {
-                        let choices =
-                            self.effective_mana_ability_kind_choices(source, ability_ordinal);
-                        if choices.is_empty() {
-                            vec![ManaAbilityActivation {
-                                source,
-                                ability_ordinal,
-                                mana_kind: None,
-                                sacrifice: None,
-                                counters_removed: None,
-                            }]
-                        } else {
-                            choices
-                                .into_iter()
-                                .map(|mana_kind| ManaAbilityActivation {
-                                    source,
-                                    ability_ordinal,
-                                    mana_kind: Some(mana_kind),
-                                    sacrifice: None,
-                                    counters_removed: None,
-                                })
-                                .collect()
-                        }
+                    .flat_map(|(ability_ordinal, ability)| {
+                        let kinds = self.mana_kind_choices(source, ability, stable);
+                        offers(
+                            source,
+                            ability_ordinal,
+                            self.mana_picks(source, ability_ordinal, ability, &kinds),
+                        )
                     });
                 if sacrifice_costs {
                     activations
@@ -193,7 +200,84 @@ impl MagicEngine {
                     activations.collect()
                 }
             })
+            // No card outside the battlefield pays a sacrifice.
+            .chain(
+                (!sacrifice_costs)
+                    .then(|| self.card_mana_abilities(player, check_count, &rules))
+                    .into_iter()
+                    .flatten(),
+            )
             .collect()
+    }
+
+    /// The mana abilities of the cards of `player`'s hand and graveyard that
+    /// function there (rules 113.6 and 605.3a). The printed abilities name
+    /// the cards to derive. The work is linear in those two zones.
+    fn card_mana_abilities(
+        &self,
+        player: PlayerId,
+        check_count: bool,
+        rules: &[LiveStaticRestriction],
+    ) -> Vec<ManaAbilityActivation> {
+        let mut found = Vec::new();
+        for (zone, ability_zone) in [
+            (ZoneKind::Hand, AbilityZone::Hand),
+            (ZoneKind::Graveyard, AbilityZone::Graveyard),
+        ] {
+            let functions = |ability: &AbilityDefinition| {
+                is_mana_ability(ability) && ability.active_zones.zones.contains(&ability_zone)
+            };
+            for &source in self.objects_in(self.location(zone, Some(player))) {
+                let printed = self.state.active_object(source).and_then(|state| {
+                    super::effective_ability_identity::intrinsic_ability_ids(
+                        self.pack.catalog(),
+                        &state.representation,
+                    )
+                });
+                if !printed.is_some_and(|ids| {
+                    ids.iter()
+                        .filter_map(|id| self.pack.catalog().ability(*id))
+                        .any(&functions)
+                }) || self.activated_abilities_prohibited(source, player)
+                    || self.activation_prohibited_under(rules, player, source, None)
+                {
+                    continue;
+                }
+                for (ability_ordinal, ability) in
+                    self.effective_mana_abilities_with_ordinals(source)
+                {
+                    let activation = super::AbilityActivation {
+                        source,
+                        ability_ordinal,
+                    };
+                    if functions(ability)
+                        && !needs_announcement(ability)
+                        && self.activation_limits_hold_with_count(
+                            player,
+                            activation,
+                            ability,
+                            check_count,
+                        )
+                    {
+                        let kinds = self.mana_kind_choices(source, ability, false);
+                        found.extend(offers(
+                            source,
+                            ability_ordinal,
+                            self.mana_picks(source, ability_ordinal, ability, &kinds),
+                        ));
+                    }
+                }
+            }
+        }
+        found
+    }
+
+    /// Whether `object` is a card outside the battlefield, where a mana
+    /// ability that moves it leaves nothing to pay with again.
+    pub(super) fn is_zone_card(&self, object: ObjectId) -> bool {
+        self.state
+            .active_object(object)
+            .is_some_and(|state| matches!(state.role, ObjectRole::ZoneCard))
     }
 
     pub(super) fn mana_source_life_cost(&self, activation: ManaAbilityActivation) -> u32 {
@@ -241,9 +325,21 @@ impl MagicEngine {
         &self,
         object: ObjectId,
         ordinal: u32,
+    ) -> Vec<crate::state::ManaPick> {
+        let Some(ability) = self.effective_mana_ability_definition(object, ordinal) else {
+            return Vec::new();
+        };
+        let kinds = self.mana_kind_choices(object, ability, false);
+        self.mana_picks(object, ordinal, ability, &kinds)
+    }
+
+    fn mana_kind_choices(
+        &self,
+        object: ObjectId,
+        ability: &AbilityDefinition,
+        stable: bool,
     ) -> Vec<crate::state::ManaKind> {
-        let ability = self.effective_mana_ability_definition(object, ordinal);
-        let activation = ability.and_then(|ability| ability.activation.as_ref());
+        let activation = ability.activation.as_ref();
         let intrinsic = activation.map_or_else(Vec::new, |activation| {
             activation
                 .mana_kind_choices
@@ -253,7 +349,8 @@ impl MagicEngine {
                 .collect()
         });
         let program = ability
-            .and_then(|ability| ability.programs.resolution)
+            .programs
+            .resolution
             .and_then(|id| self.pack.catalog().program(id));
         let intrinsic = program
             .and_then(vizier_content_magic::chosen_color_mana_choice::decode)
@@ -291,8 +388,14 @@ impl MagicEngine {
         } else {
             intrinsic
         };
+        let intrinsic = match activation.and_then(|a| a.mana_colors_among.as_ref()) {
+            Some(predicate) => {
+                super::mana_colors_among::narrow(self.rules_query(), object, predicate, intrinsic)
+            }
+            None => intrinsic,
+        };
         let taps_source = activation.is_some_and(|activation| activation.taps_source);
-        if !taps_source {
+        if stable || !taps_source {
             return intrinsic;
         }
         let Ok(replacements) = self.land_tap_mana_replacements(object) else {
@@ -354,6 +457,12 @@ impl MagicEngine {
 }
 
 impl<'a> RulesQuery<'a> {
+    /// The player who activates a mana ability of `source`: its controller,
+    /// or the owner of a card that has none (rules 108.4a and 602.2).
+    pub(in crate::game) fn mana_source_player(&self, source: ObjectId) -> Option<PlayerId> {
+        self.controller(source).or_else(|| self.owner(source))
+    }
+
     pub(in crate::game) fn source_mana_ability_still_usable(
         &self,
         activation: ManaAbilityActivation,
@@ -363,13 +472,20 @@ impl<'a> RulesQuery<'a> {
         let Some(source) = self.object(activation.source) else {
             return false;
         };
-        let ObjectRole::Permanent(permanent) = &source.role else {
-            return false;
-        };
         let Ok(current) = self.current_characteristics_shared(activation.source) else {
             return false;
         };
-        if permanent.phased_out || current.controller != Some(player) {
+        let usable = match &source.role {
+            ObjectRole::Permanent(permanent) => {
+                !permanent.phased_out && current.controller == Some(player)
+            }
+            ObjectRole::ZoneCard => self.owner(activation.source) == Some(player),
+            ObjectRole::Spell(_)
+            | ObjectRole::StackAbility(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => false,
+        };
+        if !usable {
             return false;
         }
         let Some(intrinsic) = super::effective_ability_identity::intrinsic_ability_ids(
@@ -414,13 +530,40 @@ impl<'a> RulesQuery<'a> {
     }
 }
 
-fn is_mana_ability(ability: &AbilityDefinition) -> bool {
+pub(super) fn is_mana_ability(ability: &AbilityDefinition) -> bool {
     ability.kind == AbilityKind::Activated
         && ability.traits.contains(&AbilityTrait::ManaAbility)
         && ability
             .activation
             .as_ref()
             .is_some_and(|activation| activation.is_mana_ability)
+}
+
+/// Whether an activation asks for something that a payment cannot bind.
+fn needs_announcement(ability: &AbilityDefinition) -> bool {
+    super::activation::mana_ability_needs_activation(ability)
+        && flat_source_life_cost(ability).is_none()
+        && ability.activation_time_source_counter_payment().is_none()
+}
+
+/// One offer for each kind of mana that the activation can name.
+fn offers(
+    source: ObjectId,
+    ability_ordinal: u32,
+    kinds: Vec<crate::state::ManaPick>,
+) -> Vec<ManaAbilityActivation> {
+    let offer = |mana_kind| ManaAbilityActivation {
+        source,
+        ability_ordinal,
+        mana_kind,
+        sacrifice: None,
+        counters_removed: None,
+    };
+    if kinds.is_empty() {
+        vec![offer(None)]
+    } else {
+        kinds.into_iter().map(|kind| offer(Some(kind))).collect()
+    }
 }
 
 // A mana source that only requires a fixed payment of life has no choices

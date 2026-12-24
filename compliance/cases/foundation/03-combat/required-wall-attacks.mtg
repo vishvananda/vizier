@@ -1,0 +1,24 @@
+compliance = 3;
+id = "foundation.combat.required_wall_attacks";
+case = "The Wall can satisfy the requirement after ignoring defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "activated-ability", "attack-requirement", "defender", "persistence:required-wall-attacks"];
+covers = ["508.1c", "508.1d", "611.2a", "702.3b"];
+
+state {
+  mana A = { colorless: 2, red: 1, white: 1 };
+  card "Heckling Fiends" as $fiends { owner = A; controller = A; zone = battlefield; }
+  card "Mirror Wall" as $wall {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A activate $fiends ability printed 1 targeting $wall;
+  A activate $wall ability printed 2;
+  checkpoint;
+  A attack [$wall] at B;
+}

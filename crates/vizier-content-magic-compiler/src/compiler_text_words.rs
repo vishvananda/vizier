@@ -1,20 +1,7 @@
-use crate::ability_spec::{EffectSpec, one, spell_effects};
+use crate::ability_spec::EffectSpec;
 use crate::semantic_tag::text::EFFECT_CHANGE_TEXT_WORDS;
-use crate::{AbilityAst, TargetSpecPredicate, TextWordDomain};
-
-pub(crate) fn change_text_words(
-    domain: TextWordDomain,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::SpellOrPermanent)],
-            vec![EffectSpec::ChangeTextWords(domain)],
-            None,
-        ),
-        "spell.change_text_words",
-        "continuous.text_word_substitution",
-    )
-}
+#[cfg(test)]
+use crate::{TargetSpecPredicate, TextWordDomain};
 
 pub(super) const fn structured_metadata() -> (&'static str, &'static str) {
     (
@@ -35,7 +22,6 @@ pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vizier_core::CanonicalHasher;
 
     #[test]
     fn word_domains_compile_to_their_typed_substitutions() {
@@ -43,37 +29,29 @@ mod tests {
             ("basic land type", TextWordDomain::BasicLandType),
             ("color word", TextWordDomain::Color),
         ] {
-            let card = crate::compiler_activated_tests::compile_activation_fixture(
-                &format!(
-                    "Change the text of target spell or permanent by replacing all instances of one {phrase} with another."
-                ),
-                "Instant",
+            let oracle = format!(
+                "Change the text of target spell or permanent by replacing all instances of one {phrase} with another."
             );
-            assert_eq!(
-                card.abilities[0].spec.effects,
-                [EffectSpec::ChangeTextWords(domain)]
-            );
+            let card =
+                crate::compiler_activated_tests::compile_activation_fixture(&oracle, "Instant");
+            assert!(card.abilities[0].display.is_some());
+            let operations = &card.abilities[0].program.operations;
+            assert!(operations.iter().any(|operation| matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::ChooseTextWordSubstitution,
+                    inputs,
+                    ..
+                } if operations.iter().any(|constant| matches!(
+                    constant,
+                    vizier_rules::Operation::ConstInt { out, value }
+                        if *value == domain as i64 && inputs.contains(out)
+                ))
+            )));
             assert_eq!(
                 card.abilities[0].spec.targets[0].predicate,
                 TargetSpecPredicate::SpellOrPermanent
             );
         }
-    }
-
-    #[test]
-    fn canonical_encoding_is_distinct_from_copy_effects() {
-        let mut text_words = CanonicalHasher::new(b"effect-spec-test");
-        assert!(hash_effect(
-            &mut text_words,
-            &EffectSpec::ChangeTextWords(TextWordDomain::Color)
-        ));
-
-        let mut copy = CanonicalHasher::new(b"effect-spec-test");
-        assert!(crate::compiler_copy::hash_effect(
-            &mut copy,
-            &EffectSpec::BecomeCopyTargetCreature
-        ));
-
-        assert_ne!(text_words.finish(), copy.finish());
     }
 }

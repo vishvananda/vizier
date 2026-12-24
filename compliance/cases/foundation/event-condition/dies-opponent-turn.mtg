@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.event_condition.dies_opponent_turn";
+case = "Starfleet Security does not investigate when it dies during an opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-condition", "persistence:event-condition-dies-opponent-turn"];
+covers = ["603.2", "603.10a", "700.4"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "896077f9-b26e-4964-9279-03ee284a3e89" as $officer { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  B cast $murder targeting $officer hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

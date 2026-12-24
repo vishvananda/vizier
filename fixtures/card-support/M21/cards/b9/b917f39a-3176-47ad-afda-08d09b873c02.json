@@ -5,8 +5,14 @@
   "collector_numbers": [
     "182"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.CLU.fungal-rebirth",
+    "set.CLU.fungal-rebirth-quiet"
+  ]
 }

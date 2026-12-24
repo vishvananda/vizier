@@ -53,6 +53,31 @@ impl RulesQuery<'_> {
             .map(|_| cost)
     }
 
+    /// The mana that pays the mana cost of the object, with each symbol as
+    /// printed. A Phyrexian symbol asks for its mana. `None` is no cost.
+    pub(in crate::game) fn payable_reference_mana_requirements(
+        &self,
+        reference: &ObjectReference,
+    ) -> Option<Vec<crate::state::ManaRequirement>> {
+        let cost = self.payable_reference_face_mana_cost(reference)?;
+        // Rule 107.3: X is the chosen value on the stack and 0 elsewhere.
+        let chosen = match &self.reference_object(reference)?.role {
+            ObjectRole::Spell(spell) => spell
+                .cost
+                .chosen_variables
+                .get(&crate::state::VariableId(0))
+                .copied(),
+            _ => None,
+        };
+        let variables =
+            BTreeMap::from([(crate::state::VariableId(0), chosen.unwrap_or(GameInt::ZERO))]);
+        self.pack
+            .locked_cost_payment_options(cost, &variables)?
+            .into_iter()
+            .next()
+            .map(|option| option.requirements)
+    }
+
     pub(super) fn object_mana_cost_contains_x(
         &self,
         reference: &ObjectReference,
@@ -72,6 +97,66 @@ impl RulesQuery<'_> {
         }
         self.object_reference_mana_cost(reference)
             .is_some_and(|cost| self.pack.cost_contains_x(cost))
+    }
+
+    /// Whether a printed symbol of the mana cost satisfies `test`. A split
+    /// card outside the stack has the symbols of both halves.
+    pub(super) fn object_mana_cost_has(
+        &self,
+        reference: &ObjectReference,
+        object: &ObjectState,
+        card: &CardLikeRepresentation,
+        test: impl Fn(&vizier_content_magic::ManaSymbol) -> bool,
+    ) -> bool {
+        let catalog = self.pack.catalog();
+        let costs_have = |cost| {
+            catalog
+                .cost(cost)
+                .is_some_and(|cost| cost.symbols.iter().any(&test))
+        };
+        if matches!(object.role, ObjectRole::ZoneCard)
+            && card.copy.is_none()
+            && let Some(halves) = card
+                .card_definition()
+                .and_then(|definition| self.pack.split_halves(definition))
+        {
+            return halves
+                .into_iter()
+                .filter_map(|face| catalog.face(face))
+                .any(|face| costs_have(face.mana_cost));
+        }
+        self.object_reference_mana_cost(reference)
+            .is_some_and(costs_have)
+    }
+
+    /// Whether the object is a double-faced permanent with its back face up
+    /// (rule 701.27g). A melded permanent shows the back faces of its cards.
+    pub(super) fn is_transformed(
+        &self,
+        object: &ObjectState,
+        card: &CardLikeRepresentation,
+    ) -> bool {
+        if !matches!(object.role, ObjectRole::Permanent(_)) {
+            return false;
+        }
+        if card.face.orientation == crate::state::FaceOrientation::Transformed
+            || matches!(
+                &card.substrate,
+                crate::state::CardSubstrate::Components {
+                    arrangement: crate::state::ComponentArrangement::Melded { .. },
+                    ..
+                }
+            )
+        {
+            return true;
+        }
+        // A modal card that entered on its back face was never turned over.
+        card.card_definition()
+            .and_then(|definition| self.pack.catalog().card(definition))
+            .is_some_and(|definition| {
+                definition.layout == vizier_content_magic::Layout::ModalDfc
+                    && definition.default_face != card.face.face
+            })
     }
 
     pub(in crate::game) fn object_reference_mana_cost(
@@ -347,6 +432,7 @@ pub(crate) mod meld_value {
                 copiable,
                 copied_from: ObjectReference::Live(object),
                 established_at: state.next_timestamp,
+                beneath: Vec::new(),
             }));
             let query = RulesQuery::new(&copied, pack, rules);
             assert_eq!(

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ELD.tournament-grounds-spells";
+case = "Six Grounds pay red for an Equipment, black and white for Knights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Tournament Grounds"];
+covers = ["605.3b", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3ed5d7f-c554-4d46-86e5-7bb8df2693f6" as $g6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = hand; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $black { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $white { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boots;
+  A cast $black;
+  A cast $white;
+}

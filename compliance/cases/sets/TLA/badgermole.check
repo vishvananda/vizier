@@ -1,0 +1,12 @@
+legal;
+B.life = 19;
+A.life = 20;
+$card.zone = battlefield;
+$land.zone = battlefield;
+$land.card_types = ["Land", "Creature"];
+$land.counter["+1/+1"] = 2;
+$land.power = 2;
+$land.toughness = 2;
+$d1.zone = B.graveyard;
+$d2.zone = B.graveyard;
+$mine.zone = A.graveyard;

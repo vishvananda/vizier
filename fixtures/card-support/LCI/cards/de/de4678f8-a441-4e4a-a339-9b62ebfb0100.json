@@ -5,8 +5,15 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.LCI.vanguard-of-the-rose",
+    "set.LCI.vanguard-of-the-rose-itself",
+    "set.LCI.vanguard-of-the-rose-other"
+  ]
 }

@@ -67,7 +67,7 @@ pub(super) fn entry_mill_views_round_trip_initial_entry_choice_and_resolution() 
         MagicCommand::CastSpell { object: source },
     );
     for _ in 0..8 {
-        if engine.pending_object_group_decision().is_some() {
+        if engine.pending_value_decision().is_some() {
             break;
         }
         let holder = engine.project(PlayerId(1)).priority.holder.unwrap();
@@ -79,12 +79,27 @@ pub(super) fn entry_mill_views_round_trip_initial_entry_choice_and_resolution() 
         assert!(
             matches!(
                 outcome,
-                MagicOutcome::Committed(_) | MagicOutcome::SuspendedObjectGroup(_)
+                MagicOutcome::Committed(_) | MagicOutcome::SuspendedValueChoice(_)
             ),
             "{outcome:?}"
         );
         round_trip(&engine);
     }
+    let offer = engine.pending_value_decision().expect("recovery offer");
+    let meta = crate::legend_wire_support::decision_meta(&engine, PlayerId(1));
+    let accepted = engine.submit(
+        meta,
+        MagicCommand::ChooseValue {
+            decision_id: offer.id,
+            decision_revision: offer.expected_revision,
+            value: crate::state::DecisionValue::Bool(true),
+        },
+    );
+    assert!(
+        matches!(accepted, MagicOutcome::SuspendedObjectGroup(_)),
+        "{accepted:?}"
+    );
+    round_trip(&engine);
     let checkpoint = encode_checkpoint_bytes(&engine);
     let restored = decode_checkpoint_bytes(&checkpoint, engine.card_pack().clone())
         .expect("pending land-choice checkpoint");

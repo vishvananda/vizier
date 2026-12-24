@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ROE.champion-s-drake-two";
+case = "Two level counters on an own creature and three on an opponent's creature leave Champion's Drake at 1/1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Champion's Drake"];
+covers = ["611.3a", "613.4c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3aca5718-9151-4a5b-b8a3-bfac7abf65ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $leveled { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"level": 3}; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

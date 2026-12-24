@@ -5,8 +5,17 @@
   "collector_numbers": [
     "143"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.EVE.moonhold",
+    "set.EVE.moonhold-both-creature",
+    "set.EVE.moonhold-both-land",
+    "set.EVE.moonhold-red-land",
+    "set.EVE.moonhold-white",
+    "set.EVE.moonhold-white-creature"
+  ]
 }

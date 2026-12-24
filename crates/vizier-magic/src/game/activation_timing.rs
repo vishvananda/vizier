@@ -1,22 +1,44 @@
-use vizier_content_magic::{AbilityDefinition, ActivationTiming, ActivationTracking, TriggerStep};
+use vizier_content_magic::{
+    AbilityDefinition, AbilityTrait, ActivationTiming, ActivationTracking, TriggerStep,
+};
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::ActivationAllowance;
 
 use super::MagicEngine;
-use crate::state::{ObjectReference, PhaseKind, StepKind, TurnMachineState, ZoneKind};
+use super::query::RulesQuery;
+use super::turn::LiveStaticRestriction;
+use crate::state::{
+    ObjectReference, PhaseKind, ScheduledPart, StepKind, TurnMachineState, ZoneKind,
+};
 
 #[path = "activation_condition_attached.rs"]
 mod attached_condition;
 #[path = "activation_condition_count.rs"]
 pub(super) mod counted_condition;
 
+/// Which activation conditions a legality check asks. Timing and tracking are
+/// asked every time.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum ConditionCheck {
+    /// The player is about to begin the activation (rule 602.5b).
+    Now,
+    /// A payment prefix asks counts and condition programs when it reaches the
+    /// source.
+    Deferred,
+    /// The activation has begun. Paying its costs can make a condition false
+    /// without making the activation illegal (rules 602.2b and 602.5b).
+    Announced,
+}
+
 impl MagicEngine {
+    #[cfg(test)]
     pub(super) fn activation_limits_hold(
         &self,
         player: PlayerId,
         selected: super::AbilityActivation,
         ability: &AbilityDefinition,
     ) -> bool {
-        self.activation_limits_hold_with_count(player, selected, ability, true)
+        self.activation_limits_hold_at(player, selected, ability, ConditionCheck::Now)
     }
 
     pub(super) fn activation_limits_hold_with_count(
@@ -26,6 +48,22 @@ impl MagicEngine {
         ability: &AbilityDefinition,
         check_count: bool,
     ) -> bool {
+        let check = if check_count {
+            ConditionCheck::Now
+        } else {
+            ConditionCheck::Deferred
+        };
+        self.activation_limits_hold_at(player, selected, ability, check)
+    }
+
+    pub(super) fn activation_limits_hold_at(
+        &self,
+        player: PlayerId,
+        selected: super::AbilityActivation,
+        ability: &AbilityDefinition,
+        check: ConditionCheck,
+    ) -> bool {
+        let check_count = check != ConditionCheck::Deferred;
         let source = selected.source;
         if !super::room::unlock_available(self, source, ability) {
             return false;
@@ -33,73 +71,34 @@ impl MagicEngine {
         let Some(activation) = &ability.activation else {
             return false;
         };
+        let instant = self.lifts_sorcery_timing(player, source, ability);
         if activation.loyalty_cost.is_some()
-            && (!self.sorcery_timing(player)
-                || !super::loyalty_activation::allowed(self, source, ability))
+            && (!(instant || self.sorcery_timing(player))
+                || !super::loyalty_activation::allowed(self, player, source, ability))
         {
             return false;
         }
-        let timing_holds = match activation.timing {
-            ActivationTiming::Any => true,
-            ActivationTiming::Step {
-                step,
-                on_activators_turn,
-            } => step_window_holds(&self.active_flow().turn, player, step, on_activators_turn),
-            ActivationTiming::ControllerTurn => self.active_player() == Some(player),
-            ActivationTiming::Sorcery => self.sorcery_timing(player),
-            ActivationTiming::BeforeAttackers => self.before_attackers_window(),
-            ActivationTiming::OpponentTurnBeforeAttackers => {
-                self.opponent_turn_before_attackers(player)
-            }
-            ActivationTiming::Combat => {
-                self.active_flow().turn.phase == PhaseKind::Combat
-                    && self.active_flow().combat.is_some()
-            }
-            ActivationTiming::ContinuouslyControlledSinceTurnStart => {
-                self.continuously_controlled_since_turn_start(source, player)
-            }
-        };
-        let (activation_count, granted_limit) = if activation.tracking == ActivationTracking::None {
-            (0, 1)
-        } else if let Some(origin) =
-            super::activation::graveyard_activation_origin(self, selected, ability)
-        {
-            let origin = crate::state::RulesSource::Object(origin);
-            let count = self
-                .state
-                .active_object(source)
-                .into_iter()
-                .flat_map(|object| &object.designations)
-                .filter(|record| {
-                    record.kind == super::activation::GRAVEYARD_ACTIVATION_MARKER
-                        && record.source == origin
-                        && record.value == crate::state::TypedValue::AbilityDefinition(ability.id)
-                        && self.rules_query().duration_active(&record.duration)
-                })
-                .count();
-            (u32::try_from(count).unwrap_or(u32::MAX), 1)
+        let timing_holds = (instant && activation.timing == ActivationTiming::Sorcery)
+            || self.activation_window_holds(player, source, activation.timing);
+        let tracking_holds = self.activation_uses_remain(player, selected, ability);
+        let conditions: &[_] = if check == ConditionCheck::Announced {
+            &[]
         } else {
-            (
-                self.rules_query().tracked_activation_count(
-                    &ObjectReference::Live(source),
-                    ability.id,
-                    activation.tracking.tracks_object_lifetime(),
-                ),
-                self.granted_activation_limit(source, ability.id),
-            )
-        };
-        let tracking_holds = match activation.tracking {
-            ActivationTracking::AtMostEachTurnByControlledSnowBasicLand(land_type) => self
-                .rules_query()
-                .controlled_snow_basic_land_count(player, land_type)
-                .is_ok_and(|count| {
-                    i64::from(activation_count) < count.saturating_mul(i64::from(granted_limit))
-                }),
-            tracking => activation_tracking_holds(tracking, activation_count, granted_limit),
+            &activation.conditions
         };
         timing_holds
-            && activation.conditions.iter().all(|condition| {
+            && conditions.iter().all(|condition| {
                 let value = match condition.value {
+                vizier_content_magic::ActivationConditionValue::AbilityConditionProgram => {
+                    // As for counted conditions, a payment prefix asks this
+                    // of a source that it has not yet reached.
+                    if check_count {
+                        ability_condition_holds(self.rules_query(), ability, source, player)
+                            .map(i64::from)
+                    } else {
+                        return true;
+                    }
+                }
                 vizier_content_magic::ActivationConditionValue::ActivatorGraveyardSubtype(subtype) => {
                     i64::try_from(
                         self.objects_in(self.location(ZoneKind::Graveyard, Some(player)))
@@ -146,6 +145,37 @@ impl MagicEngine {
                 ) => super::creature_power::count(self.rules_query(), player, threshold).ok(),
                 vizier_content_magic::ActivationConditionValue::CreatureCardsAboveSource => {
                     self.creature_cards_above_source(source)
+                }
+                vizier_content_magic::ActivationConditionValue::SourcePower => {
+                    self.rules_query().current_characteristics_shared(source).ok()
+                        .and_then(|current| current.power.map(crate::state::GameInt::get))
+                }
+                vizier_content_magic::ActivationConditionValue::SourceIsAttacking => {
+                    use super::evaluator::RuntimeQueries;
+                    self.rules_query().object_is_attacking(&ObjectReference::Live(source)).map(i64::from)
+                }
+                vizier_content_magic::ActivationConditionValue::CreaturesDiedThisTurn => {
+                    use super::evaluator::RuntimeQueries;
+                    self.rules_query().creatures_died_this_turn()
+                }
+                vizier_content_magic::ActivationConditionValue::ActivatorAttackedThisTurn => {
+                    use super::evaluator::RuntimeQueries;
+                    self.rules_query().player_attacked_this_turn(player).map(i64::from)
+                }
+                vizier_content_magic::ActivationConditionValue::ActivatorSpellsCastThisTurn(qualifier) => {
+                    use super::evaluator::RuntimeQueries;
+                    self.rules_query().player_spells_cast_this_turn(player, qualifier)
+                }
+                vizier_content_magic::ActivationConditionValue::ActivatorGraveyardCardTypes => {
+                    self.rules_query().player_graveyard_types(player, Some(condition.operand))
+                }
+                vizier_content_magic::ActivationConditionValue::MaximumOpponentPoison => {
+                    // Only a positive inclusive minimum is valid for this
+                    // condition. Test it independently for each opponent.
+                    return self.rules_query().count_matching_opponents(player, |opponent| {
+                        opponent.counters.get(&super::POISON_COUNTER)
+                            .is_some_and(|count| count.get() >= condition.operand)
+                    }).is_some_and(|qualifying| qualifying > 0);
                 }
                 vizier_content_magic::ActivationConditionValue::SourceAttackedThisTurn => {
                     use super::evaluator::RuntimeQueries;
@@ -205,6 +235,8 @@ impl MagicEngine {
                         counted_condition::bounded(
                             self.rules_query(),
                             player,
+                            source,
+                            ability.id,
                             selector,
                             condition.operand.max(1),
                         )
@@ -217,6 +249,182 @@ impl MagicEngine {
                 value.is_some_and(|value| condition.comparison.holds(value, condition.operand))
             })
             && tracking_holds
+    }
+
+    /// Whether `player` can pay a tap or untap symbol in the cost of an
+    /// ability of this creature (rules 302.6 and 602.5a): the player has
+    /// controlled it since their turn began, it has haste, or a rule lets the
+    /// player act as though it had haste. Every reader of that question asks
+    /// here. A caller that asks for many creatures gives the live rules it
+    /// read once; otherwise they are read only for a creature that needs
+    /// them.
+    pub(in crate::game) fn symbol_costs_ready(
+        &self,
+        creature: ObjectId,
+        player: PlayerId,
+        rules: Option<&[LiveStaticRestriction]>,
+    ) -> bool {
+        let lifted = ActivationAllowance::AsThoughHaste;
+        self.continuously_controlled_since_controllers_turn(creature, player)
+            || self.object_has_keyword(creature, "Haste")
+            || rules.map_or_else(
+                || self.activation_limit_lifted(player, creature, lifted),
+                |rules| self.activation_limit_lifted_under(rules, player, creature, lifted),
+            )
+    }
+
+    /// Whether a rule lets `player` activate this loyalty or equip ability
+    /// now, where only the time of a sorcery would. The rules are read only
+    /// outside that time and only for these abilities.
+    fn lifts_sorcery_timing(
+        &self,
+        player: PlayerId,
+        source: ObjectId,
+        ability: &AbilityDefinition,
+    ) -> bool {
+        let Some(activation) = &ability.activation else {
+            return false;
+        };
+        let allowance = if activation.loyalty_cost.is_some() {
+            ActivationAllowance::InstantLoyalty
+        } else if ability.traits.contains(&AbilityTrait::Equip) {
+            ActivationAllowance::InstantEquip
+        } else {
+            return false;
+        };
+        !self.sorcery_timing(player) && self.activation_limit_lifted(player, source, allowance)
+    }
+
+    /// Whether the printed time to activate is now (rule 602.5).
+    fn activation_window_holds(
+        &self,
+        player: PlayerId,
+        source: ObjectId,
+        timing: ActivationTiming,
+    ) -> bool {
+        match timing {
+            ActivationTiming::Any => true,
+            ActivationTiming::Step {
+                step,
+                on_activators_turn,
+            } => step_window_holds(&self.active_flow().turn, player, step, on_activators_turn),
+            ActivationTiming::ControllerTurn => self.active_player() == Some(player),
+            ActivationTiming::Sorcery => self.sorcery_timing(player),
+            ActivationTiming::BeforeAttackers => self.before_attackers_window(),
+            ActivationTiming::ActivatorTurnBeforeAttackers => {
+                self.active_player() == Some(player) && self.before_attackers_window()
+            }
+            ActivationTiming::OpponentTurnBeforeAttackers => {
+                self.opponent_turn_before_attackers(player)
+            }
+            ActivationTiming::Combat => {
+                self.active_flow().turn.phase == PhaseKind::Combat
+                    && self.active_flow().combat.is_some()
+            }
+            ActivationTiming::ContinuouslyControlledSinceTurnStart => {
+                self.continuously_controlled_since_controllers_turn(source, player)
+            }
+        }
+    }
+
+    /// Whether the limit on uses allows one more activation.
+    fn activation_uses_remain(
+        &self,
+        player: PlayerId,
+        selected: super::AbilityActivation,
+        ability: &AbilityDefinition,
+    ) -> bool {
+        let Some(activation) = &ability.activation else {
+            return false;
+        };
+        let source = selected.source;
+        let granted = super::activation::activation_grant(self, selected, ability);
+        // With two loyalty activations each turn, the same ability can be
+        // both. The permanent's shared limit counts them (rule 606.3).
+        if activation.loyalty_cost.is_some()
+            && granted.is_none()
+            && self.activation_limit_lifted(player, source, ActivationAllowance::TwiceLoyalty)
+        {
+            return true;
+        }
+        let (activation_count, granted_limit) = if activation.tracking == ActivationTracking::None {
+            (0, 1)
+        } else if let Some((origin, _)) = granted {
+            let origin = crate::state::RulesSource::Object(origin);
+            let count = self
+                .state
+                .active_object(source)
+                .into_iter()
+                .flat_map(|object| &object.designations)
+                .filter(|record| {
+                    record.kind == super::activation::GRANTED_ACTIVATION_MARKER
+                        && record.source == origin
+                        && record.value == crate::state::TypedValue::AbilityDefinition(ability.id)
+                        && self.rules_query().duration_active(&record.duration)
+                })
+                .count();
+            (u32::try_from(count).unwrap_or(u32::MAX), 1)
+        } else {
+            (
+                self.rules_query().tracked_activation_count(
+                    &ObjectReference::Live(source),
+                    ability.id,
+                    activation.tracking.tracks_object_lifetime(),
+                ),
+                self.granted_activation_limit(source, ability.id),
+            )
+        };
+        match activation.tracking {
+            ActivationTracking::AtMostEachTurnByControlledSnowBasicLand(land_type) => self
+                .rules_query()
+                .controlled_snow_basic_land_count(player, land_type)
+                .is_ok_and(|count| {
+                    i64::from(activation_count) < count.saturating_mul(i64::from(granted_limit))
+                }),
+            tracking => activation_tracking_holds(tracking, activation_count, granted_limit),
+        }
+    }
+
+    /// Which rule, other than a cost, stops this activation now. A rejected
+    /// activation reports `cannot_pay` for each of them, so a diagnostic can
+    /// ask here. `None` leaves the cost and the printed conditions.
+    #[must_use]
+    pub fn activation_refusal(
+        &self,
+        player: PlayerId,
+        selected: super::AbilityActivation,
+    ) -> Option<&'static str> {
+        let ability =
+            self.effective_activated_ability_definition(selected.source, selected.ability_ordinal)?;
+        let activation = ability.activation.as_ref()?;
+        let source = selected.source;
+        let turns_up = super::morph::turn_up_keyword(self, selected).is_some();
+        if self.activated_abilities_prohibited(source, player)
+            || (!turns_up && self.activation_described_prohibited(player, source, Some(activation)))
+            || (!turns_up
+                && !activation.is_mana_ability
+                && self.split_second_on_stack().unwrap_or(true))
+        {
+            return Some("activation_prohibited");
+        }
+        let loyalty = activation.loyalty_cost.is_some();
+        let instant = self.lifts_sorcery_timing(player, source, ability);
+        if (loyalty || activation.timing == ActivationTiming::Sorcery)
+            && !(instant || self.sorcery_timing(player))
+        {
+            return Some("sorcery_timing");
+        }
+        if (!instant || activation.timing != ActivationTiming::Sorcery)
+            && !self.activation_window_holds(player, source, activation.timing)
+        {
+            return Some("activation_timing");
+        }
+        if (loyalty && !super::loyalty_activation::allowed(self, player, source, ability))
+            || !self.activation_uses_remain(player, selected, ability)
+        {
+            return Some("activation_limit");
+        }
+        None
     }
 
     fn granted_activation_limit(
@@ -280,6 +488,20 @@ impl MagicEngine {
     }
 }
 
+/// Whether the ability's condition program accepts its source and the
+/// activating player (rule 602.5b). `None` is a condition that cannot be
+/// evaluated. One call runs one program.
+pub(super) fn ability_condition_holds(
+    query: RulesQuery<'_>,
+    ability: &AbilityDefinition,
+    source: ObjectId,
+    player: PlayerId,
+) -> Option<bool> {
+    let program = ability.programs.condition?;
+    let source = ObjectReference::Live(source);
+    super::condition_program::holds(query, program, &source, player).ok()
+}
+
 /// Each granted instance of an ability carries its own activation allowance, so
 /// the limit accounts for the number of live grants.
 pub(super) const fn activation_tracking_holds(
@@ -306,24 +528,44 @@ pub(super) fn step_window_holds(
     step: TriggerStep,
     on_activators_turn: bool,
 ) -> bool {
-    let (phase, step) = content_step(step);
     (!on_activators_turn || turn.player.active() == Some(activator))
-        && turn.phase == phase
-        && turn.step == step
+        && step_is(step, turn.phase, turn.step)
 }
 
-pub(super) const fn content_step(step: TriggerStep) -> (PhaseKind, Option<StepKind>) {
-    match step {
+/// Whether this place in the turn is the named step or phase.
+pub(super) fn step_is(step: TriggerStep, phase: PhaseKind, kind: Option<StepKind>) -> bool {
+    content_step(step).map_or_else(
+        || matches!(phase, PhaseKind::PrecombatMain | PhaseKind::PostcombatMain) && kind.is_none(),
+        |place| place == (phase, kind),
+    )
+}
+
+/// Whether the start of this part of the turn is the named step or phase.
+pub(super) fn step_begins(step: TriggerStep, part: ScheduledPart) -> bool {
+    match part {
+        ScheduledPart::Phase(phase) => step_is(step, phase, None),
+        ScheduledPart::Step(kind) => content_step(step).is_some_and(|(_, own)| own == Some(kind)),
+        ScheduledPart::Turn(_) => false,
+    }
+}
+
+/// The one place in the turn that the name denotes. "Each main phase" denotes
+/// more than one, so it has none.
+const fn content_step(step: TriggerStep) -> Option<(PhaseKind, Option<StepKind>)> {
+    Some(match step {
         TriggerStep::Upkeep => (PhaseKind::Beginning, Some(StepKind::Upkeep)),
         TriggerStep::Draw => (PhaseKind::Beginning, Some(StepKind::Draw)),
         TriggerStep::BeginningOfCombat => (PhaseKind::Combat, Some(StepKind::BeginningOfCombat)),
         TriggerStep::DeclareBlockers => (PhaseKind::Combat, Some(StepKind::DeclareBlockers)),
         TriggerStep::EndOfCombat => (PhaseKind::Combat, Some(StepKind::EndOfCombat)),
         TriggerStep::FirstMainPhase => (PhaseKind::PrecombatMain, None),
-        TriggerStep::SecondMainPhase => (PhaseKind::PostcombatMain, None),
+        TriggerStep::SecondMainPhase | TriggerStep::PostcombatMainPhase => {
+            (PhaseKind::PostcombatMain, None)
+        }
         TriggerStep::Cleanup => (PhaseKind::Ending, Some(StepKind::Cleanup)),
         TriggerStep::End => (PhaseKind::Ending, Some(StepKind::End)),
-    }
+        TriggerStep::MainPhase => return None,
+    })
 }
 
 #[cfg(test)]
@@ -335,6 +577,39 @@ mod tests {
     use crate::state::{Timestamp, TurnId};
     use std::collections::{BTreeSet, VecDeque};
     use vizier_content_magic::ActivationTracking;
+
+    #[test]
+    fn graveyard_types_stop_at_the_threshold_or_visit_each_candidate_once() {
+        use crate::game::test_support::{
+            BEARS, CARDS, FOREST, move_batch_to_zone, setup_battlefield,
+        };
+        use crate::state::{ObjectRole, ZoneKind};
+        let (mut engine, _, _, cards, _) =
+            setup_battlefield(vizier_core::MatchId([17; 16]), CARDS, &[BEARS, FOREST], &[]);
+        let player = PlayerId(1);
+        move_batch_to_zone(
+            &mut engine,
+            &cards,
+            ZoneKind::Graveyard,
+            Some(player),
+            ObjectRole::ZoneCard,
+            9,
+        );
+        let graveyard = engine.objects_in(engine.location(ZoneKind::Graveyard, Some(player)));
+        assert_eq!(graveyard.len(), 2);
+        for size in [50, 200, 800] {
+            // Repeated observations of each type cannot raise the cardinality.
+            let candidates = graveyard.iter().copied().cycle().take(size);
+            for (minimum, expected_visits) in [(Some(2), 2), (Some(4), size), (None, size)] {
+                let mut visits = 0;
+                let count = engine
+                    .rules_query()
+                    .graveyard_type_count(candidates.clone().inspect(|_| visits += 1), minimum);
+                assert_eq!(count, Some(2));
+                assert_eq!(visits, expected_visits);
+            }
+        }
+    }
 
     #[test]
     fn step_windows_use_the_activator_and_require_the_matching_phase_and_step() {
@@ -378,6 +653,8 @@ mod tests {
                 upcoming_turns: VecDeque::new(),
                 skipped: BTreeSet::new(),
                 extra_phases: VecDeque::new(),
+                resume_phase: None,
+                pending_skips: std::collections::BTreeMap::new(),
             };
             for scoped in [false, true] {
                 assert!(step_window_holds(&turn, PlayerId(1), step, scoped));

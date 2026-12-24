@@ -1095,11 +1095,38 @@
     "input_fingerprint": "8c819163877ffd79544c36d30e2ef52e0cab7b375e35a7d047491b6ee71cb24e",
     "sibling_clusters": [
       {
+        "id": "ActionKind::prefix:Add",
+        "members": [
+          "AddResource",
+          "AddTurnPhases",
+          "AddValidatedResource"
+        ]
+      },
+      {
+        "id": "ActionKind::prefix:Attach",
+        "members": [
+          "AttachObjects",
+          "AttachSourceToTarget",
+          "AttachTargetToTarget"
+        ],
+        "reason": "AttachSourceToTarget moves the source and AttachTargetToTarget moves one announced attachment. AttachObjects attaches a set to one host as one event (rules 701.3a and 701.3b). A set of one could express the two older kinds, so they are candidates to merge into it."
+      },
+      {
+        "id": "ActionKind::prefix:Become",
+        "members": [
+          "BecomeCopy",
+          "BecomeMonarch",
+          "BecomeSaddled"
+        ]
+      },
+      {
         "id": "ActionKind::prefix:Choose",
         "members": [
           "ChooseAndDestroyOneObject",
+          "ChooseDamageSource",
           "ChooseEntryCharacteristics",
           "ChooseEntryCopy",
+          "ChooseEntryCounters",
           "ChooseEntryObjectInteger",
           "ChooseEntryValue",
           "ChooseInspectedLibraryTopPlacement",
@@ -1109,6 +1136,25 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Copy",
+        "members": [
+          "CopyResolvingSpell",
+          "CopyStackObject",
+          "CopyStackObjectForEach",
+          "CopyTargetSpell"
+        ],
+        "reason": "CopyStackObject makes a number of copies of one stack object, CopyStackObjectForEach gives each copy a different recipient (rule 707.10d), CopyResolvingSpell follows the committed effects of the spell that copies itself, and CopyTargetSpell copies an announced spell with color changes. CopyTargetSpell is a candidate to merge into CopyStackObject."
+      },
+      {
+        "id": "ActionKind::prefix:Counter",
+        "members": [
+          "CounterStackObject",
+          "CounterStackObjectTo",
+          "CounterTargetUnlessControllerPays"
+        ],
+        "reason": "CounterStackObject puts the card into its owner's graveyard (rule 701.6a), CounterStackObjectTo names another zone, and CounterTargetUnlessControllerPays first asks the controller to pay (rule 118.12). CounterStackObject is CounterStackObjectTo with the default zone and is a candidate to merge into it."
+      },
+      {
         "id": "ActionKind::prefix:Create",
         "members": [
           "CreateChosenSourceDamagePrevention",
@@ -1116,18 +1162,21 @@
           "CreateChosenSourceDamageReflection",
           "CreateCombatDamagePrevention",
           "CreateContinuousEffect",
+          "CreateCopiesForEachOpponent",
+          "CreateDamageEffect",
           "CreateDamageRedirectionToPlayer",
           "CreateDelayedTriggeredAbility",
+          "CreateDepartureExileReplacement",
           "CreateDyingCreatureExileReplacement",
           "CreateLifePaidManaPermission",
           "CreateMarkedLandCounterCleanup",
           "CreateObjectCombatDamagePrevention",
-          "CreatePreventionPaymentPermission",
           "CreatePreventionShield",
           "CreateRandomPileBlockDeclarationReplacement",
           "CreateReplacementEffect",
           "CreateRuleEffect",
           "CreateTokenWithAttachmentCounters",
+          "CreateTokensSeparately",
           "CreateUnblockedCombatDamagePrevention"
         ]
       },
@@ -1149,12 +1198,39 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Exile",
+        "members": [
+          "ExileResolvingSpell",
+          "ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps",
+          "ExileTopForPlay"
+        ]
+      },
+      {
+        "id": "ActionKind::prefix:Flip",
+        "members": [
+          "FlipCalledCoins",
+          "FlipCoins",
+          "FlipObject",
+          "FlipUntilLoss"
+        ],
+        "reason": "FlipCoins counts heads, FlipCalledCoins lets the player call each flip and counts wins, and FlipUntilLoss stops at the first loss (rule 705). The first two differ only in the call and are candidates to merge. FlipObject turns a flip card and has only the word in common (rule 710)."
+      },
+      {
         "id": "ActionKind::prefix:Inspect",
         "members": [
           "InspectHand",
           "InspectLibraryTop",
           "InspectObject"
         ]
+      },
+      {
+        "id": "ActionKind::prefix:Manage",
+        "members": [
+          "ManageLinkedExile",
+          "ManageLinkedExileSet",
+          "ManageMonarchExile"
+        ],
+        "reason": "ManageLinkedExile keeps or releases the objects of one source, ManageLinkedExileSet returns a set together when the source leaves the battlefield, and ManageMonarchExile returns it when an opponent becomes the monarch (rule 610.3). The end of the exile is a candidate operand of ManageLinkedExileSet."
       },
       {
         "id": "ActionKind::prefix:May",
@@ -1174,15 +1250,86 @@
         "members": [
           "MoveAttachedObject",
           "MoveHandsToLibraries",
+          "MoveResolvingSpell",
           "MoveTargetsToRegionInChosenOrder"
-        ]
+        ],
+        "reason": "MoveResolvingSpell moves the resolving spell now, in place of its move to the graveyard (rule 608.2n). The other kinds move an attached object, whole hands, or announced targets in a chosen order."
+      },
+      {
+        "id": "ActionKind::prefix:Offer",
+        "members": [
+          "OfferAttackingCopiesForOtherOpponents",
+          "OfferCraftedCreatureAttacking",
+          "OfferPlays"
+        ],
+        "reason": "The first creates token copies that attack the other opponents (myriad, rule 702.116a), the second is the one optional attacking entry that a single crafted-card procedure makes after a sacrifice, and the third offers to cast or play cards while an ability resolves (rule 608.2g). They share only the question to a player."
+      },
+      {
+        "id": "ActionKind::prefix:Perpetual",
+        "members": [
+          "PerpetualAbility",
+          "PerpetualAnyMana",
+          "PerpetualCharacteristic",
+          "PerpetualCost",
+          "PerpetualKeyword",
+          "PerpetualPowerToughness",
+          "PerpetualSubtype"
+        ],
+        "reason": "Each writes a change of a digital card record. PerpetualPowerToughness takes two numbers and PerpetualSubtype takes a subtype. PerpetualKeyword, PerpetualCost, PerpetualAnyMana and PerpetualAbility take one integer and could be codes of PerpetualCharacteristic; they are real duplicates of its shape and candidates to merge."
       },
       {
         "id": "ActionKind::prefix:Phase",
         "members": [
           "PhaseOutAttachedObjectUntilNextUntap",
           "PhaseOutControlledPermanents",
+          "PhaseOutObjects",
           "PhaseOutUntilSourceLeaves"
+        ]
+      },
+      {
+        "id": "ActionKind::prefix:Place",
+        "members": [
+          "PlaceRandomMissingCounter",
+          "PlaceTargetAtLibraryBottom",
+          "PlaceTargetInLibraryFromTop"
+        ]
+      },
+      {
+        "id": "ActionKind::prefix:Plot",
+        "members": [
+          "PlotCard",
+          "PlotExiledCards",
+          "PlotLibraryTop"
+        ],
+        "reason": "PlotCard is the special action from the hand (rule 702.170a), PlotExiledCards gives cards in exile the plotted status (rule 702.170c), and PlotLibraryTop exiles and plots the top card of a library. The last one is a move and PlotExiledCards, so it is a candidate to remove."
+      },
+      {
+        "id": "ActionKind::prefix:Put",
+        "members": [
+          "PutAttackingPlayer",
+          "PutAttackingWithChoice",
+          "PutEntryCounters",
+          "PutResolvingSpellOnLibraryBottom",
+          "PutTappedAttacking",
+          "PutTurnedFaceUpCounters"
+        ],
+        "reason": "PutAttackingPlayer names the player that the creature attacks, PutAttackingWithChoice asks for the player or permanent, and PutTappedAttacking takes the attacked player from the returned attacker (rule 508.4a). The three are candidates to merge with the attacked player as an operand."
+      },
+      {
+        "id": "ActionKind::prefix:Repeat",
+        "members": [
+          "RepeatCoinFlipDamage",
+          "RepeatProcess",
+          "RepeatProcessCapped"
+        ],
+        "reason": "RepeatProcess goes back to the start of the instructions and RepeatProcessCapped does so for a stated number of runs (rule 608.2c). RepeatProcess is a candidate to merge into it. RepeatCoinFlipDamage is an older action for one flip and its damage, and a repeated process can express it."
+      },
+      {
+        "id": "ActionKind::prefix:Return",
+        "members": [
+          "ReturnCardTransformed",
+          "ReturnCraftedSource",
+          "ReturnTargetAndOwnedAurasToOwnersHands"
         ]
       },
       {
@@ -1200,6 +1347,16 @@
           "TokenCreationAttached",
           "TokenCreationWithSourceAttachment"
         ]
+      },
+      {
+        "id": "ActionKind::prefix:Turn",
+        "members": [
+          "TurnExiledCardsFaceUp",
+          "TurnFaceDown",
+          "TurnSourceFaceUp",
+          "TurnSourceFaceUpWithPlusOneCounter"
+        ],
+        "reason": "TurnExiledCardsFaceUp turns cards in exile (rule 406.3). TurnSourceFaceUp turns the face-down permanent that is the source (rule 708.11). The kind with the counter adds one +1/+1 counter in the same event and is a candidate to merge as an operand of TurnSourceFaceUp. TurnFaceDown turns a permanent face down (rule 708.2a) and has no other way to be expressed."
       },
       {
         "id": "EffectSpec::prefix:Add",
@@ -1483,6 +1640,8 @@
       "ActionKind::MayCreateObjectCombatDamagePrevention",
       "ActionKind::MayMoveObject",
       "ActionKind::MillAllThenReturnEvenCreature",
+      "ActionKind::MillUntilAndReanimate",
+      "ActionKind::MoveAttachedObject",
       "ActionKind::MoveHandsAndGraveyardsToLibraries",
       "ActionKind::MoveTargetsToRegionInChosenOrder",
       "ActionKind::OfferCraftedCreatureAttacking",
@@ -1495,6 +1654,7 @@
       "ActionKind::PhaseOutControlledPermanents",
       "ActionKind::PhaseOutUntilSourceLeaves",
       "ActionKind::Phasing",
+      "ActionKind::PlaceRandomMissingCounter",
       "ActionKind::PlotLibraryTop",
       "ActionKind::PositionAttachedObjectInLibrary",
       "ActionKind::PrepareObject",
@@ -1519,11 +1679,15 @@
       "ActionKind::RevealCreatureWithCountersAndHexproof",
       "ActionKind::RevealHandSpellDiscardByChooser",
       "ActionKind::RevealedDraw",
+      "ActionKind::SampleFixedCoinBatch",
+      "ActionKind::SampleUncalledCoinsPerObject",
       "ActionKind::ScheduleCancellableProgram",
       "ActionKind::SearchBasicLandToBattlefield",
       "ActionKind::ShieldObjectFromChosenSource",
       "ActionKind::ShuffleHandIntoLibrary",
       "ActionKind::SolveCase",
+      "ActionKind::SpecialDamagePrevention",
+      "ActionKind::StartCalledCoinSeries",
       "ActionKind::SubsetPhaseOut",
       "ActionKind::TapLandsControlledByTargetPlayer",
       "ActionKind::TapTargetForManaValue",
@@ -1535,22 +1699,34 @@
       "ActionKind::WinIfArtifactNameGroupAtLeast",
       "EffectSpec::AcquireControlOfRelatedObjects",
       "EffectSpec::ActivatedAbilitiesFromCards",
+      "EffectSpec::AddControllerManaFromObjectManaValue",
       "EffectSpec::AddSourceCountersEqualToCapturedDamage",
       "EffectSpec::AdditionalSacrificeSwampPerBlackManaSymbol",
       "EffectSpec::AdvanceClassLevel",
       "EffectSpec::AnimateObjectSet",
       "EffectSpec::AnteDiscardHandDrawSeven",
       "EffectSpec::AnteExchangeTargetWithLibraryTop",
+      "EffectSpec::ApplyPlayerCounters",
       "EffectSpec::ArmCounterCleanup",
+      "EffectSpec::AssignDesignation",
+      "EffectSpec::AttachTargetToTarget",
       "EffectSpec::AttachedObjectDamage",
+      "EffectSpec::AttackingTokenBatchWithDelayedSacrifice",
+      "EffectSpec::AuraReturn",
       "EffectSpec::BatchOptionalSacrificeOrDamage",
       "EffectSpec::BecomeCopyTargetCreature",
       "EffectSpec::BecomeSaddled",
+      "EffectSpec::BinaryBranch",
       "EffectSpec::CanBlockAnyNumber",
+      "EffectSpec::CantBeRegeneratedUntilEndOfTurn",
+      "EffectSpec::ChangeCombatMembership",
       "EffectSpec::ChangeResolutionObjectOwner",
       "EffectSpec::CharacteristicModifierChoice",
       "EffectSpec::ChooseStoredInteger",
       "EffectSpec::ChosenCardTypeSpellCostReduction",
+      "EffectSpec::ChosenDiscard",
+      "EffectSpec::Cloak",
+      "EffectSpec::Conditional",
       "EffectSpec::ConditionalSourceGraveyardReturn",
       "EffectSpec::Connive",
       "EffectSpec::ControlOpponentToPlayChosenHandCard",
@@ -1562,29 +1738,48 @@
       "EffectSpec::CopiedCardCastThenConvertSource",
       "EffectSpec::CopyObject",
       "EffectSpec::CopyTargetSpell",
+      "EffectSpec::CounterTargetUnlessControllerPays",
       "EffectSpec::CountersOrToken",
       "EffectSpec::CraftColorsMana",
       "EffectSpec::CraftReturnTransformed",
+      "EffectSpec::CreateDelayedZoneChangeTrigger",
       "EffectSpec::CreateDyingCreatureExileReplacement",
       "EffectSpec::CreateLifePaidManaPermission",
+      "EffectSpec::CreateRuleEffect",
+      "EffectSpec::CreateToken",
       "EffectSpec::CreateTokenWithAttachmentCounters",
       "EffectSpec::DamageEachPlayerUnlessPaid",
+      "EffectSpec::DealDamage",
       "EffectSpec::DealPowerDamageToTargetAndPreventCombatDamage",
+      "EffectSpec::DefineCharacteristics",
+      "EffectSpec::DelayedTrigger",
+      "EffectSpec::DestroyObject",
+      "EffectSpec::DestroyObjectSet",
+      "EffectSpec::DestroyRelatedObjects",
       "EffectSpec::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount",
       "EffectSpec::DetachAttachedObject",
       "EffectSpec::DiscardOneThenDraw",
       "EffectSpec::DiscardUnlessWaterbend",
+      "EffectSpec::Discover",
       "EffectSpec::DistributeCounters",
+      "EffectSpec::DrainOpponentLife",
       "EffectSpec::DrawRevealDiscardUnlessCardTypes",
       "EffectSpec::EachPlayerDiscardHandThenDraw",
       "EffectSpec::EachPlayerShuffleHandGraveyardThenDraw",
       "EffectSpec::EmptyTargetPlayerManaPool",
       "EffectSpec::EntersChooseCharacteristics",
       "EffectSpec::EntersChooseStoredInteger",
+      "EffectSpec::EntersChooseValues",
       "EffectSpec::EntersLoseControllerLifeTotal",
+      "EffectSpec::EntersTapped",
+      "EffectSpec::EntersWithCounters",
+      "EffectSpec::EntersWithVariableCounters",
       "EffectSpec::EqualizeLandsHandsCreatures",
+      "EffectSpec::EvenlyDividedDamage",
       "EffectSpec::ExileNonlandForEnergyCastFromHand",
       "EffectSpec::ExileTargetGainLifeEqualPower",
+      "EffectSpec::Exploit",
+      "EffectSpec::ExploitPayoff",
       "EffectSpec::Explore",
       "EffectSpec::FlipSource",
       "EffectSpec::ForbidLandBattlefieldEntry",
@@ -1594,63 +1789,96 @@
       "EffectSpec::ForcedLandManaTransfer",
       "EffectSpec::GainLifeEqualToDamageByPermanentTypeThisTurn",
       "EffectSpec::GainLifeThenDamageControllerCreatureEqualToControllerDamageThisTurn",
+      "EffectSpec::Gift",
+      "EffectSpec::GiveAbility",
       "EffectSpec::HandCreatureCombatEntry",
       "EffectSpec::Haunt",
       "EffectSpec::Hideaway",
       "EffectSpec::JobSelect",
       "EffectSpec::LandPlayAllowance",
       "EffectSpec::LandwalkDoesNotApply",
+      "EffectSpec::LibraryTop",
       "EffectSpec::LifePaymentOnEntry",
+      "EffectSpec::LinkedObjectControlLossSacrifice",
       "EffectSpec::LookAtHandAndChooseDiscard",
       "EffectSpec::MayAttachObject",
       "EffectSpec::MayCastCreatureCardFaceDown",
       "EffectSpec::MillAllThenReturnEvenCreature",
+      "EffectSpec::ModifyCharacteristicsOfSet",
       "EffectSpec::ModifyRelatedObjects",
       "EffectSpec::ModifySupertype",
       "EffectSpec::MorphCostIncrease",
+      "EffectSpec::MoveAttachedObject",
       "EffectSpec::MoveChosenCounterBetweenTargets",
+      "EffectSpec::MoveObjectSet",
+      "EffectSpec::MoveResolutionObject",
       "EffectSpec::MoveSourceThen",
       "EffectSpec::MoveTargetGroupToRegionInChosenOrder",
       "EffectSpec::MustBeBlockedByAllFlying",
+      "EffectSpec::ObjectSetZoneChange",
+      "EffectSpec::ObjectValueChange",
+      "EffectSpec::OmitDrawStep",
+      "EffectSpec::OptionalDraw",
       "EffectSpec::OrderRegionCardsIntoRegion",
       "EffectSpec::PartitionDefendersAndRestrictBlocks",
       "EffectSpec::PhaseOutAttachedObjectUntilNextUntap",
       "EffectSpec::PhaseOutUntilSourceLeaves",
+      "EffectSpec::Phasing",
       "EffectSpec::PlaceCountersOnSet",
       "EffectSpec::PlaySubgame",
+      "EffectSpec::PlayerLosesGame",
       "EffectSpec::PlayerMayDraw",
       "EffectSpec::PlotLibraryTop",
       "EffectSpec::PositionAttachedObjectInLibrary",
       "EffectSpec::PowerToughnessBySourceCounters",
       "EffectSpec::PrepareObject",
+      "EffectSpec::PreventDamage",
+      "EffectSpec::Pump",
       "EffectSpec::PumpPowerByTargetPower",
       "EffectSpec::PutCounterSetBasicLandType",
       "EffectSpec::RampageGrant",
+      "EffectSpec::Regenerate",
       "EffectSpec::RegionCardSelection",
+      "EffectSpec::RelatedObjectsGainKeyword",
       "EffectSpec::RelocateTokensCreatedBySource",
+      "EffectSpec::RemoveKeyword",
       "EffectSpec::RemoveKeywordFromAttachedWhileSource",
       "EffectSpec::RepeatCoinFlipDamageUntilBothHeads",
       "EffectSpec::RepeatedRegionCardChoiceWithOptionalManaPayment",
       "EffectSpec::ReplaceBlockDeclarationWithRandomPiles",
+      "EffectSpec::ReplaceDamage",
+      "EffectSpec::ReplacementEffect",
       "EffectSpec::RequireAttackAtPlayer",
       "EffectSpec::ResolveLandDestructionPayment",
       "EffectSpec::ResourcePayment",
+      "EffectSpec::ResourceSequence",
       "EffectSpec::ReturnCapturedObjectAndSacrificeOnSourceControlLoss",
       "EffectSpec::ReturnTargetAndAttachedAurasToOwnersHands",
       "EffectSpec::Reveal",
       "EffectSpec::RevealHandSpellDiscard",
       "EffectSpec::RevealTargetHandAndDealDamageForWhiteCards",
       "EffectSpec::RevealedDrawDeniableForLife",
+      "EffectSpec::SacrificeBoundObject",
+      "EffectSpec::SacrificeObjectSet",
       "EffectSpec::SacrificedCreaturesPowerDamageAndExile",
+      "EffectSpec::ScalarValueChoice",
+      "EffectSpec::ScaleCharacteristics",
+      "EffectSpec::ScaleCharacteristicsByCounters",
       "EffectSpec::ScheduleEffectUnlessPaid",
       "EffectSpec::ScheduleObjectSetDestroy",
       "EffectSpec::ScheduleSourceMove",
       "EffectSpec::ScheduledSpellAbility",
+      "EffectSpec::SearchRegion",
       "EffectSpec::SelectedLibraryEffects",
       "EffectSpec::SelectedPlayersLoseLifeFraction",
       "EffectSpec::SelfSpellCostReductionIfControllerAttacked",
+      "EffectSpec::SetBasicLandTypeUntilSourceLeaves",
+      "EffectSpec::SetChosenObjectsTapped",
+      "EffectSpec::SetController",
       "EffectSpec::SetControllerToUniqueGreatestLifePlayer",
+      "EffectSpec::SetTapped",
       "EffectSpec::ShuffleHandsThenDraw",
+      "EffectSpec::ShuffleRegion",
       "EffectSpec::Soulbond",
       "EffectSpec::SourceCounterDamage",
       "EffectSpec::SourceOwnerLosesHalfLifeRoundedUp",
@@ -1658,14 +1886,19 @@
       "EffectSpec::SpellCostReductionWhenTargetingSource",
       "EffectSpec::StaticAdditionalBlockCapacity",
       "EffectSpec::StaticAttachedBlockableOnlyByWalls",
+      "EffectSpec::StaticAttachedCanAttackAsThoughHaste",
       "EffectSpec::StaticAttachedCanAttackAsThoughNoDefender",
       "EffectSpec::StaticAttachedMustBeBlockedByAllAble",
       "EffectSpec::StaticAttachedPowerToughnessHalfControllerBasicLands",
+      "EffectSpec::StaticAttachedProtectionFromColor",
       "EffectSpec::StaticAttacksEachCombatIfAble",
       "EffectSpec::StaticCantLoseForLifeTotal",
+      "EffectSpec::StaticControl",
       "EffectSpec::StaticCounterBackedSelfPrevention",
+      "EffectSpec::StaticDamageInterception",
       "EffectSpec::StaticLandwalkSubtype",
       "EffectSpec::StaticManaSpendAs",
+      "EffectSpec::StaticMaximumHandSize",
       "EffectSpec::StaticOptionalSkipTurnWhileTapped",
       "EffectSpec::StaticOriginalExpansionActionRestriction",
       "EffectSpec::StaticPlayersSkipUntapSteps",
@@ -1679,6 +1912,9 @@
       "EffectSpec::TargetToughnessConditionalPump",
       "EffectSpec::ThisTurnDrawnCardsLifeSettlement",
       "EffectSpec::TokenCopyWithKeywordException",
+      "EffectSpec::TokenCreationAttached",
+      "EffectSpec::TriggerPlayerChange",
+      "EffectSpec::UpkeepAttachedControllerDamage",
       "EffectSpec::WallEvasionUntilEndOfTurn",
       "EffectSpec::WinIfArtifactNameGroupAtLeast"
     ],

@@ -5,7 +5,7 @@ const ISLAND: &str = "b2c6aa39-2d2a-459c-a555-fb48ba993373";
 
 #[test]
 fn heterogeneous_fixed_sources_match_the_exhaustive_oracle() {
-    let pack = CardPack::from_artifact(SUPPORTED_CARDPACK).expect("supported pack");
+    let pack = CardPack::supported_playtest().expect("supported pack");
     let sources = [MOUNTAIN, SOL_RING, ISLAND, MOUNTAIN, SOL_RING, ISLAND];
     let (engine, subject) = build_engine(&pack, &sources, 0).expect("mixed fixture");
     let selected = engine
@@ -58,7 +58,7 @@ fn heterogeneous_fixed_sources_match_the_exhaustive_oracle() {
 
 #[test]
 fn thirty_two_mixed_sources_search_groups_without_exhausting_the_limit() {
-    let pack = CardPack::from_artifact(SUPPORTED_CARDPACK).expect("supported pack");
+    let pack = CardPack::supported_playtest().expect("supported pack");
     let sources = [MOUNTAIN, SOL_RING]
         .into_iter()
         .cycle()

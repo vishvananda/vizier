@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.stack_copies.retarget_to_the_source";
+case = "Spellskite takes the target of a spell without a choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "retarget"];
+covers = ["115.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "e0aa6ce0-ca31-433b-ac6c-32b8675cdb71" as $skite { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $bear hold;
+  A pass priority;
+  B activate $skite ability printed 1 targeting $bolt hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

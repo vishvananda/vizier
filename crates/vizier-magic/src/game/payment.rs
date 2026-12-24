@@ -57,6 +57,8 @@ pub(super) struct ManaSourcePaymentPlan {
     pub zone_change_batches: Vec<Vec<ZoneChangeRequest>>,
     pub mana_activations: Vec<super::command::ManaActivationObservation>,
     pub delve: Vec<ObjectId>,
+    /// Random discards that pay a resolution cost list.
+    pub(super) random_discards: Vec<super::random_discard::RandomDiscardInstruction>,
     pub(super) forecast_source: Option<crate::state::LastKnownId>,
     pub(super) ordered_source_ends: Vec<(usize, usize)>,
     pub(super) ordered_departures: BTreeMap<ObjectId, crate::state::LastKnownId>,
@@ -64,6 +66,13 @@ pub(super) struct ManaSourcePaymentPlan {
 
 #[path = "payment_ordered_commit.rs"]
 mod ordered_commit;
+
+#[derive(Clone, Copy)]
+enum PlanGoal {
+    Find,
+    Check,
+}
+
 /// The sources a payment plan starts from: those already activated, the
 /// special sources already used, and those it must leave untouched.
 #[derive(Default, Clone, Copy)]
@@ -264,8 +273,8 @@ impl MagicEngine {
         choices: &StackChoices,
         sources: &[ManaAbilityActivation],
     ) -> MagicOutcome {
-        if super::resolution_evaluation::waterbend::current(self).is_some() {
-            return super::resolution_evaluation::waterbend::finish(
+        if super::resolution_evaluation::mana_payment::current(self).is_some() {
+            return super::resolution_evaluation::mana_payment::finish(
                 self,
                 meta,
                 subject.object(),
@@ -520,7 +529,7 @@ impl MagicEngine {
         special_sources: &[crate::state::EffectId],
         protected_sources: &[ObjectId],
     ) -> Option<Vec<ManaAbilityActivation>> {
-        self.with_plan_request(
+        self.payment_plan(
             player,
             subject,
             requirements,
@@ -530,9 +539,8 @@ impl MagicEngine {
                 protected_sources,
                 reserved_tap: None,
             },
-            super::payment_search::find_plan,
+            PlanGoal::Find,
         )
-        .flatten()
     }
 
     /// Whether some plan pays `requirements` for the subject from untouched
@@ -543,26 +551,25 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         requirements: &[ManaRequirement],
     ) -> bool {
-        self.with_plan_request(
+        self.payment_plan(
             player,
             subject,
             requirements,
             PlanSources::default(),
-            super::payment_search::plan_exists,
+            PlanGoal::Check,
         )
-        .unwrap_or(false)
+        .is_some()
     }
 
-    /// Builds the plan request for a subject's payment and runs `search` on
-    /// it; none when the pool after the selected activations is unknown.
-    fn with_plan_request<R>(
+    /// A check may return an empty witness. Only Find needs the actual sources.
+    fn payment_plan(
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,
         requirements: &[ManaRequirement],
         sources: PlanSources<'_>,
-        search: impl FnOnce(&super::payment_search::PlanRequest<'_>) -> R,
-    ) -> Option<R> {
+        goal: PlanGoal,
+    ) -> Option<Vec<ManaAbilityActivation>> {
         let PlanSources {
             selected,
             special_sources,
@@ -575,21 +582,9 @@ impl MagicEngine {
             selected,
             special_sources,
         )?;
-        let available = self
-            .payment_mana_candidates(player, subject, false)
-            .into_iter()
-            .filter(|activation| {
-                self.mana_source_compatible_with_sequence(*activation, selected)
-                    && self.mana_source_compatible_with_additional_cost(*activation)
-                    && (reserved_tap != Some(activation.source)
-                        || self.mana_source_compatible_with_cost_tap(*activation))
-            })
-            .collect::<Vec<_>>();
         let spend_kind = self.mana_spend_kind_for_subject(subject);
         let unlimited_mana = self.unlimited_mana_for(player);
         let permissions = self.mana_spend_permissions_for_subject(player, subject);
-        let activation_permissions = self.mana_spend_permissions(player);
-        let static_cost_sources = self.static_cost_source_candidates();
         let required_taps = self
             .in_flight
             .as_ref()
@@ -601,7 +596,40 @@ impl MagicEngine {
                 _ => None,
             })
             .unwrap_or_default();
-        Some(search(&super::payment_search::PlanRequest {
+        // The existing pool is the unique zero-additional-source plan.
+        // Check it before enumerating or costing battlefield activations.
+        // An untap cost can still require an activation on a specific source.
+        if required_taps.is_empty()
+            && let Some(payment) = super::mana::spend_mana(
+                &base_pool,
+                requirements,
+                &spend_kind,
+                &permissions,
+                unlimited_mana,
+            )
+        {
+            return Some(match goal {
+                PlanGoal::Find => {
+                    super::payment_search::completed_sources(selected.to_vec(), &payment.record)
+                }
+                PlanGoal::Check => Vec::new(),
+            });
+        }
+        let available = self
+            .payment_mana_candidates(player, subject, false)
+            .into_iter()
+            .filter(|activation| {
+                self.mana_source_compatible_with_sequence(*activation, selected)
+                    && self.mana_source_compatible_with_additional_cost(*activation)
+                    && (reserved_tap != Some(activation.source)
+                        || self.mana_source_compatible_with_cost_tap(*activation))
+            })
+            .collect::<Vec<_>>();
+        let activation_permissions = self.mana_spend_permissions(player);
+        let static_cost_sources = self.static_cost_source_candidates();
+        let ranks = super::payment_rank::SourceRanks::new(player, protected_sources);
+        let request = super::payment_search::PlanRequest {
+            ranks: &ranks,
             engine: self,
             player,
             subject,
@@ -613,10 +641,13 @@ impl MagicEngine {
             activation_permissions: &activation_permissions,
             selected,
             base_pool: &base_pool,
-            protected_sources,
             static_cost_sources: &static_cost_sources,
             required_taps: &required_taps,
-        }))
+        };
+        match goal {
+            PlanGoal::Find => super::payment_search::find_plan(&request),
+            PlanGoal::Check => super::payment_search::plan_exists(&request).then(Vec::new),
+        }
     }
 
     pub(super) fn can_pay_with_special_sources(
@@ -730,14 +761,15 @@ impl MagicEngine {
                     return false;
                 };
                 let _span = crate::state::profile::span("mana_spend");
-                super::mana::spend_mana(
-                    &player_state.mana,
-                    &requirements,
-                    &self.mana_spend_kind_for_activation_source(activation.source),
-                    &permissions,
-                    self.unlimited_mana_for(player),
-                )
-                .is_some()
+                requirements.is_empty()
+                    || super::mana::spend_mana(
+                        &player_state.mana,
+                        &requirements,
+                        &self.mana_spend_kind_for_activation_source(activation.source),
+                        &permissions,
+                        self.unlimited_mana_for(player),
+                    )
+                    .is_some()
                     || may_open_payment
                         && *payment_plans
                             .entry((activation.source, activation.ability_ordinal))
@@ -787,6 +819,16 @@ impl MagicEngine {
         } else {
             Vec::new()
         };
+        // A mana activation is neither a spell with its own reduction
+        // nor a commander cast. Only battlefield modifiers and the ability's
+        // own text can change its cost.
+        let adjusts_itself = ability
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.cost_adjustment.is_some());
+        if !adjusts_itself && static_cost_sources.is_empty() && !crate::state::verifying_memos() {
+            return Some(requirements);
+        }
         self.apply_static_cost_modifiers_from_sources(
             super::in_flight::InFlightSubject::ActivatedAbility(super::AbilityActivation {
                 source: activation.source,
@@ -806,6 +848,9 @@ impl MagicEngine {
         subject: super::in_flight::InFlightSubject,
         sources: &[ManaAbilityActivation],
     ) -> Option<Vec<ManaUnit>> {
+        if sources.is_empty() {
+            return Some(self.player(player)?.mana.clone());
+        }
         let key = super::payment_memo::key_for(self, player, subject, sources);
         if let super::payment_memo::Remembered::Known(pool) =
             super::payment_memo::pool(&self.state, player, key)
@@ -830,9 +875,6 @@ impl MagicEngine {
     ) -> Option<Vec<ManaUnit>> {
         let player_state = self.player(player)?;
         let mut mana = player_state.mana.clone();
-        if sources.is_empty() {
-            return Some(mana);
-        }
         let available = self.payment_mana_candidates(
             player,
             subject,
@@ -852,7 +894,7 @@ impl MagicEngine {
             sources,
             rewards,
             &mut mana,
-            delve::applies(self, subject),
+            delve::applies(self, player, subject),
         )
         .ok()?;
         Some(mana)
@@ -935,7 +977,7 @@ impl MagicEngine {
         {
             return Vec::new();
         }
-        let dependent = delve::applies(self, subject).then(|| {
+        let dependent = delve::applies(self, player, subject).then(|| {
             selected
                 .iter()
                 .filter_map(|source| delve::from_mana_sacrifice(self, player, *source))
@@ -952,16 +994,17 @@ impl MagicEngine {
                     }
                     && self
                         .mana_activation_requirements(*activation)
-                        .and_then(|requirements| {
-                            super::mana::spend_mana(
-                                &mana,
-                                &requirements,
-                                &self.mana_spend_kind_for_activation_source(activation.source),
-                                &permissions,
-                                self.unlimited_mana_for(player),
-                            )
+                        .is_some_and(|requirements| {
+                            requirements.is_empty()
+                                || super::mana::spend_mana(
+                                    &mana,
+                                    &requirements,
+                                    &self.mana_spend_kind_for_activation_source(activation.source),
+                                    &permissions,
+                                    self.unlimited_mana_for(player),
+                                )
+                                .is_some()
                         })
-                        .is_some()
             })
             .collect()
     }
@@ -973,6 +1016,8 @@ impl MagicEngine {
     ) -> bool {
         !selected.iter().any(|prior| {
             delve::source_key(*prior) == delve::source_key(activation)
+                // A card's mana ability moves it, so delve cannot also.
+                || prior.source == activation.source && self.is_zone_card(prior.source)
                 || (!delve::is_delve(activation)
                     && self.mana_activation_disposes_object(*prior, activation.source))
                 || activation
@@ -1000,21 +1045,30 @@ impl MagicEngine {
         rewards: Option<&super::PaymentTriggeredMana>,
         mana: &mut Vec<ManaUnit>,
     ) -> Result<ManaSourcePaymentPlan, CommandRejection> {
-        if sources
-            .iter()
-            .filter(|source| waterbend::is_waterbend(**source))
-            .count()
-            > usize::try_from(waterbend::maximum(self, subject).unwrap_or(0)).unwrap_or(usize::MAX)
-        {
-            return Err(CommandRejection::CannotPay);
-        }
-        let available = self.payment_mana_candidates(
-            player,
-            subject,
-            sources
+        // Only selected abilities need validation against the battlefield.
+        // Forecast and special sources still contribute to an empty selection.
+        let available = if sources.is_empty() {
+            Vec::new()
+        } else {
+            let helpers = sources
                 .iter()
-                .any(|activation| activation.sacrifice.is_some()),
-        );
+                .filter(|source| waterbend::is_waterbend(**source))
+                .count();
+            if helpers != 0
+                && helpers
+                    > usize::try_from(waterbend::maximum(self, subject).unwrap_or(0))
+                        .unwrap_or(usize::MAX)
+            {
+                return Err(CommandRejection::CannotPay);
+            }
+            self.payment_mana_candidates(
+                player,
+                subject,
+                sources
+                    .iter()
+                    .any(|activation| activation.sacrifice.is_some()),
+            )
+        };
         let mut plan = sources::prepare(
             self,
             player,
@@ -1056,6 +1110,17 @@ impl MagicEngine {
         let (super::in_flight::InFlightSubject::Cast(object)
         | super::in_flight::InFlightSubject::CastBack(object)) = subject
         else {
+            if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+                && self.activation_has_generic_hybrid(activation)
+            {
+                return Some(
+                    self.phyrexian_payment_options(subject, choices)?
+                        .into_iter()
+                        .filter(|(_, _, life)| *life == 0)
+                        .map(|(requirements, modifiers, _)| (requirements, modifiers))
+                        .collect(),
+                );
+            }
             return Some(vec![
                 self.requirements_with_static_modifiers(subject, choices)?,
             ]);
@@ -1112,48 +1177,6 @@ impl MagicEngine {
             .payable_reference_face_mana_cost(&ObjectReference::Live(object))
     }
 
-    pub(super) fn activation_cost_paying_phyrexian_life(
-        &self,
-        activation: super::AbilityActivation,
-        choices: &StackChoices,
-    ) -> Option<(
-        Vec<ManaRequirement>,
-        u32,
-        super::cost_increase::AppliedStaticCostModifiers,
-    )> {
-        let ability = self.effective_activated_ability_definition(
-            activation.source,
-            activation.ability_ordinal,
-        )?;
-        let mut result = self.pack.locked_activation_cost_paying_phyrexian_life(
-            ability,
-            &choices.variables,
-            self.activation_dynamic_mana_cost(activation.source, ability),
-        )?;
-        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
-        let modifiers = self.apply_static_cost_modifiers(subject, choices, &mut result.0)?;
-        Some((result.0, result.1, modifiers))
-    }
-
-    pub(super) fn activation_requirements_with_life_option(
-        &self,
-        activation: super::AbilityActivation,
-        choices: &StackChoices,
-        pay_phyrexian_life: bool,
-    ) -> Option<(
-        Vec<ManaRequirement>,
-        u32,
-        super::cost_increase::AppliedStaticCostModifiers,
-    )> {
-        if pay_phyrexian_life {
-            self.activation_cost_paying_phyrexian_life(activation, choices)
-        } else {
-            let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
-            self.requirements_with_static_modifiers(subject, choices)
-                .map(|(requirements, modifiers)| (requirements, 0, modifiers))
-        }
-    }
-
     pub(super) fn phyrexian_life_payment_plan(
         &self,
         player: PlayerId,
@@ -1191,19 +1214,23 @@ impl MagicEngine {
         Vec<ManaRequirement>,
         super::cost_increase::AppliedStaticCostModifiers,
     )> {
-        if let Some(request) = super::resolution_evaluation::waterbend::current(self) {
+        if let Some(request) = super::resolution_evaluation::mana_payment::current(self) {
             return Some((
-                vec![ManaRequirement::Generic(CheckedI64::new(i64::from(
-                    request.cost,
-                )))],
+                request.cost.clone(),
                 super::cost_increase::AppliedStaticCostModifiers::default(),
             ));
         }
         if let InFlightSubject::ActivatedAbility(activation) = subject
             && super::morph::is_cast_subject(self, activation)
         {
+            let caster = self
+                .in_flight
+                .as_ref()
+                .filter(|action| action.subject == subject)
+                .map(|action| action.meta.player)
+                .or_else(|| self.priority_holder())?;
             return Some((
-                super::morph::cast_requirements(),
+                super::spell_change::face_down_requirements(self, caster, activation.source)?,
                 super::cost_increase::AppliedStaticCostModifiers::default(),
             ));
         }
@@ -1227,15 +1254,7 @@ impl MagicEngine {
                     )
                 }),
             super::in_flight::InFlightSubject::ResolutionAbility(object) => {
-                super::resolution_evaluation::waterbend::current(self)
-                    .map(|request| {
-                        vec![ManaRequirement::Generic(CheckedI64::new(i64::from(
-                            request.cost,
-                        )))]
-                    })
-                    .or_else(|| {
-                        super::counter_unless_paid::resolution_ability_requirements(self, object)
-                    })
+                super::counter_unless_paid::resolution_ability_requirements(self, object)
                     .or_else(|| {
                         super::draw_choose_cards_pay_life::payment_life(self, subject)
                             .map(|_| Vec::new())
@@ -1297,6 +1316,7 @@ impl MagicEngine {
             | super::in_flight::InFlightSubject::TurnUntap(_)
             | super::in_flight::InFlightSubject::TriggerPlacement(_)
             | super::in_flight::InFlightSubject::TurnBoundary
+            | super::in_flight::InFlightSubject::ReturnEntry(_)
             | super::in_flight::InFlightSubject::OpeningHand
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment => None,
@@ -1380,6 +1400,7 @@ impl MagicEngine {
             return true;
         }
         let reserved_tap = super::graveyard_power_cast::selected_tap(self, subject, choices);
+        let help = waterbend::form_help(self, player, subject, choices);
         self.additional_costs_have_completion(player, subject, choices)
             && self
                 .requirements_options_with_static_modifiers(
@@ -1390,9 +1411,10 @@ impl MagicEngine {
                 )
                 .is_some_and(|options| {
                     options.iter().any(|(requirements, _)| {
+                        let requirements = &waterbend::without_help(requirements, help);
                         self.subject_pool_can_pay_requirements(player, subject, requirements)
                             || self
-                                .with_plan_request(
+                                .payment_plan(
                                     player,
                                     subject,
                                     requirements,
@@ -1400,9 +1422,9 @@ impl MagicEngine {
                                         reserved_tap,
                                         ..PlanSources::default()
                                     },
-                                    super::payment_search::plan_exists,
+                                    PlanGoal::Check,
                                 )
-                                .unwrap_or(false)
+                                .is_some()
                             || self.can_pay_with_special_sources(player, subject, requirements)
                             || assist::could_pay(self, player, subject, requirements)
                     })

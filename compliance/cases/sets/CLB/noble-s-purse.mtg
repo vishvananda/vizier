@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.noble-s-purse";
+case = "The Purse enters with three coin counters, and once untapped it taps and spends one counter for a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Noble's Purse"];
+covers = ["614.1c", "602.2b", "122.1", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "f3f10173-fead-48a2-9726-a4e7efec3951" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $tw targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tw choice 0 = untap;
+  A activate $card ability printed 2;
+}

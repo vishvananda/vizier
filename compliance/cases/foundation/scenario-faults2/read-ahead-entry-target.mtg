@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.scenario-faults2.read-ahead-entry-opens-targets";
+case = "The chapter trigger that follows a read ahead choice can get its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Love Song of Night and Day"];
+covers = ["702.155a", "714.2b", "714.4", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9b87b4cd-4fb9-4bb3-b4c0-de1fcc6f44a2" as $saga { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $saga;
+  A choose for $saga choice 0 = 3;
+  A choose for $saga choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+}

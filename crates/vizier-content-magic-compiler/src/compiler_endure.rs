@@ -1,16 +1,7 @@
 //! Magic's vocabulary for the shared counters-or-token effect (CR 701.63).
 use crate::{AbilityKind, AbilitySpec, CounterKind, EffectPrimitive, EffectRecipient, EffectSpec};
 
-pub(super) fn endure(amount: u16) -> EffectSpec {
-    EffectSpec::Primitive(EffectPrimitive::CountersOrToken {
-        recipient: EffectRecipient::Source,
-        counter: CounterKind::PlusOnePlusOne,
-        amount,
-        token: spirit_token(amount),
-    })
-}
-
-fn spirit_token(amount: u16) -> crate::TokenSpec {
+pub(crate) fn spirit_token(amount: u16) -> crate::TokenSpec {
     crate::compiler_token::creature_token(
         "Spirit Token",
         vec![crate::ManaColor::White],

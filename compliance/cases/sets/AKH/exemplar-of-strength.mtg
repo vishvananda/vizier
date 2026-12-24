@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AKH.exemplar-of-strength";
+case = "Exemplar of Strength gets three -1/-1 counters and removes one for one life when it attacks, but a copy without counters gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Exemplar of Strength"];
+covers = ["603.6a", "122.1a", "608.2c", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f732873e-0b34-4ccc-8b4c-9f02463ba57b" as $card { owner = A; zone = hand; }
+  card oracle "f732873e-0b34-4ccc-8b4c-9f02463ba57b" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f732873e-0b34-4ccc-8b4c-9f02463ba57b" as $clean { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority;
+  B pass priority;
+  A attack [$old, $clean] at B hold;
+  A choose for $old choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

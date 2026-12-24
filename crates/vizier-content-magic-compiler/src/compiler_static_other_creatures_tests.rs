@@ -1,6 +1,5 @@
 use crate::{
-    AbilityAst, EffectSpec, PermanentType, ReminderPolicy, RulesTextRenderer,
-    StaticControllerScope, StaticObjectRelation, StaticPermanentSelector,
+    PermanentType, ReminderPolicy, RulesTextRenderer, StaticControllerScope, StaticObjectRelation,
 };
 
 pub(crate) fn other_creatures_modifier_compiles_renders_and_excludes_its_source() {
@@ -10,21 +9,22 @@ pub(crate) fn other_creatures_modifier_compiles_renders_and_excludes_its_source(
     );
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_json_line(&source, &ruleset).expect("compile");
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticPowerToughness {
-                power: -1,
-                toughness: -1,
-                selector: StaticPermanentSelector {
-                    permanent_types,
-                    controller: StaticControllerScope::Any,
-                    object_relation: StaticObjectRelation::OtherThanSource,
-                    ..
-                },
-                keyword: None,
-            }] if permanent_types.as_slice() == [PermanentType::Creature])
-    ));
+    let ability = &compiled.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+    assert_eq!(selector.controller, StaticControllerScope::Any);
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::OtherThanSource
+    );
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::ModifyPowerToughness {
+            power: -1,
+            toughness: -1,
+            keyword: None
+        })
+    );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

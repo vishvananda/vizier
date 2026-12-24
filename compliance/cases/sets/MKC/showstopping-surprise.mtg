@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKC.showstopping-surprise";
+case = "The chosen creature deals damage equal to its power to each other creature of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Showstopping Surprise"];
+covers = ["120.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $src { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e16cbcbd-b03a-404c-8d1e-0a05848181d9" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $src;
+}

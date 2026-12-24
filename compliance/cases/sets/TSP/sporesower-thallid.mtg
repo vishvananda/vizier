@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TSP.sporesower-thallid";
+case = "Sporesower Thallid puts one spore counter on each Fungus of its controller and removes three for a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Sporesower Thallid"];
+covers = ["503.1a", "602.2b", "122.1", "111.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dd840d84-bc4a-4420-b8ac-99093a5aa253" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 2}; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2;
+}

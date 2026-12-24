@@ -148,7 +148,7 @@ fn depletion_land_mana_counter_blocks_untap_until_upkeep_removal() {
         .into_iter()
         .find(|activation| activation.source == source)
         .expect("depletion mana ability");
-    assert_eq!(activation.mana_kind, Some(ManaKind::Black));
+    assert_eq!(activation.mana_kind, Some(ManaKind::Black.into()));
     submit(
         &mut engine,
         player,
@@ -186,7 +186,7 @@ fn depletion_land_mana_counter_blocks_untap_until_upkeep_removal() {
         .available_mana_abilities(player)
         .into_iter()
         .find(|activation| {
-            activation.source == source && activation.mana_kind == Some(ManaKind::Red)
+            activation.source == source && activation.mana_kind == Some(ManaKind::Red.into())
         })
         .expect("red depletion mana ability");
     submit(

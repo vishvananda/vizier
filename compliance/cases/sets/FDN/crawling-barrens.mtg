@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.crawling-barrens";
+case = "Crawling Barrens gets two counters and becomes a 0/0 Elemental creature that is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Crawling Barrens"];
+covers = ["602.2b", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 }; mana B = {};
+  card oracle "dfe1a112-97aa-4e81-8431-81552ba2cdcf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.object_filters.copy_spell_that_targets_you";
+case = "Mirror Sheen copies a Lightning Bolt that targets its controller and aims the copy back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "persistence:object-filters-copy-spell-that-targets-you", "copy"];
+covers = ["115.1", "707.10", "707.10c"];
+
+state {
+  card oracle "d6494704-54b2-4c80-acb4-184c9815c5f3" as $sheen { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A activate $sheen ability printed 1 targeting $bolt hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $sheen choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

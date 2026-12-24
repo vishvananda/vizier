@@ -6,7 +6,15 @@
     "171"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.EOE.atmospheric-greenhouse",
+    "set.EOE.atmospheric-greenhouse-ground-block",
+    "set.EOE.atmospheric-greenhouse-no-block",
+    "set.EOE.atmospheric-greenhouse-station"
+  ]
 }

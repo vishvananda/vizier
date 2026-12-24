@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AER.reservoir-walker";
+case = "Reservoir Walker gives its controller three life and three energy counters on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Reservoir Walker"];
+covers = ["603.6a", "119.3", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "7177361a-f86f-4a50-b517-229cb1eaac07" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

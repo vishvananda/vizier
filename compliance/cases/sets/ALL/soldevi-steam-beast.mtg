@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALL.soldevi-steam-beast";
+case = "Regeneration saves the Beast from Murder and taps it, so the opponent gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Soldevi Steam Beast"];
+covers = ["701.19a", "603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "935728dd-ad97-47a9-97ca-068af7960d07" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

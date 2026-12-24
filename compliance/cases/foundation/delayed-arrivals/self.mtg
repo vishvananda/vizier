@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.self";
+case = "Aetherling returns as a new untapped creature under its owner control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-self"];
+covers = ["400.7", "603.7", "603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  card oracle "b980bf11-9e12-4ee9-83c1-45706d9ae344" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

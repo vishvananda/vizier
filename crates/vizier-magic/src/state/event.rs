@@ -243,6 +243,42 @@ pub enum DamageRecipient {
     },
 }
 
+/// The keyword actions whose completion no other committed change records.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PerformedKeywordAction {
+    /// CR 701.22.
+    Scry,
+    /// CR 701.34.
+    Proliferate,
+    /// CR 706. The roll itself names no player.
+    RollDie,
+    /// CR 701.54d: the Ring tempted the player.
+    RingTempts,
+}
+
+impl PerformedKeywordAction {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Scry => 1,
+            Self::Proliferate => 2,
+            Self::RollDie => 3,
+            Self::RingTempts => 4,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u32) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Scry),
+            2 => Some(Self::Proliferate),
+            3 => Some(Self::RollDie),
+            4 => Some(Self::RingTempts),
+            _ => None,
+        }
+    }
+}
+
 /// Large replacement payloads are boxed to reduce the stride of event vectors.
 /// Preconditions remain inline; canonical and wire encodings write the same values.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -265,6 +301,16 @@ pub enum MagicEventKind {
         player: PlayerId,
         requested: u64,
         looked: u64,
+    },
+    /// A completed keyword action that leaves no other record of who did it
+    /// (CR 701.22, 701.34). It carries no card identities.
+    KeywordActionPerformed {
+        game: GameInstanceId,
+        player: PlayerId,
+        action: PerformedKeywordAction,
+        /// The result of a roll, or the number of cards that a scry looked
+        /// at (rules 706.2 and 701.22a). Another action has none.
+        amount: u64,
     },
     /// A public instruction inspected hidden cards. Identities are disclosed
     /// only by the separate recipient-scoped knowledge event.
@@ -421,6 +467,10 @@ pub enum MagicEventKind {
         kind: CounterKindId,
         before: GameInt,
         after: GameInt,
+        /// The player who puts or removes the counters (rule 122.6). The
+        /// staging of the event names them. `None` where no player does, as
+        /// for a state-based action.
+        by: Option<PlayerId>,
     },
     ComponentOwnerChanged {
         component: CardComponentId,
@@ -690,6 +740,136 @@ fn apply_event_kind(
         return Ok(());
     }
     match kind {
+        MagicEventKind::PriorityChanged {
+            game,
+            flow,
+            before,
+            after,
+        } => mutate_flow(state, *game, *flow, |value| {
+            replace_checked(&mut value.priority, before, after)
+        }),
+        MagicEventKind::TurnChanged {
+            game,
+            flow,
+            before,
+            after,
+        } => apply_turn_change(state, *game, *flow, before, after),
+        MagicEventKind::CombatChanged {
+            game,
+            flow,
+            before,
+            after,
+        } => mutate_flow(state, *game, *flow, |value| {
+            validate_combat_history(before.as_ref(), after.as_ref())?;
+            replace_checked(&mut value.combat, before, after)
+        }),
+        MagicEventKind::StackResolvingChanged {
+            game,
+            flow,
+            before,
+            after,
+            observed_start,
+            observed_draw_floor,
+        } => change_resolving(
+            state,
+            *game,
+            *flow,
+            *before,
+            *after,
+            *observed_start,
+            *observed_draw_floor,
+        ),
+        MagicEventKind::PendingTriggersChanged {
+            game,
+            flow,
+            before,
+            after,
+        } => trigger::replace_pending(state, *game, *flow, before, after),
+        MagicEventKind::RulesHistoryChanged {
+            game,
+            before,
+            after,
+        } => replace_checked(
+            &mut state
+                .instances
+                .get_mut(*game)
+                .ok_or(EventApplyError::UnknownGame)?
+                .rules_history,
+            before,
+            after,
+        ),
+        MagicEventKind::DungeonProgressChanged { .. }
+        | MagicEventKind::OpeningHandChanged { .. }
+        | MagicEventKind::ManaChanged { .. }
+        | MagicEventKind::LifeChanged { .. }
+        | MagicEventKind::TurnUsageChanged { .. }
+        | MagicEventKind::FailedDrawAttemptsChanged { .. }
+        | MagicEventKind::ParticipationChanged { .. }
+        | MagicEventKind::PlayerCounterChanged { .. } => apply_player_mutation(state, kind),
+        MagicEventKind::RegionShuffled(_)
+        | MagicEventKind::RegionReordered(_)
+        | MagicEventKind::RegionRandomSelection(_)
+        | MagicEventKind::RandomOutcome(_)
+        | MagicEventKind::ObjectCoinFlip(_)
+        | MagicEventKind::CalledCoinFlip(_)
+        | MagicEventKind::DamageDealt(_)
+        | MagicEventKind::CardsDrawn { .. }
+        | MagicEventKind::ZoneChanged(_)
+        | MagicEventKind::ObjectCreated { .. } => apply_object_event_kind(state, kind, event),
+        value @ (MagicEventKind::PermanentChanged { .. }
+        | MagicEventKind::CopyStateChanged { .. }
+        | MagicEventKind::FaceStateChanged { .. }
+        | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::DamageChanged { .. }) => apply_object_mutation(state, value),
+        MagicEventKind::ObjectCounterChanged {
+            object,
+            kind,
+            before,
+            after,
+            ..
+        } => {
+            let timestamp = state.next_timestamp;
+            let object = state
+                .objects_mut()
+                .get_mut(*object)
+                .ok_or(EventApplyError::UnknownObject)?;
+            mutate_counter(&mut object.counters, *kind, *before, *after)?;
+            super::keyword_counter_stamps::apply_change(
+                &mut object.keyword_counter_stamps,
+                *kind,
+                *before,
+                *after,
+                timestamp,
+            );
+            Ok(())
+        }
+        MagicEventKind::EffectCreated(effect) => create_effect(state, effect),
+        MagicEventKind::EffectRemoved { effect, before } => remove_effect(state, *effect, before),
+        MagicEventKind::EffectChanged {
+            effect,
+            before,
+            after,
+        } => change_effect(state, *effect, before, after),
+        MagicEventKind::RelationCreated(relation) => create_relation(state, relation),
+        MagicEventKind::RelationRemoved { relation, before } => {
+            remove_relation(state, *relation, before)
+        }
+        MagicEventKind::PlayerDesignationsChanged { .. }
+        | MagicEventKind::ObjectDesignationsChanged { .. } => {
+            unreachable!("designation events handled above")
+        }
+        _ => apply_rare_event_kind(state, kind, event),
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn apply_rare_event_kind(
+    state: &mut MagicState,
+    kind: &MagicEventKind,
+    event: EventSeq,
+) -> Result<(), EventApplyError> {
+    match kind {
         MagicEventKind::RoomFullyUnlocked { .. } => room::validate(state, kind),
         MagicEventKind::RoomDoorsUnlocked { .. } => room::apply_unlock(state, kind),
         MagicEventKind::EvidenceCollected { .. } => collect_evidence::validate(state, kind),
@@ -702,6 +882,14 @@ fn apply_event_kind(
             if looked > requested {
                 return Err(EventApplyError::Precondition);
             }
+            state
+                .instances
+                .get(*game)
+                .and_then(|instance| instance.players.get(player))
+                .ok_or(EventApplyError::UnknownPlayer)?;
+            Ok(())
+        }
+        MagicEventKind::KeywordActionPerformed { game, player, .. } => {
             state
                 .instances
                 .get(*game)
@@ -741,43 +929,8 @@ fn apply_event_kind(
         MagicEventKind::ObjectInformationCaptured(snapshot) => {
             super::object_information::apply(state, snapshot, event)
         }
-        MagicEventKind::DungeonProgressChanged { .. }
-        | MagicEventKind::OpeningHandChanged { .. }
-        | MagicEventKind::ManaChanged { .. }
-        | MagicEventKind::LifeChanged { .. }
-        | MagicEventKind::TurnUsageChanged { .. }
-        | MagicEventKind::FailedDrawAttemptsChanged { .. }
-        | MagicEventKind::ParticipationChanged { .. }
-        | MagicEventKind::PlayerCounterChanged { .. } => apply_player_mutation(state, kind),
         MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. } => subgame::apply(state, kind, event),
-        MagicEventKind::RulesHistoryChanged {
-            game,
-            before,
-            after,
-        } => replace_checked(
-            &mut state
-                .instances
-                .get_mut(*game)
-                .ok_or(EventApplyError::UnknownGame)?
-                .rules_history,
-            before,
-            after,
-        ),
-        MagicEventKind::RegionShuffled(_)
-        | MagicEventKind::RegionReordered(_)
-        | MagicEventKind::RegionRandomSelection(_)
-        | MagicEventKind::RandomOutcome(_)
-        | MagicEventKind::ObjectCoinFlip(_)
-        | MagicEventKind::CalledCoinFlip(_)
-        | MagicEventKind::DamageDealt(_)
-        | MagicEventKind::CardsDrawn { .. }
-        | MagicEventKind::ZoneChanged(_)
-        | MagicEventKind::ObjectCreated { .. } => apply_object_event_kind(state, kind, event),
-        MagicEventKind::PlayerDesignationsChanged { .. }
-        | MagicEventKind::ObjectDesignationsChanged { .. } => {
-            unreachable!("designation events handled above")
-        }
         MagicEventKind::TeamParticipationChanged {
             game,
             team,
@@ -786,32 +939,6 @@ fn apply_event_kind(
         } => mutate_team(state, *game, *team, |value| {
             replace_checked(&mut value.participation, before, after)
         }),
-        value @ (MagicEventKind::PermanentChanged { .. }
-        | MagicEventKind::CopyStateChanged { .. }
-        | MagicEventKind::FaceStateChanged { .. }
-        | MagicEventKind::StackChoicesChanged { .. }
-        | MagicEventKind::DamageChanged { .. }) => apply_object_mutation(state, value),
-        MagicEventKind::ObjectCounterChanged {
-            object,
-            kind,
-            before,
-            after,
-        } => {
-            let timestamp = state.next_timestamp;
-            let object = state
-                .objects_mut()
-                .get_mut(*object)
-                .ok_or(EventApplyError::UnknownObject)?;
-            mutate_counter(&mut object.counters, *kind, *before, *after)?;
-            super::keyword_counter_stamps::apply_change(
-                &mut object.keyword_counter_stamps,
-                *kind,
-                *before,
-                *after,
-                timestamp,
-            );
-            Ok(())
-        }
         MagicEventKind::ComponentOwnerChanged {
             component,
             before,
@@ -838,28 +965,9 @@ fn apply_event_kind(
                 .counters;
             mutate_counter(counters, *kind, *before, *after)
         }
-        MagicEventKind::EffectCreated(effect) => create_effect(state, effect),
-        MagicEventKind::EffectRemoved { effect, before } => remove_effect(state, *effect, before),
         MagicEventKind::RegenerationShieldUsed { effect, before } => {
             super::regeneration_receipt::apply(state, *effect, before)
         }
-        MagicEventKind::EffectChanged {
-            effect,
-            before,
-            after,
-        } => change_effect(state, *effect, before, after),
-        MagicEventKind::RelationCreated(relation) => create_relation(state, relation),
-        MagicEventKind::RelationRemoved { relation, before } => {
-            remove_relation(state, *relation, before)
-        }
-        MagicEventKind::PriorityChanged {
-            game,
-            flow,
-            before,
-            after,
-        } => mutate_flow(state, *game, *flow, |value| {
-            replace_checked(&mut value.priority, before, after)
-        }),
         MagicEventKind::DayNightChanged {
             game,
             before,
@@ -874,43 +982,6 @@ fn apply_event_kind(
                 .ok_or(EventApplyError::UnknownGame)?;
             replace_checked(&mut instance.day_night, before, after)
         }
-        MagicEventKind::TurnChanged {
-            game,
-            flow,
-            before,
-            after,
-        } => apply_turn_change(state, *game, *flow, before, after),
-        MagicEventKind::CombatChanged {
-            game,
-            flow,
-            before,
-            after,
-        } => mutate_flow(state, *game, *flow, |value| {
-            validate_combat_history(before.as_ref(), after.as_ref())?;
-            replace_checked(&mut value.combat, before, after)
-        }),
-        MagicEventKind::PendingTriggersChanged {
-            game,
-            flow,
-            before,
-            after,
-        } => trigger::replace_pending(state, *game, *flow, before, after),
-        MagicEventKind::StackResolvingChanged {
-            game,
-            flow,
-            before,
-            after,
-            observed_start,
-            observed_draw_floor,
-        } => change_resolving(
-            state,
-            *game,
-            *flow,
-            *before,
-            *after,
-            *observed_start,
-            *observed_draw_floor,
-        ),
         MagicEventKind::FlowStatusChanged {
             game,
             flow,
@@ -937,6 +1008,7 @@ fn apply_event_kind(
         MagicEventKind::MatchStatusChanged { before, after } => {
             replace_checked(&mut state.status, before, after)
         }
+        _ => unreachable!("hot event handled in apply_event_kind"),
     }
 }
 
@@ -1028,7 +1100,7 @@ fn apply_object_designations(
         .get_mut(object)
         .ok_or(EventApplyError::UnknownObject)?
         .designations;
-    replace_checked(designations, before, after)
+    super::exile_record::replace_beside_record(designations, before, after)
 }
 
 fn apply_object_mutation(
@@ -1424,6 +1496,7 @@ fn create_effect(state: &mut MagicState, effect: &EffectState) -> Result<(), Eve
     }
     state.proposal_effect_created(effect);
     state.conditional_duration_effect_created(effect);
+    state.created_watcher_effect_created(effect);
     Ok(())
 }
 
@@ -1441,6 +1514,7 @@ pub(super) fn remove_effect(
         .map_err(|_| EventApplyError::Arena)?;
     state.proposal_effect_removed(before);
     state.conditional_duration_effect_removed(before);
+    state.created_watcher_effect_removed(before);
     Ok(())
 }
 
@@ -1460,6 +1534,7 @@ fn change_effect(
     *current = after.clone();
     state.proposal_effect_changed(before, after);
     state.conditional_duration_effect_changed(before, after);
+    state.created_watcher_effect_changed(before, after);
     Ok(())
 }
 

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SNC.cormela-glamour-thief-dies-sorcery";
+case = "Cormela returns a sorcery card when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Cormela, Glamour Thief"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "3cd9bac9-0abc-43d8-9f84-94f965f7a2e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $sp { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $mu targeting $card;
+  A choose for $card choice 0 = [$sp];
+  A pass priority; B pass priority;
+}

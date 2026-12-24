@@ -5,8 +5,14 @@
   "collector_numbers": [
     "137"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.combat.attached_blocking_requirement_requires_all_able"
+  ],
+  "set_cases": [
+    "set.C15.curse-of-the-nightly-hunt",
+    "set.C15.curse-of-the-nightly-hunt-held"
+  ]
 }

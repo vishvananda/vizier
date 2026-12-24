@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.treason-of-isengard";
+case = "Treason of Isengard puts an instant, then a sorcery, on top of the library and amasses two Orcs each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Treason of Isengard"];
+covers = ["701.47a", "401.1", "601.2c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b04ef0bd-5e96-45d4-afa8-1f3bc8544e1a" as $c1 { owner = A; zone = hand; }
+  card oracle "b04ef0bd-5e96-45d4-afa8-1f3bc8544e1a" as $c2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old; }
+}
+
+actions {
+  A cast $c1 targeting $instant;
+  A cast $c2 targeting $sorcery;
+  A choose for $c2 choice 0 = $created_token_1;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.8ED.death-pits-of-rath";
+case = "A damaged creature is destroyed although it has a regeneration shield, on both sides";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Death Pits of Rath"];
+covers = ["603.2", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "aead53ef-ffcf-4ae2-ab81-40aa9627adc9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray2 { owner = A; zone = hand; }
+  card oracle "6ecc61ff-719a-405d-b02a-01607729d05c" as $troll { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $troll ability printed 1;
+  A cast $spray targeting $troll;
+  A cast $spray2 targeting $crab;
+}

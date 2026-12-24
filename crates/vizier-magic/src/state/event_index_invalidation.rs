@@ -42,6 +42,7 @@ pub(super) fn invalidate_for_event(state: &mut MagicState, event: &MagicEventKin
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::OpeningHandChanged { .. }
         | MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. }
@@ -93,5 +94,6 @@ pub(super) fn invalidate_effects(
 ) {
     state.invalidate_proposal_effect_index_in(game);
     state.invalidate_conditional_duration_effect_index_in(game);
+    state.invalidate_created_watcher_index_in(game);
     state.invalidate_characteristic_effect_index_for(game, reason);
 }

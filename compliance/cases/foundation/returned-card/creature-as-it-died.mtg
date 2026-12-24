@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.returned_card.creature_as_it_died";
+case = "Weatherseed Totem that died as a creature returns although its card is not a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "returned-card", "persistence:returned-card-creature-as-it-died"];
+covers = ["400.7e", "603.4", "603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "5d19c68d-6eb8-4b34-9f31-c26931e59670" as $totem { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $totem ability printed 2;
+  A pass priority;
+  B cast $murder targeting $totem hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

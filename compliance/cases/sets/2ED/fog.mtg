@@ -8,7 +8,7 @@ tags = ["set:2ED", "Fog", "combat", "damage", "prevention"];
 covers = ["120.3", "510.1a", "608.2c", "615.1a", "615.7"];
 
 state {
-  mana A = { green: 1 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Barbarian Horde" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

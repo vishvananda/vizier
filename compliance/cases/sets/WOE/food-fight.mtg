@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.food-fight";
+case = "An artifact sacrificed for two mana deals one plus the one Food Fight of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Food Fight"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "00571e7f-4e40-4a07-a529-34580e942338" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00571e7f-4e40-4a07-a529-34580e942338" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $artifact { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $artifact ability printed 1 targeting B;
+}

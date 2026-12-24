@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSH.the-wondrous-wasp";
+case = "The Wondrous Wasp flashes in, taps a creature that then loses its ability, and blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Wondrous Wasp"];
+covers = ["702.8a", "702.9b", "613.1f", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "5ad8963b-8091-4787-9147-20a1fe7bf0fb" as $card { owner = A; zone = hand; }
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $mj { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $mj;
+  B pass priority;
+  A pass priority;
+  B cast $blessing;
+  B attack [$thopter] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $thopter];
+}

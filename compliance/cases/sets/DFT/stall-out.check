@@ -1,0 +1,10 @@
+legal;
+$creature.tapped = true;
+$creature.counter["stun"] = 3;
+$vehicle.tapped = true;
+$vehicle.counter["stun"] = 3;
+$idle.tapped = false;
+$idle.counter["stun"] = absent;
+$drawn.zone = A.hand;
+A.cards_drawn = 1;
+A.mana[0].amount = absent;

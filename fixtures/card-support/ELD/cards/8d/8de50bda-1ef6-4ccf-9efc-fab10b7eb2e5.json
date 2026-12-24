@@ -6,8 +6,17 @@
     "124",
     "360"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.channel_first_strike_expires"
+  ],
+  "set_cases": [
+    "set.ELD.fervent-champion",
+    "set.ELD.fervent-champion-equip",
+    "set.ELD.fervent-champion-equip-other",
+    "set.ELD.fervent-champion-other",
+    "set.ELD.fervent-champion-self"
+  ]
 }

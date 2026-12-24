@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C21.naru-meha-master-wizard-sorcery";
+case = "Naru flashes in while the sorcery is on the stack, copies it with a new target and pumps only the other Wizards of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Naru Meha, Master Wizard"];
+covers = ["702.8a", "707.10", "707.10c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "562c9c68-e5a7-45ab-b098-5b649d165ff5" as $card { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spell { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $theirwiz { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $spell;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $wall;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

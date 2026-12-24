@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MSC.boomerang-blade-flinger";
+case = "Boomerang attacking deals one damage to the opponent and gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Boomerang, Blade Flinger"];
+covers = ["508.1m", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "bbd84035-3efd-4301-9778-913898efd57a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

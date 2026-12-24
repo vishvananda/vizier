@@ -95,6 +95,7 @@ fn counted_creatures_forget_departed_incarnations() {
                     kind: counter_id,
                     before: 0.into(),
                     after: 1.into(),
+                    by: None,
                 },
             )
             .collect(),
@@ -133,4 +134,104 @@ fn counted_creatures_forget_departed_incarnations() {
     )
     .unwrap();
     assert_eq!(read(&restored), 1);
+}
+
+#[test]
+fn named_counter_predicates_read_exact_quantities_and_survive_restore() {
+    use crate::game::evaluator::predicate_holds as holds;
+    use crate::state::ObjectReference;
+    use vizier_rules::{IntegerComparison, ObjectPredicate};
+    let (mut engine, _, _, first, _) = test_support::setup_battlefield(
+        MatchId([100; 16]),
+        test_support::CARDS,
+        &[
+            test_support::BEARS,
+            test_support::BEARS,
+            test_support::BEARS,
+        ],
+        &[],
+    );
+    let counter = crate::game::source_counter::kind_id(CounterKind::PlusOnePlusOne);
+    let wrong = crate::game::source_counter::kind_id(CounterKind::PlusTwoPlusTwo);
+    let outcome = engine.commit(
+        crate::game::MagicCommandMeta {
+            match_id: engine.match_id(),
+            command_id: vizier_core::ClientCommandId(1),
+            actor: vizier_core::ActorId(1),
+            player: PlayerId(1),
+            base_revision: engine.state.revision,
+            origin: crate::CommandOrigin::System,
+        },
+        crate::state::RulesSource::Rule(crate::state::RuleTag(999)),
+        [
+            (first[0], counter, 3_i64),
+            (first[1], counter, 1),
+            (first[2], wrong, 3),
+        ]
+        .into_iter()
+        .map(
+            |(object, kind, amount)| crate::state::MagicEventKind::ObjectCounterChanged {
+                object,
+                kind,
+                before: 0.into(),
+                after: amount.into(),
+                by: None,
+            },
+        )
+        .collect(),
+    );
+    assert!(matches!(outcome, crate::game::MagicOutcome::Committed(_)));
+    let predicate = ObjectPredicate::CounterCount {
+        kind: Some(CounterKind::PlusOnePlusOne),
+        comparison: IntegerComparison::GreaterThanOrEqual,
+        value: 2,
+    };
+    let check = |engine: &crate::game::MagicEngine| {
+        first
+            .iter()
+            .map(|id| {
+                holds(
+                    &engine.rules_query(),
+                    &ObjectReference::Live(*id),
+                    &predicate,
+                    &[],
+                    &[],
+                )
+                .unwrap()
+            })
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(check(&engine), [true, false, false]);
+    let restored = crate::game::MagicEngine::from_serialization_record(
+        engine.card_pack().clone(),
+        engine.serialization_record(),
+    )
+    .unwrap();
+    assert_eq!(check(&restored), [true, false, false]);
+
+    test_support::move_to_zone(
+        &mut engine,
+        first[0],
+        ZoneKind::Graveyard,
+        Some(PlayerId(1)),
+        ObjectRole::ZoneCard,
+        2,
+    );
+    let last_known = engine
+        .state
+        .last_known
+        .iter()
+        .find(|(_, record)| record.object.id == first[0])
+        .expect("departed object's last known state")
+        .0;
+    assert!(
+        holds(
+            &engine.rules_query(),
+            &ObjectReference::LastKnown(last_known),
+            &predicate,
+            &[],
+            &[]
+        )
+        .unwrap()
+    );
 }

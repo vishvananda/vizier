@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.token_copy.two_of_itself";
+case = "Two copies of an entering creature do not copy themselves again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "token-copy", "persistence:token-copy-two-of-itself"];
+covers = ["603.4", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "32de1b70-f993-4423-b0ef-0762c2b4d1b1" as $original { owner = A; zone = hand; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $original hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority;
+}

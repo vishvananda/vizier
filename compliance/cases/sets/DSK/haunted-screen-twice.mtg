@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSK.haunted-screen-twice";
+case = "The seven mana ability cannot be activated a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Haunted Screen"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 14 };
+  mana B = {};
+  card oracle "49f92c0b-16ac-4cf0-8ec3-e3638990ee75" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

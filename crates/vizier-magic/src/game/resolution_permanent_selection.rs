@@ -60,6 +60,9 @@ pub(super) fn candidates<'a>(
         ability.definition,
         selection,
     );
+    let substitutions =
+        super::text_words::ability_substitutions(engine, &ability.source, ability.definition);
+    // One field test and one predicate test per battlefield permanent.
     let mut candidates = Vec::new();
     for object in engine.objects_in(engine.location(ZoneKind::Battlefield, None)) {
         let Some(ObjectRole::Permanent(permanent)) =
@@ -86,6 +89,22 @@ pub(super) fn candidates<'a>(
             continue;
         }
         if !matches_characteristics(engine, *object, &selection)? {
+            continue;
+        }
+        if let Some(predicate) = &selection.object
+            && !super::query::target_object_matches(
+                engine,
+                ability.controller,
+                Some(&ability.source),
+                *object,
+                (
+                    vizier_content_magic::TargetObjectDomain::Permanent,
+                    &predicate.predicate,
+                    &predicate.inputs,
+                ),
+                &substitutions,
+            )
+        {
             continue;
         }
         candidates.push(*object);

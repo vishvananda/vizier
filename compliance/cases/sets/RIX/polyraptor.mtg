@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.RIX.polyraptor";
+case = "Damage to Polyraptor creates one token copy of it without the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Polyraptor"];
+covers = ["603.2", "707.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 }; mana B = {};
+  card oracle "e47e3a40-f51f-41ed-8e7c-06200a2abc22" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sting targeting $card;
+}

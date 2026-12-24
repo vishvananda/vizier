@@ -1,30 +1,9 @@
-use crate::{AbilityAst, EffectDuration, EffectRecipient, EffectSpec};
-
-pub(crate) fn attack_if_able(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::AttackIfAble,
-                duration: EffectDuration::UntilEndOfTurn,
-                recipient: EffectRecipient::AttachedObject,
-            }],
-            duration: Some(EffectDuration::UntilEndOfTurn),
-        },
-        "activated.attached_creature_attacks_this_turn_if_able",
-        "attack.attached_creature_this_turn_if_able",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{AbilityAst, EffectDuration, EffectRecipient, EffectSpec};
+    use crate::AbilityAst;
+    use vizier_rules::{
+        ActionKind, CapturedRuleKind, DurationKind, Operation, ProposalKind, QueryKind,
+    };
 
     pub(crate) fn compiles_nettling_curse_trigger_and_activated_attack_requirement() {
         let source = r#"{"oracle_id":"93d575b3-0fff-4fc6-85c6-3a8a9d672d6f","name":"Nettling Curse","layout":"normal","mana_cost":"{2}{B}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nWhenever enchanted creature attacks or blocks, its controller loses 3 life.\n{1}{R}: Enchanted creature attacks this turn if able.","keywords":["Enchant"]}"#;
@@ -32,26 +11,40 @@ pub(crate) mod tests {
             crate::compile_json_line(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("Nettling Curse compiles");
 
-        assert!(compiled.abilities.iter().any(|ability| matches!(
-            &ability.ast,
+        let trigger = &compiled.abilities[1];
+        assert!(matches!(
+            &trigger.ast,
             AbilityAst::TriggeredEffects { trigger, effects, .. }
                 if trigger.subject == crate::TriggerSubject::AttachedObject
+                    && trigger.event == crate::TriggerEventKind::AttackersDeclared
                     && trigger.additional_events == [crate::TriggerEventKind::BecomesBlocking]
-                    && effects.len() == 1
-        )));
+                    && effects.is_empty()
+        ));
+        assert!(matches!(
+            trigger.program.operations.as_slice(),
+            [
+                Operation::Query { out: player, kind: QueryKind::Controller, inputs: host },
+                Operation::ConstInt { out: amount, value: -3 },
+                Operation::ProposeEvent { kind: ProposalKind::LifeChange, inputs },
+                Operation::Return,
+            ] if host == &trigger.program.parameters && inputs.as_slice() == [*player, *amount]
+        ));
 
-        assert!(compiled.abilities.iter().any(|ability| matches!(
-            &ability.ast,
-            AbilityAst::ActivatedEffects {
-                duration: Some(EffectDuration::UntilEndOfTurn),
-                effects,
-                ..
-            } if effects == &[EffectSpec::CreateRuleEffect {
-                rule: vizier_rules::CapturedRuleKind::AttackIfAble,
-                duration: EffectDuration::UntilEndOfTurn,
-                recipient: EffectRecipient::AttachedObject,
-            }]
-        )));
+        let activated = &compiled.abilities[2];
+        assert!(matches!(
+            &activated.ast, AbilityAst::ActivatedEffects { effects, .. } if effects.is_empty()
+        ));
+        assert!(matches!(
+            activated.program.operations.as_slice(),
+            [
+                Operation::Query { out: host, kind: QueryKind::AttachedObject, .. },
+                Operation::AsTarget { out: target, input },
+                Operation::ConstDuration { out: duration, value: DurationKind::UntilEndOfTurn },
+                Operation::ConstCapturedRule { out: rule, value: CapturedRuleKind::AttackIfAble },
+                Operation::ApplyAction { kind: ActionKind::CreateRuleEffect, inputs, item_bound: 1, .. },
+                Operation::Return,
+            ] if input == host && inputs.as_slice() == [*rule, *target, *duration]
+        ));
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled))
             .expect("Nettling Curse draft evidence");
         let artifact = crate::compile_cardpack_artifact(source, &evidence)

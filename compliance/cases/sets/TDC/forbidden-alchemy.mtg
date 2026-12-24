@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDC.forbidden-alchemy";
+case = "Forbidden Alchemy puts one of the top 4 cards into the hand and the rest into the graveyard, and does so again with flashback before it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Forbidden Alchemy"];
+covers = ["702.34a", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 8 };
+  card oracle "66d65cda-e3d1-4a00-8ff3-c6d5ef0ab0c1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $rest; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b4; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b3; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a4; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a3; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $a2;
+  A choose for $card choice 0 = $a1;
+  A choose for $card choice 0 = $a3;
+  A cast $card;
+  A choose for $card choice 0 = $b2;
+  A choose for $card choice 0 = $b1;
+  A choose for $card choice 0 = $b3;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.warstorm-surge";
+case = "Warstorm Surge makes each entering own creature deal damage equal to its power to a player or a creature, as the source of the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Warstorm Surge"];
+covers = ["603.6a", "115.4", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 4 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "42fb1a1c-ab3d-4cdc-a6ff-a591f7481583" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $sloth;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $bears;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $viper;
+}

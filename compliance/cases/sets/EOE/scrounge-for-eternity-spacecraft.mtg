@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.scrounge-for-eternity-spacecraft";
+case = "Scrounge for Eternity sacrifices a creature that is no artifact and returns a Spacecraft card that is no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Scrounge for Eternity"];
+covers = ["601.2b", "701.21a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "71982b17-1d9a-4f98-b8b5-d232e3a8cf1d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3aa0cda4-fb2d-4fd4-84f6-482089a85547" as $ship { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $ship choosing { sacrifice = $cost; };
+}

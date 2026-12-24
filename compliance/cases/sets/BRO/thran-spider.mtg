@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.thran-spider";
+case = "Thran Spider entering gives its controller and the opponent one tapped Powerstone each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Thran Spider"];
+covers = ["603.6a", "111.10", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "78d710ea-fbf5-4855-b874-b53478bf4a87" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

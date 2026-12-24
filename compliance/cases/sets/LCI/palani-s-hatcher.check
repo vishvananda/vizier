@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+B.life = 14;
+$foreign.zone = battlefield;
+$created_token_1.subtypes = ["Dinosaur", "Egg"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_2.subtypes = ["Dinosaur"];
+$created_token_2.power = 3;
+$created_token_2.toughness = 3;
+$created_token_2.colors = [green];
+battlefield.objects = [$card, $raptor, $foreign, $created_token_1, $created_token_2];
+stack.objects = [];

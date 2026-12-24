@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.resolution_card_payment.hand_paid";
+case = "Forsaken City untaps after its controller exiles a card from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payment", "persistence:resolution-card-payment-hand-paid"];
+covers = ["118.12", "503.1a", "608.2d", "701.13a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "6bb00a28-8b5a-4049-93b7-3db02de88aeb" as $city { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $city choice 0 = [$shock];
+}

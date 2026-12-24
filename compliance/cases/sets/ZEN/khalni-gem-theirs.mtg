@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZEN.khalni-gem-theirs";
+case = "Khalni Gem returns no land of the opponent when its controller has none, and then taps for two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Khalni Gem"];
+covers = ["603.6a", "109.5", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "b0a96e47-91da-43ee-93dd-f866721029c6" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 producing green;
+}

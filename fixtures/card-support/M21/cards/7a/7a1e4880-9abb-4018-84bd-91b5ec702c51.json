@@ -6,8 +6,17 @@
     "70",
     "353"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.VOC.shacklegeist",
+    "set.VOC.shacklegeist-block",
+    "set.VOC.shacklegeist-flyer",
+    "set.VOC.shacklegeist-ground",
+    "set.VOC.shacklegeist-noblock"
+  ]
 }

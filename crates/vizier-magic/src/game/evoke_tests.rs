@@ -12,7 +12,7 @@ use vizier_core::{MatchId, PlayerId};
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 const SUBJECT: &str = "00000000-0000-4000-8000-000000007274";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007274","name":"Generic Evoke Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Elemental","oracle_text":"Flash\nEvoke {0}","power":"2","toughness":"2","keywords":["Flash","Evoke"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007274","name":"Generic Evoke Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Elemental","oracle_text":"Flash\nEvoke {0}","power":"2","toughness":"2","keywords":["Flash","Evoke"]}"#;
 
 #[test]
 fn payment_election_survives_checkpoint_and_only_evoke_triggers_sacrifice() {

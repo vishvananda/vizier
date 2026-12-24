@@ -59,14 +59,29 @@ def admitted_assessment(form, review):
     return "partial", "catalog_witness"
 
 
+def form_coverage(form):
+    """Group forms by the best available whole-card witness, independently of review."""
+    counts = form["unique_card_outcomes"]
+    paths = form.get("compiled_card_paths", {})
+    named = tuple(paths.get(path, 0) for path in ("node", "matcher", "dungeon"))
+    other = counts.get("compiled", 0) - sum(named)
+    witnesses = (*named, other, counts.get("catalog_error", 0), counts.get("refused", 0))
+    labels = ("node", "matcher", "dungeon", "other_compiled", "catalog_error", "refused")
+    best = next((label for label, n in zip(labels, witnesses) if n), "no_audit")
+    return best, *named, other
+
+
 def write_forms(directory, inventory, audit, reviews):
     first_refused = audit["first_ability_form_counts"]
     faces = inventory["faces"]
     outcomes = ("compiled", "refused", "catalog_error", "unaudited")
     rows = []
     admitted_rows = []
+    coverage = Counter()
     for name, form in sorted(inventory["forms"].items()):
         counts = form["unique_card_outcomes"]
+        paths = form_coverage(form)
+        coverage[paths[0]] += 1
         review = reviews.get(name, {"status": "unreviewed"})
         assessment, basis = admitted_assessment(form, review)
         example = form.get("admitted_example")
@@ -78,7 +93,7 @@ def write_forms(directory, inventory, audit, reviews):
         rows.append((
             name, *(counts.get(status, 0) for status in outcomes),
             first_refused.get(name, 0), *example_path(form["example"], faces),
-            *review_fields, *assessment_fields,
+            *review_fields, *assessment_fields, *paths,
         ))
         if assessment:
             admitted_rows.append((
@@ -93,12 +108,14 @@ def write_forms(directory, inventory, audit, reviews):
     write_table(directory / "forms.tsv", (
         "form", "compiled_cards", "refused_cards", "catalog_error_cards", "unaudited_cards",
         "cards_with_form_in_first_refused_ability", "example_oracle_id", "face", "path",
-        *review_columns, *assessment_columns,
+        *review_columns, *assessment_columns, "best_card_witness", "node_cards",
+        "matcher_cards", "dungeon_cards", "other_compiled_cards",
     ), rows)
     write_table(directory / "admitted-forms.tsv", (
         "form", *assessment_columns, "compiled_cards", "refused_cards",
         "cards_with_form_in_first_refused_ability", *review_columns,
     ), admitted_rows)
+    return coverage
 
 
 def write_amount_cohorts(directory, cohorts):
@@ -170,8 +187,11 @@ def main():
     except (ValueError, OSError) as error:
         parser.error(str(error))
     args.output_directory.mkdir(parents=True, exist_ok=True)
-    write_forms(args.output_directory, inventory, audit, reviews)
+    coverage = write_forms(args.output_directory, inventory, audit, reviews)
     write_blockers(args.output_directory, audit)
+    print("Oracle AST forms by best whole-card witness")
+    for witness, count in sorted(coverage.items()):
+        print(f"  {witness:<22} {count:>5}")
     counts = Counter(review["status"] for review in reviews.values())
     counts["unreviewed"] = len(inventory["forms"]) - len(reviews)
     print("Oracle AST forms by lowering status")

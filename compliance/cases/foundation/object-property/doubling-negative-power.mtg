@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.object_property.doubling_negative_power";
+case = "Doubling the negative power of Char-Rumbler lowers it further";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["701.10b", "701.10c", "107.1b"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b012cec9-2aff-4dfb-8db1-61e830c33926" as $axe { owner = A; controller = A; zone = battlefield; }
+  card oracle "758aeca5-6ef3-4463-a65a-66b39289cc86" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $axe ability printed 2 targeting $creature;
+  A attack [$creature] at B hold;
+  A pass priority; B pass priority;
+}

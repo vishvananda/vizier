@@ -5,8 +5,15 @@
   "collector_numbers": [
     "134"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_changeling",
+    "foundation.combat.turn_first_strike_inactive"
+  ],
+  "set_cases": [
+    "set.MKM.knife",
+    "set.MKM.knife-draw",
+    "set.MKM.knife-off"
+  ]
 }

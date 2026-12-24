@@ -5,8 +5,16 @@
   "collector_numbers": [
     "112"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
+  "set_cases": [
+    "set.5DN.conjurer-s-bauble",
+    "set.5DN.conjurer-s-bauble-none",
+    "set.5DN.conjurer-s-bauble-one",
+    "set.5DN.conjurer-s-bauble-two"
+  ]
 }

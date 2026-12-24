@@ -41,7 +41,7 @@ pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
     Some(conditional_player_change(subtype, proposal, amount_value))
 }
 
-fn conditional_player_change(
+pub(crate) fn conditional_player_change(
     subtype_value: &str,
     proposal: ProposalKind,
     amount_value: i64,
@@ -100,7 +100,6 @@ fn conditional_player_change(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::AbilityAst;
 
     #[test]
     fn conditional_resolution_object_program_is_typed_and_bounded() {
@@ -127,33 +126,14 @@ mod tests {
             .expect("conditional sacrifice followup");
         let ability = &compiled.abilities[0];
 
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if matches!(
-                    &trigger.resolution_sacrifice,
-                    Some(crate::ResolutionSacrificeSpec {
-                unless_opponent_counters: None,
-                        predicate: crate::TargetSpecPredicate::PermanentTypes(types),
-                        effect_on: crate::ResolutionSacrificeOutcome::Sacrificed,
-                        ..
-                    }) if types == &[crate::PermanentType::Land]
-                ) && matches!(
-                    effects.as_slice(),
-                    [crate::EffectSpec::Conditional {
-                        condition: crate::EffectCondition::ResolutionObjectHasSubtype(subtype),
-                        effect,
-                        otherwise: None,
-                    }]
-                        if subtype == "Island"
-                            && matches!(effect.as_ref(), crate::EffectSpec::TriggerPlayerChange {
-                                effect: crate::TriggerEffect::DealDamage {
-                                    player: crate::TriggerPlayer::AbilityController,
-                                    amount: 3,
-                                },
-                            })
-                )
-        ));
+        assert!(
+            matches!(ability.spec.trigger.as_ref().and_then(|trigger| trigger.resolution_sacrifice.as_ref()),
+            Some(crate::ResolutionSacrificeSpec { predicate: crate::TargetSpecPredicate::PermanentTypes(types), effect_on: crate::ResolutionSacrificeOutcome::Sacrificed, .. })
+                if types == &[crate::PermanentType::Land])
+        );
+        assert!(matches!(ability.program.operations.as_slice(),
+            [Operation::ConstSubtype { value, .. }, Operation::Select { selector: SelectorKind::ObjectsInSetWithSubtype, maximum: 1, .. }, Operation::ConstInt { value: 3, .. }, Operation::ForEach { operations, maximum: 1, .. }, Operation::Return]
+                if value == "Island" && matches!(operations.as_slice(), [Operation::ProposeEvent { kind: ProposalKind::Damage, .. }])));
         assert_eq!(
             ability
                 .program

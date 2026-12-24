@@ -9,6 +9,14 @@ covers = ["105.2", "115.1a", "120.3", "602.2b", "608.2c", "609.7", "609.7b", "61
 
 
 state {
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_5 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_6 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_7 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_8 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   mana B = { red: 2, colorless: 51 };

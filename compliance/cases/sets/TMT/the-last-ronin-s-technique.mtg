@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.the-last-ronin-s-technique";
+case = "Cast for its mana cost, three untapped 1/1 white Ninja Turtle Spirit tokens are created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "The Last Ronin's Technique"];
+covers = ["111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "6a51bb21-0c01-4ad8-99d7-17685db90b69" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

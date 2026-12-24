@@ -21,7 +21,14 @@ state {
     owner = B; controller = B; zone = battlefield;
     controlled_since = before_current_turn;
   }
-  mana A = { blue: 4, colorless: 2, green: 2 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

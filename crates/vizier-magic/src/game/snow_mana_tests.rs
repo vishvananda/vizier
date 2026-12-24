@@ -252,7 +252,7 @@ fn canonical_five_snow_basics_pay_snow() {
             .map(|restriction| restriction.definition())
             .collect::<Vec<_>>(),
         [Some(
-            vizier_content_magic::ManaSpendRestrictionDefinition::PayCumulativeUpkeep
+            vizier_content_magic::ManaSpendRestrictionDefinition::cumulative_upkeep()
         )]
     );
     assert!(accepted.engine.stack_objects().is_empty());
@@ -617,6 +617,7 @@ fn token_representation_preserves_snow_provenance() {
         .unwrap(),
         copied_from: ObjectReference::Live(original),
         established_at: w.engine.state.next_timestamp,
+        beneath: Vec::new(),
     }));
     committed(&w.engine.commit(
         meta(&w.engine, A, w.command),

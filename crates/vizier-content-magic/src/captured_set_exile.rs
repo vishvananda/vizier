@@ -56,6 +56,52 @@ pub fn captured_set_exile_program() -> Program {
     }
 }
 
+/// Destroy the captured objects that are still on the battlefield, together
+/// (701.8a). The captured player is not read; the signature matches the other
+/// captured-set payloads.
+#[must_use]
+pub fn captured_set_destroy_program(regeneration: bool) -> Program {
+    let objects = Register::new(0, ValueType::ObjectSet);
+    let controller = Register::new(1, ValueType::Player);
+    let allowed = Register::new(2, ValueType::Bool);
+    let kind = vizier_rules::ActionKind::DestroyObjects;
+    Program {
+        version: vizier_rules::IR_VERSION,
+        continuation_version: vizier_rules::CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: vec![objects, controller],
+        captures: Vec::new(),
+        required_capabilities: kind
+            .contract()
+            .required_capabilities
+            .iter()
+            .copied()
+            .chain([Capability::CoreAction(kind)])
+            .collect(),
+        operations: vec![
+            Operation::ConstBool {
+                out: allowed,
+                value: regeneration,
+            },
+            Operation::ApplyAction {
+                kind,
+                inputs: vec![objects, allowed],
+                continuation_slot: None,
+                item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::Return,
+        ],
+    }
+}
+
+/// Whether a program is one of the two forms of the captured-set destruction.
+#[must_use]
+pub fn is_captured_set_destroy(program: &Program) -> bool {
+    [false, true]
+        .into_iter()
+        .any(|regeneration| *program == captured_set_destroy_program(regeneration))
+}
+
 /// Return exactly the captured exile incarnations still in exile, together.
 /// The captured player is the delayed effect's controller, not the current
 /// controller of the original source. Departed references are not followed.

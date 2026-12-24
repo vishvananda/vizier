@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.spell_limit.law_leaves";
+case = "Removing Rule of Law permits another spell in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["101.2", "601.2e", "601.2i", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "53e88e64-6f82-4154-a66e-6aeb0154b368" as $law { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $first { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $second { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $remove { owner = B; zone = hand; }
+  mana B = { colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $first;
+  A pass priority;
+  B cast $remove targeting $law hold;
+  B pass priority;
+  A pass priority;
+  A cast $second;
+}

@@ -111,10 +111,14 @@ fn segment<T: Clone>(table: &mut CatalogTable<T>) {
 
 #[test]
 fn segmented_catalogs_preserve_admission_hashes_and_artifact_bytes() {
-    let original = crate::load_cardpack(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    // The vertical slice with more programs than one shared tail holds.
+    let mut original = crate::test_packs::slice();
+    let program = original.catalog.programs[0].clone();
+    original
+        .catalog
+        .programs
+        .append(&mut vec![program; COPY_TAIL_LIMIT]);
+    original.manifest.catalog_hash = original.catalog.canonical_hash();
     let expected_bytes = crate::encode_cardpack(&original).unwrap();
     let mut edited = original.clone();
     macro_rules! segment_tables {

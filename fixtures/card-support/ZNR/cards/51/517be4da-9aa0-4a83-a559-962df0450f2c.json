@@ -5,8 +5,15 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.ZNR.oblivion-s-hunger",
+    "set.ZNR.oblivion-s-hunger-mine",
+    "set.ZNR.oblivion-s-hunger-theirs"
+  ]
 }

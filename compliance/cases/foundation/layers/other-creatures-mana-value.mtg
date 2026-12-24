@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.other_creatures_mana_value";
+case = "A sum of mana values leaves out the source and follows a creature that returns to a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "characteristic-defining-ability"];
+covers = ["202.3", "604.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2076b2a7-6e07-4b6d-ae17-c1cfd0961022" as $ooze { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $unsummon targeting $bears;
+}

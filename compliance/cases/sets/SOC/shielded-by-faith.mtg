@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.shielded-by-faith";
+case = "Indestructible moves with the Aura to an entering creature when its controller says yes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Shielded by Faith"];
+covers = ["702.12b", "603.6a", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3, green: 2, red: 1, black: 6 };
+  mana B = {};
+  card oracle "79085dea-8daa-41c0-a975-61e3e6da2e26" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $third { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $first;
+  A cast $second;
+  A choose for $card choice 0 = true;
+  A cast $third;
+  A choose for $card choice 0 = false;
+  A cast $m1 targeting $second;
+  A cast $m2 targeting $first;
+}

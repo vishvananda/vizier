@@ -1,0 +1,79 @@
+compliance = 5;
+id = "set.WOE.gadwick-s-first-duel";
+case = "Chapter I curses a creature to 1/1, chapter II scries two, and chapter III copies only the next instant or sorcery with mana value 3 or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Gadwick's First Duel"];
+covers = ["303.7", "701.22a", "603.7b", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "322e3bc1-2dfa-4d5f-848f-a82d9ce02a67" as $one { owner = A; zone = hand; }
+  card oracle "322e3bc1-2dfa-4d5f-848f-a82d9ce02a67" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "322e3bc1-2dfa-4d5f-848f-a82d9ce02a67" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "2fcb2342-202d-4baa-82ad-66d782142264" as $fire { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mm { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $s2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $s1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $two choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $two choice 0 = ordered [$s2];
+  A pass priority;
+  B pass priority;
+  A cast $fire targeting $crab hold;
+  A payment activate $m1;
+  A payment activate $w1;
+  A payment activate $w2;
+  A payment activate $w3;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A cast $mm;
+  A cast $div hold;
+  A payment activate $u1;
+  A payment activate $w4;
+  A payment activate $w5;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B hold;
+  A payment activate $m2;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A cast $one hold;
+  A payment activate $u2;
+  A payment activate $w6;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+  A choose for $one choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+}

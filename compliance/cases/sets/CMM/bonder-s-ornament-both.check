@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$l4.zone = A.hand;
+$k3.zone = B.hand;
+$k2.zone = B.library;
+stack.objects = [];

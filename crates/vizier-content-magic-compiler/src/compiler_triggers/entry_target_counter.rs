@@ -2,57 +2,13 @@
 
 use std::collections::BTreeSet;
 
-use crate::{
-    AbilityAst, AbilityKind, AbilityZone, CounterChangeAmount, EffectRecipient, EffectSpec,
-    SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject,
-};
+#[cfg(test)]
+use crate::AbilityAst;
+use crate::{AbilityKind, CounterChangeAmount, EffectRecipient, EffectSpec};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
     Register, ValueType,
 };
-
-pub(crate) fn entry_counter(
-    targets: Vec<crate::TargetSpec>,
-    effect: EffectSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        source_entry_effect(targets, effect),
-        "trigger.source_enters_counter_target",
-        "counter.change_target_on_entry",
-    )
-}
-
-pub(crate) fn source_entry_effect(
-    targets: Vec<crate::TargetSpec>,
-    effect: EffectSpec,
-) -> AbilityAst {
-    AbilityAst::TriggeredEffects {
-        trigger: Box::new(TriggerSpec {
-            event: TriggerEventKind::ZoneChange,
-            additional_events: Vec::new(),
-            step: None,
-            source_tap_condition: SourceTapCondition::Any,
-            activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-            activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-            observation_condition: None,
-            intervening_condition: None,
-            from_zone: None,
-            to_zone: Some(AbilityZone::Battlefield),
-            zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-            object_filter: None,
-            controller_scope: TriggerControllerScope::Any,
-            exclude_source: false,
-            subject: TriggerSubject::Source,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-        }),
-        active_zones: vec![AbilityZone::Battlefield],
-        targets,
-        mode_choice: None,
-        effects: vec![effect],
-        duration: None,
-    }
-}
 
 pub(crate) fn lower(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters {
@@ -115,22 +71,24 @@ pub(crate) mod tests {
                 &clause,
                 "Creature — Insect",
             );
-            let ast = &card.abilities[0].ast;
-            let AbilityAst::TriggeredEffects {
-                targets, effects, ..
-            } = ast
-            else {
+            // The trigger lowers through nodes: it validates its target and
+            // proposes the counters.
+            let ability = &card.abilities[0];
+            let AbilityAst::TriggeredEffects { targets, .. } = &ability.ast else {
                 panic!("expected targeted trigger")
             };
             assert_eq!(targets.len(), 1);
+            assert!(crate::catalog_builder::display::is_node_lowered(ability));
+            let steps = crate::compiler_drk_capability_tests::steps(ability);
             assert!(
-                matches!(&effects[..], [EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters{
-                amount: CounterChangeAmount::Fixed(amount),
-                recipient: EffectRecipient::Target,
-                ..
-            })] if *amount == count)
+                steps.contains(&crate::compiler_drk_capability_tests::Step::Int(count)),
+                "{text}: {steps:?}"
             );
-            assert!(lower(&effects[0], AbilityKind::Triggered).is_some());
+            assert!(
+                steps.contains(&crate::compiler_drk_capability_tests::Step::Event(
+                    vizier_rules::ProposalKind::CounterChange
+                ))
+            );
         }
         let oracle = "When this creature enters, put a +1/+1 counter on target creature.";
         let source = format!(

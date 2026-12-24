@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$card.damage = 0;
+$foe.damage = 3;
+$murder.zone = B.graveyard;
+A.life = 17;
+battlefield.objects = [$card, $foe, $s1, $s2, $s3, $created_token_1, $created_token_2];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Bat"];
+$created_token_1.damage = 0;
+$created_token_2.damage = 0;
+$created_token_2.subtypes = ["Bat"];
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -27,6 +27,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Ok(None),
@@ -77,9 +78,11 @@ pub(super) fn export(
             cards,
             *origin,
         )
-        .ok()
-        .as_ref()
-            == Some(evaluation)
+        .is_ok_and(|rebuilt| {
+            crate::game::resolution_evaluation::same_held_discard_point(
+                engine, object, &rebuilt, evaluation,
+            )
+        })
     });
     let Some(origin) = origin else {
         return Ok(None);
@@ -90,22 +93,15 @@ pub(super) fn export(
         InFlightSubject::ResolutionSpell(_) if matches!(role, Some(ObjectRole::Spell(_))) => {
             SemanticPendingSubject::ResolutionSpell(handle)
         }
-        // The native evaluated loop also represents a resolving spell as an
-        // ability cursor. Export its real stack role only for the exact
-        // revealed-hand mode reconstructed above.
+        // The native evaluated loop can use an ability cursor for a spell.
+        // The prefix proof above binds the exact hand or revealed selection.
+        // Export the stack role only for independently reconstructible plans.
         InFlightSubject::ResolutionAbility(_)
             if matches!(role, Some(ObjectRole::Spell(_)))
                 && origin == SemanticDiscardPlacementOrigin::EvaluatedDiscard
-                && evaluation.mode_ordinal == Some(1)
-                && engine
-                    .pack
-                    .verified_program(evaluation.program)
-                    .is_some_and(|(program, _)| {
-                        crate::game::program_action::contains(
-                            &program.operations,
-                            vizier_rules::ActionKind::RevealHandSpellDiscardByChooser,
-                        )
-                    }) =>
+                // The rebuild starts at the first chosen mode, so a later
+                // mode has no independent root.
+                && evaluation.mode_ordinal.is_none_or(|ordinal| ordinal == 1) =>
         {
             SemanticPendingSubject::ResolutionSpell(handle)
         }
@@ -125,6 +121,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Ok(None),

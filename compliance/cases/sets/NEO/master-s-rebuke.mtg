@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEO.master-s-rebuke";
+case = "Master's Rebuke damages a planeswalker and then a creature of the opponent with the power of the creature of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Master's Rebuke"];
+covers = ["120.3c", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e68ff836-6e51-4c3a-91e5-f0d649297245" as $card { owner = A; zone = hand; }
+  card oracle "e68ff836-6e51-4c3a-91e5-f0d649297245" as $again { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$walker]; };
+  A cast $again choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+}

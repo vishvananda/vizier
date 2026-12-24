@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.purple-dragon-punks-ability";
+case = "Purple Dragon Punks red mana pays the red activated ability of a creature that is no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Purple Dragon Punks"];
+covers = ["106.6", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1edb950-a118-4b4d-a0ef-9a6683d74c9f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $shivan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $shivan ability printed 2;
+}

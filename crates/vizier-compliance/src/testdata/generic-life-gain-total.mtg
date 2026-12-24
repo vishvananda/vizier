@@ -1,0 +1,34 @@
+compliance = 3;
+id = "node.history.life_gain_total";
+case = "A life gain total counts actual gains for one player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["history", "life", "boundary:recipient-root-order"];
+covers = ["119.3", "119.9", "608.2h"];
+definitions {
+  card @subject { name = "Generic Life Gain Total"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You gain life equal to the amount of life you gained this turn."; }
+  card @two { name = "Generic Gain Two"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You gain 2 life."; }
+  card @three { name = "Generic Gain Three"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You gain 3 life."; }
+  card @loss { name = "Generic Lose Three"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You lose 3 life."; }
+  card @other { name = "Generic Other Gain"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You gain 8 life."; }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @subject as $subject { owner = A; zone = hand; }
+  card @two as $two { owner = A; zone = hand; }
+  card @three as $three { owner = A; zone = hand; }
+  card @loss as $loss { owner = A; zone = hand; }
+  card @other as $other { owner = B; zone = hand; }
+}
+actions {
+  A cast $two;
+  A pass priority;
+  B cast $other;
+  A cast $loss;
+  A cast $three;
+  checkpoint;
+  A cast $subject;
+  checkpoint;
+}

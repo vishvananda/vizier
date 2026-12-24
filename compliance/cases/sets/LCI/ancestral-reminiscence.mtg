@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.ancestral-reminiscence";
+case = "Ancestral Reminiscence draws three cards and then discards one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Ancestral Reminiscence"];
+covers = ["121.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "dbfa2743-34ff-40e3-81f7-740fc08cd18a" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fourth; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+}

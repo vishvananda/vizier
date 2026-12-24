@@ -6,8 +6,16 @@
     "159",
     "310"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.EOE.rust-harvester",
+    "set.EOE.rust-harvester-no-block",
+    "set.EOE.rust-harvester-one-blocker",
+    "set.EOE.rust-harvester-two-blockers"
+  ]
 }

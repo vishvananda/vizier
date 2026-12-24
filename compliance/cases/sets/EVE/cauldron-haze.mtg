@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EVE.cauldron-haze";
+case = "Cauldron Haze gives persist to the chosen creatures, which return to their owners with a -1/-1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Cauldron Haze"];
+covers = ["702.79a", "601.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, red: 3 };
+  mana B = {  };
+  card oracle "56309bbe-86aa-4003-a531-0ef1e318ba15" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine, $theirs]; };
+  A cast $z1 targeting $mine;
+  A cast $z2 targeting $theirs;
+  A cast $z3 targeting $other;
+}

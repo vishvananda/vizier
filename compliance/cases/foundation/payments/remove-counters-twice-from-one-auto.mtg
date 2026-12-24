@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.payments.remove_counters_twice_from_one_auto";
+case = "Novijen Sages takes both counters from one creature with automatic payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payments"];
+covers = ["122.1", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "6d7f3139-9776-43bb-ae12-12ed4f5c3a51" as $sages { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 3}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $sages ability printed 2 hold choosing { sacrifice = $sages; sacrifice = $sages; };
+  A pass priority;
+  B pass priority;
+}

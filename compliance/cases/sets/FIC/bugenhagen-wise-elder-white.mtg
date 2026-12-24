@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIC.bugenhagen-wise-elder-white";
+case = "Bugenhagen taps for white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Bugenhagen, Wise Elder"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "4228dd75-1fdd-48dc-9259-b841b2e46c64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.WOE.ratcatcher-trainee";
+case = "Ratcatcher Trainee has first strike when attacking on its controller turn and not when blocking on the other turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Ratcatcher Trainee // Pest Problem"];
+covers = ["702.7b", "611.3a", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ecc91e38-90fa-4d89-b262-d5f36dce5be4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ecc91e38-90fa-4d89-b262-d5f36dce5be4" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl2;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$b1 -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$b2] at A hold;
+  B pass priority; A pass priority;
+  A block [$second -> $b2];
+}

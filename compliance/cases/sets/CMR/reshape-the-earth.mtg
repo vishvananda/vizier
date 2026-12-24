@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CMR.reshape-the-earth";
+case = "Reshape the Earth puts ten land cards, basic and nonbasic, onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Reshape the Earth"];
+covers = ["701.23", "701.24", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 6 };
+  mana B = {};
+  card oracle "edc15ea8-d321-4884-bdcf-ae6198aab78b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l6;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l7;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l8;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $l9;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $l10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $extra;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$l1, $l2, $l3, $l4, $l5, $l6, $l7, $l8, $l9, $l10];
+}

@@ -190,7 +190,7 @@ tracked counts without compiling and fails when one grew past
 alpha with the snapshots restored.
 
 - **Text forms** read every supported clause from
-  `fixtures/cardpacks/supported-playtest.evidence` with its inner syntax form,
+  `fixtures/cardpacks/supported-playtest/cards.evidence` with its inner syntax form,
   and compare each with the general selection forms through the
   `selection-subsumption` binary (`vizier_content_magic_compiler::selection_subsumption`:
   the chosen form's ability against the general form's). Of 980 forms, 11 are
@@ -564,6 +564,23 @@ the same day, with the format-step cadence left open).
 
 ## Owner decisions
 
+Decided 2026-12-11:
+
+- The [Oracle lowering reset](oracle-lowering-reset.md) replaces
+  `text-form` and `definition` migration for Magic's Oracle lowering. Node
+  lowering retires the matcher forms and single-consumer variants that
+  those packets would move one at a time. The planner stops offering
+  candidates whose owners the reset retires.
+- During the reset, a representation change is accepted on behavior: every
+  case that touches the affected cards passes natively and through
+  PlayerView. Byte-identical programs, hash adapters and declared format
+  steps are not required.
+- `template-unit` and `template` packets are unaffected.
+
+The planner offers only `template-unit` and `template` packets
+(`card_agent_migration_planner.PLANNED`), and a driver setting that asks for
+`text-form` or `definition` packets is refused.
+
 Decided 2026-10-15:
 
 - The slot budget: one packet in flight per kind.
@@ -571,7 +588,7 @@ Decided 2026-10-15:
   covering a rule, unless it is a foundation case: the instance's template
   covers that rule.
 
-Open:
+Open, and set aside until the reset closes:
 
 - The format-step cadence for `definition` packets that change encodings:
   every `ActionKind` group (10 on `57c523a8cc`) and any `EffectSpec` group

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.outside.a_wish_does_not_offer_the_cards_of_another_player";
+case = "Death Wish does not offer a card that only the opponent owns outside the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "outside", "wish"];
+covers = ["400.11a", "400.11b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "ff0ca1a4-da67-407c-a5c0-998a35eb7d8d" as $wish { owner = A; zone = hand; }
+  player A { outside_game = [oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0"]; }
+  player B { outside_game = [oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e"]; }
+}
+
+actions {
+  A cast $wish;
+  A choose for $wish choice 0 = true;
+  A choose for $wish choice 0 = component "Divination";
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECL.rooftop-percher";
+case = "Rooftop Percher is a Squirrel, flies, exiles two cards from two graveyards and gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Rooftop Percher"];
+covers = ["702.73a", "702.9a", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, red: 2 };
+  mana B = {};
+  card oracle "3dc73517-0767-46ae-bc8d-ee378237a509" as $card { owner = A; zone = hand; }
+  card oracle "f43d1ea5-8127-4b64-a87b-ee5cc9b9e9fa" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $theirs { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $third { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$mine, $theirs];
+  A pass priority; B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

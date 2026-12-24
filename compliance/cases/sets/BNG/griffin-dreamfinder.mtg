@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BNG.griffin-dreamfinder";
+case = "The Griffin returns the targeted enchantment card from the own graveyard to the hand and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Griffin Dreamfinder"];
+covers = ["603.6a", "115.1a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ca5d5cbf-fc4f-43dd-a2af-767f277dfef9" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $ench { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+}

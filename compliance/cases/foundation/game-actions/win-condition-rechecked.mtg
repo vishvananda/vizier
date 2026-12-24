@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.game_actions.win_condition_rechecked";
+case = "Felidar Sovereign does not win when life falls below 40 in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "game-actions", "persistence:game-actions-win-condition-rechecked"];
+covers = ["104.2b", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 40; }
+  card oracle "5ae3cbb9-9f0c-4077-ae7c-fba660d7fb4b" as $felidar { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

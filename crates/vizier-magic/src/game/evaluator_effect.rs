@@ -12,8 +12,18 @@ pub(in crate::game) use crate::state::ChosenSourceFilter;
 pub(in crate::game) enum ObjectSetZoneChange {
     Discard,
     ExileAndDraw,
-    BattlefieldArrivalsWithControlLoss { ability: AbilityDefId },
-    ExileAndReturnAtNextEndStep { ability: AbilityDefId },
+    BattlefieldArrivalsWithControlLoss {
+        ability: AbilityDefId,
+    },
+    ExileAndReturnAtNextEndStep {
+        ability: AbilityDefId,
+    },
+    /// One move to one end of each owner's library, in the order of the set.
+    IntoOwnersLibraries {
+        edge: crate::state::LibraryEdge,
+    },
+    /// One move to the bottom of each owner's library, in a random order.
+    RandomBottomOfOwnersLibraries,
 }
 
 /// Filter vocabulary for a public hand-selection action. The legacy exclusion
@@ -26,13 +36,30 @@ pub(in crate::game) enum HandDiscardFilter {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::game) enum CoreActionEffect {
-    ConjureNamedCardToHand {
+    PerpetualChange {
+        objects: Vec<ObjectReference>,
+        change: crate::game::perpetual::PerpetualRequest,
+    },
+    ConjureCards {
         player: PlayerId,
-        ability: AbilityDefId,
+        count: u16,
+        zone: vizier_rules::ConjureZone,
+    },
+    DoubleTeam,
+    ConjureDuplicate {
+        player: PlayerId,
+        objects: Vec<ObjectReference>,
+        count: u16,
+        zone: vizier_rules::ConjureZone,
     },
     EmblemCreation {
         player: PlayerId,
         ability: AbilityDefId,
+    },
+    /// The Ring tempts `player`, who chose `bearer` (rule 701.54a).
+    RingTemptation {
+        player: PlayerId,
+        bearer: Option<ObjectReference>,
     },
     RelocateWithAttachmentChoice {
         source: ObjectReference,
@@ -47,14 +74,19 @@ pub(in crate::game) enum CoreActionEffect {
     ReturnCraftedSource {
         source: ObjectReference,
     },
-    LearnLesson {
-        player: PlayerId,
-    },
-    DiscardUnlessWaterbend(crate::state::WaterbendInstruction),
+    /// A choice of one card from outside the game (rule 400.11).
+    ChooseOutsideCard(crate::state::OutsideCardInstruction),
+    DiscardUnlessWaterbend(crate::state::ManaPaymentInstruction),
     AttackingTokenBatchWithDelayedSacrifice {
         definition: TokenDefId,
         controller: PlayerId,
         count: u16,
+        ability: AbilityDefId,
+        boundary: vizier_rules::ScheduleBoundaryKind,
+    },
+    CreateCopiesForEachOpponent {
+        copied: ObjectReference,
+        definition: TokenDefId,
         ability: AbilityDefId,
         boundary: vizier_rules::ScheduleBoundaryKind,
     },
@@ -64,6 +96,17 @@ pub(in crate::game) enum CoreActionEffect {
         count: u16,
         ability: AbilityDefId,
         boundary: vizier_rules::ScheduleBoundaryKind,
+    },
+    /// Each affected permanent becomes a copy of the copied object (707.2).
+    BecomeCopy {
+        affected: Vec<ObjectReference>,
+        /// At most one object. With none, nothing happens.
+        copied: Vec<ObjectReference>,
+        duration: DurationKind,
+        /// The copy keeps the ability that resolves (707.9a).
+        retain_ability: bool,
+        /// The listed copiable exceptions.
+        definition: Option<TokenDefId>,
     },
     TokenCopyWithKeywordException {
         source: ObjectReference,
@@ -81,6 +124,14 @@ pub(in crate::game) enum CoreActionEffect {
     },
     BecomeMonarch {
         player: PlayerId,
+    },
+    /// The source took the once-each-turn action of this ability.
+    TakeAbilityAction {
+        ability: vizier_content_magic::AbilityDefId,
+    },
+    /// Rule 731.1: the game gains the day or the night designation.
+    MakeDayOrNight {
+        night: bool,
     },
     Ascend {
         player: PlayerId,
@@ -124,6 +175,12 @@ pub(in crate::game) enum CoreActionEffect {
         controller: PlayerId,
         edge: crate::state::LibraryEdge,
     },
+    PlaceTargetFromLibraryTop {
+        target: TargetRef,
+        destination: ObjectLocation,
+        controller: PlayerId,
+        from_top: u32,
+    },
     PositionAttachedObjectInLibrary {
         from_top: u32,
     },
@@ -149,6 +206,8 @@ pub(in crate::game) enum CoreActionEffect {
         controller: PlayerId,
         amount: u16,
         subtype: String,
+        /// The Army that an earlier selection instruction chose.
+        chosen: Option<vizier_core::ObjectId>,
     },
     CreateTokenWithAttachmentCounters {
         definition: TokenDefId,
@@ -209,6 +268,30 @@ pub(in crate::game) enum CoreActionEffect {
     },
     TransformThroughExile {
         target: TargetRef,
+        under_owner: bool,
+    },
+    /// Cards that enter the battlefield together. `counted` pairs a set of
+    /// them with a counter kind and number.
+    ConditionalEntry {
+        objects: Vec<ObjectReference>,
+        owners_control: bool,
+        tapped: Vec<ObjectReference>,
+        counted: Vec<(Vec<ObjectReference>, i64, i64)>,
+    },
+    /// Cards that enter the battlefield together, attached to `host`.
+    AttachedEntry {
+        objects: Vec<ObjectReference>,
+        host: ObjectReference,
+        owners_control: bool,
+    },
+    /// The resolving spell moves itself to this zone now.
+    MoveResolvingSpell {
+        destination: vizier_rules::SpellExitZone,
+    },
+    ReturnCardTransformed {
+        target: TargetRef,
+        controller: PlayerId,
+        tapped: bool,
     },
     Renown {
         target: TargetRef,
@@ -238,6 +321,9 @@ pub(in crate::game) enum CoreActionEffect {
     PrepareObject {
         target: TargetRef,
     },
+    TurnFaceDown {
+        target: TargetRef,
+    },
     ReturnTargetAndOwnedAurasToOwnersHands {
         target: TargetRef,
         player: PlayerId,
@@ -245,6 +331,15 @@ pub(in crate::game) enum CoreActionEffect {
     },
     ReturnSourceAuraAttachedToObject {
         host: ObjectReference,
+    },
+    /// Put these cards onto the battlefield at once, each with the entry
+    /// counters, under its owner's control or the ability controller's.
+    ReturnWithCounters {
+        objects: Vec<ObjectReference>,
+        owners_control: bool,
+        tapped: bool,
+        counter: i64,
+        amount: i64,
     },
     ReturnTargetAndAllAttachedAurasToOwnersHands {
         target: TargetRef,
@@ -316,6 +411,19 @@ pub(in crate::game) enum CoreActionEffect {
     },
     SubsetPhaseOut {
         targets: Vec<TargetRef>,
+    },
+    PhaseOutObjects {
+        objects: Vec<ObjectReference>,
+    },
+    TurnExiledCardsFaceUp {
+        objects: Vec<ObjectReference>,
+    },
+    GainSuspend {
+        objects: Vec<ObjectReference>,
+        only_if_lacking: bool,
+    },
+    PlotExiledCards {
+        objects: Vec<ObjectReference>,
     },
     PhaseOutControlledPermanents {
         player: PlayerId,
@@ -393,6 +501,7 @@ pub(in crate::game) enum CoreActionEffect {
     },
     CounterStackObject {
         target: TargetRef,
+        destination: Option<vizier_rules::CounterDestination>,
     },
     RegenerateObject {
         target: TargetRef,
@@ -457,12 +566,18 @@ pub(in crate::game) enum CoreActionEffect {
     BatchSacrifice {
         objects: Vec<ObjectReference>,
     },
+    AttachObjects {
+        attachments: Vec<ObjectReference>,
+        target: TargetRef,
+    },
     ObjectSelection {
         player: PlayerId,
         objects: Vec<ObjectReference>,
         count: i64,
         library_owner: Option<PlayerId>,
         policy: vizier_rules::LibrarySelectionPolicy,
+        by_chance: bool,
+        test: Option<crate::state::SelectionTest>,
     },
     ConductVote {
         player: PlayerId,
@@ -472,12 +587,31 @@ pub(in crate::game) enum CoreActionEffect {
     Clash {
         player: vizier_core::PlayerId,
         repeat_process: bool,
+        /// The opponent of a clash that no one chooses.
+        opponent: Option<vizier_core::PlayerId>,
     },
     Explore {
         explorer: TargetRef,
     },
     LoseGame {
         player: PlayerId,
+    },
+    WinGame {
+        player: PlayerId,
+    },
+    /// CR 724.1.
+    EndTheTurn,
+    /// The two permanents whose controllers change places (CR 701.12b).
+    ExchangeControl {
+        objects: Vec<ObjectReference>,
+    },
+    SkipTurnPart {
+        player: PlayerId,
+        part: vizier_rules::TurnSkipPart,
+        count: u16,
+    },
+    AddTurnPhases {
+        phases: vizier_rules::AddedPhaseSet,
     },
     WinIfArtifactNameGroupAtLeast {
         player: PlayerId,
@@ -503,6 +637,7 @@ pub(in crate::game) enum CoreActionEffect {
         maximum_arrivals: i64,
     },
     SimultaneousSacrifice(crate::state::SimultaneousSacrificeInstruction),
+    PlayersObjectSelection(crate::state::PlayersObjectSelectionInstruction),
     SearchRegion {
         library_owner: PlayerId,
         decision_player: PlayerId,
@@ -580,6 +715,12 @@ pub(in crate::game) enum CoreActionEffect {
         mana_kind: crate::state::ManaKind,
         mana_amount: u32,
     },
+    /// Exile these cards face down (rule 406.3). Only `viewer` may look at
+    /// them.
+    ExileSetFaceDown {
+        objects: Vec<ObjectReference>,
+        viewer: ExileViewer,
+    },
     ExileObjectFaceDown {
         target: TargetRef,
         destination: ObjectLocation,
@@ -589,6 +730,16 @@ pub(in crate::game) enum CoreActionEffect {
         target: TargetRef,
         plus_one_counter: bool,
     },
+}
+
+/// Who may look at cards that an instruction exiles face down (rule 406.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) enum ExileViewer {
+    Nobody,
+    /// This player may look at every one of them.
+    Player(PlayerId),
+    /// This player looked in the same resolution, and keeps what they know.
+    Looker(PlayerId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -605,12 +756,29 @@ pub(in crate::game) enum ProgramCaptureValue {
     BasicLandType(vizier_content_magic::BasicLandType),
     Int(i64),
     Object(ObjectReference),
+    ObjectSet(Vec<ObjectReference>),
     Target(TargetRef),
+}
+
+/// Whom the tokens of one creation enter attacking (rule 508.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) enum TokenAttack {
+    Not,
+    /// The controller chooses a defender for each.
+    Chosen,
+    /// The player that the effect states.
+    Stated(PlayerId),
+    /// That player or a planeswalker of that player, as the controller
+    /// chooses.
+    Side(PlayerId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::game) enum ProgramEffect {
     ResourcePayment(crate::state::ResourcePaymentInstruction),
+    /// Let a player play the cards of a set until a duration ends.
+    GrantPlay(Box<crate::game::play_grant::Requested>),
+    ManaPayment(crate::state::ManaPaymentInstruction),
     CopyCardCast {
         player: PlayerId,
         target: TargetRef,
@@ -619,6 +787,12 @@ pub(in crate::game) enum ProgramEffect {
     DrawCast {
         player: PlayerId,
         count: u16,
+    },
+    OfferPlays {
+        player: PlayerId,
+        cards: Vec<vizier_core::ObjectId>,
+        plays: u16,
+        offer: crate::state::OfferCast,
     },
     ExileTopAndPlay {
         player: PlayerId,
@@ -738,6 +912,26 @@ pub(in crate::game) enum ProgramEffect {
     StartCalledCoinSeries {
         ability: AbilityDefId,
     },
+    /// Flip this many coins and capture the number of heads (rule 705).
+    /// `caller` is the player who calls each flip, and wins it on heads. An
+    /// uncalled flip has none (rule 705.2). With `until_loss` the flips stop
+    /// at the first one that the caller loses, and `count` is their bound.
+    FlipCoins {
+        count: u16,
+        caller: Option<PlayerId>,
+        until_loss: bool,
+    },
+    /// Roll one die and capture the result (rule 706).
+    RollDie {
+        player: PlayerId,
+        sides: u32,
+    },
+    /// Roll several dice at once and capture the numbers of the roll.
+    RollDice {
+        player: PlayerId,
+        sides: u32,
+        dice: u16,
+    },
     SampleUncalledCoinsPerObject {
         objects: Vec<ObjectReference>,
         regeneration_allowed: bool,
@@ -782,12 +976,36 @@ pub(in crate::game) enum ProgramEffect {
         loyalty_x: bool,
         source: ObjectReference,
         count: u16,
+        may_choose_new_targets: bool,
+        /// The player who controls the copies, when that is not the
+        /// controller of the effect (rule 707.10).
+        controller: Option<PlayerId>,
+        /// The definition that lists the exceptions of the copy (rule 707.9).
+        exceptions: Option<vizier_content_magic::TokenDefId>,
+        /// The exceptions apply only to a copy of a permanent spell.
+        permanent_exceptions: bool,
+    },
+    /// One copy for each new target (rules 707.10d and 707.10e).
+    CopyStackObjectForEach {
+        source: ObjectReference,
+        /// Who controls the copies. Absent, the controller of the effect.
+        copier: Option<PlayerId>,
+        /// The named recipients; absent, every legal one.
+        named: Option<Vec<ObjectReference>>,
+        exceptions: Option<vizier_content_magic::TokenDefId>,
+    },
+    /// The resolving spell copies itself; `copier` controls the copy and may
+    /// choose new targets for it (rules 707.10 and 707.10c).
+    CopyResolvingSpell {
+        copier: PlayerId,
     },
     CopyTargetSpell {
         target: TargetRef,
         replace_colors: bool,
         colors: ColorSet,
         may_choose_new_targets: bool,
+        controller: Option<PlayerId>,
+        exceptions: Option<vizier_content_magic::TokenDefId>,
     },
     BecomeCopyOfTarget {
         target: TargetRef,
@@ -808,6 +1026,11 @@ pub(in crate::game) enum ProgramEffect {
         destination: crate::state::ObjectLocation,
         controller: Option<PlayerId>,
         enters_tapped: bool,
+        /// The counter kind and the number of counters that each object
+        /// enters with.
+        entry_counters: Option<(i64, i64)>,
+        /// A face-down exile, with the player who may look at the cards.
+        face_down: Option<ExileViewer>,
     },
     ZoneMoveThen {
         movement: crate::state::EvaluatedZoneMove,
@@ -855,6 +1078,11 @@ pub(in crate::game) enum ProgramEffect {
     ReplaceBlockDeclarationWithRandomPiles {
         controller: PlayerId,
     },
+    /// Damage can't be prevented for the rest of the turn (rule 615.12).
+    ForbidDamagePrevention {
+        /// The rule is about the damage of the spell that makes it.
+        own_damage: bool,
+    },
     ControlPlayerToPlayChosenHandCard {
         player: PlayerId,
     },
@@ -894,6 +1122,12 @@ pub(in crate::game) enum ProgramEffect {
         include_attached_auras_and_untap_release: bool,
         require_live_source: bool,
     },
+    ExileSetUntilSourceLeaves {
+        objects: Vec<crate::state::ObjectReference>,
+        /// The cards return when an opponent becomes the monarch, not when
+        /// the source leaves the battlefield.
+        until_monarch: bool,
+    },
     ImprintExiledTarget {
         target: TargetRef,
     },
@@ -930,10 +1164,13 @@ pub(in crate::game) enum ProgramEffect {
     CreateToken {
         definition: TokenDefId,
         creation_colors: Option<vizier_content_magic::ColorSet>,
+        /// The X of a token definition whose power or toughness is given
+        /// when the token is created (111.3, 111.4).
+        creation_x: Option<i64>,
         controller: PlayerId,
         count: u16,
         tapped: bool,
-        attacking: bool,
+        attacking: TokenAttack,
     },
     Embalm {
         definition: TokenDefId,
@@ -945,6 +1182,8 @@ pub(in crate::game) enum ProgramEffect {
         definition: vizier_content_magic::TokenDefId,
         controller: PlayerId,
         count: u16,
+        tapped: bool,
+        attacking: bool,
     },
     CopyObjectWithBaseStats {
         token_characteristics: bool,
@@ -966,6 +1205,15 @@ pub(in crate::game) enum ProgramEffect {
         defending_player: PlayerId,
     },
     CreateContinuousEffect {
+        resolution: Option<vizier_content_magic::ProgramId>,
+        ability: AbilityDefId,
+        duration: DurationKind,
+        captures: Vec<ProgramCapture>,
+    },
+    /// Rules 611.2e and 614.12. A continuous effect on a moved object that
+    /// begins with its arrival. The move itself is a separate proposal.
+    EntryContinuousEffect {
+        movement: crate::state::EvaluatedZoneMove,
         resolution: Option<vizier_content_magic::ProgramId>,
         ability: AbilityDefId,
         duration: DurationKind,
@@ -1005,12 +1253,12 @@ pub(in crate::game) enum ProgramEffect {
         captures: Vec<ProgramCapture>,
     },
     CreateDelayedTriggeredAbility {
-        next_spell: bool,
         ability: AbilityDefId,
         subject: TargetRef,
         duration: DurationKind,
         captures: Vec<ProgramCapture>,
     },
+    ChangeSpell(Box<crate::game::spell_change::Requested>),
     CreateRuleEffect {
         rule: vizier_rules::CapturedRuleKind,
         subject: crate::game::rule_query_effect::Subject,
@@ -1058,6 +1306,10 @@ pub(in crate::game) enum ProgramEffect {
     CreateDyingCreatureExileReplacement {
         target: TargetRef,
         duration: DurationKind,
+    },
+    /// Each permanent is exiled instead if it would leave the battlefield.
+    CreateDepartureExileReplacement {
+        objects: Vec<ObjectReference>,
     },
     DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount {
         targets: Vec<TargetRef>,
@@ -1119,6 +1371,12 @@ pub(in crate::game) enum ProgramEffect {
     CreateObjectDamagePrevention {
         target: TargetRef,
     },
+    CreateDamageEffect(crate::game::prevention::described::DamageEffectRequest),
+    /// Choose a source of damage for the effect that the next operations
+    /// create (rule 609.7a).
+    ChooseDamageSource {
+        filter: crate::state::ChosenSourceFilter,
+    },
     DealSacrificedCreaturesPowerDamageAndExile {
         target: TargetRef,
         creatures: Vec<ObjectReference>,
@@ -1130,8 +1388,14 @@ pub(in crate::game) enum ProgramEffect {
     ReassignDefendingBlocker {
         target: TargetRef,
     },
-    ReassignSpellTarget {
-        target: TargetRef,
+    /// New targets for a spell or ability on the stack (rule 115.7).
+    RetargetStackObject {
+        target: ObjectReference,
+        /// Who chooses. Absent, the controller of the effect.
+        chooser: Option<PlayerId>,
+        rule: vizier_content_magic::RetargetRule,
+        /// The new target that the effect names (rule 115.7b).
+        named: Option<ObjectReference>,
     },
     ReanimateTargetOnSourceHost {
         attachment: TargetRef,
@@ -1176,7 +1440,18 @@ impl ProgramEffect {
         match self {
             Self::CoreAction(CoreActionEffect::Awaken { .. }) => 3,
             Self::CoreAction(CoreActionEffect::Earthbend { .. }) => 4,
-            Self::MarkLandWithCounterType { .. }
+            // One effect for each permanent, when the copy effect can end.
+            Self::CoreAction(CoreActionEffect::BecomeCopy {
+                affected, duration, ..
+            }) => {
+                if matches!(duration, DurationKind::Permanent) {
+                    0
+                } else {
+                    affected.len()
+                }
+            }
+            Self::CoreAction(CoreActionEffect::ExchangeControl { .. })
+            | Self::MarkLandWithCounterType { .. }
             | Self::ExileGroupUntilNextEndStep { .. }
             | Self::ForceBlockAllAttackers { .. }
             | Self::CreateRuleEffect {
@@ -1192,6 +1467,12 @@ impl ProgramEffect {
                     + usize::from(followups.counter_change.is_some())
                     + 2 * usize::from(followups.unearth.is_some())
             }
+            // At most one row for each card.
+            Self::CoreAction(
+                CoreActionEffect::GainSuspend { objects, .. }
+                | CoreActionEffect::PlotExiledCards { objects },
+            )
+            | Self::CreateDepartureExileReplacement { objects } => objects.len(),
             Self::CoreAction(
                 CoreActionEffect::Airbend { .. }
                 | CoreActionEffect::RelocateWithAttachmentChoice { .. }
@@ -1199,6 +1480,7 @@ impl ProgramEffect {
                 | CoreActionEffect::Bolster { .. }
                 | CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice { .. }
                 | CoreActionEffect::CreationBatchWithDelayedEffect { .. }
+                | CoreActionEffect::CreateCopiesForEachOpponent { .. }
                 | CoreActionEffect::TokenCopyWithKeywordException { .. }
                 | CoreActionEffect::Amass { .. }
                 | CoreActionEffect::CreateTokenWithAttachmentCounters { .. }
@@ -1220,6 +1502,7 @@ impl ProgramEffect {
             )
             | Self::ArmCounterCleanup { .. }
             | Self::CreateContinuousEffect { .. }
+            | Self::EntryContinuousEffect { .. }
             | Self::AttachmentContinuousEffect { .. }
             | Self::CreateReplacementEffect { .. }
             | Self::RestrictObjectUntap { .. }
@@ -1229,10 +1512,12 @@ impl ProgramEffect {
             | Self::CreateDelayedTriggeredAbility { .. }
             | Self::PhaseOutUntilSourceLeaves { .. }
             | Self::ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps { .. }
+            | Self::ExileSetUntilSourceLeaves { .. }
             | Self::ImprintExiledTarget { .. }
             | Self::Haunt { .. }
             | Self::Champion { .. }
             | Self::RetainExiledTargetForSource { .. }
+            | Self::ChangeSpell(_)
             | Self::CreateRuleEffect { .. }
             | Self::ChangeTextWords { .. }
             | Self::CreatePreventionPaymentPermission { .. }
@@ -1256,10 +1541,13 @@ impl ProgramEffect {
             | Self::PartitionDefendersAndRestrictBlocks
             | Self::ReplaceBlockDeclarationWithRandomPiles { .. }
             | Self::ControlPlayerToPlayChosenHandCard { .. }
+            | Self::ForbidDamagePrevention { .. }
             | Self::EqualizeLandHandCreatureCounts { .. }
             | Self::PreventControllerDamageFromFlyingCreatures
             | Self::PreventPlayerDamageFromAttackingCreaturesWithoutFlying { .. } => 1,
             Self::CreatePreventionShield { amount, .. } => usize::from(*amount > 0),
+            Self::GrantPlay(requested) => requested.cards.len(),
+            Self::CreateDamageEffect(request) => request.effect_count(),
             Self::PreventionShieldWithCounterRider { amount, .. } => 2 * usize::from(*amount > 0),
             _ => 0,
         }
@@ -1273,8 +1561,17 @@ pub(in crate::game) enum DestroySelection {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one independent change of the entry"
+)]
 pub(in crate::game) struct RelocationEffects {
+    /// The object enters tapped (rule 614.1c).
+    pub tapped: bool,
     pub attacking: Option<crate::game::ninjutsu::AttackingEntry>,
+    /// The object enters tapped, and its controller chooses what it attacks
+    /// when the controller is the attacking player (rule 508.4).
+    pub chooses_attacked: bool,
     pub granted: Option<(vizier_content_magic::AbilityDefId, u32)>,
     pub exile_on_departure: bool,
     pub counter_change: Option<(i64, i64)>,

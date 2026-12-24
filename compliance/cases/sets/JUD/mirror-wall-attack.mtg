@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JUD.mirror-wall-attack";
+case = "A Mirror Wall that was not activated cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Mirror Wall"];
+covers = ["702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "c4ab446a-97e4-46a5-89a8-180a0bf3447c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c4ab446a-97e4-46a5-89a8-180a0bf3447c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$second] at B;
+}

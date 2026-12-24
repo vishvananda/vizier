@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.repeated_investigate.counter";
+case = "Confirm Suspicions counters the spell and creates three Clues";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "repeated-investigate"];
+covers = ["111.1", "111.10f", "608.2c", "701.16a"];
+
+state {
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  card oracle "a30d076b-c942-45e4-b943-3749ce955291" as $source { owner = A; zone = hand; }
+  mana A = { red: 1, blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A cast $source targeting $spell;
+}

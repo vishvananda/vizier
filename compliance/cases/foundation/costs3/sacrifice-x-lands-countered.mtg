@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.costs3.sacrifice_x_lands_countered";
+case = "The lands stay sacrificed when the Devastating Summons spell is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "costs3", "persistence:costs3-sacrifice-x-lands-countered"];
+covers = ["601.2h", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5eb6626a-1e0a-438e-9e95-a1e86be6489d" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three { owner = A; controller = A; zone = battlefield; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $answer { owner = B; zone = hand; }
+  mana A = { red: 1 };
+  mana B = { blue: 2 };
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 2; sacrifice = $one; sacrifice = $two; };
+  checkpoint;
+  A pass priority;
+  B cast $answer targeting $spell;
+}

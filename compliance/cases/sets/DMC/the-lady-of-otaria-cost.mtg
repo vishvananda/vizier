@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.the-lady-of-otaria-cost";
+case = "Exactly three of four Dwarves are tapped instead of paying the mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "The Lady of Otaria"];
+covers = ["118.9", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "1ea4f882-6872-4d9e-9532-5ba2bf848d00" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87449f64-9500-4967-a073-cde19824e087" as $t3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $t1; sacrifice = $t2; sacrifice = $t3; };
+}

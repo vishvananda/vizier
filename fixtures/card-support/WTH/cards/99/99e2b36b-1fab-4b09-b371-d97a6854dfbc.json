@@ -5,8 +5,16 @@
   "collector_numbers": [
     "162"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.WTH.well-of-knowledge",
+    "set.WTH.well-of-knowledge-main",
+    "set.WTH.well-of-knowledge-other-draw",
+    "set.WTH.well-of-knowledge-own"
+  ]
 }

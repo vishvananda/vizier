@@ -5,8 +5,18 @@
   "collector_numbers": [
     "83"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MSH.wiccan-rising-magician",
+    "set.MSH.wiccan-rising-magician-exiled",
+    "set.MSH.wiccan-rising-magician-flying",
+    "set.MSH.wiccan-rising-magician-flying-legal",
+    "set.MSH.wiccan-rising-magician-self",
+    "set.MSH.wiccan-rising-magician-self-legal"
+  ]
 }

@@ -1,0 +1,178 @@
+//! A chosen source composes with the general damage effect: the choice is one
+//! instruction, and the effect takes the chosen object as its source.
+
+use crate::CardSource;
+use crate::oracle_node::CompilePath;
+use vizier_rules::{ActionKind, Operation};
+
+#[test]
+fn chosen_damage_source_is_one_side_of_a_general_damage_effect() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    for text in [
+        "Sacrifice this creature: The next time a source of your choice would deal damage to any target this turn, prevent that damage.",
+        "Sacrifice this creature: Prevent all damage a red source of your choice would deal this turn.",
+        "{T}: All damage that would be dealt to target creature this turn by a source of your choice is dealt to this creature instead.",
+    ] {
+        let source: CardSource = serde_json::from_value(serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-00000000f102",
+            "name": "Source Probe",
+            "layout": "normal",
+            "mana_cost": "{1}",
+            "type_line": "Creature — Cleric",
+            "oracle_text": text,
+            "keywords": [],
+            "power": "1",
+            "toughness": "1",
+        }))
+        .unwrap();
+        let (path, card) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{text}: {card:?}");
+        let card = card.unwrap();
+        let actions: Vec<_> = card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .filter_map(|operation| {
+                if let Operation::ApplyAction { kind, .. } = operation {
+                    Some(*kind)
+                } else {
+                    None
+                }
+            })
+            .filter(|kind| {
+                matches!(
+                    kind,
+                    ActionKind::ChooseDamageSource | ActionKind::CreateDamageEffect
+                )
+            })
+            .collect();
+        assert_eq!(
+            actions,
+            [
+                ActionKind::ChooseDamageSource,
+                ActionKind::CreateDamageEffect
+            ],
+            "{text}"
+        );
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
+/// "This creature and/or you" is one locked object with the player beside it,
+/// and "the next time" is one time for both.
+#[test]
+fn next_time_damage_to_an_object_and_its_controller_is_one_effect() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = crate::oracle_node::tests::probe_source(
+        "Enchantment",
+        "{5}{W}: The next time damage would be dealt to this enchantment and/or you this turn, that damage is dealt to any target instead.",
+    );
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = card.unwrap();
+    assert!(
+        card.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateDamageEffect,
+                    ..
+                }
+            ))
+    );
+}
+
+#[test]
+fn described_recipients_compose_inside_one_mode() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000f103",
+        "name": "Mode Probe",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "type_line": "Instant",
+        "oracle_text": "Choose one —\n• Prevent all combat damage that would be dealt to you and creatures you control this turn.\n• You gain 3 life.",
+        "keywords": [],
+    }))
+    .unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{card:?}");
+    let card = card.unwrap();
+    let creates = card.abilities[0].modes.iter().any(|mode| {
+        mode.program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateDamageEffect,
+                    ..
+                }
+            )
+        })
+    });
+    assert!(creates, "{card:?}");
+}
+
+#[test]
+fn a_chosen_source_shield_of_the_enchanted_creature_is_a_general_effect() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000f104",
+        "name": "Aura Probe",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "type_line": "Enchantment — Aura",
+        "oracle_text": "Enchant creature\n{1}: The next time a source of your choice would deal damage to enchanted creature this turn, prevent that damage.",
+        "keywords": ["Enchant"],
+    }))
+    .unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{card:?}");
+    let card = card.unwrap();
+    let creates = card.abilities.iter().any(|ability| {
+        ability.program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateDamageEffect,
+                    ..
+                }
+            )
+        })
+    });
+    assert!(creates, "{card:?}");
+}
+
+/// The stored effect names the program of its mode, so it can hold a set
+/// that is read when damage would be dealt (rule 615.1).
+#[test]
+fn a_mode_holds_a_described_source_set() {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source: CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000f104",
+        "name": "Mode Probe",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "type_line": "Instant",
+        "oracle_text": "Choose one —\n• Prevent all damage that would be dealt to white creatures this turn.\n• Draw a card.",
+        "keywords": [],
+    }))
+    .unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{card:?}");
+    assert!(card.is_ok(), "{card:?}");
+}

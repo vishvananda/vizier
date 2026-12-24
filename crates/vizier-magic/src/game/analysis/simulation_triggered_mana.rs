@@ -78,7 +78,7 @@ pub(super) fn command(
     context: &Context,
     source: AnalysisHandle,
     ordinal: u32,
-    mana: Option<crate::state::ManaKind>,
+    mana: Option<crate::state::ManaPick>,
     accepted: Option<&[SemanticTriggeredManaSelection]>,
 ) -> Result<MagicCommand, SimulationError> {
     let activation = ManaAbilityActivation {

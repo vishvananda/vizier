@@ -13,6 +13,7 @@ pub use minimum::minimum_keys;
 pub enum Reduction {
     Sum,
     Maximum { floor: i64 },
+    Minimum { ceiling: i64 },
 }
 
 impl Reduction {
@@ -20,6 +21,7 @@ impl Reduction {
         match self {
             Self::Sum => aggregate.checked_add(value).ok_or(Error::Overflow),
             Self::Maximum { .. } => Ok(aggregate.max(value)),
+            Self::Minimum { .. } => Ok(aggregate.min(value)),
         }
     }
 }
@@ -58,7 +60,7 @@ where
 
 /// Reduce qualified values in collection order. `None` excludes an item; a
 /// count query contributes `Some(1)` for each match. Empty sums are zero and
-/// empty maxima retain their declared floor. `maximum_items` is the game's
+/// empty extrema retain their declared floor or ceiling. `maximum_items` is the game's
 /// admitted bound, when one exists; it is not a new gameplay limit.
 ///
 /// # Errors
@@ -77,6 +79,7 @@ where
     let initial = match reduction {
         Reduction::Sum => 0,
         Reduction::Maximum { floor } => floor,
+        Reduction::Minimum { ceiling } => ceiling,
     };
     crate::query_scan::drain(items, maximum_items, initial, |aggregate, item| {
         let result = match value(item).map_err(Error::Query)? {

@@ -54,30 +54,8 @@ pub(super) fn render(
         output.extend(super::numeric_render::render_draw_then_discard_chosen(
             catalog, face, ability,
         )?);
-    } else if program.operations
-        == [
-            Operation::ConstInt {
-                out: Register::new(1, ValueType::Int),
-                value: i64::from(
-                    vizier_rules::LinkedExileProcedureKind::ExileAndReturnTransformed.tag(),
-                ),
-            },
-            Operation::ApplyAction {
-                kind: ActionKind::ManageLinkedExile,
-                inputs: vec![
-                    Register::new(0, ValueType::Target),
-                    Register::new(1, ValueType::Int),
-                ],
-                continuation_slot: None,
-                item_bound: 1,
-            },
-            Operation::Return,
-        ]
-        && program.parameters == [Register::new(0, ValueType::Target)]
-    {
-        output.text(
-            "Exile this Saga, then return it to the battlefield transformed under your control.",
-        );
+    } else if let Some(sentence) = transformed_return(program) {
+        output.text(sentence);
     } else {
         let decoder = ProgramDecoder::new(program)?;
         if !program.operations.iter().all(|operation| {
@@ -111,6 +89,46 @@ pub(super) fn render(
         }
     }
     Ok(output.finish())
+}
+
+/// The whole source return, with the control the procedure tag states.
+fn transformed_return(program: &vizier_rules::Program) -> Option<&'static str> {
+    let source = Register::new(0, ValueType::Target);
+    let procedure = Register::new(1, ValueType::Int);
+    let [
+        Operation::ConstInt { out, value },
+        Operation::ApplyAction {
+            kind: ActionKind::ManageLinkedExile,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if *out != procedure || *inputs != [source, procedure] || program.parameters != [source] {
+        return None;
+    }
+    match vizier_rules::LinkedExileProcedureKind::from_operand(*value)? {
+        vizier_rules::LinkedExileProcedureKind::ExileAndReturnTransformed => Some(
+            "Exile this Saga, then return it to the battlefield transformed under your control.",
+        ),
+        vizier_rules::LinkedExileProcedureKind::ExileAndReturnTransformedUnderOwner => Some(
+            "Exile this Saga, then return it to the battlefield transformed under its owner's control.",
+        ),
+        vizier_rules::LinkedExileProcedureKind::RetainTarget
+        | vizier_rules::LinkedExileProcedureKind::RetainTargetAndAurasUntilSourceLeavesOrUntaps
+        | vizier_rules::LinkedExileProcedureKind::SacrificeSourceAndReturn
+        | vizier_rules::LinkedExileProcedureKind::UntilSourceLeaves
+        | vizier_rules::LinkedExileProcedureKind::ImprintTarget
+        | vizier_rules::LinkedExileProcedureKind::WhileSourceRemains
+        | vizier_rules::LinkedExileProcedureKind::ReturnChampion
+        | vizier_rules::LinkedExileProcedureKind::ExileLinkedTarget
+        | vizier_rules::LinkedExileProcedureKind::ReturnAtNextEndStep
+        | vizier_rules::LinkedExileProcedureKind::ReturnDelayedGroup => None,
+    }
 }
 
 pub(super) fn read_ahead(

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.J22.aftershock",
+    "set.J22.aftershock-enchantment",
+    "set.J22.aftershock-land"
+  ]
 }

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.INV.verduran-emissary";
+case = "Only the kicked Emissary destroys an artifact, and a regeneration shield does not save it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Verduran Emissary"];
+covers = ["702.33a", "603.4", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 5 };
+  mana B = {  };
+  card oracle "915bd598-c3dd-4982-bdcc-5904a6f17436" as $plain { owner = A; zone = hand; }
+  card oracle "915bd598-c3dd-4982-bdcc-5904a6f17436" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $golem;
+  A pass priority;
+  B activate $jar ability printed 1 targeting $golem;
+  A pass priority;
+  B pass priority;
+}

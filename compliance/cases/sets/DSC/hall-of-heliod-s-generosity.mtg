@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.hall-of-heliod-s-generosity";
+case = "The Hall puts an enchantment card from the graveyard on top of the library, where the next draw takes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Hall of Heliod's Generosity"];
+covers = ["602.2b", "601.2c", "401.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "2fc070dc-f2f7-4648-8069-31d74790a39c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $seal;
+  A cast $mists;
+}

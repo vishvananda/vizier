@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EVE.unwilling-recruit";
+case = "Unwilling Recruit with X two takes a tapped creature that attacks for three, and the bonus and control end with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Unwilling Recruit"];
+covers = ["107.3a", "613.1b", "701.26b", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "03a0f7ac-de8a-43cf-be15-07d31e9d6188" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$crab]; };
+  A attack [$crab] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JMP.bloodhunter-bat";
+case = "Entering, the Bat makes the targeted player lose two life and its controller gain two, and Fault Line misses it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Bloodhunter Bat"];
+covers = ["603.6a", "119.3", "115.1d", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7e3e09a2-b45c-4897-ba10-02628cca3f4c" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

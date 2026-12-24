@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THS.boon-of-erebos";
+case = "Boon of Erebos gives +2/+0, regenerates the creature and makes its caster lose 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Boon of Erebos"];
+covers = ["613.4c", "701.19a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "55821968-baf2-4fa6-8376-9ec305e27b3b" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $murder targeting $bear;
+}

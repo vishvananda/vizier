@@ -5,8 +5,15 @@
   "collector_numbers": [
     "228"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.condition_reads.night_reduction",
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.VOW.wolf-strike",
+    "set.VOW.wolf-strike-day",
+    "set.VOW.wolf-strike-theirs"
+  ]
 }

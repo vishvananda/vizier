@@ -5,8 +5,17 @@
   "collector_numbers": [
     "12"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.IKO.fight-as-one",
+    "set.IKO.fight-as-one-own-bear",
+    "set.IKO.fight-as-one-own-human",
+    "set.IKO.fight-as-one-their-bear",
+    "set.IKO.fight-as-one-their-human"
+  ]
 }

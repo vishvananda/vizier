@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.marshals-pathcruiser-crew";
+case = "Marshals' Pathcruiser is crewed by six power and attacks as a 6/5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Marshals' Pathcruiser"];
+covers = ["702.122a", "301.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "60f20f32-b6db-4ee7-a0aa-535647e6fcd5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $pilot; };
+  A attack [$card] at B;
+}

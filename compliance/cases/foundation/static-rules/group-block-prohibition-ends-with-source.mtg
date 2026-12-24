@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.static_rules.group_block_prohibition_ends_with_source";
+case = "The block prohibition stops when its source leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-rules", "foundation:5", "boundary:recipient-root-order"];
+covers = ["509.1b", "604.2", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "c28d4caf-9b7c-40b1-9cbe-275ca9dae06a" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $removal { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B cast $removal targeting $source hold;
+  B block [$blocker -> $attacker];
+}

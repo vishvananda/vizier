@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOS.jadzi-steward-of-fate";
+case = "Jadzi enters prepared, draws two and discards two, and Oracle's Gift with X 2 makes two Fractals with two counters each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Jadzi, Steward of Fate // Oracle's Gift"];
+covers = ["722.3c", "614.12", "121.1", "701.9a", "107.3a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c63b3511-d597-4c6e-9094-eabdeaa8a394" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $h1;
+  A choose for $card choice 0 = $d1;
+  A cast prepared $card choosing { variable x = 2; };
+  A payment activate $i1;
+  A payment activate $i2;
+  A payment activate $i3;
+  A payment activate $i4;
+  A payment activate $i5;
+  A payment commit;
+}

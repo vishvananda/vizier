@@ -19,6 +19,8 @@ pub(super) enum Protection {
     },
     Regeneration(EffectId),
     DamageRemoval(EffectId),
+    /// The shield counters of the permanent that would be destroyed.
+    ShieldCounter,
 }
 
 #[derive(Debug)]
@@ -56,6 +58,7 @@ pub(super) enum Replacement {
     AuraIndestructible(ObjectId),
     DamageRemoval(ObjectId),
     Regeneration(ObjectId),
+    ShieldCounter(ObjectId),
 }
 
 pub(super) struct Destruction<'a> {
@@ -63,6 +66,8 @@ pub(super) struct Destruction<'a> {
     pub regeneration_allowed: bool,
     pub choices: &'a [(ObjectId, Protection)],
     pub effect_choices: bool,
+    /// Whether an effect destroys the objects, not a state-based action.
+    pub by_effect: bool,
     pub combat: &'a mut regeneration::CombatProgress,
     pub cleared: BTreeSet<ObjectId>,
     pub answered: usize,
@@ -114,6 +119,18 @@ impl Rules for Destruction<'_> {
                 .filter(|(aura, _)| !applied.contains(&Replacement::AuraIndestructible(*aura)))
                 .map(|(aura, program)| Protection::AuraIndestructible { aura, program }),
         );
+        // A shield counter replaces only a destruction by an effect. The
+        // redirected destruction of an Umbra armor Aura is one.
+        if (self.by_effect || redirected)
+            && !applied.contains(&Replacement::ShieldCounter(target))
+            && super::counter_replacement::has(
+                query,
+                target,
+                vizier_content_magic::CounterKind::Shield,
+            )
+        {
+            options.push(Protection::ShieldCounter);
+        }
         let can_regenerate = regeneration_allowed
             && !applied.contains(&Replacement::Regeneration(target))
             && !super::regeneration_prohibition::cant_be_regenerated(query, target);
@@ -171,6 +188,13 @@ impl Rules for Destruction<'_> {
                     destroy: None,
                 })
             }
+            Protection::ShieldCounter => Ok(Step::Replace {
+                key: Replacement::ShieldCounter(target),
+                mutations: vec![super::counter_replacement::destruction_replacement(
+                    query, target,
+                )?],
+                destroy: None,
+            }),
             Protection::DamageRemoval(shield) => {
                 let mut mutations = super::destruction_replacement::apply_damage_removal_shield(
                     query, target, shield,
@@ -215,7 +239,9 @@ fn append_shields(
     options[first_shield..].sort_by_key(|protection| {
         let shield = match *protection {
             Protection::Regeneration(id) | Protection::DamageRemoval(id) => id,
-            Protection::Aura(_) | Protection::AuraIndestructible { .. } => unreachable!(),
+            Protection::Aura(_)
+            | Protection::AuraIndestructible { .. }
+            | Protection::ShieldCounter => unreachable!(),
         };
         (query.effect(shield).map(|effect| effect.created_at), shield)
     });
@@ -314,7 +340,15 @@ pub(super) fn plan_with_choices(
     combat: &mut regeneration::CombatProgress,
     choices: &[(ObjectId, Protection)],
 ) -> Result<super::resolve::DestructionPlan, PlanError> {
-    plan_with_protections(query, objects, regeneration_allowed, combat, choices, false)
+    plan_with_protections(
+        query,
+        objects,
+        regeneration_allowed,
+        combat,
+        choices,
+        false,
+        true,
+    )
 }
 
 pub(super) fn plan_with_protections(
@@ -324,6 +358,7 @@ pub(super) fn plan_with_protections(
     combat: &mut regeneration::CombatProgress,
     choices: &[(ObjectId, Protection)],
     effect_choices: bool,
+    by_effect: bool,
 ) -> Result<super::resolve::DestructionPlan, PlanError> {
     let objects = objects.into_iter().collect::<Vec<_>>();
     let count = objects.iter().try_fold(0, |count, object| {
@@ -343,7 +378,7 @@ pub(super) fn plan_with_protections(
         combat,
         choices,
         &mut effect_ids,
-        effect_choices,
+        (effect_choices, by_effect),
     )
 }
 
@@ -354,7 +389,7 @@ fn plan_with_effect_ids(
     combat: &mut regeneration::CombatProgress,
     choices: &[(ObjectId, Protection)],
     effect_ids: &mut std::vec::IntoIter<EffectId>,
-    effect_choices: bool,
+    (effect_choices, by_effect): (bool, bool),
 ) -> Result<super::resolve::DestructionPlan, PlanError> {
     let order = if objects.is_empty() || query.participating_players_iter().next().is_none() {
         Vec::new()
@@ -381,6 +416,7 @@ fn plan_with_effect_ids(
         regeneration_allowed,
         choices,
         effect_choices,
+        by_effect,
         combat,
         cleared: BTreeSet::new(),
         answered: 0,

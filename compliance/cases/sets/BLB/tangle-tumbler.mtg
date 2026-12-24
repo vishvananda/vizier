@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BLB.tangle-tumbler";
+case = "Two tokens crew the Tumbler, it attacks with vigilance, and another Tumbler pays three and taps to give it one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Tangle Tumbler"];
+covers = ["602.2b", "702.20b", "122.1a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0d81ea20-5e7d-4eea-b0ba-fe688f27df94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d81ea20-5e7d-4eea-b0ba-fe688f27df94" as $pump { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r1 { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $r1;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; };
+  A attack [$card] at B hold;
+  A activate $pump ability printed 2 targeting $card;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLC.the-odd-acorn-gang";
+case = "A Squirrel taps to give another plus two and trample, the Gang tramples over two blockers, and both Squirrels that damage the player draw one card together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "The Odd Acorn Gang"];
+covers = ["613.1f", "702.19b", "702.111b", "510.2", "603.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d9d8028-d946-4245-ae0c-7508023f619a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $noid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "43ccc568-2509-49b6-99d7-c56900d1565a" as $duo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $left; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A activate $noid ability printed 1 targeting $duo;
+  A attack [$card, $duo] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card, $b3 -> $duo];
+  A assign combat_damage from $card = [$b1: 2, $b2: 2, B: 1];
+  A assign combat_damage from $duo = [$b3: 2, B: 3];
+  A pass priority;
+  B pass priority;
+}

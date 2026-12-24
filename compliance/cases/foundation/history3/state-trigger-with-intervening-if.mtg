@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.history3.state_trigger_with_intervening_if";
+case = "A state trigger that tests its own type makes the enchantment a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["603.4", "603.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 11; }
+  card oracle "13a85c9f-f653-4d90-bea6-94022ee82527" as $avenger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { red: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B pass priority;
+}

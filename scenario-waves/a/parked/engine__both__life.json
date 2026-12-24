@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/life",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/life",
+   "kind": "engine",
+   "card": "3ca07da2-29a1-40ce-a7f3-4838e95ca1d9",
+   "name": "Heartflame Duelist // Heartflame Slash",
+   "case": "set.WOE.heartflame-duelist-instant",
+   "task": "A199",
+   "kit": "K06",
+   "catalog_hash": "2eae06a21a4f948b90b889a183d391008a4d15fb97b60de2d313b70cdcd3c85c",
+   "boundary": "both",
+   "rule": "702.15b",
+   "note": "With the Duelist on the battlefield, Lightning Bolt cast by its controller deals 3 to B and its controller must go to 23. B loses 3 but A.life is not 23 on both boundaries; the sorcery case (Scorching Spear, A must be 21) differs the same way. The static grant of lifelink to instant and sorcery spells does not work.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=23); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=23); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "d203d1bd5ed46edf",
+   "mtg_sha": "16919e788bdaca82",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/life",
+   "kind": "engine",
+   "card": "17da3654-7517-473b-89e7-0303f6f030cb",
+   "name": "Deathgorge Scavenger",
+   "case": "set.LCC.deathgorge-scavenger-declined",
+   "task": "A349",
+   "kit": "K08",
+   "catalog_hash": "a9198b381fb5eb5ab8ceb0a84345b86826a4d0ecb39bab9dbe59dd8c3d677f63",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Declining the optional exile exiles nothing, so neither 'exiled this way' sentence applies and A stays at 20 life. The engine changes A's life after the decline (both boundaries).",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=22); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=22); ",
+   "check_sha": "97e50b6a2ef46d25",
+   "mtg_sha": "7fb10f6a7bc1a421",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.soul-s-fire";
+case = "Soul's Fire makes your creature deal three damage to a player, and a second copy to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Soul's Fire"];
+covers = ["115.4", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "62d7ed6e-c386-477e-b155-982c3790f842" as $card { owner = A; zone = hand; }
+  card oracle "62d7ed6e-c386-477e-b155-982c3790f842" as $card2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [B]; };
+  A cast $card2 choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.the_aura_suspects_the_creature_that_it_enchants";
+case = "A suspected enchanted creature cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "triggered-ability"];
+covers = ["509.1b", "701.60"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2f214dcf-9601-4ccb-bdac-2f9b9f6dff99" as $target { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 3 };
+}
+
+actions {
+  A cast $target targeting $blocker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -15,8 +15,12 @@ state {
   card "Jwari Disruption // Jwari Ruins" as $refused_counter { owner = A; controller = A; zone = A.hand; }
   card "Island" as $second_payment { owner = A; controller = A; zone = battlefield; }
   card "Twiddle" as $untapper { owner = A; zone = A.hand; }
-  mana A = { colorless: 2, blue: 1 };
-  mana B = { colorless: 2, red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

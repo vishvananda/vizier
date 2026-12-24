@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$card.controller = B;
+$card.tapped = true;
+$card.counter["fuse"] = 3;
+B.life = 17;
+A.life = 20;
+$d1.zone = A.graveyard;
+$d2.zone = A.graveyard;
+$keep.zone = A.hand;
+$c1.zone = A.hand;
+$c2.zone = A.hand;
+$c3.zone = A.hand;
+$rest.zone = A.library;
+A.cards_drawn = 3;
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.chocobo-knights";
+case = "Only the own creature with a counter gets double strike, not the own creature without one nor the opposing creature with one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Chocobo Knights"];
+covers = ["508.1m", "611.2c", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6cbefcba-0c1c-48fd-9b78-905ed61aae1e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $countered { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A attack [$countered, $plain] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $plain];
+}

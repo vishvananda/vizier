@@ -5,8 +5,18 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.MH2.ghost-lit-drifter-channel",
+    "set.MH2.ghost-lit-drifter-flying",
+    "set.MH2.ghost-lit-drifter-flying-open",
+    "set.MH2.ghost-lit-drifter-grant",
+    "set.MH2.ghost-lit-drifter-grant-self",
+    "set.MH2.ghost-lit-drifter-grant-target"
+  ]
 }

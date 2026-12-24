@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.blur-of-heroism-flash";
+case = "A Hero spell is cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Blur of Heroism"];
+covers = ["601.3b", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b4a9b328-f976-4390-be9a-711ef357a50d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd403866-bef1-413a-85e2-c86e295b3589" as $hero { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $hero;
+}

@@ -1,0 +1,10 @@
+legal;
+$knight.zone = battlefield;
+$cadet.zone = battlefield;
+A.cards_drawn = 1;
+$a3.zone = A.hand;
+$a2.zone = A.library;
+battlefield.objects = [$card, $cadet, $plains, $foe1, $foe2, $foe3, $foe4, $foe5, $foe6, $knight, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+stack.objects = [];

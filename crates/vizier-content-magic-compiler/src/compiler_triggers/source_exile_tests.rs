@@ -1,5 +1,3 @@
-use crate::{AbilityAst, EffectRecipient, EffectSpec, LinkedExileProcedureKind};
-
 pub(crate) fn source_bound_exile_compiles_renders_and_roundtrips() {
     let ruleset = crate::default_ruleset().unwrap();
     for target in [
@@ -23,21 +21,7 @@ pub(crate) fn source_bound_exile_compiles_renders_and_roundtrips() {
             "mana_cost": "{W}", "type_line": "Enchantment", "oracle_text": oracle
         });
         let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset).expect("compile");
-        let AbilityAst::TriggeredEffects {
-            effects, targets, ..
-        } = &card.abilities[0].ast
-        else {
-            panic!("trigger");
-        };
-        assert_eq!(
-            effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::ManageLinkedExile {
-                    recipient: EffectRecipient::Target,
-                    kind: LinkedExileProcedureKind::WhileSourceRemains
-                }
-            )]
-        );
+        let targets = &card.abilities[0].spec.targets;
         if target.contains(" or ") {
             let (first, rest) = target.split_once(" or ").unwrap();
             let second = rest.split(' ').next().unwrap();
@@ -48,31 +32,48 @@ pub(crate) fn source_bound_exile_compiles_renders_and_roundtrips() {
                 "planeswalker" => crate::PermanentType::Planeswalker,
                 other => panic!("unexpected permanent type {other}"),
             };
-            let expected = vec![kind(first), kind(second)];
-            let expected = if target.ends_with("you control") {
-                crate::TargetSpecPredicate::SourceControllerPermanentTypes(expected)
-            } else if target.ends_with("an opponent controls") {
-                crate::TargetSpecPredicate::OpponentPermanentTypes(expected)
+            let types = vec![kind(first), kind(second)];
+            if target.ends_with("you control") || target.ends_with("an opponent controls") {
+                let crate::TargetSpecPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::All(parts),
+                    inputs,
+                } = &targets[0].predicate
+                else {
+                    panic!("expected controlled permanent types: {target}");
+                };
+                let mask = types.iter().fold(0, |mask, kind| mask | kind.runtime_bit());
+                let controller = if target.ends_with("you control") {
+                    vizier_rules::ObjectPredicate::ControlledBy(0)
+                } else {
+                    vizier_rules::ObjectPredicate::ControlledByOpponentOf(0)
+                };
+                assert_eq!(inputs, &[crate::TargetSpecPredicateInput::Controller]);
+                assert_eq!(parts.len(), 2);
+                assert!(parts.contains(&vizier_rules::ObjectPredicate::CardTypes(mask)));
+                assert!(parts.contains(&controller));
             } else {
-                crate::TargetSpecPredicate::PermanentTypes(expected)
-            };
-            assert_eq!(targets[0].predicate, expected, "{target}");
+                assert_eq!(
+                    targets[0].predicate,
+                    crate::TargetSpecPredicate::PermanentTypes(types)
+                );
+            }
         }
-        let program =
-            crate::compiler_linked_exile::lower_effect(&effects[0], crate::AbilityKind::Triggered)
-                .unwrap();
-        assert!(
-            program
-                .operations
-                .iter()
-                .any(|op| matches!(op, vizier_rules::Operation::ConstInt { value: 7, .. }))
-        );
         if target == "nonland permanent an opponent controls" {
-            assert!(
-                matches!(&targets[0].predicate, crate::TargetSpecPredicate::PermanentCharacteristics {
-                required_types, excluded_types, controller: crate::TargetSpecControllerRelation::OpponentOfSourceController, owner: crate::TargetSpecOwnerRelation::Any, ..
-            } if required_types.is_empty() && excluded_types == &[crate::PermanentType::Land])
-            );
+            let crate::TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(parts),
+                inputs,
+            } = &targets[0].predicate
+            else {
+                panic!("expected nonland permanent controlled by an opponent");
+            };
+            assert_eq!(inputs, &[crate::TargetSpecPredicateInput::Controller]);
+            assert_eq!(parts.len(), 2);
+            assert!(parts.contains(&vizier_rules::ObjectPredicate::Not(Box::new(
+                vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Land.runtime_bit())
+            ))));
+            assert!(parts.contains(&vizier_rules::ObjectPredicate::ControlledByOpponentOf(0)));
         }
         let evidence = crate::draft_evidence(std::slice::from_ref(&card)).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source.to_string(), &evidence).unwrap();

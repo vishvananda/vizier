@@ -1,34 +1,14 @@
 //! Composition for a power-bounded destroy spell followed by a keyword action.
 
 use crate::{
-    AbilityAst, AbilityKind, EffectPlayer, EffectRecipient, EffectSpec, PermanentType,
-    ResolutionNumberExpression, SpellEffectSpec, TargetSpecComparison, TargetSpecNumericValue,
-    TargetSpecObjectRole, TargetSpecPredicate, TokenSpec, ZoneMoveDestination, ZoneMovePlacement,
+    AbilityKind, EffectPlayer, EffectRecipient, EffectSpec, PermanentType, TargetSpecComparison,
+    TargetSpecNumericValue, TargetSpecObjectRole, TargetSpecPredicate, ZoneMoveDestination,
+    ZoneMovePlacement,
 };
 use vizier_rules::{
     ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramKind, RegionKind,
     Register, ValueType,
 };
-
-const LINKED_SYNTAX: &str = "spell.power_destroy_then_rider";
-
-pub(super) fn append_rider(
-    primary: AbilityAst,
-    rider: &AbilityAst,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mechanic = rider_mechanic(rider)?;
-    if !supported_primary(&primary) {
-        return None;
-    }
-    let AbilityAst::SpellEffects(mut primary) = primary else {
-        return None;
-    };
-    let AbilityAst::SpellEffects(rider) = rider else {
-        return None;
-    };
-    primary.effects.extend(rider.effects.iter().cloned());
-    Some((AbilityAst::SpellEffects(primary), LINKED_SYNTAX, mechanic))
-}
 
 pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Spell || spec.targets.len() != 1 {
@@ -122,20 +102,6 @@ pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
     })
 }
 
-fn supported_primary(ast: &AbilityAst) -> bool {
-    let AbilityAst::SpellEffects(spec) = ast else {
-        return false;
-    };
-    matches!(
-        spec.effects.as_slice(),
-        [EffectSpec::DestroyObject {
-            recipient: EffectRecipient::Target,
-            ..
-        }]
-    ) && spec.targets.len() == 1
-        && is_power_creature_target(&spec.targets[0].predicate)
-}
-
 fn is_power_creature_target(predicate: &TargetSpecPredicate) -> bool {
     matches!(predicate,
         TargetSpecPredicate::ObjectNumericComparison(comparison)
@@ -144,47 +110,6 @@ fn is_power_creature_target(predicate: &TargetSpecPredicate) -> bool {
                 && comparison.value == TargetSpecNumericValue::Power
                 && comparison.comparison == TargetSpecComparison::GreaterThanOrEqual
     )
-}
-
-fn supported_rider(spec: &SpellEffectSpec) -> bool {
-    match spec.effects.as_slice() {
-        [
-            EffectSpec::CreateToken {
-                count: ResolutionNumberExpression::Constant(1),
-                token,
-            },
-        ] => is_clue(token),
-        [
-            EffectSpec::ReorderRegionTop {
-                count,
-                destination:
-                    Some(ZoneMoveDestination::PlayerRegion {
-                        region: RegionKind::Library,
-                        player: EffectPlayer::AbilityController,
-                        placement: ZoneMovePlacement::Bottom,
-                    }),
-            },
-        ] => *count > 0 && *count <= MAXIMUM_BOUNDED_ITEMS,
-        _ => false,
-    }
-}
-
-fn is_clue(token: &TokenSpec) -> bool {
-    token.permanent_types == [PermanentType::Artifact] && token.subtypes == ["Clue"]
-}
-
-fn rider_mechanic(ast: &AbilityAst) -> Option<&'static str> {
-    let AbilityAst::SpellEffects(spec) = ast else {
-        return None;
-    };
-    if !supported_rider(spec) {
-        return None;
-    }
-    match spec.effects.as_slice() {
-        [EffectSpec::CreateToken { .. }] => Some("object.power_destroy_then_investigate"),
-        [EffectSpec::ReorderRegionTop { .. }] => Some("zone.power_destroy_then_scry"),
-        _ => None,
-    }
 }
 
 #[cfg(test)]

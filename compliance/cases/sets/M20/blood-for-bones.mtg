@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M20.blood-for-bones";
+case = "Blood for Bones returns the sacrificed creature card to the battlefield and another creature card to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Blood for Bones"];
+covers = ["601.2h", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "fc7439ec-32e3-47db-9ff4-6eb84cb33d89" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = graveyard; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bear; };
+  A choose for $card choice 0 = $bear;
+  A choose for $card choice 0 = $wurm;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECL.goatnap";
+case = "Goatnap gives a taken Goat three more power and gives a taken Bear none, and both attack with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Goatnap"];
+covers = ["613.1b", "613.4c", "701.26b", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "060e7187-0c7d-4022-9a1f-36a6f75314ca" as $first { owner = A; zone = hand; }
+  card oracle "060e7187-0c7d-4022-9a1f-36a6f75314ca" as $second { owner = A; zone = hand; }
+  card oracle "cb6b8ce3-9f9d-418c-94b0-c4469a254938" as $goat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $first targeting $goat;
+  A cast $second targeting $bear;
+  A attack [$goat, $bear] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

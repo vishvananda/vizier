@@ -6,8 +6,15 @@
     "26",
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.OTC.dead-before-sunrise",
+    "set.OTC.dead-before-sunrise-bear",
+    "set.OTC.dead-before-sunrise-outlaw"
+  ]
 }

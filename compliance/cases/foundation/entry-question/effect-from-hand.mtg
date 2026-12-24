@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.entry_question.effect_from_hand";
+case = "A land put from hand by an effect asks before it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-question", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-question-effect-from-hand"];
+covers = ["305.4", "608.2c", "608.2d", "614.1c", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  card oracle "34bcc217-dd91-45a0-90d7-a94d02f1f317" as $spiral { owner = A; zone = hand; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spiral hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spiral choice 0 = true;
+  checkpoint;
+  A choose for $spiral choice 0 = [$land];
+  checkpoint;
+  A choose for $spiral choice 0 = 2;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.S99.shrieking-specter";
+case = "When it attacks, the defending player discards one card of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Shrieking Specter"];
+covers = ["508.1m", "701.9a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f6adfb5f-a21c-4e86-bd16-a9c1e355af34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $mine { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $b1 { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

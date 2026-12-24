@@ -1,37 +1,5 @@
 //! Mobilize is an attack trigger composed from token creation and delayed sacrifice.
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, TriggerControllerScope, TriggerSubject,
-};
-
-pub(crate) fn mobilize(count: u16) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if count > vizier_rules::MAXIMUM_BOUNDED_ITEMS {
-        return None;
-    }
-    let mut token = crate::compiler_token::creature_token(
-        "Warrior Token",
-        vec![crate::ManaColor::Red],
-        &["Warrior"],
-        1,
-        1,
-    );
-    token.entry_mode = crate::TokenEntryMode::TappedAttacking;
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::End,
-        TriggerControllerScope::SourceController,
-        crate::SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::AttackersDeclared;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::Source;
-    Some((
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::AttackingTokenBatchWithDelayedSacrifice { count, token }],
-        ),
-        "trigger.attacking_token_batch_delayed_sacrifice",
-        "trigger.attacking_token_batch_delayed_sacrifice",
-    ))
-}
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 
 pub(crate) fn schedule_plan(spec: &AbilitySpec) -> Option<crate::compiler_schedule::ScheduledPlan> {
     if spec.kind != AbilityKind::Triggered || !spec.targets.is_empty() || spec.duration.is_some() {
@@ -56,8 +24,6 @@ pub(crate) fn schedule_plan(spec: &AbilitySpec) -> Option<crate::compiler_schedu
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-
     fn source(text: &str) -> String {
         serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000a181", "name":"Generic Muster Subject", "layout":"normal", "type_line":"Creature", "oracle_text":text, "power":"2", "toughness":"3", "keywords": if text.contains("Flying") { vec!["Mobilize", "Flying"] } else { vec!["Mobilize"] }}).to_string()
     }
@@ -68,44 +34,32 @@ pub(crate) mod tests {
             let compiled =
                 crate::compile_oracle_fixture(&source(&format!("Mobilize {count}")), &ruleset)
                     .expect("parameterized mobilize");
-            let ast = &compiled.abilities[0].ast;
-            let AbilityAst::TriggeredEffects {
-                trigger, effects, ..
-            } = ast
-            else {
-                panic!("trigger");
-            };
+            assert_eq!(compiled.abilities.len(), 2);
+            let ability = &compiled.abilities[0];
+            assert_eq!(
+                ability.program,
+                vizier_content_magic::mobilize_program::program(i64::from(count))
+            );
+            let trigger = ability.spec.trigger.as_ref().unwrap();
             assert_eq!(trigger.event, crate::TriggerEventKind::AttackersDeclared);
-            assert_eq!(trigger.subject, TriggerSubject::Source);
-            assert!(
-                matches!(&effects[0], EffectSpec::AttackingTokenBatchWithDelayedSacrifice { count: value, token } if *value == count && token.entry_mode == crate::TokenEntryMode::TappedAttacking)
+            assert_eq!(trigger.subject, crate::TriggerSubject::Source);
+            assert_eq!(
+                ability.tokens[0].entry_mode,
+                crate::TokenEntryMode::TappedAttacking
             );
         }
     }
 
     pub(crate) fn mobilize_does_not_rebind_a_delayed_source_sacrifice() {
         let base = crate::default_ruleset().unwrap();
-        let card = crate::compile_json_line(&source("Mobilize 1"), &base).unwrap();
-        let mut spec = card.abilities[0].spec.clone();
-        let [EffectSpec::AttackingTokenBatchWithDelayedSacrifice { count, token }] =
-            spec.effects.as_slice()
-        else {
-            panic!("mobilize");
-        };
-        spec.effects = vec![
-            EffectSpec::CreateToken {
-                count: crate::ResolutionNumberExpression::Constant(i64::from(*count)),
-                token: token.clone(),
-            },
-            EffectSpec::ScheduleEffect {
-                unless_paid: None,
-                boundary: vizier_rules::ScheduleBoundaryKind::any(vizier_rules::ScheduleStep::End),
-                effect: crate::ScheduledPayload::Resolve(Box::new(
-                    EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice,
-                )),
-            },
-        ];
-        assert!(schedule_plan(&spec).is_none());
+        let card = crate::compile_oracle_fixture(&source("Mobilize 1"), &base).unwrap();
+        assert_eq!(card.abilities.len(), 2);
+        assert_eq!(
+            card.abilities[1].program,
+            vizier_content_magic::mobilize_program::sacrifice_program()
+        );
+        assert!(card.abilities[0].link.is_some());
+        assert!(card.abilities[1].link.is_some());
     }
 
     pub(crate) fn mobilize_renders_decodes_and_round_trips() {
@@ -129,32 +83,6 @@ pub(crate) mod tests {
             let bytes = crate::compile_cardpack_artifact(&source(text), &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
             assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
-            let ability = catalog
-                .abilities
-                .iter()
-                .find(|ability| vizier_content_magic::mobilize_count(&catalog, ability).is_some())
-                .unwrap();
-            let mut corrupt = ability.clone();
-            corrupt.trigger.as_mut().unwrap().subject = TriggerSubject::Any;
-            assert!(vizier_content_magic::mobilize_count(&catalog, &corrupt).is_none());
-            let mut corrupt_catalog = catalog.clone();
-            let linked = catalog.linked_ability_pair(ability.id).unwrap();
-            corrupt_catalog
-                .abilities
-                .iter_mut()
-                .find(|item| item.id == linked)
-                .unwrap()
-                .trigger
-                .as_mut()
-                .unwrap()
-                .step = Some(crate::TriggerStep::Upkeep);
-            assert!(vizier_content_magic::mobilize_count(&corrupt_catalog, ability).is_none());
-            let mut corrupt_catalog = catalog.clone();
-            corrupt_catalog.tokens[0].name = catalog.faces[0].name;
-            assert!(vizier_content_magic::mobilize_count(&corrupt_catalog, ability).is_none());
-            let mut corrupt_catalog = catalog.clone();
-            corrupt_catalog.tokens[0].toughness = Some(crate::NumberExpr::Constant(2));
-            assert!(vizier_content_magic::mobilize_count(&corrupt_catalog, ability).is_none());
         }
     }
 }

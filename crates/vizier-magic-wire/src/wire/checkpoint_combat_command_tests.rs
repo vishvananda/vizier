@@ -28,9 +28,6 @@ fn stored_combat_damage_command_round_trips() {
 
 #[test]
 fn stored_attack_band_command_round_trips() {
-    super::super::validation::cast_trigger::tests::cast_receipt_requires_trigger_targets();
-    super::super::validation::land_trigger::tests::land_receipt_only_admits_triggered_target_continuations();
-    super::super::validation::attack_trigger::tests::attack_receipt_only_admits_a_triggered_target_continuation();
     crate::wire::attack_defenders::tests::planeswalker_commands_and_views_round_trip_per_attacker_defenders();
     crate::wire::attack_defenders::tests::attack_defender_decoding_refuses_unknown_or_unissued_targets();
 

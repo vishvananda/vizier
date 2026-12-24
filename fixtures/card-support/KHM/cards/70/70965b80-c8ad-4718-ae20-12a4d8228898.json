@@ -5,8 +5,15 @@
   "collector_numbers": [
     "268"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.land-qualified-mana.basic-land"
+  ],
+  "set_cases": [
+    "set.KHM.skemfar-elderhall",
+    "set.KHM.skemfar-elderhall-no-target",
+    "set.KHM.skemfar-elderhall-two-targets"
+  ]
 }

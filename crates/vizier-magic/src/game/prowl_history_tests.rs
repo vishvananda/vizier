@@ -18,7 +18,7 @@ pub(crate) fn damage_time_types_and_controller_survive_departure_but_expire() {
     let a = PlayerId(1);
     let b = PlayerId(2);
     for (combat, amount, expected) in [(false, 2, 0), (true, 0, 0), (true, 2, 1)] {
-        let event = MagicEventKind::DamageDealt(DamageEvent {
+        let damage = DamageEvent {
             results: Vec::new(),
             assignments: vec![DamageSourceAssignment {
                 source: ObjectReference::Live(enabler),
@@ -32,22 +32,22 @@ pub(crate) fn damage_time_types_and_controller_survive_departure_but_expire() {
                 }],
             }],
             prevention: vec![],
-        });
+        };
         let captured = snapshot(
             &engine.state,
             &engine.pack,
             &engine.characteristic_rules,
-            &event,
+            &damage,
             true,
         )
         .unwrap();
-        let events = record(&engine.state, captured).unwrap();
+        let events = captured.map_or_else(Vec::new, |types| record(&engine.state, types).unwrap());
         assert_eq!(events.len(), expected);
         if !events.is_empty() {
             let outcome = engine.commit(
                 driver.meta(&engine, a),
                 RulesSource::Rule(super::super::prowl::RULE),
-                vec![event],
+                vec![MagicEventKind::DamageDealt(damage)],
             );
             assert!(
                 matches!(outcome, super::super::MagicOutcome::Committed(_)),

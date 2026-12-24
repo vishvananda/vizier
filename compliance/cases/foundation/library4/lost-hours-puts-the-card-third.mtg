@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.library4.lost_hours_puts_the_card_third";
+case = "Lost Hours puts the chosen card of the revealed hand third from the top of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "persistence:library4-lost-hours-puts-the-card-third", "library", "hidden-zone"];
+covers = ["401.7", "608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4a3f1110-919c-4fd0-8154-9c9441a7d770" as $hours { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pick { owner = B; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $keep { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $hours targeting B;
+  checkpoint;
+  A choose for $hours choice 0 = $pick;
+}

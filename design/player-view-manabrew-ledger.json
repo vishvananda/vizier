@@ -125,7 +125,9 @@
       "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
       "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
-      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
+      "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
     },
     "vizier.recipient.v1.HistoryBaseline": {
       "flow": "gap: adapter-local flow identity needs covered construction/boundary evidence",
@@ -159,7 +161,9 @@
       "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
       "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
-      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
+      "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
     },
     "vizier.recipient.v1.HistoryFlowCheckpoint": {
       "baseline": "gap: adapter-local covered baseline or explicit unknowns; no standard history checkpoint",
@@ -335,6 +339,7 @@
       "expiry_revision": "transform: adapter-local revision fence",
       "ability_ordinal": "transform: AvailableActionKind.activateAbility.abilityIndex with source binding",
       "mana_kind": "transform: payment resource/color presentation; subtype audit pending",
+      "mana_combination": "transform: payment resource/color presentation of a combination of mana; subtype audit pending",
       "effect_handle": "transform: adapter-local permission binding behind an opaque actionId; do not export an engine EffectId; the existing special-action subtype gate still applies",
       "banding_candidates": "gap: combat band construction has no reviewed standard prompt mapping",
       "auto_payment_sources": "transform: local payment suggestion; never a partial engine payment",
@@ -366,7 +371,9 @@
       "nonland_permanent_entered_controller": "gap: entry and event-time nonland types require covered zone-change evidence",
       "nonland_permanent_left": "gap: departures need the exact incarnation and its event-time nonland types",
       "permanent_left_controller": "gap: departures need the permanent controller at the time it left",
-      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence"
+      "spell_warped": "gap: cast provenance and the exact spell incarnation require covered Warp evidence",
+      "tallied": "gap: life loss, discards, sacrifices and descents need covered events of the turn; current totals and zones cannot reconstruct them",
+      "moved": "gap: a move keeps the public characteristics that its object had then; the current object cannot reconstruct them"
     },
     "vizier.mtg.v2.VisibleHistoryControlAcquisition": {
       "permanent": "gap: bind the exact acquired incarnation from covered control-change evidence",

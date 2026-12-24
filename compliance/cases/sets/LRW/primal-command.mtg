@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LRW.primal-command";
+case = "Primal Command gains seven life and tops a noncreature permanent, then another shuffles a graveyard in and finds a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Primal Command"];
+covers = ["700.2d", "119.3", "701.24a", "701.23a", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 6 };
+  card oracle "350f5c0a-563f-41c5-8f7b-10f409bb4d3b" as $first { owner = A; zone = hand; }
+  card oracle "350f5c0a-563f-41c5-8f7b-10f409bb4d3b" as $second { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dead_a { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $dead_b { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [B]; target_group 2 = [$ring]; };
+  A cast $second hold choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [A]; };
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = $found;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

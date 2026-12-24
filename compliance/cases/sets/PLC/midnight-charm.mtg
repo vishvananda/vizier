@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PLC.midnight-charm";
+case = "The modes deal one damage and gain one life, give an attacker first strike, and tap a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Midnight Charm"];
+covers = ["700.2a", "120.3e", "119.3", "702.7b", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $ping { owner = A; zone = hand; }
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $strike { owner = A; zone = hand; }
+  card oracle "ed228f67-3adf-46d4-ac45-e0278592850d" as $tapper { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $hurt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $ping choosing { mode_group 1 = [mode 1]; target_group 1 = [$hurt]; };
+  A cast $tapper choosing { mode_group 1 = [mode 3]; target_group 1 = [$idle]; };
+  A cast $strike choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $attacker];
+}

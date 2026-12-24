@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.HOU.sidewinder-naga-theirs";
+case = "A Desert of the opponent and Desert cards in its graveyard give the Naga nothing until its controller plays a Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Sidewinder Naga"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92247856-35a4-4c1d-90bc-fa0d28524ecd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $grave1 { owner = B; zone = graveyard; }
+  card oracle "152e7e91-4eda-4e72-a9fb-bd5cb2e68239" as $grave2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $desert;
+}

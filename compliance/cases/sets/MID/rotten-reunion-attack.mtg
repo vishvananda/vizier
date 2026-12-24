@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MID.rotten-reunion-attack";
+case = "The decayed Zombie token is sacrificed at the end of combat after it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Rotten Reunion"];
+covers = ["702.147a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "1bde8eaa-9beb-4529-b540-5e0155c09713" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_l3; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = []; };
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

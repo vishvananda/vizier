@@ -5,8 +5,15 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.SOC.rionya-fire-dancer",
+    "set.SOC.rionya-fire-dancer-one",
+    "set.SOC.rionya-fire-dancer-self"
+  ]
 }

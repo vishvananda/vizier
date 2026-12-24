@@ -14,8 +14,22 @@ pub(crate) fn kinship_payoffs_compile_as_typed_programs() {
             "power": "2", "toughness": "3", "keywords": ["Kinship"],
             "oracle_text": format!("Kinship — At the beginning of your upkeep, you may look at the top card of your library. If it shares a creature type with this creature, you may reveal it. If you do, {payoff}")
         }).to_string();
-        let compiled = crate::compile_oracle_fixture(&source, &rules)
-            .unwrap_or_else(|e| panic!("{payoff}: {e:?}"));
+        let input = serde_json::from_str(&source).unwrap();
+        let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, result) = grammar.compile_with_path(&input, &rules);
+        assert_eq!(
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{payoff}: {:?}",
+            grammar.audit_nodes(&input)
+        );
+        let compiled = result.unwrap();
+        assert!(
+            compiled.abilities[0]
+                .program
+                .operations
+                .starts_with(&vizier_content_magic::kinship::prefix())
+        );
         assert_eq!(compiled.abilities.len(), 1);
         let catalog = crate::build_catalog(
             vec![compiled.clone()],

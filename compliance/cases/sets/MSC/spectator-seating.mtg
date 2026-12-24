@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.spectator-seating";
+case = "Spectator Seating enters untapped with two opponents and adds either printed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Spectator Seating"];
+covers = ["102.2", "614.1d", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  card oracle "cf6d10ed-85c3-48f2-8ba0-2960e03b408b" as $played { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_r { owner = A; zone = hand; }
+  card oracle "cf6d10ed-85c3-48f2-8ba0-2960e03b408b" as $source_w { owner = A; controller = A; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spell_w { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+  A cast $spell_r;
+  A cast $spell_w;
+}

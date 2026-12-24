@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.personal-tutor";
+case = "Personal Tutor puts a sorcery card from the bottom of the library on top after shuffling, so the next draw takes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Personal Tutor"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "90f54959-2c9b-4b8a-84c9-d6893eb43553" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $wanted;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $filler;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $wanted;
+  A cast $mists;
+}

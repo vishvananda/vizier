@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.young-pyromancer";
+case = "A sorcery and an instant each give Young Pyromancer one 1/1 red Elemental token, and a creature spell gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Young Pyromancer"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "5fac139a-07d3-4e6c-98e3-d98b199f7a6f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $sorcery { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $other;
+  A cast $sorcery targeting B;
+  A cast $instant targeting B;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.chilling-trap";
+case = "Chilling Trap gives -4/-0 and draws one card while you control a Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Chilling Trap"];
+covers = ["613.4c", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $wizard { owner = A; controller = A; zone = battlefield; }
+  card oracle "7ac49129-7da2-4729-b48c-b6da279c212e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $card targeting $wurm;
+}

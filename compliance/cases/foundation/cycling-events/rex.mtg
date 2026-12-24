@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cycling_events.rex";
+case = "Agonasaur Rex puts two counters on the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-rex"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, green: 1 };
+  card oracle "1ad5766b-9ae3-437b-bd91-c4c988a8b095" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $target { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+  A choose for $cycler choice 0 = [$target];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,3 +1,4 @@
+use super::payment_sacrifices::offered_in_order;
 use super::{
     ActionStatus, ClientCommandId, ComplianceError, Driver, MagicCommand, MagicEngine,
     MagicOutcome, ManaPaymentChoice, PlayerId, proto,
@@ -18,27 +19,9 @@ impl Driver {
         command_id: ClientCommandId,
         mut outcome: MagicOutcome,
     ) -> Result<ActivationChoiceProgress, ComplianceError> {
-        if let MagicOutcome::SuspendedTextWord(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "activation suspended for a text-word choice with no following choice action",
-                ));
-            }
-            self.pending_text_word = Some(choice);
-            return Ok(ActivationChoiceProgress::Status(ActionStatus::Suspended));
-        }
-        if let MagicOutcome::SuspendedValueChoice(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "activation suspended for a value choice with no following choice action",
-                ));
-            }
-            self.pending_value = Some(choice);
-            return Ok(ActivationChoiceProgress::Status(ActionStatus::Suspended));
-        }
         if let MagicOutcome::SuspendedPayment(payment) = outcome {
             if matches!(next, Some(proto::action::Kind::ChoosePayment(_))) {
-                self.pending_payment = Some(payment);
+                self.keep_named_sacrifices(engine, &payment, action.choices.as_ref())?;
                 self.settle_after_payment = !action.hold;
                 return Ok(ActivationChoiceProgress::Status(ActionStatus::Suspended));
             }
@@ -61,12 +44,12 @@ impl Driver {
                 {
                     continue;
                 }
-                if !payment.sacrifices.contains(&object) {
-                    return Ok(ActivationChoiceProgress::Status(ActionStatus::Rejected(
-                        "chosen object cannot pay the additional cost".to_owned(),
-                    )));
-                }
                 sacrifices.push(object);
+            }
+            if !offered_in_order(engine, &payment, &sacrifices) {
+                return Ok(ActivationChoiceProgress::Status(ActionStatus::Rejected(
+                    "chosen object cannot pay the additional cost".to_owned(),
+                )));
             }
             outcome = self.submit(
                 engine,
@@ -77,26 +60,6 @@ impl Driver {
                     choice: ManaPaymentChoice::AutoPay { sacrifices },
                 },
             )?;
-            // Paying may trigger an ability whose modes are chosen as it is
-            // put on the stack.
-            if let MagicOutcome::SuspendedModes(choice) = outcome {
-                if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                    return Err(ComplianceError::invalid(
-                        "activation suspended for a mode choice with no following choice action",
-                    ));
-                }
-                self.pending_modes = Some(choice);
-                return Ok(ActivationChoiceProgress::Status(ActionStatus::Suspended));
-            }
-        }
-        if let MagicOutcome::SuspendedObjectChoice(choice) = outcome {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "ability action suspended for an object choice with no following choice action",
-                ));
-            }
-            self.pending_object_choice = Some(choice);
-            return Ok(ActivationChoiceProgress::Status(ActionStatus::Suspended));
         }
         Ok(ActivationChoiceProgress::Outcome(outcome))
     }

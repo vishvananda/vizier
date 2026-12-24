@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.IKO.humble-naturalist-blue";
+case = "Humble Naturalist mana of a second color casts a blue creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Humble Naturalist"];
+covers = ["106.6", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff3a69a7-a244-4958-9e8b-d153942c1ba6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wiz;
+}

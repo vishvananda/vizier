@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.DSK.appendage-amalgam";
+case = "Flash lets the Amalgam be cast in the end step of the opponent, and its attack on the next turn surveils one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Appendage Amalgam"];
+covers = ["702.8a", "508.1m", "701.25a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "9fb95813-05e5-4aa0-bab9-53d8a071fe6a" as $card { owner = A; zone = hand; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $s1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $s2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $s3 { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $q; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $p; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $b;
+  B block [];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.karador-ghost-chieftain-flash-their";
+case = "On the turn of B a flash creature card cannot be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Karador, Ghost Chieftain"];
+covers = ["601.3", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "304c194f-fa0b-42e5-93ca-8c587181d33c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $flash { owner = A; zone = A.graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A cast $flash;
+}

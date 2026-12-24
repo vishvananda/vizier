@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.mana3.fertile_ground_any_color";
+case = "Fertile Ground adds black mana beside the green mana of a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.12a", "605.1b", "605.4a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "cf14d4e5-5965-45ad-97f7-26facf2884b5" as $ground { owner = A; zone = hand; }
+  mana A = { green: 2 };
+}
+
+actions {
+  A cast $ground targeting $land;
+  A pass priority;
+  B pass priority;
+  A activate $land ability printed 1;
+  A choose for $land choice 0 = 3;
+}

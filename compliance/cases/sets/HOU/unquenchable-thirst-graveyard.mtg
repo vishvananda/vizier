@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOU.unquenchable-thirst-graveyard";
+case = "A Desert card in your graveyard is enough for the Aura to tap the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Unquenchable Thirst"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5f55d41a-ef93-4d4f-ab55-13ea887e7af2" as $card { owner = A; zone = hand; }
+  card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $desert { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+}

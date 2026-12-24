@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.prowler-clawed-thief-menace";
+case = "Prowler has menace so a single creature cannot block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Prowler, Clawed Thief"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "76742bfc-ae99-4b06-b29d-e0e41d92ae14" as $pr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $pr;
+  A attack [$pr] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RAV.instill-furor";
+case = "At its controller's end step an enchanted creature that did not attack is sacrificed and one that attacked stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Instill Furor"];
+covers = ["603.2", "701.21a", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5726c4b1-0613-4724-b1fc-2e7f398bf1af" as $card { owner = A; zone = hand; }
+  card oracle "5726c4b1-0613-4724-b1fc-2e7f398bf1af" as $second { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card targeting $idle;
+  A cast $second targeting $atk;
+  A attack [] at B;
+  A pass priority; B pass priority; A pass priority; B pass priority; B pass priority; A pass priority; B pass priority; A pass priority;
+  B attack [$atk] at A;
+  B pass priority; A pass priority;
+  B choose for $idle choice 0 = ordered [1, 2];
+  B pass priority; A pass priority; B pass priority; A pass priority;
+}

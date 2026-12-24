@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.thr-r-s-map";
+case = "The Map fetches a basic land on entry and later draws one card and discards one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Thrór's Map"];
+covers = ["603.6a", "701.23a", "602.2b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "925cacdc-6d09-4fbd-9258-9f0539da180c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $d1; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $basic;
+}

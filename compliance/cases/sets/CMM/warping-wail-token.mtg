@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.warping-wail-token";
+case = "The Eldrazi Scion is sacrificed for the colorless mana that a second Warping Wail needs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Warping Wail"];
+covers = ["111.10", "605.3a", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, red: 2 };
+  mana B = {};
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $make { owner = A; zone = hand; }
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $exile { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $make choosing { mode_group 1 = [mode 3]; };
+  A activate $created_token_1 ability printed 1;
+  A cast $exile choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+}

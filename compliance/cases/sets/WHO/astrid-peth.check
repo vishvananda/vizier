@@ -1,0 +1,8 @@
+legal;
+$card.zone = battlefield;
+$top.zone = A.hand;
+$below.zone = A.library;
+A.life = 23;
+$card.counter["+1/+1"] = absent;
+battlefield.objects = [$card];
+stack.objects = [];

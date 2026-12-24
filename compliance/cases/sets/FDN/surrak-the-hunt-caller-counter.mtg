@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.surrak-the-hunt-caller-counter";
+case = "With a counter on Surrak the total is eight and the trigger asks for a creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Surrak, the Hunt Caller"];
+covers = ["603.4", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fa56a5fa-ef96-404c-8fb6-d1f5fcebb52e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $new;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $new;
+}

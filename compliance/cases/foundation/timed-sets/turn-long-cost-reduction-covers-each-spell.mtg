@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.timed_sets.turn_long_cost_reduction_covers_each_spell";
+case = "A cost reduction for the turn applies to two later spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["601.2f", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "dffd5f0f-3a7b-47ed-864e-06c752bdcefc" as $soprano { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $first { owner = A; zone = hand; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $second { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$soprano] at B hold;
+  A pass priority; B pass priority;
+  A activate $elf1 ability printed 1;
+  A cast $first targeting $ring1;
+  A activate $elf2 ability printed 1;
+  A cast $second targeting $ring2;
+}

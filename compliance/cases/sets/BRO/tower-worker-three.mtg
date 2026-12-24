@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.tower-worker-three";
+case = "With Mine Worker and Power Plant Worker the Tower Worker pays a three mana spell alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Tower Worker"];
+covers = ["605.1a", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f995678-c315-4afe-845b-8c8ae863de6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4de71245-9d9b-44ca-9c13-37dc3dfbbcd5" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "054c6250-ac96-42f6-931d-925761ab7764" as $plant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

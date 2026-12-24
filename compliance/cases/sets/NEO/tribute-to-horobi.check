@@ -1,0 +1,14 @@
+legal;
+$card.name = "Echo of Death's Wail";
+$card.zone = battlefield;
+$card.power = 3;
+$card.toughness = 3;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.subtypes = ["Rat", "Rogue"];
+$created_token_1.colors = [black];
+$created_token_1.power = 1;
+$rats.controller = B;
+$memnite.zone = A.graveyard;
+A.cards_drawn = 2;
+B.life = 17;

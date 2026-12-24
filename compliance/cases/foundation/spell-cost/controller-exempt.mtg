@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.spell_cost.controller_exempt";
+case = "Spectacle Mage does not discount another player's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spell-cost"];
+covers = ["601.2f", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "71920c05-7061-4ba5-8903-cffd3d2f85f4" as $mage { owner = B; controller = B; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+}
+
+actions {
+  A cast $blaze hold choosing { variable x = 4; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

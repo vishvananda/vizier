@@ -5,8 +5,14 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.DTK.radiant-purge",
+    "set.DTK.radiant-purge-illegal",
+    "set.DTK.radiant-purge-illegal-enchantment"
+  ]
 }

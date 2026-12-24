@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EVE.voracious-hatchling-gold";
+case = "A spell that is both white and black makes both Hatchling abilities trigger and removes two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Voracious Hatchling"];
+covers = ["603.2", "105.2", "107.4e", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "eab5eb29-bed6-456b-8929-5b9b820aa5a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 4}; }
+  card oracle "eab5eb29-bed6-456b-8929-5b9b820aa5a3" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $second;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

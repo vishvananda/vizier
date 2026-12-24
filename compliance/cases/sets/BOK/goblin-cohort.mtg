@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BOK.goblin-cohort";
+case = "Goblin Cohort can attack after its controller casts a creature spell this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Goblin Cohort"];
+covers = ["508.1c", "611.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "88f9a7e3-0b35-43e4-b16a-19c54a1e4e2c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $trader;
+  A attack [$card] at B;
+}

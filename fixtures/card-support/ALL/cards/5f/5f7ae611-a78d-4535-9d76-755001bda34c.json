@@ -5,8 +5,14 @@
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ALL.kjeldoran-home-guard",
+    "set.ALL.kjeldoran-home-guard-block"
+  ]
 }

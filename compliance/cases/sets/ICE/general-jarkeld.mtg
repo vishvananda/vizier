@@ -8,7 +8,7 @@ tags = ["set:ICE", "General Jarkeld", "activated-ability", "combat", "blocking",
 covers = ["506.4", "506.7", "509.1h", "509.3", "608.2c", "608.2h"];
 
 state {
-  mana B = { white: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   card "General Jarkeld" as $jarkeld {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

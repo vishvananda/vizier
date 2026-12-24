@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.seer-of-the-last-tomorrow";
+case = "Paying blue, tapping and discarding one card makes the target player mill three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Seer of the Last Tomorrow"];
+covers = ["602.2b", "701.9a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "dc5cb189-9eff-4b4e-a46d-7a8e62529c89" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4;
+  }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { discard = $junk; };
+}

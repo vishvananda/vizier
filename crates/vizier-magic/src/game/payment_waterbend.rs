@@ -1,7 +1,9 @@
 //! CR 701.67 payment assistance: tapping is a cost, never mana production.
 use super::super::in_flight::InFlightSubject;
 use super::{MagicEngine, ManaAbilityActivation};
-use crate::state::{ManaExpiry, ManaKind, ManaUnit, ObjectReference, ObjectRole, ZoneKind};
+use crate::state::{
+    ManaExpiry, ManaKind, ManaUnit, ObjectReference, ObjectRole, StackChoices, ZoneKind,
+};
 use vizier_core::{EventSeq, PlayerId};
 
 const WATERBEND_ORDINAL: u32 = u32::MAX - 2;
@@ -20,7 +22,7 @@ pub(super) fn available(
     player: PlayerId,
     subject: InFlightSubject,
 ) -> Vec<ManaAbilityActivation> {
-    if super::super::resolution_evaluation::waterbend::current(engine).is_some()
+    if super::super::resolution_evaluation::mana_payment::waterbend_maximum(engine).is_some()
         && engine
             .in_flight
             .as_ref()
@@ -48,16 +50,36 @@ pub(super) fn available(
 }
 
 pub(in crate::game) fn casting_cost(engine: &MagicEngine, subject: InFlightSubject) -> Option<u32> {
+    let choices = engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| cursor.subject == subject)
+        .and_then(|cursor| match &cursor.stage {
+            super::super::in_flight::InFlightStage::Payment(choices) => Some(choices),
+            _ => None,
+        });
+    casting_cost_with(engine, subject, choices)
+}
+
+/// The fixed waterbend of the spell and that of the chosen casting form.
+pub(in crate::game) fn casting_cost_with(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    choices: Option<&StackChoices>,
+) -> Option<u32> {
     if !matches!(
         subject,
         InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
     ) {
         return None;
     }
+    let form = choices
+        .and_then(|choices| crate::game::casting_branch::selected_cost(engine, subject, choices));
     engine
         .ability_for_subject(subject)?
         .additional_costs
         .iter()
+        .chain(form.into_iter().flat_map(|form| &form.additional_costs))
         .try_fold(None, |total, cost| {
             if let vizier_content_magic::AdditionalCostDefinition::Waterbend(amount) = cost {
                 Some(Some(
@@ -67,6 +89,57 @@ pub(in crate::game) fn casting_cost(engine: &MagicEngine, subject: InFlightSubje
                 Some(total)
             }
         })?
+}
+
+/// The generic mana that helpers can pay of the waterbend of a chosen form,
+/// before payment records the form. A helper that also makes mana is left out,
+/// so no permanent counts twice. One pass over the sources and the helpers.
+pub(in crate::game) fn form_help(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+) -> u32 {
+    // A recorded or printed waterbend already offers the helpers.
+    if casting_cost(engine, subject).is_some() {
+        return 0;
+    }
+    let Some(amount) = casting_cost_with(engine, subject, Some(choices)) else {
+        return 0;
+    };
+    let makers: std::collections::BTreeSet<_> = engine
+        .payment_mana_candidates(player, subject, false)
+        .into_iter()
+        .map(|activation| activation.source)
+        .collect();
+    let count = helpers(engine, player)
+        .into_iter()
+        .filter(|helper| !makers.contains(&helper.source))
+        .count();
+    amount.min(u32::try_from(count).unwrap_or(u32::MAX))
+}
+
+/// The requirements that remain when helpers pay `help` generic mana.
+pub(in crate::game) fn without_help(
+    requirements: &[crate::state::ManaRequirement],
+    help: u32,
+) -> Vec<crate::state::ManaRequirement> {
+    let mut left = i64::from(help);
+    requirements
+        .iter()
+        .copied()
+        .map(|requirement| {
+            if let crate::state::ManaRequirement::Generic(amount) = requirement {
+                let paid = left.min(amount.get().max(0));
+                left -= paid;
+                crate::state::ManaRequirement::Generic(vizier_core::CheckedI64::new(
+                    amount.get() - paid,
+                ))
+            } else {
+                requirement
+            }
+        })
+        .collect()
 }
 
 fn helpers(engine: &MagicEngine, player: PlayerId) -> Vec<ManaAbilityActivation> {
@@ -106,9 +179,10 @@ pub(in crate::game) fn maximum(engine: &MagicEngine, subject: InFlightSubject) -
         .in_flight
         .as_ref()
         .is_some_and(|cursor| cursor.subject == subject)
-        && let Some(request) = super::super::resolution_evaluation::waterbend::current(engine)
+        && let Some(maximum) =
+            super::super::resolution_evaluation::mana_payment::waterbend_maximum(engine)
     {
-        return Some(request.cost);
+        return Some(maximum);
     }
     if let Some(cost) = casting_cost(engine, subject) {
         return Some(cost);

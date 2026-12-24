@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.bhaal-s-invoker";
+case = "Scorching Ray costs eight and deals four damage to each of two opponents and none to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Bhaal's Invoker"];
+covers = ["602.2b", "120.3a", "102.2"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { colorless: 7, red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "92512acd-bf1e-4133-93cd-6c6af5affb95" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

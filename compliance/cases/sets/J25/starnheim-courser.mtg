@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.starnheim-courser";
+case = "An artifact and an enchantment spell each cost one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Starnheim Courser"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "01317d6c-8c11-40e1-8f7b-d36050973ada" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wall;
+  A cast $anthem;
+  A attack [$card] at B;
+}

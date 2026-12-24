@@ -1,7 +1,21 @@
-use super::{ProtectionSourceTypes, protection_matches, protection_matches_typed};
-use crate::state::{ProtectionGrant, ProtectionQuality};
+use super::{ProtectionSourceTypes, protection_matches_typed};
+use crate::state::{ObjectQuality, ProtectionGrant, ProtectionQuality};
 use vizier_content_magic::{ColorSet, ManaColor};
 use vizier_core::ObjectId;
+use vizier_rules::ObjectPredicate;
+
+/// The fixed qualities never ask for an object's characteristics.
+fn protection_matches(
+    grants: &[ProtectionGrant],
+    colors: ColorSet,
+    artifact: bool,
+    attachment_source: Option<ObjectId>,
+) -> bool {
+    super::protection_matches(grants, colors, artifact, attachment_source, &|_| {
+        panic!("a fixed quality asked for an object")
+    })
+    .unwrap()
+}
 
 pub(in crate::game) fn protection_qualities_match_source_type_and_color_independently() {
     let artifact = ProtectionGrant {
@@ -11,29 +25,34 @@ pub(in crate::game) fn protection_qualities_match_source_type_and_color_independ
     };
     let red = ProtectionGrant {
         quality: ProtectionQuality::Color(ManaColor::Red),
-        ..artifact
+        ..artifact.clone()
     };
     let multicolored = ProtectionGrant {
         quality: ProtectionQuality::Multicolored,
-        ..artifact
+        ..artifact.clone()
     };
     for bits in 0..32 {
         let colors = ColorSet::from_bits(bits).unwrap();
         for is_artifact in [false, true] {
             assert_eq!(
-                protection_matches(&[artifact], colors, is_artifact, None),
+                protection_matches(std::slice::from_ref(&artifact), colors, is_artifact, None),
                 is_artifact
             );
             assert_eq!(
-                protection_matches(&[red], colors, is_artifact, None),
+                protection_matches(std::slice::from_ref(&red), colors, is_artifact, None),
                 colors.contains(ManaColor::Red)
             );
             assert_eq!(
-                protection_matches(&[multicolored], colors, is_artifact, None),
+                protection_matches(
+                    std::slice::from_ref(&multicolored),
+                    colors,
+                    is_artifact,
+                    None
+                ),
                 colors.bits().count_ones() >= 2
             );
             assert_eq!(
-                protection_matches(&[artifact, red], colors, is_artifact, None),
+                protection_matches(&[artifact.clone(), red.clone()], colors, is_artifact, None),
                 is_artifact || colors.contains(ManaColor::Red)
             );
         }
@@ -49,19 +68,19 @@ pub(in crate::game) fn source_attachment_exemption_does_not_disable_other_protec
         source_attachment_exempt: true,
     };
     assert!(!protection_matches(
-        &[exempt],
+        std::slice::from_ref(&exempt),
         ColorSet::default(),
         true,
         Some(source)
     ));
     assert!(protection_matches(
-        &[exempt],
+        std::slice::from_ref(&exempt),
         ColorSet::default(),
         true,
         Some(other)
     ));
     assert!(protection_matches(
-        &[exempt],
+        std::slice::from_ref(&exempt),
         ColorSet::default(),
         true,
         None
@@ -69,10 +88,10 @@ pub(in crate::game) fn source_attachment_exemption_does_not_disable_other_protec
     let intrinsic = ProtectionGrant {
         source_attachment_exempt: false,
         source: None,
-        ..exempt
+        ..exempt.clone()
     };
     assert!(protection_matches(
-        &[exempt, intrinsic],
+        &[exempt.clone(), intrinsic],
         ColorSet::default(),
         true,
         Some(source)
@@ -90,14 +109,47 @@ fn instant_qualification_is_independent_of_artifact_and_colors() {
         for instant in [false, true] {
             assert_eq!(
                 protection_matches_typed(
-                    &[grant],
+                    std::slice::from_ref(&grant),
                     ColorSet::from_bits((1 << ManaColor::Red as u8) | (1 << ManaColor::Blue as u8))
                         .unwrap(),
                     ProtectionSourceTypes { artifact, instant },
                     None,
-                ),
+                    &|_| panic!("a fixed quality asked for an object"),
+                )
+                .unwrap(),
                 instant,
             );
         }
     }
+}
+
+#[test]
+fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
+    let source = ObjectId::from_parts(0, 1);
+    let grant = ProtectionGrant {
+        quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
+            predicate: ObjectPredicate::Token,
+            subtypes: Vec::new(),
+        })),
+        source: Some(source),
+        source_attachment_exempt: true,
+    };
+    let tests = std::cell::Cell::new(0);
+    let matches = |attachment_source| {
+        super::protection_matches(
+            &[grant.clone(), grant.clone()],
+            ColorSet::default(),
+            false,
+            attachment_source,
+            &|_| {
+                tests.set(tests.get() + 1);
+                Ok(false)
+            },
+        )
+        .unwrap()
+    };
+    assert!(!matches(None));
+    assert_eq!(tests.get(), 2);
+    assert!(!matches(Some(source)));
+    assert_eq!(tests.get(), 2);
 }

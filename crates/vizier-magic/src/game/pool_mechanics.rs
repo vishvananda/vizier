@@ -15,6 +15,7 @@ pub(super) fn basic_mana_only(pack: &crate::CardPack, id: CardDefId) -> bool {
         || !activation.is_mana_ability
         || !activation.taps_source
         || activation.mana_cost.is_some()
+        || activation.cost_adjustment.is_some()
         || activation.source_disposition != ActivationSourceDisposition::None
         || activation.source_counter_cost.is_some()
         || !activation.conditions.is_empty()

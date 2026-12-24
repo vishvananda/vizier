@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ODY.nomad-stadium-six";
+case = "Nomad Stadium cannot use the threshold ability with six cards in the graveyard of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Nomad Stadium"];
+covers = ["602.5", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4034bec6-e3c7-4d3f-81df-7c903977a606" as $card { owner = A; controller = A; zone = battlefield;  }
+  card oracle "4034bec6-e3c7-4d3f-81df-7c903977a606" as $other { owner = A; controller = A; zone = battlefield;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g5 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g6 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = graveyard; }
+
+}
+
+actions {
+  A activate $card ability printed 2;
+}

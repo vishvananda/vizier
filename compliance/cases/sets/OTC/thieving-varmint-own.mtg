@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.thieving-varmint-own";
+case = "Mana of Thieving Varmint cannot pay for a spell that its controller owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Thieving Varmint"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b9f3cf9f-24c7-43ed-9ba1-f4570df3d09e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing black;
+  A cast $imp;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.set_algebra.loop_top_exile";
+case = "Fathom Feeder draws and then each opponent exiles the top card of that library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set-algebra", "persistence:set-algebra-loop-top-exile"];
+covers = ["121.1", "608.2c", "608.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0767fb65-a621-494b-97a4-f23a4c8b4bec" as $feeder { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A activate $feeder ability printed 4 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.delayed_created.death_from_creating_spell";
+case = "Searing Blood sees the creature die from the damage it dealt before the watcher existed to be checked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "delayed-trigger", "created-trigger", "persistence:delayed-created-death-from-creating-spell"];
+covers = ["603.7a", "603.7d", "608.2h", "704.3"];
+
+state {
+  mana A = { red: 2 };
+  card oracle "902b82fd-bb18-4833-b427-af8c9751f870" as $searing { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $searing targeting $memnite hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

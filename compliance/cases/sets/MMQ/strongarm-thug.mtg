@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MMQ.strongarm-thug";
+case = "Strongarm Thug returns the targeted Mercenary card from the graveyard to the hand and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Strongarm Thug"];
+covers = ["603.6a", "115.1a", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a4d46c1b-7742-4ac8-9794-b669ee4d2cc1" as $card { owner = A; zone = hand; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $merc { owner = A; zone = graveyard; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $merc;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

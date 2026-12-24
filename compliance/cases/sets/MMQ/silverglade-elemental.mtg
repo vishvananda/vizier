@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MMQ.silverglade-elemental";
+case = "Silverglade Elemental puts a nonbasic Forest card onto the battlefield untapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Silverglade Elemental"];
+covers = ["603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual;
+  }
+  card oracle "a6d5d164-a06a-4383-b9d2-a7a33400631d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dual;
+}

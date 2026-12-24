@@ -37,9 +37,9 @@ pub(in crate::game) fn collect_boundary_triggers(
         };
         let source_characteristics;
         let (source_zone, permanent, source_controller, source_abilities) = match &object.role {
-            ObjectRole::Permanent(permanent)
-                if !permanent.phased_out && card_definition(object).is_some() =>
-            {
+            // Every permanent is a source, a token too (rules 111.4 and
+            // 603.2b). Its current abilities say what it observes.
+            ObjectRole::Permanent(permanent) if !permanent.phased_out => {
                 source_characteristics = query
                     .current_characteristics_shared(source)
                     .map_err(|_| EngineFault::Characteristics)?;
@@ -160,11 +160,33 @@ pub(in crate::game) fn collect_boundary_triggers(
             else {
                 continue;
             };
-            if !trigger_condition::boundary_holds(
+            // At observation time use the player on this boundary, which
+            // can differ from the query's current turn in a nested flow.
+            let step_player_condition = trigger
+                .condition_program
+                .and_then(|id| query.pack.catalog().program(id))
+                .is_some_and(|program| {
+                    matches!(program.parameters.as_slice(), [controller, player]
+                    if controller.value_type == vizier_rules::ValueType::Player
+                        && player.value_type == vizier_rules::ValueType::Player)
+                });
+            if step_player_condition && active.is_none() {
+                continue;
+            }
+            let condition_captures = if step_player_condition {
+                active
+                    .map(TypedValue::Player)
+                    .into_iter()
+                    .collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
+            if !trigger_condition::boundary_holds_with_captures(
                 query,
                 &source_reference,
                 trigger_controller,
                 ability,
+                &condition_captures,
             )? {
                 continue;
             }
@@ -210,7 +232,36 @@ pub(in crate::game) fn collect_boundary_triggers(
             )?;
         }
     }
+    if let Some(active) = active
+        && super::step_boundary::matches(vizier_content_magic::TriggerStep::Upkeep, boundary.part)
+    {
+        crate::game::gained_suspend::collect_upkeep(query, active, caused_by, output);
+    }
+    collect_created(query, &boundary, caused_by, output)?;
     schedule::collect_boundary_triggers(query, transition, caused_by, output)?;
+    Ok(())
+}
+
+/// The recurring created abilities of this step or phase (rules 603.2b and
+/// 603.7). The schedule plan fires and removes a watcher of the next one.
+fn collect_created(
+    query: RulesQuery<'_>,
+    boundary: &crate::game::boundary::BoundaryOccurrence,
+    caused_by: EventSeq,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    use crate::game::created_watchers;
+    let watched = vizier_content_magic::TriggerEventKind::StepOrPhase;
+    for created in created_watchers::watching(query, watched)? {
+        if !created.once() {
+            output.extend(created_watchers::step_trigger(
+                query,
+                &created,
+                (boundary.part, boundary.active_player),
+                caused_by,
+            )?);
+        }
+    }
     Ok(())
 }
 
@@ -304,6 +355,7 @@ fn boundary_captures(
             }
             TriggerCapture::DamagedBySourceThisTurnDied
             | TriggerCapture::LifeLost
+            | TriggerCapture::LifeGained
             | TriggerCapture::DefendingPlayer
             | TriggerCapture::EnlistedCreature
             | TriggerCapture::ActivatedStackAbility
@@ -324,6 +376,11 @@ fn boundary_captures(
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::AttackingPlayer
             | TriggerCapture::BattlefieldEntryActor
+            | TriggerCapture::DrawingPlayer
+            | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardingPlayer
+            | TriggerCapture::EventMembers
+            | TriggerCapture::BlockPairMembers
             | TriggerCapture::SpellCaster => {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }

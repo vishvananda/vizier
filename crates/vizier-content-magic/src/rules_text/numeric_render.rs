@@ -4,8 +4,8 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityDefinition, AbilityKind, AbilitySource, ActivationSourceDisposition, DefinitionCatalog,
-    NumberExpr, StaticOperation, TargetPredicate, decode_static_operation,
+    AbilityDefinition, AbilityKind, AbilitySource, DefinitionCatalog, NumberExpr, StaticOperation,
+    TargetPredicate, decode_static_operation,
 };
 
 use super::decode::ProgramDecoder;
@@ -36,6 +36,17 @@ pub fn decode_chosen_damage_division(
         .chosen_division_damage()
         .ok()
         .map(|(_, amount, _)| amount)
+}
+
+/// The total that a player divides as the ability is announced, whatever else
+/// the resolution does (rule 601.2d).
+pub fn announced_division_total(
+    catalog: &DefinitionCatalog,
+    ability: &AbilityDefinition,
+) -> Option<NumberExpr> {
+    let program = resolution_program(catalog, ability).ok()?;
+    let decoder = ProgramDecoder::new(program).ok()?;
+    decoder.announced_division_total().ok()
 }
 
 /// The amount an ability's resolution deals to its one validated target:
@@ -86,7 +97,7 @@ pub(super) fn paid_creature_power(
     let object = match decoder.program.parameters.as_slice() {
         [object, target] if *target == recipient => *object,
         [player, object] if *player == recipient => *object,
-        [object, target, _] if *target == recipient => {
+        [target, object, _] if *target == recipient => {
             let (paid, _) = crate::paid_creature_damage_draw::decode(decoder.program)?;
             (*object == paid).then_some(paid)?
         }
@@ -529,13 +540,72 @@ pub(super) fn render_draw_then_discard_chosen(
     face: AbilitySource<'_>,
     ability: &AbilityDefinition,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
-    let decoder = ProgramDecoder::new(resolution_program(catalog, ability)?)?;
+    let program = resolution_program(catalog, ability)?;
+    let decoder = ProgramDecoder::new(program)?;
     let (draw_count, discard_count, only_if_drawn) = decoder.draw_then_discard_chosen()?;
     let mut output = TokenBuilder::default();
     if ability.activation.is_some() {
         output.extend(ability_activation_prefix(catalog, face, ability)?);
     }
-    if let Some(trigger) = &ability.trigger
+    let optional = ability
+        .traits
+        .contains(&crate::AbilityTrait::OptionalResolution);
+    let targeted = !ability.targets.is_empty();
+    if targeted {
+        let [target] = ability.targets.as_slice() else {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "single draw target",
+            ));
+        };
+        if ability.trigger.is_some()
+            || optional
+            || target.minimum != 1
+            || target.maximum != 1
+            || !crate::controller_draw_discard::is_program(program)
+        {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "targeted draw and discard",
+            ));
+        }
+        output.text(match target.predicate {
+            TargetPredicate::Player => "Target player draws",
+            TargetPredicate::OpponentPlayer => "Target opponent draws",
+            _ => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "draw target player",
+                ));
+            }
+        });
+    } else if optional {
+        use super::trigger_render::{append_simple_trigger_prefix, append_spell_cast_prefix};
+        let invalid =
+            || RulesTextErrorKind::InvalidProgramShape("optional draw and discard trigger");
+        let trigger = ability.trigger.as_ref().ok_or_else(invalid)?;
+        if !crate::controller_draw_discard::is_program(program)
+            || trigger.intervening_condition.is_some()
+            || trigger.condition_program.is_some()
+            || !trigger.additional_events.is_empty()
+        {
+            return Err(invalid());
+        }
+        match trigger.event {
+            crate::TriggerEventKind::SpellCast => {
+                append_spell_cast_prefix(&mut output, catalog, trigger)?;
+            }
+            crate::TriggerEventKind::Damage
+                if trigger.subject == crate::TriggerSubject::SourceCombatDamage
+                    && trigger.object_filter == Some(TargetPredicate::Player)
+                    && trigger.controller_scope == crate::TriggerControllerScope::Any
+                    && trigger.source_tap_condition == crate::SourceTapCondition::Any =>
+            {
+                output.text("Whenever this creature deals combat damage to a player");
+            }
+            _ => {
+                append_simple_trigger_prefix(&mut output, catalog, face, ability, trigger)?;
+            }
+        }
+        output.text(", you may draw");
+    } else if let Some(trigger) = &ability.trigger
         && trigger.event == crate::TriggerEventKind::ZoneChange
     {
         use super::trigger_render::{SimpleTriggerContext, append_simple_trigger_prefix};
@@ -558,7 +628,13 @@ pub(super) fn render_draw_then_discard_chosen(
     if only_if_drawn && discard_count == 1 {
         output.text(", then discard one of them.");
     } else {
-        output.text(", then discard");
+        output.text(if targeted {
+            ", then discards"
+        } else if optional {
+            ". If you do, discard"
+        } else {
+            ", then discard"
+        });
         append_card_count(&mut output, NumberExpr::Constant(discard_count));
         if only_if_drawn {
             output.text(" drawn this way");
@@ -1561,7 +1637,7 @@ pub(super) fn append_damage_source(
     } else if ability.activation.as_ref().is_some_and(|activation| {
         activation.source_counter_cost.is_some()
             || activation.source_disposition.is_sacrifice()
-            || activation.source_disposition == ActivationSourceDisposition::Discard
+            || activation.source_disposition.discards_source()
             || ability
                 .additional_costs
                 .contains(&crate::AdditionalCostDefinition::ExertSource)

@@ -1,0 +1,64 @@
+compliance = 5;
+id = "set.PIP.elder-arthur-maxson";
+case = "Only its controller's creature tokens have training, and sacrificing another creature lets Maxson survive lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Elder Arthur Maxson"];
+covers = ["702.149a", "602.2b", "702.12b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d95cd013-6f32-4a8b-9c46-a28695eea4f1" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pln { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_a; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw_b2; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $alarm;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $created_token_3, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$big, $created_token_1] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $bear; };
+}

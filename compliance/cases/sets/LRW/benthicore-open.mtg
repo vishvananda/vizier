@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LRW.benthicore-open";
+case = "Shroud stops a Bolt at Benthicore";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Benthicore"];
+covers = ["702.18a", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "68eb3566-c74d-42a6-89a6-b468677fc485" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $twiddle targeting $card;
+  A choose for $twiddle choice 0 = tap;
+  A cast $bolt targeting $card;
+}

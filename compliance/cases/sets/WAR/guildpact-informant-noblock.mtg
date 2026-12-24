@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WAR.guildpact-informant-noblock";
+case = "An unblocked Guildpact Informant deals its damage to the player of an unflying creature, so no block is a legal answer.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Guildpact Informant"];
+covers = ["510.1b", "702.9b", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "330f97ee-6bb2-4a4b-a8bc-411659dc4260" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

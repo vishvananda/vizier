@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C16.festercreep";
+case = "Festercreep enters with one counter, removes it as a cost, dies, and still gives the other creatures -1/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Festercreep"];
+covers = ["122.1", "602.2b", "704.5f", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "0f7f841a-1913-4396-9c94-bbd49dfdb9d1" as $card { owner = A; zone = hand; }
+  card oracle "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7" as $ours { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

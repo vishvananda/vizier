@@ -5,8 +5,19 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.C17.blood-baron-of-vizkopa",
+    "set.C17.blood-baron-of-vizkopa-black",
+    "set.C17.blood-baron-of-vizkopa-black-legal",
+    "set.C17.blood-baron-of-vizkopa-high",
+    "set.C17.blood-baron-of-vizkopa-low",
+    "set.C17.blood-baron-of-vizkopa-white",
+    "set.C17.blood-baron-of-vizkopa-white-legal"
+  ]
 }

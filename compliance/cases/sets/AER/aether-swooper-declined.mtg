@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AER.aether-swooper-declined";
+case = "Declining the payment keeps the energy and changes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Aether Swooper"];
+covers = ["608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 2}; }
+  card oracle "f7ed301a-dce7-49d0-a68a-d3a099201f65" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+  B block [];
+}

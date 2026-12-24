@@ -6,8 +6,13 @@
     "200",
     "485"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.2X2.deathbringer-liege"
+  ]
 }

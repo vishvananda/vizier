@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WAR.neoform-over";
+case = "Neoform cannot find a creature card with mana value four after sacrificing a two-drop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Neoform"];
+covers = ["202.3", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "420c6dcf-966d-4a4c-a0ef-23037ab8b325" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bear; };
+}

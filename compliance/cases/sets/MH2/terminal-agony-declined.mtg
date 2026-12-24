@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH2.terminal-agony-declined";
+case = "The discarded card is not cast for its madness cost and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Terminal Agony"];
+covers = ["702.35a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "b69e68e7-0612-40f8-a40a-9c4e77653442" as $plain { owner = A; zone = hand; }
+  card oracle "b69e68e7-0612-40f8-a40a-9c4e77653442" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

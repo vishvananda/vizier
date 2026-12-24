@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.targets3.richer_opponent_rejects_equal";
+case = "An opponent with equal life is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "activated", "player-predicate", "illegal"];
+covers = ["601.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "8cf12b01-7c0a-488f-9527-404a545c70c4" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $keeper ability printed 1 targeting B;
+}

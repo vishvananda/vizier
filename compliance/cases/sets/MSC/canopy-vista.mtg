@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MSC.canopy-vista";
+case = "Canopy Vista enters tapped with one basic land and untapped with exactly two, and gives each of its colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Canopy Vista"];
+covers = ["614.1c", "614.12", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $basic_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $first { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $basic_two { owner = A; zone = hand; }
+  card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $second { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $spell1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $spell2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $first;
+  A play $basic_two;
+  A play $second;
+  A cast $spell1;
+  A cast $spell2 targeting $host;
+}

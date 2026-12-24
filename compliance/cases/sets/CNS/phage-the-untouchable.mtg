@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CNS.phage-the-untouchable";
+case = "Phage cast from hand does not lose the game and its combat damage makes the damaged player lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Phage the Untouchable"];
+covers = ["603.4", "510.1b", "104.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "09d01406-b529-4c3b-900e-d8c889a4c400" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

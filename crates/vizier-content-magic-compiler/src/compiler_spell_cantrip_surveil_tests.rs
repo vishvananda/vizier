@@ -17,20 +17,6 @@ pub(crate) fn surveil_followed_by_draw_stays_in_one_ordered_spell() {
 
         assert_eq!(compiled.abilities.len(), 1, "Surveil {count}");
         let ability = &compiled.abilities[0];
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [
-                crate::EffectSpec::ReorderRegionTop {
-                    count: actual,
-                    destination: Some(_),
-                },
-                crate::EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: crate::NumberExpr::Constant(1),
-                    recipient: crate::EffectRecipient::AbilityController,
-                }),
-            ] if *actual == count
-        ));
-
         let reorder = ability
             .program
             .operations

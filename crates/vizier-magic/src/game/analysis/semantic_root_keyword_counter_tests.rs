@@ -55,6 +55,7 @@ fn retain_counter_time(engine: &mut MagicEngine, template: ObjectId, copy: Objec
                     copiable,
                     copied_from: ObjectReference::LastKnown(id),
                     established_at,
+                    beneath: Vec::new(),
                 })),
             },
         ],
@@ -67,6 +68,7 @@ fn trample(template: ObjectId, before: i64, after: i64) -> MagicEventKind {
         kind: TRAMPLE,
         before: before.into(),
         after: after.into(),
+        by: None,
     }
 }
 

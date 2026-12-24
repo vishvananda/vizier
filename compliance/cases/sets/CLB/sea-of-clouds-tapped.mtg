@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.sea-of-clouds-tapped";
+case = "Sea of Clouds enters tapped with one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sea of Clouds"];
+covers = ["614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "672e190d-8ea0-4a2e-b74f-5d35304631e4" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+}

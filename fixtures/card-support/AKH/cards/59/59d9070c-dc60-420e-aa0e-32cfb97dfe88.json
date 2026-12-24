@@ -5,8 +5,14 @@
   "collector_numbers": [
     "190"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.AKH.synchronized-strike",
+    "set.AKH.synchronized-strike-three"
+  ]
 }

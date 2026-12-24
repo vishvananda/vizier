@@ -1,6 +1,5 @@
 use crate::{
-    EffectSpec, PermanentType, ReminderPolicy, RulesTextRenderer, StaticControllerScope,
-    StaticObjectRelation,
+    PermanentType, ReminderPolicy, RulesTextRenderer, StaticControllerScope, StaticObjectRelation,
 };
 
 pub(crate) fn compiles_and_renders_other_controlled_modifier() {
@@ -10,13 +9,22 @@ pub(crate) fn compiles_and_renders_other_controlled_modifier() {
     );
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_json_line(&source, &ruleset).expect("compile");
-    assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::StaticPowerToughness { power: 0, toughness: 1, selector, keyword: None }]
-            if selector.permanent_types == [PermanentType::Creature]
-                && selector.controller == StaticControllerScope::SourceController
-                && selector.object_relation == StaticObjectRelation::OtherThanSource
-    ));
+    let ability = &compiled.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+    assert_eq!(selector.controller, StaticControllerScope::SourceController);
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::OtherThanSource
+    );
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::ModifyPowerToughness {
+            power: 0,
+            toughness: 1,
+            keyword: None
+        })
+    );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

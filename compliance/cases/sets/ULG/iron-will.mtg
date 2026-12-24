@@ -10,8 +10,11 @@ covers = ["115.1a", "602.2b", "608.2c", "611.2a", "514.2", "613.4c", "702.29a", 
 state {
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana B = { red: 1, white: 1 };
-  mana A = { white: 1, colorless: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $expired { owner = B; controller = B; zone = battlefield; }
   card "Balduvian Bears" as $target { owner = A; controller = A; zone = battlefield; }
   card "Iron Will" as $later_spell { owner = B; zone = hand; }

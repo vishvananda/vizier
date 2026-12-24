@@ -392,9 +392,14 @@ pub(crate) fn sneak_restricts_time_attacker_payment_and_allows_normal_casting() 
         ),
         false,
     );
+    let white = TECHNIQUE.replace(
+        "card \"Swamp\" as $a_swamp_1",
+        "card \"Plains\" as $a_swamp_1",
+    );
+    assert_ne!(white, TECHNIQUE);
     run(
         &actions(
-            &TECHNIQUE.replace("black: 1", "white: 1"),
+            &white,
             &format!("A attack [$attacker] at B hold; B block []; {cast}"),
         ),
         false,
@@ -413,7 +418,11 @@ pub(crate) fn sneak_restricts_time_attacker_payment_and_allows_normal_casting() 
     let output = run(TECHNIQUE, true);
     fact(&output, "$attacker.zone = A.hand;");
     fact(&output, "$found.zone = A.hand;");
-    let normal = TECHNIQUE.replace("colorless: 1", "colorless: 3");
+    let normal = TECHNIQUE.replace(
+        "state {",
+        "state {\n  card \"Wastes\" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }\n  card \"Wastes\" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }",
+    );
+    assert_ne!(normal, TECHNIQUE);
     let output = run(
         &actions(
             &normal,

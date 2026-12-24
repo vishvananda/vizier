@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH1.goblin-engineer";
+case = "The entering Engineer puts an artifact from the library into the graveyard, and another returns it by sacrificing an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Goblin Engineer"];
+covers = ["603.6a", "701.23a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a" as $card { owner = A; zone = hand; }
+  card oracle "c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $found; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A activate $old ability printed 2 choosing { target_group 1 = [$found]; sacrifice = $jar; };
+}

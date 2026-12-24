@@ -9,13 +9,24 @@ pub(super) fn lower_condition(
     condition: &EffectCondition,
     negated: bool,
 ) -> Option<crate::PermanentSetCondition> {
-    matches!(
-        condition,
-        EffectCondition::SourceControllerGainedLifeThisTurn
-    )
-    .then_some(crate::PermanentSetCondition {
+    use crate::PermanentSetQuantifier as Q;
+    let quantifier = match condition {
+        EffectCondition::SourceControllerGainedLifeThisTurn => {
+            Q::SourceControllerGainedLifeThisTurn
+        }
+        EffectCondition::SourceControllerSpellsCastThisTurnAtLeast(qualifier, minimum)
+            if *minimum > 0 =>
+        {
+            Q::SourceControllerSpellsCastThisTurnAtLeast(*qualifier, *minimum)
+        }
+        EffectCondition::SourceControllerCardsDrawnThisTurnAtLeast(minimum) if *minimum > 0 => {
+            Q::SourceControllerCardsDrawnThisTurnAtLeast(*minimum)
+        }
+        _ => return None,
+    };
+    Some(crate::PermanentSetCondition {
         negated,
-        quantifier: crate::PermanentSetQuantifier::SourceControllerGainedLifeThisTurn,
+        quantifier,
         predicate: crate::PermanentSetPredicate::default(),
     })
 }

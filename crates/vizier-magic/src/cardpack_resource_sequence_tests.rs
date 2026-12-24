@@ -281,8 +281,12 @@ fn legacy_resource_modes_keep_isolated_modal_spell_invocations() {
         let definition = &mut catalog.abilities[usize::try_from(ability.index()).unwrap()];
         definition.programs.resolution = Some(draw);
         definition.mode_choice = Some(Box::new(ModeChoiceDefinition {
+            chooser: vizier_content_magic::ModeChooser::default(),
+            branch: None,
+            unchosen: None,
             allow_repetition: false,
             commander_both: false,
+            maximum_condition: None,
             spree_costs: Vec::new(),
             awaken: None,
             cleave: None,

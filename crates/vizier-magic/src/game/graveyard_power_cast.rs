@@ -15,10 +15,9 @@ pub(super) fn cost_id(
     (current.location == engine.location(ZoneKind::Graveyard, Some(player))
         && engine.owner(object) == Some(player))
     .then_some(())?;
-    engine
-        .pack
-        .default_face(engine.card_definition(object)?)?
-        .harmonize_cost
+    let face = engine.pack.default_face(engine.card_definition(object)?)?;
+    let held = super::casting_abilities::held(engine, object);
+    super::casting_abilities::harmonize(&engine.pack, face, held.as_deref())
 }
 
 pub(super) fn can_cast(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {

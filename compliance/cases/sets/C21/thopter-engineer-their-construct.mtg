@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C21.thopter-engineer-their-construct";
+case = "Haste from Thopter Engineer does not reach an artifact creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Thopter Engineer"];
+covers = ["702.10c", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "4ac53b34-20d2-4a53-bade-4f998fb6ae67" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $construct;
+  B attack [$construct] at A;
+}

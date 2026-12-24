@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.XLN.kumena-s-speaker";
+case = "Another Merfolk of its controller gives the Speaker plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Kumena's Speaker"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68b26aeb-4952-4ca1-9b4a-82bdca16461b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $merfolk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68b26aeb-4952-4ca1-9b4a-82bdca16461b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+}

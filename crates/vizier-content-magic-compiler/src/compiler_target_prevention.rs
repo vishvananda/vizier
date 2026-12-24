@@ -71,23 +71,11 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
 #[cfg(test)]
 pub(crate) fn assert_warning_compiles_to_targeted_combat_prevention() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let warning = crate::compile_oracle_fixture(
+    let warning = crate::compiler::compile_oracle_fixture(
         r#"{"oracle_id":"c5ba0f0f-65c5-4ffa-987a-f320b401ec8f","name":"Warning","layout":"normal","mana_cost":"{W}","type_line":"Instant","oracle_text":"Prevent all combat damage that would be dealt by target attacking creature this turn.","colors":["W"],"keywords":[]}"#,
         &ruleset,
     )
     .expect("targeted combat damage prevention");
-    assert!(matches!(
-        warning.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::All,
-                source: crate::DamageSourceSpec::Target,
-                kind: crate::PreventedDamageKind::Combat,
-                rider: crate::DamagePreventionRider::None,
-            }
-        )]
-    ));
     assert!(matches!(
         warning.abilities[0].program.operations.as_slice(),
         [

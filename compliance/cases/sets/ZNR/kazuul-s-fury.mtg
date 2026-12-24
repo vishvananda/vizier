@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.ZNR.kazuul-s-fury";
+case = "Kazuul's Fury deals the sacrificed creature's six power to a player, and Kazuul's Cliffs enters tapped and later gives red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Kazuul's Fury // Kazuul's Cliffs"];
+covers = ["601.2h", "608.2h", "120.3a", "712.8", "614.1c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "15d460da-9110-4f33-a24f-8582a2bcd96f" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f8410804-632b-4f18-9a73-6dccc7e4582d" as $fury { owner = A; zone = hand; }
+  card oracle "f8410804-632b-4f18-9a73-6dccc7e4582d" as $cliffs { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $lb;
+  }
+}
+
+actions {
+  A cast $fury targeting B choosing { sacrifice = $fodder; };
+  A play $cliffs face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $bolt targeting B;
+}

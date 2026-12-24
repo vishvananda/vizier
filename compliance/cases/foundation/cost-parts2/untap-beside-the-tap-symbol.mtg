@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.cost_parts2.untap_beside_the_tap_symbol";
+case = "Halo Fountain taps itself and untaps the chosen tapped creature as its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "cost-parts2"];
+covers = ["107.5", "118.3", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "36a9de4c-8073-475d-8679-e50844eef09e" as $fountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; tapped = true; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $fountain ability printed 1 hold choosing { sacrifice = $bears; };
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.aura_entered_this_turn",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.ISD.angelic-overseer",
+    "set.ISD.angelic-overseer-ground",
+    "set.ISD.angelic-overseer-hexproof",
+    "set.ISD.angelic-overseer-nohuman"
+  ]
 }

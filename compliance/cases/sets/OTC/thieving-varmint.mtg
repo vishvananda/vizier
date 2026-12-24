@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTC.thieving-varmint";
+case = "A Thieving Varmint attacks with deathtouch and lifelink and another pays one life for two black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Thieving Varmint"];
+covers = ["605.3a", "702.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b9f3cf9f-24c7-43ed-9ba1-f4570df3d09e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b9f3cf9f-24c7-43ed-9ba1-f4570df3d09e" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$turtle -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $second ability printed 2 producing black;
+}

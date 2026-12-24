@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.pillar-of-the-paruns";
+case = "Five Pillars of the Paruns make the five colors for one multicolored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Pillar of the Paruns"];
+covers = ["605.1a", "106.6", "105.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $fusion { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fusion;
+}

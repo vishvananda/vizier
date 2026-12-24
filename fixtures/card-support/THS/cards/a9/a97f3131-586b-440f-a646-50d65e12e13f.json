@@ -5,8 +5,16 @@
   "collector_numbers": [
     "32"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.THS.soldier-of-the-pantheon",
+    "set.THS.soldier-of-the-pantheon-multi",
+    "set.THS.soldier-of-the-pantheon-multi-partner",
+    "set.THS.soldier-of-the-pantheon-own"
+  ]
 }

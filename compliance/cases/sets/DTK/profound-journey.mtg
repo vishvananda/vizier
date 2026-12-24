@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DTK.profound-journey";
+case = "Profound Journey returns a land card, rebounds and returns an enchantment card in the next upkeep of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Profound Journey"];
+covers = ["400.7", "702.88a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "070e3224-0f89-4716-b91b-0131eff6146f" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+}

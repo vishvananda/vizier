@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.player_events.opponent_loses_life";
+case = "Exquisite Blood gains the life an opponent loses and ignores your own loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5", "persistence:player-events-opponent-loses-life"];
+covers = ["119.3", "120.3a", "603.2"];
+
+state {
+  card oracle "8f933fae-6c0c-42d7-a817-14760d8285cd" as $blood { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $own targeting A hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A cast $other targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

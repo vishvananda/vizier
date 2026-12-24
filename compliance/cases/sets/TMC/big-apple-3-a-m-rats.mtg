@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMC.big-apple-3-a-m-rats";
+case = "Big Apple makes one black Rat for each of the two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Big Apple, 3 a.m."];
+covers = ["602.2b", "111.4", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A {}
+  player B {}
+  player C {}
+  mana A = { colorless: 5 };
+  mana B = {};
+  mana C = {};
+  card oracle "dd01ef1f-f6be-498f-82e0-dc04833e685f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

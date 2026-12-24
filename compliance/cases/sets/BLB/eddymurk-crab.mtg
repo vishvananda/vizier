@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BLB.eddymurk-crab";
+case = "On the turn of the opponent the Crab is cast with flash for two less, enters tapped and taps two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Eddymurk Crab"];
+covers = ["702.8a", "601.2f", "614.1d", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3c345e24-1726-45ac-91ca-e348d1e7acfe" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $g1 { owner = A; zone = graveyard; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gc { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gb { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [$t1, $t2];
+  B pass priority;
+  A pass priority;
+}

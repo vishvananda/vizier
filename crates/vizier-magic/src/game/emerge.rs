@@ -6,24 +6,34 @@ use crate::state::{CostAdjustment, ModeId, ObjectReference, RuleTag, RulesSource
 use vizier_content_magic::{AbilityDefinition, CostExprId};
 use vizier_core::{ObjectId, PlayerId};
 
+#[path = "emerge_offering.rs"]
+pub(in crate::game) mod offering;
+
 pub(super) const EMERGE_CAST: RuleTag = RuleTag(70_119);
 pub(super) const CAST_OPTIONS: [ModeId; 2] = [ModeId(1), ModeId(2)];
 
+/// The emerge or offering declaration of the card (rules 702.119 and 702.48).
 pub(super) fn ability(engine: &MagicEngine, object: ObjectId) -> Option<&AbilityDefinition> {
-    let mechanic = engine
-        .pack
-        .catalog()
-        .registries
-        .mechanics
-        .id_for("emerge")?;
+    let mechanics = &engine.pack.catalog().registries.mechanics;
+    let declared = [mechanics.id_for("emerge"), mechanics.id_for("offering")];
+    if declared.iter().all(Option::is_none) {
+        return None;
+    }
     engine
         .pack
         .abilities(engine.card_definition(object)?)
         .into_iter()
-        .find(|ability| ability.mechanic == mechanic && ability.activation.is_some())
+        .find(|ability| declared.contains(&Some(ability.mechanic)) && ability.activation.is_some())
 }
 
+/// The mana cost that the elected cast pays: the emerge cost, or for an
+/// offering the printed mana cost of the card.
 pub(super) fn cost_id(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
+    if offering::is_offering(engine, object) {
+        return engine
+            .rules_query()
+            .payable_reference_face_mana_cost(&ObjectReference::Live(object));
+    }
     ability(engine, object)?.activation.as_ref()?.mana_cost
 }
 
@@ -58,7 +68,13 @@ pub(super) fn mode_contract(
     let InFlightSubject::Cast(object) = cursor.subject else {
         return None;
     };
-    can_elect(engine, object, cursor.decision_player).then(|| (1, 1, CAST_OPTIONS.to_vec()))
+    can_elect(engine, object, cursor.decision_player).then(|| {
+        (
+            1,
+            1,
+            offering::cast_options(engine, object, cursor.decision_player),
+        )
+    })
 }
 
 pub(super) fn begin(
@@ -78,7 +94,7 @@ pub(super) fn begin(
         InFlightSubject::Cast(object),
         1,
         1,
-        CAST_OPTIONS.to_vec(),
+        offering::cast_options(engine, object, meta.player),
     ) {
         Ok(cursor) => cursor,
         Err(error) => return faulted(error),
@@ -121,11 +137,19 @@ pub(super) fn reduction(
     let Some(reference) = choices.ordered_objects.first() else {
         return Some(Vec::new());
     };
-    let mana_value = engine
-        .rules_query()
-        .object_reference_mana_value(reference)?;
-    let amount = u32::try_from(mana_value.get()).ok()?;
-    let removed = super::cost_increase::reduce_generic_cost(requirements, amount, 0)?;
+    let query = engine.rules_query();
+    let removed = if offering::is_offering(engine, subject.object()) {
+        // A token or a land can have no mana cost.
+        let symbols = query
+            .object_reference_mana_cost(reference)
+            .and_then(|id| engine.pack.catalog().cost(id))
+            .map_or(&[][..], |cost| cost.symbols.as_slice());
+        offering::reduce_by_mana_cost(requirements, symbols)?
+    } else {
+        let mana_value = query.object_reference_mana_value(reference)?;
+        let amount = u32::try_from(mana_value.get()).ok()?;
+        super::cost_increase::reduce_generic_cost(requirements, amount, 0)?
+    };
     Some(vec![CostAdjustment {
         source: RulesSource::Object(reference.clone()),
         amount: removed,

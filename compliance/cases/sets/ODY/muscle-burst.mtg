@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ODY.muscle-burst";
+case = "Muscle Burst counts the cards of its name in both graveyards and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Muscle Burst"];
+covers = ["201.2a", "608.2h", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "97487ea5-2bbd-4ef6-a870-7e9f2db5e5e0" as $card { owner = A; zone = hand; }
+  card oracle "97487ea5-2bbd-4ef6-a870-7e9f2db5e5e0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "97487ea5-2bbd-4ef6-a870-7e9f2db5e5e0" as $g2 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

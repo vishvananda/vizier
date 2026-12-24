@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$rats_1.zone = A.graveyard;
+$created_token_1.name = "Rat Token";
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Rat"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.controller = A;
+battlefield.objects = [$card, $rats_2, $their_rats, $created_token_1, $created_token_2];
+stack.objects = [];

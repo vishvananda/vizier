@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$a1.zone = battlefield;
+$a2.zone = battlefield;
+$a1.controller = A;
+$b1.zone = battlefield;
+$b1.controller = B;
+$a_art.zone = A.graveyard;
+$b_land.zone = B.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

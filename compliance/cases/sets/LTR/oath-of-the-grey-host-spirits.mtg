@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.oath-of-the-grey-host-spirits";
+case = "The third chapter of Oath of the Grey Host makes three tapped white Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Oath of the Grey Host"];
+covers = ["714.2b", "111.1", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "228fe7f0-54ad-411b-bedb-65a1bc2a099b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

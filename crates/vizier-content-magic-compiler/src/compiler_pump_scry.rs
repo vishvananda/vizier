@@ -1,31 +1,6 @@
 //! Compose an existing temporary targeted pump with a controller scry.
-use crate::{
-    AbilityAst, AbilitySpec, EffectPlayer, EffectSpec, ZoneMoveDestination, ZoneMovePlacement,
-};
+use crate::{AbilitySpec, EffectPlayer, EffectSpec, ZoneMoveDestination, ZoneMovePlacement};
 use vizier_rules::{ActionKind, Capability, Operation, Program, RegionKind, Register, ValueType};
-
-pub(super) fn pump_keyword_then_scry(
-    pump: AbilityAst,
-    count: u16,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut spell) = pump else {
-        return None;
-    };
-    if !matches!(
-        spell.effects.as_slice(),
-        [EffectSpec::Pump { .. }, EffectSpec::GrantKeyword { .. }]
-    ) {
-        return None;
-    }
-    spell
-        .effects
-        .push(crate::compiler_ordered_zones::scry_effect(count));
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.pump_keyword_then_scry",
-        "continuous.pump_keyword_then_scry",
-    ))
-}
 
 fn base(spec: &AbilitySpec) -> Option<(AbilitySpec, u16)> {
     let [

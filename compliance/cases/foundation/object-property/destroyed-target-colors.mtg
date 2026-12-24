@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_property.destroyed_target_colors";
+case = "Breathe Your Last gains life for the colors the destroyed creature had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["105.2", "608.2h", "400.7"];
+
+state {
+  mana A = { black: 4, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "dc3af7cb-03b9-445f-82eb-18798ec92934" as $first { owner = A; zone = hand; }
+  card oracle "dc3af7cb-03b9-445f-82eb-18798ec92934" as $second { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $colored { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first targeting $colored;
+  A cast $second targeting $colorless;
+}

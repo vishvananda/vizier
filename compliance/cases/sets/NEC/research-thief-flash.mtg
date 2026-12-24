@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.NEC.research-thief-flash";
+case = "Research Thief is cast on the other player's turn and blocks, and artifact creatures of that player draw nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Research Thief"];
+covers = ["702.8a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ba5055ce-6809-47a4-bee6-fb97a5b60f8a" as $card { owner = A; zone = hand; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib0; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib1; }
+  zone B.library bottom_to_top { card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $blib0; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $blib1; }
+}
+
+actions {
+  B attack [$m1, $m2] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A block [$card -> $m1];
+  B pass priority; A pass priority;
+}

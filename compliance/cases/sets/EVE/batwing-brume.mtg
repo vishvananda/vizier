@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EVE.batwing-brume";
+case = "Batwing Brume paid with white and black prevents all combat damage and makes the attacking player lose one life per attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Batwing Brume"];
+covers = ["615.1a", "601.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc8247f5-f7b2-4fc4-a9ea-90babad5fa42" as $card { owner = B; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a72f9437-d652-4a64-99df-a307a6dd9a0d" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a1, $a2] at B hold;
+  A pass priority;
+  B cast $card;
+}

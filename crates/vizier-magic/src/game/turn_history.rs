@@ -7,12 +7,13 @@
 //! none.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
+use smallvec::SmallVec;
 use vizier_content_magic::PermanentType;
 use vizier_core::PlayerId;
 
 use super::EngineFault;
-use super::evaluator::RuntimeQueries;
 use super::query::RulesQuery;
 use crate::state::{
     DamageEvent, DamageRecipient, FlowId, GameInstanceId, GameInt, HistoryFactKind,
@@ -24,15 +25,79 @@ use crate::state::{
 /// The engine's record of the past: no rule of its own.
 pub(super) const RULES_HISTORY: RuleTag = RuleTag(100_000);
 
+/// Observations grouped by game instance, keeping the single-game common case
+/// inline without heap allocations.
+#[derive(Default)]
+pub(super) struct GameObservations {
+    entries: SmallVec<[(GameInstanceId, SmallVec<[HistoryObservation; 2]>); 1]>,
+}
+
+impl GameObservations {
+    pub(super) fn push(&mut self, game: GameInstanceId, observation: HistoryObservation) {
+        if let Some((_, list)) = self.entries.iter_mut().find(|(id, _)| *id == game) {
+            list.push(observation);
+        } else {
+            let mut list = SmallVec::new();
+            list.push(observation);
+            self.entries.push((game, list));
+        }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+
+    fn retain_observations(&mut self, mut keep: impl FnMut(&HistoryObservation) -> bool) {
+        for (_, facts) in &mut self.entries {
+            facts.retain(|fact| keep(fact));
+        }
+        self.entries.retain(|(_, facts)| !facts.is_empty());
+    }
+
+    fn into_sorted(mut self) -> SmallVec<[(GameInstanceId, SmallVec<[HistoryObservation; 2]>); 1]> {
+        if self.entries.len() > 1 {
+            self.entries.sort_by_key(|(game, _)| *game);
+        }
+        self.entries
+    }
+
+    fn into_btree_map(self) -> BTreeMap<GameInstanceId, Vec<HistoryObservation>> {
+        self.into_sorted()
+            .into_iter()
+            .map(|(game, facts)| (game, facts.into_vec()))
+            .collect()
+    }
+}
+
 /// The history changes `event` makes, one a game it records a fact in.
 pub(super) fn record(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     event: &MagicEventKind,
+    authored: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let observed = observations(state, pack, rules, event)?;
+    let resolution = super::ability_resolutions::record(state, pack, rules, event)?;
+    let payments = super::casting_mana::record(state, pack, event);
+    let mut observed = observe_into(state, pack, rules, event)?;
+    // An authored position establishes what is where and each life total
+    // without inventing an act of a player.
+    if authored {
+        observed.retain_observations(|fact| {
+            !matches!(
+                fact.kind,
+                HistoryObservationKind::Tallied { .. } | HistoryObservationKind::Moved { .. }
+            )
+        });
+    }
+    if observed.is_empty() {
+        if resolution.is_none() && payments.is_empty() {
+            return Ok(Vec::new());
+        }
+        return Ok(resolution.into_iter().chain(payments).collect());
+    }
     observed
+        .into_sorted()
         .into_iter()
         .filter_map(|(game, observed)| {
             let before = state.instances.get(game)?.rules_history.clone();
@@ -42,12 +107,15 @@ pub(super) fn record(
                     return Some(Err(EngineFault::ProgramEvaluation));
                 }
             }
-            (after != before).then_some(Ok(MagicEventKind::RulesHistoryChanged {
-                game,
-                before,
-                after,
-            }))
+            (!Arc::ptr_eq(&after.facts, &before.facts) && after != before).then_some(Ok(
+                MagicEventKind::RulesHistoryChanged {
+                    game,
+                    before,
+                    after,
+                },
+            ))
         })
+        .chain(resolution.into_iter().chain(payments).map(Ok))
         .collect()
 }
 
@@ -60,6 +128,16 @@ pub(super) fn observations(
     rules: &crate::state::CharacteristicRules,
     event: &MagicEventKind,
 ) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
+    Ok(observe_into(state, pack, rules, event)?.into_btree_map())
+}
+
+fn observe_into(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    rules: &crate::state::CharacteristicRules,
+    event: &MagicEventKind,
+) -> Result<GameObservations, EngineFault> {
+    let mut facts = GameObservations::default();
     // As a turn ends, the facts of the turn go, the game's stay, and the
     // player whose turn it was has completed it.
     if let MagicEventKind::TurnChanged {
@@ -70,22 +148,21 @@ pub(super) fn observations(
     } = event
         && ending.turn != starting.turn
     {
-        if state.instances.get(*game).is_none() {
-            return Ok(BTreeMap::new());
+        if state.instances.get(*game).is_some() {
+            facts.push(
+                *game,
+                observation(
+                    *flow,
+                    starting.turn,
+                    HistoryObservationKind::TurnBegan {
+                        ending: ending.turn,
+                        player: ending.player.id(),
+                    },
+                ),
+            );
         }
-        return Ok(BTreeMap::from([(
-            *game,
-            vec![observation(
-                *flow,
-                starting.turn,
-                HistoryObservationKind::TurnBegan {
-                    ending: ending.turn,
-                    player: ending.player.id(),
-                },
-            )],
-        )]));
+        return Ok(facts);
     }
-    let mut facts = BTreeMap::<GameInstanceId, Vec<HistoryObservation>>::new();
     match event {
         MagicEventKind::LifeChanged {
             game,
@@ -94,11 +171,22 @@ pub(super) fn observations(
             after,
         } if after > before => {
             if let Some(context) = state.active_or_enclosing_flow(*game) {
-                facts.entry(*game).or_default().push(observation(
-                    context.address().flow,
-                    context.flow().turn.turn,
-                    HistoryObservationKind::LifeGained { player: *player },
-                ));
+                facts.push(
+                    *game,
+                    observation(
+                        context.address().flow,
+                        context.flow().turn.turn,
+                        HistoryObservationKind::LifeGained {
+                            player: *player,
+                            amount: GameInt::new(
+                                after
+                                    .get()
+                                    .checked_sub(before.get())
+                                    .ok_or(EngineFault::ProgramEvaluation)?,
+                            ),
+                        },
+                    ),
+                );
             }
         }
         MagicEventKind::CardsDrawn {
@@ -112,16 +200,42 @@ pub(super) fn observations(
         }
         MagicEventKind::DamageDealt(damage) => {
             damage_facts(state, pack, rules, damage, &mut facts)?;
+            if pack.tracks_player_acts() {
+                super::player_facts::damage(state, damage, &mut facts)?;
+            }
+        }
+        MagicEventKind::LifeChanged {
+            game,
+            player,
+            before,
+            after,
+        } if pack.tracks_player_acts() => {
+            let change = (*before, *after);
+            super::player_facts::life_change(state, *game, *player, change, &mut facts)?;
         }
         MagicEventKind::ZoneChanged(changes) => {
             super::mayhem::discard_observations(state, changes, &mut facts);
             death_facts(state, pack, rules, changes, &mut facts)?;
             super::revolt::departure_facts(state, changes, &mut facts);
             super::celebration::zone_entries(state, pack, rules, changes, &mut facts)?;
+            if pack.tracks_player_acts() {
+                super::player_facts::zone_changes(state, pack, rules, changes, &mut facts)?;
+            }
         }
         _ => {}
     }
+    if pack.tracks_player_acts() {
+        super::player_facts::looks(state, event, &mut facts);
+        super::player_facts::turn_parts(state, event, &mut facts);
+        super::player_facts::counters(state, pack, rules, event, &mut facts)?;
+        if let MagicEventKind::ObjectCreated { object, .. } = event {
+            super::player_facts::activation(state, pack, object, &mut facts)?;
+        }
+        super::crime_history::observe(state, pack, rules, event, &mut facts)?;
+        super::starting_player::observe(state, event, &mut facts);
+    }
     super::void_history::observe(state, pack, rules, event, &mut facts)?;
+    super::filtered_history::observe(state, pack, rules, event, &mut facts)?;
     super::targeting_history::observe(state, pack, rules, event, &mut facts)?;
     Ok(facts)
 }
@@ -135,17 +249,19 @@ fn damage_facts(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     damage: &DamageEvent,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
     for assignment in &damage.assignments {
-        // Only a permanent's identity is read, and a spell leaves the stack
-        // as it resolves.
+        // A permanent's identity is read. A spell's is read only by a rule
+        // about what it dealt damage to, and the history follows the spell
+        // when it leaves the stack.
         let source = match assignment.source {
             ObjectReference::Live(object)
-                if state
-                    .objects()
-                    .get(object)
-                    .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_))) =>
+                if state.objects().get(object).is_some_and(|object| {
+                    matches!(object.role, ObjectRole::Permanent(_))
+                        || (pack.records_spell_damage_sources()
+                            && matches!(object.role, ObjectRole::Spell(_)))
+                }) =>
             {
                 Some(assignment.source.clone())
             }
@@ -183,30 +299,47 @@ fn damage_facts(
                 HistoryRecipient::Object(object) => permanent_type_bits(query, object),
                 HistoryRecipient::Player(_) => 0,
             };
-            let recorded = facts.entry(game).or_default();
-            recorded.push(observation(
-                flow,
-                turn,
-                HistoryObservationKind::Damage {
-                    source: source.clone(),
-                    source_types,
-                    recipient_types,
-                    recipient,
-                    amount,
-                },
-            ));
+            facts.push(
+                game,
+                observation(
+                    flow,
+                    turn,
+                    HistoryObservationKind::Damage {
+                        source: source.clone(),
+                        source_types,
+                        recipient_types,
+                        recipient,
+                        amount,
+                    },
+                ),
+            );
         }
     }
     Ok(())
 }
 
 fn permanent_type_bits(query: RulesQuery<'_>, object: &ObjectReference) -> u8 {
-    PermanentType::ALL
-        .into_iter()
-        .filter(|kind| {
-            RuntimeQueries::object_has_permanent_type(&query, object, *kind) == Some(true)
-        })
-        .fold(0, |bits, kind| bits | kind.runtime_bit())
+    let bits_of = |card_types: &[vizier_content_magic::CardTypeId]| {
+        let mut bits = 0;
+        for kind in PermanentType::ALL {
+            if query
+                .pack
+                .permanent_type_id(kind)
+                .is_some_and(|id| card_types.contains(&id))
+            {
+                bits |= kind.runtime_bit();
+            }
+        }
+        bits
+    };
+    match object {
+        ObjectReference::Live(id) => query
+            .current_characteristics_shared(*id)
+            .map_or(0, |current| bits_of(&current.type_line.card_types)),
+        ObjectReference::LastKnown(id) => query.last_known(*id).map_or(0, |known| {
+            bits_of(&known.characteristics.type_line.card_types)
+        }),
+    }
 }
 
 fn death_facts(
@@ -214,7 +347,7 @@ fn death_facts(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     changes: &ZoneChangeBatch,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
     let game = changes.game;
     // A pack without creatures has no deaths to record.
@@ -257,14 +390,17 @@ fn death_facts(
             .filter(|successor| !successor.object.is_token())
             .map(|successor| ObjectReference::Live(successor.object.id))
             .collect();
-        facts.entry(game).or_default().push(observation(
-            flow,
-            turn,
-            HistoryObservationKind::CreatureDied {
-                snapshot: ObjectReference::LastKnown(transition.last_known.id),
-                arrivals,
-            },
-        ));
+        facts.push(
+            game,
+            observation(
+                flow,
+                turn,
+                HistoryObservationKind::CreatureDied {
+                    snapshot: ObjectReference::LastKnown(transition.last_known.id),
+                    arrivals,
+                },
+            ),
+        );
     }
     Ok(())
 }
@@ -275,7 +411,7 @@ fn death_facts(
 fn tapped_for_ability_facts(
     state: &MagicState,
     object: &crate::state::ObjectState,
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut GameObservations,
 ) {
     let ObjectRole::StackAbility(ability) = &object.role else {
         return;
@@ -295,14 +431,17 @@ fn tapped_for_ability_facts(
             |permanent| matches!(&permanent.role, ObjectRole::Permanent(state) if state.tapped),
         );
         if tapped {
-            facts.entry(object.game).or_default().push(observation(
-                flow,
-                turn,
-                HistoryObservationKind::AbilityCostTapped {
-                    permanent: Some(chosen.clone()),
-                    source: ability.source.clone(),
-                },
-            ));
+            facts.push(
+                object.game,
+                observation(
+                    flow,
+                    turn,
+                    HistoryObservationKind::AbilityCostTapped {
+                        permanent: Some(chosen.clone()),
+                        source: ability.source.clone(),
+                    },
+                ),
+            );
         }
     }
 }
@@ -313,7 +452,7 @@ fn draw_facts(
     pack: &crate::CardPack,
     rules: &crate::state::CharacteristicRules,
     (game, player, cards): (GameInstanceId, PlayerId, &ZoneChangeBatch),
-    facts: &mut BTreeMap<GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut GameObservations,
 ) -> Result<(), EngineFault> {
     let Some(context) = state.active_or_enclosing_flow(game) else {
         return Ok(());
@@ -322,7 +461,6 @@ fn draw_facts(
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
     let (flow, turn) = (query.address().flow, query.active_flow().turn.turn);
     let hand = query.location(ZoneKind::Hand, Some(player));
-    let recorded = facts.entry(game).or_default();
     let successors = cards
         .transitions
         .iter()
@@ -332,17 +470,20 @@ fn draw_facts(
         .map(|successor| Some(ObjectReference::Live(successor.object.id)))
         .collect::<Vec<_>>();
     if !cards.is_empty() {
-        recorded.push(observation(
-            flow,
-            turn,
-            HistoryObservationKind::CardsDrawn { player, cards },
-        ));
+        facts.push(
+            game,
+            observation(
+                flow,
+                turn,
+                HistoryObservationKind::CardsDrawn { player, cards },
+            ),
+        );
     }
     Ok(())
 }
 
 /// The facts of the turn in progress in `query`'s flow.
-pub(super) fn this_turn(query: RulesQuery<'_>) -> impl Iterator<Item = &HistoryFactKind> {
+pub(super) fn this_turn(query: RulesQuery<'_>) -> impl Iterator<Item = &HistoryFactKind> + Clone {
     let flow = query.address().flow;
     let turn = query.active_flow().turn.turn;
     history(query).facts.iter().filter_map(move |fact| {

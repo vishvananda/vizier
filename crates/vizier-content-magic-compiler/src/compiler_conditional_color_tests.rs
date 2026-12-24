@@ -1,44 +1,34 @@
 pub(crate) mod tests {
     use crate::{
-        AbilityAst, EffectCondition, EffectRecipient, EffectSpec, GrantedKeyword, ManaColor,
-        PermanentSetColor, StaticObjectRelation, StaticPermanentEffect,
+        EffectCondition, EffectRecipient, GrantedKeyword, ManaColor, PermanentSetColor,
+        StaticObjectRelation,
     };
 
-    const CLAUSE: &str =
-        "Enchanted creature has vigilance as long as you control a black or green permanent.";
-
     pub(crate) fn attached_vigilance_preserves_its_selector_and_condition() {
-        let compiled = crate::compiler_aura::compile_attached_fixture("creature", CLAUSE);
-        assert_eq!(compiled.syntax_form, "static.conditional_permanent_set");
-        assert_eq!(
-            compiled.mechanic_id,
-            "continuous.conditional_static_modifier"
-        );
-        let AbilityAst::StaticEffects { effects, .. } = &compiled.ast else {
-            panic!("static effect");
-        };
-        let [
-            EffectSpec::Conditional {
-                condition,
-                effect,
-                otherwise: None,
-            },
-        ] = effects.as_slice()
-        else {
-            panic!("conditional modifier");
-        };
-        assert!(matches!(
-            condition,
-            EffectCondition::ObjectSetNonEmpty(selector)
-                if selector.color == Some(PermanentSetColor::AnyOfTwo(ManaColor::Black, ManaColor::Green))
-                    && selector.controller == Some(EffectRecipient::AbilityController)
-        ));
-        assert!(matches!(
-            effect.as_ref(),
-            EffectSpec::StaticSelectedPermanentEffects { selector, effects }
-                if selector.object_relation == StaticObjectRelation::AttachedToSource
-                    && effects == &[StaticPermanentEffect::GrantKeyword(GrantedKeyword::Vigilance)]
-        ));
+        let source = serde_json::json!({
+            "oracle_id": "0a9276fc-387c-4bde-a6d6-b0dd7abee94b",
+            "name": "Abzan Runemark", "layout": "normal", "mana_cost": "{2}{W}",
+            "type_line": "Enchantment — Aura", "keywords": ["Enchant"],
+            "oracle_text": "Enchant creature\nEnchanted creature gets +2/+2.\nEnchanted creature has vigilance as long as you control a black or green permanent."
+        });
+        let rules = crate::default_ruleset().unwrap();
+        let card = crate::compile_oracle_fixture(&source.to_string(), &rules).unwrap();
+        assert!(card.abilities.iter().any(|ability| {
+            matches!(ability.static_condition.as_ref(),
+                Some(EffectCondition::ObjectSetNonEmpty(selector))
+                    if selector.color == Some(PermanentSetColor::AnyOfTwo(ManaColor::Black, ManaColor::Green))
+                        && selector.controller == Some(EffectRecipient::AbilityController))
+                && ability.static_selector.as_ref().is_some_and(|selector|
+                    selector.object_relation == StaticObjectRelation::AttachedToSource)
+                && ability.keywords.contains(&GrantedKeyword::Vigilance)
+                && ability.program.operations.iter().any(|operation| matches!(
+                    operation,
+                    vizier_rules::Operation::EmitContribution {
+                        kind: vizier_rules::ContributionKind::GrantKeyword,
+                        ..
+                    }
+                ))
+        }));
     }
 
     pub(crate) fn assigned_abzan_runemark_compiles_and_renders_its_full_oracle_text() {
@@ -104,13 +94,22 @@ pub(crate) mod tests {
             let card = crate::compile_oracle_fixture(&source, &base)
                 .unwrap_or_else(|err| panic!("{name}: {err:?}"));
             assert!(card.coverage.diagnostics.is_empty());
-            assert!(card.abilities.iter().any(|ability| matches!(ability.spec.effects.as_slice(),
-                [EffectSpec::Conditional { condition: EffectCondition::ObjectSetNonEmpty(selector), effect, otherwise: None }]
-                    if selector.controller.is_none()
-                        && !selector.nontoken
-                        && selector.color == Some(PermanentSetColor::Constant(expected))
-                        && matches!(effect.as_ref(), EffectSpec::StaticPowerToughness { power: 1, toughness: 0, .. })
-            )));
+            assert!(
+                card.abilities.iter().any(|ability| {
+                    matches!(ability.static_condition.as_ref(),
+                    Some(EffectCondition::ObjectSetNonEmpty(selector))
+                        if selector.controller.is_none()
+                            && !selector.nontoken
+                            && selector.color == Some(PermanentSetColor::Constant(expected)))
+                        && crate::decode_static_operation(&ability.program)
+                            == Ok(crate::StaticOperation::ModifyPowerToughness {
+                                power: 1,
+                                toughness: 0,
+                                keyword: None,
+                            })
+                }),
+                "unrestricted controller and printed bonus"
+            );
             let rules = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
             let catalog = crate::build_catalog(vec![card], &rules).unwrap();
             let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)

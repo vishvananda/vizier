@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.ral-storm-conduit-scry";
+case = "Plus two adds two loyalty and scries the top card to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Ral, Storm Conduit"];
+covers = ["606.4", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7da26c9-78a6-41c5-a5ef-6555e8274d7a" as $card { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second;
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $top;
+}

@@ -8,7 +8,11 @@ tags = ["set:WAR", "Unlikely Aid", "instant", "combat", "continuous-effect", "in
 covers = ["115.1a", "304.1", "701.7a", "702.12a", "601.2", "608.2c", "611.2a", "613.4c", "510.4"];
 
 state {
-  mana A = { black: 3, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $target {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

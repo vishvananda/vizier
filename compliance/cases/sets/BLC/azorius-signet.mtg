@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.azorius-signet";
+case = "Azorius Signet is paid for and tapped, and its mana pays for a white, blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Azorius Signet"];
+covers = ["602.2b", "605.3a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "e018773f-95b3-49a3-9674-6f04ddef2092" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $blue { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $white;
+  A cast $blue;
+}

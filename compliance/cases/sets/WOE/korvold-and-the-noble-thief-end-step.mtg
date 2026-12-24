@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WOE.korvold-and-the-noble-thief-end-step";
+case = "In the end step of the same turn A can still cast the exiled Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Korvold and the Noble Thief"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bcae7f20-b601-4669-b3a7-c32ed0c6b9d3" as $card { owner = A; controller = A; zone = battlefield; counters = {"lore": 2}; }
+  zone B.library bottom_to_top {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4;
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mount;
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A play $mount;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

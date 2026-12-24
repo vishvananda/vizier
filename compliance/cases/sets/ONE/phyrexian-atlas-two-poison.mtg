@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.phyrexian-atlas-two-poison";
+case = "An opponent with only two poison counters loses no life when the Atlas is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Phyrexian Atlas"];
+covers = ["106.1b", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player B { counters = {"poison": 2}; }
+  card oracle "b85d54e9-4f21-4440-9fd4-7b73b560c99d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting A;
+}

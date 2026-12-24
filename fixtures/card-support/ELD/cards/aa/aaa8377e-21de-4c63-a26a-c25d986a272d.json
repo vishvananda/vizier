@@ -5,8 +5,14 @@
   "collector_numbers": [
     "91"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.ELD.giant-s-skewer",
+    "set.ELD.giant-s-skewer-player"
+  ]
 }

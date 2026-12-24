@@ -5,8 +5,14 @@
   "collector_numbers": [
     "248"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.EOE.virulent-silencer",
+    "set.EOE.virulent-silencer-token"
+  ]
 }

@@ -15,6 +15,11 @@ pub(in crate::game) fn collect_state_triggers(
     output: &mut Vec<ObservedTrigger>,
     checked: bool,
 ) -> Result<(), EngineFault> {
+    // Copies and grants can change the live ability list, but every trigger
+    // definition still comes from the admitted catalog. Checked walks it all.
+    if !checked && (!query.pack.has_state_triggers() || query.has_stable_battlefield()) {
+        return Ok(());
+    }
     let mut characteristics_query = query.characteristic_query(checked);
     let battlefield = query.location(ZoneKind::Battlefield, None);
     for source in query.objects_in(battlefield) {
@@ -57,8 +62,19 @@ pub(in crate::game) fn collect_state_triggers(
         let controller = characteristics
             .controller
             .ok_or(EngineFault::TriggerPlayer)?;
+        let mut counted = std::collections::BTreeSet::new();
         for ability in abilities {
-            if state_trigger_waiting(query, output, ability, *source) {
+            if !counted.insert(ability.id) {
+                continue;
+            }
+            // Each instance waits for its own ability to leave the stack
+            // (rules 113.2c and 603.8).
+            let instances = query
+                .ability_instance_count(*source, ability.id, &characteristics.abilities)
+                .map_err(|_| EngineFault::Characteristics)?;
+            let missing =
+                instances.saturating_sub(state_triggers_waiting(query, output, ability, *source));
+            if missing == 0 {
                 continue;
             }
             let trigger = ability
@@ -116,7 +132,20 @@ pub(in crate::game) fn collect_state_triggers(
                     trigger.condition_program,
                 ) {
                     (None, Some(_), None) | (None, None, Some(_)) => {
-                        super::super::trigger_condition::boundary_holds(
+                        // A state that needs a program is the event itself
+                        // and is tested here; an intervening if is below.
+                        let reference = ObjectReference::Live(*source);
+                        super::super::trigger_condition::event::holds_in(
+                            query,
+                            &ObservedTrigger {
+                                address: query.address(),
+                                ability: ability.clone(),
+                                source: reference.clone(),
+                                controller,
+                                caused_by,
+                                captured: vec![TypedValue::Object(reference)],
+                            },
+                        )? && super::super::trigger_condition::boundary_holds(
                             query,
                             &ObjectReference::Live(*source),
                             controller,
@@ -126,7 +155,18 @@ pub(in crate::game) fn collect_state_triggers(
                     _ => return Err(EngineFault::TriggerConditionProgramUnhandled),
                 }
             };
-            if !holds {
+            // An intervening if beside the observed state is tested as the
+            // ability would trigger (rule 603.4).
+            if !holds
+                || trigger.observation_condition.is_some()
+                    && trigger.condition_program.is_some()
+                    && !super::super::trigger_condition::boundary_holds(
+                        query,
+                        &ObjectReference::Live(*source),
+                        controller,
+                        ability,
+                    )?
+            {
                 continue;
             }
             let source = ObjectReference::Live(*source);
@@ -139,43 +179,52 @@ pub(in crate::game) fn collect_state_triggers(
                         .collect()
                 },
             );
-            output.push(ObservedTrigger {
+            let observed = ObservedTrigger {
                 address: query.address(),
                 ability: ability.clone(),
                 source: source.clone(),
                 controller,
                 caused_by,
                 captured,
-            });
+            };
+            output.extend(std::iter::repeat_n(observed, missing));
         }
     }
     Ok(())
 }
 
-fn state_trigger_waiting(
+/// The triggers of this ability that are observed, waiting or on the stack.
+fn state_triggers_waiting(
     query: RulesQuery<'_>,
     output: &[ObservedTrigger],
     ability: &AbilityDefinition,
     source: ObjectId,
-) -> bool {
+) -> usize {
     let source = ObjectReference::Live(source);
-    output.iter().any(|trigger| {
-        trigger.address == query.address()
-            && trigger.ability.id == ability.id
-            && trigger.source == source
-    }) || query
+    let observed = output
+        .iter()
+        .filter(|trigger| {
+            trigger.address == query.address()
+                && trigger.ability.id == ability.id
+                && trigger.source == source
+        })
+        .count();
+    let pending = query
         .active_flow()
         .pending_triggers
         .iter()
-        .any(|trigger| matches!(&trigger.origin, crate::state::PendingTriggerOrigin::Card { ability: id, source: reference, .. } if *id == ability.id && *reference == source))
-        || query
-            .objects_in(query.location(ZoneKind::Stack, None))
-            .iter()
-            .any(|id| {
-                matches!(
-                    query.object(*id).map(|object| &object.role),
-                    Some(ObjectRole::StackAbility(stack))
-                        if stack.definition == ability.id && stack.source == source
-                )
-            })
+        .filter(|trigger| matches!(&trigger.origin, crate::state::PendingTriggerOrigin::Card { ability: id, source: reference, .. } if *id == ability.id && *reference == source))
+        .count();
+    let stacked = query
+        .objects_in(query.location(ZoneKind::Stack, None))
+        .iter()
+        .filter(|id| {
+            matches!(
+                query.object(**id).map(|object| &object.role),
+                Some(ObjectRole::StackAbility(stack))
+                    if stack.definition == ability.id && stack.source == source
+            )
+        })
+        .count();
+    observed + pending + stacked
 }

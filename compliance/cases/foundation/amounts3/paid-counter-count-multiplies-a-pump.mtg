@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.amounts3.paid_counter_count_multiplies_a_pump";
+case = "Blademane Baku gets two power for each ki counter that its cost removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["107.3a", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9ca64b8e-e9d2-41b3-b229-6fcdc48a8371" as $baku { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"ki": 3}; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $baku ability printed 2 choosing { variable x = 2; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLE.bumi-eclectic-earthbender";
+case = "The earthbent Forest gets haste, one counter and attacks in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Bumi, Eclectic Earthbender"];
+covers = ["603.6a", "702.10b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "301af2b2-e2f7-4220-a3f5-7702fb62664a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $forest;
+  A pass priority; B pass priority;
+  A attack [$forest] at B;
+}

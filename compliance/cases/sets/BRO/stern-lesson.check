@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+$d1.zone = A.graveyard;
+$old.zone = A.hand;
+$d2.zone = A.hand;
+$rest.zone = A.library;
+A.cards_drawn = 2;
+battlefield.objects = [$created_token_1];
+$created_token_1.tapped = true;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Powerstone"];
+$created_token_1.colors = [];
+$created_token_1.controller = A;
+stack.objects = [];

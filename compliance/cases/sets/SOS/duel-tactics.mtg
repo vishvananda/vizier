@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOS.duel-tactics";
+case = "Duel Tactics deals one damage and stops a block, from the hand and again with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Duel Tactics"];
+covers = ["120.3e", "509.1c", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "262c5ac9-af41-42d1-a53a-8a671eedd5a6" as $card { owner = A; zone = hand; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $one;
+  A cast $card targeting $two;
+  A attack [$bard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$free -> $bard];
+}

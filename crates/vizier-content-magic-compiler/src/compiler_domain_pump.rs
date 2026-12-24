@@ -1,32 +1,7 @@
 //! Domain's resolving modifier uses the ordinary pump and keyword owner. The
 //! count is queried once at resolution and captured, rather than a live CDA.
-use crate::{AbilityAst, AbilitySpec, EffectSpec, NumberExpr, NumberQuery, NumberVariable};
+use crate::{AbilitySpec, EffectSpec, NumberExpr, NumberQuery, NumberVariable};
 use vizier_rules::{Capability, Operation, Program, QueryKind, Register, ValueType};
-
-pub(crate) fn spell(
-    target: crate::TargetSpecPredicate,
-    keyword: crate::GrantedKeyword,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(target)],
-            vec![
-                EffectSpec::Pump {
-                    power: NumberExpr::Extension(NumberQuery::ControlledBasicLandTypeCount),
-                    toughness: NumberExpr::Extension(NumberQuery::ControlledBasicLandTypeCount),
-                    recipient: crate::EffectRecipient::Target,
-                },
-                EffectSpec::GrantKeyword {
-                    keyword,
-                    recipient: crate::EffectRecipient::Target,
-                },
-            ],
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.pump_and_keyword_eot",
-        "continuous.target_power_toughness_and_keyword_until_end_of_turn",
-    )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [

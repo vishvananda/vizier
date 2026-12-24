@@ -1,32 +1,6 @@
 //! Radiance is an ability word; the color-relative recipient expansion owns its rule.
-use crate::{AbilityAst, AbilitySpec, EffectSpec, SpellEffectSpec, TargetSpecPredicate};
+use crate::{AbilitySpec, EffectSpec, TargetSpecPredicate};
 use vizier_rules::Program;
-
-pub(crate) fn wrap(
-    mut spell: SpellEffectSpec,
-    labelled: bool,
-    mechanic: &'static str,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mechanic = match (labelled, mechanic) {
-        (true, "zone.destroy") => "radiance.destroy",
-        (false, "zone.destroy") => "shared_color.destroy",
-        (true, "damage.targeted_numeric") => "radiance.damage",
-        (false, "damage.targeted_numeric") => "shared_color.damage",
-        (true, "modify.power_toughness_eot") => "radiance.pump",
-        (false, "modify.power_toughness_eot") => "shared_color.pump",
-        (true, "continuous.grant_keyword_until_end_of_turn") => "radiance.keyword",
-        (false, "continuous.grant_keyword_until_end_of_turn") => "shared_color.keyword",
-        _ => return None,
-    };
-    spell.effects = vec![EffectSpec::Radiance {
-        effects: spell.effects,
-    }];
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.shared_color",
-        mechanic,
-    ))
-}
 
 pub(super) fn ordinary(spec: &AbilitySpec) -> Option<AbilitySpec> {
     let [EffectSpec::Radiance { effects }] = spec.effects.as_slice() else {

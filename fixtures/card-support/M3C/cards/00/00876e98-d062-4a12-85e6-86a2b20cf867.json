@@ -5,8 +5,18 @@
   "collector_numbers": [
     "224"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.MOC.brawn",
+    "set.MOC.brawn-alive",
+    "set.MOC.brawn-body",
+    "set.MOC.brawn-no-forest",
+    "set.MOC.brawn-own",
+    "set.MOC.brawn-theirs"
+  ]
 }

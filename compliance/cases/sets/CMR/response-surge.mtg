@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMR.response-surge";
+case = "Resurgence gives own creatures first strike and vigilance and adds a second combat phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Response // Resurgence"];
+covers = ["500.8", "702.7b", "702.20b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ae93854b-c808-44cb-b0be-7d1035c597d7" as $r1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $r1 choosing { mode_group 1 = [mode 2]; };
+  A attack [$a] at B hold;
+  A pass priority; B pass priority;
+  B block [$bb -> $a];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$a] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.mandible-justiciar-lifelink";
+case = "The pumped Mandible Justiciar deals three lifelink damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Mandible Justiciar"];
+covers = ["702.15b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee8f3dbd-6e86-46c2-9393-7da6c3c4b46d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $orni;
+  A attack [$card] at B;
+}

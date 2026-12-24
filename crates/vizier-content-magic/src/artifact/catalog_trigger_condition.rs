@@ -37,6 +37,11 @@ pub(super) fn encode(
     condition: &TriggerConditionDefinition,
 ) -> Result<(), ArtifactError> {
     match condition {
+        TriggerConditionDefinition::CastFact(test) => {
+            encoder.u8(26);
+            encoder.u16(test.code());
+            Ok(())
+        }
         TriggerConditionDefinition::SourceCasualtyVariablePaid => {
             encoder.u8(24);
             Ok(())
@@ -84,6 +89,10 @@ pub(super) fn encode(
         }
         crate::TriggerConditionDefinition::SourceWasWebSlung => {
             encoder.u8(23);
+            Ok(())
+        }
+        crate::TriggerConditionDefinition::SourceImpending => {
+            encoder.u8(27);
             Ok(())
         }
         crate::TriggerConditionDefinition::SourceWasEvoked => {
@@ -211,6 +220,13 @@ pub(super) fn decode(
         ),
         3 => Ok(crate::TriggerConditionDefinition::SourceAttackedOrBlockedThisCombat),
         25 => Ok(crate::TriggerConditionDefinition::AttachedObjectIsTapped),
+        27 => Ok(crate::TriggerConditionDefinition::SourceImpending),
+        26 => {
+            let code = decoder.u16()?;
+            crate::CastTest::from_code(code)
+                .map(TriggerConditionDefinition::CastFact)
+                .ok_or(ArtifactError::InvalidReference)
+        }
         tag => Err(unknown("trigger intervening condition", tag)),
     }
 }

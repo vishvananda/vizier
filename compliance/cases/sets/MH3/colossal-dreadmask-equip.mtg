@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.colossal-dreadmask-equip";
+case = "Equip gives a creature +6/+6 and trample from Colossal Dreadmask";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Colossal Dreadmask"];
+covers = ["702.6a", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "1244902e-1a4e-4d3c-9a55-9be4602e3d2d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  A pass priority; B pass priority;
+  A assign combat_damage from $bear = [$blocker: 2, B: 6];
+}

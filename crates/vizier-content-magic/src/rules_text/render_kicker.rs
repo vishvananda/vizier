@@ -10,6 +10,18 @@ pub(super) fn block(
     let Some(cost) = face.kicker_cost else {
         return Ok(None);
     };
+    if !face.kicker_additional_costs.is_empty() {
+        let mut tokens = vec![RulesTextToken::Text("Kicker\u{2014}".to_owned())];
+        tokens.extend(super::super::fragments::additional_cost_tokens(
+            catalog,
+            &face.kicker_additional_costs,
+        )?);
+        tokens.push(RulesTextToken::Text(".".to_owned()));
+        return Ok(Some(RulesTextBlock {
+            source: RulesTextBlockSource::Kicker(face.id),
+            tokens,
+        }));
+    }
     let mut tokens = vec![RulesTextToken::Text(
         (if cost.repeatable {
             "Multikicker "
@@ -18,18 +30,12 @@ pub(super) fn block(
         })
         .to_owned(),
     )];
-    tokens.extend(super::super::fragments::mana_cost_tokens(
-        catalog,
-        cost.mana_cost,
-    )?);
+    tokens.extend(costs(catalog, cost)?);
     if policy == ReminderPolicy::Standard {
         tokens.push(RulesTextToken::Text(
             " (You may pay an additional ".to_owned(),
         ));
-        tokens.extend(super::super::fragments::mana_cost_tokens(
-            catalog,
-            cost.mana_cost,
-        )?);
+        tokens.extend(costs(catalog, cost)?);
         tokens.push(RulesTextToken::Text(
             (if cost.repeatable {
                 " any number of times as you cast this spell.)"
@@ -43,4 +49,17 @@ pub(super) fn block(
         source: RulesTextBlockSource::Kicker(face.id),
         tokens,
     }))
+}
+
+/// The printed cost, or both costs of "Kicker A and/or B".
+fn costs(
+    catalog: &crate::DefinitionCatalog,
+    cost: crate::KickerCost<crate::CostExprId>,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    let mut tokens = super::super::fragments::mana_cost_tokens(catalog, cost.mana_cost)?;
+    if let Some(second) = cost.second {
+        tokens.push(RulesTextToken::Text(" and/or ".to_owned()));
+        tokens.extend(super::super::fragments::mana_cost_tokens(catalog, second)?);
+    }
+    Ok(tokens)
 }

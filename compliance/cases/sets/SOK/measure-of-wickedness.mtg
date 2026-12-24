@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOK.measure-of-wickedness";
+case = "Another card put into the controller's graveyard gives Measure of Wickedness to the opponent, who sacrifices it and loses eight life at their own end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Measure of Wickedness"];
+covers = ["603.2", "613.1b", "701.21a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "8f1d65ae-7ce5-4bb6-8c00-eace25ff837c" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $top; }
+  zone B.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $btop; }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

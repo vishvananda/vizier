@@ -6,8 +6,20 @@
     "204",
     "373"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.FIN.summon-titan",
+    "set.FIN.summon-titan-lands",
+    "set.FIN.summon-titan-pump",
+    "set.FIN.summon-titan-reach",
+    "set.FIN.summon-titan-self",
+    "set.FIN.summon-titan-target-ok",
+    "set.FIN.summon-titan-theirs",
+    "set.FIN.summon-titan-trample"
+  ]
 }

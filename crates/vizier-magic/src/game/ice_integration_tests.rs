@@ -595,7 +595,7 @@ fn sextant_mana_is_immediate_and_draws_once_on_opponent_upkeep() {
             activation: ManaAbilityActivation {
                 source: sextant,
                 ability_ordinal: 0,
-                mana_kind: Some(crate::state::ManaKind::Blue),
+                mana_kind: Some(crate::state::ManaKind::Blue.into()),
                 sacrifice: None,
                 counters_removed: None,
             },
@@ -650,7 +650,9 @@ fn music_counters_share_one_upkeep_and_restore_payment_without_preparation() {
         let musician = w.permanent("Musician");
         target(&mut w, activate(musician, 1), bear);
         w.resolve();
+        assert_eq!(music_upkeep_count(&w, bear), 1);
         w.move_object(musician, ZoneKind::Graveyard, ObjectRole::ZoneCard);
+        assert_eq!(music_upkeep_count(&w, bear), 1);
     }
     w.permanent("Forest");
     w.permanent("Island");
@@ -670,6 +672,88 @@ fn music_counters_share_one_upkeep_and_restore_payment_without_preparation() {
     w.replay();
 }
 
+fn music_upkeep_count(w: &Witness, object: ObjectId) -> usize {
+    let catalog = w.engine.pack.catalog();
+    w.engine
+        .current_characteristics(object)
+        .unwrap()
+        .abilities
+        .iter()
+        .filter(|id| {
+            catalog
+                .ability(**id)
+                .and_then(|ability| ability.resolution_payment.as_ref())
+                .is_some_and(|payment| {
+                    matches!(
+                        payment.cost,
+                        vizier_content_magic::ResolutionPaymentCost::PerSourceCounter {
+                            counter: vizier_content_magic::CounterKind::Music,
+                            ..
+                        }
+                    )
+                })
+        })
+        .count()
+}
+
+#[test]
+fn music_grant_checks_the_specific_existing_upkeep() {
+    let identical = r#"{"oracle_id":"00000000-0000-4000-8000-000000009961","name":"Music upkeep witness","layout":"normal","mana_cost":"{1}","type_line":"Creature — Human","oracle_text":"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it.","power":"2","toughness":"2"}"#;
+    let different = r#"{"oracle_id":"00000000-0000-4000-8000-000000009962","name":"Different upkeep witness","layout":"normal","mana_cost":"{1}","type_line":"Creature — Human","oracle_text":"At the beginning of your upkeep, destroy this creature unless you pay {2} for each music counter on it.","power":"2","toughness":"2"}"#;
+    let mut w = witness_with_cards(&[identical, different]);
+    let already_has_it = w.permanent("Music upkeep witness");
+    let different_cost = w.permanent("Different upkeep witness");
+    assert_eq!(music_upkeep_count(&w, already_has_it), 1);
+    assert_eq!(music_upkeep_count(&w, different_cost), 1);
+    let first = w.permanent("Musician");
+    target(&mut w, activate(first, 1), already_has_it);
+    w.resolve();
+    assert_eq!(music_upkeep_count(&w, already_has_it), 1);
+    let second = w.permanent("Musician");
+    target(&mut w, activate(second, 1), different_cost);
+    w.resolve();
+    assert_eq!(music_upkeep_count(&w, different_cost), 2);
+    w.move_object(second, ZoneKind::Graveyard, ObjectRole::ZoneCard);
+    assert_eq!(music_upkeep_count(&w, different_cost), 2);
+    w.replay();
+}
+
+#[test]
+fn music_grant_checks_at_resolution_and_does_not_reappear_after_removal() {
+    let grant = r#"{"oracle_id":"00000000-0000-4000-8000-000000009963","name":"Music upkeep grant witness","layout":"normal","mana_cost":"{1}","type_line":"Enchantment","oracle_text":"All creatures have \"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it.\""}"#;
+    let mut w = witness_with_cards(&[grant]);
+    let bear = w.permanent("Grizzly Bears");
+    let existing_grant = w.permanent("Music upkeep grant witness");
+    assert_eq!(music_upkeep_count(&w, bear), 1);
+    let first = w.permanent("Musician");
+    target(&mut w, activate(first, 1), bear);
+    w.resolve();
+    assert_eq!(music_upkeep_count(&w, bear), 1);
+    w.move_object(existing_grant, ZoneKind::Graveyard, ObjectRole::ZoneCard);
+    assert_eq!(music_upkeep_count(&w, bear), 0);
+    let second = w.permanent("Musician");
+    target(&mut w, activate(second, 1), bear);
+    w.resolve();
+    assert_eq!(music_upkeep_count(&w, bear), 1);
+    w.replay();
+}
+
+#[test]
+fn music_grant_checks_characteristics_after_its_counter_placement() {
+    let grant = r#"{"oracle_id":"00000000-0000-4000-8000-000000009964","name":"Counter gated upkeep witness","layout":"normal","mana_cost":"{1}","type_line":"Enchantment","oracle_text":"Creatures with music counters on them have \"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it.\""}"#;
+    let mut w = witness_with_cards(&[grant]);
+    let bear = w.permanent("Grizzly Bears");
+    let existing_grant = w.permanent("Counter gated upkeep witness");
+    assert_eq!(music_upkeep_count(&w, bear), 0);
+    let musician = w.permanent("Musician");
+    target(&mut w, activate(musician, 1), bear);
+    w.resolve();
+    assert_eq!(music_upkeep_count(&w, bear), 1);
+    w.move_object(existing_grant, ZoneKind::Graveyard, ObjectRole::ZoneCard);
+    assert_eq!(music_upkeep_count(&w, bear), 0);
+    w.replay();
+}
+
 #[test]
 fn separate_touch_grants_each_allow_one_activation_and_expire() {
     let mut w = witness();
@@ -677,15 +761,21 @@ fn separate_touch_grants_each_allow_one_activation_and_expire() {
     for name in ["Island", "Mountain", "Forest", "Forest", "Forest", "Forest"] {
         w.permanent(name);
     }
-    for _ in 0..2 {
+    for ordinal in 0..2 {
         let spell = w.object("Touch of Vitae", ZoneKind::Hand);
         target(&mut w, MagicCommand::CastSpell { object: spell }, bear);
         w.resolve();
         assert!(w.engine.object_has_keyword(bear, "Haste"));
-        committed(&w.act(A, activate(bear, 0)));
+        if ordinal == 1 {
+            assert!(matches!(
+                w.act(A, activate(bear, 0)),
+                MagicOutcome::Rejected(_)
+            ));
+        }
+        committed(&w.act(A, activate(bear, ordinal)));
         w.resolve();
         assert!(matches!(
-            w.act(A, activate(bear, 0)),
+            w.act(A, activate(bear, ordinal)),
             MagicOutcome::Rejected(_)
         ));
     }

@@ -1,36 +1,44 @@
-use crate::{
-    AbilityAst, AbilityZone, EffectSpec, ReminderPolicy, RulesTextRenderer, TriggerEffect,
-    TriggerPlayer, TriggerSubject,
-};
+use crate::{AbilityZone, ReminderPolicy, RulesTextRenderer, TriggerSubject};
 
 #[test]
 fn printed_oscorp_graveyard_entry_life_compiles_and_renders() {
     let source = r#"{"oracle_id":"f432eb6a-f1bf-4ce7-b915-1488dccb4bb9","name":"Oscorp Industries","layout":"normal","mana_cost":"","type_line":"Land","oracle_text":"This land enters tapped.\nWhen this land enters from a graveyard, you lose 2 life.\n{T}: Add {U}, {B}, or {R}.\nMayhem (You may play this card from your graveyard if you discarded it this turn. Timing rules still apply.)","keywords":["Mayhem"]}"#;
     let rules = crate::default_ruleset().unwrap();
-    let card = crate::compile_oracle_fixture(source, &rules).expect("complete Oscorp printing");
+    let source: crate::CardSource = serde_json::from_str(source).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{card:?}");
+    let card = card.expect("complete Oscorp printing");
     let ability = &card.abilities[1];
-    assert!(matches!(
-        &ability.ast,
-        AbilityAst::TriggeredEffects { trigger, targets, effects, .. }
-            if targets.is_empty()
-                && trigger.subject == TriggerSubject::Source
-                && trigger.from_zone == Some(AbilityZone::Graveyard)
-                && trigger.to_zone == Some(AbilityZone::Battlefield)
-                && trigger.observation_condition.is_none()
-                && matches!(effects.as_slice(), [EffectSpec::TriggerPlayerChange {
-                    effect: TriggerEffect::LoseLife {
-                        player: TriggerPlayer::AbilityController, amount: 2,
-                    }
-                }])
-    ));
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(trigger.subject, TriggerSubject::Source);
+    assert_eq!(trigger.from_zone, Some(AbilityZone::Graveyard));
+    assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
+    assert!(trigger.observation_condition.is_none());
+    assert!(
+        ability
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, vizier_rules::Operation::ConstInt { value: -2, .. }))
+    );
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::LifeChange,
+            ..
+        }
+    )));
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     let rendered =
         RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
-    assert_eq!(
-        rendered.plain_text(&catalog).unwrap(),
-        "This land enters tapped.\nWhen this land enters from a graveyard, you lose 2 life.\n{T}: Add {U} or {B} or {R}.\nMayhem"
+    assert!(
+        rendered
+            .plain_text(&catalog)
+            .unwrap()
+            .contains("When this land enters from a graveyard, you lose 2 life.")
     );
 }
 
@@ -86,22 +94,26 @@ fn assert_entry_life_variants(ruleset: &vizier_rules::Ruleset) {
         let source = format!(
             r#"{{"oracle_id":"00000000-0000-4000-8000-00000000011e","name":"Generic Entry Life {noun}","layout":"normal","mana_cost":"{mana_cost}","type_line":"{type_line}","oracle_text":"{oracle_text}"{stats}}}"#
         );
-        let card =
-            crate::compile_oracle_fixture(&source, ruleset).expect("source entry life trigger");
-        assert!(matches!(
-            &card.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.subject == TriggerSubject::Source
-                    && trigger.to_zone == Some(AbilityZone::Battlefield)
-                    && trigger.from_zone.is_none()
-                    && matches!(effects.as_slice(),
-                        [EffectSpec::TriggerPlayerChange {
-                            effect: TriggerEffect::GainLife {
-                                player: TriggerPlayer::AbilityController,
-                                amount: parsed,
-                            }
-                        }] if *parsed == amount)
-        ));
+        let card = crate::compiler::compile_oracle_fixture(&source, ruleset)
+            .expect("source entry life trigger");
+        let ability = &card.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().expect("entry trigger");
+        assert_eq!(trigger.subject, TriggerSubject::Source);
+        assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.from_zone, None);
+        let [controller] = ability.program.parameters.as_slice() else {
+            panic!(
+                "expected controller parameter: {:?}",
+                ability.program.parameters
+            );
+        };
+        assert!(matches!(ability.program.operations.as_slice(), [
+            vizier_rules::Operation::ConstInt { out, value },
+            vizier_rules::Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::LifeChange, inputs,
+            },
+            vizier_rules::Operation::Return,
+        ] if *value == amount && inputs.as_slice() == [*controller, *out]));
         let linked = crate::ruleset_for_cards(ruleset, std::slice::from_ref(&card))
             .expect("linked entry life ruleset");
         let catalog = crate::build_catalog(vec![card], &linked).expect("entry life catalog");

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JOU.feast-of-dreams";
+case = "Feast of Dreams destroys an enchanted creature and an enchantment creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Feast of Dreams"];
+covers = ["115.1a", "701.8a", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, black: 2, colorless: 2};
+  mana B = {};
+  card oracle "e86870b1-4028-4111-9717-7005f86afe85" as $first { owner = A; zone = hand; }
+  card oracle "e86870b1-4028-4111-9717-7005f86afe85" as $second { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $worn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $nyx { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $worn;
+  A cast $first targeting $worn;
+  A cast $second targeting $nyx;
+}

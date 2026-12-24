@@ -1,0 +1,29 @@
+compliance = 3;
+id = "foundation.paid-untap.mudslide-selection";
+case = "The upkeep player pays for selected tapped creatures without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "upkeep", "optional-payment", "untap", "flying", "boundary:recipient-root-order"];
+covers = ["118.12", "502.3", "503.1", "603.2", "608.2c", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card "Mudslide" as $mudslide { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $paid { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Grizzly Bears" as $unpaid { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Ornithopter" as $flying { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $mudslide choice 0 = $paid;
+  B cancel decision;
+  B payment auto;
+}

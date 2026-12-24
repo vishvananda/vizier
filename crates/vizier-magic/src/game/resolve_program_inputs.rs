@@ -48,13 +48,25 @@ fn spell_program_inputs_inner(
     let mut objects = choices.ordered_objects.iter();
     let object_set = RuntimeValue::ObjectSet(choices.ordered_objects.clone());
     let mut definitions = ability.token_definitions.iter().copied();
+    let mut own = GroupReads::new(program, ability, choices);
     program
         .parameters
         .iter()
         .map(|parameter| match parameter.value_type {
+            ValueType::Player | ValueType::Target if let Some(target) = own.next(*parameter) => {
+                // The flat order still moves past this target.
+                targets.next();
+                match (parameter.value_type, target) {
+                    (ValueType::Target, target) => target.map(RuntimeValue::Target),
+                    (_, Some(TargetRef::Player(player))) => Some(RuntimeValue::Player(player)),
+                    (_, Some(TargetRef::Object(_) | TargetRef::Team(_))) => None,
+                    (_, None) => Some(RuntimeValue::Player(controller)),
+                }
+            }
             ValueType::Player
                 if !super::trigger_parameter_role::is_validated_target(program, *parameter)
-                    && !matches!(targets.peek(), Some(TargetRef::Player(_))) =>
+                    && (reads_player_group(program, ability)
+                        || !matches!(targets.peek(), Some(TargetRef::Player(_)))) =>
             {
                 Some(RuntimeValue::Player(controller))
             }
@@ -92,4 +104,78 @@ fn spell_program_inputs_inner(
             _ => None,
         })
         .collect()
+}
+
+/// A group of player targets binds no parameter. The program reads its members
+/// through the selector, so an unvalidated player is the controller.
+fn reads_player_group(
+    program: &vizier_rules::Program,
+    ability: &vizier_content_magic::AbilityDefinition,
+) -> bool {
+    ability.targets.iter().any(|group| {
+        let predicate = group.predicate.individual();
+        matches!(
+            *predicate,
+            vizier_content_magic::TargetPredicate::Player
+                | vizier_content_magic::TargetPredicate::OpponentPlayer
+        ) && (group.minimum, group.maximum) != (1, 1)
+    }) && program.operations.iter().any(|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::Select {
+                selector: vizier_rules::SelectorKind::LegalTargetsInGroup,
+                ..
+            }
+        )
+    })
+}
+
+/// A group of targets binds no parameter, so a parameter of a later slot
+/// reads the group that validates it (rule 601.2c). An ability whose groups
+/// each have one target reads them in order.
+struct GroupReads<'a> {
+    program: &'a vizier_rules::Program,
+    choices: &'a StackChoices,
+    grouped: bool,
+    read: std::collections::BTreeMap<u32, usize>,
+}
+
+impl<'a> GroupReads<'a> {
+    fn new(
+        program: &'a vizier_rules::Program,
+        ability: &vizier_content_magic::AbilityDefinition,
+        choices: &'a StackChoices,
+    ) -> Self {
+        Self {
+            program,
+            choices,
+            grouped: ability
+                .targets
+                .iter()
+                .any(|group| (group.minimum, group.maximum) != (1, 1)),
+            read: std::collections::BTreeMap::new(),
+        }
+    }
+
+    /// The target of the parameter's own group, or `None` for a parameter
+    /// that no group of this announcement validates.
+    #[expect(
+        clippy::option_option,
+        reason = "no group, a group without another target, or a target"
+    )]
+    fn next(&mut self, parameter: vizier_rules::Register) -> Option<Option<TargetRef>> {
+        if !self.grouped {
+            return None;
+        }
+        let spec = vizier_rules::validated_target_spec(self.program, parameter)?;
+        let group = self
+            .choices
+            .target_groups
+            .iter()
+            .find(|group| group.restriction.0 == spec)?;
+        let index = self.read.entry(spec).or_default();
+        let target = group.targets.get(*index).cloned();
+        *index += 1;
+        Some(target)
+    }
 }

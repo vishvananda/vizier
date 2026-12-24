@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.effects.hedge_whisperer_retains_color_word";
+case = "The activated ability keeps the color word it had when it went on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "collect-evidence", "activated-ability", "cost", "exile", "persistence:hedge-whisperer-retains-color-word"];
+covers = ["701.59a", "113.7a", "602.2b", "612.1"];
+
+state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  card oracle "923b2a1b-d7b6-439d-9681-c7ba88165c31" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $first { owner = A; zone = graveyard; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $second { owner = A; zone = graveyard; }
+  card oracle "99dba614-40d3-41c1-a3b2-edc8777b010f" as $change { owner = A; zone = hand; }
+}
+actions {
+  A activate $source ability printed 2 targeting $land hold choosing { exile = $first; exile = $second; };
+  checkpoint;
+  A cast $change targeting $source;
+  A choose for $change choice 0 = color_words green red;
+  A pass priority; B pass priority;
+}

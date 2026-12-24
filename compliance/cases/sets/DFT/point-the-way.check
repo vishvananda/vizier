@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+B.life = 18;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$island.zone = battlefield;
+$island.tapped = true;
+$mountain.zone = A.library;
+$crab.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

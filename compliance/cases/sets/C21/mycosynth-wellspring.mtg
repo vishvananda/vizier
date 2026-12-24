@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C21.mycosynth-wellspring";
+case = "The Wellspring fetches a basic land when it enters and another one when it goes to the graveyard from the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Mycosynth Wellspring"];
+covers = ["603.6a", "603.6c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9ec43ec6-b625-4be8-8f79-3679e6657dbc" as $card { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $island;
+  A cast $dis targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $forest;
+}

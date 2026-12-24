@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.SOS.poisoner-s-apprentice";
+case = "The enters trigger gives -4/-4 only after A has gained life this turn.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Poisoner's Apprentice"];
+covers = ["603.2", "603.6a", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4, white: 1 };
+  mana B = {};
+  card oracle "4b0e5626-0282-42e5-abef-a079b26a8e5f" as $first { owner = A; zone = hand; }
+  card oracle "4b0e5626-0282-42e5-abef-a079b26a8e5f" as $second { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A cast $bless;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+}

@@ -107,9 +107,17 @@ pub(super) fn bind(
                 .collect::<BTreeMap<_, _>>(),
         );
     }
+    // A card that an earlier answer of this resolution chose is inspected
+    // and not offered again.
+    let chosen = graph
+        .resolution_progress
+        .iter()
+        .flat_map(super::super::value_choice::SemanticResolutionProgress::chosen_present)
+        .collect::<BTreeSet<_>>();
     let mut previous = None;
     for row in inspected {
-        if !offered_set.contains(&row.handle) || previous.is_some_and(|handle| handle >= row.handle)
+        if !(offered_set.contains(&row.handle) || chosen.contains(&row.handle))
+            || previous.is_some_and(|handle| handle >= row.handle)
         {
             return Err(SimulationError::InvalidObservation);
         }
@@ -212,6 +220,7 @@ fn bind_ordered(
         | crate::SemanticPendingSubject::ActivatedAbility { .. }
         | crate::SemanticPendingSubject::SpecialAction(_)
         | crate::SemanticPendingSubject::CombatDeclaration
+        | crate::SemanticPendingSubject::ReturnEntry(_)
         | crate::SemanticPendingSubject::TurnBoundary => None,
     };
     if rows.len() != choice.inspected.len()

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.inquisitor-exarch";
+case = "One mode gains two life and the other makes the target opponent lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Inquisitor Exarch"];
+covers = ["603.6a", "700.2b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "7deae378-9291-487e-9f0b-1deaf37218a8" as $gain { owner = A; zone = hand; }
+  card oracle "7deae378-9291-487e-9f0b-1deaf37218a8" as $drain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gain;
+  A choose for $gain choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $drain;
+  A choose for $drain choice 0 = 2;
+  A choose for $drain choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

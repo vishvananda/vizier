@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.word-of-seizing";
+case = "Word of Seizing untaps a creature, takes control of it with haste so it attacks, and control returns after the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Word of Seizing"];
+covers = ["608.2c", "702.10b", "611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b80d2841-03b0-42d3-ac9b-51e793b1dc24" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $foe;
+  A attack [$foe] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J22.ancient-stirrings-partner";
+case = "Ancient Stirrings takes a colorless artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Ancient Stirrings"];
+covers = ["701.20a", "608.2c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "82f18e7d-5c42-47c4-8e74-3fccc9b7b1f0" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $pick;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+}

@@ -7,8 +7,17 @@
     "323",
     "388"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.SNC.obscura-charm",
+    "set.SNC.obscura-charm-destroy-four",
+    "set.SNC.obscura-charm-destroy-ok",
+    "set.SNC.obscura-charm-grave-four",
+    "set.SNC.obscura-charm-grave-ok"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.40K.flayed-one-lifelink";
+case = "Flayed One gains its controller four life with its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Flayed One"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "899415fd-4164-42a5-a0c7-eef1967c5ec5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

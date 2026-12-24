@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.winds-of-rath";
+case = "Winds of Rath destroys the creatures without an Aura, also one with a regeneration shield, and spares the enchanted creatures of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Winds of Rath"];
+covers = ["701.8a", "701.19a", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a6fd90dc-0ec3-4dce-a77a-4d04f5e254bf" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura_a { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura_b { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $kept_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $kept_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skeleton { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura_a targeting $kept_a;
+  A cast $aura_b targeting $kept_b;
+  A activate $skeleton ability printed 1;
+  A cast $card;
+}

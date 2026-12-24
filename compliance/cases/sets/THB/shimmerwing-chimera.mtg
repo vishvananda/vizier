@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THB.shimmerwing-chimera";
+case = "At its controller upkeep the Chimera returns another enchantment its controller controls to the owner hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Shimmerwing Chimera"];
+covers = ["603.2", "400.3", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "21c768fa-4f1a-4a1a-abb9-e69e17426233" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $mine { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority; B pass priority;
+}

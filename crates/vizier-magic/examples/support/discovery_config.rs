@@ -23,10 +23,7 @@ pub struct Config {
 impl Config {
     pub fn parse() -> Result<Self, Box<dyn Error>> {
         let mut config = Self {
-            pack: PathBuf::from(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../fixtures/cardpacks/supported-playtest.vzc"
-            )),
+            pack: vizier_content_magic::content_parts::supported_playtest_pack(),
             output: PathBuf::from("discovery-output"),
             replay: None,
             seed: 1,

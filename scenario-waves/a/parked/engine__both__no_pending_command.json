@@ -1,0 +1,57 @@
+{
+ "key": "engine/both/no_pending_command",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/no_pending_command",
+   "kind": "engine",
+   "card": "5146ae31-9578-46e3-be78-eb90e4ba48cd",
+   "name": "Undercity Scavenger",
+   "case": "set.RNA.undercity-scavenger",
+   "task": "A518",
+   "kit": "K11",
+   "catalog_hash": "2f7c832b0099eb35172a21da239cec4460fc88aea91127bcab8d1bc5bed089e0",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "After the sacrifice of another creature is chosen, two +1/+1 counters and then scry 2 must happen. PlayerView export fails with Graph(IncompleteKnowledge) at the cost-payment object-group choice, and natively the answer to the following scry is refused with no_pending_command, with one or two candidates.",
+   "observed": "native: expected legal; adapter returned category 1; no_pending_command\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 10: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 9, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 9, generation: 2 }), kind: CostPayment, minimum: 1, maximum: 1, ordered: false, candidates: [Entity",
+   "check_sha": "71370ddff00369b8",
+   "mtg_sha": "cd7a40d228bdeaa5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/no_pending_command",
+   "kind": "engine",
+   "card": "3d01c351-6dbd-4d63-9843-3aa1a3c039a6",
+   "name": "Namazu Trader",
+   "case": "set.FIN.namazu-trader-creature",
+   "task": "A540",
+   "kit": "K11",
+   "catalog_hash": "1cae67ad6085d925357497d5af1108d50b5f14ccac1908b4961398703287af51",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "PlayerView export fails with Graph(IncompleteKnowledge) at the resolving 'you may sacrifice another creature or artifact' object choice; the player must be able to choose and then surveil 2 (or decline). Native also has no clean surveil answer after the sacrifice (no_pending_command; with payment commit the run stays suspended for a choice after every answer).",
+   "observed": "native: expected legal; adapter returned category 1; no_pending_command\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 5, generation: 1 }), kind: CostPayment, minimum: 1, maximum: 1, ordered: false, candidates: [EntityI",
+   "check_sha": "595dc1286841f603",
+   "mtg_sha": "709c876bf6b34649",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/no_pending_command",
+   "kind": "engine",
+   "card": "3d01c351-6dbd-4d63-9843-3aa1a3c039a6",
+   "name": "Namazu Trader",
+   "case": "set.FIN.namazu-trader-artifact",
+   "task": "A540",
+   "kit": "K11",
+   "catalog_hash": "1cae67ad6085d925357497d5af1108d50b5f14ccac1908b4961398703287af51",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "PlayerView export fails with Graph(IncompleteKnowledge) at the resolving 'you may sacrifice another creature or artifact' object choice; the player must be able to choose and then surveil 2 (or decline). Same as the creature case, with Urza's Bauble as the sacrificed artifact.",
+   "observed": "native: expected legal; adapter returned category 1; no_pending_command\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 5, generation: 1 }), kind: CostPayment, minimum: 1, maximum: 1, ordered: false, candidates: [EntityI",
+   "check_sha": "595dc1286841f603",
+   "mtg_sha": "d4ba5583d576eb25",
+   "state": "open"
+  }
+ ]
+}

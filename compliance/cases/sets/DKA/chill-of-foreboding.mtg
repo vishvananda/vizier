@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DKA.chill-of-foreboding";
+case = "Chill of Foreboding mills five cards from each library, then five more by flashback and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Chill of Foreboding"];
+covers = ["701.17a", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 9 };
+  card oracle "cd1677e4-c356-43cd-9766-5fb8a1e64249" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a11; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a10; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a9; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a8; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+}

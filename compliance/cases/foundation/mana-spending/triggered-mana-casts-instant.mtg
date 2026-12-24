@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.mana_spending.triggered_mana_casts_instant";
+case = "Mana added by a main phase trigger pays for an instant spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spending"];
+covers = ["106.4", "106.6", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  card oracle "bc899d5c-0a91-4f19-a3e4-3078ae966110" as $paintmage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+}

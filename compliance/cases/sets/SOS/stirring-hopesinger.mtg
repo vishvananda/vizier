@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOS.stirring-hopesinger";
+case = "An instant and a sorcery on a creature each give every creature of the controller one +1/+1 counter, while a bolt at a player and an Aura give none, and the flying lifelinker is not blocked.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Stirring Hopesinger"];
+covers = ["603.2", "122.1a", "702.9b", "702.15b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "7244d04a-bb9c-4fbe-a346-4a3f45709da7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $crab;
+  A cast $spear targeting $crab;
+  A cast $bolt targeting B;
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

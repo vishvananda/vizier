@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$s2.zone = battlefield;
+$s3.zone = battlefield;
+$s4.zone = A.graveyard;
+$created_token_5.subtypes = ["Dragon"];
+$created_token_5.colors = [red];
+$created_token_5.power = 6;
+$created_token_5.toughness = 6;
+battlefield.objects = [$card, $s2, $s3, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5];
+stack.objects = [];

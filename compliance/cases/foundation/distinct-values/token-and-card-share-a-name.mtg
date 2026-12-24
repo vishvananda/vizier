@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.distinct_values.token_and_card_share_a_name";
+case = "Legions to Ashes exiles the target and the token of its name but not another card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values"];
+covers = ["111.7", "201.2a", "707.2"];
+
+state {
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $counterpart { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = B; controller = B; zone = battlefield; }
+  card oracle "dc29cb25-57f5-4cac-9764-efa644b41296" as $ashes { owner = A; zone = hand; }
+  mana B = { blue: 2, colorless: 1 };
+  mana A = { white: 1, black: 1, colorless: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $counterpart targeting $spare;
+  A cast $ashes targeting $target;
+}

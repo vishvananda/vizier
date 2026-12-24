@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.bullseye-death-dealer-activate";
+case = "Bullseye discards a nonland card for his ability and deals 2 damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Bullseye, Death Dealer"];
+covers = ["602.2b", "601.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "10db57b4-f895-4514-b610-2252ba676353" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [B]; discard = $spare; };
+}

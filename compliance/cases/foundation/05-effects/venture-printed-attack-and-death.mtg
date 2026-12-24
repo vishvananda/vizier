@@ -8,7 +8,9 @@ tags = ["venture-into-the-dungeon", "foundation:5"];
 covers = ["701.49", "603.2", "608.2c"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   card "Planar Ally" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

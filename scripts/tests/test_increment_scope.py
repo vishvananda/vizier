@@ -240,13 +240,13 @@ cargo() { echo "RAN cargo $*"; }
         def execute(environment):
             with tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
-                pack = root / "fixtures/cardpacks/supported-playtest.vzc"
+                pack = root / "fixtures/cardpacks/supported-playtest/core.bin"
                 pack.parent.mkdir(parents=True)
                 pack.write_bytes(b"published pack")
                 adapter = root / "adapter"
                 adapter.write_text(
                     '#!/bin/sh\n[ "$1" = --oracle-pack ] && [ "$3" = check-published-pack ] && '
-                    '[ "$(cat "$2")" = "published pack" ]\n'
+                    '[ "$(cat "$2/core.bin")" = "published pack" ]\n'
                 )
                 adapter.chmod(0o755)
                 return subprocess.run(["bash", "-c", harness, "test", directory],
@@ -343,7 +343,7 @@ cargo() { echo "RAN cargo $*"; }
                 "compliance/cases/sets/2ED/card.mtg",
                 "fixtures/cards/unlimited-playtest.jsonl",
                 "fixtures/cardpacks/unlimited-playtest.vzc",
-                "fixtures/cardpacks/supported-playtest.evidence",
+                "fixtures/cardpacks/supported-playtest/evidence.bin",
             )
         )
         self.assertEqual(
@@ -357,7 +357,7 @@ cargo() { echo "RAN cargo $*"; }
                     "fixtures/cardpacks/unlimited-playtest.vzc",
                     "published cardpack",
                 ),
-                ("fixtures/cardpacks/supported-playtest.evidence", "aggregate supported evidence"),
+                ("fixtures/cardpacks/supported-playtest/evidence.bin", "published supported cardpack"),
             ),
         )
 
@@ -366,20 +366,20 @@ cargo() { echo "RAN cargo $*"; }
             "compliance/cases/sets/ICE/green-scarab.mtg",
             "crates/vizier-rules/src/model.rs",
             "crates/vizier-content-magic-compiler/src/authoring.rs",
-            "fixtures/cardpacks/supported-playtest.evidence",
+            "fixtures/cardpacks/supported-playtest/evidence.bin",
         )
         self.assertEqual(
             scope.card_worker_output_failures(paths),
             (
                 ("crates/vizier-rules/src/model.rs", "central rules IR"),
                 ("crates/vizier-content-magic-compiler/src/authoring.rs", "central compiler model"),
-                ("fixtures/cardpacks/supported-playtest.evidence", "aggregate supported evidence"),
+                ("fixtures/cardpacks/supported-playtest/evidence.bin", "published supported cardpack"),
             ),
         )
         # Generated outputs stay forbidden: integration regenerates them.
         self.assertEqual(
             scope.card_worker_output_failures(paths, open_grant=True),
-            (("fixtures/cardpacks/supported-playtest.evidence", "aggregate supported evidence"),),
+            (("fixtures/cardpacks/supported-playtest/evidence.bin", "published supported cardpack"),),
         )
 
     def test_non_card_change_does_not_use_card_worker_policy(self) -> None:

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.starnheim-courser-theirs";
+case = "The reduction does not work for the spell of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Starnheim Courser"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "01317d6c-8c11-40e1-8f7b-d36050973ada" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spark { owner = B; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $axe { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spark targeting $victim;
+  B cast $axe;
+}

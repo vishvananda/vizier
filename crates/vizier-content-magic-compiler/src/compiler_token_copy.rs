@@ -13,9 +13,14 @@ pub(crate) fn creature_copy_token() -> TokenSpec {
         subtypes: Vec::new(),
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }

@@ -4,7 +4,7 @@ use vizier_protocol::vizier::{core::v1 as core, mtg::v2 as wire};
 use super::client_projection::{decode_client_state, encode_client_state};
 use super::{
     MTG_WIRE_SCHEMA_VERSION, WireError, WireErrorKind, decode_basic_land_type, decode_card_id,
-    decode_component_id, decode_mana_kind, decode_player, decode_text_word_substitution,
+    decode_component_id, decode_mana_pick, decode_player, decode_text_word_substitution,
     decode_token_id, encode_basic_land_type, encode_card_id, encode_component_id, encode_player,
     encode_text_word_substitution, encode_token_id, required,
 };
@@ -306,7 +306,7 @@ pub fn decode_command(
                     "command.mana.source",
                 )?,
                 ability_ordinal: value.ability_ordinal,
-                mana_kind: value.mana_kind.map(decode_mana_kind).transpose()?,
+                mana_kind: decode_mana_pick(value.mana_kind, value.mana_combination)?,
                 sacrifice: None,
                 counters_removed: None,
             };
@@ -1252,6 +1252,7 @@ pub(super) const fn encode_payment_choice(value: &ManaPaymentChoice) -> wire::Pa
         ManaPaymentChoice::Teamwork => wire::PaymentChoiceKind::Teamwork,
         ManaPaymentChoice::Bargain => wire::PaymentChoiceKind::Bargain,
         ManaPaymentChoice::Kick => wire::PaymentChoiceKind::Kick,
+        ManaPaymentChoice::KickSecond => wire::PaymentChoiceKind::KickSecond,
         ManaPaymentChoice::Replicate { .. } => wire::PaymentChoiceKind::Replicate,
         ManaPaymentChoice::Buyback => wire::PaymentChoiceKind::Buyback,
         ManaPaymentChoice::Pay(selection) if selection.phyrexian_life > 0 => {

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "38"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.events.source_transforms"
+  ],
+  "set_cases": [
+    "set.ISD.thraben-sentry",
+    "set.ISD.thraben-sentry-decline",
+    "set.ISD.thraben-sentry-vigilance"
+  ]
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOM.golden-urn";
+case = "The urn gets a third charge counter in the upkeep and its sacrifice gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Golden Urn"];
+covers = ["122.1", "602.2b", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "ddb19cac-20b0-4ab8-a31d-c5c155491780" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 2;
+}

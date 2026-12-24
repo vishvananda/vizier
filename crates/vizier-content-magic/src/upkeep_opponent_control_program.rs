@@ -56,7 +56,8 @@ pub fn sacrifice_cost(
         && selection.excluded_keywords.is_empty()
         && selection.color.is_none()
         && selection.tapped.is_none()
-        && selection.creator.is_none())
+        && selection.creator.is_none()
+        && selection.object.is_none())
     .then_some((*minimum, *subtype))
 }
 

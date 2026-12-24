@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.cactusfolk-sureshot-big";
+case = "A creature with power 4 gains haste and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Cactusfolk Sureshot"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "05f15b7b-28bf-4b63-a4ca-b57712a1a66a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $big { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $small { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $big;
+  A cast $small;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$big] at B;
+}

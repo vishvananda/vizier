@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.syr-ginger-the-meal-ender-haste";
+case = "Syr Ginger attacks on the turn she is cast and tramples over a blocker while the opponent controls a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Syr Ginger, the Meal Ender"];
+covers = ["702.10b", "702.19b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "2eb16535-718f-4b88-92bc-96429d796327" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$wall: 2, B: 1];
+}

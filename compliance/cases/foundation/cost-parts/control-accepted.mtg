@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cost_parts.control_accepted";
+case = "Gaining control of the land stops the combat damage of Orcish Squatters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "cost-parts", "persistence:cost-parts-control-accepted"];
+covers = ["118.12", "510.1", "611.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ce936736-915f-44bb-a709-b3bdcf90a3be" as $squatters { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$squatters] at B hold;
+  B block [];
+  A choose for $squatters choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $squatters choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

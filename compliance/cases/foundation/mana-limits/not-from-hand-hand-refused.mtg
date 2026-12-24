@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.mana_limits.not_from_hand_hand_refused";
+case = "Karolina Dean mana cannot cast a spell from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-not-from-hand-hand-refused"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  card oracle "50b5faff-acaa-426b-9f3e-1005c0392e6c" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $spell;
+}

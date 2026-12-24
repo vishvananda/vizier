@@ -47,6 +47,7 @@ struct CostAdjustmentHooks<'a> {
     characteristics: &'a crate::state::CurrentCharacteristics,
     choices: &'a StackChoices,
     turn_up_keyword: Option<crate::state::RuleTag>,
+    colored: Vec<(RulesSource, vizier_content_magic::ColoredCostReduction)>,
 }
 impl vizier_engine::cost_adjustments::AdjustmentHooks<ManaRequirement, RulesSource>
     for CostAdjustmentHooks<'_>
@@ -55,7 +56,7 @@ impl vizier_engine::cost_adjustments::AdjustmentHooks<ManaRequirement, RulesSour
         &self,
         requirements: &mut Vec<ManaRequirement>,
     ) -> Option<Vec<CostAdjustment>> {
-        let mut reductions = Vec::new();
+        let mut reductions = super::cost_colored::apply(requirements, &self.colored);
         if let InFlightSubject::ActivatedAbility(activation) = self.subject
             && self.turn_up_keyword.is_none()
         {
@@ -136,6 +137,10 @@ impl MagicEngine {
         let Some(characteristics) = self.cost_modifier_subject_characteristics(subject) else {
             return false;
         };
+        // A spell's own reduction can depend on the targets still to come.
+        if super::cost_condition::can_offer(self, subject, self.cost_caster(subject), groups) {
+            return true;
+        }
         self.static_cost_source_candidates()
             .into_iter()
             .any(|source| {
@@ -186,15 +191,30 @@ impl MagicEngine {
                                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
                                 StaticCostModifier::SpellTargetReduction { generic },
                             ) => generic > 0,
+                            // The content admits a reduction by targets only
+                            // when its source is the target that it names.
+                            (
+                                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
+                                StaticCostModifier::FilteredSpellAdjustment {
+                                    predicate,
+                                    increase: false,
+                                    ..
+                                },
+                            ) => predicate.is_some_and(vizier_content_magic::reads_targets),
                             _ => false,
                         };
+                        // The adjustment names its payer.
+                        let caster =
+                            matches!(modifier, StaticCostModifier::FilteredSpellAdjustment { .. })
+                                .then(|| self.cost_caster(subject))
+                                .flatten();
                         targeted_reduction
                             && self.cost_modifier_matches(
                                 subject,
                                 &characteristics,
                                 source,
                                 modifier,
-                                None,
+                                caster,
                                 CostModifierChoices {
                                     selected: &choices,
                                     targeting: Some(&choices),
@@ -243,21 +263,7 @@ impl MagicEngine {
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
         let sources = self.static_cost_source_candidates();
-        let caster = match subject {
-            InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) => {
-                super::cascade::cast_controller(self, object)
-                    .or_else(|| super::delayed_free_cast::casting_player(self, subject))
-                    .or_else(|| {
-                        self.in_flight
-                            .as_ref()
-                            .filter(|action| action.subject == subject)
-                            .map(|action| action.meta.player)
-                    })
-                    .or_else(|| self.controller(object))
-                    .or_else(|| self.priority_holder())
-            }
-            _ => None,
-        };
+        let caster = self.cost_caster(subject);
         self.apply_static_cost_modifiers_from_sources_with_choices(
             subject,
             choices,
@@ -266,6 +272,22 @@ impl MagicEngine {
             caster,
             target_choices,
         )
+    }
+
+    fn cost_caster(&self, subject: InFlightSubject) -> Option<PlayerId> {
+        let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
+            return None;
+        };
+        super::cascade::cast_controller(self, object)
+            .or_else(|| super::delayed_free_cast::casting_player(self, subject))
+            .or_else(|| {
+                self.in_flight
+                    .as_ref()
+                    .filter(|action| action.subject == subject)
+                    .map(|action| action.meta.player)
+            })
+            .or_else(|| self.controller(object))
+            .or_else(|| self.priority_holder())
     }
 
     pub(super) fn apply_static_cost_modifiers_from_sources(
@@ -295,7 +317,6 @@ impl MagicEngine {
         caster: Option<PlayerId>,
         target_choices: Option<&StackChoices>,
     ) -> Option<AppliedStaticCostModifiers> {
-        let self_source = super::cost_raid::source(self, subject);
         let Some(subject_characteristics) = self.cost_modifier_subject_characteristics(subject)
         else {
             return match subject {
@@ -305,7 +326,9 @@ impl MagicEngine {
                 _ => Some(AppliedStaticCostModifiers::default()),
             };
         };
+        let self_source = super::cost_raid::source(self, subject, &subject_characteristics);
         let mut matched = Vec::new();
+        let mut colored_reductions = Vec::new();
         let mut nonmana_activation_floor = false;
         let mut land_sacrifices = LandSacrifices::default();
         let turn_up_keyword = match subject {
@@ -327,49 +350,97 @@ impl MagicEngine {
             ) else {
                 continue;
             };
-            for modifier in source_characteristics
-                .abilities
-                .iter()
-                .filter_map(|ability| self.pack.catalog().ability(*ability))
-                .flat_map(|ability| ability.programs.continuous.iter())
-                .filter_map(|program| self.pack.catalog().program(*program))
-                .filter_map(|program| decode_static_cost_modifier(program).ok())
-                .map(|modifier| {
-                    super::text_words::static_cost_modifier(
-                        modifier,
-                        &source_characteristics.text_substitutions,
+            // Each instance of a granted cost rule changes the cost once more.
+            let Ok(instances) = self.rules_query().ability_instances(
+                source,
+                &source_characteristics.abilities,
+                |ability| {
+                    ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .filter_map(|program| self.pack.catalog().program(*program))
+                        .any(|program| decode_static_cost_modifier(program).is_ok())
+                },
+            ) else {
+                continue;
+            };
+            for (modifier, condition) in instances
+                .into_iter()
+                .flat_map(|ability| {
+                    ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .map(|program| (*program, ability.programs.condition))
+                })
+                .filter_map(|(program, condition)| {
+                    let program = self.pack.catalog().program(program)?;
+                    Some((decode_static_cost_modifier(program).ok()?, condition))
+                })
+                .map(|(modifier, condition)| {
+                    (
+                        super::text_words::static_cost_modifier(
+                            modifier,
+                            &source_characteristics.text_substitutions,
+                        ),
+                        condition,
                     )
                 })
             {
                 if (sources.contains(&source)
                     || matches!(
                         modifier,
-                        StaticCostModifier::SelfSpellReductionPerGraveyardCreature { .. }
-                            | StaticCostModifier::SelfSpellReductionPerPartyCreature { .. }
-                            | StaticCostModifier::SelfSpellReductionPerControlledColor { .. }
+                        StaticCostModifier::SelfSpellReductionByCount { .. }
                             | StaticCostModifier::SelfSpellReductionIfBargained { .. }
                             | StaticCostModifier::SelfSpellReductionIfControllerAttacked { .. }
                             | StaticCostModifier::SelfSpellReductionIfTargetsTappedCreature { .. }
+                            | StaticCostModifier::SelfSpellReductionIfControlsSubtype { .. }
                             | StaticCostModifier::SelfSpellReductionIfOpponentCounters { .. }
+                            | StaticCostModifier::SelfSpellReductionIfCondition { .. }
+                            | StaticCostModifier::SelfSpellReductionIfTargetMatches { .. }
                     ))
                     && match turn_up_keyword {
                         Some(super::morph::MORPH_FACE_DOWN) => {
                             matches!(modifier, StaticCostModifier::MorphCostIncrease { .. })
                         }
                         Some(_) => false,
-                        None => self.cost_modifier_matches(
-                            subject,
-                            &subject_characteristics,
-                            source,
-                            modifier,
-                            caster,
-                            CostModifierChoices {
-                                selected: choices,
-                                targeting: target_choices,
-                            },
-                        ),
+                        // A condition program that faults prices nothing.
+                        None if super::cost_condition::is_conditional(modifier) => {
+                            super::cost_condition::matches(
+                                self, subject, source, modifier, condition, caster, choices,
+                            )?
+                        }
+                        None => {
+                            self.cost_modifier_matches(
+                                subject,
+                                &subject_characteristics,
+                                source,
+                                modifier,
+                                caster,
+                                CostModifierChoices {
+                                    selected: choices,
+                                    targeting: target_choices,
+                                },
+                            ) && (counted_adjustment(modifier)
+                                // Its condition program is the count.
+                                || self
+                                    .rules_query()
+                                    .static_guard_holds(source, condition)
+                                    .ok()?)
+                        }
                     }
                 {
+                    if let Some(colored) = super::cost_count::colored_units(
+                        self,
+                        modifier,
+                        condition,
+                        caster,
+                        subject.object_opt(),
+                    )? {
+                        colored_reductions
+                            .push((RulesSource::Object(ObjectReference::Live(source)), colored));
+                    }
                     nonmana_activation_floor |= matches!(
                         modifier,
                         StaticCostModifier::ControllerNonmanaActivationReduction { .. }
@@ -385,18 +456,31 @@ impl MagicEngine {
                         }
                         _ => matched.push((
                             RulesSource::Object(ObjectReference::Live(source)),
-                            if let StaticCostModifier::SelfSpellReductionPerControlledColor {
+                            if let StaticCostModifier::SelfSpellReductionByCount {
                                 generic,
+                                register,
+                                ..
                             } = modifier
                             {
-                                super::cost_vivid::modification(self, generic, caster?)?
-                            } else if let StaticCostModifier::SelfSpellReductionPerPartyCreature {
+                                super::cost_count::modification(
+                                    self, generic, register, condition?, caster?, source,
+                                )?
+                            } else if let StaticCostModifier::FilteredSpellAdjustment {
                                 generic,
+                                increase,
+                                count: Some(register),
+                                ..
                             } = modifier
                             {
-                                super::cost_party::modification(self, generic, caster?)?
-                            } else if let StaticCostModifier::SelfSpellReductionPerGraveyardCreature { generic } = modifier {
-                                super::cost_graveyard::modification(self, generic, caster?, source)?
+                                super::cost_count::adjustment(
+                                    self,
+                                    generic,
+                                    increase,
+                                    register,
+                                    condition?,
+                                    source,
+                                    subject.object_opt()?,
+                                )?
                             } else {
                                 cost_modification(modifier)
                             },
@@ -405,6 +489,21 @@ impl MagicEngine {
                 }
             }
         }
+
+        if let InFlightSubject::ActivatedAbility(activation) = subject
+            && turn_up_keyword.is_none()
+        {
+            matched.extend(self.activation_cost_adjustment(activation)?);
+        }
+
+        super::spell_change::cost_modifications(
+            self,
+            subject,
+            &subject_characteristics,
+            caster,
+            choices,
+            &mut matched,
+        )?;
 
         let mut adjustments = matched.into_iter().map(adjustment).collect::<Vec<_>>();
         let commander_tax = super::commander_cast::tax(self, subject, caster);
@@ -417,6 +516,8 @@ impl MagicEngine {
                 },
             );
         }
+        adjustments.extend(self.perpetual_cost_adjustment(subject));
+        adjustments.extend(self.counted_cost_reduction(subject, choices));
         let hooks = CostAdjustmentHooks {
             engine: self,
             subject,
@@ -424,6 +525,7 @@ impl MagicEngine {
             characteristics: &subject_characteristics,
             choices,
             turn_up_keyword,
+            colored: colored_reductions,
         };
         let applied = if nonmana_activation_floor {
             vizier_engine::cost_adjustments::apply_with_floor_first(
@@ -438,6 +540,51 @@ impl MagicEngine {
             land_sacrifices,
             increases: applied.increases,
             reductions: applied.reductions,
+        })
+    }
+
+    /// What the objects of a counted additional cost take off the total cost
+    /// of their spell, once their number is announced.
+    fn counted_cost_reduction(
+        &self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+    ) -> Option<vizier_engine::cost_adjustments::Adjustment<ManaRequirement, RulesSource>> {
+        let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
+            return None;
+        };
+        Some(vizier_engine::cost_adjustments::Adjustment::Reduction {
+            source: RulesSource::Object(ObjectReference::Live(object)),
+            amount: super::additional_cost::counted::reduction(self, subject, choices)?,
+            minimum_total: 0,
+        })
+    }
+
+    /// What the card of a spell costs more or less by its own perpetual
+    /// record. It is one row of one object. The source is the record's rule:
+    /// the card that was cast is a hidden incarnation to other players, and
+    /// a locked cost must not name it.
+    fn perpetual_cost_adjustment(
+        &self,
+        subject: InFlightSubject,
+    ) -> Option<vizier_engine::cost_adjustments::Adjustment<ManaRequirement, RulesSource>> {
+        use vizier_engine::cost_adjustments::Adjustment;
+        let (InFlightSubject::Cast(object) | InFlightSubject::CastBack(object)) = subject else {
+            return None;
+        };
+        let amount =
+            crate::state::perpetual::generic_cost(&self.state.objects().get(object)?.designations);
+        let source = RulesSource::Rule(crate::state::perpetual::RULE);
+        if amount > GameInt::ZERO {
+            return Some(Adjustment::Increase {
+                source,
+                requirement: ManaRequirement::Generic(amount),
+            });
+        }
+        (amount < GameInt::ZERO).then(|| Adjustment::Reduction {
+            source,
+            amount: u32::try_from(amount.get().unsigned_abs()).unwrap_or(u32::MAX),
+            minimum_total: 0,
         })
     }
 
@@ -474,6 +621,17 @@ impl MagicEngine {
                 current.abilities.extend_from_slice(&face.abilities);
                 current.keywords.clear();
                 current.keywords.extend_from_slice(&face.keywords);
+                // The other face can have a different type-defining ability.
+                vizier_content_magic::apply_changeling(
+                    self.pack.catalog(),
+                    &mut current.type_line,
+                    &current.keywords,
+                );
+                vizier_content_magic::apply_defined_subtypes(
+                    self.pack.catalog(),
+                    &face.abilities,
+                    &mut current.type_line,
+                );
                 std::sync::Arc::new(current)
             }
             InFlightSubject::ActivatedAbility(activation) => derive_characteristics_shared(
@@ -504,7 +662,9 @@ impl MagicEngine {
     }
 
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
-        if !self.pack.has_static_cost_modifiers() {
+        if !self.pack.has_static_cost_modifiers()
+            || (!crate::state::verifying_memos() && self.rules_query().has_stable_battlefield())
+        {
             return Vec::new();
         }
         let candidates = self.static_ability_source_candidates(|ability| {
@@ -524,15 +684,67 @@ impl MagicEngine {
         candidates.sources
     }
 
+    /// Evaluate a type union once on the face being cast (CR 601.2f).
+    pub(super) fn spell_types_match(
+        &self,
+        type_line: &vizier_content_magic::TypeLine,
+        card_types: u8,
+    ) -> bool {
+        card_types == 0
+            || vizier_content_magic::RegionCardType::ALL
+                .into_iter()
+                .any(|kind| {
+                    card_types & kind.runtime_bit() != 0
+                        && self
+                            .pack
+                            .catalog()
+                            .registries
+                            .card_types
+                            .id_for(kind.oracle_name())
+                            .is_some_and(|id| type_line.card_types.contains(&id))
+                })
+    }
+
+    /// CR 601.2f. Check the caster's current permanents once when locking
+    /// the total cost. A kindred permanent can also qualify.
+    fn self_reduction_controls_subtype(
+        &self,
+        subject: InFlightSubject,
+        modifier_source: ObjectId,
+        subtype: &str,
+        caster: Option<PlayerId>,
+    ) -> bool {
+        let (Some(player), Some(id)) = (
+            caster,
+            self.pack.catalog().registries.subtypes.id_for(subtype),
+        ) else {
+            return false;
+        };
+        matches!(subject, InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) if object == modifier_source)
+            && self
+                .objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+                .iter()
+                .any(|object| {
+                    self.current_characteristics_shared(*object)
+                        .is_ok_and(|current| {
+                            current.controller == Some(player)
+                                && current.type_line.subtypes.contains(&id)
+                        })
+                })
+    }
+
     fn cost_modifier_matches(
         &self,
         subject: InFlightSubject,
         characteristics: &crate::state::CurrentCharacteristics,
         modifier_source: ObjectId,
-        modifier: StaticCostModifier,
+        modifier: StaticCostModifier<'_>,
         caster: Option<PlayerId>,
         choices: CostModifierChoices<'_>,
     ) -> bool {
+        if let StaticCostModifier::SelfSpellReductionIfControlsSubtype { subtype, .. } = modifier {
+            return self.self_reduction_controls_subtype(subject, modifier_source, subtype, caster);
+        }
         if let StaticCostModifier::SelfSpellReductionIfOpponentCounters { condition, .. } = modifier
         {
             return matches!(subject, InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) if object == modifier_source)
@@ -543,12 +755,6 @@ impl MagicEngine {
                         condition,
                     )
                 });
-        }
-        if let StaticCostModifier::SelfSpellReductionPerGraveyardCreature { .. }
-        | StaticCostModifier::SelfSpellReductionPerPartyCreature { .. }
-        | StaticCostModifier::SelfSpellReductionPerControlledColor { .. } = modifier
-        {
-            return matches!(subject, InFlightSubject::Cast(object) | InFlightSubject::CastBack(object) if object == modifier_source);
         }
         if let StaticCostModifier::SelfSpellReductionIfTargetsTappedCreature { .. } = modifier {
             return super::cost_tapped_target::matches(
@@ -566,6 +772,71 @@ impl MagicEngine {
         if let StaticCostModifier::SelfSpellReductionIfControllerAttacked { .. } = modifier {
             return super::cost_raid::matches(self, subject, modifier_source, caster);
         }
+        if let StaticCostModifier::SpellSubtypeReduction { first, second, .. } = modifier {
+            return matches!(
+                subject,
+                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+            ) && caster
+                .or(characteristics.controller)
+                .is_some_and(|caster| self.controller(modifier_source) == Some(caster))
+                && std::iter::once(first).chain(second).any(|name| {
+                    self.pack
+                        .catalog()
+                        .registries
+                        .subtypes
+                        .id_for(name)
+                        .is_some_and(|id| characteristics.type_line.subtypes.contains(&id))
+                });
+        }
+        if let StaticCostModifier::FilteredSpellIncrease {
+            payer,
+            card_types,
+            exclude,
+            ..
+        } = modifier
+        {
+            use vizier_content_magic::SpellCostPayer;
+            if !matches!(
+                subject,
+                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+            ) {
+                return false;
+            }
+            let caster = caster.or(characteristics.controller);
+            let applies = match payer {
+                SpellCostPayer::Any => true,
+                SpellCostPayer::SourceController => {
+                    caster.is_some_and(|player| self.controller(modifier_source) == Some(player))
+                }
+                SpellCostPayer::Opponent => caster
+                    .zip(self.controller(modifier_source))
+                    .is_some_and(|(player, controller)| {
+                        self.rules_query().players_are_opponents(controller, player)
+                    }),
+            };
+            return applies
+                && self.spell_types_match(&characteristics.type_line, card_types) != exclude;
+        }
+        if let StaticCostModifier::FilteredSpellReduction {
+            card_types, colors, ..
+        } = modifier
+        {
+            // Use the face being cast, including the back of a modal double-faced card.
+            return matches!(
+                subject,
+                InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+            ) && caster
+                .or(characteristics.controller)
+                .is_some_and(|caster| self.controller(modifier_source) == Some(caster))
+                && colors.is_none_or(|colors| {
+                    if colors.bits() == 0 {
+                        characteristics.colors.bits() == 0
+                    } else {
+                        colors.bits() & characteristics.colors.bits() != 0
+                    }
+                })
+                && self.spell_types_match(&characteristics.type_line, card_types);
+        }
         if let StaticCostModifier::InstantSorcerySpellReduction { .. } = modifier {
             return matches!(
                 subject,
@@ -581,6 +852,29 @@ impl MagicEngine {
                 .flatten()
                 .any(|kind| characteristics.type_line.card_types.contains(&kind));
         }
+        if let StaticCostModifier::FilteredSpellAdjustment {
+            payer,
+            predicate,
+            words,
+            bound,
+            ..
+        } = modifier
+        {
+            return super::cost_spell_filter::matches(
+                self,
+                subject,
+                characteristics,
+                &super::cost_spell_filter::Filter {
+                    source: modifier_source,
+                    payer,
+                    predicate,
+                    words,
+                    bound,
+                },
+                caster,
+                choices.selected,
+            );
+        }
         if let StaticCostModifier::SpellChosenCardTypeReduction { .. } = modifier {
             return matches!(
                 subject,
@@ -588,8 +882,8 @@ impl MagicEngine {
             ) && super::cost_chosen_card_type::matches(
                 self,
                 modifier_source,
-                characteristics,
-                caster,
+                &characteristics.type_line,
+                caster.or(characteristics.controller),
             );
         }
         match (subject, modifier) {
@@ -650,6 +944,29 @@ impl MagicEngine {
             }
             (
                 InFlightSubject::ActivatedAbility(activation),
+                StaticCostModifier::ActivationAdjustment {
+                    payer,
+                    predicate,
+                    words,
+                    control,
+                    class,
+                    ..
+                },
+            ) => super::cost_activation_filter::matches(
+                self,
+                subject,
+                activation,
+                &super::cost_activation_filter::Filter {
+                    source: modifier_source,
+                    payer,
+                    predicate,
+                    words,
+                    control,
+                    class,
+                },
+            ),
+            (
+                InFlightSubject::ActivatedAbility(activation),
                 StaticCostModifier::ActivatedAbility { selector, .. },
             ) => {
                 if !self.state.objects().get(activation.source).is_some_and(
@@ -677,13 +994,18 @@ impl MagicEngine {
                     }
                     StaticObjectRelation::Source
                     | StaticObjectRelation::OtherThanSource
+                    | StaticObjectRelation::Token
+                    | StaticObjectRelation::OtherTokenThanSource
                     | StaticObjectRelation::Nontoken
                     | StaticObjectRelation::OtherNontokenThanSource
                     | StaticObjectRelation::CardsInSourceControllerGraveyard
                     | StaticObjectRelation::ChosenCreatureType
+                    | StaticObjectRelation::ChosenColor
                     | StaticObjectRelation::PairedWithSource
                     | StaticObjectRelation::EnchantedByAnyAura
-                    | StaticObjectRelation::SpellsCastBySourceController(_) => false,
+                    | StaticObjectRelation::EquippedByAnyEquipment
+                    | StaticObjectRelation::SpellsCastBySourceController(_)
+                    | StaticObjectRelation::InZones(_) => false,
                 };
                 let target_matches = match selector.target_relation {
                     StaticActivatedAbilityTargetRelation::Any => true,
@@ -763,9 +1085,19 @@ impl MagicEngine {
     }
 }
 
-const fn cost_modification(modifier: StaticCostModifier) -> StaticGenericCostModification {
+/// Whether the ability's condition program counts for this adjustment, so
+/// that it is no guard.
+const fn counted_adjustment(modifier: StaticCostModifier<'_>) -> bool {
+    matches!(
+        modifier,
+        StaticCostModifier::FilteredSpellAdjustment { count: Some(_), .. }
+    )
+}
+
+const fn cost_modification(modifier: StaticCostModifier<'_>) -> StaticGenericCostModification {
     match modifier {
         StaticCostModifier::Spell { generic, .. }
+        | StaticCostModifier::FilteredSpellIncrease { generic, .. }
         | StaticCostModifier::MorphCostIncrease { generic } => {
             StaticGenericCostModification::Increase(generic)
         }
@@ -773,28 +1105,45 @@ const fn cost_modification(modifier: StaticCostModifier) -> StaticGenericCostMod
             StaticGenericCostModification::IncreaseColored { color, amount }
         }
         StaticCostModifier::InstantSorcerySpellReduction { generic }
+        | StaticCostModifier::FilteredSpellReduction { generic, .. }
+        | StaticCostModifier::SpellSubtypeReduction { generic, .. }
         | StaticCostModifier::SpellReduction { generic }
         | StaticCostModifier::SpellChosenCardTypeReduction { generic }
         | StaticCostModifier::SelfSpellReductionIfBargained { generic }
         | StaticCostModifier::SelfSpellReductionIfControllerAttacked { generic }
         | StaticCostModifier::SelfSpellReductionIfTargetsTappedCreature { generic }
+        | StaticCostModifier::SelfSpellReductionIfControlsSubtype { generic, .. }
         | StaticCostModifier::SelfSpellReductionIfOpponentCounters { generic, .. }
+        | StaticCostModifier::SelfSpellReductionIfCondition { generic, .. }
+        | StaticCostModifier::SelfSpellReductionIfTargetMatches { generic, .. }
         | StaticCostModifier::SpellTargetReduction { generic } => {
             StaticGenericCostModification::Reduce {
                 amount: generic,
                 minimum_total_mana: 0,
             }
         }
-        StaticCostModifier::ActivatedAbility { modification, .. } => modification,
+        StaticCostModifier::FilteredSpellAdjustment {
+            generic,
+            increase: true,
+            ..
+        } => StaticGenericCostModification::Increase(generic),
+        StaticCostModifier::FilteredSpellAdjustment {
+            generic,
+            increase: false,
+            ..
+        } => StaticGenericCostModification::Reduce {
+            amount: generic,
+            minimum_total_mana: 0,
+        },
+        StaticCostModifier::ActivatedAbility { modification, .. }
+        | StaticCostModifier::ActivationAdjustment { modification, .. } => modification,
         StaticCostModifier::ControllerNonmanaActivationReduction { generic } => {
             StaticGenericCostModification::Reduce {
                 amount: generic,
                 minimum_total_mana: 1,
             }
         }
-        StaticCostModifier::SelfSpellReductionPerGraveyardCreature { .. }
-        | StaticCostModifier::SelfSpellReductionPerPartyCreature { .. }
-        | StaticCostModifier::SelfSpellReductionPerControlledColor { .. }
+        StaticCostModifier::SelfSpellReductionByCount { .. }
         | StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
         | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
             unreachable!()
@@ -842,7 +1191,7 @@ mod tests {
 
     #[test]
     fn generic_reduction_cannot_remove_colored_mana() {
-        crate::game::cost_graveyard::tests::discounts_count_only_casters_graveyard_and_only_reduce_the_subjects_generic_cost();
+        crate::game::cost_count::tests::discounts_count_only_casters_graveyard_and_only_reduce_the_subjects_generic_cost();
         crate::game::cost_party::tests::maximum_party_assigns_distinct_creatures_and_reassigns_overlaps();
         crate::game::cost_party::tests::maximum_party_agrees_with_exhaustive_distinct_assignments();
         crate::game::cost_tapped_target::tests::excessive_reduction_preserves_colored_mana_and_records_only_generic_paid();

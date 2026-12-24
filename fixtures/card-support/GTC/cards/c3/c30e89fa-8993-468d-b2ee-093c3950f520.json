@@ -5,8 +5,15 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.GTC.hellraiser-goblin",
+    "set.GTC.hellraiser-goblin-held",
+    "set.GTC.hellraiser-goblin-held-partner"
+  ]
 }

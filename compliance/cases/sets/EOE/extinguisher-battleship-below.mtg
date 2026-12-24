@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOE.extinguisher-battleship-below";
+case = "With 4 charge counters the Spacecraft is no creature yet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Extinguisher Battleship"];
+covers = ["721.2a", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "cce3dcc3-57bb-4b95-8b70-337c67bb3c4e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $crew; };
+}

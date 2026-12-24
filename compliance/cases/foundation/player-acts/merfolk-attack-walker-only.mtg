@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_acts.merfolk_attack_walker_only";
+case = "A Merfolk that attacks a planeswalker does not attack a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "player-acts", "attack-group", "near-miss"];
+covers = ["508.1m", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "e3b70a85-4296-411f-a673-7992b0c8a9aa" as $attuma { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ed27607-21a8-4bc3-997e-6d2242313f6d" as $merfolk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $walker { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$merfolk -> $walker, $other] at B hold;
+}

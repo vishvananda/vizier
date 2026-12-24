@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.bookwurm-trample";
+case = "Bookwurm tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Bookwurm"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "ce77fff1-32f8-4a55-9124-b1dafe95840d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bbear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$bbear: 2, B: 5];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.replacements3.wyll_extra_die_is_one_roll";
+case = "The die that Wyll adds is part of the same roll, so its trigger counts one roll";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 3;
+tags = ["foundation:5", "random", "replacement-effect", "boundary:recipient-root-order"];
+covers = ["614.1a", "706.2", "706.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 5 };
+  card oracle "4fb254cf-b60c-4a3e-b753-4213cb572837" as $wyll { owner = A; controller = A; zone = battlefield; }
+  card oracle "25ab42a5-ec1a-4510-b957-1d4f14fa10b0" as $herald { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $herald ability printed 1;
+}

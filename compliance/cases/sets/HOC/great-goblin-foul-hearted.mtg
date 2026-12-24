@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOC.great-goblin-foul-hearted";
+case = "Entering and attacking each amass Goblins 3, the Army tramples and the other own Goblin does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Great Goblin, Foul-Hearted"];
+covers = ["701.47a", "603.2", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "080f504f-20c8-4975-837c-d704e879d7f5" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1, $card] at B hold;
+  A pass priority; B pass priority;
+  B block [$elf -> $created_token_1, $hero -> $card];
+  A assign combat_damage from $created_token_1 = [$elf: 1, B: 5];
+}

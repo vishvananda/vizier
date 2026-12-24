@@ -1,0 +1,17 @@
+legal;
+$card.tapped = true;
+$card.zone = battlefield;
+B.life = 18;
+A.life = 20;
+B.counter["poison"] = 1;
+$b1.zone = B.library;
+$b2.zone = B.library;
+$b3.zone = B.graveyard;
+$b4.zone = B.graveyard;
+$b5.zone = B.graveyard;
+$b6.zone = B.graveyard;
+$b7.zone = B.graveyard;
+$b8.zone = B.graveyard;
+$a1.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

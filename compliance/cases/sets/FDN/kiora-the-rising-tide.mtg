@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.kiora-the-rising-tide";
+case = "When Kiora enters, her controller draws two cards and discards two cards of her choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Kiora, the Rising Tide"];
+covers = ["603.6a", "121.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5d748bce-dff8-46fa-a3d1-633863b7bbff" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $held;
+  A choose for $card choice 0 = $first;
+}

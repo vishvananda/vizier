@@ -49,6 +49,7 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => return false,
     };
@@ -165,8 +166,7 @@ pub(in crate::game) fn validate_pinned(
                     .is_some_and(|program| {
                         (definition.active_zones.zones == [AbilityZone::Stack]
                             && definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::SpellCast)
-                            && (matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_)])
-                                || (trigger.captures.is_empty() && vizier_content_magic::scheduled_next_spell_capture_free(catalog, definition)))
+                            && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_)])
                             && matches!(program.operations.as_slice(), [
                                 Operation::ApplyAction { kind: ActionKind::Cascade, inputs,
                                     continuation_slot: Some(0), item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS },

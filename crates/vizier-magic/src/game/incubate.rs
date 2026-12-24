@@ -22,8 +22,10 @@ pub(super) fn plan(
         sink.mutations,
     )?;
     for event in &mut created {
+        // Another token that a count rule adds gets no counters.
         if let MagicEventKind::ObjectCreated { object, .. } = event
             && amount > 0
+            && super::token_creation::of_definition(object, definition)
         {
             object
                 .counters

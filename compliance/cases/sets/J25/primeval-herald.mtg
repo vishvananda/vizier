@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.J25.primeval-herald";
+case = "One Herald fetches a basic land when it enters, another fetches one when it attacks, and the attacker tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Primeval Herald"];
+covers = ["702.19b", "603.2", "701.23a", "701.24a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "495348d7-bc11-4209-8b0f-72db2e6c6993" as $card { owner = A; zone = hand; }
+  card oracle "495348d7-bc11-4209-8b0f-72db2e6c6993" as $older { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spare;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $first;
+  A attack [$older] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $older choice 0 = true;
+  A choose for $older choice 0 = $second;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $older];
+  A assign combat_damage from $older = [$blocker: 1, B: 2];
+}

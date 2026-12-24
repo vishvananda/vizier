@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GTC.shadow-slice";
+case = "Shadow Slice takes three life from the opponent, is encoded on a creature, and its copy takes three more after combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Shadow Slice"];
+covers = ["702.99a", "702.99c", "119.3", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "f4d2eca4-4645-4044-b75f-442cd726cedf" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 1;
+  A attack [$runner] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $runner choice 0 = 1;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

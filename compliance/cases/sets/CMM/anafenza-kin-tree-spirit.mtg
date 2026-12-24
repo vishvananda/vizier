@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.anafenza-kin-tree-spirit";
+case = "Anafenza bolsters 1 on a least-toughness token for another nontoken creature of its controller, not for itself, tokens or the opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Anafenza, Kin-Tree Spirit"];
+covers = ["701.39a", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 2, green: 1 }; mana B = {};
+  card oracle "f7fa6ac0-70db-4586-b881-5a19db644dfb" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bdraw; }
+}
+
+actions {
+  A cast $card;
+  A cast $alarm;
+  A cast $bears;
+  A choose for $card choice 0 = $created_token_1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs;
+  B pass priority; A pass priority;
+}

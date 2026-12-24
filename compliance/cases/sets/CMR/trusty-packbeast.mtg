@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.trusty-packbeast";
+case = "Trusty Packbeast returns the targeted artifact card from the graveyard to the hand and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Trusty Packbeast"];
+covers = ["603.6a", "400.7", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "12c7289f-da53-403a-a607-227f43c7e171" as $card { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; zone = graveyard; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $stays { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $boots;
+  A pass priority;
+  B pass priority;
+}

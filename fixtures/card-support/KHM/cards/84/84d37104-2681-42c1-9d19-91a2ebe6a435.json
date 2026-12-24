@@ -6,8 +6,19 @@
     "29",
     "301"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.effects.artifact_protection_rejects_blocker"
+  ],
+  "set_cases": [
+    "set.KHM.sigrid-god-favored",
+    "set.KHM.sigrid-god-favored-blocker",
+    "set.KHM.sigrid-god-favored-first-strike",
+    "set.KHM.sigrid-god-favored-god",
+    "set.KHM.sigrid-god-favored-idle",
+    "set.KHM.sigrid-god-favored-idle-partner",
+    "set.KHM.sigrid-god-favored-other"
+  ]
 }

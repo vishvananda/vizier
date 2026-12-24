@@ -6,8 +6,16 @@
     "74",
     "74★"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.40K.chaos-terminator-lord",
+    "set.40K.chaos-terminator-lord-foe",
+    "set.40K.chaos-terminator-lord-self",
+    "set.40K.chaos-terminator-lord-target"
+  ]
 }

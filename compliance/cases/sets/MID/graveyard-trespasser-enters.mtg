@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.graveyard-trespasser-enters";
+case = "Graveyard Trespasser exiles a creature card when it enters and drains one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Graveyard Trespasser // Graveyard Glutton"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0bbd6cad-9b6f-45a6-9f2e-d7b4853586ae" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c1;
+  A pass priority; B pass priority;
+}

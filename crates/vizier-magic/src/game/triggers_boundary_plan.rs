@@ -1,4 +1,4 @@
-fn stack_effect_boundary_plan(
+pub(super) fn stack_effect_boundary_plan(
     engine: &MagicEngine,
     reference: &ObjectReference,
     commit: StackEffectCommit,
@@ -6,6 +6,7 @@ fn stack_effect_boundary_plan(
     let object = crate::state::object_information::incarnation(&engine.state, reference)
         .expect("the resolution source was validated before planning");
     let StackEffectCommit {
+        reveal_grants,
         finalize,
         mut source_plan,
         payment_change,
@@ -62,6 +63,8 @@ fn stack_effect_boundary_plan(
     }
     payment_after.append(&mut mutations);
     Ok(BoundaryPlan {
+        lifelink: None,
+        reveal_grants,
         payment_prefix: Vec::new(),
         before,
         before_zone_change_batches: source_plan.zone_change_batches,
@@ -87,5 +90,9 @@ fn stack_effect_boundary_plan(
 pub(in crate::game) fn resolution_program(
     ability: &AbilityDefinition,
 ) -> vizier_content_magic::ProgramId {
-    ability.programs.resolution.unwrap_or(CORE_SPELL_PROGRAM)
+    ability
+        .programs
+        .resolution
+        .or(ability.programs.event_body)
+        .unwrap_or(CORE_SPELL_PROGRAM)
 }

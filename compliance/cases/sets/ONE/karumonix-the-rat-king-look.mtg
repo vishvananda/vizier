@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.karumonix-the-rat-king-look";
+case = "Karumonix looks at five cards, its controller takes both Rats and puts the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Karumonix, the Rat King"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, blue: 1 };
+  card oracle "c017f54c-e4c0-411e-b8c1-eb20b1b86c56" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sixth; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $o1; card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $r1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $o2; card oracle "1e775053-ab50-4cf7-8eef-e19a6eb79e1b" as $r2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $o3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$r1, $r2];
+  A cast $mists;
+}

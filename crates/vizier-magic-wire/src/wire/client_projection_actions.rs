@@ -1,7 +1,8 @@
 //! Offered-action wire codecs, including engine-owned editable damage defaults.
 use super::client_projection::decode_wire_enum;
 use super::{
-    WireError, decode_mana_kind, decode_player, encode_mana_kind, encode_player, required,
+    WireError, decode_mana_pick, decode_player, encode_pick_combination, encode_pick_kind,
+    encode_player, required,
 };
 use crate::{ActionOffer, VisibleActionKind};
 use vizier_core::StateRevision;
@@ -30,7 +31,8 @@ pub(super) fn encode_action(value: &ActionOffer) -> wire::ActionOffer {
         ability_definition: value
             .ability_definition
             .map(vizier_content_magic::AbilityDefId::index),
-        mana_kind: value.mana_kind.map(encode_mana_kind),
+        mana_kind: encode_pick_kind(value.mana_kind),
+        mana_combination: encode_pick_combination(value.mana_kind),
         triggered_mana_options: value
             .triggered_mana_options
             .iter()
@@ -94,7 +96,7 @@ pub(super) fn decode_action(value: wire::ActionOffer) -> Result<ActionOffer, Wir
         ability_definition: value
             .ability_definition
             .map(vizier_content_magic::AbilityDefId::from_index),
-        mana_kind: value.mana_kind.map(decode_mana_kind).transpose()?,
+        mana_kind: decode_mana_pick(value.mana_kind, value.mana_combination)?,
         triggered_mana_options: super::projection::mana_bonus::decode_options(
             value.triggered_mana_options,
         )?,

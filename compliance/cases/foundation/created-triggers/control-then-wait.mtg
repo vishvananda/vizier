@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.created_triggers.control_then_wait";
+case = "Slave of Bolas takes a creature and waits for the next end step before the sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-triggers", "persistence:created-triggers-control-then-wait"];
+covers = ["603.7", "603.7a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  card oracle "07190a8b-2a59-45b3-9fbf-505161698a9c" as $slave { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $slave targeting $bear;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+}

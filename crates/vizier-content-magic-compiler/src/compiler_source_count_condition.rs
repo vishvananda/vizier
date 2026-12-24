@@ -137,7 +137,7 @@ fn merge(primary: &mut Program, branch: Program, spec: &AbilitySpec) -> Option<V
     Some(operations)
 }
 
-fn guard(
+pub(crate) fn guard(
     mut program: Program,
     count: crate::CharacteristicCount,
     minimum: u32,

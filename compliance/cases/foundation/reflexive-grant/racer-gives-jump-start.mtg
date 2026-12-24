@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.reflexive_grant.racer_gives_jump_start";
+case = "The trigger that the payment makes gives jump-start to a card in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "energy", "jump-start", "reflexive"];
+covers = ["603.12", "702.133a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"energy": 2}; }
+  player B { life = 20; }
+  card oracle "5d93b4a9-0d51-45bd-a0e7-90737d019822" as $racer { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crew { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $racer ability printed 3 choosing { sacrifice = $crew; };
+  A attack [$racer] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $racer choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A activate $mountain ability printed 1;
+  A cast $shock choosing { target_group 1 = [B]; discard = $spare; };
+}

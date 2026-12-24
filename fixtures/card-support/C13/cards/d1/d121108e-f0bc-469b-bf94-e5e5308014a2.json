@@ -5,8 +5,15 @@
   "collector_numbers": [
     "19"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.C13.razor-hippogriff",
+    "set.C13.razor-hippogriff-blocked",
+    "set.C13.razor-hippogriff-unblocked"
+  ]
 }

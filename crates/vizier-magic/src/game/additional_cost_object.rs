@@ -39,7 +39,8 @@ impl MagicEngine {
             AdditionalCostDefinition::SacrificeAttachedCreature => {
                 super::attached_sacrifice::matches(self, player, subject, object)
             }
-            cost @ AdditionalCostDefinition::RemoveCounters { .. } => {
+            cost @ (AdditionalCostDefinition::RemoveCounters { .. }
+            | AdditionalCostDefinition::RemoveCountersExact { .. }) => {
                 super::counter_removal::objects(self, player, cost, choices).contains(&object)
             }
             AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken => {
@@ -75,8 +76,15 @@ impl MagicEngine {
                 self.sacrifice_cost_object_matches(player, subject, predicate, object)
                     && self.additional_cost_mana_value_matches(object, mana_value, choices)
             }
-            AdditionalCostDefinition::ExileCardFromHand { color } => {
+            AdditionalCostDefinition::ExileCardFromHand {
+                color,
+                mana_value_x,
+            } => {
                 self.hand_exile_cost_matches(player, subject, *color, object)
+                    && self.hand_exile_value_matches(*mana_value_x, object, choices)
+            }
+            AdditionalCostDefinition::RevealCardsFromHand { card, .. } => {
+                self.revealed_cost_matches(player, subject, *card, object)
             }
             AdditionalCostDefinition::CollectEvidence(_)
             | AdditionalCostDefinition::ExileXCardsFromYourGraveyard => self
@@ -86,13 +94,19 @@ impl MagicEngine {
                     None,
                     Some((player, Some(subject.object()))),
                 ),
-            AdditionalCostDefinition::ExileCardsFromYourGraveyard { exclude_source, .. } => self
-                .exile_graveyard_object_matches(
-                    object,
-                    &[],
-                    None,
-                    Some((player, exclude_source.then_some(subject.object()))),
-                ),
+            AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                card_types,
+                exclude_source,
+                ..
+            } => self.exile_graveyard_object_matches(
+                object,
+                card_types,
+                None,
+                Some((player, exclude_source.then_some(subject.object()))),
+            ),
+            AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
+                super::exiled::matches(self, player, object)
+            }
             AdditionalCostDefinition::ExileTopCardOfYourGraveyard => {
                 self.graveyard_top_object(player) == Some(object)
                     && self.exile_graveyard_object_matches(object, &[], None, None)
@@ -107,6 +121,7 @@ impl MagicEngine {
                 self.sacrifice_token_cost_object_matches(player, subject, *subtype, object)
             }
             AdditionalCostDefinition::RemoveSourceCounters { .. }
+            | AdditionalCostDefinition::RemoveAnyCounters { .. }
             | AdditionalCostDefinition::Flash(_)
             | AdditionalCostDefinition::Waterbend(_)
             | AdditionalCostDefinition::CraftMaterials(_)
@@ -120,14 +135,37 @@ impl MagicEngine {
             | AdditionalCostDefinition::TapAttachedPermanent
             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::DiscardHand
+            | AdditionalCostDefinition::MoveLibraryTop { .. }
+            | AdditionalCostDefinition::PayPlayerCounters { .. }
             | AdditionalCostDefinition::PayLife(_)
             | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::BlightX
+            | AdditionalCostDefinition::DiscardXCards(_)
+            | AdditionalCostDefinition::Counted { .. }
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
             | AdditionalCostDefinition::DiscardRandomCards(_)
-            | AdditionalCostDefinition::DiscardCard { .. } => false,
+            | AdditionalCostDefinition::DiscardCard { .. }
+            | AdditionalCostDefinition::SacrificeGrantingObject
+            | AdditionalCostDefinition::UnattachGrantingObject => false,
+            cost @ AdditionalCostDefinition::Alternatives { .. } => {
+                super::alternatives::admits(self, player, subject, cost, object)
+            }
+            AdditionalCostDefinition::DiscardMatching {
+                object: matching, ..
+            } => {
+                super::chosen_discard::eligible(self, player, subject, object)
+                    && self.additional_cost_card_matches(player, subject, matching, object)
+            }
             AdditionalCostDefinition::DiscardPermanentsOfType { permanent_type, .. } => {
-                self.objects_in(self.location(crate::state::ZoneKind::Hand, Some(player)))
-                    .contains(&object)
+                // A spell is on the stack while its costs are paid (601.2a).
+                !matches!(subject,
+                    super::super::in_flight::InFlightSubject::Cast(spell)
+                        | super::super::in_flight::InFlightSubject::CastBack(spell)
+                        if spell == object)
+                    && self
+                        .objects_in(self.location(crate::state::ZoneKind::Hand, Some(player)))
+                        .contains(&object)
                     && crate::game::evaluator::RuntimeQueries::object_has_permanent_type(
                         &self.rules_query(),
                         &crate::state::ObjectReference::Live(object),
@@ -140,6 +178,30 @@ impl MagicEngine {
 }
 
 impl MagicEngine {
+    /// The payer is "you" and the source is the ability's source (602.2).
+    pub(super) fn additional_cost_card_matches(
+        &self,
+        player: PlayerId,
+        subject: super::super::in_flight::InFlightSubject,
+        matching: &vizier_content_magic::SelectionPredicateDefinition,
+        object: ObjectId,
+    ) -> bool {
+        let source =
+            super::additional_cost_source_object(subject).map(crate::state::ObjectReference::Live);
+        let substitutions = source
+            .as_ref()
+            .map(|source| super::super::text_words::substitutions(self, source))
+            .unwrap_or_default();
+        super::super::query::bound_predicate_holds(
+            self.rules_query(),
+            player,
+            source.as_ref(),
+            &crate::state::ObjectReference::Live(object),
+            (&matching.predicate, &matching.inputs),
+            &substitutions,
+        )
+    }
+
     pub(super) fn pending_typed_discard_objects(
         &self,
         player: PlayerId,

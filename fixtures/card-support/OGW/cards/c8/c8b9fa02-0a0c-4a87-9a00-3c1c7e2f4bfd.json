@@ -5,8 +5,16 @@
   "collector_numbers": [
     "12"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.persist.exile"
+  ],
+  "set_cases": [
+    "set.CMM.warping-wail",
+    "set.CMM.warping-wail-one-one",
+    "set.CMM.warping-wail-token",
+    "set.CMM.warping-wail-two-two"
+  ]
 }

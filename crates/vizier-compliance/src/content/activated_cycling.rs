@@ -47,6 +47,6 @@ pub(super) fn activation(
     }
     let mut activation = ordinary_activation(mana_cost, false);
     activation.active_zones = Some(vec![AbilityZone::Hand]);
-    activation.source_disposition = vizier_content_magic::ActivationSourceDisposition::Discard;
+    activation.source_disposition = vizier_content_magic::ActivationSourceDisposition::Cycle;
     Ok(activation)
 }

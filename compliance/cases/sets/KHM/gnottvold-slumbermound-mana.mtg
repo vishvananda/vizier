@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.gnottvold-slumbermound-mana";
+case = "Gnottvold Slumbermound makes red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Gnottvold Slumbermound"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e413d18-2c55-49be-9e49-54d170c978a2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dwarf;
+}

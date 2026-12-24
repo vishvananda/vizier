@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.clifftop-retreat";
+case = "With a Mountain the land enters untapped and pays a W spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Clifftop Retreat"];
+covers = ["614.1d", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d7faa3c8-46cf-46b2-bfa4-89000307cf18" as $card { owner = A; zone = hand; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $spell { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A cast $spell;
+}

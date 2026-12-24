@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMC.biogenic-ooze";
+case = "Biogenic Ooze makes a token on entering and by its ability, and its end step gives one counter to each Ooze of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Biogenic Ooze"];
+covers = ["603.6a", "602.2b", "513.1a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, colorless: 4 };
+  mana B = {};
+  card oracle "d2d84ba5-0d20-4ce3-8f1f-93cd9ef94f5f" as $card { owner = A; zone = hand; }
+  card oracle "d2d84ba5-0d20-4ce3-8f1f-93cd9ef94f5f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

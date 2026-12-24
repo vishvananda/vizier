@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LGN.liege-of-the-axe-attack";
+case = "Liege of the Axe attacks and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Liege of the Axe"];
+covers = ["702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d838969a-b219-4964-bc7e-df0348392bbe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

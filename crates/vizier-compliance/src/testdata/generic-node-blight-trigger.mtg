@@ -1,0 +1,27 @@
+compliance = 3;
+id = "node.keyword.blight_trigger";
+case = "An end-step trigger blights one controlled creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "blight", "boundary:recipient-root-order"];
+covers = ["603.2", "701.68"];
+definitions {
+  card @source { name = "Generic Blight Trigger"; types = [artifact]; oracle_text = "At the beginning of your end step, blight 2."; }
+  card @body { name = "Generic Blight Body"; types = [creature]; power = 3; toughness = 4; }
+}
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @body as $body { owner = A; controller = A; zone = battlefield; }
+  card @body as $enemy { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = $body;
+  checkpoint;
+}

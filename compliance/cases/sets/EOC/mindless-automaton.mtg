@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.mindless-automaton";
+case = "Mindless Automaton enters with two counters, gains one for a discard and spends two to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Mindless Automaton"];
+covers = ["614.1c", "602.2b", "122.1", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "e7441107-57b1-4e88-a9d8-3eb7c338ef07" as $a { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $d { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $a;
+  A activate $a ability printed 2 choosing { discard = $d; };
+  A activate $a ability printed 3;
+}

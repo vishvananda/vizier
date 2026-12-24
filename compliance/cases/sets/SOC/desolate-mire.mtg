@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.desolate-mire";
+case = "Desolate Mire pays one mana and taps for {W}{B}, which pays for what needs those colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Desolate Mire"];
+covers = ["605.1a", "605.3b", "106.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "3edf9201-265f-4cd9-b27b-8073bf1a4cf2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $ritual;
+}

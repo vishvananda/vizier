@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSC.spider-man-web-spinner-lure";
+case = "The targeted creature need not block a lured attacker and another creature does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Spider-Man, Web-Spinner"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 4 }; mana B = {};
+  card oracle "d586ef58-ca9e-4c6d-94d6-3b8d782b11e1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $mine;
+  A cast $card;
+  A attack [$card, $mine] at B hold;
+  A choose for $card choice 0 = $their;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $mine];
+}

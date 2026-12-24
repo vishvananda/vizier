@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DST.goblin-archaeologist";
+case = "A won flip destroys the artifact and untaps Goblin Archaeologist";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Goblin Archaeologist"];
+seed = 2;
+covers = ["705.2", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7d61dd63-7c39-4d43-ba8e-a4e1b98c2192" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; }
+  card oracle "12afe8e6-eaf0-45c9-8086-4c658db7cb7e" as $art { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $art;
+}

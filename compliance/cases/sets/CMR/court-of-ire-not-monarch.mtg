@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.court-of-ire-not-monarch";
+case = "Court of Ire deals only two damage when its controller is not the monarch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court of Ire"];
+covers = ["503.1a", "120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "13f58292-9b78-4cd1-a16e-b1779a170d33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

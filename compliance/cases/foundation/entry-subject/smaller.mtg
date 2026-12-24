@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.entry_subject.smaller";
+case = "Mighty Emergence checks power at entry even if the creature shrinks before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-subject", "persistence:entry-subject-smaller"];
+covers = ["603.2", "603.6a", "400.7", "603.5", "122.1a", "613.4c"];
+
+state {
+  card oracle "e7f038af-977a-42ff-bebb-718b7490188a" as $source { owner = A; zone = battlefield; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $new { owner = A; zone = hand; }
+  card oracle "494c819d-7d73-432b-8c96-4cb9dcd31094" as $weak { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 4, black: 2 };
+}
+
+actions {
+  A cast $new hold;
+  A pass priority;
+  B pass priority;
+  A cast $weak targeting $new hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+}

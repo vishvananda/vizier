@@ -13,7 +13,7 @@ state {
   player B { life = 20; }
   card oracle "ae685a9b-4cb8-4a8a-935d-378102431c51" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "27e9db49-7af7-4bef-ad4c-bf5dfb92030d" as $fog { owner = B; controller = B; zone = B.hand; }
-  mana B = { green: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

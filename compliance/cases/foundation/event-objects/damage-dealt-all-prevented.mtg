@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_objects.damage_dealt_all_prevented";
+case = "Syphon Soul gains its caster nothing when Mending Hands prevents all of its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["608.2c", "615.1", "120.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d47e55a6-7a16-4ed9-a94b-f1575588ee9e" as $syphon { owner = A; zone = hand; }
+  card oracle "a612f30d-cd55-438b-a7de-8c80509183aa" as $hands { owner = B; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { white: 1 };
+}
+
+actions {
+  A cast $syphon hold;
+  A pass priority;
+  B cast $hands targeting B;
+  A pass priority;
+  B pass priority;
+}

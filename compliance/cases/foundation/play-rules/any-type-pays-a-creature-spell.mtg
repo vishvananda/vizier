@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.any_type_pays_a_creature_spell";
+case = "Vizier of the Menagerie lets its controller spend blue mana to cast a green creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["609.4b", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "4f890d42-e4f1-4eed-aa6c-718865de8927" as $vizier { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $spell;
+}

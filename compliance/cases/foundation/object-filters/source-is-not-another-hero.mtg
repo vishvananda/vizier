@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_filters.source_is_not_another_hero";
+case = "Wakandan Royal Guard puts one counter on itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters"];
+covers = ["201.5", "603.3d", "608.2c"];
+
+state {
+  card oracle "4ae15bd1-e0ea-4c1a-a311-dae421381ebc" as $guard { owner = A; zone = hand; }
+  card oracle "fc8ee6e1-a2e1-4033-a164-7968fc79dd27" as $hero { owner = A; controller = A; zone = battlefield; }
+  mana A = { green: 1, colorless: 4 };
+}
+
+actions {
+  A cast $guard hold;
+  A pass priority;
+  B pass priority;
+  A choose for $guard choice 0 = [$guard];
+  A pass priority;
+  B pass priority;
+}

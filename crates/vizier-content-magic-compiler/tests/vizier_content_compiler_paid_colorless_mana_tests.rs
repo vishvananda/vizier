@@ -1,7 +1,7 @@
 #![cfg(feature = "oracle-grammar")]
 
 use vizier_content_magic_compiler::{
-    AbilityKind, ActivationSourceDisposition, EffectSpec, ManaColor, ManaKind, ManaSymbol,
+    AbilityKind, ActivationSourceDisposition, ManaColor, ManaKind, ManaSymbol,
     OracleGrammarCompiler, default_ruleset,
 };
 
@@ -55,14 +55,22 @@ fn apprentice_wizard_has_exact_typed_mana_contract() {
     assert!(activation.source_counter_cost.is_none());
     assert!(activation.mana_ability);
     assert!(activation.mana_kind_choices.is_empty());
+    // The ability resolves as its cost is paid (rule 605.3a) and adds three
+    // colorless mana in one addition.
+    assert_eq!(
+        ability.program.kind,
+        vizier_rules::ProgramKind::ActivatedCost
+    );
     assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(vizier_content_magic_compiler::EffectPrimitive::ProduceResources {
-            choices,
-            recipient: vizier_content_magic_compiler::ResourceRecipient::ActivatingPlayer,
-            stored_kind: None,
-            dynamic_count: None,
-            validation: false,
-        })] if choices == &[vec![ManaColor::Colorless; 3]]
+        ability.program.operations.as_slice(),
+        [
+            vizier_rules::Operation::ConstInt { value: kind, .. },
+            vizier_rules::Operation::ConstInt { value: 3, .. },
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::AddResource,
+                ..
+            },
+            vizier_rules::Operation::Return,
+        ] if *kind == ManaColor::Colorless as i64
     ));
 }

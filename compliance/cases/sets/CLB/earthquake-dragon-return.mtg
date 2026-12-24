@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.earthquake-dragon-return";
+case = "From the graveyard a land sacrifice and three mana return the Dragon to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Earthquake Dragon"];
+covers = ["602.2b", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1903200d-0350-48a9-ac7c-b851f7df647f" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $forest; };
+}

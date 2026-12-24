@@ -1,5 +1,4 @@
 //! Count-source compilation, typed decoding, artifact and rules-text contracts.
-use crate::{DrawLifeCount, EffectPrimitive, EffectRecipient, EffectSpec};
 
 pub(crate) fn commander_count_compiles_and_roundtrips() {
     let text = "You draw X cards and you lose X life, where X is the mana value of a commander you own on the battlefield or in the command zone.";
@@ -13,13 +12,11 @@ pub(crate) fn commander_count_compiles_and_roundtrips() {
         .to_string();
         let compiled = crate::compile_oracle_fixture(&source, &rules).unwrap();
         assert_eq!(
-            compiled.abilities[0].spec.effects,
-            vec![EffectSpec::Primitive(
-                EffectPrimitive::BoundDrawAndLifeLoss {
-                    count: DrawLifeCount::CommanderManaValue,
-                    recipient: EffectRecipient::AbilityController
-                }
-            )]
+            compiled.abilities[0].program,
+            vizier_content_magic::draw_life_program::program(
+                vizier_content_magic::draw_life_program::Count::CommanderManaValue,
+                vizier_rules::ProgramKind::Resolution,
+            )
         );
         let evidence = crate::draft_evidence(&[compiled]).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();

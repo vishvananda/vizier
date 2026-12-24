@@ -89,6 +89,7 @@ pub(super) fn export(
     Ok(Some(SemanticPendingModes {
         suspended_payment,
         mana_ability: super::pending_cast::pending_mana_ability(cursor, context)?,
+        offered: cursor.cast_choices.offered,
         collect_evidence: cursor
             .cast_choices
             .collect_evidence

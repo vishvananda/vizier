@@ -5,8 +5,16 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.events.source_transforms"
+  ],
+  "set_cases": [
+    "set.SOI.kindly-stranger",
+    "set.SOI.kindly-stranger-activate",
+    "set.SOI.kindly-stranger-four",
+    "set.SOI.kindly-stranger-three"
+  ]
 }

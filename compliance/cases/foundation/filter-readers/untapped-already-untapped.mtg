@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.filter_readers.untapped_already_untapped";
+case = "An untap of an untapped permanent does not trigger Mesmeric Orb";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-readers", "persistence:filter-readers-untapped-already-untapped"];
+covers = ["603.2e", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03efb4f3-b8e2-4441-824f-886dc40712c4" as $orb { owner = A; controller = A; zone = battlefield; }
+  card oracle "b795ecfd-31ac-4a2a-9679-97b088932d93" as $burst { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $burst targeting $bear hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

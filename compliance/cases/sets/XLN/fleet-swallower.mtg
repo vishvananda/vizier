@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.fleet-swallower";
+case = "The attack trigger mills half of the five card library of the targeted player, rounded up to three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Fleet Swallower"];
+covers = ["603.2", "701.17a", "107.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "52d349e7-4bd2-468a-ab26-df8cd262f6f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

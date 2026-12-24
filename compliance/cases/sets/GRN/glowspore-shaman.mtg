@@ -24,6 +24,7 @@ actions {
   B pass priority;
   A pass priority;
   B pass priority;
+  A choose for $subject choice 0 = true;
   A choose for $subject choice 0 = [$top_land];
   A attack [] at B;
   B attack [] at A;

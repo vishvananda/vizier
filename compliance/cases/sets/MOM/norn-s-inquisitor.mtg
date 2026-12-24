@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.norn-s-inquisitor";
+case = "The Inquisitor incubates two and puts a counter on a Phyrexian its controller transforms, but none on one the opponent transforms";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Norn's Inquisitor"];
+covers = ["603.6a", "701.53a", "701.27a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { black: 2, colorless: 6 };
+  card oracle "89a59a6d-e9d4-405c-8518-4da86dae30d1" as $card { owner = A; zone = hand; }
+  card oracle "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2" as $rp { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A pass priority;
+  B cast $rp targeting $m;
+  A pass priority;
+  B activate $created_token_1 ability printed 1;
+}

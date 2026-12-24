@@ -74,10 +74,12 @@ pub(in crate::wire) fn encode_outcome(value: &DamageOutcome) -> private::Evaluat
                      target,
                      amount,
                      bound,
+                     excess,
                  }| private::EvaluationDamageRecipient {
                     target: Some(encode_target(target)),
                     amount: *amount,
                     bound: *bound,
+                    excess: *excess,
                 },
             )
             .collect(),
@@ -92,13 +94,14 @@ pub(in crate::wire) fn decode_outcome(
         .recipients
         .into_iter()
         .map(|value| {
-            if value.amount < 0 {
+            if value.amount < 0 || value.excess < 0 || value.excess > value.amount {
                 return Err(invalid());
             }
             Ok(DamageRecipientOutcome {
                 target: decode_target(required(value.target, "evaluation.damage.recipient")?)?,
                 amount: value.amount,
                 bound: value.bound,
+                excess: value.excess,
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -151,10 +154,11 @@ mod tests {
                 target: TargetRef::Player(PlayerId(1)),
                 amount: 3,
                 bound: 2,
+                excess: 1,
             }],
         };
         assert_eq!(decode_outcome(encode_outcome(&outcome)).unwrap(), outcome);
-        for field in 0..5 {
+        for field in 0..6 {
             let mut malformed = encode_outcome(&outcome);
             match field {
                 0 => malformed.total = 4,
@@ -162,6 +166,7 @@ mod tests {
                 2 => malformed.recipients[0].target = None,
                 3 => malformed.recipients.push(malformed.recipients[0]),
                 4 => malformed.recipients.clear(),
+                5 => malformed.recipients[0].excess = 4,
                 _ => unreachable!(),
             }
             assert!(

@@ -6,8 +6,19 @@
     "14",
     "255"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.planeswalker.last_counter_held_control"
+  ],
+  "set_cases": [
+    "set.THB.elspeth-sun-s-nemesis",
+    "set.THB.elspeth-sun-s-nemesis-escape",
+    "set.THB.elspeth-sun-s-nemesis-escape-four",
+    "set.THB.elspeth-sun-s-nemesis-escape-three",
+    "set.THB.elspeth-sun-s-nemesis-life",
+    "set.THB.elspeth-sun-s-nemesis-three-targets",
+    "set.THB.elspeth-sun-s-nemesis-tokens"
+  ]
 }

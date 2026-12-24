@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOB.plunder-the-trollshaws";
+case = "One card from the hand cast and two more with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Plunder the Trollshaws"];
+covers = ["702.34a", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "526f520e-b4bb-4215-9c6b-afc298744f06" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.ZEN.hagra-diabolist",
+    "set.ZEN.hagra-diabolist-copy"
+  ]
 }

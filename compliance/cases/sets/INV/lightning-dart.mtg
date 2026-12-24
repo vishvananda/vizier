@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.INV.lightning-dart";
+case = "Lightning Dart deals 4 damage to a white creature and to a blue creature, and 1 damage to a green one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Lightning Dart"];
+covers = ["120.3e", "608.2c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "7bc53740-86e7-4e9d-aab6-b5ae62a42133" as $first { owner = A; zone = hand; }
+  card oracle "7bc53740-86e7-4e9d-aab6-b5ae62a42133" as $second { owner = A; zone = hand; }
+  card oracle "7bc53740-86e7-4e9d-aab6-b5ae62a42133" as $third { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $white;
+  A cast $second targeting $blue;
+  A cast $third targeting $green;
+}

@@ -33,7 +33,8 @@ state {
   card @hand_card as $third { owner = B; zone = hand; }
   card "Disenchant" as $disenchant { owner = B; zone = hand; }
   mana A = { blue: 1 };
-  mana B = { white: 1, colorless: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

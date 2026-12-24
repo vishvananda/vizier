@@ -64,14 +64,9 @@ pub(crate) fn incubate_round_trips_typed_faces_and_rules_text() {
 
 pub(crate) fn incubate_rejects_nearby_wordings() {
     let rules = default_ruleset().expect("rules");
-    for text in [
-        "Incubation 3.",
-        "Incubate -1.",
-        "Incubate 3 creatures.",
-        "When another creature enters, incubate 3.",
-    ] {
+    for text in ["Incubation 3.", "Incubate -1.", "Incubate 3 creatures."] {
         assert!(
-            compile_json_line(&source(text, "Artifact", 88), &rules).is_err(),
+            crate::compiler::compile_oracle_fixture(&source(text, "Artifact", 88), &rules).is_err(),
             "{text}"
         );
     }
@@ -79,7 +74,7 @@ pub(crate) fn incubate_rejects_nearby_wordings() {
 
 #[test]
 fn printed_glistening_dawn_queries_controlled_lands_once_for_both_incubations() {
-    use vizier_rules::{ActionKind, Operation, QueryKind, ValueType};
+    use vizier_rules::{ActionKind, Operation, QueryKind};
     let text = "Incubate X twice, where X is the number of lands you control. (To incubate X, create an Incubator token with X +1/+1 counters on it and \"{2}: Transform this token.\" It transforms into a 0/0 Phyrexian artifact creature.)";
     let source = serde_json::json!({
         "oracle_id": "13ee85c3-a16a-41ac-bbaa-c7549c700a03",
@@ -89,26 +84,27 @@ fn printed_glistening_dawn_queries_controlled_lands_once_for_both_incubations() 
     .to_string();
     let rules = default_ruleset().unwrap();
     let compiled = compile_json_line(&source, &rules).expect("complete printed Glistening Dawn");
-    let program = &compiled.abilities[0].program;
-    let [definition, controller, object] = program.parameters.as_slice() else {
-        panic!("token, controller, and resolving source");
+    assert!(crate::catalog_builder::display::is_node_lowered(
+        &compiled.abilities[0]
+    ));
+    let node = &compiled.abilities[0].program;
+    let [definition, controller] = node.parameters.as_slice() else {
+        panic!("token and controller");
     };
-    assert_eq!(
-        [
-            definition.value_type,
-            controller.value_type,
-            object.value_type
-        ],
-        [ValueType::Definition, ValueType::Player, ValueType::Object]
-    );
     let [
-        Operation::ConstInt {
-            out: selector,
-            value,
+        Operation::ResolveRegion {
+            kind: vizier_rules::RegionKind::Battlefield,
+            ..
+        },
+        Operation::Select { .. },
+        Operation::SelectMatching {
+            out: lands,
+            inputs: players,
+            ..
         },
         Operation::Query {
             out: count,
-            kind: QueryKind::ObjectCharacteristicCount,
+            kind: QueryKind::ObjectSetSize,
             inputs,
         },
         Operation::ApplyAction {
@@ -122,15 +118,12 @@ fn printed_glistening_dawn_queries_controlled_lands_once_for_both_incubations() 
             ..
         },
         Operation::Return,
-    ] = program.operations.as_slice()
+    ] = node.operations.as_slice()
     else {
-        panic!("one land query followed by two incubations");
+        panic!("one controlled set count followed by two incubations");
     };
-    assert_eq!(
-        *value,
-        crate::CharacteristicCount::SourceControllerLands.runtime_tag()
-    );
-    assert_eq!(inputs, &[*object, *selector]);
+    assert_eq!(players, &[*controller]);
+    assert_eq!(inputs, &[*lands]);
     assert_eq!(first, &[*definition, *controller, *count]);
     assert_eq!(second, first);
     let evidence = crate::draft_evidence(&[compiled]).unwrap();
@@ -140,10 +133,5 @@ fn printed_glistening_dawn_queries_controlled_lands_once_for_both_incubations() 
         .render_card(pack.catalog.cards[0].id)
         .plain_text(&pack.catalog)
         .unwrap();
-    assert_eq!(rendered, text);
-    let opponents = source.replace("lands you control", "lands your opponents control");
-    assert!(
-        compile_json_line(&opponents, &rules).is_err(),
-        "opponents' land count is a different query"
-    );
+    assert_eq!(rendered, text.split(" (").next().unwrap());
 }

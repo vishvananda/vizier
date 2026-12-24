@@ -1,3 +1,4 @@
+use super::activation_timing::ConditionCheck;
 use super::additional_cost::evidence;
 #[path = "activation_cost_mana_sources.rs"]
 mod cost_mana_sources;
@@ -6,10 +7,10 @@ mod face_down_morph;
 #[path = "activation_forecast_source.rs"]
 mod forecast_source;
 #[path = "activation_grant_origin.rs"]
-mod grant_origin;
-pub(super) use grant_origin::graveyard as graveyard_activation_origin;
+pub(in crate::game) mod grant_origin;
 pub(in crate::game) use grant_origin::needs_origin as needs_grant_origin;
 pub(in crate::game) use grant_origin::token_text_uses_grant;
+pub(super) use grant_origin::tracking as activation_grant;
 #[path = "activation_room.rs"]
 mod room;
 use crate::state::MagicCost as _;
@@ -29,7 +30,7 @@ use crate::state::{
 };
 
 pub(super) const ACTIVATION_MARKER: DesignationKindId = DesignationKindId(2);
-pub(super) const GRAVEYARD_ACTIVATION_MARKER: DesignationKindId = DesignationKindId(32);
+pub(super) const GRANTED_ACTIVATION_MARKER: DesignationKindId = DesignationKindId(32);
 
 include!("activation_phyrexian_payment.rs");
 
@@ -157,10 +158,14 @@ impl MagicEngine {
 
     /// Locate an applicable activated ability granted by one exact permanent.
     ///
-    /// `slot` is one-based within that grantor's supported activations. The
-    /// initial contract supports one source-mana-cost Scavenge grant; unknown
-    /// slots, inactive grants and ambiguous origins return `None`. This query
-    /// does not check priority, targets, or payment legality.
+    /// `slot` is one-based among the activated abilities that this grantor
+    /// alone gives the source, in the order of the source. Unknown slots,
+    /// inactive grants and ambiguous origins return `None`. This query does
+    /// not check priority, targets, or payment legality.
+    ///
+    /// A resolved spell or ability that grants an ability leaves no grantor
+    /// object to name (rule 113.3b). A source that names itself counts every
+    /// ability that it has beyond its own, in its order.
     #[must_use]
     pub fn effective_granted_activation_ordinal(
         &self,
@@ -168,9 +173,7 @@ impl MagicEngine {
         grantor: vizier_core::ObjectId,
         slot: u32,
     ) -> Option<u32> {
-        if slot != 1 {
-            return None;
-        }
+        let wanted = usize::try_from(slot.checked_sub(1)?).ok()?;
         let catalog = self.pack.catalog();
         let current_grantor = self.current_characteristics_shared(grantor).ok()?;
         let source_object = self.state.active_object(source)?;
@@ -178,9 +181,13 @@ impl MagicEngine {
             catalog,
             &source_object.representation,
         )?;
-        let mut found = None;
+        let mut found = Vec::new();
         for (ordinal, granted) in self.effective_activated_abilities(source)? {
             if intrinsic.contains(&granted.id) {
+                continue;
+            }
+            if grantor == source {
+                found.push(ordinal);
                 continue;
             }
             let origins = crate::state::characteristics::static_grant_sources(
@@ -194,7 +201,7 @@ impl MagicEngine {
             if origins.as_slice() != [grantor] {
                 continue;
             }
-            let mut matching = Vec::new();
+            let mut matching = 0_usize;
             for id in &current_grantor.abilities {
                 let ability = catalog.ability(*id)?;
                 for contribution in &ability.static_contributions {
@@ -206,22 +213,15 @@ impl MagicEngine {
                     }) = vizier_content_magic::decode_static_operation(program)
                         && catalog.ability_on_owner(ability.owner, linked) == Some(granted.id)
                     {
-                        matching.push(contribution);
+                        matching += 1;
                     }
                 }
             }
-            let [contribution] = matching.as_slice() else {
-                continue;
-            };
-            if !vizier_content_magic::is_source_cost_scavenge_grant(catalog, contribution, granted)
-            {
-                continue;
-            }
-            if found.replace(ordinal).is_some() {
-                return None;
+            if matching == 1 {
+                found.push(ordinal);
             }
         }
-        found
+        found.get(wanted).copied()
     }
 
     /// The activated ability `ordinal` of `source`: one announced with
@@ -307,20 +307,24 @@ impl MagicEngine {
         } else {
             self.legal_target_groups_for_subject(subject)
         };
-        let Some(requirements) = self.requirements_for_subject(subject, &StackChoices::default())
+        // A generic hybrid cost has a requirement list for each way to pay it.
+        let Some(options) =
+            self.requirements_options_with_static_modifiers(subject, &StackChoices::default())
         else {
             return faulted(EngineFault::AbilityDefinition);
         };
         let player = self.player(meta.player).expect("validated player");
         let permissions = self.mana_spend_permissions_for_subject(meta.player, subject);
-        let pool_can_pay = spend_mana(
-            &player.mana,
-            &requirements,
-            &self.mana_spend_kind_for_subject(subject),
-            &permissions,
-            self.unlimited_mana_for(meta.player),
-        )
-        .is_some();
+        let pool_can_pay = options.iter().any(|(requirements, _)| {
+            spend_mana(
+                &player.mana,
+                requirements,
+                &self.mana_spend_kind_for_subject(subject),
+                &permissions,
+                self.unlimited_mana_for(meta.player),
+            )
+            .is_some()
+        });
         let life_payment = self.phyrexian_life_payment_plan(
             meta.player,
             activation,
@@ -331,9 +335,15 @@ impl MagicEngine {
         );
         if !modal
             && !pool_can_pay
-            && self
-                .auto_pay_plan_for_subject_with_selected(meta.player, subject, &requirements, &[])
+            && options.iter().all(|(requirements, _)| {
+                self.auto_pay_plan_for_subject_with_selected(
+                    meta.player,
+                    subject,
+                    requirements,
+                    &[],
+                )
                 .is_none()
+            })
             && life_payment.is_none()
             && !self.has_legal_targeted_cost_reduction(subject, &target_groups)
         {
@@ -365,7 +375,7 @@ impl MagicEngine {
         activation: AbilityActivation,
         choices: &StackChoices,
         sources: &[ManaAbilityActivation],
-        selected_mana_kind: Option<crate::state::ManaKind>,
+        selected_mana_kind: Option<crate::state::ManaPick>,
         pay_phyrexian_life: impl Into<super::phyrexian_payment::LifePayment>,
     ) -> MagicOutcome {
         let pay_phyrexian_life = pay_phyrexian_life.into();
@@ -377,7 +387,8 @@ impl MagicEngine {
             self.in_flight = suspended;
             return rejected(CommandRejection::InvalidInFlightCast);
         }
-        let ability = match self.activation_definition_for_payment(meta.player, activation) {
+        let begun = suspended.is_some();
+        let ability = match self.activation_definition_for_payment(meta.player, activation, begun) {
             Ok(ability) => ability,
             Err(reason) => {
                 self.in_flight = suspended;
@@ -431,7 +442,7 @@ impl MagicEngine {
             self.in_flight = suspended;
             return rejected(CommandRejection::CannotPay);
         }
-        let Some(additional_plan) = self.additional_cost_plan(
+        let Some(mut additional_plan) = self.additional_cost_plan(
             meta.player,
             subject,
             choices,
@@ -441,6 +452,12 @@ impl MagicEngine {
             self.in_flight = suspended;
             return rejected(CommandRejection::CannotPay);
         };
+        if super::additional_cost::hand::append(self, meta.player, subject, &mut source_plan)
+            .is_err()
+        {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        }
         source_plan.mutations.extend(additional_plan.mutations);
         if !append_phyrexian_life_payment(
             self,
@@ -451,9 +468,33 @@ impl MagicEngine {
             self.in_flight = suspended;
             return rejected(CommandRejection::CannotPay);
         }
+        // The exiles of this cost go on the record of the source. The mana
+        // sources that paid before it are not abilities of the source.
+        let record = super::exile_record::source_holder(
+            &self.pack,
+            ability.id,
+            &ObjectReference::Live(activation.source),
+        );
+        if let Some(host) = record {
+            let costs = additional_plan.zone_change_batches.iter_mut().flatten();
+            super::exile_record::mark(&self.state, costs, host);
+        }
         source_plan
             .zone_change_batches
             .extend(additional_plan.zone_change_batches);
+        let before_library_cost = source_plan.zone_change_batches.len();
+        if super::additional_cost::library_top::append(self, meta.player, subject, &mut source_plan)
+            .is_err()
+        {
+            self.in_flight = suspended;
+            return rejected(CommandRejection::CannotPay);
+        }
+        if let Some(host) = record {
+            let costs = source_plan.zone_change_batches[before_library_cost..]
+                .iter_mut()
+                .flatten();
+            super::exile_record::mark(&self.state, costs, host);
+        }
         let locked_choices = additional_plan.locked_choices;
         if let Err(error) = self.pay_variable_source_counter_cost(
             activation,
@@ -536,6 +577,17 @@ impl MagicEngine {
             };
             captured.push(TypedValue::Object(origin));
         }
+        if let Err(error) = read_as_paid(
+            &mut captured,
+            self.state.last_known.len(),
+            &source_plan.zone_change_batches,
+        ) {
+            self.in_flight = suspended;
+            return match error {
+                ActivationSourceCostError::CannotPay => rejected(CommandRejection::CannotPay),
+                ActivationSourceCostError::Fault(error) => faulted(error),
+            };
+        }
         self.finish_regular_activation(RegularActivationCommit {
             meta,
             source: activation.source,
@@ -559,6 +611,7 @@ impl MagicEngine {
         &self,
         player: vizier_core::PlayerId,
         activation: AbilityActivation,
+        begun: bool,
     ) -> Result<vizier_content_magic::AbilityDefinition, CommandRejection> {
         if !self.is_card_like(activation.source) {
             return Err(CommandRejection::NotCard);
@@ -566,7 +619,12 @@ impl MagicEngine {
         let ability = self
             .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
             .ok_or(CommandRejection::UnknownAbility)?;
-        if !self.activation_source_can_pay(player, activation, ability) {
+        let can_pay = if begun {
+            self.begun_activation_can_pay(player, activation, ability)
+        } else {
+            self.activation_source_can_pay(player, activation, ability)
+        };
+        if !can_pay {
             return Err(CommandRejection::CannotPay);
         }
         Ok(ability.clone())
@@ -583,17 +641,18 @@ impl MagicEngine {
         }
         let catalog = self.pack.catalog();
         let printed_morph = catalog.ability(commit.definition).is_some_and(|ability| {
-            vizier_content_magic::decode_morph(catalog, ability).is_some()
+            super::morph::is_printed_morph(&self.pack, ability)
                 && super::face_down_cast::is_face_down(self, commit.source)
         });
         if printed_morph
-            || catalog
-                .program(commit.program)
-                .is_some_and(|program| super::program_action::turns_face_up(&program.operations))
+            || catalog.program(commit.program).is_some_and(|program| {
+                super::program_action::turns_source_face_up(&program.operations)
+            })
         {
             return self.finish_face_up_as_special_action(commit);
         }
         let forecasts = forecast_source::retain(&mut commit);
+        let chosen_modes = commit.choices.modes.clone();
         let RegularActivationCommit {
             meta,
             source,
@@ -638,6 +697,7 @@ impl MagicEngine {
             .catalog()
             .ability(definition)
             .is_some_and(super::ninjutsu::is_ability)
+            || !forecasts && self.activates_from_hidden_zone(source, &source_plan)
         {
             match super::ninjutsu::reveal(self.rules_query(), source, object) {
                 Ok(events) => after.extend(events),
@@ -657,10 +717,28 @@ impl MagicEngine {
             }
         }
         evidence::append_event(self, definition, meta.player, &mut after);
+        // A source that a cost moves is a new object with no record.
+        if !source_plan
+            .zone_change_batches
+            .iter()
+            .flatten()
+            .any(|change| change.object == source)
+            && let Some(ability) = self.pack.catalog().ability(definition)
+        {
+            after.extend(super::modes_chosen::record(
+                self.rules_query(),
+                ability,
+                &ObjectReference::Live(source),
+                &chosen_modes,
+                &source_plan.mutations,
+            ));
+        }
         let outcome = self.commit_plan(
             meta,
             RulesSource::Object(ObjectReference::Live(source)),
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix,
                 before: source_plan.mutations,
                 before_zone_change_batches: Vec::new(),
@@ -682,6 +760,21 @@ impl MagicEngine {
         outcome
     }
 
+    /// Whether the cost leaves the source card in a hand. Such a card stays
+    /// revealed while its ability is on the stack (rule 602.2a).
+    fn activates_from_hidden_zone(
+        &self,
+        source: vizier_core::ObjectId,
+        plan: &super::payment::ManaSourcePaymentPlan,
+    ) -> bool {
+        self.source_ability_zone(source) == Some(ZoneKind::Hand)
+            && !plan
+                .zone_change_batches
+                .iter()
+                .flatten()
+                .any(|change| change.object == source)
+    }
+
     fn append_activation_tracking_unless_face_up(
         &self,
         player: vizier_core::PlayerId,
@@ -693,7 +786,9 @@ impl MagicEngine {
             .programs
             .resolution
             .and_then(|id| self.pack.catalog().program(id))
-            .is_some_and(|program| super::program_action::turns_face_up(&program.operations));
+            .is_some_and(|program| {
+                super::program_action::turns_source_face_up(&program.operations)
+            });
         if !face_up {
             self.append_activation_tracking(player, selected, ability, mutations);
         }
@@ -725,22 +820,33 @@ impl MagicEngine {
             before: before_mana,
             after: after_mana,
         });
-        source_plan.mutations.push(reveal);
+        let mut turned = vec![reveal];
         if self.pack.catalog().program(program).is_some_and(|program| {
             super::program_action::contains(
                 &program.operations,
                 vizier_rules::ActionKind::TurnSourceFaceUpWithPlusOneCounter,
             )
-        }) && let Err(error) =
-            super::core_action_face_up::add_counter(self, source, &mut source_plan.mutations)
+        }) && let Err(error) = super::core_action_face_up::add_counter(self, source, &mut turned)
         {
             self.in_flight = suspended;
             return faulted(error);
+        }
+        if let Err(error) = super::core_action_face_up::as_turned_face_up(self, source, &mut turned)
+        {
+            self.in_flight = suspended;
+            return faulted(error);
+        }
+        // A cost that moves cards is paid before the permanent turns face up,
+        // so its new abilities do not see those moves (rule 702.37e).
+        if source_plan.zone_change_batches.iter().all(Vec::is_empty) {
+            source_plan.mutations.append(&mut turned);
         }
         let outcome = self.commit_plan(
             meta,
             RulesSource::Object(ObjectReference::Live(source)),
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: source_plan.mutations,
                 before_zone_change_batches: Vec::new(),
@@ -754,7 +860,7 @@ impl MagicEngine {
                 random_discards,
                 zone_change_batches: source_plan.zone_change_batches,
                 post_zone_change_library_edits: Vec::new(),
-                after: Vec::new(),
+                after: turned,
                 mana_activations: source_plan.mana_activations,
             },
         );
@@ -819,8 +925,15 @@ impl MagicEngine {
             return faulted(error);
         }
         let evaluation_choices = selected.mana_kind.is_none().then_some(&evaluation_choices);
-        if let Err(error) =
-            self.append_mana_followups(selected, evaluation_choices, &mut source_plan.mutations)
+        if let Err(error) = self
+            .append_mana_followups(selected, evaluation_choices, &mut source_plan.mutations)
+            .and_then(|()| {
+                self.apply_mana_ability_counter_changes(
+                    selected,
+                    evaluation_choices,
+                    &mut source_plan.mutations,
+                )
+            })
         {
             self.in_flight = suspended;
             return faulted(error);
@@ -848,6 +961,8 @@ impl MagicEngine {
             meta,
             RulesSource::Object(ObjectReference::Live(activation.source)),
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: source_plan.mutations,
                 before_zone_change_batches: Vec::new(),
@@ -993,7 +1108,12 @@ impl MagicEngine {
             .effective_mana_ability_definition(activation.source, activation.ability_ordinal)
             .and_then(|ability| ability.activation.as_ref())
             .is_some_and(|cost| cost.untaps_source);
-        !uses_untap_symbol || super::stun::count(self.rules_query(), source).get() > 0
+        !uses_untap_symbol
+            || super::counter_replacement::has(
+                self.rules_query(),
+                source,
+                vizier_content_magic::CounterKind::Stun,
+            )
     }
 
     pub(super) fn plan_activation_source_symbol(
@@ -1157,7 +1277,14 @@ impl MagicEngine {
                 RegionPlacement::Top,
                 ObjectRole::ZoneCard,
             ),
-            vizier_content_magic::ActivationSourceDisposition::Discard => {
+            vizier_content_magic::ActivationSourceDisposition::Discard
+            | vizier_content_magic::ActivationSourceDisposition::Cycle => {
+                let cause =
+                    if disposition == vizier_content_magic::ActivationSourceDisposition::Cycle {
+                        DiscardCause::Cycling
+                    } else {
+                        DiscardCause::Cost
+                    };
                 let owner = self.owner(source).ok_or(EngineFault::AbilityDefinition)?;
                 ZoneChangeRequest::move_to(
                     source,
@@ -1166,7 +1293,7 @@ impl MagicEngine {
                     RegionPlacement::Top,
                     ObjectRole::ZoneCard,
                 )
-                .with_reason(ZoneMoveReason::Discard(DiscardCause::Cost))
+                .with_reason(ZoneMoveReason::Discard(cause))
             }
         };
         Ok(Some(request))
@@ -1191,6 +1318,26 @@ impl MagicEngine {
         player: vizier_core::PlayerId,
         activation: AbilityActivation,
         ability: &vizier_content_magic::AbilityDefinition,
+    ) -> bool {
+        self.activation_source_can_pay_at(player, activation, ability, ConditionCheck::Now)
+    }
+
+    /// Whether an activation that has begun can still be paid for.
+    pub(super) fn begun_activation_can_pay(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+    ) -> bool {
+        self.activation_source_can_pay_at(player, activation, ability, ConditionCheck::Announced)
+    }
+
+    fn activation_source_can_pay_at(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+        ability: &vizier_content_magic::AbilityDefinition,
+        check: ConditionCheck,
     ) -> bool {
         let Some(source) = self.state.objects().get(activation.source) else {
             return false;
@@ -1242,13 +1389,37 @@ impl MagicEngine {
                 })
                 .map(|_| player),
         };
-        if !activation_definition.is_mana_ability && self.split_second_on_stack().unwrap_or(true) {
+        // Turning a permanent face up is a special action, which split second
+        // does not stop (rules 116.2b and 702.61a).
+        if !activation_definition.is_mana_ability
+            && super::morph::turn_up_keyword(self, activation).is_none()
+            && self.split_second_on_stack().unwrap_or(true)
+        {
             return false;
         }
         if activation_player != Some(player) {
             return false;
         }
         if self.activated_abilities_prohibited(activation.source, player) {
+            return false;
+        }
+        if super::morph::turn_up_keyword(self, activation).is_some()
+            && super::object_change::prohibited(
+                self.rules_query(),
+                activation.source,
+                vizier_rules::ObjectChange::TurnFaceUp,
+            )
+        {
+            return false;
+        }
+        // Turning a permanent face up activates nothing (rule 116.2b).
+        if super::morph::turn_up_keyword(self, activation).is_none()
+            && self.activation_described_prohibited(
+                player,
+                activation.source,
+                Some(activation_definition),
+            )
+        {
             return false;
         }
         if matches!(
@@ -1263,7 +1434,7 @@ impl MagicEngine {
         {
             return false;
         }
-        if !self.activation_limits_hold(player, activation, ability)
+        if !self.activation_limits_hold_at(player, activation, ability, check)
             || !super::craft_activated::available(self, activation, ability)
         {
             return false;
@@ -1294,8 +1465,7 @@ impl MagicEngine {
         }
         source_symbol_is_ready(symbol, permanent.tapped, || {
             !self.is_current_creature(activation.source)
-                || self.continuously_controlled_since_controllers_turn(activation.source, player)
-                || self.object_has_keyword(activation.source, "Haste")
+                || self.symbol_costs_ready(activation.source, player, None)
         })
     }
 
@@ -1323,7 +1493,8 @@ impl MagicEngine {
                 turn: self.active_flow().turn.turn,
             })
         };
-        if let Some(origin) = grant_origin::graveyard(self, selected, ability) {
+        if let Some((origin, grant_duration)) = grant_origin::tracking(self, selected, ability) {
+            let duration = grant_duration.unwrap_or(duration);
             let Some(object) = self.state.active_object(source) else {
                 return;
             };
@@ -1349,7 +1520,7 @@ impl MagicEngine {
             let mut after = before.clone();
             after.push(DesignationState {
                 id,
-                kind: GRAVEYARD_ACTIVATION_MARKER,
+                kind: GRANTED_ACTIVATION_MARKER,
                 slot: 0,
                 value: TypedValue::AbilityDefinition(ability.id),
                 source: RulesSource::Object(origin),
@@ -1400,6 +1571,24 @@ impl MagicEngine {
             after,
         });
     }
+}
+
+/// An object that the cost moves is captured as it last existed (rule 608.2h):
+/// the ability's source or its grantor can be what the cost sacrifices. Work
+/// is one pass over the cost moves for each captured object.
+fn read_as_paid(
+    captured: &mut [TypedValue],
+    last_known_count: usize,
+    batches: &[Vec<ZoneChangeRequest>],
+) -> Result<(), ActivationSourceCostError> {
+    for value in captured {
+        if let TypedValue::Object(ObjectReference::Live(object)) = value
+            && let Some(paid) = source_cost_reference(*object, last_known_count, batches)?
+        {
+            *value = TypedValue::Object(paid);
+        }
+    }
+    Ok(())
 }
 
 fn source_cost_reference(

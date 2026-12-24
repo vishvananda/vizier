@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOC.giant-inheritance-return";
+case = "Giant Inheritance returns to its owner hand when put into a graveyard from the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOC", "Giant Inheritance"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6be21185-f85c-49e8-988a-a76b6613fdaa" as $card { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dem { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $dem targeting $card;
+  A pass priority;
+  B pass priority;
+}

@@ -11,6 +11,8 @@ mod additional_cost;
 mod casting;
 #[path = "model_catalog_error.rs"]
 mod catalog_error;
+#[path = "model_cost_list.rs"]
+mod cost_list;
 #[path = "model_counter.rs"]
 mod counter;
 #[path = "model_gift.rs"]
@@ -18,6 +20,8 @@ mod gift;
 pub(crate) mod loyalty;
 #[cfg(test)]
 pub(crate) use counter::assert_counter_kind_runtime_tags;
+#[path = "model_damage_watch.rs"]
+mod damage_watch;
 #[path = "model_keyword.rs"]
 mod keyword;
 #[cfg(test)]
@@ -46,11 +50,25 @@ mod targeting_ability_source;
 #[path = "model_trigger.rs"]
 mod trigger;
 
-pub use activation::{ActivationAuthority, ActivationManaCost, ActivationTiming};
-pub use additional_cost::AdditionalCostDefinition;
+pub use activation::{
+    ActivationAuthority, ActivationCostAdjustment, ActivationCostCount, ActivationCostDirection,
+    ActivationManaCost, ActivationTiming,
+};
+pub use additional_cost::{
+    AdditionalCostDefinition, CostAmount, DiscardAlternative, LibraryTopDestination,
+    ObjectlessAlternative, PermanentAlternative, RevealedCard,
+};
 pub use casting::{CardCastingRestriction, MutateDefinition, VariableMaximum};
 pub use catalog_error::CatalogError;
+pub use cost_list::{
+    CostListAct, CostListPart, MAXIMUM_COST_LIST_OBJECTS, cost_list_part, cost_list_parts_payable,
+    cost_list_payable,
+};
 pub use counter::{CounterKind, SourceCounterCostDefinition};
+pub use damage_watch::{
+    DamageDealer, DamageKindFilter, DamageRecorded, DamageWatch, DamageWatchGrouping,
+    DamagedPlayers,
+};
 pub use gift::GiftKind;
 #[cfg(test)]
 pub(crate) use gift::tests::stable_gift_tags_roundtrip_and_refuse_unknown_values;
@@ -63,14 +81,16 @@ pub use subgame::{ResolutionSubgameDefinition, SubgameDeckSource, SubgameResultP
 pub use supertype::Supertype;
 pub use targeting_ability_source::TargetingAbilitySource;
 pub use trigger::{
-    ResolutionNumberChoiceDefinition, ResolutionNumberExpression, ResolutionObjectChoiceDefinition,
-    ResolutionObjectDefinition, ResolutionPaymentCost, ResolutionPaymentDefinition,
-    ResolutionPaymentOutcome, ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,
+    AttackGroupDefenders, PlayerAction, ResolutionNumberChoiceDefinition,
+    ResolutionNumberExpression, ResolutionObjectChoiceDefinition, ResolutionObjectDefinition,
+    ResolutionPaymentCost, ResolutionPaymentDefinition, ResolutionPaymentOutcome,
+    ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,
     ResolutionSacrificeChooser, ResolutionSacrificeDefinition, ResolutionSacrificeOutcome,
-    SourceTapCondition, SpellCastQualifier, TriggerActivationCostFilter,
-    TriggerActivationKindFilter, TriggerCapture, TriggerConditionDefinition,
-    TriggerControllerScope, TriggerDefinition, TriggerEventKind, TriggerObservationCondition,
-    TriggerStep, TriggerSubject, ZoneChangeReasonFilter,
+    SelectionPredicateDefinition, SourceTapCondition, SpellCastQualifier,
+    TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
+    TriggerConditionDefinition, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
+    TriggerObservationCondition, TriggerStep, TriggerSubject, TriggerUseLimit,
+    ZoneChangeReasonFilter, trigger_use_limit,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -122,6 +142,10 @@ pub enum StaticObjectRelation {
     Any,
     Source,
     OtherThanSource,
+    /// A token permanent, with no further source relation.
+    Token,
+    /// A token permanent other than the source incarnation.
+    OtherTokenThanSource,
     /// A nontoken permanent, with no further source relation.
     Nontoken,
     /// A nontoken permanent other than the source incarnation.
@@ -132,11 +156,22 @@ pub enum StaticObjectRelation {
     PairedWithSource,
     /// Selects permanents with at least one Aura attached, regardless of which Aura.
     EnchantedByAnyAura,
+    /// At least one Equipment is attached, regardless of its controller.
+    EquippedByAnyEquipment,
     /// A spell cast by this source's controller, including its casting election.
     SpellsCastBySourceController(SpellGrantFilter),
     /// A card in the graveyard belonging to this source's controller.
     CardsInSourceControllerGraveyard,
+    /// Permanents of the color that the source chose as it entered.
+    ChosenColor,
+    /// The objects in a set of zones, whether or not they are permanents
+    /// (rules 113.6 and 613.1).
+    InZones(StaticZoneDomain),
 }
+
+#[path = "model_static_zones.rs"]
+mod static_zones;
+pub use static_zones::{StaticZoneDomain, StaticZoneSubject, StaticZones};
 
 #[path = "model_spell_grant.rs"]
 mod spell_grant;
@@ -268,7 +303,7 @@ pub enum PermanentType {
 }
 
 /// Card types for typed region selection.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum RegionCardType {
     Permanent(PermanentType),
     Battle,
@@ -361,7 +396,19 @@ pub enum ActivationConditionValue {
     AttachedObjectIsWhite,
     /// Whether the activating player has the city's blessing in this game.
     ActivatorHasCitysBlessing,
+    /// Effective power of this incarnation before paying activation costs.
+    SourcePower,
+    SourceIsAttacking,
+    CreaturesDiedThisTurn,
+    ActivatorAttackedThisTurn,
+    ActivatorGraveyardCardTypes,
+    /// Highest count held by a single participating opponent.
+    MaximumOpponentPoison,
+    ActivatorSpellsCastThisTurn(Option<crate::SpellCastQualifier>),
     ActivatorObjectCount(ActivationObjectCount),
+    /// The ability's condition program accepts its source and the activating
+    /// player. The program is `AbilityPrograms::condition`.
+    AbilityConditionProgram,
 }
 
 /// The exact zone and qualifier for a counted activation condition.
@@ -371,6 +418,8 @@ pub enum ActivationObjectCount {
     ControlledCardType(PermanentType),
     ControlledSnowPermanents,
     ControlledColor(ManaColor),
+    /// Any one of the listed basic land types, regardless of supertype.
+    ControlledLandTypes(u8),
 }
 
 impl ActivationObjectCount {
@@ -381,6 +430,7 @@ impl ActivationObjectCount {
             Self::ControlledCardType(kind) => [2, kind.runtime_bit()],
             Self::ControlledSnowPermanents => [3, 0],
             Self::ControlledColor(color) => [4, color.runtime_bit()],
+            Self::ControlledLandTypes(mask) => [5, mask],
         }
     }
 
@@ -394,6 +444,9 @@ impl ActivationObjectCount {
                 .map(Self::ControlledCardType),
             [3, 0] => Some(Self::ControlledSnowPermanents),
             [4, bit] => ManaColor::from_runtime_bit(bit).map(Self::ControlledColor),
+            [5, mask] if mask & !0b1_1111 == 0 && matches!(mask.count_ones(), 1 | 2) => {
+                Some(Self::ControlledLandTypes(mask))
+            }
             _ => None,
         }
     }
@@ -404,6 +457,11 @@ impl ActivationObjectCount {
             Equal, GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, NotEqual,
         };
 
+        if let Self::ControlledLandTypes(_) = self {
+            return comparison == GreaterThanOrEqual
+                && operand == 1
+                && Self::from_encoding(self.encoding()) == Some(self);
+        }
         match comparison {
             GreaterThanOrEqual => {
                 self != Self::ControlledColor(ManaColor::Colorless)
@@ -426,31 +484,47 @@ pub struct ActivationCondition {
 
 pub const MAXIMUM_MANA_SPEND_RESTRICTIONS: usize = 8;
 
+#[path = "model_mana_spend.rs"]
+mod mana_spend;
+pub use mana_spend::{
+    MAXIMUM_MANA_SPEND_VALUE, ManaSpendFact, ManaSpendQuality, ManaSpendQualitySpec,
+};
+
+#[path = "model_mana_predicate.rs"]
+mod mana_predicate;
+pub use mana_predicate::{
+    MAXIMUM_MANA_SPEND_RIDERS, ManaPayments, ManaRiderEffect, ManaRiderSpell, ManaSpendAlternative,
+    ManaSpendAtom, ManaSpendLiteral, ManaSpendPredicateSpec, ManaSpendRider, ManaSpendSubjectFact,
+    ManaSpendTerm, mana_spend_terms,
+};
+
+#[path = "model_mana_wording.rs"]
+mod mana_wording;
+pub use mana_wording::{ManaWord, mana_spend_label, mana_spend_name, mana_spend_sentence};
+
 /// Source-level description of one restriction carried by mana produced by an
 /// ability. Card types are resolved through the finished catalog before play.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a compile-time value of at most a few entries for each ability"
+)]
 pub enum ManaSpendRestrictionSpec {
-    CastSpellWithPermanentType(PermanentType),
-    CastSpellWithPermanentTypeOrNonSpellCosts(PermanentType),
-    ActivateAbilityOfPermanentType(PermanentType),
-    PayCumulativeUpkeep,
-    CastEquipmentOrActivateEquip,
+    /// A limit on the cost a unit pays, which no term of a payment can state.
     NotForGenericCosts,
-    CastAnySpell,
-    ActivateAbility,
+    /// What the unit can pay for, and what it does to that.
+    Predicate(ManaSpendPredicateSpec),
 }
 
 /// Catalog-level predicate attached to each mana unit produced by an ability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ManaSpendRestrictionDefinition {
-    CastSpellWithCardType(CardTypeId),
-    CastSpellWithCardTypeOrNonSpellCosts(CardTypeId),
-    ActivateAbilityOfCardType(CardTypeId),
-    PayCumulativeUpkeep,
-    CastEquipmentOrActivateEquip,
     NotForGenericCosts,
-    CastAnySpell,
-    ActivateAbility,
+    /// One literal of a predicate. All `Term` entries on a unit form one
+    /// disjunction of their groups.
+    Term(ManaSpendTerm<ManaSpendQuality>),
+    /// No restriction: what the mana does to the spell it pays for.
+    Rider(ManaSpendRider<ManaSpendQuality, CardTypeId>),
 }
 
 impl PermanentType {
@@ -655,17 +729,160 @@ pub enum AbilityTrait {
     },
     /// Consume this ability instance's trigger allowance at event observation.
     TriggerOnceEachTurn,
+    /// "This ability triggers only once": one use for as long as its source
+    /// is this object.
+    TriggerOnlyOnce,
+    /// "This ability triggers only twice each turn": this many uses, two or
+    /// more.
+    TriggerTimesEachTurn(u32),
+}
+
+/// Candidate source for a target's object predicate (rules 115.1 and
+/// 404.1), or the kind of object a trigger's event names. The domain
+/// constrains both announcement and revalidation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetObjectDomain {
+    Permanent,
+    Graveyard,
+    ControllerGraveyard,
+    /// A spell on the stack (rule 112.1).
+    Spell,
+    /// A spell on the stack or a permanent, as one target (rule 115.1).
+    SpellOrPermanent,
+    /// A player, or a creature, planeswalker or battle that the predicate
+    /// admits (rule 115.4).
+    PermanentOrPlayer,
+    /// The same, where the player must be an opponent.
+    PermanentOrOpponent,
+    /// A card in exile on the record of the source (rule 607.2a).
+    ExiledWithSource,
+    /// The color identity of the controller's commanders (rule 903.4). It
+    /// names no object; only a mana color choice reads it.
+    CommanderIdentity,
+}
+
+impl TargetObjectDomain {
+    /// Stable target-predicate tags. Tag 94 retains its original encoding.
+    #[must_use]
+    pub const fn predicate_tag(self) -> u8 {
+        match self {
+            Self::Permanent => 94,
+            Self::Graveyard => 95,
+            Self::ControllerGraveyard => 96,
+            Self::Spell => 97,
+            Self::SpellOrPermanent => 100,
+            Self::PermanentOrPlayer => 101,
+            Self::PermanentOrOpponent => 102,
+            Self::ExiledWithSource => 106,
+            Self::CommanderIdentity => 107,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_predicate_tag(tag: u8) -> Option<Self> {
+        match tag {
+            94 => Some(Self::Permanent),
+            95 => Some(Self::Graveyard),
+            96 => Some(Self::ControllerGraveyard),
+            97 => Some(Self::Spell),
+            100 => Some(Self::SpellOrPermanent),
+            101 => Some(Self::PermanentOrPlayer),
+            102 => Some(Self::PermanentOrOpponent),
+            106 => Some(Self::ExiledWithSource),
+            107 => Some(Self::CommanderIdentity),
+            _ => None,
+        }
+    }
+}
+
+/// A value of the announcing ability that an input atom of a target's
+/// object predicate reads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TargetPredicateInput {
+    /// The source of the announcing ability, including its generation.
+    Source,
+    /// The object that the departed source became when it left its zone
+    /// (rule 400.7). "Another card" after "when this dies" excludes it.
+    SourceSuccessor,
+    /// The player who controls the ability.
+    Controller,
+    Subtype(SubtypeId),
+    /// The X that the ability announced (rule 107.3a).
+    ChosenX,
+    /// The count that a read-only program of the source and the controller
+    /// leaves in a register. The engine runs it as it reads the predicate
+    /// (rules 601.2c and 608.2b).
+    Counted {
+        program: crate::ProgramId,
+        register: u16,
+    },
+    /// The player of the event that the trigger observed: the first player
+    /// that the ability stored (rules 603.2 and 603.7c).
+    EventPlayer,
+    /// The amount of the event that the trigger observed: the first number
+    /// that the ability stored (rules 603.2 and 603.7c). Only a count of
+    /// targets reads it.
+    EventAmount,
+    /// The defending player of the source's attack (rules 508.5 and
+    /// 508.5a). Without one, nothing is a legal target.
+    DefendingPlayer,
+    /// The player whose turn it is (rule 102.1).
+    ActivePlayer,
+    /// A number of the object of the event that the trigger observed, as it
+    /// is or was last known (rules 603.7c and 608.2h): the first object that
+    /// the ability stored.
+    EventObject(vizier_rules::ObjectNumber),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TargetPredicate {
+    /// A spell or an ability on the stack.
+    StackObject(crate::StackObjectTarget),
     /// Every object selected for the group must have the same controller.
     SameController(Box<TargetPredicate>),
+    /// Every object selected for the group must have the same owner, as
+    /// cards "from a single graveyard" do.
+    SameOwner(Box<TargetPredicate>),
+    /// Each target satisfies `inner`, and the chosen targets hold `relation`.
+    Related {
+        relation: crate::TargetRelation<TargetPredicateInput>,
+        inner: Box<TargetPredicate>,
+    },
+    /// Each target satisfies `inner`, and the group holds at most the number
+    /// that `count` reads as the targets are chosen (rules 601.2b and
+    /// 601.2c): "up to X targets".
+    UpToCount {
+        count: TargetPredicateInput,
+        inner: Box<TargetPredicate>,
+    },
+    /// An object in a specified domain that satisfies the engine's predicate. Input atoms
+    /// read `inputs` by position. This form replaces the card-shaped
+    /// permanent predicates as their consumers move to node lowering.
+    ObjectMatching {
+        domain: crate::TargetObjectDomain,
+        predicate: vizier_rules::ObjectPredicate,
+        inputs: Vec<TargetPredicateInput>,
+    },
+    /// "Target spell or nonland permanent": one target over two kinds of
+    /// object (rule 115.1), each of which satisfies its own predicate. Input
+    /// atoms of both read `inputs` by position.
+    SpellOrPermanentMatching {
+        spell: Box<vizier_rules::ObjectPredicate>,
+        permanent: Box<vizier_rules::ObjectPredicate>,
+        inputs: Vec<TargetPredicateInput>,
+    },
     Any,
     Player,
     CreatureOrPlaneswalker,
     PlayerOrPlaneswalker,
     PlayerAttackedThisTurn,
+    /// A player whom the program accepts. It reads the source of the ability,
+    /// its controller and the player in question, and it changes nothing. The
+    /// engine runs it for each player as the target is chosen and again as
+    /// the ability resolves (rules 601.2c and 608.2b).
+    PlayerHolding {
+        program: crate::ProgramId,
+    },
     OpponentPlayer,
     OpponentPlayerOrPlaneswalker,
     Spell,
@@ -804,6 +1021,9 @@ pub enum TargetPredicate {
     SpellOrCreatureColors(Vec<ManaColor>),
     /// A card in the controller's library with the source's mana value (CR 702.53).
     SourceControllerLibraryCardWithSourceManaValue,
+    /// A creature card in the controller's library with the source's mana
+    /// value (CR 702.71).
+    SourceControllerLibraryCreatureCardWithSourceManaValue,
     SourceControllerGraveyardCreatureWithMutate,
     SourceControllerZoneCards {
         zone: AbilityZone,
@@ -897,6 +1117,7 @@ pub enum TargetObjectRole {
 pub enum TargetNumericValue {
     ManaValue,
     Power,
+    Toughness,
     Counter(CounterKind),
 }
 
@@ -931,6 +1152,8 @@ pub enum TargetChooser {
     AbilityController,
     /// Repeat a controller-chosen group once for each opponent, bound to that player.
     AbilityControllerForEachOpponent,
+    /// One controller-chosen group for each player, bound to that player.
+    AbilityControllerForEachPlayer,
     OpponentChosenByAbilityController,
 }
 
@@ -942,9 +1165,16 @@ pub enum ActivationSourceDisposition {
     Sacrifice,
     Exile,
     Discard,
+    /// Discarding the source to activate cycling or typecycling (702.29).
+    Cycle,
 }
 
 impl ActivationSourceDisposition {
+    #[must_use]
+    pub const fn discards_source(self) -> bool {
+        matches!(self, Self::Discard | Self::Cycle)
+    }
+
     #[must_use]
     pub const fn leaves_battlefield(self) -> bool {
         !matches!(self, Self::None)
@@ -976,6 +1206,12 @@ pub struct ActivationDefinition {
     pub conditions: Vec<ActivationCondition>,
     pub tracking: ActivationTracking,
     pub authority: ActivationAuthority,
+    /// The ability's own change to its generic mana cost.
+    pub cost_adjustment: Option<ActivationCostAdjustment>,
+    /// The mana kind is one of `mana_kind_choices` that is also a color of a
+    /// permanent that the predicate accepts (rule 106.7). With no such color
+    /// the ability makes no mana.
+    pub mana_colors_among: Option<TargetPredicate>,
 }
 
 impl ActivationDefinition {
@@ -1020,14 +1256,115 @@ pub struct StaticContribution {
     pub layer: Option<u16>,
     pub selector: StaticSelectorDefinition,
     pub condition: Option<crate::PermanentSetCondition>,
+    /// The count that a change of power and toughness multiplies.
+    pub value: Option<StaticContributionValue>,
+}
+
+/// A read-only program of a static ability's source and its controller, and
+/// the register that holds its count (rule 613.4c).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct StaticContributionValue<P = ProgramId> {
+    pub program: P,
+    pub register: u16,
 }
 
 /// One public value domain chosen before a permanent enters.
-pub use vizier_rules::EntryValueKind;
+pub use vizier_rules::{EntryValueKind, ListedTypes, NameRestriction};
+
+/// How the positive card types of a static selector combine (CR 205.2b).
+/// Excluded types always disqualify the object individually.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum StaticTypeMatch {
+    #[default]
+    Any,
+    All,
+}
+
+impl StaticSelectorDefinition {
+    /// The caller handles unrestricted selectors and source-only relations.
+    #[must_use]
+    pub fn matches_permanent_types(&self, actual: &[CardTypeId]) -> bool {
+        let mut required = self.permanent_types.iter();
+        match self.type_match {
+            StaticTypeMatch::Any => required.any(|kind| actual.contains(kind)),
+            StaticTypeMatch::All => {
+                !self.permanent_types.is_empty() && required.all(|kind| actual.contains(kind))
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn valid_type_match(&self) -> bool {
+        match self.type_match {
+            StaticTypeMatch::Any => true,
+            StaticTypeMatch::All => {
+                self.permanent_types.len() >= 2
+                    && self
+                        .permanent_types
+                        .windows(2)
+                        .all(|pair| pair[0].index() < pair[1].index())
+            }
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StaticObjectFilter {
+    AnyCounter,
+    Counter(crate::CounterKind),
+    Modified,
+    HasKeyword(crate::GrantedKeyword),
+    /// A state that layers 1 to 5 settle.
+    State(vizier_rules::ObjectStateFact),
+}
+
+/// State filters take the tags below this base, past every keyword tag.
+const STATE_FILTER_TAG: i64 = -1000;
+
+impl StaticObjectFilter {
+    // Positive tags retain the existing named counter encoding and hash.
+    // Nonpositive tags distinguish the other live object predicates.
+    #[must_use]
+    pub const fn runtime_tag(self) -> i64 {
+        match self {
+            Self::AnyCounter => 0,
+            Self::Counter(kind) => kind.runtime_tag(),
+            Self::Modified => -1,
+            Self::HasKeyword(keyword) => -1 - keyword.runtime_tag(),
+            Self::State(fact) => STATE_FILTER_TAG - fact.tag() as i64,
+        }
+    }
+
+    #[must_use]
+    pub fn from_runtime_tag(tag: i64) -> Option<Self> {
+        match tag {
+            0 => Some(Self::AnyCounter),
+            -1 => Some(Self::Modified),
+            ..STATE_FILTER_TAG => u8::try_from(STATE_FILTER_TAG - tag)
+                .ok()
+                .and_then(vizier_rules::ObjectStateFact::from_tag)
+                // A rule also compares power with toughness, after the layers.
+                .filter(|fact| {
+                    fact.settled()
+                        || matches!(
+                            fact,
+                            vizier_rules::ObjectStateFact::PowerBelowToughness
+                                | vizier_rules::ObjectStateFact::PowerEqualsToughness
+                        )
+                })
+                .map(Self::State),
+            STATE_FILTER_TAG..=-2 => {
+                crate::GrantedKeyword::from_runtime_tag(-1 - tag).map(Self::HasKeyword)
+            }
+            _ => crate::CounterKind::from_runtime_tag(tag).map(Self::Counter),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaticSelectorDefinition {
     pub permanent_types: Vec<CardTypeId>,
+    pub type_match: crate::StaticTypeMatch,
     pub excluded_permanent_types: Vec<CardTypeId>,
     pub subtypes: Vec<SubtypeId>,
     pub supertype: Option<SupertypeId>,
@@ -1036,18 +1373,24 @@ pub struct StaticSelectorDefinition {
     pub controller: StaticControllerScope,
     pub tapped: Option<bool>,
     pub source_tapped: Option<bool>,
-    /// Require at least one counter of this exact kind on the selected object.
-    pub with_counter: Option<crate::CounterKind>,
+    /// Optional live condition on the selected object.
+    pub object_filter: Option<StaticObjectFilter>,
     pub attacking: bool,
     pub blocking: bool,
     pub object_relation: StaticObjectRelation,
+    /// The atoms of the affected set that the fields above do not state, as
+    /// the shared object predicate. It holds beside them, and reads only
+    /// facts that the layers before the contribution have settled (613.8).
+    pub predicate: Option<Box<SelectionPredicateDefinition>>,
 }
 
 #[path = "model_ability_programs.rs"]
 mod ability_programs;
 pub use ability_programs::{
-    AbilityLink, AbilityLinkRole, AbilityPrograms, AwakenDefinition, CleaveDefinition,
-    DELAYED_FOLLOWUP_LINK_ROLE, EntwineDefinition, ModeChoiceDefinition, ModeDefinition,
+    AbilityLink, AbilityLinkRole, AbilityPrograms, AwakenDefinition, CREATED_NEXT_LINK_ROLE,
+    CREATED_WATCH_LINK_ROLE, CastingBranch, CleaveDefinition, DELAYED_FOLLOWUP_LINK_ROLE,
+    EntwineDefinition, GRANTED_SPELL_LINK_ROLE, ModeChoiceDefinition, ModeChooser,
+    ModeCountCondition, ModeCountTest, ModeDefinition, ModeHistory, REFLEXIVE_LINK_ROLE,
 };
 
 #[path = "model_mana.rs"]
@@ -1069,6 +1412,37 @@ pub enum CardDeckRestriction {
     CanBeCommander,
     /// CR 113.6n / 100.2a: this printed name is exempt from copy limits.
     UnlimitedCopies,
+    /// A partner ability: which pair of commanders the card can join
+    /// (CR 702.124).
+    Partner(PartnerAbility),
+    /// A second commander that this card allows by character.
+    CommanderPair(crate::CommanderPairing),
+    /// A permission of the deck that this card commands (CR 903.5).
+    CommanderDeck(crate::CommanderAllowance),
+    /// "A deck can have up to N cards named NAME."
+    CopyLimit(u8),
+}
+
+/// The form of a partner ability. Different forms cannot be combined
+/// (CR 702.124f).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PartnerAbility {
+    /// "Partner" (CR 702.124h).
+    Partner,
+    /// "Partner—Character select" (CR 702.124i).
+    CharacterSelect,
+    /// "Partner—Father & son" (CR 702.124i).
+    FatherAndSon,
+    /// "Partner—Friends forever" (CR 702.124i).
+    FriendsForever,
+    /// "Partner—Survivors" (CR 702.124i).
+    Survivors,
+    /// "Partner with [name]" (CR 702.124j).
+    With(CardNameId),
+    /// "Choose a Background" (CR 702.124k).
+    ChooseBackground,
+    /// "Doctor's companion" (CR 702.124m).
+    DoctorsCompanion,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1100,6 +1474,9 @@ pub struct FaceDefinition {
     pub mana_cost: CostExprId,
     /// Optional additional mana paid as this face is cast (CR 702.33).
     pub kicker_cost: Option<crate::KickerCost<CostExprId>>,
+    /// Payment components of a kicker cost beside its mana, paid when the
+    /// spell is kicked (CR 702.33a).
+    pub kicker_additional_costs: Vec<AdditionalCostDefinition>,
     /// Printed gift; its opponent is chosen separately during announcement.
     pub gift: Option<GiftKind>,
     /// Bestow alternative cost: this face may be cast as an Aura with enchant creature.
@@ -1112,6 +1489,9 @@ pub struct FaceDefinition {
     /// Sneak alternative mana cost during the caster's declare blockers step.
     pub sneak_cost: Option<CostExprId>,
     pub flashback_cost: Option<CostExprId>,
+    /// The parts of the flashback cost that are not mana. The caster pays
+    /// them with the mana, as one cost (rules 702.34a and 118.9).
+    pub flashback_additional_costs: Vec<AdditionalCostDefinition>,
     /// CR 702.180: graveyard alternative cost reduced by one optionally tapped creature.
     pub harmonize_cost: Option<CostExprId>,
     /// CR 702.187: permission after discarding this incarnation this turn.
@@ -1183,8 +1563,18 @@ pub struct BuybackDefinition {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SuspendDefinition {
+    /// The printed count, which is at least one. Zero stands for "Suspend X".
     pub time_counters: u32,
     pub cost: CostExprId,
+}
+
+impl SuspendDefinition {
+    /// The action announces X, which its cost pays and which is the number
+    /// of time counters (rule 702.62a).
+    #[must_use]
+    pub fn announces_x(self) -> bool {
+        self.time_counters == 0
+    }
 }
 
 /// Definition that owns an ability template, independent of runtime control.
@@ -1213,6 +1603,8 @@ pub struct AbilityDefinition {
     pub variable_mana_life_gain_bound: Option<crate::ManaKind>,
     pub variable_maximum: Option<crate::VariableMaximum>,
     pub trigger: Option<Box<TriggerDefinition>>,
+    /// The rule of a static ability about how often abilities trigger.
+    pub trigger_rule: Option<Box<crate::TriggerRuleDefinition>>,
     /// Ordered choice/payment staging performed while this ability resolves.
     ///
     /// These stages belong to the resolving ability rather than to the event
@@ -1243,6 +1635,9 @@ pub struct AbilityDefinition {
     pub named_conjure_definition: Option<CardDefId>,
     pub mechanic: MechanicId,
     pub programs: AbilityPrograms,
+    /// Rules text written at pack build. Excluded from the catalog hash.
+    /// Without one, the renderer decodes the definition's programs.
+    pub display: Option<Box<crate::DisplayTemplate>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1259,6 +1654,9 @@ pub struct TokenDefinition {
     pub type_line: TypeLine,
     pub power: Option<NumberExpr>,
     pub toughness: Option<NumberExpr>,
+    /// The starting loyalty that the creating effect states (rules 111.3 and
+    /// 306.5b). A token with none enters with no loyalty counters.
+    pub loyalty: Option<NumberExpr>,
     pub abilities: Vec<AbilityDefId>,
     pub keywords: Vec<KeywordAbilityId>,
     /// Preserves whether printed token abilities were introduced as a
@@ -1267,6 +1665,9 @@ pub struct TokenDefinition {
     /// Preserves the token self-reference wording used in its printed
     /// ability bodies.
     pub self_reference_is_creature: bool,
+    /// Exceptions to the copiable values of a token copy (707.9). Each
+    /// takes its values from the field of this definition that it names.
+    pub copy_changes: Vec<crate::token_copy_program::CopyChange>,
 }
 
 impl AbilityDefinition {
@@ -1289,9 +1690,13 @@ impl AbilityDefinition {
         self.programs
             .resolution
             .or(self.programs.cost)
-            .or(self.programs.condition)
             .or(self.programs.replacement)
             .or_else(|| self.programs.continuous.first().copied())
+            // The rule that replaces an event is the primary program. Its
+            // body is never found alone.
+            .or(self.programs.event_body)
+            // A condition only qualifies the ability's other program.
+            .or(self.programs.condition)
     }
 
     /// A source-counter payment that is paid while announcing a mana ability.
@@ -1464,6 +1869,9 @@ pub struct DefinitionCatalog {
 #[path = "catalog_assembler.rs"]
 mod assembler;
 pub use assembler::CatalogAssembler;
+#[path = "catalog_row_ids.rs"]
+mod row_ids;
+pub use row_ids::{RowIds, RowTable};
 
 impl DefinitionCatalog {
     /// Whether all definition indices coincide with physical row positions.

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.all_colors_is_blue";
+case = "An all-colors definition makes a creature blue, so a spell that destroys only blue permanents destroys it and spares a green creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "characteristic-defining-ability"];
+covers = ["105.2", "604.3", "613.1e", "613.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "01de1f9d-3b63-49b9-b2c6-929c2a69ef54" as $fallaji { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "ecc435e2-deb1-420a-a79f-01dd08747314" as $first { owner = A; zone = hand; }
+  card oracle "ecc435e2-deb1-420a-a79f-01dd08747314" as $second { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 2]; target_group 1 = [$fallaji]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.granted_abilities.afflict_equipment_destroyed";
+case = "Afflict on the stack resolves after the Equipment that gave it is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "afflict", "persistence:granted-abilities-afflict-equipment-destroyed"];
+covers = ["113.7a", "509.1h", "613.1f", "702.130a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "459d7385-11b9-4f81-a6c1-0a77d163a0e5" as $dagger { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $dagger ability printed 2 targeting $bears;
+  A attack [$bears] at B hold;
+  B block [$blocker -> $bears];
+  A cast $shatter targeting $dagger hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RTR.lobber-crew";
+case = "Lobber Crew deals one damage, untaps for a multicolored spell, deals one again, and stays tapped after a one-color spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Lobber Crew"];
+covers = ["602.2b", "603.2", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, red: 1 }; mana B = {};
+  card oracle "84dffb4b-02d7-48e4-9a95-43f88cd52bf3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $wolf;
+  A activate $card ability printed 2;
+  A cast $shock targeting B;
+}

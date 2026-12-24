@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.land";
+case = "Glimmerpoint Stag returns a tapped land as a new untapped permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-land"];
+covers = ["400.7", "603.7", "603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, blue: 4, colorless: 6 };
+  card oracle "9620c8a2-63a8-4151-b4fd-a15db191a7b0" as $source { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

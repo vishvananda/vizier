@@ -17,7 +17,9 @@ state {
   card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = B; controller = B; zone = battlefield; }
   card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_draw { owner = A; zone = library; }
   card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_draw { owner = B; zone = library; }
-  mana A = { blue: 2, white: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

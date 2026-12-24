@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.static_guards.another_multicolored";
+case = "Grixis Grimblade counts another multicolored permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-guards"];
+covers = ["604.1", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "04b1280a-b084-4f65-a3f4-2ba41d6c26fa" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $spell targeting B;
+}

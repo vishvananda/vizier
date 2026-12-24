@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.hand_placement.sacrifice";
+case = "Krosan Wayfarer puts a land onto the battlefield after its sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "hand-placement", "persistence:hand-placement-sacrifice"];
+covers = ["305.4", "400.7", "602.2", "608.2d"];
+
+state {
+  card oracle "1729317d-ccfb-4f27-84c6-20b36b2826c9" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $chosen { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = true;
+  checkpoint;
+  A choose for $source choice 0 = [$chosen];
+}

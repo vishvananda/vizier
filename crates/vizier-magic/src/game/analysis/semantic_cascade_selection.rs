@@ -114,11 +114,6 @@ pub(in crate::game::analysis) fn public_trigger_selection(
                 return false;
             }
         }
-        [] => {
-            if !vizier_content_magic::scheduled_next_spell_capture_free(catalog, definition) {
-                return false;
-            }
-        }
         _ => return false,
     }
     let producer = definition.programs.resolution == Some(ability.program)

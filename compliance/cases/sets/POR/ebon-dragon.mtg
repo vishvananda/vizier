@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.POR.ebon-dragon";
+case = "The first Ebon Dragon makes the opponent discard one card and the second declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Ebon Dragon"];
+covers = ["603.6a", "701.9a", "603.5", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 2, colorless: 11 };
+  mana B = {};
+  card oracle "12e4d2bd-83e9-4120-a2e8-0645c0ed2387" as $card { owner = A; zone = hand; }
+  card oracle "12e4d2bd-83e9-4120-a2e8-0645c0ed2387" as $card2 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  B choose for $card choice 0 = $h1;
+  A cast $card2;
+  A choose for $card2 choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card2 choice 0 = false;
+  A cast $fault choosing { variable x = 1; };
+}

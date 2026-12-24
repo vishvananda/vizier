@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.stroke-of-midnight-land";
+case = "Stroke of Midnight cannot target a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Stroke of Midnight"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9a107e48-3d50-4941-95b1-10f2b29a4245" as $card { owner = A; zone = hand; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $target { owner = A; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $theirland;
+}

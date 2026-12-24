@@ -1,0 +1,1320 @@
+//! The players of a loop who each choose objects of their own, for one action
+//! on all chosen objects together (rules 101.4, 101.4a and 608.2e).
+//!
+//! The choice is one `PlayersObjectSelection` action over the candidates of
+//! all players. Each later instruction is lowered once, on the joint set. A
+//! later `Selected` reads the chosen objects and a later `Unselected` reads
+//! the other candidates. A later loop over the same players can read them too.
+//! "All other" permanents are those of a printed set that no player chose.
+//!
+//! Work: one scan of the chosen zone of all players and one test for each
+//! object. The action and each later instruction pass once over their sets.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
+use vizier_rules::{
+    ActionKind, Capability, CaptureKind, CaptureSpec, ChoosingPlayers, GATHERED_OBJECTS_CAPTURE,
+    IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind, Register,
+    SELECTED_OBJECTS_CAPTURE, SelectorKind, UNSELECTED_OBJECTS_CAPTURE, ValueType,
+};
+
+use super::bindings::{JointChoice, Scope};
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::{card_choice, filter, movement, objects, operation, players, receipt};
+
+/// A loop body that starts with a choice by the loop player.
+struct Choice<'a> {
+    result: &'a ir::ResultId,
+    operation: &'a ir::Operation,
+    objects: &'a ir::ObjectSet,
+    count: &'a ir::Count,
+    constraints: &'a [ir::SelectionConstraint],
+    /// The player may choose nothing.
+    may: bool,
+    /// The later instructions, and whether the player's "may" covers each.
+    actions: Vec<(&'a ir::Instruction, bool)>,
+}
+
+/// Lower a loop that starts with a choice by its player, or that acts on the
+/// choices of an earlier one. `None` is another loop.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    if let Some(lowered) =
+        super::operation::keep_in_each_visit(lowering, scope, domain, binding, body)
+    {
+        return Some(lowered);
+    }
+    if let Some(pick) = controller_pick(body) {
+        return Some(lower_picks(lowering, scope, domain, binding, &pick));
+    }
+    if let Some(choice) = first_choice(binding, body) {
+        return Some(lower_choice(lowering, scope, domain, binding, &choice));
+    }
+    let choice = read_choice(scope, body)?;
+    Some(lower_consumer(
+        lowering, scope, domain, binding, &choice, body,
+    ))
+}
+
+/// The body of a loop that starts with a choice by its player.
+fn first_choice(binding: u32, program: &ir::Program) -> Option<Choice<'_>> {
+    let (first, rest) = program.instructions.split_first()?;
+    let (first, covered, may) = if let ir::Instruction::Optional {
+        decider: ir::PlayerRef::Bound(decider),
+        body,
+    } = first
+        && decider.0 == binding
+    {
+        let (first, covered) = body.instructions.split_first()?;
+        (first, covered, true)
+    } else {
+        (first, &[][..], false)
+    };
+    let ir::Instruction::Effect {
+        result,
+        operation:
+            operation @ ir::Operation::ChooseObjects {
+                player: ir::PlayerRef::Bound(chooser),
+                objects,
+                count,
+                constraints,
+            },
+    } = first
+    else {
+        return None;
+    };
+    (chooser.0 == binding).then(|| Choice {
+        result,
+        operation,
+        objects,
+        count,
+        constraints,
+        may,
+        actions: covered
+            .iter()
+            .map(|instruction| (instruction, true))
+            .chain(rest.iter().map(|instruction| (instruction, false)))
+            .gather(),
+    })
+}
+
+/// A loop in turn order from the controller whose visit is one public choice
+/// of objects, by the controller or by the visited player. Each choice is
+/// made in its visit, so a later player knows the earlier ones (rule 101.4).
+/// `None` is another loop.
+pub(super) fn lower_ordered(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    let ir::Instruction::ForEachPlayer {
+        players: domain,
+        binding,
+        starting_with: Some(ir::PlayerRef::AbilityController),
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let [visit] = body.instructions.as_slice() else {
+        return None;
+    };
+    let (visit, may) = if let ir::Instruction::Optional {
+        decider: ir::PlayerRef::Bound(decider),
+        body,
+    } = visit
+    {
+        let [inner] = body.instructions.as_slice() else {
+            return None;
+        };
+        ((decider.0 == binding.0).then_some(inner)?, true)
+    } else {
+        (visit, false)
+    };
+    let ir::Instruction::Effect {
+        result,
+        operation:
+            ir::Operation::ChooseObjects {
+                player,
+                objects,
+                count,
+                constraints,
+            },
+    } = visit
+    else {
+        return None;
+    };
+    let own = matches!(player, ir::PlayerRef::Bound(id) if id.0 == binding.0);
+    if !(own || matches!(player, ir::PlayerRef::AbilityController)) || !constraints.is_empty() {
+        return None;
+    }
+    let (minimum, maximum) = bounds(count, may)?;
+    let pick = Pick {
+        result: result.0,
+        objects,
+        may: minimum == 0,
+        maximum,
+        own,
+        from_controller: true,
+    };
+    Some(lower_picks(lowering, scope, domain, binding.0, &pick))
+}
+
+/// The body of a loop in which each visit chooses objects for one player.
+struct Pick<'a> {
+    result: u32,
+    objects: &'a ir::ObjectSet,
+    /// The chooser may choose nothing.
+    may: bool,
+    maximum: u16,
+    /// The visited player chooses, not the controller.
+    own: bool,
+    /// The visits start with the controller.
+    from_controller: bool,
+}
+
+fn controller_pick(body: &ir::Program) -> Option<Pick<'_>> {
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::ChooseObjects {
+                    player: ir::PlayerRef::AbilityController,
+                    objects,
+                    count,
+                    constraints,
+                },
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let (minimum, 1) = bounds(count, false)? else {
+        return None;
+    };
+    constraints.is_empty().then_some(Pick {
+        result: result.0,
+        objects,
+        may: minimum == 0,
+        maximum: 1,
+        own: false,
+        from_controller: false,
+    })
+}
+
+/// In turn order each visit chooses objects for its player. The chosen
+/// objects form one selection, so a later instruction acts on all of them at
+/// the same time.
+///
+/// Work: one scan of each player's candidates in that visit, and one pass
+/// over the chosen objects for each later instruction.
+fn lower_picks(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    pick: &Pick<'_>,
+) -> Lowered<()> {
+    if choosing_players(domain).is_none() {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("choices for a selected set of players"),
+        ));
+    }
+    if scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("choices inside a player loop"),
+        ));
+    }
+    let Some(set) = receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
+    else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    let order = pick.from_controller.then(|| {
+        let first = scope.controller();
+        let order = scope.emitter.register(ValueType::PlayerSet);
+        scope.emitter.require(Capability::CandidateSelection);
+        scope.emitter.push(Operation::Select {
+            out: order,
+            selector: SelectorKind::PlayersInTurnOrderFrom,
+            inputs: vec![first],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        });
+        order
+    });
+    players::each_player_with_order(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        order,
+        |scope, item| {
+            scope.loop_player = Some((binding, item));
+            let chooser = if pick.own { item } else { scope.controller() };
+            let chosen = pick_one(lowering, scope, pick, (chooser, set));
+            scope.loop_player = None;
+            chosen
+        },
+    )?;
+    let chosen = receipt::load(scope, set, ValueType::ObjectSet);
+    scope
+        .selections
+        .insert(pick.result, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    Ok(())
+}
+
+fn pick_one(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pick: &Pick<'_>,
+    (chooser, set): (Register, u16),
+) -> Lowered<()> {
+    let candidates = lowering.field("objects", |lowering| {
+        // The cards of one graveyard take the owner test of the zone selector
+        // (rule 404.1).
+        if let Some((players, filter)) = super::object_domain::graveyard(pick.objects) {
+            return super::objects::graveyard_cards(lowering, scope, players, filter)
+                .map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
+        }
+        objects::lower_objects(lowering, scope, pick.objects)
+    })?;
+    let objects::Objects::Set(candidates, _) = candidates else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            pick.objects,
+            NodeCapability::Engine("a choice among objects that are no set"),
+        ));
+    };
+    let chosen = super::choose::select(scope, chooser, candidates, pick.maximum, !pick.may);
+    scope.emitter.push(Operation::Capture {
+        capture_tag: set,
+        value: chosen,
+    });
+    Ok(())
+}
+
+/// The players of a set that the joint choice can ask.
+pub(super) fn choosing_players(domain: &ir::PlayerSet) -> Option<ChoosingPlayers> {
+    if matches!(domain, ir::PlayerSet::All) {
+        Some(ChoosingPlayers::All)
+    } else if matches!(
+        domain,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        Some(ChoosingPlayers::Opponents)
+    } else if matches!(
+        domain,
+        ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+    ) {
+        Some(ChoosingPlayers::Others)
+    } else {
+        None
+    }
+}
+
+fn lower_choice(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &Choice<'_>,
+) -> Lowered<()> {
+    let Some(choosers) = choosing_players(domain) else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("choice by these players of a loop"),
+        ));
+    };
+    if scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("the player of a loop outside its visit"),
+        ));
+    }
+    // The engine captures one joint choice in a resolution.
+    if holds_joint_choice(scope) {
+        return Err(lowering.refuse(
+            "Operation",
+            body.operation,
+            NodeCapability::Engine("second joint choice"),
+        ));
+    }
+    if !body.constraints.is_empty() {
+        return Err(lowering.refuse(
+            "Operation",
+            body.operation,
+            NodeCapability::Engine("condition on a choice by each player"),
+        ));
+    }
+    let Some((minimum, maximum)) = bounds(body.count, body.may) else {
+        return Err(lowering.refuse(
+            "Operation",
+            body.operation,
+            NodeCapability::Engine("count of a choice by each player"),
+        ));
+    };
+    let candidates = lowering.field("objects", |lowering| {
+        candidates(lowering, scope, domain, body.objects, binding)
+    })?;
+    let player = scope.controller();
+    let (chosen, unchosen) = select_by_players(
+        scope,
+        player,
+        choosers,
+        candidates.objects,
+        candidates.hands,
+        (minimum, maximum),
+    );
+    scope
+        .selections
+        .insert(body.result.0, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    scope.joint_choices.insert(
+        body.result.0,
+        JointChoice {
+            unchosen: Some(unchosen),
+            permanents: candidates.permanents,
+            hands: candidates.hands,
+            single: maximum == 1,
+            choosers,
+        },
+    );
+    for &(instruction, may) in &body.actions {
+        act(lowering, scope, binding, body.result, instruction, may)?;
+        // A player who may act on a card from their own hand did so only if
+        // they chose one.
+        if may && candidates.hands {
+            scope.participation.owners(instruction, chosen);
+        }
+    }
+    Ok(())
+}
+
+/// Whether the body already has its one choice by several players.
+pub(super) fn holds_joint_choice(scope: &Scope) -> bool {
+    !scope.joint_choices.is_empty() || scope.emitter.asks_players()
+}
+
+/// The first joint choice that an instruction of this body reads.
+fn read_choice(scope: &Scope, body: &ir::Program) -> Option<ir::ResultId> {
+    body.instructions.iter().find_map(|instruction| {
+        let ir::Instruction::Effect { operation, .. } = instruction else {
+            return None;
+        };
+        let (ir::Operation::Move { objects, .. }
+        | ir::Operation::DiscardObjects { objects }
+        | ir::Operation::Sacrifice { objects, .. }
+        | ir::Operation::Destroy { objects, .. }
+        | ir::Operation::SetTapped { objects, .. }
+        | ir::Operation::Reveal { objects }) = operation
+        else {
+            return None;
+        };
+        let (ir::ObjectSet::Selected(result)
+        | ir::ObjectSet::Unselected(result)
+        | ir::ObjectSet::One(ir::ObjectRef::ChosenBy { result, .. })) = objects
+        else {
+            return None;
+        };
+        scope
+            .joint_choices
+            .contains_key(&result.0)
+            .then(|| result.clone())
+    })
+}
+
+/// A later loop over the players who chose. Each of its instructions is again
+/// one action on the joint set.
+fn lower_consumer(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    choice: &ir::ResultId,
+    body: &ir::Program,
+) -> Lowered<()> {
+    let choosers = scope
+        .joint_choices
+        .get(&choice.0)
+        .map(|joint| joint.choosers);
+    if scope.loop_player.is_some() || choosing_players(domain) != choosers {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Binding("choosing players"),
+        ));
+    }
+    for instruction in &body.instructions {
+        act(lowering, scope, binding, choice, instruction, false)?;
+    }
+    Ok(())
+}
+
+/// The operands that only a choice by each player gives a set. The choices of
+/// all players form one set. Inside a loop, these operands name one player's
+/// own part, which no register holds.
+pub(super) fn joint_objects(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+) -> Option<Lowered<objects::Objects>> {
+    if let Some(others) = all_others(lowering, scope, printed) {
+        return Some(others);
+    }
+    let (result, unchosen) = if let ir::ObjectSet::Unselected(result) = printed {
+        (result, true)
+    } else if let ir::ObjectSet::Selected(result) | ir::ObjectSet::Recorded(result) = printed {
+        (result, false)
+    } else {
+        return None;
+    };
+    let choice = scope.joint_choices.get(&result.0)?;
+    if scope.loop_player.is_some() {
+        return Some(Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Binding("loop player's choice"),
+        )));
+    }
+    // The chosen objects are an ordinary selection.
+    let set = choice.unchosen.filter(|_| unchosen)?;
+    Some(Ok(objects::Objects::Set(set, MAXIMUM_BOUNDED_ITEMS)))
+}
+
+/// "All other" permanents: those of a printed battlefield set that no player
+/// chose. They are the permanents of the set that were no candidates, and
+/// then the unchosen candidates that are in the set.
+///
+/// Every permanent that was a candidate is chosen or unchosen only when all
+/// players chose.
+fn all_others(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+) -> Option<Lowered<objects::Objects>> {
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    } = printed
+    else {
+        return None;
+    };
+    let (domain, choice) = without_chosen(filter)?;
+    let joint = scope.joint_choices.get(&choice)?;
+    let (Some(candidates), Some(unchosen), ChoosingPlayers::All, None) = (
+        joint.permanents.clone(),
+        joint.unchosen,
+        joint.choosers,
+        scope.loop_player,
+    ) else {
+        return Some(Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Slot("permanents that no player chose"),
+        )));
+    };
+    Some(rest_of_set(
+        lowering, scope, printed, &domain, candidates, unchosen,
+    ))
+}
+
+fn rest_of_set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+    domain: &ir::ObjectFilter,
+    candidates: ir::ObjectFilter,
+    unchosen: Register,
+) -> Lowered<objects::Objects> {
+    let test = lowering.field("filter", |lowering| {
+        filter::lower_performed(lowering, scope, domain)
+    })?;
+    let kept = objects::select_matching(lowering, scope, unchosen, MAXIMUM_BOUNDED_ITEMS, test)?;
+    // Every permanent was a candidate.
+    if matches!(candidates, ir::ObjectFilter::Any) {
+        return Ok(objects::Objects::Set(kept, MAXIMUM_BOUNDED_ITEMS));
+    }
+    let no_candidate = ir::ObjectFilter::Not(Box::new(candidates));
+    let outside = ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: if matches!(domain, ir::ObjectFilter::Any) {
+            no_candidate
+        } else {
+            ir::ObjectFilter::AllOf(vec![domain.clone(), no_candidate])
+        },
+    };
+    let objects::Objects::Set(outside, _) = objects::lower_objects(lowering, scope, &outside)?
+    else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Slot("permanents that no player chose"),
+        ));
+    };
+    let all = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: all,
+        selector: SelectorKind::ObjectSetUnion,
+        inputs: vec![outside, kept],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    Ok(objects::Objects::Set(all, MAXIMUM_BOUNDED_ITEMS))
+}
+
+/// The rest of a filter that excludes a chosen set, and that choice.
+fn without_chosen(filter: &ir::ObjectFilter) -> Option<(ir::ObjectFilter, u32)> {
+    let chosen = |part: &ir::ObjectFilter| {
+        let ir::ObjectFilter::Not(inner) = part else {
+            return None;
+        };
+        let ir::ObjectFilter::InSet(set) = inner.as_ref() else {
+            return None;
+        };
+        if let ir::ObjectSet::Selected(result) = set.as_ref() {
+            Some(result.0)
+        } else {
+            None
+        }
+    };
+    if let Some(choice) = chosen(filter) {
+        return Some((ir::ObjectFilter::Any, choice));
+    }
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return None;
+    };
+    let choice = parts.iter().find_map(chosen)?;
+    let mut rest = parts
+        .iter()
+        .filter(|part| chosen(part) != Some(choice))
+        .cloned()
+        .collect::<Vec<_>>();
+    let rest = if rest.len() > 1 {
+        ir::ObjectFilter::AllOf(rest)
+    } else {
+        rest.pop().unwrap_or(ir::ObjectFilter::Any)
+    };
+    Some((rest, choice))
+}
+
+/// The fewest and the most objects that each player chooses. A player who
+/// "may" choose an exact number of several objects chooses all or none, and
+/// one choice cannot state that.
+fn bounds(count: &ir::Count, may: bool) -> Option<(u16, u16)> {
+    let bounded = |count: i64| {
+        u16::try_from(count)
+            .ok()
+            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+    };
+    match count {
+        ir::Count::Exactly(ir::Expr::Constant(count))
+        | ir::Count::AsManyAsCan(ir::Expr::Constant(count)) => {
+            let count = bounded(*count)?;
+            if may {
+                (count == 1).then_some((0, 1))
+            } else {
+                Some((count, count))
+            }
+        }
+        ir::Count::UpTo(ir::Expr::Constant(count)) => bounded(*count).map(|count| (0, count)),
+        ir::Count::AnyNumber => Some((0, MAXIMUM_BOUNDED_ITEMS)),
+        ir::Count::Exactly(..)
+        | ir::Count::All
+        | ir::Count::UpTo(..)
+        | ir::Count::AtLeast(..)
+        | ir::Count::AsManyAsCan(..)
+        | ir::Count::PerPlayer { .. }
+        | ir::Count::Between { .. } => None,
+    }
+}
+
+struct Candidates {
+    objects: Register,
+    permanents: Option<ir::ObjectFilter>,
+    /// Cards in the players' hands, which the other players cannot see.
+    hands: bool,
+}
+
+/// The objects of all players from which each player chooses its own.
+fn candidates(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    printed: &ir::ObjectSet,
+    binding: u32,
+) -> Lowered<Candidates> {
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Engine("players' own objects beyond one card pile or permanent group"),
+        )
+    };
+    if let Some(cards) = card_choice::domain(printed) {
+        let Some((zone, filter)) = card_choice::own_pile(cards, binding) else {
+            return Err(refuse(lowering));
+        };
+        let test = lowering.field("filter", |lowering| {
+            card_choice::card_filter(lowering, scope, filter)
+        })?;
+        let held = if zone == RegionKind::Hand {
+            let all = players::turn_order(scope);
+            let hands = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.require(Capability::CandidateSelection);
+            scope.emitter.require(Capability::RegionQuery);
+            scope.emitter.push(Operation::Select {
+                out: hands,
+                selector: SelectorKind::ObjectsInHandsOfPlayers,
+                inputs: vec![all],
+                maximum: MAXIMUM_BOUNDED_ITEMS,
+            });
+            objects::select_matching(lowering, scope, hands, MAXIMUM_BOUNDED_ITEMS, test)?
+        } else {
+            objects::select_region(lowering, scope, objects::Region::AllGraveyards, test)?
+        };
+        return Ok(Candidates {
+            objects: held,
+            permanents: None,
+            hands: zone == RegionKind::Hand,
+        });
+    }
+    let Some(all) = every_players_permanents(printed, binding) else {
+        return Err(refuse(lowering));
+    };
+    // A test that still reads the player, such as the greatest value among
+    // their own permanents, is read in one visit of each player. "All other"
+    // permanents cannot be told of such a set, so the printed filter stays
+    // with the player in it.
+    if reads_player(&all, binding)
+        && let ir::ObjectSet::Zone { filter, .. } = printed
+    {
+        let held = gather_by_player(lowering, scope, domain, |lowering, scope, item| {
+            visit_set(lowering, scope, (binding, item), printed)
+        })?;
+        return Ok(Candidates {
+            objects: held,
+            permanents: Some(filter.clone()),
+            hands: false,
+        });
+    }
+    let objects::Objects::Set(held, _) = objects::lower_objects(lowering, scope, &all)? else {
+        return Err(refuse(lowering));
+    };
+    let ir::ObjectSet::Zone { filter, .. } = all else {
+        return Err(refuse(lowering));
+    };
+    Ok(Candidates {
+        objects: held,
+        permanents: Some(filter),
+        hands: false,
+    })
+}
+
+/// Whether the set names the permanents of the loop player.
+pub(super) fn names_own_permanents(printed: &ir::ObjectSet, binding: u32) -> bool {
+    every_players_permanents(printed, binding).is_some()
+}
+
+fn reads_player(set: &ir::ObjectSet, binding: u32) -> bool {
+    let mut visitor = NamesPlayer {
+        binding,
+        found: false,
+    };
+    set.walk(&mut visitor);
+    visitor.found
+}
+
+struct NamesPlayer {
+    binding: u32,
+    found: bool,
+}
+
+impl Visitor for NamesPlayer {
+    fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
+        self.found |= matches!(player, ir::PlayerRef::Bound(id) if id.0 == self.binding);
+        !self.found
+    }
+}
+
+/// The candidates of all choosers, read in one visit of each player, so that
+/// each test is of that player's own. `own` reads the candidates of the
+/// visited player.
+///
+/// Work: one scan of the battlefield in each visit.
+pub(super) fn gather_by_player(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    own: impl FnOnce(&mut Lowering, &mut Scope, Register) -> Lowered<Register>,
+) -> Lowered<Register> {
+    if scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("choices inside a player loop"),
+        ));
+    }
+    let Some(set) = receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
+    else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+        let value = own(lowering, scope, item)?;
+        scope.emitter.push(Operation::Capture {
+            capture_tag: set,
+            value,
+        });
+        Ok(())
+    })?;
+    Ok(receipt::load(scope, set, ValueType::ObjectSet))
+}
+
+/// The set of the loop player in one visit.
+pub(super) fn visit_set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    (binding, item): (u32, Register),
+    printed: &ir::ObjectSet,
+) -> Lowered<Register> {
+    scope.loop_player = Some((binding, item));
+    let own = lowering.field("objects", |lowering| {
+        objects::lower_objects(lowering, scope, printed)
+    });
+    scope.loop_player = None;
+    let objects::Objects::Set(own, _) = own? else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Engine("a choice among objects that are no set"),
+        ));
+    };
+    Ok(own)
+}
+
+/// "Permanents they control" without "they control": the engine gives each
+/// player its own part.
+fn every_players_permanents(printed: &ir::ObjectSet, binding: u32) -> Option<ir::ObjectSet> {
+    let ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter,
+    } = printed
+    else {
+        return None;
+    };
+    let own = |filter: &ir::ObjectFilter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::Bound(id)))
+                if id.0 == binding
+        )
+    };
+    let filter = if let ir::ZoneScope::Players {
+        zone: ir::EventZone::Battlefield,
+        players: ir::PlayerSet::One(ir::PlayerRef::Bound(id)),
+    } = scope
+        && id.0 == binding
+    {
+        filter.clone()
+    } else if !matches!(scope, ir::ZoneScope::Shared(ir::EventZone::Battlefield)) {
+        return None;
+    } else if own(filter) {
+        ir::ObjectFilter::Any
+    } else if let ir::ObjectFilter::AllOf(parts) = filter
+        && parts.iter().any(own)
+    {
+        let mut rest = parts
+            .iter()
+            .filter(|part| !own(part))
+            .cloned()
+            .collect::<Vec<_>>();
+        if rest.len() > 1 {
+            ir::ObjectFilter::AllOf(rest)
+        } else {
+            rest.pop().unwrap_or(ir::ObjectFilter::Any)
+        }
+    } else {
+        return None;
+    };
+    Some(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: kind.clone(),
+        filter,
+    })
+}
+
+/// Emit the choice and load the chosen and the other candidates. `player` is
+/// the one that `choosers` is relative to, and `bounds` are the fewest and the
+/// most objects of each chooser.
+pub(super) fn select_by_players(
+    scope: &mut Scope,
+    player: Register,
+    choosers: ChoosingPlayers,
+    candidates: Register,
+    hands: bool,
+    (minimum, maximum): (u16, u16),
+) -> (Register, Register) {
+    let bounds = (Bound::Fixed(minimum), Bound::Fixed(maximum));
+    select_by_players_bounded(scope, player, choosers, candidates, hands, bounds)
+}
+
+/// The fewest or the most objects of one chooser: a printed number, or a
+/// register that holds the number that the program computed.
+#[derive(Clone, Copy)]
+pub(super) enum Bound {
+    Fixed(u16),
+    Read(Register),
+}
+
+impl Bound {
+    fn operand(self, scope: &mut Scope) -> Register {
+        match self {
+            Self::Fixed(count) => scope.emitter.constant(i64::from(count)),
+            Self::Read(register) => register,
+        }
+    }
+}
+
+/// One bound of a choice as the instruction prints it.
+#[derive(Clone, Copy)]
+pub(super) enum CountBound<'a> {
+    Fixed(u16),
+    Expr(&'a ir::Expr),
+}
+
+/// The fewest and the most objects that a printed count lets one chooser
+/// name. One choice holds the same bounds for every chooser.
+pub(super) fn count_bounds(count: &ir::Count) -> Option<(CountBound<'_>, CountBound<'_>)> {
+    let most = CountBound::Fixed(MAXIMUM_BOUNDED_ITEMS);
+    Some(match count {
+        ir::Count::Exactly(count) | ir::Count::AsManyAsCan(count) => {
+            let count = CountBound::Expr(count);
+            (count, count)
+        }
+        ir::Count::UpTo(count) => (CountBound::Fixed(0), CountBound::Expr(count)),
+        ir::Count::AnyNumber => (CountBound::Fixed(0), most),
+        ir::Count::AtLeast(count) => (CountBound::Expr(count), most),
+        ir::Count::Between { minimum, maximum } => {
+            (CountBound::Expr(minimum), CountBound::Expr(maximum))
+        }
+        ir::Count::PerPlayer { .. } | ir::Count::All => return None,
+    })
+}
+
+/// The operands of both bounds. An exact count is one number, which is read
+/// once.
+pub(super) fn bound_operands(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    minimum: CountBound<'_>,
+    maximum: CountBound<'_>,
+) -> Lowered<(Bound, Bound)> {
+    let fewest = bound_operand(lowering, scope, minimum)?;
+    if let (CountBound::Expr(least), CountBound::Expr(most)) = (minimum, maximum)
+        && std::ptr::eq(least, most)
+    {
+        return Ok((fewest, fewest));
+    }
+    Ok((fewest, bound_operand(lowering, scope, maximum)?))
+}
+
+/// A printed or computed number is limited to the number of objects that one
+/// choice can hold (rule 107.1b).
+fn bound_operand(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    bound: CountBound<'_>,
+) -> Lowered<Bound> {
+    let expr = match bound {
+        CountBound::Fixed(count) => return Ok(Bound::Fixed(count)),
+        CountBound::Expr(expr) => expr,
+    };
+    if let ir::Expr::Constant(count) = expr {
+        return match u16::try_from(*count)
+            .ok()
+            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+        {
+            Some(count) => Ok(Bound::Fixed(count)),
+            None => Err(lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("a count beyond one choice"),
+            )),
+        };
+    }
+    let count = lowering.field("choose", |lowering| {
+        super::values::nonnegative(lowering, scope, expr)
+    })?;
+    let limit = scope.emitter.constant(i64::from(MAXIMUM_BOUNDED_ITEMS));
+    let room = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtractFloorZero {
+        out: room,
+        left: limit,
+        right: count,
+    });
+    let limited = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtract {
+        out: limited,
+        left: limit,
+        right: room,
+    });
+    Ok(Bound::Read(limited))
+}
+
+/// [`select_by_players`] with bounds that the program can compute.
+pub(super) fn select_by_players_bounded(
+    scope: &mut Scope,
+    player: Register,
+    choosers: ChoosingPlayers,
+    candidates: Register,
+    hands: bool,
+    (minimum, maximum): (Bound, Bound),
+) -> (Register, Register) {
+    let relation = scope.emitter.constant(choosers.operand());
+    let minimum = minimum.operand(scope);
+    let maximum = maximum.operand(scope);
+    let hands = scope.emitter.constant(i64::from(hands));
+    operation::apply(
+        scope,
+        ActionKind::PlayersObjectSelection,
+        vec![player, relation, candidates, minimum, maximum, hands],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    let [chosen, unchosen] =
+        [SELECTED_OBJECTS_CAPTURE, UNSELECTED_OBJECTS_CAPTURE].map(|capture_tag| {
+            let out = scope.emitter.register(ValueType::ObjectSet);
+            scope.emitter.capture(CaptureSpec {
+                tag: capture_tag,
+                kind: CaptureKind::ChosenValue,
+                value_type: ValueType::ObjectSet,
+            });
+            scope
+                .emitter
+                .push(Operation::LoadCapture { out, capture_tag });
+            out
+        });
+    (chosen, unchosen)
+}
+
+/// How the action on the joint set is lowered.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one short-lived value for each instruction of a body"
+)]
+enum Emission {
+    /// By the ordinary owner of the instruction.
+    Owner(ir::Instruction),
+    /// A discard of each card (rule 701.9a).
+    Discard(ir::ObjectSet),
+    /// At most one card of each player into that player's library. No library
+    /// gets two cards, so no order is chosen (rule 401.4).
+    OwnLibrary(ir::ObjectSet, ir::MovementDestination),
+}
+
+/// One instruction of the body as an action on the joint set.
+struct Action {
+    emission: Emission,
+    /// The objects leave their zone.
+    departs: bool,
+    /// The action reads the candidates that no player chose.
+    unchosen: bool,
+}
+
+/// One step of a body is one action for all players (rule 608.2e). `may` is a
+/// step that a player who declined the choice does not take.
+fn act(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    binding: u32,
+    choice: &ir::ResultId,
+    instruction: &ir::Instruction,
+    may: bool,
+) -> Lowered<()> {
+    let action = scope
+        .joint_choices
+        .get(&choice.0)
+        .and_then(|joint| joint_action(instruction, binding, choice, joint))
+        // A player who declined does nothing with the other objects.
+        .filter(|action| !(may && action.unchosen));
+    let Some(action) = action else {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("step of a joint choice that is no action on each choice"),
+        ));
+    };
+    match action.emission {
+        Emission::Owner(instruction) => {
+            super::body::lower_instruction(lowering, scope, std::slice::from_ref(&instruction))?;
+        }
+        Emission::Discard(cards) => discard(lowering, scope, &cards)?,
+        Emission::OwnLibrary(cards, destination) => {
+            to_own_library(lowering, scope, &cards, &destination)?;
+        }
+    }
+    // A later instruction cannot read objects that left their zone.
+    if action.departs && action.unchosen {
+        if let Some(joint) = scope.joint_choices.get_mut(&choice.0) {
+            joint.unchosen = None;
+        }
+    } else if action.departs {
+        scope.selections.remove(&choice.0);
+    }
+    Ok(())
+}
+
+/// Discard every card of the set. The proposals of one pass commit together.
+fn discard(lowering: &mut Lowering, scope: &mut Scope, cards: &ir::ObjectSet) -> Lowered<()> {
+    let objects::Objects::Set(set, maximum) = objects::lower_objects(lowering, scope, cards)?
+    else {
+        return Err(lowering.refuse("ObjectSet", cards, NodeCapability::Slot("discarded cards")));
+    };
+    discard_each(scope, set, maximum);
+    Ok(())
+}
+
+/// Discard each card of one set (rule 701.9a).
+pub(super) fn discard_each(scope: &mut Scope, cards: Register, maximum: u16) {
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.require(Capability::DiscardProposal);
+    scope.emitter.open_block();
+    scope.emitter.push(Operation::ProposeEvent {
+        kind: ProposalKind::Discard,
+        inputs: vec![item],
+    });
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: cards,
+        item,
+        maximum,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+}
+
+/// A discard by several players beside other instructions. Each of them
+/// chooses `count` cards of their own hand in turn order, and then all chosen
+/// cards are discarded at the same time (rules 101.4 and 701.9a). A player
+/// with fewer cards discards all of them (rule 609.3).
+///
+/// The choice is the one joint choice of the resolution, so a body that
+/// already has one stays refused.
+///
+/// Work: one scan of the hands of all players and one pass over the chosen
+/// cards.
+pub(super) fn discard_from_hands(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    domain: &ir::PlayerSet,
+    choosers: ChoosingPlayers,
+    count: u16,
+) -> Lowered<()> {
+    if holds_joint_choice(scope) {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            domain,
+            NodeCapability::Engine("second joint choice"),
+        ));
+    }
+    let all = players::turn_order(scope);
+    let hands = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::RegionQuery);
+    scope.emitter.push(Operation::Select {
+        out: hands,
+        selector: SelectorKind::ObjectsInHandsOfPlayers,
+        inputs: vec![all],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    let player = scope.controller();
+    let (chosen, _) = select_by_players(scope, player, choosers, hands, true, (count, count));
+    discard_each(scope, chosen, MAXIMUM_BOUNDED_ITEMS);
+    scope.joint_discard = Some(chosen);
+    Ok(())
+}
+
+/// Each card goes to its owner's library. All cards move as one event.
+fn to_own_library(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    cards: &ir::ObjectSet,
+    destination: &ir::MovementDestination,
+) -> Lowered<()> {
+    objects::lower_objects(lowering, scope, cards)?.each(
+        lowering,
+        scope,
+        |lowering, scope, card| {
+            lowering.field("destination", |lowering| {
+                movement::lower_move(lowering, scope, card, destination, false)
+            })
+        },
+    )
+}
+
+/// Read one instruction of the body for all players. `None` is an instruction
+/// that does not act on the choice of each player.
+fn joint_action(
+    instruction: &ir::Instruction,
+    binding: u32,
+    choice: &ir::ResultId,
+    joint: &JointChoice,
+) -> Option<Action> {
+    let ir::Instruction::Effect { result, operation } = instruction else {
+        return None;
+    };
+    let permanents = joint.permanents.is_some();
+    let owner = |operation: ir::Operation| {
+        Emission::Owner(ir::Instruction::Effect {
+            result: result.clone(),
+            operation,
+        })
+    };
+    let mut operation = operation.clone();
+    let (emission, departs, unchosen) = if let ir::Operation::Move {
+        objects,
+        destination,
+        qualifiers,
+    } = &mut operation
+    {
+        if !qualifiers.is_empty() {
+            return None;
+        }
+        let unchosen = joint_set(objects, binding, choice)?;
+        if !permanents {
+            to_owner(destination, binding);
+        }
+        let emission = if !permanents && joint.single && !unchosen && top_or_bottom(destination) {
+            Emission::OwnLibrary(objects.clone(), destination.clone())
+        } else {
+            owner(operation)
+        };
+        (emission, true, unchosen)
+    } else if let ir::Operation::DiscardObjects { objects } = &mut operation {
+        if !joint.hands {
+            return None;
+        }
+        let unchosen = joint_set(objects, binding, choice)?;
+        (Emission::Discard(objects.clone()), true, unchosen)
+    } else if let ir::Operation::Sacrifice {
+        players,
+        objects,
+        choose: None,
+    } = &mut operation
+    {
+        let own = matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding
+        );
+        if !permanents || !own {
+            return None;
+        }
+        *players = ir::PlayerSet::All;
+        let unchosen = joint_set(objects, binding, choice)?;
+        (owner(operation), true, unchosen)
+    } else if let ir::Operation::Destroy { objects, .. } = &mut operation {
+        if !permanents {
+            return None;
+        }
+        let unchosen = joint_set(objects, binding, choice)?;
+        (owner(operation), true, unchosen)
+    } else if let ir::Operation::SetTapped { objects, .. } = &mut operation {
+        if !permanents {
+            return None;
+        }
+        let unchosen = joint_set(objects, binding, choice)?;
+        (owner(operation), false, unchosen)
+    } else if let ir::Operation::Reveal { objects } = &mut operation {
+        let unchosen = joint_set(objects, binding, choice)?;
+        (owner(operation), false, unchosen)
+    } else {
+        return None;
+    };
+    Some(Action {
+        emission,
+        departs,
+        unchosen,
+    })
+}
+
+fn top_or_bottom(destination: &ir::MovementDestination) -> bool {
+    matches!(
+        destination,
+        ir::MovementDestination::Library {
+            position: ir::LibraryPosition::Top | ir::LibraryPosition::Bottom,
+            order: ir::MovementOrder::DestinationDefault,
+            ..
+        }
+    )
+}
+
+/// Name the joint set that this operand reads. The answer says whether it is
+/// the set of the other candidates.
+fn joint_set(objects: &mut ir::ObjectSet, binding: u32, choice: &ir::ResultId) -> Option<bool> {
+    if let ir::ObjectSet::Selected(result) = objects {
+        return (result.0 == choice.0).then_some(false);
+    }
+    if let ir::ObjectSet::Unselected(result) = objects {
+        return (result.0 == choice.0).then_some(true);
+    }
+    let ir::ObjectSet::One(ir::ObjectRef::ChosenBy {
+        result,
+        chooser: ir::PlayerRef::Bound(chooser),
+    }) = objects
+    else {
+        return None;
+    };
+    if result.0 != choice.0 || chooser.0 != binding {
+        return None;
+    }
+    *objects = ir::ObjectSet::Selected(choice.clone());
+    Some(false)
+}
+
+/// A card in a player's hand or graveyard is that player's own card, so
+/// "under their control" and "to their hand" name its owner.
+fn to_owner(destination: &mut ir::MovementDestination, binding: u32) {
+    let own =
+        |player: &ir::PlayerRef| matches!(player, ir::PlayerRef::Bound(id) if id.0 == binding);
+    if let ir::MovementDestination::Battlefield { controller, .. } = destination
+        && matches!(controller, ir::EntryController::Player(player) if own(player))
+    {
+        *controller = ir::EntryController::Owner;
+    }
+    let hand = if let ir::MovementDestination::Hand { player, arrival } = destination
+        && own(player)
+    {
+        Some(arrival.clone())
+    } else {
+        None
+    };
+    if let Some(arrival) = hand {
+        *destination = ir::MovementDestination::OwnersHand(arrival);
+    }
+}

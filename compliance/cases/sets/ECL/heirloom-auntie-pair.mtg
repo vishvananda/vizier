@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.heirloom-auntie-pair";
+case = "When one Heirloom Auntie dies only the other one triggers, not the one that died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Heirloom Auntie"];
+covers = ["603.2", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "cc9523da-f48e-49ab-9989-a4031dafb426" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+  card oracle "cc9523da-f48e-49ab-9989-a4031dafb426" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A choose for $other choice 0 = ordered [$top];
+}

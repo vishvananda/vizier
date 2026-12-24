@@ -228,7 +228,8 @@ trait ResolutionObjectChoicePredicateZone {
 impl ResolutionObjectChoicePredicateZone for ResolutionObjectChoiceDefinition {
     fn predicate_zone(&self) -> Option<AbilityZone> {
         match &self.predicate {
-            vizier_content_magic::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue => {
+            vizier_content_magic::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+            | vizier_content_magic::TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
                 Some(AbilityZone::Library)
             }
             vizier_content_magic::TargetPredicate::ZoneCards { zone, .. }

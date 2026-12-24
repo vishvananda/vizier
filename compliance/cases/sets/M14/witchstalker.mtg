@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.M14.witchstalker";
+case = "Witchstalker gets one counter for a black and one for a blue spell of an opponent during the turn of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Witchstalker"];
+covers = ["603.2", "122.1a", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { black: 2, colorless: 1, blue: 1, red: 1 };
+  card oracle "a5d3af88-2ca6-4e3d-8b6e-67482136a5c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = B; zone = hand;  }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand;  }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $mine { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $mine targeting $bear;
+  A choose for $mine choice 0 = tap;
+  A pass priority;
+  B cast $murder targeting $bear;
+  A pass priority;
+  B cast $twid targeting $art;
+  B choose for $twid choice 0 = tap;
+  A pass priority;
+  B cast $smelt targeting $art;
+}

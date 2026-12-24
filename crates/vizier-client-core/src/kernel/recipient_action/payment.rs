@@ -16,6 +16,7 @@ pub(super) fn source_matches(offer: &mtg::ManaSourceOffer, source: &action::Mana
         && offer.effect_handle.is_none()
         && offer.ability_ordinal == source.ordinal
         && offer.mana_kind == source.mana
+        && offer.mana_combination == source.mana_combination
         && offer.sacrifice.as_ref().map(|object| object.value) == source.sacrifice
 }
 
@@ -172,6 +173,7 @@ fn prospective(
         source: source.source,
         ability_ordinal: source.ordinal,
         mana_kind: source.mana,
+        mana_combination: source.mana_combination,
         triggered_mana,
     })
 }

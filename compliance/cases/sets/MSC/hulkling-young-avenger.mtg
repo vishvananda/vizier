@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MSC.hulkling-young-avenger";
+case = "Hulkling becomes a 4/4 copy of another creature for a noncreature spell, keeps the ability and copies again, and ignores a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hulkling, Young Avenger"];
+covers = ["603.2", "707.2", "707.9a", "707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "c92f20c4-838d-43a1-8a71-dae205789d94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $r1 { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $r2 { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+  A cast $r1;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $r2;
+  A choose for $card choice 0 = $hero;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

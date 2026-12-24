@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BNG.pharagax-giant";
+case = "A paid tribute gives two counters and no damage, and a declined tribute gives five damage to the opponent only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Pharagax Giant"];
+covers = ["702.104a", "702.104b", "603.4", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "69a134f2-c0c4-496f-b354-8325437af8ca" as $paid { owner = A; zone = hand; }
+  card oracle "69a134f2-c0c4-496f-b354-8325437af8ca" as $unpaid { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $paid hold;
+  A pass priority; B pass priority;
+  A choose for $paid choice 0 = B;
+  B choose for $paid choice 0 = 1;
+  A cast $unpaid hold;
+  A pass priority; B pass priority;
+  A choose for $unpaid choice 0 = B;
+  B choose for $unpaid choice 0 = 0;
+  A pass priority; B pass priority;
+}

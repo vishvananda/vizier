@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.prismari-pledgemage";
+case = "After its controller casts an instant, Prismari Pledgemage attacks despite defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Prismari Pledgemage"];
+covers = ["702.3b", "603.2", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "47ecedec-7bf7-4a3b-ac33-2bf203fa50d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $late { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A attack [$card] at B;
+  A cast $late targeting B hold;
+  A pass priority;
+  B pass priority;
+}

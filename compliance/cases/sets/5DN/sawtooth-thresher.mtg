@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.5DN.sawtooth-thresher";
+case = "Sawtooth Thresher enters with a counter for each of four colors and trades two of them for plus four plus four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Sawtooth Thresher"];
+covers = ["702.44a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3a8f382e-0bc6-4e79-87e2-9f99d907d234" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

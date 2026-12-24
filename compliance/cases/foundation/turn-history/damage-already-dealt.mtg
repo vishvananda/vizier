@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.turn_history.damage_already_dealt";
+case = "Damage dealt again equals the damage the creature was already dealt this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-damage-already-dealt"];
+covers = ["120.3", "608.2h", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8c5a6c0e-53a3-4fc4-bb6e-c52f4d0e9490" as $whip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $first { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting $first hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A activate $whip ability printed 1 targeting $first hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

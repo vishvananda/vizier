@@ -67,6 +67,7 @@ pub(in crate::game) fn assert_deathtouch_sets_lethal_assignment_and_damage_prove
     damage_triggers::collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )
@@ -76,6 +77,7 @@ pub(in crate::game) fn assert_deathtouch_sets_lethal_assignment_and_damage_prove
     damage_triggers::collect(
         engine.rules_query(),
         &damage,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )

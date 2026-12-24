@@ -46,10 +46,11 @@ import sys
 import tempfile
 import time
 
+import supported_pack
+
 CHECK = 'conformance'
 CASES = 'compliance/cases'
 ADAPTER = 'vizier-compliance-adapter'
-OFFICIAL_PACK = Path('fixtures/cardpacks/supported-playtest.vzc')
 LANES = {'release': ('target/release', 'fast-prebuilt', ('--release',)),
          'fast': ('target/fast', 'fast-optimized-prebuilt', ('--profile', 'fast'))}
 PLAYER_VIEW = '--player-view'
@@ -153,8 +154,9 @@ def suite_cases(root, corpus, adapter, environment):
 
 def prepare_oracle_pack(root, corpus, adapter, environment, log, timeout):
     """Pin the gate's published pack for the selected cases and their re-measurements."""
-    path = corpus / 'oracle-base.vzc'
-    shutil.copyfile(root / OFFICIAL_PACK, path)
+    source = root / supported_pack.pack_path(root)
+    path = corpus / ('oracle-base' if source.is_dir() else 'oracle-base.vzc')
+    supported_pack.copy(source, path)
     command = (str(adapter), '--oracle-pack', str(path), 'check-published-pack')
     log.write('$ ' + ' '.join(command) + '\n')
     log.flush()
@@ -285,7 +287,7 @@ def check_all(root, base, log_path, *, environment=None, timeout=3600):
             if not found:
                 # Both boundaries, as the gate's conformance stage runs them (`verify.py`).
                 command = ('bash', 'scripts/run-conformance.sh', LANES[profile][1], PLAYER_VIEW,
-                           '--oracle-pack', str(root / OFFICIAL_PACK))
+                           '--oracle-pack', str(root / supported_pack.pack_path(root)))
                 found = run(command, root, environment, log, timeout, log_path.with_suffix('.measurements.jsonl'))
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             log.write(f'conformance could not run: {error}\n')

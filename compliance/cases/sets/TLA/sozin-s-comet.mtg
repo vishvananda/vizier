@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.sozin-s-comet";
+case = "Sozin's Comet gives firebending 5 to the caster's creature, and not to a creature taken from the opponent afterwards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Sozin's Comet"];
+covers = ["702.189a", "611.2c", "500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "bc0da02c-2b85-4ddc-9ce0-63934dd14164" as $card { owner = A; zone = hand; }
+  card oracle "a5ae75de-0dff-44bf-9dc6-5895ab3ae731" as $fealty { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $stolen { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A cast $fealty choosing { target_group 1 = [$stolen]; target_group 2 = []; };
+  A attack [$mine, $stolen] at B hold;
+  A pass priority; B pass priority;
+  A cast $fault hold choosing { variable x = 3; };
+  A pass priority; B pass priority;
+}

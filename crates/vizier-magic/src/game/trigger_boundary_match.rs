@@ -16,6 +16,26 @@ pub(super) fn started(transition: &BoundaryTransition) -> Option<BoundaryOccurre
 }
 
 pub(super) fn matches(step: TriggerStep, part: ScheduledPart) -> bool {
-    let (phase, step) = crate::game::activation_timing::content_step(step);
-    part == step.map_or(ScheduledPart::Phase(phase), ScheduledPart::Step)
+    crate::game::activation_timing::step_begins(step, part)
+}
+
+#[test]
+fn postcombat_phase_kind_matches_each_occurrence() {
+    let step = TriggerStep::PostcombatMainPhase;
+    let phases = [
+        PhaseKind::PrecombatMain,
+        PhaseKind::Combat,
+        PhaseKind::PostcombatMain,
+        PhaseKind::Combat,
+        PhaseKind::PostcombatMain,
+        PhaseKind::Ending,
+    ];
+    assert_eq!(
+        phases.map(|phase| matches(step, ScheduledPart::Phase(phase))),
+        [false, false, true, false, true, false]
+    );
+    assert!(!matches(
+        step,
+        ScheduledPart::Step(crate::state::StepKind::EndOfCombat)
+    ));
 }

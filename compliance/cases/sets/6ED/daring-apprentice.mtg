@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.6ED.daring-apprentice";
+case = "The Apprentice taps and is sacrificed to counter the Shock of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Daring Apprentice"];
+covers = ["602.2b", "701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "863ad4b8-094b-46b3-b6cd-0640e1f01d6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $shock;
+}

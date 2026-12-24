@@ -5,8 +5,15 @@
   "collector_numbers": [
     "4"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.sacrifice_observer.creature_accept",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.EOC.szarel-genesis-shepherd",
+    "set.EOC.szarel-genesis-shepherd-ground-block",
+    "set.EOC.szarel-genesis-shepherd-unblocked"
+  ]
 }

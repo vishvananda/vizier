@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GTC.smite";
+case = "Smite destroys the attacking creature that was blocked, and not the other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Smite"];
+covers = ["509.1h", "115.1a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $free { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "367379f2-e1e4-48e7-b2c0-1003de55adbe" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$blocked, $free] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $blocked];
+  A pass priority;
+  B cast $card targeting $blocked hold;
+  B pass priority;
+  A pass priority;
+}

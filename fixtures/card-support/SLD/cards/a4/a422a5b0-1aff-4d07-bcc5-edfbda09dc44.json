@@ -5,8 +5,17 @@
   "collector_numbers": [
     "728"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage_trigger.dies_in_damage",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.SLD.themberchaud",
+    "set.SLD.themberchaud-exert",
+    "set.SLD.themberchaud-exert-ground",
+    "set.SLD.themberchaud-exert-legal",
+    "set.SLD.themberchaud-not-exerted"
+  ]
 }

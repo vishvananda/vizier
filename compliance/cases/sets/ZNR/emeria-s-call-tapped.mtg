@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZNR.emeria-s-call-tapped";
+case = "Declining the payment, the land enters tapped and no life is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Emeria's Call // Emeria, Shattered Skyclave"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "6ec2a242-9068-4ee2-8ac8-8341cc570f56" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+  A choose for $card choice 0 = 1;
+}

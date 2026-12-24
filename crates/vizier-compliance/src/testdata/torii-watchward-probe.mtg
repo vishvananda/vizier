@@ -10,7 +10,10 @@ covers = ["702.20a", "702.46a", "603.3d", "608.2b"];
 definitions {}
 
 state {
-  mana A = { black: 2, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   card "Torii Watchward" as $watchward { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Torii Watchward" as $vigilant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Torii Watchward" as $declined { owner = A; controller = A; zone = battlefield; }

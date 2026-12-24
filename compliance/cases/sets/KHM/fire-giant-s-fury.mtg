@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.fire-giant-s-fury";
+case = "An unblocked 5/5 Giant deals 5 damage and exiles exactly five cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Fire Giant's Fury"];
+covers = ["702.19b", "613.4c", "603.7a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e5f83bfc-ff74-4bb9-82c8-a07fedc6e916" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A attack [$giant] at B;
+}

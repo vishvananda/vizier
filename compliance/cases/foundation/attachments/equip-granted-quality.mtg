@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.attachments.equip_granted_quality";
+case = "A granted equip ability with a quality attaches and is an equip ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-equip-granted-quality"];
+covers = ["613.1f", "702.6a", "702.6c", "702.6d"];
+
+state {
+  mana A = {};
+  card oracle "ca411184-3413-492c-ab87-08c9fa1d4806" as $gwyn { owner = A; controller = A; zone = battlefield; }
+  card oracle "bfe06fb5-83b5-4212-86f8-947dfba15b26" as $lance { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $lance ability granted $gwyn slot 1 targeting $gwyn hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

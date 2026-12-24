@@ -5,8 +5,16 @@
   "collector_numbers": [
     "87"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.NEO.assassin-s-ink",
+    "set.NEO.assassin-s-ink-artifact",
+    "set.NEO.assassin-s-ink-enchantment",
+    "set.NEO.assassin-s-ink-full"
+  ]
 }

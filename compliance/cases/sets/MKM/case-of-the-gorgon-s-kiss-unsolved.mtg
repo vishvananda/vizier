@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.case-of-the-gorgon-s-kiss-unsolved";
+case = "With only two creature cards put into graveyards the Kiss is not solved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Case of the Gorgon's Kiss"];
+covers = ["719.3a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1 }; mana B = {};
+  card oracle "a89f9072-cf06-429f-a9b8-c11b5731ddd3" as $card { owner = A; zone = hand; }
+  card oracle "19b4cf0b-e1e4-4e50-80bc-673bc6ef8bb8" as $ox { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $ox;
+  A cast $card;
+  A choose for $card choice 0 = $ox;
+  A pass priority; B pass priority;
+  A cast $s2 targeting $c1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+}

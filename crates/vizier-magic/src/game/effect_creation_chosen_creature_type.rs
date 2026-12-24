@@ -24,6 +24,7 @@ pub(super) fn mutation(
                 | ProgramCaptureValue::Color(_)
                 | ProgramCaptureValue::BasicLandType(_)
                 | ProgramCaptureValue::Int(_)
+                | ProgramCaptureValue::ObjectSet(_)
                 | ProgramCaptureValue::Object(_)
                 | ProgramCaptureValue::Target(_) => None,
             }

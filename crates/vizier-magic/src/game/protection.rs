@@ -2,15 +2,28 @@
 #[path = "protection_quality_tests.rs"]
 pub(super) mod tests;
 
-use vizier_content_magic::ColorSet;
+use vizier_content_magic::{ColorSet, RegionCardType, Supertype, TokenDefinition};
 use vizier_core::ObjectId;
+use vizier_rules::{ObjectNumber, ObjectPredicate};
 
+use super::evaluator::{PredicateInput, predicate_holds};
 use super::{EngineFault, query::RulesQuery};
 use crate::CardPack;
 use crate::state::{
-    CharacteristicRules, DamageEvent, DamageRecipient, MagicState, ObjectReference, ObjectRole,
-    Representation, derive_characteristics_shared,
+    CharacteristicRules, DamageEvent, DamageRecipient, MagicState, ObjectQuality, ObjectReference,
+    ObjectRole, Representation, derive_characteristics_shared,
 };
+
+/// The source a protection quality reads.
+#[derive(Clone, Copy)]
+pub(super) enum ProtectionSource<'a> {
+    Object(&'a ObjectReference),
+    /// An Aura token that is not created yet.
+    Token(&'a TokenDefinition),
+}
+
+/// Answers whether the source of one test has an object quality.
+type ObjectQualityTest<'a> = &'a dyn Fn(&ObjectQuality) -> Result<bool, EngineFault>;
 
 pub(super) fn protected_from_source(
     state: &MagicState,
@@ -41,7 +54,7 @@ pub(super) fn protected_from_qualities(
     rules: &CharacteristicRules,
     target: ObjectId,
     colors: ColorSet,
-    source_types: ProtectionSourceTypes,
+    source: ProtectionSource<'_>,
 ) -> Result<bool, EngineFault> {
     if state
         .objects()
@@ -52,12 +65,33 @@ pub(super) fn protected_from_qualities(
     }
     let grants = crate::state::protection_grants(state, pack.catalog(), rules, target)
         .map_err(|_| EngineFault::Characteristics)?;
-    Ok(protection_matches_typed(
+    if grants.is_empty() {
+        return Ok(false);
+    }
+    let source_types = match source {
+        ProtectionSource::Object(source) => reference_protection_types(state, pack, rules, source)?,
+        ProtectionSource::Token(token) => ProtectionSourceTypes {
+            artifact: pack
+                .catalog()
+                .registries
+                .card_types
+                .id_for("Artifact")
+                .is_some_and(|id| token.type_line.card_types.contains(&id)),
+            instant: false,
+        },
+    };
+    protection_matches_typed(
         &grants,
         colors,
         source_types,
         None,
-    ))
+        &|quality| match source {
+            ProtectionSource::Object(source) => {
+                object_quality_holds(RulesQuery::new(state, pack, rules), source, quality, colors)
+            }
+            ProtectionSource::Token(token) => token_quality_holds(pack, token, quality),
+        },
+    )
 }
 
 pub(super) fn protection_prevents_attachment(
@@ -101,12 +135,14 @@ fn protected_from_damage_source(
     if grants.is_empty() {
         return Ok(false);
     }
-    Ok(protection_matches_typed(
+    let colors = query.damage_source_colors(source)?;
+    protection_matches_typed(
         &grants,
-        query.damage_source_colors(source)?,
+        colors,
         reference_protection_types(state, query.pack, query.characteristic_rules, source)?,
         None,
-    ))
+        &|quality| object_quality_holds(query, source, quality, colors),
+    )
 }
 
 fn protection_matches_source(
@@ -117,15 +153,21 @@ fn protection_matches_source(
     source: &ObjectReference,
     attachment_source: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
-    let source_colors = reference_colors(state, pack, rules, source)?;
     let grants = crate::state::protection_grants(state, pack.catalog(), rules, target)
         .map_err(|_| EngineFault::Characteristics)?;
-    Ok(protection_matches_typed(
+    if grants.is_empty() {
+        return Ok(false);
+    }
+    let colors = reference_colors(state, pack, rules, source)?;
+    protection_matches_typed(
         &grants,
-        source_colors,
+        colors,
         reference_protection_types(state, pack, rules, source)?,
         attachment_source,
-    ))
+        &|quality| {
+            object_quality_holds(RulesQuery::new(state, pack, rules), source, quality, colors)
+        },
+    )
 }
 
 /// Whether any of `grants` protects from a source of `source_colors`, an
@@ -135,7 +177,8 @@ pub(super) fn protection_matches(
     source_colors: ColorSet,
     source_is_artifact: bool,
     attachment_source: Option<ObjectId>,
-) -> bool {
+    object: ObjectQualityTest<'_>,
+) -> Result<bool, EngineFault> {
     // The combat-blocking source is a permanent, not an instant. This
     // wrapper also preserves the existing artifact and color unit checks.
     protection_matches_typed(
@@ -146,28 +189,252 @@ pub(super) fn protection_matches(
             instant: false,
         },
         attachment_source,
+        object,
     )
 }
 
+/// The one place that matches a grant to a source. Damage, attachment,
+/// blocking and targeting each reach it (rules 702.16b to 702.16f). One
+/// test runs for each grant until one matches.
 fn protection_matches_typed(
     grants: &[crate::state::ProtectionGrant],
     source_colors: ColorSet,
     source_types: ProtectionSourceTypes,
     attachment_source: Option<ObjectId>,
-) -> bool {
-    grants.iter().any(|grant| {
-        (match grant.quality {
-            crate::state::ProtectionQuality::Color(color) => source_colors.contains(color),
+    object: ObjectQualityTest<'_>,
+) -> Result<bool, EngineFault> {
+    for grant in grants {
+        if grant.source_attachment_exempt && grant.source == attachment_source {
+            continue;
+        }
+        let matched = match &grant.quality {
+            crate::state::ProtectionQuality::Color(color) => source_colors.contains(*color),
             crate::state::ProtectionQuality::Multicolored => source_colors.bits().count_ones() >= 2,
             crate::state::ProtectionQuality::Artifacts => source_types.artifact,
             crate::state::ProtectionQuality::Instants => source_types.instant,
-        }) && !(grant.source_attachment_exempt && grant.source == attachment_source)
+            crate::state::ProtectionQuality::Objects(quality) => object(quality)?,
+        };
+        if matched {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether the object that has a source's characteristics satisfies
+/// `quality` (rule 702.16b). An ability has its source's, and a source that
+/// left its zone answers from its last known information (rule 608.2h).
+pub(super) fn object_quality_holds(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    quality: &ObjectQuality,
+    colors: ColorSet,
+) -> Result<bool, EngineFault> {
+    let (source, role) = query.damage_source_reference(source)?;
+    if matches!(role, ObjectRole::Emblem { .. }) {
+        // No type, supertype, subtype or token status, and mana value 0.
+        return quality_holds(&quality.predicate, colors, &|atom| {
+            Ok(matches!(
+                atom,
+                ObjectPredicate::Compare {
+                    number: ObjectNumber::ManaValue,
+                    comparison,
+                    value,
+                } if comparison.holds(0, *value)
+            ))
+        });
+    }
+    let inputs = quality
+        .subtypes
+        .iter()
+        .map(|word| PredicateInput::SubtypeName(word))
+        .collect::<Vec<_>>();
+    quality_holds(&quality.predicate, colors, &|atom| {
+        predicate_holds(&query, &source, atom, &inputs, &[])
+            .map_err(|_| EngineFault::Characteristics)
+    })
+}
+
+/// A token definition's answer, for an Aura token that attaches as it is
+/// created and so has no object yet.
+fn token_quality_holds(
+    pack: &CardPack,
+    token: &TokenDefinition,
+    quality: &ObjectQuality,
+) -> Result<bool, EngineFault> {
+    let catalog = pack.catalog();
+    quality_holds(&quality.predicate, token.colors, &|atom| match atom {
+        ObjectPredicate::CardTypes(mask) => Ok(RegionCardType::ALL
+            .into_iter()
+            .filter(|kind| kind.runtime_bit() & mask != 0)
+            .filter_map(|kind| pack.region_card_type_id(kind))
+            .any(|id| token.type_line.card_types.contains(&id))),
+        ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag)
+            .map(|supertype| {
+                catalog
+                    .registries
+                    .supertypes
+                    .id_for(supertype.oracle_name())
+                    .is_some_and(|id| token.type_line.supertypes.contains(&id))
+            })
+            .ok_or(EngineFault::AbilityDefinition),
+        ObjectPredicate::Subtype(input) => quality
+            .subtypes
+            .get(usize::from(*input))
+            .map(|word| {
+                catalog
+                    .registries
+                    .subtypes
+                    .id_for(word)
+                    .is_some_and(|id| token.type_line.subtypes.contains(&id))
+            })
+            .ok_or(EngineFault::AbilityDefinition),
+        ObjectPredicate::Token => Ok(true),
+        ObjectPredicate::Compare {
+            number: ObjectNumber::ManaValue,
+            comparison,
+            value,
+        } => catalog
+            .cost_mana_value(token.mana_cost, 0)
+            .map(|mana_value| comparison.holds(mana_value, *value))
+            .ok_or(EngineFault::AbilityDefinition),
+        ObjectPredicate::All(_)
+        | ObjectPredicate::Any(_)
+        | ObjectPredicate::Not(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::ManaSpentFrom { .. } => Err(EngineFault::AbilityDefinition),
+    })
+}
+
+/// Combines the atoms of a quality. Color atoms read `colors`, the colors
+/// that the fixed color qualities read of this source.
+fn quality_holds(
+    predicate: &ObjectPredicate,
+    colors: ColorSet,
+    atom: &dyn Fn(&ObjectPredicate) -> Result<bool, EngineFault>,
+) -> Result<bool, EngineFault> {
+    Ok(match predicate {
+        ObjectPredicate::All(members) => {
+            for member in members {
+                if !quality_holds(member, colors, atom)? {
+                    return Ok(false);
+                }
+            }
+            true
+        }
+        ObjectPredicate::Any(members) => {
+            for member in members {
+                if quality_holds(member, colors, atom)? {
+                    return Ok(true);
+                }
+            }
+            false
+        }
+        ObjectPredicate::Not(member) => !quality_holds(member, colors, atom)?,
+        ObjectPredicate::Colors(mask) => colors.bits() & mask != 0,
+        ObjectPredicate::Colorless => colors.bits() == 0,
+        ObjectPredicate::Compare {
+            number,
+            comparison,
+            value,
+        } => match number {
+            ObjectNumber::ManaValue => atom(predicate)?,
+            ObjectNumber::ColorCount => {
+                comparison.holds(i64::from(colors.bits().count_ones()), *value)
+            }
+            ObjectNumber::Power | ObjectNumber::Toughness | ObjectNumber::PowerPlusToughness => {
+                return Err(EngineFault::AbilityDefinition);
+            }
+        },
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Token => atom(predicate)?,
+        ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::CardName(_) => return Err(EngineFault::AbilityDefinition),
     })
 }
 
 /// Use actual source characteristics, even when the source is an ability's
 /// source object or no longer exists and must be read from last-known state.
-pub(super) fn reference_protection_types(
+fn reference_protection_types(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
@@ -200,6 +467,10 @@ pub(super) fn reference_protection_types(
             if let Representation::Ability { source, .. } = &object.representation {
                 return reference_protection_types(state, pack, rules, source);
             }
+            // An emblem has no types and no colors (rule 114.3).
+            if matches!(object.representation, Representation::Emblem { .. }) {
+                return Ok(ProtectionSourceTypes::default());
+            }
             derive_characteristics_shared(state, pack.catalog(), rules, *id)
                 .map(|current| from_current(&current))
                 .map_err(|_| EngineFault::Characteristics)
@@ -230,6 +501,8 @@ pub(super) fn prevent_damage(
     mut damage: DamageEvent,
 ) -> Result<Option<DamageEvent>, EngineFault> {
     for assignment in &mut damage.assignments {
+        let unpreventable =
+            super::damage_prevention_prohibition::holds_for(&query, &assignment.source);
         let restricted = !assignment.combat
             && super::damage_interception_policy::forbids_creature_interception(
                 &query,
@@ -237,21 +510,27 @@ pub(super) fn prevent_damage(
             );
         let mut recipients = Vec::with_capacity(assignment.recipients.len());
         for recipient in assignment.recipients.iter().copied() {
-            let prevented = match recipient {
-                DamageRecipient::Object { object, .. } => {
-                    (!restricted
-                        || !super::damage_interception_policy::is_creature(&query, object)?)
-                        && protected_from_damage_source(query, state, object, &assignment.source)?
-                }
-                DamageRecipient::Player { game, player, .. } => {
-                    game == query.address().game
-                        && super::rule_query_effect::player_has_rule(
-                            query,
-                            player,
-                            super::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
-                        )
-                }
-            };
+            let prevented = !unpreventable
+                && match recipient {
+                    DamageRecipient::Object { object, .. } => {
+                        (!restricted
+                            || !super::damage_interception_policy::is_creature(&query, object)?)
+                            && protected_from_damage_source(
+                                query,
+                                state,
+                                object,
+                                &assignment.source,
+                            )?
+                    }
+                    DamageRecipient::Player { game, player, .. } => {
+                        game == query.address().game
+                            && super::rule_query_effect::player_has_rule(
+                                query,
+                                player,
+                                super::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
+                            )
+                    }
+                };
             if prevented {
                 let (amount, by) = match recipient {
                     DamageRecipient::Object { object, amount } => {
@@ -301,6 +580,9 @@ pub(super) fn reference_colors(
                 .ok_or(EngineFault::Characteristics)?;
             if let Representation::Ability { source, .. } = &object_state.representation {
                 return reference_colors(state, pack, rules, source);
+            }
+            if matches!(object_state.representation, Representation::Emblem { .. }) {
+                return Ok(ColorSet::default());
             }
             derive_characteristics_shared(state, pack.catalog(), rules, *object)
                 .map(|current| current.colors)

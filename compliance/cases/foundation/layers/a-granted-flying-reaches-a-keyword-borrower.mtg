@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers.a_granted_flying_reaches_a_keyword_borrower";
+case = "A keyword borrower flies while an opposing creature flies only through another permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["509.1b", "613.1f", "613.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "17f2342b-4dd8-445a-a7c1-4a15a5688294" as $shifter { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "94b703c4-5584-4913-8365-7e9f2f535c2d" as $levitation { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  B attack [$bears] at A hold;
+  A block [$shifter -> $bears];
+}

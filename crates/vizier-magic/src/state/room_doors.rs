@@ -178,6 +178,34 @@ pub(crate) fn room_faces(
     .then_some(faces)
 }
 
+/// The abilities that a source index selects candidates from. A Room
+/// permanent can have the abilities of each half (rule 709.5), and its
+/// copiable values name the first half only. The evaluation reads the
+/// abilities of the unlocked doors.
+pub(crate) fn candidate_ability_ids<'a>(
+    object: &'a super::ObjectState,
+    catalog: &'a vizier_content_magic::DefinitionCatalog,
+    rules: &super::CharacteristicRules,
+) -> Result<std::borrow::Cow<'a, [vizier_content_magic::AbilityDefId]>, super::CharacteristicError>
+{
+    let abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
+    if !matches!(object.role, super::ObjectRole::Permanent(_)) {
+        return Ok(abilities);
+    }
+    let Some(faces) = room_faces(object, catalog) else {
+        return Ok(abilities);
+    };
+    let mut abilities = abilities.into_owned();
+    for face in faces.iter().filter_map(|face| catalog.face(*face)) {
+        for ability in &face.abilities {
+            if !abilities.contains(ability) {
+                abilities.push(*ability);
+            }
+        }
+    }
+    Ok(std::borrow::Cow::Owned(abilities))
+}
+
 pub(crate) fn apply(
     object: &super::ObjectState,
     catalog: &vizier_content_magic::DefinitionCatalog,

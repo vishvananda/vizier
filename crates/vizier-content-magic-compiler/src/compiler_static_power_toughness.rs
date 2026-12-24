@@ -1,7 +1,4 @@
-use crate::{
-    AbilityAst, EffectSpec, ManaColor, PermanentType, StaticControllerScope,
-    StaticPermanentSelector,
-};
+use crate::{ManaColor, PermanentType, StaticControllerScope, StaticPermanentSelector};
 
 #[cfg(test)]
 pub(crate) fn compile_static_fixture(text: &str, type_line: &str) -> crate::CompiledAbility {
@@ -14,7 +11,7 @@ pub(crate) fn compile_static_fixture(text: &str, type_line: &str) -> crate::Comp
         "oracle_text": text,
     });
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let mut card = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
+    let mut card = crate::compiler::compile_oracle_fixture(&source.to_string(), &ruleset)
         .unwrap_or_else(|coverage| panic!("compile {text}: {:?}", coverage.diagnostics));
     assert_eq!(card.abilities.len(), 1, "{text}");
     card.abilities.pop().expect("static ability")
@@ -29,31 +26,10 @@ pub(crate) fn assert_attached_graveyard_count_support() {
     attached_graveyard_count::assert_support();
 }
 
-pub(crate) fn global_source_counter_pump(
-    counter: crate::CounterKind,
-    power: i64,
-    toughness: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Primitive(
-            crate::EffectPrimitive::ScaleCharacteristicsByCounters {
-                changes: crate::CharacteristicValues {
-                    values: [power, toughness],
-                    keys: std::marker::PhantomData,
-                },
-                counter,
-                selector: creature_selector(None),
-                count_source: crate::ability_spec::CounterCountSource::Source,
-            },
-        )),
-        "static.modify_power_toughness_by_source_counters",
-        "continuous.source_counter_power_toughness",
-    )
-}
-
 pub(super) fn creature_selector(color: Option<ManaColor>) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![PermanentType::Creature],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -62,9 +38,10 @@ pub(super) fn creature_selector(color: Option<ManaColor>) -> StaticPermanentSele
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: crate::StaticObjectRelation::Any,
+        predicate: None,
     }
 }

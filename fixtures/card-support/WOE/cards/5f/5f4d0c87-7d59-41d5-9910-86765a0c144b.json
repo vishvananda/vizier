@@ -6,8 +6,17 @@
     "150",
     "353"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.WOE.song-of-totentanz",
+    "set.WOE.song-of-totentanz-block",
+    "set.WOE.song-of-totentanz-block-other",
+    "set.WOE.song-of-totentanz-mine",
+    "set.WOE.song-of-totentanz-theirs"
+  ]
 }

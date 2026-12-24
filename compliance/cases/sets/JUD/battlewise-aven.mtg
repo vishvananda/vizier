@@ -8,7 +8,8 @@ tags = ["set:JUD", "Battlewise Aven", "flying", "threshold", "graveyard", "power
 covers = ["702.9a", "702.57a", "613.4a", "702.7a", "510.1", "608.2c"];
 
 state {
-  mana A = { red: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Battlewise Aven" as $aven { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

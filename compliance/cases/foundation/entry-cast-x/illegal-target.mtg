@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entry_cast_x.illegal_target";
+case = "A departed target cannot receive damage from Ajani's Anguish";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-illegal-target"];
+covers = ["107.3m", "400.7", "603.3", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4a37f4a0-2869-4f81-b51b-4c3e7e0e0671" as $source { owner = A; zone = hand; }
+  mana A = { red: 3, blue: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $victim;
+  A cast $bounce targeting $victim hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

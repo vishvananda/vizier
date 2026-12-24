@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.game_actions.time_travel_ability";
+case = "Rotating Fireplace time travels its own time counter from an activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "game-actions", "persistence:game-actions-time-travel-ability"];
+covers = ["701.56a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f07a8c8d-73a1-44cc-9313-05f3bcf1a67c" as $fireplace { owner = A; controller = A; zone = battlefield; counters = {"time": 1}; }
+  card oracle "f07a8c8d-73a1-44cc-9313-05f3bcf1a67c" as $other { owner = B; controller = B; zone = battlefield; counters = {"time": 1}; }
+  mana A = { colorless: 4 };
+}
+
+actions {
+  A activate $fireplace ability printed 3;
+  A choose for $fireplace choice 0 = true;
+  checkpoint;
+  A choose for $fireplace choice 0 = true;
+}

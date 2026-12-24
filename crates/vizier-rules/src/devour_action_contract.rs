@@ -17,3 +17,19 @@ pub(super) const fn contract() -> ActionContract {
         per_item_work: 1,
     }
 }
+
+/// As `contract`, with the quality of what is devoured as a third number.
+pub(super) const fn named() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target, ValueType::Int, ValueType::Int],
+        ..contract()
+    }
+}
+
+/// The entry answers give the count, so no number is an input.
+pub(super) const fn per_devoured() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target],
+        ..contract()
+    }
+}

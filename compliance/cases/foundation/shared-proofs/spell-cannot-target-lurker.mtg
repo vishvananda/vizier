@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.shared_proofs.spell_cannot_target_lurker";
+case = "A spell cannot target a creature that spells cannot target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "targeting"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4aedbbaf-b6ae-4bf0-84eb-31b0b28cfdfa" as $lurker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $lurker;
+}

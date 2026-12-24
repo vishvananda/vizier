@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.THB.alseid-of-life-s-bounty-lifelink";
+case = "Alseid gains its controller one life when it deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Alseid of Life's Bounty"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d371031e-78be-4964-b521-b1eaa22a5480" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ZEN.mindless-null-without";
+case = "Mindless Null cannot block when only the opponent has the needed creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Mindless Null"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "22ff4e16-5c66-4076-94cc-32c281d42f03" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $att];
+}

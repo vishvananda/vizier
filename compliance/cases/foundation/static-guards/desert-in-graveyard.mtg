@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_guards.desert_in_graveyard";
+case = "Solitary Camel has lifelink for a Desert card in the graveyard alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-guards"];
+covers = ["604.1", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "2eac0c6a-b289-4b75-9571-59869e62d180" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  B block [];
+}

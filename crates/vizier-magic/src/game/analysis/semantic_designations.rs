@@ -28,8 +28,8 @@ pub type SemanticDesignation = DesignationState<
 
 /// A use belongs to the recorded graveyard incarnation, even when that
 /// incarnation is now one of the graph's public last-known witnesses.
-pub(super) fn graveyard_activation(value: &SemanticDesignation) -> bool {
-    value.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER
+pub(super) fn granted_activation(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER
         && value.slot == 0
         && matches!(value.value, TypedValue::AbilityDefinition(_))
         && matches!(value.source, SemanticCostSource::Object(_))
@@ -39,12 +39,60 @@ pub(super) fn graveyard_activation(value: &SemanticDesignation) -> bool {
         )
 }
 
+pub(super) fn combat_opponent(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::combat_opponents::MARKER
+        && value.slot == 0
+        && matches!(value.value, TypedValue::Object(_))
+        && matches!(value.source, SemanticCostSource::Object(source) if value.value != TypedValue::Object(source))
+        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+}
+
+/// The planeswalker or battle that an attacker was declared to attack, beside
+/// the record of its defending player.
+pub(super) fn declared_permanent(value: &SemanticDesignation) -> bool {
+    value.kind == crate::state::DECLARED_DEFENDER
+        && matches!(
+            value.slot,
+            crate::game::player_relations::PLANESWALKER_ATTACKED
+                | crate::game::player_relations::BATTLE_ATTACKED
+        )
+        && matches!(value.value, TypedValue::Object(_))
+        && matches!(
+            value.source,
+            SemanticCostSource::Rule(crate::game::attack_eligibility::DECLARE_ATTACKERS)
+        )
+        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+}
+
+/// A source of the mana that paid for the spell that a permanent was.
+pub(super) fn mana_source(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::casting_mana::MARKER
+        && value.slot == crate::game::casting_mana::SOURCE_SLOT
+        && matches!(value.value, TypedValue::Object(_))
+        && value.source == SemanticCostSource::Rule(crate::game::casting_mana::RULE)
+        && value.duration == Duration::Permanent
+}
+
+/// A mode that an ability of this object chose.
+pub(super) fn chosen_mode(value: &SemanticDesignation) -> bool {
+    value.kind == crate::game::modes_chosen::MARKER
+        && matches!(value.value, TypedValue::AbilityDefinition(_))
+        && matches!(value.source, SemanticCostSource::Object(_))
+        && matches!(
+            value.duration,
+            Duration::UntilEndOfTurn(_) | Duration::Permanent
+        )
+}
+
 pub(super) fn trigger_limit(value: &SemanticDesignation) -> bool {
     value.kind == crate::game::trigger_once_each_turn::MARKER
         && value.slot == 0
         && matches!(value.value, TypedValue::AbilityDefinition(_))
         && matches!(value.source, SemanticCostSource::Object(_))
-        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+        && matches!(
+            value.duration,
+            Duration::UntilEndOfTurn(_) | Duration::Permanent
+        )
 }
 
 pub(super) fn validate(
@@ -81,6 +129,9 @@ pub(super) fn validate(
             && value.duration == Duration::Permanent
             && value.source
                 == crate::state::RulesSource::Rule(crate::game::prepared::PREPARATION_RULE);
+        if crate::state::perpetual::is_record(value.kind) {
+            continue;
+        }
         let supported = match &value.value {
             TypedValue::BasicLandType(_) => value.kind == LAND,
             TypedValue::Color(_) => value.kind == COLOR,
@@ -93,14 +144,50 @@ pub(super) fn validate(
                             == crate::state::RulesSource::Rule(crate::game::prowl::RULE))
             }
             TypedValue::CardType(_) => value.kind == crate::state::CHOSEN_CARD_TYPE_DESIGNATION,
+            TypedValue::CardName(_) => value.kind == crate::state::CHOSEN_CARD_NAME_DESIGNATION,
             TypedValue::Integer(level) => {
-                (value.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION
-                    && (0..=3).contains(&level.get())
+                (value.kind == crate::state::CAST_COSTS_DESIGNATION
+                    && crate::game::cast_costs::valid_record(level.get())
                     && value.slot == 0
                     && value.duration == Duration::Permanent
                     && value.source
-                        == crate::state::RulesSource::Rule(crate::state::room_doors::ROOM_RULE))
+                        == crate::state::RulesSource::Rule(crate::game::cast_costs::RULE))
+                    || (value.kind == crate::state::KICKER_DESIGNATION
+                        && u32::try_from(level.get()).is_ok()
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::kicker_record::RULE))
+                    || (value.kind == crate::state::CAST_X_DESIGNATION
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(
+                                crate::game::kicker_record::CAST_X_RULE,
+                            ))
+                    || (value.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION
+                        && (0..=3).contains(&level.get())
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::room_doors::ROOM_RULE))
                     || value.kind == INTEGER
+                    || (value.kind == crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent)
+                    || (value.kind == crate::state::ring::TEMPTATIONS
+                        && level.get() > 0
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::ring::RULE))
+                    || (value.kind == crate::game::casting_mana::MARKER
+                        && value.duration == Duration::Permanent
+                        && crate::game::casting_mana::valid_record(
+                            &value.value,
+                            value.slot,
+                            &value.source,
+                        ))
                     || (value.kind == CLASS
                         && u32::try_from(level.get()).is_ok()
                         && value.slot == 0
@@ -111,6 +198,14 @@ pub(super) fn validate(
             TypedValue::Player(_) => {
                 value.kind == PLAYER
                     || value.kind == BLOCK_HISTORY
+                    || ((value.kind == crate::state::DECLARED_DEFENDER
+                        || value.kind == crate::state::ATTACKED_PLAYER)
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && value.source
+                            == crate::state::RulesSource::Rule(
+                                crate::game::attack_eligibility::DECLARE_ATTACKERS,
+                            ))
                     || (value.kind == EXERTED
                         && value.slot == 0
                         && value.source
@@ -217,6 +312,15 @@ pub(super) fn validate(
                         && matches!(value.duration, Duration::UntilEndOfTurn(_))
                         && value.source
                             == crate::state::RulesSource::Rule(crate::game::spectacle::RULE))
+                    || (value.kind == crate::state::MANA_HASTE_DESIGNATION
+                        && *prepared
+                        && value.slot == 0
+                        && matches!(
+                            value.duration,
+                            Duration::Permanent | Duration::UntilEndOfTurn(_)
+                        )
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::game::mana::MANA_HASTE_RULE))
                     || (value.kind == crate::state::SADDLED_DESIGNATION
                         && *prepared
                         && value.slot == 0
@@ -229,26 +333,63 @@ pub(super) fn validate(
                 if crate::game::attachment_information::valid_record(value) {
                     continue;
                 }
-                (value.kind == crate::state::craft::MATERIAL_DESIGNATION
-                    && value.duration == Duration::Permanent
+                (value.kind == crate::state::DECLARED_DEFENDER
+                    && matches!(
+                        value.slot,
+                        crate::game::player_relations::PLANESWALKER_ATTACKED
+                            | crate::game::player_relations::BATTLE_ATTACKED
+                    )
+                    && matches!(value.duration, Duration::UntilEndOfTurn(_))
                     && value.source
-                        == crate::state::RulesSource::Rule(crate::state::RuleTag(702_167)))
+                        == crate::state::RulesSource::Rule(
+                            crate::game::attack_eligibility::DECLARE_ATTACKERS,
+                        ))
+                    || (value.kind == crate::game::combat_opponents::MARKER
+                        && value.slot == 0
+                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && matches!(&value.source,crate::state::RulesSource::Object(source) if source != reference))
+                    || (value.kind == crate::game::casting_mana::MARKER
+                        && value.duration == Duration::Permanent
+                        && crate::game::casting_mana::valid_record(
+                            &value.value,
+                            value.slot,
+                            &value.source,
+                        ))
+                    || (value.kind == crate::state::ring::BEARER
+                        && matches!(reference, ObjectReference::Live(_))
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::ring::RULE))
+                    || (value.duration == Duration::Permanent
+                        && crate::state::exile_record::entry_rule(value.kind).is_some_and(|rule| {
+                            value.source == crate::state::RulesSource::Rule(rule)
+                        }))
                     || (matches!(reference, ObjectReference::LastKnown(_))
                         && (value.kind == INFORMATION
                             || (value.kind == PREPARED_SOURCE && preparation)))
             }
             TypedValue::AbilityDefinition(_) => {
-                value.kind == crate::game::activation::ACTIVATION_MARKER
-                    || (value.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER
+                crate::game::ability_resolutions::per_ability_use(value.kind)
+                    || (value.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER
                         && value.slot == 0
                         && matches!(value.source, crate::state::RulesSource::Object(_))
                         && matches!(
                             value.duration,
                             Duration::UntilEndOfTurn(_) | Duration::WhileSource(_)
                         ))
+                    || (value.kind == crate::game::modes_chosen::MARKER
+                        && matches!(
+                            value.duration,
+                            Duration::UntilEndOfTurn(_) | Duration::Permanent
+                        )
+                        && matches!(value.source, crate::state::RulesSource::Object(_)))
                     || (value.kind == crate::game::trigger_once_each_turn::MARKER
                         && value.slot == 0
-                        && matches!(value.duration, Duration::UntilEndOfTurn(_))
+                        && matches!(
+                            value.duration,
+                            Duration::UntilEndOfTurn(_) | Duration::Permanent
+                        )
                         && matches!(value.source, crate::state::RulesSource::Object(_)))
                     || (value.kind == crate::game::craft_activated::USED
                         && value.slot == 0
@@ -257,7 +398,6 @@ pub(super) fn validate(
             }
             TypedValue::Component(_)
             | TypedValue::CardDefinition(_)
-            | TypedValue::CardName(_)
             | TypedValue::KeywordAbility(_)
             | TypedValue::Rule(_) => false,
         };
@@ -284,6 +424,12 @@ pub(super) fn duration(
             created_during,
             ..
         }
+        | Duration::DuringNextTurn {
+            game,
+            flow,
+            created_during,
+            ..
+        }
         | Duration::UntilNextStep {
             game,
             flow,
@@ -297,6 +443,7 @@ pub(super) fn duration(
         Duration::Permanent
         | Duration::UntilControllerUntap(_)
         | Duration::WhileSource(_)
+        | Duration::WhileSourceControlled(_)
         | Duration::MiracleReveal { .. }
         | Duration::WhileSourceRemainsTapped { .. }
         | Duration::UntilEvent(_)
@@ -324,6 +471,8 @@ pub(super) fn duration(
         | Duration::UntilNextStep { .. }
         | Duration::UntilControllerUntap(_)
         | Duration::WhileSource(_)
+        | Duration::WhileSourceControlled(_)
+        | Duration::DuringNextTurn { .. }
         | Duration::ForecastReveal { .. }
         | Duration::MiracleReveal { .. }
         | Duration::UntilEvent(_)

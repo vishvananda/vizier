@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.mana3.woodlot_keeps_a_counter";
+case = "Hickory Woodlot stays while a depletion counter remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["605.1a", "605.3b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "26259c65-8f4e-42a6-b8a7-f65c36d35c4d" as $woodlot { owner = A; controller = A; zone = battlefield; counters = {"depletion": 2}; }
+  mana A = {};
+}
+
+actions {
+  A activate $woodlot ability printed 2;
+}

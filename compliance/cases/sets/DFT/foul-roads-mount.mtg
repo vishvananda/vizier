@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.foul-roads-mount";
+case = "Foul Roads enters untapped with your Mount, and its Pilot token alone saddles a Mount with saddle 2, which then gets its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Foul Roads"];
+covers = ["614.1c", "602.5d", "702.171a", "702.171b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d4e4c8a5-e97b-4295-a403-d17834f73502" as $card { owner = A; zone = hand; }
+  card oracle "d4e4c8a5-e97b-4295-a403-d17834f73502" as $road { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $spell { owner = A; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A activate $road ability printed 3;
+  A activate $mount ability printed 3 choosing { sacrifice = $created_token_1; };
+  A cast $spell;
+  A attack [$mount] at B;
+}

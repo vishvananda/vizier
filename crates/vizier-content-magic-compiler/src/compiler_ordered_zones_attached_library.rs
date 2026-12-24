@@ -27,7 +27,7 @@ pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
     Some(lower_program())
 }
 
-pub(super) fn lower_program() -> Program {
+pub(crate) fn lower_program() -> Program {
     let attached = Register::new(0, ValueType::Target);
     let owner = Register::new(1, ValueType::Player);
     let library = Register::new(2, ValueType::Region);
@@ -104,7 +104,7 @@ fn lower_position_effects(spec: &AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use vizier_rules::{ActionKind, Operation};
 
     pub(crate) fn shattered_ego_oracle_compiles() {
         let source = serde_json::json!({
@@ -133,7 +133,10 @@ pub(crate) mod tests {
             "card_faces": []
         });
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let compiled = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
+        let source = serde_json::from_value(source).expect("card source");
+        let compiled = crate::OracleGrammarCompiler::shared()
+            .expect("grammar")
+            .compile(&source, &ruleset)
             .unwrap_or_else(|coverage| panic!("Shattered Ego coverage: {coverage:#?}"));
         let ability = compiled
             .abilities
@@ -141,9 +144,10 @@ pub(crate) mod tests {
             .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
             .expect("attached-library activation");
         assert!(ability.spec.targets.is_empty());
-        assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::PositionAttachedObjectInLibrary { from_top: 3 }]
-        );
+        assert!(matches!(ability.program.operations.as_slice(), [
+            Operation::ConstInt { out, value: 3 },
+            Operation::ApplyAction { kind: ActionKind::PositionAttachedObjectInLibrary, inputs, continuation_slot: None, item_bound: 1 },
+            Operation::Return,
+        ] if inputs == &vec![*out]));
     }
 }

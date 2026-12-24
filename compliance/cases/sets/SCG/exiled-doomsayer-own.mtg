@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SCG.exiled-doomsayer-own";
+case = "Casting face down still costs three, and turning your own creature face up costs two more than its morph cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Exiled Doomsayer"];
+covers = ["702.37c", "702.37e", "601.2f", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6 };
+  mana B = {};
+  card oracle "7a4c2d47-3489-4e56-b38b-de2dddd942ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $morph { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GTC.dying-wish";
+case = "When the creature dies the target player loses its last power and the Aura player gains as much";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Dying Wish"];
+covers = ["603.6c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "302407c8-0842-4f8e-a5aa-5c11a69851c4" as $card { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $spider;
+  A cast $murder targeting $spider;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

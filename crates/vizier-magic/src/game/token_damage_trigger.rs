@@ -6,6 +6,8 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 pub(super) struct Input<'a, 'q> {
     pub query: RulesQuery<'q>,
     pub damage: &'a DamageEvent,
+    /// The excess damage to each damaged permanent (rule 120.10).
+    pub excess: &'a std::collections::BTreeMap<ObjectId, i64>,
     pub caused_by: EventSeq,
     pub source: ObjectId,
     pub controller: PlayerId,
@@ -17,6 +19,7 @@ pub(super) fn collect(input: Input<'_, '_>) -> Result<(), EngineFault> {
     let Input {
         query,
         damage,
+        excess: _,
         caused_by,
         source,
         controller,

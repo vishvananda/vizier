@@ -5,8 +5,14 @@
   "collector_numbers": [
     "279"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.CHK.minamo-school-at-water-s-edge",
+    "set.CHK.minamo-school-at-water-s-edge-mana"
+  ]
 }

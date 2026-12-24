@@ -14,7 +14,7 @@ pub(super) fn export(
         .designations
         .iter()
         .filter(|record| {
-            if record.kind != crate::game::activation::ACTIVATION_MARKER {
+            if !crate::game::ability_resolutions::per_ability_use(record.kind) {
                 return true;
             }
             match &record.source {

@@ -44,6 +44,11 @@ pub(in crate::game) fn retained_boundary<O, C>(
     if let Some(boundary) = super::chosen_pump::boundary(program, values) {
         return Some(boundary);
     }
+    if values.is_empty()
+        && let Some(boundary) = uncaptured_boundary(program)
+    {
+        return Some(boundary);
+    }
     if matches!(
         values,
         [TypedValue::Integer(tag), TypedValue::Object(_)]
@@ -153,8 +158,13 @@ pub(in crate::game) fn retained_boundary<O, C>(
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
             | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::Choose { .. }
             | Operation::CheckedSubtractFloorZero { .. }
             | Operation::CheckedAdd { .. }
@@ -162,6 +172,7 @@ pub(in crate::game) fn retained_boundary<O, C>(
             | Operation::CompareInt { .. }
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::CheckedMultiply { .. }
             | Operation::ProposeEvent { .. }
             | Operation::ProposeEventWithResult { .. }
@@ -170,6 +181,13 @@ pub(in crate::game) fn retained_boundary<O, C>(
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::If { .. }
             | Operation::ForEach { .. }
@@ -179,6 +197,41 @@ pub(in crate::game) fn retained_boundary<O, C>(
         }
     }
     None
+}
+
+/// A schedule that keeps nothing discloses nothing, so the other instructions
+/// of its producer need no proof: only the boundary that its last one names.
+fn uncaptured_boundary(program: &Program) -> Option<ScheduleBoundaryKind> {
+    let [
+        ..,
+        Operation::ApplyAction {
+            kind: ActionKind::ScheduleProgram,
+            inputs,
+            continuation_slot: None,
+            item_bound: 1,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    let [ability, boundary] = inputs.as_slice() else {
+        return None;
+    };
+    // A capture of the producer can belong to its continuous effect alone, so
+    // the captures of the producer prove nothing about the empty payload.
+    if ability.value_type != ValueType::Ability || !program.parameters.contains(ability) {
+        return None;
+    }
+    program.operations.iter().find_map(|operation| {
+        if let Operation::ConstScheduleBoundary { out, value } = operation
+            && out == boundary
+        {
+            Some(*value)
+        } else {
+            None
+        }
+    })
 }
 
 fn record_literal(

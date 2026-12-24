@@ -11,6 +11,8 @@ pub(super) struct HiddenFence {
     libraries: BTreeMap<PlayerId, Vec<ObjectId>>,
     known_cards: BTreeSet<(Vec<CardComponentId>, CardDefId)>,
     announced_cast: Option<crate::game::cost_query_regions::library_cast::AnnouncedLibraryCast>,
+    /// The library that stays when the cost takes cards from the top.
+    paid_library: Option<(PlayerId, Vec<ObjectId>)>,
 }
 
 impl HiddenFence {
@@ -63,6 +65,7 @@ impl HiddenFence {
             announced_cast: crate::game::cost_query_regions::library_cast::announced(
                 engine, viewer,
             ),
+            paid_library: crate::game::additional_cost::library_top::library_after_cost(engine),
         }
     }
 
@@ -70,6 +73,10 @@ impl HiddenFence {
         self.libraries.iter().all(|(player, cards)| {
             let after = engine.objects_in(engine.location(ZoneKind::Library, Some(*player)));
             after == cards
+                || self
+                    .paid_library
+                    .as_ref()
+                    .is_some_and(|(payer, kept)| payer == player && kept.as_slice() == after)
                 || self.announced_cast.as_ref().is_some_and(|cast| {
                     cast.owner == *player && cast.permits_library(cards, after, engine)
                 })

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.sigrid-god-favored-god";
+case = "Damage from a God creature to Sigrid is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Sigrid, God-Favored"];
+covers = ["702.16e", "702.7b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "84d37104-2681-42c1-9d19-91a2ebe6a435" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f6a4298c-3d9d-43e1-b32c-b168c02ad503" as $god { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+}
+
+actions {
+  B attack [$god] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $god];
+}

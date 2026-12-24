@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$ring.zone = B.graveyard;
+$fervor.zone = B.graveyard;
+$seal.zone = B.graveyard;
+$spare.zone = battlefield;
+$created_token_1.name = "Space Marine Devastator";
+$created_token_2.name = "Space Marine Devastator";
+$created_token_1.power = 3;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $spare];
+stack.objects = [];

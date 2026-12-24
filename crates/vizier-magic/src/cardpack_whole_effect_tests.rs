@@ -33,10 +33,10 @@ const FAMILIES: &[(ActionKind, &str)] = &[
     ),
     (ActionKind::CopyTargetSpell, "Library Spell"),
     (ActionKind::TargetHandDiscardByChooser, "Library Spell"),
-    (ActionKind::ReassignSpellTarget, "Library Spell"),
+    (ActionKind::RetargetStackObject, "Library Spell"),
     (ActionKind::AttachTargetToTarget, "Library Spell"),
     (ActionKind::ChooseTappedState, "Library Spell"),
-    (ActionKind::ReassignSpellTarget, "Library Device"),
+    (ActionKind::RetargetStackObject, "Library Device"),
     (ActionKind::AttachTargetToTarget, "Library Device"),
     (ActionKind::ChooseTappedState, "Library Device"),
     (ActionKind::MayCastCreatureCardFaceDown, "Library Device"),
@@ -125,6 +125,19 @@ fn extra_life(program: &mut Program, before: bool) {
         .insert(Capability::LifeChangeProposal);
 }
 
+/// A chosen discard can wait between other effects, because the position of
+/// its decision is recorded.
+fn staged(kind: ActionKind) -> bool {
+    kind == ActionKind::TargetHandDiscardByChooser
+}
+
+fn refuses(result: &Result<CardPack, CardPackError>) -> bool {
+    matches!(
+        result,
+        Err(CardPackError::UnsupportedResolutionInvocation { .. })
+    )
+}
+
 #[test]
 fn standalone_legacy_families_reject_surrounding_effects() {
     let pack = pack();
@@ -137,8 +150,13 @@ fn standalone_legacy_families_reject_surrounding_effects() {
                 &mut catalog.programs[usize::try_from(id.index()).unwrap()],
                 before,
             );
+            let result = admit(&pack, catalog, id);
+            if staged(kind) {
+                assert!(result.is_ok(), "{kind:?}, {name}, before={before}");
+                continue;
+            }
             assert!(
-                matches!(admit(&pack, catalog, id),
+                matches!(result,
                 Err(CardPackError::UnsupportedResolutionInvocation { ability: found, program })
                     if found == ability && program == id),
                 "{kind:?}, {name}, before={before}"
@@ -200,11 +218,9 @@ fn legacy_isolation_distinguishes_branches_from_sequences() {
         program
             .operations
             .insert(1, second_action(&program.operations[0]));
-        assert!(
-            matches!(
-                admit(&pack, catalog, id),
-                Err(CardPackError::UnsupportedResolutionInvocation { .. })
-            ),
+        assert_eq!(
+            refuses(&admit(&pack, catalog, id)),
+            !staged(kind),
             "sequential {kind:?}, {name}"
         );
         let (mut catalog, _, id) = fixture(&pack, kind, name);
@@ -240,8 +256,12 @@ fn legacy_actions_cannot_hide_in_modal_or_payment_programs() {
             definition.programs.resolution = Some(draw);
             if site == 0 {
                 definition.mode_choice = Some(Box::new(ModeChoiceDefinition {
+                    chooser: vizier_content_magic::ModeChooser::default(),
+                    branch: None,
+                    unchosen: None,
                     allow_repetition: false,
                     commander_both: false,
+                    maximum_condition: None,
                     spree_costs: Vec::new(),
                     awaken: None,
                     cleave: None,
@@ -273,11 +293,9 @@ fn legacy_actions_cannot_hide_in_modal_or_payment_programs() {
                     alternate_program: (site == 2).then_some(id),
                 }));
             }
-            assert!(
-                matches!(
-                    admit(&pack, catalog, id),
-                    Err(CardPackError::UnsupportedResolutionInvocation { .. })
-                ),
+            assert_eq!(
+                refuses(&admit(&pack, catalog, id)),
+                site != 0 || !staged(kind),
                 "{kind:?}, {name}, site={site}"
             );
         }
@@ -286,11 +304,7 @@ fn legacy_actions_cannot_hide_in_modal_or_payment_programs() {
 
 #[test]
 fn chosen_discard_retains_its_sacrifice_trigger_owner() {
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("published catalog remains admitted");
+    let pack = crate::bench_boards::pack();
     let ability = pack.abilities(pack.id_for_name("Mindstab Thrull").unwrap())[0].id;
     let program = pack
         .catalog()

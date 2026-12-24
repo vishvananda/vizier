@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NCC.vivid-creek-native";
+case = "Vivid Creek makes its own color and keeps both charge counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Vivid Creek"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2da7c49f-cc1e-45d9-9cbf-067e92b0daef" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $u;
+}

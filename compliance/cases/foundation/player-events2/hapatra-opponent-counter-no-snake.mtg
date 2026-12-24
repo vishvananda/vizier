@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_events2.hapatra_opponent_counter_no_snake";
+case = "Hapatra ignores a -1/-1 counter that another player puts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["122.6", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "a8ddea1c-8d80-49c1-a5b4-630d5e51d66e" as $hapatra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4eafe158-abff-43e9-aeae-596430c5ce21" as $scar { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { black: 1 };
+}
+
+actions {
+  B cast $scar targeting $bears;
+}

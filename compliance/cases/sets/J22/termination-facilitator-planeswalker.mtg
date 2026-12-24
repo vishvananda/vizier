@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J22.termination-facilitator-planeswalker";
+case = "A planeswalker of the opponent with a bounty counter is destroyed when it is dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Termination Facilitator"];
+covers = ["122.1", "120.3c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "56edd306-8676-49c4-b3c3-5ff840536c3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $jace;
+  A cast $spear targeting $jace;
+}

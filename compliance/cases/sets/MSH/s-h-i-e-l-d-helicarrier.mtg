@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.s-h-i-e-l-d-helicarrier";
+case = "The Helicarrier enters and creates exactly two 1/1 white Soldier creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "S.H.I.E.L.D. Helicarrier"];
+covers = ["603.6a", "111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "0f2335bf-6a13-4483-997a-fd19d30c4d48" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

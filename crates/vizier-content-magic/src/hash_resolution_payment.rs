@@ -1,7 +1,8 @@
 //! Canonical payment costs retain their stable tags, including reflexive companions.
 use super::{
     CanonicalHasher, hash_option_ability_zone, hash_option_dense_id,
-    hash_resolution_number_expression, hash_resolution_selection, hash_trigger_player,
+    hash_resolution_number_expression, hash_resolution_selection, hash_selection_predicate,
+    hash_trigger_player,
 };
 
 pub(super) fn hash_resolution_payment(
@@ -27,11 +28,20 @@ pub(super) fn hash_resolution_payment(
             minimum,
             reflexive_ordinal,
         } => super::reflexive_payment::player(hash, *counter, *minimum, *reflexive_ordinal),
+        crate::ResolutionPaymentCost::CostList { mana, parts } => {
+            hash.tag(29);
+            super::hash_option_dense_id(hash, *mana);
+            super::additional_costs::hash(hash, parts);
+        }
         crate::ResolutionPaymentCost::Fixed(cost) => {
             hash.tag(1);
             hash.u32(cost.index());
         }
         crate::ResolutionPaymentCost::AnyAmount => hash.tag(2),
+        crate::ResolutionPaymentCost::AnyLife { optional } => {
+            hash.tag(30);
+            hash.bool(*optional);
+        }
         crate::ResolutionPaymentCost::SourceCounters { counter, amount } => {
             hash.tag(8);
             hash.i64(counter.runtime_tag());
@@ -85,6 +95,27 @@ pub(super) fn hash_resolution_payment(
                 hash.i64(counter.runtime_tag());
             }
         }
+        crate::ResolutionPaymentCost::MoveSelectedCards {
+            zone,
+            owner,
+            object,
+            count,
+            destination,
+        } => {
+            hash.tag(28);
+            hash_option_ability_zone(hash, Some(*zone));
+            hash.tag(match owner {
+                crate::TargetOwnerRelation::Any => 1,
+                crate::TargetOwnerRelation::SourceController => 2,
+                crate::TargetOwnerRelation::OpponentOfSourceController => 3,
+            });
+            hash.bool(object.is_some());
+            if let Some(object) = object {
+                hash_selection_predicate(hash, object);
+            }
+            hash.u32(u32::from(*count));
+            hash_option_ability_zone(hash, Some(*destination));
+        }
         crate::ResolutionPaymentCost::DiscardCards { count } => {
             hash.tag(4);
             hash.u32(u32::from(*count));
@@ -122,6 +153,11 @@ pub(super) fn hash_resolution_payment(
             hash.u32(cost.index());
             hash.i64(counter.runtime_tag());
             hash.u32(u32::from(*life));
+        }
+        crate::ResolutionPaymentCost::FixedPlayerCounters { counter, amount } => {
+            hash.tag(26);
+            hash.i64(counter.runtime_tag());
+            hash.u32(u32::from(*amount));
         }
         crate::ResolutionPaymentCost::Life { amount } => {
             hash.tag(7);

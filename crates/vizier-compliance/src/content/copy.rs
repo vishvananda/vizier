@@ -28,7 +28,6 @@ pub(super) fn structured_static(
             active_zones: vec![vizier_content_magic::AbilityZone::Battlefield],
             effects: vec![EffectSpec::EntersAsCopy {
                 permanent_type: permanent_type_operand(permanent_type)?,
-                add_card_type: None,
                 copy_colors: boolean_operand(copy_colors)?,
                 retain_companion_ability: boolean_operand(retain_companion_ability)?,
             }],

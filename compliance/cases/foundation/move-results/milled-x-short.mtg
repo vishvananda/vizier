@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.move_results.milled_x_short";
+case = "Liliana's Indignation with X above the library size mills every card and counts them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "move-results"];
+covers = ["107.3a", "608.2h", "701.17a", "701.17b"];
+
+state {
+  card oracle "c724dd2e-c62d-4a20-a1b9-54264d0b811a" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first;
+  }
+  mana A = { black: 1, colorless: 5 };
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 5; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

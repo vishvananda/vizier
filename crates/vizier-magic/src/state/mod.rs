@@ -19,11 +19,14 @@ pub(crate) mod characteristics;
 pub(crate) mod class_level;
 mod conditional_duration_effect_index;
 mod content_validation;
+mod copy_layers;
+mod created_watcher_index;
 mod event_pinned_validation;
 pub(crate) use event_pinned_validation::validate_pinned_event;
 pub(crate) mod craft;
 mod day_night;
 mod day_night_entry;
+pub(crate) mod exile_record;
 pub(crate) mod leveler;
 pub(crate) mod retained_static;
 pub use dungeon_progress::actions as dungeon_actions;
@@ -50,8 +53,10 @@ mod entity_permanent_mapping;
 mod entity_representation_mapping;
 mod entity_turn_mapping;
 mod forecast_reveal;
+mod mana_pick;
 mod miracle_reveal;
 pub use entity_turn_mapping::{MappedTurn, TurnMapError, TurnMapper, TurnMappingResult};
+pub use mana_pick::{ManaCombination, ManaPick};
 mod devour_hash;
 mod evaluated_proposal;
 mod evaluation;
@@ -63,8 +68,11 @@ mod evaluation_clash;
 mod evaluation_damage;
 mod evaluation_hash;
 mod evaluation_object_selection;
+pub use evaluation_object_selection::SelectionTest;
+mod evaluation_players_selection;
 mod evaluation_public_library_piles;
 mod evaluation_simultaneous_sacrifice;
+pub use evaluation_players_selection::{PlayerObjectAnswer, PlayersObjectSelectionInstruction};
 pub use evaluation_public_library_piles::{PublicLibraryPilePhase, PublicLibraryPileRequest};
 pub use evaluation_simultaneous_sacrifice::{
     SacrificeAnswer, SacrificeDomains, SacrificePreparation, SimultaneousSacrificeInstruction,
@@ -100,6 +108,7 @@ pub(crate) use graph_validation::{
 pub(crate) mod celebration;
 pub(crate) mod citys_blessing;
 pub(crate) mod enduring_story;
+pub(crate) mod ring;
 mod sneak_choices;
 mod web_slinging;
 pub use web_slinging::WEB_SLINGING_CAST;
@@ -132,6 +141,7 @@ mod hash_key_day_night;
 mod history_family;
 #[cfg(test)]
 mod history_mayhem_tests;
+mod history_move;
 mod history_observation;
 mod ids;
 pub(crate) mod imprint;
@@ -153,7 +163,9 @@ pub(crate) use last_known_store::LastKnownStore;
 mod opening_hand;
 pub(crate) mod opponent_counter_condition;
 mod outside_game;
+pub(crate) mod perpetual;
 mod planeswalker_damage;
+mod player_tally;
 #[cfg(any(test, feature = "performance-harness"))]
 pub mod profile;
 #[cfg(feature = "scan-profiling")]
@@ -213,6 +225,8 @@ pub use prowl::ProwlCost;
 pub use spectacle::SpectacleCost;
 mod warp;
 pub use warp::WarpCost;
+mod second_kicker;
+pub use second_kicker::SecondKickerPayment;
 mod value;
 
 pub use build::*;
@@ -229,8 +243,11 @@ pub(crate) use content_validation::validate_card_like_content;
 pub(crate) use content_validation::validate_characteristics;
 pub(crate) use content_validation::validate_designations as validate_designation_content;
 pub use content_validation::{StateContentError, validate_pinned_content};
+pub(crate) use created_watcher_index::{
+    CREATED_NEXT_SCHEDULE, CREATED_WATCH_SCHEDULE, CreatedWatcherIndexCache,
+};
 pub use entity::*;
-pub use evaluated_proposal::{EvaluatedProposal, EvaluatedZoneMove};
+pub use evaluated_proposal::{EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove};
 pub use evaluation::*;
 pub use evaluation_clash::*;
 pub use evaluation_damage::*;
@@ -245,6 +262,7 @@ pub use game_records::*;
 #[doc(hidden)]
 pub use game_relations::{GameRelations, GameRelationsMut};
 pub use history_family::*;
+pub use history_move::HistoryMove;
 pub use history_observation::*;
 pub use ids::*;
 pub use instance_access::{FlowAccessError, FlowContext};
@@ -252,6 +270,7 @@ pub use instance_access::{FlowAccessError, FlowContext};
 pub use merkle_hash::IncrementalStateHash;
 pub use opening_hand::{OpeningHandState, OpeningHandStatus};
 pub(crate) use planeswalker_damage::{LOYALTY_COUNTER, reduce_loyalty};
+pub use player_tally::PlayerTally;
 pub use proposal::*;
 pub(crate) use proposal_effect_index::ProposalEffectIndexCache;
 pub use region::*;

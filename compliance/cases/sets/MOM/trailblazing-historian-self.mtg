@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.trailblazing-historian-self";
+case = "Trailblazing Historian cannot target itself with its haste ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Trailblazing Historian"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "399770b9-eab7-4512-aa1d-65c5bd81094f" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $cub { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $cub;
+  A activate $card ability printed 2 targeting $card;
+}

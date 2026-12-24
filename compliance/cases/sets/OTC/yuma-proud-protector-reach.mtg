@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTC.yuma-proud-protector-reach";
+case = "A Desert put into the graveyard makes a token that blocks a flier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Yuma, Proud Protector"];
+covers = ["603.6c", "702.17b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "b8a0b967-3b5b-46f5-830b-5c8f1037784a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $des { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $dr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $u { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $u targeting $des;
+  B attack [$dr] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $dr];
+}

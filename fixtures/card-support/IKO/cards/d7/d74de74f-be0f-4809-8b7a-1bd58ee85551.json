@@ -5,8 +5,16 @@
   "collector_numbers": [
     "138"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.IKO.tentative-connection",
+    "set.IKO.tentative-connection-full",
+    "set.IKO.tentative-connection-reduced",
+    "set.IKO.tentative-connection-theirs"
+  ]
 }

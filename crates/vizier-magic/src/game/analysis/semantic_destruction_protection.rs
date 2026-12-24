@@ -20,6 +20,8 @@ pub enum SemanticDestructionProtectionOption {
     UmbraArmor(AnalysisHandle),
     AuraIndestructible(AnalysisHandle),
     DamageRemoval(SemanticEffectHandle),
+    /// The shield counters of the permanent that would be destroyed.
+    ShieldCounter(AnalysisHandle),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,17 +55,25 @@ pub(in crate::game::analysis) fn bind_option(
             .and_then(|effect| handles.get(&effect).copied())
             .ok_or(invalid)
     };
-    let aura = || bind(option.source.ok_or(invalid)?);
+    let permanent = || bind(option.source.ok_or(invalid)?);
     Ok(match option.kind {
         ReplacementChoiceKind::Regeneration => Protection::Regeneration(effect()?),
-        ReplacementChoiceKind::UmbraArmor => Protection::UmbraArmor(aura()?),
-        ReplacementChoiceKind::AuraIndestructible => Protection::AuraIndestructible(aura()?),
+        ReplacementChoiceKind::UmbraArmor => Protection::UmbraArmor(permanent()?),
+        ReplacementChoiceKind::AuraIndestructible => Protection::AuraIndestructible(permanent()?),
         ReplacementChoiceKind::DestructionRemoveDamage => Protection::DamageRemoval(effect()?),
+        ReplacementChoiceKind::ShieldCounter => Protection::ShieldCounter(permanent()?),
         ReplacementChoiceKind::SkipDraw
         | ReplacementChoiceKind::SkipTurn
         | ReplacementChoiceKind::LifeGainWithDraw
+        | ReplacementChoiceKind::LifeGainAsLoss
+        | ReplacementChoiceKind::LifeGainPrevented
         | ReplacementChoiceKind::DeathExile
-        | ReplacementChoiceKind::DeathReturnToHand => return Err(invalid),
+        | ReplacementChoiceKind::DeathReturnToHand
+        | ReplacementChoiceKind::DeathToLibrary
+        | ReplacementChoiceKind::CountMultiplied
+        | ReplacementChoiceKind::CountIncreased
+        | ReplacementChoiceKind::CountHalved
+        | ReplacementChoiceKind::CountOfTokens => return Err(invalid),
     })
 }
 
@@ -113,6 +123,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
         | InFlightSubject::TriggerPlacement(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::OpeningHand => return Ok(None),
     };
     let handles = effect_handles(engine)?;

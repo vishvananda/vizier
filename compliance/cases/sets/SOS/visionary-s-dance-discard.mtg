@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOS.visionary-s-dance-discard";
+case = "Discarding Visionary's Dance for two mana puts one of the top two library cards into the hand and the other into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Visionary's Dance"];
+covers = ["602.2b", "702.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "c9f35490-462a-4c8f-9d8b-d8abca6596f7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3;
+      card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2;
+      card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1;
+    }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $l2;
+}

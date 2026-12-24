@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RNA.screaming-shield";
+case = "The equipped creature gets plus zero plus three and taps to mill three cards from the target player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Screaming Shield"];
+covers = ["702.6a", "613.4c", "602.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "9c0aba12-4460-4150-b74f-93f5f8006cf5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $fourth; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $x;
+  A activate $x ability printed 1 targeting B;
+}

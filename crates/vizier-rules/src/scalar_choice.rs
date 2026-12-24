@@ -11,9 +11,64 @@ pub enum ScalarChoiceKind {
     LandType,
     CreatureType,
     CounterKind,
+    /// One of this many instructions, named by its place in the printed
+    /// order (rule 608.2d).
+    Branch(u8),
+    /// One of some colors, as in "add {R} or {G}" (rule 106.6a). Bit `i` of
+    /// the mask admits the color at place `i` of the WUBRG order.
+    ColorSubset(u8),
+    /// The instructions of a printed list that can be carried out now (rule
+    /// 608.2d). Bit `i` of the mask admits the instruction at place `i`. A
+    /// choice with no admitted instruction asks nothing.
+    BranchSubset(u8),
+    /// Any player of the game (rule 608.2d).
+    Player,
+    /// An opponent of the chooser (rule 102.3).
+    Opponent,
+    /// A number of energy counters that the chooser can pay (rule 118.3).
+    EnergyAmount,
+    /// An amount of life that the chooser can pay (rule 119.4).
+    LifeAmount,
+    /// Any player of the game, drawn at random.
+    RandomPlayer,
+    /// An opponent of the chooser, drawn at random.
+    RandomOpponent,
+    /// Any player of the game but the chooser, as in "choose another
+    /// player" (rules 102.1 and 608.2d). A teammate is another player.
+    OtherPlayer,
 }
 
+/// The fewest and the most instructions that one choice can offer.
+pub const BRANCH_OPTIONS: std::ops::RangeInclusive<u8> = 2..=8;
+/// The tag of a branch domain is this number plus its count.
+const BRANCH_TAG: u8 = 16;
+/// A choice among some colors offers at least one and not all five.
+pub const COLOR_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 1..=30;
+/// The tag of a color subset is this number plus its mask.
+const COLOR_SUBSET_TAG: u8 = 32;
+/// The most instructions of a list whose possible ones are offered.
+pub const MAXIMUM_POSSIBLE_BRANCHES: u8 = 7;
+/// Bit `i` admits the instruction at place `i`, up to the maximum.
+pub const BRANCH_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 0..=127;
+/// The tag of a branch subset is this number plus its mask.
+const BRANCH_SUBSET_TAG: u8 = 64;
+
 impl ScalarChoiceKind {
+    /// Whether the game draws the answer, so that no player is asked.
+    #[must_use]
+    pub const fn by_chance(self) -> bool {
+        matches!(self, Self::RandomPlayer | Self::RandomOpponent)
+    }
+    /// The domain that the decision kind of a choice reads from this set of
+    /// options: a random choice of a player draws from the players offered.
+    #[must_use]
+    pub const fn drawn_as(self, kind: DecisionKind) -> Self {
+        match (self, kind) {
+            (Self::Player, DecisionKind::PlayerAtRandom) => Self::RandomPlayer,
+            (Self::Opponent, DecisionKind::PlayerAtRandom) => Self::RandomOpponent,
+            _ => self,
+        }
+    }
     #[must_use]
     pub const fn tag(self) -> u8 {
         match self {
@@ -25,6 +80,16 @@ impl ScalarChoiceKind {
             Self::LandType => 7,
             Self::CounterKind => 8,
             Self::CreatureType => 5,
+            Self::Player => 9,
+            Self::Opponent => 10,
+            Self::EnergyAmount => 11,
+            Self::LifeAmount => 12,
+            Self::RandomPlayer => 13,
+            Self::RandomOpponent => 14,
+            Self::OtherPlayer => 15,
+            Self::Branch(count) => BRANCH_TAG + count,
+            Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
+            Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
         }
     }
     #[must_use]
@@ -38,19 +103,39 @@ impl ScalarChoiceKind {
             7 => Some(Self::LandType),
             8 => Some(Self::CounterKind),
             5 => Some(Self::CreatureType),
+            9 => Some(Self::Player),
+            10 => Some(Self::Opponent),
+            11 => Some(Self::EnergyAmount),
+            12 => Some(Self::LifeAmount),
+            13 => Some(Self::RandomPlayer),
+            14 => Some(Self::RandomOpponent),
+            15 => Some(Self::OtherPlayer),
+            18..=24 => Some(Self::Branch(tag - BRANCH_TAG)),
+            33..=62 => Some(Self::ColorSubset(tag - COLOR_SUBSET_TAG)),
+            64..=191 => Some(Self::BranchSubset(tag - BRANCH_SUBSET_TAG)),
             _ => None,
         }
     }
     #[must_use]
     pub const fn value_type(self) -> ValueType {
         match self {
-            Self::VoteOption | Self::LandType => ValueType::Int,
+            Self::VoteOption
+            | Self::LandType
+            | Self::Branch(_)
+            | Self::BranchSubset(_)
+            | Self::EnergyAmount
+            | Self::LifeAmount => ValueType::Int,
             Self::CardName => ValueType::CardName,
-            Self::Color => ValueType::Color,
+            Self::Color | Self::ColorSubset(_) => ValueType::Color,
             Self::Boolean => ValueType::Bool,
             Self::BasicLandType => ValueType::BasicLandType,
             Self::CreatureType => ValueType::Subtype,
             Self::CounterKind => ValueType::CounterKind,
+            Self::Player
+            | Self::Opponent
+            | Self::RandomPlayer
+            | Self::RandomOpponent
+            | Self::OtherPlayer => ValueType::Player,
         }
     }
     #[must_use]
@@ -58,12 +143,36 @@ impl ScalarChoiceKind {
         match self {
             Self::VoteOption => DecisionKind::NameValue,
             Self::CardName => DecisionKind::NameCard,
-            Self::Color => DecisionKind::Color,
+            Self::Color | Self::ColorSubset(_) => DecisionKind::Color,
             Self::Boolean => DecisionKind::Boolean,
             Self::BasicLandType => DecisionKind::BasicLandType,
             Self::LandType => DecisionKind::LandType,
             Self::CreatureType => DecisionKind::CreatureType,
             Self::CounterKind => DecisionKind::CounterKind,
+            Self::Branch(_) | Self::BranchSubset(_) | Self::EnergyAmount | Self::LifeAmount => {
+                DecisionKind::Branch
+            }
+            Self::Player | Self::Opponent | Self::OtherPlayer => DecisionKind::Player,
+            Self::RandomPlayer | Self::RandomOpponent => DecisionKind::PlayerAtRandom,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_random_player_choice_draws_from_the_offered_players() {
+        for (offered, drawn) in [
+            (ScalarChoiceKind::Player, ScalarChoiceKind::RandomPlayer),
+            (ScalarChoiceKind::Opponent, ScalarChoiceKind::RandomOpponent),
+        ] {
+            assert_eq!(offered.drawn_as(DecisionKind::Player), offered);
+            assert_eq!(offered.drawn_as(DecisionKind::PlayerAtRandom), drawn);
+            assert_eq!(drawn.decision_kind(), DecisionKind::PlayerAtRandom);
+            assert!(drawn.by_chance() && !offered.by_chance());
+            assert_eq!(ScalarChoiceKind::from_tag(drawn.tag()), Some(drawn));
         }
     }
 }

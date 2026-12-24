@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECC.abundant-countryside-changeling";
+case = "The created token is a Sliver by changeling and uses the ability that Barbed Sliver gives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Abundant Countryside"];
+covers = ["702.73a", "613.1d", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "e3eb6f90-ccfc-41e7-bff6-0b378226bc7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8fbca9ba-8b83-40ca-9f7e-5c483ba76675" as $l { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $created_token_1 ability printed 1;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.values.listed_keyword_not_haste";
+case = "The chosen flying does not let a creature that arrived this turn attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "persistence:values-listed-keyword-not-haste"];
+covers = ["608.2d", "611.2a", "702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8537fc2c-c027-4440-bff4-d046fc198428" as $golem { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f27e5e11-0ad0-448b-8760-75ed1b97e7d8" as $sable { owner = A; zone = battlefield; controlled_since = 2; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $golem ability printed 2 hold choosing { target_group 1 = [$sable]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $golem choice 0 = 1;
+  A attack [$sable] at B;
+}

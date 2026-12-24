@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.event_objects.damage_dealt_after_doubling";
+case = "Corrupt gains its caster the doubled damage that Furnace of Rath made it deal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["608.2c", "614.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "68715465-6cf9-4006-87e9-31f227fe9ed3" as $furnace { owner = A; controller = A; zone = battlefield; }
+  card oracle "a88a1c53-7de3-423a-a95a-24ed5666ab96" as $corrupt { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 5 };
+}
+
+actions {
+  A cast $corrupt targeting B;
+}

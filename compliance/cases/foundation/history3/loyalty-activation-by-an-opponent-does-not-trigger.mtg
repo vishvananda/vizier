@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.history3.loyalty_activation_by_an_opponent_does_not_trigger";
+case = "The trigger does not see a loyalty ability that an opponent activates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["606.1", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "0a865453-ddc8-4403-8f1e-5752e3582458" as $keral { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  B activate $chandra ability printed 1;
+}

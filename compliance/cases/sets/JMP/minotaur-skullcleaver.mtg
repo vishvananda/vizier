@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JMP.minotaur-skullcleaver";
+case = "Minotaur Skullcleaver attacks on the turn it enters with four power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Minotaur Skullcleaver"];
+covers = ["702.10b", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "dd36aea8-9f1c-4daf-86f6-ab9307279ce7" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

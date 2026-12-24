@@ -1,0 +1,272 @@
+//! "Shares ... with": the candidate has a value of a quality in common with
+//! one object or with the objects of a set (rules 105.2, 201.2a and 205).
+//!
+//! One object is an input of the predicate. A set is one input too: the
+//! program computes it before the selection, and the engine reads its values
+//! once for all candidates.
+
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::RegionCardType;
+use vizier_rules::{ObjectPredicate, ObjectQuality, SharedQuality, SharedWith};
+
+use super::{Input, Inputs};
+use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::{attachment, objects, vocabulary};
+
+/// A set is computed before the selection, so only a program can name it.
+pub(super) const SET_AT_ANNOUNCEMENT: &str = "comparison with a set of an announcement or a rule";
+
+/// The quality that a distinct property names, or what the engine cannot
+/// compare.
+pub(super) fn quality(
+    lowering: &mut Lowering,
+    property: &ir::DistinctProperty,
+) -> Lowered<SharedQuality> {
+    use ir::DistinctProperty as P;
+    Ok(SharedQuality::Of(match property {
+        P::Names => ObjectQuality::Name,
+        P::CardTypes => ObjectQuality::CardType,
+        P::CreatureTypes => ObjectQuality::CreatureType,
+        P::Colors => ObjectQuality::Color,
+        P::CounterTypes => ObjectQuality::CounterKind,
+        // Rule 110.4.
+        P::PermanentTypes => {
+            return Ok(SharedQuality::CardTypeAmong(RegionCardType::PERMANENT_MASK));
+        }
+        P::Powers | P::Toughness | P::ManaValues => {
+            return Err(lowering.refuse(
+                "DistinctProperty",
+                property,
+                NodeCapability::Engine("shared number"),
+            ));
+        }
+        P::BasicLandTypes | P::LandTypes => {
+            return Err(lowering.refuse(
+                "DistinctProperty",
+                property,
+                NodeCapability::Engine("shared land type"),
+            ));
+        }
+        P::Owners | P::Controllers => {
+            return Err(lowering.refuse(
+                "DistinctProperty",
+                property,
+                NodeCapability::Engine("shared player"),
+            ));
+        }
+        P::PlaneswalkerTypes | P::ManaCosts | P::ColorPairs | P::UnlockedDoorNames => {
+            return Err(lowering.refuse(
+                "DistinctProperty",
+                property,
+                NodeCapability::Engine("shared planeswalker type, mana cost, color pair or door"),
+            ));
+        }
+    }))
+}
+
+/// "Shares an artifact, creature, or land type with": the card types that the
+/// words name.
+pub(super) fn card_types(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    types: &[oracle_ir_grammar::model::mtg_types::CardType],
+) -> Lowered<SharedQuality> {
+    let mut mask = 0;
+    for card_type in types {
+        mask |= vocabulary::card_type(card_type)
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "CardType",
+                    card_type,
+                    NodeCapability::Engine("a card type without a runtime type bit"),
+                )
+            })?
+            .runtime_bit();
+    }
+    if mask == 0 {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("a shared quality that names no card type"),
+        ));
+    }
+    Ok(SharedQuality::CardTypeAmong(mask))
+}
+
+/// Compare with one object. The program that performs the predicate reads it
+/// as the instruction runs; a target can read only its own source.
+pub(super) fn one(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    quality: SharedQuality,
+    object: &ir::ObjectRef,
+) -> Lowered<ObjectPredicate> {
+    let reads_host = inputs.reads.computed || (scope.static_value && inputs.reads.source);
+    let input = if let ir::ObjectRef::AttachedTo(host) = object
+        && reads_host
+    {
+        // An unattached source leaves the register invalid and the whole
+        // selection empty, so no disjunction and no negation may enclose it.
+        if !inputs.conjunctive {
+            return Err(lowering.refuse(
+                "ObjectFilter",
+                filter,
+                NodeCapability::Engine("no comparison with a host that may be absent"),
+            ));
+        }
+        let register = attachment::attached_host_object(lowering, scope, object, host)?;
+        scope.reads_attached_value = true;
+        Input::Register(register)
+    } else if inputs.reads.computed
+        || (inputs.reads.source && matches!(object, ir::ObjectRef::Source))
+    {
+        super::object_input(lowering, scope, inputs.reads.computed, object)?
+    } else {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("comparison with an object of an announcement or a rule"),
+        ));
+    };
+    Ok(ObjectPredicate::Shares {
+        quality,
+        with: SharedWith::Object,
+        input: inputs.index(input),
+    })
+}
+
+/// Compare with the objects of a set. Only the program that performs the
+/// predicate can compute the set first.
+pub(super) fn set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    (quality, with): (SharedQuality, SharedWith),
+    others: &ir::ObjectSet,
+) -> Lowered<ObjectPredicate> {
+    // A set of one object is that object, which needs no computed set.
+    // "Another of" it also leaves the object itself out.
+    if let ir::ObjectSet::One(object) = others
+        && matches!(with, SharedWith::AnyOf | SharedWith::AnotherOf)
+    {
+        let shared = one(lowering, scope, inputs, filter, quality, object)?;
+        if with == SharedWith::AnotherOf
+            && let ObjectPredicate::Shares { input, .. } = shared
+        {
+            return Ok(ObjectPredicate::All(vec![
+                ObjectPredicate::Not(Box::new(ObjectPredicate::SameObject(input))),
+                shared,
+            ]));
+        }
+        return Ok(shared);
+    }
+    if !inputs.reads.computed {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine(SET_AT_ANNOUNCEMENT),
+        ));
+    }
+    let others = lowering.field("set", |lowering| {
+        objects::counted_set(lowering, scope, others)
+    })?;
+    Ok(ObjectPredicate::Shares {
+        quality,
+        with,
+        input: inputs.index(Input::Register(others)),
+    })
+}
+
+/// "Shares a creature type with any of" a set. The words that name the
+/// objects a cost used can mean each of them, which this atom does not ask.
+pub(super) fn any_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    quality: SharedQuality,
+    others: &ir::ObjectSet,
+) -> Lowered<ObjectPredicate> {
+    if matches!(others, ir::ObjectSet::CostObjects { .. }) {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("no comparison with each object that a cost used"),
+        ));
+    }
+    set(
+        lowering,
+        scope,
+        inputs,
+        filter,
+        (quality, SharedWith::AnyOf),
+        others,
+    )
+}
+
+/// "Is a Crab, Kraken or Whale": one subtype atom for each listed type. A
+/// changeling has them all (rule 702.73a).
+pub(super) fn any_creature_type(
+    lowering: &mut Lowering,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    allowed: &[oracle_ir_grammar::model::mtg_types::CreatureType],
+) -> Lowered<ObjectPredicate> {
+    let mut members = Vec::with_capacity(allowed.len());
+    for kind in allowed {
+        let name = serde_json::to_value(kind)
+            .ok()
+            .and_then(|value| {
+                value
+                    .as_str()
+                    .and_then(vocabulary::registered_creature_type)
+            })
+            .ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectFilter",
+                    filter,
+                    NodeCapability::Engine("a creature type outside the subtype registry"),
+                )
+            })?;
+        members.push(ObjectPredicate::Subtype(
+            inputs.index(Input::Subtype(name.to_owned())),
+        ));
+    }
+    match members.len() {
+        0 => Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("a selection that matches no object"),
+        )),
+        1 => Ok(members.remove(0)),
+        _ => Ok(ObjectPredicate::Any(members)),
+    }
+}
+
+/// "Of the most prevalent creature type in your library": a creature type that
+/// the most cards of that library have. Each type with that count qualifies.
+pub(super) fn most_common_in_library(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    player: &ir::PlayerRef,
+) -> Lowered<ObjectPredicate> {
+    let library = ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Players {
+            zone: ir::EventZone::Library,
+            players: ir::PlayerSet::One(player.clone()),
+        },
+        kind: ir::ObjectKind::Card,
+        filter: ir::ObjectFilter::Any,
+    };
+    let compared = (
+        SharedQuality::Of(ObjectQuality::CreatureType),
+        SharedWith::MostCommonOf,
+    );
+    set(lowering, scope, inputs, filter, compared, &library)
+}

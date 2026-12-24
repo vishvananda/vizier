@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.M12.dragon-s-claw";
+case = "Dragon's Claw gains its controller one life for a red spell of either player, only when accepted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Dragon's Claw"];
+covers = ["603.2", "603.3", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 1 };
+  mana B = { red: 1 };
+  card oracle "bd8d707d-1201-42c6-bce6-fbda12ce5ea8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $offcolor { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $declined { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $offcolor;
+  A cast $declined targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs targeting A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

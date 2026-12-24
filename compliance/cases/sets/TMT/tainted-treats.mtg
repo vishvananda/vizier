@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.tainted-treats";
+case = "Tainted Treats destroys an artifact of mana value 4 with a Food and a creature of mana value 5 without one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Tainted Treats"];
+covers = ["701.8a", "111.10b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "60826714-b9fd-4c89-b9f2-1a3c3229686b" as $one { owner = A; zone = hand; }
+  card oracle "60826714-b9fd-4c89-b9f2-1a3c3229686b" as $two { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $one targeting $rod;
+  A cast $two targeting $angel;
+}

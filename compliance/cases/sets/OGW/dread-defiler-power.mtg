@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OGW.dread-defiler-power";
+case = "The exiled card is a 4/1: the opponent loses 4 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Dread Defiler"];
+covers = ["208.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ebdd0027-3340-459e-a598-dd416e76744f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af4b5853-ae60-48c9-9be1-bf121fa2e03d" as $fuel { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B choosing { exile = $fuel; };
+}

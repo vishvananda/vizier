@@ -572,25 +572,33 @@ fn legacy_object_set_pump_resolution(
     kind: ProgramKind,
 ) -> Program {
     let EffectSpec::Primitive(crate::EffectPrimitive::ModifyCharacteristicsOfSet {
-        changes:
-            crate::CharacteristicValues {
-                values: [power, toughness],
-                keys: std::marker::PhantomData,
-            },
-        selection:
-            crate::MagicCharacteristicSetSelection {
-                color,
-                attacking,
-                blocking,
-                exclude_source,
-                ..
-            },
+        changes,
+        selection,
         scale_by_count,
         ..
     }) = effect
     else {
         unreachable!("object-set pump effect")
     };
+    combat_set_pump(&changes.values, selection, *scale_by_count, duration, kind)
+}
+
+/// Select the matching combatants once and create a locked change for
+/// each, capturing both magnitudes at resolution.
+pub(crate) fn combat_set_pump(
+    [power, toughness]: &[NumberExpr; 2],
+    selection: &crate::MagicCharacteristicSetSelection,
+    scale_by_count: bool,
+    duration: EffectDuration,
+    kind: ProgramKind,
+) -> Program {
+    let crate::MagicCharacteristicSetSelection {
+        color,
+        attacking,
+        blocking,
+        exclude_source,
+        ..
+    } = selection;
     assert!(
         !(*attacking && *blocking),
         "at most one combat role is required"
@@ -676,7 +684,7 @@ fn legacy_object_set_pump_resolution(
     } else {
         selected
     };
-    let count = if *scale_by_count {
+    let count = if scale_by_count {
         let count = Register::new(next_register, ValueType::Int);
         next_register += 1;
         prefix.push(Operation::Query {

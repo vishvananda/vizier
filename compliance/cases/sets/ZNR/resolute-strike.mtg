@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZNR.resolute-strike";
+case = "Resolute Strike pumps each target and lets only a Warrior take an Equipment, which its controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Resolute Strike"];
+covers = ["608.2c", "611.2a", "613.4c", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = {};
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "563e9574-3f60-4558-88cb-aaf97caa7515" as $one { owner = A; zone = hand; }
+  card oracle "563e9574-3f60-4558-88cb-aaf97caa7515" as $two { owner = A; zone = hand; }
+  card oracle "563e9574-3f60-4558-88cb-aaf97caa7515" as $three { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one targeting $warrior;
+  A choose for $one choice 0 = [$bone];
+  A cast $two targeting $second;
+  A choose for $two choice 0 = [];
+  A cast $three targeting $bear;
+}

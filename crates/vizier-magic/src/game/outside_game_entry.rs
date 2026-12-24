@@ -7,15 +7,27 @@ use vizier_core::PlayerId;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
     CardComponentId, CardLikeRepresentation, CardSubstrate, ComponentArrangement, EventTransaction,
-    FaceOrientation, FaceState, MagicEventKind, MagicState, ObjectProvenance, ObjectRole,
-    ObjectState, RegionPlacement, Representation, RuleTag, ZoneChangeRequest, ZoneKind,
+    FaceOrientation, FaceState, MagicEventKind, MagicState, ObjectLocation, ObjectProvenance,
+    ObjectRole, ObjectState, RegionPlacement, Representation, RuleTag, ZoneChangeRequest, ZoneKind,
 };
 
+/// The card comes into its owner's hand.
 pub(super) fn append(
     engine: &MagicEngine,
     events: &mut Vec<MagicEventKind>,
     player: PlayerId,
     component: CardComponentId,
+) -> Result<(), EngineFault> {
+    append_to(engine, events, player, component, ZoneKind::Hand)
+}
+
+/// The card comes into `zone` of its owner, on top if that is the library.
+pub(super) fn append_to(
+    engine: &MagicEngine,
+    events: &mut Vec<MagicEventKind>,
+    player: PlayerId,
+    component: CardComponentId,
+    zone: ZoneKind,
 ) -> Result<(), EngineFault> {
     let mut state = engine.state.clone();
     let mut transaction = EventTransaction::new(
@@ -35,7 +47,12 @@ pub(super) fn append(
         .get(component)
         .ok_or(EngineFault::InvalidInFlightChoices)?;
     let event = match selected.current_object {
-        None => create(engine, state, player, component)?,
+        None => create(
+            engine.card_pack(),
+            engine.location(zone, Some(player)),
+            state,
+            component,
+        )?,
         Some(object) => {
             let card = state
                 .objects()
@@ -53,7 +70,7 @@ pub(super) fn append(
                 &[ZoneChangeRequest::move_to(
                     object,
                     state.active_game_id(),
-                    engine.location(ZoneKind::Hand, Some(player)),
+                    engine.location(zone, Some(player)),
                     RegionPlacement::Top,
                     ObjectRole::ZoneCard,
                 )],
@@ -65,10 +82,12 @@ pub(super) fn append(
     Ok(())
 }
 
+/// The event that makes a new card object at `location` for a card outside
+/// the game (rule 400.11b).
 pub(super) fn create(
-    engine: &MagicEngine,
+    pack: &crate::CardPack,
+    location: ObjectLocation,
     state: &MagicState,
-    player: PlayerId,
     component: CardComponentId,
 ) -> Result<MagicEventKind, EngineFault> {
     let definition = state
@@ -76,8 +95,7 @@ pub(super) fn create(
         .get(component)
         .ok_or(EngineFault::InvalidInFlightChoices)?
         .definition;
-    let face = engine
-        .pack
+    let face = pack
         .get(definition)
         .ok_or(EngineFault::SpellDefinition)?
         .default_face;
@@ -89,7 +107,7 @@ pub(super) fn create(
         object: ObjectState {
             id: object,
             game: state.active_game_id(),
-            location: engine.location(ZoneKind::Hand, Some(player)),
+            location,
             representation: Representation::CardLike(CardLikeRepresentation {
                 substrate: CardSubstrate::Components {
                     definition,

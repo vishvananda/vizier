@@ -1,0 +1,14 @@
+legal;
+$f.tapped = false;
+$m.tapped = false;
+$f.power = 2;
+$f.toughness = 2;
+$f.card_types = ["Land", "Creature"];
+$m.power = 2;
+$m.toughness = 2;
+$ring.tapped = true;
+$ring.power = absent;
+$i.tapped = true;
+$i.power = absent;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

@@ -5,8 +5,19 @@
   "collector_numbers": [
     "91"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_draw_count.menace"
+  ],
+  "set_cases": [
+    "set.RIX.voracious-vampire",
+    "set.RIX.voracious-vampire-granted",
+    "set.RIX.voracious-vampire-no-blocker",
+    "set.RIX.voracious-vampire-one-blocker",
+    "set.RIX.voracious-vampire-own",
+    "set.RIX.voracious-vampire-theirs",
+    "set.RIX.voracious-vampire-two-blockers"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers.a_creature_that_gains_vigilance_gains_the_granted_tap";
+case = "A creature that gains vigilance from another effect has the granted activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["602.1", "613.1f", "613.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "bb504fb1-1d19-4d0b-958f-e8f2433e0575" as $felidar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4e89bd75-f59d-4f08-be51-5660fbbba3c2" as $sands { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $bears ability granted $felidar slot 1 targeting $piker;
+}

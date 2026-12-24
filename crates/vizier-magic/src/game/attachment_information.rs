@@ -14,23 +14,35 @@ pub(in crate::game) const RULE: RuleTag = RuleTag(701_006_248);
 
 pub(super) fn captures(
     state: &MagicState,
-    catalog: &DefinitionCatalog,
+    pack: &crate::CardPack,
     rules: &CharacteristicRules,
     requests: &[crate::state::ZoneChangeRequest],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if !pack.has_attachment_information() {
+        return Ok(Vec::new());
+    }
+    let catalog = pack.catalog();
     let mut hosts = BTreeMap::new();
     let mut related = BTreeSet::new();
     for request in requests {
         let current_needs_information =
-            crate::state::derive_characteristics(state, catalog, rules, request.object)
+            crate::state::derive_characteristics_shared(state, catalog, rules, request.object)
                 .is_ok_and(|current| current.abilities.iter().any(|id| owns(catalog, *id)));
-        let pending_needs_information = state.objects().iter().any(|(_, object)| {
-            matches!(&object.role, ObjectRole::StackAbility(ability)
-                if ability.source == ObjectReference::Live(request.object) && owns(catalog, ability.definition))
-        }) || state.instances.iter().any(|(_, game)| game.flows.iter().any(|(_, flow)| flow.pending_triggers.iter().any(|trigger| {
-            matches!(&trigger.origin, crate::state::PendingTriggerOrigin::Card { source, ability, .. }
-                if *source == ObjectReference::Live(request.object) && owns(catalog, *ability))
-        })));
+        let pending_needs_information = state.instances.iter().any(|(_, game)| {
+            game.flows.iter().any(|(_, flow)| {
+                game.regions.get(flow.stack.region).is_some_and(|region| {
+                    region.loose_objects.iter().any(|id| {
+                        state.objects().get(*id).is_some_and(|object| {
+                            matches!(&object.role, ObjectRole::StackAbility(ability)
+                                if ability.source == ObjectReference::Live(request.object) && owns(catalog, ability.definition))
+                        })
+                    })
+                }) || flow.pending_triggers.iter().any(|trigger| {
+                    matches!(&trigger.origin, crate::state::PendingTriggerOrigin::Card { source, ability, .. }
+                        if *source == ObjectReference::Live(request.object) && owns(catalog, *ability))
+                })
+            })
+        });
         if !current_needs_information && !pending_needs_information {
             continue;
         }

@@ -26,7 +26,14 @@ pub(super) fn available(
     let Some(definition) = engine.card_definition(spell) else {
         return Vec::new();
     };
-    if !engine.pack.has_keyword(definition, "Improvise") {
+    if !engine.pack.has_keyword(definition, "Improvise")
+        && !crate::game::spell_change::grants_while_cast(
+            engine,
+            player,
+            subject,
+            &vizier_rules::SpellAbility::Improvise,
+        )
+    {
         return Vec::new();
     }
     engine.objects_in(engine.location(ZoneKind::Battlefield, None)).iter().copied()

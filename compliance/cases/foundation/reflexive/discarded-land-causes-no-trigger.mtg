@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.reflexive.discarded_land_causes_no_trigger";
+case = "A discarded land card does not satisfy the nonland reflexive trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "reflexive-trigger", "persistence:reflexive-discarded-land-causes-no-trigger"];
+covers = ["603.12", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "921e7f6b-bf49-46f1-9fdd-b0e5fde5a5a1" as $encore { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A cast $encore hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $encore choice 0 = $held;
+}

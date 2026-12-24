@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.yarok-s-wavecrasher";
+case = "A first Wavecrasher returns nothing when it is the only creature of its controller, and a second one returns the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Yarok's Wavecrasher"];
+covers = ["603.6a", "608.2d", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "30868d69-2ba3-4373-9d47-4bc8978f35d1" as $card { owner = A; zone = hand; }
+  card oracle "30868d69-2ba3-4373-9d47-4bc8978f35d1" as $card2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $card2;
+  A choose for $card2 choice 0 = $card;
+}

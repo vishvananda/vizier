@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MRD.trolls-of-tel-jilad";
+case = "Trolls of Tel-Jilad regenerate another green creature, which survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Trolls of Tel-Jilad"];
+covers = ["602.2b", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4478e843-fd25-4ad1-93f8-2dee605386fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bear;
+  A pass priority;
+  B cast $murder targeting $bear;
+}

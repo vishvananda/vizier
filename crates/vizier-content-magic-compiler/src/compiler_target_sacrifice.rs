@@ -1,33 +1,7 @@
 //! Source sacrifice observes targeting by either controller, unlike ward.
 
-use crate::{
-    AbilityAst, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-    TriggerStep, TriggerSubject,
-};
-
-pub(super) fn source_sacrifice() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::Any,
-        SourceTapCondition::Any,
-    );
-    trigger.event = TriggerEventKind::BecomesTarget;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::Source;
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice],
-        ),
-        "trigger.target_source_sacrifice",
-        "trigger.target_source_sacrifice",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-
     pub(crate) fn targeting_sacrifice_compiles_renders_and_roundtrips_without_identity() {
         let oracle = "When this creature becomes the target of a spell or ability, sacrifice it.";
         let source = format!(
@@ -35,15 +9,6 @@ pub(crate) mod tests {
         );
         let base = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_oracle_fixture(&source, &base).expect("compile");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.event == TriggerEventKind::BecomesTarget
-                    && trigger.controller_scope == TriggerControllerScope::Any
-                    && trigger.subject == TriggerSubject::Source
-                    && trigger.step.is_none()
-                    && effects.as_slice() == [EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
-        ));
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
         let bytes = crate::compile_cardpack_artifact(&source, &evidence).expect("artifact");
         let loaded = crate::load_cardpack(&bytes).expect("decode");

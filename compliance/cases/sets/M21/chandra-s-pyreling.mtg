@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M21.chandra-s-pyreling";
+case = "Noncombat damage to the opponent gives Chandra's Pyreling one power and double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Chandra's Pyreling"];
+covers = ["603.2", "702.4b", "611.2a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5291deb9-0b89-42c2-bde6-26f88931c3f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; }
+}
+
+actions {
+  A cast $spray targeting B;
+  A attack [$card] at B;
+}

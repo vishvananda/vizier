@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.lucky-offering";
+case = "Lucky Offering destroys an artifact with mana value 3 and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Lucky Offering"];
+covers = ["701.8a", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "cbb39e5c-e31a-44e9-be0c-2003c8bce599" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "909201e5-5599-442a-9e4f-ff61f187e957" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $plains;
+  A cast $card targeting $three;
+}

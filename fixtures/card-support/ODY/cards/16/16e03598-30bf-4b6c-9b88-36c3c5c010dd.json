@@ -5,8 +5,17 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.targeted_by_your_own_spell",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.ODY.cursed-monstrosity",
+    "set.ODY.cursed-monstrosity-ability",
+    "set.ODY.cursed-monstrosity-fly",
+    "set.ODY.cursed-monstrosity-fly-legal",
+    "set.ODY.cursed-monstrosity-sacrifice"
+  ]
 }

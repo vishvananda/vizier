@@ -19,6 +19,12 @@ pub(super) fn board() -> (MagicEngine, FlowAddress, ObjectId, ObjectId) {
 
 #[test]
 fn retired_counter_sources_are_zero_only_in_their_own_game() {
+    let unknown_tag = vizier_rules::CounterKind::ALL
+        .iter()
+        .map(|kind| kind.runtime_tag())
+        .max()
+        .expect("registered counter kinds")
+        + 1;
     let (mut engine, parent, a, b) = board();
     let mut events = Vec::new();
     source_counter::change_target(
@@ -79,7 +85,12 @@ fn retired_counter_sources_are_zero_only_in_their_own_game() {
             None
         );
         assert_eq!(
-            source_counter::ability_target_count(query, own_known, &TargetRef::Object(own), 99),
+            source_counter::ability_target_count(
+                query,
+                own_known,
+                &TargetRef::Object(own),
+                unknown_tag
+            ),
             None
         );
     }

@@ -5,8 +5,13 @@
   "collector_numbers": [
     "155"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.CHK.akki-underminer"
+  ]
 }

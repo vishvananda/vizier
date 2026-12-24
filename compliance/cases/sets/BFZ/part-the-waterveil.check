@@ -1,0 +1,11 @@
+legal;
+$card.zone = exile;
+$land.zone = battlefield;
+$land.card_types = ["Creature", "Land"];
+$land.subtypes = ["Elemental", "Forest"];
+$land.counter["+1/+1"] = 6;
+$land.power = 6;
+$land.toughness = 6;
+B.life = 8;
+$a1.zone = A.hand;
+$b1.zone = B.library;

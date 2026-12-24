@@ -5,8 +5,17 @@
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.SOS.ascendant-dustspeaker",
+    "set.SOS.ascendant-dustspeaker-block",
+    "set.SOS.ascendant-dustspeaker-other",
+    "set.SOS.ascendant-dustspeaker-self",
+    "set.SOS.ascendant-dustspeaker-unblocked"
+  ]
 }

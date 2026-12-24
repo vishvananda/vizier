@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.replacements2.escape_hand_cast";
+case = "The same creature cast from hand did not escape and has no counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacements2", "escape", "persistence:replacements2-escape-hand-cast"];
+covers = ["614.1c", "702.138b", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "39694a3f-536e-41e0-adf6-d49de721aabd" as $subject { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $subject hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

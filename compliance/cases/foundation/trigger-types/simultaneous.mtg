@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.trigger_types.simultaneous";
+case = "Cruel Celebrant observes its own death and one other friendly creature dying together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "death", "trigger", "persistence:trigger-types-simultaneous"];
+covers = ["205.2b", "603.2c", "603.3b", "603.6c", "603.10a", "700.4"];
+
+state {
+  card oracle "3ee78cfc-0e9e-4737-a7e2-b42f94228040" as $watcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friendly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 2, white: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $watcher choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

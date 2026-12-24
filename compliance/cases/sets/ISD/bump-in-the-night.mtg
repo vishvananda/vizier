@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ISD.bump-in-the-night";
+case = "Bump in the Night makes the opponent lose three life, then three more by flashback for its red cost and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Bump in the Night"];
+covers = ["119.3", "115.1", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 5 };
+  card oracle "d9f2c571-b357-4d4d-94c5-fd47551bb842" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $card targeting B;
+}

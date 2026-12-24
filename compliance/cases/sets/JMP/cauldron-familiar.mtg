@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.JMP.cauldron-familiar";
+case = "A sacrificed Food returns Cauldron Familiar, which then drains the opponent for one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Cauldron Familiar"];
+covers = ["602.2b", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "a7dc2e62-1c50-4ed7-b71f-2d782a447a5e" as $card { owner = A; zone = graveyard; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $food; };
+  A pass priority;
+  B pass priority;
+}

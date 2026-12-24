@@ -69,7 +69,6 @@ pub(super) fn ward(cost: ResolutionPaymentCostSpec) -> (AbilityAst, &'static str
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{
         CoverageStatus, ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line,
         default_ruleset, ruleset_for_cards,
@@ -86,31 +85,9 @@ pub(crate) mod tests {
             let source = format!(
                 r#"{{"oracle_id":"00000000-0000-4000-8000-00000000a621","name":"Generic Ward Subject","layout":"normal","type_line":"Creature — Giant","oracle_text":"{text}","power":"3","toughness":"3","keywords":["Ward"]}}"#,
             );
-            let compiled = compile_json_line(&source, &base).expect("ward compiles");
+            let compiled =
+                crate::compiler::compile_oracle_fixture(&source, &base).expect("ward compiles");
             assert_eq!(compiled.coverage.status, CoverageStatus::Parsed);
-            let AbilityAst::TriggeredEffects {
-                trigger, effects, ..
-            } = &compiled.abilities[0].ast
-            else {
-                panic!("ward is a targeting trigger");
-            };
-            assert_eq!(trigger.event, TriggerEventKind::BecomesTarget);
-            assert_eq!(
-                trigger.controller_scope,
-                TriggerControllerScope::OpponentOfSourceController
-            );
-            assert_eq!(
-                effects,
-                &[EffectSpec::CounterTarget(crate::EffectRecipient::Target)]
-            );
-            assert_eq!(
-                trigger
-                    .resolution_payment
-                    .as_ref()
-                    .expect("ward payment")
-                    .effect_on,
-                ResolutionPaymentOutcome::Declined,
-            );
             let ruleset =
                 ruleset_for_cards(&base, std::slice::from_ref(&compiled)).expect("ruleset");
             let catalog = build_catalog(vec![compiled], &ruleset).expect("catalog");

@@ -63,10 +63,19 @@ pub fn order(
 /// The final consumer reads only the order answer and the controller parameter.
 #[must_use]
 pub fn decode(program: &Program) -> Option<RemainderOrder> {
-    let [chooser] = program.parameters.as_slice() else {
-        return None;
-    };
-    if chooser.value_type != ValueType::Player {
+    // The viewer of the observation orders its remainder.
+    let chooser = program
+        .operations
+        .iter()
+        .find_map(|operation| match operation {
+            Operation::ApplyAction {
+                kind: ActionKind::InspectLibraryTop,
+                inputs,
+                ..
+            } => inputs.first(),
+            _ => None,
+        })?;
+    if !program.parameters.contains(chooser) || chooser.value_type != ValueType::Player {
         return None;
     }
     let (controller_capture, body) = match program.operations.as_slice() {
@@ -97,6 +106,10 @@ pub fn decode(program: &Program) -> Option<RemainderOrder> {
         return None;
     };
     let selection = inspection.selection;
+    // Only a computed window can read other parameters, such as X.
+    if selection.computed.is_none() && program.parameters.len() != 1 {
+        return None;
+    }
     if inputs.as_slice() != [inspection.domain.objects, inspection.domain.region]
         || *bound != selection.inspected_count
     {
@@ -104,10 +117,14 @@ pub fn decode(program: &Program) -> Option<RemainderOrder> {
     }
     let first =
         bound_library_move::decode(first_move, *chooser, inspection.selected, selection.maximum)?;
-    if !matches!(
-        first,
-        Destination::OwnersHand | Destination::Battlefield { .. }
-    ) || (selection.battlefield_eligibility && !matches!(first, Destination::Battlefield { .. }))
+    let first_is_supported = match first {
+        Destination::OwnersHand
+        | Destination::OwnersGraveyard
+        | Destination::Battlefield { .. } => true,
+        Destination::Exile => false,
+    };
+    if !first_is_supported
+        || (selection.battlefield_eligibility && !matches!(first, Destination::Battlefield { .. }))
     {
         return None;
     }

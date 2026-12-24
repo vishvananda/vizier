@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.UDS.academy-rector";
+case = "One Academy Rector is exiled and fetches an enchantment, the other declines and stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Academy Rector"];
+covers = ["603.6c", "603.5", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "e3c85068-b4b6-40b9-a16c-5c3b2d059ec4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3c85068-b4b6-40b9-a16c-5c3b2d059ec4" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench2;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt1 targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ench;
+  A pass priority;
+  B cast $bolt2 targeting $card2;
+  A choose for $card2 choice 0 = false;
+}

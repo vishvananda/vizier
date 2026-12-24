@@ -29,6 +29,9 @@ pub(super) enum Action {
         options: Vec<crate::PendingReplacementOption>,
     },
     CommanderReturn(ObjectGroupChoiceSpec),
+    /// A card that returns from temporary exile asks as it enters. The entry
+    /// questions own the stage.
+    ReturnEntry,
     Death {
         choice: DeathChoice,
         prior_objects: Vec<ObjectId>,
@@ -47,6 +50,7 @@ impl Choice {
                 options: options.clone(),
             },
             Action::CommanderReturn(choice) => super::commander_return::stage(choice.clone()),
+            Action::ReturnEntry => return Err(EngineFault::InvalidInFlightCursor),
             Action::Death {
                 choice,
                 prior_objects,
@@ -177,7 +181,7 @@ pub(super) fn derive_with_protections(
                                 .ok_or(EngineFault::DecisionRouting)?,
                             prior_objects: answers.objects[..object_index].to_vec(),
                         },
-                        options: destruction_protection::options(query, &options)?,
+                        options: destruction_protection::options(query, target, &options)?,
                     }
                 } else {
                     let candidates = options
@@ -186,7 +190,7 @@ pub(super) fn derive_with_protections(
                             Protection::Aura(source)
                             | Protection::AuraIndestructible { aura: source, .. } => Ok(*source),
                             Protection::Regeneration(_) => Ok(target),
-                            Protection::DamageRemoval(_) => {
+                            Protection::DamageRemoval(_) | Protection::ShieldCounter => {
                                 Err(EngineFault::InvalidInFlightChoices)
                             }
                         })

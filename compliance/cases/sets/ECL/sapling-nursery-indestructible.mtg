@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ECL.sapling-nursery-indestructible";
+case = "Exiling Sapling Nursery protects the Treefolk and Forest of its controller but not the other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sapling Nursery"];
+covers = ["602.2b", "702.12b", "611.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1, red: 1 };
+  card oracle "8bcbae66-1854-480e-a449-33e5389610ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf { owner = B; controller = B; zone = battlefield; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $s1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $s2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A play $f2;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3;
+  A pass priority;
+  B activate $s1 ability printed 2 targeting $f1;
+  A pass priority;
+  B activate $s2 ability printed 2 targeting $bf;
+  A pass priority;
+  B cast $murder targeting $created_token_1;
+  A pass priority;
+  B cast $shock targeting $bears;
+}

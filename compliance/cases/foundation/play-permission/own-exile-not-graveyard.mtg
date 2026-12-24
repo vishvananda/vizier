@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.play_permission.own_exile_not_graveyard";
+case = "Misthollow Griffin's permission does not reach its owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permission"];
+covers = ["113.6b", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "a990e744-bfc4-435d-aef6-6256ac10f5a6" as $griffin { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $griffin;
+}

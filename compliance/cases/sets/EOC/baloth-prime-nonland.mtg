@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOC.baloth-prime-nonland";
+case = "A sacrificed artifact that is no land leaves Baloth Prime tapped without a Beast and a sacrificed land untaps it and makes one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Baloth Prime"];
+covers = ["603.2", "701.21a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "dba3dcc1-2177-4a8c-8cf3-7d4fb83c7a16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $crypt ability printed 1 choosing { target_group 1 = [B]; };
+  A activate $card ability printed 3 choosing { sacrifice = $fod; };
+}

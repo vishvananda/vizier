@@ -1,0 +1,14 @@
+legal;
+$two_mv.zone = B.graveyard;
+$three_mv.zone = B.graveyard;
+$art.zone = B.graveyard;
+$fire.zone = A.graveyard;
+$stays.zone = battlefield;
+A.life = 21;
+B.life = 20;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black, green];
+$created_token_1.subtypes = ["Pest"];
+battlefield.objects = [$stays, $created_token_1];

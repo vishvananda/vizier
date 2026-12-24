@@ -5,10 +5,9 @@ use vizier_rules::{
     RestrictionKind, ValueType,
 };
 
-use crate::{
-    AbilityAst, EffectSpec, PermanentType, StaticControllerScope, StaticPermanentEffect,
-    StaticPermanentSelector,
-};
+#[cfg(test)]
+use crate::{AbilityAst, EffectSpec};
+use crate::{PermanentType, StaticControllerScope, StaticPermanentEffect, StaticPermanentSelector};
 
 #[path = "compiler_static_selected_blocking.rs"]
 mod blocking;
@@ -24,6 +23,7 @@ pub(crate) fn assert_selected_artifact_or_white_blocker_qualification_support() 
     blocking::assert_selected_artifact_or_white_blocker_qualification_support();
 }
 
+#[cfg(test)]
 #[cfg(feature = "oracle-grammar")]
 pub(crate) fn source_cant_be_enchanted() -> (AbilityAst, &'static str, &'static str) {
     selected_effects(
@@ -35,6 +35,7 @@ pub(crate) fn source_cant_be_enchanted() -> (AbilityAst, &'static str, &'static 
     )
 }
 
+#[cfg(test)]
 pub(crate) fn selected_effects(
     selector: StaticPermanentSelector,
     effects: Vec<StaticPermanentEffect>,
@@ -49,9 +50,11 @@ pub(crate) fn selected_effects(
     )
 }
 
+#[cfg(test)]
 fn source_selector() -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: Vec::new(),
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -60,16 +63,18 @@ fn source_selector() -> StaticPermanentSelector {
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: crate::StaticObjectRelation::Source,
+        predicate: None,
     }
 }
 
 pub(super) fn global_creature_selector() -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![PermanentType::Creature],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -78,20 +83,12 @@ pub(super) fn global_creature_selector() -> StaticPermanentSelector {
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: crate::StaticObjectRelation::Any,
+        predicate: None,
     }
-}
-
-pub(super) fn controller_creatures_cant_attack_ast() -> AbilityAst {
-    let mut selector = global_creature_selector();
-    selector.controller = StaticControllerScope::SourceController;
-    crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-        selector,
-        effects: vec![StaticPermanentEffect::RestrictAttacking],
-    })
 }
 
 pub(super) fn static_selected_permanent_effects_program(
@@ -246,6 +243,9 @@ pub(super) fn static_selected_permanent_effects_program(
             | StaticPermanentEffect::ChangeCardTypes { .. }
             | StaticPermanentEffect::RemoveAllAbilities
             | StaticPermanentEffect::SetBasePowerToughness { .. }
+            | StaticPermanentEffect::SetBasePower(_)
+            | StaticPermanentEffect::SourceChosenSubtype { .. }
+            | StaticPermanentEffect::SetBaseToughness(_)
             | StaticPermanentEffect::ModifyPowerToughness { .. }
             | StaticPermanentEffect::SetColors(_)
             | StaticPermanentEffect::AddColor(_)
@@ -274,12 +274,14 @@ pub(super) fn static_selected_permanent_effects_program(
             | StaticPermanentEffect::RestrictTargetingUnlessAttackedOrBlocked
             | StaticPermanentEffect::RestrictBlockUnlessControllerPays { .. }
             | StaticPermanentEffect::RestrictAttackUnlessControllerPays { .. }
+            | StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid { .. }
             | StaticPermanentEffect::RestrictBlockersUnlessAttackingOwnerOrOwnersPermanent
             | StaticPermanentEffect::RestrictTargetingByPermanentTypes { .. }
             | StaticPermanentEffect::RestrictTargetingByColor { .. }
             | StaticPermanentEffect::RestrictAttackersToAlone
             | StaticPermanentEffect::RestrictAttacking
             | StaticPermanentEffect::RestrictAttackOfSourceController
+            | StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers
             | StaticPermanentEffect::RequireAttackAttachedControllerEachCombatIfAble
             | StaticPermanentEffect::RestrictBlocking
             | StaticPermanentEffect::RestrictToAtMostOneBlocker
@@ -419,6 +421,26 @@ fn append_direct_contribution(
             });
             return true;
         }
+        StaticPermanentEffect::SourceChosenSubtype { land, type_change } => {
+            let mode = Register::new(*next_register, ValueType::Int);
+            let chosen = Register::new(*next_register + 1, ValueType::Int);
+            *next_register += 2;
+            operations.extend([
+                Operation::ConstInt {
+                    out: mode,
+                    value: type_change.runtime_tag(),
+                },
+                Operation::ConstInt {
+                    out: chosen,
+                    value: i64::from(*land),
+                },
+                Operation::EmitContribution {
+                    kind: ContributionKind::SourceChosenSubtype,
+                    inputs: vec![mode, chosen],
+                },
+            ]);
+            return true;
+        }
         StaticPermanentEffect::ModifyPowerToughness { power, toughness }
         | StaticPermanentEffect::SetBasePowerToughness { power, toughness } => {
             let power_register = Register::new(*next_register, ValueType::Int);
@@ -443,6 +465,10 @@ fn append_direct_contribution(
                 inputs: vec![power_register, toughness_register],
             });
             return true;
+        }
+        StaticPermanentEffect::SetBasePower(power) => (ContributionKind::SetBasePower, *power),
+        StaticPermanentEffect::SetBaseToughness(toughness) => {
+            (ContributionKind::SetBaseToughness, *toughness)
         }
         StaticPermanentEffect::GrantKeyword(keyword) => {
             (ContributionKind::GrantKeyword, keyword.runtime_tag())
@@ -487,6 +513,10 @@ fn append_shared_restriction(
         StaticPermanentEffect::RequireAttackEachCombatIfAble => {
             (RestrictionKind::AttacksEachCombatIfAble, Vec::new())
         }
+        StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers => (
+            RestrictionKind::CantAttackSourceControllerOrPlaneswalkers,
+            Vec::new(),
+        ),
         StaticPermanentEffect::RestrictAttackOfSourceController => {
             (RestrictionKind::CantAttackSourceController, Vec::new())
         }
@@ -605,7 +635,7 @@ fn append_special_selected_effect(
         StaticPermanentEffect::CanBlockAnyNumber => (RestrictionKind::CanBlockAnyNumber, None),
         StaticPermanentEffect::ReplaceLandManaWith(kind) => (
             RestrictionKind::LandManaProduction,
-            Some(mana_kind_tag(*kind)),
+            Some(crate::compiler_mana::mana_kind_tag(*kind)),
         ),
         StaticPermanentEffect::RestrictAttackIfAttackedDuringControllersLastTurn => (
             RestrictionKind::CantAttackIfAttackedDuringControllersLastTurn,
@@ -627,6 +657,23 @@ fn append_special_selected_effect(
             RestrictionKind::CantAttackUnlessControllerPays,
             Some(i64::from(*generic_cost)),
         ),
+        StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid {
+            generic_cost,
+            player,
+            planeswalkers,
+        } => (
+            match (player, planeswalkers) {
+                (true, false) => RestrictionKind::CantAttackSourceControllerUnlessPaid,
+                (true, true) => {
+                    RestrictionKind::CantAttackSourceControllerOrPlaneswalkersUnlessPaid
+                }
+                (false, true) => {
+                    RestrictionKind::CantAttackSourceControllersPlaneswalkersUnlessPaid
+                }
+                (false, false) => return false,
+            },
+            Some(i64::from(*generic_cost)),
+        ),
         _ => return false,
     };
     let inputs = operand.map_or_else(Vec::new, |value| {
@@ -640,17 +687,6 @@ fn append_special_selected_effect(
     });
     operations.push(Operation::EmitRestriction { kind, inputs });
     true
-}
-
-const fn mana_kind_tag(kind: crate::ManaKind) -> i64 {
-    match kind {
-        crate::ManaKind::White => 0,
-        crate::ManaKind::Blue => 1,
-        crate::ManaKind::Black => 2,
-        crate::ManaKind::Red => 3,
-        crate::ManaKind::Green => 4,
-        crate::ManaKind::Colorless => 5,
-    }
 }
 
 fn permanent_type_mask(permanent_types: &[PermanentType]) -> i64 {

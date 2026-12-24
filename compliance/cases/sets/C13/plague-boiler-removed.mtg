@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C13.plague-boiler-removed";
+case = "Plague Boiler destroyed in response to its third-counter trigger is not sacrificed, so nothing else is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Plague Boiler"];
+covers = ["603.8", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "fef502af-6e79-4c55-a86a-b45adb3fc64a" as $card { owner = A; controller = A; zone = battlefield; counters = {"plague": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B cast $smelt targeting $card;
+  A pass priority; B pass priority;
+}

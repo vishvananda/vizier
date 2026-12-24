@@ -1,0 +1,22 @@
+compliance = 5;
+id = "node.discard_damage.empty";
+case = "A controller with an empty hand makes the damaged player discard three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "damage", "discard", "boundary:recipient-root-order"];
+covers = ["603.2", "603.4", "701.9a", "120.3"];
+
+state {
+  card oracle "4beec1a6-a9c6-471f-b6fa-c754a42ad227" as $source { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stay { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pay0 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pay1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pay2 { owner = B; zone = hand; }
+}
+actions {
+  A attack [$source] at B;
+  checkpoint;
+  B choose for $source choice 0 = [$pay0, $pay1, $pay2];
+  checkpoint;
+}

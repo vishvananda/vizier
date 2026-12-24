@@ -8,37 +8,9 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
-    DamageSourceSpec, EffectRecipient, EffectSpec, PreventedDamageKind, SourceTapCondition,
-    TriggerControllerScope, TriggerStep, TriggerSubject,
+    DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject, DamageSourceSpec,
+    EffectRecipient, EffectSpec, PreventedDamageKind,
 };
-
-pub(crate) fn source_blocks() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::Any,
-        SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::BecomesBlocking;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::Source;
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::PreventDamage {
-                    amount: DamagePreventionAmount::All,
-                    subject: DamagePreventionSubject::ToAndBy(EffectRecipient::Source),
-                    source: DamageSourceSpec::Any,
-                    kind: PreventedDamageKind::Combat,
-                    rider: DamagePreventionRider::None,
-                },
-            )],
-        ),
-        "trigger.source_blocks_combat_damage_prevention",
-        "damage.prevention.combat_to_and_by_source",
-    )
-}
 
 pub(super) fn lower_trigger(spec: &crate::AbilitySpec) -> Option<Program> {
     if spec.kind != crate::AbilityKind::Triggered

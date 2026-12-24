@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ATQ.argothian-pixies-prevent";
+case = "Argothian Pixies blocks an artifact creature and takes no damage from it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ATQ", "Argothian Pixies"];
+covers = ["615.1", "510.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bbf183bc-d502-4432-8202-f29f60c08396" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$memnite] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $memnite];
+}

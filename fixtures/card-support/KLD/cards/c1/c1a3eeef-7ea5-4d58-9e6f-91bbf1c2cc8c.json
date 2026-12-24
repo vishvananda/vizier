@@ -5,8 +5,16 @@
   "collector_numbers": [
     "11"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.KLD.consul-s-shieldguard",
+    "set.KLD.consul-s-shieldguard-declined",
+    "set.KLD.consul-s-shieldguard-self",
+    "set.KLD.consul-s-shieldguard-self-partner"
+  ]
 }

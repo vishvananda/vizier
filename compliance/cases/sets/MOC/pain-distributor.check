@@ -1,0 +1,13 @@
+legal;
+$mine.zone = A.graveyard;
+$bear.zone = B.graveyard;
+$theirs.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_3.zone = absent;
+$created_token_1.controller = A;
+$created_token_2.controller = B;
+B.life = 19;
+A.life = 20;
+stack.objects = [];

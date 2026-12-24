@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.replacements.counters_instead_of_damage";
+case = "Phytohydra gets counters instead of damage, also for damage that cannot be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement"];
+covers = ["614.1a", "614.6", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4f5a7b65-b7f4-4bad-acfd-35edfb8f86a7" as $hydra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "f7be3da5-55b2-46f2-a5aa-277dee242b94" as $burst { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 3 };
+}
+
+actions {
+  A cast $shock targeting $hydra;
+  A cast $burst choosing { target_group 1 = [$hydra]; variable x = 3; };
+}

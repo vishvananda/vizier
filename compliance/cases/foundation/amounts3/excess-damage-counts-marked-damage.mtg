@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.amounts3.excess_damage_counts_marked_damage";
+case = "Damage already marked on a creature lowers the lethal damage for the excess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["120.4a", "120.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; damage = 1; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "de6ebf55-f1df-4c3c-bba5-8655b7daf488" as $spill { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $shock targeting $wurm;
+  A cast $spill targeting $wurm;
+}

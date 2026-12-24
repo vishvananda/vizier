@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLU.hypersonic-dragon";
+case = "The Dragon attacks in the turn in which it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Hypersonic Dragon"];
+covers = ["702.10b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e1bf20b0-2bd7-4a0f-9a02-41e43bd44641" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.become_copy.copy_of_a_copy";
+case = "A copy of Shore Leave Planet's nonlegendary Robot copy takes its exceptions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy"];
+covers = ["704.5j", "707.2", "707.3", "707.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b5f50ad0-a9b3-4bfc-aaf4-55199e489265" as $planet { owner = A; controller = A; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mirror { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = {};
+}
+
+actions {
+  A activate $planet ability printed 3 targeting $isamaru;
+  A activate $mirror ability printed 1 targeting $planet;
+}

@@ -11,6 +11,8 @@ import time
 import sqlite3
 import tempfile
 
+import supported_pack
+
 CONTRACT = 'player-view-discovery-v1'
 SHA = re.compile(r'[0-9a-f]{40}')
 NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,160}')
@@ -20,6 +22,8 @@ REPLAY_STAGES = {'cursor', 'deck_context', 'export', 'encode', 'decode', 'round_
                  'action_binding', 'action_decode', 'dispatch', 'engine', 'root_transition', 'payment'}
 ROOT_STAGES = {'hypothesis', 'root', 'sampled_root', 'root_export', 'root_round_trip', 'root_transition'}
 COMMAND_STAGES = {'action_binding', 'action_decode', 'dispatch', 'engine'}
+# A retained release directory; a pack in one artifact keeps the suffix `.vzc`.
+RELEASE_SUFFIX = '.release'
 
 
 def digest(value):
@@ -75,8 +79,27 @@ def readonly(root):
     return db
 
 
+def store_release(root, source):
+    """A release is pinned by its descriptor, which commits to every part; the loader checks each part."""
+    sha = supported_pack.digest(source)
+    target = Path(root) / 'objects' / (sha + RELEASE_SUFFIX)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+            staged = Path(temporary) / 'release'
+            shutil.copytree(source, staged)
+            if supported_pack.digest(staged) != sha:
+                raise ValueError('artifact changed while copying')
+            staged.replace(target)
+    if supported_pack.digest(target) != sha:
+        raise ValueError('retained artifact hash changed')
+    return str(target.resolve()), sha
+
+
 def store(root, source, suffix):
     """Content addressing preserves older runner and pack pins."""
+    if Path(source).is_dir():
+        return store_release(root, source)
     source = regular(source, 512 * 1024 * 1024)
     sha = file_hash(source)
     target = Path(root) / 'objects' / (sha + suffix)
@@ -100,6 +123,11 @@ def pinned(root, run, key, suffix):
     sha = run[key + '_sha256']
     if not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha):
         raise ValueError('invalid retained artifact hash')
+    release = Path(root) / 'objects' / (sha + RELEASE_SUFFIX)
+    if suffix == '.vzc' and release.is_dir():
+        if supported_pack.digest(release) != sha:
+            raise ValueError('retained artifact changed')
+        return str(release.resolve()), sha
     retained = Path(root) / 'objects' / (sha + suffix)
     if retained.exists():
         if file_hash(regular(retained, 512 * 1024 * 1024)) != sha:

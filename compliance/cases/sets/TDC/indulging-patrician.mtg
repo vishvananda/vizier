@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.indulging-patrician";
+case = "Exactly three life gained makes each opponent lose exactly three life at your end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Indulging Patrician"];
+covers = ["603.4", "603.2b", "102.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "189131b7-ed59-4750-a4ed-453e4497a5c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

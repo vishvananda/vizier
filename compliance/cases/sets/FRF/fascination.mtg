@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRF.fascination";
+case = "Fascination makes each player draw two with X two, and another one makes each player mill three with X three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Fascination"];
+covers = ["700.2a", "107.3a", "121.1", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 5 };
+  mana B = {};
+  card oracle "28f0765a-de09-4be3-b952-aee75b9ede03" as $draw { owner = A; zone = hand; }
+  card oracle "28f0765a-de09-4be3-b952-aee75b9ede03" as $mill { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A cast $draw choosing { mode_group 1 = [mode 1]; variable x = 2; };
+  A cast $mill choosing { mode_group 1 = [mode 2]; variable x = 3; };
+}

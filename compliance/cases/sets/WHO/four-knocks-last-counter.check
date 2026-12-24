@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+A.cards_drawn = 1;
+$first.zone = A.hand;
+$second.zone = A.library;
+turn.active_player = A;
+turn.phase = precombat_main;
+stack.objects = [];

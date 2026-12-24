@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.ring.tempts_you_trigger";
+case = "Nazgul gets a counter from the temptation that its entry causes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ring"];
+covers = ["701.54a", "701.54d", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "48a62778-7c11-486f-a0e1-020c283a7ef9" as $nazgul { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $nazgul hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

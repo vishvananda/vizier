@@ -13,7 +13,7 @@ state {
   card oracle "1c7dd66f-a062-49ac-aa7c-1bf5ec069d73" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; zone = battlefield; }
   card oracle "e1e489f6-37e5-469e-bca3-0e9d3fc3fa95" as $ordinary { owner = A; zone = A.hand; }
-  mana A = { black: 1 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

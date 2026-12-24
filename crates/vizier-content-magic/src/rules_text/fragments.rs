@@ -18,7 +18,7 @@ mod colors;
 mod creature_target;
 #[path = "fragments_target.rs"]
 mod target;
-use colors::append_canonical_oracle_colors;
+pub(super) use colors::append_canonical_oracle_colors;
 pub(super) use colors::append_colors;
 use target::append_numeric_target;
 pub(super) use target::{append_alternative_subtypes, append_fixed_numeric_target};
@@ -61,8 +61,17 @@ fn append_target_phrase(
     output: &mut TokenBuilder,
 ) -> Result<(), RulesTextErrorKind> {
     match &target.predicate {
-        TargetPredicate::SameController(_) => {
-            return Err(RulesTextErrorKind::InvalidProgramShape("target group controller constraint"));
+        TargetPredicate::SameController(_)
+        | TargetPredicate::SameOwner(_)
+        | TargetPredicate::Related { .. }
+        | TargetPredicate::UpToCount { .. } => {
+            return Err(RulesTextErrorKind::InvalidProgramShape("target group constraint"));
+        }
+        // A node-lowered ability prints its display template instead.
+        TargetPredicate::ObjectMatching { .. }
+        | TargetPredicate::PlayerHolding { .. }
+        | TargetPredicate::SpellOrPermanentMatching { .. } => {
+            return Err(RulesTextErrorKind::InvalidProgramShape("object predicate target"));
         }
         TargetPredicate::Any => output.text("any target"),
         TargetPredicate::Player => output.text("player"),
@@ -72,6 +81,7 @@ fn append_target_phrase(
         TargetPredicate::OpponentPlayer => output.text("opponent"),
         TargetPredicate::OpponentPlayerOrPlaneswalker => output.text("opponent or planeswalker"),
         TargetPredicate::Spell => output.text("spell"),
+        TargetPredicate::StackObject(_) => output.text("spell or ability"),
         TargetPredicate::AttackingOrBlockingCreature => append_attacking_or_blocking(output),
         TargetPredicate::SpellWithSingleTarget => output.text("spell with a single target"),
         TargetPredicate::SpellNoncreature => output.text("noncreature spell"),
@@ -254,6 +264,9 @@ fn append_target_phrase(
         }
         TargetPredicate::SourceControllerLibraryCardWithSourceManaValue => {
             output.text("card in your library with the same mana value as this card");
+        }
+        TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
+            output.text("creature card in your library with the same mana value as this permanent");
         }
         TargetPredicate::AnteCard => output.text("card in the ante"),
     }
@@ -1159,6 +1172,9 @@ pub(super) fn indefinite_article(
         TargetPredicate::PermanentTypes(types)
         | TargetPredicate::PermanentTypeColors {
             card_types: types, ..
+        }
+        | TargetPredicate::PermanentTypesOrSubtypes {
+            card_types: types, ..
         } if types
             .first()
             .and_then(|id| catalog.registries.card_types.get(*id))
@@ -1268,6 +1284,9 @@ pub(super) fn append_activation_timing(
         ActivationTiming::ControllerTurn => output.text("during your turn"),
         ActivationTiming::Sorcery => output.text("as a sorcery"),
         ActivationTiming::BeforeAttackers => output.text("before attackers are declared"),
+        ActivationTiming::ActivatorTurnBeforeAttackers => {
+            output.text("during your turn, before attackers are declared");
+        }
         ActivationTiming::OpponentTurnBeforeAttackers => {
             output.text("during an opponent's turn, before attackers are declared");
         }
@@ -1319,11 +1338,16 @@ fn append_step_window(
         crate::TriggerStep::End => "end",
         crate::TriggerStep::FirstMainPhase => "first main phase",
         crate::TriggerStep::SecondMainPhase => "second main phase",
+        crate::TriggerStep::PostcombatMainPhase => "postcombat main phase",
+        crate::TriggerStep::MainPhase => "main phase",
         crate::TriggerStep::Cleanup => "cleanup",
     });
     if !matches!(
         step,
-        crate::TriggerStep::FirstMainPhase | crate::TriggerStep::SecondMainPhase
+        crate::TriggerStep::FirstMainPhase
+            | crate::TriggerStep::SecondMainPhase
+            | crate::TriggerStep::PostcombatMainPhase
+            | crate::TriggerStep::MainPhase
     ) && (step != crate::TriggerStep::Upkeep || !on_activators_turn)
     {
         output.text(" step");

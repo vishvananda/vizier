@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DOM.goblin-warchief-own";
+case = "The controller of Goblin Warchief can attack with a Goblin the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Goblin Warchief"];
+covers = ["601.2f", "702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { red: 1 };
+  card oracle "39882df0-c20f-469d-94ba-1617224e71a1" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $raiders { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $raiders;
+  B attack [$raiders] at A;
+}

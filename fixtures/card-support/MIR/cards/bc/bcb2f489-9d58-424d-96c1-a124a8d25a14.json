@@ -5,8 +5,16 @@
   "collector_numbers": [
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.offered_mana.graveyard_grows"
+  ],
+  "set_cases": [
+    "set.MIR.energy-vortex-damage",
+    "set.MIR.energy-vortex-main",
+    "set.MIR.energy-vortex-pays",
+    "set.MIR.energy-vortex-upkeep"
+  ]
 }

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.5DN.lose-hope";
+case = "Lose Hope changes one target creature by -1/-1 and then its caster scries 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Lose Hope"];
+covers = ["613.4c", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "4f6dbd90-f7fe-4adf-a00f-27573c0bd5c4" as $spell { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $spell targeting $target;
+  A choose for $spell choice 0 = ordered [$second];
+}

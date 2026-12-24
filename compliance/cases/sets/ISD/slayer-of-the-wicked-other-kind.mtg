@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ISD.slayer-of-the-wicked-other-kind";
+case = "Slayer of the Wicked cannot target a creature that is no Vampire, Werewolf or Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Slayer of the Wicked"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d93299d4-3aaf-48fb-8227-26203963c8b9" as $c1 { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $c1 choice 0 = $bear;
+}

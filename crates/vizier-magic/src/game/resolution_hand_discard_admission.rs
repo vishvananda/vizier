@@ -241,12 +241,51 @@ fn shape(definition: &AbilityDefinition, program: &Program) -> bool {
 
 #[cfg(test)]
 pub(in crate::game) mod tests {
+    fn one_action_program() -> vizier_rules::Program {
+        use vizier_rules::{ActionKind, Operation, Register, ValueType};
+        let player = Register::new(0, ValueType::Player);
+        let chooser = Register::new(1, ValueType::Player);
+        let count = Register::new(2, ValueType::Int);
+        let excluded = Register::new(3, ValueType::Int);
+        vizier_rules::Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: vizier_rules::ProgramKind::Resolution,
+            parameters: vec![player, chooser],
+            captures: Vec::new(),
+            required_capabilities: std::collections::BTreeSet::new(),
+            operations: vec![
+                Operation::ValidateTarget {
+                    target: player,
+                    target_spec: 1,
+                },
+                Operation::ConstInt {
+                    out: count,
+                    value: 1,
+                },
+                Operation::ConstInt {
+                    out: excluded,
+                    value: i64::from(vizier_content_magic::PermanentType::Land.runtime_bit()),
+                },
+                Operation::ApplyAction {
+                    kind: ActionKind::RevealHandDiscardByChooser,
+                    inputs: vec![player, chooser, count, excluded],
+                    continuation_slot: Some(0),
+                    item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                },
+                Operation::Return,
+            ],
+        }
+    }
+
     pub(in crate::game) fn revealed_discard_admission_refuses_an_unowned_tail_or_count() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000009981","name":"Generic Admitted Discard","layout":"normal","mana_cost":"{0}","type_line":"Sorcery","oracle_text":"Target opponent reveals their hand. You choose a nonland card from it. That player discards that card."}"#;
         let pack = crate::CardPack::from_json_lines(source).unwrap();
         let definition = &pack.catalog().abilities[0];
         let id = definition.programs.resolution.unwrap();
-        let program = pack.catalog().program(id).unwrap();
+        // The grammar compiler lowers this text to generic instructions. State
+        // here the one-action form that this admission guards.
+        let program = &one_action_program();
         assert_eq!(
             super::supports(
                 definition,

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_grant_ends_when_the_source_leaves";
+case = "The ability ends when Quicksmith Spy leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-grant-ends-when-the-source-leaves"];
+covers = ["611.2b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54250029-1bd7-4caf-a839-9497607ce725" as $spy { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spy;
+  A choose for $spy choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+  A cast $unsummon targeting $spy;
+  checkpoint;
+  A activate $relic ability printed 1;
+}

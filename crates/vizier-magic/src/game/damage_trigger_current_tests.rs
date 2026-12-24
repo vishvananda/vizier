@@ -41,6 +41,7 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
             copiable: copied,
             copied_from: ObjectReference::Live(template_source),
             established_at: Timestamp(0),
+            beneath: Vec::new(),
         }));
     }
     engine.initial_state = crate::game::share_state(engine.state.clone());
@@ -80,10 +81,24 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
     ];
     let mut observed = Vec::new();
     for event in &damage[..2] {
-        collect((&engine).into(), event, EventSeq(10), &mut observed).unwrap();
+        collect(
+            (&engine).into(),
+            event,
+            &std::collections::BTreeMap::default(),
+            EventSeq(10),
+            &mut observed,
+        )
+        .unwrap();
     }
     assert!(observed.is_empty());
-    collect((&engine).into(), &damage[2], EventSeq(11), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage[2],
+        &std::collections::BTreeMap::default(),
+        EventSeq(11),
+        &mut observed,
+    )
+    .unwrap();
     assert_eq!(observed.len(), 3);
     assert_eq!(
         observed
@@ -108,6 +123,7 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
     collect(
         (&restored).into(),
         &damage[2],
+        &std::collections::BTreeMap::default(),
         EventSeq(11),
         &mut restored_observed,
     )
@@ -136,7 +152,14 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
         card.copy = None;
     }
     observed.clear();
-    collect((&engine).into(), &damage[2], EventSeq(12), &mut observed).unwrap();
+    collect(
+        (&engine).into(),
+        &damage[2],
+        &std::collections::BTreeMap::default(),
+        EventSeq(12),
+        &mut observed,
+    )
+    .unwrap();
     assert!(
         observed.is_empty(),
         "removed inherited abilities do not observe later damage"

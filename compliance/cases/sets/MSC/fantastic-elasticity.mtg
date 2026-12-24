@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MSC.fantastic-elasticity";
+case = "A nonland permanent returns to its owner's hand, and the rebounded cast returns an instant card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Fantastic Elasticity"];
+covers = ["700.2a", "400.7", "702.88a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "67af9477-82b2-459e-8c09-b9a93a1d1c94" as $card { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = B; controller = B; zone = battlefield; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$stone]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $opt;
+  A pass priority;
+  B pass priority;
+}

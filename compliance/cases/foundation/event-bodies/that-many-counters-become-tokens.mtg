@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.event_bodies.that_many_counters_become_tokens";
+case = "Sekki prevents damage to itself, removes that many counters and creates that many Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-bodies"];
+covers = ["111.2", "615.1a", "615.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  card oracle "1b92501c-80fe-4ae7-834e-72f57ba41a6a" as $sekki { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 8}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  B cast $shock targeting $sekki;
+}

@@ -121,6 +121,7 @@ fn only_a_physical_card_is_accounted_for_by_the_decklist() {
             owner: PlayerId(2),
             created_by: 6,
             creation_colors: None,
+            creation_x: None,
         }
     ));
 }

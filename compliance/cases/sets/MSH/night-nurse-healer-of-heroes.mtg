@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MSH.night-nurse-healer-of-heroes";
+case = "Flashed in on the other player's turn, Night Nurse returns a creature card that died this turn and gains two life by blocking";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Night Nurse, Healer of Heroes"];
+covers = ["702.8a", "702.15b", "603.6a", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e3559565-0512-4525-addb-bf27903bcd13" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $shock targeting $bears;
+  B attack [$guard] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bears;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $guard];
+  B pass priority;
+  A pass priority;
+}

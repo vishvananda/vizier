@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.frilled-deathspitter-walker";
+case = "One damage to it makes it deal 2 damage to the targeted planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Frilled Deathspitter"];
+covers = ["603.2", "120.3c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a65c1fcc-61d1-43d9-a62c-65f156f98bce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spray targeting $card;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+}

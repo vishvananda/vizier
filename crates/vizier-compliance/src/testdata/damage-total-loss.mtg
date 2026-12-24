@@ -1,0 +1,19 @@
+compliance = 5;
+id = "node.damage_total.loss";
+case = "Life loss and damage dealt to a different player leave the target damage total at zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage-history", "boundary:recipient-root-order"];
+covers = ["119.3", "120.3a", "120.4d", "608.2h"];
+state {
+  mana A = { colorless: 6, black: 4, red: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt0 { owner = A; zone = hand; }
+  card oracle "8186fd80-015f-470c-9e1c-cbf45764a057" as $drain1 { owner = A; zone = hand; }
+  card oracle "74344ca9-b057-4864-a374-3b399389765f" as $spell2 { owner = A; zone = hand; }
+}
+actions {
+  A cast $bolt0 targeting A;
+  A cast $drain1 targeting B;
+  A cast $spell2 targeting B;
+}

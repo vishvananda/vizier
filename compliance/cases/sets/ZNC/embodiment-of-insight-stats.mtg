@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZNC.embodiment-of-insight-stats";
+case = "The chosen Forest is a 3/3 Elemental creature that is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNC", "Embodiment of Insight"];
+covers = ["603.6a", "205.1b", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee1c7532-dc97-432d-964f-1c4087ab5248" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+}
+
+actions {
+  A play $forest;
+  A choose for $card choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

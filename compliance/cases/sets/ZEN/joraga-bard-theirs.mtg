@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ZEN.joraga-bard-theirs";
+case = "Another Ally entering on the other turn triggers Joraga Bard, and the opposing Ally does not gain vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Joraga Bard"];
+covers = ["603.2", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a7eef84a-0b56-41d5-a298-dc3cf199e125" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $reinf hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  B attack [$theirs] at A;
+}

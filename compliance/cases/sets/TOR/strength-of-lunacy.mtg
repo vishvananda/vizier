@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TOR.strength-of-lunacy";
+case = "Strength of Lunacy is discarded and cast for its madness cost and gives plus two plus one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Strength of Lunacy"];
+covers = ["702.35a", "303.4a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "02a95ea7-cfb9-497c-a004-3e783856d79c" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+}

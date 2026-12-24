@@ -356,10 +356,10 @@ pub(crate) fn madness_gorgers_attack_only_when_able_and_sorcery_casts_on_opponen
                 "B activate $source ability printed 1 targeting A;",
                 1,
             )
-            .replacen(
+            // The active player receives priority after each cast (CR 117.3b).
+            .replace(
                 "A pass priority; B pass priority;",
                 "B pass priority; A pass priority;",
-                1,
             );
         run(&opponent_turn, &opponent_actions, true);
         run(

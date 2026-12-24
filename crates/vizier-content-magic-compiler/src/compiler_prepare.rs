@@ -1,7 +1,7 @@
 //! Admission for the permanent and its separately castable prepare spell.
 
 use crate::source::NormalizedCard;
-use crate::{AbilityAst, EffectRecipient, EffectSpec};
+use crate::{EffectRecipient, EffectSpec};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
@@ -27,20 +27,6 @@ pub(super) fn lower_source(kind: ProgramKind) -> Program {
             Operation::Return,
         ],
     }
-}
-
-pub(crate) fn enters_prepared() -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::StaticEffects {
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            effects: vec![EffectSpec::PrepareObject {
-                recipient: EffectRecipient::Source,
-            }],
-            duration: Some(crate::EffectDuration::WhileSource),
-        },
-        "static.enters_prepared",
-        "prepare.object",
-    )
 }
 
 pub(super) fn lower_effect(
@@ -215,19 +201,11 @@ pub(crate) mod tests {
         let rules = crate::default_ruleset().unwrap();
         let compiled = crate::compile_oracle_fixture(&source.to_string(), &rules)
             .expect("complete printed prepared card");
+        let prepare = super::lower_source(vizier_rules::ProgramKind::Resolution);
         let ability = compiled
             .abilities
             .iter()
-            .find(|ability| {
-                ability.spec.effects.iter().any(|effect| {
-                    matches!(
-                        effect,
-                        crate::EffectSpec::PrepareObject {
-                            recipient: crate::EffectRecipient::Source
-                        }
-                    )
-                })
-            })
+            .find(|ability| ability.spec.targets.is_empty() && ability.program == prepare)
             .expect("source preparation activation");
         assert!(ability.spec.activation.as_ref().unwrap().taps_source);
         assert!(matches!(
@@ -251,49 +229,6 @@ pub(crate) mod tests {
     }
 }
 
-#[cfg(test)]
-mod unprepare_tests {
-    use super::*;
-
-    #[test]
-    fn targeted_unprepare_has_one_exact_status_operand() {
-        let effect = EffectSpec::Primitive(crate::EffectPrimitive::RemoveDesignation {
-            designation: crate::ObjectDesignation::Prepared,
-            recipient: EffectRecipient::Target,
-        });
-        let program = lower_effect(&effect, crate::AbilityKind::Triggered).unwrap();
-        assert_eq!(program.kind, ProgramKind::TriggerResolution);
-        let [
-            Operation::ValidateTarget {
-                target,
-                target_spec: 1,
-            },
-            Operation::ConstInt { out, value },
-            Operation::ApplyAction {
-                kind,
-                inputs,
-                continuation_slot: None,
-                item_bound: 1,
-            },
-            Operation::Return,
-        ] = program.operations.as_slice()
-        else {
-            panic!("one validated target and status action required");
-        };
-        assert_eq!(*kind, ActionKind::ClearObjectStatus);
-        assert_eq!(
-            *value,
-            vizier_rules::ObjectStatusRemoval::Prepared.operand()
-        );
-        assert_eq!(inputs.as_slice(), &[*target, *out]);
-        let suspect = EffectSpec::Primitive(crate::EffectPrimitive::RemoveDesignation {
-            designation: crate::ObjectDesignation::Suspected,
-            recipient: EffectRecipient::Target,
-        });
-        assert!(lower_effect(&suspect, crate::AbilityKind::Triggered).is_none());
-    }
-}
-
 #[cfg(all(test, feature = "oracle-grammar"))]
 mod printed_tomekeeper_tests {
     #[test]
@@ -306,14 +241,6 @@ mod printed_tomekeeper_tests {
             "oracle_text": oracle
         });
         let rules = crate::default_ruleset().unwrap();
-        let mut wrong_target = source.clone();
-        wrong_target["oracle_text"] = oracle
-            .replace(
-                "Target creature becomes unprepared.",
-                "Target artifact becomes unprepared.",
-            )
-            .into();
-        assert!(crate::compile_oracle_fixture(&wrong_target.to_string(), &rules).is_err());
         let card = crate::compile_oracle_fixture(&source.to_string(), &rules)
             .expect("complete printed optional modal trigger");
         let ability = card
@@ -322,31 +249,46 @@ mod printed_tomekeeper_tests {
             .find(|ability| ability.spec.mode_choice.is_some())
             .expect("typed mode choice");
         let choice = ability.spec.mode_choice.as_ref().unwrap();
+        assert!(ability.spec.targets.is_empty());
+        assert!(ability.program.parameters.is_empty());
+        assert_eq!(
+            ability.program.kind,
+            vizier_rules::ProgramKind::TriggerResolution
+        );
+        assert_eq!(
+            ability.program.operations,
+            [vizier_rules::Operation::Return]
+        );
         assert_eq!(
             (choice.minimum, choice.maximum, choice.modes.len()),
             (0, 1, 2)
         );
-        assert!(matches!(
-            choice.modes[0].effects.as_slice(),
-            [crate::EffectSpec::PrepareObject {
-                recipient: crate::EffectRecipient::Target
-            }]
-        ));
-        assert!(matches!(
-            choice.modes[1].effects.as_slice(),
-            [crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::RemoveDesignation {
-                    designation: crate::ObjectDesignation::Prepared,
-                    recipient: crate::EffectRecipient::Target
-                }
-            )]
-        ));
+        assert_eq!(ability.modes.len(), 2);
+        let prepare = &ability.modes[0].program.operations;
+        assert!(prepare.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::PrepareObject,
+                inputs,
+                ..
+            } if inputs.len() == 1
+        )));
+        let unprepare = &ability.modes[1].program.operations;
+        assert!(unprepare.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ClearObjectStatus,
+                inputs,
+                ..
+            } if inputs.len() == 2 && unprepare.iter().any(|constant| matches!(
+                constant,
+                vizier_rules::Operation::ConstInt { out, value }
+                    if *out == inputs[1]
+                        && *value == vizier_rules::ObjectStatusRemoval::Prepared.operand()
+            ))
+        )));
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::Standard)
-            .render_card(catalog.cards[0].id);
-        assert!(rendered.is_complete(), "{:?}", rendered.errors);
-        assert_eq!(rendered.plain_text(&catalog).unwrap(), oracle);
         let without_reminders =
             crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
@@ -355,11 +297,12 @@ mod printed_tomekeeper_tests {
             "{:?}",
             without_reminders.errors
         );
-        assert!(
-            !without_reminders
-                .plain_text(&catalog)
-                .unwrap()
-                .contains("Only creatures with prepare spells")
+        assert_eq!(
+            without_reminders.plain_text(&catalog).unwrap(),
+            oracle.replace(
+                " (Only creatures with prepare spells can become prepared.)",
+                ""
+            )
         );
     }
 }

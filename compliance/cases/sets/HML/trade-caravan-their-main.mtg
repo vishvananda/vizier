@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HML.trade-caravan-their-main";
+case = "Trade Caravan untaps only during an opponent's upkeep (their-main)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Trade Caravan"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8faccd56-dfc2-4cfc-880c-db40b935336a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"currency": 2}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $seal ability printed 1 targeting $card;
+  B pass priority;
+  A activate $card ability printed 2 targeting $forest;
+}

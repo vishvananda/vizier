@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cast_filter.spirit";
+case = "Casting a white Spirit grows the Kami and leaves both players at their starting life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "cast", "trigger", "subtype", "color"];
+covers = ["105.2", "205.3k", "205.3m", "601.2i", "603.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  card oracle "96e68c7a-f187-4aa6-998c-238e7c833809" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "cccc9664-0e3d-44c4-959c-abeaba25bbab" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "cccc9664-0e3d-44c4-959c-abeaba25bbab" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "bddb6b9b-5120-48d2-a57f-eb5d46d38cec" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

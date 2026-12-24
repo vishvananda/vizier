@@ -5,8 +5,16 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.effects.cda_pestilence_rats"
+  ],
+  "set_cases": [
+    "set.MOC.silverwing-squadron",
+    "set.MOC.silverwing-squadron-blocked",
+    "set.MOC.silverwing-squadron-token",
+    "set.MOC.silverwing-squadron-unblocked"
+  ]
 }

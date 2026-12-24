@@ -1,37 +1,12 @@
 use std::collections::BTreeSet;
 
-use crate::{
-    AbilityAst, AbilityZone, EffectRecipient, EffectSpec, TriggerControllerScope, TriggerSubject,
-};
+use crate::{EffectRecipient, EffectSpec};
+#[cfg(test)]
+use crate::{TriggerControllerScope, TriggerSubject};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     QueryKind, Register, ValueType,
 };
-
-use super::event_ast::{ZoneChangeTriggerParts, zone_change_effect_trigger_ast};
-
-pub(crate) fn trigger() -> (AbilityAst, &'static str, &'static str) {
-    (
-        zone_change_effect_trigger_ast(
-            ZoneChangeTriggerParts {
-                from_zone: None,
-                to_zone: Some(AbilityZone::Battlefield),
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                permanent_types: Vec::new(),
-                controller_scope: TriggerControllerScope::SourceController,
-                exclude_source: false,
-                subject: TriggerSubject::EnteredTappedPermanent,
-            },
-            None,
-            EffectSpec::SetTapped {
-                tapped: false,
-                recipient: EffectRecipient::ResolutionObject { index: 0 },
-            },
-        ),
-        "trigger.controlled_permanent_enters_tapped_untap",
-        "trigger.controlled_permanent_enters_tapped_untap",
-    )
-}
 
 pub(crate) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::SetTapped {

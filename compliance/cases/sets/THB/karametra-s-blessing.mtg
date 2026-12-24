@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.THB.karametra-s-blessing";
+case = "An enchanted creature and an enchantment creature survive Murder after the Blessing and a plain creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Karametra's Blessing"];
+covers = ["613.4c", "702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "d553ae4d-b2a9-47eb-8c2e-ffab8cc31b26" as $k1 { owner = A; zone = hand; }
+  card oracle "d553ae4d-b2a9-47eb-8c2e-ffab8cc31b26" as $k2 { owner = A; zone = hand; }
+  card oracle "d553ae4d-b2a9-47eb-8c2e-ffab8cc31b26" as $k3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $marauder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $enchanted;
+  A cast $k1 targeting $enchanted;
+  A cast $k2 targeting $marauder;
+  A cast $k3 targeting $plain;
+  A cast $m1 targeting $enchanted;
+  A cast $m2 targeting $marauder;
+  A cast $m3 targeting $plain;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.gray-harbor-merfolk-blocked";
+case = "The Merfolk cannot be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Gray Harbor Merfolk"];
+covers = ["509.1b", "903.3d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0f79389-95f1-4110-9d3d-91779bc71604" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$bear -> $card];
+}

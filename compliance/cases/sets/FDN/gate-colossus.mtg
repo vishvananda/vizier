@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.FDN.gate-colossus";
+case = "Neither a Forest of A nor a Gate of B returns the Colossus, and a Gate of A lets A put it on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Gate Colossus"];
+covers = ["603.2", "603.3d", "608.2d", "113.6b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "386c5895-9713-4c28-9ba8-8ca0caa06c13" as $card { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate { owner = A; zone = hand; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $bgate { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1; }
+}
+
+actions {
+  A play $forest;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $bgate;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $gate;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

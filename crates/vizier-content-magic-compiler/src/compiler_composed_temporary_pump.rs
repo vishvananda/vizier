@@ -1,49 +1,10 @@
 //! Adjacent temporary target pumps and Treasure creation resolve as one spell.
 
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec,
-    ResolutionNumberExpression, SpellEffectSpec,
+    AbilityKind, AbilitySpec, EffectDuration, EffectRecipient, EffectSpec,
+    ResolutionNumberExpression,
 };
 use vizier_rules::{Capability, Operation, Program, ProposalKind, Register, ValueType};
-
-pub(super) fn pump_and_treasure(pump: AbilityAst, treasure: AbilityAst) -> Option<SpellEffectSpec> {
-    let (AbilityAst::SpellEffects(mut pump), AbilityAst::SpellEffects(treasure)) = (pump, treasure)
-    else {
-        return None;
-    };
-    if !is_temporary_target_pump(&pump) || !is_treasure_creation(&treasure) {
-        return None;
-    }
-    pump.effects.extend(treasure.effects);
-    Some(pump)
-}
-
-fn is_temporary_target_pump(spell: &SpellEffectSpec) -> bool {
-    spell.duration == Some(EffectDuration::UntilEndOfTurn)
-        && spell.targets.len() == 1
-        && matches!(
-            spell.effects.as_slice(),
-            [
-                EffectSpec::Pump {
-                    recipient: EffectRecipient::Target,
-                    ..
-                },
-                EffectSpec::GrantKeyword {
-                    recipient: EffectRecipient::Target,
-                    ..
-                }
-            ]
-        )
-}
-
-fn is_treasure_creation(spell: &SpellEffectSpec) -> bool {
-    spell.targets.is_empty()
-        && spell.duration.is_none()
-        && matches!(
-            spell.effects.as_slice(),
-            [EffectSpec::CreateToken { token, .. }] if token.subtypes == ["Treasure"]
-        )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let pump_spec = primary_spec(spec)?;

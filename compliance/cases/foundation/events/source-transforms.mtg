@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events.source_transforms";
+case = "A creature that transforms into its back face has the trigger of that face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-source-transforms"];
+covers = ["603.2", "701.27a", "701.27e"];
+
+state {
+  card oracle "ac5487ba-6d6e-47ee-ae29-776e186789cc" as $weird { owner = A; controller = A; zone = battlefield; }
+  mana A = { red: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; }
+  }
+}
+
+actions {
+  A activate $weird ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

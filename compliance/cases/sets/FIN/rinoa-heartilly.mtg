@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.rinoa-heartilly";
+case = "Rinoa enters and creates Angelo, a legendary 1/1 green and white Dog";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Rinoa Heartilly"];
+covers = ["111.1", "111.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 3 }; mana B = {};
+  card oracle "8896c74b-d466-4c25-94cf-82b5e2b1fdef" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

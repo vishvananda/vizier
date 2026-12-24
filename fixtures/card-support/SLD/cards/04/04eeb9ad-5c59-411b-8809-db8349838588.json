@@ -6,8 +6,19 @@
     "1159",
     "1212"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.life_amount.payment"
+  ],
+  "set_cases": [
+    "set.SLD.westvale-abbey",
+    "set.SLD.westvale-abbey-attack",
+    "set.SLD.westvale-abbey-block",
+    "set.SLD.westvale-abbey-five",
+    "set.SLD.westvale-abbey-four",
+    "set.SLD.westvale-abbey-token",
+    "set.SLD.westvale-abbey-transform"
+  ]
 }

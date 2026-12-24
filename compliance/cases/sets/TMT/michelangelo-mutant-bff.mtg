@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.michelangelo-mutant-bff";
+case = "Michelangelo creates one Mutagen token when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Michelangelo, Mutant BFF"];
+covers = ["603.6a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 }; mana B = {};
+  card oracle "fe1eb8b3-c605-4711-a057-ed3565bfe75c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

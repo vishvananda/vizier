@@ -5,8 +5,15 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.combat.source_damages_opponent_random_discard"
+  ],
+  "set_cases": [
+    "set.TSB.soul-collector",
+    "set.TSB.soul-collector-block",
+    "set.TSB.soul-collector-unblocked"
+  ]
 }

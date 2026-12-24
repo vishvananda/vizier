@@ -5,8 +5,17 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.inspected_library_hand_decline",
+    "foundation.library_choices.reveal_short_library"
+  ],
+  "set_cases": [
+    "set.DOM.the-antiquities-war",
+    "set.DOM.the-antiquities-war-fifth",
+    "set.DOM.the-antiquities-war-sixth",
+    "set.DOM.the-antiquities-war-three",
+    "set.DOM.the-antiquities-war-two"
+  ]
 }

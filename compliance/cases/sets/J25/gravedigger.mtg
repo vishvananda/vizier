@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J25.gravedigger";
+case = "The first Gravedigger declines and the second returns a creature card from the graveyard to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Gravedigger"];
+covers = ["603.6a", "603.5", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b" as $first { owner = A; zone = hand; }
+  card oracle "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $first choice 0 = false;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

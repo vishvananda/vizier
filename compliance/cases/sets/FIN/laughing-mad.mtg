@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.laughing-mad";
+case = "Laughing Mad discards a card and draws two, then does the same from the graveyard by flashback and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Laughing Mad"];
+covers = ["601.2h", "121.1", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "4f65e6a9-0d90-44b9-9b76-00814db2dbd8" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $d1 { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $d2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $kept { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stays; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $four; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one; }
+}
+
+actions {
+  A cast $card choosing { discard = $d1; };
+  A cast $card choosing { discard = $d2; };
+}

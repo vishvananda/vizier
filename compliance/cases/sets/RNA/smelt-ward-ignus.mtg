@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RNA.smelt-ward-ignus";
+case = "Smelt-Ward Ignus steals a tapped creature with power three, untaps it and lets it attack with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Smelt-Ward Ignus"];
+covers = ["602.2b", "613.1b", "701.26b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "494b642c-b2b5-40a0-b741-dca1aa9bdb59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $prize { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $prize;
+  A attack [$prize] at B;
+}

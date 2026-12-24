@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$plains.tapped = true;
+$isle.tapped = true;
+$foe.counter["bribery"] = 1;
+$first.zone = B.hand;
+$second.zone = B.library;
+B.cards_drawn = 1;
+$other.zone = B.graveyard;
+$att.zone = A.graveyard;
+$foe.zone = battlefield;

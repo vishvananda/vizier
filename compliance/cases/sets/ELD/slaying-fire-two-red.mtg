@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ELD.slaying-fire-two-red";
+case = "Slaying Fire deals three damage when only two red mana was spent to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Slaying Fire"];
+covers = ["115.4", "120.3a", "207.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1e94e647-9150-4b22-aa9f-d195f64fb20a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

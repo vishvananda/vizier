@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EVE.belligerent-hatchling-gold";
+case = "One spell that is red and white triggers both abilities and removes two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Belligerent Hatchling"];
+covers = ["603.2", "105.2", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7bd4e504-541e-4b2c-9f1d-3c67957aef2e" as $card { owner = A; zone = hand; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $gold { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $gold hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

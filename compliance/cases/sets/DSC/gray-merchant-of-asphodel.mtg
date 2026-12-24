@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSC.gray-merchant-of-asphodel";
+case = "Gray Merchant drains the opponent for the black mana symbols among permanents of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Gray Merchant of Asphodel"];
+covers = ["603.6a", "700.5", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "38f3b157-0df4-409b-89cc-086e1531cd5b" as $card { owner = A; zone = hand; }
+  card oracle "5791710d-c718-4f64-9c14-3668154716f1" as $warlock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

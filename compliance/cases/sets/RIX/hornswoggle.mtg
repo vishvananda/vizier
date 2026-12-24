@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RIX.hornswoggle";
+case = "Hornswoggle counters a creature spell and its own controller, not the spell's controller, creates one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Hornswoggle"];
+covers = ["701.6a", "111.10a", "608.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "71b178bd-3b37-4de9-97a3-96e23d5444a4" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B cast $card targeting $bear;
+}

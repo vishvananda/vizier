@@ -6,8 +6,16 @@
     "135",
     "586"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.LTR.haradrim-spearmaster",
+    "set.LTR.haradrim-spearmaster-foe",
+    "set.LTR.haradrim-spearmaster-legal",
+    "set.LTR.haradrim-spearmaster-self"
+  ]
 }

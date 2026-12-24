@@ -1,8 +1,8 @@
 //! Invocation requirements for verified programs routed through the evaluator.
 
 use vizier_rules::{
-    ActionInvocation, ActionKind, Program, ProgramAction, ProgramInvocations,
-    RandomHandProcedureKind, ResourceSequenceMode, inspect_invocations,
+    ActionInvocation, ActionKind, Operation, Program, ProgramAction, ProgramInvocations,
+    ProposalKind, RandomHandProcedureKind, ResourceSequenceMode, SelectorKind, inspect_invocations,
 };
 
 pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
@@ -14,14 +14,16 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::BindLibrarySelection
             | ActionKind::ConductVote
             | ActionKind::Awaken
-            | ActionKind::LearnLesson
             | ActionKind::CipherEncode
             | ActionKind::Clash
             | ActionKind::PublicLibraryPileChoice
             | ActionKind::AdjustExistingCounters
             | ActionKind::BoundedPlayerDraws
             | ActionKind::SimultaneousSacrifice
+            | ActionKind::PlayersObjectSelection
+            | ActionKind::RingTemptation
             | ActionKind::AttackingTokenBatchWithDelayedSacrifice
+            | ActionKind::CreateCopiesForEachOpponent
             | ActionKind::CreationBatchWithDelayedEffect
             | ActionKind::OfferAttackingCopiesForOtherOpponents
             | ActionKind::DistributeCountersAtResolution
@@ -29,7 +31,14 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::EnergyCast
             | ActionKind::WaterbendOrDiscard
             | ActionKind::PerformBlight
+            | ActionKind::RollDie
+            | ActionKind::RollDice
+            | ActionKind::FlipCoins
+            | ActionKind::FlipCalledCoins
+            | ActionKind::FlipUntilLoss
             | ActionKind::PutTappedAttacking
+            | ActionKind::PutAttackingWithChoice
+            | ActionKind::PutAttackingPlayer
             | ActionKind::SearchBasicLandToBattlefield
             | ActionKind::RegionCardSelection
             | ActionKind::GainLifeEqualToDamageDealtBoundedByRecipient
@@ -37,6 +46,7 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::Proliferate
             | ActionKind::CardCopyCast
             | ActionKind::RevealedDraw
+            | ActionKind::OfferPlays
             | ActionKind::PayResourceOrLoseLife
             | ActionKind::VentureIntoDungeon
             | ActionKind::VentureIntoUndercity
@@ -45,6 +55,10 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::Connive
             | ActionKind::SubsetPhaseOut
             | ActionKind::PhaseOutControlledPermanents
+            | ActionKind::PhaseOutObjects
+            | ActionKind::TurnExiledCardsFaceUp
+            | ActionKind::GainSuspend
+            | ActionKind::PlotExiledCards
             | ActionKind::ReturnTargetAndOwnedAurasToOwnersHands
             | ActionKind::AuraReturn
             | ActionKind::DrawRevealDiscardUnlessCardTypes
@@ -59,8 +73,38 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::CreateChosenSourceDamageRedirection
             | ActionKind::PreventChosenSourceDamageToTarget
             | ActionKind::CreateChosenSourceDamageReflection
+            | ActionKind::ChooseDamageSource
             | ActionKind::CreateUnblockedCombatDamagePrevention
     )
+}
+
+/// Whether a triggered program makes a player that no target names discard a
+/// number of cards that it computes (rules 608.2h and 701.9b). The cursor
+/// reads that number once. The work is linear in the program.
+pub(super) fn computed_untargeted_discard(program: &Program) -> bool {
+    let computed = |count: u16| {
+        program.operations.iter().any(|operation| {
+            !matches!(operation, Operation::ConstInt { .. })
+                && vizier_rules::register_flow::defines(operation)
+                    .is_some_and(|register| register.index == count)
+        })
+    };
+    program.kind == vizier_rules::ProgramKind::TriggerResolution
+        && vizier_content_magic::decode_group_discard(program).is_none()
+        && !program
+            .operations
+            .iter()
+            .any(|operation| matches!(operation, Operation::ValidateTarget { .. }))
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::TargetHandDiscardByChooser,
+                    inputs,
+                    ..
+                } if inputs.get(2).is_some_and(|count| computed(count.index))
+            )
+        })
 }
 
 /// A draw can retain its instruction cursor when all surrounding actions have
@@ -77,6 +121,47 @@ pub(super) fn admits_draw(program: &Program) -> bool {
                 == vizier_rules::ActionSuspension::Never
                 || uses_evaluator(action.kind)
         })
+}
+
+/// A program that reads a running total of what its instructions did.
+pub(super) fn reads_performed_totals(program: &Program) -> bool {
+    program
+        .captures
+        .iter()
+        .any(|capture| vizier_rules::performed_total_capture(capture.tag))
+}
+
+/// A program that reads what an earlier instruction did.
+/// Only the instruction cursor records those results, after the instruction
+/// commits (rules 608.2c and 608.2h). Work is linear in the captures.
+pub(super) fn reads_performed_counts(program: &Program) -> bool {
+    program.captures.iter().any(|capture| {
+        vizier_rules::performed_total_capture(capture.tag)
+            || [
+                vizier_rules::DISCARDED_COUNT_CAPTURE,
+                vizier_rules::DISCARDED_CARDS_CAPTURE,
+                vizier_rules::PERFORMED_SACRIFICES_CAPTURE,
+                vizier_rules::SACRIFICED_OBJECTS_CAPTURE,
+            ]
+            .contains(&capture.tag)
+    })
+}
+
+/// Whether an instruction puts an object onto the battlefield attacking what
+/// its controller chooses. Work is linear in the program.
+pub(super) fn asks_attacked(program: &Program) -> bool {
+    fn holds(operation: &Operation) -> bool {
+        matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::PutAttackingWithChoice,
+                ..
+            }
+        ) || vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(|block| block.iter().any(holds))
+    }
+    program.operations.iter().any(holds)
 }
 
 pub(super) fn requires_evaluator(invocations: &ProgramInvocations) -> bool {
@@ -110,8 +195,9 @@ pub(super) fn requires_evaluator(invocations: &ProgramInvocations) -> bool {
                     .invocation_suspension(action.integer_inputs.len())
                     == vizier_rules::ActionSuspension::TypedContinuation
             } else if action.kind == ActionKind::DiscardHand {
-                // The optional integer operand requires receipt-aware staging.
-                !action.integer_inputs.is_empty()
+                // The first operand is always the player. Only the
+                // restock bonus requires a discard receipt.
+                action.integer_inputs.len() != 1
             } else if action.kind == ActionKind::MoveHandsToLibraries {
                 hand_transfer_mode(action)
                     == Some(vizier_rules::HandLibraryTransfer::HandWithRestock)
@@ -146,6 +232,154 @@ pub(super) fn has_coordinated_sequence(program: &Program) -> bool {
         })
 }
 
+/// How the other work of a program sits around one action that moves every
+/// player's hand.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum HandBatch {
+    /// No such action, or the whole-effect path keeps the printed order.
+    InOrder,
+    /// Draws follow library shuffles. The whole-effect path keeps this order
+    /// for a spell, but it commits the draws of an ability first.
+    DrawsAfterShuffle,
+    /// The whole-effect path commits effects by kind and answers every read
+    /// before the first of them, so it cannot keep this order.
+    NeedsCursor,
+}
+
+/// The order of the program is that of its instructions (rules 608.2c and
+/// 608.2e). Work is linear in the program.
+pub(super) fn hand_batch(program: &Program) -> HandBatch {
+    let operations = &program.operations;
+    let Some(batch) = operations.iter().position(holds_hand_batch) else {
+        return if draws_after_placed_shuffle(operations) {
+            HandBatch::DrawsAfterShuffle
+        } else {
+            HandBatch::InOrder
+        };
+    };
+    if !is_hand_batch(&operations[batch])
+        || !operations[..batch].iter().all(super::read_only_operation)
+    {
+        return HandBatch::NeedsCursor;
+    }
+    let (mut shuffled, mut drawn) = (false, false);
+    for operation in &operations[batch + 1..] {
+        match follower(operation) {
+            Follower::Silent => {}
+            Follower::Shuffle => shuffled = true,
+            Follower::Draw => drawn = true,
+            Follower::Other => return HandBatch::NeedsCursor,
+        }
+    }
+    if shuffled && drawn {
+        HandBatch::DrawsAfterShuffle
+    } else {
+        HandBatch::InOrder
+    }
+}
+
+/// One card goes into a library, which is shuffled, and cards are then drawn
+/// (rule 608.2c). Work is linear in the program.
+fn draws_after_placed_shuffle(operations: &[Operation]) -> bool {
+    let mut placed = false;
+    let mut shuffled = false;
+    for operation in operations {
+        if let Operation::ApplyAction { kind, .. } = operation {
+            placed |= *kind == ActionKind::PlaceTargetAtLibraryBottom;
+            shuffled |= placed && *kind == ActionKind::ShuffleLibrary;
+        }
+        if shuffled && matches!(follower(operation), Follower::Draw) {
+            return true;
+        }
+    }
+    false
+}
+
+fn is_hand_batch(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::DiscardHands | ActionKind::MoveHandsToLibraries,
+            ..
+        }
+    )
+}
+
+fn holds_hand_batch(operation: &Operation) -> bool {
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
+        operations.iter().any(holds_hand_batch)
+    } else if let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = operation
+    {
+        then_operations
+            .iter()
+            .chain(else_operations)
+            .any(holds_hand_batch)
+    } else {
+        is_hand_batch(operation)
+    }
+}
+
+/// What an operation after a hand batch does on the whole-effect path.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Follower {
+    /// It changes nothing and reads nothing that the batch changed.
+    Silent,
+    Shuffle,
+    Draw,
+    Other,
+}
+
+fn follower(operation: &Operation) -> Follower {
+    if matches!(
+        operation,
+        Operation::ConstInt { .. }
+            | Operation::Return
+            | Operation::Select {
+                selector: SelectorKind::PlayersInTurnOrder,
+                ..
+            }
+    ) || matches!(operation, Operation::ApplyAction { kind, .. } if kind.is_resolving_spell_exit())
+    {
+        Follower::Silent
+    } else if matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::ShuffleLibrary,
+            ..
+        }
+    ) {
+        Follower::Shuffle
+    } else if matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::Draw,
+            ..
+        }
+    ) {
+        Follower::Draw
+    } else if let Operation::ForEach { operations, .. } = operation {
+        // A loop over the players does one of these for each of them.
+        let mut effects = operations
+            .iter()
+            .map(follower)
+            .filter(|effect| *effect != Follower::Silent);
+        let first = effects.next().unwrap_or(Follower::Silent);
+        if effects.all(|effect| effect == first) {
+            first
+        } else {
+            Follower::Other
+        }
+    } else {
+        Follower::Other
+    }
+}
+
 /// Stage each player proposal before evaluating the following operands.
 pub(super) fn has_ordered_player_proposals(program: &Program) -> bool {
     use vizier_rules::{Operation, ProposalKind};
@@ -163,4 +397,291 @@ pub(super) fn has_ordered_player_proposals(program: &Program) -> bool {
         }
     }
     proposals >= 2
+}
+
+/// Drawing and moving the top of a library both consume the same cards.
+/// Advance the instruction cursor after each proposal so the next one
+/// observes the actual library after replacements (rules 608.2c and 608.2h).
+pub(super) fn draw_and_library_movement(program: &Program) -> bool {
+    use vizier_rules::{Capability, Operation, SelectorKind};
+    let capabilities = &program.required_capabilities;
+    capabilities.contains(&Capability::DrawProposal)
+        && capabilities.contains(&Capability::ZoneMoveProposal)
+        && !capabilities
+            .iter()
+            .any(|capability| matches!(capability, Capability::CoreAction(_)))
+        && program.operations.iter().any(|operation| {
+            matches!(
+                operation,
+                Operation::Select {
+                    selector: SelectorKind::TopObjectsInRegion
+                        | SelectorKind::BottomObjectsInRegion,
+                    ..
+                }
+            )
+        })
+}
+
+/// Rule 608.2h. A later graveyard selection must read the state after
+/// earlier movement and replacements. The evaluator stages each batch
+/// before evaluating the next instruction.
+pub(super) fn reads_graveyard_after_move(program: &Program) -> bool {
+    use vizier_rules::{Capability, Operation, ProposalKind, RegionKind, SelectorKind};
+
+    let capabilities = &program.required_capabilities;
+    if !capabilities.contains(&Capability::RegionQuery)
+        || !capabilities.contains(&Capability::CandidateSelection)
+        || capabilities.contains(&Capability::PlayerDecision)
+    {
+        return false;
+    }
+    let mut changed = false;
+    for operation in &program.operations {
+        if changed
+            && matches!(
+                operation,
+                Operation::ResolveRegion {
+                    kind: RegionKind::Graveyard,
+                    ..
+                } | Operation::Select {
+                    selector: SelectorKind::ObjectsInGraveyardsOfPlayers,
+                    ..
+                }
+            )
+        {
+            return true;
+        }
+        changed |= matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::ZoneMove,
+                ..
+            } | Operation::ApplyAction {
+                kind: ActionKind::DestroyObject
+                    | ActionKind::DestroyObjects
+                    | ActionKind::SacrificeObject
+                    | ActionKind::DiscardHand,
+                ..
+            }
+        ) || (matches!(operation, Operation::Simultaneous { .. })
+            && capabilities.contains(&Capability::ZoneMoveProposal));
+    }
+    false
+}
+
+/// CR 608.2c, 608.2h. A source placement guarded by battlefield presence
+/// must commit before a later instruction reads the source's counter total.
+pub(super) fn counts_after_guarded_placement(program: &Program) -> bool {
+    use vizier_rules::{Capability, Operation, ProposalKind, QueryKind};
+    let capabilities = &program.required_capabilities;
+    if !capabilities.contains(&Capability::CounterChangeProposal)
+        || !capabilities.contains(&Capability::StateQuery)
+    {
+        return false;
+    }
+    let mut operations = program.operations.iter();
+    operations.any(|op| {
+        matches!(op,
+        Operation::If { then_operations, else_operations, .. }
+        if else_operations.is_empty() && matches!(then_operations.last(),
+            Some(Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. })))
+    }) && operations.any(|op| {
+        matches!(
+            op,
+            Operation::Query {
+                kind: QueryKind::ObjectReferenceCounterCount,
+                ..
+            }
+        )
+    })
+}
+
+/// A counter proposal can change membership in the next instruction's set
+/// (CR 608.2c). Replacements must finish before selecting that set.
+pub(super) fn selects_after_counter_change(program: &Program) -> bool {
+    use vizier_rules::{Capability, ObjectPredicate, Operation, ProposalKind};
+    fn reads_counter(predicate: &ObjectPredicate) -> bool {
+        matches!(
+            predicate,
+            ObjectPredicate::HasCounter
+                | ObjectPredicate::Modified
+                | ObjectPredicate::CounterCount { .. }
+                | ObjectPredicate::State(vizier_rules::ObjectStateFact::Suspended)
+        ) || predicate.children().iter().any(reads_counter)
+    }
+    // One instruction can place on each member of a set.
+    fn places(operation: &Operation) -> bool {
+        if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+            operation
+        {
+            return operations.iter().any(places);
+        }
+        matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::CounterChange,
+                ..
+            }
+        )
+    }
+    let capabilities = &program.required_capabilities;
+    if !capabilities.contains(&Capability::CounterChangeProposal)
+        || !capabilities.contains(&Capability::CandidateSelection)
+    {
+        return false;
+    }
+    let mut operations = program.operations.iter();
+    operations.any(places)
+        && operations.any(|op| {
+            matches!(op,
+        Operation::SelectMatching { predicate, .. } if reads_counter(predicate))
+        })
+}
+
+/// CR 608.2c, 608.2h. A later selection, even in a conditional instruction,
+/// sees the tokens that actually entered after replacements. Let the cursor
+/// commit the proposal before the selector runs.
+pub(super) fn selects_after_token_creation(program: &Program) -> bool {
+    use vizier_rules::{Capability, Operation, ProposalKind, SelectorKind};
+
+    fn reads_region(operation: &Operation) -> bool {
+        match operation {
+            Operation::Select {
+                selector: SelectorKind::ObjectsInRegion,
+                ..
+            } => true,
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => then_operations
+                .iter()
+                .chain(else_operations)
+                .any(reads_region),
+            _ => false,
+        }
+    }
+
+    let capabilities = &program.required_capabilities;
+    if !capabilities.contains(&Capability::CreateTokenProposal)
+        || !capabilities.contains(&Capability::CandidateSelection)
+    {
+        return false;
+    }
+    let mut operations = program.operations.iter();
+    operations.any(|operation| {
+        matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::CreateToken,
+                ..
+            }
+        )
+    }) && operations.any(reads_region)
+}
+
+/// CR 608.2c, 608.2h. A value over a set that is selected after an earlier
+/// move, draw, counter change, life change or damage reads what that
+/// instruction did. The cursor commits it before the selection. One pass over
+/// the program.
+pub(super) fn measures_after_effect(program: &Program) -> bool {
+    use vizier_rules::{Operation, ProposalKind, Register};
+
+    fn walk(operations: &[Operation], changed: &mut bool, late: &mut Vec<Register>) -> bool {
+        operations.iter().any(|operation| match operation {
+            Operation::ProposeEvent {
+                kind:
+                    ProposalKind::ZoneMove
+                    | ProposalKind::CounterChange
+                    | ProposalKind::LifeChange
+                    | ProposalKind::Damage
+                    | ProposalKind::Draw,
+                ..
+            } => {
+                *changed = true;
+                false
+            }
+            Operation::Select { out, .. } => {
+                if *changed {
+                    late.push(*out);
+                }
+                false
+            }
+            Operation::SelectMatching { out, objects, .. } => {
+                if late.contains(objects) {
+                    late.push(*out);
+                }
+                false
+            }
+            Operation::AggregateObjects { objects, .. } => late.contains(objects),
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                let mut taken = *changed;
+                let mut other = *changed;
+                let read = walk(then_operations, &mut taken, late)
+                    || walk(else_operations, &mut other, late);
+                *changed = taken || other;
+                read
+            }
+            Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
+                walk(operations, changed, late)
+            }
+            _ => false,
+        })
+    }
+
+    walk(&program.operations, &mut false, &mut Vec::new())
+}
+
+/// CR 404.1, 607.2a, 608.2c. A later read of the record of exiled cards, or
+/// of the top cards of a filtered graveyard, sees what an earlier move of the
+/// resolution did. The cursor commits the move before the selection runs.
+pub(super) fn reads_after_move(program: &Program) -> bool {
+    use vizier_rules::{ActionKind, Operation, ProposalKind, SelectorKind};
+
+    fn walk(operations: &[Operation], moved: &mut bool) -> bool {
+        operations.iter().any(|operation| match operation {
+            Operation::Select {
+                selector:
+                    SelectorKind::ObjectsExiledWithObject
+                    | SelectorKind::TopObjectsOfSetInRegion
+                    | SelectorKind::BottomObjectsInRegion
+                    | SelectorKind::TopObjectsThroughMatch
+                    | SelectorKind::TopObjectsThroughManaValue,
+                ..
+            } => *moved,
+            // A card that turns face up gains its characteristics.
+            Operation::ProposeEvent {
+                kind: ProposalKind::ZoneMove,
+                ..
+            }
+            | Operation::ApplyAction {
+                kind: ActionKind::TurnExiledCardsFaceUp,
+                ..
+            } => {
+                *moved = true;
+                false
+            }
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                let mut taken = *moved;
+                let mut other = *moved;
+                let read = walk(then_operations, &mut taken) || walk(else_operations, &mut other);
+                *moved = taken || other;
+                read
+            }
+            Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
+                walk(operations, moved)
+            }
+            _ => false,
+        })
+    }
+
+    walk(&program.operations, &mut false)
 }

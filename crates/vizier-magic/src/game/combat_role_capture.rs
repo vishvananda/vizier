@@ -4,7 +4,7 @@ use crate::state::{CombatState, TypedValue};
 use vizier_content_magic::TriggerCapture;
 use vizier_core::ObjectId;
 
-pub(super) fn capture(
+pub(in crate::game) fn capture(
     combat: &CombatState,
     source: ObjectId,
     captures: &[TriggerCapture],
@@ -21,6 +21,7 @@ pub(super) fn capture(
             TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
             | TriggerCapture::DamagedBySourceThisTurnDied
             | TriggerCapture::LifeLost
+            | TriggerCapture::LifeGained
             | TriggerCapture::EnlistedCreature
             | TriggerCapture::ActivatedStackAbility
             | TriggerCapture::ActivatedObject
@@ -40,8 +41,13 @@ pub(super) fn capture(
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::StepAttachedObject
             | TriggerCapture::BattlefieldEntryActor
+            | TriggerCapture::DrawingPlayer
+            | TriggerCapture::BattlefieldEntryController
+            | TriggerCapture::DiscardingPlayer
             | TriggerCapture::SpellCaster
-            | TriggerCapture::AttackingPlayer => {
+            | TriggerCapture::AttackingPlayer
+            | TriggerCapture::EventMembers
+            | TriggerCapture::BlockPairMembers => {
                 Err(super::EngineFault::TriggerConditionProgramUnhandled)
             }
         })
@@ -68,6 +74,7 @@ pub(in crate::game) mod tests {
             attacking_players: vec![a],
             defending_players: vec![b, c],
             player_attacks: BTreeSet::new(),
+            declared_defenders: std::collections::BTreeSet::new(),
             had_attackers: true,
             stage: CombatStage::BlockersDeclared,
             attackers: [(other, b), (subject, c)]

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.filter_facts.most_common_color_tie";
+case = "Tsabo's Assassin destroys a creature of a color that ties for most common";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-most-common-color-tie"];
+covers = ["105.2", "608.2c", "608.2h", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4d00c44b-8953-4b18-af73-2944321b6cd1" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A activate $assassin ability printed 1 targeting $lions hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

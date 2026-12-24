@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTC.boromir-gondor-s-hope";
+case = "Boromir enters and takes the Human that is the sixth card, not a Bear and not a Human that is the seventh";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Boromir, Gondor's Hope"];
+covers = ["603.6a", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, white: 1, blue: 1 };
+  mana B = {};
+  card oracle "5bb5e4e5-c3b4-4f67-83e1-bde9ce9f18c4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a_deep; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b_small; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c5; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

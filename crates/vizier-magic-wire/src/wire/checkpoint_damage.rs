@@ -70,6 +70,18 @@ pub(in crate::wire) fn encode_damage_interception(
                 program: Some(encode_program_id(program)),
                 occurrence,
             }),
+            DamageInterception::ShieldCounter { object } => {
+                Kind::ShieldCounter(encode_object_id(object))
+            }
+            DamageInterception::StaticAbilityForAffected {
+                source,
+                program,
+                affected,
+            } => Kind::AffectedStatic(private::StoredAffectedStaticDamageInterception {
+                source: Some(encode_object_id(source)),
+                program: Some(encode_program_id(program)),
+                affected: Some(encode_damage_affected(affected)),
+            }),
         }),
     }
 }
@@ -80,6 +92,9 @@ pub(in crate::wire) fn decode_damage_interception(
     use private::stored_damage_interception::Kind;
     match required(value.kind, "damage_interception.kind")? {
         Kind::Effect(effect) => decode_entity(effect).map(DamageInterception::Effect),
+        Kind::ShieldCounter(object) => {
+            decode_object_id(object).map(|object| DamageInterception::ShieldCounter { object })
+        }
         Kind::ObjectScoped(value) => {
             let effect = decode_entity(required(
                 value.effect,
@@ -138,6 +153,20 @@ pub(in crate::wire) fn decode_damage_interception(
                 occurrence: value.occurrence,
             })
         }
+        Kind::AffectedStatic(value) => Ok(DamageInterception::StaticAbilityForAffected {
+            source: decode_object_id(required(
+                value.source,
+                "damage_interception.affected_static.source",
+            )?)?,
+            program: decode_program_id(
+                value.program,
+                "damage_interception.affected_static.program",
+            )?,
+            affected: decode_damage_affected(required(
+                value.affected,
+                "damage_interception.affected_static.affected",
+            )?)?,
+        }),
     }
 }
 
@@ -200,10 +229,23 @@ pub(super) fn decode_damage_interception_option(
             "damage_interception_option.kind",
         ));
     }
-    if matches!(
+    // Only a static rule that changes an amount without preventing it is a
+    // replacement.
+    let replaces = matches!(
         &interception,
         DamageInterception::StaticAbilityForOccurrence { .. }
-    ) != (kind == crate::DamageInterceptionKind::Replacement)
+    );
+    let may_replace = matches!(
+        &interception,
+        DamageInterception::StaticAbilityForAffected { .. }
+    );
+    if !may_replace && replaces != (kind == crate::DamageInterceptionKind::Replacement)
+        || may_replace
+            && !matches!(
+                kind,
+                crate::DamageInterceptionKind::Replacement
+                    | crate::DamageInterceptionKind::Prevention
+            )
     {
         return Err(WireError::new(
             WireErrorKind::InvalidDomain,

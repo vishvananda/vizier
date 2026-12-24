@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.combat3.kaalia_attacks_that_opponent";
+case = "Kaalia puts an Angel onto the battlefield attacking the attacked opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-kaalia-attacks-that-opponent"];
+covers = ["508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cb8d80c9-ed58-4f2d-aa8c-c383370c7f1a" as $kaalia { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$kaalia] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $kaalia choice 0 = true;
+  checkpoint;
+  A choose for $kaalia choice 0 = [$angel];
+  B block [];
+  A pass priority; B pass priority;
+}

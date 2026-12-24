@@ -19,7 +19,6 @@ use super::{
     CommandRejection, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     ManaAbilityActivation, Target,
 };
-use crate::CardPack;
 use crate::state::{
     AffectedSetPolicy, ContinuousEffect, ContinuousLayer, DamageState, Duration, EffectKind,
     EffectState, LayerPart, MagicEventKind, ObjectReference, ObjectRole, PermanentState, PhaseKind,
@@ -27,6 +26,7 @@ use crate::state::{
     RelationState, RuleTag, RulesSource, StepKind, TypedValue, ZoneChangeContext,
     ZoneChangeRequest, ZoneKind, propose_zone_changes,
 };
+use crate::{CardPack, DefinitionId};
 
 pub(in crate::game) const CARDS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -61,7 +61,11 @@ fn oracle_fixture_cards(source: &str, ruleset: &vizier_rules::Ruleset) -> Vec<Co
 pub(in crate::game) fn oracle_fixture_artifact(source: &str) -> Vec<u8> {
     let ruleset = vizier_content_magic_compiler::default_ruleset().expect("fixture ruleset");
     let cards = oracle_fixture_cards(source, &ruleset);
-    let evidence = vizier_content_magic_compiler::draft_evidence(&cards).expect("fixture evidence");
+    fixture_artifact(source, &cards)
+}
+
+fn fixture_artifact(source: &str, cards: &[CompiledCard]) -> Vec<u8> {
+    let evidence = vizier_content_magic_compiler::draft_evidence(cards).expect("fixture evidence");
     oracle_grammar()
         .compile_cardpack_artifact(source, &evidence)
         .expect("fixture cardpack")
@@ -69,6 +73,25 @@ pub(in crate::game) fn oracle_fixture_artifact(source: &str) -> Vec<u8> {
 
 pub(in crate::game) fn oracle_fixture_pack(source: &str) -> CardPack {
     CardPack::from_artifact(&oracle_fixture_artifact(source)).expect("admitted fixture cardpack")
+}
+
+/// Build the pack from the same sources the game will use. Every card,
+/// including a vanilla creature or a keyword with no program, must take
+/// the node path before the artifact can serve as a node gameplay test.
+pub(in crate::game) fn node_fixture_pack(source: &str) -> CardPack {
+    use vizier_content_magic_compiler::oracle_node::CompilePath;
+    let ruleset = vizier_content_magic_compiler::default_ruleset().expect("fixture ruleset");
+    let cards = source
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let card = serde_json::from_str(line).expect("fixture source");
+            let (path, result) = oracle_grammar().compile_with_path(&card, &ruleset);
+            assert_eq!(path, CompilePath::Node, "{line}");
+            result.expect("node fixture")
+        })
+        .collect::<Vec<_>>();
+    CardPack::from_artifact(&fixture_artifact(source, &cards)).expect("admitted node cardpack")
 }
 
 /// Derive a typed, single-face engine fixture from an admitted Oracle source.
@@ -753,20 +776,38 @@ pub(in crate::game) fn move_to_zone(
     role: ObjectRole,
     command: u64,
 ) {
-    let request = ZoneChangeRequest::move_to(
-        object,
-        engine.state.root_game,
-        engine.location(zone, player),
-        RegionPlacement::Top,
-        role,
-    );
+    move_batch_to_zone(engine, &[object], zone, player, role, command);
+}
+
+/// Settle a cohort of fixture cards in one simultaneous zone change.
+pub(in crate::game) fn move_batch_to_zone(
+    engine: &mut MagicEngine,
+    objects: &[ObjectId],
+    zone: ZoneKind,
+    player: Option<PlayerId>,
+    role: ObjectRole,
+    command: u64,
+) {
+    let requests = objects
+        .iter()
+        .zip(std::iter::repeat_n(role, objects.len()))
+        .map(|(object, role)| {
+            ZoneChangeRequest::move_to(
+                *object,
+                engine.state.root_game,
+                engine.location(zone, player),
+                RegionPlacement::Top,
+                role,
+            )
+        })
+        .collect::<Vec<_>>();
     let batch = propose_zone_changes(
         &engine.state,
         &ZoneChangeContext {
             catalog: engine.pack.catalog(),
             characteristic_rules: &engine.characteristic_rules,
         },
-        &[request],
+        &requests,
     )
     .expect("zone change");
     let outcome = engine.commit(
@@ -813,6 +854,68 @@ pub(in crate::game) fn resolve_unblocked_combat(engine: &mut MagicEngine, driver
         MagicCommand::DeclareBlockers { blocks: Vec::new() },
     );
     driver.pass_window(engine);
+}
+
+/// The role of an untapped permanent that its controller has had since before
+/// this turn.
+pub(in crate::game) fn settled_permanent(engine: &MagicEngine, controller: PlayerId) -> ObjectRole {
+    let timestamp = engine.state.next_timestamp;
+    ObjectRole::Permanent(PermanentState {
+        base_controller: controller,
+        controlled_since: crate::state::Timestamp(0),
+        tapped: false,
+        tap_state_epoch: timestamp,
+        phased_out: false,
+        damage: DamageState {
+            marked: CheckedI64::ZERO,
+            deathtouch_sources: Vec::new(),
+            last_marked_at: None,
+        },
+        battlefield_timestamp: timestamp,
+        last_declared_attacker_turn: None,
+    })
+}
+
+/// A position with more cards than the 256 of a puzzle fixture. Player 1 owns
+/// every card. The cards start in the library, and each group moves to its zone
+/// in one batch. Player 1 has priority in their first main phase. The commands
+/// that build the position use numbers from 900,000.
+pub(crate) fn crowded_engine(
+    match_id: MatchId,
+    pack: CardPack,
+    groups: &[(DefinitionId, ZoneKind, usize)],
+) -> MagicEngine {
+    let deck = groups
+        .iter()
+        .flat_map(|(definition, _, count)| std::iter::repeat_n(*definition, *count))
+        .collect();
+    let decks = [(PlayerId(1), deck), (PlayerId(2), Vec::new())];
+    let mut engine =
+        MagicEngine::new_with_opening_hands(match_id, [1; 32], pack, decks, 0).expect("game");
+    let mut driver = Driver::new();
+    driver.next_command = 900_000;
+    driver.enter_main(&mut engine);
+    for (command, (definition, zone, count)) in (950_000..).zip(groups) {
+        if *count == 0 {
+            continue;
+        }
+        let library = engine.location(ZoneKind::Library, Some(PlayerId(1)));
+        let cards = engine
+            .objects_in(library)
+            .iter()
+            .copied()
+            .filter(|object| engine.card_definition(*object) == Some(*definition))
+            .take(*count)
+            .collect::<Vec<_>>();
+        assert_eq!(cards.len(), *count);
+        let (owner, role) = if *zone == ZoneKind::Battlefield {
+            (None, settled_permanent(&engine, PlayerId(1)))
+        } else {
+            (Some(PlayerId(1)), ObjectRole::ZoneCard)
+        };
+        move_batch_to_zone(&mut engine, &cards, *zone, owner, role, command);
+    }
+    engine
 }
 
 pub(in crate::game) fn change_power(engine: &mut MagicEngine, object: ObjectId, amount: i64) {
@@ -950,6 +1053,10 @@ pub(in crate::game) fn paid(engine: &mut MagicEngine, outcome: MagicOutcome) -> 
 /// An action on its way to a live engine: a command, or a part of a payment,
 /// which a payer names in their whole payment and a test stages to look at
 /// the payment one part at a time.
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a test holds one action at a time"
+)]
 pub(in crate::game) enum Dispatch {
     Command(MagicCommandMeta, MagicCommand),
     Part(super::PaymentPart),
@@ -1000,6 +1107,12 @@ pub(in crate::game) fn dispatch(
         crate::SimulationActionKind::SacrificeForPayment(handle) => {
             Some(part(crate::SimulationPaymentSelection {
                 sacrifices: vec![handle],
+                ..crate::SimulationPaymentSelection::default()
+            }))
+        }
+        crate::SimulationActionKind::RemoveCounterForPayment(offer) => {
+            Some(part(crate::SimulationPaymentSelection {
+                counters: vec![offer],
                 ..crate::SimulationPaymentSelection::default()
             }))
         }

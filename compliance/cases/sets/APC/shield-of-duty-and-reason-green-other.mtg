@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.APC.shield-of-duty-and-reason-green-other";
+case = "A green spell cannot target the enchanted creature but can target another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Shield of Duty and Reason"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1 };
+  mana B = { green: 1 };
+  card oracle "1c64ab87-1da1-4b07-a3f2-73631ae3d501" as $card { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A pass priority;
+  B cast $sting targeting $other;
+  A cast $spray targeting $host;
+}

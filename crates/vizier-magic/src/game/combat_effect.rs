@@ -1,7 +1,8 @@
 //! Compose combat mutations against the staged combat graph.
 
-use super::{MagicEngine, evaluator::ProgramEffect};
+use super::{EngineFault, MagicEngine, evaluator::ProgramEffect};
 use crate::state::{BlockStatus, CombatState, MagicEventKind, ObjectReference};
+use vizier_core::EventSeq;
 
 pub(in crate::game) use vizier_rules::CombatMembershipKind as MembershipChange;
 
@@ -9,10 +10,12 @@ pub(super) fn plan(
     engine: &MagicEngine,
     effect: &ProgramEffect,
     mutations: &mut Vec<MagicEventKind>,
-) -> bool {
+) -> Result<bool, EngineFault> {
     let ProgramEffect::ChangeCombatMembership { kind, objects } = effect else {
-        return false;
+        return Ok(false);
     };
+    // The statuses that this effect sets name one new event.
+    let caused_by = engine.state.next_event;
     let game = engine.state.active_game_id();
     let flow = engine.active_flow_id();
     if let Some(MagicEventKind::CombatChanged { after, .. }) =
@@ -22,11 +25,11 @@ pub(super) fn plan(
         })
     {
         if let Some(combat) = after {
-            apply(*kind, objects, combat);
+            apply(*kind, objects, combat, caused_by);
         }
     } else if let Some(before) = engine.active_flow().combat.as_ref() {
         let mut after = before.clone();
-        apply(*kind, objects, &mut after);
+        apply(*kind, objects, &mut after, caused_by);
         if *before != after {
             mutations.push(MagicEventKind::CombatChanged {
                 game,
@@ -36,10 +39,56 @@ pub(super) fn plan(
             });
         }
     }
-    true
+    if *kind == MembershipChange::BecomeBlocked {
+        observe_blocked(engine, caused_by, mutations)?;
+    }
+    Ok(true)
 }
 
-fn apply(kind: MembershipChange, objects: &[ObjectReference], combat: &mut CombatState) {
+/// Rules 509.1h and 509.3c: a creature that an effect blocks triggers its
+/// becomes-blocked abilities. No creature starts to block it.
+fn observe_blocked(
+    engine: &MagicEngine,
+    caused_by: EventSeq,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let Some(combat) = mutations.iter().rev().find_map(|event| match event {
+        MagicEventKind::CombatChanged {
+            after: Some(after), ..
+        } => Some(after.clone()),
+        _ => None,
+    }) else {
+        return Ok(());
+    };
+    let blocked = combat
+        .attackers
+        .iter()
+        .filter(|attack| attack.block_status == BlockStatus::BecameBlocked { event: caused_by })
+        .map(|attack| attack.attacker)
+        .collect::<Vec<_>>();
+    if blocked.is_empty() {
+        return Ok(());
+    }
+    let mut observed = Vec::new();
+    super::described_subjects::observe_blocks(engine, &combat, &[], caused_by, &mut observed)?;
+    for attacker in blocked {
+        observed.extend(super::delayed_destruction::becomes_blocked_triggers(
+            engine, &combat, attacker, caused_by,
+        )?);
+    }
+    super::trigger_rule::apply_uncaused(engine.rules_query(), &mut observed, 0)?;
+    engine.retain_declaration_triggers(&mut observed)?;
+    mutations.extend(engine.combat_block_history_mutations(&combat)?);
+    mutations.extend(super::triggers::enqueue_triggers(&engine.state, observed)?);
+    Ok(())
+}
+
+fn apply(
+    kind: MembershipChange,
+    objects: &[ObjectReference],
+    combat: &mut CombatState,
+    caused_by: EventSeq,
+) {
     let live = objects.iter().filter_map(|object| match object {
         ObjectReference::Live(object) => Some(*object),
         ObjectReference::LastKnown(_) => None,
@@ -55,6 +104,20 @@ fn apply(kind: MembershipChange, objects: &[ObjectReference], combat: &mut Comba
             for attacker in &mut combat.attackers {
                 if selected.contains(&attacker.attacker) {
                     attacker.block_status = BlockStatus::Unblocked;
+                }
+            }
+        }
+        // Rule 702.22h: a blocked creature's whole band becomes blocked. A
+        // creature that is already blocked does not become blocked again.
+        MembershipChange::BecomeBlocked => {
+            let selected = live
+                .flat_map(|object| super::combat::band_members(combat, object))
+                .collect::<std::collections::BTreeSet<_>>();
+            for attacker in &mut combat.attackers {
+                if selected.contains(&attacker.attacker)
+                    && attacker.block_status == BlockStatus::Unblocked
+                {
+                    attacker.block_status = BlockStatus::BecameBlocked { event: caused_by };
                 }
             }
         }

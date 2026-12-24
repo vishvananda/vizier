@@ -5,39 +5,11 @@ use vizier_rules::{
     RegionKind, Register, ValueType,
 };
 
-use crate::AbilityAst;
-use crate::ability_spec::{AbilitySpec, EffectSpec, TargetSpecPredicate, one, spell_effects};
+use crate::ability_spec::{AbilitySpec, EffectSpec};
 use crate::semantic_tag::procedures::{
     EFFECT_CHOOSE_REPEATED_OPPONENT_GRAVEYARD_CARD,
     EFFECT_CHOOSE_TARGET_PLAYER_HAND_CARDS_IN_CHOSEN_ORDER,
 };
-
-pub(crate) fn repeated_opponent_graveyard_card(
-    mana_kind: crate::ManaKind,
-    amount: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::OpponentPlayer)],
-            vec![EffectSpec::RepeatedRegionCardChoiceWithOptionalManaPayment { mana_kind, amount }],
-            None,
-        ),
-        "spell.repeated_opponent_graveyard_choice",
-        "zone.repeated_opponent_graveyard_choice_optional_payment",
-    )
-}
-
-pub(crate) fn order_target_hand_cards(count: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::OrderRegionCardsIntoRegion { count }],
-            None,
-        ),
-        "spell.choose_target_player_hand_cards_in_chosen_order",
-        "zone.choose_target_player_hand_cards_in_chosen_order",
-    )
-}
 
 pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
     let effects = spec.effects.as_slice();

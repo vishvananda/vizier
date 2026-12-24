@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.wylie-duke-atiin-hero";
+case = "Wylie Duke gains one life and draws one card when another effect taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Wylie Duke, Atiin Hero"];
+covers = ["603.2e", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "b3ac27d6-7e18-404d-9af2-b03897a5f1d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63ec5617-0da6-4534-b502-34304b1ea02b" as $drift { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A pass priority;
+  B activate $drift ability printed 2 targeting $card;
+}

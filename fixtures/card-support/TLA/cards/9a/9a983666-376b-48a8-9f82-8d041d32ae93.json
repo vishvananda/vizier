@@ -5,8 +5,15 @@
   "collector_numbers": [
     "99"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.modal_trigger_alternatives.attack_choice"
+  ],
+  "set_cases": [
+    "set.TLA.fire-nation-engineer",
+    "set.TLA.fire-nation-engineer-other",
+    "set.TLA.fire-nation-engineer-self"
+  ]
 }

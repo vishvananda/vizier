@@ -5,8 +5,15 @@
   "collector_numbers": [
     "59"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_trigger.combat_damage",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.AFR.fly",
+    "set.AFR.fly-block",
+    "set.AFR.fly-reach"
+  ]
 }

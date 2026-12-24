@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.40K.canoptek-spyder-token";
+case = "An artifact creature token that enters draws no card for Canoptek Spyder, a nontoken artifact creature does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Canoptek Spyder"];
+covers = ["111.1", "603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "bcad5b83-5513-4455-a9c9-716281505eaa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+}
+
+actions {
+  A activate $sac ability printed 2;
+  A cast $mem;
+}

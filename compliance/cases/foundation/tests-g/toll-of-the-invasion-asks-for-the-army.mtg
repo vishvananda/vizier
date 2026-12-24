@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.tests_g.toll_of_the_invasion_asks_for_the_army";
+case = "Toll of the Invasion discards the chosen card and then asks which of two Armies receives the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tests-g", "persistence:tests-g-toll-of-the-invasion"];
+covers = ["608.2c", "701.9a", "701.47a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "3a7c2e32-8585-4f7f-8635-199e3c6cd8a9" as $toll { owner = A; zone = hand; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $army { owner = A; controller = A; zone = battlefield; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $other { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $toll targeting B;
+  A choose for $toll choice 0 = [$bears];
+  checkpoint;
+  A choose for $toll choice 0 = $army;
+}

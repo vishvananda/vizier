@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.EOC.tireless-tracker";
+case = "A land of its controller investigates and a creature does not; only a sacrificed Clue puts a counter on the Tracker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Tireless Tracker"];
+covers = ["603.6a", "701.16a", "701.21a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e6555cca-e608-4c87-b835-9cd47fd1f543" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mm { owner = A; zone = hand; }
+  card oracle "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854" as $den { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d; }
+}
+
+actions {
+  A cast $mm;
+  A activate $den ability printed 1 targeting $mm;
+  A play $land;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1;
+  A payment activate $f1;
+  A payment activate $f2;
+  A payment commit;
+}

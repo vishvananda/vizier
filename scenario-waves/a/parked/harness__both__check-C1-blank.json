@@ -1,0 +1,40 @@
+{
+ "key": "harness/both/check-C1-blank",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "harness/both/check-C1-blank",
+   "kind": "harness",
+   "card": "5f1e8aa2-6b85-4e2e-92e4-876470447d6f",
+   "name": "Goblin Spy",
+   "case": "set.INV.goblin-spy-top-card",
+   "task": "A559",
+   "kit": "K13",
+   "catalog_hash": "verified",
+   "boundary": "both",
+   "rule": "401.5",
+   "note": "The whole card is visibility: its controller plays with the top card revealed. A check file has no fact for a revealed card ('unknown object fact revealed'), so every legal case passes with a blank card (C1-blank) and no script can repair it. No engine fault was seen.",
+   "observed": "native: the case passes, and `scn check` finds: C1-blank set.INV.goblin-spy-top-card: passes when the card has no text",
+   "check_sha": "a73804eb46454425",
+   "mtg_sha": "0ed88ab22dc87c36",
+   "state": "open"
+  },
+  {
+   "key": "harness/both/check-C1-blank",
+   "kind": "harness",
+   "card": "251ff4e4-3be4-424e-8dd7-eb4ede7b415c",
+   "name": "Revelation",
+   "case": "set.LEG.revelation-hands",
+   "task": "A559",
+   "kit": "K13",
+   "catalog_hash": "verified",
+   "boundary": "both",
+   "rule": "400.2",
+   "note": "The whole card is visibility: all hands are revealed. A check file has no fact for a revealed card ('unknown object fact revealed'), so every legal case passes with a blank card (C1-blank) and no script can repair it. No engine fault was seen.",
+   "observed": "native: the case passes, and `scn check` finds: C1-blank set.LEG.revelation-hands: passes when the card has no text",
+   "check_sha": "2929c80c3cfc6d6b",
+   "mtg_sha": "65dbf405c2e0deb3",
+   "state": "open"
+  }
+ ]
+}

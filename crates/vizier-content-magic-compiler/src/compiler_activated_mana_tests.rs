@@ -20,10 +20,17 @@ pub(crate) fn tap_for_fixed_color_mana_compiles_as_a_mana_ability() {
     assert!(ability.spec.activation.as_ref().is_some_and(|activation| {
         activation.taps_source && activation.mana_ability && activation.mana_cost.is_none()
     }));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, recipient: crate::ResourceRecipient::ActivatingPlayer, stored_kind: None, dynamic_count: None, validation: false })] if choices == &vec![vec![ManaColor::White]]
-    ));
+    // Node lowering: the program adds one white mana.
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(ManaColor::White as i64),
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Action(
+                vizier_rules::ActionKind::AddResource
+            ),
+        ]
+    );
 }
 
 pub(crate) fn modal_dfc_back_land_compiles_its_tap_mana_ability() {
@@ -50,8 +57,14 @@ pub(crate) fn modal_dfc_back_land_compiles_its_tap_mana_ability() {
             .as_ref()
             .is_some_and(|activation| activation.taps_source && activation.mana_cost.is_none())
     );
-    assert!(matches!(
-        back_mana_ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { choices, recipient: crate::ResourceRecipient::ActivatingPlayer, stored_kind: None, dynamic_count: None, validation: false })] if choices == &vec![vec![ManaColor::White]]
-    ));
+    assert_eq!(
+        crate::compiler_drk_capability_tests::steps(back_mana_ability),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(ManaColor::White as i64),
+            crate::compiler_drk_capability_tests::Step::Int(1),
+            crate::compiler_drk_capability_tests::Step::Action(
+                vizier_rules::ActionKind::AddResource
+            ),
+        ]
+    );
 }

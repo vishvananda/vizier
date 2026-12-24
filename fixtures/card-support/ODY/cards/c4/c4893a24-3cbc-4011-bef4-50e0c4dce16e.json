@@ -5,8 +5,15 @@
   "collector_numbers": [
     "299"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.ODY.darkwater-egg",
+    "set.ODY.darkwater-egg-resolved",
+    "set.ODY.darkwater-egg-stack"
+  ]
 }

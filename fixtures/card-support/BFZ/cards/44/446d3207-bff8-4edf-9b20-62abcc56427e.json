@@ -5,8 +5,17 @@
   "collector_numbers": [
     "143"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.BFZ.chasm-guide",
+    "set.BFZ.chasm-guide-ally",
+    "set.BFZ.chasm-guide-nonally",
+    "set.BFZ.chasm-guide-opponent",
+    "set.BFZ.chasm-guide-opponent-old"
+  ]
 }

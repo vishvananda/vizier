@@ -1,0 +1,14 @@
+legal;
+$x.zone = A.graveyard;
+$y.zone = A.graveyard;
+$keep.zone = battlefield;
+$card.counter["+1/+1"] = 2;
+$card.power = 5;
+$created_token_1.subtypes = ["Pest"];
+$created_token_1.colors = [black, green];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$card, $keep, $created_token_1, $mtn];
+A.life = 21;
+$mtn.tapped = true;
+stack.objects = [];

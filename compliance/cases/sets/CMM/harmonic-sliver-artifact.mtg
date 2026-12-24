@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.harmonic-sliver-artifact";
+case = "The granted trigger destroys an artifact that is no enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Harmonic Sliver"];
+covers = ["115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "1c06c093-18ab-49e6-a82d-38e826d25016" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $sliver;
+  B choose for $sliver choice 0 = $ring;
+  B pass priority; A pass priority;
+}

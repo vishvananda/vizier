@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SPM.origin-of-spider-man-reach";
+case = "The Spider token has reach and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Origin of Spider-Man"];
+covers = ["702.17b", "714.2b", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7fbe9056-190f-40a1-bee9-59ebd6f981f5" as $saga { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; }
+}
+
+actions {
+  A cast $saga;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $drake];
+}

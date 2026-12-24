@@ -101,8 +101,7 @@ pub(crate) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-    use vizier_rules::ActionKind;
+    use vizier_rules::{ActionKind, Operation, RegionKind};
 
     pub(crate) fn assigned_primary_effects_keep_the_trailing_surveil() {
         let ruleset = crate::default_ruleset().expect("ruleset");
@@ -152,19 +151,30 @@ pub(crate) mod tests {
             let [ability] = compiled.abilities.as_slice() else {
                 panic!("both clauses belong to one spell ability")
             };
-            let crate::AbilityAst::SpellEffects(spec) = &ability.ast else {
-                panic!("the card compiles as a spell")
-            };
-            assert_eq!(spec.effects.len(), 2, "{name}");
-            assert!(surveil_count(spec.effects.last().expect("surveil tail")).is_some());
-            assert!(
-                ability.program.operations.iter().any(|operation| matches!(
-                    operation,
+            let program = &ability.program;
+            let inputs = program
+                .operations
+                .iter()
+                .find_map(|operation| match operation {
                     Operation::ApplyAction {
-                        kind: ActionKind::InspectLibraryTop,
+                        kind: ActionKind::ReorderRegionTop,
+                        inputs,
                         ..
-                    }
+                    } => Some(inputs),
+                    _ => None,
+                })
+                .expect("surveil reorder action");
+            assert!(
+                program.operations.iter().any(|operation| matches!(
+                    operation, Operation::ConstInt { out, value: 1 } if *out == inputs[2]
                 )),
+                "{name}"
+            );
+            assert!(program.operations.iter().any(|operation| matches!(
+                operation, Operation::ResolveRegion { out, kind: RegionKind::Graveyard, .. } if *out == inputs[3]
+            )), "{name}");
+            assert!(
+                vizier_content_magic::sequence_staging::stages_scry_in_sequence(program),
                 "{name}"
             );
 

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ROE.near-death-experience";
+case = "Near-Death Experience wins for the player with exactly one life and does nothing at two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Near-Death Experience"];
+covers = ["503.1a", "603.4", "104.2b"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  player A { life = 1; }
+  player B { life = 2; }
+  mana A = {};
+  mana B = {};
+  card oracle "2afb027f-3c02-46cf-97a1-af0e946ee477" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2afb027f-3c02-46cf-97a1-af0e946ee477" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

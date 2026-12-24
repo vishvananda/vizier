@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.effects.source_departure_destroys_captured_creature";
+case = "A source departure destroys the creature captured by its delayed trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "delayed-trigger", "destruction", "zone-change"];
+covers = ["400.7", "603.7c", "608.2c", "701.8"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "fd57331f-1cfa-4f88-a925-fc171738c3c0" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = battlefield; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1 targeting $creature;
+  A cast $destroy targeting $source;
+}

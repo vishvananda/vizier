@@ -5,8 +5,13 @@
   "collector_numbers": [
     "484"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.FDN.vampiric-rites"
+  ]
 }

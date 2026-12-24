@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.demon-wall-unblocked";
+case = "Demon Wall with a counter attacks and is not blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Demon Wall"];
+covers = ["702.3b", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "077b5ed2-05c2-4a16-b5eb-794884ee1c21" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A attack [$wall] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

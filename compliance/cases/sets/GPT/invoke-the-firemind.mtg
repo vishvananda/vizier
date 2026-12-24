@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GPT.invoke-the-firemind";
+case = "One mode draws X cards and the other deals X damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Invoke the Firemind"];
+covers = ["107.3a", "120.3a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, red: 2, colorless: 7 };
+  card oracle "2037659f-2efe-4321-afaf-961bbec35e9e" as $first { owner = A; zone = hand; }
+  card oracle "2037659f-2efe-4321-afaf-961bbec35e9e" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c4; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; variable x = 3; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; variable x = 4; };
+}

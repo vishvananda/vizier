@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ODY.phantom-whelp";
+case = "After attacking and dealing its damage, the Whelp returns to its owner's hand at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Phantom Whelp"];
+covers = ["603.7a", "511.1", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9b020aeb-7b27-43f2-9767-d93dae3d102a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

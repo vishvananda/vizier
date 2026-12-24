@@ -10,7 +10,9 @@ covers = ["118.11", "608.2c", "615.1a", "616.1", "701.8a"];
 state {
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   player B { life = 20; }
-  mana B = { white: 3 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
   card "Heal" as $one { owner = B; zone = B.hand; }
   card "Heal" as $two { owner = B; zone = B.hand; }
   card "Heal" as $three { owner = B; zone = B.hand; }

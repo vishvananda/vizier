@@ -23,26 +23,47 @@ fn render_count(
     count: u32,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let invalid = RulesTextErrorKind::InvalidProgramShape("controlled permanent count");
-    let [card_type] = condition.predicate.card_types.as_slice() else {
-        return Err(invalid);
-    };
+    let predicate = &condition.predicate;
     let expected = PermanentSetPredicate {
-        card_types: vec![*card_type],
+        card_types: predicate.card_types.clone(),
+        required_subtypes: predicate.required_subtypes.clone(),
+        exclude_source: predicate.exclude_source,
         controller: Some(PermanentSetController::SourceController),
         ..PermanentSetPredicate::default()
     };
-    if condition.negated
-        || count < 2
-        || condition.predicate != expected
-        || catalog.registries.card_types.get(*card_type).is_none()
+    if count < 2
+        || *predicate != expected
+        || predicate.card_types.len() > 1
+        || predicate.required_subtypes.len() > 1
     {
         return Err(invalid);
     }
     let mut output = TokenBuilder::default();
-    output.text("you control ");
+    output.text(if condition.negated {
+        "you control fewer than "
+    } else {
+        "you control "
+    });
     output.token(number(i64::from(count), NumberStyle::Word));
-    output.text(" or more ");
-    output.token(RulesTextToken::CardType(*card_type, TermCase::Lowercase));
-    output.text("s");
+    output.text(if condition.negated { " " } else { " or more " });
+    if predicate.exclude_source {
+        output.text("other ");
+    }
+    if let [subtype] = predicate.required_subtypes.as_slice() {
+        catalog
+            .registries
+            .subtypes
+            .get(*subtype)
+            .ok_or_else(|| invalid.clone())?;
+        output.token(RulesTextToken::Subtype(*subtype, TermCase::Canonical));
+        output.text(" ");
+    }
+    if let [ty] = predicate.card_types.as_slice() {
+        catalog.registries.card_types.get(*ty).ok_or(invalid)?;
+        output.token(RulesTextToken::CardType(*ty, TermCase::Lowercase));
+        output.text("s");
+    } else {
+        output.text("permanents");
+    }
     Ok(output.finish())
 }

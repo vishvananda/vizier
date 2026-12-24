@@ -22,14 +22,13 @@ pub(super) fn source_characteristics(
     }
 }
 
-/// A subtype restriction uses the creature's current or last-known controller
-/// and full type line, including characteristic-defining changeling types.
-/// This is not admitted by a catalog trigger until its versioned selector exists.
-pub(super) fn controlled_creature_of_subtype(
+/// Match the creature's current or last-known controller and full type
+/// line, including characteristic-defining changeling types.
+pub(super) fn controlled_creature(
     query: RulesQuery<'_>,
     source: &ObjectReference,
     controller: PlayerId,
-    subtype: vizier_content_magic::SubtypeId,
+    subtype: Option<vizier_content_magic::SubtypeId>,
 ) -> Result<bool, EngineFault> {
     let Some(creature) = query.pack.creature_type() else {
         return Ok(false);
@@ -38,18 +37,19 @@ pub(super) fn controlled_creature_of_subtype(
         source_characteristics(query, source)?.is_some_and(|current| {
             current.controller == Some(controller)
                 && current.type_line.card_types.contains(&creature)
-                && current.type_line.subtypes.contains(&subtype)
+                && subtype.is_none_or(|id| current.type_line.subtypes.contains(&id))
         }),
     )
 }
 
-/// Preserve one player observation per qualifying assignment and recipient.
+/// Preserve the damage actually dealt for each qualifying source and player.
+/// Two creatures hitting the same player have separate amounts (CR 603.2c).
 /// The caller owns the source's controller/type predicate and recipient scope.
 pub(super) fn collect<E>(
     damage: &DamageEvent,
     mut source_matches: impl FnMut(&ObjectReference) -> Result<bool, E>,
     mut recipient_matches: impl FnMut(&DamageRecipient) -> bool,
-) -> Result<Vec<PlayerId>, E> {
+) -> Result<Vec<(&ObjectReference, PlayerId, GameInt)>, E> {
     let mut hits = Vec::new();
     for assignment in &damage.assignments {
         if !assignment.combat || !source_matches(&assignment.source)? {
@@ -60,7 +60,7 @@ pub(super) fn collect<E>(
                 && *amount > GameInt::ZERO
                 && recipient_matches(recipient)
             {
-                hits.push(*player);
+                hits.push((&assignment.source, *player, *amount));
             }
         }
     }
@@ -69,32 +69,66 @@ pub(super) fn collect<E>(
 
 /// One trigger per matching creature-to-player combat hit. The effect's source
 /// and controller stay those of the watching ability, not the damaging creature.
-pub(super) fn collect_subtype(
+pub(super) fn collect_creatures(
     input: super::token_damage_trigger::Input<'_, '_>,
-    subtype: vizier_content_magic::SubtypeId,
+    subtype: Option<vizier_content_magic::SubtypeId>,
 ) -> Result<(), EngineFault> {
     let super::token_damage_trigger::Input {
         query,
         damage,
+        excess: _,
         caused_by,
         source,
         controller,
         ability,
         output,
     } = input;
+    let watcher = (ObjectReference::Live(source), controller, ability);
+    creature_hits(query, (damage, caused_by), watcher, subtype, output)
+}
+
+/// The hits of one watcher. The source of a created watcher may have left.
+pub(super) fn creature_hits(
+    query: RulesQuery<'_>,
+    (damage, caused_by): (&DamageEvent, vizier_core::EventSeq),
+    (source, controller, ability): (
+        ObjectReference,
+        PlayerId,
+        &vizier_content_magic::AbilityDefinition,
+    ),
+    subtype: Option<vizier_content_magic::SubtypeId>,
+    output: &mut Vec<super::triggers::ObservedTrigger>,
+) -> Result<(), EngineFault> {
     let hits = collect(
         damage,
-        |reference| controlled_creature_of_subtype(query, reference, controller, subtype),
+        |reference| controlled_creature(query, reference, controller, subtype),
         |recipient| super::damage_triggers::recipient_in_game(query, recipient),
     )?;
-    for player in hits {
+    if hits.is_empty() {
+        return Ok(());
+    }
+    let needs_amount = super::damage_triggers::captures_event_amount(query.pack.catalog(), ability);
+    let needs_dealer =
+        super::trigger_capture_schema::captures_combat_dealer(ability, query.pack.catalog());
+    for (dealer, player, amount) in hits {
+        use crate::state::TypedValue::{Integer, Object, Player};
+        let subject = if needs_dealer {
+            Object(dealer.clone())
+        } else {
+            Player(player)
+        };
+        let captured = if needs_amount {
+            vec![subject, Integer(amount)]
+        } else {
+            vec![subject]
+        };
         output.push(super::triggers::ObservedTrigger {
             address: query.address(),
             ability: ability.clone(),
-            source: ObjectReference::Live(source),
+            source: source.clone(),
             controller,
             caused_by,
-            captured: vec![crate::state::TypedValue::Player(player)],
+            captured,
         });
     }
     Ok(())
@@ -102,7 +136,7 @@ pub(super) fn collect_subtype(
 
 #[cfg(test)]
 mod tests {
-    use super::{collect, controlled_creature_of_subtype};
+    use super::{collect, controlled_creature};
     use crate::game::test_support::{BEARS, CARDS, setup_two_creatures};
     use crate::state::{DamageEvent, DamageRecipient, DamageSourceAssignment, ObjectReference};
     use vizier_core::{MatchId, PlayerId};
@@ -119,20 +153,20 @@ mod tests {
             .id_for("Bear")
             .unwrap();
         assert!(
-            controlled_creature_of_subtype(
+            controlled_creature(
                 engine.rules_query(),
                 &ObjectReference::Live(first),
                 PlayerId(1),
-                subtype
+                Some(subtype)
             )
             .unwrap()
         );
         assert!(
-            !controlled_creature_of_subtype(
+            !controlled_creature(
                 engine.rules_query(),
                 &ObjectReference::Live(second),
                 PlayerId(1),
-                subtype
+                Some(subtype)
             )
             .unwrap()
         );
@@ -189,17 +223,18 @@ mod tests {
             prevention: Vec::new(),
         };
         let mut output = Vec::new();
-        super::collect_subtype(
+        super::collect_creatures(
             Input {
                 query: engine.rules_query(),
                 damage: &damage,
+                excess: &std::collections::BTreeMap::default(),
                 caused_by: engine.state.next_event,
                 source: controlled[0],
                 controller: PlayerId(1),
                 ability,
                 output: &mut output,
             },
-            subtype,
+            Some(subtype),
         )
         .unwrap();
         assert_eq!(output.len(), 2);
@@ -245,14 +280,23 @@ mod tests {
             prevention: Vec::new(),
         };
         let all = collect(&damage, |_| Ok::<_, ()>(true), |_| true).unwrap();
-        assert_eq!(all, [PlayerId(2), PlayerId(2)]);
+        assert_eq!(
+            all,
+            [
+                (&ObjectReference::Live(first), PlayerId(2), 1.into()),
+                (&ObjectReference::Live(second), PlayerId(2), 2.into())
+            ]
+        );
         let one = collect(
             &damage,
             |source| Ok::<_, ()>(source == &ObjectReference::Live(first)),
             |_| true,
         )
         .unwrap();
-        assert_eq!(one, [PlayerId(2)]);
+        assert_eq!(
+            one,
+            [(&ObjectReference::Live(first), PlayerId(2), 1.into())]
+        );
         assert!(
             collect(&damage, |_| Ok::<_, ()>(true), |_| false)
                 .unwrap()

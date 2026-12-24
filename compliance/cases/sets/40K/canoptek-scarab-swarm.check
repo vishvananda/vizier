@@ -1,0 +1,14 @@
+legal;
+$art.zone = exile;
+$land.zone = exile;
+$beast.zone = exile;
+$spell.zone = exile;
+$mine.zone = A.graveyard;
+$created_token_1.subtypes = ["Insect"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.subtypes = ["Insect"];
+$created_token_1.colors = [];
+$created_token_2.colors = [];
+battlefield.objects = [$swarm, $created_token_1, $created_token_2];

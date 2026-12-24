@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.HML.castle-sengir";
+case = "Castle Sengir pays one for black and two for blue or for red, and taps for colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Castle Sengir"];
+covers = ["106.1b", "605.1a", "602.2b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "c7f0251a-9341-4ff2-8b15-31c06eb4f2e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c7f0251a-9341-4ff2-8b15-31c06eb4f2e7" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c7f0251a-9341-4ff2-8b15-31c06eb4f2e7" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c7f0251a-9341-4ff2-8b15-31c06eb4f2e7" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $k { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $u { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k;
+  A cast $u;
+  A cast $r targeting B;
+}

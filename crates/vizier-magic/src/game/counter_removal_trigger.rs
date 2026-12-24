@@ -2,8 +2,11 @@
 use super::{EngineFault, query::RulesQuery, triggers::ObservedTrigger};
 use crate::state::{
     CommittedEvent, CounterKindId, MagicEventKind, ObjectReference, ObjectRole, RulesSource,
+    ZoneKind,
 };
-use vizier_content_magic::{AbilityZone, TriggerEventKind, TriggerSubject};
+use vizier_content_magic::{
+    AbilityZone, TriggerEventKind, TriggerObservationCondition, TriggerSubject,
+};
 use vizier_core::{EventSeq, ObjectId};
 
 pub(in crate::game) struct LastRemoval {
@@ -19,6 +22,7 @@ impl LastRemoval {
             kind,
             before,
             after,
+            ..
         } = &event.kind
         else {
             return None;
@@ -50,34 +54,113 @@ impl LastRemoval {
             .current_characteristics(self.object)
             .map_err(|_| EngineFault::Characteristics)?;
         let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| query.pack.catalog().ability(*id))
-        {
-            let Some(trigger) = &ability.trigger else {
-                continue;
-            };
-            if let TriggerEventKind::LastCounterRemoved(counter) = trigger.event
-                && super::source_counter::kind_id(counter) == self.kind
-                && trigger.subject == TriggerSubject::Source
-                && ability
+        for ability in query
+            .ability_instances(self.object, &current.abilities, |ability| {
+                ability.trigger.as_ref().is_some_and(|trigger| {
+                    matches!(trigger.event, TriggerEventKind::LastCounterRemoved(counter)
+                        if super::source_counter::kind_id(counter) == self.kind)
+                        && trigger.subject == TriggerSubject::Source
+                }) && ability
                     .active_zones
                     .zones
                     .contains(&AbilityZone::Battlefield)
-            {
-                output.push(ObservedTrigger {
-                    address: query.address(),
-                    ability: ability.clone(),
-                    source: ObjectReference::Live(self.object),
-                    controller,
-                    caused_by: self.sequence,
-                    captured: Vec::new(),
-                });
-            }
+            })
+            .map_err(|_| EngineFault::Characteristics)?
+        {
+            output.push(ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: ObjectReference::Live(self.object),
+                controller,
+                caused_by: self.sequence,
+                captured: Vec::new(),
+            });
         }
         Ok(())
     }
+}
+
+/// "Whenever a time counter is removed from this card while it's exiled": the
+/// owner's triggers, one for each counter or one for the event (rules 113.8
+/// and 603.2c).
+///
+/// Work: one visit of the events, and one of the abilities of each exiled card
+/// that loses a counter. The triggers are linear in the removed counters.
+pub(super) fn collect_in_exile(
+    query: RulesQuery<'_>,
+    events: &[CommittedEvent],
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    for event in events {
+        let MagicEventKind::ObjectCounterChanged {
+            object,
+            kind,
+            before,
+            after,
+            by,
+        } = &event.kind
+        else {
+            continue;
+        };
+        let removed = before.get().saturating_sub(after.get());
+        if removed <= 0
+            || query
+                .object(*object)
+                .is_none_or(|state| state.location != query.location(ZoneKind::Exile, None))
+        {
+            continue;
+        }
+        let Some(definition) = query.card_definition(*object) else {
+            continue;
+        };
+        for ability in query.pack.abilities(definition) {
+            let Some(trigger) = ability.trigger.as_ref() else {
+                continue;
+            };
+            let each = if let TriggerEventKind::CounterRemoved(counter) = trigger.event {
+                (super::source_counter::kind_id(counter) == *kind).then_some(true)
+            } else if let TriggerEventKind::CountersRemoved(counter) = trigger.event {
+                (super::source_counter::kind_id(counter) == *kind).then_some(false)
+            } else {
+                None
+            };
+            let Some(each) = each else {
+                continue;
+            };
+            if trigger.subject != TriggerSubject::Source
+                || ability.active_zones.zones != [AbilityZone::Exile]
+            {
+                continue;
+            }
+            let owner = query.owner(*object).ok_or(EngineFault::TriggerPlayer)?;
+            if let Some(TriggerObservationCondition::CountersBy(scope)) =
+                trigger.observation_condition
+                && !by.is_some_and(|by| super::counter_actor::stands(query, scope, owner, by))
+            {
+                continue;
+            }
+            let observed = ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: ObjectReference::Live(*object),
+                controller: owner,
+                caused_by: event.sequence,
+                captured: (!each)
+                    .then(|| {
+                        super::counter_placement_triggers::amount_input(
+                            query.pack, ability, removed,
+                        )
+                    })
+                    .flatten()
+                    .into_iter()
+                    .collect(),
+            };
+            for _ in 0..if each { removed } else { 1 } {
+                output.push(observed.clone());
+            }
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]

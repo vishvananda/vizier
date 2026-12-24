@@ -1,0 +1,12 @@
+legal;
+$c.counter["+1/+1"] = 3;
+$c.power = 5;
+$c.toughness = 5;
+$g1.zone = battlefield;
+$g1.tapped = true;
+$g2.zone = battlefield;
+$g2.tapped = true;
+B.graveyard.objects = [$m1, $m2, $m3, $b];
+$rest.zone = B.library;
+B.life = 17;
+$card.zone = A.graveyard;

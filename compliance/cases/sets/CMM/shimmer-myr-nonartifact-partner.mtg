@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.shimmer-myr-nonartifact-partner";
+case = "An artifact spell can be cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Shimmer Myr"];
+covers = ["601.3b", "307.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e110ee80-37af-4989-a5fb-95d51dc7f102" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $wall;
+}

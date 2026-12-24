@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.battlefield_move.graveyard_card_enters_tapped";
+case = "A card that returns tapped with counters is already tapped for an entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "battlefield-move", "persistence:battlefield-move-graveyard-card-enters-tapped"];
+covers = ["122.6", "603.6a", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "dba16032-66c1-4ccb-9d65-d41ac550d182" as $amulet { owner = A; controller = A; zone = battlefield; }
+  card oracle "058dae67-807e-4542-ae51-f2b1216ffaed" as $transmogrant { owner = A; zone = graveyard; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A activate $transmogrant ability printed 1;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,7 +1,7 @@
 use std::{collections::BTreeSet, num::NonZeroU32, sync::Arc};
 use vizier_content_magic::{
-    AbilityDefinition, AbilityKind, AbilityTrait, SourceTapCondition, TargetPredicate,
-    TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
+    AbilityDefinition, AbilityKind, AbilityTrait, SourceTapCondition, TargetObjectDomain,
+    TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter, TriggerCapture,
     TriggerControllerScope, TriggerSubject,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
@@ -10,11 +10,12 @@ use super::command::ManaActivationObservation;
 use super::evaluator::{CoreActionEffect, ProgramEffect, RuntimeValue, evaluate_verified};
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
+use super::trigger_rule::Rules;
 use super::triggers::ObservedTrigger;
 use super::{EngineFault, ManaAbilityActivation, TriggeredManaSelection};
 use crate::state::{
-    CurrentCharacteristics, EffectKind, MagicEventKind, MagicState, ManaExpiry, ManaKind, ManaUnit,
-    ObjectReference, ObjectRole, RuleQueryKind, RuleTag, TypedValue, ZoneKind,
+    Color, CurrentCharacteristics, EffectKind, MagicEventKind, MagicState, ManaExpiry, ManaKind,
+    ManaUnit, ObjectReference, ObjectRole, RuleQueryKind, RuleTag, TypedValue, ZoneKind,
 };
 
 /// A captured permission effect that changes the mana produced by a matching
@@ -30,6 +31,12 @@ pub(super) fn collect(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     let pack = queries.pack;
+    if !crate::state::verifying_memos()
+        && state.instances.len() == 1
+        && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), queries.rules)
+    {
+        return Ok(());
+    }
     for observation in activations {
         let query = queries
             .for_flow(state, observation.address)
@@ -55,7 +62,10 @@ pub(super) fn collect(
                 controller: observation.player,
                 taps_source,
                 is_mana_ability,
+                // A mana ability is no loyalty ability (rule 605.1a).
+                is_loyalty_ability: false,
                 characteristics: activated,
+                of_permanent: is_permanent(query, &reference),
                 caused_by,
             },
             output,
@@ -104,7 +114,9 @@ pub(super) fn collect(
                 controller: stack.controller,
                 taps_source: activation.taps_source,
                 is_mana_ability: activation.is_mana_ability,
+                is_loyalty_ability: activation.loyalty_cost.is_some(),
                 characteristics: activation_characteristics(query, &reference)?,
+                of_permanent: is_permanent(query, &reference),
                 caused_by: event.sequence,
             },
             output,
@@ -113,14 +125,28 @@ pub(super) fn collect(
     Ok(())
 }
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one independent fact about the activation"
+)]
 struct ActivationObservation {
     object: ObjectId,
     stack_object: Option<ObjectId>,
     controller: PlayerId,
     taps_source: bool,
     is_mana_ability: bool,
+    /// The cost changes loyalty, so it is a loyalty ability (rule 606.1).
+    is_loyalty_ability: bool,
     characteristics: Arc<CurrentCharacteristics>,
+    /// The source of the ability was a permanent as it was activated.
+    of_permanent: bool,
     caused_by: EventSeq,
+}
+
+fn is_permanent(query: RulesQuery<'_>, reference: &ObjectReference) -> bool {
+    query
+        .reference_object(reference)
+        .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
 }
 
 fn collect_observation(
@@ -129,11 +155,12 @@ fn collect_observation(
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
     let matches = matching_sources(query, observation)?;
+    let first = output.len();
     output.extend(
         matches
             .into_iter()
             .filter(|matched| !is_triggered_mana_ability(&matched.ability))
-            .map(|matched| {
+            .flat_map(|matched| {
                 let copy_stack = matched.ability.trigger.as_ref().is_some_and(|trigger| {
                     trigger
                         .captures
@@ -156,17 +183,18 @@ fn collect_observation(
                 } else {
                     vec![TypedValue::Player(matched.captured_player)]
                 };
-                ObservedTrigger {
+                let trigger = ObservedTrigger {
                     address: query.address(),
                     ability: matched.ability,
                     source: ObjectReference::Live(matched.source),
                     controller: matched.controller,
                     caused_by: observation.caused_by,
                     captured,
-                }
+                };
+                std::iter::repeat_n(trigger, matched.instances)
             }),
     );
-    Ok(())
+    super::trigger_rule::apply_uncaused(query, output, first)
 }
 
 pub(super) fn additional_mana_units(
@@ -180,10 +208,19 @@ pub(super) fn additional_mana_units(
         return Err(EngineFault::Characteristics);
     }
     let player = query
-        .controller(activation.source)
+        .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
+    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+        return Ok(Vec::new());
+    }
     let mut units = Vec::new();
-    for matched in triggered_mana_matches(query, activation, player, produced_by)? {
+    let matches = triggered_mana_matches(query, activation, player, produced_by)?;
+    let rules = if matches.is_empty() {
+        Rules::default()
+    } else {
+        Rules::current(query)?
+    };
+    for matched in matches {
         if !is_triggered_mana_ability(&matched.ability) {
             continue;
         }
@@ -201,7 +238,7 @@ pub(super) fn additional_mana_units(
         {
             continue;
         }
-        units.push(triggered_mana_unit(
+        let Some(unit) = triggered_mana_unit(
             query,
             activation,
             selection
@@ -210,7 +247,15 @@ pub(super) fn additional_mana_units(
             produced_by,
             &matched,
             selection.map(|answer| answer.amount),
-        )?);
+        )?
+        else {
+            continue;
+        };
+        // A triggered mana ability resolves at once (rule 605.4a), once for
+        // each time it triggers. Its instances take one answer.
+        let source = ObjectReference::Live(matched.source);
+        let instances = rules.instances(query, &source, &matched.ability, &[]);
+        units.extend(std::iter::repeat_n(unit, instances * matched.instances));
     }
     Ok(units)
 }
@@ -225,8 +270,11 @@ pub(super) fn optional_selections(
         return Err(EngineFault::Characteristics);
     }
     let player = query
-        .controller(activation.source)
+        .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
+    if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+        return Ok(Vec::new());
+    }
     let mut offers = Vec::new();
     for matched in triggered_mana_matches(query, activation, player, produced_by)? {
         if !is_triggered_mana_ability(&matched.ability)
@@ -240,14 +288,17 @@ pub(super) fn optional_selections(
         if matched.captured_player != player {
             return Err(EngineFault::ManaAbilityPlayer);
         }
-        let unit = triggered_mana_unit(
+        let Some(unit) = triggered_mana_unit(
             query,
             activation,
             produced_kind,
             produced_by,
             &matched,
             None,
-        )?;
+        )?
+        else {
+            continue;
+        };
         let maximum = u32::try_from(unit.amount.get())
             .ok()
             .and_then(NonZeroU32::new)
@@ -306,7 +357,7 @@ pub(super) fn choices(
         return Ok(Vec::new());
     };
     let player = query
-        .controller(activation.source)
+        .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
     let mut kinds = Vec::new();
     for unit in produced {
@@ -333,7 +384,11 @@ pub(super) fn choices(
             .ok_or(EngineFault::ManaAbilityProgram)?;
         let reads_kind = matches!(parameters, [player, kind]
             if player.value_type == vizier_rules::ValueType::Player && kind.value_type == vizier_rules::ValueType::Int);
-        let choose_produced_kind = reads_kind && kinds.len() > 1;
+        // "One mana of any color" names its color as it resolves (rules 605.4a
+        // and 608.2d), whatever the permanent produced.
+        let any_color = matches!(parameters, [player, color]
+            if player.value_type == vizier_rules::ValueType::Player && color.value_type == vizier_rules::ValueType::Color);
+        let choose_produced_kind = any_color || reads_kind && kinds.len() > 1;
         if !optional && !choose_produced_kind {
             continue;
         }
@@ -344,13 +399,25 @@ pub(super) fn choices(
         if optional {
             options.push((None, "Add no mana".to_owned()));
         }
-        let offered = if choose_produced_kind {
+        let offered = if any_color {
+            &[
+                ManaKind::White,
+                ManaKind::Blue,
+                ManaKind::Black,
+                ManaKind::Red,
+                ManaKind::Green,
+            ]
+        } else if choose_produced_kind {
             kinds.as_slice()
         } else {
             std::slice::from_ref(&first.kind)
         };
         for &kind in offered {
-            let unit = triggered_mana_unit(query, activation, kind, produced_by, &matched, None)?;
+            let Some(unit) =
+                triggered_mana_unit(query, activation, kind, produced_by, &matched, None)?
+            else {
+                continue;
+            };
             let amount = u32::try_from(unit.amount.get())
                 .ok()
                 .and_then(NonZeroU32::new)
@@ -382,6 +449,10 @@ pub(super) fn choices(
                 label,
             ));
         }
+        // A count of zero adds nothing, so there is nothing to answer.
+        if options.iter().all(|(selection, _)| selection.is_none()) {
+            continue;
+        }
         result.push(ManaTriggerQuestion {
             choose_produced_kind,
             options,
@@ -404,11 +475,9 @@ fn triggered_mana_matches(
     }
     let (characteristics, taps_source, is_mana_ability) =
         activation_shape(query, activation, &ObjectReference::Live(activation.source))?;
-    let is_land = query
-        .pack
-        .land_type()
-        .is_some_and(|land| characteristics.type_line.card_types.contains(&land));
-    if !(taps_source && is_mana_ability && is_land) {
+    // Each trigger tests the tapped permanent, which need not be a land
+    // (rule 106.12).
+    if !(taps_source && is_mana_ability) {
         return Ok(Vec::new());
     }
     matching_sources(
@@ -419,7 +488,10 @@ fn triggered_mana_matches(
             controller: player,
             taps_source,
             is_mana_ability,
+            // A mana ability is no loyalty ability (rule 605.1a).
+            is_loyalty_ability: false,
             characteristics,
+            of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by,
         },
     )
@@ -442,7 +514,7 @@ pub(super) fn apply_mana_production_modifications(
         return Ok(units);
     }
     let controller = query
-        .controller(activation.source)
+        .mana_source_player(activation.source)
         .ok_or(EngineFault::ManaAbilityPlayer)?;
     for (_, effect) in query.effects() {
         let Some((kind, amount)) =
@@ -560,11 +632,14 @@ pub(super) fn prospective_triggers(
             object: activation.source,
             stack_object: None,
             controller: query
-                .controller(activation.source)
+                .mana_source_player(activation.source)
                 .ok_or(EngineFault::ManaAbilityPlayer)?,
             taps_source,
             is_mana_ability,
+            // A mana ability is no loyalty ability (rule 605.1a).
+            is_loyalty_ability: false,
             characteristics,
+            of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by: query.next_event(),
         },
         output,
@@ -572,14 +647,22 @@ pub(super) fn prospective_triggers(
 }
 
 pub(super) fn has_activation_trigger_sources(query: RulesQuery<'_>) -> bool {
+    !activation_trigger_sources(query).is_empty()
+}
+
+/// The permanents with an ability that triggers on an activation, in
+/// battlefield order. Each activation reads only these, so that a board of
+/// many mana sources costs linear work.
+fn activation_trigger_sources(query: RulesQuery<'_>) -> std::sync::Arc<[vizier_core::ObjectId]> {
     query.memoized_activation_trigger_sources(|| scan_activation_trigger_sources(query))
 }
 
-fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> bool {
+fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> Vec<vizier_core::ObjectId> {
     query
-        .objects_in(query.location(ZoneKind::Battlefield, None))
+        .battlefield_ability_sources(query.location(ZoneKind::Battlefield, None))
         .iter()
-        .any(|source| {
+        .copied()
+        .filter(|source| {
             query.object(*source).is_some_and(|object| {
                 matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
                     && query
@@ -600,6 +683,7 @@ fn scan_activation_trigger_sources(query: RulesQuery<'_>) -> bool {
                         })
             })
         })
+        .collect()
 }
 
 fn tap_event(
@@ -698,6 +782,8 @@ struct MatchingAbility {
     source: ObjectId,
     controller: PlayerId,
     captured_player: PlayerId,
+    /// The instances of the ability that the source has (rule 113.2c).
+    instances: usize,
 }
 
 fn matching_sources(
@@ -705,8 +791,7 @@ fn matching_sources(
     observation: &ActivationObservation,
 ) -> Result<Vec<MatchingAbility>, EngineFault> {
     let mut matches = Vec::new();
-    let battlefield = query.location(ZoneKind::Battlefield, None);
-    for source in query.objects_in(battlefield) {
+    for source in activation_trigger_sources(query).iter() {
         let Some(object) = query.object(*source) else {
             continue;
         };
@@ -731,7 +816,11 @@ fn matching_sources(
                     })
                     && ability.programs.resolution.is_some()
             });
+        let mut counted = BTreeSet::new();
         for ability in abilities {
+            if !counted.insert(ability.id) {
+                continue;
+            }
             let trigger = ability
                 .trigger
                 .as_ref()
@@ -743,8 +832,22 @@ fn matching_sources(
                 ability: ability.clone(),
                 source: *source,
                 controller,
+                instances: query
+                    .ability_instance_count(*source, ability.id, &current.abilities)
+                    .map_err(|_| EngineFault::Characteristics)?,
                 captured_player: match trigger.controller_scope {
                     TriggerControllerScope::Any => observation.controller,
+                    // An opponent's activation stores that opponent for a
+                    // program that names the player of the event, which an
+                    // immediate mana ability then gives its mana.
+                    TriggerControllerScope::OpponentOfSourceController
+                        if super::trigger_event_values::names_event_player(
+                            query.pack.catalog(),
+                            ability,
+                        ) =>
+                    {
+                        observation.controller
+                    }
                     TriggerControllerScope::SourceController
                     | TriggerControllerScope::OpponentOfSourceController => controller,
                     TriggerControllerScope::AttachedController
@@ -791,6 +894,34 @@ fn matches_activation(
     });
     let filter_matches = match filter.as_deref() {
         None => true,
+        // The tapped permanent as it is, or as it last existed when the same
+        // cost removed it (rule 608.2h).
+        Some(TargetPredicate::ObjectMatching {
+            domain: TargetObjectDomain::Permanent,
+            predicate,
+            inputs,
+        }) => {
+            let observed = if query.object(observation.object).is_some() {
+                ObjectReference::Live(observation.object)
+            } else {
+                ObjectReference::LastKnown(
+                    query
+                        .latest_last_known(observation.object)
+                        .ok_or(EngineFault::Characteristics)?,
+                )
+            };
+            let watcher = ObjectReference::Live(source);
+            let substitutions =
+                super::text_words::ability_substitutions(query, &watcher, ability.id);
+            crate::game::query::bound_predicate_holds(
+                query,
+                source_controller,
+                Some(&watcher),
+                &observed,
+                (predicate, inputs),
+                &substitutions,
+            )
+        }
         Some(TargetPredicate::PermanentTypes(types)) if !types.is_empty() => {
             types.iter().any(|card_type| {
                 observation
@@ -813,7 +944,10 @@ fn matches_activation(
     };
     let supported = trigger.condition_program.is_none()
         && trigger.step.is_none()
-        && trigger.from_zone.is_none()
+        && matches!(
+            trigger.from_zone,
+            None | Some(vizier_content_magic::AbilityZone::Battlefield)
+        )
         && trigger.to_zone.is_none()
         && trigger.source_tap_condition == SourceTapCondition::Any
         && !trigger.exclude_source
@@ -832,6 +966,7 @@ fn matches_activation(
         TriggerActivationKindFilter::Any => true,
         TriggerActivationKindFilter::Mana => observation.is_mana_ability,
         TriggerActivationKindFilter::NonMana => !observation.is_mana_ability,
+        TriggerActivationKindFilter::Loyalty => observation.is_loyalty_ability,
     };
     let controller_matches = match trigger.controller_scope {
         TriggerControllerScope::Any => true,
@@ -849,7 +984,13 @@ fn matches_activation(
         TriggerSubject::AttachedObject => query.attached_object(source) == Some(observation.object),
         _ => unreachable!("validated activation-trigger subject"),
     };
-    Ok(filter_matches && activation_matches && controller_matches && subject_matches)
+    // "An ability of a creature" counts the abilities of permanents (109.2).
+    let zone_matches = trigger.from_zone.is_none() || observation.of_permanent;
+    Ok(filter_matches
+        && zone_matches
+        && activation_matches
+        && controller_matches
+        && subject_matches)
 }
 
 fn is_triggered_mana_ability(ability: &AbilityDefinition) -> bool {
@@ -863,7 +1004,7 @@ fn triggered_mana_unit(
     produced_by: EventSeq,
     matched: &MatchingAbility,
     chosen_amount: Option<NonZeroU32>,
-) -> Result<ManaUnit, EngineFault> {
+) -> Result<Option<ManaUnit>, EngineFault> {
     let program = matched
         .ability
         .programs
@@ -884,6 +1025,23 @@ fn triggered_mana_unit(
             vec![
                 RuntimeValue::Player(matched.captured_player),
                 RuntimeValue::Int(mana_kind_tag(produced_kind)),
+            ]
+        }
+        // A color program takes the answer. Without one, a planner takes the
+        // produced color, or the first color for colorless mana.
+        [player, color]
+            if player.value_type == vizier_rules::ValueType::Player
+                && color.value_type == vizier_rules::ValueType::Color =>
+        {
+            vec![
+                RuntimeValue::Player(matched.captured_player),
+                RuntimeValue::Color(match produced_kind {
+                    ManaKind::White | ManaKind::Colorless => Color::White,
+                    ManaKind::Blue => Color::Blue,
+                    ManaKind::Black => Color::Black,
+                    ManaKind::Red => Color::Red,
+                    ManaKind::Green => Color::Green,
+                }),
             ]
         }
         [player, object]
@@ -934,6 +1092,10 @@ fn triggered_mana_unit(
     };
     let effects = evaluate_verified(&query, query.pack.ruleset(), program, verification, inputs)
         .map_err(|_| EngineFault::ProgramEvaluation)?;
+    // A computed count of zero adds no mana.
+    if effects.is_empty() {
+        return Ok(None);
+    }
     let [
         ProgramEffect::CoreAction(
             CoreActionEffect::AddResource {
@@ -959,24 +1121,23 @@ fn triggered_mana_unit(
     if chosen_amount.is_some_and(|chosen| chosen.get() != *amount) {
         return Err(EngineFault::ManaAbilityEffect);
     }
-    let restrictions = matched
-        .ability
-        .resolution_mana_spend_restrictions
-        .iter()
-        .map(|restriction| crate::state::ManaRestrictionId::from_definition(*restriction))
-        .collect::<Option<Vec<_>>>()
-        .ok_or(EngineFault::ManaAbilityEffect)?;
-    Ok(ManaUnit {
+    let (restrictions, riders) = super::mana_unit_restrictions::for_units(
+        query,
+        &ObjectReference::Live(matched.source),
+        &matched.ability.resolution_mana_spend_restrictions,
+    )
+    .ok_or(EngineFault::ManaAbilityEffect)?;
+    Ok(Some(ManaUnit {
         kind: *kind,
         amount: i64::from(*amount).into(),
         source: ObjectReference::Live(matched.source),
         produced_by,
         restrictions,
-        riders: Vec::new(),
+        riders,
         snow: query.source_is_snow(&ObjectReference::Live(matched.source))?,
         cast_only: None,
         expires: ManaExpiry::Step,
-    })
+    }))
 }
 
 const fn mana_kind_tag(value: ManaKind) -> i64 {

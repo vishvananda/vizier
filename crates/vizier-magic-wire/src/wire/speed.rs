@@ -45,6 +45,7 @@ pub(super) const fn encode_kind(kind: InherentAbilityKind) -> i32 {
         InherentAbilityKind::MonarchTransfer => 3,
         InherentAbilityKind::TakeInitiative(_) => 4,
         InherentAbilityKind::VentureIntoUndercity => 5,
+        InherentAbilityKind::Radiation => 6,
     }
 }
 pub(super) fn encode_kind_player(kind: InherentAbilityKind) -> Option<core::PlayerId> {
@@ -53,7 +54,8 @@ pub(super) fn encode_kind_player(kind: InherentAbilityKind) -> Option<core::Play
         InherentAbilityKind::IncreaseSpeed
         | InherentAbilityKind::MonarchDraw
         | InherentAbilityKind::MonarchTransfer
-        | InherentAbilityKind::VentureIntoUndercity => None,
+        | InherentAbilityKind::VentureIntoUndercity
+        | InherentAbilityKind::Radiation => None,
     }
 }
 #[cfg(test)]
@@ -70,6 +72,7 @@ pub(super) fn decode_kind_player(
         (3, None) => Ok(InherentAbilityKind::MonarchTransfer),
         (4, Some(player)) => Ok(InherentAbilityKind::TakeInitiative(decode_player(player))),
         (5, None) => Ok(InherentAbilityKind::VentureIntoUndercity),
+        (6, None) => Ok(InherentAbilityKind::Radiation),
         _ => Err(WireError::new(
             WireErrorKind::InvalidDomain,
             "inherent_ability.kind",
@@ -147,6 +150,7 @@ pub(super) fn encode_event(
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::OpeningHandChanged { .. }
         | MagicEventKind::GameInstanceCreated(_)
         | MagicEventKind::GameInstanceStatusChanged { .. }
@@ -238,7 +242,7 @@ pub(crate) mod tests {
             created_by: vizier_core::EventSeq(11),
         };
         assert_eq!(decode_ability(encode_ability(&ability)).unwrap(), ability);
-        for kind in [0, 6, i32::MAX] {
+        for kind in [0, 7, i32::MAX] {
             assert!(decode_kind(kind).is_err());
         }
     }

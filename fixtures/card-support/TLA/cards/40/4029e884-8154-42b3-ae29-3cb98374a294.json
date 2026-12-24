@@ -5,8 +5,16 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.TLA.messenger-hawk",
+    "set.TLA.messenger-hawk-ground-block",
+    "set.TLA.messenger-hawk-one",
+    "set.TLA.messenger-hawk-unblocked"
+  ]
 }

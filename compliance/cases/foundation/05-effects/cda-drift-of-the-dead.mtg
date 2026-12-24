@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.effects.cda_drift_of_the_dead";
+case = "Drift of the Dead gets power and toughness equal to snow lands you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Drift of the Dead", "defender", "snow", "power-toughness", "characteristic-defining"];
+covers = ["604.3", "613.4c"];
+
+state {
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $opposing_snow { owner = B; controller = B; zone = battlefield; }
+  card oracle "bcea5e7e-655d-48ea-871e-28ca49e5c574" as $drift {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $snow_island {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $snow_swamp {
+    owner = A; controller = A; zone = battlefield;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ordinary_land {
+    owner = A; controller = A; zone = battlefield;
+  }
+}
+
+actions {
+  A pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMC.oketra-s-monument-vigilance";
+case = "The Warrior token of Oketra's Monument has vigilance when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Oketra's Monument"];
+covers = ["603.2", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "0370afa0-07d3-4787-8a5b-10272cb3a486" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guardian { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  B pass priority;
+  A cast $guardian;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

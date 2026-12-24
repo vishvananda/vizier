@@ -1,44 +1,14 @@
 use std::collections::BTreeSet;
 
+use crate::EffectSpec;
 use crate::semantic_tag::mana::{
     EFFECT_EMPTY_TARGET_PLAYER_MANA_POOL, EFFECT_TAP_LANDS_CONTROLLED_BY_TARGET_PLAYER,
-};
-use crate::{
-    AbilityAst, EffectSpec,
-    ability_spec::{TargetSpecPredicate, one, spell_effects},
 };
 use vizier_core::CanonicalHasher;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, MAXIMUM_BOUNDED_ITEMS, Operation,
     Program, ProgramKind, Register, ValueType,
 };
-
-pub(super) fn tap_lands_and_empty_mana() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(TargetSpecPredicate::Player)],
-            vec![
-                EffectSpec::TapLandsControlledByTargetPlayer {
-                    mana_ability_only: false,
-                },
-                EffectSpec::EmptyTargetPlayerManaPool,
-            ],
-            None,
-        ),
-        "spell.tap_all_lands_and_empty_mana",
-        "mana.target_player_land_tap_and_pool_empty",
-    )
-}
-
-pub(super) fn draw_then_lose_life(
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(vec![one(TargetSpecPredicate::Player)], effects, None),
-        "spell.target_draw_then_lose_life",
-        "card_flow.fixed_draw_then_lose_life",
-    )
-}
 
 pub(super) fn lower_effects(effects: &[EffectSpec]) -> Option<Program> {
     if effects.is_empty() {

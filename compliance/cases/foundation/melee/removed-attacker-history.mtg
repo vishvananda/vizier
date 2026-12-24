@@ -8,7 +8,8 @@ tags = ["foundation", "melee", "combat"];
 covers = ["702.121a", "702.121b", "508.1", "603.2", "611.2a"];
 
 state {
-  mana A = { colorless: 1, blue: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card "Deputized Protester" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Dune Beetle" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Chandra, Novice Pyromancer" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

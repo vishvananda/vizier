@@ -5,8 +5,16 @@
   "collector_numbers": [
     "61"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.THS.sea-god-s-revenge",
+    "set.THS.sea-god-s-revenge-four",
+    "set.THS.sea-god-s-revenge-no-target",
+    "set.THS.sea-god-s-revenge-own"
+  ]
 }

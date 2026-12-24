@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.runner.yes_answer_opens_reflexive_target";
+case = "The only other creature is sacrificed by the yes answer and the reflexive trigger then asks for its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "runner"];
+covers = ["603.12", "603.3d", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3, colorless: 2 };
+  card oracle "27c2b8ce-17b9-4f6c-8444-3bdc636dd413" as $cavalier { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spared { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cavalier;
+  A choose for $cavalier choice 0 = true;
+  A choose for $cavalier choice 0 = $enemy;
+  A pass priority;
+  B pass priority;
+}

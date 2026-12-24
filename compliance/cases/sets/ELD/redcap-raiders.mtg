@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ELD.redcap-raiders";
+case = "One Redcap Raiders taps a non-Human creature and gets plus one and trample, while a second one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Redcap Raiders"];
+covers = ["603.2", "608.2d", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "05c42b13-5125-477c-991f-692c4e22bc53" as $a_raiders { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05c42b13-5125-477c-991f-692c4e22bc53" as $z_raiders { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b_human { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d_spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$a_raiders, $z_raiders] at B hold;
+  A choose for $a_raiders choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $z_raiders choice 0 = false;
+  A pass priority; B pass priority;
+  A choose for $a_raiders choice 0 = true;
+  A choose for $a_raiders choice 0 = [$c_bear];
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $a_raiders];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $a_raiders = [$blocker: 2, B: 2];
+}

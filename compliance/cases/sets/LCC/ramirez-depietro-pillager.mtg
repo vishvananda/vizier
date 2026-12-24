@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.LCC.ramirez-depietro-pillager";
+case = "Ramirez costs two life and gives two Treasures, two Pirates hitting at once exile one card of that player, and it is cast from exile for its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Ramirez DePietro, Pillager"];
+covers = ["603.6a", "603.2", "601.3", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a3b8690e-ac47-444f-924e-ab2a12a85431" as $k { owner = A; zone = hand; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+A cast $k;
+  A attack [$p1, $p2] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $top targeting B;
+}

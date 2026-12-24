@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M15.mercurial-pretender";
+case = "The Pretender enters as a copy of the controller's creature, not the opponent's, and the copy can return itself to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Mercurial Pretender"];
+covers = ["614.12a", "707.2", "707.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 14 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "07d0bd24-7731-4abb-9dc6-912aa17943f2" as $card { owner = A; zone = hand; }
+  card oracle "07d0bd24-7731-4abb-9dc6-912aa17943f2" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A cast $second;
+  A choose for $second choice 0 = $drake;
+  A activate $second ability printed 1;
+}

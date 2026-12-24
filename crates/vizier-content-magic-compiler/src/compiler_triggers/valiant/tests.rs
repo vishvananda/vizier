@@ -39,7 +39,11 @@ pub(crate) fn valiant_compiles_renders_roundtrips_generic_effects() {
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
             assert_eq!(
                 report.plain_text(&loaded.catalog).unwrap(),
-                text.replace("two +1/+1", "2 +1/+1")
+                if card.abilities[0].display.is_some() {
+                    text
+                } else {
+                    text.replace("two +1/+1", "2 +1/+1")
+                }
             );
         }
     }

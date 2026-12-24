@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.loop_decisions.choose_after_all_draws";
+case = "Urza's Guilt draws for both players, then both choose three discards, then both lose life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "loop-decisions", "persistence:loop-decisions-choose-after-all-draws", "draw", "discard", "life"];
+covers = ["101.4", "101.4a", "121.2c", "608.2c", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  card oracle "b0aeeeb6-490c-4638-a4ad-498e4d85413e" as $guilt { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_one { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_two { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_one { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_two { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_left;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_second;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_first;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_left;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_second;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_first;
+  }
+}
+
+actions {
+  A cast $guilt;
+  checkpoint;
+  A choose for $guilt choice 0 = [$a_one, $a_two, $a_first];
+  checkpoint;
+  B choose for $guilt choice 0 = [$b_first, $b_second, $b_one];
+}

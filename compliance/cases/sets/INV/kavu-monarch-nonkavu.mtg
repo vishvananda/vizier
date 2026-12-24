@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.INV.kavu-monarch-nonkavu";
+case = "A creature that is no Kavu has no trample from Kavu Monarch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Kavu Monarch"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "98cc734d-16d5-4c3c-98ca-a45efad27127" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$elf -> $attacker];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $attacker = [$elf: 1, B: 1];
+}

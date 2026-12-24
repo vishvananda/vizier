@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.barrow-blade";
+case = "A creature that blocks the creature with Barrow-Blade loses lifelink, and the equipped creature is 3/3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Barrow-Blade"];
+covers = ["702.6a", "613.4c", "509.3c", "613.1f", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "867c5592-50d5-420c-ac71-50014bc390eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$sloth -> $bear];
+}

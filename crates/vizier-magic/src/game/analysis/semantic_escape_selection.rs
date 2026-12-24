@@ -24,16 +24,27 @@ pub(super) fn public_selection(
     {
         return false;
     }
-    let Some(escape) = object
+    let printed = object
         .representation
         .card_like()
         .and_then(crate::state::CardLikeRepresentation::card_definition)
         .and_then(|card| engine.pack.default_face(card))
-        .and_then(|face| face.escape.as_ref())
-    else {
-        return false;
+        .and_then(|face| face.escape.as_ref());
+    let count = match printed {
+        Some(escape) => usize::from(escape.exile_count),
+        // A granted escape stays with the card, not with its spell, so the
+        // selection states how many cards it exiled.
+        None if engine.pack.rules_graveyard_cards() => {
+            let Some(groups) = spell.cost.additional_object_cost_group_count(
+                vizier_content_magic::ActivationSourceDisposition::None,
+            ) else {
+                return false;
+            };
+            (choices.ordered_objects.len() + 1).saturating_sub(groups)
+        }
+        None => return false,
     };
-    public_exile_selection(engine, object, choices, usize::from(escape.exile_count))
+    public_exile_selection(engine, object, choices, count)
 }
 
 pub(super) fn public_exile_selection(

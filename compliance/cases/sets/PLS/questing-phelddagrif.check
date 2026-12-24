@@ -1,0 +1,16 @@
+legal;
+$card.power = 5;
+$card.toughness = 5;
+$created_token_1.controller = B;
+$created_token_1.name = "Hippo Token";
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Hippo"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = absent;
+B.life = 22;
+A.life = 20;
+$b2.zone = B.hand;
+$b1.zone = B.library;
+stack.objects = [];

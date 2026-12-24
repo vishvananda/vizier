@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TOR.transcendence-zero";
+case = "At exactly 0 life the controller does not lose and then gains 6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Transcendence"];
+covers = ["104.3b", "101.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 3; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f9279f8f-3d19-4f5b-b194-cb8c65313b7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting A;
+}

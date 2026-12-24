@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.10E.ancestor-s-chosen-first-strike";
+case = "Ancestor's Chosen deals first-strike damage and kills a Craw Wurm before it can deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Ancestor's Chosen"];
+covers = ["702.7b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fc2ccab7-cab1-4463-b73d-898070136d74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

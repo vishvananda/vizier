@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDM.reverberating-summons";
+case = "After two spells Reverberating Summons is a 3/3 Monk creature with haste in combat and stays an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Reverberating Summons"];
+covers = ["603.4", "507.1", "702.10b", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1fd78bf7-43ba-4e09-834b-14bfc1fd9d0d" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bolt targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+}

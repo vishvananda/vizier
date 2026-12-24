@@ -9,7 +9,8 @@ covers = ["109.5", "604.1", "611.3a", "611.3b", "613.4c"];
 
 
 state {
-  mana A = { red: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
   card "Scrapyard Mongrel" as $subject {
     owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn;
   }

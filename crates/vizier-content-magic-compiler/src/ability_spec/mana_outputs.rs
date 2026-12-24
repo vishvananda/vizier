@@ -15,11 +15,6 @@ pub enum ManaValueOutput {
     ChosenColor,
 }
 
-pub(crate) fn repeated_mana_outputs(colors: &[ManaColor], amount: u32) -> Vec<Vec<ManaColor>> {
-    let amount = usize::try_from(amount).expect("bounded mana amount fits usize");
-    colors.iter().map(|color| vec![*color; amount]).collect()
-}
-
 pub(crate) fn single_mana_output(output: &[ManaColor]) -> Option<(ManaColor, u32)> {
     let color = *output.first()?;
     output.iter().all(|candidate| *candidate == color).then(|| {

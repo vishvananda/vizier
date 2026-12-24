@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.rashida-scalebane-idle-partner";
+case = "The attacking Dragon is a legal target at the same moment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Rashida Scalebane"];
+covers = ["115.1a", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4aff0f09-0607-41b7-8f60-4ef35ff6183e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = B; zone = hand; }
+}
+
+actions {
+  B attack [$dragon] at A hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $dragon;
+}

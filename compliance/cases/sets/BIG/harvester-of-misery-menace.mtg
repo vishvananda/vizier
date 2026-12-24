@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BIG.harvester-of-misery-menace";
+case = "A discarded copy shrinks a creature and the Harvester attacks past a creature that does not block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Harvester of Misery"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a0d3bb63-2977-41b2-bcc3-2488e6696cb8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a0d3bb63-2977-41b2-bcc3-2488e6696cb8" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3d0da2-73fe-4f8a-b13c-23981eb7e2ee" as $out { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $second ability printed 3 targeting $out;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

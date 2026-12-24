@@ -7,7 +7,11 @@ pub(super) fn eligible(operation: &StaticOperation) -> bool {
         operation,
         StaticOperation::SetCardName(_)
             | StaticOperation::SetColorSet(_)
+            | StaticOperation::AddColorSet(_)
             | StaticOperation::SetConstantBasePowerToughness { .. }
+            | StaticOperation::RemoveAllAbilities {
+                continues_until_end_of_turn_after_source_leaves: false
+            }
     )
 }
 

@@ -1,0 +1,40 @@
+{
+ "key": "engine/both/zone",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/zone",
+   "kind": "engine",
+   "card": "018327d1-a3ba-4912-9c88-f0f0c54a1750",
+   "name": "Fear of Infinity",
+   "case": "set.DSK.fear-of-infinity-room",
+   "task": "A473",
+   "kit": "K10",
+   "catalog_hash": "1de51105a1be496de15522991b8a24c45b3fe5d18a28c408ba656534854338ae",
+   "boundary": "both",
+   "rule": "709.5i",
+   "note": "Fear is in the graveyard (Shock), a Room with door 1 unlocked gets its door 2 unlocked: the eerie 'fully unlock a Room' trigger must go on the stack and return Fear to hand. Only the Rotunda unlock trigger appears and Fear stays. The line 'A choose for $card choice 0 = true' and two passes were removed because no question comes.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "253361dbcd45ae3c",
+   "mtg_sha": "c19ad3d8fd162983",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/zone",
+   "kind": "engine",
+   "card": "0c3d86b6-5dcd-4016-9b4a-d4f66b1e963f",
+   "name": "Yathan Roadwatcher",
+   "case": "set.TDM.yathan-roadwatcher-short-library",
+   "task": "A515",
+   "kit": "K11",
+   "catalog_hash": "0c9fba4cdd43271812848bf1543293e2c72480a8f0e9ebd46aaa8662db951d2a",
+   "boundary": "both",
+   "rule": "701.17b",
+   "note": "With 3 cards in the library the player cannot mill four; the reflexive 'When you do' ability must not trigger (603.12; same ruling as Wick's Patrol 2024-07-26). The engine mills 3, opens the reflexive target and returns the creature card to the battlefield, both boundaries. A correct engine asks no question, so the choose line then has to go.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='m1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='m1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "d8630a1f09bf6a37",
+   "mtg_sha": "96c8d5647f108b1d",
+   "state": "open"
+  }
+ ]
+}

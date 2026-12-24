@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.grozoth-attack";
+case = "Grozoth that lost defender for four mana attacks and deals nine damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Grozoth"];
+covers = ["702.3b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "8ecbc87e-a63e-4afc-b5eb-2fc3dcd685f5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8110fe69-c66c-4e2c-86ee-dcc8dc9a13d1" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

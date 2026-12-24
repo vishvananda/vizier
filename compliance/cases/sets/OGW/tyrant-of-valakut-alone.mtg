@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OGW.tyrant-of-valakut-alone";
+case = "Without another spell this turn Tyrant of Valakut cannot be cast for its surge cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Tyrant of Valakut"];
+covers = ["702.117a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  card oracle "a4ddd9e2-ea59-4bba-bb2f-a655cabbb65c" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

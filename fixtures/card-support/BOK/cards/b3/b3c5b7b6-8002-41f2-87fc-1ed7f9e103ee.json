@@ -5,8 +5,15 @@
   "collector_numbers": [
     "162"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.BOK.that-which-was-taken",
+    "set.BOK.that-which-was-taken-other",
+    "set.BOK.that-which-was-taken-self"
+  ]
 }

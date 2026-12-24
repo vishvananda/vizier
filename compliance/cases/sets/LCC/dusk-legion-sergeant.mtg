@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCC.dusk-legion-sergeant";
+case = "Only the nontoken Vampire creatures of the controller gain persist and come back with a minus counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Dusk Legion Sergeant"];
+covers = ["702.79a", "611.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 3 };
+  mana B = {};
+  card oracle "f8b12c43-d83a-4e5b-a525-5ee1ae850817" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e85d957b-35a8-48a9-8d63-90e3c680e0dd" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $z3 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $z1 targeting $vamp;
+  A cast $z2 targeting $bear;
+  A cast $z3 targeting $theirs;
+}

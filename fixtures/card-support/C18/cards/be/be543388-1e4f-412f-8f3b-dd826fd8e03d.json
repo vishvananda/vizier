@@ -5,8 +5,18 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.C18.thantis-the-warweaver",
+    "set.C18.thantis-the-warweaver-own",
+    "set.C18.thantis-the-warweaver-own-stayback",
+    "set.C18.thantis-the-warweaver-stayback",
+    "set.C18.thantis-the-warweaver-stayback-partner",
+    "set.C18.thantis-the-warweaver-walker"
+  ]
 }

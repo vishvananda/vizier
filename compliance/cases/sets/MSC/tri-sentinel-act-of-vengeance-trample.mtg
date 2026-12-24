@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSC.tri-sentinel-act-of-vengeance-trample";
+case = "Unearthed Tri-Sentinel attacks with haste, tramples over two flying blockers and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Tri-Sentinel, Act of Vengeance"];
+covers = ["702.84a", "702.19b", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "d9cc9fc9-522e-4598-9a09-c95824d77acd" as $card { owner = A; zone = graveyard; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$f1 -> $card, $f2 -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$f1: 2, $f2: 2, B: 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,4 +1,4 @@
-//! A resolving ability can pay by moving a chosen set of permanents.
+//! A resolving ability can pay by moving a chosen set of permanents or cards.
 
 use vizier_content_magic::{AbilityZone, ResolutionPaymentCost, ResolutionPaymentOutcome};
 use vizier_core::{ObjectId, PlayerId};
@@ -20,7 +20,9 @@ pub(super) fn current_choice<'a>(
     object: ObjectId,
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
     let engine = engine.into();
-    if let Some(choice) = super::collect_evidence::current_choice(engine, object) {
+    if let Some(choice) = super::collect_evidence::current_choice(engine, object)
+        .or_else(|| super::resolution_card_payment::current_choice(engine, object))
+    {
         return Some(choice);
     }
     let ObjectRole::StackAbility(ability) = &engine.object(object)?.role else {
@@ -231,6 +233,9 @@ fn prepare(
     if let Some((player, minimum)) = super::collect_evidence::payment(engine.rules_query(), object)
     {
         return super::collect_evidence::prepare(engine, player, minimum, selected);
+    }
+    if super::resolution_card_payment::offers(engine.rules_query(), object) {
+        return super::resolution_card_payment::prepare(engine, object, selected);
     }
     let ObjectRole::StackAbility(ability) = &engine
         .state

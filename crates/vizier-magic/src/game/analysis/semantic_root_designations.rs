@@ -18,15 +18,73 @@ pub(super) fn before_abilities(
         .collect()
 }
 
+/// A token can attack a planeswalker or battle that is not built yet. Leave
+/// that record to the final pass; a departed token keeps it when the
+/// permanent is already known.
+pub(super) fn without_unbuilt_defenders(
+    values: &[crate::SemanticDesignation],
+    binder: &mut RootBinder<'_>,
+) -> Vec<crate::SemanticDesignation> {
+    values
+        .iter()
+        .filter(|record| {
+            !crate::game::analysis::semantic_designations::declared_permanent(record)
+                || matches!(
+                    &record.value,
+                    crate::state::TypedValue::Object(reference) if binder.object(reference).is_ok()
+                )
+        })
+        .cloned()
+        .collect()
+}
+
+/// A departed token attacker was created before the planeswalker or battle
+/// that it attacked was built. Bind that record as the attacker leaves (rules
+/// 506.4 and 508.4).
+pub(super) fn restore_attacked_permanent(
+    engine: &MagicEngine,
+    recorded: &[crate::SemanticDesignation],
+    object: &mut crate::state::ObjectState,
+    binder: &mut RootBinder<'_>,
+) -> Result<(), SimulationError> {
+    use crate::game::analysis::semantic_designations::declared_permanent;
+    for record in recorded.iter().filter(|record| declared_permanent(record)) {
+        let kept = object
+            .designations
+            .iter()
+            .any(|held| held.kind == record.kind && held.slot == record.slot);
+        let known = matches!(
+            &record.value,
+            crate::state::TypedValue::Object(reference) if binder.object(reference).is_ok()
+        );
+        if !kept && known {
+            object.designations.extend(root_designations(
+                engine,
+                std::slice::from_ref(record),
+                binder,
+                None,
+            )?);
+        }
+    }
+    Ok(())
+}
+
 fn deferred(record: &crate::SemanticDesignation, graph: &crate::SemanticReferenceGraph) -> bool {
     if record.kind == crate::game::attachment_information::INFORMATION
         || record.kind == crate::state::PREPARED_SOURCE_DESIGNATION
-        || record.kind == crate::state::craft::MATERIAL_DESIGNATION
+        || crate::state::exile_record::entry_rule(record.kind).is_some()
         || record.kind == crate::game::craft_activated::USED
         // Another zone can supply the ability. Bind this history after the
         // active objects and their retained incarnations are all installed.
-        || record.kind == crate::game::activation::GRAVEYARD_ACTIVATION_MARKER
+        || record.kind == crate::game::activation::GRANTED_ACTIVATION_MARKER
         || record.kind == crate::game::trigger_once_each_turn::MARKER
+        || record.kind == crate::game::modes_chosen::MARKER
+        // The attacked planeswalker or battle can be placed after its
+        // attacker, or be known only as it last was (rule 508.4).
+        || crate::game::analysis::semantic_designations::declared_permanent(record)
+        // The object that made spent mana can be placed later, or be known
+        // only as it last was (rule 608.2h).
+        || crate::game::analysis::semantic_designations::mana_source(record)
     {
         return true;
     }
@@ -67,17 +125,65 @@ pub(super) fn install_current(
             .designations
             .clone();
         // Restoring a retained incarnation can recreate the current object
-        // through a zone change, which clears its original designations.
+        // through a zone change, which clears its original designations. A
+        // perpetual record rides that change with the values of the earlier
+        // incarnation.
         if before.len() == row.designations.len()
             && !row
                 .designations
                 .iter()
-                .any(|record| deferred(record, graph))
+                .any(|record| deferred(record, graph) || crate::perpetual_row_admitted(record))
         {
             continue;
         }
         let after = root_designations(setup.engine(), &row.designations, binder, None)?;
         if before != after {
+            setup
+                .stage(vec![
+                    crate::state::MagicEventKind::ObjectDesignationsChanged {
+                        object,
+                        before,
+                        after,
+                    },
+                ])
+                .map_err(super::setup_error)?;
+        }
+    }
+    install_concealed(setup, graph, binder)
+}
+
+/// Give each concealed card its perpetual record. The hypothesis states the
+/// card, and the graph alone states what changed it.
+fn install_concealed(
+    setup: &mut super::SemanticSetup,
+    graph: &crate::SemanticReferenceGraph,
+    binder: &mut RootBinder<'_>,
+) -> Result<(), SimulationError> {
+    for (handle, rows) in crate::game::analysis::semantic_references::concealed_records(graph) {
+        if rows.is_empty() {
+            continue;
+        }
+        if !rows.iter().all(crate::perpetual_row_admitted) {
+            return Err(SimulationError::IncompleteKnowledge);
+        }
+        let object = *binder
+            .objects
+            .get(&handle)
+            .ok_or(SimulationError::IncompleteKnowledge)?;
+        let before = setup
+            .engine()
+            .rules_query()
+            .object(object)
+            .ok_or(SimulationError::Construction)?
+            .designations
+            .clone();
+        let mut after = before
+            .iter()
+            .filter(|row| !crate::state::perpetual::is_record(row.kind))
+            .cloned()
+            .collect::<Vec<_>>();
+        after.extend(root_designations(setup.engine(), rows, binder, None)?);
+        if before.as_slice() != after.as_slice() {
             setup
                 .stage(vec![
                     crate::state::MagicEventKind::ObjectDesignationsChanged {
@@ -130,12 +236,37 @@ pub(super) fn root_designations(
                 TypedValue::CardType(_) => {
                     designation.kind == crate::state::CHOSEN_CARD_TYPE_DESIGNATION
                 }
-                TypedValue::Integer(level) => (designation.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION && (0..=3).contains(&level.get()) && designation.slot == 0 && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::state::room_doors::ROOM_RULE)) || designation.kind == INTEGER
+                TypedValue::CardName(_) => {
+                    designation.kind == crate::state::CHOSEN_CARD_NAME_DESIGNATION
+                }
+                TypedValue::Integer(level) => (designation.kind == crate::state::CAST_COSTS_DESIGNATION
+                    && crate::game::cast_costs::valid_record(level.get()) && designation.slot == 0
+                    && designation.duration == Duration::Permanent
+                    && designation.source == SemanticCostSource::Rule(crate::game::cast_costs::RULE))
+                    || (designation.kind == crate::state::KICKER_DESIGNATION
+                    && u32::try_from(level.get()).is_ok() && designation.slot == 0
+                    && designation.duration == Duration::Permanent
+                    && designation.source == SemanticCostSource::Rule(crate::game::kicker_record::RULE))
+                    || (designation.kind == crate::state::CAST_X_DESIGNATION && designation.slot == 0 && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::game::kicker_record::CAST_X_RULE))
+                    || (designation.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION && (0..=3).contains(&level.get()) && designation.slot == 0 && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::state::room_doors::ROOM_RULE)) || designation.kind == INTEGER
+                    || (designation.kind == crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION
+                        && designation.slot == 0 && designation.duration == Duration::Permanent)
+                    || (designation.kind == crate::game::casting_mana::MARKER
+                        && level.get() > 0 && designation.slot < 7 && designation.duration == Duration::Permanent
+                        && designation.source == SemanticCostSource::Rule(crate::game::casting_mana::RULE))
+                    || (designation.kind == crate::state::ring::TEMPTATIONS && level.get() > 0
+                        && designation.slot == 0 && designation.duration == Duration::Permanent
+                        && designation.source == SemanticCostSource::Rule(crate::state::ring::RULE))
                     || (designation.kind == CLASS && u32::try_from(level.get()).is_ok()
                         && designation.slot == 0 && designation.duration == Duration::Permanent
                         && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(716))),
                 TypedValue::Player(_) => {
                     designation.kind == PLAYER
+                        || ((designation.kind == crate::state::DECLARED_DEFENDER
+                            || designation.kind == crate::state::ATTACKED_PLAYER)
+                            && designation.slot == 0
+                            && matches!(designation.duration, Duration::UntilEndOfTurn(_))
+                            && designation.source == SemanticCostSource::Rule(crate::game::attack_eligibility::DECLARE_ATTACKERS))
                         || (designation.kind == EXERTED
                             && designation.slot == 0
                             && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(701_043))
@@ -183,6 +314,10 @@ pub(super) fn root_designations(
                     || (designation.kind == crate::game::spectacle::ENTITLEMENT && *prepared
                         && designation.slot == 0 && matches!(designation.duration, Duration::UntilEndOfTurn(_))
                         && designation.source == SemanticCostSource::Rule(crate::game::spectacle::RULE))
+                    || (designation.kind == crate::state::MANA_HASTE_DESIGNATION && *prepared
+                        && designation.slot == 0
+                        && matches!(designation.duration, Duration::Permanent | Duration::UntilEndOfTurn(_))
+                        && designation.source == SemanticCostSource::Rule(crate::game::mana::MANA_HASTE_RULE))
                     || (designation.kind == crate::state::SADDLED_DESIGNATION && *prepared
                         && designation.slot == 0 && matches!(designation.duration, Duration::UntilEndOfTurn(_))
                         && designation.source == SemanticCostSource::Rule(crate::game::saddle::SADDLE_RULE))
@@ -204,19 +339,31 @@ pub(super) fn root_designations(
                             && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(70137)))
                 }
                 TypedValue::Object(reference) => {
-                    (designation.kind == crate::state::craft::MATERIAL_DESIGNATION
-                        && designation.duration == Duration::Permanent
-                        && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(702_167)))
+                    crate::game::analysis::semantic_designations::combat_opponent(designation)
+                        || crate::game::analysis::semantic_designations::declared_permanent(designation)
+                        || crate::game::analysis::semantic_designations::mana_source(designation)
+                        || (designation.kind == crate::state::ring::BEARER
+                            && matches!(reference, SemanticObjectReference::Present(_))
+                            && designation.slot == 0 && designation.duration == Duration::Permanent
+                            && designation.source == SemanticCostSource::Rule(crate::state::ring::RULE))
+                        || (designation.duration == Duration::Permanent
+                        && crate::state::exile_record::entry_rule(designation.kind).is_some_and(
+                            |rule| designation.source == SemanticCostSource::Rule(rule)))
                         || (matches!(reference, SemanticObjectReference::Snapshot(_))
                             && (designation.kind == INFORMATION
                                 || (designation.kind == PREPARED_SOURCE && preparation)))
                 }
                 TypedValue::AbilityDefinition(ability) => {
-                    designation.kind == crate::game::activation::ACTIVATION_MARKER
-                        || crate::game::analysis::semantic_designations::graveyard_activation(designation)
-                        || (crate::game::analysis::semantic_designations::trigger_limit(designation)
+                    crate::game::ability_resolutions::per_ability_use(designation.kind)
+                        || crate::game::analysis::semantic_designations::granted_activation(designation)
+                        || (crate::game::analysis::semantic_designations::chosen_mode(designation)
                             && engine.pack.catalog().ability(*ability)
-                                .is_some_and(crate::game::trigger_once_each_turn::uses_limit))
+                                .and_then(|definition| definition.mode_choice.as_ref())
+                                .is_some_and(|choice| choice.unchosen.is_some()))
+                        || (crate::game::analysis::semantic_designations::trigger_limit(designation)
+                            && (engine.pack.catalog().ability(*ability)
+                                .is_some_and(crate::game::trigger_once_each_turn::uses_limit)
+                                || crate::game::trigger_once_each_turn::marks_action(&engine.pack, *ability)))
                         || (designation.kind == crate::game::craft_activated::USED
                             && designation.slot == 0
                             && matches!(designation.duration, Duration::UntilEndOfTurn(_))
@@ -224,12 +371,12 @@ pub(super) fn root_designations(
                 }
                 TypedValue::Component(never) => match *never {},
                 TypedValue::CardDefinition(_)
-                | TypedValue::CardName(_)
                 | TypedValue::KeywordAbility(_)
                 | TypedValue::Rule(_) => false,
             };
             let attachment_record = attachment_information_record(designation);
-            if (!supported && !attachment_record)
+            let perpetual_record = crate::perpetual_row_admitted(designation);
+            if (!supported && !attachment_record && !perpetual_record)
                 || ((designation.kind == BLOCK_HISTORY || designation.kind == BLOCKED_THIS_TURN)
                     && designation.slot != 0)
             {
@@ -246,6 +393,13 @@ pub(super) fn root_designations(
                 SemanticCostSource::Ability(_)
                 | SemanticCostSource::Rule(_)
                 | SemanticCostSource::Format(_) => binder.source(&designation.source)?,
+            };
+            // A record row keeps out of the identities that a later zone
+            // change gives an entering object.
+            let id = if perpetual_record {
+                id | crate::state::perpetual::FIRST_ID
+            } else {
+                id
             };
             Ok(DesignationState {
                 id: DesignationOccurrenceId(id),

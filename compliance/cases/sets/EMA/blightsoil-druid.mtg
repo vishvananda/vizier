@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EMA.blightsoil-druid";
+case = "Blightsoil Druid taps and its controller pays one life for the green mana that casts Willow Elf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Blightsoil Druid"];
+covers = ["602.2b", "605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "351091cb-1263-4202-9447-021c6019cff1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+}

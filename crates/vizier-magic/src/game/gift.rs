@@ -94,9 +94,10 @@ impl MagicEngine {
         let completes = |promise| {
             let mut choices = retained.clone();
             choices.gift = promise;
-            if self
-                .ability_for_subject(subject)
-                .is_some_and(|ability| ability.mode_choice.is_some())
+            if !super::casting_branch::elected(self, subject, &mut choices)
+                && self
+                    .ability_for_subject(subject)
+                    .is_some_and(|ability| ability.mode_choice.is_some())
             {
                 self.modal_ability_has_completion_with_choices(subject, &choices)
             } else {
@@ -146,13 +147,14 @@ impl MagicEngine {
         &mut self,
         meta: MagicCommandMeta,
         subject: InFlightSubject,
-        gift: GiftPromise,
+        elected: &StackChoices,
     ) -> MagicOutcome {
         let outcome = self.suspend_cast_subject_for_variables(meta, subject);
         if let Some(cursor) = self.in_flight.as_mut()
             && let super::in_flight::InFlightStage::Variables { choices, .. } = &mut cursor.stage
         {
-            choices.gift = gift;
+            choices.gift = elected.gift;
+            choices.modes.clone_from(&elected.modes);
             cursor.refresh_hash();
         }
         outcome

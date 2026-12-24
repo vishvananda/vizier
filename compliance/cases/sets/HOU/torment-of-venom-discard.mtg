@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.torment-of-venom-discard";
+case = "The controller of the creature discards a card and keeps their life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Torment of Venom"];
+covers = ["608.2c", "118.12a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "9e9a7f0b-ffba-43d6-892a-95fd0b8b39f8" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $h { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $w;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $h;
+}

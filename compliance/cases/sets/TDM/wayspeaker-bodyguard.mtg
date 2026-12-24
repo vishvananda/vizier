@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDM.wayspeaker-bodyguard";
+case = "Wayspeaker Bodyguard returns a card with mana value 2 when it enters, and that card cast as the second spell taps an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Wayspeaker Bodyguard"];
+covers = ["603.6a", "603.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b93eaf66-91b3-44da-851c-79810901be0c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "1b0b5264-2810-4ac5-8b2e-8abbf4016287" as $slug { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A cast $dead;
+  A choose for $card choice 0 = $slug;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $third;
+}

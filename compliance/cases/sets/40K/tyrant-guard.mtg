@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.tyrant-guard";
+case = "Tyrant Guard enters with five counters and draws, then protects only its controller's countered creatures from damage destruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Tyrant Guard"];
+covers = ["702.156a", "702.11b", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = { red: 2, colorless: 4 };
+  card oracle "560e6fd6-c061-44ba-b5c5-814d6a14e469" as $guard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $marked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $guard choosing { variable x = 5; };
+  A activate $guard ability printed 2;
+  A pass priority;
+  B cast $fault choosing { variable x = 4; };
+}

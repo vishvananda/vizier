@@ -3,7 +3,7 @@
 //! commit effects. This never supplies an observation or a trusted resume fence.
 use super::subject_hash::hash_subject;
 use super::{
-    InFlightAction, InFlightStage, hash_command_origin, hash_object, hash_optional_mana_kind,
+    InFlightAction, InFlightStage, hash_command_origin, hash_object, hash_optional_mana_pick,
     hash_target_groups,
 };
 use vizier_core::{CanonicalHasher, Hash256};
@@ -46,7 +46,7 @@ impl InFlightAction {
         for activation in &self.activated_mana_abilities {
             hash_object(&mut hash, activation.source);
             hash.u32(activation.ability_ordinal);
-            hash_optional_mana_kind(&mut hash, activation.mana_kind);
+            hash_optional_mana_pick(&mut hash, activation.mana_kind);
             activation.hash_cost_choices(&mut hash);
         }
         if !self.spent_floating.is_empty() {

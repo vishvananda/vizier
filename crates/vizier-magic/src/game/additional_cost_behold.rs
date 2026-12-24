@@ -33,7 +33,20 @@ pub(in crate::game) fn matches(
     let Some(value) = query.object(object) else {
         return false;
     };
-    let eligible = (matches!(&value.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+    // A reveal names a card from hand alone.
+    let hand_only = engine.ability_for_subject(subject).is_some_and(|ability| {
+        ability.additional_costs.iter().any(|cost| {
+            matches!(
+                cost,
+                AdditionalCostDefinition::Behold {
+                    hand_only: true,
+                    ..
+                }
+            )
+        })
+    });
+    let eligible = (!hand_only
+        && matches!(&value.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
         && query.current_controller(object) == Ok(Some(player)))
         || (engine.object_in_player_region(object, ZoneKind::Hand, player)
             && value.representation.card_like().is_some());
@@ -126,11 +139,16 @@ fn hand_reveal(
     subject: InFlightSubject,
     choices: &StackChoices,
 ) -> Option<ObjectId> {
-    let [AdditionalCostDefinition::Behold { .. }] = engine
+    // The chosen form of a branching spell can be what beholds.
+    let printed = engine
         .ability_for_subject(subject)?
         .additional_costs
-        .as_slice()
-    else {
+        .as_slice();
+    let costs = super::super::casting_branch::selected_cost(engine, subject, choices)
+        .filter(|_| printed.is_empty())
+        .map_or(printed, |cost| cost.additional_costs.as_slice());
+    // An exiled card shows itself as it arrives.
+    let [AdditionalCostDefinition::Behold { exiled: false, .. }] = costs else {
         return None;
     };
     if choices.ordered_objects.len() <= engine.static_sacrifice_count(subject) {
@@ -161,7 +179,12 @@ pub(super) fn lock_reused_witness(
     locked: &mut StackChoices,
     printed_count: usize,
 ) {
-    if printed_count == 0 || !matches!(costs, [AdditionalCostDefinition::Behold { .. }]) {
+    if printed_count == 0
+        || !matches!(
+            costs,
+            [AdditionalCostDefinition::Behold { exiled: false, .. }]
+        )
+    {
         return;
     }
     if let Some(index) = choices.ordered_objects[1..]

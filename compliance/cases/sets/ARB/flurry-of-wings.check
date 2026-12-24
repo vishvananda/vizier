@@ -1,0 +1,12 @@
+legal;
+battlefield.objects = [$f, $p, $i, $mine, $thopter, $g1, $g2, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Bird", "Soldier"];
+$created_token_2.power = 1;
+$created_token_3.colors = [white];
+$thopter.damage = 1;
+A.life = 16;
+$card.zone = A.graveyard;
+stack.objects = [];

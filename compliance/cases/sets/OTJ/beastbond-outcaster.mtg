@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.OTJ.beastbond-outcaster";
+case = "A plotted Outcaster draws nothing while its controller has only a 3 power creature, and a second one draws one card once a 4 power creature is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Beastbond Outcaster"];
+covers = ["702.170a", "702.170d", "603.4", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "19a32e29-45ec-433e-9cb4-b2c32cac8f80" as $card { owner = A; zone = hand; }
+  card oracle "19a32e29-45ec-433e-9cb4-b2c32cac8f80" as $second { owner = A; zone = hand; }
+  card oracle "5b2ffb53-86b7-4665-a5c7-b85b035b6c81" as $praetor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $g8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a4; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b4; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $card;
+  A cast $praetor;
+  A cast $second;
+}

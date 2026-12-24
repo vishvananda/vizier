@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THB.serpent-of-yawning-depths-kraken";
+case = "A Bear cannot block your Kraken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Serpent of Yawning Depths"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d31c6043-e005-4efe-9aa7-d82cb122eebe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $ak { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $ao { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7" as $al { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5c48c6d-a7bf-45b3-b48c-dc884d49c5f7" as $bl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ak] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bbear -> $ak];
+}

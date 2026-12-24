@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn fixed_entry_other_damage_preserves_amount_selection_and_roundtrip() {
     let ruleset = crate::default_ruleset().unwrap();
     for amount in [1, 3, 4, 7] {
@@ -11,18 +9,8 @@ pub(crate) fn fixed_entry_other_damage_preserves_amount_selection_and_roundtrip(
             "power":"2", "toughness":"2", "oracle_text":text,
         })
         .to_string();
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
-        let ability = &compiled.abilities[0];
-        assert!(ability.spec.targets.is_empty());
-        assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: crate::NumberExpr::Constant(amount),
-                recipient: EffectRecipient::OtherCreatures,
-            })]
-        );
-        let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
+        let default = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+        let evidence = crate::draft_evidence(std::slice::from_ref(&default)).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let pack = crate::load_cardpack(&bytes).unwrap();
         crate::catalog_ability_shapes(&pack.catalog).unwrap();

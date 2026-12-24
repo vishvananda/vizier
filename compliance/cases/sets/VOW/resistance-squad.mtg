@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOW.resistance-squad";
+case = "Resistance Squad does not count itself or an opposing Human and draws one card with another Human of yours";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Resistance Squad"];
+covers = ["603.4", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a16eeef9-e03c-4ebb-b986-325252a9491f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a16eeef9-e03c-4ebb-b986-325252a9491f" as $first { owner = A; zone = hand; }
+  card oracle "a16eeef9-e03c-4ebb-b986-325252a9491f" as $second { owner = A; zone = hand; }
+  card oracle "a16eeef9-e03c-4ebb-b986-325252a9491f" as $third { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $third;
+}

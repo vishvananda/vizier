@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.turn_history.opponent_token";
+case = "A token that another player created does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-opponent-token"];
+covers = ["111.2", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "17bd7ef7-8b4b-4a2d-a667-c751e10e2a47" as $bennie { owner = A; controller = A; zone = battlefield; }
+  mana B = { white: 1, colorless: 1 };
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept; }
+}
+
+actions {
+  A pass priority;
+  B cast $raise;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

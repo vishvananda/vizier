@@ -3,7 +3,7 @@ use super::{can_play_land, draw_cast, draw_cast::CastFace, play_land};
 use crate::game::command::{faulted, rejected};
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{EvaluationRequest, ModeId};
+use crate::state::{EvaluationRequest, ModeId, OfferCast};
 use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
 
@@ -47,8 +47,10 @@ fn select(cursor: &mut InFlightAction, card: ObjectId) -> Option<()> {
     Some(())
 }
 
-fn spell_view(engine: &MagicEngine, card: ObjectId) -> Option<MagicEngine> {
-    if !crate::game::spell_casting_prohibition::allowed(engine.rules_query()) {
+fn spell_view(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<MagicEngine> {
+    if !crate::game::spell_casting_prohibition::allowed(engine.rules_query())
+        || !crate::game::spell_casting_prohibition::within_spell_limit(engine, player)
+    {
         return None;
     }
     let mut view = engine.clone();
@@ -105,10 +107,40 @@ fn can_cast(
     can_cast
 }
 
+/// Whether the spell that this face would be satisfies the conditions of the
+/// offer (rule 601.3e). X is zero in a mana value here (rule 107.3b).
+fn accepts(
+    pack: &crate::CardPack,
+    definition: CardDefId,
+    face: CastFace,
+    offer: Option<OfferCast>,
+) -> bool {
+    let Some(offer) = offer else {
+        return true;
+    };
+    let face = match face {
+        CastFace::Front => pack.default_face(definition).map(|face| face.id),
+        CastFace::ModalBack => pack.modal_back_face(definition),
+        CastFace::Adventure => crate::game::adventure_layout::spell_face(pack, definition),
+        CastFace::Split(face) => Some(face),
+    };
+    face.is_some_and(|face| {
+        (offer.card_types == 0
+            || crate::game::cost_spell_filter::face_has_card_type(pack, face, offer.card_types))
+            && offer.maximum_mana_value.is_none_or(|maximum| {
+                pack.mana_value(face, &std::collections::BTreeMap::new())
+                    .is_some_and(|value| value.get() <= maximum)
+            })
+    })
+}
+
 fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeId, Play)> {
     let Some(definition) = engine.card_definition(card) else {
         return Vec::new();
     };
+    let request = draw_cast::instruction(engine);
+    let offer = request.and_then(|request| request.offer);
+    let lands = request.is_some_and(draw_cast::plays_lands);
     let mut casting = None;
     [FRONT, BACK]
         .into_iter()
@@ -116,10 +148,12 @@ fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeI
         .filter_map(|(mode, play)| {
             let play = play?;
             let permitted = match play {
-                Play::Land(face) => can_play_land(engine, player, card, face),
+                // Only an offer to play can put a land onto the battlefield.
+                Play::Land(face) => lands && can_play_land(engine, player, card, face),
+                Play::Spell(face) if !accepts(&engine.pack, definition, face, offer) => false,
                 Play::Spell(face) => casting
                     .get_or_insert_with(|| {
-                        let view = spell_view(engine, card)?;
+                        let view = spell_view(engine, player, card)?;
                         let restrictions = view.prohibited_original_expansions().ok()?;
                         Some((view, restrictions))
                     })
@@ -210,7 +244,7 @@ pub(in crate::game) fn context(
     let InFlightSubject::Cast(card) = subject else {
         return None;
     };
-    if !modes.iter().any(|mode| [FRONT, BACK].contains(mode)) || !draw_cast::normal_play(engine) {
+    if !modes.iter().any(|mode| [FRONT, BACK].contains(mode)) || !draw_cast::chooses_face(engine) {
         return None;
     }
     draw_cast::cast_context(engine, card, player)

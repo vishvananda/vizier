@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SOS.wilt-in-the-heat";
+case = "Wilt in the Heat costs two less after a card left the graveyard and exiles its target that would die this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Wilt in the Heat"];
+covers = ["601.2f", "614.6", "702.34a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, white: 2, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3bed0b60-5944-44bb-9ddd-c82f323e6d20" as $card { owner = A; zone = hand; }
+  card oracle "3bed0b60-5944-44bb-9ddd-c82f323e6d20" as $second { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray1 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray2 { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $twice { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2298eb28-425d-4e87-990b-6bc0ef9bcfda" as $artisan { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $twice;
+  A cast $spray1 targeting $crab;
+  A cast $spray2 targeting $other;
+  A cast $second targeting $artisan;
+}

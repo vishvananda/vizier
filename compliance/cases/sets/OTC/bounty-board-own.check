@@ -1,0 +1,9 @@
+legal;
+$mem.zone = A.graveyard;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+B.life = 22;
+A.life = 20;
+$d1.zone = B.hand;
+$d2.zone = B.library;
+stack.objects = [];

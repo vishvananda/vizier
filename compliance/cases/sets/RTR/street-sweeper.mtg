@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.RTR.street-sweeper";
+case = "Street Sweeper destroys every Aura on the target land and leaves the Aura on another land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Street Sweeper"];
+covers = ["508.1m", "603.3d", "701.8a", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 1 };
+  mana B = {};
+  card oracle "613d1a33-9fe5-48db-8277-955a055a787e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $lush { owner = A; zone = hand; }
+  card oracle "3d8ac41c-0566-48b2-a744-39db2f72272c" as $evil { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lush targeting $land;
+  A cast $evil targeting $land;
+  A cast $spare targeting $other;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

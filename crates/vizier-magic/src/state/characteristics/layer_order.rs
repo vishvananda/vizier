@@ -145,4 +145,74 @@ mod tests {
             vec![prerequisite, dependent]
         );
     }
+
+    #[test]
+    fn switch_application_work_is_linear_and_matches_parity_reference() {
+        use super::super::{
+            CharacteristicEffectOperation, CharacteristicRules,
+            effect_application::CharacteristicEffectApplication,
+        };
+        use crate::state::{ObjectReference, PowerToughnessLayer, profile};
+        use crate::{CardPack, MagicEngine};
+        use vizier_core::{MatchId, PlayerId};
+        let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000ca75","name":"Scale Witness","layout":"normal","type_line":"Creature — Bear","power":"1","toughness":"4","oracle_text":""}"#;
+        let pack = CardPack::from_json_lines(source).unwrap();
+        let card = pack.id_for_name("Scale Witness").unwrap();
+        let engine = MagicEngine::new_with_opening_hands(
+            MatchId([118; 16]),
+            [118; 32],
+            pack,
+            [(PlayerId(1), vec![card]), (PlayerId(2), vec![card])],
+            1,
+        )
+        .unwrap();
+        let object = engine.state.objects().iter().next().unwrap().0;
+        let baseline = engine.current_characteristics(object).unwrap();
+        let captured = [TypedValue::Object(ObjectReference::Live(object))];
+        let operation = EffectKindId(101);
+        let mut rules = CharacteristicRules::default();
+        rules
+            .register_effect_operation(
+                operation,
+                CharacteristicEffectOperation::SwitchPowerToughness { target_capture: 0 },
+            )
+            .unwrap();
+        let application = CharacteristicEffectApplication {
+            state: &engine.state,
+            catalog: engine.pack.catalog(),
+            rules: &rules,
+            object,
+        };
+        for size in [50_usize, 200, 800] {
+            let parts = (0..size)
+                .map(|index| ApplicableEffectPart {
+                    operation,
+                    captures: &captured,
+                    layer: ContinuousLayer::PowerToughness(PowerToughnessLayer::Switch),
+                    timestamp: Timestamp(u64::try_from(index).unwrap()),
+                    effect: EffectId::from_parts(u32::try_from(index).unwrap(), 1),
+                    part: 0,
+                    depends_on: &[],
+                    reads: &[],
+                    writes: &[],
+                })
+                .collect::<Vec<_>>();
+            let mut current = baseline.clone();
+            profile::begin_transition_counts();
+            application.apply(&parts, &mut current, None).unwrap();
+            let counts = profile::finish_transition_counts();
+            assert_eq!(counts.characteristic_effect_applications, size);
+            let expected = if size % 2 == 0 {
+                (baseline.power, baseline.toughness)
+            } else {
+                (baseline.toughness, baseline.power)
+            };
+            assert_eq!((current.power, current.toughness), expected);
+            let mut reference = baseline.clone();
+            application
+                .apply(&order_effects(parts), &mut reference, None)
+                .unwrap();
+            assert_eq!(current, reference);
+        }
+    }
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.jacked-rabbit";
+case = "A Jacked Rabbit cast with X five enters with five counters and draws, and an attacking one makes Rabbits equal to its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Jacked Rabbit"];
+covers = ["702.156a", "603.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 6 };
+  mana B = {};
+  card oracle "5a343a5f-3f9b-43c3-8532-8391de7a5443" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "5a343a5f-3f9b-43c3-8532-8391de7a5443" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn; }
+}
+
+actions {
+  A cast $second choosing { variable x = 5; };
+  A attack [$card] at B;
+}

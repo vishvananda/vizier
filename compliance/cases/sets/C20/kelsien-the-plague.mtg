@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C20.kelsien-the-plague";
+case = "Kelsien attacks the turn it is cast, stays untapped, kills a creature for an experience counter and grows with only its controller's counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Kelsien, the Plague"];
+covers = ["702.20b", "702.10b", "613.4c", "603.7a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"experience": 1}; }
+  player B { life = 20; counters = {"experience": 3}; }
+  mana A = { red: 1, white: 1, black: 1 };
+  mana B = {};
+  card oracle "5b3326a5-18c5-4d45-90e1-f6d00ca2bced" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+  A activate $card ability printed 3 targeting $elf;
+}

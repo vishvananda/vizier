@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.steelfin-whale";
+case = "An artifact of its controller that enters untaps Steelfin Whale";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Steelfin Whale"];
+covers = ["603.2", "603.6a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a35ff288-0ba0-47de-9848-4ff4bef6b91b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thop;
+}

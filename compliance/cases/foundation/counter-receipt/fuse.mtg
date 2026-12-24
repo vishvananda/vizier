@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.counter_receipt.fuse";
+case = "Take removes the counters that Give just put on their shared target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-receipt", "persistence:counter-receipt-fuse"];
+covers = ["122.1", "608.2c", "121.1", "709.3", "702.102d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "67a82d5e-a9dc-4e8c-9d23-c6d6aa1e57d1" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4;
+  }
+  mana A = { blue: 1, green: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 3]; target_group 1 = [$target]; target_group 2 = [$target]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

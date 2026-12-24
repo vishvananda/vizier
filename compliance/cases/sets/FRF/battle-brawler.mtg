@@ -12,7 +12,7 @@ covers = ["302.6", "611.3b", "702.7a", "508.1c", "509.1b"];
 
 
 state {
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
   card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
   card "Marble Chalice" as $white { owner = B; controller = B; zone = battlefield; }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.slithering-cryptid-token";
+case = "Slithering Cryptid leaves exactly one colorless Mutagen artifact token on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Slithering Cryptid"];
+covers = ["603.6a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f570bac8-9987-4963-af02-476d18abc847" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

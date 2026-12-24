@@ -26,6 +26,7 @@ import card_agent_validation_plan as validation_plan
 import card_agent_validation_scope as validation_scope
 import release_binding
 import card_agent_cache_guard as cache_guard
+import supported_pack
 import rust_test_manifest as native_inputs
 from card_agent_paths import ROOT
 
@@ -233,8 +234,8 @@ def stages(
                 "--published-faces",
                 oracle_archive,
                 str(ROOT / "fixtures/cards/supported-playtest.jsonl"),
-                str(ROOT / "fixtures/cardpacks/supported-playtest.evidence"),
-                str(ROOT / "fixtures/cardpacks/supported-playtest.vzc"),
+                str(ROOT / supported_pack.evidence_path(ROOT)),
+                str(ROOT / supported_pack.pack_path(ROOT)),
             ),
             "Verified multi-set playtest content and immutable evidence",
             {"profile": "dev", "package": "vizier-content-magic-compiler", "features": "oracle-grammar"},
@@ -393,7 +394,7 @@ def stages(
                 "fast-optimized-prebuilt" if optimized_adapter else "fast-prebuilt",
                 "--player-view",
                 "--oracle-pack",
-                str(ROOT / "fixtures/cardpacks/supported-playtest.vzc"),
+                str(ROOT / supported_pack.pack_path(ROOT)),
                 *pending_arguments,
             ),
             (

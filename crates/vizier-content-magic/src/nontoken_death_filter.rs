@@ -6,6 +6,7 @@ use crate::{
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NontokenDeathFilter {
+    Permanent,
     CardType(CardTypeId),
     Subtype(SubtypeId),
 }
@@ -46,6 +47,7 @@ pub fn decode(predicate: &TargetPredicate) -> Option<NontokenDeathFilter> {
         return None;
     }
     match (required_types.as_slice(), required_subtypes.as_slice()) {
+        ([], []) => Some(NontokenDeathFilter::Permanent),
         ([kind], []) => Some(NontokenDeathFilter::CardType(*kind)),
         ([], [kind]) => Some(NontokenDeathFilter::Subtype(*kind)),
         _ => None,

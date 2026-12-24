@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.resolution_protection.departed";
+case = "A sacrificed Bodyguard still grants protection to the locked target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "resolution-protection", "persistence:resolution-protection-after-sacrifice"];
+covers = ["608.2d", "702.16", "611.2a", "113.7a", "702.16e"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8c38570-0b42-4bfc-896f-f57f9a11ba9d" as $guard { owner = A; zone = battlefield; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $sweep { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A activate $guard ability printed 1 targeting $bear;
+  A choose for $guard choice 0 = 4;
+  checkpoint;
+  A cast $sweep;
+}

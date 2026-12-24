@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.the-squadron-sinister-discarded";
+case = "After it is discarded the Squadron is cast from the graveyard with mayhem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "The Squadron Sinister"];
+covers = ["702.187b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3b7352e6-6508-491c-9935-426a6eebb429" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $card;
+}

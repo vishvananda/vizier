@@ -2,7 +2,7 @@
 use std::sync::Arc;
 
 use super::{
-    ArtifactError, CatalogRulesTextPolicy, ValidatedCardPackArtifact, validate_catalog_with_policy,
+    ArtifactError, CatalogRulesTextPolicy, ValidatedCardPackArtifact, validate_admissible_catalog,
 };
 use crate::{AbilityOwner, DefinitionCatalog};
 use vizier_rules::Ruleset;
@@ -25,7 +25,7 @@ impl AdmittedCatalog {
     /// # Errors
     /// Returns the ordinary catalog admission error.
     pub fn new(catalog: &DefinitionCatalog, ruleset: &Ruleset) -> Result<Self, ArtifactError> {
-        validate_catalog_with_policy(
+        validate_admissible_catalog(
             catalog,
             ruleset,
             CatalogRulesTextPolicy::AllowSyntheticOverlay,
@@ -69,11 +69,12 @@ impl AdmittedCatalog {
         ruleset: &Ruleset,
         policy: CatalogRulesTextPolicy,
     ) -> Result<(), ArtifactError> {
-        if !catalog.has_dense_tables() {
+        // Only the extension of a release with reserved IDs keeps gaps.
+        if !catalog.has_dense_tables() && self.catalog().has_dense_tables() {
             return Err(ArtifactError::InvalidReference);
         }
         if !self.can_extend(catalog, ruleset) {
-            return validate_catalog_with_policy(catalog, ruleset, policy);
+            return validate_admissible_catalog(catalog, ruleset, policy);
         }
         super::catalog::validate_catalog(catalog)?;
         catalog
@@ -90,6 +91,7 @@ impl AdmittedCatalog {
         ruleset.require_capabilities(&catalog.required_capabilities())?;
         for program in catalog.programs.iter().skip(self.catalog().programs.len()) {
             ruleset.verify(program)?;
+            super::validate_selection_names(catalog, &program.operations)?;
         }
         Ok(())
     }
@@ -104,8 +106,8 @@ impl AdmittedCatalog {
             // Shape validation consults linked/granted siblings by owner. New
             // siblings on old owners can invalidate an already admitted group.
             && catalog.abilities.iter().skip(parent.abilities.len()).all(|ability| match ability.owner {
-                AbilityOwner::Face(id) => id.index() as usize >= parent.faces.len(),
-                AbilityOwner::Token(id) => id.index() as usize >= parent.tokens.len(),
+                AbilityOwner::Face(id) => id.index() as usize >= parent.faces.index_extent(),
+                AbilityOwner::Token(id) => id.index() as usize >= parent.tokens.index_extent(),
             })
     }
 }

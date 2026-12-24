@@ -1,7 +1,7 @@
 //! Magic's card-type and graveyard hook for the shared finite count reducer.
 use super::{
     CharacteristicError, CharacteristicRules, DefinitionCatalog, MagicState, ObjectId, ObjectRole,
-    RegionScope, ZoneKind, derive_before_power_toughness,
+    RegionScope, ZoneKind, card_owner, derive_before_power_toughness,
 };
 use vizier_core::CheckedI64;
 use vizier_engine::query_aggregate::{self, Error, Reduction};
@@ -32,6 +32,7 @@ pub(super) fn count_types(
         .ok_or(CharacteristicError::UnknownObject)?;
     let controller = derive_before_power_toughness(state, catalog, rules, source)?
         .controller
+        .or_else(|| card_owner(state, source))
         .ok_or(CharacteristicError::UnknownEffectSelector)?;
     let types: Vec<_> = card_types
         .iter()

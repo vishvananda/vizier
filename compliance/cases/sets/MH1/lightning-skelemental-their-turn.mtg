@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.lightning-skelemental-their-turn";
+case = "It is also sacrificed at the end step of the other player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Lightning Skelemental"];
+covers = ["603.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c3f2b3d-1517-4818-9675-189949175623" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

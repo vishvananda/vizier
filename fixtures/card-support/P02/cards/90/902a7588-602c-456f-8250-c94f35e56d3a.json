@@ -5,8 +5,18 @@
   "collector_numbers": [
     "137"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.MB2.norwood-priestess",
+    "set.MB2.norwood-priestess-early",
+    "set.MB2.norwood-priestess-late",
+    "set.MB2.norwood-priestess-nongreen",
+    "set.MB2.norwood-priestess-own",
+    "set.MB2.norwood-priestess-turn"
+  ]
 }

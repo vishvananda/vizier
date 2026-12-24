@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEM.angelic-favor-short";
+case = "In combat and with a Plains a tapped creature pays for Angelic Favor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Angelic Favor"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "37162c6e-ac31-4386-9d1e-76aa66070b35" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $fly { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+}
+
+actions {
+  B attack [$fly] at A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2];
+  sacrifice = $helper;
+  };
+}

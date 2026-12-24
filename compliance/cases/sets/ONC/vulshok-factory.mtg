@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONC.vulshok-factory";
+case = "Vulshok Factory with three charge counters is sacrificed for a 3/3 Golem with haste that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Vulshok Factory"];
+covers = ["602.2b", "111.3", "702.10b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c5b0d98b-9743-488e-a3be-07043d6ad78a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1] at B;
+}

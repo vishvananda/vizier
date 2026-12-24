@@ -265,7 +265,7 @@ fn source_counters_prevent_one_damage_each_and_emit_one_counter_change() {
     ));
     assert!(matches!(
         mutations.as_slice(),
-        [MagicEventKind::ObjectCounterChanged { object, kind, before, after }]
+        [MagicEventKind::ObjectCounterChanged { object, kind, before, after, .. }]
             if *object == hydra
                 && *kind == crate::PLUS_ONE_PLUS_ONE_COUNTER
                 && before.get() == 2

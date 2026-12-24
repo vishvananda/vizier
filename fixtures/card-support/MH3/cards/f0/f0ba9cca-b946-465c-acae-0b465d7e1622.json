@@ -5,8 +5,15 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MH3.muster-the-departed",
+    "set.MH3.muster-the-departed-flying",
+    "set.MH3.muster-the-departed-no-death"
+  ]
 }

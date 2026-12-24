@@ -5,8 +5,18 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.CLB.sea-hag",
+    "set.CLB.sea-hag-block-one",
+    "set.CLB.sea-hag-block-other",
+    "set.CLB.sea-hag-block-two",
+    "set.CLB.sea-hag-three-targets",
+    "set.CLB.sea-hag-two-targets"
+  ]
 }

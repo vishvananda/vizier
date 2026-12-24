@@ -5,8 +5,15 @@
   "collector_numbers": [
     "106"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.WOE.shatter-the-oath",
+    "set.WOE.shatter-the-oath-own-role",
+    "set.WOE.shatter-the-oath-their-role"
+  ]
 }

@@ -1,0 +1,12 @@
+legal;
+$card.power = 4;
+$card.toughness = 4;
+A.life = 24;
+B.life = 16;
+$created_token_1.tapped = true;
+$created_token_2.tapped = true;
+$created_token_1.colors = [white];
+$created_token_1.power = 1;
+$created_token_1.subtypes = ["Halfling"];
+battlefield.objects = [$card, $b1, $b2, $giant, $created_token_1, $created_token_2];
+stack.objects = [];

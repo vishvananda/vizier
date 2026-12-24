@@ -5,8 +5,15 @@
   "collector_numbers": [
     "156"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.WOE.unruly-catapult",
+    "set.WOE.unruly-catapult-attack",
+    "set.WOE.unruly-catapult-attack-partner"
+  ]
 }

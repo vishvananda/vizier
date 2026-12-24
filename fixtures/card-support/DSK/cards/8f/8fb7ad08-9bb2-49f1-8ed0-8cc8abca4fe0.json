@@ -6,8 +6,13 @@
     "226",
     "325"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.DSK.peer-past-the-veil"
+  ]
 }

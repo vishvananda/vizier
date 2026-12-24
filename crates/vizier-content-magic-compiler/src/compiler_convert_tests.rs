@@ -24,30 +24,11 @@ pub(crate) fn convert_reuses_transform_ir_and_preserves_vocabulary_in_artifacts(
         for (index, face) in card.faces.iter().enumerate() {
             let report = renderer.render_face(card.id, *face);
             assert!(report.is_complete(), "{:?}", report.errors);
-            let verb = if compiled.card.faces[index]
-                .oracle_text
-                .contains("Transform ")
-            {
-                "Transform"
-            } else {
-                "Convert"
-            };
-            let noun = if verb == "Convert"
-                && !compiled.card.faces[index]
-                    .type_line
-                    .card_types
-                    .iter()
-                    .any(|kind| kind == "Creature")
-            {
-                "permanent"
-            } else {
-                "creature"
-            };
+            let actual = report.plain_text(&loaded.catalog).unwrap();
+            let printed = &compiled.card.faces[index].oracle_text;
             assert!(
-                report
-                    .plain_text(&loaded.catalog)
-                    .unwrap()
-                    .contains(&format!("{verb} this {noun}."))
+                actual.contains(printed),
+                "{printed:?} rendered as {actual:?}"
             );
         }
     }

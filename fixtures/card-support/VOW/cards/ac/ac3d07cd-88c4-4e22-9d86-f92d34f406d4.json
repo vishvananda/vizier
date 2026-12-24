@@ -5,8 +5,18 @@
   "collector_numbers": [
     "229"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.VOW.wolfkin-outcast",
+    "set.VOW.wolfkin-outcast-crasher",
+    "set.VOW.wolfkin-outcast-day",
+    "set.VOW.wolfkin-outcast-night",
+    "set.VOW.wolfkin-outcast-theirs",
+    "set.VOW.wolfkin-outcast-werewolf"
+  ]
 }

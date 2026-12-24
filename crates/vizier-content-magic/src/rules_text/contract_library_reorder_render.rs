@@ -12,9 +12,13 @@ pub(super) fn render(
     ability: &AbilityDefinition,
     decoder: &ProgramDecoder<'_>,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
-    let (count, targeted) = crate::inspected_top_reorder::decode(decoder.program).ok_or(
-        RulesTextErrorKind::InvalidProgramShape("private inspection and top reorder"),
-    )?;
+    // The text of a computed count is not part of the program.
+    let Some((Some(count), targeted)) = crate::inspected_top_reorder::decode(decoder.program)
+    else {
+        return Err(RulesTextErrorKind::InvalidProgramShape(
+            "private inspection and top reorder",
+        ));
+    };
     let mut output = TokenBuilder::default();
     if let Some(trigger) = ability.trigger.as_deref() {
         if !crate::card_shape::is_source_entry_trigger(trigger) {

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "208"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_draw_count.menace"
+  ],
+  "set_cases": [
+    "set.SOC.blight-mound",
+    "set.SOC.blight-mound-attack",
+    "set.SOC.blight-mound-menace",
+    "set.SOC.blight-mound-menace-free",
+    "set.SOC.blight-mound-theirs",
+    "set.SOC.blight-mound-token"
+  ]
 }

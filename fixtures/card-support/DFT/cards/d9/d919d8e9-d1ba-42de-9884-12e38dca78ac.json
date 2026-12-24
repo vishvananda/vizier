@@ -5,8 +5,15 @@
   "collector_numbers": [
     "90"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting_cost.abjure",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.DFT.hellish-sideswipe",
+    "set.DFT.hellish-sideswipe-creature-paid",
+    "set.DFT.hellish-sideswipe-vehicle-paid"
+  ]
 }

@@ -1,0 +1,18 @@
+compliance = 3;
+id = "foundation.count-conditions.counter-keyword";
+case = "A divinity counter grants indestructible even to an opposing permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "count-conditions"];
+covers = ["122.1", "613.1f", "702.12b"];
+
+state {
+  card "That Which Was Taken" as $source { owner = A; controller = A; zone = battlefield; }
+  card "Runeclaw Bear" as $protected { owner = B; controller = B; zone = battlefield; counters = {"divinity": 1}; }
+  card "Runeclaw Bear" as $other { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  mana A = { colorless: 2, white: 2 };
+}
+actions {
+  A cast "Wrath of God" as $wipe;
+}

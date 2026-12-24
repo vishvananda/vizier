@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.replacement_bodies.coin_outcome_bodies";
+case = "Viashino Sandswimmer is sacrificed on a lost flip and returns on a won flip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement-bodies", "persistence:replacement-bodies-coin-outcome-bodies"];
+covers = ["608.2c", "701.21a", "705.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1d82f01a-29be-4756-8745-e2c04bf77c61" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d82f01a-29be-4756-8745-e2c04bf77c61" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $first ability printed 1;
+  checkpoint;
+  A activate $second ability printed 1;
+}

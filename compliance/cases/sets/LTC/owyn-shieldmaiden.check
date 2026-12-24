@@ -1,0 +1,15 @@
+legal;
+$a1.zone = A.library;
+$a2.zone = A.hand;
+A.cards_drawn = 1;
+$card.damage = 0;
+$wurm.zone = B.graveyard;
+$mem.zone = B.graveyard;
+B.life = 19;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Human", "Knight"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.damage = 1;
+$created_token_2.power = 2;
+battlefield.objects = [$card, $t1, $t2, $cadet, $created_token_1, $created_token_2];

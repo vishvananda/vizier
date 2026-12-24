@@ -25,6 +25,8 @@ GENERATED_PATHS = (
     r"fixtures/cards/sets/[A-Z0-9]{3}/(?:audit\.json|candidates\.jsonl)",
     r"fixtures/bench/board-keys\.txt",
     r"fixtures/cardpacks/(?:sets/[A-Z0-9]{3}-playtest|vertical-slice|unlimited-playtest|supported-playtest)\.(?:vzc|evidence|manifest\.json)",
+    r"fixtures/cardpacks/supported-playtest/"
+    r"(?:(?:release|core|evidence)\.bin|shards/[0-9a-f]{2}\.bin|ledger\.txt|cards\.evidence)",
     r"fixtures/client-kernel/transcript-v1\.json",
     r"fixtures/protocol/mtg_reconnect\.textproto",
     r"policy/card-scale-middle-tier-census\.json",

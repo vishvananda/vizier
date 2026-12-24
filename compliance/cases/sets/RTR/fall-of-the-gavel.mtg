@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RTR.fall-of-the-gavel";
+case = "Fall of the Gavel counters a Lightning Bolt and its controller gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Fall of the Gavel"];
+covers = ["701.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { white: 1, blue: 1, colorless: 3 };
+  card oracle "5ad33099-0392-4f68-a4c5-7fa3ef2d473e" as $card { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $card targeting $bolt;
+}

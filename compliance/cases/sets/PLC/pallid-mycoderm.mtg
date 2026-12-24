@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PLC.pallid-mycoderm";
+case = "A sacrificed Saproling gives Pallid Mycoderm and the other Saproling +1/+1, but no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Pallid Mycoderm"];
+covers = ["603.2", "122.1", "611.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e76a1371-76c8-46dd-ba43-87fb0ab940d4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"spore": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8940f80b-9c8d-48c0-97c0-c18d77797911" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_2; };
+}

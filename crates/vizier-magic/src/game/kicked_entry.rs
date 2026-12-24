@@ -48,6 +48,17 @@ pub(super) fn append_keywords(
         else {
             continue;
         };
+        // "Kicked with its [cost] kicker" is the condition of the ability.
+        if let Some(condition) = ability.programs.condition
+            && !super::condition_program::holds_for_entry(
+                engine.rules_query(),
+                condition,
+                spell,
+                controller,
+            )?
+        {
+            continue;
+        }
         let keyword = engine
             .pack
             .catalog()

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.conjurer-s-closet-borrowed";
+case = "Conjurer's Closet returns a creature that its controller does not own under its controller's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Conjurer's Closet"];
+covers = ["110.2", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd1eda60-53e4-44d0-9b2c-7a57395e291f" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $borrowed;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

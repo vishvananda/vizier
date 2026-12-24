@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.mystic-genesis";
+case = "Mystic Genesis counters a spell of mana value three and makes a green 3/3 Ooze";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Mystic Genesis"];
+covers = ["701.6a", "202.3", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, blue: 2, colorless: 2 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "58940a7e-3827-43fa-8bf5-cc88dc295df0" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.mana3.treasure_mana_cast";
+case = "Mana from a Treasure that was spent on Hired Hexblade draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.3", "601.2h", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $hound { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3a0f155-05d8-465c-b0ef-35aa12e93013" as $blade { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card { owner = A; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $hound ability printed 3 producing black;
+  A cast $blade;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

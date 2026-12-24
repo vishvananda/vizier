@@ -5,8 +5,15 @@
   "collector_numbers": [
     "249"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-qualified-mana.basic-land",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CMR.transguild-promenade",
+    "set.CMR.transguild-promenade-declined",
+    "set.CMR.transguild-promenade-mana"
+  ]
 }

@@ -52,7 +52,8 @@ pub(super) fn answer(engine: &MagicEngine, color: u32) -> (MagicCommandMeta, Mag
     let command = match super::super::entry_values::current_kind(engine, pending)
         .expect("entry domain")
     {
-        vizier_content_magic::EntryValueKind::Opponent => MagicCommand::ChooseTargets {
+        vizier_content_magic::EntryValueKind::Opponent
+        | vizier_content_magic::EntryValueKind::Player => MagicCommand::ChooseTargets {
             decision_id: pending.decision,
             decision_revision: pending.decision_revision,
             groups: vec![TargetSelection {
@@ -68,10 +69,20 @@ pub(super) fn answer(engine: &MagicEngine, color: u32) -> (MagicCommandMeta, Mag
         | vizier_content_magic::EntryValueKind::ColorExceptRed
         | vizier_content_magic::EntryValueKind::ColorExceptGreen
         | vizier_content_magic::EntryValueKind::CreatureType
-        | vizier_content_magic::EntryValueKind::CardType => MagicCommand::ChooseModes {
+        | vizier_content_magic::EntryValueKind::CardType
+        | vizier_content_magic::EntryValueKind::Listed(_)
+        | vizier_content_magic::EntryValueKind::AnchorWords { .. } => MagicCommand::ChooseModes {
             decision_id: pending.decision,
             decision_revision: pending.decision_revision,
             modes: vec![ModeId(color)],
+        },
+        // `color` is the index of the name in the card name registry.
+        vizier_content_magic::EntryValueKind::CardName(_) => MagicCommand::ChooseValue {
+            decision_id: pending.decision,
+            decision_revision: pending.decision_revision,
+            value: crate::state::DecisionValue::CardName(
+                vizier_content_magic::CardNameId::from_index(color),
+            ),
         },
         vizier_content_magic::EntryValueKind::BasicLandType => MagicCommand::ChooseBasicLandType {
             decision_id: pending.decision,

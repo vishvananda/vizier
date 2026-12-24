@@ -5,8 +5,15 @@
   "collector_numbers": [
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.CN2.windborne-charge",
+    "set.CN2.windborne-charge-opponent",
+    "set.CN2.windborne-charge-own"
+  ]
 }

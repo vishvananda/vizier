@@ -5,8 +5,14 @@
   "collector_numbers": [
     "115"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.sacrifice_observer.creature_accept"
+  ],
+  "set_cases": [
+    "set.ARB.dragon-appeasement",
+    "set.ARB.dragon-appeasement-kind"
+  ]
 }

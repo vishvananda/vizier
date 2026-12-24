@@ -46,8 +46,12 @@ fn magecraft_effects_compile_render_and_roundtrip() {
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
             assert_eq!(
                 report.plain_text(&loaded.catalog).unwrap(),
-                text.replace("two cards", "2 cards")
-                    .replace("two +1/+1", "2 +1/+1")
+                if card.abilities[0].display.is_some() {
+                    text
+                } else {
+                    text.replace("two cards", "2 cards")
+                        .replace("two +1/+1", "2 +1/+1")
+                }
             );
         }
     }

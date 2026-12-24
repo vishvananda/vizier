@@ -28,6 +28,11 @@ pub(crate) fn hash_static_selector(
     for subtype in &selector.subtypes {
         hash.bytes(subtype.as_bytes());
     }
+    // The next field starts with an option or supertype tag. Reserve a
+    // distinct prefix for intersections and retain every existing union hash.
+    if selector.type_match == crate::StaticTypeMatch::All {
+        hash.tag(202);
+    }
     if let Some(supertype) = selector.supertype {
         hash.tag(201);
         hash.tag(u8::try_from(supertype.runtime_tag()).expect("supertype tag fits in a byte"));
@@ -63,11 +68,48 @@ pub(crate) fn hash_static_selector(
     if selector.blocking {
         hash.tag(64);
     }
-    if let Some(counter) = selector.with_counter {
-        hash.bytes(b"selector-with-counter-v1");
-        hash.i64(counter.runtime_tag());
+    if let Some(filter) = selector.object_filter {
+        // Keep all previously compiled named counter selectors byte-for-byte stable.
+        if matches!(filter, vizier_content_magic::StaticObjectFilter::Counter(_)) {
+            hash.bytes(b"selector-with-counter-v1");
+        } else {
+            hash.bytes(b"selector-object-filter-v1");
+        }
+        hash.i64(filter.runtime_tag());
     }
     hash.tag(selector.object_relation.tag());
+    if let Some(domain) = selector.object_relation.zone_domain() {
+        hash.tag(domain.zones.bits());
+        hash.tag(domain.subject.tag());
+    }
+    if let Some(predicate) = &selector.predicate {
+        hash.bytes(b"selector-shared-predicate-v1");
+        vizier_rules::program_hash::hash_predicate(hash, &predicate.predicate);
+        hash_len(hash, predicate.inputs.len());
+        for input in &predicate.inputs {
+            match input {
+                crate::TargetSpecPredicateInput::Source => hash.tag(3),
+                crate::TargetSpecPredicateInput::Controller => hash.tag(1),
+                crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                    hash.tag(2);
+                    hash.bytes(subtype.as_bytes());
+                }
+                crate::TargetSpecPredicateInput::ChosenX => hash.tag(4),
+                crate::TargetSpecPredicateInput::EventPlayer => hash.tag(6),
+                crate::TargetSpecPredicateInput::EventAmount => hash.tag(7),
+                crate::TargetSpecPredicateInput::SourceSuccessor => hash.tag(8),
+                crate::TargetSpecPredicateInput::DefendingPlayer => hash.tag(9),
+                crate::TargetSpecPredicateInput::ActivePlayer => hash.tag(10),
+                crate::TargetSpecPredicateInput::EventObject(number) => {
+                    hash.tag(11);
+                    hash.u32(u32::from(number.tag()));
+                }
+                crate::TargetSpecPredicateInput::Counted(value) => {
+                    crate::hash::target_spec::hash_computed_input(hash, value);
+                }
+            }
+        }
+    }
 }
 
 pub(super) fn hash_selected_permanent_effects(
@@ -84,6 +126,7 @@ pub(super) fn hash_selected_permanent_effects(
             | crate::StaticPermanentEffect::ChangeCardTypes { .. }
             | crate::StaticPermanentEffect::ControlByMonarch
             | crate::StaticPermanentEffect::RestrictAttackOfSourceController
+            | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers
             | crate::StaticPermanentEffect::RemoveAllAbilities
             | crate::StaticPermanentEffect::SetColors(_)
             | crate::StaticPermanentEffect::AddColor(_)
@@ -93,6 +136,9 @@ pub(super) fn hash_selected_permanent_effects(
             | crate::StaticPermanentEffect::AddSourceChosenColorToAllObjects
             | crate::StaticPermanentEffect::SetSourceChosenColor
             | crate::StaticPermanentEffect::SetBasePowerToughness { .. }
+            | crate::StaticPermanentEffect::SetBasePower(_)
+            | crate::StaticPermanentEffect::SourceChosenSubtype { .. }
+            | crate::StaticPermanentEffect::SetBaseToughness(_)
             | crate::StaticPermanentEffect::ModifyPowerToughness { .. }
             | crate::StaticPermanentEffect::ModifyPowerToughnessSnowLands
             | crate::StaticPermanentEffect::GrantKeyword(_)
@@ -180,6 +226,15 @@ pub(super) fn hash_selected_permanent_effects(
             crate::StaticPermanentEffect::RestrictAttackUnlessControllerPays { generic_cost } => {
                 hash.tag(12);
                 hash.u32(*generic_cost);
+            }
+            crate::StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid {
+                generic_cost,
+                player,
+                planeswalkers,
+            } => {
+                hash.tag(197);
+                hash.u32(*generic_cost);
+                hash.tag(u8::from(*player) + 2 * u8::from(*planeswalkers));
             }
             crate::StaticPermanentEffect::RestrictAttackersToAlone => hash.tag(9),
             crate::StaticPermanentEffect::CombatParticipationRequirement {
@@ -279,6 +334,9 @@ fn hash_selected_characteristic(
         }
         crate::StaticPermanentEffect::ControlByMonarch => hash.tag(42),
         crate::StaticPermanentEffect::RestrictAttackOfSourceController => hash.tag(44),
+        crate::StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers => {
+            hash.tag(51);
+        }
         crate::StaticPermanentEffect::RemoveAllAbilities => {
             crate::semantic_tag::hash_extended_tag(
                 hash,
@@ -314,6 +372,19 @@ fn hash_selected_characteristic(
         crate::StaticPermanentEffect::SetBasePowerToughness { power, toughness } => {
             hash.tag(27);
             hash.i64(*power);
+            hash.i64(*toughness);
+        }
+        crate::StaticPermanentEffect::SourceChosenSubtype { land, type_change } => {
+            hash.tag(51);
+            hash.bool(*land);
+            hash.i64(type_change.runtime_tag());
+        }
+        crate::StaticPermanentEffect::SetBasePower(power) => {
+            hash.tag(49);
+            hash.i64(*power);
+        }
+        crate::StaticPermanentEffect::SetBaseToughness(toughness) => {
+            hash.tag(50);
             hash.i64(*toughness);
         }
         crate::StaticPermanentEffect::ModifyPowerToughness { power, toughness } => {

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOM.grand-architect-artifact-partner";
+case = "Mana from Grand Architect can pay for an artifact spell only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Grand Architect"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7af1d7f9-058a-4ccb-96b7-fc391b615c09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02a8b849-e708-427c-92fe-9a41bb0ec7fe" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $card; };
+  A cast $spell;
+}

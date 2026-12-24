@@ -27,13 +27,35 @@ pub(super) fn operations(
             }
             Operation::Query { out, inputs, .. }
             | Operation::Select { out, inputs, .. }
-            | Operation::ProposeEventWithResult { out, inputs, .. } => {
+            | Operation::CountMoves { out, inputs, .. }
+            | Operation::ProposeEventWithResult { out, inputs, .. }
+            | Operation::IntegerFunction { out, inputs, .. } => {
                 *out = map(*out);
                 registers(inputs, map);
             }
             Operation::ResolveRegion { out, owner, .. } => {
                 *out = map(*out);
                 *owner = owner.map(map);
+            }
+            Operation::AggregateObjects { out, objects, .. } => {
+                *out = map(*out);
+                *objects = map(*objects);
+            }
+            Operation::SelectMatching {
+                out,
+                objects,
+                inputs,
+                ..
+            }
+            | Operation::SelectEntering {
+                out,
+                objects,
+                inputs,
+                ..
+            } => {
+                *out = map(*out);
+                *objects = map(*objects);
+                registers(inputs, map);
             }
             Operation::ValidateTarget { target, .. } => *target = map(*target),
             Operation::CalculateCost { out, base, payer } => {
@@ -43,8 +65,23 @@ pub(super) fn operations(
             }
             Operation::PayCost { out, cost, payer } => {
                 *out = map(*out);
-                *cost = map(*cost);
+                cost.generic = cost.generic.map(map);
+                cost.of = cost.of.map(map);
                 *payer = map(*payer);
+            }
+            Operation::ChooseOutsideCard {
+                player,
+                inputs,
+                also,
+                continuation_slot,
+                ..
+            } => {
+                *continuation_slot += slot_offset;
+                *player = map(*player);
+                if let Some(also) = also {
+                    *also = map(*also);
+                }
+                registers(inputs, map);
             }
             Operation::Choose {
                 out,
@@ -82,7 +119,18 @@ pub(super) fn operations(
             }
             Operation::ProposeEvent { inputs, .. }
             | Operation::EmitContribution { inputs, .. }
+            | Operation::EmitSpellCostAdjustment { inputs, .. }
+            | Operation::ChangeSpell { inputs, .. }
+            | Operation::EmitGraveyardExile { inputs, .. }
+            | Operation::EmitPlayPermission { inputs, .. }
+            | Operation::EmitProtection { inputs, .. }
+            | Operation::EmitProhibition { inputs, .. }
             | Operation::EmitRestriction { inputs, .. } => registers(inputs, map),
+            Operation::EmitDamageRule { rule } => {
+                for register in rule.inputs_mut() {
+                    *register = map(*register);
+                }
+            }
             Operation::ApplyAction {
                 inputs,
                 continuation_slot,

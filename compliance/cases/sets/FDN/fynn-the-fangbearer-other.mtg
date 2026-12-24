@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.fynn-the-fangbearer-other";
+case = "Another deathtouch creature of Fynn's controller gives two poison counters, a creature without deathtouch and a deathtouch creature of the opponent give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Fynn, the Fangbearer"];
+covers = ["510.1b", "603.2", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bd; }
+  card oracle "c0b1fba1-4338-4671-934b-098689ad2085" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8481d91e-0242-4edc-8f4a-ffa47cf2e097" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8481d91e-0242-4edc-8f4a-ffa47cf2e097" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine, $plain] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$theirs] at A;
+}

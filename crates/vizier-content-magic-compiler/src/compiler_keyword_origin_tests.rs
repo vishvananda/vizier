@@ -1,5 +1,6 @@
 //! Printed keyword procedures retain real registrations and existing frame policy.
-use crate::{CompiledCard, compile_oracle_fixture, default_ruleset};
+use crate::compile_oracle_fixture;
+use crate::{CompiledCard, default_ruleset};
 
 fn source(text: &str, keywords: &[&str]) -> String {
     serde_json::json!({
@@ -15,30 +16,63 @@ fn compile(text: &str, keywords: &[&str]) -> CompiledCard {
 }
 
 #[test]
-fn printed_keyword_procedures_bind_typed_abilities_and_retained_evidence() {
-    for (text, keyword, form) in [
-        ("Evoke {1}{G}", "Evoke", "keyword.evoke_mana"),
-        (
-            "Evoke—Exile a green card from your hand.",
-            "Evoke",
-            "keyword.evoke_mana",
-        ),
-        ("Madness {2}{B}", "Madness", "keyword.madness_mana"),
-        ("Suspend 3—{U}", "Suspend", "keyword.suspend_mana"),
-        ("Warp {3}", "Warp", "keyword.warp"),
+fn printed_keyword_procedures_bind_typed_programs_and_evidence() {
+    use vizier_rules::{ActionKind, Operation};
+    for (text, keyword) in [
+        ("Evoke {1}{G}", "Evoke"),
+        ("Evoke—Exile a green card from your hand.", "Evoke"),
+        ("Madness {2}{B}", "Madness"),
+        ("Suspend 3—{U}", "Suspend"),
+        ("Warp {3}", "Warp"),
     ] {
         let card = compile(text, &[keyword]);
-        let index = card
-            .abilities
-            .iter()
-            .position(|ability| ability.syntax_form == form)
-            .unwrap_or_else(|| panic!("missing {form} for {text}"));
-        let printed = &card.abilities[index];
-        assert_eq!((printed.face_index, printed.ordinal), (0, 0));
-        assert_eq!(printed.source, text);
-        assert!(card.coverage.syntax_forms.contains(form));
+        assert!(!card.abilities.is_empty());
+        assert!(
+            card.abilities
+                .iter()
+                .any(|ability| ability.face_index == 0 && ability.ordinal == 0)
+        );
+        let has_action = |kind| {
+            card.abilities.iter().any(|ability| {
+                ability.program.operations.iter().any(|op| {
+                    matches!(op,
+            Operation::ApplyAction { kind: actual, .. } if *actual == kind)
+                })
+            })
+        };
+        match keyword {
+            "Evoke" => {
+                assert!(has_action(ActionKind::SacrificeObject));
+                assert!(card.abilities.iter().any(|ability| {
+                    ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.intervening_condition
+                            == Some(crate::TriggerConditionSpec::SourceWasEvoked)
+                    })
+                }));
+            }
+            "Madness" => assert!(has_action(ActionKind::MadnessChoice)),
+            "Suspend" => {
+                assert!(card.abilities.iter().any(|ability| {
+                    ability.program.operations.iter().any(|op| {
+                        matches!(
+                            op,
+                            Operation::ProposeEvent {
+                                kind: vizier_rules::ProposalKind::CounterChange,
+                                ..
+                            }
+                        )
+                    })
+                }));
+            }
+            "Warp" => assert!(has_action(ActionKind::WarpExileSource)),
+            _ => unreachable!(),
+        }
+        let rules = default_ruleset().unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card.clone()], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
         let mut changed = card.clone();
-        changed.abilities[index].source.clear();
+        changed.abilities[0].program.operations.clear();
         crate::draft_evidence(&[card]).unwrap();
         assert!(crate::draft_evidence(&[changed]).is_err());
     }
@@ -71,16 +105,16 @@ fn keyword_slots_keep_distinct_costs_and_duplicate_diagnostics() {
         suspend.mana_cost.symbols,
         [crate::ManaSymbol::Kind(crate::ManaKind::Blue)]
     );
-    assert_eq!(
-        card.abilities
-            .iter()
-            .map(|a| (a.ordinal, a.syntax_form.as_str()))
-            .collect::<Vec<_>>(),
-        [
-            (0, "keyword.evoke_mana"),
-            (1, "keyword.madness_mana"),
-            (2, "keyword.suspend_mana")
-        ]
+    assert!(
+        card.abilities.iter().any(
+            |ability| ability.program.operations.iter().any(|op| matches!(
+                op,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::SacrificeObject,
+                    ..
+                }
+            ))
+        )
     );
     for (text, keyword) in [
         ("Evoke {G}", "Evoke"),
@@ -106,7 +140,7 @@ fn keyword_slots_keep_distinct_costs_and_duplicate_diagnostics() {
 }
 
 #[test]
-fn warp_permission_and_generated_companion_do_not_fabricate_origins() {
+fn warp_permission_and_generated_companion_keep_typed_behavior() {
     let text = format!(
         "{}\nWarp—{{B}}, Pay 2 life.",
         crate::compiler_warp::GRAVEYARD
@@ -115,30 +149,43 @@ fn warp_permission_and_generated_companion_do_not_fabricate_origins() {
     let printed = card
         .abilities
         .iter()
-        .find(|ability| ability.syntax_form == "keyword.warp")
+        .find(|ability| ability.mechanic_id == "warp" && ability.spec.activation.is_some())
         .unwrap();
+    assert_eq!(printed.ordinal, 1);
     assert_eq!(
-        printed.ordinal, 1,
-        "permission clause keeps its source position"
+        printed.spec.activation.as_ref().unwrap().active_zones,
+        Some(vec![
+            crate::AbilityZone::Hand,
+            crate::AbilityZone::Graveyard
+        ])
     );
+    assert!(matches!(
+        printed.spec.additional_costs.as_slice(),
+        [crate::AdditionalCostSpec::PayLife(
+            crate::NumberExpr::Constant(2)
+        )]
+    ));
     assert!(
-        matches!(&printed.ast, crate::AbilityAst::ActivatedEffects { activation, additional_costs, .. }
-        if activation.active_zones.as_deref() == Some(&[crate::AbilityZone::Hand, crate::AbilityZone::Graveyard][..])
-        && matches!(additional_costs.as_slice(), [crate::AdditionalCostSpec::PayLife(crate::NumberExpr::Constant(2))]))
-    );
-    assert!(
-        card.abilities.len() > 1,
-        "Warp retains its generated end-step companion"
-    );
-    assert!(
-        card.abilities
-            .iter()
-            .filter(|a| a.syntax_form != "keyword.warp")
-            .all(|a| a.spec.kind == crate::AbilityKind::Triggered)
+        card.abilities.iter().any(
+            |ability| ability.program.operations.iter().any(|op| matches!(
+                op,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::WarpExileSource,
+                    ..
+                }
+            ))
+        )
     );
     let hand_only = compile("Warp—{B}, Pay 2 life.", &["Warp"]);
-    assert_eq!(hand_only.abilities[0].syntax_form, printed.syntax_form);
-    assert_ne!(hand_only.abilities[0].spec, printed.spec);
+    let activation = hand_only
+        .abilities
+        .iter()
+        .find_map(|ability| ability.spec.activation.as_ref())
+        .unwrap();
+    assert_eq!(
+        activation.active_zones,
+        Some(vec![crate::AbilityZone::Hand])
+    );
 }
 
 #[test]
@@ -156,24 +203,27 @@ fn structured_keyword_procedures_keep_unparsed_origins() {
 }
 
 #[test]
-fn station_printed_keywords_keep_origins_apart_from_inferred_animation() {
+fn station_printed_keywords_keep_threshold_and_animation() {
     let text = "Station\n2+ | Flying, haste";
     let mut value: serde_json::Value = serde_json::from_str(&source(text, &["Station"])).unwrap();
     value["type_line"] = "Artifact — Spacecraft".into();
     let card = compile_oracle_fixture(&value.to_string(), &default_ruleset().unwrap()).unwrap();
     assert_eq!(card.abilities.len(), 3);
-    assert_eq!(card.abilities[0].syntax_form, "keyword.station");
-    assert_eq!(card.abilities[1].syntax_form, "station.creature");
-    assert_eq!(card.abilities[1].source, "2+ | Flying, haste");
-    assert_eq!(card.abilities[2].syntax_form, "station.abilities");
-    assert_eq!(card.abilities[2].source, "Flying, haste");
-    assert_eq!(card.abilities[2].ordinal, 1);
-    let typed = &card.abilities[2].spec;
-    assert!(matches!(
-        &typed.effects[0],
-        crate::EffectSpec::Conditional {
-            condition: crate::EffectCondition::SourceCounterCountAtLeast { count: 2, .. },
-            ..
-        }
-    ));
+    let [station, animation, grants] = card.abilities.as_slice() else {
+        panic!("expected station and two contributions");
+    };
+    assert!(station.static_condition.is_none());
+    for stage in [animation, grants] {
+        assert_eq!(
+            stage.static_condition,
+            Some(crate::EffectCondition::SourceCounterCountAtLeast {
+                counter: crate::CounterKind::Charge,
+                count: 2,
+            })
+        );
+    }
+    assert_eq!(
+        grants.keywords,
+        [crate::GrantedKeyword::Flying, crate::GrantedKeyword::Haste]
+    );
 }

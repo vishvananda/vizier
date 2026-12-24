@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.MSH.avengers-under-siege";
+case = "Chapter I creates two black 2/1 Villain tokens with menace, which two blockers may block after chapter II spares them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Avengers: Under Siege"];
+covers = ["714.2b", "111.4", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d911cf65-7273-4162-a766-7d4107699dc2" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $w1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $w2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w1 -> $created_token_1, $w2 -> $created_token_1];
+}

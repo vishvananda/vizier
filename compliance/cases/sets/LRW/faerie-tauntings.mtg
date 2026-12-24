@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.LRW.faerie-tauntings";
+case = "Faerie Tauntings drains only for its controller spell on the opponent turn and only if accepted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Faerie Tauntings"];
+covers = ["603.2", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c5d1a62-3b83-4812-82bb-d95b39b990b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $taken { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $declined { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $theirs { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bswamp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blib1; }
+}
+
+actions {
+  A cast $own targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast $theirs;
+  B pass priority;
+  A cast $taken targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $declined targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  B pass priority; A pass priority;
+}

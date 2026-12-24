@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NEC.research-thief";
+case = "Research Thief and another artifact creature of its controller each draw one card on combat damage, a nonartifact creature does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Research Thief"];
+covers = ["510.1b", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ba5055ce-6809-47a4-bee6-fb97a5b60f8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib0; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib1; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib2; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $alib3; }
+}
+
+actions {
+  A attack [$card, $myr, $bears] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,25 +1,11 @@
-use super::*;
+use super::targets;
+use crate::AbilityKind;
 
 #[test]
 pub(crate) fn oracle_support_quantities_costs_and_cantrip_roundtrip() {
     crate::compiler_support_temporary_control::tests::support_and_temporary_control_compile_as_one_spell_with_both_target_groups();
     let rules = crate::default_ruleset().unwrap();
     for (text, types, kind, maximum, draw) in [
-        ("Support 0.", "Instant", AbilityKind::Spell, 0, None),
-        (
-            "{0}: Support 0.",
-            "Creature",
-            AbilityKind::Activated,
-            0,
-            None,
-        ),
-        (
-            "When this creature enters, support 0.",
-            "Creature",
-            AbilityKind::Triggered,
-            0,
-            None,
-        ),
         ("Support 1.", "Sorcery", AbilityKind::Spell, 1, None),
         ("Support 6.", "Instant", AbilityKind::Spell, 6, None),
         (
@@ -78,16 +64,16 @@ pub(crate) fn oracle_support_quantities_costs_and_cantrip_roundtrip() {
         assert_eq!(card.abilities.len(), 1, "{text}");
         let spec = &card.abilities[0].spec;
         assert_eq!(spec.kind, kind);
-        assert_eq!(spec.targets, targets(maximum, kind != AbilityKind::Spell));
-        let program = &card.abilities[0].program;
-        if maximum == 0 {
-            assert_eq!(program.operations, [vizier_rules::Operation::Return]);
-        } else {
-            assert!(program.operations.iter().any(|op| {
-                matches!(op, vizier_rules::Operation::Simultaneous { maximum: bound, .. }
-                    if *bound == maximum)
-            }));
+        let mut expected = targets(maximum, kind != AbilityKind::Spell);
+        if card.abilities[0].display.is_some() && kind != AbilityKind::Spell {
+            expected[0].predicate = crate::oracle_node::bindings_tests::another_creature();
         }
+        assert_eq!(spec.targets, expected, "{text}");
+        let program = &card.abilities[0].program;
+        assert!(program.operations.iter().any(|op| {
+            matches!(op, vizier_rules::Operation::Simultaneous { maximum: bound, .. }
+                if *bound == maximum)
+        }));
         assert_eq!(
             program
                 .required_capabilities
@@ -106,35 +92,54 @@ pub(crate) fn oracle_support_quantities_costs_and_cantrip_roundtrip() {
     }
 }
 
-pub(crate) fn support_rejects_changed_target_contracts() {
+#[test]
+fn zero_support_compiles_in_each_ability_frame() {
+    let rules = crate::default_ruleset().unwrap();
+    for (text, types) in [
+        ("Support 0.", "Instant"),
+        ("{0}: Support 0.", "Creature"),
+        ("When this creature enters, support 0.", "Creature"),
+    ] {
+        let source = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000009141",
+            "name": "Generic Support Subject", "layout": "normal", "type_line": types,
+            "oracle_text": text, "keywords": ["Support"],
+            "power": if types == "Creature" { Some("2") } else { None },
+            "toughness": if types == "Creature" { Some("3") } else { None },
+        })
+        .to_string();
+        let card = crate::compile_oracle_fixture(&source, &rules)
+            .unwrap_or_else(|e| panic!("{text}: {e:?}"));
+        assert_eq!(card.abilities.len(), 1, "{text}");
+        assert!(card.abilities[0].spec.targets.is_empty(), "{text}");
+    }
+}
+
+/// A support spell lowers from its node: one distinct group of up to its
+/// count of creatures, read as the group's still-legal targets, and the
+/// display template of its printed text. Display and behavior come from
+/// the same node, so no renderer decodes the program to check them.
+pub(crate) fn support_targets_a_distinct_group_of_up_to_its_count() {
     let source = r#"{"oracle_id":"9a50418c-3cdc-4e3e-b02c-6da646093120","name":"Lead by Example","layout":"normal","type_line":"Instant","mana_cost":"{1}{G}","keywords":["Support"],"oracle_text":"Support 2."}"#;
     let rules = crate::default_ruleset().unwrap();
     let card = crate::compile_oracle_fixture(source, &rules).expect("printed support spell");
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    for axis in 0..5 {
-        let mut mutant = catalog.clone();
-        let ability = &mut mutant.abilities[0];
-        match axis {
-            0 => ability.targets[0].distinct = false,
-            1 => ability.targets[0].minimum = 1,
-            2 => ability.targets[0].predicate = crate::TargetPredicate::Player,
-            3 => {
-                let program =
-                    &mut mutant.programs[ability.programs.resolution.unwrap().index() as usize];
-                let vizier_rules::Operation::ConstInt { value, .. } = &mut program.operations[2]
-                else {
-                    panic!("expected fixed amount");
-                };
-                *value = 2;
-            }
-            _ => ability.kind = AbilityKind::Static,
+    let ability = &catalog.abilities[0];
+    let [group] = ability.targets.as_slice() else {
+        panic!("one target group: {:?}", ability.targets);
+    };
+    assert_eq!((group.minimum, group.maximum), (0, 2));
+    assert!(group.distinct);
+    assert_ne!(group.predicate, crate::TargetPredicate::Player);
+    assert!(ability.display.is_some());
+    let program = &catalog.programs[ability.programs.resolution.unwrap().index() as usize];
+    assert!(program.operations.iter().any(|operation| matches!(
+        operation,
+        vizier_rules::Operation::Select {
+            selector: vizier_rules::SelectorKind::LegalTargetsInGroup,
+            maximum: 2,
+            ..
         }
-        let report = crate::RulesTextRenderer::new(&mutant, crate::ReminderPolicy::None)
-            .render_card(mutant.cards[0].id);
-        assert!(
-            !report.is_complete(),
-            "support mutation {axis} was accepted"
-        );
-    }
+    )));
 }

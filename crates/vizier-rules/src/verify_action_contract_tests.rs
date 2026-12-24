@@ -32,8 +32,18 @@ pub(super) fn assert_core_action_contracts() {
                 | ActionKind::CipherCastCopy
                 | ActionKind::ReboundChoice // The prohibition applies to all players, without an operand.
                 | ActionKind::MoveHandsToLibraries
+                // A resolving spell moves itself.
+                | ActionKind::PutResolvingSpellOnLibraryBottom
+                | ActionKind::ShuffleResolvingSpellIntoLibrary
                 // The random requirement binds its implicit triggering source.
                 | ActionKind::RequireSourceAttackAtRandomOpponent
+                // Double team duplicates its implicit source.
+                | ActionKind::DoubleTeam
+                // A repeated process restarts its own program.
+                | ActionKind::RepeatProcess
+                | ActionKind::ProcessStart
+                // Ending the turn names no object or player.
+                | ActionKind::EndTheTurn
         ) {
             assert!(!kind.contract().inputs.is_empty(), "{kind:?}");
         }
@@ -74,7 +84,6 @@ pub(super) fn assert_core_action_contracts() {
         (ActionKind::PhaseOutAttachedObjectUntilNextUntap, 168),
         (ActionKind::PositionAttachedObjectInLibrary, 169),
         (ActionKind::ProduceColoredMana, 170),
-        (ActionKind::DeferSpellAbility, 171),
         (ActionKind::DetachSource, 206),
         (ActionKind::DetachAttachedObject, 252),
     ] {
@@ -92,10 +101,6 @@ pub(super) fn assert_core_action_contracts() {
     assert_eq!(
         ActionKind::ProduceColoredMana.contract().inputs,
         &[ValueType::Player, ValueType::Color, ValueType::Int],
-    );
-    assert_eq!(
-        ActionKind::DeferSpellAbility.contract().inputs,
-        &[ValueType::Ability, ValueType::Target, ValueType::Duration],
     );
 }
 
@@ -262,4 +267,53 @@ fn assert_relocation_attachment_tail() {
         kind.optional_inputs(),
         &[ValueType::Object, ValueType::ObjectSet, ValueType::Player]
     );
+}
+
+/// A copy can name its new-target rule without a controller or exceptions.
+#[test]
+fn a_stack_copy_states_the_first_optional_operands_alone() {
+    use crate::ProgramAction;
+    let kind = ActionKind::CopyStackObject;
+    let contract = kind.contract();
+    let parameters = contract
+        .inputs
+        .iter()
+        .chain(kind.optional_inputs())
+        .enumerate()
+        .map(|(index, value_type)| Register::new(u16::try_from(index).unwrap(), *value_type))
+        .collect::<Vec<_>>();
+    let program = |inputs| Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::TriggerResolution,
+        parameters: parameters.clone(),
+        captures: Vec::new(),
+        required_capabilities: contract
+            .required_capabilities
+            .iter()
+            .copied()
+            .chain([Capability::CoreAction(kind)])
+            .collect(),
+        operations: vec![
+            Operation::ApplyAction {
+                kind,
+                inputs,
+                continuation_slot: Some(0),
+                item_bound: crate::MAXIMUM_BOUNDED_ITEMS,
+            },
+            Operation::Return,
+        ],
+    };
+    let accepted = |inputs| verify(&program(inputs), &NativeRegistry::default()).is_ok();
+    for count in contract.inputs.len()..=parameters.len() {
+        assert!(accepted(parameters[..count].to_vec()), "{count} operands");
+    }
+    assert!(!accepted(parameters[..contract.inputs.len() - 1].to_vec()));
+    let mut too_long = parameters.clone();
+    too_long.push(parameters[0]);
+    assert!(!accepted(too_long));
+    // The controller cannot stand in the place of the new-target rule.
+    let mut skipped = parameters[..contract.inputs.len()].to_vec();
+    skipped.push(parameters[contract.inputs.len() + 1]);
+    assert!(!accepted(skipped));
 }

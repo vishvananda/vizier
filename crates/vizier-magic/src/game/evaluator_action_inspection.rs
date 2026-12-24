@@ -44,11 +44,12 @@ pub(super) fn evaluate(
                 })
             })()
         }
+        // A computed window can be empty. The player then looks at nothing.
         (ActionKind::InspectLibraryTop, [viewer, player, count]) => (|| {
             let count_value = int_value(registers, count.index)?;
             let Some(count) = u16::try_from(count_value)
                 .ok()
-                .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+                .filter(|count| *count <= MAXIMUM_BOUNDED_ITEMS)
             else {
                 return Err(EvaluationError::InvalidActionCount(count_value));
             };

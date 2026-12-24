@@ -5,8 +5,16 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.C21.thopter-engineer",
+    "set.C21.thopter-engineer-flying",
+    "set.C21.thopter-engineer-own-construct",
+    "set.C21.thopter-engineer-their-construct"
+  ]
 }

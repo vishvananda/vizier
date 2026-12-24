@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MIC.zombie-apocalypse";
+case = "Zombie Apocalypse returns only its caster's Zombie creature cards tapped and destroys the Humans of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Zombie Apocalypse"];
+covers = ["608.2c", "701.8a", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 3 };
+  mana B = {};
+  card oracle "8241277d-654f-4985-9d49-a22c1e59eec2" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $dead { owner = A; zone = graveyard; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $dead2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirdead { owner = B; zone = graveyard; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $myhuman { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38bfc0bc-66a6-4d9e-9186-5ccaef773014" as $theirhuman { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

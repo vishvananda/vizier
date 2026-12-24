@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.state_atoms.enchanted_survives";
+case = "Winds of Rath spares an enchanted creature whoever controls the Aura, but not an equipped one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "state-atoms"];
+covers = ["303.4b", "301.5a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $enchanted { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $equipped { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $aura { owner = A; zone = hand; }
+  card oracle "a6fd90dc-0ec3-4dce-a77a-4d04f5e254bf" as $spell { owner = A; zone = hand; }
+  mana A = { white: 3, colorless: 5 };
+}
+
+actions {
+  A activate $splitter ability printed 2 targeting $equipped;
+  A cast $aura targeting $enchanted;
+  A cast $spell;
+}

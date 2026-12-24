@@ -15,6 +15,7 @@ fn payment_request(decision: u64) -> mtg::TypedDecision {
                 phyrexian_life_available: 0,
                 teamwork_available: 0,
                 kicker_available: false,
+                second_kicker_available: false,
                 replicate_available: Vec::new(),
                 bargain_available: 0,
                 buyback_available: false,

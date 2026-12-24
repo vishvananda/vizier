@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ZEN.hedron-scrabbler";
+case = "Hedron Scrabbler gets the bonus when a land of its controller enters and the opposing copy does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Hedron Scrabbler"];
+covers = ["603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "180d9c48-6d6c-4d20-965a-0ee2ad57f99b" as $construct { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "180d9c48-6d6c-4d20-965a-0ee2ad57f99b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

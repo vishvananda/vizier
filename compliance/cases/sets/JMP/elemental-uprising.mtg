@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JMP.elemental-uprising";
+case = "A land played this turn becomes a 4/4 hasty Elemental that must be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Elemental Uprising"];
+covers = ["205.1b", "613.4b", "702.10b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d9d3f6fc-5087-451a-94b1-ffe1a5d30f5e" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $land;
+  A attack [$land] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$moss -> $land];
+}

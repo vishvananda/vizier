@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.t-challa-the-black-panther";
+case = "Entering makes a tapped Vibranium token, and only the artifact spell of mana value 4 gives two counters, not one of mana value 3 or a nonartifact spell of mana value 6";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "T'Challa, the Black Panther"];
+covers = ["603.2", "111.1", "202.3", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, red: 1, colorless: 12 };
+  mana B = {};
+  card oracle "ae10eb15-28e7-46d1-9a2e-85763d93febf" as $card { owner = A; zone = hand; }
+  card oracle "4ac9116f-36bc-4d71-b696-d6ee064e1d58" as $four { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = A; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $six { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $four;
+  A cast $three;
+  A cast $six;
+}

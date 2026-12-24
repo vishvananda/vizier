@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C21.silversmote-ghoul-two";
+case = "After only two life gained Silversmote Ghoul stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Silversmote Ghoul"];
+covers = ["603.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "67d55b4f-944e-4376-93ed-1a240bca1eae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ebc166d-98c5-4ab7-9610-bc5bcd231d80" as $gutless { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $gutless ability printed 1 choosing { sacrifice = $food; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

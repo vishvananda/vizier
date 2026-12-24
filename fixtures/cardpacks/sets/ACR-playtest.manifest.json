@@ -1,155 +1,485 @@
 {
-  "-1": {
+  "-3": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-2": {
     "name": "Human Rogue Token",
     "cost": "",
     "type": "Token Creature — Human Rogue",
     "rules_text": ""
   },
+  "-1": {
+    "name": "Assassin Token",
+    "cost": "",
+    "type": "Token Creature — Assassin",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Labyrinth Adversary",
+    "cost": "3R",
+    "type": "Creature — Minotaur",
+    "rules_text": "Trample\nWhenever you attack, you may pay {1}{R}. When you do, target creature can't block this turn."
+  },
+  "1": {
+    "name": "Fiery Islet",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {U} or {R}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "2": {
+    "name": "Brotherhood Patriarch",
+    "cost": "3B",
+    "type": "Creature — Human Assassin",
+    "rules_text": "When this creature dies, each opponent loses 2 life and you gain 2 life."
+  },
+  "3": {
+    "name": "Brotherhood Headquarters",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast an Assassin spell or a spell that has freerunning, or to activate an ability of an Assassin source."
+  },
+  "4": {
+    "name": "Hemlock Vial",
+    "cost": "1B",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, you draw a card and you lose 1 life.\n{B}, {T}, Sacrifice this artifact: Each equipped creature and Equipment you control gains deathtouch until end of turn."
+  },
+  "5": {
+    "name": "Cathartic Reunion",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard two cards.\nDraw three cards."
+  },
+  "6": {
+    "name": "Merciless Harlequin",
+    "cost": "2B",
+    "type": "Creature — Human Assassin",
+    "rules_text": "Freerunning {1}{B}\nWhen this creature enters, you draw a card and you lose 1 life."
+  },
+  "7": {
+    "name": "Tranquilize",
+    "cost": "1U",
+    "type": "Sorcery",
+    "rules_text": "Tap target creature an opponent controls and put three stun counters on it."
+  },
+  "8": {
+    "name": "Shao Jun",
+    "cost": "1UR",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Leap Strike — During your turn, Shao Jun has flying and first strike.\nRope Dart — Tap two untapped artifacts you control: Shao Jun deals 1 damage to each opponent."
+  },
+  "9": {
+    "name": "Fatal Push",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature if it has mana value 2 or less.\nRevolt — Destroy that creature if it has mana value 4 or less instead if a permanent left the battlefield under your control this turn."
+  },
+  "10": {
+    "name": "Eivor, Battle-Ready",
+    "cost": "3RW",
+    "type": "Legendary Creature — Human Assassin Warrior",
+    "rules_text": "Vigilance, Haste\nWhenever Eivor attacks, it deals damage equal to the number of Equipment you control to each opponent."
+  },
+  "11": {
+    "name": "Ezio, Blade of Vengeance",
+    "cost": "3UB",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Deathtouch\nWhenever an Assassin you control deals combat damage to a player, draw a card."
+  },
+  "12": {
+    "name": "Assassin Initiate",
+    "cost": "B",
+    "type": "Creature — Human Assassin",
+    "rules_text": "{1}: This creature gains your choice of flying, deathtouch, or lifelink until end of turn."
+  },
+  "13": {
+    "name": "Evie Frye",
+    "cost": "1U",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Partner with Jacob Frye\n{1}, {T}: Draw a card, then discard a card. When you discard a creature card this way, target creature you control can't be blocked this turn."
+  },
+  "14": {
+    "name": "Brotherhood Spy",
+    "cost": "1U",
+    "type": "Creature — Human Assassin",
+    "rules_text": "At the beginning of combat on your turn, if you control a legendary Assassin, this creature gets +1/+0 until end of turn and can't be blocked this turn."
+  },
+  "15": {
+    "name": "Aya of Alexandria",
+    "cost": "2RW",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Menace, lifelink\nWhenever a historic creature you control deals combat damage to a player, create a 1/1 black Assassin creature token with menace."
+  },
+  "16": {
     "name": "Go for the Throat",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Destroy target nonartifact creature."
   },
-  "1": {
+  "17": {
+    "name": "Reconnaissance",
+    "cost": "W",
+    "type": "Enchantment",
+    "rules_text": "{0}: Remove target attacking creature you control from combat and untap it."
+  },
+  "18": {
+    "name": "Hidden Blade",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. If that creature is an Assassin, it gains deathtouch until end of turn.\nEquipped creature gets +1/+0 and has first strike.\nEquip {2}"
+  },
+  "19": {
+    "name": "Surtr, Fiery Jötun",
+    "cost": "3RR",
+    "type": "Legendary Creature — Giant God Warrior",
+    "rules_text": "Trample\nWhenever you cast a historic spell, Surtr deals 3 damage to any target."
+  },
+  "20": {
+    "name": "Towering Viewpoint",
+    "cost": "2",
+    "type": "Artifact Creature — Wall",
+    "rules_text": "Defender, Reach\nLeap of Faith — {3}: Target creature gains flying until end of turn."
+  },
+  "21": {
+    "name": "Mary Read and Anne Bonny",
+    "cost": "1UR",
+    "type": "Legendary Creature — Human Assassin Pirate",
+    "rules_text": "Haste\n{T}: Draw a card, then discard a card.\nWhenever you discard an Island, Pirate, or Vehicle card, create a tapped Treasure token."
+  },
+  "22": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "2": {
+  "23": {
     "name": "Distract the Guards",
     "cost": "1WW",
     "type": "Sorcery",
     "rules_text": "Freerunning {1}{W}\nCreate three 1/1 white Human Rogue creature tokens."
   },
-  "3": {
+  "24": {
+    "name": "Escarpment Fortress",
+    "cost": "4W",
+    "type": "Creature — Wall",
+    "rules_text": "Defender, Reach\nOther creatures you control get +1/+0.\nWhenever you attack with two or more creatures, draw a card."
+  },
+  "25": {
+    "name": "Aveline de Grandpré",
+    "cost": "2GG",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Deathtouch\nWhenever a creature you control with deathtouch deals combat damage to a player, put that many +1/+1 counters on that creature.\nDisguise {B}{G}"
+  },
+  "26": {
+    "name": "Poison-Blade Mentor",
+    "cost": "1B",
+    "type": "Creature — Human Assassin",
+    "rules_text": "Deathtouch\nWhenever this creature attacks, another target Assassin you control gains deathtouch until end of turn."
+  },
+  "27": {
     "name": "Terminate",
     "cost": "BR",
     "type": "Instant",
     "rules_text": "Destroy target creature. It can't be regenerated."
   },
-  "4": {
+  "28": {
     "name": "Monastery Raid",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "Freerunning {X}{R}\nExile the top two cards of your library. If this spell's freerunning cost was paid, exile the top X cards of your library instead. You may play the exiled cards until the end of your next turn."
   },
-  "5": {
+  "29": {
+    "name": "Waterlogged Grove",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {G} or {U}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "30": {
+    "name": "Hunter's Bow",
+    "cost": "1G",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, attach it to target creature you control. That creature deals damage equal to its power to up to one target creature you don't control.\nEquipped creature has reach and ward {2}.\nEquip {1}"
+  },
+  "31": {
+    "name": "Assassin Den",
+    "cost": "3U",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\n{3}{U}: Put a +1/+1 counter on target creature you control. It can't be blocked this turn. Activate only as a sorcery."
+  },
+  "32": {
+    "name": "Coastal Piracy",
+    "cost": "2UU",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control deals combat damage to an opponent, you may draw a card."
+  },
+  "33": {
+    "name": "Basim Ibn Ishaq",
+    "cost": "UB",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Whenever you cast a historic spell, draw a card. Basim Ibn Ishaq can't be blocked this turn. This ability triggers only once each turn.\nWhenever Basim Ibn Ishaq deals combat damage to a player, put a +1/+1 counter on it."
+  },
+  "34": {
+    "name": "Hookblade",
+    "cost": "1W",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +1/+0.\nDuring your turn, equipped creature has flying.\nEquip {2}"
+  },
+  "35": {
+    "name": "Nurturing Peatland",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {B} or {G}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "36": {
     "name": "Stone Quarry",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "6": {
+  "37": {
     "name": "Murder",
     "cost": "1BB",
     "type": "Instant",
     "rules_text": "Destroy target creature."
   },
-  "7": {
+  "38": {
     "name": "Royal Assassin",
     "cost": "1BB",
     "type": "Creature — Human Assassin",
     "rules_text": "{T}: Destroy target tapped creature."
   },
-  "8": {
+  "39": {
+    "name": "Excalibur, Sword of Eden",
+    "cost": "12",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "This spell costs {X} less to cast, where X is the total mana value of historic permanents you control.\nEquipped creature gets +10/+0 and has vigilance.\nEquip legendary creature {2}"
+  },
+  "40": {
+    "name": "Arbaaz Mir",
+    "cost": "RW",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Whenever Arbaaz Mir or another nontoken historic permanent you control enters, Arbaaz Mir deals 1 damage to each opponent and you gain 1 life."
+  },
+  "41": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "9": {
+  "42": {
+    "name": "Jackdaw",
+    "cost": "1UR",
+    "type": "Legendary Artifact — Vehicle",
+    "rules_text": "Whenever Jackdaw deals combat damage to a player, you may discard your hand. If you do, draw a card for each artifact you control.\nCrew 3"
+  },
+  "43": {
     "name": "Arno Dorian",
     "cost": "2BR",
     "type": "Legendary Creature — Human Assassin",
     "rules_text": "Deathtouch\nOther Assassins you control get +2/+0.\nDisguise {B}{R}"
   },
-  "10": {
+  "44": {
     "name": "Brotherhood Ambushers",
     "cost": "4B",
     "type": "Creature — Human Assassin",
     "rules_text": "Freerunning {3}{B}"
   },
-  "11": {
+  "45": {
     "name": "Spartan Veteran",
     "cost": "R",
     "type": "Creature — Human Soldier",
     "rules_text": "During your turn, this creature has first strike.\n{2}: This creature gets +1/+0 until end of turn."
   },
-  "12": {
+  "46": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "13": {
+  "47": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "14": {
+  "48": {
     "name": "Achilles Davenport",
     "cost": "2UB",
     "type": "Legendary Creature — Human Assassin",
     "rules_text": "Freerunning {U}{B}\nMenace\nOther Assassins you control get +1/+1."
   },
-  "15": {
+  "49": {
+    "name": "Rooftop Bypass",
+    "cost": "1UB",
+    "type": "Enchantment",
+    "rules_text": "Whenever one or more nontoken creatures you control deal combat damage to a player, create a 1/1 black Assassin creature token with menace."
+  },
+  "50": {
     "name": "Become Anonymous",
     "cost": "2UU",
     "type": "Instant",
     "rules_text": "Exile target nontoken creature you own and the top two cards of your library in a face-down pile, shuffle that pile, then cloak those cards. They enter tapped."
   },
-  "16": {
+  "51": {
     "name": "Hookblade Veteran",
     "cost": "U",
     "type": "Creature — Human Assassin",
     "rules_text": "During your turn, this creature has flying."
   },
-  "17": {
+  "52": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "18": {
+  "53": {
+    "name": "Temporal Trespass",
+    "cost": "8UUU",
+    "type": "Sorcery",
+    "rules_text": "Delve\nTake an extra turn after this one. Exile Temporal Trespass."
+  },
+  "54": {
+    "name": "Smoke Bomb",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Flash\nAll creatures have shroud.\nAt the beginning of your upkeep, sacrifice this artifact. When you do, target creature you control can't be blocked this turn."
+  },
+  "55": {
     "name": "Restart Sequence",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Freerunning {1}{B}\nReturn target creature card from your graveyard to the battlefield."
   },
-  "19": {
+  "56": {
+    "name": "Staff of Eden, Vault's Key",
+    "cost": "6",
+    "type": "Legendary Artifact",
+    "rules_text": "When Staff of Eden enters, put target legendary permanent card not named Staff of Eden, Vault's Key from a graveyard onto the battlefield under your control.\n{T}: Draw a card for each permanent you control but don't own."
+  },
+  "57": {
+    "name": "Abstergo Entertainment",
+    "cost": "",
+    "type": "Legendary Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\n{3}, {T}, Exile Abstergo Entertainment: Return up to one target historic card from your graveyard to your hand, then exile all graveyards."
+  },
+  "58": {
+    "name": "Sword of Feast and Famine",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}"
+  },
+  "59": {
+    "name": "Brotherhood Regalia",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature has ward {2}, is an Assassin in addition to its other types, and can't be blocked.\nEquip legendary creature {1}\nEquip {3}"
+  },
+  "60": {
     "name": "Detained by Legionnaires",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block."
   },
-  "20": {
+  "61": {
+    "name": "Haystack",
+    "cost": "1W",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}: Target creature you control phases out."
+  },
+  "62": {
     "name": "Cover of Darkness",
     "cost": "1B",
     "type": "Enchantment",
     "rules_text": "As this enchantment enters, choose a creature type.\nCreatures of the chosen type have fear."
   },
-  "21": {
+  "63": {
+    "name": "Desynchronization",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Return each nonland permanent that's not historic to its owner's hand."
+  },
+  "64": {
+    "name": "Hidden Footblade",
+    "cost": "R",
+    "type": "Artifact — Equipment",
+    "rules_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. That creature gains first strike until end of turn.\nEquipped creature gets +1/+0 and has haste.\nEquip {2}"
+  },
+  "65": {
+    "name": "Fall of the First Civilization",
+    "cost": "2W",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — You and target opponent each draw two cards.\nII — Exile target artifact an opponent controls.\nIII — Each player chooses three nonland permanents they control. Destroy all other nonland permanents."
+  },
+  "66": {
+    "name": "Layla Hassan",
+    "cost": "3W",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "First strike\nWhen Layla Hassan enters and whenever one or more Assassins you control deal combat damage to a player, return target historic card from your graveyard to your hand."
+  },
+  "67": {
+    "name": "Overpowering Attack",
+    "cost": "3RR",
+    "type": "Sorcery",
+    "rules_text": "Freerunning {2}{R}\nUntap all creatures you control that attacked this turn. If it's your main phase, there is an additional combat phase after this phase, followed by an additional main phase."
+  },
+  "68": {
+    "name": "Keen-Eyed Raven",
+    "cost": "2W",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhen this creature enters, put a +1/+1 counter on another target creature you control."
+  },
+  "69": {
+    "name": "Cleopatra, Exiled Pharaoh",
+    "cost": "2BG",
+    "type": "Legendary Creature — Human Noble",
+    "rules_text": "Allies — At the beginning of your end step, put a +1/+1 counter on each of up to two other target legendary creatures.\nBetrayal — Whenever a legendary creature with counters on it dies, draw a card for each counter on it. You lose 2 life."
+  },
+  "70": {
+    "name": "Misthios's Fury",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Misthios's Fury deals 3 damage to target creature. If you control an Equipment, Misthios's Fury also deals 2 damage to that creature's controller."
+  },
+  "71": {
     "name": "Submerged Boneyard",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}."
   },
-  "22": {
+  "72": {
     "name": "Eagle Vision",
     "cost": "4U",
     "type": "Sorcery",
     "rules_text": "Freerunning {1}{U}\nDraw three cards."
   },
-  "23": {
+  "73": {
+    "name": "Sunbaked Canyon",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {R} or {W}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "74": {
+    "name": "Settlement Blacksmith",
+    "cost": "2W",
+    "type": "Creature — Human Artificer",
+    "rules_text": "When this creature enters, if you control an Equipment, draw a card."
+  },
+  "75": {
     "name": "Mortify",
     "cost": "1WB",
     "type": "Instant",
     "rules_text": "Destroy target creature or enchantment."
   },
-  "24": {
+  "76": {
+    "name": "Silent Clearing",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life: Add {W} or {B}.\n{1}, {T}, Sacrifice this land: Draw a card."
+  },
+  "77": {
     "name": "Hired Blade",
     "cost": "2B",
     "type": "Creature — Human Assassin",

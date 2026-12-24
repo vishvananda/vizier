@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GTC.purge-the-profane";
+case = "The opponent discards exactly two of three cards and the caster gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Purge the Profane"];
+covers = ["608.2c", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a0f29566-bca8-4fe8-86ce-4a051ece6d5a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
+}

@@ -1,0 +1,15 @@
+legal;
+$bears.zone = A.graveyard;
+$card.counter["+1/+1"] = 3;
+$other.counter["+1/+1"] = 1;
+$card.tapped = true;
+$other.tapped = true;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+$created_token_1.zone = battlefield;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Eldrazi", "Spawn"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+stack.objects = [];

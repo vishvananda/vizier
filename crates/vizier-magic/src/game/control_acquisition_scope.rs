@@ -11,6 +11,7 @@ use crate::{CardPack, EngineFault};
 use super::{Snapshot, derived_controllers, observations};
 use crate::state::{GameInstanceId, HistoryObservation};
 
+#[derive(Debug, PartialEq, Eq)]
 pub(in crate::game) enum Before {
     Explicit(Snapshot),
     BaseControllers {
@@ -46,6 +47,46 @@ pub(in crate::game) fn snapshot(
             .map(Before::DerivedControllers)
             .map(Some);
     }
+    without_modifiers(state, pack, rules, kind)
+}
+
+/// Skip the retained operation and grant indexes on an effect-free board.
+/// A catalog with possible control sources only needs its live source index.
+/// Even when no source is present, an event may introduce one directly.
+pub(in crate::game) fn select(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    kind: &MagicEventKind,
+) -> Result<Option<Before>, EngineFault> {
+    if !state.effects().is_empty() {
+        return snapshot(state, pack, rules, kind);
+    }
+    if pack.has_static_control_sources() {
+        if !state.control_dependent_boundary(kind) {
+            return Ok(None);
+        }
+        for (game, _) in state.instances.iter() {
+            if state.active_or_enclosing_flow(game).is_some()
+                && state
+                    .has_printed_control_source(game, pack.catalog(), rules)
+                    .map_err(|_| EngineFault::Characteristics)?
+            {
+                return derived_controllers(state, pack, rules)
+                    .map(Before::DerivedControllers)
+                    .map(Some);
+            }
+        }
+    }
+    without_modifiers(state, pack, rules, kind)
+}
+
+fn without_modifiers(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    kind: &MagicEventKind,
+) -> Result<Option<Before>, EngineFault> {
     let (explicit, may_introduce_control) = explicit_changes(kind, pack, rules)?;
     if may_introduce_control {
         return Ok(Some(Before::BaseControllers {
@@ -69,18 +110,18 @@ pub(in crate::game) fn after(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    before: Before,
+    before: &Before,
 ) -> Result<BTreeMap<GameInstanceId, Vec<HistoryObservation>>, EngineFault> {
     let (previous, current) = controllers(state, pack, rules, before)?;
-    Ok(observations(state, &previous, &current))
+    Ok(observations(state, previous, &current))
 }
 
-pub(in crate::game) fn controllers(
+pub(in crate::game) fn controllers<'a>(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    before: Before,
-) -> Result<(Snapshot, Snapshot), EngineFault> {
+    before: &'a Before,
+) -> Result<(&'a Snapshot, Snapshot), EngineFault> {
     let explicit = match before {
         Before::Explicit(explicit) => explicit,
         Before::BaseControllers { previous, explicit } => {
@@ -197,6 +238,7 @@ fn explicit_changes(
         MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::RoomDoorsUnlocked { .. }

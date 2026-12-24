@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.XLN.depths-of-desire";
+case = "Depths of Desire returns a creature to the hand of its owner and creates a Treasure for its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Depths of Desire"];
+covers = ["400.3", "111.10a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "caa0c20c-594b-4ffd-87de-60bf15d8c3be" as $depths { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $depths targeting $bear;
+}

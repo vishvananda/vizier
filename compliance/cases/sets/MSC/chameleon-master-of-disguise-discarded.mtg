@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.chameleon-master-of-disguise-discarded";
+case = "Chameleon discarded this turn is cast from the graveyard and copies another own creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Chameleon, Master of Disguise"];
+covers = ["702.187a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1ce239f2-79ad-4a30-8e8f-f985045f78dc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $card;
+  A choose for $card choice 0 = $tribe;
+}

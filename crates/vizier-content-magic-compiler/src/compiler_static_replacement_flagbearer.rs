@@ -9,7 +9,15 @@ pub(crate) mod tests {
         let ability = compiled
             .abilities
             .iter()
-            .find(|ability| ability.mechanic_id == "targeting.opponents_choose_flagbearer")
+            .find(|ability| {
+                matches!(
+                    ability.program.operations.first(),
+                    Some(Operation::EmitRestriction {
+                        kind: RestrictionKind::OpponentsMustChooseFlagbearer,
+                        ..
+                    })
+                )
+            })
             .expect("target choice ability");
         assert!(matches!(
             ability.program.operations.as_slice(),

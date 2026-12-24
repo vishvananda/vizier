@@ -1,6 +1,6 @@
 use vizier_magic::MagicOutcome;
 
-use super::{ActionStatus, ComplianceError, Driver, proto};
+use super::{ActionStatus, ComplianceError, proto};
 
 pub(super) fn action_outcome(
     index: usize,
@@ -14,37 +14,31 @@ pub(super) fn action_outcome(
     }
 }
 
-impl Driver {
-    pub(super) fn primitive_outcome(
-        &mut self,
-        outcome: MagicOutcome,
-    ) -> Result<ActionStatus, ComplianceError> {
-        match outcome {
-            MagicOutcome::Suspended(choice) => self.pending_target_choice = Some(choice),
-            MagicOutcome::SuspendedValueChoice(choice) => self.pending_value = Some(choice),
-            MagicOutcome::SuspendedModes(choice) => self.pending_modes = Some(choice),
-            MagicOutcome::SuspendedVariables(choice) => self.pending_variables = Some(choice),
-            MagicOutcome::SuspendedObjectChoice(choice) => {
-                self.pending_object_choice = Some(choice);
-            }
-            MagicOutcome::SuspendedTapState(choice) => self.pending_tap_state = Some(choice),
-            MagicOutcome::SuspendedBasicLandType(choice) => {
-                self.pending_basic_land_type = Some(choice);
-            }
-            MagicOutcome::SuspendedTextWord(choice) => self.pending_text_word = Some(choice),
-            MagicOutcome::SuspendedManaAbility(choice) => self.pending_mana_ability = Some(choice),
-            MagicOutcome::SuspendedPayment(choice) => self.pending_payment = Some(choice),
-            MagicOutcome::SuspendedReplacement(choice) => self.pending_replacement = Some(choice),
-            MagicOutcome::SuspendedDamageOrder(choice) => self.pending_damage_order = Some(choice),
-            MagicOutcome::SuspendedObjectGroup(choice) => self.pending_object_group = Some(choice),
-            MagicOutcome::SuspendedProliferate(choice) => self.pending_proliferate = Some(choice),
-            MagicOutcome::SuspendedComponent(choice) => self.pending_component = Some(choice),
-            MagicOutcome::SuspendedDiscardPlacement(choice) => {
-                self.pending_discard_placement = Some(choice);
-            }
-            outcome => return outcome_status(&outcome),
-        }
-        Ok(ActionStatus::Suspended)
+/// As [`outcome_status`], for a command that may suspend for a further choice.
+pub(super) fn primitive_outcome(outcome: &MagicOutcome) -> Result<ActionStatus, ComplianceError> {
+    match outcome {
+        MagicOutcome::Suspended(_)
+        | MagicOutcome::SuspendedValueChoice(_)
+        | MagicOutcome::SuspendedModes(_)
+        | MagicOutcome::SuspendedVariables(_)
+        | MagicOutcome::SuspendedObjectChoice(_)
+        | MagicOutcome::SuspendedTapState(_)
+        | MagicOutcome::SuspendedBasicLandType(_)
+        | MagicOutcome::SuspendedTextWord(_)
+        | MagicOutcome::SuspendedManaAbility(_)
+        | MagicOutcome::SuspendedPayment(_)
+        | MagicOutcome::SuspendedReplacement(_)
+        | MagicOutcome::SuspendedDamageOrder(_)
+        | MagicOutcome::SuspendedObjectGroup(_)
+        | MagicOutcome::SuspendedVenture(_)
+        | MagicOutcome::SuspendedProliferate(_)
+        | MagicOutcome::SuspendedComponent(_)
+        | MagicOutcome::SuspendedDiscardPlacement(_) => Ok(ActionStatus::Suspended),
+        MagicOutcome::Committed(_)
+        | MagicOutcome::DecisionAborted
+        | MagicOutcome::Rejected(_)
+        | MagicOutcome::Faulted(_)
+        | MagicOutcome::WorkYield(_) => outcome_status(outcome),
     }
 }
 

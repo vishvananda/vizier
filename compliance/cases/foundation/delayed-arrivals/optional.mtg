@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.optional";
+case = "Guardian of Ghirapur can choose an empty target group";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-optional"];
+covers = ["400.7", "603.7", "603.7c", "608.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  card oracle "2553ab57-ceb6-4654-a59d-bc61735da908" as $source { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; controller = A; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = [];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

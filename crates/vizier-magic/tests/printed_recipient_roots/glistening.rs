@@ -90,7 +90,7 @@ fn setup(land_count: usize, removal: bool) -> (MagicEngine, u64) {
                 activation: ManaAbilityActivation {
                     source: lotus,
                     ability_ordinal: 0,
-                    mana_kind: Some(ManaKind::Green),
+                    mana_kind: Some(ManaKind::Green.into()),
                     counters_removed: None,
                     sacrifice: None,
                 }

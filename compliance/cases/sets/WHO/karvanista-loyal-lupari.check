@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = false;
+$card.counter["+1/+1"] = absent;
+$trooper.zone = battlefield;
+$trooper.counter["+1/+1"] = 1;
+$cadet.counter["+1/+1"] = 1;
+$theirs.counter["+1/+1"] = absent;
+$bear.zone = A.graveyard;
+$blocker.zone = B.graveyard;
+B.life = 17;

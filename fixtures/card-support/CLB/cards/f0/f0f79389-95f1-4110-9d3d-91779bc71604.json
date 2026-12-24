@@ -5,8 +5,17 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.CLB.gray-harbor-merfolk",
+    "set.CLB.gray-harbor-merfolk-blocked",
+    "set.CLB.gray-harbor-merfolk-open",
+    "set.CLB.gray-harbor-merfolk-unblocked",
+    "set.CLB.gray-harbor-merfolk-walker"
+  ]
 }

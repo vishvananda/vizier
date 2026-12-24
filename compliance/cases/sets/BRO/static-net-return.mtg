@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BRO.static-net-return";
+case = "The permanent exiled by Static Net returns when Static Net is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Static Net"];
+covers = ["610.3", "610.3c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3f285781-ee03-4a58-a85e-a33f5efffc9d" as $card { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dem { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $ogre;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $dem targeting $card;
+}

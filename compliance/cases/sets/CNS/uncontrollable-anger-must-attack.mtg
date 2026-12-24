@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CNS.uncontrollable-anger-must-attack";
+case = "The enchanted creature cannot be left out of the attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Uncontrollable Anger"];
+covers = ["702.8a", "508.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "6e3befe3-38c1-42d1-8825-c40eb0c6adec" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $bear;
+  B attack [] at A;
+}

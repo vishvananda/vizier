@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THS.soldier-of-the-pantheon-multi-partner";
+case = "A multicolored spell can target another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Soldier of the Pantheon"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = { black: 1, red: 1 };
+  card oracle "a97f3131-586b-440f-a646-50d65e12e13f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $spell targeting $bear;
+}

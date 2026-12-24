@@ -17,7 +17,6 @@ use crate::state::{
 };
 use crate::{CardPack, MagicEngine};
 
-const CARDPACK: &[u8] = super::p32::SUPPORTED_CARDPACK;
 const CRUSADE: &str = "4692740f-be90-459f-8d90-c4ae71771595";
 const PLAYER: PlayerId = PlayerId(1);
 const TOKENS: usize = 500;
@@ -146,7 +145,7 @@ pub(super) fn measure_allocations(
 }
 
 fn load_pack() -> Result<CardPack, PerformanceError> {
-    CardPack::from_artifact(CARDPACK)
+    CardPack::supported_playtest()
         .map_err(|error| workload_error(format!("T500 cardpack: {error}")))
 }
 

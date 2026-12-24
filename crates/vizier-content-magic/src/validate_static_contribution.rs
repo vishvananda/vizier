@@ -1,6 +1,52 @@
-use crate::{decode_static_operations, decode_static_restriction};
-use vizier_rules::Program;
+use crate::{
+    DefinitionCatalog, StaticContribution, StaticOperation, decode_static_operations,
+    decode_static_restriction,
+};
 
-pub(crate) fn valid_program(program: &Program) -> bool {
-    decode_static_operations(program).is_ok() || decode_static_restriction(program).is_ok()
+/// A contribution's program has a canonical shape. It names a value program
+/// exactly when it multiplies by a counted value or reads a set of objects,
+/// and that program reads only what layers 1 to 5 settle.
+pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatalog) -> bool {
+    let Some(program) = catalog.program(contribution.program) else {
+        return false;
+    };
+    let operations = decode_static_operations(program);
+    if operations.is_err() && decode_static_restriction(program).is_err() {
+        return false;
+    }
+    // A combat cost may state the price of one and count how many.
+    let charges = operations.as_ref().is_ok_and(|operations| {
+        operations.iter().all(|operation| {
+            matches!(
+                operation,
+                StaticOperation::CantAttackUnlessControllerPays { .. }
+                    | StaticOperation::CantBlockUnlessControllerPays { .. }
+                    | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+            )
+        })
+    });
+    let reads_a_value = operations.is_ok_and(|operations| {
+        operations.iter().any(|operation| {
+            matches!(
+                operation,
+                StaticOperation::ModifyPowerToughnessByValue { .. }
+                    | StaticOperation::SetBasePowerToughnessByValue { .. }
+                    | StaticOperation::DefinePowerToughnessByValue { .. }
+                    | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
+                    | StaticOperation::GrantKeywordsFromSet { .. }
+                    | StaticOperation::SetCreatureTypesFromSet { .. }
+                    | StaticOperation::SetBasePowerByValue { .. }
+                    | StaticOperation::SetBaseToughnessByValue { .. }
+            )
+        })
+    });
+    match contribution.value {
+        None => !reads_a_value,
+        Some(value) => {
+            (reads_a_value || charges)
+                && catalog
+                    .program(value.program)
+                    .is_some_and(crate::guards_static_ability)
+        }
+    }
 }

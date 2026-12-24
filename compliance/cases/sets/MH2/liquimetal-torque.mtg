@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH2.liquimetal-torque";
+case = "Liquimetal Torque makes a creature an artifact in addition to its types, so Shatter can destroy it, and makes colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Liquimetal Torque"];
+covers = ["605.1a", "613.1d", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b7d4b7dd-fbb1-4ca3-875f-ef13a95e66ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7d4b7dd-fbb1-4ca3-875f-ef13a95e66ad" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7d4b7dd-fbb1-4ca3-875f-ef13a95e66ad" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $b1;
+  A activate $second ability printed 2 targeting $b2;
+  A cast $shatter targeting $b1;
+  A activate $third ability printed 1;
+}

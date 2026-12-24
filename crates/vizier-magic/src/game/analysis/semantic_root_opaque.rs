@@ -55,9 +55,11 @@ pub(super) fn install_battlefield_knowledge(
     Ok(())
 }
 
-/// Restore the recipient's right to keep looking at an observed Hideaway card.
-/// A prior controller can retain that knowledge after the source changes hands.
-pub(super) fn install_hideaway_knowledge(
+/// Restore the recipient's right to keep looking at each observed face-down
+/// card in exile (rule 406.3). A prior controller keeps that knowledge after
+/// the source changes hands or leaves. The grant of a Hideaway card names the
+/// Hideaway rule.
+pub(super) fn install_exile_knowledge(
     setup: &mut SemanticSetup,
     graph: &SemanticReferenceGraph,
     bindings: &BTreeMap<AnalysisHandle, ObjectId>,
@@ -120,6 +122,41 @@ pub(super) fn install_hideaway_knowledge(
     {
         setup.stage(vec![event]).map_err(setup_error)?;
     }
+    install_looked_cards(setup, graph.viewer, &known, bindings)
+}
+
+/// The observed cards that no Hideaway grant covers.
+fn install_looked_cards(
+    setup: &mut SemanticSetup,
+    viewer: vizier_core::PlayerId,
+    known: &BTreeSet<AnalysisHandle>,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+) -> Result<(), SimulationError> {
+    let engine = setup.engine();
+    let exile = engine.location(ZoneKind::Exile, None);
+    let mut cards = Vec::new();
+    for handle in known {
+        let object = *bindings
+            .get(handle)
+            .ok_or(SimulationError::InvalidObservation)?;
+        let query = engine.rules_query();
+        if query
+            .object(object)
+            .is_none_or(|state| state.location != exile)
+        {
+            return Err(SimulationError::InvalidObservation);
+        }
+        if query.object_knowledge(viewer, object) != crate::state::KnowledgeMask::ALL {
+            cards.push(object);
+        }
+    }
+    let source = RulesSource::Rule(crate::state::SEMANTIC_SETUP_RULE);
+    if let Some(event) =
+        crate::game::knowledge::objects_mutation(engine.rules_query(), &source, viewer, &cards)
+            .map_err(|_| SimulationError::InvalidObservation)?
+    {
+        setup.stage(vec![event]).map_err(setup_error)?;
+    }
     Ok(())
 }
 
@@ -156,7 +193,11 @@ pub(super) fn create(
     if binder.objects.insert(row.handle, id).is_some() {
         return Err(SimulationError::InvalidObservation);
     }
-    let object = object(setup.engine(), row, locations, binder)?;
+    // The last pass installs the records that name an object placed later, such
+    // as the land that paid for this permanent.
+    let mut immediate = row.clone();
+    immediate.designations = super::designations::before_abilities(&row.designations, binder);
+    let object = object(setup.engine(), &immediate, locations, binder)?;
     setup
         .stage(vec![MagicEventKind::ObjectCreated {
             object,

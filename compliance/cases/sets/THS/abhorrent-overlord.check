@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$dwarf.zone = A.graveyard;
+$created_token_1.subtypes = ["Harpy"];
+$created_token_1.colors = [black];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$t1.zone = B.graveyard;
+$t2.damage = 0;
+battlefield.objects = [$card, $goblet, $skel, $t2, $created_token_1, $created_token_2, $created_token_3];

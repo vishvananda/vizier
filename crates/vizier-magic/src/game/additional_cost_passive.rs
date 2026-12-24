@@ -8,13 +8,19 @@ pub(super) fn satisfied_without_objects(costs: &[Cost]) -> bool {
             | Cost::Waterbend(_)
             | Cost::SacrificePermanentOrPay { .. }
             | Cost::SacrificePermanentOrPayMana { .. }
-            | Cost::SacrificeAnyNumber(_)]
+            | Cost::SacrificeAnyNumber(_)
+            | Cost::DiscardHand]
     )
 }
 
 pub(super) fn needs_no_plan(costs: &[Cost]) -> bool {
     matches!(
         costs,
-        [Cost::Behold { .. } | Cost::Flash(_) | Cost::Waterbend(_) | Cost::ForecastReveal { .. }]
+        [Cost::Behold { exiled: false, .. }
+            | Cost::Flash(_)
+            | Cost::Waterbend(_)
+            | Cost::ForecastReveal { .. }
+            | Cost::DiscardHand
+            | Cost::MoveLibraryTop { .. }]
     )
 }

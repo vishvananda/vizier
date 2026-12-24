@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CLB.nemesis-of-reason";
+case = "Nemesis of Reason attacks and the defending player mills exactly ten cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nemesis of Reason"];
+covers = ["508.3a", "603.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1d70845-869b-45f7-b4bf-1549bac51d58" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b11;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b10;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b9;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b8;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b7;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b6;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

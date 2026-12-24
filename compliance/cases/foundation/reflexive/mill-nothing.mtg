@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.reflexive.mill_nothing";
+case = "Milling an empty library creates no reflexive trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "reflexive-trigger", "persistence:reflexive-mill-nothing"];
+covers = ["603.12", "701.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c21fafaf-4510-4752-a501-606ae68e6699" as $wolf { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $wolf hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

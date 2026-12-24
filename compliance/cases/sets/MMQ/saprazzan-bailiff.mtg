@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MMQ.saprazzan-bailiff";
+case = "Saprazzan Bailiff exiles artifact and enchantment cards from both graveyards, and when it dies returns those that are there then to their owners";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Saprazzan Bailiff"];
+covers = ["603.6a", "406.2", "603.6c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "1f861517-ac53-4218-b62e-35e971098b6d" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $old_art { owner = A; zone = graveyard; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $old_ench { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old_creature { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $new_art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $new_ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B activate $new_ench ability printed 1 targeting $new_art;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

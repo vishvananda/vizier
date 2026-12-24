@@ -6,8 +6,16 @@
     "19a",
     "19b"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.HML.trade-caravan",
+    "set.HML.trade-caravan-own-upkeep",
+    "set.HML.trade-caravan-their-main",
+    "set.HML.trade-caravan-their-upkeep"
+  ]
 }

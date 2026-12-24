@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.object_filters.dealt_damage_to_you";
+case = "Retaliate destroys only the creature that dealt damage to its caster this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "persistence:object-filters-dealt-damage-to-you"];
+covers = ["120.3", "608.2h", "701.7"];
+
+state {
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pinger { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "37f5d022-2989-4b44-9bca-dc6b606afe10" as $retaliate { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 2 };
+}
+
+actions {
+  A pass priority;
+  B activate $pinger ability printed 1 targeting A;
+  A cast $retaliate hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$drone.zone = A.hand;
+$x_bear.zone = A.library;
+$forest.tapped = true;
+A.library.identity_epoch = 1;
+battlefield.objects = [$forest];
+stack.objects = [];

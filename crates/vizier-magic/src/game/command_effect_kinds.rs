@@ -1,3 +1,4 @@
+pub(super) const SWITCH_POWER_TOUGHNESS_EFFECT: EffectKindId = EffectKindId(35);
 pub(super) const SET_CARD_NAME_EFFECT: EffectKindId = EffectKindId(33);
 pub(super) const PUMP_EFFECT: EffectKindId = EffectKindId(1);
 pub(super) const SET_COLOR_EFFECT: EffectKindId = EffectKindId(2);
@@ -27,3 +28,17 @@ const SET_MOUNTAIN_LAND_TYPE_EFFECT: EffectKindId = EffectKindId(12);
 const SET_FOREST_LAND_TYPE_EFFECT: EffectKindId = EffectKindId(13);
 
 pub(super) const SET_COLORS_EFFECT: EffectKindId = EffectKindId(34);
+/// A resolved color set of none, two, three or four colors. One color keeps
+/// `SET_COLOR_EFFECT`, and five keep `SET_COLORS_EFFECT`.
+pub(super) const SET_COLORLESS_EFFECT: EffectKindId = EffectKindId(36);
+pub(super) const SET_TWO_COLORS_EFFECT: EffectKindId = EffectKindId(37);
+pub(super) const SET_THREE_COLORS_EFFECT: EffectKindId = EffectKindId(38);
+pub(super) const SET_FOUR_COLORS_EFFECT: EffectKindId = EffectKindId(39);
+/// A copy effect with a duration (CR 613.2a). Its values are stored on the
+/// object.
+pub(super) const BECOME_COPY_EFFECT: EffectKindId = EffectKindId(40);
+/// A resolved effect that removes every ability in the ability layer
+/// (CR 613.1f).
+pub(super) const REMOVE_ALL_ABILITIES_EFFECT: EffectKindId = EffectKindId(41);
+/// Adds resolved colors and keeps the others (CR 105.3, 613.1e).
+pub(super) const ADD_COLORS_EFFECT: EffectKindId = EffectKindId(42);

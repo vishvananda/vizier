@@ -5,8 +5,15 @@
   "collector_numbers": [
     "315"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.USG.wall-of-junk",
+    "set.USG.wall-of-junk-attack",
+    "set.USG.wall-of-junk-attack-other"
+  ]
 }

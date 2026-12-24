@@ -8,7 +8,25 @@ tags = ["set:LGN", "Cloudreach Cavalry", "Bird", "flying", "+2/+2", "conditional
 covers = ["704.5g", "109.5", "611.3b", "611.3a", "613.4c", "702.9a"];
 
 state {
-  mana A = { colorless: 4, black: 2, red: 3 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_9 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_7 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_8 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_9 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_10 { owner = A; controller = A; zone = battlefield; }
   card "Dukhara Peafowl" as $opponent_bird { owner = A; controller = B; zone = battlefield; }
   card "Dukhara Peafowl" as $hand_bird { owner = A; zone = hand; }
   player A { life = 20; }

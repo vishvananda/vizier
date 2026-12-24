@@ -193,7 +193,17 @@ fn catalog_compilation_keeps_synthetic_rendering_policy_explicit() {
         .map(|ability| crate::StructuredAbility {
             face_index: ability.face_index,
             ordinal: ability.ordinal,
-            ast: ability.ast.clone(),
+            ast: crate::ability_spec::spell_effects(
+                vec![crate::ability_spec::one(crate::TargetSpecPredicate::Any)],
+                vec![crate::EffectSpec::Primitive(
+                    crate::EffectPrimitive::DealDamage {
+                        kind: (),
+                        amount: crate::NumberExpr::Constant(1),
+                        recipient: crate::EffectRecipient::Target,
+                    },
+                )],
+                None,
+            ),
         })
         .collect::<Vec<_>>();
     // Synthetic typed edits must not retain a claim to printed Oracle syntax.

@@ -5,8 +5,6 @@ use vizier_rules::{
     IR_VERSION, Operation, Program, ProgramKind, Register, ValueType,
 };
 
-#[cfg(test)]
-use crate::AbilityAst;
 use crate::{EffectDuration, EffectRecipient, EffectSpec, ReplacementEffectSpec};
 
 pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
@@ -36,11 +34,15 @@ pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
     {
         return None;
     }
+    Some(tapped_interval_program())
+}
+
+pub(crate) fn tapped_interval_program() -> Program {
     let target = Register::new(0, ValueType::Target);
     let ability = Register::new(1, ValueType::Ability);
     let tapped = Register::new(2, ValueType::Bool);
     let duration = Register::new(3, ValueType::Duration);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -86,7 +88,7 @@ pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 pub(super) fn source_shroud_tap_resolution(spec: &crate::AbilitySpec) -> Option<Program> {
@@ -107,13 +109,18 @@ pub(super) fn source_shroud_tap_resolution(spec: &crate::AbilitySpec) -> Option<
         return None;
     };
     (spec.duration == Some(EffectDuration::UntilEndOfTurn)).then_some(())?;
+    Some(source_shroud_tap_program())
+}
+
+/// Existing catalog contract for a source keyword, next untap restriction and tap.
+pub(crate) fn source_shroud_tap_program() -> Program {
     let source = Register::new(0, ValueType::Object);
     let ability = Register::new(1, ValueType::Ability);
     let source_target = Register::new(2, ValueType::Target);
     let tapped = Register::new(3, ValueType::Bool);
     let shroud_duration = Register::new(4, ValueType::Duration);
     let untap_duration = Register::new(5, ValueType::Duration);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -172,7 +179,7 @@ pub(super) fn source_shroud_tap_resolution(spec: &crate::AbilitySpec) -> Option<
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 fn lower_next_step_restriction(kind: crate::AbilityKind) -> Program {
@@ -259,16 +266,11 @@ mod tests {
             .iter()
             .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
             .expect("Ice Floe activation");
+        assert!(ability.display.is_some());
         assert!(matches!(
-            &ability.ast,
-            AbilityAst::ActivatedEffects { targets, .. }
-                if matches!(
-                    &targets[0].predicate,
-                    crate::TargetSpecPredicate::AttackingSourceControllerCreature {
-                        excluded_keywords,
-                    }
-                    if excluded_keywords == &[crate::GrantedKeyword::Flying]
-                )
+            &ability.spec.targets[0].predicate,
+            TargetSpecPredicate::AttackingSourceControllerCreature { excluded_keywords }
+                if excluded_keywords == &[crate::GrantedKeyword::Flying]
         ));
     }
 
@@ -280,20 +282,10 @@ mod tests {
                 .expect("generic card compiles");
         assert_eq!(compiled.abilities.len(), 2);
         let ability = &compiled.abilities[1];
+        assert!(ability.display.is_some());
         assert!(matches!(
-            &ability.ast,
-            AbilityAst::ActivatedEffects { targets, effects, duration, .. }
-                if matches!(&targets[0].predicate, TargetSpecPredicate::PermanentTypes(types)
-                    if types == &[PermanentType::Artifact])
-                    && matches!(effects.as_slice(), [
-                        EffectSpec::SetTapped { tapped: true, recipient: EffectRecipient::Target },
-                        EffectSpec::ReplacementEffect(
-                            ReplacementEffectSpec::UntapDuringControllersUntapStep {
-                                recipient: EffectRecipient::Target,
-                            },
-                        ),
-                    ])
-                    && duration == &Some(EffectDuration::WhileSourceRemainsTapped)
+            &ability.spec.targets[0].predicate,
+            TargetSpecPredicate::PermanentTypes(types) if types == &[PermanentType::Artifact]
         ));
         assert!(
             compiled.abilities[1]

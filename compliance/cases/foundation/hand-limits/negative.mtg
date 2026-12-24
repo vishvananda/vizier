@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.hand_limits.negative";
+case = "A negative hand limit from Thought Devourer and Jin-Gitaxias requires discarding the whole hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "hand-limits", "persistence:hand-limits-negative"];
+covers = ["402.2", "514.1", "613.7a", "613.11"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  priority { holder = B; started_with = A; passed = [A]; }
+  card oracle "e5106a2d-caca-4519-a1a1-eabaec4005df" as $rule0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "eb23aed0-c450-4e57-96f2-2866dceca004" as $rule1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3 { owner = A; zone = hand; }
+}
+
+actions {
+  checkpoint;
+  B pass priority;
+  checkpoint;
+  A choose for $c1 choice 0 = [$c1, $c2, $c3];
+}

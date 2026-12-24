@@ -11,15 +11,6 @@ fn assert_full_composite_roundtrips() {
             "type_line": "Enchantment — Aura", "oracle_text": format!("Enchant creature\n{clause}")});
         let source = row.to_string();
         let card = crate::compile_oracle_fixture(&source, &rules).unwrap();
-        assert!(card.abilities.iter().any(|ability| matches!(
-            ability.spec.effects.as_slice(),
-            [crate::EffectSpec::StaticPowerToughness { .. }]
-        )));
-        assert!(card.abilities.iter().any(|ability| matches!(
-            &ability.ast,
-            crate::AbilityAst::StaticGrantAbility { granted, .. }
-                if matches!(granted.as_ref(), crate::AbilityAst::ActivatedEffects { .. })
-        )));
         let evidence = crate::draft_evidence(&[card]).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();

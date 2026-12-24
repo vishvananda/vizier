@@ -10,7 +10,11 @@ covers = ["303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.7"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { black: 2, colorless: 2, green: 1 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_draw; }
   card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $equipment { owner = A; controller = A; zone = battlefield; }

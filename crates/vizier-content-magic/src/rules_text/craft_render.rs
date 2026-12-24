@@ -127,7 +127,12 @@ fn recipe_text(
         .map(|m| {
             material_name(catalog, m).map(|name| {
                 if matches!(m, CraftMaterial::Subtype(_)) {
-                    format!("a {name}")
+                    let article = if name.starts_with(['A', 'E', 'I', 'O', 'U']) {
+                        "an"
+                    } else {
+                        "a"
+                    };
+                    format!("{article} {name}")
                 } else {
                     name
                 }

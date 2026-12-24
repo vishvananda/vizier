@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DIS.cackling-flames";
+case = "Cackling Flames deals three damage while its controller holds another card and five damage when the hand is empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Cackling Flames"];
+covers = ["120.3a", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "ab48147c-0bd7-4875-8e11-0e26185453dd" as $first { owner = A; zone = hand; }
+  card oracle "ab48147c-0bd7-4875-8e11-0e26185453dd" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $crab;
+  A cast $second targeting B;
+}

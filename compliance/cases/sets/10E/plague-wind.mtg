@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.10E.plague-wind";
+case = "All creatures that the caster does not control are destroyed despite a regeneration shield, by control and not by ownership";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Plague Wind"];
+covers = ["701.8a", "701.19c", "109.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 7, green: 1 };
+  mana B = {};
+  card oracle "18ec721f-c1ac-4581-a61d-2f0b09d6bf92" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lent { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3172ac0-213c-4da4-8b7a-8f84bc237cde" as $shield { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shield targeting $theirs;
+  A cast $card;
+}

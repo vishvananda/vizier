@@ -331,9 +331,11 @@ pub(crate) fn simulacrum_pays_exact_mana_and_sacrifices_for_creature_only_damage
             );
         }
         // Self-sacrifice has no tap symbol: being tapped does not stop it.
+        // The activation is after the attack, so it is paid from lands.
+        let lands = crate::script_permanents::named("A", "Mountain", "a_mountain", 1..=4);
         facts(
             &run(
-                SIMULACRUM,
+                &SIMULACRUM.replacen("state {", &format!("state {{{lands}"), 1),
                 &format!("{cast} A attack [$simulacrum] at B; {activate}"),
                 path,
                 true,
@@ -354,7 +356,11 @@ pub(crate) fn bears_prove_hexproof_uncounterability_reach_trample_and_haste() {
         "Murder",
         "Rod of Ruin",
         "Balduvian Bears",
+        "Swamp",
     ]);
+    // Declared mana ends with the main phase, so a payment after the attack
+    // taps lands.
+    let swamps = |player: &str| crate::script_permanents::named(player, "Swamp", "swamp", 1..=3);
     let removal = "  B cast \"Murder\" as $removal targeting $bear;";
     let prefix = actions(BIG_BEAR).replace(removal, "");
     for path in PATHS {
@@ -372,13 +378,14 @@ pub(crate) fn bears_prove_hexproof_uncounterability_reach_trample_and_haste() {
             &format!("  A pass priority;\n{removal}"),
             "  A cast \"Murder\" as $removal targeting $bear;",
         );
-        let paid = BIG_BEAR.replace("green: 2, colorless: 5", "green: 2, colorless: 6, black: 2");
+        let paid = BIG_BEAR.replace("state {", &format!("state {{ {}", swamps("A")));
         facts(
             &run(&paid, &own, path, true),
             &["$bear.zone = A.graveyard;", "B.life = 10;"],
         );
         // An opposing ability is forbidden too; an ordinary creature remains targetable.
-        let ability = BIG_BEAR.replace("state {", "state { card \"Rod of Ruin\" as $pinger { owner = B; controller = B; zone = battlefield; } card \"Large Bear\" as $ordinary { owner = A; controller = A; zone = battlefield; }");
+        let ability = BIG_BEAR.replace("state {", "state { card \"Rod of Ruin\" as $pinger { owner = B; controller = B; zone = battlefield; } card \"Large Bear\" as $ordinary { owner = A; controller = A; zone = battlefield; }")
+            .replace("state {", &format!("state {{ {}", swamps("B")));
         let probe = actions(BIG_BEAR).replace(
             removal,
             "  B activate $pinger ability printed 1 targeting $bear;",

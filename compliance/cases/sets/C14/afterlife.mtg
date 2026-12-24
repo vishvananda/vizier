@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C14.afterlife";
+case = "Afterlife destroys a creature despite its regeneration shield, and its controller gets a 1/1 white Spirit that flies over Fault Line";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Afterlife"];
+covers = ["701.8a", "701.19c", "111.2", "702.9a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 3 };
+  mana B = { black: 1 };
+  card oracle "4c13e2b5-961a-4031-84b1-15bd19b94286" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $wave { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target hold;
+  A pass priority;
+  B activate $target ability printed 1;
+  A cast $wave choosing { variable x = 1; };
+}

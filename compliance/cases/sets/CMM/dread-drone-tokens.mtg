@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.dread-drone-tokens";
+case = "Dread Drone's two tokens are 0/1 colorless Eldrazi Spawn creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Dread Drone"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b6821131-9ae1-4a3c-8235-90deae33c05f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

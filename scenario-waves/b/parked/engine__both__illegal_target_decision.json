@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/illegal_target_decision",
+ "cards": 3,
+ "rows": [
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "de1ca6ed-b275-4f62-ba05-f31b3659b352",
+   "name": "Windgrace's Judgment",
+   "case": "set.EOC.windgrace-s-judgment",
+   "task": "B163",
+   "kit": "B07",
+   "catalog_hash": "e0fa7b9c79a4589319033636f518b45e77d1cec2b2eb17c2302149d71c6f0644",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "A cast with one target creature or permanent per chosen opponent (or none, 115.6) is legal by 601.2c, but every target list, also one legal target in a two-player game and the empty list, is refused with illegal_target_decision on both boundaries. Spell targets with a per-opponent count cannot be announced; the same count on a triggered ability works.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "90a329b6d0e202b3",
+   "mtg_sha": "5ed63b02e4218aa4",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "b98f6ff6-780f-420e-af22-67c9834db2a9",
+   "name": "Bilbo's Burglaring",
+   "case": "set.HOC.bilbo-s-burglaring",
+   "task": "B163",
+   "kit": "B07",
+   "catalog_hash": "7ba7ffedc7a35a6aa2400ea37f91b9392b93f6e65be0c14fb198413cb4b36636",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "For each opponent up to one target artifact that player controls: casting with one artifact of one or two opponents is legal by 601.2c, but it is refused with illegal_target_decision on both boundaries. Same fault as Windgrace's Judgment (per-opponent spell targets).",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "07e93ef2d72dc442",
+   "mtg_sha": "2adff9130d911078",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/illegal_target_decision",
+   "kind": "engine",
+   "card": "d96763a0-6a6e-4520-899a-468b4bb307c8",
+   "name": "Mass Mutiny",
+   "case": "set.OTC.mass-mutiny",
+   "task": "B164",
+   "kit": "B07",
+   "catalog_hash": "b41442b937514616337cb2630173a137951669d2f14bc7c68130018d8c0e5a62",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "Casting Mass Mutiny with one creature of an opponent as its per-opponent target must be legal (checked with 2 and 3 players); both boundaries refuse it with illegal_target_decision for every target list, by targeting or target_group.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "035916f919183d52",
+   "mtg_sha": "ab736226347207ef",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.EOC.windgrace-s-judgment",
+  "mtg": "compliance = 5;\nid = \"set.EOC.windgrace-s-judgment\";\ncase = \"Windgrace's Judgment destroys one nonland permanent of each of two opponents\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:EOC\", \"Windgrace's Judgment\"];\ncovers = [\"115.1\", \"601.2c\", \"701.8a\", \"800.4\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }\n  player A { life = 20; }\n  player B { life = 20; }\n  player C { life = 20; }\n  mana A = { black: 1, green: 1, colorless: 3 };\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b1 { owner = B; controller = B; zone = battlefield; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b2 { owner = B; controller = B; zone = battlefield; }\n  card oracle \"a75dbe70-7e3e-446f-9a76-9fbb414f2e7c\" as $c1 { owner = C; controller = C; zone = battlefield; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $own { owner = A; controller = A; zone = battlefield; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $land { owner = B; controller = B; zone = battlefield; }\n  card oracle \"de1ca6ed-b275-4f62-ba05-f31b3659b352\" as $card { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = [$b1]; target_group 2 = [$c1]; };\n}\n",
+  "check": "legal;\n$b1.zone = B.graveyard;\n$c1.zone = C.graveyard;\n$b2.zone = battlefield;\n$own.zone = battlefield;\n$card.zone = A.graveyard;\n"
+ }
+}

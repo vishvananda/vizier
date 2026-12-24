@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_property.attached_colors";
+case = "Blessing of the Nephilim adds one for each color and nothing to a colorless creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["105.2", "202.2", "613.4c", "303.4b"];
+
+state {
+  mana A = { white: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $colored { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = A; controller = A; zone = battlefield; }
+  card oracle "0904cc0e-e2c9-4a85-89c7-4254fd423bf8" as $first { owner = A; zone = hand; }
+  card oracle "0904cc0e-e2c9-4a85-89c7-4254fd423bf8" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $colored;
+  A cast $second targeting $colorless;
+}

@@ -198,7 +198,8 @@ fn eligible_lands(
         .ok_or(EngineFault::Characteristics)?;
     let mut lands = Vec::new();
     for activation in engine.structurally_available_mana_abilities(player) {
-        if lands.contains(&activation.source) {
+        // A card that no one controls is not a land of the player.
+        if lands.contains(&activation.source) || engine.controller(activation.source).is_none() {
             continue;
         }
         let current = engine
@@ -319,6 +320,8 @@ pub(super) fn finish(
         meta,
         RulesSource::Object(ObjectReference::Live(spell_object)),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before,
             before_zone_change_batches: source_plan.zone_change_batches,

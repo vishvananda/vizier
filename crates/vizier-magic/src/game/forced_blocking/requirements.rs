@@ -13,12 +13,19 @@ struct Group {
     minimum: usize,
     maximum: Option<usize>,
     required: usize,
+    /// The requirements that a second blocker of this group meets.
+    pair: usize,
+    /// The requirements of this group that one described blocker meets, as
+    /// indexes into `Search::met`.
+    described: std::ops::Range<usize>,
 }
 
 #[derive(Clone, Copy)]
 struct Edge {
     group: usize,
     requirements: usize,
+    /// The index into `Search::matches`.
+    matches: usize,
 }
 
 struct Blocker {
@@ -26,6 +33,8 @@ struct Blocker {
     edges: Vec<Edge>,
     capacity: usize,
     companions: usize,
+    /// Requirements that any one block by this creature meets.
+    any: usize,
 }
 
 struct Search {
@@ -36,8 +45,20 @@ struct Search {
     submitted: usize,
     contributions: Vec<usize>,
     limit: Option<(usize, usize)>,
+    /// The most creatures that can block in this combat (rule 509.1b).
+    most_blockers: usize,
     other_active: usize,
     other_minimum: usize,
+    /// The described requirements that each edge meets.
+    matches: Vec<Vec<usize>>,
+    /// The chosen blockers that meet each described requirement.
+    met: Vec<usize>,
+    /// What the blockers from each index on can add by requirements of their
+    /// own, without the requirements that several blockers share.
+    own: Vec<usize>,
+    /// The shared requirements, of a group or a description, that no chosen
+    /// blocker meets yet and that some blocker can meet.
+    pending: usize,
 }
 
 pub(super) fn minimum_companions(engine: &MagicEngine, blocker: ObjectId) -> usize {
@@ -60,6 +81,7 @@ pub(super) fn minimum_companions(engine: &MagicEngine, blocker: ObjectId) -> usi
 }
 
 fn groups(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Vec<Group> {
+    let attacks = crate::game::combat_blocker_count::AttackIndex::new(combat);
     let mut seen = BTreeSet::new();
     combat
         .attackers
@@ -69,7 +91,7 @@ fn groups(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Vec<G
             if !seen.insert(attack.attacker) {
                 return None;
             }
-            let members = crate::game::combat::band_members(combat, attack.attacker);
+            let (_, members) = attacks.get(attack.attacker)?;
             seen.extend(members.iter().copied());
             let minimum = members
                 .iter()
@@ -81,66 +103,116 @@ fn groups(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Vec<G
                 .filter_map(|member| crate::game::combat_blocker_count::maximum(engine, *member))
                 .min();
             Some(Group {
-                required: super::required_block_count(engine, &members),
-                members,
+                required: super::required_block_count(engine, members),
+                pair: super::two_blocker_count(engine, members),
+                members: members.to_vec(),
                 minimum,
                 maximum,
+                described: 0..0,
             })
         })
         .collect()
 }
 
 fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Search {
-    let groups = groups(engine, player, combat);
+    let mut groups = groups(engine, player, combat);
+    let mut described = Vec::new();
+    for group in &mut groups {
+        let start = described.len();
+        described.extend(
+            super::described::requirements(engine, &group.members)
+                .into_iter()
+                .filter(|requirement| !requirement.each),
+        );
+        group.described = start..described.len();
+    }
+    let mut matches: Vec<Vec<usize>> = Vec::new();
+    // The requirements that the submitted declaration meets.
+    let mut declared = BTreeSet::new();
     let oracle = engine.block_oracle();
     let mut blockers = Vec::new();
-    let mut submitted = groups
+    let assignments = combat
+        .blockers
+        .iter()
+        .map(|assignment| (assignment.blocker, assignment))
+        .collect::<BTreeMap<_, _>>();
+    let paired = groups
         .iter()
         .filter(|group| {
-            combat.blockers.iter().any(|assignment| {
-                assignment.controller == player && assignment.attackers.contains(&group.members[0])
-            })
+            combat
+                .blockers
+                .iter()
+                .filter(|assignment| assignment.attackers.contains(&group.members[0]))
+                .take(2)
+                .count()
+                == 2
         })
-        .map(|group| group.required)
+        .map(|group| group.pair)
         .sum::<usize>();
+    let blocked = combat
+        .blockers
+        .iter()
+        .filter(|assignment| assignment.controller == player)
+        .flat_map(|assignment| assignment.attackers.iter().copied())
+        .collect::<BTreeSet<_>>();
+    let mut submitted = groups
+        .iter()
+        .filter(|group| blocked.contains(&group.members[0]))
+        .map(|group| group.required)
+        .sum::<usize>()
+        + paired;
     for blocker in engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
         .copied()
         .filter(|blocker| engine.can_block(*blocker, player))
     {
-        let assignment = combat
-            .blockers
-            .iter()
-            .find(|assignment| assignment.blocker == blocker);
+        let assignment = assignments.get(&blocker);
+        let any = super::any_block_requirement_count(engine, blocker);
+        if assignment.is_some_and(|assignment| !assignment.attackers.is_empty()) {
+            submitted += any;
+        }
         let mut edges = Vec::new();
         for (group, facts) in groups.iter().enumerate() {
             let requirements = super::requirement_count(engine, blocker, &facts.members);
+            let meets = facts
+                .described
+                .clone()
+                .filter(|index| described[*index].describes(engine, blocker))
+                .collect::<Vec<_>>();
             if assignment.is_some_and(|assignment| assignment.attackers.contains(&facts.members[0]))
             {
                 submitted += requirements;
+                declared.extend(meets.iter().copied());
             }
             // A requirement never obliges the defender to pay a blocking cost.
-            if facts.members.iter().any(|member| {
-                oracle.can_block(blocker, *member)
-                    && engine.block_cost(&[crate::game::BlockAssignment {
-                        blocker,
-                        attacker: *member,
-                    }]) == 0
-            }) {
+            if facts
+                .members
+                .iter()
+                .any(|member| oracle.can_block(blocker, *member))
+                && engine.paid_block_cost(blocker, &facts.members) == 0
+            {
                 edges.push(Edge {
                     group,
                     requirements,
+                    matches: matches.len(),
                 });
+                matches.push(meets);
             }
         }
         edges.sort_unstable_by_key(|edge| {
-            std::cmp::Reverse(edge.requirements + groups[edge.group].required)
+            std::cmp::Reverse(
+                edge.requirements
+                    + groups[edge.group].required
+                    + groups[edge.group].pair
+                    + matches[edge.matches].len(),
+            )
         });
         blockers.push(Blocker {
             object: blocker,
             capacity: engine.block_capacity(blocker).min(edges.len()),
             companions: minimum_companions(engine, blocker),
+            any,
             edges,
         });
     }
@@ -166,14 +238,65 @@ fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Sear
     }
     let mut upper = vec![0; blockers.len() + 1];
     for index in (0..blockers.len()).rev() {
+        let once = if blockers[index].capacity == 0 {
+            0
+        } else {
+            blockers[index].any
+        };
         upper[index] = upper[index + 1]
+            + once
             + blockers[index]
                 .edges
                 .iter()
                 .take(blockers[index].capacity)
-                .map(|edge| edge.requirements + groups[edge.group].required)
+                .map(|edge| {
+                    edge.requirements
+                        + groups[edge.group].required
+                        + groups[edge.group].pair
+                        + matches[edge.matches].len()
+                })
                 .sum::<usize>();
     }
+    // A shared requirement scores once, so this bound ends a search at once
+    // when no open choice can add to the submitted declaration.
+    let mut own = vec![0; blockers.len() + 1];
+    for index in (0..blockers.len()).rev() {
+        let creature = &blockers[index];
+        let mut edges = creature
+            .edges
+            .iter()
+            .map(|edge| edge.requirements)
+            .collect::<Vec<_>>();
+        edges.sort_unstable_by(|a, b| b.cmp(a));
+        own[index] = own[index + 1]
+            + if creature.capacity == 0 {
+                0
+            } else {
+                creature.any
+            }
+            + edges.iter().take(creature.capacity).sum::<usize>();
+    }
+    let open_groups = blockers
+        .iter()
+        .flat_map(|blocker| blocker.edges.iter().map(|edge| edge.group))
+        .collect::<BTreeSet<_>>();
+    let open_described = blockers
+        .iter()
+        .flat_map(|blocker| &blocker.edges)
+        .flat_map(|edge| matches[edge.matches].iter().copied())
+        .collect::<BTreeSet<_>>();
+    let pending = open_groups
+        .iter()
+        .map(|group| {
+            let second = if available[*group] >= 2 {
+                groups[*group].pair
+            } else {
+                0
+            };
+            groups[*group].required + second
+        })
+        .sum::<usize>()
+        + open_described.len();
     let others = combat
         .blockers
         .iter()
@@ -190,20 +313,33 @@ fn problem(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> Sear
         groups,
         blockers,
         upper,
-        submitted,
+        submitted: submitted + declared.len(),
         limit: None,
+        // A rule that cannot be read does not limit the blockers here; the
+        // declaration check reads it again.
+        most_blockers: crate::game::attack_cap::Caps::read(engine)
+            .and_then(|caps| caps.blockers)
+            .unwrap_or(usize::MAX),
         other_active: others.len(),
         other_minimum: minimum,
+        matches,
+        met: vec![0; described.len()],
+        own,
+        pending,
     }
 }
 
 pub(super) fn satisfied(engine: &MagicEngine, player: PlayerId, combat: &CombatState) -> bool {
     let mut search = problem(engine, player, combat);
     if search.other_minimum == 0
-        && search
-            .groups
-            .iter()
-            .all(|group| group.minimum <= 1 && group.maximum.is_none() && group.required == 0)
+        && search.most_blockers == usize::MAX
+        && search.groups.iter().all(|group| {
+            group.minimum <= 1
+                && group.maximum.is_none()
+                && group.required == 0
+                && group.pair == 0
+                && group.described.is_empty()
+        })
         && search
             .blockers
             .iter()
@@ -289,7 +425,8 @@ impl Search {
         active: usize,
         minimum: usize,
     ) -> bool {
-        if score + self.upper[blocker] <= self.submitted {
+        let open = self.upper[blocker].min(self.own[blocker] + self.pending);
+        if score + open <= self.submitted {
             return false;
         }
         if score > self.submitted
@@ -332,7 +469,10 @@ impl Search {
             return false;
         }
         // Explore high-scoring choices first, without materializing all subsets.
-        if remaining != 0 {
+        // A blocker that blocks nothing yet needs a free place under the limit.
+        if remaining != 0
+            && (remaining < self.blockers[blocker].capacity || active < self.most_blockers)
+        {
             for index in start..self.blockers[blocker].edges.len() {
                 let edge = self.blockers[blocker].edges[index];
                 if self.groups[edge.group]
@@ -341,24 +481,46 @@ impl Search {
                 {
                     continue;
                 }
-                let bonus = if self.counts[edge.group] == 0 {
-                    self.groups[edge.group].required
+                let bonus = match self.counts[edge.group] {
+                    0 => self.groups[edge.group].required,
+                    1 => self.groups[edge.group].pair,
+                    _ => 0,
+                };
+                // The first group of this blocker meets its own requirement.
+                let once = if remaining == self.blockers[blocker].capacity {
+                    self.blockers[blocker].any
                 } else {
                     0
                 };
-                let contribution = edge.requirements + self.groups[edge.group].required;
+                // The first matching blocker meets a described requirement.
+                let mut described = 0;
+                for requirement in &self.matches[edge.matches] {
+                    described += usize::from(self.met[*requirement] == 0);
+                    self.met[*requirement] += 1;
+                }
+                let settled = bonus + described;
+                self.pending -= settled;
+                let contribution = edge.requirements
+                    + self.groups[edge.group].required
+                    + self.groups[edge.group].pair
+                    + once
+                    + self.matches[edge.matches].len();
                 self.counts[edge.group] += 1;
                 self.contributions[blocker] += contribution;
                 let better = self.assign_groups(
                     blocker,
                     index + 1,
                     remaining - 1,
-                    score + edge.requirements + bonus,
+                    score + edge.requirements + bonus + once + described,
                     active,
                     minimum,
                 );
                 self.counts[edge.group] -= 1;
                 self.contributions[blocker] -= contribution;
+                for requirement in &self.matches[edge.matches] {
+                    self.met[*requirement] -= 1;
+                }
+                self.pending += settled;
                 if better {
                     return true;
                 }
@@ -401,6 +563,7 @@ pub(super) mod tests {
                     .map(|(group, requirements)| Edge {
                         group: *group,
                         requirements: *requirements,
+                        matches: 0,
                     })
                     .collect::<Vec<_>>();
                 edges.sort_unstable_by_key(|edge| std::cmp::Reverse(edge.requirements));
@@ -409,6 +572,7 @@ pub(super) mod tests {
                     edges,
                     capacity: *capacity,
                     companions: 0,
+                    any: 0,
                 }
             })
             .collect::<Vec<_>>();
@@ -429,16 +593,23 @@ pub(super) mod tests {
                     minimum: 2,
                     maximum: None,
                     required: 0,
+                    pair: 0,
+                    described: 0..0,
                 })
                 .collect(),
             contributions: vec![0; blockers.len()],
             blockers,
             counts: vec![0; groups],
+            own: upper.clone(),
+            pending: 0,
             upper,
             submitted: 0,
             limit: None,
+            most_blockers: usize::MAX,
             other_active: 0,
             other_minimum: 0,
+            matches: vec![Vec::new()],
+            met: Vec::new(),
         }
     }
 

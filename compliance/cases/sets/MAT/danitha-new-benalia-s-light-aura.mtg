@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MAT.danitha-new-benalia-s-light-aura";
+case = "An Aura spell is cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Danitha, New Benalia's Light"];
+covers = ["601.3", "303.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "971b30a8-4ab4-4e96-9d50-597da4d52994" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $first { owner = A; zone = graveyard;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $first targeting $card;
+}

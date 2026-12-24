@@ -20,7 +20,6 @@ use crate::state::{
 };
 use crate::{CardPack, DefinitionId, ExecutionMode, MagicEngine};
 
-const CARDPACK: &[u8] = super::p32::SUPPORTED_CARDPACK;
 const BEARS: &str = "14c8f55d-d177-4c25-a931-ebeb9e6062a0";
 const PLAGUE_RATS: &str = "16cf1cf9-6900-406c-a5b4-0e5750f530e0";
 const NIGHTMARE: &str = "375932e6-1b3e-48dc-8154-9b664c3add34";
@@ -235,8 +234,7 @@ pub(super) fn measure_allocations(
 }
 
 fn load_pack() -> Result<CardPack, PerformanceError> {
-    CardPack::from_artifact(CARDPACK)
-        .map_err(|error| workload_error(format!("C4 cardpack: {error}")))
+    CardPack::supported_playtest().map_err(|error| workload_error(format!("C4 cardpack: {error}")))
 }
 
 fn build_fixture(pack: &CardPack) -> Result<Fixture, PerformanceError> {

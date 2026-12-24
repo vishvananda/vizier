@@ -14,7 +14,7 @@ state {
   card "Alaborn Trooper" as $first { owner = A; controller = A; zone = battlefield; tapped = true; }
   card "Alaborn Trooper" as $second { owner = A; controller = A; zone = battlefield; tapped = true; }
   card "Rally the Troops" as $spell { owner = A; zone = hand; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M19.sarkhan-dragonsoul-dragons";
+case = "The minus nine puts the chosen Dragon creature cards from the library onto the battlefield and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Sarkhan, Dragonsoul"];
+covers = ["606.4", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2c1e44c-2a19-466f-a6d5-4cb71a940b86" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+  zone A.library bottom_to_top { card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $d1; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $d2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $filler; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$d1, $d2];
+}

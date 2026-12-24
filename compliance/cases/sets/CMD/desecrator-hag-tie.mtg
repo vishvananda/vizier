@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMD.desecrator-hag-tie";
+case = "Desecrator Hag lets its controller choose one of two creature cards tied for the greatest power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Desecrator Hag"];
+covers = ["603.6a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "264e60a3-3191-497d-ab06-1411e668b4aa" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tied { owner = A; zone = graveyard; }
+  card oracle "81704164-bad9-4e52-9b69-3d49e92fe284" as $pick { owner = A; zone = graveyard; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $low { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+}

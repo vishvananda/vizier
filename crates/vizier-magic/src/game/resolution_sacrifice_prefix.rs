@@ -122,7 +122,7 @@ fn stage(
             });
     }
     let staged = engine.preview_boundary_prefix(meta, source.clone(), plan.clone())?;
-    let tap = engine.query_staged_state(staged, |query| {
+    let tap = engine.query_staged_state(staged, |query| -> Result<_, EngineFault> {
         let ability = query
             .rules_query()
             .resolution_ability(object)
@@ -130,12 +130,16 @@ fn stage(
         let ObjectReference::Live(id) = ability.source else {
             return Ok(None);
         };
-        super::trigger_tapped::mutation(
+        let mut taps = Vec::new();
+        super::trigger_tapped::push_mutation(
             query.rules_query(),
             None,
             &crate::state::TargetRef::Object(id),
             true,
-        )
+            Some(ability.controller),
+            &mut taps,
+        )?;
+        Ok(taps.pop())
     })?;
     plan.post_middle.extend(tap);
     let staged = engine.preview_boundary_prefix(meta, source.clone(), plan.clone())?;

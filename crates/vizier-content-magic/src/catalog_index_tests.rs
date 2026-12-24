@@ -2,11 +2,7 @@ use super::*;
 use crate::{AbilityDefId, AbilityLink, AbilityLinkRole, AbilityOwner, CardDefId, CardNameId};
 
 fn catalog() -> DefinitionCatalog {
-    crate::load_cardpack(include_bytes!(
-        "../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap()
-    .catalog
+    crate::test_packs::slice().catalog
 }
 
 fn local_id() -> crate::LocalCardId {

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.drowner-of-hope-tap";
+case = "One Scion is sacrificed to tap a creature and the other one for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Drowner of Hope"];
+covers = ["602.2b", "701.26a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "2b3f2e85-5ea4-44d6-86e8-e8ce6d4f98c0" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; target_group 1 = [$crab]; };
+  A activate $created_token_1 ability printed 1;
+  A cast $sword;
+}

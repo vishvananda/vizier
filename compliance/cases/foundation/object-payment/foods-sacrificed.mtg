@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object_payment.foods_sacrificed";
+case = "Two Foods become one large token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "optional-cost", "resolution-choice", "boundary:recipient-root-order", "persistence:object-payment-foods-sacrificed"];
+covers = ["118.12", "608.2d", "701.21a"];
+
+state {
+  mana A = { green: 1, colorless: 2 };
+  card oracle "395aa62e-0786-4bd8-a88f-998e4700742e" as $opportunity { owner = A; zone = hand; }
+  card oracle "10b8d4c7-7553-4d76-b643-d98b80701e13" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "10b8d4c7-7553-4d76-b643-d98b80701e13" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "10b8d4c7-7553-4d76-b643-d98b80701e13" as $kept { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $opportunity hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $opportunity choice 0 = true;
+  checkpoint;
+  A choose for $opportunity choice 0 = [$one, $two];
+}

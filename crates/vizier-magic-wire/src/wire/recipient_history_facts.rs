@@ -2,9 +2,10 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_core::PlayerId;
 use vizier_magic::recipient::history::{HistoryFlowHandle, HistoryTurnHandle, StreamHistoryFact};
-use vizier_magic::state::{HistoryFact, HistoryFactKind, HistorySpan};
+use vizier_magic::state::{HistoryFact, HistoryFactKind, HistorySpan, PlayerTally};
 use vizier_protocol::vizier::recipient::v1 as wire;
 
+use super::super::history_move::{decode_history_move, encode_history_move};
 use super::values::{
     decode_damage, decode_recipient, decode_reference, decode_tap, encode_damage, encode_recipient,
     encode_reference, encode_tap,
@@ -68,7 +69,21 @@ pub(super) fn encode(value: &StreamHistoryFact) -> wire::HistoryFact {
             HistoryFactKind::TappedForAbility { permanent, source } => {
                 Kind::Tapped(encode_tap(*permanent, *source))
             }
-            HistoryFactKind::LifeGained { player } => Kind::LifeGainedPlayer(player.0),
+            HistoryFactKind::LifeGained { player, amount } => {
+                Kind::LifeGained(wire::HistoryLifeGain {
+                    player: player.0,
+                    amount: amount.get(),
+                })
+            }
+            HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => Kind::Tallied(wire::HistoryPlayerTally {
+                player: player.0,
+                tally: u32::from(tally.tag()),
+                amount: amount.get(),
+            }),
             HistoryFactKind::PermanentLeft { controller } => {
                 Kind::PermanentLeftController(controller.0)
             }
@@ -82,6 +97,10 @@ pub(super) fn encode(value: &StreamHistoryFact) -> wire::HistoryFact {
                 })
             }
             HistoryFactKind::TurnEnded { player } => Kind::TurnEndedPlayer(player.0),
+            HistoryFactKind::Moved { object, change } => Kind::Moved(wire::HistoryMoved {
+                object: object.map(encode_reference),
+                change: Some(encode_history_move(change)),
+            }),
         }),
     }
 }
@@ -118,9 +137,29 @@ pub(super) fn decode(value: wire::HistoryFact) -> Result<StreamHistoryFact> {
                 source: decode_reference(required(value.source, "damaged.source")?)?,
                 recipient: decode_recipient(required(value.recipient, "damaged.recipient")?)?,
             },
-            Kind::LifeGainedPlayer(player) => HistoryFactKind::LifeGained {
-                player: PlayerId(player),
-            },
+            Kind::LifeGainedPlayer(_) => {
+                return Err(Error::InvalidField("fact.life_gained_player"));
+            }
+            Kind::LifeGained(gain) => {
+                if gain.amount <= 0 {
+                    return Err(Error::InvalidField("fact.life_gained.amount"));
+                }
+                HistoryFactKind::LifeGained {
+                    player: PlayerId(gain.player),
+                    amount: gain.amount.into(),
+                }
+            }
+            Kind::Tallied(value) => {
+                if value.amount <= 0 {
+                    return Err(Error::InvalidField("fact.tallied.amount"));
+                }
+                HistoryFactKind::Tallied {
+                    player: PlayerId(value.player),
+                    tally: PlayerTally::from_tag(value.tally)
+                        .ok_or(Error::InvalidField("fact.tallied.tally"))?,
+                    amount: value.amount.into(),
+                }
+            }
             Kind::PermanentLeftController(controller) => HistoryFactKind::PermanentLeft {
                 controller: PlayerId(controller),
             },
@@ -162,6 +201,11 @@ pub(super) fn decode(value: wire::HistoryFact) -> Result<StreamHistoryFact> {
             },
             Kind::TurnEndedPlayer(player) => HistoryFactKind::TurnEnded {
                 player: PlayerId(player),
+            },
+            Kind::Moved(value) => HistoryFactKind::Moved {
+                object: value.object.map(decode_reference).transpose()?,
+                change: decode_history_move(required(value.change, "moved.change")?)
+                    .map_err(Error::InvalidField)?,
             },
         },
     })

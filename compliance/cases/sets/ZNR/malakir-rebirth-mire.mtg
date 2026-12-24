@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.ZNR.malakir-rebirth-mire";
+case = "Malakir Mire enters tapped as a land and later pays black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Malakir Rebirth // Malakir Mire"];
+covers = ["712.2", "614.1c", "106.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a731e87b-8d99-4b64-8ee3-8e540d652366" as $mire1 { owner = A; zone = hand; }
+  card oracle "a731e87b-8d99-4b64-8ee3-8e540d652366" as $mire2 { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bl2;
+  }
+}
+
+actions {
+  A play $mire1 face back;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $mire2 face back;
+  A cast $ritual;
+}

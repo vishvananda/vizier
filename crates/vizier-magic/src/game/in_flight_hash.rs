@@ -5,7 +5,7 @@ use super::subject_hash::hash_subject;
 use super::{
     InFlightAction, InFlightStage, hash_command_origin, hash_damage_affected, hash_damage_event,
     hash_damage_interception, hash_extended_choice_stage, hash_object, hash_optional_mana_kind,
-    hash_target_groups, hash_variables,
+    hash_optional_mana_pick, hash_target_groups, hash_variables,
 };
 use crate::game::DamageInterceptionKind;
 
@@ -205,6 +205,7 @@ fn hash_random_discard_witnesses(hash: &mut CanonicalHasher, action: &InFlightAc
             crate::state::DiscardCause::Effect => 1,
             crate::state::DiscardCause::Cost => 2,
             crate::state::DiscardCause::TurnBased => 3,
+            crate::state::DiscardCause::Cycling => 4,
         });
         hash.value(&witness.event);
     }
@@ -254,7 +255,7 @@ pub(super) fn hash_mana_ability(
     let activation = mana_ability.activation;
     hash_object(hash, activation.source);
     hash.u32(activation.ability_ordinal);
-    hash_optional_mana_kind(hash, activation.mana_kind);
+    hash_optional_mana_pick(hash, activation.mana_kind);
     activation.hash_cost_choices(hash);
     if let Some(index) = mana_ability.next_mana_trigger {
         hash.bytes(b"next-mana-trigger");

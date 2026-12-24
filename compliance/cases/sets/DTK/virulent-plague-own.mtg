@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DTK.virulent-plague-own";
+case = "A creature token of the controller of the Plague also gets minus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Virulent Plague"];
+covers = ["613.4c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "adfba95e-c73c-415d-adea-edcd04372ba4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $summon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $summon;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "132"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.activated_controller_draws_card"
+  ],
+  "set_cases": [
+    "set.HOB.old-fat-spider",
+    "set.HOB.old-fat-spider-ability",
+    "set.HOB.old-fat-spider-power-three",
+    "set.HOB.old-fat-spider-power-two"
+  ]
 }

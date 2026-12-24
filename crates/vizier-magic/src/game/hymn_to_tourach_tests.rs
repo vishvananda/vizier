@@ -148,7 +148,7 @@ fn mana(engine: &mut MagicEngine, driver: &mut Driver, player: PlayerId, kind: M
             activation: ManaAbilityActivation {
                 source,
                 ability_ordinal: 0,
-                mana_kind: Some(kind),
+                mana_kind: Some(kind.into()),
                 sacrifice: None,
                 counters_removed: None,
             },

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.storm-kiln-artist-copy";
+case = "Fork makes one Treasure for its cast and one for the copy that it creates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Storm-Kiln Artist"];
+covers = ["707.10", "603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "a145ff8c-5812-4bcb-bd16-9839dc25121d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50c53ae0-51ba-4046-ac74-87c65e688032" as $fork { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $theirs targeting A hold;
+  B pass priority;
+  A cast $fork targeting $theirs hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $fork choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

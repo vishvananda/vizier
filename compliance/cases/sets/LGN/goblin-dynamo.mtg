@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LGN.goblin-dynamo";
+case = "One Goblin Dynamo taps for 1 damage and another is sacrificed for X damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Goblin Dynamo"];
+covers = ["107.3a", "120.3a", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "381fdb36-2467-421c-8b89-419d14955175" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fdb36-2467-421c-8b89-419d14955175" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A activate $second ability printed 2 choosing { variable x = 3; target_group 1 = [B]; };
+}

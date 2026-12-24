@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.object_filters.adventurer_adventure_spell";
+case = "Edgewall Innkeeper ignores an Adventure sorcery and a creature spell with no Adventure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters"];
+covers = ["715.3b", "715.4"];
+
+state {
+  card oracle "e3d7cea4-0d4c-4320-966d-17ef69b5e433" as $keeper { owner = A; controller = A; zone = battlefield; }
+  card oracle "04fbb7aa-0dd4-4ac6-837d-822227fb6356" as $faerie { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  mana A = { white: 1, green: 1, colorless: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A cast $faerie choosing { mode_group 1 = [mode 2]; target_group 1 = [$keeper]; };
+  A cast $bears;
+}

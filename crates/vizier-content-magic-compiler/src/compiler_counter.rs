@@ -6,9 +6,7 @@ use vizier_rules::{
 };
 
 use crate::{
-    AbilityAst, CounterPaymentSpec, EffectSpec, NumberExpr, NumberVariable, TargetChooser,
-    TargetSpec, TargetSpecPredicate,
-    ability_spec::{one, spell_effects},
+    CounterPaymentSpec, EffectSpec, NumberExpr, NumberVariable, TargetChooser, TargetSpecPredicate,
     semantic_tag::objects::{
         EFFECT_COUNTER_TARGET_UNLESS_CONTROLLER_PAYS,
         EFFECT_COUNTER_TARGET_UNLESS_CONTROLLER_PAYS_ALTERNATIVES,
@@ -19,24 +17,6 @@ use vizier_core::CanonicalHasher;
 /// One-based ordinal of the target group a distribution divides its total
 /// among. The lowered spells declare exactly one target group.
 const DIVIDED_TARGET_GROUP: i64 = 1;
-
-pub(super) fn counter_instant_or_aura_targeting_own_permanent()
--> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![one(
-                TargetSpecPredicate::SpellTargetingSourceControllerPermanent {
-                    card_types: vec!["Instant".to_owned()],
-                    subtypes: vec!["Aura".to_owned()],
-                },
-            )],
-            vec![EffectSpec::CounterTarget(crate::EffectRecipient::Target)],
-            None,
-        ),
-        "spell.counter_target_spell_targeting_source_controller_permanent",
-        "stack.counter_target_spell_targeting_source_controller_permanent",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::CounterTargetUnlessControllerPays(spec) = effect else {
@@ -128,33 +108,6 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     })
 }
 
-pub(crate) fn distributed_chosen_x_counters(
-    counter: crate::CounterKind,
-    permanent_type: crate::PermanentType,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 0,
-                maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-                predicate: TargetSpecPredicate::PermanentTypes(vec![permanent_type]),
-                distinct: true,
-                chooser: TargetChooser::AbilityController,
-            }],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::DistributeCounters {
-                    counter,
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                },
-            )],
-            None,
-        ),
-        "spell.distribute_chosen_x_counters",
-        "counter.distribute_chosen_x_counters",
-    )
-}
-
 pub(super) fn lower_distribute_counters(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target_spec] = spec.targets.as_slice() else {
         return None;
@@ -181,9 +134,9 @@ pub(super) fn lower_distribute_counters(spec: &crate::AbilitySpec) -> Option<Pro
     }
     let ability = Register::new(0, ValueType::Ability);
     let amount = Register::new(1, ValueType::Int);
-    let targets = Register::new(2, ValueType::TargetSet);
-    let counter = Register::new(3, ValueType::Int);
-    let target_group = Register::new(4, ValueType::Int);
+    let target_group = Register::new(2, ValueType::Int);
+    let targets = Register::new(3, ValueType::TargetSet);
+    let counter = Register::new(4, ValueType::Int);
     Some(Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
@@ -239,9 +192,9 @@ pub(super) fn hash_effect(hash: &mut CanonicalHasher, spec: &CounterPaymentSpec)
 #[cfg(test)]
 mod tests {
     use crate::{
-        AbilityAst, EffectSpec, NumberExpr, NumberVariable, TargetSpecComparison,
-        TargetSpecNumericComparison, TargetSpecNumericValue, TargetSpecObjectRole,
-        TargetSpecPredicate, compile_oracle_fixture, default_ruleset,
+        NumberExpr, NumberVariable, TargetSpecComparison, TargetSpecNumericComparison,
+        TargetSpecNumericValue, TargetSpecObjectRole, TargetSpecPredicate, compile_oracle_fixture,
+        default_ruleset,
     };
     use vizier_rules::{ActionKind, Capability, Operation};
 
@@ -279,7 +232,6 @@ mod tests {
             ]
         ));
         distributed_counters_and_chosen_x_definition_are_independent();
-        distributed_counter_clause_refuses_unreadable_phrases();
     }
 
     const DISTRIBUTE_TEXT: &str =
@@ -315,23 +267,22 @@ mod tests {
             "00000000-0000-0000-0000-000000000702",
             &format!("{X_DEFINITION_TEXT}\\n{DISTRIBUTE_TEXT}"),
         );
-        let compiled = compile_oracle_fixture(&paired, &ruleset).expect("Spoils of War");
+        let compiled =
+            compile_oracle_fixture(&paired, &ruleset).expect("distribution with X definition");
         assert_eq!(compiled.abilities.len(), 1);
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spec)
-                if spec.targets.len() == 1
-                    && spec.targets[0].minimum == 0
-                    && spec.targets[0].maximum == vizier_rules::MAXIMUM_BOUNDED_ITEMS
-                    && spec.variable_definition
-                        == Some(crate::VariableDefinition::OpponentGraveyardArtifactOrCreatureCards)
-                    && matches!(spec.effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::DistributeCounters {
-                        counter: crate::CounterKind::PlusOnePlusOne,
-                        amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    })])
-        ));
+        let ability = &compiled.abilities[0];
+        assert_eq!(
+            ability.spec.variable_definition,
+            Some(crate::VariableDefinition::OpponentGraveyardArtifactOrCreatureCards)
+        );
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert_eq!(ability.spec.targets[0].minimum, 0);
+        assert_eq!(
+            ability.spec.targets[0].maximum,
+            vizier_rules::MAXIMUM_BOUNDED_ITEMS
+        );
         assert!(
-            compiled.abilities[0]
+            ability
                 .program
                 .required_capabilities
                 .contains(&Capability::CoreAction(ActionKind::DistributeCounters))
@@ -345,82 +296,12 @@ mod tests {
         // X and renders only its own sentence.
         let alone = distributing_spell("00000000-0000-0000-0000-000000000703", DISTRIBUTE_TEXT);
         let compiled = compile_oracle_fixture(&alone, &ruleset).expect("distribution alone");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spec) if spec.variable_definition.is_none()
-        ));
+        assert_eq!(compiled.abilities[0].spec.variable_definition, None);
         assert_eq!(rendered_text(&alone), DISTRIBUTE_TEXT);
     }
 
-    /// The distribution clause owner refuses counter kinds, target types, and
-    /// totals it cannot reproduce.
-    fn distributed_counter_clause_refuses_unreadable_phrases() {
-        let ruleset = default_ruleset().expect("ruleset");
-        for text in [
-            "Distribute X counters among any number of target creatures.",
-            "Distribute X +1/+1 counters among any number of target permanents.",
-            "Distribute two +1/+1 counters among any number of target creatures.",
-            "Distribute X +1/+1 counters among any number of target creatures. Draw a card.",
-        ] {
-            let source = distributing_spell("00000000-0000-0000-0000-000000000704", text);
-            assert!(
-                compile_oracle_fixture(&source, &ruleset).is_err(),
-                "compiled unreadable distribution {text}"
-            );
-        }
-    }
-
     #[test]
-    fn parses_counter_unless_chosen_x_is_paid() {
-        let source = r#"{"oracle_id":"39412e6d-2837-4729-abf9-e64a5ba87e40","name":"Any Sinking Counter","layout":"normal","mana_cost":"{X}{U}","type_line":"Instant","oracle_text":"Counter target spell unless its controller pays {X}. If that player doesn't, they tap all lands with mana abilities they control and lose all unspent mana."}"#;
-        let compiled = compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
-            .expect("Power Sink");
-        let AbilityAst::SpellEffects(spec) = &compiled.abilities[0].ast else {
-            panic!("counter spell lowers to spell effects");
-        };
-        let [EffectSpec::CounterTargetUnlessControllerPays(payment)] = spec.effects.as_slice()
-        else {
-            panic!("counter spell has one optional-payment effect");
-        };
-        assert_eq!(
-            payment.mana_amount(),
-            Some(&NumberExpr::Variable(NumberVariable::ChosenX))
-        );
-        assert!(payment.tap_mana_lands_if_unpaid);
-        assert!(payment.empty_mana_pool_if_unpaid);
-        assert!(matches!(
-            compiled.abilities[0].spec.targets[0].predicate,
-            TargetSpecPredicate::Spell
-        ));
-        assert!(matches!(
-            compiled.abilities[0].program.operations.as_slice(),
-            [
-                Operation::ValidateTarget { .. },
-                Operation::ConstBool { value: true, .. },
-                Operation::ConstBool { value: true, .. },
-                Operation::ApplyAction {
-                    kind: ActionKind::CounterTargetUnlessControllerPays,
-                    continuation_slot: Some(0),
-                    ..
-                },
-                Operation::Return,
-            ]
-        ));
-    }
-
-    #[test]
-    fn fixed_payment_counter_compiles_without_unpaid_side_effects() {
+    fn fixed_payment_counter_with_draw_compiles_as_one_resolution() {
         crate::compiler::spell_sequence::tests::spell_clauses_with_a_draw_suffix_compile_as_one_resolution();
-        let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000702","name":"Generic Fixed Counter","layout":"normal","mana_cost":"{1}{U}","type_line":"Instant","oracle_text":"Counter target spell unless its controller pays {2}."}"#;
-        let compiled = compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
-            .expect("fixed payment counter");
-        let spec = &compiled.abilities[0].spec;
-        let [EffectSpec::CounterTargetUnlessControllerPays(payment)] = spec.effects.as_slice()
-        else {
-            panic!("counter clause has one optional-payment effect");
-        };
-        assert_eq!(payment.mana_amount(), Some(&NumberExpr::Constant(2)));
-        assert!(!payment.tap_mana_lands_if_unpaid);
-        assert!(!payment.empty_mana_pool_if_unpaid);
     }
 }

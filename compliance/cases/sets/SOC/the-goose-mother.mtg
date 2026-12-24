@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.the-goose-mother";
+case = "Cast with X three it enters with three counters and creates two Food tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "The Goose Mother"];
+covers = ["107.3m", "122.1", "111.10b", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "de595f1b-3f7d-45e0-a31b-ed23e5d1ee48" as $card { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

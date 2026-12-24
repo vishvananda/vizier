@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.temur-devotee-limit";
+case = "One Temur Devotee cannot pay for two colored spells in one turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Temur Devotee"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "e444f072-ce24-4fd1-99eb-d20d12bc119a" as $d1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $s1 { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1;
+  A cast $s2;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.XLN.hierophant-s-chalice";
+case = "The Chalice drains one life when it enters and its colorless mana pays for Bonesplitter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Hierophant's Chalice"];
+covers = ["603.6a", "119.3", "605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "52732f93-b951-43c3-bb02-c254996606e5" as $card { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $sw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $sw;
+}

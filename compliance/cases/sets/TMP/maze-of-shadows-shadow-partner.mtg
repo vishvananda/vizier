@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMP.maze-of-shadows-shadow-partner";
+case = "The same activation is legal on an attacking creature with shadow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Maze of Shadows"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b7b51ab1-403e-4640-8827-b04965aa6760" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca65b908-e6fe-4ca3-8ecd-247df957aa0f" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$x] at B hold;
+  A pass priority;
+  B activate $card ability printed 2 targeting $x;
+}

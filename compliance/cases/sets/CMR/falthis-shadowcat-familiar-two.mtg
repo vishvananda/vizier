@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMR.falthis-shadowcat-familiar-two";
+case = "Two creatures can block the commander of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Falthis, Shadowcat Familiar"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6a0b1b7e-1a93-4c00-be94-8fa56af57468" as $falthis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $tank { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mine, $plain, $tank] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $mine, $w2 -> $mine];
+  A assign combat_damage from $mine = [$w1: 1, $w2: 1];
+  A choose for $mine choice 0 = [];
+}

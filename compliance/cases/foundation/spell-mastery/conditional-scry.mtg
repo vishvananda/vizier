@@ -34,6 +34,5 @@ actions {
   A activate $island1 ability printed 1;
   A activate $island2 ability printed 1;
   A cast $subject targeting $target;
-  B payment cancel;
   A choose for $subject choice 0 = ordered [$second];
 }

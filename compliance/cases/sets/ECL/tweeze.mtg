@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.tweeze";
+case = "It deals three damage, and its caster discards a card and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Tweeze"];
+covers = ["608.2c", "120.3a", "701.9a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9a294cbd-df18-4ee0-acaa-e31390a7f508" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+}

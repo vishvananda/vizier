@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DFT.defend-the-rider-theirs";
+case = "A permanent that the caster does not control is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Defend the Rider"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "561af57d-d43d-4d98-9ef6-18a0843f22ae" as $guard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $guard choosing { mode_group 1 = [mode 1]; target_group 1 = [$theirs]; };
+}

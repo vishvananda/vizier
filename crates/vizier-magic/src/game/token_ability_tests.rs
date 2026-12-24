@@ -229,6 +229,7 @@ fn permanent_selection_separates_payer_controller_creator_and_phasing() {
         excluded_keywords: Vec::new(),
         controller: None,
         creator: Some(ResolutionObjectDefinition::Source),
+        object: None,
     };
     let candidates = |engine: &MagicEngine, selection: &ResolutionPermanentSelectionDefinition| {
         super::super::resolution_permanent_selection::candidates(engine, &ability, selection)

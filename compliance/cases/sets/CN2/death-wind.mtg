@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CN2.death-wind";
+case = "Death Wind for X of three gives only its target minus three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Death Wind"];
+covers = ["107.3a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a636b62a-340b-444d-9161-f6d3367b745c" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$target]; variable x = 3; };
+}

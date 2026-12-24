@@ -1,26 +1,6 @@
-use crate::{AbilityAst, EffectSpec, PermanentType};
-
-pub(crate) fn control_attached(
-    mut selector: crate::StaticPermanentSelector,
-) -> (AbilityAst, &'static str, &'static str) {
-    let syntax = if selector.permanent_types.is_empty() {
-        // Preserve the existing all-permanent encoding.
-        selector.permanent_types = PermanentType::ALL.to_vec();
-        "static.control_attached_permanent"
-    } else {
-        "static.control_attached"
-    };
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticControl { selector }),
-        syntax,
-        "continuous.control_attached",
-    )
-}
-
 #[cfg(test)]
 pub(super) mod tests {
-    use super::*;
-    use crate::{PermanentType, StaticObjectRelation};
+    use crate::PermanentType;
 
     pub(crate) fn attached_enchantment_control_compiles_and_renders() {
         let source = serde_json::json!({
@@ -36,14 +16,19 @@ pub(super) mod tests {
         crate::compiler::assert_packet_artifact_round_trip(&source);
         let rules = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_json_line(&source, &rules).expect("card compiles");
-        assert!(matches!(
-            &compiled.abilities[1].ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticControl { selector }]
-                    if selector.permanent_types == [PermanentType::Enchantment]
-                        && selector.object_relation == StaticObjectRelation::AttachedToSource)
-        ));
-
+        assert_eq!(
+            crate::decode_static_operation(&compiled.abilities[1].program),
+            Ok(crate::StaticOperation::SetControllerToSourceController)
+        );
+        let selector = compiled.abilities[1]
+            .static_selector
+            .as_ref()
+            .expect("selector");
+        assert_eq!(selector.permanent_types, [PermanentType::Enchantment]);
+        assert_eq!(
+            selector.object_relation,
+            crate::StaticObjectRelation::AttachedToSource
+        );
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("linked ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
@@ -57,6 +42,7 @@ pub(super) mod tests {
     }
 
     pub(crate) fn attached_artifact_creature_control_compiles_and_renders() {
+        use vizier_rules::ObjectPredicate;
         let rules = crate::default_ruleset().expect("ruleset");
         let oracle_text = "Enchant artifact creature\nYou control enchanted artifact creature.";
         let source = serde_json::json!({
@@ -71,22 +57,22 @@ pub(super) mod tests {
         crate::compiler::assert_packet_artifact_round_trip(&source);
         let compiled = crate::compile_json_line(&source, &rules)
             .unwrap_or_else(|failure| panic!("compile control Aura: {:#?}", failure.diagnostics));
-        let control = compiled
-            .abilities
-            .iter()
-            .find(|ability| ability.mechanic_id == "continuous.control_attached")
-            .expect("attached control ability");
-        assert!(matches!(
-            &control.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::StaticControl { selector }]
-                    if selector.permanent_types == [PermanentType::Artifact, PermanentType::Creature]
-                        && selector.attached_to_source())
-        ));
         assert_eq!(
-            crate::decode_static_operation(&control.program),
+            crate::decode_static_operation(&compiled.abilities[1].program),
             Ok(crate::StaticOperation::SetControllerToSourceController)
         );
+        let crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: ObjectPredicate::All(types),
+            ..
+        } = &compiled.abilities[0].spec.targets[0].predicate
+        else {
+            panic!("artifact creature target");
+        };
+        assert_eq!(types.len(), 2);
+        for kind in [PermanentType::Artifact, PermanentType::Creature] {
+            assert!(types.contains(&ObjectPredicate::CardTypes(kind.runtime_bit())));
+        }
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("link Aura ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("build catalog");
@@ -107,18 +93,23 @@ pub(super) fn assert_support() {
 
 #[cfg(test)]
 pub(super) mod permanent_tests {
-    use super::*;
-
     pub(super) fn generic_control_aura_compiles_and_renders_control_of_a_permanent() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000009343","name":"Generic Permanent Control Aura","layout":"normal","mana_cost":"{4}{U}{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant permanent\nYou control enchanted permanent.","keywords":["Enchant"]}"#;
         let ruleset = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_json_line(source, &ruleset).expect("control Aura");
-        assert!(matches!(
-            compiled.abilities[1].spec.effects.as_slice(),
-            [EffectSpec::StaticControl { selector }]
-                if selector.permanent_types == PermanentType::ALL
-                    && selector.attached_to_source()
-        ));
+        assert_eq!(
+            crate::decode_static_operation(&compiled.abilities[1].program),
+            Ok(crate::StaticOperation::SetControllerToSourceController)
+        );
+        let selector = compiled.abilities[1]
+            .static_selector
+            .as_ref()
+            .expect("selector");
+        assert_eq!(selector.permanent_types, crate::PermanentType::ALL);
+        assert_eq!(
+            selector.object_relation,
+            crate::StaticObjectRelation::AttachedToSource
+        );
         let evidence = crate::draft_evidence(&[compiled]).expect("draft evidence");
         let bytes = crate::compile_cardpack_artifact(source, &evidence).expect("artifact");
         let loaded = crate::load_cardpack(&bytes).expect("load artifact");

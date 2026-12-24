@@ -1,0 +1,12 @@
+legal;
+$card.power = 7;
+$card.toughness = 6;
+$second.power = 5;
+$second.toughness = 4;
+$created_token_1.power = 6;
+$created_token_1.toughness = 5;
+$created_token_1.subtypes = ["Dragon"];
+$created_token_1.colors = [red];
+$theirs.power = 4;
+$cub.power = 2;
+battlefield.objects = [$theirs, $cub, $card, $second, $created_token_1];

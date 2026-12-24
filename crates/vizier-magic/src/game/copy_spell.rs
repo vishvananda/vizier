@@ -1,35 +1,43 @@
-use vizier_content_magic::ColorSet;
+use vizier_content_magic::{AbilityDefId, ColorSet};
 use vizier_core::{ObjectId, PlayerId};
 
-use super::command::{BoundaryPlan, faulted};
-use super::evaluator::ProgramEffect;
+use super::command::{
+    BoundaryPlan, ResolutionAnswers, ResolutionDecision, faulted, initial_mutations,
+};
+use super::evaluator::{CoreActionEffect, ProgramEffect};
+use super::in_flight::{InFlightStage, InFlightSubject};
 use super::query::AbilityTargetQueries;
 use super::resolve::{start_resolving, stop_resolving};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup};
 use crate::state::{
-    MagicEventKind, ObjectReference, ObjectRole, RegionPlacement, RulesSource, SpellState,
-    StackAbilityState, StackChoices, TargetRef, ZoneChangeRequest, derive_copiable_values,
+    MagicEventKind, MagicState, ObjectReference, ObjectRole, RegionPlacement, RulesSource,
+    SpellState, StackAbilityState, StackChoices, TargetRef, ZoneChangeRequest,
+    derive_copiable_values,
 };
 
-struct CopyContext {
+pub(super) struct CopyContext {
     controller: PlayerId,
     target: ObjectReference,
     count: u16,
     is_ability: bool,
     payload: CopyPayload,
-    groups: Vec<PendingTargetGroup>,
-    base_choices: StackChoices,
+    pub(super) groups: Vec<PendingTargetGroup>,
+    pub(super) base_choices: StackChoices,
     replacement_colors: Option<ColorSet>,
     loyalty_x: bool,
+    /// The definition that lists the exceptions of each copy (rule 707.9).
+    exceptions: Option<vizier_content_magic::TokenDefId>,
+    /// The uses of a limit that the resolution records with its copies.
+    marks: Vec<MagicEventKind>,
 }
 
 #[derive(Clone)]
-enum CopyPayload {
+pub(super) enum CopyPayload {
     Spell(SpellState),
     Ability(StackAbilityState),
 }
 impl CopyPayload {
-    fn choices(&self) -> &StackChoices {
+    pub(super) fn choices(&self) -> &StackChoices {
         match self {
             Self::Spell(spell) => &spell.choices,
             Self::Ability(ability) => &ability.choices,
@@ -53,13 +61,26 @@ pub(super) fn resolve_ability(
     ability: &StackAbilityState,
     effects: &[ProgramEffect],
 ) -> Option<MagicOutcome> {
-    let [effect @ (ProgramEffect::CopyStackObject { .. } | ProgramEffect::CopyTargetSpell { .. })] =
-        effects
-    else {
+    if let [effect] = effects
+        && let Some(request) = each_request(ability.controller, effect)
+    {
+        return Some(super::copy_spell_each::resolve(
+            engine, meta, object, request, true,
+        ));
+    }
+    let (effect, taken) = beside_marks(effects)?;
+    if !matches!(
+        effect,
+        ProgramEffect::CopyStackObject { .. } | ProgramEffect::CopyTargetSpell { .. }
+    ) {
         return None;
-    };
-    let Some(context) = context_for_effect(engine, ability.controller, effect, true) else {
+    }
+    let Some(mut context) = context_for_effect(engine, ability.controller, effect, true) else {
         return Some(faulted(EngineFault::ProgramEvaluation));
+    };
+    context.marks = match marks(engine, &ability.source, &taken) {
+        Ok(marks) => marks,
+        Err(error) => return Some(faulted(error)),
     };
     Some(if context.groups.is_empty() {
         finish(engine, meta, object, &context, None)
@@ -72,6 +93,92 @@ pub(super) fn resolve_ability(
             context.base_choices,
         )
     })
+}
+
+/// "You may pay. If you do, copy that spell" (rules 707.10 and 608.2c): the
+/// payment of `prefix` commits with the choice of the new targets, or with the
+/// copies if there is none. `paid` is the state after the payment. The choice
+/// does not evaluate the payment again: the copy effect and the state give it.
+///
+/// Work: linear in the program and in the targets that the copy offers.
+pub(super) fn resolve_paid_ability(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    paid: MagicState,
+    prefix: BoundaryPlan,
+) -> Option<MagicOutcome> {
+    let copy = engine.query_staged_state(paid, |view| {
+        let (controller, effect, is_ability) = resolving_effect(view, object)?;
+        matches!(
+            effect,
+            ProgramEffect::CopyStackObject { .. } | ProgramEffect::CopyTargetSpell { .. }
+        )
+        .then(|| {
+            let context = resolving_context(view, object, controller, &effect, is_ability)?;
+            let created = context
+                .groups
+                .is_empty()
+                .then(|| created_copies(view, &context, None))
+                .transpose()?;
+            Ok((context, created))
+        })
+    })?;
+    let (context, created) = match copy {
+        Ok(value) => value,
+        Err(error) => return Some(faulted(error)),
+    };
+    engine.in_flight = None;
+    if let Some(created) = created {
+        return Some(commit_after(engine, meta, object, true, prefix, created));
+    }
+    let Some(reference) = engine.rules_query().resolution_reference(object) else {
+        return Some(faulted(EngineFault::StackObject));
+    };
+    Some(engine.commit_resolution_pause_initial(
+        meta,
+        RulesSource::Object(reference),
+        initial_mutations(prefix),
+        ResolutionDecision {
+            subject: InFlightSubject::ResolutionAbility(object),
+            player: context.controller,
+            stage: InFlightStage::Targets {
+                groups: context.groups,
+                choices: context.base_choices,
+            },
+            mana_abilities: Vec::new(),
+            special_mana: Vec::new(),
+            evaluation: None,
+            answers: ResolutionAnswers::default(),
+        },
+    ))
+}
+
+/// A resolving spell that copies another, once or for each recipient.
+pub(super) fn resolve_spell_copies(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    spell: &SpellState,
+    effect: &ProgramEffect,
+) -> MagicOutcome {
+    if let Some(request) = each_request(spell.controller, effect) {
+        return super::copy_spell_each::resolve(engine, meta, stack_object, request, false);
+    }
+    let Some(context) = context_for_effect(engine, spell.controller, effect, false) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    if context.groups.is_empty() {
+        finish(engine, meta, stack_object, &context, None)
+    } else {
+        engine.suspend_spell_resolution_for_targets(
+            meta,
+            stack_object,
+            context.controller,
+            context.groups,
+            context.base_choices,
+        )
+    }
 }
 
 pub(super) fn resolve_spell(
@@ -106,7 +213,23 @@ pub(super) fn current_target_context(
     engine: &MagicEngine,
     stack_object: ObjectId,
 ) -> Option<(Vec<PendingTargetGroup>, StackChoices)> {
-    let context = context(engine, stack_object)?;
+    // A resolving spell that copies itself asks after its program ended.
+    if let Some(cursor) = engine.in_flight.as_ref().filter(|cursor| {
+        matches!(
+            cursor.stage,
+            super::in_flight::InFlightStage::Targets { .. }
+        )
+    }) && super::copy_spell_resolving::holds(engine, stack_object)
+    {
+        let context =
+            super::copy_spell_resolving::context(engine, stack_object, cursor.decision_player)?;
+        return Some((context.groups, context.base_choices));
+    }
+    let (controller, effect, is_ability) = resolving_effect(engine, stack_object)?;
+    if let Some(request) = each_request(controller, &effect) {
+        return super::copy_spell_each::target_context(engine, request);
+    }
+    let context = context_for_effect(engine, controller, &effect, is_ability)?;
     Some((context.groups, context.base_choices))
 }
 
@@ -114,18 +237,43 @@ pub(super) fn finish_suspended(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     stack_object: ObjectId,
+    decision_player: PlayerId,
     selected: Option<&StackChoices>,
 ) -> MagicOutcome {
-    let Some(context) = context(engine, stack_object) else {
+    if super::copy_spell_resolving::holds(engine, stack_object) {
+        let Some(context) =
+            super::copy_spell_resolving::context(engine, stack_object, decision_player)
+        else {
+            return faulted(EngineFault::ProgramEvaluation);
+        };
+        return finish(engine, meta, stack_object, &context, selected);
+    }
+    let Some((controller, effect, is_ability)) = resolving_effect(engine, stack_object) else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    if let Some(request) = each_request(controller, &effect) {
+        return super::copy_spell_each::finish(engine, meta, stack_object, request, selected);
+    }
+    let Some(context) = context_for_effect(engine, controller, &effect, is_ability) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
     finish(engine, meta, stack_object, &context, selected)
 }
 
 fn context(engine: &MagicEngine, stack_object: ObjectId) -> Option<CopyContext> {
+    let (controller, effect, is_ability) = resolving_effect(engine, stack_object)?;
+    resolving_context(engine, stack_object, controller, &effect, is_ability).ok()
+}
+
+/// The controller of the resolving object, its one effect, and whether the
+/// object is an ability.
+fn resolving_effect(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+) -> Option<(PlayerId, ProgramEffect, bool)> {
     if let ObjectRole::StackAbility(ability) = &engine.state.objects().get(stack_object)?.role {
         let definition = engine.pack.catalog().ability(ability.definition)?;
-        let effects = super::triggers::conditional_stack_effects(
+        let mut effects = super::triggers::conditional_stack_effects(
             engine.rules_query(),
             ability,
             definition,
@@ -134,16 +282,107 @@ fn context(engine: &MagicEngine, stack_object: ObjectId) -> Option<CopyContext> 
             &ability.choices,
         )
         .ok()?;
-        let [effect] = effects.as_slice() else {
-            return None;
-        };
-        return context_for_effect(engine, ability.controller, effect, true);
+        let effect = beside_marks(&effects)?.0.clone();
+        effects.clear();
+        return Some((ability.controller, effect, true));
     }
     let ObjectRole::Spell(copy_effect) = &engine.state.objects().get(stack_object)?.role else {
         return None;
     };
     let effect = copy_action_effect(engine, stack_object, copy_effect)?;
-    context_for_effect(engine, copy_effect.controller, &effect, false)
+    Some((copy_effect.controller, effect, false))
+}
+
+/// "Do this only once each turn" stands beside its copy (rule 603.2h). The
+/// result is the one other effect and the abilities that record a use.
+fn beside_marks(effects: &[ProgramEffect]) -> Option<(&ProgramEffect, Vec<AbilityDefId>)> {
+    let mut taken = Vec::new();
+    let mut other = None;
+    for effect in effects {
+        if let ProgramEffect::CoreAction(CoreActionEffect::TakeAbilityAction { ability }) = effect {
+            taken.push(*ability);
+        } else if other.replace(effect).is_some() {
+            return None;
+        }
+    }
+    other.map(|effect| (effect, taken))
+}
+
+/// The events that record the uses. They commit with the copies, so the
+/// program still offers the action while the new targets are chosen.
+fn marks(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    taken: &[AbilityDefId],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let mut events = Vec::new();
+    for ability in taken {
+        super::trigger_once_each_turn::take_action(
+            engine.rules_query(),
+            source,
+            *ability,
+            &mut events,
+        )?;
+    }
+    Ok(events)
+}
+
+/// The context of the copy that the resolving object makes, with the uses
+/// that its resolution records.
+fn resolving_context(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    controller: PlayerId,
+    effect: &ProgramEffect,
+    is_ability: bool,
+) -> Result<CopyContext, EngineFault> {
+    let mut context = context_for_effect(engine, controller, effect, is_ability)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    let Some(ObjectRole::StackAbility(ability)) = engine
+        .state
+        .objects()
+        .get(stack_object)
+        .map(|object| &object.role)
+    else {
+        return Ok(context);
+    };
+    let definition = engine
+        .pack
+        .catalog()
+        .ability(ability.definition)
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let effects = super::triggers::conditional_stack_effects(
+        engine.rules_query(),
+        ability,
+        definition,
+        true,
+        None,
+        &ability.choices,
+    )?;
+    let (_, taken) = beside_marks(&effects).ok_or(EngineFault::ProgramEvaluation)?;
+    context.marks = marks(engine, &ability.source, &taken)?;
+    Ok(context)
+}
+
+fn each_request(
+    controller: PlayerId,
+    effect: &ProgramEffect,
+) -> Option<super::copy_spell_each::Request<'_>> {
+    let ProgramEffect::CopyStackObjectForEach {
+        source,
+        copier,
+        named,
+        exceptions,
+    } = effect
+    else {
+        return None;
+    };
+    Some(super::copy_spell_each::Request {
+        source,
+        copier: copier.unwrap_or(controller),
+        named: named.as_deref(),
+        exceptions: *exceptions,
+    })
 }
 
 fn context_for_effect(
@@ -156,19 +395,39 @@ fn context_for_effect(
         source,
         count,
         loyalty_x,
+        may_choose_new_targets,
+        controller: copies_of,
+        exceptions,
+        permanent_exceptions,
     } = effect
     {
-        return context_for_source(engine, controller, source, *count, *loyalty_x);
+        // The player who controls the copies also chooses their new targets
+        // (rule 707.10c).
+        let controller = copies_of.unwrap_or(controller);
+        let mut context = context_for_source(engine, controller, source, *count, *loyalty_x)?;
+        // Rule 707.10: a copy keeps the targets unless the effect lets its
+        // controller change them.
+        if !may_choose_new_targets {
+            context.groups.clear();
+        }
+        context.exceptions = *exceptions;
+        if *permanent_exceptions && !copies_permanent_spell(engine, source)? {
+            context.exceptions = None;
+        }
+        return Some(context);
     }
     let ProgramEffect::CopyTargetSpell {
         target,
         replace_colors,
         colors,
         may_choose_new_targets,
+        controller: copy_of,
+        exceptions,
     } = effect
     else {
         return None;
     };
+    let controller = copy_of.unwrap_or(controller);
     let TargetRef::Object(target) = target else {
         return None;
     };
@@ -208,8 +467,31 @@ fn context_for_effect(
         groups,
         base_choices,
         replacement_colors,
+        marks: Vec::new(),
         loyalty_x: false,
+        exceptions: *exceptions,
     })
+}
+
+/// Whether a copy of `source` is a copy of a permanent spell, which becomes a
+/// token (rule 707.10f): a spell that is neither an instant nor a sorcery.
+fn copies_permanent_spell(engine: &MagicEngine, source: &ObjectReference) -> Option<bool> {
+    let object = engine.rules_query().reference_object(source)?;
+    if !matches!(object.role, ObjectRole::Spell(_)) {
+        return Some(false);
+    }
+    let values = crate::state::copiable_values_for_object(
+        object,
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+    )
+    .ok()?;
+    let types = &engine.pack.catalog().registries.card_types;
+    Some(!["Instant", "Sorcery"].iter().any(|name| {
+        types
+            .id_for(name)
+            .is_some_and(|id| values.type_line.card_types.contains(&id))
+    }))
 }
 
 fn copy_action_effect(
@@ -256,11 +538,16 @@ fn replacement_target_context(
     if target_spell.choices.target_groups.is_empty() {
         return Some((Vec::new(), target_spell.choices.clone()));
     }
-    let object = engine.rules_query().reference_object(target)?;
-    let card = object.representation.card_like()?;
-    let ability = engine
-        .pack
-        .spell_ability_definition_for_face(card.face.face)?;
+    // A spell on the stack says which of its abilities announced the targets,
+    // an Aura spell among them. A departed spell has its face.
+    let ability = match target {
+        ObjectReference::Live(id) => engine.spell_ability(*id)?,
+        ObjectReference::LastKnown(_) => {
+            let object = engine.rules_query().reference_object(target)?;
+            let face = object.representation.card_like()?.face.face;
+            engine.pack.spell_ability_definition_for_face(face)?
+        }
+    };
     let mut groups = engine.legal_target_groups_for_ability(
         ability,
         controller,
@@ -313,10 +600,31 @@ fn finish(
     context: &CopyContext,
     selected: Option<&StackChoices>,
 ) -> MagicOutcome {
+    let created = match created_copies(engine, context, selected) {
+        Ok(created) => created,
+        Err(error) => return faulted(error),
+    };
+    let resolving_is_ability = matches!(
+        engine
+            .state
+            .objects()
+            .get(stack_object)
+            .map(|object| &object.role),
+        Some(ObjectRole::StackAbility(_))
+    );
+    commit(engine, meta, stack_object, resolving_is_ability, created)
+}
+
+/// The copies of one copy instruction, with their targets.
+pub(super) fn created_copies(
+    engine: &MagicEngine,
+    context: &CopyContext,
+    selected: Option<&StackChoices>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut choices = context.payload.choices().clone();
     if let Some(selected) = selected.filter(|_| !context.is_ability) {
         if selected.target_groups.len() != context.groups.len() {
-            return faulted(EngineFault::ProgramEvaluation);
+            return Err(EngineFault::ProgramEvaluation);
         }
         for replacement in &selected.target_groups {
             let Some(original) = choices
@@ -324,12 +632,90 @@ fn finish(
                 .iter_mut()
                 .find(|group| group.restriction == replacement.restriction)
             else {
-                return faulted(EngineFault::ProgramEvaluation);
+                return Err(EngineFault::ProgramEvaluation);
             };
             original.targets.clone_from(&replacement.targets);
         }
     }
-    let stack_exit = if context.is_ability {
+    let Ok(ids) = engine.state.objects().next_ids_with_limit(
+        usize::from(context.count),
+        super::MAXIMUM_LIVE_ARENA_ENTRIES,
+    ) else {
+        return Err(EngineFault::Arena);
+    };
+    let mut created = context.marks.clone();
+    created.reserve(ids.len());
+    for (index, copy) in ids.into_iter().enumerate() {
+        let choices = if context.is_ability {
+            copy_choices(context, selected, index)
+        } else {
+            Some(choices.clone())
+        };
+        let Some(choices) = choices else {
+            return Err(EngineFault::ProgramEvaluation);
+        };
+        let Some(mut object) = super::copy_spell_object::create(
+            engine,
+            &context.target,
+            context.controller,
+            copy,
+            choices,
+            context.replacement_colors,
+        ) else {
+            return Err(EngineFault::SpellDefinition);
+        };
+        if context.loyalty_x
+            && super::casualty_variable::apply_copy_exception(engine, &mut object).is_none()
+        {
+            return Err(EngineFault::ProgramEvaluation);
+        }
+        if let Some(definition) = context.exceptions
+            && super::copy_spell_object::apply_exceptions(engine, &mut object, definition).is_none()
+        {
+            return Err(EngineFault::SpellDefinition);
+        }
+        created.push(MagicEventKind::ObjectCreated {
+            object,
+            placement: RegionPlacement::Top,
+        });
+    }
+    Ok(created)
+}
+
+/// Put the copies on the stack and finish the object that made them.
+pub(super) fn commit(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    resolving_is_ability: bool,
+    created: Vec<MagicEventKind>,
+) -> MagicOutcome {
+    // A spell that copies itself has resolved earlier instructions.
+    let mut prefix = BoundaryPlan::default();
+    if !engine.rules_query().is_resolving_object(stack_object) {
+        prefix.before.push(start_resolving(engine, stack_object));
+    }
+    commit_after(
+        engine,
+        meta,
+        stack_object,
+        resolving_is_ability,
+        prefix,
+        created,
+    )
+}
+
+/// `prefix` starts the resolution and holds what the resolution does before
+/// the copies.
+fn commit_after(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    resolving_is_ability: bool,
+    mut prefix: BoundaryPlan,
+    created: Vec<MagicEventKind>,
+) -> MagicOutcome {
+    let stack_exit = if resolving_is_ability {
         ZoneChangeRequest::retire(stack_object)
     } else {
         let Some(owner) = engine.owner(stack_object) else {
@@ -344,76 +730,27 @@ fn finish(
             Err(error) => return faulted(error),
         }
     };
-    let Ok(ids) = engine.state.objects().next_ids_with_limit(
-        usize::from(context.count),
-        super::MAXIMUM_LIVE_ARENA_ENTRIES,
-    ) else {
-        return faulted(EngineFault::Arena);
-    };
-    let mut before = vec![start_resolving(engine, stack_object)];
-    for (index, copy) in ids.into_iter().enumerate() {
-        let choices = if context.is_ability {
-            copy_choices(context, selected, index)
-        } else {
-            Some(choices.clone())
-        };
-        let Some(choices) = choices else {
-            return faulted(EngineFault::ProgramEvaluation);
-        };
-        let Some(mut object) = super::copy_spell_object::create(
-            engine,
-            &context.target,
-            context.controller,
-            copy,
-            choices,
-            context.replacement_colors,
-        ) else {
-            return faulted(EngineFault::SpellDefinition);
-        };
-        if context.loyalty_x
-            && super::casualty_variable::apply_copy_exception(engine, &mut object).is_none()
-        {
-            return faulted(EngineFault::ProgramEvaluation);
-        }
-        before.push(MagicEventKind::ObjectCreated {
-            object,
-            placement: RegionPlacement::Top,
-        });
-    }
+    prefix.post_middle.extend(created);
+    prefix.zone_change_batches.push(vec![stack_exit]);
+    prefix.after.push(stop_resolving(engine, stack_object));
     engine.commit_with_state_based_plan(
         meta,
         RulesSource::Object(ObjectReference::Live(stack_object)),
-        BoundaryPlan {
-            payment_prefix: Vec::new(),
-            before,
-            before_zone_change_batches: Vec::new(),
-            middle: Vec::new(),
-            middle_zone_change_batches: Vec::new(),
-            post_middle: Vec::new(),
-            conditional_zone_moves: Vec::new(),
-            library_edits: Vec::new(),
-            ordered_draws: Vec::new(),
-            draws: Vec::new(),
-            random_discards: Vec::new(),
-            zone_change_batches: vec![vec![stack_exit]],
-            post_zone_change_library_edits: Vec::new(),
-            after: vec![stop_resolving(engine, stack_object)],
-            mana_activations: Vec::new(),
-        },
+        prefix,
         engine.priority_starter(),
     )
 }
 
-fn context_for_source(
+/// The object on the stack, the groups that its targets can change in, one
+/// for each group that has targets, and its choices without them.
+pub(super) fn offered_targets(
     engine: &MagicEngine,
     controller: PlayerId,
     source: &ObjectReference,
-    count: u16,
-    loyalty_x: bool,
-) -> Option<CopyContext> {
+) -> Option<(CopyPayload, Vec<PendingTargetGroup>, StackChoices)> {
     let query = engine.rules_query();
     let object = query.reference_object(source)?;
-    let (payload, original_groups, base_choices) = match &object.role {
+    let offered = match &object.role {
         ObjectRole::Spell(spell) => {
             let colors = crate::state::copiable_values_for_object(
                 object,
@@ -449,6 +786,17 @@ fn context_for_source(
         }
         _ => return None,
     };
+    Some(offered)
+}
+
+pub(super) fn context_for_source(
+    engine: &MagicEngine,
+    controller: PlayerId,
+    source: &ObjectReference,
+    count: u16,
+    loyalty_x: bool,
+) -> Option<CopyContext> {
+    let (payload, original_groups, base_choices) = offered_targets(engine, controller, source)?;
     let mut groups = Vec::new();
     for _ in 0..count {
         for original in &original_groups {
@@ -466,8 +814,10 @@ fn context_for_source(
         base_choices,
         replacement_colors: None,
         loyalty_x,
+        marks: Vec::new(),
         count,
         is_ability: true,
+        exceptions: None,
     })
 }
 

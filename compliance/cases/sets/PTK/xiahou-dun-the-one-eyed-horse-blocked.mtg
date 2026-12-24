@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PTK.xiahou-dun-the-one-eyed-horse-blocked";
+case = "A creature with horsemanship can block Xiahou Dun";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Xiahou Dun, the One-Eyed"];
+covers = ["702.31b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9602f262-62cb-4c1e-91b6-d94780e571cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c9b40f24-c08e-4e05-a141-0a8a670d37c9" as $herald { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$herald -> $card];
+}

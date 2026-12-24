@@ -5,8 +5,15 @@
   "collector_numbers": [
     "221"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.2X2.psychic-symbiont",
+    "set.2X2.psychic-symbiont-flyblock",
+    "set.2X2.psychic-symbiont-ground"
+  ]
 }

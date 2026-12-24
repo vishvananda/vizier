@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GTC.hydroform-block";
+case = "A ground creature cannot block the flying land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Hydroform"];
+covers = ["205.1b", "613.4b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "d8b6ea82-da4e-4763-84b1-4caa214ed945" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A attack [$land] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $land];
+}

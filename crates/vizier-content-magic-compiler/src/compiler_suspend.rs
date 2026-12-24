@@ -3,7 +3,7 @@
 use crate::source::SuspendSpec;
 use vizier_content_text::syntax::{SyntaxForm, SyntaxFormRegistry};
 
-use crate::{AbilityAst, AbilityZone, CardCoverage, EffectSpec};
+use crate::CardCoverage;
 
 /// Suspend grants haste on resolution without a printed haste ability.
 pub(super) fn collect_keywords(
@@ -12,26 +12,6 @@ pub(super) fn collect_keywords(
 ) {
     if spec.is_some() {
         keywords.insert("Haste".to_owned());
-    }
-}
-
-pub(super) fn ability(_spec: &SuspendSpec) -> AbilityAst {
-    let trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        crate::TriggerControllerScope::SourceController,
-        crate::SourceTapCondition::Any,
-    );
-    AbilityAst::TriggeredEffects {
-        trigger: Box::new(trigger),
-        active_zones: vec![AbilityZone::Exile],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::ChangeSourceCounters {
-            counter: crate::CounterKind::Time,
-            amount: crate::ResolutionNumberExpression::Constant(-1),
-            maximum: None,
-        }],
-        duration: None,
     }
 }
 

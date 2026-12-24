@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.fantastic-elasticity-sorcery";
+case = "The second mode returns a sorcery card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Fantastic Elasticity"];
+covers = ["700.2a", "702.88a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "67af9477-82b2-459e-8c09-b9a93a1d1c94" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$div]; };
+}

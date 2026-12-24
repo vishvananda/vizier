@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.orzhov-keyrune";
+case = "Orzhov Keyrune pays its own creature ability with two others and attacks as a 1/4 Thrull";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Orzhov Keyrune"];
+covers = ["602.2b", "605.1a", "613.1d", "613.4b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9808c424-0d74-45b8-a092-fd296c6833d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9808c424-0d74-45b8-a092-fd296c6833d2" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9808c424-0d74-45b8-a092-fd296c6833d2" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+}

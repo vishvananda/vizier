@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.cost_branches.inscription_no_mode_unkicked";
+case = "An empty choice of modes needs the kicker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "kicker", "mode"];
+covers = ["107.1c", "601.4", "700.2"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "a5e28749-18ea-4a2b-b7d9-905cf2913d4e" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = []; };
+}

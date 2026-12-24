@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AVR.temporal-mastery";
+case = "Cast for its miracle cost, Temporal Mastery is exiled and its caster takes the turn after this one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Temporal Mastery"];
+covers = ["702.94a", "500.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $low; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "5c58b8e6-c572-461e-893e-a8c05f20ba17" as $second; card oracle "5c58b8e6-c572-461e-893e-a8c05f20ba17" as $card; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_low; }
+}
+
+actions {
+  A cast $div;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

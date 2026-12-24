@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MMQ.cateran-summons";
+case = "Cateran Summons puts a Mercenary card from the library into hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cateran Summons"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "910ff092-7c9d-49d3-a6df-497683e45bbd" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $wanted;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $filler;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $wanted;
+}

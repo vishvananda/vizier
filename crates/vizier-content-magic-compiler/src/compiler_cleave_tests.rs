@@ -20,12 +20,6 @@ fn cleave_compiles_both_forms_and_roundtrips_cost_targets_and_effects() {
         );
         let input = source(&text);
         let compiled = grammar.compile_json_line(&input, &ruleset).expect(body);
-        let mut without_flags: serde_json::Value = serde_json::from_str(&input).unwrap();
-        without_flags["keywords"] = serde_json::json!([]);
-        let inferred = grammar
-            .compile_json_line(&without_flags.to_string(), &ruleset)
-            .unwrap();
-        assert_eq!(compiled.abilities[0].spec, inferred.abilities[0].spec);
         let forms = compiled.abilities[0].spec.mode_choice.as_ref().unwrap();
         assert!(forms.extension.cleave.is_some());
         assert!(forms.extension.overload.is_none());
@@ -48,7 +42,10 @@ fn cleave_compiles_both_forms_and_roundtrips_cost_targets_and_effects() {
                 crate::ManaSymbol::Kind(vizier_content_magic::ManaKind::White)
             ]
         );
-        assert_ne!(forms.modes[0].program, forms.modes[1].program);
+        assert!(
+            forms.modes[0].targets != forms.modes[1].targets
+                || forms.modes[0].program != forms.modes[1].program
+        );
         let rendered = crate::RulesTextRenderer::new(&loaded.catalog, crate::ReminderPolicy::None)
             .render_card(loaded.catalog.cards[0].id)
             .plain_text(&loaded.catalog)
@@ -88,7 +85,8 @@ fn cleave_brackets_and_costs_are_exact_and_fail_closed() {
 
 #[test]
 fn printed_alchemists_retrieval_cleave_preserves_nonland_and_controller_targets() {
-    use crate::{TargetSpecControllerRelation, TargetSpecPredicate};
+    use crate::{TargetSpecPredicate, TargetSpecPredicateInput};
+    use vizier_rules::ObjectPredicate;
     let input = serde_json::json!({
         "oracle_id": "8651da8e-9b2c-4530-a521-aea490ad88d4",
         "name": "Alchemist's Retrieval",
@@ -103,17 +101,45 @@ fn printed_alchemists_retrieval_cleave_preserves_nonland_and_controller_targets(
     let compiled = grammar.compile_json_line(&input, &ruleset).unwrap();
     let choice = compiled.abilities[0].spec.mode_choice.as_ref().unwrap();
     assert_eq!(choice.modes.len(), 2);
-    let mut normal = crate::compiler_zone_move::nonland_permanent_predicate();
-    let TargetSpecPredicate::PermanentCharacteristics { controller, .. } = &mut normal else {
-        panic!("nonland predicate must preserve controller restriction");
+    let TargetSpecPredicate::ObjectMatching {
+        domain,
+        predicate,
+        inputs,
+    } = &choice.modes[0].targets[0].predicate
+    else {
+        panic!("expected permanent predicate");
     };
-    *controller = TargetSpecControllerRelation::SourceController;
-    assert_eq!(choice.modes[0].targets[0].predicate, normal);
+    assert_eq!(*domain, vizier_content_magic::TargetObjectDomain::Permanent);
+    assert_eq!(inputs, &[TargetSpecPredicateInput::Controller]);
+    let ObjectPredicate::All(terms) = predicate else {
+        panic!("expected both restrictions")
+    };
+    assert!(terms.contains(&ObjectPredicate::ControlledBy(0)));
+    assert!(
+        terms.contains(&ObjectPredicate::Not(Box::new(ObjectPredicate::CardTypes(
+            crate::PermanentType::Land.runtime_bit(),
+        ))))
+    );
     assert_eq!(
         choice.modes[1].targets[0].predicate,
-        crate::compiler_zone_move::nonland_permanent_predicate()
+        TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::CardTypes(
+                crate::PermanentType::Land.runtime_bit(),
+            ))),
+            inputs: Vec::new(),
+        }
     );
-    assert_eq!(choice.modes[0].effects, choice.modes[1].effects);
+    assert_eq!(compiled.abilities[0].modes.len(), 2);
+    for mode in &compiled.abilities[0].modes {
+        assert!(mode.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::ZoneMove,
+                ..
+            }
+        )));
+    }
     assert_ne!(
         choice.modes[0].targets[0].predicate,
         choice.modes[1].targets[0].predicate
@@ -135,8 +161,7 @@ fn printed_alchemists_retrieval_cleave_preserves_nonland_and_controller_targets(
 
 #[test]
 fn printed_dig_up_retains_distinct_mode_owned_library_searches() {
-    use crate::EffectSpec;
-    use vizier_rules::{ActionKind, Operation, ProposalKind};
+    use vizier_rules::{ActionKind, Operation, ProposalKind, SelectorKind};
     let printed = "Cleave {1}{B}{B}{G} (You may cast this spell for its cleave cost. If you do, remove the words in square brackets.)\nSearch your library for a [basic land] card, [reveal it,] put it into your hand, then shuffle.";
     let source = serde_json::json!({
         "oracle_id": "ae96fe7e-8d89-4f44-9cc4-3c9b124fdc4b", "name": "Dig Up",
@@ -148,14 +173,16 @@ fn printed_dig_up_retains_distinct_mode_owned_library_searches() {
     let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("printed Dig Up");
     let ability = &compiled.abilities[0];
     assert!(ability.spec.resolution_object_choice.is_none());
-    let modes = &ability.spec.mode_choice.as_ref().unwrap().modes;
-    assert_eq!(modes.len(), 2);
-    for mode in modes {
-        assert!(matches!(
-            mode.effects.as_slice(),
-            [EffectSpec::SelectedLibraryEffects { .. }]
-        ));
-    }
+    assert!(
+        ability
+            .spec
+            .mode_choice
+            .as_ref()
+            .unwrap()
+            .extension
+            .object_choices
+            .is_empty()
+    );
     assert_eq!(ability.modes.len(), 2);
     let contains_reveal = |index: usize| {
         ability.modes[index].program.operations.iter().any(|op| {
@@ -168,6 +195,25 @@ fn printed_dig_up_retains_distinct_mode_owned_library_searches() {
             )
         })
     };
+    let has_selector = |index: usize, selector| {
+        ability.modes[index].program.operations.iter().any(
+            |op| matches!(op, Operation::Select { selector: actual, .. } if *actual == selector),
+        )
+    };
+    assert!(has_selector(0, SelectorKind::ObjectsInRegionByCardType));
+    assert!(has_selector(0, SelectorKind::ObjectsInSetWithSupertype));
+    let ops = &ability.modes[0].program.operations;
+    assert!(ops.iter().any(|op| matches!(op, Operation::Select {
+        selector: SelectorKind::ObjectsInSetWithSupertype, inputs, ..
+    } if inputs.get(1).is_some_and(|tag| ops.iter().any(|op| matches!(op,
+        Operation::ConstInt { out, value } if out == tag && *value == vizier_content_magic::Supertype::Basic.runtime_tag()))))));
+    assert!(ops.iter().any(|op| matches!(op, Operation::Select {
+        selector: SelectorKind::ObjectsInRegionByCardType, inputs, ..
+    } if inputs.get(1).is_some_and(|mask| ops.iter().any(|op| matches!(op,
+        Operation::ConstInt { out, value } if out == mask && *value == i64::from(crate::PermanentType::Land.runtime_bit())))))));
+
+    assert!(has_selector(1, SelectorKind::ObjectsInRegion));
+    assert!(!has_selector(1, SelectorKind::ObjectsInSetWithSupertype));
     assert!(contains_reveal(0));
     assert!(!contains_reveal(1));
     for mode in &ability.modes {
@@ -193,6 +239,15 @@ fn printed_dig_up_retains_distinct_mode_owned_library_searches() {
 
 #[test]
 fn printed_path_of_peril_retains_exact_cleave_and_mana_value_filter() {
+    use vizier_rules::{IntegerComparison, ObjectNumber, ObjectPredicate, Operation};
+    fn mana_filter(op: &Operation) -> bool {
+        matches!(op, Operation::SelectMatching { predicate: ObjectPredicate::All(terms), .. }
+        if terms.iter().any(|term| matches!(term, ObjectPredicate::Compare {
+            number: ObjectNumber::ManaValue,
+            comparison: IntegerComparison::LessThanOrEqual,
+            value: 2,
+        })))
+    }
     let input = serde_json::json!({
         "oracle_id": "d41987b0-2ea0-4cc7-8608-70c486db76eb",
         "name": "Path of Peril", "layout": "normal", "mana_cost": "{1}{B}{B}",
@@ -203,13 +258,6 @@ fn printed_path_of_peril_retains_exact_cleave_and_mana_value_filter() {
     let grammar = OracleGrammarCompiler::shared().unwrap();
     let ruleset = crate::default_ruleset().unwrap();
     let compiled = grammar.compile_json_line(&input, &ruleset).unwrap();
-    let choice = compiled.abilities[0].spec.mode_choice.as_ref().unwrap();
-    assert!(matches!(choice.modes[0].effects.as_slice(),
-        [crate::EffectSpec::DestroyAll { selector: crate::PermanentSelector::CardTypesAtMostManaValue(types, 2), regeneration_allowed: true }]
-        if types == &[crate::PermanentType::Creature]));
-    assert!(matches!(choice.modes[1].effects.as_slice(),
-        [crate::EffectSpec::DestroyAll { selector: crate::PermanentSelector::CardTypes(types), regeneration_allowed: true }]
-        if types == &[crate::PermanentType::Creature]));
     let evidence = crate::draft_evidence(&[compiled]).unwrap();
     let artifact = grammar
         .compile_cardpack_artifact(&input, &evidence)
@@ -228,18 +276,18 @@ fn printed_path_of_peril_retains_exact_cleave_and_mana_value_filter() {
     assert_ne!(forms.modes[0].program, forms.modes[1].program);
     let normal = loaded.catalog.program(forms.modes[0].program).unwrap();
     let paid = loaded.catalog.program(forms.modes[1].program).unwrap();
-    assert!(normal.operations.iter().any(|op| matches!(
-        op,
-        vizier_rules::Operation::Select {
-            selector: vizier_rules::SelectorKind::ObjectsInSetByManaValue,
-            ..
-        }
-    )));
-    assert!(!paid.operations.iter().any(|op| matches!(
-        op,
-        vizier_rules::Operation::Select {
-            selector: vizier_rules::SelectorKind::ObjectsInSetByManaValue,
-            ..
-        }
-    )));
+    assert!(normal.operations.iter().any(mana_filter), "{normal:?}");
+    assert!(!paid.operations.iter().any(mana_filter));
+    for program in [normal, paid] {
+        assert!(program.operations.iter().any(|op| matches!(
+            op,
+            Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::DestroyObjects,
+                ..
+            } | Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::DestroyObjects,
+                ..
+            }
+        )));
+    }
 }

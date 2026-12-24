@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMU.elvish-hydromancer";
+case = "The unkicked Hydromancer makes nothing and the kicked one makes one token copy of its controller's creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Elvish Hydromancer"];
+covers = ["702.33a", "603.4", "707.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 7 };
+  mana B = {  };
+  card oracle "9a708f82-a4a1-47f9-8ff3-65608269eebd" as $plain { owner = A; zone = hand; }
+  card oracle "9a708f82-a4a1-47f9-8ff3-65608269eebd" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

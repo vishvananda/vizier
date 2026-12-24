@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ONS.ebonblade-reaper";
+case = "Ebonblade Reaper halves its controller life on attack and the damaged player life on combat damage, and another copy morphs and turns face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Ebonblade Reaper"];
+covers = ["702.37a", "702.37e", "508.1m", "510.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 15; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "86fd4652-a629-429a-bf95-0b8724708a71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86fd4652-a629-429a-bf95-0b8724708a71" as $morph { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 3;
+  A activate $morph ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

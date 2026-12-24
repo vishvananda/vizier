@@ -5,8 +5,16 @@
   "collector_numbers": [
     "45"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_scry",
+    "foundation.library_top.defending_library_bottom"
+  ],
+  "set_cases": [
+    "set.STH.thalakos-deceiver",
+    "set.STH.thalakos-deceiver-block",
+    "set.STH.thalakos-deceiver-keep",
+    "set.STH.thalakos-deceiver-shadow-block"
+  ]
 }

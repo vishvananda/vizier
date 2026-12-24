@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.replacements3.altered_ego_enters_with_x_counters";
+case = "Altered Ego enters as a copy with X additional +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "copy", "replacement-effect", "enters-battlefield", "counters", "boundary:recipient-root-order"];
+covers = ["107.3m", "614.1c", "707.5"];
+
+state {
+  card oracle "7c35f3fd-c64e-4944-a4d5-37ce916d23c3" as $ego { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = battlefield; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+}
+
+actions {
+  A cast $ego choosing { variable x = 2; };
+  A choose for $ego choice 0 = $bears;
+}

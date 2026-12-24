@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FDN.teach-by-example-sorcery";
+case = "Teach by Example also copies the next sorcery, and the copy keeps the old target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Teach by Example"];
+covers = ["603.7", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, colorless: 4 };
+  card oracle "d85ba214-fa05-44ca-a7f9-ab2c5dc07962" as $card { owner = A; zone = hand; }
+  card oracle "c2c25406-e84a-47b0-8a46-fe60f9b0cffa" as $kiss { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $kiss targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

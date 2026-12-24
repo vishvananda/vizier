@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SNC.civil-servant";
+case = "A vigilant Civil Servant taps another Citizen for plus one power and lifelink, while a second Servant declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Civil Servant"];
+covers = ["603.2", "608.2d", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "232e16f4-32ae-4f42-a377-6bdebc9a06c7" as $a_servant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "232e16f4-32ae-4f42-a377-6bdebc9a06c7" as $z_servant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fcb1c1c-6157-4955-b899-e8a8b337d188" as $m_citizen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9439d6eb-4c10-451d-85c4-3752611c671c" as $greyfax { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a_servant, $z_servant] at B hold;
+  A choose for $a_servant choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $z_servant choice 0 = false;
+  A pass priority; B pass priority;
+  A choose for $a_servant choice 0 = true;
+  A choose for $a_servant choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

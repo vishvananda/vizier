@@ -5,8 +5,15 @@
   "collector_numbers": [
     "145"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.KTK.roar-of-challenge",
+    "set.KTK.roar-of-challenge-one",
+    "set.KTK.roar-of-challenge-small"
+  ]
 }

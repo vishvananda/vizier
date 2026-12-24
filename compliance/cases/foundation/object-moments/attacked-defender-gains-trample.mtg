@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.object_moments.attacked_defender_gains_trample";
+case = "Guardian of the Ages loses defender when its controller is attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-moments", "persistence:object-moments-attacked-defender-gains-trample"];
+covers = ["603.4", "508.1", "702.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "1bf88f66-b673-4652-981b-3ea5d28f5c29" as $guardian { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next { owner = A; zone = library; }
+}
+
+actions {
+  B attack [$raider] at A hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A block [];
+  A attack [$guardian] at B hold;
+  B block [];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.scales-of-shale";
+case = "Scales of Shale costs one less with one Lizard and gives an attacking creature two power, lifelink and indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Scales of Shale"];
+covers = ["702.41a", "702.15b", "702.12b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "655a2b78-6a6c-4b9e-b7c0-48d3768978f5" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6fd9ece7-366f-45c7-a8ea-edb4ca637a06" as $herbalist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c30147a-1131-402e-bdaf-9006b1022b83" as $sailback { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sailback -> $bear];
+  A cast $card targeting $bear;
+}

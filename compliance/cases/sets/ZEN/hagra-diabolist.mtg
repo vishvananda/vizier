@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ZEN.hagra-diabolist";
+case = "Hagra Diabolist drains the number of own Allies for itself and another Ally unless declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Hagra Diabolist"];
+covers = ["603.6a", "608.2h", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5, green: 1, white: 2 };
+  mana B = {};
+  card oracle "5e2c1e0e-0a10-416a-9b50-96ee0cbbc24e" as $card { owner = A; zone = hand; }
+  card oracle "841b1010-a7d3-415e-b76d-7b50fea909cb" as $puma { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $declined { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $plain;
+  A cast $ally;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $declined;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

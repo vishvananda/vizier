@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLS.arctic-merfolk-mine";
+case = "An own creature can be returned to pay the same kicker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Arctic Merfolk"];
+covers = ["702.33a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "c56671e1-28a6-40c3-bad5-b5e617ddb7da" as $card { owner = A; zone = hand; }
+  card oracle "c56671e1-28a6-40c3-bad5-b5e617ddb7da" as $plain { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A cast $plain choosing { choice 0 = true; return = [$bear]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.howl-of-the-hunt-vigilance";
+case = "The creature with Howl of the Hunt attacks without becoming tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Howl of the Hunt"];
+covers = ["702.20b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "22fe038e-033e-4632-a0d7-116492cded83" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A attack [$host] at B;
+}

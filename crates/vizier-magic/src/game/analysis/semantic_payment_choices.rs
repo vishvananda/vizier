@@ -51,6 +51,9 @@ pub(super) fn answers(
     if request.kicker_available {
         choices.push(SemanticPaymentAnswer::Kick);
     }
+    if request.second_kicker_available {
+        choices.push(SemanticPaymentAnswer::KickSecond);
+    }
     choices.extend(
         request
             .replicate_available
@@ -125,6 +128,16 @@ pub(super) fn command(
                 .iter()
                 .map(|handle| context.object(*handle))
                 .collect::<Result<_, _>>()?,
+            counters: selection
+                .counters
+                .iter()
+                .map(|offer| {
+                    Ok(crate::state::CounterPick {
+                        object: context.object(offer.object)?,
+                        kind: offer.kind,
+                    })
+                })
+                .collect::<Result<_, SimulationError>>()?,
         }),
         SemanticPaymentAnswer::Teamwork => {
             if !request.teamwork_available.is_available() {
@@ -137,6 +150,12 @@ pub(super) fn command(
                 return Err(SimulationError::InvalidAction);
             }
             ManaPaymentChoice::Bargain
+        }
+        SemanticPaymentAnswer::KickSecond => {
+            if !request.second_kicker_available {
+                return Err(SimulationError::InvalidAction);
+            }
+            ManaPaymentChoice::KickSecond
         }
         SemanticPaymentAnswer::Kick => {
             if !request.kicker_available {

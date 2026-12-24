@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.S99.psychic-transfer";
+case = "A difference of six exchanges nothing and a difference of five exchanges the life totals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:S99", "Psychic Transfer"];
+covers = ["119.7", "701.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 8, green: 1 };
+  mana B = {};
+  player A { life = 4; }
+  player B { life = 10; }
+  card oracle "5554d422-6513-4c7e-866d-9d5f0403fc80" as $t1 { owner = A; zone = hand; }
+  card oracle "5554d422-6513-4c7e-866d-9d5f0403fc80" as $t2 { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $t1 targeting B;
+  A cast $sting targeting B;
+  A cast $t2 targeting B;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DGM.scion-of-vitu-ghazi";
+case = "Scion cast from hand makes a flying Bird and populates it, and both Birds can block flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Scion of Vitu-Ghazi"];
+covers = ["603.4", "111.3", "701.36a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a34c4d5c-6ecb-4da2-8734-a2f3d35cfe8b" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $al2; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$o1, $o2] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $o1, $created_token_2 -> $o2];
+}

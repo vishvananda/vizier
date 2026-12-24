@@ -16,6 +16,7 @@ pub(crate) fn encode_combat(value: &CombatState) -> wire::CombatState {
         phase_owner,
         attacking_players,
         defending_players,
+        declared_defenders,
         player_attacks,
         had_attackers,
         stage,
@@ -36,6 +37,11 @@ pub(crate) fn encode_combat(value: &CombatState) -> wire::CombatState {
             .copied()
             .map(encode_player)
             .collect(),
+        declared_defenders: declared_defenders
+            .iter()
+            .copied()
+            .map(encode_player)
+            .collect(),
         player_attacks: player_attacks
             .iter()
             .map(|(attacker, defender)| wire::PlayerAttack {
@@ -47,7 +53,7 @@ pub(crate) fn encode_combat(value: &CombatState) -> wire::CombatState {
         stage: encode_combat_stage(*stage),
         attackers: attackers.iter().map(encode_attacker_assignment).collect(),
         blockers: blockers.iter().map(encode_blocker_assignment).collect(),
-        damage_step: damage_step.as_ref().map(encode_damage_step),
+        damage_step: damage_step.as_deref().map(encode_damage_step),
     }
 }
 
@@ -194,6 +200,11 @@ pub(crate) fn decode_combat(value: wire::CombatState) -> Result<CombatState, Wir
             .into_iter()
             .map(decode_player)
             .collect(),
+        declared_defenders: value
+            .declared_defenders
+            .into_iter()
+            .map(decode_player)
+            .collect(),
         player_attacks: value
             .player_attacks
             .into_iter()
@@ -216,7 +227,11 @@ pub(crate) fn decode_combat(value: wire::CombatState) -> Result<CombatState, Wir
             .into_iter()
             .map(decode_blocker_assignment)
             .collect::<Result<_, WireError>>()?,
-        damage_step: value.damage_step.map(decode_damage_step).transpose()?,
+        damage_step: value
+            .damage_step
+            .map(decode_damage_step)
+            .transpose()?
+            .map(Box::new),
     })
 }
 
@@ -367,6 +382,8 @@ pub(crate) fn encode_attack_origin(value: AttackOrigin) -> i32 {
         AttackOrigin::Declared => wire::AttackOrigin::Declared as i32,
         AttackOrigin::PutAttacking => wire::AttackOrigin::PutAttacking as i32,
         AttackOrigin::EffectMadeAttacking => wire::AttackOrigin::EffectMadeAttacking as i32,
+        AttackOrigin::PutAttackingStated => wire::AttackOrigin::PutAttackingStated as i32,
+        AttackOrigin::PutAttackingSide => wire::AttackOrigin::PutAttackingSide as i32,
     }
 }
 
@@ -375,6 +392,8 @@ pub(crate) fn decode_attack_origin(value: i32) -> Result<AttackOrigin, WireError
         Ok(wire::AttackOrigin::Declared) => Ok(AttackOrigin::Declared),
         Ok(wire::AttackOrigin::PutAttacking) => Ok(AttackOrigin::PutAttacking),
         Ok(wire::AttackOrigin::EffectMadeAttacking) => Ok(AttackOrigin::EffectMadeAttacking),
+        Ok(wire::AttackOrigin::PutAttackingStated) => Ok(AttackOrigin::PutAttackingStated),
+        Ok(wire::AttackOrigin::PutAttackingSide) => Ok(AttackOrigin::PutAttackingSide),
         Ok(wire::AttackOrigin::Unspecified) | Err(_) => Err(WireError::new(
             super::super::WireErrorKind::UnknownEnum,
             "attacker.origin",

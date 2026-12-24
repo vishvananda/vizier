@@ -8,8 +8,15 @@
     "86",
     "456"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.LTC.owyn-shieldmaiden",
+    "set.LTC.owyn-shieldmaiden-five",
+    "set.LTC.owyn-shieldmaiden-theirs"
+  ]
 }

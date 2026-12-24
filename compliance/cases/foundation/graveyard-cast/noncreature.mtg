@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.graveyard_cast.noncreature";
+case = "A noncreature spell lets the caster return Shambling Cie’th";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "cast", "trigger", "graveyard", "optional-payment", "persistence:graveyard-cast-noncreature"];
+covers = ["108.4a", "113.6m", "118.12", "601.2i", "603.3a"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "d3f4aa87-a89e-43f8-abc3-712e6bf08889" as $observer { owner = A; zone = graveyard; }
+  card oracle "d3f4aa87-a89e-43f8-abc3-712e6bf08889" as $opposing { owner = B; zone = graveyard; }
+  card oracle "3c756eda-4fc1-4766-99be-32d8c9f35262" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A payment auto;
+}

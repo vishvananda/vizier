@@ -248,6 +248,8 @@ fn plan_with_choice_players(
         }
         if stage == Stage::Hands {
             let preview = BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: Vec::new(),
                 before_zone_change_batches: batches.clone(),

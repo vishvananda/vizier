@@ -5,8 +5,15 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat-participation.attack-only-form-rejects-solo-attack",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.VOW.militia-rallier",
+    "set.VOW.militia-rallier-alone",
+    "set.VOW.militia-rallier-together"
+  ]
 }

@@ -5,7 +5,9 @@ use super::trigger_order::{
 use crate::VisibleTriggerOrderDecision;
 use std::collections::BTreeSet;
 
+use crate::wire::target_relation_rule;
 use vizier_core::{DecisionId, EventSeq, StateRevision};
+use vizier_magic::{TargetGroupRelation, VisibleTarget};
 use vizier_protocol::vizier::{core::v1 as core, mtg::v2 as wire};
 
 use super::client_projection_mode::{decode_mode_decision, encode_mode_decision};
@@ -24,8 +26,9 @@ pub(super) use super::client_rules_text_projection::{
 };
 use super::{
     WireError, decode_basic_land_type, decode_card_id, decode_damage_interception_kind,
-    decode_mana_kind, decode_player, encode_basic_land_type, encode_card_id,
-    encode_damage_interception_kind, encode_mana_kind, encode_player, encode_rule_tag, required,
+    decode_mana_kind, decode_mana_pick, decode_player, encode_basic_land_type, encode_card_id,
+    encode_damage_interception_kind, encode_mana_kind, encode_pick_combination, encode_pick_kind,
+    encode_player, encode_rule_tag, required,
 };
 use crate::state::{CombatStage, EndReason, PhaseKind, RuleTag, StepKind, ZoneKind};
 use crate::{
@@ -506,6 +509,7 @@ fn encode_payment_decision(value: &VisibleManaPaymentDecision) -> wire::TypedDec
                 assist_maximum: value.assist_maximum,
                 teamwork_available: value.teamwork_available.tag(),
                 kicker_available: value.kicker_available,
+                second_kicker_available: value.second_kicker_available,
                 replicate_available: value
                     .replicate_available
                     .iter()
@@ -535,6 +539,9 @@ fn encode_payment_decision(value: &VisibleManaPaymentDecision) -> wire::TypedDec
                             value: offer.object,
                         }),
                         label: offer.label.clone(),
+                        counter: offer
+                            .counter
+                            .map(|kind| wire::CounterKindId { value: kind.0 }),
                     })
                     .collect(),
                 suggested_sources: value
@@ -584,7 +591,8 @@ fn encode_mana_source_offer(value: &VisibleManaSourceOffer) -> wire::ManaSourceO
         output: value.output.clone(),
         restriction: value.restriction.clone(),
         ability_ordinal: value.ability_ordinal,
-        mana_kind: value.mana_kind.map(encode_mana_kind),
+        mana_kind: encode_pick_kind(value.mana_kind),
+        mana_combination: encode_pick_combination(value.mana_kind),
         counter_payment_limit: value.counter_payment_limit,
         counter_payment_base: value.counter_payment_base,
         sacrifice: value.sacrifice.map(|value| core::ViewHandle { value }),
@@ -606,7 +614,7 @@ fn decode_mana_source_offer(
         effect_handle: source.effect_handle.map(vizier_magic::SemanticEffectHandle),
         special_source: None,
         ability_ordinal: source.ability_ordinal,
-        mana_kind: source.mana_kind.map(decode_mana_kind).transpose()?,
+        mana_kind: decode_mana_pick(source.mana_kind, source.mana_combination)?,
         counter_payment_limit: source.counter_payment_limit,
         sacrifice: source.sacrifice.map(|value| value.value),
         counter_payment_base: source.counter_payment_base,
@@ -1099,6 +1107,7 @@ fn decode_payment_decision(
             }
         },
         kicker_available: payment.kicker_available,
+        second_kicker_available: payment.second_kicker_available,
         replicate_available: payment
             .replicate_available
             .into_iter()
@@ -1144,6 +1153,9 @@ fn decode_payment_decision(
                     id: required(offer.offer_id, "payment.sacrifice.offer_id")?.value,
                     object: required(offer.object, "payment.sacrifice.object")?.value,
                     label: offer.label,
+                    counter: offer
+                        .counter
+                        .map(|kind| crate::state::CounterKindId(kind.value)),
                 })
             })
             .collect::<Result<_, WireError>>()?,
@@ -1254,9 +1266,42 @@ pub(super) fn encode_target_group(value: &TargetGroupRequest) -> wire::TargetGro
                     .collect(),
             })
             .collect(),
+        relations: value.relations.iter().map(encode_viewer_relation).collect(),
         prompt: value.prompt.clone(),
         division_total: value.division_total,
     }
+}
+
+fn encode_viewer_relation(
+    value: &TargetGroupRelation<VisibleTarget>,
+) -> wire::ViewerTargetRelation {
+    let Ok((rule, limit, other_group, members)) =
+        target_relation_rule::split(value, |target, values| {
+            Ok::<_, std::convert::Infallible>(wire::ViewerTargetRelationMember {
+                target: Some(super::projection::encode_visible_target(*target)),
+                values,
+            })
+        });
+    wire::ViewerTargetRelation {
+        rule,
+        limit,
+        other_group,
+        members,
+    }
+}
+
+fn decode_viewer_relation(
+    value: wire::ViewerTargetRelation,
+) -> Result<TargetGroupRelation<VisibleTarget>, WireError> {
+    target_relation_rule::join(
+        (value.rule, value.limit, value.other_group),
+        value.members,
+        |member| {
+            let target = target_relation_rule::present(member.target)?;
+            let target = super::projection::decode_visible_target(target)?;
+            Ok((target, member.values))
+        },
+    )
 }
 
 pub(super) fn decode_target_group(
@@ -1284,6 +1329,11 @@ pub(super) fn decode_target_group(
                     .map(super::projection::decode_visible_target)
                     .collect()
             })
+            .collect::<Result<_, _>>()?,
+        relations: value
+            .relations
+            .into_iter()
+            .map(decode_viewer_relation)
             .collect::<Result<_, _>>()?,
         prompt: value.prompt,
         division_total: value.division_total,

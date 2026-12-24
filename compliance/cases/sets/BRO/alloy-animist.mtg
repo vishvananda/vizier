@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.alloy-animist";
+case = "Alloy Animist turns a noncreature artifact into a four four artifact creature that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Alloy Animist"];
+covers = ["602.2b", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4acacdd2-a736-43a2-ad67-891b9bd124f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $crypt;
+  A attack [$crypt] at B;
+}

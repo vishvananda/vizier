@@ -6,8 +6,16 @@
     "116",
     "324"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.TLA.raven-eagle",
+    "set.TLA.raven-eagle-attack",
+    "set.TLA.raven-eagle-block",
+    "set.TLA.raven-eagle-unblocked"
+  ]
 }

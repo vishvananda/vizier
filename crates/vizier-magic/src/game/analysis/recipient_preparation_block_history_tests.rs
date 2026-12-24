@@ -152,7 +152,7 @@ fn blocked_fixture(opponent: &str, deathtouch: bool) -> Fixture {
         .engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|ability| ability.mana_kind == Some(ManaKind::Green))
+        .find(|ability| ability.mana_kind == Some(ManaKind::Green.into()))
         .unwrap();
     driver.commit(
         &mut fixture.engine,

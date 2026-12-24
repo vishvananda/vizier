@@ -7,11 +7,15 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::SemanticEffectBinder;
-use crate::state::{HistoryFact, HistoryFactKind, HistorySpan, MagicEventKind, ObjectReference};
+use crate::state::{
+    HistoryFact, HistoryFactKind, HistoryMove, HistorySpan, LastKnownId, MagicEventKind,
+    ObjectReference,
+};
 use crate::{MagicEngine, SemanticObjectReference, SemanticTurn, SimulationError};
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::HistoryZone;
 
 /// A fact of the rules history in a recipient's graph.
 pub type SemanticHistoryFact = HistoryFact<SemanticObjectReference, SemanticTurn, ()>;
@@ -26,18 +30,33 @@ pub(super) fn export(
     let viewer = closure.context.view.viewer;
     let disclosure =
         crate::game::recipient_history_source::GraphHistoryDisclosure::new(engine, viewer);
+    let named = named_objects(closure);
     let mut exported = Vec::new();
-    for fact in engine
+    let mut facts = engine
         .state
         .active_instance()
         .rules_history
         .facts
         .iter()
-        .filter(|fact| fact.flow == flow && (fact.span == HistorySpan::Game || fact.turn == turn))
-    {
+        .filter(|fact| fact.flow == flow && (fact.span == HistorySpan::Game || fact.turn == turn));
+    while let Some(fact) = facts.next() {
         let error = Cell::new(None);
+        let moved = if let HistoryFactKind::Moved {
+            object: Some(object),
+            change,
+        } = &fact.kind
+        {
+            let later = facts.clone().map(|fact| &fact.kind);
+            Some(move_subject(engine, &named, object, change, later))
+        } else {
+            None
+        };
         let known = fact.map_known(
             |reference| {
+                let reference = match &moved {
+                    Some(subject) => subject.as_ref()?,
+                    None => reference,
+                };
                 if !disclosure.visible(engine, reference) {
                     return None;
                 }
@@ -73,6 +92,46 @@ pub(super) fn export(
     Ok(exported)
 }
 
+/// The departed objects that something other than the history names.
+fn named_objects(closure: &super::Closure<'_>) -> BTreeMap<ObjectId, LastKnownId> {
+    let query = closure.engine.rules_query();
+    closure
+        .past
+        .keys()
+        .filter_map(|id| query.last_known(*id).map(|row| (row.object.id, *id)))
+        .collect()
+}
+
+/// The object that tells a move from the move of "another" one. A move that no
+/// program can name keeps its characteristics without a snapshot. A spell that
+/// became a permanent is named by that permanent (rule 400.7), because a
+/// rebuilt root does not keep the succession of its objects.
+fn move_subject<'a>(
+    engine: &MagicEngine,
+    named: &BTreeMap<ObjectId, LastKnownId>,
+    object: &ObjectReference,
+    change: &HistoryMove,
+    later: impl Iterator<Item = &'a HistoryFactKind>,
+) -> Option<ObjectReference> {
+    let query = engine.rules_query();
+    let retained = |object| named.get(&object).copied().map(ObjectReference::LastKnown);
+    let moved = query.reference_object(object)?.id;
+    let permanent = (change.to == Some(HistoryZone::Stack))
+        .then(|| crate::game::filtered_history::resolved_permanent(query, object, later))
+        .flatten()
+        .and_then(|permanent| {
+            if query.object(permanent).is_some() {
+                Some(ObjectReference::Live(permanent))
+            } else {
+                retained(permanent)
+            }
+        });
+    permanent.or_else(|| match object {
+        ObjectReference::Live(_) => Some(object.clone()),
+        ObjectReference::LastKnown(_) => retained(moved),
+    })
+}
+
 /// The history change that installs `facts` in the engine's active flow.
 ///
 /// # Errors
@@ -86,6 +145,7 @@ pub fn reconstruct(
     let flow = engine.active_flow_id();
     let before = engine.state.active_instance().rules_history.clone();
     let mut after = before.clone();
+    crate::game::starting_player::forget_setup(&mut after);
     for fact in facts {
         let turn = binder.turn(fact.turn)?;
         let mut mapped = fact.try_map(

@@ -1,14 +1,17 @@
 //! Reins-style return and reattach when the enchanted creature dies.
 
+#[cfg(test)]
+use crate::AbilityAst;
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectRecipient, EffectSpec,
-    ObjectSetSelector, PermanentType, TriggerControllerScope, TriggerPlayer, TriggerSubject,
-    ZoneChangeReasonFilter,
+    AbilityKind, AbilitySpec, AbilityZone, EffectRecipient, EffectSpec, ObjectSetSelector,
+    PermanentType, TriggerControllerScope, TriggerPlayer, TriggerSubject, ZoneChangeReasonFilter,
 };
 use vizier_rules::{Program, RegionKind};
 
+#[cfg(test)]
 const MECHANIC: &str = "attachment.shared_type_recovery";
 
+#[cfg(test)]
 pub(crate) fn shared_type_return() -> (AbilityAst, &'static str, &'static str) {
     let effect = EffectSpec::MayAttachObject {
         player: TriggerPlayer::AbilityController,

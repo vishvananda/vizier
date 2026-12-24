@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.costs.flashback_sacrifice";
+case = "A flashback cost without mana sacrifices a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "costs", "flashback"];
+covers = ["118.9", "701.21a", "702.34a"];
+
+state {
+  card oracle "e48891e3-30a2-4fc8-a858-cec33c6e4ab5" as $spell { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting B choosing { sacrifice = $land; };
+}

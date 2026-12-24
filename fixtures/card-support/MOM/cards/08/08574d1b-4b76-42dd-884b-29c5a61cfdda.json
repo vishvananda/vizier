@@ -5,8 +5,20 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.MOM.seraph-of-new-capenna",
+    "set.MOM.seraph-of-new-capenna-alone",
+    "set.MOM.seraph-of-new-capenna-artifact",
+    "set.MOM.seraph-of-new-capenna-back-block",
+    "set.MOM.seraph-of-new-capenna-back-open",
+    "set.MOM.seraph-of-new-capenna-decline",
+    "set.MOM.seraph-of-new-capenna-front-block",
+    "set.MOM.seraph-of-new-capenna-front-open"
+  ]
 }

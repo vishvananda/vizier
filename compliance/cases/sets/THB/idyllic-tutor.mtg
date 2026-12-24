@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.THB.idyllic-tutor";
+case = "Idyllic Tutor finds an enchantment card and neither a creature card nor an artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Idyllic Tutor"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "57c9ff89-dd30-467b-bb3e-499eeea8cb94" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = library; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $expl { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

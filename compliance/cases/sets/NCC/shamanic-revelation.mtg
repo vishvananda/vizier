@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.shamanic-revelation";
+case = "Three creatures of A draw three cards and the two with power four gain eight life, and creatures of B count for neither";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Shamanic Revelation"];
+covers = ["608.2c", "121.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "d1d171de-1c6d-4fb9-817a-9c689c709f3d" as $card { owner = A; zone = hand; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $big1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $big2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $their1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $card;
+}

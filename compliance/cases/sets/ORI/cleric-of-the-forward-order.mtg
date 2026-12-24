@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ORI.cleric-of-the-forward-order";
+case = "The entering Cleric counts itself and the other Cleric of its controller, not another creature and not the Cleric of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Cleric of the Forward Order"];
+covers = ["603.6a", "608.2h", "119.3", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $card { owner = A; zone = hand; }
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84a2a592-0e31-434f-b3b4-f2013d86f29d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

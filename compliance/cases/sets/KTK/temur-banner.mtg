@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KTK.temur-banner";
+case = "Three copies of Temur Banner make its three colors to pay for the ability of a fourth, which is sacrificed to draw exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Temur Banner"];
+covers = ["605.1a", "602.2b", "701.21a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a35f23d-f59a-4677-9736-035c60c22a2b" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "8a35f23d-f59a-4677-9736-035c60c22a2b" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "8a35f23d-f59a-4677-9736-035c60c22a2b" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "8a35f23d-f59a-4677-9736-035c60c22a2b" as $third { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $below;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $top;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

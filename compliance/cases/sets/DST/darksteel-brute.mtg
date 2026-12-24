@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.darksteel-brute";
+case = "Darksteel Brute becomes a 2/2 Beast artifact creature, attacks, and survives six damage from its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Darksteel Brute"];
+covers = ["702.12b", "613.1d", "602.2b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "4f7d2774-2aec-4992-b35b-e03265e517af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

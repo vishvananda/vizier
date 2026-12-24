@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LGN.hunter-sliver";
+case = "An attacking Sliver provokes a tapped creature, which untaps and blocks it, while an attacking Bear provokes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Hunter Sliver"];
+covers = ["702.39a", "508.1m", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f28b2ebe-49ef-4585-9bf2-7340abf3f0d3" as $hunter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54d65915-3833-4e4d-a066-37ae9507846f" as $venser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$venser, $bears] at B hold;
+  A choose for $venser choice 0 = $t1;
+  A pass priority;
+  B pass priority;
+  A choose for $venser choice 0 = true;
+  B block [$t1 -> $venser];
+}

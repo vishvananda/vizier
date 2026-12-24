@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.WWK.cosi-s-ravager";
+case = "Only the lands of its controller trigger one optional damage to a player or a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Cosi's Ravager"];
+covers = ["603.2", "603.3d", "608.2d", "120.3c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1253de62-6218-401c-9d98-a5ec8617e0d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $ascout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bscout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A pass priority;
+  B activate $bscout ability printed 1;
+  B choose for $bscout choice 0 = true;
+  B choose for $bscout choice 0 = $bl;
+  A play $l1;
+  A choose for $card choice 0 = $walker;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $ascout ability printed 1;
+  A choose for $ascout choice 0 = true;
+  A choose for $ascout choice 0 = $l2;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+}

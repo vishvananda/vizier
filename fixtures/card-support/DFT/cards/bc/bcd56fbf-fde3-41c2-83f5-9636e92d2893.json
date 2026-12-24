@@ -8,8 +8,17 @@
     "428",
     "532"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.DFT.bulwark-ox",
+    "set.DFT.bulwark-ox-hexproof",
+    "set.DFT.bulwark-ox-no-counter",
+    "set.DFT.bulwark-ox-sacrifice",
+    "set.DFT.bulwark-ox-unsaddled"
+  ]
 }

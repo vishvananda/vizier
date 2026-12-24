@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ALL.helm-of-obedience-one";
+case = "With X equal to one the same activation is legal and mills one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Helm of Obedience"];
+covers = ["107.3a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "16cadebf-c484-41f8-9e38-5c2c528f5b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $land { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $under; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first; }
+}
+
+actions {
+  A play $land;
+  A activate $card ability printed 1 choosing { variable x = 1; target_group 1 = [B]; };
+}

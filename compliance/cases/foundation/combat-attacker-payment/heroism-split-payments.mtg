@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.combat-attacker-payment.heroism-split-payments";
+case = "Heroism prevents only the declined attacker's damage when a second attacker pays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Heroism", "optional-payment", "combat", "damage-prevention", "persistence:combat-attacker-prevention", "boundary:recipient-root-order"];
+covers = ["508.1", "510.2", "608.2c", "608.2e", "615.1a", "615.7"];
+
+state {
+  card "Heroism" as $heroism { owner = B; controller = B; zone = battlefield; }
+  card "Eager Cadet" as $white { owner = B; controller = B; zone = battlefield; }
+  card "Barbarian Horde" as $large { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mons's Goblin Raiders" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Mountain" as $one { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $two { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $three { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$large, $small] at B hold;
+  A pass priority;
+  B activate $heroism ability printed 1 hold choosing { sacrifice = $white; };
+  B pass priority;
+  A pass priority;
+  A choose for $heroism choice 0 = $large;
+  A payment cancel;
+  checkpoint;
+  A payment auto;
+  B block [];
+}

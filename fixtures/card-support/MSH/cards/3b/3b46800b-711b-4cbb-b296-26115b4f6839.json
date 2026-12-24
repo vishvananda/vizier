@@ -5,8 +5,15 @@
   "collector_numbers": [
     "120"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.MSH.visions-of-villainy",
+    "set.MSH.visions-of-villainy-full-price",
+    "set.MSH.visions-of-villainy-no-villain"
+  ]
 }

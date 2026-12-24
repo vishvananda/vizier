@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.ring.mutate_watcher_counts_the_creature";
+case = "A watcher of mutations puts its counter on the creature that mutated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ring"];
+covers = ["702.140d", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9875cb1b-d67e-4ac4-8c16-164f28d4e4d4" as $symbiote { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b718d21-6873-4613-ad15-660d30527fcd" as $octopus { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $octopus choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $octopus choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

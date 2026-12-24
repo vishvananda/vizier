@@ -1,7 +1,9 @@
 use vizier_content_magic::{AbilityKind, ManaColor, PermanentType, StaticTargetingOrigin};
-use vizier_core::ObjectId;
+use vizier_core::{ObjectId, PlayerId};
 
 use super::EngineFault;
+use super::evaluator::{PredicateInput, predicate_holds};
+use super::query::RulesQuery;
 use crate::CardPack;
 use crate::state::{
     BLOCKED_THIS_TURN_DESIGNATION, CharacteristicRules, CurrentCharacteristics, MagicState,
@@ -45,6 +47,73 @@ pub(super) fn prevents_targeting(
             if prevents {
                 return Ok(true);
             }
+        }
+    }
+    Ok(false)
+}
+
+/// Whether a rule with a described source keeps this spell or ability from
+/// targeting `target` (rules 115.4 and 702.11b). `controller` controls the
+/// spell or ability. A predicate that cannot be read forbids. Work: one test
+/// for each such rule of the target.
+pub(super) fn described_prevents(
+    query: &RulesQuery<'_>,
+    state: &MagicState,
+    target: ObjectId,
+    source: &ObjectReference,
+    ability_kind: AbilityKind,
+    controller: Option<PlayerId>,
+) -> Result<bool, EngineFault> {
+    // An ability on the stack has no characteristics, and no rule of a source
+    // protects it (rule 113.1c).
+    if state
+        .objects()
+        .get(target)
+        .is_some_and(|object| matches!(object.role, ObjectRole::StackAbility(_)))
+    {
+        return Ok(false);
+    }
+    let found = crate::state::described_targeting_restrictions(
+        state,
+        query.pack.catalog(),
+        query.characteristic_rules,
+        target,
+    )
+    .map_err(|_| EngineFault::Characteristics)?;
+    // An ability has the qualities of its source (rule 113.7a).
+    let object = match source {
+        ObjectReference::Live(object) => match state
+            .objects()
+            .get(*object)
+            .map(|state| &state.representation)
+        {
+            Some(Representation::Ability { source, .. }) => source,
+            Some(_) | None => source,
+        },
+        ObjectReference::LastKnown(_) => source,
+    };
+    for rule in found {
+        let of_kind = match ability_kind {
+            AbilityKind::Spell => rule.by.spells,
+            AbilityKind::Activated | AbilityKind::Triggered => rule.by.abilities,
+            AbilityKind::Static => false,
+        };
+        if !of_kind
+            || (rule.by.opponents
+                && !controller.is_some_and(|player| query.players_are_opponents(player, rule.you)))
+        {
+            continue;
+        }
+        let Some(predicate) = &rule.predicate else {
+            return Ok(true);
+        };
+        let inputs = rule
+            .words
+            .iter()
+            .map(|word| PredicateInput::SubtypeName(word))
+            .collect::<Vec<_>>();
+        if predicate_holds(query, object, predicate, &inputs, &[]).unwrap_or(true) {
+            return Ok(true);
         }
     }
     Ok(false)
@@ -97,6 +166,10 @@ fn reference_has_color(
             if let Representation::Ability { source, .. } = &object_state.representation {
                 return reference_has_color(state, pack, rules, source, color);
             }
+            // An emblem has no types and no colors (rule 114.3).
+            if matches!(object_state.representation, Representation::Emblem { .. }) {
+                return Ok(false);
+            }
             let characteristics =
                 crate::state::derive_characteristics(state, pack.catalog(), rules, *object)
                     .map_err(|_| EngineFault::Characteristics)?;
@@ -143,6 +216,9 @@ pub(super) fn reference_has_permanent_types(
                 .ok_or(EngineFault::Characteristics)?;
             if let Representation::Ability { source, .. } = &object_state.representation {
                 return reference_has_permanent_types(state, pack, rules, source, permanent_types);
+            }
+            if matches!(object_state.representation, Representation::Emblem { .. }) {
+                return Ok(false);
             }
             let characteristics =
                 crate::state::derive_characteristics(state, pack.catalog(), rules, *object)

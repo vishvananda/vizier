@@ -15,9 +15,10 @@ pub(crate) mod tests {
                 {"name": "Generic Aftermath", "mana_cost": "{U}", "type_line": "Instant", "oracle_text": "Aftermath (Cast this spell only from your graveyard. Then exile it.)\nDraw two cards."}
             ]
         });
-        let compiled = grammar
-            .compile_json_line(&source.to_string(), &rules)
-            .unwrap();
+        let (path, compiled) =
+            grammar.compile_with_path(&serde_json::from_value(source.clone()).unwrap(), &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node);
+        let compiled = compiled.unwrap();
         assert!(compiled.has_intrinsic_keyword(1, "Aftermath"));
         assert!(!compiled.has_intrinsic_keyword(0, "Aftermath"));
         let catalog = crate::compile_catalog(

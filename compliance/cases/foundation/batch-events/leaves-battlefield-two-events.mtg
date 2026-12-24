@@ -1,0 +1,45 @@
+compliance = 5;
+id = "foundation.batch_events.leaves_battlefield_two_events";
+case = "A land of an opponent does not trigger Nefarious Imp and two of your lands trigger it twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-leaves-battlefield-two-events"];
+covers = ["603.2c", "603.6c", "603.10a", "701.22a"];
+
+state {
+  mana A = { red: 3, colorless: 6 };
+  card oracle "c412191f-46d7-4520-a76c-1f70a2e92ab6" as $imp { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $miss { owner = A; zone = hand; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $one { owner = A; zone = hand; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $two { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second_card;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $miss targeting $theirs hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $one targeting $first hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $imp choice 0 = ordered [$top];
+  A cast $two targeting $second hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $imp choice 0 = ordered [$second_card];
+}

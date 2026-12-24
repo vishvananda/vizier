@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn virtuous_body_and_trigger_composition_round_trip() {
     for (name, reference) in [
         ("Generic Steward", "Generic Steward"),
@@ -16,13 +14,19 @@ pub(crate) fn virtuous_body_and_trigger_composition_round_trip() {
         .to_string();
         let compiled = crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap())
             .expect("generic role maker");
-        assert_eq!(compiled.tokens.len(), 1);
-        assert!(
-            matches!(&compiled.tokens[0].spec.abilities[1], AbilityAst::StaticEffects { effects, .. }
-            if matches!(&effects[0], EffectSpec::Primitive(crate::EffectPrimitive::ScaleCharacteristics {
-                count: CountBasis::Measure(CharacteristicCount::SourceControllerEnchantments), ..
-            })))
-        );
+        assert!(compiled.abilities.iter().any(|ability| {
+            ability.spec.trigger.as_ref().is_some_and(|trigger| {
+                trigger.subject == crate::TriggerSubject::ControlledEnchantedCreatureCombatDamage
+            }) && ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    vizier_rules::Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::Draw,
+                        ..
+                    }
+                )
+            })
+        }));
         let evidence = crate::draft_evidence(&[compiled]).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
         let pack = crate::load_cardpack(&bytes).unwrap();

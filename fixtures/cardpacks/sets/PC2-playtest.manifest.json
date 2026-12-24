@@ -1,50 +1,80 @@
 {
-  "-9": {
+  "-14": {
     "name": "Spider Token",
     "cost": "",
     "type": "Token Creature — Spider",
     "rules_text": ""
   },
-  "-8": {
+  "-13": {
     "name": "Saproling Token",
     "cost": "",
     "type": "Token Creature — Saproling",
     "rules_text": ""
   },
-  "-7": {
+  "-12": {
     "name": "Plant Token",
     "cost": "",
     "type": "Token Creature — Plant",
     "rules_text": ""
   },
-  "-6": {
+  "-11": {
     "name": "Phyrexian Germ Token",
     "cost": "",
     "type": "Token Creature — Phyrexian Germ",
     "rules_text": ""
   },
-  "-5": {
+  "-10": {
+    "name": "Ooze Token",
+    "cost": "",
+    "type": "Token Creature — Ooze",
+    "rules_text": ""
+  },
+  "-9": {
+    "name": "Ooze Token",
+    "cost": "",
+    "type": "Token Creature — Ooze",
+    "rules_text": ""
+  },
+  "-8": {
     "name": "Insect Token",
     "cost": "",
     "type": "Token Creature — Insect",
     "rules_text": ""
   },
-  "-4": {
+  "-7": {
+    "name": "Hellion Token",
+    "cost": "",
+    "type": "Token Creature — Hellion",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Goblin Token",
     "cost": "",
     "type": "Token Creature — Goblin",
     "rules_text": ""
   },
-  "-3": {
+  "-5": {
     "name": "Eldrazi Spawn Token",
     "cost": "",
     "type": "Token Creature — Eldrazi Spawn",
     "rules_text": ""
   },
-  "-2": {
+  "-4": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature — Ninja",
+    "rules_text": ""
+  },
+  "-3": {
     "name": "Boar Token",
     "cost": "",
     "type": "Token Creature — Boar",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Beast Token",
+    "cost": "",
+    "type": "Token Creature — Beast",
     "rules_text": ""
   },
   "-1": {
@@ -60,369 +90,639 @@
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {G}{W}."
   },
   "1": {
+    "name": "Higure, the Still Wind",
+    "cost": "3UU",
+    "type": "Legendary Creature — Human Ninja",
+    "rules_text": "Ninjutsu {2}{U}{U}\nWhenever Higure deals combat damage to a player, you may search your library for a Ninja card, reveal it, put it into your hand, then shuffle.\n{2}: Target Ninja creature can't be blocked this turn."
+  },
+  "2": {
     "name": "Etherium-Horn Sorcerer",
     "cost": "4UR",
     "type": "Artifact Creature — Minotaur Wizard Sorcerer",
     "rules_text": "{1}{U}{R}: Return this creature to its owner's hand.\nCascade"
   },
-  "2": {
+  "3": {
+    "name": "Tainted Isle",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {B}. Activate only if you control a Swamp."
+  },
+  "4": {
     "name": "Kazandu Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {G}."
   },
-  "3": {
+  "5": {
     "name": "Mudbutton Torchrunner",
     "cost": "2R",
     "type": "Creature — Goblin Warrior",
     "rules_text": "When this creature dies, it deals 3 damage to any target."
   },
-  "4": {
+  "6": {
+    "name": "Peregrine Drake",
+    "cost": "4U",
+    "type": "Creature — Drake",
+    "rules_text": "Flying\nWhen this creature enters, untap up to five lands."
+  },
+  "7": {
+    "name": "Quietus Spike",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature has deathtouch.\nWhenever equipped creature deals combat damage to a player, that player loses half their life, rounded up.\nEquip {3}"
+  },
+  "8": {
+    "name": "Mitotic Slime",
+    "cost": "4G",
+    "type": "Creature — Ooze",
+    "rules_text": "When this creature dies, create two 2/2 green Ooze creature tokens. They have \"When this token dies, create two 1/1 green Ooze creature tokens.\""
+  },
+  "9": {
+    "name": "Sunken Hope",
+    "cost": "3UU",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each player's upkeep, that player returns a creature they control to its owner's hand."
+  },
+  "10": {
+    "name": "Vela the Night-Clad",
+    "cost": "4UB",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Intimidate\nOther creatures you control have intimidate.\nWhenever Vela or another creature you control leaves the battlefield, each opponent loses 1 life."
+  },
+  "11": {
     "name": "Cage of Hands",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block.\n{1}{W}: Return this Aura to its owner's hand."
   },
-  "5": {
+  "12": {
     "name": "Liliana's Specter",
     "cost": "1BB",
     "type": "Creature — Specter",
     "rules_text": "Flying\nWhen this creature enters, each opponent discards a card."
   },
-  "6": {
+  "13": {
+    "name": "Preyseizer Dragon",
+    "cost": "4RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nDevour 2\nWhenever this creature attacks, it deals damage to any target equal to the number of +1/+1 counters on this creature."
+  },
+  "14": {
+    "name": "Terramorphic Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "15": {
     "name": "Ninja of the Deep Hours",
     "cost": "3U",
     "type": "Creature — Human Ninja",
     "rules_text": "Ninjutsu {1}{U}\nWhenever this creature deals combat damage to a player, you may draw a card."
   },
-  "7": {
+  "16": {
     "name": "Overrun",
     "cost": "2GGG",
     "type": "Sorcery",
     "rules_text": "Creatures you control get +3/+3 and gain trample until end of turn."
   },
-  "8": {
+  "17": {
+    "name": "Fling",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nFling deals damage equal to the sacrificed creature's power to any target."
+  },
+  "18": {
+    "name": "Felidar Umbra",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature has lifelink.\n{1}{W}: Attach this Aura to target creature you control.\nUmbra armor"
+  },
+  "19": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "9": {
+  "20": {
     "name": "Shardless Agent",
     "cost": "1GU",
     "type": "Artifact Creature — Human Rogue",
     "rules_text": "Cascade"
   },
-  "10": {
+  "21": {
+    "name": "Kor Spiritdancer",
+    "cost": "1W",
+    "type": "Creature — Kor Wizard",
+    "rules_text": "This creature gets +2/+2 for each Aura attached to it.\nWhenever you cast an Aura spell, you may draw a card."
+  },
+  "22": {
+    "name": "Vivid Creek",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped with two charge counters on it.\n{T}: Add {U}.\n{T}, Remove a charge counter from this land: Add one mana of any color."
+  },
+  "23": {
     "name": "Quiet Disrepair",
     "cost": "1G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact or enchantment\nAt the beginning of your upkeep, choose one —\n• Destroy enchanted permanent.\n• You gain 2 life."
   },
-  "11": {
+  "24": {
     "name": "Hyena Umbra",
     "cost": "W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has first strike.\nUmbra armor"
   },
-  "12": {
+  "25": {
+    "name": "Dark Hatchling",
+    "cost": "4BB",
+    "type": "Creature — Horror",
+    "rules_text": "Flying\nWhen this creature enters, destroy target nonblack creature. It can't be regenerated."
+  },
+  "26": {
     "name": "Baleful Strix",
     "cost": "UB",
     "type": "Artifact Creature — Bird",
     "rules_text": "Flying, Deathtouch\nWhen this creature enters, draw a card."
   },
-  "13": {
+  "27": {
     "name": "Dimir Aqueduct",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {U}{B}."
   },
-  "14": {
+  "28": {
+    "name": "Armillary Sphere",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}, Sacrifice this artifact: Search your library for up to two basic land cards, reveal them, put them into your hand, then shuffle."
+  },
+  "29": {
     "name": "Sigil of the Empty Throne",
     "cost": "3WW",
     "type": "Enchantment",
     "rules_text": "Whenever you cast an enchantment spell, create a 4/4 white Angel creature token with flying."
   },
-  "15": {
+  "30": {
     "name": "Bloodbraid Elf",
     "cost": "2RG",
     "type": "Creature — Elf Berserker",
     "rules_text": "Haste\nCascade"
   },
-  "16": {
+  "31": {
+    "name": "Celestial Ancient",
+    "cost": "3WW",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nWhenever you cast an enchantment spell, put a +1/+1 counter on each creature you control."
+  },
+  "32": {
+    "name": "Warstorm Surge",
+    "cost": "5R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control enters, it deals damage equal to its power to any target."
+  },
+  "33": {
     "name": "Augury Owl",
     "cost": "1U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhen this creature enters, scry 3."
   },
-  "17": {
+  "34": {
+    "name": "Walker of Secret Ways",
+    "cost": "2U",
+    "type": "Creature — Human Ninja",
+    "rules_text": "Ninjutsu {1}{U}\nWhenever this creature deals combat damage to a player, look at that player's hand.\n{1}{U}: Return target Ninja you control to its owner's hand. Activate only during your turn."
+  },
+  "35": {
     "name": "Penumbra Spider",
     "cost": "2GG",
     "type": "Creature — Spider",
     "rules_text": "Reach\nWhen this creature dies, create a 2/4 black Spider creature token with reach."
   },
-  "18": {
+  "36": {
     "name": "Rivals' Duel",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Choose two target creatures that share no creature types. Those creatures fight each other."
   },
-  "19": {
+  "37": {
+    "name": "Mark of Mutiny",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target creature until end of turn. Put a +1/+1 counter on it and untap it. That creature gains haste until end of turn."
+  },
+  "38": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "20": {
+  "39": {
     "name": "Gluttonous Slime",
     "cost": "2G",
     "type": "Creature — Ooze",
     "rules_text": "Flash\nDevour 1"
   },
-  "21": {
+  "40": {
     "name": "Pollenbright Wings",
     "cost": "4GW",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has flying.\nWhenever enchanted creature deals combat damage to a player, create that many 1/1 green Saproling creature tokens."
   },
-  "22": {
+  "41": {
+    "name": "Aura Gnarlid",
+    "cost": "2G",
+    "type": "Creature — Beast",
+    "rules_text": "Creatures with power less than this creature's power can't block it.\nThis creature gets +1/+1 for each Aura on the battlefield."
+  },
+  "42": {
+    "name": "Silhana Ledgewalker",
+    "cost": "1G",
+    "type": "Creature — Elf Rogue",
+    "rules_text": "Hexproof\nThis creature can't be blocked except by creatures with flying."
+  },
+  "43": {
     "name": "Flayer Husk",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Living weapon\nEquipped creature gets +1/+1.\nEquip {2}"
   },
-  "23": {
+  "44": {
     "name": "Graypelt Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {W}."
   },
-  "24": {
+  "45": {
+    "name": "Inkfathom Witch",
+    "cost": "1U/B",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "Fear\n{2}{U}{B}: Each unblocked creature has base power and toughness 4/1 until end of turn."
+  },
+  "46": {
     "name": "Gruul Turf",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {R}{G}."
   },
-  "25": {
+  "47": {
     "name": "Enlisted Wurm",
     "cost": "4GW",
     "type": "Creature — Wurm",
     "rules_text": "Cascade"
   },
-  "26": {
+  "48": {
+    "name": "Lumberknot",
+    "cost": "2GG",
+    "type": "Creature — Treefolk",
+    "rules_text": "Hexproof\nWhenever a creature dies, put a +1/+1 counter on this creature."
+  },
+  "49": {
+    "name": "Illusory Angel",
+    "cost": "2U",
+    "type": "Creature — Angel Illusion",
+    "rules_text": "Cast this spell only if you've cast another spell this turn.\nFlying"
+  },
+  "50": {
+    "name": "Snake Umbra",
+    "cost": "2G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has \"Whenever this creature deals damage to an opponent, you may draw a card.\"\nUmbra armor"
+  },
+  "51": {
+    "name": "Cadaver Imp",
+    "cost": "1BB",
+    "type": "Creature — Imp",
+    "rules_text": "Flying\nWhen this creature enters, you may return target creature card from your graveyard to your hand."
+  },
+  "52": {
     "name": "Boar Umbra",
     "cost": "2G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3.\nUmbra armor"
   },
-  "27": {
+  "53": {
+    "name": "Beast Within",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Destroy target permanent. Its controller creates a 3/3 green Beast creature token."
+  },
+  "54": {
+    "name": "Hissing Iguanar",
+    "cost": "2R",
+    "type": "Creature — Lizard",
+    "rules_text": "Whenever another creature dies, you may have this creature deal 1 damage to target player or planeswalker."
+  },
+  "55": {
+    "name": "Guard Gomazoa",
+    "cost": "2U",
+    "type": "Creature — Jellyfish",
+    "rules_text": "Defender, Flying\nPrevent all combat damage that would be dealt to this creature."
+  },
+  "56": {
     "name": "Cancel",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell."
   },
-  "28": {
+  "57": {
+    "name": "Rupture Spire",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+  },
+  "58": {
+    "name": "Spirit Mantle",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 and has protection from creatures."
+  },
+  "59": {
     "name": "Thorn-Thrash Viashino",
     "cost": "3R",
     "type": "Creature — Lizard Warrior",
     "rules_text": "Devour 2\n{G}: This creature gains trample until end of turn."
   },
-  "29": {
+  "60": {
     "name": "Vitu-Ghazi, the City-Tree",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{2}{G}{W}, {T}: Create a 1/1 green Saproling creature token."
   },
-  "30": {
+  "61": {
     "name": "Jwar Isle Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}."
   },
-  "31": {
+  "62": {
     "name": "Fiery Conclusion",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nFiery Conclusion deals 5 damage to target creature."
   },
-  "32": {
+  "63": {
+    "name": "Skarrg, the Rage Pits",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{R}{G}, {T}: Target creature gets +1/+1 and gains trample until end of turn."
+  },
+  "64": {
     "name": "Glen Elendra Liege",
     "cost": "1U/BU/BU/B",
     "type": "Creature — Faerie Knight",
     "rules_text": "Flying\nOther blue creatures you control get +1/+1.\nOther black creatures you control get +1/+1."
   },
-  "33": {
+  "65": {
+    "name": "Whispersilk Cloak",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature can't be blocked and has shroud.\nEquip {2}"
+  },
+  "66": {
     "name": "Rancor",
     "cost": "G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+0 and has trample.\nWhen this Aura is put into a graveyard from the battlefield, return it to its owner's hand."
   },
-  "34": {
+  "67": {
     "name": "Fusion Elemental",
     "cost": "WUBRG",
     "type": "Creature — Elemental",
     "rules_text": ""
   },
-  "35": {
+  "68": {
     "name": "Concentrate",
     "cost": "2UU",
     "type": "Sorcery",
     "rules_text": "Draw three cards."
   },
-  "36": {
+  "69": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "37": {
+  "70": {
     "name": "Nest Invader",
     "cost": "1G",
     "type": "Creature — Eldrazi Drone",
     "rules_text": "When this creature enters, create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\""
   },
-  "38": {
+  "71": {
     "name": "Armored Griffin",
     "cost": "3W",
     "type": "Creature — Griffin",
     "rules_text": "Flying, Vigilance"
   },
-  "39": {
+  "72": {
     "name": "Maelstrom Wanderer",
     "cost": "5GUR",
     "type": "Legendary Creature — Elemental",
     "rules_text": "Creatures you control have haste.\nCascade, cascade"
   },
-  "40": {
+  "73": {
     "name": "Thunder-Thrash Elder",
     "cost": "2R",
     "type": "Creature — Lizard Warrior",
     "rules_text": "Devour 3"
   },
-  "41": {
+  "74": {
+    "name": "Sakashima's Student",
+    "cost": "2UU",
+    "type": "Creature — Human Ninja",
+    "rules_text": "Ninjutsu {1}{U}\nYou may have this creature enter as a copy of any creature on the battlefield, except it's a Ninja in addition to its other creature types."
+  },
+  "75": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "42": {
+  "76": {
     "name": "Khalni Garden",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, create a 0/1 green Plant creature token.\n{T}: Add {G}."
   },
-  "43": {
+  "77": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "44": {
+  "78": {
+    "name": "Indrik Umbra",
+    "cost": "4GW",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +4/+4 and has first strike, and all creatures able to block it do so.\nUmbra armor"
+  },
+  "79": {
     "name": "Whirlpool Warrior",
     "cost": "2U",
     "type": "Creature — Merfolk Warrior",
     "rules_text": "When this creature enters, shuffle the cards from your hand into your library, then draw that many cards.\n{R}, Sacrifice this creature: Each player shuffles the cards from their hand into their library, then draws that many cards."
   },
-  "45": {
+  "80": {
     "name": "Shimmering Grotto",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color."
   },
-  "46": {
+  "81": {
     "name": "Kathari Remnant",
     "cost": "2UB",
     "type": "Creature — Bird Skeleton",
     "rules_text": "Flying\n{B}: Regenerate this creature.\nCascade"
   },
-  "47": {
+  "82": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "48": {
+  "83": {
+    "name": "Auramancer",
+    "cost": "2W",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, you may return target enchantment card from your graveyard to your hand."
+  },
+  "84": {
     "name": "Tukatongue Thallid",
     "cost": "G",
     "type": "Creature — Fungus",
     "rules_text": "When this creature dies, create a 1/1 green Saproling creature token."
   },
-  "49": {
+  "85": {
+    "name": "Viridian Emissary",
+    "cost": "1G",
+    "type": "Creature — Phyrexian Elf Scout",
+    "rules_text": "When this creature dies, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "86": {
     "name": "Dowsing Shaman",
     "cost": "4G",
     "type": "Creature — Centaur Shaman",
     "rules_text": "{2}{G}, {T}: Return target enchantment card from your graveyard to your hand."
   },
-  "50": {
+  "87": {
     "name": "Mammoth Umbra",
     "cost": "4W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3 and has vigilance.\nUmbra armor"
   },
-  "51": {
+  "88": {
     "name": "Assassinate",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Destroy target tapped creature."
   },
-  "52": {
+  "89": {
     "name": "Dimir Infiltrator",
     "cost": "UB",
     "type": "Creature — Spirit",
     "rules_text": "This creature can't be blocked.\nTransmute {1}{U}{B}"
   },
-  "53": {
+  "90": {
     "name": "Bituminous Blast",
     "cost": "3BR",
     "type": "Instant",
     "rules_text": "Cascade\nBituminous Blast deals 4 damage to target creature."
   },
-  "54": {
+  "91": {
     "name": "Brindle Shoat",
     "cost": "1G",
     "type": "Creature — Boar",
     "rules_text": "When this creature dies, create a 3/3 green Boar creature token."
   },
-  "55": {
+  "92": {
+    "name": "Mycoloth",
+    "cost": "3GG",
+    "type": "Creature — Fungus",
+    "rules_text": "Devour 2\nAt the beginning of your upkeep, create a 1/1 green Saproling creature token for each +1/+1 counter on this creature."
+  },
+  "93": {
+    "name": "Hellion Eruption",
+    "cost": "5R",
+    "type": "Sorcery",
+    "rules_text": "Sacrifice all creatures you control, then create that many 4/4 red Hellion creature tokens."
+  },
+  "94": {
     "name": "Fires of Yavimaya",
     "cost": "1RG",
     "type": "Enchantment",
     "rules_text": "Creatures you control have haste.\nSacrifice this enchantment: Target creature gets +2/+2 until end of turn."
   },
-  "56": {
+  "95": {
+    "name": "Sai of the Shinobi",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1.\nWhenever a creature you control enters, you may attach this Equipment to it.\nEquip {2}"
+  },
+  "96": {
+    "name": "Ondu Giant",
+    "cost": "3G",
+    "type": "Creature — Giant Druid",
+    "rules_text": "When this creature enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "97": {
+    "name": "Tormented Soul",
+    "cost": "B",
+    "type": "Creature — Spirit",
+    "rules_text": "This creature can't block and can't be blocked."
+  },
+  "98": {
     "name": "Wall of Blossoms",
     "cost": "1G",
     "type": "Creature — Plant Wall",
     "rules_text": "Defender\nWhen this creature enters, draw a card."
   },
-  "57": {
+  "99": {
+    "name": "Okiba-Gang Shinobi",
+    "cost": "3BB",
+    "type": "Creature — Rat Ninja",
+    "rules_text": "Ninjutsu {3}{B}\nWhenever this creature deals combat damage to a player, that player discards two cards."
+  },
+  "100": {
     "name": "Fiery Fall",
     "cost": "5R",
     "type": "Instant",
     "rules_text": "Fiery Fall deals 5 damage to target creature.\nBasic landcycling {1}{R}"
   },
-  "58": {
+  "101": {
     "name": "Dragonlair Spider",
     "cost": "2RRGG",
     "type": "Creature — Spider",
     "rules_text": "Reach\nWhenever an opponent casts a spell, create a 1/1 green Insect creature token."
   },
-  "59": {
+  "102": {
     "name": "Beetleback Chief",
     "cost": "2RR",
     "type": "Creature — Goblin Warrior",
     "rules_text": "When this creature enters, create two 1/1 red Goblin creature tokens."
   },
-  "60": {
+  "103": {
     "name": "Predatory Urge",
     "cost": "3G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.\""
   },
-  "61": {
+  "104": {
+    "name": "Awakening Zone",
+    "cost": "2G",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\""
+  },
+  "105": {
     "name": "Deny Reality",
     "cost": "3UB",
     "type": "Sorcery",
     "rules_text": "Cascade\nReturn target permanent to its owner's hand."
+  },
+  "106": {
+    "name": "Thran Golem",
+    "cost": "5",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "As long as this creature is enchanted, it gets +2/+2 and has flying, first strike, and trample."
   }
 }

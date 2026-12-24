@@ -5,8 +5,22 @@
   "collector_numbers": [
     "255"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.source_trigger_alternatives.entry_and_death_surveil"
+  ],
+  "set_cases": [
+    "set.BLB.lilypad-village",
+    "set.BLB.lilypad-village-colorless",
+    "set.BLB.lilypad-village-colorless-ok",
+    "set.BLB.lilypad-village-frog",
+    "set.BLB.lilypad-village-mana",
+    "set.BLB.lilypad-village-other",
+    "set.BLB.lilypad-village-other-ok",
+    "set.BLB.lilypad-village-otter",
+    "set.BLB.lilypad-village-spell",
+    "set.BLB.lilypad-village-spell-ok"
+  ]
 }

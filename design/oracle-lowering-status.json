@@ -1,5 +1,5 @@
 {
-  "schema_version": 240,
+  "schema_version": 241,
   "forms": {
     "CardOrder::Chosen": {
       "status": "partial",
@@ -706,37 +706,37 @@
     "ManaColor::Black": {
       "status": "verified",
       "scope": "The literal black value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
     },
     "ManaColor::Blue": {
       "status": "verified",
       "scope": "The literal blue value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
     },
     "ManaColor::Colorless": {
       "status": "verified",
       "scope": "The literal colorless value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.counted_colorless_mana_pays_for_spell"
     },
     "ManaColor::Green": {
       "status": "verified",
       "scope": "The literal green value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
     },
     "ManaColor::Red": {
       "status": "verified",
       "scope": "The literal red value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
     },
     "ManaColor::White": {
       "status": "verified",
       "scope": "The literal white value maps one-to-one. The parent operation still owns its supported operand and context combinations.",
-      "lowering": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_lowering.rs, color; crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_player_rules.rs, mana_kind",
+      "lowering": "crates/vizier-content-magic-compiler/src/oracle_node/vocabulary.rs, color and mana_kind",
       "evidence": "foundation.mana.attached_land_granted_mana_all_colors"
     },
     "Operation::CreateReplacement": {
@@ -856,7 +856,7 @@
     "Operation::Conjure": {
       "status": "partial",
       "scope": "A digital spell can conjure a fixed named card into hand.",
-      "lowering": "ConjureNamedCardToHand consumes a verified named definition from the catalog closure.",
+      "lowering": "ConjureCards consumes a verified named definition from the catalog closure and puts its cards into the zone that the text names.",
       "evidence": "Schema 240 compiled witness Quicksilver Lapidary (e7b3dab1-7d27-4e57-b66f-542442663b92, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
     },
     "Operation::CopyCards": {
@@ -1150,7 +1150,7 @@
     "Operation::Retarget": {
       "status": "partial",
       "scope": "A spell can change the single target of another spell.",
-      "lowering": "ReassignSpellTarget checks the spell and selection against the original target contract.",
+      "lowering": "RetargetStackObject takes the stack object, the chooser and the rule, and checks the selection against the original target contract.",
       "evidence": "Schema 240 compiled witness Deflection (ec7ae9ed-dc5b-47ed-a4ad-086f3c7c377c, face 0, readings[0].card.abilities[0].body.instructions[0].operation)"
     },
     "Operation::ReturnAfter": {
@@ -1229,7 +1229,7 @@
       "status": "partial",
       "scope": "Chaos Orb's intentional digital adaptation, Oracle ID edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41, face 0, readings[0].card.abilities[0].body.instructions[0].then.instructions[0].operation. This review covers the supported deterministic flip pattern.",
       "lowering": "If the source is on the battlefield as the ability resolves, model the flip as successful. Apply ObjectsInSetWithoutTokens before offering the controller an optional single choice. The chosen permanent is the entire contact set, with an empty set if the controller declines. Use the ordinary destruction rules for the chosen permanent and the separate source-destruction instruction.",
-      "evidence": "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_physical_actions.rs, deterministic_flip; crates/vizier-content-magic-compiler/src/compiler_optional_destruction.rs, deterministic_flip_destruction; set.2ED.chaos_orb; foundation.effects.deterministic_destruction_rejects_token; foundation.effects.deterministic_destruction_declines; foundation.effects.deterministic_destruction_source_leaves; foundation.effects.deterministic_permanent_choice_and_source_destruction"
+      "evidence": "crates/vizier-content-magic-compiler/src/oracle_node/public_choice.rs, flip_contact_choice; crates/vizier-content-magic-compiler/src/compiler_optional_destruction.rs, guarded_destruction; set.2ED.chaos_orb; foundation.effects.deterministic_destruction_rejects_token; foundation.effects.deterministic_destruction_declines; foundation.effects.deterministic_destruction_source_leaves; foundation.effects.deterministic_permanent_choice_and_source_destruction"
     }
   }
 }

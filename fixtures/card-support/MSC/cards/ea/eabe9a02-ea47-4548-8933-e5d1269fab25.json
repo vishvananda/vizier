@@ -5,8 +5,18 @@
   "collector_numbers": [
     "501"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.MSC.iron-man-futurist-paragon",
+    "set.MSC.iron-man-futurist-paragon-creature",
+    "set.MSC.iron-man-futurist-paragon-flyblock",
+    "set.MSC.iron-man-futurist-paragon-ground",
+    "set.MSC.iron-man-futurist-paragon-self-flyblock",
+    "set.MSC.iron-man-futurist-paragon-self-ground"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.wave-of-reckoning";
+case = "Wave of Reckoning makes each creature of both players deal damage to itself equal to its own power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Wave of Reckoning"];
+covers = ["120.1", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "24f7143c-d43a-4120-baa0-0235b15d8186" as $spell { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = A; controller = A; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ancient { owner = B; controller = B; zone = battlefield; }
+  card oracle "bcbdeccc-2baa-4158-bf87-8b88e7a19248" as $pangolin { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

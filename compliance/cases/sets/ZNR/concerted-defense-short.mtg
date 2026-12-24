@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.concerted-defense-short";
+case = "Concerted Defense can target an instant spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Concerted Defense"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "77f02ae6-2411-4378-b5e0-cc1cf5964458" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  B pass priority;
+  A cast $card targeting $spell hold;
+}

@@ -1,0 +1,17 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.power = 4;
+$card.toughness = 4;
+$turn.zone = A.graveyard;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$d3.zone = A.hand;
+$m1.tapped = true;
+$m2.tapped = true;
+$m3.tapped = true;
+$m4.tapped = true;
+$m5.tapped = true;
+$m6.tapped = true;
+turn.active_player = A;
+turn.number = 3;
+stack.objects = [];

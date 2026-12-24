@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSK.gremlin-tamer";
+case = "Your Room entering and fully unlocking it each make a Gremlin, your creature and the enchantment of the opponent make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Gremlin Tamer"];
+covers = ["603.2", "709.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, green: 1, colorless: 9 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "a4e34165-4e53-4c31-bf61-eb772bc3c054" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a39d541e-86c1-4595-a2e9-f107def5bbc6" as $room { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = A; zone = hand; }
+  card oracle "15934a19-a29e-4728-816f-20b610eec377" as $t { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 1]; };
+  A cast $c;
+  A pass priority;
+  B cast $t;
+  A activate $room ability printed 4;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,12 @@
+legal;
+A.mana[0].kind = black;
+A.mana[0].amount = 1;
+A.mana[1].kind = green;
+A.mana[1].amount = 1;
+$top.zone = A.graveyard;
+$mid.zone = A.graveyard;
+$under.zone = A.library;
+$c1.tapped = true;
+$c2.tapped = true;
+$c3.tapped = true;
+stack.objects = [];

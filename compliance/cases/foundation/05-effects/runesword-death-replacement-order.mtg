@@ -14,7 +14,12 @@ state {
   card "Runesword" as $second { owner = A; zone = battlefield; }
   card "Triskelion" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
   card "Llanowar Elves" as $victim { owner = B; zone = battlefield; }
-  mana A = { colorless: 6 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

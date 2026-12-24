@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.5DN.acquire";
+case = "Acquire takes an artifact from the library of the opponent onto the battlefield under the control of the caster and the opponent shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Acquire"];
+covers = ["701.23a", "701.24a", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "f1c3d749-5cdb-4af2-967f-6413d6cb04fe" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $own; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $ring;
+}

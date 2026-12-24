@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NPH.soul-conduit";
+case = "Soul Conduit pays six and taps so that two target players exchange life totals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Soul Conduit"];
+covers = ["602.2b", "115.1a", "701.12c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 17; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "b48befc5-a9f2-4a64-a16d-c883b034ea9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [A, B]; };
+}

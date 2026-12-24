@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.brightglass-gearhulk-creature";
+case = "Brightglass Gearhulk finds a nonartifact creature card of mana value one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Brightglass Gearhulk"];
+covers = ["701.23a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2 };
+  mana B = {};
+  card oracle "0c7019a7-3cca-481a-9af0-abedb89c15ad" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$elf];
+}

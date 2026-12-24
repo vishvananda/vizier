@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BFZ.kor-castigator";
+case = "Under Lure an Eldrazi Scion token cannot block Kor Castigator while an Eldrazi that is no Scion must";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Kor Castigator"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "fbb9dafa-b1aa-401a-b26c-c0c7e8b7222f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3e0b8a6-5de4-4988-b042-2641b1ed3e32" as $thrall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $thrall;
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  B block [$drone -> $card];
+}

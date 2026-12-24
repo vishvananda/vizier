@@ -16,6 +16,7 @@ pub(super) fn render(
         "foretell" => crate::rules_text::foretell_render::render(catalog, ability).map(Some),
         "blitz" => crate::rules_text::blitz_render::render(catalog, ability, reminder).map(Some),
         "emerge" => crate::rules_text::emerge_render::render(catalog, ability, reminder).map(Some),
+        "offering" => crate::rules_text::offering_render::render(ability).map(Some),
         "dash" => crate::rules_text::dash_render::render(catalog, ability, reminder).map(Some),
         "surge" => crate::rules_text::surge_render::render(catalog, ability, reminder).map(Some),
         "squad" => crate::rules_text::squad_render::render(catalog, ability).map(Some),

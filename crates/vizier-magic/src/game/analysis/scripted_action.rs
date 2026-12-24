@@ -152,6 +152,10 @@ pub(super) fn bind(
             ..
         } => Kind::Kick,
         MagicCommand::ChoosePayment {
+            choice: ManaPaymentChoice::KickSecond,
+            ..
+        } => Kind::KickSecond,
+        MagicCommand::ChoosePayment {
             choice: ManaPaymentChoice::Replicate { ability },
             ..
         } => Kind::Replicate(*ability),
@@ -282,6 +286,7 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
         | Kind::Teamwork
         | Kind::Bargain
         | Kind::Kick
+        | Kind::KickSecond
         | Kind::Replicate(_)
         | Kind::Buyback
         | Kind::Splice { .. }
@@ -296,6 +301,7 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
         | Kind::ChooseComponent(_)
         | Kind::ChooseManaAbility { .. }
         | Kind::SacrificeForPayment(_)
+        | Kind::RemoveCounterForPayment(_)
         | Kind::ChooseTappedState { .. }
         | Kind::ChooseVenture(_)
         | Kind::ChooseBasicLandType(_)
@@ -374,10 +380,30 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                         && attackers
                             .iter()
                             .all(|handle| offer.object_candidates.contains(&handle.0))
+                        && offer.preview.as_ref().is_none_or(|preview| {
+                            super::simulation_attack_defenders::within_limits(
+                                context,
+                                preview,
+                                attackers,
+                                *defender,
+                                attacker_defenders,
+                            )
+                        })
                 }
-                Kind::Block(blocks) => blocks
-                    .iter()
-                    .all(|(blocker, _)| offer.object_candidates.contains(&blocker.0)),
+                Kind::Block(blocks) => {
+                    blocks
+                        .iter()
+                        .all(|(blocker, _)| offer.object_candidates.contains(&blocker.0))
+                        && offer.preview.as_ref().is_none_or(|preview| {
+                            preview.limits.admits_blockers(
+                                blocks
+                                    .iter()
+                                    .map(|(blocker, _)| blocker.0)
+                                    .collect::<std::collections::BTreeSet<_>>()
+                                    .len(),
+                            )
+                        })
+                }
                 Kind::Damage(_) => unreachable!("damage assignment offered above"),
                 Kind::ChooseStartingPlayer { .. }
                 | Kind::Keep
@@ -394,6 +420,7 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                 | Kind::Teamwork
                 | Kind::Bargain
                 | Kind::Kick
+                | Kind::KickSecond
                 | Kind::Replicate(_)
                 | Kind::Buyback
                 | Kind::Splice { .. }
@@ -408,6 +435,7 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                 | Kind::ChooseComponent(_)
                 | Kind::ChooseManaAbility { .. }
                 | Kind::SacrificeForPayment(_)
+                | Kind::RemoveCounterForPayment(_)
                 | Kind::ChooseTappedState { .. }
                 | Kind::ChooseVenture(_)
                 | Kind::ChooseBasicLandType(_)
@@ -490,5 +518,15 @@ fn payment_selection(
             .iter()
             .map(|id| context.bound_object(*id))
             .collect::<Result<_, _>>()?,
+        counters: selection
+            .counters
+            .iter()
+            .map(|pick| {
+                Ok(super::SemanticCounterOffer {
+                    object: context.bound_object(pick.object)?,
+                    kind: pick.kind,
+                })
+            })
+            .collect::<Result<_, SimulationError>>()?,
     })
 }

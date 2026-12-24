@@ -1,0 +1,9 @@
+legal;
+B.life = 16;
+A.life = 23;
+$card.tapped = true;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+battlefield.objects = [$card, $bigdog, $dog, $cat, $bear, $their_dog, $their_cat, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;
+stack.objects = [];

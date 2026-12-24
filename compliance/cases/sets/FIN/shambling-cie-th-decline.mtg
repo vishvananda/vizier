@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.shambling-cie-th-decline";
+case = "When the payment is declined the Cie'th stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Shambling Cie'th"];
+covers = ["118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d3f4aa87-a89e-43f8-abc3-712e6bf08889" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A payment cancel;
+  A pass priority; B pass priority;
+}

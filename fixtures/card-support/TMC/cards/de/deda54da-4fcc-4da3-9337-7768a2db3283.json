@@ -5,8 +5,17 @@
   "collector_numbers": [
     "12"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.retained_ability",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.TMC.irma-part-time-mutant",
+    "set.TMC.irma-part-time-mutant-foe",
+    "set.TMC.irma-part-time-mutant-none",
+    "set.TMC.irma-part-time-mutant-self",
+    "set.TMC.irma-part-time-mutant-two"
+  ]
 }

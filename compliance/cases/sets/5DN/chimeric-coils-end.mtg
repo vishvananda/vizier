@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.5DN.chimeric-coils-end";
+case = "The animated Coils attacks for three and is sacrificed at the beginning of the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Chimeric Coils"];
+covers = ["603.7a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "dd42b9eb-c341-4712-88ee-fce38aace663" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; };
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

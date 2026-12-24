@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.temporary_grants.a_grant_lasts_while_the_source_is_controlled";
+case = "The artifact keeps the ability of Quicksmith Spy while the Spy is controlled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "temporary-grants", "persistence:temporary-grants-a-grant-lasts-while-the-source-is-controlled"];
+covers = ["611.2b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54250029-1bd7-4caf-a839-9497607ce725" as $spy { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spy;
+  A choose for $spy choice 0 = $relic;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A activate $relic ability printed 1;
+}

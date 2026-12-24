@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.offers.once_stacked";
+case = "Two Ancient Cornucopia triggers on the stack allow one life gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "offers", "persistence:offers-once-stacked"];
+covers = ["603.2", "603.2h", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f0950c95-a297-489d-b166-74bba6af5376" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $first hold targeting B;
+  checkpoint;
+  A cast $second hold targeting B;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

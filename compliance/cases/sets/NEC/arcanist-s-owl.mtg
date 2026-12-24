@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.NEC.arcanist-s-owl";
+case = "One Owl takes the artifact in the fourth card, a second takes the enchantment that was eighth, a third finds nothing above the thirteenth card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Arcanist's Owl"];
+covers = ["603.6a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 12 };
+  mana B = {};
+  card oracle "4bd38337-fb79-4809-848a-308c682825d1" as $card { owner = A; zone = hand; }
+  card oracle "4bd38337-fb79-4809-848a-308c682825d1" as $card_2 { owner = A; zone = hand; }
+  card oracle "4bd38337-fb79-4809-848a-308c682825d1" as $card_3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f14;
+    card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $far;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f9;
+    card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $ench;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5;
+    card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $art;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $art;
+  A cast $card_2;
+  A choose for $card_2 choice 0 = $ench;
+  A cast $card_3;
+}

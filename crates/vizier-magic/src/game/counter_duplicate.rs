@@ -1,4 +1,6 @@
-//! CR 122.8 copies the exact departed incarnation's inventory in one placement.
+//! CR 122.8 and 701.10e put a donor's whole inventory on one permanent in one
+//! placement. A departed donor supplies its last known counters (608.2h). A
+//! donor that is also the recipient gets each kind doubled.
 use std::collections::BTreeMap;
 
 use crate::state::{GameInt, MagicEventKind, ObjectReference, ObjectRole, TargetRef};
@@ -21,9 +23,9 @@ pub(super) fn plan(
         // The announced recipient must still be the same live permanent.
         return Ok(());
     };
-    let counters = &departed_permanent(query, donor)
-        .ok_or(EngineFault::ProgramEvaluation)?
-        .counters;
+    let Some(counters) = donor_counters(query, donor)? else {
+        return Ok(());
+    };
     if counters.len() > usize::from(maximum) {
         return Err(EngineFault::ProgramEvaluation);
     }
@@ -62,6 +64,32 @@ pub(super) fn plan(
     }
     mutations.extend(placements);
     Ok(())
+}
+
+/// The counters that the donor has, or had when it left the battlefield. A
+/// phased-out donor has none that the game can see.
+fn donor_counters<'a>(
+    query: RulesQuery<'a>,
+    donor: &ObjectReference,
+) -> Result<Option<&'a crate::state::CounterBag>, EngineFault> {
+    let ObjectReference::Live(id) = donor else {
+        return departed_permanent(query, donor)
+            .map(|object| Some(&object.counters))
+            .ok_or(EngineFault::ProgramEvaluation);
+    };
+    if let Some(object) = query.object(*id) {
+        return Ok(matches!(
+            &object.role,
+            ObjectRole::Permanent(permanent) if !permanent.phased_out
+        )
+        .then_some(&object.counters));
+    }
+    let Some(last) = query.latest_last_known(*id) else {
+        return Ok(None);
+    };
+    departed_permanent(query, &ObjectReference::LastKnown(last))
+        .map(|object| Some(&object.counters))
+        .ok_or(EngineFault::ProgramEvaluation)
 }
 
 /// Fetch the immutable battlefield incarnation used by both guard and transfer.
@@ -125,5 +153,60 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(changes, [(first, 2), (second, 3)]);
+    }
+
+    fn changes(events: Vec<MagicEventKind>) -> Vec<(CounterKindId, i64)> {
+        events
+            .into_iter()
+            .map(|event| match event {
+                MagicEventKind::ObjectCounterChanged { kind, after, .. } => (kind, after.get()),
+                other => panic!("unexpected event {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_live_donor_doubles_itself_and_a_departed_one_gives_its_last_counters() {
+        let (mut engine, _, _, objects, _) = test_support::setup_battlefield(
+            MatchId([123; 16]),
+            test_support::CARDS,
+            &[test_support::BEARS, test_support::BEARS],
+            &[],
+        );
+        let [donor, recipient] = objects.as_slice() else {
+            panic!("two permanents");
+        };
+        let kind = CounterKindId(99);
+        engine.state.objects_mut().get_mut(*donor).unwrap().counters = [(kind, 3.into())].into();
+        let live = ObjectReference::Live(*donor);
+        let mut events = Vec::new();
+        plan(
+            engine.rules_query(),
+            &live,
+            &TargetRef::Object(*donor),
+            1,
+            &mut events,
+        )
+        .unwrap();
+        assert_eq!(changes(events), [(kind, 6)]);
+
+        move_to_zone(
+            &mut engine,
+            *donor,
+            ZoneKind::Graveyard,
+            Some(PlayerId(1)),
+            ObjectRole::ZoneCard,
+            500,
+        );
+        let mut events = Vec::new();
+        plan(
+            engine.rules_query(),
+            &live,
+            &TargetRef::Object(*recipient),
+            1,
+            &mut events,
+        )
+        .unwrap();
+        assert_eq!(changes(events), [(kind, 3)]);
     }
 }

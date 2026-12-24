@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.reads.optional_targets_move_together";
+case = "Pull from the Deep returns the card of each target and exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "boundary:recipient-root-order"];
+covers = ["601.2c", "608.2c"];
+
+state {
+  card oracle "1c0a72dc-4756-4d60-b6b4-4c2c69699efd" as $pull { owner = A; controller = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = graveyard; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $pull choosing { target_group 1 = [$bolt]; target_group 2 = [$divination]; };
+}

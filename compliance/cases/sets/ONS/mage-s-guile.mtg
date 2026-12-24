@@ -8,10 +8,22 @@ tags = ["set:ONS", "Mage's Guile", "shroud", "targeting", "duration", "cycling"]
 covers = ["611.2a", "608.2c", "702.18a", "702.29a"];
 
 state {
-  mana B = { colorless: 1, black: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [A, B]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { blue: 5, colorless: 2, black: 4 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_4 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   card "Mage's Guile" as $cycler { owner = A; controller = A; zone = hand; }
   card "Island" as $drawn { owner = A; zone = library; }
   card "Mountain" as $turn_draw { owner = A; zone = library; }

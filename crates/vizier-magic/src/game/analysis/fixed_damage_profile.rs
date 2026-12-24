@@ -30,6 +30,7 @@ fn metadata(pack: &CardPack, ability: &AbilityDefinition) -> bool {
             .mana_cost
             .and_then(|cost| pack.catalog().cost(cost))
             .is_some_and(|cost| cost.symbols.is_empty())
+        && activation.cost_adjustment.is_none()
         && activation.taps_source
         && activation.source_disposition == ActivationSourceDisposition::None
         && activation.source_counter_cost.is_none()

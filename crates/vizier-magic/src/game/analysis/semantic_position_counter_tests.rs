@@ -24,6 +24,7 @@ fn initialized(counters: &CounterBag, churn: bool) -> SemanticPosition {
             kind: *kind,
             before: 0.into(),
             after: *count,
+            by: None,
         })
         .collect();
     setup.stage(events).unwrap();

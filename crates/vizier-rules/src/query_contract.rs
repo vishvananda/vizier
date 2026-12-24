@@ -3,6 +3,15 @@ use crate::{ActionKind, Capability, CapabilityIr, QueryKind, ValueType};
 
 pub type QueryContract = QueryContractIr<ActionKind>;
 
+/// The [`QueryKind::SpellManaSpent`] operand that asks for all mana spent,
+/// colorless included. Zero asks for the most of one color, and one color bit
+/// asks for that color.
+pub const TOTAL_MANA_SPENT_SELECTOR: i64 = -1;
+/// The selector of a permanent's payment that counts its colors.
+pub const PERMANENT_DISTINCT_COLORS_SELECTOR: i64 = -2;
+/// The selector of a payment that counts its snow mana.
+pub const SNOW_MANA_SPENT_SELECTOR: i64 = -3;
+
 /// Read-only inputs and outputs, capability ownership, and deterministic work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct QueryContractIr<A> {
@@ -27,7 +36,10 @@ impl ProgramQuery for QueryKind {
             inputs,
             output,
             capability,
-            maximum_additional_work: if self == QueryKind::MeldCandidates {
+            maximum_additional_work: if matches!(
+                self,
+                QueryKind::MeldCandidates | QueryKind::PlayerGroupExtreme
+            ) {
                 u64::from(crate::MAXIMUM_BOUNDED_ITEMS) * 4
             } else {
                 0
@@ -85,6 +97,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             Some(Capability::OwnerQuery),
         ),
         QueryKind::ObjectManaValue
+        | QueryKind::SpellAnnouncedX
         | QueryKind::ObjectToughness
         | QueryKind::ObjectPower
         | QueryKind::ObjectChosenBasicLandType
@@ -135,6 +148,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             state_query(&[ValueType::Target, ValueType::Int], ValueType::Bool)
         }
         QueryKind::OpponentOfPlayer => state_query(&[ValueType::Player], ValueType::Player),
+        QueryKind::PlayerSeatedAfter => {
+            state_query(&[ValueType::Player, ValueType::Int], ValueType::Player)
+        }
         QueryKind::PlayerHasCitysBlessing
         | QueryKind::PlayerCelebration
         | QueryKind::PlayerGainedLifeThisTurn
@@ -142,7 +158,10 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::PlayerAttackedThisTurn
         | QueryKind::PlayerControlsSnowSwamp
         | QueryKind::PlayerControlsOwnCommander => player::predicate_signature(),
-        QueryKind::PlayersAreOpponents => {
+        QueryKind::PlayersAreOpponents
+        | QueryKind::SamePlayer
+        | QueryKind::PlayerAttacksPlayer
+        | QueryKind::PlayerAttackedPlayerThisTurn => {
             state_query(&[ValueType::Player, ValueType::Player], ValueType::Bool)
         }
         QueryKind::SourceCanTransform | QueryKind::TargetIsSnow => {
@@ -151,10 +170,10 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ObjectBlockedOrWasBlockedSinceLastUpkeep => {
             state_query(&[ValueType::Target, ValueType::Player], ValueType::Bool)
         }
-        QueryKind::ActivePlayer | QueryKind::GiftRecipient => {
+        QueryKind::ActivePlayer | QueryKind::GiftRecipient | QueryKind::ModeChooser => {
             (&[], ValueType::Player, Some(Capability::StateQuery))
         }
-        QueryKind::OpponentsAtLeast => {
+        QueryKind::OpponentsAtLeast | QueryKind::TurnWindow => {
             state_query(&[ValueType::Player, ValueType::Int], ValueType::Bool)
         }
         QueryKind::ControlledPermanentThreshold => state_query(
@@ -169,7 +188,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ],
             ValueType::Bool,
         ),
-        QueryKind::AnyPlayerLifeAtMost => (
+        QueryKind::AnyPlayerLifeAtMost | QueryKind::SpellCastTest => (
             &[ValueType::Int],
             ValueType::Bool,
             Some(Capability::StateQuery),
@@ -188,14 +207,40 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::ControlledBasicLandTypeCount
         | QueryKind::OpponentsDamageThisTurn
         | QueryKind::PlayerDamageThisTurn
+        | QueryKind::PlayerLifeGainedThisTurn
+        | QueryKind::PlayerGraveyardCardTypeCount
+        | QueryKind::PlayerPartySize
+        | QueryKind::OpponentCount
         | QueryKind::PlayerLifeTotal
+        | QueryKind::PlayerStartingLife
         | QueryKind::PlayerSpeed
         | QueryKind::ControlledSnowLandCount => player::integer_signature(),
+        QueryKind::PlayerExtreme | QueryKind::PlayerCounterExtreme => state_query(
+            &[
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Int,
+            ],
+            ValueType::Int,
+        ),
+        QueryKind::PlayerGroupExtreme => state_query(
+            &[
+                ValueType::ObjectSet,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Int,
+            ],
+            ValueType::Int,
+        ),
         QueryKind::ControlledCreaturesPowerAtLeastCount
         | QueryKind::ControlledBasicLandCount
         | QueryKind::ControllerDevotion
         | QueryKind::ControlledPermanentCount
         | QueryKind::ControlledCreaturesWithCounterCount
+        | QueryKind::FilteredCreatureDeathsThisTurn
+        | QueryKind::PlayerSpellsCastThisTurn
+        | QueryKind::PlayerFact
         | QueryKind::PlayerDamageByPermanentTypeThisTurn => (
             &[ValueType::Player, ValueType::Int],
             ValueType::Int,
@@ -203,6 +248,19 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         ),
         QueryKind::ObjectCounterCount | QueryKind::ObjectsAboveSourceByCardTypeCount => (
             &[ValueType::Target, ValueType::Int],
+            ValueType::Int,
+            Some(Capability::StateQuery),
+        ),
+        QueryKind::DamageUntilLethalFromResolving
+        | QueryKind::TargetPower
+        | QueryKind::TargetToughness
+        | QueryKind::TargetManaValue => (
+            &[ValueType::Target],
+            ValueType::Int,
+            Some(Capability::StateQuery),
+        ),
+        QueryKind::DamageUntilLethal => (
+            &[ValueType::Target, ValueType::Object],
             ValueType::Int,
             Some(Capability::StateQuery),
         ),
@@ -218,27 +276,56 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             Some(Capability::StateQuery),
         ),
         QueryKind::ImmediateSuccessorInRegion => object_region_signature(ValueType::Object),
-        QueryKind::CurrentObject | QueryKind::ImmediateSuccessor | QueryKind::AttachedObject => (
+        QueryKind::CurrentObject
+        | QueryKind::ObjectInformation
+        | QueryKind::ImmediateSuccessor
+        | QueryKind::AttachedObject => (
             &[ValueType::Object],
             ValueType::Object,
             Some(Capability::StateQuery),
         ),
-        QueryKind::ResolvingSourceCounterCount | QueryKind::SpellManaSpent => (
+        QueryKind::ResolvingSourceCounterCount
+        | QueryKind::SpellManaSpent
+        | QueryKind::PermanentCastingMana => (
             &[ValueType::Int],
             ValueType::Int,
             Some(Capability::StateQuery),
         ),
-        QueryKind::CreaturesDiedThisTurn | QueryKind::SpellManaColorsSpent => {
+        QueryKind::ConjuredSince => state_query(&[ValueType::Int], ValueType::ObjectSet),
+        QueryKind::IntensityAdded => state_query(&[ValueType::Object], ValueType::Int),
+        QueryKind::ConjureMark
+        | QueryKind::CreaturesDiedThisTurn
+        | QueryKind::SpellManaColorsSpent
+        | QueryKind::SpellTimesKicked
+        | QueryKind::AbilityResolutionsThisTurn => {
             (&[], ValueType::Int, Some(Capability::StateQuery))
         }
+        QueryKind::AbilityActionUntaken => state_query(&[ValueType::Ability], ValueType::Bool),
+        QueryKind::ChosenAnchorWord => {
+            state_query(&[ValueType::Object, ValueType::Int], ValueType::Bool)
+        }
+        // The target, the ability, its target group and the announced total.
+        QueryKind::AnnouncedShare => state_query(
+            &[
+                ValueType::Target,
+                ValueType::Ability,
+                ValueType::Int,
+                ValueType::Int,
+            ],
+            ValueType::Int,
+        ),
+        QueryKind::DefendingPlayer | QueryKind::AttachedPlayer | QueryKind::ChosenPlayer => {
+            state_query(&[ValueType::Object], ValueType::Player)
+        }
+        QueryKind::AttackedRecipient => state_query(&[ValueType::Object], ValueType::Target),
+        QueryKind::SoleObject => (
+            &[ValueType::ObjectSet],
+            ValueType::Object,
+            Some(Capability::StateQuery),
+        ),
         QueryKind::TargetController => (
             &[ValueType::Target],
             ValueType::Player,
-            Some(Capability::StateQuery),
-        ),
-        QueryKind::TargetPower | QueryKind::TargetToughness | QueryKind::TargetManaValue => (
-            &[ValueType::Target],
-            ValueType::Int,
             Some(Capability::StateQuery),
         ),
         QueryKind::TargetMatchesCharacteristics => (
@@ -249,6 +336,28 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ObjectHasCardName => object_card_name_signature(),
         QueryKind::TargetSetSize => (&[ValueType::TargetSet], ValueType::Int, None),
         QueryKind::ObjectSetSize => (&[ValueType::ObjectSet], ValueType::Int, None),
+        QueryKind::CounterKindTag => (&[ValueType::CounterKind], ValueType::Int, None),
+        QueryKind::PlayerSetSize => (&[ValueType::PlayerSet], ValueType::Int, None),
+        QueryKind::StackCopiesOfCards => (
+            &[ValueType::ObjectSet],
+            ValueType::Int,
+            Some(Capability::StateQuery),
+        ),
+        QueryKind::PlayerCopies => (
+            &[ValueType::Player, ValueType::Int],
+            ValueType::PlayerSet,
+            None,
+        ),
+        QueryKind::PlayerCount => (
+            &[ValueType::Player, ValueType::PlayerSet],
+            ValueType::Int,
+            None,
+        ),
+        QueryKind::PlayerInSet => (
+            &[ValueType::Player, ValueType::PlayerSet],
+            ValueType::Bool,
+            None,
+        ),
         QueryKind::RegionObjectCount => (
             &[ValueType::Region],
             ValueType::Int,

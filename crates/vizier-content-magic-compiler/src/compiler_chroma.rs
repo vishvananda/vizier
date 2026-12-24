@@ -1,35 +1,8 @@
 //! Chroma is an ability word. Colored symbols are a typed quantity, independent
 //! of the instruction consuming them and of mana paid to cast the card.
-use crate::{AbilityAst, CharacteristicCount, EffectSpec};
+use crate::EffectSpec;
+use crate::compiler_count_scaled::{Measure, counted_pump};
 use vizier_content_text::effect::CountBasis;
-use vizier_rules::{Operation, Register, ValueType};
-
-pub(crate) fn subject_mana_cost_pump(
-    selector: crate::StaticPermanentSelector,
-    color: crate::ManaColor,
-    power: i64,
-    toughness: i64,
-    labelled: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Primitive(
-            crate::EffectPrimitive::ScaleCharacteristics {
-                count: CountBasis::SubjectMeasure(CharacteristicCount::OwnManaSymbols(color)),
-                changes: crate::CharacteristicValues {
-                    values: [power, toughness],
-                    keys: std::marker::PhantomData,
-                },
-                selector,
-            },
-        )),
-        "static.chroma_subject_cost",
-        if labelled {
-            "chroma.subject_cost"
-        } else {
-            "mana_symbols.subject_cost"
-        },
-    )
-}
 
 pub(super) fn lower_static(effect: &EffectSpec) -> Option<vizier_rules::Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::ScaleCharacteristics {
@@ -44,15 +17,7 @@ pub(super) fn lower_static(effect: &EffectSpec) -> Option<vizier_rules::Program>
     else {
         return None;
     };
-    let mut program =
-        crate::compiler_count_scaled::static_power_toughness_program(*count, *power, *toughness);
-    let subject = Register::new(7, ValueType::Object);
-    program.parameters.push(subject);
-    let Operation::Query { inputs, .. } = &mut program.operations[1] else {
-        return None;
-    };
-    inputs[0] = subject;
-    Some(program)
+    Some(counted_pump(&Measure::Subject(*count), *power, *toughness))
 }
 
 pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &EffectSpec) -> bool {

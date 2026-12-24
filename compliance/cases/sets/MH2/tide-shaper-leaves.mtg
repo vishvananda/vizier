@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.tide-shaper-leaves";
+case = "The land is a Forest again after the Shaper leaves the battlefield, after B has used it for blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Tide Shaper"];
+covers = ["611.2b", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cf4be71e-0a9a-47a3-b0ec-43e04c3c07a0" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $forest;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $unsummon targeting $card;
+}

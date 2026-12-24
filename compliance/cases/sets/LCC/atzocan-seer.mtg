@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCC.atzocan-seer";
+case = "Two Seers make red and green mana and a tapped one is sacrificed to return a Dinosaur card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Atzocan Seer"];
+covers = ["605.3a", "106.1a", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "affced7f-797d-4e50-8a24-2da14de44e43" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "affced7f-797d-4e50-8a24-2da14de44e43" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $dino { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A cast $sting targeting B;
+  A activate $card ability printed 2 targeting $dino;
+}

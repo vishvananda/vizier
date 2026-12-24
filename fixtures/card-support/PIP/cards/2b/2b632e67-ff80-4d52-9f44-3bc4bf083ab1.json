@@ -6,8 +6,15 @@
     "41",
     "569"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.PIP.vexing-radgull",
+    "set.PIP.vexing-radgull-block",
+    "set.PIP.vexing-radgull-noblock"
+  ]
 }

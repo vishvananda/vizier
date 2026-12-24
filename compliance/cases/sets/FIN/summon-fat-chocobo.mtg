@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.summon-fat-chocobo";
+case = "Chapter I makes a 2/2 green Bird that gets +1/+0 when a land of A enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Fat Chocobo"];
+covers = ["714.3a", "111.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b5d2f8e7-89d3-4015-ab99-ba4d66918e37" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

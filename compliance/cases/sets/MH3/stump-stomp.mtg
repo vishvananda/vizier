@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH3.stump-stomp";
+case = "Stump Stomp makes a creature deal damage equal to its power to a creature and to a planeswalker of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Stump Stomp // Burnwillow Clearing"];
+covers = ["120.3", "120.3c", "712.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "eb7b1284-0b2c-4b6a-a389-b2b932838083" as $card { owner = A; zone = hand; }
+  card oracle "eb7b1284-0b2c-4b6a-a389-b2b932838083" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A cast $second choosing { target_group 1 = [$mine]; target_group 2 = [$walker]; };
+}

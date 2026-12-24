@@ -43,6 +43,7 @@ pub fn decode_rampage_keyword(
     };
     let selector = StaticSelectorDefinition {
         permanent_types: vec![catalog.registries.card_types.id_for("Creature")?],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -51,10 +52,11 @@ pub fn decode_rampage_keyword(
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::Source,
+        predicate: None,
     };
     if contribution.selector != selector
         || contribution.layer.is_some()

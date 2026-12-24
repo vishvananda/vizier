@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.cold-eyed-selkie";
+case = "A pumped Selkie deals four combat damage and its controller draws four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Cold-Eyed Selkie"];
+covers = ["510.1b", "603.2", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "f33cd975-ab70-4209-a6d8-e0d727772bf2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c5; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+}

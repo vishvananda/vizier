@@ -111,8 +111,34 @@ mod catalog_correspondence {
         }
 
         fn restrictions(&mut self, values: &mut [ManaSpendRestrictionDefinition]) {
-            for ManaSpendRestrictionDefinition::CastSpellWithCardType(id) in values {
-                self.id(id, "CardTypeId");
+            for value in values {
+                match value {
+                    ManaSpendRestrictionDefinition::NotForGenericCosts => {}
+                    ManaSpendRestrictionDefinition::Term(term) => {
+                        if let ManaSpendAtom::Quality(quality) = &mut term.atom {
+                            self.spend_quality(quality);
+                        }
+                    }
+                    ManaSpendRestrictionDefinition::Rider(rider) => {
+                        if let Some(spell) = &mut rider.spell {
+                            self.spend_quality(&mut spell.quality);
+                            self.optional(&mut spell.card_type, "CardTypeId");
+                        }
+                    }
+                }
+            }
+        }
+
+        fn spend_quality(&mut self, value: &mut ManaSpendQuality) {
+            match value {
+                ManaSpendQuality::CardType(id) => self.id(id, "CardTypeId"),
+                ManaSpendQuality::Subtype(id) => self.id(id, "SubtypeId"),
+                ManaSpendQuality::Supertype(id) => self.id(id, "SupertypeId"),
+                ManaSpendQuality::Any
+                | ManaSpendQuality::Color(_)
+                | ManaSpendQuality::Colorless
+                | ManaSpendQuality::Multicolored
+                | ManaSpendQuality::Fact(_) => {}
             }
         }
 

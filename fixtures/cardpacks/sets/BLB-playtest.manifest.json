@@ -1,356 +1,1076 @@
 {
-  "-4": {
+  "-7": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Rabbit Token",
     "cost": "",
     "type": "Token Creature — Rabbit",
     "rules_text": ""
   },
-  "-3": {
-    "name": "Food",
+  "-5": {
+    "name": "Otter Token",
+    "cost": "",
+    "type": "Token Creature — Otter",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Food Token",
     "cost": "",
     "type": "Token Artifact — Food",
     "rules_text": ""
   },
-  "-2": {
+  "-3": {
     "name": "Fish Token",
     "cost": "",
     "type": "Token Creature — Fish",
     "rules_text": ""
   },
-  "-1": {
+  "-2": {
     "name": "Copy Token",
     "cost": "",
     "type": "Token Creature",
     "rules_text": ""
   },
+  "-1": {
+    "name": "Bat Token",
+    "cost": "",
+    "type": "Token Creature — Bat",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Stormchaser's Talent",
+    "cost": "U",
+    "type": "Enchantment — Class",
+    "rules_text": "When this Class enters, create a 1/1 blue and red Otter creature token with prowess.\n{3}{U}: Level 2\nWhen this Class becomes level 2, return target instant or sorcery card from your graveyard to your hand.\n{5}{U}: Level 3\nWhenever you cast an instant or sorcery spell, create a 1/1 blue and red Otter creature token with prowess."
+  },
+  "1": {
+    "name": "Hired Claw",
+    "cost": "R",
+    "type": "Creature — Lizard Mercenary",
+    "rules_text": "Whenever you attack with one or more Lizards, this creature deals 1 damage to target opponent.\n{1}{R}: Put a +1/+1 counter on this creature. Activate only if an opponent lost life this turn and only once each turn."
+  },
+  "2": {
+    "name": "Barkform Harvester",
+    "cost": "3",
+    "type": "Artifact Creature — Shapeshifter",
+    "rules_text": "Changeling, Reach\n{2}: Put target card from your graveyard on the bottom of your library."
+  },
+  "3": {
+    "name": "Plumecreed Escort",
+    "cost": "1U",
+    "type": "Creature — Bird Scout",
+    "rules_text": "Flash, Flying\nWhen this creature enters, target creature you control gains hexproof until end of turn."
+  },
+  "4": {
+    "name": "Pileated Provisioner",
+    "cost": "4W",
+    "type": "Creature — Bird Scout",
+    "rules_text": "Flying\nWhen this creature enters, put a +1/+1 counter on target creature you control without flying."
+  },
+  "5": {
     "name": "Colossification",
     "cost": "5GG",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature gets +20/+20."
   },
-  "1": {
+  "6": {
+    "name": "Rabid Gnaw",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +1/+0 until end of turn. Then it deals damage equal to its power to target creature you don't control."
+  },
+  "7": {
+    "name": "Starlit Soothsayer",
+    "cost": "2B",
+    "type": "Creature — Bat Cleric",
+    "rules_text": "Flying\nAt the beginning of your end step, if you gained or lost life this turn, surveil 1."
+  },
+  "8": {
+    "name": "Splash Lasher",
+    "cost": "3U",
+    "type": "Creature — Frog Wizard",
+    "rules_text": "Offspring {1}{U}\nWhen this creature enters, tap up to one target creature and put a stun counter on it."
+  },
+  "9": {
+    "name": "Tangle Tumbler",
+    "cost": "3",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Vigilance\n{3}, {T}: Put a +1/+1 counter on target creature.\nTap two untapped tokens you control: This Vehicle becomes an artifact creature until end of turn."
+  },
+  "10": {
+    "name": "Plumecreed Mentor",
+    "cost": "1WU",
+    "type": "Creature — Bird Scout",
+    "rules_text": "Flying\nWhenever this creature or another creature you control with flying enters, put a +1/+1 counter on target creature you control without flying."
+  },
+  "11": {
+    "name": "Salvation Swan",
+    "cost": "3W",
+    "type": "Creature — Bird Cleric",
+    "rules_text": "Flash, Flying\nWhenever this creature or another Bird you control enters, exile up to one target creature you control without flying. Return it to the battlefield under its owner's control with a flying counter on it at the beginning of the next end step."
+  },
+  "12": {
+    "name": "Brambleguard Captain",
+    "cost": "3R",
+    "type": "Creature — Mouse Soldier",
+    "rules_text": "At the beginning of combat on your turn, target creature you control gets +X/+0 until end of turn, where X is this creature's power."
+  },
+  "13": {
+    "name": "Starseer Mentor",
+    "cost": "3WB",
+    "type": "Creature — Bat Warlock",
+    "rules_text": "Flying, Vigilance\nAt the beginning of your end step, if you gained or lost life this turn, target opponent loses 3 life unless they sacrifice a nonland permanent of their choice or discard a card."
+  },
+  "14": {
+    "name": "Essence Channeler",
+    "cost": "1W",
+    "type": "Creature — Bat Cleric",
+    "rules_text": "As long as you've lost life this turn, this creature has flying and vigilance.\nWhenever you gain life, put a +1/+1 counter on this creature.\nWhen this creature dies, put its counters on target creature you control."
+  },
+  "15": {
+    "name": "Kitsa, Otterball Elite",
+    "cost": "1U",
+    "type": "Legendary Creature — Otter Wizard",
+    "rules_text": "Vigilance\nProwess\n{T}: Draw a card, then discard a card.\n{2}, {T}: Copy target instant or sorcery spell you control. You may choose new targets for the copy. Activate only if Kitsa's power is 3 or greater."
+  },
+  "16": {
+    "name": "Valley Mightcaller",
+    "cost": "G",
+    "type": "Creature — Frog Warrior",
+    "rules_text": "Trample\nWhenever another Frog, Rabbit, Raccoon, or Squirrel you control enters, put a +1/+1 counter on this creature."
+  },
+  "17": {
+    "name": "Oakhollow Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {G}. Spend this mana only to cast a creature spell.\n{G}, {T}: Put a +1/+1 counter on each Frog, Rabbit, Raccoon, or Squirrel you control that entered the battlefield this turn."
+  },
+  "18": {
+    "name": "Might of the Meek",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Target creature gains trample until end of turn. It also gets +1/+0 until end of turn if you control a Mouse.\nDraw a card."
+  },
+  "19": {
+    "name": "Downwind Ambusher",
+    "cost": "3B",
+    "type": "Creature — Skunk Assassin",
+    "rules_text": "Flash\nWhen this creature enters, choose one —\n• Target creature an opponent controls gets -1/-1 until end of turn.\n• Destroy target creature an opponent controls that was dealt damage this turn."
+  },
+  "20": {
     "name": "Brave-Kin Duo",
     "cost": "W",
     "type": "Creature — Rabbit Mouse",
     "rules_text": "{1}, {T}: Target creature gets +1/+1 until end of turn. Activate only as a sorcery."
   },
-  "2": {
+  "21": {
+    "name": "Lilysplash Mentor",
+    "cost": "2GU",
+    "type": "Creature — Frog Druid",
+    "rules_text": "Reach\n{1}{G}{U}: Exile another target creature you control, then return it to the battlefield under its owner's control with a +1/+1 counter on it. Activate only as a sorcery."
+  },
+  "22": {
     "name": "Playful Shove",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Playful Shove deals 1 damage to any target.\nDraw a card."
   },
-  "3": {
+  "23": {
+    "name": "Veteran Guardmouse",
+    "cost": "3R/W",
+    "type": "Creature — Mouse Soldier",
+    "rules_text": "Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, it gets +1/+0 and gains first strike until end of turn. Scry 1."
+  },
+  "24": {
     "name": "Scrapshooter",
     "cost": "1GG",
     "type": "Creature — Raccoon Archer",
     "rules_text": "Gift a card\n\nReach\nWhen this creature enters, if the gift was promised, destroy target artifact or enchantment an opponent controls."
   },
-  "4": {
+  "25": {
     "name": "Rust-Shield Rampager",
     "cost": "3G",
     "type": "Creature — Raccoon Warrior",
     "rules_text": "Offspring {2}\nThis creature can't be blocked by creatures with power 2 or less."
   },
-  "5": {
+  "26": {
+    "name": "Splash Portal",
+    "cost": "U",
+    "type": "Sorcery",
+    "rules_text": "Exile target creature you control, then return it to the battlefield under its owner's control. If that creature is a Bird, Frog, Otter, or Rat, draw a card."
+  },
+  "27": {
+    "name": "Hazel's Nocturne",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Return up to two target creature cards from your graveyard to your hand. Each opponent loses 2 life and you gain 2 life."
+  },
+  "28": {
     "name": "Starforged Sword",
     "cost": "4",
     "type": "Artifact — Equipment",
-    "rules_text": "Gift a tapped Fish\n\nWhen this Equipment enters, if the gift was promised, attach it to target creature you control.\nEquipped creature gets +3/+3 and loses flying.\nEquip {3}"
+    "rules_text": "Gift a tapped Fish\n\nWhen this Equipment enters, if the gift was promised, attach this Equipment to target creature you control.\nEquipped creature gets +3/+3 and loses flying.\nEquip {3}"
   },
-  "6": {
+  "29": {
+    "name": "Blooming Blast",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Gift a Treasure\nGift a Treasure\nBlooming Blast deals 2 damage to target creature. If the gift was promised, Blooming Blast also deals 3 damage to that creature's controller."
+  },
+  "30": {
     "name": "Swiftwater Cliffs",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {R}."
   },
-  "7": {
+  "31": {
+    "name": "Hivespine Wolverine",
+    "cost": "3GG",
+    "type": "Creature — Elemental Wolverine",
+    "rules_text": "When this creature enters, choose one —\n• Put a +1/+1 counter on target creature you control.\n• This creature fights target creature token.\n• Destroy target artifact or enchantment."
+  },
+  "32": {
+    "name": "Thornplate Intimidator",
+    "cost": "3B",
+    "type": "Creature — Rat Rogue",
+    "rules_text": "Offspring {3}\nWhen this creature enters, target opponent loses 3 life unless they sacrifice a nonland permanent of their choice or discard a card."
+  },
+  "33": {
+    "name": "Glidedive Duo",
+    "cost": "4B",
+    "type": "Creature — Bat Lizard",
+    "rules_text": "Flying\nWhen this creature enters, each opponent loses 2 life and you gain 2 life."
+  },
+  "34": {
+    "name": "Thought Shucker",
+    "cost": "1U",
+    "type": "Creature — Rat Rogue",
+    "rules_text": "Threshold — {1}{U}: Put a +1/+1 counter on this creature and draw a card. Activate only if there are seven or more cards in your graveyard and only once."
+  },
+  "35": {
     "name": "Warren Elder",
     "cost": "1W",
     "type": "Creature — Rabbit Cleric",
     "rules_text": "{3}{W}: Creatures you control get +1/+1 until end of turn."
   },
-  "8": {
+  "36": {
+    "name": "Mind Spring",
+    "cost": "XUU",
+    "type": "Sorcery",
+    "rules_text": "Draw X cards."
+  },
+  "37": {
+    "name": "Agate-Blade Assassin",
+    "cost": "1B",
+    "type": "Creature — Lizard Assassin",
+    "rules_text": "Whenever this creature attacks, defending player loses 1 life and you gain 1 life."
+  },
+  "38": {
     "name": "Hidden Grotto",
     "cost": "",
     "type": "Land",
     "rules_text": "When this land enters, surveil 1.\n{T}: Add {C}.\n{1}, {T}: Add one mana of any color."
   },
-  "9": {
+  "39": {
+    "name": "Serra Redeemer",
+    "cost": "3WW",
+    "type": "Creature — Angel Soldier",
+    "rules_text": "Flying\nWhenever another creature you control with power 2 or less enters, put two +1/+1 counters on that creature."
+  },
+  "40": {
     "name": "Mind Drill Assailant",
     "cost": "2U/BU/B",
     "type": "Creature — Rat Warlock",
     "rules_text": "Threshold — As long as there are seven or more cards in your graveyard, this creature gets +3/+0.\n{2}{U/B}: Surveil 1."
   },
-  "10": {
+  "41": {
+    "name": "Eddymurk Crab",
+    "cost": "5UU",
+    "type": "Creature — Elemental Crab",
+    "rules_text": "Flash\nThis spell costs {1} less to cast for each instant and sorcery card in your graveyard.\nThis creature enters tapped if it's not your turn.\nWhen this creature enters, tap up to two target creatures."
+  },
+  "42": {
+    "name": "Hugs, Grisly Guardian",
+    "cost": "XRRGG",
+    "type": "Legendary Creature — Badger Warrior",
+    "rules_text": "Trample\nWhen Hugs enters, exile the top X cards of your library. Until the end of your next turn, you may play those cards.\nYou may play an additional land on each of your turns."
+  },
+  "43": {
+    "name": "Psychic Whorl",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Target opponent discards two cards. Then if you control a Rat, surveil 2."
+  },
+  "44": {
+    "name": "Wax-Wane Witness",
+    "cost": "3W",
+    "type": "Creature — Bat Cleric",
+    "rules_text": "Flying, Vigilance\nWhenever you gain or lose life during your turn, this creature gets +1/+0 until end of turn."
+  },
+  "45": {
+    "name": "Daggerfang Duo",
+    "cost": "2B",
+    "type": "Creature — Rat Squirrel",
+    "rules_text": "Deathtouch\nWhen this creature enters, you may mill two cards."
+  },
+  "46": {
+    "name": "Honored Dreyleader",
+    "cost": "2G",
+    "type": "Creature — Squirrel Warrior",
+    "rules_text": "Trample\nWhen this creature enters, put a +1/+1 counter on it for each other Squirrel and/or Food you control.\nWhenever another Squirrel or Food you control enters, put a +1/+1 counter on this creature."
+  },
+  "47": {
     "name": "Blossoming Sands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {W}."
   },
-  "11": {
+  "48": {
     "name": "Head of the Homestead",
     "cost": "3G/WG/W",
     "type": "Creature — Rabbit Citizen",
     "rules_text": "When this creature enters, create two 1/1 white Rabbit creature tokens."
   },
-  "12": {
+  "49": {
+    "name": "Cindering Cutthroat",
+    "cost": "2B/R",
+    "type": "Creature — Lizard Assassin",
+    "rules_text": "This creature enters with a +1/+1 counter on it if an opponent lost life this turn.\n{1}{B/R}: This creature gains menace until end of turn."
+  },
+  "50": {
+    "name": "Valley Floodcaller",
+    "cost": "2U",
+    "type": "Creature — Otter Wizard",
+    "rules_text": "Flash\nYou may cast noncreature spells as though they had flash.\nWhenever you cast a noncreature spell, Birds, Frogs, Otters, and Rats you control get +1/+1 until end of turn. Untap them."
+  },
+  "51": {
+    "name": "Heartfire Hero",
+    "cost": "R",
+    "type": "Creature — Mouse Soldier",
+    "rules_text": "Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, put a +1/+1 counter on it.\nWhen this creature dies, it deals damage equal to its power to each opponent."
+  },
+  "52": {
     "name": "Ravine Raider",
     "cost": "B",
     "type": "Creature — Lizard Rogue",
     "rules_text": "Menace\n{1}{B}: This creature gets +1/+1 until end of turn."
   },
-  "13": {
+  "53": {
+    "name": "Iridescent Vinelasher",
+    "cost": "B",
+    "type": "Creature — Lizard Assassin",
+    "rules_text": "Offspring {2}\nLandfall — Whenever a land you control enters, this creature deals 1 damage to target opponent."
+  },
+  "54": {
     "name": "Patchwork Banner",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "As this artifact enters, choose a creature type.\nCreatures you control of the chosen type get +1/+1.\n{T}: Add one mana of any color."
   },
-  "14": {
+  "55": {
     "name": "Raccoon Rallier",
     "cost": "1R",
     "type": "Creature — Raccoon Bard",
     "rules_text": "{T}: Target creature you control gains haste until end of turn. Activate only as a sorcery."
   },
-  "15": {
+  "56": {
     "name": "Flowerfoot Swordmaster",
     "cost": "W",
     "type": "Creature — Mouse Soldier",
     "rules_text": "Offspring {2}\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, Mice you control get +1/+0 until end of turn."
   },
-  "16": {
+  "57": {
+    "name": "War Squeak",
+    "cost": "R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, target creature an opponent controls can't block this turn.\nEnchanted creature gets +1/+1 and has haste."
+  },
+  "58": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "17": {
+  "59": {
     "name": "Giant Growth",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 until end of turn."
   },
-  "18": {
+  "60": {
     "name": "Mouse Trapper",
     "cost": "2W",
     "type": "Creature — Mouse Soldier",
     "rules_text": "Flash\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, tap target creature an opponent controls."
   },
-  "19": {
+  "61": {
+    "name": "Emberheart Challenger",
+    "cost": "1R",
+    "type": "Creature — Mouse Warrior",
+    "rules_text": "Haste\nProwess\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, exile the top card of your library. Until end of turn, you may play that card."
+  },
+  "62": {
+    "name": "Lilypad Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {U}. Spend this mana only to cast a creature spell.\n{U}, {T}: Surveil 2. Activate only if a Bird, Frog, Otter, or Rat entered the battlefield under your control this turn."
+  },
+  "63": {
+    "name": "Seasoned Warrenguard",
+    "cost": "W",
+    "type": "Creature — Rabbit Warrior",
+    "rules_text": "Whenever this creature attacks while you control a token, this creature gets +2/+0 until end of turn."
+  },
+  "64": {
+    "name": "Thieving Otter",
+    "cost": "2U",
+    "type": "Creature — Otter",
+    "rules_text": "Whenever this creature deals damage to an opponent, draw a card."
+  },
+  "65": {
+    "name": "Waterspout Warden",
+    "cost": "2U",
+    "type": "Creature — Frog Soldier",
+    "rules_text": "Whenever this creature attacks, if another creature entered the battlefield under your control this turn, this creature gains flying until end of turn."
+  },
+  "66": {
+    "name": "Carrot Cake",
+    "cost": "1W",
+    "type": "Artifact — Food",
+    "rules_text": "When this artifact enters and when you sacrifice it, create a 1/1 white Rabbit creature token and scry 1.\n{2}, {T}, Sacrifice this artifact: You gain 3 life."
+  },
+  "67": {
+    "name": "Valley Flamecaller",
+    "cost": "2R",
+    "type": "Creature — Lizard Warlock",
+    "rules_text": "If a Lizard, Mouse, Otter, or Raccoon you control would deal damage to a permanent or player, it deals that much damage plus 1 instead."
+  },
+  "68": {
     "name": "Tempest Angler",
     "cost": "1U/RU/R",
     "type": "Creature — Otter Wizard",
     "rules_text": "Whenever you cast a noncreature spell, put a +1/+1 counter on this creature."
   },
-  "20": {
+  "69": {
     "name": "Lifecreed Duo",
     "cost": "1W",
     "type": "Creature — Bat Bird",
     "rules_text": "Flying\nWhenever another creature you control enters, you gain 1 life."
   },
-  "21": {
+  "70": {
+    "name": "Scales of Shale",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Affinity for Lizards\nTarget creature gets +2/+0 and gains lifelink and indestructible until end of turn."
+  },
+  "71": {
+    "name": "Frilled Sparkshooter",
+    "cost": "3R",
+    "type": "Creature — Lizard Archer",
+    "rules_text": "Reach, Menace\nThis creature enters with a +1/+1 counter on it if an opponent lost life this turn."
+  },
+  "72": {
     "name": "Three Tree Mascot",
     "cost": "2",
     "type": "Artifact Creature — Shapeshifter",
     "rules_text": "Changeling\n{1}: Add one mana of any color. Activate only once each turn."
   },
-  "22": {
+  "73": {
+    "name": "Dazzling Denial",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {2}. If you control a Bird, counter that spell unless its controller pays {4} instead."
+  },
+  "74": {
+    "name": "Rabid Bite",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control deals damage equal to its power to target creature you don't control."
+  },
+  "75": {
+    "name": "Bumbleflower's Sharepot",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, create a Food token.\n{5}, {T}, Sacrifice this artifact: Destroy target nonland permanent. Activate only as a sorcery."
+  },
+  "76": {
     "name": "Pond Prophet",
     "cost": "G/UG/U",
     "type": "Creature — Frog Advisor",
     "rules_text": "When this creature enters, draw a card."
   },
-  "23": {
+  "77": {
     "name": "Quaketusk Boar",
     "cost": "3RR",
     "type": "Creature — Elemental Boar",
     "rules_text": "Reach, Trample, Haste"
   },
-  "24": {
+  "78": {
+    "name": "Thistledown Players",
+    "cost": "2W",
+    "type": "Creature — Mouse Bard",
+    "rules_text": "Whenever this creature attacks, untap target nonland permanent."
+  },
+  "79": {
+    "name": "Baylen, the Haymaker",
+    "cost": "RGW",
+    "type": "Legendary Creature — Rabbit Warrior",
+    "rules_text": "Tap two untapped tokens you control: Add one mana of any color.\nTap three untapped tokens you control: Draw a card.\nTap four untapped tokens you control: Put three +1/+1 counters on Baylen. It gains trample until end of turn."
+  },
+  "80": {
     "name": "Tender Wildguide",
     "cost": "1G",
     "type": "Creature — Possum Druid",
     "rules_text": "Offspring {2}\n{T}: Add one mana of any color.\n{T}: Put a +1/+1 counter on this creature."
   },
-  "25": {
+  "81": {
+    "name": "Steampath Charger",
+    "cost": "1R",
+    "type": "Creature — Lizard Warlock",
+    "rules_text": "Offspring {2}\nWhen this creature dies, it deals 1 damage to target player."
+  },
+  "82": {
+    "name": "Finch Formation",
+    "cost": "2U",
+    "type": "Creature — Bird Scout",
+    "rules_text": "Offspring {3}\nFlying\nWhen this creature enters, target creature you control gains flying until end of turn."
+  },
+  "83": {
+    "name": "Sunshower Druid",
+    "cost": "G",
+    "type": "Creature — Frog Druid",
+    "rules_text": "When this creature enters, put a +1/+1 counter on target creature and you gain 1 life."
+  },
+  "84": {
+    "name": "Agate Assault",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Agate Assault deals 4 damage to target creature. If that creature would die this turn, exile it instead.\n• Exile target artifact."
+  },
+  "85": {
+    "name": "Azure Beastbinder",
+    "cost": "1U",
+    "type": "Creature — Rat Rogue",
+    "rules_text": "Vigilance\nThis creature can't be blocked by creatures with power 2 or greater.\nWhenever this creature attacks, up to one target artifact, creature, or planeswalker an opponent controls loses all abilities until your next turn. If it's a creature, it also has base power and toughness 2/2 until your next turn."
+  },
+  "86": {
+    "name": "Spellgyre",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Counter target spell.\n• Surveil 2, then draw two cards."
+  },
+  "87": {
+    "name": "Rockface Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {R}. Spend this mana only to cast a creature spell.\n{R}, {T}: Target Lizard, Mouse, Otter, or Raccoon you control gets +1/+0 and gains haste until end of turn. Activate only as a sorcery."
+  },
+  "88": {
+    "name": "Intrepid Rabbit",
+    "cost": "2W",
+    "type": "Creature — Rabbit Soldier",
+    "rules_text": "Offspring {1}\nWhen this creature enters, target creature you control gets +1/+1 until end of turn."
+  },
+  "89": {
+    "name": "Coruscation Mage",
+    "cost": "1R",
+    "type": "Creature — Otter Wizard",
+    "rules_text": "Offspring {2}\nWhenever you cast a noncreature spell, this creature deals 1 damage to each opponent."
+  },
+  "90": {
+    "name": "Stickytongue Sentinel",
+    "cost": "2G",
+    "type": "Creature — Frog Warrior",
+    "rules_text": "Reach\nWhen this creature enters, return up to one other target permanent you control to its owner's hand."
+  },
+  "91": {
+    "name": "Starscape Cleric",
+    "cost": "1B",
+    "type": "Creature — Bat Cleric",
+    "rules_text": "Offspring {2}{B}\nFlying\nThis creature can't block.\nWhenever you gain life, each opponent loses 1 life."
+  },
+  "92": {
+    "name": "Valley Rotcaller",
+    "cost": "1B",
+    "type": "Creature — Squirrel Warlock",
+    "rules_text": "Menace\nWhenever this creature attacks, each opponent loses X life and you gain X life, where X is the number of other Squirrels, Bats, Lizards, and Rats you control."
+  },
+  "93": {
     "name": "Fell",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Destroy target creature."
   },
-  "26": {
+  "94": {
+    "name": "Pearl of Wisdom",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "This spell costs {1} less to cast if you control an Otter.\nDraw two cards."
+  },
+  "95": {
+    "name": "Fountainport",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}, Sacrifice a token: Draw a card.\n{3}, {T}, Pay 1 life: Create a 1/1 blue Fish creature token.\n{4}, {T}: Create a Treasure token."
+  },
+  "96": {
+    "name": "Druid of the Spade",
+    "cost": "2G",
+    "type": "Creature — Rabbit Druid",
+    "rules_text": "As long as you control a token, this creature gets +2/+0 and has trample."
+  },
+  "97": {
+    "name": "Lumra, Bellow of the Woods",
+    "cost": "4GG",
+    "type": "Legendary Creature — Elemental Bear",
+    "rules_text": "Reach, Vigilance\nLumra's power and toughness are each equal to the number of lands you control.\nWhen Lumra enters, mill four cards. Then return all land cards from your graveyard to the battlefield tapped."
+  },
+  "98": {
+    "name": "Kindlespark Duo",
+    "cost": "2R",
+    "type": "Creature — Lizard Otter",
+    "rules_text": "{T}: This creature deals 1 damage to target opponent.\nWhenever you cast a noncreature spell, untap this creature."
+  },
+  "99": {
     "name": "Nettle Guard",
     "cost": "1W",
     "type": "Creature — Mouse Soldier",
     "rules_text": "Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, it gets +0/+2 until end of turn.\n{1}, Sacrifice this creature: Destroy target artifact or enchantment."
   },
-  "27": {
+  "100": {
+    "name": "Fecund Greenshell",
+    "cost": "3GG",
+    "type": "Creature — Elemental Turtle",
+    "rules_text": "Reach\nAs long as you control ten or more lands, creatures you control get +2/+2.\nWhenever this creature or another creature you control with toughness greater than its power enters, look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped. Otherwise, put it into your hand."
+  },
+  "101": {
+    "name": "Reptilian Recruiter",
+    "cost": "3RR",
+    "type": "Creature — Lizard Warrior",
+    "rules_text": "Trample\nWhen this creature enters, choose target creature. If that creature's power is 2 or less or if you control another Lizard, gain control of that creature until end of turn, untap it, and it gains haste until end of turn."
+  },
+  "102": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "28": {
+  "103": {
+    "name": "Dire Downdraft",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "This spell costs {1} less to cast if it targets an attacking or tapped creature.\nTarget creature's owner puts it on their choice of the top or bottom of their library."
+  },
+  "104": {
+    "name": "Skyskipper Duo",
+    "cost": "4U",
+    "type": "Creature — Bird Frog",
+    "rules_text": "Flying\nWhen this creature enters, exile up to one other target creature you control. Return it to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "105": {
+    "name": "Diresight",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Surveil 2, then draw two cards. You lose 2 life."
+  },
+  "106": {
+    "name": "Hunter's Talent",
+    "cost": "1G",
+    "type": "Enchantment — Class",
+    "rules_text": "When this Class enters, target creature you control deals damage equal to its power to target creature you don't control.\n{1}{G}: Level 2\nWhenever you attack, target attacking creature gets +1/+0 and gains trample until end of turn.\n{3}{G}: Level 3\nAt the beginning of your end step, if you control a creature with power 4 or greater, draw a card."
+  },
+  "107": {
+    "name": "High Stride",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+3 and gains reach until end of turn. Untap it."
+  },
+  "108": {
+    "name": "Sinister Monolith",
+    "cost": "3B",
+    "type": "Artifact",
+    "rules_text": "At the beginning of combat on your turn, each opponent loses 1 life and you gain 1 life.\n{T}, Pay 2 life, Sacrifice this artifact: Draw two cards. Activate only as a sorcery."
+  },
+  "109": {
+    "name": "Mudflat Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {B}. Spend this mana only to cast a creature spell.\n{1}{B}, {T}, Sacrifice this land: Return target Bat, Lizard, Rat, or Squirrel card from your graveyard to your hand."
+  },
+  "110": {
+    "name": "Scavenger's Talent",
+    "cost": "B",
+    "type": "Enchantment — Class",
+    "rules_text": "Whenever one or more creatures you control die, create a Food token. This ability triggers only once each turn.\n{1}{B}: Level 2\nWhenever you sacrifice a permanent, target player mills two cards.\n{2}{B}: Level 3\nAt the beginning of your end step, you may sacrifice three other nonland permanents. If you do, return a creature card from your graveyard to the battlefield with a finality counter on it."
+  },
+  "111": {
     "name": "Galewind Moose",
     "cost": "4GG",
     "type": "Creature — Elemental Elk",
     "rules_text": "Flash, Reach, Vigilance, Trample"
   },
-  "29": {
+  "112": {
     "name": "Stormcatch Mentor",
     "cost": "UR",
     "type": "Creature — Otter Wizard",
     "rules_text": "Haste\nProwess\nInstant and sorcery spells you cast cost {1} less to cast."
   },
-  "30": {
+  "113": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "31": {
+  "114": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "32": {
+  "115": {
+    "name": "Dreamdew Entrancer",
+    "cost": "2GU",
+    "type": "Creature — Frog Wizard",
+    "rules_text": "Reach\nWhen this creature enters, tap up to one target creature and put three stun counters on it. If you control that creature, draw two cards."
+  },
+  "116": {
+    "name": "Lupinflower Village",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add {W}. Spend this mana only to cast a creature spell.\n{1}{W}, {T}, Sacrifice this land: Look at the top six cards of your library. You may reveal a Bat, Bird, Mouse, or Rabbit card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "117": {
+    "name": "Repel Calamity",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Destroy target creature with power or toughness 4 or greater."
+  },
+  "118": {
+    "name": "Heaped Harvest",
+    "cost": "2G",
+    "type": "Artifact — Food",
+    "rules_text": "When this artifact enters and when you sacrifice it, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\n{2}, {T}, Sacrifice this artifact: You gain 3 life."
+  },
+  "119": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "33": {
+  "120": {
+    "name": "Bonecache Overseer",
+    "cost": "B",
+    "type": "Creature — Squirrel Warlock",
+    "rules_text": "{T}, Pay 1 life: Draw a card. Activate only if three or more cards left your graveyard this turn or if you've sacrificed a Food this turn."
+  },
+  "121": {
     "name": "Hearthborn Battler",
     "cost": "2R",
     "type": "Creature — Lizard Warlock",
     "rules_text": "Haste\nWhenever a player casts their second spell each turn, this creature deals 2 damage to target opponent."
   },
-  "34": {
+  "122": {
+    "name": "Mistbreath Elder",
+    "cost": "G",
+    "type": "Creature — Frog Warrior",
+    "rules_text": "At the beginning of your upkeep, return another creature you control to its owner's hand. If you do, put a +1/+1 counter on this creature. Otherwise, you may return this creature to its owner's hand."
+  },
+  "123": {
+    "name": "Shoreline Looter",
+    "cost": "1U",
+    "type": "Creature — Rat Rogue",
+    "rules_text": "This creature can't be blocked.\nThreshold — Whenever this creature deals combat damage to a player, draw a card. Then discard a card unless there are seven or more cards in your graveyard."
+  },
+  "124": {
     "name": "Feather of Flight",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature gets +1/+0 and has flying."
   },
-  "35": {
+  "125": {
+    "name": "Mabel's Mettle",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. Up to one other target creature gets +1/+1 until end of turn."
+  },
+  "126": {
     "name": "Flame Lash",
     "cost": "3R",
     "type": "Instant",
     "rules_text": "Flame Lash deals 4 damage to any target."
   },
-  "36": {
+  "127": {
+    "name": "Bonebind Orator",
+    "cost": "1B",
+    "type": "Creature — Squirrel Warlock Bard",
+    "rules_text": "{3}{B}, Exile this card from your graveyard: Return another target creature card from your graveyard to your hand."
+  },
+  "128": {
+    "name": "Overprotect",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +3/+3 and gains trample, hexproof, and indestructible until end of turn."
+  },
+  "129": {
+    "name": "Shore Up",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +1/+1 and gains hexproof until end of turn. Untap it."
+  },
+  "130": {
     "name": "Whiskerquill Scribe",
     "cost": "1R",
     "type": "Creature — Mouse Citizen",
     "rules_text": "Valiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, you may discard a card. If you do, draw a card."
   },
-  "37": {
+  "131": {
+    "name": "Knightfisher",
+    "cost": "3UU",
+    "type": "Creature — Bird Knight",
+    "rules_text": "Flying\nWhenever another nontoken Bird you control enters, create a 1/1 blue Fish creature token."
+  },
+  "132": {
     "name": "Charmed Sleep",
     "cost": "1UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "38": {
+  "133": {
+    "name": "Lunar Convocation",
+    "cost": "WB",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your end step, if you gained life this turn, each opponent loses 1 life.\nAt the beginning of your end step, if you gained and lost life this turn, create a 1/1 black Bat creature token with flying.\n{1}{B}, Pay 2 life: Draw a card."
+  },
+  "134": {
+    "name": "Alania's Pathmaker",
+    "cost": "3R",
+    "type": "Creature — Otter Wizard",
+    "rules_text": "When this creature enters, exile the top card of your library. Until the end of your next turn, you may play that card."
+  },
+  "135": {
     "name": "Short Bow",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1 and has reach and vigilance.\nEquip {1}"
   },
-  "39": {
+  "136": {
     "name": "Shrike Force",
     "cost": "2W",
     "type": "Creature — Bird Knight",
     "rules_text": "Flying, Double strike, Vigilance"
   },
-  "40": {
+  "137": {
+    "name": "Thundertrap Trainer",
+    "cost": "1U",
+    "type": "Creature — Otter Wizard",
+    "rules_text": "Offspring {4}\nWhen this creature enters, look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "138": {
     "name": "Three Tree Rootweaver",
     "cost": "1G",
     "type": "Creature — Mole Druid",
     "rules_text": "{T}: Add one mana of any color."
   },
-  "41": {
+  "139": {
     "name": "Uncharted Haven",
     "cost": "",
     "type": "Land",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color.\n{T}: Add one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color.\n{T}: Add one mana of the chosen color."
   },
-  "42": {
+  "140": {
+    "name": "Calamitous Tide",
+    "cost": "4UU",
+    "type": "Sorcery",
+    "rules_text": "Return up to two target creatures to their owners' hands. Draw two cards, then discard a card."
+  },
+  "141": {
+    "name": "Bria, Riptide Rogue",
+    "cost": "2UR",
+    "type": "Legendary Creature — Otter Rogue",
+    "rules_text": "Prowess\nOther creatures you control have prowess.\nWhenever you cast a noncreature spell, target creature you control can't be blocked this turn."
+  },
+  "142": {
+    "name": "Flamecache Gecko",
+    "cost": "1R",
+    "type": "Creature — Lizard Warlock",
+    "rules_text": "When this creature enters, if an opponent lost life this turn, add {B}{R}.\n{1}{R}, Discard a card: Draw a card."
+  },
+  "143": {
+    "name": "Treeguard Duo",
+    "cost": "3G",
+    "type": "Creature — Frog Rabbit",
+    "rules_text": "When this creature enters, until end of turn, target creature you control gains vigilance and gets +X/+X, where X is the number of creatures you control."
+  },
+  "144": {
+    "name": "Moonrise Cleric",
+    "cost": "1W/BW/B",
+    "type": "Creature — Bat Cleric",
+    "rules_text": "Flying\nWhenever this creature attacks, you gain 1 life."
+  },
+  "145": {
+    "name": "Sonar Strike",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Sonar Strike deals 4 damage to target attacking, blocking, or tapped creature. You gain 3 life if you control a Bat."
+  },
+  "146": {
     "name": "Vinereap Mentor",
     "cost": "BG",
     "type": "Creature — Squirrel Druid",
-    "rules_text": "When this creature enters or dies, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")"
+    "rules_text": "When this creature enters or dies, create a Food token."
   },
-  "43": {
+  "147": {
+    "name": "Stargaze",
+    "cost": "XBB",
+    "type": "Sorcery",
+    "rules_text": "Look at twice X cards from the top of your library. Put X cards from among them into your hand and the rest into your graveyard. You lose X life."
+  },
+  "148": {
+    "name": "Glarb, Calamity's Augur",
+    "cost": "BGU",
+    "type": "Legendary Creature — Frog Wizard Noble",
+    "rules_text": "Deathtouch\nYou may look at the top card of your library any time.\nYou may play lands and cast spells with mana value 4 or greater from the top of your library.\n{T}: Surveil 2."
+  },
+  "149": {
+    "name": "Savor",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -2/-2 until end of turn. Create a Food token."
+  },
+  "150": {
+    "name": "Take Out the Trash",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Take Out the Trash deals 3 damage to target creature or planeswalker. If you control a Raccoon, you may discard a card. If you do, draw a card."
+  },
+  "151": {
+    "name": "Seedpod Squire",
+    "cost": "3W/U",
+    "type": "Creature — Bird Scout",
+    "rules_text": "Flying\nWhenever this creature attacks, target creature you control without flying gets +1/+1 until end of turn."
+  },
+  "152": {
     "name": "Sword of Vengeance",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0 and has first strike, vigilance, trample, and haste.\nEquip {3}"
   },
-  "44": {
+  "153": {
+    "name": "Tidecaller Mentor",
+    "cost": "1UB",
+    "type": "Creature — Rat Wizard",
+    "rules_text": "Menace\nThreshold — When this creature enters, if there are seven or more cards in your graveyard, return up to one target nonland permanent to its owner's hand."
+  },
+  "154": {
     "name": "Hop to It",
     "cost": "2W",
     "type": "Sorcery",
     "rules_text": "Create three 1/1 white Rabbit creature tokens."
   },
-  "45": {
+  "155": {
+    "name": "Byrke, Long Ear of the Law",
+    "cost": "4GW",
+    "type": "Legendary Creature — Rabbit Soldier",
+    "rules_text": "Vigilance\nWhen Byrke enters, put a +1/+1 counter on each of up to two target creatures.\nWhenever a creature you control with a +1/+1 counter on it attacks, double the number of +1/+1 counters on it."
+  },
+  "156": {
+    "name": "Fountainport Bell",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, you may search your library for a basic land card, reveal it, then shuffle and put that card on top.\n{1}, Sacrifice this artifact: Draw a card."
+  },
+  "157": {
+    "name": "Artist's Talent",
+    "cost": "1R",
+    "type": "Enchantment — Class",
+    "rules_text": "Whenever you cast a noncreature spell, you may discard a card. If you do, draw a card.\n{2}{R}: Level 2\nNoncreature spells you cast cost {1} less to cast.\n{2}{R}: Level 3\nIf a source you control would deal noncombat damage to an opponent or a permanent an opponent controls, it deals that much damage plus 2 instead."
+  },
+  "158": {
     "name": "Nocturnal Hunger",
     "cost": "2B",
     "type": "Instant",
-    "rules_text": "Gift a Food\nDestroy target creature. If the gift wasn't promised, you lose 2 life."
+    "rules_text": "Gift a Food\nGift a Food\nDestroy target creature. If the gift wasn't promised, you lose 2 life."
   },
-  "46": {
+  "159": {
     "name": "Lightshell Duo",
     "cost": "3U",
     "type": "Creature — Rat Otter",
     "rules_text": "Prowess\nWhen this creature enters, surveil 2."
   },
-  "47": {
+  "160": {
+    "name": "Polliwallop",
+    "cost": "3G",
+    "type": "Instant",
+    "rules_text": "Affinity for Frogs\nTarget creature you control deals damage equal to twice its power to target creature you don't control."
+  },
+  "161": {
     "name": "Long River's Pull",
     "cost": "UU",
     "type": "Instant",
-    "rules_text": "Gift a card\nCounter target creature spell. If the gift was promised, instead counter target spell."
+    "rules_text": "Gift a card\nGift a card\nCounter target creature spell. If the gift was promised, instead counter target spell."
   },
-  "48": {
+  "162": {
     "name": "Brightblade Stoat",
     "cost": "1W",
     "type": "Creature — Weasel Soldier",
     "rules_text": "First strike, lifelink"
   },
-  "49": {
+  "163": {
     "name": "Banishing Light",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield."
   },
-  "50": {
+  "164": {
     "name": "Burrowguard Mentor",
     "cost": "GW",
     "type": "Creature — Rabbit Soldier",
     "rules_text": "Trample\nBurrowguard Mentor's power and toughness are each equal to the number of creatures you control."
   },
-  "51": {
+  "165": {
     "name": "Bellowing Crier",
     "cost": "1U",
     "type": "Creature — Frog Advisor",
     "rules_text": "When this creature enters, draw a card, then discard a card."
   },
-  "52": {
+  "166": {
+    "name": "Hazardroot Herbalist",
+    "cost": "2G",
+    "type": "Creature — Rabbit Druid",
+    "rules_text": "Whenever you attack, target creature you control gets +1/+0 until end of turn. If that creature is a token, it also gains deathtouch until end of turn."
+  },
+  "167": {
     "name": "Seedglaive Mentor",
     "cost": "1RW",
     "type": "Creature — Mouse Soldier",
     "rules_text": "Vigilance, Haste\nValiant — Whenever this creature becomes the target of a spell or ability you control for the first time each turn, put a +1/+1 counter on it."
   },
-  "53": {
+  "168": {
     "name": "Mindwhisker",
     "cost": "2U",
     "type": "Creature — Rat Wizard",
     "rules_text": "At the beginning of your upkeep, surveil 1.\nThreshold — As long as there are seven or more cards in your graveyard, creatures your opponents control get -1/-0."
   },
-  "54": {
+  "169": {
+    "name": "Brazen Collector",
+    "cost": "1R",
+    "type": "Creature — Raccoon Rogue",
+    "rules_text": "First strike\nWhenever this creature attacks, add {R}. Until end of turn, you don't lose this mana as steps and phases end."
+  },
+  "170": {
     "name": "Pawpatch Formation",
     "cost": "1G",
     "type": "Instant",
-    "rules_text": "Choose one —\n• Destroy target creature with flying.\n• Destroy target enchantment.\n• Draw a card. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")"
+    "rules_text": "Choose one —\n• Destroy target creature with flying.\n• Destroy target enchantment.\n• Draw a card. Create a Food token."
+  },
+  "171": {
+    "name": "Huskburster Swarm",
+    "cost": "7B",
+    "type": "Creature — Elemental Insect",
+    "rules_text": "This spell costs {1} less to cast for each creature card you own in exile and in your graveyard.\nMenace, Deathtouch"
   }
 }

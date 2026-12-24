@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.soul-exchange-entry-timing";
+case = "Soul Exchange adds its counter after the returned creature enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "additional-cost", "exile", "graveyard", "counter", "entry-trigger"];
+covers = ["118.1", "608.2c", "603.6a", "701.17a"];
+
+state {
+  card oracle "366ea3b4-5e7e-4693-9f4b-1e549972609e" as $exchange { owner = A; zone = hand; }
+  card oracle "e05c6c80-a91a-45e0-b991-0014fd5a6472" as $thrull { owner = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $returned { owner = A; zone = A.graveyard; }
+  card oracle "d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd" as $bond { owner = A; zone = battlefield; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $library_card { owner = A; zone = A.library; }
+  mana A = { black: 2 };
+}
+
+actions {
+  A cast $exchange choosing { target_group 1 = [$returned]; sacrifice = $thrull; };
+}

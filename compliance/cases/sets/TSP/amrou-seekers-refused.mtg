@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSP.amrou-seekers-refused";
+case = "A white creature and an artifact creature can block Amrou Seekers, and another creature cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Amrou Seekers"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "396efb56-7a54-4d91-b2ce-7f3c62c3238b" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "396efb56-7a54-4d91-b2ce-7f3c62c3238b" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $col { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a, $b] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$col -> $a, $green -> $b];
+}

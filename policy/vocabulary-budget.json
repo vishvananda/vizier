@@ -1,0 +1,1159 @@
+{
+  "schema": 1,
+  "comment": "The engine vocabulary budget of the Oracle lowering reset (design/oracle-lowering-reset.md#vocabulary-budget). scripts/check-card-scale-architecture.py fails when a count exceeds its value here plus its growth records. EffectSpec and the compiler_oracle_grammar modules never grow. A growth record names the added variant, the rule-level operation and the consumers that cannot compose existing parts. `check-card-scale-architecture.py lower-budget` writes the counts down after a removal.",
+  "counts": {
+    "EffectSpec": 311,
+    "ActionKind": 267,
+    "QueryKind": 106,
+    "SelectorKind": 64,
+    "compiler_oracle_grammar_modules": 0
+  },
+  "growth": [
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SamePlayer",
+      "operation": "Compare two player identities independently of team and opponent relationships (rules 102.2 and 102.3).",
+      "consumers": [
+        "PlayerSet::Union must visit each distinct member once in turn order even when two references resolve to the same player.",
+        "PlayerSet::OthersThan excludes one player while retaining that player's teammates. PlayersAreOpponents excludes teammates and CompareInt cannot compare players."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "OpponentCount",
+      "operation": "Count participating opponents of a specified player, excluding teammates and players who have left the game (rules 102.2, 102.3 and 800.4).",
+      "consumers": [
+        "Draw counts and token quantities from Expr::CountPlayers(OpponentsOf(player)) need the exact cardinality at resolution. OpponentsAtLeast produces a Boolean and ForEach has no integer accumulator."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerLifeGainedThisTurn",
+      "operation": "Sum the actual positive life gained by one player in the current turn, regardless of subsequent life loss (rules 119.3 and 119.9).",
+      "consumers": [
+        "Expr::EventHistory for a player's GainsLife, ThisTurn and TotalAmount needs the exact sum. PlayerGainedLifeThisTurn is Boolean, PlayerLifeTotal is a net state, and event occurrences do not preserve amounts."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerSpellsCastThisTurn",
+      "operation": "Count spells a specified player finished casting in the current turn, optionally filtered by the spell characteristics at that time (rules 601.2i and 603.4).",
+      "consumers": [
+        "Intervening-if triggers need a live count both at observation and at resolution. The nonhand count omits hand casts, and an event capture cannot see later casts.",
+        "Effect amounts can depend on all casts or one recorded class of spells. Copies placed on the stack do not count as casts."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerGraveyardCardTypeCount",
+      "operation": "Count the distinct card types of cards in a single specified graveyard (rules 205.2 and 404.1).",
+      "consumers": [
+        "Delirium at trigger observation and resolution needs the current ability controller\u2019s graveyard. AllGraveyardCardTypes includes opponents.",
+        "Variable draw and power and toughness amounts need the exact union size. RegionObjectCount counts cards and counts a multitype card only once."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerPartySize",
+      "operation": "Find the largest party among creatures controlled by one player using distinct creatures for the four roles (rule 700.8).",
+      "consumers": [
+        "A party-based amount needs a scalar at resolution. The existing casting restriction computes a mana reduction only.",
+        "A count by creature type would allow one creature to fill more than one role. Both counters and life gain need the maximum distinct assignment."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "FilteredCreatureDeathsThisTurn",
+      "operation": "Count creatures that died this turn by their controller, owner and token status immediately before battlefield departure (rules 400.7, 603.10 and 700.4).",
+      "consumers": [
+        "EventHistory occurrence counts supply spell and trigger amounts and intervening conditions. The global creature death count omits the player and token filters.",
+        "A current graveyard scan loses tokens and departed cards and cannot recover the creature's last controller. The turn history already retains a snapshot per death."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerStartingLife",
+      "operation": "Read the starting life total of a specific player in the active game (rules 103.4 and 119.1).",
+      "consumers": [
+        "Resolute Archangel needs the setup value as both a threshold and a life-setting amount. PlayerLifeTotal only reads the current total.",
+        "Cosmos Elixir and Chalice of Life compare current life to the player's starting total at resolution. A fixed constant would lose the differences between players and game formats."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ReturnCardTransformed",
+      "operation": "Return one card from its owner's graveyard to the battlefield with its back face up, optionally tapped (rules 712.14 and 110.5b).",
+      "consumers": [
+        "The Ojer cycle returns the card that died tapped and transformed. The existing graveyard return enters each card with its front face up, and a later transformation would be seen by entry triggers.",
+        "The transformed return of an exiled card reads the source's linked exile record. A card that died has no such record, and the action must refuse a card that left the graveyard."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PlaceTargetInLibraryFromTop",
+      "operation": "Put a target into its owner's library at a stated position from the top, or on the bottom if the library is shorter (rule 401.7).",
+      "consumers": [
+        "Isolation at Orthanc puts a creature second from the top, and Lost to Legend puts a permanent fourth from the top. The existing action places a target only at an end of the library.",
+        "A move to the top followed by a reorder would reveal and change the order of cards that the effect does not touch."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SpellCastTest",
+      "operation": "Test one recorded fact of how a spell was cast: its origin zone or the optional cost its controller paid (rules 601.2 and 400.7d).",
+      "consumers": [
+        "Increasing Devotion and Twinned Vision replace their effect if the spell was cast from a graveyard or not from hand. The resolving spell's current zone is always the stack.",
+        "Poison the Cup and surge spells test the permission or cost that the caster chose. The cast record holds it, and no other query reads that record."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerFact",
+      "operation": "Read one typed public fact about a player: a designation, or a total of the player's own acts this turn (rules 119.3, 700.11, 701.9, 701.21 and 725).",
+      "consumers": [
+        "Intervening-if triggers, activation limits and costs test life lost, discards, sacrifices and descents this turn. The existing histories record only life gained, damage and deaths, and damage is not all loss of life.",
+        "The monarch and the initiative belong to a player, not to an object. One query with a typed selector serves both, so a later fact adds no query."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "WinGame",
+      "operation": "A stated player wins the game (rule 104.2b).",
+      "consumers": [
+        "Felidar Sovereign and Test of Endurance state only a win. The one existing win action also counts artifacts with the same name, so no other condition can use it.",
+        "Each such card tests its own condition with the shared condition programs and needs only the bare result."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ExchangeControl",
+      "operation": "Exchange control of two permanents, or do nothing if either is gone or both have one controller (rules 701.12a and 701.12b).",
+      "consumers": [
+        "Switcheroo and Avarice Totem change two controllers at one time. Two separate control effects would change one permanent when the other target is illegal.",
+        "Both controllers are read before either change, which a sequence of control effects cannot do."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "SkipTurnPart",
+      "operation": "Make a player skip a stated number of occurrences of a turn, phase or step (rules 500.11 and 614.10a).",
+      "consumers": [
+        "Meditate and Chronatog skip a turn, and Empty City Ruse skips the combat phases of the next turn. The skip waits for its occurrence, so it is saved with the turn.",
+        "The existing static restriction skips every untap step while its source remains and cannot count one occurrence."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "AddTurnPhases",
+      "operation": "Add a combat phase, or a combat phase and a main phase, after the current phase (rule 500.8).",
+      "consumers": [
+        "Relentless Assault adds a combat and a main phase, and Combat Celebrant adds a combat phase. The turn could only follow its printed phases.",
+        "One typed set of phases serves each printed form, so a later form adds an operand and not an action."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ExileResolvingSpell",
+      "operation": "Exile the resolving spell as the last step of its own resolution, with or without counters (rules 608.2c and 608.2n).",
+      "consumers": [
+        "All Suns' Dawn and the suspend spells that reset themselves exile the spell card in place of its move to the graveyard. A zone move during the resolution would remove the spell from the stack too early.",
+        "The move is dropped if the spell is countered or is a copy, which the move to the graveyard decides in the same step."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PutResolvingSpellOnLibraryBottom",
+      "operation": "Put the resolving spell on the bottom of its owner's library as the last step of its resolution (rules 608.2c and 608.2n).",
+      "consumers": [
+        "The spell replaces its own move to the graveyard. The existing library action needs a target or a card that is not on the stack."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ShuffleResolvingSpellIntoLibrary",
+      "operation": "Shuffle the resolving spell into its owner's library as the last step of its resolution (rules 608.2n and 701.24).",
+      "consumers": [
+        "The Beacon cycle shuffles itself into the library. A copy of the spell shuffles the library also (rule 701.24c), so the shuffle cannot depend on the move of a card."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ElectEntryCost",
+      "operation": "Ask the controller of an entering permanent whether to pay a stated cost as it enters (rules 614.1c and 614.12a).",
+      "consumers": [
+        "The shock lands and the reveal lands offer a payment as they enter, before the permanent is on the battlefield. The payment of a resolving ability starts after an event and cannot change that event.",
+        "The answer is one Boolean that the rest of the entry program reads, so each cost and each result is a separate part."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectSetUnion",
+      "operation": "Join two sets of objects into one set without duplicates (rule 608.2c).",
+      "consumers": [
+        "A cost that says discard a card or sacrifice a permanent asks one choice between cards of the hand and permanents. Two separate choices would let the player pay both or neither.",
+        "The existing selectors read one zone or one record each. The union takes any two of them."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PlayersObjectSelection",
+      "operation": "Let each of several players choose some of their own objects in turn order, before one later instruction acts on all of the chosen objects (rules 101.4 and 608.2e).",
+      "consumers": [
+        "Each player returns a creature or discards a nonland card, and each opponent exiles a card from their graveyard. One action follows, so every trigger sees the whole group. A choice inside a loop would act for one player before the next one chooses.",
+        "Global Ruin and Divine Reckoning act on the objects that no player chose. One record holds the chosen and the unchosen objects of all players."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsInHandsOfPlayers",
+      "operation": "Read the cards in the hands of a set of players (rule 402.1).",
+      "consumers": [
+        "Each player who discards or exiles a chosen card from hand chooses among the cards of their own hand. The existing selector reads the hand of one player.",
+        "One read of all hands gives the joint choice its candidates, and the choice shows each player only their own."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "BecomeCopy",
+      "operation": "Make a set of permanents copies of one object for a stated duration, with typed exceptions (rules 611.2c, 613.2a and 707.2).",
+      "consumers": [
+        "Mirrorform, Cytoshape and Shapesharer make permanents on the battlefield copies of another permanent, some until end of turn. The existing copy actions change one permanent as it enters or one fixed source.",
+        "A copy effect that ends must show the older copy effect again, so the affected set, the duration and the exceptions are operands of one action."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "TurnWindow",
+      "operation": "Test one typed part of the current turn for one player: a step, a phase, whose turn it is, or a point before or after a combat step (rules 500.1 and 601.3).",
+      "consumers": [
+        "Siren's Call, Blaze of Glory and Panic can be cast only in one part of a turn. A casting restriction is one condition program, and no existing query reads the step or the phase.",
+        "Activation limits and static conditions state the same parts of a turn. One query with a typed window serves each of them, so a later window adds an operand and not a query."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RollDie",
+      "operation": "Roll one die with a stated number of sides for one player and keep the result for the rest of the resolution (rule 706).",
+      "consumers": [
+        "Results tables, amounts and conditions of later instructions read the natural result or the result after a modifier. The coin action keeps only which side came up.",
+        "A replayed resolution must read the recorded result, so the roll is one action with one captured result and not a random choice in each consumer."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "MakeDayOrNight",
+      "operation": "Make it day or make it night by an effect (rule 731.1).",
+      "consumers": [
+        "Into the Night, Unnatural Moonrise and The Celestus change the designation outside the untap step. The existing change is the turn-based one of rule 731.2 and reads the spells of the last turn.",
+        "No object or player holds the designation, so no effect on an object can state the change."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SpellTimesKicked",
+      "operation": "Read how many times a spell was kicked, also through the permanent that it became (rules 702.33c and 400.7d).",
+      "consumers": [
+        "Multikicker counters, tokens and damage read the number of times. The existing kicked state is yes or no.",
+        "The number belongs to the cast and not to a characteristic, so no numeric property of an object holds it."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "BranchOptions",
+      "operation": "Give the choices among several instructions as one set of options (rule 608.2d).",
+      "consumers": [
+        "A choice among instructions, such as sacrifice a permanent or lose 3 life, is one answer with a number for each instruction. The yes or no options hold two answers only.",
+        "The number of instructions is the one operand, so no new selector is necessary for three or more instructions."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "AttachObjects",
+      "operation": "Attach a set of objects to one permanent or player as one event (rules 701.3a and 701.3b).",
+      "consumers": [
+        "Attach any number of Equipment, or two chosen Auras, to a target: one attachment action for each object would show states between them to triggers and state-based actions."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CounterStackObjectTo",
+      "operation": "Counter a spell and put it in a named zone in place of its owner's graveyard (rule 701.6a).",
+      "consumers": [
+        "Remand, Memory Lapse and Dissipate name the hand, the top of the library and exile. A counter action with a later move would let the graveyard see the card.",
+        "The destination is one operand, so no new action is necessary for a new zone."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SoleObject",
+      "operation": "Read the only member of an object set as a reference with last known information (rules 608.2h and 609.3).",
+      "consumers": [
+        "\"That card\" or \"the exiled card\" after an earlier instruction, as a condition subject, an amount or a damage source. A target conversion loses the last known information, and ForEach has no output register."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "EntryContinuousEffect",
+      "operation": "Create the continuous effect that changes the characteristics of a permanent as a resolving spell or ability puts it onto the battlefield, so that it applies as the permanent enters (rules 611.2e and 614.12).",
+      "consumers": [
+        "\"Return it to the battlefield. It's a Zombie in addition to its other types.\": the arrival changes of a move (`oracle_node/continuous_arrival.rs`).",
+        "`CreateContinuousEffect` acts on an object that exists. This action carries the move operands, so the effect exists before the zone change commits and the entry triggers see it."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ManageLinkedExileSet",
+      "operation": "Exile a set of permanents until the source leaves the battlefield, as one procedure that returns them together (rules 610.3 and 610.3d).",
+      "consumers": [
+        "A move of a set followed by a return that lasts while the source remains, such as \"exile all other creatures until this leaves the battlefield\" (`oracle_node/return_after.rs`).",
+        "`ManageLinkedExile` takes one announced target. One action for each member would make one linked procedure for each card and would not return them as one event."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CopyStackObjectForEach",
+      "operation": "Copy a spell or ability once for each new target, for every legal recipient or for the named recipients (rules 707.10d and 707.10e).",
+      "consumers": [
+        "\"Copy it for each other creature that spell could target\" and \"the copy targets ...\" (`oracle_node/copy_each.rs`).",
+        "`CopyStackObject` makes a number of copies whose targets stay or are chosen by their controller. It cannot give each copy a different recipient or find the legal ones."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CopyResolvingSpell",
+      "operation": "A resolving spell copies itself for a named player, who controls the copy and chooses its new targets (rules 707.10 and 707.10c).",
+      "consumers": [
+        "\"Then that player may copy this spell and may choose a new target for that copy\", after the other instructions of the spell (`oracle_node/stack_target.rs`).",
+        "The `CopyStackObject` path asks for targets only when the copy is the one effect of the resolution. This copy follows effects that are already committed, and the program must not be evaluated again."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PhaseOutObjects",
+      "operation": "Phase out a set of permanents as one event, with what is attached to them (rules 702.26b and 702.26g).",
+      "consumers": [
+        "\"All creatures phase out\" and other phase-out instructions on a described set (`oracle_node/keyword_action.rs`).",
+        "`Phasing` takes one target and `PhaseOutControlledPermanents` takes a player. Neither takes a filtered set, and one action for each member would show states between them."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "TurnExiledCardsFaceUp",
+      "operation": "Turn face-down cards in exile face up where they are (rule 406.3).",
+      "consumers": [
+        "\"Turn the exiled cards face up\" for the cards on the record of the source, before a later instruction reads them (`oracle_node/keyword_action.rs`).",
+        "`TurnSourceFaceUp` turns the face-down permanent that is the source. It takes no set and acts on no card in exile."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ForbidDamagePreventionThisTurn",
+      "operation": "Damage can't be prevented until the turn ends (rule 615.12).",
+      "consumers": [
+        "\"Damage can't be prevented this turn\" (`oracle_node/operation/game_effect.rs`).",
+        "`CreateRuleEffect` takes a captured rule and a target. This effect names no player and no object, and each prevention reads it."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualPowerToughness",
+      "operation": "Change the power and toughness of cards for the rest of the game, in every zone. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually gets +1/+1\" (`oracle_node/perpetual.rs`).",
+        "`CreateContinuousEffect` ends when the object changes zones (rule 400.7). This action writes the change on the card record."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualKeyword",
+      "operation": "Give cards a keyword for the rest of the game. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually gains flying\" (`oracle_node/perpetual.rs`).",
+        "`PerpetualPowerToughness` takes two numbers. `PerpetualCharacteristic` could hold a keyword as one more characteristic, as it holds the loss of a keyword."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualCost",
+      "operation": "Change the generic mana in the cost of cards for the rest of the game. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually costs {1} less to cast\" (`oracle_node/perpetual.rs`).",
+        "Cost modification effects end with their source or their duration. `PerpetualCharacteristic` could hold the number as one more characteristic."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualCharacteristic",
+      "operation": "Set or add one characteristic of cards for the rest of the game, or raise their intensity. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "Perpetual base power and toughness, card types, colors and the loss of all abilities (`oracle_node/perpetual.rs`), and intensify (`oracle_node/intensity.rs`).",
+        "`PerpetualPowerToughness` adds two numbers. This action takes a characteristic code and one value, so one kind serves all of these changes."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ConjureCards",
+      "operation": "Create new cards, not tokens, with one named definition in a player's hand, graveyard, library or battlefield. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"Conjure a card named ... into your hand\" (`oracle_node/conjure.rs`).",
+        "The token creation proposals make tokens, which are not cards and cease to exist outside the battlefield (rule 111.7)."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DoubleTeam",
+      "operation": "Conjure a duplicate of the attacking source into its controller's hand; the source and the duplicate then lose double team. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "The double team keyword (`oracle_node/mechanic_trigger.rs`).",
+        "`ConjureDuplicate` with `ConjureMark`, `ConjuredSince` and the perpetual loss of a keyword could compose this. The one difference is that this action removes double team from both cards as part of the duplication."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DevourPerDevoured",
+      "operation": "Devour where the number of counters for each creature is the number of creatures devoured (rule 702.82a).",
+      "consumers": [
+        "\"Devour X, where X is the number of creatures devoured this way\" (`compiler_devour.rs`).",
+        "`Devour` takes a fixed multiplier that the program holds before the choice. A flag operand on `Devour` could say the same, so this kind is a candidate to merge."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PutTurnedFaceUpCounters",
+      "operation": "Put the counters of an \"as this is turned face up\" ability on the permanent as it turns face up (rules 614.1e and 708.11).",
+      "consumers": [
+        "\"As this creature is turned face up, put five +1/+1 counters on it\" (`oracle_node/turned_face_up.rs`).",
+        "`PutEntryCounters` has the same operands, but the engine applies it as the permanent enters. The action kind is what tells the static decoder which event the program replaces."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ConjureDuplicate",
+      "operation": "Conjure duplicates of cards, each with the perpetual changes of its original. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"Conjure a duplicate of ... into your hand\" (`oracle_node/conjure.rs`).",
+        "`ConjureCards` takes the one named definition that the ability links. A duplicate takes its definition from each object of a set as the ability resolves."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualAnyMana",
+      "operation": "Let cards be cast with mana of any type for the rest of the game. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually gains 'You may spend mana as though it were mana of any color to cast this spell'\" (`oracle_node/perpetual.rs`).",
+        "No mana spending permission lasts across zones. `PerpetualCharacteristic` could hold this as one more characteristic with no value."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualSubtype",
+      "operation": "Give cards a creature type for the rest of the game. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually becomes a Spirit in addition to its other types\" (`oracle_node/perpetual.rs`).",
+        "`PerpetualCharacteristic` takes one integer value. A creature type is a subtype operand."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PerpetualAbility",
+      "operation": "Give cards a quoted ability for the rest of the game. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"It perpetually gains\" followed by a quoted ability (`oracle_node/perpetual.rs`).",
+        "`PerpetualKeyword` names a keyword by its tag. This operand names the ordinal of a compiled companion ability."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RepeatProcess",
+      "operation": "Go back to the start of the resolving program, which reads the state again (rule 608.2c).",
+      "consumers": [
+        "\"Repeat this process\" when the process is where the resolution starts (`oracle_node/repeat_process.rs`).",
+        "`RepeatCoinFlipDamage` repeats one fixed coin flip procedure. No other action restarts a program, and `ForEach` needs its collection before the first pass."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "EndTheTurn",
+      "operation": "End the turn (rule 724.1).",
+      "consumers": [
+        "\"End the turn\" (`oracle_node/keyword_action.rs`).",
+        "`SkipTurnPart` skips a later part of a turn. It cannot exile the stack, check state-based actions and go to the cleanup step now."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RingTemptation",
+      "operation": "The Ring tempts a player: give the emblem, count the temptation and set the chosen Ring-bearer (rules 701.54a-d).",
+      "consumers": [
+        "\"The Ring tempts you\" (`oracle_node/ring.rs`).",
+        "`TakeExclusiveDesignation` gives a player a designation that only one player has. It makes no emblem, keeps no count and names no creature."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "FlipCoins",
+      "operation": "Flip a number of coins and capture how many came up heads (rule 705).",
+      "consumers": [
+        "A flip whose result a later condition or amount of the same program reads, called or uncalled (`oracle_node/coin_receipt.rs`).",
+        "`SampleFixedCoinBatch` and `ResolveRandomBinaryOutcome` run a linked outcome program. Neither gives the program a number of heads."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateDamageEffect",
+      "operation": "Create one damage effect from a resolution: prevention, redirection or another amount, with its sources, recipients, budget, duration and rider (rules 614 and 615).",
+      "consumers": [
+        "Prevention, redirection and damage-change sentences of spells and abilities (`oracle_node/replacement/prevention.rs`).",
+        "`CreatePreventionShield`, `CreateDamageRedirectionToPlayer` and the chosen-source actions each fix most of these operands, so they cannot state the combinations. This action takes each one as an operand."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateDepartureExileReplacement",
+      "operation": "Exile one permanent instead when it would leave the battlefield, for as long as it is that object (rules 614.1a and 614.6).",
+      "consumers": [
+        "\"If it would leave the battlefield, exile it instead of putting it anywhere else\" after a resolution moved the permanent (`oracle_node/replacement/departure.rs`).",
+        "`CreateDyingCreatureExileReplacement` replaces only the death of a creature, for a duration."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "OfferPlays",
+      "operation": "Offer to cast or play cards of a set while the ability resolves, with the stated costs, number of plays and spell conditions (rules 601.2 and 608.2g).",
+      "consumers": [
+        "\"You may cast ...\" and \"you may play ...\" inside a resolution (`oracle_node/play_cards.rs`).",
+        "`CardCopyCast`, `EnergyCast` and `MayCastCreatureCardFaceDown` each offer one fixed cast. None takes a set of cards, terms and a number of plays."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "TakeAbilityAction",
+      "operation": "Record that the source took the once-each-turn action of the resolving ability (rule 603.2h).",
+      "consumers": [
+        "\"You may ... Do this only once each turn\" (`oracle_node/accepted_payment.rs`).",
+        "A trigger limit cannot say this: the ability must still trigger until the action is taken. `TakeExclusiveDesignation` gives a designation to a player; no other action writes a mark for one ability of one object."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateTokensSeparately",
+      "operation": "Create one token at a time, each as its own creation event, a computed number of times (rule 701.16a).",
+      "consumers": [
+        "\"Investigate X times\" with a number that is read at resolution (`oracle_node/keyword_action.rs`).",
+        "A token creation proposal with a count is one event, and `CreationBatchWithDelayedEffect` is one batch. Replacements and triggers must see each investigation."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PutAttackingWithChoice",
+      "operation": "Put an object onto the battlefield tapped and attacking; its controller chooses what it attacks as it enters (rule 508.4).",
+      "consumers": [
+        "\"Put it onto the battlefield tapped and attacking\" (`oracle_node/movement/arrival.rs`).",
+        "`PutTappedAttacking` takes the attacked recipient as an operand, which it copies from another attacker. Here the program names none."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RetargetStackObject",
+      "operation": "Change the target or choose new targets for a spell or ability on the stack, under a stated rule and chooser (rule 115.7).",
+      "consumers": [
+        "\"Change the target of ...\", \"choose new targets for ...\" and the named new target (`oracle_node/retarget.rs`).",
+        "`ReassignSpellTarget` takes only a target, so it cannot name a chooser, a rule or a new target. This action retires it."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateCopiesForEachOpponent",
+      "operation": "For each opponent, create a token copy of the source card; each token gains haste and attacks that player this turn if able, and one delayed instruction names all of them (rule 702.141a).",
+      "consumers": [
+        "The encore keyword (`vizier-content-magic/src/encore_program.rs`).",
+        "`CreationBatchWithDelayedEffect` creates tokens for one controller from one definition. It cannot pair each token with an opponent that it must attack."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ChooseEntryCounters",
+      "operation": "Choose which counters a permanent enters with from the offered kinds (rules 122.1b and 614.1c).",
+      "consumers": [
+        "\"Enters with your choice of a flying counter or a first strike counter\" (`oracle_node/replacement/counter_choice.rs`).",
+        "`ChooseEntryValue` chooses one value of a named domain. This choice has two or three listed counter kinds and can take two different kinds."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ChooseDamageSource",
+      "operation": "Choose a source of damage with the stated properties as the effect is created (rules 609.7a and 609.7b).",
+      "consumers": [
+        "\"... damage a source of your choice would deal ...\" before `CreateDamageEffect` (`oracle_node/replacement/prevention.rs`).",
+        "The `CreateChosenSource...` actions choose and create one fixed effect together. This action captures the source, so any damage effect can name it."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ConjureMark",
+      "operation": "Mark the event position before a conjure instruction. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "A later instruction that names the conjured cards, such as \"it perpetually gains ...\" (`oracle_node/performed.rs`).",
+        "`ConjuredSince` needs a mark from before the conjure. The conjure actions have no output register, and no other query reads the event position."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ConjuredSince",
+      "operation": "The conjured cards that are newer than a mark. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"The conjured card\" and \"the conjured cards\" (`oracle_node/performed.rs`).",
+        "`ImmediateSuccessor` follows one known object to its next zone. A conjured card has no predecessor."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "IntensityAdded",
+      "operation": "What intensify added to the starting intensity of a card. No rule of the Comprehensive Rules covers this digital mechanic.",
+      "consumers": [
+        "\"Its intensity\" in an amount or a mana ability (`oracle_node/intensity.rs`).",
+        "`ObjectStoredInteger` reads a stored integer of one object. Intensity is on the perpetual record of the card, which follows it between zones."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "DefendingPlayer",
+      "operation": "The defending player of one attacker, also by last known information (rules 508.5 and 508.5a).",
+      "consumers": [
+        "\"Defending player\" of an attacker that the program names (`oracle_node/players.rs`).",
+        "`AttackedRecipient` gives the planeswalker when the creature attacks one. The defending player is its controller, and the result must be a player."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AttackedRecipient",
+      "operation": "The player or planeswalker that one attacker attacks, as a target value (rules 508.5 and 608.2h).",
+      "consumers": [
+        "\"The player or planeswalker it's attacking\" as a damage recipient (`oracle_node/objects.rs`).",
+        "`DefendingPlayer` gives only a player, so damage to an attacked planeswalker would hit its controller."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerAttacksPlayer",
+      "operation": "Whether a creature of one player attacks a second player now (rule 508.1b).",
+      "consumers": [
+        "A condition that one player is attacking another (`oracle_node/condition_leaf.rs`).",
+        "`PlayerAttackedPlayerThisTurn` reads the declarations of the turn, also of creatures that no longer attack."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AttachedPlayer",
+      "operation": "The player that an Aura is attached to (rule 303.4b).",
+      "consumers": [
+        "\"Enchanted player\" (`oracle_node/players.rs`).",
+        "`AttachedObject` gives an object. An enchanted player is not an object."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ChosenPlayer",
+      "operation": "The player that was chosen for an object (rule 607.2d).",
+      "consumers": [
+        "\"The chosen player\" of the source (`oracle_node/players.rs`).",
+        "`ObjectChosenColor` and `ObjectChosenBasicLandType` give other value types. None gives a player."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerAttackedPlayerThisTurn",
+      "operation": "Whether one player declared an attack on a second player this turn (rule 508.1b).",
+      "consumers": [
+        "\"Each opponent you attacked this turn\" as a test of a player set (`oracle_node/players.rs`).",
+        "`PlayerAttackedThisTurn` takes one player and does not say whom that player attacked."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerExtreme",
+      "operation": "The greatest, smallest or total of one number over the players of a scope (rules 107.2 and 608.2h).",
+      "consumers": [
+        "\"The highest life total among your opponents\" and \"the total number of cards in all players' hands\" (`oracle_node/player_extreme.rs`).",
+        "`PlayerHandSize` and `PlayerLifeTotal` read one player, and `ForEach` has no integer accumulator."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerGroupExtreme",
+      "operation": "The greatest, smallest or total number of objects of a set that one player of a scope controls (rules 107.2 and 608.2h).",
+      "consumers": [
+        "\"The greatest number of creatures a player controls\" (`oracle_node/player_extreme.rs`).",
+        "`ControlledPermanentCount` counts for one player. `PlayerExtreme` takes a player measure and no filtered set."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerCounterExtreme",
+      "operation": "The greatest, smallest or total number of counters of one kind among the players of a scope (rules 107.2 and 122.1).",
+      "consumers": [
+        "\"The number of poison counters your opponents have\" (`oracle_node/player_extreme.rs`).",
+        "`ObjectCounterCount` reads one object or player. `PlayerExtreme` has no counter kind operand."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ChosenAnchorWord",
+      "operation": "Whether the entry choice of an object is one anchor word (rules 607.2m and 614.12c).",
+      "consumers": [
+        "The abilities that follow an anchor word (`oracle_node/condition_leaf.rs`).",
+        "`ObjectStoredInteger` reads a stored integer slot. The anchor word is a separate entry choice record that is absent while there is no choice."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AbilityActionUntaken",
+      "operation": "Whether the source of the resolving ability has not yet taken its once-each-turn action (rule 603.2h).",
+      "consumers": [
+        "\"Do this only once each turn\" before the offer (`oracle_node/accepted_payment.rs`).",
+        "`AbilityActivationsThisTurn` counts activations. A trigger that resolves and is declined has not taken the action."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AbilityResolutionsThisTurn",
+      "operation": "How often the resolving ability of this object has resolved this turn (rule 608.2h).",
+      "consumers": [
+        "\"If this is the second time this ability has resolved this turn\" (`oracle_node/values/record_numbers.rs`).",
+        "`AbilityActivationsThisTurn` counts activations, which include countered and unresolved ones, and no triggers."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AnnouncedShare",
+      "operation": "The share of a divided total that the controller announced for one target (rule 601.2d).",
+      "consumers": [
+        "\"Prevent the next N damage ... divided as you choose\" (`oracle_node/replacement/prevention.rs`).",
+        "`TargetSetSize` counts targets. A division proposal applies the shares itself and gives no number to another operation."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PermanentCastingMana",
+      "operation": "One number of the mana spent to cast the spell that the source permanent was (rule 400.7d).",
+      "consumers": [
+        "\"Mana spent to cast it\" in an ability of a permanent (`oracle_node/spent_mana.rs`).",
+        "`SpellManaSpent` and `SpellManaColorsSpent` read the resolving spell. The payment of a permanent is on its records."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerSetSize",
+      "operation": "The number of players in a set that the resolution holds (rule 608.2h).",
+      "consumers": [
+        "\"If no player pays\" over the gathered set of payers (`oracle_node/willing_offer.rs`).",
+        "`ObjectSetSize` and `TargetSetSize` take other value types, and `OpponentCount` takes one player."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "DamageUntilLethal",
+      "operation": "How much more damage from one source is lethal to a creature (rules 120.4a and 702.2c).",
+      "consumers": [
+        "\"Excess damage is dealt to that creature's controller instead\" (`oracle_node/operation/damage.rs`).",
+        "`ObjectToughness` does not subtract the marked damage and does not apply deathtouch."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "DamageUntilLethalFromResolving",
+      "operation": "How much more damage from the resolving spell is lethal to a creature (rules 120.4a and 702.2c).",
+      "consumers": [
+        "\"Excess damage\" of a spell that deals the damage itself (`oracle_node/operation/damage.rs`).",
+        "`DamageUntilLethal` takes a permanent as the source. A spell on the stack has no permanent."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerInSet",
+      "operation": "Whether a set of players that the resolution holds contains one player (rule 608.2h).",
+      "consumers": [
+        "\"Each player who did\" and \"each player who voted for ...\" (`oracle_node/participation.rs`, `oracle_node/voting.rs`).",
+        "`ObjectInSet` takes objects, and `SamePlayer` compares two single players."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PresentObjects",
+      "operation": "Keep the members of a set that still name their object (rule 400.7).",
+      "consumers": [
+        "Later moves and actions on a set that an earlier instruction or capture named (`oracle_node/event_members.rs`, `oracle_node/moved_shuffle.rs`).",
+        "`ObjectsInSetInRegion` needs one region. A held set can be in several zones."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsExiledWithObject",
+      "operation": "The cards in exile on the record of one object: those that its linked abilities exiled and those that crafted it (rule 607.2a).",
+      "consumers": [
+        "\"Cards exiled with this\" (`oracle_node/exile_record.rs`).",
+        "`ObjectsInRegion` of exile costs the whole zone, and `ObjectsInSetCreatedByObject` reads another relation."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PlayersInTurnOrderFrom",
+      "operation": "Each player in turn order, starting with a given player (rule 101.4).",
+      "consumers": [
+        "\"Starting with you\" (`oracle_node/each_player_choice.rs`, `oracle_node/join_forces.rs`).",
+        "`PlayersInTurnOrder` takes no first player."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsByControllerInTurnOrder",
+      "operation": "The objects of a set in the turn order of their controllers, then in set order (rule 101.4).",
+      "consumers": [
+        "\"For each creature, its controller ... unless they pay\" (`oracle_node/object_visits.rs`).",
+        "`ObjectsInSetControlledByPlayer` gives the objects of one player, and no operation joins the results of a loop into one ordered set."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ColorSubsetOptions",
+      "operation": "The options of a choice among some of the colors (rule 105.4).",
+      "consumers": [
+        "\"Add one mana of one of these colors\" asked as the program resolves (`oracle_node/mana_resolution.rs`).",
+        "`ColorOptions` offers all five colors. It is the one case that the mask of this selector does not admit, so the two could merge."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PossibleBranchOptions",
+      "operation": "The options of a choice among the instructions that can be carried out now (rule 608.2d).",
+      "consumers": [
+        "\"Sacrifice a creature or discard a card\" where one option can be impossible (`oracle_node/resolution_choice.rs`).",
+        "`BranchOptions` offers a fixed number of options. It takes no test of each one."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "PlayerChoiceOptions",
+      "operation": "The options of a choice of any player (rule 608.2d).",
+      "consumers": [
+        "\"Choose a player\" (`oracle_node/chosen.rs`).",
+        "The other option selectors give other domains, such as a color or a creature type."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "OpponentChoiceOptions",
+      "operation": "The options of a choice of an opponent of the chooser (rules 102.2 and 608.2d).",
+      "consumers": [
+        "\"Choose an opponent\" (`oracle_node/chosen.rs`).",
+        "`PlayerChoiceOptions` also offers the chooser. One selector with an operand could give both domains."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "TopObjectsOfSetInRegion",
+      "operation": "The members of a set that are nearest the top of an ordered zone, at most a count (rule 404.1).",
+      "consumers": [
+        "\"The top creature card of your graveyard\" (`oracle_node/take.rs`).",
+        "`TopObjectsInRegion` takes the top cards before any filter, so it can miss a matching card below them."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ExcessDamageDealt",
+      "operation": "The excess damage that one resolved damage proposal dealt to the objects of a set (rule 120.10).",
+      "consumers": [
+        "\"The excess damage dealt this way\" (`oracle_node/damage_results.rs`).",
+        "`ObjectsDealtDamage` gives the damaged objects without amounts. The output is an integer, so a query kind would be the more exact vocabulary."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "OwnersOfObjects",
+      "operation": "The owners of the objects of a set, each once, in turn order (rules 701.24c and 701.24d).",
+      "consumers": [
+        "\"Shuffle them into their owners' libraries\", with the owners held before the move (`oracle_node/moved_shuffle.rs`).",
+        "`PlayersInTurnOrder` gives all players, and `ObjectOwner` reads one object. A program cannot join the results into a set of players."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ProcessStart",
+      "operation": "The mark of the instruction at which a repeated process starts (rule 608.2c).",
+      "consumers": [
+        "A process with a number of runs that follows other instructions (`oracle_node/repeat_process.rs`).",
+        "`RepeatProcess` restarts the whole program, and so would repeat the instructions before the process."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RepeatProcessCapped",
+      "operation": "Repeat the process until it has run a number of times (rule 608.2c).",
+      "consumers": [
+        "\"Repeat this process once\" and \"Repeat the following process X times\" (`oracle_node/repeat_process.rs`).",
+        "`RepeatProcess` has no bound, and `Iterate` cannot hold the decisions of a process."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerSeatedAfter",
+      "operation": "The player this many seats after a player in turn order (rules 101.4, 103.1 and 800.4).",
+      "consumers": [
+        "\"The player to your right\" (`oracle_node/players.rs`).",
+        "`PlayersInTurnOrder` gives a set that starts at the active player, and no query gives a player by their place from another."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ManageMonarchExile",
+      "operation": "Return the exiled cards when an opponent becomes the monarch (rule 610.3c).",
+      "consumers": [
+        "\"Until an opponent becomes the monarch\" (`return_after.rs`, `delayed_captures.rs`).",
+        "`ManageLinkedExileSet` returns its cards when the source leaves the battlefield and has no other end."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "GainSuspend",
+      "operation": "Give each exiled card of a set suspend, but not a card that already has it (rule 702.62).",
+      "consumers": [
+        "\"It gains suspend\" (`exiled_card.rs`, `exile_record.rs`).",
+        "A keyword grant changes the characteristics of a permanent. Suspend also needs the exile zone and the upkeep ability of the source."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PlotExiledCards",
+      "operation": "Make each exiled card of a set plotted (rule 702.170c).",
+      "consumers": [
+        "\"It becomes plotted\" (`exiled_card.rs`, `exile_record.rs`).",
+        "`PlotCard` and `PlotLibraryTop` exile the card that they plot. This card is in exile already."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ForbidOwnDamagePrevention",
+      "operation": "Make the damage of the resolving spell unpreventable (rule 615.12).",
+      "consumers": [
+        "\"This spell's damage can't be prevented\" (`operation/damage/unpreventable.rs`).",
+        "`ForbidDamagePreventionThisTurn` covers the damage of every source for the rest of the turn."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "TurnFaceDown",
+      "operation": "Turn a permanent face down as a plain 2/2 creature (rule 708.2a).",
+      "consumers": [
+        "\"Turn target creature face down\" (`keyword_action.rs`).",
+        "The other face-down actions move a card. The permanent stays where it is."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "DevourNamed",
+      "operation": "Devour permanents of a named quality as the creature enters (rule 702.82a).",
+      "consumers": [
+        "\"Devour artifact N\", \"devour land N\" and \"devour Food N\" (`compiler_devour.rs`).",
+        "`Devour` and `DevourPerDevoured` take creatures and have no operand for a quality."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RollDice",
+      "operation": "Roll several dice as one roll, with its total, odd results and different results (rule 706).",
+      "consumers": [
+        "\"Roll N dice\" and \"roll an additional die and ignore the lowest\" (`die_roll.rs`).",
+        "`RollDie` draws one die, and a loop of single rolls makes several events where the rules have one."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "FlipCalledCoins",
+      "operation": "Flip called coins and record their winner (rule 705.2).",
+      "consumers": [
+        "\"Flip a coin. If you win the flip\" with a later reader (`coin_receipt.rs`).",
+        "`FlipCoins` counts heads and has no caller, so no trigger can see who won."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "FlipUntilLoss",
+      "operation": "Flip called coins until the first loss and keep the number of wins (rule 705.3).",
+      "consumers": [
+        "\"Flip a coin until you lose a flip\" with any payoff (`coin_receipt.rs`).",
+        "`StartCalledCoinSeries` belongs to one linked ability and gives no number that a later instruction can read."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "PutAttackingPlayer",
+      "operation": "Put a card onto the battlefield tapped and attacking the player that the effect names (rule 508.4a).",
+      "consumers": [
+        "\"Tapped and attacking that player\" (`movement/arrival.rs`).",
+        "`PutAttackingWithChoice` lets a player choose what the creature attacks."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "AttachedEntry",
+      "operation": "Put a set of cards onto the battlefield attached to one permanent (rules 301.5e, 303.4h and 303.4i).",
+      "consumers": [
+        "\"Onto the battlefield attached to\" that permanent (`movement/attached.rs`).",
+        "A move and a later attachment would let an Aura enter with no object to enchant."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "MoveResolvingSpell",
+      "operation": "Move the resolving spell now and not to the graveyard as it finishes (rule 608.2n).",
+      "consumers": [
+        "A branch that exiles, returns or shuffles the spell itself (`spell_self.rs`).",
+        "A move by the object leaves the end of the resolution to move the spell again."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ConditionalEntry",
+      "operation": "Put a set of cards onto the battlefield, with the tapped state and counters of each decided as it is about to enter (rule 614.12).",
+      "consumers": [
+        "\"If a creature is put onto the battlefield this way, it enters with\" (`movement/conditional.rs`).",
+        "A change after the move is late: entry triggers and state-based actions would see the permanent without it."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectInformation",
+      "operation": "The object as it is, or its last known information once it left (rule 608.2h).",
+      "consumers": [
+        "A test of an object after an instruction that can move it (`object_condition.rs`).",
+        "The queries of a live object give no answer for one that left."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ModeChooser",
+      "operation": "The player who chose the modes of the resolving spell (rule 700.2e).",
+      "consumers": [
+        "\"An opponent chooses one\" with a mode that names that player (`players.rs`).",
+        "No query reads who made a choice of the announcement."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "CounterKindTag",
+      "operation": "The tag of a chosen kind of counter, for a change of that counter.",
+      "consumers": [
+        "A removal whose kind the player chooses (`operation/remove_counters.rs`).",
+        "The counter actions take the kind as an integer, and a choice gives a value of its own type."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerCopies",
+      "operation": "The player, once for each 1 of a number.",
+      "consumers": [
+        "An amount that each player adds to over the passes of a repeat (`paid_amount.rs`).",
+        "A register holds one number and not one for each player."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerCount",
+      "operation": "How many times a set names a player.",
+      "consumers": [
+        "Tokens for the amount that each player paid (`tokens.rs`).",
+        "The size of a set counts all its members and cannot count one player."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SpellAnnouncedX",
+      "operation": "The X that a spell announced, also after it left the stack (rules 107.3a and 608.2h).",
+      "consumers": [
+        "\"Where X is the X of that spell\" in a trigger (`values/object_property.rs`).",
+        "The variable queries read the resolving object and not another spell."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "StackCopiesOfCards",
+      "operation": "How many spells on the stack are copies of a member of a set of cards (rule 707.12).",
+      "consumers": [
+        "\"Copy it. You may cast the copy. If you do\" (`play_cards.rs`).",
+        "The offer of a play gives no receipt, and a copy is not a member of the set that it copies."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "CounterKindsToRemove",
+      "operation": "The kinds of counters that one step of a removal can take (rule 122.1).",
+      "consumers": [
+        "\"Remove up to N counters\" of any kind (`operation/remove_counters.rs`).",
+        "`CounterKindsForTransfer` has no end after the last step of a removal."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "TargetsByControllerInTurnOrder",
+      "operation": "The targets of a set in the turn order of their players (rules 101.4 and 608.2f).",
+      "consumers": [
+        "A loop over targets that are players and objects (`object_loop.rs`).",
+        "`ObjectsByControllerInTurnOrder` takes objects and no players."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "EnergyAmountOptions",
+      "operation": "The numbers of energy counters that a player can pay.",
+      "consumers": [
+        "\"Pay any amount of {E}\" (`paid_amount.rs`).",
+        "A choice of a number takes its range from the program, and this range is what the payer has."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "LifeAmountOptions",
+      "operation": "The amounts of life that a player can pay (rule 119.4).",
+      "consumers": [
+        "\"Pay any amount of life\" (`paid_amount.rs`).",
+        "A choice of a number takes its range from the program, and this range is what the payer has."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsInSetInGraveyards",
+      "operation": "The members of a set that are in the graveyards of their owners.",
+      "consumers": [
+        "A reader of the cards that all players milled (`move_results.rs`).",
+        "The zone filter takes the graveyard of one player."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "BottomObjectsInRegion",
+      "operation": "The cards nearest the bottom of a library or graveyard, from the bottom (rule 401.1).",
+      "consumers": [
+        "\"The bottom card of\" a library or graveyard (`take.rs`).",
+        "`TopObjectsInRegion` takes from the top only."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "TopObjectsThroughMatch",
+      "operation": "The cards from the top of a library through the last of the first N that match.",
+      "consumers": [
+        "\"Until you exile a nonland card\" (`movement/library.rs`, `reveal_until.rs`, `scan.rs`).",
+        "A count from the top needs the number of cards before the match is found."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "TopObjectsThroughManaValue",
+      "operation": "The cards from the top of a library until their total mana value is at least a number.",
+      "consumers": [
+        "\"Until you exile cards with total mana value N or greater\" (`scan.rs`).",
+        "The scan for a match tests each card alone and holds no total."
+      ]
+    }
+  ]
+}

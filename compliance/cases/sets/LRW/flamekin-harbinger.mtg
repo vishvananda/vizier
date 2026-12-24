@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LRW.flamekin-harbinger";
+case = "The enters trigger finds an Elemental, shuffles and puts it on top, where the next draw takes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Flamekin Harbinger"];
+covers = ["603.6a", "701.23a", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d6585e30-4ca0-4701-b274-b24f3508dd97" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $elem; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $elem;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.goblin-gathering";
+case = "Goblin Gathering makes two Goblins plus one for each card of that name in the graveyard of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Goblin Gathering"];
+covers = ["111.2", "608.2h", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $card { owner = A; zone = hand; }
+  card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $old1 { owner = A; zone = graveyard; }
+  card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $old2 { owner = A; zone = graveyard; }
+  card oracle "01f06642-015f-40b4-a940-af576ad9e82c" as $theirs { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $noise { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

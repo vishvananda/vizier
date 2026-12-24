@@ -5,8 +5,15 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.M20.portal-of-sanctuary",
+    "set.M20.portal-of-sanctuary-own-turn",
+    "set.M20.portal-of-sanctuary-their-turn"
+  ]
 }

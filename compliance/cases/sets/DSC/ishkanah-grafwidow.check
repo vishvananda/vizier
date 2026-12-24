@@ -1,0 +1,14 @@
+legal;
+B.life = 16;
+$card.zone = battlefield;
+$card.damage = 2;
+$drake.zone = B.graveyard;
+$hawk.zone = B.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 2;
+$created_token_1.damage = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Spider"];
+$created_token_2.subtypes = ["Spider"];
+$created_token_3.subtypes = ["Spider"];
+battlefield.objects = [$card, $ham, $created_token_1, $created_token_2, $created_token_3];

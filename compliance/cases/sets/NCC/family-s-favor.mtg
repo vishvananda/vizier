@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NCC.family-s-favor";
+case = "A double striker gets a shield counter, trades it for one card on first damage, and draws nothing on the second damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Family's Favor"];
+covers = ["122.1c", "702.4b", "118.12", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7f5bebfd-faf3-485f-b906-aa96d621d499" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "142d2063-d692-42a6-b828-42d998914589" as $rider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d1; }
+}
+
+actions {
+  A attack [$rider] at B hold;
+  A choose for $card choice 0 = $rider;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

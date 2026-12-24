@@ -28,6 +28,7 @@ pub(super) fn mutations(object: &ObjectState) -> Option<[MagicEventKind; 2]> {
             kind,
             before,
             after: (before.get() - count).into(),
+            by: None,
         }),
     )
 }

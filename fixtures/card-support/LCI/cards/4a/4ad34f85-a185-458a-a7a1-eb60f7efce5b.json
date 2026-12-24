@@ -5,8 +5,13 @@
   "collector_numbers": [
     "46"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.sequence_decisions.explore_twice_keeps_the_card"
+  ],
+  "set_cases": [
+    "set.LCI.brackish-blunder"
+  ]
 }

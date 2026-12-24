@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LTC.beregond-of-the-guard";
+case = "Beregond and another Human each pump and give vigilance to the creatures of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Beregond of the Guard"];
+covers = ["603.2", "603.6a", "611.2c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4, green: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8ea50101-8392-471e-8523-b12045a7b95b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $late { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $cadet;
+  A cast $late;
+  A pass priority;
+  B cast $theirs;
+  A pass priority;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

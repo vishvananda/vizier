@@ -52,7 +52,10 @@ pub(super) fn command_value(
         .value_choice
         .as_ref()
         .ok_or(SimulationError::InvalidAction)?;
-    if request.authority != context.view.viewer || !request.candidates.contains(&value) {
+    // A card name question lists no candidate: every card name is its domain,
+    // and the engine checks the named one (rules 201.3 and 201.4).
+    let named = matches!(value, DecisionValue::CardName(_)) && request.candidates.is_empty();
+    if request.authority != context.view.viewer || !(named || request.candidates.contains(&value)) {
         return Err(SimulationError::InvalidAction);
     }
     Ok(MagicCommand::ChooseValue {

@@ -1,0 +1,8 @@
+legal;
+$crab.damage = 3;
+$crab.zone = battlefield;
+$hurt.zone = exile;
+$bear.zone = B.graveyard;
+$inn.zone = battlefield;
+battlefield.objects = [$inn, $crab];
+$card.zone = A.graveyard;

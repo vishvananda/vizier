@@ -9,7 +9,7 @@ import platform
 import statistics
 import subprocess
 
-from run import ROOT, OTHER, digest, output, record_conditions, repository, summarize
+from run import ROOT, OTHER, check_environment, digest, output, record_conditions, repository, summarize
 
 
 def main():
@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--branches", type=int, default=10)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    check_environment()
     assert min(args.games, args.pairs, args.branches) > 0
     destination = args.output.resolve()
     destination.mkdir(parents=True, exist_ok=True)

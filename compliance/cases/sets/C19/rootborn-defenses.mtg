@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C19.rootborn-defenses";
+case = "Rootborn Defenses copies its caster's token and then makes each creature of that player, the copy too, survive destruction by damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Rootborn Defenses"];
+covers = ["701.36a", "702.12b", "608.2c", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "04046ae4-5c51-434b-930c-f3b1d348bf4b" as $card { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sprout;
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A cast $tremor;
+}

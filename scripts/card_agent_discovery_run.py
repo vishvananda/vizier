@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 
 import card_agent_discovery_intake as intake
+import supported_pack
 
 
 def identity(runner):
@@ -76,7 +77,7 @@ def run(root, runner, pack, output, *, seed=1, games=8, steps=200, game_ms=2000,
     runner, pack, output = Path(runner).resolve(), Path(pack).resolve(), Path(output).resolve()
     commit = source(root, runner)
     pins = {'contract': intake.CONTRACT, 'source_commit': commit, 'runner': str(runner), 'pack': str(pack),
-            'runner_sha256': intake.file_hash(runner), 'pack_sha256': intake.file_hash(pack)}
+            'runner_sha256': intake.file_hash(runner), 'pack_sha256': supported_pack.digest(pack)}
     if (type(games) is not int or not 1 <= games <= 256 or type(game_ms) is not int
             or not 1 <= game_ms <= 60_000):
         raise ValueError('wrapper bounds are 1–256 games and 1–60000 ms per game')
@@ -143,7 +144,7 @@ def replay_batch(root, runner, pack, manifest, output, *, resolve_intake=None):
             results.append(result)
             print(json.dumps(results[-1]), flush=True)
     result = {'source_commit': commit, 'runner_sha256': intake.file_hash(runner),
-              'pack_sha256': intake.file_hash(pack), 'manifest_digest': manifest['digest'],
+              'pack_sha256': supported_pack.digest(pack), 'manifest_digest': manifest['digest'],
               'status': 'passed' if len(passed) == len(results) and results else 'unresolved', 'results': results}
     (output / 'result.json').write_text(json.dumps(result, indent=2) + '\n')
     if resolve_intake is not None and result['status'] == 'passed':

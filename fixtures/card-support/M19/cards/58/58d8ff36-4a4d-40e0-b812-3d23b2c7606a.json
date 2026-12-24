@@ -5,8 +5,20 @@
   "collector_numbers": [
     "214"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.temporary_grants.lost_flying_is_blocked"
+  ],
+  "set_cases": [
+    "set.M19.chromium-the-mutable",
+    "set.M19.chromium-the-mutable-flyer",
+    "set.M19.chromium-the-mutable-ground",
+    "set.M19.chromium-the-mutable-hexproof",
+    "set.M19.chromium-the-mutable-human",
+    "set.M19.chromium-the-mutable-lost",
+    "set.M19.chromium-the-mutable-once",
+    "set.M19.chromium-the-mutable-target"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTC.hazezon-shaper-of-sand";
+case = "Hazezon lets its controller play a Desert from the graveyard and makes two Sand Warriors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Hazezon, Shaper of Sand"];
+covers = ["305.1", "603.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "66b16cb3-c2b1-447c-a4b0-a67326c99f20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $d { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $d;
+  A pass priority;
+  B pass priority;
+}

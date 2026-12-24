@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events.second_surveil_of_a_turn";
+case = "Only the first surveil of a turn deals damage and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-second-surveil-of-a-turn"];
+covers = ["119.3", "603.2", "701.25a"];
+
+state {
+  mana A = { blue: 2 };
+  card oracle "b6836023-4475-415e-9671-980d9eb6e762" as $snitch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d" as $first { owner = A; zone = hand; }
+  card oracle "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $middle;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority; B pass priority;
+  A choose for $first choice 0 = ordered [];
+  checkpoint;
+  A pass priority; B pass priority;
+  A cast $second hold;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = ordered [];
+}

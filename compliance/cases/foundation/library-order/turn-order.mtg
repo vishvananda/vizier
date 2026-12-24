@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.library_order.turn_order";
+case = "Each owner arranges its enchantments in turn order and all of them move together";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-order", "persistence:library-order-turn-order"];
+covers = ["101.4", "401.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "400adeec-11b4-4a9c-9466-dcab524d87ea" as $spell { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; }
+  card oracle "fc5d3341-cbce-49e5-93cc-8add92479dca" as $moon { owner = A; controller = A; zone = battlefield; }
+  card oracle "3754dce0-3e97-406f-8807-a4942a222c41" as $gaea { owner = B; controller = B; zone = battlefield; }
+  card oracle "fd66aa66-75a2-41b6-8d57-dc4b9c221ccb" as $spear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_below; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_below; }
+  mana A = { green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  A choose for $spell choice 0 = ordered [$moon, $anthem];
+  checkpoint;
+  B choose for $spell choice 0 = ordered [$spear, $gaea];
+}

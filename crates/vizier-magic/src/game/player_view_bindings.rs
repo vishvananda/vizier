@@ -2,6 +2,7 @@
 //! This is an export fence, not a second projection or a legality oracle.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use std::collections::{BTreeMap, BTreeSet};
+use vizier_content_magic::AbilityZone;
 
 use crate::state::{
     CardSubstrate, HistoryFactKind, HistoryRecipient, ManaKind, RegionScope, VisibilityPolicy,
@@ -158,10 +159,16 @@ impl Known {
                     check_object(source)?;
                 }
                 HistoryFactKind::Discarded { card, .. } => check_object(card)?,
+                HistoryFactKind::Moved { object, .. } => {
+                    if let Some(object) = object {
+                        check_object(object)?;
+                    }
+                }
                 HistoryFactKind::PermanentLeft { .. }
                 | HistoryFactKind::NonlandPermanentLeft
                 | HistoryFactKind::SpellWarped
                 | HistoryFactKind::LifeGained { .. }
+                | HistoryFactKind::Tallied { .. }
                 | HistoryFactKind::NonlandPermanentEntered { .. }
                 | HistoryFactKind::TurnEnded { .. } => {}
             }
@@ -206,6 +213,11 @@ impl Known {
                     self.check(attack.attacker)?;
                     for blocker in &attack.blockers {
                         self.check(*blocker)?;
+                    }
+                }
+                for limit in &preview.limits.attackers {
+                    if let Some(crate::VisibleDefender::Planeswalker(handle)) = limit.defender {
+                        self.check(handle)?;
                     }
                 }
                 for block in &preview.blocks {
@@ -513,6 +525,23 @@ fn turn_facts(view: &MagicView, graph: &SemanticReferenceGraph) -> Result<(), Pl
     Ok(())
 }
 
+/// A card of the viewer's hand or graveyard, whose mana ability can function
+/// there (rule 605.3a).
+fn card_of_payer(graph: &SemanticReferenceGraph, handle: crate::AnalysisHandle) -> bool {
+    graph
+        .recipient_hand
+        .iter()
+        .any(|card| card.handle == handle)
+        || graph.zones.iter().any(|zone| {
+            zone.cards.iter().any(|card| card.handle == handle)
+                && graph.locations.regions.iter().any(|region| {
+                    region.handle == zone.location.region
+                        && region.configuration.kind == ZoneKind::Graveyard
+                        && region.configuration.scope == RegionScope::Player(graph.viewer)
+                })
+        })
+}
+
 fn payment_source_bindings(
     view: &MagicView,
     graph: &SemanticReferenceGraph,
@@ -547,7 +576,8 @@ fn payment_source_bindings(
                 ability_ordinal
             } if source == suspended.activation.source
                 && ability_ordinal == suspended.activation.ability_ordinal
-        ) || !battlefield.contains(&suspended.activation.source)
+        ) || !(battlefield.contains(&suspended.activation.source)
+            || card_of_payer(graph, suspended.activation.source))
             || suspended.triggered_mana.as_ref().is_some_and(|selected| {
                 selected
                     .iter()
@@ -628,11 +658,14 @@ fn offer_source_facts(
         .iter()
         .map(|card| card.handle.0)
         .collect::<BTreeSet<_>>();
-    let mana_sources = graph
+    // A card's mana ability can function in its owner's hand or graveyard,
+    // which the zones below add for the viewer.
+    let mut mana_sources = graph
         .battlefield
         .iter()
         .filter(|row| row.characteristics.controller == Some(view.viewer))
         .map(|row| row.handle.0)
+        .chain(graph.recipient_hand.iter().map(|card| card.handle.0))
         .collect::<BTreeSet<_>>();
     // Activated abilities can authorize a source's owner, either player, or
     // an attached permanent's controller. Production checks that authority;
@@ -658,6 +691,18 @@ fn offer_source_facts(
         {
             playable.extend(zone.cards.iter().map(|card| card.handle.0));
             castable.extend(zone.cards.iter().map(|card| card.handle.0));
+            // The projection offers exile activations only for the viewer's
+            // known face-up cards; opaque or foreign rows cannot justify one.
+            ability_sources.extend(
+                zone.cards
+                    .iter()
+                    .filter(|card| {
+                        card.owner == view.viewer
+                            && card.representation.card_definition().is_some()
+                            && card.representation.face_down_rule().is_none()
+                    })
+                    .map(|card| card.handle.0),
+            );
         }
         if region.configuration.kind == ZoneKind::Graveyard
             && region.configuration.scope == RegionScope::Player(view.viewer)
@@ -667,6 +712,7 @@ fn offer_source_facts(
             playable.extend(zone.cards.iter().map(|card| card.handle.0));
             ability_sources.extend(zone.cards.iter().map(|card| card.handle.0));
             castable.extend(zone.cards.iter().map(|card| card.handle.0));
+            mana_sources.extend(zone.cards.iter().map(|card| card.handle.0));
         }
     }
     let mut back_playable = playable.clone();
@@ -731,6 +777,25 @@ fn offer_source_facts(
     Ok(())
 }
 
+fn granted(
+    graph: &SemanticReferenceGraph,
+    viewer: vizier_core::PlayerId,
+    handle: crate::AnalysisHandle,
+) -> bool {
+    graph.effects.iter().any(|effect| {
+        let crate::state::EffectKind::Query(rule) = &effect.kind else {
+            return false;
+        };
+        rule.query == crate::game::play_grant::PLAY_GRANTED_CARD
+            && effect.controller == Some(viewer)
+            && matches!(
+                effect.captured.first(),
+                Some(crate::state::TypedValue::Object(SemanticObjectReference::Present(card)))
+                    if *card == handle
+            )
+    })
+}
+
 fn discarded_this_turn(
     graph: &SemanticReferenceGraph,
     viewer: vizier_core::PlayerId,
@@ -753,6 +818,7 @@ pub(super) fn validate_pinned_offers(
     decision_bindings::validate_pinned_wait(view, graph, pack)?;
     library_bindings::validate(view, graph, pack)?;
     emblem_sources(view, graph, pack)?;
+    card_mana_sources(view, graph, pack)?;
     for zone in &graph.zones {
         let Some(region) = graph
             .locations
@@ -785,6 +851,13 @@ pub(super) fn validate_pinned_offers(
             continue;
         }
         for row in &zone.cards {
+            // A resolution named this card for the viewer. Its terms and its
+            // deadline are the engine's to apply.
+            if region.configuration.scope == RegionScope::Player(view.viewer)
+                && granted(graph, view.viewer, row.handle)
+            {
+                continue;
+            }
             if view.actions.iter().any(|offer| {
                 offer.kind == VisibleActionKind::PlayLand && offer.source == Some(row.handle.0)
             }) && !(region.configuration.scope == RegionScope::Player(view.viewer)
@@ -794,13 +867,21 @@ pub(super) fn validate_pinned_offers(
                     view.viewer,
                     row.representation.card_definition(),
                     false,
+                    &row.characteristics,
                 ))
                 && (row.owner != view.viewer
                     || row
                         .representation
                         .card_definition()
                         .and_then(|definition| pack.default_face(definition))
-                        .is_none_or(|face| face.mayhem.is_none())
+                        .is_none_or(|face| {
+                            crate::game::casting_abilities::mayhem(
+                                pack,
+                                face,
+                                Some(&row.characteristics),
+                            )
+                            .is_none()
+                        })
                     || !discarded_this_turn(graph, view.viewer, row.handle))
             {
                 return Err(PlayerViewError::InconsistentFact("offer.card_source"));
@@ -809,13 +890,28 @@ pub(super) fn validate_pinned_offers(
             if view.actions.iter().any(|offer| {
                 offer.kind == VisibleActionKind::PlayBackFace && offer.source == Some(row.handle.0)
             }) && !(region.configuration.scope == RegionScope::Player(view.viewer)
-                && graveyard_land_bindings::allows(
+                && (graveyard_land_bindings::allows(
                     graph,
                     pack,
                     view.viewer,
                     row.representation.card_definition(),
                     true,
-                ))
+                    &row.characteristics,
+                ) || row
+                    .representation
+                    .card_definition()
+                    .is_some_and(|definition| {
+                        crate::game::play_permission::recipient_allows(
+                            graph,
+                            pack,
+                            view.viewer,
+                            Some(definition),
+                            vizier_rules::PlayZone::Graveyard,
+                            true,
+                            false,
+                            Some(&row.characteristics),
+                        )
+                    })))
                 && (row.owner != view.viewer
                     || row
                         .representation
@@ -828,12 +924,26 @@ pub(super) fn validate_pinned_offers(
             if view.actions.iter().any(|offer| {
                 offer.kind == VisibleActionKind::CastSpell && offer.source == Some(row.handle.0)
             }) && !(region.configuration.scope == RegionScope::Player(view.viewer)
-                && graveyard_spell_bindings::allows(
+                && (graveyard_spell_bindings::allows(
                     graph,
                     pack,
                     view.viewer,
                     row.representation.card_definition(),
-                ))
+                ) || row
+                    .representation
+                    .card_definition()
+                    .is_some_and(|definition| {
+                        crate::game::play_permission::recipient_allows(
+                            graph,
+                            pack,
+                            view.viewer,
+                            Some(definition),
+                            vizier_rules::PlayZone::Graveyard,
+                            false,
+                            false,
+                            Some(&row.characteristics),
+                        )
+                    })))
                 && (row.owner != view.viewer
                     || row
                         .representation
@@ -847,6 +957,10 @@ pub(super) fn validate_pinned_offers(
                                 && face.flashback_cost.is_none()
                                 && face.harmonize_cost.is_none()
                                 && face.mayhem.is_none()
+                                && !crate::game::casting_abilities::any_granted(
+                                    pack,
+                                    Some(&row.characteristics),
+                                )
                                 && !face.mutate.is_some_and(|mutate| mutate.from_graveyard)
                                 && !pack.abilities(face.card).iter().any(|ability| {
                                     (pack.catalog().registries.mechanics.id_for("warp")
@@ -867,6 +981,53 @@ pub(super) fn validate_pinned_offers(
             {
                 return Err(PlayerViewError::InconsistentFact("offer.card_source"));
             }
+        }
+    }
+    Ok(())
+}
+
+/// A card outside the battlefield is a mana source only when its printed
+/// card has a mana ability that functions in its zone (rules 113.6 and 605.3a).
+fn card_mana_sources(
+    view: &MagicView,
+    graph: &SemanticReferenceGraph,
+    pack: &crate::CardPack,
+) -> Result<(), PlayerViewError> {
+    for source in view
+        .actions
+        .iter()
+        .filter(|offer| offer.kind == VisibleActionKind::ActivateManaAbility)
+        .filter_map(|offer| offer.source)
+    {
+        let in_hand = graph
+            .recipient_hand
+            .iter()
+            .find(|card| card.handle.0 == source)
+            .map(|card| (Some(card.definition), AbilityZone::Hand));
+        let in_graveyard = || {
+            graph
+                .zones
+                .iter()
+                .filter(|zone| {
+                    graph.locations.regions.iter().any(|region| {
+                        region.handle == zone.location.region
+                            && region.configuration.kind == ZoneKind::Graveyard
+                    })
+                })
+                .flat_map(|zone| &zone.cards)
+                .find(|row| row.handle.0 == source)
+                .map(|row| (row.representation.card_definition(), AbilityZone::Graveyard))
+        };
+        let Some((definition, zone)) = in_hand.or_else(in_graveyard) else {
+            continue;
+        };
+        if !definition.is_some_and(|definition| {
+            pack.abilities(definition).iter().any(|ability| {
+                crate::game::effective_mana::is_mana_ability(ability)
+                    && ability.active_zones.zones.contains(&zone)
+            })
+        }) {
+            return Err(PlayerViewError::InconsistentFact("offer.mana_source"));
         }
     }
     Ok(())

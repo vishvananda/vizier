@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M3C.salvation-colossus-flyer-block";
+case = "A flying creature can block Salvation Colossus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Salvation Colossus"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b5c6754-36bd-44ac-b0c0-5a3cd2d9f2c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 9}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$theirs -> $card];
+}

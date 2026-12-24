@@ -247,6 +247,7 @@ pub(super) fn plan_target_batch<'a>(
                 kind,
                 before,
                 after,
+                by: None,
             },
             TargetRef::Player(player) => MagicEventKind::PlayerCounterChanged {
                 game,
@@ -368,6 +369,7 @@ pub(super) fn object_counter_change(
                 kind,
                 before,
                 after,
+                by: None,
             }),
     )
 }
@@ -396,6 +398,7 @@ pub(super) fn pay_cost<'a>(
         kind,
         before,
         after,
+        by: None,
     });
     Ok(())
 }

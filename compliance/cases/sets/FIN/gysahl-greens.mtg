@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.gysahl-greens";
+case = "The Bird gets one power when a land of its controller enters and not when a creature enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Gysahl Greens"];
+covers = ["111.4", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "eddfe7d7-6868-4b81-b46c-d0765e5210e7" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $memnite;
+  A play $forest;
+  A pass priority;
+  B pass priority;
+}

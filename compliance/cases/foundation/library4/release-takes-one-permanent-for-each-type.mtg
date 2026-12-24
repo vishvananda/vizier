@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.library4.release_takes_one_permanent_for_each_type";
+case = "Release takes both creatures of the caster and three of the four permanents of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "sacrifice", "choice", "persistence:library4-release-takes-one-permanent-for-each-type"];
+covers = ["101.4", "608.2d", "608.2e", "701.21a", "709.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a7df5dc0-2564-4288-bc53-59affd896f79" as $release { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "f4819061-b0b5-48ab-af7b-6525c3d2eab7" as $furnace { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other_bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $release choosing { mode_group 1 = [mode 2]; };
+  checkpoint;
+  B choose for $release choice 0 = [$furnace, $forest, $b_bears];
+}

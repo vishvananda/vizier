@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NPH.artillerize";
+case = "Artillerize is cast with a sacrificed artifact and with a sacrificed creature and deals five damage each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Artillerize"];
+covers = ["601.2h", "701.21a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "d14a8d90-13c0-4eb0-ab7b-86edb2c7fb96" as $first { owner = A; zone = hand; }
+  card oracle "d14a8d90-13c0-4eb0-ab7b-86edb2c7fb96" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting B choosing { sacrifice = $bauble; };
+  A cast $second targeting $spider choosing { sacrifice = $fodder; };
+}

@@ -32,6 +32,7 @@ pub enum CharacteristicError {
     InvalidEffectCaptureRange,
     NumericOverflow,
     ConditionCacheMismatch,
+    ConditionProgram,
 }
 
 impl fmt::Display for CharacteristicError {
@@ -53,6 +54,7 @@ impl fmt::Display for CharacteristicError {
             Self::InvalidEffectCapture => "continuous effect capture has the wrong type",
             Self::InvalidEffectCaptureRange => "continuous effect capture range is out of bounds",
             Self::NumericOverflow => "characteristic arithmetic overflow",
+            Self::ConditionProgram => "condition program could not be evaluated",
             Self::ConditionCacheMismatch => "query-local condition cache disagrees with reference",
         })
     }

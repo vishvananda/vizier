@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMC.shizo-death-s-storehouse-mana";
+case = "Shizo taps for the black mana of a black creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Shizo, Death's Storehouse"];
+covers = ["605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "008f2698-1721-45a3-8353-10f2f400dc8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $imp;
+}

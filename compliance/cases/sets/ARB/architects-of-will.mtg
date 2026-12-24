@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ARB.architects-of-will";
+case = "Architects of Will reorders the top three cards of the library of the opponent, and a second copy is cycled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Architects of Will"];
+covers = ["603.6a", "401.4", "702.29a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "79d290ea-c095-4135-9711-f3ce089dae43" as $card { owner = A; zone = hand; }
+  card oracle "79d290ea-c095-4135-9711-f3ce089dae43" as $cycler { owner = A; zone = hand; }
+  card oracle "30fce201-03a8-4afc-a1ad-7a9b3fd59836" as $theirs { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $c3;
+  A choose for $card choice 0 = $c1;
+  A activate $cycler ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B activate $theirs ability printed 1;
+}

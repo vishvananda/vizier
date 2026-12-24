@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.APC.strength-of-night";
+case = "Kicked, your Zombie gets +3/+3 in all, your other creature +1/+1, and the Zombie of an opponent nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Strength of Night"];
+covers = ["702.33a", "702.33d", "611.2a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0045cf16-86dd-4417-ae36-88ca63b30c26" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirz { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+}

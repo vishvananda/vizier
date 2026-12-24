@@ -1,0 +1,311 @@
+//! What the targets of one slot must hold together, and "another target"
+//! (rules 115.3, 601.2c and 608.2b).
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::filter_number::Bound;
+use super::target_bound;
+use crate::{TargetSpecPredicate, TargetSpecPredicateInput};
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{TargetLimit, TargetRelation, TargetTotal};
+
+/// How one printed constraint reaches the group.
+enum Stated<'target> {
+    /// Every target has one controller.
+    SameController,
+    /// Every target has one owner.
+    SameOwner,
+    Relation(TargetRelation<TargetSpecPredicateInput>),
+    /// A total whose limit the game still has to read.
+    Total(TargetTotal, &'target ir::Expr),
+}
+
+fn stated(constraint: &ir::SelectionConstraint, base: u16) -> Result<Stated<'_>, &'static str> {
+    use ir::DistinctProperty as Distinct;
+    use ir::SelectionConstraint as C;
+    let relation = match constraint {
+        C::DifferentNames => TargetRelation::DifferentNames,
+        C::DifferentControllers => TargetRelation::DifferentControllers,
+        C::DifferentOwners => TargetRelation::DifferentOwners,
+        C::DifferentProperty(ir::Property::ManaValue) => TargetRelation::DifferentManaValues,
+        C::DifferentProperty(ir::Property::Power) => TargetRelation::DifferentPowers,
+        C::NoCommonProperty(property) => match property {
+            Distinct::Names => TargetRelation::DifferentNames,
+            Distinct::Controllers => TargetRelation::DifferentControllers,
+            Distinct::Owners => TargetRelation::DifferentOwners,
+            Distinct::ManaValues => TargetRelation::DifferentManaValues,
+            Distinct::Powers => TargetRelation::DifferentPowers,
+            Distinct::CardTypes
+            | Distinct::CreatureTypes
+            | Distinct::Colors
+            | Distinct::BasicLandTypes
+            | Distinct::LandTypes
+            | Distinct::Toughness
+            | Distinct::PlaneswalkerTypes
+            | Distinct::CounterTypes
+            | Distinct::PermanentTypes
+            | Distinct::ManaCosts
+            | Distinct::ColorPairs
+            | Distinct::UnlockedDoorNames => {
+                return Err("targets that share no value of this quality");
+            }
+        },
+        C::CommonProperty(property) => match property {
+            Distinct::Controllers => return Ok(Stated::SameController),
+            Distinct::Owners => return Ok(Stated::SameOwner),
+            Distinct::CardTypes => TargetRelation::SharedCardType,
+            Distinct::CreatureTypes => TargetRelation::SharedCreatureType,
+            Distinct::Names
+            | Distinct::ManaValues
+            | Distinct::Powers
+            | Distinct::Colors
+            | Distinct::BasicLandTypes
+            | Distinct::LandTypes
+            | Distinct::Toughness
+            | Distinct::PlaneswalkerTypes
+            | Distinct::CounterTypes
+            | Distinct::PermanentTypes
+            | Distinct::ManaCosts
+            | Distinct::ColorPairs
+            | Distinct::UnlockedDoorNames => return Err("targets that share this quality"),
+        },
+        C::OneForEachCardType(ir::CardTypeDomain::All) => TargetRelation::OneOfEachCardType,
+        C::DifferentFromTarget(slot) => TargetRelation::OtherThanTargets {
+            target_group: slot
+                .0
+                .checked_sub(base)
+                .and_then(|place| place.checked_add(1))
+                .ok_or("another target of an earlier group")?,
+        },
+        C::TotalProperty {
+            property,
+            comparison: ir::Comparison::LessOrEqual,
+            amount,
+        } => {
+            let total = if let ir::Property::Power = property {
+                TargetTotal::Power
+            } else if let ir::Property::Toughness = property {
+                TargetTotal::Toughness
+            } else if let ir::Property::ManaValue = property {
+                TargetTotal::ManaValue
+            } else {
+                return Err("a total of this property over chosen targets");
+            };
+            return Ok(Stated::Total(total, amount));
+        }
+        C::TotalProperty { .. } => return Err("a total of targets that is no upper limit"),
+        C::AtRandom => return Err("random target choice"),
+        C::OneForEach(_) | C::OneForEachCardType(_) => return Err("one target of each class"),
+        C::TotalManaSymbols { .. } => return Err("a total of mana symbols over chosen targets"),
+        C::SharesLimitWith(_) => return Err("a count limit that two target slots share"),
+        C::DifferentProperty(_)
+        | C::DistinctCount { .. }
+        | C::AllSameProperty(_)
+        | C::CanMoveTo { .. }
+        | C::NamedAfterOneEach(_)
+        | C::Unpicked
+        | C::AllWithChosenName
+        | C::Primitive { .. } => return Err("target group relation"),
+    };
+    Ok(Stated::Relation(relation))
+}
+
+/// The engine part that the constraints of a slot still need, if any.
+pub(super) fn gap(target: &ir::TargetSpec) -> Option<&'static str> {
+    target
+        .constraints
+        .iter()
+        .find_map(|constraint| stated(constraint, 0).err())
+}
+
+/// The words of a slot that compare with what an earlier slot chose, as
+/// relations of the two answers, and the slot without those words.
+pub(super) fn of_earlier_slots(
+    scope: &Scope,
+    target: &ir::TargetSpec,
+) -> Option<(
+    ir::TargetSpec,
+    Vec<TargetRelation<TargetSpecPredicateInput>>,
+)> {
+    // One earlier slot with one target stands for "it" and "that player".
+    let single = |slot: u16| {
+        (slot < target.slot.0
+            && (scope.bindings.sole_target(slot).is_some()
+                || scope
+                    .bindings
+                    .group(slot)
+                    .is_some_and(|group| group.maximum == 1)))
+        .then(|| scope.bindings.announced_group(slot))
+        .flatten()
+    };
+    let members = if let ir::ObjectFilter::AllOf(members) = &target.filter {
+        members.as_slice()
+    } else {
+        std::slice::from_ref(&target.filter)
+    };
+    let mut relations = Vec::new();
+    let mut kept = Vec::new();
+    for member in members {
+        if let Some((rest, relation)) = earlier_member(member, single) {
+            kept.extend(rest);
+            relations.push(relation);
+        } else {
+            kept.push(member.clone());
+        }
+    }
+    let mut rest = target.clone();
+    if let Some(ir::PlayerSet::OthersThan(ir::PlayerRef::Target { slot, index: 0 })) =
+        &target.players
+        && let Some(target_group) = single(slot.0)
+    {
+        rest.players = Some(ir::PlayerSet::All);
+        relations.push(TargetRelation::OtherThanTargets { target_group });
+    }
+    if relations.is_empty() {
+        return None;
+    }
+    rest.filter = if kept.len() > 1 {
+        ir::ObjectFilter::AllOf(kept)
+    } else {
+        kept.pop().unwrap_or(ir::ObjectFilter::Any)
+    };
+    Some((rest, relations))
+}
+
+/// What one filter term says about an earlier slot, and what stays of it.
+fn earlier_member(
+    member: &ir::ObjectFilter,
+    single: impl Fn(u16) -> Option<u16>,
+) -> Option<(
+    Option<ir::ObjectFilter>,
+    TargetRelation<TargetSpecPredicateInput>,
+)> {
+    let seat = |players: &ir::PlayerSet| {
+        let ir::PlayerSet::One(player) = players else {
+            return None;
+        };
+        let slot = if let ir::PlayerRef::Target { slot, index: 0 } = player {
+            slot.0
+        } else if let ir::PlayerRef::PlayerOrControllerOf(recipients) = player
+            && let ir::Recipients::Targets(slot) = recipients.as_ref()
+        {
+            slot.0
+        } else if let ir::PlayerRef::ControllerOf(object) = player
+            && let ir::ObjectRef::Target { slot, index: 0 } = object.as_ref()
+        {
+            slot.0
+        } else {
+            return None;
+        };
+        single(slot)
+    };
+    if let ir::ObjectFilter::Not(excluded) = member
+        && let ir::ObjectFilter::SameObject(ir::ObjectRef::Target { slot, index: 0 }) =
+            excluded.as_ref()
+    {
+        let target_group = single(slot.0)?;
+        return Some((None, TargetRelation::OtherThanTargets { target_group }));
+    }
+    if let ir::ObjectFilter::ControlledBy(players) = member {
+        let target_group = seat(players)?;
+        let relation = TargetRelation::ControlledByTargetPlayer { target_group };
+        return Some((None, relation));
+    }
+    if let ir::ObjectFilter::InZone(ir::ZoneScope::Players { zone, players }) = member {
+        let target_group = seat(players)?;
+        let rest = ir::ObjectFilter::InZone(ir::ZoneScope::Shared(zone.clone()));
+        let relation = TargetRelation::ControlledByTargetPlayer { target_group };
+        return Some((Some(rest), relation));
+    }
+    None
+}
+
+/// `predicate` with the relation inside what states a count.
+pub(super) fn related(
+    predicate: TargetSpecPredicate,
+    relation: TargetRelation<TargetSpecPredicateInput>,
+) -> TargetSpecPredicate {
+    let wrapped = |inner| TargetSpecPredicate::Related { relation, inner };
+    if let TargetSpecPredicate::UpToCount { count, inner } = predicate {
+        TargetSpecPredicate::UpToCount {
+            count,
+            inner: Box::new(wrapped(inner)),
+        }
+    } else {
+        wrapped(Box::new(predicate))
+    }
+}
+
+/// `predicate` wrapped in what the slot states about its targets together.
+/// A relation among the targets of a group of one holds by itself.
+pub(super) fn wrap(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    target: &ir::TargetSpec,
+    mut predicate: TargetSpecPredicate,
+    maximum: u16,
+) -> Lowered<TargetSpecPredicate> {
+    for constraint in target.constraints.iter().rev() {
+        let stated = stated(constraint, scope.bindings.slot_base)
+            .map_err(|gap| lowering.refuse("TargetSpec", target, NodeCapability::Engine(gap)))?;
+        let another = matches!(
+            stated,
+            Stated::Relation(TargetRelation::OtherThanTargets { .. })
+        );
+        if maximum <= 1 && !another && !matches!(stated, Stated::Total(..)) {
+            continue;
+        }
+        if let Stated::Relation(TargetRelation::OtherThanTargets { target_group }) = &stated
+            && scope
+                .bindings
+                .announced_group(target.slot.0)
+                .is_none_or(|own| *target_group >= own)
+        {
+            let gap = NodeCapability::Engine("another target of a later group");
+            return Err(lowering.refuse("TargetSpec", target, gap));
+        }
+        let inner = Box::new(predicate);
+        predicate = match stated {
+            Stated::SameController => TargetSpecPredicate::SameController(inner),
+            Stated::SameOwner => TargetSpecPredicate::SameOwner(inner),
+            Stated::Relation(relation) => TargetSpecPredicate::Related { relation, inner },
+            Stated::Total(property, amount) => {
+                let limit = total_limit(lowering, scope, amount)?;
+                TargetSpecPredicate::Related {
+                    relation: TargetRelation::TotalAtMost { property, limit },
+                    inner,
+                }
+            }
+        };
+    }
+    Ok(predicate)
+}
+
+fn total_limit(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    amount: &ir::Expr,
+) -> Lowered<TargetLimit<TargetSpecPredicateInput>> {
+    if let ir::Expr::Constant(value) = amount
+        && let Ok(value) = i32::try_from(*value)
+    {
+        return Ok(TargetLimit::Constant(value));
+    }
+    Ok(match target_bound::lower(lowering, scope, amount)? {
+        Bound::Announced => TargetLimit::Input(TargetSpecPredicateInput::ChosenX),
+        Bound::Counted(value) => TargetLimit::Input(TargetSpecPredicateInput::Counted(value)),
+        Bound::Printed(value) => match i32::try_from(value) {
+            Ok(value) => TargetLimit::Constant(value),
+            Err(_) => return Err(total_gap(lowering, amount)),
+        },
+        Bound::Computed(_) => return Err(total_gap(lowering, amount)),
+        Bound::EventObject(number) => {
+            TargetLimit::Input(TargetSpecPredicateInput::EventObject(number))
+        }
+    })
+}
+
+fn total_gap(lowering: &mut Lowering, amount: &ir::Expr) -> super::context::Refused {
+    let gap = NodeCapability::Engine("a total limit that the targets cannot read");
+    lowering.refuse("Expr", amount, gap)
+}

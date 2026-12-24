@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.paid_properties.boast";
+case = "Broadside Bombardiers adds two to the mana value of the sacrificed artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "paid-properties"];
+covers = ["601.2h", "602.2b", "608.2h", "702.142a"];
+
+state {
+  card oracle "e0c00a74-bdf8-4fee-8042-42c5878e9e3c" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a2529491-7389-4cfa-92d2-145eda779603" as $paid { owner = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  A activate $source ability printed 2 targeting A choosing { sacrifice = $paid; };
+}

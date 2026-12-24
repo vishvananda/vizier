@@ -1,6 +1,6 @@
 # Oracle Grammar integration
 
-Status: implemented
+Status: active
 
 Oracle Grammar supplies the canonical Magic source AST. The Magic content
 compiler lowers validated `oracle_ir` into Vizier's typed effect IR and linked
@@ -11,15 +11,91 @@ verified programs from the catalog. The game-independent boundary is
 game. [Architecture](spec.md#6-typed-effect-ir-and-rule-programs) ·
 [Compiler contract](oracle-compiler.md).
 
-## Oracle Grammar 0.20.1
+## Oracle Grammar 0.27.0
 
-The pinned Oracle Grammar release uses AST schema 240. Cargo and the
-[snapshot manifest](../research/snapshot-manifest.json) identify the compiler,
-IR and matching face export. The latest pinned audit covers 39,245 ordinary
-Oracle identities, with 11,367 admitted catalogs, 27,878 refusals and zero
-catalog errors. The verified pack contains 8,640 Oracle IDs. The
-[lowering tracker](oracle-lowering-backlog.md) records the current audit
-method, known scope limitations and remaining work.
+The [pinned release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s243-g0.27.0-r4)
+uses AST schema 243, Oracle IR 0.20.0 and Oracle IR Contract 0.22.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. About 575 of 34,896 faces have a changed
+reading. The release closes issues 83 to 92.
+
+- A replacement of "damage would be dealt to" a recipient has one event for
+  all sources (`DamageGrouping::Recipient`); a rule that names a source has
+  one for each. Both forms use the same damage rule. The cases
+  `grammar-027/two-blockers-*` prove one counter for Phantom Tiger and two
+  for Ironscale Hydra.
+- `EventSpec::NthEachTurn` states who counts. "The fourth spell of a turn"
+  counts the casts of all players: `TriggerObservationCondition::TurnSpellOrdinal`
+  sums the turn counts of the players for each cast.
+- `Count::All` is "search for all cards". In a library it is a free choice
+  (rule 701.23b). Every card of a public zone beside that choice is a named
+  engine gap. "Any number" is now free in a public zone too.
+- "That many" beside a prevention is `EventAmount`, the damage, and "for
+  each damage prevented this way" is `Performed` (rule 615.12). The body of
+  the rule follows the text. A prevention that a spell or an ability
+  creates has no record of unpreventable damage yet (Gatta and Luzzu).
+- `ObjectFilter::SharesWithEach` (Cryptic Gateway) and
+  `NewTargets::AnyNumber` for several targets (Sideswipe) are named gaps.
+
+## Oracle Grammar 0.25.4
+
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s241-g0.25.4-r4)
+uses AST schema 241, Oracle IR 0.18.0 and Oracle IR Contract 0.20.1. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the same
+December 19 source. Compared with 0.25.3, the readings of 23 cards are
+corrected. They close issues
+[75](https://github.com/vishvananda/oracle-grammar/issues/75) and
+[77](https://github.com/vishvananda/oracle-grammar/issues/77) to
+[82](https://github.com/vishvananda/oracle-grammar/issues/82).
+
+- Sudden Reclamation makes one move of two chosen cards. Vizier refuses it
+  until one move can take two separate choices.
+- Cryptic Gateway names the wrong object until 0.27.0
+  ([issue 83](https://github.com/vishvananda/oracle-grammar/issues/83)).
+
+## Oracle Grammar 0.25.3
+
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s241-g0.25.3-r4)
+uses AST schema 241, Oracle IR 0.18.0 and Oracle IR Contract 0.20.0. The
+[snapshot manifest](../research/snapshot-manifest.json) pins the December
+19 source and its face export. The source archive did not change.
+Compared with 0.25.0, 50 of 34,896 faces have different readings:
+
+- 46 name exile when they
+  [refer to cards exiled this way](#count-cards-exiled-this-way).
+- Vision, Access Maze, Head of the Class and Advancing the Spirit keep
+  the limit to their controller's own turn
+  ([issue 76](https://github.com/vishvananda/oracle-grammar/issues/76)).
+  All four stay refused for other reasons.
+
+Only [Martyr's Cry](https://scryfall.com/search?q=%21%22Martyr%27s+Cry%22)
+was admitted before the change. Its compiled program is the same.
+
+## Oracle Grammar 0.25.0
+
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261219100206-s241-g0.25.0-r4)
+uses the same schema and Oracle IR. All 34,896 faces retain a unique
+reading. Excluding the schema number, 33 readings changed since 0.23.2,
+including the [training counter correction](#training-counter-identity).
+The new Scryfall `game_changer_category` field describes a Commander
+classification. The source adapter handles it alongside `game_changer`.
+
+## Oracle Grammar 0.23.2
+
+The [previous release](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.23.2-r4)
+uses AST schema 240, Oracle IR 0.17.2 and Oracle IR Contract 0.19.0.
+Compared with 0.22.3, 31 of 34,896 faces have different readings.
+All remain unique. The source archive is unchanged. The fixes include
+replacing the creature types of the Intimidators' targets, counting cards
+after exile and distinguishing mana of any type from mana of any color.
+
+The release retains the earlier fixes for the
+[departure deadline](#land-change-before-the-source-departs) and
+[energy minimum](#minimum-energy-for-reflexive-damage) and supplies the
+[full entry prohibition](#entry-prohibition-display-range).
+The source templates introduced in 0.21.0 still supply rules text for
+node-lowered abilities. See the [lowering tracker](oracle-lowering-backlog.md)
+for the current audit and known scope limitations.
 
 ## Lowering contract
 
@@ -31,11 +107,13 @@ method, known scope limitations and remaining work.
    schema, unbound reference or unsupported operand combination prevents
    admission and yields a diagnostic. Preserve Oracle text and source
    positions alongside the emitted definitions.
-3. Lower individual AST forms using typed operands and explicit bindings.
-   Preserve announcement timing, controller and owner, active zones,
-   result identities, replacement windows, ordering, duration and visibility.
-   Check nested operands and composition before admitting a face. Cards
-   using the same supported form inherit the shared implementation.
+3. Lower each AST node type through its one owner, using typed operands
+   and explicit bindings, and emit effect IR directly under the
+   [lowering reset](oracle-lowering-reset.md). Preserve announcement
+   timing, controller and owner, active zones, result identities,
+   replacement windows, ordering, duration and visibility. Name every
+   refusing node. Cards using the same lowered form inherit the shared
+   implementation.
 4. Verify the linked catalog before admitting it to a pack. Official card
    display can use the exact source. Oracle Grammar owns source
    print/reparse checks for drafts, while runtime rendering presents
@@ -43,21 +121,250 @@ method, known scope limitations and remaining work.
 
 ## Oracle Grammar reference findings
 
-Record upstream findings with the Oracle ID, face, AST path, expected binding
-and a small reproducer. Distinguish a bad binding in the released AST from a
-correct form Vizier has yet to lower. Recheck the source and fixtures against
-the next pinned export before removing a finding. The
-[lowering tracker](oracle-lowering-backlog.md) records the behavior and the
-scope of each affected lowering.
+### Report a reference bug
 
-### Flunk's magnitude can become negative
+1. Compare the printed text and rulings with the pinned face and the latest
+   Oracle Grammar release. Record the Oracle ID, face, ability, exact AST
+   path, schema and release for each observation. Reduce the input to one
+   failing example and one control. Show an outcome that distinguishes them.
+   A refused but correct operand belongs in the
+   [lowering tracker](oracle-lowering-backlog.md).
+2. Search [open and closed issues](https://github.com/vishvananda/oracle-grammar/issues?q=is%3Aissue)
+   by card, operand and behavior. The coordinator reports each confirmed
+   defect once with the `bug` label. Add other witnesses of the same defect
+   to that issue. If a newer release fixed it, link the fix and record which
+   Vizier pin still needs it. Keep unresolved rules questions separate.
+3. Use Simplified Technical English (STE). Name the affected action in the
+   title. Start the report with the exact change. Give numbered steps with
+   copyable input and the command to run. Show the actual and required
+   operands, the observable difference and a negative control. Specify what
+   must pass after parsing, printing, reparsing and exporting. Link the card,
+   rules or ruling, pinned export and source lines at a commit. Use public
+   references that a maintainer can open.
+4. Verify the issue URL, body and label. Record the link here with the local
+   disposition and the condition for removing any temporary work. Workers
+   return evidence to the coordinator. The coordinator owns external reports
+   and checks for duplicates before posting.
+
+### While a fix is pending
+
+- Preserve the pinned source and exported AST. If two different meanings
+  share one operand, keep that ambiguous node refused. Do not infer meaning
+  from a card name, Oracle ID, wording or surrounding ability shape. Block
+  promotion on that reading.
+- Implement and test the intended typed operand in its normal owner. If a
+  rule determines the meaning from existing typed facts, lower those facts
+  directly and add positive and negative cases. For a producer defect, test
+  a temporary grammar module in isolation with `inspect --module=name=path`.
+  Keep the candidate separate from the published export, admission totals
+  and verified pack. Record what changes and which controls stay equal.
+- When the pin moves, rerun the reproducer and controls against both the
+  parser and the published faces. Remove the temporary correction only
+  after checking the affected paths. Rerun node, catalog, Native and
+  PlayerView cases and compare the full admission audit. Keep the regression
+  tests. Record the fixed release here.
+
+### Count cards exiled this way
+
+[Oracle Grammar issue 75](https://github.com/vishvananda/oracle-grammar/issues/75)
+affected Crypt Incursion, Honor the Fallen and Necromancer's Covenant.
+In 0.25.0 the count had the operand `Transition(result=0, phase=After)`,
+which does not say where the cards arrived. A replacement can send a card
+elsewhere under CR 614.6.
+
+Versions from 0.25.2 name exile in counts, conditions and loops with
+these words. The filter has `InZone(Shared(Exile))`, or the set is
+`TransitionWhere` from the battlefield to exile. The node reads the zone
+as an ordinary part of the filter and selects the arrivals in exile. It
+has no rule of its own for these words, and it refuses a read of moved
+cards without a zone.
+
+Permissions to cast "from among cards exiled this way" still have no zone
+on Crabomination, Etali, Hellcarver Demon, Kefka and When Will You Learn?.
+[A comment on issue 75](https://github.com/vishvananda/oracle-grammar/issues/75#issuecomment-7946648233)
+lists them. These cards are still refused.
+
+### Cards put into a graveyard this way
+
+[Oracle Grammar issue 77](https://github.com/vishvananda/oracle-grammar/issues/77)
+affected ten cards until 0.25.4. "Milled this way" and "put into a
+graveyard this way" had the same operand. A milled card is found in the
+public zone it moved to under CR 701.17c. A card that a replacement moved
+elsewhere was not put into a graveyard. The two readings now differ, and
+the node counts the arrivals in the graveyard for Coerced Confession,
+Patient Rebuilding and Liliana's Indignation. Add a printed case when Rest
+in Peace or Darksteel Colossus lowers; no admitted card replaces the move
+of a milled creature or land card.
+
+### Cast from your hand
+
+[Oracle Grammar issue 78](https://github.com/vishvananda/oracle-grammar/issues/78)
+affected Phage, Epochrasite, Chainer, Spider-Man 2099 and Shadow of the
+Goblin until 0.25.4. "You didn't cast it from your hand" now names the
+caster's own hand. Phage is admitted. The others stay refused for other
+reasons.
+
+### Two cards returned by one sentence
+
+[Oracle Grammar issue 79](https://github.com/vishvananda/oracle-grammar/issues/79)
+affected Sudden Reclamation and Druidic Ritual until 0.25.4. "Return a
+creature card and a land card from your graveyard to your hand" is now one
+move of two chosen cards, as rule 608.2f requires. The node refuses the
+union of two choices until one move can read it.
+
+### Up to a number of the cards you looked at
+
+[Oracle Grammar issue 80](https://github.com/vishvananda/oracle-grammar/issues/80)
+affected The Mana Rig and Thassa's Intervention until 0.25.4. The count of
+"Put up to two of them into your hand" is now `UpTo`. The cases
+`library-looks/announced-x-takes-one` and `announced-x-takes-two` prove
+both choices.
+
+### Keep up to a number of permanents
+
+[Oracle Grammar issue 81](https://github.com/vishvananda/oracle-grammar/issues/81)
+affected Archfiend of Depravity and Covetous Elegy until 0.25.4. "Chooses
+up to two creatures they control, then sacrifices the rest" is now a choice
+and a sacrifice of the others. Covetous Elegy is admitted. Archfiend of
+Depravity needs a choice by another player. The node still refuses
+`SacrificeAllBut` with a constant.
+
+### Training counter identity
+
+[Oracle Grammar issue 74](https://github.com/vishvananda/oracle-grammar/issues/74)
+affects [Sensei Golden-Tail](https://scryfall.com/card/chk/44/sensei-golden-tail),
+Oracle ID `63305fd4-068f-498b-a01e-0b375c592797`. On face 0 the
+0.22.3 export and 0.23.2 parser (schema 240) both give
+`abilities[1].body.instructions[0].operation.placements[0].kind` the
+value `Named(SamuraiCounter)`. An ordinary Samurai counter has the same
+value. The printed training counter only marks the creature. Removing it
+leaves the Bushido ability and the Samurai subtype in place.
+
+The [upstream fix](https://github.com/vishvananda/oracle-grammar/commit/4141a953e814d1b4f212a6748661fab44bc3a5aa)
+in 0.25.0 gives the placement its own `Named(TrainingCounter)` operand.
+The live parser and published reading agree on the entire activated
+ability. In the standalone controls the live parser gives training the
+same operand and keeps `Named(SamuraiCounter)` for Samurai. Vizier assigns
+the training marker counter tag 221. Admission of the whole card still
+requires applying Bushido and the subtype change to the same target
+indefinitely, independently of the marker.
+
+### Duplicate color words in static modifiers
+
+[Oracle Grammar issue 64](https://github.com/vishvananda/oracle-grammar/issues/64)
+affects the 0.22.2 display exporter. Two identical lines of
+`Green creatures get +1/+1.` produce one selector with two changes.
+Both changes survive parsing. Display attribution fails for the second
+occurrence of the color word. The single line and a pair with different
+colors are controls.
+
+Version 0.22.3 attributes the two color words at bytes 0..5 and 27..32.
+The single line retains one span. The different-color control retains both
+spans. Vizier uses the published display directly. Keep the paired Alter
+Reality case that changes both words and exercises both modifiers.
+
+### Land change before the source departs
+
+[Oracle Grammar issue 63](https://github.com/vishvananda/oracle-grammar/issues/63)
+affected [Gaea's Liege](https://scryfall.com/card/tsb/78/gaeas-liege), Oracle ID
+`8d134a60-e1e5-4163-8bdc-36af91567185`, face 0, ability index 2.
+The 0.22.1 export and parser use `WhileOnBattlefield(Source)` both for
+a deadline at the next departure and for a condition that requires the
+source to remain present. The minimal activations yield identical IR.
+See [CR 611.2a–b](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.pdf#page=110).
+
+Version 0.22.2 emits `UntilEvent` for the next departure. The node
+lowers it to `DurationKind::WhileSource` without requiring the source to
+be present when the ability resolves. The conditional reading retains the
+initial presence test. The compiler tests distinguish the two operands.
+The paired case
+`foundation.effects.source_bounded_basic_land_type_source_departs`
+checks departure before resolution.
+
+### Entry prohibition display range
+
+[Oracle Grammar bug 62](https://github.com/vishvananda/oracle-grammar/issues/62)
+affected 0.22.1. The second ability on face 0 of
+[Worms of the Earth](https://scryfall.com/card/drk/56/worms-of-the-earth)
+(`9638ec0c-c8bf-4aa5-a7ca-8677e4b9f241`) is correctly typed as
+`CantEnter` with a land filter and no zone of origin. Its outer display
+range covers only “Lands”. The isolated line has the same defect.
+
+Version 0.22.2 supplies the full range. Vizier removed the local prefix
+recovery. The isolated prohibition and multi-line face tests check display
+attribution directly.
+
+### Minimum energy for reflexive damage
+
+[Oracle Grammar bug 61](https://github.com/vishvananda/oracle-grammar/issues/61)
+affected Territorial Aetherkite, Oracle ID
+`4f63d306-cc14-405c-8424-d8990c670c74`, face 0. The 0.22.1 parser and
+schema 240 export give `PayAnyAmount` at
+`readings[0].card.abilities[2].args.ability.args.body.instructions[1].args.operation`.
+That operand also represents the unrestricted payment on Galvanic
+Discharge. Rampaging Aetherhood already uses the optional
+`EnergyOneOrMore` cost.
+
+Version 0.22.2 emits `EnergyOneOrMore` for Territorial Aetherkite.
+The node binds the amount paid to the reflexive trigger and its damage.
+The regression cases cover decline, refusal of an accepted zero and a
+positive payment through a checkpoint. Galvanic Discharge keeps
+`PayAnyAmount` and permits zero.
+
+### Different colors in unrestricted mana production
+
+[Oracle Grammar bug 60](https://github.com/vishvananda/oracle-grammar/issues/60)
+affected 0.21.0 and 0.22.0, schema 240. On face 0 the affected operand is
+`readings[0].card.abilities[i].args.body.instructions[0].args.operation.args.mana`.
+
+| Card | Oracle ID | i |
+|---|---|---|
+| Firemind Vessel | `d8afd7b0-7cd0-4caf-ac43-a0e24a93ca09` | 1 |
+| Guild Globe | `a7e7cacf-cc2f-45ce-abb1-7b66d1e2fabc` | 1 |
+| Component Pouch | `4bb1863e-50f3-4e08-884e-1f58ee55817f` | 0 |
+
+Both old inputs yielded `Repeat(EachUnit)`. Only the any-combination input
+may produce two white mana. The old matcher allowed repeats for Firemind
+Vessel. The node owner refused the ambiguous five-color repeat until the
+pin moved.
+
+An isolated 0.22.0 parser check reused `mana_two_different_colors` for the
+two-unit unrestricted activation. Only the mana operand changed on all
+three cards and the reduced failing input. The control input, Interplanar
+Beacon and Leyline Immersion kept identical readings.
+[The upstream fix](https://github.com/vishvananda/oracle-grammar/commit/a8f8eb7ec42378fec9d45e769a9c2511e8f67ab5)
+matched all seven readings without an override. Across 34,896 records in the
+[0.22.1 export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.22.1-r4),
+only the three listed readings changed from 0.21.0. Each now uses
+`DifferentColors(2)`. The source archive is byte-identical.
+
+The [mana owner](../crates/vizier-content-magic-compiler/src/oracle_node/mana_choice.rs)
+now emits ten distinct pairs for `DifferentColors(2)` and all fifteen
+pairs for unrestricted two-unit `EachUnit`. Firemind Vessel and Guild
+Globe compile through nodes. The [Firemind Vessel case](../compliance/cases/foundation/04-mana/distinct-color-pair.mtg)
+checks the first legal pair and the amount of each color. Component Pouch
+still needs separate lowering for the die roll and counter operations.
+No local override is in use.
+
+### Checked attachment wording
+
+In 0.21.0 and 0.22.0, Aether Meltdown (face 0, ability 3) and Mists of
+Littjara (face 0, ability 2) use `AttachedTo(Source)`. Changing the latter
+subject from “enchanted creature” to “enchanted permanent” preserves that
+reference under [rules 303.4m and 208.3a](https://magic.wizards.com/en/rules).
+A Vehicle can stay enchanted while it has no power or toughness. The
+[uncrew case](../compliance/cases/foundation/02-casting/enchant-creature-or-vehicle-uncrew.mtg)
+checks this locally. No reference change is required.
+
+### Flunk's minimum magnitude
 
 Flunk (`5cd99378-e8e2-43fe-80fc-13d680746a4a`, face 0, ability 0)
-exports both snapshot modifiers in schema 240 as `-1 * (7 - hand size)`.
-At eight cards that expression gives the creature `+1/+1`. The printed
-ruling sets X to zero when the target's controller has seven or more cards
-in hand. The AST needs to floor the magnitude at zero before applying the
-negative modifier on each axis. [Strixhaven release notes](https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16).
+already floors both snapshot modifiers on
+[0.21.0](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s240-g0.21.0-r4),
+0.22.0 and 0.22.1. The expression is `-1 * Maximum(0, 7 - hand size)`.
+At eight cards both modifiers give zero, consistent with the
+[Strixhaven release notes](https://magic.wizards.com/en/news/feature/strixhaven-school-mages-and-commander-2021-edition-release-notes-2021-04-16).
+No upstream change is needed.
 
 ### Perilous Forays loses the basic-land-type category
 
@@ -112,7 +419,7 @@ Optional(AbilityController, Free Cast(ExileUntilMatches(r0)))
 
 Keep production admission gated on a corrected authoritative export and
 a bounded sequential exile owner with an exact cast continuation.
-The [0.19.2 export](#oracle-grammar-0201) has both `ExileLibraryUntil`
+The [0.19.2 export](#oracle-grammar-0210) has both `ExileLibraryUntil`
 and the `ExileUntilMatches` consumer for Nico. Runtime lowering remains open.
 [Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4)
 · [Modern Horizons 3 release notes for Laelia](https://magic.wizards.com/en/news/feature/modern-horizons-3-release-notes#:~:text=that%20player%20exiles%20those%20cards%20one%20at%20a%20time).
@@ -335,13 +642,16 @@ count and start program.
 
 ### Vow to Erebor’s pump recipient
 
+Rechecked on 0.21.0 and 0.22.0. The pump now reads target slot 0,
+index 0. Vizier admits the card through nodes.
+
 Vow to Erebor (`f8961618-ae68-4d13-84eb-8b5464ce4971`, face 0, ability 0)
 untaps a target creature and then says “It gets +2/+2 until end of turn.”
 The pinned schema 239 face export puts `Objects(One(Source))` at
 `readings[0].card.abilities[0].args.body.instructions[1].args.operation.args.affected`.
 Use `Objects(One(Target { slot: 0, index: 0 }))` to bind the pump to the
 announced creature. The preceding untap, the Dwarf test, and the attachment
-host already bind that target. Vizier leaves this face refused on this pin.
+host already bind that target. Vizier refused this face on the 0.18.0 pin.
 [Pinned face export](https://github.com/vishvananda/oracle-grammar/releases/tag/faces-oracle-20261126100203-s239-g0.18.0-r4).
 
 ### Covetous Urge and Psychic Intrusion use one cross-zone choice
@@ -428,6 +738,10 @@ graveyard. The `Before` phase can still identify the original cards.
 [Public library pile follow-ups](oracle-lowering-backlog.md#public-library-piles).
 
 ### Squandered Resources’ sacrificed-land reference
+
+Rechecked on 0.21.0 and 0.22.0. The query now uses the activation
+cost input before payment. The remaining `producible land mana` refusal
+belongs to Vizier.
 
 Squandered Resources (`620d0572-6d22-43e2-83a9-000e605c8a2b`, face 0,
 ability 0) says “Add one mana of any type the sacrificed land could
@@ -557,7 +871,7 @@ by simultaneous damage, with one total per recipient. Vizier recognizes
 the full destruction and payment shape and groups the damage accordingly.
 The grammar can express the shared damage phase explicitly for other IR
 consumers.
-[Vizier lowering](../crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_spell_destruction.rs#L166)
+[Vizier lowering](../crates/vizier-content-magic-compiler/src/oracle_node/operation/destruction.rs)
 · [Oracle Grammar instruction model](https://github.com/vishvananda/oracle-grammar/blob/8d02373e58f4d8cc07d9a002a1bc5b997354d06e/crates/oracle-ir/src/ir/program.rs#L77)
 · [Comprehensive Rules 608.2e–f and 615.8](https://media.wizards.com/2026/downloads/MagicCompRules%2020261106.txt).
 
@@ -608,14 +922,17 @@ own control predicate so that controllerless cards qualify.
 
 ### Drawn-card reference in Krovikan Sorcerer
 
+Rechecked on 0.21.0 and 0.22.0. The choice reads the draw result
+through `Transition(After)` in hand. Vizier admits the card through nodes.
+
 The 0.15.0 published face for `00e6808c-1f9e-4b6a-807c-83f433b81a41`
 exports the black-discard activation as `DrawThenDiscard` with draw count
 2 and discard count 1. Its printed "one of them" limits the discard to
 cards drawn by this instruction. The export carries no reference to those
-drawn objects. Vizier exposes the whole hand, including a Plains that was
+drawn objects. The earlier path exposed the whole hand, including a Plains that was
 already there. Bind the discard candidates to this draw's results.
 [Cantrip reproduction](https://github.com/vishvananda/cantrip-rs/blob/bf480c7c269f840d7e98f2c9ee647dfc342c0f83/scenarios/krovikan-sorcerer-black-ability-discards-only-one-of-the-drawn-cards.cantrip)
-· [Current Vizier lowering](../crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_cost_effects.rs#L363).
+· [Vizier set case](../compliance/cases/sets/ICE/krovikan-sorcerer.mtg).
 
 ### Payment and fallback timing in Tidal Flats
 

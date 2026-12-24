@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M11.liliana-s-caress";
+case = "Liliana's Caress takes two life from an opponent who discards a card and nothing when its controller discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Liliana's Caress"];
+covers = ["603.2", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "a4aec0d6-13fa-4709-b1a9-2f483f032744" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $first { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $first targeting A;
+  A choose for $first choice 0 = $mine;
+  A cast $second targeting B;
+  B choose for $second choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

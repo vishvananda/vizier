@@ -1,0 +1,9 @@
+legal;
+$mine.damage = 2;
+$theirs.damage = 2;
+$vampire.damage = 0;
+$vampire.zone = battlefield;
+$created_token_1.subtypes = ["Blood"];
+$created_token_1.controller = A;
+battlefield.objects = [$mine, $theirs, $vampire, $created_token_1];
+$card.zone = A.graveyard;

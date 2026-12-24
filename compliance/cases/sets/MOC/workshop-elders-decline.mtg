@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOC.workshop-elders-decline";
+case = "Declining the offer leaves the artifact a noncreature without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Workshop Elders"];
+covers = ["603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e9164be-3534-4445-bfad-00d16a50575c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $jar;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

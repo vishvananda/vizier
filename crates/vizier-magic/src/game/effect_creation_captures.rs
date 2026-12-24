@@ -10,6 +10,31 @@ pub(super) fn captured_int(captures: &[ProgramCapture], tag: u16) -> Result<i64,
             | ProgramCaptureValue::CreatureType(_)
             | ProgramCaptureValue::Color(_)
             | ProgramCaptureValue::BasicLandType(_)
+            | ProgramCaptureValue::ObjectSet(_)
+            | ProgramCaptureValue::Object(_)
+            | ProgramCaptureValue::Target(_) => None,
+        })
+        .ok_or(EngineFault::Characteristics)
+}
+
+/// The basic land type of a capture: the word that a resolving player chose,
+/// or the bit that a printed type compiles to.
+pub(super) fn captured_basic_land_type(
+    captures: &[ProgramCapture],
+    tag: u16,
+) -> Result<vizier_content_magic::BasicLandType, EngineFault> {
+    captures
+        .iter()
+        .find(|capture| capture.tag == tag)
+        .and_then(|capture| match capture.value {
+            ProgramCaptureValue::BasicLandType(land_type) => Some(land_type),
+            ProgramCaptureValue::Int(value) => vizier_content_magic::BasicLandType::ALL
+                .into_iter()
+                .find(|land_type| i64::from(land_type.runtime_bit()) == value),
+            ProgramCaptureValue::Ability(_)
+            | ProgramCaptureValue::CreatureType(_)
+            | ProgramCaptureValue::Color(_)
+            | ProgramCaptureValue::ObjectSet(_)
             | ProgramCaptureValue::Object(_)
             | ProgramCaptureValue::Target(_) => None,
         })
@@ -28,6 +53,7 @@ pub(super) fn captured_color(captures: &[ProgramCapture], tag: u16) -> Result<Co
         ProgramCaptureValue::Ability(_)
         | ProgramCaptureValue::CreatureType(_)
         | ProgramCaptureValue::BasicLandType(_)
+        | ProgramCaptureValue::ObjectSet(_)
         | ProgramCaptureValue::Object(_)
         | ProgramCaptureValue::Target(_) => return Err(EngineFault::Characteristics),
     };
@@ -55,6 +81,7 @@ pub(super) fn captured_player(
             | ProgramCaptureValue::Color(_)
             | ProgramCaptureValue::BasicLandType(_)
             | ProgramCaptureValue::Int(_)
+            | ProgramCaptureValue::ObjectSet(_)
             | ProgramCaptureValue::Object(_)
             | ProgramCaptureValue::Target(TargetRef::Object(_) | TargetRef::Team(_)) => None,
         })

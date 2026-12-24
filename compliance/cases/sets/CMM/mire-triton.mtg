@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.mire-triton";
+case = "Triton mills two and gains two life as it enters, and another Triton kills a big blocker by deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Mire Triton"];
+covers = ["603.6a", "701.17a", "119.3", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4fe6f784-0290-4d4a-85ae-0b66522d31e9" as $card { owner = A; zone = hand; }
+  card oracle "4fe6f784-0290-4d4a-85ae-0b66522d31e9" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $left; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b_left; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $old];
+}

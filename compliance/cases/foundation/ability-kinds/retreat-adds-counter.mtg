@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.ability_kinds.retreat_adds_counter";
+case = "The landfall mode that targets announces its target after the mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "modal", "trigger", "persistence:ability-kinds-retreat-adds-counter"];
+covers = ["603.3c", "603.3d", "700.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3f8e5ff1-af89-427e-924c-19a44f9a3788" as $retreat { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+  A choose for $retreat choice 0 = 1;
+  A choose for $retreat choice 0 = $creature;
+  checkpoint;
+  A pass priority; B pass priority;
+}

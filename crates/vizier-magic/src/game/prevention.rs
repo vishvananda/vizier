@@ -3,7 +3,7 @@ use super::query::RulesQuery;
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{
-    ProgramId, StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient,
+    CounterKind, ProgramId, StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient,
     StaticDamageSource, StaticRestriction,
 };
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
@@ -39,6 +39,8 @@ mod attached_redirection;
 mod creature_redirection;
 #[path = "prevention_damage_redirection.rs"]
 mod damage_redirection;
+#[path = "prevention_damage_rule.rs"]
+mod damage_rule;
 #[path = "prevention_deathtouch.rs"]
 mod deathtouch;
 #[path = "prevention_source_characteristics.rs"]
@@ -129,6 +131,8 @@ pub(super) struct PreventionPaymentPermission {
 mod application;
 #[path = "prevention_creation.rs"]
 mod creation;
+#[path = "prevention_described.rs"]
+pub(in crate::game) mod described;
 #[path = "prevention_interception.rs"]
 mod interception;
 #[path = "prevention_progress.rs"]
@@ -230,6 +234,19 @@ impl RulesQuery<'_> {
                         player,
                         spell.program,
                     ));
+                Ok(())
+            }
+            ProgramEffect::CreateDamageEffect(request) => {
+                if let Some(event) = described::creation_event(
+                    *self,
+                    &mut plan.effect_ids,
+                    &ObjectReference::Live(spell_object),
+                    spell.controller,
+                    spell.program,
+                    &request,
+                )? {
+                    plan.mutations.push(event);
+                }
                 Ok(())
             }
             ProgramEffect::CreateObjectDamagePrevention { target } => {
@@ -471,6 +488,7 @@ impl RulesQuery<'_> {
             }));
         }
         let mut mutations = progress::finish(self, &progress)?;
+        damage_rule::record_bodies(*self, &progress, &mut mutations)?;
         let mut damage = infect::mark(self, progress.damage);
         damage
             .assignments
@@ -513,6 +531,7 @@ impl RulesQuery<'_> {
         let original_damage = damage;
         let interceptable = super::damage_interception_policy::interceptable(self, damage)?;
         let damage = interceptable.as_ref();
+        let preventable = super::damage_prevention_prohibition::preventable(self, damage);
         let mut candidates = Vec::new();
         for (id, effect) in self.effects() {
             let interception = DamageInterception::Effect(id);
@@ -524,9 +543,23 @@ impl RulesQuery<'_> {
                     if prevention.proposal_kind == ProposalKind::Damage
                         && prevention.shield > CheckedI64::ZERO =>
                 {
-                    let Some(affected) = prevention_affected(self, damage, effect, prevention)?
+                    // A created effect states by itself what a rule against
+                    // prevention stops.
+                    let general = described::is_general(effect);
+                    let reached = if general {
+                        if described::counts_unpreventable(self, effect)? {
+                            original_damage
+                        } else {
+                            damage
+                        }
+                    } else {
+                        preventable.as_ref()
+                    };
+                    let Some(affected) = prevention_affected(self, reached, effect, prevention)?
                         .into_iter()
-                        .find(|affected| !self.damage_interception_restricted(*affected))
+                        .find(|affected| {
+                            general || !self.damage_interception_restricted(*affected)
+                        })
                     else {
                         continue;
                     };
@@ -534,7 +567,11 @@ impl RulesQuery<'_> {
                         interception,
                         affected,
                         priority: prevention.priority,
-                        kind: DamageInterceptionKind::Prevention,
+                        kind: if general {
+                            described::kind(self, effect)?
+                        } else {
+                            DamageInterceptionKind::Prevention
+                        },
                         source: live_rules_source(&effect.source),
                     });
                 }
@@ -649,7 +686,11 @@ impl RulesQuery<'_> {
                 | EffectKind::Scheduled(_) => {}
             }
         }
-        self.add_static_prevention_candidates(&mut candidates, damage, consumed)?;
+        self.add_static_prevention_candidates(
+            &mut candidates,
+            (original_damage, damage),
+            consumed,
+        )?;
         self.add_counter_backed_prevention_candidates(
             &mut candidates,
             original_damage,
@@ -694,6 +735,20 @@ impl RulesQuery<'_> {
             if !matches!(object_state.role, ObjectRole::Permanent(_)) {
                 continue;
             }
+            // A shield counter also applies to damage that cannot be
+            // prevented, which removes the counter (CR 615.12).
+            let shield = DamageInterception::ShieldCounter { object };
+            if !consumed.contains(&shield)
+                && super::counter_replacement::has(*self, object, CounterKind::Shield)
+            {
+                candidates.push(PreventionCandidate {
+                    interception: shield,
+                    affected: DamageAffected::Object(object),
+                    priority: DAMAGE_PREVENTION_REPLACEMENT_CLASS,
+                    kind: DamageInterceptionKind::Prevention,
+                    source: Some(object),
+                });
+            }
             let current = self
                 .current_characteristics(object)
                 .map_err(|_| EngineFault::Characteristics)?;
@@ -736,10 +791,21 @@ impl RulesQuery<'_> {
     fn add_static_prevention_candidates(
         &self,
         candidates: &mut Vec<PreventionCandidate>,
-        damage: &DamageEvent,
+        (original, damage): (&DamageEvent, &DamageEvent),
         consumed: &BTreeSet<DamageInterception>,
     ) -> Result<(), EngineFault> {
-        for restriction in self.live_static_restrictions()? {
+        for restriction in self.live_static_restrictions()?.iter() {
+            if let StaticRestriction::DamageRule(rule) = &restriction.restriction {
+                damage_rule::candidates(
+                    *self,
+                    candidates,
+                    (original, damage),
+                    consumed,
+                    (restriction.source, restriction.program),
+                    rule,
+                )?;
+                continue;
+            }
             let StaticRestriction::DamageInterception {
                 source,
                 recipient,
@@ -761,8 +827,13 @@ impl RulesQuery<'_> {
             {
                 continue;
             }
+            let reached = if matches!(outcome, StaticDamageOutcome::Prevent) {
+                &*super::damage_prevention_prohibition::preventable(self, damage)
+            } else {
+                damage
+            };
             let Some(affected) = self.static_damage_affected(
-                damage,
+                reached,
                 restriction.source,
                 source,
                 *recipient,
@@ -883,7 +954,18 @@ impl RulesQuery<'_> {
     ) -> Result<(), EngineFault> {
         match candidate.interception {
             DamageInterception::Effect(effect) => {
-                self.apply_persisted_prevention(damage, effect, mutations, life_gains)
+                // A shield passes over damage that can't be prevented. A
+                // created effect of a general form tests that itself.
+                let shield = self.effect(effect).is_some_and(|held| {
+                    matches!(held.kind, EffectKind::Prevention(_)) && !described::is_general(held)
+                });
+                if shield {
+                    super::damage_prevention_prohibition::around(self, damage, |damage| {
+                        self.apply_persisted_prevention(damage, effect, mutations, life_gains)
+                    })
+                } else {
+                    self.apply_persisted_prevention(damage, effect, mutations, life_gains)
+                }
             }
             DamageInterception::EffectForObject { effect, object } => {
                 if self.effect(effect).is_some_and(|effect| matches!(&effect.kind,
@@ -902,13 +984,57 @@ impl RulesQuery<'_> {
             DamageInterception::CounterBacked {
                 object, counter, ..
             } => self.apply_counter_prevention(damage, object, counter, counter_changes),
+            DamageInterception::ShieldCounter { object } => {
+                super::counter_replacement::prevent_damage(self, object, damage, counter_changes)
+            }
             DamageInterception::StaticAbility { source, program } => {
                 self.apply_static_damage_interception(damage, source, program)
             }
             DamageInterception::StaticAbilityForOccurrence { .. } => {
                 Err(EngineFault::InvalidInFlightCursor)
             }
+            DamageInterception::StaticAbilityForAffected {
+                source,
+                program,
+                affected,
+            } => {
+                let rule = self.live_damage_rule(source, program)?;
+                damage_rule::apply(*self, damage, source, &rule, affected, counter_changes)
+            }
         }
+    }
+
+    fn live_damage_rule(
+        &self,
+        source: ObjectId,
+        program: vizier_content_magic::ProgramId,
+    ) -> Result<Box<vizier_content_magic::StaticDamageRule>, EngineFault> {
+        self.live_static_restrictions()?
+            .iter()
+            .find(|live| live.source == source && live.program == program)
+            .and_then(|live| {
+                if let StaticRestriction::DamageRule(rule) = &live.restriction {
+                    Some(rule.clone())
+                } else {
+                    None
+                }
+            })
+            .ok_or(EngineFault::ProgramEvaluation)
+    }
+
+    /// A rule that changes counters also takes place for damage that can't be
+    /// prevented, so no filter of unpreventable damage is around it.
+    fn changes_counters(&self, interception: DamageInterception) -> Result<bool, EngineFault> {
+        Ok(
+            if let DamageInterception::StaticAbilityForAffected {
+                source, program, ..
+            } = interception
+            {
+                self.live_damage_rule(source, program)?.acts_beside_amount()
+            } else {
+                false
+            },
+        )
     }
 
     fn static_damage_condition_active(
@@ -1080,18 +1206,18 @@ impl RulesQuery<'_> {
         source: ObjectId,
         program: ProgramId,
     ) -> Result<(), EngineFault> {
-        let restriction = self
-            .live_static_restrictions()?
-            .into_iter()
+        let restrictions = self.live_static_restrictions()?;
+        let restriction = restrictions
+            .iter()
             .find(|restriction| restriction.source == source && restriction.program == program)
-            .map(|restriction| restriction.restriction)
+            .map(|restriction| &restriction.restriction)
             .ok_or(EngineFault::ProgramEvaluation)?;
         let StaticRestriction::DamageInterception {
             source: damage_source,
             recipient: recipient_kind,
             condition,
             outcome,
-        } = restriction
+        } = restriction.clone()
         else {
             return Err(EngineFault::ProgramEvaluation);
         };
@@ -1103,6 +1229,7 @@ impl RulesQuery<'_> {
             StaticDamageOutcome::Prevent => {
                 for assignment in &mut damage.assignments {
                     if matches!(condition, StaticDamageCondition::CombatOnly) && !assignment.combat
+                        || super::damage_prevention_prohibition::holds_for(self, &assignment.source)
                     {
                         continue;
                     }

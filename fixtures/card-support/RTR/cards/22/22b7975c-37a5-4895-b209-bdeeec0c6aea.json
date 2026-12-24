@@ -5,8 +5,15 @@
   "collector_numbers": [
     "218"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.RTR.judge-s-familiar",
+    "set.RTR.judge-s-familiar-ground-block",
+    "set.RTR.judge-s-familiar-reach-block"
+  ]
 }

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.stack_copies.copy_for_each_permanent_or_player";
+case = "Radiate copies a spell for each other permanent and player that it could target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy"];
+covers = ["707.10d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "2e5163bd-9b8a-4d1e-9ba9-8666c7348dfd" as $radiate { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A cast $radiate targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $radiate choice 0 = [A, $mine, $theirs];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALL.balduvian-dead-token";
+case = "Balduvian Dead exiles a creature card and creates one token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Balduvian Dead"];
+covers = ["602.2b", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "18d6b89a-3588-43d9-a247-4747a7d784fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $food { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { exile = $food; };
+}

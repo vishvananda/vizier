@@ -1,0 +1,800 @@
+//! Static permissions to play a card from a zone that carry the shared
+//! object predicate (rules 116.2a, 305.1 and 601.3).
+//!
+//! A permission changes only where a card can be played from. Its costs,
+//! timing and land play count are those of any other play. A limited use
+//! belongs to one ability of one object (rule 400.7) and takes the receipt of
+//! `graveyard_spell_permission`.
+//!
+//! The predicate reads the face that is played, not an effect that changes
+//! the card's characteristics in that zone.
+//!
+//! Work for one card of a graveyard or library: one pass over the
+//! battlefield's permanents, one over the active effects and one over the
+//! card's abilities, then one predicate per permission found. A card in exile takes one lookup in the
+//! record holders, which are found once per state in one pass over the
+//! permanents and the entries of their records. A card in no zone that a
+//! permission can name takes neither.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use std::sync::Arc;
+
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, AbilityZone, AdditionalCostDefinition, CardDefId, FaceDefId,
+    ProgramId, StaticPlayPermission, contributed_play_permissions, decode_static_play_permissions,
+    has_static_play_permission,
+};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{
+    EntryTerm, GrantMana, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms,
+    PlayWindow, PlayZone,
+};
+
+use super::MagicEngine;
+use super::graveyard_spell_permission::{GrantKey, recipient_spent, spent};
+use super::payment_memo::{self, PermissionKind, RecordHolders};
+use crate::state::{
+    EffectKind, ObjectReference, ObjectRole, RuleQueryKind, StackChoices, TextWordSubstitution,
+    TypedValue, ZoneKind, exile_record,
+};
+use crate::{CardPack, SemanticReferenceGraph};
+
+/// The permissions that allow one cast.
+#[derive(Debug, Default)]
+pub(super) struct Grants {
+    /// Some permission without terms has no use limit, so the cast consumes
+    /// nothing.
+    pub unlimited: bool,
+    /// The unused limited permissions without terms.
+    pub once: Vec<GrantKey>,
+    /// The permissions that state terms or add a cost.
+    pub termed: Vec<Termed>,
+}
+
+/// One permission that changes the cast it allows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Termed {
+    pub key: GrantKey,
+    pub terms: PlayTerms,
+}
+
+impl Grants {
+    /// The permission whose terms the cast takes. A permission without terms
+    /// is preferred, because it asks nothing more of the player.
+    pub fn termed_only(&self) -> Option<Termed> {
+        match self.termed.as_slice() {
+            [only] if !self.unlimited && self.once.is_empty() => Some(*only),
+            _ => None,
+        }
+    }
+
+    /// Whether the cast has one permission to use. The engine has no choice
+    /// between two limited or termed permissions, so it offers neither.
+    pub fn allows_one(&self) -> bool {
+        self.unlimited || self.once.len() + self.termed.len() == 1
+    }
+}
+
+/// The permission rows of one ability, each with its program.
+fn rows<'a>(
+    pack: &'a CardPack,
+    ability: &'a AbilityDefinition,
+) -> impl Iterator<Item = (ProgramId, StaticPlayPermission<'a>)> {
+    ability
+        .programs
+        .continuous
+        .iter()
+        .filter_map(move |id| {
+            let program = pack.catalog().program(*id)?;
+            has_static_play_permission(program)
+                .then(|| decode_static_play_permissions(program))
+                .flatten()
+                .map(|rows| (*id, rows))
+        })
+        .flat_map(|(id, rows)| rows.into_iter().map(move |row| (id, row)))
+}
+
+fn functions_in(ability: &AbilityDefinition, zone: AbilityZone) -> bool {
+    ability
+        .active_zones
+        .zones
+        .iter()
+        .any(|active| *active == zone || *active == AbilityZone::Any)
+}
+
+/// The permissions of the emblems of `player`. An emblem's permission states
+/// no condition and no use limit. Work: linear in the emblems and their
+/// abilities.
+fn emblem_rows(
+    engine: &MagicEngine,
+    player: PlayerId,
+) -> impl Iterator<Item = (ObjectId, AbilityDefId, StaticPlayPermission<'_>)> {
+    let query = engine.rules_query();
+    let pack: &CardPack = &engine.pack;
+    super::triggers::step_sources::emblems(query)
+        .filter(move |emblem| {
+            query.object(*emblem).is_some_and(|object| {
+                matches!(object.role, ObjectRole::Emblem { controller } if controller == player)
+            })
+        })
+        .flat_map(move |emblem| {
+            query
+                .object(emblem)
+                .and_then(|object| crate::state::emblem::object_template(pack, object))
+                .and_then(|definition| pack.default_face(definition))
+                .into_iter()
+                .flat_map(|face| face.abilities.iter())
+                .filter_map(move |id| pack.catalog().ability(*id))
+                .filter(|ability| emblem_permits(ability))
+                .flat_map(move |ability| {
+                    rows(pack, ability).map(move |(_, row)| (emblem, ability.id, row))
+                })
+        })
+}
+
+fn emblem_permits(ability: &AbilityDefinition) -> bool {
+    functions_in(ability, AbilityZone::Command) && ability.programs.condition.is_none()
+}
+
+/// The program that a use of a limited permission of `ability` records.
+pub(super) fn limited_program(pack: &CardPack, ability: AbilityDefId) -> Option<ProgramId> {
+    let ability = pack.catalog().ability(ability)?;
+    rows(pack, ability)
+        .find(|(_, row)| row.permission.frequency == PlayFrequency::OnceEachTurn)
+        .map(|(id, _)| id)
+}
+
+/// The zone of `card` that a permission of `player` can name.
+fn zone_of(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<PlayZone> {
+    if super::library_top_permission::is_top(engine, player, card) {
+        return Some(PlayZone::LibraryTop);
+    }
+    let query = engine.rules_query();
+    let object = query.object(card)?;
+    if !matches!(object.role, ObjectRole::ZoneCard) {
+        return None;
+    }
+    if object.location == query.location(ZoneKind::Graveyard, Some(player)) {
+        Some(PlayZone::Graveyard)
+    } else if object.location == query.location(ZoneKind::Exile, None) {
+        // A card's own permission is its owner's. A permission of another
+        // object can name a card of any owner.
+        Some(PlayZone::Exile)
+    } else {
+        None
+    }
+}
+
+/// The permanents of `player` with a permission for the cards of their exile
+/// record, by the card that each record names.
+fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> {
+    if let Some(found) = payment_memo::record_holders(&engine.state, player) {
+        return found;
+    }
+    let pack: &CardPack = &engine.pack;
+    let catalog = pack.catalog();
+    let names_record = |ability: &AbilityDefinition| {
+        rows(pack, ability).any(|(_, row)| row.permission.cards == PlayPermissionCards::ExiledWith)
+    };
+    let mut holders = RecordHolders::new();
+    for source in engine
+        .static_ability_source_candidates(names_record)
+        .sources
+    {
+        let Ok(current) = engine.current_characteristics_shared(source) else {
+            continue;
+        };
+        if current.controller != Some(player)
+            || !current
+                .abilities
+                .iter()
+                .filter_map(|id| catalog.ability(*id))
+                .any(names_record)
+        {
+            continue;
+        }
+        for card in exile_record::cards(&engine.state, &ObjectReference::Live(source)) {
+            // A player may play a card that is face down in exile only if
+            // they may look at it (rule 406.3b).
+            let query = engine.rules_query();
+            let hidden = query
+                .object(card)
+                .and_then(|row| row.representation.card_like())
+                .is_none_or(|card| card.face.face_down.is_some());
+            if !hidden || query.object_knowledge(player, card).0 != 0 {
+                holders.entry(card).or_default().push(source);
+            }
+        }
+    }
+    let holders = Arc::new(holders);
+    payment_memo::remember_record_holders(&engine.state, player, Arc::clone(&holders));
+    holders
+}
+
+/// Whether a permission names `card` through an exile record.
+pub(super) fn records(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
+    record_holders(engine, player).contains_key(&card)
+}
+
+/// How mana can be spent to cast `card` under the permissions for an exile
+/// record that name it (rule 609.4b).
+pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> GrantMana {
+    if zone_of(engine, player, card) != Some(PlayZone::Exile) {
+        return GrantMana::Normal;
+    }
+    let Some(face) = announced_face(engine, card, false) else {
+        return GrantMana::Normal;
+    };
+    live(
+        engine,
+        player,
+        card,
+        PlayZone::Exile,
+        PlayPermission::spells,
+    )
+    .iter()
+    .filter(|permission| {
+        permission.row.permission.cards == PlayPermissionCards::ExiledWith
+            && accepts(
+                &engine.pack,
+                Some((engine.rules_query(), card)),
+                face,
+                &std::collections::BTreeMap::new(),
+                &permission.row,
+                &permission.substitutions,
+            )
+    })
+    .map(|permission| permission.row.permission.terms.mana)
+    .max()
+    .unwrap_or(GrantMana::Normal)
+}
+
+struct Live<'a> {
+    source: ObjectId,
+    /// `None` is a permission that a resolution gave for a time. It has no use
+    /// limit and no terms.
+    ability: Option<AbilityDefId>,
+    row: StaticPlayPermission<'a>,
+    /// Text changes to the source's color words (rule 612.2).
+    substitutions: Vec<TextWordSubstitution>,
+}
+
+/// Every permission that now names `card`'s zone and its action, before its
+/// predicate. A condition that cannot be read permits nothing.
+fn live(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    zone: PlayZone,
+    action: impl Fn(PlayPermission) -> bool,
+) -> Vec<Live<'_>> {
+    let query = engine.rules_query();
+    let pack: &CardPack = &engine.pack;
+    let catalog = pack.catalog();
+    let own_turn = engine.active_player() == Some(player);
+    let applies = |permission: PlayPermission, cards: PlayPermissionCards| {
+        permission.cards == cards
+            && permission.zone == zone
+            && action(permission)
+            && (permission.window == PlayWindow::AnyTurn || own_turn)
+    };
+    let mut found = Vec::new();
+    // In exile a permission of another object names the cards of its record.
+    let named = if zone == PlayZone::Exile {
+        PlayPermissionCards::ExiledWith
+    } else {
+        PlayPermissionCards::ZoneCards
+    };
+    let battlefield = if zone == PlayZone::Exile {
+        Arc::new(
+            record_holders(engine, player)
+                .get(&card)
+                .cloned()
+                .unwrap_or_default(),
+        )
+    } else {
+        payment_memo::permission_sources(engine, PermissionKind::Play, || {
+            engine
+                .static_ability_source_candidates(|ability| {
+                    ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .filter_map(|id| catalog.program(*id))
+                        .any(has_static_play_permission)
+                })
+                .sources
+        })
+    };
+    for &source in battlefield.iter() {
+        let Ok(current) = engine.current_characteristics_shared(source) else {
+            continue;
+        };
+        if current.controller != Some(player) {
+            continue;
+        }
+        for ability in current
+            .abilities
+            .iter()
+            .filter_map(|id| catalog.ability(*id))
+            .filter(|ability| functions_in(ability, AbilityZone::Battlefield))
+        {
+            for (_, row) in rows(pack, ability) {
+                if applies(row.permission, named)
+                    && query
+                        .static_guard_holds(source, ability.programs.condition)
+                        .is_ok_and(|holds| holds)
+                {
+                    found.push(Live {
+                        source,
+                        ability: Some(ability.id),
+                        row,
+                        substitutions: current.text_substitutions.clone(),
+                    });
+                }
+            }
+        }
+    }
+    // An emblem's permission functions in the command zone (rule 114.4).
+    if zone != PlayZone::Exile {
+        for (emblem, ability, row) in emblem_rows(engine, player) {
+            if applies(row.permission, named) {
+                found.push(Live {
+                    source: emblem,
+                    ability: Some(ability),
+                    row,
+                    substitutions: Vec::new(),
+                });
+            }
+        }
+    }
+    for program in super::player_rule_effect::play_permissions(query, player) {
+        let rows = catalog
+            .program(program)
+            .and_then(contributed_play_permissions)
+            .unwrap_or_default();
+        for row in rows {
+            if applies(row.permission, named) {
+                found.push(Live {
+                    source: card,
+                    ability: None,
+                    row,
+                    substitutions: Vec::new(),
+                });
+            }
+        }
+    }
+    // The card's own permission functions in the zone it names (rule 113.6).
+    if query.owner(card) != Some(player) {
+        return found;
+    }
+    let own_zone = match zone {
+        PlayZone::Graveyard => AbilityZone::Graveyard,
+        PlayZone::Exile => AbilityZone::Exile,
+        PlayZone::LibraryTop => return found,
+    };
+    let Ok(current) = engine.current_characteristics_shared(card) else {
+        return found;
+    };
+    for ability in current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .filter(|ability| functions_in(ability, own_zone))
+    {
+        for (_, row) in rows(pack, ability) {
+            if applies(row.permission, PlayPermissionCards::OwnCard)
+                && query
+                    .static_zone_guard_holds(card, ability.programs.condition)
+                    .is_ok_and(|holds| holds)
+            {
+                found.push(Live {
+                    source: card,
+                    ability: Some(ability.id),
+                    row,
+                    substitutions: Vec::new(),
+                });
+            }
+        }
+    }
+    found
+}
+
+fn accepts(
+    pack: &CardPack,
+    card: Option<(super::query::RulesQuery<'_>, ObjectId)>,
+    face: FaceDefId,
+    variables: &std::collections::BTreeMap<crate::state::VariableId, crate::state::GameInt>,
+    row: &StaticPlayPermission<'_>,
+    substitutions: &[TextWordSubstitution],
+) -> bool {
+    row.predicate.is_none_or(|predicate| {
+        super::cost_spell_filter::face_matches(
+            pack,
+            card,
+            face,
+            variables,
+            predicate,
+            row.words,
+            substitutions,
+        )
+    })
+}
+
+/// The face that a cast of `card` announces.
+pub(super) fn announced_face(
+    engine: &MagicEngine,
+    card: ObjectId,
+    back: bool,
+) -> Option<FaceDefId> {
+    let definition = engine.card_definition(card)?;
+    if back {
+        return engine.pack.cast_back_face(definition);
+    }
+    if engine.chose_adventure_face(card) {
+        return super::adventure_layout::spell_face(&engine.pack, definition);
+    }
+    engine.selected_spell_face(card).or_else(|| {
+        engine
+            .rules_query()
+            .object(card)
+            .and_then(|row| row.representation.card_like())
+            .map(|card| card.face.face)
+    })
+}
+
+/// The permissions that allow `player` to cast `face` of `card` from the zone
+/// it is in.
+pub(super) fn cast_grants(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+    choices: &StackChoices,
+) -> Grants {
+    let mut grants = Grants::default();
+    // A land is never cast (rule 305.1).
+    if engine.pack.is_land_face(face) {
+        return grants;
+    }
+    let Some(zone) = zone_of(engine, player, card) else {
+        return grants;
+    };
+    for permission in live(engine, player, card, zone, PlayPermission::spells) {
+        if !accepts(
+            &engine.pack,
+            Some((engine.rules_query(), card)),
+            face,
+            &choices.variables,
+            &permission.row,
+            &permission.substitutions,
+        ) {
+            continue;
+        }
+        let Some(ability) = permission.ability else {
+            grants.unlimited = true;
+            continue;
+        };
+        let unlimited = permission.row.permission.frequency == PlayFrequency::Unlimited;
+        let key = GrantKey {
+            source: permission.source,
+            ability,
+            player,
+        };
+        if !unlimited && spent(engine.rules_query(), key) {
+            continue;
+        }
+        let terms = permission.row.permission.terms;
+        let adds = engine
+            .pack
+            .catalog()
+            .ability(ability)
+            .is_some_and(|ability| !ability.additional_costs.is_empty());
+        if terms != PlayTerms::NORMAL || adds || priced(&engine.pack, ability).is_some() {
+            grants.termed.push(Termed { key, terms });
+        } else if unlimited {
+            grants.unlimited = true;
+        } else {
+            grants.once.push(key);
+        }
+    }
+    grants.termed.sort_unstable();
+    grants.termed.dedup();
+    grants
+}
+
+/// The mana that a cast by `ability`'s permission pays instead of the mana
+/// cost (rule 118.9).
+fn priced(pack: &CardPack, ability: AbilityDefId) -> Option<[u8; 7]> {
+    pack.catalog()
+        .ability(ability)?
+        .programs
+        .continuous
+        .iter()
+        .filter_map(|id| pack.catalog().program(*id))
+        .find_map(vizier_content_magic::decode_permission_price)
+}
+
+/// The costs that the permission of this cast adds (rule 601.2f).
+pub(super) fn added_costs(
+    engine: &MagicEngine,
+    card: ObjectId,
+    back: bool,
+    choices: &StackChoices,
+) -> Vec<AdditionalCostDefinition> {
+    used_ability(engine, card, back, choices)
+        .and_then(|ability| engine.pack.catalog().ability(ability))
+        .map_or_else(Vec::new, |ability| ability.additional_costs.clone())
+}
+
+/// The mana that the permission of this cast asks instead of the mana cost.
+pub(super) fn price(
+    engine: &MagicEngine,
+    card: ObjectId,
+    back: bool,
+    choices: &StackChoices,
+) -> Option<[u8; 7]> {
+    priced(&engine.pack, used_ability(engine, card, back, choices)?)
+}
+
+/// The ability of the one permission with terms or costs that this cast uses.
+/// A cast by another method, or during a resolution, or by a granted
+/// permission, uses none.
+fn used_ability(
+    engine: &MagicEngine,
+    card: ObjectId,
+    back: bool,
+    choices: &StackChoices,
+) -> Option<AbilityDefId> {
+    let player = engine.owner(card)?;
+    // Only a card of a graveyard or the top card of a library can have one.
+    if !matches!(
+        zone_of(engine, player, card),
+        Some(PlayZone::Graveyard | PlayZone::LibraryTop)
+    ) || super::resolution_evaluation::draw_cast::instruction(engine).is_some()
+        || super::play_grant::names(engine, player, card)
+        || super::cast_method::select(engine, card, player, None)
+            != crate::state::CastMethod::Normal
+    {
+        return None;
+    }
+    let face = announced_face(engine, card, back)?;
+    if super::library_top_permission::is_top(engine, player, card)
+        && super::library_top_permission::type_permission_allows(engine, player, card, face)
+    {
+        return None;
+    }
+    super::graveyard_spell_permission::grants(engine, player, card, face, choices)
+        .termed_only()
+        .map(|termed| termed.key.ability)
+}
+
+/// The counters that the spell's permanent enters with because a permission
+/// of `ability` allowed its cast: a record bound to the spell (rule 614.1c).
+pub(super) fn entry_record(
+    query: super::query::RulesQuery<'_>,
+    key: GrantKey,
+    source: crate::state::ObjectReference,
+    spell: ObjectId,
+) -> Result<Option<crate::state::MagicEventKind>, super::EngineFault> {
+    let Some(ability) = query.pack.catalog().ability(key.ability) else {
+        return Ok(None);
+    };
+    let Some((program, row)) =
+        rows(query.pack, ability).find(|(_, row)| row.permission.terms.entry != EntryTerm::None)
+    else {
+        return Ok(None);
+    };
+    if row.permission.terms.entry == EntryTerm::PlusOneCreature {
+        let creature = query
+            .pack
+            .permanent_type_id(vizier_content_magic::PermanentType::Creature)
+            .ok_or(super::EngineFault::Characteristics)?;
+        let characteristics = query
+            .current_characteristics(spell)
+            .map_err(|_| super::EngineFault::Characteristics)?;
+        if !characteristics.type_line.card_types.contains(&creature) {
+            return Ok(None);
+        }
+    }
+    super::spell_change::bound_permission(query, key.player, source, program, spell).map(Some)
+}
+
+/// The land faces that a card outside the stack can be played with.
+fn land_faces(pack: &CardPack, definition: CardDefId) -> impl Iterator<Item = FaceDefId> {
+    [
+        pack.default_face(definition).map(|face| face.id),
+        pack.modal_back_face(definition),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(move |face| pack.is_land_face(*face))
+}
+
+/// Whether a permission of this kind lets `player` play `card` as a land from
+/// `zone`. A card with two land faces needs both to satisfy the predicate,
+/// because the face is chosen after the permission is read.
+pub(super) fn land(engine: &MagicEngine, player: PlayerId, card: ObjectId, zone: PlayZone) -> bool {
+    if zone_of(engine, player, card) != Some(zone) {
+        return false;
+    }
+    let Some(definition) = engine.card_definition(card) else {
+        return false;
+    };
+    let faces = land_faces(&engine.pack, definition).collect::<Vec<_>>();
+    !faces.is_empty()
+        && live(engine, player, card, zone, PlayPermission::lands)
+            .iter()
+            .any(|permission| {
+                faces.iter().all(|face| {
+                    accepts(
+                        &engine.pack,
+                        Some((engine.rules_query(), card)),
+                        *face,
+                        &std::collections::BTreeMap::new(),
+                        &permission.row,
+                        &permission.substitutions,
+                    )
+                })
+            })
+}
+
+/// The recipient's check of an offered play, from public facts and the pinned
+/// content. It cannot read a condition, so it admits no less than the engine.
+/// `definition` is `None` for an announced cast whose face is checked at its
+/// offer. `shown` holds the values that the card has where it is, or `None`
+/// when the public facts do not settle them; the face that a card shows is
+/// then admitted.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is one public fact of the offered play"
+)]
+pub(crate) fn recipient_allows(
+    graph: &SemanticReferenceGraph,
+    pack: &CardPack,
+    player: PlayerId,
+    definition: Option<CardDefId>,
+    zone: PlayZone,
+    back: bool,
+    land: bool,
+    shown: Option<&crate::state::CurrentCharacteristics>,
+) -> bool {
+    let catalog = pack.catalog();
+    let face = definition.and_then(|definition| {
+        if back {
+            pack.cast_back_face(definition)
+        } else {
+            pack.default_face(definition).map(|face| face.id)
+        }
+    });
+    if definition.is_some() && face.is_none_or(|face| pack.is_land_face(face) != land) {
+        return false;
+    }
+    let own_turn = graph.turn.player.active() == Some(player);
+    // A card default_face its default face in its zone, and a split card default_face both
+    // halves. Another face has its printed values there.
+    let default_face =
+        !back && definition.is_some_and(|definition| pack.split_halves(definition).is_none());
+    let admits = |row: &StaticPlayPermission<'_>,
+                  cards: PlayPermissionCards,
+                  substitutions: &[TextWordSubstitution]| {
+        let permission = row.permission;
+        permission.cards == cards
+            && permission.zone == zone
+            && (if land {
+                permission.lands()
+            } else {
+                permission.spells()
+            })
+            && (permission.window == PlayWindow::AnyTurn || own_turn)
+            && face.is_none_or(|face| {
+                if !default_face {
+                    return accepts(
+                        pack,
+                        None,
+                        face,
+                        &std::collections::BTreeMap::new(),
+                        row,
+                        substitutions,
+                    );
+                }
+                shown.is_none_or(|shown| {
+                    row.predicate.is_none_or(|predicate| {
+                        super::cost_spell_filter::shown_face_matches(
+                            pack,
+                            face,
+                            shown,
+                            predicate,
+                            row.words,
+                            substitutions,
+                        )
+                    })
+                })
+            })
+    };
+    let from_battlefield = graph
+        .battlefield
+        .iter()
+        .filter(|source| {
+            source.characteristics.controller == Some(player)
+                && source
+                    .permanent
+                    .as_ref()
+                    .is_some_and(|permanent| !permanent.phased_out)
+        })
+        .any(|source| {
+            source
+                .characteristics
+                .abilities
+                .iter()
+                .filter_map(|id| catalog.ability(*id))
+                .filter(|ability| functions_in(ability, AbilityZone::Battlefield))
+                .any(|ability| {
+                    rows(pack, ability).any(|(program, row)| {
+                        admits(
+                            &row,
+                            PlayPermissionCards::ZoneCards,
+                            &source.characteristics.text_substitutions,
+                        ) && (row.permission.frequency == PlayFrequency::Unlimited
+                            || !recipient_spent(graph, player, source.handle, ability.id, program))
+                    })
+                })
+        });
+    if from_battlefield {
+        return true;
+    }
+    let of_emblem = graph
+        .zones
+        .iter()
+        .flat_map(|zone| &zone.emblems)
+        .filter(|emblem| emblem.owner == player)
+        .filter_map(|emblem| vizier_content_magic::emblem_ability_face(catalog, emblem.definition))
+        .flat_map(|face| face.abilities.iter())
+        .filter_map(|id| catalog.ability(*id))
+        .filter(|ability| emblem_permits(ability))
+        .any(|ability| {
+            rows(pack, ability).any(|(_, row)| admits(&row, PlayPermissionCards::ZoneCards, &[]))
+        });
+    if of_emblem {
+        return true;
+    }
+    let resolved = graph.effects.iter().any(|effect| {
+        matches!(&effect.kind, EffectKind::Query(rule)
+            if rule.kind == RuleQueryKind::Restriction
+                && rule.query == super::player_rule_effect::PLAYER_STATIC_RULE)
+            && matches!(effect.captured.as_slice(), [TypedValue::Player(named)] if *named == player)
+            && catalog
+                .program(effect.program)
+                .and_then(contributed_play_permissions)
+                .is_some_and(|rows| {
+                    rows.iter()
+                        .any(|row| admits(row, PlayPermissionCards::ZoneCards, &[]))
+                })
+    });
+    if resolved {
+        return true;
+    }
+    let own_zone = match zone {
+        PlayZone::Graveyard => AbilityZone::Graveyard,
+        PlayZone::Exile => AbilityZone::Exile,
+        PlayZone::LibraryTop => return false,
+    };
+    definition
+        .and_then(|definition| pack.default_face(definition))
+        .is_some_and(|printed| {
+            printed
+                .abilities
+                .iter()
+                .filter_map(|id| catalog.ability(*id))
+                .filter(|ability| functions_in(ability, own_zone))
+                .any(|ability| {
+                    rows(pack, ability)
+                        .any(|(_, row)| admits(&row, PlayPermissionCards::OwnCard, &[]))
+                })
+        })
+}
+
+#[cfg(test)]
+#[path = "play_permission_record_scale_tests.rs"]
+mod record_scale_tests;

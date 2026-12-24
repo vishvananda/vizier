@@ -20,17 +20,29 @@ fn assert_compiles_and_renders(text: &str, type_line: &str) {
         .find(|ability| !ability.spec.targets.is_empty())
         .expect("targeted ability");
     assert_eq!(ability.spec.targets.len(), 1);
-    assert_eq!(
-        ability.spec.targets[0].predicate,
-        TargetSpecPredicate::CreatureOrPlaneswalker
-    );
-    assert!(matches!(
-        ability.spec.effects.first(),
-        Some(EffectSpec::DestroyObject {
-            recipient: EffectRecipient::Target,
-            regeneration_allowed,
-        }) if *regeneration_allowed != text.contains("can't be regenerated")
-    ));
+    if crate::catalog_builder::display::is_node_lowered(ability) {
+        // Node lowering names the general type union; the program carries the
+        // destruction and the template carries the text.
+        assert_eq!(
+            ability.spec.targets[0].predicate,
+            TargetSpecPredicate::PermanentTypes(vec![
+                crate::PermanentType::Creature,
+                crate::PermanentType::Planeswalker,
+            ])
+        );
+    } else {
+        assert_eq!(
+            ability.spec.targets[0].predicate,
+            TargetSpecPredicate::CreatureOrPlaneswalker
+        );
+        assert!(matches!(
+            ability.spec.effects.first(),
+            Some(EffectSpec::DestroyObject {
+                recipient: EffectRecipient::Target,
+                regeneration_allowed,
+            }) if *regeneration_allowed != text.contains("can't be regenerated")
+        ));
+    }
     assert!(card.abilities.iter().all(|ability| {
         ability
             .program

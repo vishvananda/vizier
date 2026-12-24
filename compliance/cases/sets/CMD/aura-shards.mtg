@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.CMD.aura-shards";
+case = "Aura Shards destroys an artifact or an enchantment when a creature of its controller enters, may decline, and ignores the creatures of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Aura Shards"];
+covers = ["603.2", "603.3d", "701.8a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8d03d050-391c-4311-8c42-4ee632d40fdc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2 { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $card choice 0 = $bauble;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $c2;
+  A choose for $card choice 0 = $anthem;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $c3;
+  A choose for $card choice 0 = $ring;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B cast $raise;
+}

@@ -20,6 +20,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: TriggerCapture) {
         | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
         | TriggerCapture::DamagedBySourceThisTurnDied
         | TriggerCapture::LifeLost
+        | TriggerCapture::LifeGained
         | TriggerCapture::DefendingPlayer
         | TriggerCapture::GiftRecipient
         | TriggerCapture::PriorSpellsCastThisTurn
@@ -33,6 +34,11 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: TriggerCapture) {
         | TriggerCapture::DamageRecipientObject
         | TriggerCapture::StepAttachedObject
         | TriggerCapture::BattlefieldEntryActor
+        | TriggerCapture::DrawingPlayer
+        | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardingPlayer
+        | TriggerCapture::EventMembers
+        | TriggerCapture::BlockPairMembers
         | TriggerCapture::SpellCaster
         | TriggerCapture::AttackingPlayer => {}
     }

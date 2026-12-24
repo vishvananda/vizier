@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MH3.ugin-s-binding";
+case = "Ugin's Binding returns one permanent, then returns all opposing nonland permanents from the graveyard only for a colorless spell of mana value seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Ugin's Binding"];
+covers = ["702.114a", "603.2", "603.12", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 22 };
+  mana B = {};
+  card oracle "ed622e71-f348-4e46-8fb9-05aae430983a" as $card { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $six { owner = A; zone = hand; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $green { owner = A; zone = hand; }
+  card oracle "ef7f6766-e878-40c6-aa9a-da7415cc757a" as $seven { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $first;
+  A cast $six;
+  A cast $green;
+  A cast $seven hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

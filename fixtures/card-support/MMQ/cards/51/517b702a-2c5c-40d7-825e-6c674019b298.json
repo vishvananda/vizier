@@ -5,8 +5,14 @@
   "collector_numbers": [
     "104"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.effects.fixed_library_reorder_entry_boundary"
+  ],
+  "set_cases": [
+    "set.MMQ.soothsaying",
+    "set.MMQ.soothsaying-shuffle"
+  ]
 }

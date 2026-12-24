@@ -5,8 +5,15 @@
   "collector_numbers": [
     "163"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.subtype_change.equipment_adds_type"
+  ],
+  "set_cases": [
+    "set.DST.blinkmoth-nexus",
+    "set.DST.blinkmoth-nexus-block",
+    "set.DST.blinkmoth-nexus-mana"
+  ]
 }

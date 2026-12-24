@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.discarding_player.moved";
+case = "Exiling the graveyard before resolution leaves the discarding player bound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-moved"];
+covers = ["701.9a", "603.2", "603.3", "608.2c", "400.7"];
+
+state {
+  card oracle "a4aec0d6-13fa-4709-b1a9-2f483f032744" as $source { owner = A; zone = battlefield; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = [$b];
+  A activate $crypt ability printed 1 targeting B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

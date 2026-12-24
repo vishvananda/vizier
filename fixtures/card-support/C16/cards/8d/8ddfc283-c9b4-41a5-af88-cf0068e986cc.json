@@ -5,8 +5,14 @@
   "collector_numbers": [
     "98"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.EOC.swan-song",
+    "set.EOC.swan-song-flying"
+  ]
 }

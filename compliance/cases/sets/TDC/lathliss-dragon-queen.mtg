@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.lathliss-dragon-queen";
+case = "Lathliss makes one Dragon token for another nontoken Dragon, none for herself, and pumps only your Dragons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Lathliss, Dragon Queen"];
+covers = ["603.6a", "111.1", "602.2b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 11 };
+  mana B = {};
+  card oracle "15fef45d-f1a9-49b2-abaa-fe77bb9d1afd" as $card { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $second { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+  A activate $card ability printed 3;
+}

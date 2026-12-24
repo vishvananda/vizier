@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.legions-to-ashes-nontoken";
+case = "Legions to Ashes exiles a targeted card and leaves a second card of the same name that is no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Legions to Ashes"];
+covers = ["201.2a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, black: 1, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $twin { owner = B; controller = B; zone = battlefield; }
+  card oracle "dc29cb25-57f5-4cac-9764-efa644b41296" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+}

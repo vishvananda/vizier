@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.rapid-hybridization";
+case = "Rapid Hybridization destroys a creature despite its regeneration shield and gives its controller a 3/3 green Frog Lizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rapid Hybridization"];
+covers = ["701.8a", "701.19c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { black: 1 };
+  card oracle "06692cd9-ac2f-4a32-8fd1-043ba3c0fe71" as $card { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skeleton { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $skeleton hold;
+  A pass priority;
+  B activate $skeleton ability printed 1;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_objects.departed_entrant_controller";
+case = "Genesis Chamber gives the token to the controller of a creature that left before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["603.4", "603.6a", "608.2h", "111.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "150ab025-5cc3-4468-a724-bbba8838445d" as $chamber { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  B cast $memnite;
+  B pass priority;
+  A cast $shock targeting $memnite;
+  B pass priority;
+  A pass priority;
+}

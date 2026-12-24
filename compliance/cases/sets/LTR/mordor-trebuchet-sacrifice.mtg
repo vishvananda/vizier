@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.mordor-trebuchet-sacrifice";
+case = "The Boulder deals combat damage with the attackers and is sacrificed at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Mordor Trebuchet"];
+covers = ["508.4", "511.1", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8a8e0d0a-1101-45b6-8f70-1de2c07bc369" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A attack [$goblin] at B;
+}

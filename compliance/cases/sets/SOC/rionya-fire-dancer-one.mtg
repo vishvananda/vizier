@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.rionya-fire-dancer-one";
+case = "With no instants or sorceries cast Rionya makes one copy of the other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Rionya, Fire Dancer"];
+covers = ["603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "be4f47e9-1bd2-4aa9-bc85-3f203ad21639" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+}

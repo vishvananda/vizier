@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLA.the-lion-turtle";
+case = "With three Lesson cards in its controller's graveyard The Lion-Turtle attacks and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "The Lion-Turtle"];
+covers = ["508.1c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fff728a1-56f5-4e97-91e2-19aba5772909" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $l2 { owner = A; zone = graveyard; }
+  card oracle "d8e255ec-7d66-43f6-b5f0-712f5957687f" as $l3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+}

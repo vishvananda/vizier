@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ELD.feasting-troll-king-attack";
+case = "It attacks without tapping and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Feasting Troll King"];
+covers = ["702.20b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6f0c6876-dcae-46e5-8c62-6929733c3525" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $card];
+  A assign combat_damage from $card = [$foe: 2, B: 5];
+}

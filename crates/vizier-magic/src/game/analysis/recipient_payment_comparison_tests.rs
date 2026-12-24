@@ -164,7 +164,7 @@ fn payment(root: &PaymentPosition, mana: ManaKind) -> SimulationAction {
         .unwrap()
         .sources
         .into_iter()
-        .find(|source| source.mana_kind.is_none() || source.mana_kind == Some(mana))
+        .find(|source| source.mana_kind.is_none() || source.mana_kind == Some(mana.into()))
         .unwrap();
     SimulationAction {
         player: root.actor(),

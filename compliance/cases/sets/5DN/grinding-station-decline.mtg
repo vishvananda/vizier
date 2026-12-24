@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.5DN.grinding-station-decline";
+case = "Grinding Station stays tapped when its controller declines to untap it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Grinding Station"];
+covers = ["603.5", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0fcd476f-4db8-4293-9388-1678a0043c9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $memnite;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

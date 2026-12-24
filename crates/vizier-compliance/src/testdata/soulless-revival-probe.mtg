@@ -19,8 +19,6 @@ state {
 
 actions {
   A cast $ordinary choosing { target_group 1 = [$own]; };
-  A pass priority;
-  B pass priority;
   A begin_cast $host;
   A payment splice $spliced;
   A choose for $host choice 0 = $own_spliced;

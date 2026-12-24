@@ -1,0 +1,9 @@
+legal;
+$murder.zone = B.graveyard;
+$card.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Knight"];
+$created_token_3.controller = A;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];

@@ -46,14 +46,19 @@ impl MagicEngine {
         };
         self.last_priority_grant_cause = Self::priority_grant_cause_from(&batch.events);
         self.had_committed_batch = true;
+        let ends_turn = batch
+            .events
+            .iter()
+            .any(|event| crate::game::turn_end::began(&event.kind));
         self.batches.push(batch);
-        self.open_post_boundary_choices(meta, outcome_batch)
+        self.open_post_boundary_choices(meta, outcome_batch, ends_turn)
     }
 
     fn open_post_boundary_choices(
         &mut self,
         meta: MagicCommandMeta,
         batch: CommittedBatch,
+        ends_turn: bool,
     ) -> MagicOutcome {
         // A choice opened after accepting this boundary is answered against
         // the newly committed state, while its command identity still points
@@ -71,25 +76,76 @@ impl MagicEngine {
         {
             return MagicOutcome::Committed(batch);
         }
-        match crate::game::mulligan_choice::begin_pending(self, meta) {
-            Ok(true) => return MagicOutcome::Committed(batch),
-            Ok(false) => {}
-            Err(error) => return faulted(error),
+        if self.in_flight.is_some() {
+            return MagicOutcome::Committed(batch);
         }
-        if !crate::game::resolution_object_set_choice::begin_pending_order(self, meta)
-            && !crate::game::resolution_staged_spell::begin_pending(self, meta)
-            && !crate::game::triggers::resolution_repetition::begin_pending(self, meta)
-            && !crate::game::resolution_payment_stage::begin_pending(self, meta)
-        {
-            match super::trigger_modes::begin_pending(self, meta) {
-                Ok(Some(outcome)) => return outcome,
-                Ok(None) => match crate::game::trigger_order::begin_pending(self, meta) {
-                    Ok(false) => self.begin_pending_trigger_target(meta),
-                    Ok(true) => {}
-                    Err(error) => return faulted(error),
-                },
+        if crate::game::turn::in_opening_setup(&self.state) {
+            match crate::game::mulligan_choice::begin_pending(self, meta) {
+                Ok(true) => return MagicOutcome::Committed(batch),
+                Ok(false) => {}
                 Err(error) => return faulted(error),
             }
+        }
+        if self.active_flow().stack.live_resolving().is_some()
+            && (crate::game::resolution_object_set_choice::begin_pending_order(self, meta)
+                || crate::game::resolution_staged_spell::begin_pending(self, meta)
+                || crate::game::triggers::resolution_repetition::begin_pending(self, meta)
+                || crate::game::resolution_payment_stage::begin_pending(self, meta))
+        {
+            return MagicOutcome::Committed(batch);
+        }
+        // No player gets priority in a turn that an effect ends (724.1f).
+        if ends_turn && crate::game::turn_end::waiting(self) {
+            return match crate::game::hand_size::begin_turn(self, meta) {
+                error @ (MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)) => error,
+                _ => MagicOutcome::Committed(batch),
+            };
+        }
+        // Modes and targets are choices on stack abilities. Ordering applies
+        // to the waiting queue even when no ability has reached the stack.
+        let stack = self.objects_in(self.location(crate::state::ZoneKind::Stack, None));
+        let abilities = stack.iter().any(|id| {
+            self.state.objects().get(*id).is_some_and(|object| {
+                matches!(object.role, crate::state::ObjectRole::StackAbility(_))
+            })
+        });
+        if abilities {
+            match super::trigger_modes::draw_pending(self, meta) {
+                Ok(true) => return MagicOutcome::Committed(batch),
+                Ok(false) => {}
+                Err(error) => return faulted(error),
+            }
+            match super::trigger_modes::begin_pending(self, meta) {
+                Ok(Some(outcome)) => return outcome,
+                Ok(None) => {}
+                Err(error) => return faulted(error),
+            }
+        }
+        if !self.active_flow().pending_triggers.is_empty() {
+            match crate::game::trigger_order::begin_pending(self, meta) {
+                Ok(true) => return MagicOutcome::Committed(batch),
+                Ok(false) => {}
+                Err(error) => return faulted(error),
+            }
+        }
+        if abilities {
+            self.begin_pending_trigger_target(meta);
+        }
+        // An event body resolves before any player gets priority.
+        if self.in_flight.is_none()
+            && self.active_flow().stack.resolving.is_none()
+            && let Some(body) = crate::game::event_body::on_stack(self.rules_query())
+        {
+            let resolved = self
+                .batches
+                .iter()
+                .rev()
+                .take_while(|committed| committed.command == meta.command_id)
+                .count();
+            if resolved >= crate::game::event_body::MAXIMUM_BATCHES_PER_COMMAND {
+                return faulted(crate::game::EngineFault::StateBasedIterationOverflow);
+            }
+            return self.resolve_top(meta, body);
         }
         MagicOutcome::Committed(batch)
     }

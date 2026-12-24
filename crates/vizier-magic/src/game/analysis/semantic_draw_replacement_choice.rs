@@ -95,6 +95,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDeclaration
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::PlayLand(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::OpeningHand => return Ok(None),
     };
     let mut prior = Vec::with_capacity(cursor.rule_replacement_selections.len());
@@ -143,12 +144,20 @@ pub(super) fn export(
                     ReplacementChoiceKind::SkipDraw
                     | ReplacementChoiceKind::SkipTurn
                     | ReplacementChoiceKind::LifeGainWithDraw
+                    | ReplacementChoiceKind::LifeGainAsLoss
+                    | ReplacementChoiceKind::LifeGainPrevented
                     | ReplacementChoiceKind::DeathExile
                     | ReplacementChoiceKind::DeathReturnToHand
+                    | ReplacementChoiceKind::DeathToLibrary
                     | ReplacementChoiceKind::Regeneration
                     | ReplacementChoiceKind::UmbraArmor
                     | ReplacementChoiceKind::AuraIndestructible
-                    | ReplacementChoiceKind::DestructionRemoveDamage,
+                    | ReplacementChoiceKind::DestructionRemoveDamage
+                    | ReplacementChoiceKind::ShieldCounter
+                    | ReplacementChoiceKind::CountMultiplied
+                    | ReplacementChoiceKind::CountIncreased
+                    | ReplacementChoiceKind::CountHalved
+                    | ReplacementChoiceKind::CountOfTokens,
                 ..
             }) => return Ok(None),
             None => None,

@@ -1,5 +1,5 @@
 //! Paralyze's tap, untap payment and decaying counter compile from typed clauses.
-use super::*;
+use super::default_ruleset;
 
 pub(super) fn paralyze_clauses_compile_without_card_identity_dispatch() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -7,29 +7,25 @@ pub(super) fn paralyze_clauses_compile_without_card_identity_dispatch() {
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("binding Aura");
 
     assert_eq!(compiled.abilities.len(), 4);
-    assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::SetTapped {
-                tapped: true,
-                recipient: crate::EffectRecipient::AttachedObject,
-            }])
-    ));
-    assert!(matches!(
-        &compiled.abilities[2].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticUntapRestriction(
-                crate::UntapRestrictionSubject::AttachedObject,
-            )])
-    ));
-    assert!(matches!(
-        &compiled.abilities[3].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::SetTapped {
-                tapped: false,
-                recipient: crate::EffectRecipient::AttachedObject,
-            }])
-    ));
+    // The entry trigger queries the current host. The upkeep trigger
+    // captures the host observed at the step boundary.
+    assert!(
+        compiled.abilities[1]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                vizier_rules::Operation::Query {
+                    kind: vizier_rules::QueryKind::AttachedObject,
+                    ..
+                }
+            ))
+    );
+    assert_eq!(
+        compiled.abilities[3].trigger_captures.as_deref(),
+        Some([crate::TriggerCapture::StepAttachedObject].as_slice())
+    );
     let payment = compiled.abilities[3]
         .spec
         .trigger
@@ -45,23 +41,14 @@ pub(super) fn paralyze_clauses_compile_without_card_identity_dispatch() {
     ));
     assert!(compiled.abilities[3].spec.uses_attached_object());
 
-    let decaying_aura = crate::compile_oracle_fixture(
-        r#"{"oracle_id":"00000000-0000-0000-0000-000000000099","name":"Any Decaying Aura","layout":"normal","mana_cost":"{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets +3/+3.\nAt the beginning of the upkeep of enchanted creature's controller, put a -1/-1 counter on that creature."}"#,
-        &ruleset,
-    )
-    .expect("attached-controller counter trigger");
+    let decay = r#"{"oracle_id":"00000000-0000-0000-0000-000000000099","name":"Any Decaying Aura","layout":"normal","mana_cost":"{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets +3/+3.\nAt the beginning of the upkeep of enchanted creature's controller, put a -1/-1 counter on that creature."}"#;
+    let decaying_aura = crate::compile_oracle_fixture(decay, &ruleset)
+        .expect("attached-controller counter trigger");
     let counter_ability = decaying_aura.abilities.last().expect("counter ability");
-    assert!(matches!(
-        counter_ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(crate::CounterKind::MinusOneMinusOne),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: crate::EffectRecipient::AttachedObject,
-            }
-        )]
-    ));
+    assert_eq!(
+        counter_ability.trigger_captures.as_deref(),
+        Some([crate::TriggerCapture::StepAttachedObject].as_slice())
+    );
     assert_eq!(
         counter_ability
             .spec
@@ -69,7 +56,7 @@ pub(super) fn paralyze_clauses_compile_without_card_identity_dispatch() {
             .as_ref()
             .expect("trigger metadata")
             .controller_scope,
-        crate::TriggerControllerScope::AttachedController
+        crate::TriggerControllerScope::Any
     );
     assert!(counter_ability.spec.uses_attached_object());
     assert!(counter_ability.program.operations.iter().any(|operation| {
@@ -82,30 +69,20 @@ pub(super) fn paralyze_clauses_compile_without_card_identity_dispatch() {
         )
     }));
 
-    let unsupported_counter = source.replace(
+    let charge_counter = source.replace(
         "that player may pay {4}. If the player does, untap the creature.",
         "put a charge counter on that creature.",
     );
-    assert!(crate::compile_oracle_fixture(&unsupported_counter, &ruleset).is_err());
+    let charge = crate::compile_oracle_fixture(&charge_counter, &ruleset).unwrap();
+    let charged = &charge.abilities[3];
+    assert_eq!(charged.trigger_captures, counter_ability.trigger_captures);
+    assert_ne!(charged.program, counter_ability.program);
 
     let earthbind = crate::compile_oracle_fixture(
         r#"{"oracle_id":"00000000-0000-0000-0000-000000000098","name":"Any Flying Bind","layout":"normal","mana_cost":"{R}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nWhen this Aura enters, if enchanted creature has flying, this Aura deals 2 damage to that creature and this Aura gains \"Enchanted creature loses flying.\""}"#,
         &ruleset,
     )
     .expect("conditional flying Aura");
-    assert!(matches!(
-        &earthbind.abilities[1].ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [
-                EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (),
-                    amount: NumberExpr::Constant(2),
-                    recipient: crate::EffectRecipient::AttachedObject,
-                }),
-                EffectSpec::RemoveKeywordFromAttachedWhileSource {
-                    keyword: crate::GrantedKeyword::Flying,
-                },
-            ])
-    ));
     assert!(matches!(
         earthbind.abilities[1]
             .spec

@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$two.zone = A.graveyard;
+$basic.zone = A.hand;
+$trop.zone = A.hand;
+$crab.zone = A.library;
+A.library.identity_epoch = 2;
+A.mana[0].amount = absent;
+stack.objects = [];

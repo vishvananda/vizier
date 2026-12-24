@@ -13,11 +13,13 @@ use crate::player_view_sequence_tests::{rebuild, submit};
 fn an_opening_emblem_triggers_and_rebuilds_for_both_recipients() {
     let players = [PlayerId(1), PlayerId(2)];
     let emblems = players.map(|player| (player, FixtureEmblem::ChandraAwakenedInferno));
-    let pack = crate::with_variant_emblem_templates(
-        &CardPack::from_artifact(crate::SUPPORTED_ORACLE_PACK).unwrap(),
-        &emblems,
-    )
-    .unwrap();
+    // The templates and two basic lands need no published set.
+    let base = std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/cardpacks/vertical-slice.vzc"
+    ));
+    let pack = crate::with_variant_emblem_templates(&CardPack::load(base, None).unwrap(), &emblems)
+        .unwrap();
     let forest = pack.id_for_name("Forest").unwrap();
     let island = pack.id_for_name("Island").unwrap();
     let mut native = MagicEngine::new_with_hand_sizes(

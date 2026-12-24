@@ -8,8 +8,9 @@ tags = ["foundation:5", "aura", "typed-ir"];
 covers = ["303.4", "603.2", "608.2c", "611.2a", "613.1b"];
 
 state {
-  mana A = { black: 2 };
-  mana B = { white: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   player A { life = 20; }
   player B { life = 20; }

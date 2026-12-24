@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting.additional_life_counter";
+case = "Withering Boon pays life while countering a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "additional-cost", "boundary:recipient-root-order"];
+covers = ["601.2c", "601.2h", "701.5a"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { black: 2 };
+  mana B = { green: 2, colorless: 3 };
+  card oracle "6d87415b-0618-48e1-9510-320c4611ecda" as $subject { owner = A; zone = hand; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $target { owner = B; zone = hand; }
+}
+actions {
+  B cast $target hold;
+  B pass priority;
+  A cast $subject targeting $target;
+}

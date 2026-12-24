@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M21.rookie-mistake";
+case = "Rookie Mistake gives one creature plus zero plus two and another minus two minus zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Rookie Mistake"];
+covers = ["601.2c", "613.4c", "115.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e51680d1-3e6c-4d1b-9705-36f73d7328cf" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$one]; target_group 2 = [$two]; };
+}

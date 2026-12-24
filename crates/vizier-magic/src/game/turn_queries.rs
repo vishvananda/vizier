@@ -37,24 +37,25 @@ impl MagicEngine {
 
     pub(super) fn live_static_restrictions(
         &self,
-    ) -> Result<Vec<LiveStaticRestriction>, EngineFault> {
+    ) -> Result<super::turn::LiveStaticRestrictions, EngineFault> {
         let _span = crate::state::profile::span("live_static_restrictions");
+        let query = self.rules_query();
+        if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+            return Ok(super::turn::LiveStaticRestrictions::EMPTY);
+        }
         if let Some(restrictions) = super::payment_memo::live_static_restrictions(&self.state) {
             if crate::state::verifying_memos() {
-                crate::state::check_memo(
-                    "live static restrictions",
-                    &restrictions,
-                    &self
-                        .rules_query()
-                        .live_static_restrictions_with_query(&mut self.characteristic_query())?,
+                let fresh = super::turn::LiveStaticRestrictions::from_vec(
+                    query.live_static_restrictions_with_query(&mut self.characteristic_query())?,
                 );
+                crate::state::check_memo("live static restrictions", &restrictions, &fresh);
             }
             return Ok(restrictions);
         }
-        let restrictions = self
-            .rules_query()
-            .live_static_restrictions_with_query(&mut self.characteristic_query())?;
-        super::payment_memo::remember_live_static_restrictions(&self.state, &restrictions);
+        let restrictions = super::turn::LiveStaticRestrictions::from_vec(
+            query.live_static_restrictions_with_query(&mut self.characteristic_query())?,
+        );
+        super::payment_memo::remember_live_static_restrictions(&self.state, restrictions.clone());
         Ok(restrictions)
     }
 
@@ -124,8 +125,32 @@ impl RulesQuery<'_> {
 
     pub(super) fn live_static_restrictions(
         &self,
-    ) -> Result<Vec<LiveStaticRestriction>, EngineFault> {
-        self.live_static_restrictions_with_query(&mut self.reference_characteristic_query())
+    ) -> Result<super::turn::LiveStaticRestrictions, EngineFault> {
+        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+            return Ok(super::turn::LiveStaticRestrictions::EMPTY);
+        }
+        let state = self.magic_state();
+        let is_active = self.address() == state.active_flow_address();
+        if is_active
+            && let Some(restrictions) = super::payment_memo::live_static_restrictions(state)
+        {
+            if crate::state::verifying_memos() {
+                let fresh = super::turn::LiveStaticRestrictions::from_vec(
+                    self.live_static_restrictions_with_query(
+                        &mut self.reference_characteristic_query(),
+                    )?,
+                );
+                crate::state::check_memo("live static restrictions", &restrictions, &fresh);
+            }
+            return Ok(restrictions);
+        }
+        let restrictions = super::turn::LiveStaticRestrictions::from_vec(
+            self.live_static_restrictions_with_query(&mut self.reference_characteristic_query())?,
+        );
+        if is_active {
+            super::payment_memo::remember_live_static_restrictions(state, restrictions.clone());
+        }
+        Ok(restrictions)
     }
 
     fn live_static_restrictions_with_query(
@@ -133,7 +158,7 @@ impl RulesQuery<'_> {
         query: &mut super::query::ScopedCharacteristicQuery<'_>,
     ) -> Result<Vec<LiveStaticRestriction>, EngineFault> {
         let mut restrictions = Vec::new();
-        for source in self.objects_in(self.location(ZoneKind::Battlefield, None)) {
+        for source in self.battlefield_ability_sources(self.location(ZoneKind::Battlefield, None)) {
             let Some(ObjectRole::Permanent(permanent)) =
                 self.object(*source).map(|object| &object.role)
             else {
@@ -145,40 +170,90 @@ impl RulesQuery<'_> {
             let characteristics = query
                 .derive_shared(*source)
                 .map_err(|_| EngineFault::Characteristics)?;
-            restrictions.extend(
-                characteristics
-                    .abilities
-                    .iter()
-                    .filter_map(|ability| self.pack.catalog().ability(*ability))
-                    .flat_map(|ability| self.pack.ability_static_restrictions(ability))
-                    .map(|(program, restriction)| {
-                        (
-                            program,
-                            super::text_words::static_restriction(
-                                *self,
-                                &ObjectReference::Live(*source),
-                                restriction.clone(),
+            for ability in characteristics
+                .abilities
+                .iter()
+                .filter_map(|ability| self.pack.catalog().ability(*ability))
+            {
+                let mut rules = self.pack.ability_static_restrictions(ability).peekable();
+                if rules.peek().is_none()
+                    || !self.static_guard_holds(*source, ability.programs.condition)?
+                {
+                    continue;
+                }
+                restrictions.extend(
+                    rules
+                        .map(|(program, restriction)| {
+                            (
+                                program,
+                                super::text_words::static_restriction(
+                                    *self,
+                                    &ObjectReference::Live(*source),
+                                    restriction.clone(),
+                                ),
+                            )
+                        })
+                        .filter(|(_, restriction)| match restriction {
+                            StaticRestriction::UntapMaximum {
+                                source_tap_condition,
+                                ..
+                            } => super::trigger_condition::source_holds(
+                                *source_tap_condition,
+                                permanent,
                             ),
-                        )
-                    })
-                    .filter(|(_, restriction)| match restriction {
-                        StaticRestriction::UntapMaximum {
-                            source_tap_condition,
-                            ..
-                        } => {
-                            super::trigger_condition::source_holds(*source_tap_condition, permanent)
-                        }
-                        _ => true,
-                    })
-                    .map(|(program, restriction)| LiveStaticRestriction {
-                        source: *source,
-                        program,
-                        timestamp: permanent.battlefield_timestamp,
-                        restriction,
-                    }),
-            );
+                            _ => true,
+                        })
+                        .map(|(program, restriction)| LiveStaticRestriction {
+                            source: *source,
+                            fixed_player: None,
+                            program,
+                            timestamp: permanent.battlefield_timestamp,
+                            restriction,
+                        }),
+                );
+            }
         }
+        self.emblem_static_restrictions(&mut restrictions);
+        super::player_rule_effect::restrictions(*self, &mut restrictions)?;
         Ok(restrictions)
+    }
+
+    /// The player rules of the emblems in the command zone (rule 113.6).
+    /// "You" is the player who has the emblem. One visit of each object there.
+    fn emblem_static_restrictions(&self, restrictions: &mut Vec<LiveStaticRestriction>) {
+        let Some(command) = self.optional_location(ZoneKind::Command, None) else {
+            return;
+        };
+        for source in self.objects_in(command) {
+            let Some(object) = self.object(*source) else {
+                continue;
+            };
+            let ObjectRole::Emblem { controller } = object.role else {
+                continue;
+            };
+            let Some(face) =
+                crate::state::emblem::object_template(self.pack, object).and_then(|definition| {
+                    crate::state::emblem::ability_face(self.pack.catalog(), definition)
+                })
+            else {
+                continue;
+            };
+            for ability in face
+                .abilities
+                .iter()
+                .filter_map(|ability| self.pack.catalog().ability(*ability))
+            {
+                restrictions.extend(self.pack.ability_static_restrictions(ability).map(
+                    |(program, restriction)| LiveStaticRestriction {
+                        source: *source,
+                        fixed_player: Some(controller),
+                        program,
+                        timestamp: object.created_at,
+                        restriction: restriction.clone(),
+                    },
+                ));
+            }
+        }
     }
 }
 
@@ -215,13 +290,20 @@ impl<'a> UntapQuery<'a> {
             else {
                 continue;
             };
-            if !before.phased_out
-                && before.tapped
-                && self.rules.controller(*object) == Some(active)
-                && self.untaps_during_untap_step(*object, restrictions)?
-                && self.allowed_by_untap_maxima(*object, limits, chosen)?
-                && !kept_tapped.contains(object)
-            {
+            if before.phased_out || !before.tapped {
+                continue;
+            }
+            // The restrictions of an untap step bind the player whose step it
+            // is. A permanent of another player untaps only by a permission
+            // (rule 502.3).
+            let untaps = if self.rules.controller(*object) == Some(active) {
+                self.untaps_during_untap_step(*object, restrictions)?
+                    && self.allowed_by_untap_maxima(*object, limits, chosen)?
+                    && !kept_tapped.contains(object)
+            } else {
+                super::prohibition::untaps_in_other_steps(self.rules, restrictions, *object)?
+            };
+            if untaps {
                 let replacement = restrictions.iter().find_map(|restriction| {
                     let StaticRestriction::DoesNotUntapDuringControllersUntapStep {
                         subject: UntapRestrictionSubject::PermanentsWithCounter { counter },
@@ -243,6 +325,7 @@ impl<'a> UntapQuery<'a> {
                         kind: counter,
                         before: count,
                         after: CheckedI64::ZERO,
+                        by: None,
                     });
                     continue;
                 }
@@ -454,6 +537,11 @@ impl<'a> UntapQuery<'a> {
             .any(|restriction| restriction.restriction == StaticRestriction::PlayersSkipUntapSteps)
             || super::exert::restricts_untap(self.rules, object)
             || self.rules.untap_step_restricted(object, self.checked)?
+            || super::prohibition::keeps_tapped(self.rules, restrictions, object)
+            || self
+                .rules
+                .controller(object)
+                .is_some_and(|player| super::live_rules::keeps_tapped(self.rules, object, player))
         {
             return Ok(false);
         }

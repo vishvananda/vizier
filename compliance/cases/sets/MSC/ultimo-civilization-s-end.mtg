@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.ultimo-civilization-s-end";
+case = "Ultimo entering makes only the opponent sacrifice one creature of their choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Ultimo, Civilization's End"];
+covers = ["603.6a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "43d79ee6-8ba1-4ec9-9bb2-907ed8401a2f" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$b1];
+}

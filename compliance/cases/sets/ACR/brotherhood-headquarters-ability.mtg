@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ACR.brotherhood-headquarters-ability";
+case = "The Headquarters pay the black mana of an ability of an Assassin source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Brotherhood Headquarters"];
+covers = ["106.6", "602.2b", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e" as $hq_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e" as $hq_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a06d5-5bb9-4733-a55b-9e2c75de6b6e" as $hq_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1ea0c775-fde0-4a21-b4c2-8bcec0e4f4f8" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $pestilence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A activate $assassin ability printed 1 targeting $target;
+}

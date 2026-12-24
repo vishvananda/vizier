@@ -141,3 +141,27 @@ fn controlled_subtype_combat_damage_trigger_round_trips_with_distinct_ids() {
     }
     assert_ne!(encodings[0], encodings[1]);
 }
+
+#[test]
+fn fixed_player_counter_resolution_payment_round_trips_and_refuses_unknown_tags() {
+    let payment = crate::ResolutionPaymentDefinition {
+        cost: crate::ResolutionPaymentCost::FixedPlayerCounters { counter: crate::CounterKind::Energy, amount: 2 },
+        payer: crate::TriggerPlayer::AbilityController,
+        effect_on: crate::ResolutionPaymentOutcome::Paid,
+        preparation_program: None,
+        alternate_program: None,
+    };
+    let mut encoder = Encoder::default();
+    encode_resolution_payment(&mut encoder, Some(&payment)).unwrap();
+    let bytes = encoder.finish();
+    let mut decoder = Decoder::new(&bytes).unwrap();
+    assert_eq!(decode_resolution_payment(&mut decoder).unwrap(), Some(payment));
+    decoder.finish().unwrap();
+    assert_eq!(bytes[1], 26);
+    for index in [1, 2] {
+        let mut invalid = bytes.clone();
+        invalid[index] = 255;
+        let mut decoder = Decoder::new(&invalid).unwrap();
+        assert!(decode_resolution_payment(&mut decoder).is_err());
+    }
+}

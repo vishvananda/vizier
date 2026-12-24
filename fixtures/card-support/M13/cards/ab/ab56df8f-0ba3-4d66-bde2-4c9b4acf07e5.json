@@ -5,8 +5,15 @@
   "collector_numbers": [
     "57"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.M13.jace-s-phantasm",
+    "set.M13.jace-s-phantasm-flying",
+    "set.M13.jace-s-phantasm-flying-blocked"
+  ]
 }

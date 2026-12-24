@@ -1,0 +1,547 @@
+//! Subscription to an ordinal event in the current turn.
+//!
+//! A draw and a cast carry their ordinal on the trigger. Another counted act
+//! is one reading of the turn history, tested as the event happens. Both
+//! counts include the events before the source entered (rule 603.2).
+
+use vizier_rules::{IntegerComparison, Operation, PlayerFact, Program, ProgramKind, ValueType};
+
+use super::super::bindings::Scope;
+use super::{
+    Lowered, Lowering, NodeCapability, NodeTrigger, TYPE, TriggerControllerScope, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject, ir, scope_of, spec,
+};
+
+/// "Attacks for the first time each turn": the declaration observer knows
+/// whether the source attacked before (rule 508.3a).
+fn first_attack(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+) -> Lowered<NodeTrigger> {
+    let mut trigger = super::lower_event(lowering, counted)?;
+    if trigger.spec.event != TriggerEventKind::AttackersDeclared
+        || trigger.spec.subject != TriggerSubject::Source
+        || trigger.spec.observation_condition.is_some()
+        || !trigger.alternatives.is_empty()
+    {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("turn history of object events"),
+        ));
+    }
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::FirstAttackThisTurn);
+    Ok(trigger)
+}
+
+/// The event that brings a player's count this turn to a number: the
+/// "second spell each turn" (rule 603.2).
+pub(super) fn ordinal(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+    test: &ir::NumberTest,
+    count: ir::NthCount,
+) -> Lowered<NodeTrigger> {
+    let nth = if let ir::NumberTest::Compare { comparison, value } = test
+        && matches!(comparison, ir::Comparison::Equal)
+        && let ir::Expr::Constant(nth) = value
+    {
+        u32::try_from(*nth).ok().filter(|nth| *nth >= 1)
+    } else {
+        None
+    };
+    let Some(nth) = nth else {
+        return Err(lowering.field("test", |lowering| {
+            lowering.refuse(
+                "NumberTest",
+                test,
+                NodeCapability::Engine("trigger on other than one ordinal of a turn"),
+            )
+        }));
+    };
+    match count {
+        ir::NthCount::PerPlayer => ordinal_value(lowering, event, counted, nth),
+        ir::NthCount::AllPlayers => turn_ordinal(lowering, event, counted, nth),
+    }
+}
+
+/// "The fourth spell of a turn": one count for the casts of all players.
+fn turn_ordinal(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+    ordinal: u32,
+) -> Lowered<NodeTrigger> {
+    let qualifier = if let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players: ir::PlayerSet::All,
+        spells,
+    } = counted
+    {
+        if matches!(spells, ir::ObjectFilter::Any) {
+            Some(None)
+        } else {
+            super::super::filter::cast_qualifier(spells).map(Some)
+        }
+    } else {
+        None
+    };
+    let Some(qualifier) = qualifier else {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine("one count of these events for all players"),
+        ));
+    };
+    let mut spec = spec(TriggerEventKind::SpellCast, TriggerSubject::Any);
+    spec.observation_condition =
+        Some(TriggerObservationCondition::TurnSpellOrdinal { qualifier, ordinal });
+    Ok(NodeTrigger::single(spec, true))
+}
+
+pub(super) fn ordinal_value(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    counted: &ir::EventSpec,
+    nth: u32,
+) -> Lowered<NodeTrigger> {
+    if nth == 1
+        && let ir::EventSpec::Object {
+            event: ir::ObjectEvent::Attacks,
+            objects,
+        } = counted
+        && super::is_source(objects)
+    {
+        return first_attack(lowering, event, counted);
+    }
+    if let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players,
+        spells,
+    } = counted
+        && !matches!(spells, ir::ObjectFilter::Any)
+    {
+        let scope = lowering.field("players", |lowering| {
+            scope_of(players)
+                .filter(|scope| *scope != TriggerControllerScope::Any)
+                .ok_or_else(|| {
+                    lowering.refuse(
+                        "PlayerSet",
+                        players,
+                        NodeCapability::Engine("ordinal of qualified casts for these players"),
+                    )
+                })
+        })?;
+        let qualifier = lowering.field("spells", |lowering| {
+            super::super::filter::cast_qualifier(spells).ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectFilter",
+                    spells,
+                    NodeCapability::Engine("count of casts that tests each spell with a predicate"),
+                )
+            })
+        })?;
+        let mut spec = spec(TriggerEventKind::SpellCast, TriggerSubject::Any);
+        spec.controller_scope = scope;
+        spec.observation_condition = Some(TriggerObservationCondition::QualifiedSpellCastOrdinal {
+            qualifier,
+            ordinal: nth,
+        });
+        return Ok(NodeTrigger::single(spec, true));
+    }
+    if let ir::EventSpec::Player {
+        event: player_event,
+        players,
+        objects: None,
+    } = counted
+        && let Some(fact) = counted_act(*player_event)
+    {
+        return history_ordinal(lowering, counted, players, fact, nth);
+    }
+    let (kind, players, observation) = if let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players,
+        spells: ir::ObjectFilter::Any,
+    } = counted
+    {
+        (
+            TriggerEventKind::SpellCast,
+            players,
+            TriggerObservationCondition::SpellCastOrdinal(nth),
+        )
+    } else if let ir::EventSpec::Player {
+        event: ir::PlayerEvent::Draws | ir::PlayerEvent::DrawsCard,
+        players,
+        objects: None,
+    } = counted
+    {
+        (
+            TriggerEventKind::DrawCard,
+            players,
+            TriggerObservationCondition::DrawOrdinal(nth),
+        )
+    } else if let ir::EventSpec::Player {
+        event: ir::PlayerEvent::Expends,
+        players,
+        objects: None,
+    } = counted
+    {
+        // The observer reads permanents (rules 113.6 and 700.14).
+        if !lowering.battlefield_only() {
+            return Err(lowering.refuse(
+                TYPE,
+                event,
+                NodeCapability::Engine("player event observer zone"),
+            ));
+        }
+        (
+            TriggerEventKind::PlayerAction(crate::PlayerAction::Expend),
+            players,
+            TriggerObservationCondition::ManaSpentReaches(nth),
+        )
+    } else {
+        return Err(lowering.refuse(TYPE, event, NodeCapability::Engine(uncounted(counted))));
+    };
+    let scope = lowering.field("event", |lowering| {
+        scope_of(players).ok_or_else(|| {
+            lowering.refuse(
+                "PlayerSet",
+                players,
+                NodeCapability::Engine("trigger controller scope for this set of players"),
+            )
+        })
+    })?;
+    let mut spec = spec(kind, TriggerSubject::Any);
+    spec.observation_condition = Some(observation);
+    spec.controller_scope = scope;
+    Ok(NodeTrigger::single(spec, true))
+}
+
+/// The acts that the turn history keeps once for each event.
+fn counted_act(event: ir::PlayerEvent) -> Option<PlayerFact> {
+    if matches!(event, ir::PlayerEvent::GainsLife) {
+        Some(PlayerFact::LifeGainEvents)
+    } else if matches!(event, ir::PlayerEvent::LosesLife) {
+        Some(PlayerFact::LifeLossEvents)
+    } else if matches!(event, ir::PlayerEvent::Scries) {
+        Some(PlayerFact::Scries)
+    } else {
+        matches!(event, ir::PlayerEvent::Surveils).then_some(PlayerFact::Surveils)
+    }
+}
+
+/// The observer tests the count after the history records its event, so the
+/// first event of the turn counts one. The reading is one pass over the facts
+/// of the turn for each new trigger.
+fn history_ordinal(
+    lowering: &mut Lowering,
+    counted: &ir::EventSpec,
+    players: &ir::PlayerSet,
+    fact: PlayerFact,
+    nth: u32,
+) -> Lowered<NodeTrigger> {
+    if !matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        return Err(lowering.field("event", |lowering| {
+            lowering.refuse(
+                "PlayerSet",
+                players,
+                NodeCapability::Engine("turn count of the player who acts at observation"),
+            )
+        }));
+    }
+    if !lowering.battlefield_only() {
+        return Err(lowering.refuse(
+            TYPE,
+            counted,
+            NodeCapability::Engine("player event observer zone"),
+        ));
+    }
+    let mut trigger = lowering.field("event", |lowering| super::lower_event(lowering, counted))?;
+    let observation = trigger.spec.observation_condition.take().map(Box::new);
+    trigger.spec.observation_condition = Some(TriggerObservationCondition::AtEvent {
+        condition: Box::new(count_is(fact, nth)),
+        observation,
+    });
+    Ok(trigger)
+}
+
+fn count_is(fact: PlayerFact, nth: u32) -> Program {
+    let mut scope = Scope::default();
+    scope.emitter.read_only();
+    let controller = scope.controller();
+    let count = super::super::player_facts::read(&mut scope, controller, fact);
+    let nth = scope.emitter.constant(i64::from(nth));
+    let holds = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: holds,
+        left: count,
+        right: nth,
+        comparison: IntegerComparison::Equal,
+    });
+    scope.emitter.push(super::super::flow::conditional(
+        holds,
+        false,
+        Vec::new(),
+        vec![Operation::Fail { code: 1 }],
+    ));
+    scope.emitter.finish(ProgramKind::TriggerEventCondition)
+}
+
+/// What the engine would have to keep to count this event.
+fn uncounted(counted: &ir::EventSpec) -> &'static str {
+    match counted {
+        ir::EventSpec::Player { event, objects, .. } => uncounted_act(*event, objects.is_some()),
+        ir::EventSpec::Spell { .. } => "turn history of copied spells",
+        ir::EventSpec::Turn { .. } => "count of the steps of a turn",
+        ir::EventSpec::Object { .. }
+        | ir::EventSpec::Counters { .. }
+        | ir::EventSpec::ClassLevel { .. }
+        | ir::EventSpec::SagaChapter(_)
+        | ir::EventSpec::Pair { .. }
+        | ir::EventSpec::ObjectBecomes(_)
+        | ir::EventSpec::ControlChanges { .. }
+        | ir::EventSpec::ExploresCard { .. }
+        | ir::EventSpec::WithOtherObject { .. } => "turn history of object events",
+        ir::EventSpec::Activated { .. }
+        | ir::EventSpec::PaysToActivate { .. }
+        | ir::EventSpec::WhileActivating { .. }
+        | ir::EventSpec::OptionalCostUnpaid { .. } => "turn history of ability activations",
+        ir::EventSpec::OntoStack(_)
+        | ir::EventSpec::Resolves(_)
+        | ir::EventSpec::CausesTrigger { .. }
+        | ir::EventSpec::SpellTargeting { .. }
+        | ir::EventSpec::SpellOrActivation { .. } => "turn history of spells and abilities",
+        ir::EventSpec::TappedForManaOf { .. } | ir::EventSpec::ManaAdded { .. } => {
+            "turn history of mana production"
+        }
+        ir::EventSpec::Discard { .. } => "ordinal of a discard event",
+        ir::EventSpec::ZoneChange { .. }
+        | ir::EventSpec::ZoneChangeFromElsewhere { .. }
+        | ir::EventSpec::NthCounter { .. }
+        | ir::EventSpec::CountersOnPlayer { .. } => "ordinal of a zone or counter change",
+        ir::EventSpec::Damage(_) => "ordinal of a damage event",
+        ir::EventSpec::Attack { .. }
+        | ir::EventSpec::Batch { .. }
+        | ir::EventSpec::AttackUnblocked { .. }
+        | ir::EventSpec::AllAttack(_)
+        | ir::EventSpec::AttacksWith { .. }
+        | ir::EventSpec::AttacksAsGroup { .. } => "ordinal of an attack or a simultaneous event",
+        ir::EventSpec::BecomesTarget { .. } | ir::EventSpec::TargetsChosen { .. } => {
+            "turn history of targeting events"
+        }
+        ir::EventSpec::AnyOf(_) => "one turn count over two events",
+        ir::EventSpec::Filtered { .. } | ir::EventSpec::Caused { .. } => {
+            "turn history of a qualified event"
+        }
+        ir::EventSpec::State { .. }
+        | ir::EventSpec::StateWithPlayer { .. }
+        | ir::EventSpec::Primitive { .. } => "ordinal of a state or primitive event",
+        ir::EventSpec::FirstEachTurn(_)
+        | ir::EventSpec::NthEachTurn { .. }
+        | ir::EventSpec::FirstForObjectEachTurn(_)
+        | ir::EventSpec::FirstEachGame(_) => "ordinal of an ordinal event",
+    }
+}
+
+fn uncounted_act(event: ir::PlayerEvent, with_objects: bool) -> &'static str {
+    match event {
+        ir::PlayerEvent::GainsLife
+        | ir::PlayerEvent::LosesLife
+        | ir::PlayerEvent::Scries
+        | ir::PlayerEvent::Surveils => {
+            if with_objects {
+                "turn history of the objects of a player act"
+            } else {
+                "turn history of this player act"
+            }
+        }
+        ir::PlayerEvent::Draws
+        | ir::PlayerEvent::DrawsCard
+        | ir::PlayerEvent::DrawsRevealedCard
+        | ir::PlayerEvent::RevealsFirstCardDrawn => "ordinal of a described draw",
+        ir::PlayerEvent::Expends => "mana spent on spells this turn",
+        ir::PlayerEvent::RollsADie
+        | ir::PlayerEvent::RollsDice
+        | ir::PlayerEvent::RollsPlanarDie
+        | ir::PlayerEvent::RollsToVisit
+        | ir::PlayerEvent::RollsNatural20
+        | ir::PlayerEvent::RollsHighestNatural
+        | ir::PlayerEvent::RollsPlanarBlank => "die rolls of a turn",
+        ir::PlayerEvent::Investigates => "investigation count of a turn",
+        ir::PlayerEvent::Attacks
+        | ir::PlayerEvent::CommitsCrime
+        | ir::PlayerEvent::SearchesLibrary
+        | ir::PlayerEvent::LosesGame
+        | ir::PlayerEvent::WinsCoinFlip
+        | ir::PlayerEvent::Sacrifices
+        | ir::PlayerEvent::PlaysLand
+        | ir::PlayerEvent::UnlocksDoor
+        | ir::PlayerEvent::TapsForMana
+        | ir::PlayerEvent::ChaosEnsues
+        | ir::PlayerEvent::SetsSchemeInMotion
+        | ir::PlayerEvent::Planeswalks
+        | ir::PlayerEvent::EncountersPhenomenon
+        | ir::PlayerEvent::FullyUnlocksRoom
+        | ir::PlayerEvent::EntersUnderControl
+        | ir::PlayerEvent::EntersUnplayed
+        | ir::PlayerEvent::DayNightChanges
+        | ir::PlayerEvent::FinishVoting
+        | ir::PlayerEvent::GameBegins
+        | ir::PlayerEvent::LosesControl
+        | ir::PlayerEvent::RingTempts
+        | ir::PlayerEvent::CreatesToken
+        | ir::PlayerEvent::Exerts
+        | ir::PlayerEvent::Proliferates
+        | ir::PlayerEvent::PlaysCardFromExile
+        | ir::PlayerEvent::PlaysLandFromExile
+        | ir::PlayerEvent::PutsOntoBattlefield
+        | ir::PlayerEvent::GetsEnergy
+        | ir::PlayerEvent::BecomesMonarch
+        | ir::PlayerEvent::CompletesDungeon
+        | ir::PlayerEvent::TapsPermanent
+        | ir::PlayerEvent::PlaysCard
+        | ir::PlayerEvent::Seeks
+        | ir::PlayerEvent::VisitsAttraction
+        | ir::PlayerEvent::Shuffles
+        | ir::PlayerEvent::Conjures
+        | ir::PlayerEvent::ConjuresOther
+        | ir::PlayerEvent::Discovers
+        | ir::PlayerEvent::Clashes
+        | ir::PlayerEvent::WinsClash
+        | ir::PlayerEvent::CollectsEvidence
+        | ir::PlayerEvent::PutsSticker
+        | ir::PlayerEvent::PutsNameSticker
+        | ir::PlayerEvent::PutsAbilitySticker
+        | ir::PlayerEvent::PutsArtSticker
+        | ir::PlayerEvent::PlacesSticker
+        | ir::PlayerEvent::Bends
+        | ir::PlayerEvent::ChoosesRingBearer
+        | ir::PlayerEvent::SolvesCase
+        | ir::PlayerEvent::SelectsTargetsAtRandom
+        | ir::PlayerEvent::SelectsModeAtRandom
+        | ir::PlayerEvent::FlipsCoins
+        | ir::PlayerEvent::Forages
+        | ir::PlayerEvent::Foretells
+        | ir::PlayerEvent::PaysLife
+        | ir::PlayerEvent::GivesGift
+        | ir::PlayerEvent::LosesCoinFlip
+        | ir::PlayerEvent::TurnsFaceUp
+        | ir::PlayerEvent::SacrificesForEmerge
+        | ir::PlayerEvent::PaysCumulativeUpkeep
+        | ir::PlayerEvent::DeclinesCumulativeUpkeep
+        | ir::PlayerEvent::MillsCard
+        | ir::PlayerEvent::Mills
+        | ir::PlayerEvent::ManifestsDread
+        | ir::PlayerEvent::FacesDilemma
+        | ir::PlayerEvent::OpensAttraction
+        | ir::PlayerEvent::ClaimsPrize
+        | ir::PlayerEvent::DiscardsAtRandom
+        | ir::PlayerEvent::PlaysLandNotFromHand
+        | ir::PlayerEvent::BottomsWhileScrying
+        | ir::PlayerEvent::PlaneswalksAway
+        | ir::PlayerEvent::BecomesTarget
+        | ir::PlayerEvent::UntapsDuringUntapStep
+        | ir::PlayerEvent::Guesses
+        | ir::PlayerEvent::GroupsIntoPiles
+        | ir::PlayerEvent::UntapsPermanent => "turn history of this player act",
+    }
+}
+
+#[test]
+fn qualified_cast_ordinals_preserve_filter_and_refuse_unrepresentable_counts() {
+    use super::{CardType, lower_event};
+    use ir::{
+        Comparison, EventSpec, Expr, NumberTest, ObjectFilter, ObjectState, PlayerRef, PlayerSet,
+        SpellEvent,
+    };
+    use vizier_content_magic::SpellCastQualifier as Q;
+    let spell = |filter| EventSpec::Spell {
+        event: SpellEvent::Cast,
+        players: PlayerSet::One(PlayerRef::AbilityController),
+        spells: filter,
+    };
+    let numbered = |event, value| EventSpec::NthEachTurn {
+        count: oracle_ir_grammar::model::ir::NthCount::PerPlayer,
+        event: Box::new(event),
+        test: NumberTest::Compare {
+            comparison: Comparison::Equal,
+            value: Expr::Constant(value),
+        },
+    };
+    let types = ObjectFilter::AnyOf(vec![
+        ObjectFilter::CardType(CardType::Sorcery),
+        ObjectFilter::CardType(CardType::Instant),
+    ]);
+    for (filter, qualifier) in [
+        (types, Q::InstantOrSorcery),
+        (ObjectFilter::State(ObjectState::HasX), Q::ManaCostContainsX),
+        (ObjectFilter::CardType(CardType::Instant), Q::Instant),
+        (
+            ObjectFilter::CardType(CardType::Enchantment),
+            Q::Enchantment,
+        ),
+        (
+            ObjectFilter::Not(Box::new(ObjectFilter::CardType(CardType::Creature))),
+            Q::Noncreature,
+        ),
+        (
+            ObjectFilter::Property {
+                property: ir::Property::ColorCount,
+                test: NumberTest::Compare {
+                    comparison: Comparison::Greater,
+                    value: Expr::Constant(1),
+                },
+            },
+            Q::Multicolored,
+        ),
+    ] {
+        let event = numbered(spell(filter), 2);
+        let result = lower_event(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(
+            result.spec.observation_condition,
+            Some(TriggerObservationCondition::QualifiedSpellCastOrdinal {
+                qualifier,
+                ordinal: 2
+            })
+        );
+        assert_eq!(result.spec.object_filter, None);
+        assert_eq!(
+            super::super::event_subject::Role::of(&result),
+            super::super::event_subject::Role::CastSpell
+        );
+    }
+    let bad_filter = ObjectFilter::AnyOf(vec![
+        ObjectFilter::CardType(CardType::Instant),
+        ObjectFilter::CardType(CardType::Creature),
+    ]);
+    assert!(lower_event(&mut Lowering::default(), &numbered(spell(bad_filter), 1)).is_err());
+    assert!(
+        lower_event(
+            &mut Lowering::default(),
+            &numbered(spell(ObjectFilter::State(ObjectState::HasX)), 0)
+        )
+        .is_err()
+    );
+    let all = EventSpec::Spell {
+        event: SpellEvent::Cast,
+        players: PlayerSet::All,
+        spells: ObjectFilter::State(ObjectState::HasX),
+    };
+    assert!(lower_event(&mut Lowering::default(), &numbered(all, 1)).is_err());
+    let first = EventSpec::FirstEachTurn(Box::new(spell(ObjectFilter::State(ObjectState::HasX))));
+    assert_eq!(
+        lower_event(&mut Lowering::default(), &first)
+            .unwrap()
+            .spec
+            .observation_condition,
+        Some(TriggerObservationCondition::QualifiedSpellCastOrdinal {
+            qualifier: Q::ManaCostContainsX,
+            ordinal: 1
+        })
+    );
+}

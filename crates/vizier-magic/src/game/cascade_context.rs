@@ -66,6 +66,7 @@ pub(super) fn finish(
         let mut after = before.clone();
         after.ordered_objects.clear();
         return Ok(super::super::command::InitialPlan {
+            lifelink: Vec::new(),
             mutations: vec![super::super::command::InitialMutation::Events(vec![
                 crate::state::MagicEventKind::StackChoicesChanged {
                     object,
@@ -87,6 +88,7 @@ pub(super) fn finish(
         return Ok(super::super::command::initial_mutations(plan));
     }
     Ok(super::super::command::InitialPlan {
+        lifelink: Vec::new(),
         mutations: vec![
             super::super::command::InitialMutation::ZoneChanges(vec![
                 crate::state::ZoneChangeRequest::retire(object),

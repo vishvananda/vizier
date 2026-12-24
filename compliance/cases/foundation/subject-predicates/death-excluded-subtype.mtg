@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.subject_predicates.death_excluded_subtype";
+case = "Requiem Angel makes one Spirit and does not replace it when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "subject-predicates", "persistence:subject-predicates-death-excluded-subtype"];
+covers = ["603.6c", "603.10a", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "59f10ddb-8287-4d2c-8c60-1080b108fa78" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 1, red: 1 };
+}
+
+actions {
+  A cast $murder hold targeting $victim;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $created_token_1;
+}

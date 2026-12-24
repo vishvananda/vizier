@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.knight-paladin-trample";
+case = "Crewed by a one-power creature, Knight Paladin tramples over a 2/2 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Knight Paladin"];
+covers = ["702.122a", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e2ab0f84-8402-472d-be66-9661b85e08fc" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $knight ability printed 3 choosing { sacrifice = $pilot; };
+  A attack [$knight] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $knight];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $knight = [$blocker: 2, B: 4];
+}

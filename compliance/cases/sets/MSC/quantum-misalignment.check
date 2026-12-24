@@ -1,0 +1,17 @@
+legal;
+$dog.zone = battlefield;
+$dog.power = 3;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Isamaru, Hound of Konda";
+$created_token_1.supertypes = [];
+$created_token_1.subtypes = ["Dog"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.zone = battlefield;
+$created_token_2.supertypes = [];
+$created_token_2.power = 2;
+$card.zone = A.graveyard;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

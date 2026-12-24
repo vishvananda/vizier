@@ -5,8 +5,16 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.SCG.stabilizer",
+    "set.SCG.stabilizer-legal",
+    "set.SCG.stabilizer-opponent",
+    "set.SCG.stabilizer-opponent-legal"
+  ]
 }

@@ -1,8 +1,5 @@
 //! One trigger per player for a batch of controlled creature-token combat damage.
-use crate::{
-    AbilityAst, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, SourceTapCondition,
-    TriggerControllerScope, TriggerEventKind, TriggerSubject,
-};
+use crate::{AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, TriggerSubject};
 fn exile_effect() -> EffectSpec {
     EffectSpec::Primitive(EffectPrimitive::MoveTarget(crate::TargetMoveSpec::from(
         crate::ZoneMoveDestination::SharedRegion {
@@ -11,62 +8,7 @@ fn exile_effect() -> EffectSpec {
         },
     )))
 }
-type ParsedTrigger = (AbilityAst, &'static str, &'static str);
 
-pub(crate) fn draw() -> ParsedTrigger {
-    trigger(
-        vec![EffectSpec::Primitive(EffectPrimitive::Draw {
-            count: crate::NumberExpr::Constant(1),
-            recipient: EffectRecipient::AbilityController,
-        })],
-        Vec::new(),
-        "trigger.controlled_token_damage_draw",
-    )
-}
-
-pub(crate) fn exile_graveyard_spell() -> ParsedTrigger {
-    trigger(
-        vec![exile_effect()],
-        graveyard_spell_target(),
-        "trigger.controlled_token_damage_exile",
-    )
-}
-
-pub(crate) fn copy_cast_then_convert() -> ParsedTrigger {
-    trigger(
-        vec![
-            exile_effect(),
-            EffectSpec::Primitive(EffectPrimitive::CopyObject { object: 0 }),
-            EffectSpec::CopiedCardCastThenConvertSource,
-        ],
-        graveyard_spell_target(),
-        "trigger.controlled_token_damage_copy_cast_convert",
-    )
-}
-
-fn graveyard_spell_target() -> Vec<crate::TargetSpec> {
-    vec![crate::ability_spec::one(
-        crate::TargetSpecPredicate::CapturedCombatDamageGraveyardSpell,
-    )]
-}
-
-fn trigger(
-    effects: Vec<EffectSpec>,
-    targets: Vec<crate::TargetSpec>,
-    mechanic: &'static str,
-) -> ParsedTrigger {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.event = TriggerEventKind::Damage;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::ControlledCreatureTokensCombatDamage;
-    trigger.object_filter = Some(crate::TargetSpecPredicate::Player);
-    let ast = crate::ability_spec::trigger_ast_with_targets(trigger, targets, effects);
-    (ast, mechanic, mechanic)
-}
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {
     if !spec.trigger.as_ref().is_some_and(|trigger| {
         trigger.subject == TriggerSubject::ControlledCreatureTokensCombatDamage

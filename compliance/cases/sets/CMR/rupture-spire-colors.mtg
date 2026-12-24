@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMR.rupture-spire-colors";
+case = "Rupture Spire gives one mana of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Rupture Spire"];
+covers = ["106.1b", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce" as $land_w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce" as $land_u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce" as $land_b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce" as $land_r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7eadffcb-1e15-44c1-b1db-78c71b8ec1ce" as $land_g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spell_w { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $spell_u { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_b { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell_w;
+  A cast $spell_u;
+  A cast $spell_b;
+  A cast $spell_r;
+  A cast $spell_g;
+}

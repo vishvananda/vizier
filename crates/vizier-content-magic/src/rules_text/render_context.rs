@@ -24,6 +24,12 @@ impl<'a> RulesTextRenderer<'a> {
         &self,
         ability: &AbilityDefinition,
     ) -> Result<RulesTextBlock, RulesTextErrorKind> {
+        if let Some(display) = &ability.display {
+            return Ok(RulesTextBlock {
+                source: crate::RulesTextBlockSource::Ability(ability.id),
+                tokens: display.tokens.clone(),
+            });
+        }
         let mut block = self.render_ability_body(ability)?;
         if ability
             .traits
@@ -66,6 +72,17 @@ impl<'a> RulesTextRenderer<'a> {
         &self,
         ability: &AbilityDefinition,
     ) -> Result<RulesTextBlock, RulesTextErrorKind> {
+        // The ability of a card that gained suspend (rule 702.62a).
+        if self.mechanic_name(ability) == Some("internal.gained_suspend") {
+            return Ok(RulesTextBlock {
+                source: crate::RulesTextBlockSource::Ability(ability.id),
+                tokens: vec![RulesTextToken::Text(
+                    "At the beginning of your upkeep, if this card is suspended, remove a time \
+                     counter from it."
+                        .to_owned(),
+                )],
+            });
+        }
         if matches!(
             self.mechanic_name(ability),
             Some("keyword.decayed" | "trigger.source_combat_schedule_sacrifice")
@@ -113,6 +130,7 @@ impl<'a> RulesTextRenderer<'a> {
                             | crate::TargetPredicate::Player
                             | crate::TargetPredicate::PlayerOrPlaneswalker
                             | crate::TargetPredicate::PlayerAttackedThisTurn
+                            | crate::TargetPredicate::PlayerHolding { .. }
                             | crate::TargetPredicate::OpponentPlayer
                             | crate::TargetPredicate::OpponentPlayerOrPlaneswalker
                     )
@@ -338,6 +356,11 @@ impl<'a> RulesTextRenderer<'a> {
         face: AbilitySource<'_>,
         ability: &AbilityDefinition,
     ) -> bool {
+        // A card that gives suspend defines the upkeep ability of the card
+        // that gains it, and does not have the ability itself.
+        if self.mechanic_name(ability) == Some("internal.gained_suspend") {
+            return true;
+        }
         if self.mechanic_name(ability) != Some("copy.upkeep_recopy_with_exceptions") {
             return false;
         }

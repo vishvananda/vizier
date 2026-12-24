@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PCY.rhystic-lightning";
+case = "The controller of the targeted creature pays two and it takes two damage, and a targeted player who declines takes four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Rhystic Lightning"];
+covers = ["118.12a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f6d371e6-e25e-4820-8cf7-f692a4d9be11" as $one { owner = A; zone = hand; }
+  card oracle "f6d371e6-e25e-4820-8cf7-f692a4d9be11" as $two { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $c;
+  B payment activate $p1;
+  B payment activate $p2;
+  B payment commit;
+  A cast $two targeting B;
+  B payment cancel;
+}

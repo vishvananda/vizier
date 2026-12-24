@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMR.dawnglade-regent-hexproof";
+case = "While its controller is the monarch an opponent cannot target an artifact of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Dawnglade Regent"];
+covers = ["702.11b", "725.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "bb1c6266-5e25-4a5b-b15a-faeda3ce04dc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $early { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $abolt { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bbolt { owner = B; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B cast $smelt targeting $bauble;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ZEN.tajuru-archer";
+case = "Tajuru Archer and another Ally each let it deal damage equal to the number of Allies its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Tajuru Archer"];
+covers = ["603.6a", "608.2h", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, white: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $kyoshi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $b_ally { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ef498fa-31d5-4eca-873d-6b2b1f7f9a3c" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $late { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $first;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $memnite;
+  A cast $late;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B cast $reinf;
+}

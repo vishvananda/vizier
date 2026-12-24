@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.horned-stoneseeker";
+case = "Horned Stoneseeker creates a tapped Powerstone token when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Horned Stoneseeker"];
+covers = ["603.6a", "111.10", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "78d74d6a-e1aa-4d70-92c3-b5338959d2fb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+}

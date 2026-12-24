@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MBS.virulent-wound";
+case = "Virulent Wound puts one -1/-1 counter on each target and gives a poison counter only to the controller of a target that dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Virulent Wound"];
+covers = ["122.1a", "122.1f", "603.7a", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1 };
+  mana B = {};
+  card oracle "6a555c10-4dc2-455d-87b4-c7fdbf3d29a6" as $one { owner = A; zone = hand; }
+  card oracle "6a555c10-4dc2-455d-87b4-c7fdbf3d29a6" as $two { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $lives { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $dies { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $lives;
+  A cast $two targeting $dies;
+  A cast $shock targeting $dies;
+  A pass priority;
+  B pass priority;
+}

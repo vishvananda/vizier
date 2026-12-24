@@ -1,20 +1,44 @@
 {
-  "-4": {
+  "-8": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-7": {
     "name": "Soldier Token",
     "cost": "",
     "type": "Token Creature — Soldier",
     "rules_text": ""
   },
-  "-3": {
+  "-6": {
     "name": "Pest Token",
     "cost": "",
     "type": "Token Artifact Creature — Pest",
     "rules_text": ""
   },
-  "-2": {
+  "-5": {
+    "name": "Pentavite Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Pentavite",
+    "rules_text": ""
+  },
+  "-4": {
     "name": "Insect Token",
     "cost": "",
     "type": "Token Creature — Insect",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Demon Token",
+    "cost": "",
+    "type": "Token Creature — Demon",
     "rules_text": ""
   },
   "-1": {
@@ -24,711 +48,1353 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Solemn Simulacrum",
+    "cost": "4",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "When this creature enters, you may search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.\nWhen this creature dies, you may draw a card."
+  },
+  "1": {
     "name": "Talisman of Progress",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {W} or {U}. This artifact deals 1 damage to you."
   },
-  "1": {
+  "2": {
     "name": "Sunbeam Spellbomb",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{W}, Sacrifice this artifact: You gain 5 life.\n{1}, Sacrifice this artifact: Draw a card."
   },
-  "2": {
+  "3": {
     "name": "Nim Lasher",
     "cost": "2B",
     "type": "Creature — Zombie",
     "rules_text": "This creature gets +1/+0 for each artifact you control."
   },
-  "3": {
+  "4": {
     "name": "Ancient Den",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {W}."
   },
-  "4": {
+  "5": {
+    "name": "Mesmeric Orb",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Whenever a permanent becomes untapped, that permanent's controller mills a card."
+  },
+  "6": {
     "name": "Troll Ascetic",
     "cost": "1GG",
     "type": "Creature — Troll Shaman",
     "rules_text": "Hexproof\n{1}{G}: Regenerate this creature."
   },
-  "5": {
+  "7": {
+    "name": "Skeleton Shard",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{3}, {T} or {B}, {T}: Return target artifact creature card from your graveyard to your hand."
+  },
+  "8": {
+    "name": "Blinkmoth Urn",
+    "cost": "5",
+    "type": "Artifact",
+    "rules_text": "At the beginning of each player's first main phase, if this artifact is untapped, that player adds {C} for each artifact they control."
+  },
+  "9": {
     "name": "Vault of Whispers",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {B}."
   },
-  "6": {
+  "10": {
     "name": "Auriok Transfixer",
     "cost": "W",
     "type": "Creature — Human Scout",
     "rules_text": "{W}, {T}: Tap target artifact."
   },
-  "7": {
+  "11": {
     "name": "Wizard Replica",
     "cost": "3",
     "type": "Artifact Creature — Wizard",
     "rules_text": "Flying\n{U}, Sacrifice this creature: Counter target spell unless its controller pays {2}."
   },
-  "8": {
+  "12": {
     "name": "Goblin Replica",
     "cost": "3",
     "type": "Artifact Creature — Goblin",
     "rules_text": "{3}{R}, Sacrifice this creature: Destroy target artifact."
   },
-  "9": {
+  "13": {
+    "name": "Solar Tide",
+    "cost": "4WW",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy all creatures with power 2 or less.\n• Destroy all creatures with power 3 or greater.\nEntwine—Sacrifice two lands."
+  },
+  "14": {
     "name": "Leonin Abunas",
     "cost": "3W",
     "type": "Creature — Cat Cleric",
     "rules_text": "Artifacts you control have hexproof."
   },
-  "10": {
+  "15": {
+    "name": "Damping Matrix",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Activated abilities of artifacts and creatures can't be activated unless they're mana abilities."
+  },
+  "16": {
+    "name": "Dross Scorpion",
+    "cost": "4",
+    "type": "Artifact Creature — Scorpion",
+    "rules_text": "Whenever this creature or another artifact creature dies, you may untap target artifact."
+  },
+  "17": {
+    "name": "Duskworker",
+    "cost": "4",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Whenever this creature becomes blocked, regenerate it.\n{3}: This creature gets +1/+0 until end of turn."
+  },
+  "18": {
+    "name": "Sun Droplet",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "Whenever you're dealt damage, put that many charge counters on this artifact.\nAt the beginning of each upkeep, you may remove a charge counter from this artifact. If you do, you gain 1 life."
+  },
+  "19": {
+    "name": "Krark-Clan Shaman",
+    "cost": "R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "Sacrifice an artifact: This creature deals 1 damage to each creature without flying."
+  },
+  "20": {
+    "name": "Living Hive",
+    "cost": "6GG",
+    "type": "Creature — Elemental Insect",
+    "rules_text": "Trample\nWhenever this creature deals combat damage to a player, create that many 1/1 green Insect creature tokens."
+  },
+  "21": {
     "name": "Scale of Chiss-Goria",
     "cost": "3",
     "type": "Artifact",
-    "rules_text": "Flash\nAffinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\n{T}: Target creature gets +0/+1 until end of turn."
+    "rules_text": "Flash\nAffinity for artifacts\n{T}: Target creature gets +0/+1 until end of turn."
   },
-  "11": {
+  "22": {
+    "name": "Pentavus",
+    "cost": "7",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "This creature enters with five +1/+1 counters on it.\n{1}, Remove a +1/+1 counter from this creature: Create a 1/1 colorless Pentavite artifact creature token with flying.\n{1}, Sacrifice a Pentavite: Put a +1/+1 counter on this creature."
+  },
+  "23": {
+    "name": "Journey of Discovery",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Search your library for up to two basic land cards, reveal them, put them into your hand, then shuffle.\n• You may play up to two additional lands this turn.\nEntwine {2}{G}"
+  },
+  "24": {
     "name": "Talisman of Indulgence",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. This artifact deals 1 damage to you."
   },
-  "12": {
+  "25": {
     "name": "Nim Shrieker",
     "cost": "3B",
     "type": "Creature — Zombie",
     "rules_text": "Flying\nThis creature gets +1/+0 for each artifact you control."
   },
-  "13": {
+  "26": {
     "name": "Cobalt Golem",
     "cost": "4",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}{U}: This creature gains flying until end of turn."
   },
-  "14": {
+  "27": {
+    "name": "Skyhunter Cub",
+    "cost": "2W",
+    "type": "Creature — Cat Knight",
+    "rules_text": "As long as this creature is equipped, it gets +1/+1 and has flying."
+  },
+  "28": {
     "name": "Slagwurm Armor",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +0/+6.\nEquip {3}"
   },
-  "15": {
+  "29": {
+    "name": "Rust Elemental",
+    "cost": "4",
+    "type": "Artifact Creature — Elemental",
+    "rules_text": "Flying\nAt the beginning of your upkeep, sacrifice another artifact. If you can't, tap this creature and you lose 4 life."
+  },
+  "30": {
+    "name": "Auriok Bladewarden",
+    "cost": "1W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{T}: Target creature gets +X/+X until end of turn, where X is this creature's power."
+  },
+  "31": {
     "name": "Nuisance Engine",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{2}, {T}: Create a 0/1 colorless Pest artifact creature token."
   },
-  "16": {
+  "32": {
+    "name": "Golem-Skin Gauntlets",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+0 for each Equipment attached to it.\nEquip {2}"
+  },
+  "33": {
     "name": "Pyrite Spellbomb",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{R}, Sacrifice this artifact: It deals 2 damage to any target.\n{1}, Sacrifice this artifact: Draw a card."
   },
-  "17": {
+  "34": {
     "name": "Needlebug",
     "cost": "4",
     "type": "Artifact Creature — Insect",
     "rules_text": "Flash\nProtection from artifacts"
   },
-  "18": {
+  "35": {
     "name": "Myr Enforcer",
     "cost": "7",
     "type": "Artifact Creature — Myr",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)"
+    "rules_text": "Affinity for artifacts"
   },
-  "19": {
+  "36": {
     "name": "Elf Replica",
     "cost": "3",
     "type": "Artifact Creature — Elf",
     "rules_text": "{1}{G}, Sacrifice this creature: Destroy target enchantment."
   },
-  "20": {
+  "37": {
     "name": "Regress",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Return target permanent to its owner's hand."
   },
-  "21": {
+  "38": {
+    "name": "Bosh, Iron Golem",
+    "cost": "8",
+    "type": "Legendary Artifact Creature — Golem",
+    "rules_text": "Trample\n{3}{R}, Sacrifice an artifact: Bosh deals damage equal to the sacrificed artifact's mana value to any target."
+  },
+  "39": {
+    "name": "Oblivion Stone",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{4}, {T}: Put a fate counter on target permanent.\n{5}, {T}, Sacrifice this artifact: Destroy each nonland permanent without a fate counter on it, then remove all fate counters from all permanents."
+  },
+  "40": {
     "name": "Atog",
     "cost": "1R",
     "type": "Creature — Atog",
     "rules_text": "Sacrifice an artifact: This creature gets +2/+2 until end of turn."
   },
-  "22": {
+  "41": {
+    "name": "Soul Nova",
+    "cost": "3WW",
+    "type": "Instant",
+    "rules_text": "Exile target attacking creature and all Equipment attached to it."
+  },
+  "42": {
+    "name": "Worldslayer",
+    "cost": "5",
+    "type": "Artifact — Equipment",
+    "rules_text": "Whenever equipped creature deals combat damage to a player, destroy all permanents other than this Equipment.\nEquip {5}"
+  },
+  "43": {
+    "name": "Jinxed Choker",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "At the beginning of your end step, target opponent gains control of this artifact and puts a charge counter on it.\nAt the beginning of your upkeep, this artifact deals damage to you equal to the number of charge counters on it.\n{3}: Put a charge counter on this artifact or remove one from it."
+  },
+  "44": {
+    "name": "Groffskithur",
+    "cost": "5G",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever this creature becomes blocked, you may return target card named Groffskithur from your graveyard to your hand."
+  },
+  "45": {
+    "name": "Clockwork Dragon",
+    "cost": "7",
+    "type": "Artifact Creature — Dragon",
+    "rules_text": "Flying\nThis creature enters with six +1/+1 counters on it.\nWhenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.\n{3}: Put a +1/+1 counter on this creature."
+  },
+  "46": {
+    "name": "Necrogen Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{B}, Sacrifice this artifact: Target player discards a card.\n{1}, Sacrifice this artifact: Draw a card."
+  },
+  "47": {
+    "name": "Sword of Kaldra",
+    "cost": "4",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Equipped creature gets +5/+5.\nWhenever equipped creature deals damage to a creature, exile that creature.\nEquip {4}"
+  },
+  "48": {
     "name": "Icy Manipulator",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Tap target artifact, creature, or land."
   },
-  "23": {
+  "49": {
+    "name": "Relic Bane",
+    "cost": "1BB",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant artifact\nEnchanted artifact has \"At the beginning of your upkeep, you lose 2 life.\""
+  },
+  "50": {
+    "name": "Deconstruct",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact. Add {G}{G}{G}."
+  },
+  "51": {
+    "name": "Tooth and Nail",
+    "cost": "5GG",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Search your library for up to two creature cards, reveal them, put them into your hand, then shuffle.\n• Put up to two creature cards from your hand onto the battlefield.\nEntwine {2}"
+  },
+  "52": {
     "name": "Seat of the Synod",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {U}."
   },
-  "24": {
+  "53": {
     "name": "Somber Hoverguard",
     "cost": "5U",
     "type": "Creature — Drone",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nFlying"
+    "rules_text": "Affinity for artifacts\nFlying"
   },
-  "25": {
+  "54": {
     "name": "Spikeshot Goblin",
     "cost": "2R",
     "type": "Creature — Goblin Shaman",
     "rules_text": "{R}, {T}: This creature deals damage equal to its power to any target."
   },
-  "26": {
+  "55": {
     "name": "Neurok Hoversail",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has flying.\nEquip {2}"
   },
-  "27": {
+  "56": {
+    "name": "Clockwork Condor",
+    "cost": "4",
+    "type": "Artifact Creature — Bird",
+    "rules_text": "Flying\nThis creature enters with three +1/+1 counters on it.\nWhenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat."
+  },
+  "57": {
+    "name": "Lifespark Spellbomb",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{G}, Sacrifice this artifact: Until end of turn, target land becomes a 3/3 creature that's still a land.\n{1}, Sacrifice this artifact: Draw a card."
+  },
+  "58": {
+    "name": "Nightmare Lash",
+    "cost": "4",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1 for each Swamp you control.\nEquip—Pay 3 life."
+  },
+  "59": {
+    "name": "Fabricate",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "Search your library for an artifact card, reveal it, put it into your hand, then shuffle."
+  },
+  "60": {
+    "name": "Broodstar",
+    "cost": "8UU",
+    "type": "Creature — Beast",
+    "rules_text": "Affinity for artifacts\nFlying\nBroodstar's power and toughness are each equal to the number of artifacts you control."
+  },
+  "61": {
     "name": "Betrayal of Flesh",
     "cost": "5B",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target creature.\n• Return target creature card from your graveyard to the battlefield.\nEntwine—Sacrifice three lands."
   },
-  "28": {
+  "62": {
+    "name": "Trolls of Tel-Jilad",
+    "cost": "5GG",
+    "type": "Creature — Troll Shaman",
+    "rules_text": "{1}{G}: Regenerate target green creature."
+  },
+  "63": {
     "name": "Mass Hysteria",
     "cost": "R",
     "type": "Enchantment",
     "rules_text": "All creatures have haste."
   },
-  "29": {
+  "64": {
     "name": "Bonesplitter",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0.\nEquip {1}"
   },
-  "30": {
+  "65": {
+    "name": "Wrench Mind",
+    "cost": "BB",
+    "type": "Sorcery",
+    "rules_text": "Target player discards two cards unless they discard an artifact card."
+  },
+  "66": {
     "name": "Plated Slagwurm",
     "cost": "4GGG",
     "type": "Creature — Wurm",
     "rules_text": "Hexproof"
   },
-  "31": {
+  "67": {
     "name": "Aether Spellbomb",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{U}, Sacrifice this artifact: Return target creature to its owner's hand.\n{1}, Sacrifice this artifact: Draw a card."
   },
-  "32": {
+  "68": {
+    "name": "Altar of Shadows",
+    "cost": "7",
+    "type": "Artifact",
+    "rules_text": "At the beginning of your first main phase, add {B} for each charge counter on this artifact.\n{7}, {T}: Destroy target creature. Then put a charge counter on this artifact."
+  },
+  "69": {
     "name": "Talisman of Dominance",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {U} or {B}. This artifact deals 1 damage to you."
   },
-  "33": {
+  "70": {
     "name": "Alpha Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": ""
   },
-  "34": {
+  "71": {
     "name": "Leonin Skyhunter",
     "cost": "WW",
     "type": "Creature — Cat Knight",
     "rules_text": "Flying"
   },
-  "35": {
+  "72": {
+    "name": "Rule of Law",
+    "cost": "2W",
+    "type": "Enchantment",
+    "rules_text": "Each player can't cast more than one spell each turn."
+  },
+  "73": {
     "name": "Bottle Gnomes",
     "cost": "3",
     "type": "Artifact Creature — Gnome",
     "rules_text": "Sacrifice this creature: You gain 3 life."
   },
-  "36": {
+  "74": {
     "name": "Malachite Golem",
     "cost": "6",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}{G}: This creature gains trample until end of turn."
   },
-  "37": {
+  "75": {
+    "name": "Dross Harvester",
+    "cost": "1BB",
+    "type": "Creature — Horror",
+    "rules_text": "Protection from white\nAt the beginning of your end step, you lose 4 life.\nWhenever a creature dies, you gain 2 life."
+  },
+  "76": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "38": {
+  "77": {
+    "name": "Turn to Dust",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Destroy target Equipment. Add {G}."
+  },
+  "78": {
+    "name": "Vedalken Archmage",
+    "cost": "2UU",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "Whenever you cast an artifact spell, draw a card."
+  },
+  "79": {
     "name": "Contaminated Bond",
     "cost": "1B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhenever enchanted creature attacks or blocks, its controller loses 3 life."
   },
-  "39": {
+  "80": {
     "name": "Tel-Jilad Exile",
     "cost": "3G",
     "type": "Creature — Troll Warrior",
     "rules_text": "{1}{G}: Regenerate this creature."
   },
-  "40": {
+  "81": {
     "name": "Creeping Mold",
     "cost": "2GG",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact, enchantment, or land."
   },
-  "41": {
+  "82": {
+    "name": "Psychic Membrane",
+    "cost": "2U",
+    "type": "Creature — Wall",
+    "rules_text": "Defender\nWhenever this creature blocks, you may draw a card."
+  },
+  "83": {
     "name": "Viridian Shaman",
     "cost": "2G",
     "type": "Creature — Elf Shaman",
     "rules_text": "When this creature enters, destroy target artifact."
   },
-  "42": {
+  "84": {
     "name": "Raise the Alarm",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Create two 1/1 white Soldier creature tokens."
   },
-  "43": {
+  "85": {
     "name": "Brown Ouphe",
     "cost": "G",
     "type": "Creature — Ouphe",
     "rules_text": "{1}{G}, {T}: Counter target activated ability from an artifact source."
   },
-  "44": {
+  "86": {
     "name": "Steel Wall",
     "cost": "1",
     "type": "Artifact Creature — Wall",
     "rules_text": "Defender"
   },
-  "45": {
+  "87": {
+    "name": "Woebearer",
+    "cost": "4B",
+    "type": "Creature — Zombie",
+    "rules_text": "Fear\nWhenever this creature deals combat damage to a player, you may return target creature card from your graveyard to your hand."
+  },
+  "88": {
+    "name": "Serum Tank",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Whenever this artifact or another artifact enters, put a charge counter on this artifact.\n{3}, {T}, Remove a charge counter from this artifact: Draw a card."
+  },
+  "89": {
+    "name": "Mind's Eye",
+    "cost": "5",
+    "type": "Artifact",
+    "rules_text": "Whenever an opponent draws a card, you may pay {1}. If you do, draw a card."
+  },
+  "90": {
     "name": "Yotian Soldier",
     "cost": "3",
     "type": "Artifact Creature — Soldier",
     "rules_text": "Vigilance"
   },
-  "46": {
+  "91": {
     "name": "Seething Song",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Add {R}{R}{R}{R}{R}."
   },
-  "47": {
+  "92": {
+    "name": "Heartwood Shard",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{3}, {T} or {G}, {T}: Target creature gains trample until end of turn."
+  },
+  "93": {
     "name": "Battlegrowth",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on target creature."
   },
-  "48": {
+  "94": {
+    "name": "Leonin Den-Guard",
+    "cost": "1W",
+    "type": "Creature — Cat Soldier",
+    "rules_text": "As long as this creature is equipped, it gets +1/+1 and has vigilance."
+  },
+  "95": {
     "name": "Silver Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {U}."
   },
-  "49": {
+  "96": {
     "name": "Nim Replica",
     "cost": "3",
     "type": "Artifact Creature — Zombie",
     "rules_text": "{2}{B}, Sacrifice this creature: Target creature gets -1/-1 until end of turn."
   },
-  "50": {
+  "97": {
     "name": "Vulshok Berserker",
     "cost": "3R",
     "type": "Creature — Human Berserker",
     "rules_text": "Haste"
   },
-  "51": {
+  "98": {
     "name": "Iron Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {R}."
   },
-  "52": {
+  "99": {
     "name": "Sculpting Steel",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "You may have this artifact enter as a copy of any artifact on the battlefield."
   },
-  "53": {
+  "100": {
+    "name": "Slith Strider",
+    "cost": "1UU",
+    "type": "Creature — Slith",
+    "rules_text": "Whenever this creature becomes blocked, draw a card.\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it."
+  },
+  "101": {
+    "name": "Electrostatic Bolt",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Electrostatic Bolt deals 2 damage to target creature. If it's an artifact creature, Electrostatic Bolt deals 4 damage to it instead."
+  },
+  "102": {
     "name": "Soldier Replica",
     "cost": "3",
     "type": "Artifact Creature — Soldier",
     "rules_text": "{1}{W}, Sacrifice this creature: It deals 3 damage to target attacking or blocking creature."
   },
-  "54": {
+  "103": {
     "name": "Vulshok Battlegear",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+3.\nEquip {3}"
   },
-  "55": {
+  "104": {
+    "name": "Myr Adapter",
+    "cost": "3",
+    "type": "Artifact Creature — Myr",
+    "rules_text": "This creature gets +1/+1 for each Equipment attached to it."
+  },
+  "105": {
     "name": "Slith Ascendant",
     "cost": "1WW",
     "type": "Creature — Slith",
     "rules_text": "Flying\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it."
   },
-  "56": {
+  "106": {
     "name": "Tower of Eons",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{8}, {T}: You gain 10 life."
   },
-  "57": {
+  "107": {
     "name": "Triskelion",
     "cost": "6",
     "type": "Artifact Creature — Construct",
     "rules_text": "This creature enters with three +1/+1 counters on it.\nRemove a +1/+1 counter from this creature: It deals 1 damage to any target."
   },
-  "58": {
+  "108": {
+    "name": "Tel-Jilad Stylus",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{T}: Put target permanent you own on the bottom of your library."
+  },
+  "109": {
     "name": "Lodestone Myr",
     "cost": "4",
     "type": "Artifact Creature — Myr",
     "rules_text": "Trample\nTap an untapped artifact you control: This creature gets +1/+1 until end of turn."
   },
-  "59": {
+  "110": {
+    "name": "Sphere of Purity",
+    "cost": "3W",
+    "type": "Enchantment",
+    "rules_text": "If an artifact would deal damage to you, prevent 1 of that damage."
+  },
+  "111": {
+    "name": "Clockwork Beetle",
+    "cost": "1",
+    "type": "Artifact Creature — Insect",
+    "rules_text": "This creature enters with two +1/+1 counters on it.\nWhenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat."
+  },
+  "112": {
+    "name": "Forge Armor",
+    "cost": "4R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact.\nPut X +1/+1 counters on target creature, where X is the sacrificed artifact's mana value."
+  },
+  "113": {
+    "name": "Reiver Demon",
+    "cost": "4BBBB",
+    "type": "Creature — Demon",
+    "rules_text": "Flying\nWhen this creature enters, if you cast it from your hand, destroy all nonartifact, nonblack creatures. They can't be regenerated."
+  },
+  "114": {
     "name": "Arrest",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated."
   },
-  "60": {
+  "115": {
     "name": "Goblin War Wagon",
     "cost": "4",
     "type": "Artifact Creature — Juggernaut",
     "rules_text": "This creature doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {2}. If you do, untap this creature."
   },
-  "61": {
+  "116": {
+    "name": "Banshee's Blade",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1 for each charge counter on this Equipment.\nWhenever equipped creature deals combat damage, put a charge counter on this Equipment.\nEquip {2}"
+  },
+  "117": {
+    "name": "Nim Shambler",
+    "cost": "2BB",
+    "type": "Creature — Zombie",
+    "rules_text": "This creature gets +1/+0 for each artifact you control.\nSacrifice a creature: Regenerate this creature."
+  },
+  "118": {
     "name": "Shatter",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Destroy target artifact."
   },
-  "62": {
+  "119": {
+    "name": "Irradiate",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -1/-1 until end of turn for each artifact you control."
+  },
+  "120": {
     "name": "Titanium Golem",
     "cost": "5",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}{W}: This creature gains first strike until end of turn."
   },
-  "63": {
+  "121": {
+    "name": "Flayed Nim",
+    "cost": "3B",
+    "type": "Creature — Skeleton",
+    "rules_text": "Whenever this creature deals combat damage to a creature, that creature's controller loses that much life.\n{2}{B}: Regenerate this creature."
+  },
+  "122": {
+    "name": "Inertia Bubble",
+    "cost": "1U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant artifact\nEnchanted artifact doesn't untap during its controller's untap step."
+  },
+  "123": {
     "name": "Tanglebloom",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{1}, {T}: You gain 1 life."
   },
-  "64": {
+  "124": {
+    "name": "Vermiculos",
+    "cost": "4B",
+    "type": "Creature — Horror",
+    "rules_text": "Whenever an artifact enters, this creature gets +4/+4 until end of turn."
+  },
+  "125": {
+    "name": "Nim Devourer",
+    "cost": "3BB",
+    "type": "Creature — Zombie",
+    "rules_text": "This creature gets +1/+0 for each artifact you control.\n{B}{B}: Return this card from your graveyard to the battlefield, then sacrifice a creature. Activate only during your upkeep."
+  },
+  "126": {
+    "name": "Vorrac Battlehorns",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature has trample and can't be blocked by more than one creature.\nEquip {1}"
+  },
+  "127": {
+    "name": "Dream's Grip",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Tap target permanent.\n• Untap target permanent.\nEntwine {1}"
+  },
+  "128": {
     "name": "Tree of Tales",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {G}."
   },
-  "65": {
+  "129": {
     "name": "Copper Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {G}."
   },
-  "66": {
+  "130": {
     "name": "Viridian Longbow",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has \"{T}: This creature deals 1 damage to any target.\"\nEquip {3}"
   },
-  "67": {
+  "131": {
+    "name": "Luminous Angel",
+    "cost": "4WWW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nAt the beginning of your upkeep, you may create a 1/1 white Spirit creature token with flying."
+  },
+  "132": {
+    "name": "Neurok Familiar",
+    "cost": "1U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhen this creature enters, reveal the top card of your library. If it's an artifact card, put it into your hand. Otherwise, put it into your graveyard."
+  },
+  "133": {
     "name": "Goblin Dirigible",
     "cost": "6",
     "type": "Artifact Creature — Construct",
     "rules_text": "Flying\nThis creature doesn't untap during your untap step.\nAt the beginning of your upkeep, you may pay {4}. If you do, untap this creature."
   },
-  "68": {
+  "134": {
+    "name": "Barter in Blood",
+    "cost": "2BB",
+    "type": "Sorcery",
+    "rules_text": "Each player sacrifices two creatures of their choice."
+  },
+  "135": {
     "name": "Tel-Jilad Archers",
     "cost": "4G",
     "type": "Creature — Elf Archer",
     "rules_text": "Reach\nProtection from artifacts"
   },
-  "69": {
+  "136": {
     "name": "Tempest of Light",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy all enchantments."
   },
-  "70": {
+  "137": {
+    "name": "Thirst for Knowledge",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Draw three cards. Then discard two cards unless you discard an artifact card."
+  },
+  "138": {
+    "name": "Awe Strike",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "The next time target creature would deal damage this turn, prevent that damage. You gain life equal to the damage prevented this way."
+  },
+  "139": {
     "name": "Gilded Lotus",
     "cost": "5",
     "type": "Artifact",
     "rules_text": "{T}: Add three mana of any one color."
   },
-  "71": {
+  "140": {
+    "name": "Roar of the Kha",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Creatures you control get +1/+1 until end of turn.\n• Untap all creatures you control.\nEntwine {1}{W}"
+  },
+  "141": {
     "name": "Fireshrieker",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has double strike.\nEquip {2}"
   },
-  "72": {
+  "142": {
+    "name": "Override",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Counter target spell unless its controller pays {1} for each artifact you control."
+  },
+  "143": {
     "name": "Dross Prowler",
     "cost": "2B",
     "type": "Creature — Zombie",
     "rules_text": "Fear"
   },
-  "73": {
+  "144": {
     "name": "Ornithopter",
     "cost": "0",
     "type": "Artifact Creature — Thopter",
     "rules_text": "Flying"
   },
-  "74": {
+  "145": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "75": {
+  "146": {
+    "name": "Rustspore Ram",
+    "cost": "4",
+    "type": "Artifact Creature — Sheep",
+    "rules_text": "When this creature enters, destroy target Equipment."
+  },
+  "147": {
+    "name": "Copperhoof Vorrac",
+    "cost": "3GG",
+    "type": "Creature — Boar Beast",
+    "rules_text": "This creature gets +1/+1 for each untapped permanent your opponents control."
+  },
+  "148": {
     "name": "Frogmite",
     "cost": "4",
     "type": "Artifact Creature — Frog",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)"
+    "rules_text": "Affinity for artifacts"
   },
-  "76": {
+  "149": {
     "name": "Skyhunter Patrol",
     "cost": "2WW",
     "type": "Creature — Cat Knight",
     "rules_text": "Flying, First strike"
   },
-  "77": {
+  "150": {
+    "name": "Platinum Angel",
+    "cost": "7",
+    "type": "Artifact Creature — Angel",
+    "rules_text": "Flying\nYou can't lose the game and your opponents can't win the game."
+  },
+  "151": {
     "name": "One Dozen Eyes",
     "cost": "5G",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Create a 5/5 green Beast creature token.\n• Create five 1/1 green Insect creature tokens.\nEntwine {G}{G}{G}"
   },
-  "78": {
+  "152": {
     "name": "Loxodon Mender",
     "cost": "5W",
     "type": "Creature — Elephant Cleric",
     "rules_text": "{W}, {T}: Regenerate target artifact."
   },
-  "79": {
+  "153": {
     "name": "Wall of Blood",
     "cost": "2B",
     "type": "Creature — Wall",
     "rules_text": "Defender\nPay 1 life: This creature gets +1/+1 until end of turn."
   },
-  "80": {
+  "154": {
+    "name": "Bloodscent",
+    "cost": "3G",
+    "type": "Instant",
+    "rules_text": "All creatures able to block target creature this turn do so."
+  },
+  "155": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "81": {
+  "156": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "82": {
+  "157": {
     "name": "Dragon Blood",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{3}, {T}: Put a +1/+1 counter on target creature."
   },
-  "83": {
+  "158": {
     "name": "Terror",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Destroy target nonartifact, nonblack creature. It can't be regenerated."
   },
-  "84": {
+  "159": {
+    "name": "Glimmervoid",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "At the beginning of the end step, if you control no artifacts, sacrifice this land.\n{T}: Add one mana of any color."
+  },
+  "160": {
+    "name": "Grid Monitor",
+    "cost": "4",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "You can't cast creature spells."
+  },
+  "161": {
+    "name": "Tangleroot",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Whenever a player casts a creature spell, that player adds {G}."
+  },
+  "162": {
+    "name": "Leveler",
+    "cost": "5",
+    "type": "Artifact Creature — Juggernaut",
+    "rules_text": "When this creature enters, exile all cards from your library."
+  },
+  "163": {
+    "name": "Lightning Coils",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Whenever a nontoken creature you control dies, put a charge counter on this artifact.\nAt the beginning of your upkeep, if this artifact has five or more charge counters on it, remove all of them from it and create that many 3/1 red Elemental creature tokens with haste. Exile them at the beginning of the next end step."
+  },
+  "164": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "85": {
+  "165": {
     "name": "Gold Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {W}."
   },
-  "86": {
+  "166": {
+    "name": "Megatog",
+    "cost": "4RR",
+    "type": "Creature — Atog",
+    "rules_text": "Sacrifice an artifact: This creature gets +3/+3 and gains trample until end of turn."
+  },
+  "167": {
+    "name": "Myr Mindservant",
+    "cost": "1",
+    "type": "Artifact Creature — Myr",
+    "rules_text": "{2}, {T}: Shuffle your library."
+  },
+  "168": {
     "name": "Tower of Murmurs",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{8}, {T}: Target player mills eight cards."
   },
-  "87": {
+  "169": {
     "name": "Fangren Hunter",
     "cost": "3GG",
     "type": "Creature — Beast",
     "rules_text": "Trample"
   },
-  "88": {
+  "170": {
+    "name": "Temporal Cascade",
+    "cost": "5UU",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Each player shuffles their hand and graveyard into their library.\n• Each player draws seven cards.\nEntwine {2}"
+  },
+  "171": {
+    "name": "Disciple of the Vault",
+    "cost": "B",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Whenever an artifact is put into a graveyard from the battlefield, you may have target opponent lose 1 life."
+  },
+  "172": {
     "name": "Goblin Striker",
     "cost": "1R",
     "type": "Creature — Goblin Berserker",
     "rules_text": "First strike, Haste"
   },
-  "89": {
+  "173": {
     "name": "Pewter Golem",
     "cost": "5",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}{B}: Regenerate this creature."
   },
-  "90": {
+  "174": {
     "name": "Lightning Greaves",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has haste and shroud.\nEquip {0}"
   },
-  "91": {
+  "175": {
+    "name": "Leonin Bladetrap",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "Flash\n{2}, Sacrifice this artifact: It deals 2 damage to each attacking creature without flying."
+  },
+  "176": {
     "name": "Domineer",
     "cost": "1UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant artifact creature\nYou control enchanted artifact creature."
   },
-  "92": {
+  "177": {
     "name": "Thoughtcast",
     "cost": "4U",
     "type": "Sorcery",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nDraw two cards."
+    "rules_text": "Affinity for artifacts\nDraw two cards."
   },
-  "93": {
+  "178": {
+    "name": "Wanderguard Sentry",
+    "cost": "4U",
+    "type": "Creature — Drone",
+    "rules_text": "When this creature enters, look at target opponent's hand."
+  },
+  "179": {
     "name": "Leonin Scimitar",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1.\nEquip {1}"
   },
-  "94": {
+  "180": {
     "name": "Annul",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Counter target artifact or enchantment spell."
   },
-  "95": {
+  "181": {
+    "name": "Shrapnel Blast",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact.\nShrapnel Blast deals 5 damage to any target."
+  },
+  "182": {
+    "name": "Lumengrid Augur",
+    "cost": "3U",
+    "type": "Creature — Vedalken Wizard",
+    "rules_text": "{1}, {T}: Target player draws a card, then discards a card. If that player discards an artifact card this way, untap this creature."
+  },
+  "183": {
+    "name": "Neurok Spy",
+    "cost": "2U",
+    "type": "Creature — Human Rogue",
+    "rules_text": "This creature can't be blocked as long as defending player controls an artifact."
+  },
+  "184": {
+    "name": "Molder Slug",
+    "cost": "3GG",
+    "type": "Creature — Slug Beast",
+    "rules_text": "At the beginning of each player's upkeep, that player sacrifices an artifact of their choice."
+  },
+  "185": {
     "name": "Galvanic Key",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "Flash\n{3}, {T}: Untap target artifact."
   },
-  "96": {
+  "186": {
     "name": "Detonate",
     "cost": "XR",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact with mana value X. It can't be regenerated. Detonate deals X damage to that artifact's controller."
   },
-  "97": {
+  "187": {
+    "name": "Necrogen Mists",
+    "cost": "2B",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each player's upkeep, that player discards a card."
+  },
+  "188": {
     "name": "Loxodon Warhammer",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}"
   },
-  "98": {
+  "189": {
+    "name": "Blinkmoth Well",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}: Tap target noncreature artifact."
+  },
+  "190": {
     "name": "Tel-Jilad Chosen",
     "cost": "1G",
     "type": "Creature — Elf Warrior",
     "rules_text": "Protection from artifacts"
   },
-  "99": {
+  "191": {
     "name": "Tower of Fortunes",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{8}, {T}: Draw four cards."
   },
-  "100": {
+  "192": {
+    "name": "Clockwork Vorrac",
+    "cost": "5",
+    "type": "Artifact Creature — Boar Beast",
+    "rules_text": "Trample\nThis creature enters with four +1/+1 counters on it.\nWhenever this creature attacks or blocks, remove a +1/+1 counter from it at end of combat.\n{T}: Put a +1/+1 counter on this creature."
+  },
+  "193": {
+    "name": "Looming Hoverguard",
+    "cost": "4UU",
+    "type": "Creature — Drone",
+    "rules_text": "Flying\nWhen this creature enters, put target artifact on top of its owner's library."
+  },
+  "194": {
     "name": "Leonin Sun Standard",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}{W}: Creatures you control get +1/+1 until end of turn."
   },
-  "101": {
+  "195": {
     "name": "Welding Jar",
     "cost": "0",
     "type": "Artifact",
     "rules_text": "Sacrifice this artifact: Regenerate target artifact."
   },
-  "102": {
+  "196": {
     "name": "Tooth of Chiss-Goria",
     "cost": "3",
     "type": "Artifact",
-    "rules_text": "Flash\nAffinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\n{T}: Target creature gets +1/+0 until end of turn."
+    "rules_text": "Flash\nAffinity for artifacts\n{T}: Target creature gets +1/+0 until end of turn."
   },
-  "103": {
+  "197": {
     "name": "Talisman of Unity",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {G} or {W}. This artifact deals 1 damage to you."
   },
-  "104": {
+  "198": {
+    "name": "Trash for Treasure",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice an artifact.\nReturn target artifact card from your graveyard to the battlefield."
+  },
+  "199": {
+    "name": "Krark-Clan Grunt",
+    "cost": "2R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Sacrifice an artifact: This creature gets +1/+0 and gains first strike until end of turn."
+  },
+  "200": {
+    "name": "Vulshok Gauntlets",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +4/+2 and doesn't untap during its controller's untap step.\nEquip {3}"
+  },
+  "201": {
+    "name": "Empyrial Plate",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1 for each card in your hand.\nEquip {2}"
+  },
+  "202": {
+    "name": "Molten Rain",
+    "cost": "1RR",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. If that land was nonbasic, Molten Rain deals 2 damage to the land's controller."
+  },
+  "203": {
     "name": "Slith Firewalker",
     "cost": "RR",
     "type": "Creature — Slith",
     "rules_text": "Haste\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it."
   },
-  "105": {
+  "204": {
+    "name": "Lumengrid Sentinel",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Flying\nWhenever an artifact you control enters, you may tap target permanent."
+  },
+  "205": {
     "name": "Lumengrid Warden",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": ""
   },
-  "106": {
+  "206": {
+    "name": "Sylvan Scrying",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a land card, reveal it, put it into your hand, then shuffle."
+  },
+  "207": {
     "name": "Talisman of Impulse",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{T}: Add {R} or {G}. This artifact deals 1 damage to you."
   },
-  "107": {
+  "208": {
     "name": "Hematite Golem",
     "cost": "4",
     "type": "Artifact Creature — Golem",
     "rules_text": "{1}{R}: This creature gets +2/+0 until end of turn."
   },
-  "108": {
+  "209": {
+    "name": "Stalking Stones",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{6}: This land becomes a 3/3 Elemental artifact creature that's still a land."
+  },
+  "210": {
     "name": "Great Furnace",
     "cost": "",
     "type": "Artifact Land",
     "rules_text": "{T}: Add {R}."
   },
-  "109": {
+  "211": {
     "name": "Leaden Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": "{T}: Add {B}."
   },
-  "110": {
+  "212": {
     "name": "Predator's Strike",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 and gains trample until end of turn."
   },
-  "111": {
+  "213": {
+    "name": "Cloudpost",
+    "cost": "",
+    "type": "Land — Locus",
+    "rules_text": "This land enters tapped.\n{T}: Add {C} for each Locus on the battlefield."
+  },
+  "214": {
     "name": "Tower of Champions",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "{8}, {T}: Target creature gets +6/+6 until end of turn."
   },
-  "112": {
+  "215": {
+    "name": "Leonin Elder",
+    "cost": "W",
+    "type": "Creature — Cat Cleric",
+    "rules_text": "Whenever an artifact enters, you may gain 1 life."
+  },
+  "216": {
     "name": "Altar's Light",
     "cost": "2WW",
     "type": "Instant",
     "rules_text": "Exile target artifact or enchantment."
   },
-  "113": {
+  "217": {
     "name": "Slith Bloodletter",
     "cost": "BB",
     "type": "Creature — Slith",
     "rules_text": "Whenever this creature deals combat damage to a player, put a +1/+1 counter on it.\n{1}{B}: Regenerate this creature."
   },
-  "114": {
+  "218": {
     "name": "Fists of the Anvil",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Target creature gets +4/+0 until end of turn."
   },
-  "115": {
+  "219": {
+    "name": "Loxodon Punisher",
+    "cost": "3W",
+    "type": "Creature — Elephant Soldier",
+    "rules_text": "This creature gets +2/+2 for each Equipment attached to it."
+  },
+  "220": {
     "name": "Cathodion",
     "cost": "3",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature dies, add {C}{C}{C}."
   },
-  "116": {
+  "221": {
     "name": "Omega Myr",
     "cost": "2",
     "type": "Artifact Creature — Myr",
     "rules_text": ""
   },
-  "117": {
+  "222": {
     "name": "Slith Predator",
     "cost": "GG",
     "type": "Creature — Slith",
     "rules_text": "Trample\nWhenever this creature deals combat damage to a player, put a +1/+1 counter on it."
+  },
+  "223": {
+    "name": "Moriok Scavenger",
+    "cost": "3B",
+    "type": "Creature — Human Rogue",
+    "rules_text": "When this creature enters, you may return target artifact creature card from your graveyard to your hand."
+  },
+  "224": {
+    "name": "Promise of Power",
+    "cost": "2BBB",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• You draw five cards and you lose 5 life.\n• Create an X/X black Demon creature token with flying, where X is the number of cards in your hand.\nEntwine {4}"
   }
 }

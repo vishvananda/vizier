@@ -716,6 +716,12 @@ impl HypotheticalPosition {
             SimulationActionKind::SacrificeForPayment(handle) => {
                 crate::game::PaymentPart::Sacrifice(context.object(handle)?)
             }
+            SimulationActionKind::RemoveCounterForPayment(offer) => {
+                crate::game::PaymentPart::Counter(crate::state::CounterPick {
+                    object: context.object(offer.object)?,
+                    kind: offer.kind,
+                })
+            }
             _ => return Err(SimulationError::InvalidAction),
         })
     }
@@ -754,6 +760,12 @@ impl HypotheticalPosition {
                 crate::game::PaymentPart::Floating(unit) => selection.floating.push(*unit),
                 crate::game::PaymentPart::Sacrifice(object) => {
                     selection.sacrifices.push(context.bound_object(*object)?);
+                }
+                crate::game::PaymentPart::Counter(pick) => {
+                    selection.counters.push(super::SemanticCounterOffer {
+                        object: context.bound_object(pick.object)?,
+                        kind: pick.kind,
+                    });
                 }
                 crate::game::PaymentPart::Special(effect) => {
                     selection
@@ -1049,6 +1061,7 @@ pub(crate) const fn is_payment_part(action: &SimulationAction) -> bool {
             | SimulationActionKind::PaySpecial(_)
             | SimulationActionKind::SpendFloating(_)
             | SimulationActionKind::SacrificeForPayment(_)
+            | SimulationActionKind::RemoveCounterForPayment(_)
     )
 }
 
@@ -1071,7 +1084,7 @@ pub(super) fn decision_actor(engine: &MagicEngine) -> PlayerId {
 
 /// The player a combat declaration window belongs to, read from the flow
 /// as the projection reads it: the active player declares attackers, the
-/// blocker-control effect's player or the one defender declares blockers.
+/// blocker-control effect's player or the next defender declares blockers.
 /// Nothing else is decided while
 /// priority is unavailable at those stages, so no projection is needed to
 /// name the actor.
@@ -1085,12 +1098,13 @@ fn declaring_player(engine: &MagicEngine) -> Option<PlayerId> {
     match (flow.turn.step?, combat.stage) {
         (StepKind::DeclareAttackers, CombatStage::Beginning) => engine.active_player(),
         (StepKind::DeclareBlockers, CombatStage::AttackersDeclared) => {
-            crate::game::rule_query_effect::blocker_controller(engine).or(
-                match combat.defending_players.as_slice() {
-                    [player] => Some(*player),
-                    _ => None,
-                },
-            )
+            crate::game::rule_query_effect::blocker_controller(engine)
+                .or_else(|| engine.blocker_due(combat))
+                .or_else(|| {
+                    // Nobody can block, so the view offers the declaration to
+                    // every defending player, and the first of them acts.
+                    combat.defending_players.iter().min().copied()
+                })
         }
         _ => None,
     }

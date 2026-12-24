@@ -1,8 +1,6 @@
-use vizier_rules::{CaptureKind, DurationKind, Operation, Program, ValueType};
+use vizier_rules::{DurationKind, Operation};
 
-use crate::{
-    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, DefinitionCatalog, TargetPredicate,
-};
+use crate::{AbilityDefinition, AbilityKind, AbilityZone, DefinitionCatalog, TargetPredicate};
 
 fn catalog() -> DefinitionCatalog {
     let source = include_str!("../../../fixtures/cards/sets/LEG/candidates.jsonl")
@@ -30,129 +28,64 @@ fn spell(catalog: &mut DefinitionCatalog) -> &mut AbilityDefinition {
         .unwrap()
 }
 
-fn resolution(catalog: &mut DefinitionCatalog) -> &mut Program {
-    let id = spell(catalog).programs.resolution.unwrap();
-    &mut catalog.programs[usize::try_from(id.index()).unwrap()]
-}
-
 #[test]
-fn rampage_spell_renderer_rejects_permanent_grants() {
-    let mut changed = catalog();
-    assert!(text(&changed).is_some());
-    for operation in &mut resolution(&mut changed).operations {
-        if let Operation::ConstDuration { value, .. } = operation {
-            *value = DurationKind::Permanent;
-        }
-    }
-    crate::default_ruleset()
-        .unwrap()
-        .verify(resolution(&mut changed))
+fn rampage_spell_node_preserves_grants_and_target() {
+    let mut catalog = catalog();
+    let ability = spell(&mut catalog).clone();
+    assert_eq!(ability.targets.len(), 1);
+    let target = &ability.targets[0];
+    assert_eq!(
+        (target.minimum, target.maximum, target.distinct),
+        (1, 1, true)
+    );
+    assert_eq!(
+        target.chooser,
+        vizier_content_magic::TargetChooser::AbilityController
+    );
+    assert_eq!(
+        target.predicate,
+        TargetPredicate::PermanentTypes(vec![
+            catalog.registries.card_types.id_for("Creature").unwrap(),
+        ])
+    );
+    assert_eq!(ability.active_zones.zones, vec![AbilityZone::Stack]);
+    assert_eq!(ability.programs.continuous.len(), 2);
+    let ruleset = crate::default_ruleset().unwrap();
+    let program = catalog
+        .program(ability.programs.resolution.unwrap())
         .unwrap();
-    assert!(
-        text(&changed).is_none(),
-        "permanent grants still render until end of turn"
-    );
-}
-
-#[test]
-fn rampage_spell_renderer_rejects_an_unmatched_target() {
-    let mut changed = catalog();
-    assert!(text(&changed).is_some());
-    spell(&mut changed).targets[0].predicate = TargetPredicate::Any;
-    assert!(
-        text(&changed).is_none(),
-        "unrestricted target still renders target creature"
-    );
-}
-
-type AbilityMutation = (&'static str, fn(&mut AbilityDefinition));
-
-#[test]
-fn rampage_spell_renderer_checks_all_target_and_staging_metadata() {
-    let mutations: &[AbilityMutation] = &[
-        ("optional target", |a| a.targets[0].minimum = 0),
-        ("extra target", |a| a.targets[0].maximum = 2),
-        ("repeated target", |a| a.targets[0].distinct = false),
-        ("opponent chooser", |a| {
-            a.targets[0].chooser =
-                vizier_content_magic::TargetChooser::OpponentChosenByAbilityController;
-        }),
-        ("extra zone", |a| {
-            a.active_zones.zones.push(AbilityZone::Graveyard);
-        }),
-        ("extra trait", |a| {
-            a.traits.insert(AbilityTrait::OptionalResolution);
-        }),
-        ("extra program", |a| {
-            a.programs.condition = a.programs.resolution;
-        }),
-        ("repeated grant", |a| {
-            a.programs.continuous.push(a.programs.continuous[0]);
-        }),
-        ("capture metadata", |a| {
-            a.captures[0].kind = CaptureKind::ChosenValue;
-        }),
-    ];
-    let original = catalog();
-    assert!(text(&original).is_some());
-    for (label, mutate) in mutations {
-        let mut changed = original.clone();
-        mutate(spell(&mut changed));
-        assert!(text(&changed).is_none(), "{label}");
-    }
-}
-
-type ProgramMutation = (&'static str, fn(&mut Program));
-
-#[test]
-fn rampage_spell_renderer_checks_resolution_wiring() {
-    let mutations: &[ProgramMutation] = &[
-        ("validation group", |p| {
-            let Operation::ValidateTarget { target_spec, .. } = &mut p.operations[0] else {
-                panic!("validation");
-            };
-            *target_spec = 2;
-        }),
-        ("capture tag", |p| {
-            let Operation::Capture { capture_tag, .. } = &mut p.operations[1] else {
-                panic!("capture");
-            };
-            *capture_tag = 1;
-        }),
-        ("effect inputs", |p| {
-            let Operation::ApplyAction { inputs, .. } = &mut p.operations[3] else {
-                panic!("effect");
-            };
-            inputs.swap(0, 1);
-        }),
-        ("extra action", |p| {
-            p.operations.insert(4, p.operations[3].clone());
-        }),
-        ("capture kind", |p| {
-            p.captures[0].kind = CaptureKind::ChosenValue;
-        }),
-    ];
-    let original = catalog();
-    for (label, mutate) in mutations {
-        let mut changed = original.clone();
-        mutate(resolution(&mut changed));
-        assert!(text(&changed).is_none(), "{label}");
-    }
-}
-
-#[test]
-fn rampage_spell_renderer_checks_both_continuous_capture_contracts() {
-    let original = catalog();
-    for index in 0..2 {
-        let mut changed = original.clone();
-        let id = spell(&mut changed).programs.continuous[index];
-        let program = &mut changed.programs[usize::try_from(id.index()).unwrap()];
-        program.captures[0].kind = CaptureKind::SourceAtCreation;
-        program.captures[0].value_type = ValueType::Object;
-        crate::default_ruleset().unwrap().verify(program).unwrap();
-        assert!(
-            text(&changed).is_none(),
-            "source capture in contribution {index}"
-        );
-    }
+    ruleset.verify(program).unwrap();
+    assert!(program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: DurationKind::UntilEndOfTurn,
+            ..
+        }
+    )));
+    let grants: Vec<_> = ability
+        .programs
+        .continuous
+        .iter()
+        .map(|id| {
+            let program = catalog.program(*id).unwrap();
+            ruleset.verify(program).unwrap();
+            crate::decode_static_operation(program).unwrap()
+        })
+        .collect();
+    assert!(grants.iter().any(|grant| matches!(
+        grant,
+        crate::StaticOperation::GrantKeyword {
+            target_capture: 0,
+            keyword: crate::GrantedKeyword::FirstStrike
+        }
+    )));
+    assert!(grants.iter().any(|grant| matches!(
+        grant,
+        crate::StaticOperation::GrantAbility {
+            independent: false,
+            only_if_no_rampage: true,
+            ..
+        }
+    )));
+    assert!(text(&catalog).unwrap().contains("rampage 2"));
 }

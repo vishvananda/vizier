@@ -52,6 +52,7 @@ fn pure_aftermath(operations: &[Operation]) -> bool {
         | Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::ProposeEvent {
             kind: ProposalKind::LifeChange,
             ..

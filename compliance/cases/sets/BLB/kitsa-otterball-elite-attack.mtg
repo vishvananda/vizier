@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.kitsa-otterball-elite-attack";
+case = "Vigilance keeps Kitsa untapped and prowess does not apply to a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Kitsa, Otterball Elite"];
+covers = ["702.20b", "702.108a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16414460-11ce-481d-ab54-6f0e0ea7d83d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $o;
+  A attack [$card] at B;
+}

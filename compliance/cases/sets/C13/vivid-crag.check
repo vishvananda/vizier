@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$card.counter["charge"] = 2;
+$first.tapped = true;
+$second.tapped = true;
+$second.counter["charge"] = 1;
+stack.objects = [];
+$spell_white.zone = A.graveyard;
+$spell_red.zone = A.graveyard;
+B.life = 21;

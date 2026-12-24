@@ -5,8 +5,14 @@
   "collector_numbers": [
     "105"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.NEO.kami-of-terrible-secrets",
+    "set.NEO.kami-of-terrible-secrets-enchantment"
+  ]
 }

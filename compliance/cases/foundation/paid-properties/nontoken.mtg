@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.paid_properties.nontoken";
+case = "Korozda Guildmage creates one Saproling for each point of the creature’s toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "paid-properties"];
+covers = ["601.2h", "602.2b", "608.2h"];
+
+state {
+  card oracle "b209b4ae-ceba-4a98-b307-222d3c78f8a1" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $paid { owner = A; zone = battlefield; }
+  mana A = { black: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A activate $source ability printed 2 choosing { sacrifice = $paid; };
+}

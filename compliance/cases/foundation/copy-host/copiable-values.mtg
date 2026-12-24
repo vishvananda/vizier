@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.copy_host.copiable_values";
+case = "A token copy takes printed values, not counters or a pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copy-host", "persistence:copy-host-copiable-values"];
+covers = ["111.3", "122.1", "613.4c", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $original { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "dd6601c6-810d-4883-89d2-5d31419fb1cc" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $growth targeting $original hold;
+  A pass priority;
+  B pass priority;
+  A cast $spell targeting $original hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

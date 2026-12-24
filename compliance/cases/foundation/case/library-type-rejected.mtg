@@ -8,6 +8,7 @@ tags = ["foundation", "case", "solved", "library-top"];
 covers = ["719.2", "719.3a", "719.3b", "719.3c", "702.169"];
 
 state {
+  card "Mox Pearl" as $pearl_src { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   mana A = { colorless: 3, green: 2, white: 1 };
   card "Case of the Locked Hothouse" as $subject { owner = A; zone = A.hand; }

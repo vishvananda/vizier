@@ -5,8 +5,15 @@
   "collector_numbers": [
     "268"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.library_top.land_taken"
+  ],
+  "set_cases": [
+    "set.2X2.sensei-s-divining-top",
+    "set.2X2.sensei-s-divining-top-tapped",
+    "set.2X2.sensei-s-divining-top-untapped"
+  ]
 }

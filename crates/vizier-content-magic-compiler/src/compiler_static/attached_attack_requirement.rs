@@ -1,5 +1,4 @@
 //! Attached creature modifiers with an attack-each-combat requirement.
-use crate::{AbilityAst, EffectSpec, StaticPermanentEffect};
 
 #[cfg(test)]
 pub(crate) mod tests {
@@ -23,23 +22,21 @@ pub(crate) mod tests {
         let linked =
             crate::ruleset_for_cards(&base, std::slice::from_ref(&compiled)).expect("link Aura");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");
-        let ability = catalog
+        // Each part of the printed ability is one contribution.
+        let static_operations = catalog
             .abilities
             .iter()
-            .find(|ability| !ability.static_contributions.is_empty())
-            .expect("attached static contribution");
-        let contribution = ability.static_contributions.first().expect("contribution");
-        let static_operations = catalog
-            .static_operations(contribution.program)
-            .unwrap_or_else(|error| {
-                panic!(
-                    "typed static operations {error:?}: {:#?}",
-                    catalog.program(contribution.program)
-                )
-            });
+            .flat_map(|ability| &ability.static_contributions)
+            .flat_map(|contribution| {
+                catalog
+                    .static_operations(contribution.program)
+                    .expect("static operations")
+                    .to_vec()
+            })
+            .collect::<Vec<_>>();
         assert_eq!(
             static_operations,
-            &[
+            [
                 crate::StaticOperation::ModifyPowerToughness {
                     power: 3,
                     toughness: 3,
@@ -56,17 +53,6 @@ pub(crate) mod tests {
             oracle_text
         );
     }
-}
-
-pub(crate) fn require_each_combat() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector: super::attached_creature_selector(Vec::new()),
-            effects: vec![StaticPermanentEffect::RequireAttackEachCombatIfAble],
-        }),
-        "static.selected_permanent_effects",
-        "continuous.selected_permanent_effects",
-    )
 }
 
 #[cfg(test)]

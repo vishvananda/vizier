@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.oakhollow-village-mana";
+case = "The first ability gives the colorless mana that casts Sol Ring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Oakhollow Village"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "177b7fe4-8565-4631-b4d9-8b2b4282f3ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ring;
+}

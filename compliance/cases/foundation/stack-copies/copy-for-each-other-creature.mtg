@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.stack_copies.copy_for_each_other_creature";
+case = "Zada copies a spell once for each other creature that its caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-copy-for-each-other-creature"];
+covers = ["603.2", "707.10d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "9f7d5e1c-bf5b-4ab9-bd6e-2627b4d22b36" as $zada { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foreign { owner = B; controller = B; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $zada hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $zada choice 0 = [$two, $one];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

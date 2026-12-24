@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.mechanics3.library_exile_cost_empty";
+case = "An empty library cannot pay a cost that exiles its top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "activated-ability", "exile-cost"];
+covers = ["602.2b", "601.2h", "118.3"];
+
+state {
+  card oracle "b3baf498-3be7-4a22-8fed-806d8d8ac748" as $herbalist { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $herbalist ability printed 1;
+}

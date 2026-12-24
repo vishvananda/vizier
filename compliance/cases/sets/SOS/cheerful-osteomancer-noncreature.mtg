@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.cheerful-osteomancer-noncreature";
+case = "Raise Dead cannot return a card that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Cheerful Osteomancer // Raise Dead"];
+covers = ["722.3a", "115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fd01229f-1c4c-4ad1-bc6f-4023f24d8c71" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gy { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $gy;
+}

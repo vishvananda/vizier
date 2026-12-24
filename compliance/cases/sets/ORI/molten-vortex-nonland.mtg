@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ORI.molten-vortex-nonland";
+case = "A nonland card cannot be discarded for Molten Vortex";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Molten Vortex"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "da5ee877-143e-4f53-ad20-1bc527a8fff8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $nl { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B choosing { discard = $nl; };
+}

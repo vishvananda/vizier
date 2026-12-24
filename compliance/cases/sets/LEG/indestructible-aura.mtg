@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LEG.indestructible-aura";
+case = "Indestructible Aura prevents both spell damage and combat damage to its one target, and not the damage that creature deals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Indestructible Aura"];
+covers = ["615.1", "615.1a", "120.3e", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2 };
+  mana B = {};
+  card oracle "e10e8d56-bba6-412d-970e-c24969f32b5b" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $saved { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $saved;
+  A cast $bolt_1 targeting $saved;
+  A cast $bolt_2 targeting $other;
+  A attack [$saved] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $saved];
+}

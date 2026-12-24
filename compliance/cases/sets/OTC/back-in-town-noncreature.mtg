@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.OTC.back-in-town-noncreature";
+case = "Back in Town cannot return a noncreature Rogue card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Back in Town"];
+covers = ["107.3a", "601.2c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ce723db6-2a80-42a5-a176-cd322b4e1e27" as $card { owner = A; zone = hand; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $g1 { owner = A; zone = graveyard; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $g2 { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $g3 { owner = A; zone = graveyard; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $g4 { owner = A; zone = graveyard; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $g5 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "b58878ce-dd5a-4c43-882c-639de4f4a111" as $theft { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; target_group 1 = [$theft]; };
+}

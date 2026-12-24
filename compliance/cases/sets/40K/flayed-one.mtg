@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.40K.flayed-one";
+case = "Flayed One mills exactly three cards from its controller library on entry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Flayed One"];
+covers = ["603.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "899415fd-4164-42a5-a0c7-eef1967c5ec5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d5;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+}

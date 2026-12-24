@@ -123,49 +123,77 @@ pub(super) fn required_discard_count(
     let Some(player) = engine.active_player() else {
         return Ok(0);
     };
-    let count = match current_maximum(engine, player)? {
-        MaximumHandSize::Unlimited => 0,
-        MaximumHandSize::Fixed(maximum) => hand_size.saturating_sub(usize::from(maximum)),
-    };
+    let count =
+        current_maximum(engine, player)?.map_or(0, |maximum| hand_size.saturating_sub(maximum));
     u32::try_from(count).map_err(|_| EngineFault::ProgramEvaluation)
 }
 
-fn current_maximum(engine: &MagicEngine, player: PlayerId) -> Result<MaximumHandSize, EngineFault> {
-    Ok(engine
-        .live_static_restrictions()?
-        .into_iter()
-        .filter_map(|restriction| {
-            let StaticRestriction::MaximumHandSize {
-                player: subject,
-                maximum,
-            } = restriction.restriction
-            else {
-                return None;
-            };
-            player_matches(engine, restriction.source, subject, player).then_some((
+/// CR 613.11. The latest fixed or unlimited effect supersedes everything
+/// before it. Later adjustments commute, so two scans suffice without
+/// sorting the battlefield. None means the player has no maximum.
+fn current_maximum(engine: &MagicEngine, player: PlayerId) -> Result<Option<usize>, EngineFault> {
+    let restrictions = engine.live_static_restrictions()?;
+    let applicable = restrictions.iter().filter_map(|restriction| {
+        let StaticRestriction::MaximumHandSize {
+            player: subject,
+            maximum,
+        } = restriction.restriction
+        else {
+            return None;
+        };
+        player_matches(engine, restriction, subject, player).then_some((
+            (
                 restriction.timestamp,
                 restriction.source,
                 restriction.program,
-                maximum,
-            ))
-        })
-        .max_by_key(|(timestamp, source, program, _)| (*timestamp, *source, *program))
-        .map_or_else(
-            || MaximumHandSize::Fixed(format_maximum(engine, player)),
-            |(_, _, _, maximum)| maximum,
+            ),
+            maximum,
         ))
+    });
+    let latest = applicable
+        .clone()
+        .filter_map(|(order, maximum)| match maximum {
+            MaximumHandSize::Fixed(size) => Some((order, Some(size))),
+            MaximumHandSize::Unlimited => Some((order, None)),
+            MaximumHandSize::Adjust(_) => None,
+        })
+        .max_by_key(|(order, _)| *order);
+    let (since, base) = match latest {
+        Some((_, None)) => return Ok(None),
+        Some((order, Some(size))) => (Some(order), size),
+        None => (None, format_maximum(engine, player)),
+    };
+    let mut size = i64::from(base);
+    for (order, maximum) in applicable {
+        if let MaximumHandSize::Adjust(delta) = maximum
+            && since.is_none_or(|reset| order > reset)
+        {
+            size = size
+                .checked_add(i64::from(delta))
+                .ok_or(EngineFault::ProgramEvaluation)?;
+        }
+    }
+    // A negative maximum requires discarding the entire hand (CR 514.1).
+    usize::try_from(size.max(0))
+        .map(Some)
+        .map_err(|_| EngineFault::ProgramEvaluation)
 }
 
 fn player_matches(
     engine: &MagicEngine,
-    source: ObjectId,
+    live: &super::turn::LiveStaticRestriction,
     subject: StaticPlayerReference,
     player: PlayerId,
 ) -> bool {
+    let you = || live.you(engine.rules_query());
     match subject {
-        StaticPlayerReference::SourceController => engine.controller(source) == Some(player),
+        StaticPlayerReference::SourceController => you() == Some(player),
+        StaticPlayerReference::EachPlayer => true,
+        StaticPlayerReference::Opponents => you().is_some_and(|controller| {
+            super::query::players_are_opponents(&engine.state, controller, player)
+        }),
         StaticPlayerReference::ChosenPlayer => {
-            super::entry_values::chosen_player(&engine.state, source) == Some(player)
+            super::entry_values::chosen_player(&engine.state, live.source) == Some(player)
         }
     }
 }

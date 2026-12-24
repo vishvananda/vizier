@@ -6,10 +6,6 @@ pub(super) const GRANTED_ABILITY_CAPTURES: u16 = 2;
 pub(super) fn targeted_grant_ability_program(program: &vizier_rules::Program) -> bool {
     matches!(
         program.captures.as_slice(),
-        [capture]
-            if capture.tag == 0
-                && matches!((capture.kind, capture.value_type),
-                    (vizier_rules::CaptureKind::LockedTarget, vizier_rules::ValueType::Target)
-                    | (vizier_rules::CaptureKind::SourceAtCreation, vizier_rules::ValueType::Object))
+        [capture] if vizier_content_magic::continuous_group::grant_recipient(*capture)
     )
 }

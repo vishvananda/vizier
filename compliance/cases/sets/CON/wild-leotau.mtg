@@ -14,7 +14,7 @@ state {
   }
   card "Wild Leotau" as $paid_leotau { owner = B; controller = B; zone = battlefield; }
   card "Wild Leotau" as $sacrificed_leotau { owner = B; controller = B; zone = battlefield; }
-  mana B = { green: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

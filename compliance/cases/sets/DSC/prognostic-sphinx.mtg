@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSC.prognostic-sphinx";
+case = "Prognostic Sphinx discards to gain hexproof and tap, and another one scries 3 when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Prognostic Sphinx"];
+covers = ["702.11b", "602.2b", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92c470c9-1373-4f3a-9805-5e9613874793" as $card { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "92c470c9-1373-4f3a-9805-5e9613874793" as $second { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fodder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1;
+  }
+}
+
+actions {
+  A activate $second ability printed 2 choosing { discard = $fodder; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$c1];
+  A choose for $card choice 0 = ordered [$c3, $c2];
+}

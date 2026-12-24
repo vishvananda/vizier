@@ -766,8 +766,15 @@ impl<'a> ProgramDecoder<'a> {
         self.require_validated_target(*target)
     }
 
+    /// The single-target tap action, or the tap state proposal of a
+    /// node-lowered program. The action retires with the matchers that emit
+    /// it; until then class coverage reads both forms.
     pub(super) fn set_object_tapped(&self) -> Result<bool, RulesTextErrorKind> {
-        let [target, tapped] = self.action(ActionKind::SetObjectTapped)? else {
+        let inputs = match self.action(ActionKind::SetObjectTapped) {
+            Ok(inputs) => inputs,
+            Err(error) => self.proposal(ProposalKind::TapState).map_err(|_| error)?,
+        };
+        let [target, tapped] = inputs else {
             return Err(RulesTextErrorKind::InvalidProgramShape(
                 "object target and tapped state",
             ));
@@ -1393,6 +1400,13 @@ impl<'a> ProgramDecoder<'a> {
                 | Operation::ProposeEventWithResult { .. }
                 | Operation::NativeCall { .. }
                 | Operation::EmitContribution { .. }
+                | Operation::EmitSpellCostAdjustment { .. }
+                | Operation::ChangeSpell { .. }
+                | Operation::EmitPlayPermission { .. }
+                | Operation::EmitProtection { .. }
+                | Operation::EmitProhibition { .. }
+                | Operation::EmitGraveyardExile { .. }
+                | Operation::EmitDamageRule { .. }
                 | Operation::EmitRestriction { .. }
                 | Operation::ReplaceDamage { .. }
                 | Operation::If { .. }

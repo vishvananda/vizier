@@ -145,6 +145,7 @@ pub(super) fn target_groups(
         ordered: false,
         allow_repeated: false,
         candidate_partitions: Vec::new(),
+        relations: Vec::new(),
         legal_targets: legal_targets(engine.rules_query(), object),
     }])
 }

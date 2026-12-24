@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+B.life = 18;
+A.life = 20;
+$basic.zone = battlefield;
+$basic.tapped = true;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+battlefield.objects = [$card, $basic];
+stack.objects = [];

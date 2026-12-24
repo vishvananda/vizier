@@ -317,13 +317,16 @@ done <<<"$selected_cases"
 
 timing_directory=$(mktemp -d)
 timing_report="$timing_directory/focused-evidence.json"
-oracle_pack="$timing_directory/oracle-base.vzc"
+oracle_pack="$timing_directory/oracle-base"
 cleanup_timing_directory() {
-  rm -f "$timing_report" "$oracle_pack"
+  rm -rf "$timing_report" "$oracle_pack"
   rmdir "$timing_directory"
 }
 trap cleanup_timing_directory EXIT
-cp "$repository_root/fixtures/cardpacks/supported-playtest.vzc" "$oracle_pack"
+# The pack is a release directory; a checkout from before the switch has one artifact.
+published_pack="$repository_root/fixtures/cardpacks/supported-playtest"
+[[ -d $published_pack ]] || published_pack="$published_pack.vzc"
+cp -R "$published_pack" "$oracle_pack"
 "$adapter" --oracle-pack "$oracle_pack" check-published-pack
 evidence_case_arguments=()
 for passed_case in "${passed_cases[@]}"; do

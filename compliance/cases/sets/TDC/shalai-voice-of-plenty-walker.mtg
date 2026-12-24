@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.shalai-voice-of-plenty-walker";
+case = "Her controllers planeswalker has hexproof against an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Shalai, Voice of Plenty"];
+covers = ["702.11b", "115.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "a0c47ab6-dfb4-46ee-a3f7-9e1521b4bb4b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $first { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $first targeting $card;
+  B cast $second targeting $walker;
+}

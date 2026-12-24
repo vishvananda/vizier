@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.MSC.spectator-seating-one-opponent";
+case = "Spectator Seating enters tapped when its controller has only one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Spectator Seating"];
+covers = ["102.2", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "cf6d10ed-85c3-48f2-8ba0-2960e03b408b" as $played { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+}

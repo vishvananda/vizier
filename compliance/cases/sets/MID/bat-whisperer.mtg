@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MID.bat-whisperer";
+case = "Bat Whisperer makes a flying Bat only after an opponent has lost life this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Bat Whisperer"];
+covers = ["603.4", "603.6a", "111.1", "702.9b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, black: 2, green: 2, colorless: 7 };
+  mana B = {};
+  card oracle "f20f6da9-d678-486b-99f9-7121669fef81" as $first { owner = A; zone = hand; }
+  card oracle "f20f6da9-d678-486b-99f9-7121669fef81" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $self { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $them { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "80405d7a-f533-44bd-ac85-890476cf2b78" as $samut { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $self targeting A;
+  A cast $first;
+  A cast $them targeting B;
+  A cast $second;
+  A cast $lure targeting $created_token_1;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

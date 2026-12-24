@@ -1,6 +1,6 @@
 //! The printed kicker cost is a casting option, not a spell effect.
 
-use crate::{AbilityAst, EffectCondition, EffectRecipient, EffectSpec, NumberExpr};
+use crate::{EffectCondition, EffectRecipient, EffectSpec, NumberExpr};
 use std::collections::BTreeSet;
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
@@ -8,30 +8,6 @@ use vizier_rules::{
 };
 
 use vizier_content_text::syntax::{SyntaxForm, SyntaxFormRegistry};
-
-pub(crate) fn draw_instead(ordinary: u32, kicked: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Conditional {
-                condition: EffectCondition::SpellWasKicked,
-                effect: Box::new(EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(i64::from(kicked)),
-                    recipient: EffectRecipient::AbilityController,
-                })),
-                otherwise: Some(Box::new(EffectSpec::Primitive(
-                    crate::EffectPrimitive::Draw {
-                        count: NumberExpr::Constant(i64::from(ordinary)),
-                        recipient: EffectRecipient::AbilityController,
-                    },
-                ))),
-            }],
-            None,
-        ),
-        "spell.kicker_draw_instead",
-        "spell.kicker_draw_instead",
-    )
-}
 
 pub(super) fn lower_draw(spec: &crate::AbilitySpec) -> Option<Program> {
     let [

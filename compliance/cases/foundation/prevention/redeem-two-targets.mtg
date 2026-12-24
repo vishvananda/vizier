@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.prevention.redeem_two_targets";
+case = "Redeem prevents damage to both targeted creatures and not to a third creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention", "damage", "persistence:prevention-redeem-two-targets"];
+covers = ["115.1a", "601.2c", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c2032f88-a000-4ed2-a7e5-61d29723d45e" as $redeem { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 3 };
+}
+
+actions {
+  A cast $redeem choosing { target_group 1 = [$first, $second]; };
+  checkpoint;
+  A pass priority;
+  B cast $s1 targeting $first;
+  A pass priority;
+  B cast $s2 targeting $second;
+  A pass priority;
+  B cast $s3 targeting $third;
+}

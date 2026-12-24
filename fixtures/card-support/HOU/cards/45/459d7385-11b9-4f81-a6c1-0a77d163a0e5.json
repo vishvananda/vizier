@@ -5,8 +5,13 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.granted_abilities.afflict_equipment_destroyed"
+  ],
+  "set_cases": [
+    "set.HOU.dagger-of-the-worthy"
+  ]
 }

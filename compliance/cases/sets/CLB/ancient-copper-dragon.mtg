@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.ancient-copper-dragon";
+case = "Ancient Copper Dragon deals its six combat damage and creates as many Treasure tokens as the d20 shows, here seven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Ancient Copper Dragon"];
+seed = 54;
+covers = ["510.1b", "706.1a", "706.2", "603.2", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "48daee9d-ddaf-410f-8c3a-12fa1064ab56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

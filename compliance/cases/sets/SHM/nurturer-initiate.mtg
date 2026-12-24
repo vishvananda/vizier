@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.SHM.nurturer-initiate";
+case = "A green spell of any player lets the controller pay one to give a target creature plus one plus one, and declining gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Nurturer Initiate"];
+covers = ["603.2", "603.3d", "118.12", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { green: 2 };
+  card oracle "78064301-f81e-4737-9cfe-b1e8757d0dd6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $paid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $declined { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $g1 { owner = B; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $g2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $g1 hold;
+  A choose for $card choice 0 = $paid;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $g2 hold;
+  A choose for $card choice 0 = $declined;
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.targets3.total_mana_value_rejects_over";
+case = "Creature cards over the total are no legal answer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "sorcery", "illegal"];
+covers = ["202.3", "601.2c"];
+
+state {
+  card oracle "34a7026f-c6ca-4d89-8364-fd60fb613634" as $patch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $vanguard { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $patch choosing { target_group 1 = [$bears, $other]; };
+}

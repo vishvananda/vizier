@@ -80,6 +80,8 @@ pub enum RulesTextToken {
     Zone(AbilityZone),
     PlayerReference(PlayerReference, TermCase),
     Counter(CounterKind),
+    /// A color word or subtype that a display template spells.
+    Word(super::DisplayWord),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -170,6 +172,10 @@ impl RulesTextToken {
             Self::Zone(_) => RulesTextTokenKind::Zone,
             Self::PlayerReference(_, _) => RulesTextTokenKind::PlayerReference,
             Self::Counter(_) => RulesTextTokenKind::Counter,
+            Self::Word(word) => match word.value {
+                super::DisplayWordValue::Color(_) => RulesTextTokenKind::Color,
+                super::DisplayWordValue::Subtype(_) => RulesTextTokenKind::Subtype,
+            },
         }
     }
 
@@ -226,6 +232,7 @@ impl RulesTextToken {
                 write_term(output, player_text(*reference), *case);
             }
             Self::Counter(counter) => output.push_str(counter_text(*counter)),
+            Self::Word(word) => output.push_str(&word.text),
         }
         Ok(())
     }
@@ -426,6 +433,8 @@ pub enum SemanticTokenKind {
     CardType,
     Subtype,
     Expansion,
+    /// A color word with no spelling in the requested form.
+    Color,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

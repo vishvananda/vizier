@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.retrieve-the-esper";
+case = "Cast from hand Retrieve the Esper makes a 3/3 Robot Warrior without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Retrieve the Esper"];
+covers = ["111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9d6fdbd4-ba51-4df1-b383-9b709b36a8d7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

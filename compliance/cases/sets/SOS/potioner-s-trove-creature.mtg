@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.potioner-s-trove-creature";
+case = "Potioner's Trove cannot gain life when only a creature spell was cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Potioner's Trove"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d604c75e-9d81-49de-80bc-08f4ef3ee975" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d604c75e-9d81-49de-80bc-08f4ef3ee975" as $pay { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $pay ability printed 1 producing white;
+  A cast $dog;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.invoke-the-winds";
+case = "One Invoke the Winds takes and untaps a noncreature artifact and one a nonartifact creature, and the control lasts past the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Invoke the Winds"];
+covers = ["613.1b", "611.2a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 8, colorless: 2 };
+  mana B = {};
+  card oracle "721c3255-953c-49cd-a5dd-852c3d09eae4" as $first { owner = A; zone = hand; }
+  card oracle "721c3255-953c-49cd-a5dd-852c3d09eae4" as $second { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $first targeting $ring;
+  A cast $second targeting $crab;
+  A attack [] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

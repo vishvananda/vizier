@@ -117,12 +117,14 @@ impl CursorExecution for Cursor {
             |path| block_at(root, path),
             |frame| repeat_iteration(frame, registers),
             |cursor, frame| {
-                if let Some(effect) = frame.group.map(Group::finish).transpose()?.flatten() {
-                    let count = effects.len();
+                let Some(group) = frame.group else {
+                    return Ok(false);
+                };
+                let count = effects.len();
+                for effect in group.finish()? {
                     cursor.emit(effect, effects)?;
-                    return Ok(effects.len() != count);
                 }
-                Ok(false)
+                Ok(effects.len() != count)
             },
             invalid_cursor,
         )
@@ -250,6 +252,30 @@ impl CursorExecution for Cursor {
                         registers.remove(item.index);
                     }
                 }
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::RepeatProcess,
+                    ..
+                } => repeat_program(self, context.operations, state, None)?,
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::RepeatProcessCapped,
+                    inputs,
+                    ..
+                } => {
+                    let [runs] = inputs.as_slice() else {
+                        return Err(invalid_cursor());
+                    };
+                    let RuntimeValue::Int(runs) = require(registers, runs.index, ValueType::Int)?
+                    else {
+                        unreachable!("require checked the integer register type");
+                    };
+                    let runs = *runs;
+                    repeat_program(self, context.operations, state, Some(runs))?;
+                }
+                // It only marks where a repeat goes back to.
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::ProcessStart,
+                    ..
+                } => {}
                 Operation::Simultaneous { maximum, .. } => self.enter(
                     index,
                     Branch::Simultaneous,
@@ -269,7 +295,9 @@ impl CursorExecution for Cursor {
                         );
                     }
                 }
-                operation @ Operation::Choose { .. } => {
+                operation @ (Operation::Choose { .. }
+                | Operation::PayCost { .. }
+                | Operation::ChooseOutsideCard { .. }) => {
                     let count = effects.len();
                     if operation::evaluate_operation(
                         context.queries,
@@ -282,7 +310,7 @@ impl CursorExecution for Cursor {
                         self.terminate(registers)?;
                         return Ok(Stop::Complete);
                     }
-                    // A scalar decision has no answer until the engine retains
+                    // A decision has no answer until the engine retains
                     // this cursor and resumes it. Continuing would let the
                     // pending placeholder reach a typed consumer.
                     if effects.len() != count {
@@ -291,6 +319,18 @@ impl CursorExecution for Cursor {
                 }
                 _ => {
                     let count = effects.len();
+                    // These results exist only after the cursor commits.
+                    if !mode.pauses()
+                        && let Operation::ProposeEventWithResult {
+                            kind:
+                                kind @ (vizier_rules::ProposalKind::CounterChange
+                                | vizier_rules::ProposalKind::CreateToken
+                                | vizier_rules::ProposalKind::CreateTokenCopy),
+                            ..
+                        } = operation
+                    {
+                        return Err(EvaluationError::UnsupportedProposal(*kind));
+                    }
                     let originals = super::text_words::substitute_operands(
                         context.queries,
                         context.operations,
@@ -330,6 +370,78 @@ impl CursorExecution for Cursor {
             }
         }
     }
+}
+
+/// Go back to the start of the process (rule 608.2c): the start of the
+/// program, or its `ProcessStart` mark. The captures stay, so the next pass
+/// reads what this one recorded and writes it again; the discard record names
+/// only the cards of one pass. A process with `runs` stops after that many
+/// passes, and the instructions after it follow. A process that never ends is
+/// a draw (rule 104.4b), and the bound refuses it. The work is linear in the
+/// program.
+fn repeat_program(
+    cursor: &mut Cursor,
+    root: &[Operation],
+    state: &mut EvaluationState,
+    runs: Option<i64>,
+) -> Result<(), EvaluationError> {
+    // A group or a loop holds values that a restart would drop.
+    if cursor
+        .frames
+        .iter()
+        .any(|frame| frame.group.is_some() || frame.iteration.is_some())
+    {
+        return Err(invalid_cursor());
+    }
+    let done = match state.captures.get(&vizier_rules::REPEAT_COUNT_CAPTURE) {
+        Some(RuntimeValue::Int(done)) => *done,
+        None => 0,
+        Some(_) => return Err(invalid_cursor()),
+    };
+    if runs.is_some_and(|runs| done.saturating_add(1) >= runs) {
+        return Ok(());
+    }
+    if done >= i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) - 1 {
+        return Err(EvaluationError::UnsupportedOperation(
+            "a process repeated past its bound",
+        ));
+    }
+    state.captures.insert(
+        vizier_rules::REPEAT_COUNT_CAPTURE,
+        RuntimeValue::Int(done + 1),
+    );
+    state
+        .captures
+        .remove(&vizier_rules::DISCARDED_CARDS_CAPTURE);
+    state
+        .captures
+        .remove(&vizier_rules::DISCARDED_COUNT_CAPTURE);
+    // A loop gathers its sets for one pass. The amounts of each player add up
+    // over the passes.
+    state.captures.retain(|tag, _| {
+        *tag == vizier_rules::TALLIED_PLAYERS_CAPTURE
+            || !vizier_rules::choice_prefix::gathered_capture(*tag)
+    });
+    let start = root
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::ProcessStart,
+                    ..
+                }
+            )
+        })
+        .map_or(0, |mark| mark + 1);
+    // What the instructions before a mark found stays found.
+    if start == 0 {
+        state.invalid_registers.clear();
+        state.validated_targets.clear();
+    }
+    cursor.frames.clear();
+    cursor.root_next = u32::try_from(start).map_err(|_| invalid_cursor())?;
+    Ok(())
 }
 
 fn repeat_iteration(
@@ -446,6 +558,18 @@ impl Continuation {
             .ok()
             .and_then(|index| block.get(index))
             .ok_or_else(invalid_cursor)
+    }
+
+    /// The operation that the cursor ran last, in its innermost open block.
+    pub(in crate::game) fn previous_instruction<'a>(
+        &self,
+        program: &'a Program,
+    ) -> Option<&'a Operation> {
+        let (block, next) = match self.cursor.frames.last() {
+            Some(frame) => (block_at(&program.operations, &frame.path).ok()?, frame.next),
+            None => (program.operations.as_slice(), self.cursor.root_next),
+        };
+        block.get(usize::try_from(next).ok()?.checked_sub(1)?)
     }
 
     pub(in crate::game) fn new(

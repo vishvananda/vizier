@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GNT.cruel-revival";
+case = "Cruel Revival destroys a regenerated non-Zombie creature and returns a Zombie card from your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Cruel Revival"];
+covers = ["701.8a", "701.19c", "601.2c", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = { green: 1 };
+  card oracle "836d074a-8888-42a0-8dce-11ffce00d2f5" as $card { owner = A; zone = hand; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $back { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $notz { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$boa]; target_group 2 = [$back]; };
+  A pass priority;
+  B activate $boa ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

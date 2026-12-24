@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DSC.demolisher-spawn-three-types";
+case = "With three card types an attacking Demolisher Spawn pumps nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Demolisher Spawn"];
+covers = ["702.10b", "702.19b", "603.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "17bdd827-2e89-4559-939a-fc5c153189ed" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g2 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$block -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$block: 2, B: 5];
+}

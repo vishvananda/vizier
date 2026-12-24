@@ -6,8 +6,13 @@
     "217",
     "365"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.SOS.quandrix-charm"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOC.pelargir-survivor";
+case = "The mana of Pelargir Survivor pays for an instant and for a sorcery in two different colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Pelargir Survivor"];
+covers = ["106.6", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ce0b3c22-3f77-4a6c-a126-9ed3c06b4482" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ce0b3c22-3f77-4a6c-a126-9ed3c06b4482" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $crime targeting B;
+  B choose for $crime choice 0 = $theirs;
+}

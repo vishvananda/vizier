@@ -5,8 +5,16 @@
   "collector_numbers": [
     "221"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.modifier_and_tap.reach_block"
+  ],
+  "set_cases": [
+    "set.CMM.fiendlash",
+    "set.CMM.fiendlash-creature",
+    "set.CMM.fiendlash-creature-legal",
+    "set.CMM.fiendlash-reach"
+  ]
 }

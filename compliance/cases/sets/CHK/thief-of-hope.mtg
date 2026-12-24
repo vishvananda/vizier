@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.CHK.thief-of-hope";
+case = "Thief of Hope drains for an Arcane spell and for a Spirit spell, not for another creature spell, and soulshift returns a Spirit card of mana value two when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Thief of Hope"];
+covers = ["603.2", "119.3", "702.46a", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "d3fa1320-9e95-437a-aa36-102a2722fc42" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spirit { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $guardian { owner = A; zone = graveyard; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $spirit;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $other;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $guardian;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

@@ -6,8 +6,26 @@ use super::{
 
 pub const SNEAK_CAST: super::RuleTag = super::RuleTag(70_190);
 
+/// An offered cost is the one alternative cost of its spell (CR 118.9a).
+fn offered_alone(choices: &StackChoices) -> bool {
+    choices.offered.is_none()
+        || (!choices.web_slinging
+            && !choices.surged.is_paid()
+            && !choices.emerged.is_paid()
+            && !choices.evoked
+            && choices.prowl == super::ProwlCost::Unpaid
+            && choices.spectacle == super::SpectacleCost::Unpaid
+            && choices.freerunning == super::FreerunningCost::Unpaid
+            && choices.blitzed == super::BlitzCost::Unpaid
+            && choices.warped == super::WarpCost::Unpaid
+            && choices.dashed == super::DashCost::Unpaid
+            && choices.sneak.is_none()
+            && choices.collect_evidence.is_none())
+}
+
 pub(super) fn valid_shape(choices: &StackChoices) -> bool {
     super::prowl::valid_shape(choices)
+        && offered_alone(choices)
         && (!choices.web_slinging
             || (choices.prowl == super::ProwlCost::Unpaid
                 && !choices.evoked

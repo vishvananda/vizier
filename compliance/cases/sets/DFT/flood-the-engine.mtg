@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DFT.flood-the-engine";
+case = "The Aura taps a creature and a Vehicle, removes their abilities and keeps both tapped through the untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Flood the Engine"];
+covers = ["303.4a", "603.6a", "613.1f", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "e16e2199-d821-49fd-94a0-30ecebd8bd4c" as $card { owner = A; zone = hand; }
+  card oracle "e16e2199-d821-49fd-94a0-30ecebd8bd4c" as $card2 { owner = A; zone = hand; }
+  card oracle "b34601d2-2aeb-4649-9d73-d0895611bd69" as $scion { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting $scion;
+  A cast $card2 targeting $boat;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLA.hakoda-selfless-commander-ally";
+case = "Hakoda lets an Ally creature be cast from the top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Hakoda, Selfless Commander"];
+covers = ["601.2a", "401.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de3a469a-e38b-456b-994d-abec1b010e42" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $top; }
+}
+
+actions {
+  A activate $u ability printed 1;
+  A cast $top;
+}

@@ -1,0 +1,11 @@
+legal;
+A.cards_drawn = 1;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$card.tapped = true;
+$created_token_1.controller = B;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Zombie"];
+battlefield.objects = [$card, $m1, $m2, $created_token_1, $created_token_2];

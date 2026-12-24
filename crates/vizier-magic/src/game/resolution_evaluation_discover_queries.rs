@@ -93,6 +93,7 @@ impl<'a> Queries<'a> {
             | TargetPredicate::CreatureOrPlaneswalker
             | TargetPredicate::PlayerOrPlaneswalker
             | TargetPredicate::PlayerAttackedThisTurn
+            | TargetPredicate::PlayerHolding { .. }
             | TargetPredicate::OpponentPlayer
             | TargetPredicate::OpponentPlayerOrPlaneswalker
             | TargetPredicate::Spell
@@ -108,6 +109,7 @@ impl<'a> Queries<'a> {
             | TargetPredicate::PermanentTypes(_)
             | TargetPredicate::SnowLand
             | TargetPredicate::ActivatedOrTriggeredAbility
+            | TargetPredicate::StackObject(_)
             | TargetPredicate::ActivatedAbilityFromSourceTypes(_)
             | TargetPredicate::SpellTargetingSourceControllerPermanent { .. }
             | TargetPredicate::SpellCharacteristics { .. }
@@ -116,6 +118,9 @@ impl<'a> Queries<'a> {
             | TargetPredicate::BlockingCreature
             | TargetPredicate::BlockingCreatureControlledBy(_)
             | TargetPredicate::SameController(_)
+            | TargetPredicate::SameOwner(_)
+            | TargetPredicate::UpToCount { .. }
+            | TargetPredicate::Related { .. }
             | TargetPredicate::BlockedAttackingCreature
             | TargetPredicate::CreatureBlockedBySource
             | TargetPredicate::CreatureBlockingOrBlockedBySource
@@ -139,6 +144,8 @@ impl<'a> Queries<'a> {
             | TargetPredicate::PermanentCharacteristics { .. }
             | TargetPredicate::WhiteEnchantmentWithoutCumulativeUpkeep
             | TargetPredicate::PermanentWithoutKeyword { .. }
+            | TargetPredicate::ObjectMatching { .. }
+            | TargetPredicate::SpellOrPermanentMatching { .. }
             | TargetPredicate::SourceControllerPermanentTypes(_)
             | TargetPredicate::PermanentAttachedToTypes { .. }
             | TargetPredicate::PermanentTypesMatchingTarget { .. }
@@ -163,6 +170,7 @@ impl<'a> Queries<'a> {
             | TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
             | TargetPredicate::SourceControllerZoneCardsWithTypesAndManaValue { .. }
             | TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+            | TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue
             | TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
             | TargetPredicate::CapturedCombatDamageGraveyardSpell
             | TargetPredicate::CapturedDamageRecipientCreature
@@ -200,6 +208,7 @@ impl<'a> Queries<'a> {
             | ProgramEffect::RevealObjects { .. }
             | ProgramEffect::RecordChosenValue { .. }
             | ProgramEffect::ValueChoice { .. }
+            | ProgramEffect::ManaPayment(_)
             | ProgramEffect::ConsultLibraryForNamedCard { .. }
             | ProgramEffect::Damage { .. }
             | ProgramEffect::DamageCannotBePreventedOrRedirectedIfCreature { .. }
@@ -219,6 +228,9 @@ impl<'a> Queries<'a> {
             | ProgramEffect::DrawRevealDiscardUnlessCardTypes { .. }
             | ProgramEffect::ResolveRandomBinaryOutcome { .. }
             | ProgramEffect::SampleFixedCoinBatch { .. }
+            | ProgramEffect::RollDie { .. }
+            | ProgramEffect::RollDice { .. }
+            | ProgramEffect::FlipCoins { .. }
             | ProgramEffect::SampleUncalledCoinsPerObject { .. }
             | ProgramEffect::StartCalledCoinSeries { .. }
             | ProgramEffect::RequireSourceAttackAtRandomOpponent { .. }
@@ -231,6 +243,8 @@ impl<'a> Queries<'a> {
             | ProgramEffect::AttachedObjectDestructionPayment { .. }
             | ProgramEffect::CopyStackObject { .. }
             | ProgramEffect::CopyTargetSpell { .. }
+            | ProgramEffect::CopyStackObjectForEach { .. }
+            | ProgramEffect::CopyResolvingSpell { .. }
             | ProgramEffect::BecomeCopyOfTarget { .. }
             | ProgramEffect::Destroy { .. }
             | ProgramEffect::ZoneMoveThen { .. }
@@ -259,6 +273,7 @@ impl<'a> Queries<'a> {
             | ProgramEffect::ChooseTappedState { .. }
             | ProgramEffect::PhaseOutUntilSourceLeaves { .. }
             | ProgramEffect::ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps { .. }
+            | ProgramEffect::ExileSetUntilSourceLeaves { .. }
             | ProgramEffect::ExileGroupUntilNextEndStep { .. }
             | ProgramEffect::ReturnDelayedExileGroup { .. }
             | ProgramEffect::ImprintExiledTarget { .. }
@@ -275,6 +290,7 @@ impl<'a> Queries<'a> {
             | ProgramEffect::CopyObjectWithBaseStats { .. }
             | ProgramEffect::CreateCopyToken { .. }
             | ProgramEffect::CreateContinuousEffect { .. }
+            | ProgramEffect::EntryContinuousEffect { .. }
             | ProgramEffect::AttachmentContinuousEffect { .. }
             | ProgramEffect::CreateReplacementEffect { .. }
             | ProgramEffect::RestrictObjectUntap { .. }
@@ -282,7 +298,10 @@ impl<'a> Queries<'a> {
             | ProgramEffect::ProgramForObjectControllerSchedule { .. }
             | ProgramEffect::ScheduleCancellableProgram { .. }
             | ProgramEffect::CreateDelayedTriggeredAbility { .. }
+            | ProgramEffect::ChangeSpell(_)
             | ProgramEffect::CreateRuleEffect { .. }
+            | ProgramEffect::ForbidDamagePrevention { .. }
+            | ProgramEffect::GrantPlay(_)
             | ProgramEffect::CreatePreventionShield { .. }
             | ProgramEffect::PreventionShieldWithCounterRider { .. }
             | ProgramEffect::PreventControllerDamageFromFlyingCreatures
@@ -312,10 +331,13 @@ impl<'a> Queries<'a> {
             | ProgramEffect::CreateObjectCombatDamagePrevention { .. }
             | ProgramEffect::CreateSourceCombatDamagePrevention { .. }
             | ProgramEffect::CreateObjectDamagePrevention { .. }
+            | ProgramEffect::CreateDamageEffect(_)
+            | ProgramEffect::ChooseDamageSource { .. }
+            | ProgramEffect::CreateDepartureExileReplacement { .. }
             | ProgramEffect::DealSacrificedCreaturesPowerDamageAndExile { .. }
             | ProgramEffect::PreventPlayerDamageFromAttackingCreaturesWithoutFlying { .. }
             | ProgramEffect::ReassignDefendingBlocker { .. }
-            | ProgramEffect::ReassignSpellTarget { .. }
+            | ProgramEffect::RetargetStackObject { .. }
             | ProgramEffect::AttachTargetToTarget { .. }
             | ProgramEffect::ReversibleAuraForm { .. }
             | ProgramEffect::AttachSourceToTarget { .. }
@@ -326,6 +348,7 @@ impl<'a> Queries<'a> {
             | ProgramEffect::Haunt { .. }
             | ProgramEffect::ResourcePayment(_)
             | ProgramEffect::DrawCast { .. }
+            | ProgramEffect::OfferPlays { .. }
             | ProgramEffect::ExileTopAndPlay { .. }
             | ProgramEffect::AttackingCopies { .. }
             | ProgramEffect::DestroyWithResult { .. }
@@ -339,6 +362,9 @@ impl RuntimeQueries for Queries<'_> {
         ability: vizier_content_magic::AbilityDefId,
     ) -> Option<Vec<TargetRef>> {
         (ability == self.definition).then(|| self.target.clone().into_iter().collect())
+    }
+    fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        self.query.cards_exiled_with(source)
     }
     fn controlled_basic_land_count(
         &self,
@@ -367,6 +393,14 @@ impl RuntimeQueries for Queries<'_> {
     fn players_in_turn_order(&self) -> Vec<PlayerId> {
         self.query.players_in_turn_order()
     }
+    fn object_payable_mana_cost(
+        &self,
+        object: &ObjectReference,
+    ) -> Option<Vec<crate::state::ManaRequirement>> {
+        let mut reference = object.clone();
+        self.query.resume_information_reference(&mut reference)?;
+        self.query.object_payable_mana_cost(&reference)
+    }
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         {
             let mut reference = object.clone();
@@ -391,6 +425,40 @@ impl RuntimeQueries for Queries<'_> {
     fn object_characteristic_count(&self, object: &ObjectReference, selector: i64) -> Option<i64> {
         self.query.object_characteristic_count(object, selector)
     }
+    fn opponent_count(&self, player: PlayerId) -> Option<i64> {
+        RuntimeQueries::opponent_count(&self.query, player)
+    }
+    fn players_in_scope(
+        &self,
+        reference: PlayerId,
+        scope: vizier_rules::PlayerScope,
+    ) -> Option<Vec<PlayerId>> {
+        self.query.players_in_scope(reference, scope)
+    }
+    fn player_measure(
+        &self,
+        player: PlayerId,
+        measure: vizier_rules::PlayerMeasure,
+    ) -> Option<i64> {
+        self.query.player_measure(player, measure)
+    }
+    fn player_fact(&self, player: PlayerId, fact: vizier_rules::PlayerFact) -> Option<i64> {
+        self.query.player_fact(player, fact)
+    }
+    fn moves_this_turn(
+        &self,
+        moves: vizier_rules::HistoryMoveQuery,
+        predicate: Option<&vizier_rules::ObjectPredicate>,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<i64> {
+        self.query
+            .moves_this_turn(moves, predicate, inputs, substitutions)
+    }
+    fn player_starting_life(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_starting_life(player)
+    }
+
     fn player_life_total(&self, player: PlayerId) -> Option<i64> {
         self.query.player_life_total(player)
     }
@@ -401,6 +469,58 @@ impl RuntimeQueries for Queries<'_> {
     fn player_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
         self.query.player_damage_this_turn(player)
     }
+    fn object_is_modified(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        self.query.object_is_modified(object)
+    }
+    fn object_has_state(
+        &self,
+        object: &crate::state::ObjectReference,
+        fact: vizier_rules::ObjectStateFact,
+    ) -> Option<bool> {
+        self.query.object_has_state(object, fact)
+    }
+    fn object_stack_fact(
+        &self,
+        object: &crate::state::ObjectReference,
+        fact: vizier_rules::StackFact,
+    ) -> Option<bool> {
+        self.query.object_stack_fact(object, fact)
+    }
+    fn object_ability_source(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<Option<crate::state::ObjectReference>> {
+        self.query.object_ability_source(object)
+    }
+    fn object_stack_targets(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<crate::game::evaluator::StackTargets> {
+        self.query.object_stack_targets(object)
+    }
+    fn object_was_damaged_by(
+        &self,
+        object: &crate::state::ObjectReference,
+        source: &crate::state::ObjectReference,
+    ) -> Option<bool> {
+        self.query.object_was_damaged_by(object, source)
+    }
+    fn object_damaged_player(
+        &self,
+        object: &crate::state::ObjectReference,
+        player: vizier_core::PlayerId,
+    ) -> Option<bool> {
+        self.query.object_damaged_player(object, player)
+    }
+    fn object_cast_origin(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<Option<crate::game::evaluator::CastOriginRead>> {
+        self.query.object_cast_origin(object)
+    }
+    fn object_reference_has_counter(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        self.query.object_reference_has_counter(object)
+    }
     fn object_reference_counter_count(
         &self,
         object: &crate::state::ObjectReference,
@@ -409,11 +529,20 @@ impl RuntimeQueries for Queries<'_> {
         self.query
             .object_reference_counter_count(object, counter_kind)
     }
+    fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
+        self.query.spell_announced_x(object)
+    }
+    fn damage_until_lethal(&self, target: &TargetRef, source: &ObjectReference) -> Option<i64> {
+        self.query.damage_until_lethal(target, source)
+    }
     fn object_counter_count(&self, target: &TargetRef, counter_kind: i64) -> Option<i64> {
         self.query.object_counter_count(target, counter_kind)
     }
     fn player_gained_life_this_turn(&self, player: PlayerId) -> Option<bool> {
         self.query.player_gained_life_this_turn(player)
+    }
+    fn player_life_gained_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_life_gained_this_turn(player)
     }
     fn player_permanent_left_battlefield_this_turn(&self, player: PlayerId) -> Option<bool> {
         self.query
@@ -421,6 +550,15 @@ impl RuntimeQueries for Queries<'_> {
     }
     fn void_condition(&self) -> Option<bool> {
         self.query.void_condition()
+    }
+
+    fn filtered_creature_deaths_this_turn(
+        &self,
+        player: vizier_core::PlayerId,
+        filter: vizier_rules::CreatureDeathFilter,
+    ) -> Option<i64> {
+        self.query
+            .filtered_creature_deaths_this_turn(player, filter)
     }
 
     fn creatures_died_this_turn(&self) -> Option<i64> {

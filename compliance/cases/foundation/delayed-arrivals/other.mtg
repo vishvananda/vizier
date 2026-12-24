@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.other";
+case = "Abuelo cannot exile itself as the other target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals"];
+covers = ["400.7", "603.7", "603.7c", "608.2c", "115.1c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  card oracle "eaa9baac-72f2-4bde-9146-860878d9860b" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $source ability printed 2 targeting $source;
+}

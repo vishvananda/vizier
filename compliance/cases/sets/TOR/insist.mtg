@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TOR.insist";
+case = "Insist stops the counter of the next creature spell only and draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Insist"];
+covers = ["101.2", "701.6a", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4 };
+  mana B = { blue: 4 };
+  card oracle "518684d9-467a-4936-a3d9-17d23db4622c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $second { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter1 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+  A cast $first hold;
+  A pass priority;
+  B cast $counter1 targeting $first;
+  A cast $second hold;
+  A pass priority;
+  B cast $counter2 targeting $second;
+}

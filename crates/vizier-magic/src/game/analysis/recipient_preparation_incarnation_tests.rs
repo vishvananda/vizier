@@ -163,7 +163,7 @@ fn phased_fixture(opponent: &str, kind: &str) -> Fixture {
         .engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|activation| activation.mana_kind == Some(ManaKind::Green))
+        .find(|activation| activation.mana_kind == Some(ManaKind::Green.into()))
         .unwrap();
     driver.commit(
         &mut fixture.engine,

@@ -8,6 +8,7 @@ tags = ["foundation", "saddle"];
 covers = ["702.171a", "702.171b", "702.171c", "602.2b", "603.2"];
 
 state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   mana A = { blue: 1 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

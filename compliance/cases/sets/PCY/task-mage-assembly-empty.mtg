@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PCY.task-mage-assembly-empty";
+case = "Killing the last creature with the ability makes the enchantment sacrifice itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Task Mage Assembly"];
+covers = ["603.8", "701.21a", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "dfbbfbe1-d6c1-4b5b-8d09-949d70b9ff42" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $trader;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "137"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.CLB.nefarious-imp",
+    "set.CLB.nefarious-imp-blocked",
+    "set.CLB.nefarious-imp-two",
+    "set.CLB.nefarious-imp-unblocked"
+  ]
 }

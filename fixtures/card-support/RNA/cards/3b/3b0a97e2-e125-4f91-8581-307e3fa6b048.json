@@ -5,8 +5,14 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.static_count.creatures_with_keyword"
+  ],
+  "set_cases": [
+    "set.RNA.gatebreaker-ram",
+    "set.RNA.gatebreaker-ram-one"
+  ]
 }

@@ -6,7 +6,14 @@
     "125"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.POR.fire-dragon",
+    "set.POR.fire-dragon-flyblock",
+    "set.POR.fire-dragon-ground"
+  ]
 }

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.mirran-bardiche";
+case = "Mirran Bardiche gives plus two plus one and vigilance to the equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Mirran Bardiche"];
+covers = ["702.163a", "702.6a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 7 };
+  mana B = {};
+  card oracle "1fd04d9e-cf89-49ba-a932-5d278f65bf77" as $first { owner = A; zone = hand; }
+  card oracle "1fd04d9e-cf89-49ba-a932-5d278f65bf77" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A activate $second ability printed 3 targeting $bearer;
+  A attack [$bearer] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

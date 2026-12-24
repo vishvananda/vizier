@@ -43,7 +43,6 @@ pub(super) use pump::{render_pump, render_regenerate, render_regeneration_rider}
 
 #[path = "action_render_object_set.rs"]
 mod object_set;
-pub(crate) use object_set::decode_controlled_pump;
 pub(super) use object_set::{
     render_complete_pump as render_complete_object_set_pump,
     render_keyword as render_object_set_keyword, render_program as render_object_set_pump_program,

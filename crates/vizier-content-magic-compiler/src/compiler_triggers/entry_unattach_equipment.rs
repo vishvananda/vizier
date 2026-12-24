@@ -1,5 +1,7 @@
+#[cfg(test)]
 use crate::{AbilityAst, EffectSpec};
 
+#[cfg(test)]
 pub(crate) fn unattach_equipment() -> (AbilityAst, &'static str, &'static str) {
     (
         super::source_entry_trigger_ast(None, None, vec![EffectSpec::DetachAttachedObject]),

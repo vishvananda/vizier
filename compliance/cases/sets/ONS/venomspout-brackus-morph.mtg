@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.venomspout-brackus-morph";
+case = "Venomspout Brackus is cast face down and turned face up for its morph cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Venomspout Brackus"];
+covers = ["702.37a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "e12f00f4-89f2-4d1d-94cf-460945d80a4e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

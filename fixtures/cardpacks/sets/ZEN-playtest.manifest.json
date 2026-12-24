@@ -1,392 +1,1142 @@
 {
+  "-7": {
+    "name": "Wolf Token",
+    "cost": "",
+    "type": "Token Creature — Wolf",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Kor Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Kor Soldier",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Illusion Token",
+    "cost": "",
+    "type": "Token Creature — Illusion",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Bird Token",
+    "cost": "",
+    "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Beast Token",
+    "cost": "",
+    "type": "Token Creature — Beast",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Angel Token",
+    "cost": "",
+    "type": "Token Creature — Angel",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Guul Draz Vampire",
+    "cost": "B",
+    "type": "Creature — Vampire Rogue",
+    "rules_text": "As long as an opponent has 10 or less life, this creature gets +2/+1 and has intimidate."
+  },
+  "1": {
     "name": "Welkin Tern",
     "cost": "1U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nThis creature can block only creatures with flying."
   },
-  "1": {
+  "2": {
     "name": "Zendikar Farguide",
     "cost": "4G",
     "type": "Creature — Elemental",
     "rules_text": "Forestwalk"
   },
-  "2": {
+  "3": {
     "name": "Kazandu Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {G}."
   },
-  "3": {
+  "4": {
+    "name": "Oran-Rief Recluse",
+    "cost": "2G",
+    "type": "Creature — Spider",
+    "rules_text": "Kicker {2}{G}\nReach\nWhen this creature enters, if it was kicked, destroy target creature with flying."
+  },
+  "5": {
     "name": "Spidersilk Net",
     "cost": "0",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +0/+2 and has reach.\nEquip {2}"
   },
-  "4": {
+  "6": {
+    "name": "Kor Skyfisher",
+    "cost": "1W",
+    "type": "Creature — Kor Soldier",
+    "rules_text": "Flying\nWhen this creature enters, return a permanent you control to its owner's hand."
+  },
+  "7": {
+    "name": "Beast Hunt",
+    "cost": "3G",
+    "type": "Sorcery",
+    "rules_text": "Reveal the top three cards of your library. Put all creature cards revealed this way into your hand and the rest into your graveyard."
+  },
+  "8": {
     "name": "Demolish",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact or land."
   },
-  "5": {
+  "9": {
     "name": "Kraken Hatchling",
     "cost": "U",
     "type": "Creature — Kraken",
     "rules_text": ""
   },
-  "6": {
+  "10": {
     "name": "Magma Rift",
     "cost": "2R",
     "type": "Sorcery",
     "rules_text": "As an additional cost to cast this spell, sacrifice a land.\nMagma Rift deals 5 damage to target creature."
   },
-  "7": {
+  "11": {
+    "name": "Misty Rainforest",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Forest or Island card, put it onto the battlefield, then shuffle."
+  },
+  "12": {
     "name": "Nimbus Wings",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +1/+2 and has flying."
   },
-  "8": {
+  "13": {
     "name": "Pillarfield Ox",
     "cost": "3W",
     "type": "Creature — Ox",
     "rules_text": ""
   },
-  "9": {
+  "14": {
+    "name": "Seismic Shudder",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Seismic Shudder deals 1 damage to each creature without flying."
+  },
+  "15": {
+    "name": "Nissa Revane",
+    "cost": "2GG",
+    "type": "Legendary Planeswalker — Nissa",
+    "rules_text": "+1: Search your library for a card named Nissa's Chosen, put it onto the battlefield, then shuffle.\n+1: You gain 2 life for each Elf you control.\n−7: Search your library for any number of Elf creature cards, put them onto the battlefield, then shuffle."
+  },
+  "16": {
+    "name": "Beastmaster Ascension",
+    "cost": "2G",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control attacks, you may put a quest counter on this enchantment.\nAs long as this enchantment has seven or more quest counters on it, creatures you control get +5/+5."
+  },
+  "17": {
+    "name": "Baloth Cage Trap",
+    "cost": "3GG",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent had an artifact enter the battlefield under their control this turn, you may pay {1}{G} rather than pay this spell's mana cost.\nCreate a 4/4 green Beast creature token."
+  },
+  "18": {
+    "name": "Arrow Volley Trap",
+    "cost": "3WW",
+    "type": "Instant — Trap",
+    "rules_text": "If four or more creatures are attacking, you may pay {1}{W} rather than pay this spell's mana cost.\nArrow Volley Trap deals 5 damage divided as you choose among any number of target attacking creatures."
+  },
+  "19": {
     "name": "Kazandu Blademaster",
     "cost": "WW",
     "type": "Creature — Human Soldier Ally",
     "rules_text": "First strike, Vigilance\nWhenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "10": {
+  "20": {
+    "name": "Ob Nixilis, the Fallen",
+    "cost": "3BB",
+    "type": "Legendary Creature — Demon",
+    "rules_text": "Landfall — Whenever a land you control enters, you may have target player lose 3 life. If you do, put three +1/+1 counters on Ob Nixilis."
+  },
+  "21": {
     "name": "Aether Figment",
     "cost": "1U",
     "type": "Creature — Illusion",
     "rules_text": "Kicker {3}\nIf this creature was kicked, it enters with two +1/+1 counters on it.\nThis creature can't be blocked."
   },
-  "11": {
+  "22": {
+    "name": "Adventuring Gear",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Landfall — Whenever a land you control enters, equipped creature gets +2/+2 until end of turn.\nEquip {1}"
+  },
+  "23": {
+    "name": "Hedron Scrabbler",
+    "cost": "2",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Landfall — Whenever a land you control enters, this creature gets +1/+1 until end of turn."
+  },
+  "24": {
     "name": "Crypt Ripper",
     "cost": "2BB",
     "type": "Creature — Shade",
     "rules_text": "Haste\n{B}: This creature gets +1/+1 until end of turn."
   },
-  "12": {
+  "25": {
+    "name": "Kor Aeronaut",
+    "cost": "WW",
+    "type": "Creature — Kor Soldier",
+    "rules_text": "Kicker {1}{W}\nFlying\nWhen this creature enters, if it was kicked, target creature gains flying until end of turn."
+  },
+  "26": {
+    "name": "Whiplash Trap",
+    "cost": "3UU",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent had two or more creatures enter the battlefield under their control this turn, you may pay {U} rather than pay this spell's mana cost.\nReturn two target creatures to their owners' hands."
+  },
+  "27": {
+    "name": "Murasa Pyromancer",
+    "cost": "4RR",
+    "type": "Creature — Human Shaman Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have this creature deal damage to target creature equal to the number of Allies you control."
+  },
+  "28": {
     "name": "Tuktuk Grunts",
     "cost": "4R",
     "type": "Creature — Goblin Warrior Ally",
     "rules_text": "Haste\nWhenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "13": {
+  "29": {
+    "name": "Mindless Null",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "This creature can't block unless you control a Vampire."
+  },
+  "30": {
+    "name": "Surrakar Marauder",
+    "cost": "1B",
+    "type": "Creature — Surrakar",
+    "rules_text": "Landfall — Whenever a land you control enters, this creature gains intimidate until end of turn."
+  },
+  "31": {
+    "name": "Runeflare Trap",
+    "cost": "4RR",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent drew three or more cards this turn, you may pay {R} rather than pay this spell's mana cost.\nRuneflare Trap deals damage to target player equal to the number of cards in that player's hand."
+  },
+  "32": {
+    "name": "Pitfall Trap",
+    "cost": "2W",
+    "type": "Instant — Trap",
+    "rules_text": "If exactly one creature is attacking, you may pay {W} rather than pay this spell's mana cost.\nDestroy target attacking creature without flying."
+  },
+  "33": {
     "name": "Cliff Threader",
     "cost": "1W",
     "type": "Creature — Kor Scout",
     "rules_text": "Mountainwalk"
   },
-  "14": {
+  "34": {
+    "name": "Halo Hunter",
+    "cost": "2BBB",
+    "type": "Creature — Demon",
+    "rules_text": "Intimidate\nWhen this creature enters, destroy target Angel."
+  },
+  "35": {
+    "name": "Goblin Shortcutter",
+    "cost": "1R",
+    "type": "Creature — Goblin Scout",
+    "rules_text": "When this creature enters, target creature can't block this turn."
+  },
+  "36": {
     "name": "Journey to Nowhere",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target creature.\nWhen this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control."
   },
-  "15": {
+  "37": {
     "name": "Caravan Hurda",
     "cost": "4W",
     "type": "Creature — Giant",
     "rules_text": "Lifelink"
   },
-  "16": {
+  "38": {
+    "name": "Rampaging Baloths",
+    "cost": "4GG",
+    "type": "Creature — Beast",
+    "rules_text": "Trample\nLandfall — Whenever a land you control enters, create a 4/4 green Beast creature token."
+  },
+  "39": {
     "name": "Akoum Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {R}."
   },
-  "17": {
+  "40": {
     "name": "Oran-Rief Survivalist",
     "cost": "1G",
     "type": "Creature — Human Warrior Ally",
     "rules_text": "Whenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "18": {
+  "41": {
+    "name": "Cosi's Trickster",
+    "cost": "U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "Whenever an opponent shuffles their library, you may put a +1/+1 counter on this creature."
+  },
+  "42": {
+    "name": "Turntimber Ranger",
+    "cost": "3GG",
+    "type": "Creature — Elf Scout Ranger Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may create a 2/2 green Wolf creature token. If you do, put a +1/+1 counter on this creature."
+  },
+  "43": {
     "name": "Trusty Machete",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+1.\nEquip {2}"
   },
-  "19": {
+  "44": {
     "name": "Sphinx of Jwar Isle",
     "cost": "4UU",
     "type": "Creature — Sphinx",
     "rules_text": "Flying, Shroud\nYou may look at the top card of your library any time."
   },
-  "20": {
+  "45": {
+    "name": "Desecrated Earth",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Destroy target land. Its controller discards a card."
+  },
+  "46": {
+    "name": "Blood Seeker",
+    "cost": "1B",
+    "type": "Creature — Vampire Shaman",
+    "rules_text": "Whenever a creature an opponent controls enters, you may have that player lose 1 life."
+  },
+  "47": {
+    "name": "Warren Instigator",
+    "cost": "RR",
+    "type": "Creature — Goblin Berserker",
+    "rules_text": "Double strike\nWhenever this creature deals damage to an opponent, you may put a Goblin creature card from your hand onto the battlefield."
+  },
+  "48": {
+    "name": "Teetering Peaks",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, target creature gets +2/+0 until end of turn.\n{T}: Add {R}."
+  },
+  "49": {
+    "name": "Scythe Tiger",
+    "cost": "G",
+    "type": "Creature — Cat",
+    "rules_text": "Shroud\nWhen this creature enters, sacrifice it unless you sacrifice a land."
+  },
+  "50": {
     "name": "Shieldmate's Blessing",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Prevent the next 3 damage that would be dealt to any target this turn."
   },
-  "21": {
+  "51": {
     "name": "Nimana Sell-Sword",
     "cost": "3B",
     "type": "Creature — Human Warrior Ally",
     "rules_text": "Whenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "22": {
+  "52": {
+    "name": "Goblin Guide",
+    "cost": "R",
+    "type": "Creature — Goblin Scout",
+    "rules_text": "Haste\nWhenever this creature attacks, defending player reveals the top card of their library. If it's a land card, that player puts it into their hand."
+  },
+  "53": {
     "name": "Giant Scorpion",
     "cost": "2B",
     "type": "Creature — Scorpion",
     "rules_text": "Deathtouch"
   },
-  "23": {
+  "54": {
+    "name": "Mark of Mutiny",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target creature until end of turn. Put a +1/+1 counter on it and untap it. That creature gains haste until end of turn."
+  },
+  "55": {
+    "name": "Kor Sanctifiers",
+    "cost": "2W",
+    "type": "Creature — Kor Cleric",
+    "rules_text": "Kicker {W}\nWhen this creature enters, if it was kicked, destroy target artifact or enchantment."
+  },
+  "56": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "24": {
+  "57": {
+    "name": "Felidar Sovereign",
+    "cost": "4WW",
+    "type": "Creature — Cat Beast",
+    "rules_text": "Vigilance, lifelink\nAt the beginning of your upkeep, if you have 40 or more life, you win the game."
+  },
+  "58": {
+    "name": "Primal Bellow",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Target creature gets +1/+1 until end of turn for each Forest you control."
+  },
+  "59": {
+    "name": "Hagra Diabolist",
+    "cost": "4B",
+    "type": "Creature — Ogre Shaman Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have target player lose life equal to the number of Allies you control."
+  },
+  "60": {
     "name": "Greenweaver Druid",
     "cost": "2G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}{G}."
   },
-  "25": {
+  "61": {
+    "name": "Iona, Shield of Emeria",
+    "cost": "6WWW",
+    "type": "Legendary Creature — Angel",
+    "rules_text": "Flying\nAs Iona enters, choose a color.\nYour opponents can't cast spells of the chosen color."
+  },
+  "62": {
+    "name": "Tajuru Archer",
+    "cost": "2G",
+    "type": "Creature — Elf Archer Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have this creature deal damage to target creature with flying equal to the number of Allies you control."
+  },
+  "63": {
+    "name": "Frontier Guide",
+    "cost": "1G",
+    "type": "Creature — Elf Scout",
+    "rules_text": "{3}{G}, {T}: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "64": {
+    "name": "Reckless Scholar",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}: Target player draws a card, then discards a card."
+  },
+  "65": {
     "name": "Graypelt Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {W}."
   },
-  "26": {
+  "66": {
+    "name": "Turntimber Grove",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, target creature gets +1/+1 until end of turn.\n{T}: Add {G}."
+  },
+  "67": {
+    "name": "Highland Berserker",
+    "cost": "1R",
+    "type": "Creature — Human Berserker Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have Ally creatures you control gain first strike until end of turn."
+  },
+  "68": {
+    "name": "Hellfire Mongrel",
+    "cost": "2R",
+    "type": "Creature — Elemental Dog",
+    "rules_text": "At the beginning of each opponent's upkeep, if that player has two or fewer cards in hand, this creature deals 2 damage to that player."
+  },
+  "69": {
+    "name": "Landbind Ritual",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "You gain 2 life for each Plains you control."
+  },
+  "70": {
+    "name": "Noble Vestige",
+    "cost": "2W",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\n{T}: Prevent the next 1 damage that would be dealt to target player or planeswalker this turn."
+  },
+  "71": {
+    "name": "Torch Slinger",
+    "cost": "2R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "Kicker {1}{R}\nWhen this creature enters, if it was kicked, it deals 2 damage to target creature."
+  },
+  "72": {
+    "name": "Gatekeeper of Malakir",
+    "cost": "BB",
+    "type": "Creature — Vampire Warrior",
+    "rules_text": "Kicker {B}\nWhen this creature enters, if it was kicked, target player sacrifices a creature of their choice."
+  },
+  "73": {
     "name": "Goblin War Paint",
     "cost": "1R",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has haste."
   },
-  "27": {
+  "74": {
+    "name": "Verdant Catacombs",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Swamp or Forest card, put it onto the battlefield, then shuffle."
+  },
+  "75": {
     "name": "Molten Ravager",
     "cost": "2R",
     "type": "Creature — Elemental",
     "rules_text": "{R}: This creature gets +1/+0 until end of turn."
   },
-  "28": {
+  "76": {
+    "name": "Piranha Marsh",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, target player loses 1 life.\n{T}: Add {B}."
+  },
+  "77": {
     "name": "Oracle of Mul Daya",
     "cost": "3G",
     "type": "Creature — Elf Shaman",
     "rules_text": "You may play an additional land on each of your turns.\nPlay with the top card of your library revealed.\nYou may play lands from the top of your library."
   },
-  "29": {
+  "78": {
+    "name": "Sea Gate Loremaster",
+    "cost": "4U",
+    "type": "Creature — Merfolk Wizard Ally",
+    "rules_text": "{T}: Draw a card for each Ally you control."
+  },
+  "79": {
+    "name": "Harrow",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a land.\nSearch your library for up to two basic land cards, put them onto the battlefield, then shuffle."
+  },
+  "80": {
+    "name": "Hedron Crab",
+    "cost": "U",
+    "type": "Creature — Crab",
+    "rules_text": "Landfall — Whenever a land you control enters, target player mills three cards."
+  },
+  "81": {
+    "name": "Living Tsunami",
+    "cost": "2UU",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nAt the beginning of your upkeep, sacrifice this creature unless you return a land you control to its owner's hand."
+  },
+  "82": {
+    "name": "Guul Draz Specter",
+    "cost": "2BB",
+    "type": "Creature — Specter",
+    "rules_text": "Flying\nThis creature gets +3/+3 as long as an opponent has no cards in hand.\nWhenever this creature deals combat damage to a player, that player discards a card."
+  },
+  "83": {
+    "name": "Lethargy Trap",
+    "cost": "3U",
+    "type": "Instant — Trap",
+    "rules_text": "If three or more creatures are attacking, you may pay {U} rather than pay this spell's mana cost.\nAttacking creatures get -3/-0 until end of turn."
+  },
+  "84": {
     "name": "Sejiri Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}."
   },
-  "30": {
+  "85": {
     "name": "Celestial Mantle",
     "cost": "3WWW",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +3/+3.\nWhenever enchanted creature deals combat damage to a player, double its controller's life total."
   },
-  "31": {
+  "86": {
+    "name": "Kor Duelist",
+    "cost": "W",
+    "type": "Creature — Kor Soldier",
+    "rules_text": "As long as this creature is equipped, it has double strike."
+  },
+  "87": {
     "name": "Disfigure",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature gets -2/-2 until end of turn."
   },
-  "32": {
+  "88": {
+    "name": "Kazuul Warlord",
+    "cost": "4R",
+    "type": "Creature — Minotaur Warrior Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may put a +1/+1 counter on each Ally creature you control."
+  },
+  "89": {
+    "name": "Mold Shambler",
+    "cost": "3G",
+    "type": "Creature — Fungus Beast",
+    "rules_text": "Kicker {1}{G}\nWhen this creature enters, if it was kicked, destroy target noncreature permanent."
+  },
+  "90": {
     "name": "Cancel",
     "cost": "1UU",
     "type": "Instant",
     "rules_text": "Counter target spell."
   },
-  "33": {
+  "91": {
+    "name": "Roil Elemental",
+    "cost": "3UUU",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nLandfall — Whenever a land you control enters, you may gain control of target creature for as long as you control this creature."
+  },
+  "92": {
+    "name": "Geyser Glider",
+    "cost": "3RR",
+    "type": "Creature — Elemental Beast",
+    "rules_text": "Landfall — Whenever a land you control enters, this creature gains flying until end of turn."
+  },
+  "93": {
     "name": "Stonework Puma",
     "cost": "3",
     "type": "Artifact Creature — Cat Ally",
     "rules_text": ""
   },
-  "34": {
+  "94": {
     "name": "River Boa",
     "cost": "1G",
     "type": "Creature — Snake",
     "rules_text": "Islandwalk\n{G}: Regenerate this creature."
   },
-  "35": {
+  "95": {
     "name": "Merfolk Seastalkers",
     "cost": "3U",
     "type": "Creature — Merfolk Scout",
     "rules_text": "Islandwalk\n{2}{U}: Tap target creature without flying."
   },
-  "36": {
+  "96": {
+    "name": "Mind Sludge",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Target player discards a card for each Swamp you control."
+  },
+  "97": {
     "name": "Caller of Gales",
     "cost": "U",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "{1}{U}, {T}: Target creature gains flying until end of turn."
   },
-  "37": {
+  "98": {
+    "name": "Malakir Bloodwitch",
+    "cost": "3BB",
+    "type": "Creature — Vampire Shaman",
+    "rules_text": "Flying, protection from white\nWhen this creature enters, each opponent loses life equal to the number of Vampires you control. You gain life equal to the life lost this way."
+  },
+  "99": {
+    "name": "Seascape Aerialist",
+    "cost": "4U",
+    "type": "Creature — Merfolk Wizard Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have Ally creatures you control gain flying until end of turn."
+  },
+  "100": {
+    "name": "Goblin Bushwhacker",
+    "cost": "R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Kicker {R}\nWhen this creature enters, if it was kicked, creatures you control get +1/+0 and gain haste until end of turn."
+  },
+  "101": {
+    "name": "Blade of the Bloodchief",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Whenever a creature dies, put a +1/+1 counter on equipped creature. If equipped creature is a Vampire, put two +1/+1 counters on it instead.\nEquip {1}"
+  },
+  "102": {
+    "name": "Shoal Serpent",
+    "cost": "5U",
+    "type": "Creature — Serpent",
+    "rules_text": "Defender\nLandfall — Whenever a land you control enters, this creature loses defender until end of turn."
+  },
+  "103": {
+    "name": "Trapmaker's Snare",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Search your library for a Trap card, reveal it, put it into your hand, then shuffle."
+  },
+  "104": {
     "name": "Jwar Isle Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}."
   },
-  "38": {
+  "105": {
+    "name": "Hagra Crocodile",
+    "cost": "3B",
+    "type": "Creature — Crocodile",
+    "rules_text": "This creature can't block.\nLandfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
+  },
+  "106": {
+    "name": "Expedition Map",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}, Sacrifice this artifact: Search your library for a land card, reveal it, put it into your hand, then shuffle."
+  },
+  "107": {
+    "name": "Luminarch Ascension",
+    "cost": "1W",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of each opponent's end step, if you didn't lose life this turn, you may put a quest counter on this enchantment.\n{1}{W}: Create a 4/4 white Angel creature token with flying. Activate only if this enchantment has four or more quest counters on it."
+  },
+  "108": {
     "name": "Slaughter Cry",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+0 and gains first strike until end of turn."
   },
-  "39": {
+  "109": {
+    "name": "Windrider Eel",
+    "cost": "3U",
+    "type": "Creature — Fish",
+    "rules_text": "Flying\nLandfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
+  },
+  "110": {
+    "name": "Brave the Elements",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Choose a color. White creatures you control gain protection from the chosen color until end of turn."
+  },
+  "111": {
     "name": "Vastwood Gorger",
     "cost": "5G",
     "type": "Creature — Wurm",
     "rules_text": ""
   },
-  "40": {
+  "112": {
+    "name": "Soaring Seacliff",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nWhen this land enters, target creature gains flying until end of turn.\n{T}: Add {U}."
+  },
+  "113": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "41": {
+  "114": {
+    "name": "Tanglesap",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Prevent all combat damage that would be dealt this turn by creatures without trample."
+  },
+  "115": {
+    "name": "Explorer's Scope",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Whenever equipped creature attacks, look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped.\nEquip {1}"
+  },
+  "116": {
     "name": "Umara Raptor",
     "cost": "2U",
     "type": "Creature — Bird Ally",
     "rules_text": "Flying\nWhenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "42": {
+  "117": {
+    "name": "Kor Cartographer",
+    "cost": "3W",
+    "type": "Creature — Kor Scout",
+    "rules_text": "When this creature enters, you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle."
+  },
+  "118": {
+    "name": "Devout Lightcaster",
+    "cost": "WWW",
+    "type": "Creature — Kor Cleric",
+    "rules_text": "Protection from black\nWhen this creature enters, exile target black permanent."
+  },
+  "119": {
+    "name": "Joraga Bard",
+    "cost": "3G",
+    "type": "Creature — Elf Rogue Bard Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may have Ally creatures you control gain vigilance until end of turn."
+  },
+  "120": {
+    "name": "Lavaball Trap",
+    "cost": "6RR",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent had two or more lands enter the battlefield under their control this turn, you may pay {3}{R}{R} rather than pay this spell's mana cost.\nDestroy two target lands. Lavaball Trap deals 4 damage to each creature."
+  },
+  "121": {
     "name": "Carnage Altar",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{3}, Sacrifice a creature: Draw a card."
   },
-  "43": {
+  "122": {
     "name": "Shatterskull Giant",
     "cost": "2RR",
     "type": "Creature — Giant Warrior",
     "rules_text": ""
   },
-  "44": {
+  "123": {
+    "name": "Burst Lightning",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "Kicker {4}\nBurst Lightning deals 2 damage to any target. If this spell was kicked, it deals 4 damage instead."
+  },
+  "124": {
     "name": "Spreading Seas",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nWhen this Aura enters, draw a card.\nEnchanted land is an Island."
   },
-  "45": {
+  "125": {
+    "name": "Khalni Gem",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, return two lands you control to their owner's hand.\n{T}: Add two mana of any one color."
+  },
+  "126": {
     "name": "Steppe Lynx",
     "cost": "W",
     "type": "Creature — Cat",
     "rules_text": "Landfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
   },
-  "46": {
+  "127": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "47": {
+  "128": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "48": {
+  "129": {
     "name": "Kabira Crossroads",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 2 life.\n{T}: Add {W}."
   },
-  "49": {
+  "130": {
+    "name": "Windborne Charge",
+    "cost": "2WW",
+    "type": "Sorcery",
+    "rules_text": "Two target creatures you control each get +2/+2 and gain flying until end of turn."
+  },
+  "131": {
     "name": "Makindi Shieldmate",
     "cost": "2W",
     "type": "Creature — Kor Soldier Ally",
     "rules_text": "Defender\nWhenever this creature or another Ally you control enters, you may put a +1/+1 counter on this creature."
   },
-  "50": {
+  "132": {
+    "name": "Summoner's Bane",
+    "cost": "2UU",
+    "type": "Instant",
+    "rules_text": "Counter target creature spell. Create a 2/2 blue Illusion creature token."
+  },
+  "133": {
     "name": "Savage Silhouette",
     "cost": "2G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature gets +2/+2 and has \"{1}{G}: Regenerate this creature.\""
   },
-  "51": {
+  "134": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "52": {
+  "135": {
     "name": "Grim Discovery",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Return target creature card from your graveyard to your hand.\n• Return target land card from your graveyard to your hand."
   },
-  "53": {
+  "136": {
     "name": "Paralyzing Grasp",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "54": {
+  "137": {
+    "name": "Electropotence",
+    "cost": "2R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control enters, you may pay {2}{R}. If you do, that creature deals damage equal to its power to any target."
+  },
+  "138": {
+    "name": "Into the Roil",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Kicker {1}{U}\nReturn target nonland permanent to its owner's hand. If this spell was kicked, draw a card."
+  },
+  "139": {
+    "name": "Arid Mesa",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Mountain or Plains card, put it onto the battlefield, then shuffle."
+  },
+  "140": {
+    "name": "Eldrazi Monument",
+    "cost": "5",
+    "type": "Artifact",
+    "rules_text": "Creatures you control get +1/+1 and have flying and indestructible.\nAt the beginning of your upkeep, sacrifice a creature. If you can't, sacrifice this artifact."
+  },
+  "141": {
+    "name": "Eternity Vessel",
+    "cost": "6",
+    "type": "Artifact",
+    "rules_text": "This artifact enters with X charge counters on it, where X is your life total.\nLandfall — Whenever a land you control enters, you may have your life total become the number of charge counters on this artifact."
+  },
+  "142": {
+    "name": "Needlebite Trap",
+    "cost": "5BB",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent gained life this turn, you may pay {B} rather than pay this spell's mana cost.\nTarget player loses 5 life and you gain 5 life."
+  },
+  "143": {
+    "name": "Narrow Escape",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Return target permanent you control to its owner's hand. You gain 4 life."
+  },
+  "144": {
+    "name": "Scalding Tarn",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for an Island or Mountain card, put it onto the battlefield, then shuffle."
+  },
+  "145": {
+    "name": "Emeria, the Sky Ruin",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\nAt the beginning of your upkeep, if you control seven or more Plains, you may return target creature card from your graveyard to the battlefield.\n{T}: Add {W}."
+  },
+  "146": {
     "name": "Day of Judgment",
     "cost": "2WW",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures."
   },
-  "55": {
+  "147": {
+    "name": "Plated Geopede",
+    "cost": "1R",
+    "type": "Creature — Insect",
+    "rules_text": "First strike\nLandfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
+  },
+  "148": {
+    "name": "Marsh Casualties",
+    "cost": "BB",
+    "type": "Sorcery",
+    "rules_text": "Kicker {3}\nCreatures target player controls get -1/-1 until end of turn. If this spell was kicked, those creatures get -2/-2 until end of turn instead."
+  },
+  "149": {
+    "name": "Hellkite Charger",
+    "cost": "4RR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, Haste\nWhenever this creature attacks, you may pay {5}{R}{R}. If you do, untap all attacking creatures and after this phase, there is an additional combat phase."
+  },
+  "150": {
+    "name": "Spell Pierce",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Counter target noncreature spell unless its controller pays {2}."
+  },
+  "151": {
     "name": "Terra Stomper",
     "cost": "3GGG",
     "type": "Creature — Beast",
     "rules_text": "This spell can't be countered.\nTrample"
   },
-  "56": {
+  "152": {
     "name": "Shepherd of the Lost",
     "cost": "4W",
     "type": "Creature — Angel",
     "rules_text": "Flying, First strike, Vigilance"
   },
-  "57": {
+  "153": {
+    "name": "Goblin Ruinblaster",
+    "cost": "2R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "Kicker {R}\nHaste\nWhen this creature enters, if it was kicked, destroy target nonbasic land."
+  },
+  "154": {
     "name": "Sky Ruin Drake",
     "cost": "4U",
     "type": "Creature — Drake",
     "rules_text": "Flying"
   },
-  "58": {
+  "155": {
+    "name": "Lorthos, the Tidemaker",
+    "cost": "5UUU",
+    "type": "Legendary Creature — Octopus",
+    "rules_text": "Whenever Lorthos attacks, you may pay {8}. If you do, tap up to eight target permanents. Those permanents don't untap during their controllers' next untap steps."
+  },
+  "156": {
+    "name": "Marsh Flats",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Swamp card, put it onto the battlefield, then shuffle."
+  },
+  "157": {
+    "name": "Conqueror's Pledge",
+    "cost": "2WWW",
+    "type": "Sorcery",
+    "rules_text": "Kicker {6}\nCreate six 1/1 white Kor Soldier creature tokens. If this spell was kicked, create twelve of those tokens instead."
+  },
+  "158": {
+    "name": "Tempest Owl",
+    "cost": "1U",
+    "type": "Creature — Bird",
+    "rules_text": "Kicker {4}{U}\nFlying\nWhen this creature enters, if it was kicked, tap up to three target permanents."
+  },
+  "159": {
+    "name": "Ravenous Trap",
+    "cost": "2BB",
+    "type": "Instant — Trap",
+    "rules_text": "If an opponent had three or more cards put into their graveyard from anywhere this turn, you may pay {0} rather than pay this spell's mana cost.\nExile target player's graveyard."
+  },
+  "160": {
     "name": "Bog Tatters",
     "cost": "4B",
     "type": "Creature — Wraith",
     "rules_text": "Swampwalk"
   },
-  "59": {
+  "161": {
+    "name": "Timbermaw Larva",
+    "cost": "3G",
+    "type": "Creature — Beast",
+    "rules_text": "Whenever this creature attacks, it gets +1/+1 until end of turn for each Forest you control."
+  },
+  "162": {
+    "name": "Kor Hookmaster",
+    "cost": "2W",
+    "type": "Creature — Kor Soldier",
+    "rules_text": "When this creature enters, tap target creature an opponent controls. That creature doesn't untap during its controller's next untap step."
+  },
+  "163": {
+    "name": "Oran-Rief, the Vastwood",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped.\n{T}: Add {G}.\n{T}: Put a +1/+1 counter on each green creature that entered this turn."
+  },
+  "164": {
+    "name": "Bloodghast",
+    "cost": "BB",
+    "type": "Creature — Vampire Spirit",
+    "rules_text": "This creature can't block.\nThis creature has haste as long as an opponent has 10 or less life.\nLandfall — Whenever a land you control enters, you may return this card from your graveyard to the battlefield."
+  },
+  "165": {
+    "name": "Emeria Angel",
+    "cost": "2WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nLandfall — Whenever a land you control enters, you may create a 1/1 white Bird creature token with flying."
+  },
+  "166": {
+    "name": "Ruinous Minotaur",
+    "cost": "1RR",
+    "type": "Creature — Minotaur Warrior",
+    "rules_text": "Whenever this creature deals damage to an opponent, sacrifice a land."
+  },
+  "167": {
+    "name": "Spire Barrage",
+    "cost": "4R",
+    "type": "Sorcery",
+    "rules_text": "Spire Barrage deals damage to any target equal to the number of Mountains you control."
+  },
+  "168": {
     "name": "Grazing Gladehart",
     "cost": "2G",
     "type": "Creature — Antelope",
     "rules_text": "Landfall — Whenever a land you control enters, you may gain 2 life."
   },
-  "60": {
+  "169": {
+    "name": "Armament Master",
+    "cost": "WW",
+    "type": "Creature — Kor Soldier",
+    "rules_text": "Other Kor creatures you control get +2/+2 for each Equipment attached to this creature."
+  },
+  "170": {
+    "name": "Scute Mob",
+    "cost": "G",
+    "type": "Creature — Insect",
+    "rules_text": "At the beginning of your upkeep, if you control five or more lands, put four +1/+1 counters on this creature."
+  },
+  "171": {
+    "name": "Hideous End",
+    "cost": "1BB",
+    "type": "Instant",
+    "rules_text": "Destroy target nonblack creature. Its controller loses 2 life."
+  },
+  "172": {
+    "name": "Ondu Cleric",
+    "cost": "1W",
+    "type": "Creature — Kor Cleric Ally",
+    "rules_text": "Whenever this creature or another Ally you control enters, you may gain life equal to the number of Allies you control."
+  },
+  "173": {
     "name": "Predatory Urge",
     "cost": "3G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has \"{T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.\""
   },
-  "61": {
+  "174": {
     "name": "Bladetusk Boar",
     "cost": "3R",
     "type": "Creature — Boar",
     "rules_text": "Intimidate"
   },
-  "62": {
+  "175": {
+    "name": "Territorial Baloth",
+    "cost": "4G",
+    "type": "Creature — Beast",
+    "rules_text": "Landfall — Whenever a land you control enters, this creature gets +2/+2 until end of turn."
+  },
+  "176": {
+    "name": "Heartstabber Mosquito",
+    "cost": "3B",
+    "type": "Creature — Insect",
+    "rules_text": "Kicker {2}{B}\nFlying\nWhen this creature enters, if it was kicked, destroy target creature."
+  },
+  "177": {
+    "name": "Baloth Woodcrasher",
+    "cost": "4GG",
+    "type": "Creature — Beast",
+    "rules_text": "Landfall — Whenever a land you control enters, this creature gets +4/+4 and gains trample until end of turn."
+  },
+  "178": {
+    "name": "Rite of Replication",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Kicker {5}\nCreate a token that's a copy of target creature. If this spell was kicked, create five of those tokens instead."
+  },
+  "179": {
     "name": "Vampire Hexmage",
     "cost": "BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "First strike\nSacrifice this creature: Remove all counters from target permanent."
   },
-  "63": {
+  "180": {
     "name": "Mire Blight",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen enchanted creature is dealt damage, destroy it."
   },
-  "64": {
+  "181": {
     "name": "Vampire Nighthawk",
     "cost": "1BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying, Deathtouch, lifelink"
+  },
+  "182": {
+    "name": "Feast of Blood",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Cast this spell only if you control two or more Vampires.\nDestroy target creature. You gain 4 life."
   }
 }

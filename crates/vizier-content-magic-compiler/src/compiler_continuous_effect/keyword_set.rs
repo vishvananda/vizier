@@ -92,7 +92,7 @@ pub(crate) fn selected_keyword_removal_resolution(
 }
 
 fn object_selector(selector: &StaticPermanentSelector) -> Option<ObjectSetSelector> {
-    if selector.with_counter.is_some()
+    if selector.object_filter.is_some()
         || !selector.excluded_permanent_types.is_empty()
         || selector.source_tapped.is_some()
         || selector.attacking

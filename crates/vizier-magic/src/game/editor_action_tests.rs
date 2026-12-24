@@ -11,10 +11,7 @@ mod continuation;
 mod record;
 
 fn source() -> MagicEngine {
-    let pack = CardPack::from_artifact(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let cards = [
         ("Prodigal Sorcerer", ZoneKind::Battlefield),
         ("Forest", ZoneKind::Battlefield),

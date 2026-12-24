@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LEG.great-defender";
+case = "Great Defender adds the target creature's mana value to its toughness only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Great Defender"];
+covers = ["202.3", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "c84496bc-6421-4930-a118-b0f9ee7e13f6" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $target { owner = A; controller = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

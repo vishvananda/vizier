@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.object_filters.adventurer_creature_spell";
+case = "Edgewall Innkeeper draws for an adventurer creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "persistence:object-filters-adventurer-creature-spell"];
+covers = ["715.2a", "715.4", "601.2i"];
+
+state {
+  card oracle "e3d7cea4-0d4c-4320-966d-17ef69b5e433" as $keeper { owner = A; controller = A; zone = battlefield; }
+  card oracle "04fbb7aa-0dd4-4ac6-837d-822227fb6356" as $faerie { owner = A; zone = hand; }
+  card oracle "04fbb7aa-0dd4-4ac6-837d-822227fb6356" as $held { owner = A; zone = hand; }
+  mana A = { white: 1 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A cast $faerie hold choosing { mode_group 1 = [mode 1]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

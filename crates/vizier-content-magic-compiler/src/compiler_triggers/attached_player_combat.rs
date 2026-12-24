@@ -1,7 +1,9 @@
 //! Combat and end-step behavior for triggered abilities on player-attached Auras.
+#[cfg(test)]
+use crate::{AbilityAst, SourceTapCondition, TriggerSpec};
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, SourceTapCondition, TriggerControllerScope,
-    TriggerEffect, TriggerEventKind, TriggerPlayer, TriggerSpec, TriggerStep, TriggerSubject,
+    AbilityKind, AbilitySpec, EffectSpec, TriggerControllerScope, TriggerEffect, TriggerEventKind,
+    TriggerPlayer, TriggerStep, TriggerSubject,
 };
 use vizier_content_magic::attached_player_trigger_programs::{
     attached_player_life_draw_gain_program, each_draws_program,
@@ -18,6 +20,7 @@ pub(crate) fn assert_packet_contract() {
 #[cfg(test)]
 use vizier_rules::{DecisionKind, Operation, ProposalKind};
 
+#[cfg(test)]
 pub(crate) fn end_step_draw() -> (AbilityAst, &'static str, &'static str) {
     let mut trigger = crate::ability_spec::step_trigger_spec(
         TriggerStep::End,
@@ -44,6 +47,7 @@ pub(crate) fn end_step_draw() -> (AbilityAst, &'static str, &'static str) {
     )
 }
 
+#[cfg(test)]
 pub(crate) fn sacrifice_on_attack_between() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(
@@ -55,6 +59,7 @@ pub(crate) fn sacrifice_on_attack_between() -> (AbilityAst, &'static str, &'stat
     )
 }
 
+#[cfg(test)]
 pub(crate) fn reattach_to_attacking_player() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(
@@ -66,6 +71,7 @@ pub(crate) fn reattach_to_attacking_player() -> (AbilityAst, &'static str, &'sta
     )
 }
 
+#[cfg(test)]
 pub(crate) fn drain_attacked_player() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(
@@ -94,6 +100,7 @@ pub(crate) fn drain_attacked_player() -> (AbilityAst, &'static str, &'static str
     )
 }
 
+#[cfg(test)]
 fn attack_trigger(subject: TriggerSubject) -> TriggerSpec {
     let mut trigger = crate::ability_spec::step_trigger_spec(
         TriggerStep::End,
@@ -247,13 +254,19 @@ mod tests {
             "oracle_text": "Enchant opponent\nWhenever you attack enchanted player, that player loses 2 life. You draw a card and gain 2 life.\nWhenever a player attacks you, you may attach this Aura to that player."
         }).to_string();
         let rules = crate::default_ruleset().expect("ruleset");
-        let compiled = crate::compile_json_line(&source, &rules).unwrap_or_else(|failure| {
+        let source: crate::CardSource = serde_json::from_str(&source).unwrap();
+        let reader = crate::OracleGrammarCompiler::shared().unwrap();
+        let (path, compiled) = reader.compile_with_path(&source, &rules);
+        assert_eq!(path, crate::oracle_node::CompilePath::Node);
+        let compiled = compiled.unwrap_or_else(|failure| {
             panic!("Oracle compilation failed: {:#?}", failure.diagnostics)
         });
         assert_eq!(compiled.abilities.len(), 3);
-        assert!(compiled.abilities.iter().any(|ability| {
-            ability.syntax_form == "trigger.player_attacks_aura_controller_may_attach"
-        }));
+        assert!(
+            compiled.abilities.iter().any(|ability| {
+                ability.program == optional_attach_to_attacking_player_program()
+            })
+        );
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
             .expect("link card ruleset");
         let catalog = crate::build_catalog(vec![compiled], &linked).expect("build catalog");

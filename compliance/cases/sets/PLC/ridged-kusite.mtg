@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PLC.ridged-kusite";
+case = "Ridged Kusite gives an attacker plus one power and first strike so that it kills its blocker unhurt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Ridged Kusite"];
+covers = ["602.2b", "702.7b", "510.4", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "a0c3c26e-e9e8-424d-922e-a692bb479ebd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 hold choosing { discard = $d; target_group 1 = [$attacker]; };
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GRN.ral-izzet-viceroy-damage";
+case = "Ral's minus three deals damage equal to the instant and sorcery cards its controller owns in exile and graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Ral, Izzet Viceroy"];
+covers = ["606.4", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f29f4c73-5e5c-4341-8582-2873fbe5c5a3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $g1 { owner = A; zone = graveyard; }
+  card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $e1 { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $o1 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $o2 { owner = B; zone = exile; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $x;
+}

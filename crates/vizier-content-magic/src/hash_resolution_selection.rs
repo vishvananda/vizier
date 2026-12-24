@@ -47,4 +47,42 @@ fn hash_resolution_selection(
             hash.u32(subtype.index());
         }
     }
+    // Appended only when present, so typed-field selections keep their hashes.
+    if let Some(object) = &selection.object {
+        hash.tag(3);
+        hash_selection_predicate(hash, object);
+    }
+}
+
+fn hash_selection_predicate(
+    hash: &mut CanonicalHasher,
+    object: &crate::SelectionPredicateDefinition,
+) {
+    vizier_rules::program_hash::hash_predicate(hash, &object.predicate);
+    hash_len(hash, object.inputs.len());
+    for input in &object.inputs {
+        match input {
+            crate::TargetPredicateInput::Source => hash.tag(3),
+            crate::TargetPredicateInput::Controller => hash.tag(1),
+            crate::TargetPredicateInput::Subtype(subtype) => {
+                hash.tag(2);
+                hash.u32(subtype.index());
+            }
+            crate::TargetPredicateInput::ChosenX => hash.tag(4),
+            crate::TargetPredicateInput::EventPlayer => hash.tag(6),
+            crate::TargetPredicateInput::EventAmount => hash.tag(7),
+            crate::TargetPredicateInput::SourceSuccessor => hash.tag(8),
+            crate::TargetPredicateInput::DefendingPlayer => hash.tag(9),
+            crate::TargetPredicateInput::ActivePlayer => hash.tag(10),
+            crate::TargetPredicateInput::EventObject(number) => {
+                hash.tag(11);
+                hash.u32(u32::from(number.tag()));
+            }
+            crate::TargetPredicateInput::Counted { program, register } => {
+                hash.tag(5);
+                hash.u32(program.index());
+                hash.u32(u32::from(*register));
+            }
+        }
+    }
 }

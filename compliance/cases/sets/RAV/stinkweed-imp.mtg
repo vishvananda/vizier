@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.stinkweed-imp";
+case = "The flying Imp is blocked by a flyer and its combat damage destroys that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Stinkweed Imp"];
+covers = ["702.9b", "510.2", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e005bc76-4985-4ec6-b9f6-cf6d0d9f5df4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$flyer -> $card];
+}

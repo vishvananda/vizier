@@ -5,8 +5,15 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.STX.novice-dissector",
+    "set.STX.novice-dissector-itself",
+    "set.STX.novice-dissector-other"
+  ]
 }

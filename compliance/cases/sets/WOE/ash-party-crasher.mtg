@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.ash-party-crasher";
+case = "Ash is cast after nothing else and Ornithopter follows, so two nonland permanents entered and the hasty attack gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Ash, Party Crasher"];
+covers = ["603.4", "702.10b", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  card oracle "1bc701e2-913a-45d5-bc3f-16f87e7e2653" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; }
+}
+
+actions {
+  A cast $card;
+  A cast $thopter;
+  A attack [$card] at B;
+}

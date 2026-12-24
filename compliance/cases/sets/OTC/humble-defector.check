@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.controller = B;
+$card.zone = battlefield;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+A.cards_drawn = 2;

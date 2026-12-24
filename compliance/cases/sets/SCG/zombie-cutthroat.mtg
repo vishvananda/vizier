@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SCG.zombie-cutthroat";
+case = "Zombie Cutthroat is cast face down for three and turned face up by paying five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Zombie Cutthroat"];
+covers = ["702.37a", "702.37e", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "a0b6aa7d-a8cd-4af7-8fb2-d2fa0861e123" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

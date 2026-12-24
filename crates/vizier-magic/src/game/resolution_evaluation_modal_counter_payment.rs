@@ -1,4 +1,4 @@
-//! Stage one fixed counter tax at its announced modal occurrence.
+//! Stage one announced counter tax at its modal occurrence.
 use super::{Prefix, Step, context::Context};
 use crate::game::command::{BoundaryPlan, faulted};
 use crate::game::evaluator::ProgramEffect;
@@ -52,9 +52,7 @@ pub(super) fn evaluated_request(
         return None;
     };
     let (program, _) = view.pack.verified_program(evaluation.program)?;
-    if evaluation.mode_ordinal.is_none()
-        || CounterPaymentSpec::fixed_mana_mode(program) != Some(*amount)
-    {
+    if evaluation.mode_ordinal.is_none() || !CounterPaymentSpec::announced_mana_mode(program) {
         return None;
     }
     let spell = view.rules_query().stack_spell(*target)?;
@@ -153,7 +151,7 @@ fn recover_request(
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if CounterPaymentSpec::fixed_mana_mode(program).is_none() {
+    if !CounterPaymentSpec::announced_mana_mode(program) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let chunk = context.resume(

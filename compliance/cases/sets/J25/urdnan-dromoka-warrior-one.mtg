@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.urdnan-dromoka-warrior-one";
+case = "With only one counter the unblocked attacker deals damage once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Urdnan, Dromoka Warrior"];
+covers = ["702.7b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "adc1f850-9217-4a90-8e6a-02ed226ef8df" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A attack [$x] at B hold;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

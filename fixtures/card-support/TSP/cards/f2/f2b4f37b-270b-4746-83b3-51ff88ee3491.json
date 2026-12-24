@@ -5,8 +5,14 @@
   "collector_numbers": [
     "180"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.CMM.sulfurous-blast",
+    "set.CMM.sulfurous-blast-combat",
+    "set.CMM.sulfurous-blast-opponent-turn"
+  ]
 }

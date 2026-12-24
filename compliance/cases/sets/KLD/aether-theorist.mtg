@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.KLD.aether-theorist";
+case = "Aether Theorist gives three energy counters when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aether Theorist"];
+covers = ["603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b07ef53e-46db-457e-a5a2-846bb9805b70" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

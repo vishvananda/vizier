@@ -108,6 +108,8 @@ fn plain_activation(
         conditions: Vec::new(),
         tracking: activation.tracking,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     if *activation != Box::new(plain) {
         return None;
@@ -329,6 +331,8 @@ fn plain_tap_mana(
         conditions: Vec::new(),
         tracking: ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     if *activation != Box::new(tap)
         || activation.mana_cost.is_some_and(|cost| {

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.effects.scarwood_landwalk_loss";
+case = "Scarwood Hag grants forestwalk and removes it from a forestwalker until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRK", "Scarwood Hag", "activated-ability", "forestwalk", "keyword-removal", "duration", "combat"];
+covers = ["509.1b", "602.1", "602.2b", "608.2c", "611.2a", "702.14a", "702.14b", "702.14c"];
+
+state {
+  mana A = { green: 4 };
+  card oracle "2b483041-4dea-468a-9857-50dae2e8a57d" as $grant {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "2b483041-4dea-468a-9857-50dae2e8a57d" as $remove {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7fcc8aab-6f7b-4474-b4e4-58cf4a119b22" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $grant ability printed 1 targeting $plain;
+  A activate $remove ability printed 2 targeting $walker;
+  A attack [$walker] at B hold;
+  B block [$blocker -> $walker];
+}

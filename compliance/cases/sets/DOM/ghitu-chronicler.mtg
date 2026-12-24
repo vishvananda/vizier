@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DOM.ghitu-chronicler";
+case = "Unkicked it returns nothing, one kicked copy returns an instant and another returns a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Ghitu Chronicler"];
+covers = ["702.33a", "603.4", "115.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 9 };
+  mana B = {  };
+  card oracle "ab8a00c2-dbb0-48c3-9d13-ad6f1e2f3a18" as $plain { owner = A; zone = hand; }
+  card oracle "ab8a00c2-dbb0-48c3-9d13-ad6f1e2f3a18" as $card { owner = A; zone = hand; }
+  card oracle "ab8a00c2-dbb0-48c3-9d13-ad6f1e2f3a18" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+  A cast $second choosing { choice 0 = true; };
+  A choose for $second choice 0 = $div;
+  A pass priority;
+  B pass priority;
+}

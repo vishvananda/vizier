@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NEM.spiritual-asylum-land";
+case = "Shroud from Spiritual Asylum stops its controller from targeting their own land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Spiritual Asylum"];
+covers = ["702.18a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  card oracle "91924536-7a2b-44ec-9835-2efa402c83f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $boom targeting $x;
+}

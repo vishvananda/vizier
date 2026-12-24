@@ -5,8 +5,17 @@
   "collector_numbers": [
     "44"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.source_trigger_alternatives.entry_and_death_surveil"
+  ],
+  "set_cases": [
+    "set.TDM.essence-anchor",
+    "set.TDM.essence-anchor-none-left",
+    "set.TDM.essence-anchor-other-turn",
+    "set.TDM.essence-anchor-own-left",
+    "set.TDM.essence-anchor-upkeep"
+  ]
 }

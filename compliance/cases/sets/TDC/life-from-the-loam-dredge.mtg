@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TDC.life-from-the-loam-dredge";
+case = "Life from the Loam returns two of the up to three lands, then dredge 3 replaces a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Life from the Loam"];
+covers = ["702.52a", "702.52b", "601.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "ac8fba34-512c-4f24-999a-ab72f1ce4acb" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3 { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs { owner = B; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $keep; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $m1; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$l1, $l2]; };
+  A cast $reach;
+  A choose for $card choice 0 = true;
+}

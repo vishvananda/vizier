@@ -7,35 +7,8 @@ use vizier_rules::{
 
 use crate::ability_spec::ObjectCountConsumer;
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr,
-    TargetSpecPredicate,
+    AbilityKind, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate,
 };
-
-pub(crate) fn append_scry(
-    spell: AbilityAst,
-    count: u16,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut spell) = spell else {
-        return None;
-    };
-    let [target] = spell.targets.as_slice() else {
-        return None;
-    };
-    let [damage] = spell.effects.as_slice() else {
-        return None;
-    };
-    if !valid_damage(damage, &target.predicate) {
-        return None;
-    }
-    spell
-        .effects
-        .push(crate::compiler_ordered_zones::scry_effect(count));
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.targeted_damage_then_scry",
-        "damage.targeted_then_scry",
-    ))
-}
 
 fn valid_damage(damage: &EffectSpec, target: &TargetSpecPredicate) -> bool {
     match damage {

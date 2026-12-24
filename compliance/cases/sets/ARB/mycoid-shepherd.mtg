@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ARB.mycoid-shepherd";
+case = "Mycoid Shepherd gains five for itself or another of its controller's creatures of power five dying, not power four or an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Mycoid Shepherd"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 4 };
+  mana B = {};
+  card oracle "c4a4e607-7f37-4dc6-8fc0-f77bdafeb919" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "75a20db5-5ce8-4e5d-a815-e69bc3dd8d4c" as $five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $fivex { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $fourx { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $theirsx { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $cardx { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fivex targeting $five;
+  A choose for $card choice 0 = true;
+  A cast $fourx targeting $four;
+  A cast $theirsx targeting $theirs;
+  A cast $cardx targeting $card;
+  A choose for $card choice 0 = true;
+}

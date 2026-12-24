@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EXO.ravenous-baboons-refused";
+case = "Ravenous Baboons cannot target a basic land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Ravenous Baboons"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1d9bd0a5-3ba0-44e5-9cb3-966f6b9dc14a" as $card { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $basic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+}

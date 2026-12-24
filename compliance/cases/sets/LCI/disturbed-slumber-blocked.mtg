@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.disturbed-slumber-blocked";
+case = "The land creature must be blocked if a creature is able to block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Disturbed Slumber"];
+covers = ["509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6a381297-ebce-403c-b1dc-b7405fa6902c" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ancients { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $land;
+  A attack [$land] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ancients -> $land];
+}

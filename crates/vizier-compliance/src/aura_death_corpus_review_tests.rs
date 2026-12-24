@@ -388,12 +388,25 @@ fn nondeath_exile_does_not_return_aura_or_host() {
             "$dying_land.zone = exile;\n$returning_aura.zone = A.graveyard;",
         ),
     ] {
-        let (prefix, payment) = source.split_once("mana A =").unwrap();
-        let (_, suffix) = payment.split_once(';').unwrap();
         let removal = format!("card \"{removal}\" as $destroy");
-        assert!(prefix.contains(&removal));
-        let prefix = prefix.replace(&removal, &format!("card \"{exile}\" as $destroy"));
-        let source = format!("{prefix}mana A = {{ {mana} }};{suffix}");
+        assert!(source.contains(&removal));
+        let source = source.replace(&removal, &format!("card \"{exile}\" as $destroy"));
+        // Both casts are in the first step, so a declared pool pays them.
+        let pool = format!("mana A = {{ {mana} }};");
+        let source = if let Some((prefix, payment)) = source.split_once("mana A =") {
+            let (_, suffix) = payment.split_once(';').unwrap();
+            format!("{prefix}{pool}{suffix}")
+        } else {
+            // The case pays from lands. Automatic payment could choose other
+            // lands for Wander Off on each boundary, so declare the pool.
+            let kept = source
+                .lines()
+                .filter(|line| !line.contains(" as $a_"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            assert_ne!(kept, source.trim_end_matches('\n'));
+            kept.replacen("state {", &format!("state {{\n  {pool}"), 1)
+        };
         run(&actions(&source, body), true, expected);
     }
 }

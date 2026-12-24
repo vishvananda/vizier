@@ -1,0 +1,19 @@
+compliance = 3;
+id = "foundation.base_noncreature";
+case = "Base changes do not give power and toughness to noncreatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "continuous", "power-toughness"];
+covers = ["208.3", "611.2a", "613.4b"];
+state {
+  card "Permanent Base Power Witness" as $power { owner = A; zone = hand; }
+  card "Permanent Base Toughness Witness" as $toughness { owner = A; zone = hand; }
+  card "Artifact Witness" as $artifact { owner = A; zone = battlefield; }
+  card "Plains" as $draw_a { owner = A; zone = library; }
+  card "Plains" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  A cast $power targeting $artifact;
+  A cast $toughness targeting $artifact;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RTR.precinct-captain";
+case = "An unblocked Precinct Captain makes a white Soldier token and a blocked one kills its blocker first and makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Precinct Captain"];
+covers = ["702.7b", "510.2", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3c75234b-e367-46da-8454-be4315f9b9de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3c75234b-e367-46da-8454-be4315f9b9de" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $second];
+}

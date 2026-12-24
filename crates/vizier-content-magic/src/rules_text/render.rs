@@ -4,8 +4,6 @@ mod attachment_event;
 mod emblem;
 #[path = "fuse_render.rs"]
 mod fuse_render;
-#[path = "render_named_conjure.rs"]
-mod named_conjure;
 #[path = "named_token_render.rs"]
 pub(super) mod named_token_render;
 #[path = "render_prowl_rider.rs"]
@@ -286,10 +284,15 @@ impl<'a> RulesTextRenderer<'a> {
         effective_name: crate::CardNameId,
         substitutions: &[RulesTextSubstitution],
     ) -> Result<(), RulesTextErrorKind> {
-        for token in &mut block.tokens {
+        for index in 0..block.tokens.len() {
+            let token = &mut block.tokens[index];
             source_name::rewrite_self_reference(token, effective_name);
+            let mut respelled = false;
             for substitution in substitutions {
-                self.apply_substitution(token, *substitution)?;
+                respelled |= self.apply_substitution(token, *substitution)?;
+            }
+            if respelled {
+                super::display::agree_article(&mut block.tokens, index);
             }
         }
         Ok(())
@@ -352,12 +355,17 @@ impl<'a> RulesTextRenderer<'a> {
         report.blocks = blocks;
         true
     }
+    /// Apply one substitution to a token, and report whether it respelled
+    /// a display word.
     fn apply_substitution(
         &self,
         token: &mut RulesTextToken,
         substitution: RulesTextSubstitution,
-    ) -> Result<(), RulesTextErrorKind> {
+    ) -> Result<bool, RulesTextErrorKind> {
         match (token, substitution) {
+            (RulesTextToken::Word(word), substitution) => {
+                return self.substitute_word(word, substitution);
+            }
             (RulesTextToken::Color(color, _), RulesTextSubstitution::Color { from, to })
                 if *color == from =>
             {
@@ -398,7 +406,62 @@ impl<'a> RulesTextRenderer<'a> {
             }
             _ => {}
         }
-        Ok(())
+        Ok(false)
+    }
+    fn substitute_word(
+        &self,
+        word: &mut super::DisplayWord,
+        substitution: RulesTextSubstitution,
+    ) -> Result<bool, RulesTextErrorKind> {
+        use super::DisplayWordValue;
+        let missing = RulesTextErrorKind::MissingSemanticToken;
+        let (value, spelling) = match (word.value, substitution) {
+            (DisplayWordValue::Color(color), RulesTextSubstitution::Color { from, to })
+                if color == from =>
+            {
+                (
+                    DisplayWordValue::Color(to),
+                    super::display::color_spelling(to, word.form),
+                )
+            }
+            (
+                DisplayWordValue::Subtype(subtype),
+                RulesTextSubstitution::BasicLandType { from, to },
+            ) => {
+                let entry = self
+                    .catalog
+                    .registries
+                    .subtypes
+                    .get(subtype)
+                    .ok_or(missing(super::SemanticTokenKind::Subtype))?;
+                if entry.external_id != from.oracle_name() {
+                    return Ok(false);
+                }
+                let id = self
+                    .catalog
+                    .registries
+                    .subtypes
+                    .id_for(to.oracle_name())
+                    .ok_or(missing(super::SemanticTokenKind::Subtype))?;
+                (
+                    DisplayWordValue::Subtype(id),
+                    super::display::basic_land_type_spelling(to, word.form),
+                )
+            }
+            (
+                DisplayWordValue::Color(_),
+                RulesTextSubstitution::Color { .. } | RulesTextSubstitution::BasicLandType { .. },
+            )
+            | (DisplayWordValue::Subtype(_), RulesTextSubstitution::Color { .. }) => {
+                return Ok(false);
+            }
+        };
+        let kind = match value {
+            DisplayWordValue::Color(_) => super::SemanticTokenKind::Color,
+            DisplayWordValue::Subtype(_) => super::SemanticTokenKind::Subtype,
+        };
+        super::display::respell(word, value, spelling.ok_or(missing(kind))?);
+        Ok(true)
     }
     fn is_intrinsic_keyword(&self, id: crate::KeywordAbilityId) -> bool {
         super::render_keyword_order::is_intrinsic_keyword(self.catalog, id)
@@ -536,9 +599,6 @@ impl<'a> RulesTextRenderer<'a> {
             .ok_or(RulesTextErrorKind::MissingMechanic)?;
         if let Some(definition) = ability.emblem_definition {
             return self.render_emblem_creation(ability, definition);
-        }
-        if let Some(definition) = ability.named_conjure_definition {
-            return self.render_named_conjure(ability, definition);
         }
         if mechanic == "life.any_draw_controller_loss" {
             return self.render_any_draw_life_loss(ability);

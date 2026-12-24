@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.MOC.vodalian-wave-knight";
+case = "One draw puts one counter on each other Merfolk or Knight of its controller, and the draw of the opponent puts none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Vodalian Wave-Knight"];
+covers = ["603.2", "122.1a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 1 };
+  card oracle "148145ef-a368-4caf-921d-e3809adf03de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "148145ef-a368-4caf-921d-e3809adf03de" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $merfolk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $bmists { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a2;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1;
+    }
+  zone B.library bottom_to_top {
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+    }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bmists;
+}

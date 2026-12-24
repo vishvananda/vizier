@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.skaab-ruinator-hand";
+case = "Cast from the hand, Skaab Ruinator also exiles three creature cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Skaab Ruinator"];
+covers = ["601.2b", "118.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "83734824-1cad-4649-87ae-a5c338771c4c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { exile = $a; exile = $b; exile = $c; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.payment_actions.counter_mandatory_paid";
+case = "Exemplar of Strength removes its counter and gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "payment-actions", "persistence:payment-actions-counter-mandatory-paid"];
+covers = ["118.3", "118.12", "122.1"];
+
+state {
+  card oracle "f732873e-0b34-4ccc-8b4c-9f02463ba57b" as $exemplar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 3}; }
+}
+
+actions {
+  A attack [$exemplar] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

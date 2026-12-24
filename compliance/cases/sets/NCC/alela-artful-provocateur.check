@@ -1,0 +1,17 @@
+legal;
+$created_token_1.name = "Faerie Token";
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Faerie"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_2.power = 2;
+$created_token_2.toughness = 1;
+$card.power = 2;
+$card.toughness = 3;
+$drake.power = 3;
+$drake.toughness = 2;
+$bear.power = 2;
+$theirs.power = 2;
+$orn.power = 0;
+battlefield.objects = [$card, $drake, $bear, $theirs, $orn, $forest, $ring, $lush, $creature, $created_token_1, $created_token_2];
+stack.objects = [];

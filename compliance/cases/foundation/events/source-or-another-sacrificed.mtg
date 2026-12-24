@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events.source_or_another_sacrificed";
+case = "A sacrifice of the source satisfies its own part of an or with another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-source-or-another-sacrificed"];
+covers = ["603.2", "603.10a", "701.21a"];
+
+state {
+  card oracle "062ffa63-1985-4409-b3ad-d42407ee755a" as $kingpin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $rites hold choosing { sacrifice = $kingpin; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

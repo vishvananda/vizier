@@ -5,8 +5,18 @@
   "collector_numbers": [
     "91"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.ZNR.blackbloom-rogue",
+    "set.ZNR.blackbloom-rogue-land",
+    "set.ZNR.blackbloom-rogue-mana",
+    "set.ZNR.blackbloom-rogue-one-blocker",
+    "set.ZNR.blackbloom-rogue-seven",
+    "set.ZNR.blackbloom-rogue-two-blockers"
+  ]
 }

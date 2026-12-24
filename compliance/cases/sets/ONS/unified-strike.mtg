@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ONS.unified-strike";
+case = "With two Soldiers on the battlefield, one per player, a power two attacker is exiled and a power six attacker stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Unified Strike"];
+covers = ["508.1k", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4649991c-4f2c-49c8-9e18-d0ae36328553" as $c1 { owner = B; zone = hand; }
+  card oracle "4649991c-4f2c-49c8-9e18-d0ae36328553" as $c2 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$small, $big] at B hold;
+  A pass priority;
+  B cast $c1 targeting $small hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $c2 targeting $big hold;
+  B pass priority;
+  A pass priority;
+}

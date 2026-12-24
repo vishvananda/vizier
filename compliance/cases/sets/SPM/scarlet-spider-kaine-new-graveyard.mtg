@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.scarlet-spider-kaine-new-graveyard";
+case = "A card that was discarded this turn can be cast with mayhem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Scarlet Spider, Kaine"];
+covers = ["702.187a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ec8a5ea-b750-4711-8843-2bc98f4ce060" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $card;
+  A cancel decision;
+}

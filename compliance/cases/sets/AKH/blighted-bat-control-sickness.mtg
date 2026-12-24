@@ -8,6 +8,14 @@ tags = ["set:AKH", "Blighted Bat", "Mountain Bandit", "flying", "haste", "contro
 covers = ["302.6", "508.1c", "611.2a", "702.10a"];
 
 state {
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_3 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   mana A = { colorless: 2, green: 2 };
@@ -33,7 +41,9 @@ actions {
   B pass priority; A pass priority;
   B pass priority; A pass priority;
   B cast $control_bat targeting $bat;
+  B payment activate $b_island_1; B payment activate $b_island_2; B payment activate $b_wastes_1; B payment activate $b_wastes_2; B payment commit;
   B cast $control_bandit targeting $hasty;
+  B payment activate $b_island_3; B payment activate $b_island_4; B payment activate $b_wastes_3; B payment activate $b_wastes_4; B payment commit;
   B pass priority; A pass priority;
   B pass priority; A pass priority;
   B attack [$bat] at A hold;

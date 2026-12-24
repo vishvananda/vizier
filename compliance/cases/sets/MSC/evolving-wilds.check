@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$forest.controller = A;
+$tundra.zone = A.library;
+$crab.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

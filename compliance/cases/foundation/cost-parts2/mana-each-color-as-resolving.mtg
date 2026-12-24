@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cost_parts2.mana_each_color_as_resolving";
+case = "Manamorphose takes a color for each of its two mana as it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "cost-parts2", "persistence:cost-parts2-each-color"];
+covers = ["106.1a", "106.4", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "89c83a6d-f6c8-4984-a888-0db62dfb93b1" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn { owner = A; zone = library; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = 2;
+  checkpoint;
+  A choose for $spell choice 0 = 4;
+}

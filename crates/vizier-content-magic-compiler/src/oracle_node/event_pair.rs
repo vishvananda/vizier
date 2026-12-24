@@ -1,0 +1,301 @@
+//! The opposite creature in a declared block pair (509.3a, 509.3d).
+
+use super::vocabulary;
+use crate::compiler_triggers::{color_predicate, creature_excluding_black};
+use crate::{
+    PermanentType, TargetSpecControllerRelation, TargetSpecPredicate, TriggerEventKind,
+    TriggerSubject,
+};
+use oracle_ir_grammar::model::{
+    ir,
+    mtg_types::{CardType, SubType},
+};
+
+/// The same filter in both directions observes one event per pair.
+/// Unequal filters stay separate and cannot share the other creature.
+pub(crate) fn observation(
+    parent: &ir::EventSpec,
+    attached_creature: bool,
+) -> Option<(TriggerEventKind, TriggerSubject, TargetSpecPredicate)> {
+    if let ir::EventSpec::AnyOf(events) = parent {
+        let [left, right] = events.as_slice() else {
+            return None;
+        };
+        let (left_subject, left_filter, left_blocks) = block_pair(left)?;
+        let (right_subject, right_filter, right_blocks) = block_pair(right)?;
+        if left_subject != right_subject
+            || left_filter != right_filter
+            || left_blocks == right_blocks
+        {
+            return None;
+        }
+        let subject = if left_subject {
+            attached_creature.then_some(TriggerSubject::AttachedObject)?
+        } else {
+            TriggerSubject::Any
+        };
+        Some((TriggerEventKind::CombatBlock, subject, left_filter))
+    } else {
+        let (attached, filter, blocks) = block_pair(parent)?;
+        // The collector of an attached creature tells "blocks" from both
+        // directions by the event kind; it has no "becomes blocked by" one.
+        if attached {
+            return (attached_creature && blocks).then_some((
+                TriggerEventKind::CreatureBlocks,
+                TriggerSubject::AttachedObject,
+                filter,
+            ));
+        }
+        let subject = if blocks {
+            TriggerSubject::CombatBlocker
+        } else {
+            TriggerSubject::CombatAttacker
+        };
+        Some((TriggerEventKind::CombatBlock, subject, filter))
+    }
+}
+
+/// The deployed created subscription observes both directions of the same
+/// source/creature pair, once for each declared pair.
+pub(super) fn created_source_creature_pair(event: &ir::EventSpec) -> bool {
+    matches!(event, ir::EventSpec::AnyOf(_))
+        && observation(event, false)
+            == Some((
+                TriggerEventKind::CombatBlock,
+                TriggerSubject::Any,
+                TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]),
+            ))
+}
+
+fn block_pair(event: &ir::EventSpec) -> Option<(bool, TargetSpecPredicate, bool)> {
+    let ir::EventSpec::Pair {
+        event,
+        objects: ir::ObjectFilter::SameObject(subject),
+        others,
+    } = event
+    else {
+        return None;
+    };
+    let blocks = if matches!(event, ir::PairEvent::Blocks) {
+        true
+    } else if matches!(event, ir::PairEvent::BecomesBlockedBy) {
+        false
+    } else {
+        return None;
+    };
+    let attached = if matches!(subject, ir::ObjectRef::Source) {
+        false
+    } else if matches!(subject, ir::ObjectRef::AttachedTo(object) if matches!(object.as_ref(), ir::ObjectRef::Source))
+    {
+        true
+    } else {
+        return None;
+    };
+    Some((attached, counterpart(others)?, blocks))
+}
+
+pub(super) fn counterpart(filter: &ir::ObjectFilter) -> Option<TargetSpecPredicate> {
+    use TargetSpecPredicate as Predicate;
+    use ir::ObjectFilter::{AllOf, AnyOf, CardType as Type, Color, Not, Property, Subtype};
+    if matches!(filter, Type(CardType::Creature)) {
+        return Some(Predicate::PermanentTypes(vec![PermanentType::Creature]));
+    }
+    if let Subtype(kind) = filter {
+        return vocabulary::permanent_subtype_name(kind)
+            .map(|name| Predicate::PermanentSubtype(name.to_owned()));
+    }
+    let AllOf(filters) = filter else {
+        return None;
+    };
+    let ([Type(CardType::Creature), qualifier] | [qualifier, Type(CardType::Creature)]) =
+        filters.as_slice()
+    else {
+        return None;
+    };
+    if let ir::ObjectFilter::Condition(condition) = qualifier
+        && let Some(ir::EventSpec::Damage(damage)) =
+            super::turn_history::history_at_least_one(condition)
+        && matches!(damage.source_kind, ir::ObjectKind::Any)
+        && matches!(damage.sources, ir::ObjectFilter::Any)
+        && matches!(
+            damage.recipients,
+            ir::DamageRecipients::Objects(ir::ObjectFilter::SameObject(ir::ObjectRef::Candidate))
+        )
+        && matches!(damage.kind, ir::DamageKind::Any)
+        && matches!(damage.grouping, ir::DamageGrouping::SourceRecipient)
+        && matches!(damage.subject, ir::DamageSubject::Recipient)
+    {
+        return Some(Predicate::CreatureDealtDamageThisTurn);
+    }
+    if let Not(excluded) = qualifier {
+        if matches!(excluded.as_ref(), Subtype(SubType::Wall)) {
+            return Some(Predicate::PermanentWithoutSubtype("Wall".to_owned()));
+        }
+        if matches!(excluded.as_ref(), Color(ir::ManaColor::Black)) {
+            return Some(creature_excluding_black());
+        }
+    }
+    if let Color(value) = qualifier {
+        return Some(color_predicate(vec![vocabulary::fixed_color(value)?]));
+    }
+    if let AnyOf(colors) = qualifier
+        && colors.len() > 1
+    {
+        // Preserve color operand order for rendering.
+        let colors = colors
+            .iter()
+            .map(|filter| {
+                let Color(color) = filter else {
+                    return None;
+                };
+                vocabulary::fixed_color(color)
+            })
+            .collect::<Option<Vec<_>>>()?;
+        return Some(color_predicate(colors));
+    }
+    if let Property {
+        property: ir::Property::Toughness,
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::LessOrEqual,
+                value: ir::Expr::Constant(maximum),
+            },
+    } = qualifier
+        && *maximum > 0
+    {
+        return Some(Predicate::CreatureToughnessAtMost {
+            maximum: *maximum,
+            controller: TargetSpecControllerRelation::Any,
+        });
+    }
+    None
+}
+
+pub(super) fn opposite(subject: TriggerSubject, role: &ir::BlockRole) -> bool {
+    matches!(
+        (subject, role),
+        (_, ir::BlockRole::Other)
+            | (TriggerSubject::CombatAttacker, ir::BlockRole::Blocker)
+            | (TriggerSubject::CombatBlocker, ir::BlockRole::Attacker)
+    )
+}
+
+/// The block pair supplies the attacker. Capture that object once and use
+/// its controller for the schedule. Only the linked rule lasts for a turn.
+pub(super) fn schedule_attack_restriction(
+    scope: &mut super::bindings::Scope,
+    subject: &ir::ObjectRef,
+    player: &ir::PlayerRef,
+) -> bool {
+    use super::{
+        bindings::{Extent, Scope},
+        group, trigger,
+    };
+    use vizier_rules::{
+        CapturedRuleKind, DurationKind, ProgramKind, ScheduleBoundaryKind, ScheduleStep, ValueType,
+    };
+    let ir::ObjectRef::BlockPair(affected) = subject else {
+        return false;
+    };
+    let ir::PlayerRef::ControllerOf(controlled) = player else {
+        return false;
+    };
+    let ir::ObjectRef::BlockPair(owner) = controlled.as_ref() else {
+        return false;
+    };
+    let Some(blocker @ TriggerSubject::CombatBlocker) = scope.pair else {
+        return false;
+    };
+    if !opposite(blocker, affected)
+        || !opposite(blocker, owner)
+        || scope.extent != Extent::Whole
+        || scope.scheduled.is_some()
+        || scope.pair_object.is_some()
+        || !scope.emitter.program_is_empty()
+    {
+        return false;
+    }
+    let other = scope.emitter.parameter(ValueType::Object);
+    scope.ability();
+    let boundary = ScheduleBoundaryKind::any(ScheduleStep::Upkeep);
+    if !scope
+        .emitter
+        .emit_sole_program(crate::compiler_schedule::scheduled_rule_program(boundary))
+    {
+        return false;
+    }
+    scope.pair_object = Some(other);
+    let mut later = Scope::default();
+    let target = later.emitter.parameter(ValueType::Target);
+    later.emitter.begin_body();
+    super::continuous::apply_rule(
+        &mut later,
+        CapturedRuleKind::CantAttack,
+        target,
+        DurationKind::UntilEndOfTurn,
+    );
+    let mut spec = trigger::spec(crate::TriggerEventKind::BecomesBlocking, blocker);
+    spec.object_filter = Some(TargetSpecPredicate::PermanentTypes(vec![
+        PermanentType::Creature,
+    ]));
+    let child = group::triggered(
+        spec,
+        vec![crate::AbilityZone::Battlefield],
+        later.emitter.finish(ProgramKind::TriggerResolution),
+    );
+    scope.scheduled = Some(Box::new(group::part(child, group::PartRole::Scheduled)));
+    true
+}
+
+#[test]
+fn next_turn_restriction_binds_the_other_combatant() {
+    use super::CompilePath;
+    use vizier_rules::{ActionKind, Operation};
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let source = super::tests::probe_source(
+        "Creature — Wall",
+        "Whenever this creature blocks a creature, that creature can't attack during its controller's next turn.",
+    );
+    let rules = crate::default_ruleset().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&source)
+    );
+    let card = result.unwrap();
+    let [parent, child] = card.abilities.as_slice() else {
+        panic!("block trigger and scheduled rule")
+    };
+    assert_eq!(
+        parent.link.as_ref().unwrap().group,
+        child.link.as_ref().unwrap().group
+    );
+    assert!(
+        matches!(parent.program.operations.as_slice(),[Operation::Capture{value,..},Operation::ConstScheduleBoundary{out,..},Operation::ApplyAction{kind:ActionKind::ProgramForObjectControllerSchedule,inputs,..},Operation::Return] if inputs[2]==*value && inputs[1]==*out)
+    );
+    assert!(child.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstCapturedRule {
+            value: vizier_rules::CapturedRuleKind::CantAttack,
+            ..
+        }
+    )));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+
+    let mut scope = super::bindings::Scope {
+        pair: Some(TriggerSubject::CombatBlocker),
+        ..Default::default()
+    };
+    let other = ir::ObjectRef::BlockPair(ir::BlockRole::Other);
+    for player in [
+        ir::PlayerRef::AbilityController,
+        ir::PlayerRef::ControllerOf(Box::new(ir::ObjectRef::Source)),
+        ir::PlayerRef::ControllerOf(Box::new(ir::ObjectRef::BlockPair(ir::BlockRole::Blocker))),
+    ] {
+        assert!(!schedule_attack_restriction(&mut scope, &other, &player));
+    }
+}

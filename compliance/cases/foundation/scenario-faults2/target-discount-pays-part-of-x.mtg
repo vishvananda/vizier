@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.scenario_faults2.target_discount_pays_part_of_x";
+case = "A discount for a blue target pays for a part of X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["107.3a", "601.2b", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b6d61d96-a56a-4f4c-a196-05e03fe16ed2" as $breath { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $breath choosing { variable x = 3; target_group 1 = [$crab]; };
+}

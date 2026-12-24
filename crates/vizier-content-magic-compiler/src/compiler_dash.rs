@@ -1,35 +1,5 @@
 //! Dash composes a printed alternative cost, a haste grant and an exact-source return.
-use crate::{
-    AbilityAst, AbilityZone, CardCoverage, EffectDuration, EffectRecipient, EffectSpec,
-    GrantedKeyword, ZoneMoveDestination,
-};
-use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
-
-pub(super) fn dash(mana: crate::ManaCostExpr) -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(mana, false);
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: Vec::new(),
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![
-            EffectSpec::GrantKeyword {
-                keyword: GrantedKeyword::Haste,
-                recipient: EffectRecipient::Source,
-            },
-            EffectSpec::ScheduleEffect {
-                boundary: ScheduleBoundaryKind::any(ScheduleStep::End),
-                unless_paid: None,
-                effect: crate::ScheduledPayload::CapturedObject {
-                    subject: crate::EffectRecipient::Source,
-                    action: crate::ScheduledObjectAction::Move(ZoneMoveDestination::OwnerHand),
-                },
-            },
-        ],
-        duration: Some(EffectDuration::WhileSource),
-    }
-}
+use crate::CardCoverage;
 
 pub(super) fn finish(card: &mut crate::source::NormalizedCard, coverage: &mut CardCoverage) {
     if coverage.mechanic_ids.contains("dash") {
@@ -64,8 +34,10 @@ pub(crate) mod tests {
             let source = source(&format!(
                 "{oracle} (You may cast this spell for its dash cost. If you do, it gains haste, and it's returned from the battlefield to its owner's hand at the beginning of the next end step.)"
             ));
+            let matched =
+                crate::compiler::compile_oracle_fixture(&source, &rules).expect("dash compiles");
+            assert_eq!(matched.abilities[0].mechanic_id, "dash");
             let compiled = crate::compile_oracle_fixture(&source, &rules).expect("dash compiles");
-            assert_eq!(compiled.abilities[0].mechanic_id, "dash");
             let evidence = crate::draft_evidence(&[compiled]).unwrap();
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
             let pack = crate::load_cardpack(&bytes).unwrap();

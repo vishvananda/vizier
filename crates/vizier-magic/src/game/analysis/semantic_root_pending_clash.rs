@@ -44,7 +44,10 @@ pub(super) fn restore(
     let opponents =
         crate::game::resolution_evaluation::clash::opponents(engine, request.controller);
     let stage = if let Some(opponent) = choice.opponent {
-        if !choice.opponents.is_empty() || !opponents.contains(&opponent) {
+        if !choice.opponents.is_empty()
+            || !opponents.contains(&opponent)
+            || request.opponent.is_some_and(|fixed| fixed != opponent)
+        {
             return Err(Error);
         }
         request.opponent = Some(opponent);

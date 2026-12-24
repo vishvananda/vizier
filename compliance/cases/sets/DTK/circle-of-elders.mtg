@@ -11,7 +11,7 @@ covers = ["207.2c", "602.1b", "602.2b", "611.2a"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card "Circle of Elders" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Kozilek's Shrieker" as $spur { owner = A; controller = A; zone = battlefield; }
   card "Hill Giant" as $helper { owner = A; controller = A; zone = battlefield;  }
   card "Spatial Contortion" as $payment { owner = A; controller = A; zone = A.hand; }

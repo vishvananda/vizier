@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.KLD.dukhara-scavenger";
+case = "Dukhara Scavenger puts an artifact card and then a creature card from the graveyard on top of the library, and a third one may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Dukhara Scavenger"];
+covers = ["603.6a", "608.2d", "401.4", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, blue: 2, colorless: 15 };
+  mana B = {};
+  card oracle "b9906b19-912e-4a9d-888f-3c895bbed2c5" as $d1 { owner = A; zone = hand; }
+  card oracle "b9906b19-912e-4a9d-888f-3c895bbed2c5" as $d2 { owner = A; zone = hand; }
+  card oracle "b9906b19-912e-4a9d-888f-3c895bbed2c5" as $d3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cre { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $d1;
+  A choose for $d1 choice 0 = $art;
+  A pass priority;
+  B pass priority;
+  A choose for $d1 choice 0 = true;
+  A cast $d2;
+  A choose for $d2 choice 0 = $cre;
+  A pass priority;
+  B pass priority;
+  A choose for $d2 choice 0 = true;
+  A cast $d3;
+  A choose for $d3 choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $d3 choice 0 = false;
+  A cast $m1;
+  A cast $m2;
+}

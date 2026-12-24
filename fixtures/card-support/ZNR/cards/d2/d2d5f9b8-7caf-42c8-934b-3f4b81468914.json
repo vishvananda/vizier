@@ -5,8 +5,13 @@
   "collector_numbers": [
     "81"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.ZNR.skyclave-plunder"
+  ]
 }

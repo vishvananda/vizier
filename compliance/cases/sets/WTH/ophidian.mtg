@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.WTH.ophidian";
+case = "Ophidian draws one card instead of damage on the first attack and deals its damage when the draw is declined on the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Ophidian"];
+covers = ["509.1h", "510.1a", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "953bdefa-4639-4524-af5c-5055d1289f40" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "953bdefa-4639-4524-af5c-5055d1289f40" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y; card oracle "50608184-90d3-43d2-a221-deb186c78323" as $z; }
+}
+
+actions {
+  A attack [$card, $blocked] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $blocked];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

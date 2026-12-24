@@ -11,7 +11,8 @@ state {
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Shady Traveler // Stalking Predator" as $subject { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { white: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
   card "Mountain" as $draw { owner = B; zone = library; }
   card "Mountain" as $draw_a { owner = A; zone = library; }
   card "Healing Salve" as $spell_one { owner = B; zone = hand; }

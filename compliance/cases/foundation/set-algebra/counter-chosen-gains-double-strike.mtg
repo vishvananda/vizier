@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.set_algebra.counter_chosen_gains_double_strike";
+case = "Kayla's Command gives double strike to the creature that was chosen for its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "set-algebra", "persistence:set-algebra-counter-chosen"];
+covers = ["608.2c", "608.2d", "611.2c", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3d937cd9-b1e1-406d-9e29-3b9d3ceea3be" as $command { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 2, colorless: 1 };
+}
+
+actions {
+  A cast $command hold choosing { mode_group 1 = [mode 1, mode 2]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $command choice 0 = [$bears];
+  A attack [$bears] at B;
+}

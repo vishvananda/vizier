@@ -52,6 +52,7 @@ fn fixture() -> Combat {
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
+        declared_defenders: std::collections::BTreeSet::new(),
         player_attacks: std::collections::BTreeSet::from([(PlayerId(1), PlayerId(2))]),
         had_attackers: true,
         stage: CombatStage::Damage,
@@ -74,7 +75,7 @@ fn fixture() -> Combat {
             origin: BlockOrigin::PutBlocking,
             declared_at: 11,
         }],
-        damage_step: Some(DamageStepState {
+        damage_step: Some(Box::new(DamageStepState {
             kind: DamageStepKind::Regular,
             assignment_phase: DamageAssignmentPhase::default(),
             first_step_occurred: true,
@@ -102,7 +103,7 @@ fn fixture() -> Combat {
                     },
                 ],
             }],
-        }),
+        })),
     }
 }
 

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONS.mistform-wall";
+case = "As a Goblin the Mistform Wall has no defender and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Mistform Wall"];
+covers = ["702.3b", "205.3d", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "02c4abd0-9a68-4a85-954b-3f64666c1f8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = Goblin;
+  A attack [$card] at B;
+}

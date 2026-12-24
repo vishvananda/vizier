@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.sylvan-safekeeper";
+case = "Shroud from Sylvan Safekeeper makes an opposing Shock lose its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Sylvan Safekeeper"];
+covers = ["602.2b", "702.18a", "608.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "bddf8f4a-3149-4dd6-a9e5-7747e7e45a1c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $bears hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $bears choosing { sacrifice = $land; };
+}

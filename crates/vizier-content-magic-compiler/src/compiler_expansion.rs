@@ -1,68 +1,4 @@
-use crate::{
-    AbilityAst, EffectSpec, ObjectSetSelector, SourceTapCondition, TriggerControllerScope,
-    TriggerEventKind, TriggerSpec, TriggerSubject,
-};
-
-pub(crate) fn sacrifice_original_printings(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    expansion: crate::ExpansionCode,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::SacrificeObjectSet {
-                count: None,
-                otherwise: Vec::new(),
-                selector: expansion_permanent_selector(expansion, false),
-            }],
-            duration: None,
-        },
-        "activated.object_set_to_owner_graveyard_as_sacrifice",
-        "zone.object_set_to_owner_graveyard_as_sacrifice",
-    )
-}
-
-pub(crate) fn state_trigger(
-    expansion: crate::ExpansionCode,
-) -> (AbilityAst, &'static str, &'static str) {
-    let selector = expansion_permanent_selector(expansion, true);
-    (
-        crate::ability_spec::trigger_ast(
-            TriggerSpec {
-                event: TriggerEventKind::StateTrigger,
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                additional_events: Vec::new(),
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: Some(crate::TriggerObservationCondition::PermanentSet(
-                    crate::EffectCondition::ObjectSetNonEmpty(Box::new(selector.clone())),
-                )),
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::SourceController,
-                exclude_source: false,
-                subject: TriggerSubject::Any,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            },
-            vec![EffectSpec::SacrificeObjectSet {
-                selector,
-                count: None,
-                otherwise: Vec::new(),
-            }],
-        ),
-        "trigger.original_expansion_permanents_exist",
-        "zone.object_set_to_owner_graveyard_as_sacrifice",
-    )
-}
+use crate::{EffectSpec, TriggerEventKind};
 
 pub(super) fn lower_state_trigger(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     let trigger = spec.trigger.as_ref()?;
@@ -87,41 +23,6 @@ pub(super) fn lower_state_trigger(spec: &crate::AbilitySpec) -> Option<vizier_ru
     };
     (selector == observed.as_ref() && selector.original_expansion.is_some() && otherwise.is_empty())
         .then(vizier_content_magic::captured_set_sacrifice::program)
-}
-
-pub(crate) fn restrict_casts_and_lands(
-    expansion: crate::ExpansionCode,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(
-            EffectSpec::StaticOriginalExpansionActionRestriction { expansion },
-        ),
-        "static.original_expansion_cast_land_restriction",
-        "permission.original_expansion_cast_land_restriction",
-    )
-}
-
-fn expansion_permanent_selector(
-    expansion: crate::ExpansionCode,
-    exclude_source: bool,
-) -> ObjectSetSelector {
-    ObjectSetSelector {
-        color: None,
-        color_negated: false,
-        region: vizier_rules::RegionKind::Battlefield,
-        region_owner: None,
-        permanent_types: Vec::new(),
-        controller: None,
-        owner: None,
-        required_subtypes: Vec::new(),
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        nontoken: true,
-        tapped: None,
-        tap_history: crate::ObjectSetTapHistory::Any,
-        original_expansion: Some(expansion),
-        exclude_source,
-    }
 }
 
 #[cfg(test)]

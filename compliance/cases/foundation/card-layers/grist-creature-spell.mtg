@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.card_layers.grist_creature_spell";
+case = "Grist is a creature spell that Essence Scatter counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-grist-creature-spell"];
+covers = ["604.3", "613.1d", "608.2b", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "0efb0d7e-dea0-4817-a243-15066e9ef333" as $grist { owner = A; zone = hand; }
+  card oracle "46665089-aa3d-44c3-964d-6638dfbb5782" as $scatter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $grist hold;
+  A pass priority;
+  B cast $scatter targeting $grist hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

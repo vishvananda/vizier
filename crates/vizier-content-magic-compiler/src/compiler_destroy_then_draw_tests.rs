@@ -1,4 +1,7 @@
-use crate::*;
+use crate::{
+    CoverageStatus, ReminderPolicy, RulesTextRenderer, default_ruleset, draft_evidence,
+    load_cardpack,
+};
 
 pub(crate) fn destruction_cantrips_compile_as_one_ordered_spell() {
     let ruleset = default_ruleset().expect("ruleset");
@@ -43,33 +46,6 @@ pub(crate) fn destruction_cantrips_compile_as_one_ordered_spell() {
             "{oracle_text}"
         );
         assert_eq!(card.abilities.len(), 1, "{oracle_text}");
-        let spec = &card.abilities[0].spec;
-        assert_eq!(spec.targets.len(), 1, "{oracle_text}");
-        let destruction_json = json.replace("\\nDraw a card.", "");
-        let destruction = crate::compile_oracle_fixture(&destruction_json, &ruleset)
-            .expect("standalone destruction compiles");
-        assert_eq!(spec.targets, destruction.abilities[0].spec.targets);
-        assert_eq!(spec.effects.len(), 2, "{oracle_text}");
-        assert!(
-            matches!(
-                &spec.effects[0],
-                EffectSpec::DestroyObject {
-                    recipient: EffectRecipient::Target,
-                    regeneration_allowed: actual,
-                } if *actual == regeneration_allowed
-            ),
-            "{oracle_text}"
-        );
-        assert!(
-            matches!(
-                &spec.effects[1],
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::AbilityController,
-                })
-            ),
-            "{oracle_text}"
-        );
         assert!(matches!(
             card.abilities[0].program.operations.as_slice(),
             [

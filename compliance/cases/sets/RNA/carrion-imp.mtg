@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RNA.carrion-imp";
+case = "One Imp exiles a creature card for two life and another declines and gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Carrion Imp"];
+covers = ["603.6a", "406.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 8};
+  mana B = {};
+  card oracle "bba44fad-b3ca-4892-b7d1-2d03478062af" as $card { owner = A; zone = hand; }
+  card oracle "bba44fad-b3ca-4892-b7d1-2d03478062af" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

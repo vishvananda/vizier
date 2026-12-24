@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DIS.sprouting-phytohydra";
+case = "Sprouting Phytohydra is dealt damage and its controller creates a token copy of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Sprouting Phytohydra"];
+covers = ["120.3e", "603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "66847507-f8bb-4266-bd6e-a91c0baf0000" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spray targeting $w;
+  A choose for $w choice 0 = true;
+}

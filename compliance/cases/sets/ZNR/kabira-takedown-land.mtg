@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZNR.kabira-takedown-land";
+case = "Kabira Plateau enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Kabira Takedown // Kabira Plateau"];
+covers = ["614.1c", "712.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bb73c07-0220-4ba9-8d85-3c357c223833" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CSP.into-the-north";
+case = "Into the North puts a snow land onto the battlefield tapped and finds neither a nonsnow land nor a snow creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Into the North"];
+covers = ["205.4g", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "30aefabc-5fd2-451b-aa93-8e5a972c7691" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  card oracle "29b925e9-1e98-471c-9b23-e0372ac86485" as $golem { owner = A; zone = library; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $snowisland { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

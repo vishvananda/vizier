@@ -5,8 +5,18 @@
   "collector_numbers": [
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.SOS.hydro-channeler",
+    "set.SOS.hydro-channeler-any-creature",
+    "set.SOS.hydro-channeler-any-sorcery",
+    "set.SOS.hydro-channeler-blue-creature",
+    "set.SOS.hydro-channeler-blue-instant",
+    "set.SOS.hydro-channeler-blue-red-spell"
+  ]
 }

@@ -10,96 +10,10 @@ use vizier_rules::{
     Program, ProgramKind, ProposalKind, Register, SelectorKind, ValueType,
 };
 
-use crate::ability_spec::{activated_effects, spell_effects};
 use crate::{
-    AbilityAst, AbilityKind, ActivationSpec, EffectRecipient, EffectSpec, NumberExpr,
-    NumberVariable, RandomHandProcedureKind, ResourceSequenceKind, TargetSpecPredicate,
+    AbilityKind, EffectRecipient, EffectSpec, NumberExpr, NumberVariable, RandomHandProcedureKind,
+    ResourceSequenceKind,
 };
-
-pub(crate) fn random_creature_discard(
-    activation: ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            vec![crate::ability_spec::one(
-                TargetSpecPredicate::OpponentPlayer,
-            )],
-            vec![EffectSpec::RandomHandProcedure {
-                recipient: EffectRecipient::Target,
-                kind: RandomHandProcedureKind::RevealAndDiscardRandomCreature,
-            }],
-            None,
-        ),
-        "activated.targeted_random_creature_discard",
-        "discard.targeted_random_creature",
-    )
-}
-
-pub(crate) fn random_card_payment(
-    activation: ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            vec![crate::ability_spec::one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::RandomHandProcedure {
-                recipient: EffectRecipient::Target,
-                kind: RandomHandProcedureKind::RevealRandomCardForConditionalLife,
-            }],
-            None,
-        ),
-        "activated.targeted_random_hand_card_conditional_life",
-        "discard.targeted_random_hand_card_conditional_life",
-    )
-}
-
-pub(crate) fn random_discard_then_draw_activation(
-    activation: crate::ActivationSpec,
-    discard_count: i64,
-    draw_count: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![
-                EffectSpec::RandomDiscard {
-                    count: NumberExpr::Constant(discard_count),
-                    recipient: EffectRecipient::AbilityController,
-                },
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(draw_count),
-                    recipient: EffectRecipient::AbilityController,
-                }),
-            ],
-            None,
-        ),
-        "activated.random_discard_then_draw",
-        "card_flow.random_discard_then_draw",
-    )
-}
-
-pub(crate) fn controller_turn_discard(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            vec![crate::ability_spec::one(crate::TargetSpecPredicate::Player)],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::ChosenDiscard {
-                    count: NumberExpr::Constant(1),
-                    player: EffectRecipient::Target,
-                    chooser: EffectRecipient::Target,
-                },
-            )],
-            None,
-        ),
-        "activated.targeted_chosen_discard",
-        "discard.targeted_chosen",
-    )
-}
 
 pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
     let [
@@ -155,73 +69,6 @@ pub(super) fn lower_effects(spec: &crate::AbilitySpec) -> Option<Program> {
             Operation::Return,
         ],
     })
-}
-
-pub(crate) fn optional_discard_then_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::ResourceSequence(
-                ResourceSequenceKind::OptionalDiscardThenDamage { maximum: 3 },
-            )],
-            None,
-        ),
-        "spell.each_player_may_discard_up_to_damage",
-        "resource.each_player_may_discard_up_to_then_damage",
-    )
-}
-
-pub(crate) fn fractional_resource_sequence(
-    divisor: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::ResourceSequence(
-                ResourceSequenceKind::FractionalLoss { divisor },
-            )],
-            None,
-        ),
-        "spell.each_player_fractional_resources",
-        "resource.each_player_fractional_loss",
-    )
-}
-
-pub(super) fn look_and_choose_discard(
-    count: NumberExpr,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![crate::ability_spec::one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::LookAtHandAndChooseDiscard {
-                    count,
-                    player: EffectRecipient::Target,
-                    chooser: EffectRecipient::AbilityController,
-                    optional: false,
-                    excluded_types: Vec::new(),
-                },
-            )],
-            None,
-        ),
-        "spell.targeted_chosen_discard_count",
-        "discard.targeted_chosen_count",
-    )
-}
-
-pub(super) fn targeted_random(count: NumberExpr) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![crate::ability_spec::one(crate::TargetSpecPredicate::Player)],
-            vec![EffectSpec::RandomDiscard {
-                count,
-                recipient: EffectRecipient::Target,
-            }],
-            None,
-        ),
-        "spell.targeted_random_discard",
-        "discard.targeted_random",
-    )
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec, kind: AbilityKind) -> Option<Program> {
@@ -444,7 +291,10 @@ pub(super) fn lower_each_player_resource_sequence<Count: Copy + Into<i64>>(
     }
 }
 
-fn lower_random_hand_procedure(kind: AbilityKind, procedure: RandomHandProcedureKind) -> Program {
+pub(crate) fn lower_random_hand_procedure(
+    kind: AbilityKind,
+    procedure: RandomHandProcedureKind,
+) -> Program {
     let player = Register::new(0, ValueType::Player);
     let mode = Register::new(1, ValueType::Int);
     Program {
@@ -786,10 +636,7 @@ fn lower_counted_chosen_discard(count: i64) -> Program {
 
 #[cfg(test)]
 mod tests {
-    use crate::{
-        AbilityAst, ActivationTiming, EffectRecipient, EffectSpec, RandomHandProcedureKind,
-        ResourceSequenceKind, default_ruleset,
-    };
+    use crate::{ActivationTiming, default_ruleset};
     use vizier_rules::{ActionKind, Capability, Operation, SelectorKind, ValueType};
 
     fn mind_bomb_each_player_may_discard_then_takes_damage() {
@@ -799,14 +646,6 @@ mod tests {
         )
         .expect("each-player optional discard spell");
 
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.effects
-                    == [EffectSpec::ResourceSequence(
-                        ResourceSequenceKind::OptionalDiscardThenDamage { maximum: 3 },
-                    )]
-        ));
         assert!(matches!(
             compiled.abilities[0].program.operations.as_slice(),
             [
@@ -854,12 +693,23 @@ mod tests {
             &ruleset,
         )
         .expect("chosen discard device");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::ActivatedEffects { activation, effects, .. }
-                if activation.timing == ActivationTiming::ControllerTurn
-                    && matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard { .. })])
-        ));
+        // Node lowering: the chosen discard is one action of the program.
+        assert!(compiled.abilities[0].display.is_some());
+        assert_eq!(
+            compiled.abilities[0]
+                .spec
+                .activation
+                .as_ref()
+                .unwrap()
+                .timing,
+            ActivationTiming::ControllerTurn
+        );
+        assert_eq!(
+            crate::compiler_drk_capability_tests::steps(&compiled.abilities[0]),
+            [crate::compiler_drk_capability_tests::Step::Action(
+                ActionKind::DiscardChosen
+            )]
+        );
         assert!(
             compiled.abilities[0]
                 .program
@@ -883,13 +733,10 @@ mod tests {
             &ruleset,
         )
         .expect("targeted discard spell");
-        assert!(matches!(
-            &spell.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.targets.len() == 1
-                    && spell.targets[0].predicate == crate::TargetSpecPredicate::Player
-                    && matches!(spell.effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard { .. })])
-        ));
+        assert_eq!(
+            spell.abilities[0].spec.targets[0].predicate,
+            crate::TargetSpecPredicate::Player
+        );
         assert!(matches!(
             spell.abilities[0].program.operations.as_slice(),
             [
@@ -903,23 +750,13 @@ mod tests {
             ]
         ));
 
-        let triggered = crate::compile_oracle_fixture(
-            r#"{"oracle_id":"00000000-0000-4000-8000-000000000155","name":"Typed Specter","layout":"normal","mana_cost":"{2}{B}{B}","type_line":"Creature — Specter","oracle_text":"Whenever this creature deals damage to a player, that player discards a card.","power":"2","toughness":"3"}"#,
-            &ruleset,
-        )
-        .expect("damage-triggered chosen discard");
-        assert!(matches!(
-            &triggered.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.event == crate::TriggerEventKind::Damage
-                    && trigger.controller_scope == crate::TriggerControllerScope::Any
-                    && trigger.subject == crate::TriggerSubject::Source
-                    && effects == &[crate::EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard {
-                        count: crate::NumberExpr::Constant(1),
-                        player: EffectRecipient::TriggerEventPlayer,
-                        chooser: EffectRecipient::TriggerEventPlayer,
-                    })]
-        ));
+        let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000155","name":"Typed Specter","layout":"normal","mana_cost":"{2}{B}{B}","type_line":"Creature — Specter","oracle_text":"Whenever this creature deals damage to a player, that player discards a card.","power":"2","toughness":"3"}"#;
+        let triggered = crate::compile_oracle_fixture(source, &ruleset)
+            .expect("damage-triggered chosen discard");
+        let trigger = triggered.abilities[0].spec.trigger.as_ref().unwrap();
+        assert_eq!(trigger.event, crate::TriggerEventKind::Damage);
+        assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
+        assert_eq!(trigger.subject, crate::TriggerSubject::Source);
         assert!(matches!(
             triggered.abilities[0].program.operations.as_slice(),
             [
@@ -941,15 +778,19 @@ mod tests {
             &ruleset,
         )
         .expect("Rag Man");
-        assert!(matches!(
-            &rag_man.abilities[0].ast,
-            AbilityAst::ActivatedEffects { activation, effects, .. }
-                if activation.timing == ActivationTiming::ControllerTurn
-                    && effects == &[EffectSpec::RandomHandProcedure {
-                        recipient: EffectRecipient::Target,
-                        kind: RandomHandProcedureKind::RevealAndDiscardRandomCreature,
-                    }]
-        ));
+        assert_eq!(
+            rag_man.abilities[0]
+                .spec
+                .activation
+                .as_ref()
+                .unwrap()
+                .timing,
+            ActivationTiming::ControllerTurn
+        );
+        assert_eq!(
+            rag_man.abilities[0].spec.targets[0].predicate,
+            crate::TargetSpecPredicate::OpponentPlayer
+        );
         assert!(matches!(
             rag_man.abilities[0].program.operations.as_slice(),
             [
@@ -972,15 +813,17 @@ mod tests {
             &ruleset,
         )
         .expect("Wand of Ith");
-        assert!(matches!(
-            &wand.abilities[0].ast,
-            AbilityAst::ActivatedEffects { activation, effects, .. }
-                if activation.timing == ActivationTiming::ControllerTurn
-                    && effects == &[EffectSpec::RandomHandProcedure {
-                        recipient: EffectRecipient::Target,
-                        kind: RandomHandProcedureKind::RevealRandomCardForConditionalLife,
-                    }]
-        ));
+        let activated = &wand.abilities[0];
+        assert_eq!(
+            activated.spec.activation.as_ref().unwrap().timing,
+            ActivationTiming::ControllerTurn
+        );
+        assert_eq!(activated.spec.targets.len(), 1);
+        assert_eq!(activated.program.parameters.len(), 1);
+        assert_eq!(
+            activated.program.parameters[0].value_type,
+            vizier_rules::ValueType::Player
+        );
         assert!(matches!(
             wand.abilities[0].program.operations.as_slice(),
             [
@@ -1015,28 +858,27 @@ mod tests {
             let compiled =
                 crate::compile_oracle_fixture(&source, &ruleset).expect("draw then discard");
             assert!(matches!(
-                &compiled.abilities[0].ast,
-                AbilityAst::ActivatedEffects { effects, .. }
-                    if effects == &[EffectSpec::Primitive(crate::EffectPrimitive::DrawThenDiscardChosen { only_if_drawn: false, optional: false,
-                        draw_count,
-                        discard_count,
-                        recipient: EffectRecipient::AbilityController,
-                    })]
-            ));
-            assert!(matches!(
                 compiled.abilities[0].program.operations.as_slice(),
                 [
-                    Operation::ConstInt { .. },
-                    Operation::ConstInt { .. },
-                    Operation::ConstBool { value: false, .. },
+                    Operation::ConstInt { out: draw_reg, value: draw },
+                    Operation::ConstInt { out: discard_reg, value: discard },
+                    Operation::ConstBool { out: conditional, value: false },
                     Operation::ApplyAction {
                         kind: ActionKind::DrawThenDiscardChosen,
+                        inputs,
                         continuation_slot: Some(0),
                         ..
                     },
                     Operation::Return,
-                ]
+                ] if *draw == draw_count && *discard == discard_count
+                    && matches!(inputs.as_slice(), [_, d, c, flag]
+                        if d == draw_reg && c == discard_reg && flag == conditional)
             ));
+            vizier_rules::verify(
+                &compiled.abilities[0].program,
+                &vizier_rules::NativeRegistry::default(),
+            )
+            .unwrap();
             let evidence = crate::draft_evidence(std::slice::from_ref(&compiled))
                 .expect("draw and discard evidence");
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence)
@@ -1085,17 +927,6 @@ mod tests {
             &ruleset,
         )
         .expect("Mind Warp");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.effects == [EffectSpec::Primitive(crate::EffectPrimitive::LookAtHandAndChooseDiscard {
-                    count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
-                    player: EffectRecipient::Target,
-                    chooser: EffectRecipient::AbilityController,
-                    optional: false,
-                    excluded_types: Vec::new(),
-                })]
-        ));
         let program = &compiled.abilities[0].program;
         assert!(
             program
@@ -1112,32 +943,30 @@ mod tests {
                 .collect::<Vec<_>>(),
             [ValueType::Player, ValueType::Player, ValueType::Int]
         );
-        assert!(matches!(
-            program.operations.as_slice(),
-            [
-                Operation::ValidateTarget { .. },
-                Operation::ApplyAction {
-                    kind: ActionKind::TargetHandDiscardByChooser,
-                    continuation_slot: Some(0),
-                    ..
-                },
-                Operation::Return,
-            ]
-        ));
+        // One action looks at the hand, takes the chooser's X cards and
+        // discards them (rule 701.20e). It is the only one that asks the
+        // owner where a replaced discard goes (rule 614.1).
+        let [
+            Operation::ValidateTarget { .. },
+            Operation::ApplyAction {
+                kind: ActionKind::TargetHandDiscardByChooser,
+                inputs,
+                continuation_slot: Some(0),
+                ..
+            },
+            Operation::Return,
+        ] = program.operations.as_slice()
+        else {
+            panic!("{:?}", program.operations);
+        };
+        // The target's hand, the controller as chooser and the announced X.
+        assert_eq!(inputs.as_slice(), program.parameters.as_slice());
     }
 
     fn pox_compiles_to_the_typed_fractional_resource_sequence() {
         let ruleset = default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"539d7c1a-b5e9-4204-9109-ddb2e8dec168","name":"Pox","layout":"normal","mana_cost":"{B}{B}{B}","type_line":"Sorcery","oracle_text":"Each player loses a third of their life, then discards a third of the cards in their hand, then sacrifices a third of the creatures they control of their choice, then sacrifices a third of the lands they control of their choice. Round up each time."}"#;
         let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Pox");
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.effects
-                    == [EffectSpec::ResourceSequence(
-                        ResourceSequenceKind::FractionalLoss { divisor: 3 },
-                    )]
-        ));
         assert!(matches!(
             compiled.abilities[0].program.operations.as_slice(),
             [

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "138"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.BFZ.akoum-firebird",
+    "set.BFZ.akoum-firebird-decline",
+    "set.BFZ.akoum-firebird-must-attack",
+    "set.BFZ.akoum-firebird-must-attack-partner"
+  ]
 }

@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::CharacteristicExpression;
 
-use crate::{AbilityAst, CharacteristicCount, EffectSpec};
+use crate::{AbilityAst, EffectSpec};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, ContributionKind, IR_VERSION, Operation, Program,
     ProgramKind, QueryKind, Register, ValueType,
@@ -25,36 +25,6 @@ pub(super) fn definition_ast(
         "static.power_toughness_equal_to_count",
         "continuous.characteristic_defining_power_toughness",
     )
-}
-
-pub(super) fn toughness_definition_ast(
-    toughness: CharacteristicExpression,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics {
-                definitions: crate::CharacteristicValues {
-                    values: [None, Some(toughness)],
-                    keys: std::marker::PhantomData,
-                },
-            }),
-            vec![crate::AbilityZone::Any],
-        ),
-        "static.power_toughness_equal_to_count",
-        "continuous.characteristic_defining_power_toughness",
-    )
-}
-
-/// Oracle can use the part before a comma as a legendary card's self-reference.
-/// Resolve it only at the subject boundary; never rewrite named-card counts.
-pub(super) fn subject_name<'a>(card_name: &'a str, clause: &str) -> Option<&'a str> {
-    let subject = clause.split_once("'s power")?.0;
-    if subject == card_name {
-        Some(card_name)
-    } else {
-        let short = card_name.split_once(',')?.0;
-        (subject == short).then_some(short)
-    }
 }
 
 pub(super) fn program(
@@ -193,27 +163,4 @@ impl ExpressionBuilder {
             value_type,
         )
     }
-}
-
-pub(crate) fn attacking_forest_count() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::Primitive(crate::EffectPrimitive::DefineCharacteristics {
-                definitions: crate::CharacteristicValues {
-                    values: [
-                        Some(CharacteristicExpression::Count(
-                            CharacteristicCount::SourceControllerOrAttackingDefenderForests,
-                        )),
-                        Some(CharacteristicExpression::Count(
-                            CharacteristicCount::SourceControllerOrAttackingDefenderForests,
-                        )),
-                    ],
-                    keys: std::marker::PhantomData,
-                },
-            }),
-            vec![crate::AbilityZone::Any],
-        ),
-        "static.attacking_defender_or_controller_forest_count",
-        "continuous.characteristic_defining_power_toughness",
-    )
 }

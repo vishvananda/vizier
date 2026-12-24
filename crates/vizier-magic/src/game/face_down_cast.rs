@@ -31,6 +31,7 @@ pub(super) fn is_face_down(engine: &MagicEngine, object: ObjectId) -> bool {
                         | super::manifest::MANIFEST_FACE_DOWN
                         | super::cloak::CLOAK_FACE_DOWN
                         | super::morph::DISGUISE_FACE_DOWN
+                        | super::turn_face_down::TURNED_FACE_DOWN
                 )
             )
         })
@@ -77,6 +78,66 @@ pub(super) fn push_exiled_card_hand_knowledge(
     )? {
         events.push(knowledge);
     }
+    Ok(())
+}
+
+/// Each card goes to exile as a new face-down object (rules 400.7, 406.3).
+/// The knowledge of the viewer lasts while the card stays there (406.3a).
+/// One pass over the set.
+pub(super) fn plan_exile_set(
+    query: super::query::RulesQuery<'_>,
+    objects: &[ObjectReference],
+    viewer: super::evaluator::ExileViewer,
+    sink: &mut super::core_action_plan::CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let destination = query.location(ZoneKind::Exile, None);
+    let requests = objects
+        .iter()
+        .filter_map(|reference| match reference {
+            ObjectReference::Live(object) if query.object(*object).is_some() => Some(*object),
+            ObjectReference::Live(_) | ObjectReference::LastKnown(_) => None,
+        })
+        .map(|object| {
+            ZoneChangeRequest::move_to(
+                object,
+                query.address().game,
+                destination,
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            )
+            .with_face_down(Some(FACE_DOWN_EXILED_CARD))
+        })
+        .collect::<Vec<_>>();
+    let (viewer, looked) = match viewer {
+        super::evaluator::ExileViewer::Nobody => (None, false),
+        super::evaluator::ExileViewer::Player(player) => (Some(player), false),
+        super::evaluator::ExileViewer::Looker(player) => (Some(player), true),
+    };
+    if let Some(viewer) = viewer {
+        let after = sink
+            .after
+            .as_deref_mut()
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        let movements = requests
+            .iter()
+            .filter(|request| !looked || query.object_knowledge(viewer, request.object).0 != 0)
+            .map(|request| {
+                Ok((
+                    request,
+                    successor(request.object).ok_or(EngineFault::EffectIdentity)?,
+                ))
+            })
+            .collect::<Result<Vec<_>, EngineFault>>()?;
+        if let Some(knowledge) = super::knowledge::moved_objects_mutation(
+            query,
+            &RulesSource::Rule(FACE_DOWN_EXILED_CARD),
+            viewer,
+            &movements,
+        )? {
+            after.push(knowledge);
+        }
+    }
+    sink.requests.extend(requests);
     Ok(())
 }
 
@@ -166,6 +227,9 @@ pub(super) fn register_face_down_profile(
         .register_face_down_values(super::morph::MORPH_FACE_DOWN, two_two.clone())
         .expect("unique morph face-down profile");
     super::disguise::register_profile(pack, rules, two_two.clone());
+    rules
+        .register_face_down_values(super::turn_face_down::TURNED_FACE_DOWN, two_two.clone())
+        .expect("unique turned face-down profile");
     rules
         .register_face_down_values(super::manifest::MANIFEST_FACE_DOWN, two_two)
         .expect("unique manifest face-down profile");
@@ -298,6 +362,8 @@ pub(super) fn finish(
         meta,
         source,
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![
                 super::resolve::start_resolving(engine, stack_object),
@@ -334,10 +400,12 @@ fn face_down_spell_allowed(
 ) -> Result<bool, EngineFault> {
     Ok(
         super::spell_casting_prohibition::allowed(engine.rules_query())
+            && super::spell_casting_prohibition::within_spell_limit(engine, caster)
             && !engine.split_second_on_stack()?
             && engine.opponents_turn_cast_allowed(caster)?
             && engine.controller_may_cast_creature_spell(caster)
-            && engine.bounded_spell_value_allowed(caster, 0)?,
+            && engine.bounded_spell_value_allowed(caster, 0)?
+            && engine.described_face_down_allowed(caster, None)?,
     )
 }
 
@@ -351,6 +419,8 @@ fn finish_without_cast(
         meta,
         source,
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![super::resolve::start_resolving(engine, object)],
             before_zone_change_batches: Vec::new(),
@@ -401,15 +471,6 @@ fn candidates_for_ability(
     ability: &StackAbilityState,
     maximum: u16,
 ) -> Vec<ObjectId> {
-    let Some(creature_type) = engine
-        .pack
-        .catalog()
-        .registries
-        .card_types
-        .id_for("Creature")
-    else {
-        return Vec::new();
-    };
     let spent = spent_on_x(ability);
     let mut candidates = engine
         .objects_in(engine.location(ZoneKind::Hand, Some(ability.controller)))
@@ -419,11 +480,7 @@ fn candidates_for_ability(
             let Some(definition) = engine.card_definition(*object) else {
                 return false;
             };
-            engine.pack.is_creature(definition)
-                && engine
-                    .pack
-                    .locked_mana_cost(definition)
-                    .is_some_and(|cost| payable_from_spent(&spent, &cost, creature_type))
+            payable_from_spent(&engine.pack, definition, &spent)
         })
         .collect::<Vec<_>>();
     candidates.sort_unstable();
@@ -456,15 +513,32 @@ fn spent_on_x(ability: &StackAbilityState) -> Vec<ManaUnit> {
         .collect()
 }
 
+/// Eligibility uses the creature card in hand before its face-down
+/// characteristics apply. A restricted unit may depend on any card type.
 pub(in crate::game) fn payable_from_spent(
+    pack: &crate::CardPack,
+    card: vizier_content_magic::CardDefId,
     spent: &[ManaUnit],
-    requirements: &[crate::state::ManaRequirement],
-    creature_type: vizier_content_magic::CardTypeId,
 ) -> bool {
+    if !pack.is_creature(card) {
+        return false;
+    }
+    let (Some(face), Some(requirements)) = (pack.default_face(card), pack.locked_mana_cost(card))
+    else {
+        return false;
+    };
+    let Ok(colors) = crate::state::printed_face_colors(pack.catalog(), face.id) else {
+        return false;
+    };
+    let mut type_line = face.type_line.clone();
+    if !face.keywords.is_empty() {
+        vizier_content_magic::apply_changeling(pack.catalog(), &mut type_line, &face.keywords);
+    }
+    vizier_content_magic::apply_defined_subtypes(pack.catalog(), &face.abilities, &mut type_line);
     super::mana::spend_mana(
         spent,
-        requirements,
-        &super::mana::ManaSpendKind::Spell(vec![creature_type]),
+        &requirements,
+        &super::mana::ManaSpendKind::Spell(super::mana::SpendTraits::of(type_line, colors)),
         &super::mana::ManaSpendPermissions::default(),
         super::mana::UnlimitedMana::default(),
     )

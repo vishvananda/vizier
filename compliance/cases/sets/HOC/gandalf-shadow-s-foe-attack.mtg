@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOC.gandalf-shadow-s-foe-attack";
+case = "Vigilant Gandalf attacks untapped after one land of its controller drew one card and added one counter, and an opposing land and a creature did not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Gandalf, Shadow's Foe"];
+covers = ["702.20b", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6760d7d1-098e-4131-8824-53e5427d047b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirland { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d0; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; }
+}
+
+actions {
+  A play $land;
+  A pass priority; B pass priority;
+  A cast $thopter;
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $theirland;
+  A attack [$card] at B;
+}

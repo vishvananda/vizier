@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.SHM.smolder-initiate";
+case = "A black spell of any player lets the controller pay one to make a target player lose one life, and declining does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Smolder Initiate"];
+covers = ["603.2", "603.3d", "118.12", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { black: 6 };
+  card oracle "0300d8a1-ff4e-4e05-a097-4822f80c47e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $k1 { owner = B; zone = hand; }
+  card oracle "4c054431-3667-4e28-9d68-03b43447c35b" as $k2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $k1 hold targeting $v1;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $k2 hold targeting $v2;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

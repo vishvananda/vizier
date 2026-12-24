@@ -5,29 +5,7 @@ use vizier_rules::{
     RegionKind, Register, SelectorKind, ValueType,
 };
 
-use crate::ability_spec::{one, spell_effects};
-use crate::{
-    AbilityAst, AbilityKind, EffectSpec, PermanentType, TargetSpecPredicate, ZoneMoveDestination,
-};
-
-pub(crate) fn return_two_creatures() -> (AbilityAst, &'static str, &'static str) {
-    let mut target = one(TargetSpecPredicate::PermanentTypes(vec![
-        PermanentType::Creature,
-    ]));
-    target.minimum = 2;
-    target.maximum = 2;
-    (
-        spell_effects(
-            vec![target],
-            vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-                ZoneMoveDestination::OwnerHand.into(),
-            ))],
-            None,
-        ),
-        "spell.move_two_targets_owner_hand",
-        "zone.move_two_targets_owner_hand",
-    )
-}
+use crate::{AbilityKind, EffectSpec, ZoneMoveDestination};
 
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
     let kind = match spec.kind {

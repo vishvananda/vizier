@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MRD.luminous-angel-token";
+case = "Luminous Angel creates a 1/1 white Spirit creature token with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Luminous Angel"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d7cf56c-94fd-47d8-9e0f-cd3163688983" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

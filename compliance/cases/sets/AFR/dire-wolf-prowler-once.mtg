@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFR.dire-wolf-prowler-once";
+case = "Dire Wolf Prowler activates its ability one time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dire Wolf Prowler"];
+covers = ["602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d558b465-75c6-450e-b1f2-5843ad67de71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

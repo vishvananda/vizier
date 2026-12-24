@@ -5,8 +5,17 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.events.source_transforms"
+  ],
+  "set_cases": [
+    "set.MID.flame-channeler",
+    "set.MID.flame-channeler-land",
+    "set.MID.flame-channeler-next-hand",
+    "set.MID.flame-channeler-next-turn",
+    "set.MID.flame-channeler-same-turn"
+  ]
 }

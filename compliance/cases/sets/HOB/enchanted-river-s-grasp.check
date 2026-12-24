@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$scion.tapped = true;
+$scion.counter["+1/+1"] = absent;
+$scion.counter["charge"] = absent;
+$scion.power = 1;
+$scion.toughness = 1;
+$sprite.power = 1;
+$sprite.toughness = 1;
+$other.tapped = false;
+turn.active_player = B;
+turn.step = upkeep;

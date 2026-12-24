@@ -1,27 +1,8 @@
 //! Paid prowl guards compose ordinary effects; they never dispatch on a card.
-use crate::{AbilityAst, AbilitySpec, EffectCondition, EffectRecipient, EffectSpec, NumberExpr};
+use crate::{AbilitySpec, EffectCondition, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{
     ActionKind, Capability, Operation, Program, ProposalKind, QueryKind, Register, ValueType,
 };
-
-pub(super) fn append(
-    (ast, _, mechanic): (AbilityAst, &'static str, &'static str),
-    effect: EffectSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut spell) = ast else {
-        return None;
-    };
-    spell.effects.push(EffectSpec::Conditional {
-        condition: EffectCondition::SpellProwlPaid,
-        effect: Box::new(effect),
-        otherwise: None,
-    });
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.prowl_rider",
-        mechanic,
-    ))
-}
 
 pub(crate) fn primary(spec: &AbilitySpec) -> Option<AbilitySpec> {
     let EffectSpec::Conditional {

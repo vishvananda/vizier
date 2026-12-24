@@ -5,8 +5,19 @@
   "collector_numbers": [
     "56"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.EMN.docent-of-perfection",
+    "set.EMN.docent-of-perfection-back-block",
+    "set.EMN.docent-of-perfection-back-noblock",
+    "set.EMN.docent-of-perfection-front-block",
+    "set.EMN.docent-of-perfection-front-noblock",
+    "set.EMN.docent-of-perfection-granted-block",
+    "set.EMN.docent-of-perfection-two-wizards"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.MOR.diviner-s-wand",
+    "set.MOR.diviner-s-wand-flying",
+    "set.MOR.diviner-s-wand-no-block"
+  ]
 }

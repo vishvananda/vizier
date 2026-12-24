@@ -5,8 +5,14 @@
   "collector_numbers": [
     "183"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.DMC.hazoret-s-monument",
+    "set.DMC.hazoret-s-monument-noncreature"
+  ]
 }

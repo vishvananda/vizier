@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BFZ.brood-monitor";
+case = "Brood Monitor is colorless and makes three Scions, two of which are sacrificed for the mana of a second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Brood Monitor"];
+covers = ["702.114a", "603.6a", "111.4", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9a08bb4b-46df-4b99-8f86-670d07e900ba" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $wall;
+}

@@ -10,8 +10,37 @@ covers = ["303.4", "602.2b", "608.2c", "115.1a", "120.3", "615.1a", "615.7"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { white: 2, colorless: 2 };
-  mana B = { colorless: 27 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_5 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_6 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_7 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_8 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_9 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_10 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_11 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_12 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_13 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_14 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_15 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_16 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_17 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_18 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_19 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_20 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_21 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_22 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_23 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_24 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_25 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_26 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_27 { owner = B; controller = B; zone = battlefield; }
   card "Balduvian Bears" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Wall of Air" as $patient { counters = {"+0/+1": 4}; owner = A; controller = A; zone = battlefield; }
   card "Wall of Air" as $other_patient { counters = {"+0/+1": 4}; owner = A; controller = A; zone = battlefield; }

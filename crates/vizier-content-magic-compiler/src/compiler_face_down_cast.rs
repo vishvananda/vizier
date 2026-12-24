@@ -5,38 +5,10 @@ use vizier_rules::{
     Program, ProgramKind, Register, ValueType,
 };
 
-use crate::ability_spec::{EffectSpec, activation};
+#[cfg(test)]
+use crate::ActivationTiming;
+use crate::ability_spec::EffectSpec;
 use crate::semantic_tag::procedures::EFFECT_MAY_CAST_CREATURE_CARD_FACE_DOWN;
-use crate::{AbilityAst, ActivationTiming, ManaCostExpr, ManaSymbol};
-
-pub(super) fn face_down_cast() -> (AbilityAst, &'static str, &'static str) {
-    (
-        face_down_cast_ast(),
-        "activated.effects",
-        "casting.face_down",
-    )
-}
-
-fn face_down_cast_ast() -> AbilityAst {
-    let mut spec = activation(
-        Some(ManaCostExpr {
-            symbols: vec![ManaSymbol::Variable],
-        }),
-        false,
-        false,
-        false,
-        Vec::new(),
-    );
-    spec.timing = ActivationTiming::Sorcery;
-    AbilityAst::ActivatedEffects {
-        activation: spec,
-        additional_costs: Vec::new(),
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::MayCastCreatureCardFaceDown],
-        duration: None,
-    }
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     matches!(effect, EffectSpec::MayCastCreatureCardFaceDown).then(|| {
@@ -95,10 +67,6 @@ mod tests {
             .as_ref()
             .expect("face-down cast activation");
         assert_eq!(activation.timing, ActivationTiming::Sorcery);
-        assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::MayCastCreatureCardFaceDown]
-        );
         assert!(
             ability
                 .program

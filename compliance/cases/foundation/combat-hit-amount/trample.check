@@ -1,0 +1,11 @@
+legal;
+B.life = 17;
+$blocker.zone = B.graveyard;
+battlefield.objects = [$source, $attacker, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_3.controller = A;
+$created_token_1.subtypes = ["Citizen"];
+$created_token_2.subtypes = ["Citizen"];
+$created_token_3.subtypes = ["Citizen"];
+stack.objects = [];

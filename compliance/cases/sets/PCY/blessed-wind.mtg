@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PCY.blessed-wind";
+case = "The targeted opponent's life total becomes 20 from above, the caster's stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Blessed Wind"];
+covers = ["119.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 7 };
+  mana B = {};
+  player A { life = 13; }
+  player B { life = 27; }
+  card oracle "93da4a35-d2d8-476c-ad03-318101c0118b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

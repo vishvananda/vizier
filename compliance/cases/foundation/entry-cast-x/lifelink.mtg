@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entry_cast_x.lifelink";
+case = "Morlun uses the chosen X for its entry counters and lifelink damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-lifelink"];
+covers = ["107.3m", "400.7", "603.3", "702.15", "120.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "273ad15c-366a-4691-978b-d6028b57005a" as $source { owner = A; zone = hand; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A cast $source hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

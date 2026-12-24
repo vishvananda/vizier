@@ -8,7 +8,9 @@ tags = ["set:ARN", "Abu Ja'far", "combat", "death", "destroy", "last-known-infor
 covers = ["509.1h", "603.2", "603.6c", "608.2h", "701.8a", "701.15c"];
 
 state {
-  mana A = { black: 2, colorless: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Abu Ja'far" as $abu {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

@@ -58,6 +58,7 @@ pub(super) fn decode(program: &Program) -> Option<StaticOperation> {
             CharacteristicCount::from_runtime_tag(*count_kind),
             Some(
                 CharacteristicCount::SourceControllerBasicLandTypes
+                    | CharacteristicCount::AllGraveyardCreatureCards
                     | CharacteristicCount::SourceControllerSwamps
                     | CharacteristicCount::SourceControllerArtifacts
                     | CharacteristicCount::SourceControllerCreatures

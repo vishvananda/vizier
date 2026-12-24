@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.tome-shredder-creature";
+case = "A creature card cannot be exiled for Tome Shredder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Tome Shredder"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b145952b-52e3-4a66-b47e-f08a489f9443" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b145952b-52e3-4a66-b47e-f08a489f9443" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearcard { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $other ability printed 2 choosing { exile = $shock; };
+  A activate $card ability printed 2 choosing { exile = $bearcard; };
+}

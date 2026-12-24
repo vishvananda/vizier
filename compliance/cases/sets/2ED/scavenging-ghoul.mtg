@@ -8,7 +8,12 @@ tags = ["set:2ED", "Scavenging Ghoul", "activated-ability", "counter", "death", 
 covers = ["122.1", "513.1", "602.2b", "603.2", "608.2c", "700.4", "701.8", "701.15a", "701.15b"];
 
 state {
-  mana A = { colorless: 2, black: 4 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   turn {
     number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A];
   }

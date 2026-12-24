@@ -246,6 +246,42 @@ impl SemanticSetup {
         result
     }
 
+    /// Give an opening emblem the time of the emblem that it rebuilds, so the
+    /// layer order of its static abilities holds (rule 613.7).
+    pub(in crate::game) fn rebind_emblem_timestamp(
+        &mut self,
+        object: vizier_core::ObjectId,
+        time: crate::state::Timestamp,
+    ) -> Result<(), SemanticSetupError> {
+        if self.failed {
+            return Err(SemanticSetupError::Poisoned);
+        }
+        let result = (|| {
+            let state = &mut self.engine.state;
+            if time > state.next_timestamp {
+                return Err(SemanticSetupError::Content);
+            }
+            self.staged = self
+                .staged
+                .checked_add(1)
+                .filter(|count| *count <= MAX_SEMANTIC_SETUP_EVENTS)
+                .ok_or(SemanticSetupError::Limit)?;
+            let emblem = state
+                .objects_mut()
+                .get_mut(object)
+                .filter(|object| matches!(object.role, crate::state::ObjectRole::Emblem { .. }))
+                .ok_or(SemanticSetupError::Content)?;
+            emblem.created_at = time;
+            emblem.entered_location_at = time;
+            crate::state::forget_derived(state);
+            Ok(())
+        })();
+        if result.is_err() {
+            self.failed = true;
+        }
+        result
+    }
+
     pub(in crate::game) fn finish(self) -> Result<MagicEngine, SemanticSetupError> {
         self.finish_with_modal_continuation(false)
     }

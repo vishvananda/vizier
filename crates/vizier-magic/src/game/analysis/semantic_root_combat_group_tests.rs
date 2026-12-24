@@ -288,6 +288,7 @@ fn attack_land_cost_roots_hide_private_twins_and_reject_forged_declarations_or_g
                 definition: engine.pack.id_for_name("Forest").unwrap(),
                 owner: PlayerId(1),
                 depth: None,
+                perpetual: Vec::new(),
             }),
             _ => unreachable!(),
         }

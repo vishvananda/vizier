@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOK.sosuke-s-summons-tokens";
+case = "The Snake tokens do not return a Sosuke's Summons that is in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Sosuke's Summons"];
+covers = ["111.2", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "6be663a5-70e2-435a-91ae-16168402787b" as $card { owner = A; zone = hand; }
+  card oracle "6be663a5-70e2-435a-91ae-16168402787b" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

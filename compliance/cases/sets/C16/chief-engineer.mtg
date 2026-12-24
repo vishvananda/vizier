@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C16.chief-engineer";
+case = "Two creatures convoke an artifact spell with no mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Chief Engineer"];
+covers = ["702.51a", "702.51b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "02dbb6f8-ef84-4156-87dc-34033e64fdb7" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

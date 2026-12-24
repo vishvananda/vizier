@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NEO.born-to-drive";
+case = "Born to Drive counts creatures and Vehicles of its controller once each, and its channel makes two Pilots that crew with two more power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Born to Drive"];
+covers = ["303.4a", "613.4c", "208.3", "702.122a", "602.2b", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6 };
+  mana B = {};
+  card oracle "7ddd84d2-1a6d-43f5-a42d-3c66eee5f7e5" as $card { owner = A; zone = hand; }
+  card oracle "7ddd84d2-1a6d-43f5-a42d-3c66eee5f7e5" as $onboat { owner = A; zone = hand; }
+  card oracle "7ddd84d2-1a6d-43f5-a42d-3c66eee5f7e5" as $channel { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $sentinel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $theirboat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $channel ability printed 3;
+  A cast $card targeting $host;
+  A cast $onboat targeting $boat;
+  A activate $sentinel ability printed 1 choosing { sacrifice = $created_token_1; };
+}

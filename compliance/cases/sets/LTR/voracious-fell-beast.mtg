@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.voracious-fell-beast";
+case = "Voracious Fell Beast makes the opponent sacrifice a creature and gives one Food for it, none when nothing is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Voracious Fell Beast"];
+covers = ["603.6a", "701.21a", "111.10b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 2, colorless: 11 };
+  mana B = {};
+  card oracle "2e037c5e-3e07-4ffc-a388-7976459f6ff7" as $card { owner = A; zone = hand; }
+  card oracle "2e037c5e-3e07-4ffc-a388-7976459f6ff7" as $second { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $second;
+  A cast $fault choosing { variable x = 3; };
+}

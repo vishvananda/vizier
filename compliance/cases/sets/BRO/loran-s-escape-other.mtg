@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BRO.loran-s-escape-other";
+case = "An opponent can target a creature without hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Loran's Escape"];
+covers = ["702.11b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 1 };
+  card oracle "1a9048d6-f3fa-4f3b-9baa-35318177bc6e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A choose for $card choice 0 = ordered [$a];
+  A pass priority;
+  B cast $shock targeting $other;
+}

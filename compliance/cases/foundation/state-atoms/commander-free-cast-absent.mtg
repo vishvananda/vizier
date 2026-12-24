@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.state_atoms.commander_free_cast_absent";
+case = "Deadly Rollick keeps its cost when its caster owns a commander but controls none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "state-atoms"];
+covers = ["903.3d", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; zone = hand; commander = A; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $opposing { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "0456ec64-2c81-4763-a352-8ff64a4c3d6b" as $spell { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [$target]; };
+}

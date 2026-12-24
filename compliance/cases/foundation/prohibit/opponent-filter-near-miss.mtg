@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.prohibit.opponent_filter_near_miss";
+case = "Llawan allows an opponent's blue spell that is not a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-opponent-filter-near-miss"];
+covers = ["101.2", "601.3", "202.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "55f9a9a2-2842-4555-8b54-03aebc8d6fb8" as $llawan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  checkpoint;
+  B cast $unsummon targeting $bears;
+}

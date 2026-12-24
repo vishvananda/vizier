@@ -6,8 +6,17 @@
     "9",
     "278"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.shared_filters.returned_entrant_deals_damage"
+  ],
+  "set_cases": [
+    "set.AFC.radiant-solar",
+    "set.AFC.radiant-solar-block",
+    "set.AFC.radiant-solar-hand",
+    "set.AFC.radiant-solar-noblock",
+    "set.AFC.radiant-solar-other"
+  ]
 }

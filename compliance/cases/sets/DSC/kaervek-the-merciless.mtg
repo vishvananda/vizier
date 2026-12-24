@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSC.kaervek-the-merciless";
+case = "Kaervek deals damage equal to the mana value of each opposing spell to a player or a creature and nothing for its controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Kaervek the Merciless"];
+covers = ["603.2", "603.3d", "202.3", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { green: 1, blue: 1, colorless: 3 };
+  card oracle "c7b72d38-0aa0-4e17-9dd5-9276d7cb21ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b0; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b1; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2; }
+}
+
+actions {
+  B cast $creature hold;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $sorcery hold;
+  A choose for $card choice 0 = $crab;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mine targeting B;
+}

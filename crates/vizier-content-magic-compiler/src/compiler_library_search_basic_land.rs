@@ -1,33 +1,7 @@
 //! Self-contained library searches can compose with other modal instructions.
-use crate::{AbilityAst, EffectSpec, LibrarySearchPlan, ZoneMoveDestination};
+use crate::{EffectSpec, LibrarySearchPlan, ZoneMoveDestination};
 use std::collections::BTreeSet;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(crate) fn basic_land_spell(
-    tapped: bool,
-    that_card: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mechanic = if that_card {
-        "library.search_basic_land_to_battlefield_staged_that_card"
-    } else {
-        "library.search_basic_land_to_battlefield_staged"
-    };
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::SearchRegion {
-                    plan: LibrarySearchPlan::BasicLandToBattlefield { tapped },
-                    destination: ZoneMoveDestination::SourceControllerBattlefield,
-                    optional: false,
-                },
-            )],
-            None,
-        ),
-        "library.search_basic_land_to_battlefield_staged",
-        mechanic,
-    )
-}
 
 pub(super) fn lower(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::Primitive(crate::EffectPrimitive::SearchRegion {

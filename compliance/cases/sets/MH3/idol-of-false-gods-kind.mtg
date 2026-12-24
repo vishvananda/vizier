@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH3.idol-of-false-gods-kind";
+case = "Two Idols get no counter for a Bear that dies and one counter each for a sacrificed Eldrazi Spawn, which adds colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Idol of False Gods"];
+covers = ["111.3", "603.2", "603.6c", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "b30d583b-e770-47e8-9f26-fca7ef43285c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "b30d583b-e770-47e8-9f26-fca7ef43285c" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $bears;
+  A activate $card ability printed 1;
+  A activate $other ability printed 1;
+  A activate $created_token_1 ability printed 1;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

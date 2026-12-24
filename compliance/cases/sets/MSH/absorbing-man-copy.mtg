@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSH.absorbing-man-copy";
+case = "At the first main phase Absorbing Man becomes a copy of an opponent's Sol Ring that keeps his name, size, types and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Absorbing Man"];
+covers = ["603.2", "707.2", "707.9b", "702.20b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ec8e310f-e871-498f-8d80-c3617c5e1433" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $a0; }
+  zone B.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $b0; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ring;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

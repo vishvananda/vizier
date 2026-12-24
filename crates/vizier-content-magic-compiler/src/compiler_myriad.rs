@@ -1,33 +1,13 @@
 //! Myriad is a source attack trigger, not a static keyword flag.
+#[cfg(test)]
+use crate::TriggerSubject;
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, PermanentType, SourceTapCondition,
-    TriggerControllerScope, TriggerStep, TriggerSubject, ZoneMoveDestination, ZoneMovePlacement,
+    AbilityKind, AbilitySpec, EffectSpec, PermanentType, ZoneMoveDestination, ZoneMovePlacement,
 };
 use std::collections::BTreeSet;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
 
-pub(crate) fn myriad() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::EndOfCombat,
-        TriggerControllerScope::Any,
-        SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::AttackersDeclared;
-    trigger.step = None;
-    trigger.subject = TriggerSubject::Source;
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::OfferAttackingCopiesForOtherOpponents {
-                token: copy_substrate(),
-            }],
-        ),
-        "keyword.myriad",
-        "keyword.myriad",
-    )
-}
-
-fn copy_substrate() -> crate::TokenSpec {
+pub(crate) fn copy_substrate() -> crate::TokenSpec {
     crate::TokenSpec {
         mana_cost: None,
         transform_into: None,
@@ -40,10 +20,15 @@ fn copy_substrate() -> crate::TokenSpec {
         subtypes: Vec::new(),
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     }
 }
 
@@ -58,11 +43,27 @@ pub(crate) fn schedule_plan(spec: &AbilitySpec) -> Option<crate::compiler_schedu
     {
         return None;
     }
+    Some(crate::compiler_schedule::ScheduledPlan::new(
+        attacking_copies(),
+        crate::compiler_schedule::DelayedTiming::Boundary(vizier_rules::ScheduleBoundaryKind::any(
+            vizier_rules::ScheduleStep::EndOfCombat,
+        )),
+        crate::compiler_schedule::ScheduledAction::MoveCapturedObjectSet(
+            ZoneMoveDestination::SharedRegion {
+                region: vizier_rules::RegionKind::Exile,
+                placement: ZoneMovePlacement::Top,
+            },
+        ),
+    ))
+}
+
+/// One decision per other opponent, linked to a single set of copies.
+pub(crate) fn attacking_copies() -> Program {
     let source = Register::new(0, ValueType::Object);
     let definition = Register::new(1, ValueType::Definition);
     let ability = Register::new(2, ValueType::Ability);
     let defender = Register::new(3, ValueType::Player);
-    let primary = Program {
+    Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: ProgramKind::TriggerResolution,
@@ -84,19 +85,7 @@ pub(crate) fn schedule_plan(spec: &AbilitySpec) -> Option<crate::compiler_schedu
             },
             Operation::Return,
         ],
-    };
-    Some(crate::compiler_schedule::ScheduledPlan::new(
-        primary,
-        crate::compiler_schedule::DelayedTiming::Boundary(vizier_rules::ScheduleBoundaryKind::any(
-            vizier_rules::ScheduleStep::EndOfCombat,
-        )),
-        crate::compiler_schedule::ScheduledAction::MoveCapturedObjectSet(
-            ZoneMoveDestination::SharedRegion {
-                region: vizier_rules::RegionKind::Exile,
-                placement: ZoneMovePlacement::Top,
-            },
-        ),
-    ))
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.permitted_creature_counter";
+case = "A Turtle cast from the library top with Mikey and Don enters with an additional +1/+1 counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["601.3", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "529178e8-425e-4d59-948c-ca7d0663f6ff" as $planners { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = A; }
+  }
+}
+
+actions {
+  A cast $turtle;
+}

@@ -25,6 +25,8 @@ pub(super) fn family_tag(index: usize) -> u32 {
         RulesHistoryFamily::NonlandPermanentEntered => 11,
         RulesHistoryFamily::FriendlyTargeted => 12,
         RulesHistoryFamily::PermanentAcquired => 13,
+        RulesHistoryFamily::PlayerTally => 14,
+        RulesHistoryFamily::Moved => 15,
     }
 }
 

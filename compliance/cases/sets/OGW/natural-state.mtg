@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OGW.natural-state";
+case = "Natural State destroys an artifact and an enchantment at mana value 3 or less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Natural State"];
+covers = ["202.3", "701.8a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  card oracle "f500f4cc-d5ee-4995-b7b5-96a5f63dfb47" as $card { owner = A; zone = hand; }
+  card oracle "f500f4cc-d5ee-4995-b7b5-96a5f63dfb47" as $card2 { owner = A; zone = hand; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $bigger { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $artifact;
+  A cast $card2 targeting $enchantment;
+}

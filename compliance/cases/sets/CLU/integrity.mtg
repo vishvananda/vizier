@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CLU.integrity";
+case = "Integrity paid with white and with red gives +2/+2 until end of turn, and Intervention deals 3 damage and gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Integrity // Intervention"];
+covers = ["709.3", "107.4e", "514.2", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "12f252b1-d3da-43af-ab31-0c8a6807c3c4" as $i1 { owner = A; zone = hand; }
+  card oracle "12f252b1-d3da-43af-ab31-0c8a6807c3c4" as $i2 { owner = A; zone = hand; }
+  card oracle "12f252b1-d3da-43af-ab31-0c8a6807c3c4" as $int { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libB0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libB1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libB2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libB3; }
+}
+
+actions {
+  A cast $int choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $i1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A cast $i2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A pass priority;
+  B cast $shock targeting $bear;
+  A attack [$bear] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

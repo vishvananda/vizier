@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LGN.canopy-crawler";
+case = "Canopy Crawler amplifies once for each Beast card revealed and not for another card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Canopy Crawler"];
+covers = ["702.38a", "614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7fc60ae2-75fc-49e1-9d56-aa5a43844210" as $card { owner = A; zone = hand; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $yearling { owner = A; zone = hand; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $tusker { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$yearling, $tusker];
+}

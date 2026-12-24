@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.targets3.each_of_any_targets_rejects_three";
+case = "Storm of Steel takes at most two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "instant", "illegal"];
+covers = ["601.2c"];
+
+state {
+  card oracle "d5021db4-64d3-4a0f-9167-499ccbe16e1e" as $steel { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 4 };
+}
+
+actions {
+  A cast $steel choosing { target_group 1 = [$bears, $giant, B]; };
+}

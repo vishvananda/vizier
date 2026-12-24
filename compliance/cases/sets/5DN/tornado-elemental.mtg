@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.5DN.tornado-elemental";
+case = "Tornado Elemental deals six damage to each creature with flying of both players when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Tornado Elemental"];
+covers = ["603.6a", "120.3e", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 7 };
+  mana B = {};
+  card oracle "822cecd9-f93e-4fd4-a496-9bec653b4099" as $card { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 5}; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

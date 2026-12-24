@@ -1,11 +1,7 @@
 //! Afterlife is the existing source-death trigger followed by token creation.
-use crate::{
-    AbilityAst, EffectSpec, GrantedKeyword, ManaColor, PermanentType, ResolutionNumberExpression,
-    TokenEntryMode, TokenSpec,
-};
-
-pub(super) fn afterlife(amount: u32) -> (AbilityAst, &'static str, &'static str) {
-    let token = TokenSpec {
+use crate::{GrantedKeyword, ManaColor, PermanentType, TokenEntryMode, TokenSpec};
+pub(super) fn spirit() -> TokenSpec {
+    TokenSpec {
         transform_into: None,
         entry_mode: TokenEntryMode::Standard,
         name: "Spirit Token".to_owned(),
@@ -17,19 +13,16 @@ pub(super) fn afterlife(amount: u32) -> (AbilityAst, &'static str, &'static str)
         subtypes: vec!["Spirit".to_owned()],
         power: 1,
         toughness: 1,
+        loyalty: None,
         keywords: vec![GrantedKeyword::Flying],
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
-    };
-    (
-        crate::compiler_triggers::source_death_trigger_ast(EffectSpec::CreateToken {
-            count: ResolutionNumberExpression::Constant(i64::from(amount)),
-            token,
-        }),
-        "keyword.afterlife",
-        "keyword.afterlife",
-    )
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
+    }
 }
 
 #[cfg(test)]

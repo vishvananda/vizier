@@ -1,0 +1,12 @@
+legal;
+$art.zone = battlefield;
+$art.tapped = false;
+$beast.tapped = true;
+$card.tapped = false;
+battlefield.objects = [$card, $mine, $art, $beast, $created_token_1];
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Vampire"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.life = 21;
+B.life = 17;

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "412"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.blocked_stays",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.JMP.nature-s-way",
+    "set.JMP.nature-s-way-legal",
+    "set.JMP.nature-s-way-own-second",
+    "set.JMP.nature-s-way-theirs-first"
+  ]
 }

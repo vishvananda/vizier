@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.manticore-of-the-gauntlet-walker";
+case = "Manticore of the Gauntlet can put the counter on itself and deal its three damage to an opposing planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Manticore of the Gauntlet"];
+covers = ["603.6a", "603.3d", "122.1a", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "3ec1b67a-5ff8-4ce7-8388-d11a23f76f0e" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 7}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 1 = $jace;
+  A pass priority;
+  B pass priority;
+}

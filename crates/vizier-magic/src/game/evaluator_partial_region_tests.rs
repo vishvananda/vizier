@@ -217,6 +217,32 @@ fn graveyard_membership_requires_complete_regions_and_an_aggregate_bound() {
     );
 }
 
+/// Rule 609.3. A number above the bound takes the whole library, if the
+/// library itself is within the bound.
+#[test]
+fn a_number_above_the_bound_takes_the_whole_region() {
+    let library = RuntimeRegionObjects::complete(vec![object(9), object(11)]);
+    for (maximum, expected) in [
+        (
+            2,
+            Ok(vec![ProgramEffect::LifeChange {
+                player: PlayerId(1),
+                amount: 2,
+            }]),
+        ),
+        (
+            1,
+            Err(EvaluationError::SelectionBoundExceeded {
+                actual: 2,
+                maximum: 1,
+            }),
+        ),
+    ] {
+        let program = count_selection(SelectorKind::TopObjectsInRegion, 5_000, maximum);
+        assert_eq!(run(library.clone(), program), expected);
+    }
+}
+
 #[test]
 fn complete_unordered_membership_does_not_grant_top_positions() {
     let knowledge = partial(2, &[9, 11], &[]);
@@ -410,4 +436,46 @@ fn gaps_and_empty_requests_preserve_counts_without_allocating_opaque_cards() {
     assert_eq!(empty.clone().contains(&object(9)), Some(false));
     assert_eq!(empty.clone().into_members(), Some(vec![]));
     assert_eq!(empty.top(usize::MAX), Some(vec![]));
+}
+
+#[test]
+fn a_scan_of_a_thousand_cards_stops_at_the_match_on_the_bottom() {
+    let library = Register::new(1, ValueType::Region);
+    let one = Register::new(2, ValueType::Int);
+    let matches = Register::new(3, ValueType::ObjectSet);
+    let scanned = Register::new(4, ValueType::ObjectSet);
+    let size = Register::new(5, ValueType::Int);
+    let player = Register::new(0, ValueType::Player);
+    let knowledge = RuntimeRegionObjects::complete((1..=1_000).map(object).collect());
+    assert_eq!(
+        run(
+            knowledge,
+            vec![
+                Operation::ConstInt { out: one, value: 1 },
+                Operation::Select {
+                    out: matches,
+                    selector: SelectorKind::BottomObjectsInRegion,
+                    inputs: vec![library, one],
+                    maximum: 1,
+                },
+                Operation::Select {
+                    out: scanned,
+                    selector: SelectorKind::TopObjectsThroughMatch,
+                    inputs: vec![library, matches, one],
+                    maximum: 1_024,
+                },
+                Operation::Query {
+                    out: size,
+                    kind: QueryKind::ObjectSetSize,
+                    inputs: vec![scanned],
+                },
+                life_change(player, size),
+                Operation::Return,
+            ],
+        ),
+        Ok(vec![ProgramEffect::LifeChange {
+            player: PlayerId(1),
+            amount: 1_000
+        }])
+    );
 }

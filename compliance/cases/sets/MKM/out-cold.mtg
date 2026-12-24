@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.out-cold";
+case = "A counter spell does not counter it, two creatures are tapped with a stun counter each, and the caster investigates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Out Cold"];
+covers = ["101.2", "122.1d", "701.6a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "2d16d51b-47e0-4cdc-83dd-a805ba50bd83" as $card { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$c1, $c2]; };
+  A pass priority;
+  B cast $counter targeting $card;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.turtle-lair-changeling";
+case = "Lair mana casts a changeling, which is a Ninja and a Turtle spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Turtle Lair"];
+covers = ["106.6", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb002bbc-08df-4bf0-bea3-46494ad261b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "338f0ab6-f744-4e5a-a358-05e71b93758d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

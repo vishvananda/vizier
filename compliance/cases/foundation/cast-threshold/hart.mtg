@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.hart";
+case = "Tempest Hart gets one counter for the spell cast at the threshold";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-hart"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "122.1a", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5005df36-a100-492d-89b9-e221793cfb56" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

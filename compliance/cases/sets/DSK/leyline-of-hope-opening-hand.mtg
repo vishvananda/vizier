@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.leyline-of-hope-opening-hand";
+case = "Leyline of Hope starts on the battlefield from the opening hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Leyline of Hope"];
+covers = ["103.6a"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "c7ee79c3-a273-45b4-b3a4-548d9b2b883c" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A keep opening_hand;
+  B keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+}

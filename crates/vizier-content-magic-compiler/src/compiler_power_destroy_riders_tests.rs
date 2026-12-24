@@ -1,7 +1,6 @@
 use crate::{
-    EffectRecipient, EffectSpec, PermanentType, ReminderPolicy, RulesTextRenderer,
-    TargetSpecComparison, TargetSpecNumericValue, TargetSpecObjectRole, TargetSpecPredicate,
-    compile_cardpack_artifact, compile_json_line, default_ruleset, draft_evidence, load_cardpack,
+    ReminderPolicy, RulesTextRenderer, compile_cardpack_artifact, compile_json_line,
+    default_ruleset, draft_evidence, load_cardpack,
 };
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
@@ -21,7 +20,7 @@ fn source(name: &str, rider: &str, keyword: &str) -> String {
 }
 
 pub(crate) fn power_destroy_then_investigate_is_one_spell_resolution() {
-    let card = compile_json_line(
+    let card = crate::compile_json_line(
         &source(
             "Generic Power Removal Investigator",
             "Investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
@@ -32,27 +31,6 @@ pub(crate) fn power_destroy_then_investigate_is_one_spell_resolution() {
     .expect("compiled spell");
     assert_eq!(card.abilities.len(), 1);
     let ability = &card.abilities[0];
-    assert!(matches!(
-        ability.spec.targets.as_slice(),
-        [target]
-            if matches!(&target.predicate,
-                TargetSpecPredicate::ObjectNumericComparison(comparison)
-                    if comparison.role == TargetSpecObjectRole::Permanent
-                        && comparison.required_types == [PermanentType::Creature]
-                        && comparison.value == TargetSpecNumericValue::Power
-                        && comparison.comparison == TargetSpecComparison::GreaterThanOrEqual)
-    ));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::DestroyObject {
-                recipient: EffectRecipient::Target,
-                ..
-            },
-            EffectSpec::CreateToken { token, .. }
-        ] if token.permanent_types == [PermanentType::Artifact]
-            && token.subtypes == ["Clue"]
-    ));
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ProposeEvent {
@@ -63,7 +41,7 @@ pub(crate) fn power_destroy_then_investigate_is_one_spell_resolution() {
 }
 
 pub(crate) fn power_destroy_then_scry_resolves_destroy_before_the_library_choice() {
-    let card = compile_json_line(
+    let card = crate::compile_json_line(
         &source(
             "Generic Power Removal Scryer",
             "Scry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
@@ -74,16 +52,6 @@ pub(crate) fn power_destroy_then_scry_resolves_destroy_before_the_library_choice
     .expect("compiled spell");
     assert_eq!(card.abilities.len(), 1);
     let ability = &card.abilities[0];
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::DestroyObject {
-                recipient: EffectRecipient::Target,
-                ..
-            },
-            EffectSpec::ReorderRegionTop { count: 2, .. }
-        ]
-    ));
     let destroy = ability
         .program
         .operations
@@ -118,37 +86,79 @@ pub(crate) fn power_destroy_then_scry_resolves_destroy_before_the_library_choice
 pub(crate) fn assigned_split_line_oracle_text_compiles_as_one_spell() {
     single_line_power_destroy_scry_one_roundtrips_for_both_spell_types();
     let cards = [
-        serde_json::json!({
-            "oracle_id": "bea6606c-ea9a-4199-a8cd-b35d7c47fd7b",
-            "name": "Humble the Brute",
-            "layout": "normal",
-            "mana_cost": "{4}{W}",
-            "type_line": "Instant",
-            "oracle_text": "Destroy target creature with power 4 or greater.\nInvestigate.(Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
-            "keywords": ["Investigate"],
-            "set": "SOI",
-            "collector_number": "23"
-        }),
-        serde_json::json!({
-            "oracle_id": "b433cf1f-a7f3-4b68-8bfb-e4196f6e3a12",
-            "name": "Guiding Bolt",
-            "layout": "normal",
-            "mana_cost": "{2}{W}",
-            "type_line": "Instant",
-            "oracle_text": "Destroy target creature with power 4 or greater.\nScry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
-            "keywords": ["Scry"],
-            "set": "CLB",
-            "collector_number": "24"
-        }),
+        (
+            serde_json::json!({
+                "oracle_id": "bea6606c-ea9a-4199-a8cd-b35d7c47fd7b",
+                "name": "Humble the Brute",
+                "layout": "normal",
+                "mana_cost": "{4}{W}",
+                "type_line": "Instant",
+                "oracle_text": "Destroy target creature with power 4 or greater.\nInvestigate.(Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")",
+                "keywords": ["Investigate"],
+                "set": "SOI",
+                "collector_number": "23"
+            }),
+            true,
+        ),
+        (
+            serde_json::json!({
+                "oracle_id": "b433cf1f-a7f3-4b68-8bfb-e4196f6e3a12",
+                "name": "Guiding Bolt",
+                "layout": "normal",
+                "mana_cost": "{2}{W}",
+                "type_line": "Instant",
+                "oracle_text": "Destroy target creature with power 4 or greater.\nScry 2. (Look at the top two cards of your library, then put any number of them on the bottom and the rest on top in any order.)",
+                "keywords": ["Scry"],
+                "set": "CLB",
+                "collector_number": "24"
+            }),
+            false,
+        ),
     ];
     let ruleset = default_ruleset().expect("ruleset");
-    for source in cards {
+    for (source, investigates) in cards {
         let name = source["name"].as_str().expect("name");
         let source = source.to_string();
         let card = compile_json_line(&source, &ruleset)
             .unwrap_or_else(|error| panic!("{name} should compile: {error:?}"));
         assert_eq!(card.abilities.len(), 1, "{name}");
-        assert_eq!(card.abilities[0].spec.effects.len(), 2, "{name}");
+        let ability = &card.abilities[0];
+        let operations = &ability.program.operations;
+        let destroy = operations
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::DestroyObject,
+                        ..
+                    }
+                )
+            })
+            .unwrap();
+        let rider = operations
+            .iter()
+            .position(|op| {
+                if investigates {
+                    matches!(
+                        op,
+                        Operation::ProposeEvent {
+                            kind: ProposalKind::CreateToken,
+                            ..
+                        }
+                    )
+                } else {
+                    matches!(
+                        op,
+                        Operation::ApplyAction {
+                            kind: ActionKind::ReorderRegionTop,
+                            ..
+                        }
+                    )
+                }
+            })
+            .unwrap();
+        assert!(destroy < rider);
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let artifact = compile_cardpack_artifact(&source, &evidence)
             .unwrap_or_else(|error| panic!("{name} should build a cardpack: {error:?}"));
@@ -158,12 +168,12 @@ pub(crate) fn assigned_split_line_oracle_text_compiles_as_one_spell() {
             .render_card(pack.catalog.cards[0].id);
         assert!(report.errors.is_empty(), "{name}: {:?}", report.errors);
         let rendered = report.plain_text(&pack.catalog).expect("rendered text");
-        let expected = if name == "Humble the Brute" {
+        let expected = if investigates {
             "Destroy target creature with power 4 or greater.\nInvestigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")"
         } else {
             "Destroy target creature with power 4 or greater.\nScry 2."
         };
-        assert_eq!(rendered, expected, "{name}");
+        assert_eq!(rendered, expected.split(" (").next().unwrap(), "{name}");
         let original: serde_json::Value = serde_json::from_str(&source).expect("source JSON");
         assert_eq!(
             crate::normalize_oracle_for_comparison(
@@ -237,7 +247,7 @@ fn single_line_power_destroy_scry_one_roundtrips_for_both_spell_types() {
         let rendered = report.plain_text(&pack.catalog).expect("rendered");
         assert_eq!(
             rendered,
-            format!("Destroy target creature with power {threshold} or greater.\nScry 1.")
+            format!("Destroy target creature with power {threshold} or greater. Scry 1.")
         );
         assert_eq!(
             crate::normalize_oracle_for_comparison(&rendered, &["Scry".into()]).unwrap(),

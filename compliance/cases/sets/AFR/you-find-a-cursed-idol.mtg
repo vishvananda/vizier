@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFR.you-find-a-cursed-idol";
+case = "Three copies destroy an artifact, destroy an enchantment, and make a Treasure and venture";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "You Find a Cursed Idol"];
+covers = ["700.2", "701.8a", "701.49a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba" as $smash { owner = A; zone = hand; }
+  card oracle "aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba" as $lift { owner = A; zone = hand; }
+  card oracle "aa7b41ba-08eb-40b8-a8d5-e67dc09c88ba" as $steal { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $smash choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+  A cast $lift choosing { mode_group 1 = [mode 2]; target_group 1 = [$ench]; };
+  A cast $steal hold choosing { mode_group 1 = [mode 3]; };
+  A pass priority;
+  B pass priority;
+  A choose for $steal choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority;
+  B pass priority;
+}

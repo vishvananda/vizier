@@ -6,8 +6,13 @@
     "11",
     "312"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.spree.wrong_color_funded"
+  ],
+  "set_cases": [
+    "set.OTJ.final-showdown"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SPE.twisted-spider-clone";
+case = "The entering Clone adds one counter to each creature of its controller that already has a +1/+1 counter and to nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "Twisted Spider-Clone"];
+covers = ["603.6a", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "58dee718-6820-495a-8c03-5cc130b84167" as $card { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e3ac78c-8a98-4786-b86c-ecfe61e13c83" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $thing { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

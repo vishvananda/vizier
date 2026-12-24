@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$one.zone = A.graveyard;
+$two.zone = A.graveyard;
+$first.zone = battlefield;
+$first.tapped = false;
+$second.zone = battlefield;
+$second.tapped = false;
+$miss.zone = A.library;
+A.library.identity_epoch = 2;
+stack.objects = [];

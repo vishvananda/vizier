@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DFT.defend-the-rider";
+case = "Indestructible keeps a creature and an artifact alive, and Pilot tokens crew and saddle with power two greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Defend the Rider"];
+covers = ["700.2", "702.12b", "111.3", "702.122a", "702.171a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, red: 2 };
+  mana B = {};
+  card oracle "561af57d-d43d-4d98-9ef6-18a0843f22ae" as $guard { owner = A; zone = hand; }
+  card oracle "561af57d-d43d-4d98-9ef6-18a0843f22ae" as $guard_ring { owner = A; zone = hand; }
+  card oracle "561af57d-d43d-4d98-9ef6-18a0843f22ae" as $pilot { owner = A; zone = hand; }
+  card oracle "561af57d-d43d-4d98-9ef6-18a0843f22ae" as $pilot_two { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $sentinel { owner = A; controller = A; zone = battlefield; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $guard choosing { mode_group 1 = [mode 1]; target_group 1 = [$bears]; };
+  A cast $guard_ring choosing { mode_group 1 = [mode 1]; target_group 1 = [$ring]; };
+  A cast $bolt targeting $bears;
+  A cast $smelt targeting $ring;
+  A cast $pilot choosing { mode_group 1 = [mode 2]; };
+  A cast $pilot_two choosing { mode_group 1 = [mode 2]; };
+  A activate $sentinel ability printed 1 choosing { sacrifice = $created_token_1; };
+  A activate $lagac ability printed 3 choosing { sacrifice = $created_token_2; };
+}

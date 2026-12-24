@@ -20,10 +20,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("usage: replay_fault STATE.pb PLAYER".into());
     };
     let player = PlayerId(player.parse()?);
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))?;
+    let pack = CardPack::supported_playtest()?;
     let state = vizier_magic_wire::decode_snapshot_bytes(&std::fs::read(path)?, &pack)
         .map_err(|error| format!("{error:?}"))?;
     let revision = state.revision();

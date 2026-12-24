@@ -120,10 +120,13 @@ impl RulesTextRenderer<'_> {
 
     fn place_casting_target_restriction(&self, report: &mut RulesTextRenderReport) {
         let Some(restriction) = report.blocks.iter().position(|block| {
-            block.source
-                == RulesTextBlockSource::CastingRestriction(
-                    crate::CardCastingRestriction::NoUntappedPermanentTargets,
+            matches!(
+                block.source,
+                RulesTextBlockSource::CastingRestriction(
+                    crate::CardCastingRestriction::NoUntappedPermanentTargets
+                        | crate::CardCastingRestriction::NoUntappedCreatureTargets,
                 )
+            )
         }) else {
             return;
         };

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.AVR.archwing-dragon",
+    "set.AVR.archwing-dragon-blocked",
+    "set.AVR.archwing-dragon-other-turn",
+    "set.AVR.archwing-dragon-unblocked"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.resurrected-cultist";
+case = "With four card types in the graveyard it returns with a finality counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Resurrected Cultist"];
+covers = ["602.2b", "602.5b", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "8b6d37a7-a88e-45dd-b45e-642a44caaf05" as $card { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $gmurder { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gland { owner = A; zone = graveyard; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $gart { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

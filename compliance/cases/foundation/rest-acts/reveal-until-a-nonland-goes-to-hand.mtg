@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rest_acts.reveal_until_a_nonland_goes_to_hand";
+case = "Treasure Hunt puts the lands and the first nonland card into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "05079479-86a6-4041-a395-83d325b6ddb7" as $hunt { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $hunt;
+}

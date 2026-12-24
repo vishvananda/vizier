@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.costs3.half_life_rounded_down";
+case = "Half of an odd life total rounded down does not pay Lurking Evil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "costs3"];
+covers = ["107.1a", "119.4", "601.2b", "601.2h", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 15; }
+  card oracle "81d6b42e-9c41-4d1e-bd28-4662e1fde572" as $evil { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A activate $evil ability printed 1 hold choosing { variable x = 7; };
+}

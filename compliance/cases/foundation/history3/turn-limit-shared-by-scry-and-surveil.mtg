@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.history3.turn_limit_shared_by_scry_and_surveil";
+case = "One once-each-turn ability triggers for a surveil and not again for a later scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["603.2", "603.4", "701.22a", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "dfa95c0e-393d-4b22-9de3-45a7efc0ba14" as $saheeli { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9bcba6-87b5-4fb3-97ee-6fe5b739337d" as $consider { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three { owner = A; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $consider;
+  A choose for $consider choice 0 = ordered [];
+  A pass priority;
+  B pass priority;
+  A cast $opt;
+  A choose for $opt choice 0 = ordered [];
+}

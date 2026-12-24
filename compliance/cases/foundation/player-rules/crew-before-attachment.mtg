@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.player_rules.crew_before_attachment";
+case = "A creature crews while Revoke Privileges is still a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "persistence:player-rules-crew-before-attachment"];
+covers = ["608.3", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "60b2f991-47ef-4da3-ba61-0692695ea098" as $revoke { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $revoke targeting $bears hold;
+  A activate $copter ability printed 3 choosing { sacrifice = $bears; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

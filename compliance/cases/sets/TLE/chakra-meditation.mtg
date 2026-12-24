@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TLE.chakra-meditation";
+case = "Chakra Meditation returns an instant, and casting it with two Lessons in the graveyard draws a card and then discards one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Chakra Meditation"];
+covers = ["603.6a", "603.2", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "12c57ebe-35a7-4cb3-936b-99c148a3cfed" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "77eda626-5cef-496d-b291-cfa1ee6fc1fb" as $l2 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$reach];
+  A pass priority;
+  B pass priority;
+  A cast $reach hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mem;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONE.malcator-purity-overseer";
+case = "Malcator creates a Golem when it enters and another at the end step after exactly three artifacts entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Malcator, Purity Overseer"];
+covers = ["603.6a", "603.4", "513.1a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0d1c6a82-943a-46bd-97ed-6055226ef2ab" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $o1;
+  A cast $o2;
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

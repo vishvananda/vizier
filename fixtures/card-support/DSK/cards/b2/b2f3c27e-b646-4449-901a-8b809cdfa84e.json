@@ -5,8 +5,17 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.DSK.get-out",
+    "set.DSK.get-out-artifact-spell",
+    "set.DSK.get-out-creature-spell",
+    "set.DSK.get-out-not-owned",
+    "set.DSK.get-out-owned"
+  ]
 }

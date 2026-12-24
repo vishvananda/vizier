@@ -415,7 +415,10 @@ pub(crate) fn ith_requires_an_attacker_and_preserves_noncombat_damage() {
         ),
         false,
     );
-    let mana = ITH.replace("white: 1, blue: 1", "white: 1, blue: 1, red: 1");
+    let mana = ITH.replace(
+        "mana A = {",
+        "card \"Mountain\" as $mountain { owner = A; controller = A; zone = battlefield; }\n  mana A = {",
+    );
     let damage = actions(
         &mana,
         "A attack [$ith, $attacker] at B hold; A activate $ith ability printed 2 targeting $ith; A cast \"Lightning Bolt\" as $bolt targeting $ith;",

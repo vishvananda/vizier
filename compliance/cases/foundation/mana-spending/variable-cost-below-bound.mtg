@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana_spending.variable_cost_below_bound";
+case = "Mana for spells with X in their cost casts one whose mana value is under the bound";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spending"];
+covers = ["106.6", "202.3e", "107.3a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1135ebc3-9537-4341-956b-6e22d8be5f20" as $troyan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A activate $troyan ability printed 1;
+  A cast $blaze hold choosing { variable x = 2; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

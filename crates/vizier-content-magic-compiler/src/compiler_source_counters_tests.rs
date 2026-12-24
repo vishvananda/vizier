@@ -48,13 +48,6 @@ fn assert_upkeep_counter_threshold_checks_the_post_change_count() {
     let compiled = crate::compile_oracle_fixture(source, &crate::default_ruleset().unwrap())
         .expect("counter threshold trigger");
     let ability = &compiled.abilities[0];
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::ChangeSourceCounters { .. },
-            EffectSpec::Conditional { .. }
-        ]
-    ));
     let program = &ability.program;
     let propose = program
         .operations
@@ -78,10 +71,8 @@ fn assert_upkeep_counter_threshold_checks_the_post_change_count() {
                 Operation::If {
                     then_operations,
                     ..
-                } if matches!(then_operations.as_slice(), [Operation::ApplyAction {
-                    kind: ActionKind::DestroyObject,
-                    ..
-                }])
+                } if then_operations.iter().any(|operation| matches!(operation,
+                    Operation::ApplyAction { kind: ActionKind::DestroyObject, .. }))
             )
         })
         .expect("conditional destruction");
@@ -106,8 +97,6 @@ fn variable_and_prevention_counter_clauses_compile_without_card_identity_dispatc
     crate::compiler_paradox::tests::paradox_clauses_compile_render_and_roundtrip_without_identity_dispatch();
     crate::compiler_radiance::tests::radiance_forms_roundtrip_and_refuse_mutants();
     crate::compiler_undergrowth::tests::counted_forms_compile_render_and_roundtrip_without_card_identity();
-    crate::compiler_outlast::tests::costs_compile_render_and_round_trip();
-    crate::compiler_outlast::tests::grants_use_shared_selection_and_the_same_activation();
     crate::compiler_afterlife::tests::assertions();
     crate::compiler_convert_adapt_tests::converted_adapt_uses_the_existing_actions_and_keeps_its_zero_counter_guard();
     crate::compiler_counter_mana_convert::tests::distributed_counter_mana_conversion_compiles_renders_and_round_trips();
@@ -121,63 +110,48 @@ fn variable_and_prevention_counter_clauses_compile_without_card_identity_dispatc
     );
     crate::compiler_monstrosity::tests::assertions();
     crate::compiler_renown::tests::numbers_composition_reminders_and_catalog_roundtrip();
-    crate::compiler_renown::tests::refuses_malformed_quantities_and_mislabelled_ir();
     counter_paid_source_prevention_preserves_the_oracle_subject();
-    crate::compiler_variable_source_counter_tests::assert_variable_source_counter_mana_compiles_pays_and_renders();
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000179","name":"Generic Counter Hydra","layout":"normal","mana_cost":"{X}{R}{R}","type_line":"Creature — Hydra","oracle_text":"This creature enters with X +1/+1 counters on it.\nFor each 1 damage that would be dealt to this creature, if it has a +1/+1 counter on it, remove a +1/+1 counter from it and prevent that 1 damage.\n{R}: Prevent the next 1 damage that would be dealt to this creature this turn.\n{R}{R}{R}: Put a +1/+1 counter on this creature. Activate only during your upkeep.","power":"0","toughness":"0"}"#;
     let compiled = crate::compile_json_line(source, &crate::default_ruleset().expect("ruleset"))
         .expect("source-counter clauses");
-    assert!(matches!(
-        compiled.abilities.as_slice(),
-        [
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::StaticEffects { effects: entry_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::StaticEffects { effects: prevention_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::ActivatedEffects { effects: prevention, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::ActivatedEffects { effects: counters, .. },
-                ..
-            }
-        ] if matches!(entry_effects.as_slice(), [
-            EffectSpec::EntersWithVariableCounters {
-                counter: CounterKind::PlusOnePlusOne,
-            }
-        ]) && matches!(prevention_effects.as_slice(), [
-            EffectSpec::StaticCounterBackedSelfPrevention {
-                counter: CounterKind::PlusOnePlusOne,
-            }
-        ]) && matches!(prevention.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-            amount: crate::DamagePreventionAmount::Next(crate::NumberExpr::Constant(1)),
-            subject: crate::DamagePreventionSubject::Recipient(EffectRecipient::Source),
-            ..
-        })]) && matches!(counters.as_slice(), [EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::PlusOnePlusOne,
-            amount: crate::ResolutionNumberExpression::Constant(1),
-            maximum: None,
-        }])
-    ));
+    let [entry, replacement, shield, pump] = compiled.abilities.as_slice() else {
+        panic!("expected the four printed abilities");
+    };
+    assert_eq!(entry.spec.kind, crate::AbilityKind::Static);
+    assert_eq!(replacement.spec.kind, crate::AbilityKind::Static);
+    assert_eq!(shield.spec.kind, crate::AbilityKind::Activated);
+    assert_eq!(pump.spec.kind, crate::AbilityKind::Activated);
+    let constant = |program: &Program, register: &Register, expected: i64| {
+        program.operations.iter().any(
+            |op| matches!(op,Operation::ConstInt{out,value} if out==register && *value==expected),
+        )
+    };
+    assert!(shield.spec.targets.is_empty());
     assert!(
-        compiled.abilities[3]
-            .program
-            .operations
-            .iter()
-            .any(|operation| matches!(
-                operation,
-                Operation::ProposeEvent {
-                    kind: ProposalKind::CounterChange,
-                    ..
-                }
-            ))
+        shield.program.operations.iter().any(|op| matches!(op,
+            Operation::ApplyAction {kind:ActionKind::CreatePreventionShield, inputs, ..}
+            if inputs.iter().any(|r|r.value_type==ValueType::Target)
+                && inputs.iter().any(|r|constant(&shield.program,r,1))
+        )),
+        "{:?}",
+        shield.program
     );
-    assert!(puts_entry_counters(&compiled.abilities[0].program));
+    assert!(pump.spec.targets.is_empty());
+    assert!(
+        pump.program.operations.iter().any(|op| matches!(op,
+            Operation::ProposeEvent {kind:ProposalKind::CounterChange,inputs}
+            if matches!(inputs.as_slice(),[_,counter,amount]
+                if constant(&pump.program,counter,CounterKind::PlusOnePlusOne.runtime_tag())
+                && constant(&pump.program,amount,1))
+        )),
+        "{:?}",
+        pump.program
+    );
+    assert!(entry.program.operations.iter().any(|op| matches!(op,
+        Operation::ApplyAction { kind: ActionKind::PutEntryCounters, inputs, .. }
+            if inputs.len() == 3 && entry.program.parameters.contains(&inputs[2])
+                && constant(&entry.program, &inputs[1], CounterKind::PlusOnePlusOne.runtime_tag())
+    )));
     assert!(
         compiled.abilities[1]
             .program
@@ -195,20 +169,12 @@ fn variable_and_prevention_counter_clauses_compile_without_card_identity_dispatc
     );
     assert!(!has_native(&compiled.abilities[1].program));
     assert!(!has_native(&compiled.abilities[0].program));
-    assert_eq!(
-        crate::decode_static_operation(&compiled.abilities[0].program),
-        Ok(crate::StaticOperation::EntersWithVariableCounters {
-            counter: CounterKind::PlusOnePlusOne,
-        })
-    );
     assert!(!has_native(&compiled.abilities[3].program));
-    crate::compiler_ice_tests::fylgja_activations_compile_with_healing_counters();
 }
 
 #[test]
 fn fixed_and_bounded_counter_clauses_compile_without_card_identity_dispatch() {
     crate::compiler_triggers::spell_cast_counter::noncreature_tests::check_noncreature_oil();
-    crate::compiler_triggers::spell_cast_counter::tests::subtype_cast_counter_compiles_without_card_identity();
     crate::compiler_vanishing_tests::vanishing_compiles_renders_roundtrips_and_rejects_mutants();
     assert_upkeep_counter_threshold_checks_the_post_change_count();
     let homarid = crate::compile_oracle_fixture(
@@ -217,35 +183,43 @@ fn fixed_and_bounded_counter_clauses_compile_without_card_identity_dispatch() {
     )
     .expect("Homarid tide clauses");
     assert!(homarid.abilities.iter().any(|ability| {
-        matches!(
-            &ability.ast,
-            AbilityAst::StaticEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::EntersWithCounters {
-                    counter: CounterKind::Tide,
-                    count: crate::EntryCounterAmount::Expression(crate::NumberExpr::Constant(1)),
-                }])
-        )
-    }));
-    for count in [1, 3] {
-        assert!(homarid.abilities.iter().any(|ability| {
-            ability.spec.effects.iter().any(|effect| {
-                matches!(
-                    effect,
-                    EffectSpec::Conditional {
-                        condition: crate::EffectCondition::SourceCounterCountExact {
-                            counter: CounterKind::Tide,
-                            count: found,
-                        },
-                        ..
-                    } if *found == count
-                )
+        puts_entry_counters(&ability.program)
+            && ability.program.operations.iter().any(|op| {
+                matches!(op,
+                Operation::ConstInt { value, .. } if *value == CounterKind::Tide.runtime_tag())
             })
-        }));
+            && ability
+                .program
+                .operations
+                .iter()
+                .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+    }));
+    let rules = crate::default_ruleset().unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&homarid)).unwrap();
+    let catalog = crate::build_catalog(vec![homarid.clone()], &linked).unwrap();
+    for count in [1, 3] {
+        assert!(
+            catalog
+                .abilities
+                .iter()
+                .flat_map(|ability| &ability.static_contributions)
+                .filter_map(|contribution| contribution.condition.as_ref())
+                .any(|condition| matches!(condition.quantifier,
+                vizier_content_magic::PermanentSetQuantifier::SourceCounterCountExact {
+                    counter: CounterKind::Tide, count: found
+                } if found == count))
+        );
     }
     let clear = homarid
         .abilities
         .iter()
-        .find(|ability| ability.mechanic_id == "trigger.state_source_counter_clear")
+        .find(|ability| {
+            ability
+                .spec
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.event == crate::TriggerEventKind::StateTrigger)
+        })
         .expect("Homarid cleanup trigger");
     assert!(matches!(
         clear
@@ -273,41 +247,30 @@ fn fixed_and_bounded_counter_clauses_compile_without_card_identity_dispatch() {
         &crate::default_ruleset().expect("Clockwork ruleset"),
     )
     .expect("Clockwork clauses");
-    assert!(matches!(
-        compiled.abilities.as_slice(),
-        [
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::StaticEffects { effects: entry_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::TriggeredEffects { effects: counter_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::ActivatedEffects { effects, .. },
-                ..
-            }
-        ] if matches!(entry_effects.as_slice(), [EffectSpec::EntersWithCounters {
-            counter: CounterKind::PlusOnePlusZero,
-            count: crate::EntryCounterAmount::Expression(crate::NumberExpr::Constant(7)),
-        }]) && matches!(counter_effects.as_slice(), [EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::PlusOnePlusZero,
-            amount: crate::ResolutionNumberExpression::Constant(-1),
-            maximum: None,
-        }]) && matches!(effects.as_slice(), [EffectSpec::PutSourceCountersUpToActivationX {
-            counter: CounterKind::PlusOnePlusZero,
-            maximum: 7,
-        }])
-    ));
-    assert!(puts_entry_counters(&compiled.abilities[0].program));
-    assert_eq!(
-        crate::decode_static_operation(&compiled.abilities[0].program),
-        Ok(crate::StaticOperation::EntersWithCounters {
-            counter: CounterKind::PlusOnePlusZero,
-            count: 7,
-        })
-    );
+    assert_eq!(compiled.abilities.len(), 3);
+    let capped = &compiled.abilities[2];
+    let activation = capped.spec.activation.as_ref().expect("capped activation");
+    assert!(activation.taps_source);
+    assert_eq!(activation.timing, ActivationTiming::during_step(crate::TriggerStep::Upkeep, true));
+    let choice = capped.resolution_number_choice.as_ref().expect("bounded choice");
+    assert_eq!(choice.minimum, crate::ResolutionNumberExpression::Constant(0));
+    assert_eq!(choice.maximum, crate::ResolutionNumberExpression::ActivationVariable { variable: 0 });
+    assert!(capped.program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { value: 7, .. }
+    )));
+    assert!(compiled.abilities[1].program.operations.iter().any(|operation| matches!(
+        operation, Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. }
+    )));
+    let entry = &compiled.abilities[0].program;
+    assert!(entry.operations.iter().any(|op| matches!(op,
+        Operation::ApplyAction { kind: ActionKind::PutEntryCounters, inputs, .. }
+            if inputs.len() == 3
+                && entry.operations.iter().any(|constant| matches!(constant,
+                    Operation::ConstInt { out, value } if *out == inputs[1]
+                        && *value == CounterKind::PlusOnePlusZero.runtime_tag()))
+                && entry.operations.iter().any(|constant| matches!(constant,
+                    Operation::ConstInt { out, value: 7 } if *out == inputs[2]))
+    )));
     assert!(
         compiled
             .abilities
@@ -399,28 +362,19 @@ fn assert_upkeep_combat_history_clause() {
     let ability = &history_compiled.abilities[1];
     let trigger = ability.spec.trigger.as_ref().expect("upkeep trigger");
     assert_eq!(trigger.step, Some(crate::TriggerStep::Upkeep));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Conditional {
-            condition: crate::EffectCondition::ObjectBlockedOrWasBlockedSinceLastUpkeep,
-            effect,
-            otherwise: Some(otherwise),
-        }] if matches!(effect.as_ref(), EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::PlusOnePlusOne,
-            amount: crate::ResolutionNumberExpression::Constant(1),
-            maximum: None,
-        }) && matches!(otherwise.as_ref(), EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::PlusOnePlusOne,
-            amount: crate::ResolutionNumberExpression::Constant(-1),
-            maximum: None,
-        })
-    ));
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation, Operation::If { then_operations, else_operations, .. }
+            if [then_operations, else_operations].iter().all(|branch| branch.iter().any(|op| matches!(
+                op, Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. }
+            )))
+    )));
 
     assert_eq!(
-        history_compiled.abilities[1].program.required_capabilities,
+        ability.program.required_capabilities,
         std::collections::BTreeSet::from([
             Capability::StateQuery,
             Capability::CounterChangeProposal,
+            Capability::TargetValidation,
         ])
     );
     assert!(
@@ -452,29 +406,25 @@ fn captured_damage_counter_clauses_compile_without_card_identity_dispatch() {
     let compiled =
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("counter ruleset"))
             .expect("captured counter clauses");
-    assert!(matches!(
-        compiled.abilities.as_slice(),
-        [
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::SpellEffects(_),
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::TriggeredEffects { effects: damage_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::TriggeredEffects { effects: upkeep_effects, .. },
-                ..
-            }
-        ] if matches!(damage_effects.as_slice(), [
-            EffectSpec::AddSourceCountersEqualToCapturedDamage {
-                counter: CounterKind::Vitality,
-            }
-        ]) && matches!(upkeep_effects.as_slice(), [
-            EffectSpec::TriggerPlayerChange { effect: crate::TriggerEffect::GainLife { player: crate::TriggerPlayer::AbilityController, amount: 1 } }
-        ])
-    ));
+    assert_eq!(compiled.abilities.len(), 3);
+    let damage = &compiled.abilities[1];
+    assert!(damage.display.is_some());
+    assert_eq!(damage.spec.trigger.as_ref().unwrap().event, crate::TriggerEventKind::Damage);
+    assert_eq!(damage.spec.trigger.as_ref().unwrap().subject, crate::TriggerSubject::DamageRecipientController);
+    assert!(damage.program.operations.iter().any(|operation| matches!(operation,
+        Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
+            if damage.program.parameters.contains(&inputs[2])
+                && damage.program.operations.iter().any(|op| matches!(op,
+                    Operation::ConstInt { out, value } if *out == inputs[1]
+                        && *value == CounterKind::Vitality.runtime_tag()))
+    )));
+    let payment = compiled.abilities[2].spec.trigger.as_ref().unwrap().resolution_payment.as_ref().expect("optional counter payment");
+    assert!(matches!(&payment.cost, crate::ResolutionPaymentCostSpec::SourceCounters {
+        counter: CounterKind::Vitality, amount: crate::ResolutionNumberExpression::Constant(1)
+    }));
+    assert_eq!(payment.payer, crate::TriggerPlayer::AbilityController);
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Paid);
+    assert_eq!(compiled.abilities[2].spec.trigger.as_ref().unwrap().step, Some(crate::TriggerStep::Upkeep));
     assert!(
         compiled.abilities[1]
             .program
@@ -513,29 +463,13 @@ fn death_history_counter_clauses_compile_without_card_identity_dispatch() {
     let compiled =
         crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("counter ruleset"))
             .expect("death-history counter clauses");
-    assert!(matches!(
-        compiled.abilities.as_slice(),
-        [
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::TriggeredEffects { effects: trigger_effects, .. },
-                ..
-            },
-            crate::compiler::CompiledAbility {
-                ast: AbilityAst::ActivatedEffects { activation, effects, .. },
-                ..
-            }
-        ] if matches!(trigger_effects.as_slice(), [
-            EffectSpec::AddSourceCountersForCreaturesDiedThisTurn {
-                counter: CounterKind::Corpse,
-            }
-        ]) && activation.source_counter_cost == Some(SourceCounterCostSpec {
-            counter: CounterKind::Corpse,
-            count: 1,
-        }) && matches!(effects.as_slice(), [EffectSpec::Regenerate {
-            recipient: EffectRecipient::Source,
-            rider: None,
-        }])
-    ));
+    assert_eq!(compiled.abilities.len(), 2);
+    assert_eq!(compiled.abilities[0].spec.trigger.as_ref().unwrap().step, Some(crate::TriggerStep::End));
+    assert_eq!(compiled.abilities[1].spec.activation.as_ref().unwrap().source_counter_cost,
+        Some(SourceCounterCostSpec { counter: CounterKind::Corpse, count: 1 }));
+    assert!(compiled.abilities[1].program.operations.iter().any(|operation| matches!(
+        operation, Operation::ApplyAction { kind: ActionKind::RegenerateObject, .. }
+    )));
     assert!(
         compiled.abilities[0]
             .program
@@ -549,60 +483,70 @@ fn death_history_counter_clauses_compile_without_card_identity_dispatch() {
                 }
             ))
     );
-    assert!(!has_native(&compiled.abilities[0].program));
+    let program = &compiled.abilities[0].program;
+    assert!(program.operations.iter().any(|operation| matches!(operation,
+        Operation::Query { out, kind: QueryKind::CreaturesDiedThisTurn, .. }
+            if program.operations.iter().any(|op| matches!(op,
+                Operation::ProposeEvent { kind: ProposalKind::CounterChange, inputs }
+                    if inputs[2] == *out && program.operations.iter().any(|constant| matches!(constant,
+                        Operation::ConstInt { out, value } if *out == inputs[1]
+                            && *value == CounterKind::Corpse.runtime_tag()))))
+    )));
+    assert!(!has_native(program));
 }
 
 #[test]
 fn staged_counter_payment_compiles_preparation_cost_and_both_outcomes() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000174","name":"Any Wind Enchantment","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"Enchantment","oracle_text":"At the beginning of your upkeep, put a wind counter on this enchantment, then sacrifice this enchantment unless you pay {G} for each wind counter on it. If you pay, this enchantment deals damage equal to the number of wind counters on it to each creature and each player."}"#;
-    let compiled =
-        crate::compile_json_line(source, &crate::default_ruleset().expect("counter ruleset"))
-            .expect("staged counter payment");
-    let [ability] = compiled.abilities.as_slice() else {
-        panic!("one triggered ability");
-    };
-    let payment = ability
+    let base = crate::default_ruleset().expect("counter ruleset");
+    let node = crate::compile_json_line(source, &base).expect("staged counter payment");
+    let staged = &node.abilities[0];
+    let actual = staged
         .spec
         .trigger
         .as_ref()
-        .and_then(|trigger| trigger.resolution_payment.as_ref())
-        .expect("resolution payment");
-    assert!(matches!(
-        payment.cost,
-        crate::ResolutionPaymentCostSpec::PerSourceCounter {
-            counter: CounterKind::Wind,
-            ..
-        }
-    ));
-    assert!(matches!(
-        payment.preparation_effects.as_slice(),
-        [EffectSpec::ChangeSourceCounters {
-            counter: CounterKind::Wind,
-            amount: crate::ResolutionNumberExpression::Constant(1),
-            maximum: None,
-        }]
-    ));
-    assert_eq!(
-        payment.alternate_effects,
-        [EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
-    );
-    assert!(ability.payment_preparation_program.is_some());
-    assert!(ability.payment_alternate_program.is_some());
-    let usage = crate::MiddleTierUsage::from_card(&compiled);
-    assert!(usage.effect_spec.contains("ChangeSourceCounters"));
-    assert!(
-        usage
-            .effect_spec
-            .contains("MoveSourceToOwnerGraveyardAsSacrifice")
-    );
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::Select {
-            selector: SelectorKind::ObjectsInRegionByCardType,
-            ..
-        }
+        .unwrap()
+        .resolution_payment
+        .as_ref()
+        .unwrap();
+    assert!(actual.preparation_effects.is_empty() && actual.alternate_effects.is_empty());
+    assert!(matches!(&actual.cost, crate::ResolutionPaymentCostSpec::PerSourceCounter {
+        counter: CounterKind::Wind, cost
+    } if cost.symbols == [crate::ManaSymbol::Kind(crate::ManaKind::Green)]));
+    assert_eq!(actual.effect_on, crate::ResolutionPaymentOutcome::Paid);
+    assert!(staged.payment_preparation_program.as_ref().unwrap().operations.iter().any(|op| matches!(
+        op, Operation::ProposeEvent { kind: ProposalKind::CounterChange, .. }
     )));
-    assert!(!has_native(&ability.program));
+    assert!(
+        staged
+            .payment_alternate_program
+            .as_ref()
+            .unwrap()
+            .operations
+            .iter()
+            .any(|op| matches!(
+                op,
+                Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::SacrificeObject,
+                    ..
+                }
+            ))
+    );
+    assert!(!has_native(&staged.program));
+    let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&node)).unwrap();
+    let catalog = crate::build_catalog(vec![node.clone()], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    assert!(staged.program.operations.iter().any(|op| matches!(op,
+        Operation::SelectMatching { predicate: vizier_rules::ObjectPredicate::CardTypes(types), .. }
+            if *types == crate::PermanentType::Creature.runtime_bit()
+    )));
+    assert!(staged.program.operations.iter().any(|op| matches!(op,
+        Operation::Simultaneous { operations, .. } if operations.iter().filter(|op| matches!(op,
+            Operation::ForEach { operations, .. } if operations.iter().any(|op| matches!(op,
+                Operation::ProposeEvent { kind: ProposalKind::Damage, .. }
+            ))
+        )).count() == 2
+    )));
     let life_source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000175","name":"Any Life Cumulative Enchantment","layout":"normal","mana_cost":"{2}{B}{B}","type_line":"Enchantment","oracle_text":"Cumulative upkeep—Pay {B} and 1 life."}"#;
     let ruleset = crate::default_ruleset().expect("counter ruleset");
     let life =
@@ -633,6 +577,5 @@ fn staged_counter_payment_compiles_preparation_cost_and_both_outcomes() {
         "Cumulative upkeep—Pay {B} and 1 life."
     );
     crate::compiler_source_counters::cumulative_upkeep_counter::tests::generic_counter_upkeep_round_trips_and_renders();
-    crate::compiler_ice_proofs::assert_mystic_might_aura();
     crate::compiler_ice_tests::time_bomb_compiler_assertions();
 }

@@ -1,17 +1,7 @@
 //! CR 702.52: a numbered graveyard draw replacement.
-use crate::{AbilityAst, AbilityZone, EffectSpec, ReplacementEffectSpec};
+#[cfg(test)]
+use crate::{AbilityAst, AbilityZone};
 use vizier_rules::{Operation, Program, ProgramKind, Register, RestrictionKind, ValueType};
-
-pub(super) fn dredge(count: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::ReplacementEffect(ReplacementEffectSpec::Dredge { count }),
-            vec![AbilityZone::Graveyard],
-        ),
-        "keyword.dredge",
-        "dredge.draw_replacement",
-    )
-}
 
 pub(super) fn program(count: u32) -> Program {
     let count_register = Register::new(0, ValueType::Int);

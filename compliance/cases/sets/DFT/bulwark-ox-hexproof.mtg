@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.bulwark-ox-hexproof";
+case = "An opponent cannot target a creature with a counter after Bulwark Ox is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Bulwark Ox"];
+covers = ["702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "bcd56fbf-fde3-41c2-83f5-9636e92d2893" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $k targeting $mine;
+}

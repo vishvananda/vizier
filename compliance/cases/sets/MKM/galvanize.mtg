@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.galvanize";
+case = "Galvanize deals 3 damage after one drawn card and 5 damage after two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Galvanize"];
+covers = ["608.2c", "121.1", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "9b44c005-6799-47fd-8b0d-7179b5281d78" as $one { owner = A; zone = hand; }
+  card oracle "9b44c005-6799-47fd-8b0d-7179b5281d78" as $two { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $r1 { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $r2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $l1; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $l2; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $l3; }
+}
+
+actions {
+  A cast $r1;
+  A cast $one targeting $x;
+  A cast $r2;
+  A cast $two targeting $y;
+}

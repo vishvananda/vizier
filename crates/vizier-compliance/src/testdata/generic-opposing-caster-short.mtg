@@ -1,0 +1,28 @@
+compliance = 3;
+id = "node.resolution.opponent_creature_caster_short";
+case = "An opposing caster cannot use the observer's mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "payment", "boundary:recipient-root-order"];
+covers = ["118.12", "603.2"];
+definitions {
+  card @source { name = "Generic Opposing Caster Payment"; types = [enchantment]; mana_cost = [generic 0]; oracle_text = "Whenever an opponent casts a creature spell, that player loses 2 life unless they pay {2}."; }
+  card @spell { name = "Generic Caster Spell"; types = [creature]; power = 1; toughness = 1; mana_cost = [generic 0]; oracle_text = "Flash"; }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @spell as $spell { owner = B; zone = hand; }
+  card "Forest" as $first { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $second { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A pass priority;
+  B cast $spell hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B payment auto;
+}

@@ -73,7 +73,7 @@ fn linked_sacrifice_program() -> Program {
     }
 }
 
-fn linked_controlled_sacrifice_program() -> Program {
+pub(crate) fn linked_controlled_sacrifice_program() -> Program {
     let subject = Register::new(0, ValueType::Object);
     let controller = Register::new(1, ValueType::Player);
     let candidates = Register::new(2, ValueType::ObjectSet);
@@ -111,7 +111,7 @@ fn linked_controlled_sacrifice_program() -> Program {
     }
 }
 
-fn linked_sacrifice_both_program() -> Program {
+pub(crate) fn linked_sacrifice_both_program() -> Program {
     let first = Register::new(0, ValueType::Object);
     let second = Register::new(1, ValueType::Object);
     let controller = Register::new(2, ValueType::Player);
@@ -152,7 +152,7 @@ fn linked_sacrifice_both_program() -> Program {
     }
 }
 
-fn linked_destroy_source_and_target_program() -> Program {
+pub(crate) fn linked_destroy_source_and_target_program() -> Program {
     let target = Register::new(0, ValueType::Target);
     let source = Register::new(1, ValueType::Object);
     let target_object = Register::new(2, ValueType::Object);

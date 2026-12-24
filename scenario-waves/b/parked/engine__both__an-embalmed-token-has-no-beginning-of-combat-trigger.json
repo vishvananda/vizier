@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-embalmed-token-has-no-beginning-of-combat-trigger",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-embalmed-token-has-no-beginning-of-combat-trigger",
+   "kind": "engine",
+   "card": "e245d5c9-ae3a-4246-bd74-c6fed76b9fad",
+   "name": "Temmet, Vizier of Naktamun",
+   "case": "set.AKH.temmet-vizier-of-naktamun-embalm",
+   "task": "B438",
+   "kit": "B11",
+   "catalog_hash": "5f08f85694354a101e59c560a6ff0b2425b21908411513f24e0479a59736f229",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "702.128a and 707.2: the embalmed token copies the printed combat trigger, so at the beginning of combat on A's turn it triggers and can target itself (+1/+1, 3/3). Engine: the token is created with the right name, colors and subtypes, but no trigger is put on the stack at combat and it stays 2/2; with two more Soldier tokens nobody is asked for a target either (missing line: A choose for $created_token_1 choice 0 = $created_token_1;). The printed card's trigger works when it was on the battlefield from the start.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "77458fe9503fe525",
+   "mtg_sha": "5e3cfc9b68cdeba8",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.AKH.temmet-vizier-of-naktamun-embalm",
+  "mtg": "compliance = 5;\nid = \"set.AKH.temmet-vizier-of-naktamun-embalm\";\ncase = \"Temmet is embalmed as a white Zombie token that its own combat trigger can target\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AKH\", \"Temmet, Vizier of Naktamun\"];\ncovers = [\"702.128a\", \"707.2\", \"507.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, blue: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"e245d5c9-ae3a-4246-bd74-c6fed76b9fad\" as $card { owner = A; zone = graveyard; }\n}\n\nactions {\n  A activate $card ability printed 2;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = exile;\n$created_token_1.zone = battlefield;\n$created_token_1.name = \"Temmet, Vizier of Naktamun\";\n$created_token_1.colors = [white];\n$created_token_1.subtypes = [\"Zombie\", \"Human\", \"Cleric\"];\n$created_token_1.power = 3;\n$created_token_1.toughness = 3;\nA.mana[0].amount = absent;\nstack.objects = [];\n"
+ }
+}

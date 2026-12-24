@@ -5,8 +5,15 @@
   "collector_numbers": [
     "244"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.MH3.fell-the-profane",
+    "set.MH3.fell-the-profane-land",
+    "set.MH3.fell-the-profane-tapped"
+  ]
 }

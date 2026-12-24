@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.generic_reduction_monument_creature";
+case = "The reduction requires both the named color and the creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Oketra's Monument";
+}
+
+state {
+  mana A = { white: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Glory Seeker" as $spell;
+}

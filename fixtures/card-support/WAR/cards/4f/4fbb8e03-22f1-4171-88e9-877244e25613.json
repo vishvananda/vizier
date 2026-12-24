@@ -5,8 +5,14 @@
   "collector_numbers": [
     "126"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.amass_orcs_death_trigger",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.WAR.dreadhorde-twins",
+    "set.WAR.dreadhorde-twins-theirs"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_event.crime_own_targets";
+case = "Targeting yourself or your own creature is no crime";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["700.13"];
+
+state {
+  card oracle "7fd2beb8-f823-4723-beec-e59b62127490" as $magda { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A cast $first targeting A hold;
+  A pass priority; B pass priority;
+  A cast $second targeting $giant hold;
+  A pass priority; B pass priority;
+}

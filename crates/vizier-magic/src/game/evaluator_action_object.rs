@@ -1,6 +1,8 @@
 //! Dispatch typed actions that modify an object.
 #[path = "evaluator_action_attached_zone.rs"]
 mod attached_zone;
+#[path = "evaluator_action_become_copy.rs"]
+mod become_copy;
 #[path = "evaluator_action_token_copy.rs"]
 mod token_copy_exceptions;
 
@@ -19,6 +21,11 @@ pub(super) fn evaluate_object_action(
     if let Some(result) = super::token_creation::evaluate(kind, inputs, registers, effects) {
         return Some(result);
     }
+    if kind == ActionKind::CreateCopiesForEachOpponent {
+        return Some(super::attacking_tokens::evaluate_copies(
+            inputs, registers, effects,
+        ));
+    }
     if kind == ActionKind::CreationBatchWithDelayedEffect {
         return Some(super::attacking_tokens::evaluate_batch(
             inputs, registers, effects,
@@ -31,6 +38,9 @@ pub(super) fn evaluate_object_action(
     }
     if kind == ActionKind::TokenCopyWithKeywordException {
         return Some(token_copy_exceptions::evaluate(inputs, registers, effects));
+    }
+    if kind == ActionKind::BecomeCopy {
+        return Some(become_copy::evaluate(inputs, registers, effects));
     }
     match kind {
         ActionKind::Haunt => Some(match inputs {
@@ -131,7 +141,9 @@ pub(super) fn evaluate_object_action(
                     destination: super::region_value(registers, destination.index)?,
                     controller: player_value(registers, controller.index)?,
                     followups: crate::game::evaluator::RelocationEffects {
+                        tapped: false,
                         attacking: None,
+                        chooses_attacked: false,
                         granted: None,
                         exile_on_departure: false,
                         counter_change: None,
@@ -180,13 +192,26 @@ pub(super) fn evaluate_object_action(
         ActionKind::PutTappedAttacking => {
             Some(super::ninjutsu::evaluate(inputs, registers, effects))
         }
+        ActionKind::PutAttackingWithChoice => Some(put_attacking(inputs, registers, effects)),
+        ActionKind::PutAttackingPlayer => Some(put_attacking_player(inputs, registers, effects)),
         ActionKind::MergeMutatingSpell => Some(super::mutate::evaluate(inputs, registers, effects)),
         ActionKind::MeldObjects => Some(crate::game::evaluator::meld::evaluate(
             inputs, registers, effects,
         )),
         ActionKind::Incubate => Some(super::incubate::evaluate(inputs, registers, effects)),
+        ActionKind::CreateTokensSeparately => Some(super::incubate::evaluate_separately(
+            inputs, registers, effects,
+        )),
         ActionKind::Bolster => Some(crate::game::bolster::evaluate(inputs, registers, effects)),
         ActionKind::Amass => Some(amass::evaluate(inputs, registers, effects)),
+        ActionKind::TurnFaceDown => Some(match inputs {
+            [target] => target_value(registers, target.index).map(|target| {
+                effects.push(ProgramEffect::CoreAction(CoreActionEffect::TurnFaceDown {
+                    target: target.clone(),
+                }));
+            }),
+            _ => Err(EvaluationError::UnsupportedAction(kind)),
+        }),
         ActionKind::TransformObject | ActionKind::PrepareObject => Some(match inputs {
             [target] => {
                 let target = target_value(registers, target.index);
@@ -221,4 +246,69 @@ pub(super) fn evaluate_object_action(
         ),
         _ => None,
     }
+}
+
+/// One card enters tapped and attacking from whatever zone holds it. Its
+/// controller chooses what it attacks as it enters (rule 508.4).
+fn put_attacking(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [source, battlefield, controller] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::PutAttackingWithChoice,
+        ));
+    };
+    effects.push(ProgramEffect::RelocateObject {
+        target: target_value(registers, source.index)?.clone(),
+        destination: super::region_value(registers, battlefield.index)?,
+        controller: player_value(registers, controller.index)?,
+        followups: crate::game::evaluator::RelocationEffects {
+            tapped: true,
+            attacking: None,
+            chooses_attacked: true,
+            granted: None,
+            exile_on_departure: false,
+            counter_change: None,
+            unearth: None,
+            suspect: false,
+        },
+    });
+    Ok(())
+}
+
+/// One card enters tapped and attacking the player whom the effect names.
+fn put_attacking_player(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [source, battlefield, controller, attacked] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::PutAttackingPlayer,
+        ));
+    };
+    let controller = player_value(registers, controller.index)?;
+    let attacked = player_value(registers, attacked.index)?;
+    effects.push(ProgramEffect::RelocateObject {
+        target: target_value(registers, source.index)?.clone(),
+        destination: super::region_value(registers, battlefield.index)?,
+        controller,
+        followups: crate::game::evaluator::RelocationEffects {
+            tapped: true,
+            attacking: Some(crate::game::ninjutsu::AttackingEntry {
+                controller,
+                defender: crate::state::TargetRef::Player(attacked),
+                defending_player: attacked,
+            }),
+            chooses_attacked: false,
+            granted: None,
+            exile_on_departure: false,
+            counter_change: None,
+            unearth: None,
+            suspect: false,
+        },
+    });
+    Ok(())
 }

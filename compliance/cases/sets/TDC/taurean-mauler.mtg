@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TDC.taurean-mauler";
+case = "Taurean Mauler is a Goblin and gets one counter for an opponent's spell and none for its controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Taurean Mauler"];
+covers = ["702.73a", "603.2", "122.1a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "fd5ee26c-cc54-4dc0-b611-5cda14354a5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+}

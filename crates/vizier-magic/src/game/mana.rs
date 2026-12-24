@@ -31,6 +31,8 @@ pub(super) const fn mana_kind_from_tag(tag: i64) -> Option<ManaKind> {
 }
 
 pub(super) const UNCOUNTERABLE_SPELL_RIDER: ManaRiderId = ManaRiderId(1);
+/// The rule that a haste designation from spent mana comes from.
+pub(crate) const MANA_HASTE_RULE: crate::state::RuleTag = crate::state::RuleTag(1_066);
 pub(super) const UNLIMITED_MANA_RULE: FormatRuleId = FormatRuleId(1);
 /// Pays what a search has shown the player can produce without bound.
 pub(super) const UNBOUNDED_MANA_RULE: FormatRuleId = FormatRuleId(2);
@@ -149,15 +151,29 @@ impl UnlimitedMana {
     }
 }
 
+#[path = "mana_spend_terms.rs"]
+mod spend_terms;
+#[path = "mana_spend_traits.rs"]
+mod spend_traits;
+pub(super) use spend_traits::{SpellFacts, SpendTraits};
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) enum ManaSpendKind {
-    Spell(Vec<vizier_content_magic::CardTypeId>),
-    SpellWithObject(Vec<vizier_content_magic::CardTypeId>, vizier_core::ObjectId),
-    EquipmentSpellWithObject(Vec<vizier_content_magic::CardTypeId>, vizier_core::ObjectId),
-    ActivatedAbility(Vec<vizier_content_magic::CardTypeId>),
-    EquipAbility(Vec<vizier_content_magic::CardTypeId>),
+    Spell(SpendTraits),
+    SpellWithObject(SpendTraits, vizier_core::ObjectId),
+    EquipmentSpellWithObject(SpendTraits, vizier_core::ObjectId),
+    ActivatedAbility(SpendTraits),
+    EquipAbility(SpendTraits),
     CumulativeUpkeep,
+    /// The special action that unlocks a Room's door (CR 709.5e).
+    UnlockDoor,
+    /// Turning the permanent that the traits describe face up (CR 116.2b).
+    TurnFaceUp(SpendTraits),
+    /// The special action that foretells a card (CR 702.143a).
+    Foretell,
     Other,
+    /// A payment during a resolution whose cost contains {X}.
+    OtherWithX,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -319,7 +335,7 @@ impl vizier_engine::payment_spend::SpendRules<ManaUnit> for ManaSpendRules<'_> {
             source: RulesSource::Object(unit.source.clone()),
             produced_by: unit.produced_by,
             amount,
-            riders: unit.riders.clone(),
+            riders: spend_terms::riders_paid(&unit.riders, self.spend_kind),
             kind: unit.kind,
             snow: unit.snow,
             restrictions: unit.restrictions.clone(),
@@ -360,7 +376,12 @@ impl vizier_engine::payment_plan::AllocationRules<ManaUnit> for ManaSpendRules<'
             .flat_map(|rank| {
                 pool.iter().enumerate().filter_map(move |(index, unit)| {
                     (kind_match_rank(requirement, kind, unit, self.permissions) == Some(rank)
-                        && restrictions_allow(unit, self.spend_kind, self.permissions))
+                        && restrictions_allow(
+                            unit,
+                            self.spend_kind,
+                            self.permissions,
+                            has_colorless(self.requirements),
+                        ))
                     .then_some(index)
                 })
             })
@@ -473,10 +494,11 @@ pub(super) fn floating_assignment_kinds(
     spend_kind: &ManaSpendKind,
     permissions: &ManaSpendPermissions,
     constraint: Option<(usize, ManaKindSet)>,
+    colorless_in_cost: bool,
 ) -> Vec<ManaKind> {
     let (amount, kind) = requirement_parts(requirement);
     if amount <= 0
-        || !restrictions_allow(unit, spend_kind, permissions)
+        || !restrictions_allow(unit, spend_kind, permissions, colorless_in_cost)
         || kind_match_rank(component, kind, unit, permissions).is_none()
     {
         return Vec::new();
@@ -511,7 +533,12 @@ pub(super) fn can_contribute(
             && units.iter().any(|unit| {
                 unit.amount.get() > 0
                     && kind_match_rank(index, kind, unit, permissions).is_some()
-                    && restrictions_allow(unit, spend_kind, permissions)
+                    && restrictions_allow(
+                        unit,
+                        spend_kind,
+                        permissions,
+                        has_colorless(requirements),
+                    )
             })
     })
 }
@@ -630,12 +657,19 @@ fn ordinary_match_rank(
     }
 }
 
+/// Whether the cost contains {C} (rule 107.4c).
+pub(super) fn has_colorless(requirements: &[ManaRequirement]) -> bool {
+    requirements.iter().any(
+        |requirement| matches!(requirement, ManaRequirement::Colorless(amount) if amount.get() > 0),
+    )
+}
+
 fn restrictions_allow(
     unit: &ManaUnit,
     spend_kind: &ManaSpendKind,
     permissions: &ManaSpendPermissions,
+    colorless_in_cost: bool,
 ) -> bool {
-    use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
     if super::payment::waterbend::is_waterbend_unit(unit) {
         return permissions.waterbend_maximum > 0;
     }
@@ -660,97 +694,41 @@ fn restrictions_allow(
             ) if spell == permitted
         )
     });
-    cast_only_allows
-        && unit.restrictions.iter().all(|restriction| {
-            match (restriction.definition(), spend_kind) {
-                (
-                    Some(
-                        Restriction::CastSpellWithCardType(required)
-                        | Restriction::CastSpellWithCardTypeOrNonSpellCosts(required),
-                    ),
-                    ManaSpendKind::Spell(types)
-                    | ManaSpendKind::SpellWithObject(types, _)
-                    | ManaSpendKind::EquipmentSpellWithObject(types, _),
-                )
-                | (
-                    Some(Restriction::ActivateAbilityOfCardType(required)),
-                    ManaSpendKind::ActivatedAbility(types) | ManaSpendKind::EquipAbility(types),
-                ) => types.contains(&required),
-                (
-                    Some(Restriction::CastAnySpell),
-                    ManaSpendKind::Spell(_)
-                    | ManaSpendKind::SpellWithObject(_, _)
-                    | ManaSpendKind::EquipmentSpellWithObject(_, _),
-                )
-                | (
-                    Some(Restriction::CastSpellWithCardTypeOrNonSpellCosts(_)),
-                    ManaSpendKind::ActivatedAbility(_)
-                    | ManaSpendKind::EquipAbility(_)
-                    | ManaSpendKind::CumulativeUpkeep
-                    | ManaSpendKind::Other,
-                )
-                | (Some(Restriction::PayCumulativeUpkeep), ManaSpendKind::CumulativeUpkeep)
-                | (
-                    Some(Restriction::CastEquipmentOrActivateEquip),
-                    ManaSpendKind::EquipmentSpellWithObject(_, _) | ManaSpendKind::EquipAbility(_),
-                )
-                | (
-                    Some(Restriction::ActivateAbility),
-                    ManaSpendKind::ActivatedAbility(_) | ManaSpendKind::EquipAbility(_),
-                )
-                | (Some(Restriction::NotForGenericCosts), _) => true,
-                _ => false,
-            }
-        })
+    cast_only_allows && spend_terms::allow(unit, spend_kind, colorless_in_cost)
 }
 
 pub(super) fn restriction_label(
     catalog: &vizier_content_magic::DefinitionCatalog,
     restrictions: &[vizier_content_magic::ManaSpendRestrictionDefinition],
 ) -> String {
-    if restrictions.is_empty() {
-        return String::new();
+    use vizier_content_magic::ManaSpendRestrictionDefinition as Restriction;
+    let mut labels = Vec::new();
+    let mut terms = Vec::new();
+    for restriction in restrictions {
+        match restriction {
+            Restriction::NotForGenericCosts => {
+                labels.push(Some("cannot pay generic mana costs".to_owned()));
+            }
+            Restriction::Term(term) => terms.push(*term),
+            // A rider limits nothing and is no part of this label.
+            Restriction::Rider(_) => {}
+        }
     }
-    let labels = restrictions
-        .iter()
-        .map(|restriction| {
-            let (card_type, wording) = match restriction {
-                vizier_content_magic::ManaSpendRestrictionDefinition::CastSpellWithCardType(
-                    card_type,
-                ) => (*card_type, "cast"),
-                vizier_content_magic::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(
-                    card_type,
-                ) => (*card_type, "activate abilities of"),
-                vizier_content_magic::ManaSpendRestrictionDefinition::CastSpellWithCardTypeOrNonSpellCosts(card_type) => {
-                    let kind = catalog.registries.card_types.get(*card_type)?;
-                    return Some(format!("cast {} spells or pay nonspell costs", kind.external_id.to_ascii_lowercase()));
-                }
-                vizier_content_magic::ManaSpendRestrictionDefinition::NotForGenericCosts => return Some("cannot pay generic mana costs".to_owned()),
-                vizier_content_magic::ManaSpendRestrictionDefinition::ActivateAbility => return Some("activate abilities only".to_owned()),
-                vizier_content_magic::ManaSpendRestrictionDefinition::PayCumulativeUpkeep => {
-                    return Some("pay cumulative upkeep costs".to_owned());
-                }
-                vizier_content_magic::ManaSpendRestrictionDefinition::CastEquipmentOrActivateEquip => {
-                    return Some("cast an Equipment spell or activate an equip ability".to_owned());
-                }
-                vizier_content_magic::ManaSpendRestrictionDefinition::CastAnySpell => {
-                    return Some("cast spells".to_owned());
-                }
-            };
-            let entry = catalog.registries.card_types.get(card_type)?;
-            Some(if wording == "cast" {
-                format!("cast {} spells", entry.external_id.to_ascii_lowercase())
-            } else {
-                format!(
-                    "activate abilities of {} permanents",
-                    entry.external_id.to_ascii_lowercase()
-                )
-            })
-        })
-        .collect::<Option<Vec<_>>>();
-    labels.map_or_else(
+    if !terms.is_empty() {
+        labels.push(vizier_content_magic::mana_spend_label(
+            &terms,
+            &catalog.registries,
+        ));
+    }
+    labels.into_iter().collect::<Option<Vec<_>>>().map_or_else(
         || "Unsupported mana restriction".to_owned(),
-        |labels| format!("Spend only to {}", labels.join(" and ")),
+        |labels| {
+            if labels.is_empty() {
+                String::new()
+            } else {
+                format!("Spend only to {}", labels.join(" and "))
+            }
+        },
     )
 }
 
@@ -781,34 +759,107 @@ mod tests {
         }
     }
 
+    #[test]
+    fn spending_unions_round_trip_and_keep_spell_and_activation_contexts_distinct() {
+        use vizier_content_magic::{CardTypeId, ManaSpendRestrictionDefinition as Restriction};
+        let a = CardTypeId::from_index(0);
+        let b = CardTypeId::from_index(1);
+        let c = CardTypeId::from_index(2);
+        let term = |group, payments, card_type| {
+            Restriction::Term(vizier_content_magic::ManaSpendTerm {
+                group,
+                payments,
+                negated: false,
+                atom: vizier_content_magic::ManaSpendAtom::Quality(
+                    vizier_content_magic::ManaSpendQuality::CardType(card_type),
+                ),
+            })
+        };
+        let cast = vizier_content_magic::ManaPayments::CAST;
+        let pair = [term(0, cast, a), term(1, cast, b)];
+        let both = [term(
+            0,
+            cast | vizier_content_magic::ManaPayments::ACTIVATE_PERMANENT,
+            a,
+        )];
+        let allows = |definitions: &[Restriction], kind| {
+            let mut mana = unit(ManaKind::Colorless, 1);
+            for definition in definitions {
+                let id = ManaRestrictionId::from_definition(*definition).unwrap();
+                assert_eq!(id.definition(), Some(*definition));
+                mana.restrictions.push(id);
+            }
+            super::restrictions_allow(&mana, &kind, &ManaSpendPermissions::default(), false)
+        };
+        for (kind, pair_allowed, both_allowed) in [
+            (ManaSpendKind::Spell(vec![a].into()), true, true),
+            (ManaSpendKind::Spell(vec![b, c].into()), true, false),
+            (ManaSpendKind::Spell(vec![c].into()), false, false),
+            (ManaSpendKind::ActivatedAbility(vec![a].into()), false, true),
+            (
+                ManaSpendKind::ActivatedAbility(vec![b].into()),
+                false,
+                false,
+            ),
+            (
+                ManaSpendKind::ActivatedAbility(Vec::new().into()),
+                false,
+                false,
+            ),
+            (ManaSpendKind::EquipAbility(vec![a].into()), false, true),
+            (ManaSpendKind::Other, false, false),
+        ] {
+            assert_eq!(allows(&pair, kind.clone()), pair_allowed, "{kind:?}");
+            assert_eq!(allows(&both, kind), both_allowed);
+        }
+        // A term has eleven bits for an identity.
+        assert_eq!(
+            ManaRestrictionId::cast_spell_with_card_type(CardTypeId::from_index(1 << 11)),
+            None
+        );
+        // Retired ID ranges decode to nothing.
+        for retired in [
+            0x4000_0001,
+            0x8000_0001,
+            0xc000_0003,
+            0xc000_0004,
+            0xd000_0001,
+            0xe000_0001,
+            0xf000_0000,
+        ] {
+            assert_eq!(ManaRestrictionId(retired).definition(), None);
+        }
+    }
+
     fn powerstone_restriction_contract() {
         use vizier_content_magic::{CardTypeId, ManaSpendRestrictionDefinition as Restriction};
         let artifact = CardTypeId::from_index(0);
         let creature = CardTypeId::from_index(1);
-        let definition = Restriction::CastSpellWithCardTypeOrNonSpellCosts(artifact);
-        let restriction = crate::state::ManaRestrictionId::from_definition(definition).unwrap();
-        assert_eq!(restriction.definition(), Some(definition));
-        assert_eq!(crate::state::ManaRestrictionId(0).definition(), None);
         let mut mana = unit(ManaKind::Colorless, 1);
-        mana.restrictions.push(restriction);
+        for definition in Restriction::cast_card_type_or_non_spell_costs(artifact) {
+            let restriction = crate::state::ManaRestrictionId::from_definition(definition).unwrap();
+            assert_eq!(restriction.definition(), Some(definition));
+            mana.restrictions.push(restriction);
+        }
+        assert_eq!(crate::state::ManaRestrictionId(0).definition(), None);
         for (kind, allowed) in [
-            (ManaSpendKind::Spell(vec![artifact]), true),
-            (ManaSpendKind::Spell(vec![creature]), false),
+            (ManaSpendKind::Spell(vec![artifact].into()), true),
+            (ManaSpendKind::Spell(vec![creature].into()), false),
             (
                 ManaSpendKind::SpellWithObject(
-                    vec![artifact],
+                    vec![artifact].into(),
                     vizier_core::ObjectId::from_parts(0, 1),
                 ),
                 true,
             ),
             (
                 ManaSpendKind::SpellWithObject(
-                    vec![creature],
+                    vec![creature].into(),
                     vizier_core::ObjectId::from_parts(0, 1),
                 ),
                 false,
             ),
-            (ManaSpendKind::ActivatedAbility(vec![creature]), true),
+            (ManaSpendKind::ActivatedAbility(vec![creature].into()), true),
             (ManaSpendKind::CumulativeUpkeep, true),
             (ManaSpendKind::Other, true),
         ] {
@@ -973,7 +1024,7 @@ mod tests {
                 ManaRequirement::Colored(Color::Green, 1_i64.into()),
                 ManaRequirement::Generic(2_i64.into()),
             ],
-            &ManaSpendKind::Spell(Vec::new()),
+            &ManaSpendKind::Spell(Vec::new().into()),
             &ManaSpendPermissions::default(),
             UnlimitedMana::default(),
         )
@@ -985,7 +1036,7 @@ mod tests {
         let payment = spend_mana(
             &[unit(ManaKind::White, 2), unit(ManaKind::Colorless, 1)],
             &[ManaRequirement::Generic(1_i64.into())],
-            &ManaSpendKind::ActivatedAbility(Vec::new()),
+            &ManaSpendKind::ActivatedAbility(Vec::new().into()),
             &ManaSpendPermissions::default(),
             UnlimitedMana::default(),
         )
@@ -1011,7 +1062,7 @@ mod tests {
             let payment = spend_mana(
                 &pool,
                 &cost,
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             )
@@ -1103,7 +1154,7 @@ mod tests {
             remaining_requirements(
                 &[unit(ManaKind::Green, 1), unit(ManaKind::Colorless, 1)],
                 &requirements,
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             ),
@@ -1131,7 +1182,7 @@ mod tests {
             spend_mana(
                 &[restricted.clone()],
                 &cost,
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             )
@@ -1141,7 +1192,7 @@ mod tests {
             spend_mana(
                 &[restricted.clone()],
                 &cost,
-                &ManaSpendKind::ActivatedAbility(Vec::new()),
+                &ManaSpendKind::ActivatedAbility(Vec::new().into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             )
@@ -1152,7 +1203,7 @@ mod tests {
         let payment = spend_mana(
             &[restricted.clone()],
             &cost,
-            &ManaSpendKind::Spell(vec![creature_type]),
+            &ManaSpendKind::Spell(vec![creature_type].into()),
             &ManaSpendPermissions::default(),
             UnlimitedMana::default(),
         )
@@ -1174,7 +1225,7 @@ mod tests {
         );
         let artifact_type = vizier_content_magic::CardTypeId::from_index(2);
         let restriction = ManaRestrictionId::from_definition(
-            vizier_content_magic::ManaSpendRestrictionDefinition::ActivateAbilityOfCardType(
+            vizier_content_magic::ManaSpendRestrictionDefinition::activate_permanent_card_type(
                 artifact_type,
             ),
         )
@@ -1186,7 +1237,7 @@ mod tests {
             spend_mana(
                 &[artifact_mana.clone()],
                 &cost,
-                &ManaSpendKind::ActivatedAbility(vec![artifact_type]),
+                &ManaSpendKind::ActivatedAbility(vec![artifact_type].into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             )
@@ -1196,7 +1247,7 @@ mod tests {
             spend_mana(
                 &[artifact_mana],
                 &cost,
-                &ManaSpendKind::ActivatedAbility(Vec::new()),
+                &ManaSpendKind::ActivatedAbility(Vec::new().into()),
                 &ManaSpendPermissions::default(),
                 UnlimitedMana::default(),
             )
@@ -1219,7 +1270,7 @@ mod tests {
         let first = spend_mana(
             &[linked],
             &hybrid,
-            &ManaSpendKind::SpellWithObject(vec![creature_type], old_spell_id),
+            &ManaSpendKind::SpellWithObject(vec![creature_type].into(), old_spell_id),
             &permissions,
             UnlimitedMana::default(),
         )
@@ -1231,7 +1282,7 @@ mod tests {
             spend_mana(
                 &first.remaining,
                 &hybrid,
-                &ManaSpendKind::SpellWithObject(vec![creature_type], moved_spell),
+                &ManaSpendKind::SpellWithObject(vec![creature_type].into(), moved_spell),
                 &permissions,
                 UnlimitedMana::default(),
             )
@@ -1242,7 +1293,7 @@ mod tests {
                 &first.remaining,
                 &hybrid,
                 &ManaSpendKind::SpellWithObject(
-                    vec![creature_type],
+                    vec![creature_type].into(),
                     vizier_core::ObjectId::from_parts(2, 1)
                 ),
                 &permissions,
@@ -1250,6 +1301,76 @@ mod tests {
             )
             .is_some()
         );
+    }
+
+    #[test]
+    fn alternative_uses_form_one_union_and_round_trip() {
+        use super::SpendTraits;
+        use vizier_content_magic::{
+            CardTypeId, ColorSet, ManaColor, ManaPayments, ManaSpendAlternative, ManaSpendAtom,
+            ManaSpendLiteral, ManaSpendQuality, ManaSpendRestrictionDefinition as Restriction,
+            SubtypeId, mana_spend_terms,
+        };
+        let creature = CardTypeId::from_index(1);
+        let elemental = SubtypeId::from_index(400);
+        let alternative = |payments, qualities: &[ManaSpendQuality]| ManaSpendAlternative {
+            payments,
+            literals: qualities
+                .iter()
+                .map(|quality| ManaSpendLiteral {
+                    atom: ManaSpendAtom::Quality(*quality),
+                    negated: false,
+                })
+                .collect(),
+        };
+        let terms = mana_spend_terms(
+            vec![
+                alternative(
+                    ManaPayments::CAST,
+                    &[
+                        ManaSpendQuality::Subtype(elemental),
+                        ManaSpendQuality::CardType(creature),
+                    ],
+                ),
+                alternative(
+                    ManaPayments::ACTIVATE_PERMANENT,
+                    &[ManaSpendQuality::Colorless],
+                ),
+            ],
+            ManaSpendQuality::Any,
+        )
+        .expect("distinct alternatives");
+        let mut mana = unit(ManaKind::Colorless, 1);
+        mana.restrictions = terms
+            .into_iter()
+            .map(|term| {
+                let definition = Restriction::Term(term);
+                let id = ManaRestrictionId::from_definition(definition).expect("bounded term");
+                assert_eq!(id.definition(), Some(definition));
+                id
+            })
+            .collect();
+        let allows = |kind: ManaSpendKind| {
+            super::restrictions_allow(&mana, &kind, &ManaSpendPermissions::default(), false)
+        };
+        let mut traits = SpendTraits::from(vec![creature]);
+        traits.subtypes = vec![elemental].into();
+        traits.colors = Some(ColorSet::default());
+        assert!(allows(ManaSpendKind::Spell(traits.clone())));
+        assert!(allows(ManaSpendKind::ActivatedAbility(traits.clone())));
+        traits.permanent = false;
+        assert!(!allows(ManaSpendKind::ActivatedAbility(traits.clone())));
+        let mut red = ColorSet::default();
+        red.insert(ManaColor::Red);
+        traits.colors = Some(red);
+        traits.permanent = true;
+        assert!(allows(ManaSpendKind::Spell(traits.clone())));
+        assert!(!allows(ManaSpendKind::ActivatedAbility(traits.clone())));
+        traits.card_types = Vec::new().into();
+        assert!(!allows(ManaSpendKind::Spell(traits)));
+        // An object with no readable characteristics is not colorless.
+        assert!(!allows(ManaSpendKind::ActivatedAbility(Vec::new().into())));
+        assert!(!allows(ManaSpendKind::Other));
     }
 
     #[test]
@@ -1263,14 +1384,14 @@ mod tests {
         let cost = [ManaRequirement::Generic(1_i64.into())];
         for (definition, allowed, forbidden) in [
             (
-                Restriction::ActivateAbilityOfCardType(artifact),
-                ManaSpendKind::ActivatedAbility(vec![artifact]),
-                ManaSpendKind::Spell(vec![artifact]),
+                Restriction::activate_permanent_card_type(artifact),
+                ManaSpendKind::ActivatedAbility(vec![artifact].into()),
+                ManaSpendKind::Spell(vec![artifact].into()),
             ),
             (
-                Restriction::CastSpellWithCardType(artifact),
-                ManaSpendKind::Spell(vec![artifact]),
-                ManaSpendKind::ActivatedAbility(vec![artifact]),
+                Restriction::cast_card_type(artifact),
+                ManaSpendKind::Spell(vec![artifact].into()),
+                ManaSpendKind::ActivatedAbility(vec![artifact].into()),
             ),
         ] {
             let restriction =
@@ -1282,8 +1403,11 @@ mod tests {
                 (allowed, true),
                 (forbidden, false),
                 (ManaSpendKind::Other, false),
-                (ManaSpendKind::Spell(vec![other_type]), false),
-                (ManaSpendKind::ActivatedAbility(vec![other_type]), false),
+                (ManaSpendKind::Spell(vec![other_type].into()), false),
+                (
+                    ManaSpendKind::ActivatedAbility(vec![other_type].into()),
+                    false,
+                ),
             ] {
                 assert_eq!(
                     spend_mana(
@@ -1298,20 +1422,26 @@ mod tests {
                 );
             }
         }
-        let restriction = ManaRestrictionId::from_definition(Restriction::CastAnySpell).unwrap();
-        assert_eq!(restriction.definition(), Some(Restriction::CastAnySpell));
+        let restriction = ManaRestrictionId::from_definition(Restriction::cast_any()).unwrap();
+        assert_eq!(restriction.definition(), Some(Restriction::cast_any()));
         let mut mana = unit(ManaKind::Colorless, 1);
         mana.restrictions.push(restriction);
         let object = vizier_core::ObjectId::from_parts(7, 1);
         for (kind, allowed) in [
-            (ManaSpendKind::Spell(Vec::new()), true),
-            (ManaSpendKind::SpellWithObject(vec![artifact], object), true),
+            (ManaSpendKind::Spell(Vec::new().into()), true),
             (
-                ManaSpendKind::EquipmentSpellWithObject(vec![artifact], object),
+                ManaSpendKind::SpellWithObject(vec![artifact].into(), object),
                 true,
             ),
-            (ManaSpendKind::ActivatedAbility(vec![artifact]), false),
-            (ManaSpendKind::EquipAbility(vec![artifact]), false),
+            (
+                ManaSpendKind::EquipmentSpellWithObject(vec![artifact].into(), object),
+                true,
+            ),
+            (
+                ManaSpendKind::ActivatedAbility(vec![artifact].into()),
+                false,
+            ),
+            (ManaSpendKind::EquipAbility(vec![artifact].into()), false),
             (ManaSpendKind::CumulativeUpkeep, false),
             (ManaSpendKind::Other, false),
         ] {
@@ -1327,11 +1457,7 @@ mod tests {
                 allowed
             );
         }
-        assert_eq!(
-            ManaRestrictionId(0xc000_0004).definition(),
-            Some(Restriction::ActivateAbility)
-        );
-        assert_eq!(ManaRestrictionId(0xc000_0005).definition(), None);
+        assert_eq!(ManaRestrictionId(0xc000_0006).definition(), None);
     }
 
     #[test]
@@ -1343,7 +1469,7 @@ mod tests {
         let payment = spend_mana(
             &[],
             &cost,
-            &ManaSpendKind::Spell(Vec::new()),
+            &ManaSpendKind::Spell(Vec::new().into()),
             &ManaSpendPermissions::default(),
             UnlimitedMana {
                 every_kind: true,
@@ -1368,7 +1494,7 @@ mod tests {
                 ManaRequirement::Colored(Color::Red, 1_i64.into()),
                 ManaRequirement::Colored(Color::White, 1_i64.into()),
             ],
-            &ManaSpendKind::Spell(Vec::new()),
+            &ManaSpendKind::Spell(Vec::new().into()),
             &permissions,
             UnlimitedMana::default(),
         )
@@ -1386,7 +1512,7 @@ mod tests {
             spend_mana(
                 &[unit(ManaKind::White, 1)],
                 &[ManaRequirement::Colored(Color::Blue, 1_i64.into())],
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &permissions,
                 UnlimitedMana::default(),
             )
@@ -1408,7 +1534,7 @@ mod tests {
             spend_mana(
                 &[unit(ManaKind::White, 2)],
                 &requirements,
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &permissions,
                 UnlimitedMana::default(),
             )
@@ -1418,7 +1544,7 @@ mod tests {
             spend_mana(
                 &[unit(ManaKind::Black, 1), unit(ManaKind::White, 1)],
                 &requirements,
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &permissions,
                 UnlimitedMana::default(),
             )

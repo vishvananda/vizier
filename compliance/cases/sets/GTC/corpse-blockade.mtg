@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GTC.corpse-blockade";
+case = "Sacrificing another creature gives the blocking Blockade deathtouch, so its one damage destroys the Hill Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Corpse Blockade"];
+covers = ["602.2b", "702.2b", "611.2a", "704.5h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5cb2e859-7737-4b25-a6be-b72e7b5bfada" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$giant] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $giant];
+  B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $fodder; };
+}

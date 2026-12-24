@@ -38,13 +38,17 @@ fn assert_fixed_discard(card: &CompiledCard) {
             chooser: TargetChooser::AbilityController,
         }]
     );
-    assert_eq!(
-        ability.spec.effects,
-        [EffectSpec::RandomDiscard {
-            count: NumberExpr::Constant(2),
-            recipient: EffectRecipient::Target,
-        }]
-    );
+    // Node lowering emits the program from the Oracle AST and records no
+    // legacy effect list.
+    if ability.mechanic_id != "oracle.spell" {
+        assert_eq!(
+            ability.spec.effects,
+            [EffectSpec::RandomDiscard {
+                count: NumberExpr::Constant(2),
+                recipient: EffectRecipient::Target,
+            }]
+        );
+    }
     assert!(ability.spec.activation.is_none());
     assert!(ability.spec.additional_costs.is_empty());
     assert!(ability.spec.variable_mana_requirement.is_none());
@@ -157,16 +161,17 @@ fn fixed_random_discard_compiles_without_card_identity() {
     ] {
         source["oracle_text"] = text.into();
         if let Ok(near_miss) = oracle_grammar().compile_json_line(&source.to_string(), &ruleset) {
+            // A node-lowered ability carries its meaning in its program.
             assert_ne!(
                 near_miss
                     .abilities
                     .iter()
-                    .map(|a| &a.spec)
+                    .map(|a| (&a.spec, &a.program))
                     .collect::<Vec<_>>(),
                 canonical
                     .abilities
                     .iter()
-                    .map(|a| &a.spec)
+                    .map(|a| (&a.spec, &a.program))
                     .collect::<Vec<_>>(),
                 "dropped clause: {text}"
             );

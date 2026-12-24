@@ -202,6 +202,7 @@ fn linked_exile_modes_decode_dynamic_operands_and_reject_unknown_tags() {
             5,
             ProgramEffect::CoreAction(CoreActionEffect::TransformThroughExile {
                 target: target.clone(),
+                under_owner: false,
             }),
         ),
     ] {
@@ -282,6 +283,13 @@ fn linked_exile_modes_decode_dynamic_operands_and_reject_unknown_tags() {
                 target: target.clone(),
             },
         ),
+        (
+            12,
+            ProgramEffect::CoreAction(CoreActionEffect::TransformThroughExile {
+                target: target.clone(),
+                under_owner: true,
+            }),
+        ),
     ] {
         assert_eq!(
             run(
@@ -294,7 +302,7 @@ fn linked_exile_modes_decode_dynamic_operands_and_reject_unknown_tags() {
             Ok(vec![effect])
         );
     }
-    for mode in [-1, 0, 12, 257, i64::MAX] {
+    for mode in [-1, 0, 13, 257, i64::MAX] {
         assert_eq!(
             run(
                 ActionKind::ManageLinkedExile,

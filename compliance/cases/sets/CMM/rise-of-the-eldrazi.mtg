@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CMM.rise-of-the-eldrazi";
+case = "Rise of the Eldrazi resists Counterspell, destroys a permanent, makes the target player draw four, gives an extra turn and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Rise of the Eldrazi"];
+covers = ["101.2", "608.2c", "121.2", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 12 };
+  mana B = { blue: 2 };
+  card oracle "982f70af-077f-40df-b2fe-7c80ebcc7712" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib1;
+  }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$target]; target_group 2 = [B]; };
+  A pass priority;
+  B cast $counter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

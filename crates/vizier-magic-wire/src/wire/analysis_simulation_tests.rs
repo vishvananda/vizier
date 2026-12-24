@@ -382,7 +382,7 @@ fn simulation_wire_preserves_empty_and_selected_pending_payments() {
         SimulationManaActivation {
             source: AnalysisHandle(12),
             ordinal: 1,
-            mana: Some(vizier_magic::state::ManaKind::Green),
+            mana: Some(vizier_magic::state::ManaKind::Green.into()),
             sacrifice: None,
             counters_removed: None,
         },
@@ -509,6 +509,7 @@ fn simulation_wire_bounds_payment_sources_and_checks_mana_tags() {
             triggered_mana: None,
             sacrifice: None,
             counters_removed: None,
+            mana_combination: None,
         }],
         floating: Vec::new(),
     });
@@ -527,6 +528,7 @@ fn simulation_wire_bounds_payment_sources_and_checks_mana_tags() {
                     triggered_mana: None,
                     sacrifice: None,
                     counters_removed: None,
+                    mana_combination: None,
                 },
             );
         },

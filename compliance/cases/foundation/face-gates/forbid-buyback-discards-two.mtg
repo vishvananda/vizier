@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.face_gates.forbid_buyback_discards_two";
+case = "Forbid with buyback discards two cards, counters the spell and returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-gates", "buyback"];
+covers = ["601.2b", "601.2f", "601.2h", "701.6a", "702.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "6e26a525-2584-490d-b106-621c1a30e1fd" as $forbid { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  A cast $forbid choosing { target_group 1 = [$bears]; choice 0 = true; discard = $first; discard = $second; };
+}

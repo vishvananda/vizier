@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CSP.dark-depths";
+case = "Dark Depths enters with ten ice counters and three mana removes exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Dark Depths"];
+covers = ["614.1c", "602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "c9b82110-7dfd-4617-9399-9510be449043" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2;
+}

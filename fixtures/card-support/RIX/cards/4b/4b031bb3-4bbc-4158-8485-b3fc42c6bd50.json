@@ -5,8 +5,15 @@
   "collector_numbers": [
     "128"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.sequence_decisions.explore_twice_keeps_the_card",
+    "foundation.timed_rules.explore_second_land"
+  ],
+  "set_cases": [
+    "set.RIX.enter-the-unknown",
+    "set.RIX.enter-the-unknown-own-creature",
+    "set.RIX.enter-the-unknown-their-creature"
+  ]
 }

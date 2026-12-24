@@ -300,14 +300,17 @@ fn assert_membership_selection(engine: &MagicEngine, attackers: &[ObjectId], blo
     let stale = ObjectReference::LastKnown(crate::state::LastKnownId::from_index(999));
     let mut mutations = Vec::new();
     for objects in [Vec::new(), vec![stale.clone()]] {
-        assert!(plan(
-            engine,
-            &ProgramEffect::ChangeCombatMembership {
-                kind: MembershipChange::Remove,
-                objects,
-            },
-            &mut mutations
-        ));
+        assert!(
+            plan(
+                engine,
+                &ProgramEffect::ChangeCombatMembership {
+                    kind: MembershipChange::Remove,
+                    objects,
+                },
+                &mut mutations
+            )
+            .unwrap()
+        );
         assert!(
             mutations.is_empty(),
             "empty and last-known selections do not change combat"
@@ -327,11 +330,14 @@ fn assert_membership_selection(engine: &MagicEngine, attackers: &[ObjectId], blo
             ],
         ),
     ] {
-        assert!(plan(
-            engine,
-            &ProgramEffect::ChangeCombatMembership { kind, objects },
-            &mut mutations
-        ));
+        assert!(
+            plan(
+                engine,
+                &ProgramEffect::ChangeCombatMembership { kind, objects },
+                &mut mutations
+            )
+            .unwrap()
+        );
     }
     let [
         MagicEventKind::CombatChanged {
@@ -356,18 +362,21 @@ fn assert_membership_selection(engine: &MagicEngine, attackers: &[ObjectId], blo
     for (actual, original) in after.attackers.iter().zip(&before.attackers) {
         assert_eq!(actual.blockers_seen, original.blockers_seen);
     }
-    assert!(plan(
-        engine,
-        &ProgramEffect::ChangeCombatMembership {
-            kind: MembershipChange::Remove,
-            objects: attackers
-                .iter()
-                .copied()
-                .map(ObjectReference::Live)
-                .collect(),
-        },
-        &mut mutations
-    ));
+    assert!(
+        plan(
+            engine,
+            &ProgramEffect::ChangeCombatMembership {
+                kind: MembershipChange::Remove,
+                objects: attackers
+                    .iter()
+                    .copied()
+                    .map(ObjectReference::Live)
+                    .collect(),
+            },
+            &mut mutations
+        )
+        .unwrap()
+    );
     let [
         MagicEventKind::CombatChanged {
             after: Some(after), ..
@@ -441,14 +450,17 @@ fn combat_coin_loss_uses_information_from_before_source_phased_out() {
         declare_blocks(&mut engine, &mut driver, &attackers, &blockers);
         if stopped_first {
             let mut mutations = Vec::new();
-            assert!(super::super::combat_effect::plan(
-                &engine,
-                &super::super::evaluator::ProgramEffect::ChangeCombatMembership {
-                    kind: super::super::combat_effect::MembershipChange::Remove,
-                    objects: vec![ObjectReference::Live(blockers[0])],
-                },
-                &mut mutations,
-            ));
+            assert_eq!(
+                Ok(true),
+                super::super::combat_effect::plan(
+                    &engine,
+                    &super::super::evaluator::ProgramEffect::ChangeCombatMembership {
+                        kind: super::super::combat_effect::MembershipChange::Remove,
+                        objects: vec![ObjectReference::Live(blockers[0])],
+                    },
+                    &mut mutations,
+                )
+            );
             commit_mutations(&mut engine, &mut driver, mutations);
         }
         let mutations = super::super::phasing::phase_out_mutations(&engine, &blockers).unwrap();

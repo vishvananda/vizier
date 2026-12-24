@@ -1,0 +1,16 @@
+legal;
+$card.damage = 0;
+$theirmountain.tapped = true;
+$created_token_1.zone = battlefield;
+$created_token_1.subtypes = ["Pegasus"];
+$created_token_1.colors = [white];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.damage = 0;
+$bear.zone = A.graveyard;
+$peg.zone = B.graveyard;
+$theirseal.zone = battlefield;
+battlefield.objects = [$card, $seal, $theirseal, $m1, $m2, $m3, $forest, $theirmountain, $created_token_1];
+A.life = 24;
+B.life = 14;
+stack.objects = [];

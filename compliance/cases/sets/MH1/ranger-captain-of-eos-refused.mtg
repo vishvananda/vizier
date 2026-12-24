@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.ranger-captain-of-eos-refused";
+case = "The opponent cannot cast a noncreature spell after Ranger-Captain is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Ranger-Captain of Eos"];
+covers = ["601.3", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, white: 1, colorless: 1 };
+  card oracle "cada3481-cc2b-4412-b9b5-0436af53aad2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $bshock targeting A;
+}

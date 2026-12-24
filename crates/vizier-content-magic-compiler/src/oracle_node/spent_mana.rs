@@ -1,0 +1,325 @@
+//! Actual payment of the resolving spell (rules 601.2h and 609.4b).
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    Capability, Operation, PERMANENT_DISTINCT_COLORS_SELECTOR, QueryKind, Register,
+    SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR, ValueType,
+};
+
+use super::bindings::{Resolution, Scope};
+use super::context::{Lowered, Lowering, NodeCapability};
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+) -> Lowered<Register> {
+    use ir::SpentManaAggregation::{Count, DistinctColors, MaximumPerColor};
+    let ir::Expr::ManaSpent {
+        object,
+        filter: ir::SpentManaFilter { colors, snow },
+        aggregation,
+    } = expr
+    else {
+        return Err(lowering.refuse("Expr", expr, NodeCapability::Slot("spent mana")));
+    };
+    if !matches!(object, ir::ObjectRef::Source) {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Binding("spell payment of another object"),
+        ));
+    }
+    // A permanent reads the record of the spell that it was (rule 400.7d). As
+    // it enters, that spell is still resolving (rule 614.12).
+    let permanent = match scope.resolution {
+        Resolution::Other if scope.source_entry && scope.entering_source => false,
+        Resolution::Spell => false,
+        Resolution::Triggered => true,
+        Resolution::Activated => {
+            return Err(lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("mana spent to activate an ability"),
+            ));
+        }
+        Resolution::Other => {
+            return Err(lowering.refuse(
+                "Expr",
+                expr,
+                NodeCapability::Engine("casting payment outside a frame of one ability"),
+            ));
+        }
+    };
+    let (kind, inputs) = match (aggregation, colors.as_deref()) {
+        // "For each {S} spent to cast this spell" (rule 107.4h).
+        (Count, None) if *snow => (
+            QueryKind::SpellManaSpent,
+            vec![scope.emitter.constant(SNOW_MANA_SPENT_SELECTOR)],
+        ),
+        (Count | DistinctColors | MaximumPerColor, _) if *snow => {
+            return Err(lowering.refuse("Expr", expr, NodeCapability::Slot("snow mana filter")));
+        }
+        (DistinctColors, None) => (QueryKind::SpellManaColorsSpent, Vec::new()),
+        (MaximumPerColor, None) => (QueryKind::SpellManaSpent, vec![scope.emitter.constant(0)]),
+        (Count, None) => (
+            QueryKind::SpellManaSpent,
+            vec![scope.emitter.constant(TOTAL_MANA_SPENT_SELECTOR)],
+        ),
+        (Count, Some([color])) => {
+            // A zero mask requests the maximum of the five colors. It
+            // cannot encode either colorless mana or a total of all types.
+            let Some(color) = lowering.field("filter", |lowering| {
+                super::vocabulary::color(lowering, color)
+            })?
+            else {
+                return Err(lowering.refuse(
+                    "Expr",
+                    expr,
+                    NodeCapability::Slot("colorless payment"),
+                ));
+            };
+            let mask = scope.emitter.constant(i64::from(color.runtime_bit()));
+            (QueryKind::SpellManaSpent, vec![mask])
+        }
+        (Count | DistinctColors | MaximumPerColor, _) => {
+            return Err(lowering.refuse("Expr", expr, NodeCapability::Slot("spent mana filter")));
+        }
+    };
+    let (kind, inputs) = if !permanent {
+        (kind, inputs)
+    } else if kind == QueryKind::SpellManaColorsSpent {
+        let colors = scope.emitter.constant(PERMANENT_DISTINCT_COLORS_SELECTOR);
+        (QueryKind::PermanentCastingMana, vec![colors])
+    } else {
+        (QueryKind::PermanentCastingMana, inputs)
+    };
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query { out, kind, inputs });
+    Ok(out)
+}
+
+#[test]
+fn spent_mana_keeps_count_distinct_and_maximum_separate() {
+    use ir::ManaColor::{Blue, Chosen, Colorless, Red};
+    use ir::SpentManaAggregation::{Count, DistinctColors, MaximumPerColor};
+    let compile = |resolution, aggregation, colors, snow, object| {
+        let mut scope = Scope {
+            resolution,
+            ..Scope::default()
+        };
+        let expr = ir::Expr::ManaSpent {
+            object,
+            filter: ir::SpentManaFilter { colors, snow },
+            aggregation,
+        };
+        let result = super::values::lower_int(&mut Lowering::default(), &mut scope, &expr).ok()?;
+        let program = scope.emitter.finish(vizier_rules::ProgramKind::Resolution);
+        crate::default_ruleset().unwrap().verify(&program).unwrap();
+        Some((program.operations, result))
+    };
+    let spell = |aggregation, colors| {
+        compile(
+            Resolution::Spell,
+            aggregation,
+            colors,
+            false,
+            ir::ObjectRef::Source,
+        )
+    };
+    for (aggregation, colors, mask) in [
+        (MaximumPerColor, None, 0),
+        (Count, None, TOTAL_MANA_SPENT_SELECTOR),
+        (
+            Count,
+            Some(vec![Blue]),
+            i64::from(crate::ManaColor::Blue.runtime_bit()),
+        ),
+    ] {
+        let (ops, result) = spell(aggregation, colors).unwrap();
+        assert!(matches!(ops.as_slice(),[
+            Operation::ConstInt{out:color,value},
+            Operation::Query{kind:QueryKind::SpellManaSpent,out,inputs},
+            Operation::Return
+        ] if *value==mask && inputs.as_slice()==[*color] && *out==result));
+    }
+    let (ops, result) = spell(DistinctColors, None).unwrap();
+    assert!(matches!(ops.as_slice(),[
+        Operation::Query{kind:QueryKind::SpellManaColorsSpent,inputs,out},
+        Operation::Return
+    ] if inputs.is_empty() && *out==result));
+    for colors in [
+        Some(vec![]),
+        Some(vec![Blue, Red]),
+        Some(vec![Colorless]),
+        Some(vec![Chosen]),
+    ] {
+        assert!(spell(Count, colors).is_none());
+    }
+    assert!(spell(DistinctColors, Some(vec![Red])).is_none());
+    assert!(spell(MaximumPerColor, Some(vec![Blue])).is_none());
+    let (ops, result) =
+        compile(Resolution::Spell, Count, None, true, ir::ObjectRef::Source).unwrap();
+    assert!(matches!(ops.as_slice(),[
+        Operation::ConstInt{out:selector,value:SNOW_MANA_SPENT_SELECTOR},
+        Operation::Query{kind:QueryKind::SpellManaSpent,out,inputs},
+        Operation::Return
+    ] if inputs.as_slice()==[*selector] && *out==result));
+    assert!(
+        compile(
+            Resolution::Spell,
+            DistinctColors,
+            None,
+            true,
+            ir::ObjectRef::Source
+        )
+        .is_none()
+    );
+    assert!(
+        compile(
+            Resolution::Spell,
+            DistinctColors,
+            None,
+            false,
+            ir::ObjectRef::EventSubject
+        )
+        .is_none()
+    );
+    // A triggered ability of a permanent reads the record of its spell.
+    let (ops, result) = compile(
+        Resolution::Triggered,
+        DistinctColors,
+        None,
+        false,
+        ir::ObjectRef::Source,
+    )
+    .unwrap();
+    assert!(matches!(ops.as_slice(),[
+        Operation::ConstInt{out:selector,value:PERMANENT_DISTINCT_COLORS_SELECTOR},
+        Operation::Query{kind:QueryKind::PermanentCastingMana,out,inputs},
+        Operation::Return
+    ] if inputs.as_slice()==[*selector] && *out==result));
+    assert!(
+        compile(
+            Resolution::Activated,
+            DistinctColors,
+            None,
+            false,
+            ir::ObjectRef::Source
+        )
+        .is_none()
+    );
+}
+
+pub(crate) fn mana_spent_at_least(
+    condition: &ir::Condition,
+) -> Option<(Option<crate::ManaColor>, u32)> {
+    use ir::{Condition, Expr, Expr::Constant, ObjectRef};
+    let Condition::Compare {
+        left:
+            Expr::ManaSpent {
+                object: ObjectRef::Source,
+                filter:
+                    ir::SpentManaFilter {
+                        colors,
+                        snow: false,
+                    },
+                aggregation,
+            },
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: Constant(minimum),
+            },
+    } = condition
+    else {
+        return None;
+    };
+    let minimum = u32::try_from(*minimum).ok().filter(|count| *count > 0)?;
+    let color = match (aggregation, colors.as_deref()) {
+        (ir::SpentManaAggregation::MaximumPerColor, None) => None,
+        (ir::SpentManaAggregation::Count, Some([color])) => Some(
+            super::vocabulary::fixed_color(color)
+                .filter(|color| *color != crate::ManaColor::Colorless)?,
+        ),
+        _ => return None,
+    };
+    Some((color, minimum))
+}
+
+pub(crate) fn distinct_cast_colors(amount: &ir::Expr) -> bool {
+    matches!(
+        amount,
+        ir::Expr::ManaSpent {
+            object: ir::ObjectRef::Source,
+            filter: ir::SpentManaFilter {
+                colors: None,
+                snow: false
+            },
+            aggregation: ir::SpentManaAggregation::DistinctColors,
+        }
+    )
+}
+
+/// The discard consumes the performed count of this draw, not the
+/// requested amount. The decision covers the entire sequence (121.1).
+pub(crate) fn conditional_discard(body: &ir::Program) -> Option<u16> {
+    use ir::{
+        Expr::Constant, Instruction, Operation, PlayerRef::AbilityController, PlayerSet::One,
+    };
+    let [
+        Instruction::Optional {
+            decider: AbilityController,
+            body,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [
+        Instruction::Effect {
+            operation:
+                Operation::Draw {
+                    players: One(AbilityController),
+                    amount,
+                },
+            result,
+        },
+        Instruction::If {
+            condition:
+                ir::Condition::Compare {
+                    left: ir::Expr::Performed(drawn),
+                    test:
+                        ir::NumberTest::Compare {
+                            comparison: ir::Comparison::Greater,
+                            value: Constant(0),
+                        },
+                },
+            then,
+            otherwise,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    if !distinct_cast_colors(amount) || drawn.0 != result.0 || !otherwise.instructions.is_empty() {
+        return None;
+    }
+    let [
+        Instruction::Effect {
+            operation:
+                Operation::Discard {
+                    players: One(AbilityController),
+                    amount: Constant(n),
+                    random: false,
+                },
+            ..
+        },
+    ] = then.instructions.as_slice()
+    else {
+        return None;
+    };
+    u16::try_from(*n)
+        .ok()
+        .filter(|n| (1..=vizier_rules::MAXIMUM_BOUNDED_ITEMS).contains(n))
+}

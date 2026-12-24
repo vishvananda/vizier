@@ -8,7 +8,12 @@ tags = ["set:GS1", "damage", "targeting", "white"];
 covers = ["115.1a", "120.3", "509.1a"];
 
 state {
-  mana B = { white: 6 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_5 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_6 { owner = B; controller = B; zone = battlefield; }
   card "Kami of Old Stone" as $target { counters = {"-1/-1": 1};
     owner = A; controller = A; zone = battlefield;
   }

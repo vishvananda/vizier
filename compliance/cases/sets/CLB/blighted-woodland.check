@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+$other.tapped = true;
+$g.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$island.zone = battlefield;
+$island.tapped = true;
+$plains.zone = A.library;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

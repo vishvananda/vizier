@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.power = 3;
+$card.toughness = 2;
+$bear.zone = battlefield;
+$bear.controller = A;
+$bear.tapped = true;
+$bear.counter["+1/+1"] = absent;
+$theirs.zone = battlefield;
+battlefield.objects = [$card, $bear, $theirs];
+stack.objects = [];

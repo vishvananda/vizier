@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.combat_hit_dealer.partial";
+case = "Necropolis Regent counts only the damage left after Healing Salve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat-hit-dealer", "persistence:combat-hit-dealer-partial"];
+covers = ["510.2", "603.2c", "603.3a", "122.1a", "615.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "33c3a6be-8cae-4de8-9d9b-43216d727e93" as $source { owner = A; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

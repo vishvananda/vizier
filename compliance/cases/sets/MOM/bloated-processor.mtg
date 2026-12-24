@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.bloated-processor";
+case = "Sacrificing another Phyrexian gives one counter and the death makes an Incubator with four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Bloated Processor"];
+covers = ["602.2b", "701.21a", "603.10a", "701.53a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "d1a26310-8c14-424b-8a7f-36793769c2a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $walker; };
+  A cast $bolt targeting $card;
+}

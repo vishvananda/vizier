@@ -1,10 +1,12 @@
 //! Destruction triggers for damage to, or tapping of, an enchanted creature.
 
+#[cfg(test)]
 use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, SourceTapCondition, TriggerControllerScope,
-    TriggerEventKind, TriggerSpec, TriggerSubject,
+    AbilityAst, SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSpec,
 };
+use crate::{EffectRecipient, EffectSpec, TriggerSubject};
 
+#[cfg(test)]
 pub(crate) fn trigger() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(

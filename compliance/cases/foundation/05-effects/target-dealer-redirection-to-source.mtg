@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.effects.target_dealer_redirection_to_source";
+case = "Shimian Night Stalker redirects separate ability and combat damage from an attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "combat", "damage", "redirection", "targeting"];
+covers = ["115.1a", "120.3", "506.4", "508.1", "602.2b", "608.2c", "614.1a", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "49cdd05c-feeb-4c24-9d88-069f5d2e08c3" as $vigilance { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "09b9e6fd-7a61-4ed4-a121-61b64fbf03f4" as $stalker {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "bc416c17-e1f0-4344-8c21-6184cac10205" as $attacker {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A activate $stalker ability printed 1 targeting $attacker hold;
+  A pass priority;
+  B pass priority;
+  B activate $attacker ability printed 1 targeting A;
+}

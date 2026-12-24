@@ -1,0 +1,22 @@
+compliance = 3;
+id = "node.activation.blight_cost";
+case = "Blight is paid before an activated draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "counters", "boundary:recipient-root-order"];
+covers = ["701.68", "602.2b"];
+definitions {
+  card @source { name = "Generic Blight Cost"; types = [artifact]; mana_cost = [generic 1]; oracle_text = "{T}, Blight 2: Draw a card."; }
+  card @body { name = "Generic Blight Body"; types = [creature]; power = 3; toughness = 4; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @body as $body { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+actions {
+  checkpoint;
+  A activate $source ability printed 1 choosing { sacrifice = $body; };
+  checkpoint;
+}

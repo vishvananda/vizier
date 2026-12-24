@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GPT.hatching-plans";
+case = "Hatching Plans put into the graveyard from the battlefield makes its controller draw three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Hatching Plans"];
+covers = ["603.6c", "603.10a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1;
+  }
+  card oracle "cebc9fcc-25ec-4366-a914-b95afbd134b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $dis targeting $card;
+}

@@ -127,7 +127,8 @@ fn combat_transfer_root_preserves_the_new_monarch_recipient() {
     for (case, action_count, expected) in [
         ("combat-transfer", 11, PlayerId(2)),
         ("combat-controller-changes", 15, PlayerId(1)),
-        ("combat-controller-changes-then-leaves", 23, PlayerId(1)),
+        // The count includes the payment actions of both spells.
+        ("combat-controller-changes-then-leaves", 29, PlayerId(1)),
     ] {
         transfer_root(case, action_count, expected);
     }

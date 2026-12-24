@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.swarm-of-bloodflies-another";
+case = "A second Swarm dies: only the surviving one gets a counter, for another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Swarm of Bloodflies"];
+covers = ["603.6c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "767e4aa9-527f-425f-bffb-6d842e1fbb74" as $card { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; controlled_since = before_current_turn; }
+  card oracle "767e4aa9-527f-425f-bffb-6d842e1fbb74" as $other { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $other;
+}

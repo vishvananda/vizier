@@ -1,0 +1,15 @@
+legal;
+A.cards_drawn = 2;
+$al1.zone = A.hand;
+$al2.zone = A.hand;
+$al3.zone = A.library;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Glimmer"];
+battlefield.objects = [$created_token_1];
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.turn.chosen_player_upkeep_missing_hand_damage";
+case = "The chosen opponent is dealt damage for cards missing from three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "choice", "damage", "hand", "trigger", "upkeep"];
+covers = ["109.5", "120.3a", "503.1", "603.2", "614.12"];
+
+state {
+  card oracle "3d873e1d-4fac-42c4-bb31-77e76099e1ef" as $rack { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw { owner = B; zone = library; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $rack;
+  A choose for $rack choice 0 = B;
+  A attack [] at B;
+  B attack [] at A;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RTR.batterhorn";
+case = "One Batterhorn destroys an artifact and a second one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Batterhorn"];
+covers = ["603.6a", "115.1d", "603.5", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "b9dd5841-7e4b-40bf-9969-e8fb5df46763" as $a { owner = A; zone = hand; }
+  card oracle "b9dd5841-7e4b-40bf-9969-e8fb5df46763" as $b { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $a;
+  A choose for $a choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = true;
+  A cast $b;
+  A choose for $b choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $b choice 0 = false;
+}

@@ -1,0 +1,14 @@
+legal;
+$a1.power = 4;
+$a1.toughness = 4;
+$a2.power = 4;
+$a2.toughness = 4;
+$idle.power = 2;
+$big.zone = B.graveyard;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_2.power = 3;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Monk"];
+battlefield.objects = [$a1, $a2, $idle, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIR.sewer-rats-limit";
+case = "Three activations each cost black mana and one life and each add one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Sewer Rats"];
+covers = ["602.2b", "602.5b", "119.4", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "bf526a0d-65cc-445f-b2b8-19a2cfdd836b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

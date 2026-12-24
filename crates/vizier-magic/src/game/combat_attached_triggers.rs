@@ -1,6 +1,8 @@
 //! Combat-block observations for abilities on permanents attached to a combatant.
 
-use vizier_content_magic::{AbilityTrait, TriggerControllerScope, TriggerSubject};
+use vizier_content_magic::{
+    AbilityKind, AbilityTrait, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+};
 use vizier_core::{EventSeq, ObjectId};
 
 use super::query::predicate_matches;
@@ -26,15 +28,22 @@ pub(super) fn observe_pair(
         .controller;
 
     for aura in query.attachments(combatant) {
-        let Some(definition) = engine.card_definition(aura) else {
-            continue;
-        };
-        let aura_controller = query
+        let current = query
             .current_characteristics(aura)
-            .map_err(|_| EngineFault::Characteristics)?
-            .controller
-            .ok_or(EngineFault::TriggerPlayer)?;
-        for ability in engine.pack.combat_block_trigger_definitions(definition) {
+            .map_err(|_| EngineFault::Characteristics)?;
+        let aura_controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
+        let abilities = query
+            .ability_instances(aura, &current.abilities, |ability| {
+                ability.kind == AbilityKind::Triggered
+                    && ability.traits.contains(&AbilityTrait::TriggeredAbility)
+                    && ability.trigger.as_ref().is_some_and(|trigger| {
+                        trigger.observes(TriggerEventKind::CombatBlock)
+                            || trigger.observes(TriggerEventKind::CreatureBlocks)
+                    })
+                    && ability.programs.resolution.is_some()
+            })
+            .map_err(|_| EngineFault::Characteristics)?;
+        for ability in abilities {
             let Some(trigger) = ability.trigger.as_ref() else {
                 return Err(EngineFault::ZoneTriggerMissingMetadata);
             };
@@ -71,7 +80,19 @@ pub(super) fn observe_pair(
             {
                 continue;
             }
-            let mut captured = vec![TypedValue::Object(ObjectReference::Live(other))];
+            // "Blocks" observes only the pair in which the attached
+            // creature is the blocker (rule 509.3a).
+            if !trigger.observes(TriggerEventKind::CombatBlock)
+                && observation.role != TriggerSubject::CombatBlocker
+            {
+                continue;
+            }
+            let mut captured = super::combat_pair_triggers::pair_values(
+                trigger,
+                combatant,
+                other,
+                observation.role,
+            );
             if vizier_content_magic::combat_destruction_followup::is_observer(
                 engine.pack.catalog(),
                 ability,
@@ -129,7 +150,6 @@ pub(super) fn observe_declaration(
             if trigger.subject != TriggerSubject::AttachedObject
                 || trigger.controller_scope != TriggerControllerScope::Any
                 || !ability.traits.contains(&AbilityTrait::UsesAttachedObject)
-                || trigger.condition_program.is_some()
                 || trigger.object_filter.is_some()
                 || trigger.exclude_source
                 || !trigger.captures.is_empty()
@@ -140,14 +160,26 @@ pub(super) fn observe_declaration(
             {
                 continue;
             }
-            output.push(ObservedTrigger {
+            let observed = ObservedTrigger {
                 address: query.address(),
                 ability: ability.clone(),
                 source: ObjectReference::Live(aura),
                 controller,
                 caused_by,
                 captured: vec![TypedValue::Object(ObjectReference::Live(combatant))],
-            });
+            };
+            // An intervening "if" is tested as the event happens (rule 603.4).
+            if super::trigger_condition::event::holds_in(query, &observed)?
+                && super::trigger_condition::boundary_holds_with_captures(
+                    query,
+                    &observed.source,
+                    controller,
+                    &observed.ability,
+                    &observed.captured,
+                )?
+            {
+                output.push(observed);
+            }
         }
     }
     Ok(())

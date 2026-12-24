@@ -45,32 +45,59 @@ mod scheduled;
 pub(in crate::game) mod source_control;
 #[path = "effect_creation_source_tap.rs"]
 mod source_tap;
-use captures::{captured_color, captured_int, captured_player};
+use captures::{captured_basic_land_type, captured_color, captured_int, captured_player};
 use continuous::{
-    characteristic_target_capture, continuous_effect_count, mana_marker_active,
+    characteristic_target_capture, continuous_effect_count, creation_marker, mana_marker_active,
     mana_production_marker,
 };
 
 #[derive(Clone, Copy)]
 pub(super) struct ContinuousEffectContext<'a> {
     pub source_object: &'a ObjectReference,
+    /// The color words that the ability captured (rule 113.7a).
+    pub color_words: Option<vizier_content_magic::ColorSet>,
     pub duration_source: &'a ObjectReference,
     pub controller: PlayerId,
     pub provenance_program: vizier_content_magic::ProgramId,
 }
 
 impl<'a> ContinuousEffectContext<'a> {
-    fn for_stack_ability(
+    pub(super) fn for_stack_ability(
+        catalog: &vizier_content_magic::DefinitionCatalog,
         source_object: &'a ObjectReference,
         ability: &'a StackAbilityState,
     ) -> Self {
         Self {
             source_object,
+            color_words: stack_color_words(catalog, ability),
             duration_source: &ability.source,
             controller: ability.controller,
             provenance_program: ability.program,
         }
     }
+}
+
+/// The words an activation captured, or a trigger whose source had a text
+/// change. A reflexive trigger takes only the numbers of its creator.
+fn stack_color_words(
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    ability: &StackAbilityState,
+) -> Option<vizier_content_magic::ColorSet> {
+    use crate::state::StackAbilityKind as Kind;
+    let words = match ability.kind {
+        Kind::Activated => ability.captured.as_slice(),
+        Kind::Triggered { .. } => {
+            let definition = catalog.ability(ability.definition)?;
+            super::activation_announcement::split_color_words(
+                catalog,
+                definition,
+                &ability.captured,
+            )
+            .1
+        }
+        Kind::ReflexiveTriggered { .. } => return None,
+    };
+    super::activation_announcement::captured_color_words(words)
 }
 
 #[derive(Clone)]
@@ -83,10 +110,12 @@ pub(super) struct ContinuousEffectRequest<'a> {
 
 struct ContinuousEffectMutation<'a> {
     source_ability: vizier_content_magic::AbilityDefId,
+    contribution: vizier_content_magic::ProgramId,
     program: &'a vizier_rules::Program,
     captures: &'a [ProgramCapture],
     operation: &'a StaticOperation,
     target: Option<ObjectId>,
+    prior_mutations: &'a [MagicEventKind],
 }
 
 pub(super) fn created_effect_count<'a>(
@@ -97,6 +126,12 @@ pub(super) fn created_effect_count<'a>(
     effects.iter().try_fold(0usize, |count, effect| {
         let created = match effect {
             ProgramEffect::CreateContinuousEffect {
+                ability,
+                resolution,
+                captures,
+                ..
+            }
+            | ProgramEffect::EntryContinuousEffect {
                 ability,
                 resolution,
                 captures,
@@ -146,6 +181,14 @@ pub(super) fn push_continuous_effect<'a>(
         if mana_marker_active && standalone.is_none() {
             continue;
         }
+        if let Some(creation) = creation_marker(&operation)
+            && !request
+                .captures
+                .iter()
+                .any(|capture| capture.tag == creation)
+        {
+            continue;
+        }
         if let Some(marker) = standalone
             && !request.captures.iter().any(|capture| capture.tag == marker)
         {
@@ -173,10 +216,12 @@ pub(super) fn push_continuous_effect<'a>(
         };
         let mutation_context = ContinuousEffectMutation {
             source_ability: request.ability,
+            contribution: *contribution,
             program,
             captures: request.captures,
             operation: &operation,
             target,
+            prior_mutations: mutations,
         };
         let Some(mutation) =
             continuous_effect_mutation(engine, effect_id, context, &mutation_context)?
@@ -185,13 +230,22 @@ pub(super) fn push_continuous_effect<'a>(
         };
         match mutation {
             MagicEventKind::EffectCreated(mut effect) => {
-                if let EffectKind::Continuous(continuous) = &mut effect.kind
-                    && let vizier_rules::DurationKind::WhileConditions(conditions) =
-                        &request.duration
-                {
-                    continuous.duration_conditions.clone_from(conditions);
+                effect.duration =
+                    super::live_rules::window_deadline(engine, &operation, request.captures)?
+                        .unwrap_or_else(|| duration.clone());
+                if let vizier_rules::DurationKind::WhileConditions(conditions) = &request.duration {
+                    if let EffectKind::Continuous(continuous) = &mut effect.kind {
+                        continuous.duration_conditions.clone_from(conditions);
+                    } else if is_source_control(&request.duration) {
+                        effect.duration =
+                            Duration::WhileSourceControlled(context.duration_source.clone());
+                    } else if !matches!(effect.duration, Duration::WhileSourceRemainsTapped { .. })
+                    {
+                        // A rule keeps no condition, so it cannot hold this
+                        // interval.
+                        return Err(EngineFault::InvalidResolutionEffect);
+                    }
                 }
-                effect.duration = duration.clone();
                 if contributions.len() > 1 {
                     effect.source = RulesSource::Object(context.duration_source.clone());
                 }
@@ -248,6 +302,29 @@ fn requested_duration<'a>(
                 .ok_or(EngineFault::Characteristics)?,
         )
         .ok_or(EngineFault::Characteristics)?;
+    // Rule 611.2b. An interval that reads only a counter of the affected
+    // object is bound to that object. The source may leave first.
+    if let vizier_rules::DurationKind::DuringNextTurn { capture } = request.duration {
+        return next_turn_of(engine, request.captures, capture);
+    }
+    if let vizier_rules::DurationKind::WhileConditions(conditions) = &request.duration
+        && reads_only_affected(conditions)
+    {
+        let operation = vizier_content_magic::decode_static_operation(program)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let affected = match characteristic_target_capture(program, &operation)? {
+            Some(tag) => captured_object(engine, request.captures, tag)?,
+            None => None,
+        };
+        return Ok(affected.and_then(|affected| {
+            admitted_duration(
+                engine,
+                &request.duration,
+                &ObjectReference::Live(affected),
+                context.controller,
+            )
+        }));
+    }
     // Every other contribution, including one this decoder cannot describe,
     // keeps the deadline its resolution program requested.
     let Ok(StaticOperation::SetCapturedBasicLandType {
@@ -279,6 +356,11 @@ pub(super) fn is_query_operation(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBeBlocked { .. }
             | StaticOperation::CantBeRegenerated { .. }
             | StaticOperation::CantBeBlockedByWallsForTarget { .. }
+            | StaticOperation::TimedObjectRule { .. }
+            | StaticOperation::TimedBlockRequirement { .. }
+            | StaticOperation::CantBeBlockedByObjects { .. }
+            | StaticOperation::RuleMatching { .. }
+            | StaticOperation::PlayerRule { .. }
             | StaticOperation::CanAttackAsThoughNoDefenderForTarget { .. }
     )
 }
@@ -321,6 +403,32 @@ fn append_continuous_parts(
     Ok(())
 }
 
+/// Rule 611.2a. The effect applies only during the next turn of the captured
+/// player. A player who is no longer a value of the effect leaves nothing to
+/// apply.
+fn next_turn_of(
+    engine: RulesQuery<'_>,
+    captures: &[ProgramCapture],
+    tag: u16,
+) -> Result<Option<Duration>, EngineFault> {
+    let Some(value) = captures
+        .iter()
+        .find(|capture| capture.tag == tag)
+        .map(|capture| &capture.value)
+    else {
+        return Ok(None);
+    };
+    let ProgramCaptureValue::Target(TargetRef::Player(player)) = value else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    Ok(Some(Duration::DuringNextTurn {
+        game: engine.address().game,
+        flow: engine.active_flow_id(),
+        player: *player,
+        created_during: engine.active_flow().turn.turn,
+    }))
+}
+
 fn captured_object<'a>(
     engine: impl Into<RulesQuery<'a>>,
     captures: &[ProgramCapture],
@@ -347,6 +455,7 @@ fn captured_object<'a>(
             return Err(EngineFault::UnsupportedTeamTarget);
         }
         ProgramCaptureValue::Ability(_)
+        | ProgramCaptureValue::ObjectSet(_)
         | ProgramCaptureValue::CreatureType(_)
         | ProgramCaptureValue::Color(_)
         | ProgramCaptureValue::BasicLandType(_)
@@ -360,7 +469,8 @@ fn captured_object<'a>(
 fn is_simple_continuous_mutation(operation: &StaticOperation) -> bool {
     matches!(
         operation,
-        StaticOperation::ModifyConstantPowerToughness { .. }
+        StaticOperation::SwitchPowerToughness { .. }
+            | StaticOperation::ModifyConstantPowerToughness { .. }
             | StaticOperation::ModifyCapturedPowerToughness { .. }
             | StaticOperation::SetCapturedBasePowerToughness { .. }
             | StaticOperation::SetCapturedBaseToughness { .. }
@@ -385,6 +495,15 @@ fn simple_continuous_mutation(
     let captures = mutation.captures;
     let target = mutation.target;
     match mutation.operation.clone() {
+        StaticOperation::SwitchPowerToughness { .. } => {
+            Ok(Some(engine.switch_power_toughness_effect(
+                effect_id,
+                context.source_object,
+                context.controller,
+                context.provenance_program,
+                target.ok_or(EngineFault::Characteristics)?,
+            )))
+        }
         StaticOperation::ModifyConstantPowerToughness {
             power, toughness, ..
         } => Ok(Some(engine.pump_effect(
@@ -509,14 +628,37 @@ fn simple_continuous_mutation(
             ordinal,
             only_if_no_rampage,
             independent,
-        } if targeted_grant_ability_program(program) => engine.grant_ability_effect(
-            effect_id,
-            context,
-            target.ok_or(EngineFault::Characteristics)?,
-            engine.granted_ability_definition(source_ability, ordinal)?,
-            only_if_no_rampage,
-            independent,
-        ),
+        } if targeted_grant_ability_program(program) => {
+            let target = target.ok_or(EngineFault::Characteristics)?;
+            let granted = engine.granted_ability_definition(source_ability, ordinal)?;
+            // The independent + guarded encoding checks the specific counter
+            // payment trigger. The original guarded, non-independent encoding
+            // remains the Rampage test.
+            if independent && only_if_no_rampage {
+                // Earlier instructions in the same resolution can change the
+                // target's abilities, including by placing a counter. Query
+                // the staged state after those mutations, not the state from
+                // before the resolution began.
+                let source = RulesSource::Object(context.source_object.clone());
+                let cause = crate::state::CauseRef::Rule(crate::state::RuleTag(608));
+                if engine.with_staged_changes(
+                    &source,
+                    cause,
+                    mutation.prior_mutations,
+                    |query| query.target_has_equivalent_counter_trigger(target, granted),
+                )? {
+                    return Ok(None);
+                }
+            }
+            engine.grant_ability_effect(
+                effect_id,
+                context,
+                target,
+                granted,
+                only_if_no_rampage && !independent,
+                independent,
+            )
+        }
         _ => Err(EngineFault::Characteristics),
     }
 }
@@ -554,6 +696,53 @@ fn continuous_effect_mutation<'a>(
             context.provenance_program,
             target.ok_or(EngineFault::Characteristics)?,
         ))),
+        // The effect names its contribution, which holds the blockers' filter.
+        StaticOperation::CantBeBlockedByObjects { .. } => {
+            Ok(Some(super::unblockable::described_blockers_effect(
+                engine,
+                effect_id,
+                context.source_object,
+                context.controller,
+                mutation.contribution,
+                target.ok_or(EngineFault::Characteristics)?,
+            )))
+        }
+        StaticOperation::PlayerRule { creation_capture } => super::player_rule_effect::effect(
+            engine,
+            effect_id,
+            context.source_object,
+            context.controller,
+            mutation.contribution,
+            (creation_capture, captures),
+        )
+        .map(Some),
+        StaticOperation::RuleMatching { value_captures, .. } => super::live_rules::effect(
+            engine,
+            effect_id,
+            context.source_object,
+            context.controller,
+            mutation.contribution,
+            (value_captures.as_slice(), captures),
+        )
+        .map(Some),
+        StaticOperation::TimedBlockRequirement { .. } => {
+            Ok(Some(super::unblockable::timed_block_requirement_effect(
+                engine,
+                effect_id,
+                context.source_object,
+                context.controller,
+                mutation.contribution,
+                target.ok_or(EngineFault::Characteristics)?,
+            )))
+        }
+        StaticOperation::TimedObjectRule { .. } => Ok(Some(super::unblockable::timed_rule_effect(
+            engine,
+            effect_id,
+            context.source_object,
+            context.controller,
+            mutation.contribution,
+            target.ok_or(EngineFault::Characteristics)?,
+        ))),
         StaticOperation::CantBeBlockedByWallsForTarget { .. } => {
             Ok(Some(super::unblockable::cant_be_blocked_by_walls_effect(
                 engine,
@@ -587,11 +776,7 @@ fn continuous_effect_mutation<'a>(
         StaticOperation::SetCapturedBasicLandType {
             land_type_capture, ..
         } => {
-            let value = captured_int(captures, land_type_capture)?;
-            let land_type = vizier_content_magic::BasicLandType::ALL
-                .into_iter()
-                .find(|land_type| i64::from(land_type.runtime_bit()) == value)
-                .ok_or(EngineFault::Characteristics)?;
+            let land_type = captured_basic_land_type(captures, land_type_capture)?;
             let substitutions = super::text_words::ability_substitutions(
                 engine,
                 context.duration_source,
@@ -799,7 +984,11 @@ pub(super) fn change_card_types_mutation<'a, const N: usize>(
         .into_iter()
         .flatten()
         .fold(0u8, |mask, card_type| mask | card_type.runtime_bit());
-    if card_type_mask == 0 && subtype.is_none() {
+    if card_type_mask == 0
+        && subtype.is_none()
+        && type_change != vizier_content_magic::CardTypeChangeMode::ClearCreatureSubtypes
+        && type_change != vizier_content_magic::CardTypeChangeMode::AllCreatureSubtypes
+    {
         return Err(EngineFault::Characteristics);
     }
     let subtype = match subtype {
@@ -1034,6 +1223,62 @@ impl RulesQuery<'_> {
         target: ObjectId,
         color: Color,
     ) -> MagicEventKind {
+        self.color_captures_effect(
+            effect_id,
+            context,
+            target,
+            (super::command::SET_COLOR_EFFECT, 0..2),
+            vec![color],
+        )
+    }
+
+    /// The target's new colors are those of `mask`, which can be none
+    /// (rule 105.3). The effect captures the object, then one value for each
+    /// color in the order white, blue, black, red, green.
+    fn color_set_effect(
+        &self,
+        effect_id: EffectId,
+        context: ContinuousEffectContext<'_>,
+        target: ObjectId,
+        mask: u8,
+    ) -> Result<MagicEventKind, EngineFault> {
+        let colors = super::activation_announcement::resolved_colors(mask).collect::<Vec<_>>();
+        let part = match colors.len() {
+            0 => (super::command::SET_COLORLESS_EFFECT, 0..1),
+            1 => (super::command::SET_COLOR_EFFECT, 0..2),
+            2 => (super::command::SET_TWO_COLORS_EFFECT, 0..3),
+            3 => (super::command::SET_THREE_COLORS_EFFECT, 0..4),
+            4 => (super::command::SET_FOUR_COLORS_EFFECT, 0..5),
+            5 => (super::command::SET_COLORS_EFFECT, 0..6),
+            _ => return Err(EngineFault::Characteristics),
+        };
+        Ok(self.color_captures_effect(effect_id, context, target, part, colors))
+    }
+
+    fn color_addition_effect(
+        &self,
+        effect_id: EffectId,
+        context: ContinuousEffectContext<'_>,
+        target: ObjectId,
+        mask: u8,
+    ) -> Result<MagicEventKind, EngineFault> {
+        let mut colors = super::activation_announcement::resolved_colors(mask).collect::<Vec<_>>();
+        let last = *colors.last().ok_or(EngineFault::Characteristics)?;
+        colors.resize(5, last);
+        let part = (super::command::ADD_COLORS_EFFECT, 0..6);
+        Ok(self.color_captures_effect(effect_id, context, target, part, colors))
+    }
+
+    fn color_captures_effect(
+        &self,
+        effect_id: EffectId,
+        context: ContinuousEffectContext<'_>,
+        target: ObjectId,
+        (operation, capture_range): (crate::state::EffectKindId, std::ops::Range<u16>),
+        colors: Vec<Color>,
+    ) -> MagicEventKind {
+        let mut captured = vec![TypedValue::Object(ObjectReference::Live(target))];
+        captured.extend(colors.into_iter().map(TypedValue::Color));
         MagicEventKind::EffectCreated(EffectState {
             id: effect_id,
             game: self.address().game,
@@ -1048,18 +1293,15 @@ impl RulesQuery<'_> {
                 duration_conditions: Vec::new(),
                 parts: vec![LayerPart {
                     layer: ContinuousLayer::Color,
-                    operation: super::command::SET_COLOR_EFFECT,
-                    capture_range: 0..2,
+                    operation,
+                    capture_range,
                     timestamp: self.next_timestamp(),
                     depends_on: Vec::new(),
                     reads: Vec::new(),
                     writes: Vec::new(),
                 }],
             }),
-            captured: vec![
-                TypedValue::Object(ObjectReference::Live(target)),
-                TypedValue::Color(color),
-            ],
+            captured,
         })
     }
 
@@ -1191,6 +1433,27 @@ impl RulesQuery<'_> {
         }))
     }
 
+    fn target_has_equivalent_counter_trigger(
+        &self,
+        target: ObjectId,
+        granted: vizier_content_magic::AbilityDefId,
+    ) -> Result<bool, EngineFault> {
+        let catalog = self.pack.catalog();
+        let granted = catalog
+            .ability(granted)
+            .ok_or(EngineFault::Characteristics)?;
+        let current = self
+            .current_characteristics(target)
+            .map_err(|_| EngineFault::Characteristics)?;
+        Ok(current.abilities.iter().any(|id| {
+            catalog.ability(*id).is_some_and(|candidate| {
+                vizier_content_magic::equivalent_counter_payment_trigger(
+                    catalog, candidate, granted,
+                )
+            })
+        }))
+    }
+
     /// Grants one ability printed on the source to a target until end of turn.
     ///
     /// The contribution explicitly records whether existing rampage prevents
@@ -1292,6 +1555,18 @@ fn push_ordinary_created_effect(
         ProgramEffect::CombatShield => {
             push_combat_damage_prevention(engine, effect_ids, ability, mutations)?;
         }
+        // A shield of zero damage creates nothing.
+        ProgramEffect::CreatePreventionShield { amount: 0, .. } => {}
+        ProgramEffect::CreateDepartureExileReplacement { objects } => {
+            mutations.extend(super::zone_move_followups::departure_exile_events(
+                engine,
+                effect_ids,
+                &ability.source,
+                ability.controller,
+                ability.program,
+                &objects,
+            )?);
+        }
         ProgramEffect::CreatePreventionShield { target, amount } => {
             mutations.push(super::prevention::trigger_shield_event(
                 engine, effect_ids, object, ability, &target, amount,
@@ -1345,6 +1620,16 @@ fn push_ordinary_created_effect(
                 engine, effect_ids, ability, &target, mutations,
             );
         }
+        ProgramEffect::CreateDamageEffect(request) => {
+            mutations.extend(super::prevention::described::creation_event(
+                engine,
+                effect_ids,
+                &ability.source,
+                ability.controller,
+                ability.program,
+                &request,
+            )?);
+        }
         ProgramEffect::CreateObjectDamagePrevention { target } => {
             return push_object_damage_prevention(engine, effect_ids, ability, &target, mutations);
         }
@@ -1380,19 +1665,13 @@ fn push_ordinary_created_effect(
             );
         }
         ProgramEffect::CreateDelayedTriggeredAbility {
-            next_spell,
             ability: definition,
             subject,
             duration,
             captures,
         } => {
             let effect_id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
-            let create = if next_spell {
-                super::schedule::next_spell_program_event
-            } else {
-                super::schedule::triggered_program_event
-            };
-            mutations.push(create(
+            mutations.push(super::schedule::triggered_program_event(
                 engine,
                 effect_id,
                 super::schedule::ScheduledProgramContext {
@@ -1414,7 +1693,7 @@ fn push_ordinary_created_effect(
         } => push_continuous_effect(
             engine,
             effect_ids,
-            ContinuousEffectContext::for_stack_ability(object, ability),
+            ContinuousEffectContext::for_stack_ability(engine.pack.catalog(), object, ability),
             &ContinuousEffectRequest {
                 resolution,
                 ability: definition,
@@ -1461,6 +1740,25 @@ fn push_ordinary_created_effect(
                 ability.program,
                 target,
                 super::untap_step_restriction::UntapDeadline::for_target(duration),
+            ));
+        }
+        ProgramEffect::GrantPlay(requested) => super::play_grant::create(
+            engine,
+            effect_ids,
+            &ability.source,
+            ability.controller,
+            ability.program,
+            &requested,
+            mutations,
+        )?,
+        ProgramEffect::ForbidDamagePrevention { own_damage: false } => {
+            let effect_id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+            mutations.push(super::damage_prevention_prohibition::event(
+                engine,
+                effect_id,
+                &ability.source,
+                ability.controller,
+                ability.program,
             ));
         }
         ProgramEffect::CreateRuleEffect {

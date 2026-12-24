@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSC.growth-spiral-decline";
+case = "The controller of Growth Spiral may keep the land card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Growth Spiral"];
+covers = ["608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "34bcc217-dd91-45a0-90d7-a94d02f1f317" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.PCY.coffin-puppets",
+    "set.PCY.coffin-puppets-main-phase",
+    "set.PCY.coffin-puppets-no-swamp",
+    "set.PCY.coffin-puppets-their-upkeep"
+  ]
 }

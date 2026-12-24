@@ -24,6 +24,12 @@ struct Animation {
 
 pub(super) fn contributions(spec: &AbilitySpec) -> Option<Vec<Program>> {
     let animation = parse(spec)?;
+    contributions_for(&animation.subtype, animation.keyword)
+}
+pub(crate) fn contributions_for(
+    subtype: &str,
+    keyword: Option<GrantedKeyword>,
+) -> Option<Vec<Program>> {
     let mut programs = vec![
         super::captured_power_toughness_contribution_for_recipient(
             ContributionKind::SetBasePowerToughness,
@@ -32,12 +38,12 @@ pub(super) fn contributions(spec: &AbilitySpec) -> Option<Vec<Program>> {
         super::captured_card_type_contribution(
             EffectRecipient::AttachedObject,
             &[PermanentType::Creature],
-            Some(&animation.subtype),
+            Some(subtype),
             CardTypeChangeMode::RetainExisting,
         )?,
         captured_value_contribution(COLOR_CAPTURE, ContributionKind::SetColor),
     ];
-    if animation.keyword.is_some() {
+    if keyword.is_some() {
         programs.push(super::captured_keyword_contribution_at(KEYWORD_CAPTURE));
     }
     Some(programs)

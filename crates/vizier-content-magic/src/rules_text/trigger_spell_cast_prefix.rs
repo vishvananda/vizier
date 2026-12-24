@@ -25,20 +25,42 @@ fn append_spell_cast_prefix_case(
     trigger: &TriggerDefinition,
     sentence_start: bool,
 ) -> Result<(), RulesTextErrorKind> {
+    // "Play a card" is not "cast a spell": a cast copy does not count.
+    if trigger
+        .observation_condition
+        .as_ref()
+        .is_some_and(crate::TriggerObservationCondition::marks_card_play)
+    {
+        return Err(RulesTextErrorKind::InvalidProgramShape("card play trigger"));
+    }
     output.text(if sentence_start {
         "Whenever "
     } else {
         "whenever "
     });
+    if let Some(crate::TriggerObservationCondition::TurnSpellOrdinal { qualifier, ordinal }) =
+        trigger.observation_condition
+    {
+        if trigger.controller_scope != TriggerControllerScope::Any {
+            return Err(RulesTextErrorKind::InvalidProgramShape(
+                "ordinal of all players' casts",
+            ));
+        }
+        output.text("the ");
+        append_ordinal(output, ordinal);
+        match qualifier {
+            Some(qualifier) => append_counted_spell(output, qualifier),
+            None => output.text(" spell"),
+        }
+        output.text(" of a turn is cast");
+        return Ok(());
+    }
     output.text(match trigger.controller_scope {
         TriggerControllerScope::Any => "a player",
         TriggerControllerScope::OpponentOfSourceController => "an opponent",
         TriggerControllerScope::SourceController => "you",
-        TriggerControllerScope::ChosenPlayer | TriggerControllerScope::AttachedController => {
-            return Err(RulesTextErrorKind::InvalidProgramShape(
-                "spell trigger controller scope",
-            ));
-        }
+        TriggerControllerScope::ChosenPlayer => "the chosen player",
+        TriggerControllerScope::AttachedController => "enchanted player",
     });
     output.text(
         if trigger.controller_scope == TriggerControllerScope::SourceController {
@@ -64,30 +86,30 @@ fn append_spell_cast_prefix_case(
             }
         });
         append_ordinal(output, ordinal);
-        output.text(match qualifier {
-            crate::SpellCastQualifier::ManaCostContainsX => " spell with ",
-            crate::SpellCastQualifier::Enchantment => " enchantment spell",
-            crate::SpellCastQualifier::Noncreature => " noncreature spell",
-            crate::SpellCastQualifier::Instant => " instant spell",
-            crate::SpellCastQualifier::InstantOrSorcery => " instant or sorcery spell",
-            crate::SpellCastQualifier::Multicolored => " multicolored spell",
-        });
-        if qualifier == crate::SpellCastQualifier::ManaCostContainsX {
-            output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Variable));
-            output.text(" in its mana cost");
-        }
+        append_counted_spell(output, qualifier);
         output.text(" each turn");
         return Ok(());
     }
     match &trigger.object_filter {
         Some(TargetPredicate::SpellColors(colors)) => {
-            let [color] = colors.as_slice() else {
-                return Err(RulesTextErrorKind::InvalidProgramShape(
-                    "one spell trigger color",
-                ));
-            };
+            if colors.is_empty() {
+                return Err(RulesTextErrorKind::InvalidProgramShape("cast color list"));
+            }
             output.text("a ");
-            output.token(RulesTextToken::Color(*color, TermCase::Lowercase));
+            if colors.len() <= 2 {
+                crate::rules_text::fragments::append_canonical_oracle_colors(output, colors);
+            } else {
+                for (index, color) in colors.iter().enumerate() {
+                    if index != 0 {
+                        output.text(if index + 1 == colors.len() {
+                            ", or "
+                        } else {
+                            ", "
+                        });
+                    }
+                    output.token(RulesTextToken::Color(*color, TermCase::Lowercase));
+                }
+            }
         }
         Some(TargetPredicate::SpellSubtypes(subtypes)) => {
             let first = subtypes
@@ -131,24 +153,43 @@ fn append_spell_cast_prefix_case(
         == Some(crate::TriggerObservationCondition::SpellCastOutsideHand)
     {
         output.text(" from anywhere other than your hand");
-    } else if let Some(crate::TriggerObservationCondition::SpellManaValueAtMost(maximum)) =
-        trigger.observation_condition
+    } else if let Some(
+        crate::TriggerObservationCondition::SpellManaValueAtMost(bound)
+        | crate::TriggerObservationCondition::SpellManaValueAtLeast(bound),
+    ) = trigger.observation_condition
     {
         output.text(" with mana value ");
         output.token(RulesTextToken::Number(NumberToken {
-            expression: NumberExpr::Constant(i64::from(maximum)),
+            expression: NumberExpr::Constant(i64::from(bound)),
             style: NumberStyle::Digits,
         }));
-        output.text(" or less");
+        output.text(
+            if matches!(
+                trigger.observation_condition,
+                Some(crate::TriggerObservationCondition::SpellManaValueAtLeast(_))
+            ) {
+                " or greater"
+            } else {
+                " or less"
+            },
+        );
     } else if let Some(crate::TriggerObservationCondition::SpellCardProperty(property)) =
         trigger.observation_condition
     {
         match property {
             vizier_rules::CardProperty::DoubleFaced => output.text(" that is double-faced"),
+            vizier_rules::CardProperty::WasKicked => output.text(" that was kicked"),
             vizier_rules::CardProperty::ManaCostContainsX => {
                 output.text(" with ");
                 output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Variable));
                 output.text(" in its mana cost");
+            }
+            vizier_rules::CardProperty::Transformed => output.text(" that is transformed"),
+            vizier_rules::CardProperty::ManaCostContainsHybrid => {
+                output.text(" with hybrid mana in its mana cost");
+            }
+            vizier_rules::CardProperty::ManaCostContainsPhyrexian => {
+                output.text(" with Phyrexian mana in its mana cost");
             }
         }
     }
@@ -183,4 +224,20 @@ fn append_ordinal(output: &mut TokenBuilder, ordinal: u32) {
         }
     };
     output.text(word);
+}
+
+/// The spells that an ordinal counts, after the number.
+fn append_counted_spell(output: &mut TokenBuilder, qualifier: crate::SpellCastQualifier) {
+    output.text(match qualifier {
+        crate::SpellCastQualifier::ManaCostContainsX => " spell with ",
+        crate::SpellCastQualifier::Enchantment => " enchantment spell",
+        crate::SpellCastQualifier::Noncreature => " noncreature spell",
+        crate::SpellCastQualifier::Instant => " instant spell",
+        crate::SpellCastQualifier::InstantOrSorcery => " instant or sorcery spell",
+        crate::SpellCastQualifier::Multicolored => " multicolored spell",
+    });
+    if qualifier == crate::SpellCastQualifier::ManaCostContainsX {
+        output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Variable));
+        output.text(" in its mana cost");
+    }
 }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.malevolent-rumble-mana";
+case = "The Eldrazi Spawn token is sacrificed for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Malevolent Rumble"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d30d8968-ec24-4155-97e2-28efd52c8810" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fifth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $pick;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+  A activate $created_token_1 ability printed 1;
+}

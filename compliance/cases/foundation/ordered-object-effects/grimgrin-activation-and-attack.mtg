@@ -13,7 +13,7 @@ state {
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; }
 }
 actions {
-  A activate $grimgrin ability printed 3 choosing { sacrifice = $payment; };
+  A activate $grimgrin ability printed 2 choosing { sacrifice = $payment; };
   A attack [$grimgrin] at B hold;
   A choose for $grimgrin choice 0 = $target;
   checkpoint;

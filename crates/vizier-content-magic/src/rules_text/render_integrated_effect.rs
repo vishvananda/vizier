@@ -84,7 +84,6 @@ impl RulesTextRenderer<'_> {
             ),
 
             "spell.copy_next_instant_or_sorcery_this_turn" => self.render_action(canonical, ability, super::super::next_spell_copy_render::render),
-            "mana.target_player_next_spell_cascade" => self.render_action(canonical, ability, super::super::mana_next_spell_render::render),
             "zone.attached_creature_library_position" | "phasing.attached_creature_until_next_untap" => self.render_action(
                 canonical, ability, super::super::attached_action_render::render,
             ),

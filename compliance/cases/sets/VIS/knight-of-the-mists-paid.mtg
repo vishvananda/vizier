@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VIS.knight-of-the-mists-paid";
+case = "With the blue mana paid, the targeted Knight stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Knight of the Mists"];
+covers = ["603.2", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e9893534-3d05-42c2-93ff-f28ffae89aa3" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $victim;
+  A pass priority;
+  B pass priority;
+  A payment activate $island;
+  A payment commit;
+}

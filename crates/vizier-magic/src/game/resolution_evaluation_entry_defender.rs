@@ -3,9 +3,9 @@
 use crate::game::in_flight::{InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicEngine, PendingTargetGroup, Target};
 use crate::state::{
-    AttackingEntry, ConditionalZoneMoveFollowup, ConditionalZoneMovePlan, DefenderRef,
-    EntryIntegerInstruction, MagicEventKind, ObjectReference, ResolutionMutation, StackChoices,
-    TargetRef,
+    AttackOrigin, AttackingEntry, ConditionalZoneMoveFollowup, ConditionalZoneMovePlan,
+    DefenderRef, EntryIntegerInstruction, MagicEventKind, ObjectReference, ResolutionMutation,
+    StackChoices, TargetRef,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -25,11 +25,26 @@ pub(in crate::game) fn domain(view: &MagicEngine, player: PlayerId) -> Vec<Targe
         .collect()
 }
 
+/// The defenders that one entering attacker can be given: every legal one, or
+/// those of the player that its effect states.
+fn open(view: &MagicEngine, controller: PlayerId, side: Option<PlayerId>) -> Vec<Target> {
+    let all = domain(view, controller);
+    let Some(player) = side else {
+        return all;
+    };
+    all.into_iter()
+        .filter(|target| match target {
+            Target::Player(found) => *found == player,
+            Target::Object(object) => view.controller(*object) == Some(player),
+        })
+        .collect()
+}
+
 pub(super) fn next(
     view: &MagicEngine,
     request: &EntryIntegerInstruction,
     source: Option<ObjectId>,
-) -> Option<(ObjectId, PlayerId)> {
+) -> Option<(ObjectId, PlayerId, Option<PlayerId>)> {
     let mut created = std::collections::BTreeSet::new();
     for mutation in &request.mutations {
         if let ResolutionMutation::Events(events) = mutation {
@@ -51,15 +66,20 @@ pub(super) fn next(
                     ..
                 },
             ) if super::meld_operand::physical(view, plan) => {
-                candidates.push((requests[0].object, *controller));
+                candidates.push((requests[0].object, *controller, None));
             }
             ResolutionMutation::ConditionalZoneMove(ConditionalZoneMovePlan::Single {
                 request: movement,
                 then,
-            }) if chooses_entry_defender(view, request, source) => {
+            }) => {
                 for followup in then {
-                    if let ConditionalZoneMoveFollowup::EnterAttacking(entry) = followup {
-                        candidates.push((movement.object, entry.controller));
+                    if let ConditionalZoneMoveFollowup::EnterAttackingChosen(entry) = followup {
+                        candidates.push((movement.object, entry.controller, None));
+                    }
+                    if let ConditionalZoneMoveFollowup::EnterAttacking(entry) = followup
+                        && chooses_entry_defender(view, request, source)
+                    {
+                        candidates.push((movement.object, entry.controller, None));
                     }
                 }
             }
@@ -74,14 +94,23 @@ pub(super) fn next(
                             combat
                                 .attackers
                                 .iter()
-                                .filter(|assignment| created.contains(&assignment.attacker))
-                                .map(|assignment| (assignment.attacker, assignment.controller)),
+                                .filter(|assignment| {
+                                    created.contains(&assignment.attacker)
+                                        && assignment.origin != AttackOrigin::PutAttackingStated
+                                })
+                                .map(|assignment| {
+                                    let side = (assignment.origin
+                                        == AttackOrigin::PutAttackingSide)
+                                        .then_some(assignment.defending_player);
+                                    (assignment.attacker, assignment.controller, side)
+                                }),
                         );
                     }
                 }
             }
             ResolutionMutation::ConditionalZoneMove(_)
             | ResolutionMutation::EnterAttacking { .. }
+            | ResolutionMutation::RevealKnowledge(_)
             | ResolutionMutation::Library(_)
             | ResolutionMutation::MiracleReveal(_)
             | ResolutionMutation::Reveal(_)
@@ -95,16 +124,16 @@ pub(super) fn next(
             | ResolutionMutation::CompleteOpeningRound => {}
         }
     }
-    candidates.into_iter().find(|(object, player)| {
+    candidates.into_iter().find(|(object, player, side)| {
         !request
             .defenders
             .iter()
             .any(|(answered, _)| answered == object)
-            && domain(view, *player).len() > 1
+            && open(view, *player, *side).len() > 1
     })
 }
 
-pub(super) fn group(view: &MagicEngine, player: PlayerId) -> PendingTargetGroup {
+pub(super) fn group(legal_targets: Vec<Target>) -> PendingTargetGroup {
     PendingTargetGroup {
         id: 1,
         minimum: 1,
@@ -112,7 +141,8 @@ pub(super) fn group(view: &MagicEngine, player: PlayerId) -> PendingTargetGroup 
         ordered: false,
         allow_repeated: false,
         candidate_partitions: Vec::new(),
-        legal_targets: domain(view, player),
+        relations: Vec::new(),
+        legal_targets,
     }
 }
 
@@ -121,11 +151,11 @@ pub(super) fn stage(
     request: &EntryIntegerInstruction,
     source: ObjectId,
 ) -> Option<(PlayerId, InFlightStage)> {
-    let (_, player) = next(view, request, Some(source))?;
+    let (_, player, side) = next(view, request, Some(source))?;
     Some((
         player,
         InFlightStage::Targets {
-            groups: vec![group(view, player)],
+            groups: vec![group(open(view, player, side))],
             choices: StackChoices::default(),
         },
     ))
@@ -150,7 +180,7 @@ pub(super) fn answer(
     source: ObjectId,
     target: TargetRef,
 ) -> Result<(), EngineFault> {
-    let (object, controller) =
+    let (object, controller, side) =
         next(view, request, Some(source)).ok_or(EngineFault::InvalidInFlightCursor)?;
     let (public, defender) = match &target {
         TargetRef::Player(player) => (Target::Player(*player), DefenderRef::Player(*player)),
@@ -160,7 +190,7 @@ pub(super) fn answer(
         ),
         TargetRef::Team(_) => return Err(EngineFault::InvalidInFlightTargets),
     };
-    if !domain(view, controller).contains(&public) {
+    if !open(view, controller, side).contains(&public) {
         return Err(EngineFault::InvalidInFlightTargets);
     }
     let defending_player =
@@ -183,30 +213,61 @@ pub(super) fn answer(
                 then,
             }) if movement.object == object => {
                 for followup in then {
-                    if let ConditionalZoneMoveFollowup::EnterAttacking(attacking) = followup {
+                    if let ConditionalZoneMoveFollowup::EnterAttacking(attacking)
+                    | ConditionalZoneMoveFollowup::EnterAttackingChosen(attacking) = followup
+                    {
                         *attacking = entry.clone();
                     }
                 }
             }
             ResolutionMutation::Events(events) => {
                 for event in events {
-                    if let MagicEventKind::CombatChanged {
-                        after: Some(combat),
-                        ..
-                    } = event
-                    {
+                    if let MagicEventKind::CombatChanged { before, after, .. } = event {
+                        // A later creation starts from the record that an
+                        // earlier one left, with the same attacker.
+                        for assignment in before.iter_mut().flat_map(|combat| &mut combat.attackers)
+                        {
+                            if assignment.attacker == object {
+                                assignment.declared_defender = defender.clone();
+                                assignment.current_defender = Some(defender.clone());
+                                assignment.defending_player = defending_player;
+                                if assignment.origin == AttackOrigin::PutAttackingSide {
+                                    assignment.origin = AttackOrigin::PutAttacking;
+                                }
+                            }
+                        }
+                        if let Some(combat) = before
+                            && combat
+                                .attackers
+                                .iter()
+                                .any(|entry| entry.attacker == object)
+                        {
+                            crate::game::ninjutsu::add_defending_player(combat, defending_player);
+                        }
+                        let Some(combat) = after else {
+                            continue;
+                        };
+                        let mut entered = false;
                         for assignment in &mut combat.attackers {
                             if assignment.attacker == object {
                                 assignment.declared_defender = defender.clone();
                                 assignment.current_defender = Some(defender.clone());
                                 assignment.defending_player = defending_player;
+                                if assignment.origin == AttackOrigin::PutAttackingSide {
+                                    assignment.origin = AttackOrigin::PutAttacking;
+                                }
+                                entered = true;
                             }
+                        }
+                        if entered {
+                            crate::game::ninjutsu::add_defending_player(combat, defending_player);
                         }
                     }
                 }
             }
             ResolutionMutation::ConditionalZoneMove(_)
             | ResolutionMutation::EnterAttacking { .. }
+            | ResolutionMutation::RevealKnowledge(_)
             | ResolutionMutation::Library(_)
             | ResolutionMutation::MiracleReveal(_)
             | ResolutionMutation::Reveal(_)
@@ -237,7 +298,7 @@ pub(in crate::game) fn resume(
     else {
         return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
     };
-    if let Err(error) = answer(view, request, cursor.subject.object(), target) {
+    if let Err(error) = super::answer_entry_target(view, request, cursor.subject.object(), target) {
         return crate::game::command::faulted(error);
     }
     view.in_flight = Some(cursor.clone());

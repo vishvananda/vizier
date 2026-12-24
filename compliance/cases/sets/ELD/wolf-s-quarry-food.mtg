@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.wolf-s-quarry-food";
+case = "Each of the three Boar tokens makes a Food token when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Wolf's Quarry"];
+covers = ["603.6c", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "c6fead73-0473-4b57-899a-9f8c5b4f896d" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $fault choosing { variable x = 1; };
+  A choose for $created_ability_1 choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

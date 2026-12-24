@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M20.cavalier-of-night-big";
+case = "The death trigger of Cavalier of Night cannot target a creature card of mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Night"];
+covers = ["603.3d", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "27c2b8ce-17b9-4f6c-8444-3bdc636dd413" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $small { owner = A; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $murder targeting $card;
+  A choose for $card choice 0 = $big;
+}

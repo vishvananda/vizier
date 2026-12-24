@@ -1,4 +1,3 @@
-use crate::{AbilityAst, AbilityZone, EffectSpec, TriggerEventKind, TriggerSubject};
 use vizier_rules::{ActionKind, MAXIMUM_BOUNDED_ITEMS, Operation};
 
 pub(super) fn check_artifact_entry_scry() {
@@ -16,15 +15,7 @@ fn artifact_entry_scry_uses_source_trigger_and_existing_library_action() {
             "oracle_text": oracle
         })
         .to_string();
-        let card = crate::compile_json_line(&source, &ruleset).expect("entry scry");
-        assert!(matches!(&card.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-            if trigger.subject == TriggerSubject::Source
-                && trigger.event == TriggerEventKind::ZoneChange
-                && trigger.from_zone.is_none()
-                && trigger.to_zone == Some(AbilityZone::Battlefield)
-                && matches!(effects.as_slice(), [EffectSpec::ReorderRegionTop { count: n, .. }] if *n == count)
-        ));
+        let card = crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("entry scry");
         assert!(
             card.abilities[0]
                 .program
@@ -38,7 +29,6 @@ fn artifact_entry_scry_uses_source_trigger_and_existing_library_action() {
         let linked =
             crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked");
         let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
-        crate::catalog_ability_shapes(&catalog).expect("decode existing typed trigger");
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);

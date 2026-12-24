@@ -5,8 +5,14 @@
   "collector_numbers": [
     "85"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.CLB.mystery-key",
+    "set.CLB.mystery-key-gone"
+  ]
 }

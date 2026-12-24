@@ -14,7 +14,11 @@ covers = ["701.42", "508.4", "702.19", "702.10", "605.1"];state {
  card "Hanweir Garrison" as $partner { owner = A; controller = A; zone = battlefield; }
  card "Tasseled Dromedary" as $probe { owner = A; controller = A; zone = battlefield; }
  card "Gilded Sentinel" as $blocker { owner = B; controller = B; zone = battlefield; }
- mana A = { colorless: 2, red: 3 };
+ card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+ card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+ card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+ card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+ card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
 }
 actions {
  A activate $haste_source ability printed 2 targeting $probe;

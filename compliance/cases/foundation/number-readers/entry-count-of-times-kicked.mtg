@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.number_readers.entry_count_of_times_kicked";
+case = "Gnarlid Pack enters with a counter for each of the two times that it was kicked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-entry-count-of-times-kicked"];
+covers = ["614.1c", "702.33c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "be6e835c-822e-45ff-a992-249d4d9781dc" as $pack { owner = A; zone = hand; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $pack hold choosing { choice 0 = 2; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

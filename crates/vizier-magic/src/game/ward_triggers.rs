@@ -7,7 +7,8 @@ mod subjects;
 use std::collections::BTreeSet;
 
 use vizier_content_magic::{
-    SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+    AbilityDefinition, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
+    TriggerObservationCondition, TriggerSubject,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -101,12 +102,75 @@ pub(super) fn collect(
             .ok_or(EngineFault::ZoneTriggerRegion)?;
         let query = RulesQuery::for_flow(state, flow.address(), pack, rules)
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-        subjects::collect(query, &observed.targets, event, output)?;
+        // Both observers read triggered abilities of permanents in this game.
+        if !crate::state::verifying_memos() && query.has_stable_battlefield() {
+            continue;
+        }
+        subjects::collect(query, &observed, event, output)?;
         for &target in &observed.targets {
             collect_target(query, &observed, target, event, output)?;
         }
     }
     Ok(())
+}
+
+/// Whether the spell or ability that chose the target is one that this
+/// observer of `source` describes (rule 603.2). A trigger that describes no
+/// cause observes each spell and ability.
+fn describes_cause(
+    query: RulesQuery<'_>,
+    observed: &TargetingObservation,
+    source: ObjectId,
+    controller: PlayerId,
+    ability: &AbilityDefinition,
+) -> Result<bool, EngineFault> {
+    let Some(TriggerObservationCondition::TargetedBy {
+        spells_only,
+        controller: caused_by,
+        spell,
+    }) = ability
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.observation_condition.as_ref())
+    else {
+        return Ok(true);
+    };
+    let Some(stack) = query.object(observed.stack) else {
+        return Ok(false);
+    };
+    if *spells_only && !matches!(stack.role, ObjectRole::Spell(_)) {
+        return Ok(false);
+    }
+    let cause_fits = match caused_by {
+        TriggerControllerScope::Any => true,
+        TriggerControllerScope::SourceController => observed.controller == controller,
+        TriggerControllerScope::OpponentOfSourceController => {
+            query.players_are_opponents(controller, observed.controller)
+        }
+        TriggerControllerScope::AttachedController | TriggerControllerScope::ChosenPlayer => {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        }
+    };
+    let Some(spell) = spell.as_deref() else {
+        return Ok(cause_fits);
+    };
+    let vizier_content_magic::TargetPredicate::ObjectMatching {
+        predicate, inputs, ..
+    } = spell
+    else {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    };
+    let source = ObjectReference::Live(source);
+    let substitutions = super::text_words::ability_substitutions(query, &source, ability.id);
+    Ok(cause_fits
+        && super::query::bound_predicate_holds(
+            query,
+            controller,
+            Some(&source),
+            &ObjectReference::Live(observed.stack),
+            (predicate, inputs.as_slice()),
+            &substitutions,
+        ))
 }
 
 fn collect_target(
@@ -126,16 +190,24 @@ fn collect_target(
         .current_characteristics(target)
         .map_err(|_| EngineFault::Characteristics)?;
     let controller = current.controller.ok_or(EngineFault::TriggerPlayer)?;
-    for ability in current
-        .abilities
-        .iter()
-        .filter_map(|id| query.pack.catalog().ability(*id))
-        .filter(|ability| {
+    let definitions = current.abilities.iter().copied().filter(|id| {
+        query.pack.catalog().ability(*id).is_some_and(|ability| {
             ability.trigger.as_ref().is_some_and(|trigger| {
                 trigger.observes(TriggerEventKind::BecomesTarget)
                     && trigger.subject == TriggerSubject::Source
             })
         })
+    });
+    // Each grant of one definition is an ability of its own (rule 113.2c),
+    // and each ward triggers (rule 702.21a).
+    let instances = vizier_engine::trigger::expand_instances(definitions, |id| {
+        query
+            .ability_instance_count(target, id, &current.abilities)
+            .map_err(|_| EngineFault::Characteristics)
+    })?;
+    for ability in instances
+        .into_iter()
+        .filter_map(|id| query.pack.catalog().ability(id))
     {
         let trigger = ability
             .trigger
@@ -150,7 +222,12 @@ fn collect_target(
             return Err(EngineFault::TriggerConditionProgramUnhandled);
         }
         let subject = match trigger.controller_scope {
-            TriggerControllerScope::Any => target,
+            TriggerControllerScope::Any => {
+                if !describes_cause(query, observed, target, controller, ability)? {
+                    continue;
+                }
+                target
+            }
             TriggerControllerScope::OpponentOfSourceController => {
                 if !query.players_are_opponents(controller, observed.controller) {
                     continue;
@@ -173,13 +250,16 @@ fn collect_target(
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
         };
+        let subject = subjects::named_object(trigger, observed, subject);
+        let mut captured = vec![TypedValue::Object(ObjectReference::Live(subject))];
+        subjects::add_player(query, ability, observed.controller, &mut captured)?;
         output.push(ObservedTrigger {
             address: query.address(),
             ability: ability.clone(),
             source: ObjectReference::Live(target),
             controller,
             caused_by: event.sequence,
-            captured: vec![TypedValue::Object(ObjectReference::Live(subject))],
+            captured,
         });
     }
     Ok(())

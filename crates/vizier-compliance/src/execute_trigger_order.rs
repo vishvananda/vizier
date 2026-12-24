@@ -1,8 +1,8 @@
 use vizier_core::PlayerId;
-use vizier_magic::{MagicCommand, MagicEngine, MagicOutcome};
+use vizier_magic::{MagicCommand, MagicEngine, OpenDecision};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver, outcome_status};
+use super::{ActionStatus, ComplianceError, Driver, answered, taken_over};
 
 impl Driver {
     pub(super) fn choose_trigger_order(
@@ -11,10 +11,8 @@ impl Driver {
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingTriggerOrderDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = engine
-            .pending_trigger_order_decision()
-            .ok_or_else(|| ComplianceError::invalid("ordering choice has no pending decision"))?;
         if pending.authority != actor || action.occurrence != 0 {
             return Ok(ActionStatus::Rejected(
                 "trigger-order authority or occurrence is invalid".to_owned(),
@@ -59,23 +57,10 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        if let MagicOutcome::Suspended(decision) = outcome {
-            return self.defer_trigger_target(decision, next);
+        // The ordered triggers choose their targets as they are put on the stack.
+        if matches!(engine.open_decision(), Some(OpenDecision::Targets(_))) {
+            return answered(engine, &outcome, next);
         }
-        if matches!(outcome, MagicOutcome::Committed(_)) {
-            if engine.pending_trigger_order_decision().is_some() {
-                return Ok(ActionStatus::Suspended);
-            }
-            if let Some(choice) = engine.pending_target_decision() {
-                if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                    return Err(ComplianceError::invalid(
-                        "ordered trigger needs a following target choice",
-                    ));
-                }
-                self.pending_target_choice = Some(choice);
-                return Ok(ActionStatus::Suspended);
-            }
-        }
-        outcome_status(&outcome)
+        taken_over(engine, &outcome)
     }
 }

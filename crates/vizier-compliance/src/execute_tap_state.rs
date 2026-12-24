@@ -1,6 +1,5 @@
 use super::{
-    ActionStatus, ComplianceError, Driver, MagicEngine, MagicOutcome, PlayerId, outcome_status,
-    proto,
+    ActionStatus, ComplianceError, Driver, MagicEngine, MagicOutcome, PlayerId, answered, proto,
 };
 
 impl Driver {
@@ -9,13 +8,10 @@ impl Driver {
         engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
+        next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingTapStateDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self
-            .pending_tap_state
-            .take()
-            .ok_or_else(|| ComplianceError::invalid("tap-state choice has no pending decision"))?;
         if pending.authority != actor {
-            self.pending_tap_state = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
@@ -24,7 +20,6 @@ impl Driver {
         if action.occurrence != 0
             || !super::object_choice::choice_source_matches(engine, pending.source, declared_source)
         {
-            self.pending_tap_state = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice source does not match the resolving spell".to_owned(),
             ));
@@ -36,7 +31,6 @@ impl Driver {
             Some(proto::value::Kind::RuleKey(value)) if value == "untap" => pending.choose(false),
             Some(proto::value::Kind::RuleKey(value)) if value == "decline" => pending.cancel(),
             _ => {
-                self.pending_tap_state = Some(pending);
                 return Err(ComplianceError::invalid(
                     "tap-state choice requires tap, untap, or decline",
                 ));
@@ -50,10 +44,10 @@ impl Driver {
             Self::decision_meta(engine, actor, pending.player, command_id),
             command,
         )?;
-        if let MagicOutcome::SuspendedTapState(choice) = outcome {
-            self.pending_tap_state = Some(choice);
+        // An untap step asks about each permanent in turn.
+        if matches!(outcome, MagicOutcome::SuspendedTapState(_)) {
             return Ok(ActionStatus::Suspended);
         }
-        outcome_status(&outcome)
+        answered(engine, &outcome, next)
     }
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.amounts3.surge_without_threshold_is_prevented";
+case = "Lightning Surge without threshold has its damage prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["608.2c", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "dc55e69e-e1b8-4129-902c-c71bcb952418" as $burn { owner = A; zone = hand; }
+  card oracle "a612f30d-cd55-438b-a7de-8c80509183aa" as $mending { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { white: 1 };
+}
+
+actions {
+  A cast $burn hold choosing { target_group 1 = [$wurm]; };
+  A pass priority;
+  B cast $mending targeting $wurm;
+}

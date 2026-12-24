@@ -1,0 +1,71 @@
+compliance = 5;
+id = "set.SHM.isleback-spawn";
+case = "Isleback Spawn gets the bonus when its own library falls from twenty-one to twenty cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Isleback Spawn"];
+covers = ["611.3a", "613.4c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "05ad7ec4-f48d-4cbe-be58-f871dc19702b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a19;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a20;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a21;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b14;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b15;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b17;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b18;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b19;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b20;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b21;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b22;
+  }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

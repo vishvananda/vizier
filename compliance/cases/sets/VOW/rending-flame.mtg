@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.rending-flame";
+case = "Rending Flame deals 5 damage to a Spirit and 2 to its controller, and 5 to a planeswalker without damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Rending Flame"];
+covers = ["120.3e", "120.3c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "24ac7e7e-b60d-4965-91c1-7ea7e6387737" as $first { owner = A; zone = hand; }
+  card oracle "24ac7e7e-b60d-4965-91c1-7ea7e6387737" as $second { owner = A; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $spirit { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+}
+
+actions {
+  A cast $first targeting $spirit;
+  A cast $second targeting $walker;
+}

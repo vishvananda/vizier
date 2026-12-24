@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.AVR.vanishment";
+case = "Vanishment is cast normally on a creature and by miracle on an enchantment, each going to the top of its owner library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Vanishment"];
+covers = ["702.94a", "401.2", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 4 };
+  card oracle "a2ae1a1b-5c4f-46ed-90da-bd50ca914e7c" as $v1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mist { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "a2ae1a1b-5c4f-46ed-90da-bd50ca914e7c" as $v2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bbot; }
+}
+
+actions {
+  A cast $v1 targeting $bear;
+  A cast $mist hold;
+  A pass priority;
+  B pass priority;
+  A choose for $v2 choice 0 = [$v2];
+  A pass priority;
+  B pass priority;
+  A choose for $v2 choice 0 = $v2;
+  A choose for $v2 choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+}

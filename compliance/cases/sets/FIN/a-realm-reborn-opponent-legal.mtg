@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.a-realm-reborn-opponent-legal";
+case = "The opponent casts the same red spell with a Mountain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "A Realm Reborn"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd230ab5-874e-4827-9b5c-6d39d079cee6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand;  }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $red { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $white;
+  A pass priority;
+  B cast $red targeting A;
+}

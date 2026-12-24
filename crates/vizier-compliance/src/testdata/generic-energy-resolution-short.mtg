@@ -1,0 +1,23 @@
+compliance = 3;
+id = "node.resolution.fixed_energy_short";
+case = "A triggered fixed energy payment gates a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["energy", "trigger", "boundary:recipient-root-order"];
+covers = ["118.12", "107.14", "603.2"];
+definitions {
+  card @source { name = "Generic Energy Trigger"; types = [enchantment]; mana_cost = [generic 0]; oracle_text = "Whenever you cast a spell, you may pay {E}{E}. If you do, draw a card."; }
+}
+state {
+  player A { life = 20; counters = {"energy": 1}; }
+  player B { life = 20; counters = {"energy": 2}; }
+  card @source as $source { owner = A; zone = battlefield; }
+  card "Memnite" as $spell { owner = A; zone = hand; }
+  card "Forest" as $draw { owner = A; zone = library; }
+}
+actions {
+  A cast $spell;
+  checkpoint;
+  checkpoint;
+}

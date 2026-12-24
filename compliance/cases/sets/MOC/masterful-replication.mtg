@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOC.masterful-replication";
+case = "Masterful Replication makes two Golems and then turns each other artifact of the caster into a copy of the target artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Masterful Replication"];
+covers = ["700.2", "707.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 10 };
+  mana B = {};
+  card oracle "cc6e6e16-da2b-4fc0-91ad-b76f0a101306" as $make { owner = A; zone = hand; }
+  card oracle "cc6e6e16-da2b-4fc0-91ad-b76f0a101306" as $copy { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $model { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $make choosing { mode_group 1 = [mode 1]; };
+  A cast $copy choosing { mode_group 1 = [mode 2]; target_group 1 = [$model]; };
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LCI.itzquinth-firstborn-of-gishath";
+case = "Itzquinth pays two and another Dinosaur deals damage equal to its power to a creature; Itzquinth attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Itzquinth, Firstborn of Gishath"];
+covers = ["702.10b", "603.12", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f976a244-1240-4430-9182-bb8d6d932ea0" as $card { owner = A; zone = hand;  }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A payment auto;
+  A choose for $card choice 0 = $dino;
+  A choose for $card choice 1 = $victim;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

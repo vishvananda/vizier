@@ -10,15 +10,6 @@ use vizier_rules::{
 
 #[path = "compiler_count_scaled_attached.rs"]
 pub(crate) mod attached;
-#[cfg(test)]
-#[path = "compiler_count_scaled_attached_aura_equipment.rs"]
-mod attached_aura_equipment;
-
-pub(super) fn source_creature_selector() -> StaticPermanentSelector {
-    let mut selector = crate::compiler_static_power_toughness::creature_selector(None);
-    selector.object_relation = crate::StaticObjectRelation::Source;
-    selector
-}
 
 pub(super) fn power_toughness_ast(
     selector: StaticPermanentSelector,
@@ -54,12 +45,16 @@ pub(super) fn lower_mana(effect: &EffectSpec) -> Option<Program> {
         return None;
     };
     (amount == 1).then_some(())?;
+    Some(characteristic_mana(*count, *color))
+}
+
+pub(crate) fn characteristic_mana(count: CharacteristicCount, color: crate::ManaColor) -> Program {
     let player = Register::new(0, ValueType::Player);
     let source = Register::new(1, ValueType::Object);
     let selector = Register::new(2, ValueType::Int);
     let amount = Register::new(3, ValueType::Int);
     let resource = Register::new(4, ValueType::Int);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::ActivatedCost,
@@ -81,7 +76,7 @@ pub(super) fn lower_mana(effect: &EffectSpec) -> Option<Program> {
             },
             Operation::ConstInt {
                 out: resource,
-                value: *color as i64,
+                value: color as i64,
             },
             Operation::ApplyAction {
                 kind: ActionKind::AddResource,
@@ -91,7 +86,7 @@ pub(super) fn lower_mana(effect: &EffectSpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 pub(super) fn hash_effect(hash: &mut CanonicalHasher, effect: &EffectSpec) -> bool {
@@ -144,8 +139,52 @@ pub(super) fn static_power_toughness_program(
     power: i64,
     toughness: i64,
 ) -> Program {
+    counted_pump(&Measure::Source(count_kind), power, toughness)
+}
+
+/// The object whose characteristic is read is independent of the object
+/// receiving the contribution. A subtype query always excludes the source.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum Measure {
+    Source(CharacteristicCount),
+    Subject(CharacteristicCount),
+    OtherControlledSubtype(String),
+}
+
+pub(super) fn counted_pump(measure: &Measure, power: i64, toughness: i64) -> Program {
     let source = Register::new(0, ValueType::Object);
-    let selector = Register::new(1, ValueType::Int);
+    let mut parameters = vec![source];
+    let object = if matches!(measure, Measure::Subject(_)) {
+        let subject = Register::new(7, ValueType::Object);
+        parameters.push(subject);
+        subject
+    } else {
+        source
+    };
+    let (selector, operand, kind) = match measure {
+        Measure::Source(count) | Measure::Subject(count) => {
+            let out = Register::new(1, ValueType::Int);
+            (
+                out,
+                Operation::ConstInt {
+                    out,
+                    value: count.runtime_tag(),
+                },
+                QueryKind::ObjectCharacteristicCount,
+            )
+        }
+        Measure::OtherControlledSubtype(subtype) => {
+            let out = Register::new(1, ValueType::Subtype);
+            (
+                out,
+                Operation::ConstSubtype {
+                    out,
+                    value: subtype.clone(),
+                },
+                QueryKind::ObjectOtherControlledSubtypeCount,
+            )
+        }
+    };
     let count = Register::new(2, ValueType::Int);
     let power_factor = Register::new(3, ValueType::Int);
     let toughness_factor = Register::new(4, ValueType::Int);
@@ -155,18 +194,15 @@ pub(super) fn static_power_toughness_program(
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::ContinuousContribution,
-        parameters: vec![source],
+        parameters,
         captures: Vec::new(),
         required_capabilities: BTreeSet::from([Capability::StateQuery]),
         operations: vec![
-            Operation::ConstInt {
-                out: selector,
-                value: count_kind.runtime_tag(),
-            },
+            operand,
             Operation::Query {
                 out: count,
-                kind: QueryKind::ObjectCharacteristicCount,
-                inputs: vec![source, selector],
+                kind,
+                inputs: vec![object, selector],
             },
             Operation::ConstInt {
                 out: power_factor,
@@ -200,11 +236,6 @@ pub(super) fn static_power_toughness_program(
 pub(crate) mod tests;
 
 #[cfg(test)]
-pub(crate) fn assert_attached_support() {
-    attached_aura_equipment::assert_support();
-}
-
-#[cfg(test)]
 mod printed_keruga_tests {
     const TEXT: &str = "Companion — Your starting deck contains only cards with mana value 3 or greater and land cards. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)\nWhen Keruga enters, draw a card for each other permanent you control with mana value 3 or greater.";
     fn source(text: &str) -> String {
@@ -229,22 +260,35 @@ mod printed_keruga_tests {
     }
     #[test]
     fn keruga_counted_draw_retains_changed_set_qualifiers() {
+        use vizier_rules::{
+            IntegerComparison, ObjectNumber, ObjectPredicate as P, Operation as Op,
+        };
         let rules = crate::default_ruleset().unwrap();
         let compiled = crate::compile_oracle_fixture(&source(TEXT), &rules).unwrap();
         let original = &compiled
             .abilities
             .iter()
-            .find(|ability| {
-                matches!(
-                    ability.spec.effects.as_slice(),
-                    [crate::EffectSpec::CountedObjects {
-                        consumer: crate::ability_spec::ObjectCountConsumer::Draw,
-                        ..
-                    }]
-                )
-            })
+            .find(|ability| ability.program.kind == vizier_rules::ProgramKind::TriggerResolution)
             .expect("printed object count")
             .program;
+        let required = P::All(vec![
+            P::ControlledBy(0),
+            P::Not(Box::new(P::SameObject(1))),
+            P::Compare {
+                number: ObjectNumber::ManaValue,
+                comparison: IntegerComparison::GreaterThanOrEqual,
+                value: 3,
+            },
+        ]);
+        assert!(matches!(original.operations.as_slice(), [
+            Op::ResolveRegion { kind: vizier_rules::RegionKind::Battlefield, .. },
+            Op::Select { out: all, .. },
+            Op::SelectMatching { predicate, objects, out: selected, inputs, .. },
+            Op::Query { kind: vizier_rules::QueryKind::ObjectSetSize, inputs: counted, out: count },
+            Op::ProposeEvent { kind: vizier_rules::ProposalKind::Draw, inputs: drawn },
+            Op::Return,
+        ] if *predicate == required && objects == all && inputs == &original.parameters
+            && counted.as_slice() == [*selected] && drawn.as_slice() == [original.parameters[0], *count]));
         for mutation in [
             TEXT.replace("each other permanent", "each permanent"),
             TEXT.replace("permanent you control", "permanent an opponent controls"),

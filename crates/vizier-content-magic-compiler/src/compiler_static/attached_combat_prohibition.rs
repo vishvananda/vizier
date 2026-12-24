@@ -1,22 +1,5 @@
-use super::{AbilityAst, EffectSpec, StaticPermanentEffect, attached_creature_selector};
-
-pub(crate) fn attached_creature_combat_prohibition() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector: attached_creature_selector(Vec::new()),
-            effects: vec![
-                StaticPermanentEffect::RestrictAttacking,
-                StaticPermanentEffect::RestrictBlocking,
-            ],
-        }),
-        "static.attached_combat_prohibition",
-        "combat.attached_combat_prohibition",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{ReminderPolicy, RulesTextRenderer};
     use vizier_content_magic::{StaticOperation, decode_static_operations};
 
@@ -32,28 +15,18 @@ pub(crate) mod tests {
             })
             .to_string();
             let compiled = crate::compile_json_line(&source, &ruleset).expect("compile Aura");
-            let static_ability = compiled.abilities.last().expect("static restriction");
+            // The parts of a printed ability share its position.
+            let parts = compiled
+                .abilities
+                .iter()
+                .filter(|ability| ability.ordinal == 1)
+                .map(|ability| decode_static_operations(&ability.program).unwrap())
+                .collect::<Vec<_>>();
             assert_eq!(
-                decode_static_operations(&static_ability.program),
-                Ok(vec![
-                    StaticOperation::CantAttack,
-                    StaticOperation::CantBlock
-                ])
-            );
-            let AbilityAst::StaticEffects { effects, .. } = &static_ability.ast else {
-                panic!("static ability");
-            };
-            let [EffectSpec::StaticSelectedPermanentEffects { selector, effects }] =
-                effects.as_slice()
-            else {
-                panic!("selected restrictions");
-            };
-            assert_eq!(selector, &attached_creature_selector(Vec::new()));
-            assert_eq!(
-                effects,
-                &[
-                    StaticPermanentEffect::RestrictAttacking,
-                    StaticPermanentEffect::RestrictBlocking
+                parts,
+                [
+                    vec![StaticOperation::CantAttack],
+                    vec![StaticOperation::CantBlock]
                 ]
             );
             let evidence = crate::draft_evidence(&[compiled]).expect("evidence");

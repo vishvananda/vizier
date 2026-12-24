@@ -5,8 +5,15 @@
   "collector_numbers": [
     "5"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.MID.blessed-defiance",
+    "set.MID.blessed-defiance-mine",
+    "set.MID.blessed-defiance-theirs"
+  ]
 }

@@ -8,7 +8,12 @@ tags = ["set:BOK", "Crawling Filth", "fear", "soulshift", "death-trigger", "opti
 covers = ["508.1a", "509.1b", "603.1", "603.2", "603.3", "608.2c", "608.2d", "702.36a", "702.36b", "702.46a"];
 
 state {
-  mana A = { black: 4, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
   card "Crawling Filth" as $filth {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

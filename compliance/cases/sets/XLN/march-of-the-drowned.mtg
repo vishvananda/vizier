@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.XLN.march-of-the-drowned";
+case = "One mode returns a creature card and the other returns two Pirate cards from your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "March of the Drowned"];
+covers = ["700.2a", "400.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "e9e55768-ed62-4998-9922-dbcdeab12aee" as $one { owner = A; zone = hand; }
+  card oracle "e9e55768-ed62-4998-9922-dbcdeab12aee" as $two { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $p1 { owner = A; zone = graveyard; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $p2 { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $p3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$p1, $p2]; };
+}

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.effects.target_hand_exchange_search";
+case = "Jester's Mask enters tapped and exchanges an opponent's hand for that many library cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "Jester's Mask", "activated-ability", "hand", "library", "replacement-effect", "sacrifice", "search", "shuffle", "targeting"];
+covers = ["602.2b", "608.2c", "614.1c", "701.21a", "701.23", "701.23a", "701.23d", "701.24a"];
+
+state {
+  turn {
+    number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A];
+  }
+  card oracle "bcc797b9-d2e5-4fde-8d80-c890c871f344" as $mask {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "bcc797b9-d2e5-4fde-8d80-c890c871f344" as $cast_mask { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $hand_one { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $hand_two { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $library_one;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $library_two;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $library_three;
+  }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast $cast_mask;
+  A activate $mask ability printed 2 choosing {
+    target_group 1 = [B];
+    sacrifice = $mask;
+  };
+  B choose for $mask choice 0 = $hand_one;
+  B choose for $mask choice 0 = $hand_two;
+  A choose for $mask choice 0 = [$library_one, $library_two];
+}

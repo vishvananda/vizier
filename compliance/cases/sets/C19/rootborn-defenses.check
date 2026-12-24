@@ -1,0 +1,13 @@
+legal;
+$mine.zone = battlefield;
+$mine.damage = 1;
+$theirs.zone = B.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.damage = 1;
+$created_token_2.zone = battlefield;
+$created_token_2.damage = 1;
+$created_token_2.subtypes = ["Saproling"];
+$created_token_2.controller = A;
+battlefield.objects = [$mine, $created_token_1, $created_token_2];
+$card.zone = A.graveyard;
+stack.objects = [];

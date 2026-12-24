@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.history3.excess_damage_counts_marked_damage";
+case = "Excess damage is the damage past what is lethal after the damage already marked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["120.6", "120.10", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "201c8de7-9675-475b-8f9e-7b1935234488" as $flesh { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2, colorless: 4 };
+}
+
+actions {
+  A cast $shock targeting $giant;
+  A cast $flesh targeting $giant;
+}

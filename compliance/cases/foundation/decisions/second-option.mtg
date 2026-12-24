@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.decisions.second_option";
+case = "Ant-Man's Army creates only the second token that its controller names";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "decisions", "persistence:decisions-second-option"];
+covers = ["608.2d", "701.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "34c0f75d-10a9-428d-b202-3defb3949090" as $army { owner = A; zone = hand; }
+}
+actions {
+  A cast $army;
+  checkpoint;
+  A choose for $army choice 0 = 2;
+}

@@ -190,17 +190,32 @@ pub(crate) fn morph_checks_colored_payment_and_turns_up_at_instant_speed() {
         let body = format!(
             "A activate ${alias} ability printed 2;\nA attack [${alias}] at B hold;\nA activate ${alias} ability printed 2;"
         );
-        let face_up = actions(source, &body);
+        // The face-up cost is paid in a later step, so it comes from lands.
+        let names: &[&str] = if alias == "pet" {
+            &["Swamp", "Island"]
+        } else {
+            &["Plains", "Swamp", "Forest", "Island", "Island"]
+        };
+        let script = actions(source, &body);
+        let with_lands = |missing: &str| {
+            let mut lines = String::new();
+            for (index, name) in names.iter().enumerate() {
+                let name = if *name == missing { "Island" } else { name };
+                lines += &crate::script_permanents::named("A", name, "a_land", [index]);
+            }
+            script.replacen("state {", &format!("state {{{lines}"), 1)
+        };
+        let face_up = with_lands("");
         let result = run(&face_up, true);
         facts(
             &result,
             &face_up,
             &[&format!("${alias}.face_down = false;")],
         );
-        run(&face_up.replace("black: 1", "black: 0"), false);
+        run(&with_lands("Swamp"), false);
         if alias == "guide" {
-            run(&face_up.replace("white: 1", "white: 0"), false);
-            run(&face_up.replace("green: 1", "green: 0"), false);
+            run(&with_lands("Plains"), false);
+            run(&with_lands("Forest"), false);
         }
     }
 }

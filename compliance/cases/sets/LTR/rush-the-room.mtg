@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTR.rush-the-room";
+case = "Rush the Room gives a Goblin that came this turn +1/+0, first strike and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Rush the Room"];
+covers = ["611.2a", "702.7b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "223fefa3-64a7-457f-90a2-89973640f554" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $goblin;
+  A cast $card targeting $goblin;
+  A attack [$goblin] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $goblin];
+}

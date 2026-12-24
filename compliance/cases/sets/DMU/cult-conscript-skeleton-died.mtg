@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMU.cult-conscript-skeleton-died";
+case = "Cult Conscript returns tapped only after a non-Skeleton creature of its controller died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Cult Conscript"];
+covers = ["602.2b", "602.5b", "700.4", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "e5762815-5fc3-4ae7-abee-69f27c5e4e90" as $card { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af786a0-0851-4f87-ad0d-36b40527700c" as $snake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $snake;
+  A activate $card ability printed 2;
+}

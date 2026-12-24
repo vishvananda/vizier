@@ -6,8 +6,16 @@
     "75",
     "175"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.goad_requires_attack",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.NCC.maestros-confluence",
+    "set.NCC.maestros-confluence-attack",
+    "set.NCC.maestros-confluence-repeat",
+    "set.NCC.maestros-confluence-stay"
+  ]
 }

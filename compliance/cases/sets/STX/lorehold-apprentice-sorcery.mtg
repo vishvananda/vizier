@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.lorehold-apprentice-sorcery";
+case = "A sorcery triggers the magecraft ability and a Spirit gets the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Lorehold Apprentice"];
+covers = ["603.2", "613.1f", "602.2", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "3858a2ff-cdc9-4e40-bc2c-42ed691aae08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thopter;
+  A cast $spear targeting B;
+  A activate $mine ability printed 1;
+}

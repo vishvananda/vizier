@@ -18,6 +18,16 @@ pub enum SemanticDeathOption {
         source: Option<AnalysisHandle>,
     },
     ReturnToHand(AnalysisHandle),
+    /// The finality counters of the permanent that would die.
+    FinalityCounter(AnalysisHandle),
+    /// A static ability of this source that exiles what would go to a
+    /// graveyard.
+    GraveyardExile(AnalysisHandle),
+    /// The permanent's own move to its owner's library instead of dying.
+    Library {
+        source: AnalysisHandle,
+        bottom: bool,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +61,16 @@ pub(in crate::game::analysis) fn bind_option(
             source: source.map(bind).transpose()?,
         },
         DeathReplacement::ReturnToHand(source) => SemanticDeathOption::ReturnToHand(bind(source)?),
+        DeathReplacement::FinalityCounter(permanent) => {
+            SemanticDeathOption::FinalityCounter(bind(permanent)?)
+        }
+        DeathReplacement::GraveyardExile(source) => {
+            SemanticDeathOption::GraveyardExile(bind(source)?)
+        }
+        DeathReplacement::Library { source, bottom } => SemanticDeathOption::Library {
+            source: bind(source)?,
+            bottom,
+        },
     })
 }
 

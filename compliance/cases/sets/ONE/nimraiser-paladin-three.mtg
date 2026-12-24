@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.nimraiser-paladin-three";
+case = "A creature card with mana value three is a target for Nimraiser Paladin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Nimraiser Paladin"];
+covers = ["115.1", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c9daff24-1af8-4133-bff1-e0e4d1042db4" as $card { owner = A; zone = hand; }
+  card oracle "18202185-f9d4-446a-b34e-fae9800240f9" as $mass { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mass;
+}

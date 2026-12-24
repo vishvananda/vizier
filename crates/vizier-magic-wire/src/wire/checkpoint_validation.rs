@@ -1,11 +1,6 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
-#[path = "checkpoint_cast_trigger.rs"]
-pub(super) mod cast_trigger;
-
-#[path = "checkpoint_attack_trigger.rs"]
-pub(super) mod attack_trigger;
-#[path = "checkpoint_land_trigger.rs"]
-pub(super) mod land_trigger;
+#[path = "checkpoint_trigger_targets.rs"]
+mod trigger_targets;
 
 use crate::{
     InFlightAction, InFlightSubject, MagicCommand, MagicOutcome, StoredOutcome,
@@ -31,6 +26,7 @@ pub(super) fn payment_subject(subject: InFlightSubject) -> Option<crate::Payment
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::TurnBoundary
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => None,
     }
@@ -79,17 +75,10 @@ pub(super) fn in_flight_command_matches(
             (InFlightSubject::PlayLand(expected), MagicCommand::PlayBackFace { object }) => {
                 *object == expected && in_flight.cast_face.is_some()
             }
-            // A play instructed during resolution continues the priority pass.
-            // The restored engine also proves that its live instruction
-            // authorizes this exact card.
             (
-                InFlightSubject::Cast(expected) | InFlightSubject::PlayLand(expected),
+                InFlightSubject::Cast(_) | InFlightSubject::PlayLand(_),
                 MagicCommand::PassPriority,
-            ) => {
-                stored.resumes.iter().any(|resume| {
-                    matches!(resume.command, MagicCommand::ChooseObject { object, .. } if object == expected)
-                })
-            }
+            ) => instructed_play(in_flight, stored),
             (
                 InFlightSubject::ActivatedAbility(expected),
                 MagicCommand::ActivateAbility { activation },
@@ -105,7 +94,8 @@ pub(super) fn in_flight_command_matches(
                     accepted,
                 },
             ) => mana_payment_command_matches(in_flight, expected, *activation, Some(accepted)),
-            (InFlightSubject::TriggerPlacement(_), _)
+            // The duration of a temporary exile ends with any command.
+            (InFlightSubject::TriggerPlacement(_) | InFlightSubject::ReturnEntry(_), _)
             | (
                 InFlightSubject::OpeningHand,
                 MagicCommand::KeepOpeningHand | MagicCommand::Mulligan,
@@ -156,7 +146,43 @@ fn mana_payment_command_matches(
     subject.source == activation.source
         && subject.ability_ordinal == activation.ability_ordinal
         && in_flight.mana_ability.as_deref().is_some_and(|pending| {
-            pending.activation == activation && pending.triggered_mana.as_deref() == accepted
+            if pending.activation != activation {
+                return false;
+            }
+            if let Some(index) = pending.next_mana_trigger {
+                // A plain activation opens successive mode questions. The
+                // cursor holds only the accepted answers so far. The engine
+                // replays the available questions and validates that prefix.
+                return accepted.is_none()
+                    && pending.payment_resume.is_none()
+                    && matches!(
+                        in_flight.stage,
+                        crate::InFlightStage::Modes {
+                            minimum: 1,
+                            maximum: 1,
+                            ..
+                        }
+                    )
+                    && pending
+                        .triggered_mana
+                        .as_ref()
+                        .is_some_and(|answers| answers.len() <= index as usize);
+            }
+            pending.triggered_mana.as_deref() == accepted
+        })
+}
+
+/// Whether an answer to the pending priority pass chose the card in flight. A
+/// play instructed during resolution continues that pass, and the restored
+/// engine also proves that its live instruction authorizes this exact card.
+fn instructed_play(in_flight: &InFlightAction, stored: &StoredOutcome) -> bool {
+    let (InFlightSubject::Cast(expected) | InFlightSubject::PlayLand(expected)) = in_flight.subject
+    else {
+        return false;
+    };
+    matches!(stored.command, MagicCommand::PassPriority)
+        && stored.resumes.iter().any(|resume| {
+            matches!(resume.command, MagicCommand::ChooseObject { object, .. } if object == expected)
         })
 }
 
@@ -180,17 +206,18 @@ fn post_boundary_command_matches(in_flight: &InFlightAction, stored: &StoredOutc
         && stored.meta.origin == in_flight.meta.origin
         && (state_based_object_choice
             || refreshed_spell_choice
-            || cast_trigger::pending_targets(in_flight.subject, &in_flight.stage, &stored.command)
-            || attack_trigger::pending_targets(
+            || instructed_play(in_flight, stored)
+            || trigger_targets::pending_targets(
                 in_flight.subject,
                 &in_flight.stage,
                 &stored.command,
             )
-            || land_trigger::pending_targets(in_flight.subject, &in_flight.stage, &stored.command)
             || matches!(
                 (in_flight.subject, &stored.command),
-                (InFlightSubject::TriggerPlacement(_), _)
-                    | (InFlightSubject::ResolutionAbility(_), MagicCommand::Concede)
+                (
+                    InFlightSubject::TriggerPlacement(_) | InFlightSubject::ReturnEntry(_),
+                    _
+                ) | (InFlightSubject::ResolutionAbility(_), MagicCommand::Concede)
                     | (
                         InFlightSubject::ResolutionAbility(_)
                             | InFlightSubject::ResolutionSpell(_)

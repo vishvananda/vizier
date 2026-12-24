@@ -46,7 +46,9 @@ fn current(engine: &MagicEngine) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
                 }
             }
             .ok()?;
-            if cursor.evaluation.as_ref() != Some(&rebuilt) {
+            if !cursor.evaluation.as_ref().is_some_and(|waiting| {
+                crate::game::resolution_evaluation::same_pending(engine, &rebuilt, waiting)
+            }) {
                 return None;
             }
         }
@@ -55,6 +57,7 @@ fn current(engine: &MagicEngine) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
         | InFlightSubject::CastBack(_)
         | InFlightSubject::ActivatedAbility(_)
         | InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TurnUntap(_)
         | InFlightSubject::CombatDamage
@@ -107,6 +110,7 @@ pub(super) fn export(
         | InFlightSubject::CastBack(_)
         | InFlightSubject::ActivatedAbility(_)
         | InFlightSubject::ResolutionSpell(_)
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TurnUntap(_)
         | InFlightSubject::CombatDamage

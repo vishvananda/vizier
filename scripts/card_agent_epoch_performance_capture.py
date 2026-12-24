@@ -20,11 +20,15 @@ from card_agent_process import bounded_run, observe_groups, OperationalFailure
 from card_agent_resources import exclusive_check_lock, require_capacity, verification_environment
 from card_agent_semantic_gate import git
 from card_agent_review import digest
+import supported_pack
 
 CONTRACT = "card-epoch-performance-capture-v1"
 SCRIPTS = Path(__file__).resolve().parent
 TOOLS = ("card_agent_epoch_performance_capture.py", "card_agent_epoch_performance.py", "runtime_performance.py", "check-card-scale-architecture.py")
-INPUTS = ("Cargo.lock", "policy/compatibility-versions.json", "fixtures/cardpacks/supported-playtest.vzc",
+# The one file that commits to every row of the supported pack.
+PACK_INPUT = (f"{supported_pack.DIRECTORY}/{supported_pack.DESCRIPTOR}" if supported_pack.is_release()
+              else supported_pack.ARTIFACT)
+INPUTS = ("Cargo.lock", "policy/compatibility-versions.json", PACK_INPUT,
           "crates/vizier-magic/src/performance/payment_tap.rs", "crates/vizier-magic/src/performance/p32.rs")
 BUILD = ["cargo", "build", "--locked", "--release", "-p", "vizier-magic", "--features", "runtime-profiling", "--bin", "runtime_perf"]
 

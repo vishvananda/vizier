@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.7ED.nature-s-resurgence";
+case = "Each player draws one card for each creature card in their own graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Nature's Resurgence"];
+covers = ["121.1", "121.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  card oracle "276f49ee-7cf3-4a4d-9b14-74aedcbef69f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ac1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $ac2 { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $an { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bc1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bc2 { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bc3 { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bn { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $field { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $al1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bl4;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bl3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bl2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bl1;
+  }
+}
+
+actions {
+  A cast $card;
+}

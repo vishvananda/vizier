@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CN2.subterranean-tremors-seven";
+case = "Subterranean Tremors with X of 7 destroys all artifacts and creates no Lizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Subterranean Tremors"];
+covers = ["107.3a", "120.3e", "608.2c", "701.8a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "f0881756-de74-43b1-a9fe-c2fde93faf5a" as $card { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $fly { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 9}; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $sac { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 7; };
+}

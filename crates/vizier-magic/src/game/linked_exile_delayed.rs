@@ -91,13 +91,28 @@ pub(in crate::game) fn release(
     else {
         return Ok(Vec::new());
     };
+    let release = super::Release {
+        effect_id: id,
+        effect,
+        scheduled,
+        primary_lki: lki,
+    };
+    let mut requests = super::returning(
+        &engine.state,
+        &engine.pack,
+        &engine.characteristic_rules,
+        &release,
+    )?;
+    // This release is a step of a resolution and has no question of its own:
+    // a card that would ask stays in exile.
+    if super::entry::may_ask(&engine.state, engine.query_environment(), &requests)? {
+        requests.clear();
+    }
     super::release_group(
         &engine.state,
         &engine.pack,
         &engine.characteristic_rules,
-        id,
-        effect,
-        scheduled,
-        lki,
+        &release,
+        requests.into_iter().next(),
     )
 }

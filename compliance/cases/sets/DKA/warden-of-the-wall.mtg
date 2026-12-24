@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DKA.warden-of-the-wall";
+case = "Warden of the Wall enters tapped and is no creature on its controller's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Warden of the Wall"];
+covers = ["614.1c", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "5d66c2b9-6011-4168-b468-0bde50bac37e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

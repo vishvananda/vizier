@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.anoint-with-affliction";
+case = "Without corrupted, Anoint with Affliction exiles a creature of mana value three and not one of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Anoint with Affliction"];
+covers = ["202.3", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { counters = {"poison": 3}; }
+  player B { counters = {"poison": 2}; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "402c3afe-7041-41a3-8fcd-64a060c12d4a" as $card { owner = A; zone = hand; }
+  card oracle "402c3afe-7041-41a3-8fcd-64a060c12d4a" as $second { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $three;
+  A cast $second targeting $four;
+}

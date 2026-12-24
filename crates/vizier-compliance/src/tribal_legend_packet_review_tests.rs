@@ -417,7 +417,12 @@ pub(crate) fn splinter_sneak_payment_menace_and_other_ninjas() {
         ),
         true,
     );
-    let wrong = SPLINTER.0.replace("black: 1", "red: 1");
+    // A Mountain cannot pay the black Sneak cost.
+    let swamp = "card \"Swamp\" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }";
+    assert!(SPLINTER.0.contains(swamp));
+    let wrong = SPLINTER
+        .0
+        .replace(swamp, &swamp.replace("\"Swamp\"", "\"Mountain\""));
     run(&wrong, false);
     run(
         &actions(
@@ -426,7 +431,11 @@ pub(crate) fn splinter_sneak_payment_menace_and_other_ninjas() {
         ),
         false,
     );
-    let normal = SPLINTER.0.replace("black: 1", "black: 1, colorless: 1");
+    let normal = SPLINTER.0.replace(
+        swamp,
+        &format!("{swamp}\n  card \"Wastes\" as $a_wastes_1 {{ owner = A; controller = A; zone = battlefield; }}"),
+    );
+    assert_ne!(normal, SPLINTER.0);
     let normal = actions(&normal, "A cast $splinter;");
     facts(
         &run(&normal, true),
@@ -457,10 +466,9 @@ pub(crate) fn raphael_sneak_attacking_scope_and_departure() {
     ] {
         keyword(&result, alias, "Double strike", value);
     }
-    let removal_source = ordinary.replace(
-        "mana A = { colorless: 1, red: 2 };",
-        "mana A = { colorless: 1, red: 2, black: 2 };",
-    );
+    // Murder is in a later step, so it needs untapped lands for its cost.
+    let removal_source = ordinary.replace("state {", "state {\n  card \"Swamp\" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }\n  card \"Swamp\" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }");
+    assert_ne!(removal_source, ordinary);
     let removed = actions(
         &removal_source,
         "A attack [$raphael, $other] at B hold; A cast \"Murder\" as $remove targeting $raphael;",
@@ -478,12 +486,14 @@ pub(crate) fn raphael_sneak_attacking_scope_and_departure() {
     let result = run(&defending, true);
     keyword(&result, "other", "Double strike", false);
     keyword(&result, "enemy", "Double strike", false);
-    run(
-        &RAPHAEL
-            .0
-            .replace("colorless: 1, red: 2", "colorless: 2, red: 1"),
-        false,
-    );
+    // One red source. The empty declared pool keeps default completion out.
+    let mountain = "card \"Mountain\" as $a_mountain_2";
+    assert!(RAPHAEL.0.contains(mountain));
+    let one_red = RAPHAEL
+        .0
+        .replace(mountain, "card \"Wastes\" as $a_wastes_2")
+        .replacen("state {", "state {\n  mana A = { red: 0 };", 1);
+    run(&one_red, false);
 }
 
 pub(crate) fn chandra_loyalty_limit_damage_domain_snapshot_and_expiry() {

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "115"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.M14.shadowborn-demon",
+    "set.M14.shadowborn-demon-block",
+    "set.M14.shadowborn-demon-six",
+    "set.M14.shadowborn-demon-target",
+    "set.M14.shadowborn-demon-target-legal"
+  ]
 }

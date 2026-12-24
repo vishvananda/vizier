@@ -5,8 +5,16 @@
   "collector_numbers": [
     "65"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.disguise_generic_turn_up",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.MKM.mistway-spy",
+    "set.MKM.mistway-spy-flying",
+    "set.MKM.mistway-spy-flying-partner",
+    "set.MKM.mistway-spy-theirs"
+  ]
 }

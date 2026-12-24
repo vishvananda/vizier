@@ -1,7 +1,7 @@
 //! CR 702.115: each instance triggers on combat damage to a player.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectPlayer, EffectPrimitive, EffectSpec,
-    TargetSpecPredicate, TriggerSubject, ZoneMoveDestination, ZoneMovePlacement,
+    AbilityKind, AbilitySpec, EffectPlayer, EffectPrimitive, EffectSpec, TargetSpecPredicate,
+    TriggerSubject, ZoneMoveDestination, ZoneMovePlacement,
 };
 use vizier_content_text::effect::ObjectSetChoice;
 use vizier_rules::{Program, RegionKind};
@@ -34,18 +34,6 @@ fn effect() -> EffectSpec {
             placement: ZoneMovePlacement::Top,
         },
     })
-}
-
-pub(crate) fn ingest() -> (AbilityAst, &'static str, &'static str) {
-    (
-        super::damage_trigger_ast(
-            TriggerSubject::SourceCombatDamage,
-            Some(TargetSpecPredicate::Player),
-            effect(),
-        ),
-        "keyword.ingest",
-        "keyword.ingest",
-    )
 }
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {

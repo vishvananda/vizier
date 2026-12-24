@@ -106,16 +106,13 @@ pub(super) fn resume(
 
 /// Capture the damage-time controller and type before any damage-trigger resolution.
 /// The entitlement survives source departure, type changes and changes of control.
-pub(super) fn after_event(
+pub(super) fn after_damage(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
-    event: &MagicEventKind,
+    damage: &crate::state::DamageEvent,
     checked: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let MagicEventKind::DamageDealt(damage) = event else {
-        return Ok(Vec::new());
-    };
     let assassin = pack.catalog().registries.subtypes.id_for("Assassin");
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     let mut players = std::collections::BTreeSet::new();

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.KHM.frostpyre-arcanist-full";
+case = "Frostpyre Arcanist costs full when only the opponent controls a Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Frostpyre Arcanist"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $helper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6bdb251b-51fe-46cc-8b40-540d081c9419" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gbolt { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $gdiv { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $ldiv; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $lbolt; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $pre { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pre;
+  A cast $card;
+}

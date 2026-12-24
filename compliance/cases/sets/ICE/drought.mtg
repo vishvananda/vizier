@@ -23,7 +23,10 @@ state {
     controlled_since = before_current_turn;
   }
   card "Dark Ritual" as $spell { owner = B; controller = B; zone = hand; }
-  mana B = { white: 2, black: 2 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

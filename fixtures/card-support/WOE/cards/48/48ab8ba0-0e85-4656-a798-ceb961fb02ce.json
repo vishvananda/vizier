@@ -5,8 +5,15 @@
   "collector_numbers": [
     "52"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_threshold.giant",
+    "foundation.effects.draw_then_discard_chosen"
+  ],
+  "set_cases": [
+    "set.WOE.galvanic-giant",
+    "set.WOE.galvanic-giant-reading",
+    "set.WOE.galvanic-giant-theirs"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "750"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CLB.dross-harvester",
+    "set.CLB.dross-harvester-black-block",
+    "set.CLB.dross-harvester-white-block"
+  ]
 }

@@ -60,6 +60,11 @@ pub(super) fn resolve(
         Ok(None) => return finish_without_move(engine, meta, stack_object, ability),
         Err(error) => return faulted(error),
     };
+    if let Err(error) =
+        super::entry_payment::refuse_unasked_request(&engine.pack, &engine.state, &request)
+    {
+        return faulted(error);
+    }
     let old_relation = attachment(engine, *source)
         .filter(|relation| relation.to == RelationEndpoint::Object(target));
     if reattach && old_relation.is_none() {
@@ -108,6 +113,8 @@ fn finish_without_move(
         meta,
         RulesSource::Object(ability.source.clone()),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![start_resolving(engine, stack_object)],
             before_zone_change_batches: Vec::new(),

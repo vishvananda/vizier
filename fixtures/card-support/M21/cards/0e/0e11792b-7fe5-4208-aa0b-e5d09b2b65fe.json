@@ -6,8 +6,16 @@
     "6",
     "340"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.M21.baneslayer-angel",
+    "set.M21.baneslayer-angel-bear",
+    "set.M21.baneslayer-angel-demon",
+    "set.M21.baneslayer-angel-dragon"
+  ]
 }

@@ -1,40 +1,17 @@
 //! CR 702.171: a sorcery-speed total-power tap cost and a timed designation.
-use crate::{AbilityAst, AdditionalCostSpec, EffectSpec, ManaCostExpr};
+use crate::EffectSpec;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(crate) fn saddle(minimum_power: u16) -> (AbilityAst, &'static str, &'static str) {
-    let mut activation = crate::ability_spec::ordinary_activation(
-        ManaCostExpr {
-            symbols: Vec::new(),
-        },
-        false,
-    );
-    activation.timing = crate::ActivationTiming::Sorcery;
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: vec![AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::TapCreaturesTotalPower {
-                    minimum_power,
-                    exclude_source: true,
-                },
-            )],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::BecomeSaddled],
-            duration: None,
-        },
-        "keyword.saddle",
-        "object.saddle",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec, kind: crate::AbilityKind) -> Option<Program> {
     if !matches!(effect, EffectSpec::BecomeSaddled) {
         return None;
     }
+    Some(program(kind))
+}
+
+pub(crate) fn program(kind: crate::AbilityKind) -> Program {
     let target = Register::new(0, ValueType::Target);
-    Some(Program {
+    Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: if kind == crate::AbilityKind::Triggered {
@@ -56,7 +33,7 @@ pub(super) fn lower_effect(effect: &EffectSpec, kind: crate::AbilityKind) -> Opt
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 #[cfg(test)]

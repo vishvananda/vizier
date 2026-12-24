@@ -4,12 +4,49 @@ use super::{
     validate_target_predicate, validate_target_predicate_preserving_subtype_order, validation,
 };
 
+/// The costs of one ability. Only an activated ability that is no mana
+/// ability pays with cards from the top of the library.
+pub(super) fn validate_ability_costs(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+) -> Result<(), ArtifactError> {
+    let activated = ability.kind == crate::AbilityKind::Activated
+        && ability
+            .activation
+            .as_ref()
+            .is_some_and(|activation| !activation.is_mana_ability);
+    if !activated {
+        return validate_additional_costs(catalog, &ability.additional_costs);
+    }
+    let others: Vec<_> = ability
+        .additional_costs
+        .iter()
+        .filter(|cost| {
+            !matches!(
+                cost,
+                AdditionalCostDefinition::MoveLibraryTop { count: 1.., .. }
+            )
+        })
+        .cloned()
+        .collect();
+    validate_additional_costs(catalog, &others)
+}
+
 pub(super) fn validate_additional_costs(
     catalog: &DefinitionCatalog,
     costs: &[AdditionalCostDefinition],
 ) -> Result<(), ArtifactError> {
     for cost in costs {
         match cost {
+            AdditionalCostDefinition::Counted {
+                each,
+                amount,
+                reduces: _,
+            } => {
+                validate_counted(catalog, each, *amount)?;
+            }
+            // Only the validated battlefield activation owner may use this
+            // cost until the casting and other consumers have their own proof.
             AdditionalCostDefinition::PutSourceCounters { count, .. } => {
                 if *count == 0 {
                     return Err(ArtifactError::InvalidReference);
@@ -43,9 +80,13 @@ pub(super) fn validate_additional_costs(
                 subtype,
                 or_pay,
                 grants_flash,
+                hand_only,
+                exiled,
             } => {
                 require_id(*subtype, catalog.registries.subtypes.entries().len())?;
-                if *grants_flash && or_pay.is_some() {
+                if *grants_flash && (or_pay.is_some() || *hand_only)
+                    || *exiled && (or_pay.is_some() || *grants_flash || *hand_only)
+                {
                     return Err(ArtifactError::InvalidReference);
                 }
             }
@@ -64,7 +105,16 @@ pub(super) fn validate_additional_costs(
                     return Err(ArtifactError::InvalidReference);
                 }
             }
-            AdditionalCostDefinition::RemoveCounters { predicate, .. }
+            AdditionalCostDefinition::RemoveCountersExact {
+                predicate,
+                count: 1..,
+                ..
+            }
+            | AdditionalCostDefinition::RemoveCounters { predicate, .. }
+            | AdditionalCostDefinition::RemoveAnyCounters {
+                predicate,
+                count: 1..,
+            }
             | AdditionalCostDefinition::SacrificePermanent(predicate)
             | AdditionalCostDefinition::ExilePermanent(predicate)
             | AdditionalCostDefinition::TapPermanent(predicate)
@@ -127,10 +177,69 @@ pub(super) fn validate_additional_costs(
                     catalog.registries.supertypes.entries().len(),
                 )?;
             }
+            AdditionalCostDefinition::Alternatives {
+                permanent,
+                discard,
+                otherwise,
+            } => {
+                let offered = usize::from(permanent.is_some())
+                    + usize::from(discard.is_some())
+                    + usize::from(otherwise.is_some());
+                if offered < 2 || (permanent.is_none() && discard.is_none()) {
+                    return Err(ArtifactError::InvalidReference);
+                }
+                match permanent {
+                    Some(
+                        crate::PermanentAlternative::Sacrifice(predicate)
+                        | crate::PermanentAlternative::Tap(predicate),
+                    ) => validate_target_predicate(
+                        predicate,
+                        catalog.registries.card_types.entries().len(),
+                        catalog.registries.keywords.entries().len(),
+                        catalog.registries.subtypes.entries().len(),
+                        catalog.registries.supertypes.entries().len(),
+                    )?,
+                    Some(crate::PermanentAlternative::Blight(0)) => {
+                        return Err(ArtifactError::InvalidReference);
+                    }
+                    Some(crate::PermanentAlternative::Blight(_)) | None => {}
+                }
+                if let Some(object) = discard.as_ref().and_then(|discard| discard.object.as_ref()) {
+                    super::validate_matching_predicate(
+                        &object.predicate,
+                        &object.inputs,
+                        catalog.registries.subtypes.entries().len(),
+                    )?;
+                }
+                match otherwise {
+                    Some(crate::ObjectlessAlternative::Mana(mana))
+                        if mana.symbols.is_empty()
+                            || mana.symbols.contains(&crate::ManaSymbol::Variable) =>
+                    {
+                        return Err(ArtifactError::InvalidReference);
+                    }
+                    Some(crate::ObjectlessAlternative::Life(0)) => {
+                        return Err(ArtifactError::InvalidReference);
+                    }
+                    Some(
+                        crate::ObjectlessAlternative::Mana(_)
+                        | crate::ObjectlessAlternative::Life(_),
+                    )
+                    | None => {}
+                }
+            }
+            AdditionalCostDefinition::DiscardMatching { count: 1.., object } => {
+                super::validate_matching_predicate(
+                    &object.predicate,
+                    &object.inputs,
+                    catalog.registries.subtypes.entries().len(),
+                )?;
+            }
             AdditionalCostDefinition::Blight(amount) if *amount > 0 => {}
-
-            AdditionalCostDefinition::CollectEvidence(_)
+            AdditionalCostDefinition::BlightX
+            | AdditionalCostDefinition::CollectEvidence(_)
             | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+            | AdditionalCostDefinition::DiscardXCards(_)
             | AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken
             | AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(_)
             | AdditionalCostDefinition::SacrificeAttachedCreature
@@ -143,6 +252,9 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::DiscardChosenCard
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
+            | AdditionalCostDefinition::SacrificeGrantingObject
+            | AdditionalCostDefinition::UnattachGrantingObject
+            | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::GainLife {
                 recipient: crate::TargetPredicate::OpponentPlayer,
                 amount: crate::NumberExpr::Constant(1..=65_535),
@@ -160,14 +272,29 @@ pub(super) fn validate_additional_costs(
                     require_id(*card_type, catalog.registries.card_types.entries().len())?;
                 }
             }
-            AdditionalCostDefinition::ExileCardsFromYourGraveyard { count, .. } if *count > 0 => {}
+            AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                count, card_types, ..
+            } if *count > 0 && card_types.windows(2).all(|pair| pair[0] < pair[1]) => {
+                for card_type in card_types {
+                    require_id(*card_type, catalog.registries.card_types.entries().len())?;
+                }
+            }
             AdditionalCostDefinition::DiscardRandomCards(count) if *count > 0 => {}
             AdditionalCostDefinition::PayLife(count)
                 if validation::valid_positive_cost_expression(count) => {}
-            AdditionalCostDefinition::ExileCardFromHand { color }
-            | AdditionalCostDefinition::DiscardCard { color, .. }
+            AdditionalCostDefinition::PayPlayerCounters {
+                counter: crate::CounterKind::Energy,
+                count,
+            } if *count > 0 => {}
+            AdditionalCostDefinition::ExileCardFromHand { color, .. }
+                if *color != Some(crate::ManaColor::Colorless) => {}
+            AdditionalCostDefinition::DiscardCard { color, .. }
                 if *color != crate::ManaColor::Colorless => {}
-            AdditionalCostDefinition::Blight(_)
+            AdditionalCostDefinition::RevealCardsFromHand { card, count: 1.. }
+                if *card != crate::RevealedCard::Color(crate::ManaColor::Colorless) => {}
+            AdditionalCostDefinition::DiscardHand
+            | AdditionalCostDefinition::MoveLibraryTop { .. }
+            | AdditionalCostDefinition::Blight(_)
             | AdditionalCostDefinition::DiscardRandomCards(_)
             | AdditionalCostDefinition::SacrificePermanents { .. }
             | AdditionalCostDefinition::ExileCardsFromYourGraveyard { .. }
@@ -177,14 +304,43 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
             | AdditionalCostDefinition::GainLife { .. }
             | AdditionalCostDefinition::PayLife(_)
+            | AdditionalCostDefinition::PayPlayerCounters { .. }
             | AdditionalCostDefinition::ReturnPermanentsToHand { .. }
             | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
             | AdditionalCostDefinition::ExileCardFromHand { .. }
+            | AdditionalCostDefinition::RevealCardsFromHand { .. }
             | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
-            | AdditionalCostDefinition::DiscardCard { .. } => {
+            | AdditionalCostDefinition::DiscardCard { .. }
+            | AdditionalCostDefinition::DiscardMatching { .. }
+            | AdditionalCostDefinition::RemoveCountersExact { .. }
+            | AdditionalCostDefinition::RemoveAnyCounters { .. } => {
                 return Err(ArtifactError::InvalidReference);
             }
         }
     }
     Ok(())
+}
+
+/// A counted cost holds the one-unit form of a part that states a count.
+fn validate_counted(
+    catalog: &DefinitionCatalog,
+    each: &AdditionalCostDefinition,
+    amount: crate::CostAmount,
+) -> Result<(), ArtifactError> {
+    // An optional part is paid as printed; the other amounts replace the
+    // count of its one-unit form.
+    let holds = match amount {
+        crate::CostAmount::ChosenX | crate::CostAmount::All | crate::CostAmount::HalfLife => {
+            each.with_count(1).as_ref() == Some(each)
+        }
+        crate::CostAmount::Chosen { least, most } => {
+            most.is_none_or(|most| most > 0 && most >= least)
+                && each.with_count(1).as_ref() == Some(each)
+        }
+        crate::CostAmount::Optional => !matches!(each, AdditionalCostDefinition::Counted { .. }),
+    };
+    if !holds {
+        return Err(ArtifactError::InvalidReference);
+    }
+    validate_additional_costs(catalog, std::slice::from_ref(each))
 }

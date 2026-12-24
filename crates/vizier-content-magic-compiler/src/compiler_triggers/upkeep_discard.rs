@@ -6,8 +6,7 @@ pub(crate) fn assert_packet_contract() {
 #[cfg(test)]
 pub(super) mod tests {
     use crate::{
-        AbilityAst, ResolutionPaymentCostSpec, ResolutionPaymentOutcome, TriggerControllerScope,
-        TriggerStep,
+        ResolutionPaymentCostSpec, ResolutionPaymentOutcome, TriggerControllerScope, TriggerStep,
     };
 
     pub(super) fn attached_upkeep_discard_or_sacrifice_compiles_typed_resolution() {
@@ -16,33 +15,28 @@ pub(super) mod tests {
             "Creature — Horror",
         );
         let ability = &card.abilities[0];
-        let syntax = &ability.syntax_form;
-        let mechanic = &ability.mechanic_id;
-        assert_eq!(
-            syntax,
-            "trigger.upkeep_controller_discard_or_sacrifice_source"
-        );
-        assert_eq!(mechanic, "trigger.resolution_discard_or_sacrifice_source");
-        let AbilityAst::TriggeredEffects {
-            trigger, effects, ..
-        } = &ability.ast
-        else {
-            panic!("triggered effect");
-        };
+        let trigger = ability.spec.trigger.as_ref().expect("trigger");
         assert_eq!(trigger.step, Some(TriggerStep::Upkeep));
         assert_eq!(
             trigger.controller_scope,
             TriggerControllerScope::SourceController
         );
-        let payment = trigger.resolution_payment.as_ref().expect("discard choice");
+        let payment = ability
+            .spec
+            .resolution_payment
+            .as_ref()
+            .expect("discard choice");
         assert_eq!(
             payment.cost,
             ResolutionPaymentCostSpec::DiscardCards { count: 1 }
         );
         assert_eq!(payment.effect_on, ResolutionPaymentOutcome::Declined);
-        assert_eq!(
-            effects.as_slice(),
-            [crate::EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
-        );
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::SacrificeObject,
+                ..
+            }
+        )));
     }
 }

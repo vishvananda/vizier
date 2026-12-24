@@ -5,30 +5,6 @@ use vizier_rules::{
     Capability, IntegerComparison, Operation, Program, ProposalKind, QueryKind, Register, ValueType,
 };
 
-pub(crate) fn controlled_subtype_gain(
-    subtypes: Vec<String>,
-    amount: &NumberExpr,
-) -> Option<EffectSpec> {
-    let mut result = None;
-    for subtype in subtypes.into_iter().rev() {
-        let mut selector = crate::compiler_object_set::creature_selector(
-            None,
-            Some(EffectRecipient::AbilityController),
-        );
-        selector.permanent_types.clear();
-        selector.required_subtypes = vec![subtype];
-        result = Some(EffectSpec::Conditional {
-            condition: EffectCondition::ObjectSetNonEmpty(Box::new(selector)),
-            effect: Box::new(EffectSpec::Primitive(EffectPrimitive::LifeGain {
-                amount: amount.clone(),
-                recipient: EffectRecipient::AbilityController,
-            })),
-            otherwise: result.map(Box::new),
-        });
-    }
-    result
-}
-
 pub(super) fn append(mut program: Program, effect: &EffectSpec) -> Option<Program> {
     let [player] = program.parameters.as_slice() else {
         return None;

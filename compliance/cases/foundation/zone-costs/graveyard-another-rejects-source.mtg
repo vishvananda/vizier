@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.zone_costs.graveyard_another_rejects_source";
+case = "Scrapheap Scrounger cannot exile itself as another creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-costs", "persistence:zone-costs-graveyard-another-rejects-source"];
+covers = ["118.3", "602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "d309e1e9-26e6-4a10-a3f4-352c7ba3f2ff" as $scrounger { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  A activate $scrounger ability printed 2 choosing { exile = $scrounger; };
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.REX.life-finds-a-way";
+case = "Life Finds a Way populates only when a nontoken creature of its controller with power four or more enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Life Finds a Way"];
+covers = ["603.2", "603.6a", "701.36a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, red: 1, colorless: 10 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "fa4f22b2-7fe4-4f7f-8afd-32add76d740d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sa { owner = A; zone = hand; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $el { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hill { owner = A; zone = hand; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boars { owner = A; zone = hand; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $arch { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $sa;
+  A cast $el;
+  A cast $hill;
+  A pass priority;
+  B cast $arch;
+  A cast $boars;
+  A choose for $card choice 0 = $created_token_1;
+}

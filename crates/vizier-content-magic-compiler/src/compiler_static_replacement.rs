@@ -1,10 +1,9 @@
 use vizier_rules::{Program, RestrictionKind};
 
-use crate::{AbilityAst, EffectSpec, StaticRuleEffect};
+use crate::{EffectSpec, StaticRuleEffect};
 
 #[path = "compiler_static_replacement_entry_exile.rs"]
 mod entry_exile;
-pub(crate) use entry_exile::ability as exile_for_entry_counters;
 #[path = "compiler_static_replacement_entry_tapped.rs"]
 mod entry_tapped;
 #[cfg(test)]
@@ -17,65 +16,6 @@ mod life_gain;
 mod opponent_entry;
 #[path = "compiler_static_replacement_tapped.rs"]
 mod tapped;
-
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use {
-    entry_tapped::typed as types_enter_tapped, life_gain::increase_life_gain,
-    tapped::all as permanents_enter_tapped,
-};
-
-pub(crate) fn effect_discard_may_topdeck() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticEffectDiscardMayTopdeck(
-            StaticRuleEffect::DiscardMayTopdeck,
-        )),
-        "replacement.effect_discard_may_topdeck",
-        "discard.effect_optional_library_top",
-    )
-}
-
-pub(crate) fn optional_skip_draw_step_gain_life(
-    life: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::OmitDrawStep {
-            optional: true,
-            life_gain: Some(life),
-        }),
-        "replacement.optional_skip_draw_step_gain_life",
-        "draw.optional_skip_step_gain_life",
-    )
-}
-
-pub(crate) fn draw_reveal_top_creature() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticEffectDiscardMayTopdeck(
-            StaticRuleEffect::ReplaceDrawWithRevealTopCreature,
-        )),
-        "replacement.draw_reveal_top_creature",
-        "draw.reveal_top_creature_replacement",
-    )
-}
-
-pub(crate) fn revealed_draw_denial(life: i64) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::RevealedDrawDeniableForLife { life }),
-        "replacement.revealed_draw_deniable_for_life",
-        "draw.reveal_other_player_pay_life",
-    )
-}
-
-pub(super) fn wind_counter_untap() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticUntapRestriction(
-            crate::UntapRestrictionSubject::PermanentsWithCounter {
-                counter: crate::CounterKind::Wind,
-            },
-        )),
-        "replacement.untap_wind_counters",
-        "turn.untap_wind_counter_replacement",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if matches!(
@@ -259,6 +199,12 @@ fn static_rule_program(rule: &StaticRuleEffect) -> Program {
                 RestrictionKind::OpponentsMustChooseFlagbearer,
             )
         }
+        StaticRuleEffect::ExileSourceInsteadOfGraveyard => {
+            crate::compiler_graveyard_exile::source()
+        }
+        StaticRuleEffect::ExileInstantOrSorceryCardsInsteadOfGraveyard => {
+            crate::compiler_graveyard_exile::spell_cards()
+        }
         _ => crate::compiler_effects::constant_restriction_program(
             Vec::new(),
             static_rule_restriction(rule),
@@ -269,6 +215,7 @@ fn static_rule_program(rule: &StaticRuleEffect) -> Program {
 fn static_rule_restriction(rule: &StaticRuleEffect) -> RestrictionKind {
     match rule {
         StaticRuleEffect::InitializeDayAsEnters => unreachable!("entry action has its own program"),
+        StaticRuleEffect::Trigger(_) => RestrictionKind::TriggerRule,
         StaticRuleEffect::PlayLandsFromGraveyard => RestrictionKind::PlayLandsFromGraveyard,
         StaticRuleEffect::LookAtLibraryTop
         | StaticRuleEffect::LibraryTopTypes { .. }
@@ -300,11 +247,9 @@ fn static_rule_restriction(rule: &StaticRuleEffect) -> RestrictionKind {
         StaticRuleEffect::PermanentsEnterTapped => RestrictionKind::PermanentsEnterTapped,
         StaticRuleEffect::SplitSecond => RestrictionKind::SplitSecond,
         StaticRuleEffect::FlashWithCleanupSacrifice => RestrictionKind::FlashWithCleanupSacrifice,
-        StaticRuleEffect::ExileSourceInsteadOfGraveyard => {
-            RestrictionKind::ExileSourceInsteadOfGraveyard
-        }
-        StaticRuleEffect::ExileInstantOrSorceryCardsInsteadOfGraveyard => {
-            RestrictionKind::ExileInstantOrSorceryCardsInsteadOfGraveyard
+        StaticRuleEffect::ExileSourceInsteadOfGraveyard
+        | StaticRuleEffect::ExileInstantOrSorceryCardsInsteadOfGraveyard => {
+            unreachable!("graveyard replacements have their own programs")
         }
         StaticRuleEffect::SpellCantBeCountered => RestrictionKind::SpellCantBeCountered,
         StaticRuleEffect::ControllerCreatureSpellsCantBeCountered => {
@@ -413,10 +358,6 @@ mod tests {
                 }
             )
         );
-        assert_eq!(
-            compiled.abilities[0].mechanic_id,
-            "turn.untap_wind_counter_replacement"
-        );
     }
 
     #[test]
@@ -430,44 +371,6 @@ mod tests {
         let compiled =
             crate::compile_json_line(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("generic static rules");
-        assert_eq!(
-            compiled
-                .abilities
-                .iter()
-                .map(|ability| ability.ast.clone())
-                .collect::<Vec<_>>(),
-            vec![
-                crate::ability_spec::static_effect_ast(crate::EffectSpec::StaticUnlimitedLandPlays,),
-                crate::ability_spec::static_effect_ast(crate::EffectSpec::StaticMaximumHandSize {
-                    player: crate::StaticPlayerReference::SourceController,
-                    maximum: crate::MaximumHandSize::Unlimited,
-                },),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-                        crate::StaticRuleEffect::DiscardMayTopdeck,
-                    ),
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::EntersLoseControllerLifeTotal,
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticCantLoseForLifeTotal,
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticReplaceLifeGainWithDraw,
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-                        crate::StaticRuleEffect::PlayWithHandRevealed,
-                    ),
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-                        crate::StaticRuleEffect::ReplaceDrawWithRevealTopCreature,
-                    ),
-                ),
-            ]
-        );
         let restriction_kinds = compiled
             .abilities
             .iter()
@@ -538,47 +441,20 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("shared static rules");
-        assert_eq!(
-            compiled
+        for expected in [
+            vizier_content_magic::StaticRestriction::PlayersHandsRevealed,
+            vizier_content_magic::StaticRestriction::RevealedDrawDeniableForLife { life: 3 },
+        ] {
+            let ability = compiled
                 .abilities
                 .iter()
-                .map(|ability| ability.ast.clone())
-                .collect::<Vec<_>>(),
-            vec![
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-                        crate::StaticRuleEffect::PlayersPlayWithHandsRevealed,
-                    ),
-                ),
-                crate::ability_spec::static_effect_ast(
-                    crate::EffectSpec::RevealedDrawDeniableForLife { life: 3 },
-                ),
-            ]
-        );
-        let restriction_kinds = compiled
-            .abilities
-            .iter()
-            .flat_map(|ability| &ability.program.operations)
-            .filter_map(|operation| match operation {
-                Operation::EmitRestriction { kind, .. } => Some(*kind),
-                _ => None,
-            })
-            .collect::<Vec<_>>();
-        assert_eq!(
-            restriction_kinds,
-            vec![
-                RestrictionKind::PlayersPlayWithHandsRevealed,
-                RestrictionKind::ReplaceDrawWithRevealDeniableForLife,
-            ]
-        );
-        assert_eq!(
-            vizier_content_magic::decode_static_restriction(&compiled.abilities[0].program),
-            Ok(vizier_content_magic::StaticRestriction::PlayersHandsRevealed)
-        );
-        assert_eq!(
-            vizier_content_magic::decode_static_restriction(&compiled.abilities[1].program),
-            Ok(vizier_content_magic::StaticRestriction::RevealedDrawDeniableForLife { life: 3 })
-        );
+                .find(|ability| {
+                    vizier_content_magic::decode_static_restriction(&ability.program)
+                        == Ok(expected.clone())
+                })
+                .expect("typed restriction");
+            assert_eq!(ability.spec.active_zones, [crate::AbilityZone::Battlefield]);
+        }
         assert_opposing_permanent_entry_tap_is_a_typed_replacement();
         super::opponent_entry::tests::assert_opposing_type_lists_compile_to_one_typed_restriction();
         super::tapped::assert_all_permanent_entry_tap_lowers_to_typed_restriction();
@@ -590,10 +466,6 @@ mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
                 .expect("opponent entry rule");
-        assert_eq!(
-            compiled.abilities[0].mechanic_id,
-            "replacement.opponents_permanent_types_enter_tapped"
-        );
         assert_eq!(
             crate::decode_static_restriction(&compiled.abilities[0].program),
             Ok(

@@ -8,9 +8,9 @@ use super::{
     PendingObjectChoiceDecision,
 };
 use crate::state::{
-    BlockOrigin, BlockStatus, BlockerAssignment, CombatStage, Duration, EffectId, EffectKind,
-    EffectState, MagicEventKind, ObjectReference, RegionRandomSelectionEvent, RuleQueryEffect,
-    RuleQueryKind, RuleTag, RulesSource, TurnIdRef, ZoneKind, duration_active,
+    BlockOrigin, BlockerAssignment, CombatStage, Duration, EffectId, EffectKind, EffectState,
+    MagicEventKind, ObjectReference, RegionRandomSelectionEvent, RuleQueryEffect, RuleQueryKind,
+    RuleTag, RulesSource, TurnIdRef, ZoneKind, duration_active,
 };
 
 pub(super) const RANDOM_BLOCK_ASSIGNMENT: RuleTag = RuleTag(50);
@@ -385,13 +385,16 @@ fn finish(
         Err(error) => return faulted(error),
     };
     let mut groups = BTreeMap::<ObjectId, Vec<ObjectId>>::new();
+    let attacks = super::combat_blocker_count::AttackIndex::new(&before);
     for (mut pile, attacker) in piles.into_iter().zip(randomized_attackers) {
-        let band = super::combat::band_members(&before, attacker);
+        let Some((_, band)) = attacks.get(attacker) else {
+            return faulted(EngineFault::InvalidInFlightCursor);
+        };
         pile.retain(|&blocker| {
             engine.can_block(blocker, player)
                 && engine.can_block_attacker(blocker, attacker)
                 // This replacement provides no window to pay a cost to block.
-                && engine.block_cost(&[super::BlockAssignment { blocker, attacker }]) == 0
+                && engine.paid_block_cost(blocker, band) == 0
         });
         if pile.len() < super::combat_blocker_count::minimum(engine, attacker) {
             continue;
@@ -436,18 +439,7 @@ fn finish(
     else {
         return faulted(EngineFault::ProgramEvaluation);
     };
-    for blocker in &mut after.blockers {
-        blocker.declared_at = caused_by;
-    }
-    for attacker in &mut after.attackers {
-        if after
-            .blockers
-            .iter()
-            .any(|blocker| blocker.attackers.contains(&attacker.attacker))
-        {
-            attacker.block_status = BlockStatus::BecameBlocked { event: caused_by };
-        }
-    }
+    super::combat_blocker_count::mark_blocked(&mut after, caused_by);
     after.record_blockers();
     mutations.push(MagicEventKind::CombatChanged {
         game: engine.state.active_game_id(),
@@ -455,14 +447,25 @@ fn finish(
         before: Some(before),
         after: Some(after.clone()),
     });
+    match super::combat_opponents::record(engine, &after) {
+        Ok(events) => mutations.extend(events),
+        Err(error) => return faulted(error),
+    }
     if let Err(error) = engine.append_scheduled_boundary(&transition, &mut mutations) {
         return faulted(error);
     }
-    let observed =
+    let mut observed =
         match super::delayed_destruction::combat_block_triggers(engine, &after, caused_by) {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
+    if let Err(error) = super::trigger_rule::apply_uncaused(engine.rules_query(), &mut observed, 0)
+    {
+        return faulted(error);
+    }
+    if let Err(error) = engine.retain_declaration_triggers(&mut observed) {
+        return faulted(error);
+    }
     match super::triggers::enqueue_triggers(&engine.state, observed) {
         Ok(events) => mutations.extend(events),
         Err(error) => return faulted(error),

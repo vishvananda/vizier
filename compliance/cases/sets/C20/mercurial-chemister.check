@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$two.tapped = true;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+$air.zone = A.graveyard;
+$target.damage = 5;
+A.mana[0].amount = absent;
+stack.objects = [];

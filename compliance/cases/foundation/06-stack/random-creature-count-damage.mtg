@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.stack.random_creature_count_damage";
+case = "A called flip counts the targeted opponent's creatures for damage to the ability controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation:6", "damage", "random", "sacrifice", "targeting"];
+covers = ["120.3a", "602.2b", "608.2c", "701.20a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "0709e9c8-dbe7-4806-ae75-d2e2d745d6a4" as $lyre { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_two { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_one { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $lyre ability printed 1 targeting B;
+}

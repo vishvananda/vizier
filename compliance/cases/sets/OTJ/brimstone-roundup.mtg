@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.OTJ.brimstone-roundup";
+case = "Only the controller's second spell of a turn makes a 1/1 red Mercenary, whose tap ability later gives a creature +1/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Brimstone Roundup"];
+covers = ["603.2", "111.4", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2 };
+  card oracle "e79deeee-c14d-496d-9b0b-475a6a24274c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h1 { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $h1 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast $h2 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $orn;
+  A cast $mem;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bauble;
+  A activate $created_token_1 ability printed 1 targeting $orn;
+}

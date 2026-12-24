@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.davriel-s-shadowfugue";
+case = "Davriel's Shadowfugue makes the target player discard two cards and lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Davriel's Shadowfugue"];
+covers = ["608.2c", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "cb490f3f-74ed-4d38-8eda-9948c095f3bc" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $first;
+  B choose for $card choice 0 = $second;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.KLD.nissa-vital-force-return";
+case = "Nissa returns a permanent card from her controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Nissa, Vital Force"];
+covers = ["606.4", "606.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "31d4d8ce-36ba-4297-8c7a-34a83ba25255" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+}

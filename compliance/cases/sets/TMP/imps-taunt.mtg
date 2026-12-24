@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMP.imps-taunt";
+case = "Two casts of Imps Taunt, the first with buyback, force both targeted creatures to attack this turn and not later";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Imps' Taunt"];
+covers = ["702.27a", "508.1d", "514.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "7ebec169-d941-460e-9e3c-ba54b5066b05" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { choice 0 = true; target_group 1 = [$bear]; };
+  B pass priority;
+  A cast $card choosing { choice 0 = false; target_group 1 = [$bear2]; };
+  B attack [$bear, $bear2] at A;
+}

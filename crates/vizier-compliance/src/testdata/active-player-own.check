@@ -1,0 +1,6 @@
+legal;
+$target.tapped = true;
+$target.counter["stun"] = 1;
+$draw.zone = A.hand;
+$spell.zone = A.graveyard;
+stack.objects = [];

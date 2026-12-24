@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.players.half_damage";
+case = "Heartless Hidetsugu rounds damage down separately for each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["damage", "multiplayer", "boundary:recipient-root-order"];
+covers = ["107.1a", "120.3a", "120.4", "608.2h"];
+state {
+  player A { life = 20; }
+  player B { life = 13; }
+  player C { life = 1; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b68e965a-96f4-447a-99be-35dbd27846e9" as $source { owner = C; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+}

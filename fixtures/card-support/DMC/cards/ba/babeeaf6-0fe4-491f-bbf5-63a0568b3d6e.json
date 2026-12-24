@@ -5,8 +5,14 @@
   "collector_numbers": [
     "187"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.CMM.honor-worn-shaku",
+    "set.CMM.honor-worn-shaku-pool"
+  ]
 }

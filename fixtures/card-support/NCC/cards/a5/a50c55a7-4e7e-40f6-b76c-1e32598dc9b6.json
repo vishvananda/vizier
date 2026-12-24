@@ -5,8 +5,17 @@
   "collector_numbers": [
     "347"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.NCC.mask-of-riddles",
+    "set.NCC.mask-of-riddles-artifact",
+    "set.NCC.mask-of-riddles-block",
+    "set.NCC.mask-of-riddles-decline",
+    "set.NCC.mask-of-riddles-unblocked"
+  ]
 }

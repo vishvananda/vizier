@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLB.fountainport-treasure";
+case = "Fountainport pays four mana for a Treasure token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Fountainport"];
+covers = ["602.2b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "94e8b0a9-44a1-4dce-8d44-78681ae638a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

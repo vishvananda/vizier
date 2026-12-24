@@ -15,10 +15,16 @@ state {
   card "Radiant's Dragoons" as $echo {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { white: 1, colorless: 3 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
 
   player A { life = 10; }
-  mana A = { white: 1, colorless: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   card "Radiant's Dragoons" as $source { owner = A; zone = hand; }
 }
 

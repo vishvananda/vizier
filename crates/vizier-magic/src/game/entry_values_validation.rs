@@ -48,8 +48,8 @@ pub(in crate::game) fn validate(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    validate_answers(engine, player, &choices, &progress.chosen)?;
-    if choices[progress.chosen.len()].kind() == EntryValueKind::Opponent
+    validate_answers(engine, player, object, 0, &choices, &progress.chosen)?;
+    if choices[progress.chosen.len()].kind() == Some(EntryValueKind::Opponent)
         && super::opponents(engine, player).is_empty()
     {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -71,9 +71,10 @@ fn valid_copy(
     let ObjectReference::Live(source) = copy.copied_from else {
         return false;
     };
+    // The last answer is a copied object, or the host of an Aura copy. The
+    // replay derives the copy from them.
     if !copy_sources.is_empty() {
         return copy_sources.len() >= 2
-            && copy_sources.last() == Some(&source)
             && super::super::copy_entry::prepared_copy(engine, object, player, copy_sources)
                 .as_ref()
                 == Some(copy);
@@ -124,6 +125,8 @@ fn valid_designations(
 pub(in crate::game) fn validate_answers(
     engine: &MagicEngine,
     player: vizier_core::PlayerId,
+    object: vizier_core::ObjectId,
+    reserved_life: i64,
     choices: &[EntryValueChoice],
     chosen: &[Option<TypedValue>],
 ) -> Result<(), EngineFault> {
@@ -133,7 +136,37 @@ pub(in crate::game) fn validate_answers(
     let opponents = super::opponents(engine, player);
     let mut previous = None;
     for (choice, chosen) in choices.iter().zip(chosen) {
-        let kind = choice.kind();
+        if let EntryValueChoice::Payment(payment) = choice {
+            // Declined and untaken offers both hold no value.
+            let taken = match chosen {
+                None => true,
+                Some(TypedValue::Integer(ordinal)) => crate::game::entry_payment::admits(
+                    engine,
+                    player,
+                    object,
+                    *payment,
+                    reserved_life,
+                    ordinal.get(),
+                ),
+                Some(_) => false,
+            };
+            if !taken {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            previous = chosen.as_ref();
+            continue;
+        }
+        if matches!(choice, EntryValueChoice::CopySource) {
+            if !matches!(
+                chosen,
+                None | Some(TypedValue::Object(ObjectReference::Live(_)))
+            ) {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            previous = chosen.as_ref();
+            continue;
+        }
+        let kind = choice.kind().ok_or(EngineFault::InvalidInFlightCursor)?;
         let valid = match (kind, chosen) {
             (
                 EntryValueKind::ColorExceptWhite
@@ -163,10 +196,22 @@ pub(in crate::game) fn validate_answers(
                 .card_types
                 .get(*value)
                 .is_some(),
+            (EntryValueKind::Listed(list), Some(value)) => {
+                super::listed_type::admits(engine, list, value)
+            }
             (EntryValueKind::Opponent, Some(TypedValue::Player(player))) => {
                 opponents.contains(player)
             }
             (EntryValueKind::Opponent, None) => opponents.is_empty(),
+            (EntryValueKind::CardName(restriction), Some(TypedValue::CardName(name))) => {
+                super::name_choice::admits(engine, *name, restriction)
+            }
+            (EntryValueKind::Player, Some(TypedValue::Player(player))) => {
+                engine.participating_players().contains(player)
+            }
+            (EntryValueKind::AnchorWords { first, second }, Some(TypedValue::Integer(word))) => {
+                word.get() == i64::from(first.tag()) || word.get() == i64::from(second.tag())
+            }
             _ => false,
         };
         if !valid {

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CON.exploding-borders";
+case = "Exploding Borders fetches a tapped basic land and then deals the number of basic land types to a player and to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Exploding Borders"];
+covers = ["701.23a", "701.24a", "305.6", "608.2c", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1a19fc9e-a822-49ca-ade0-d58054f3caf6" as $card { owner = A; zone = hand; }
+  card oracle "1a19fc9e-a822-49ca-ade0-d58054f3caf6" as $card2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $t1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $extra; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; }
+}
+
+actions {
+  A cast $card targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$swamp];
+  A cast $card2 targeting $jace hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = [$plains];
+}

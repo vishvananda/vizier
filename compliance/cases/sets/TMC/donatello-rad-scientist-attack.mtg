@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMC.donatello-rad-scientist-attack";
+case = "Donatello stays untapped when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Donatello, Rad Scientist"];
+covers = ["508.1f", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "671209d5-8b56-4ce7-94a0-d770d698c0df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

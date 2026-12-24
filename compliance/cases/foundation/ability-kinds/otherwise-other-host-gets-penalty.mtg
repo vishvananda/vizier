@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.ability_kinds.otherwise_other_host_gets_penalty";
+case = "An enchanted creature that is not white gets the change after Otherwise";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "near-miss"];
+covers = ["604.1", "611.3a", "613.4c"];
+
+state {
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $host { owner = A; controller = A; zone = battlefield; }
+  card oracle "1521f26b-9972-4e95-9e14-3ccbb078a1c8" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $aura targeting $host;
+}

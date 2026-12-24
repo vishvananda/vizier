@@ -19,7 +19,8 @@ pub(super) fn export(
         .upcoming_turns
         .len()
         .saturating_add(turn.skipped.len())
-        .saturating_add(turn.extra_phases.len());
+        .saturating_add(turn.extra_phases.len())
+        .saturating_add(turn.pending_skips.len());
     if count > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
         return Err(SimulationError::WorkBudget);
     }

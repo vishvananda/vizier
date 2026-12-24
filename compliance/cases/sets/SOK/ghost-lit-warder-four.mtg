@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOK.ghost-lit-warder-four";
+case = "The channel ability is paid off with exactly four mana and the Bolt resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Ghost-Lit Warder"];
+covers = ["118.12a", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { colorless: 4 };
+  card oracle "cf1a4b18-62fa-46f3-baeb-c0f699c9cdde" as $w { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A activate $w ability printed 2 targeting $bolt;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+}

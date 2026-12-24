@@ -83,7 +83,7 @@ fn pass(engine: &mut MagicEngine) {
 fn reordered_targeted_spells_retain_payloads_and_restore_for_real_resolution() {
     let source = stack_position();
     let original = source.serialization_record();
-    let mut order = source.stack_objects();
+    let mut order = source.stack_objects().to_vec();
     order.reverse();
     let mut draft = source.begin_position_edit().unwrap();
     draft

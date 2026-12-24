@@ -5,8 +5,14 @@
   "collector_numbers": [
     "83"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.LEG.venarian-gold",
+    "set.LEG.venarian-gold-both"
+  ]
 }

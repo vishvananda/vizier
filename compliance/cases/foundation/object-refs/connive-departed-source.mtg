@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.object-refs.connive-departed-source";
+case = "Hypnotic Grifter connives after it left the battlefield and receives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-refs", "persistence:object-refs-connive-departed-source"];
+covers = ["113.7a", "608.2h", "701.50a", "701.50b"];
+
+state {
+  card oracle "5df80355-b12a-4989-94e5-1e0fa27350e8" as $grifter { owner = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land_1 { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land_2 { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land_3 { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land_4 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land_5 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land_6 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $grifter ability printed 1 hold;
+  A pass priority;
+  B cast $murder targeting $grifter hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $grifter choice 0 = $drawn;
+}

@@ -66,7 +66,16 @@ pub(super) fn apply(
             }
         }
     }
-    for (keyword, timestamp) in effect_keyword_grants(rules, effects) {
+    let perpetual = state
+        .objects()
+        .get(object)
+        .map(|object| crate::state::perpetual::keywords(&object.designations));
+    for (keyword, timestamp) in effect_keyword_grants(rules, effects).into_iter().chain(
+        perpetual
+            .into_iter()
+            .flatten()
+            .map(|(time, keyword)| (keyword, time)),
+    ) {
         let entry = grants.entry(keyword).or_insert(timestamp);
         *entry = (*entry).max(timestamp);
     }

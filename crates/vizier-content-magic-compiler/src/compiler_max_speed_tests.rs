@@ -4,7 +4,6 @@ use crate::{
 };
 
 pub(crate) fn max_speed_compiles_and_renders_typed_conditional_abilities() {
-    max_speed_self_grant_preserves_graveyard_scope_and_roundtrips();
     let ruleset = default_ruleset().unwrap();
     for (index, body) in [
         "{T}: Add {R}{R}.",
@@ -63,7 +62,8 @@ pub(crate) fn max_speed_compiles_and_renders_typed_conditional_abilities() {
     }
 }
 
-pub(crate) fn max_speed_self_grant_preserves_graveyard_scope_and_roundtrips() {
+#[test]
+fn max_speed_self_grant_preserves_graveyard_scope_and_roundtrips() {
     let text =
         "Start your engines!\nMax speed — {3}, Exile this card from your graveyard: Draw a card.";
     let source = serde_json::json!({
@@ -74,22 +74,31 @@ pub(crate) fn max_speed_self_grant_preserves_graveyard_scope_and_roundtrips() {
     })
     .to_string();
     let ruleset = default_ruleset().unwrap();
-    let card = compile_json_line(&source, &ruleset).unwrap();
-    let granted_activation = card
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, card) =
+        compiler.compile_with_path(&serde_json::from_str(&source).unwrap(), &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let card = card.unwrap();
+    let grant = card
         .abilities
         .iter()
-        .find_map(|ability| {
-            let crate::AbilityAst::StaticGrantAbility { granted, .. } = &ability.ast else {
-                return None;
-            };
-            let crate::AbilityAst::ActivatedEffects { activation, .. } = granted.as_ref() else {
-                return None;
-            };
-            Some(activation)
-        })
+        .find(|a| a.static_condition == Some(crate::EffectCondition::SourceControllerMaxSpeed))
+        .expect("speed condition");
+    assert!(grant.spec.effects.is_empty());
+    assert!(
+        grant
+            .static_selector
+            .as_ref()
+            .is_some_and(|s| s.object_relation == crate::StaticObjectRelation::Source)
+    );
+    let companion = card
+        .abilities
+        .iter()
+        .find(|a| !a.intrinsic && a.spec.activation.is_some())
         .expect("max speed grants an activated ability");
+    assert_eq!(companion.ordinal, u32::MAX - grant.ordinal);
     assert_eq!(
-        granted_activation.active_zones,
+        companion.spec.activation.as_ref().unwrap().active_zones,
         Some(vec![crate::AbilityZone::Graveyard])
     );
     let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();

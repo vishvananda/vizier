@@ -55,7 +55,6 @@ pub(super) fn begin_ability(
     };
     Some(engine.suspend_resolution_for_text_word_choice_subject(
         meta,
-        stack_object,
         super::in_flight::InFlightSubject::ResolutionAbility(stack_object),
         ability.controller,
         *target,
@@ -132,7 +131,6 @@ impl MagicEngine {
     ) -> MagicOutcome {
         self.suspend_resolution_for_text_word_choice_subject(
             meta,
-            stack_object,
             super::in_flight::InFlightSubject::ResolutionSpell(stack_object),
             decision_player,
             target,
@@ -143,7 +141,6 @@ impl MagicEngine {
     pub(super) fn suspend_resolution_for_text_word_choice_subject(
         &mut self,
         meta: MagicCommandMeta,
-        stack_object: ObjectId,
         subject: super::in_flight::InFlightSubject,
         decision_player: PlayerId,
         target: ObjectId,
@@ -161,7 +158,23 @@ impl MagicEngine {
                 Ok(value) => value,
                 Err(error) => return faulted(error),
             };
-        let decision_source = match subject {
+        self.in_flight = Some(in_flight);
+        MagicOutcome::SuspendedTextWord(
+            self.pending_text_word()
+                .expect("validated decision subject"),
+        )
+    }
+
+    /// The word choice in flight. A case names a resolving ability by its
+    /// source, so the decision names that source while it is live.
+    pub(super) fn pending_text_word(&self) -> Option<PendingTextWordDecision> {
+        let cursor = self.in_flight.as_ref()?;
+        let super::in_flight::InFlightStage::TextWordChoice { target, domain } = cursor.stage
+        else {
+            return None;
+        };
+        let stack_object = cursor.subject.object();
+        let source = match cursor.subject {
             super::in_flight::InFlightSubject::ResolutionAbility(object) => self
                 .rules_query()
                 .resolution_ability(object)
@@ -172,19 +185,15 @@ impl MagicEngine {
                 .unwrap_or(stack_object),
             _ => stack_object,
         };
-        let pending = PendingTextWordDecision {
-            id: in_flight.decision,
-            player: decision_player,
-            authority: self
-                .decision_authority(decision_player)
-                .expect("validated decision subject"),
-            source: decision_source,
+        Some(PendingTextWordDecision {
+            id: cursor.decision,
+            player: cursor.decision_player,
+            authority: self.decision_authority(cursor.decision_player)?,
+            source,
             target,
             domain,
-            expected_revision: in_flight.decision_revision,
-        };
-        self.in_flight = Some(in_flight);
-        MagicOutcome::SuspendedTextWord(pending)
+            expected_revision: cursor.decision_revision,
+        })
     }
 
     pub(super) fn resume_text_word_choice(
@@ -273,7 +282,7 @@ impl MagicEngine {
             }
             _ => faulted(EngineFault::DecisionRouting),
         };
-        if !matches!(outcome, MagicOutcome::Committed(_)) {
+        if !outcome.accepted_boundary() {
             self.in_flight = suspended;
         }
         self.record_resumed_outcome(key, meta, command, outcome)

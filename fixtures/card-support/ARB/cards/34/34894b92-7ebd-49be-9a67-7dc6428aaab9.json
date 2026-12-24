@@ -5,8 +5,15 @@
   "collector_numbers": [
     "37"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.ARB.defiler-of-souls",
+    "set.ARB.defiler-of-souls-ground",
+    "set.ARB.defiler-of-souls-unblocked"
+  ]
 }

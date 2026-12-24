@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn chosen_x_damage_compiles_round_trips_and_renders() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     for (name, kind, cost, prefix, suffix) in [
@@ -28,27 +26,6 @@ pub(crate) fn chosen_x_damage_compiles_round_trips_and_renders() {
         })
         .to_string();
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("compile");
-        let spec = &compiled.abilities[0].spec;
-        assert_eq!(spec.targets.len(), 1);
-        assert_eq!(spec.targets[0].predicate, TargetSpecPredicate::Any);
-        assert_eq!(
-            spec.effects[0],
-            EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-                kind: (),
-                amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                recipient: EffectRecipient::Target,
-            })
-        );
-        assert_eq!(spec.effects.len(), if suffix.is_empty() { 1 } else { 2 });
-        if !suffix.is_empty() {
-            assert_eq!(
-                spec.effects[1],
-                EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                    amount: NumberExpr::Variable(NumberVariable::ChosenX),
-                    recipient: EffectRecipient::AbilityController,
-                })
-            );
-        }
         assert_eq!(compiled.card.faces[0].buyback.is_some(), !prefix.is_empty());
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("evidence");
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).expect("artifact");

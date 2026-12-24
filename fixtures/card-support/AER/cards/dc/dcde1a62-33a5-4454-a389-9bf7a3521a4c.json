@@ -5,8 +5,16 @@
   "collector_numbers": [
     "2"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.NEC.aeronaut-admiral",
+    "set.NEC.aeronaut-admiral-ground-block",
+    "set.NEC.aeronaut-admiral-ground-no-block",
+    "set.NEC.aeronaut-admiral-vehicle-block",
+    "set.NEC.aeronaut-admiral-vehicle-other-block"
+  ]
 }

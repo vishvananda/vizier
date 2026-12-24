@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MAT.ayara-s-oathsworn";
+case = "The fourth counter searches, four counters do not trigger, and a first counter does not search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Ayara's Oathsworn"];
+covers = ["603.4", "122.1a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ff3936bb-3281-4260-84de-1f65dbfbe993" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "ff3936bb-3281-4260-84de-1f65dbfbe993" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "ff3936bb-3281-4260-84de-1f65dbfbe993" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y; }
+}
+
+actions {
+  A attack [$a, $b, $c] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = ordered [2, 1];
+  A pass priority;
+  B pass priority;
+  A choose for $a choice 0 = $x;
+  A pass priority;
+  B pass priority;
+}

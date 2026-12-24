@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLB.bloodsoaked-champion-noblock";
+case = "Bloodsoaked Champion may stay out of the block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Bloodsoaked Champion"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cad09970-14c8-4d80-82fe-6c855efb0191" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A block [];
+}

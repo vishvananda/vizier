@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.nether-traitor-haste";
+case = "Nether Traitor attacks in the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Nether Traitor"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "6f16c3ac-a9b8-47e6-b18b-ae37c74d44a0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

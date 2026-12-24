@@ -2,21 +2,7 @@ use super::*;
 use crate::{DefinitionCatalog, PermanentType, ReminderPolicy, RulesTextRenderer};
 
 fn seed() -> AbilityAst {
-    static AST: std::sync::OnceLock<AbilityAst> = std::sync::OnceLock::new();
-    AST.get_or_init(|| {
-        let line = include_str!("../../../fixtures/cards/supported-playtest.jsonl")
-            .lines()
-            .find(|line| {
-                serde_json::from_str::<serde_json::Value>(line).unwrap()["name"] == "Siren's Call"
-            })
-            .unwrap();
-        crate::compile_oracle_fixture(line, &crate::default_ruleset().unwrap())
-            .unwrap()
-            .abilities[0]
-            .ast
-            .clone()
-    })
-    .clone()
+    crate::compiler_attack_requirement::mass_attack_requirement()
 }
 
 fn compile(ast: AbilityAst) -> Result<crate::CompiledCard, Box<crate::CardCoverage>> {

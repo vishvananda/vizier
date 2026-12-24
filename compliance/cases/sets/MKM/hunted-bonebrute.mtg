@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.hunted-bonebrute";
+case = "Entering gives the opponent two white Dogs and dying costs only the opponent three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Hunted Bonebrute"];
+covers = ["603.6a", "603.6c", "111.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "c1d9c41a-0941-4b7e-b8a6-890d30386458" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

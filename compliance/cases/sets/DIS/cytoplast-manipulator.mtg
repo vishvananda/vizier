@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DIS.cytoplast-manipulator";
+case = "The Manipulator enters with two counters, moves one onto a creature that enters and may keep the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Cytoplast Manipulator"];
+covers = ["702.58a", "603.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "026ef98e-4f0a-4a6d-b74f-d17ac8b10e37" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A choose for $card choice 0 = true;
+  A cast $thop;
+  A choose for $card choice 0 = false;
+}

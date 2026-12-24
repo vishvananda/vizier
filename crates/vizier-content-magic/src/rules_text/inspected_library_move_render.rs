@@ -78,6 +78,10 @@ pub(super) fn render(
     } else {
         decode(operations, viewer, owner).ok_or_else(invalid)?
     };
+    // The text of a computed count is not part of the program.
+    if choice.computed.is_some() {
+        return Err(invalid());
+    }
     let mut output = TokenBuilder::default();
     let verb = append_prefix(&mut output, catalog, face, ability)?;
     output.text(verb);
@@ -329,10 +333,18 @@ fn predicates(output: &mut TokenBuilder, filter: &InspectionFilter, in_alternati
             }
             InspectionPredicate::CardProperty(property) => match property {
                 vizier_rules::CardProperty::DoubleFaced => output.text("double-faced"),
+                vizier_rules::CardProperty::WasKicked => output.text("kicked"),
                 vizier_rules::CardProperty::ManaCostContainsX => {
                     output.text("printed with ");
                     output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Variable));
                     output.text(" in the mana cost");
+                }
+                vizier_rules::CardProperty::Transformed => output.text("transformed"),
+                vizier_rules::CardProperty::ManaCostContainsHybrid => {
+                    output.text("printed with hybrid mana in the mana cost");
+                }
+                vizier_rules::CardProperty::ManaCostContainsPhyrexian => {
+                    output.text("printed with Phyrexian mana in the mana cost");
                 }
             },
             InspectionPredicate::Any(arms) => {

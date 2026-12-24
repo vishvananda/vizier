@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.choices4.offered_x_without_fixed_mana";
+case = "A player who cannot pay the {R} of {X}{R} pays no part of it and deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4"];
+covers = ["118.3", "118.12", "603.3", "608.2d"];
+
+state {
+  card oracle "3180ee4f-66d7-4b73-bc10-9ee0c790ec18" as $dragon {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$dragon] at B hold;
+  A choose for $dragon choice 0 = B;
+  B block [];
+}

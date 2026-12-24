@@ -5,8 +5,15 @@
   "collector_numbers": [
     "169"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.DIS.walking-archive",
+    "set.DIS.walking-archive-defender",
+    "set.DIS.walking-archive-other"
+  ]
 }

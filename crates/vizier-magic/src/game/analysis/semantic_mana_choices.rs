@@ -2,7 +2,6 @@
 //! forced resolution. Resource changes remain owned by the production command.
 use super::simulation_actions::Context;
 use super::{SemanticDecisionKind, SimulationError};
-use crate::state::ManaKind;
 use crate::{AnalysisHandle, BoundedDecisionChoices, MagicCommand, ManaAbilityActivation};
 
 /// A mana source in the current recipient binding scope. The ordinal refers to
@@ -11,7 +10,7 @@ use crate::{AnalysisHandle, BoundedDecisionChoices, MagicCommand, ManaAbilityAct
 pub struct SemanticManaAbility {
     pub source: AnalysisHandle,
     pub ordinal: u32,
-    pub mana: Option<ManaKind>,
+    pub mana: Option<crate::state::ManaPick>,
 }
 
 pub(super) fn sources(

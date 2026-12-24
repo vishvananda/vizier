@@ -8,6 +8,9 @@ tags = ["foundation:5", "role-token-monster", "aura", "token", "trample"];
 covers = ["111.10", "303.4", "608.2c", "702.19a", "704.5y"];
 
 state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
   priority { holder = A; started_with = A; passed = []; }
   mana A = { colorless: 10, green: 1, red: 1 };

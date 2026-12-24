@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.scenario_faults3.each_defender_blocks_for_itself";
+case = "The second defending player still blocks after the first declared";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "combat", "multiplayer", "blocking"];
+covers = ["509.1", "802.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker_b { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker_c { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A attack [$first -> B, $second -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$blocker_b -> $first];
+  C block [$blocker_c -> $second];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

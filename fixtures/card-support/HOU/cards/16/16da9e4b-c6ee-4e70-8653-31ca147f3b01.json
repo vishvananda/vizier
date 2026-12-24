@@ -5,8 +5,17 @@
   "collector_numbers": [
     "150"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.HOU.claim",
+    "set.HOU.claim-aftermath",
+    "set.HOU.claim-big",
+    "set.HOU.claim-from-graveyard",
+    "set.HOU.claim-small"
+  ]
 }

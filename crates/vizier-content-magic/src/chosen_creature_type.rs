@@ -150,12 +150,50 @@ fn contribution_program(attached_subject: bool) -> Program {
 }
 
 pub(crate) fn decode(program: &Program) -> Option<crate::StaticOperation> {
-    (*program == contribution() || *program == attached_contribution()).then_some(
-        crate::StaticOperation::SetCapturedCreatureType {
+    if *program == contribution() || *program == attached_contribution() {
+        return Some(crate::StaticOperation::SetCapturedCreatureType {
             target_capture: 0,
             subtype_capture: 1,
-        },
-    )
+        });
+    }
+    chosen_on_recipient(program)
+}
+
+/// One captured recipient takes the creature type or the basic land type that
+/// its creation captured with it.
+fn chosen_on_recipient(program: &Program) -> Option<crate::StaticOperation> {
+    let [recipient, value] = program.captures.as_slice() else {
+        return None;
+    };
+    let [
+        Operation::EmitContribution { kind, inputs },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if program.kind != ProgramKind::ContinuousContribution
+        || !program.parameters.is_empty()
+        || !program.required_capabilities.is_empty()
+        || !inputs.is_empty()
+        || !crate::static_program::valid_object_capture(*recipient)
+        || value.kind != CaptureKind::ChosenValue
+    {
+        return None;
+    }
+    if *kind == ContributionKind::SetCreatureType && value.value_type == ValueType::Subtype {
+        return Some(crate::StaticOperation::SetCapturedCreatureType {
+            target_capture: recipient.tag,
+            subtype_capture: value.tag,
+        });
+    }
+    (*kind == ContributionKind::SetChosenBasicLandType
+        && value.value_type == ValueType::BasicLandType)
+        .then_some(crate::StaticOperation::SetCapturedBasicLandType {
+            target_capture: recipient.tag,
+            land_type_capture: value.tag,
+            until_controller_untap: false,
+        })
 }
 
 #[cfg(test)]

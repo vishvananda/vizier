@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.entry_payment.reveal_shown";
+case = "Revealing an Elf card lets the land enter untapped and keeps the card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "entry-payment", "resolution-choice", "boundary:recipient-root-order", "persistence:entry-payment-reveal-shown"];
+covers = ["614.1c", "614.12a", "701.20a", "701.20b"];
+
+state {
+  card oracle "85573a3d-2993-491a-8f8d-bbdb844fa84e" as $land { owner = A; controller = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  checkpoint;
+  A choose for $land choice 0 = 2;
+}

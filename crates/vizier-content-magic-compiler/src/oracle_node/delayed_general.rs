@@ -1,0 +1,540 @@
+//! The one lowering for a delayed trigger that waits for a step (603.7).
+//!
+//! The body is lowered by the ordinary operation owners. It can name one
+//! object of the creator (its source, a target or the object of its event),
+//! or the card that the creator's event put into a graveyard or into exile.
+//! The trigger captures that object when it is created, or reads its own
+//! source where the catalog holds that schema (603.7e). Each reference stays
+//! on the old object after a move, so the body does nothing to a new one
+//! (400.7, 603.7c).
+//!
+//! The place of the instruction does not matter. It can stand before or after
+//! other instructions and in an optional or conditional part. A mode has no
+//! linked ability of its own, so a mode cannot create the trigger.
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    ActionKind, Capability, Operation, Program, ProgramKind, Register, ScheduleBoundaryKind,
+    ScheduleStep, ValueType,
+};
+
+use super::super::bindings::{Bindings, Resolution, Scope};
+use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::delayed_captures::Reference;
+use super::super::trigger::NodeTrigger;
+
+/// What the creating trigger proves to a recipient of its delayed trigger.
+/// The linked capture schema admits only these events for the creator.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::oracle_node) enum Parent {
+    /// Not a trigger, or an event without a proved linked schema.
+    #[default]
+    Unproved,
+    /// The source attacks, blocks, enters or deals damage. It is the event
+    /// subject.
+    SourceEvent,
+    /// The source attacks or blocks, in one trigger. The catalog already
+    /// holds a schema without captures for a source and controller payload.
+    AttackOrBlock,
+    /// A step or phase begins.
+    StepEvent,
+    /// An event of the trigger can move the source, so "it" or "this card"
+    /// can mean the object that the source became (rule 400.7e).
+    SourceMayLeave,
+}
+
+impl Parent {
+    pub(in crate::oracle_node) fn of(trigger: &NodeTrigger) -> Self {
+        use crate::{AbilityZone, TriggerEventKind as Event, TriggerSubject as Subject};
+        let spec = &trigger.spec;
+        let leaves = |spec: &crate::TriggerSpec| {
+            spec.event == Event::ZoneChange
+                && matches!(spec.subject, Subject::Source | Subject::SourceOrMatching)
+                && spec.to_zone != Some(AbilityZone::Battlefield)
+        };
+        if std::iter::once(spec)
+            .chain(&trigger.alternatives)
+            .any(leaves)
+        {
+            return Self::SourceMayLeave;
+        }
+        let alone = spec.additional_events.is_empty();
+        // "Deals damage" states an empty capture list. Without a damaged
+        // object, "it" can only be the dealer.
+        let deals = alone && spec.event == Event::Damage && spec.object_filter.is_none();
+        let captures = trigger.captures.as_ref().is_some_and(|captures| {
+            !(captures.is_empty() && deals && spec.subject == Subject::Source)
+        });
+        if !trigger.alternatives.is_empty() || captures {
+            return Self::Unproved;
+        }
+        let attacks = spec.event == Event::AttackersDeclared;
+        let either = attacks && spec.additional_events == [Event::BecomesBlocking];
+        let blocks = alone && spec.event == Event::BecomesBlocking;
+        let enters = alone
+            && spec.event == Event::ZoneChange
+            && spec.from_zone.is_none()
+            && spec.to_zone == Some(AbilityZone::Battlefield);
+        if spec.subject == Subject::Source && either {
+            Self::AttackOrBlock
+        } else if spec.subject == Subject::Source && (attacks && alone || blocks || enters || deals)
+        {
+            Self::SourceEvent
+        } else if alone
+            && spec.event == Event::StepOrPhase
+            && spec.step.is_some()
+            && matches!(spec.subject, Subject::Source | Subject::Any)
+        {
+            Self::StepEvent
+        } else {
+            Self::Unproved
+        }
+    }
+
+    fn source_is_subject(self) -> bool {
+        matches!(self, Self::SourceEvent | Self::AttackOrBlock)
+    }
+}
+
+/// The engine boundary of a printed step, or `None` when the engine has no
+/// schedule for that step, player or window. Every schedule fires as the
+/// step begins, so a step that has begun is not used (603.7a, 511.2, 513.2).
+pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind> {
+    let ir::Operation::CreateDelayedTrigger {
+        event,
+        start,
+        expires: None,
+        intervening_if: None,
+        ..
+    } = operation
+    else {
+        return None;
+    };
+    let ir::EventSpec::Turn { players, point } = event.as_ref() else {
+        return None;
+    };
+    let step = match point {
+        ir::TurnPoint::UpkeepBegins => ScheduleStep::Upkeep,
+        ir::TurnPoint::DrawStepBegins => ScheduleStep::Draw,
+        ir::TurnPoint::CombatEnds => ScheduleStep::EndOfCombat,
+        ir::TurnPoint::EndStepBegins => ScheduleStep::End,
+        ir::TurnPoint::CleanupStepBegins => ScheduleStep::Cleanup,
+        ir::TurnPoint::MainPhaseBegins
+        | ir::TurnPoint::FirstMainPhaseBegins
+        | ir::TurnPoint::SecondMainPhaseBegins
+        | ir::TurnPoint::PostcombatMainPhaseBegins
+        | ir::TurnPoint::CombatBegins
+        | ir::TurnPoint::DeclareAttackersStepBegins
+        | ir::TurnPoint::ExtraTurnBegins => return None,
+    };
+    let next_turn = match start {
+        ir::DelayedStart::Immediately => false,
+        ir::DelayedStart::NextTurn => true,
+        ir::DelayedStart::PlayersNextTurn(_) | ir::DelayedStart::ExtraTurn(_) => return None,
+    };
+    // An upkeep schedule already waits for a later turn than its creation.
+    // No other step can express "of the next turn".
+    if next_turn && !(step == ScheduleStep::Upkeep && matches!(players, ir::PlayerSet::All)) {
+        return None;
+    }
+    if matches!(players, ir::PlayerSet::All) {
+        Some(ScheduleBoundaryKind::any(step))
+    } else if matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        Some(ScheduleBoundaryKind::controller(step))
+    } else {
+        None
+    }
+}
+
+/// The engine gap of a schedule that waits for a later turn, or has a
+/// condition.
+fn missing_schedule(operation: &ir::Operation) -> &'static str {
+    let ir::Operation::CreateDelayedTrigger { event, .. } = operation else {
+        return "delayed trigger operands";
+    };
+    if matches!(event.as_ref(), ir::EventSpec::Turn { .. }) {
+        "schedule at that step or turn"
+    } else {
+        "delayed trigger that waits for an event"
+    }
+}
+
+/// The engine gap of a creator that cannot hold a linked payload.
+fn frame_gap(scope: &Scope, operation: &ir::Operation) -> Option<&'static str> {
+    // A spell mode can schedule the one body that captures nothing.
+    if scope.resolution == Resolution::Other
+        && !(scope.spell_mode && super::next_upkeep_draw(operation))
+    {
+        Some("delayed trigger of a mode")
+    } else if scope.scheduled.is_some() {
+        Some("second linked payload")
+    } else if scope.loop_player.is_some() {
+        Some("delayed trigger for each player")
+    } else {
+        None
+    }
+}
+
+/// Lower the body in its own scope and schedule it. The work is one walk of
+/// the body and of its program.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    body: &ir::Program,
+    token_body: bool,
+) -> Lowered<()> {
+    let Some(boundary) = boundary(operation) else {
+        // The ordinary observer of the event takes a delayed trigger that no
+        // schedule states.
+        if matches!(
+            operation,
+            ir::Operation::CreateDelayedTrigger {
+                start: ir::DelayedStart::Immediately,
+                intervening_if: None,
+                ..
+            }
+        ) {
+            return super::created_trigger::waiting(lowering, scope, operation);
+        }
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine(missing_schedule(operation)),
+        ));
+    };
+    if let Some(gap) = frame_gap(scope, operation) {
+        return Err(lowering.refuse("Operation", operation, NodeCapability::Engine(gap)));
+    }
+    let end_step = boundary == ScheduleBoundaryKind::any(ScheduleStep::End);
+    // The catalog already holds recipient contracts for these two bodies and
+    // for the opponent control program below. They capture nothing.
+    let held = super::next_upkeep_draw(operation) || end_step && token_body;
+    // A spell's source is the spell, which no later step can name. A cost
+    // can move the source of an activated ability before the trigger exists,
+    // and an activated body does not tell which object "it" then means.
+    let names_source = !held
+        && (scope.resolution == Resolution::Triggered
+            || scope.resolution == Resolution::Activated && scope.activated_source_stays)
+        && scope.schedule_parent != Parent::SourceMayLeave
+        && scope.bindings.has_source();
+    let mut later = Scope {
+        resolution: Resolution::Triggered,
+        delayed_boundary_payload: end_step,
+        bindings: if names_source {
+            Bindings::with_captured_source()
+        } else {
+            Bindings::default()
+        },
+        scheduled_source_subject: names_source && scope.schedule_parent.source_is_subject(),
+        delayed_captured: names_source,
+        event_successor_zone: scope.event_successor_zone,
+        outer_moves: scope
+            .transitions_after
+            .keys()
+            .chain(&scope.transition_producers)
+            .chain(scope.receipts.keys())
+            .copied()
+            .gather(),
+        ..Scope::default()
+    };
+    later.emitter.begin_body();
+    let reference = if held {
+        None
+    } else {
+        Some(Reference::bind(lowering, scope, &mut later, body)?)
+    };
+    lowering.field("body", |lowering| {
+        super::super::body::lower_program(lowering, &mut later, body)?;
+        super::super::event_successor::check_order(lowering, &later, body)
+    })?;
+    // These facts belong to a whole ability. A scheduled program cannot
+    // carry them, so the body would lose a decision or a step.
+    let unbound_facts = later.optional_resolution
+        || later.payment.is_some()
+        || later.object_choice.is_some()
+        || later.number_choice.is_some()
+        || later.choice.is_some()
+        || later.vote.is_some()
+        || later.scheduled.is_some()
+        || !later.continuous_grants.is_empty()
+        || later.controller_sacrifice.is_some()
+        || later.instruction_library.is_some()
+        || later.mana_restriction.is_some()
+        || later.cast_spell.is_some()
+        || later.spell_payment.is_some()
+        || later.resolution_keyword.is_some()
+        || !later.keywords.is_empty()
+        || !later.keyword_actions.is_empty();
+    let controller = later.bindings.bound_controller();
+    let names_card = later.event_card.is_bound();
+    // Token definitions belong to the delayed ability that executes their
+    // proposal, rather than to the ability registering it.
+    let tokens = std::mem::take(&mut later.tokens);
+    let continuous = std::mem::take(&mut later.continuous);
+    let mut program = later.emitter.finish(ProgramKind::TriggerResolution);
+    let beside_source = reference.and_then(Reference::beside_source);
+    if names_card {
+        // The recipient of this schedule accepts one capture and no other
+        // operation before the registration, which ends the program.
+        let linear = scope.emitter.body_is_empty()
+            && scope.emitter.has_no_captures()
+            && (scope.extent == super::super::bindings::Extent::Whole || scope.final_step);
+        let bound = !unbound_facts
+            && continuous.is_empty()
+            && tokens.is_empty()
+            && Inputs::of(&program, controller, 0).is_some()
+            && !program
+                .required_capabilities
+                .contains(&Capability::PlayerDecision)
+            && !program
+                .required_capabilities
+                .contains(&Capability::CostPayment);
+        if !linear || !bound {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine(if linear {
+                    "delayed trigger of an event card with this body"
+                } else {
+                    "delayed trigger of an event card after other effects"
+                }),
+            ));
+        }
+        lowering.field("body", |lowering| {
+            super::super::frame::ordered(lowering, body, &program)
+        })?;
+        super::super::event_successor::capture_for_later(scope);
+        let step = crate::TriggerStep::from(boundary.step);
+        scope.scheduled = Some(Box::new(super::super::group::scheduled_part(step, program)));
+        register(scope, boundary);
+        return Ok(());
+    }
+    let established = super::next_upkeep_draw(operation)
+        || end_step && token_body && !tokens.is_empty()
+        || end_step && program == vizier_content_magic::opponent_control_program::program();
+    let captures_source = if established {
+        false
+    } else {
+        lowering.field("body", |lowering| {
+            super::super::frame::ordered(lowering, body, &program)
+        })?;
+        let inputs = if beside_source.is_some() {
+            Inputs::beside_source(&program, controller, tokens.len())
+        } else {
+            Inputs::of(&program, controller, tokens.len())
+        };
+        let refusal = if unbound_facts || !continuous.is_empty() {
+            Some("delayed trigger body with a whole-ability decision")
+        } else if program
+            .required_capabilities
+            .contains(&Capability::PlayerDecision)
+            || program
+                .required_capabilities
+                .contains(&Capability::CostPayment)
+                && !pays_as_required(&program.operations)
+        {
+            Some("delayed trigger body with a decision or payment")
+        } else if program
+            .operations
+            .iter()
+            .all(|operation| matches!(operation, Operation::Return))
+        {
+            Some("delayed trigger body of this effect")
+        } else if inputs.is_none() {
+            Some("delayed trigger body that reads several creator objects or values")
+        } else {
+            None
+        };
+        if let Some(refusal) = refusal {
+            return Err(lowering.refuse("Program", body, NodeCapability::Engine(refusal)));
+        }
+        // A creating trigger that reads an event value captures it, and the
+        // linked schema admits no such trigger.
+        // The ability, its source and its token definitions are not values
+        // of the event.
+        let own = [
+            scope.bindings.bound_controller(),
+            scope.bindings.bound_source_object(),
+        ];
+        let reads_event = scope.resolution == Resolution::Triggered
+            && scope.emitter.parameters().iter().any(|parameter| {
+                !matches!(
+                    parameter.value_type,
+                    ValueType::Target | ValueType::Ability | ValueType::Definition
+                ) && !own.contains(&Some(*parameter))
+            });
+        if reads_event {
+            return Err(lowering.refuse(
+                "Operation",
+                operation,
+                NodeCapability::Engine("delayed trigger after an event value"),
+            ));
+        }
+        match inputs {
+            Some(Inputs::Source) => true,
+            // The linked schema reads this pair after an attack or block as
+            // a schedule without captures. The payload binds its source.
+            Some(Inputs::SourceThenController) => {
+                reference.is_some_and(Reference::is_named)
+                    || scope.schedule_parent != Parent::AttackOrBlock
+            }
+            Some(Inputs::Unnamed) | None => false,
+        }
+    };
+    if let Some(reference) = reference.filter(|_| captures_source) {
+        reference.capture(lowering, scope, operation)?;
+    } else if !established && !scope.emitter.has_no_captures() {
+        // Without its own capture the registration would take the values of
+        // the continuous effects.
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("delayed trigger after a captured value"),
+        ));
+    }
+    // A role on one parameter makes the other object parameter the source.
+    if let Some(parameter) = beside_source {
+        vizier_content_magic::tag_event_parameter(
+            &mut program,
+            vizier_content_magic::EventRole::Object,
+            parameter,
+        );
+    }
+    let step = crate::TriggerStep::from(boundary.step);
+    let mut scheduled = super::super::group::scheduled_part(step, program);
+    if let super::super::frame::NodeAbility::Triggered(child) = &mut scheduled.ability {
+        child.body.tokens = tokens;
+    }
+    // The linked payload writes its captures at the scheduled boundary.
+    // Its continuous programs are indexed under the primary ability.
+    for contribution in continuous {
+        for capture in &contribution.captures {
+            if !scope.emitter.capture_available(capture.tag) {
+                return Err(lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine("delayed control effect beside another capture"),
+                ));
+            }
+            scope.emitter.capture(*capture);
+        }
+        scope.continuous.push(contribution);
+    }
+    scope.scheduled = Some(Box::new(scheduled));
+    register(scope, boundary);
+    Ok(())
+}
+
+/// Whether the payments of a delayed body are all required mana payments, and
+/// it has one (rule 118.3c). Such a body asks for no decision: the payer makes
+/// mana and pays, and the engine refuses a decline while the pool covers the
+/// cost.
+fn pays_as_required(body: &[Operation]) -> bool {
+    let mut found = false;
+    let mut pending = vec![body];
+    while let Some(operations) = pending.pop() {
+        for operation in operations {
+            if let Operation::PayCost { cost, .. } = operation {
+                if !cost.mandatory {
+                    return false;
+                }
+                found = true;
+            }
+            pending.extend(vizier_rules::register_flow::blocks(operation));
+        }
+    }
+    found
+}
+
+/// The delayed registration and continuous contributions name the same
+/// resolving ability, including its announced variables.
+fn register(scope: &mut Scope, boundary: ScheduleBoundaryKind) {
+    let linked = scope.ability();
+    let timing = scope.emitter.register(ValueType::ScheduleBoundary);
+    scope.emitter.push(Operation::ConstScheduleBoundary {
+        out: timing,
+        value: boundary,
+    });
+    scope
+        .emitter
+        .require(Capability::CoreAction(ActionKind::ScheduleProgram));
+    scope.emitter.push(Operation::ApplyAction {
+        kind: ActionKind::ScheduleProgram,
+        inputs: vec![linked, timing],
+        continuation_slot: None,
+        item_bound: 1,
+    });
+}
+
+/// The payload inputs a scheduled program can receive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Inputs {
+    /// The controller and token definitions, which need no capture.
+    Unnamed,
+    /// The source besides those.
+    Source,
+    /// Exactly the source target and then the controller.
+    SourceThenController,
+}
+
+impl Inputs {
+    /// The source and one captured object, each an object parameter.
+    fn beside_source(
+        program: &Program,
+        controller: Option<Register>,
+        tokens: usize,
+    ) -> Option<Self> {
+        let mut objects = 0_usize;
+        let mut definitions = 0_usize;
+        for parameter in &program.parameters {
+            if parameter.value_type == ValueType::Object {
+                objects += 1;
+            } else if parameter.value_type == ValueType::Definition {
+                definitions += 1;
+            } else if Some(*parameter) != controller {
+                return None;
+            }
+        }
+        (program.captures.is_empty() && definitions == tokens && objects == 2)
+            .then_some(Self::Source)
+    }
+
+    /// `None` when a parameter has no binding at the boundary. A player
+    /// parameter is bound to the controller, so no other player fits.
+    fn of(program: &Program, controller: Option<Register>, tokens: usize) -> Option<Self> {
+        if !program.captures.is_empty() {
+            return None;
+        }
+        let mut objects = 0_usize;
+        let mut definitions = 0_usize;
+        for parameter in &program.parameters {
+            if matches!(parameter.value_type, ValueType::Target | ValueType::Object) {
+                objects += 1;
+            } else if parameter.value_type == ValueType::Definition {
+                definitions += 1;
+            } else if Some(*parameter) != controller {
+                return None;
+            }
+        }
+        if definitions != tokens || objects > 1 {
+            return None;
+        }
+        let pair = matches!(
+            program.parameters.as_slice(),
+            [source, player]
+                if source.value_type == ValueType::Target && Some(*player) == controller
+        );
+        Some(if pair {
+            Self::SourceThenController
+        } else if objects == 1 {
+            Self::Source
+        } else {
+            Self::Unnamed
+        })
+    }
+}

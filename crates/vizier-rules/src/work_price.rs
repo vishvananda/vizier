@@ -13,6 +13,8 @@ pub const COST: u64 = 3;
 pub const CHOICE_BASE: u64 = 3;
 pub const CAPTURE: u64 = 1;
 pub const INTEGER: u64 = 1;
+/// A primality test makes up to a thousand trial divisions.
+pub const PRIME_TEST: u64 = 8;
 pub const TARGET_ADDRESS: u64 = 1;
 pub const PROPOSAL: u64 = 2;
 pub const PROPOSAL_WITH_RESULT: u64 = 3;
@@ -27,6 +29,9 @@ pub(crate) const fn proposal_with_result(kind: ProposalKind) -> u64 {
     match kind {
         ProposalKind::ZoneMove | ProposalKind::DestroyObjects => {
             PROPOSAL_WITH_RESULT + 2 * crate::MAXIMUM_BOUNDED_ITEMS as u64
+        }
+        ProposalKind::CreateToken | ProposalKind::CreateTokenCopy => {
+            PROPOSAL_WITH_RESULT + crate::MAXIMUM_BOUNDED_ITEMS as u64
         }
         _ => PROPOSAL_WITH_RESULT,
     }
@@ -68,12 +73,18 @@ pub fn selection(kind: SelectorKind, input_count: usize, maximum: u16) -> Option
             return bounded(SELECTION_BASE.checked_add(tests)?, 1 + tests, maximum);
         }
         SelectorKind::ObjectsInSetByPower => QUERY + INTEGER,
-        SelectorKind::ObjectsInGraveyardsOfPlayers => {
+        SelectorKind::ObjectsInGraveyardsOfPlayers | SelectorKind::ObjectsInHandsOfPlayers => {
             let owner_work = QUERY * u64::from(crate::MAXIMUM_BOUNDED_ITEMS);
             return bounded(SELECTION_BASE + owner_work, 1, maximum);
         }
         // Card-zone type queries can inspect both halves of a split card.
         SelectorKind::ObjectsInSetByRegionCardType => 2 * QUERY,
+        SelectorKind::PossibleBranchOptions => {
+            let tests = u64::try_from(input_count).ok()?;
+            return bounded(SELECTION_BASE.checked_add(tests)?, 1, maximum);
+        }
+        // Each input can hold the bound.
+        SelectorKind::ObjectSetUnion => 2,
         // A split card can read two costs and a meld card can check three components.
         SelectorKind::ObjectsInSetWithCardProperty => 3 * QUERY,
         SelectorKind::UnionOfOrderedObjectSubsets => {
@@ -85,6 +96,28 @@ pub fn selection(kind: SelectorKind, input_count: usize, maximum: u16) -> Option
         _ => 1,
     };
     bounded(SELECTION_BASE, per_item, maximum)
+}
+
+/// Price a predicate selection: each member answers at most one query per
+/// atom.
+#[must_use]
+pub fn matching(predicate: &crate::ObjectPredicate, maximum: u16) -> Option<u64> {
+    let atoms = u64::try_from(predicate.nodes()).ok()?;
+    bounded(SELECTION_BASE, QUERY.checked_mul(atoms)?, maximum)
+}
+
+/// One pass over the facts of the turn: each fact answers at most one query per
+/// atom.
+#[must_use]
+pub fn count_moves(predicate: Option<&crate::ObjectPredicate>) -> Option<u64> {
+    let atoms = u64::try_from(predicate.map_or(0, crate::ObjectPredicate::nodes)).ok()?;
+    QUERY.checked_mul(atoms.checked_add(1)?)
+}
+
+/// One characteristic read and one integer reduction per object.
+#[must_use]
+pub fn aggregate(maximum: u16) -> u64 {
+    QUERY + (QUERY + INTEGER) * u64::from(maximum)
 }
 
 /// Price one action at its admitted item bound.
@@ -132,19 +165,40 @@ pub fn operation<Q: ProgramQuery<A>, A: ProgramAction, C>(
             maximum,
             ..
         } => selection(*selector, inputs.len(), *maximum).ok_or(Error::Overflow)?,
+        Operation::SelectMatching {
+            predicate, maximum, ..
+        }
+        | Operation::SelectEntering {
+            predicate, maximum, ..
+        } => matching(predicate, *maximum).ok_or(Error::Overflow)?,
+        Operation::CountMoves { predicate, .. } => {
+            count_moves(predicate.as_ref()).ok_or(Error::Overflow)?
+        }
+        Operation::AggregateObjects { maximum, .. } => aggregate(*maximum),
         Operation::ValidateTarget { .. } => TARGET_VALIDATION,
         Operation::CalculateCost { .. } | Operation::PayCost { .. } => COST,
         Operation::Choose { maximum, .. } => {
             bounded(CHOICE_BASE, 1, *maximum).ok_or(Error::Overflow)?
         }
         Operation::Capture { .. } => CAPTURE,
+        Operation::ChooseOutsideCard { predicate, .. } => {
+            matching(predicate, crate::MAXIMUM_BOUNDED_ITEMS).ok_or(Error::Overflow)?
+        }
         Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedAdd { .. }
         | Operation::CheckedSubtract { .. }
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
-        | Operation::CheckedMultiply { .. } => INTEGER,
+        | Operation::CheckedMultiply { .. }
+        | Operation::IntegerFunction {
+            function: crate::IntegerFunction::Power | crate::IntegerFunction::Choose,
+            ..
+        } => INTEGER,
+        Operation::IntegerFunction {
+            function: crate::IntegerFunction::IsPrime,
+            ..
+        } => PRIME_TEST,
         Operation::AsTarget { .. } => TARGET_ADDRESS,
         Operation::ProposeEvent { .. } => PROPOSAL,
         Operation::ProposeEventWithResult { kind, .. } => proposal_with_result(*kind),
@@ -165,7 +219,15 @@ pub fn operation<Q: ProgramQuery<A>, A: ProgramAction, C>(
         Operation::ApplyAction {
             kind, item_bound, ..
         } => action(*kind, *item_bound).ok_or(Error::Overflow)?,
-        Operation::EmitContribution { .. } | Operation::EmitRestriction { .. } => EMISSION,
+        Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
+        | Operation::EmitRestriction { .. } => EMISSION,
         Operation::If { .. } => BRANCH,
         Operation::ForEach { .. } => ITERATION,
         Operation::Simultaneous { maximum, .. } => {

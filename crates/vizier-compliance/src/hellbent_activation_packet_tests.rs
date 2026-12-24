@@ -261,7 +261,11 @@ pub(crate) fn enforcers_sacrifices_self_and_rejects_foreign_or_wrong_costs() {
         "A activate $enforcers ability printed 2 choosing { sacrifice = $artifact; };",
         CaseCategory::Illegal,
     );
-    let wrong_mana = ENFORCERS.replace("colorless: 4, black: 2", "colorless: 6");
+    let wrong_mana = ENFORCERS.replace(
+        "card \"Swamp\" as $a_swamp_",
+        "card \"Wastes\" as $a_swamp_",
+    );
+    assert_ne!(wrong_mana, ENFORCERS);
     run(
         &wrong_mana,
         "A activate $enforcers ability printed 2 choosing { sacrifice = $creature; };",
@@ -278,13 +282,10 @@ pub(crate) fn enforcers_sacrifices_self_and_rejects_foreign_or_wrong_costs() {
 }
 
 pub(crate) fn giant_adventure_recasts_and_sacrifice_filter_rejects_creatures() {
-    let source = GIANT
-        .replace("active = B", "active = A")
-        .replace(
-            "holder = B; started_with = B",
-            "holder = A; started_with = A",
-        )
-        .replace("colorless: 5, red: 3", "colorless: 8, red: 4");
+    let source = GIANT.replace("active = B", "active = A").replace(
+        "holder = B; started_with = B",
+        "holder = A; started_with = A",
+    );
     facts(
         &run(
             &source,
@@ -323,7 +324,12 @@ pub(crate) fn giant_adventure_recasts_and_sacrifice_filter_rejects_creatures() {
         "A activate $main ability printed 2 choosing { sacrifice = $artifact; };",
         CaseCategory::Illegal,
     );
-    let wrong_mana = source.replace("colorless: 8, red: 4", "colorless: 12");
+    // The Forest is the sacrifice, so no red source is left.
+    let wrong_mana = source.replace(
+        "card \"Mountain\" as $a_mountain_",
+        "card \"Wastes\" as $a_mountain_",
+    );
+    assert_ne!(wrong_mana, source);
     run(
         &wrong_mana,
         "A activate $main ability printed 2 choosing { sacrifice = $land; };",

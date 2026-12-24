@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.filtered_pump.counter";
+case = "A flying counter enables the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filtered-pump"];
+covers = ["613.1f", "613.1g", "613.4c", "122.1b"];
+
+state {
+  card oracle "2361ca87-6352-4ba3-8d91-b3d71242914d" as $wind { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = A; zone = battlefield; counters = {"flying": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

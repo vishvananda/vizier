@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.returns_the_exact_card",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.C18.adarkar-valkyrie",
+    "set.C18.adarkar-valkyrie-self",
+    "set.C18.adarkar-valkyrie-self-partner"
+  ]
 }

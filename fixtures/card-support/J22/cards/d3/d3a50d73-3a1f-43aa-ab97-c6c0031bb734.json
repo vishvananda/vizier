@@ -5,8 +5,17 @@
   "collector_numbers": [
     "458"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.J25.reaper-from-the-abyss",
+    "set.J25.reaper-from-the-abyss-demon",
+    "set.J25.reaper-from-the-abyss-each",
+    "set.J25.reaper-from-the-abyss-ground",
+    "set.J25.reaper-from-the-abyss-unblocked"
+  ]
 }

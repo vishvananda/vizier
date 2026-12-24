@@ -49,6 +49,19 @@ pub(crate) fn populate_forms_compile_and_roundtrip() {
                     ))
                 )
         );
+        // Node lowering prints the text without its reminder.
+        let text = if card
+            .abilities
+            .iter()
+            .all(crate::catalog_builder::display::is_node_lowered)
+        {
+            crate::compiler_reminder::strip(text)
+                .expect("reminder")
+                .trim()
+                .to_owned()
+        } else {
+            text.to_owned()
+        };
         let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let bytes = crate::compile_cardpack_artifact(&source.to_string(), &evidence)
             .expect("artifact encoding");

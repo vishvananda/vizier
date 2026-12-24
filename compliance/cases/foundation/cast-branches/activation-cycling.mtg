@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_branches.activation_cycling";
+case = "A cycling cost reduction applies to a card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "cast-branches", "persistence:cast-branches-activation-cycling"];
+covers = ["602.2b", "601.2f", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "5ed0c7cc-9969-4387-90f8-3084dd18026b" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84a18b1f-5f9f-4e2b-87cd-c437bdf4d278" as $cycler { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn;
+  }
+}
+
+actions {
+  A activate $cycler ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "12"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.INV.crusading-knight",
+    "set.INV.crusading-knight-black-block",
+    "set.INV.crusading-knight-white-block"
+  ]
 }

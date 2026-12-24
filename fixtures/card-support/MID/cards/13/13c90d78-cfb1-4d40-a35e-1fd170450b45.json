@@ -5,8 +5,14 @@
   "collector_numbers": [
     "68"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.MID.overwhelmed-archivist",
+    "set.MID.overwhelmed-archivist-cost"
+  ]
 }

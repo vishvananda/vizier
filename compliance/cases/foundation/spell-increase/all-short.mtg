@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.spell_increase.all_short";
+case = "One mana cannot cast Sol Ring under Sphere of Resistance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spell-increase"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  card oracle "09c96077-3804-4f12-a613-5bebc5e0413f" as $source { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $spell { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $spell;
+}

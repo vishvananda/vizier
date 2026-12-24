@@ -5,8 +5,14 @@
   "collector_numbers": [
     "212"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.ZNR.taunting-arbormage",
+    "set.ZNR.taunting-arbormage-lure",
+    "set.ZNR.taunting-arbormage-one-blocker"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.biomechan-engineer";
+case = "Engineer makes a Lander on entry and for eight draws two and makes one Robot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Biomechan Engineer"];
+covers = ["603.6a", "111.10", "602.2b", "121.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 8 };
+  mana B = {};
+  card oracle "b395925b-2456-454e-9262-3b55c9f2799a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $left; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

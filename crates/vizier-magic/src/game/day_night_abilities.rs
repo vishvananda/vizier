@@ -133,19 +133,19 @@ pub(super) fn collect(
         let Some(controller) = current.controller else {
             continue;
         };
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| pack.catalog().ability(*id))
+        for ability in query
+            .ability_instances(*source, &current.abilities, |ability| {
+                ability
+                    .trigger
+                    .as_ref()
+                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::DayNightChanged))
+            })
+            .map_err(|_| EngineFault::Characteristics)?
         {
             if ability
                 .active_zones
                 .zones
                 .contains(&AbilityZone::Battlefield)
-                && ability
-                    .trigger
-                    .as_ref()
-                    .is_some_and(|trigger| trigger.observes(TriggerEventKind::DayNightChanged))
             {
                 output.push(ObservedTrigger {
                     address: query.address(),
@@ -157,6 +157,16 @@ pub(super) fn collect(
                 });
             }
         }
+    }
+    for watcher in super::graveyard_watchers::watching(query, TriggerEventKind::DayNightChanged)? {
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: watcher.ability.clone(),
+            source: watcher.source,
+            controller: watcher.controller,
+            caused_by: event.sequence,
+            captured: Vec::new(),
+        });
     }
     Ok(())
 }

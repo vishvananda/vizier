@@ -43,6 +43,40 @@ fn apply_active_contribution(
                 current,
             ));
         }
+        StaticOperation::GrantActivatedAbilitiesFromSet { except_mana, .. }
+            if phase == Phase::Ability && !query.lending =>
+        {
+            return super::static_borrowed::apply(
+                query,
+                object,
+                current,
+                contribution.source,
+                contribution.value,
+                *except_mana,
+            );
+        }
+        StaticOperation::SetCreatureTypesFromSet { add } if phase == Phase::LandType => {
+            return super::static_borrowed_types::apply(
+                query,
+                object,
+                current,
+                contribution.source,
+                contribution.value,
+                *add,
+            );
+        }
+        StaticOperation::GrantKeywordsFromSet { families }
+            if phase == Phase::Ability && !query.lending =>
+        {
+            return super::static_borrowed_keywords::apply(
+                query,
+                object,
+                current,
+                contribution.source,
+                contribution.value,
+                *families,
+            );
+        }
         StaticOperation::GrantActivatedAbilitiesFromLandCardsInGraveyards
             if phase == Phase::Ability =>
         {
@@ -71,6 +105,18 @@ fn apply_active_contribution(
                 current,
                 *selected_types,
                 *subtype,
+                *type_change,
+            );
+        }
+        StaticOperation::ChangeToSourceChosenSubtype { land, type_change }
+            if phase == Phase::LandType =>
+        {
+            return super::effect_card_types::apply_source_chosen_subtype(
+                state,
+                catalog,
+                contribution.source,
+                current,
+                *land,
                 *type_change,
             );
         }
@@ -178,6 +224,9 @@ fn apply_active_contribution(
             return material_abilities::apply(query, object, current, contribution);
         }
         StaticOperation::GrantActivatedAbilitiesFromAllGraveyards
+        | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
+        | StaticOperation::GrantKeywordsFromSet { .. }
+        | StaticOperation::SetCreatureTypesFromSet { .. }
         | StaticOperation::GrantActivatedAbilitiesFromLinkedExile
         | StaticOperation::GrantActivatedAbilitiesFromCraftedExile => {}
         StaticOperation::ModifyAttachedPowerToughnessHalfControllerBasicLands(land_type)
@@ -197,6 +246,22 @@ fn apply_active_contribution(
             if phase == Phase::Modifier =>
         {
             return super::selected_count::apply(query, current, contribution.source, operation);
+        }
+        StaticOperation::ModifyPowerToughnessByValue {
+            power,
+            toughness,
+            fixed_power,
+            fixed_toughness,
+        } if phase == Phase::Modifier => {
+            let delta = PowerToughnessDelta {
+                power: CheckedI64::new(*power),
+                toughness: CheckedI64::new(*toughness),
+            };
+            let fixed = PowerToughnessDelta {
+                power: CheckedI64::new(*fixed_power),
+                toughness: CheckedI64::new(*fixed_toughness),
+            };
+            return value_scaled::apply(query, current, contribution, delta, fixed);
         }
         operation @ StaticOperation::ModifyPowerToughnessByCount { .. }
             if phase == Phase::Modifier =>

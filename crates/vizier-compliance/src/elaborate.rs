@@ -965,7 +965,7 @@ mod tests {
             .iter()
             .flat_map(|pool| &pool.units)
             .map(|unit| {
-                assert_eq!(unit.expires(), proto::ManaExpiry::Never);
+                assert_eq!(unit.expires(), proto::ManaExpiry::Step);
                 unit.source.as_deref().expect("declared mana source")
             })
             .collect::<BTreeSet<_>>();

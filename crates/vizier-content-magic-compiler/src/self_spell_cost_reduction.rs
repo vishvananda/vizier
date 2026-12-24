@@ -6,9 +6,6 @@ use vizier_rules::{Program, RestrictionKind};
 pub enum Basis {
     Bargained,
     ControllerAttacked,
-    ControlledColors,
-    GraveyardCreatures,
-    Party,
     TargetsSource,
     TargetsTappedCreature,
 }
@@ -17,11 +14,6 @@ pub(crate) fn program(amount: u32, basis: Basis) -> Program {
     let restriction = match basis {
         Basis::Bargained => RestrictionKind::SelfSpellCostReductionIfBargained,
         Basis::ControllerAttacked => RestrictionKind::SelfSpellCostReductionIfControllerAttacked,
-        Basis::ControlledColors => return vizier_content_magic::vivid::cost(amount),
-        Basis::GraveyardCreatures => {
-            return vizier_content_magic::static_cost_graveyard::cost(amount);
-        }
-        Basis::Party => return vizier_content_magic::party::cost(amount),
         Basis::TargetsSource => RestrictionKind::SpellCostReductionWhenTargetingSource,
         Basis::TargetsTappedCreature => {
             RestrictionKind::SelfSpellCostReductionIfTargetsTappedCreature
@@ -48,9 +40,6 @@ pub(crate) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
             crate::semantic_tag::mana::EFFECT_SELF_SPELL_COST_REDUCTION_IF_BARGAINED,
         ),
         Basis::ControllerAttacked => hash.tag(250),
-        Basis::ControlledColors => hash.bytes(b"cost.self-per-controlled-color-v1"),
-        Basis::GraveyardCreatures => hash.bytes(b"cost.self-per-graveyard-creature-v1"),
-        Basis::Party => hash.bytes(b"cost.self-per-party-creature-v1"),
         Basis::TargetsSource => hash.tag(248),
         Basis::TargetsTappedCreature => hash.bytes(b"cost.self-if-targets-tapped-creature-v1"),
     }

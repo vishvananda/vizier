@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.slash-reptile-rampager-attack";
+case = "Slash attacking creates a red 2/2 Mutant token, whose entering deals two damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Slash, Reptile Rampager"];
+covers = ["508.1m", "603.2", "111.4", "120.3a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8abff7b5-fe27-46bd-b951-b5d9f93f3a14" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

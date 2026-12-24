@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.fierce-guardianship-creature";
+case = "Fierce Guardianship cannot target a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Fierce Guardianship"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d09c9cba-fdd2-479b-ad5d-d05181c3e3f9" as $card { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $boss { owner = B; controller = B; zone = battlefield; commander = B; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B cast $card targeting $spell choosing { mode_group 1 = [mode 2]; };
+}

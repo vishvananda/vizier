@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M10.prized-unicorn-every-blocker";
+case = "Every creature of the defending player that is able to block Prized Unicorn blocks it, and a tapped creature does not have to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Prized Unicorn"];
+covers = ["509.1c", "509.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "766787ef-654a-4544-b5d7-d2f96949edf1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$bear -> $card, $thop -> $card];
+  A assign combat_damage from $card = [$bear: 2, $thop: 0];
+}

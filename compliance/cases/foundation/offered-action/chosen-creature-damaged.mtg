@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.offered_action.chosen_creature_damaged";
+case = "Damage to another creature that the controller chooses pays for a draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "optional-cost", "resolution-choice", "boundary:recipient-root-order", "persistence:offered-action-chosen-creature-damaged"];
+covers = ["118.12", "120.3", "608.2c", "608.2d"];
+
+state {
+  mana A = { black: 1, colorless: 3 };
+  card oracle "dda70e25-b3c5-444d-9dff-1366771bf881" as $guardian { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $guardian hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $guardian choice 0 = true;
+  checkpoint;
+  A choose for $guardian choice 0 = [$own];
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DSK.twitching-doll";
+case = "Twitching Dolls add mana and get nest counters, and one with two counters makes two Spiders with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Twitching Doll"];
+covers = ["605.1a", "602.2b", "111.3", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd6e1967-237a-41f6-bbf4-2c869f9447c8" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd6e1967-237a-41f6-bbf4-2c869f9447c8" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd6e1967-237a-41f6-bbf4-2c869f9447c8" as $nest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"nest": 1, "+1/+1": 1}; }
+  card oracle "eaa6b294-ac66-4fe2-b694-97b0a04f7be1" as $bovine { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "998484cc-fefc-4da5-9987-5d6e89599c34" as $dryads { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+}
+
+actions {
+  A activate $nest ability printed 2;
+  A cast $bolt targeting B;
+  A cast $dryads;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bovine] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $bovine];
+}

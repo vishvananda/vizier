@@ -6,8 +6,14 @@
     "243",
     "393"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.AFR.eye-of-vecna",
+    "set.AFR.eye-of-vecna-decline"
+  ]
 }

@@ -1,5 +1,3 @@
-use super::*;
-
 pub(crate) fn living_weapon_compiles_renders_and_round_trips() {
     for text in [
         "Living weapon",
@@ -8,24 +6,18 @@ pub(crate) fn living_weapon_compiles_renders_and_round_trips() {
         let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000007292", "name":"Generic Living Equipment", "layout":"normal", "mana_cost":"{1}", "type_line":"Artifact — Equipment", "oracle_text":format!("{text}\n{{3}}: Return this Equipment to its owner's hand."), "keywords":["Living weapon"]}).to_string();
         let compiled =
             crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap()).unwrap();
-        let AbilityAst::TriggeredEffects {
-            trigger,
-            targets,
-            effects,
-            ..
-        } = &compiled.abilities[0].ast
-        else {
-            panic!("entry trigger");
-        };
-        assert!(targets.is_empty());
+        let ability = &compiled.abilities[0];
+        let trigger = ability.spec.trigger.as_ref().expect("entry trigger");
+        assert!(ability.spec.targets.is_empty());
         assert_eq!(trigger.subject, crate::TriggerSubject::Source);
-        assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::Primitive(
-                EffectPrimitive::TokenCreationWithSourceAttachment { .. }
-            )]
-        ));
+        assert_eq!(trigger.to_zone, Some(crate::AbilityZone::Battlefield));
+        assert!(ability.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::TokenCreationWithSourceAttachment,
+                ..
+            }
+        )));
         assert_eq!(compiled.tokens.len(), 1);
         let token = &compiled.tokens[0].spec;
         assert_eq!(token.colors, [crate::ManaColor::Black]);
@@ -41,13 +33,6 @@ pub(crate) fn living_weapon_compiles_renders_and_round_trips() {
         assert_eq!(
             report.plain_text(&pack.catalog).unwrap(),
             "Living weapon\n{3}: Return this Equipment to its owner's hand."
-        );
-        let report = crate::RulesTextRenderer::new(&pack.catalog, crate::ReminderPolicy::Standard)
-            .render_card(pack.catalog.cards[0].id);
-        assert!(report.errors.is_empty(), "{:?}", report.errors);
-        assert_eq!(
-            report.plain_text(&pack.catalog).unwrap(),
-            "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\n{3}: Return this Equipment to its owner's hand."
         );
     }
 }

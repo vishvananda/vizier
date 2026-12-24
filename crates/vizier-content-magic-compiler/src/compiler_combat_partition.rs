@@ -5,59 +5,21 @@ use vizier_rules::{
     Program, ProgramKind, ProposalKind, Register, ValueType,
 };
 
-use crate::ability_spec::{EffectSpec, SpellEffectSpec, TriggerSpec};
+use crate::ability_spec::EffectSpec;
 use crate::compiler_continuous_effect::duration_kind;
 use crate::semantic_tag::combat::EFFECT_DEAL_POWER_DAMAGE_TO_TARGET_AND_PREVENT_COMBAT_DAMAGE;
 use crate::semantic_tag::procedures::{
     EFFECT_PARTITION_DEFENDERS_AND_RESTRICT_BLOCKS,
     EFFECT_REPLACE_BLOCK_DECLARATION_WITH_RANDOM_PILES,
 };
-use crate::{
-    AbilityAst, CounterKind, SourceTapCondition, TargetSpecPredicate, TriggerControllerScope,
-    TriggerEventKind, TriggerSubject,
-};
+use crate::{CounterKind, TriggerEventKind, TriggerSubject};
 
 #[path = "compiler_unblocked_damage.rs"]
 mod unblocked_optional_damage;
 pub(super) use unblocked_optional_damage::lower_effect as lower_unblocked_optional_damage;
 pub(crate) use unblocked_optional_damage::{
-    attached as attached_unblocked_damage, damage_amount as unblocked_damage_amount,
-    source as source_unblocked_damage,
+    damage_amount as unblocked_damage_amount, target_predicate as unblocked_damage_target,
 };
-pub(crate) fn targeted_unblocked_counter(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            vec![crate::ability_spec::one(
-                TargetSpecPredicate::SourceControllerPermanentTypes(vec![
-                    crate::PermanentType::Creature,
-                ]),
-            )],
-            delayed_source_counter_effects(CounterKind::Cube),
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.delayed_targeted_unblocked_counter",
-        "combat.delayed_targeted_unblocked_counter",
-    )
-}
-
-pub(super) fn delayed_source_counter_effects(counter: CounterKind) -> Vec<EffectSpec> {
-    vec![
-        EffectSpec::CreateRuleEffect {
-            rule: vizier_rules::CapturedRuleKind::AssignsNoCombatDamage,
-            recipient: crate::EffectRecipient::Target,
-            duration: crate::EffectDuration::UntilEndOfTurn,
-        },
-        EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters {
-            optional: false,
-            counter: Some(counter),
-            amount: crate::CounterChangeAmount::Fixed(1),
-            recipient: crate::EffectRecipient::Source,
-        }),
-    ]
-}
 
 pub(super) fn delayed_source_counter(effects: &[EffectSpec]) -> Option<CounterKind> {
     let [
@@ -77,73 +39,6 @@ pub(super) fn delayed_source_counter(effects: &[EffectSpec]) -> Option<CounterKi
         return None;
     };
     Some(*counter)
-}
-
-pub(super) fn labeled_defender_partition() -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(TriggerSpec {
-                event: TriggerEventKind::AttackersDeclared,
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                additional_events: Vec::new(),
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: None,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::SourceController,
-                exclude_source: false,
-                subject: TriggerSubject::Any,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            }),
-            active_zones: vec![crate::AbilityZone::Battlefield],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::PartitionDefendersAndRestrictBlocks],
-            duration: None,
-        },
-        "trigger.ordered_effects",
-        "combat.left_right_partition",
-    )
-}
-
-pub(super) fn random_block_assignment() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::ReplaceBlockDeclarationWithRandomPiles],
-            None,
-        ),
-        "spell.ordered_effects",
-        "combat.random_pile_assignment",
-    )
-}
-
-pub(crate) fn delayed_unblocked_power_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::DealPowerDamageToTargetAndPreventCombatDamage],
-            duration: Some(crate::EffectDuration::UntilEndOfTurn),
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.delayed_attacker_unblocked_power_damage",
-        "combat.delayed_attacker_unblocked_power_damage",
-    )
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
@@ -406,10 +301,9 @@ mod tests {
             } else {
                 assert_eq!(card.coverage.status, crate::CoverageStatus::Parsed);
                 assert!(
-                    card.abilities[0]
-                        .program
-                        .operations
+                    card.abilities
                         .iter()
+                        .flat_map(|ability| &ability.program.operations)
                         .any(|operation| {
                             matches!(
                                 operation,

@@ -4,9 +4,11 @@ use super::{
     AnalysisHandle, BTreeMap, InFlightAction, InFlightStage, InFlightSubject, LastKnownId,
     MagicCommandMeta, MagicEngine, MagicOutcome, ObjectId, PendingTargetGroup, PlayerId,
     SemanticObjectReference, SemanticPendingTargets, SemanticReferenceGraph,
-    SemanticReferenceTarget, SimulationError, StackChoices, Target, pending_meta,
-    reconstruct_pending_announcement, record_pending, restore_cast_form, restore_subject,
+    SemanticReferenceTarget, SimulationError, StackChoices, Target, entry_question_subject,
+    pending_meta, reconstruct_pending_announcement, record_pending, restore_cast_form,
+    restore_subject,
 };
+use crate::game::TargetGroupRelation;
 use crate::{SemanticTargetChoicePurpose as Purpose, game::in_flight::PlayerChoicePurpose};
 
 pub(super) fn restore(
@@ -20,6 +22,11 @@ pub(super) fn restore(
 ) -> Result<(), SimulationError> {
     use SimulationError as Error;
     let subject = restore_subject(engine, graph, bindings, targets.subject)?;
+    let subject = if targets.purpose.asks_entry_question() {
+        entry_question_subject(engine, subject)
+    } else {
+        subject
+    };
     let authority =
         crate::game::controlled_play::cast_authority(engine, subject, targets.decision_player)
             .or_else(|| engine.decision_authority(targets.decision_player));
@@ -79,18 +86,34 @@ pub(super) fn restore(
                     .iter()
                     .map(|partition| partition.iter().map(&bind_target).collect())
                     .collect::<Result<_, Error>>()?,
+                relations: group
+                    .relations
+                    .iter()
+                    .map(|relation| {
+                        Ok(TargetGroupRelation {
+                            rule: relation.rule,
+                            members: relation
+                                .members
+                                .iter()
+                                .map(|(member, values)| Ok((bind_target(member)?, values.clone())))
+                                .collect::<Result<_, Error>>()?,
+                        })
+                    })
+                    .collect::<Result<_, Error>>()?,
             })
         })
         .collect::<Result<Vec<_>, Error>>()?;
     let mut meta = pending_meta(engine, targets.command_player);
-    if matches!(
-        targets.purpose,
-        Purpose::EntryDefender | Purpose::EntryAura { .. } | Purpose::CounterDistribution
-    ) && matches!(subject, InFlightSubject::ResolutionAbility(_))
+    if (targets.purpose.asks_entry_question()
+        || matches!(
+            targets.purpose,
+            Purpose::EntryAura { .. } | Purpose::CounterDistribution
+        ))
+        && matches!(subject, InFlightSubject::ResolutionAbility(_))
     {
         meta.origin = crate::game::CommandOrigin::System;
     }
-    if targets.purpose != Purpose::EntryDefender
+    if !targets.purpose.asks_entry_question()
         && (!targets.entry_integers.is_empty()
             || !targets.entry_defenders.is_empty()
             || !targets.entry_values.is_empty())
@@ -118,15 +141,23 @@ pub(super) fn restore(
     engine
         .validate_in_flight()
         .map_err(|_| Error::InvalidObservation)?;
+    // Both entry questions take one target, so validation alone does not tell
+    // them apart.
+    if targets.purpose.asks_entry_question()
+        && crate::game::resolution_evaluation::entry_host_pending(engine)
+            .map_err(|_| Error::InvalidObservation)?
+            != (targets.purpose == Purpose::EntryHost)
+    {
+        return Err(Error::InvalidObservation);
+    }
     let cursor = engine.in_flight.as_ref().ok_or(Error::InvalidObservation)?;
     let division = match &cursor.stage {
         InFlightStage::Targets { choices, .. } => {
             if targets.purpose == Purpose::CounterDistribution {
                 crate::game::resolution_evaluation::counter_distribution::total(cursor)
-            } else if matches!(
-                targets.purpose,
-                Purpose::EntryDefender | Purpose::EntryAura { .. }
-            ) {
+            } else if targets.purpose.asks_entry_question()
+                || matches!(targets.purpose, Purpose::EntryAura { .. })
+            {
                 None
             } else {
                 engine.target_division_total(subject, choices)
@@ -182,6 +213,7 @@ fn restore_cursor(
         targets.purpose,
         Purpose::Targets
             | Purpose::EntryDefender
+            | Purpose::EntryHost
             | Purpose::EntryAura { .. }
             | Purpose::CounterDistribution
     ) {
@@ -198,6 +230,7 @@ fn restore_cursor(
                 | InFlightSubject::PlayLand(_)
                 | InFlightSubject::TurnUntap(_)
                 | InFlightSubject::TriggerPlacement(_)
+                | InFlightSubject::ReturnEntry(_)
                 | InFlightSubject::TurnBoundary
                 | InFlightSubject::CombatDamage
                 | InFlightSubject::CombatDamageAssignment
@@ -230,7 +263,7 @@ fn restore_cursor(
             );
             cursor.refresh_hash();
         }
-        if targets.purpose == Purpose::EntryDefender {
+        if targets.purpose.asks_entry_question() {
             let defenders = targets
                 .entry_defenders
                 .iter()
@@ -316,12 +349,14 @@ fn restore_cursor(
     let purpose = match targets.purpose {
         Purpose::Gift => PlayerChoicePurpose::Gift(choices),
         Purpose::TargetChooser => PlayerChoicePurpose::TargetChooser(choices),
+        Purpose::ModeChooser => PlayerChoicePurpose::ModeChooser(choices),
         Purpose::ResolutionNumber => PlayerChoicePurpose::ResolutionNumber(choices),
         Purpose::ResolutionOpponent if choices == StackChoices::default() => {
             PlayerChoicePurpose::ResolutionOpponent
         }
         Purpose::Targets
         | Purpose::EntryDefender
+        | Purpose::EntryHost
         | Purpose::EntryAura { .. }
         | Purpose::CounterDistribution
         | Purpose::ResolutionOpponent => {

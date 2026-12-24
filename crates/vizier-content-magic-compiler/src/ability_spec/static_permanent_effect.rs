@@ -18,11 +18,17 @@ pub enum StaticPermanentEffect {
     AddColor(ManaColor),
     GrantActivatedAbilitiesFromLandCardsInGraveyards,
     AddSourceChosenColorToAllObjects,
+    SourceChosenSubtype {
+        land: bool,
+        type_change: CardTypeChangeMode,
+    },
     SetSourceChosenColor,
     SetBasePowerToughness {
         power: i64,
         toughness: i64,
     },
+    SetBasePower(i64),
+    SetBaseToughness(i64),
     ModifyPowerToughness {
         power: i64,
         toughness: i64,
@@ -72,6 +78,13 @@ pub enum StaticPermanentEffect {
     RestrictAttackUnlessControllerPays {
         generic_cost: u32,
     },
+    /// An attack on the source's controller or their planeswalkers costs
+    /// generic mana.
+    RestrictAttackOfSourceControllerUnlessPaid {
+        generic_cost: u32,
+        player: bool,
+        planeswalkers: bool,
+    },
     RestrictTargetingByColor {
         origin: crate::StaticTargetingOrigin,
         color: ManaColor,
@@ -98,4 +111,5 @@ pub enum StaticPermanentEffect {
     RestrictControllerSpellCastingByPermanentType(PermanentType),
     GrantChosenLandTypeLandwalk,
     GrantChosenSnowLandTypeLandwalk,
+    RestrictAttackOfSourceControllerOrPlaneswalkers,
 }

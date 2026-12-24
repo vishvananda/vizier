@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.AFR.you-hear-something-on-watch";
+case = "Set Off Traps deals five damage to the attacker and Rouse the Party pumps only the creatures of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "You Hear Something on Watch"];
+covers = ["700.2", "601.2b", "120.3e", "611.2a", "506.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55d94c09-b6aa-4af5-923a-b4efc2a245df" as $trap { owner = A; zone = hand; }
+  card oracle "55d94c09-b6aa-4af5-923a-b4efc2a245df" as $rouse { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p0 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A cast $trap hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$crab]; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $rouse hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+}

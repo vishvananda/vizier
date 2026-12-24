@@ -14,7 +14,8 @@ template {
 
 state {
   player B { life = 20; }
-  mana A = { black: 1, colorless: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card @tramper as $tramper {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

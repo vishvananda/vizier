@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::MagicEngine;
+use super::query::RulesQuery;
 use crate::state::{
     CombatState, DefenderRef, DesignationKindId, DesignationOccurrenceId, DesignationState,
     Duration, MagicEventKind, PhaseKind, RuleTag, RulesSource, StepKind, TurnIdRef, TypedValue,
@@ -12,16 +13,22 @@ use vizier_core::PlayerId;
 pub(crate) const ATTACKED_DESIGNATION: DesignationKindId = DesignationKindId(24);
 pub(crate) const RULE: RuleTag = RuleTag(508_001);
 
+#[cfg(test)]
 pub(super) fn allows(engine: &MagicEngine, player: PlayerId) -> bool {
-    let flow = engine.active_flow();
+    attacked_this_step(&engine.rules_query(), player)
+}
+
+/// Whether this is the declare attackers step and `player` was attacked.
+pub(super) fn attacked_this_step(query: &RulesQuery<'_>, player: PlayerId) -> bool {
+    let flow = query.active_flow();
     let scope = TurnIdRef {
-        game: engine.state.active_game_id(),
-        flow: engine.active_flow_id(),
+        game: query.active_game().id,
+        flow: query.active_flow_id(),
         turn: flow.turn.turn,
     };
     flow.turn.phase == PhaseKind::Combat
         && flow.turn.step == Some(StepKind::DeclareAttackers)
-        && engine.player(player).is_some_and(|state| {
+        && query.player(player).is_some_and(|state| {
             state.designations.iter().any(|record| {
                 record.kind == ATTACKED_DESIGNATION
                     && record.value == TypedValue::Bool(true)

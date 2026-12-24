@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.history3.dinosaur_dealt_damage_this_way";
+case = "A trigger reads whether the permanent that it dealt damage is a Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["120.3", "603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b3fe2f61-c58e-4ebc-a5e3-99d6b6f62caf" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $maw { owner = A; zone = hand; }
+  mana A = { green: 3, colorless: 3 };
+}
+
+actions {
+  A cast $maw;
+  A pass priority;
+  B pass priority;
+}

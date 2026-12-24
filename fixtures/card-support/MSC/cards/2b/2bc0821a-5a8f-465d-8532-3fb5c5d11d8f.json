@@ -6,8 +6,15 @@
     "116",
     "457"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.count_equipment_on_the_host",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.MSC.unstable-molecule-suit",
+    "set.MSC.unstable-molecule-suit-commander",
+    "set.MSC.unstable-molecule-suit-noncommander"
+  ]
 }

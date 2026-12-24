@@ -26,6 +26,16 @@ pub(crate) fn earthbend_oracle_forms_compile_render_and_artifact_round_trip() {
             "oracle_text":oracle, "power": if kind.starts_with("Creature") {Some("1")} else {None},
             "toughness": if kind.starts_with("Creature") {Some("1")} else {None}, "keywords":["Earthbend"] }).to_string();
         let card = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+        let delayed = card
+            .abilities
+            .iter()
+            .find(|ability| ability.mechanic_id == "internal.earthbend_return")
+            .expect("earthbend return");
+        assert!(!delayed.intrinsic);
+        assert_eq!(
+            delayed.trigger_captures.as_deref(),
+            Some([crate::TriggerCapture::ZoneChangeSuccessor].as_slice())
+        );
         if oracle.starts_with("Whenever another Ally") {
             let trigger = card.abilities[0]
                 .spec
@@ -49,6 +59,7 @@ pub(crate) fn earthbend_oracle_forms_compile_render_and_artifact_round_trip() {
         let rendered = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
-        assert_eq!(rendered.plain_text(catalog).unwrap(), oracle);
+        let stripped = crate::compiler_reminder::strip(oracle).unwrap();
+        assert_eq!(rendered.plain_text(catalog).unwrap(), stripped.trim_end());
     }
 }

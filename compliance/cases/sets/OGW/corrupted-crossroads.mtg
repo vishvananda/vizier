@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OGW.corrupted-crossroads";
+case = "Five Crossroads pay one life each for the five colors to cast devoid spells, and a sixth makes colorless";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Corrupted Crossroads"];
+covers = ["605.1a", "106.6", "119.4", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6276a985-7630-476d-a94f-6c6adc88f6c4" as $c5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55187899-c445-48e9-80b9-235eaf42f803" as $vestige { owner = A; zone = hand; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $c1 ability printed 2 producing white;
+  A activate $c2 ability printed 2 producing blue;
+  A activate $c3 ability printed 2 producing green;
+  A cast $vestige;
+  A cast $drone;
+}

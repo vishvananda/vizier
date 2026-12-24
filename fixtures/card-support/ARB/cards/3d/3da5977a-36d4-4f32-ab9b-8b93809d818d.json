@@ -5,8 +5,15 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.ARB.time-sieve",
+    "set.ARB.time-sieve-four",
+    "set.ARB.time-sieve-legal"
+  ]
 }

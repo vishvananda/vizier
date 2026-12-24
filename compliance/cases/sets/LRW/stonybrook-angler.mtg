@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LRW.stonybrook-angler";
+case = "One Stonybrook Angler taps an untapped creature and another untaps a tapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Stonybrook Angler"];
+covers = ["602.2b", "701.26a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d29d28c8-4ba9-4fcc-b0d7-5d7b3de89b82" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d29d28c8-4ba9-4fcc-b0d7-5d7b3de89b82" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $theirs;
+  A choose for $card choice 0 = tap;
+  A activate $second ability printed 1 targeting $mine;
+  A choose for $second choice 0 = untap;
+}

@@ -62,6 +62,14 @@ pub const SOURCE_COMBAT_DAMAGE_PREVENTION_PREDICATE: PredicateId = PredicateId(1
 /// nothing could prevent.
 pub const CANT_PREVENT_OR_REDIRECT_DAMAGE_TO_OBJECT: RuleTag = RuleTag(61);
 pub const EXILE_DAMAGED_BY_SOURCE_INSTEAD_OF_DYING: RuleTag = RuleTag(59);
+/// No damage can be prevented (rule 615.12). It names no object and no player.
+pub const DAMAGE_CANT_BE_PREVENTED: RuleTag = RuleTag(615_012);
+/// The damage of the source of the effect can't be prevented (rule 615.12).
+pub const SOURCE_DAMAGE_CANT_BE_PREVENTED: RuleTag = RuleTag(615_013);
+pub const EXILE_DYING_CREATURES: RuleTag = RuleTag(614_633);
+pub const EXILE_DYING_OPPOSING_CREATURES: RuleTag = RuleTag(614_634);
+pub const EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING: RuleTag = RuleTag(614_635);
+pub const EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD: RuleTag = RuleTag(614_636);
 pub const FLYING_CREATURE_DAMAGE_PREVENTION_PREDICATE: PredicateId = PredicateId(17);
 pub const CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE: PredicateId = PredicateId(18);
 /// Prevents damage dealt by one captured object to any recipient.
@@ -71,6 +79,9 @@ pub const ATTACKING_CREATURE_WITHOUT_FLYING_DAMAGE_PREVENTION_PREDICATE: Predica
     PredicateId(21);
 pub const CHOSEN_SOURCE_DAMAGE_REDIRECTION_TO_TARGET_PREDICATE: PredicateId = PredicateId(23);
 pub const TARGET_DAMAGE_REDIRECTION_TO_SOURCE_PREDICATE: PredicateId = PredicateId(22);
+/// A damage effect that a resolution creates: its captured values name the
+/// damage, what happens instead, both sides and one rider.
+pub const CREATED_DAMAGE_EFFECT_PREDICATE: PredicateId = PredicateId(30);
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EffectState<
@@ -122,15 +133,24 @@ impl EffectState {
         (target == captured).then_some((*target, player))
     }
 
+    /// The one source that a damage effect names. The effect follows a
+    /// permanent spell to the permanent that it becomes (rule 400.7c).
     pub(in crate::state) fn chosen_damage_source_mut(&mut self) -> Option<&mut ObjectReference> {
         let predicate = match &self.kind {
             EffectKind::Prevention(value) => value.predicate,
             EffectKind::Replacement(value) => value.predicate,
             _ => None,
         }?;
+        // A general damage effect captures its source after four numbers.
+        let slot = if predicate == CREATED_DAMAGE_EFFECT_PREDICATE {
+            4
+        } else {
+            1
+        };
         if !matches!(
             predicate,
-            CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
+            CREATED_DAMAGE_EFFECT_PREDICATE
+                | CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
                 | CHOSEN_SOURCE_OBJECT_DAMAGE_PREVENTION_PREDICATE
                 | CHOSEN_SOURCE_DAMAGE_PREVENTION_TO_TARGET_PREDICATE
                 | FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
@@ -143,7 +163,7 @@ impl EffectState {
         ) {
             return None;
         }
-        match self.captured.get_mut(1)? {
+        match self.captured.get_mut(slot)? {
             TypedValue::Object(reference) => Some(reference),
             _ => None,
         }
@@ -232,6 +252,9 @@ pub struct PreventionEffect {
 /// A resolved ability granting protection from the captured five-color mask.
 pub const CAPTURED_COLOR_PROTECTION: RuleTag = RuleTag(116_008);
 pub(crate) const REPLACEABLE_TOP_EXILE_GRANT: RuleTag = RuleTag(116_009);
+/// A permission that a resolution gives for one card. With a duration of
+/// its source, it lasts while its player controls that source.
+pub(crate) const PLAY_GRANTED_CARD: RuleTag = RuleTag(116_012);
 pub const GOAD_REQUIREMENT: RuleTag = RuleTag(7015);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -306,6 +329,18 @@ pub enum Duration<
     /// Ends at the start of this object's current controller's next untap step.
     UntilControllerUntap(O),
     WhileSource(O),
+    /// Rule 611.2b: while the effect's controller controls this object. The
+    /// state-based pass removes the effect once it stops; it does not start
+    /// again.
+    WhileSourceControlled(O),
+    /// Rule 611.2a: applies only during this player's first turn after the
+    /// one that created the effect, and ends with it.
+    DuringNextTurn {
+        game: G,
+        flow: F,
+        player: PlayerId,
+        created_during: U,
+    },
     /// CR 702.94b: the revealed incarnation and its linked waiting/stack trigger.
     MiracleReveal {
         source: O,
@@ -347,6 +382,9 @@ pub enum RelationKind {
     Creator,
     CombatOpponent,
     CombatBandmate,
+    /// Only in last known information: the player or team that the creature
+    /// was attacking (rule 508.1b).
+    CombatAttacking,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

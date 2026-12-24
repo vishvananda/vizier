@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.mask-of-the-jadecrafter";
+case = "The unearthed Mask is sacrificed for an X of two, makes a 2/2 Golem and is exiled instead of going to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Mask of the Jadecrafter"];
+covers = ["702.84a", "602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b1870fff-b87e-434e-8d4c-d9e60f7f4284" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 1 choosing { variable x = 2; };
+}

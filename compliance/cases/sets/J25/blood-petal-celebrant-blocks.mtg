@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.blood-petal-celebrant-blocks";
+case = "A blocking Celebrant has no first strike, dies with the attacker and leaves a Blood token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Blood Petal Celebrant"];
+covers = ["611.3a", "510.2", "603.6c", "111.10g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "219cf182-0942-4569-91e9-9bc9bb1d06d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+}

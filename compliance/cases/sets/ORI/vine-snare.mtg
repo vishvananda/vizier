@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ORI.vine-snare";
+case = "Vine Snare prevents the combat damage of creatures with power four or less but not of a power five creature or noncombat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Vine Snare"];
+covers = ["615.1a", "510.1", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f3303d45-b3ee-4389-8172-d9ffa8bf251b" as $card { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a72f9437-d652-4a64-99df-a307a6dd9a0d" as $five { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $pinger ability printed 1 targeting B;
+  A attack [$four, $five] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $five];
+}

@@ -8,30 +8,6 @@ use vizier_rules::{
 
 use crate::{AbilityKind, EffectRecipient, EffectSpec, ObjectSetSelector, PermanentSetColor};
 
-pub(super) fn untap_controlled_creatures(
-    selector: ObjectSetSelector,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    let mechanic = if selector.color.is_none() {
-        "permanent.untap_controlled_creatures"
-    } else {
-        "permanent.untap_object_set"
-    };
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::SetChosenObjectsTapped {
-                tapped: Some(false),
-                selector: Some(selector),
-                combat_roles: Vec::new(),
-                restrict_next_untap: false,
-            }],
-            None,
-        ),
-        "spell.untap_color_creatures",
-        mechanic,
-    )
-}
-
 pub(super) fn creature_selector(
     color: Option<crate::ManaColor>,
     controller: Option<EffectRecipient>,

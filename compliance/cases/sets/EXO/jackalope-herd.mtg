@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EXO.jackalope-herd";
+case = "Jackalope Herd returns to its owners hand when its controller casts a spell, and the opponents Herd stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Jackalope Herd"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bcc8ce61-a881-42be-ab2c-64351d17f9f8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcc8ce61-a881-42be-ab2c-64351d17f9f8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $crypt;
+}

@@ -1,0 +1,10 @@
+legal;
+$first.phased_out = false;
+$second.phased_out = false;
+$spare1.zone = A.graveyard;
+$spare2.zone = A.graveyard;
+$kept.zone = A.hand;
+A.cards_drawn = 2;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

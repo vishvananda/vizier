@@ -127,8 +127,8 @@ mod integration_tests {
                 "oracle_text":text
             })
             .to_string();
-            let card =
-                crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap()).unwrap();
+            let card = crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap())
+                .unwrap_or_else(|error| panic!("compile {text:?}: {error:?}"));
             let evidence = crate::draft_evidence(&[card]).unwrap();
             let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();
             let pack = crate::load_cardpack(&bytes).unwrap();

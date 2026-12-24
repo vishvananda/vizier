@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.mana.sacrifice_mana_one_color";
+case = "All three units from a sacrificed Forest can have the same color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "activated-ability", "mana-choice", "sacrifice"];
+covers = ["106.1b", "118.3", "602.2b", "605.3b", "701.21a"];
+
+state {
+  mana A = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "08a01139-1b1e-4a32-bb00-3a9660cce1ef" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = A; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $first { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $second { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 1 choosing {
+    mode_group 1 = [mode 1];
+    sacrifice = $forest;
+  };
+  A cast $first;
+  A cast $second;
+  A cast $third;
+}

@@ -24,7 +24,7 @@ pub(super) fn project_hand_action(
     if spend_mana(
         pool,
         &[ManaRequirement::Generic(CheckedI64::new(2))],
-        &crate::game::mana::ManaSpendKind::Other,
+        &crate::game::mana::ManaSpendKind::Foretell,
         &engine.mana_spend_permissions(viewer),
         engine.unlimited_mana_for(viewer),
     )

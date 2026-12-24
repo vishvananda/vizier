@@ -5,8 +5,19 @@
   "collector_numbers": [
     "590"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.MSC.doctor-spectrum",
+    "set.MSC.doctor-spectrum-block",
+    "set.MSC.doctor-spectrum-counters",
+    "set.MSC.doctor-spectrum-defender",
+    "set.MSC.doctor-spectrum-destroy",
+    "set.MSC.doctor-spectrum-noattack",
+    "set.MSC.doctor-spectrum-unblocked"
+  ]
 }

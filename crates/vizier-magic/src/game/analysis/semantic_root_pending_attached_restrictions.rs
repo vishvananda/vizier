@@ -32,6 +32,7 @@ pub(super) fn restore(
         | SemanticPendingSubject::ResolutionAbility(_)
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => return Err(Error::InvalidObservation),
     };

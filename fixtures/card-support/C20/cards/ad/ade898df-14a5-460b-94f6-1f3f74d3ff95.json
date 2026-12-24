@@ -5,8 +5,14 @@
   "collector_numbers": [
     "96"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.CMM.odric-master-tactician",
+    "set.CMM.odric-master-tactician-two"
+  ]
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.purple-dragon-punks-nonartifact";
+case = "Purple Dragon Punks mana cannot cast a spell that is not an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Purple Dragon Punks"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1edb950-a118-4b4d-a0ef-9a6683d74c9f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $spell;
+}

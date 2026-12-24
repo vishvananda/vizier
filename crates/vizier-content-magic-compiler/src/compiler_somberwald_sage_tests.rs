@@ -15,8 +15,8 @@ pub(super) fn somberwald_sage_compiles_creature_only_restricted_mana() {
     assert_eq!(activation.mana_kind_choices.len(), 5);
     assert_eq!(
         activation.mana_spend_restrictions,
-        [ManaSpendRestrictionSpec::CastSpellWithPermanentType(
-            PermanentType::Creature,
+        [ManaSpendRestrictionSpec::cast_card_type(
+            crate::RegionCardType::Permanent(PermanentType::Creature),
         )]
     );
     let spec_activation = compiled.abilities[0]

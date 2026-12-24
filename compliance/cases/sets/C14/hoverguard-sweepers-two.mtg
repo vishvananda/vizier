@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C14.hoverguard-sweepers-two";
+case = "Sweepers can target two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Hoverguard Sweepers"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "853ef032-a2f7-4e6b-a210-03e96855d062" as $card { owner = A; zone = hand; }
+
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$x, $y];
+}

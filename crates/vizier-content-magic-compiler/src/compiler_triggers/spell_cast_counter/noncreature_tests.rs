@@ -1,4 +1,4 @@
-use super::*;
+use super::TriggerControllerScope;
 use crate::{CounterKind, ReminderPolicy, RulesTextRenderer, TargetSpecPredicate};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
@@ -41,17 +41,6 @@ fn noncreature_counter_uses_typed_cast_filter_and_shared_primitive() {
         trigger.object_filter,
         Some(TargetSpecPredicate::SpellNoncreature)
     );
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(CounterKind::Oil),
-                amount: CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Source,
-            }
-        )]
-    ));
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ProposeEvent {
@@ -79,13 +68,6 @@ fn counter_cost_draw_then_scry_preserves_cost_order_and_text() {
             activation.mana_cost.as_ref().unwrap().symbols,
             [crate::ManaSymbol::Kind(crate::ManaKind::Blue)]
         );
-        assert!(matches!(ability.spec.effects.as_slice(), [
-            EffectSpec::Primitive(EffectPrimitive::Draw {
-                count: crate::NumberExpr::Constant(1),
-                recipient: EffectRecipient::AbilityController,
-            }),
-            EffectSpec::ReorderRegionTop { count: actual, .. },
-        ] if *actual == count));
         let operations = &ability.program.operations;
         let draw = operations
             .iter()

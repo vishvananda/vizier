@@ -25,7 +25,12 @@ pub(super) fn local_exalted_keyword_uses_the_oracle_trigger_and_stat_modifier() 
         .compile_json_line(&source.to_string(), &ruleset)
         .unwrap();
     assert_eq!(local.abilities.len(), 1);
-    assert_eq!(local.abilities[0].spec, oracle.abilities[0].spec);
+    // Node lowering keeps the pump in the program and emits no effect
+    // list; the local card's spec still carries the matcher's.
+    let mut expected = local.abilities[0].spec.clone();
+    expected.effects.clear();
+    expected.duration = None;
+    assert_eq!(expected, oracle.abilities[0].spec);
     assert_eq!(local.abilities[0].program, oracle.abilities[0].program);
     assert_eq!(
         local.abilities[0].continuous_programs,

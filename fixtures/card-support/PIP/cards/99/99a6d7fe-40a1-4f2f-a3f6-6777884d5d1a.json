@@ -8,8 +8,17 @@
     "586",
     "914"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.game_actions.additional_combat"
+  ],
+  "set_cases": [
+    "set.PIP.grim-reaper-s-sprint",
+    "set.PIP.grim-reaper-s-sprint-flash",
+    "set.PIP.grim-reaper-s-sprint-full",
+    "set.PIP.grim-reaper-s-sprint-nodeath",
+    "set.PIP.grim-reaper-s-sprint-phase"
+  ]
 }

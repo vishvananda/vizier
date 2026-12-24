@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.10E.high-ground-opponent-partner";
+case = "With its own High Ground the creature of the other player blocks two attackers.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "High Ground"];
+covers = ["509.1a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b59053d5-b5f2-44aa-a29c-7f3908d86577" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a55202a9-bddb-40df-b93f-06678ae1e0ea" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$x, $y] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$one -> $x, $one -> $y];
+}

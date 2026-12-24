@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLB.thornplate-intimidator-land";
+case = "A target opponent with only a land and no cards cannot avoid the three life, and without offspring paid there is no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Thornplate Intimidator"];
+covers = ["603.6a", "119.3", "702.175a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "33b6555e-035d-4241-a341-a9b9139ca6f0" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

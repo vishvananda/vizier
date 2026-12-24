@@ -89,6 +89,14 @@ pub(super) fn resolve_spell(
     {
         return faulted(EngineFault::ProgramEvaluation);
     }
+    resolve_chosen_discard(engine, meta, stack_object)
+}
+
+pub(super) fn resolve_chosen_discard(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+) -> MagicOutcome {
     let Some(action) = action(engine, stack_object) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
@@ -464,6 +472,31 @@ fn begin(
     }
 }
 
+fn ability_commit(
+    mutations: Vec<MagicEventKind>,
+    batches: Vec<Vec<ZoneChangeRequest>>,
+    sacrifice: Option<ZoneChangeRequest>,
+) -> StackEffectCommit {
+    StackEffectCommit {
+        reveal_grants: Vec::new(),
+        finalize: true,
+        source_plan: super::payment::ManaSourcePaymentPlan::default(),
+        payment_change: Vec::new(),
+        mutations,
+        after: Vec::new(),
+        damage: super::prevention::DamageResolution::Complete {
+            damage: None,
+            mutations: Vec::new(),
+        },
+        draws: Vec::new(),
+        random_discards: Vec::new(),
+        requests: batches.into_iter().flatten().collect(),
+        payment_zone_changes: sacrifice.into_iter().collect(),
+        conditional_zone_moves: Vec::new(),
+        library_edits: Vec::new(),
+    }
+}
+
 fn finish(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
@@ -536,23 +569,7 @@ fn finish(
                 engine,
                 meta,
                 stack_object,
-                StackEffectCommit {
-                    finalize: true,
-                    source_plan: super::payment::ManaSourcePaymentPlan::default(),
-                    payment_change: Vec::new(),
-                    mutations,
-                    after: Vec::new(),
-                    damage: super::prevention::DamageResolution::Complete {
-                        damage: None,
-                        mutations: Vec::new(),
-                    },
-                    draws: Vec::new(),
-                    random_discards: Vec::new(),
-                    requests: batches.into_iter().flatten().collect(),
-                    payment_zone_changes: sacrifice.into_iter().collect(),
-                    conditional_zone_moves: Vec::new(),
-                    library_edits: Vec::new(),
-                },
+                ability_commit(mutations, batches, sacrifice),
             )
         }
         _ => unreachable!("chosen discard owns only stack resolution subjects"),
@@ -641,14 +658,18 @@ pub(super) fn resume(
     engine.in_flight = Some(cursor);
     let outcome = match resolution {
         InFlightSubject::ResolutionAbility(object) => resume_ability(engine, meta, object),
+        // A concession already committed the departure and rebound this
+        // choice. Resume the resolving spell without replaying the loss.
+        InFlightSubject::ResolutionSpell(object)
+            if matches!(stored.command, MagicCommand::Concede)
+                && group::is_group(engine, object) =>
+        {
+            engine.resolve_top(stored.meta, object)
+        }
         InFlightSubject::ResolutionSpell(_) => engine.execute(stored.meta, &stored.command),
         _ => unreachable!("validated hand-discard choices have a resolution subject"),
     };
-    if let Some(stored) = engine.idempotency.get_mut(&key) {
-        stored.record_resume(meta, command);
-        stored.outcome = outcome.clone();
-    }
-    outcome
+    engine.record_resumed_outcome(key, meta, command, outcome)
 }
 
 fn resume_ability(

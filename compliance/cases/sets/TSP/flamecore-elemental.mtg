@@ -15,7 +15,10 @@ state {
   card "Flamecore Elemental" as $source {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { red: 2, colorless: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

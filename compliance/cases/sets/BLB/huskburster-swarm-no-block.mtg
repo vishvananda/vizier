@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.huskburster-swarm-no-block";
+case = "Declaring no block against the Swarm is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Huskburster Swarm"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "faefb352-575c-49f7-9f7a-96f2279a077b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

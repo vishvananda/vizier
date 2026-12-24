@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.shroudstomper";
+case = "Shroudstomper drains two and draws one both when it enters and when it attacks, and its deathtouch kills a 1/6 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Shroudstomper"];
+covers = ["603.6a", "508.1m", "119.3", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "36415fe3-6bf3-4fec-909c-6c16584c44eb" as $new { owner = A; zone = hand; }
+  card oracle "36415fe3-6bf3-4fec-909c-6c16584c44eb" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $new;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $old];
+}

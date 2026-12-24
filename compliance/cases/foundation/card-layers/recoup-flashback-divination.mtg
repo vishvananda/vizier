@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.card_layers.recoup_flashback_divination";
+case = "Recoup gives one target sorcery card in the graveyard flashback for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-recoup"];
+covers = ["702.34a", "400.7", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  card oracle "f80d151c-7489-4189-8c5b-6d2a730d238e" as $recoup { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+}
+
+actions {
+  A cast $recoup targeting $divination;
+  checkpoint;
+  A cast $divination;
+}

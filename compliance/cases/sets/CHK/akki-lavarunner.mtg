@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.CHK.akki-lavarunner";
+case = "A Lavarunner with haste attacks and flips into Tok-Tok after it damages B but not after it damages a blocker, and then red sources deal one more damage to each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Akki Lavarunner // Tok-Tok, Volcano Born"];
+covers = ["702.10b", "710.4", "614.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "47795817-73e5-4af6-bd1e-d69b193e8e9e" as $card { owner = A; zone = hand; }
+  card oracle "47795817-73e5-4af6-bd1e-d69b193e8e9e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $al1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $al2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl2; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $other];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $bshock targeting A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bear] at A;
+}

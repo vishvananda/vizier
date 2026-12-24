@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cast_costs.discard_x_any";
+case = "Abandon Hope with X of 2 discards two cards of any type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "persistence:cast-costs-discard-x-any"];
+covers = ["107.3a", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8adbba6e-03ef-4278-aec5-8a4496b377a8" as $hope { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $one { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $hope hold choosing { variable x = 2; target_group 1 = [B]; discard = $one; discard = $two; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

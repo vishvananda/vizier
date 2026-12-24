@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NEO.sokenzan-crucible-of-defiance";
+case = "Channel costs two less with two legendary creatures of its controller, is paid with red from Sokenzan and makes two hasty Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Sokenzan, Crucible of Defiance"];
+covers = ["602.2b", "601.2f", "605.3b", "111.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5ee72d5-3a9e-4fe5-8802-3286ee612055" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5ee72d5-3a9e-4fe5-8802-3286ee612055" as $ch { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $ch ability printed 2;
+  A attack [$created_token_1, $created_token_2] at B;
+}

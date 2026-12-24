@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.casting.mutate_combat_return";
+case = "Combat damage returns a creature card with mutate from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "mutate", "combat damage", "graveyard", "trigger"];
+covers = ["510.2", "603.2", "603.3", "608.2", "400.3", "702.140"];
+
+state {
+  card oracle "c5054364-2a19-4b70-869b-94d48b7b12c0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b718d21-6873-4613-ad15-660d30527fcd" as $target { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$attacker] at B;
+  A choose for $attacker choice 0 = $target;
+  A pass priority; B pass priority;
+}

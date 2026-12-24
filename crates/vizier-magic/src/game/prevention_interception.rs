@@ -176,6 +176,14 @@ impl vizier_engine::damage_interception::Rules for Rules<'_, '_> {
         } else {
             None
         };
+        // Damage that cannot be prevented is still changed by a rule that
+        // only changes its amount (rule 615.12).
+        let replaces_amount = candidate.kind == crate::DamageInterceptionKind::Replacement
+            && matches!(
+                candidate.interception,
+                DamageInterception::StaticAbilityForAffected { .. } | DamageInterception::Effect(_)
+            );
+        let counts = self.query.changes_counters(candidate.interception)?;
         let mut mutations = Vec::new();
         let mut apply = |damage: &mut crate::state::DamageEvent| {
             self.query.apply_prevention_candidate(
@@ -187,10 +195,13 @@ impl vizier_engine::damage_interception::Rules for Rules<'_, '_> {
                 &mut self.progress.consumed,
             )
         };
-        if matches!(
-            candidate.interception,
-            DamageInterception::CounterBacked { .. }
-        ) {
+        if replaces_amount
+            || counts
+            || matches!(
+                candidate.interception,
+                DamageInterception::CounterBacked { .. } | DamageInterception::ShieldCounter { .. }
+            )
+        {
             apply(&mut self.progress.damage)?;
         } else {
             super::super::damage_interception_policy::apply(
@@ -198,6 +209,13 @@ impl vizier_engine::damage_interception::Rules for Rules<'_, '_> {
                 &mut self.progress.damage,
                 apply,
             )?;
+        }
+        if candidate.kind == crate::DamageInterceptionKind::Redirection {
+            super::damage_rule::follow_redirection(
+                &mut self.progress.consumed,
+                &prior_damage,
+                &self.progress.damage,
+            );
         }
         if odd_active && !occurrence_topology_unchanged(&prior_damage, &self.progress.damage) {
             // Split/merge applications do not yet expose stable ancestry.

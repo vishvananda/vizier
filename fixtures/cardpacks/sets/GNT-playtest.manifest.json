@@ -1,8 +1,14 @@
 {
-  "-3": {
+  "-4": {
     "name": "Zombie Token",
     "cost": "",
     "type": "Token Creature — Zombie",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Thopter Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Thopter",
     "rules_text": ""
   },
   "-2": {
@@ -18,195 +24,345 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Tattered Mummy",
+    "cost": "1B",
+    "type": "Creature — Zombie Jackal",
+    "rules_text": "When this creature dies, each opponent loses 2 life."
+  },
+  "1": {
+    "name": "Bone Splinters",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nDestroy target creature."
+  },
+  "2": {
+    "name": "Captivating Crew",
+    "cost": "3R",
+    "type": "Creature — Human Pirate",
+    "rules_text": "{3}{R}: Gain control of target creature an opponent controls until end of turn. Untap that creature. It gains haste until end of turn. Activate only as a sorcery."
+  },
+  "3": {
     "name": "Overcome",
     "cost": "3GG",
     "type": "Sorcery",
     "rules_text": "Creatures you control get +2/+2 and gain trample until end of turn."
   },
-  "1": {
+  "4": {
     "name": "Bright Reprisal",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "Destroy target attacking creature.\nDraw a card."
   },
-  "2": {
+  "5": {
+    "name": "Favorable Winds",
+    "cost": "1U",
+    "type": "Enchantment",
+    "rules_text": "Creatures you control with flying get +1/+1."
+  },
+  "6": {
     "name": "Benalish Marshal",
     "cost": "WWW",
     "type": "Creature — Human Knight",
     "rules_text": "Other creatures you control get +1/+1."
   },
-  "3": {
+  "7": {
     "name": "Jungle Delver",
     "cost": "G",
     "type": "Creature — Merfolk Warrior",
     "rules_text": "{3}{G}: Put a +1/+1 counter on this creature."
   },
-  "4": {
+  "8": {
     "name": "Hydrolash",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Attacking creatures get -2/-0 until end of turn.\nDraw a card."
   },
-  "5": {
+  "9": {
+    "name": "Seek the Wilds",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top four cards of your library. You may reveal a creature or land card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "10": {
+    "name": "Lord of the Accursed",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "Other Zombies you control get +1/+1.\n{1}{B}, {T}: All Zombies gain menace until end of turn."
+  },
+  "11": {
+    "name": "Inspiring Captain",
+    "cost": "3W",
+    "type": "Creature — Human Knight",
+    "rules_text": "When this creature enters, creatures you control get +1/+1 until end of turn."
+  },
+  "12": {
+    "name": "Fleshbag Marauder",
+    "cost": "2B",
+    "type": "Creature — Zombie Warrior",
+    "rules_text": "When this creature enters, each player sacrifices a creature of their choice."
+  },
+  "13": {
     "name": "Serra Angel",
     "cost": "3WW",
     "type": "Creature — Angel",
     "rules_text": "Flying, Vigilance"
   },
-  "6": {
+  "14": {
     "name": "Mesa Unicorn",
     "cost": "1W",
     "type": "Creature — Unicorn",
     "rules_text": "Lifelink"
   },
-  "7": {
+  "15": {
     "name": "Welder Automaton",
     "cost": "2",
     "type": "Artifact Creature — Construct",
     "rules_text": "{3}{R}: This creature deals 1 damage to each opponent."
   },
-  "8": {
+  "16": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "9": {
+  "17": {
+    "name": "Reckless Scholar",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{T}: Target player draws a card, then discards a card."
+  },
+  "18": {
     "name": "Thrashing Brontodon",
     "cost": "1GG",
     "type": "Creature — Dinosaur",
     "rules_text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment."
   },
-  "10": {
+  "19": {
+    "name": "Inspired Sphinx",
+    "cost": "5UU",
+    "type": "Creature — Sphinx",
+    "rules_text": "Flying\nWhen this creature enters, draw cards equal to the number of opponents you have.\n{3}{U}: Create a 1/1 colorless Thopter artifact creature token with flying."
+  },
+  "20": {
+    "name": "Seismic Elemental",
+    "cost": "3RR",
+    "type": "Creature — Elemental",
+    "rules_text": "When this creature enters, creatures without flying can't block this turn."
+  },
+  "21": {
     "name": "Claustrophobia",
     "cost": "1UU",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "11": {
+  "22": {
     "name": "Pilgrim's Eye",
     "cost": "3",
     "type": "Artifact Creature — Thopter",
     "rules_text": "Flying\nWhen this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "12": {
+  "23": {
     "name": "Llanowar Elves",
     "cost": "G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}."
   },
-  "13": {
+  "24": {
     "name": "Aerial Responder",
     "cost": "1WW",
     "type": "Creature — Dwarf Soldier",
     "rules_text": "Flying, Vigilance, lifelink"
   },
-  "14": {
+  "25": {
+    "name": "Whirler Rogue",
+    "cost": "2UU",
+    "type": "Creature — Human Rogue Artificer",
+    "rules_text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.\nTap two untapped artifacts you control: Target creature can't be blocked this turn."
+  },
+  "26": {
+    "name": "Howling Golem",
+    "cost": "3",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "Whenever this creature attacks or blocks, each player draws a card."
+  },
+  "27": {
+    "name": "Zulaport Cutthroat",
+    "cost": "1B",
+    "type": "Creature — Human Rogue Ally",
+    "rules_text": "Whenever this creature or another creature you control dies, each opponent loses 1 life and you gain 1 life."
+  },
+  "28": {
     "name": "Air Elemental",
     "cost": "3UU",
     "type": "Creature — Elemental",
     "rules_text": "Flying"
   },
-  "15": {
+  "29": {
+    "name": "Advanced Stitchwing",
+    "cost": "3UU",
+    "type": "Creature — Zombie Horror",
+    "rules_text": "Flying\n{2}{U}, Discard two cards: Return this card from your graveyard to the battlefield tapped."
+  },
+  "30": {
+    "name": "Cruel Revival",
+    "cost": "4B",
+    "type": "Instant",
+    "rules_text": "Destroy target non-Zombie creature. It can't be regenerated. Return up to one target Zombie card from your graveyard to your hand."
+  },
+  "31": {
     "name": "Call the Cavalry",
     "cost": "3W",
     "type": "Sorcery",
     "rules_text": "Create two 2/2 white Knight creature tokens with vigilance."
   },
-  "16": {
+  "32": {
+    "name": "Subjugator Angel",
+    "cost": "4WW",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhen this creature enters, tap all creatures your opponents control."
+  },
+  "33": {
+    "name": "Zahid, Djinn of the Lamp",
+    "cost": "4UU",
+    "type": "Legendary Creature — Djinn",
+    "rules_text": "You may pay {3}{U} and tap an untapped artifact you control rather than pay this spell's mana cost.\nFlying"
+  },
+  "34": {
+    "name": "Everdawn Champion",
+    "cost": "1WW",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Prevent all combat damage that would be dealt to this creature."
+  },
+  "35": {
     "name": "Rolling Thunder",
     "cost": "XRR",
     "type": "Sorcery",
     "rules_text": "Rolling Thunder deals X damage divided as you choose among any number of targets."
   },
-  "17": {
+  "36": {
     "name": "Snare Thopter",
     "cost": "4",
     "type": "Artifact Creature — Thopter",
     "rules_text": "Flying, Haste"
   },
-  "18": {
+  "37": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "19": {
+  "38": {
+    "name": "Soulblade Djinn",
+    "cost": "3UU",
+    "type": "Creature — Djinn",
+    "rules_text": "Flying\nWhenever you cast a noncreature spell, creatures you control get +1/+1 until end of turn."
+  },
+  "39": {
+    "name": "Ghalta, Primal Hunger",
+    "cost": "10GG",
+    "type": "Legendary Creature — Elder Dinosaur",
+    "rules_text": "This spell costs {X} less to cast, where X is the total power of creatures you control.\nTrample"
+  },
+  "40": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "20": {
+  "41": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "21": {
+  "42": {
     "name": "Filigree Familiar",
     "cost": "3",
     "type": "Artifact Creature — Fox",
     "rules_text": "When this creature enters, you gain 2 life.\nWhen this creature dies, draw a card."
   },
-  "22": {
+  "43": {
+    "name": "Rhonas's Monument",
+    "cost": "3",
+    "type": "Legendary Artifact",
+    "rules_text": "Green creature spells you cast cost {1} less to cast.\nWhenever you cast a creature spell, target creature you control gets +2/+2 and gains trample until end of turn."
+  },
+  "44": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "23": {
+  "45": {
     "name": "Liliana's Mastery",
     "cost": "3BB",
     "type": "Enchantment",
     "rules_text": "Zombies you control get +1/+1.\nWhen this enchantment enters, create two 2/2 black Zombie creature tokens."
   },
-  "24": {
+  "46": {
     "name": "Manalith",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color."
   },
-  "25": {
+  "47": {
     "name": "Bombard",
     "cost": "2R",
     "type": "Instant",
     "rules_text": "Bombard deals 4 damage to target creature."
   },
-  "26": {
+  "48": {
+    "name": "Always Watching",
+    "cost": "1WW",
+    "type": "Enchantment",
+    "rules_text": "Nontoken creatures you control get +1/+1 and have vigilance."
+  },
+  "49": {
+    "name": "Gruesome Fate",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Each opponent loses 1 life for each creature you control."
+  },
+  "50": {
     "name": "Dragon Fodder",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 red Goblin creature tokens."
   },
-  "27": {
+  "51": {
     "name": "Fan Bearer",
     "cost": "W",
     "type": "Creature — Zombie",
     "rules_text": "{2}, {T}: Tap target creature."
   },
-  "28": {
+  "52": {
     "name": "Inspired Charge",
     "cost": "2WW",
     "type": "Instant",
     "rules_text": "Creatures you control get +2/+1 until end of turn."
   },
-  "29": {
+  "53": {
     "name": "Siege-Gang Commander",
     "cost": "3RR",
     "type": "Creature — Goblin",
     "rules_text": "When this creature enters, create three 1/1 red Goblin creature tokens.\n{1}{R}, Sacrifice a Goblin: This creature deals 2 damage to any target."
   },
-  "30": {
+  "54": {
     "name": "Thallid Soothsayer",
     "cost": "3B",
     "type": "Creature — Fungus",
     "rules_text": "{2}, Sacrifice a creature: Draw a card."
   },
-  "31": {
+  "55": {
     "name": "Languish",
     "cost": "2BB",
     "type": "Sorcery",
     "rules_text": "All creatures get -4/-4 until end of turn."
+  },
+  "56": {
+    "name": "Tormenting Voice",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards."
   }
 }

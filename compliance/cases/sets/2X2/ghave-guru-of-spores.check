@@ -1,0 +1,18 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 4;
+$card.power = 4;
+$card.toughness = 4;
+$helper.counter["+1/+1"] = absent;
+$theirs.counter["+1/+1"] = 1;
+$target.counter["+1/+1"] = 1;
+$target.power = 2;
+$target.toughness = 7;
+$created_token_1.name = "Saproling Token";
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

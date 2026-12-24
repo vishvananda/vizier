@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MIR.raging-spirit";
+case = "Raging Spirit as printed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Raging Spirit"];
+covers = ["613.1e", "105.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 }; mana B = {};
+  card oracle "137e0ad2-e10a-4327-86a3-5ac7bc7fc469" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137e0ad2-e10a-4327-86a3-5ac7bc7fc469" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

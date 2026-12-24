@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$bear.zone = battlefield;
+$twin.zone = battlefield;
+battlefield.objects = [$bear, $twin, $created_token_1, $created_token_2, $created_token_3];
+$created_token_3.name = "Saproling Token";
+$created_token_3.controller = B;

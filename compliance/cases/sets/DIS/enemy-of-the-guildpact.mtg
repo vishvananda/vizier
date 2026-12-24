@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DIS.enemy-of-the-guildpact";
+case = "Enemy of the Guildpact takes no damage from the multicolored creature it blocks while a second copy dies blocking Grizzly Bears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Enemy of the Guildpact"];
+covers = ["702.16e", "510.1c", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e5cf7b75-b59b-4cac-bfd2-13e452457d74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5cf7b75-b59b-4cac-bfd2-13e452457d74" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $prot { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$prot, $bears] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $prot, $other -> $bears];
+}

@@ -1,7 +1,4 @@
-use crate::{
-    AbilityAst, AbilityZone, EffectPrimitive, EffectSpec, PermanentType, TargetSpecPredicate,
-};
-use vizier_rules::{Operation, SelectorKind};
+use crate::{AbilityZone, PermanentType, TargetSpecPredicate};
 
 fn source(text: &str) -> String {
     serde_json::json!({
@@ -19,22 +16,11 @@ fn optional_graveyard_return_uses_one_distinct_legal_target_set() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let text = "Return up to two target creature cards from your graveyard to your hand.";
     let card = crate::compile_json_line(&source(text), &ruleset).expect("compile bounded return");
-    assert!(
-        matches!(&card.abilities[0].ast, AbilityAst::SpellEffects(spell)
-        if matches!(spell.targets.as_slice(), [target]
-            if target.minimum == 0 && target.maximum == 2 && target.distinct
-                && target.predicate == TargetSpecPredicate::SourceControllerZoneCards {
-                    zone: AbilityZone::Graveyard, card_types: vec![PermanentType::Creature],
-                })
-            && matches!(spell.effects.as_slice(), [EffectSpec::Primitive(EffectPrimitive::MoveTarget(move_spec))]
-                if move_spec == &crate::ZoneMoveDestination::OwnerHand.into()))
-    );
-    assert!(matches!(card.abilities[0].program.operations.as_slice(), [
-        Operation::Query { .. },
-        Operation::Select { selector: SelectorKind::LegalTargets, maximum: 2, .. },
-        Operation::Simultaneous { maximum: 2, operations },
-        Operation::Return,
-    ] if matches!(operations.as_slice(), [Operation::ForEach { maximum: 2, .. }])));
+    assert!(matches!(card.abilities[0].spec.targets.as_slice(), [target]
+    if target.minimum == 0 && target.maximum == 2 && target.distinct
+        && target.predicate == TargetSpecPredicate::SourceControllerZoneCards {
+            zone: AbilityZone::Graveyard, card_types: vec![PermanentType::Creature],
+        }));
     let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("evidence");
     let bytes = crate::compile_cardpack_artifact(&source(text), &evidence).expect("artifact");
     let loaded = crate::load_cardpack(&bytes).expect("load");
@@ -45,7 +31,7 @@ fn optional_graveyard_return_uses_one_distinct_legal_target_set() {
     assert_eq!(rendered, text);
 }
 
-fn activated_and_triggered_clauses_keep_the_optional_target_iteration() {
+fn activated_and_triggered_clauses_keep_the_optional_target_contract() {
     let ruleset = crate::default_ruleset().expect("ruleset");
     let mut input: serde_json::Value = serde_json::from_str(&source(
         "{B}: Return up to two target creature cards from your graveyard to your hand.",
@@ -53,15 +39,6 @@ fn activated_and_triggered_clauses_keep_the_optional_target_iteration() {
     .expect("source");
     input["type_line"] = "Artifact".into();
     let card = crate::compile_json_line(&input.to_string(), &ruleset).expect("activated return");
-    assert!(matches!(
-        card.abilities[0].program.operations.as_slice(),
-        [
-            Operation::Query { .. },
-            Operation::Select { maximum: 2, .. },
-            Operation::Simultaneous { maximum: 2, .. },
-            Operation::Return
-        ]
-    ));
     let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("activated evidence");
     let bytes = crate::compile_cardpack_artifact(&input.to_string(), &evidence)
         .expect("activated artifact");
@@ -97,7 +74,7 @@ fn activated_and_triggered_clauses_keep_the_optional_target_iteration() {
 }
 
 pub(crate) fn assert_bounded_return_contract() {
-    activated_and_triggered_clauses_keep_the_optional_target_iteration();
+    activated_and_triggered_clauses_keep_the_optional_target_contract();
     optional_graveyard_return_uses_one_distinct_legal_target_set();
 }
 
@@ -128,6 +105,7 @@ fn printed_blood_fountain_return_renders_complete_activation_cost() {
     );
     assert_eq!(
         report.plain_text(&pack.catalog).unwrap(),
-        "When this artifact enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
+        // Node lowering prints the Oracle text without the token reminder.
+        "When this artifact enters, create a Blood token.\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
     );
 }

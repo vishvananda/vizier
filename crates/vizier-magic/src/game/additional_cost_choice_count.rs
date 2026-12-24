@@ -8,6 +8,9 @@ pub(in crate::game) fn additional_cost_object_choice_count(
     if super::chosen_discard::is_group(costs) {
         return Some(costs.len());
     }
+    if super::composite::is_composite(costs) {
+        return super::composite::count(costs);
+    }
     match costs {
         [AdditionalCostDefinition::CollectEvidence(_)] => {
             choices.ordered_objects.len().checked_sub(static_count)
@@ -15,7 +18,10 @@ pub(in crate::game) fn additional_cost_object_choice_count(
         [AdditionalCostDefinition::RemoveCounters { .. }] => {
             usize::try_from(choices.variables.get(&crate::state::VariableId(0))?.get()).ok()
         }
-        [AdditionalCostDefinition::ExileXCardsFromYourGraveyard] => {
+        [
+            AdditionalCostDefinition::ExileXCardsFromYourGraveyard
+            | AdditionalCostDefinition::DiscardXCards(_),
+        ] => {
             let x = choices.variables.get(&crate::state::VariableId(0))?.get();
             u16::try_from(x).ok().map(usize::from)
         }
@@ -36,7 +42,10 @@ pub(in crate::game) fn additional_cost_object_choice_count(
         }),
         [
             AdditionalCostDefinition::SacrificePermanentOrPay { .. }
-            | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. },
+            | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+            | AdditionalCostDefinition::Alternatives {
+                otherwise: Some(_), ..
+            },
         ] => Some(
             choices
                 .ordered_objects
@@ -58,11 +67,19 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::PutSourceCounters { .. }
             | AdditionalCostDefinition::TapAttachedPermanent
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
+            | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::DiscardRandomCards(_)
+            | AdditionalCostDefinition::SacrificeGrantingObject
+            | AdditionalCostDefinition::UnattachGrantingObject
+            // The rules name the cards; the payer chooses none.
+            | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::SacrificeAnyNumber(_)
             | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
             | AdditionalCostDefinition::RemoveSourceCounters { .. }
+            // The payment names these counters apart from its objects.
+            | AdditionalCostDefinition::RemoveAnyCounters { .. }
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::PayPlayerCounters { .. }
             | AdditionalCostDefinition::PayLife(_),
         ] => Some(0),
         [AdditionalCostDefinition::SacrificePermanents { count, .. }] => Some(usize::from(*count)),
@@ -76,6 +93,7 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(_)
             | AdditionalCostDefinition::SacrificeAttachedCreature
             | AdditionalCostDefinition::SacrificePermanent(_)
+            | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
             | AdditionalCostDefinition::ExileCardFromHand { .. }
@@ -84,12 +102,18 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::SacrificeTokenSubtype(_)
             | AdditionalCostDefinition::Blight(_)
             | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::Alternatives {
+                otherwise: None, ..
+            }
             | AdditionalCostDefinition::TapPermanent(_)
             | AdditionalCostDefinition::DiscardCard { .. },
         ] => Some(1),
         [
             AdditionalCostDefinition::ExileCardsFromYourGraveyard { count, .. }
             | AdditionalCostDefinition::DiscardPermanentsOfType { count, .. }
+            | AdditionalCostDefinition::DiscardMatching { count, .. }
+            | AdditionalCostDefinition::RevealCardsFromHand { count, .. }
+            | AdditionalCostDefinition::RemoveCountersExact { count, .. }
             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, .. },
         ] => (*count > 0).then_some(usize::from(*count)),
         [

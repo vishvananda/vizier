@@ -1,0 +1,12 @@
+legal;
+$one.power = 3;
+$one.toughness = 2;
+$theirs.power = 2;
+$theirs.toughness = 2;
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Warrior"];
+$created_token_1.tapped = true;
+battlefield.objects = [$card, $one, $two, $theirs, $created_token_1];
+B.life = 12;

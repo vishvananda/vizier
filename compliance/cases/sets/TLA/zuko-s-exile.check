@@ -1,0 +1,13 @@
+legal;
+$art.zone = exile;
+$bear.zone = exile;
+$ench.zone = exile;
+$land.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.controller = B;
+$created_token_2.subtypes = ["Clue"];
+$created_token_3.controller = B;
+$created_token_3.subtypes = ["Clue"];
+battlefield.objects = [$land, $created_token_1, $created_token_2, $created_token_3];
+A.mana[0].amount = absent;

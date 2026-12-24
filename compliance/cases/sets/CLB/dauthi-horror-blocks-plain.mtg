@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.dauthi-horror-blocks-plain";
+case = "Dauthi Horror cannot block a creature without shadow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Dauthi Horror"];
+covers = ["702.28b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07c20708-c305-46e7-a98e-c99f54aeafec" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb754749-a769-4c9c-b62b-4972dfc5069f" as $sh { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$att, $sh] at B hold;
+  A pass priority; B pass priority;
+  B block [$card -> $att];
+}

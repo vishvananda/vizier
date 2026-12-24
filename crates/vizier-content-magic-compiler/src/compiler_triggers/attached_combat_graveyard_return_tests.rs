@@ -5,8 +5,8 @@ const CLAUSE: &str = "Whenever enchanted creature deals combat damage to a playe
 
 fn source(clause: &str) -> String {
     serde_json::json!({
-        "oracle_id": "00000000-0000-4000-8000-00000000cd03",
-        "name": "Generic Graveyard Thirst",
+        "oracle_id": "494895db-3da1-4a19-b7a5-ea47817f4e4f",
+        "name": "Necromantic Thirst",
         "layout": "normal",
         "mana_cost": "{2}{B}{B}",
         "type_line": "Enchantment — Aura",
@@ -16,33 +16,45 @@ fn source(clause: &str) -> String {
     .to_string()
 }
 
+#[test]
 pub(crate) fn attached_combat_damage_optional_graveyard_return_compiles_and_renders() {
     let ruleset = crate::default_ruleset().expect("ruleset");
-    let compiled = crate::compile_oracle_fixture(&source(CLAUSE), &ruleset).expect("aura trigger");
+    let source: crate::CardSource = serde_json::from_str(&source(CLAUSE)).unwrap();
+    let (path, compiled) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &ruleset);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node);
+    let compiled = compiled.expect("aura trigger");
     let ability = compiled
         .abilities
         .iter()
-        .find(|ability| matches!(ability.ast, AbilityAst::TriggeredEffects { .. }))
+        .find(|ability| ability.spec.trigger.is_some())
         .expect("triggered ability");
-    assert!(matches!(
-        &ability.ast,
-        AbilityAst::TriggeredEffects { trigger, targets, effects, .. }
-            if trigger.subject == TriggerSubject::AttachedCreatureCombatDamage
-                && trigger.object_filter == Some(TargetSpecPredicate::Player)
-                && targets.len() == 1
-                && targets[0].predicate == TargetSpecPredicate::SourceControllerZoneCards {
-                    zone: crate::AbilityZone::Graveyard,
-                    card_types: vec![crate::PermanentType::Creature],
-                }
-                && effects == &[EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-                    crate::TargetMoveSpec {
-                        destination: ZoneMoveDestination::OwnerHand,
-                        granted: None,
-                        optional: true,
-                        exile_on_departure: false,
-                    }
-                ))]
-    ));
+    let trigger = ability.spec.trigger.as_ref().unwrap();
+    assert_eq!(
+        trigger.subject,
+        TriggerSubject::AttachedCreatureCombatDamage
+    );
+    assert_eq!(trigger.object_filter, Some(TargetSpecPredicate::Player));
+    assert_eq!(
+        ability.spec.targets[0].predicate,
+        TargetSpecPredicate::SourceControllerZoneCards {
+            zone: crate::AbilityZone::Graveyard,
+            card_types: vec![crate::PermanentType::Creature],
+        }
+    );
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::MayMoveObject,
+            continuation_slot: Some(0),
+            ..
+        }
+    )));
+    assert_eq!(
+        vizier_content_magic::trigger_controller_parameter(&ability.program),
+        Some(ability.program.parameters[1])
+    );
 
     let linked =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).expect("linked");

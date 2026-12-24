@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.ECC.fury";
+case = "Fury evoked by exiling a red card divides 4 damage between a creature and a planeswalker, and another Fury deals double strike damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Fury"];
+covers = ["702.74a", "601.2d", "702.4b", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbf9f8c5-849f-45d5-8129-5fc683c21a04" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "fbf9f8c5-849f-45d5-8129-5fc683c21a04" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $red; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = division [$wurm:3, $walker:1];
+  A pass priority; B pass priority;
+  A attack [$big] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

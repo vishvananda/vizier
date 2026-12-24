@@ -1,6 +1,4 @@
-use super::{
-    CardPack, MagicCommand, MagicEngine, MatchId, PlayerId, ZoneKind, committed, meta, object_in,
-};
+use super::{MagicCommand, MagicEngine, MatchId, PlayerId, ZoneKind, committed, meta, object_in};
 use crate::state::{ManaKind, ObjectRole};
 use crate::{MagicOutcome, ManaAbilityActivation, ManaPaymentChoice, PuzzleCard, PuzzleSetup};
 
@@ -14,7 +12,7 @@ const CARDS: &str = r#"
 "#;
 
 pub(super) fn somberwald_sage_mana_cannot_cast_a_noncreature_spell() {
-    let pack = CardPack::from_json_lines(CARDS).expect("card pack");
+    let pack = crate::game::test_support::node_fixture_pack(CARDS);
     let sage_definition = pack.id_for_oracle(SAGE).expect("Sage definition");
     let sage_abilities = pack.abilities(sage_definition);
     let sage_activation = sage_abilities[0]
@@ -85,7 +83,7 @@ pub(super) fn somberwald_sage_mana_cannot_cast_a_noncreature_spell() {
             activation: ManaAbilityActivation {
                 source: sage_one,
                 ability_ordinal: 0,
-                mana_kind: Some(ManaKind::Green),
+                mana_kind: Some(ManaKind::Green.into()),
                 sacrifice: None,
                 counters_removed: None,
             },
@@ -97,7 +95,7 @@ pub(super) fn somberwald_sage_mana_cannot_cast_a_noncreature_spell() {
             activation: ManaAbilityActivation {
                 source: sage_two,
                 ability_ordinal: 0,
-                mana_kind: Some(ManaKind::Green),
+                mana_kind: Some(ManaKind::Green.into()),
                 sacrifice: None,
                 counters_removed: None,
             },
@@ -116,6 +114,7 @@ pub(super) fn somberwald_sage_mana_cannot_cast_a_noncreature_spell() {
     assert!(mana.iter().all(|unit| unit.amount == 3.into()));
     assert!(mana.iter().all(|unit| unit.restrictions.len() == 1));
 
+    crate::game::test_support::assert_recipient_roots(&engine);
     let MagicOutcome::SuspendedPayment(payment) = engine.submit(
         meta(&engine, PlayerId(1), 3),
         MagicCommand::CastSpell { object: creature },

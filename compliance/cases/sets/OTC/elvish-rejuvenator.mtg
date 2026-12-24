@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.OTC.elvish-rejuvenator";
+case = "The entering Rejuvenator puts a land from the top five onto the battlefield tapped and the sixth card is then on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Elvish Rejuvenator"];
+covers = ["603.6a", "608.2c", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "71d14755-b81d-4aec-b94d-1637884a5844" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $seventh;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $sixth;
+    card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $e;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $c;
+    card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $b;
+    card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $a;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+  A cast $mists;
+}

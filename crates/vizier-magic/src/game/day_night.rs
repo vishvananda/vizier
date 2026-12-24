@@ -104,6 +104,24 @@ pub(super) fn synchronize(
     Ok(mutations)
 }
 
+/// Rule 731.1: an instruction that it becomes day or night. Nothing changes
+/// when the game already has that designation.
+pub(super) fn designate(
+    game: &crate::state::GameInstanceState,
+    night: bool,
+) -> Option<MagicEventKind> {
+    let after = if night {
+        DayNight::Night
+    } else {
+        DayNight::Day
+    };
+    (game.day_night != after).then(|| MagicEventKind::DayNightChanged {
+        game: game.id,
+        before: game.day_night,
+        after,
+    })
+}
+
 /// Called before the untap queries, and before turn-usage counters reset.
 pub(super) fn turn_start(
     state: &MagicState,

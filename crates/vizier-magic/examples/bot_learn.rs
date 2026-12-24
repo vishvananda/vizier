@@ -93,13 +93,12 @@ use base::base_logits;
 use decks::Deck;
 use game::{Disclosure, GameConfig, Outcome};
 
-/// Every supported set in one pinned artifact, so the whole Revised monster
+/// Every supported set in one pinned pack, so the whole Revised monster
 /// roster resolves. The Unlimited pack alone is missing the Arabian Nights
 /// and Antiquities cards three of the recipes use.
-const PACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
+fn pinned_pack() -> CardPack {
+    CardPack::supported_playtest().expect("pinned playtest cardpack")
+}
 
 /// Self-play uses the entire pinned pack as its legal pool and no format
 /// policy. The zero format hash names that explicit unrestricted context;
@@ -107,7 +106,7 @@ const PACK: &[u8] = include_bytes!(concat!(
 fn feature_pins() -> FeatureArtifactPins {
     static PINS: OnceLock<FeatureArtifactPins> = OnceLock::new();
     *PINS.get_or_init(|| {
-        let pack = CardPack::from_artifact(PACK).expect("pinned playtest cardpack");
+        let pack = pinned_pack();
         FeatureArtifactPins::new(pack.canonical_hash(), Hash256::ZERO, pack.canonical_hash())
     })
 }
@@ -381,7 +380,7 @@ fn jobs(roster: &[&'static Deck], games: u64) -> Vec<Job> {
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().map_or("probe", String::as_str);
-    let pack = profile::pack(PACK)?;
+    let pack = profile::pack()?;
     let number = |index: usize, default: u64| -> u64 {
         args.get(index)
             .and_then(|value| value.parse().ok())

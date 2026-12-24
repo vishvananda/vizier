@@ -1,0 +1,298 @@
+//! Owner of the player rules that a resolving spell or ability applies
+//! (rules 601.3, 608.2c, 611.2a and 611.2c). The reader of static rules states
+//! each rule; this owner fixes the player whom the rule names "you" and the
+//! duration. A relation such as "your opponents" stays a relation to that
+//! player. The engine creates one continuous effect for each rule, and its one
+//! reader of restrictions returns it beside the rules of permanents.
+//!
+//! Work: one pass over the changes of the effect.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
+use vizier_rules::{
+    CaptureKind, CaptureSpec, DurationKind, LiveRule, Operation, Register, ValueType,
+};
+
+use super::live::Stated;
+use super::{AFFECTED, Effect, check_effect_source, create_effect, creation, lower_duration};
+use crate::gather::Gather as _;
+use crate::oracle_node::bindings::{Resolution, Scope};
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
+use crate::oracle_node::{objects, players, rule_change};
+
+fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> Refused {
+    lowering.refuse("PlayerRule", rule, NodeCapability::Engine(gap))
+}
+
+/// Apply the rules of an effect on players whose every change is one. `None`
+/// is another effect.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+) -> Option<Lowered<()>> {
+    let ir::EffectSubjects::Players(affected) = effect.affected else {
+        return None;
+    };
+    let rules = effect
+        .changes
+        .iter()
+        .map(|change| {
+            if let ir::Change::PlayerRule(rule) = change {
+                Some(rule)
+            } else {
+                None
+            }
+        })
+        .gather::<Option<Vec<_>>>()?;
+    if rules.is_empty() {
+        return None;
+    }
+    if let [rule] = rules.as_slice()
+        && let Some((attackers, stated)) = attack_rule(rule)
+        && let Some(creatures) = creatures_of(affected, attackers)
+    {
+        let subjects = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter: creatures,
+        });
+        let effect = Effect {
+            source: effect.source,
+            affected: &subjects,
+            changes: effect.changes,
+            duration: effect.duration,
+            evaluation: effect.evaluation,
+        };
+        return Some(super::live::create(
+            lowering,
+            scope,
+            operation,
+            &effect,
+            Stated::Rule(stated),
+        ));
+    }
+    Some(create(lowering, scope, operation, effect, affected, &rules))
+}
+
+/// "That player can't attack you" and "each creature that the player controls
+/// attacks if able" are rules of the creatures that the players control,
+/// because creatures are declared by their controller (rules 508.1c and
+/// 508.1d). The second value is the filter of the attackers that the rule
+/// names.
+fn attack_rule(rule: &ir::PlayerRule) -> Option<(Option<&ir::ObjectFilter>, LiveRule)> {
+    let you = |players: &ir::PlayerSet| {
+        matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+    };
+    if let ir::PlayerRule::Prohibit(ir::PlayerAction::AttackWith(attackers)) = rule {
+        return Some((Some(attackers), LiveRule::CantAttack));
+    }
+    if let ir::PlayerRule::Prohibit(
+        ir::PlayerAction::AttackInto(ir::Recipients::Players(defenders))
+        | ir::PlayerAction::AttackDefender(ir::AttackDefenders::Players(defenders)),
+    ) = rule
+    {
+        return you(defenders).then_some((None, LiveRule::CantAttackController));
+    }
+    if let ir::PlayerRule::Prohibit(ir::PlayerAction::AttackDefender(
+        ir::AttackDefenders::PlayersAndPlaneswalkers(defenders),
+    )) = rule
+    {
+        return you(defenders).then_some((None, LiveRule::CantAttackControllerOrPlaneswalkers));
+    }
+    let ir::PlayerRule::MustAttack {
+        attackers,
+        defenders,
+        count: None,
+    } = rule
+    else {
+        return None;
+    };
+    let stated = match defenders {
+        ir::AttackDefenders::Any => LiveRule::AttacksIfAble,
+        ir::AttackDefenders::Players(defenders) if you(defenders) => {
+            LiveRule::AttacksControllerIfAble
+        }
+        ir::AttackDefenders::Players(ir::PlayerSet::OthersThan(
+            ir::PlayerRef::AbilityController,
+        )) => LiveRule::AttacksOtherThanControllerIfAble,
+        ir::AttackDefenders::Players(..)
+        | ir::AttackDefenders::PlayersAndPlaneswalkers(..)
+        | ir::AttackDefenders::DefendingPlayers(..)
+        | ir::AttackDefenders::Objects(..) => return None,
+    };
+    Some((Some(attackers), stated))
+}
+
+/// The filter of the creatures that these players control and that the rule
+/// names. `None` is a set of players that the filter cannot name.
+fn creatures_of(
+    players: &ir::PlayerSet,
+    attackers: Option<&ir::ObjectFilter>,
+) -> Option<ir::ObjectFilter> {
+    let mut parts = vec![ir::ObjectFilter::CardType(CardType::Creature)];
+    match players {
+        ir::PlayerSet::All => {}
+        ir::PlayerSet::One(..) | ir::PlayerSet::OpponentsOf(..) => {
+            parts.push(ir::ObjectFilter::ControlledBy(players.clone()));
+        }
+        ir::PlayerSet::DamageRecipients
+        | ir::PlayerSet::Intersection(..)
+        | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::Union(..)
+        | ir::PlayerSet::OthersThan(..)
+        | ir::PlayerSet::Targets(..)
+        | ir::PlayerSet::DamagedBy(..)
+        | ir::PlayerSet::Scoped
+        | ir::PlayerSet::OpponentsAttackedBy { .. }
+        | ir::PlayerSet::GainedLifeBy(..)
+        | ir::PlayerSet::PlaneAffiliation { .. }
+        | ir::PlayerSet::SuggestedIn(..)
+        | ir::PlayerSet::RelatedPlaneAffiliation { .. } => return None,
+    }
+    if let Some(attackers) = attackers
+        && !matches!(attackers, ir::ObjectFilter::Any)
+    {
+        parts.push(attackers.clone());
+    }
+    Some(ir::ObjectFilter::AllOf(parts))
+}
+
+fn create(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    affected: &ir::PlayerSet,
+    rules: &[&ir::PlayerRule],
+) -> Lowered<()> {
+    check_effect_source(lowering, effect)?;
+    if !matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects) {
+        return Err(refuse(
+            lowering,
+            rules[0],
+            "no timed player rule with this evaluation",
+        ));
+    }
+    // "During that player's next turn" takes its player from a capture, so
+    // its duration follows the capture tag of the rules.
+    let next_turn = if let ir::Duration::DuringNextTurn(player) = effect.duration {
+        Some(player)
+    } else {
+        None
+    };
+    let lasting = if next_turn.is_some() {
+        None
+    } else {
+        Some(lowering.field("duration", |lowering| {
+            lower_duration(lowering, effect.duration, Some(scope.resolution))
+        })?)
+    };
+    // The ability parameter precedes the values, as in every effect the
+    // engine creates for an ability.
+    let ability = scope.ability();
+    let (named, player) = lowering.field("affected", |lowering| {
+        relative(lowering, scope, affected, rules[0])
+    })?;
+    let mut programs = Vec::with_capacity(rules.len());
+    for rule in rules {
+        programs.push(rule_change::resolved(lowering, &named, rule)?);
+    }
+    let tag = if scope.continuous.is_empty() {
+        AFFECTED.tag
+    } else {
+        creation::next(lowering, scope, operation, &[])?.tag
+    };
+    let mut contributions = Vec::with_capacity(rules.len());
+    for (rule, program) in rules.iter().zip(programs) {
+        let Some(contribution) = vizier_content_magic::player_rule_contribution(&program, tag)
+        else {
+            return Err(refuse(
+                lowering,
+                rule,
+                "no timed effect states a rule that is read only from its permanent",
+            ));
+        };
+        contributions.push(contribution);
+    }
+    let player = objects::as_target(scope, player);
+    scope.continuous_repeatable = false;
+    scope.continuous.extend(contributions);
+    scope.emitter.capture(CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::Target,
+    });
+    if matches!(scope.resolution, Resolution::Activated)
+        && let Some(source) = scope.bindings.bound_source_object()
+    {
+        scope.emitter.capture_source(source);
+    }
+    scope.emitter.push(Operation::Capture {
+        capture_tag: tag,
+        value: player,
+    });
+    let duration = if let Some(duration) = lasting {
+        duration
+    } else if let Some(player) = next_turn {
+        let player = lowering.field("duration", |lowering| {
+            players::lower_player(lowering, scope, player)
+        })?;
+        let player = objects::as_target(scope, player);
+        let capture = tag + 1;
+        scope.emitter.capture(CaptureSpec {
+            tag: capture,
+            kind: CaptureKind::ChosenValue,
+            value_type: ValueType::Target,
+        });
+        scope.emitter.push(Operation::Capture {
+            capture_tag: capture,
+            value: player,
+        });
+        DurationKind::DuringNextTurn { capture }
+    } else {
+        return Err(refuse(lowering, rules[0], "player rule duration"));
+    };
+    create_effect(scope, ability, duration, None);
+    Ok(())
+}
+
+/// The affected players as a relation to one player, whom the effect fixes.
+fn relative(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    affected: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+) -> Lowered<(ir::PlayerSet, Register)> {
+    let you = || ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+    match affected {
+        ir::PlayerSet::All => Ok((ir::PlayerSet::All, scope.controller())),
+        ir::PlayerSet::One(player) => Ok((you(), players::lower_player(lowering, scope, player)?)),
+        ir::PlayerSet::OpponentsOf(player) => Ok((
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+            players::lower_player(lowering, scope, player)?,
+        )),
+        ir::PlayerSet::DamageRecipients
+        | ir::PlayerSet::Intersection(..)
+        | ir::PlayerSet::Matching { .. }
+        | ir::PlayerSet::Union(..)
+        | ir::PlayerSet::OthersThan(..)
+        | ir::PlayerSet::Targets(..)
+        | ir::PlayerSet::DamagedBy(..)
+        | ir::PlayerSet::Scoped
+        | ir::PlayerSet::OpponentsAttackedBy { .. }
+        | ir::PlayerSet::GainedLifeBy(..)
+        | ir::PlayerSet::PlaneAffiliation { .. }
+        | ir::PlayerSet::SuggestedIn(..)
+        | ir::PlayerSet::RelatedPlaneAffiliation { .. } => Err(refuse(
+            lowering,
+            rule,
+            "no timed player rule for this set of players",
+        )),
+    }
+}

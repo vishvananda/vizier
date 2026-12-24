@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$mem.zone = battlefield;
+$mem.tapped = true;
+$mem.damage = 0;
+$shock.zone = B.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

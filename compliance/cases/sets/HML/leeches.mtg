@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HML.leeches";
+case = "Leeches removes all three poison counters from the target player and deals three damage to that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Leeches"];
+covers = ["122.1", "120.3a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; counters = {"poison": 2}; }
+  player B { life = 20; counters = {"poison": 3}; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "0a265cb5-47c7-4e06-9030-602e17bedae5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+}

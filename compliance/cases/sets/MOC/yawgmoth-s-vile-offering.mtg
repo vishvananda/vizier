@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOC.yawgmoth-s-vile-offering";
+case = "Yawgmoth's Vile Offering returns a planeswalker or creature card under your control, destroys a creature or planeswalker and exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Yawgmoth's Vile Offering"];
+covers = ["115.6", "400.7", "608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  mana B = {};
+  card oracle "740f9ab2-fc94-4abc-82b4-6b53116bf1a4" as $c1 { owner = A; zone = hand; }
+  card oracle "740f9ab2-fc94-4abc-82b4-6b53116bf1a4" as $c2 { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $legend { owner = A; controller = A; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jcard { owner = B; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bcard { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $c1 choosing { target_group 1 = [$jcard]; target_group 2 = [$victim]; };
+  A cast $c2 choosing { target_group 1 = [$bcard]; target_group 2 = [$walker]; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.play_rules.record_permission_names_no_other_exiled_card";
+case = "Rona casts no card that another effect exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "409305b3-5373-4376-8096-c04a73184cef" as $rona { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $other { owner = A; zone = exile; }
+  mana A = { colorless: 2, blue: 1 };
+}
+
+actions {
+  A cast $other;
+}

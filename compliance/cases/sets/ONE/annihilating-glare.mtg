@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.annihilating-glare";
+case = "Annihilating Glare destroys a planeswalker for four extra mana, then creatures for a sacrificed artifact and a sacrificed creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Annihilating Glare"];
+covers = ["118.8", "601.2h", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "a75087aa-41bd-4e0f-a118-61b5209356f5" as $card { owner = A; zone = hand; }
+  card oracle "a75087aa-41bd-4e0f-a118-61b5209356f5" as $card2 { owner = A; zone = hand; }
+  card oracle "a75087aa-41bd-4e0f-a118-61b5209356f5" as $card3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $t3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$jace]; };
+  A cast $card2 choosing { sacrifice = $relic; target_group 1 = [$t2]; };
+  A cast $card3 choosing { sacrifice = $fodder; target_group 1 = [$t3]; };
+}

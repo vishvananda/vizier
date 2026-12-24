@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RIX.sanguine-glorifier";
+case = "Sanguine Glorifier puts one +1/+1 counter on the other targeted Vampire";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Sanguine Glorifier"];
+covers = ["603.6a", "122.1a", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "391f1331-7577-4bf4-a9ed-2f55ded4cbd8" as $card { owner = A; zone = hand; }
+  card oracle "17cbeec4-b180-48e9-9156-42271f918a9d" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $vamp;
+  A pass priority;
+  B pass priority;
+}

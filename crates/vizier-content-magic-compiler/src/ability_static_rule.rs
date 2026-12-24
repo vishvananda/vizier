@@ -1,8 +1,10 @@
 use crate::PermanentType;
 
 /// A rule a static ability installs without selecting another permanent.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticRuleEffect {
+    /// How often abilities trigger (rules 603.2d and 603.2g).
+    Trigger(Box<crate::TriggerRuleSpec>),
     InitializeDayAsEnters,
     ControllerHasHexproof,
     PlayersCantCastSpells,

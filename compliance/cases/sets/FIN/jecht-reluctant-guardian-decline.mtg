@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.jecht-reluctant-guardian-decline";
+case = "Declining leaves Jecht as it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Jecht, Reluctant Guardian // Braska's Final Aeon"];
+covers = ["608.2d", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b6cebf8d-37e1-42de-b3f1-1c174ab17ac8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l5; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

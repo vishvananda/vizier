@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CSP.sunscour-white";
+case = "Two white cards can be exiled after a land play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Sunscour"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "155f14dd-1516-4b9f-ae39-0a6172c69a66" as $card { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $w1 { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $w2 { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $w3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $w1; exile = $w2; };
+}

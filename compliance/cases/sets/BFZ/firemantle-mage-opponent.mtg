@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BFZ.firemantle-mage-opponent";
+case = "A rally of A gives the attacker of the opponent no menace, so the only flier must block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Firemantle Mage"];
+covers = ["611.2c", "702.111b", "509.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { green: 2, colorless: 1 };
+  card oracle "27599eff-19df-48e2-9a1e-0c087f42a075" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = A; zone = hand; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $obs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $lure targeting $obs;
+  B pass priority;
+  A cast $reinf;
+  A choose for $reinf choice 0 = ordered [1, 2];
+  B attack [$obs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.avenging-huntbonder";
+case = "Avenging Huntbonder puts a double strike counter on the other attacking creature and both deal damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Avenging Huntbonder"];
+covers = ["603.3d", "122.1b", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4957c166-9734-4ba0-a4b9-2a248c0ff38f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $mine] at B hold;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

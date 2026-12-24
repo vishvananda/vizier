@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.keywords4.granted_ward_own_spell";
+case = "Ward that Hall of Storm Giants gains does not trigger for a spell of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4", "near-miss"];
+covers = ["611.2a", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "087c8c0e-a91c-4e3c-8387-9312db01f343" as $hall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { blue: 1, black: 3, colorless: 5 };
+}
+
+actions {
+  A activate $hall ability printed 3;
+  A cast $murder targeting $hall;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EMN.eldritch-evolution-over";
+case = "Eldritch Evolution cannot find mana value five after sacrificing a two-drop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Eldritch Evolution"];
+covers = ["202.3", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0f77c0c9-4dc4-489a-b547-e93287c4d1a5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $five; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $bear; };
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.GPT.blind-hunter";
+case = "It drains two on entering and again when the creature it haunts dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Blind Hunter"];
+covers = ["702.55a", "702.55c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 3, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a731f5bc-892c-4857-9590-4fa31c1caf00" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A cast $shock targeting $bear;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

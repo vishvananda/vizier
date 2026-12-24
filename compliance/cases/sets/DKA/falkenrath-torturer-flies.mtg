@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DKA.falkenrath-torturer-flies";
+case = "After its ability Falkenrath Torturer has flying, so Plummet can destroy it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Falkenrath Torturer"];
+covers = ["602.2b", "611.2a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "f578a5e0-77e2-4c35-90b2-6628ed9b218e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $bears; };
+  A pass priority;
+  B cast $plummet targeting $card;
+}

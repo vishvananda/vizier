@@ -13,7 +13,7 @@ state {
   card "War-Torch Goblin" as $torch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Crimson Kobolds" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $blocker { owner = B; controller = B; zone = battlefield; }
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

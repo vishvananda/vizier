@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.kozilek-s-predator";
+case = "Kozilek's Predator enters with 2 Eldrazi Spawn tokens and one of them is sacrificed for the mana of an equip cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Kozilek's Predator"];
+covers = ["603.6a", "111.4", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "452ef7d0-1351-40e6-9379-59cd8bb31da5" as $card { owner = A; zone = hand; }
+  card oracle "6f6601bc-cb12-4054-9027-e4a0ebdae1a3" as $boots { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $boots ability printed 2 targeting $crab;
+  A payment activate $created_token_1;
+  A payment commit;
+}

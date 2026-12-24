@@ -17,17 +17,11 @@ fn permanent_counts(
     rules: &CharacteristicRules,
     checked: bool,
 ) -> Result<(BTreeMap<PlayerId, usize>, BTreeSet<PlayerId>), EngineFault> {
-    let ascend = pack.catalog().registries.keywords.id_for("Ascend");
+    let ascend = pack.ascend_keyword;
     let mut query = CharacteristicQuery::cached(state, pack.catalog(), rules, checked);
     let mut counts = BTreeMap::new();
     let mut ascenders = BTreeSet::new();
-    for (object, value) in state.active_objects() {
-        let ObjectRole::Permanent(permanent) = &value.role else {
-            continue;
-        };
-        if permanent.phased_out {
-            continue;
-        }
+    for object in super::query::active_permanents(state, checked) {
         let current = query
             .derive_shared(object)
             .map_err(|_| EngineFault::Characteristics)?;
@@ -76,12 +70,8 @@ pub(super) fn permanent_mutations(
     rules: &CharacteristicRules,
     checked: bool,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    if pack
-        .catalog()
-        .registries
-        .keywords
-        .id_for("Ascend")
-        .is_none()
+    if pack.ascend_keyword.is_none()
+        || (!checked && state.has_stable_battlefield(state.active_game_id(), pack.catalog(), rules))
     {
         return Ok(Vec::new());
     }
@@ -169,7 +159,7 @@ pub(super) fn after_event(
     let ObjectRole::Spell(spell) = &value.role else {
         return Ok(mutations);
     };
-    let Some(keyword) = pack.catalog().registries.keywords.id_for("Ascend") else {
+    let Some(keyword) = pack.ascend_keyword else {
         return Ok(mutations);
     };
     let current = CharacteristicQuery::cached(state, pack.catalog(), rules, checked)

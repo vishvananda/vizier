@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.altar-of-bhaal-legal";
+case = "The Altar returns a creature card from the graveyard of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Altar of Bhaal // Bone Offering"];
+covers = ["602.2b", "601.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0a364b66-95df-480b-a733-e90f6d5c4d2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0a364b66-95df-480b-a733-e90f6d5c4d2b" as $other { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $dead { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirdead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $other choosing { mode_group 1 = [mode 2]; };
+  A activate $card ability printed 1 targeting $dead choosing { exile = $fodder; };
+}

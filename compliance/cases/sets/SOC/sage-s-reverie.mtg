@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SOC.sage-s-reverie";
+case = "Sage s Reverie counts three Auras of its controller on creatures, not the Aura on a land and not the Aura of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Sage's Reverie"];
+covers = ["303.4", "603.6a", "608.2h", "613.4c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, green: 1 };
+  mana B = { black: 1, colorless: 1 };
+  card oracle "bd92cacd-c7d8-43a2-a261-ea4754fefdc5" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $lush { owner = A; zone = hand; }
+  card oracle "c111703f-e37a-4eaf-b6e1-708a448e61aa" as $veins { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $h1 targeting $host hold;
+  A pass priority;
+  B cast $veins targeting $theirs;
+  A cast $h2 targeting $theirs;
+  A cast $lush targeting $land;
+  A cast $card targeting $host;
+}

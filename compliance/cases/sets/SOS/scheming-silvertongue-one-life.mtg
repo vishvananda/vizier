@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.SOS.scheming-silvertongue-one-life";
+case = "One life gained by lifelink and three life gained by the opponent do not prepare Scheming Silvertongue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Scheming Silvertongue // Sign in Blood"];
+covers = ["603.4", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "44443716-8356-40cd-a879-35264b29108c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B cast $salve hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ARB.deadshot-minotaur";
+case = "Deadshot Minotaur deals three damage to a flying creature, and a second copy cycles with green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Deadshot Minotaur"];
+covers = ["603.6a", "120.3e", "702.29a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3992369a-2158-4cf8-b7e5-be517b91c1f5" as $card { owner = A; zone = hand; }
+  card oracle "3992369a-2158-4cf8-b7e5-be517b91c1f5" as $spare { owner = A; zone = hand; }
+  card oracle "c377c3e0-2b91-43c6-9f49-5dd6fbf94308" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d_2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d_1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $flyer;
+  A pass priority;
+  B pass priority;
+  A activate $spare ability printed 2;
+}

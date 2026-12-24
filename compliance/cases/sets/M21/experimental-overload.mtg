@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M21.experimental-overload";
+case = "Two Experimental Overloads count instants and sorceries, return an instant and then the sorcery, and are exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Experimental Overload"];
+covers = ["608.2h", "608.2c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7851e4c8-020c-4a3d-88ed-0c97609cdfed" as $card { owner = A; zone = hand; }
+  card oracle "7851e4c8-020c-4a3d-88ed-0c97609cdfed" as $second { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $instant;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $sorcery;
+}

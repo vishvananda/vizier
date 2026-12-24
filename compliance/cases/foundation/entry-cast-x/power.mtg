@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.entry_cast_x.power";
+case = "Increasing power after entry leaves the damage from Morlun equal to the original X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-power"];
+covers = ["107.3m", "400.7", "603.3", "702.15", "120.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "273ad15c-366a-4691-978b-d6028b57005a" as $source { owner = A; zone = hand; }
+  mana A = { black: 4, green: 1 };
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $pump { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = B;
+  A cast $pump targeting $source hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

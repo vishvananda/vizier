@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KLD.voltaic-brawler";
+case = "Voltaic Brawler gives two energy when it enters and pays one of it on attack for +1/+1 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Voltaic Brawler"];
+covers = ["603.6a", "122.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "ab7609dd-f4c0-4636-8177-7a926c01e470" as $card { owner = A; zone = hand; }
+  card oracle "ab7609dd-f4c0-4636-8177-7a926c01e470" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  B block [$blocker -> $old];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $old = [$blocker: 1, B: 3];
+}

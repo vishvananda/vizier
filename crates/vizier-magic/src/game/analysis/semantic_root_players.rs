@@ -129,6 +129,7 @@ pub(super) fn player_events(
             turn: SemanticEffectBinder::turn(binder, row.turn_usage.turn)?,
             lands_played: row.turn_usage.lands_played,
             cards_drawn: row.turn_usage.cards_drawn,
+            drew_in_draw_step: row.turn_usage.drew_in_draw_step,
             spells_cast: row.turn_usage.spells_cast,
             previous_turn_spells_cast: row.turn_usage.previous_turn_spells_cast,
             nonhand_spells_cast: row.turn_usage.nonhand_spells_cast,

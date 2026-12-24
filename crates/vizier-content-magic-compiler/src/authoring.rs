@@ -170,6 +170,7 @@ pub enum SetTappedRecipient {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StaticPermanentSelector {
     pub permanent_types: Vec<PermanentType>,
+    pub type_match: crate::StaticTypeMatch,
     pub excluded_permanent_types: Vec<PermanentType>,
     pub subtypes: Vec<String>,
     pub supertype: Option<crate::Supertype>,
@@ -178,11 +179,14 @@ pub struct StaticPermanentSelector {
     pub controller: StaticControllerScope,
     pub tapped: Option<bool>,
     pub source_tapped: Option<bool>,
-    /// Require at least one counter of this exact kind on the selected object.
-    pub with_counter: Option<crate::CounterKind>,
+    /// Optional live condition on the selected object.
+    pub object_filter: Option<vizier_content_magic::StaticObjectFilter>,
     pub attacking: bool,
     pub blocking: bool,
     pub object_relation: crate::StaticObjectRelation,
+    /// The atoms of the affected set that the fields above do not state, as
+    /// the shared object predicate, which holds beside them.
+    pub predicate: Option<Box<crate::ability_spec::SelectionPredicateSpec>>,
 }
 
 impl StaticPermanentSelector {
@@ -203,6 +207,10 @@ pub enum TokenEntryMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each field is one printed property"
+)]
 pub struct TokenSpec {
     /// The back face of a transforming token.
     pub transform_into: Option<Box<TokenSpec>>,
@@ -221,14 +229,31 @@ pub struct TokenSpec {
     pub subtypes: Vec<String>,
     pub power: i64,
     pub toughness: i64,
+    /// The starting loyalty that the creating effect states (rules 111.3 and
+    /// 306.5b). A planeswalker token with none enters with no counters.
+    pub loyalty: Option<i64>,
     pub keywords: Vec<GrantedKeyword>,
     pub abilities: Vec<crate::AbilityAst>,
+    /// The evidence hash of each ability that node lowering compiled, keyed
+    /// by token ability ordinal. The declaration of such an ability holds no
+    /// behavior, so this keeps two definitions apart.
+    pub ability_identities: std::collections::BTreeMap<usize, vizier_core::Hash256>,
     /// Whether the printed token abilities followed a separate "It has"
     /// sentence instead of an inline "with" clause.
     pub abilities_as_sentence: bool,
     /// Whether the token's printed ability bodies refer to it as a creature
     /// rather than as a token.
     pub self_reference_is_creature: bool,
+    /// Exceptions to the copiable values of a token copy (707.9). Each
+    /// takes its values from the field of this definition that it names.
+    pub copy_changes: Vec<vizier_content_magic::token_copy_program::CopyChange>,
+    /// Whether the creating instruction gives the power and the toughness,
+    /// in that order. A given value replaces the printed number (111.3).
+    pub size_at_creation: [bool; 2],
+    /// The instruction gives only a name, which means the card of that name
+    /// (rule 111.11). The linker takes every characteristic and ability of
+    /// the definition from that card; the other fields here are empty.
+    pub named_card: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

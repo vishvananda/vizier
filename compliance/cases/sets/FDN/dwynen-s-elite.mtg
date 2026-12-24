@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.dwynen-s-elite";
+case = "Dwynen's Elite makes one Elf Warrior only when its controller has another Elf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Dwynen's Elite"];
+covers = ["603.4", "603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3d4a7dd3-9258-4bd1-adc4-08f0205e196a" as $first { owner = A; zone = hand; }
+  card oracle "3d4a7dd3-9258-4bd1-adc4-08f0205e196a" as $second { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $welf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+}

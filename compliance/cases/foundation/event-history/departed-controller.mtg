@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.event_history.departed_controller";
+case = "A creature that left the battlefield counts for its last controller alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-history", "persistence:event-history-departed-controller"];
+covers = ["603.10a", "608.2h", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $away { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $back { owner = A; zone = hand; }
+  card oracle "fc3ee37a-f676-44af-80d0-774ff271ce11" as $first { owner = A; zone = hand; }
+  card oracle "fc3ee37a-f676-44af-80d0-774ff271ce11" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $away targeting $theirs hold;
+  A pass priority;
+  B pass priority;
+  A cast $first targeting $giant hold;
+  A pass priority;
+  B pass priority;
+  A cast $back targeting $mine hold;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $giant hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

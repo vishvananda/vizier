@@ -5,8 +5,21 @@
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.HOU.desert-s-hold",
+    "set.HOU.desert-s-hold-activate",
+    "set.HOU.desert-s-hold-activate-partner",
+    "set.HOU.desert-s-hold-attack",
+    "set.HOU.desert-s-hold-attack-partner",
+    "set.HOU.desert-s-hold-block",
+    "set.HOU.desert-s-hold-block-partner",
+    "set.HOU.desert-s-hold-graveyard",
+    "set.HOU.desert-s-hold-opponent-graveyard"
+  ]
 }

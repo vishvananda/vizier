@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DFT.marshals-pathcruiser";
+case = "Marshals' Pathcruiser fetches a basic land and its exhaust ability makes it an 8/7 artifact creature that stays one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Marshals' Pathcruiser"];
+covers = ["603.6a", "701.23a", "602.2b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "60f20f32-b6db-4ee7-a0aa-535647e6fcd5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $other; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $basic;
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

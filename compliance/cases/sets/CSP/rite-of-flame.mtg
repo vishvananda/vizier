@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CSP.rite-of-flame";
+case = "Rite of Flame adds two red mana and one more for the Rite in each of the two graveyards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Rite of Flame"];
+covers = ["106.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "8a2e53f9-8100-488f-8504-b59e9bd1cc29" as $card { owner = A; zone = hand; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; zone = hand; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat2 { owner = A; zone = hand; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat3 { owner = A; zone = hand; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat4 { owner = A; zone = hand; }
+  card oracle "8a2e53f9-8100-488f-8504-b59e9bd1cc29" as $g_a { owner = A; zone = graveyard; }
+  card oracle "8a2e53f9-8100-488f-8504-b59e9bd1cc29" as $g_b { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A cast $goat;
+  A cast $goat2;
+  A cast $goat3;
+  A cast $goat4;
+}

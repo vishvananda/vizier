@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.TDM.maelstrom-of-the-spirit-dragon";
+case = "Five copies give one mana of each color, and all of it is spent on Dragon spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Maelstrom of the Spirit Dragon"];
+covers = ["106.6", "605.3b", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49e9fba7-8465-4bbb-95db-73a7e149f494" as $m5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w8 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w9 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $dromoka { owner = A; zone = hand; }
+  card oracle "3c46f309-69ae-43b1-adf6-bdb26599c1f4" as $cloud { owner = A; zone = hand; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $devast { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $w1 ability printed 1;
+  A activate $w2 ability printed 1;
+  A activate $w3 ability printed 1;
+  A activate $w4 ability printed 1;
+  A cast $dromoka;
+  A activate $w5 ability printed 1;
+  A activate $w6 ability printed 1;
+  A activate $w7 ability printed 1;
+  A activate $w8 ability printed 1;
+  A activate $w9 ability printed 1;
+  A cast $cloud;
+  A cast $devast choosing { variable x = 1; };
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "105"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.ZEN.needlebite-trap",
+    "set.ZEN.needlebite-trap-own-gain"
+  ]
 }

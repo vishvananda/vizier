@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.wicked-guardian-alone";
+case = "Wicked Guardian cannot choose itself or a creature of the opponent, and a later one can choose the first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Wicked Guardian"];
+covers = ["608.2d", "109.5", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "dda70e25-b3c5-444d-9dff-1366771bf881" as $g1 { owner = A; zone = hand; }
+  card oracle "dda70e25-b3c5-444d-9dff-1366771bf881" as $g2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $l3; }
+}
+
+actions {
+  A cast $g1;
+  A cast $g2;
+  A choose for $g2 choice 0 = true;
+  A choose for $g2 choice 0 = $g1;
+}

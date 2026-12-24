@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.embrace-the-unknown-retrace";
+case = "Retrace casts Embrace the Unknown from the graveyard by discarding a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Embrace the Unknown"];
+covers = ["702.81a", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9f36dd20-350c-4046-b57f-e6b5cc9aa999" as $card { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card choosing { discard = $land; };
+  A play $top;
+  A cast $second;
+}

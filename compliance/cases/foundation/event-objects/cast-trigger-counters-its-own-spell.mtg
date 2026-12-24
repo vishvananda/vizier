@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.event_objects.cast_trigger_counters_its_own_spell";
+case = "Temporal Extortion is countered when the second player pays half their life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["101.4", "603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "13da5255-2fc5-43a4-a44c-13a5d9ff77c3" as $extortion { owner = A; zone = hand; }
+  mana A = { black: 4 };
+}
+
+actions {
+  A cast $extortion;
+  A choose for $extortion choice 0 = false;
+  B choose for $extortion choice 0 = true;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.event_bodies.replaced_draws_run_the_body";
+case = "Hullbreacher replaces an opponent's draw with a Treasure for its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-bodies"];
+covers = ["121.2", "121.6", "614.1a", "614.11"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2f533667-e29b-4bec-897a-e7a9eee08314" as $hull { owner = B; controller = B; zone = battlefield; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $mists;
+}

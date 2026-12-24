@@ -69,6 +69,7 @@ pub fn quote_floating_mana_assignments(
                 &spend_kind,
                 &permissions,
                 constraint,
+                crate::game::mana::has_colorless(&requirements),
             );
             let amount = crate::game::payment_requirement::requirement_amount(requirement).get();
             let requirement = CostComponentId(

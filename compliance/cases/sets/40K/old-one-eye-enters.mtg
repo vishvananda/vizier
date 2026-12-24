@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.40K.old-one-eye-enters";
+case = "Old One Eye creates one 5/5 green Tyranid creature token when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Old One Eye"];
+covers = ["603.6a", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  card oracle "86ef2ceb-b7e6-4451-92ec-8528ea191d3a" as $eye { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $eye;
+}

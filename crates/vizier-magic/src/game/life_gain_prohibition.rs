@@ -1,7 +1,6 @@
 //! Magic's active-source hook for the shared life-change procedure.
 use super::{EngineFault, query::RulesQuery};
-use crate::state::{MagicEventKind, ObjectRole, ZoneKind};
-use vizier_content_magic::StaticRestriction;
+use crate::state::MagicEventKind;
 use vizier_core::PlayerId;
 use vizier_engine::life_change::{LifeChangeError, LifeChangeHooks};
 
@@ -10,32 +9,12 @@ impl LifeChangeHooks for Hooks<'_> {
     type Player = PlayerId;
     type Error = EngineFault;
 
-    fn gain_allowed(&self, _: &PlayerId) -> Result<bool, EngineFault> {
-        let query = self.0;
-        for source in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
-            let Some(object) = query.object(*source) else {
-                continue;
-            };
-            let ObjectRole::Permanent(permanent) = &object.role else {
-                continue;
-            };
-            if permanent.phased_out {
-                continue;
-            }
-            let current = query
-                .current_characteristics_shared(*source)
-                .map_err(|_| EngineFault::Characteristics)?;
-            if current
-                .abilities
-                .iter()
-                .filter_map(|ability| query.pack.catalog().ability(*ability))
-                .flat_map(|ability| query.pack.ability_static_restrictions(ability))
-                .any(|(_, restriction)| restriction == &StaticRestriction::PlayersCantGainLife)
-            {
-                return Ok(false);
-            }
-        }
-        Ok(true)
+    fn gain_allowed(&self, player: &PlayerId) -> Result<bool, EngineFault> {
+        Ok(!super::prohibition::player_prohibited(
+            self.0,
+            *player,
+            super::prohibition::PlayerAct::GainLife,
+        )?)
     }
 }
 

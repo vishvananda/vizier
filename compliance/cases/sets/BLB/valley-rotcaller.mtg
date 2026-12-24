@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BLB.valley-rotcaller";
+case = "The attack trigger drains one for each other Squirrel, Bat, Lizard and Rat its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Valley Rotcaller"];
+covers = ["603.2", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8da0599a-8f63-4dba-857f-b4e10b7191b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squ { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c30147a-1131-402e-bdaf-9006b1022b83" as $liz { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "637b1a19-2925-422e-b867-f87537803071" as $bat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $theirrat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

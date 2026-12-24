@@ -102,6 +102,7 @@ fn multiple_liches_replace_one_life_event_only_once() {
     let plan = super::super::life_replacement::plan(
         &engine,
         super::super::command::BoundaryPlan {
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: vec![MagicEventKind::LifeChanged {
                 game: engine.state.root_game,
@@ -116,6 +117,7 @@ fn multiple_liches_replace_one_life_event_only_once() {
             conditional_zone_moves: Vec::new(),
             library_edits: Vec::new(),
             draws: Vec::new(),
+            lifelink: None,
             ordered_draws: Vec::new(),
             random_discards: Vec::new(),
             zone_change_batches: Vec::new(),
@@ -351,4 +353,85 @@ fn move_permanent_to_graveyard(engine: &mut MagicEngine, object: ObjectId, comma
         engine.active_player().expect("active player"),
     );
     assert!(matches!(outcome, MagicOutcome::Committed(_)), "{outcome:?}");
+}
+
+/// The lifelink gain of combat damage becomes draws, and the first of them may
+/// be dredged (rules 614.1a, 702.15b, 702.52a).
+#[test]
+fn a_lich_draw_for_combat_lifelink_asks_for_the_dredge() {
+    const DREDGER: &str = "00000000-0000-4000-8000-000000000253";
+    const LIFELINKER: &str = "00000000-0000-4000-8000-000000000254";
+    let source = format!(
+        "{}\n{}\n{}",
+        cards(),
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000253","name":"Test Dredger","layout":"normal","mana_cost":"{0}","type_line":"Creature — Zombie","oracle_text":"Dredge 2","power":"1","toughness":"1","keywords":["Dredge"]}"#,
+        r#"{"oracle_id":"00000000-0000-4000-8000-000000000254","name":"Test Lifelinker","layout":"normal","mana_cost":"{0}","type_line":"Creature — Knight","oracle_text":"Lifelink","power":"2","toughness":"2","keywords":["Lifelink"]}"#,
+    );
+    let pack = crate::CardPack::from_json_lines(&source).expect("card pack");
+    let card = |oracle: &str, owner, zone| crate::PuzzleCard {
+        definition: pack.id_for_oracle(oracle).expect("definition"),
+        owner,
+        zone,
+        tapped: false,
+        plus_one_counters: 0,
+        attached_to: None,
+    };
+    let mut cards = vec![
+        card(LICH, PlayerId(1), ZoneKind::Battlefield),
+        card(LIFELINKER, PlayerId(1), ZoneKind::Battlefield),
+        card(DREDGER, PlayerId(1), ZoneKind::Graveyard),
+    ];
+    for _ in 0..4 {
+        cards.push(card(BEARS, PlayerId(1), ZoneKind::Library));
+        cards.push(card(BEARS, PlayerId(2), ZoneKind::Library));
+    }
+    let attacker = pack.id_for_oracle(LIFELINKER).expect("definition");
+    let mut engine = MagicEngine::new_puzzle(
+        MatchId(*b"lich-dredge-cmbt"),
+        [53; 32],
+        pack,
+        &crate::PuzzleSetup {
+            life: [20, 20],
+            cards,
+        },
+    )
+    .expect("puzzle");
+    let attacker = *engine
+        .objects_in(engine.location(ZoneKind::Battlefield, None))
+        .iter()
+        .find(|object| engine.card_definition(**object) == Some(attacker))
+        .expect("lifelink creature");
+    let mut driver = Driver::new();
+    declare_attack(&mut engine, &mut driver, attacker);
+    driver.commit(
+        &mut engine,
+        PlayerId(2),
+        MagicCommand::DeclareBlockers { blocks: Vec::new() },
+    );
+    for _ in 0..4 {
+        if engine.pending_replacement_decision().is_some() {
+            break;
+        }
+        driver.pass_holder(&mut engine);
+    }
+    let decision = engine.pending_replacement_decision().expect("dredge offer");
+    assert_eq!(decision.player, PlayerId(1));
+    if let Some(pending) = engine.pending_command_id() {
+        driver.next_command = pending.0;
+    }
+    // Option 1 skips the draw; the dredge replacement then mills.
+    let command = decision.choose(1).expect("dredge");
+    driver.commit(&mut engine, PlayerId(1), command);
+
+    let zone = |engine: &MagicEngine, kind| {
+        engine
+            .objects_in(engine.location(kind, Some(PlayerId(1))))
+            .len()
+    };
+    assert_eq!(engine.player(PlayerId(1)).expect("player").life.get(), 20);
+    assert_eq!(engine.player(PlayerId(2)).expect("defender").life.get(), 18);
+    // The dredged card, then one ordinary draw of the two.
+    assert_eq!(zone(&engine, ZoneKind::Hand), 2);
+    assert_eq!(zone(&engine, ZoneKind::Library), 1);
+    assert_eq!(zone(&engine, ZoneKind::Graveyard), 2);
 }

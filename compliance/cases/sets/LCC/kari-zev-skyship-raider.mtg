@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LCC.kari-zev-skyship-raider";
+case = "Kari Zev with two blockers deals first strike damage, and Ragavan attacks and is exiled at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Kari Zev, Skyship Raider"];
+covers = ["702.7b", "702.111b", "508.4", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "786baa29-afd4-40f0-95c8-920a972b9175" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$one -> $card, $two -> $card];
+  A assign combat_damage from $card = [$one: 1, $two: 0];
+}

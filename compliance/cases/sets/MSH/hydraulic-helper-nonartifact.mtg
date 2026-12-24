@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.hydraulic-helper-nonartifact";
+case = "The mana of Hydraulic Helper cannot pay for a nonartifact spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Hydraulic Helper"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "503928cd-1abd-44cd-92c3-6dc19bb07f78" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $door { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $twiddle targeting $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.nefarious-imp-two";
+case = "Two permanents that leave together cause one scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nefarious Imp"];
+covers = ["603.2c", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 }; mana B = {};
+  card oracle "c412191f-46d7-4520-a76c-1f70a2e92ab6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $own2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a; }
+}
+
+actions {
+  A cast $quake choosing { variable x = 1; };
+  A choose for $card choice 0 = $a;
+}

@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.generic_reduction_herald_colored";
+case = "The colorless filter does not match a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Herald of Kozilek";
+}
+
+state {
+  mana A = { blue: 1 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Storm Crow" as $spell;
+}

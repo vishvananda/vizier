@@ -53,6 +53,23 @@ pub(super) fn validate(
         .map(|handle| bindings.get(handle).copied())
         .collect::<Option<_>>()
         .ok_or(Error::InvalidObservation)?;
+    let available_counters: BTreeSet<_> = pending
+        .counters
+        .iter()
+        .map(|pick| (pick.object, pick.kind))
+        .collect();
+    let offered_counters: BTreeSet<_> = expected
+        .offered_counters
+        .iter()
+        .map(|offer| Some((bindings.get(&offer.object).copied()?, offer.kind)))
+        .collect::<Option<_>>()
+        .ok_or(Error::InvalidObservation)?;
+    if available_counters.len() != pending.counters.len()
+        || offered_counters.len() != expected.offered_counters.len()
+        || available_counters != offered_counters
+    {
+        return Err(Error::InvalidObservation);
+    }
     if pending.cancelable != expected.cancelable
         || remaining != expected.remaining
         || available_sources.len() != pending.sources.len()

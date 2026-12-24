@@ -8,8 +8,15 @@
     "552",
     "899"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.number_readers.reduction_locked_before_mana_sacrifice"
+  ],
+  "set_cases": [
+    "set.PIP.sentry-bot",
+    "set.PIP.sentry-bot-declined",
+    "set.PIP.sentry-bot-price"
+  ]
 }

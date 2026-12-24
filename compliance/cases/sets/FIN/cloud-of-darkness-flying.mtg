@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.cloud-of-darkness-flying";
+case = "Cloud of Darkness flies so only a flying creature can block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Cloud of Darkness"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "525f57df-7d4d-4089-9003-4b01005558dc" as $cloud { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $cloud;
+  A attack [$cloud] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crow -> $cloud];
+}

@@ -31,14 +31,7 @@ fn abilities(
 ) -> Option<Vec<vizier_content_magic::AbilityDefId>> {
     let definition = engine.card_definition(object)?;
     Some(copy.map_or_else(
-        || {
-            engine
-                .pack
-                .abilities(definition)
-                .iter()
-                .map(|ability| ability.id)
-                .collect()
-        },
+        || super::modal_dfc_entry::abilities_for_entry(engine, object, definition),
         |copy| copy.copiable.abilities.to_vec(),
     ))
 }

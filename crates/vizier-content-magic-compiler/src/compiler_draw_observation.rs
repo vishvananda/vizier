@@ -5,28 +5,7 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-use crate::{AbilityAst, ActivationSpec, EffectRecipient, EffectSpec, PermanentType};
-
-pub(crate) fn draw_reveal_discard_unless(
-    activation: ActivationSpec,
-    allowed_type: PermanentType,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::DrawRevealDiscardUnlessCardTypes {
-                allowed_types: vec![allowed_type],
-                recipient: EffectRecipient::AbilityController,
-            }],
-            duration: None,
-        },
-        "activated.draw_reveal_discard_unless_types",
-        "card_flow.draw_reveal_discard_unless_types",
-    )
-}
+use crate::{EffectRecipient, EffectSpec};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::DrawRevealDiscardUnlessCardTypes {
@@ -74,23 +53,31 @@ mod tests {
     #[test]
     fn compiles_draw_reveal_conditional_discard_without_card_identity() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000301","name":"Any Sailor","layout":"normal","mana_cost":"{1}{U}","type_line":"Creature — Human","oracle_text":"{T}: Draw a card and reveal it. If it isn't a land card, discard it.","power":"1","toughness":"1"}"#;
-        let compiled =
-            crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-                .expect("draw observation card");
+        let compiled = crate::compiler::compile_oracle_fixture(
+            source,
+            &crate::default_ruleset().expect("ruleset"),
+        )
+        .expect("draw observation card");
         let [ability] = compiled.abilities.as_slice() else {
             panic!("one ability")
         };
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::DrawRevealDiscardUnlessCardTypes { allowed_types, .. }]
-                if allowed_types == &[crate::PermanentType::Land]
-        ));
-        assert!(ability.program.operations.iter().any(|operation| matches!(
+        let operations = &ability.program.operations;
+        let Some(Operation::ApplyAction { inputs, .. }) = operations.iter().find(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::DrawRevealDiscardUnlessCardTypes,
+                    ..
+                }
+            )
+        }) else {
+            panic!("draw and conditional discard action");
+        };
+        assert_eq!(inputs.len(), 2);
+        assert!(operations.iter().any(|operation| matches!(
             operation,
-            Operation::ApplyAction {
-                kind: ActionKind::DrawRevealDiscardUnlessCardTypes,
-                ..
-            }
+            Operation::ConstInt { out, value }
+                if *out == inputs[1] && *value == i64::from(crate::PermanentType::Land.runtime_bit())
         )));
         let ruleset = crate::default_ruleset().expect("ruleset");
         let linked_ruleset = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))

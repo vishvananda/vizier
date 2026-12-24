@@ -564,6 +564,8 @@ impl MagicEngine {
             )),
             assumed_unbounded_mana: std::collections::BTreeMap::new(),
             cost_query_regions: None,
+            count_order: Vec::new(),
+            resolution_progress: None,
         };
         for player in &topology.players {
             engine.add_deck(
@@ -606,6 +608,10 @@ impl MagicEngine {
             active_flow.turn.phase = crate::state::PhaseKind::Beginning;
             active_flow.turn.step = Some(crate::state::StepKind::Untap);
             active_flow.priority = crate::state::PriorityState::Unavailable;
+        }
+        // A choice of who plays first records its own result.
+        if options.starting_player_chooser.is_none() && engine.pack.tracks_player_acts() {
+            super::starting_player::record_setup(&mut engine.state, starting_player);
         }
         engine.state.validate().map_err(SetupError::State)?;
         engine.initial_state = crate::game::share_state(engine.state.clone());

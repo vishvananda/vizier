@@ -5,8 +5,15 @@
   "collector_numbers": [
     "2304"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.casting_cost.snuff_out"
+  ],
+  "set_cases": [
+    "set.MH1.force-of-vigor",
+    "set.MH1.force-of-vigor-own-turn",
+    "set.MH1.force-of-vigor-three"
+  ]
 }

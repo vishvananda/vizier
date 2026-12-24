@@ -5,8 +5,22 @@
   "collector_numbers": [
     "33"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.MOM.realmbreaker-s-grasp",
+    "set.MOM.realmbreaker-s-grasp-activate",
+    "set.MOM.realmbreaker-s-grasp-activate-other",
+    "set.MOM.realmbreaker-s-grasp-artifact",
+    "set.MOM.realmbreaker-s-grasp-artifact-other",
+    "set.MOM.realmbreaker-s-grasp-attack",
+    "set.MOM.realmbreaker-s-grasp-attack-other",
+    "set.MOM.realmbreaker-s-grasp-block",
+    "set.MOM.realmbreaker-s-grasp-block-other",
+    "set.MOM.realmbreaker-s-grasp-mana-attack"
+  ]
 }

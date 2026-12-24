@@ -26,16 +26,19 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
+use std::hash::Hash;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use vizier_content_magic::ProgramId;
 use vizier_core::{ObjectId, PlayerId};
 
+use super::static_granted::GrantedStatics;
 use super::{CharacteristicError, CurrentCharacteristics, MagicState, PermanentSetCharacteristics};
-use crate::state::Timestamp;
 use crate::state::fast_hash::FastMap;
 #[cfg(any(test, feature = "runtime-profiling"))]
 use crate::state::profile::memo as profile;
+use crate::state::{GameInstanceId, Timestamp};
 
 static NEXT_EPOCH: AtomicU64 = AtomicU64::new(1);
 
@@ -125,6 +128,9 @@ impl PartialEq for MemoEpoch {
 
 impl Eq for MemoEpoch {}
 
+// A single record write or zone transition usually names one or two objects.
+type ChangedObjects = smallvec::SmallVec<[ObjectId; 2]>;
+
 /// What a mutation changed, as the event journal classifies it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Change {
@@ -133,7 +139,7 @@ pub(crate) enum Change {
     /// These objects' own records, and nothing that any other object's
     /// isolated derivation reads: what read the board is stale, and what
     /// was derived from these objects.
-    Objects(Vec<ObjectId>),
+    Objects(ChangedObjects),
     /// Anything: nothing derived survives.
     Everything,
 }
@@ -153,10 +159,10 @@ impl Change {
 
     /// The objects this change wrote; none for a cursor change, and none
     /// for everything, which no list describes.
-    pub(crate) fn objects(self) -> Vec<ObjectId> {
+    pub(crate) fn objects(self) -> ChangedObjects {
         match self {
             Self::Objects(objects) => objects,
-            Self::Cursor | Self::Everything => Vec::new(),
+            Self::Cursor | Self::Everything => ChangedObjects::new(),
         }
     }
 }
@@ -185,7 +191,7 @@ struct Entry<T> {
 /// What a renewal dropped from the epoch it inherits.
 struct Dropped {
     /// Sorted, so a lookup asks by binary search.
-    objects: Vec<ObjectId>,
+    objects: ChangedObjects,
     board: bool,
 }
 
@@ -200,21 +206,74 @@ struct EarlyWithoutStatic(Arc<CurrentCharacteristics>);
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct WithoutStatic(Arc<CurrentCharacteristics>);
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct BeforeAbilities(Arc<CurrentCharacteristics>);
+
 type VariableRange = (i64, i64, Vec<i64>);
 
+/// A source, its count program and the register that holds the count.
+type StaticValueKey = (ObjectId, ProgramId, u16);
+
 #[derive(Default)]
-struct Memo {
-    derived: FastMap<ObjectId, Entry<Arc<CurrentCharacteristics>>>,
+struct ColdTables {
     without_static: FastMap<ObjectId, Entry<WithoutStatic>>,
     early_without_static: FastMap<ObjectId, Entry<EarlyWithoutStatic>>,
+    /// What the guard program of a static ability reads of an object.
+    before_abilities: FastMap<ObjectId, Entry<BeforeAbilities>>,
     /// What a permanent is before layer 7, as every permanent-set
     /// predicate, count and static-source scan reads it: derived once per
     /// object per state rather than once per pair it takes part in.
     before_power_toughness: FastMap<ObjectId, Entry<PermanentSetCharacteristics>>,
-    controllers: FastMap<ObjectId, Entry<Controller>>,
     /// The payable range of `X` for a player's announcement, by the hash
     /// of the announcement's subject. Always board-dependent.
     variable_ranges: FastMap<(PlayerId, u64), Option<VariableRange>>,
+    /// What a static ability's count program counted, by its source. Always
+    /// board-dependent.
+    static_values: FastMap<StaticValueKey, i64>,
+    /// The permanents with a granted static ability, by game. Always
+    /// board-dependent.
+    granted_statics: FastMap<GameInstanceId, Arc<GrantedStatics>>,
+}
+
+impl ColdTables {
+    fn is_empty(&self) -> bool {
+        self.without_static.is_empty()
+            && self.early_without_static.is_empty()
+            && self.before_abilities.is_empty()
+            && self.before_power_toughness.is_empty()
+            && self.variable_ranges.is_empty()
+            && self.static_values.is_empty()
+            && self.granted_statics.is_empty()
+    }
+
+    fn clear_answers(&mut self) {
+        clear_for_reuse(&mut self.without_static);
+        clear_for_reuse(&mut self.early_without_static);
+        clear_for_reuse(&mut self.before_abilities);
+        clear_for_reuse(&mut self.before_power_toughness);
+        clear_for_reuse(&mut self.variable_ranges);
+        clear_for_reuse(&mut self.static_values);
+        clear_for_reuse(&mut self.granted_statics);
+    }
+
+    fn has_retained_capacity(&self) -> bool {
+        self.without_static.capacity() > 0
+            || self.early_without_static.capacity() > 0
+            || self.before_abilities.capacity() > 0
+            || self.before_power_toughness.capacity() > 0
+            || self.variable_ranges.capacity() > 0
+            || self.static_values.capacity() > 0
+            || self.granted_statics.capacity() > 0
+    }
+}
+
+#[derive(Default)]
+struct Memo {
+    derived: FastMap<ObjectId, Entry<Arc<CurrentCharacteristics>>>,
+    controllers: FastMap<ObjectId, Entry<Controller>>,
+    /// Infrequent layer and board-query tables, boxed so each epoch entry in
+    /// `Memos::by_epoch` stays compact when only `derived`/`controllers` run.
+    cold: Option<Box<ColdTables>>,
     /// Where an entry this memo lacks may still be found.
     parent: Option<Inherited>,
     /// How many inheriting epochs lie between this one and one without a
@@ -224,15 +283,15 @@ struct Memo {
 
 /// A memo table by the type it holds.
 trait Table: Clone + PartialEq + std::fmt::Debug {
-    fn table(memo: &Memo) -> &FastMap<ObjectId, Entry<Self>>;
+    fn table(memo: &Memo) -> Option<&FastMap<ObjectId, Entry<Self>>>;
     fn table_mut(memo: &mut Memo) -> &mut FastMap<ObjectId, Entry<Self>>;
 }
 
-macro_rules! table {
+macro_rules! hot_table {
     ($type:ty, $field:ident) => {
         impl Table for $type {
-            fn table(memo: &Memo) -> &FastMap<ObjectId, Entry<Self>> {
-                &memo.$field
+            fn table(memo: &Memo) -> Option<&FastMap<ObjectId, Entry<Self>>> {
+                Some(&memo.$field)
             }
             fn table_mut(memo: &mut Memo) -> &mut FastMap<ObjectId, Entry<Self>> {
                 &mut memo.$field
@@ -241,11 +300,25 @@ macro_rules! table {
     };
 }
 
-table!(Arc<CurrentCharacteristics>, derived);
-table!(WithoutStatic, without_static);
-table!(EarlyWithoutStatic, early_without_static);
-table!(PermanentSetCharacteristics, before_power_toughness);
-table!(Controller, controllers);
+macro_rules! cold_table {
+    ($type:ty, $field:ident) => {
+        impl Table for $type {
+            fn table(memo: &Memo) -> Option<&FastMap<ObjectId, Entry<Self>>> {
+                memo.cold.as_deref().map(|cold| &cold.$field)
+            }
+            fn table_mut(memo: &mut Memo) -> &mut FastMap<ObjectId, Entry<Self>> {
+                &mut memo.cold_mut().$field
+            }
+        }
+    };
+}
+
+hot_table!(Arc<CurrentCharacteristics>, derived);
+hot_table!(Controller, controllers);
+cold_table!(WithoutStatic, without_static);
+cold_table!(EarlyWithoutStatic, early_without_static);
+cold_table!(BeforeAbilities, before_abilities);
+cold_table!(PermanentSetCharacteristics, before_power_toughness);
 
 /// Memos of the most recent epochs; older ones are forgotten.
 #[derive(Default)]
@@ -271,13 +344,25 @@ fn clear_for_reuse<K, V>(table: &mut FastMap<K, V>) {
 }
 
 impl Memo {
+    fn cold_mut(&mut self) -> &mut ColdTables {
+        self.cold.get_or_insert_with(Box::default)
+    }
+
+    fn is_empty(&self) -> bool {
+        self.derived.is_empty()
+            && self.controllers.is_empty()
+            && self.cold.as_deref().is_none_or(ColdTables::is_empty)
+    }
+
     fn clear_answers(&mut self) {
         clear_for_reuse(&mut self.derived);
-        clear_for_reuse(&mut self.without_static);
-        clear_for_reuse(&mut self.early_without_static);
-        clear_for_reuse(&mut self.before_power_toughness);
         clear_for_reuse(&mut self.controllers);
-        clear_for_reuse(&mut self.variable_ranges);
+        if let Some(cold) = self.cold.as_deref_mut() {
+            cold.clear_answers();
+            if !cold.has_retained_capacity() {
+                self.cold = None;
+            }
+        }
     }
 }
 
@@ -331,7 +416,7 @@ impl Memos {
         let dropped = match change {
             Change::Everything => return,
             Change::Cursor => Dropped {
-                objects: Vec::new(),
+                objects: ChangedObjects::new(),
                 board: false,
             },
             Change::Objects(mut objects) => {
@@ -347,17 +432,22 @@ impl Memos {
         // nothing to inherit.
         #[cfg(any(test, feature = "runtime-profiling"))]
         profile::inherit(self.get(before).is_some());
-        let Some(depth) = self.get(before).map(|memo| memo.depth + 1) else {
+        let Some(previous) = self.get(before) else {
             return;
         };
-        self.insert(
-            next,
-            Some(Inherited {
-                epoch: before,
-                dropped,
-            }),
-            depth,
-        );
+        // Consecutive board changes often have no queries between them. A
+        // layer with no answers and no object exclusions adds nothing when
+        // this change already drops board reads. Leave it intact for forks.
+        let (epoch, depth) = if dropped.board
+            && let Some(parent) = &previous.parent
+            && parent.dropped.objects.is_empty()
+            && previous.is_empty()
+        {
+            (parent.epoch, previous.depth)
+        } else {
+            (before, previous.depth + 1)
+        };
+        self.insert(next, Some(Inherited { epoch, dropped }), depth);
         if depth > MAX_DEPTH {
             self.flatten(next);
         }
@@ -374,7 +464,7 @@ impl Memos {
             #[cfg(any(test, feature = "runtime-profiling"))]
             lookup.probe();
             let memo = self.get(current)?;
-            if let Some(entry) = T::table(memo).get(&object) {
+            if let Some(entry) = T::table(memo).and_then(|table| table.get(&object)) {
                 if entry.reads == Reads::Board && board_dropped {
                     #[cfg(any(test, feature = "runtime-profiling"))]
                     {
@@ -404,7 +494,8 @@ impl Memos {
             };
         }
         if at != epoch {
-            T::table_mut(self.ensure(epoch)).insert(object, entry.clone());
+            let destination = self.get_mut(epoch).expect("lookup began at this epoch");
+            T::table_mut(destination).insert(object, entry.clone());
         }
         Some(entry)
     }
@@ -438,25 +529,42 @@ impl Memos {
         epoch: u64,
         key: (PlayerId, u64),
     ) -> Remembered<Option<VariableRange>> {
+        self.find_cold_board_answer(
+            epoch,
+            key,
+            |cold| &cold.variable_ranges,
+            |cold| &mut cold.variable_ranges,
+        )
+        .map_or(Remembered::Unknown, Remembered::Known)
+    }
+
+    /// An answer in a table of board-dependent answers, from this epoch or
+    /// one it inherits from with no board change between, copied up on the
+    /// way.
+    fn find_cold_board_answer<K: Copy + Eq + Hash, V: Clone>(
+        &mut self,
+        epoch: u64,
+        key: K,
+        table: fn(&ColdTables) -> &FastMap<K, V>,
+        table_mut: fn(&mut ColdTables) -> &mut FastMap<K, V>,
+    ) -> Option<V> {
         let mut current = epoch;
         loop {
-            let Some(memo) = self.get(current) else {
-                return Remembered::Unknown;
-            };
-            if let Some(range) = memo.variable_ranges.get(&key) {
-                let range = range.clone();
+            let memo = self.get(current)?;
+            if let Some(value) = memo
+                .cold
+                .as_deref()
+                .and_then(|cold| table(cold).get(&key))
+                .cloned()
+            {
                 if current != epoch {
-                    self.ensure(epoch)
-                        .variable_ranges
-                        .insert(key, range.clone());
+                    table_mut(self.ensure(epoch).cold_mut()).insert(key, value.clone());
                 }
-                return Remembered::Known(range);
+                return Some(value);
             }
-            let Some(parent) = memo.parent.as_ref() else {
-                return Remembered::Unknown;
-            };
+            let parent = memo.parent.as_ref()?;
             if parent.dropped.board {
-                return Remembered::Unknown;
+                return None;
             }
             current = parent.epoch;
         }
@@ -465,61 +573,86 @@ impl Memos {
     /// Copies everything `epoch` can see from the epochs it inherits from
     /// into its own memo, and cuts the chain.
     fn flatten(&mut self, epoch: u64) {
-        // Nearest ancestor first, each with what is dropped between it and
-        // `epoch`, so a nearer entry wins and a dropped one is never copied.
-        let mut chain = Vec::new();
-        let mut current = epoch;
-        let mut board = false;
-        let mut objects: Vec<ObjectId> = Vec::new();
-        while let Some(parent) = self.get(current).and_then(|memo| memo.parent.as_ref()) {
-            board |= parent.dropped.board;
-            objects.extend(&parent.dropped.objects);
-            objects.sort_unstable();
-            objects.dedup();
-            chain.push((parent.epoch, board, objects.clone()));
-            current = parent.epoch;
-        }
+        // Walk once, nearest first. Only the exclusions up to the current
+        // ancestor matter, so no ancestor needs its own copy of the union.
         let mut flat = std::mem::take(self.get_mut(epoch).expect("memo to flatten"));
+        let first = flat.parent.take();
+        let mut link = first.as_ref();
+        let mut board_dropped = false;
+        let mut dropped = ChangedObjects::new();
         #[cfg(any(test, feature = "runtime-profiling"))]
-        profile::flatten(chain.len());
-        for (ancestor, board_dropped, dropped) in chain {
-            let Some(memo) = self.get(ancestor) else {
+        let mut ancestors = 0;
+        while let Some(parent) = link {
+            #[cfg(any(test, feature = "runtime-profiling"))]
+            {
+                ancestors += 1;
+            }
+            let Some(memo) = self.get(parent.epoch) else {
                 break;
             };
+            link = memo.parent.as_ref();
+            board_dropped |= parent.dropped.board;
+            if !parent.dropped.objects.is_empty() {
+                dropped.extend_from_slice(&parent.dropped.objects);
+                dropped.sort_unstable();
+                dropped.dedup();
+            }
             copy_missing(&memo.derived, &mut flat.derived, board_dropped, &dropped);
-            copy_missing(
-                &memo.without_static,
-                &mut flat.without_static,
-                board_dropped,
-                &dropped,
-            );
-            copy_missing(
-                &memo.early_without_static,
-                &mut flat.early_without_static,
-                board_dropped,
-                &dropped,
-            );
-            copy_missing(
-                &memo.before_power_toughness,
-                &mut flat.before_power_toughness,
-                board_dropped,
-                &dropped,
-            );
             copy_missing(
                 &memo.controllers,
                 &mut flat.controllers,
                 board_dropped,
                 &dropped,
             );
-            if !board_dropped {
-                for (key, range) in &memo.variable_ranges {
-                    flat.variable_ranges
-                        .entry(*key)
-                        .or_insert_with(|| range.clone());
+            if let Some(cold) = memo.cold.as_deref()
+                && !cold.is_empty()
+            {
+                let flat_cold = flat.cold_mut();
+                copy_missing(
+                    &cold.without_static,
+                    &mut flat_cold.without_static,
+                    board_dropped,
+                    &dropped,
+                );
+                copy_missing(
+                    &cold.early_without_static,
+                    &mut flat_cold.early_without_static,
+                    board_dropped,
+                    &dropped,
+                );
+                copy_missing(
+                    &cold.before_abilities,
+                    &mut flat_cold.before_abilities,
+                    board_dropped,
+                    &dropped,
+                );
+                copy_missing(
+                    &cold.before_power_toughness,
+                    &mut flat_cold.before_power_toughness,
+                    board_dropped,
+                    &dropped,
+                );
+                if !board_dropped {
+                    for (key, range) in &cold.variable_ranges {
+                        flat_cold
+                            .variable_ranges
+                            .entry(*key)
+                            .or_insert_with(|| range.clone());
+                    }
+                    for (key, value) in &cold.static_values {
+                        flat_cold.static_values.entry(*key).or_insert(*value);
+                    }
+                    for (key, value) in &cold.granted_statics {
+                        flat_cold
+                            .granted_statics
+                            .entry(*key)
+                            .or_insert_with(|| Arc::clone(value));
+                    }
                 }
             }
         }
-        flat.parent = None;
+        #[cfg(any(test, feature = "runtime-profiling"))]
+        profile::flatten(ancestors);
         flat.depth = 0;
         *self.get_mut(epoch).expect("memo to flatten") = flat;
     }
@@ -532,13 +665,10 @@ fn copy_missing<T: Clone>(
     dropped: &[ObjectId],
 ) {
     for (object, entry) in from {
-        if into.contains_key(object)
-            || dropped.binary_search(object).is_ok()
-            || (entry.reads == Reads::Board && board_dropped)
-        {
+        if (entry.reads == Reads::Board && board_dropped) || dropped.binary_search(object).is_ok() {
             continue;
         }
-        into.insert(*object, entry.clone());
+        into.entry(*object).or_insert_with(|| entry.clone());
     }
 }
 
@@ -623,6 +753,9 @@ fn derive<T: Table>(
     what: &str,
     fresh: impl FnOnce() -> Result<T, CharacteristicError>,
 ) -> Result<T, CharacteristicError> {
+    if super::early_conditions::searching() {
+        return fresh();
+    }
     let epoch = state.memo_epoch.derived();
     let hit = MEMOS.with_borrow_mut(|memos| memos.find_entry::<T>(epoch, object));
     let verification_epoch = if verifying() {
@@ -692,6 +825,17 @@ pub(super) fn early_without_static(
     .map(|entry| entry.0)
 }
 
+pub(super) fn before_abilities(
+    state: &MagicState,
+    object: ObjectId,
+    fresh: impl FnOnce() -> Result<CurrentCharacteristics, CharacteristicError>,
+) -> Result<Arc<CurrentCharacteristics>, CharacteristicError> {
+    derive(state, object, "characteristics before abilities", || {
+        fresh().map(|value| BeforeAbilities(Arc::new(value)))
+    })
+    .map(|entry| entry.0)
+}
+
 pub(super) fn derived_before_power_toughness(
     state: &MagicState,
     object: ObjectId,
@@ -722,6 +866,80 @@ pub(crate) fn variable_range(
     })
 }
 
+/// The granted static abilities of `game`.
+pub(super) fn granted_statics(
+    state: &MagicState,
+    game: GameInstanceId,
+    fresh: impl FnOnce() -> Result<GrantedStatics, CharacteristicError>,
+) -> Result<Arc<GrantedStatics>, CharacteristicError> {
+    if super::early_conditions::searching() {
+        return fresh().map(Arc::new);
+    }
+    let epoch = state.memo_epoch.derived();
+    let hit = MEMOS.with_borrow_mut(|memos| {
+        memos.find_cold_board_answer(
+            epoch,
+            game,
+            |cold| &cold.granted_statics,
+            |cold| &mut cold.granted_statics,
+        )
+    });
+    if let Some(value) = hit {
+        if verifying() {
+            check("granted static abilities", &*value, &fresh()?);
+        }
+        return Ok(value);
+    }
+    let value = Arc::new(fresh()?);
+    MEMOS.with_borrow_mut(|memos| {
+        memos
+            .ensure(epoch)
+            .cold_mut()
+            .granted_statics
+            .insert(game, Arc::clone(&value));
+    });
+    Ok(value)
+}
+
+/// The remembered count of `source`'s static count program.
+pub(super) fn static_value(
+    state: &MagicState,
+    source: ObjectId,
+    program: ProgramId,
+    register: u16,
+) -> Option<i64> {
+    if super::early_conditions::searching() {
+        return None;
+    }
+    MEMOS.with_borrow_mut(|memos| {
+        memos.find_cold_board_answer(
+            state.memo_epoch.derived(),
+            (source, program, register),
+            |cold| &cold.static_values,
+            |cold| &mut cold.static_values,
+        )
+    })
+}
+
+pub(super) fn remember_static_value(
+    state: &MagicState,
+    source: ObjectId,
+    program: ProgramId,
+    register: u16,
+    value: i64,
+) {
+    if super::early_conditions::searching() {
+        return;
+    }
+    MEMOS.with_borrow_mut(|memos| {
+        memos
+            .ensure(state.memo_epoch.derived())
+            .cold_mut()
+            .static_values
+            .insert((source, program, register), value);
+    });
+}
+
 pub(crate) fn remember_variable_range(
     state: &MagicState,
     player: PlayerId,
@@ -731,6 +949,7 @@ pub(crate) fn remember_variable_range(
     MEMOS.with_borrow_mut(|memos| {
         memos
             .ensure(state.memo_epoch.derived())
+            .cold_mut()
             .variable_ranges
             .insert((player, subject), range);
     });
@@ -756,12 +975,19 @@ pub(super) fn remembered_objects(state: &MagicState) -> [Vec<ObjectId>; 5] {
         }
         memos.flatten(epoch);
         let memo = memos.get(epoch).expect("flattened memo");
+        let cold = memo.cold.as_deref();
         [
             memo.derived.keys().copied().collect(),
-            memo.without_static.keys().copied().collect(),
-            memo.before_power_toughness.keys().copied().collect(),
+            cold.map_or_else(Vec::new, |cold| {
+                cold.without_static.keys().copied().collect()
+            }),
+            cold.map_or_else(Vec::new, |cold| {
+                cold.before_power_toughness.keys().copied().collect()
+            }),
             memo.controllers.keys().copied().collect(),
-            memo.early_without_static.keys().copied().collect(),
+            cold.map_or_else(Vec::new, |cold| {
+                cold.early_without_static.keys().copied().collect()
+            }),
         ]
     })
 }

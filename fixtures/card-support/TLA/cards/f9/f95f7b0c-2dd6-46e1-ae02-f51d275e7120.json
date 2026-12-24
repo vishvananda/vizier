@@ -5,8 +5,14 @@
   "collector_numbers": [
     "38"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation_source.power_spell",
+    "foundation.casting_cost.magmatic_insight"
+  ],
+  "set_cases": [
+    "set.TLA.team-avatar",
+    "set.TLA.team-avatar-toughness"
+  ]
 }

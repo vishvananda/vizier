@@ -4,6 +4,10 @@ use crate::{
     ProgramKind, ValueType,
 };
 pub const SELECTED_OBJECTS_CAPTURE: u16 = 65_523;
+/// An instruction of the program writes its result under a tag from here on.
+pub const FIRST_RESULT_CAPTURE: u16 = 65_500;
+/// The number of times that a resolution went back to repeat its process.
+pub const REPEAT_COUNT_CAPTURE: u16 = 65_509;
 
 /// How many cards a private search must find and whether its answer carries order.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -13,6 +17,84 @@ pub struct LibrarySelectionPolicy {
 }
 /// The number of committed sacrifice transitions from a batch.
 pub const PERFORMED_SACRIFICES_CAPTURE: u16 = 65_522;
+/// The permanents that the latest batch sacrificed, as they last existed
+/// (rule 608.2h).
+pub const SACRIFICED_OBJECTS_CAPTURE: u16 = 65_515;
+/// The number of cards that effects of this resolution discarded.
+pub const DISCARDED_COUNT_CAPTURE: u16 = 65_518;
+/// The discarded cards that are now in a public zone (rule 701.9c).
+pub const DISCARDED_CARDS_CAPTURE: u16 = 65_517;
+/// The numbers a reflexive trigger takes from its creator, one tag each in the
+/// order of its number parameters (rule 608.2h).
+pub const REFLEXIVE_VALUE_CAPTURE_BASE: u16 = 65_510;
+pub const REFLEXIVE_VALUE_CAPTURES: u16 = 4;
+/// The object of the creator's event that a reflexive trigger reads, which its
+/// first object parameter takes (rules 603.12 and 608.2h).
+pub const REFLEXIVE_OBJECT_CAPTURE: u16 = 65_485;
+/// The players that the visits of a loop named, in the order of the visits.
+/// A capture of one player adds that player.
+pub const GATHERED_PLAYERS_CAPTURE: u16 = 65_470;
+/// The objects that the visits of a loop named, in the order of the visits.
+/// A capture of a set adds its objects.
+pub const GATHERED_OBJECTS_CAPTURE: u16 = 65_471;
+/// The cards in hands that the visits of a loop named for one discard.
+pub const GATHERED_DISCARDS_CAPTURE: u16 = 65_472;
+/// The mana that the payments of any amount have spent, over all visits of a
+/// loop. The settlement of such a payment adds to it.
+pub const GATHERED_AMOUNT_CAPTURE: u16 = 65_473;
+/// The sets of the later steps and loops of one program, which each gather
+/// into their own set. A tag holds a set of players or a set of objects.
+pub const GATHERED_STEP_CAPTURE: u16 = 65_505;
+pub const GATHERED_STEP_CAPTURES: u16 = 4;
+/// An amount that a loop keeps for each player: the player, once for each 1
+/// of the amount. The visits add to it, and it stays when the process repeats.
+pub const TALLIED_PLAYERS_CAPTURE: u16 = 65_436;
+
+/// The pile that the chooser took, and the other one (rule 700.3). The third
+/// capture says which pile the chooser saw face down: 1 for the first, 2 for
+/// the second.
+pub const PILE_CHOSEN_CAPTURE: u16 = 65_450;
+pub const PILE_OTHER_CAPTURE: u16 = 65_451;
+pub const PILE_FACES_CAPTURE: u16 = 65_452;
+
+/// Running totals of what the committed events of this resolution did, after
+/// replacement and prevention (rules 614.1a and 615.1). A program reads a
+/// total before and after one instruction; the difference is what that
+/// instruction did (rule 608.2c).
+pub const PERFORMED_DAMAGE_CAPTURE: u16 = 65_440;
+pub const PERFORMED_LIFE_LOSS_CAPTURE: u16 = 65_441;
+pub const PERFORMED_LIFE_GAIN_CAPTURE: u16 = 65_442;
+pub const PERFORMED_DRAWS_CAPTURE: u16 = 65_443;
+/// The objects that entered the battlefield during this resolution.
+pub const PERFORMED_ENTRIES_CAPTURE: u16 = 65_444;
+
+/// The permanents that were dealt damage during this resolution.
+pub const PERFORMED_DAMAGED_CAPTURE: u16 = 65_445;
+
+/// The objects that were put into a library, and into a hand.
+pub const PERFORMED_LIBRARY_ARRIVALS_CAPTURE: u16 = 65_446;
+pub const PERFORMED_HAND_ARRIVALS_CAPTURE: u16 = 65_447;
+
+/// Whether a capture is one of the running totals of a resolution.
+#[must_use]
+pub const fn performed_total_capture(tag: u16) -> bool {
+    matches!(
+        tag,
+        PERFORMED_DAMAGE_CAPTURE
+            | PERFORMED_LIFE_LOSS_CAPTURE
+            | PERFORMED_LIFE_GAIN_CAPTURE
+            | PERFORMED_DRAWS_CAPTURE
+            | PERFORMED_ENTRIES_CAPTURE
+            | PERFORMED_DAMAGED_CAPTURE
+            | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
+            | PERFORMED_HAND_ARRIVALS_CAPTURE
+    )
+}
+
+/// The one object that a delayed trigger takes from its creator, when the
+/// program also captures values for other effects. A scheduled program then
+/// receives this object and no other capture (rule 603.7c).
+pub const SCHEDULED_REFERENCE_CAPTURE: u16 = 65_480;
 pub(crate) const fn contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],
@@ -71,5 +153,62 @@ pub(crate) const fn simultaneous_sacrifice() -> ActionContract {
         suspension: ActionSuspension::TypedContinuation,
         base_work: 2,
         per_item_work: 4,
+    }
+}
+
+/// A condition over the whole answer of an object selection (rule 608.2d). A
+/// program states it after the required count: the code, a number bound and
+/// the groups.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SelectionSetTest {
+    /// Each object has a name, and no two share one (rule 201.2b).
+    DifferentNames,
+    /// No two objects have the same number.
+    DifferentNumber(crate::ObjectNumber),
+    /// The numbers of the objects add up to the bound at most.
+    TotalAtMost(crate::ObjectNumber),
+    /// Each object stands for its own group. A required selection has an
+    /// object of every group that offers one.
+    OneForEach,
+    /// No two objects have the same controller.
+    DifferentControllers,
+    /// No two objects have the same owner.
+    DifferentOwners,
+    /// The answer holds the bound at least, or all candidates if there are
+    /// fewer (rule 609.3).
+    AtLeast,
+}
+
+impl SelectionSetTest {
+    #[must_use]
+    pub const fn code(self) -> i64 {
+        match self {
+            Self::DifferentNames => 1,
+            Self::DifferentControllers => 2,
+            Self::DifferentOwners => 3,
+            Self::AtLeast => 4,
+            Self::DifferentNumber(number) => 10 + number.tag() as i64,
+            Self::TotalAtMost(number) => 20 + number.tag() as i64,
+            Self::OneForEach => 30,
+        }
+    }
+
+    #[must_use]
+    pub fn from_code(code: i64) -> Option<Self> {
+        let number = |base: i64| {
+            u8::try_from(code - base)
+                .ok()
+                .and_then(crate::ObjectNumber::from_tag)
+        };
+        match code {
+            1 => Some(Self::DifferentNames),
+            2 => Some(Self::DifferentControllers),
+            3 => Some(Self::DifferentOwners),
+            4 => Some(Self::AtLeast),
+            11..=19 => number(10).map(Self::DifferentNumber),
+            21..=29 => number(20).map(Self::TotalAtMost),
+            30 => Some(Self::OneForEach),
+            _ => None,
+        }
     }
 }

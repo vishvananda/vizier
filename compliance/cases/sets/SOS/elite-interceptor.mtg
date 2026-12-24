@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOS.elite-interceptor";
+case = "Three Rejoinders tap a creature, untap a creature, and decline to do either, and each draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Elite Interceptor // Rejoinder"];
+covers = ["722.3a", "608.2d", "701.26a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, colorless: 3 };
+  mana B = {};
+  card oracle "d97de156-5a6d-4dc6-953e-d4bad63cbad2" as $c1 { owner = A; zone = hand; }
+  card oracle "d97de156-5a6d-4dc6-953e-d4bad63cbad2" as $c2 { owner = A; zone = hand; }
+  card oracle "d97de156-5a6d-4dc6-953e-d4bad63cbad2" as $c3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spared { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $c1;
+  A cast prepared $c1 targeting $foe;
+  A choose for $created_copy_1 choice 0 = true;
+  A cast $c2;
+  A cast prepared $c2 targeting $mine;
+  A choose for $created_copy_1 choice 0 = false;
+  A choose for $created_copy_1 choice 0 = true;
+  A cast $c3;
+  A cast prepared $c3 targeting $spared;
+  A choose for $created_copy_1 choice 0 = false;
+  A choose for $created_copy_1 choice 0 = false;
+}

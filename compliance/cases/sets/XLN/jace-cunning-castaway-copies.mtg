@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.XLN.jace-cunning-castaway-copies";
+case = "The minus five creates two nonlegendary copies of Jace that survive the legend rule with three loyalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Jace, Cunning Castaway"];
+covers = ["606.4", "707.2", "704.5j", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d2341a16-ffde-42fa-9746-0d8888e812d4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $created_token_1 ability printed 2;
+}

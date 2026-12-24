@@ -5,8 +5,15 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.JMP.prescient-chimera",
+    "set.JMP.prescient-chimera-blocked",
+    "set.JMP.prescient-chimera-unblocked"
+  ]
 }

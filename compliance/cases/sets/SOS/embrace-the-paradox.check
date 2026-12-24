@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$d1.zone = battlefield;
+$d1.tapped = true;
+$d2.zone = A.hand;
+$d3.zone = A.hand;
+$d4.zone = A.library;
+A.cards_drawn = 3;
+A.lands_played = 1;
+stack.objects = [];
+$first.tapped = false;

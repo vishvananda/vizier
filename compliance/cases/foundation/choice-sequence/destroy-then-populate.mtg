@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.choice_sequence.destroy_then_populate";
+case = "A destroyed enchantment is gone before the populate choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choice-sequence", "persistence:choice-sequence-destroy-then-populate"];
+covers = ["608.2c", "701.8a", "701.36a"];
+
+state {
+  card oracle "a2a380d8-4df7-4357-862c-ed3fb795db6c" as $sunder { owner = A; zone = hand; }
+  card oracle "e1635acd-ed1e-4038-a11a-6518df285253" as $call { owner = A; zone = hand; }
+  card oracle "369c3b6c-6715-4b6a-89d2-e7542400ba8f" as $glade { owner = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = battlefield; }
+  mana A = { green: 4, white: 2, colorless: 2 };
+}
+
+actions {
+  A cast $call;
+  A activate $glade ability printed 1;
+  A cast $sunder targeting $memnite;
+  checkpoint;
+  A choose for $sunder choice 0 = $created_token_1;
+}

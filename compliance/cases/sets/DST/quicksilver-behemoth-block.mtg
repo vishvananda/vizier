@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DST.quicksilver-behemoth-block";
+case = "A blocking Behemoth returns to its hand at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Quicksilver Behemoth"];
+covers = ["509.1i", "603.7a", "511.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "799f31fc-3b6f-419a-8e70-b41c8e97f000" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$piker] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $piker];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C14.wren-s-run-packmaster";
+case = "The Packmaster makes a green 2/2 Wolf that has deathtouch, and no other creature has it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Wren's Run Packmaster"];
+covers = ["702.2b", "704.5h", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d4d27fef-e86b-4dd3-a15e-a0db8d0725ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $octopus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $enemywolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2;
+  B attack [$octopus, $enemywolf] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $octopus, $spider -> $enemywolf];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "110"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.LEG.lesser-werewolf",
+    "set.LEG.lesser-werewolf-blockers",
+    "set.LEG.lesser-werewolf-blocking",
+    "set.LEG.lesser-werewolf-damage-step"
+  ]
 }

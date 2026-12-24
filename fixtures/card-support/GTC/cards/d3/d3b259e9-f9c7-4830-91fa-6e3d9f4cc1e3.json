@@ -5,8 +5,19 @@
   "collector_numbers": [
     "183"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.GTC.one-thousand-lashes",
+    "set.GTC.one-thousand-lashes-activate",
+    "set.GTC.one-thousand-lashes-activate-other",
+    "set.GTC.one-thousand-lashes-attack",
+    "set.GTC.one-thousand-lashes-attack-other",
+    "set.GTC.one-thousand-lashes-block",
+    "set.GTC.one-thousand-lashes-block-other"
+  ]
 }

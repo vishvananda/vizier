@@ -31,9 +31,18 @@ pub(super) fn evaluated_request(
     else {
         return None;
     };
+    // Only an object ballot reads these. A source that left the battlefield
+    // before its vote is no candidate of another ballot (rule 113.7a).
+    let objects = objects
+        .iter()
+        .filter(|object| {
+            *domain == VoteDomain::Objects || !matches!(object, ObjectReference::LastKnown(_))
+        })
+        .cloned()
+        .collect();
     Some(EvaluationRequest::Vote(Box::new(VotingInstruction {
         controller: *player,
-        objects: objects.clone(),
+        objects,
         historical_objects: Vec::new(),
         domain: domain.clone(),
         ballots: None,
@@ -328,7 +337,8 @@ pub(super) fn resume_value(
             | DecisionValue::BasicLandType(_)
             | DecisionValue::CreatureType(_)
             | DecisionValue::CounterKind(_)
-            | DecisionValue::LandType(_) => return Err(EngineFault::InvalidInFlightChoices),
+            | DecisionValue::LandType(_)
+            | DecisionValue::Player(_) => return Err(EngineFault::InvalidInFlightChoices),
         };
         cast(&mut evaluation, choice)?;
         Ok(evaluation)

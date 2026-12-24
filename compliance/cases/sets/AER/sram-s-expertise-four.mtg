@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AER.sram-s-expertise-four";
+case = "Sram's Expertise cannot cast a spell of mana value 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Sram's Expertise"];
+covers = ["608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5cd17347-5558-46f9-b8bb-ae5deeb1f229" as $card { owner = A; zone = hand; }
+  card oracle "176eeafd-0482-4fa4-9174-10f8b9494d9b" as $angel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

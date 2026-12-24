@@ -1,0 +1,12 @@
+legal;
+$two.zone = A.graveyard;
+$card.tapped = true;
+$ring.zone = battlefield;
+$ring2.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Eldrazi", "Scion"];
+$created_token_2.power = 1;
+battlefield.objects = [$card, $ring, $ring2, $created_token_1, $created_token_2];
+stack.objects = [];

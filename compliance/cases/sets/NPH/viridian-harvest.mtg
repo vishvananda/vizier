@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NPH.viridian-harvest";
+case = "Viridian Harvest gains its controller six life when the enchanted artifact goes to a graveyard and nothing when it goes to a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Viridian Harvest"];
+covers = ["303.4a", "603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "48dc8f34-8c73-4155-8a3d-b26a35260e6b" as $card { owner = A; zone = hand; }
+  card oracle "48dc8f34-8c73-4155-8a3d-b26a35260e6b" as $second { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $art;
+  A cast $second targeting $thopter;
+  A cast $shatter targeting $art;
+  A activate $seal ability printed 1 targeting $thopter;
+}

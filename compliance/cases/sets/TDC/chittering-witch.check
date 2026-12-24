@@ -1,0 +1,11 @@
+legal;
+$theirs.power = -1;
+$theirs.toughness = 4;
+$idle.power = 1;
+$idle.toughness = 6;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Rat"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $theirs, $idle, $created_token_1];

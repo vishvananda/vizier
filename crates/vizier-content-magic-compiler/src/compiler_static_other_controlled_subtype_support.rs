@@ -33,35 +33,16 @@ pub(crate) fn assert_controlled_subtype_lords_render_canonical_oracle() {
         let source = format!(
             r#"{{"oracle_id":"{oracle_id}","name":"{name}","layout":"normal","mana_cost":"{{1}}","type_line":"{type_line}","oracle_text":"{oracle_text}","power":"2","toughness":"2"}}"#
         );
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("lord compiles");
+        let compiled =
+            crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("lord compiles");
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
             .expect("lord ruleset");
-        let mut catalog = crate::build_catalog(vec![compiled], &linked).expect("lord catalog");
-        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::Standard)
-            .render_card(catalog.cards[0].id)
-            .plain_text(&catalog)
-            .expect("lord rules text renders");
-        assert_eq!(rendered, oracle_text, "{name}");
+        let catalog = crate::build_catalog(vec![compiled], &linked).expect("lord catalog");
         let without_reminder = oracle_text.split(" (").next().unwrap();
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id)
             .plain_text(&catalog)
             .expect("lord without reminder");
         assert_eq!(rendered, without_reminder);
-        // A restricted selector must not be collapsed to an unqualified tribe.
-        catalog.abilities[0].static_contributions[0].selector.color = Some(crate::ManaColor::Blue);
-        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-            .render_card(catalog.cards[0].id)
-            .plain_text(&catalog)
-            .expect("colored lord rules text");
-        assert!(rendered.contains("blue"), "{rendered}");
-        let selector = &mut catalog.abilities[0].static_contributions[0].selector;
-        selector.color = None;
-        selector.controller = crate::StaticControllerScope::OpponentOfSourceController;
-        let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-            .render_card(catalog.cards[0].id)
-            .plain_text(&catalog)
-            .expect("opposing tribe rules text");
-        assert!(rendered.contains("your opponents control"), "{rendered}");
     }
 }

@@ -1,0 +1,12 @@
+legal;
+$hurt.damage = 1;
+$hurt.tapped = false;
+A.life = 21;
+B.life = 20;
+$idle.tapped = true;
+$idle.damage = 0;
+$attacker.damage = 0;
+$blocker.zone = B.graveyard;
+$ping.zone = A.graveyard;
+$strike.zone = A.graveyard;
+$tapper.zone = A.graveyard;

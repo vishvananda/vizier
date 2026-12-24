@@ -5,8 +5,15 @@
   "collector_numbers": [
     "184"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.search_subtype",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.TLA.kyoshi-island-plaza",
+    "set.TLA.kyoshi-island-plaza-no-shrine",
+    "set.TLA.kyoshi-island-plaza-owner"
+  ]
 }

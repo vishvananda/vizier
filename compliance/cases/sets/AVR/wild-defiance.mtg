@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AVR.wild-defiance";
+case = "Wild Defiance pumps the own creature for an instant and for a sorcery, and not for an ability or for a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Wild Defiance"];
+covers = ["115.1", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1 };
+  mana B = {};
+  card oracle "76703951-f42f-4e1d-af51-e1e06a89bd5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting_2 { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sting targeting $mine;
+  A cast $spear targeting $mine;
+  A cast $sting_2 targeting $theirs;
+  A pass priority;
+  B activate $seal ability printed 1 targeting $mine;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLC.swarmyard-massacre";
+case = "Swarmyard Massacre gives other creatures minus six for the six listed creatures its caster controls, counting a Rat Squirrel once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Swarmyard Massacre"];
+covers = ["608.2c", "608.2h", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "50e7ae38-2a66-4e32-bfb3-fefbae0caa61" as $card { owner = A; zone = hand; }
+  card oracle "43ccc568-2509-49b6-99d7-c56900d1565a" as $duo { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rats { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $beetle { owner = A; controller = A; zone = battlefield; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $spider { owner = A; controller = A; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ORI.kytheon-s-tactics";
+case = "With an instant and a sorcery in the graveyard the caster's creatures get the bonus and vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Kytheon's Tactics"];
+covers = ["613.4c", "702.20b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ecbbf14-68c3-4378-9fce-383f9d901bfa" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "f7f32fec-b384-4021-a69f-2dc9220ebc64" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A attack [$bear] at B;
+}

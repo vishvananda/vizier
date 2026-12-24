@@ -1,5 +1,5 @@
-use super::*;
 use crate::{ReminderPolicy, RulesTextRenderer};
+use vizier_rules::{ActionKind, Operation, ProposalKind};
 
 pub(super) fn damage_death_rider_compiles_roundtrips_and_renders_generic_numbers() {
     let ruleset = crate::default_ruleset().unwrap();
@@ -13,7 +13,7 @@ pub(super) fn damage_death_rider_compiles_roundtrips_and_renders_generic_numbers
             "type_line": "Instant", "oracle_text": text,
         })
         .to_string();
-        let compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+        let compiled = crate::compiler::compile_oracle_fixture(&source, &ruleset).unwrap();
         let operations = &compiled.abilities[0].program.operations;
         let marker = operations
             .iter()
@@ -39,7 +39,7 @@ pub(super) fn damage_death_rider_compiles_roundtrips_and_renders_generic_numbers
                 )
             })
             .unwrap();
-        assert!(marker < damage);
+        assert!(damage < marker);
         assert!(
             !operations
                 .iter()

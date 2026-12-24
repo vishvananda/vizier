@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.fortified-beachhead-decline";
+case = "A player may decline to reveal a Soldier card, and Fortified Beachhead then enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Fortified Beachhead"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "387fe395-e4a0-4fb2-8d6c-88a1a21d2ed8" as $land { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $land choice 0 = 1;
+}

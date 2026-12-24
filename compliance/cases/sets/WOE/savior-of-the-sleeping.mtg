@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.savior-of-the-sleeping";
+case = "Savior of the Sleeping gets one counter for its controller's enchantment going to the graveyard and none for an opposing one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Savior of the Sleeping"];
+covers = ["603.6c", "603.10a", "122.1a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "412eb5ec-bf13-45fb-94b3-c41e62b19d1d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $theirs;
+  A attack [$card] at B;
+}

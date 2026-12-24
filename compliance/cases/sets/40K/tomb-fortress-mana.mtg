@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.40K.tomb-fortress-mana";
+case = "The Fortress alone pays the black mana of a Wisp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Tomb Fortress"];
+covers = ["605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "986f510c-e2ec-423e-a443-51a169939558" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -2,14 +2,39 @@
 
 use std::collections::BTreeSet;
 use vizier_core::CanonicalHasher;
-use vizier_rules::{ActionKind, Operation};
+use vizier_rules::{ActionKind, ObjectStateFact, Operation};
 
 use crate::{
     AbilityDefinition, AbilityKind, AbilityOwner, AbilityZone, CardDefId, CardIdentity,
-    DefinitionCatalog, FaceDefinition, Layout, LocalCardId, card_identity,
+    DefinitionCatalog, FaceDefinition, Layout, LocalCardId, StaticControllerScope,
+    StaticObjectFilter, StaticObjectRelation, StaticOperation, StaticPlayerReference,
+    StaticRestriction, card_identity,
 };
 
 const TEMPLATE_NAMESPACE: &str = "80000000-0000-4000-8000-000000000002";
+
+/// The logical identity of the Ring, the one emblem that no card prints
+/// (rule 701.54c).
+#[must_use]
+pub fn ring_emblem_identity() -> LocalCardId {
+    LocalCardId {
+        namespace: TEMPLATE_NAMESPACE.to_owned(),
+        card: "70154000-0000-8000-8000-000000000054".to_owned(),
+        revision: 1,
+    }
+}
+
+/// Whether the definition is the Ring emblem's template.
+#[must_use]
+pub fn is_ring_emblem(catalog: &DefinitionCatalog, definition: CardDefId) -> bool {
+    catalog.card(definition).is_some_and(|card| {
+        card.layout == Layout::Emblem
+            && card.local_id.as_ref().is_some_and(|local| {
+                local.namespace == TEMPLATE_NAMESPACE
+                    && local.card == "70154000-0000-8000-8000-000000000054"
+            })
+    })
+}
 
 /// Derive the logical identity of an embedded command-zone template.
 #[must_use]
@@ -68,14 +93,114 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
         face.abilities.iter().all(|id| {
             catalog.ability(*id).is_some_and(|ability| {
                 ability.owner == AbilityOwner::Face(face.id)
-                    && ability.kind == AbilityKind::Triggered
-                    && ability.trigger.is_some()
                     && ability.active_zones.zones.len() == 1
                     && ability.active_zones.zones.contains(&AbilityZone::Command)
                     && ability.emblem_definition.is_none()
+                    && match ability.kind {
+                        AbilityKind::Triggered => ability.trigger.is_some(),
+                        AbilityKind::Static => {
+                            valid_static(catalog, ability)
+                                || valid_hand_size(catalog, ability)
+                                || valid_permission(catalog, ability)
+                        }
+                        AbilityKind::Spell | AbilityKind::Activated => false,
+                    }
             })
         })
     })
+}
+
+/// A maximum hand size of the players an emblem's controller names
+/// (rule 402.2), which the cleanup step reads from the command zone.
+fn valid_hand_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|id| {
+            catalog.program(*id).is_some_and(|program| {
+                matches!(
+                    crate::decode_static_restriction(program),
+                    Ok(StaticRestriction::MaximumHandSize {
+                        player: StaticPlayerReference::SourceController
+                            | StaticPlayerReference::Opponents
+                            | StaticPlayerReference::EachPlayer,
+                        ..
+                    })
+                )
+            })
+        })
+}
+
+/// A permission to play cards that the permission reader takes from the
+/// command zone: programs of permissions without a condition.
+fn valid_permission(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|program| {
+            catalog
+                .program(*program)
+                .and_then(crate::decode_static_play_permissions)
+                .is_some()
+        })
+}
+
+/// A static ability of continuous programs alone, with no condition.
+fn restricts_only(ability: &AbilityDefinition) -> bool {
+    ability.trigger.is_none()
+        && ability.activation.is_none()
+        && ability.programs.replacement.is_none()
+        && ability.programs.condition.is_none()
+        && ability.static_contributions.is_empty()
+        && !ability.programs.continuous.is_empty()
+}
+
+/// The static abilities of an emblem that the characteristic pass reads from
+/// the command zone: an unconditional change of the power, toughness and
+/// keywords of the permanents that its selector names without its source.
+fn valid_static(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    ability.trigger.is_none()
+        && ability.activation.is_none()
+        && ability.programs.replacement.is_none()
+        && ability.programs.event_body.is_none()
+        && !ability.static_contributions.is_empty()
+        && ability.programs.continuous.iter().all(|program| {
+            ability
+                .static_contributions
+                .iter()
+                .any(|contribution| contribution.program == *program)
+        })
+        && ability.static_contributions.iter().all(|contribution| {
+            let selector = &contribution.selector;
+            contribution.condition.is_none()
+                && contribution.value.is_none()
+                && selector.source_tapped.is_none()
+                && matches!(
+                    selector.object_filter,
+                    None | Some(StaticObjectFilter::State(ObjectStateFact::RingBearer))
+                )
+                && matches!(
+                    selector.object_relation,
+                    StaticObjectRelation::Any
+                        | StaticObjectRelation::Token
+                        | StaticObjectRelation::Nontoken
+                )
+                && matches!(
+                    selector.controller,
+                    StaticControllerScope::Any
+                        | StaticControllerScope::SourceController
+                        | StaticControllerScope::OpponentOfSourceController
+                )
+                && catalog
+                    .static_operations(contribution.program)
+                    .is_ok_and(|operations| {
+                        operations.iter().all(|operation| {
+                            matches!(
+                                operation,
+                                StaticOperation::ModifyPowerToughness { .. }
+                                    | StaticOperation::GrantSelectedKeyword(_)
+                                    | StaticOperation::GrantSelectedSupertype(_)
+                                    | StaticOperation::CantBeBlockedByGreaterPower
+                            )
+                        })
+                    })
+        })
 }
 
 fn is_derived_binding(
@@ -114,7 +239,8 @@ pub(crate) fn valid_binding(catalog: &DefinitionCatalog, ability: &AbilityDefini
         .resolution
         .and_then(|id| catalog.program(id))
         .is_some_and(|program| {
-            program.operations.iter().any(|operation| {
+            // A step of a sequence or of a loop over players creates too.
+            crate::any_operation(&program.operations, &|operation| {
                 matches!(
                     operation,
                     Operation::ApplyAction {
@@ -156,6 +282,8 @@ pub fn contains_only_official_and_embedded_definitions(catalog: &DefinitionCatal
         }
     }
     catalog.cards.iter().all(|card| {
-        (card.local_id.is_none() && card.layout != Layout::Emblem) || internal.contains(&card.id)
+        (card.local_id.is_none() && card.layout != Layout::Emblem)
+            || internal.contains(&card.id)
+            || (is_ring_emblem(catalog, card.id) && valid_template(catalog, card.id))
     })
 }

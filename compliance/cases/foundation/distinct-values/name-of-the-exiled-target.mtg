@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.distinct_values.name_of_the_exiled_target";
+case = "Legion's End reads the exiled creature's last known name in the hand and graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values", "persistence:distinct-values-name-of-the-exiled-target"];
+covers = ["201.2a", "608.2c", "608.2h"];
+
+state {
+  card oracle "7df8a8aa-1856-4fe6-a543-5de65da4f49f" as $end { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $kept { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $buried { owner = B; zone = graveyard; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $end targeting $target hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

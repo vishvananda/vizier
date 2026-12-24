@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MBS.hero-of-oxid-ridge";
+case = "Cast with haste it attacks, pumps only the other attacker, and a creature with power 2 can still block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Hero of Oxid Ridge"];
+covers = ["702.10b", "702.91a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f18799c4-ec54-4435-be51-03ea25809289" as $card { owner = A; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $t] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $t];
+  A pass priority;
+}

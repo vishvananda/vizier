@@ -287,7 +287,8 @@ fn concurrent_final_chapters_return_only_their_own_successors() {
             super::super::exile_return_transformed::plan(
                 engine.rules_query(),
                 &crate::state::TargetRef::Object(object),
-                PlayerId(1)
+                PlayerId(1),
+                false,
             )
             .unwrap()
             .is_none()
@@ -362,6 +363,7 @@ pub(crate) mod entry_variants {
                 kind: LORE_COUNTER,
                 before,
                 after: count.into(),
+                by: None,
             }],
             PlayerId(1),
         );

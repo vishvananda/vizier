@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.devotion_makes_the_god_a_creature";
+case = "A God with devotion five is a creature that a creature count includes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "conditional-static"];
+covers = ["700.5", "700.5a", "604.1", "613.1d", "613.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1cfc7b12-a595-492d-81ee-bd100ba7de6a" as $erebos { owner = A; controller = A; zone = battlefield; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $hawk { owner = A; controller = A; zone = battlefield; }
+  card oracle "acc869f8-dcbe-4d57-baa0-3eef4aceb251" as $warlord { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting B;
+}

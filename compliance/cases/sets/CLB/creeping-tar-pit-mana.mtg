@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.creeping-tar-pit-mana";
+case = "Creeping Tar Pit makes blue or black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Creeping Tar Pit"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "250cb58b-2924-4dff-92fe-ac0ebbbeb218" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "250cb58b-2924-4dff-92fe-ac0ebbbeb218" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wiz;
+  A cast $quag;
+}

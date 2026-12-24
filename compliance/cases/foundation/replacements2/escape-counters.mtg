@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.replacements2.escape_counters";
+case = "A creature that escaped enters with its escape counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacements2", "escape", "persistence:replacements2-escape-counters"];
+covers = ["614.1c", "614.12", "702.138a", "702.138c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "39694a3f-536e-41e0-adf6-d49de721aabd" as $subject { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f3 { owner = A; zone = graveyard; }
+  mana A = { black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $subject hold choosing { exile = $f1; exile = $f2; exile = $f3; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

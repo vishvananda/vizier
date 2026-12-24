@@ -179,6 +179,9 @@ impl SimulationRoot {
                     && selection.sacrifices.iter().all(|handle| {
                         is_offered(super::SimulationActionKind::SacrificeForPayment(*handle))
                     })
+                    && selection.counters.iter().all(|offer| {
+                        is_offered(super::SimulationActionKind::RemoveCounterForPayment(*offer))
+                    })
                     && selection.triggered_mana.keys().all(|handle| {
                         selection
                             .sources

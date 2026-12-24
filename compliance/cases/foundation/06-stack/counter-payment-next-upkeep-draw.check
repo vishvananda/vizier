@@ -1,0 +1,9 @@
+legal;
+B.life = 20;
+B.cards_drawn = 1;
+$draw.zone = B.hand;
+$bolt.zone = A.graveyard;
+$counter.zone = B.graveyard;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

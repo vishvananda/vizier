@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.J25.faithful-pikemaster";
+case = "A Pikemaster scries two as it enters, has first strike when it attacks, and has none when it blocks on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Faithful Pikemaster"];
+covers = ["603.6a", "701.22a", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "17d5c53d-7c77-45c2-b8be-7e43c1ecd902" as $card { owner = A; zone = hand;  }
+  card oracle "17d5c53d-7c77-45c2-b8be-7e43c1ecd902" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "17d5c53d-7c77-45c2-b8be-7e43c1ecd902" as $block { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "290fe09e-04ab-48d1-a60e-db47ea8c4d00" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "290fe09e-04ab-48d1-a60e-db47ea8c4d00" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bspare; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bdraw; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$second];
+  A attack [$old] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g1 -> $old];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$g2] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$block -> $g2];
+}

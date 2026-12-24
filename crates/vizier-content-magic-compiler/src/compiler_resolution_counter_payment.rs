@@ -1,35 +1,5 @@
 #[cfg(test)]
 use crate::ResolutionNumberExpression;
-use crate::{
-    AbilityAst, EffectSpec, ResolutionPaymentCostSpec, ResolutionPaymentOutcome,
-    ResolutionPaymentSpec, SourceTapCondition, TriggerPlayer,
-};
-
-pub(crate) fn pay_for_effect(
-    step: crate::TriggerStep,
-    scope: crate::TriggerControllerScope,
-    cost: ResolutionPaymentCostSpec,
-    effect: EffectSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut ast =
-        crate::ability_spec::step_trigger_ast(step, scope, SourceTapCondition::Any, effect);
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        return None;
-    };
-    trigger.resolution_payment = Some(ResolutionPaymentSpec {
-        cost,
-        payer: TriggerPlayer::AbilityController,
-        effect_on: ResolutionPaymentOutcome::Paid,
-        repetition: crate::ResolutionPaymentRepetition::Once,
-        preparation_effects: Vec::new(),
-        alternate_effects: Vec::new(),
-    });
-    Some((
-        ast,
-        "trigger.optional_source_counter_payment",
-        "resolution.resource_payment",
-    ))
-}
 
 #[cfg(test)]
 mod tests {

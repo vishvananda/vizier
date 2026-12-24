@@ -8,6 +8,9 @@ tags = ["set:KTK", "Sagu Mauler", "creature", "trample", "hexproof", "morph", "f
 covers = ["702.11a", "702.19a", "702.37a"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 1, black: 2 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = A; started_with = A; passed = []; }

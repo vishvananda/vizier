@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.IKO.savai-crystal";
+case = "Savai Crystal pays for spells that need red, white, black mana, and cycling it for two draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Savai Crystal"];
+covers = ["106.1", "605.1a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "cd0c1165-673d-4936-8254-deedd0ebbe97" as $source_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_1 { owner = A; zone = hand; }
+  card oracle "cd0c1165-673d-4936-8254-deedd0ebbe97" as $source_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spell_2 { owner = A; zone = hand; }
+  card oracle "cd0c1165-673d-4936-8254-deedd0ebbe97" as $source_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_3 { owner = A; zone = hand; }
+  card oracle "cd0c1165-673d-4936-8254-deedd0ebbe97" as $cycled { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $spell_1;
+  A cast $spell_2;
+  A cast $spell_3;
+  A activate $cycled ability printed 2;
+}

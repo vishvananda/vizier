@@ -5,8 +5,14 @@
   "collector_numbers": [
     "2818"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.amounts3.unread_x_sets_the_target_bound",
+    "foundation.combat_hit_amount.pair"
+  ],
+  "set_cases": [
+    "set.AFR.treasure-vault",
+    "set.AFR.treasure-vault-mana"
+  ]
 }

@@ -9,6 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import bench_board_keys as bench
+import supported_pack
 
 NAMES = ("t21", "wide")
 BASE_PACK = b"\x00\xffbase pack\r\n"
@@ -42,14 +43,14 @@ class BenchBoardKeysTests(unittest.TestCase):
         (self.repo / path).write_text(text)
 
     def write_pack(self, data):
-        artifact = self.repo / bench.PACK
+        artifact = self.repo / supported_pack.ARTIFACT
         artifact.parent.mkdir(parents=True, exist_ok=True)
         artifact.write_bytes(data)
 
     def measured(self, by_pack):
         """A stand-in engine that reads the exact artifact bytes."""
         def measure(root, pack):
-            data = (Path(pack) if pack else root / bench.PACK).read_bytes()
+            data = (Path(pack) if pack else root / supported_pack.ARTIFACT).read_bytes()
             return by_pack[data]
         return measure
 

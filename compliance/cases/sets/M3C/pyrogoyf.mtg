@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.M3C.pyrogoyf";
+case = "Pyrogoyf counts card types in all graveyards and deals its own power on entering, another Lhurgoyf deals its own different power, and another creature deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Pyrogoyf"];
+covers = ["604.3", "208.2a", "603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "7fd7457a-388d-4cca-a7cf-86b4ea922037" as $card { owner = A; zone = hand; }
+  card oracle "0fe76004-b2f4-4b11-abce-75fd76f68b4d" as $goyf { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gl { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $gc1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gc2 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gi { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $goyf;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $mem;
+}

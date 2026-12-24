@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.grants3.paused_target_set";
+case = "Whirlwind Technique keeps its airbend targets while the target player discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "grants3", "pause", "airbend", "discard", "persistence:grants3-paused-target-set"];
+covers = ["608.2b", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a4477852-66eb-4a54-b4c1-760cbf624f82" as $technique { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  mana A = { blue: 2, colorless: 4 };
+}
+
+actions {
+  A cast $technique hold choosing { target_group 1 = [A]; target_group 2 = [$drake, $bears]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $technique choice 0 = $held;
+}

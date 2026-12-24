@@ -1,6 +1,11 @@
 {
   "schema": 1,
   "comment": "One table per serialized boundary (design/serialized-boundary-admission.md): the paths it owns, the compatibility-ledger ids (policy/compatibility-versions.json) whose constants must move by one when its paths change (versions), further ids it may move (may_move), whether each move needs a policy/version-migrations.json record and whether older payloads stay readable. card_agent_contract.BOUNDARY_PATHS reads the paths; the editor's task view prints the claimed rows and check, audit, the review seed, the handoff and publication enforce them.",
+  "reset": {
+    "design": "design/oracle-lowering-reset.md#reset-rules",
+    "opened": "2026-12-11",
+    "obligation": "While the reset is open a packet does not move a version. The integrator moves each version of a boundary its merged batch changes once, by one, and no move needs a migration record. A retained characterization case may move its command trace, and the integrator re-records it with the event chain. Reset close removes this entry and appends one record per boundary."
+  },
   "boundaries": {
     "state-schema": {
       "paths": ["crates/vizier-magic-wire/", "crates/vizier-client-protocol/src/public_mtg.rs", "proto/"],

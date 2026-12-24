@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.general-kreat-the-boltbringer-tapped";
+case = "The Goblin token enters tapped and attacking, Kreat's own entry deals no damage and another creature's entry deals one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "General Kreat, the Boltbringer"];
+covers = ["508.4", "603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "da1c1c70-c2fa-4ba7-89fe-d9af3fb353b9" as $card { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+A cast $card;
+A cast $m;
+A attack [$gob] at B hold;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

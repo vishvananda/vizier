@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.BLB.hivespine-wolverine";
+case = "Each mode works: a counter on your creature, a fight with a token, and destroying an artifact or an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Hivespine Wolverine"];
+covers = ["700.2b", "701.14a", "701.8a", "122.1a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 8, colorless: 12 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "312be209-dba5-4e6c-938e-1287642f67d4" as $card { owner = A; zone = hand; }
+  card oracle "312be209-dba5-4e6c-938e-1287642f67d4" as $w2 { owner = A; zone = hand; }
+  card oracle "312be209-dba5-4e6c-938e-1287642f67d4" as $w3 { owner = A; zone = hand; }
+  card oracle "312be209-dba5-4e6c-938e-1287642f67d4" as $w4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $raise;
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $own;
+  A pass priority;
+  B pass priority;
+  A cast $w2;
+  A choose for $w2 choice 0 = 2;
+  A choose for $w2 choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+  A cast $w3;
+  A choose for $w3 choice 0 = 3;
+  A choose for $w3 choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A cast $w4;
+  A choose for $w4 choice 0 = 3;
+  A choose for $w4 choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+}

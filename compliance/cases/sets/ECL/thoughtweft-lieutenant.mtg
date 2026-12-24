@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ECL.thoughtweft-lieutenant";
+case = "Its own entry and another Kithkin each give the bear plus one and trample, while a non-Kithkin and an opposing Kithkin do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Thoughtweft Lieutenant"];
+covers = ["603.6a", "611.2a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, colorless: 1 };
+  mana B = { white: 1 };
+  card oracle "50dd9e17-6dae-4ff6-8a38-50088c71283f" as $card { owner = A; zone = hand; }
+  card oracle "546f037b-aea8-4c7a-9b66-373f1be0bac6" as $harrier { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $harrier;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $cub;
+  A pass priority;
+  B cast $theirs;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 1, B: 3];
+}

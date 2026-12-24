@@ -1,0 +1,10 @@
+legal;
+$land.zone = battlefield;
+$land.tapped = true;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+stack.objects = [];
+$contort.zone = A.graveyard;
+$bear.zone = B.graveyard;
+battlefield.objects = [$land];

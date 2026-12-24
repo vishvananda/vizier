@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.dracosaur-auxiliary";
+case = "Dracosaur Auxiliary has haste and, saddled by two creatures with four power, deals two damage to a target when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Dracosaur Auxiliary"];
+covers = ["702.10b", "702.171a", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "457e3218-b2ef-4280-931a-5320987b9657" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $envoy { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3 choosing { sacrifice = $bear; sacrifice = $envoy; };
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

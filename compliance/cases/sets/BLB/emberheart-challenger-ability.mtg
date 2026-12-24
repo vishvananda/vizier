@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.emberheart-challenger-ability";
+case = "Haste lets the new Challenger attack, and an own ability that targets it exiles a card that may be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Emberheart Challenger"];
+covers = ["702.10b", "702.108a", "603.2", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5b4b21ed-c24e-4038-83fb-bd7f3c3426cd" as $card { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $str { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $str ability printed 1 targeting $card;
+  A cast $top targeting B;
+  A attack [$card] at B;
+}

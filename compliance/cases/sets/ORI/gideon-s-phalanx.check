@@ -1,0 +1,11 @@
+legal;
+battlefield.objects = [$bear, $created_token_1, $created_token_2, $created_token_3, $created_token_4];
+$bear.damage = 2;
+$created_token_1.damage = 2;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Knight"];
+$created_token_4.name = "Knight Token";
+$theirs.zone = B.graveyard;
+$card.zone = A.graveyard;

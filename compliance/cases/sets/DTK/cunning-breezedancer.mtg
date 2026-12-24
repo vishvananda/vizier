@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.DTK.cunning-breezedancer";
+case = "Cunning Breezedancer gets +2/+2 until end of turn for its controller's noncreature spell and not for an opponent's spells, survives five damage, and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Cunning Breezedancer"];
+covers = ["603.2", "611.2a", "702.9b", "509.1c", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 2 };
+  mana B = {};
+  card oracle "ba997e44-fc80-4463-ad3f-6497be26df0f" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba997e44-fc80-4463-ad3f-6497be26df0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cub;
+  A cast $lure targeting $old;
+  A choose for $old choice 0 = ordered [1, 2];
+  A attack [$old, $card] at B hold;
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B block [$talon -> $old];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

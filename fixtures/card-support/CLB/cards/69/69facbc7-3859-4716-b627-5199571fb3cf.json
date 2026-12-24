@@ -5,8 +5,15 @@
   "collector_numbers": [
     "714"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.MOC.chasm-skulker",
+    "set.MOC.chasm-skulker-islandwalk",
+    "set.MOC.chasm-skulker-no-island"
+  ]
 }

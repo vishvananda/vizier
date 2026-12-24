@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.KHM.master-skald";
+case = "Master Skald returns an artifact card and an enchantment card for an exiled creature card each, and returns nothing when its controller exiles none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Master Skald"];
+covers = ["603.6a", "603.3d", "118.12", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 12 };
+  mana B = {};
+  card oracle "34bccfc0-453d-4d1a-8046-70f9c3065e88" as $card { owner = A; zone = hand; }
+  card oracle "34bccfc0-453d-4d1a-8046-70f9c3065e88" as $second { owner = A; zone = hand; }
+  card oracle "34bccfc0-453d-4d1a-8046-70f9c3065e88" as $third { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $food2 { owner = A; zone = graveyard; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spare { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $ench { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $left { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$food];
+  A cast $second;
+  A choose for $second choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [$food2];
+  A cast $third;
+  A choose for $third choice 0 = $left;
+  A pass priority;
+  B pass priority;
+  A cancel decision;
+}

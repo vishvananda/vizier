@@ -1,8 +1,6 @@
 //! Native activation identities shared by commands and payment continuations.
-use super::{
-    WireError, decode_mana_kind, decode_object_id, encode_mana_kind, encode_object_id, private,
-    required,
-};
+use super::{WireError, decode_object_id, encode_object_id, private, required};
+use crate::wire::{decode_mana_pick, encode_pick_combination, encode_pick_kind};
 
 pub(super) fn encode_mana_activation(
     value: crate::ManaAbilityActivation,
@@ -17,7 +15,8 @@ pub(super) fn encode_mana_activation(
     private::StoredManaAbilityCommand {
         source: Some(encode_object_id(source)),
         ability_ordinal,
-        mana_kind: mana_kind.map(encode_mana_kind),
+        mana_kind: encode_pick_kind(mana_kind),
+        mana_combination: encode_pick_combination(mana_kind),
         triggered_mana: None,
         counters_removed,
         sacrifice: sacrifice.map(encode_object_id),
@@ -36,7 +35,7 @@ pub(super) fn decode_mana_activation(
     Ok(crate::ManaAbilityActivation {
         source: decode_object_id(required(value.source, "stored.mana.source")?)?,
         ability_ordinal: value.ability_ordinal,
-        mana_kind: value.mana_kind.map(decode_mana_kind).transpose()?,
+        mana_kind: decode_mana_pick(value.mana_kind, value.mana_combination)?,
         sacrifice: value.sacrifice.map(decode_object_id).transpose()?,
         counters_removed: value.counters_removed,
     })

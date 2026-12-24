@@ -8,8 +8,13 @@ tags = ["set:M19", "Kargan Dragonrider", "Dragon", "flying", "continuous-effect"
 covers = ["611.3a", "613.4c", "702.9"];
 
 state {
-  mana A = { green: 2, colorless: 1 };
-  mana B = { colorless: 2, blue: 2 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
   card "Kargan Dragonrider" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Elder Land Wurm" as $dragon { owner = B; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

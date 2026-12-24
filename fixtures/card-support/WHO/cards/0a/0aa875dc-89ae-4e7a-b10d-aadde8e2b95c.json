@@ -6,8 +6,15 @@
     "172",
     "777"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.WHO.clockwork-droid",
+    "set.WHO.clockwork-droid-blocked",
+    "set.WHO.clockwork-droid-not-exerted"
+  ]
 }

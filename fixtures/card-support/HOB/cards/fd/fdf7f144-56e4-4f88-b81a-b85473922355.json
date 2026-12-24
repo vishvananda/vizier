@@ -5,8 +5,17 @@
   "collector_numbers": [
     "112"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.HOB.snowslope-hunter",
+    "set.HOB.snowslope-hunter-first",
+    "set.HOB.snowslope-hunter-once",
+    "set.HOB.snowslope-hunter-self",
+    "set.HOB.snowslope-hunter-their-turn"
+  ]
 }

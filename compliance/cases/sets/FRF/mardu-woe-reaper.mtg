@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.FRF.mardu-woe-reaper";
+case = "Its entry and another own Warrior may exile a creature card for one life, a declined exile gains nothing, and other entries do not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Mardu Woe-Reaper"];
+covers = ["603.6a", "118.12", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, green: 3, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "636ed3e3-c31d-403a-a3e7-03e01350ce4f" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $w1 { owner = A; zone = hand; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $w2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cub { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $g1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $w1;
+  A choose for $card choice 0 = $g2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A cast $cub;
+  A pass priority;
+  B cast $theirs;
+  A cast $w2;
+  A choose for $card choice 0 = $g3;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

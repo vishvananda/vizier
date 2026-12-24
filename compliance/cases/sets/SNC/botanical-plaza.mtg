@@ -8,10 +8,13 @@ tags = ["set:SNC", "Botanical Plaza", "land", "enters-tapped", "mana", "green", 
 covers = ["305.1", "614.1c", "602.2b", "608.2c", "701.17a", "106.1a", "106.1b"];
 
 state {
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card "Craw Wurm" as $witness { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { colorless: 2, green: 1, white: 1 };
   card "Botanical Plaza" as $entering { owner = A; controller = A; zone = hand; }
   card "Botanical Plaza" as $green_source { owner = A; controller = A; zone = battlefield; tapped = false; }
   card "Botanical Plaza" as $white_source { owner = A; controller = A; zone = battlefield; tapped = false; }
@@ -27,10 +30,10 @@ actions {
   A play $entering;
   A attack [] at B;
   A activate $draw_source ability printed 3 hold creating $draw_activation;
-  A payment spend green;
-  A payment spend white;
-  A payment spend colorless;
-  A payment spend colorless;
+  A payment activate $a_forest_1;
+  A payment activate $a_plains_1;
+  A payment activate $a_wastes_1;
+  A payment activate $a_wastes_2;
   A payment commit;
   A activate $green_source ability printed 2 producing green;
   A cast $green_spell targeting $witness hold;

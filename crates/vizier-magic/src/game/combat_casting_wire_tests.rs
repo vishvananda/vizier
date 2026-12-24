@@ -68,9 +68,17 @@ pub(super) fn attacked_spell_views_and_issued_payment_round_trip() {
         "layout":"normal", "type_line":"Instant", "mana_cost":"{G}",
         "oracle_text":"Cast this spell only during the declare attackers step and only if you've been attacked this step.\nDraw a card."
     });
-    let native =
-        crate::CardPack::from_json_lines(&format!("{}\n{source}", super::test_support::CARDS))
-            .unwrap();
+    let line = |id: &str| {
+        super::test_support::CARDS
+            .lines()
+            .find(|line| line.contains(id))
+            .unwrap()
+    };
+    let native = super::test_support::node_fixture_pack(&format!(
+        "{}\n{}\n{source}",
+        line(super::test_support::FOREST),
+        line(super::test_support::BEARS),
+    ));
     let pack = wire::CardPack::from_compiled_catalog(
         native.catalog().clone(),
         native.ruleset().clone(),

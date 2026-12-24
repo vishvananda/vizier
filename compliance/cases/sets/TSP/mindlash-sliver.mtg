@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TSP.mindlash-sliver";
+case = "The opponent pays one and sacrifices their Sliver and each player discards a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Mindlash Sliver"];
+covers = ["602.2", "701.9a", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "7a08b371-1353-476d-ae72-379594f801da" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $mine { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $sliver ability printed 1;
+  B choose for $sliver choice 0 = [$theirs];
+  A choose for $sliver choice 0 = [$mine];
+}

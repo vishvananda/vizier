@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.EOE.tragic-trajectory";
+case = "A land leaving does not turn void on, so the creature gets -2/-2; after a creature dies the second copy gives -10/-10";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Tragic Trajectory"];
+covers = ["611.2a", "613.4c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1 };
+  mana B = {  };
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "96d508a6-ecd2-4a97-8802-df099a372084" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5e19326-3e90-439c-a3b2-749d43a1af0c" as $card { owner = A; zone = hand; }
+  card oracle "e5e19326-3e90-439c-a3b2-749d43a1af0c" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mine ability printed 2 targeting $land;
+  A cast $card targeting $small;
+  A cast $shock targeting $victim;
+  A cast $second targeting $big;
+}

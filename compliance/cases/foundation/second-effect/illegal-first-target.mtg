@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.second_effect.illegal_first_target";
+case = "Rally Maneuver gives its second target its own effect after its first target dies in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "second-effect", "persistence:second-effect-illegal-first-target"];
+covers = ["608.2b", "608.2c", "611.2c", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6bbdf771-75d5-4910-bd16-6232e254f7f6" as $rally { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $rally hold choosing { target_group 1 = [$first]; target_group 2 = [$second]; };
+  A cast $shock targeting $first;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A attack [$second] at B;
+}

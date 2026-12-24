@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.DST.infested-roothold";
+case = "Only an artifact spell of the opponent makes an Insect, and Infested Roothold takes no damage from an artifact creature it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Infested Roothold"];
+covers = ["603.2", "111.1", "702.16e", "608.2d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "86ebaaf1-82eb-439e-bfca-68521ca199eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $r { owner = A; zone = hand; }
+  card oracle "708b0321-7de9-4ffd-9d7a-9f4813dd542e" as $e { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $o;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  B cast $b;
+  B pass priority;
+  A cast $r;
+  B attack [$e] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $e];
+}

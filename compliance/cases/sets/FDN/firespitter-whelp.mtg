@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.firespitter-whelp";
+case = "Firespitter Whelp deals one damage for a noncreature spell and for a Dragon spell, not for another creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Firespitter Whelp"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "1cad92ce-55c8-4b78-8d8c-56645ef8e6ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = hand; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $dragon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $art;
+  A cast $dragon;
+  A cast $bear;
+}

@@ -40,25 +40,26 @@ fn activated_defined_token_compiles_without_card_identity() {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000150","name":"Any Hive","layout":"normal","type_line":"Artifact","oracle_text":"{5}, {T}: Create a 1/1 colorless Insect artifact creature token with flying named Wasp."}"#;
     let compiled = compile_json_line(source, &ruleset).expect("defined token activation");
 
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.taps_source
-            && activation.mana_cost.as_ref().is_some_and(|cost| cost.symbols == [crate::ManaSymbol::Generic(5)])
-            && matches!(effects.as_slice(), [crate::EffectSpec::CreateToken { count: crate::ResolutionNumberExpression::Constant(1), token }]
-            if token.name == "Wasp"
-            && token.colors.is_empty()
-            && token.permanent_types == [PermanentType::Artifact, PermanentType::Creature]
-            && token.subtypes == ["Insect"]
-            && token.power == 1
-            && token.toughness == 1
-            && token.keywords == [crate::GrantedKeyword::Flying])
-    ));
+    // Node lowering: the activation and the defined token it creates.
+    let activation = compiled.abilities[0].spec.activation.as_ref().unwrap();
+    assert!(activation.taps_source);
     assert_eq!(
-        compiled.abilities[0].syntax_form,
-        "activated.create_defined_token"
+        activation.mana_cost,
+        Some(crate::ManaCostExpr {
+            symbols: vec![crate::ManaSymbol::Generic(5)],
+        })
     );
-    assert_eq!(compiled.abilities[0].mechanic_id, "object.create_token");
+    let token = &compiled.tokens[0].spec;
+    assert_eq!(token.name, "Wasp");
+    assert!(token.colors.is_empty());
+    assert_eq!(
+        token.permanent_types,
+        [PermanentType::Artifact, PermanentType::Creature]
+    );
+    assert_eq!(token.subtypes, ["Insect"]);
+    assert_eq!((token.power, token.toughness), (1, 1));
+    assert_eq!(token.keywords, [crate::GrantedKeyword::Flying]);
+    assert_eq!(compiled.abilities[0].syntax_form, "oracle.activated");
     let program = &compiled.abilities[0].program;
     assert_eq!(
         program
@@ -96,11 +97,8 @@ fn activated_defined_token_compiles_without_card_identity() {
         )]
     ));
     assert!(matches!(
-        goblin.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(3),
-            token,
-        }] if token.subtypes == ["Goblin"]
+        goblin.abilities[0].created_tokens().as_slice(),
+        [(3, token)] if token.subtypes == ["Goblin"]
     ));
 
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000906","name":"Homarid Spawning Bed","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{1}{U}{U}, Sacrifice a blue creature: Create X 1/1 blue Camarid creature tokens, where X is the sacrificed creature's mana value."}"#;
@@ -154,11 +152,8 @@ fn spell_creates_a_bounded_number_of_defined_tokens() {
     let scouts = compile_json_line(scouts_source, &default_ruleset().expect("ruleset"))
         .expect("Goblin Scouts");
     assert!(matches!(
-        scouts.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(3),
-            token,
-        }] if token.name == "Goblin Scout Token"
+        scouts.abilities[0].created_tokens().as_slice(),
+        [(3, token)] if token.name == "Goblin Scout Token"
             && token.subtypes == ["Goblin", "Scout"]
             && token.keywords == [crate::GrantedKeyword::Mountainwalk]
     ));
@@ -167,11 +162,8 @@ fn spell_creates_a_bounded_number_of_defined_tokens() {
     let compiled = compile_json_line(source, &crate::default_ruleset().expect("ruleset"))
         .expect("defined token spell");
     assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(4),
-            token,
-        }] if token.colors == [crate::ManaColor::White]
+        compiled.abilities[0].created_tokens().as_slice(),
+        [(4, token)] if token.colors == [crate::ManaColor::White]
             && token.subtypes == ["Citizen"]
             && token.power == 1
             && token.toughness == 1
@@ -197,11 +189,8 @@ fn spell_creates_a_bounded_number_of_defined_tokens() {
     )
     .expect("two-color token spell");
     assert!(matches!(
-        two_color.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(2),
-            token,
-        }] if token.name == "Elemental Token"
+        two_color.abilities[0].created_tokens().as_slice(),
+        [(2, token)] if token.name == "Elemental Token"
             && token.colors == [crate::ManaColor::Blue, crate::ManaColor::Red]
             && token.subtypes == ["Elemental"]
             && token.power == 1
@@ -226,11 +215,8 @@ fn spell_creates_a_bounded_number_of_defined_tokens() {
     )
     .expect("flying Spirit spell");
     assert!(matches!(
-        spirits.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(3),
-            token,
-        }] if token.name == "Spirit Token"
+        spirits.abilities[0].created_tokens().as_slice(),
+        [(3, token)] if token.name == "Spirit Token"
             && token.colors == [crate::ManaColor::White]
             && token.subtypes == ["Spirit"]
             && token.power == 1
@@ -244,11 +230,8 @@ fn spell_creates_a_bounded_number_of_defined_tokens() {
     )
     .expect("flying Drake spell");
     assert!(matches!(
-        drakes.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::CreateToken {
-            count: crate::ResolutionNumberExpression::Constant(2),
-            token,
-        }] if token.name == "Drake Token"
+        drakes.abilities[0].created_tokens().as_slice(),
+        [(2, token)] if token.name == "Drake Token"
             && token.colors == [crate::ManaColor::Blue]
             && token.subtypes == ["Drake"]
             && token.power == 2
@@ -317,7 +300,8 @@ fn blood_fountain_printed_card_has_a_complete_blood_token_and_return_cost() {
         .unwrap();
     assert_eq!(
         rendered,
-        "When this artifact enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
+        // Node lowering prints the Oracle text without the token reminder.
+        "When this artifact enters, create a Blood token.\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
     );
 }
 
@@ -332,7 +316,7 @@ fn official_blood_fountain_evidence_renders_embedded_draw_without_dropping_other
     let blood = card
         .tokens
         .iter()
-        .find(|token| token.spec.name == "Blood")
+        .find(|token| token.spec.name == "Blood Token")
         .expect("Blood token");
     assert_eq!(blood.abilities.len(), 1);
     assert_eq!(blood.abilities[0].mechanic_id, "effects.ordered");
@@ -350,7 +334,8 @@ fn official_blood_fountain_evidence_renders_embedded_draw_without_dropping_other
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     assert_eq!(
         rendered.plain_text(&pack.catalog).unwrap(),
-        "When this artifact enters, create a Blood token. (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
+        // Node lowering prints the Oracle text without the token reminder.
+        "When this artifact enters, create a Blood token.\n{3}{B}, {T}, Sacrifice this artifact: Return up to two target creature cards from your graveyard to your hand."
     );
 
     // The fallback must not silently erase a second typed event.
@@ -358,7 +343,7 @@ fn official_blood_fountain_evidence_renders_embedded_draw_without_dropping_other
     let blood = changed
         .tokens
         .iter_mut()
-        .find(|token| token.spec.name == "Blood")
+        .find(|token| token.spec.name == "Blood Token")
         .unwrap();
     let program = &mut blood.abilities[0].program;
     let draw = program

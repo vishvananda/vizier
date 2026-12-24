@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.THS.triad-of-fates-flicker";
+case = "The creature with a fate counter is exiled and returns under the control of its owner without the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Triad of Fates"];
+covers = ["400.7", "603.6", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "fd09875f-71a1-41c2-b404-ff58f4d4cb6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fate": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $b;
+}

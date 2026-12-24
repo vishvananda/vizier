@@ -5,8 +5,15 @@
   "collector_numbers": [
     "454"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.J25.heartstabber-mosquito",
+    "set.J25.heartstabber-mosquito-block",
+    "set.J25.heartstabber-mosquito-noblock"
+  ]
 }

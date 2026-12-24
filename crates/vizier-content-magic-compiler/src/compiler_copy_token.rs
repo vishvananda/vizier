@@ -47,6 +47,24 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
         CopyTokenException::Embalm => return Some(crate::compiler_embalm::program()),
         CopyTokenException::Squad(_) => return crate::compiler_squad::lower(spec),
     };
+    program(
+        *subject,
+        action,
+        copied_power,
+        copied_toughness,
+        spec.kind == crate::AbilityKind::Triggered,
+    )
+}
+
+/// The token carries the copy's exceptions. The object and the controller
+/// are bound by the program frame when the ability resolves.
+pub(crate) fn program(
+    subject: EffectRecipient,
+    action: ActionKind,
+    copied_power: i64,
+    copied_toughness: i64,
+    triggered: bool,
+) -> Option<Program> {
     let source = Register::new(0, ValueType::Object);
     let token = Register::new(1, ValueType::Definition);
     let controller = Register::new(2, ValueType::Player);
@@ -97,7 +115,7 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     Some(Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
-        kind: if spec.kind == crate::AbilityKind::Triggered {
+        kind: if triggered {
             ProgramKind::TriggerResolution
         } else {
             ProgramKind::Resolution
@@ -146,4 +164,29 @@ pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
     hash.i64(power);
     hash.i64(toughness);
     true
+}
+
+pub(crate) fn creature(power: i64, toughness: i64) -> TokenSpec {
+    crate::TokenSpec {
+        mana_cost: None,
+        name: "Copy Token".to_owned(),
+        transform_into: None,
+        entry_mode: crate::TokenEntryMode::Standard,
+        copy_target: true,
+        colors: Vec::new(),
+        supertypes: Vec::new(),
+        permanent_types: vec![crate::PermanentType::Creature],
+        subtypes: Vec::new(),
+        power,
+        toughness,
+        loyalty: None,
+        keywords: Vec::new(),
+        abilities: Vec::new(),
+        abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
+        self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
+    }
 }

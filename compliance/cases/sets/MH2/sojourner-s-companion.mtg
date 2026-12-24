@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.sojourner-s-companion";
+case = "With two artifacts the Companion costs five, and artifact landcycling finds only the artifact land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Sojourner's Companion"];
+covers = ["702.41a", "702.29e", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1cbfe1f2-776b-429d-9a60-8da32058a927" as $card { owner = A; zone = hand; }
+  card oracle "1cbfe1f2-776b-429d-9a60-8da32058a927" as $cyc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "8b4aa971-b919-4750-8388-33d4f42c9280" as $tree; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $beast; }
+}
+
+actions {
+  A cast $card;
+  A activate $cyc ability printed 2;
+  A choose for $cyc choice 0 = 1;
+}

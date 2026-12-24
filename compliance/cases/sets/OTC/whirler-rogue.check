@@ -1,0 +1,10 @@
+legal;
+B.life = 17;
+$created_token_1.damage = 0;
+$created_token_2.tapped = true;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Thopter"];
+$bard.damage = 1;
+battlefield.objects = [$card, $bard, $blocker, $created_token_1, $created_token_2];
+$bear.zone = A.graveyard;

@@ -1,7 +1,7 @@
 //! Bounded stateful discovery through the production engine and `PlayerView`.
 //! Build once with compiler,performance-harness, then pass packs and seeds as data.
 use serde_json::json;
-use std::{error::Error, fs};
+use std::error::Error;
 use vizier_magic::CardPack;
 
 #[path = "support/discovery_artifact.rs"]
@@ -32,8 +32,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     let config = config::Config::parse()?;
-    let pack_bytes = fs::read(&config.pack)?;
-    let pack = match CardPack::from_artifact(&pack_bytes) {
+    let pack = match CardPack::load(&config.pack, None) {
         Ok(pack) => pack,
         Err(error) if config.replay.is_some() && artifact::unsupported_pack_version(&error) => {
             return replay::stale_pack(&config, &error);

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GRN.tajic-legion-s-edge-firststrike";
+case = "Tajic with first strike kills its blocker before the blocker deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Tajic, Legion's Edge"];
+covers = ["702.7b", "602.2b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, white: 1};
+  mana B = {};
+  card oracle "ae6f21a2-e6b6-4793-8343-e27310c0bea1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

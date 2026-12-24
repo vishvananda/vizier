@@ -1,5 +1,7 @@
 use super::{RulesQuery, TargetingContext, target_matches_with_context};
-use crate::game::evaluator::RuntimeQueries;
+use crate::game::Target;
+use crate::game::evaluator::{RuntimeLookup, RuntimeQueries};
+use crate::game::query_target_relations as relations;
 use crate::state::{ObjectLocation, ObjectReference, ObjectRole, VariableId};
 use std::collections::BTreeMap;
 use vizier_content_magic::{BasicLandType, ExpansionCode, TargetGroupDefinition, TargetPredicate};
@@ -22,6 +24,10 @@ pub(in crate::game) struct AbilityTargetQueries<'a> {
 }
 
 impl RuntimeQueries for AbilityTargetQueries<'_> {
+    fn resolving_controller(&self) -> Option<vizier_core::PlayerId> {
+        Some(self.source_controller)
+    }
+
     fn target_object_reference(&self, object: ObjectId) -> ObjectReference {
         // Untargeted source effects can have a Target parameter. Recover only
         // the retained incarnation of that source for information queries.
@@ -58,8 +64,100 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
             .death_arrivals_of_creatures_damaged_by_source(source, maximum)
     }
 
+    fn controlled_permanents_meet_threshold(
+        &self,
+        incoming: vizier_core::ObjectId,
+        controller: PlayerId,
+        threshold: vizier_content_magic::EntryPermanentThreshold,
+    ) -> Option<bool> {
+        RuntimeQueries::controlled_permanents_meet_threshold(
+            &self.query,
+            incoming,
+            controller,
+            threshold,
+        )
+    }
+
+    fn departed_object_had_counters(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        RuntimeQueries::departed_object_had_counters(&self.query, object)
+    }
+
+    fn entering_matches(
+        &self,
+        objects: &[ObjectReference],
+        owners_control: bool,
+        predicate: &vizier_rules::ObjectPredicate,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<Vec<ObjectReference>> {
+        crate::game::entering_match::matching(
+            &self.query,
+            objects,
+            (!owners_control).then_some(self.source_controller),
+            predicate,
+            inputs,
+            substitutions,
+        )
+    }
+
+    fn object_information(&self, reference: &ObjectReference) -> RuntimeLookup<ObjectReference> {
+        RuntimeQueries::object_information(&self.query, reference)
+    }
+
+    fn object_other_battlefield_subtype_count(
+        &self,
+        object: &ObjectReference,
+        subtype: &str,
+    ) -> Option<i64> {
+        RuntimeQueries::object_other_battlefield_subtype_count(&self.query, object, subtype)
+    }
+
+    fn object_other_controlled_subtype_count(
+        &self,
+        object: &ObjectReference,
+        subtype: &str,
+    ) -> Option<i64> {
+        RuntimeQueries::object_other_controlled_subtype_count(&self.query, object, subtype)
+    }
+
+    fn opponent_of(&self, player: PlayerId) -> Option<PlayerId> {
+        RuntimeQueries::opponent_of(&self.query, player)
+    }
+
+    fn opponents_at_least(&self, player: PlayerId, minimum: u16) -> Option<bool> {
+        RuntimeQueries::opponents_at_least(&self.query, player, minimum)
+    }
+
+    fn outside_game_choices(
+        &self,
+        player: PlayerId,
+        predicate: &vizier_rules::ObjectPredicate,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+        also: &[ObjectReference],
+    ) -> Option<Vec<crate::state::CardComponentId>> {
+        RuntimeQueries::outside_game_choices(
+            &self.query,
+            player,
+            predicate,
+            inputs,
+            substitutions,
+            also,
+        )
+    }
+
     fn aura_can_attach(&self, aura: &ObjectReference, target: &ObjectReference) -> Option<bool> {
         RuntimeQueries::aura_can_attach(&self.query, aura, target)
+    }
+    fn ability_action_untaken(&self, ability: vizier_content_magic::AbilityDefId) -> Option<bool> {
+        Some(!crate::game::trigger_once_each_turn::action_taken(
+            self.query,
+            &self.source,
+            ability,
+        ))
+    }
+    fn resolving_damage_until_lethal(&self, target: &crate::state::TargetRef) -> Option<i64> {
+        RuntimeQueries::damage_until_lethal(&self.query, target, &self.source)
     }
     fn resolving_source_counter_count(&self, counter: i64) -> Option<i64> {
         self.query
@@ -77,7 +175,38 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         reference: &ObjectReference,
         region: ObjectLocation,
     ) -> crate::game::evaluator::RuntimeLookup<ObjectReference> {
-        RuntimeQueries::immediate_successor_in_region(&self.query, reference, region)
+        use crate::game::evaluator::RuntimeLookup;
+        let arrival = RuntimeQueries::immediate_successor_in_region(&self.query, reference, region);
+        // A payment stage reads arrivals of its own preparation (CR 400.7).
+        // An earlier, unrelated move into the same region also has the right
+        // predecessor. Its timestamp lies outside the resolving interval.
+        if let RuntimeLookup::Present(ObjectReference::Live(id)) = &arrival
+            && self
+                .query
+                .pack
+                .catalog()
+                .ability(self.ability)
+                .is_some_and(|definition| {
+                    !definition.resolution_objects.is_empty()
+                        && definition
+                            .resolution_payment
+                            .as_ref()
+                            .is_some_and(|payment| payment.preparation_program.is_some())
+                })
+            && !self
+                .query
+                .active_flow()
+                .stack
+                .resolving_since
+                .is_some_and(|start| {
+                    self.query
+                        .object(*id)
+                        .is_some_and(|object| object.created_at >= start)
+                })
+        {
+            return RuntimeLookup::Absent;
+        }
+        arrival
     }
     fn continuous_capture_tags(
         &self,
@@ -89,9 +218,7 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         Some(crate::game::mana_spent::source_payment(self.query, object).colors())
     }
     fn player_cards_drawn_this_turn(&self, player: PlayerId) -> Option<i64> {
-        self.query
-            .player(player)
-            .map(|player| player.turn_usage.cards_drawn.get())
+        self.query.player_cards_drawn_this_turn(player)
     }
     fn library_top_shares_source_creature_type(
         &self,
@@ -107,6 +234,12 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
             &self.source,
             color,
         ))
+    }
+    fn spell_snow_mana_spent(&self) -> Option<i64> {
+        Some(crate::game::mana_spent::source_payment(self.query, &self.source).snow())
+    }
+    fn spell_mana_total(&self) -> Option<i64> {
+        Some(crate::game::mana_spent::source_payment(self.query, &self.source).total())
     }
     fn meld_candidates(
         &self,
@@ -132,6 +265,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn gift_recipient(&self) -> Option<PlayerId> {
         self.choices.gift.recipient()
     }
+    fn mode_chooser(&self) -> Option<PlayerId> {
+        self.choices.mode_chooser
+    }
     fn spell_used_teamwork(&self) -> Option<bool> {
         Some(self.choices.teamwork_paid.is_paid())
     }
@@ -141,31 +277,48 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn spell_prowl_paid(&self) -> Option<bool> {
         Some(self.choices.prowl == crate::state::ProwlCost::Paid)
     }
+    fn spell_cast_test(&self, test: vizier_content_magic::CastTest) -> Option<bool> {
+        // The source of a resolving spell's program is that spell or copy.
+        let record = crate::game::cast_record::CastRecord::from_role(
+            &self.query.reference_object(&self.source)?.role,
+        )?;
+        Some(crate::game::cast_record::holds(
+            self.query,
+            Some(record),
+            self.source_controller,
+            test,
+        ))
+    }
     fn spell_was_kicked(&self) -> Option<bool> {
         Some(self.choices.times_kicked > 0)
     }
+    fn ability_resolutions_this_turn(&self) -> Option<i64> {
+        Some(crate::game::ability_resolutions::count(
+            self.query,
+            &self.source,
+            self.ability,
+        ))
+    }
+    fn permanent_casting_mana(&self, selector: i64) -> Option<i64> {
+        crate::game::casting_mana::read(self.query, &self.source, selector)
+    }
+    fn spell_times_kicked(&self) -> Option<i64> {
+        Some(i64::from(self.choices.times_kicked))
+    }
+    fn conjure_mark(&self) -> Option<i64> {
+        RuntimeQueries::conjure_mark(&self.query)
+    }
+    fn conjured_since(&self, mark: i64) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::conjured_since(&self.query, mark)
+    }
+    fn stack_copies_of(&self, cards: &[ObjectReference]) -> Option<usize> {
+        RuntimeQueries::stack_copies_of(&self.query, cards)
+    }
+    fn intensity_added(&self, card: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::intensity_added(&self.query, card)
+    }
     fn target_is_legal(&self, target_spec: u32, target: &crate::state::TargetRef) -> bool {
-        if target_spec == vizier_rules::CONTROLLED_SOURCE_OBJECT_TARGET_SPEC {
-            let (ObjectReference::Live(source), crate::state::TargetRef::Object(target)) =
-                (&self.source, target)
-            else {
-                return false;
-            };
-            return source == target
-                && self.query.player_is_playing(self.source_controller)
-                && self.query.object(*source).is_some_and(|object| {
-                    matches!(object.role, ObjectRole::Permanent(_))
-                        && self.query.controller(*source) == Some(self.source_controller)
-                });
-        }
-        if target_spec == vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC || self.groups.is_empty() {
-            return RuntimeQueries::target_is_legal(&self.query, target_spec, target);
-        }
-        vizier_content_magic::opponent_target_groups::definition(self.groups, target_spec)
-            .is_some_and(|group| {
-                self.target_matches(group, target)
-                    && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
-            })
+        self.individually_legal(target_spec, target) && self.group_relations_hold(target_spec)
     }
 
     fn selected_legal_targets(
@@ -222,6 +375,73 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         name: vizier_content_magic::CardNameId,
     ) -> Option<bool> {
         RuntimeQueries::object_has_card_name(&self.query, object, name)
+    }
+
+    fn object_qualities(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::ObjectQuality,
+    ) -> Option<Vec<crate::game::evaluator::QualityValue>> {
+        self.query.object_qualities(object, quality)
+    }
+
+    fn object_attacks_player(
+        &self,
+        object: &ObjectReference,
+        defender: vizier_rules::AttackedKind,
+        player: PlayerId,
+    ) -> Option<bool> {
+        self.query.object_attacks_player(object, defender, player)
+    }
+
+    fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
+        self.query.object_blocks(blocker, attacker)
+    }
+
+    fn object_block_partners(
+        &self,
+        object: &ObjectReference,
+        role: vizier_rules::BlockRole,
+    ) -> Option<Vec<ObjectReference>> {
+        self.query.object_block_partners(object, role)
+    }
+
+    fn object_paired_partner(&self, object: &ObjectReference) -> Option<Option<ObjectReference>> {
+        self.query.object_paired_partner(object)
+    }
+    fn mana_sources(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        self.query.mana_sources(object)
+    }
+    fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        self.query.activation_mana_sources()
+    }
+
+    fn object_attachments(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        self.query.object_attachments(object)
+    }
+
+    fn player_attachments(&self, player: PlayerId) -> Option<Vec<ObjectReference>> {
+        self.query.player_attachments(player)
+    }
+
+    fn object_has_nonmana_activated_ability(&self, object: &ObjectReference) -> Option<bool> {
+        self.query.object_has_nonmana_activated_ability(object)
+    }
+
+    fn object_has_keyword_family(
+        &self,
+        object: &ObjectReference,
+        family: vizier_rules::KeywordFamilyFact,
+    ) -> Option<bool> {
+        self.query.object_has_keyword_family(object, family)
+    }
+
+    fn object_shared_values(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<crate::game::evaluator::QualityValue>> {
+        self.query.object_shared_values(object, quality)
     }
 
     fn selected_target_division(
@@ -292,8 +512,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         let crate::state::TargetRef::Object(object) = target else {
             return None;
         };
-        self.query
-            .reference_owner(&self.target_object_reference(*object))
+        match self.target_object_reference(*object) {
+            ObjectReference::Live(_) => RuntimeQueries::target_owner(&self.query, target),
+            departed @ ObjectReference::LastKnown(_) => self.query.reference_owner(&departed),
+        }
     }
 
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
@@ -382,6 +604,16 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_has_keyword(&self.query, object, keyword)
     }
 
+    fn chosen_quality(
+        &self,
+        source: &ObjectReference,
+        kind: vizier_rules::EntryValueKind,
+    ) -> Result<
+        Option<crate::game::evaluator::ChosenQuality>,
+        crate::game::evaluator::EvaluationError,
+    > {
+        RuntimeQueries::chosen_quality(&self.query, source, kind)
+    }
     fn object_has_subtype_id(
         &self,
         object: &ObjectReference,
@@ -409,6 +641,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
 
     fn object_is_token(&self, object: &ObjectReference) -> Option<bool> {
         RuntimeQueries::object_is_token(&self.query, object)
+    }
+
+    fn cards_exiled_with(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::cards_exiled_with(&self.query, source)
     }
 
     fn object_was_created_by(
@@ -526,6 +762,12 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::object_mana_value(&self.query, object)
     }
+    fn object_payable_mana_cost(
+        &self,
+        object: &ObjectReference,
+    ) -> Option<Vec<crate::state::ManaRequirement>> {
+        RuntimeQueries::object_payable_mana_cost(&self.query, object)
+    }
 
     fn emerge_sacrifice_toughness(&self, object: &ObjectReference, otherwise: i64) -> Option<i64> {
         RuntimeQueries::emerge_sacrifice_toughness(&self.query, object, otherwise)
@@ -573,6 +815,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     }
     fn player_attacked_this_turn(&self, player: PlayerId) -> Option<bool> {
         RuntimeQueries::player_attacked_this_turn(&self.query, player)
+    }
+
+    fn turn_window_is_open(
+        &self,
+        player: PlayerId,
+        window: vizier_rules::TurnWindow,
+    ) -> Option<bool> {
+        RuntimeQueries::turn_window_is_open(&self.query, player, window)
     }
 
     fn object_could_attack_this_turn(&self, object: &ObjectReference) -> Option<bool> {
@@ -652,6 +902,51 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::player_speed(&self.query, player)
     }
 
+    fn opponent_count(&self, player: PlayerId) -> Option<i64> {
+        RuntimeQueries::opponent_count(&self.query, player)
+    }
+    fn player_fact(&self, player: PlayerId, fact: vizier_rules::PlayerFact) -> Option<i64> {
+        self.query.player_fact(player, fact)
+    }
+    fn object_player(
+        &self,
+        kind: vizier_rules::QueryKind,
+        object: &ObjectReference,
+    ) -> crate::game::evaluator::RuntimeLookup<PlayerId> {
+        self.query.object_player(kind, object)
+    }
+    fn object_chose_anchor_word(&self, object: &ObjectReference, word: i64) -> Option<bool> {
+        self.query.object_chose_anchor_word(object, word)
+    }
+
+    fn attacked_recipient(
+        &self,
+        attacker: &ObjectReference,
+    ) -> crate::game::evaluator::RuntimeLookup<crate::state::TargetRef> {
+        self.query.attacked_recipient(attacker)
+    }
+    fn players_relation(
+        &self,
+        kind: vizier_rules::QueryKind,
+        first: PlayerId,
+        second: PlayerId,
+    ) -> Option<bool> {
+        self.query.players_relation(kind, first, second)
+    }
+    fn moves_this_turn(
+        &self,
+        moves: vizier_rules::HistoryMoveQuery,
+        predicate: Option<&vizier_rules::ObjectPredicate>,
+        inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<i64> {
+        self.query
+            .moves_this_turn(moves, predicate, inputs, substitutions)
+    }
+    fn player_starting_life(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_starting_life(player)
+    }
+
     fn player_life_total(&self, player: PlayerId) -> Option<i64> {
         RuntimeQueries::player_life_total(&self.query, player)
     }
@@ -713,6 +1008,20 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
             .owned_commanders_on_battlefield_or_command(player)
     }
 
+    fn players_in_scope(
+        &self,
+        reference: PlayerId,
+        scope: vizier_rules::PlayerScope,
+    ) -> Option<Vec<PlayerId>> {
+        self.query.players_in_scope(reference, scope)
+    }
+    fn player_measure(
+        &self,
+        player: PlayerId,
+        measure: vizier_rules::PlayerMeasure,
+    ) -> Option<i64> {
+        self.query.player_measure(player, measure)
+    }
     fn controller_devotion(&self, player: PlayerId, color: i64) -> Option<i64> {
         RuntimeQueries::controller_devotion(&self.query, player, color)
     }
@@ -737,6 +1046,58 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::controlled_creatures_with_counter_count(&self.query, player, counter)
     }
 
+    fn object_is_modified(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        self.query.object_is_modified(object)
+    }
+    fn object_has_state(
+        &self,
+        object: &crate::state::ObjectReference,
+        fact: vizier_rules::ObjectStateFact,
+    ) -> Option<bool> {
+        self.query.object_has_state(object, fact)
+    }
+    fn object_stack_fact(
+        &self,
+        object: &crate::state::ObjectReference,
+        fact: vizier_rules::StackFact,
+    ) -> Option<bool> {
+        self.query.object_stack_fact(object, fact)
+    }
+    fn object_ability_source(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<Option<crate::state::ObjectReference>> {
+        self.query.object_ability_source(object)
+    }
+    fn object_stack_targets(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<crate::game::evaluator::StackTargets> {
+        self.query.object_stack_targets(object)
+    }
+    fn object_was_damaged_by(
+        &self,
+        object: &crate::state::ObjectReference,
+        source: &crate::state::ObjectReference,
+    ) -> Option<bool> {
+        self.query.object_was_damaged_by(object, source)
+    }
+    fn object_damaged_player(
+        &self,
+        object: &crate::state::ObjectReference,
+        player: vizier_core::PlayerId,
+    ) -> Option<bool> {
+        self.query.object_damaged_player(object, player)
+    }
+    fn object_cast_origin(
+        &self,
+        object: &crate::state::ObjectReference,
+    ) -> Option<Option<crate::game::evaluator::CastOriginRead>> {
+        self.query.object_cast_origin(object)
+    }
+    fn object_reference_has_counter(&self, object: &crate::state::ObjectReference) -> Option<bool> {
+        self.query.object_reference_has_counter(object)
+    }
     fn object_reference_counter_count(
         &self,
         object: &crate::state::ObjectReference,
@@ -747,6 +1108,18 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     }
     fn object_counter_kind_count(&self, object: vizier_core::ObjectId) -> Option<usize> {
         self.query.object_counter_kind_count(object)
+    }
+
+    fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::spell_announced_x(&self.query, object)
+    }
+
+    fn damage_until_lethal(
+        &self,
+        target: &crate::state::TargetRef,
+        source: &ObjectReference,
+    ) -> Option<i64> {
+        RuntimeQueries::damage_until_lethal(&self.query, target, source)
     }
 
     fn object_counter_count(
@@ -765,6 +1138,22 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     fn player_gained_life_this_turn(&self, player: PlayerId) -> Option<bool> {
         self.query.player_gained_life_this_turn(player)
     }
+    fn player_spells_cast_this_turn(
+        &self,
+        player: PlayerId,
+        qualifier: Option<vizier_content_magic::SpellCastQualifier>,
+    ) -> Option<i64> {
+        self.query.player_spells_cast_this_turn(player, qualifier)
+    }
+    fn player_graveyard_card_type_count(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_graveyard_card_type_count(player)
+    }
+    fn player_party_size(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_party_size(player)
+    }
+    fn player_life_gained_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.query.player_life_gained_this_turn(player)
+    }
     fn player_nonhand_spells_cast_this_turn(&self, player: PlayerId) -> Option<i64> {
         self.query.player_nonhand_spells_cast_this_turn(player)
     }
@@ -782,6 +1171,15 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
     }
     fn void_condition(&self) -> Option<bool> {
         RuntimeQueries::void_condition(&self.query)
+    }
+
+    fn filtered_creature_deaths_this_turn(
+        &self,
+        player: vizier_core::PlayerId,
+        filter: vizier_rules::CreatureDeathFilter,
+    ) -> Option<i64> {
+        self.query
+            .filtered_creature_deaths_this_turn(player, filter)
     }
 
     fn creatures_died_this_turn(&self) -> Option<i64> {
@@ -817,20 +1215,151 @@ mod source_owner_tests;
 impl AbilityTargetQueries<'_> {
     /// CR 608.2b: check all selected groups before executing any instruction.
     pub(in crate::game) fn all_selected_targets_illegal(&self) -> bool {
-        let result = vizier_engine::target::all_illegal(
-            self.choices.target_groups.iter().flat_map(|group| {
-                group
-                    .targets
-                    .iter()
-                    .map(|target| (group.restriction, target))
-            }),
-            |(restriction, target)| {
-                Ok::<_, std::convert::Infallible>(self.target_is_legal(restriction.0, target))
-            },
-        );
-        match result {
-            Ok(all_illegal) => all_illegal,
-            Err(never) => match never {},
+        // Each group reads what its targets hold together once.
+        let mut selected = false;
+        for group in &self.choices.target_groups {
+            let spec = group.restriction.0;
+            let holds = self.group_relations_hold(spec);
+            for target in &group.targets {
+                selected = true;
+                if holds && self.individually_legal(spec, target) {
+                    return false;
+                }
+            }
+        }
+        selected
+    }
+
+    /// Whether the target satisfies the condition of each target of `spec`.
+    fn individually_legal(&self, target_spec: u32, target: &crate::state::TargetRef) -> bool {
+        if target_spec == vizier_rules::CONTROLLED_SOURCE_OBJECT_TARGET_SPEC {
+            let (ObjectReference::Live(source), crate::state::TargetRef::Object(target)) =
+                (&self.source, target)
+            else {
+                return false;
+            };
+            return source == target
+                && self.query.player_is_playing(self.source_controller)
+                && self.query.object(*source).is_some_and(|object| {
+                    matches!(object.role, ObjectRole::Permanent(_))
+                        && self.query.controller(*source) == Some(self.source_controller)
+                });
+        }
+        if target_spec == vizier_rules::LIVE_SOURCE_OBJECT_TARGET_SPEC || self.groups.is_empty() {
+            return RuntimeQueries::target_is_legal(&self.query, target_spec, target);
+        }
+        vizier_content_magic::opponent_target_groups::definition(self.groups, target_spec)
+            .is_some_and(|group| {
+                self.target_matches(group, target)
+                    && self.of_chosen_player(group, target)
+                    && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
+            })
+    }
+
+    /// "That player controls", read for one target (rule 608.2b). A chosen
+    /// permanent that left names no player here, and then the target keeps
+    /// the answer of the announcement.
+    fn of_chosen_player(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        relations::stated(&definition.predicate).all(|relation| {
+            let vizier_content_magic::TargetRelation::ControlledByTargetPlayer { target_group } =
+                relation
+            else {
+                return true;
+            };
+            let controller = |target: &crate::state::TargetRef| match target {
+                crate::state::TargetRef::Player(player) => Some(*player),
+                crate::state::TargetRef::Object(object) => {
+                    self.query.target_seat(crate::game::Target::Object(*object))
+                }
+                crate::state::TargetRef::Team(_) => None,
+            };
+            let named = self
+                .choices
+                .target_groups
+                .iter()
+                .filter(|group| group.restriction.0 == u32::from(*target_group))
+                .flat_map(|group| &group.targets)
+                .find_map(controller);
+            named.is_none_or(|named| controller(target) == Some(named))
+        })
+    }
+
+    /// CR 608.2b: whether the targets of a group that are still legal hold
+    /// what the group states about them together. When they do not, none of
+    /// them is a legal target.
+    fn group_relations_hold(&self, target_spec: u32) -> bool {
+        let Some(definition) =
+            vizier_content_magic::opponent_target_groups::definition(self.groups, target_spec)
+        else {
+            return true;
+        };
+        let shared = relations::shared_player(&definition.predicate);
+        // A count is no relation that the targets can lose.
+        let mut stated = relations::stated(&definition.predicate)
+            .filter(|relation| {
+                // Each target holds these by itself (`individually_legal`).
+                !matches!(
+                    relation,
+                    vizier_content_magic::TargetRelation::ExactCount(_)
+                        | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { .. }
+                )
+            })
+            .peekable();
+        if shared.is_none() && stated.peek().is_none() {
+            return true;
+        }
+        let chosen = self
+            .choices
+            .target_groups
+            .iter()
+            .filter(|group| group.restriction.0 == target_spec)
+            .flat_map(|group| &group.targets)
+            .filter(|target| self.individually_legal(target_spec, target))
+            .filter_map(|target| match target {
+                crate::state::TargetRef::Player(player) => Some(Target::Player(*player)),
+                crate::state::TargetRef::Object(object) => Some(Target::Object(*object)),
+                crate::state::TargetRef::Team(_) => None,
+            })
+            .collect::<Vec<_>>();
+        shared.is_none_or(|shared| {
+            self.query
+                .shared_player_relation(shared, &chosen)
+                .holds(&chosen)
+        }) && stated.all(|relation| {
+            self.query
+                .target_relation(relation, &chosen, |input| self.relation_limit(input))
+                .holds(&chosen)
+        })
+    }
+
+    fn relation_limit(&self, input: &vizier_content_magic::TargetPredicateInput) -> Option<i64> {
+        use vizier_content_magic::TargetPredicateInput as Input;
+        match input {
+            Input::ChosenX => self
+                .variables
+                .and_then(|variables| variables.get(&crate::state::VariableId(0)))
+                .map(|value| value.get().max(0)),
+            Input::Counted { program, register } => super::super::condition_program::count(
+                self.query,
+                *program,
+                *register,
+                &self.source,
+                self.source_controller,
+            )
+            .ok(),
+            Input::EventAmount => self.observation.event_amount(),
+            Input::Source
+            | Input::SourceSuccessor
+            | Input::Controller
+            | Input::EventPlayer
+            | Input::DefendingPlayer
+            | Input::ActivePlayer
+            | Input::EventObject(_)
+            | Input::Subtype(_) => None,
         }
     }
 
@@ -966,7 +1495,7 @@ fn selected_target_object(
 }
 
 impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for AbilityTargetQueries<'a> {
-    type Context = (u32, &'a TargetGroupDefinition);
+    type Context = (u32, &'a TargetGroupDefinition, bool);
     type Error = ();
     fn bind(
         &self,
@@ -974,7 +1503,7 @@ impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for Abilit
     ) -> Result<Self::Context, ()> {
         let id = group.restriction.0;
         vizier_content_magic::opponent_target_groups::definition(self.groups, id)
-            .map(|definition| (id, definition))
+            .map(|definition| (id, definition, self.group_relations_hold(id)))
             .ok_or(())
     }
     fn legal(
@@ -982,7 +1511,8 @@ impl<'a> vizier_engine::target_filter::Rules<crate::state::TargetRef> for Abilit
         definition: &Self::Context,
         target: &crate::state::TargetRef,
     ) -> Result<bool, ()> {
-        Ok(self.target_matches(definition.1, target)
+        Ok(definition.2
+            && self.target_matches(definition.1, target)
             && crate::game::opponent_target_groups::legal(self.query, definition.0, target))
     }
 }

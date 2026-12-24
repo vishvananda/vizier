@@ -5,8 +5,16 @@
   "collector_numbers": [
     "181"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.CMM.mirari-s-wake",
+    "set.CMM.mirari-s-wake-colored",
+    "set.CMM.mirari-s-wake-theirs",
+    "set.CMM.mirari-s-wake-theirs-own"
+  ]
 }

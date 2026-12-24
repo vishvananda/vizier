@@ -9,6 +9,7 @@ pub(super) fn collect(input: Input<'_, '_>) -> Result<(), EngineFault> {
     let Input {
         query,
         damage,
+        excess: _,
         caused_by,
         source,
         controller,
@@ -46,7 +47,7 @@ pub(super) fn collect(input: Input<'_, '_>) -> Result<(), EngineFault> {
         },
         |recipient| super::damage_triggers::recipient_in_game(query, recipient),
     )?;
-    for player in hits {
+    for (_, player, _) in hits {
         output.push(ObservedTrigger {
             address: query.address(),
             ability: ability.clone(),

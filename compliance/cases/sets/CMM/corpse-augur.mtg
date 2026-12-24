@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CMM.corpse-augur";
+case = "Corpse Augur draws and loses three for the three creature cards in the targeted opponent graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Corpse Augur"];
+covers = ["603.6c", "603.3d", "608.2h", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 3 };
+  card oracle "06eb43af-637a-4f73-8071-a7036d4c8c3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $dead1 { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $dead2 { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $dead3 { owner = B; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $own { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $undrawn2;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $undrawn;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw3;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw2;
+      card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw1;
+    }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

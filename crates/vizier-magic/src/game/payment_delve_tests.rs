@@ -186,7 +186,7 @@ pub(in crate::game) fn assert_delve_cannot_pay_nongeneric_or_abilities() {
             spend_mana(
                 std::slice::from_ref(&credit),
                 &[requirement],
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &permits,
                 UnlimitedMana::default()
             )
@@ -197,7 +197,7 @@ pub(in crate::game) fn assert_delve_cannot_pay_nongeneric_or_abilities() {
         spend_mana(
             &[credit],
             &[ManaRequirement::Generic(1_i64.into())],
-            &ManaSpendKind::ActivatedAbility(Vec::new()),
+            &ManaSpendKind::ActivatedAbility(Vec::new().into()),
             &permits,
             UnlimitedMana::default()
         )
@@ -206,7 +206,7 @@ pub(in crate::game) fn assert_delve_cannot_pay_nongeneric_or_abilities() {
     let activation = ManaAbilityActivation {
         source: cards[0],
         ability_ordinal: DELVE_ORDINAL,
-        mana_kind: Some(ManaKind::Black),
+        mana_kind: Some(ManaKind::Black.into()),
         sacrifice: None,
         counters_removed: None,
     };

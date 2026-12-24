@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.INV.agonizing-demise-green";
+case = "Agonizing Demise takes the creature that is not black";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Agonizing Demise"];
+covers = ["601.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "41681a1f-0777-4b96-8c7e-d6a5d1b1c8fc" as $card { owner = A; zone = hand; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; target_group 1 = [$bear]; };
+}

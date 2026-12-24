@@ -77,7 +77,6 @@ macro_rules! routed_by_owner_effects {
             | EffectSpec::DuplicateDepartedCounters
             | EffectSpec::DistributeCountersAtResolution { .. }
             | EffectSpec::SimultaneousSacrifice { .. }
-            | EffectSpec::ConjureNamedCard { .. }
             | EffectSpec::EmblemCreation { .. }
             | EffectSpec::AdjustExistingCounters
             | EffectSpec::PlaceCountersByObjectValue { .. }
@@ -150,14 +149,14 @@ pub(crate) use characteristic_effects;
 #[expect(clippy::match_same_arms, reason = "each exhaustive leaf group intentionally has no child effects")]
 pub(crate) fn visit_children<'a>(effect: &'a EffectSpec, visit: &mut impl FnMut(&'a EffectSpec)) {
     match effect {
-        EffectSpec::Primitive(crate::EffectPrimitive::ConductVote(vote)) => { if let crate::compiler_voting::VotingOutcome::Branches { first, second } | crate::compiler_voting::VotingOutcome::PerVote { first, second } = &vote.outcome { first.iter().chain(second).for_each(visit); } }
+
         EffectSpec::CraftReturnTransformed | EffectSpec::ControlledColorsMana | EffectSpec::CraftColorsMana | EffectSpec::LandQualifiedMana(_) => {},
         EffectSpec::Radiance { effects: success } | EffectSpec::Kinship { effects: success } | EffectSpec::Clash { success, .. } => success.iter().for_each(visit),
         EffectSpec::BinaryBranch { success, failure, .. } => success.iter().chain(failure).for_each(visit),
         EffectSpec::ManaColorsSpent { effect } | EffectSpec::ForEachObjectSet { effect, .. }
         | EffectSpec::BindObjectResult { effect, .. } => visit(effect),
         EffectSpec::Conditional { effect, otherwise, .. } => visit_conditional(effect, otherwise.as_deref(), visit),
-        EffectSpec::ScheduledSpellAbility { effect: aftermath, .. } | EffectSpec::PlaySubgame { aftermath, .. }
+        EffectSpec::PlaySubgame { aftermath, .. }
         | EffectSpec::ScheduleEffect { effect: crate::ScheduledPayload::Resolve(aftermath), .. } | EffectSpec::CreateDelayedZoneChangeTrigger { effect: aftermath, .. } => visit(aftermath),
         EffectSpec::Primitive(crate::EffectPrimitive::Optional { effects, .. }) => effects.iter().for_each(|effect| visit(effect)),
         EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(crate::SourceMovement { followup: Some(crate::SourceMovementFollowup::Effects(effects)), .. }))

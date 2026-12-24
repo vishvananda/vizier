@@ -48,7 +48,13 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
         ordered_objects: vec![ObjectReference::Live(pilot)],
         ..Default::default()
     };
-    assert!(public_cost_selection(&engine, &definition, &chosen, None));
+    assert!(public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &chosen,
+        None
+    ));
     for selections in [
         vec![],
         vec![ObjectReference::Live(pilot); 2],
@@ -60,11 +66,17 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
     ] {
         let mut denied = chosen.clone();
         denied.ordered_objects = selections;
-        assert!(!public_cost_selection(&engine, &definition, &denied, None));
+        assert!(!public_cost_selection(
+            &engine,
+            None,
+            &definition,
+            &denied,
+            None
+        ));
     }
     let mut later = definition.clone();
     later.resolution_object_choice = later_choice;
-    assert!(!public_cost_selection(&engine, &later, &chosen, None));
+    assert!(!public_cost_selection(&engine, None, &later, &chosen, None));
     let mut mixed = definition.clone();
     mixed.additional_costs.extend(
         engine
@@ -73,7 +85,7 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
             .additional_costs
             .clone(),
     );
-    assert!(!public_cost_selection(&engine, &mixed, &chosen, None));
+    assert!(!public_cost_selection(&engine, None, &mixed, &chosen, None));
     let mut zero = definition.clone();
     zero.additional_costs = vec![
         vizier_content_magic::AdditionalCostDefinition::TapCreaturesTotalPower {
@@ -81,7 +93,7 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
             exclude_source: false,
         },
     ];
-    assert!(!public_cost_selection(&engine, &zero, &chosen, None));
+    assert!(!public_cost_selection(&engine, None, &zero, &chosen, None));
     // Current control is not a historical cost's authority check.
     let mut changed = engine.clone();
     let ObjectRole::Permanent(permanent) =
@@ -90,7 +102,13 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
         panic!("pilot")
     };
     permanent.base_controller = PlayerId(2);
-    assert!(public_cost_selection(&changed, &definition, &chosen, None));
+    assert!(public_cost_selection(
+        &changed,
+        None,
+        &definition,
+        &chosen,
+        None
+    ));
     let batch = engine
         .zone_batch(&[ZoneChangeRequest::move_to(
             pilot,
@@ -118,7 +136,13 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
     ));
     // The original occurrence resumes only to its own public snapshot, never
     // to the successor card. A private snapshot cannot acquire this grant.
-    assert!(public_cost_selection(&engine, &definition, &chosen, None));
+    assert!(public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &chosen,
+        None
+    ));
     let retained = engine.state.last_known.latest_for(pilot).unwrap();
     for scope in [
         VisibilityScope::Private,
@@ -127,7 +151,13 @@ fn crew_cost_selection_keeps_exact_public_history_without_a_private_grant() {
         let mut denied = engine.clone();
         std::sync::Arc::make_mut(&mut denied.state.last_known)
             .edit(retained, |snapshot| snapshot.visibility = scope);
-        assert!(!public_cost_selection(&denied, &definition, &chosen, None));
+        assert!(!public_cost_selection(
+            &denied,
+            None,
+            &definition,
+            &chosen,
+            None
+        ));
     }
 }
 
@@ -272,11 +302,29 @@ fn public_cost_selection_requires_the_typed_count_and_public_snapshot_grant() {
         ordered_objects: vec![ObjectReference::Live(fodder)],
         ..Default::default()
     };
-    assert!(public_cost_selection(&engine, &definition, &choices, None));
+    assert!(public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &choices,
+        None
+    ));
     choices.ordered_objects.push(ObjectReference::Live(fodder));
-    assert!(!public_cost_selection(&engine, &definition, &choices, None));
+    assert!(!public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &choices,
+        None
+    ));
     choices.ordered_objects.clear();
-    assert!(!public_cost_selection(&engine, &definition, &choices, None));
+    assert!(!public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &choices,
+        None
+    ));
     let mut driver = Driver::new();
     let outcome = driver.submit(
         &mut engine,
@@ -306,7 +354,13 @@ fn public_cost_selection_requires_the_typed_count_and_public_snapshot_grant() {
     );
     let retained = engine.state.last_known.latest_for(fodder).unwrap();
     choices.ordered_objects = vec![ObjectReference::LastKnown(retained)];
-    assert!(public_cost_selection(&engine, &definition, &choices, None));
+    assert!(public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &choices,
+        None
+    ));
     for scope in [
         VisibilityScope::Private,
         VisibilityScope::Players(vec![PlayerId(1)]),
@@ -314,7 +368,13 @@ fn public_cost_selection_requires_the_typed_count_and_public_snapshot_grant() {
         let mut denied = engine.clone();
         std::sync::Arc::make_mut(&mut denied.state.last_known)
             .edit(retained, |snapshot| snapshot.visibility = scope);
-        assert!(!public_cost_selection(&denied, &definition, &choices, None));
+        assert!(!public_cost_selection(
+            &denied,
+            None,
+            &definition,
+            &choices,
+            None
+        ));
         assert!(denied.semantic_reference_graph(PlayerId(2)).is_err());
     }
     let successor = object_in(&engine, Some(PlayerId(1)), ZoneKind::Graveyard, FODDER);
@@ -342,5 +402,11 @@ fn public_cost_selection_requires_the_typed_count_and_public_snapshot_grant() {
     };
     crate::state::apply_committed_batch(&mut engine.state, &[event]).unwrap();
     choices.ordered_objects = vec![ObjectReference::Live(hidden)];
-    assert!(!public_cost_selection(&engine, &definition, &choices, None));
+    assert!(!public_cost_selection(
+        &engine,
+        None,
+        &definition,
+        &choices,
+        None
+    ));
 }

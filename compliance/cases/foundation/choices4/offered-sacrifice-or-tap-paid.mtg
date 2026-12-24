@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.choices4.offered_sacrifice_or_tap_paid";
+case = "Ravenous Vampire gets a counter when a creature is sacrificed at upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-offered-sacrifice-or-tap-paid"];
+covers = ["118.12", "503.1a", "608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "2c029419-3601-4158-b10f-45a19de7faa3" as $vampire { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $vampire choice 0 = true;
+  checkpoint;
+  A choose for $vampire choice 0 = [$bears];
+}

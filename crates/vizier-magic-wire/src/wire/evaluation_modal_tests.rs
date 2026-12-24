@@ -18,6 +18,7 @@ pub(super) fn modal_search_cursor_round_trips() {
             clash_replenished_work: 0,
             completed_vote: None,
             entry_copy_answers: Vec::new(),
+            awaits_discard_placement: tapped,
             continuation: continuation.clone(),
             requests: [EvaluationRequest::BasicLandSearch(
                 BasicLandSearchInstruction {

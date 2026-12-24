@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DFT.draconautics-engineer-theirs-legal";
+case = "A creature of the opponent that was already there can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Draconautics Engineer"];
+covers = ["302.6", "611.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "380d8d64-9aec-4656-b5b8-d336ebf803c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fresh { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fresh;
+  B pass priority;
+  A activate $card ability printed 1;
+  B attack [$old] at A;
+}

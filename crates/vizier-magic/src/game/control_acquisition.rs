@@ -84,26 +84,6 @@ pub(in crate::game) fn acquired_this_turn(
     }))
 }
 
-/// Catalogs without a reader never allocate these facts.
-pub(crate) fn uses_query(operations: &[vizier_rules::Operation]) -> bool {
-    use vizier_rules::{Operation, QueryKind};
-    operations.iter().any(|operation| match operation {
-        Operation::Query {
-            kind: QueryKind::ObjectAcquiredByThisTurn,
-            ..
-        } => true,
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } => uses_query(then_operations) || uses_query(else_operations),
-        Operation::ForEach { operations, .. }
-        | Operation::Simultaneous { operations, .. }
-        | Operation::ProposeZoneMoveThen { operations, .. } => uses_query(operations),
-        _ => false,
-    })
-}
-
 pub(in crate::game) const RULE: crate::state::RuleTag = crate::state::RuleTag(110_002);
 
 pub(in crate::game) fn enabled(pack: &CardPack, event: &crate::state::CommittedEvent) -> bool {
@@ -169,12 +149,25 @@ pub(in crate::game) fn stage(
     ),
     EngineFault,
 > {
-    use crate::state::{CauseRef, RulesSource};
-
     let before = scope::before(transaction.state(), context.pack, context.rules, event)?;
+    stage_observed(transaction, context, event, before.as_ref())
+}
+
+pub(in crate::game) fn stage_observed(
+    transaction: &mut crate::state::EventTransaction<'_>,
+    context: &super::super::command::BoundaryContext<'_>,
+    event: &crate::state::CommittedEvent,
+    before: Option<&scope::Before>,
+) -> Result<
+    (
+        Vec<crate::state::CommittedEvent>,
+        Vec<crate::game::triggers::ObservedTrigger>,
+    ),
+    EngineFault,
+> {
     transaction
         .stage(event)
-        .map_err(super::super::command::event_apply)?;
+        .map_err(|error| super::super::command::event_apply((error, &event.kind)))?;
     let mut door_observations = Vec::new();
     crate::game::room::collect_door_event(
         transaction.state(),
@@ -186,6 +179,18 @@ pub(in crate::game) fn stage(
     let Some(before) = before else {
         return Ok((Vec::new(), door_observations));
     };
+    let markers = stage_history(transaction, context, event, before)?;
+    Ok((markers, door_observations))
+}
+
+#[cold]
+fn stage_history(
+    transaction: &mut crate::state::EventTransaction<'_>,
+    context: &super::super::command::BoundaryContext<'_>,
+    event: &crate::state::CommittedEvent,
+    before: &scope::Before,
+) -> Result<Vec<crate::state::CommittedEvent>, EngineFault> {
+    use crate::state::{CauseRef, RulesSource};
     let state = transaction.state();
     let observed = scope::after(state, context.pack, context.rules, before)?;
     let mut events = Vec::new();
@@ -202,5 +207,5 @@ pub(in crate::game) fn stage(
             .map_err(super::super::command::event_apply)?;
         events.push(marker);
     }
-    Ok((events, door_observations))
+    Ok(events)
 }

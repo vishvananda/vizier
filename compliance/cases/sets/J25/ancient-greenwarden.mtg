@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.ancient-greenwarden";
+case = "A land is played from the graveyard and its landfall ability triggers twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ancient Greenwarden"];
+covers = ["305.2a", "603.2d", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3bcf090c-e890-4a9f-a8aa-6079e4ec9947" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab539b16-d2a0-404d-8ad3-7ff33f2f1abe" as $leo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $land;
+  A choose for $leo choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

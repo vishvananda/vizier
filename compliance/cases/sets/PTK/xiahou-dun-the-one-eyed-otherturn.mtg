@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PTK.xiahou-dun-the-one-eyed-otherturn";
+case = "The ability cannot be activated during the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Xiahou Dun, the One-Eyed"];
+covers = ["602.5b", "117.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9602f262-62cb-4c1e-91b6-d94780e571cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $black { owner = A; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 2 targeting $black;
+}

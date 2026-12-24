@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.obscura-charm-grave-four";
+case = "Obscura Charm cannot return a card with mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Obscura Charm"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1 };
+  mana B = {};
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $raised { owner = A; zone = graveyard; }
+  card oracle "681ca1eb-2ef5-4d60-b834-58bd9b5a47b8" as $big { owner = A; zone = graveyard; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "80405d7a-f533-44bd-ac85-890476cf2b78" as $samut { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "884eaa3f-b6af-4f0e-b0e7-cd40666986ce" as $c1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; };
+}

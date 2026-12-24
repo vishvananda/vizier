@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.cycling_events.token";
+case = "Cycling Stir the Sands creates one Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-token"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, black: 1 };
+  card oracle "52fa7e9b-36d9-409c-8981-6f8dfd8bb031" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+}

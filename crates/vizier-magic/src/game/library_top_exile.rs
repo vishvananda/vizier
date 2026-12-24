@@ -650,6 +650,8 @@ pub(super) fn finish_resolution_instant(
         meta,
         RulesSource::Object(ObjectReference::Live(stack_object)),
         BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: effects.mutations,
             before_zone_change_batches: effects.before_zone_change_batches,

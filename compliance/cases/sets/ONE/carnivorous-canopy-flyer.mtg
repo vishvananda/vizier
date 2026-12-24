@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.carnivorous-canopy-flyer";
+case = "A creature with flying is a legal target for the second Carnivorous Canopy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Carnivorous Canopy"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c1 { owner = A; zone = hand; }
+  card oracle "b3360259-19df-43c6-95a9-e76770f2fb77" as $c2 { owner = A; zone = hand; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $pest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 targeting $pest;
+  A cast $c2 targeting $drake;
+  A choose for $c2 choice 0 = [];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.smothering-abomination";
+case = "At its upkeep the controller sacrifices a creature and draws one card, and a sacrificed artifact that is no creature draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Smothering Abomination"];
+covers = ["603.2b", "701.21a", "702.114a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "c3db28e5-6162-4642-a1c9-a7ace0737950" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $petal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $first; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A activate $petal ability printed 1 producing black;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $ally;
+  A pass priority; B pass priority;
+}

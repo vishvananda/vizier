@@ -325,7 +325,13 @@ pub(crate) fn death_tracking_includes_later_kills_but_expires_and_payment_may_be
             "$victim.zone = B.graveyard;",
         ],
     );
-    let declined = CASES[0].2.replace("B payment auto;", "B payment cancel;");
+    // The countered spell leaves an empty stack. A pass would end the step and
+    // the declared mana of the second activation.
+    let declined = CASES[0].2.replace(
+        "B payment auto;\n  B pass priority;\n  A pass priority;",
+        "B payment cancel;",
+    );
+    assert_ne!(declined, CASES[0].2);
     let (_, output) = run(&compiler, &declined, true);
     facts(
         &output,

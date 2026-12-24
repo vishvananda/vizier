@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.offered_mana.cards_in_hand_fall";
+case = "Oppressive Will counts the hand as it resolves, not as it was cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-cards-in-hand-fall"];
+covers = ["118.12", "118.12a", "608.2h"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  mana B = { blue: 1, red: 1, colorless: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "983a2a50-3634-4783-8576-30916c3d0818" as $counter { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $counter targeting $shock hold;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment auto;
+}

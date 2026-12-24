@@ -5,8 +5,13 @@
   "collector_numbers": [
     "67"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.group_discard.answer"
+  ],
+  "set_cases": [
+    "set.ONE.reject-imperfection"
+  ]
 }

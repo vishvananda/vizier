@@ -15,7 +15,11 @@ state {
   }
   card "Grizzly Bears" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Suntail Hawk" as $flier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { colorless: 5 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

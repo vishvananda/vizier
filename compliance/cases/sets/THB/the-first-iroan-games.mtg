@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.THB.the-first-iroan-games";
+case = "The First Iroan Games grows its Soldier to power four, draws two cards and leaves a Gold token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "The First Iroan Games"];
+covers = ["714.2b", "714.3a", "714.3c", "122.1a", "608.2c", "704.5s"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, A, B]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "58934f6d-1aa2-414c-85c6-955a1e26d675" as $games { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A cast $games;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $games choice 0 = $created_token_1;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

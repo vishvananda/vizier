@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.emperor-mihail-ii";
+case = "Emperor Mihail II casts a Merfolk from the top of the library and pays one for a Merfolk token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Emperor Mihail II"];
+covers = ["601.3b", "603.2", "118.12", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c901ff4-15c3-468f-9a1b-4c69a7bbc31a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $top; }
+}
+
+actions {
+  A cast $top hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

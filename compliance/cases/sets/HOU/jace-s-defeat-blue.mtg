@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.jace-s-defeat-blue";
+case = "A blue creature spell is a legal target for the counter of blue spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Jace's Defeat"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 2, colorless: 1 };
+  card oracle "8ed8e27b-2137-4e19-99bb-5e0d6d32e3af" as $card { owner = A; zone = hand; }
+  card oracle "6bab6d0a-cd06-45e3-b780-d5354ee2a032" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card targeting $bear;
+}

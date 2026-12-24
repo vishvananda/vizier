@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FIN.red-mage-s-rapier";
+case = "Red Mage's Rapier pumps its bearer by two for each noncreature spell and moves by equip";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Red Mage's Rapier"];
+covers = ["702.182a", "702.6a", "603.2", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "35ad9e15-3e00-4bd2-96cf-36a6ef49059f" as $rapier { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_2 { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $creature { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $rapier;
+  A cast $shock_1 targeting B;
+  A activate $rapier ability printed 3 targeting $bearer;
+  A cast $shock_2 targeting B;
+  A cast $creature;
+}

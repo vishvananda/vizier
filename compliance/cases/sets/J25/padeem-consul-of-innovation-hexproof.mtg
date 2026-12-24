@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.padeem-consul-of-innovation-hexproof";
+case = "The opponent cannot target an artifact that Padeem's controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Padeem, Consul of Innovation"];
+covers = ["702.11b", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "0c7ba712-6a99-4d2f-9242-a2163a11f69c" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $thing { owner = A; controller = A; zone = battlefield; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $smelt targeting $thing;
+}

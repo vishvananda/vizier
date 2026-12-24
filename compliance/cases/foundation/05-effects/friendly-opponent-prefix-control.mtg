@@ -10,6 +10,7 @@ state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card "Wastes" as $payment { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Forest" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Sol Ring" as $ring { owner = A; controller = A; zone = battlefield; }
   card "Grizzly Bears" as $target { owner = A; controller = A; zone = battlefield; }
   card "Forest" as $b_draw { owner = B; zone = library; }
   mana A = { colorless: 5, white: 1 };
@@ -27,5 +28,6 @@ actions {
   B pass priority;
   A pass priority;
   B pass priority;
+  A activate $ring ability printed 1;
   A activate $payment ability printed 1;
 }

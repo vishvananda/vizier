@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TLE.chakra-meditation-three-lessons";
+case = "Chakra Meditation returns a sorcery, and casting it with three Lessons in the graveyard draws a card without a discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Chakra Meditation"];
+covers = ["603.6a", "603.2", "608.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "12c57ebe-35a7-4cb3-936b-99c148a3cfed" as $card { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "77eda626-5cef-496d-b291-cfa1ee6fc1fb" as $l2 { owner = A; zone = graveyard; }
+  card oracle "784108b9-dc85-4344-8c71-d527c4f850c0" as $l3 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bless];
+  A pass priority;
+  B pass priority;
+  A cast $bless hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

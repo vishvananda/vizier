@@ -165,6 +165,7 @@ impl<'a> Context<'a> {
             clash_replenished_work: 0,
             completed_vote: None,
             entry_copy_answers: Vec::new(),
+            awaits_discard_placement: false,
             program: spell.program,
             continuation: crate::state::EvaluationContinuation::new(
                 program,
@@ -259,6 +260,7 @@ impl<'a> Context<'a> {
     ) -> Result<BoundaryPlan, EngineFault> {
         for effect in &mut effects {
             if let ProgramEffect::CreateContinuousEffect { resolution, .. }
+            | ProgramEffect::EntryContinuousEffect { resolution, .. }
             | ProgramEffect::AttachmentContinuousEffect { resolution, .. } = effect
             {
                 *resolution = Some(evaluation.program);
@@ -326,10 +328,17 @@ impl<'a> Context<'a> {
             Self::Spell { spell, .. } => {
                 let mut plan = view.plan_spell_effects(object, spell, effects)?;
                 let source = self.source(view.rules_query(), object)?;
-                match crate::game::trigger_damage::resolve(
+                // The instruction cursor has staged earlier modifiers and
+                // counters. A fight's two sources deal the damage (701.14a),
+                // independently of any recipients of spell damage.
+                if plan.fight_after_modifier.is_some() {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                }
+                match crate::game::trigger_damage::resolve_assignments(
                     view,
                     &source,
                     std::mem::take(&mut plan.recipients),
+                    std::mem::take(&mut plan.source_assignments),
                 )? {
                     crate::game::prevention::DamageResolution::Complete { damage, mutations } => {
                         plan.mutations.extend(mutations);

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.keyword_grants.temporary_flanking";
+case = "A creature that gains flanking from Jabari's Banner weakens its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keyword-grants", "persistence:keyword-grants-temporary-flanking"];
+covers = ["509.1", "611.2a", "702.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "79560d80-1745-4773-a5c4-4c8e98475135" as $banner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A activate $banner ability printed 1 targeting $bears;
+  A attack [$bears] at B hold;
+  B block [$blocker -> $bears];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

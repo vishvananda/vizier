@@ -1,9 +1,11 @@
 //! Canonical source-entry trigger construction.
+#[cfg(test)]
 use super::{
     AbilityAst, AbilityZone, EffectSpec, SourceTapCondition, TargetSpecPredicate,
     TriggerConditionSpec, TriggerControllerScope, TriggerSpec, TriggerSubject,
 };
 
+#[cfg(test)]
 pub(crate) fn source_entry_trigger_ast(
     intervening_condition: Option<TriggerConditionSpec>,
     object_filter: Option<TargetSpecPredicate>,
@@ -12,15 +14,7 @@ pub(crate) fn source_entry_trigger_ast(
     source_entry_with_events(intervening_condition, object_filter, Vec::new(), effects)
 }
 
-pub(crate) fn source_entry_or_attack_trigger_ast(effect: EffectSpec) -> AbilityAst {
-    source_entry_with_events(
-        None,
-        None,
-        vec![crate::TriggerEventKind::AttackersDeclared],
-        vec![effect],
-    )
-}
-
+#[cfg(test)]
 fn source_entry_with_events(
     intervening_condition: Option<TriggerConditionSpec>,
     object_filter: Option<TargetSpecPredicate>,

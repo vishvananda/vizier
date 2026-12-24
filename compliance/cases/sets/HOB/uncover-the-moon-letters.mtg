@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.HOB.uncover-the-moon-letters";
+case = "Uncover the Moon-Letters draws the mana spent and then discards two only if its controller accepts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Uncover the Moon-Letters"];
+covers = ["603.2", "601.2h", "608.2c", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4c67359d-5590-4eb0-827e-b411967ee238" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib8; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib7; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib5; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $alib1; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $div hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $alib1;
+  A choose for $card choice 0 = $alib2;
+  A pass priority; B pass priority;
+  A cast $bolt targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+}

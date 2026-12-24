@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.number_readers.token_count_of_party_is_read_on_resolution";
+case = "Squad Commander does not count a Wizard that is destroyed while its trigger waits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-token-count-of-party-is-read-on-resolution"];
+covers = ["608.2h", "700.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "11f21b50-b4b6-449e-a66a-eedd2920ed93" as $commander { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; controller = A; zone = battlefield; }
+  mana A = { white: 1, black: 2, colorless: 4 };
+}
+
+actions {
+  A cast $commander hold;
+  A pass priority;
+  B pass priority;
+  A cast $murder targeting $seer hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

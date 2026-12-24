@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MH3.inventor-s-axe";
+case = "Inventor's Axe is flashed onto a blocker, gives energy and +2/+0, and is later equipped for that energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Inventor's Axe"];
+covers = ["702.8a", "603.6a", "107.14", "702.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "364fc1a7-b91d-470b-80fe-275828f36cfc" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e2; }
+}
+
+actions {
+  B attack [$wurm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $wurm];
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $bear;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $card ability printed 5 targeting $second;
+}

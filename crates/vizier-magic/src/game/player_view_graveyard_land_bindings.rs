@@ -12,6 +12,7 @@ pub(super) fn allows(
     player: PlayerId,
     definition: Option<CardDefId>,
     back: bool,
+    shown: &crate::state::CurrentCharacteristics,
 ) -> bool {
     let face = definition.and_then(|definition| {
         if back {
@@ -46,4 +47,14 @@ pub(super) fn allows(
             StaticLandPlayPermission::FromGraveyard => true,
             StaticLandPlayPermission::Additional(_) | StaticLandPlayPermission::Unlimited => false,
         })
+        || crate::game::play_permission::recipient_allows(
+            graph,
+            pack,
+            player,
+            definition,
+            vizier_rules::PlayZone::Graveyard,
+            back,
+            true,
+            Some(shown),
+        )
 }

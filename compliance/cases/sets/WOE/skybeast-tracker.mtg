@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.skybeast-tracker";
+case = "Skybeast Tracker gives a Food for a spell with mana value five and none for mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Skybeast Tracker"];
+covers = ["603.2", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 8 };
+  mana B = {};
+  card oracle "2c53a913-8a99-4a15-9c47-e79af026dc05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3be0e16-6063-4cd0-87cb-606591a958c2" as $four { owner = A; zone = hand; }
+  card oracle "16977ebd-6384-4c28-b9c3-448563a07807" as $five { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $four;
+  A cast $five;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DOM.the-first-eruption-two";
+case = "Chapter two adds two red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "The First Eruption"];
+covers = ["714.2b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "df7a3868-4f03-452c-8307-1493977d42ef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

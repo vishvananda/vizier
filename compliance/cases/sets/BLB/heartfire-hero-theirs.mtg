@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.heartfire-hero-theirs";
+case = "Heartfire Hero gets no counter when the spell of an opponent targets it, and deals four damage when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Heartfire Hero"];
+covers = ["603.2", "603.10a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = { green: 1 };
+  card oracle "49e1e202-37bf-46ed-93d1-1adb13726039" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $theirs { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "29e9cf1c-a6bd-4bee-9000-ac1b4e19d6b0" as $soot { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $theirs targeting $card;
+  A cast $soot;
+}

@@ -1,5 +1,5 @@
 use super::creature_selector;
-use crate::{EffectSpec, ManaColor, StaticObjectRelation};
+use crate::{ManaColor, StaticObjectRelation};
 
 pub(crate) fn other_color_power_toughness_excludes_only_the_source() {
     assert_color_modifiers("Other ", false, StaticObjectRelation::OtherThanSource);
@@ -32,13 +32,17 @@ fn assert_color_modifiers(prefix: &str, color_negated: bool, relation: StaticObj
         selector.object_relation = relation;
         assert_eq!(compiled.abilities.len(), 1);
         assert_eq!(
-            compiled.abilities[0].spec.effects,
-            [EffectSpec::StaticPowerToughness {
+            compiled.abilities[0].static_selector.as_ref(),
+            Some(&selector),
+            "{text}"
+        );
+        assert_eq!(
+            crate::decode_static_operation(&compiled.abilities[0].program),
+            Ok(crate::StaticOperation::ModifyPowerToughness {
                 power,
                 toughness,
-                selector,
-                keyword: None,
-            }],
+                keyword: None
+            }),
             "{text}"
         );
     }

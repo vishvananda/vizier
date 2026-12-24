@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.wild-roads-mount";
+case = "Wild Roads enters untapped when its controller has a Mount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Wild Roads"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36fbc8ba-bb4c-4e5e-9031-78c36e376851" as $card { owner = A; zone = hand; }
+  card oracle "6a1ad848-6fda-46dd-aad8-2f6a5c71a696" as $perm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $g { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A play $card;
+  A cast $g targeting B;
+}

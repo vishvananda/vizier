@@ -7,7 +7,7 @@
 //! `PlayerView` support is unverified on this base, including initial views,
 //! casting/payment continuations, resolution and Aura departure boundaries.
 
-use crate::{AbilityAst, EffectSpec, GrantedKeyword, StaticObjectRelation, StaticPermanentEffect};
+use crate::{GrantedKeyword, StaticObjectRelation};
 
 pub(crate) fn tightening_coils_oracle_source_compiles_with_both_attached_effects() {
     let source = r#"{"oracle_id":"71af7e54-e22d-4354-a35c-80e4e5f4031c","name":"Tightening Coils","layout":"normal","mana_cost":"{1}{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\nEnchanted creature gets -6/-0 and loses flying.","keywords":["Enchant"],"colors":["U"],"color_identity":["U"],"set":"BFZ","collector_number":"86"}"#;
@@ -15,17 +15,24 @@ pub(crate) fn tightening_coils_oracle_source_compiles_with_both_attached_effects
     let compiled = crate::compile_json_line(source, &ruleset).unwrap_or_else(|coverage| {
         panic!("assigned Oracle source failed to compile: {coverage:#?}")
     });
+    let ability = &compiled.abilities[1];
+    assert!(ability.spec.effects.is_empty());
+    assert_eq!(
+        ability.static_selector.as_ref().unwrap().object_relation,
+        StaticObjectRelation::AttachedToSource
+    );
     assert!(matches!(
-        &compiled.abilities[1].ast,
-        AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::StaticSelectedPermanentEffects {
-                selector,
-                effects,
-            }] if selector.object_relation == StaticObjectRelation::AttachedToSource
-                && effects == &[
-                    StaticPermanentEffect::ModifyPowerToughness { power: -6, toughness: 0 },
-                    StaticPermanentEffect::RemoveKeyword(GrantedKeyword::Flying),
-                ])
+        vizier_content_magic::decode_static_operations(&ability.program)
+            .unwrap()
+            .as_slice(),
+        [
+            vizier_content_magic::StaticOperation::ModifyPowerToughness {
+                power: -6,
+                toughness: 0,
+                keyword: None
+            },
+            vizier_content_magic::StaticOperation::RemoveSelectedKeyword(GrantedKeyword::Flying),
+        ]
     ));
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("Tightening Coils ruleset");

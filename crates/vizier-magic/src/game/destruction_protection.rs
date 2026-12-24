@@ -11,11 +11,15 @@ use crate::{EngineFault, PendingReplacementOption, ReplacementChoiceKind};
 
 pub(super) fn options(
     query: RulesQuery<'_>,
+    target: ObjectId,
     protections: &[Protection],
 ) -> Result<Vec<PendingReplacementOption>, EngineFault> {
     if protections.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
         return Err(EngineFault::InvalidInFlightChoices);
     }
+    let permanent = protections
+        .contains(&Protection::ShieldCounter)
+        .then_some(target);
     protections
         .iter()
         .copied()
@@ -25,6 +29,9 @@ pub(super) fn options(
                 Protection::Aura(source) => (ReplacementChoiceKind::UmbraArmor, Some(source), None),
                 Protection::AuraIndestructible { aura, .. } => {
                     (ReplacementChoiceKind::AuraIndestructible, Some(aura), None)
+                }
+                Protection::ShieldCounter => {
+                    (ReplacementChoiceKind::ShieldCounter, permanent, None)
                 }
                 Protection::Regeneration(effect) => (
                     ReplacementChoiceKind::Regeneration,
@@ -64,14 +71,16 @@ fn live_effect_source(
 }
 
 pub(super) fn needs_effect_identity(protections: &[Protection]) -> bool {
-    protections
+    protections.iter().any(|protection| {
+        matches!(
+            protection,
+            Protection::DamageRemoval(_) | Protection::ShieldCounter
+        )
+    }) || protections
         .iter()
-        .any(|protection| matches!(protection, Protection::DamageRemoval(_)))
-        || protections
-            .iter()
-            .filter(|protection| matches!(protection, Protection::Regeneration(_)))
-            .nth(1)
-            .is_some()
+        .filter(|protection| matches!(protection, Protection::Regeneration(_)))
+        .nth(1)
+        .is_some()
 }
 
 pub(super) fn offered(
@@ -95,7 +104,7 @@ pub(super) fn offered(
                 player: chooser,
                 prior_objects,
             },
-            options: options(query, protections)?,
+            options: options(query, target, protections)?,
         },
     ))
 }

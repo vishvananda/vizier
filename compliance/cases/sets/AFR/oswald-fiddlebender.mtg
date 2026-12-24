@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.oswald-fiddlebender";
+case = "Sacrificing a mana value one artifact finds an artifact of mana value exactly two and puts it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Oswald Fiddlebender"];
+covers = ["602.2b", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dbc9ea19-cf68-41d3-88a8-b5ab8df75c5a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $one; card oracle "d683024d-8fe7-4509-851b-7655fadc1de7" as $two; card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $three; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $key; };
+  A choose for $card choice 0 = $two;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BFZ.roilmage-s-trick";
+case = "Roilmage's Trick paid with three colors gives only the opponent's creatures -3/-0 and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Roilmage's Trick"];
+covers = ["207.2c", "601.2h", "611.2c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, red: 2 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "73eaf40a-abc6-486a-958d-374ed6111173" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

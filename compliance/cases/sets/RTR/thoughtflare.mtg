@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RTR.thoughtflare";
+case = "Thoughtflare has its caster draw four cards and then discard exactly two, one of them just drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Thoughtflare"];
+covers = ["121.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "faad0f02-da5b-47f4-9634-0ea6ee2ff4f6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old2 { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old1;
+  A choose for $card choice 0 = $d1;
+}

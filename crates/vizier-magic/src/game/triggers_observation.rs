@@ -11,10 +11,11 @@ use crate::state::{
 
 #[path = "triggers_nontoken_death.rs"]
 mod nontoken_death;
-pub(super) use nontoken_death::PermanentDeath;
+pub(super) use nontoken_death::PermanentDeparture;
 
 #[path = "ravenous.rs"]
 mod ravenous;
+pub(super) use ravenous::observed_x;
 #[path = "triggers_spell_targets.rs"]
 pub(super) mod spell_targets;
 
@@ -22,9 +23,16 @@ pub(super) mod spell_targets;
 mod hand_departure;
 
 fn cast_method_condition_matches(
+    query: RulesQuery<'_>,
+    controller: PlayerId,
     trigger: &vizier_content_magic::TriggerDefinition,
     observation: &ObservedZoneChange,
 ) -> bool {
+    if let Some(vizier_content_magic::TriggerConditionDefinition::CastFact(test)) =
+        trigger.intervening_condition
+    {
+        return super::super::cast_record::holds(query, observation.cast_record, controller, test);
+    }
     if trigger.intervening_condition
         == Some(vizier_content_magic::TriggerConditionDefinition::SourceWasWebSlung)
         && observation.cast_method
@@ -98,6 +106,8 @@ pub(in crate::game) struct ObservedZoneChange {
     pub(super) bargained: crate::state::BargainPayment,
     pub(super) offspring: crate::state::OffspringCost,
     pub(super) cast_method: Option<crate::state::CastMethod>,
+    /// How the predecessor spell was cast; absent when there was no spell.
+    pub(super) cast_record: Option<super::super::cast_record::CastRecord>,
     pub(in crate::game) old_object: ObjectId,
     pub(super) old_lki: Option<crate::state::LastKnownId>,
     pub(super) successor: Option<ObjectId>,
@@ -115,7 +125,7 @@ pub(in crate::game) struct ObservedZoneChange {
     pub(in crate::game) creature: bool,
     pub(super) permanent: bool,
     pub(super) spell: bool,
-    pub(super) permanent_death: PermanentDeath,
+    pub(super) permanent_departure: PermanentDeparture,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,12 +135,12 @@ pub(super) enum KickerPayment {
 }
 
 impl KickerPayment {
-    fn for_role(role: &ObjectRole) -> Self {
-        match role {
-            ObjectRole::Spell(spell) if spell.choices.times_kicked > 0 => {
-                Self::Paid(spell.choices.times_kicked)
-            }
-            _ => Self::Unpaid,
+    fn for_object(object: &crate::state::ObjectState) -> Self {
+        let times = crate::game::kicker_record::times_kicked(object);
+        if times > 0 {
+            Self::Paid(times)
+        } else {
+            Self::Unpaid
         }
     }
 }
@@ -160,7 +170,7 @@ pub(super) fn trigger_sources(
         .optional_location(ZoneKind::Battlefield, None)
         .ok_or(EngineFault::ZoneTriggerRegion)?;
     let mut sources = Vec::new();
-    for object in query.objects_in(battlefield) {
+    for object in query.battlefield_ability_sources(battlefield) {
         let Some(object_state) = query.object(*object) else {
             continue;
         };
@@ -287,6 +297,12 @@ fn source_abilities(
                 .pack
                 .catalog()
                 .ability(*id)
+                // An ability that functions only in a graveyard does not wait
+                // on the battlefield (rule 113.6m).
+                .filter(|ability| {
+                    ability.active_zones.zones != [AbilityZone::Graveyard]
+                        || !crate::cardpack::graveyard_zone_observer(ability)
+                })
                 .and_then(|ability| ability.trigger.as_ref())
                 .is_some_and(|trigger| events.iter().any(|event| trigger.observes(*event)))
         })
@@ -315,23 +331,31 @@ pub(super) fn zone_observations(
             {
                 Some(region) => match region.scope {
                     RegionScope::Player(player) => Some(player),
-                    RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => None,
+                    // Do not substitute a card's controller for the player
+                    // who discarded it when the hand is not player-scoped.
+                    RegionScope::Shared | RegionScope::Team(_) | RegionScope::Flow(_) => {
+                        return Err(EngineFault::ZoneTriggerRegion);
+                    }
                 },
                 None => return Err(EngineFault::ZoneTriggerRegion),
             }
         } else {
             None
         };
+        let mut seen_graveyard = false;
         if transition.successors.is_empty() && from.is_some() {
             observations.push(ObservedZoneChange {
                 hand_caster: super::super::energy_cast::observed_hand_caster(query, &transition.last_known.object.role),
                 gift: gift_for_role(&transition.last_known.object.role),
                 offspring: super::super::offspring::paid(&transition.last_known.object.role),
-                kicker_payment: KickerPayment::for_role(&transition.last_known.object.role),
+                kicker_payment: KickerPayment::for_object(&transition.last_known.object),
                 mana_spent: super::super::mana_spent::CastingMana::from_role(&transition.last_known.object.role),
                 repeated_cost_payments: repeated_payments(&transition.last_known.object.role),
                 bargained: matches!(&transition.last_known.object.role, ObjectRole::Spell(spell) if spell.choices.bargained.is_paid()).into(),
                 cast_method: super::super::evoke::observed_cast_method(
+                    &transition.last_known.object.role,
+                ),
+                cast_record: super::super::cast_record::CastRecord::from_role(
                     &transition.last_known.object.role,
                 ),
                 old_object: transition.old_object,
@@ -372,11 +396,12 @@ pub(super) fn zone_observations(
                     .any(|card_type| query.pack.creature_type() == Some(*card_type)),
                 permanent: matches!(transition.last_known.object.role, ObjectRole::Permanent(_)),
                 spell: matches!(transition.last_known.object.role, ObjectRole::Spell(_)),
-                permanent_death: PermanentDeath::NotFirst,
+                permanent_departure: PermanentDeparture::observe(
+                    true, &mut seen_graveyard, from, None, &transition.last_known.object,
+                ),
             });
         }
-        let mut seen_permanent_death = false;
-        for successor in &transition.successors {
+        for (index, successor) in transition.successors.iter().enumerate() {
             let to = (successor.object.game == game)
                 .then(|| zone_at(query, successor.to.location))
                 .transpose()?;
@@ -399,11 +424,14 @@ pub(super) fn zone_observations(
                 hand_caster: super::super::energy_cast::observed_hand_caster(query, &transition.last_known.object.role),
                 gift: gift_for_role(&transition.last_known.object.role),
                 offspring: super::super::offspring::paid(&transition.last_known.object.role),
-                kicker_payment: KickerPayment::for_role(&transition.last_known.object.role),
+                kicker_payment: KickerPayment::for_object(&transition.last_known.object),
                 mana_spent: super::super::mana_spent::CastingMana::from_role(&transition.last_known.object.role),
                 repeated_cost_payments: repeated_payments(&transition.last_known.object.role),
                 bargained: matches!(&transition.last_known.object.role, ObjectRole::Spell(spell) if spell.choices.bargained.is_paid()).into(),
                 cast_method: super::super::evoke::observed_cast_method(
+                    &transition.last_known.object.role,
+                ),
+                cast_record: super::super::cast_record::CastRecord::from_role(
                     &transition.last_known.object.role,
                 ),
                 old_object: transition.old_object,
@@ -455,8 +483,8 @@ pub(super) fn zone_observations(
                 } else {
                     matches!(successor.object.role, ObjectRole::Spell(_))
                 },
-                permanent_death: PermanentDeath::first_arrival(
-                    &mut seen_permanent_death, from, to, &transition.last_known.object,
+                permanent_departure: PermanentDeparture::observe(
+                    index == 0, &mut seen_graveyard, from, to, &transition.last_known.object,
                 ),
             });
         }
@@ -485,13 +513,14 @@ pub(super) fn created_observation(
         hand_caster: super::super::energy_cast::observed_hand_caster(query, &object.role),
         gift: gift_for_role(&object.role),
         offspring: super::super::offspring::paid(&object.role),
-        kicker_payment: KickerPayment::for_role(&object.role),
+        kicker_payment: KickerPayment::for_object(object),
         mana_spent: super::super::mana_spent::CastingMana::from_role(&object.role),
         repeated_cost_payments: repeated_payments(&object.role),
         bargained:
             matches!(&object.role, ObjectRole::Spell(spell) if spell.choices.bargained.is_paid())
                 .into(),
         cast_method: super::super::evoke::observed_cast_method(&object.role),
+        cast_record: super::super::cast_record::CastRecord::from_role(&object.role),
         old_object: id,
         old_lki: None,
         successor: Some(id),
@@ -518,8 +547,78 @@ pub(super) fn created_observation(
             .any(|card_type| query.pack.creature_type() == Some(*card_type)),
         permanent: true,
         spell: false,
-        permanent_death: PermanentDeath::NotFirst,
+        permanent_departure: PermanentDeparture::default(),
     }))
+}
+
+/// Whether the observation condition excludes this zone change: a departure
+/// without death, an arrival from elsewhere, or a sacrifice to exploit (rules
+/// 700.4 and 702.110b).
+fn excluded_zone_change(
+    trigger: &vizier_content_magic::TriggerDefinition,
+    observation: &ObservedZoneChange,
+) -> bool {
+    use vizier_content_magic::TriggerObservationCondition as Condition;
+    trigger.observation_condition == Some(Condition::LeavesWithoutDying)
+        && observation.to == Some(AbilityZone::Graveyard)
+        || trigger.observation_condition == Some(Condition::OriginNotBattlefield)
+            && observation.from == Some(AbilityZone::Battlefield)
+        || trigger.observation_condition == Some(Condition::Exploited)
+            && !matches!(observation.reason, ZoneMoveReason::Exploit(_))
+}
+
+/// Whether a spell or ability that an opponent of `controller` controls
+/// resolves now, and so causes the event. A cost or a turn-based action has no
+/// such cause.
+fn caused_by_opponent(query: RulesQuery<'_>, controller: vizier_core::PlayerId) -> bool {
+    super::super::counter_actor::resolving_controller(query).is_some_and(|cause| {
+        crate::state::players_are_opponents(query.active_game(), controller, cause)
+    })
+}
+
+/// A move from or to a zone of the source's controller names that player's
+/// own zone.
+fn source_controllers_zone_holds(
+    query: RulesQuery<'_>,
+    source: &TriggerSource,
+    trigger: &vizier_content_magic::TriggerDefinition,
+    observation: &ObservedZoneChange,
+) -> bool {
+    if trigger.observation_condition
+        == Some(vizier_content_magic::TriggerObservationCondition::FromSourceControllersZone)
+    {
+        let kind = match trigger.from_zone {
+            Some(AbilityZone::Graveyard) => ZoneKind::Graveyard,
+            Some(AbilityZone::Hand) => ZoneKind::Hand,
+            Some(AbilityZone::Library) => ZoneKind::Library,
+            _ => return false,
+        };
+        let from = observation
+            .old_lki
+            .and_then(|id| query.reference_object(&ObjectReference::LastKnown(id)))
+            .map(|object| object.location);
+        if from != Some(query.location(kind, Some(source.controller))) {
+            return false;
+        }
+    }
+    if trigger.observation_condition
+        == Some(vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone)
+    {
+        let kind = match trigger.to_zone {
+            Some(AbilityZone::Graveyard) => ZoneKind::Graveyard,
+            Some(AbilityZone::Hand) => ZoneKind::Hand,
+            Some(AbilityZone::Library) => ZoneKind::Library,
+            _ => return false,
+        };
+        let to = observation
+            .successor
+            .and_then(|successor| query.object(successor))
+            .map(|object| object.location);
+        if to != Some(query.location(kind, Some(source.controller))) {
+            return false;
+        }
+    }
+    true
 }
 
 pub(super) fn trigger_matches(
@@ -547,99 +646,34 @@ pub(super) fn trigger_matches(
     {
         return Ok(false);
     }
-    if !super::super::haunt::matches_observation(query, source, ability, observation) {
-        return Ok(false);
-    }
-    if trigger.event != TriggerEventKind::ZoneChange
+    if !super::super::haunt::matches_observation(query, source, ability, observation)
+        || trigger.event != TriggerEventKind::ZoneChange
         || (trigger.captures == [vizier_content_magic::TriggerCapture::BattlefieldEntryActor]
             && observation.battlefield_actor.is_none())
     {
         return Ok(false);
     }
     if observation
-        .permanent_death
+        .permanent_departure
         .excludes_secondary_source(trigger)
     {
         return Ok(false);
     }
-    if let Some(vizier_content_magic::TriggerConditionDefinition::SourceChosenXAtLeast { minimum }) =
-        trigger.intervening_condition
-        && !ravenous::observed_x_at_least(query, observation, minimum)
+    if !payment_condition_matches(query, trigger, observation)
+        || !cast_method_condition_matches(query, source.controller, trigger, observation)
     {
         return Ok(false);
     }
-    if let Some(vizier_content_magic::TriggerConditionDefinition::SourceManaSpentAtLeast {
-        color,
-        minimum,
-    }) = trigger.intervening_condition
-    {
-        let count = observation.mana_spent.spent(color);
-        if count < i64::from(minimum) {
-            return Ok(false);
-        }
-    }
-    if trigger.intervening_condition
-        == Some(vizier_content_magic::TriggerConditionDefinition::SourceGiftPromised)
-        && observation.gift.recipient().is_none()
-    {
-        return Ok(false);
-    }
-    if trigger.intervening_condition
-        == Some(vizier_content_magic::TriggerConditionDefinition::SourceWasBargained)
-        && !observation.bargained.is_paid()
-    {
-        return Ok(false);
-    }
-    if matches!(
-        trigger.intervening_condition,
-        Some(vizier_content_magic::TriggerConditionDefinition::SourceOffspringPaid(_))
-    ) && observation.offspring != crate::state::OffspringCost::Paid
-    {
-        return Ok(false);
-    }
-    if matches!(
-        trigger.intervening_condition,
-        Some(vizier_content_magic::TriggerConditionDefinition::SourceWasKicked)
-    ) && !matches!(observation.kicker_payment, KickerPayment::Paid(_))
-    {
-        return Ok(false);
-    }
-    if !cast_method_condition_matches(trigger, observation) {
-        return Ok(false);
-    }
+    // "A spell or ability an opponent controls causes you to discard" (rules
+    // 603.2 and 701.9).
     if trigger.observation_condition
-        == Some(vizier_content_magic::TriggerObservationCondition::FromSourceControllersZone)
+        == Some(vizier_content_magic::TriggerObservationCondition::CausedByOpponent)
+        && !caused_by_opponent(query, source.controller)
     {
-        let kind = match trigger.from_zone {
-            Some(AbilityZone::Graveyard) => ZoneKind::Graveyard,
-            Some(AbilityZone::Hand) => ZoneKind::Hand,
-            Some(AbilityZone::Library) => ZoneKind::Library,
-            _ => return Ok(false),
-        };
-        let from = observation
-            .old_lki
-            .and_then(|id| query.reference_object(&ObjectReference::LastKnown(id)))
-            .map(|object| object.location);
-        if from != Some(query.location(kind, Some(source.controller))) {
-            return Ok(false);
-        }
+        return Ok(false);
     }
-    if trigger.observation_condition
-        == Some(vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone)
-    {
-        let kind = match trigger.to_zone {
-            Some(AbilityZone::Graveyard) => ZoneKind::Graveyard,
-            Some(AbilityZone::Hand) => ZoneKind::Hand,
-            Some(AbilityZone::Library) => ZoneKind::Library,
-            _ => return Ok(false),
-        };
-        let to = observation
-            .successor
-            .and_then(|successor| query.object(successor))
-            .map(|object| object.location);
-        if to != Some(query.location(kind, Some(source.controller))) {
-            return Ok(false);
-        }
+    if !source_controllers_zone_holds(query, source, trigger, observation) {
+        return Ok(false);
     }
     // An announcement origin is immutable. Copies placed on the stack were
     // not cast; the caster must also be the entering ability's controller.
@@ -674,11 +708,20 @@ pub(super) fn trigger_matches(
             return Ok(false);
         }
     }
+    // The excluded zone of the printed event: a permanent that dies, or a card
+    // from the battlefield.
+    if excluded_zone_change(trigger, observation) {
+        return Ok(false);
+    }
     let observes_departure = super::super::haunt::keyword(query, ability)
         || trigger.from_zone == Some(AbilityZone::Battlefield)
             && trigger.to_zone != Some(AbilityZone::Battlefield)
         || trigger.from_zone == Some(AbilityZone::Hand)
-            && trigger.subject == TriggerSubject::Source;
+            && trigger.subject == TriggerSubject::Source
+        // Rule 603.10a: a permanent that leaves with the cards sees them go.
+        || trigger.from_zone == Some(AbilityZone::Graveyard)
+            && trigger.subject != TriggerSubject::Source
+        || super::zone::grouped::arrives_hidden(trigger);
     if source.last_known && !observes_departure {
         return Ok(false);
     }
@@ -717,6 +760,41 @@ pub(super) fn trigger_matches(
                 trigger.subject,
                 excluded_source,
                 trigger.object_filter.as_ref().is_none_or(|predicate| {
+                    if let TargetPredicate::ObjectMatching {
+                        domain,
+                        predicate,
+                        inputs,
+                    } = predicate
+                        && (*domain == vizier_content_magic::TargetObjectDomain::Permanent
+                            || *domain == vizier_content_magic::TargetObjectDomain::Graveyard
+                                && (matches!(
+                                    trigger.subject,
+                                    TriggerSubject::Any | TriggerSubject::SimultaneousMatching
+                                ) || super::zone::grouped::observes_discards(trigger)))
+                    {
+                        let member =
+                            if *domain == vizier_content_magic::TargetObjectDomain::Permanent {
+                                observed_permanent(observation)
+                            } else if super::zone::grouped::observes_discards(trigger) {
+                                super::zone::grouped::discarded_card(observation)
+                            } else {
+                                super::zone::grouped::graveyard_card(trigger, observation)
+                            };
+                        return member.is_some_and(|member| {
+                            super::super::query::bound_predicate_holds(
+                                query,
+                                source.controller,
+                                Some(&source.reference),
+                                &member,
+                                (predicate, inputs),
+                                &super::super::text_words::ability_substitutions(
+                                    query,
+                                    &source.reference,
+                                    ability.id,
+                                ),
+                            )
+                        });
+                    }
                     let predicate = super::super::text_words::ability_predicate(
                         query,
                         &source.reference,
@@ -748,16 +826,49 @@ pub(super) fn trigger_matches(
                             _ => {}
                         }
                     }
-                    object_matches(observation, &predicate)
+                    if trigger.from_zone == Some(AbilityZone::Battlefield)
+                        && trigger.to_zone == Some(AbilityZone::Graveyard)
+                        && let TargetPredicate::ObjectNumericComparison(comparison) =
+                            predicate.as_ref()
+                    {
+                        return observation.old_lki.is_some_and(|id| {
+                            super::super::query::death_numeric_matches(query, id, comparison)
+                        });
+                    }
+                    object_matches(observation, trigger.to_zone, &predicate)
                 }),
-                super::trigger_controller::observation_matches_in(
-                    query.active_game(),
-                    trigger.controller_scope,
-                    source.controller,
-                    observation.controller,
-                ),
+                if trigger.controller_scope
+                    == vizier_content_magic::TriggerControllerScope::AttachedController
+                {
+                    // The player that the source is attached to (rule 303.4).
+                    matches!(source.reference, ObjectReference::Live(object)
+                    if query.attached_player(object).is_some_and(|player| {
+                        observation.controller == Some(player)
+                    }))
+                } else {
+                    super::trigger_controller::observation_matches_in(
+                        query.active_game(),
+                        trigger.controller_scope,
+                        source.controller,
+                        observation.controller,
+                    )
+                },
             ),
     )
+}
+
+/// The permanent a zone change is about: as it exists after it enters
+/// (rule 603.6a), or as it last existed before it leaves (rule 603.10a).
+pub(super) fn observed_permanent(observation: &ObservedZoneChange) -> Option<ObjectReference> {
+    let battlefield = Some(AbilityZone::Battlefield);
+    if observation.from == battlefield {
+        observation.old_lki.map(ObjectReference::LastKnown)
+    } else if observation.to == battlefield {
+        matches!(observation.reference, ObjectReference::Live(_))
+            .then(|| observation.reference.clone())
+    } else {
+        None
+    }
 }
 
 pub(super) fn delayed_zone_trigger_matches(
@@ -783,7 +894,7 @@ pub(super) fn delayed_zone_trigger_matches(
         && trigger
             .object_filter
             .as_ref()
-            .is_none_or(|predicate| object_matches(observation, predicate)))
+            .is_none_or(|predicate| object_matches(observation, trigger.to_zone, predicate)))
 }
 
 fn zone_change_filter_matches(
@@ -818,6 +929,12 @@ fn reason_matches(
             reason,
             ZoneMoveReason::Sacrifice | ZoneMoveReason::Exploit(_)
         ),
+        vizier_content_magic::ZoneChangeReasonFilter::Cycling => {
+            matches!(
+                reason,
+                ZoneMoveReason::Discard(crate::state::DiscardCause::Cycling)
+            )
+        }
         vizier_content_magic::ZoneChangeReasonFilter::Discard => {
             matches!(reason, ZoneMoveReason::Discard(_))
         }
@@ -892,8 +1009,30 @@ pub(super) fn spell_cast_matches(
     {
         return Ok(false);
     }
+    if source == &observation.reference && !own_payment_condition_holds(query, trigger, source) {
+        return Ok(false);
+    }
     let observation_matches = match trigger.observation_condition.as_ref() {
         None | Some(vizier_content_magic::TriggerObservationCondition::OnlyOnceEachTurn) => true,
+        Some(vizier_content_magic::TriggerObservationCondition::CausedByOpponent) => {
+            caused_by_opponent(query, source_controller)
+        }
+        Some(
+            mark @ (vizier_content_magic::TriggerObservationCondition::CardPlayed
+            | vizier_content_magic::TriggerObservationCondition::CardPlayedFromExile
+            | vizier_content_magic::TriggerObservationCondition::CardPlayedOutsideHand),
+        ) => {
+            super::super::land_play_triggers::is_card(
+                query.reference_object(&observation.reference),
+            ) && observation.controller.is_some_and(|player| {
+                super::super::land_play_triggers::played_from(
+                    query,
+                    mark,
+                    player,
+                    observation.from_location,
+                )
+            })
+        }
         Some(vizier_content_magic::TriggerObservationCondition::SpellCastOutsideHand) => {
             observation.from_location.is_some_and(|origin| {
                 super::super::cast_origin::outside_hand(query, source_controller, origin)
@@ -908,6 +1047,13 @@ pub(super) fn spell_cast_matches(
                 &observation.reference,
             )
             .is_some_and(|value| value <= i64::from(*maximum))
+        }
+        Some(vizier_content_magic::TriggerObservationCondition::SpellManaValueAtLeast(minimum)) => {
+            crate::game::evaluator::RuntimeQueries::object_mana_value(
+                &query,
+                &observation.reference,
+            )
+            .is_some_and(|value| value >= i64::from(*minimum))
         }
         Some(vizier_content_magic::TriggerObservationCondition::SpellCardProperty(property)) => {
             crate::game::evaluator::RuntimeQueries::object_has_card_property(
@@ -941,6 +1087,32 @@ pub(super) fn spell_cast_matches(
                 false
             }
         }
+        // One pass over the players: each keeps the count of their own casts.
+        Some(vizier_content_magic::TriggerObservationCondition::TurnSpellOrdinal {
+            qualifier,
+            ordinal,
+        }) => {
+            let counted = match (qualifier, &observation.reference) {
+                (None, _) => true,
+                (Some(qualifier), ObjectReference::Live(spell)) => {
+                    super::super::cast_origin::qualifiers(query, *spell)?.any(|actual| actual == *qualifier)
+                }
+                (Some(_), _) => false,
+            };
+            counted
+                && super::spell_ordinal::observed_is_ordinal(
+                    game.players
+                        .values()
+                        .map(|state| match qualifier {
+                            Some(qualifier) => {
+                                state.turn_usage.qualified_spells_cast[qualifier.index()].get()
+                            }
+                            None => state.turn_usage.spells_cast.get(),
+                        })
+                        .fold(0, i64::saturating_add),
+                    *ordinal,
+                )
+        }
         Some(vizier_content_magic::TriggerObservationCondition::SpellCastOrdinal(ordinal)) => {
             observation.controller.is_some_and(|player| {
                 game.players.get(&player).is_some_and(|state| {
@@ -956,12 +1128,25 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::FromSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::ToSourceControllersZone
             | vizier_content_magic::TriggerObservationCondition::DrawOrdinal(_)
+            | vizier_content_magic::TriggerObservationCondition::ExceptFirstDrawOfDrawStep
+            | vizier_content_magic::TriggerObservationCondition::ManaSpentReaches(_)
+            | vizier_content_magic::TriggerObservationCondition::CounterTotalReaches(_)
+            | vizier_content_magic::TriggerObservationCondition::LeavesWithoutDying
+            | vizier_content_magic::TriggerObservationCondition::OriginNotBattlefield
+            | vizier_content_magic::TriggerObservationCondition::CountersBy(_)
+            | vizier_content_magic::TriggerObservationCondition::Exploited
+            | vizier_content_magic::TriggerObservationCondition::NotDeclaredAsAttacker
+            | vizier_content_magic::TriggerObservationCondition::FirstAttackThisTurn
             | vizier_content_magic::TriggerObservationCondition::FriendlyTargetOrdinal(_)
             | vizier_content_magic::TriggerObservationCondition::PermanentSet(_)
             | vizier_content_magic::TriggerObservationCondition::SourceSaddled
             | vizier_content_magic::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
+            | vizier_content_magic::TriggerObservationCondition::DeclaredAttackers { .. }
+            | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
             | vizier_content_magic::TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
-            | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_),
+            | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)
+            | vizier_content_magic::TriggerObservationCondition::DamagedPermanent(_)
+            | vizier_content_magic::TriggerObservationCondition::TargetedBy { .. },
         ) => false,
     };
     let controller_matches = match trigger.controller_scope {
@@ -974,8 +1159,19 @@ pub(super) fn spell_cast_matches(
                 crate::state::players_are_opponents(game, source_controller, controller)
             })
         }
-        vizier_content_magic::TriggerControllerScope::AttachedController
-        | vizier_content_magic::TriggerControllerScope::ChosenPlayer => false,
+        // "Enchanted player" and "the chosen player" cast it.
+        vizier_content_magic::TriggerControllerScope::AttachedController => {
+            matches!(source, ObjectReference::Live(object)
+            if query.attached_player(*object).is_some_and(|player| {
+                observation.controller == Some(player)
+            }))
+        }
+        vizier_content_magic::TriggerControllerScope::ChosenPlayer => {
+            matches!(source, ObjectReference::Live(object)
+            if query.chosen_player(*object).is_some_and(|player| {
+                observation.controller == Some(player)
+            }))
+        }
     };
     Ok(trigger.step.is_none()
         && trigger
@@ -990,6 +1186,32 @@ pub(super) fn spell_cast_matches(
         && controller_matches
         && observation_matches
         && trigger.object_filter.as_ref().is_none_or(|predicate| {
+            // Spell casts observe the type line on the stack. Zone-change
+            // filters keep their separate permanent requirement (700.6).
+            if *predicate == TargetPredicate::Historic {
+                return observation.spell
+                    && observation.historic
+                        == super::super::query_historic_target::HistoricStatus::Historic;
+            }
+            // The predicate reads the spell on the stack, with its chosen
+            // face and X and the effects that apply there (rule 601.2i).
+            if let TargetPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Spell,
+                predicate,
+                inputs,
+            } = predicate
+            {
+                return observation.spell
+                    && matches!(observation.reference, ObjectReference::Live(_))
+                    && super::super::query::bound_predicate_holds(
+                        query,
+                        source_controller,
+                        Some(source),
+                        &observation.reference,
+                        (predicate, inputs),
+                        &super::super::text_words::ability_substitutions(query, source, ability.id),
+                    );
+            }
             if *predicate == TargetPredicate::SpellTargetingSource {
                 let ObjectReference::Live(spell) = observation.reference else {
                     return false;
@@ -1007,13 +1229,14 @@ pub(super) fn spell_cast_matches(
                 let predicate = super::super::text_words::ability_predicate(
                     query, source, ability.id, predicate,
                 );
-                object_matches(observation, &predicate)
+                object_matches(observation, trigger.to_zone, &predicate)
             }
         }))
 }
 
 pub(super) fn object_matches(
     observation: &ObservedZoneChange,
+    destination: Option<AbilityZone>,
     predicate: &TargetPredicate,
 ) -> bool {
     match predicate {
@@ -1027,6 +1250,9 @@ pub(super) fn object_matches(
         | TargetPredicate::BlockingCreature
         | TargetPredicate::BlockingCreatureControlledBy(_)
         | TargetPredicate::SameController(_)
+        | TargetPredicate::SameOwner(_)
+        | TargetPredicate::UpToCount { .. }
+        | TargetPredicate::Related { .. }
         | TargetPredicate::BlockedAttackingCreature
         | TargetPredicate::CreatureBlockedBySource
         | TargetPredicate::CreatureBlockingOrBlockedBySource
@@ -1053,6 +1279,7 @@ pub(super) fn object_matches(
         | TargetPredicate::SpellCardTypesTargetingSourceControllerPermanent { .. }
         | TargetPredicate::SpellTargetingSource
         | TargetPredicate::ActivatedOrTriggeredAbility
+        | TargetPredicate::StackObject(_)
         | TargetPredicate::ActivatedAbilityFromSourceTypes(_)
         | TargetPredicate::SourceControllerPermanentTypes(_)
         | TargetPredicate::PermanentAttachedToTypes { .. }
@@ -1074,6 +1301,7 @@ pub(super) fn object_matches(
         | TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
         | TargetPredicate::SourceControllerZoneCardsWithTypesAndManaValue { .. }
         | TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+        | TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue
         | TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
         | TargetPredicate::SourceControllerZoneCards { .. }
         | TargetPredicate::SourceControllerZoneCardsWithColors { .. }
@@ -1083,9 +1311,16 @@ pub(super) fn object_matches(
         | TargetPredicate::SpellWithSingleTarget
         | TargetPredicate::SpellWithSingleTargetAtChosenXHalfManaValue
         | TargetPredicate::PlayerAttackedThisTurn
+        | TargetPredicate::PlayerHolding { .. }
         | TargetPredicate::PermanentEnteredThisTurn { .. }
-        | TargetPredicate::CreatureDealtDamageThisTurn => false,
-        TargetPredicate::PermanentCharacteristics { .. } => observation.permanent_death.matches(
+        | TargetPredicate::CreatureDealtDamageThisTurn
+        // Zone changes and casts evaluate this predicate before they read
+        // the fixed forms.
+        | TargetPredicate::ObjectMatching { .. }
+        // Only an announced target takes this form.
+        | TargetPredicate::SpellOrPermanentMatching { .. } => false,
+        TargetPredicate::PermanentCharacteristics { .. } => observation.permanent_departure.matches(
+            destination,
             predicate,
             &observation.card_types,
             &observation.subtypes,
@@ -1163,6 +1398,92 @@ pub(super) fn object_matches(
         }
         TargetPredicate::SpellOrPermanent => observation.spell || observation.permanent,
     }
+}
+
+/// "When you cast this spell, if it was kicked": the cast spell holds its own
+/// payments, and the trigger does not exist without them (rule 603.4).
+fn own_payment_condition_holds(
+    query: RulesQuery<'_>,
+    trigger: &vizier_content_magic::TriggerDefinition,
+    source: &ObjectReference,
+) -> bool {
+    use vizier_content_magic::TriggerConditionDefinition as Condition;
+    let Some(object) = query.reference_object(source) else {
+        return true;
+    };
+    let ObjectRole::Spell(spell) = &object.role else {
+        return true;
+    };
+    let condition = trigger.intervening_condition.as_ref();
+    if let Some(Condition::SourceChosenXAtLeast { minimum }) = condition {
+        return spell
+            .cost
+            .chosen_variables
+            .get(&crate::state::VariableId(0))
+            .is_some_and(|x| *x >= crate::state::GameInt::from(i64::from(*minimum)));
+    }
+    if let Some(Condition::SourceManaSpentAtLeast { color, minimum }) = condition {
+        return super::super::mana_spent::CastingMana::from_role(&object.role).spent(*color)
+            >= i64::from(*minimum);
+    }
+    if let Some(Condition::SourceOffspringPaid(_)) = condition {
+        return super::super::offspring::paid(&object.role) == crate::state::OffspringCost::Paid;
+    }
+    !(condition == Some(&Condition::SourceWasKicked)
+        && crate::game::kicker_record::times_kicked(object) == 0
+        || condition == Some(&Condition::SourceWasBargained) && !spell.choices.bargained.is_paid()
+        || condition == Some(&Condition::SourceGiftPromised)
+            && gift_for_role(&object.role).recipient().is_none())
+}
+
+fn payment_condition_matches(
+    query: RulesQuery<'_>,
+    trigger: &vizier_content_magic::TriggerDefinition,
+    observation: &ObservedZoneChange,
+) -> bool {
+    if let Some(vizier_content_magic::TriggerConditionDefinition::SourceChosenXAtLeast { minimum }) =
+        trigger.intervening_condition
+        && observed_x(query, observation) < crate::state::GameInt::from(i64::from(minimum))
+    {
+        return false;
+    }
+    if let Some(vizier_content_magic::TriggerConditionDefinition::SourceManaSpentAtLeast {
+        color,
+        minimum,
+    }) = trigger.intervening_condition
+    {
+        let count = observation.mana_spent.spent(color);
+        if count < i64::from(minimum) {
+            return false;
+        }
+    }
+    if trigger.intervening_condition
+        == Some(vizier_content_magic::TriggerConditionDefinition::SourceGiftPromised)
+        && observation.gift.recipient().is_none()
+    {
+        return false;
+    }
+    if trigger.intervening_condition
+        == Some(vizier_content_magic::TriggerConditionDefinition::SourceWasBargained)
+        && !observation.bargained.is_paid()
+    {
+        return false;
+    }
+    if matches!(
+        trigger.intervening_condition,
+        Some(vizier_content_magic::TriggerConditionDefinition::SourceOffspringPaid(_))
+    ) && observation.offspring != crate::state::OffspringCost::Paid
+    {
+        return false;
+    }
+    if matches!(
+        trigger.intervening_condition,
+        Some(vizier_content_magic::TriggerConditionDefinition::SourceWasKicked)
+    ) && !matches!(observation.kicker_payment, KickerPayment::Paid(_))
+    {
+        return false;
+    }
+    true
 }
 
 #[cfg(test)]

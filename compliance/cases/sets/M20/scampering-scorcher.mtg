@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.M20.scampering-scorcher";
+case = "Scampering Scorcher creates two red Elemental tokens and they and it attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Scampering Scorcher"];
+covers = ["603.6a", "111.2", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4899595e-e626-432c-9c9f-f9d5c243a64b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $created_token_1, $created_token_2] at B;
+}

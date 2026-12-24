@@ -101,6 +101,10 @@ pub(super) fn scalar_prefix(
             if domain.decision_kind() != *kind || prior.len() == 32 {
                 return None;
             }
+            // A list with no possible instruction asked nothing.
+            if domain == vizier_rules::ScalarChoiceKind::BranchSubset(0) {
+                continue;
+            }
             let answer = match values.get(usize::from(out.index))? {
                 Some(EvaluationValue::CardName(value)) => DecisionValue::CardName(*value),
                 Some(EvaluationValue::Color(value)) => DecisionValue::Color(*value),
@@ -108,6 +112,7 @@ pub(super) fn scalar_prefix(
                 Some(EvaluationValue::BasicLandType(value)) => DecisionValue::BasicLandType(*value),
                 Some(EvaluationValue::CreatureType(value)) => DecisionValue::CreatureType(*value),
                 Some(EvaluationValue::CounterKind(value)) => DecisionValue::CounterKind(*value),
+                Some(EvaluationValue::Player(value)) => DecisionValue::Player(*value),
                 Some(EvaluationValue::Int(value))
                     if domain == vizier_rules::ScalarChoiceKind::LandType =>
                 {
@@ -115,12 +120,22 @@ pub(super) fn scalar_prefix(
                         (*value).try_into().ok()?,
                     )?)
                 }
+                Some(EvaluationValue::Int(value))
+                    if matches!(
+                        domain,
+                        vizier_rules::ScalarChoiceKind::Branch(_)
+                            | vizier_rules::ScalarChoiceKind::BranchSubset(_)
+                            | vizier_rules::ScalarChoiceKind::EnergyAmount
+                            | vizier_rules::ScalarChoiceKind::LifeAmount
+                    ) =>
+                {
+                    DecisionValue::VoteOption((*value).try_into().ok()?)
+                }
                 Some(
                     EvaluationValue::DecisionOptions(_)
                     | EvaluationValue::CounterKindOptions(_)
                     | EvaluationValue::PendingChoice(_)
                     | EvaluationValue::Int(_)
-                    | EvaluationValue::Player(_)
                     | EvaluationValue::Ability(_)
                     | EvaluationValue::Object(_)
                     | EvaluationValue::Region(_)
@@ -141,7 +156,7 @@ pub(super) fn scalar_prefix(
                 )
                 | None => return None,
             };
-            if answer.domain() != domain {
+            if !answer.is_in(domain) {
                 return None;
             }
             prior.push(answer);

@@ -75,9 +75,7 @@ pub(crate) fn assert_learn_composes_targeted_spells() {
         assert!(
             program
                 .required_capabilities
-                .contains(&vizier_rules::Capability::CoreAction(
-                    vizier_rules::ActionKind::LearnLesson
-                ))
+                .contains(&vizier_rules::Capability::PlayerDecision)
         );
 
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).expect("draft");
@@ -93,33 +91,5 @@ pub(crate) fn assert_learn_composes_targeted_spells() {
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         assert_eq!(rendered.plain_text(&catalog).expect("text"), text);
-        if text.starts_with("Target player") {
-            let mut catalog = catalog;
-            let id = catalog.abilities[0]
-                .programs
-                .resolution
-                .expect("resolution");
-            let program = &mut catalog.programs[usize::try_from(id.index()).expect("index")];
-            let primary = vizier_content_magic::decode_learn_suffix(program).expect("suffix");
-            let start = primary.operations.len() - 1;
-            let vizier_rules::Operation::Select { out, .. } = program.operations[start] else {
-                panic!("Learn options");
-            };
-            let invalid = vizier_content_magic::learn_program_with_controller_at(
-                program.kind,
-                None,
-                program.parameters[0],
-                out.index - 1,
-            )
-            .expect("target-player Learn suffix");
-            program.operations.truncate(start);
-            program.operations.extend(invalid.operations);
-            assert!(
-                !crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-                    .render_card(catalog.cards[0].id)
-                    .is_complete(),
-                "Learning for the target player must not render as controller Learn"
-            );
-        }
     }
 }

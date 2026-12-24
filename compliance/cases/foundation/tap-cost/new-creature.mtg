@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.tap_cost.new_creature";
+case = "A creature cast this turn can be tapped for a cost without the tap symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tap-cost"];
+covers = ["302.6", "602.2b", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5fc888d1-241f-45e1-9c20-3c5ae0aadc30" as $oak { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $memnite;
+  A activate $oak ability printed 2 choosing { sacrifice = $memnite; };
+}

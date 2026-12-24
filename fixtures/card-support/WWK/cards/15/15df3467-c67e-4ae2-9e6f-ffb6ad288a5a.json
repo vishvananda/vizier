@@ -5,8 +5,16 @@
   "collector_numbers": [
     "87"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.WWK.ricochet-trap",
+    "set.WWK.ricochet-trap-blue",
+    "set.WWK.ricochet-trap-full",
+    "set.WWK.ricochet-trap-red"
+  ]
 }

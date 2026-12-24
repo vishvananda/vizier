@@ -15,7 +15,8 @@ state {
   card "Undergrowth Leopard" as $enchantment_source { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
   card "Seal of Fire" as $enchantment { owner = B; controller = B; zone = battlefield; }
-  mana A = { colorless: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

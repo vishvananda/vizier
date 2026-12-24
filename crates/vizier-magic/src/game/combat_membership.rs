@@ -2,6 +2,8 @@
 
 use std::collections::BTreeSet;
 
+use smallvec::SmallVec;
+
 use super::EngineFault;
 use crate::state::{
     CharacteristicRules, GameInstanceId, MagicEventKind, MagicState, ObjectRole, RuleTag,
@@ -12,18 +14,22 @@ pub(super) const COMBAT_MEMBERSHIP_RULE: RuleTag = RuleTag(506_004);
 pub(super) fn affected_games(
     state: &MagicState,
     events: &[MagicEventKind],
-) -> BTreeSet<GameInstanceId> {
-    let mut games = BTreeSet::new();
+) -> SmallVec<[GameInstanceId; 2]> {
+    let mut games = SmallVec::<[GameInstanceId; 2]>::new();
+    let mut push = |game: GameInstanceId| {
+        if !games.contains(&game) {
+            games.push(game);
+        }
+    };
     for event in events {
         let game = match event {
             MagicEventKind::ZoneChanged(batch)
             | MagicEventKind::CardsDrawn { cards: batch, .. } => {
-                games.extend(batch.transitions.iter().flat_map(|transition| {
-                    transition
-                        .successors
-                        .iter()
-                        .map(|successor| successor.object.game)
-                }));
+                for transition in &batch.transitions {
+                    for successor in &transition.successors {
+                        push(successor.object.game);
+                    }
+                }
                 Some(batch.game)
             }
             MagicEventKind::ObjectCreated { object, .. } => Some(object.game),
@@ -50,7 +56,12 @@ pub(super) fn affected_games(
             | MagicEventKind::PlayerDesignationsChanged { game, .. } => Some(*game),
             _ => None,
         };
-        games.extend(game);
+        if let Some(game) = game {
+            push(game);
+        }
+    }
+    if games.len() > 1 {
+        games.sort_unstable();
     }
     games
 }
@@ -59,7 +70,7 @@ pub(crate) fn mutations(
     state: &MagicState,
     pack: &crate::CardPack,
     rules: &CharacteristicRules,
-    games: &BTreeSet<GameInstanceId>,
+    games: &[GameInstanceId],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut events = Vec::new();
     for game in games {

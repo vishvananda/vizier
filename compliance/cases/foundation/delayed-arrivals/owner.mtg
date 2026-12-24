@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.owner";
+case = "Turn to Mist returns a borrowed creature to its owner without its old counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals", "persistence:delayed-arrivals-owner"];
+covers = ["400.7", "603.7", "603.7c", "608.2c", "513.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  card oracle "631f04d6-5693-4414-a378-fd839c3b6f6d" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; controller = A; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $spell targeting $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

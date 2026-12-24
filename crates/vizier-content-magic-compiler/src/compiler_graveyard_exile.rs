@@ -1,29 +1,49 @@
 //! Typed source-specific and spell-card graveyard-to-exile replacements.
-use crate::{AbilityAst, AbilityZone, EffectSpec, StaticRuleEffect};
+use vizier_content_magic::RegionCardType;
+use vizier_rules::{
+    CONTINUATION_VERSION, IR_VERSION, ObjectPredicate, Operation, Program, ProgramKind, Register,
+    ValueType,
+};
 
-pub(crate) fn source_graveyard_exile() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::StaticEffectDiscardMayTopdeck(
-                StaticRuleEffect::ExileSourceInsteadOfGraveyard,
-            ),
-            vec![AbilityZone::Any],
-        ),
-        "replacement.source_graveyard_exile",
-        "zone.source_graveyard_exile",
+fn program(parameters: Vec<Register>, rule: Operation) -> Program {
+    Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::ContinuousContribution,
+        parameters,
+        captures: Vec::new(),
+        required_capabilities: std::collections::BTreeSet::new(),
+        operations: vec![rule, Operation::Return],
+    }
+}
+
+/// "If this would be put into a graveyard from anywhere, exile it instead."
+pub(crate) fn source() -> Program {
+    let source = Register::new(0, ValueType::Object);
+    program(
+        vec![source],
+        Operation::EmitGraveyardExile {
+            predicate: Some(ObjectPredicate::SameObject(0)),
+            inputs: vec![source],
+            cards_only: false,
+            from_battlefield: false,
+        },
     )
 }
 
-pub(crate) fn instant_or_sorcery_cards() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast_with_zones(
-            EffectSpec::StaticEffectDiscardMayTopdeck(
-                StaticRuleEffect::ExileInstantOrSorceryCardsInsteadOfGraveyard,
-            ),
-            vec![AbilityZone::Battlefield],
-        ),
-        "replacement.graveyard_spell_card_exile",
-        "zone.graveyard_spell_card_exile",
+/// "If an instant or sorcery card would be put into a graveyard from
+/// anywhere, exile it instead."
+pub(crate) fn spell_cards() -> Program {
+    program(
+        Vec::new(),
+        Operation::EmitGraveyardExile {
+            predicate: Some(ObjectPredicate::CardTypes(
+                RegionCardType::Instant.runtime_bit() | RegionCardType::Sorcery.runtime_bit(),
+            )),
+            inputs: Vec::new(),
+            cards_only: true,
+            from_battlefield: false,
+        },
     )
 }
 
@@ -40,10 +60,11 @@ mod tests {
         let [ability] = compiled.abilities.as_slice() else {
             panic!("Dryad has exactly one ability");
         };
-        assert_eq!(
+        assert!(matches!(
             decode_static_restriction(&ability.program),
-            Ok(StaticRestriction::ExileInstantOrSorceryCardsInsteadOfGraveyard)
-        );
+            Ok(StaticRestriction::GraveyardExile(rule))
+                if rule.cards_only && !rule.from_battlefield
+        ));
         let evidence = crate::draft_evidence(&[compiled]).expect("typed evidence");
         let bytes = crate::compile_cardpack_artifact(DRYAD, &evidence).expect("artifact");
         let pack = crate::load_cardpack(&bytes).expect("roundtrip");

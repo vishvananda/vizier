@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.you-meet-in-a-tavern";
+case = "Form a Party takes any number of creature cards from the top five only, and Start a Brawl gives only the caster's creatures plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "You Meet in a Tavern"];
+covers = ["700.2", "701.20a", "401.4", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 4, blue: 1 };
+  mana B = {};
+  card oracle "c735077a-fae8-4c5f-a5bf-35969696460c" as $party { owner = A; zone = hand; }
+  card oracle "c735077a-fae8-4c5f-a5bf-35969696460c" as $brawl { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $sixth; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $c2; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $c1; }
+}
+
+actions {
+  A cast $party choosing { mode_group 1 = [mode 1]; };
+  A choose for $party choice 0 = [$c1, $c2];
+  A cast $draw;
+  A cast $brawl choosing { mode_group 1 = [mode 2]; };
+}

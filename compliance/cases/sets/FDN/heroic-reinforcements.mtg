@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.heroic-reinforcements";
+case = "Two Soldiers arrive and every creature of the caster gets +1/+1 and haste, so a creature cast this turn attacks too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Heroic Reinforcements"];
+covers = ["111.1", "611.2c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c442e8b0-a0a4-4839-8049-125b91b15c99" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A cast $card;
+  A attack [$bear, $created_token_1, $created_token_2] at B;
+}

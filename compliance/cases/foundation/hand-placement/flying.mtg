@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.hand_placement.flying";
+case = "PuPu UFO puts a basic land onto the battlefield with its activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "hand-placement", "persistence:hand-placement-flying"];
+covers = ["305.4", "400.7", "602.2", "608.2d"];
+
+state {
+  card oracle "b1412eda-e3a4-41b2-932e-795a0ba0f7f8" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $chosen { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = true;
+  checkpoint;
+  A choose for $source choice 0 = [$chosen];
+}

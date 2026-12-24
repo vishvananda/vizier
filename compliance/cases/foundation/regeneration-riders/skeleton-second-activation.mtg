@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.regeneration-riders.skeleton-second-activation";
+case = "Skeleton Scavengers pays two mana after regenerating and grows again when the next shield is used";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "regeneration", "activation-cost", "boundary:recipient-root-order", "persistence:regeneration-repeat"];
+covers = ["602.2", "614.8", "614.12", "701.19a", "704.5g"];
+
+state {
+  mana A = { colorless: 5, black: 1 };
+  mana B = { red: 2 };
+  card oracle "88782913-bfba-4300-b26c-405e6a45537c" as $skeleton { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $again { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $skeleton;
+  A activate $skeleton ability printed 2 hold choosing { variable x = 1; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting $skeleton hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A activate $skeleton ability printed 2 hold choosing { variable x = 2; };
+  checkpoint;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $again targeting $skeleton hold;
+  B pass priority; A pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

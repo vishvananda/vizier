@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.sleep-cursed-faerie-three";
+case = "Three untap activations only remove the three stun counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Sleep-Cursed Faerie"];
+covers = ["122.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 3 };
+  mana B = {};
+  card oracle "a17633aa-b1a7-4ae5-b051-6747975d8a2f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

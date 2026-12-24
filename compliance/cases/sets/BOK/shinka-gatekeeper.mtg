@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.shinka-gatekeeper";
+case = "Shinka Gatekeeper deals the damage it was dealt to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Shinka Gatekeeper"];
+covers = ["603.2", "120.3a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "7792d3af-5c64-4d0a-a2b3-b903d787b0ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+}

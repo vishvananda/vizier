@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.undermountain-adventurer-partial";
+case = "Without a completed dungeon Undermountain Adventurer makes two green mana that pay for a two mana spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Undermountain Adventurer"];
+covers = ["605.1a", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e5e0abd-38a6-46ca-b922-556db52f1332" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $warrior;
+}

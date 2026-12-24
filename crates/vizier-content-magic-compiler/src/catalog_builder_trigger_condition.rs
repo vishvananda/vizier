@@ -3,6 +3,7 @@ fn trigger_condition_definition(
     condition: &TriggerConditionSpec,
 ) -> Result<TriggerConditionDefinition, CatalogError> {
     match condition {
+        TriggerConditionSpec::CastFact(test) => Ok(TriggerConditionDefinition::CastFact(*test)),
         TriggerConditionSpec::CaseUnsolved(_) => Ok(TriggerConditionDefinition::SourceNotSolved),
         TriggerConditionSpec::SourceHasNoCounter { counter } => {
             Ok(TriggerConditionDefinition::SourceHasNoCounter { counter: *counter })
@@ -36,6 +37,7 @@ fn trigger_condition_definition(
             Ok(TriggerConditionDefinition::SourceWasWebSlung)
         }
         TriggerConditionSpec::SourceWasEvoked => Ok(TriggerConditionDefinition::SourceWasEvoked),
+        TriggerConditionSpec::SourceImpending => Ok(TriggerConditionDefinition::SourceImpending),
         TriggerConditionSpec::SourceSpectaclePaid => {
             Ok(TriggerConditionDefinition::SourceSpectaclePaid)
         }

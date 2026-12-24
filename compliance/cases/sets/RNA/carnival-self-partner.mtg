@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.RNA.carnival-self-partner";
+case = "Carnage targets the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Carnival // Carnage"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0" as $c3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c3 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

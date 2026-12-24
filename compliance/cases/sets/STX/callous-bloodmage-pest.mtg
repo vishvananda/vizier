@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.STX.callous-bloodmage-pest";
+case = "The Pest token gains its controller one life when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Callous Bloodmage"];
+covers = ["111.3", "603.6c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "96c12c12-140a-462d-bff0-0554d192b1f4" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A pass priority; B pass priority;
+  A cast $shock targeting $created_token_1;
+}

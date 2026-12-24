@@ -17,6 +17,7 @@ pub(super) fn render(
     if selector
         != &(StaticSelectorDefinition {
             permanent_types: vec![land],
+            type_match: crate::StaticTypeMatch::Any,
             excluded_permanent_types: Vec::new(),
             subtypes: Vec::new(),
             supertype: None,
@@ -25,10 +26,11 @@ pub(super) fn render(
             controller: StaticControllerScope::Any,
             tapped: None,
             source_tapped: None,
-            with_counter: None,
+            object_filter: None,
             attacking: false,
             blocking: false,
             object_relation: StaticObjectRelation::AttachedToSource,
+            predicate: None,
         })
     {
         return None;

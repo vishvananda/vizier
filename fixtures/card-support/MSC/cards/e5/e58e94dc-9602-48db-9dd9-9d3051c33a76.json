@@ -5,8 +5,17 @@
   "collector_numbers": [
     "753"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.MSC.the-thanos-copter",
+    "set.MSC.the-thanos-copter-block",
+    "set.MSC.the-thanos-copter-crew-enough",
+    "set.MSC.the-thanos-copter-crew-short",
+    "set.MSC.the-thanos-copter-owner"
+  ]
 }

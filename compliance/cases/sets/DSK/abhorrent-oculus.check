@@ -1,0 +1,14 @@
+legal;
+turn.active_player = A;
+$card.zone = battlefield;
+$g1.zone = exile;
+$g6.zone = exile;
+$g7.zone = A.graveyard;
+$top.zone = battlefield;
+$top.face_down = true;
+$top.power = 2;
+$top.toughness = 2;
+$second.zone = A.graveyard;
+$d4.zone = A.hand;
+$d5.zone = A.library;
+stack.objects = [];

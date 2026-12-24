@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOR.stonybrook-schoolmaster";
+case = "Stonybrook Schoolmaster creates a blue Merfolk Wizard token when attacking taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Stonybrook Schoolmaster"];
+covers = ["603.2e", "508.1f", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7ef67bae-4af3-47b9-95d2-08f3c5a0b39d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

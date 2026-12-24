@@ -16,7 +16,13 @@ state {
   card "Urza's Bauble" as $b2 { owner = B; zone = library; }
   card "Urza's Bauble" as $unread { owner = B; zone = library; }
   card "Urza's Bauble" as $a0 { owner = A; zone = library; }
-  mana B = { colorless: 3, black: 2, white: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
 }
 actions {
   A pass priority;

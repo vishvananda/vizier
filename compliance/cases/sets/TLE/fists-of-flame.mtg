@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TLE.fists-of-flame";
+case = "The bonus counts the cards that the caster drew this turn and the creature tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Fists of Flame"];
+covers = ["608.2h", "611.2a", "702.19b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "e05abb6b-e9f4-4d9e-ad1e-7805ebc09914" as $c1 { owner = A; zone = hand; }
+  card oracle "e05abb6b-e9f4-4d9e-ad1e-7805ebc09914" as $c2 { owner = A; zone = hand; }
+  card oracle "e05abb6b-e9f4-4d9e-ad1e-7805ebc09914" as $bf { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A pass priority;
+  B cast $bf targeting $blk;
+  A cast $c1 targeting $att;
+  A cast $c2 targeting $att;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $att];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $att = [$blk: 2, B: 2];
+}

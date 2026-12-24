@@ -1,0 +1,18 @@
+legal;
+$second.name = "Tovolar's Packleader";
+$second.zone = battlefield;
+$created_token_1.name = "Wolf Token";
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Wolf"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.controller = A;
+$created_token_2.name = "Wolf Token";
+$created_token_2.colors = [green];
+$created_token_2.card_types = ["Creature"];
+$created_token_2.subtypes = ["Wolf"];
+$created_token_2.power = 2;
+$created_token_2.toughness = 2;
+$created_token_2.controller = A;
+battlefield.objects = [$card, $second, $f1, $f2, $f3, $f4, $f5, $f6, $created_token_1, $created_token_2];

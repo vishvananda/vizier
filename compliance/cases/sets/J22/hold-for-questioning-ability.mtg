@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.hold-for-questioning-ability";
+case = "The enchanted creature cannot use its activated ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Hold for Questioning"];
+covers = ["602.5", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { black: 1 };
+  card oracle "1095fcd9-8127-4345-9052-fccb350296d3" as $card { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $skel;
+  A pass priority;
+  B activate $skel ability printed 1;
+}

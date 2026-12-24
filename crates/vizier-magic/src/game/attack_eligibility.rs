@@ -3,15 +3,14 @@ use std::collections::BTreeSet;
 
 use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{Operation, QueryKind};
 
 use super::{EngineFault, MagicEngine, query::RulesQuery};
 use crate::state::{
-    DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, MagicEventKind,
-    ObjectReference, RuleTag, RulesSource, TurnIdRef, TypedValue, ZoneKind,
+    DesignationOccurrenceId, DesignationState, Duration, MagicEventKind, ObjectReference, RuleTag,
+    RulesSource, TurnIdRef, TypedValue, ZoneKind,
 };
 
-pub(crate) const COULD_ATTACK: DesignationKindId = DesignationKindId(31);
+pub(crate) use crate::state::COULD_ATTACK;
 pub(crate) const DECLARE_ATTACKERS: RuleTag = RuleTag(508_010);
 
 pub(super) fn record(
@@ -32,22 +31,7 @@ pub(super) fn record(
         }
         // An unaccepted attack cost never makes this creature a required attacker.
         if !declared.contains(&object)
-            && (crate::state::attack_controller_mana_cost(
-                &engine.state,
-                engine.pack.catalog(),
-                &engine.characteristic_rules,
-                object,
-            )
-            .map_err(|_| EngineFault::Characteristics)?
-                != 0
-                || !crate::state::attack_land_sacrifice_requirements(
-                    &engine.state,
-                    engine.pack.catalog(),
-                    &engine.characteristic_rules,
-                    object,
-                )
-                .map_err(|_| EngineFault::Characteristics)?
-                .is_empty())
+            && super::combat_attack_payment::attacker_has_cost(engine, object)?
         {
             continue;
         }
@@ -153,22 +137,4 @@ pub(super) fn was_eligible(query: RulesQuery<'_>, object: &ObjectReference) -> O
                     turn,
                 })
     }))
-}
-
-pub(crate) fn uses_query(operations: &[Operation]) -> bool {
-    operations.iter().any(|operation| match operation {
-        Operation::Query {
-            kind: QueryKind::ObjectCouldAttackThisTurn,
-            ..
-        } => true,
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } => uses_query(then_operations) || uses_query(else_operations),
-        Operation::ForEach { operations, .. }
-        | Operation::Simultaneous { operations, .. }
-        | Operation::ProposeZoneMoveThen { operations, .. } => uses_query(operations),
-        _ => false,
-    })
 }

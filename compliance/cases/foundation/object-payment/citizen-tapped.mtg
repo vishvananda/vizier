@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.object_payment.citizen_tapped";
+case = "A tapped creature can not be tapped to pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "optional-cost", "resolution-choice", "boundary:recipient-root-order", "persistence:object-payment-citizen-tapped"];
+covers = ["118.12", "302.6", "608.2d", "701.26a"];
+
+state {
+  card oracle "232e16f4-32ae-4f42-a377-6bdebc9a06c7" as $servant { owner = A; controller = A; zone = battlefield; }
+  card oracle "232e16f4-32ae-4f42-a377-6bdebc9a06c7" as $helper { owner = A; controller = A; zone = battlefield; }
+  card oracle "232e16f4-32ae-4f42-a377-6bdebc9a06c7" as $resting { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A attack [$servant] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $servant choice 0 = true;
+  A choose for $servant choice 0 = [$helper];
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

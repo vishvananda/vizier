@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.leech-bonder";
+case = "A tapped Leech Bonder untaps to move a charge counter from a Bear onto a new Bonder that entered with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Leech Bonder"];
+covers = ["614.1c", "122.5", "107.6", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3f03d0e6-c7c0-484c-bb65-b8cbf0bd802b" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3f03d0e6-c7c0-484c-bb65-b8cbf0bd802b" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $new;
+  A activate $old ability printed 2 choosing { target_group 1 = [$bear]; target_group 2 = [$new]; };
+  A choose for $old choice 0 = charge;
+}

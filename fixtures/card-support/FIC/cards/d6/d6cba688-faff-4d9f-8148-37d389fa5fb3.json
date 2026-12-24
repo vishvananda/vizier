@@ -7,8 +7,15 @@
     "163",
     "471"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.FIC.aerith-last-ancient",
+    "set.FIC.aerith-last-ancient-no-gain",
+    "set.FIC.aerith-last-ancient-seven"
+  ]
 }

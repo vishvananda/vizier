@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KHM.dual-strike";
+case = "Dual Strike copies only the next instant with mana value 4 or less and not a creature spell or a spell with mana value 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Dual Strike"];
+covers = ["603.7b", "707.10", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 12 };
+  mana B = {};
+  card oracle "a498ca5f-7743-47b7-a57a-471efa1a99e8" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $big { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $four { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $orn;
+  A cast $big choosing { variable x = 3; };
+  A cast $four choosing { variable x = 2; };
+  A cast $shock targeting B;
+}

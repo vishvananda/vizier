@@ -245,6 +245,7 @@ const fn duration_condition_render_order(condition: vizier_rules::DurationCondit
         vizier_rules::DurationCondition::ObjectIsTapped { .. } => 1,
         vizier_rules::DurationCondition::CompareCharacteristics { .. } => 2,
         vizier_rules::DurationCondition::ObjectHasCounter { .. } => 3,
+        vizier_rules::DurationCondition::ObjectInState { .. } => 4,
     }
 }
 
@@ -905,6 +906,15 @@ fn render_duration_condition(
         vizier_rules::DurationCondition::ObjectIsTapped { object } => {
             render_duration_object(output, catalog, face, object, false);
             output.text(" remains tapped");
+        }
+        vizier_rules::DurationCondition::ObjectInState { object, fact } => {
+            render_duration_object(output, catalog, face, object, false);
+            // Only an enchanted or equipped interval is lowered.
+            output.text(if fact == vizier_rules::ObjectStateFact::Equipped {
+                " is equipped"
+            } else {
+                " is enchanted"
+            });
         }
         vizier_rules::DurationCondition::ObjectControlledBy { object, player } => {
             match player {

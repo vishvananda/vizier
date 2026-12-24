@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.shared_proofs.spell_only_prohibition_rejects_spell";
+case = "A spell cannot target a creature that cannot be the target of spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "shared-proof", "targeting", "static-ability"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, white: 1, blue: 1 };
+  mana B = { red: 1 };
+  card oracle "37d9c065-598d-4ee3-abfc-625bd6169ff1" as $shield { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shield targeting $bears;
+  A pass priority;
+  B cast $shock targeting $bears;
+}

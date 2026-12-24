@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SPE.doc-ock-evil-inventor";
+case = "At combat a noncreature artifact becomes an 8/8 Robot Villain artifact creature and can attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "Doc Ock, Evil Inventor"];
+covers = ["603.2", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e0738af-00ec-4707-a56d-85b5a5ce4529" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $crypt;
+  A pass priority;
+  B pass priority;
+  A attack [$crypt] at B;
+}

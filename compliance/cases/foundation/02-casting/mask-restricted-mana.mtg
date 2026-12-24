@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.casting.mask_restricted_mana";
+case = "Mana restricted to artifacts or nonspell costs can pay for the artifact creature in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "boundary:recipient-root-order", "restricted-mana", "face-down", "variable-cost", "persistence:mask-mana"];
+covers = ["106.6", "107.3a", "601.2h", "608.2d", "708.2a"];
+
+state {
+  mana A = {};
+  card oracle "38de7183-81ef-4a79-b231-7195ba89a281" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 2}; }
+  card oracle "05ac866d-0405-4d25-986a-c10fcfc097e6" as $mask { owner = A; controller = A; zone = battlefield; }
+  card oracle "efb0394c-2a45-4dd8-bca3-08704056fa31" as $chosen { owner = A; zone = hand; }
+  card oracle "7d306de8-a93b-429b-9436-0501be97dc8d" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $source ability printed 3 choosing { variable x = 3; sacrifice = $first; sacrifice = $second; sacrifice = $second; target_group 1 = [A]; };
+  A activate $mask ability printed 1 choosing { variable x = 3; };
+  checkpoint;
+  A choose for $mask choice 0 = $chosen;
+  A pass priority;
+  B pass priority;
+}

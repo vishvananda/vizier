@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J22.launch-mishap";
+case = "Launch Mishap counters a creature spell and a planeswalker spell and gives its caster a flying Thopter each time, which can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Launch Mishap"];
+covers = ["701.6a", "111.2", "702.9b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { green: 1, blue: 2, colorless: 2 };
+  card oracle "5d4ed768-0a37-4604-8121-43920ed9fb4a" as $card { owner = A; zone = hand; }
+  card oracle "5d4ed768-0a37-4604-8121-43920ed9fb4a" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card targeting $spell;
+  B cast $walker hold;
+  B pass priority;
+  A cast $card2 targeting $walker;
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $flyer];
+}

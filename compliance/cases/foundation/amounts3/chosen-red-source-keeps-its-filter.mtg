@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.amounts3.chosen_red_source_keeps_its_filter";
+case = "Burrenton Forge-Tender prevents the damage of the red source that its controller chose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3", "persistence:amounts3-chosen-red-source-keeps-its-filter", "prevention"];
+covers = ["609.7a", "609.7b", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "70bb275b-3458-4690-a50f-b231fbf0bccb" as $tender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+  mana B = { red: 2 };
+}
+
+actions {
+  A pass priority;
+  B cast $first targeting A hold;
+  B pass priority;
+  A activate $tender ability printed 2;
+  A choose for $tender choice 0 = $first;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $second targeting A;
+}

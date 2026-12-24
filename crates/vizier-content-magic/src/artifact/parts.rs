@@ -3,21 +3,29 @@
 use super::catalog::parts as rows;
 use super::codec::{Decoder, Encoder};
 use super::{ArtifactError, CardPackManifest, LoadedCardPack};
-use crate::{CardDefId, CatalogTable, DefinitionCatalog};
+use crate::{CardDefId, CatalogTable, DefinitionCatalog, ReleaseFlags};
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::{CanonicalHasher, Hash256};
 use vizier_rules::{Ruleset, VerificationReport};
 
 #[path = "parts_codec.rs"]
 mod codec;
+#[path = "parts_directory.rs"]
+mod directory;
 #[path = "parts_loader.rs"]
 mod loader;
 #[path = "parts_producer.rs"]
 mod producer;
-pub use loader::{load_match_content, reassemble_release};
+#[path = "parts_source.rs"]
+mod source;
+pub use directory::{read_release_directory, release_files, write_release_directory};
+pub use loader::{check_release, load_match_content, prove_release, reassemble_release};
 pub use producer::produce_release;
+pub use source::{
+    load_pack, load_pack_cards, load_pack_with_reports, pack_identity, supported_playtest_pack,
+};
 
-const MAGIC: &[u8; 8] = b"VZPART01";
+const MAGIC: &[u8; 8] = b"VZPART02";
 const MAX_MATCH_BYTES: usize = 64 * 1024 * 1024;
 
 /// A root committing the release core, all 256 index shards and cold evidence.
@@ -48,6 +56,12 @@ pub enum PartsError {
     ClosureMismatch,
     LimitExceeded,
     UnsupportedLocalIdentity,
+    /// A reassembled row differs from the row that the linker admitted.
+    RowMismatch,
+    /// The release has no card with this Oracle ID.
+    UnknownCard(String),
+    /// A file of a release directory could not be read or written.
+    Io(std::io::ErrorKind),
 }
 impl std::fmt::Display for PartsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -124,54 +138,26 @@ impl LoadedMatchContent {
     pub const fn release_flags(&self) -> ReleaseFlags {
         self.flags
     }
-}
-
-/// Conservative release-wide flags, independent of which match cards load.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ReleaseFlags(u8);
-impl ReleaseFlags {
+    /// Give up the admitted rows to the one runtime pack that serves them.
     #[must_use]
-    pub const fn has_dredge(self) -> bool {
-        self.0 & 1 != 0
-    }
-    #[must_use]
-    pub const fn prohibits_expansions(self) -> bool {
-        self.0 & 2 != 0
-    }
-    #[must_use]
-    pub const fn has_static_mana_permissions(self) -> bool {
-        self.0 & 4 != 0
-    }
-    #[must_use]
-    pub const fn has_static_cost_modifiers(self) -> bool {
-        self.0 & 8 != 0
-    }
-    fn of(catalog: &DefinitionCatalog) -> Self {
-        let mut bits = 0;
-        for program in &catalog.programs {
-            if matches!(
-                crate::decode_static_restriction(program),
-                Ok(crate::StaticRestriction::Dredge { .. })
-            ) {
-                bits |= 1;
-            }
-            if matches!(
-                crate::decode_static_restriction(program),
-                Ok(crate::StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. })
-            ) {
-                bits |= 2;
-            }
-            if crate::decode_static_mana_permission(program).is_ok() {
-                bits |= 4;
-            }
-            if crate::decode_static_cost_modifier(program).is_ok() {
-                bits |= 8;
-            }
-        }
-        Self(bits)
-    }
-    fn includes(self, other: Self) -> bool {
-        self.0 & other.0 == other.0
+    pub fn into_parts(
+        self,
+    ) -> (
+        DefinitionCatalog,
+        Ruleset,
+        CatalogTable<VerificationReport>,
+        ReleaseFlags,
+        ReleaseRoot,
+        ClosureHash,
+    ) {
+        (
+            self.catalog,
+            self.ruleset,
+            self.reports,
+            self.flags,
+            self.release,
+            self.closure,
+        )
     }
 }
 
@@ -179,7 +165,8 @@ struct Descriptor {
     core: Hash256,
     shards: [Hash256; 256],
     evidence: Hash256,
-    artifact: Hash256,
+    /// The hash of the whole artifact, for a release that fits in one.
+    artifact: Option<Hash256>,
 }
 struct Core {
     catalog: DefinitionCatalog,
@@ -214,6 +201,9 @@ fn section<'a>(decoder: &mut Decoder<'a>) -> Result<&'a [u8], PartsError> {
     Ok(decoder.raw(length)?)
 }
 
+#[cfg(test)]
+#[path = "parts_source_tests.rs"]
+mod source_tests;
 #[cfg(test)]
 #[path = "parts_tests.rs"]
 mod tests;

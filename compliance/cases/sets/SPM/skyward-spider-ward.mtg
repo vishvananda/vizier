@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SPM.skyward-spider-ward";
+case = "Ward lets a Shock kill one Spider when two more mana is paid and counters the Shock on the other when it is not paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Skyward Spider"];
+covers = ["702.21a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d6ba76fa-441c-4a74-bfea-8ae2a2c9e391" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ba76fa-441c-4a74-bfea-8ae2a2c9e391" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment activate $m2;
+  B payment activate $m3;
+  B payment commit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting $other hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

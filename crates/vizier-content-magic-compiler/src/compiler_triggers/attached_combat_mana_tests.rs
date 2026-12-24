@@ -1,14 +1,5 @@
-use crate::{AbilityAst, EffectSpec, ManaAmount, ManaColor, TriggerEffect, TriggerSubject};
-
 pub(super) fn mark_of_sakiko_oracle_compiles_and_renders() {
-    for (symbol, color) in [
-        ("W", ManaColor::White),
-        ("U", ManaColor::Blue),
-        ("B", ManaColor::Black),
-        ("R", ManaColor::Red),
-        ("G", ManaColor::Green),
-        ("C", ManaColor::Colorless),
-    ] {
+    for symbol in ["W", "U", "B", "R", "G", "C"] {
         let text = format!(
             "Enchant creature\nEnchanted creature has \"Whenever this creature deals combat damage to a player, add that much {{{symbol}}}. Until end of turn, you don't lose this mana as steps and phases end.\""
         );
@@ -22,28 +13,7 @@ pub(super) fn mark_of_sakiko_oracle_compiles_and_renders() {
         })
         .to_string();
         let ruleset = crate::default_ruleset().expect("ruleset");
-        let card = crate::compile_oracle_fixture(&source, &ruleset)
-            .unwrap_or_else(|error| panic!("{error:#?}"));
-        let trigger = card
-            .abilities
-            .iter()
-            .find_map(|ability| match &ability.ast {
-                AbilityAst::StaticGrantAbility { granted, .. } => Some(granted.as_ref()),
-                _ => None,
-            })
-            .expect("granted damage trigger");
-        assert!(matches!(
-            trigger,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.subject == TriggerSubject::SourceCombatDamage
-                    && trigger.object_filter == Some(crate::TargetSpecPredicate::Player)
-                    && effects.as_slice() == [EffectSpec::TriggerPlayerChange {
-                        effect: TriggerEffect::AddManaUntilEndOfTurn {
-                            color,
-                            amount: ManaAmount::CapturedDamage,
-                        },
-                    }]
-        ));
+        let card = crate::compile_oracle_fixture(&source, &ruleset).expect("turn-lived mana");
         let evidence = crate::draft_evidence(&[card]).expect("evidence");
         let artifact = crate::compile_oracle_fixture_artifact(&source, &evidence)
             .unwrap_or_else(|error| panic!("{error:#?}"));

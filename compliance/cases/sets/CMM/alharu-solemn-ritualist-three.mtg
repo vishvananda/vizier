@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.alharu-solemn-ritualist-three";
+case = "Alharu cannot choose three creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Alharu, Solemn Ritualist"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  card oracle "c8deef08-fcf2-41e1-8aeb-aa4e0af147ca" as $alh { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $alh;
+  A choose for $alh choice 0 = [$one, $two, $three];
+}

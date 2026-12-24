@@ -6,8 +6,13 @@
     "9",
     "84"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.TMC.april-o-neil-live-on-the-scene"
+  ]
 }

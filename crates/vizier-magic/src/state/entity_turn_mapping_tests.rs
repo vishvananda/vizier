@@ -1,5 +1,5 @@
 use super::*;
-use crate::state::{PhaseKind, StepKind, TurnPlayer};
+use crate::state::{PhaseKind, StepKind, TurnPlayer, TurnSkip};
 use vizier_core::PlayerId;
 
 struct Bindings {
@@ -81,6 +81,15 @@ fn fixture() -> TurnMachineState<u64, u64, u64> {
             created_at: 7,
         }]
         .into(),
+        resume_phase: Some(PhaseKind::PostcombatMain),
+        pending_skips: [(
+            TurnSkip {
+                player: PlayerId(2),
+                part: vizier_rules::TurnSkipPart::DrawStep,
+            },
+            2,
+        )]
+        .into(),
     }
 }
 
@@ -95,6 +104,8 @@ fn turn_mapping_preserves_schedule_order_departure_and_history() {
         })
         .unwrap();
     assert_eq!(mapped.upcoming_turns[0].source, Some(103));
+    assert_eq!(mapped.resume_phase, source.resume_phase);
+    assert_eq!(mapped.pending_skips, source.pending_skips);
     assert_eq!(mapped.player_turn_starts[&PlayerId(2)], 101);
     assert_eq!(mapped.player_upkeep_starts[&PlayerId(1)], 102);
     assert_eq!(mapped.previous_player_upkeep_starts[&PlayerId(1)], 101);

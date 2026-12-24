@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.INV.urza-s-filter";
+case = "A multicolored spell costs two generic less and a monocolored spell does not, and a multicolored spell of the opponent keeps its colored symbols";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Urza's Filter"];
+covers = ["601.2f", "118.7a", "105.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "46484242-28ed-43d2-b33a-1e5c1771acca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "38a71429-e673-4de4-80a8-f59e5cf98acc" as $emmara { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "013a465b-7034-45fe-bf62-c3d273131ec5" as $square { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $emmara;
+  A cast $bears;
+  A pass priority;
+  B cast $square targeting $bears;
+}

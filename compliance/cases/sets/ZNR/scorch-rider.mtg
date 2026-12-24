@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.scorch-rider";
+case = "A kicked Rider attacks at once while the unkicked one stays at home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Scorch Rider"];
+covers = ["702.33a", "603.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 7 };
+  mana B = {  };
+  card oracle "8165acd4-ac62-47f1-97dd-01860aee29ee" as $plain { owner = A; zone = hand; }
+  card oracle "8165acd4-ac62-47f1-97dd-01860aee29ee" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+  A attack [$card] at B;
+}

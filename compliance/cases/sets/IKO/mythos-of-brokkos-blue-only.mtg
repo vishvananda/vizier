@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.IKO.mythos-of-brokkos-blue-only";
+case = "With blue but no black mana the Mythos does not search, and returns one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Mythos of Brokkos"];
+covers = ["601.2h", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "14596108-a8ed-4e68-b787-d655b28bdab4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $top;
+  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+}

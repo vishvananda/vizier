@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.quicksilver-speedster-tapped-sorcery";
+case = "A tapped Quicksilver lets its controller cast a sorcery on another turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Quicksilver, Speedster"];
+covers = ["611.3a", "307.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "cc20f910-03e9-4019-a62a-2e713ddb3c06" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $spear targeting B;
+}

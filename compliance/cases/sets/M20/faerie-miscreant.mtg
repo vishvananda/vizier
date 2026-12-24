@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.faerie-miscreant";
+case = "The first Miscreant of A draws nothing although B controls one, and the second one draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Faerie Miscreant"];
+covers = ["603.4", "603.6a", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "dd2510cd-356c-4d5a-8e5d-e44872eba60b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dd2510cd-356c-4d5a-8e5d-e44872eba60b" as $first { owner = A; zone = hand; }
+  card oracle "dd2510cd-356c-4d5a-8e5d-e44872eba60b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; }
+}
+
+actions {
+  A cast $first;
+  A cast $card;
+}

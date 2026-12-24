@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ECL.rimefire-torque";
+case = "Rimefire Torque counts only Elves, removes three counters and copies the next instant once with a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Rimefire Torque"];
+covers = ["614.12", "603.6a", "602.2b", "603.7a", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, green: 4, red: 2 };
+  mana B = {};
+  card oracle "c33e99c6-189e-4dcf-8b6a-64937dbad361" as $card { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e1 { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $e2 { owner = A; zone = hand; }
+  card oracle "e62ec170-c588-41ff-8be8-b05a125693a1" as $e3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A cast $e1;
+  A cast $e2;
+  A cast $bear;
+  A cast $e3;
+  A activate $card ability printed 3;
+  A cast $bolt targeting B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $wurm;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $shock targeting B;
+}

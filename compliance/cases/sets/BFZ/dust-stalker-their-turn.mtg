@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BFZ.dust-stalker-their-turn";
+case = "Dust Stalker returns at the end step of the opponent too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Dust Stalker"];
+covers = ["513.1a", "603.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69cd25d2-206c-4572-95e7-d66973c94358" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

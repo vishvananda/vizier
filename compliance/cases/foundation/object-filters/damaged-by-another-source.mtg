@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.object_filters.damaged_by_another_source";
+case = "Frostwielder ignores a creature that another source damaged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters"];
+covers = ["120.3", "614.6"];
+
+state {
+  card oracle "f895ec2e-7481-4280-a5c0-38b58c440faf" as $wielder { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $elves;
+}

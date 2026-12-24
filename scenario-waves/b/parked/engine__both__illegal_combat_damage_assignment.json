@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/illegal_combat_damage_assignment",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/illegal_combat_damage_assignment",
+   "kind": "engine",
+   "card": "bf6ea878-044b-40a8-a21b-0191a948a69a",
+   "name": "Urza's Engine",
+   "case": "set.ALL.urza-s-engine",
+   "task": "B258",
+   "kit": "B08",
+   "catalog_hash": "ae0751b764bef6e8be284d2d32efd092875d30487d0e4dc82be07d8238379418",
+   "boundary": "both",
+   "rule": "702.19b",
+   "note": "A 1-power trample attacker and its band mate (given trample) are blocked by one 1/1. Lethal damage on the blocker can be covered by the other attacker, so the 1-power trampler may assign its damage to the player. The engine refuses that assignment (illegal_combat_damage_assignment) and assigns it to the blocker itself without asking.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_combat_damage_assignment\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(AssignCombatDamage { assignments: [CombatDamageChoice { source: EntityId { slot: 1, generation: 1 }, recipient: Object(EntityId { slot: 6, generation: 1 }), amount: 0 }, CombatDamageChoice { source: EntityId { slot: 1, generation: 1 }, recipient:",
+   "check_sha": "7d39f536f1457076",
+   "mtg_sha": "dad1a0f9fa8ad789",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ALL.urza-s-engine",
+  "mtg": "compliance = 5;\nid = \"set.ALL.urza-s-engine\";\ncase = \"Urza's Engine attacks in a band, gives its band mate trample, and its controller divides the damage of the blocker\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ALL\", \"Urza's Engine\"];\ncovers = [\"702.22c\", \"702.22h\", \"702.22k\", \"702.19b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 3 }; mana B = {};\n  card oracle \"bf6ea878-044b-40a8-a21b-0191a948a69a\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a8d31e2f-7b2e-4135-8074-9e6ef778bd80\" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 2;\n  A attack [$card, $bear] at B band [$card, $bear] hold;\n  A pass priority;\n  B pass priority;\n  B block [$hawk -> $card];\n  A activate $card ability printed 3 hold;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A assign combat_damage from $card = [$hawk: 0, B: 1];\n  A assign combat_damage from $bear = [$hawk: 1, B: 1];\n  A assign combat_damage from $hawk = [$card: 1];\n}\n",
+  "check": "legal;\nB.life = 18;\n$hawk.zone = B.graveyard;\n$card.damage = 1;\n$bear.damage = 0;\n$bear.zone = battlefield;\n$w1.tapped = true;\n$w2.tapped = true;\n$w3.tapped = true;\n"
+ }
+}

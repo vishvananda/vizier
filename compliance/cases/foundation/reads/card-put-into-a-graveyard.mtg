@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.reads.card_put_into_a_graveyard";
+case = "Planar Void exiles a card that a creature death or a spell put into a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:3", "zone-change-trigger", "boundary:recipient-root-order"];
+covers = ["400.7j", "603.2"];
+
+state {
+  card oracle "994e27e1-0bff-47c9-a1e6-b9e3ae4ffb1e" as $void { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $bolt targeting $bears;
+  A choose for $void choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

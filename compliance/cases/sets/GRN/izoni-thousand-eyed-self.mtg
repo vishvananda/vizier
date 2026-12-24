@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GRN.izoni-thousand-eyed-self";
+case = "Izoni cannot be the creature that is sacrificed for her own ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Izoni, Thousand-Eyed"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "5a210b32-6e1f-4578-bd8b-4e481b761159" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $card; };
+}

@@ -46,21 +46,28 @@ pub(super) fn counters(
         };
         spell.cost.chosen_variables.get(&VariableId(0)).copied()
     });
-    let mut counters = engine
-        .rules_query()
-        .entry_counters_for_spell(
-            abilities,
-            chosen_x,
-            Some(super::entry_counters::EntryCounterSource {
-                object: ObjectReference::Live(object),
-                sunburst_counter: super::sunburst::entry_counter(
-                    engine, object, controller, abilities, copy,
-                )?,
-            }),
-            designations,
-            controller,
-        )
-        .map_err(|_| EngineFault::ProgramEvaluation)?;
+    let source = super::entry_counters::EntryCounterSource {
+        object: ObjectReference::Live(object),
+        sunburst_counter: super::sunburst::entry_counter(
+            engine, object, controller, abilities, copy,
+        )?,
+    };
+    let mut counters = super::entry_counters::with_entry_choices(
+        engine.rules_query(),
+        object,
+        designations,
+        |query| {
+            query.entry_counters_for_spell(
+                abilities,
+                chosen_x,
+                &source,
+                designations,
+                controller,
+                object,
+            )
+        },
+    )
+    .map_err(|_| EngineFault::ProgramEvaluation)?;
     if let Some(loyalty) = super::planeswalker_loyalty::initial_loyalty(
         &engine.pack,
         definition,

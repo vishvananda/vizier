@@ -9,6 +9,8 @@ fn permanent_conditions_round_trip_and_reject_invalid_value_tags() {
     super::storied_tests::story_condition_round_trips_and_rejects_permanent_predicates();
     super::hellbent_tests::hand_empty_condition_round_trips_and_refuses_invalid_predicates_and_tags(
     );
+    super::hellbent_tests::hand_threshold_round_trips_and_refuses_invalid_values();
+    super::hellbent_tests::source_equipped_round_trips_and_rejects_invalid_predicates();
     super::metalcraft_tests::counted_permanent_conditions_round_trip_with_colors_and_distinct_thresholds();
     super::max_speed_tests::max_speed_condition_round_trips_with_a_distinct_tag();
     super::ascend_tests::blessing_condition_round_trips_and_rejects_permanent_predicates();
@@ -190,10 +192,7 @@ fn two_color_permanent_conditions_round_trip_with_the_new_color_tag() {
 
 #[test]
 fn linked_permanent_conditions_reject_wrong_domains_lanes_and_registry_ids() {
-    let pack = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported pack");
+    let pack = crate::test_packs::supported();
     let catalog = &pack.catalog;
     let (ability, contribution) = catalog
         .abilities
@@ -326,10 +325,7 @@ fn static_selector_color_negation_round_trips(contribution: &StaticContribution)
 
 #[test]
 fn static_selector_supertype_and_negated_color_round_trip_together() {
-    let pack = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported pack");
+    let pack = crate::test_packs::supported();
     let mut catalog = pack.catalog.clone();
     let contribution = catalog
         .abilities
@@ -384,10 +380,7 @@ fn static_selector_supertype_and_negated_color_round_trip_together() {
 
 #[test]
 fn bestow_and_madness_catalog_markers_keep_distinct_costs() {
-    let pack = crate::load_cardpack(include_bytes!(
-        "../../../../fixtures/cardpacks/supported-playtest.vzc"
-    ))
-    .expect("supported pack");
+    let pack = crate::test_packs::slice();
     for bestow in [false, true] {
         let mut catalog = pack.catalog.clone();
         for face in &mut catalog.faces {
@@ -427,15 +420,15 @@ fn bestow_and_madness_catalog_markers_keep_distinct_costs() {
         if bestow {
             face.bestow_cost = Some(face.mana_cost);
         }
-        let bytes = super::super::encode(&catalog, false).expect("encode costs");
-        let base_bytes = super::super::encode_base(&catalog, false).expect("encode inner costs");
+        let bytes = super::super::encode(&catalog, true).expect("encode costs");
+        let base_bytes = super::super::encode_base(&catalog, true).expect("encode inner costs");
         let marker = u32::from_le_bytes(base_bytes[..4].try_into().unwrap());
         assert_eq!(marker, if bestow { 0xCA7A_01A3 } else { 0xCA7A_01A2 });
-        let decoded = super::super::decode(&bytes, false).expect("decode costs");
+        let decoded = super::super::decode(&bytes, true).expect("decode costs");
         assert_eq!(decoded, catalog);
         let mut invalid = base_bytes;
         invalid[4] |= 0x80;
-        assert!(super::super::decode_base(&invalid, false).is_err());
+        assert!(super::super::decode_base(&invalid, true).is_err());
     }
 }
 

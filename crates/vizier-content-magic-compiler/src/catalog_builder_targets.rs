@@ -62,10 +62,14 @@ mod target_union;
 #[path = "catalog_builder_teamwork_targets.rs"]
 mod teamwork;
 
+/// `values` names the program row of each computed bound of the groups, in
+/// order (see `target_values`).
 pub(super) fn target_groups(
     registries: &SemanticRegistries,
     targets: &[crate::TargetSpec],
+    values: &[ProgramId],
 ) -> Result<Vec<TargetGroupDefinition>, CatalogError> {
+    let mut values = values.iter().copied();
     targets
         .iter()
         .map(|target| {
@@ -77,11 +81,14 @@ pub(super) fn target_groups(
                 },
                 minimum: target.minimum,
                 maximum: target.maximum,
-                predicate: target_predicate(registries, &target.predicate)?,
+                predicate: target_predicate_reading(registries, &target.predicate, &mut values)?,
                 distinct: target.distinct,
                 chooser: match target.chooser {
                     crate::TargetChooser::AbilityControllerForEachOpponent => {
                         vizier_content_magic::TargetChooser::AbilityControllerForEachOpponent
+                    }
+                    crate::TargetChooser::AbilityControllerForEachPlayer => {
+                        vizier_content_magic::TargetChooser::AbilityControllerForEachPlayer
                     }
                     crate::TargetChooser::AbilityController => {
                         vizier_content_magic::TargetChooser::AbilityController
@@ -106,9 +113,18 @@ fn activated_source_types(
     Ok(TargetPredicate::ActivatedAbilityFromSourceTypes(card_types))
 }
 
+/// The predicate of a consumer that reads no computed bound.
 pub(super) fn target_predicate(
     registries: &SemanticRegistries,
     predicate: &TargetSpecPredicate,
+) -> Result<TargetPredicate, CatalogError> {
+    target_predicate_reading(registries, predicate, &mut std::iter::empty())
+}
+
+fn target_predicate_reading(
+    registries: &SemanticRegistries,
+    predicate: &TargetSpecPredicate,
+    values: &mut dyn Iterator<Item = ProgramId>,
 ) -> Result<TargetPredicate, CatalogError> {
     if matches!(
         predicate,
@@ -128,22 +144,123 @@ pub(super) fn target_predicate(
     {
         return lowered;
     }
-    lower_standard_target(registries, predicate)
+    lower_standard_target(registries, predicate, values)
+}
+
+/// The values that the predicate of a target reads, by position.
+fn target_inputs(
+    registries: &SemanticRegistries,
+    inputs: &[crate::TargetSpecPredicateInput],
+    values: &mut dyn Iterator<Item = ProgramId>,
+) -> Result<Vec<vizier_content_magic::TargetPredicateInput>, CatalogError> {
+    inputs
+        .iter()
+        .map(|input| {
+            Ok(match input {
+                crate::TargetSpecPredicateInput::Source => {
+                    vizier_content_magic::TargetPredicateInput::Source
+                }
+                crate::TargetSpecPredicateInput::Controller => {
+                    vizier_content_magic::TargetPredicateInput::Controller
+                }
+                crate::TargetSpecPredicateInput::Subtype(subtype) => {
+                    vizier_content_magic::TargetPredicateInput::Subtype(super::registry_id(
+                        &registries.subtypes,
+                        subtype,
+                    )?)
+                }
+                crate::TargetSpecPredicateInput::ChosenX => {
+                    vizier_content_magic::TargetPredicateInput::ChosenX
+                }
+                crate::TargetSpecPredicateInput::DefendingPlayer => {
+                    vizier_content_magic::TargetPredicateInput::DefendingPlayer
+                }
+                crate::TargetSpecPredicateInput::EventObject(number) => {
+                    vizier_content_magic::TargetPredicateInput::EventObject(*number)
+                }
+                crate::TargetSpecPredicateInput::ActivePlayer => {
+                    vizier_content_magic::TargetPredicateInput::ActivePlayer
+                }
+                crate::TargetSpecPredicateInput::SourceSuccessor => {
+                    vizier_content_magic::TargetPredicateInput::SourceSuccessor
+                }
+                crate::TargetSpecPredicateInput::EventPlayer => {
+                    vizier_content_magic::TargetPredicateInput::EventPlayer
+                }
+                crate::TargetSpecPredicateInput::EventAmount => {
+                    vizier_content_magic::TargetPredicateInput::EventAmount
+                }
+                crate::TargetSpecPredicateInput::Counted(value) => {
+                    vizier_content_magic::TargetPredicateInput::Counted {
+                        program: values.next().ok_or(CatalogError::InvalidReference)?,
+                        register: value.register,
+                    }
+                }
+            })
+        })
+        .collect()
 }
 
 fn lower_standard_target(
     registries: &SemanticRegistries,
     predicate: &TargetSpecPredicate,
+    values: &mut dyn Iterator<Item = ProgramId>,
 ) -> Result<TargetPredicate, CatalogError> {
     Ok(match predicate {
-        TargetSpecPredicate::SameController(inner) => {
-            TargetPredicate::SameController(Box::new(target_predicate(registries, inner)?))
+        TargetSpecPredicate::SameController(inner) => TargetPredicate::SameController(Box::new(
+            target_predicate_reading(registries, inner, values)?,
+        )),
+        TargetSpecPredicate::SameOwner(inner) => TargetPredicate::SameOwner(Box::new(
+            target_predicate_reading(registries, inner, values)?,
+        )),
+        TargetSpecPredicate::Related { relation, inner } => {
+            let relation = relation.try_map(|input| {
+                target_inputs(registries, std::slice::from_ref(input), values)?
+                    .pop()
+                    .ok_or(CatalogError::InvalidReference)
+            })?;
+            TargetPredicate::Related {
+                relation,
+                inner: Box::new(target_predicate_reading(registries, inner, values)?),
+            }
         }
+        // The count takes its program row before the inputs of the predicate,
+        // in the order of `computed_bounds`.
+        TargetSpecPredicate::UpToCount { count, inner } => {
+            let count = target_inputs(registries, std::slice::from_ref(count), values)?
+                .pop()
+                .ok_or(CatalogError::InvalidReference)?;
+            TargetPredicate::UpToCount {
+                count,
+                inner: Box::new(target_predicate_reading(registries, inner, values)?),
+            }
+        }
+        TargetSpecPredicate::SpellOrPermanentMatching {
+            spell,
+            permanent,
+            inputs,
+        } => TargetPredicate::SpellOrPermanentMatching {
+            spell: spell.clone(),
+            permanent: permanent.clone(),
+            inputs: target_inputs(registries, inputs, values)?,
+        },
+        TargetSpecPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } => TargetPredicate::ObjectMatching {
+            domain: *domain,
+            predicate: predicate.clone(),
+            inputs: target_inputs(registries, inputs, values)?,
+        },
         TargetSpecPredicate::OpponentPermanentTypes(_)
         | TargetSpecPredicate::GiftConditionalSpellTypes(_)
         | TargetSpecPredicate::TeamworkConditionalManaValue { .. } => {
             unreachable!("gift target handled above")
         }
+        TargetSpecPredicate::PlayerHolding(_) => TargetPredicate::PlayerHolding {
+            program: values.next().ok_or(CatalogError::InvalidReference)?,
+        },
         TargetSpecPredicate::SpellSubtypes(subtypes) => TargetPredicate::SpellSubtypes(
             subtypes
                 .iter()
@@ -152,6 +269,40 @@ fn lower_standard_target(
         ),
         TargetSpecPredicate::SpellCardTypes(card_types) => {
             spell_card_types_predicate(registries, card_types)?
+        }
+        TargetSpecPredicate::StackObject {
+            kinds,
+            spell_types,
+            sole,
+            controller,
+            source_types,
+            matching,
+        } => {
+            let sorted = |names: &[String]| {
+                let mut types = names
+                    .iter()
+                    .map(|card_type| registry_id(&registries.card_types, card_type))
+                    .collect::<Result<Vec<_>, _>>()?;
+                types.sort_by_key(|card_type| card_type.index());
+                types.dedup();
+                Ok::<_, CatalogError>(types)
+            };
+            TargetPredicate::StackObject(vizier_content_magic::StackObjectTarget {
+                kinds: *kinds,
+                spell_types: sorted(spell_types)?,
+                sole: *sole,
+                controller: *controller,
+                source_types: sorted(source_types)?,
+                matching: matching
+                    .as_ref()
+                    .map(|matching| {
+                        Ok::<_, CatalogError>(vizier_content_magic::SelectionPredicateDefinition {
+                            predicate: matching.predicate.clone(),
+                            inputs: target_inputs(registries, &matching.inputs, values)?,
+                        })
+                    })
+                    .transpose()?,
+            })
         }
         TargetSpecPredicate::SpellCardTypesControlledBySourceController(card_types) => {
             controlled_spell::lower(registries, card_types)?
@@ -354,7 +505,9 @@ fn lower_standard_target(
         TargetSpecPredicate::ObjectNumericComparison(comparison) => {
             numeric::target(registries, comparison)?
         }
-        TargetSpecPredicate::SpellColor(color) => TargetPredicate::SpellColors(vec![*color]),
+        TargetSpecPredicate::SpellColors(colors) => {
+            TargetPredicate::SpellColors(distinct_colors(colors)?)
+        }
         TargetSpecPredicate::SpellOrPermanentColor(color) => {
             TargetPredicate::SpellOrPermanentColors(vec![*color])
         }
@@ -372,6 +525,9 @@ fn plain_target_predicate(predicate: &TargetSpecPredicate) -> Option<TargetPredi
     Some(match predicate {
         TargetSpecPredicate::SourceControllerLibraryCardWithSourceManaValue => {
             TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+        }
+        TargetSpecPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
+            TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue
         }
         TargetSpecPredicate::ActivatedOrTriggeredAbility => {
             TargetPredicate::ActivatedOrTriggeredAbility

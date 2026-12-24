@@ -1,0 +1,166 @@
+//! The operands of `ChangeSpell`: the changes and the next spell they await.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::program_predicate::{decode_predicate, encode_predicate};
+use crate::program_tags::unknown;
+use crate::{CodecError, Decoder, Encoder, encode_vec};
+use vizier_rules::{
+    CastOrigin, CounterKind, NextSpell, ProhibitedPlayers, SpellAbility, SpellAffinity,
+    SpellChange, SpellFrequency, StandingSpan, StandingSpells,
+};
+
+pub(super) fn encode_next_spell<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    next: Option<&NextSpell>,
+) -> Result<(), E> {
+    encoder.option(next, |encoder, next| {
+        encoder.option(next.predicate.as_ref(), |encoder, predicate| {
+            encode_predicate(encoder, predicate)
+        })?;
+        // A tag above the two Boolean values marks a static rule, so the
+        // bytes of an awaiting effect do not change.
+        if let Some(standing) = next.standing {
+            encoder.u8(standing.span.tag());
+            encoder.u8(standing.players.tag());
+            encoder.u8(standing.frequency.tag());
+            encoder.u8(standing.origin.map_or(0, CastOrigin::tag));
+        } else {
+            encoder.bool(next.this_turn);
+        }
+        Ok(())
+    })
+}
+
+pub(super) fn decode_next_spell<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<Option<NextSpell>, E> {
+    decoder.option(|decoder| {
+        let predicate = decoder.option(decode_predicate)?;
+        let (this_turn, standing) = match decoder.u8()? {
+            0 => (false, None),
+            1 => (true, None),
+            tag @ 2..=4 => {
+                let span = StandingSpan::from_tag(tag)
+                    .ok_or_else(|| unknown::<E>("next_spell_span", tag))?;
+                let players = decoder.u8()?;
+                let frequency = decoder.u8()?;
+                let origin = match decoder.u8()? {
+                    0 => None,
+                    tag => Some(
+                        CastOrigin::from_tag(tag)
+                            .ok_or_else(|| unknown::<E>("spell_origin", tag))?,
+                    ),
+                };
+                (
+                    false,
+                    Some(StandingSpells {
+                        players: ProhibitedPlayers::from_tag(players)
+                            .ok_or_else(|| unknown::<E>("spell_rule_players", players))?,
+                        frequency: SpellFrequency::from_tag(frequency)
+                            .ok_or_else(|| unknown::<E>("spell_frequency", frequency))?,
+                        origin,
+                        span,
+                    }),
+                )
+            }
+            tag => return Err(unknown::<E>("next_spell_span", tag)),
+        };
+        Ok(NextSpell {
+            predicate,
+            this_turn,
+            standing,
+        })
+    })
+}
+
+pub(super) fn encode_spell_changes<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    changes: &[SpellChange],
+) -> Result<(), E> {
+    encode_vec(encoder, changes, |encoder, change| {
+        encoder.u8(change.tag());
+        match change {
+            SpellChange::CantBeCountered
+            | SpellChange::AsThoughFlash
+            | SpellChange::EntersTapped
+            | SpellChange::ReduceGenericRead => {}
+            SpellChange::ReduceGeneric(amount) | SpellChange::IncreaseGeneric(amount) => {
+                encoder.u32(*amount);
+            }
+            SpellChange::EntersWithCounters { kind, count } => {
+                encoder.u8(kind.tag());
+                encoder.u16(*count);
+            }
+            SpellChange::GrantAbility(ability) => encode_spell_ability(encoder, ability)?,
+        }
+        Ok(())
+    })
+}
+
+fn encode_spell_ability<E: From<CodecError>>(
+    encoder: &mut Encoder<E>,
+    ability: &SpellAbility,
+) -> Result<(), E> {
+    encoder.u8(ability.tag());
+    match ability {
+        SpellAbility::Affinity(quality) => {
+            encoder.u8(quality.tag());
+            match quality {
+                SpellAffinity::PermanentType(bit) => encoder.u8(*bit),
+                SpellAffinity::Subtype(name) => encoder.string(name)?,
+                SpellAffinity::Tokens => {}
+            }
+        }
+        SpellAbility::Convoke
+        | SpellAbility::Improvise
+        | SpellAbility::Undaunted
+        | SpellAbility::Cascade
+        | SpellAbility::Storm
+        | SpellAbility::Delve => {}
+    }
+    Ok(())
+}
+
+fn decode_spell_ability<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<SpellAbility, E> {
+    Ok(match decoder.u8()? {
+        1 => SpellAbility::Convoke,
+        2 => SpellAbility::Improvise,
+        3 => SpellAbility::Undaunted,
+        4 => SpellAbility::Affinity(match decoder.u8()? {
+            1 => SpellAffinity::PermanentType(decoder.u8()?),
+            2 => SpellAffinity::Subtype(decoder.string()?),
+            3 => SpellAffinity::Tokens,
+            tag => return Err(unknown::<E>("spell_affinity", tag)),
+        }),
+        5 => SpellAbility::Cascade,
+        6 => SpellAbility::Storm,
+        7 => SpellAbility::Delve,
+        tag => return Err(unknown::<E>("spell_ability", tag)),
+    })
+}
+
+pub(super) fn decode_spell_change<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+) -> Result<SpellChange, E> {
+    Ok(match decoder.u8()? {
+        1 => SpellChange::CantBeCountered,
+        2 => SpellChange::ReduceGeneric(decoder.u32()?),
+        3 => SpellChange::IncreaseGeneric(decoder.u32()?),
+        4 => {
+            let tag = decoder.u8()?;
+            SpellChange::EntersWithCounters {
+                kind: CounterKind::from_runtime_tag(i64::from(tag))
+                    .ok_or_else(|| unknown::<E>("counter_kind", tag))?,
+                count: decoder.u16()?,
+            }
+        }
+        5 => SpellChange::GrantAbility(decode_spell_ability(decoder)?),
+        6 => SpellChange::AsThoughFlash,
+        7 => SpellChange::EntersTapped,
+        8 => SpellChange::ReduceGenericRead,
+        tag => return Err(unknown::<E>("spell_change", tag)),
+    })
+}

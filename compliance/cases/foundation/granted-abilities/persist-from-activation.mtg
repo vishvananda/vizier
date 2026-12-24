@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.granted_abilities.persist_from_activation";
+case = "An activated ability gives persist and the creature returns with a minus counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "persist", "persistence:granted-abilities-persist-from-activation"];
+covers = ["603.4", "603.10a", "611.2c", "702.79a"];
+
+state {
+  card oracle "30572dd1-c982-4872-9f35-a91ed8b238f7" as $skulkin { owner = A; controller = A; zone = battlefield; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  mana A = { black: 5 };
+}
+
+actions {
+  A activate $skulkin ability printed 1 targeting $bears;
+  A cast $murder targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

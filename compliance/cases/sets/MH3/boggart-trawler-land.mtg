@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.boggart-trawler-land";
+case = "Paying three life, the land enters untapped and pays for a spell with its mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Boggart Trawler // Boggart Bog"];
+covers = ["614.1c", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "727f3201-1cfc-4ab2-9dfe-be4f7251f42f" as $card { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+  A choose for $card choice 0 = 2;
+  A cast $s;
+}

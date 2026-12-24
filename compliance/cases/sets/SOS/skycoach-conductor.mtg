@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.SOS.skycoach-conductor";
+case = "Flash Conductor enters prepared on the opposing turn, All Aboard returns the Bears to its owner, and the Conductor survives Fault Line and attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Skycoach Conductor // All Aboard"];
+covers = ["702.8a", "702.9a", "702.20b", "400.7", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "788d3cfa-7706-4728-9c48-cf7bc963d002" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $spare; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bspare; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $l1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $l2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $l3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $l4 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast prepared $card targeting $bear;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 2; };
+  A attack [$card] at B;
+}

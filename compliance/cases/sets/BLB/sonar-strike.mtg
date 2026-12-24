@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.sonar-strike";
+case = "It deals four damage to a tapped creature and a caster with a Bat gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sonar Strike"];
+covers = ["115.1a", "120.3e", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d8c582bc-47de-47ec-8bf9-b2c848e27ab8" as $card { owner = A; zone = hand; }
+  card oracle "552dcf9f-ff4a-4057-a93e-62f5527050c9" as $bat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $c { tapped = true; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $c;
+}

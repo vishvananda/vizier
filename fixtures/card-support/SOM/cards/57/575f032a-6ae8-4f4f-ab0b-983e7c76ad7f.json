@@ -5,8 +5,15 @@
   "collector_numbers": [
     "156"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.two_colors",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.SOM.glint-hawk-idol",
+    "set.SOM.glint-hawk-idol-activate",
+    "set.SOM.glint-hawk-idol-ground"
+  ]
 }

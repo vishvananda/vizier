@@ -19,6 +19,8 @@ mod exile_return;
 mod meld;
 #[path = "command_initial_reveal.rs"]
 mod reveal;
+#[path = "command_reveal_continuity.rs"]
+mod reveal_continuity;
 
 impl super::MagicEngine {
     /// Advance a payment quote without running state-based actions or exposing
@@ -63,6 +65,7 @@ impl super::MagicEngine {
                 source,
                 initial_prefixes: Vec::new(),
                 initial: InitialPlan {
+                    lifelink: Vec::new(),
                     mutations: vec![
                         InitialMutation::Events(mutations),
                         InitialMutation::CompleteOpeningRound,
@@ -209,28 +212,27 @@ impl super::MagicEngine {
 
 pub(in crate::game) fn initial_mutations(plan: BoundaryPlan) -> InitialPlan {
     let mana_activations = plan.mana_activations;
+    let lifelink = plan.lifelink.unwrap_or_default();
+    let mut reveal_batches = reveal_continuity::Batches::new(
+        plan.reveal_grants,
+        [&plan.before, &plan.middle, &plan.post_middle, &plan.after],
+    );
     let mut initial = plan.payment_prefix;
-    if !plan.before.is_empty() {
-        initial.push(InitialMutation::Events(plan.before));
-    }
+    reveal_batches.append(&mut initial, plan.before);
     initial.extend(
         plan.before_zone_change_batches
             .into_iter()
             .filter(|requests| !requests.is_empty())
             .map(InitialMutation::ZoneChanges),
     );
-    if !plan.middle.is_empty() {
-        initial.push(InitialMutation::Events(plan.middle));
-    }
+    reveal_batches.append(&mut initial, plan.middle);
     initial.extend(
         plan.middle_zone_change_batches
             .into_iter()
             .filter(|requests| !requests.is_empty())
             .map(InitialMutation::ZoneChanges),
     );
-    if !plan.post_middle.is_empty() {
-        initial.push(InitialMutation::Events(plan.post_middle));
-    }
+    reveal_batches.append(&mut initial, plan.post_middle);
     initial.extend(
         plan.conditional_zone_moves
             .into_iter()
@@ -261,10 +263,9 @@ pub(in crate::game) fn initial_mutations(plan: BoundaryPlan) -> InitialPlan {
             .into_iter()
             .map(InitialMutation::Library),
     );
-    if !plan.after.is_empty() {
-        initial.push(InitialMutation::Events(plan.after));
-    }
+    reveal_batches.append(&mut initial, plan.after);
     InitialPlan {
+        lifelink,
         mutations: initial,
         mana_activations,
     }
@@ -286,9 +287,14 @@ pub(super) fn stage_initial_mutations(
         cause,
         initial,
         Vec::new(),
+        Vec::new(),
     )
 }
 
+#[expect(
+    clippy::too_many_arguments,
+    reason = "each argument is one part of the staged command"
+)]
 pub(super) fn stage_initial_mutations_with_buffer(
     transaction: &mut EventTransaction<'_>,
     queries: RulesEnvironment<'_>,
@@ -297,6 +303,7 @@ pub(super) fn stage_initial_mutations_with_buffer(
     cause: CauseRef,
     initial: Vec<InitialMutation>,
     mut events: Vec<CommittedEvent>,
+    lifelink: Vec<crate::game::damage_life_gain::PlannedLifelink>,
 ) -> Result<StagedInitial, EngineFault> {
     debug_assert!(events.is_empty());
     let mut context = initial_context(
@@ -305,6 +312,7 @@ pub(super) fn stage_initial_mutations_with_buffer(
         source,
         planned_player_designations(&initial),
     );
+    context.lifelink = lifelink;
     let mut cause = cause;
     let mut parent = match cause {
         CauseRef::Event(event) => Some(event),
@@ -314,8 +322,32 @@ pub(super) fn stage_initial_mutations_with_buffer(
     let mut priority_holder = None;
     let mut turn_start_marker_seen = false;
     let mut initial = VecDeque::from(initial);
+    let mut disclosed = Vec::new();
     while let Some(mutation) = initial.pop_front() {
+        if !matches!(
+            &mutation,
+            InitialMutation::RevealKnowledge(_) | InitialMutation::ZoneChanges(_)
+        ) {
+            disclosed.clear();
+        }
         let mut staged = match mutation {
+            InitialMutation::RevealKnowledge(mutations) => {
+                reveal_continuity::record(
+                    transaction.state(),
+                    context.queries,
+                    &mut disclosed,
+                    &mutations,
+                )?;
+                stage_boundary_events_with_buffer(
+                    transaction,
+                    &mut context,
+                    cause,
+                    parent,
+                    mutations,
+                    std::mem::take(&mut events),
+                    None,
+                )?
+            }
             InitialMutation::Events(mutations) => stage_boundary_events_with_buffer(
                 transaction,
                 &mut context,
@@ -342,7 +374,11 @@ pub(super) fn stage_initial_mutations_with_buffer(
                 stage_random_discard(transaction, &mut context, cause, parent, &instruction)?
             }
             InitialMutation::ZoneChanges(requests) => {
-                stage_zone_changes(transaction, &mut context, cause, parent, &requests)?
+                let disclosed = std::mem::take(&mut disclosed);
+                let mut staged =
+                    stage_zone_changes(transaction, &mut context, cause, parent, &requests)?;
+                reveal_continuity::follow(transaction, &mut context, &mut staged, &disclosed)?;
+                staged
             }
             InitialMutation::ConditionalZoneMove(plan) => stage_conditional_zone_move(
                 transaction,
@@ -671,6 +707,7 @@ fn initial_context<'a>(
         source,
         deferred_life_losses: planned_designations.then(Vec::new),
         control_changes: Some(crate::game::control_continuity::Pending::new()),
+        lifelink: Vec::new(),
     }
 }
 
@@ -758,7 +795,8 @@ fn conditional_zone_move_followups(
     followups
         .into_iter()
         .filter_map(|followup| match followup {
-            ConditionalZoneMoveFollowup::EnterAttacking(entry) => {
+            ConditionalZoneMoveFollowup::EnterAttacking(entry)
+            | ConditionalZoneMoveFollowup::EnterAttackingChosen(entry) => {
                 Some(InitialMutation::EnterAttacking { target, entry })
             }
             ConditionalZoneMoveFollowup::ReturnTransformed { controller } => {

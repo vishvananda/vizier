@@ -8,6 +8,9 @@ tags = ["set:BRO", "Bitter Reunion", "optional", "discard", "draw", "sacrifice",
 covers = ["603.6a", "701.9a", "121.1", "611.2a", "611.2c", "702.10a", "514.2"];
 
 state {
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   card "Viridian Longbow" as $longbow { owner = A; controller = A; zone = battlefield; }
   card "Jandor's Saddlebags" as $saddlebags { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }

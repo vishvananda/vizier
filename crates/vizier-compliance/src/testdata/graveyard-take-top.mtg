@@ -1,0 +1,16 @@
+compliance = 3;
+id = "foundation.graveyard_take_top";
+case = "Soldevi Digger moves the top graveyard card to the bottom of its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "graveyard-order"];
+covers = ["400.7", "401.2", "404.2"];
+state {
+  card "Soldevi Digger" as $digger { owner = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+  zone A.graveyard bottom_to_top { card "Mountain" as $lower; card "Island" as $upper; }
+  zone B.graveyard bottom_to_top { card "Forest" as $other; }
+  zone A.library bottom_to_top { card "Plains" as $kept; }
+}
+actions { A activate $digger ability printed 1; }

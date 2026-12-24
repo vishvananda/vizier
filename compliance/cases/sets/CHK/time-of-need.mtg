@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.time-of-need";
+case = "Time of Need finds a legendary creature but neither a nonlegendary creature nor a legendary planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Time of Need"];
+covers = ["701.23a", "205.4a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "4f2adfd0-c8ab-4bcc-ae55-cb0e798aec7f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = library; }
+  card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $mj { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

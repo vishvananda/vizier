@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KLD.riparian-tiger-declined";
+case = "Riparian Tiger gets no bonus when its controller does not pay the energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Riparian Tiger"];
+covers = ["603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 2}; }
+  card oracle "dbb6b7f0-33fd-4530-a621-114148fb3929" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

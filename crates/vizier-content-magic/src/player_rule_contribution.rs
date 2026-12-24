@@ -1,0 +1,225 @@
+//! The contribution of a player rule that a resolving spell or ability
+//! creates (rules 608.2c, 611.2a and 611.2c). The program is the static rule
+//! itself, read for one player whom the effect fixes as it is created: "you"
+//! and "your opponents" in the rule are relative to that player. Its one
+//! capture names the player and keeps the contribution with its own creation.
+//!
+//! The builder and the decoder are one pair, so the compiler can create only
+//! a rule that the engine reads for a fixed player.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_rules::{
+    CaptureKind, CaptureSpec, Operation, Program, ProgramKind, ProhibitedAct, Register, ValueType,
+};
+
+use crate::static_play_permission::lasts_without_a_source;
+use crate::{
+    StaticLandPlayPermission, StaticRestriction, decode_static_land_play_permission,
+    decode_static_play_permissions, decode_static_restriction, has_static_play_permission,
+};
+
+/// A rule about players that a resolution fixes for some of them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PlayerRuleContribution {
+    /// A rule that the reader of live restrictions returns.
+    Restriction(StaticRestriction),
+    /// More land plays in each of the player's turns (rule 305.2).
+    LandPlays(StaticLandPlayPermission),
+    /// A permission to play cards of the player's graveyard, which the reader
+    /// of play permissions returns (rule 601.3).
+    Play,
+}
+
+/// Whether the engine answers this restriction for a fixed player. Such a
+/// rule reads nothing of the permanent that states it.
+fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
+    if let StaticRestriction::Prohibition { act, .. } = restriction {
+        return match act {
+            ProhibitedAct::CastSpell(_)
+            | ProhibitedAct::CastSpellOutsideSorceryTiming(_)
+            | ProhibitedAct::CastSpellOutsideOwnTurn(_)
+            | ProhibitedAct::Activate(_, Some(_))
+            | ProhibitedAct::LiftActivationLimit(..)
+            | ProhibitedAct::CastAnotherSpell(_)
+            | ProhibitedAct::GainLife(_)
+            | ProhibitedAct::LoseGame(_)
+            | ProhibitedAct::WinGame(_)
+            | ProhibitedAct::PlayLand(_) => true,
+            ProhibitedAct::BlockAffected
+            | ProhibitedAct::Block
+            | ProhibitedAct::BlockByAffected
+            | ProhibitedAct::RequireBlockBy { .. }
+            | ProhibitedAct::ByPlayer(_)
+            | ProhibitedAct::BeTargeted(_)
+            | ProhibitedAct::UntapStep
+            | ProhibitedAct::EntersUntapped
+            | ProhibitedAct::EntersUntappedUnderOpponent
+            | ProhibitedAct::CounterSpell(_)
+            | ProhibitedAct::Activate(_, None)
+            | ProhibitedAct::Crew
+            | ProhibitedAct::Live(..)
+            | ProhibitedAct::LegendRule
+            | ProhibitedAct::DamageRemoval
+            | ProhibitedAct::EvasionOfRecipient(_)
+            | ProhibitedAct::EvasionAgainstRecipient(_)
+            | ProhibitedAct::UntapInOtherSteps
+            | ProhibitedAct::Change(_)
+            | ProhibitedAct::PaysWithToughness(_)
+            | ProhibitedAct::SpendAsAny(..)
+            | ProhibitedAct::RequireTwoBlockers
+            | ProhibitedAct::AttackedAtMost(_)
+            | ProhibitedAct::DeclaredAtMost(_)
+            | ProhibitedAct::ReplaceCount
+            | ProhibitedAct::MayExert
+            | ProhibitedAct::DemandsAttack { .. } => false,
+        };
+    }
+    matches!(
+        restriction,
+        StaticRestriction::PlayersCantGainLife
+            | StaticRestriction::PlayersCantPlayLands
+            | StaticRestriction::ControllerHasHexproof
+            | StaticRestriction::ControllerHasShroud
+            | StaticRestriction::GraveyardCardsCantBeTargeted
+            | StaticRestriction::KeepsUnspentMana { .. }
+            | StaticRestriction::UnspentManaBecomes { .. }
+            | StaticRestriction::CantLoseForLifeTotal
+            | StaticRestriction::MaximumHandSize { .. }
+            | StaticRestriction::SpellRule { .. }
+            | StaticRestriction::SpellLimitPerTurn { .. }
+            | StaticRestriction::PermanentsEnterTapped
+            | StaticRestriction::PermanentTypesEnterTapped { .. }
+            | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+    )
+}
+
+/// The rule that a program without captures states.
+fn rule(program: &Program) -> Option<PlayerRuleContribution> {
+    if has_static_play_permission(program) {
+        return decode_static_play_permissions(program)
+            .filter(|rows| lasts_without_a_source(rows))
+            .map(|_| PlayerRuleContribution::Play);
+    }
+    if let Ok(permission) = decode_static_land_play_permission(program) {
+        return match permission {
+            StaticLandPlayPermission::Additional(_) | StaticLandPlayPermission::Unlimited => {
+                Some(PlayerRuleContribution::LandPlays(permission))
+            }
+            // A zone permission is a different owner's rule.
+            StaticLandPlayPermission::FromGraveyard => None,
+        };
+    }
+    decode_static_restriction(program)
+        .ok()
+        .filter(read_for_a_fixed_player)
+        .map(PlayerRuleContribution::Restriction)
+}
+
+fn player_capture(tag: u16) -> CaptureSpec {
+    CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type: ValueType::Target,
+    }
+}
+
+/// The contribution that creates the static rule `program` for the player who
+/// is captured under `tag`. `None` is a rule that the engine cannot read for
+/// a fixed player, or one that reads its source.
+#[must_use]
+pub fn player_rule_contribution(program: &Program, tag: u16) -> Option<Program> {
+    if !program.parameters.is_empty() || !program.captures.is_empty() {
+        return None;
+    }
+    rule(program)?;
+    let mut contribution = program.clone();
+    let end = contribution.operations.pop()?;
+    // Each operation defines at most one register, so this index is free.
+    let out = Register::new(
+        u16::try_from(program.operations.len()).ok()?,
+        ValueType::Target,
+    );
+    contribution.operations.push(Operation::LoadCapture {
+        out,
+        capture_tag: tag,
+    });
+    contribution.operations.push(end);
+    contribution.captures.push(player_capture(tag));
+    Some(contribution)
+}
+
+/// The capture tag and the rule of a player rule contribution.
+#[must_use]
+pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, PlayerRuleContribution)> {
+    let [capture] = program.captures.as_slice() else {
+        return None;
+    };
+    if program.kind != ProgramKind::ContinuousContribution
+        || !program.parameters.is_empty()
+        || *capture != player_capture(capture.tag)
+    {
+        return None;
+    }
+    let [
+        operations @ ..,
+        Operation::LoadCapture { out, capture_tag },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if *capture_tag != capture.tag || out.value_type != ValueType::Target {
+        return None;
+    }
+    let mut stated = program.clone();
+    stated.captures.clear();
+    stated.operations = operations.to_vec();
+    stated.operations.push(Operation::Return);
+    Some((capture.tag, rule(&stated)?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vizier_rules::{ProhibitedPlayers, RestrictionKind};
+
+    fn statement(operations: Vec<Operation>) -> Program {
+        let mut program = Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::ContinuousContribution,
+            parameters: Vec::new(),
+            captures: Vec::new(),
+            required_capabilities: std::collections::BTreeSet::new(),
+            operations,
+        };
+        program.operations.push(Operation::Return);
+        program
+    }
+
+    #[test]
+    fn a_prohibition_keeps_its_rule_in_the_contribution() {
+        let program = statement(vec![Operation::EmitProhibition {
+            act: ProhibitedAct::PlayLand(ProhibitedPlayers::Controller),
+            predicate: None,
+            inputs: Vec::new(),
+        }]);
+        let contribution = player_rule_contribution(&program, 0).expect("contribution");
+        assert!(matches!(
+            decode_player_rule_contribution(&contribution),
+            Some((0, PlayerRuleContribution::Restriction(_)))
+        ));
+        assert!(decode_static_restriction(&contribution).is_err());
+        assert!(decode_player_rule_contribution(&program).is_none());
+    }
+
+    #[test]
+    fn a_rule_about_a_permanent_has_no_contribution() {
+        let program = statement(vec![Operation::EmitRestriction {
+            kind: RestrictionKind::PlayersSkipUntapSteps,
+            inputs: Vec::new(),
+        }]);
+        assert!(player_rule_contribution(&program, 0).is_none());
+    }
+}

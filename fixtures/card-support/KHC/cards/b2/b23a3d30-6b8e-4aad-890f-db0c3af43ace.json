@@ -5,8 +5,18 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.2X2.flickerwisp",
+    "set.2X2.flickerwisp-ground-block",
+    "set.2X2.flickerwisp-ground-no-block",
+    "set.2X2.flickerwisp-other-target",
+    "set.2X2.flickerwisp-returns",
+    "set.2X2.flickerwisp-self"
+  ]
 }

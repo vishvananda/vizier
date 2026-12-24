@@ -215,7 +215,7 @@ fn permissions_restrictions_and_deficits_preserve_provenance() {
     let payment = spend_mana(
         &[mana.clone()],
         &costs,
-        &ManaSpendKind::Spell(vec![card_type]),
+        &ManaSpendKind::Spell(vec![card_type].into()),
         &permissions,
         crate::game::mana::UnlimitedMana::default(),
     )

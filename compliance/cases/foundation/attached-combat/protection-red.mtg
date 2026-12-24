@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.attached-combat.protection-red";
+case = "A red blocker is outside both granted protection colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "parsed-oracle", "aura", "combat", "protection"];
+covers = ["303.4", "509.1b", "611.3b", "702.16a", "702.16f", "702.16g"];
+
+state {
+  mana A = { white: 1 };
+  card "Runeclaw Bear" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Falkenrath Reaver" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast "Shield of Duty and Reason" as $aura targeting $attacker;
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

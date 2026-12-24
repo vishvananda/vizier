@@ -93,10 +93,12 @@ fn reject_group_answer(source: &str, actions: &str) {
     let parsed = parse_input(&source, "invalid-scry-answer.mtg").unwrap();
     let pack = compiler().compile_fixture(&parsed).unwrap();
     let input = elaborate_input(parsed, &pack).unwrap();
-    let error = execute_fixture(build_fixture(&input, pack).unwrap(), &input)
-        .err()
-        .expect("invalid group answer");
-    assert_eq!(error.kind(), crate::ComplianceErrorKind::Invalid);
+    let result = execute_fixture(build_fixture(&input, pack).unwrap(), &input).unwrap();
+    assert_eq!(result.report.category, CaseCategory::Illegal);
+    assert_eq!(
+        result.report.diagnostic.as_deref(),
+        Some("object-group answer is outside the pending choice")
+    );
 }
 
 fn facts(output: &str, expected: &[&str]) {

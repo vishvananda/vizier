@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LEG.livonya-silone-walk";
+case = "Livonya Silone cannot be blocked while the defending player has a legendary land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Livonya Silone"];
+covers = ["702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "57f2aa02-f5f3-42a5-939d-5cc94200951e" as $silone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53d6113d-acdb-4754-9641-f7991a96c7b9" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53d6113d-acdb-4754-9641-f7991a96c7b9" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$silone] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $silone];
+}

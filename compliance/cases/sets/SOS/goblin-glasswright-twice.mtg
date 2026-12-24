@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.goblin-glasswright-twice";
+case = "The copy of Craft with Pride can be cast only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Goblin Glasswright // Craft with Pride"];
+covers = ["722.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 1 };
+  mana B = {};
+  card oracle "23c3de07-8aa2-48e9-848c-50b5a40bd133" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A cast prepared $card;
+}

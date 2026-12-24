@@ -552,6 +552,22 @@ fn decode_subtypes(mut operations: &[Operation]) -> Option<(Option<SubtypeFilter
     Some((Some(SubtypeFilter::AnyOf(names)), rest))
 }
 
+/// The announced player searches their own library, so that player makes the
+/// choices of the search (rule 701.23). An optional resolution of this shape
+/// is that player's decision (rule 603.5).
+#[must_use]
+pub fn announced_player_searches(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    program: &Program,
+) -> bool {
+    ability.targets.len() == 1
+        && decode(catalog, program).is_some_and(|search| {
+            search.players.target == Some(search.players.chooser)
+                && search.players.owner == search.players.chooser
+        })
+}
+
 /// Recognize an optional source-entry search with an in-program private choice.
 #[must_use]
 pub fn supports_optional(
@@ -564,10 +580,13 @@ pub fn supports_optional(
         && ability
             .traits
             .contains(&crate::AbilityTrait::OptionalResolution)
-        && ability.targets.is_empty()
         && ability
             .trigger
             .as_deref()
             .is_some_and(crate::card_shape::is_source_entry_trigger)
-        && decode(catalog, program).is_some()
+        && if ability.targets.is_empty() {
+            decode(catalog, program).is_some()
+        } else {
+            announced_player_searches(catalog, ability, program)
+        }
 }

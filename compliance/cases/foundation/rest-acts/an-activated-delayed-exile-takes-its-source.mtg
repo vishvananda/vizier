@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rest_acts.an_activated_delayed_exile_takes_its_source";
+case = "Dark Maze is exiled at the next end step after its ability was activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts", "persistence:rest-acts-an-activated-delayed-exile-takes-its-source"];
+covers = ["603.7", "603.7c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "44c65424-9c44-4bd8-9022-7ef5bb5b898e" as $maze { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $maze ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

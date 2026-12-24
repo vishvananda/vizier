@@ -55,6 +55,7 @@ fn player(value: &SemanticPlayerState) -> Wired<proto::Player> {
             turn: Some(encode_turn_id(ids::turn(usage.turn))),
             lands_played: usage.lands_played.get(),
             cards_drawn: usage.cards_drawn.get(),
+            drew_in_draw_step: usage.drew_in_draw_step,
             spells_cast: usage.spells_cast.get(),
             previous_turn_spells_cast: usage.previous_turn_spells_cast.get(),
             nonhand_spells_cast: usage.nonhand_spells_cast.get(),
@@ -139,6 +140,7 @@ fn semantic_player(value: proto::Player, pack: &CardPack) -> Wired<SemanticPlaye
             turn: ids::semantic_turn(turn),
             lands_played: usage.lands_played.into(),
             cards_drawn: usage.cards_drawn.into(),
+            drew_in_draw_step: usage.drew_in_draw_step,
             spells_cast: usage.spells_cast.into(),
             previous_turn_spells_cast: usage.previous_turn_spells_cast.into(),
             nonhand_spells_cast: usage.nonhand_spells_cast.into(),
@@ -162,7 +164,12 @@ fn validate_graph_for_encoding(value: &SemanticReferenceGraph) -> Wired<()> {
         .map_err(|_| invalid("graph.library_cast_sources"))?;
     foretell::validate(value)?;
     legend_rule::validate_bindings(value)?;
-    value.validate_effect_copy_entry().map_err(topology::validation_error)?;
+    value
+        .validate_effect_copy_entry()
+        .map_err(topology::validation_error)?;
+    value
+        .validate_entry_selection()
+        .map_err(topology::validation_error)?;
     value
         .validate_retained_source_candidates()
         .map_err(topology::validation_error)?;

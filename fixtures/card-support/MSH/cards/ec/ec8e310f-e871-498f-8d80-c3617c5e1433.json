@@ -6,8 +6,16 @@
     "199",
     "416"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MSH.absorbing-man",
+    "set.MSH.absorbing-man-copy",
+    "set.MSH.absorbing-man-enchantment",
+    "set.MSH.absorbing-man-land"
+  ]
 }

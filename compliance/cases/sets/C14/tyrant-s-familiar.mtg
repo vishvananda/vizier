@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C14.tyrant-s-familiar";
+case = "With its commander, Tyrant's Familiar is a 7/7 with haste and flying that deals 7 damage to a creature of the defending player when it attacks.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Tyrant's Familiar"];
+covers = ["903.3", "613.4c", "702.10b", "702.9b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "63394e24-a456-4cc6-9885-8c62447b050a" as $card { owner = A; zone = hand; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $leader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  commander = A;}
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  counters = {"+1/+1": 2};}
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $lure targeting $card;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

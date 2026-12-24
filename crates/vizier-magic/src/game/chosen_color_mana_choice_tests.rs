@@ -18,7 +18,7 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
     ] {
         let source = serde_json::json!({
             "oracle_id": ID, "name": "Generic Output Source", "layout": "normal",
-            "type_line": "Artifact", "oracle_text": format!("{{T}}: Add {{{symbol}}} or one mana of the chosen color."),
+            "type_line": "Artifact", "oracle_text": format!("As this artifact enters, choose a color.\n{{T}}: Add {{{symbol}}} or one mana of the chosen color."),
         });
         let (mut engine, _, _, objects, _) = setup_battlefield(
             MatchId(*b"recorded-choice-"),
@@ -47,7 +47,7 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
                 Color::Red => ManaKind::Red,
                 Color::Green => ManaKind::Green,
             });
-            let options = engine.effective_mana_ability_kind_choices(objects[0], 0);
+            let options = engine.effective_mana_ability_kind_choices(objects[0], 1);
             assert_eq!(
                 options.len(),
                 if chosen.is_some_and(|color| color != fixed) {
@@ -65,12 +65,12 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
                 ManaKind::Colorless,
             ] {
                 let allowed = kind == fixed || chosen == Some(kind);
-                assert_eq!(options.contains(&kind), allowed);
+                assert_eq!(options.contains(&kind.into()), allowed);
                 let units = engine
                     .checked_mana_units(ManaAbilityActivation {
                         source: objects[0],
-                        ability_ordinal: 0,
-                        mana_kind: Some(kind),
+                        ability_ordinal: 1,
+                        mana_kind: Some(kind.into()),
                         sacrifice: None,
                         counters_removed: None,
                     })
@@ -81,8 +81,8 @@ pub(crate) fn fixed_and_recorded_choices_offer_only_current_source_outputs() {
                 }
             }
             assert_eq!(
-                engine.effective_mana_ability_kind_choices(objects[1], 0),
-                vec![fixed]
+                engine.effective_mana_ability_kind_choices(objects[1], 1),
+                vec![fixed.into()]
             );
         }
     }

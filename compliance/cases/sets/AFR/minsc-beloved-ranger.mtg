@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFR.minsc-beloved-ranger";
+case = "Minsc makes Boo, which becomes a 4/4 Giant and attacks at once with trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Minsc, Beloved Ranger"];
+covers = ["603.6a", "111.1", "613.4b", "702.19b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2cd10c6c-f946-457e-9175-92501322f7a5" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 choosing { target_group 1 = [$created_token_1]; variable x = 4; };
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$bear: 2, B: 2];
+}

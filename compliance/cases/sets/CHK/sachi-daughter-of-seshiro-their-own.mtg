@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CHK.sachi-daughter-of-seshiro-their-own";
+case = "A Shaman of B uses its printed mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Sachi, Daughter of Seshiro"];
+covers = ["605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d7969b0-193b-4da0-a9eb-bd1c98016ee1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "7af786a0-0851-4f87-ad0d-36b40527700c" as $theirsnake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "389a9d46-d3fb-47f0-91cd-f6d487636916" as $sisters { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bard ability printed 2;
+  A pass priority;
+  B activate $sisters ability printed 1;
+}

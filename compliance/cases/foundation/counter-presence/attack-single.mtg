@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.counter_presence.attack_single";
+case = "The attacking creature without a counter deals damage once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-presence"];
+covers = ["122.1", "702.4b", "510.4", "611.2c"];
+
+state {
+  card oracle "6cbefcba-0c1c-48fd-9b78-905ed61aae1e" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at B;
+}

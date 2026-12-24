@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.backstreet-bruiser-one";
+case = "With one own counter and counters on a creature of the opponent it cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Backstreet Bruiser"];
+covers = ["702.3b", "508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "354d9db1-18a6-4701-be3c-c4ded900e2ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drop { owner = A; zone = hand; }
+}
+
+actions {
+  A play $drop;
+  A attack [$card] at B;
+}

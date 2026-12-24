@@ -1,7 +1,7 @@
 //! Magic policy for shared whole-catalog compilation and admission.
 use super::{CatalogCompilationError, CatalogRulesTextPolicy, CompiledCatalog};
 pub(super) use crate::catalog_builder::extension::AppendOrder;
-use crate::{AbilityBinding, CompiledCard, DefinitionCatalog};
+use crate::{AbilityBinding, CompiledCard, DefinitionCatalog, IdLedger};
 use vizier_content_text::catalog_compilation::{CatalogCompiler, build_admit_and_record};
 use vizier_core::Hash256;
 use vizier_rules::Ruleset;
@@ -19,6 +19,26 @@ pub(super) fn compile(
             canonical_hash,
             text_policy,
             assembly: Assembly::Fresh,
+            admitted_parent: None,
+        },
+        cards,
+    )
+    .map_err(|error| error.error)
+}
+
+/// A fresh build that keeps the ledger's IDs. Its catalog may have gaps.
+pub(super) fn compile_release(
+    base: &Ruleset,
+    cards: Vec<CompiledCard>,
+    ledger: &mut IdLedger,
+) -> Result<CompiledCatalog, CatalogCompilationError> {
+    build_admit_and_record(
+        Compiler::<Published> {
+            output: std::marker::PhantomData,
+            base,
+            canonical_hash: None,
+            text_policy: CatalogRulesTextPolicy::RequireComplete,
+            assembly: Assembly::Release(ledger),
             admitted_parent: None,
         },
         cards,
@@ -108,6 +128,7 @@ fn extend_as<P: OutputPolicy>(
 
 enum Assembly<'a> {
     Fresh,
+    Release(&'a mut IdLedger),
     Append(&'a DefinitionCatalog, AppendOrder),
 }
 
@@ -127,6 +148,8 @@ struct Draft {
     abilities: Vec<AbilityBinding>,
     canonical_hash: Option<Hash256>,
     text_policy: CatalogRulesTextPolicy,
+    /// The catalog of a release, which may hold reserved IDs.
+    release: bool,
 }
 struct Admitted(Draft);
 
@@ -146,8 +169,12 @@ impl<P: OutputPolicy> CatalogCompiler for Compiler<'_, P> {
             .map_err(CatalogCompilationError::Ruleset)?;
         let pending = crate::catalog_frame_syntax::prepare(&cards)
             .map_err(CatalogCompilationError::Catalog)?;
+        let release = matches!(self.assembly, Assembly::Release(_));
         let (catalog, abilities) = match self.assembly {
             Assembly::Fresh => crate::catalog_builder::build_catalog_with_syntax(cards, &ruleset),
+            Assembly::Release(ledger) => {
+                crate::catalog_builder::build_release_catalog(cards, &ruleset, ledger)
+            }
             Assembly::Append(parent, order) => {
                 crate::catalog_builder::extension::append(parent, cards, &ruleset, order)
             }
@@ -161,6 +188,7 @@ impl<P: OutputPolicy> CatalogCompiler for Compiler<'_, P> {
             abilities,
             canonical_hash: self.canonical_hash,
             text_policy: self.text_policy,
+            release,
         })
     }
 
@@ -168,6 +196,9 @@ impl<P: OutputPolicy> CatalogCompiler for Compiler<'_, P> {
         match &draft.admitted_parent {
             Some(parent) => {
                 parent.validate_extension(&draft.catalog, &draft.ruleset, draft.text_policy)
+            }
+            None if draft.release => {
+                vizier_content_magic::validate_release_catalog(&draft.catalog, &draft.ruleset)
             }
             None => vizier_content_magic::validate_catalog_with_policy(
                 &draft.catalog,

@@ -6,8 +6,16 @@
     "75",
     "259"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.ACR.smoke-bomb",
+    "set.ACR.smoke-bomb-own",
+    "set.ACR.smoke-bomb-partner",
+    "set.ACR.smoke-bomb-theirs"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARB.veinfire-borderpost";
+case = "Veinfire Borderpost is cast by paying one and returning a basic land, and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Veinfire Borderpost"];
+covers = ["118.9", "614.1c", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3f65d1f8-3e46-4e3d-b087-5496a4106e4e" as $post { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $back { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $payer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $post choosing { mode_group 1 = [mode 2]; sacrifice = $back; };
+  A payment activate $payer;
+  A payment commit;
+}

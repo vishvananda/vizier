@@ -5,8 +5,15 @@
   "collector_numbers": [
     "140"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_blocking_requirement_requires_all_able",
+    "foundation.combat.attached_combat_prohibition_overrides_requirements"
+  ],
+  "set_cases": [
+    "set.RAV.sabertooth-alley-cat",
+    "set.RAV.sabertooth-alley-cat-attacks",
+    "set.RAV.sabertooth-alley-cat-must"
+  ]
 }

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.warping-wail";
+case = "Warping Wail exiles creatures with power one or with toughness one, counters a sorcery, and creates a colorless one by one Eldrazi Scion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Warping Wail"];
+covers = ["700.2", "701.13a", "701.6a", "111.4", "107.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10, blue: 1 };
+  mana B = {};
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $pow { owner = A; zone = hand; }
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $tough { owner = A; zone = hand; }
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $counter { owner = A; zone = hand; }
+  card oracle "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd" as $make { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $lowpow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lowtough { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $pow choosing { mode_group 1 = [mode 1]; target_group 1 = [$lowpow]; };
+  A cast $tough choosing { mode_group 1 = [mode 1]; target_group 1 = [$lowtough]; };
+  A cast $div hold;
+  A cast $counter choosing { mode_group 1 = [mode 2]; target_group 1 = [$div]; };
+  A cast $make choosing { mode_group 1 = [mode 3]; };
+}

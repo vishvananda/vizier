@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTJ.failed-fording";
+case = "Failed Fording returns nonland permanents to their owners and surveils only when its caster controls a Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Failed Fording"];
+covers = ["400.3", "608.2c", "701.25a", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "fe4bbe82-1d6b-4f3d-8cc0-f6df22d9e9fb" as $card { owner = A; zone = hand; }
+  card oracle "fe4bbe82-1d6b-4f3d-8cc0-f6df22d9e9fb" as $second { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; }
+  card oracle "39ee576a-0803-4063-9c84-f2b537e4d44c" as $tome { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A play $desert;
+  A cast $second targeting $tome;
+  A choose for $second choice 0 = ordered [$top];
+}

@@ -5,8 +5,13 @@
   "collector_numbers": [
     "90"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.first_life_loss_before_the_observer",
+    "foundation.turn_history.surveilled"
+  ],
+  "set_cases": [
+    "set.MKC.whispering-snitch"
+  ]
 }

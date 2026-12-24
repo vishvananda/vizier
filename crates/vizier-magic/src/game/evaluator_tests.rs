@@ -11,7 +11,8 @@ use vizier_rules::{
 };
 
 use super::{
-    EvaluationError, ProgramCapture, ProgramCaptureValue, ProgramEffect, RuntimeValue, evaluate,
+    EvaluationError, ProgramCapture, ProgramCaptureValue, ProgramEffect, RuntimeValue, TokenAttack,
+    evaluate,
 };
 use crate::state::{ObjectLocation, ObjectReference, RegionId, TargetRef};
 
@@ -25,6 +26,8 @@ mod combat_tests;
 mod draw_zero_tests;
 #[path = "evaluator_partial_region_tests.rs"]
 mod partial_region_tests;
+#[path = "evaluator_player_identity_tests.rs"]
+mod player_identity_tests;
 #[path = "evaluator_unknown_query_tests.rs"]
 mod unknown_query_tests;
 
@@ -148,9 +151,10 @@ fn token_proposals_preserve_definition_controller_and_bounds() {
         Ok(vec![ProgramEffect::CreateToken {
             definition: token,
             creation_colors: None,
+            creation_x: None,
             controller,
             count: 3,
-            attacking: false,
+            attacking: TokenAttack::Not,
             tapped: false,
         }])
     );
@@ -167,9 +171,10 @@ fn token_proposals_preserve_definition_controller_and_bounds() {
             Ok(vec![ProgramEffect::CreateToken {
                 definition: token,
                 creation_colors: None,
+                creation_x: None,
                 controller,
                 count: 0,
-                attacking: false,
+                attacking: TokenAttack::Not,
                 tapped: false,
             }])
         );

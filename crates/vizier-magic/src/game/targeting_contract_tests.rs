@@ -136,24 +136,22 @@ fn fixture_sources(subtype: &str) -> Vec<CardCompilerInput> {
         .compile(&ruleset)
         .unwrap();
     let mut ast = compiled.abilities[0].ast.clone();
-    let AbilityAst::ActivatedEffects { effects, .. } = &mut ast else {
+    let AbilityAst::ActivatedEffects {
+        effects, duration, ..
+    } = &mut ast
+    else {
         panic!("activation")
     };
-    effects.retain(|effect| matches!(effect, EffectSpec::ChangeCardTypes { .. }));
-    let EffectSpec::ChangeCardTypes {
-        card_types,
-        type_change,
-        recipient,
-        ..
-    } = &mut effects[0]
-    else {
-        panic!("type change")
-    };
-    *card_types = vec![PermanentType::Artifact];
-    // This structured fixture deliberately removes the creature card type;
-    // it no longer has the retention semantics of its parsed animation seed.
-    *type_change = vizier_content_magic::CardTypeChangeMode::Replace;
-    assert_eq!(*recipient, EffectRecipient::Source);
+    *duration = Some(vizier_content_magic_compiler::EffectDuration::UntilEndOfTurn);
+    // Exercise loss of the creature type independently of the printed
+    // animation, which retains creature in its type change. Kindred keeps
+    // the creature subtype (rule 205.1a).
+    *effects = vec![EffectSpec::ChangeCardTypes {
+        recipient: EffectRecipient::Source,
+        card_types: vec![PermanentType::Creature],
+        subtype: None,
+        type_change: vizier_content_magic::CardTypeChangeMode::RemoveCardTypes,
+    }];
     changing.oracle_text = None;
     inputs.push(CardCompilerInput::Structured {
         source: changing,
@@ -176,18 +174,43 @@ fn instructor_input(subtype: &str) -> CardCompilerInput {
     let compiled = CardCompilerInput::Oracle(source.clone())
         .compile(&default_ruleset().unwrap())
         .unwrap();
+    // Node lowering compiles the activation and the target; this fixture
+    // restates the effect and names the subtype in the characteristics form.
+    // Runtime text changes also cover land subtypes outside the Oracle grammar.
     let mut ast = compiled.abilities[0].ast.clone();
-    let AbilityAst::ActivatedEffects { targets, .. } = &mut ast else {
+    let AbilityAst::ActivatedEffects {
+        targets,
+        effects,
+        duration,
+        ..
+    } = &mut ast
+    else {
         panic!("activation")
     };
-    let TargetSpecPredicate::PermanentCharacteristics {
-        required_subtypes, ..
-    } = &mut targets[0].predicate
-    else {
-        panic!("subtype conjunction")
+    targets[0].predicate = TargetSpecPredicate::PermanentCharacteristics {
+        required_types: vec![vizier_content_magic_compiler::PermanentType::Creature],
+        required_supertypes: Vec::new(),
+        required_subtypes: vec![subtype.into()],
+        required_keywords: Vec::new(),
+        required_colors: Vec::new(),
+        excluded_types: Vec::new(),
+        excluded_colors: Vec::new(),
+        excluded_supertypes: Vec::new(),
+        excluded_subtypes: Vec::new(),
+        excluded_keywords: Vec::new(),
+        controller: vizier_content_magic_compiler::TargetSpecControllerRelation::Any,
+        owner: vizier_content_magic_compiler::TargetSpecOwnerRelation::Any,
+        nontoken: false,
+        attacking: None,
+        exclude_source: false,
+        comparisons: Vec::new(),
     };
-    // Runtime text changes also cover land subtypes outside the Oracle grammar.
-    *required_subtypes = vec![subtype.into()];
+    *effects = vec![EffectSpec::Pump {
+        power: vizier_content_magic_compiler::NumberExpr::Constant(1),
+        toughness: vizier_content_magic_compiler::NumberExpr::Constant(0),
+        recipient: EffectRecipient::Target,
+    }];
+    *duration = Some(vizier_content_magic_compiler::EffectDuration::UntilEndOfTurn);
     source.oracle_text = None;
     CardCompilerInput::Structured {
         source,
@@ -391,6 +414,12 @@ fn entry_fight_can_target_a_creature_controlled_by_a_teammate() {
             "When this creature enters, you may have it fight target creature you don't control.",
         ),
         source(9831, "Fight Target", "Creature — Bear", ""),
+        source(
+            9832,
+            "Opponent Fighter",
+            "Creature — Beast",
+            "When this creature enters, you may have it fight target creature an opponent controls.",
+        ),
     ];
     let json = sources
         .iter()
@@ -485,12 +514,10 @@ fn entry_fight_can_target_a_creature_controlled_by_a_teammate() {
     assert!(!legal(&predicate, own));
     assert!(legal(&predicate, teammate));
     assert!(legal(&predicate, opponent));
-    let mut opponent_only = predicate.clone();
-    let TargetPredicate::PermanentCharacteristics { controller, .. } = &mut opponent_only else {
-        panic!("fight target has a controller relation");
-    };
-    assert_eq!(*controller, TargetControllerRelation::NotSourceController);
-    *controller = TargetControllerRelation::OpponentOfSourceController;
+    let other = engine.card_pack().id_for_name("Opponent Fighter").unwrap();
+    let opponent_only = engine.card_pack().abilities(other)[0].targets[0]
+        .predicate
+        .clone();
     assert!(!legal(&opponent_only, teammate));
     assert!(legal(&opponent_only, opponent));
 }
@@ -777,34 +804,70 @@ fn admission_artifact(source: &str) -> Vec<u8> {
     crate::game::test_support::oracle_fixture_artifact(source)
 }
 
+const PREVENT: &str = "{0}: Prevent the next 1 damage that would be dealt to any target this turn.";
+
+/// An artifact without a battle. Its second ability names permanent cards, so
+/// the pack registers the Battle type.
+fn battleless_artifact() -> Vec<u8> {
+    let text = format!(
+        "{PREVENT}\\n{{T}}: You may put a Goblin permanent card from your hand onto the battlefield."
+    );
+    admission_artifact(&admission_source("Artifact", &text))
+}
+
+/// The compiler refuses a printed battle. The engine refuses a catalog that
+/// holds one, so no other producer of a pack can bring one in.
 #[test]
 fn unsupported_permanent_types_fail_shared_cardpack_admission() {
     for types in ["Battle", "Artifact Battle"] {
-        let source = admission_source(
-            types,
-            "{0}: Prevent the next 1 damage that would be dealt to any target this turn.",
+        let source = admission_source(types, PREVENT);
+        let Err(crate::CardPackError::Compilation(coverage)) = CardPack::from_json_lines(&source)
+        else {
+            panic!("a printed battle compiles: {types}");
+        };
+        let details = coverage
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.detail.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            details,
+            ["the engine has no defense counters, protector or Siege defeat for a battle"]
         );
-        let bytes = admission_artifact(&source);
-        let loaded = vizier_content_magic::load_cardpack(&bytes).unwrap();
+    }
+    let bytes = battleless_artifact();
+    CardPack::from_artifact(&bytes).expect("a registered battle type without a battle");
+    // A battle alone, and an artifact that is also a battle.
+    for keeps_artifact in [false, true] {
+        let mut loaded = vizier_content_magic::load_cardpack(&bytes).unwrap();
         let card_type = loaded
             .catalog
             .registries
             .card_types
             .id_for("Battle")
             .unwrap();
+        let types = &mut loaded.catalog.faces[0].type_line.card_types;
+        if !keeps_artifact {
+            types.clear();
+        }
+        types.push(card_type);
+        types.sort_by_key(|id| id.index());
         let expected = crate::CardPackError::UnsupportedPermanentType(card_type);
-        assert_eq!(CardPack::from_json_lines(&source), Err(expected.clone()));
         assert_eq!(
-            CardPack::from_compiled_catalog(loaded.catalog, loaded.ruleset, loaded.artifact_hash),
+            CardPack::from_compiled_catalog(
+                loaded.catalog.clone(),
+                loaded.ruleset.clone(),
+                loaded.artifact_hash,
+            ),
             Err(expected.clone())
         );
-        assert_eq!(CardPack::from_artifact(&bytes), Err(expected));
+        // Recompute only this in-memory fixture's manifest, never publications.
+        loaded.manifest.catalog_hash = loaded.catalog.canonical_hash();
+        let changed = vizier_content_magic::encode_cardpack(&loaded).unwrap();
+        assert_eq!(CardPack::from_artifact(&changed), Err(expected));
     }
     for types in ["Planeswalker", "Artifact Creature Planeswalker"] {
-        let source = admission_source(
-            types,
-            "{0}: Prevent the next 1 damage that would be dealt to any target this turn.",
-        );
+        let source = admission_source(types, PREVENT);
         let bytes = admission_artifact(&source);
         let loaded = vizier_content_magic::load_cardpack(&bytes).unwrap();
         CardPack::from_json_lines(&source).expect("printed planeswalker admitted");
@@ -816,17 +879,12 @@ fn unsupported_permanent_types_fail_shared_cardpack_admission() {
 
 #[test]
 fn unsupported_token_types_fail_shared_cardpack_admission() {
-    let unsupported = "Battle";
-    let bytes = admission_artifact(&admission_source(
-        &format!("Artifact {unsupported}"),
-        "{0}: Prevent the next 1 damage that would be dealt to any target this turn.",
-    ));
-    let mut loaded = vizier_content_magic::load_cardpack(&bytes).unwrap();
+    let mut loaded = vizier_content_magic::load_cardpack(&battleless_artifact()).unwrap();
     let card_type = loaded
         .catalog
         .registries
         .card_types
-        .id_for(unsupported)
+        .id_for("Battle")
         .unwrap();
     let face = &mut loaded.catalog.faces[0];
     let token = vizier_content_magic::TokenDefinition {
@@ -836,15 +894,21 @@ fn unsupported_token_types_fail_shared_cardpack_admission() {
         mana_cost: face.mana_cost,
         colors: face.colors,
         printed_colors: Vec::new(),
-        type_line: face.type_line.clone(),
+        type_line: {
+            let mut type_line = face.type_line.clone();
+            type_line.card_types.push(card_type);
+            type_line.card_types.sort_by_key(|id| id.index());
+            type_line
+        },
         power: None,
         toughness: None,
+        loyalty: None,
         abilities: Vec::new(),
         keywords: Vec::new(),
         abilities_as_sentence: false,
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
     };
-    face.type_line.card_types.retain(|id| *id != card_type);
     face.loyalty = None;
     face.defense = None;
     loaded.catalog.tokens.push(token);

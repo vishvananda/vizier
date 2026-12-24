@@ -339,7 +339,7 @@ fn simulation_payment_groups_reject_stale_foreign_duplicate_or_unbounded_candida
             kind: SimulationActionKind::PaySource {
                 source,
                 ordinal,
-                mana: Some(crate::state::ManaKind::Red),
+                mana: Some(crate::state::ManaKind::Red.into()),
                 accepted: None,
                 sacrifice: None,
                 counters_removed: None,

@@ -139,6 +139,8 @@ message StoredManaPaymentDecision {
   vizier.core.v1.PlayerId assist_player = 18;
   optional int64 assist_amount = 19;
   repeated StoredFloatingManaAssignment floating_assignments = 20;
+  // With PAY: the counters named for a cost of counters of any kind.
+  repeated vizier.mtg.v2.CounterPick counters = 21;
 }
 
 message StoredFloatingManaAssignment {
@@ -240,6 +242,7 @@ message StoredManaAbilityCommand {
   StoredTriggeredManaSelections triggered_mana = 4;
   optional uint32 counters_removed = 5;
   optional vizier.core.v1.ObjectId sacrifice = 6;
+  optional uint32 mana_combination = 7;
 }
 
 message StoredTriggeredManaSelection {
@@ -430,9 +433,22 @@ message PendingTargetGroup {
   bool allow_repeated = 5;
   repeated vizier.mtg.v2.Target legal_targets = 6;
   repeated PendingTargetPartition candidate_partitions = 7;
+  repeated PendingTargetRelation relations = 8;
 }
 
 message PendingTargetPartition { repeated vizier.mtg.v2.Target candidates = 1; }
+
+message PendingTargetRelation {
+  vizier.mtg.v2.TargetRelationRule rule = 1;
+  sint64 limit = 2;
+  uint32 other_group = 3;
+  repeated PendingTargetRelationMember members = 4;
+}
+
+message PendingTargetRelationMember {
+  vizier.mtg.v2.Target target = 1;
+  repeated sint64 values = 2;
+}
 
 message PendingManaPaymentDecision {
   vizier.core.v1.DecisionId decision = 1;
@@ -451,6 +467,7 @@ message PendingManaPaymentDecision {
   repeated vizier.core.v1.ObjectId sacrifices = 9;
   repeated vizier.mtg.v2.EntityId special_sources = 12;
   bool buyback_available = 14;
+  repeated vizier.mtg.v2.CounterPick counters = 15;
 }
 
 message StoredWorkYield {
@@ -686,6 +703,7 @@ message InFlightPlayerChoiceStage {
     vizier.mtg.v2.StackChoices resolution_number_choices = 3;
     bool clash = 4;
     vizier.mtg.v2.StackChoices gift_choices = 5;
+    vizier.mtg.v2.StackChoices mode_chooser_choices = 6;
   }
 }
 message InFlightTapStateStage {
@@ -720,6 +738,12 @@ message StoredOccurrenceStaticDamageInterception {
   uint32 occurrence = 3;
 }
 
+message StoredAffectedStaticDamageInterception {
+  vizier.core.v1.ObjectId source = 1;
+  vizier.mtg.v2.ProgramId program = 2;
+  StoredDamageAffected affected = 3;
+}
+
 // An additive checkpoint representation for choices that are scoped to one
 // damaged object. Older checkpoints continue to use the effect-only arm.
 message StoredObjectScopedDamageInterception {
@@ -735,6 +759,9 @@ message StoredDamageInterception {
     StoredStaticAbilityDamageInterception static_ability = 3;
     StoredObjectScopedDamageInterception object_scoped = 4;
     StoredOccurrenceStaticDamageInterception occurrence_static = 5;
+    // The shield counters of this permanent.
+    vizier.core.v1.ObjectId shield_counter = 6;
+    StoredAffectedStaticDamageInterception affected_static = 7;
   }
 }
 
@@ -773,7 +800,14 @@ message InFlightReplacementProposal {
     InFlightLifeGainReplacementProposal life_gain = 3;
     InFlightDeathZoneMoveReplacementProposal death_zone_move = 4;
     InFlightDestructionProtectionProposal destruction = 6;
+    InFlightCountedReplacementProposal counted_event = 7;
   }
+}
+
+// The order of the rules that change a number of counters (CR 616.1).
+message InFlightCountedReplacementProposal {
+  vizier.core.v1.PlayerId player = 1;
+  uint32 occurrence = 2;
 }
 
 message InFlightDestructionProtectionProposal {
@@ -881,6 +915,8 @@ message InFlightAction {
     InFlightOpeningHandSubject opening_hand = 40;
     InFlightTriggerPlacementSubject trigger_placement = 41;
     InFlightCombatDeclarationSubject combat_declaration = 51;
+    // A card that returns from temporary exile and waits for its entry answers.
+    vizier.core.v1.ObjectId return_entry = 64;
   }
   oneof stage {
     InFlightTargetStage targets = 3;
@@ -961,6 +997,8 @@ message ProgramEvaluation {
   optional uint32 splice_ordinal = 8;
   EvaluationVote completed_vote = 9;
   repeated EntryCopyAnswer entry_copy_answers = 10;
+  // A placement question holds a discard of the next instructions.
+  bool awaits_discard_placement = 11;
 }
 
 message EntryCopyAnswer {
@@ -970,7 +1008,18 @@ message EntryCopyAnswer {
   }
 }
 
+// A choice of one card from outside the game (rule 400.11).
+message EvaluationOutsideCard {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.mtg.v2.CardComponentId candidates = 2;
+  bool reveal = 3;
+  bool top_of_library = 4;
+}
+
 message EvaluationRequest {
+  // 25 was the Lesson choice, which is now an outside_card.
+  reserved 25;
+  reserved "learn_lesson";
   oneof kind {
     EvaluationCounterPayment counter_payment = 31;
     EvaluationCounterAdjustment adjust_existing_counters = 33;
@@ -981,6 +1030,7 @@ message EvaluationRequest {
     EvaluationObjectCoinFlips object_coin_flips = 38;
     EvaluationCalledCoinSeries called_coin_series = 39;
     EvaluationLibraryMillWalk library_mill_walk = 40;
+    EvaluationPlayersObjectSelection players_object_selection = 41;
     EvaluationVote vote = 28;
     vizier.core.v1.PlayerId cloak_subset = 30;
     EvaluationObjectSelection object_selection = 29;
@@ -1000,7 +1050,7 @@ message EvaluationRequest {
     EvaluationPopulate populate = 14;
     EvaluationClash clash = 15;
     EvaluationDiscover discover = 16;
-    EvaluationWaterbend waterbend = 17;
+    EvaluationManaPayment mana_payment = 17;
     EvaluationEntryInteger entry_integer = 18;
     EvaluationBlight blight = 19;
     EvaluationVenture venture = 20;
@@ -1008,7 +1058,7 @@ message EvaluationRequest {
     EvaluationDrawCast draw_cast = 22;
     EvaluationAttackingCopies attacking_copies = 23;
     EvaluationRegionCardMove region_card_move = 24;
-    vizier.core.v1.PlayerId learn_lesson = 25;
+    EvaluationOutsideCard outside_card = 42;
     EvaluationEntryDevour entry_devour = 27;
     EvaluationMiracleReveal miracle_reveal = 26;
   }
@@ -1066,6 +1116,22 @@ message EvaluationBoundedPlayerDraws {
   vizier.mtg.v2.BoundedDrawProgress progress = 5;
 }
 
+message EvaluationPlayersObjectSelection {
+  message Answer {
+    vizier.core.v1.PlayerId player = 1;
+    repeated vizier.core.v1.ObjectId objects = 2;
+  }
+
+  vizier.core.v1.PlayerId player = 1;
+  uint32 choosers = 2;
+  repeated vizier.core.v1.ObjectId candidates = 3;
+  uint32 minimum = 4;
+  uint32 maximum = 5;
+  repeated Answer answers = 6;
+  bool hands = 7;
+  repeated EvaluationObjectGroup descriptions = 8;
+}
+
 message EvaluationSimultaneousSacrifice {
   vizier.core.v1.PlayerId player = 1;
   uint32 scope = 2;
@@ -1107,6 +1173,17 @@ message EvaluationObjectSelection {
   bool require_count = 5;
   bool ordered = 6;
   vizier.core.v1.PlayerId library_owner = 7;
+  // The game draws the objects at random; no player decides.
+  bool by_chance = 8;
+  // The condition that the whole answer meets: a selection set test code,
+  // its number bound and its groups. Zero is no condition.
+  uint32 set_test = 9;
+  int64 set_bound = 10;
+  repeated EvaluationObjectGroup set_groups = 11;
+}
+
+message EvaluationObjectGroup {
+  repeated vizier.core.v1.ObjectId objects = 1;
 }
 
 message EvaluationRegionCardMove {
@@ -1147,10 +1224,15 @@ message EvaluationDiscover {
   int64 limit = 2;
 }
 
-message EvaluationWaterbend {
+message EvaluationManaPayment {
   vizier.core.v1.PlayerId player = 1;
+  // The generic amount of a waterbend cost; zero when `answer` is present.
   uint32 cost = 2;
   uint32 discard_count = 3;
+  // The cost of a payment instruction; empty when `answer` is absent.
+  repeated vizier.mtg.v2.ManaRequirement requirements = 4;
+  // The register that receives whether the player paid.
+  optional uint32 answer = 5;
 }
 
 message EvaluationBlight {
@@ -1255,6 +1337,8 @@ message EvaluationDamageRecipient {
   vizier.mtg.v2.Target target = 1;
   sint64 amount = 2;
   sint64 bound = 3;
+  // Damage past lethal damage or past loyalty (rule 120.10).
+  sint64 excess = 4;
 }
 
 message EvaluationSourceChoice {
@@ -1264,6 +1348,8 @@ message EvaluationSourceChoice {
     bool gain_life = 3;
     bool reflection = 4;
     sint64 unblocked_combat = 5;
+    // Only choose a source: the answer is captured.
+    EvaluationSourceFilter bind = 6;
   }
 }
 
@@ -1423,12 +1509,15 @@ message EvaluationDuration {
     UNTIL_NEXT_STEP = 6;
     PERMANENT = 7;
     UNTIL_NEXT_TURN = 8;
+    DURING_NEXT_TURN = 9;
   }
   Kind kind = 1;
   repeated vizier.mtg.v2.DurationCondition conditions = 2;
   vizier.mtg.v2.DurationPlayer player = 3;
   // Stable DurationStep tag, currently 1 for upkeep.
   uint32 step = 4;
+  // The capture that names the player of DURING_NEXT_TURN.
+  uint32 capture = 5;
 }
 
 message EvaluationFrame {
@@ -1470,7 +1559,17 @@ message EvaluatedProposal {
     EvaluationDamage damage_batch = 5;
     EvaluatedCounterChange counter_change = 6;
     EvaluatedCounterChanges counter_change_batch = 7;
+    EvaluatedLifeChange life_change = 8;
+    EvaluatedTokenCreation token_creation = 9;
   }
+}
+message EvaluatedLifeChange { vizier.core.v1.PlayerId player = 1; sint64 amount = 2; }
+message EvaluatedTokenCreation {
+  uint32 definition = 1;
+  optional sint64 creation_x = 2;
+  vizier.core.v1.PlayerId controller = 3;
+  uint32 count = 4;
+  bool tapped = 5;
 }
 message EvaluatedCounterChange {
   vizier.mtg.v2.Target target = 1;
@@ -1532,6 +1631,14 @@ message EvaluationEntryInteger {
   repeated vizier.core.v1.ObjectId answered = 2;
   repeated EntryDefenderAnswer defenders = 5;
   repeated EffectEntryValues values = 6;
+  optional EvaluationRecordedEntry recorded = 7;
+  // The entry copy questions are answered and applied to their entrants.
+  bool copies_settled = 8;
+}
+
+// The cards a resolution chose to put onto the battlefield.
+message EvaluationRecordedEntry {
+  repeated vizier.core.v1.ObjectId entrants = 1;
 }
 
 message EffectEntryValues {
@@ -1549,7 +1656,8 @@ message PendingResolutionMutation {
   // Stable tags: 1 enter attacking, 2 events, 3 shuffle, 4 reveal, 5 draw,
   // 6 random discard, 7 zone changes, 8 conditional move, 9 release exiles,
   // 10 moved-object effects, 11 turn start, 12 opening round,
-  // 13 transformed return, 14 miracle reveal, 15 library reorder.
+  // 13 transformed return, 14 miracle reveal, 15 library reorder,
+  // 16 explicit reveal knowledge.
   uint32 kind = 1;
   vizier.core.v1.ObjectId target = 2;
   vizier.core.v1.PlayerId player = 3;
@@ -1664,6 +1772,8 @@ message PendingZoneChange {
   vizier.core.v1.PlayerId battlefield_actor = 14;
   bool completed_cast = 15;
   PendingGraveyardCastGrant graveyard_cast_grant = 16;
+  // The host that an entering Aura was given without a target (CR 303.4f).
+  vizier.mtg.v2.Target entry_host = 17;
 }
 message PendingGraveyardCastGrant {
   vizier.core.v1.ObjectId source = 1;
@@ -1706,6 +1816,16 @@ message EvaluationDrawCast {
   vizier.mtg.v2.Target copy_target = 5;
   vizier.mtg.v2.ObjectReference convert_source = 6;
   uint32 exile_play_stage = 7;
+  EvaluationOfferCast offer = 8;
+}
+
+// An offer to cast or play cards while an instruction resolves. Zero card types
+// accepts every spell. The terms are bits: lands (1), normal costs (2) and exile
+// instead of graveyard (4).
+message EvaluationOfferCast {
+  uint32 card_types = 1;
+  optional sint64 maximum_mana_value = 2;
+  uint32 terms = 3;
 }
 
 // Devour records choices before either sacrificing or introducing the entrant.

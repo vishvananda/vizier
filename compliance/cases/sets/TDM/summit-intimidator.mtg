@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDM.summit-intimidator";
+case = "The creature that Summit Intimidator targets need not block a lured attacker, and another creature does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Summit Intimidator"];
+covers = ["603.6a", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b772d35a-d365-47ce-b1dd-a2ba574c74ea" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  A cast $lure targeting $att;
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$other -> $att];
+}

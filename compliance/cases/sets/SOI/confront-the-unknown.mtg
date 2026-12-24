@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOI.confront-the-unknown";
+case = "It investigates first and then pumps by one for each Clue of the caster, so the old Clue and the new one give plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Confront the Unknown"];
+covers = ["701.16a", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "221240c5-3c97-438c-b906-2508eacf190f" as $card { owner = A; zone = hand; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $t;
+}

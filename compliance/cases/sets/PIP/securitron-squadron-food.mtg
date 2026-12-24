@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.securitron-squadron-food";
+case = "A nontoken creature and a noncreature token that enter get no counter, and the Squadron stays untapped when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Securitron Squadron"];
+covers = ["603.2", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "96312b75-3110-4506-9f95-0c6c17d9da11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $ham { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ham;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

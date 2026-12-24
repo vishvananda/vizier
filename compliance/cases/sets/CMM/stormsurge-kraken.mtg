@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.stormsurge-kraken";
+case = "With its commander, Stormsurge Kraken is a 7/7 and its controller draws two cards when it becomes blocked.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Stormsurge Kraken"];
+covers = ["903.3", "613.4c", "509.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "72bdc7ba-2906-436d-8405-6a8a3335fdae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0b6fa658-a344-4202-866b-e19997e32ff2" as $leader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  commander = A;}
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

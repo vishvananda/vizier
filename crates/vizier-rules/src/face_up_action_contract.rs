@@ -12,3 +12,20 @@ pub(super) const fn contract() -> ActionContract {
         per_item_work: 1,
     }
 }
+
+/// The incoming permanent, the counter kind and the number of counters.
+pub(super) const fn counters() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            super::ValueType::Target,
+            super::ValueType::Int,
+            super::ValueType::Int,
+        ],
+        required_capabilities: &[crate::Capability::CounterChangeProposal],
+        allowed_program_kinds: &[ProgramKind::Replacement],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 1,
+        per_item_work: 1,
+    }
+}

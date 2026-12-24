@@ -1,0 +1,39 @@
+compliance = 5;
+id = "foundation.effects.named_top_card_choice";
+case = "Vexing Arcanix moves a match to hand and deals damage only for a nonmatching revealed card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "Vexing Arcanix", "activated-ability", "card-name", "library", "damage", "persistence:target-player-name-before-reveal"];
+covers = ["401.5", "602.1", "602.2b", "608.2c", "701.19a"];
+
+state {
+  mana A = { colorless: 9 };
+  player B { life = 20; }
+  card oracle "2fd5b7e5-496c-4f6d-85e0-256afb7544d1" as $match_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "2fd5b7e5-496c-4f6d-85e0-256afb7544d1" as $damage_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "2fd5b7e5-496c-4f6d-85e0-256afb7544d1" as $empty_source {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $damage_card;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $matching_card;
+  }
+}
+
+actions {
+  A activate $match_source ability printed 1 targeting B;
+  B choose for $match_source choice 0 = Island;
+  A activate $damage_source ability printed 1 targeting B;
+  checkpoint;
+  B choose for $damage_source choice 0 = Island;
+  A activate $empty_source ability printed 1 targeting B;
+  B choose for $empty_source choice 0 = Island;
+}

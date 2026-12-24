@@ -5,8 +5,16 @@
   "collector_numbers": [
     "124"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.RTR.gatecreeper-vine",
+    "set.RTR.gatecreeper-vine-attack-refused",
+    "set.RTR.gatecreeper-vine-basic",
+    "set.RTR.gatecreeper-vine-defender"
+  ]
 }

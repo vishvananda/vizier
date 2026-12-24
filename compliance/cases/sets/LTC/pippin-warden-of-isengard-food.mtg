@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTC.pippin-warden-of-isengard-food";
+case = "Pippin creates a Food token that can be eaten for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Pippin, Warden of Isengard"];
+covers = ["602.2b", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "421ec8a8-2b20-4296-b8f7-010acc3f8097" as $pippin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d; }
+}
+
+actions {
+  A activate $pippin ability printed 2;
+}

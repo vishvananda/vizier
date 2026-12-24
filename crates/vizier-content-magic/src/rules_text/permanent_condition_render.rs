@@ -36,6 +36,11 @@ fn render_other(
     if let Some(rendered) = attached_aura::render(condition) {
         return rendered;
     }
+    if matches!(condition.quantifier, PermanentSetQuantifier::Program(_)) {
+        return Err(RulesTextErrorKind::InvalidProgramShape(
+            "renderable static condition program",
+        ));
+    }
     if let PermanentSetQuantifier::OpponentCountersAtLeast(threshold) = condition.quantifier {
         if condition.predicate != PermanentSetPredicate::default() || condition.negated {
             return Err(invalid());
@@ -54,16 +59,6 @@ fn render_other(
     }
     if condition.quantifier == PermanentSetQuantifier::SourceControllerHasCitysBlessing {
         return render_citys_blessing(condition);
-    }
-    if let PermanentSetQuantifier::SourceControllerGraveyardCardTypesAtLeast(count) =
-        condition.quantifier
-    {
-        if condition.negated || *predicate != PermanentSetPredicate::default() || count != 4 {
-            return Err(invalid());
-        }
-        return Ok(vec![RulesTextToken::Text(
-            "there are four or more card types among cards in your graveyard".to_owned(),
-        )]);
     }
     if let PermanentSetQuantifier::SourceCounterCountExact { counter, count } = condition.quantifier
     {
@@ -85,21 +80,6 @@ fn render_other(
             true,
             vec![RulesTextToken::Text("this creature".to_owned())],
         );
-    }
-    if let PermanentSetQuantifier::SourceControllerGraveyardCardCountAtLeast(count) =
-        condition.quantifier
-    {
-        if condition.negated || predicate != &PermanentSetPredicate::default() {
-            return Err(invalid());
-        }
-        let mut output = TokenBuilder::default();
-        output.text("there are ");
-        output.token(RulesTextToken::Number(NumberToken {
-            expression: NumberExpr::Constant(i64::from(count)),
-            style: NumberStyle::Word,
-        }));
-        output.text(" or more cards in your graveyard");
-        return Ok(output.finish());
     }
     if condition.quantifier == PermanentSetQuantifier::UniqueMostCommonColor {
         return render_unique_most_common_color(condition);
@@ -148,8 +128,7 @@ fn render_other(
         output.token(RulesTextToken::Subtype(subtype, TermCase::Canonical));
         return Ok(output.finish());
     }
-    if predicate.exclude_source
-        || predicate.original_expansion.is_some()
+    if predicate.original_expansion.is_some()
         || !predicate.required_supertypes.is_empty()
         || !predicate.excluded_subtypes.is_empty()
     {
@@ -183,8 +162,14 @@ fn render_other(
             | PermanentSetController::AttachedObjectController,
         ) => return Err(invalid()),
     }
-    let noun = noun(catalog, predicate)?;
-    output.text(if condition.negated {
+    let noun = noun(predicate)?;
+    output.text(if predicate.exclude_source {
+        if condition.negated {
+            "no other "
+        } else {
+            "another "
+        }
+    } else if condition.negated {
         "no "
     } else if starts_with_vowel(catalog, predicate, &noun)? {
         "an "
@@ -208,11 +193,12 @@ fn render_other(
     }
     output.extend(noun);
     if condition.negated
-        && catalog
-            .registries
-            .subtypes
-            .id_for("Plains")
-            .is_none_or(|plains| predicate.required_subtypes != [plains])
+        && (!predicate.card_types.is_empty()
+            || catalog
+                .registries
+                .subtypes
+                .id_for("Plains")
+                .is_none_or(|plains| predicate.required_subtypes != [plains]))
     {
         output.text("s");
     }
@@ -407,30 +393,20 @@ fn render_unique_most_common_color(
     Ok(output.finish())
 }
 
-fn noun(
-    catalog: &DefinitionCatalog,
-    predicate: &PermanentSetPredicate,
-) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+fn noun(predicate: &PermanentSetPredicate) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     if let [subtype] = predicate.required_subtypes.as_slice() {
-        if predicate.card_types.as_slice()
-            == catalog.registries.card_types.id_for("Land").as_slice()
-        {
-            return Ok(vec![RulesTextToken::Subtype(*subtype, TermCase::Canonical)]);
+        // A subtype by itself includes kindred permanents. When both filters
+        // are present, keep the explicit card type in the rendered condition.
+        let mut words = vec![RulesTextToken::Subtype(*subtype, TermCase::Canonical)];
+        match predicate.card_types.as_slice() {
+            [] => {}
+            [ty] => {
+                words.push(RulesTextToken::Text(" ".to_owned()));
+                words.push(RulesTextToken::CardType(*ty, TermCase::Lowercase));
+            }
+            _ => return Err(invalid()),
         }
-        if predicate.card_types.as_slice()
-            == catalog.registries.card_types.id_for("Creature").as_slice()
-        {
-            return Ok(vec![RulesTextToken::Subtype(*subtype, TermCase::Canonical)]);
-        }
-        if predicate.card_types.as_slice()
-            == catalog.registries.card_types.id_for("Artifact").as_slice()
-        {
-            return Ok(vec![RulesTextToken::Subtype(
-                *subtype,
-                TermCase::Capitalized,
-            )]);
-        }
-        return Err(invalid());
+        return Ok(words);
     }
     if !predicate.required_subtypes.is_empty() {
         return Err(invalid());
@@ -459,7 +435,7 @@ fn starts_with_vowel(
         return Ok(false);
     }
     let name = match noun {
-        [RulesTextToken::Subtype(id, _)] => {
+        [RulesTextToken::Subtype(id, _), ..] => {
             &catalog
                 .registries
                 .subtypes

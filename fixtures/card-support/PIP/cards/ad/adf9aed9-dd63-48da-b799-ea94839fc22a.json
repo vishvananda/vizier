@@ -8,8 +8,15 @@
     "573",
     "910"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.granted_abilities.undying_until_end_of_turn"
+  ],
+  "set_cases": [
+    "set.PIP.hancock-ghoulish-mayor",
+    "set.PIP.hancock-ghoulish-mayor-twice",
+    "set.PIP.hancock-ghoulish-mayor-undying"
+  ]
 }

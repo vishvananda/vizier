@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.40K.lokhust-heavy-destroyer";
+case = "Unearth returns it with haste, each player sacrifices a creature, it attacks, and it is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Lokhust Heavy Destroyer"];
+covers = ["702.84a", "603.6a", "701.21a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "fd03f20a-d365-48fb-8b2a-ad4b502a0045" as $lok { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $lok ability printed 3;
+  A choose for $lok choice 0 = [$mine];
+  B choose for $lok choice 0 = [$theirs];
+  A attack [$lok] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

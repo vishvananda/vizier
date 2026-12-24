@@ -13,7 +13,7 @@ state {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;
   }
-  mana B = { colorless: 1 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

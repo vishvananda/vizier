@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C21.sapseep-forest";
+case = "With exactly two green permanents the Forest gains one life, a new copy enters tapped and a third makes green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Sapseep Forest"];
+covers = ["614.1d", "602.5", "605.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d4dcab0-86e5-4ff8-a90f-78a062664e16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8d4dcab0-86e5-4ff8-a90f-78a062664e16" as $new { owner = A; zone = hand; }
+  card oracle "8d4dcab0-86e5-4ff8-a90f-78a062664e16" as $tapper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A play $new;
+  A activate $card ability printed 2;
+  A cast $spell targeting $bear;
+}

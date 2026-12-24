@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.unsparing-boltcaster";
+case = "Unsparing Boltcaster deals five damage to an opposing creature that was damaged this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Unsparing Boltcaster"];
+covers = ["603.6a", "603.3d", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0a56a33b-033f-4398-8dc1-e531be059710" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $holy targeting $crab;
+  A activate $pyro ability printed 1 targeting $crab;
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+}

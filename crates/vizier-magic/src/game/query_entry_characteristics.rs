@@ -6,8 +6,8 @@ use super::RulesQuery;
 use crate::game::EngineFault;
 use crate::state::{
     CauseRef, CopyState, CurrentCharacteristics, MagicEventKind, ObjectProvenance, ObjectState,
-    RegionPlacement, RuleTag, RulesSource, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
-    propose_zone_changes,
+    RegionPlacement, RuleTag, RulesSource, ZoneChangeBatch, ZoneChangeContext, ZoneChangeRequest,
+    ZoneKind, propose_zone_changes,
 };
 
 const RULE: RuleTag = RuleTag(614_012);
@@ -73,11 +73,14 @@ impl RulesQuery<'_> {
         })
     }
 
-    fn with_prospective_created_permanent<T>(
+    pub(in crate::game) fn with_prospective_created_permanent<T>(
         &self,
         planned: &ObjectState,
         read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
     ) -> Result<T, EngineFault> {
+        if let Some(from) = self.moving_card(planned) {
+            return self.with_planned_entry(from, planned, read);
+        }
         let mut object = planned.clone();
         // Other uncommitted entrants may reserve earlier IDs. This preview
         // evaluates one entrant on its own against the current battlefield.
@@ -95,6 +98,51 @@ impl RulesQuery<'_> {
                 object,
                 placement: RegionPlacement::Top,
             }],
+            |preview| read(preview, id),
+        )
+    }
+
+    /// The object that `planned` is now, when a card or a resolving spell
+    /// becomes the permanent. A new token has no earlier object.
+    fn moving_card(&self, planned: &ObjectState) -> Option<ObjectId> {
+        let mut objects = planned
+            .representation
+            .card_like()?
+            .components()
+            .iter()
+            .map(|component| self.state.components.get(*component)?.current_object);
+        let first = objects.next()??;
+        objects.all(|object| object == Some(first)).then_some(first)
+    }
+
+    /// Move the card in the preview and give the arrival its planned state.
+    fn with_planned_entry<T>(
+        &self,
+        from: ObjectId,
+        planned: &ObjectState,
+        read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
+    ) -> Result<T, EngineFault> {
+        let mut batch = self.proposed_move(&ZoneChangeRequest::move_to(
+            from,
+            self.address().game,
+            self.location(ZoneKind::Battlefield, None),
+            RegionPlacement::Top,
+            planned.role.clone(),
+        ))?;
+        let arrival = &mut batch
+            .transitions
+            .first_mut()
+            .and_then(|transition| transition.successors.first_mut())
+            .ok_or(EngineFault::ZoneChange)?
+            .object;
+        let (id, provenance) = (arrival.id, arrival.provenance.clone());
+        *arrival = planned.clone();
+        arrival.id = id;
+        arrival.provenance = provenance;
+        self.with_staged_changes(
+            &RulesSource::Rule(RULE),
+            CauseRef::Rule(RULE),
+            &[MagicEventKind::ZoneChanged(batch)],
             |preview| read(preview, id),
         )
     }
@@ -126,12 +174,12 @@ impl RulesQuery<'_> {
         })
     }
 
-    fn with_prospective_entry<T>(
+    /// The transition that one move would make, without its replacements.
+    pub(in crate::game) fn proposed_move(
         &self,
         request: &ZoneChangeRequest,
-        read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
-    ) -> Result<T, EngineFault> {
-        let batch = propose_zone_changes(
+    ) -> Result<ZoneChangeBatch, EngineFault> {
+        propose_zone_changes(
             self.state,
             &ZoneChangeContext {
                 catalog: self.pack.catalog(),
@@ -139,7 +187,15 @@ impl RulesQuery<'_> {
             },
             std::slice::from_ref(request),
         )
-        .map_err(|_| EngineFault::ZoneChange)?;
+        .map_err(|_| EngineFault::ZoneChange)
+    }
+
+    fn with_prospective_entry<T>(
+        &self,
+        request: &ZoneChangeRequest,
+        read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
+    ) -> Result<T, EngineFault> {
+        let batch = self.proposed_move(request)?;
         let successor = batch
             .transitions
             .first()
@@ -158,7 +214,7 @@ impl RulesQuery<'_> {
     }
 
     fn should_preview_riot(&self, base: &[AbilityDefId]) -> Result<bool, EngineFault> {
-        if !self.pack.has_riot {
+        if !self.pack.has_riot() {
             return Ok(false);
         }
         Ok(self.effects().next().is_some()
@@ -207,7 +263,7 @@ impl RulesQuery<'_> {
         &self,
         join: &crate::state::MeldJoinPlan,
     ) -> Result<u32, EngineFault> {
-        if !self.pack.has_riot {
+        if !self.pack.has_riot() {
             return Ok(0);
         }
         let MagicEventKind::ObjectCreated { object, .. } = &join.creation else {

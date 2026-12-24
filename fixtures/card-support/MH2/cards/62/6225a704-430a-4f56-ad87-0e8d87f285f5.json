@@ -5,8 +5,14 @@
   "collector_numbers": [
     "295"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.MH2.cursed-totem",
+    "set.MH2.cursed-totem-creature",
+    "set.MH2.cursed-totem-mana"
+  ]
 }

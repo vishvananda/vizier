@@ -5,8 +5,15 @@
   "collector_numbers": [
     "157"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.source_transforms",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MOM.pyretic-prankster",
+    "set.MOM.pyretic-prankster-black",
+    "set.MOM.pyretic-prankster-creature"
+  ]
 }

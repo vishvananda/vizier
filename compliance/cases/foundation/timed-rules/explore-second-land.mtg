@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.timed_rules.explore_second_land";
+case = "Explore permits a second land after one land was already played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "timed-rules", "persistence:timed-rules-explore-second-land"];
+covers = ["305.2", "305.2a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b8f566ea-8283-4afa-9ac8-737e26419283" as $explore { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $third { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A play $first;
+  checkpoint;
+  A cast $explore;
+  A play $second;
+}

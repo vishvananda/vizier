@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.cleopatra-exiled-pharaoh-self";
+case = "Cleopatra cannot target itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Cleopatra, Exiled Pharaoh"];
+covers = ["603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "e7a80464-1522-48d7-bf82-f9894f5c3ae0" as $cleo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $cleo choice 0 = [$x, $cleo];
+}

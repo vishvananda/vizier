@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.ob-nixilis-s-cruelty-later";
+case = "A target that survives the reduction is exiled when damage kills it later in the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Ob Nixilis's Cruelty"];
+covers = ["614.1a", "614.6", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "c638957f-88bf-40c2-834c-2be39d73bf41" as $o1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh1 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $o1 targeting $crab;
+  A cast $sh1 targeting $crab;
+}

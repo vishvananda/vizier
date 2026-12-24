@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.player_events2.prosper_adventure_cast_from_exile";
+case = "Prosper makes a Treasure as its controller casts the creature from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["601.2i", "715.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "1e9b0fd6-5aae-401a-8df5-d94ce6442696" as $prosper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "52e439d0-a263-4d53-9ae3-fa1f8aa8293e" as $guardian { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $relic { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+}
+
+actions {
+  A cast $guardian choosing {
+    mode_group 1 = [mode 2];
+    target_group 1 = [$relic];
+  };
+  A cast $guardian;
+}

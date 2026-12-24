@@ -7,6 +7,7 @@ defaults = isolated_action_v3;
 tags = ["foundation", "myriad", "multiplayer", "persistence:myriad-source-leaves"];
 covers = ["702.116a", "508.4", "707.2", "603.7"];
 state {
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   mana A = { blue: 1 };
   card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = A; zone = hand; }
   player C { life = 20; }

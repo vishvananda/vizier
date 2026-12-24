@@ -5,8 +5,15 @@
   "collector_numbers": [
     "71"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.pilot.current_with_helper",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.DGM.fluxcharger",
+    "set.DGM.fluxcharger-ground-block",
+    "set.DGM.fluxcharger-ground-partner"
+  ]
 }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.armored-scrapgorger";
+case = "Armored Scrapgorger tapped for mana exiles a card from a graveyard, gets its third oil counter and then has power 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Armored Scrapgorger"];
+covers = ["106.1", "603.2", "122.1", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 producing green;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+}

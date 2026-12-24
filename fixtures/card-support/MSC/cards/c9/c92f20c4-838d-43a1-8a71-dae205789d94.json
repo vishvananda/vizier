@@ -5,8 +5,20 @@
   "collector_numbers": [
     "689"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.retained_ability",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.MSC.hulkling-young-avenger",
+    "set.MSC.hulkling-young-avenger-block",
+    "set.MSC.hulkling-young-avenger-copy-block",
+    "set.MSC.hulkling-young-avenger-copy-unblocked",
+    "set.MSC.hulkling-young-avenger-none",
+    "set.MSC.hulkling-young-avenger-self",
+    "set.MSC.hulkling-young-avenger-self-partner",
+    "set.MSC.hulkling-young-avenger-unblocked"
+  ]
 }

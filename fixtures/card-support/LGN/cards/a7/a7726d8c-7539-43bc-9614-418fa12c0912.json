@@ -5,8 +5,18 @@
   "collector_numbers": [
     "6"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.LGN.celestial-gatekeeper",
+    "set.LGN.celestial-gatekeeper-bear",
+    "set.LGN.celestial-gatekeeper-ground-block",
+    "set.LGN.celestial-gatekeeper-ground-partner",
+    "set.LGN.celestial-gatekeeper-one",
+    "set.LGN.celestial-gatekeeper-three"
+  ]
 }

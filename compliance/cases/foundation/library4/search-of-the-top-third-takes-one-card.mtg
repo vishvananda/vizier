@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.library4.search_of_the_top_third_takes_one_card";
+case = "Assemble the Team searches the top two of six cards and puts one into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "search", "library", "persistence:library4-search-of-the-top-third-takes-one-card"];
+covers = ["608.2c", "701.23a", "701.23d", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1 };
+  mana B = {};
+  card oracle "d95997cc-5a80-4551-ad9f-3d6d34b319c5" as $assemble { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "f4819061-b0b5-48ab-af7b-6525c3d2eab7" as $furnace;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+  }
+}
+
+actions {
+  A cast $assemble;
+  checkpoint;
+  A choose for $assemble choice 0 = [$bears];
+}

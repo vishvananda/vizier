@@ -38,6 +38,10 @@ pub(super) fn lower_tapped_graveyard_exile(
     {
         return None;
     }
+    Some(tapped_exile_untap())
+}
+
+pub(crate) fn tapped_exile_untap() -> vizier_rules::Program {
     let source = vizier_rules::Register::new(0, vizier_rules::ValueType::Object);
     let target = vizier_rules::Register::new(1, vizier_rules::ValueType::Target);
     let controller = vizier_rules::Register::new(2, vizier_rules::ValueType::Player);
@@ -49,7 +53,7 @@ pub(super) fn lower_tapped_graveyard_exile(
     let grant = vizier_rules::Register::new(8, vizier_rules::ValueType::Bool);
     let exile = vizier_rules::Register::new(9, vizier_rules::ValueType::Bool);
     let untapped = vizier_rules::Register::new(10, vizier_rules::ValueType::Bool);
-    Some(vizier_rules::Program {
+    vizier_rules::Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: vizier_rules::ProgramKind::Resolution,
@@ -118,5 +122,5 @@ pub(super) fn lower_tapped_graveyard_exile(
             },
             vizier_rules::Operation::Return,
         ],
-    })
+    }
 }

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECC.omnath-locus-of-rage-token";
+case = "The token is a 5/5 red and green Elemental, one for one land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Omnath, Locus of Rage"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1816eede-c5bd-49df-958f-a3af64cb2932" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+}
+
+actions {
+  A play $mountain;
+  A pass priority; B pass priority;
+}

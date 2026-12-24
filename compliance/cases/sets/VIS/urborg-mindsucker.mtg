@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VIS.urborg-mindsucker";
+case = "Urborg Mindsucker is paid with black mana and sacrificed, and the opponent discards one card at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Urborg Mindsucker"];
+seed = 1;
+covers = ["602.2b", "701.9a", "701.9b", "307.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "19d11ca8-a95b-4e6e-a71f-8f9d06c580fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

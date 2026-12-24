@@ -1,36 +1,6 @@
 //! Revolt and disappear share one typed condition observing departure control.
-use crate::{AbilityAst, AbilityKind, EffectCondition, EffectSpec, TriggerConditionSpec};
+use crate::{AbilityKind, EffectCondition, EffectSpec};
 use vizier_rules::{Capability, Operation, Program, ProgramKind, QueryKind, Register, ValueType};
-
-pub(super) fn departure_trigger(
-    mut ast: AbilityAst,
-    syntax: &'static str,
-    word: Option<&str>,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        return None;
-    };
-    if trigger.intervening_condition.is_some() {
-        return None;
-    }
-    trigger.intervening_condition =
-        Some(TriggerConditionSpec::SourceControllerPermanentLeftBattlefieldThisTurn);
-    Some((
-        ast,
-        match syntax {
-            "trigger.step_add_source_counter_named" => "trigger.departure_source_counter_named",
-            "trigger.step_add_source_counter_short_named" => {
-                "trigger.departure_source_counter_short_named"
-            }
-            _ => "trigger.revolt",
-        },
-        match word {
-            Some("disappear") => "disappear.trigger",
-            Some(_) => "revolt.trigger",
-            None => "departure_history.trigger",
-        },
-    ))
-}
 
 pub(super) fn condition_program() -> Program {
     let controller = Register::new(0, ValueType::Player);

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GNT.rhonas-s-monument-short";
+case = "A noncreature green spell cannot be paid with one mana less than its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Rhonas's Monument"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b9a7c722-6b24-4383-ac6e-2a30f7834269" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $noncreature { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a2; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $a1; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $other hold;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $noncreature targeting $first;
+}

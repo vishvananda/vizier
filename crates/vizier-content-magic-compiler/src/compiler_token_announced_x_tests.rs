@@ -1,6 +1,4 @@
-use crate::{
-    AbilityAst, EffectSpec, ReminderPolicy, ResolutionNumberExpression, RulesTextRenderer,
-};
+use crate::{ReminderPolicy, RulesTextRenderer};
 
 const ENTREAT: &str = include_str!("testdata/entreat-the-angels-exact.jsonl");
 
@@ -9,14 +7,36 @@ fn printed_entreat_binds_announced_x_only_to_the_token_count() {
     let rules = crate::default_ruleset().unwrap();
     let compiled = crate::compile_oracle_fixture(ENTREAT.trim(), &rules)
         .unwrap_or_else(|error| panic!("complete Entreat printing: {error:?}"));
-    assert!(matches!(
-        &compiled.abilities[0].ast,
-        AbilityAst::SpellEffects(spell) if matches!(
-            spell.effects.as_slice(),
-            [EffectSpec::CreateToken { count: ResolutionNumberExpression::AnnouncedSpellX, token }]
-                if token.power == 4 && token.toughness == 4 && token.subtypes == ["Angel"]
-        )
-    ));
+    assert!(compiled.abilities[0].display.is_some());
+    assert_eq!(
+        compiled.abilities[0]
+            .program
+            .parameters
+            .iter()
+            .filter(|r| r.value_type == vizier_rules::ValueType::Int)
+            .count(),
+        1
+    );
+    let ability = &compiled.abilities[0];
+    let x = ability
+        .program
+        .parameters
+        .iter()
+        .find(|parameter| parameter.value_type == vizier_rules::ValueType::Int)
+        .expect("announced X parameter");
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        vizier_rules::Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::CreateToken,
+            inputs,
+        } if inputs.len() == 3 && inputs[2] == *x
+    )));
+    let tokens: Vec<_> = ability.referenced_tokens().collect();
+    assert_eq!(tokens.len(), 1);
+    assert_eq!((tokens[0].power, tokens[0].toughness), (4, 4));
+    assert_eq!(tokens[0].subtypes, ["Angel"]);
+    assert_eq!(tokens[0].colors, [crate::ManaColor::White]);
+    assert!(tokens[0].keywords.contains(&crate::GrantedKeyword::Flying));
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
     let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();
     let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();

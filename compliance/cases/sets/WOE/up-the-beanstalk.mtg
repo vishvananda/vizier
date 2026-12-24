@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.up-the-beanstalk";
+case = "Up the Beanstalk draws one card when it enters and one for a spell of mana value five, and none for a spell of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Up the Beanstalk"];
+covers = ["603.2", "603.6a", "202.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, blue: 1, colorless: 8 };
+  mana B = {};
+  card oracle "050f5733-7c0b-4991-9a6c-7ea12ccf0ca9" as $card { owner = A; zone = hand; }
+  card oracle "1fd04d9e-cf89-49ba-a932-5d278f65bf77" as $five { owner = A; zone = hand; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $four { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A cast $five;
+  A cast $four;
+}

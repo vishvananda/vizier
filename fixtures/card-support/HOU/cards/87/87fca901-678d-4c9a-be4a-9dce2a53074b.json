@@ -5,8 +5,17 @@
   "collector_numbers": [
     "157"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_trigger.combat_damage",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.HOU.driven",
+    "set.HOU.driven-from-hand",
+    "set.HOU.driven-graveyard",
+    "set.HOU.driven-menace",
+    "set.HOU.driven-two-blockers"
+  ]
 }

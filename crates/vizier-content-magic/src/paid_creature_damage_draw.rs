@@ -3,12 +3,15 @@ use vizier_rules::{
     Capability, Operation, Program, ProgramKind, ProposalKind, QueryKind, Register, ValueType,
 };
 
-const PAID_CREATURE: Register = Register::new(0, ValueType::Object);
-const TARGET: Register = Register::new(1, ValueType::Target);
-const CONTROLLER: Register = Register::new(2, ValueType::Player);
-const POWER: Register = Register::new(3, ValueType::Int);
-const ZERO: Register = Register::new(4, ValueType::Int);
-const DAMAGE: Register = Register::new(5, ValueType::Int);
+// The target is announced first. The body binds the paid creature for
+// the damage query and the controller on the first read by the draw.
+// This layout also lets a recipient resume an in-flight prevention choice.
+const TARGET: Register = Register::new(0, ValueType::Target);
+const PAID_CREATURE: Register = Register::new(1, ValueType::Object);
+const POWER: Register = Register::new(2, ValueType::Int);
+const ZERO: Register = Register::new(3, ValueType::Int);
+const DAMAGE: Register = Register::new(4, ValueType::Int);
+const CONTROLLER: Register = Register::new(5, ValueType::Player);
 const DRAW: Register = Register::new(6, ValueType::Int);
 const CAPABILITIES: [Capability; 4] = [
     Capability::TargetValidation,
@@ -26,7 +29,7 @@ pub fn program(cards: u16) -> Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
-        parameters: vec![PAID_CREATURE, TARGET, CONTROLLER],
+        parameters: vec![TARGET, PAID_CREATURE, CONTROLLER],
         captures: Vec::new(),
         required_capabilities: CAPABILITIES.into(),
         operations: vec![
@@ -108,7 +111,7 @@ pub fn decode(program: &Program) -> Option<(Register, u16)> {
         || damage != &[TARGET, DAMAGE]
         || draw != &[CONTROLLER, DRAW]
         || program.kind != ProgramKind::Resolution
-        || program.parameters != [PAID_CREATURE, TARGET, CONTROLLER]
+        || program.parameters != [TARGET, PAID_CREATURE, CONTROLLER]
         || !program.captures.is_empty()
         || program.required_capabilities.len() != CAPABILITIES.len()
         || !CAPABILITIES

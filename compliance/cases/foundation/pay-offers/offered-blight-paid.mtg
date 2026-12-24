@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.pay_offers.offered_blight_paid";
+case = "The payer chooses which creature gets the counter of an offered blight, and then creates the tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "pay-offers", "persistence:pay-offers-offered-blight-paid"];
+covers = ["118.3", "118.12", "608.2d", "701.68a"];
+
+state {
+  card oracle "ac65ed8c-abe8-4044-9ce5-70b1370d0e19" as $mischief { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $mischief hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $mischief choice 0 = true;
+  A choose for $mischief choice 0 = [$second];
+}

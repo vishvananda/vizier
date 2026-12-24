@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.steelfin-whale-limits";
+case = "Neither an opposing Treasure nor an own creature that is no artifact untaps the Whale, and only own artifacts reduce the cost of a second Whale";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Steelfin Whale"];
+covers = ["702.41a", "601.2f", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "a35ff288-0ba0-47de-9848-4ff4bef6b91b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f09811d0-c5da-4061-aaa7-835ccee3b05a" as $rat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a35ff288-0ba0-47de-9848-4ff4bef6b91b" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $rat;
+  A cast $bears;
+  A cast $second;
+}

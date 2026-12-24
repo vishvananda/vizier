@@ -251,33 +251,16 @@ fn isolated_basic_land_conversion_catalog_retains_predicate_and_output_subtypes(
 }
 
 #[test]
-fn basic_land_effect_census_preserves_all_selector_subtypes() {
-    use crate::{BasicLandType, EffectSpec};
+fn basic_land_conversion_and_drk_cards_admit() {
+    use crate::{BasicLandType, StaticOperation};
 
     let base = default_ruleset().expect("base ruleset");
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000510","name":"Generic Terrain Effect","layout":"normal","type_line":"Enchantment","oracle_text":"All Mountains are Plains."}"#;
     let card = compile_oracle_fixture(source, &base).expect("compiled conversion");
-    let mut spec = card.abilities[0].spec.clone();
-    let EffectSpec::StaticBasicLandType { selector, .. } = &spec.effects[0] else {
-        panic!("expected typed land conversion");
-    };
-    let mut selector = selector.clone();
-    selector.subtypes = vec!["Mountain".into(), "Desert".into()];
-    for effect in [
-        EffectSpec::StaticBasicLandType {
-            land_type: BasicLandType::Plains,
-            selector: selector.clone(),
-            nonbasic_only: false,
-        },
-        EffectSpec::StaticAttachedPowerToughnessHalfControllerBasicLands {
-            land_type: BasicLandType::Plains,
-            selector,
-        },
-    ] {
-        spec.effects = vec![effect];
-        let actual = spec.referenced_subtypes().collect::<BTreeSet<_>>();
-        assert_eq!(actual, BTreeSet::from(["Mountain", "Desert", "Plains"]));
-    }
+    assert_eq!(
+        crate::decode_static_operation(&card.abilities[0].program),
+        Ok(StaticOperation::SetBasicLandType(BasicLandType::Plains))
+    );
     assert_drk_packet_cards_admit_through_catalog_assembly();
 }
 

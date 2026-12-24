@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.bring-to-trial";
+case = "Bring to Trial exiles a creature with power exactly four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Bring to Trial"];
+covers = ["115.1a", "208.1", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "041cc2d0-eb67-484e-8da1-e91ddb2b3f70" as $four { owner = B; controller = B; zone = battlefield; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $three { owner = B; controller = B; zone = battlefield; }
+  card oracle "968b6277-584c-4947-98ac-4d6e5f8d6754" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $free { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $free;
+  A cast $card targeting $four;
+}

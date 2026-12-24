@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.expedition-skulker";
+case = "It has deathtouch with another Rogue of its controller and not as the only Rogue of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Expedition Skulker"];
+covers = ["611.3a", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1b6e0d65-202e-4fd3-861e-8d2eaffe3269" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b6e0d65-202e-4fd3-861e-8d2eaffe3269" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card, $theirs -> $attacker];
+}

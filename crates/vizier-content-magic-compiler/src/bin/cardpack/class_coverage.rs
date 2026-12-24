@@ -14,8 +14,8 @@ use vizier_content_magic_compiler::{
     decode_cant_block, decode_cycling, decode_dies_draw, decode_enters_draw, decode_enters_explore,
     decode_enters_gain_life, decode_enters_pump_target, decode_enters_scry, decode_enters_tapped,
     decode_equip_pump, decode_morph, decode_rampage_keyword, decode_source_entry_damage,
-    decode_spell_damage_any_target, decode_spell_draw, decode_spell_pump_controlled,
-    decode_spell_pump_target, decode_spell_pump_trample, default_ruleset, mana_symbol_text,
+    decode_spell_damage_any_target, decode_spell_draw, decode_spell_pump_target,
+    decode_spell_pump_trample, default_ruleset, mana_symbol_text,
 };
 
 #[path = "class_coverage_entry_damage.rs"]
@@ -156,7 +156,6 @@ enum UnitParameters {
     ActivatedTapManaAnyColor(ActivatedTapManaAnyColorShape),
     ActivatedTapManaChoice(ActivatedTapManaChoiceShape),
     ActivatedTapManaDamage(ActivatedTapManaDamageShape),
-    SpellPumpControlled(SpellPumpTargetShape),
     SpellPumpTarget(SpellPumpTargetShape),
     SpellPumpTrample(SpellPumpTargetShape),
     SpellDamageAnyTarget(SpellDamageAnyTargetShape),
@@ -192,7 +191,6 @@ impl UnitParameters {
             Self::ActivatedTapManaAnyColor(_) => "activated-tap-mana-any-color",
             Self::ActivatedTapManaChoice(_) => "activated-tap-mana-choice",
             Self::ActivatedTapManaDamage(_) => "activated-tap-mana-damage",
-            Self::SpellPumpControlled(_) => "spell-pump-controlled",
             Self::SpellPumpTarget(_) => "spell-pump-target",
             Self::SpellPumpTrample(_) => "spell-pump-trample",
             Self::SpellDamageAnyTarget(_) => "spell-damage-any-target",
@@ -465,6 +463,11 @@ fn card_shape(catalog: &DefinitionCatalog, card: CardDefId) -> Result<CardShape,
     if keywords.windows(2).any(|pair| pair[0] == pair[1]) {
         return Err(outside());
     }
+    // The intrinsic grant and its companion encode the keyword in full.
+    // Node lowering need not also add it to the card's keyword list.
+    if shapes.rampage_amount.is_some() && keywords.is_empty() {
+        keywords.push("Rampage".to_owned());
+    }
     // The numeric pilot proves Rampage alone. In particular, it must not
     // certify trample/Rampage by composing two independent keyword proofs.
     if (shapes.rampage_amount.is_some() && keywords != ["Rampage"])
@@ -670,12 +673,6 @@ fn spell_unit(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Optio
     }
     if let Some(pump) = decode_spell_pump_trample(catalog, ability) {
         return Some(UnitParameters::SpellPumpTrample(SpellPumpTargetShape {
-            power: pump.power,
-            toughness: pump.toughness,
-        }));
-    }
-    if let Some(pump) = decode_spell_pump_controlled(catalog, ability) {
-        return Some(UnitParameters::SpellPumpControlled(SpellPumpTargetShape {
             power: pump.power,
             toughness: pump.toughness,
         }));

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STH.mogg-bombers-walker";
+case = "Another creature enters and the Bombers deal 3 damage to the target planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Mogg Bombers"];
+covers = ["603.2", "120.3c", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "69812cd2-9885-45ed-9d79-658597bfeb8b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+}

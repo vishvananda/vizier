@@ -23,6 +23,7 @@ impl PlayerTurnUsage {
     pub(crate) fn reset(&mut self, turn: TurnId) {
         self.turn = turn;
         self.qualified_spells_cast.fill(CheckedI64::ZERO);
+        self.drew_in_draw_step = false;
         vizier_engine::usage::reset(
             self,
             [
@@ -78,5 +79,12 @@ pub(super) fn hash_qualified_casts(
             hash.tag(qualifier.tag());
             hash.i64(count.get());
         }
+    }
+}
+
+/// A state without the fact hashes as before.
+pub(super) fn hash_draw_step(hash: &mut impl super::hash_key::StateHasher, drew: bool) {
+    if drew {
+        hash.bytes(b"vizier.player.drew-in-draw-step.v1");
     }
 }

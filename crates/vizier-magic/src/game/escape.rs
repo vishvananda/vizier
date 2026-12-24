@@ -9,16 +9,14 @@ pub(super) fn definition(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
-) -> Option<&EscapeDefinition> {
+) -> Option<EscapeDefinition> {
     let current = engine.state.active_object(object)?;
     (current.location == engine.location(ZoneKind::Graveyard, Some(player))
         && engine.owner(object) == Some(player))
     .then_some(())?;
-    engine
-        .pack
-        .default_face(engine.card_definition(object)?)?
-        .escape
-        .as_ref()
+    let face = engine.pack.default_face(engine.card_definition(object)?)?;
+    let held = super::casting_abilities::held(engine, object);
+    super::casting_abilities::escape(&engine.pack, face, held.as_deref())
 }
 
 pub(super) fn can_cast(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {

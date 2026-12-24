@@ -3,7 +3,7 @@
 use super::core_action_plan::{CoreActionSink, CoreActionSource, announced_shares};
 use super::evaluator::CoreActionEffect;
 use super::{EngineFault, MagicEngine};
-use crate::state::ObjectReference;
+use crate::state::{ObjectReference, ObjectRole, StackChoices};
 
 pub(super) fn plan(
     engine: &MagicEngine,
@@ -23,10 +23,12 @@ pub(super) fn plan(
     let ObjectReference::Live(stack_object) = source.stack_object else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
-    let Some(spell) = engine.rules_query().stack_spell(stack_object) else {
-        return Err(EngineFault::UnsupportedTriggerEffect);
-    };
-    for (target, amount) in announced_shares(spell, *target_group, *total, targets)? {
+    for (target, amount) in announced_shares(
+        stack_choices(engine, stack_object)?,
+        *target_group,
+        *total,
+        targets,
+    )? {
         super::source_counter::change_target(
             engine,
             &target,
@@ -36,4 +38,24 @@ pub(super) fn plan(
         )?;
     }
     Ok(())
+}
+
+/// The choices of the spell or ability that divided the counters.
+fn stack_choices(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+) -> Result<&StackChoices, EngineFault> {
+    match &engine
+        .state
+        .active_object(object)
+        .ok_or(EngineFault::StackObject)?
+        .role
+    {
+        ObjectRole::Spell(spell) => Ok(&spell.choices),
+        ObjectRole::StackAbility(ability) => Ok(&ability.choices),
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::Emblem { .. }
+        | ObjectRole::InherentAbility(_) => Err(EngineFault::StackObject),
+    }
 }

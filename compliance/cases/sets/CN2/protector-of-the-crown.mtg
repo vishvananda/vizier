@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CN2.protector-of-the-crown";
+case = "The Protector makes its controller the monarch and takes the damage that would be dealt to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Protector of the Crown"];
+covers = ["725.1", "725.2", "614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "f1052b21-ba96-499f-b9e6-9dba4ed82e1e" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $second; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $top; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting A;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

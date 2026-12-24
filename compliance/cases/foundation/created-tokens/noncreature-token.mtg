@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.created_tokens.noncreature_token";
+case = "A named artifact token has no power and toughness and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "create-token"];
+covers = ["111.3", "111.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e48a8160-cffe-4e00-a3e9-a59d7fc7b3a2" as $weapons { owner = A; zone = battlefield; }
+  card oracle "16e555f2-5aa8-4100-a036-eed48db0e84a" as $saw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $saw;
+  A pass priority; B pass priority;
+}

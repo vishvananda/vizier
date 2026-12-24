@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GPT.teysa-orzhov-scion-flying";
+case = "The Spirit token of Teysa flies and can be destroyed by a spell that needs a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Teysa, Orzhov Scion"];
+covers = ["111.4", "702.9a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, colorless: 2 };
+  card oracle "8191342b-b25e-4c4d-8f69-aee662148ff4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "85bde6ac-3dd4-4946-8b57-24f57e3eae2b" as $plummet { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $zombie;
+  A cast $plummet targeting $created_token_1;
+}

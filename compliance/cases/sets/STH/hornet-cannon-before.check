@@ -1,0 +1,13 @@
+legal;
+B.life = 19;
+$card.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;
+$w3.tapped = true;
+$created_token_1.name = "Hornet";
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Insect"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$card, $w1, $w2, $w3, $enemy, $created_token_1];

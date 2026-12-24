@@ -350,11 +350,18 @@ pub(in crate::game) mod draw_cast {
         request: &DrawCastInstruction,
     ) -> Result<(), EngineFault> {
         if (request.exile_play.is_some() && request.copy.is_some())
+            || (request.offer.is_some() && (request.exile_play.is_some() || request.copy.is_some()))
             || (request.exile_play == Some(ExilePlayStage::ExileTop) && !request.drawn.is_empty())
             || request.count == 0
-            || request.count > 1024
+            || request.count > vizier_rules::MAXIMUM_OFFERED_PLAYS
             || !engine.active_game().players.contains_key(&request.player)
-            || request.drawn.len() > usize::from(request.count)
+            // An offer can hold more cards than it gives plays.
+            || request.drawn.len()
+                > usize::from(if request.offer.is_some() {
+                    vizier_rules::MAXIMUM_OFFERED_PLAYS
+                } else {
+                    request.count
+                })
             || request
                 .drawn
                 .iter()
@@ -380,18 +387,28 @@ pub(in crate::game) mod draw_cast {
         let object = engine.active_flow().stack.live_resolving()?;
         (request.player == player
             && request.selected == Some(card)
-            && engine.state.active_object(card)?.location == offered_location(engine, request))
+            && offered_at(engine, request, card))
         .then_some(object)
     }
 
-    pub(in crate::game) fn offered_location(
+    /// Whether the card is still where the instruction can offer it. An offer
+    /// of a set takes a card from any zone that a card can be cast or played
+    /// from. A card that moved is another object (rule 400.7).
+    pub(in crate::game) fn offered_at(
         engine: &MagicEngine,
         request: &DrawCastInstruction,
-    ) -> crate::state::ObjectLocation {
-        if request.copy.is_some() || request.exile_play.is_some() {
-            engine.location(ZoneKind::Exile, None)
+        card: ObjectId,
+    ) -> bool {
+        let Some(row) = engine.state.active_object(card) else {
+            return false;
+        };
+        if request.offer.is_some() {
+            row.location != engine.location(ZoneKind::Stack, None)
+                && row.location != engine.location(ZoneKind::Battlefield, None)
+        } else if request.copy.is_some() || request.exile_play.is_some() {
+            row.location == engine.location(ZoneKind::Exile, None)
         } else {
-            engine.location(ZoneKind::Hand, Some(request.player))
+            row.location == engine.location(ZoneKind::Hand, Some(request.player))
         }
     }
     fn candidates(engine: &MagicEngine, request: &DrawCastInstruction) -> Vec<ObjectId> {
@@ -400,14 +417,10 @@ pub(in crate::game) mod draw_cast {
             .iter()
             .copied()
             .filter(|card| {
-                if engine
-                    .state
-                    .active_object(*card)
-                    .is_none_or(|row| row.location != offered_location(engine, request))
-                {
+                if !offered_at(engine, request, *card) {
                     return false;
                 }
-                if request.exile_play.is_some() {
+                if request.exile_play.is_some() || request.offer.is_some() {
                     return super::super::exile_play::faces::can_play(
                         engine,
                         request.player,
@@ -418,7 +431,7 @@ pub(in crate::game) mod draw_cast {
                     return false;
                 };
                 if engine.pack.is_land(definition)
-                    || !engine.card_casting_restrictions_allow(request.player, definition)
+                    || !engine.card_casting_restrictions_allow(request.player, definition, None)
                     || engine.original_expansion_action_allowed(definition).ok() != Some(true)
                 {
                     return false;
@@ -469,7 +482,13 @@ pub(in crate::game) mod draw_cast {
                 .ok_or(EngineFault::InvalidInFlightChoices);
         }
         if request.exile_play.is_some() {
-            let rebuilt = rebuild(engine, resolving, request.drawn.clone(), request.selected)?;
+            let rebuilt = rebuild(
+                engine,
+                resolving,
+                request.drawn.clone(),
+                request.selected,
+                request.count,
+            )?;
             if cursor.evaluation.as_ref() != Some(&rebuilt) {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
@@ -522,18 +541,48 @@ pub(in crate::game) mod draw_cast {
                 EvaluationRequest::DrawCast(updated.clone());
             remaining = updated;
             &remaining
+        } else if request.offer.is_some() {
+            // The offered cards that a play can still take.
+            let mut updated = request.clone();
+            updated
+                .drawn
+                .retain(|&card| offered_at(view, request, card));
+            *evaluation
+                .requests
+                .front_mut()
+                .ok_or(EngineFault::InvalidInFlightCursor)? =
+                EvaluationRequest::DrawCast(updated.clone());
+            remaining = updated;
+            &remaining
         } else {
             request
         };
+        if let Some(offer) = request.offer
+            && offer.terms.copies > 0
+            && !request.drawn.iter().all(|&card| {
+                crate::game::resolution_evaluation::copy_card::is_card_copy(view, card)
+            })
+        {
+            return offer_of_copies(view, object, evaluation, cause, request, offer.terms.copies);
+        }
         if request.copy.is_some() && request.drawn.is_empty() {
             return crate::game::resolution_evaluation::copy_card::step(
                 view, object, evaluation, cause, request,
             );
         }
         validate_instruction(view, request)?;
+        let (state, initial, events) = stage_prepared(
+            view,
+            object,
+            cause,
+            crate::game::resolution_evaluation::resolution_prefix(view, object),
+        )?;
         // The normal casting cost planner needs the retained typed request to see
         // the permission while probing candidates on the speculative draw result.
+        // It reads the permission of the resolving object, so an offer that comes
+        // first needs the state in which that object resolves.
         let mut prospective = view.clone();
+        prospective.state = state.clone();
         let meta = view.in_flight.as_ref().map_or(
             MagicCommandMeta {
                 match_id: view.match_id(),
@@ -555,25 +604,38 @@ pub(in crate::game) mod draw_cast {
         cursor.evaluation = Some(evaluation.clone());
         prospective.in_flight = Some(cursor);
         let offered = candidates(&prospective, request);
-        let decision =
-            if offered.is_empty() && !super::super::exile_play::private_offer(view, request) {
-                evaluation.requests.pop_front();
-                None
-            } else {
-                Some((
-                    request.player,
-                    InFlightStage::ObjectChoice {
-                        candidates: offered,
-                        chosen: Vec::new(),
+        let private = super::super::exile_play::private_offer(view, request);
+        let (mut state, mut initial, mut events) = (state, initial, events);
+        if offered.is_empty() && !private {
+            let retired = uncast_copies(&prospective, request, None);
+            if !retired.is_empty() {
+                let (retired_state, plan, recorded) = stage_prepared(
+                    &prospective,
+                    object,
+                    cause,
+                    crate::game::command::BoundaryPlan {
+                        zone_change_batches: vec![retired],
+                        ..Default::default()
                     },
-                ))
-            };
-        let (state, initial, events) = stage_prepared(
-            view,
-            object,
-            cause,
-            crate::game::resolution_evaluation::resolution_prefix(view, object),
-        )?;
+                )?;
+                state = retired_state;
+                initial.mutations.extend(plan.mutations);
+                initial.mana_activations.extend(plan.mana_activations);
+                events.extend(recorded);
+            }
+        }
+        let decision = if offered.is_empty() && !private {
+            evaluation.requests.pop_front();
+            None
+        } else {
+            Some((
+                request.player,
+                InFlightStage::ObjectChoice {
+                    candidates: offered,
+                    chosen: Vec::new(),
+                },
+            ))
+        };
         Ok(Step {
             state,
             initial,
@@ -583,6 +645,71 @@ pub(in crate::game) mod draw_cast {
             complete: false,
             work_required: None,
         })
+    }
+
+    /// Make the copies of an offer and then ask (rules 608.2g and 707.12).
+    fn offer_of_copies(
+        view: &MagicEngine,
+        object: ObjectId,
+        evaluation: &mut ProgramEvaluation,
+        cause: CauseRef,
+        request: &DrawCastInstruction,
+        times: u8,
+    ) -> Result<Step, EngineFault> {
+        let made = crate::game::resolution_evaluation::copy_card::offer_copies(
+            view,
+            object,
+            cause,
+            request.player,
+            &request.drawn,
+            times,
+        )?;
+        let mut request = request.clone();
+        request.drawn = made.objects;
+        *evaluation
+            .requests
+            .front_mut()
+            .ok_or(EngineFault::InvalidInFlightCursor)? =
+            EvaluationRequest::DrawCast(request.clone());
+        let mut staged = view.clone();
+        staged.state = made.state;
+        let mut result = step(&staged, object, evaluation, cause, &request)?;
+        let mut initial = made.initial;
+        initial.mutations.extend(result.initial.mutations);
+        initial
+            .mana_activations
+            .extend(result.initial.mana_activations);
+        let mut events = made.events;
+        events.extend(result.events);
+        result.initial = initial;
+        result.events = events;
+        Ok(result)
+    }
+
+    /// The copies of an offer that no play took. They cease to exist when the
+    /// offer ends (rule 704.5e). One visit of each.
+    pub(in crate::game::resolution_evaluation) fn uncast_copies(
+        engine: &MagicEngine,
+        request: &DrawCastInstruction,
+        played: Option<ObjectId>,
+    ) -> Vec<crate::state::ZoneChangeRequest> {
+        // The exiled card of a combat-damage trigger is copied by the same
+        // rule, and its copy ends with the offer too.
+        let offered = request.offer.is_some_and(|offer| offer.terms.copies > 0);
+        if !offered && request.copy.is_none() {
+            return Vec::new();
+        }
+        request
+            .drawn
+            .iter()
+            .copied()
+            .filter(|&card| {
+                Some(card) != played
+                    && (!offered || offered_at(engine, request, card))
+                    && crate::game::resolution_evaluation::copy_card::is_card_copy(engine, card)
+            })
+            .map(crate::state::ZoneChangeRequest::retire)
+            .collect()
     }
 
     pub(in crate::game) fn finish(
@@ -597,7 +724,7 @@ pub(in crate::game) mod draw_cast {
                     crate::CommandRejection::IllegalObjectDecision,
                 );
             }
-            if normal_play(engine) {
+            if chooses_face(engine) {
                 return super::super::exile_play::faces::choose_card(engine, meta, object, card);
             }
             return begin_selected_cast(engine, meta, card, CastFace::Front);
@@ -609,8 +736,17 @@ pub(in crate::game) mod draw_cast {
         else {
             return faulted(EngineFault::InvalidInFlightCursor);
         };
+        let retired = instruction(engine)
+            .map(|request| uncast_copies(engine, request, None))
+            .unwrap_or_default();
         evaluation.requests.pop_front();
-        run(engine, meta, object, evaluation, None)
+        let prefix = (!retired.is_empty()).then(|| {
+            Prefix::FinishRequest(crate::game::command::BoundaryPlan {
+                zone_change_batches: vec![retired],
+                ..Default::default()
+            })
+        });
+        run(engine, meta, object, evaluation, prefix)
     }
 
     #[derive(Clone, Copy)]
@@ -706,9 +842,34 @@ pub(in crate::game) mod draw_cast {
         instruction(engine).map(|request| request.player)
     }
 
+    /// Whether the player pays what an offered spell normally costs.
     pub(in crate::game) fn normal_play(engine: &MagicEngine) -> bool {
-        instruction(engine)
-            .is_some_and(|request| request.exile_play == Some(ExilePlayStage::PlayArrivals))
+        instruction(engine).is_some_and(|request| {
+            request.exile_play == Some(ExilePlayStage::PlayArrivals)
+                || request.offer.is_some_and(|offer| !offer.terms.terms.free)
+        })
+    }
+
+    /// Whether the offer can ask again after a play.
+    pub(in crate::game) fn repeats(engine: &MagicEngine) -> bool {
+        instruction(engine).is_some_and(|request| {
+            request.exile_play == Some(ExilePlayStage::PlayArrivals) || request.offer.is_some()
+        })
+    }
+
+    /// Whether the offer lets the player play a land.
+    pub(in crate::game::resolution_evaluation) fn plays_lands(
+        request: &DrawCastInstruction,
+    ) -> bool {
+        request.exile_play == Some(ExilePlayStage::PlayArrivals)
+            || request.offer.is_some_and(|offer| offer.terms.lands)
+    }
+
+    /// Whether the offer lets the player choose which face of a card to play.
+    pub(in crate::game) fn chooses_face(engine: &MagicEngine) -> bool {
+        instruction(engine).is_some_and(|request| {
+            request.exile_play == Some(ExilePlayStage::PlayArrivals) || request.offer.is_some()
+        })
     }
 
     pub(in crate::game) fn finish_cast(
@@ -736,7 +897,16 @@ pub(in crate::game) mod draw_cast {
             remaining.drawn.retain(|&card| card != played);
             remaining.selected = None;
         } else {
-            evaluation.requests.pop_front();
+            // The last play of an offer of copies ends the other copies.
+            if request.count <= 1 {
+                let retired = uncast_copies(engine, request, Some(played));
+                if !retired.is_empty() {
+                    plan.zone_change_batches.push(retired);
+                }
+            }
+            if let Err(error) = take_play(engine, &mut evaluation, played) {
+                return Some(faulted(error));
+            }
         }
         if let Some(cursor) = engine.in_flight.as_mut() {
             cursor.subject = InFlightSubject::ResolutionAbility(object);
@@ -750,6 +920,39 @@ pub(in crate::game) mod draw_cast {
             evaluation,
             Some(Prefix::FinishRequest(plan)),
         ))
+    }
+
+    /// Count one play of the front offer. The offer stays while it gives
+    /// another play (rule 608.2g); every other request is complete.
+    pub(in crate::game::resolution_evaluation) fn take_play(
+        engine: &MagicEngine,
+        evaluation: &mut ProgramEvaluation,
+        played: ObjectId,
+    ) -> Result<(), EngineFault> {
+        let Some(EvaluationRequest::DrawCast(request)) = evaluation.requests.front_mut() else {
+            return Err(EngineFault::InvalidInFlightCursor);
+        };
+        if let Some(offer) = request.offer
+            && request.count > 1
+        {
+            request.drawn.retain(|&card| card != played);
+            if offer.terms.one_per_owner {
+                // The play is not yet applied, so the card still has its owner.
+                let query = engine.rules_query();
+                let owner = |card| query.owner(card);
+                let holder = owner(played).ok_or(EngineFault::InvalidInFlightCursor)?;
+                request.drawn.retain(|&card| owner(card) != Some(holder));
+                if request.drawn.is_empty() {
+                    evaluation.requests.pop_front();
+                    return Ok(());
+                }
+            }
+            request.selected = None;
+            request.count -= 1;
+        } else {
+            evaluation.requests.pop_front();
+        }
+        Ok(())
     }
 
     pub(in crate::game) fn evaluated_requests(
@@ -767,6 +970,7 @@ pub(in crate::game) mod draw_cast {
                 [EvaluationRequest::DrawCast(
                     crate::state::DrawCastInstruction {
                         exile_play: None,
+                        offer: None,
                         player: *player,
                         count: 1,
                         drawn: Vec::new(),
@@ -775,6 +979,30 @@ pub(in crate::game) mod draw_cast {
                             target: target.clone(),
                             convert_source: source.clone(),
                         }),
+                    },
+                )]
+                .into(),
+            );
+        }
+        if let [
+            crate::game::evaluator::ProgramEffect::OfferPlays {
+                player,
+                cards,
+                plays,
+                offer,
+            },
+        ] = effects
+        {
+            return Some(
+                [EvaluationRequest::DrawCast(
+                    crate::state::DrawCastInstruction {
+                        copy: None,
+                        exile_play: None,
+                        offer: Some(*offer),
+                        player: *player,
+                        count: *plays,
+                        drawn: cards.clone(),
+                        selected: None,
                     },
                 )]
                 .into(),
@@ -791,6 +1019,7 @@ pub(in crate::game) mod draw_cast {
                     EvaluationRequest::DrawCast(crate::state::DrawCastInstruction {
                         copy: None,
                         exile_play: None,
+                        offer: None,
                         player: *player,
                         count: *count,
                         drawn: Vec::new(),
@@ -806,6 +1035,7 @@ pub(in crate::game) mod draw_cast {
                 [EvaluationRequest::DrawCast(DrawCastInstruction {
                     copy: None,
                     exile_play: Some(ExilePlayStage::ExileTop),
+                    offer: None,
                     player: *player,
                     count: *count,
                     drawn: Vec::new(),
@@ -996,18 +1226,21 @@ pub(in crate::game) mod draw_cast {
         }
     }
 
-    /// Reconstruct the public phase from a pinned program and named drawn incarnations.
+    /// Reconstruct the public phase from a pinned program and named drawn
+    /// incarnations. `plays` is the number of plays that an offer has left.
     pub(in crate::game) fn rebuild(
         engine: &MagicEngine,
         object: ObjectId,
         drawn: Vec<ObjectId>,
         selected: Option<ObjectId>,
+        plays: u16,
     ) -> Result<ProgramEvaluation, EngineFault> {
         let context = crate::game::resolution_evaluation::context::Context::load(
             engine.rules_query(),
             object,
         )?;
         let mut evaluation = context.new_evaluation(engine.rules_query())?;
+        reach_offer(engine, &context, object, &mut evaluation)?;
         let chunk = context.resume(engine.rules_query(), object, &mut evaluation, 16384)?;
         if chunk.complete || chunk.fizzled {
             return Err(EngineFault::InvalidInFlightCursor);
@@ -1026,12 +1259,64 @@ pub(in crate::game) mod draw_cast {
                 return Err(EngineFault::InvalidInFlightChoices);
             }
         }
+        if request.offer.is_some() {
+            // Each card left is one that the instruction names now.
+            let named = request
+                .drawn
+                .iter()
+                .copied()
+                .collect::<std::collections::BTreeSet<_>>();
+            if plays == 0
+                || plays > request.count
+                || drawn.iter().any(|&card| {
+                    // A copy stands for the card that the instruction names.
+                    let card_named =
+                        crate::game::resolution_evaluation::copy_card::copied_card(engine, card)
+                            .filter(|_| request.offer.is_some_and(|offer| offer.terms.copies > 0))
+                            .unwrap_or(card);
+                    !named.contains(&card_named) || !offered_at(engine, request, card)
+                })
+            {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
+            request.count = plays;
+        }
         request.drawn = drawn;
         request.selected = selected;
         validate_instruction(engine, request)?;
         crate::game::resolution_evaluation::copy_card::validate(engine, object, request)?;
         evaluation.requests = requests;
         Ok(evaluation)
+    }
+
+    /// An offer can follow other effects (rule 608.2g). They are part of the
+    /// state, so the rebuild moves past them.
+    fn reach_offer(
+        engine: &MagicEngine,
+        context: &crate::game::resolution_evaluation::context::Context<'_>,
+        object: ObjectId,
+        evaluation: &mut ProgramEvaluation,
+    ) -> Result<(), EngineFault> {
+        let offers = |operation: &vizier_rules::Operation| {
+            matches!(
+                operation,
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::OfferPlays,
+                    ..
+                }
+            )
+        };
+        let (program, _) = engine
+            .pack
+            .verified_program(evaluation.program)
+            .ok_or(EngineFault::AbilityProgram)?;
+        if !crate::game::program_action::contains(
+            &program.operations,
+            vizier_rules::ActionKind::OfferPlays,
+        ) {
+            return Ok(());
+        }
+        super::super::staged_prefix::reach(engine, context, object, evaluation, &offers)
     }
 
     #[cfg(test)]

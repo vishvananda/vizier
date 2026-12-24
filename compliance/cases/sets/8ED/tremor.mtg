@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.8ED.tremor";
+case = "Tremor deals 1 damage to each creature without flying and none to a flying creature or a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Tremor"];
+covers = ["120.1", "120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $spell { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $mine_flyer { owner = A; controller = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $their_flyer { owner = B; controller = B; zone = battlefield; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $walker { owner = B; controller = B; zone = battlefield; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $reach { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+}

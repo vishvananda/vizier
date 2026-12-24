@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TLE.iroh-dragon-of-the-west";
+case = "Iroh attacks at once, mentors a smaller attacker, and only the creature its controller controlled with a counter at combat gains firebending";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Iroh, Dragon of the West"];
+covers = ["702.10b", "702.134a", "702.189a", "611.2c", "507.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 }; mana B = {};
+  card oracle "98f9b97b-4c15-4d24-895a-a9bebb68e79b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $counted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "288fdfbb-1236-4732-afd7-e7eaba860007" as $merieke { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $merieke ability printed 2 targeting $theirs hold;
+  A pass priority; B pass priority;
+  A attack [$card, $counted, $plain, $theirs] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $plain;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

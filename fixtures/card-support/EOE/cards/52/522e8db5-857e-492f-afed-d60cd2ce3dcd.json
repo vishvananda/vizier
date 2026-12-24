@@ -6,8 +6,18 @@
     "223",
     "349"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source-pump.expires",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.EOE.pinnacle-emissary",
+    "set.EOE.pinnacle-emissary-block",
+    "set.EOE.pinnacle-emissary-flying",
+    "set.EOE.pinnacle-emissary-noblock",
+    "set.EOE.pinnacle-emissary-unblocked",
+    "set.EOE.pinnacle-emissary-warp"
+  ]
 }

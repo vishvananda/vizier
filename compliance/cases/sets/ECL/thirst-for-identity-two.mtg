@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ECL.thirst-for-identity-two";
+case = "Without a creature card, Thirst for Identity makes its controller discard exactly two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Thirst for Identity"];
+covers = ["121.1", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "045ece1e-23aa-4122-8726-86b2af4345ba" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fourth;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $third;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $first;
+  A choose for $card choice 0 = $second;
+}

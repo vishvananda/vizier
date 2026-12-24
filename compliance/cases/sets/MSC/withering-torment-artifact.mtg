@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.withering-torment-artifact";
+case = "An artifact that is no creature and no enchantment is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Withering Torment"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "ffce81c5-1b58-4882-a4e7-6f8d7cb170de" as $first { owner = A; zone = hand; }
+  card oracle "ffce81c5-1b58-4882-a4e7-6f8d7cb170de" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $creature;
+  A cast $second targeting $artifact;
+}

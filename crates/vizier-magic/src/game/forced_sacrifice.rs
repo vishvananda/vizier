@@ -170,7 +170,7 @@ pub(super) fn resume(
         return faulted(error);
     }
     let outcome = finish_sacrifice(engine, meta, object, &instruction, objects.clone());
-    if !matches!(outcome, MagicOutcome::Committed(_)) {
+    if !outcome.accepted_boundary() {
         engine.in_flight = Some(cursor);
     }
     engine.record_resumed_outcome(key, meta, command, outcome)

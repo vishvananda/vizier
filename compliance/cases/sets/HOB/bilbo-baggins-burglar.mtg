@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOB.bilbo-baggins-burglar";
+case = "Take a Glance scries two and Bilbo cast from exile draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Bilbo Baggins, Burglar // Take a Glance"];
+covers = ["715.3d", "701.22a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "fa85f9e6-69ff-4669-b70a-440aa7b16c97" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = $second;
+  A choose for $card choice 0 = [];
+  A cast $card;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "167"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.turn_history.surveilled"
+  ],
+  "set_cases": [
+    "set.MKC.disinformation-campaign",
+    "set.MKC.disinformation-campaign-opponent-surveils"
+  ]
 }

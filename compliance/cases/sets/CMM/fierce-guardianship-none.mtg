@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.fierce-guardianship-none";
+case = "Without a commander under its control the caster cannot cast Fierce Guardianship without paying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Fierce Guardianship"];
+covers = ["118.9", "903.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "d09c9cba-fdd2-479b-ad5d-d05181c3e3f9" as $card { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $boss { owner = B; controller = B; zone = battlefield; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = A; controller = A; zone = battlefield; commander = A; }
+}
+
+actions {
+  A cast $inst targeting B hold;
+  A pass priority;
+  B cast $card targeting $inst choosing { mode_group 1 = [mode 2]; };
+}

@@ -98,8 +98,8 @@ fn rebuild(
                     | EvaluationRequest::BasicLandSearch(_)
                     | EvaluationRequest::RegionCardMove(_)
                     | EvaluationRequest::Proliferate(_)
-                    | EvaluationRequest::LearnLesson(_)
-                    | EvaluationRequest::Waterbend(_)
+                    | EvaluationRequest::OutsideCard(_)
+                    | EvaluationRequest::ManaPayment(_)
                     | EvaluationRequest::CounterPayment(_)
                     | EvaluationRequest::ResourcePayment(_)
                     | EvaluationRequest::Venture(_)
@@ -115,6 +115,7 @@ fn rebuild(
                     | EvaluationRequest::PublicLibraryPiles(_)
                     | EvaluationRequest::CounterDistribution(_)
                     | EvaluationRequest::SimultaneousSacrifice(_)
+                    | EvaluationRequest::PlayersObjectSelection(_)
                     | EvaluationRequest::PhaseOutSubset(_)
                     | EvaluationRequest::MiracleReveal { .. }
                     | EvaluationRequest::Damage(_)

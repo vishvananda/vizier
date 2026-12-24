@@ -6,8 +6,15 @@
     "74",
     "144"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.IKO.luminous-broodmoth",
+    "set.IKO.luminous-broodmoth-block",
+    "set.IKO.luminous-broodmoth-noblock"
+  ]
 }

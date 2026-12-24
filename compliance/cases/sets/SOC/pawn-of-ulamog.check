@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$created_token_2.zone = battlefield;
+$created_token_2.subtypes = ["Eldrazi", "Spawn"];
+$created_token_2.colors = [];
+$created_token_2.card_types = ["Creature"];
+$created_token_2.power = 0;
+$created_token_2.toughness = 1;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+battlefield.objects = [$created_token_1, $created_token_2];
+stack.objects = [];

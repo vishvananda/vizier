@@ -8,70 +8,10 @@ use vizier_rules::{
     Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
-#[cfg(feature = "oracle-grammar")]
-use crate::{AbilityAst, ActivationSpec};
 use crate::{
     AbilityKind, AbilitySpec, EffectCondition, EffectRecipient, EffectSpec, ObjectSetExtremum,
     ObjectSetSelector,
 };
-
-/// Implement the reviewed digital adaptation for the nontoken flip pattern.
-#[cfg(feature = "oracle-grammar")]
-pub(super) fn deterministic_flip_destruction(
-    activation: ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    let source_is_present = EffectCondition::ObjectInRegion {
-        object: EffectRecipient::Source,
-        region: vizier_rules::RegionKind::Battlefield,
-    };
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::Conditional {
-                    condition: source_is_present.clone(),
-                    otherwise: None,
-                    effect: Box::new(EffectSpec::ChooseAndDestroyOneObject {
-                        selector: crate::ObjectSetSelector {
-                            color: None,
-                            color_negated: false,
-                            region: vizier_rules::RegionKind::Battlefield,
-                            region_owner: None,
-                            permanent_types: Vec::new(),
-                            controller: None,
-                            owner: None,
-                            required_subtypes: Vec::new(),
-                            excluded_subtypes: Vec::new(),
-                            excluded_keywords: Vec::new(),
-                            nontoken: true,
-                            tapped: None,
-                            tap_history: crate::ObjectSetTapHistory::Any,
-                            original_expansion: None,
-                            exclude_source: false,
-                        },
-                        extremum: None,
-                        regeneration_allowed: true,
-                        optional: true,
-                    }),
-                },
-                EffectSpec::Conditional {
-                    condition: source_is_present,
-                    otherwise: None,
-                    effect: Box::new(EffectSpec::DestroyObject {
-                        recipient: EffectRecipient::Target,
-                        regeneration_allowed: true,
-                    }),
-                },
-            ],
-            duration: None,
-        },
-        "activated.ordered_effects",
-        "effects.ordered",
-    )
-}
 
 pub(super) fn lower_effects(spec: &AbilitySpec) -> Option<Program> {
     lower_ordered_effects(&spec.effects).or_else(|| lower_choice_effect(spec))
@@ -126,6 +66,22 @@ fn lower_ordered_effects(effects: &[EffectSpec]) -> Option<Program> {
         return None;
     }
 
+    Some(guarded_destruction(
+        *region,
+        selector.nontoken,
+        *regeneration_allowed,
+        *optional,
+    ))
+}
+
+/// A resolution choice followed by destruction of the source. Both
+/// actions share the source-presence guard and regeneration policy.
+pub(crate) fn guarded_destruction(
+    region: vizier_rules::RegionKind,
+    nontoken: bool,
+    regeneration_allowed: bool,
+    optional: bool,
+) -> Program {
     let player = Register::new(0, ValueType::Player);
     let source = Register::new(1, ValueType::Object);
     let source_region = Register::new(2, ValueType::Region);
@@ -137,7 +93,7 @@ fn lower_ordered_effects(effects: &[EffectSpec]) -> Option<Program> {
     let mut operations = vec![
         Operation::ResolveRegion {
             out: source_region,
-            kind: *region,
+            kind: region,
             owner: None,
         },
         Operation::Query {
@@ -152,15 +108,15 @@ fn lower_ordered_effects(effects: &[EffectSpec]) -> Option<Program> {
             maximum: MAXIMUM_BOUNDED_ITEMS,
         },
     ];
-    let choice_candidates = filter_tokens(&mut operations, candidates, selector.nontoken);
+    let choice_candidates = filter_tokens(&mut operations, candidates, nontoken);
     operations.extend([
         Operation::ConstBool {
             out: regeneration,
-            value: *regeneration_allowed,
+            value: regeneration_allowed,
         },
         Operation::ConstBool {
             out: optional_choice,
-            value: *optional,
+            value: optional,
         },
         Operation::If {
             condition: source_is_present,
@@ -186,7 +142,7 @@ fn lower_ordered_effects(effects: &[EffectSpec]) -> Option<Program> {
         },
         Operation::Return,
     ]);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -201,7 +157,7 @@ fn lower_ordered_effects(effects: &[EffectSpec]) -> Option<Program> {
             Capability::CoreAction(ActionKind::DestroyObject),
         ]),
         operations,
-    })
+    }
 }
 
 fn lower_choice_effect(spec: &AbilitySpec) -> Option<Program> {
@@ -345,43 +301,42 @@ fn plain_region_selector(selector: &ObjectSetSelector) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use vizier_rules::{ActionKind, Operation, QueryKind, SelectorKind};
 
     #[test]
     fn upkeep_destruction_uses_typed_extremal_selection() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000188","name":"Any Honey","layout":"normal","mana_cost":"{G}","type_line":"Enchantment","oracle_text":"At the beginning of your upkeep, destroy the creature with the least power. It can't be regenerated. If two or more creatures are tied for least power, you choose one of them."}"#;
-        let compiled =
-            crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-                .expect("least-power destruction");
-        let ability = &compiled.abilities[0];
-
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::ChooseAndDestroyOneObject {
-                selector: ObjectSetSelector { permanent_types, .. },
-                extremum: Some(ObjectSetExtremum::LeastPower),
-                regeneration_allowed: false,
-                optional: false,
-            }] if permanent_types == &[crate::PermanentType::Creature]
-        ));
-        assert!(ability.program.operations.iter().any(|operation| matches!(
-            operation,
-            Operation::Select {
-                selector: SelectorKind::ObjectsInSetWithLeastPower,
-                ..
-            }
-        )));
-        assert!(ability.program.operations.iter().any(|operation| matches!(
-            operation,
+        let rules = crate::default_ruleset().expect("ruleset");
+        let current = crate::compile_oracle_fixture(source, &rules).unwrap();
+        let node = &current.abilities[0];
+        assert!(node.display.is_some());
+        let operations = &node.program.operations;
+        let index = operations
+            .iter()
+            .position(|op| {
+                matches!(
+                    op,
+                    Operation::Select {
+                        selector: SelectorKind::ObjectsInSetWithLeastPower,
+                        ..
+                    }
+                )
+            })
+            .expect("minimum across all creatures");
+        assert!(
+            operations[index + 1..]
+                .iter()
+                .any(|op| matches!(op, Operation::SelectMatching { .. }))
+        );
+        assert!(operations[index + 1..].iter().any(|op| matches!(
+            op,
             Operation::ApplyAction {
                 kind: ActionKind::ChooseAndDestroyOneObject,
                 ..
             }
         )));
         assert!(
-            ability
-                .program
-                .operations
+            operations
                 .iter()
                 .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
         );
@@ -396,20 +351,19 @@ mod tests {
         let compiled = grammar
             .compile_json_line(source, &ruleset)
             .expect("deterministic ability");
-
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::ActivatedEffects {
-                activation,
-                targets,
-                effects,
-                duration: None,
-                ..
-            } if activation.mana_cost.as_ref().is_some_and(|cost| cost.symbols.len() == 1)
-                && activation.taps_source
-                && targets.is_empty()
-                && effects.len() == 2
-        ));
+        assert!(compiled.abilities[0].display.is_some());
+        let activation = compiled.abilities[0]
+            .spec
+            .activation
+            .as_ref()
+            .expect("activation");
+        assert!(activation.taps_source);
+        assert_eq!(
+            activation.mana_cost,
+            Some(crate::ManaCostExpr {
+                symbols: vec![crate::ManaSymbol::Generic(1)],
+            })
+        );
         assert!(compiled.abilities[0].spec.targets.is_empty());
         let operations = &compiled.abilities[0].program.operations;
         assert!(

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EOE.devastating-onslaught";
+case = "Two token copies of a creature attack with haste and are sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Devastating Onslaught"];
+covers = ["707.2", "702.10b", "603.7a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2e17cd4c-ebf0-40d0-b52d-b4d84bbcf7b3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$bear]; variable x = 2; };
+  A attack [$created_token_1, $created_token_2] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

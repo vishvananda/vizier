@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.STX.crushing-disappointment";
+case = "Each player loses two life and only the caster draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Crushing Disappointment"];
+covers = ["119.3", "121.2", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "77a1958e-ee24-4305-9dad-da8372803be8" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1;
+  }
+  zone C.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+}

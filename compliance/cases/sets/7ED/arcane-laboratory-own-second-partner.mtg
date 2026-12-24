@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.7ED.arcane-laboratory-own-second-partner";
+case = "After one spell of the controller the opponent can cast one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Arcane Laboratory"];
+covers = ["101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "f5e3c26c-c28c-455f-a682-2597e4b92d10" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $a1 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $a2 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $b1 { owner = B; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $b2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $a1 targeting B;
+  A pass priority;
+  B cast $b1 targeting A;
+}

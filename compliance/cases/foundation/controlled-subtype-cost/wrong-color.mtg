@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.controlled_subtype_cost.wrong_color";
+case = "The discount leaves the colored mana requirement intact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2bd81743-84c8-43ec-86f5-68230036827b" as $subject { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wizard { owner = A; zone = battlefield; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A cast $subject targeting B;
+}

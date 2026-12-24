@@ -5,8 +5,16 @@
   "collector_numbers": [
     "163"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_objects.remove_one_from_target",
+    "foundation.source-pump.expires"
+  ],
+  "set_cases": [
+    "set.EVE.sturdy-hatchling",
+    "set.EVE.sturdy-hatchling-fizzle",
+    "set.EVE.sturdy-hatchling-partner",
+    "set.EVE.sturdy-hatchling-shroud"
+  ]
 }

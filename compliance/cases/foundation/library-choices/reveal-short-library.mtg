@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.library_choices.reveal_short_library";
+case = "Mulch reveals only the two cards that a two-card library holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-choices", "persistence:library-choices-reveal-short-library"];
+covers = ["609.3", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "12c03a03-36bf-487e-b8be-e55399525da5" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top1;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -42,6 +42,75 @@ pub(super) fn evaluate_may_phase_out_targets(
     Ok(())
 }
 
+pub(super) fn evaluate_phase_out_objects(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::PhaseOutObjects,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::PhaseOutObjects {
+            objects: super::super::object_set_value(registers, objects.index)?.to_vec(),
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn evaluate_turn_exiled_face_up(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::TurnExiledCardsFaceUp,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::TurnExiledCardsFaceUp {
+            objects: super::super::object_set_value(registers, objects.index)?.to_vec(),
+        },
+    ));
+    Ok(())
+}
+
+pub(super) fn evaluate_gain_suspend(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects, lacking] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(ActionKind::GainSuspend));
+    };
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::GainSuspend {
+        objects: super::super::object_set_value(registers, objects.index)?.to_vec(),
+        only_if_lacking: super::super::bool_value(registers, lacking.index)?,
+    }));
+    Ok(())
+}
+
+pub(super) fn evaluate_plot_exiled(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::PlotExiledCards,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::PlotExiledCards {
+            objects: super::super::object_set_value(registers, objects.index)?.to_vec(),
+        },
+    ));
+    Ok(())
+}
+
 pub(super) fn evaluate_phase_out_controlled(
     inputs: &[Register],
     registers: &RegisterFile,

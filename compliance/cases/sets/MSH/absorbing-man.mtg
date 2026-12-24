@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.absorbing-man";
+case = "Attacking does not tap Absorbing Man";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Absorbing Man"];
+covers = ["702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ec8e310f-e871-498f-8d80-c3617c5e1433" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

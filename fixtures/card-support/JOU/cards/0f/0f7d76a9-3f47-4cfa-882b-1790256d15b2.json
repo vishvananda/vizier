@@ -5,8 +5,16 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat-participation.attack-only-form-rejects-solo-attack",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.JOU.sightless-brawler",
+    "set.JOU.sightless-brawler-alone",
+    "set.JOU.sightless-brawler-creature",
+    "set.JOU.sightless-brawler-enchanted-alone"
+  ]
 }

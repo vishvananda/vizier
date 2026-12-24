@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.saurian-symbiote";
+case = "One Saurian Symbiote takes a counter as it enters and another creates a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Saurian Symbiote"];
+covers = ["603.6a", "700.2b", "111.4", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "14b180d2-5701-452d-8deb-cf0845c95df5" as $card { owner = A; zone = hand; }
+  card oracle "14b180d2-5701-452d-8deb-cf0845c95df5" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $two;
+  A choose for $two choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

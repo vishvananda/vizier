@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AFR.flumph";
+case = "Flumph blocks a flying attacker, is dealt damage, and both players draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Flumph"];
+covers = ["702.9c", "603.2", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "bc328acc-8521-4581-88c3-99a7cb2c1cdb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $hawk];
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+}

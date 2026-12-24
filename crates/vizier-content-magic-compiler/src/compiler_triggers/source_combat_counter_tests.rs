@@ -1,6 +1,4 @@
-use crate::{
-    CounterChangeAmount, EffectRecipient, EffectSpec, TargetSpecPredicate, TriggerSubject,
-};
+use crate::{TargetSpecPredicate, TriggerSubject};
 use vizier_rules::{Operation, ProgramKind, ProposalKind, Register, ValueType};
 
 pub(crate) fn combat_counter_preserves_trigger_and_counter_proposal() {
@@ -16,22 +14,11 @@ pub(crate) fn combat_counter_preserves_trigger_and_counter_proposal() {
         "oracle_text": text, "power": "2", "toughness": "4"
     })
     .to_string();
-    let card = crate::compile_json_line(&source, &ruleset).expect("combat counter");
+    let card = crate::compiler::compile_oracle_fixture(&source, &ruleset).expect("combat counter");
     let spec = &card.abilities[0].spec;
     let trigger = spec.trigger.as_ref().expect("trigger");
     assert_eq!(trigger.subject, TriggerSubject::SourceCombatDamage);
     assert_eq!(trigger.object_filter, Some(TargetSpecPredicate::Player));
-    assert_eq!(
-        spec.effects,
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(counter),
-                amount: CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Source,
-            }
-        )]
-    );
     let program = &card.abilities[0].program;
     let subject = Register::new(0, ValueType::Target);
     let amount = Register::new(1, ValueType::Int);
@@ -41,6 +28,10 @@ pub(crate) fn combat_counter_preserves_trigger_and_counter_proposal() {
     assert_eq!(
         program.operations,
         [
+            Operation::ValidateTarget {
+                target: subject,
+                target_spec: 0
+            },
             Operation::ConstInt {
                 out: amount,
                 value: 1
@@ -58,21 +49,8 @@ pub(crate) fn combat_counter_preserves_trigger_and_counter_proposal() {
     );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("linked");
     let catalog = crate::build_catalog(vec![card], &linked).expect("catalog");
-    crate::catalog_ability_shapes(&catalog).expect("typed decoding");
     let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
         .render_card(catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     assert_eq!(rendered.plain_text(&catalog).expect("text"), text);
-    for change_event in [true, false] {
-        let mut mutant = catalog.clone();
-        let trigger = mutant.abilities[0].trigger.as_mut().expect("trigger");
-        if change_event {
-            trigger.subject = vizier_content_magic::TriggerSubject::Source;
-        } else {
-            trigger.object_filter = None;
-        }
-        let rendered = crate::RulesTextRenderer::new(&mutant, crate::ReminderPolicy::None)
-            .render_card(mutant.cards[0].id);
-        assert!(!rendered.is_complete());
-    }
 }

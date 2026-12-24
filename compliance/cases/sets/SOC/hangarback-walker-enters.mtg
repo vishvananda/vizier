@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOC.hangarback-walker-enters";
+case = "Hangarback Walker cast with X two enters with two +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hangarback Walker"];
+covers = ["107.3", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "dde55256-5259-44e7-a267-fca45a7f0d04" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

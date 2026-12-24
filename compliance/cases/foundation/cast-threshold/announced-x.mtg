@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_threshold.announced_x";
+case = "Angry Rabble counts the announced X as part of the spell on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-announced-x"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "202.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cf6dc79e-840c-4d47-8f94-c8623528acd2" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 3; target_group 1 = [B]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -11,7 +11,16 @@ covers = ["303.4", "613.1", "611.2a", "614.1", "701.8a", "702.12b"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { colorless: 7, red: 3 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_7 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_8 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_9 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_10 { owner = A; controller = A; zone = battlefield; }
   card "Crackling Emergence" as $emergence { owner = A; zone = hand; }
   card "Forest" as $land { owner = A; controller = A; zone = battlefield; }
   card "Volcanic Upheaval" as $destroy1 { owner = A; zone = hand; }

@@ -382,6 +382,7 @@ pub(super) fn payment_choice(
         | ManaPaymentChoice::Bargain
         | ManaPaymentChoice::Replicate { .. }
         | ManaPaymentChoice::Kick
+        | ManaPaymentChoice::KickSecond
         | ManaPaymentChoice::Buyback
         | ManaPaymentChoice::Pay(_) => Some(rejected(CommandRejection::CannotPay)),
     }
@@ -474,6 +475,7 @@ fn finish(
         meta,
         stack_object,
         super::triggers::StackEffectCommit {
+            reveal_grants: Vec::new(),
             finalize: true,
             source_plan: super::payment::ManaSourcePaymentPlan::default(),
             payment_change: Vec::new(),

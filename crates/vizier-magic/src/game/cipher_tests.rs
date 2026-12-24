@@ -215,6 +215,7 @@ fn assert_damage_contract(engine: &MagicEngine, bearer: ObjectId) {
         crate::game::damage_triggers::collect(
             engine.rules_query(),
             &damage,
+            &std::collections::BTreeMap::default(),
             engine.state.next_event,
             &mut observed,
         )
@@ -326,6 +327,7 @@ fn assert_cipher_count(engine: &MagicEngine, bearer: ObjectId, count: usize) {
     crate::game::damage_triggers::collect(
         engine.rules_query(),
         &event,
+        &std::collections::BTreeMap::default(),
         engine.state.next_event,
         &mut observed,
     )

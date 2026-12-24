@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLB.mortuary-mire";
+case = "Mortuary Mire puts a creature card on top of the library where it is drawn, and another Mire gives black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Mortuary Mire"];
+covers = ["614.1c", "603.6a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "1b3fb20a-e090-4286-9c03-6b71c27c45be" as $card { owner = A; zone = hand; }
+  card oracle "1b3fb20a-e090-4286-9c03-6b71c27c45be" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $alib0; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $alib1; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $alib2; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $alib3; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $alib4; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = $dead;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $ritual;
+  A cast $mists;
+}

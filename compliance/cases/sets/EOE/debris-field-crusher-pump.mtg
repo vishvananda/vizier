@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.EOE.debris-field-crusher-pump";
+case = "the last ability at eight charge counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Debris Field Crusher"];
+covers = ["721.2a","602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  card oracle "db0894e1-2644-48d4-8de4-8cc43e940bc1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 8}; }
+}
+
+actions {
+  A activate $card ability printed 4;
+}

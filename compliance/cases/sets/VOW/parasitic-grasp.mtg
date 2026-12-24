@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.parasitic-grasp";
+case = "Grasp deals three damage to a Human and gains three life, and for its cleave cost can hit any creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Parasitic Grasp"];
+covers = ["702.148a", "120.3e", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "d9763c75-75f7-4766-8cca-84c899796e3c" as $first { owner = A; zone = hand; }
+  card oracle "d9763c75-75f7-4766-8cca-84c899796e3c" as $second { owner = A; zone = hand; }
+  card oracle "9b00b4c2-d5c4-4cf7-bdcf-cd96297c4350" as $human { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 2}; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$human]; };
+  A cast $second choosing { mode_group 1 = [mode 2]; target_group 1 = [$zombie]; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cost_branches.second_creature_spell_returns";
+case = "The second creature spell of a turn returns the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "history", "trigger"];
+covers = ["601.2i", "603.4", "608.2h"];
+
+state {
+  mana A = { green: 2, colorless: 2 };
+  card oracle "7ed52301-81ea-4e7f-b985-cfab0593cae4" as $vine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second hold;
+  A pass priority;
+  B pass priority;
+  A choose for $vine choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

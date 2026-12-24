@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.turn_history.total_mana_value";
+case = "The total mana value adds each other spell and not the spell that reads it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-total-mana-value"];
+covers = ["202.3", "608.2h", "608.2i", "702.85a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, red: 5, colorless: 5 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "0623c51a-e829-413f-a3a0-817c0902821e" as $tempest { owner = A; zone = hand; }
+  card oracle "68d0b5c0-df6a-4eea-8dea-20358270f916" as $behemoth { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $bears;
+  A cast $shock targeting B;
+  A cast $tempest hold;
+  A choose for $tempest choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

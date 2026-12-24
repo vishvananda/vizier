@@ -121,7 +121,7 @@ fn reversible_budget(
 ) -> Option<i64> {
     if !is_instructed_cast(engine, subject)
         || payment::assist::intrinsic(engine, subject)
-        || payment::delve::applies(engine, subject)
+        || payment::delve::applies(engine, player, subject)
         || bargain::available(engine, subject)
         || teamwork::available(engine, subject)
         || !engine

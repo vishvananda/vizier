@@ -26,6 +26,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ActivationTiming, Arti
         6 => ActivationTiming::Sorcery,
         8 => ActivationTiming::ContinuouslyControlledSinceTurnStart,
         10 => ActivationTiming::BeforeAttackers,
+        11 => ActivationTiming::ActivatorTurnBeforeAttackers,
         9 => {
             let step = decode_trigger_step(decoder.u8()?)?;
             let on_activators_turn = decoder.bool()?;

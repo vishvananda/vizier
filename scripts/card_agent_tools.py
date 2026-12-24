@@ -23,6 +23,7 @@ import card_agent_serialized_admission as serialized
 import card_agent_check_status as check_status
 import card_agent_canonical_sources as canonical_sources
 import card_derived
+import supported_pack
 from card_agent_case_evidence import check_assigned_cases
 import card_agent_foundation_evidence as foundation_evidence
 import card_agent_foundation_family as foundation_family
@@ -805,7 +806,7 @@ def supported_catalog_identity(root: Path, environment: dict, target: Path, outp
              "-p", "vizier-content-magic-compiler", "--features", "oracle-grammar", "--bin", "cardpack"),
             root, environment)
     checked((str(target / "debug" / "cardpack"), "catalog-identity", "--published-faces", str(faces),
-             str(root / acceptance.SUPPORTED_PACK), str(root / acceptance.SUPPORTED_SOURCE),
+             str(root / supported_pack.pack_path(root)), str(root / acceptance.SUPPORTED_SOURCE),
              str(output)), root, environment)
 
 
@@ -852,7 +853,7 @@ def definition_check_locked(root: Path, job: dict, environment: dict, target: Pa
     supported_catalog_identity(root, environment, target, identity_path)
     identity = json.loads(identity_path.read_text())
     drafted = json.loads(identity_path.with_suffix(".evidence").read_text())
-    committed = json.loads((root / acceptance.SUPPORTED_EVIDENCE).read_text())
+    committed = json.loads((root / supported_pack.evidence_path(root)).read_text())
     hashes = acceptance.definition_identity_verdict(job, identity, drafted, committed)
     check_status.note_stage("paired full-state proof of the consumers' cases")
     scope = acceptance.definition_scope(root, acceptance.definition_group(job))
@@ -903,7 +904,7 @@ def migration_context_job(root: Path, job: dict, arguments: list[str]) -> None:
         print(json.dumps(definition_context(root, job), indent=2))
         return
     if job["migration"]["kind"] == "text-form":
-        evidence = json.loads((root / acceptance.SUPPORTED_EVIDENCE).read_text())
+        evidence = json.loads((root / supported_pack.evidence_path(root)).read_text())
         clauses = acceptance.form_clauses(evidence, job["migration"]["unit"])
         print(json.dumps({"kind": "text-form", "form": job["migration"]["unit"],
                           "clauses": [{"oracle_id": oracle, "clause": text} for oracle, text in clauses][:64],

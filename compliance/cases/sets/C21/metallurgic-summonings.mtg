@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C21.metallurgic-summonings";
+case = "Metallurgic Summonings makes a Construct of the spell's mana value for a sorcery and for an instant of its controller, none for a creature spell or an opposing instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Metallurgic Summonings"];
+covers = ["603.2", "111.4", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, green: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "7d5149c6-0e7e-438c-a554-5235c85e2426" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+}
+
+actions {
+  A cast $div;
+  A cast $s1 targeting B;
+  A cast $bear;
+  A pass priority;
+  B cast $s2 targeting A;
+}

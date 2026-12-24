@@ -5,55 +5,11 @@ use vizier_rules::{
     Program, ProgramKind, Register, ValueType,
 };
 
-use crate::AbilityAst;
-use crate::ability_spec::{EffectRecipient, EffectSpec, spell_effects};
+use crate::ability_spec::{EffectRecipient, EffectSpec};
 use crate::semantic_tag::procedures::{
     EFFECT_CONDITIONAL_SOURCE_GRAVEYARD_RETURN, EFFECT_MAY_SHUFFLE_TARGET_LIBRARY,
     EFFECT_MOVE_ATTACHED_OBJECT, EFFECT_REORDER_REGION_TOP, EFFECT_SACRIFICE_BOUND_OBJECT,
 };
-
-pub(crate) fn draw_then_topdeck_spell(
-    draw_count: u16,
-    put_count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::LibraryTopChoiceAfterDraw {
-                draw_count,
-                put_count,
-                recipient: EffectRecipient::AbilityController,
-            }],
-            None,
-        ),
-        "spell.draw_then_put_chosen_on_library",
-        "draw.then_put_chosen_on_library",
-    )
-}
-
-pub(crate) fn draw_then_topdeck_activation(
-    activation: crate::ActivationSpec,
-    additional_costs: Vec<crate::AdditionalCostSpec>,
-    draw_count: u16,
-    put_count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::LibraryTopChoiceAfterDraw {
-                draw_count,
-                put_count,
-                recipient: EffectRecipient::AbilityController,
-            }],
-            duration: None,
-        },
-        "activated.draw_then_put_chosen_on_library",
-        "draw.then_put_chosen_on_library",
-    )
-}
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if let EffectSpec::LibraryTopChoiceAfterDraw {

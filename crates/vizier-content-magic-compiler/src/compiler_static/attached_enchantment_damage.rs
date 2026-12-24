@@ -1,8 +1,8 @@
 #[cfg(test)]
 pub(crate) mod tests {
     use crate::{
-        EffectCondition, EffectSpec, GrantedKeyword, PermanentType, StaticDamageCondition,
-        StaticDamageOutcome, StaticDamageRecipient, StaticDamageSource, StaticPermanentEffect,
+        EffectCondition, GrantedKeyword, PermanentType, StaticDamageCondition, StaticDamageOutcome,
+        StaticDamageRecipient, StaticDamageSource, StaticObjectRelation, StaticRestriction,
     };
 
     pub(crate) fn conditional_damage_prevention_compiles_and_renders() {
@@ -34,30 +34,38 @@ pub(crate) mod tests {
                 .filter(|ability| ability.spec.kind == crate::AbilityKind::Static)
                 .collect::<Vec<_>>();
             assert_eq!(static_abilities.len(), 2);
-            assert!(matches!(
-                static_abilities[0].spec.effects.as_slice(),
-                [EffectSpec::Conditional {
-                    condition: EffectCondition::AttachedObjectHasPermanentType(PermanentType::Enchantment),
-                    effect,
-                    otherwise: None,
-                }] if matches!(effect.as_ref(), EffectSpec::StaticSelectedPermanentEffects {
-                    effects,
+            let grant = static_abilities[0];
+            assert_eq!(
+                grant.static_condition,
+                Some(EffectCondition::AttachedObjectHasPermanentType(
+                    PermanentType::Enchantment
+                ))
+            );
+            assert_eq!(
+                grant.static_selector.as_ref().unwrap().object_relation,
+                StaticObjectRelation::AttachedToSource
+            );
+            assert!(grant.keywords.contains(&granted));
+            assert!(grant.program.operations.iter().any(|op| matches!(
+                op,
+                vizier_rules::Operation::EmitContribution {
+                    kind: vizier_rules::ContributionKind::GrantKeyword,
                     ..
-                } if effects == &[StaticPermanentEffect::GrantKeyword(granted)])
-            ));
-            assert!(matches!(
-                static_abilities[1].spec.effects.as_slice(),
-                [EffectSpec::StaticDamageInterception {
+                }
+            )));
+            assert_eq!(
+                crate::decode_static_restriction(&static_abilities[1].program),
+                Ok(StaticRestriction::DamageInterception {
                     source: StaticDamageSource::AttachedObject,
                     recipient: StaticDamageRecipient::All,
                     condition: StaticDamageCondition::AttachedObjectNotEnchantment,
                     outcome: StaticDamageOutcome::Prevent,
-                }]
-            ));
+                })
+            );
             assert!(
                 static_abilities
                     .iter()
-                    .all(|ability| ability.spec.uses_attached_object())
+                    .all(|ability| ability.uses_attached_object)
             );
             let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");

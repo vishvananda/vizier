@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.obyra-dreaming-duelist";
+case = "Only another Faerie of her controller makes the opponent lose one life, and Obyra flashes in and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Obyra, Dreaming Duelist"];
+covers = ["702.8a", "702.9b", "603.2", "119.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, black: 1 };
+  mana B = { blue: 1, red: 2, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4162e60f-9d70-4b8c-a838-df57b83c208d" as $card { owner = A; zone = hand; }
+  card oracle "b872f147-00eb-4cf8-af8c-4144356b2089" as $vandal { owner = A; zone = hand; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $sprite;
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $vandal;
+  B cast $fault choosing { variable x = 1; };
+}

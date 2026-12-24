@@ -56,11 +56,15 @@ fn flurry_effects_compile_render_and_roundtrip() {
                     .render_card(loaded.catalog.cards[0].id);
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
             let rendered = report.plain_text(&loaded.catalog).unwrap();
-            assert_eq!(
-                rendered,
-                text.replace("two +1/+1", "2 +1/+1")
-                    .replace("Generic Spell Adept deals", "this creature deals")
-            );
+            if card.abilities[0].display.is_some() {
+                assert_eq!(rendered, text);
+            } else {
+                assert_eq!(
+                    rendered,
+                    text.replace("two +1/+1", "2 +1/+1")
+                        .replace("Generic Spell Adept deals", "this creature deals")
+                );
+            }
         }
     }
 }
@@ -85,14 +89,21 @@ fn flurry_metadata_does_not_supply_a_trigger() {
 }
 
 fn flurry_rendering_refuses_a_different_trigger_condition() {
-    let text = "Flurry — Whenever you cast your second spell each turn, put a +1/+1 counter on this creature. Scry 1.";
-    let json = source(text, &["Flurry", "Scry"]);
-    let card = crate::compile_oracle_fixture(&json, &crate::default_ruleset().unwrap()).unwrap();
-    let evidence = crate::draft_evidence(&[card]).unwrap();
-    let bytes = crate::compile_oracle_fixture_artifact(&json, &evidence).unwrap();
-    let loaded = crate::load_cardpack(&bytes).unwrap();
+    let text = "Flurry — Whenever you cast your second spell each turn, you gain 4 life.";
+    let json = source(text, &["Flurry"]);
+    // Exercise the typed Flurry renderer directly. The ordinary source
+    // display is checked in the round-trip tests above.
+    let rules = crate::default_ruleset().unwrap();
+    let mut card = crate::compile_oracle_fixture(&json, &rules).unwrap();
+    card.abilities[0].display = None;
+    "trigger.flurry".clone_into(&mut card.abilities[0].mechanic_id);
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let original = crate::build_catalog(vec![card], &linked).unwrap();
+    let report = crate::RulesTextRenderer::new(&original, crate::ReminderPolicy::None)
+        .render_card(original.cards[0].id);
+    assert!(report.is_complete(), "{:?}", report.errors);
     for field in 0..4 {
-        let mut catalog = loaded.catalog.clone();
+        let mut catalog = original.clone();
         let trigger = catalog.abilities[0].trigger.as_mut().unwrap();
         match field {
             0 => {

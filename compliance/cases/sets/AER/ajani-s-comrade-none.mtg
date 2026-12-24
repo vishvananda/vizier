@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AER.ajani-s-comrade-none";
+case = "Only an Ajani of the opponent gives no counter, and the Comrade still tramples over a small blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Ajani's Comrade"];
+covers = ["603.4", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "15b86440-2040-47ae-ab4e-8445b3e24462" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "341f198b-beb6-4a44-af91-a64a5989c865" as $ajani { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$foe -> $card];
+  A assign combat_damage from $card = [$foe: 1, B: 1];
+}

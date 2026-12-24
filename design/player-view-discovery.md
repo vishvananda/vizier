@@ -53,7 +53,7 @@ Build on Alpha from an exact clean committed source:
 python3 scripts/player-view-discovery.py build --root "$PWD"
 python3 scripts/player-view-discovery.py run \
   --root "$PWD" --runner target/debug/examples/player_view_discovery \
-  --pack fixtures/cardpacks/supported-playtest.vzc \
+  --pack fixtures/cardpacks/supported-playtest \
   --output target/discovery/discovery-RUN \
   --intake target/discovery-intake --seed 1 --games 8 --game-ms 2000
 ```
@@ -93,7 +93,7 @@ python3 scripts/player-view-discovery.py batch \
   --batch-id BATCH --max-fixes 4 --output target/discovery/BATCH.json
 python3 scripts/player-view-discovery.py replay-batch \
   --root "$PWD" --runner target/debug/examples/player_view_discovery \
-  --pack fixtures/cardpacks/supported-playtest.vzc \
+  --pack fixtures/cardpacks/supported-playtest \
   --manifest target/discovery/BATCH.json \
   --output target/discovery/BATCH-replay \
   --resolve-intake target/discovery-intake

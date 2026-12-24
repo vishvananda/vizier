@@ -87,6 +87,7 @@ pub(super) fn plain_attached_creature(
     selector
         == &crate::StaticSelectorDefinition {
             permanent_types: vec![creature],
+            type_match: crate::StaticTypeMatch::Any,
             excluded_permanent_types: Vec::new(),
             subtypes: Vec::new(),
             supertype: None,
@@ -95,9 +96,10 @@ pub(super) fn plain_attached_creature(
             controller: crate::StaticControllerScope::Any,
             tapped: None,
             source_tapped: None,
-            with_counter: None,
+            object_filter: None,
             attacking: false,
             blocking: false,
             object_relation: StaticObjectRelation::AttachedToSource,
+            predicate: None,
         }
 }

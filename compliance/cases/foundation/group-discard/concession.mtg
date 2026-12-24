@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.group_discard.concession";
+case = "A surviving opponent keeps the discard placement choice after the third player concedes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-concession"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b", "104.3a", "800.4a", "614.6"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8386f43f-8106-415c-a9a6-7fd3f5b060f3" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "867def48-4be8-4056-bcf1-d6b00450b9a3" as $library { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  B choose for $spell choice 0 = [$b, $b2];
+  C choose for $spell choice 0 = [$c];
+  C concede;
+  checkpoint;
+  B choose for $library choice 0 = ordered [$b];
+}

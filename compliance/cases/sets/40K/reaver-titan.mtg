@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.reaver-titan";
+case = "Reaver Titan is crewed with four power, deals five damage on attack and is blocked by a mana value four creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Reaver Titan"];
+covers = ["702.122a", "603.2", "702.16f", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2951671b-ac01-4e65-857f-0b7b7c7478ce" as $titan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $titan ability printed 3 choosing { sacrifice = $pilot; };
+  A attack [$titan] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $titan];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M21.hobblefiend";
+case = "Hobblefiend sacrifices another creature for one counter and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Hobblefiend"];
+covers = ["602.2b", "701.21a", "122.1a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 }; mana B = {};
+  card oracle "f2b284cd-fa12-4ba1-b297-80105bb48fde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $first; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $card];
+  A assign combat_damage from $card = [$theirs: 1, B: 2];
+}

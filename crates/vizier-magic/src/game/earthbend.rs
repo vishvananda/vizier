@@ -69,6 +69,7 @@ pub(super) fn add_counters(
             kind,
             before,
             after,
+            ..
         } = event
             && let Some(planned) = mutations.iter().rev().find_map(|event| match event {
                 MagicEventKind::ObjectCounterChanged {

@@ -25,7 +25,7 @@ pub(super) fn current_choice(
 ) -> Option<(PlayerId, ObjectGroupChoiceSpec)> {
     let (subject, definition) = Subject::load(engine, object)?;
     let program = engine.pack.catalog().program(subject.program())?;
-    let (choice, library) = selection(definition, program)?;
+    let (choice, library) = selection(&definition, program)?;
     let controller = subject.controller();
     if library
         && choice.maximum > 1
@@ -105,7 +105,7 @@ pub(in crate::game) fn selects_from_library(engine: &MagicEngine, object: Object
             .catalog()
             .program(subject.program())
             .and_then(|program| {
-                vizier_content_magic::bound_library_choice::choice(definition, program)
+                vizier_content_magic::bound_library_choice::choice(&definition, program)
             })
             .is_some()
     })
@@ -186,6 +186,51 @@ fn begin(
             ));
         }
     };
+    Some(finish(
+        engine, meta, object, subject, definition, &spec, library, selected,
+    ))
+}
+
+/// Finish a library selection of `view` on `copy` with the cards that its
+/// player found before a recorded question interrupted the entry.
+pub(in crate::game) fn replay_library(
+    view: &MagicEngine,
+    copy: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    found: &[ObjectId],
+) -> Option<MagicOutcome> {
+    if !selects_from_library(view, object) {
+        return None;
+    }
+    let (subject, definition) = Subject::load(view, object)?;
+    let (_, spec) = current_choice(view, object)?;
+    Some(finish(
+        copy,
+        meta,
+        object,
+        subject,
+        &definition,
+        &spec,
+        true,
+        found.to_vec(),
+    ))
+}
+
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one suspended choice carries its subject, programs and candidates"
+)]
+fn finish(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    object: ObjectId,
+    subject: Subject<'_>,
+    definition: &AbilityDefinition,
+    spec: &ObjectGroupChoiceSpec,
+    library: bool,
+    selected: Vec<ObjectId>,
+) -> MagicOutcome {
     let valid = vizier_engine::target::validate_selection(
         &selected,
         vizier_engine::target::SelectionLimits {
@@ -196,22 +241,20 @@ fn begin(
         |id| Ok::<_, EngineFault>(spec.candidates.contains(id)),
     );
     if valid != Ok(true) {
-        return Some(super::command::faulted(EngineFault::InvalidInFlightChoices));
+        return super::command::faulted(EngineFault::InvalidInFlightChoices);
     }
     let multiple = selected.len() > 1;
     let mut choices = subject.choices().clone();
     choices.ordered_objects = selected.into_iter().map(ObjectReference::Live).collect();
     let effects = match subject.evaluate(engine, object, definition, &choices) {
         Ok(effects) => effects,
-        Err(error) => return Some(super::command::faulted(error)),
+        Err(error) => return super::command::faulted(error),
     };
-    Some(
-        if library && multiple && library_order::ends_with_placement(&effects) {
-            library_order::resolve(engine, meta, object, subject, choices, effects)
-        } else {
-            subject.finish(engine, meta, object, choices, effects)
-        },
-    )
+    if library && multiple && library_order::ends_with_placement(&effects) {
+        library_order::resolve(engine, meta, object, subject, choices, effects)
+    } else {
+        subject.finish(engine, meta, object, choices, effects)
+    }
 }
 
 pub(super) fn resume(

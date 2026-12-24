@@ -46,9 +46,23 @@ fn oracle_keyword_occurrences_remain_required_after_compilation() {
             refused(missing);
             checked += 1;
         }
+        // Node lowering declares the plain keyword line through AST nodes.
+        for (_, keyword) in card.declared_keywords() {
+            let mut missing = card.clone();
+            missing.card.keywords.retain(|listed| listed != keyword);
+            let errors = missing.validate_frame_sources().unwrap_err();
+            assert!(
+                errors
+                    .diagnostics
+                    .iter()
+                    .all(|error| error.reason == crate::UnsupportedReason::InvalidSource)
+            );
+            refused(missing);
+            checked += 1;
+        }
     }
     assert_eq!(
-        checked, 12,
+        checked, 31,
         "printed flags in plain, compound and transform fixtures"
     );
 }
@@ -61,39 +75,29 @@ fn repeated_keyword_claims_cannot_borrow_another_occurrence_or_face() {
     source["card_faces"][0]["oracle_text"] = "Flying, flying\nFlying".into();
     source["card_faces"][1]["oracle_text"] = "Flying".into();
     let card = compile(&source.to_string());
-    assert_eq!(card.frame_syntax.len(), 4);
-    for index in 0..4 {
-        let mut missing = card.clone();
-        missing.frame_syntax.remove(index);
-        assert_eq!(
-            missing
-                .validate_frame_sources()
-                .unwrap_err()
-                .diagnostics
-                .len(),
-            1
-        );
-        refused(missing);
-    }
-    for mutation in 0..4 {
+    let declarations = card.declared_keywords();
+    assert!(declarations.contains(&(0, "Flying")));
+    assert!(declarations.contains(&(1, "Flying")));
+    card.validate_frame_sources().unwrap();
+    let mut swapped = card.clone();
+    swapped.card.faces.swap(0, 1);
+    refused(swapped);
+    // Each printed occurrence and its face remain part of the sealed input.
+    for (face, text) in [
+        (0, "flying\nFlying"),
+        (0, "Flying\nFlying"),
+        (0, "Flying, flying"),
+        (1, ""),
+    ] {
         let mut changed = card.clone();
-        changed.frame_syntax[0] = changed.frame_syntax[0].clone().map(|mut source| {
-            match mutation {
-                0 => source.face_index = 1,
-                1 => source.clause_index = 1,
-                2 => source.source_start += 1,
-                3 => source.clause.push(' '),
-                _ => unreachable!(),
-            }
-            source
-        });
+        changed.card.faces[face].oracle_text = text.to_owned();
         refused(changed);
     }
 }
 
 #[test]
 fn input_provenance_preserves_origin_free_structured_frames() {
-    let source: crate::CardSource = serde_json::from_str(KEYWORDS.lines().next().unwrap()).unwrap();
+    let source: crate::CardSource = serde_json::from_str(KEYWORDS.lines().nth(1).unwrap()).unwrap();
     let rules = default_ruleset().unwrap();
     let mut structured_source = source.clone();
     structured_source.oracle_text = None;
@@ -109,16 +113,32 @@ fn input_provenance_preserves_origin_free_structured_frames() {
     .unwrap();
     assert!(compiled.frame_syntax.records.is_empty());
     crate::draft_evidence(std::slice::from_ref(&structured)).unwrap();
-    let mut oracle = crate::CardCompilerInput::Oracle(source)
-        .compile(&rules)
-        .unwrap();
+    let oracle = compile(KEYWORDS.lines().nth(1).unwrap());
+    assert!(!oracle.declared_keywords().is_empty());
+    oracle.validate_frame_sources().unwrap();
+    let form = vizier_content_text::syntax::SyntaxForm {
+        id: "test.fabricated",
+        mechanic: "test",
+        recognizer: (),
+        fixtures: &["fixture"],
+    };
+    let receipt = vizier_content_text::syntax::Recognized {
+        form: &form,
+        value: crate::FrameSource {
+            face_index: 0,
+            clause_index: 0,
+            source_start: 0,
+            clause: "Flying".to_owned(),
+            subject: FrameSyntaxSubject::Keyword("Flying".to_owned()),
+        },
+    }
+    .into_registered();
     let mut fabricated = structured;
-    fabricated.frame_syntax = oracle.frame_syntax.clone();
+    fabricated.frame_syntax.push(receipt);
     refused(fabricated);
-    let semantic_hash = oracle.structured_evidence_hash();
-    oracle.frame_syntax.clear();
-    assert_eq!(oracle.structured_evidence_hash(), semantic_hash);
-    refused(oracle);
+    let mut changed = oracle.clone();
+    changed.card.keywords.clear();
+    refused(changed);
 }
 
 #[test]

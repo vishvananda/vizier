@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MIR.jungle-wurm";
+case = "Jungle Wurm with three blockers gets minus two, and a second Jungle Wurm with one blocker does not shrink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Jungle Wurm"];
+covers = ["509.3c", "603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "457705c9-5b0c-4c3a-89dd-80286fac6a6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "457705c9-5b0c-4c3a-89dd-80286fac6a6c" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $three { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $single { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority; B pass priority;
+  B block [$one -> $card, $two -> $card, $three -> $card, $single -> $second];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

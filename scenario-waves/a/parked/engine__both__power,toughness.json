@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/power,toughness",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/power,toughness",
+   "kind": "engine",
+   "card": "29423a9a-31a6-4605-8b49-a75895038a3a",
+   "name": "Wick's Patrol",
+   "case": "set.BLB.wick-s-patrol-short-library",
+   "task": "A515",
+   "kit": "K11",
+   "catalog_hash": "8334647b56b57f11e356bb3f3e3c1285ceadac9550649a3162edc65bf4976c40",
+   "boundary": "both",
+   "rule": "701.17b",
+   "note": "Ruling 2024-07-26: with two or fewer cards in the library the reflexive ability does not trigger. The engine mills 2, still opens the reflexive target and gives -X/-X, both boundaries. A correct engine asks no question, so the choose line then has to go.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=-3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=-3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "605d67dc43ab5388",
+   "mtg_sha": "9185481d410aa67f",
+   "state": "open"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.THS.ordeal-of-purphoros-two";
+case = "With only two counters after the attack trigger Ordeal of Purphoros stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Ordeal of Purphoros"];
+covers = ["608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "652d282d-6dec-4043-a531-480f12ba471e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A attack [$crab] at B hold;
+  A pass priority;
+  B pass priority;
+}

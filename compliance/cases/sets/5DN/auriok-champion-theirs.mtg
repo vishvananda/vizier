@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.5DN.auriok-champion-theirs";
+case = "A creature of the opponent that enters triggers the life gain too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Auriok Champion"];
+covers = ["603.6a", "603.5", "702.16e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "633fd158-19d0-4d97-a076-2ad897bbed19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $memnite;
+  A choose for $card choice 0 = true;
+}

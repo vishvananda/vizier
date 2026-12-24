@@ -45,11 +45,16 @@ pub(super) fn decode(
             })
             .collect::<Wired<_>>()?,
         gift: super::decode_gift(choices.gift)?,
+        mode_chooser: choices.mode_chooser.map(vizier_core::PlayerId),
         main_phase_caster: choices.main_phase_caster.map(vizier_core::PlayerId),
         cast_outside_sorcery_timing: crate::wire::cast_timing::decode(
             choices.cast_outside_sorcery_timing,
         )?,
         times_kicked: choices.times_kicked,
+        second_kicker: crate::wire::second_kicker::decode(
+            choices.second_kicker,
+            choices.times_kicked,
+        )?,
         replicate_payments: crate::wire::replicate::decode_elections(choices.replicate_payments)?,
         teamwork_paid: match choices.teamwork_paid {
             0 => false.into(),
@@ -68,6 +73,9 @@ pub(super) fn decode(
         evoked: choices.evoked,
         web_slinging: decode_web_slinging(choices.web_slinging)?,
         surged: crate::wire::surge_cost::decode(choices.surged)?,
+        offered: choices
+            .offered_cost_ability
+            .map(vizier_content_magic::AbilityDefId::from_index),
         emerged: crate::wire::emerge_cost::decode(choices.emerged)?,
         warped: crate::wire::warp_cost::decode(choices.warped)?,
         blitzed: crate::wire::blitz_cost::decode(choices.blitzed)?,
@@ -133,11 +141,13 @@ pub(super) fn encode(choices: &SemanticAnnouncementChoices) -> Wired<proto::Choi
         },
         kicked: choices.times_kicked > 0,
         teamwork_paid: choices.teamwork_paid.tag(),
+        mode_chooser: choices.mode_chooser.map(|player| player.0),
         main_phase_caster: choices.main_phase_caster.map(|player| player.0),
         cast_outside_sorcery_timing: crate::wire::cast_timing::encode(
             choices.cast_outside_sorcery_timing,
         ),
         times_kicked: choices.times_kicked,
+        second_kicker: crate::wire::second_kicker::encode(choices.second_kicker),
         replicate_payments: crate::wire::replicate::encode_elections(&choices.replicate_payments),
         bargained: u32::from(choices.bargained.is_paid()),
         offspring: crate::wire::offspring_cost::encode(choices.offspring),
@@ -146,6 +156,9 @@ pub(super) fn encode(choices: &SemanticAnnouncementChoices) -> Wired<proto::Choi
         evoked: choices.evoked,
         web_slinging: u32::from(choices.web_slinging),
         surged: crate::wire::surge_cost::encode(choices.surged),
+        offered_cost_ability: choices
+            .offered
+            .map(vizier_content_magic::AbilityDefId::index),
         emerged: crate::wire::emerge_cost::encode(choices.emerged),
         sneak: choices.sneak.map(|_| mtg::Empty {}),
         warped: crate::wire::warp_cost::encode(choices.warped),

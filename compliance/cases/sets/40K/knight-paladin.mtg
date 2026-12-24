@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.40K.knight-paladin";
+case = "Knight Paladin deals four damage to the opponent and not to its controller when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Knight Paladin"];
+covers = ["603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  card oracle "e2ab0f84-8402-472d-be66-9661b85e08fc" as $knight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $knight;
+}

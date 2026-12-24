@@ -1,5 +1,6 @@
-use crate::{AbilityAst, EffectCondition, EffectSpec, compile_json_line, default_ruleset};
+use crate::{compile_json_line, default_ruleset};
 
+#[test]
 pub(crate) fn infusion_compiles_renders_and_roundtrips() {
     let ruleset = default_ruleset().unwrap();
     for (index, (text, type_line, keywords)) in [
@@ -43,24 +44,23 @@ pub(crate) fn trailing_condition_is_checked_at_resolution() {
         "power": "2", "toughness": "3",
     })
     .to_string();
-    let card = compile_json_line(&source, &default_ruleset().unwrap()).expect(text);
-    let ast = &card.abilities[0].ast;
-    let AbilityAst::TriggeredEffects {
-        trigger, effects, ..
-    } = ast
-    else {
-        panic!("trigger");
-    };
+    let rules = default_ruleset().unwrap();
+    let card = compile_json_line(&source, &rules).expect(text);
+    let ability = &card.abilities[0];
     assert!(
-        trigger.intervening_condition.is_none(),
-        "trailing if is tested at resolution, not trigger time"
+        ability
+            .spec
+            .trigger
+            .as_ref()
+            .unwrap()
+            .intervening_condition
+            .is_none()
     );
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::Conditional {
-            condition: EffectCondition::SourceControllerGainedLifeThisTurn,
-            otherwise: None,
+    assert!(ability.program.operations.iter().any(|op| matches!(
+        op,
+        vizier_rules::Operation::Query {
+            kind: vizier_rules::QueryKind::PlayerGainedLifeThisTurn,
             ..
-        }]
-    ));
+        }
+    )));
 }

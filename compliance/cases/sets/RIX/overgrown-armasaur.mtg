@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.RIX.overgrown-armasaur";
+case = "Damage to Overgrown Armasaur creates one 1/1 green Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Overgrown Armasaur"];
+covers = ["603.2", "111.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 }; mana B = {};
+  card oracle "9e104718-1f74-4414-977a-82def93b5a8e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $sting { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sting targeting $card;
+}

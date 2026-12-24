@@ -1,0 +1,231 @@
+//! The spells a cast trigger names, and the zone they were cast from.
+
+use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CardType;
+use vizier_rules::{ObjectPredicate, ObjectStateFact};
+
+use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::trigger::NodeTrigger;
+use crate::oracle_node::{filter, targets, vocabulary};
+use crate::{TargetSpecPredicate, TriggerEventKind, TriggerObservationCondition};
+
+/// Lower a cast's spell quality or its supported numeric property test.
+pub(super) fn spell_observation(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+) -> Lowered<(TargetSpecPredicate, Option<TriggerObservationCondition>)> {
+    if let Some(observation) = crate::oracle_node::filter::cast_property(filter) {
+        return Ok((TargetSpecPredicate::Spell, Some(observation)));
+    }
+    Ok((spell_filter(lowering, filter)?, None))
+}
+
+/// A spell's origin is the zone it was cast from. The hand exclusion
+/// belongs to that spell's caster, including when counting earlier casts.
+pub(crate) fn outside_controller_hand(event: &ir::EventSpec) -> bool {
+    use ir::{EventSpec, EventZone, ObjectFilter, ObjectRef, PlayerRef, PlayerSet, SpellEvent};
+    let EventSpec::Spell {
+        event: SpellEvent::Cast,
+        players: PlayerSet::One(PlayerRef::AbilityController),
+        spells: ObjectFilter::Not(filter),
+    } = event
+    else {
+        return false;
+    };
+    matches!(filter.as_ref(), ObjectFilter::Cast {
+        by: None,
+        from: Some(ir::ZoneScope::Players {
+            players: PlayerSet::One(PlayerRef::CasterOf(spell)),
+            zone: EventZone::Hand,
+        }),
+    } if matches!(spell.as_ref(), ObjectRef::Candidate))
+}
+
+/// The spells a cast event names.
+pub(super) fn spell_filter(
+    lowering: &mut Lowering,
+    spells: &ir::ObjectFilter,
+) -> Lowered<TargetSpecPredicate> {
+    let named = if matches!(spells, ir::ObjectFilter::Any) {
+        Some(TargetSpecPredicate::Spell)
+    } else if let ir::ObjectFilter::TargetsAny(recipients) = spells {
+        // Check the cast spell's announced targets (601.2c, 601.2i).
+        // A later change of target is a different event.
+        (lowering.battlefield_only()
+            && matches!(
+                recipients.as_ref(),
+                ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Source))
+            ))
+        .then_some(TargetSpecPredicate::SpellTargetingSource)
+    } else if let ir::ObjectFilter::Not(inner) = spells {
+        matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::CardType(CardType::Creature)
+        )
+        .then_some(TargetSpecPredicate::SpellNoncreature)
+    } else if let ir::ObjectFilter::CardType(card_type) = spells {
+        spell_type(card_type).map(|name| match vocabulary::permanent_type(card_type) {
+            Some(kind) => TargetSpecPredicate::SpellType(kind),
+            None => TargetSpecPredicate::SpellCardTypes(vec![name.to_owned()]),
+        })
+    } else if let ir::ObjectFilter::Color(color) = spells {
+        lowering
+            .field("Color", |lowering| vocabulary::color(lowering, color))?
+            .map(TargetSpecPredicate::spell_color)
+    } else if let ir::ObjectFilter::AnyOf(alternatives) = spells {
+        spell_alternatives(alternatives)
+    } else if let ir::ObjectFilter::Subtype(kind) = spells {
+        vocabulary::spell_subtype_name(kind)
+            .map(|name| TargetSpecPredicate::SpellSubtypes(vec![name.to_owned()]))
+    } else {
+        None
+    };
+    if let Some(named) = named {
+        return Ok(named);
+    }
+    // The cast event tests any other quality of the spell with the shared
+    // object predicate, read from the stack (rules 112.1 and 601.2i).
+    let filter = filter::lower_reading(
+        lowering,
+        &mut Scope::default(),
+        filter::Reads {
+            source: true,
+            card_subtypes: true,
+            stack: true,
+            on_stack: true,
+            ..filter::Reads::default()
+        },
+        spells,
+    )?;
+    // The observer of another zone keeps its own refusal of targets.
+    let on_stack = filter.predicate.as_ref().is_some_and(|predicate| {
+        let mut reads_targets = false;
+        predicate.visit(&mut |node| {
+            reads_targets |= matches!(
+                node,
+                vizier_rules::ObjectPredicate::TargetsPermanent(_)
+                    | vizier_rules::ObjectPredicate::TargetsPlayer(_)
+                    | vizier_rules::ObjectPredicate::OnStack(vizier_rules::StackFact::SingleTarget)
+            );
+        });
+        filter::spell_quality(predicate) && (!reads_targets || lowering.battlefield_only())
+    });
+    on_stack
+        .then(|| targets::matching(vizier_content_magic::TargetObjectDomain::Spell, filter))
+        .flatten()
+        .map(|(_, predicate)| predicate)
+        .ok_or_else(|| {
+            lowering.refuse(
+                "ObjectFilter",
+                spells,
+                NodeCapability::Engine(
+                    "trigger subscription that tests its subject with a predicate",
+                ),
+            )
+        })
+}
+
+/// A single cast satisfies the disjunction once, including when it has
+/// several matching types or colors (603.2c). List predicates require
+/// homogeneous alternatives.
+pub(super) fn spell_alternatives(alternatives: &[ir::ObjectFilter]) -> Option<TargetSpecPredicate> {
+    use oracle_ir_grammar::model::mtg_types::{SubType, SuperType};
+    if matches!(alternatives.first(), Some(ir::ObjectFilter::Color(_))) {
+        return vocabulary::color_alternatives(alternatives).map(TargetSpecPredicate::SpellColors);
+    }
+    // Historic is one predicate over three independent properties (700.6).
+    if alternatives.len() == 3
+        && alternatives
+            .iter()
+            .any(|filter| matches!(filter, ir::ObjectFilter::CardType(CardType::Artifact)))
+        && alternatives
+            .iter()
+            .any(|filter| matches!(filter, ir::ObjectFilter::Supertype(SuperType::Legendary)))
+        && alternatives
+            .iter()
+            .any(|filter| matches!(filter, ir::ObjectFilter::Subtype(SubType::Saga)))
+    {
+        return Some(TargetSpecPredicate::Historic);
+    }
+    let mut names = Vec::new();
+    let cards = matches!(alternatives.first()?, ir::ObjectFilter::CardType(_));
+    for alternative in alternatives {
+        let name = if cards {
+            let ir::ObjectFilter::CardType(kind) = alternative else {
+                return None;
+            };
+            spell_type(kind)?
+        } else {
+            let ir::ObjectFilter::Subtype(kind) = alternative else {
+                return None;
+            };
+            vocabulary::spell_subtype_name(kind)?
+        };
+        if !names.iter().any(|other| other == name) {
+            names.push(name.to_owned());
+        }
+    }
+    Some(if cards {
+        TargetSpecPredicate::SpellCardTypes(names)
+    } else {
+        TargetSpecPredicate::SpellSubtypes(names)
+    })
+}
+
+/// The printed name of a card type a spell can have.
+fn spell_type(card_type: &CardType) -> Option<&'static str> {
+    match card_type {
+        CardType::Artifact => Some("Artifact"),
+        CardType::Creature => Some("Creature"),
+        CardType::Enchantment => Some("Enchantment"),
+        CardType::Land => Some("Land"),
+        CardType::Planeswalker => Some("Planeswalker"),
+        CardType::Instant => Some("Instant"),
+        CardType::Sorcery => Some("Sorcery"),
+        CardType::Battle
+        | CardType::Conspiracy
+        | CardType::Dungeon
+        | CardType::Kindred
+        | CardType::Phenomenon
+        | CardType::Plane
+        | CardType::Scheme
+        | CardType::Vanguard
+        | CardType::Rank => None,
+    }
+}
+
+/// "Whenever you cast a spell, if that spell was kicked": the kicker payment
+/// is fixed when the spell is cast (rules 601.2b and 702.33d), so the clause
+/// is a quality of the observed spell, and both checks of the "if" agree
+/// (rule 603.4).
+pub(super) fn kicked_spell(condition: &ir::Condition, trigger: &mut NodeTrigger) -> bool {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::EventSubject,
+        filter: ir::ObjectFilter::State(state),
+    } = condition
+    else {
+        return false;
+    };
+    let fact = if matches!(state, ir::ObjectState::Kicked) {
+        ObjectStateFact::Kicked
+    } else if matches!(state, ir::ObjectState::KickedTwice) {
+        ObjectStateFact::KickedTwice
+    } else {
+        return false;
+    };
+    let spec = &mut trigger.spec;
+    if spec.event != TriggerEventKind::SpellCast
+        || !spec.additional_events.is_empty()
+        || !trigger.alternatives.is_empty()
+        || spec.object_filter != Some(TargetSpecPredicate::Spell)
+    {
+        return false;
+    }
+    spec.object_filter = Some(TargetSpecPredicate::ObjectMatching {
+        domain: vizier_content_magic::TargetObjectDomain::Spell,
+        predicate: ObjectPredicate::State(fact),
+        inputs: Vec::new(),
+    });
+    true
+}

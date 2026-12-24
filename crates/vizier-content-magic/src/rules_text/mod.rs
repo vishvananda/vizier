@@ -29,8 +29,8 @@ mod random_missing_counter_render;
 mod source_successor_render;
 mod teamwork_render;
 pub(crate) use action_render::{
-    DecodedPump, decode_added_mana, decode_combined_pump_keyword, decode_controlled_pump,
-    decode_mana_controller_damage, decode_pump, decode_regenerate, decode_set_tapped,
+    DecodedPump, decode_added_mana, decode_combined_pump_keyword, decode_mana_controller_damage,
+    decode_pump, decode_regenerate, decode_set_tapped,
 };
 mod activation_count_render;
 mod activation_distinct_power;
@@ -152,6 +152,7 @@ mod enchanted_opponent_draw_render;
 mod end_step_damage_counter_render;
 mod enters_attach_equipment_render;
 mod nontoken_death_token_render;
+mod offering_render;
 use source_entry_return_render::pump_set as enters_pump_set_render;
 mod controlled_entry_counter_render;
 mod enters_pump_target_render;
@@ -209,6 +210,7 @@ mod investigate_rider_render;
 mod investigate_set_render;
 mod job_select_render;
 mod kinship_render;
+pub use kinship_render::decode_kinship_payoff;
 mod land_counter_choice_render;
 mod land_type_render;
 mod landfall_render;
@@ -225,7 +227,6 @@ mod madness_render;
 mod magecraft_render;
 mod mana_chosen_color_choice_render;
 mod mana_chosen_color_render;
-mod mana_next_spell_render;
 mod mana_reflexive_render;
 mod mana_render;
 mod max_speed_render;
@@ -242,6 +243,7 @@ mod prowl_render;
 mod source_attack_condition_render;
 mod source_trigger_sequence_render;
 mod spectacle_render;
+mod spell_cost_offer_render;
 pub(crate) mod subtype_plural;
 mod valiant_render;
 pub use mill_decode::{decode_entry_mill, source_sacrifice_mill_cost};
@@ -250,6 +252,7 @@ mod damage_from_each_render;
 mod filtered_source_damage_render;
 mod graft_render;
 mod hand_discard_render;
+mod impending_render;
 mod kicked_entry_render;
 mod misc_render;
 mod misc_render_leg;
@@ -284,6 +287,7 @@ mod suspend_render;
 mod target_counter_bundle_render;
 mod target_counter_pair_render;
 mod web_slinging_render;
+pub use numeric_render::announced_division_total;
 pub use numeric_render::decode_chosen_damage_division;
 
 /// The mana kinds in an object-mana-value split, in variable and remainder order.
@@ -377,7 +381,6 @@ mod role_token_render;
 mod sacrificed_power_render;
 mod saddle_render;
 mod scavenge_render;
-pub use scavenge_render::is_source_cost_scavenge_grant;
 mod schedule_captured_render;
 mod schedule_decode;
 mod schedule_draw_render;
@@ -416,6 +419,7 @@ mod static_assign_as_unblocked_render;
 mod static_attached_type_animation_render;
 mod static_blocker_power_render;
 mod static_characteristic_render;
+mod static_cost_filter_render;
 mod static_cost_modifier_render;
 mod static_flying_blocking_render;
 mod static_landwalk_render;
@@ -501,8 +505,14 @@ mod vocabulary_subgame;
 pub(crate) mod vocabulary_tests;
 mod zone_render;
 
+mod display;
+
 pub use cache::RulesTextCache;
 pub use canonical_ability::CanonicalAbility;
+pub use display::{
+    DisplayTemplate, DisplayWord, DisplayWordForm, DisplayWordValue, basic_land_type_spelling,
+    color_spelling,
+};
 pub use render::{RulesTextRenderer, validate_rules_text_coverage};
 pub use source::{OracleTextSidecar, OracleTextSidecarError};
 pub use token::{
@@ -519,7 +529,9 @@ pub use vocabulary::{
     parse_mana_kind_name, parse_nonnegative_cardinal, variable_maximum_text,
 };
 #[doc(hidden)]
-pub use vocabulary::{characteristic_subtype_name, characteristic_subtype_tag};
+pub use vocabulary::{
+    characteristic_subtype_name, characteristic_subtype_tag, noncreature_subtype_card_type,
+};
 #[doc(hidden)]
 pub use vocabulary_subgame::{life_fraction_phrase, subgame_opening_text, subgame_result_subject};
 
@@ -661,15 +673,6 @@ pub fn scheduled_face_down_return(
 }
 mod activation_suffix_render;
 
-/// Prove the complete linked mana producer and its source-spell cascade payload.
-/// The casting spell is the trigger source, so this payload has no captures.
-#[must_use]
-pub fn scheduled_next_spell_capture_free(
-    catalog: &crate::DefinitionCatalog,
-    ability: &crate::AbilityDefinition,
-) -> bool {
-    mana_next_spell_render::capture_free_payload(catalog, ability)
-}
 #[path = "contract_blitz_render.rs"]
 mod blitz_render;
 #[path = "contract_dash_render.rs"]
@@ -692,6 +695,7 @@ pub(crate) fn assert_packet_contracts() {
     static_selected_render::characteristic_render::aura_subtype::tests::recognizes_a_single_attached_creature_subtype_change();
     static_selected_render::characteristic_render::aura_subtype::tests::rejects_other_type_change_shapes();
     static_selected_render::fealty_render::tests::recognizes_fealty_rules_only_for_the_attached_object();
+    static_selected_render::restriction_render::tests::renders_each_defender_of_a_group_attack_charge();
     static_render::attached_untap::assert_packet_contracts();
     static_render::transformation::assert_packet_contracts();
     static_selected_render::assert_aura_animation_contract();

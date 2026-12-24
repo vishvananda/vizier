@@ -5,8 +5,15 @@
   "collector_numbers": [
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.RAV.hunted-phantasm",
+    "set.RAV.hunted-phantasm-block",
+    "set.RAV.hunted-phantasm-noblock"
+  ]
 }

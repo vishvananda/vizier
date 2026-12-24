@@ -1,0 +1,12 @@
+legal;
+$isamaru.zone = battlefield;
+B.life = 12;
+A.life = 18;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Mercenary"];
+$created_token_1.tapped = true;
+$helper.power = 2;
+$helper.toughness = 2;
+battlefield.objects = [$card, $helper, $isamaru, $commander, $bear, $theirs, $created_token_1];

@@ -9,7 +9,9 @@ covers = ["120.3e", "603.4", "608.2c", "702.26d"];
 
 
 state {
-  mana A = { blue: 3 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_2 { owner = A; controller = A; zone = battlefield; }
+  card "Island" as $a_island_3 { owner = A; controller = A; zone = battlefield; }
   card "Krovikan Vampire" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Vanishing" as $phasing { owner = A; zone = hand; }
   card "Crimson Kobolds" as $early { owner = B; controller = B; zone = battlefield; }

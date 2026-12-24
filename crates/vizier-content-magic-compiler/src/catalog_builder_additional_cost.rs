@@ -17,6 +17,18 @@ pub(crate) fn lower_costs(
     costs
         .iter()
         .map(|cost| match cost {
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Counted {
+                each,
+                amount,
+                reduces,
+            }) => {
+                let mut each = lower_costs(std::slice::from_ref(each), registries)?;
+                Ok(AdditionalCostDefinition::Counted {
+                    each: Box::new(each.pop().ok_or(CatalogError::InvalidReference)?),
+                    amount: *amount,
+                    reduces: *reduces,
+                })
+            }
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::CollectEvidence(
                 requirement,
             )) => Ok(AdditionalCostDefinition::CollectEvidence(*requirement)),
@@ -52,11 +64,58 @@ pub(crate) fn lower_costs(
                 counter: *counter,
                 minimum: *minimum,
             }),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardMatching {
+                count,
+                object,
+            }) => Ok(AdditionalCostDefinition::DiscardMatching {
+                count: *count,
+                object: super::programs::selection_predicate(registries, Some(object))?
+                    .ok_or(CatalogError::InvalidReference)?,
+            }),
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::RemoveCountersExact {
+                    predicate,
+                    counter,
+                    count,
+                },
+            ) => Ok(AdditionalCostDefinition::RemoveCountersExact {
+                predicate: target_predicate(registries, predicate)?,
+                counter: *counter,
+                count: *count,
+            }),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::MoveLibraryTop {
+                count,
+                destination,
+            }) => Ok(AdditionalCostDefinition::MoveLibraryTop {
+                count: *count,
+                destination: *destination,
+            }),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::RemoveAnyCounters {
+                predicate,
+                count,
+            }) => Ok(AdditionalCostDefinition::RemoveAnyCounters {
+                predicate: target_predicate(registries, predicate)?,
+                count: *count,
+            }),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Alternatives {
+                permanent,
+                discard,
+                otherwise,
+            }) => alternatives(
+                registries,
+                permanent.as_ref(),
+                discard.as_ref(),
+                otherwise.as_ref(),
+            ),
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Behold {
                 subtype,
                 or_pay,
                 grants_flash,
+                hand_only,
+                exiled,
             }) => Ok(AdditionalCostDefinition::Behold {
+                hand_only: *hand_only,
+                exiled: *exiled,
                 subtype: super::registry_id(&registries.subtypes, subtype)?,
                 or_pay: *or_pay,
                 grants_flash: *grants_flash,
@@ -123,6 +182,9 @@ pub(crate) fn lower_costs(
                 predicate: target_predicate(registries, predicate)?,
                 count: count.clone(),
             }),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::BlightX) => {
+                Ok(AdditionalCostDefinition::BlightX)
+            }
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Blight(amount)) => {
                 Ok(AdditionalCostDefinition::Blight(*amount))
             }
@@ -131,6 +193,9 @@ pub(crate) fn lower_costs(
             }
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::TapAttachedPermanent) => {
                 Ok(AdditionalCostDefinition::TapAttachedPermanent)
+            }
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardHand) => {
+                Ok(AdditionalCostDefinition::DiscardHand)
             }
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardChosenCard) => {
                 Ok(AdditionalCostDefinition::DiscardChosenCard)
@@ -152,6 +217,9 @@ pub(crate) fn lower_costs(
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::ExileXCardsFromYourGraveyard,
             ) => Ok(AdditionalCostDefinition::ExileXCardsFromYourGraveyard),
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardXCards(
+                permanent_type,
+            )) => Ok(AdditionalCostDefinition::DiscardXCards(*permanent_type)),
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::ExileCardsFromSingleGraveyard {
                     count,
@@ -164,6 +232,15 @@ pub(crate) fn lower_costs(
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::ExileTopCardOfYourGraveyard,
             ) => Ok(AdditionalCostDefinition::ExileTopCardOfYourGraveyard),
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::SacrificeGrantingObject,
+            ) => Ok(AdditionalCostDefinition::SacrificeGrantingObject),
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::UnattachGrantingObject,
+            ) => Ok(AdditionalCostDefinition::UnattachGrantingObject),
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::PutOpponentExiledCardIntoGraveyard,
+            ) => Ok(AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard),
             AdditionalCostSpec::Exhaust(predicate) => Ok(AdditionalCostDefinition::TapPermanent(
                 target_predicate(registries, predicate)?,
             )),
@@ -202,14 +279,47 @@ pub(crate) fn lower_costs(
                 })
             }
             AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::ExileCardsFromYourGraveyard { count },
-            ) => Ok(AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                crate::AdditionalCostExtension::ExileCardsFromYourGraveyard {
+                    count,
+                    card_types,
+                    exclude_source,
+                },
+            ) => {
+                let mut card_types = card_types
+                    .iter()
+                    .map(|kind| super::registry_id(&registries.card_types, kind.oracle_name()))
+                    .collect::<Result<Vec<_>, _>>()?;
+                card_types.sort_by_key(|kind| kind.index());
+                card_types.dedup();
+                Ok(AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                    count: *count,
+                    card_types,
+                    exclude_source: *exclude_source,
+                })
+            }
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::PayPlayerCounters {
+                counter,
+                count,
+            }) => Ok(AdditionalCostDefinition::PayPlayerCounters {
+                counter: *counter,
                 count: *count,
-                exclude_source: false,
             }),
             AdditionalCostSpec::PayLife(amount) => {
                 Ok(AdditionalCostDefinition::PayLife(amount.clone()))
             }
+            AdditionalCostSpec::Extension(crate::AdditionalCostExtension::ExileCardFromHand {
+                color,
+                mana_value_x,
+            }) => Ok(AdditionalCostDefinition::ExileCardFromHand {
+                color: *color,
+                mana_value_x: *mana_value_x,
+            }),
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::RevealCardsFromHand { card, count },
+            ) => Ok(AdditionalCostDefinition::RevealCardsFromHand {
+                card: *card,
+                count: *count,
+            }),
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardCard {
                 color,
                 nonmatching,
@@ -219,4 +329,45 @@ pub(crate) fn lower_costs(
             }),
         })
         .collect()
+}
+
+fn alternatives(
+    registries: &SemanticRegistries,
+    permanent: Option<&crate::ability_spec::PermanentAlternativeSpec>,
+    discard: Option<&crate::ability_spec::DiscardAlternativeSpec>,
+    otherwise: Option<&crate::ability_spec::ObjectlessAlternativeSpec>,
+) -> Result<AdditionalCostDefinition, CatalogError> {
+    use crate::ability_spec::{
+        ObjectlessAlternativeSpec as Objectless, PermanentAlternativeSpec as Permanent,
+    };
+    use vizier_content_magic::{DiscardAlternative, ObjectlessAlternative, PermanentAlternative};
+    Ok(AdditionalCostDefinition::Alternatives {
+        permanent: permanent
+            .map(|permanent| {
+                Ok::<_, CatalogError>(match permanent {
+                    Permanent::Sacrifice(predicate) => {
+                        PermanentAlternative::Sacrifice(target_predicate(registries, predicate)?)
+                    }
+                    Permanent::Tap(predicate) => {
+                        PermanentAlternative::Tap(target_predicate(registries, predicate)?)
+                    }
+                    Permanent::Blight(amount) => PermanentAlternative::Blight(*amount),
+                })
+            })
+            .transpose()?,
+        discard: discard
+            .map(|discard| {
+                Ok::<_, CatalogError>(DiscardAlternative {
+                    object: super::programs::selection_predicate(
+                        registries,
+                        discard.object.as_ref(),
+                    )?,
+                })
+            })
+            .transpose()?,
+        otherwise: otherwise.map(|otherwise| match otherwise {
+            Objectless::Mana(mana) => ObjectlessAlternative::Mana(mana.clone()),
+            Objectless::Life(amount) => ObjectlessAlternative::Life(*amount),
+        }),
+    })
 }

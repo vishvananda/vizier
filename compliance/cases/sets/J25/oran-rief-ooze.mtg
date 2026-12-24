@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J25.oran-rief-ooze";
+case = "Oran-Rief Ooze gives one counter when it enters and on attack one more to each attacking creature that has a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Oran-Rief Ooze"];
+covers = ["603.6a", "508.1m", "608.2h", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "94a7dcef-d1c1-4ffa-869e-b911e84ed66c" as $card { owner = A; zone = hand; }
+  card oracle "94a7dcef-d1c1-4ffa-869e-b911e84ed66c" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ctr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority;
+  B pass priority;
+  A attack [$old, $plain, $ctr] at B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.replacements3.lich_dredges_a_combat_lifelink_draw";
+case = "The draw that replaces a combat lifelink gain under Lich may be dredged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "draw", "life-gain", "replacement-effect", "boundary:recipient-root-order", "persistence:replacements3-lich-dredge-combat"];
+covers = ["614.1a", "702.15b", "702.52a"];
+
+state {
+  card oracle "5b7515f2-7a5a-4e2a-9784-6cbacd768172" as $lich { owner = A; controller = A; zone = battlefield; }
+  card oracle "28a52ba1-95da-44e1-8ac5-0dc23c902394" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d9b94af-3bfa-4257-8347-675468f0b0e5" as $dredger { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A attack [$hawk] at B;
+  checkpoint;
+  A choose for $dredger choice 0 = true;
+}

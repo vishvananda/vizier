@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MID.moonrager-s-slash";
+case = "Moonrager's Slash costs full price by day and two less by night, and deals three damage to a player and to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Moonrager's Slash"];
+covers = ["601.2f", "731.2a", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "40a41774-fe50-438d-85e4-7f2beb29fb82" as $card { owner = A; zone = hand; }
+  card oracle "40a41774-fe50-438d-85e4-7f2beb29fb82" as $second { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "f3c104e2-470b-429f-a047-a21edc2adb3b" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib3; }
+}
+
+actions {
+  A cast $card targeting B;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $second targeting $crab;
+}

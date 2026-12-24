@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.KTK.leaping-master-airborne";
+case = "Leaping Master pays its ability, flies over Fault Line, and the creature without flying beside it takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Leaping Master"];
+covers = ["602.2b", "611.2a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "1b5c2ba0-3df7-4394-a3f1-8e8330d7ac81" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $fault choosing { variable x = 2; };
+}

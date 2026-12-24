@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.absorbing-man-and-titania";
+case = "Damage from your creatures is doubled, damage from your spell and from the creature of the opponent is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Absorbing Man and Titania"];
+covers = ["614.1a", "120.3a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "a1afb796-1b0b-4f41-9c8f-5320c9af5989" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $btim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tim ability printed 1 targeting B;
+  A cast $shock targeting B;
+  A pass priority;
+  B activate $btim ability printed 1 targeting A;
+  A attack [$card] at B;
+}

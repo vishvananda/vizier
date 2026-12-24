@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1659"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.CHK.kiki-jiki-mirror-breaker",
+    "set.CHK.kiki-jiki-mirror-breaker-legendary",
+    "set.CHK.kiki-jiki-mirror-breaker-nonlegendary"
+  ]
 }

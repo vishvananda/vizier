@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JUD.canopy-claws";
+case = "Two targeted Drakes lose flying and die to Fault Line while the third one keeps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Canopy Claws"];
+covers = ["702.34a", "613.1f", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "195c6453-e5cc-4b3b-8518-eaccf29bc4a6" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $drake1;
+  A cast $card targeting $drake2;
+  A cast $fault choosing { variable x = 2; };
+}

@@ -1,9 +1,11 @@
+#[cfg(test)]
 use crate::{
     AbilityAst, AbilityZone, CounterKind, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr,
     SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject,
     ZoneChangeReasonFilter,
 };
 
+#[cfg(test)]
 pub(crate) fn attack_counter_threshold(threshold: u32) -> (AbilityAst, &'static str, &'static str) {
     let trigger = TriggerSpec {
         event: TriggerEventKind::AttackersDeclared,
@@ -55,6 +57,7 @@ pub(crate) fn attack_counter_threshold(threshold: u32) -> (AbilityAst, &'static 
     )
 }
 
+#[cfg(test)]
 pub(crate) fn draw_after_sacrificing_source() -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.5DN.lunar-avenger";
+case = "Lunar Avenger enters with three counters from three colors and spends them on haste, flying and first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Lunar Avenger"];
+covers = ["702.44a", "702.44b", "702.10b", "702.9b", "702.7b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ab42fb8b-c463-45db-b71d-ed847c9abf1f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 3;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 2;
+  A attack [$card] at B hold;
+  B block [$drake -> $card];
+}

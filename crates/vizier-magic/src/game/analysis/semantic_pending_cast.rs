@@ -12,6 +12,7 @@ use super::{
     SemanticReferenceTarget, SemanticSelectedManaSource, SemanticSuspendedManaAbility,
     SemanticTriggeredManaSelection, SimulationError, StackChoices, Target, validate_size,
 };
+use crate::game::TargetGroupRelation;
 
 pub(super) fn pending_targets(
     engine: &MagicEngine,
@@ -30,6 +31,9 @@ pub(super) fn pending_targets(
     }
     let distribution = crate::game::resolution_evaluation::counter_distribution::pending(cursor);
     let entry = crate::game::resolution_evaluation::entry_integer_pending(engine);
+    let entry_host = entry
+        && crate::game::resolution_evaluation::entry_host_pending(engine)
+            .map_err(|_| SimulationError::InvalidObservation)?;
     let aura = crate::game::resolution_evaluation::region_card_move::selected_aura(cursor);
     let empty = StackChoices::default();
     let (groups, choices, purpose) = match &cursor.stage {
@@ -38,6 +42,8 @@ pub(super) fn pending_targets(
             choices,
             if distribution {
                 Purpose::CounterDistribution
+            } else if entry_host {
+                Purpose::EntryHost
             } else if entry {
                 Purpose::EntryDefender
             } else if let Some(aura) = aura {
@@ -66,6 +72,7 @@ pub(super) fn pending_targets(
                 PlayerChoicePurpose::Clash => return Ok(None),
                 PlayerChoicePurpose::ResolutionOpponent => (&empty, Purpose::ResolutionOpponent),
                 PlayerChoicePurpose::TargetChooser(choices) => (choices, Purpose::TargetChooser),
+                PlayerChoicePurpose::ModeChooser(choices) => (choices, Purpose::ModeChooser),
                 PlayerChoicePurpose::ResolutionNumber(choices) => {
                     (choices, Purpose::ResolutionNumber)
                 }
@@ -102,6 +109,10 @@ pub(super) fn pending_targets(
         | InFlightStage::Payment(_) => return Ok(None),
     };
     if engine.boundary_work.is_some()
+        || crate::game::resolution_evaluation::entry_question_hidden_from(
+            engine,
+            context.view.viewer,
+        )
         || (cursor.meta.origin != CommandOrigin::Player
             && !entry
             && aura.is_none()
@@ -122,7 +133,9 @@ pub(super) fn pending_targets(
     {
         return Ok(None);
     }
-    let subject = if aura.is_some()
+    // A recorded entry question of a spell waits on its resolver, and a root
+    // tells a spell from an ability by this subject.
+    let subject = if (aura.is_some() || entry)
         && engine
             .rules_query()
             .object(cursor.subject.object())
@@ -171,6 +184,22 @@ pub(super) fn pending_targets(
                     .candidate_partitions
                     .iter()
                     .map(|partition| partition.iter().map(&expose_target).collect())
+                    .collect::<Result<_, SimulationError>>()?,
+                relations: group
+                    .relations
+                    .iter()
+                    .map(|relation| {
+                        Ok(TargetGroupRelation {
+                            rule: relation.rule,
+                            members: relation
+                                .members
+                                .iter()
+                                .map(|(member, values)| {
+                                    Ok((expose_target(member)?, values.clone()))
+                                })
+                                .collect::<Result<_, SimulationError>>()?,
+                        })
+                    })
                     .collect::<Result<_, SimulationError>>()?,
                 division_total: division
                     .filter(|(id, _)| *id == group.id)
@@ -380,6 +409,9 @@ pub(super) fn pending_subject(
         InFlightSubject::ResolutionAbility(object) => {
             SemanticPendingSubject::ResolutionAbility(context.bound_object(object)?)
         }
+        InFlightSubject::ReturnEntry(object) => {
+            SemanticPendingSubject::ReturnEntry(context.bound_object(object)?)
+        }
         InFlightSubject::ActivatedAbility(activation) => SemanticPendingSubject::ActivatedAbility {
             source: context.bound_object(activation.source)?,
             ability_ordinal: activation.ability_ordinal,
@@ -458,6 +490,7 @@ pub(super) fn pending_resolution_subject(
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
         | SemanticPendingSubject::CombatDeclaration
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary => return Ok(Some(subject)),
     };
     let role = &engine

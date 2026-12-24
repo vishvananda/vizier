@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C16.temple-bell";
+case = "Each player draws exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Temple Bell"];
+covers = ["602.2b", "121.1", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fc8032e9-c83a-4cf9-92e1-b1d2d9642695" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $au; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $at; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bu; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bt; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

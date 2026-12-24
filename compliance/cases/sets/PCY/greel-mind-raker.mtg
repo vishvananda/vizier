@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PCY.greel-mind-raker";
+case = "Greel with X equal to two makes the target player discard two of three cards at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Greel, Mind Raker"];
+seed = 17;
+covers = ["602.2b", "107.3a", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2b84a10e-4c5c-407f-8b5b-a23d402f0529" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h1 { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $h2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x { owner = B; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $y { owner = B; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $z { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [B]; variable x = 2; discard = $h1; discard = $h2; };
+}

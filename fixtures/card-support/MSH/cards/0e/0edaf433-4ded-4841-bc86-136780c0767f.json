@@ -5,8 +5,18 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.MSH.unliving-legionnaire",
+    "set.MSH.unliving-legionnaire-block",
+    "set.MSH.unliving-legionnaire-block-drake",
+    "set.MSH.unliving-legionnaire-later",
+    "set.MSH.unliving-legionnaire-later-short",
+    "set.MSH.unliving-legionnaire-once"
+  ]
 }

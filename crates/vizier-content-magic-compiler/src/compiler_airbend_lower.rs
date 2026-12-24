@@ -9,6 +9,14 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [EffectSpec::Airbend { optional }] = spec.effects.as_slice() else {
         return None;
     };
+    program(spec.kind, &spec.targets, *optional)
+}
+
+pub(crate) fn program(
+    kind: AbilityKind,
+    announced: &[crate::TargetSpec],
+    optional: bool,
+) -> Option<Program> {
     let target = Register::new(0, ValueType::Target);
     let ability = Register::new(1, ValueType::Ability);
     let targets = Register::new(2, ValueType::TargetSet);
@@ -19,7 +27,7 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let mut program = Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
-        kind: if spec.kind == AbilityKind::Triggered {
+        kind: if kind == AbilityKind::Triggered {
             ProgramKind::TriggerResolution
         } else {
             ProgramKind::Resolution
@@ -39,8 +47,8 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
         continuation_slot: None,
         item_bound: 1,
     };
-    if *optional {
-        if spec.kind != AbilityKind::Triggered || !spec.targets.is_empty() {
+    if optional {
+        if kind != AbilityKind::Triggered || !announced.is_empty() {
             return None;
         }
         program.parameters = vec![object, controller];
@@ -77,7 +85,7 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
             },
         ]);
     } else {
-        let [target_spec] = spec.targets.as_slice() else {
+        let [target_spec] = announced else {
             return None;
         };
         if target_spec.minimum == 1 && target_spec.maximum == 1 {

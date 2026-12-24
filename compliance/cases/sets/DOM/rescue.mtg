@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DOM.rescue";
+case = "Rescue returns a permanent its caster controls to the hand of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Rescue"];
+covers = ["115.1a", "400.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "f0ae687a-7222-4521-a514-ba10373fed7e" as $card { owner = A; zone = hand; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $mine { owner = B; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $mine;
+}

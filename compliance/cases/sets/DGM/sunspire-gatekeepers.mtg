@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DGM.sunspire-gatekeepers";
+case = "Sunspire Gatekeepers make no Knight with one Gate and a vigilant Knight for each later copy with two Gates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Sunspire Gatekeepers"];
+covers = ["603.4", "603.6a", "111.1", "702.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 9 };
+  mana B = {};
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "52d14717-0cbc-4d7e-b546-54ea91580338" as $gate2 { owner = A; zone = hand; }
+  card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $foreign { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df2cc4ba-70b8-4875-8f84-9c268ab8d5f6" as $first { owner = A; zone = hand; }
+  card oracle "df2cc4ba-70b8-4875-8f84-9c268ab8d5f6" as $second { owner = A; zone = hand; }
+  card oracle "df2cc4ba-70b8-4875-8f84-9c268ab8d5f6" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A play $gate2;
+  A cast $second;
+  A cast $third;
+  A attack [$created_token_1] at B;
+}

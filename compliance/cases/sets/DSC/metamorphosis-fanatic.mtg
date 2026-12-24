@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DSC.metamorphosis-fanatic";
+case = "Metamorphosis Fanatic is drawn and cast for its miracle cost and returns a creature card with a lifelink counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Metamorphosis Fanatic"];
+covers = ["702.94a", "603.6a", "122.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mist { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "017aa9b3-a8ea-4588-9c50-e914a7d8e4ee" as $card; }
+}
+
+actions {
+  A cast $mist hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

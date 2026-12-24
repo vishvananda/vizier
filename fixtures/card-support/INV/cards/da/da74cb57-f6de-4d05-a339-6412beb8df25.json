@@ -5,8 +5,15 @@
   "collector_numbers": [
     "118"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.INV.phyrexian-slayer",
+    "set.INV.phyrexian-slayer-ground",
+    "set.INV.phyrexian-slayer-ground-none"
+  ]
 }

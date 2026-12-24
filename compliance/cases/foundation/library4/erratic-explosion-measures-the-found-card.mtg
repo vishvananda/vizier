@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library4.erratic_explosion_measures_the_found_card";
+case = "Erratic Explosion deals damage equal to the mana value of the nonland card it reveals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "library", "persistence:library4-erratic-explosion-measures-the-found-card"];
+covers = ["202.3", "608.2c", "608.2h", "701.20a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e560a3a-c81b-43b3-b622-5c66ef655647" as $explosion { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land;
+  }
+}
+
+actions {
+  A cast $explosion targeting B;
+  checkpoint;
+  A choose for $explosion choice 0 = ordered [$found, $land];
+}

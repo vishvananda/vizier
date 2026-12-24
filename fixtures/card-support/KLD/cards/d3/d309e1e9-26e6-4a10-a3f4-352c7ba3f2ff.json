@@ -5,8 +5,17 @@
   "collector_numbers": [
     "231"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.KLD.scrapheap-scrounger",
+    "set.KLD.scrapheap-scrounger-block",
+    "set.KLD.scrapheap-scrounger-only",
+    "set.KLD.scrapheap-scrounger-open",
+    "set.KLD.scrapheap-scrounger-other"
+  ]
 }

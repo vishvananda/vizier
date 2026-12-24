@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.discard_before_draw.future";
+case = "The player cannot discard the card still on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discard-before-draw"];
+covers = ["608.2c", "609.3", "701.9a", "121.1"];
+
+state {
+  card oracle "0366ccfd-c717-4ea2-8176-86e184f920f4" as $source { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw { owner = A; zone = library; }
+  mana A = { colorless: 1, red: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $old { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $draw;
+}

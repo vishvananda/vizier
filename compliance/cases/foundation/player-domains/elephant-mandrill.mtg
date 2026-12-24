@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.player_domains.each_player_creates_a_token";
+case = "Elephant-Mandrill gives each player one Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-domains", "persistence:player-domains-elephant-mandrill"];
+covers = ["101.4", "111.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8695c7e2-464e-464c-9d3f-a7cf025f3eb2" as $mandrill { owner = A; zone = hand; }
+  mana A = { green: 3, colorless: 5 };
+}
+
+actions {
+  A cast $mandrill hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

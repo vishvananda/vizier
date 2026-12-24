@@ -6,7 +6,14 @@
     "214"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.enters_draw_creature"
+  ],
+  "set_cases": [
+    "set.AKH.mouth",
+    "set.AKH.mouth-from-hand",
+    "set.AKH.mouth-graveyard"
+  ]
 }

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.HOB.ragged-short-spear";
+case = "Ragged Short Spear loots one for two once and may be declined, and gives +2/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Ragged Short Spear"];
+covers = ["702.6a", "603.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bb67d0a4-864e-4f46-8538-fdd920bf0197" as $card { owner = A; zone = hand; }
+  card oracle "bb67d0a4-864e-4f46-8538-fdd920bf0197" as $second { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $junk { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+  A cast $second;
+  A choose for $second choice 0 = false;
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+}

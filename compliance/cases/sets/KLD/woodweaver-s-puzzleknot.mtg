@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.woodweaver-s-puzzleknot";
+case = "The Puzzleknot gives three life and three energy when it enters and again when it is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Woodweaver's Puzzleknot"];
+covers = ["603.6a", "119.3", "107.14", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 4};
+  mana B = {};
+  card oracle "3334b218-01e3-47a3-8a28-5cc2decbedea" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

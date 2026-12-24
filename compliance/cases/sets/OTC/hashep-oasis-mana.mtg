@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.hashep-oasis-mana";
+case = "Hashep Oasis adds colorless mana for a tap and green mana for a tap and one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Hashep Oasis"];
+covers = ["106.3", "605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eab70fff-6a9f-4f9f-89a2-b6910c199e46" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eab70fff-6a9f-4f9f-89a2-b6910c199e46" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $second ability printed 2;
+}

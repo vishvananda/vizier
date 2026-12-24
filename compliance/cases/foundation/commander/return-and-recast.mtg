@@ -8,6 +8,9 @@ tags = ["foundation", "commander", "cast-cost", "state-based-action"];
 covers = ["903.8", "903.9a", "903.10a"];
 
 state {
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
   mana A = { colorless: 1, black: 2 };
   card oracle "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a" as $drawbridge {
     owner = A; zone = battlefield; controlled_since = before_current_turn;

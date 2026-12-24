@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.hunted-phantasm";
+case = "Hunted Phantasm gives the target opponent five 1/1 red Goblin tokens when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Hunted Phantasm"];
+covers = ["603.6a", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ef4b334b-8407-4147-b434-602e59806906" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

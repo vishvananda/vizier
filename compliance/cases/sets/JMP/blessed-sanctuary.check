@@ -1,0 +1,12 @@
+legal;
+A.life = 20;
+B.life = 18;
+$theirs.zone = B.graveyard;
+$bear.zone = A.graveyard;
+$theirbear.zone = B.graveyard;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Unicorn"];
+battlefield.objects = [$card, $memnite, $created_token_1];
+stack.objects = [];

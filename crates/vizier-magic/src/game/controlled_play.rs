@@ -108,9 +108,18 @@ pub(super) fn prepare_cast(
             true,
         )
     } else {
+        // The cast is part of the resolution of a madness or miracle trigger.
+        // No player had priority, so the active player receives it next
+        // (rules 117.3b, 608.2g).
+        let resolving = super::madness::cast_source(engine, object, casting_player).is_some()
+            || super::miracle::cast_source(engine, object, casting_player).is_some();
         (
             RulesSource::Object(ObjectReference::Live(object)),
-            casting_player,
+            if resolving {
+                engine.priority_starter()
+            } else {
+                casting_player
+            },
             false,
         )
     };
@@ -125,6 +134,8 @@ pub(super) fn prepare_cast(
         state_based,
         resume_discover: None,
         plan: BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix,
             before,
             before_zone_change_batches: Vec::new(),
@@ -236,7 +247,7 @@ pub(super) fn finish_choice(
     if engine.pack.is_land(definition) {
         return land::choose(engine, meta, context, object, definition);
     }
-    if !engine.card_casting_restrictions_allow(context.player, definition)
+    if !engine.card_casting_restrictions_allow(context.player, definition, None)
         || !engine
             .original_expansion_action_allowed(definition)
             .unwrap_or(false)
@@ -424,6 +435,7 @@ pub(super) fn decision_authority(engine: &MagicEngine, subject: PlayerId) -> Opt
             | super::in_flight::InFlightSubject::CombatDamage
             | super::in_flight::InFlightSubject::CombatDamageAssignment
             | super::in_flight::InFlightSubject::CombatDeclaration
+            | super::in_flight::InFlightSubject::ReturnEntry(_)
             | super::in_flight::InFlightSubject::TurnBoundary
             | super::in_flight::InFlightSubject::TriggerPlacement(_)
             | super::in_flight::InFlightSubject::OpeningHand => {}
@@ -499,6 +511,17 @@ impl MagicEngine {
         }
         let context = instruction_context(self, card)?;
         (context.player == cursor.decision_player).then_some(context.instruction_source)
+    }
+
+    /// The resolving object whose evaluated program offered this card, while
+    /// its player announces it.
+    #[must_use]
+    pub fn evaluated_cast_instruction_source(&self, card: ObjectId) -> Option<ObjectId> {
+        let cursor = self.in_flight.as_ref()?;
+        if cursor.subject != super::in_flight::InFlightSubject::Cast(card) {
+            return None;
+        }
+        super::resolution_evaluation::draw_cast::cast_context(self, card, cursor.decision_player)
     }
 
     /// Control effects waiting for a live spell to resolve, oldest first.

@@ -1,0 +1,207 @@
+//! Moving counters (rule 122.5): remove them from one permanent and put them
+//! on another. The move action takes a complete number or nothing, so a
+//! larger number is first cut to what is there (rule 609.3). A move of a
+//! named kind costs one query and one action, whatever the number is.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_rules::QueryKind;
+
+use super::{
+    ActionKind, Capability, Extent, Lowered, Lowering, NodeCapability, Operation, Register, Scope,
+    ValueType, apply, ir, objects, vocabulary,
+};
+use crate::oracle_node::context::Refused;
+
+/// How many counters of the named kind move.
+enum Number<'a> {
+    One,
+    Stated(&'a ir::Expr),
+    All,
+}
+
+pub(super) fn move_counters(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::MoveCounters {
+        actor,
+        from,
+        to,
+        kind,
+        amount,
+    } = operation
+    else {
+        unreachable!()
+    };
+    if !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {
+        return Err(gap(lowering, operation, "counters moved by another player"));
+    }
+    let Some(kind) = kind else {
+        return chosen_kind(lowering, scope, operation, from, to, amount);
+    };
+    let number = match amount {
+        ir::MovedCounters::One | ir::MovedCounters::Exactly(ir::Expr::Constant(1)) => Number::One,
+        ir::MovedCounters::Exactly(number) => Number::Stated(number),
+        ir::MovedCounters::All => Number::All,
+        // Rule 608.2d: the number is chosen while the instruction resolves.
+        ir::MovedCounters::AnyNumber | ir::MovedCounters::AtLeast(_) => {
+            return Err(gap(
+                lowering,
+                operation,
+                "choosing how many counters to move",
+            ));
+        }
+        ir::MovedCounters::OneOfEachKindMissing => {
+            return Err(gap(
+                lowering,
+                operation,
+                "moving one counter of each missing kind",
+            ));
+        }
+    };
+    let ir::ObjectSet::One(from) = from else {
+        return Err(gap(
+            lowering,
+            operation,
+            "moving counters from several objects at once",
+        ));
+    };
+    let counter = lowering.field("kind", |lowering| vocabulary::counter_kind(lowering, kind))?;
+    let recipients =
+        lowering.field("to", |lowering| objects::lower_objects(lowering, scope, to))?;
+    if matches!(recipients, objects::Objects::Set(_, 2..)) {
+        return Err(gap(
+            lowering,
+            operation,
+            "counters divided among several recipients",
+        ));
+    }
+    let donor = lowering.field("from", |lowering| {
+        objects::lower_object(lowering, scope, from)
+    })?;
+    let source = objects::as_target(scope, donor);
+    scope
+        .keywords
+        .extend(crate::GrantedKeyword::from_counter(counter));
+    let emit = |lowering: &mut Lowering, scope: &mut Scope, recipient: Register| {
+        // The action names the recipient as one object.
+        let recipient = super::super::object_refs::object_of(scope, recipient);
+        let tag = scope.emitter.constant(counter.runtime_tag());
+        let count = match number {
+            Number::One => scope.emitter.constant(1),
+            Number::All => present(scope, donor, tag),
+            Number::Stated(stated) => {
+                let stated = lowering.field("amount", |lowering| {
+                    super::super::values::nonnegative(lowering, scope, stated)
+                })?;
+                let present = present(scope, donor, tag);
+                smaller(scope, stated, present)
+            }
+        };
+        apply(
+            scope,
+            ActionKind::TransferCounters,
+            vec![source, recipient, tag, count],
+            1,
+        );
+        Ok(())
+    };
+    match recipients {
+        objects::Objects::One(recipient) => emit(lowering, scope, recipient),
+        // "Up to one target": no target, no move.
+        objects::Objects::Set(set, _) => objects::each_optional(lowering, scope, set, emit),
+    }
+}
+
+fn gap(lowering: &mut Lowering, operation: &ir::Operation, missing: &'static str) -> Refused {
+    lowering.refuse("Operation", operation, NodeCapability::Engine(missing))
+}
+
+/// The counters of one kind that `donor` has at this instruction, or last
+/// had. The action moves nothing from an object that left.
+fn present(scope: &mut Scope, donor: Register, tag: Register) -> Register {
+    let donor = super::super::object_refs::object_of(scope, donor);
+    let count = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectReferenceCounterCount,
+        inputs: vec![donor, tag],
+    });
+    count
+}
+
+/// `left - max(0, left - right)`.
+pub(in crate::oracle_node) fn smaller(
+    scope: &mut Scope,
+    left: Register,
+    right: Register,
+) -> Register {
+    let excess = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtractFloorZero {
+        out: excess,
+        left,
+        right,
+    });
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::CheckedSubtract {
+        out,
+        left,
+        right: excess,
+    });
+    out
+}
+
+/// A kind that the controller chooses. The engine admits the choice only at
+/// one point of a linear program, between two announced targets.
+fn chosen_kind(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::ObjectSet,
+    to: &ir::ObjectSet,
+    amount: &ir::MovedCounters,
+) -> Lowered<()> {
+    let missing = match amount {
+        ir::MovedCounters::One => None,
+        ir::MovedCounters::All => Some("moving counters of every kind"),
+        ir::MovedCounters::Exactly(_)
+        | ir::MovedCounters::AnyNumber
+        | ir::MovedCounters::AtLeast(_)
+        | ir::MovedCounters::OneOfEachKindMissing => Some("choosing which counters to move"),
+    };
+    if let Some(missing) = missing {
+        return Err(gap(lowering, operation, missing));
+    }
+    if scope.resolution != super::super::bindings::Resolution::Activated
+        || scope.extent != Extent::Whole
+        || !scope.emitter.body_is_empty()
+    {
+        return Err(gap(
+            lowering,
+            operation,
+            "a counter kind choice outside a linear activated ability",
+        ));
+    }
+    let permanent_target = |set: &ir::ObjectSet, slot: u16| {
+        matches!(set, ir::ObjectSet::One(ir::ObjectRef::Target { slot: ir::TargetSlot(found), index: 0 })
+            if *found == slot)
+            && scope
+                .bindings
+                .sole_target(slot)
+                .is_some_and(|binding| binding.permanent)
+    };
+    let two_targets = permanent_target(from, 0) && permanent_target(to, 1);
+    if two_targets {
+        scope.controller();
+        if scope.emitter.append_chosen_counter_move() {
+            return Ok(());
+        }
+    }
+    Err(gap(
+        lowering,
+        operation,
+        "a counter kind choice between other than two permanent targets",
+    ))
+}

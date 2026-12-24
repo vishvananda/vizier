@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BRO.loran-s-escape";
+case = "Loran's Escape keeps a creature through lethal damage and an artifact through destruction, and scries one each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Loran's Escape"];
+covers = ["702.12b", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2 };
+  mana B = {};
+  card oracle "1a9048d6-f3fa-4f3b-9baa-35318177bc6e" as $card { owner = A; zone = hand; }
+  card oracle "1a9048d6-f3fa-4f3b-9baa-35318177bc6e" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d91ea728-2d69-42cb-bb5d-e2b058f0d7b1" as $book { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A choose for $card choice 0 = ordered [$a];
+  A cast $card2 targeting $book;
+  A choose for $card2 choice 0 = ordered [$b];
+  A cast $shock targeting $bear;
+  A cast $smelt targeting $book;
+}

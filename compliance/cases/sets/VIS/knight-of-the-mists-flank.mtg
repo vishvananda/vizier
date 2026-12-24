@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VIS.knight-of-the-mists-flank";
+case = "Flanking gives a blocker without flanking -1/-1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Knight of the Mists"];
+covers = ["702.25a", "509.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e9893534-3d05-42c2-93ff-f28ffae89aa3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  B block [$wall -> $card];
+}

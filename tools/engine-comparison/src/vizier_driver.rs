@@ -15,10 +15,14 @@ pub struct Transcript {
 }
 
 pub fn prepare(scenario: &Scenario, mode: ExecutionMode) -> Transcript {
-    let pack = CardPack::from_artifact(include_bytes!(
-        "../../../fixtures/cardpacks/vertical-slice.vzc"
-    ))
-    .expect("published vertical slice");
+    #[cfg(not(feature = "supported-pack"))]
+    let path = std::path::PathBuf::from(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/cardpacks/vertical-slice.vzc"
+    ));
+    #[cfg(feature = "supported-pack")]
+    let path = vizier_content_magic::content_parts::supported_playtest_pack();
+    let pack = CardPack::load(&path, None).expect("published comparison pack");
     let decks = [0, 1].map(|p| {
         (
             PlayerId(p as u32 + 1),

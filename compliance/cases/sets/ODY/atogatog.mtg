@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ODY.atogatog";
+case = "Atogatog gets +3/+3 for sacrificing an Atog whose power was raised to 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Atogatog"];
+covers = ["602.2b", "608.2h", "613.4c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b9fdb740-e5d7-4464-b378-2e0514ca28d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3095f2cf-05c3-4381-929f-c526b6fc30a7" as $atog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $atog ability printed 1 choosing { sacrifice = $thopter; };
+  A activate $card ability printed 1 choosing { sacrifice = $atog; };
+}

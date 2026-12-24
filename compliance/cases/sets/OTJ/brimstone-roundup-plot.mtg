@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.OTJ.brimstone-roundup-plot";
+case = "Brimstone Roundup is plotted for three mana and cast on a later turn without paying its cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Brimstone Roundup"];
+covers = ["702.170a", "702.170d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e79deeee-c14d-496d-9b0b-475a6a24274c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+  }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+}

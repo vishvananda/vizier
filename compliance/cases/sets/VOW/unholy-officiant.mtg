@@ -12,7 +12,16 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   card "Unholy Officiant" as $officiant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Unholy Officiant" as $untouched { owner = A; controller = A; zone = battlefield; }
-  mana A = { white: 2, colorless: 8 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_7 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_8 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_9 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_10 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

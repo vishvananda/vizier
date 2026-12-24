@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.ECL.twinflame-travelers-another";
+case = "A triggered ability of Twinflame Travelers itself and one of a creature that is no Elemental trigger only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Twinflame Travelers"];
+covers = ["603.2d", "613.1f", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "341cf69a-246c-4eb5-910c-18c13a4c3dce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dcbed75-bafc-492a-85a1-44f3ff06fa78" as $rumbler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "180d9c48-6d6c-4d20-965a-0ee2ad57f99b" as $scrab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "163ece8a-0479-4bb2-b559-581985d1898b" as $sunbond { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sunbond targeting $card;
+  A play $land;
+  A choose for $rumbler choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $koala;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTR.shire-shirriff-leaves";
+case = "The exiled creature returns when Shire Shirriff leaves the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shire Shirriff"];
+covers = ["610.3", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "14f36157-f55f-495d-9ffe-f38135a59750" as $card { owner = A; zone = hand; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$created_token_1];
+  A choose for $card choice 0 = $theirs;
+  A pass priority; B pass priority;
+  A cast $murder targeting $card;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DOM.keldon-overseer";
+case = "A kicked Keldon Overseer steals, untaps and hastes a tapped creature, which attacks with two hasty Overseers; the unkicked one steals nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Keldon Overseer"];
+covers = ["702.33a", "603.4", "702.10b", "613.1b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 7 };
+  mana B = {};
+  card oracle "1b1dc78b-0102-49d6-8e54-89bc18a1628f" as $plain { owner = A; zone = hand; }
+  card oracle "1b1dc78b-0102-49d6-8e54-89bc18a1628f" as $kicked { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain;
+  A cast $kicked choosing { choice 0 = true; };
+  A choose for $kicked choice 0 = $stolen;
+  A pass priority;
+  B pass priority;
+  A attack [$plain, $kicked, $stolen] at B;
+}

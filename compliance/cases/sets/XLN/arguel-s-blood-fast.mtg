@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.XLN.arguel-s-blood-fast";
+case = "Blood Fast pays two life to draw, transforms at its own upkeep at five life, and the Temple gains the sacrificed creature toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Arguel's Blood Fast // Temple of Aclazotz"];
+covers = ["602.2b", "119.4", "603.4", "701.27a", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 7; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "be2a4bc4-8af6-48c5-9421-32d26272e71a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 2 choosing { sacrifice = $crab; };
+}

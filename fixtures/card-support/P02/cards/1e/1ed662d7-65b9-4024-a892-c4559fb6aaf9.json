@@ -5,8 +5,15 @@
   "collector_numbers": [
     "51"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.P02.talas-researcher",
+    "set.P02.talas-researcher-after-attackers",
+    "set.P02.talas-researcher-other-turn"
+  ]
 }

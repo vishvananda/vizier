@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C20.dredge-the-mire";
+case = "Dredge the Mire puts one creature card chosen by each opponent from that opponent graveyard under its controller, and none of the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Dredge the Mire"];
+covers = ["101.4", "608.2c", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "10e286b0-7245-4c30-a7a9-6d4a9c49b0a7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $b_sorcery { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_first { owner = B; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b_second { owner = B; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c_first { owner = C; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $c_second { owner = C; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $b_second;
+  C choose for $card choice 0 = $c_first;
+}

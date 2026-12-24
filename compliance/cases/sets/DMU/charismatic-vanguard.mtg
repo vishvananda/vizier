@@ -23,7 +23,13 @@ state {
   card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $colored { owner = A; controller = A; zone = battlefield; }
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { colorless: 5, white: 1, green: 1 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card oracle "f1861fac-e0e5-4b96-b6e4-6b6573bd02d1" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $opponent { owner = A; controller = B; zone = battlefield; }

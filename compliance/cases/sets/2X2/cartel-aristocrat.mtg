@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.2X2.cartel-aristocrat";
+case = "Cartel Aristocrat sacrifices another creature, gains protection from red and Shock cannot affect it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Cartel Aristocrat"];
+covers = ["602.2b", "702.16b", "608.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "9603e553-f72d-40bf-94ab-596afb7d6db3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 1 choosing { sacrifice = $bear; };
+  A choose for $card choice 0 = 4;
+  B pass priority;
+  A pass priority;
+}

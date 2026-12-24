@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.sanguine-evangelist";
+case = "Sanguine Evangelist makes a flying black Bat when it enters, and the Bat blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Sanguine Evangelist"];
+covers = ["603.6a", "702.9a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3 };
+  mana B = {};
+  card oracle "a70d9645-7c25-4fcb-9d16-fb73ce8b55e2" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $drake];
+}

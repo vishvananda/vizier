@@ -84,6 +84,29 @@ impl MagicEngine {
         Ok(())
     }
 
+    /// The number of cards of a library whose cards a payment preview does
+    /// not know. `None` is a library that holds all of its cards here. The
+    /// outer `None` is a domain that no longer holds.
+    #[expect(
+        clippy::option_option,
+        reason = "a lost domain differs from a library that holds its cards"
+    )]
+    pub(in crate::game) fn cost_query_hidden_library(
+        &self,
+        player: PlayerId,
+    ) -> Option<Option<u32>> {
+        let location = self.location(ZoneKind::Library, Some(player));
+        let Some(domain) = self
+            .cost_query_regions
+            .as_deref()
+            .filter(|domain| domain.has(location))
+        else {
+            return Some(None);
+        };
+        let context = self.state.active_flow_context().ok()?;
+        domain.count(self.match_id(), context, location).map(Some)
+    }
+
     pub(in crate::game) fn apply_cost_query_counts(
         &self,
         view: &mut crate::MagicView,

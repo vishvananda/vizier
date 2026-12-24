@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1004"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.CMM.interplanar-beacon",
+    "set.CMM.interplanar-beacon-restricted",
+    "set.CMM.interplanar-beacon-walker"
+  ]
 }

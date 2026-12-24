@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.NEO.replication-specialist";
+case = "A nontoken artifact entering may be copied for {1}{U}, a nonartifact creature does not trigger, the token does not trigger, and the second payment may be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Replication Specialist"];
+covers = ["603.2", "118.12", "707.2", "111.10", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7ce7decb-1438-4c3d-88d2-26b0b3996b33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $fault choosing { variable x = 1; };
+  A cast $bear;
+  A cast $m1 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A cast $m2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

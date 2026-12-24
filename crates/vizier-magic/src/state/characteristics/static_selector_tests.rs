@@ -1,10 +1,11 @@
-use super::{color_matches, nontoken_relation_matches};
+use super::{color_matches, nontoken_relation_matches, token_relation_matches};
 use vizier_content_magic::{ColorSet, ManaColor};
 
 pub(crate) fn color_selector_cases_match() {
     negated_color_selector_excludes_black_from_multicolor_and_colorless_creatures();
     positive_color_selector_matches_any_permanent_with_that_color();
     nontoken_selection_rejects_tokens_missing_objects_and_the_source();
+    token_selection_respects_identity_and_missing_objects();
 }
 
 fn nontoken_selection_rejects_tokens_missing_objects_and_the_source() {
@@ -16,6 +17,17 @@ fn nontoken_selection_rejects_tokens_missing_objects_and_the_source() {
     assert!(nontoken_relation_matches(true, false, Some(false)));
     assert!(!nontoken_relation_matches(true, false, Some(true)));
     assert!(!nontoken_relation_matches(true, false, None));
+}
+
+fn token_selection_respects_identity_and_missing_objects() {
+    assert!(token_relation_matches(false, true, Some(true)));
+    assert!(token_relation_matches(false, false, Some(true)));
+    assert!(!token_relation_matches(false, false, Some(false)));
+    assert!(!token_relation_matches(false, false, None));
+    assert!(!token_relation_matches(true, true, Some(true)));
+    assert!(token_relation_matches(true, false, Some(true)));
+    assert!(!token_relation_matches(true, false, Some(false)));
+    assert!(!token_relation_matches(true, false, None));
 }
 
 pub(crate) fn negated_color_selector_excludes_black_from_multicolor_and_colorless_creatures() {

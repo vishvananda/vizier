@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH3.proud-pack-rhino";
+case = "One Rhino puts a shield counter on a permanent and a second one proliferates it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Proud Pack-Rhino"];
+covers = ["700.2b", "122.1c", "701.34a", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "292cd535-916e-486e-b0cc-ecdb9477287d" as $first { owner = A; zone = hand; }
+  card oracle "292cd535-916e-486e-b0cc-ecdb9477287d" as $second { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = 1;
+  A choose for $first choice 0 = $plains;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [$plains];
+}

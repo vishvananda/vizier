@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C14.karoo";
+case = "Karoo enters tapped, stays by returning an untapped Plains, and another one adds colorless and white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Karoo"];
+covers = ["614.1d", "603.6a", "118.12", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d4e875d9-2245-470d-aa2f-1dfe66ce2d15" as $new { owner = A; zone = hand; }
+  card oracle "d4e875d9-2245-470d-aa2f-1dfe66ce2d15" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $new;
+  A pass priority;
+  B pass priority;
+  A choose for $new choice 0 = [$pl];
+  A activate $other ability printed 3;
+}

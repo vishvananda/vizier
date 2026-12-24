@@ -15,10 +15,20 @@ state {
   card "Keldon Champion" as $echo {
     owner = B; controller = B; zone = battlefield;
   }
-  mana B = { red: 2, colorless: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 
   player B { life = 20; }
-  mana A = { red: 4, colorless: 4 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
   card "Keldon Champion" as $source { owner = A; zone = hand; }
   card "Jace Beleren" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
   card "Keldon Champion" as $walker_source { owner = A; zone = hand; }

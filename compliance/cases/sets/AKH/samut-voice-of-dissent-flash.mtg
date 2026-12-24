@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AKH.samut-voice-of-dissent-flash";
+case = "Samut is cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Samut, Voice of Dissent"];
+covers = ["702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b1eee275-5106-4c8d-a497-d7945ad81d74" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+}

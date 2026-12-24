@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DTK.kolaghan-stormsinger";
+case = "Turned face up it has haste and gives haste to a Bears cast this turn, and both attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Kolaghan Stormsinger"];
+covers = ["702.10b", "702.37c", "702.37b", "708.8", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "0790c8bd-a094-49b5-8843-e8b02cba145b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $bear] at B;
+}

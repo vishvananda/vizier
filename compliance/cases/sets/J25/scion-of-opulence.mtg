@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.J25.scion-of-opulence";
+case = "Scion makes a Treasure for another nontoken Vampire and for itself, not for a Bear, a token Vampire or an opposing Vampire, and two artifacts buy the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Scion of Opulence"];
+covers = ["603.6c", "603.10a", "602.2b", "701.21a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 8, colorless: 4 };
+  mana B = {};
+  card oracle "5818b31e-2e86-4230-937e-478e14534f91" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $reaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "57276db8-9d8d-4587-ae88-dfdc44343f17" as $crystal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s5 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $crystal ability printed 3 targeting $reaver;
+  A cast $s1 targeting $created_token_1;
+  A cast $s2 targeting $bear;
+  A cast $s3 targeting $theirs;
+  A cast $s4 targeting $reaver;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; sacrifice = $thopter; };
+  A play $top;
+  A cast $s5 targeting $card;
+}

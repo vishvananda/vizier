@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ALA.ranger-of-eos";
+case = "One Ranger fetches two creature cards of mana value one and zero, and a second finds nothing among other cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Ranger of Eos"];
+covers = ["603.6a", "701.23a", "202.3", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 6 };
+  mana B = {};
+  card oracle "b9c8b929-f3ee-457f-9cbc-9de18eb69dc5" as $card { owner = A; zone = hand; }
+  card oracle "b9c8b929-f3ee-457f-9cbc-9de18eb69dc5" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "744fcf77-b597-48a0-92ec-f3a617c03df1" as $one; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $zero; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$one, $zero];
+  A cast $second;
+  A choose for $second choice 0 = true;
+}

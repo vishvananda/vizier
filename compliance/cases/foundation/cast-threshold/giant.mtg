@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cast_threshold.giant";
+case = "Galvanic Giant taps the opposing creature and places a stun counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-threshold", "persistence:cast-threshold-giant"];
+covers = ["202.3", "601.2i", "603.2", "603.3", "603.3d", "122.1d", "715.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "48ab8ba0-0e85-4656-a798-ceb961fb02ce" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold;
+  A choose for $source choice 0 = $target;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

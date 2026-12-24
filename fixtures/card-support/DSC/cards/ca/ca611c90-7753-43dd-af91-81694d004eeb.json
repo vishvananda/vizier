@@ -5,8 +5,17 @@
   "collector_numbers": [
     "95"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.TLE.suspicious-bookcase",
+    "set.TLE.suspicious-bookcase-attack",
+    "set.TLE.suspicious-bookcase-attack-legal",
+    "set.TLE.suspicious-bookcase-block",
+    "set.TLE.suspicious-bookcase-block-legal"
+  ]
 }

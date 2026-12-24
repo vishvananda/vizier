@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/manifest-dread-as-a-mode-of-an-instant-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/manifest-dread-as-a-mode-of-an-instant-stops",
+   "kind": "engine",
+   "card": "a11d8372-87fb-40a2-b638-314c6a5af03b",
+   "name": "Break Down the Door",
+   "case": "set.DSK.break-down-the-door-manifest",
+   "task": "B491",
+   "kit": "B12",
+   "catalog_hash": "9d80f94bbc3610a71946df21be73dd16b7ade478c2fcdb2ecf93ac6851d7cd6d",
+   "boundary": "both",
+   "rule": "701.62a",
+   "note": "Mode 3 must manifest dread: one of the top two cards goes onto the battlefield face down as a 2/2 and the other to the graveyard; casting it stops with engine fault: invalid_resolution_effect on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: invalid_resolution_effect",
+   "check_sha": "6518ed840881b2f6",
+   "mtg_sha": "34e7b098c541c42e",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSK.break-down-the-door-manifest",
+  "mtg": "compliance = 5;\nid = \"set.DSK.break-down-the-door-manifest\";\ncase = \"Break Down the Door manifests dread with one card face down as a 2/2 and the other in the graveyard\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSK\", \"Break Down the Door\"];\ncovers = [\"701.62a\", \"708.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"a11d8372-87fb-40a2-b638-314c6a5af03b\" as $c3 { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $rest; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $second; card oracle \"83c8a3a6-2e1a-4e26-8847-6d066f42d906\" as $top; }\n}\n\nactions {\n  A cast $c3 choosing { mode_group 1 = [mode 3]; };\n  A choose for $c3 choice 0 = $top;\n}\n",
+  "check": "legal;\n$top.zone = battlefield;\n$top.power = 2;\n$top.toughness = 2;\n$top.colors = [];\n$second.zone = A.graveyard;\n$rest.zone = A.library;\n$c3.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

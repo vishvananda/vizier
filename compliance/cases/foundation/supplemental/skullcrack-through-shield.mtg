@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.supplemental.skullcrack_through_shield";
+case = "Damage of the spell that forbids prevention is dealt past an earlier prevention shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention", "unpreventable-damage"];
+covers = ["608.2c", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a6fc0b0c-9ba2-47f2-ab92-26fd20d0f86d" as $skullcrack { owner = A; zone = hand; }
+  card oracle "95a0ca48-d924-47f4-86ed-42c673ee778c" as $healer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+}
+
+actions {
+  A cast $skullcrack targeting B hold;
+  A pass priority;
+  B activate $healer ability printed 1 targeting B;
+  A pass priority;
+  B pass priority;
+}

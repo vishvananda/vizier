@@ -27,7 +27,6 @@ where
     Vocabulary: crate::characteristics::CharacteristicKeys<N>,
 {
     type CountedRevealReward = ();
-    type Voting = std::convert::Infallible;
     type ResourcePaymentKind = ();
     type ResourceKindSource = u16;
     type ResourceKind = u8;

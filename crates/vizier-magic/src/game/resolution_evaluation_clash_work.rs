@@ -30,7 +30,7 @@ pub(super) fn valid(
             else {
                 return false;
             };
-            let [_, repeat] = inputs.as_slice() else {
+            let [_, repeat, ..] = inputs.as_slice() else {
                 return false;
             };
             program.operations.iter().any(|operation| {

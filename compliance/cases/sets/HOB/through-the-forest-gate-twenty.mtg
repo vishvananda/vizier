@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.HOB.through-the-forest-gate-twenty";
+case = "Through the Forest Gate finds no land when the only one is the twenty-first card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Through the Forest Gate"];
+covers = ["608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "acfe54b3-10e3-4fdb-b874-d39fde96c40a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $deepland;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y20;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y19;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y18;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y17;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y16;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y15;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y14;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y13;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y12;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y11;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y10;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y9;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y8;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y7;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y6;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y5;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y1;
+  }
+}
+
+actions {
+  A cast $card;
+}

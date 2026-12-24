@@ -1,26 +1,6 @@
-use super::{AbilityAst, EffectSpec, StaticPermanentEffect};
-
-pub(crate) fn use_toughness(
-    selector: crate::StaticPermanentSelector,
-    power: i64,
-    toughness: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector,
-            effects: vec![
-                StaticPermanentEffect::ModifyPowerToughness { power, toughness },
-                StaticPermanentEffect::AssignCombatDamageEqualToToughness,
-            ],
-        }),
-        "static.selected_permanent_effects",
-        "continuous.selected_permanent_effects",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{AbilityAst, EffectSpec, StaticPermanentEffect};
+    use crate::StaticOperation;
 
     pub(crate) fn attached_combat_damage_uses_toughness_compiles_and_renders() {
         for (modifier, power, toughness) in [("+0/+2", 0, 2), ("+1/+3", 1, 3), ("-2/-0", -2, 0)] {
@@ -37,28 +17,24 @@ pub(crate) mod tests {
             .to_string();
             let ruleset = crate::default_ruleset().expect("ruleset");
             let compiled = crate::compile_json_line(&source, &ruleset).expect("compile Aura");
-            assert!(matches!(
-                compiled.abilities.iter().find(|ability| matches!(
-                    &ability.ast,
-                    AbilityAst::StaticEffects { effects, .. }
-                        if effects.iter().any(|effect| matches!(
-                            effect,
-                            EffectSpec::StaticSelectedPermanentEffects { effects, .. }
-                                if effects.contains(&StaticPermanentEffect::AssignCombatDamageEqualToToughness)
-                        ))
-                )).map(|ability| &ability.ast),
-                Some(AbilityAst::StaticEffects { effects, .. })
-                    if effects == &[EffectSpec::StaticSelectedPermanentEffects {
-                        selector: super::super::attached_creature_selector(Vec::new()),
-                        effects: vec![
-                            StaticPermanentEffect::ModifyPowerToughness {
-                                power,
-                                toughness,
-                            },
-                            StaticPermanentEffect::AssignCombatDamageEqualToToughness,
-                        ],
-                    }]
-            ));
+            // The parts of a printed ability share its position.
+            let parts = compiled
+                .abilities
+                .iter()
+                .filter(|ability| ability.ordinal == 1)
+                .map(|ability| crate::decode_static_operations(&ability.program).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(
+                parts[..2],
+                [
+                    vec![StaticOperation::ModifyPowerToughness {
+                        power,
+                        toughness,
+                        keyword: None,
+                    }],
+                    vec![StaticOperation::AssignCombatDamageUsingToughness],
+                ]
+            );
             let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
             let artifact = crate::compile_cardpack_artifact(&source, &evidence).expect("artifact");
             let pack = crate::load_cardpack(&artifact).expect("decode");

@@ -6,8 +6,18 @@
     "1",
     "356"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attachments.destroy_equipment_after_lethal_damage",
+    "foundation.bounded_destruction.entry_targets"
+  ],
+  "set_cases": [
+    "set.FIN.summon-bahamut",
+    "set.FIN.summon-bahamut-block",
+    "set.FIN.summon-bahamut-block-legal",
+    "set.FIN.summon-bahamut-four",
+    "set.FIN.summon-bahamut-three",
+    "set.FIN.summon-bahamut-two"
+  ]
 }

@@ -34,6 +34,8 @@ pub(super) fn encode(value: &EntryDevourInstruction) -> private::EvaluationEntry
             answered: Vec::new(),
             defenders: Vec::new(),
             values: Vec::new(),
+            recorded: None,
+            copies_settled: false,
         })),
     };
     private::EvaluationEntryDevour {
@@ -83,7 +85,8 @@ pub(super) fn decode(
         }
         Entry::Effects(effects) => {
             let effects = super::entry_integer::decode(effects)?;
-            if !effects.answered.is_empty() {
+            if !effects.answered.is_empty() || effects.recorded.is_some() || effects.copies_settled
+            {
                 return Err(super::invalid());
             }
             DevourEntry::Effects {

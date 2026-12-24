@@ -5,8 +5,15 @@
   "collector_numbers": [
     "191"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.C14.panic-spellbomb",
+    "set.C14.panic-spellbomb-blocked",
+    "set.C14.panic-spellbomb-unpaid"
+  ]
 }

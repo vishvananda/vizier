@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WWK.horizon-drake";
+case = "Horizon Drake takes no damage from a land creature it blocks while Shock kills a second Drake";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Horizon Drake"];
+covers = ["702.16e", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "9c724912-5afd-4813-affb-4dbda64fd4ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9c724912-5afd-4813-affb-4dbda64fd4ee" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $other;
+  B attack [$arbor] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $arbor];
+}

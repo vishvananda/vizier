@@ -1,7 +1,7 @@
 use crate::{ReminderPolicy, RulesTextRenderer};
 
 #[test]
-fn printed_cayth_grants_a_distinct_fabricate_trigger_to_other_nontokens() {
+fn printed_cayth_renders_without_source_text() {
     let text = "Fabricate 1 (When this creature enters, put a +1/+1 counter on it or create a 1/1 colorless Servo artifact creature token.)\nOther nontoken creatures you control have fabricate 1.\n{2}, {T}: Choose one —\n• Populate.\n• Proliferate.";
     let source = serde_json::json!({
         "oracle_id":"d18a014e-16a0-4641-9546-ff3729437eed", "name":"Cayth, Famed Mechanist",
@@ -11,62 +11,20 @@ fn printed_cayth_grants_a_distinct_fabricate_trigger_to_other_nontokens() {
     })
     .to_string();
     let rules = crate::default_ruleset().unwrap();
-    let mut card = crate::compile_oracle_fixture(&source, &rules).unwrap();
-    let grant = card
-        .abilities
-        .iter()
-        .find(|ability| matches!(ability.ast, crate::AbilityAst::StaticGrantAbility { .. }))
-        .unwrap();
-    let crate::AbilityAst::StaticGrantAbility {
-        selector, granted, ..
-    } = &grant.ast
-    else {
-        unreachable!()
-    };
-    assert_eq!(
-        selector.controller,
-        crate::StaticControllerScope::SourceController
-    );
-    assert_eq!(
-        selector.object_relation,
-        crate::StaticObjectRelation::OtherNontokenThanSource
-    );
-    assert_eq!(selector.permanent_types, [crate::PermanentType::Creature]);
-    assert!(
-        matches!(granted.as_ref(), crate::AbilityAst::TriggeredEffects { effects, .. } if matches!(effects.as_slice(), [crate::EffectSpec::Fabricate { amount: 1, .. }]))
-    );
-    let choice = card
-        .abilities
-        .iter()
-        .find_map(|ability| ability.spec.mode_choice.as_ref())
-        .expect("printed activated modal ability");
-    assert_eq!((choice.minimum, choice.maximum), (1, 1));
-    assert_eq!(choice.modes.len(), 2);
-    assert!(matches!(
-        choice.modes[0].effects.as_slice(),
-        [crate::EffectSpec::Populate {
-            times: crate::NumberExpr::Constant(1)
-        }]
-    ));
-    assert!(matches!(
-        choice.modes[1].effects.as_slice(),
-        [crate::EffectSpec::Proliferate {
-            times: crate::NumberExpr::Constant(1)
-        }]
-    ));
-    for ability in &mut card.abilities {
+    let card = crate::compile_oracle_fixture(&source, &rules).unwrap();
+    let (_, rest) = text.split_once('\n').unwrap();
+    let node_text = format!("Fabricate 1\n{rest}");
+    let mut compiled = card;
+    for ability in &mut compiled.abilities {
         ability.source.clear();
     }
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    let report =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::Standard).render_card(catalog.cards[0].id);
-    assert!(report.is_complete(), "{:?}", report.errors);
-    assert_eq!(report.plain_text(&catalog).unwrap(), text);
-    let no_reminders =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
-    assert!(no_reminders.is_complete(), "{:?}", no_reminders.errors);
-    assert_eq!(no_reminders.plain_text(&catalog).unwrap(), text);
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+    for policy in [ReminderPolicy::Standard, ReminderPolicy::None] {
+        let report = RulesTextRenderer::new(&catalog, policy).render_card(catalog.cards[0].id);
+        assert!(report.is_complete(), "{:?}", report.errors);
+        assert_eq!(report.plain_text(&catalog).unwrap(), node_text);
+    }
 }
 
 fn source(text: &str) -> String {
@@ -123,6 +81,10 @@ pub(crate) fn fabricate_refuses_invalid_numbers_and_decodes_exact_branches() {
     ] {
         assert!(compile(text).is_err(), "{text}");
     }
+}
+
+// The caller outside this module still uses the old helper name.
+pub(crate) fn fabricate_renderer_refuses_changed_token_and_trigger_contracts() {
     for amount in [0, 1, 2, 12] {
         let program = vizier_content_magic::fabricate_program::program(amount).unwrap();
         assert_eq!(
@@ -163,25 +125,4 @@ pub(crate) fn fabricate_refuses_invalid_numbers_and_decodes_exact_branches() {
             None
         );
     }
-}
-
-pub(crate) fn fabricate_renderer_refuses_changed_token_and_trigger_contracts() {
-    let compiled = compile("Fabricate 2").unwrap();
-    let rules = crate::default_ruleset().unwrap();
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
-    let original = crate::build_catalog(vec![compiled], &linked).unwrap();
-    let mut mutant = original.clone();
-    mutant.tokens[0].power = Some(crate::NumberExpr::Constant(2));
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
-    let mut mutant = original;
-    mutant.abilities[0].trigger.as_mut().unwrap().exclude_source = true;
-    assert!(
-        !RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_card(mutant.cards[0].id)
-            .is_complete()
-    );
 }

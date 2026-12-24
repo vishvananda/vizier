@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.event_objects.graveyard_entrant_deals_damage";
+case = "Flayer of the Hatebound uses the creature that entered from a graveyard and not one cast from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["603.6a", "608.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ba9f3c5d-556f-48d1-8d87-723f7893cfcd" as $flayer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+  player B { life = 20; }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $memnite;
+  A cast $zombify targeting $bears;
+  A choose for $flayer choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

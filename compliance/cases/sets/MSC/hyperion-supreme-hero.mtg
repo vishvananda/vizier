@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MSC.hyperion-supreme-hero";
+case = "Each source deals one damage to the controller of Hyperion and to its Heroes, and full damage to other creatures and to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hyperion, Supreme Hero"];
+covers = ["702.8a", "615.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 3, red: 2, colorless: 4 };
+  mana B = { red: 4 };
+  card oracle "4f4a5966-3713-45c7-acc2-9ddb4ff73eab" as $card { owner = A; zone = hand; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $whizzer_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $whizzer_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_2 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_3 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_4 { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B cast $bolt_1 targeting A;
+  B cast $shock_1 targeting $whizzer_1;
+  B cast $shock_2 targeting $crab;
+  B cast $bolt_2 targeting $card;
+  B pass priority;
+  A cast $bolt_3 targeting B;
+  B pass priority;
+  A cast $bolt_4 targeting $whizzer_2;
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

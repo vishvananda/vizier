@@ -31,6 +31,19 @@ pub(super) fn evaluate_object_set_zone_change(
     let procedure = match (ObjectSetZoneChangeMode::from_operand(mode), operands) {
         (Some(ObjectSetZoneChangeMode::Discard), []) => ObjectSetZoneChange::Discard,
         (Some(ObjectSetZoneChangeMode::ExileAndDraw), []) => ObjectSetZoneChange::ExileAndDraw,
+        (Some(ObjectSetZoneChangeMode::OnTopOfOwnersLibraries), []) => {
+            ObjectSetZoneChange::IntoOwnersLibraries {
+                edge: crate::state::LibraryEdge::Top,
+            }
+        }
+        (Some(ObjectSetZoneChangeMode::AtBottomOfOwnersLibraries), []) => {
+            ObjectSetZoneChange::IntoOwnersLibraries {
+                edge: crate::state::LibraryEdge::Bottom,
+            }
+        }
+        (Some(ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries), []) => {
+            ObjectSetZoneChange::RandomBottomOfOwnersLibraries
+        }
         (Some(ObjectSetZoneChangeMode::BattlefieldArrivalsWithControlLoss), [ability]) => {
             ObjectSetZoneChange::BattlefieldArrivalsWithControlLoss {
                 ability: ability_value(registers, ability.index)?,
@@ -46,7 +59,10 @@ pub(super) fn evaluate_object_set_zone_change(
                 ObjectSetZoneChangeMode::Discard
                 | ObjectSetZoneChangeMode::ExileAndDraw
                 | ObjectSetZoneChangeMode::BattlefieldArrivalsWithControlLoss
-                | ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep,
+                | ObjectSetZoneChangeMode::ExileAndReturnAtNextEndStep
+                | ObjectSetZoneChangeMode::OnTopOfOwnersLibraries
+                | ObjectSetZoneChangeMode::AtBottomOfOwnersLibraries
+                | ObjectSetZoneChangeMode::AtRandomBottomOfOwnersLibraries,
             ),
             _,
         ) => {

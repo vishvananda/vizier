@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.dragoon-s-lance";
+case = "The Lance makes a Hero Knight, then equips another creature for four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Dragoon's Lance"];
+covers = ["702.182a", "702.6a", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  card oracle "a66c35fc-d5db-4cfd-9b85-d70b001d83d3" as $lance { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lance;
+  A activate $lance ability printed 4 targeting $crab;
+}

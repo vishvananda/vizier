@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.events.cake_enters_and_is_sacrificed";
+case = "One ability triggers once as the artifact enters and once as it is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events-cake-enters-and-is-sacrificed"];
+covers = ["603.2", "603.2c", "603.6a", "603.10a", "701.21a", "701.22a"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "5fe3aabd-3271-41bf-ae50-f6efaba7c4ae" as $cake { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $cake hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $cake choice 0 = ordered [];
+  checkpoint;
+  A activate $cake ability printed 2 hold;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $cake choice 0 = ordered [];
+  A pass priority; B pass priority;
+}

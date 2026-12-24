@@ -221,15 +221,16 @@ pub(super) fn apply_recorded<H>(
         owner,
         created_by,
         creation_colors,
+        creation_x,
     }) = row.representation.known().map(|value| &value.substrate)
     {
         let source = crate::SemanticEffectBinder::object(binder, created_by)?;
         if !matches!(current.representation.card_like().map(|value| &value.substrate),
             Some(crate::state::CardSubstrate::Token {
                 definition: actual, owner: actual_owner, created_by: actual_source,
-                creation_colors: actual_colors,
+                creation_colors: actual_colors, creation_x: actual_x,
             }) if actual == definition && actual_owner == owner && *actual_source == source
-                && actual_colors == creation_colors)
+                && actual_colors == creation_colors && actual_x == creation_x)
         {
             return Err(SimulationError::InvalidObservation);
         }
@@ -336,6 +337,7 @@ pub(super) fn apply_recorded<H>(
                 kind,
                 before,
                 after,
+                by: None,
             });
         }
     }
@@ -362,10 +364,26 @@ pub(super) fn copy_state<H>(
         .copy
         .as_ref()
         .map(|copy| {
+            let beneath = copy
+                .beneath
+                .iter()
+                .map(|layer| {
+                    Ok::<_, SimulationError>(CopyState {
+                        copiable: layer.copiable.clone(),
+                        copied_from: binder.object(&layer.copied_from)?,
+                        established_at: SemanticEffectBinder::timestamp(
+                            binder,
+                            layer.established_at,
+                        )?,
+                        beneath: Vec::new(),
+                    })
+                })
+                .collect::<Result<Vec<_>, _>>()?;
             Ok::<_, SimulationError>(CopyState {
                 copiable: copy.copiable.clone(),
                 copied_from: binder.object(&copy.copied_from)?,
                 established_at: SemanticEffectBinder::timestamp(binder, copy.established_at)?,
+                beneath,
             })
         })
         .transpose()?;

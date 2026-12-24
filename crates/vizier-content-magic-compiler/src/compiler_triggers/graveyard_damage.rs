@@ -2,33 +2,11 @@
 
 use std::collections::BTreeSet;
 
-use crate::{
-    AbilityAst, EffectSpec, PermanentType, TargetSpecPredicate, TriggerEffect, TriggerPlayer,
-    TriggerSubject,
-};
+use crate::{PermanentType, TriggerPlayer};
 use vizier_rules::{
     Capability, Operation, Program, ProgramKind, ProposalKind, QueryKind, RegionKind, Register,
     SelectorKind, ValueType,
 };
-
-pub(crate) fn graveyard_life_loss(
-    card_type: PermanentType,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        super::damage_trigger_ast(
-            TriggerSubject::SourceCombatDamage,
-            Some(TargetSpecPredicate::Player),
-            EffectSpec::TriggerPlayerChange {
-                effect: TriggerEffect::LoseLifeEqualToGraveyardCardTypeCount {
-                    player: TriggerPlayer::AnyPlayer,
-                    card_type,
-                },
-            },
-        ),
-        "trigger.source_combat_damage_player_graveyard_count_life_loss",
-        "trigger.combat_damage_graveyard_count_life_loss",
-    )
-}
 
 pub(super) fn lower(player: TriggerPlayer, card_type: PermanentType) -> Option<Program> {
     (player == TriggerPlayer::AnyPlayer).then_some(())?;
@@ -86,7 +64,7 @@ pub(super) fn lower(player: TriggerPlayer, card_type: PermanentType) -> Option<P
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use super::{Operation, PermanentType, ProposalKind, SelectorKind};
 
     pub(crate) fn assert_parses_and_lowers_combat_damage_graveyard_life_loss() {
         let ruleset = crate::default_ruleset().expect("ruleset");
@@ -94,32 +72,12 @@ pub(crate) mod tests {
         let compiled = crate::compile_json_line(source, &ruleset).expect("combat damage trigger");
         assert_eq!(compiled.card.keywords, ["Deathtouch"]);
         assert_eq!(compiled.abilities.len(), 1);
-        assert!(matches!(
-            &compiled.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.subject == TriggerSubject::SourceCombatDamage
-                    && matches!(effects.as_slice(), [EffectSpec::TriggerPlayerChange {
-                        effect: TriggerEffect::LoseLifeEqualToGraveyardCardTypeCount {
-                            player: TriggerPlayer::AnyPlayer,
-                            card_type: PermanentType::Creature,
-                        },
-                    }])
-        ));
-        assert!(
-            compiled.abilities[0]
-                .program
-                .operations
-                .iter()
-                .any(|operation| {
-                    matches!(
-                        operation,
-                        Operation::Select {
-                            selector: SelectorKind::ObjectsInRegionByCardType,
-                            ..
-                        }
-                    )
-                })
-        );
+        let types = PermanentType::Creature.runtime_bit();
+        assert!(compiled.abilities[0].program.operations.windows(3).any(|ops| matches!(ops, [
+            Operation::ResolveRegion {out: zone, kind: vizier_rules::RegionKind::Graveyard, owner: Some(_)},
+            Operation::Select {out: candidates, selector: SelectorKind::ObjectsInRegion, inputs, ..},
+            Operation::SelectMatching {objects, predicate: vizier_rules::ObjectPredicate::CardTypes(mask), ..},
+        ] if inputs == &[*zone] && candidates == objects && *mask == types)));
         assert!(
             compiled.abilities[0]
                 .program

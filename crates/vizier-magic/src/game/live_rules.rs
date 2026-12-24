@@ -1,0 +1,362 @@
+//! A rule that a resolving spell or ability states for each permanent that a
+//! predicate describes, such as "creatures can't block this turn" or "lands
+//! that player controls don't untap" (rule 611.2c). The rule changes no
+//! characteristic, so it names no object: the effect keeps its contribution,
+//! which holds the predicate, and the values that the predicate names. Each
+//! reader asks about one permanent at the time of its own rules question.
+//!
+//! Work for one question: one pass over the effects, and one test of each
+//! predicate, whose atoms the catalog bounds.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use super::EngineFault;
+use super::evaluator::{PredicateInput, ProgramCapture, ProgramCaptureValue, predicate_holds};
+use super::query::RulesQuery;
+use crate::state::{
+    DefenderRef, Duration, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference,
+    RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TargetRef, TypedValue,
+};
+use vizier_content_magic::{MatchingOperand, ProgramId, StaticOperation, decode_static_operation};
+use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::{LiveRule, LiveWindow, ProhibitedAct};
+
+/// The effect's program is the contribution that holds the predicate.
+pub(super) const LIVE_RULE: RuleTag = RuleTag(509_001);
+
+/// The value a creation captured under `tag`.
+fn captured_value(captures: &[ProgramCapture], tag: u16) -> Result<TypedValue, EngineFault> {
+    let value = captures
+        .iter()
+        .find(|capture| capture.tag == tag)
+        .map(|capture| &capture.value)
+        .ok_or(EngineFault::Characteristics)?;
+    match value {
+        ProgramCaptureValue::Target(TargetRef::Player(player)) => Ok(TypedValue::Player(*player)),
+        ProgramCaptureValue::Target(TargetRef::Object(object)) => {
+            Ok(TypedValue::Object(ObjectReference::Live(*object)))
+        }
+        ProgramCaptureValue::Object(object) => Ok(TypedValue::Object(object.clone())),
+        ProgramCaptureValue::Int(number) => {
+            Ok(TypedValue::Integer(vizier_core::CheckedI64::new(*number)))
+        }
+        ProgramCaptureValue::Target(TargetRef::Team(_)) => Err(EngineFault::UnsupportedTeamTarget),
+        ProgramCaptureValue::Ability(_)
+        | ProgramCaptureValue::ObjectSet(_)
+        | ProgramCaptureValue::CreatureType(_)
+        | ProgramCaptureValue::Color(_)
+        | ProgramCaptureValue::BasicLandType(_) => Err(EngineFault::Characteristics),
+    }
+}
+
+pub(super) fn effect(
+    engine: RulesQuery<'_>,
+    id: EffectId,
+    source: &ObjectReference,
+    controller: PlayerId,
+    contribution: ProgramId,
+    (value_captures, captures): (&[u16], &[ProgramCapture]),
+) -> Result<MagicEventKind, EngineFault> {
+    let values = value_captures
+        .iter()
+        .map(|tag| captured_value(captures, *tag))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(MagicEventKind::EffectCreated(EffectState {
+        id,
+        game: engine.address().game,
+        flow: Some(engine.active_flow_id()),
+        source: RulesSource::Object(source.clone()),
+        controller: Some(controller),
+        created_at: engine.next_timestamp(),
+        duration: Duration::Permanent,
+        program: contribution,
+        kind: EffectKind::Query(RuleQueryEffect {
+            kind: RuleQueryKind::Restriction,
+            query: LIVE_RULE,
+            predicate: None,
+            priority: 0,
+        }),
+        captured: values,
+    }))
+}
+
+/// The deadline of a rule that ends with an untap step of a player whom
+/// the creation names. `None` for each other contribution, which keeps the
+/// deadline that its resolution requested.
+pub(super) fn window_deadline(
+    engine: RulesQuery<'_>,
+    operation: &StaticOperation,
+    captures: &[ProgramCapture],
+) -> Result<Option<Duration>, EngineFault> {
+    let StaticOperation::RuleMatching {
+        value_captures,
+        act: ProhibitedAct::Live(_, window),
+        ..
+    } = operation
+    else {
+        return Ok(None);
+    };
+    let position = match window {
+        LiveWindow::Lasting => return Ok(None),
+        LiveWindow::ControllerUntapStep => 0,
+        LiveWindow::NamedPlayerUntapStep => 1,
+    };
+    let tag = *value_captures
+        .get(position)
+        .ok_or(EngineFault::Characteristics)?;
+    let TypedValue::Player(player) = captured_value(captures, tag)? else {
+        return Err(EngineFault::Characteristics);
+    };
+    Ok(Some(Duration::UntilNextStep {
+        game: engine.address().game,
+        flow: engine.active_flow_id(),
+        player,
+        // Rule 502.3. The untap step is over when the upkeep begins.
+        step: crate::state::StepKind::Upkeep,
+        created_during: engine.active_flow().turn.turn,
+    }))
+}
+
+/// Whether the rule applies at this point of its effect's duration.
+/// `untapping` names the player of an untap step that is planned before its
+/// turn is the active one.
+fn in_window(
+    engine: RulesQuery<'_>,
+    window: LiveWindow,
+    effect: &EffectState,
+    untapping: Option<PlayerId>,
+) -> bool {
+    let position = match window {
+        LiveWindow::Lasting => return true,
+        LiveWindow::ControllerUntapStep => 0,
+        LiveWindow::NamedPlayerUntapStep => 1,
+    };
+    let active = untapping.or_else(|| engine.active_flow().turn.player.active());
+    matches!(
+        effect.captured.get(position),
+        Some(TypedValue::Player(player)) if active == Some(*player)
+    )
+}
+
+/// The acts of the active live rules that bind `object`, each with the
+/// controller of its effect. `wants` drops the other acts before their
+/// predicates run. A "can't block" that cannot be read forbids the block.
+fn binding_acts<'a>(
+    engine: RulesQuery<'a>,
+    object: ObjectId,
+    untapping: Option<PlayerId>,
+    wants: impl Fn(ProhibitedAct) -> bool + 'a,
+) -> impl Iterator<Item = (ProhibitedAct, &'a EffectState)> + 'a {
+    engine.effects().filter_map(move |(_, effect)| {
+        if !matches!(&effect.kind, EffectKind::Query(value)
+            if value.kind == RuleQueryKind::Restriction && value.query == LIVE_RULE)
+            || !engine.duration_active(&effect.duration)
+        {
+            return None;
+        }
+        let operation = engine
+            .pack
+            .catalog()
+            .program(effect.program)
+            .and_then(|program| decode_static_operation(program).ok());
+        let Some(StaticOperation::RuleMatching {
+            act,
+            members,
+            operands,
+            ..
+        }) = operation
+        else {
+            return wants(ProhibitedAct::Block).then_some((ProhibitedAct::Block, effect));
+        };
+        if !wants(act) {
+            return None;
+        }
+        if let ProhibitedAct::Live(_, window) = act
+            && !in_window(engine, window, effect, untapping)
+        {
+            return None;
+        }
+        describes(engine, &members, &operands, &effect.captured, object).then_some((act, effect))
+    })
+}
+
+/// A predicate that cannot be read describes the object, so a restriction
+/// stays in force.
+fn describes(
+    engine: RulesQuery<'_>,
+    members: &vizier_rules::ObjectPredicate,
+    operands: &[MatchingOperand],
+    captured: &[TypedValue],
+    object: ObjectId,
+) -> bool {
+    let Some(inputs) = operands
+        .iter()
+        .map(|operand| match operand {
+            MatchingOperand::Subtype(word) => Some(PredicateInput::SubtypeName(word)),
+            MatchingOperand::Captured(position) => match captured.get(*position)? {
+                TypedValue::Player(player) => Some(PredicateInput::Player(*player)),
+                TypedValue::Object(reference) => Some(PredicateInput::Object(reference)),
+                TypedValue::Integer(number) => Some(PredicateInput::Int(number.get())),
+                TypedValue::Bool(_)
+                | TypedValue::Component(_)
+                | TypedValue::AbilityDefinition(_)
+                | TypedValue::BasicLandType(_)
+                | TypedValue::CardDefinition(_)
+                | TypedValue::CardName(_)
+                | TypedValue::CreatureType(_)
+                | TypedValue::CardType(_)
+                | TypedValue::Color(_)
+                | TypedValue::KeywordAbility(_)
+                | TypedValue::Rule(_) => None,
+            },
+        })
+        .collect::<Option<Vec<_>>>()
+    else {
+        return true;
+    };
+    predicate_holds(
+        &engine,
+        &ObjectReference::Live(object),
+        members,
+        &inputs,
+        &[],
+    )
+    .unwrap_or(true)
+}
+
+/// Whether an active "can't block" describes the blocker (rule 509.1b).
+pub(super) fn prohibits_block<'a>(engine: impl Into<RulesQuery<'a>>, blocker: ObjectId) -> bool {
+    binding_acts(engine.into(), blocker, None, |act| {
+        act == ProhibitedAct::Block
+    })
+    .next()
+    .is_some()
+}
+
+/// Whether an active live rule of this kind binds the object now.
+pub(super) fn binds<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    rule: LiveRule,
+) -> bool {
+    requirements(engine, object, move |found| found == rule)
+        .next()
+        .is_some()
+}
+
+/// Whether a live rule keeps the object tapped in the untap step of `player`
+/// (rule 502.3).
+pub(super) fn keeps_tapped<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    player: PlayerId,
+) -> bool {
+    binding_acts(engine.into(), object, Some(player), |act| {
+        matches!(act, ProhibitedAct::Live(LiveRule::DoesNotUntap, _))
+    })
+    .next()
+    .is_some()
+}
+
+/// Each active live rule of the wanted kinds that binds the object, with the
+/// controller of its effect. Each one is a separate requirement (rules 508.1d
+/// and 509.1c).
+pub(super) fn requirements<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    wanted: impl Fn(LiveRule) -> bool + 'a,
+) -> impl Iterator<Item = (LiveRule, Option<PlayerId>)> + 'a {
+    binding_acts(
+        engine.into(),
+        object,
+        None,
+        move |act| matches!(act, ProhibitedAct::Live(rule, _) if wanted(rule)),
+    )
+    .filter_map(|(act, effect)| {
+        if let ProhibitedAct::Live(rule, _) = act {
+            Some((rule, effect.controller))
+        } else {
+            None
+        }
+    })
+}
+
+/// Each active requirement that `blocker` block `attacker`, the creature
+/// that its effect captured (rule 509.1c).
+pub(super) fn pair_requirements<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    blocker: ObjectId,
+    attacker: ObjectId,
+) -> usize {
+    binding_acts(engine.into(), blocker, None, |act| {
+        matches!(act, ProhibitedAct::Live(LiveRule::BlocksCapturedIfAble, _))
+    })
+    .filter(|(_, effect)| {
+        matches!(
+            effect.captured.get(1),
+            Some(TypedValue::Object(ObjectReference::Live(captured))) if *captured == attacker
+        )
+    })
+    .count()
+}
+
+/// Whether a restriction between two described sets forbids this pair (rule
+/// 509.1b). Both creatures are read now. A blocker predicate that cannot be
+/// read forbids the block.
+pub(super) fn prohibits_pair<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    blocker: ObjectId,
+    attacker: ObjectId,
+) -> bool {
+    let engine = engine.into();
+    binding_acts(engine, attacker, None, |act| {
+        matches!(
+            act,
+            ProhibitedAct::Live(LiveRule::CantBeBlockedByDescribed, _)
+        )
+    })
+    .any(|(_, effect)| {
+        let operation = engine
+            .pack
+            .catalog()
+            .program(effect.program)
+            .and_then(|program| decode_static_operation(program).ok());
+        let Some(StaticOperation::RuleMatching {
+            blockers: Some(blockers),
+            ..
+        }) = operation
+        else {
+            return true;
+        };
+        describes(
+            engine,
+            &blockers.members,
+            &blockers.operands,
+            &effect.captured,
+            blocker,
+        )
+    })
+}
+
+/// Whether a live rule forbids this creature to attack `defender`, or a
+/// planeswalker of that player (rule 508.1c). A battle is neither.
+pub(super) fn prohibits_defender<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    attacker: ObjectId,
+    defender: PlayerId,
+    target: &DefenderRef,
+) -> bool {
+    let planeswalker = match target {
+        DefenderRef::Player(_) => false,
+        DefenderRef::Planeswalker(_) => true,
+        DefenderRef::Battle(_) => return false,
+    };
+    requirements(engine, attacker, move |rule| {
+        rule == LiveRule::CantAttackControllerOrPlaneswalkers
+            || (!planeswalker && rule == LiveRule::CantAttackController)
+    })
+    .any(|(_, controller)| controller == Some(defender))
+}
+
+#[cfg(test)]
+#[path = "live_rules_tests.rs"]
+mod tests;

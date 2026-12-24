@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.twilight-drover-treasure";
+case = "A sacrificed Treasure token gives Drover no counter, and a creature token that dies gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Twilight Drover"];
+covers = ["603.6c", "603.10a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b0d60856-80f9-4c64-9768-28a0a690ecb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $keeper { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $keeper;
+  A activate $created_token_1 ability printed 1 producing white;
+  A cast $sprout;
+  A cast $shock targeting $created_token_1;
+}

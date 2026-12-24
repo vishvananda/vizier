@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.player_events2.dionus_tapped_on_own_turn";
+case = "An Elf that becomes tapped during its controller turn untaps and gets a counter only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.2", "603.2e", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "d5e5cf55-eb9e-4f01-9056-791215411b27" as $dionus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A activate $elf ability printed 1;
+  A pass priority;
+  B pass priority;
+  A activate $elf ability printed 1;
+}

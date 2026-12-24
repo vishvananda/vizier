@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.ignis-scientia-noncreature";
+case = "Ignis Scientia exiles a noncreature card and makes no Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ignis Scientia"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "23320d55-80cb-4da3-a53c-8c75abdc8c8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dead;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH3.buried-alive";
+case = "Buried Alive puts three creature cards from the library into the graveyard and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Buried Alive"];
+covers = ["701.23", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8203c621-a1a0-4865-8c9a-0d4064c86107" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake;
+    card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $kept;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$bear, $drake, $ogre];
+}

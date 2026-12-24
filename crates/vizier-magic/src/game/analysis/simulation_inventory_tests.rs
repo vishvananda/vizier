@@ -2,11 +2,7 @@ use super::*;
 use crate::bot_search::sample_hypothesis;
 
 fn fixture(twin: bool) -> (MagicEngine, Vec<SimulationDecklist>) {
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .unwrap();
+    let pack = crate::game::test_support::supported_playtest_pack();
     let forest = pack.id_for_oracle(FOREST).unwrap();
     let bears = pack.id_for_oracle(BEARS).unwrap();
     let deck = vec![
@@ -197,7 +193,7 @@ fn simulation_declared_inventory_rejects_tampered_reachable_mana_capability() {
         }
         builder.register_semantic(descriptor).unwrap();
     }
-    let pack = CardPack::from_compiled_catalog(
+    let pack = CardPack::from_release_catalog(
         live.pack.catalog().clone(),
         builder.freeze().unwrap(),
         vizier_core::Hash256([51; 32]),

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "113"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.GRN.risk-factor",
+    "set.GRN.risk-factor-opponent",
+    "set.GRN.risk-factor-self"
+  ]
 }

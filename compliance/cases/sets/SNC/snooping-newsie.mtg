@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SNC.snooping-newsie";
+case = "Snooping Newsie enters, mills two cards and gets plus one plus one with the fifth mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Snooping Newsie"];
+covers = ["603.6a", "701.17a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1 };
+  mana B = {};
+  card oracle "347a5faa-5656-4a36-af44-ab5a3ed267f4" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $third; card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $second; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $top; }
+}
+
+actions {
+  A cast $card;
+}

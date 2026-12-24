@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.turn_history.commander_target";
+case = "A target player draws for each time they have cast a commander";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-commander-target"];
+covers = ["107.3a", "608.2h", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, blue: 3, colorless: 1 };
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+  card oracle "54d7d7f8-22cd-4859-b203-924d248b422b" as $insight { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A cast $leader;
+  A cast $insight hold choosing { target_group 1 = [A]; variable x = 1; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

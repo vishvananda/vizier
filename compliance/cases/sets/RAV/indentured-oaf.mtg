@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.RAV.indentured-oaf";
+case = "Indentured Oaf deals no combat damage to a red blocker and normal damage to a green one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Indentured Oaf"];
+covers = ["615.1a", "510.1c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d82bde29-1576-4736-a755-df9c37765202" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $card, $bear -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$ogre: 2, $bear: 2];
+}

@@ -51,6 +51,17 @@ pub(crate) fn multi_clause_spells_include_amass_in_cast_resolution() {
             .expect("spell mechanic")
             .external_id
             .as_str();
-        assert_eq!(rendered, oracle, "spell mechanic: {mechanic}");
+        // Source displays omit reminder text even under Standard.
+        let expected = if card.abilities[0].display.is_some() {
+            crate::compiler_reminder::strip(&oracle)
+                .unwrap()
+                .lines()
+                .map(str::trim_end)
+                .collect::<Vec<_>>()
+                .join("\n")
+        } else {
+            oracle
+        };
+        assert_eq!(rendered, expected, "spell mechanic: {mechanic}");
     }
 }

@@ -55,6 +55,11 @@ pub(super) fn valid(
     let Some(caller) = caller(ability, catalog) else {
         return false;
     };
+    // A modal creator states its registration in the program of a mode, so
+    // this test reads the payload alone.
+    if step::capture_free(ability, resolution, values) {
+        return true;
+    }
     let Some(program) = caller
         .programs
         .resolution
@@ -75,7 +80,15 @@ pub(super) fn valid(
         TriggerEventKind::BecomesBlocking => {
             combat::blocking(ability, catalog, caller, program, values)
         }
-        TriggerEventKind::StepOrPhase => step::valid(ability, program, values),
+        // A producer that keeps an object must give a value to a delayed
+        // program that reads one. An empty payload is not enough then. A
+        // declared capture that no instruction writes keeps nothing.
+        TriggerEventKind::StepOrPhase => {
+            (!values.is_empty()
+                || !keeps_an_object(program)
+                || !crate::game::schedule::reads_values(catalog, ability.id))
+                && step::valid(ability, program, values)
+        }
         TriggerEventKind::SpellCast => {
             trigger.subject == TriggerSubject::Any
                 && trigger.step.is_none()
@@ -87,11 +100,19 @@ pub(super) fn valid(
         TriggerEventKind::Reflexive
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::LastCounterRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+        | TriggerEventKind::CountersRemoved(_)
+        | TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::DayNightChanged
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked
         | TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::PhasesIn
+        | TriggerEventKind::PhasesOut
+        | TriggerEventKind::Mutates
         | TriggerEventKind::ZoneChange
         | TriggerEventKind::AbilityActivated
         | TriggerEventKind::StateTrigger
@@ -106,6 +127,7 @@ pub(super) fn valid(
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::ClassLevel(_)
+        | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::DrawCard
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
@@ -113,8 +135,17 @@ pub(super) fn valid(
         | TriggerEventKind::LifeGain
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::SagaChapter(_)
-        | TriggerEventKind::DungeonRoomEntered(_) => false,
+        | TriggerEventKind::DungeonRoomEntered(_)
+        | TriggerEventKind::PlayerAction(_) => false,
     }
+}
+
+/// Whether an instruction of `program` keeps an object for what it schedules.
+fn keeps_an_object(program: &vizier_rules::Program) -> bool {
+    program.operations.iter().any(|operation| {
+        matches!(operation, Operation::Capture { value, .. }
+            if matches!(value.value_type, ValueType::Object | ValueType::Target))
+    })
 }
 
 fn caller<'a>(
@@ -199,31 +230,32 @@ fn cleanup(
         && inputs.as_slice() == [register]
         && CounterKind::from_runtime_tag(expected).is_some()
         && actual.get() == expected
-        && !objects.is_empty()
-        && objects
-            .iter()
-            .all(|value| matches!(value, TypedValue::Object(_)))
-        && objects
-            .iter()
-            .filter_map(|value| match value {
-                TypedValue::Object(reference) => Some(reference),
-                TypedValue::Bool(_)
-                | TypedValue::Integer(_)
-                | TypedValue::Player(_)
-                | TypedValue::Component(_)
-                | TypedValue::AbilityDefinition(_)
-                | TypedValue::BasicLandType(_)
-                | TypedValue::CardDefinition(_)
-                | TypedValue::CardName(_)
-                | TypedValue::CreatureType(_)
-                | TypedValue::CardType(_)
-                | TypedValue::Color(_)
-                | TypedValue::KeywordAbility(_)
-                | TypedValue::Rule(_) => None,
-            })
-            .collect::<std::collections::BTreeSet<_>>()
-            .len()
-            == objects.len()
+        && (matches!(objects, [TypedValue::Integer(n)] if n.get()==0)
+            || (!objects.is_empty()
+                && objects
+                    .iter()
+                    .all(|value| matches!(value, TypedValue::Object(_)))
+                && objects
+                    .iter()
+                    .filter_map(|value| match value {
+                        TypedValue::Object(reference) => Some(reference),
+                        TypedValue::Bool(_)
+                        | TypedValue::Integer(_)
+                        | TypedValue::Player(_)
+                        | TypedValue::Component(_)
+                        | TypedValue::AbilityDefinition(_)
+                        | TypedValue::BasicLandType(_)
+                        | TypedValue::CardDefinition(_)
+                        | TypedValue::CardName(_)
+                        | TypedValue::CreatureType(_)
+                        | TypedValue::CardType(_)
+                        | TypedValue::Color(_)
+                        | TypedValue::KeywordAbility(_)
+                        | TypedValue::Rule(_) => None,
+                    })
+                    .collect::<std::collections::BTreeSet<_>>()
+                    .len()
+                    == objects.len()))
 }
 
 fn integer(operation: &Operation) -> Option<(Register, i64)> {

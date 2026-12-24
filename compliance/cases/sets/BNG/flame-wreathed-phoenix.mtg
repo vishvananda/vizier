@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.BNG.flame-wreathed-phoenix";
+case = "Only the Phoenix whose tribute was not paid has haste and returns to its owner hand when it dies, and Tremor misses the flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Flame-Wreathed Phoenix"];
+covers = ["702.9a", "702.104a", "702.104b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 4 };
+  mana B = {};
+  card oracle "24b9204f-ecc8-472e-9296-f999adf1ab1b" as $paid { owner = A; zone = hand; }
+  card oracle "24b9204f-ecc8-472e-9296-f999adf1ab1b" as $unpaid { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $paid hold;
+  A pass priority; B pass priority;
+  A choose for $paid choice 0 = B;
+  B choose for $paid choice 0 = 1;
+  A cast $unpaid hold;
+  A pass priority; B pass priority;
+  A choose for $unpaid choice 0 = B;
+  B choose for $unpaid choice 0 = 0;
+  A pass priority; B pass priority;
+  A cast $tremor;
+  A attack [$unpaid] at B;
+  A pass priority;
+  B cast $m1 targeting $unpaid;
+  A pass priority;
+  B cast $m2 targeting $paid;
+}

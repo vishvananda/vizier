@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTC.cazur-ruthless-stalker";
+case = "Cazur fetches Ukkima on entering and puts one counter on a creature you control that deals combat damage to a player, not on a blocked one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Cazur, Ruthless Stalker"];
+covers = ["702.124k", "603.2", "510.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ccfc74f7-bf32-4201-ad8f-f552ed7f96f8" as $cazur { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b8c3cb84-0a30-420d-8fc3-bb85ce69b5e8" as $ukkima; }
+}
+
+actions {
+  A cast $cazur;
+  A choose for $cazur choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $cazur choice 0 = true;
+  A choose for $cazur choice 0 = $ukkima;
+  A attack [$bear, $giant] at B hold;
+  A pass priority; B pass priority;
+  B block [$elf -> $giant];
+}

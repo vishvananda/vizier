@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.mechanics3.end-turn-exiles-stack";
+case = "Ending the turn exiles every spell on the stack and gives no priority before the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mechanics3", "end-the-turn", "timing", "boundary:recipient-root-order"];
+covers = ["724.1b", "724.1d", "724.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  mana B = { blue: 2, colorless: 4 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; controller = A; zone = hand; }
+  card oracle "55bc6a7e-2356-48f0-a93a-8bf19044ee4b" as $stop { owner = B; controller = B; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A pass priority;
+  B cast $stop hold;
+  B pass priority;
+  A pass priority;
+}

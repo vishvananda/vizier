@@ -1,5 +1,7 @@
+#[cfg(test)]
 use crate::{AbilityAst, EffectRecipient, EffectSpec, TriggerConditionSpec};
 
+#[cfg(test)]
 pub(crate) fn untap_attached_if_tapped() -> (AbilityAst, &'static str, &'static str) {
     (
         super::source_entry_trigger_ast(

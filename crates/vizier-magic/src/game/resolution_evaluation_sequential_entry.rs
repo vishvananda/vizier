@@ -17,10 +17,11 @@ pub(in crate::game) fn initial(
         return Ok(None);
     };
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations: vec![InitialMutation::ZoneChanges(vec![request])],
         mana_activations: Vec::new(),
     };
-    let Err(request) = super::freeze_entry_plan(engine, initial, false)? else {
+    let Err(request) = super::freeze_entry_plan(engine, initial, false, &[])? else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
     let context = super::context::Context::load(engine.rules_query(), spell)?;

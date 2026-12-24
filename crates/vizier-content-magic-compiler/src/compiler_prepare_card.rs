@@ -101,11 +101,32 @@ fn prepare_normalized_card(
             ability: None,
             source_start: 0,
             source_end: 0,
-            detail: format!("initial compiler does not lower {:?}", card.layout),
+            detail: if card.layout == Layout::Split && card.faces.len() > 2 {
+                "the engine holds two halves of a split card (rule 709)".to_owned()
+            } else {
+                format!("initial compiler does not lower {:?}", card.layout)
+            },
         });
     }
-    for keyword in card.keywords.iter().filter(|keyword| {
-        !(crate::compiler_keywords::supported_source_keyword(keyword)
+    if !grammar || card.dungeon.is_some() {
+        check_keywords(&mut card, &mut coverage, grammar, std::iter::empty());
+    }
+    (card, coverage)
+}
+
+/// Structured inputs have no AST label proof. Grammar callers must
+/// check against the selected readings before lowering the card.
+pub(super) fn check_keywords<'a>(
+    card: &mut NormalizedCard,
+    coverage: &mut CardCoverage,
+    grammar: bool,
+    labels: impl Iterator<Item = &'a str>,
+) {
+    // Only build the label index on a keyword ability that the ordinary
+    // metadata contract cannot classify. Keep genuine keyword checks unchanged.
+    let labels = std::cell::LazyCell::new(|| labels.collect::<BTreeSet<_>>());
+    card.keywords.retain(|keyword| {
+        if crate::compiler_keywords::supported_source_keyword(keyword)
             || card.faces.iter().any(|face| {
                 face.type_line
                     .subtypes
@@ -117,8 +138,21 @@ fn prepare_normalized_card(
             || matches!(
                 keyword.as_str(),
                 "Prototype" | "Awaken" | "Cleave" | "Overload"
-            ))
-    }) {
+            )
+        {
+            return true;
+        }
+        // The parsed face, not the metadata, says what a card does. A name
+        // that is no keyword ability (a keyword action, an ability word, a
+        // flavor word or a mode name) proves nothing: the text that carries
+        // it lowers or refuses by itself. The printed ability already owns a
+        // label, and a separate intrinsic keyword would render it twice.
+        if grammar
+            && (!crate::compiler_keywords::is_keyword_ability(keyword)
+                || labels.contains(keyword.as_str()))
+        {
+            return false;
+        }
         coverage.diagnostics.push(Diagnostic {
             reason: UnsupportedReason::UnsupportedKeyword,
             face: None,
@@ -127,8 +161,8 @@ fn prepare_normalized_card(
             source_end: keyword.len(),
             detail: format!("keyword {keyword:?} has no mechanic package"),
         });
-    }
-    (card, coverage)
+        true
+    });
 }
 
 fn invalid_source(detail: String) -> CardCoverage {

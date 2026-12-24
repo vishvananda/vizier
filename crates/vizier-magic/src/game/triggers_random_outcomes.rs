@@ -32,7 +32,7 @@ fn expand_random_outcomes(
             let (heads, rng_after, event) = super::random_outcome::binary(engine, rng)?;
             rng = rng_after;
             mutations.push(event);
-            if !heads {
+            if !heads && coin_sacrifice_is_controlled(engine, &target, ability.controller) {
                 expanded.push(ProgramEffect::CoreAction(
                     CoreActionEffect::SacrificeObject { target },
                 ));
@@ -186,7 +186,11 @@ fn sample_missing_counter(
     }
     let missing: smallvec::SmallVec<[vizier_rules::CounterKind; 10]> = whitelist
         .kinds()
-        .filter(|&kind| !current.counters.contains_key(&super::source_counter::kind_id(kind)))
+        .filter(|&kind| {
+            !current
+                .counters
+                .contains_key(&super::source_counter::kind_id(kind))
+        })
         .collect();
     if missing.is_empty() {
         return Ok(None);
@@ -279,4 +283,68 @@ fn expand_repeated_coin_flip_damage(
         }
     }
     Ok(())
+}
+
+// Sacrifice by the delayed ability's controller cannot affect a permanent
+// that another player controls, even when the captured incarnation is live.
+fn coin_sacrifice_is_controlled(
+    engine: &MagicEngine,
+    target: &TargetRef,
+    player: PlayerId,
+) -> bool {
+    matches!(target, TargetRef::Object(object)
+        if engine.rules_query().controller(*object) == Some(player))
+}
+
+#[cfg(test)]
+mod coin_sacrifice_tests {
+    use super::*;
+    use crate::{CardPack, PuzzleCard, PuzzleSetup};
+    use vizier_core::MatchId;
+
+    #[test]
+    fn captured_coin_sacrifice_rechecks_controller() {
+        let id = "00000000-0000-4000-8000-00000000c017";
+        let source = serde_json::json!({"oracle_id":id,"name":"Coin Test Creature", "layout":"normal", "mana_cost":"{0}", "type_line":"Creature", "power":"1", "toughness":"1", "oracle_text":""});
+        let pack = CardPack::from_json_lines(&source.to_string()).unwrap();
+        let definition = pack.id_for_oracle(id).unwrap();
+        let mut engine = MagicEngine::new_puzzle(
+            MatchId([17; 16]),
+            [17; 32],
+            pack,
+            &PuzzleSetup {
+                life: [20, 20],
+                cards: vec![PuzzleCard {
+                    definition,
+                    owner: PlayerId(1),
+                    zone: ZoneKind::Battlefield,
+                    tapped: false,
+                    plus_one_counters: 0,
+                    attached_to: None,
+                }],
+            },
+        )
+        .unwrap();
+        let object = engine.objects_in(engine.location(ZoneKind::Battlefield, None))[0];
+        let target = TargetRef::Object(object);
+        assert!(coin_sacrifice_is_controlled(&engine, &target, PlayerId(1)));
+        let ObjectRole::Permanent(permanent) =
+            &mut engine.state.objects_mut().get_mut(object).unwrap().role
+        else {
+            panic!("permanent")
+        };
+        permanent.base_controller = PlayerId(2);
+        assert!(!coin_sacrifice_is_controlled(&engine, &target, PlayerId(1)));
+        assert!(coin_sacrifice_is_controlled(&engine, &target, PlayerId(2)));
+        assert!(!coin_sacrifice_is_controlled(
+            &engine,
+            &TargetRef::Player(PlayerId(1)),
+            PlayerId(1)
+        ));
+        assert!(!coin_sacrifice_is_controlled(
+            &engine,
+            &TargetRef::Object(ObjectId::from_parts(object.slot, object.generation + 1)),
+            PlayerId(1)
+        ));
+    }
 }

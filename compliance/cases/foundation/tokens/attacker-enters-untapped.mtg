@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.tokens.attacker_enters_untapped";
+case = "A token that enters attacking is untapped unless the text says tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tokens"];
+covers = ["508.4", "111.2", "510.1"];
+
+state {
+  mana A = { colorless: 3 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f1c4269a-1d99-4f3b-8107-a005df3468d5" as $sword { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 3 targeting $bears;
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

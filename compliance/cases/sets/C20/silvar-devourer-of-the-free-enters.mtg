@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C20.silvar-devourer-of-the-free-enters";
+case = "Entering Silvar lets the target player search for Trynn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Silvar, Devourer of the Free"];
+covers = ["702.124j", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "09199ebd-2c09-455f-ac10-3dbff8e6d428" as $new { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "76771556-3eb7-4f87-aaeb-32ea81105aa2" as $trynn; }
+}
+
+actions {
+  A cast $new;
+  A choose for $new choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $new choice 0 = true;
+  B choose for $new choice 0 = $trynn;
+}

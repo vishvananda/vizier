@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.counter_presence.trample";
+case = "Any counter grants trample to the controlled attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-presence"];
+covers = ["122.1", "510.1", "702.19b", "611.3a"];
+
+state {
+  card oracle "d151c8ed-58bf-4b82-a993-1d81f789aa0e" as $source { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  B block [$blocker -> $bear];
+  A assign combat_damage from $bear = [$blocker: 1, B: 1];
+}

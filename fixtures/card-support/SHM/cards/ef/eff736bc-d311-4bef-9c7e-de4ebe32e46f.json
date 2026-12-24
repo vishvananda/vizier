@@ -5,8 +5,16 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_abilities.persist_from_activation",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.C14.twilight-shepherd",
+    "set.C14.twilight-shepherd-attack",
+    "set.C14.twilight-shepherd-blocked",
+    "set.C14.twilight-shepherd-persist-once"
+  ]
 }

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "256b"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.cda_pestilence_rats",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.BRO.titania-gaea-incarnate",
+    "set.BRO.titania-gaea-incarnate-animate",
+    "set.BRO.titania-gaea-incarnate-enters",
+    "set.BRO.titania-gaea-incarnate-reach"
+  ]
 }

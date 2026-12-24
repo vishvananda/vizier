@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C17.raksha-golden-cub-unequipped";
+case = "With the Sword on another Cat, Raksha is not equipped and no Cat gets the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Raksha Golden Cub"];
+covers = ["611.3a", "702.20b", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "a3c672b8-9c7d-47cc-877b-580904c6d72b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $cat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $cat;
+  A attack [$card, $cat] at B;
+}

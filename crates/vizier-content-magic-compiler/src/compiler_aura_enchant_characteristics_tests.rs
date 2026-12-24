@@ -11,18 +11,25 @@ pub(crate) fn enchant_legendary_creature_requires_both_typed_characteristics() {
         "keywords": ["Enchant"]
     })
     .to_string();
-    let compiled = crate::compile_json_line(&source, &rules).expect("compile Aura selector");
-    assert!(matches!(
-        compiled.abilities[0].spec.targets.as_slice(),
-        [target] if matches!(
-            &target.predicate,
-            TargetSpecPredicate::PermanentCharacteristics {
-                required_types,
-                required_supertypes,
-                ..
-            } if required_types == &[PermanentType::Creature]
-                && required_supertypes == &["Legendary"]
-        )
-    ));
-    assert_eq!(Supertype::Legendary.oracle_name(), "Legendary");
+    let compiled =
+        crate::compiler::compile_oracle_fixture(&source, &rules).expect("compile Aura selector");
+    let [target] = compiled.abilities[0].spec.targets.as_slice() else {
+        panic!("one Aura target");
+    };
+    let TargetSpecPredicate::ObjectMatching {
+        domain: vizier_content_magic::TargetObjectDomain::Permanent,
+        predicate: vizier_rules::ObjectPredicate::All(parts),
+        inputs,
+    } = &target.predicate
+    else {
+        panic!("expected legendary creature predicate");
+    };
+    assert!(inputs.is_empty());
+    assert_eq!(parts.len(), 2);
+    assert!(parts.contains(&vizier_rules::ObjectPredicate::CardTypes(
+        PermanentType::Creature.runtime_bit(),
+    )));
+    assert!(parts.contains(&vizier_rules::ObjectPredicate::Supertype(
+        Supertype::Legendary.runtime_tag(),
+    )));
 }

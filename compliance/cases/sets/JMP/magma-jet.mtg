@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JMP.magma-jet";
+case = "Two Magma Jets deal two damage to a creature and to a player, and each one scries two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Magma Jet"];
+covers = ["120.3a", "120.3e", "701.22a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2f292253-64d3-4cf2-881f-a3eea4fda388" as $card { owner = A; zone = hand; }
+  card oracle "2f292253-64d3-4cf2-881f-a3eea4fda388" as $jet2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A choose for $card choice 0 = ordered [$a2];
+  A cast $jet2 targeting B;
+  A choose for $jet2 choice 0 = ordered [];
+  A choose for $jet2 choice 0 = $a3;
+}

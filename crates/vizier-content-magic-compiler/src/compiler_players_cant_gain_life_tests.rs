@@ -43,16 +43,13 @@ pub(crate) fn generic_sources_compile_roundtrip_and_render_the_life_gain_prohibi
 
 pub(crate) fn other_subjects_durations_and_near_misses_are_not_global_prohibitions() {
     let rules = crate::default_ruleset().unwrap();
-    for text in [
-        "Players can't gain life this turn.",
-        "Players can't gain lifelike.",
-    ] {
-        let source = serde_json::json!({
-            "oracle_id": "00000000-0000-4000-8000-00000000f902",
-            "name": "Generic Near Miss", "layout": "normal", "type_line": "Enchantment",
-            "oracle_text": text,
-        })
-        .to_string();
-        assert!(crate::compile_oracle_fixture(&source, &rules).is_err());
-    }
+    // "Players can't gain life this turn" is a rule with a duration. A
+    // permanent cannot print it as its static ability.
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000f902",
+        "name": "Generic Near Miss", "layout": "normal", "type_line": "Enchantment",
+        "oracle_text": "Players can't gain lifelike.",
+    })
+    .to_string();
+    assert!(crate::compile_oracle_fixture(&source, &rules).is_err());
 }

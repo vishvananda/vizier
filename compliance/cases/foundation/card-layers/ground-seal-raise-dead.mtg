@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.card_layers.ground_seal_raise_dead";
+case = "Ground Seal forbids a target in the other player's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-graveyard-ban"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  card oracle "13f6f960-ef79-4f2c-8874-90fe9e77099e" as $seal { owner = B; controller = B; zone = battlefield; }
+  card oracle "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea" as $raise { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  A cast $raise targeting $bears;
+}

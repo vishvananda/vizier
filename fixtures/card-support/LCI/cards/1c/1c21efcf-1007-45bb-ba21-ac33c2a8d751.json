@@ -5,8 +5,14 @@
   "collector_numbers": [
     "86"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.effects.attached_land_animation_active"
+  ],
+  "set_cases": [
+    "set.LCI.zoetic-glyph",
+    "set.LCI.zoetic-glyph-golem"
+  ]
 }

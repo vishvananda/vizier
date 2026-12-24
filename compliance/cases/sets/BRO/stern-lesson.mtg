@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.stern-lesson";
+case = "Stern Lesson draws two, discards one and creates one tapped colorless Powerstone artifact token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Stern Lesson"];
+covers = ["121.2", "701.9a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8315aa34-08b8-403e-a2e6-796a2d6978ad" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $d1;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HML.dwarven-pony-no-land";
+case = "A Dwarf with mountainwalk from Dwarven Pony is blocked when B controls only a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Dwarven Pony"];
+covers = ["602.2b", "702.14c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "f47f1c96-0b09-4277-8d61-cffa56d81be7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $dwarf;
+  A attack [$dwarf] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $dwarf];
+}

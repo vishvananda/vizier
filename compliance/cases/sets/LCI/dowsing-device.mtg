@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.LCI.dowsing-device";
+case = "Each artifact of A gives haste and +1/+0, the fourth one transforms the Device, and the Cave pumps by the number of artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Dowsing Device // Geode Grotto"];
+covers = ["603.2", "702.10b", "701.27a", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "2f4374f6-c695-4a5d-a6d6-0e41eaa587ca" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mm { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c0; }
+}
+
+actions {
+  A cast $bear;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $mm;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $b1;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $b2;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2 targeting $mm;
+  A attack [$bear, $mm] at B;
+}

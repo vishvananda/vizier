@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.aura_enchantment_conditional_damage";
+case = "An Aura grants double strike to an enchantment creature and prevents damage from another enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "attachment", "damage-prevention", "parsed-oracle"];
+covers = ["303.4a", "510.4", "614.1", "702.4a", "613.1f"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cdd37bbf-09db-4c1f-9947-312de48a0f4c" as $enchantment_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a4d16eb-343e-41ca-9363-90dc79da4769" as $plain_aura { owner = A; zone = hand; }
+  card oracle "1a4d16eb-343e-41ca-9363-90dc79da4769" as $enchantment_aura { owner = A; zone = hand; }
+  mana A = { white: 2, colorless: 6 };
+}
+actions {
+  A cast $plain_aura targeting $plain;
+  A cast $enchantment_aura targeting $enchantment_creature;
+  A attack [$plain, $enchantment_creature] at B hold;
+  B block [$blocker -> $plain];
+}

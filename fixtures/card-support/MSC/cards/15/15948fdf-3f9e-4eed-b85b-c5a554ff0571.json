@@ -5,8 +5,15 @@
   "collector_numbers": [
     "775"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.MSC.spectacular-tactics",
+    "set.MSC.spectacular-tactics-hexproof",
+    "set.MSC.spectacular-tactics-hexproof-partner"
+  ]
 }

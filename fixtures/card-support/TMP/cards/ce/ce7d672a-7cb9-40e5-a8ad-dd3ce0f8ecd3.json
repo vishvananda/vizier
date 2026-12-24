@@ -5,8 +5,15 @@
   "collector_numbers": [
     "220"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_later_death",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.TMP.crazed-armodon",
+    "set.TMP.crazed-armodon-once",
+    "set.TMP.crazed-armodon-twice"
+  ]
 }

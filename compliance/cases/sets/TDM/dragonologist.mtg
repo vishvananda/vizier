@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDM.dragonologist";
+case = "Three copies each look at six cards and take an instant, a sorcery and a Dragon card, and the nineteenth card is drawn next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Dragonologist"];
+covers = ["603.6a", "608.2c", "701.20a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "f6791df0-a37b-44dc-8bf3-40ac2304d188" as $d1 { owner = A; zone = hand; }
+  card oracle "f6791df0-a37b-44dc-8bf3-40ac2304d188" as $d2 { owner = A; zone = hand; }
+  card oracle "f6791df0-a37b-44dc-8bf3-40ac2304d188" as $d3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $floor; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $marker; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c0; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b0; card oracle "c0044283-7034-4d1d-876a-a40ea15b7cc6" as $sorcery; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $inst; }
+}
+
+actions {
+  A cast $d1;
+  A choose for $d1 choice 0 = $inst;
+  A cast $d2;
+  A choose for $d2 choice 0 = $sorcery;
+  A cast $d3;
+  A choose for $d3 choice 0 = $dragon;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.prosthetic-injector";
+case = "Prosthetic Injector gives plus zero and plus two and toxic one, so the combat damage also gives one poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Prosthetic Injector"];
+covers = ["702.6a", "702.164c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "8026533d-c0e7-48b7-9e1a-9a370899aa57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bear;
+  A attack [$bear] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.you-are-already-dead";
+case = "You Are Already Dead destroys a creature that was dealt damage this turn and its caster draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "You Are Already Dead"];
+covers = ["115.1a", "120.3e", "701.8a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $damaged { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; }
+  card oracle "c1157d79-38ea-4a88-b346-7b12614ff78a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting $damaged;
+  A cast $card targeting $damaged;
+}

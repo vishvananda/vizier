@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MID.tapping-at-the-window";
+case = "Tapping at the Window takes a creature from the top three cards twice, once by flashback, and puts the other two into the graveyard each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Tapping at the Window"];
+covers = ["701.20a", "608.2c", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  card oracle "d5b80d04-1650-4b5d-9f9b-091ecd17b6e8" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stay; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c1;
+  A choose for $card choice 0 = $c2;
+  A cast $card;
+  A choose for $card choice 0 = $c5;
+  A choose for $card choice 0 = $c4;
+}

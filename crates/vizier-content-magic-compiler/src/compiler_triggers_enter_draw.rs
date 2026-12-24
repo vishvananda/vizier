@@ -1,20 +1,9 @@
-use crate::{AbilityAst, AbilityZone, EffectRecipient, EffectSpec, NumberExpr};
+#[cfg(test)]
+use crate::AbilityZone;
+#[cfg(test)]
+use crate::{AbilityAst, EffectSpec};
 
-pub(crate) fn entry_draw(count: u32) -> (AbilityAst, &'static str, &'static str) {
-    (
-        super::event_ast::source_zone_change_effect_ast(
-            None,
-            Some(AbilityZone::Battlefield),
-            EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                count: NumberExpr::Constant(i64::from(count)),
-                recipient: EffectRecipient::AbilityController,
-            }),
-        ),
-        "trigger.source_enters_draw",
-        "trigger.source_enters_draw",
-    )
-}
-
+#[cfg(test)]
 /// Canonical source-entry trigger shared by ordinary and conditional effects.
 pub(crate) fn source_entry_effects(
     effects: Vec<EffectSpec>,
@@ -35,7 +24,7 @@ pub(crate) fn source_entry_effects(
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
-    use crate::{AbilityAst, TriggerEventKind, TriggerSubject};
+    use crate::{TriggerEventKind, TriggerSubject};
 
     pub(crate) fn assert_enters_draw_contract() {
         enters_draw_compiles_and_renders_each_subject_without_card_identity();
@@ -62,18 +51,19 @@ pub(crate) mod tests {
             let compiled = crate::compile_oracle_fixture(&source, &ruleset)
                 .unwrap_or_else(|error| panic!("{subject}: {error:?}"));
             let ability = compiled.abilities.last().expect("entry draw");
-            assert_eq!(ability.mechanic_id, "trigger.source_enters_draw");
-            assert!(matches!(
-                &ability.ast,
-                AbilityAst::TriggeredEffects { trigger, effects, .. }
-                    if trigger.event == TriggerEventKind::ZoneChange
-                        && trigger.subject == TriggerSubject::Source
-                        && trigger.to_zone == Some(AbilityZone::Battlefield)
-                        && effects.as_slice() == [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                            count: NumberExpr::Constant(1),
-                            recipient: EffectRecipient::AbilityController,
-                        })]
-            ));
+            let trigger = ability.spec.trigger.as_ref().expect("entry trigger");
+            assert_eq!(trigger.event, TriggerEventKind::ZoneChange);
+            assert_eq!(trigger.subject, TriggerSubject::Source);
+            assert_eq!(trigger.to_zone, Some(AbilityZone::Battlefield));
+            assert_eq!(
+                crate::compiler_drk_capability_tests::steps(ability),
+                [
+                    crate::compiler_drk_capability_tests::Step::Int(1),
+                    crate::compiler_drk_capability_tests::Step::Event(
+                        vizier_rules::ProposalKind::Draw
+                    ),
+                ]
+            );
             let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
             let catalog = crate::build_catalog(vec![compiled], &linked).expect("catalog");

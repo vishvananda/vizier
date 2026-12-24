@@ -1,383 +1,1169 @@
 {
-  "-2": {
+  "-7": {
     "name": "Zombie Army Token",
     "cost": "",
     "type": "Token Creature — Army Zombie",
     "rules_text": ""
   },
-  "-1": {
+  "-6": {
     "name": "Wall Token",
     "cost": "",
     "type": "Token Creature — Wall",
     "rules_text": ""
   },
+  "-5": {
+    "name": "Voja, Friend to Elves",
+    "cost": "",
+    "type": "Token Legendary Creature — Wolf",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Goblin Token",
+    "cost": "",
+    "type": "Token Creature — Goblin",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Devil Token",
+    "cost": "",
+    "type": "Token Creature — Devil",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Angel Token",
+    "cost": "",
+    "type": "Token Creature — Angel",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Ravnica at War",
+    "cost": "3W",
+    "type": "Sorcery",
+    "rules_text": "Exile all multicolored permanents."
+  },
+  "1": {
+    "name": "Bond of Discipline",
+    "cost": "4W",
+    "type": "Sorcery",
+    "rules_text": "Tap all creatures your opponents control. Creatures you control gain lifelink until end of turn."
+  },
+  "2": {
+    "name": "Heartwarming Redemption",
+    "cost": "2RW",
+    "type": "Instant",
+    "rules_text": "Discard all the cards in your hand, then draw that many cards plus one. You gain life equal to the number of cards in your hand."
+  },
+  "3": {
+    "name": "Dreadhorde Invasion",
+    "cost": "1B",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, you lose 1 life and amass Zombies 1.\nWhenever a Zombie token you control with power 6 or greater attacks, it gains lifelink until end of turn."
+  },
+  "4": {
+    "name": "Jiang Yanggu, Wildcrafter",
+    "cost": "2G",
+    "type": "Legendary Planeswalker — Yanggu",
+    "rules_text": "Each creature you control with a +1/+1 counter on it has \"{T}: Add one mana of any color.\"\n−1: Put a +1/+1 counter on target creature."
+  },
+  "5": {
+    "name": "Interplanar Beacon",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "Whenever you cast a planeswalker spell, you gain 1 life.\n{T}: Add {C}.\n{1}, {T}: Add two mana of different colors. Spend this mana only to cast planeswalker spells."
+  },
+  "6": {
+    "name": "Gideon's Company",
+    "cost": "3W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Whenever you gain life, put two +1/+1 counters on this creature.\n{3}{W}: Put a loyalty counter on target Gideon planeswalker."
+  },
+  "7": {
     "name": "Mana Geode",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "When this artifact enters, scry 1.\n{T}: Add one mana of any color."
   },
-  "1": {
+  "8": {
     "name": "Demolish",
     "cost": "3R",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact or land."
   },
-  "2": {
+  "9": {
+    "name": "Tibalt, Rakish Instigator",
+    "cost": "2R",
+    "type": "Legendary Planeswalker — Tibalt",
+    "rules_text": "Your opponents can't gain life.\n−2: Create a 1/1 red Devil creature token with \"When this token dies, it deals 1 damage to any target.\""
+  },
+  "10": {
     "name": "Tibalt's Rager",
     "cost": "1R",
     "type": "Creature — Devil",
     "rules_text": "When this creature dies, it deals 1 damage to any target.\n{1}{R}: This creature gets +2/+0 until end of turn."
   },
-  "3": {
+  "11": {
     "name": "Snarespinner",
     "cost": "1G",
     "type": "Creature — Spider",
     "rules_text": "Reach\nWhenever this creature blocks a creature with flying, this creature gets +2/+0 until end of turn."
   },
-  "4": {
+  "12": {
+    "name": "Jaya, Venerated Firemage",
+    "cost": "4R",
+    "type": "Legendary Planeswalker — Jaya",
+    "rules_text": "If another red source you control would deal damage to a permanent or player, it deals that much damage plus 1 to that permanent or player instead.\n−2: Jaya deals 2 damage to any target."
+  },
+  "13": {
+    "name": "Dreadmalkin",
+    "cost": "B",
+    "type": "Creature — Zombie Cat",
+    "rules_text": "Menace\n{2}{B}, Sacrifice another creature or planeswalker: Put two +1/+1 counters on this creature."
+  },
+  "14": {
+    "name": "Loxodon Sergeant",
+    "cost": "3W",
+    "type": "Creature — Elephant Soldier",
+    "rules_text": "Vigilance\nWhen this creature enters, other creatures you control gain vigilance until end of turn."
+  },
+  "15": {
+    "name": "God-Pharaoh's Statue",
+    "cost": "6",
+    "type": "Legendary Artifact",
+    "rules_text": "Spells your opponents cast cost {2} more to cast.\nAt the beginning of your end step, each opponent loses 1 life."
+  },
+  "16": {
+    "name": "Trusted Pegasus",
+    "cost": "2W",
+    "type": "Creature — Pegasus",
+    "rules_text": "Flying\nWhenever this creature attacks, target attacking creature without flying gains flying until end of turn."
+  },
+  "17": {
+    "name": "Command the Dreadhorde",
+    "cost": "4BB",
+    "type": "Sorcery",
+    "rules_text": "Choose any number of target creature and/or planeswalker cards in graveyards. Command the Dreadhorde deals damage to you equal to the total mana value of those cards. Put them onto the battlefield under your control."
+  },
+  "18": {
+    "name": "Dovin's Veto",
+    "cost": "WU",
+    "type": "Instant",
+    "rules_text": "This spell can't be countered.\nCounter target noncreature spell."
+  },
+  "19": {
+    "name": "Davriel, Rogue Shadowmage",
+    "cost": "2B",
+    "type": "Legendary Planeswalker — Davriel",
+    "rules_text": "At the beginning of each opponent's upkeep, if that player has one or fewer cards in hand, Davriel deals 2 damage to them.\n−1: Target player discards a card."
+  },
+  "20": {
+    "name": "Jaya's Greeting",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Jaya's Greeting deals 3 damage to target creature. Scry 1."
+  },
+  "21": {
+    "name": "Burning Prophet",
+    "cost": "1R",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Whenever you cast a noncreature spell, this creature gets +1/+0 until end of turn, then scry 1."
+  },
+  "22": {
+    "name": "Kiora, Behemoth Beckoner",
+    "cost": "2G/U",
+    "type": "Legendary Planeswalker — Kiora",
+    "rules_text": "Whenever a creature you control with power 4 or greater enters, draw a card.\n−1: Untap target permanent."
+  },
+  "23": {
+    "name": "Ignite the Beacon",
+    "cost": "4W",
+    "type": "Instant",
+    "rules_text": "Search your library for up to two planeswalker cards, reveal them, put them into your hand, then shuffle."
+  },
+  "24": {
+    "name": "Living Twister",
+    "cost": "RRG",
+    "type": "Creature — Elemental",
+    "rules_text": "{1}{R}, Discard a land card: This creature deals 2 damage to any target.\n{G}: Return a tapped land you control to its owner's hand."
+  },
+  "25": {
+    "name": "Spark Harvest",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature or pay {3}{B}.\nDestroy target creature or planeswalker."
+  },
+  "26": {
+    "name": "Heartfire",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature or planeswalker.\nHeartfire deals 4 damage to any target."
+  },
+  "27": {
     "name": "Contentious Plan",
     "cost": "1U",
     "type": "Sorcery",
     "rules_text": "Proliferate.\nDraw a card."
   },
-  "5": {
+  "28": {
+    "name": "Battlefield Promotion",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on target creature. That creature gains first strike until end of turn. You gain 2 life."
+  },
+  "29": {
+    "name": "Bleeding Edge",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "Up to one target creature gets -2/-2 until end of turn. Amass Zombies 2."
+  },
+  "30": {
+    "name": "Eternal Skylord",
+    "cost": "4U",
+    "type": "Creature — Zombie Wizard",
+    "rules_text": "When this creature enters, amass Zombies 2.\nZombie tokens you control have flying."
+  },
+  "31": {
+    "name": "Tenth District Legionnaire",
+    "cost": "RW",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Haste\nWhenever you cast a spell that targets this creature, put a +1/+1 counter on this creature, then scry 1."
+  },
+  "32": {
+    "name": "Guildpact Informant",
+    "cost": "2U",
+    "type": "Creature — Faerie Rogue",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player or planeswalker, proliferate."
+  },
+  "33": {
     "name": "Erratic Visionary",
     "cost": "1U",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}{U}, {T}: Draw a card, then discard a card."
   },
-  "6": {
+  "34": {
+    "name": "Rising Populace",
+    "cost": "2W",
+    "type": "Creature — Human",
+    "rules_text": "Whenever another creature or planeswalker you control dies, put a +1/+1 counter on this creature."
+  },
+  "35": {
     "name": "Wall of Runes",
     "cost": "U",
     "type": "Creature — Wall",
     "rules_text": "Defender\nWhen this creature enters, scry 1."
   },
-  "7": {
+  "36": {
+    "name": "Time Wipe",
+    "cost": "2WWU",
+    "type": "Sorcery",
+    "rules_text": "Return a creature you control to its owner's hand, then destroy all creatures."
+  },
+  "37": {
+    "name": "Topple the Statue",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Tap target permanent. If it's an artifact, destroy it.\nDraw a card."
+  },
+  "38": {
+    "name": "Blast Zone",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters with a charge counter on it.\n{T}: Add {C}.\n{X}{X}, {T}: Put X charge counters on this land.\n{3}, {T}, Sacrifice this land: Destroy each nonland permanent with mana value equal to the number of charge counters on this land."
+  },
+  "39": {
     "name": "Toll of the Invasion",
     "cost": "2B",
     "type": "Sorcery",
-    "rules_text": "Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.\nAmass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.\nAmass Zombies 1."
   },
-  "8": {
+  "40": {
+    "name": "Bond of Insight",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Each player mills four cards. Return up to two instant and/or sorcery cards from your graveyard to your hand. Exile Bond of Insight."
+  },
+  "41": {
+    "name": "Tolsimir, Friend to Wolves",
+    "cost": "2GGW",
+    "type": "Legendary Creature — Elf Scout",
+    "rules_text": "When Tolsimir enters, create Voja, Friend to Elves, a legendary 3/3 green and white Wolf creature token.\nWhenever a Wolf you control enters, you gain 3 life and that creature fights up to one target creature you don't control."
+  },
+  "42": {
     "name": "Crush Dissent",
     "cost": "3U",
     "type": "Instant",
-    "rules_text": "Counter target spell unless its controller pays {2}.\nAmass Zombies 2. (Put two +1/+1 counters on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "Counter target spell unless its controller pays {2}.\nAmass Zombies 2."
   },
-  "9": {
+  "43": {
+    "name": "Cruel Celebrant",
+    "cost": "WB",
+    "type": "Creature — Vampire",
+    "rules_text": "Whenever this creature or another creature or planeswalker you control dies, each opponent loses 1 life and you gain 1 life."
+  },
+  "44": {
+    "name": "Courage in Crisis",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Put a +1/+1 counter on target creature, then proliferate."
+  },
+  "45": {
+    "name": "Neoform",
+    "cost": "GU",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nSearch your library for a creature card with mana value equal to 1 plus the sacrificed creature's mana value, put that card onto the battlefield with an additional +1/+1 counter on it, then shuffle."
+  },
+  "46": {
+    "name": "Solar Blaze",
+    "cost": "2RW",
+    "type": "Sorcery",
+    "rules_text": "Each creature deals damage to itself equal to its power."
+  },
+  "47": {
+    "name": "Silent Submersible",
+    "cost": "UU",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Whenever this Vehicle deals combat damage to a player or planeswalker, draw a card.\nCrew 2"
+  },
+  "48": {
+    "name": "War Screecher",
+    "cost": "1W",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\n{5}{W}, {T}: Other creatures you control get +1/+1 until end of turn."
+  },
+  "49": {
+    "name": "Mayhem Devil",
+    "cost": "1BR",
+    "type": "Creature — Devil",
+    "rules_text": "Whenever a player sacrifices a permanent, this creature deals 1 damage to any target."
+  },
+  "50": {
+    "name": "Tithebearer Giant",
+    "cost": "5B",
+    "type": "Creature — Giant Warrior",
+    "rules_text": "When this creature enters, you draw a card and you lose 1 life."
+  },
+  "51": {
+    "name": "Tamiyo's Epiphany",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Scry 4, then draw two cards."
+  },
+  "52": {
+    "name": "The Wanderer",
+    "cost": "3W",
+    "type": "Legendary Planeswalker",
+    "rules_text": "Prevent all noncombat damage that would be dealt to you and other permanents you control.\n−2: Exile target creature with power 4 or greater."
+  },
+  "53": {
     "name": "Enforcer Griffin",
     "cost": "4W",
     "type": "Creature — Griffin",
     "rules_text": "Flying"
   },
-  "10": {
+  "54": {
+    "name": "Dreadhorde Twins",
+    "cost": "3R",
+    "type": "Creature — Zombie Jackal Warrior",
+    "rules_text": "When this creature enters, amass Zombies 2.\nZombie tokens you control have trample."
+  },
+  "55": {
     "name": "Spellgorger Weird",
     "cost": "2R",
     "type": "Creature — Weird",
     "rules_text": "Whenever you cast a noncreature spell, put a +1/+1 counter on this creature."
   },
-  "11": {
+  "56": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "12": {
+  "57": {
     "name": "Giant Growth",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 until end of turn."
   },
-  "13": {
+  "58": {
     "name": "Orzhov Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}."
   },
-  "14": {
+  "59": {
+    "name": "Invade the City",
+    "cost": "1UR",
+    "type": "Sorcery",
+    "rules_text": "Amass Zombies X, where X is the number of instant and sorcery cards in your graveyard."
+  },
+  "60": {
+    "name": "Awakening of Vitu-Ghazi",
+    "cost": "3GG",
+    "type": "Instant",
+    "rules_text": "Put nine +1/+1 counters on target land you control. It becomes a legendary 0/0 Elemental creature with haste named Vitu-Ghazi. It's still a land."
+  },
+  "61": {
     "name": "Casualties of War",
     "cost": "2BBGG",
     "type": "Sorcery",
     "rules_text": "Choose one or more —\n• Destroy target artifact.\n• Destroy target creature.\n• Destroy target enchantment.\n• Destroy target land.\n• Destroy target planeswalker."
   },
-  "15": {
+  "62": {
+    "name": "Honor the God-Pharaoh",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards. Amass Zombies 1."
+  },
+  "63": {
+    "name": "Merfolk Skydiver",
+    "cost": "GU",
+    "type": "Creature — Merfolk Mutant",
+    "rules_text": "Flying\nWhen this creature enters, put a +1/+1 counter on target creature you control.\n{3}{G}{U}: Proliferate."
+  },
+  "64": {
+    "name": "Vraska's Finisher",
+    "cost": "2B",
+    "type": "Creature — Gorgon Assassin",
+    "rules_text": "When this creature enters, destroy target creature or planeswalker an opponent controls that was dealt damage this turn."
+  },
+  "65": {
+    "name": "Mizzium Tank",
+    "cost": "1RR",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Trample\nWhenever you cast a noncreature spell, this Vehicle becomes an artifact creature and gets +1/+1 until end of turn.\nCrew 1"
+  },
+  "66": {
+    "name": "Vizier of the Scorpion",
+    "cost": "2B",
+    "type": "Creature — Zombie Wizard",
+    "rules_text": "When this creature enters, amass Zombies 1.\nZombie tokens you control have deathtouch."
+  },
+  "67": {
+    "name": "Bond of Revival",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Return target creature card from your graveyard to the battlefield. It gains haste until your next turn."
+  },
+  "68": {
+    "name": "Kronch Wrangler",
+    "cost": "1G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Trample\nWhenever a creature you control with power 4 or greater enters, put a +1/+1 counter on this creature."
+  },
+  "69": {
+    "name": "Cyclops Electromancer",
+    "cost": "4R",
+    "type": "Creature — Cyclops Wizard",
+    "rules_text": "When this creature enters, it deals X damage to target creature an opponent controls, where X is the number of instant and sorcery cards in your graveyard."
+  },
+  "70": {
     "name": "Banehound",
     "cost": "B",
     "type": "Creature — Nightmare Dog",
     "rules_text": "Lifelink, Haste"
   },
-  "16": {
+  "71": {
+    "name": "Massacre Girl",
+    "cost": "3BB",
+    "type": "Legendary Creature — Human Assassin",
+    "rules_text": "Menace\nWhen Massacre Girl enters, each other creature gets -1/-1 until end of turn. Whenever a creature dies this turn, each creature other than Massacre Girl gets -1/-1 until end of turn."
+  },
+  "72": {
+    "name": "Charmed Stray",
+    "cost": "W",
+    "type": "Creature — Cat",
+    "rules_text": "Lifelink\nWhen this creature enters, put a +1/+1 counter on each other creature you control named Charmed Stray."
+  },
+  "73": {
+    "name": "Finale of Glory",
+    "cost": "XWW",
+    "type": "Sorcery",
+    "rules_text": "Create X 2/2 white Soldier creature tokens with vigilance. If X is 10 or more, also create X 4/4 white Angel creature tokens with flying and vigilance."
+  },
+  "74": {
     "name": "Divine Arrow",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Divine Arrow deals 4 damage to target attacking or blocking creature."
   },
-  "17": {
+  "75": {
+    "name": "Vivien's Grizzly",
+    "cost": "2G",
+    "type": "Creature — Bear Spirit",
+    "rules_text": "{3}{G}: Look at the top card of your library. If it's a creature or planeswalker card, you may reveal it and put it into your hand. If you don't put the card into your hand, put it on the bottom of your library."
+  },
+  "76": {
+    "name": "Invading Manticore",
+    "cost": "5R",
+    "type": "Creature — Zombie Manticore",
+    "rules_text": "When this creature enters, amass Zombies 2."
+  },
+  "77": {
+    "name": "Vampire Opportunist",
+    "cost": "1B",
+    "type": "Creature — Vampire",
+    "rules_text": "{6}{B}: Each opponent loses 2 life and you gain 2 life."
+  },
+  "78": {
+    "name": "Emergence Zone",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this land: You may cast spells this turn as though they had flash."
+  },
+  "79": {
+    "name": "Nahiri's Stoneblades",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Up to two target creatures each get +2/+0 until end of turn."
+  },
+  "80": {
     "name": "Duskmantle Operative",
     "cost": "1B",
     "type": "Creature — Human Rogue",
     "rules_text": "This creature can't be blocked by creatures with power 4 or greater."
   },
-  "18": {
+  "81": {
+    "name": "Return to Nature",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Exile target card from a graveyard."
+  },
+  "82": {
     "name": "Sarkhan's Catharsis",
     "cost": "4R",
     "type": "Instant",
     "rules_text": "Sarkhan's Catharsis deals 5 damage to target player or planeswalker."
   },
-  "19": {
+  "83": {
+    "name": "Deathsprout",
+    "cost": "1BBG",
+    "type": "Instant",
+    "rules_text": "Destroy target creature. Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "84": {
+    "name": "Kiora's Dambreaker",
+    "cost": "5U",
+    "type": "Creature — Leviathan",
+    "rules_text": "When this creature enters, proliferate."
+  },
+  "85": {
     "name": "Unlikely Aid",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+0 and gains indestructible until end of turn."
   },
-  "20": {
+  "86": {
     "name": "Samut's Sprint",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+1 and gains haste until end of turn. Scry 1."
   },
-  "21": {
+  "87": {
     "name": "Iron Bully",
     "cost": "3",
     "type": "Artifact Creature — Golem",
     "rules_text": "Menace\nWhen this creature enters, put a +1/+1 counter on target creature."
   },
-  "22": {
+  "88": {
     "name": "Samut, Tyrant Smasher",
     "cost": "2R/GR/G",
     "type": "Legendary Planeswalker — Samut",
     "rules_text": "Creatures you control have haste.\n−1: Target creature gets +2/+1 and gains haste until end of turn. Scry 1."
   },
-  "23": {
+  "89": {
     "name": "Prison Realm",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target creature or planeswalker an opponent controls until this enchantment leaves the battlefield.\nWhen this enchantment enters, scry 1."
   },
-  "24": {
+  "90": {
+    "name": "Single Combat",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "Each player chooses a creature or planeswalker they control, then sacrifices the rest. Players can't cast creature or planeswalker spells until the end of your next turn."
+  },
+  "91": {
+    "name": "Pollenbright Druid",
+    "cost": "1G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "When this creature enters, choose one —\n• Put a +1/+1 counter on target creature.\n• Proliferate."
+  },
+  "92": {
+    "name": "Flux Channeler",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Whenever you cast a noncreature spell, proliferate."
+  },
+  "93": {
     "name": "Kraul Stinger",
     "cost": "2G",
     "type": "Creature — Insect Assassin",
     "rules_text": "Deathtouch"
   },
-  "25": {
+  "94": {
+    "name": "Lazotep Reaver",
+    "cost": "1B",
+    "type": "Creature — Zombie Beast",
+    "rules_text": "When this creature enters, amass Zombies 1."
+  },
+  "95": {
     "name": "Wardscale Crocodile",
     "cost": "4G",
     "type": "Creature — Crocodile",
     "rules_text": "Hexproof"
   },
-  "26": {
+  "96": {
+    "name": "Desperate Lunge",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 and gains flying until end of turn. You gain 2 life."
+  },
+  "97": {
+    "name": "New Horizons",
+    "cost": "2G",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant land\nWhen this Aura enters, put a +1/+1 counter on target creature you control.\nEnchanted land has \"{T}: Add two mana of any one color.\""
+  },
+  "98": {
+    "name": "Ob Nixilis, the Hate-Twisted",
+    "cost": "3BB",
+    "type": "Legendary Planeswalker — Nixilis",
+    "rules_text": "Whenever an opponent draws a card, Ob Nixilis deals 1 damage to that player.\n−2: Destroy target creature. Its controller draws two cards."
+  },
+  "99": {
+    "name": "Spark Reaper",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "{3}, Sacrifice a creature or planeswalker: You gain 1 life and draw a card."
+  },
+  "100": {
     "name": "Makeshift Battalion",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Battalion — Whenever this creature and at least two other creatures attack, put a +1/+1 counter on this creature."
   },
-  "27": {
+  "101": {
     "name": "Leyline Prowler",
     "cost": "1BG",
     "type": "Creature — Nightmare Beast",
     "rules_text": "Deathtouch, lifelink\n{T}: Add one mana of any color."
   },
-  "28": {
+  "102": {
+    "name": "Spellkeeper Weird",
+    "cost": "2U",
+    "type": "Creature — Weird",
+    "rules_text": "{2}, {T}, Sacrifice this creature: Return target instant or sorcery card from your graveyard to your hand."
+  },
+  "103": {
     "name": "Callous Dismissal",
     "cost": "1U",
     "type": "Sorcery",
-    "rules_text": "Return target nonland permanent to its owner's hand.\nAmass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "Return target nonland permanent to its owner's hand.\nAmass Zombies 1."
   },
-  "29": {
+  "104": {
+    "name": "Stealth Mission",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "Put two +1/+1 counters on target creature you control. That creature can't be blocked this turn."
+  },
+  "105": {
+    "name": "Elite Guardmage",
+    "cost": "2WU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Flying\nWhen this creature enters, you gain 3 life and draw a card."
+  },
+  "106": {
     "name": "Ajani's Pridemate",
     "cost": "1W",
     "type": "Creature — Cat Soldier",
     "rules_text": "Whenever you gain life, put a +1/+1 counter on this creature."
   },
-  "30": {
+  "107": {
     "name": "Grim Initiate",
     "cost": "R",
     "type": "Creature — Zombie Warrior",
-    "rules_text": "First strike\nWhen this creature dies, amass Zombies 1. (Put a +1/+1 counter on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "First strike\nWhen this creature dies, amass Zombies 1."
   },
-  "31": {
+  "108": {
+    "name": "Rally of Wings",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Untap all creatures you control. Creatures you control with flying get +2/+2 until end of turn."
+  },
+  "109": {
+    "name": "Huatli's Raptor",
+    "cost": "GW",
+    "type": "Creature — Dinosaur",
+    "rules_text": "Vigilance\nWhen this creature enters, proliferate."
+  },
+  "110": {
+    "name": "Sky Theater Strix",
+    "cost": "1U",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhenever you cast a noncreature spell, this creature gets +1/+0 until end of turn."
+  },
+  "111": {
+    "name": "Blindblast",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Blindblast deals 1 damage to target creature. That creature can't block this turn.\nDraw a card."
+  },
+  "112": {
     "name": "Herald of the Dreadhorde",
     "cost": "3B",
     "type": "Creature — Zombie Warrior",
-    "rules_text": "When this creature dies, amass Zombies 2. (Put two +1/+1 counters on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "When this creature dies, amass Zombies 2."
   },
-  "32": {
+  "113": {
     "name": "Naga Eternal",
     "cost": "2U",
     "type": "Creature — Zombie Snake",
     "rules_text": ""
   },
-  "33": {
+  "114": {
     "name": "Karn's Bastion",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{4}, {T}: Proliferate."
   },
-  "34": {
+  "115": {
     "name": "Chainwhip Cyclops",
     "cost": "4R",
     "type": "Creature — Cyclops Warrior",
     "rules_text": "{3}{R}: Target creature can't block this turn."
   },
-  "35": {
+  "116": {
     "name": "Thunder Drake",
     "cost": "3U",
     "type": "Creature — Elemental Drake",
     "rules_text": "Flying\nWhenever you cast your second spell each turn, put a +1/+1 counter on this creature."
   },
-  "36": {
+  "117": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "37": {
+  "118": {
+    "name": "Domri's Ambush",
+    "cost": "RG",
+    "type": "Sorcery",
+    "rules_text": "Put a +1/+1 counter on target creature you control. Then that creature deals damage equal to its power to target creature or planeswalker you don't control."
+  },
+  "119": {
+    "name": "Gateway Plaza",
+    "cost": "",
+    "type": "Land — Gate",
+    "rules_text": "This land enters tapped.\nWhen this land enters, sacrifice it unless you pay {1}.\n{T}: Add one mana of any color."
+  },
+  "120": {
+    "name": "Forced Landing",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Put target creature with flying on the bottom of its owner's library."
+  },
+  "121": {
+    "name": "Eternal Taskmaster",
+    "cost": "1B",
+    "type": "Creature — Zombie",
+    "rules_text": "This creature enters tapped.\nWhenever this creature attacks, you may pay {2}{B}. If you do, return target creature card from your graveyard to your hand."
+  },
+  "122": {
+    "name": "Guild Globe",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "When this artifact enters, draw a card.\n{2}, {T}, Sacrifice this artifact: Add two mana of different colors."
+  },
+  "123": {
+    "name": "Band Together",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Up to two target creatures you control each deal damage equal to their power to another target creature."
+  },
+  "124": {
     "name": "Kasmina's Transmutation",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature loses all abilities and has base power and toughness 1/1."
   },
-  "38": {
+  "125": {
+    "name": "Saheeli's Silverwing",
+    "cost": "4",
+    "type": "Artifact Creature — Drake",
+    "rules_text": "Flying\nWhen this creature enters, look at the top card of target opponent's library."
+  },
+  "126": {
     "name": "Primordial Wurm",
     "cost": "4GG",
     "type": "Creature — Wurm",
     "rules_text": ""
   },
-  "39": {
+  "127": {
     "name": "Aid the Fallen",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Return target creature card from your graveyard to your hand.\n• Return target planeswalker card from your graveyard to your hand."
   },
-  "40": {
+  "128": {
+    "name": "Pledge of Unity",
+    "cost": "1GW",
+    "type": "Instant",
+    "rules_text": "Put a +1/+1 counter on each creature you control. You gain 1 life for each creature you control."
+  },
+  "129": {
+    "name": "Tyrant's Scorn",
+    "cost": "UB",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Destroy target creature with mana value 3 or less.\n• Return target creature to its owner's hand."
+  },
+  "130": {
     "name": "Kaya's Ghostform",
     "cost": "B",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature or planeswalker you control\nWhen enchanted permanent dies or is put into exile, return that card to the battlefield under your control."
   },
-  "41": {
+  "131": {
     "name": "Martyr for the Cause",
     "cost": "1W",
     "type": "Creature — Human Soldier",
     "rules_text": "When this creature dies, proliferate."
   },
-  "42": {
+  "132": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "43": {
+  "133": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "44": {
+  "134": {
+    "name": "Evolution Sage",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Landfall — Whenever a land you control enters, proliferate."
+  },
+  "135": {
+    "name": "Thundering Ceratok",
+    "cost": "4G",
+    "type": "Creature — Rhino",
+    "rules_text": "Trample\nWhen this creature enters, other creatures you control gain trample until end of turn."
+  },
+  "136": {
+    "name": "Ral, Storm Conduit",
+    "cost": "2UR",
+    "type": "Legendary Planeswalker — Ral",
+    "rules_text": "Whenever you cast or copy an instant or sorcery spell, Ral deals 1 damage to target opponent or planeswalker.\n+2: Scry 1.\n−2: When you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy."
+  },
+  "137": {
+    "name": "Aven Eternal",
+    "cost": "2U",
+    "type": "Creature — Zombie Bird Warrior",
+    "rules_text": "Flying\nWhen this creature enters, amass Zombies 1."
+  },
+  "138": {
     "name": "Goblin Assailant",
     "cost": "1R",
     "type": "Creature — Goblin Warrior",
     "rules_text": ""
   },
-  "45": {
+  "139": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "46": {
+  "140": {
+    "name": "Law-Rune Enforcer",
+    "cost": "W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "{1}, {T}: Tap target creature with mana value 2 or greater."
+  },
+  "141": {
+    "name": "Despark",
+    "cost": "WB",
+    "type": "Instant",
+    "rules_text": "Exile target permanent with mana value 4 or greater."
+  },
+  "142": {
     "name": "Ironclad Krovod",
     "cost": "3W",
     "type": "Creature — Beast",
     "rules_text": ""
   },
-  "47": {
+  "143": {
     "name": "Sunblade Angel",
     "cost": "5W",
     "type": "Creature — Angel",
     "rules_text": "Flying, First strike, Vigilance, lifelink"
   },
-  "48": {
+  "144": {
+    "name": "Augur of Bolas",
+    "cost": "1U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "When this creature enters, look at the top three cards of your library. You may reveal an instant or sorcery card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "145": {
+    "name": "Jace's Triumph",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "Draw two cards. If you control a Jace planeswalker, draw three cards instead."
+  },
+  "146": {
+    "name": "Raging Kronch",
+    "cost": "2R",
+    "type": "Creature — Beast",
+    "rules_text": "This creature can't attack alone."
+  },
+  "147": {
+    "name": "Chandra's Triumph",
+    "cost": "1R",
+    "type": "Instant",
+    "rules_text": "Chandra's Triumph deals 3 damage to target creature or planeswalker an opponent controls. Chandra's Triumph deals 5 damage instead if you control a Chandra planeswalker."
+  },
+  "148": {
+    "name": "Liliana's Triumph",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Each opponent sacrifices a creature of their choice. If you control a Liliana planeswalker, each opponent also discards a card."
+  },
+  "149": {
+    "name": "Ob Nixilis's Cruelty",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Target creature gets -5/-5 until end of turn. If that creature would die this turn, exile it instead."
+  },
+  "150": {
+    "name": "Bloom Hulk",
+    "cost": "3G",
+    "type": "Creature — Plant Elemental",
+    "rules_text": "When this creature enters, proliferate."
+  },
+  "151": {
+    "name": "Roalesk, Apex Hybrid",
+    "cost": "2GGU",
+    "type": "Legendary Creature — Human Mutant",
+    "rules_text": "Flying, Trample\nWhen Roalesk enters, put two +1/+1 counters on another target creature you control.\nWhen Roalesk dies, proliferate, then proliferate again."
+  },
+  "152": {
+    "name": "Davriel's Shadowfugue",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "Target player discards two cards and loses 2 life."
+  },
+  "153": {
     "name": "Teyo, the Shieldmage",
     "cost": "2W",
     "type": "Legendary Planeswalker — Teyo",
     "rules_text": "You have hexproof.\n−2: Create a 0/3 white Wall creature token with defender."
   },
-  "49": {
+  "154": {
+    "name": "Arboreal Grazer",
+    "cost": "G",
+    "type": "Creature — Sloth Beast",
+    "rules_text": "Reach\nWhen this creature enters, you may put a land card from your hand onto the battlefield tapped."
+  },
+  "155": {
+    "name": "Dreadhorde Butcher",
+    "cost": "BR",
+    "type": "Creature — Zombie Warrior",
+    "rules_text": "Haste\nWhenever this creature deals combat damage to a player or planeswalker, put a +1/+1 counter on this creature.\nWhen this creature dies, it deals damage equal to its power to any target."
+  },
+  "156": {
+    "name": "Goblin Assault Team",
+    "cost": "3R",
+    "type": "Creature — Goblin Warrior",
+    "rules_text": "Haste\nWhen this creature dies, put a +1/+1 counter on target creature you control."
+  },
+  "157": {
+    "name": "Wanderer's Strike",
+    "cost": "4W",
+    "type": "Sorcery",
+    "rules_text": "Exile target creature, then proliferate."
+  },
+  "158": {
+    "name": "Rubblebelt Rioters",
+    "cost": "1RG",
+    "type": "Creature — Human Berserker",
+    "rules_text": "Haste\nWhenever this creature attacks, it gets +X/+0 until end of turn, where X is the greatest power among creatures you control."
+  },
+  "159": {
+    "name": "Ahn-Crop Invader",
+    "cost": "2R",
+    "type": "Creature — Zombie Minotaur Warrior",
+    "rules_text": "During your turn, this creature has first strike.\n{1}, Sacrifice another creature: This creature gets +2/+0 until end of turn."
+  },
+  "160": {
+    "name": "Firemind Vessel",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "This artifact enters tapped.\n{T}: Add two mana of different colors."
+  },
+  "161": {
     "name": "Pouncing Lynx",
     "cost": "1W",
     "type": "Creature — Cat",
     "rules_text": "During your turn, this creature has first strike."
   },
-  "50": {
+  "162": {
     "name": "Lazotep Behemoth",
     "cost": "4B",
     "type": "Creature — Zombie Hippo",
     "rules_text": ""
   },
-  "51": {
+  "163": {
     "name": "Angrath, Captain of Chaos",
     "cost": "2B/RB/R",
     "type": "Legendary Planeswalker — Angrath",
-    "rules_text": "Creatures you control have menace. (They can't be blocked except by two or more creatures.)\n−2: Amass Zombies 2. (Put two +1/+1 counters on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "Creatures you control have menace.\n−2: Amass Zombies 2."
   },
-  "52": {
+  "164": {
+    "name": "Totally Lost",
+    "cost": "4U",
+    "type": "Instant",
+    "rules_text": "Put target nonland permanent on top of its owner's library."
+  },
+  "165": {
+    "name": "Paradise Druid",
+    "cost": "1G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "This creature has hexproof as long as it's untapped.\n{T}: Add one mana of any color."
+  },
+  "166": {
+    "name": "Huatli, the Sun's Heart",
+    "cost": "2G/W",
+    "type": "Legendary Planeswalker — Huatli",
+    "rules_text": "Each creature you control assigns combat damage equal to its toughness rather than its power.\n−3: You gain life equal to the greatest toughness among creatures you control."
+  },
+  "167": {
+    "name": "Steady Aim",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Untap target creature. It gets +1/+4 and gains reach until end of turn."
+  },
+  "168": {
+    "name": "Krenko, Tin Street Kingpin",
+    "cost": "2R",
+    "type": "Legendary Creature — Goblin",
+    "rules_text": "Whenever Krenko attacks, put a +1/+1 counter on it, then create a number of 1/1 red Goblin creature tokens equal to Krenko's power."
+  },
+  "169": {
     "name": "Simic Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
   },
-  "53": {
+  "170": {
+    "name": "Mobilized District",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{4}: This land becomes a 3/3 Citizen creature with vigilance until end of turn. It's still a land. This ability costs {1} less to activate for each legendary creature and planeswalker you control."
+  },
+  "171": {
+    "name": "Vivien's Arkbow",
+    "cost": "1G",
+    "type": "Legendary Artifact",
+    "rules_text": "{X}, {T}, Discard a card: Look at the top X cards of your library. You may put a creature card with mana value X or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order."
+  },
+  "172": {
+    "name": "Teyo's Lightshield",
+    "cost": "2W",
+    "type": "Creature — Illusion",
+    "rules_text": "When this creature enters, put a +1/+1 counter on target creature you control."
+  },
+  "173": {
     "name": "Charity Extractor",
     "cost": "3B",
     "type": "Creature — Human Knight",
     "rules_text": "Lifelink"
   },
-  "54": {
+  "174": {
+    "name": "Grateful Apparition",
+    "cost": "1W",
+    "type": "Creature — Spirit",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player or planeswalker, proliferate."
+  },
+  "175": {
     "name": "Shriekdiver",
     "cost": "2B",
     "type": "Creature — Zombie Bird Warrior",
     "rules_text": "Flying\n{1}: This creature gains haste until end of turn."
   },
-  "55": {
+  "176": {
     "name": "Relentless Advance",
     "cost": "3U",
     "type": "Sorcery",
-    "rules_text": "Amass Zombies 3. (Put three +1/+1 counters on an Army you control. It's also a Zombie. If you don't control an Army, create a 0/0 black Zombie Army creature token first.)"
+    "rules_text": "Amass Zombies 3."
   },
-  "56": {
+  "177": {
+    "name": "Ajani, the Greathearted",
+    "cost": "2GW",
+    "type": "Legendary Planeswalker — Ajani",
+    "rules_text": "Creatures you control have vigilance.\n+1: You gain 3 life.\n−2: Put a +1/+1 counter on each creature you control and a loyalty counter on each other planeswalker you control."
+  },
+  "178": {
     "name": "Bulwark Giant",
     "cost": "5W",
     "type": "Creature — Giant Soldier",
     "rules_text": "When this creature enters, you gain 5 life."
   },
-  "57": {
+  "179": {
     "name": "Centaur Nurturer",
     "cost": "3G",
     "type": "Creature — Centaur Druid",
     "rules_text": "When this creature enters, you gain 3 life.\n{T}: Add one mana of any color."
   },
-  "58": {
+  "180": {
+    "name": "Gleaming Overseer",
+    "cost": "1UB",
+    "type": "Creature — Zombie Wizard",
+    "rules_text": "When this creature enters, amass Zombies 1.\nZombie tokens you control have hexproof and menace."
+  },
+  "181": {
     "name": "Defiant Strike",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 until end of turn.\nDraw a card."
   },
-  "59": {
+  "182": {
+    "name": "Turret Ogre",
+    "cost": "3R",
+    "type": "Creature — Ogre Warrior",
+    "rules_text": "Reach\nWhen this creature enters, if you control another creature with power 4 or greater, this creature deals 2 damage to each opponent."
+  },
+  "183": {
     "name": "Arlinn's Wolf",
     "cost": "2G",
     "type": "Creature — Wolf",
     "rules_text": "This creature can't be blocked by creatures with power 2 or less."
   },
-  "60": {
+  "184": {
     "name": "Prismite",
     "cost": "2",
     "type": "Artifact Creature — Golem",
     "rules_text": "{2}: Add one mana of any color."
   },
-  "61": {
+  "185": {
+    "name": "Sorin's Thirst",
+    "cost": "BB",
+    "type": "Instant",
+    "rules_text": "Sorin's Thirst deals 2 damage to target creature and you gain 2 life."
+  },
+  "186": {
+    "name": "Jace's Projection",
+    "cost": "2UU",
+    "type": "Creature — Wizard Illusion",
+    "rules_text": "Whenever you draw a card, put a +1/+1 counter on this creature.\n{3}{U}: Put a loyalty counter on target Jace planeswalker."
+  },
+  "187": {
     "name": "Ashiok's Skulker",
     "cost": "4U",
     "type": "Creature — Nightmare",

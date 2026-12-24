@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.players2.opponent_graveyard_arrival";
+case = "Compost draws for a black card that reaches an opponent graveyard and not for your own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "players2", "persistence:players2-opponent-graveyard-arrival"];
+covers = ["108.3", "400.3", "603.2", "603.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4681bcc2-8a46-44cd-8b04-6ab140904dea" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $own { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $theirs { owner = B; zone = hand; }
+  mana A = { black: 1 };
+  mana B = { black: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_top { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_next { owner = A; zone = library; }
+}
+
+actions {
+  A cast $own;
+  checkpoint;
+  A pass priority;
+  B cast $theirs hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+}

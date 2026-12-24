@@ -5,8 +5,15 @@
   "collector_numbers": [
     "257"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.land-qualified-mana.basic-land",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.ZNR.base-camp",
+    "set.ZNR.base-camp-nontribal",
+    "set.ZNR.base-camp-wizard"
+  ]
 }

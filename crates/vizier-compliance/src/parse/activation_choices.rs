@@ -17,3 +17,17 @@ pub(super) fn merge_mana_choice_and_payment(
     current.payment = payment;
     Ok(())
 }
+
+/// `targeting` names a target group on the cast line, and the choice block
+/// adds to it. A block that names target groups states all of them.
+pub(super) fn keep_line_targets(
+    line: Option<proto::ChoiceSet>,
+    mut block: proto::ChoiceSet,
+) -> proto::ChoiceSet {
+    if block.target_groups.is_empty()
+        && let Some(line) = line
+    {
+        block.target_groups = line.target_groups;
+    }
+    block
+}

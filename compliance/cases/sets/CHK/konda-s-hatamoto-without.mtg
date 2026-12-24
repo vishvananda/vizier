@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CHK.konda-s-hatamoto-without";
+case = "Without a legendary Samurai of its controller the Hatamoto only has bushido, both as attacker and as blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Konda's Hatamoto"];
+covers = ["702.45a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c076776-f497-4abf-ab06-f551768cffae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6df6e834-1917-4bf4-b0b7-09834bf90fb2" as $fox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c076776-f497-4abf-ab06-f551768cffae" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$their -> $card];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TLE.fire-nation-turret-short";
+case = "With forty-nine charge counters the Turret cannot deal its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Fire Nation Turret"];
+covers = ["602.2b", "118.3", "120.3a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 60; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ce2a091-95b6-45e5-9097-77fea411162e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 49}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = hand; }
+}
+
+actions {
+  A play $plains;
+  A activate $card ability printed 3 targeting B;
+}

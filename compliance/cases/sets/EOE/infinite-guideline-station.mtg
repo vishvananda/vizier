@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.infinite-guideline-station";
+case = "Entering creates a tapped Robot for each of the three multicolored permanents of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Infinite Guideline Station"];
+covers = ["603.6a", "111.4", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "cda39514-86c9-483e-8d95-fd08138ce33a" as $card { owner = A; zone = hand; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $fus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $out { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "681ca1eb-2ef5-4d60-b834-58bd9b5a47b8" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DTK.rending-volley-red";
+case = "Rending Volley cannot target a red creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Rending Volley"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { blue: 2 };
+  card oracle "0324941f-484c-4656-8d1c-66e919c2bc7c" as $card { owner = A; zone = hand; }
+  card oracle "0324941f-484c-4656-8d1c-66e919c2bc7c" as $second { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2298eb28-425d-4e87-990b-6bc0ef9bcfda" as $artisan { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $turtle hold;
+  A pass priority;
+  B cast $counter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $second targeting $red;
+}

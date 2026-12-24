@@ -1,11 +1,12 @@
 use vizier_content_magic::{
-    DefinitionCatalog, ManaColor, PermanentType, StaticOperation, StaticTargetingOrigin,
+    BlockOperand, DefinitionCatalog, ManaColor, PermanentType, RuleOperand, StaticOperation,
+    StaticTargetingOrigin,
 };
 use vizier_core::{ObjectId, PlayerId};
 
 use super::{
     CharacteristicError, CharacteristicRules, derive_characteristics_shared, derive_without_static,
-    matching_static_contributions,
+    matching_static_contributions, rule_contributions,
 };
 use crate::state::MagicState;
 
@@ -17,15 +18,20 @@ pub(crate) fn cant_be_blocked_by_permanent_types(
 ) -> Result<Vec<Vec<PermanentType>>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .filter_map(|contribution| match contribution.operation {
-                StaticOperation::CantBeBlockedByPermanentTypes { permanent_types } => {
-                    Some(permanent_types)
-                }
-                _ => None,
-            })
-            .collect(),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantBeBlockedByPermanentTypes { .. }
+            )
+        })?
+        .into_iter()
+        .filter_map(|contribution| match contribution.operation {
+            StaticOperation::CantBeBlockedByPermanentTypes { permanent_types } => {
+                Some(permanent_types)
+            }
+            _ => None,
+        })
+        .collect(),
     )
 }
 
@@ -47,26 +53,51 @@ pub(crate) fn attack_land_sacrifice_requirements(
 ) -> Result<Vec<AttackLandSacrificeRequirement>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .filter_map(|contribution| match contribution.operation {
-                StaticOperation::CantAttackUnlessControllerSacrificesLand => {
-                    Some(AttackLandSacrificeRequirement {
-                        count: 1,
-                        basic_land_type: None,
-                    })
-                }
-                StaticOperation::CantAttackUnlessControllerSacrificesBasicLands {
-                    count,
-                    basic_land_type,
-                } => Some(AttackLandSacrificeRequirement {
-                    count,
-                    basic_land_type: Some(basic_land_type),
-                }),
-                _ => None,
-            })
-            .collect(),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantAttackUnlessControllerSacrificesLand
+                    | StaticOperation::CantAttackUnlessControllerSacrificesBasicLands { .. }
+            )
+        })?
+        .into_iter()
+        .filter_map(|contribution| match contribution.operation {
+            StaticOperation::CantAttackUnlessControllerSacrificesLand => {
+                Some(AttackLandSacrificeRequirement {
+                    count: 1,
+                    basic_land_type: None,
+                })
+            }
+            StaticOperation::CantAttackUnlessControllerSacrificesBasicLands {
+                count,
+                basic_land_type,
+            } => Some(AttackLandSacrificeRequirement {
+                count,
+                basic_land_type: Some(basic_land_type),
+            }),
+            _ => None,
+        })
+        .collect(),
     )
+}
+
+/// The price of one, or that price for each of what the count program of the
+/// rule counts (rule 508.1h).
+fn counted_cost(
+    state: &MagicState,
+    rules: &CharacteristicRules,
+    source: ObjectId,
+    value: Option<vizier_content_magic::StaticContributionValue>,
+    unit: u32,
+) -> Result<u32, CharacteristicError> {
+    let Some(value) = value else {
+        return Ok(unit);
+    };
+    let count = super::static_contribution::scaled_count(state, rules, source, value)?;
+    u32::try_from(count.max(0))
+        .ok()
+        .and_then(|count| unit.checked_mul(count))
+        .ok_or(CharacteristicError::NumericOverflow)
 }
 
 pub(crate) fn attack_controller_mana_cost(
@@ -75,18 +106,71 @@ pub(crate) fn attack_controller_mana_cost(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<u32, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
-    matching_static_contributions(state, catalog, rules, object, &current)?
-        .into_iter()
-        .filter_map(|contribution| match contribution.operation {
-            StaticOperation::CantAttackUnlessControllerPays { generic_cost } => Some(generic_cost),
-            _ => None,
-        })
-        .try_fold(0_u32, |total, cost| {
-            total
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut total = 0_u32;
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        let StaticOperation::CantAttackUnlessControllerPays { generic_cost } =
+            contribution.operation
+        else {
+            continue;
+        };
+        if contribution.condition_holds(&mut query)? {
+            let cost = counted_cost(
+                state,
+                rules,
+                contribution.source,
+                contribution.value,
+                generic_cost,
+            )?;
+            total = total
                 .checked_add(cost)
-                .ok_or(CharacteristicError::NumericOverflow)
-        })
+                .ok_or(CharacteristicError::NumericOverflow)?;
+        }
+    }
+    Ok(total)
+}
+
+/// The generic mana that attacking `defending_player`, or with `planeswalker`
+/// a planeswalker that player controls, costs this attacker (rules 508.1h-j).
+/// Each static ability charges separately, while its condition holds.
+pub(crate) fn attack_defender_mana_cost(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    defending_player: PlayerId,
+    planeswalker: bool,
+) -> Result<u32, CharacteristicError> {
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut total = 0_u32;
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        let StaticOperation::CantAttackSourceControllerUnlessPaid {
+            generic_cost,
+            player,
+            planeswalkers,
+        } = contribution.operation
+        else {
+            continue;
+        };
+        let charged = if planeswalker { planeswalkers } else { player };
+        if charged
+            && contribution.source_controller == defending_player
+            && contribution.condition_holds(&mut query)?
+        {
+            total = total
+                .checked_add(counted_cost(
+                    state,
+                    rules,
+                    contribution.source,
+                    contribution.value,
+                    generic_cost,
+                )?)
+                .ok_or(CharacteristicError::NumericOverflow)?;
+        }
+    }
+    Ok(total)
 }
 
 pub(crate) fn block_controller_mana_cost(
@@ -95,18 +179,29 @@ pub(crate) fn block_controller_mana_cost(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<u32, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
-    matching_static_contributions(state, catalog, rules, object, &current)?
-        .into_iter()
-        .filter_map(|contribution| match contribution.operation {
-            StaticOperation::CantBlockUnlessControllerPays { generic_cost } => Some(generic_cost),
-            _ => None,
-        })
-        .try_fold(0_u32, |total, cost| {
-            total
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut total = 0_u32;
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        let StaticOperation::CantBlockUnlessControllerPays { generic_cost } =
+            contribution.operation
+        else {
+            continue;
+        };
+        if contribution.condition_holds(&mut query)? {
+            let cost = counted_cost(
+                state,
+                rules,
+                contribution.source,
+                contribution.value,
+                generic_cost,
+            )?;
+            total = total
                 .checked_add(cost)
-                .ok_or(CharacteristicError::NumericOverflow)
-        })
+                .ok_or(CharacteristicError::NumericOverflow)?;
+        }
+    }
+    Ok(total)
 }
 
 pub(crate) fn attacks_alone(
@@ -117,9 +212,11 @@ pub(crate) fn attacks_alone(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| contribution.operation == StaticOperation::AttacksAlone),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::AttacksAlone)
+        })?
+        .into_iter()
+        .any(|contribution| contribution.operation == StaticOperation::AttacksAlone),
     )
 }
 
@@ -129,7 +226,7 @@ pub(crate) fn combat_participation_restrictions(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<Vec<vizier_content_magic::StaticRestriction>, CharacteristicError> {
-    let player = derive_without_static(state, catalog, rules, object)?.controller;
+    let player = derive_characteristics_shared(state, catalog, rules, object)?.controller;
     combat_participation_restrictions_for_player(state, catalog, rules, object, player)
 }
 
@@ -140,7 +237,16 @@ pub(crate) fn combat_participation_restrictions_for_player(
     object: ObjectId,
     restriction_player: Option<PlayerId>,
 ) -> Result<Vec<vizier_content_magic::StaticRestriction>, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
+    if !crate::state::verifying_memos()
+        && let Some(value) = state.objects().get(object)
+        && matches!(value.role, crate::state::ObjectRole::Permanent(_))
+        && state.has_stable_battlefield(value.game, catalog, rules)
+    {
+        return Ok(Vec::new());
+    }
+    // A rule applies after every characteristic layer (rule 613.11), so a
+    // group reads the current types and controller of the object.
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
     let mut restrictions = Vec::new();
     let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
     for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
@@ -152,28 +258,82 @@ pub(crate) fn combat_participation_restrictions_for_player(
         ) {
             continue;
         }
-        // Selected blocker limits are live and must be checked on declaration.
-        if matches!(
-            &contribution.operation,
-            StaticOperation::CantBeBlockedByMoreThanOne
-        ) {
-            if contribution.condition_holds(&mut query)? {
-                restrictions
-                    .push(vizier_content_magic::StaticRestriction::CantBeBlockedByMoreThanOne);
-            }
-            continue;
-        }
         let restriction = match contribution.operation {
+            StaticOperation::CantBeBlockedByMoreThanOne => Some(vizier_content_magic::StaticRestriction::CantBeBlockedByMoreThanOne),
+            StaticOperation::CantBeBlockedExceptByThreeOrMore => Some(vizier_content_magic::StaticRestriction::CantBeBlockedExceptByThreeOrMore),
+            StaticOperation::MayAssignCombatDamageAsUnblocked => Some(vizier_content_magic::StaticRestriction::MayAssignCombatDamageAsUnblocked),
+            StaticOperation::CantBeBlockedByGreaterPower => Some(vizier_content_magic::StaticRestriction::CantBeBlockedByGreaterPower),
+            StaticOperation::AdditionalBlockCapacity { additional } => Some(
+                vizier_content_magic::StaticRestriction::AdditionalBlockCapacity { additional },
+            ),
             StaticOperation::AttacksEachCombatIfAble => {
                 Some(vizier_content_magic::StaticRestriction::AttacksEachCombatIfAble)
             }
             StaticOperation::AssignCombatDamageUsingToughness => Some(vizier_content_magic::StaticRestriction::AssignCombatDamageUsingToughness),
             StaticOperation::CantAttack => Some(vizier_content_magic::StaticRestriction::CantAttack),
             StaticOperation::CantBlock => Some(vizier_content_magic::StaticRestriction::CantBlock),
+            StaticOperation::CantBeBlockedByDescribed {
+                ref blockers,
+                ref operands,
+            } => Some(described_block(
+                state,
+                catalog,
+                rules,
+                (contribution.source, contribution.source_controller),
+                (vizier_rules::ProhibitedAct::BlockAffected, blockers, operands),
+            )?),
+            StaticOperation::CantBlockDescribed {
+                ref attackers,
+                ref operands,
+            } => Some(described_block(
+                state,
+                catalog,
+                rules,
+                (contribution.source, contribution.source_controller),
+                (vizier_rules::ProhibitedAct::BlockByAffected, attackers, operands),
+            )?),
+            StaticOperation::RequiredBlockers {
+                each,
+                ref blockers,
+                ref operands,
+            } => Some(described_block(
+                state,
+                catalog,
+                rules,
+                (contribution.source, contribution.source_controller),
+                (vizier_rules::ProhibitedAct::RequireBlockBy { each }, blockers, operands),
+            )?),
+            StaticOperation::ByPlayer {
+                rule,
+                ref predicate,
+                ref operands,
+            } => Some(vizier_content_magic::StaticRestriction::ByPlayer {
+                rule,
+                predicate: predicate.clone(),
+                operands: operands
+                    .iter()
+                    .filter_map(|operand| match operand {
+                        RuleOperand::Word(word) => Some(BlockOperand::Word(word.clone())),
+                        RuleOperand::Number(number) => Some(BlockOperand::Number(*number)),
+                        // The decoder admits words and stated counts here.
+                        RuleOperand::You
+                        | RuleOperand::SourcePower
+                        | RuleOperand::SourceToughness
+                        | RuleOperand::HostPower
+                        | RuleOperand::HostToughness => None,
+                    })
+                    .collect(),
+                you: contribution.source_controller,
+            }),
             StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => Some(
                 vizier_content_magic::StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent,
             ),
             StaticOperation::CantActivateAbilities => Some(vizier_content_magic::StaticRestriction::CantActivateAbilities),
+            StaticOperation::Prohibited(act) => Some(vizier_content_magic::StaticRestriction::Prohibition {
+                act,
+                predicate: None,
+                words: Vec::new(),
+            }),
             StaticOperation::CantAttackUnlessOtherCreaturesAttack { minimum } => Some(
                 vizier_content_magic::StaticRestriction::CantAttackUnlessOtherCreaturesAttack {
                     minimum,
@@ -196,7 +356,13 @@ pub(crate) fn combat_participation_restrictions_for_player(
             ),
             _ => None,
         };
-        restrictions.extend(restriction);
+        // Every restriction keeps its guard. Ask it at this declaration; for
+        // a selected creature the guard's source can be its Aura.
+        if let Some(restriction) = restriction
+            && contribution.condition_holds(&mut query)?
+        {
+            restrictions.push(restriction);
+        }
     }
     if super::suspect::blocking_restriction(&mut query, object, &current)? {
         restrictions.push(vizier_content_magic::StaticRestriction::CantBlock);
@@ -210,15 +376,25 @@ pub(crate) fn cant_attack_source_controller(
     rules: &CharacteristicRules,
     object: ObjectId,
     defending_player: PlayerId,
+    planeswalker: bool,
 ) -> Result<bool, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation == StaticOperation::CantAttackSourceController
-                    && contribution.source_controller == defending_player
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantAttackSourceController
+                    | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
+            )
+        })?
+        .into_iter()
+        .any(|contribution| {
+            let forbids = contribution.operation
+                == StaticOperation::CantAttackSourceControllerOrPlaneswalkers
+                || (!planeswalker
+                    && contribution.operation == StaticOperation::CantAttackSourceController);
+            forbids && contribution.source_controller == defending_player
+        }),
     )
 }
 
@@ -230,14 +406,16 @@ pub(crate) fn cant_be_blocked_by_colors(
 ) -> Result<Vec<ManaColor>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .filter_map(|contribution| match contribution.operation {
-                StaticOperation::CantBeBlockedByColors(colors) => Some(colors),
-                _ => None,
-            })
-            .flatten()
-            .collect(),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::CantBeBlockedByColors(_))
+        })?
+        .into_iter()
+        .filter_map(|contribution| match contribution.operation {
+            StaticOperation::CantBeBlockedByColors(colors) => Some(colors),
+            _ => None,
+        })
+        .flatten()
+        .collect(),
     )
 }
 
@@ -247,25 +425,88 @@ pub(crate) fn targeting_restrictions(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<Vec<(StaticTargetingOrigin, TargetingRestriction)>, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .filter_map(|contribution| match contribution.operation {
-                StaticOperation::CantBeTargetedByPermanentTypes {
-                    origin,
-                    permanent_types,
-                } => Some((
-                    origin,
-                    TargetingRestriction::PermanentTypes(permanent_types),
-                )),
-                StaticOperation::CantBeTargetedByColor { origin, color } => {
-                    Some((origin, TargetingRestriction::SourceColor(color)))
-                }
-                _ => None,
-            })
-            .collect(),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantBeTargetedByPermanentTypes { .. }
+                    | StaticOperation::CantBeTargetedByColor { .. }
+            )
+        })?
+        .into_iter()
+        .filter_map(|contribution| match contribution.operation {
+            StaticOperation::CantBeTargetedByPermanentTypes {
+                origin,
+                permanent_types,
+            } => Some((
+                origin,
+                TargetingRestriction::PermanentTypes(permanent_types),
+            )),
+            StaticOperation::CantBeTargetedByColor { origin, color } => {
+                Some((origin, TargetingRestriction::SourceColor(color)))
+            }
+            _ => None,
+        })
+        .collect(),
     )
+}
+
+/// One rule that keeps the spells or abilities with described sources from
+/// targeting an object (rules 115.4 and 702.11b).
+pub(crate) struct DescribedTargeting {
+    pub by: vizier_rules::TargetedBy,
+    pub predicate: Option<vizier_rules::ObjectPredicate>,
+    pub words: Vec<String>,
+    /// The controller of the source of the rule.
+    pub you: PlayerId,
+}
+
+pub(crate) fn described_targeting_restrictions(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<Vec<DescribedTargeting>, CharacteristicError> {
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut found = Vec::new();
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        if !matches!(
+            contribution.operation,
+            StaticOperation::CantBeTargetedBy { .. }
+        ) || !contribution.condition_holds(&mut query)?
+        {
+            continue;
+        }
+        let you = contribution.source_controller;
+        if let StaticOperation::CantBeTargetedBy {
+            by,
+            predicate,
+            operands,
+        } = contribution.operation
+        {
+            let words = operands
+                .into_iter()
+                .filter_map(|operand| match operand {
+                    vizier_content_magic::RuleOperand::Word(word) => Some(word),
+                    vizier_content_magic::RuleOperand::You
+                    | vizier_content_magic::RuleOperand::SourcePower
+                    | vizier_content_magic::RuleOperand::SourceToughness
+                    | vizier_content_magic::RuleOperand::HostPower
+                    | vizier_content_magic::RuleOperand::HostToughness
+                    | vizier_content_magic::RuleOperand::Number(_) => None,
+                })
+                .collect();
+            found.push(DescribedTargeting {
+                by,
+                predicate,
+                words,
+                you,
+            });
+        }
+    }
+    Ok(found)
 }
 
 pub(crate) fn targeting_requires_combat_history(
@@ -276,12 +517,16 @@ pub(crate) fn targeting_requires_combat_history(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation
-                    == StaticOperation::CantBeTargetedBySpellsUnlessAttackedOrBlocked
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantBeTargetedBySpellsUnlessAttackedOrBlocked
+            )
+        })?
+        .into_iter()
+        .any(|contribution| {
+            contribution.operation == StaticOperation::CantBeTargetedBySpellsUnlessAttackedOrBlocked
+        }),
     )
 }
 
@@ -301,19 +546,21 @@ pub(crate) fn aura_attachment_prohibited(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_characteristics_shared(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                let StaticOperation::AuraAttachmentRestriction {
-                    source_attachment_exempt,
-                    preserve_existing,
-                } = contribution.operation
-                else {
-                    return false;
-                };
-                !(existing_attachment && preserve_existing
-                    || source_attachment_exempt && contribution.source == aura)
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::AuraAttachmentRestriction { .. })
+        })?
+        .into_iter()
+        .any(|contribution| {
+            let StaticOperation::AuraAttachmentRestriction {
+                source_attachment_exempt,
+                preserve_existing,
+            } = contribution.operation
+            else {
+                return false;
+            };
+            !(existing_attachment && preserve_existing
+                || source_attachment_exempt && contribution.source == aura)
+        }),
     )
 }
 
@@ -326,13 +573,18 @@ pub(crate) fn controller_change_to_other_player_prohibited(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.source_controller != new_controller
-                    && contribution.operation
-                        == StaticOperation::ControllerChangeToOtherPlayerRestriction
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::ControllerChangeToOtherPlayerRestriction
+            )
+        })?
+        .into_iter()
+        .any(|contribution| {
+            contribution.source_controller != new_controller
+                && contribution.operation
+                    == StaticOperation::ControllerChangeToOtherPlayerRestriction
+        }),
     )
 }
 
@@ -353,12 +605,16 @@ pub(crate) fn cant_attack_if_attacked_during_controllers_last_turn(
         return Ok(false);
     };
     Ok(Some(last_declared_turn) == previous_controller_turn
-        && matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation
-                    == StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
-            }))
+        && rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
+            )
+        })?
+        .into_iter()
+        .any(|contribution| {
+            contribution.operation == StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
+        }))
 }
 
 pub(crate) fn controller_cannot_cast_spells_with_permanent_type(
@@ -374,11 +630,65 @@ pub(crate) fn controller_cannot_cast_spells_with_permanent_type(
         return Ok(false);
     }
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation
-                    == StaticOperation::CantCastSpellsWithPermanentType(permanent_type)
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CantCastSpellsWithPermanentType(_)
+            )
+        })?
+        .into_iter()
+        .any(|contribution| {
+            contribution.operation
+                == StaticOperation::CantCastSpellsWithPermanentType(permanent_type)
+        }),
     )
+}
+
+/// A block rule over the shared predicate, with the inputs that its source
+/// gives now. A source or a host without the number counts as zero (rule
+/// 107.2). Work: one read for each input.
+fn described_block(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    (source, you): (ObjectId, PlayerId),
+    (act, predicate, operands): (
+        vizier_rules::ProhibitedAct,
+        &vizier_rules::ObjectPredicate,
+        &[RuleOperand],
+    ),
+) -> Result<vizier_content_magic::StaticRestriction, CharacteristicError> {
+    let numbers = |object: Option<ObjectId>| -> Result<(i64, i64), CharacteristicError> {
+        let Some(object) = object else {
+            return Ok((0, 0));
+        };
+        let current = derive_characteristics_shared(state, catalog, rules, object)?;
+        Ok((
+            current.power.map_or(0, vizier_core::CheckedI64::get),
+            current.toughness.map_or(0, vizier_core::CheckedI64::get),
+        ))
+    };
+    let host = || {
+        let game = state.objects().get(source)?.game;
+        state.attachment_host(game, source)
+    };
+    let operands = operands
+        .iter()
+        .map(|operand| {
+            Ok(match operand {
+                RuleOperand::Word(word) => BlockOperand::Word(word.clone()),
+                RuleOperand::You => BlockOperand::Player(you),
+                RuleOperand::SourcePower => BlockOperand::Number(numbers(Some(source))?.0),
+                RuleOperand::SourceToughness => BlockOperand::Number(numbers(Some(source))?.1),
+                RuleOperand::HostPower => BlockOperand::Number(numbers(host())?.0),
+                RuleOperand::HostToughness => BlockOperand::Number(numbers(host())?.1),
+                RuleOperand::Number(number) => BlockOperand::Number(*number),
+            })
+        })
+        .collect::<Result<Vec<_>, CharacteristicError>>()?;
+    Ok(vizier_content_magic::StaticRestriction::DescribedBlock {
+        act,
+        predicate: predicate.clone(),
+        operands,
+    })
 }

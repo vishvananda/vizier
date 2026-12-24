@@ -1,35 +1,10 @@
 use std::collections::BTreeSet;
 
-use crate::{AbilityAst, EffectSpec, PermanentType, TargetSpecPredicate, ZoneMoveDestination};
+use crate::EffectSpec;
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, IterationAuthority, Operation, Program,
     ProgramKind, QueryKind, Register, SelectorKind, ValueType,
 };
-
-pub(super) fn exile_artifact_group(count: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: count,
-                maximum: count,
-                predicate: TargetSpecPredicate::PermanentTypes(vec![PermanentType::Artifact]),
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(
-                ZoneMoveDestination::SharedRegion {
-                    region: vizier_rules::RegionKind::Exile,
-                    placement: crate::ZoneMovePlacement::Top,
-                }
-                .into(),
-            ))],
-            None,
-        ),
-        "spell.exile_multi_target_artifacts",
-        "zone.exile_target_set",
-    )
-}
 
 /// Lowers a fixed-size, distinct target set moving simultaneously to exile.
 pub(super) fn lower_fixed_target_set(spec: &crate::AbilitySpec) -> Option<Program> {

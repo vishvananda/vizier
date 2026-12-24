@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.vengeful-dead-pair";
+case = "When one of two Vengeful Dead dies, each of them triggers once, the other one for another Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Vengeful Dead"];
+covers = ["603.6c", "603.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "277c8ee9-0157-4e45-96ad-1b67716955ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "277c8ee9-0157-4e45-96ad-1b67716955ee" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $card;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

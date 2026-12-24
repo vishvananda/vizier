@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ISD.woodland-sleuth";
+case = "Woodland Sleuth returns nothing without a death and after a death returns one creature card at random from its controller graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Woodland Sleuth"];
+seed = 8;
+covers = ["603.4", "700.4", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "8bca5627-27c2-4d10-85c5-2451daa94c5d" as $card { owner = A; zone = hand; }
+  card oracle "8bca5627-27c2-4d10-85c5-2451daa94c5d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $old { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $bear;
+  A cast $second;
+}

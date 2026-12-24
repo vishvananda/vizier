@@ -114,6 +114,7 @@ fn cases() -> Vec<(Op, Vec<(usize, K)>)> {
             },
             vec![],
         ),
+        (Op::SetColorless { target_capture: 0 }, vec![(0, K::Object)]),
         (Op::BecomeAura, vec![]),
         (
             Op::RemoveAbility { ability_capture: 0 },
@@ -242,4 +243,18 @@ fn characteristic_capture_shape_keeps_shared_slots_and_rejects_hidden_extra_fiel
         Err(())
     );
     assert_eq!(visited, 1);
+}
+
+#[test]
+fn a_smaller_color_set_repeats_its_last_operand() {
+    let operation = Op::SetColors {
+        target_capture: 0,
+        color_captures: [1, 2, 2, 2, 2],
+    };
+    let values = vec![value(K::Object), value(K::Color), value(K::Color)];
+    assert_eq!(operation.validate_capture_shape(&values), Ok(()));
+    assert_eq!(
+        operation.validate_capture_shape(&values[..2]),
+        Err(CharacteristicError::MissingEffectCapture)
+    );
 }

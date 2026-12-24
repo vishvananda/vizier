@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.tapped_land_leaves_the_value";
+case = "A count of untapped permanents changes when a land is tapped for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "characteristic-defining-ability"];
+covers = ["106.12", "604.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "af4b67c5-53dc-4e4d-9ec4-fa51cc3cd49a" as $maraxus { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A cast $growth targeting $bears;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.condition_reads.discount_locked_at_payment";
+case = "A discount stays when the Wizard is sacrificed for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "condition-reads"];
+covers = ["601.2f", "601.2g", "601.2h"];
+
+state {
+  mana A = {};
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "2bd81743-84c8-43ec-86f5-68230036827b" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B hold;
+  A payment activate $altar sacrificing $wizard;
+  A payment activate $mountain;
+  A payment commit;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,323 @@
+//! What activating abilities costs, over the shared object predicate (rules
+//! 602.2b and 601.2f): whose abilities, which objects, which class, how much
+//! and the least total mana.
+//!
+//! The program is the adjustment of a spell cost with a marker: the predicate
+//! reads the object whose ability is activated, and the payer is the player
+//! who activates it.
+//!
+//! Work: linear in the atoms of the filter.
+
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{ActivationClass, ActivationSourceControl, SpellCostPayer};
+use vizier_rules::{Capability, Operation, Program, ProgramKind, RestrictionKind};
+
+use super::bindings::{Scope, SourceBinding};
+use super::context::{Lowered, Lowering, NodeCapability, Refused};
+use super::{chosen_filter, filter, player_rule, rule_change, vocabulary};
+
+/// The abilities that a filter names: their class and a description of their
+/// objects, as the atoms that must all hold.
+struct Named<'a> {
+    class: ActivationClass,
+    objects: Vec<&'a ir::ObjectFilter>,
+}
+
+fn all_of(filter: &ir::ObjectFilter) -> &[ir::ObjectFilter] {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts
+    } else {
+        std::slice::from_ref(filter)
+    }
+}
+
+fn class_atom(atom: &ir::ObjectFilter) -> Option<ActivationClass> {
+    if let ir::ObjectFilter::Not(inner) = atom
+        && matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::OnStack(ir::StackTrait::Mana)
+        )
+    {
+        Some(ActivationClass::Nonmana)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Equip))
+    ) {
+        Some(ActivationClass::Equip)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::Exhaust))
+    ) {
+        Some(ActivationClass::Exhaust)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::OnStack(ir::StackTrait::Keyword(ir::AbilityKeyword::PowerUp))
+    ) {
+        Some(ActivationClass::PowerUp)
+    } else {
+        None
+    }
+}
+
+/// `None` is a filter with an atom that this reader does not have.
+fn named(abilities: &ir::ObjectFilter) -> Option<Named<'_>> {
+    let mut named = Named {
+        class: ActivationClass::Any,
+        objects: Vec::new(),
+    };
+    let mut described = false;
+    for atom in all_of(abilities) {
+        if matches!(
+            atom,
+            ir::ObjectFilter::Any | ir::ObjectFilter::OnStack(ir::StackTrait::Activated)
+        ) {
+            continue;
+        }
+        if let Some(class) = class_atom(atom) {
+            if named.class != ActivationClass::Any {
+                return None;
+            }
+            named.class = class;
+        } else if let ir::ObjectFilter::AbilityOf(objects) = atom
+            && !described
+        {
+            described = true;
+            named.objects.extend(all_of(objects));
+        } else {
+            return None;
+        }
+    }
+    Some(named)
+}
+
+fn control_atom(atom: &ir::ObjectFilter) -> Option<ActivationSourceControl> {
+    if matches!(
+        atom,
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+    ) {
+        Some(ActivationSourceControl::You)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+            ir::PlayerRef::AbilityController
+        ))
+    ) {
+        Some(ActivationSourceControl::Opponent)
+    } else {
+        None
+    }
+}
+
+/// The program of one change. `objects` is a description of the objects,
+/// without the atom about their controller.
+struct Change<'a> {
+    payer: SpellCostPayer,
+    class: ActivationClass,
+    objects: &'a [&'a ir::ObjectFilter],
+    amount: u32,
+    increase: bool,
+    minimum: u32,
+}
+
+fn emit(
+    lowering: &mut Lowering,
+    change: &Change<'_>,
+    refuse: &dyn Fn(&mut Lowering) -> Refused,
+) -> Lowered<Program> {
+    // Cost modifiers are read from permanents (rule 611.3).
+    if !matches!(
+        lowering.zones.as_deref(),
+        None | Some([crate::AbilityZone::Battlefield])
+    ) {
+        return Err(refuse(lowering));
+    }
+    let mut control = ActivationSourceControl::Any;
+    let mut atoms = Vec::new();
+    for atom in change.objects {
+        if let Some(named) = control_atom(atom) {
+            if control != ActivationSourceControl::Any {
+                return Err(refuse(lowering));
+            }
+            control = named;
+        } else if matches!(atom, ir::ObjectFilter::SameObject(..)) {
+            // The attached permanent has its own restriction.
+            return Err(refuse(lowering));
+        } else if !matches!(
+            atom,
+            ir::ObjectFilter::Any
+                | ir::ObjectFilter::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
+        ) {
+            atoms.push((*atom).clone());
+        }
+    }
+    let described = if atoms.len() > 1 {
+        Some(ir::ObjectFilter::AllOf(atoms))
+    } else {
+        atoms.pop()
+    };
+    let mut scope = Scope::default();
+    scope.bindings.source = SourceBinding::Available;
+    let (predicate, inputs) = if let Some(described) = &described {
+        let reads = filter::Reads {
+            source: true,
+            card_subtypes: true,
+            ..filter::Reads::default()
+        };
+        let lowered = lowering.field("abilities", |lowering| {
+            filter::lower_reading(lowering, &mut scope, reads, described)
+        })?;
+        let readable = chosen_filter::static_inputs(&lowered.inputs)
+            && lowered
+                .predicate
+                .as_ref()
+                .is_none_or(vizier_content_magic::activation_source_predicate_is_supported);
+        if !readable {
+            return Err(refuse(lowering));
+        }
+        let inputs = filter::registers(lowering, &mut scope, lowered.inputs)?;
+        (lowered.predicate, inputs)
+    } else {
+        (None, Vec::new())
+    };
+    scope.emitter.require(Capability::CostCalculation);
+    scope.emitter.push(Operation::EmitSpellCostAdjustment {
+        payer: change.payer,
+        predicate,
+        inputs,
+        amount: change.amount,
+        increase: change.increase,
+    });
+    let operands = [
+        control.operand(),
+        change.class.operand(),
+        change.minimum.into(),
+    ]
+    .map(|operand| scope.emitter.constant(operand));
+    scope.emitter.push(Operation::EmitRestriction {
+        kind: RestrictionKind::ActivationCostAdjustment,
+        inputs: operands.to_vec(),
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// "Activated abilities of ... cost {N} less to activate" and the increases.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    abilities: &ir::ObjectFilter,
+    change: &ir::ActivationCostChange,
+    floor: Option<i64>,
+) -> Lowered<Program> {
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "ActivationCostChange",
+            change,
+            NodeCapability::Engine("no cost program states this change of an activation cost"),
+        )
+    };
+    let (amount, increase) = match change {
+        ir::ActivationCostChange::Increase(value) => {
+            (vocabulary::generic_mana_operand(value), true)
+        }
+        ir::ActivationCostChange::Reduce(value) => (player_rule::reduction_amount(value), false),
+        ir::ActivationCostChange::ReduceX { .. } | ir::ActivationCostChange::Additional(_) => {
+            (None, false)
+        }
+    };
+    let minimum = u32::try_from(floor.unwrap_or(0)).ok();
+    let (Some(payer), Some(named), Some(amount), Some(minimum)) = (
+        rule_change::caster(players),
+        named(abilities),
+        amount.filter(|amount| *amount > 0),
+        minimum,
+    ) else {
+        return Err(refuse(lowering));
+    };
+    if increase && floor.is_some() {
+        return Err(refuse(lowering));
+    }
+    let change = Change {
+        payer,
+        class: named.class,
+        objects: &named.objects,
+        amount,
+        increase,
+        minimum,
+    };
+    emit(lowering, &change, &refuse)
+}
+
+/// "Equip costs you pay cost {N} less" and "Cycling abilities you activate
+/// cost {N} less to activate": the cost of a keyword whose cost is that of an
+/// activated ability (rules 702.6a and 702.29a). `None` is another keyword or
+/// rule.
+pub(super) fn keyword_cost(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+) -> Option<Lowered<Program>> {
+    let ir::PlayerRule::KeywordCost {
+        keyword,
+        cards: ir::ObjectFilter::Any,
+        change,
+        per: None,
+        first_each_turn: false,
+    } = rule
+    else {
+        return None;
+    };
+    let class = match keyword {
+        ir::CostedKeyword::Equip => ActivationClass::Equip,
+        ir::CostedKeyword::Cycling => ActivationClass::Cycling,
+        ir::CostedKeyword::Adventure
+        | ir::CostedKeyword::Bestow
+        | ir::CostedKeyword::Blitz
+        | ir::CostedKeyword::Boast
+        | ir::CostedKeyword::Buyback
+        | ir::CostedKeyword::Crew
+        | ir::CostedKeyword::Dash
+        | ir::CostedKeyword::Echo
+        | ir::CostedKeyword::Flashback
+        | ir::CostedKeyword::Foretell
+        | ir::CostedKeyword::Morph
+        | ir::CostedKeyword::Mutate
+        | ir::CostedKeyword::Ninjutsu
+        | ir::CostedKeyword::Plot
+        | ir::CostedKeyword::PowerUp
+        | ir::CostedKeyword::Sneak
+        | ir::CostedKeyword::Suspend
+        | ir::CostedKeyword::TurnFaceUp
+        | ir::CostedKeyword::Unearth
+        | ir::CostedKeyword::Unlock
+        | ir::CostedKeyword::Warp => return None,
+    };
+    let (amount, increase) = match change {
+        ir::KeywordCostChange::Increase(value) => (vocabulary::generic_mana_operand(value), true),
+        // "cost {2} less" names the amount by a mana symbol or by a
+        // reduction symbol.
+        ir::KeywordCostChange::Reduce(value) => (
+            player_rule::reduction_amount(value)
+                .or_else(|| vocabulary::generic_mana_operand(value)),
+            false,
+        ),
+        ir::KeywordCostChange::Alternate(_) => return None,
+    };
+    let payer = rule_change::caster(players)?;
+    let amount = amount.filter(|amount| *amount > 0)?;
+    let change = Change {
+        payer,
+        class,
+        objects: &[],
+        amount,
+        increase,
+        minimum: 0,
+    };
+    let refuse = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "PlayerRule",
+            rule,
+            NodeCapability::Engine("a keyword cost change from outside the battlefield"),
+        )
+    };
+    Some(emit(lowering, &change, &refuse))
+}

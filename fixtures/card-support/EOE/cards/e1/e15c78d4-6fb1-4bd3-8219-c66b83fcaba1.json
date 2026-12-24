@@ -5,8 +5,15 @@
   "collector_numbers": [
     "166"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.EOE.vaultguard-trooper",
+    "set.EOE.vaultguard-trooper-decline",
+    "set.EOE.vaultguard-trooper-two-turns"
+  ]
 }

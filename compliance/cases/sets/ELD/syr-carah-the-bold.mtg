@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.syr-carah-the-bold";
+case = "Damage to a player from Syr Carah and from an instant of A exiles the top card to play; an instant of B does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Syr Carah, the Bold"];
+covers = ["603.2", "120.3a", "611.2a", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "c3da0550-b816-4aed-8174-ddde199b6589" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  A cast $first targeting B;
+  A play $second;
+  A pass priority;
+  B cast $theirs targeting A;
+}

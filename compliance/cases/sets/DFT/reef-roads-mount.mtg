@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.reef-roads-mount";
+case = "Reef Roads enters untapped when its controller has a Mount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Reef Roads"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32438050-5ae7-4c19-bcaf-5a07a673e0e0" as $card { owner = A; zone = hand; }
+  card oracle "6a1ad848-6fda-46dd-aad8-2f6a5c71a696" as $perm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A play $card;
+  A cast $u;
+}

@@ -1,0 +1,16 @@
+legal;
+A.counter["energy"] = 2;
+$c1.tapped = true;
+$c1.card_types = ["Artifact"];
+$c2.tapped = true;
+$theirs.tapped = true;
+$c3.tapped = true;
+$drawn.zone = A.hand;
+$rest.zone = A.library;
+A.cards_drawn = 1;
+$c4.tapped = false;
+$c4.card_types = ["Artifact", "Creature"];
+$card.card_types = ["Artifact", "Creature"];
+$p1.tapped = true;
+$p2.tapped = true;
+stack.objects = [];

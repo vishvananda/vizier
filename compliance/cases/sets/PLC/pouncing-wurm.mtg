@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLC.pouncing-wurm";
+case = "A kicked Pouncing Wurm has three counters and haste and attacks at once; an unkicked one has neither counter.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Pouncing Wurm"];
+covers = ["702.33a", "614.1c", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 8 };
+  mana B = {};
+  card oracle "3e299484-32e9-4646-9032-062d08a70bb9" as $kicked { owner = A; zone = hand; }
+  card oracle "3e299484-32e9-4646-9032-062d08a70bb9" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $kicked choosing { choice 0 = true; };
+  A attack [$kicked] at B;
+}

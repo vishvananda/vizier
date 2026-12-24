@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.idol-of-the-deep-king-damage";
+case = "Idol cast with flash in the turn of the opponent deals two damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Idol of the Deep King // Sovereign's Macuahuitl"];
+covers = ["702.8a", "603.6a", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e7ba349e-b9c1-4373-b79f-755688138b7c" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  B pass priority; A pass priority;
+}

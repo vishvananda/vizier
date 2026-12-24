@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TDM.host-of-the-hereafter";
+case = "Counters of its controller's dead creatures and of the dead Host go onto the chosen creature, and nothing moves for an opponent's or a counterless creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Host of the Hereafter"];
+covers = ["614.1c", "603.4", "603.10a", "122.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, green: 1, red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "3431338b-928a-47f2-bc2f-f3c5d8eda8d0" as $host { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $heir { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $donor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $host;
+  A cast $bolt1 targeting $donor;
+  A choose for $host choice 0 = [$heir];
+  A cast $bolt2 targeting $theirs;
+  A cast $shock targeting $bare;
+  A cast $murder targeting $host;
+  A choose for $host choice 0 = [$heir];
+  A pass priority;
+  B pass priority;
+}

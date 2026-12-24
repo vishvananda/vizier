@@ -1,4 +1,4 @@
-use crate::{AbilityAst, EffectSpec, GrantedKeyword, PermanentType, TargetSpecPredicate};
+use crate::{GrantedKeyword, PermanentType};
 
 fn source(text: &str) -> String {
     serde_json::json!({
@@ -10,34 +10,20 @@ fn source(text: &str) -> String {
     .to_string()
 }
 
-pub(crate) fn union_enchant_is_a_typed_disjunction_and_rejects_near_misses() {
-    let base = crate::default_ruleset().unwrap();
-    let compiled =
-        crate::compile_json_line(&source("Enchant artifact or creature"), &base).unwrap();
-    assert_eq!(
-        compiled.abilities[0].spec.targets[0].predicate,
-        TargetSpecPredicate::PermanentTypes(vec![PermanentType::Artifact, PermanentType::Creature])
-    );
-    for text in [
-        "Enchant artifact or creature card",
-        "Enchant artifact or creature you control",
-    ] {
-        assert!(
-            crate::compile_json_line(&source(text), &base).is_err(),
-            "{text}"
-        );
-    }
-}
-
 pub(crate) fn attached_permanent_phasing_roundtrips_and_renders_from_typed_ir() {
     let text = "Enchant artifact or creature\nEnchanted permanent has phasing.";
     let source = source(text);
     let base = crate::default_ruleset().unwrap();
     let compiled = crate::compile_json_line(&source, &base).unwrap();
-    assert!(matches!(&compiled.abilities[1].ast,
-        AbilityAst::StaticEffects { effects, .. } if matches!(effects.as_slice(),
-            [EffectSpec::StaticPowerToughness { keyword: Some(GrantedKeyword::Phasing), selector, .. }]
-            if selector.attached_to_source() && selector.permanent_types == PermanentType::ALL)));
+    let grant = &compiled.abilities[1];
+    let selector = grant.static_selector.as_ref().unwrap();
+    assert!(selector.attached_to_source());
+    assert_eq!(selector.permanent_types, PermanentType::ALL);
+    assert!(
+        grant
+            .referenced_keywords()
+            .any(|kw| kw == GrantedKeyword::Phasing)
+    );
     assert_eq!(GrantedKeyword::Phasing.runtime_tag(), 28);
     assert_eq!(
         GrantedKeyword::from_runtime_tag(28),

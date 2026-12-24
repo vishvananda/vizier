@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOE.hylderblade-still";
+case = "Hylderblade does not move at your end step when nothing left the battlefield and no spell was warped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Hylderblade"];
+covers = ["603.4", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "64ca59b8-6e90-46c8-8047-6172b9c84226" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $one;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+}

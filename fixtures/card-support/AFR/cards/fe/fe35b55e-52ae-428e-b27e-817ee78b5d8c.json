@@ -6,8 +6,19 @@
     "113",
     "314"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.AFR.manticore",
+    "set.AFR.manticore-flying",
+    "set.AFR.manticore-flying-legal",
+    "set.AFR.manticore-own",
+    "set.AFR.manticore-own-legal",
+    "set.AFR.manticore-undamaged",
+    "set.AFR.manticore-undamaged-legal"
+  ]
 }

@@ -33,9 +33,13 @@ fn eligible(
     predicate: &TargetPredicate,
     object: ObjectId,
 ) -> bool {
-    // The admitted source symbol is {Q}, so the same object cannot pay
-    // one of the separate untaps in addition to paying its source symbol.
-    subject.object() != object
+    // {Q} untaps the source and {T} taps it, so a source that pays either
+    // symbol does not also pay one of the separate untaps.
+    let source_pays_symbol = engine
+        .ability_for_subject(subject)
+        .and_then(|ability| ability.activation.as_ref())
+        .is_some_and(|cost| cost.source_symbol_tap_state().is_some());
+    (!source_pays_symbol || subject.object() != object)
         && !engine.selected_mana_activation_disposes(object)
         && engine.sacrifice_cost_object_matches(player, subject, predicate, object)
 }

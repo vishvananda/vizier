@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.C13.selesnya-charm";
+case = "Selesnya Charm exiles a power five creature, makes a vigilant white Knight, and gives a creature +2/+2 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Selesnya Charm"];
+covers = ["700.2", "702.19b", "702.20b", "111.4", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, white: 3 };
+  mana B = {};
+  card oracle "a1a49639-bcc4-4522-8862-c9fb13d40880" as $exile { owner = A; zone = hand; }
+  card oracle "a1a49639-bcc4-4522-8862-c9fb13d40880" as $knight { owner = A; zone = hand; }
+  card oracle "a1a49639-bcc4-4522-8862-c9fb13d40880" as $pump { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $exile choosing { mode_group 1 = [mode 2]; target_group 1 = [$pede]; };
+  A cast $knight choosing { mode_group 1 = [mode 3]; };
+  A cast $pump choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  A attack [$bear, $created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$hero -> $bear];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $bear = [$hero: 2, B: 2];
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.number_readers.token_count_of_creature_cards_in_own_graveyard";
+case = "Spider Spawning creates a Spider for each creature card in its controller's graveyard only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-token-count-of-creature-cards-in-own-graveyard"];
+covers = ["404.1", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "da113cc9-bb2b-4af4-9c43-32c165b87363" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $zombie { owner = A; zone = graveyard; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $opposing { owner = B; zone = graveyard; }
+  mana A = { green: 1, colorless: 4 };
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

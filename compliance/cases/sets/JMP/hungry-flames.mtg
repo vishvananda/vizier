@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.hungry-flames";
+case = "Hungry Flames deals 3 damage to a creature and 2 to a player, and a second copy does the same with a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Hungry Flames"];
+covers = ["115.1a", "120.3a", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  card oracle "a2c00788-14e7-4ab5-8c71-2a176621a177" as $card { owner = A; zone = hand; }
+  card oracle "a2c00788-14e7-4ab5-8c71-2a176621a177" as $copy { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 7}; owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$one]; target_group 2 = [B]; };
+  A cast $copy choosing { target_group 1 = [$two]; target_group 2 = [$walker]; };
+}

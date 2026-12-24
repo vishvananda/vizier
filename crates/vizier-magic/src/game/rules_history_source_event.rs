@@ -4,7 +4,7 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::recipient::history::MAX_HISTORY_RECORDS;
-use crate::state::{CauseRef, CommittedEvent, MagicEventKind, RulesSource};
+use crate::state::{CauseRef, CommittedEvent, MagicEventKind, PerformedKeywordAction, RulesSource};
 
 pub(super) fn source_for_marker(
     events: &[CommittedEvent],
@@ -52,11 +52,20 @@ fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::ZoneChanged(_) => true,
         MagicEventKind::TurnChanged { before, after, .. } => before.turn != after.turn,
-        MagicEventKind::LifeChanged { before, after, .. } => after > before,
+        MagicEventKind::LifeChanged { before, after, .. } => after != before,
+        MagicEventKind::PermanentChanged { before, after, .. } => {
+            super::filtered_history::declares_attacker(before, after)
+        }
+        MagicEventKind::KeywordActionPerformed { action, .. } => match action {
+            PerformedKeywordAction::Scry => true,
+            PerformedKeywordAction::Proliferate
+            | PerformedKeywordAction::RollDie
+            | PerformedKeywordAction::RingTempts => false,
+        },
+        MagicEventKind::Surveilled { requested, .. } => *requested > 0,
         MagicEventKind::DungeonProgressChanged { .. }
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
-        | MagicEventKind::Surveilled { .. }
         | MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::RoomDoorsUnlocked { .. }
         | MagicEventKind::OpeningHandChanged { .. }
@@ -80,7 +89,6 @@ fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::ObjectDesignationsChanged { .. }
         | MagicEventKind::ParticipationChanged { .. }
         | MagicEventKind::TeamParticipationChanged { .. }
-        | MagicEventKind::PermanentChanged { .. }
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOC.soul-of-windgrace-attack";
+case = "Soul of Windgrace attacks and returns a land card of its controller tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Soul of Windgrace"];
+covers = ["508.3a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2d73a3bd-f052-4f48-9a72-12db03e27249" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $own { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $own;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.scenario_faults.choice_after_continuous_mode";
+case = "A later mode asks for a creature after an earlier mode created a continuous effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["608.2c", "702.12b", "702.172a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 2 };
+  card oracle "7e7ec3d6-a84f-4cc3-93f4-4d181d41e126" as $showdown { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $chosen { owner = A; controller = A; zone = battlefield; }
+  card oracle "e6d13c0d-23ed-41f5-a726-f18d4bb44c9a" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $showdown choosing { mode_group 1 = [mode 1, mode 2]; };
+  A choose for $showdown choice 0 = $chosen;
+  A cast $first targeting $chosen;
+  A cast $second targeting $other;
+}

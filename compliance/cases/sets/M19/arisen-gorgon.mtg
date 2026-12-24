@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M19.arisen-gorgon";
+case = "It has deathtouch only for the player who controls a Liliana planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Arisen Gorgon"];
+covers = ["611.3a", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69858691-1190-4454-af0a-87c2ac4ab6ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a6c05941-2cfb-4dac-a7c0-ab808187eb7c" as $liliana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69858691-1190-4454-af0a-87c2ac4ab6ec" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "1a7e0e55-41c3-4fd8-b718-55b59b5cab90" as $specter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card, $theirs -> $attacker];
+}

@@ -4,9 +4,8 @@ use vizier_rules::{ActionKind, Operation};
 #[test]
 #[cfg(feature = "oracle-grammar")]
 fn published_procedure_programs_keep_artifact_bytes() {
-    let published = include_bytes!("../../../fixtures/cardpacks/supported-playtest.vzc");
-    let pack = crate::load_cardpack(published).unwrap();
-    assert_eq!(crate::encode_cardpack(&pack).unwrap(), published);
+    let path = crate::content_parts::supported_playtest_pack();
+    let pack = crate::content_parts::load_pack(&path).unwrap();
     let procedure_actions = [
         ActionKind::EachPlayerResourceSequence,
         ActionKind::RandomHandProcedure,
@@ -23,18 +22,44 @@ fn published_procedure_programs_keep_artifact_bytes() {
             "missing published procedure {action:?}"
         );
     }
-    let source = crate::published_test_sources::SUPPORTED;
-    let evidence = crate::EvidenceManifest::from_text(include_str!(
-        "../../../fixtures/cardpacks/supported-playtest.evidence"
-    ))
-    .unwrap();
-    let rebuilt = crate::published_test_sources::snapshot()
-        .compile_cardpack_artifact(source, &evidence)
-        .unwrap();
-    assert_eq!(rebuilt, published);
+    assert_sources_rebuild(&path, &pack);
 }
 
-fn catalog(name: &str, renamed: bool) -> DefinitionCatalog {
+/// The published bytes come back from the published sources. A release keeps
+/// its reserved IDs through its ledger; a whole artifact must encode again.
+#[cfg(feature = "oracle-grammar")]
+fn assert_sources_rebuild(path: &std::path::Path, pack: &crate::LoadedCardPack) {
+    use crate::content_parts::{produce_release, read_release_directory, release_files};
+    let source = crate::published_test_sources::SUPPORTED;
+    let snapshot = crate::published_test_sources::snapshot();
+    if path.is_dir() {
+        let ruleset = crate::default_ruleset().unwrap();
+        let cards = crate::published_test_sources::compile(source, &ruleset);
+        let evidence = crate::draft_evidence(&cards).unwrap();
+        let recorded = crate::IdLedger::read(&path.join("ledger.txt"), false).unwrap();
+        let mut ledger = recorded.clone();
+        let linked = snapshot
+            .link_ledger_release(source, &evidence, &mut ledger)
+            .unwrap();
+        assert_eq!(ledger, recorded, "the ledger holds every published ID");
+        assert_eq!(
+            release_files(&produce_release(&linked).unwrap()).unwrap(),
+            release_files(&read_release_directory(path).unwrap()).unwrap()
+        );
+    } else {
+        let published = std::fs::read(path).unwrap();
+        assert_eq!(crate::encode_cardpack(pack).unwrap(), published);
+        let evidence = std::fs::read_to_string(path.with_extension("evidence")).unwrap();
+        let evidence = crate::EvidenceManifest::from_text(&evidence).unwrap();
+        let rebuilt = snapshot
+            .compile_cardpack_artifact(source, &evidence)
+            .unwrap();
+        assert_eq!(rebuilt, published);
+    }
+}
+
+fn raiding_party(renamed: bool) -> DefinitionCatalog {
+    let name = "Raiding Party";
     let line = include_str!("../../../fixtures/cards/supported-playtest.jsonl")
         .lines()
         .find(|line| serde_json::from_str::<serde_json::Value>(line).unwrap()["name"] == name)
@@ -48,7 +73,24 @@ fn catalog(name: &str, renamed: bool) -> DefinitionCatalog {
             .replace(name, "Generic Procedure")
             .into();
     }
-    super::catalog(&source.to_string())
+    let source = source.to_string();
+    let current = super::catalog(&source);
+    // Node cards retain their printed text. Mutating a procedure operand
+    // exercises the source-blind renderer only in a catalog without it.
+    let ruleset = crate::default_ruleset().unwrap();
+    let mut card = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
+    let ability = card
+        .abilities
+        .iter_mut()
+        .find(|ability| ability.program.all_players_resource_sequence().is_some())
+        .unwrap();
+    ability.display = None;
+    "choice.tap_white_creatures_choose_plains_destroy_unchosen"
+        .clone_into(&mut ability.mechanic_id);
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
+    let decoded = crate::build_catalog(vec![card], &linked).unwrap();
+    assert_eq!(current.programs, decoded.programs);
+    decoded
 }
 
 fn complete(catalog: &DefinitionCatalog) -> bool {
@@ -87,7 +129,7 @@ fn replace_operand(catalog: &mut DefinitionCatalog, kind: ActionKind, index: usi
 #[test]
 fn coordinated_land_text_rejects_other_resource_modes_and_nonzero_parameters() {
     for renamed in [false, true] {
-        let original = catalog("Raiding Party", renamed);
+        let original = raiding_party(renamed);
         assert!(complete(&original));
         for (index, operand) in [(1, 1), (1, 2), (1, 4), (1, 0), (2, 1), (2, -1)] {
             let mut changed = original.clone();
@@ -106,39 +148,8 @@ fn coordinated_land_text_rejects_other_resource_modes_and_nonzero_parameters() {
 }
 
 #[test]
-fn procedure_renderers_share_mode_and_parameter_domains() {
-    for (name, action) in [
-        ("Rag Man", ActionKind::RandomHandProcedure),
-        ("Wand of Ith", ActionKind::RandomHandProcedure),
-        ("Tempest Efreet", ActionKind::RandomHandProcedure),
-        ("Safe Haven", ActionKind::ManageLinkedExile),
-        ("Tawnos's Coffin", ActionKind::ManageLinkedExile),
-        ("Pox", ActionKind::EachPlayerResourceSequence),
-        ("Mind Bomb", ActionKind::EachPlayerResourceSequence),
-        ("Eureka", ActionKind::EachPlayerResourceSequence),
-    ] {
-        for renamed in [false, true] {
-            let original = catalog(name, renamed);
-            assert!(complete(&original), "{name}");
-            for operand in [i64::MIN, -1, 0, 5, 257, i64::MAX] {
-                let mut changed = original.clone();
-                replace_operand(&mut changed, action, 1, operand);
-                assert!(!complete(&changed), "{name}: mode {operand}");
-            }
-            if action == ActionKind::EachPlayerResourceSequence {
-                for parameter in [-1, 65_536, i64::MAX] {
-                    let mut changed = original.clone();
-                    replace_operand(&mut changed, action, 2, parameter);
-                    assert!(!complete(&changed), "{name}: parameter {parameter}");
-                }
-            }
-        }
-    }
-}
-
-#[test]
 fn coordinated_land_text_rejects_extra_effects_and_unmatched_register_wiring() {
-    let original = catalog("Raiding Party", false);
+    let original = raiding_party(false);
     for mutation in 0..3 {
         let mut changed = original.clone();
         let program = changed

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FUT.vedalken-aethermage";
+case = "Vedalken Aethermage flashes in to return a Sliver to its owner and another copy wizardcycles for a Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Vedalken Aethermage"];
+covers = ["702.8a", "603.6a", "702.29e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "271b37b6-b60b-4687-bd82-ecacf3b66cb3" as $card { owner = A; zone = hand; }
+  card oracle "271b37b6-b60b-4687-bd82-ecacf3b66cb3" as $cyc { owner = A; zone = hand; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $s;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $cyc ability printed 3;
+  A choose for $cyc choice 0 = $wiz;
+}

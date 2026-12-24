@@ -1,8 +1,8 @@
 //! Links are scoped to the crafted battlefield incarnation and exact exiled
 //! card incarnations. Tokens, departed materials, and blinked hosts do not count.
 use super::{
-    CharacteristicError, CharacteristicRules, MagicState, ObjectReference, ObjectRole, TypedValue,
-    ZoneKind, derive_characteristics,
+    CharacteristicError, CharacteristicRules, MagicState, ObjectReference, ObjectRole,
+    derive_characteristics,
 };
 use vizier_content_magic::{ColorSet, DefinitionCatalog};
 use vizier_core::ObjectId;
@@ -32,45 +32,13 @@ pub(crate) fn cards(state: &MagicState, source: ObjectId) -> Vec<ObjectId> {
 /// that has since left the battlefield.  A returning host and a material that
 /// leaves exile are new objects and must not inherit the old link.
 pub(crate) fn cards_for_reference(state: &MagicState, source: &ObjectReference) -> Vec<ObjectId> {
-    let host = match source {
-        ObjectReference::Live(object) => state.objects().get(*object),
-        ObjectReference::LastKnown(id) => {
-            state.last_known.get(*id).map(|snapshot| &snapshot.object)
-        }
-    };
-    let Some(host) = host else {
+    let Some(host) = super::exile_record::holder(state, source) else {
         return Vec::new();
     };
     if !matches!(host.role, ObjectRole::Permanent(_)) {
         return Vec::new();
     }
-    let mut cards = Vec::new();
-    for designation in &host.designations {
-        if designation.kind != MATERIAL_DESIGNATION {
-            continue;
-        }
-        let TypedValue::Object(ObjectReference::Live(material)) = designation.value else {
-            continue;
-        };
-        let Some(object) = state.objects().get(material) else {
-            continue;
-        };
-        if object.game != host.game
-            || object.is_token()
-            || !matches!(object.role, ObjectRole::ZoneCard)
-            || !state.instances.get(host.game).is_some_and(|game| {
-                game.regions
-                    .get(object.location.region)
-                    .is_some_and(|region| region.kind == ZoneKind::Exile)
-            })
-        {
-            continue;
-        }
-        cards.push(material);
-    }
-    cards.sort_unstable();
-    cards.dedup();
-    cards
+    super::exile_record::members(state, host, |kind| kind == MATERIAL_DESIGNATION)
 }
 
 /// Current creature cards among the exact still-exiled craft materials.  The

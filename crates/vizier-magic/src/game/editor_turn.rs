@@ -111,7 +111,7 @@ pub(super) fn apply(
     }
     let mut events = Vec::new();
     let transition = engine.push_turn_transition(&mut events, before, after.clone());
-    events.extend(engine.duration_expiration_mutations(&transition));
+    engine.append_duration_expirations(&engine.state, &transition, &mut events);
     expire_player_designations(engine, &transition, &mut events)?;
     if history == EditorTurnHistory::NewTurn {
         engine.reset_turn_facts(after.turn, &mut events);
@@ -123,6 +123,7 @@ pub(super) fn apply(
             &engine.pack,
             &engine.characteristic_rules,
             turn_event,
+            false,
         )
         .map_err(|_| PositionEditError::InvalidPosition)?;
         events.extend(history);
@@ -299,16 +300,19 @@ fn empty_combat(
         attacking_players: vec![player],
         defending_players: defenders,
         player_attacks: std::collections::BTreeSet::new(),
+        declared_defenders: std::collections::BTreeSet::new(),
         had_attackers: false,
         stage,
         attackers: Vec::new(),
         blockers: Vec::new(),
-        damage_step: damage.map(|kind| DamageStepState {
-            kind,
-            assignment_phase: crate::state::DamageAssignmentPhase::default(),
-            first_step_occurred: kind == DamageStepKind::FirstStrike,
-            first_step_non_strikers: Vec::new(),
-            assignments: Vec::new(),
+        damage_step: damage.map(|kind| {
+            Box::new(DamageStepState {
+                kind,
+                assignment_phase: crate::state::DamageAssignmentPhase::default(),
+                first_step_occurred: kind == DamageStepKind::FirstStrike,
+                first_step_non_strikers: Vec::new(),
+                assignments: Vec::new(),
+            })
         }),
     }))
 }

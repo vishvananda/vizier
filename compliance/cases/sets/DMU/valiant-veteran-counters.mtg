@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DMU.valiant-veteran-counters";
+case = "From the graveyard it is exiled to put one +1/+1 counter on each Soldier of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Valiant Veteran"];
+covers = ["602.2b", "113.6m", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ba21f18e-ee65-4c10-92c9-b9fb41510eba" as $card { owner = A; zone = graveyard;  }
+  card oracle "ba21f18e-ee65-4c10-92c9-b9fb41510eba" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

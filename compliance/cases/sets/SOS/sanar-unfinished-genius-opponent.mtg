@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.sanar-unfinished-genius-opponent";
+case = "An instant of the opponent does not allow the Treasure ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Sanar, Unfinished Genius // Wild Idea"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "a8c44bd9-6470-47d7-934f-77c76a44a984" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $theirs targeting A;
+  A activate $card ability printed 2;
+}

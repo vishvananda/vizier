@@ -78,6 +78,19 @@ pub(super) fn selection(
                             .ok_or(SimulationError::InvalidObservation)
                     })
                     .collect::<Result<_, _>>()?,
+                counters: payment
+                    .counters
+                    .into_iter()
+                    .map(|pick| {
+                        Ok(super::SemanticCounterOffer {
+                            object: handles
+                                .get(&pick.object)
+                                .copied()
+                                .ok_or(SimulationError::InvalidObservation)?,
+                            kind: pick.kind,
+                        })
+                    })
+                    .collect::<Result<_, SimulationError>>()?,
             })
         })
         .collect()

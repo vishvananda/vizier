@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.gregor-shrewd-magistrate";
+case = "Gregor deals combat damage with power four and its controller draws four cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Gregor, Shrewd Magistrate"];
+covers = ["510.1b", "603.2", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0b64da77-ca1c-427b-b48b-b919f0fe08e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $strength { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $c1; }
+}
+
+actions {
+  A activate $strength ability printed 1 targeting $card;
+  A attack [$card] at B;
+}

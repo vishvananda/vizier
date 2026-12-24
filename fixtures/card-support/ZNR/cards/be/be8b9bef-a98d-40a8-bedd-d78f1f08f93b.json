@@ -5,8 +5,17 @@
   "collector_numbers": [
     "70"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.ZNR.merfolk-windrobber",
+    "set.ZNR.merfolk-windrobber-block",
+    "set.ZNR.merfolk-windrobber-eight",
+    "set.ZNR.merfolk-windrobber-noblock",
+    "set.ZNR.merfolk-windrobber-seven"
+  ]
 }

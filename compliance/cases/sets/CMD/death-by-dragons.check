@@ -1,0 +1,10 @@
+legal;
+battlefield.objects = [$fervor, $bear, $created_token_1];
+$created_token_1.controller = A;
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dragon"];
+$created_token_1.power = 5;
+$created_token_1.toughness = 5;
+B.life = 15;
+$card.zone = A.graveyard;

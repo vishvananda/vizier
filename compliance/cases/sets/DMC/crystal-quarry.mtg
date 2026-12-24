@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMC.crystal-quarry";
+case = "The second ability with 5 mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Crystal Quarry"];
+covers = ["106.1b", "605.1a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "ca68648f-fe3a-4770-9842-a3dc2310f099" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

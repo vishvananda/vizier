@@ -5,8 +5,16 @@
   "collector_numbers": [
     "430"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.source-pump.expires"
+  ],
+  "set_cases": [
+    "set.SLD.aisha-of-sparks-and-smoke-allowed",
+    "set.SLD.aisha-of-sparks-and-smoke-big",
+    "set.SLD.aisha-of-sparks-and-smoke-small",
+    "set.SLD.aisha-of-sparks-and-smoke-strike"
+  ]
 }

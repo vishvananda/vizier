@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cost_branches.waterbend_form_paid";
+case = "The paid waterbend form gains life for each creature that dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost", "waterbend"];
+covers = ["601.2b", "601.2f", "701.67a", "603.7b"];
+
+state {
+  mana A = { black: 2, colorless: 5 };
+  card oracle "7d3a0216-871b-4c1b-adb1-de99b832f577" as $ruin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $ruin choosing { mode_group 1 = [mode 2]; };
+  A choose for $ruin choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

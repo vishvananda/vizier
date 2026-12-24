@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AER.greenbelt-rampager";
+case = "Greenbelt Rampager returns twice for want of energy, then pays two energy and stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Greenbelt Rampager"];
+covers = ["603.6a", "107.14", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "c63a17b8-d183-48c7-bb04-edbfffba1e03" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $card;
+  A cast $card;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_kinds.shield_order",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.C14.ezuri-renegade-leader",
+    "set.C14.ezuri-renegade-leader-other",
+    "set.C14.ezuri-renegade-leader-self"
+  ]
 }

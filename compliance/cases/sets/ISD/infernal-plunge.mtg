@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ISD.infernal-plunge";
+case = "Infernal Plunge sacrifices one creature and adds three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Infernal Plunge"];
+covers = ["601.2b", "601.2h", "701.21a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "0b67dff0-5bb7-44fe-a72b-d3b1a6c0ee72" as $card { owner = A; zone = hand; }
+  card oracle "326d9b5c-ac04-45b5-9a8c-a9be7d8cca1b" as $p { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $a; };
+  A cast $p;
+}

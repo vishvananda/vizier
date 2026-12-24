@@ -1,46 +1,4 @@
 //! Per-creature attack observations reuse the subject-controller life-change effect.
-use crate::{
-    AbilityAst, AbilityZone, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerEffect,
-    TriggerEventKind, TriggerPlayer, TriggerSpec, TriggerSubject, ZoneChangeReasonFilter,
-};
-
-pub(crate) fn attacker_loses_life(amount: i64) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(TriggerSpec {
-                event: TriggerEventKind::AttackersDeclared,
-                additional_events: Vec::new(),
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: None,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::Any,
-                exclude_source: false,
-                subject: TriggerSubject::AttackerAgainstController,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            }),
-            active_zones: vec![AbilityZone::Battlefield],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![EffectSpec::TriggerPlayerChange {
-                effect: TriggerEffect::LoseLife {
-                    player: TriggerPlayer::SubjectController,
-                    amount,
-                },
-            }],
-            duration: None,
-        },
-        "trigger.attacked_controller_life_loss",
-        "trigger.attacked_controller_life_loss",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.BLB.knightfisher";
+case = "Only another nontoken Bird of the controller makes a Fish: not Knightfisher itself, a Bird token, an Elf or a Bird of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Knightfisher"];
+covers = ["603.2", "603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3, white: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "cb2d222c-df42-41a7-a517-0a41e47a4280" as $card { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; zone = hand; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $egg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $theirs { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw; }
+}
+
+actions {
+  A cast $card;
+  A cast $hawk;
+  A cast $bolt targeting $egg;
+  A cast $elf;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CON.grixis-slavedriver";
+case = "An unearthed Slavedriver attacks, is exiled at the end step and that leaving creates a black Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Grixis Slavedriver"];
+covers = ["702.84a", "603.6c", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9087928a-4732-4661-b3ed-d0b1ea06edf6" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

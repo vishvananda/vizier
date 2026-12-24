@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CSP.rimewind-taskmage";
+case = "With four snow permanents one Taskmage taps a permanent and another one untaps a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Rimewind Taskmage"];
+covers = ["602.5b", "701.26a", "701.26b", "205.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 }; mana B = {};
+  card oracle "f5d9248e-9cff-4f80-b6ed-7d368099e97b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f5d9248e-9cff-4f80-b6ed-7d368099e97b" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = tap;
+  A activate $card2 ability printed 1 targeting $crab hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = untap;
+}

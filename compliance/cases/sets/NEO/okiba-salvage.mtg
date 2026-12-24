@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.okiba-salvage";
+case = "Okiba Salvage gives no counters without an artifact, and two counters to a returned Vehicle that is itself the artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Okiba Salvage"];
+covers = ["608.2c", "301.7", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  mana B = {};
+  card oracle "142409ce-1187-4554-bc07-6432c4d22dbc" as $first { owner = A; zone = hand; }
+  card oracle "142409ce-1187-4554-bc07-6432c4d22dbc" as $card { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $first targeting $bear;
+  A cast $card targeting $ship;
+}

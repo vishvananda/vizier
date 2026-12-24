@@ -1,6 +1,6 @@
 //! Planning for effects deferred until a proposed object reaches its region.
 
-use crate::state::{EvaluatedProposal, EvaluatedZoneMove};
+use crate::state::{EffectState, EvaluatedProposal, EvaluatedZoneMove};
 
 use super::command::{ConditionalZoneMoveFollowup, ConditionalZoneMovePlan};
 use super::evaluator::ProgramEffect;
@@ -8,10 +8,12 @@ use super::{EngineFault, MagicEngine};
 
 fn plan(
     engine: &MagicEngine,
+    arrivals: &[EffectState],
     movement: &EvaluatedZoneMove,
     effects: Vec<EvaluatedProposal>,
 ) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
-    let Some(request) = super::zone_move::plan_evaluated(engine, movement)? else {
+    let Some(request) = super::entry_effects::plan_move(engine.rules_query(), arrivals, movement)?
+    else {
         return Ok(None);
     };
     let mut then = Vec::new();
@@ -20,16 +22,21 @@ fn plan(
             EvaluatedProposal::Damage { .. }
             | EvaluatedProposal::DamageBatch { .. }
             | EvaluatedProposal::CounterChange { .. }
-            | EvaluatedProposal::CounterChangeBatch { .. } => {
+            | EvaluatedProposal::CounterChangeBatch { .. }
+            | EvaluatedProposal::LifeChange { .. }
+            | EvaluatedProposal::CreateToken(_) => {
                 return Err(EngineFault::InvalidResolutionEffect);
             }
             EvaluatedProposal::ZoneMove(movement) => {
-                if let Some(request) = super::zone_move::plan_evaluated(engine, &movement)? {
+                if let Some(request) =
+                    super::entry_effects::plan_move(engine.rules_query(), arrivals, &movement)?
+                {
                     then.push(ConditionalZoneMoveFollowup::ZoneChanges(vec![request]));
                 }
             }
             EvaluatedProposal::ZoneMoveBatch { moves } => {
-                let requests = super::zone_move::plan_batch(engine, moves)?;
+                let requests =
+                    super::entry_effects::plan_batch(engine.rules_query(), arrivals, moves)?;
                 if !requests.is_empty() {
                     then.push(ConditionalZoneMoveFollowup::ZoneChanges(requests));
                 }
@@ -50,10 +57,11 @@ fn plan(
 
 pub(super) fn plan_effect(
     engine: &MagicEngine,
+    arrivals: &[EffectState],
     effect: &ProgramEffect,
 ) -> Result<Option<ConditionalZoneMovePlan>, EngineFault> {
     let ProgramEffect::ZoneMoveThen { movement, effects } = effect else {
         unreachable!("conditional zone-move effect dispatcher")
     };
-    plan(engine, movement, effects.clone())
+    plan(engine, arrivals, movement, effects.clone())
 }

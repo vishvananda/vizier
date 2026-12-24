@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.prohibit.cant_lose_concede";
+case = "Platinum Angel does not stop its controller from conceding";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-cant-lose-concede"];
+covers = ["104.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "b148578c-c0bf-4785-b97c-4b6f83028008" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  checkpoint;
+  B concede;
+}

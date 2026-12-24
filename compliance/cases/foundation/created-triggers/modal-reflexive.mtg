@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.created_triggers.modal_reflexive";
+case = "Voltstorm Angel chooses the mode of its reflexive trigger after the energy was paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-triggers", "persistence:created-triggers-modal-reflexive"];
+covers = ["603.12", "603.3c", "700.2b"];
+
+state {
+  player A { life = 20; counters = {"energy": 2}; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "836609f7-48b8-47b0-9af6-94150b048251" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $angel choice 0 = 1;
+  A choose for $angel choice 0 = 2;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

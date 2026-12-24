@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RNA.basilica-bell-haunt";
+case = "When Bell-Haunt enters the opponent discards one card and its controller gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Basilica Bell-Haunt"];
+covers = ["603.6a", "701.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2 };
+  mana B = {};
+  card oracle "796dc53d-5a0d-4d19-9fa4-f474a9d96041" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $own { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $lost { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $kept { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$lost];
+}

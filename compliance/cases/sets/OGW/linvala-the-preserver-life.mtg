@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OGW.linvala-the-preserver-life";
+case = "With more life but not more creatures across the table, Linvala gains five life and makes no Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Linvala, the Preserver"];
+covers = ["603.4", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 10; }
+  player B { life = 20; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "64f5689d-504d-40e9-bdb5-36dcefd257e2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

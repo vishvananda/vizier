@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.lattice-blade-mantis";
+case = "An attacking Mantis that removes an oil counter untaps and gets one bigger, and one whose controller declines does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Lattice-Blade Mantis"];
+covers = ["614.1c", "508.1m", "608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4 };
+  mana B = {};
+  card oracle "6755a7af-5b55-4245-a777-27e69979479b" as $card { owner = A; zone = hand; }
+  card oracle "6755a7af-5b55-4245-a777-27e69979479b" as $pays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+  card oracle "6755a7af-5b55-4245-a777-27e69979479b" as $keeps { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+}
+
+actions {
+  A cast $card;
+  A attack [$pays, $keeps] at B hold;
+  A choose for $pays choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

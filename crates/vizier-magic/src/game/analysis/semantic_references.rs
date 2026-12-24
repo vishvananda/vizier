@@ -78,7 +78,7 @@ pub use destruction_protection_choice::{
     SemanticPendingDestructionProtection,
 };
 #[path = "semantic_life_gain_choice.rs"]
-mod life_gain_choice;
+pub(super) mod life_gain_choice;
 pub(in crate::game::analysis) use death_replacement_choice::bind_option as bind_death_option;
 pub use death_replacement_choice::{
     SemanticDeathAnswer, SemanticDeathOption, SemanticPendingDeathReplacement,
@@ -135,6 +135,10 @@ mod text_word_choice;
 mod turn_replacement_choice;
 use dungeon::venture_choice;
 pub use venture_choice::SemanticPendingVenture;
+#[path = "semantic_perpetual_rows.rs"]
+mod perpetual_rows;
+pub(in crate::game::analysis) use perpetual_rows::concealed_records;
+pub use perpetual_rows::perpetual_row_admitted;
 #[path = "semantic_visible_private.rs"]
 mod visible_private;
 use visible_private::{
@@ -146,9 +150,13 @@ pub use proliferate_choice::SemanticPendingProliferate;
 #[path = "semantic_value_choice.rs"]
 mod value_choice;
 pub use turn_replacement_choice::SemanticPendingTurnReplacement;
+pub(in crate::game) use value_choice::resolution_progress;
 pub use value_choice::{
-    SemanticCounterAdjustmentProgress, SemanticPendingValueChoice, SemanticScalarPlayerIteration,
-    SemanticScalarQueryObservation, SemanticTimeTravelProgress, SemanticValueChoiceSubject,
+    SemanticConcealedProgress, SemanticConcealedReference, SemanticCounterAdjustmentProgress,
+    SemanticPendingValueChoice, SemanticRecordedDamage, SemanticRecordedRecipient,
+    SemanticRecordedTarget, SemanticRecordedValue, SemanticResolutionProgress,
+    SemanticScalarPlayerIteration, SemanticScalarQueryObservation, SemanticTimeTravelProgress,
+    SemanticValueChoiceSubject,
 };
 #[path = "semantic_trigger_order_choice.rs"]
 mod trigger_order_choice;
@@ -395,10 +403,12 @@ pub struct SemanticNamedConjuredCard {
 /// A card in the recipient's own visible hand. The exact card and its
 /// projected identity are known to this recipient, unlike a sampled hand.
 /// Rows are canonicalized by handle; their sequence is not hand order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticHandCard {
     pub handle: AnalysisHandle,
     pub definition: CardDefId,
+    /// The perpetual record of the card, empty for a card without one.
+    pub perpetual: Vec<super::SemanticDesignation>,
 }
 
 /// A decision that can be resumed from a recipient root without carrying an
@@ -409,6 +419,8 @@ pub struct SemanticPendingModes {
     pub mana_ability: Option<SemanticSuspendedManaAbility>,
     pub suspended_payment: Option<Box<SemanticPendingPayment>>,
     pub collect_evidence: Option<(u16, Vec<AnalysisHandle>)>,
+    /// The offered alternative cost already chosen for this cast.
+    pub offered: Option<vizier_content_magic::AbilityDefId>,
     pub gift: crate::state::GiftPromise,
     pub subject: SemanticPendingSubject,
     pub command_player: PlayerId,
@@ -427,6 +439,10 @@ pub enum SemanticEntryValue {
     BasicLandType(BasicLandType),
     CreatureType(vizier_content_magic::SubtypeId),
     CardType(vizier_content_magic::CardTypeId),
+    CardName(vizier_content_magic::CardNameId),
+    /// Which way an entry offer was taken: one-based, among the chooser's
+    /// own options. It names no card.
+    Payment(u32),
 }
 
 /// A plain entry-declaration continuation with no prepared copy or retained
@@ -439,6 +455,9 @@ pub struct SemanticPendingEntryValues {
     pub prior_choices: Vec<Option<SemanticEntryValue>>,
     pub land_play: bool,
     pub land_face: Option<vizier_content_magic::FaceDefId>,
+    /// The object that a played land copies, once chosen. That answer holds
+    /// no value in `chosen`.
+    pub land_copy: Option<AnalysisHandle>,
     pub spell: AnalysisHandle,
     pub command_player: PlayerId,
     pub decision_player: PlayerId,
@@ -462,8 +481,9 @@ pub struct SemanticPendingPayment {
         Option<crate::SimulationPaymentSelection>,
     )>,
     pub assist_mana_windows: Option<SemanticAssistManaWindows>,
-    /// Reconstruct the optional waterbend instruction from its typed public spell.
-    pub waterbend: bool,
+    /// The payment waits for one instruction of the resolving program.
+    /// Reconstruct that instruction from the typed public program.
+    pub instruction_payment: bool,
     /// One-based selected mode occurrence for a fixed target-controller counter tax.
     pub mode_position: Option<u32>,
     pub subject: SemanticPendingSubject,
@@ -484,6 +504,8 @@ pub struct SemanticPendingPayment {
     pub offered_sources: Vec<SemanticSelectedManaSource>,
     pub offered_special_sources: Vec<SemanticEffectManaOffer>,
     pub offered_sacrifices: Vec<AnalysisHandle>,
+    /// Current counters of any kind that the payer can name, in offer order.
+    pub offered_counters: Vec<SemanticCounterOffer>,
     /// Pool-unit indices that may contribute more mana to this payment.
     pub choosable_floating: Vec<u32>,
     pub cancelable: bool,
@@ -494,6 +516,13 @@ pub struct SemanticPendingPayment {
     /// Remaining ordered cards for the production draw/pay-life-or-return owner.
     /// Only the chooser's current hand cards are carried; completed choices are not.
     pub drawn_card_life_queue: Vec<AnalysisHandle>,
+}
+
+/// One counter that the payer can name for a cost.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct SemanticCounterOffer {
+    pub object: AnalysisHandle,
+    pub kind: crate::state::CounterKindId,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -531,6 +560,9 @@ pub enum SemanticPendingSubject {
     },
     ResolutionSpell(AnalysisHandle),
     ResolutionAbility(AnalysisHandle),
+    /// A card that returns from temporary exile and waits for its entry
+    /// answers, bound in its exile zone.
+    ReturnEntry(AnalysisHandle),
     /// The exact retired resolver, bound through the ability-snapshot namespace.
     RetainedResolutionAbility(SemanticAbilityHandle),
     /// An effect-owned payment permission, never an object or hidden ID.
@@ -558,6 +590,7 @@ impl SemanticPendingSubject {
             | Self::SpecialAction(_)
             | Self::ActivatedAbility { .. }
             | Self::CombatDeclaration
+            | Self::ReturnEntry(_)
             | Self::TurnBoundary => false,
         }
     }
@@ -603,6 +636,8 @@ pub struct SemanticPendingTargets {
     pub entry_values: Vec<Option<SemanticEntryValue>>,
     /// Earlier entry answers, used to reconstruct the public evaluated instruction.
     pub entry_integers: Vec<crate::state::GameInt>,
+    /// Earlier answers that gave an entrant its host or what it attacks, in
+    /// the order of the questions.
     pub entry_defenders: Vec<SemanticReferenceTarget>,
     pub subject: SemanticPendingSubject,
     pub purpose: SemanticTargetChoicePurpose,
@@ -617,7 +652,10 @@ pub struct SemanticPendingTargets {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SemanticTargetChoicePurpose {
     CounterDistribution,
+    /// The player or planeswalker that an entering creature attacks.
     EntryDefender,
+    /// What an Aura that enters without being cast will enchant (CR 303.4f).
+    EntryHost,
     EntryAura {
         aura: AnalysisHandle,
         mode_position: Option<u32>,
@@ -627,6 +665,27 @@ pub enum SemanticTargetChoicePurpose {
     TargetChooser,
     ResolutionOpponent,
     ResolutionNumber,
+    /// Which opponent chooses the mode of the spell being cast.
+    ModeChooser,
+}
+
+impl SemanticTargetChoicePurpose {
+    /// Whether an entering permanent asks. Only such a choice carries the
+    /// earlier entry answers.
+    #[must_use]
+    pub const fn asks_entry_question(self) -> bool {
+        match self {
+            Self::EntryDefender | Self::EntryHost => true,
+            Self::CounterDistribution
+            | Self::EntryAura { .. }
+            | Self::Targets
+            | Self::Gift
+            | Self::TargetChooser
+            | Self::ResolutionOpponent
+            | Self::ResolutionNumber
+            | Self::ModeChooser => false,
+        }
+    }
 }
 
 /// A chooser-visible resolution selection. Candidate and already selected
@@ -729,34 +788,40 @@ pub struct SemanticPriorObjectGroup {
     pub selected: Vec<AnalysisHandle>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticInspectedCard {
     pub handle: AnalysisHandle,
     pub definition: CardDefId,
     pub owner: PlayerId,
     /// Position from the top when a private knowledge grant names it.
     pub depth: Option<u32>,
+    /// The perpetual record of the card, empty for a card without one.
+    pub perpetual: Vec<super::SemanticDesignation>,
 }
 
 /// A card currently visible in another player's hand. Concealed neighbors
 /// have no row or handle in this recipient graph. Rows use owner/handle order,
 /// not hand order.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticVisibleHandCard {
     pub handle: AnalysisHandle,
     pub definition: CardDefId,
     pub owner: PlayerId,
+    /// The perpetual record of the card, empty for a card without one.
+    pub perpetual: Vec<super::SemanticDesignation>,
 }
 
 /// One recipient-visible library card. Depth is measured from the current
 /// top; unrevealed neighbors stay hidden. The graph field distinguishes a
 /// durable positioned card from a temporary open-draw reveal.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SemanticRevealedDrawCard {
     pub handle: AnalysisHandle,
     pub definition: CardDefId,
     pub owner: PlayerId,
     pub depth: u32,
+    /// The perpetual record of the card, empty for a card without one.
+    pub perpetual: Vec<super::SemanticDesignation>,
 }
 
 /// A chooser-visible text replacement on a bound spell or permanent.
@@ -828,6 +893,8 @@ pub struct SemanticPendingTargetGroup {
     pub allow_repeated: bool,
     pub legal_targets: Vec<SemanticReferenceTarget>,
     pub candidate_partitions: Vec<Vec<SemanticReferenceTarget>>,
+    /// What the chosen targets must hold together.
+    pub relations: Vec<crate::game::TargetGroupRelation<SemanticReferenceTarget>>,
     pub division_total: Option<i64>,
 }
 
@@ -835,7 +902,7 @@ pub struct SemanticPendingTargetGroup {
 pub struct SemanticSelectedManaSource {
     pub source: AnalysisHandle,
     pub ability_ordinal: u32,
-    pub mana_kind: Option<ManaKind>,
+    pub mana_kind: Option<crate::state::ManaPick>,
     pub counters_removed: Option<u32>,
     pub sacrifice: Option<AnalysisHandle>,
 }
@@ -884,11 +951,16 @@ pub struct SemanticReferenceGraph {
     pub pending_object_choice: Option<SemanticPendingObjectChoice>,
     /// Prior public copy selections or declines for an uncommitted token entry.
     pub effect_copy_entry: Option<Vec<Option<AnalysisHandle>>>,
+    /// The cards that the resolution chose to put onto the battlefield, while a
+    /// question of one of them waits. Only the decision authority has them.
+    pub entry_selection: Option<Vec<AnalysisHandle>>,
     pub pending_object_group: Option<SemanticPendingObjectGroup>,
     pub pending_clash: Option<SemanticPendingClash>,
     pub pending_public_library_piles: Option<SemanticPendingPublicLibraryPiles>,
     /// Public quantity decisions and progress belonging to the resolving instruction.
     pub bounded_draw_progress: Option<crate::state::BoundedDrawProgress>,
+    /// Where a resolution with several choices waits.
+    pub resolution_progress: Option<SemanticResolutionProgress>,
     pub pending_voting: Option<SemanticPendingVoting>,
     pub voting_payoff: Option<SemanticVotingPayoff>,
     pub pending_text_word: Option<SemanticPendingTextWord>,
@@ -955,7 +1027,7 @@ pub struct SemanticScenarioCard {
 }
 
 // Keep the portable semantic boundary visible to the compatibility inventory.
-const RECIPIENT_GRAPH_SCHEMA_VERSION: u32 = 237;
+const RECIPIENT_GRAPH_SCHEMA_VERSION: u32 = 239;
 
 impl SemanticReferenceGraph {
     /// Verify named virtual inventory and existing private-row bindings.
@@ -1330,7 +1402,24 @@ impl Closure<'_> {
         values: &[crate::state::DesignationState],
         history: &mut super::semantic_history::History,
     ) -> Result<Vec<super::SemanticDesignation>, SimulationError> {
-        super::semantic_designations::validate(self.engine, values)?;
+        // A snapshot's record can name a card that has left exile since. That
+        // entry states nothing now, so neither the graph nor its rebuild has it.
+        // A source of spent mana that left since is read as it last was.
+        let values = values
+            .iter()
+            .filter(|entry| !crate::state::exile_record::ended(&self.engine.state, entry))
+            .map(|entry| {
+                let mut entry = entry.clone();
+                if entry.kind == crate::game::casting_mana::MARKER
+                    && let crate::state::TypedValue::Object(source) = &entry.value
+                    && let Some(source) = self.engine.rules_query().as_it_last_was(source)
+                {
+                    entry.value = crate::state::TypedValue::Object(source.into_owned());
+                }
+                entry
+            })
+            .collect::<Vec<_>>();
+        super::semantic_designations::validate(self.engine, &values)?;
         values
             .iter()
             .enumerate()

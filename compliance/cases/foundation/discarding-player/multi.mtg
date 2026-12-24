@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.discarding_player.multi";
+case = "Each opposing hand triggers Megrim for the player who discarded from it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-multi"];
+covers = ["701.9a", "603.2", "603.3", "608.2c", "101.4", "603.3b"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "633ad9e2-9f55-4a1c-9248-661ad4b0e1dc" as $source { owner = A; zone = battlefield; }
+  card oracle "8386f43f-8106-415c-a9a6-7fd3f5b060f3" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $spell choice 0 = [$b];
+  C choose for $spell choice 0 = [$c];
+  A choose for $source choice 0 = ordered [1, 2];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

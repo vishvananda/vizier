@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTC.lock-and-load-plot";
+case = "A plotted Lock and Load is cast free on a later turn and draws only one card with no other spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Lock and Load"];
+covers = ["702.170a", "702.170d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "9355db6e-d8eb-43be-9c1d-04f1806dc366" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bd2 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $card;
+}

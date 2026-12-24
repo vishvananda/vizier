@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FRF.sandblast-example-blocker";
+case = "Sandblast deals five damage to a blocking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Sandblast"];
+covers = ["120.3e", "509.1g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "41ed9b02-5926-4af0-bcee-7f41bbb3fdd6" as $sandblast { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $attacker];
+  A pass priority;
+  B cast $sandblast targeting $blocker hold;
+  B pass priority;
+  A pass priority;
+}

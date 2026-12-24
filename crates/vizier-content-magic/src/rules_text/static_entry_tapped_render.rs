@@ -61,3 +61,172 @@ pub(super) fn render_permanent_threshold(
     output.text(".");
     output.finish()
 }
+
+/// The questions of an entry program and then its changes, one sentence each.
+pub(super) fn render_program(program: &crate::EntryProgram) -> Vec<RulesTextToken> {
+    let offers = program
+        .questions
+        .iter()
+        .filter_map(|question| {
+            if let crate::EntryQuestion::Offer(cost) = question {
+                Some(cost)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    let asked = program
+        .questions
+        .iter()
+        .map(|question| match question {
+            crate::EntryQuestion::Offer(crate::EntryCost::Life(amount)) => {
+                format!("you may pay {amount} life")
+            }
+            crate::EntryQuestion::Offer(crate::EntryCost::Reveal(subtypes)) => {
+                format!("you may reveal {} card from your hand", a_or_an(subtypes))
+            }
+            crate::EntryQuestion::Choice(kind) => format!("choose {}", domain(*kind)),
+        })
+        .collect::<Vec<_>>();
+    let mut output = TokenList::default();
+    output.text(&format!(
+        "As this permanent enters, {}.",
+        asked.join(", then ")
+    ));
+    for change in &program.changes {
+        output.text(" ");
+        render_change(&mut output, &offers, change);
+        output.text(".");
+    }
+    output.tokens
+}
+
+#[derive(Default)]
+struct TokenList {
+    tokens: Vec<RulesTextToken>,
+}
+
+impl TokenList {
+    fn text(&mut self, text: &str) {
+        self.tokens.push(RulesTextToken::Text(text.to_owned()));
+    }
+}
+
+fn render_change(
+    output: &mut TokenList,
+    offers: &[&crate::EntryCost],
+    change: &crate::EntryChange,
+) {
+    match change {
+        crate::EntryChange::Tapped => output.text("it enters tapped"),
+        crate::EntryChange::Counters { counter, count } => {
+            output.text(&format!("it enters with {count} "));
+            output.tokens.push(RulesTextToken::Counter(*counter));
+            output.text(if *count == 1 { " on it" } else { "s on it" });
+        }
+        crate::EntryChange::If {
+            test,
+            then,
+            otherwise,
+        } => {
+            let (word, first, second) = if then.is_empty() {
+                ("unless", otherwise, then)
+            } else {
+                ("if", then, otherwise)
+            };
+            output.text(&format!("{word} {}, ", tested(offers, test)));
+            render_changes(output, offers, first);
+            if !second.is_empty() {
+                output.text(", otherwise ");
+                render_changes(output, offers, second);
+            }
+        }
+    }
+}
+
+fn render_changes(
+    output: &mut TokenList,
+    offers: &[&crate::EntryCost],
+    changes: &[crate::EntryChange],
+) {
+    for (index, change) in changes.iter().enumerate() {
+        if index > 0 {
+            output.text(" and ");
+        }
+        render_change(output, offers, change);
+    }
+}
+
+fn tested(offers: &[&crate::EntryCost], test: &crate::EntryTest) -> String {
+    match test {
+        crate::EntryTest::Paid(offer) => match offers.get(*offer) {
+            Some(crate::EntryCost::Life(amount)) => format!("you paid {amount} life"),
+            Some(crate::EntryCost::Reveal(subtypes)) => {
+                format!("you revealed {} card this way", a_or_an(subtypes))
+            }
+            None => "you did".to_owned(),
+        },
+        crate::EntryTest::Permanents {
+            inputs,
+            comparison,
+            count,
+            ..
+        } => {
+            let names = inputs
+                .iter()
+                .filter_map(|input| {
+                    if let crate::EntryInput::Subtype(name) = input {
+                        Some(name.as_str())
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>();
+            let bound = match comparison {
+                vizier_rules::IntegerComparison::GreaterThanOrEqual => "or more",
+                vizier_rules::IntegerComparison::LessThanOrEqual => "or fewer",
+                vizier_rules::IntegerComparison::Equal => "exactly",
+                vizier_rules::IntegerComparison::NotEqual => "but not exactly",
+                vizier_rules::IntegerComparison::GreaterThan => "more than",
+                vizier_rules::IntegerComparison::LessThan => "fewer than",
+            };
+            format!("you control {count} {bound} {}", names.join(" or "))
+        }
+    }
+}
+
+fn a_or_an(subtypes: &[String]) -> String {
+    let article = if subtypes
+        .first()
+        .is_some_and(|name| name.starts_with(['A', 'E', 'I', 'O', 'U']))
+    {
+        "an"
+    } else {
+        "a"
+    };
+    format!("{article} {}", subtypes.join(" or "))
+}
+
+fn domain(kind: crate::EntryValueKind) -> String {
+    let text = match kind {
+        crate::EntryValueKind::AnchorWords { first, second } => {
+            return format!("{} or {}", first.printed(), second.printed());
+        }
+        crate::EntryValueKind::Player => "a player",
+        crate::EntryValueKind::Color => "a color",
+        crate::EntryValueKind::ColorExceptWhite => "a color other than white",
+        crate::EntryValueKind::ColorExceptBlue => "a color other than blue",
+        crate::EntryValueKind::ColorExceptBlack => "a color other than black",
+        crate::EntryValueKind::ColorExceptRed => "a color other than red",
+        crate::EntryValueKind::ColorExceptGreen => "a color other than green",
+        crate::EntryValueKind::Opponent => "an opponent",
+        crate::EntryValueKind::BasicLandType => "a basic land type",
+        crate::EntryValueKind::CreatureType => "a creature type",
+        crate::EntryValueKind::CardType => "a card type",
+        crate::EntryValueKind::Listed(list) => {
+            return super::entry_values::listed(list);
+        }
+        crate::EntryValueKind::CardName(restriction) => restriction.printed(),
+    };
+    text.to_owned()
+}

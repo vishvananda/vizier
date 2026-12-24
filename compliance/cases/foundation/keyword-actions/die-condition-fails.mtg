@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.keyword_actions.die_condition_fails";
+case = "Dissatisfied Customer loses no life for a result of 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 2;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-die-condition-fails"];
+covers = ["603.6a", "608.2c", "706.2", "706.4"];
+
+state {
+  card oracle "15cea1c7-2c11-4e33-9b71-9ed94091bcac" as $guest { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+}
+
+actions {
+  A cast $guest;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

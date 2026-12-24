@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KTK.roar-of-challenge";
+case = "Roar of Challenge makes both able blockers block its target, which survives lethal damage because its controller has a creature with power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Roar of Challenge"];
+covers = ["509.1c", "702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9d83a1d3-ef0f-4134-a38b-c992d396592b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a45e0854-28c7-41f5-a9fe-5b76a8070c5b" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A attack [$target, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $target, $b2 -> $target];
+  A assign combat_damage from $target = [$b1: 2, $b2: 0];
+}

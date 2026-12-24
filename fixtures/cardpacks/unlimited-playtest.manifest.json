@@ -1,8 +1,14 @@
 {
-  "-1": {
+  "-2": {
     "name": "Wasp",
     "cost": "",
     "type": "Token Artifact Creature — Insect",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Enchantment",
     "rules_text": ""
   },
   "0": {
@@ -489,7 +495,7 @@
     "name": "Zombie Master",
     "cost": "1BB",
     "type": "Creature — Zombie",
-    "rules_text": "Other Zombie creatures have swampwalk.\nOther Zombies have \"{B}: Regenerate this creature.\""
+    "rules_text": "Other Zombie creatures have swampwalk.\nOther Zombies have \"{B}: Regenerate this permanent.\""
   },
   "81": {
     "name": "Ancestral Recall",
@@ -597,7 +603,7 @@
     "name": "Demonic Attorney",
     "cost": "1BB",
     "type": "Sorcery",
-    "rules_text": "Remove this card from your deck before playing if you're not playing for ante.\nEach player antes the top card of their library.",
+    "rules_text": "Each player antes the top card of their library.",
     "requires_ante": true
   },
   "99": {
@@ -724,7 +730,7 @@
     "name": "Darkpact",
     "cost": "BBB",
     "type": "Sorcery",
-    "rules_text": "Remove this card from your deck before playing if you're not playing for ante.\nYou own target card in the ante. Exchange that card with the top card of your library.",
+    "rules_text": "You own target card in the ante. Exchange that card with the top card of your library.",
     "requires_ante": true
   },
   "120": {
@@ -1037,7 +1043,7 @@
     "name": "Contract from Below",
     "cost": "B",
     "type": "Sorcery",
-    "rules_text": "Remove this card from your deck before playing if you're not playing for ante.\nDiscard your hand, ante the top card of your library, then draw seven cards.",
+    "rules_text": "Discard your hand, ante the top card of your library, then draw seven cards.",
     "requires_ante": true
   },
   "172": {
@@ -1398,7 +1404,7 @@
     "name": "Lord of Atlantis",
     "cost": "UU",
     "type": "Creature — Merfolk",
-    "rules_text": "Other Merfolks get +1/+1 and have islandwalk."
+    "rules_text": "Other Merfolk get +1/+1 and have islandwalk."
   },
   "232": {
     "name": "Control Magic",

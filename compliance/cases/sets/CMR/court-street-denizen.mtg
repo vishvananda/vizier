@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMR.court-street-denizen";
+case = "Only another white creature of its controller makes Court Street Denizen tap the chosen opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court Street Denizen"];
+covers = ["603.6a", "603.3d", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "34312179-f3f9-47ca-bdf4-5abbd493876e" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $black { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $black;
+  A cast $white;
+  A choose for $card choice 0 = $t1;
+  A pass priority;
+  B pass priority;
+}

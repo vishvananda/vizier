@@ -12,7 +12,9 @@ pub(super) fn push_mutation(
     let Some(state) = query.object(object) else {
         return Ok(());
     };
-    if !matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out) {
+    if !matches!(&state.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)
+        || super::object_change::prohibited(query, object, vizier_rules::ObjectChange::Transform)
+    {
         return Ok(());
     }
     let Some(card) = state.representation.card_like() else {

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PTK.zhao-zilong-tiger-general-horsemanship";
+case = "A creature without horsemanship cannot block Zhao Zilong";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Zhao Zilong, Tiger General"];
+covers = ["702.31b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "22aa8e7f-b30d-49e2-b99e-9232e1a3bcf3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9180f63-c745-41a1-9f01-273e7ee13176" as $cav { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

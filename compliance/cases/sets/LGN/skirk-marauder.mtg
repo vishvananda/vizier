@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LGN.skirk-marauder";
+case = "Skirk Marauder is cast face down, and turning it face up deals two damage to the chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Skirk Marauder"];
+covers = ["702.37a", "702.37e", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8ba0e831-054a-4e01-92ed-2845bd2fa12f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cast_filter.hybrid";
+case = "A hybrid Goblin paid for with white mana still counts as red and is neither Spirit nor Arcane";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "cast", "trigger", "subtype", "color"];
+covers = ["105.2", "205.3k", "205.3m", "601.2i", "603.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1 };
+  card oracle "96e68c7a-f187-4aa6-998c-238e7c833809" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "cccc9664-0e3d-44c4-959c-abeaba25bbab" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "cccc9664-0e3d-44c4-959c-abeaba25bbab" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "00abb43b-550f-42d2-9049-61ac56ff5d8d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.disciple-of-malice-other";
+case = "A creature of another colour can block Disciple of Malice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Disciple of Malice"];
+covers = ["702.16f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "63d92baf-0007-4519-a5bc-d189448ea126" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$guard] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $guard];
+}

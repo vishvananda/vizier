@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BRO.goblin-blast-runner";
+case = "After its controller sacrifices a permanent Goblin Blast-Runner deals three damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Goblin Blast-Runner"];
+covers = ["611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8b69da01-3ba5-4a61-9e26-e879b6d8b63e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $gnomes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $gnomes ability printed 1;
+  A attack [$card] at B hold;
+  B block [];
+}

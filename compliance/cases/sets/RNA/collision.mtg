@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.RNA.collision";
+case = "Collision deals six damage to a flying creature with either hybrid color, and Colossus gives +4/+2 and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Collision // Colossus"];
+covers = ["709.3", "120.3e", "702.12b", "702.19b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 2 };
+  mana B = { white: 2 };
+  card oracle "197ce21b-3387-4e76-a49c-04b9c371c031" as $c1 { owner = A; zone = hand; }
+  card oracle "197ce21b-3387-4e76-a49c-04b9c371c031" as $c2 { owner = A; zone = hand; }
+  card oracle "197ce21b-3387-4e76-a49c-04b9c371c031" as $colossus { owner = A; zone = hand; }
+  card oracle "087018b6-6355-4534-9a35-9336b4b7fccc" as $assure { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $h1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $colossus targeting $mine choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $assure targeting $h1 choosing { mode_group 1 = [mode 1]; };
+  A cast $c1 targeting $h1 choosing { mode_group 1 = [mode 1]; };
+  A cast $c2 targeting $d2 choosing { mode_group 1 = [mode 1]; };
+  A attack [$mine] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $mine];
+  A pass priority; B pass priority;
+  A assign combat_damage from $mine = [$blocker: 2, B: 4];
+}

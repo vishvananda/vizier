@@ -1,11 +1,10 @@
 //! Compiler and rules-text coverage for the LEG target and repeated-choice forms.
 
-use vizier_rules::{ActionKind, Operation};
+use vizier_rules::Operation;
 
 use crate::{
-    AbilityAst, CoverageStatus, EffectSpec, PermanentType, ReminderPolicy, ResourceSequenceKind,
-    RulesTextRenderer, TargetSpecPredicate, build_catalog, compile_json_line, default_ruleset,
-    ruleset_for_cards,
+    CoverageStatus, PermanentType, ReminderPolicy, ResourceSequenceKind, RulesTextRenderer,
+    TargetSpecPredicate, build_catalog, compile_json_line, default_ruleset, ruleset_for_cards,
 };
 
 fn compile(source: &str) -> crate::CompiledCard {
@@ -63,40 +62,44 @@ pub(crate) fn leg_repeated_permanent_choice_and_target_color_render_from_typed_i
     let eureka = compile(
         r#"{"oracle_id":"917f2b4b-79ec-4ded-b4c8-cbcf363cb23b","name":"Eureka","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"Sorcery","oracle_text":"Starting with you, each player may put a permanent card from their hand onto the battlefield. Repeat this process until no one puts a card onto the battlefield."}"#,
     );
-    assert!(matches!(
-        &eureka.abilities[0].ast,
-        AbilityAst::SpellEffects(spell)
-            if spell.effects == [EffectSpec::ResourceSequence(
-                ResourceSequenceKind::EachPlayerMayPutPermanentFromHand
-            )]
-    ));
-    assert!(
-        eureka.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| {
-                matches!(
-                    operation,
-                    Operation::ApplyAction {
-                        kind: ActionKind::EachPlayerResourceSequence,
-                        ..
-                    }
-                )
-            })
+    assert_eq!(
+        eureka.abilities[0].program.all_players_resource_sequence(),
+        Some(ResourceSequenceKind::EachPlayerMayPutPermanentFromHand)
     );
 
     let tomb = compile(
         r#"{"oracle_id":"61473d8e-45f1-4753-918d-04918a466031","name":"Alchor's Tomb","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{2}, {T}: Target permanent you control becomes the color of your choice."}"#,
     );
-    assert!(matches!(
-        &tomb.abilities[0].ast,
-        AbilityAst::ActivatedEffects { targets, effects, .. }
-            if matches!(
-                targets[0].predicate,
-                TargetSpecPredicate::PermanentCharacteristics { .. }
-            ) && matches!(effects.as_slice(), [EffectSpec::ScalarValueChoice(_)])
-    ));
+    let ability = &tomb.abilities[0];
+    assert_eq!(
+        ability.spec.targets[0].predicate,
+        TargetSpecPredicate::PermanentCharacteristics {
+            required_types: Vec::new(),
+            required_supertypes: Vec::new(),
+            required_subtypes: Vec::new(),
+            required_keywords: Vec::new(),
+            required_colors: Vec::new(),
+            excluded_types: Vec::new(),
+            excluded_colors: Vec::new(),
+            excluded_supertypes: Vec::new(),
+            excluded_subtypes: Vec::new(),
+            excluded_keywords: Vec::new(),
+            controller: crate::TargetSpecControllerRelation::SourceController,
+            owner: crate::TargetSpecOwnerRelation::Any,
+            nontoken: false,
+            attacking: None,
+            exclude_source: false,
+            comparisons: Vec::new(),
+        }
+    );
+    assert_eq!(
+        ability.program,
+        crate::compiler_value_choice::set_target_color()
+    );
+    assert_eq!(
+        ability.continuous_programs,
+        [crate::compiler_continuous_effect::source_chosen_color_contribution()]
+    );
 
     assert_rendered(
         r#"{"oracle_id":"917f2b4b-79ec-4ded-b4c8-cbcf363cb23b","name":"Eureka","layout":"normal","mana_cost":"{2}{G}{G}","type_line":"Sorcery","oracle_text":"Starting with you, each player may put a permanent card from their hand onto the battlefield. Repeat this process until no one puts a card onto the battlefield."}"#,

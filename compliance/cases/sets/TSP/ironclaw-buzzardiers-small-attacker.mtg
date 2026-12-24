@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.ironclaw-buzzardiers-small-attacker";
+case = "Ironclaw Buzzardiers can block a creature with power 1";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Ironclaw Buzzardiers"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d546a53-5beb-40f5-b358-377810c8a75d" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $attacker];
+}

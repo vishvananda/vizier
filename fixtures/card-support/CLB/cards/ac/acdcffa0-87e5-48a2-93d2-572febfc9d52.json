@@ -5,8 +5,15 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.goad_requires_attack",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.CLB.bloodboil-sorcerer",
+    "set.CLB.bloodboil-sorcerer-goad",
+    "set.CLB.bloodboil-sorcerer-goad-both"
+  ]
 }

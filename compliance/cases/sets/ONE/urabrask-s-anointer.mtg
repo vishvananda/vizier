@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.urabrask-s-anointer";
+case = "Urabrask's Anointer deals damage equal to the number of its controller's permanents with oil counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Urabrask's Anointer"];
+covers = ["603.6a", "107.3", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a09c134b-7802-4526-9250-ec5cc637d9c0" as $card { owner = A; zone = hand; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $oil1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 3}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $oil2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 1}; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $plus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"oil": 2}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

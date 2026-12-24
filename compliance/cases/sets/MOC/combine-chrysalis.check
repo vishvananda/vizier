@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Beast"];
+battlefield.objects = [$card, $created_token_1];
+A.mana[0].amount = absent;

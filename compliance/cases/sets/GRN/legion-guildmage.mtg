@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GRN.legion-guildmage";
+case = "One Legion Guildmage deals three damage to the opponent and another taps a different creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Legion Guildmage"];
+covers = ["602.2b", "120.3a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 7 };
+  mana B = {};
+  card oracle "bb33abbe-b43c-4a74-b2db-cce949f0edf2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bb33abbe-b43c-4a74-b2db-cce949f0edf2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $second ability printed 2 targeting $bear;
+}

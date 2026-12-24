@@ -8,6 +8,10 @@ tags = ["set:RTR", "Security Blockade", "aura", "vigilance", "prevention", "next
 covers = ["111.1", "303.4", "603.2", "608.2c", "615.1", "514.2", "702.20a"];
 
 state {
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_4 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   mana A = { white: 10, blue: 10, black: 10, red: 10, green: 10, colorless: 10 };
@@ -35,16 +39,19 @@ actions {
   B pass priority;
   A pass priority;
   B cast $shock_one targeting A hold;
+  B payment activate $b_mountain_1; B payment commit;
   B pass priority;
   A pass priority;
   A pass priority;
   B cast $shock_two targeting A hold;
+  B payment activate $b_mountain_2; B payment commit;
   B pass priority;
   A pass priority;
   A pass priority;
   B activate $foreign_land ability printed 2;
   A pass priority;
   B cast "Spark Spray" as $foreign_ping targeting B hold;
+  B payment activate $b_mountain_3; B payment commit;
   B pass priority;
   A pass priority;
   B attack [] at A;
@@ -52,4 +59,5 @@ actions {
   A activate $land ability printed 2;
   B attack [] at A;
   B cast "Spark Spray" as $ping targeting A;
+  B payment activate $b_mountain_4; B payment commit;
 }

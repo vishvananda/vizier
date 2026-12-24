@@ -25,6 +25,7 @@ fn counter_payment(child: bool) {
             kind: crate::game::command::PLUS_ONE_PLUS_ONE_COUNTER,
             before: 0.into(),
             after: 3.into(),
+            by: None,
         }],
     );
     return_unused_hands(&mut prepared);

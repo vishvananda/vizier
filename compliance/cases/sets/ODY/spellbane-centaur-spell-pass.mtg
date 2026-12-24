@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ODY.spellbane-centaur-spell-pass";
+case = "The same blue spell can target a creature of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Spellbane Centaur"];
+covers = ["601.2c", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, blue: 1 };
+  card oracle "81de0cb1-6665-41eb-8dfc-bb30192e1359" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374" as $maw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4374baa-a846-4b34-afbf-6bb7feb4648c" as $weed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twid { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $mine;
+  A pass priority;
+  B cast $twid targeting $theirs;
+  B choose for $twid choice 0 = tap;
+}

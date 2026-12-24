@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 101,
+    "cardpack_artifact": 108,
     "evidence_manifest": 1
   },
   "card_count": 269,
   "status_counts": {
-    "parsed": 148,
-    "unsupported": 121
+    "parsed": 252,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -29,19 +29,9 @@
     {
       "name": "Aegis Angel",
       "oracle_id": "5902e074-7154-4fc7-8776-b87e8b1925e7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Aeronaut Tinkerer",
@@ -58,9 +48,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -70,19 +60,9 @@
     {
       "name": "Aggressive Mining",
       "oracle_id": "ff321c13-03ae-4cb9-b371-1242290f8433",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ajani Steadfast",
@@ -92,9 +72,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -111,36 +91,16 @@
     {
       "name": "Altac Bloodseeker",
       "oracle_id": "7f9d5219-0306-4c39-8640-dcb4314042de",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Amphin Pathmage",
       "oracle_id": "53e4273c-3292-47a0-90d1-8a0eb0eaf381",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ancient Silverback",
@@ -153,35 +113,32 @@
       "name": "Avacyn, Guardian Angel",
       "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:damage",
+            "proposal:damage",
+            "replacement:prevention"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "ActionKind::CreatePreventionShield",
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Avarice Amulet",
       "oracle_id": "4c71074b-b8bf-47f4-87e4-67c275abdbc5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Back to Nature",
@@ -214,70 +171,30 @@
     {
       "name": "Black Cat",
       "oracle_id": "10edf7e0-d6be-4510-819f-8834bedfba41",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blastfire Bolt",
       "oracle_id": "dcddeac9-8de7-4347-a956-522f4f2fc63b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blood Host",
       "oracle_id": "ac193909-7e81-4082-ad02-2a60d142a0ab",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Boonweaver Giant",
       "oracle_id": "79eed0c6-1853-4032-9d12-aebf5e15e78c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Borderland Marauder",
@@ -308,9 +225,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -374,9 +291,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -393,36 +319,16 @@
     {
       "name": "Chasm Skulker",
       "oracle_id": "69facbc7-3859-4716-b627-5199571fb3cf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Chief Engineer",
       "oracle_id": "02dbb6f8-ef84-4156-87dc-34033e64fdb7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Child of Night",
@@ -441,36 +347,16 @@
     {
       "name": "Chronostutter",
       "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Circle of Flame",
       "oracle_id": "c31801e6-2444-4158-8e19-2afe751d7cff",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Clear a Path",
@@ -483,16 +369,19 @@
       "name": "Cone of Flame",
       "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -506,19 +395,9 @@
     {
       "name": "Constricting Sliver",
       "oracle_id": "fd26f893-6f45-44df-aa4e-c919fc118aff",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Coral Barrier",
@@ -537,19 +416,9 @@
     {
       "name": "Crippling Blight",
       "oracle_id": "e365699a-bd77-473f-86b0-4e1ba0371cdc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crowd's Favor",
@@ -568,19 +437,9 @@
     {
       "name": "Cruel Sadist",
       "oracle_id": "9fceca3c-fc10-4e46-a727-122aafcef349",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Darksteel Citadel",
@@ -606,36 +465,16 @@
     {
       "name": "Diffusion Sliver",
       "oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dissipate",
       "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Divination",
@@ -654,19 +493,9 @@
     {
       "name": "Divine Verdict",
       "oracle_id": "3070f997-24f2-471d-af96-a2f3b588198e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elvish Mystic",
@@ -678,19 +507,9 @@
     {
       "name": "Encrust",
       "oracle_id": "2e056743-78ff-45b6-80df-7486d52d5df6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Endless Obedience",
@@ -716,19 +535,9 @@
     {
       "name": "Eternal Thirst",
       "oracle_id": "a1b66fbf-14a3-4582-8414-53f432f96dad",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Evolving Wilds",
@@ -740,19 +549,9 @@
     {
       "name": "Feast on the Fallen",
       "oracle_id": "8ce9afd9-0c96-42a2-a534-d92ae04f0151",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Feral Incarnation",
@@ -771,19 +570,9 @@
     {
       "name": "First Response",
       "oracle_id": "0fe66bc0-8eda-4625-a068-6a5de826466f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Flesh to Dust",
@@ -802,53 +591,23 @@
     {
       "name": "Forge Devil",
       "oracle_id": "be7a38a3-c27f-4917-a59c-763d0b36e427",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Foundry Street Denizen",
       "oracle_id": "e8148616-9f0b-4d4e-8d6d-18251a84e5e8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Frenzied Goblin",
       "oracle_id": "6ac470a1-c2be-4971-a5ca-10bb189ebe4d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Frost Lynx",
@@ -874,36 +633,16 @@
     {
       "name": "Gargoyle Sentinel",
       "oracle_id": "893f319f-6e3d-4230-bb65-4f9179b18fad",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Garruk's Packleader",
       "oracle_id": "13279222-422d-4447-9451-2463b0c714c6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Garruk, Apex Predator",
@@ -913,9 +652,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -939,19 +678,9 @@
     {
       "name": "Generator Servant",
       "oracle_id": "68ac061a-e4a3-46df-9169-62f6a8481584",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Genesis Hydra",
@@ -961,9 +690,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -973,53 +702,23 @@
     {
       "name": "Glacial Crasher",
       "oracle_id": "42441362-d638-423a-8928-ab3fd9b2d4f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Goblin Kaboomist",
       "oracle_id": "5209e1da-aeed-45b3-9640-c2db121d6612",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Goblin Rabblemaster",
       "oracle_id": "24661b81-6bee-4ad8-b3ab-53cb65005c51",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Goblin Roughrider",
@@ -1031,36 +730,16 @@
     {
       "name": "Gravedigger",
       "oracle_id": "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Grindclock",
       "oracle_id": "6b7de1c0-4b97-47e1-8ea7-ba55a8d16a9b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hammerhand",
@@ -1072,36 +751,16 @@
     {
       "name": "Haunted Plate Mail",
       "oracle_id": "84594f86-724b-4f6b-b374-2265a00db566",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heat Ray",
       "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heliod's Pilgrim",
@@ -1113,36 +772,16 @@
     {
       "name": "Hoarding Dragon",
       "oracle_id": "d36d3c93-ed24-4447-9d15-3071f5c0989b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hornet Nest",
       "oracle_id": "123d2b6e-114e-4767-860d-50790382ca4a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hornet Queen",
@@ -1154,70 +793,30 @@
     {
       "name": "Hot Soup",
       "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hunt the Weak",
       "oracle_id": "37864d13-2aaa-477b-8453-a42f77ab4437",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hunter's Ambush",
       "oracle_id": "1f085891-0d99-46a6-8f09-b84f44d701f8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hushwing Gryff",
       "oracle_id": "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hydrosurge",
@@ -1229,53 +828,23 @@
     {
       "name": "Illusory Angel",
       "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "In Garruk's Wake",
       "oracle_id": "a6899b94-427d-4851-a474-4087e0a0918a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Indulgent Tormentor",
       "oracle_id": "8b202c63-c961-4590-958f-d17e76610ab5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Inferno Fist",
@@ -1329,36 +898,16 @@
     {
       "name": "Jace, the Living Guildpact",
       "oracle_id": "55259de3-561d-4a9e-bb28-63c6a7ac5c68",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jalira, Master Polymorphist",
       "oracle_id": "62ad15f1-ee51-4991-8e52-06a3cbd8f395",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jorubai Murk Lurker",
@@ -1377,36 +926,16 @@
     {
       "name": "Kalonian Twingrove",
       "oracle_id": "cbaf8e87-da5b-4120-afec-8fe2db55b835",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kapsho Kitefins",
       "oracle_id": "b9b205db-068e-44c7-9169-5d8f13d4b73a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kinsbaile Skirmisher",
@@ -1432,19 +961,9 @@
     {
       "name": "Kurkesh, Onakke Ancient",
       "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lava Axe",
@@ -1456,19 +975,9 @@
     {
       "name": "Leeching Sliver",
       "oracle_id": "f104b361-8000-4eda-b530-1502528e09f9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Life's Legacy",
@@ -1487,36 +996,16 @@
     {
       "name": "Liliana Vess",
       "oracle_id": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Living Totem",
       "oracle_id": "0a2e2d97-1348-4fa6-ad94-4da23ad8f43b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Llanowar Wastes",
@@ -1542,19 +1031,9 @@
     {
       "name": "Mass Calcify",
       "oracle_id": "3ab3996f-aa3f-4041-8634-8e197d51f108",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Master of Predicaments",
@@ -1564,9 +1043,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1583,19 +1071,9 @@
     {
       "name": "Mercurial Pretender",
       "oracle_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Meteorite",
@@ -1607,53 +1085,23 @@
     {
       "name": "Midnight Guard",
       "oracle_id": "f5430b0e-e77f-47b8-ae6d-30bcff4d7e35",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Might Makes Right",
       "oracle_id": "ec73863f-417b-45d7-a6b7-97a69ce0196a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Military Intelligence",
       "oracle_id": "464bfcdb-a82b-4573-92a4-c5e463724fbe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Rot",
@@ -1665,19 +1113,9 @@
     {
       "name": "Mind Sculpt",
       "oracle_id": "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Miner's Bane",
@@ -1703,19 +1141,9 @@
     {
       "name": "Necrobite",
       "oracle_id": "d2a3e219-08f3-4c05-b239-abf80a1c1c6b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Necrogen Scudder",
@@ -1734,19 +1162,9 @@
     {
       "name": "Necromancer's Stockpile",
       "oracle_id": "dc47a97b-f511-4b97-97b2-e0309055544b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Negate",
@@ -1793,19 +1211,9 @@
     {
       "name": "Nissa, Worldwaker",
       "oracle_id": "468f9b8e-4423-4131-8611-d34b0aa3d96f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ob Nixilis, Unshackled",
@@ -1815,9 +1223,27 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1897,87 +1323,50 @@
     {
       "name": "Peel from Reality",
       "oracle_id": "65dc05d0-f885-4fe5-9a23-d6b75185c179",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Perilous Vault",
       "oracle_id": "7acd7ef5-0e26-436d-962a-1a391f81c2e8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Phyrexian Revoker",
       "oracle_id": "786b3657-b595-4b38-83f2-d40915e51e2b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Phytotitan",
       "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Pillar of Light",
       "oracle_id": "643c1ee3-a653-4a6c-b705-a61f3b67e38c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Plains",
@@ -1996,70 +1385,30 @@
     {
       "name": "Polymorphist's Jest",
       "oracle_id": "5bc66b2d-a93c-449d-a090-b61e1613aa15",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Preeminent Captain",
       "oracle_id": "b6801429-3995-4571-92f9-ef211675c5d5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Profane Memento",
       "oracle_id": "c81d1890-e741-49ec-a6ce-86c27fd4d502",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quickling",
       "oracle_id": "109899e1-abd7-4582-8b67-b0852755bf75",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Radiant Fountain",
@@ -2092,19 +1441,9 @@
     {
       "name": "Reclamation Sage",
       "oracle_id": "032ec6e2-6cc3-4a97-9cc7-3233f5e11904",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Research Assistant",
@@ -2116,53 +1455,23 @@
     {
       "name": "Resolute Archangel",
       "oracle_id": "0d6dc95d-55ce-4ef8-b065-d7203f5bf642",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Restock",
       "oracle_id": "8b641cd3-bb08-4f2e-9dad-24f58a9c32e1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Return to the Ranks",
       "oracle_id": "0d4ee553-f206-4e70-a7b2-a3670440aee7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Roaring Primadox",
@@ -2174,34 +1483,27 @@
     {
       "name": "Rogue's Gloves",
       "oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rotfeaster Maggot",
       "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -2229,36 +1531,16 @@
     {
       "name": "Sanctified Charge",
       "oracle_id": "e89b3133-4cd6-44fb-ae86-a01b86bb970c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Satyr Wayfinder",
       "oracle_id": "ead4c01a-e2ae-49c9-95d9-651d81005907",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Scrapyard Mongrel",
@@ -2270,19 +1552,9 @@
     {
       "name": "Scuttling Doom Engine",
       "oracle_id": "72ccdcef-5c84-45ba-bda3-3dc014e1585c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seismic Strike",
@@ -2337,16 +1609,21 @@
       "name": "Shield of the Avatar",
       "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:damage",
+            "proposal:damage"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectPrimitive::DealDamage",
+            "ProposalKind::Damage"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -2379,9 +1656,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2405,19 +1682,9 @@
     {
       "name": "Sliver Hive",
       "oracle_id": "e7286688-ffbe-4d25-ad55-27990f005368",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sliver Hivelord",
@@ -2443,70 +1710,30 @@
     {
       "name": "Soul of New Phyrexia",
       "oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul of Ravnica",
       "oracle_id": "eb014442-5935-4333-8078-ee4896dce653",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul of Shandalar",
       "oracle_id": "ac96d27c-dbae-4094-9209-3ef143f64713",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul of Theros",
       "oracle_id": "d820b920-191c-43e3-ba6a-4cdceab1c06d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul of Zendikar",
@@ -2530,9 +1757,9 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2542,121 +1769,51 @@
     {
       "name": "Spirit Bonds",
       "oracle_id": "f41ea1b5-2c31-43fa-b142-244add1efd35",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stab Wound",
       "oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of the Death Magus",
       "oracle_id": "c3fda16e-fd56-434e-91ac-561ae0482f43",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of the Flame Magus",
       "oracle_id": "fc71710a-8294-4370-89da-7ab1c2b38d19",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of the Mind Magus",
       "oracle_id": "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of the Sun Magus",
       "oracle_id": "bd8bc927-e50a-4fab-9803-0602a841c7c2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Staff of the Wild Magus",
       "oracle_id": "6bdff38d-0a52-42e5-86ea-edd7029b44f6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stain the Mind",
@@ -2666,9 +1823,30 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
+          "semantic_fragments": [
+            "ability:activated",
+            "choice:choose"
+          ],
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2678,19 +1856,9 @@
     {
       "name": "Statute of Denial",
       "oracle_id": "03e04cee-4727-44fe-96f3-42cbd08beb76",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stoke the Flames",
@@ -2702,19 +1870,9 @@
     {
       "name": "Stormtide Leviathan",
       "oracle_id": "131a7475-0b9e-46eb-9ade-fef1b9820184",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sunblade Elf",
@@ -2752,9 +1910,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2806,19 +1973,9 @@
     {
       "name": "Turn to Frog",
       "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Typhoid Rats",
@@ -2837,36 +1994,16 @@
     {
       "name": "Ulcerate",
       "oracle_id": "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Undergrowth Scavenger",
       "oracle_id": "42b17f78-d290-40ed-afac-f9362e526999",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Unmake the Graves",
@@ -2878,19 +2015,9 @@
     {
       "name": "Urborg, Tomb of Yawgmoth",
       "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Venom Sliver",
@@ -2902,19 +2029,9 @@
     {
       "name": "Verdant Haven",
       "oracle_id": "09381494-393d-4ddf-b79f-7c0ae5dce912",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vineweft",
@@ -2940,19 +2057,9 @@
     {
       "name": "Wall of Essence",
       "oracle_id": "1374ac18-01bd-452f-af72-a5f96285ed69",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wall of Fire",
@@ -2964,36 +2071,16 @@
     {
       "name": "Wall of Frost",
       "oracle_id": "741e4f32-0587-40fa-a73d-5bcf66b52348",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wall of Limbs",
       "oracle_id": "1aabb6bd-8061-42a5-9a71-f9eac718bd22",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wall of Mulch",
@@ -3005,36 +2092,16 @@
     {
       "name": "Warden of the Beyond",
       "oracle_id": "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Waste Not",
       "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Welkin Tern",
@@ -3060,19 +2127,9 @@
     {
       "name": "Xathrid Slyblade",
       "oracle_id": "931c0cd3-06fb-42da-86f2-476d08a238f9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Yavimaya Coast",
@@ -3084,19 +2141,9 @@
     {
       "name": "Yisan, the Wanderer Bard",
       "oracle_id": "7f4b0233-a2b0-41a2-8448-2df1f845148c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zof Shade",
@@ -3110,1065 +2157,680 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast operands",
+      "normalized_template": "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 121,
-      "complete_unlock_count": 121,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 133095,
+      "score": 1095,
       "blocked_cards": [
-        {
-          "name": "Aegis Angel",
-          "oracle_id": "5902e074-7154-4fc7-8776-b87e8b1925e7"
-        },
-        {
-          "name": "Aetherspouts",
-          "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
-        },
-        {
-          "name": "Aggressive Mining",
-          "oracle_id": "ff321c13-03ae-4cb9-b371-1242290f8433"
-        },
-        {
-          "name": "Ajani Steadfast",
-          "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6"
-        },
-        {
-          "name": "Altac Bloodseeker",
-          "oracle_id": "7f9d5219-0306-4c39-8640-dcb4314042de"
-        },
-        {
-          "name": "Amphin Pathmage",
-          "oracle_id": "53e4273c-3292-47a0-90d1-8a0eb0eaf381"
-        },
-        {
-          "name": "Avacyn, Guardian Angel",
-          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
-        },
-        {
-          "name": "Avarice Amulet",
-          "oracle_id": "4c71074b-b8bf-47f4-87e4-67c275abdbc5"
-        },
-        {
-          "name": "Black Cat",
-          "oracle_id": "10edf7e0-d6be-4510-819f-8834bedfba41"
-        },
-        {
-          "name": "Blastfire Bolt",
-          "oracle_id": "dcddeac9-8de7-4347-a956-522f4f2fc63b"
-        },
-        {
-          "name": "Blood Host",
-          "oracle_id": "ac193909-7e81-4082-ad02-2a60d142a0ab"
-        },
-        {
-          "name": "Boonweaver Giant",
-          "oracle_id": "79eed0c6-1853-4032-9d12-aebf5e15e78c"
-        },
-        {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
-        },
-        {
-          "name": "Chandra, Pyromaster",
-          "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
-        },
-        {
-          "name": "Chasm Skulker",
-          "oracle_id": "69facbc7-3859-4716-b627-5199571fb3cf"
-        },
-        {
-          "name": "Chief Engineer",
-          "oracle_id": "02dbb6f8-ef84-4156-87dc-34033e64fdb7"
-        },
-        {
-          "name": "Chronostutter",
-          "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db"
-        },
-        {
-          "name": "Circle of Flame",
-          "oracle_id": "c31801e6-2444-4158-8e19-2afe751d7cff"
-        },
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
-        },
-        {
-          "name": "Constricting Sliver",
-          "oracle_id": "fd26f893-6f45-44df-aa4e-c919fc118aff"
-        },
-        {
-          "name": "Crippling Blight",
-          "oracle_id": "e365699a-bd77-473f-86b0-4e1ba0371cdc"
-        },
-        {
-          "name": "Cruel Sadist",
-          "oracle_id": "9fceca3c-fc10-4e46-a727-122aafcef349"
-        },
-        {
-          "name": "Diffusion Sliver",
-          "oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973"
-        },
-        {
-          "name": "Dissipate",
-          "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53"
-        },
-        {
-          "name": "Divine Verdict",
-          "oracle_id": "3070f997-24f2-471d-af96-a2f3b588198e"
-        },
-        {
-          "name": "Encrust",
-          "oracle_id": "2e056743-78ff-45b6-80df-7486d52d5df6"
-        },
-        {
-          "name": "Eternal Thirst",
-          "oracle_id": "a1b66fbf-14a3-4582-8414-53f432f96dad"
-        },
-        {
-          "name": "Feast on the Fallen",
-          "oracle_id": "8ce9afd9-0c96-42a2-a534-d92ae04f0151"
-        },
-        {
-          "name": "First Response",
-          "oracle_id": "0fe66bc0-8eda-4625-a068-6a5de826466f"
-        },
-        {
-          "name": "Forge Devil",
-          "oracle_id": "be7a38a3-c27f-4917-a59c-763d0b36e427"
-        },
-        {
-          "name": "Foundry Street Denizen",
-          "oracle_id": "e8148616-9f0b-4d4e-8d6d-18251a84e5e8"
-        },
-        {
-          "name": "Frenzied Goblin",
-          "oracle_id": "6ac470a1-c2be-4971-a5ca-10bb189ebe4d"
-        },
-        {
-          "name": "Gargoyle Sentinel",
-          "oracle_id": "893f319f-6e3d-4230-bb65-4f9179b18fad"
-        },
-        {
-          "name": "Garruk's Packleader",
-          "oracle_id": "13279222-422d-4447-9451-2463b0c714c6"
-        },
-        {
-          "name": "Garruk, Apex Predator",
-          "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8"
-        },
-        {
-          "name": "Generator Servant",
-          "oracle_id": "68ac061a-e4a3-46df-9169-62f6a8481584"
-        },
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        },
-        {
-          "name": "Glacial Crasher",
-          "oracle_id": "42441362-d638-423a-8928-ab3fd9b2d4f2"
-        },
-        {
-          "name": "Goblin Kaboomist",
-          "oracle_id": "5209e1da-aeed-45b3-9640-c2db121d6612"
-        },
-        {
-          "name": "Goblin Rabblemaster",
-          "oracle_id": "24661b81-6bee-4ad8-b3ab-53cb65005c51"
-        },
-        {
-          "name": "Gravedigger",
-          "oracle_id": "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b"
-        },
-        {
-          "name": "Grindclock",
-          "oracle_id": "6b7de1c0-4b97-47e1-8ea7-ba55a8d16a9b"
-        },
-        {
-          "name": "Haunted Plate Mail",
-          "oracle_id": "84594f86-724b-4f6b-b374-2265a00db566"
-        },
-        {
-          "name": "Heat Ray",
-          "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b"
-        },
-        {
-          "name": "Hoarding Dragon",
-          "oracle_id": "d36d3c93-ed24-4447-9d15-3071f5c0989b"
-        },
-        {
-          "name": "Hornet Nest",
-          "oracle_id": "123d2b6e-114e-4767-860d-50790382ca4a"
-        },
-        {
-          "name": "Hot Soup",
-          "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a"
-        },
-        {
-          "name": "Hunt the Weak",
-          "oracle_id": "37864d13-2aaa-477b-8453-a42f77ab4437"
-        },
-        {
-          "name": "Hunter's Ambush",
-          "oracle_id": "1f085891-0d99-46a6-8f09-b84f44d701f8"
-        },
-        {
-          "name": "Hushwing Gryff",
-          "oracle_id": "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db"
-        },
-        {
-          "name": "Illusory Angel",
-          "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f"
-        },
-        {
-          "name": "In Garruk's Wake",
-          "oracle_id": "a6899b94-427d-4851-a474-4087e0a0918a"
-        },
-        {
-          "name": "Indulgent Tormentor",
-          "oracle_id": "8b202c63-c961-4590-958f-d17e76610ab5"
-        },
-        {
-          "name": "Jace, the Living Guildpact",
-          "oracle_id": "55259de3-561d-4a9e-bb28-63c6a7ac5c68"
-        },
-        {
-          "name": "Jalira, Master Polymorphist",
-          "oracle_id": "62ad15f1-ee51-4991-8e52-06a3cbd8f395"
-        },
-        {
-          "name": "Kalonian Twingrove",
-          "oracle_id": "cbaf8e87-da5b-4120-afec-8fe2db55b835"
-        },
-        {
-          "name": "Kapsho Kitefins",
-          "oracle_id": "b9b205db-068e-44c7-9169-5d8f13d4b73a"
-        },
-        {
-          "name": "Kurkesh, Onakke Ancient",
-          "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b"
-        },
-        {
-          "name": "Leeching Sliver",
-          "oracle_id": "f104b361-8000-4eda-b530-1502528e09f9"
-        },
-        {
-          "name": "Liliana Vess",
-          "oracle_id": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c"
-        },
-        {
-          "name": "Living Totem",
-          "oracle_id": "0a2e2d97-1348-4fa6-ad94-4da23ad8f43b"
-        },
-        {
-          "name": "Mass Calcify",
-          "oracle_id": "3ab3996f-aa3f-4041-8634-8e197d51f108"
-        },
-        {
-          "name": "Master of Predicaments",
-          "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
-        },
-        {
-          "name": "Mercurial Pretender",
-          "oracle_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2"
-        },
-        {
-          "name": "Midnight Guard",
-          "oracle_id": "f5430b0e-e77f-47b8-ae6d-30bcff4d7e35"
-        },
-        {
-          "name": "Might Makes Right",
-          "oracle_id": "ec73863f-417b-45d7-a6b7-97a69ce0196a"
-        },
-        {
-          "name": "Military Intelligence",
-          "oracle_id": "464bfcdb-a82b-4573-92a4-c5e463724fbe"
-        },
-        {
-          "name": "Mind Sculpt",
-          "oracle_id": "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62"
-        },
-        {
-          "name": "Necrobite",
-          "oracle_id": "d2a3e219-08f3-4c05-b239-abf80a1c1c6b"
-        },
-        {
-          "name": "Necromancer's Stockpile",
-          "oracle_id": "dc47a97b-f511-4b97-97b2-e0309055544b"
-        },
-        {
-          "name": "Nissa, Worldwaker",
-          "oracle_id": "468f9b8e-4423-4131-8611-d34b0aa3d96f"
-        },
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
-        },
-        {
-          "name": "Peel from Reality",
-          "oracle_id": "65dc05d0-f885-4fe5-9a23-d6b75185c179"
-        },
-        {
-          "name": "Perilous Vault",
-          "oracle_id": "7acd7ef5-0e26-436d-962a-1a391f81c2e8"
-        },
-        {
-          "name": "Phyrexian Revoker",
-          "oracle_id": "786b3657-b595-4b38-83f2-d40915e51e2b"
-        },
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        },
-        {
-          "name": "Pillar of Light",
-          "oracle_id": "643c1ee3-a653-4a6c-b705-a61f3b67e38c"
-        },
-        {
-          "name": "Polymorphist's Jest",
-          "oracle_id": "5bc66b2d-a93c-449d-a090-b61e1613aa15"
-        },
-        {
-          "name": "Preeminent Captain",
-          "oracle_id": "b6801429-3995-4571-92f9-ef211675c5d5"
-        },
-        {
-          "name": "Profane Memento",
-          "oracle_id": "c81d1890-e741-49ec-a6ce-86c27fd4d502"
-        },
-        {
-          "name": "Quickling",
-          "oracle_id": "109899e1-abd7-4582-8b67-b0852755bf75"
-        },
-        {
-          "name": "Reclamation Sage",
-          "oracle_id": "032ec6e2-6cc3-4a97-9cc7-3233f5e11904"
-        },
-        {
-          "name": "Resolute Archangel",
-          "oracle_id": "0d6dc95d-55ce-4ef8-b065-d7203f5bf642"
-        },
-        {
-          "name": "Restock",
-          "oracle_id": "8b641cd3-bb08-4f2e-9dad-24f58a9c32e1"
-        },
-        {
-          "name": "Return to the Ranks",
-          "oracle_id": "0d4ee553-f206-4e70-a7b2-a3670440aee7"
-        },
-        {
-          "name": "Rogue's Gloves",
-          "oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1"
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        },
-        {
-          "name": "Sanctified Charge",
-          "oracle_id": "e89b3133-4cd6-44fb-ae86-a01b86bb970c"
-        },
-        {
-          "name": "Satyr Wayfinder",
-          "oracle_id": "ead4c01a-e2ae-49c9-95d9-651d81005907"
-        },
-        {
-          "name": "Scuttling Doom Engine",
-          "oracle_id": "72ccdcef-5c84-45ba-bda3-3dc014e1585c"
-        },
-        {
-          "name": "Shield of the Avatar",
-          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
-        },
-        {
-          "name": "Siege Dragon",
-          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        },
-        {
-          "name": "Sliver Hive",
-          "oracle_id": "e7286688-ffbe-4d25-ad55-27990f005368"
-        },
-        {
-          "name": "Soul of New Phyrexia",
-          "oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233"
-        },
-        {
-          "name": "Soul of Ravnica",
-          "oracle_id": "eb014442-5935-4333-8078-ee4896dce653"
-        },
-        {
-          "name": "Soul of Shandalar",
-          "oracle_id": "ac96d27c-dbae-4094-9209-3ef143f64713"
-        },
-        {
-          "name": "Soul of Theros",
-          "oracle_id": "d820b920-191c-43e3-ba6a-4cdceab1c06d"
-        },
         {
           "name": "Spectra Ward",
           "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
-        },
-        {
-          "name": "Spirit Bonds",
-          "oracle_id": "f41ea1b5-2c31-43fa-b142-244add1efd35"
-        },
-        {
-          "name": "Stab Wound",
-          "oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88"
-        },
-        {
-          "name": "Staff of the Death Magus",
-          "oracle_id": "c3fda16e-fd56-434e-91ac-561ae0482f43"
-        },
-        {
-          "name": "Staff of the Flame Magus",
-          "oracle_id": "fc71710a-8294-4370-89da-7ab1c2b38d19"
-        },
-        {
-          "name": "Staff of the Mind Magus",
-          "oracle_id": "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d"
-        },
-        {
-          "name": "Staff of the Sun Magus",
-          "oracle_id": "bd8bc927-e50a-4fab-9803-0602a841c7c2"
-        },
-        {
-          "name": "Staff of the Wild Magus",
-          "oracle_id": "6bdff38d-0a52-42e5-86ea-edd7029b44f6"
-        },
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        },
-        {
-          "name": "Statute of Denial",
-          "oracle_id": "03e04cee-4727-44fe-96f3-42cbd08beb76"
-        },
-        {
-          "name": "Stormtide Leviathan",
-          "oracle_id": "131a7475-0b9e-46eb-9ade-fef1b9820184"
-        },
-        {
-          "name": "The Chain Veil",
-          "oracle_id": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa"
-        },
-        {
-          "name": "Turn to Frog",
-          "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67"
-        },
-        {
-          "name": "Ulcerate",
-          "oracle_id": "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a"
-        },
-        {
-          "name": "Undergrowth Scavenger",
-          "oracle_id": "42b17f78-d290-40ed-afac-f9362e526999"
-        },
-        {
-          "name": "Urborg, Tomb of Yawgmoth",
-          "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9"
-        },
-        {
-          "name": "Verdant Haven",
-          "oracle_id": "09381494-393d-4ddf-b79f-7c0ae5dce912"
-        },
-        {
-          "name": "Wall of Essence",
-          "oracle_id": "1374ac18-01bd-452f-af72-a5f96285ed69"
-        },
-        {
-          "name": "Wall of Frost",
-          "oracle_id": "741e4f32-0587-40fa-a73d-5bcf66b52348"
-        },
-        {
-          "name": "Wall of Limbs",
-          "oracle_id": "1aabb6bd-8061-42a5-9a71-f9eac718bd22"
-        },
-        {
-          "name": "Warden of the Beyond",
-          "oracle_id": "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f"
-        },
-        {
-          "name": "Waste Not",
-          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
-        },
-        {
-          "name": "Xathrid Slyblade",
-          "oracle_id": "931c0cd3-06fb-42da-86f2-476d08a238f9"
-        },
-        {
-          "name": "Yisan, the Wanderer Bard",
-          "oracle_id": "7f4b0233-a2b0-41a2-8448-2df1f845148c"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Aegis Angel",
-          "oracle_id": "5902e074-7154-4fc7-8776-b87e8b1925e7"
-        },
-        {
-          "name": "Aetherspouts",
-          "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
-        },
-        {
-          "name": "Aggressive Mining",
-          "oracle_id": "ff321c13-03ae-4cb9-b371-1242290f8433"
-        },
+          "name": "Spectra Ward",
+          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
           "name": "Ajani Steadfast",
           "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6"
-        },
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Altac Bloodseeker",
-          "oracle_id": "7f9d5219-0306-4c39-8640-dcb4314042de"
-        },
-        {
-          "name": "Amphin Pathmage",
-          "oracle_id": "53e4273c-3292-47a0-90d1-8a0eb0eaf381"
-        },
-        {
-          "name": "Avacyn, Guardian Angel",
-          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
-        },
-        {
-          "name": "Avarice Amulet",
-          "oracle_id": "4c71074b-b8bf-47f4-87e4-67c275abdbc5"
-        },
-        {
-          "name": "Black Cat",
-          "oracle_id": "10edf7e0-d6be-4510-819f-8834bedfba41"
-        },
-        {
-          "name": "Blastfire Bolt",
-          "oracle_id": "dcddeac9-8de7-4347-a956-522f4f2fc63b"
-        },
-        {
-          "name": "Blood Host",
-          "oracle_id": "ac193909-7e81-4082-ad02-2a60d142a0ab"
-        },
-        {
-          "name": "Boonweaver Giant",
-          "oracle_id": "79eed0c6-1853-4032-9d12-aebf5e15e78c"
-        },
-        {
-          "name": "Brood Keeper",
-          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
-        },
-        {
-          "name": "Chandra, Pyromaster",
-          "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
-        },
-        {
-          "name": "Chasm Skulker",
-          "oracle_id": "69facbc7-3859-4716-b627-5199571fb3cf"
-        },
-        {
-          "name": "Chief Engineer",
-          "oracle_id": "02dbb6f8-ef84-4156-87dc-34033e64fdb7"
-        },
-        {
-          "name": "Chronostutter",
-          "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db"
-        },
-        {
-          "name": "Circle of Flame",
-          "oracle_id": "c31801e6-2444-4158-8e19-2afe751d7cff"
-        },
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
-        },
-        {
-          "name": "Constricting Sliver",
-          "oracle_id": "fd26f893-6f45-44df-aa4e-c919fc118aff"
-        },
-        {
-          "name": "Crippling Blight",
-          "oracle_id": "e365699a-bd77-473f-86b0-4e1ba0371cdc"
-        },
-        {
-          "name": "Cruel Sadist",
-          "oracle_id": "9fceca3c-fc10-4e46-a727-122aafcef349"
-        },
-        {
-          "name": "Diffusion Sliver",
-          "oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973"
-        },
-        {
-          "name": "Dissipate",
-          "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53"
-        },
-        {
-          "name": "Divine Verdict",
-          "oracle_id": "3070f997-24f2-471d-af96-a2f3b588198e"
-        },
-        {
-          "name": "Encrust",
-          "oracle_id": "2e056743-78ff-45b6-80df-7486d52d5df6"
-        },
-        {
-          "name": "Eternal Thirst",
-          "oracle_id": "a1b66fbf-14a3-4582-8414-53f432f96dad"
-        },
-        {
-          "name": "Feast on the Fallen",
-          "oracle_id": "8ce9afd9-0c96-42a2-a534-d92ae04f0151"
-        },
-        {
-          "name": "First Response",
-          "oracle_id": "0fe66bc0-8eda-4625-a068-6a5de826466f"
-        },
-        {
-          "name": "Forge Devil",
-          "oracle_id": "be7a38a3-c27f-4917-a59c-763d0b36e427"
-        },
-        {
-          "name": "Foundry Street Denizen",
-          "oracle_id": "e8148616-9f0b-4d4e-8d6d-18251a84e5e8"
-        },
-        {
-          "name": "Frenzied Goblin",
-          "oracle_id": "6ac470a1-c2be-4971-a5ca-10bb189ebe4d"
-        },
-        {
-          "name": "Gargoyle Sentinel",
-          "oracle_id": "893f319f-6e3d-4230-bb65-4f9179b18fad"
-        },
-        {
-          "name": "Garruk's Packleader",
-          "oracle_id": "13279222-422d-4447-9451-2463b0c714c6"
-        },
+          "name": "Ajani Steadfast",
+          "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
           "name": "Garruk, Apex Predator",
           "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8"
-        },
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Generator Servant",
-          "oracle_id": "68ac061a-e4a3-46df-9169-62f6a8481584"
-        },
-        {
-          "name": "Genesis Hydra",
-          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
-        },
-        {
-          "name": "Glacial Crasher",
-          "oracle_id": "42441362-d638-423a-8928-ab3fd9b2d4f2"
-        },
-        {
-          "name": "Goblin Kaboomist",
-          "oracle_id": "5209e1da-aeed-45b3-9640-c2db121d6612"
-        },
-        {
-          "name": "Goblin Rabblemaster",
-          "oracle_id": "24661b81-6bee-4ad8-b3ab-53cb65005c51"
-        },
-        {
-          "name": "Gravedigger",
-          "oracle_id": "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b"
-        },
-        {
-          "name": "Grindclock",
-          "oracle_id": "6b7de1c0-4b97-47e1-8ea7-ba55a8d16a9b"
-        },
-        {
-          "name": "Haunted Plate Mail",
-          "oracle_id": "84594f86-724b-4f6b-b374-2265a00db566"
-        },
-        {
-          "name": "Heat Ray",
-          "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b"
-        },
-        {
-          "name": "Hoarding Dragon",
-          "oracle_id": "d36d3c93-ed24-4447-9d15-3071f5c0989b"
-        },
-        {
-          "name": "Hornet Nest",
-          "oracle_id": "123d2b6e-114e-4767-860d-50790382ca4a"
-        },
-        {
-          "name": "Hot Soup",
-          "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a"
-        },
-        {
-          "name": "Hunt the Weak",
-          "oracle_id": "37864d13-2aaa-477b-8453-a42f77ab4437"
-        },
-        {
-          "name": "Hunter's Ambush",
-          "oracle_id": "1f085891-0d99-46a6-8f09-b84f44d701f8"
-        },
-        {
-          "name": "Hushwing Gryff",
-          "oracle_id": "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db"
-        },
-        {
-          "name": "Illusory Angel",
-          "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f"
-        },
-        {
-          "name": "In Garruk's Wake",
-          "oracle_id": "a6899b94-427d-4851-a474-4087e0a0918a"
-        },
-        {
-          "name": "Indulgent Tormentor",
-          "oracle_id": "8b202c63-c961-4590-958f-d17e76610ab5"
-        },
-        {
-          "name": "Jace, the Living Guildpact",
-          "oracle_id": "55259de3-561d-4a9e-bb28-63c6a7ac5c68"
-        },
-        {
-          "name": "Jalira, Master Polymorphist",
-          "oracle_id": "62ad15f1-ee51-4991-8e52-06a3cbd8f395"
-        },
-        {
-          "name": "Kalonian Twingrove",
-          "oracle_id": "cbaf8e87-da5b-4120-afec-8fe2db55b835"
-        },
-        {
-          "name": "Kapsho Kitefins",
-          "oracle_id": "b9b205db-068e-44c7-9169-5d8f13d4b73a"
-        },
-        {
-          "name": "Kurkesh, Onakke Ancient",
-          "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b"
-        },
-        {
-          "name": "Leeching Sliver",
-          "oracle_id": "f104b361-8000-4eda-b530-1502528e09f9"
-        },
-        {
-          "name": "Liliana Vess",
-          "oracle_id": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c"
-        },
-        {
-          "name": "Living Totem",
-          "oracle_id": "0a2e2d97-1348-4fa6-ad94-4da23ad8f43b"
-        },
-        {
-          "name": "Mass Calcify",
-          "oracle_id": "3ab3996f-aa3f-4041-8634-8e197d51f108"
-        },
-        {
-          "name": "Master of Predicaments",
-          "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
-        },
-        {
-          "name": "Mercurial Pretender",
-          "oracle_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2"
-        },
-        {
-          "name": "Midnight Guard",
-          "oracle_id": "f5430b0e-e77f-47b8-ae6d-30bcff4d7e35"
-        },
-        {
-          "name": "Might Makes Right",
-          "oracle_id": "ec73863f-417b-45d7-a6b7-97a69ce0196a"
-        },
-        {
-          "name": "Military Intelligence",
-          "oracle_id": "464bfcdb-a82b-4573-92a4-c5e463724fbe"
-        },
-        {
-          "name": "Mind Sculpt",
-          "oracle_id": "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62"
-        },
-        {
-          "name": "Necrobite",
-          "oracle_id": "d2a3e219-08f3-4c05-b239-abf80a1c1c6b"
-        },
-        {
-          "name": "Necromancer's Stockpile",
-          "oracle_id": "dc47a97b-f511-4b97-97b2-e0309055544b"
-        },
-        {
-          "name": "Nissa, Worldwaker",
-          "oracle_id": "468f9b8e-4423-4131-8611-d34b0aa3d96f"
-        },
-        {
-          "name": "Ob Nixilis, Unshackled",
-          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
-        },
-        {
-          "name": "Peel from Reality",
-          "oracle_id": "65dc05d0-f885-4fe5-9a23-d6b75185c179"
-        },
-        {
-          "name": "Perilous Vault",
-          "oracle_id": "7acd7ef5-0e26-436d-962a-1a391f81c2e8"
-        },
-        {
-          "name": "Phyrexian Revoker",
-          "oracle_id": "786b3657-b595-4b38-83f2-d40915e51e2b"
-        },
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        },
-        {
-          "name": "Pillar of Light",
-          "oracle_id": "643c1ee3-a653-4a6c-b705-a61f3b67e38c"
-        },
-        {
-          "name": "Polymorphist's Jest",
-          "oracle_id": "5bc66b2d-a93c-449d-a090-b61e1613aa15"
-        },
-        {
-          "name": "Preeminent Captain",
-          "oracle_id": "b6801429-3995-4571-92f9-ef211675c5d5"
-        },
-        {
-          "name": "Profane Memento",
-          "oracle_id": "c81d1890-e741-49ec-a6ce-86c27fd4d502"
-        },
-        {
-          "name": "Quickling",
-          "oracle_id": "109899e1-abd7-4582-8b67-b0852755bf75"
-        },
-        {
-          "name": "Reclamation Sage",
-          "oracle_id": "032ec6e2-6cc3-4a97-9cc7-3233f5e11904"
-        },
-        {
-          "name": "Resolute Archangel",
-          "oracle_id": "0d6dc95d-55ce-4ef8-b065-d7203f5bf642"
-        },
-        {
-          "name": "Restock",
-          "oracle_id": "8b641cd3-bb08-4f2e-9dad-24f58a9c32e1"
-        },
-        {
-          "name": "Return to the Ranks",
-          "oracle_id": "0d4ee553-f206-4e70-a7b2-a3670440aee7"
-        },
-        {
-          "name": "Rogue's Gloves",
-          "oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1"
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        },
-        {
-          "name": "Sanctified Charge",
-          "oracle_id": "e89b3133-4cd6-44fb-ae86-a01b86bb970c"
-        },
-        {
-          "name": "Satyr Wayfinder",
-          "oracle_id": "ead4c01a-e2ae-49c9-95d9-651d81005907"
-        },
-        {
-          "name": "Scuttling Doom Engine",
-          "oracle_id": "72ccdcef-5c84-45ba-bda3-3dc014e1585c"
-        },
-        {
-          "name": "Shield of the Avatar",
-          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
-        },
+          "name": "Garruk, Apex Predator",
+          "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
           "name": "Siege Dragon",
           "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        },
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Sliver Hive",
-          "oracle_id": "e7286688-ffbe-4d25-ad55-27990f005368"
-        },
+          "name": "Siege Dragon",
+          "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Soul of New Phyrexia",
-          "oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233"
-        },
+          "name": "Brood Keeper",
+          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Soul of Ravnica",
-          "oracle_id": "eb014442-5935-4333-8078-ee4896dce653"
-        },
+          "name": "Brood Keeper",
+          "oracle_id": "c123f45d-a8db-405f-93ef-7227e826790c"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Soul of Shandalar",
-          "oracle_id": "ac96d27c-dbae-4094-9209-3ef143f64713"
-        },
+          "name": "Shield of the Avatar",
+          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Soul of Theros",
-          "oracle_id": "d820b920-191c-43e3-ba6a-4cdceab1c06d"
-        },
+          "name": "Shield of the Avatar",
+          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Spectra Ward",
-          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
-        },
+          "name": "Aetherspouts",
+          "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Spirit Bonds",
-          "oracle_id": "f41ea1b5-2c31-43fa-b142-244add1efd35"
-        },
+          "name": "Aetherspouts",
+          "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Stab Wound",
-          "oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88"
-        },
+          "name": "Rotfeaster Maggot",
+          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Staff of the Death Magus",
-          "oracle_id": "c3fda16e-fd56-434e-91ac-561ae0482f43"
-        },
+          "name": "Rotfeaster Maggot",
+          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Staff of the Flame Magus",
-          "oracle_id": "fc71710a-8294-4370-89da-7ab1c2b38d19"
-        },
+          "name": "Phytotitan",
+          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Staff of the Mind Magus",
-          "oracle_id": "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d"
-        },
+          "name": "Phytotitan",
+          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Staff of the Sun Magus",
-          "oracle_id": "bd8bc927-e50a-4fab-9803-0602a841c7c2"
-        },
+          "name": "Genesis Hydra",
+          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Staff of the Wild Magus",
-          "oracle_id": "6bdff38d-0a52-42e5-86ea-edd7029b44f6"
-        },
+          "name": "Genesis Hydra",
+          "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
+        }
+      ]
+    },
+    {
+      "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        },
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Statute of Denial",
-          "oracle_id": "03e04cee-4727-44fe-96f3-42cbd08beb76"
-        },
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "proposal:damage",
+        "replacement:prevention"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreatePreventionShield",
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 1080,
+      "blocked_cards": [
         {
-          "name": "Stormtide Leviathan",
-          "oracle_id": "131a7475-0b9e-46eb-9ade-fef1b9820184"
-        },
+          "name": "Avacyn, Guardian Angel",
+          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Avacyn, Guardian Angel",
+          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Master of Predicaments",
+          "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ob Nixilis, Unshackled",
+          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
         {
           "name": "The Chain Veil",
           "oracle_id": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa"
-        },
-        {
-          "name": "Turn to Frog",
-          "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67"
-        },
-        {
-          "name": "Ulcerate",
-          "oracle_id": "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a"
-        },
-        {
-          "name": "Undergrowth Scavenger",
-          "oracle_id": "42b17f78-d290-40ed-afac-f9362e526999"
-        },
-        {
-          "name": "Urborg, Tomb of Yawgmoth",
-          "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9"
-        },
-        {
-          "name": "Verdant Haven",
-          "oracle_id": "09381494-393d-4ddf-b79f-7c0ae5dce912"
-        },
-        {
-          "name": "Wall of Essence",
-          "oracle_id": "1374ac18-01bd-452f-af72-a5f96285ed69"
-        },
-        {
-          "name": "Wall of Frost",
-          "oracle_id": "741e4f32-0587-40fa-a73d-5bcf66b52348"
-        },
-        {
-          "name": "Wall of Limbs",
-          "oracle_id": "1aabb6bd-8061-42a5-9a71-f9eac718bd22"
-        },
-        {
-          "name": "Warden of the Beyond",
-          "oracle_id": "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f"
-        },
-        {
-          "name": "Waste Not",
-          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
-        },
-        {
-          "name": "Xathrid Slyblade",
-          "oracle_id": "931c0cd3-06fb-42da-86f2-476d08a238f9"
-        },
-        {
-          "name": "Yisan, the Wanderer Bard",
-          "oracle_id": "7f4b0233-a2b0-41a2-8448-2df1f845148c"
         }
-      ]
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Chandra, Pyromaster",
+          "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Stain the Mind",
+          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Chandra, Pyromaster",
+          "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Stain the Mind",
+          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 20,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Master of Predicaments",
+          "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 21,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Stain the Mind",
+          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ob Nixilis, Unshackled",
+          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ob Nixilis, Unshackled",
+          "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "The Chain Veil",
+          "oracle_id": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "ability_clauses": [
-        "unsupported oracle ast operands"
+        "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
+        "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
+        "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
+        "condition::not at abilities[{number}].intervening_if [engine:negated test that can have no object]",
+        "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
+        "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
+        "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
+        "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
+        "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
+        "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
+        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+        "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
+        "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
+        "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
+        "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle in a trigger]",
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
+        "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
+        "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 121,
-      "complete_unlock_count": 121,
-      "score": 133101,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12218,
       "blocked_cards": [
-        {
-          "name": "Aegis Angel",
-          "oracle_id": "5902e074-7154-4fc7-8776-b87e8b1925e7",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Aetherspouts",
           "oracle_id": "48369aec-a991-4bef-8554-01c84302b063",
           "remaining_blocker_count": 0
         },
         {
-          "name": "Aggressive Mining",
-          "oracle_id": "ff321c13-03ae-4cb9-b371-1242290f8433",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Ajani Steadfast",
           "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Altac Bloodseeker",
-          "oracle_id": "7f9d5219-0306-4c39-8640-dcb4314042de",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Amphin Pathmage",
-          "oracle_id": "53e4273c-3292-47a0-90d1-8a0eb0eaf381",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Avacyn, Guardian Angel",
-          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Avarice Amulet",
-          "oracle_id": "4c71074b-b8bf-47f4-87e4-67c275abdbc5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Black Cat",
-          "oracle_id": "10edf7e0-d6be-4510-819f-8834bedfba41",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blastfire Bolt",
-          "oracle_id": "dcddeac9-8de7-4347-a956-522f4f2fc63b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blood Host",
-          "oracle_id": "ac193909-7e81-4082-ad02-2a60d142a0ab",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Boonweaver Giant",
-          "oracle_id": "79eed0c6-1853-4032-9d12-aebf5e15e78c",
           "remaining_blocker_count": 0
         },
         {
@@ -4182,113 +2844,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Chasm Skulker",
-          "oracle_id": "69facbc7-3859-4716-b627-5199571fb3cf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chief Engineer",
-          "oracle_id": "02dbb6f8-ef84-4156-87dc-34033e64fdb7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Chronostutter",
-          "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Circle of Flame",
-          "oracle_id": "c31801e6-2444-4158-8e19-2afe751d7cff",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Constricting Sliver",
-          "oracle_id": "fd26f893-6f45-44df-aa4e-c919fc118aff",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Crippling Blight",
-          "oracle_id": "e365699a-bd77-473f-86b0-4e1ba0371cdc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cruel Sadist",
-          "oracle_id": "9fceca3c-fc10-4e46-a727-122aafcef349",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Diffusion Sliver",
-          "oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dissipate",
-          "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Divine Verdict",
-          "oracle_id": "3070f997-24f2-471d-af96-a2f3b588198e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Encrust",
-          "oracle_id": "2e056743-78ff-45b6-80df-7486d52d5df6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eternal Thirst",
-          "oracle_id": "a1b66fbf-14a3-4582-8414-53f432f96dad",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Feast on the Fallen",
-          "oracle_id": "8ce9afd9-0c96-42a2-a534-d92ae04f0151",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "First Response",
-          "oracle_id": "0fe66bc0-8eda-4625-a068-6a5de826466f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Forge Devil",
-          "oracle_id": "be7a38a3-c27f-4917-a59c-763d0b36e427",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Foundry Street Denizen",
-          "oracle_id": "e8148616-9f0b-4d4e-8d6d-18251a84e5e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Frenzied Goblin",
-          "oracle_id": "6ac470a1-c2be-4971-a5ca-10bb189ebe4d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gargoyle Sentinel",
-          "oracle_id": "893f319f-6e3d-4230-bb65-4f9179b18fad",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Garruk's Packleader",
-          "oracle_id": "13279222-422d-4447-9451-2463b0c714c6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Garruk, Apex Predator",
           "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Generator Servant",
-          "oracle_id": "68ac061a-e4a3-46df-9169-62f6a8481584",
           "remaining_blocker_count": 0
         },
         {
@@ -4297,173 +2854,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Glacial Crasher",
-          "oracle_id": "42441362-d638-423a-8928-ab3fd9b2d4f2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Goblin Kaboomist",
-          "oracle_id": "5209e1da-aeed-45b3-9640-c2db121d6612",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Goblin Rabblemaster",
-          "oracle_id": "24661b81-6bee-4ad8-b3ab-53cb65005c51",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Gravedigger",
-          "oracle_id": "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Grindclock",
-          "oracle_id": "6b7de1c0-4b97-47e1-8ea7-ba55a8d16a9b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Haunted Plate Mail",
-          "oracle_id": "84594f86-724b-4f6b-b374-2265a00db566",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Heat Ray",
-          "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hoarding Dragon",
-          "oracle_id": "d36d3c93-ed24-4447-9d15-3071f5c0989b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hornet Nest",
-          "oracle_id": "123d2b6e-114e-4767-860d-50790382ca4a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hot Soup",
-          "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hunt the Weak",
-          "oracle_id": "37864d13-2aaa-477b-8453-a42f77ab4437",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hunter's Ambush",
-          "oracle_id": "1f085891-0d99-46a6-8f09-b84f44d701f8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hushwing Gryff",
-          "oracle_id": "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Illusory Angel",
-          "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "In Garruk's Wake",
-          "oracle_id": "a6899b94-427d-4851-a474-4087e0a0918a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Indulgent Tormentor",
-          "oracle_id": "8b202c63-c961-4590-958f-d17e76610ab5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jace, the Living Guildpact",
-          "oracle_id": "55259de3-561d-4a9e-bb28-63c6a7ac5c68",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jalira, Master Polymorphist",
-          "oracle_id": "62ad15f1-ee51-4991-8e52-06a3cbd8f395",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kalonian Twingrove",
-          "oracle_id": "cbaf8e87-da5b-4120-afec-8fe2db55b835",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kapsho Kitefins",
-          "oracle_id": "b9b205db-068e-44c7-9169-5d8f13d4b73a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kurkesh, Onakke Ancient",
-          "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Leeching Sliver",
-          "oracle_id": "f104b361-8000-4eda-b530-1502528e09f9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Liliana Vess",
-          "oracle_id": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Living Totem",
-          "oracle_id": "0a2e2d97-1348-4fa6-ad94-4da23ad8f43b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mass Calcify",
-          "oracle_id": "3ab3996f-aa3f-4041-8634-8e197d51f108",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mercurial Pretender",
-          "oracle_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Midnight Guard",
-          "oracle_id": "f5430b0e-e77f-47b8-ae6d-30bcff4d7e35",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Might Makes Right",
-          "oracle_id": "ec73863f-417b-45d7-a6b7-97a69ce0196a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Military Intelligence",
-          "oracle_id": "464bfcdb-a82b-4573-92a4-c5e463724fbe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mind Sculpt",
-          "oracle_id": "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Necrobite",
-          "oracle_id": "d2a3e219-08f3-4c05-b239-abf80a1c1c6b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Necromancer's Stockpile",
-          "oracle_id": "dc47a97b-f511-4b97-97b2-e0309055544b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Nissa, Worldwaker",
-          "oracle_id": "468f9b8e-4423-4131-8611-d34b0aa3d96f",
           "remaining_blocker_count": 0
         },
         {
@@ -4472,128 +2864,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Peel from Reality",
-          "oracle_id": "65dc05d0-f885-4fe5-9a23-d6b75185c179",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Perilous Vault",
-          "oracle_id": "7acd7ef5-0e26-436d-962a-1a391f81c2e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Phyrexian Revoker",
-          "oracle_id": "786b3657-b595-4b38-83f2-d40915e51e2b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pillar of Light",
-          "oracle_id": "643c1ee3-a653-4a6c-b705-a61f3b67e38c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Polymorphist's Jest",
-          "oracle_id": "5bc66b2d-a93c-449d-a090-b61e1613aa15",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Preeminent Captain",
-          "oracle_id": "b6801429-3995-4571-92f9-ef211675c5d5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Profane Memento",
-          "oracle_id": "c81d1890-e741-49ec-a6ce-86c27fd4d502",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Quickling",
-          "oracle_id": "109899e1-abd7-4582-8b67-b0852755bf75",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Reclamation Sage",
-          "oracle_id": "032ec6e2-6cc3-4a97-9cc7-3233f5e11904",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Resolute Archangel",
-          "oracle_id": "0d6dc95d-55ce-4ef8-b065-d7203f5bf642",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Restock",
-          "oracle_id": "8b641cd3-bb08-4f2e-9dad-24f58a9c32e1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Return to the Ranks",
-          "oracle_id": "0d4ee553-f206-4e70-a7b2-a3670440aee7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rogue's Gloves",
-          "oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sanctified Charge",
-          "oracle_id": "e89b3133-4cd6-44fb-ae86-a01b86bb970c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Satyr Wayfinder",
-          "oracle_id": "ead4c01a-e2ae-49c9-95d9-651d81005907",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Scuttling Doom Engine",
-          "oracle_id": "72ccdcef-5c84-45ba-bda3-3dc014e1585c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shield of the Avatar",
-          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Siege Dragon",
           "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sliver Hive",
-          "oracle_id": "e7286688-ffbe-4d25-ad55-27990f005368",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soul of New Phyrexia",
-          "oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soul of Ravnica",
-          "oracle_id": "eb014442-5935-4333-8078-ee4896dce653",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soul of Shandalar",
-          "oracle_id": "ac96d27c-dbae-4094-9209-3ef143f64713",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Soul of Theros",
-          "oracle_id": "d820b920-191c-43e3-ba6a-4cdceab1c06d",
           "remaining_blocker_count": 0
         },
         {
@@ -4602,169 +2874,24 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Spirit Bonds",
-          "oracle_id": "f41ea1b5-2c31-43fa-b142-244add1efd35",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stab Wound",
-          "oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Staff of the Death Magus",
-          "oracle_id": "c3fda16e-fd56-434e-91ac-561ae0482f43",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Staff of the Flame Magus",
-          "oracle_id": "fc71710a-8294-4370-89da-7ab1c2b38d19",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Staff of the Mind Magus",
-          "oracle_id": "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Staff of the Sun Magus",
-          "oracle_id": "bd8bc927-e50a-4fab-9803-0602a841c7c2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Staff of the Wild Magus",
-          "oracle_id": "6bdff38d-0a52-42e5-86ea-edd7029b44f6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Stain the Mind",
           "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Statute of Denial",
-          "oracle_id": "03e04cee-4727-44fe-96f3-42cbd08beb76",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stormtide Leviathan",
-          "oracle_id": "131a7475-0b9e-46eb-9ade-fef1b9820184",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "The Chain Veil",
           "oracle_id": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Turn to Frog",
-          "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ulcerate",
-          "oracle_id": "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Undergrowth Scavenger",
-          "oracle_id": "42b17f78-d290-40ed-afac-f9362e526999",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Urborg, Tomb of Yawgmoth",
-          "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Verdant Haven",
-          "oracle_id": "09381494-393d-4ddf-b79f-7c0ae5dce912",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wall of Essence",
-          "oracle_id": "1374ac18-01bd-452f-af72-a5f96285ed69",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wall of Frost",
-          "oracle_id": "741e4f32-0587-40fa-a73d-5bcf66b52348",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wall of Limbs",
-          "oracle_id": "1aabb6bd-8061-42a5-9a71-f9eac718bd22",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Warden of the Beyond",
-          "oracle_id": "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Waste Not",
-          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Xathrid Slyblade",
-          "oracle_id": "931c0cd3-06fb-42da-86f2-476d08a238f9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Yisan, the Wanderer Bard",
-          "oracle_id": "7f4b0233-a2b0-41a2-8448-2df1f845148c",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Aegis Angel",
-          "oracle_id": "5902e074-7154-4fc7-8776-b87e8b1925e7"
-        },
         {
           "name": "Aetherspouts",
           "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
         },
         {
-          "name": "Aggressive Mining",
-          "oracle_id": "ff321c13-03ae-4cb9-b371-1242290f8433"
-        },
-        {
           "name": "Ajani Steadfast",
           "oracle_id": "90249526-1875-450a-882d-bf6f6bfd37a6"
-        },
-        {
-          "name": "Altac Bloodseeker",
-          "oracle_id": "7f9d5219-0306-4c39-8640-dcb4314042de"
-        },
-        {
-          "name": "Amphin Pathmage",
-          "oracle_id": "53e4273c-3292-47a0-90d1-8a0eb0eaf381"
-        },
-        {
-          "name": "Avacyn, Guardian Angel",
-          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
-        },
-        {
-          "name": "Avarice Amulet",
-          "oracle_id": "4c71074b-b8bf-47f4-87e4-67c275abdbc5"
-        },
-        {
-          "name": "Black Cat",
-          "oracle_id": "10edf7e0-d6be-4510-819f-8834bedfba41"
-        },
-        {
-          "name": "Blastfire Bolt",
-          "oracle_id": "dcddeac9-8de7-4347-a956-522f4f2fc63b"
-        },
-        {
-          "name": "Blood Host",
-          "oracle_id": "ac193909-7e81-4082-ad02-2a60d142a0ab"
-        },
-        {
-          "name": "Boonweaver Giant",
-          "oracle_id": "79eed0c6-1853-4032-9d12-aebf5e15e78c"
         },
         {
           "name": "Brood Keeper",
@@ -4775,434 +2902,193 @@
           "oracle_id": "68e12748-9a7b-4e99-a6de-be097a269342"
         },
         {
-          "name": "Chasm Skulker",
-          "oracle_id": "69facbc7-3859-4716-b627-5199571fb3cf"
-        },
-        {
-          "name": "Chief Engineer",
-          "oracle_id": "02dbb6f8-ef84-4156-87dc-34033e64fdb7"
-        },
-        {
-          "name": "Chronostutter",
-          "oracle_id": "a7c46e5f-6e3a-405b-86fa-404d3b6971db"
-        },
-        {
-          "name": "Circle of Flame",
-          "oracle_id": "c31801e6-2444-4158-8e19-2afe751d7cff"
-        },
-        {
-          "name": "Cone of Flame",
-          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
-        },
-        {
-          "name": "Constricting Sliver",
-          "oracle_id": "fd26f893-6f45-44df-aa4e-c919fc118aff"
-        },
-        {
-          "name": "Crippling Blight",
-          "oracle_id": "e365699a-bd77-473f-86b0-4e1ba0371cdc"
-        },
-        {
-          "name": "Cruel Sadist",
-          "oracle_id": "9fceca3c-fc10-4e46-a727-122aafcef349"
-        },
-        {
-          "name": "Diffusion Sliver",
-          "oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973"
-        },
-        {
-          "name": "Dissipate",
-          "oracle_id": "4b2e9aa9-6f91-41de-84b6-e9a89be06a53"
-        },
-        {
-          "name": "Divine Verdict",
-          "oracle_id": "3070f997-24f2-471d-af96-a2f3b588198e"
-        },
-        {
-          "name": "Encrust",
-          "oracle_id": "2e056743-78ff-45b6-80df-7486d52d5df6"
-        },
-        {
-          "name": "Eternal Thirst",
-          "oracle_id": "a1b66fbf-14a3-4582-8414-53f432f96dad"
-        },
-        {
-          "name": "Feast on the Fallen",
-          "oracle_id": "8ce9afd9-0c96-42a2-a534-d92ae04f0151"
-        },
-        {
-          "name": "First Response",
-          "oracle_id": "0fe66bc0-8eda-4625-a068-6a5de826466f"
-        },
-        {
-          "name": "Forge Devil",
-          "oracle_id": "be7a38a3-c27f-4917-a59c-763d0b36e427"
-        },
-        {
-          "name": "Foundry Street Denizen",
-          "oracle_id": "e8148616-9f0b-4d4e-8d6d-18251a84e5e8"
-        },
-        {
-          "name": "Frenzied Goblin",
-          "oracle_id": "6ac470a1-c2be-4971-a5ca-10bb189ebe4d"
-        },
-        {
-          "name": "Gargoyle Sentinel",
-          "oracle_id": "893f319f-6e3d-4230-bb65-4f9179b18fad"
-        },
-        {
-          "name": "Garruk's Packleader",
-          "oracle_id": "13279222-422d-4447-9451-2463b0c714c6"
-        },
-        {
           "name": "Garruk, Apex Predator",
           "oracle_id": "ef9a8bdc-3361-440d-89f6-0bf5ff7a09e8"
-        },
-        {
-          "name": "Generator Servant",
-          "oracle_id": "68ac061a-e4a3-46df-9169-62f6a8481584"
         },
         {
           "name": "Genesis Hydra",
           "oracle_id": "4345c359-b9d6-43c8-997f-e00746e6e318"
         },
         {
-          "name": "Glacial Crasher",
-          "oracle_id": "42441362-d638-423a-8928-ab3fd9b2d4f2"
-        },
-        {
-          "name": "Goblin Kaboomist",
-          "oracle_id": "5209e1da-aeed-45b3-9640-c2db121d6612"
-        },
-        {
-          "name": "Goblin Rabblemaster",
-          "oracle_id": "24661b81-6bee-4ad8-b3ab-53cb65005c51"
-        },
-        {
-          "name": "Gravedigger",
-          "oracle_id": "1a2030cc-d7ee-4059-b2d7-fb95ea8e267b"
-        },
-        {
-          "name": "Grindclock",
-          "oracle_id": "6b7de1c0-4b97-47e1-8ea7-ba55a8d16a9b"
-        },
-        {
-          "name": "Haunted Plate Mail",
-          "oracle_id": "84594f86-724b-4f6b-b374-2265a00db566"
-        },
-        {
-          "name": "Heat Ray",
-          "oracle_id": "76ec76b9-da0f-4b9d-ad0a-d734052a5f2b"
-        },
-        {
-          "name": "Hoarding Dragon",
-          "oracle_id": "d36d3c93-ed24-4447-9d15-3071f5c0989b"
-        },
-        {
-          "name": "Hornet Nest",
-          "oracle_id": "123d2b6e-114e-4767-860d-50790382ca4a"
-        },
-        {
-          "name": "Hot Soup",
-          "oracle_id": "a853e48b-1e15-4492-a5b4-9924b1a4cf9a"
-        },
-        {
-          "name": "Hunt the Weak",
-          "oracle_id": "37864d13-2aaa-477b-8453-a42f77ab4437"
-        },
-        {
-          "name": "Hunter's Ambush",
-          "oracle_id": "1f085891-0d99-46a6-8f09-b84f44d701f8"
-        },
-        {
-          "name": "Hushwing Gryff",
-          "oracle_id": "a0d615b3-7ee3-43d7-ad37-5f7f1544a8db"
-        },
-        {
-          "name": "Illusory Angel",
-          "oracle_id": "6ee32b5e-3b29-47ff-87f8-913ec05f6b2f"
-        },
-        {
-          "name": "In Garruk's Wake",
-          "oracle_id": "a6899b94-427d-4851-a474-4087e0a0918a"
-        },
-        {
-          "name": "Indulgent Tormentor",
-          "oracle_id": "8b202c63-c961-4590-958f-d17e76610ab5"
-        },
-        {
-          "name": "Jace, the Living Guildpact",
-          "oracle_id": "55259de3-561d-4a9e-bb28-63c6a7ac5c68"
-        },
-        {
-          "name": "Jalira, Master Polymorphist",
-          "oracle_id": "62ad15f1-ee51-4991-8e52-06a3cbd8f395"
-        },
-        {
-          "name": "Kalonian Twingrove",
-          "oracle_id": "cbaf8e87-da5b-4120-afec-8fe2db55b835"
-        },
-        {
-          "name": "Kapsho Kitefins",
-          "oracle_id": "b9b205db-068e-44c7-9169-5d8f13d4b73a"
-        },
-        {
-          "name": "Kurkesh, Onakke Ancient",
-          "oracle_id": "ea7302b3-c9a2-4bc4-81b8-3a8d1d7c3b8b"
-        },
-        {
-          "name": "Leeching Sliver",
-          "oracle_id": "f104b361-8000-4eda-b530-1502528e09f9"
-        },
-        {
-          "name": "Liliana Vess",
-          "oracle_id": "a6c05941-2cfb-4dac-a7c0-ab808187eb7c"
-        },
-        {
-          "name": "Living Totem",
-          "oracle_id": "0a2e2d97-1348-4fa6-ad94-4da23ad8f43b"
-        },
-        {
-          "name": "Mass Calcify",
-          "oracle_id": "3ab3996f-aa3f-4041-8634-8e197d51f108"
-        },
-        {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
-        },
-        {
-          "name": "Mercurial Pretender",
-          "oracle_id": "07d0bd24-7731-4abb-9dc6-912aa17943f2"
-        },
-        {
-          "name": "Midnight Guard",
-          "oracle_id": "f5430b0e-e77f-47b8-ae6d-30bcff4d7e35"
-        },
-        {
-          "name": "Might Makes Right",
-          "oracle_id": "ec73863f-417b-45d7-a6b7-97a69ce0196a"
-        },
-        {
-          "name": "Military Intelligence",
-          "oracle_id": "464bfcdb-a82b-4573-92a4-c5e463724fbe"
-        },
-        {
-          "name": "Mind Sculpt",
-          "oracle_id": "4d8592d7-2e36-4a7a-be9e-7c8f512d5f62"
-        },
-        {
-          "name": "Necrobite",
-          "oracle_id": "d2a3e219-08f3-4c05-b239-abf80a1c1c6b"
-        },
-        {
-          "name": "Necromancer's Stockpile",
-          "oracle_id": "dc47a97b-f511-4b97-97b2-e0309055544b"
-        },
-        {
-          "name": "Nissa, Worldwaker",
-          "oracle_id": "468f9b8e-4423-4131-8611-d34b0aa3d96f"
         },
         {
           "name": "Ob Nixilis, Unshackled",
           "oracle_id": "73021bd2-3b60-4fe4-8858-6eb525be1422"
         },
         {
-          "name": "Peel from Reality",
-          "oracle_id": "65dc05d0-f885-4fe5-9a23-d6b75185c179"
-        },
-        {
-          "name": "Perilous Vault",
-          "oracle_id": "7acd7ef5-0e26-436d-962a-1a391f81c2e8"
-        },
-        {
-          "name": "Phyrexian Revoker",
-          "oracle_id": "786b3657-b595-4b38-83f2-d40915e51e2b"
-        },
-        {
-          "name": "Phytotitan",
-          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
-        },
-        {
-          "name": "Pillar of Light",
-          "oracle_id": "643c1ee3-a653-4a6c-b705-a61f3b67e38c"
-        },
-        {
-          "name": "Polymorphist's Jest",
-          "oracle_id": "5bc66b2d-a93c-449d-a090-b61e1613aa15"
-        },
-        {
-          "name": "Preeminent Captain",
-          "oracle_id": "b6801429-3995-4571-92f9-ef211675c5d5"
-        },
-        {
-          "name": "Profane Memento",
-          "oracle_id": "c81d1890-e741-49ec-a6ce-86c27fd4d502"
-        },
-        {
-          "name": "Quickling",
-          "oracle_id": "109899e1-abd7-4582-8b67-b0852755bf75"
-        },
-        {
-          "name": "Reclamation Sage",
-          "oracle_id": "032ec6e2-6cc3-4a97-9cc7-3233f5e11904"
-        },
-        {
-          "name": "Resolute Archangel",
-          "oracle_id": "0d6dc95d-55ce-4ef8-b065-d7203f5bf642"
-        },
-        {
-          "name": "Restock",
-          "oracle_id": "8b641cd3-bb08-4f2e-9dad-24f58a9c32e1"
-        },
-        {
-          "name": "Return to the Ranks",
-          "oracle_id": "0d4ee553-f206-4e70-a7b2-a3670440aee7"
-        },
-        {
-          "name": "Rogue's Gloves",
-          "oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1"
-        },
-        {
-          "name": "Rotfeaster Maggot",
-          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
-        },
-        {
-          "name": "Sanctified Charge",
-          "oracle_id": "e89b3133-4cd6-44fb-ae86-a01b86bb970c"
-        },
-        {
-          "name": "Satyr Wayfinder",
-          "oracle_id": "ead4c01a-e2ae-49c9-95d9-651d81005907"
-        },
-        {
-          "name": "Scuttling Doom Engine",
-          "oracle_id": "72ccdcef-5c84-45ba-bda3-3dc014e1585c"
-        },
-        {
-          "name": "Shield of the Avatar",
-          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
-        },
-        {
           "name": "Siege Dragon",
           "oracle_id": "206539a6-0e60-4986-bc57-c2b89e08b9f2"
-        },
-        {
-          "name": "Sliver Hive",
-          "oracle_id": "e7286688-ffbe-4d25-ad55-27990f005368"
-        },
-        {
-          "name": "Soul of New Phyrexia",
-          "oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233"
-        },
-        {
-          "name": "Soul of Ravnica",
-          "oracle_id": "eb014442-5935-4333-8078-ee4896dce653"
-        },
-        {
-          "name": "Soul of Shandalar",
-          "oracle_id": "ac96d27c-dbae-4094-9209-3ef143f64713"
-        },
-        {
-          "name": "Soul of Theros",
-          "oracle_id": "d820b920-191c-43e3-ba6a-4cdceab1c06d"
         },
         {
           "name": "Spectra Ward",
           "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
         },
         {
-          "name": "Spirit Bonds",
-          "oracle_id": "f41ea1b5-2c31-43fa-b142-244add1efd35"
-        },
-        {
-          "name": "Stab Wound",
-          "oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88"
-        },
-        {
-          "name": "Staff of the Death Magus",
-          "oracle_id": "c3fda16e-fd56-434e-91ac-561ae0482f43"
-        },
-        {
-          "name": "Staff of the Flame Magus",
-          "oracle_id": "fc71710a-8294-4370-89da-7ab1c2b38d19"
-        },
-        {
-          "name": "Staff of the Mind Magus",
-          "oracle_id": "1466687f-cfe1-4e6e-ad8e-dca5e8e4c06d"
-        },
-        {
-          "name": "Staff of the Sun Magus",
-          "oracle_id": "bd8bc927-e50a-4fab-9803-0602a841c7c2"
-        },
-        {
-          "name": "Staff of the Wild Magus",
-          "oracle_id": "6bdff38d-0a52-42e5-86ea-edd7029b44f6"
-        },
-        {
-          "name": "Stain the Mind",
-          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7"
-        },
-        {
-          "name": "Statute of Denial",
-          "oracle_id": "03e04cee-4727-44fe-96f3-42cbd08beb76"
-        },
-        {
-          "name": "Stormtide Leviathan",
-          "oracle_id": "131a7475-0b9e-46eb-9ade-fef1b9820184"
-        },
-        {
           "name": "The Chain Veil",
           "oracle_id": "fb88fb3d-6a85-4bb1-b316-7f759b45a0fa"
-        },
-        {
-          "name": "Turn to Frog",
-          "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67"
-        },
-        {
-          "name": "Ulcerate",
-          "oracle_id": "4a9e73b7-8c8b-4489-b670-ce49c2c8a46a"
-        },
-        {
-          "name": "Undergrowth Scavenger",
-          "oracle_id": "42b17f78-d290-40ed-afac-f9362e526999"
-        },
-        {
-          "name": "Urborg, Tomb of Yawgmoth",
-          "oracle_id": "db6174d7-211d-4817-b8e4-8384594c83f9"
-        },
-        {
-          "name": "Verdant Haven",
-          "oracle_id": "09381494-393d-4ddf-b79f-7c0ae5dce912"
-        },
-        {
-          "name": "Wall of Essence",
-          "oracle_id": "1374ac18-01bd-452f-af72-a5f96285ed69"
-        },
-        {
-          "name": "Wall of Frost",
-          "oracle_id": "741e4f32-0587-40fa-a73d-5bcf66b52348"
-        },
-        {
-          "name": "Wall of Limbs",
-          "oracle_id": "1aabb6bd-8061-42a5-9a71-f9eac718bd22"
-        },
-        {
-          "name": "Warden of the Beyond",
-          "oracle_id": "6e9d5e5e-d571-4a1a-be8c-6672fd6b582f"
-        },
-        {
-          "name": "Waste Not",
-          "oracle_id": "00fdcc19-88ed-46c3-91f0-095806228105"
-        },
-        {
-          "name": "Xathrid Slyblade",
-          "oracle_id": "931c0cd3-06fb-42da-86f2-476d08a238f9"
-        },
-        {
-          "name": "Yisan, the Wanderer Bard",
-          "oracle_id": "7f4b0233-a2b0-41a2-8448-2df1f845148c"
         }
       ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.amount [engine:characteristic of a card after it moved]",
+        "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rotfeaster Maggot",
+          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cone of Flame",
+          "oracle_id": "62879f3d-ed6d-4004-8196-f3fd7f614695"
+        },
+        {
+          "name": "Rotfeaster Maggot",
+          "oracle_id": "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Phytotitan",
+          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Phytotitan",
+          "oracle_id": "2541e0cd-2cc1-4e47-94e3-030c1cb1a6bd"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Shield of the Avatar",
+          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shield of the Avatar",
+          "oracle_id": "a4433da6-78b7-4669-a0dd-e7ea9672b0bc"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage",
+        "replacement:prevention"
+      ],
+      "ability_clauses": [
+        "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]"
+      ],
+      "likely_primitives": [
+        "ActionKind::CreatePreventionShield",
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Avacyn, Guardian Angel",
+          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Avacyn, Guardian Angel",
+          "oracle_id": "6da0b6d2-3c5e-49ef-9264-076269c04744"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Stain the Mind",
+          "oracle_id": "1994d563-8726-49c9-a18a-6ba2604a8cb7",
+          "remaining_blocker_count": 2
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOC.josu-vess-lich-knight";
+case = "The unkicked Josu Vess makes no token and the kicked one makes eight 2/2 black Zombie Knights";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Josu Vess, Lich Knight"];
+covers = ["702.33a", "603.4", "111.3", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, colorless: 9 };
+  mana B = {};
+  card oracle "974a46f9-aa84-4b34-bee5-c635166e5841" as $plain { owner = A; zone = hand; }
+  card oracle "974a46f9-aa84-4b34-bee5-c635166e5841" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain;
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+}

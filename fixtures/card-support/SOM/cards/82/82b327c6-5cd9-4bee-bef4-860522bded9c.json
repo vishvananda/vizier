@@ -5,8 +5,17 @@
   "collector_numbers": [
     "183"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.SOM.myr-reservoir",
+    "set.SOM.myr-reservoir-ability",
+    "set.SOM.myr-reservoir-mana",
+    "set.SOM.myr-reservoir-myr-spell",
+    "set.SOM.myr-reservoir-nonmyr"
+  ]
 }

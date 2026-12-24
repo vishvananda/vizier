@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.number_readers.counted_power_with_a_printed_toughness";
+case = "Cranial Ram adds its artifact count to power and 1 to toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "number-readers", "persistence:number-readers-counted-power-with-a-printed-toughness"];
+covers = ["613.4c", "702.92a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e958b3c5-0666-4a99-a933-e5cb8b0da9da" as $ram { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; }
+  mana A = { black: 1, red: 1 };
+}
+
+actions {
+  A cast $ram hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

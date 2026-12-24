@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.SCG.ageless-sentinels",
+    "set.SCG.ageless-sentinels-defender",
+    "set.SCG.ageless-sentinels-defender-ok"
+  ]
 }

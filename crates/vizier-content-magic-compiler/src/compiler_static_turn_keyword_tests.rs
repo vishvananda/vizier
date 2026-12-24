@@ -1,6 +1,6 @@
 use crate::{
-    AbilityAst, EffectCondition, EffectSpec, GrantedKeyword, PermanentType, ReminderPolicy,
-    RulesTextRenderer, SourceControllerTurnScope, StaticObjectRelation, StaticOperation,
+    EffectCondition, GrantedKeyword, PermanentType, ReminderPolicy, RulesTextRenderer,
+    SourceControllerTurnScope, StaticObjectRelation, StaticOperation,
 };
 
 pub(crate) fn turn_keyword_compiles_lowers_roundtrips_and_renders() {
@@ -20,24 +20,16 @@ pub(crate) fn turn_keyword_compiles_lowers_roundtrips_and_renders() {
         .to_string();
         let compiled = crate::compile_json_line(&source, &ruleset).unwrap();
         let ability = compiled.abilities.last().unwrap();
-        let AbilityAst::StaticEffects { effects, .. } = &ability.ast else {
-            panic!("static effects");
-        };
-        let [
-            EffectSpec::Conditional {
-                condition,
-                effect,
-                otherwise: None,
-            },
-        ] = effects.as_slice()
-        else {
-            panic!("one conditional keyword grant");
-        };
+        let condition = ability.static_condition.as_ref().expect("condition");
+        let selector = ability.static_selector.as_ref().expect("selector");
         assert_eq!(*condition, EffectCondition::SourceControllerIsActivePlayer);
-        assert!(matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-            power: 0, toughness: 0, selector, keyword: Some(GrantedKeyword::FirstStrike),
-        } if selector.object_relation == StaticObjectRelation::Source
-            && selector.permanent_types == [PermanentType::Creature]));
+        assert_eq!(selector.object_relation, StaticObjectRelation::Source);
+        assert_eq!(selector.permanent_types, [PermanentType::Creature]);
+        assert!(
+            ability
+                .referenced_keywords()
+                .any(|keyword| keyword == GrantedKeyword::FirstStrike)
+        );
         assert!(matches!(
             crate::decode_static_operation(&ability.program).unwrap(),
             StaticOperation::ModifyPowerToughness {

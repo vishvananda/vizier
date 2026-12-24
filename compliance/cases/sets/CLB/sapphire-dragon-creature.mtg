@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.sapphire-dragon-creature";
+case = "Psionic Pulse cannot target a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sapphire Dragon // Psionic Pulse"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { red: 1, blue: 1, colorless: 2 };
+  card oracle "53015c41-af2d-43e2-a690-d8877537b8dd" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "788d3cfa-7706-4728-9c48-cf7bc963d002" as $bird { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bird hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bird]; };
+}

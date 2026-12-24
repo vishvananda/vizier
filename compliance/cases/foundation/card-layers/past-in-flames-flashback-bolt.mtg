@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.card_layers.past_in_flames_flashback_bolt";
+case = "Past in Flames gives a graveyard Lightning Bolt flashback until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-past-in-flames"];
+covers = ["702.34a", "611.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  card oracle "37a18736-5fe2-4897-809b-013497bdd890" as $flames { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $flames;
+  checkpoint;
+  A cast $bolt targeting B;
+}

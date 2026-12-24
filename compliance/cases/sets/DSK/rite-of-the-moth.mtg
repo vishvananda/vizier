@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.rite-of-the-moth";
+case = "Rite of the Moth returns two creature cards with a finality counter, and one of them is exiled when it would die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Rite of the Moth"];
+covers = ["122.1h", "601.2c", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 3, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "a7fea839-d7d7-48b4-aeaf-133767532e32" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $one { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $one;
+  A cast $card targeting $two;
+  A cast $shock targeting $one;
+}

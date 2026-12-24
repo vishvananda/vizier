@@ -150,6 +150,10 @@ impl MagicEngine {
         {
             return rejected(CommandRejection::IllegalTargetDecision);
         }
+        if let PlayerChoicePurpose::ModeChooser(_) = purpose {
+            let outcome = self.suspend_modes_chosen_by(meta, subject, Some(selected));
+            return self.record_resumed_outcome(key, meta, command, outcome);
+        }
         if purpose == PlayerChoicePurpose::Clash {
             let cursor = in_flight.clone();
             let outcome =
@@ -165,11 +169,8 @@ impl MagicEngine {
         }
         if let PlayerChoicePurpose::ResolutionNumber(choices) = purpose {
             let outcome = super::resolution_number_player::resume(self, selected, choices);
-            if matches!(outcome, MagicOutcome::SuspendedVariables(_))
-                && let Some(stored) = self.idempotency.get_mut(&key)
-            {
-                stored.record_resume(meta, command);
-                stored.outcome = outcome.clone();
+            if matches!(outcome, MagicOutcome::SuspendedVariables(_)) {
+                return self.record_resumed_outcome(key, meta, command, outcome);
             }
             return outcome;
         }
@@ -290,6 +291,7 @@ pub(super) fn pending_group(candidates: &[PlayerId]) -> PendingTargetGroup {
         ordered: false,
         allow_repeated: false,
         candidate_partitions: Vec::new(),
+        relations: Vec::new(),
         legal_targets: candidates.iter().copied().map(Target::Player).collect(),
     }
 }

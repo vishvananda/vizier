@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SPE.green-goblin-nemesis";
+case = "Discarding a nonland card gives the Goblin one counter and discarding a land gives one tapped Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPE", "Green Goblin, Nemesis"];
+covers = ["701.9a", "603.2", "122.1a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1f1e48f-f1f4-497f-9112-79159d2f443b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonland { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $nonland; };
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $tribe ability printed 1 hold choosing { discard = $land; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

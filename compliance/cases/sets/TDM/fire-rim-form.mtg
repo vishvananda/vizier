@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TDM.fire-rim-form";
+case = "Fire-Rim Form is cast after blocks, gives +2/+0 and first strike, so the enchanted 4/2 kills a 6/4 blocker and takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Fire-Rim Form"];
+covers = ["702.8a", "603.6a", "702.7b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "89fb21dc-4cf2-4c9a-b0ae-cc6e10277fb6" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $host];
+  A cast $aura targeting $host hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

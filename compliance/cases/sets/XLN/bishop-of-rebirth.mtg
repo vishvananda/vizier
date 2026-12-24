@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.XLN.bishop-of-rebirth";
+case = "Two attacking Bishops stay untapped, one returns a creature card of mana value three and one declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Bishop of Rebirth"];
+covers = ["603.3d", "608.2d", "702.20b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "05058594-608f-4046-bf44-b736a7072f0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05058594-608f-4046-bf44-b736a7072f0a" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $three { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = $two;
+  A choose for $created_ability_2 choice 0 = $three;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

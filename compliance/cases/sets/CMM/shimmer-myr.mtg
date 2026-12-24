@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.shimmer-myr";
+case = "Shimmer Myr is cast with flash on the turn of the opponent and then lets its controller cast another artifact at that time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Shimmer Myr"];
+covers = ["702.8a", "601.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "e110ee80-37af-4989-a5fb-95d51dc7f102" as $card { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $wall;
+}

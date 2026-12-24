@@ -158,16 +158,22 @@ fn numbered_land_mana_replacement(
         .filter(|offer| offer.ability_ordinal == first.ability_ordinal)
         .collect::<Vec<_>>();
     if variants.len() != outputs.len()
-        || !outputs
-            .iter()
-            .all(|kind| variants.iter().any(|offer| offer.mana_kind == Some(*kind)))
+        || !outputs.iter().all(|kind| {
+            variants
+                .iter()
+                .any(|offer| offer.mana_kind == Some((*kind).into()))
+        })
     {
         return Ok(None);
     }
     let chosen = ordinal
         .checked_sub(1)
         .and_then(|index| outputs.get(index))
-        .and_then(|kind| variants.iter().find(|offer| offer.mana_kind == Some(*kind)))
+        .and_then(|kind| {
+            variants
+                .iter()
+                .find(|offer| offer.mana_kind == Some((*kind).into()))
+        })
         .ok_or_else(|| ComplianceError::invalid("mana replacement ordinal is out of range"))?;
     Ok(Some(PriorityManaChoice::Select(Box::new(
         (**chosen).clone(),

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.player_events2.graveyard_card_watches_combat_damage";
+case = "Auntie's Snitch returns from the graveyard after a Goblin of its owner deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["113.6k", "603.2", "603.3a"];
+
+state {
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; }
+  card oracle "d2964a68-36d9-4b05-8f34-540969b410bf" as $snitch { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$goblin] at B;
+  A choose for $snitch choice 0 = true;
+}

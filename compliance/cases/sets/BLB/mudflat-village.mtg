@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BLB.mudflat-village";
+case = "Four Villages return a Bat, a Lizard, a Rat and a Squirrel card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Mudflat Village"];
+covers = ["602.2b", "701.21a", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeeab1df-0b8b-4bc4-a5f9-aac413449bec" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $n1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $bat { owner = A; zone = graveyard; }
+  card oracle "aeeab1df-0b8b-4bc4-a5f9-aac413449bec" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $n2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "123337af-f976-4956-949f-c650da812113" as $lizard { owner = A; zone = graveyard; }
+  card oracle "aeeab1df-0b8b-4bc4-a5f9-aac413449bec" as $v3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $n3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $rat { owner = A; zone = graveyard; }
+  card oracle "aeeab1df-0b8b-4bc4-a5f9-aac413449bec" as $v4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $n4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squirrel { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $v1 ability printed 3 targeting $bat;
+  A activate $v2 ability printed 3 targeting $lizard;
+  A activate $v3 ability printed 3 targeting $rat;
+  A activate $v4 ability printed 3 targeting $squirrel;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "13"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.OGW.eldrazi-displacer",
+    "set.OGW.eldrazi-displacer-other",
+    "set.OGW.eldrazi-displacer-self"
+  ]
 }

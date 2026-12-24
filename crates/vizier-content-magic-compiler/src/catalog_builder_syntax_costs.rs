@@ -46,6 +46,39 @@ pub(super) fn bindings(
             definition
                 .mode_choice
                 .as_ref()
+                .and_then(|m| match &m.branch {
+                    Some(vizier_content_magic::CastingBranch::AdditionalCost(e)) => {
+                        Some(e.mana_cost)
+                    }
+                    Some(
+                        vizier_content_magic::CastingBranch::Kicker
+                        | vizier_content_magic::CastingBranch::Gift
+                        | vizier_content_magic::CastingBranch::Teamwork
+                        | vizier_content_magic::CastingBranch::TeamworkBoth
+                        | vizier_content_magic::CastingBranch::KickerModes,
+                    )
+                    | None => None,
+                }),
+            source
+                .spec
+                .mode_choice
+                .as_ref()
+                .and_then(|m| match &m.extension.branch {
+                    Some(crate::CastingBranchSpec::AdditionalCost(e)) => Some(&e.mana_cost),
+                    Some(
+                        crate::CastingBranchSpec::Kicker
+                        | crate::CastingBranchSpec::Gift
+                        | crate::CastingBranchSpec::Teamwork
+                        | crate::CastingBranchSpec::TeamworkBoth
+                        | crate::CastingBranchSpec::KickerModes,
+                    )
+                    | None => None,
+                }),
+        ),
+        (
+            definition
+                .mode_choice
+                .as_ref()
                 .and_then(|m| m.escalate.as_ref())
                 .map(|e| e.mana_cost),
             source
@@ -77,6 +110,7 @@ pub(super) fn bindings(
 }
 fn payment_cost(cost: &ResolutionPaymentCostSpec) -> Option<&ManaCostExpr> {
     match cost {
+        ResolutionPaymentCostSpec::CostList { mana, .. } => mana.as_ref(),
         ResolutionPaymentCostSpec::Fixed(cost)
         | ResolutionPaymentCostSpec::FixedReflexive { cost, .. }
         | ResolutionPaymentCostSpec::PerSelectedPermanent { cost, .. }
@@ -85,19 +119,23 @@ fn payment_cost(cost: &ResolutionPaymentCostSpec) -> Option<&ManaCostExpr> {
         ResolutionPaymentCostSpec::PlayerCounters { .. }
         | ResolutionPaymentCostSpec::CollectEvidence { .. }
         | ResolutionPaymentCostSpec::AnyAmount
+        | ResolutionPaymentCostSpec::AnyLife { .. }
         | ResolutionPaymentCostSpec::DynamicGeneric(_)
         | ResolutionPaymentCostSpec::SourceCounters { .. }
         | ResolutionPaymentCostSpec::MoveSelectedPermanents { .. }
+        | ResolutionPaymentCostSpec::MoveSelectedCards { .. }
         | ResolutionPaymentCostSpec::PerSourceCounterLife { .. }
         | ResolutionPaymentCostSpec::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCostSpec::DiscardCards { .. }
         | ResolutionPaymentCostSpec::MillCards { .. }
+        | ResolutionPaymentCostSpec::FixedPlayerCounters { .. }
         | ResolutionPaymentCostSpec::Life { .. }
         | ResolutionPaymentCostSpec::AnteTopCardOfLibrary => None,
     }
 }
 fn payment_id(cost: &ResolutionPaymentCost) -> Option<CostExprId> {
     match cost {
+        ResolutionPaymentCost::CostList { mana, .. } => *mana,
         ResolutionPaymentCost::Fixed(cost)
         | ResolutionPaymentCost::FixedReflexive { cost, .. }
         | ResolutionPaymentCost::PerSelectedPermanent { cost, .. }
@@ -106,13 +144,16 @@ fn payment_id(cost: &ResolutionPaymentCost) -> Option<CostExprId> {
         ResolutionPaymentCost::PlayerCounters { .. }
         | ResolutionPaymentCost::CollectEvidence { .. }
         | ResolutionPaymentCost::AnyAmount
+        | ResolutionPaymentCost::AnyLife { .. }
         | ResolutionPaymentCost::DynamicGeneric(_)
         | ResolutionPaymentCost::SourceCounters { .. }
         | ResolutionPaymentCost::MoveSelectedPermanents { .. }
+        | ResolutionPaymentCost::MoveSelectedCards { .. }
         | ResolutionPaymentCost::PerSourceCounterLife { .. }
         | ResolutionPaymentCost::PerSourceCounterPlacement { .. }
         | ResolutionPaymentCost::DiscardCards { .. }
         | ResolutionPaymentCost::MillCards { .. }
+        | ResolutionPaymentCost::FixedPlayerCounters { .. }
         | ResolutionPaymentCost::Life { .. }
         | ResolutionPaymentCost::AnteTopCardOfLibrary => None,
     }

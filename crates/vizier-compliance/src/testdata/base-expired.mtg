@@ -1,0 +1,25 @@
+compliance = 3;
+id = "foundation.base_expired";
+case = "Single base characteristics and later effects compose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "continuous", "power-toughness"];
+covers = ["208.2", "611.2a", "613.4b", "613.4c", "613.4d", "613.4e"];
+state {
+  card "Base Power Witness" as $power { owner = A; zone = hand; }
+  card "Base Toughness Witness" as $toughness { owner = A; zone = hand; }
+  card "Pump Witness" as $pump { owner = A; zone = hand; }
+  card "Switch Witness" as $switch { owner = A; zone = hand; }
+  card "Creature Witness" as $subject { owner = A; zone = battlefield; counters = {"+1/+1": 1}; }
+  card "Plains" as $draw_a { owner = A; zone = library; }
+  card "Plains" as $draw_b { owner = B; zone = library; }
+}
+actions {
+  A cast $power targeting $subject;
+  A cast $toughness targeting $subject;
+  A cast $pump targeting $subject;
+  A cast $switch targeting $subject;
+  A attack [] at B;
+  B attack [] at A;
+}

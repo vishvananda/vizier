@@ -5,8 +5,17 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.effects.attack_grants_flying_to_attacking_humans"
+  ],
+  "set_cases": [
+    "set.LGN.keeper-of-the-nine-gales",
+    "set.LGN.keeper-of-the-nine-gales-air",
+    "set.LGN.keeper-of-the-nine-gales-ground",
+    "set.LGN.keeper-of-the-nine-gales-one-bird",
+    "set.LGN.keeper-of-the-nine-gales-two-birds"
+  ]
 }

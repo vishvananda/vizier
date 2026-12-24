@@ -5,8 +5,21 @@
   "collector_numbers": [
     "85"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.SOC.brazen-borrower",
+    "set.SOC.brazen-borrower-flash",
+    "set.SOC.brazen-borrower-fly",
+    "set.SOC.brazen-borrower-flyblocked",
+    "set.SOC.brazen-borrower-ground",
+    "set.SOC.brazen-borrower-ground-partner",
+    "set.SOC.brazen-borrower-land",
+    "set.SOC.brazen-borrower-own",
+    "set.SOC.brazen-borrower-partner"
+  ]
 }

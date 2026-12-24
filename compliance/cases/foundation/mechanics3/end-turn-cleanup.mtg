@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mechanics3.end-turn-cleanup";
+case = "An activated end of the turn ends effects until end of turn and skips the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "mechanics3", "end-the-turn", "cleanup", "boundary:recipient-root-order"];
+covers = ["514.2", "602.5", "724.1d", "724.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "79d46e09-2548-440f-9c02-3c3dc39a0cd1" as $sundial { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $growth targeting $creature;
+  A activate $sundial ability printed 1;
+}

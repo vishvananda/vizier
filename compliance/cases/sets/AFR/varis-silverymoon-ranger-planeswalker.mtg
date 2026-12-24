@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFR.varis-silverymoon-ranger-planeswalker";
+case = "A planeswalker spell makes Varis venture";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Varis, Silverymoon Ranger"];
+covers = ["603.2", "701.49a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "bd751b25-9ea7-4ce4-b532-48be281c6da9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $jace hold;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

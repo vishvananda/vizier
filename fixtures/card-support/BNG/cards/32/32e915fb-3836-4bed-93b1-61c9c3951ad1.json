@@ -5,8 +5,16 @@
   "collector_numbers": [
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.discard_then_scry",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.BNG.sudden-storm",
+    "set.BNG.sudden-storm-later",
+    "set.BNG.sudden-storm-one",
+    "set.BNG.sudden-storm-three"
+  ]
 }

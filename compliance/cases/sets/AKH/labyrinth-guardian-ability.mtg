@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.labyrinth-guardian-ability";
+case = "The ability of a creature targets it and nothing happens; then a spell targets it and it is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Labyrinth Guardian"];
+covers = ["603.2", "113.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "867ee3e7-88df-4e4b-b199-f441a8460573" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $tim ability printed 1 targeting $card;
+  A pass priority;
+  B cast $sh targeting $card;
+}

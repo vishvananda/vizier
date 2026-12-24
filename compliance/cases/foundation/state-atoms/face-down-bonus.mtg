@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.state_atoms.face_down_bonus";
+case = "Ixidor raises a face-down creature and stops when it is turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "state-atoms"];
+covers = ["708.2", "708.8", "611.3", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "90b98aa7-c8d0-4853-887c-164f8160c3f3" as $ixidor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "455cbf35-f340-4f1f-a331-5b082c9034ec" as $hidden { owner = A; zone = hand; }
+  card oracle "455cbf35-f340-4f1f-a331-5b082c9034ec" as $turned { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 8 };
+}
+
+actions {
+  A activate $hidden ability printed 1;
+  A activate $turned ability printed 1;
+  A activate $ixidor ability printed 2 targeting $turned;
+}

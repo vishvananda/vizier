@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/would-die-this-turn-exile-instead-in-an-activated-ability",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/would-die-this-turn-exile-instead-in-an-activated-ability",
+   "kind": "engine",
+   "card": "f5dc3dbd-7eab-40f3-afe2-1e88a0c00538",
+   "name": "Nine-Ringed Bo",
+   "case": "set.CHK.nine-ringed-bo",
+   "task": "B339",
+   "kit": "B10",
+   "catalog_hash": "b40961498325257257641ff711ef151bc3ab2896a03b5f8d216b3ffef60ddda9",
+   "boundary": "both",
+   "rule": "614.1",
+   "note": "Activating {T} to deal 1 damage to a Spirit must resolve, and a Spirit that would die this turn is exiled instead (614.1, 614.6). The engine stops at the first activation with engine fault unsupported_trigger_effect on both boundaries.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "e42dcb050b53dedf",
+   "mtg_sha": "e66e9cf8ed3591a3",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CHK.nine-ringed-bo",
+  "mtg": "compliance = 5;\nid = \"set.CHK.nine-ringed-bo\";\ncase = \"Nine-Ringed Bo exiles a Spirit that dies from its one damage and leaves a bigger Spirit with one damage\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CHK\", \"Nine-Ringed Bo\"];\ncovers = [\"120.3e\", \"614.6\", \"704.5g\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"f5dc3dbd-7eab-40f3-afe2-1e88a0c00538\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"f5dc3dbd-7eab-40f3-afe2-1e88a0c00538\" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73\" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"575d08b2-3150-47d2-8f83-e8bb1f184c0f\" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 1 targeting $small;\n  A activate $second ability printed 1 targeting $big;\n}\n",
+  "check": "legal;\n$card.tapped = true;\n$second.tapped = true;\n$small.zone = exile;\n$big.zone = battlefield;\n$big.damage = 1;\nstack.objects = [];\n"
+ }
+}

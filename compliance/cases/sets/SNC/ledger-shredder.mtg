@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SNC.ledger-shredder";
+case = "Ledger Shredder connives only on the second spell a player casts in a turn, here an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Ledger Shredder"];
+covers = ["603.2", "601.2", "701.50a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = { white: 3 };
+  card oracle "e9117015-1050-44dd-a46b-e7ffe2085fae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1 { owner = A; zone = hand; }
+  card oracle "31585036-cdc3-47f5-9fc7-913212826f2a" as $b1 { owner = B; zone = hand; }
+  card oracle "31585036-cdc3-47f5-9fc7-913212826f2a" as $b2 { owner = B; zone = hand; }
+  card oracle "31585036-cdc3-47f5-9fc7-913212826f2a" as $b3 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn; }
+}
+
+actions {
+  A cast $a1;
+  A pass priority;
+  B cast $b1 targeting $bear;
+  A pass priority;
+  B cast $b2 targeting $bear;
+  A choose for $card choice 0 = $drawn;
+  A pass priority;
+  B cast $b3 targeting $bear;
+}

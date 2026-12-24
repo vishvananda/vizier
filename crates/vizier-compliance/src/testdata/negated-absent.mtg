@@ -1,0 +1,17 @@
+compliance = 5;
+id = "node.condition.negated_absent";
+case = "Recheck whether a creature of the named type remains (absent)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["condition", "boundary:recipient-root-order"];
+covers = ["603.4", "608.2a"];
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0817d902-08c8-4ec3-9a84-2de65bc70e6a" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

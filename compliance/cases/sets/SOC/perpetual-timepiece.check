@@ -1,0 +1,13 @@
+legal;
+$card.tapped = true;
+$bottom.zone = A.library;
+$m1.zone = A.graveyard;
+$m2.zone = A.graveyard;
+$g1.zone = A.library;
+$g2.zone = A.library;
+$stay.zone = A.graveyard;
+$other.zone = exile;
+A.library.identity_epoch = 1;
+$l1.tapped = true;
+$l2.tapped = true;
+stack.objects = [];

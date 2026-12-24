@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.batch_events.put_graveyard_group";
+case = "Two land cards milled with three other cards draw one card for The Gitrog Monster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-put-graveyard-group"];
+covers = ["603.2c", "603.3", "701.17a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "a5e54d2b-aad8-4ddd-af4b-13668913762b" as $gitrog { owner = A; controller = A; zone = battlefield; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fourth;
+  }
+}
+
+actions {
+  A cast $scour targeting A hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

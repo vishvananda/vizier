@@ -5,8 +5,15 @@
   "collector_numbers": [
     "235"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.casting.disguise_generic_turn_up"
+  ],
+  "set_cases": [
+    "set.AKH.pyramid-of-the-pantheon",
+    "set.AKH.pyramid-of-the-pantheon-three-bricks",
+    "set.AKH.pyramid-of-the-pantheon-two-bricks"
+  ]
 }

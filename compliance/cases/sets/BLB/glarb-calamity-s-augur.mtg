@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.glarb-calamity-s-augur";
+case = "Glarb surveils two cards, then A plays the land on top of the library and casts the mana value four creature below it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Glarb, Calamity's Augur"];
+covers = ["602.2b", "701.25a", "305.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "df9409e6-bd6d-4b5b-b807-fcf347ee940a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "5837b3d9-b3cb-4333-b0db-ed38e49c997f" as $four; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A choose for $card choice 0 = $first;
+  A choose for $card choice 0 = $second;
+  A play $land;
+  A cast $four;
+}

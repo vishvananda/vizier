@@ -1,45 +1,5 @@
 //! A host's death returns its Aura, attached if an enchantable creature exists.
-use crate::{AbilityAst, AbilityZone, EffectSpec, TriggerControllerScope, TriggerSubject};
-
-pub(crate) fn return_as_aura_or_enchantment(
-    upkeep_damage: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut ast = crate::ability_spec::trigger_ast(
-        crate::ability_spec::step_trigger_spec(
-            crate::TriggerStep::Upkeep,
-            TriggerControllerScope::Any,
-            crate::SourceTapCondition::Any,
-        ),
-        vec![EffectSpec::Primitive(crate::EffectPrimitive::MoveSource(
-            crate::SourceMovement {
-                object: crate::SourceMovementObject::Source,
-                optional: false,
-                destination: crate::ZoneMoveDestination::SourceControllerBattlefield,
-                followup: Some(crate::SourceMovementFollowup::AttachOrBecomeNonAura {
-                    upkeep_damage,
-                    granted_ability_ordinal: 0,
-                }),
-            },
-        ))],
-    );
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        unreachable!("a trigger definition produces a triggered ability");
-    };
-    trigger.event = crate::TriggerEventKind::ZoneChange;
-    trigger.step = None;
-    trigger.from_zone = Some(AbilityZone::Battlefield);
-    trigger.to_zone = Some(AbilityZone::Graveyard);
-    trigger.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;
-    trigger.subject = TriggerSubject::AttachedObject;
-    trigger.object_filter = Some(crate::TargetSpecPredicate::PermanentTypes(vec![
-        crate::PermanentType::Creature,
-    ]));
-    (
-        ast,
-        "trigger.attached_death_aura_reincarnation",
-        "trigger.attached_death_aura_reincarnation",
-    )
-}
+use crate::{AbilityAst, EffectSpec, TriggerControllerScope};
 
 pub(crate) fn lower(spec: &crate::AbilitySpec) -> Option<vizier_rules::Program> {
     let [

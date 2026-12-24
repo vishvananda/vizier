@@ -8,6 +8,15 @@ use vizier_rules::{
 use crate::{AbilitySpec, EffectCondition, EffectRecipient, TriggerConditionSpec};
 
 pub(super) fn program(spec: &AbilitySpec) -> Option<Program> {
+    if let Some(condition) = spec
+        .trigger
+        .as_ref()?
+        .observation_condition
+        .as_ref()
+        .and_then(crate::TriggerObservationCondition::event_condition)
+    {
+        return Some(condition.clone());
+    }
     let conditions = match spec.trigger.as_ref()?.intervening_condition.as_ref()? {
         TriggerConditionSpec::DepartedObjectHadCounters => {
             return Some(vizier_content_magic::departed_counter_condition_program());
@@ -18,6 +27,9 @@ pub(super) fn program(spec: &AbilitySpec) -> Option<Program> {
             ));
         }
         TriggerConditionSpec::CaseUnsolved(condition) => {
+            if let crate::EffectCondition::Program(program) = condition.as_ref() {
+                return Some((**program).clone());
+            }
             return crate::compiler_case::count_condition(condition)
                 .or_else(|| all_source_conditions(std::slice::from_ref(condition.as_ref())));
         }
@@ -274,7 +286,7 @@ pub(crate) fn permanent_count_parity_test(
     )
 }
 
-fn unique_greatest_life_player_exists() -> Program {
+pub(super) fn unique_greatest_life_player_exists() -> Program {
     let source = Register::new(0, ValueType::Object);
     let controller = Register::new(1, ValueType::Player);
     let players = Register::new(2, ValueType::PlayerSet);

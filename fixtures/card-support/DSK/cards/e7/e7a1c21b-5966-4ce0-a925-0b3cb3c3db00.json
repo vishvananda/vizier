@@ -6,8 +6,16 @@
     "67",
     "337"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.trigger_rule.entering_rule_source"
+  ],
+  "set_cases": [
+    "set.DSK.mirror-room",
+    "set.DSK.mirror-room-opponent",
+    "set.DSK.mirror-room-own",
+    "set.DSK.mirror-room-twice"
+  ]
 }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.phyrexian-pegasus-self";
+case = "Phyrexian Pegasus without flying still cannot be the target of its own trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Phyrexian Pegasus"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30236ff8-f6d5-462d-9a2f-846b2d8a1ca6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $friend { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8ddf93fe-980b-4dc4-b56f-6a2ee50100a6" as $sphere { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $friend] at B hold;
+  A choose for $card choice 0 = $card;
+}

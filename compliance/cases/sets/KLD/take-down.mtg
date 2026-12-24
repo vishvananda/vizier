@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KLD.take-down";
+case = "Take Down deals four damage to one flier and then one damage to each flier and none to a ground creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Take Down"];
+covers = ["120.3e", "702.9", "700.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 4}; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0925e112-c089-4aa4-9878-6d6fb0a263c8" as $one { owner = A; zone = hand; }
+  card oracle "0925e112-c089-4aa4-9878-6d6fb0a263c8" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [$crow]; };
+  A cast $two choosing { mode_group 1 = [mode 2]; };
+}

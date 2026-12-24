@@ -123,7 +123,11 @@ pub(crate) fn validate_card_like_content<O, C, T, E>(
     catalog: &DefinitionCatalog,
     card_like: &super::CardLikeRepresentation<O, C, T, E>,
 ) -> Result<(), StateContentError> {
-    if let Some(copy) = &card_like.copy {
+    for copy in card_like
+        .copy
+        .iter()
+        .flat_map(|top| std::iter::once(&**top).chain(&top.beneath))
+    {
         if copy
             .copiable
             .mana_cost
@@ -270,18 +274,14 @@ fn validate_mana_restrictions(
             .definition()
             .ok_or(StateContentError::UnknownSemantic)?
         {
-            Restriction::CastSpellWithCardType(card_type)
-            | Restriction::CastSpellWithCardTypeOrNonSpellCosts(card_type)
-            | Restriction::ActivateAbilityOfCardType(card_type) => {
-                if catalog.registries.card_types.get(card_type).is_none() {
+            Restriction::Term(term) => {
+                if !term.is_registered(&catalog.registries) {
                     return Err(StateContentError::UnknownSemantic);
                 }
             }
-            Restriction::PayCumulativeUpkeep
-            | Restriction::CastEquipmentOrActivateEquip
-            | Restriction::NotForGenericCosts
-            | Restriction::CastAnySpell
-            | Restriction::ActivateAbility => {}
+            // No restriction ID decodes to a rider.
+            Restriction::Rider(_) => return Err(StateContentError::UnknownSemantic),
+            Restriction::NotForGenericCosts => {}
         }
     }
     Ok(())

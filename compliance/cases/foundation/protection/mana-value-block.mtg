@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.protection.mana_value_block";
+case = "A creature of mana value three cannot block through protection from mana value 3 or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "protection"];
+covers = ["202.3", "702.16f", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "490df3b5-ece2-45bb-af38-fcd7f83e37b0" as $skulk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$skulk] at B hold;
+  B block [$ogre -> $skulk];
+}

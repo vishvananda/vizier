@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$fodder.zone = A.graveyard;
+$top.zone = A.hand;
+$under.zone = A.library;
+A.cards_drawn = 1;
+$created_token_1.subtypes = ["Orc", "Army"];
+$created_token_1.colors = [black];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = absent;
+stack.objects = [];

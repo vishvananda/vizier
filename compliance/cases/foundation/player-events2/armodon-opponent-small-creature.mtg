@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_events2.armodon_opponent_small_creature";
+case = "Endangered Armodon stays while only an opponent has a creature with toughness 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "68879437-bbe2-4e99-b17b-ddec30bfd3d0" as $armodon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+}
+
+actions {
+  A cast $giant;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOC.teshar-ancestor-s-apostle-nonhistoric";
+case = "An artifact spell returns a creature card and a spell that is not historic returns none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Teshar, Ancestor's Apostle"];
+covers = ["603.2", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "d4193f50-33b5-4201-ba03-eb135eced7ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $hist { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $hist hold;
+  A choose for $card choice 0 = $first;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $cadet;
+}

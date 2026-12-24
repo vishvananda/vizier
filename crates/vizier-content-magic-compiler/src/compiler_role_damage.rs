@@ -1,41 +1,6 @@
 //! Two independent target groups: damage, then an attached-token instruction.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec};
+use crate::{AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec};
 use vizier_rules::{Operation, Program};
-
-pub(crate) fn damage_then_role(
-    mut first: crate::SpellEffectSpec,
-    target: crate::TargetSpec,
-    effect: EffectSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    if first.targets.len() != 1
-        || first.duration.is_some()
-        || first.mode_choice.is_some()
-        || !matches!(
-            effect,
-            EffectSpec::Primitive(EffectPrimitive::TokenCreationAttached {
-                recipient: EffectRecipient::Target,
-                trigger: None,
-                ..
-            })
-        )
-        || !matches!(
-            first.effects.as_slice(),
-            [EffectSpec::Primitive(EffectPrimitive::DealDamage {
-                recipient: EffectRecipient::Target,
-                ..
-            })]
-        )
-    {
-        return None;
-    }
-    first.targets.push(target);
-    first.effects.push(effect);
-    Some((
-        AbilityAst::SpellEffects(first),
-        "spell.damage_then_create_attached_token",
-        "object.damage_then_create_attached_token",
-    ))
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [

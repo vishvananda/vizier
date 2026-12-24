@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FDN.herald-of-eternal-dawn";
+case = "The Herald is cast in answer to a lethal Bolt, and its controller stays in the game at zero life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Herald of Eternal Dawn"];
+covers = ["702.8a", "104.3b", "704.5a"];
+
+state {
+  player A { life = 3; }
+  player B { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 3, red: 1, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "4080f7e3-06d3-4d3d-9929-4e826cb66713" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bolt_1 targeting A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bolt_2 targeting B;
+}

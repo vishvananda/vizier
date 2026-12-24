@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PLC.pouncing-wurm-kicked";
+case = "A kicked Pouncing Wurm attacks at once.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Pouncing Wurm"];
+covers = ["702.33a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3e299484-32e9-4646-9032-062d08a70bb9" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = true; };
+  A attack [$plain] at B;
+}

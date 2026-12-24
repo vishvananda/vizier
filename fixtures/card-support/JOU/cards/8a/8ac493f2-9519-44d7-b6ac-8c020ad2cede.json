@@ -5,8 +5,13 @@
   "collector_numbers": [
     "119"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets"
+  ],
+  "set_cases": [
+    "set.C18.consign-to-dust",
+    "set.C18.consign-to-dust-creature"
+  ]
 }

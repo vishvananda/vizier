@@ -25,7 +25,15 @@ pub(super) fn render(
             .count(),
     )
     .map_err(|_| invalid.clone())?;
-    if count == 0 || *program != crate::time_travel::program(count, program.kind) {
+    let prefix = crate::time_travel::controller_prefix(program);
+    if count == 0
+        || crate::time_travel::repetitions(program) != Some(count)
+        || program.operations.len()
+            != prefix
+                + crate::time_travel::program(count, program.kind)
+                    .operations
+                    .len()
+    {
         return Err(invalid);
     }
     let mut out = TokenBuilder::default();

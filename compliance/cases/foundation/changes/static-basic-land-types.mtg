@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.changes.static_basic_land_types";
+case = "A land with every basic land type taps for a color that its card does not print";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:changes", "persistence:changes-static-basic-land-types"];
+covers = ["205.3i", "305.6", "305.7", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "93fe5eed-520f-467a-8e27-6f40eaa727e8" as $presence { owner = A; zone = hand; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $flyer { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $presence choosing { target_group 1 = [$forest]; };
+  checkpoint;
+  A cast $flyer;
+}

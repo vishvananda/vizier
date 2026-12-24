@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.unclaimed-territory-dwarf";
+case = "With Dwarf chosen Unclaimed Territory casts the same Dwarf creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Unclaimed Territory"];
+covers = ["106.6", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "584b15f2-6ae9-413a-8b8d-9244dbea4878" as $land { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A choose for $land choice 0 = Dwarf;
+  A cast $trader;
+}

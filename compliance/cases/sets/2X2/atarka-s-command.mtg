@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.2X2.atarka-s-command";
+case = "Opponents gain no life and take three damage, then a land enters and only the creatures of the caster grow and get reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Atarka's Command"];
+covers = ["700.2", "119.7", "702.17b", "613.4c", "305.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "1943cbb0-2b12-4450-90af-060b8c8627c3" as $first { owner = A; zone = hand; }
+  card oracle "1943cbb0-2b12-4450-90af-060b8c8627c3" as $second { owner = A; zone = hand; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $mychalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $theirchalice { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bdraw; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1, mode 2]; };
+  A pass priority;
+  B activate $theirchalice ability printed 1;
+  A activate $mychalice ability printed 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A cast $second hold choosing { mode_group 1 = [mode 3, mode 4]; };
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $land;
+  B pass priority;
+  A pass priority;
+  A block [$mine -> $drake];
+}

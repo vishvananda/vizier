@@ -83,6 +83,7 @@ pub(super) fn handles_mechanic(mechanic: &str) -> bool {
             | "casting.behold"
             | "casting.paid_flash"
             | "casting.sacrifice_permanent"
+            | "casting.tap_permanents"
             | "casting.return_permanent"
             | "casting.exile_graveyard_cards"
             | "casting.waterbend"

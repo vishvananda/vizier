@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.RIX.dinosaur-hunter";
+case = "Dinosaur Hunter destroys a Dinosaur that it damages and not another creature that it damages";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Dinosaur Hunter"];
+covers = ["510.2", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c58f2eb-2617-4d10-a393-6e4a9eddd1dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5c58f2eb-2617-4d10-a393-6e4a9eddd1dd" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc8d3933-f7fe-4849-aae7-737ce6f067de" as $dino { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$dino -> $card, $crab -> $second];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

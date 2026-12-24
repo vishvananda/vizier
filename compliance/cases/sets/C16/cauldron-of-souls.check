@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$mine.zone = battlefield;
+$mine.counter["-1/-1"] = 1;
+$mine.controller = A;
+$theirs.zone = battlefield;
+$theirs.counter["-1/-1"] = 1;
+$theirs.controller = B;
+$plain.zone = A.graveyard;
+stack.objects = [];

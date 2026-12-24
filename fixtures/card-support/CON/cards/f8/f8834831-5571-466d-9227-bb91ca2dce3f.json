@@ -5,8 +5,14 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_combat_draw_accept",
+    "foundation.static_condition.equipped_creature_type"
+  ],
+  "set_cases": [
+    "set.CON.scornful-aether-lich",
+    "set.CON.scornful-aether-lich-block"
+  ]
 }

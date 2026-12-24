@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TOR.grotesque-hybrid";
+case = "Grotesque Hybrid destroys the creature that it deals combat damage to, although that creature has a regeneration shield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Grotesque Hybrid"];
+covers = ["510.2", "603.2", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "c37e69a7-5596-4dce-a3c9-41f899e05f24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $ward targeting $crab;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

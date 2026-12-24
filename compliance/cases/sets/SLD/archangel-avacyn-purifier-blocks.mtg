@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.SLD.archangel-avacyn-purifier-blocks";
+case = "Avacyn, the Purifier has flying and can block a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Archangel Avacyn // Avacyn, the Purifier"];
+covers = ["702.9b", "712.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "432b37a5-d32a-4b78-91ab-860aa026b7cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; }
+}
+
+actions {
+  A cast $m1 targeting $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$air] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $air];
+  B pass priority; A pass priority;
+}

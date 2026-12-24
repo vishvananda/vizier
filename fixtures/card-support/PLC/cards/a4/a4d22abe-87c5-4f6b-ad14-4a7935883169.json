@@ -6,7 +6,17 @@
     "1"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.EMA.aven-riftwatcher",
+    "set.EMA.aven-riftwatcher-counters",
+    "set.EMA.aven-riftwatcher-flyer-block",
+    "set.EMA.aven-riftwatcher-ground-block",
+    "set.EMA.aven-riftwatcher-one-removed",
+    "set.EMA.aven-riftwatcher-upkeep"
+  ]
 }

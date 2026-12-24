@@ -167,7 +167,7 @@ pub(in crate::game) fn assistance_only_pays_generic_spell_costs_and_cannot_be_re
             spend_mana(
                 std::slice::from_ref(&credit),
                 &[requirement],
-                &ManaSpendKind::Spell(Vec::new()),
+                &ManaSpendKind::Spell(Vec::new().into()),
                 &permissions,
                 UnlimitedMana::default()
             )
@@ -178,7 +178,7 @@ pub(in crate::game) fn assistance_only_pays_generic_spell_costs_and_cannot_be_re
         spend_mana(
             std::slice::from_ref(&credit),
             &[ManaRequirement::Generic(1_i64.into())],
-            &ManaSpendKind::ActivatedAbility(Vec::new()),
+            &ManaSpendKind::ActivatedAbility(Vec::new().into()),
             &permissions,
             UnlimitedMana::default()
         )
@@ -187,7 +187,7 @@ pub(in crate::game) fn assistance_only_pays_generic_spell_costs_and_cannot_be_re
     let mut payment = spend_mana(
         &[credit],
         &[ManaRequirement::Generic(1_i64.into())],
-        &ManaSpendKind::Spell(Vec::new()),
+        &ManaSpendKind::Spell(Vec::new().into()),
         &permissions,
         UnlimitedMana::default(),
     )

@@ -1,0 +1,18 @@
+legal;
+$card.zone = A.graveyard;
+$crab.tapped = true;
+$orni.damage = 1;
+A.life = 20;
+battlefield.objects = [$orni, $crab, $l1, $l2, $l3, $created_token_1, $created_token_2];
+$l1.tapped = true;
+$l2.tapped = true;
+$l3.tapped = true;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Faerie"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.colors = [blue];
+$created_token_2.subtypes = ["Faerie"];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+stack.objects = [];

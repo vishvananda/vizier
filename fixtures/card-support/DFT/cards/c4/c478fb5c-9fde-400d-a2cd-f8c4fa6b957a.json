@@ -5,8 +5,16 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cycling_events.type",
+    "foundation.keyword_actions.exchange_both"
+  ],
+  "set_cases": [
+    "set.DFT.trade-the-helm",
+    "set.DFT.trade-the-helm-legal",
+    "set.DFT.trade-the-helm-own",
+    "set.DFT.trade-the-helm-theirs-first"
+  ]
 }

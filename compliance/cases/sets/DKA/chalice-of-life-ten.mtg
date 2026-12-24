@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DKA.chalice-of-life-ten";
+case = "A life total nine above the starting total does not transform the Chalice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Chalice of Life // Chalice of Death"];
+covers = ["608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 28; }
+  card oracle "28df85d6-e13a-4178-a361-7015afd316ca" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

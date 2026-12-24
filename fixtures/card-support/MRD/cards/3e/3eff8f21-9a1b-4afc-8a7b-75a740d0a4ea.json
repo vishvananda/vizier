@@ -5,8 +5,15 @@
   "collector_numbers": [
     "154"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.source_blocks_keyword_pump_expires",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "set_cases": [
+    "set.MRD.clockwork-condor",
+    "set.MRD.clockwork-condor-ground-block",
+    "set.MRD.clockwork-condor-unblocked"
+  ]
 }

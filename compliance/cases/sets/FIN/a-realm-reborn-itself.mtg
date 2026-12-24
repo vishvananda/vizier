@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.a-realm-reborn-itself";
+case = "A Realm Reborn does not give itself the mana ability, so no source is left for a second spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "A Realm Reborn"];
+covers = ["109.1", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd230ab5-874e-4827-9b5c-6d39d079cee6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand;  }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $black { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $white;
+  A cast $black;
+}

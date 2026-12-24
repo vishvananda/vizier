@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMM.anax-hardened-in-the-forge";
+case = "Own nontoken creatures and Anax give one Satyr, or two for power four; a creature of the opponent and a token give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Anax, Hardened in the Forge"];
+covers = ["603.6c", "603.10a", "111.1", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5 }; mana B = {};
+  card oracle "e23cd06d-1360-4e5d-aecc-adf902bede69" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "169429d8-aa98-46a8-8681-521c65dafbb4" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b3 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $b4 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b5 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $b1 targeting $three;
+  A cast $b2 targeting $four;
+  A cast $b3 targeting $foe;
+  A cast $b4 targeting $created_token_1;
+  A cast $b5 targeting $card;
+}

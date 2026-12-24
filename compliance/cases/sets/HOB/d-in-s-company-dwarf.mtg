@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOB.d-in-s-company-dwarf";
+case = "Dáin's Company takes a Dwarf from the top four cards and puts the other three below the fifth card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dáin's Company"];
+covers = ["603.6a", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, blue: 1 };
+  card oracle "ae03782f-8f05-4ce2-a049-005b1b688faf" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sixth; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $fifth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $equip; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $noise; card oracle "0a1a0911-dcd5-4a2f-8deb-abb5b273b0fb" as $dwarf; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $dwarf;
+  A cast $mists;
+}

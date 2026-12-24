@@ -5,8 +5,14 @@
   "collector_numbers": [
     "3"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.fixed_token_owners.source_taps"
+  ],
+  "set_cases": [
+    "set.EOC.kilo-apogee-mind",
+    "set.EOC.kilo-apogee-mind-tapped"
+  ]
 }

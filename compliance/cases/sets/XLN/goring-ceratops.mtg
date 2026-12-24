@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.goring-ceratops";
+case = "Goring Ceratops attacks and the other attacker of its controller deals damage twice while the blocking creature of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Goring Ceratops"];
+covers = ["603.2", "611.2c", "702.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "34f5383b-21fe-45f5-9598-7382ee4c5b12" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $mine];
+}

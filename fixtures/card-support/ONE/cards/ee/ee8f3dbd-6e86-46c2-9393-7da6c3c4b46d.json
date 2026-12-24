@@ -5,8 +5,14 @@
   "collector_numbers": [
     "21"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.shared_filters.returned_entrant_deals_damage"
+  ],
+  "set_cases": [
+    "set.ONE.mandible-justiciar",
+    "set.ONE.mandible-justiciar-lifelink"
+  ]
 }

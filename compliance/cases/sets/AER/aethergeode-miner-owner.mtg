@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AER.aethergeode-miner-owner";
+case = "A Miner that A controls and B owns returns under the control of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Aethergeode Miner"];
+covers = ["602.2b", "400.7", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 3}; }
+  card oracle "92045f6c-9ec2-4bf0-826c-e21ef253011c" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

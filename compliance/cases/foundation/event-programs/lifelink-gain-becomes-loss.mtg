@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.event_programs.lifelink_gain_becomes_loss";
+case = "Tainted Remedy makes the life gain from an opponent's lifelink damage a loss";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-programs"];
+covers = ["119.10", "614.6", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "51b114cd-c174-4d74-a854-07c68b41fc9d" as $remedy { owner = A; controller = A; zone = battlefield; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $child {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  B attack [$child] at A hold;
+  A block [];
+}

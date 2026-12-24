@@ -8,12 +8,27 @@ tags = ["set:ROE", "Frostwind Invoker", "flying", "activated-ability", "duration
 covers = ["602.2b", "611.2a", "613.4c", "702.9b"];
 
 state {
-  mana B = { red: 2, colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Crimson Kobolds" as $opponent { owner = B; controller = B; zone = battlefield; }
   card "Urza's Bauble" as $draw { owner = B; zone = library; }
-  mana A = { colorless: 10, red: 4 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_7 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_8 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_9 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_10 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_11 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_12 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_13 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_14 { owner = A; controller = A; zone = battlefield; }
   card "Frostwind Invoker" as $invoker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Devoted Hero" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Devoted Hero" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

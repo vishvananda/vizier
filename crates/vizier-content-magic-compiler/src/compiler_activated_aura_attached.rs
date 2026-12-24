@@ -44,6 +44,15 @@ pub(super) fn compiles_and_renders_the_full_attached_aura_oracle_text() {
             .unwrap_or_else(|error| panic!("{name} failed to link: {error:?}"));
         let catalog = crate::build_catalog(vec![compiled], &linked)
             .unwrap_or_else(|error| panic!("{name} failed to build catalog: {error:?}"));
+        if name == "Dream Coat" {
+            let ability = &catalog.abilities[1];
+            assert!(
+                ability
+                    .traits
+                    .contains(&crate::AbilityTrait::UsesAttachedObject)
+            );
+            assert!(ability.targets.is_empty());
+        }
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{name}: {:?}", rendered.errors);

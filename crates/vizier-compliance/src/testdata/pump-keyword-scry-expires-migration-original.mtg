@@ -17,7 +17,9 @@ definitions {
 }
 
 state {
-  mana B = { green: 2, colorless: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_3 { owner = B; controller = B; zone = battlefield; }
   mana A = { colorless: 1, red: 2, white: 1 };
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

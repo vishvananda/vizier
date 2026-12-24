@@ -3,6 +3,9 @@
 pub struct KickerCost<M> {
     pub mana_cost: M,
     pub repeatable: bool,
+    /// The second cost of "Kicker A and/or B" (rule 702.33b). Each is paid
+    /// at most once, and both are mana.
+    pub second: Option<M>,
 }
 impl<M> KickerCost<M> {
     #[must_use]
@@ -10,6 +13,7 @@ impl<M> KickerCost<M> {
         Self {
             mana_cost,
             repeatable: false,
+            second: None,
         }
     }
 }

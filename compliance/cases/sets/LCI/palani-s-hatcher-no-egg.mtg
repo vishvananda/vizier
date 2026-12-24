@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.palani-s-hatcher-no-egg";
+case = "With no Egg of its controller Palani's Hatcher does nothing at combat although the opponent has one, and a Dinosaur just cast attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Palani's Hatcher"];
+covers = ["603.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ce6b6869-e4d7-4156-b66d-57fc224e4b20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; zone = hand; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $foreign { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $raptor;
+  A attack [$raptor] at B;
+}

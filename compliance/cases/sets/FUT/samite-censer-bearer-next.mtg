@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FUT.samite-censer-bearer-next";
+case = "The shield prevents one damage only once, so the second Shock on the same creature deals its full damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Samite Censer-Bearer"];
+covers = ["602.2b", "615.7", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+  card oracle "e980e565-2612-467e-aff1-e0a9ec1b80e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $s1 targeting $crab;
+  A pass priority;
+  B cast $s2 targeting $crab;
+}

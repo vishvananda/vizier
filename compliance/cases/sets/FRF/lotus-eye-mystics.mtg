@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRF.lotus-eye-mystics";
+case = "Lotus-Eye Mystics returns the targeted enchantment card and grows only for the noncreature spell, not for the creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Lotus-Eye Mystics"];
+covers = ["603.6a", "702.108a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "efb11270-4b5a-4c52-862f-1d24c6b95d73" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $anthem;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+  A cast $shock targeting B;
+}

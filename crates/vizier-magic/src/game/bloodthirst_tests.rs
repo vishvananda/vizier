@@ -55,7 +55,7 @@ fn counters(engine: &MagicEngine, controller: PlayerId) -> i64 {
         .collect::<Vec<_>>();
     engine
         .rules_query()
-        .entry_counters_for_abilities(&abilities, None, None, controller)
+        .entry_counters_for_abilities(&abilities, None, None, controller, None)
         .unwrap()
         .values()
         .map(|v| v.get())

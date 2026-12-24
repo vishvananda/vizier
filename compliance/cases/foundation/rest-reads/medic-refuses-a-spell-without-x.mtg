@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rest_reads.medic_refuses_a_spell_without_x";
+case = "Frontline Medic cannot target a spell with no X in its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "rest-reads", "persistence:rest-reads-medic-refuses-a-spell-without-x"];
+covers = ["107.4b", "118.12a", "202.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 2 };
+  card oracle "36a3c910-95b8-45a2-9f84-5681336d868c" as $medic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = B.hand; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  checkpoint;
+  B pass priority;
+  A activate $medic ability printed 2 targeting $spell;
+}

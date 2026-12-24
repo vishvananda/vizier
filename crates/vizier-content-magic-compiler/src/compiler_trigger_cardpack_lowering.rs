@@ -42,7 +42,7 @@ pub(crate) fn lower_effect(effect: &crate::EffectSpec) -> Option<Program> {
     ))
 }
 
-fn optional_sacrifice_or_damage_program(
+pub(crate) fn optional_sacrifice_or_damage_program(
     permanent_type: crate::PermanentType,
     count: u16,
     damage: i64,

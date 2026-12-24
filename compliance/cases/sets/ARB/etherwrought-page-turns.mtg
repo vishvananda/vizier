@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.ARB.etherwrought-page-turns";
+case = "One Page gains life, surveils and drains on three upkeeps of its controller and does nothing on the opponent's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Etherwrought Page"];
+covers = ["603.3c", "700.2b", "701.25a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A, A, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f1c87913-9374-41d7-ae70-444d427290b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$t2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 3;
+  A pass priority; B pass priority;
+}

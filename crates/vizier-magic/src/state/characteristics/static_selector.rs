@@ -1,9 +1,15 @@
 use vizier_content_magic::{
     ColorSet, ManaColor, StaticControllerScope, StaticObjectRelation, StaticSelectorDefinition,
+    TypeLine,
 };
+use vizier_rules::ObjectStateFact;
 
 pub(super) fn color_matches(color: Option<ManaColor>, negated: bool, current: ColorSet) -> bool {
     color.is_none_or(|color| current.contains(color) != negated)
+}
+
+fn token_relation_matches(other: bool, is_source: bool, token: Option<bool>) -> bool {
+    (!other || !is_source) && token == Some(true)
 }
 
 fn nontoken_relation_matches(other: bool, is_source: bool, token: Option<bool>) -> bool {
@@ -20,7 +26,8 @@ pub(super) fn is_unrestricted(selector: &StaticSelectorDefinition) -> bool {
         && selector.controller == StaticControllerScope::Any
         && selector.tapped.is_none()
         && selector.source_tapped.is_none()
-        && selector.with_counter.is_none()
+        && selector.object_filter.is_none()
+        && selector.predicate.is_none()
         && !selector.attacking
         && !selector.blocking
         && selector.object_relation == StaticObjectRelation::Any
@@ -32,21 +39,43 @@ pub(crate) mod tests;
 
 use super::{
     CharacteristicError, CharacteristicRules, CurrentCharacteristics, DefinitionCatalog,
-    MagicState, ObjectRole, combat_state, derive_before_power_toughness, object_is_attacking,
-    static_controller_scope,
+    MagicState, ObjectRole, combat_state, object_is_attacking, static_controller_scope,
 };
 use crate::state::{RelationEndpoint, RelationKind};
 use vizier_core::{ObjectId, PlayerId};
 
+/// The atoms of a selector that read only types and colors. A recipient reads
+/// the same atoms of a card outside the battlefield.
+pub(super) fn settled_atoms_match(
+    selector: &StaticSelectorDefinition,
+    type_line: &TypeLine,
+    colors: ColorSet,
+) -> bool {
+    !selector
+        .excluded_permanent_types
+        .iter()
+        .any(|card_type| type_line.card_types.contains(card_type))
+        && (selector.subtypes.is_empty()
+            || selector
+                .subtypes
+                .iter()
+                .any(|subtype| type_line.subtypes.contains(subtype)))
+        && selector
+            .supertype
+            .is_none_or(|supertype| type_line.supertypes.contains(&supertype))
+        && color_matches(selector.color, selector.color_negated, colors)
+}
+
 pub(crate) fn static_selector_matches(
     state: &MagicState,
-    object: ObjectId,
-    source: ObjectId,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    (object, current): (ObjectId, &CurrentCharacteristics),
+    (source, source_controller): (ObjectId, PlayerId),
     selector: &StaticSelectorDefinition,
-    source_controller: PlayerId,
-    current: &CurrentCharacteristics,
-    enchanted_by_any_aura: bool,
-) -> bool {
+) -> Result<bool, CharacteristicError> {
+    use vizier_content_magic::StaticObjectFilter;
+
     let target = state
         .objects()
         .get(object)
@@ -54,39 +83,24 @@ pub(crate) fn static_selector_matches(
             ObjectRole::Permanent(permanent) => Some(permanent),
             _ => None,
         });
-    ((selector.permanent_types.is_empty()
+    let matches = ((selector.permanent_types.is_empty()
         && (matches!(
             selector.object_relation,
             vizier_content_magic::StaticObjectRelation::Any
                 | vizier_content_magic::StaticObjectRelation::Source
                 | vizier_content_magic::StaticObjectRelation::AttachedToSource
+                | vizier_content_magic::StaticObjectRelation::Token
+                | vizier_content_magic::StaticObjectRelation::OtherTokenThanSource
                 | vizier_content_magic::StaticObjectRelation::Nontoken
                 | vizier_content_magic::StaticObjectRelation::OtherNontokenThanSource
                 | vizier_content_magic::StaticObjectRelation::SpellsCastBySourceController(_)
+                | vizier_content_magic::StaticObjectRelation::InZones(_)
         ) || !selector.subtypes.is_empty()
             || (selector.object_relation == StaticObjectRelation::OtherThanSource
                 && target.is_some())))
         || selector
-            .permanent_types
-            .iter()
-            .any(|card_type| current.type_line.card_types.contains(card_type)))
-        && !selector
-            .excluded_permanent_types
-            .iter()
-            .any(|card_type| current.type_line.card_types.contains(card_type))
-        && (selector.subtypes.is_empty()
-            || selector
-                .subtypes
-                .iter()
-                .any(|subtype| current.type_line.subtypes.contains(subtype)))
-        && selector
-            .supertype
-            .is_none_or(|supertype| current.type_line.supertypes.contains(&supertype))
-        && color_matches(
-            selector.color,
-            selector.color_negated,
-            current.colors,
-        )
+            .matches_permanent_types(&current.type_line.card_types))
+        && settled_atoms_match(selector, &current.type_line, current.colors)
         && static_controller_scope::matches(
             state,
             selector.controller,
@@ -102,14 +116,12 @@ pub(crate) fn static_selector_matches(
                 matches!(&source.role, ObjectRole::Permanent(permanent) if permanent.tapped == tapped)
             })
         })
-        && selector.with_counter.is_none_or(|counter| {
-            state.objects().get(object).is_some_and(|object| {
-                crate::game::countered_creatures::has_counter(object, counter)
-            })
-        })
         && (!selector.attacking || object_is_attacking(state, object))
         && (!selector.blocking || combat_state::object_is_blocking(state, object))
         && match selector.object_relation {
+            StaticObjectRelation::InZones(domain) => {
+                super::static_zones::describes(state, object, source, domain)
+            }
             vizier_content_magic::StaticObjectRelation::CardsInSourceControllerGraveyard => {
                 state.objects().get(object).is_some_and(|target| {
                     matches!(target.role, ObjectRole::ZoneCard)
@@ -142,11 +154,23 @@ pub(crate) fn static_selector_matches(
             }
             vizier_content_magic::StaticObjectRelation::Any => true,
             vizier_content_magic::StaticObjectRelation::ChosenCreatureType =>
-                super::permanent_condition::chosen_value(state, source, crate::state::CHOSEN_CREATURE_TYPE_DESIGNATION, 0)
+                state.objects().get(source)
+                    .and_then(|source| super::permanent_condition::entry_choice(state, source, vizier_rules::EntryValueKind::CreatureType))
                     .is_some_and(|value| matches!(value, crate::state::TypedValue::CreatureType(subtype)
                         if current.type_line.subtypes.contains(subtype))),
+            vizier_content_magic::StaticObjectRelation::ChosenColor =>
+                state.objects().get(source)
+                    .and_then(|source| super::permanent_condition::entry_choice(state, source, vizier_rules::EntryValueKind::Color))
+                    .is_some_and(|value| matches!(value, crate::state::TypedValue::Color(color)
+                        if current.colors.contains(super::runtime_color_to_mana(*color)))),
             vizier_content_magic::StaticObjectRelation::Source => object == source,
             vizier_content_magic::StaticObjectRelation::OtherThanSource => object != source,
+            vizier_content_magic::StaticObjectRelation::Token => {
+                target.is_some() && token_relation_matches(false, object == source, state.objects().get(object).map(crate::state::ObjectState::is_token))
+            }
+            vizier_content_magic::StaticObjectRelation::OtherTokenThanSource => {
+                target.is_some() && token_relation_matches(true, object == source, state.objects().get(object).map(crate::state::ObjectState::is_token))
+            }
             vizier_content_magic::StaticObjectRelation::Nontoken => {
                 target.is_some() && nontoken_relation_matches(false, object == source, state.objects().get(object).map(crate::state::ObjectState::is_token))
             }
@@ -160,8 +184,102 @@ pub(crate) fn static_selector_matches(
                         && relation.to == RelationEndpoint::Object(object)
                 })
             }
-            vizier_content_magic::StaticObjectRelation::EnchantedByAnyAura => enchanted_by_any_aura,
+            vizier_content_magic::StaticObjectRelation::EnchantedByAnyAura => {
+                is_enchanted_by_any_aura(state, catalog, rules, object)?
+            },
+            vizier_content_magic::StaticObjectRelation::EquippedByAnyEquipment => {
+                target.is_some_and(|permanent| !permanent.phased_out)
+                    && is_equipped(state, catalog, rules, object)?
+            },
+        };
+    if !matches {
+        return Ok(false);
+    }
+    if let Some(definition) = selector.predicate.as_deref()
+        && !crate::game::static_predicate::selector_predicate_holds(
+            state,
+            catalog,
+            rules,
+            (object, current),
+            (source, source_controller),
+            definition,
+        )?
+    {
+        return Ok(false);
+    }
+    Ok(match selector.object_filter {
+        None => true,
+        Some(StaticObjectFilter::AnyCounter) => state
+            .objects()
+            .get(object)
+            .is_some_and(|o| o.counters.values().any(|v| v.get() > 0)),
+        Some(StaticObjectFilter::Counter(kind)) => state
+            .objects()
+            .get(object)
+            .is_some_and(|o| crate::game::countered_creatures::has_counter(o, kind)),
+        Some(StaticObjectFilter::HasKeyword(keyword)) => catalog
+            .registries
+            .keywords
+            .id_for(keyword.oracle_name())
+            .is_some_and(|keyword| current.keywords.contains(&keyword)),
+        Some(StaticObjectFilter::Modified) => is_modified(state, catalog, rules, object, current)?,
+        // Only a rule selects by power and toughness, and its reader passes
+        // the characteristics after every layer (rule 613.11). A partial
+        // derivation on the way has neither value and selects nothing.
+        Some(StaticObjectFilter::State(
+            fact @ (ObjectStateFact::PowerBelowToughness | ObjectStateFact::PowerEqualsToughness),
+        )) => current
+            .power
+            .zip(current.toughness)
+            .is_some_and(|(power, toughness)| {
+                if fact == ObjectStateFact::PowerBelowToughness {
+                    power.get() < toughness.get()
+                } else {
+                    power.get() == toughness.get()
+                }
+            }),
+        // Catalog validation admits only facts that layers 1 to 5 settle.
+        Some(StaticObjectFilter::State(fact)) => {
+            super::object_state::settled_object_state(state, catalog, rules, object, fact)?
+                .ok_or(CharacteristicError::ConditionProgram)?
         }
+    })
+}
+
+/// CR 700.9. Only the Aura has a controller restriction. Read attachment
+/// types and controllers through layer 5, before applying keyword grants.
+pub(crate) fn is_modified(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    current: &CurrentCharacteristics,
+) -> Result<bool, CharacteristicError> {
+    let Some(candidate) = state.objects().get(object) else {
+        return Err(CharacteristicError::UnknownObject);
+    };
+    if !matches!(&candidate.role, ObjectRole::Permanent(p) if !p.phased_out) {
+        return Ok(false);
+    }
+    if candidate.counters.values().any(|v| v.get() > 0) {
+        return Ok(true);
+    }
+    let equipment = catalog.registries.subtypes.id_for("Equipment");
+    let aura = catalog.registries.subtypes.id_for("Aura");
+    if equipment.is_none() && aura.is_none() {
+        return Ok(false);
+    }
+    for attachment in attachments(state, object)? {
+        let attached = super::derive_before_abilities(state, catalog, rules, attachment)?;
+        if equipment.is_some_and(|id| attached.type_line.subtypes.contains(&id))
+            || (aura.is_some_and(|id| attached.type_line.subtypes.contains(&id))
+                && current.controller.is_some()
+                && attached.controller == current.controller)
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(crate) fn is_enchanted_by_any_aura(
@@ -170,27 +288,54 @@ pub(crate) fn is_enchanted_by_any_aura(
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<bool, CharacteristicError> {
-    let Some(aura_subtype) = catalog.registries.subtypes.id_for("Aura") else {
+    has_attached_subtype(state, catalog, rules, object, "Aura")
+}
+
+pub(super) fn is_equipped(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<bool, CharacteristicError> {
+    has_attached_subtype(state, catalog, rules, object, "Equipment")
+}
+
+fn has_attached_subtype(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    subtype: &str,
+) -> Result<bool, CharacteristicError> {
+    let Some(subtype) = catalog.registries.subtypes.id_for(subtype) else {
         return Ok(false);
     };
-    for (_, relation) in state.relations().iter() {
-        if relation.kind != RelationKind::Attachment
-            || relation.to != RelationEndpoint::Object(object)
-        {
-            continue;
-        }
-        let RelationEndpoint::Object(aura) = relation.from else {
-            continue;
-        };
-        if !matches!(state.objects().get(aura).map(|value| &value.role),
-            Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out)
-        {
-            continue;
-        }
-        let characteristics = derive_before_power_toughness(state, catalog, rules, aura)?;
-        if characteristics.type_line.subtypes.contains(&aura_subtype) {
+    for attachment in attachments(state, object)? {
+        // The type is fixed in layer 4. Looking through layer 6 here
+        // could ask for the grants whose subjects we are determining.
+        let characteristics = super::derive_before_abilities(state, catalog, rules, attachment)?;
+        if characteristics.type_line.subtypes.contains(&subtype) {
             return Ok(true);
         }
     }
     Ok(false)
+}
+
+fn attachments(
+    state: &MagicState,
+    object: ObjectId,
+) -> Result<impl Iterator<Item = ObjectId> + '_, CharacteristicError> {
+    let game = state
+        .objects()
+        .get(object)
+        .ok_or(CharacteristicError::UnknownObject)?
+        .game;
+    Ok(state
+        .attachment_sources(game, object)?
+        .iter()
+        .copied()
+        .filter(|attachment| {
+            matches!(state.objects().get(*attachment).map(|value| &value.role),
+            Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out)
+        }))
 }

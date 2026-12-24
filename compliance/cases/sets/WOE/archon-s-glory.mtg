@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WOE.archon-s-glory";
+case = "Archon's Glory gives +2/+2, and only a bargained one also gives lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Archon's Glory"];
+covers = ["702.166a", "613.4c", "702.15b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "bc5631ae-494e-4987-8d17-57674bfbdb9f" as $plain { owner = A; zone = hand; }
+  card oracle "bc5631ae-494e-4987-8d17-57674bfbdb9f" as $paid { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; target_group 1 = [$one]; };
+  A cast $paid choosing { choice 0 = true; target_group 1 = [$two]; sacrifice = $art; };
+  A attack [$one, $two] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $one];
+}

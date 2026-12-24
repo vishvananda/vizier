@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DKA.increasing-confusion";
+case = "B mills two for X two from the hand and six for X three with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Increasing Confusion"];
+covers = ["702.34a", "107.3a", "608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "11293f96-3263-45e5-89fc-850df6b25a63" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c9; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c8; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c7; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c6; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [B]; };
+  A cast $card choosing { variable x = 3; target_group 1 = [B]; };
+}

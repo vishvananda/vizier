@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.fiery-cannonade";
+case = "Fiery Cannonade deals two damage to each creature that is not a Pirate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Fiery Cannonade"];
+covers = ["120.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7e108b31-2ea3-4129-b324-a2d31c78bbe6" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $my_pirate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $their_pirate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

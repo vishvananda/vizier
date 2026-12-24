@@ -5,8 +5,16 @@
   "collector_numbers": [
     "98"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.MIR.teferi-s-imp",
+    "set.MIR.teferi-s-imp-blocked",
+    "set.MIR.teferi-s-imp-draw",
+    "set.MIR.teferi-s-imp-unblocked"
+  ]
 }

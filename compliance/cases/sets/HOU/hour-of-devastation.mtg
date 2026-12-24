@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.hour-of-devastation";
+case = "Hour of Devastation removes indestructible and deals five damage to each creature and planeswalker but no player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Hour of Devastation"];
+covers = ["120.3c", "120.3e", "611.2c", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  card oracle "b9ea0d4c-cd71-4817-8213-96899e1a14bb" as $card { owner = A; zone = hand; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 7}; }
+}
+
+actions {
+  A cast $card;
+}

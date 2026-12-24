@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.spicy-oatmeal-pizza";
+case = "The Pizza deals four damage to the opponent and three to its controller, then is eaten for three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Spicy Oatmeal Pizza"];
+covers = ["603.6a", "120.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "9665f940-c0a4-4d3e-b889-8049cf549a4f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

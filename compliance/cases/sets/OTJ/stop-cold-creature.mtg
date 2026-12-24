@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTJ.stop-cold-creature";
+case = "A nonartifact creature is tapped and loses its static ability, so another Goblin loses its bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Stop Cold"];
+covers = ["702.5a", "603.6a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e0206af2-8034-4351-a797-a1d996f080b5" as $card { owner = A; zone = hand; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $host;
+}

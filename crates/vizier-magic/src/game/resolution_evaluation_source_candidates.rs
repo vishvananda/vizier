@@ -22,7 +22,9 @@ pub(super) fn candidates(engine: &MagicEngine, request: SourceChoiceInstruction)
         _ => {}
     }
     let mut candidates = references(engine);
-    if let SourceChoiceInstruction::Prevention(filter) = request {
+    if let SourceChoiceInstruction::Prevention(filter) | SourceChoiceInstruction::Bind(filter) =
+        request
+    {
         let query = engine.rules_query();
         // The source has to match when selected. The shield checks it again
         // when the source would deal damage (CR 609.7b and 615.9).

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ALA.sphinx-sovereign-tapped";
+case = "A Sphinx Sovereign that attacked is tapped, so at the end step the opponent loses three life and its controller gains none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Sphinx Sovereign"];
+covers = ["603.2", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "41907508-9ffc-4e01-969a-4f9c35cdf548" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

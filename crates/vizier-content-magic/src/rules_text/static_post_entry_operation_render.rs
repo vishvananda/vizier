@@ -104,7 +104,8 @@ fn render_post_entry_operation(
                 &operation,
             )
         }
-        operation @ StaticOperation::ProtectionFromMulticolored { .. } => {
+        operation @ (StaticOperation::ProtectionFromMulticolored { .. }
+        | StaticOperation::ProtectionFromObjects { .. }) => {
             protection_multicolored::render_operation(catalog, contribution, &operation)
         }
         StaticOperation::BlockableOnlyByWalls => {
@@ -178,18 +179,24 @@ fn render_post_entry_operation(
         StaticOperation::SetToSourceChosenColor => {
             attached_chosen_color::render(catalog, contribution.map(|value| &value.selector))
         }
-        StaticOperation::GrantCapturedLandTypeLandwalk { .. } => {
-            Ok(vec![RulesTextToken::Text(
-                "landwalk of the chosen land type".to_owned(),
-            )])
-        }
+        StaticOperation::GrantCapturedLandTypeLandwalk { .. } => Ok(vec![RulesTextToken::Text(
+            "landwalk of the chosen land type".to_owned(),
+        )]),
         StaticOperation::GrantAbility { .. } => renderer.render_granted_ability_tokens(ability),
         StaticOperation::GrantActivatedAbilitiesFromAllGraveyards => {
             Ok(graveyard_ability::render())
         }
+        StaticOperation::GrantActivatedAbilitiesFromSet { .. } => Ok(vec![RulesTextToken::Text(
+            "all activated abilities of the described objects".to_owned(),
+        )]),
+        StaticOperation::GrantKeywordsFromSet { .. } => Ok(vec![RulesTextToken::Text(
+            "the listed keywords of the described objects".to_owned(),
+        )]),
+        StaticOperation::SetCreatureTypesFromSet { .. } => Ok(vec![RulesTextToken::Text(
+            "the creature types of the described card".to_owned(),
+        )]),
         _ => Err(RulesTextErrorKind::InvalidProgramShape(
             "supported canonical static wording",
         )),
     }
 }
-

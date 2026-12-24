@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.spell_cost.colored_floor";
+case = "A generic reduction never pays a colored mana symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spell-cost"];
+covers = ["601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f2fcef65-4873-4b1f-a257-b8648097c990" as $helm { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand; }
+  mana A = { colorless: 1 };
+}
+
+actions {
+  A cast $elves;
+}

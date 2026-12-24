@@ -18,8 +18,11 @@ state {
   card "Rivals' Duel" as $duel { owner = A; controller = A; zone = hand; }
   card "Devoted Hero" as $blocker { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; }
   card "Blaze of Glory" as $compulsion { owner = B; controller = B; zone = hand; }
-  mana B = { white: 1 };
-  mana A = { red: 1, colorless: 3 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
   player A { life = 10; }
   player B { life = 20; }
 }

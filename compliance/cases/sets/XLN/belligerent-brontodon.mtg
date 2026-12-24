@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.XLN.belligerent-brontodon";
+case = "The creatures of the controller deal damage equal to their toughness, and the wurm of the opponent deals damage equal to its power.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Belligerent Brontodon"];
+covers = ["510.1a", "613.11"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fa2d8440-a44a-44fe-8624-0e8b4be53f44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $guard] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $card];
+}

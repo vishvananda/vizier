@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.player_event.energy_by_opponent";
+case = "An opponent who gets energy does not trigger your energy ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "trigger", "foundation:5"];
+covers = ["107.14", "603.2"];
+
+state {
+  card oracle "b057c8ff-f169-41cd-a594-026f1a6cb0f9" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "b057c8ff-f169-41cd-a594-026f1a6cb0f9" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  mana B = { colorless: 4 };
+}
+
+actions {
+  A pass priority;
+  B activate $theirs ability printed 2 hold;
+  B pass priority; A pass priority;
+}

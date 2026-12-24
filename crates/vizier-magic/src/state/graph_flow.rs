@@ -147,6 +147,11 @@ pub(in crate::state) fn validate_turn(
         || !step_matches_phase(turn.phase, turn.step)
         || turn.upcoming_turns.len() > MAXIMUM_STATE_ITEMS
         || turn.extra_phases.len() > MAXIMUM_STATE_ITEMS
+        || turn.pending_skips.len() > MAXIMUM_STATE_ITEMS
+        || turn
+            .pending_skips
+            .iter()
+            .any(|(skip, count)| *count == 0 || !game.players.contains_key(&skip.player))
     {
         return Err(StateValidationError::InvalidTurn);
     }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C16.sydri-galvanic-genius";
+case = "Sydri turns an artifact of mana value three into a 3/3 creature with deathtouch and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Sydri, Galvanic Genius"];
+covers = ["613.1d", "613.4b", "702.2b", "702.15b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, black: 1 };
+  mana B = {};
+  card oracle "4e92d36b-1a35-4fa9-87ea-10eace5a3cc7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33c722cf-b4bf-431f-aefd-ee96241a7fbf" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $rock;
+  A activate $card ability printed 2 targeting $rock;
+  A attack [$rock] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $rock];
+}

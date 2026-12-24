@@ -1,0 +1,13 @@
+legal;
+$p1.tapped = true;
+$p2.tapped = true;
+$card.counter["charge"] = 9;
+$card.card_types = ["Artifact", "Creature"];
+$card.power = 3;
+$card.toughness = 4;
+$short.card_types = ["Artifact"];
+$short.power = absent;
+$card.damage = 0;
+$card.zone = battlefield;
+$crow.zone = B.graveyard;
+B.life = 20;

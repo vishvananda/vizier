@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M14.ring-of-three-wishes";
+case = "The Ring enters with three wish counters and pays five mana, its tap and one counter to fetch any card into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Ring of Three Wishes"];
+covers = ["614.1c", "602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "677c3616-295f-493a-8b60-1e22b0224cfa" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $chosen { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $chosen;
+}

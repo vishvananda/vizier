@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.vashta-nerada-indestructible";
+case = "Murder does not destroy Vashta so no creature died and it gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Vashta Nerada"];
+covers = ["702.12b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "9ae26054-caf4-47a3-b4bb-3dc14a634740" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+}

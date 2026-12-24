@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OGW.harvester-troll";
+case = "Harvester Troll gets two +1/+1 counters when its controller sacrifices a creature or a land, and none when the player declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Harvester Troll"];
+covers = ["603.6a", "608.2d", "701.21a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 9 };
+  mana B = {};
+  card oracle "28c44f88-1d47-4894-86ce-4089bd761360" as $card { owner = A; zone = hand; }
+  card oracle "28c44f88-1d47-4894-86ce-4089bd761360" as $second { owner = A; zone = hand; }
+  card oracle "28c44f88-1d47-4894-86ce-4089bd761360" as $third { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+  A cast $second;
+  A choose for $second choice 0 = [$forest];
+  A cast $third hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

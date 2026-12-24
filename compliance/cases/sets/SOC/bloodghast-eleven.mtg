@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.bloodghast-eleven";
+case = "With the opponent at eleven life it has no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Bloodghast"];
+covers = ["702.10b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  player A { life = 5; }
+  player B { life = 11; }
+  card oracle "e97f9c2b-b41e-4f36-9245-77c0ac125647" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

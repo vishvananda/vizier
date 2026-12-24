@@ -5,8 +5,13 @@
   "collector_numbers": [
     "193"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_steps.combat_damage_gains_life",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.RTR.search-warrant"
+  ]
 }

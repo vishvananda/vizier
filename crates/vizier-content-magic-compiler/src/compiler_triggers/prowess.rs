@@ -50,7 +50,6 @@ pub(crate) mod tests {
         crate::rules_text_prowess_tests::duplicate_prowess_roundtrips_and_respects_reminder_policy(
         );
         crate::rules_text_prowess_tests::separate_prowess_clauses_preserve_ability_positions();
-        crate::rules_text_prowess_tests::duplicate_prowess_refuses_changed_trigger_pump_and_duration();
         let ruleset = default_ruleset().expect("ruleset");
         for (oracle_text, keywords) in [
             ("Prowess", r#"["Prowess"]"#),

@@ -5,7 +5,9 @@ use vizier_magic::{
 };
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
-use super::{ActionStatus, ComplianceError, Driver, outcome_status};
+use super::{
+    ActionStatus, ComplianceError, Driver, answered, primitive_outcome, require_answer, taken_over,
+};
 
 impl Driver {
     pub(super) fn activates_resolution_mana(
@@ -64,7 +66,7 @@ impl Driver {
             .and_then(|value| value.kind.as_ref())
             .is_some_and(|kind| matches!(kind, proto::value::Kind::ManaKind(_)));
         let mana_kind = has_mana_kind_choice
-            .then(|| super::first_mana_kind(action.choices.as_ref()))
+            .then(|| super::named_mana_pick(action.choices.as_ref()))
             .transpose()?
             .flatten();
         let direct_mana_ability = is_direct_mana_ability(engine, source, ordinal);
@@ -83,7 +85,7 @@ impl Driver {
             sacrifice: None,
             counters_removed: None,
         };
-        if let Some(payment) = self.pending_payment.as_ref().filter(|pending| {
+        if let Some(payment) = engine.pending_payment().filter(|pending| {
             pending.authority == actor
                 && matches!(
                     pending.subject,
@@ -102,15 +104,7 @@ impl Driver {
                     activation,
                 },
             )?;
-            self.pending_payment = engine.pending_payment();
-            let status = self.primitive_outcome(outcome)?;
-            return Ok(Some(
-                if matches!(status, ActionStatus::Committed) && self.pending_payment.is_some() {
-                    ActionStatus::Suspended
-                } else {
-                    status
-                },
-            ));
+            return Ok(Some(taken_over(engine, &outcome)?));
         }
         let payment_sacrifices = action
             .choices
@@ -130,12 +124,8 @@ impl Driver {
                 .collect::<Result<Vec<_>, _>>()?;
             self.activate_mana_ability_with_payment(engine, actor, &sacrifices, activation)?
         };
-        if matches!(status, ActionStatus::Committed) && self.capture_pending_rule_choice(engine) {
-            if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-                return Err(ComplianceError::invalid(
-                    "mana ability suspended for a rule choice with no following choice action",
-                ));
-            }
+        if matches!(status, ActionStatus::Committed) && self.rule_choice_waits(engine) {
+            require_answer(engine, next)?;
             return Ok(Some(ActionStatus::Suspended));
         }
         Ok(Some(status))
@@ -156,7 +146,7 @@ impl Driver {
             },
         )?;
         let MagicOutcome::SuspendedPayment(payment) = outcome else {
-            return self.primitive_outcome(outcome);
+            return primitive_outcome(&outcome);
         };
         let outcome = self.payment_choice(
             engine,
@@ -166,7 +156,7 @@ impl Driver {
                 sacrifices: sacrifices.to_vec(),
             },
         )?;
-        self.primitive_outcome(outcome)
+        primitive_outcome(&outcome)
     }
 
     fn payment_choice(
@@ -190,44 +180,26 @@ impl Driver {
         )
     }
 
-    pub(super) fn await_mana_ability(
-        &mut self,
-        pending: vizier_magic::PendingManaAbilityDecision,
-        next: Option<&proto::action::Kind>,
-    ) -> Result<ActionStatus, ComplianceError> {
-        if !matches!(next, Some(proto::action::Kind::Choose(_))) {
-            return Err(ComplianceError::invalid(
-                "mana ability decision has no following choice action",
-            ));
-        }
-        self.pending_mana_ability = Some(pending);
-        Ok(ActionStatus::Suspended)
-    }
-
     pub(super) fn choose_mana_ability(
         &mut self,
         engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         next: Option<&proto::action::Kind>,
+        pending: &vizier_magic::PendingManaAbilityDecision,
     ) -> Result<ActionStatus, ComplianceError> {
-        let pending = self.pending_mana_ability.take().ok_or_else(|| {
-            ComplianceError::invalid("mana ability choice has no pending decision")
-        })?;
         if pending.authority != actor {
-            self.pending_mana_ability = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "choice actor is not the decision authority".to_owned(),
             ));
         }
         let Some(ability_ordinal) = action.occurrence.checked_sub(1) else {
-            self.pending_mana_ability = Some(pending);
             return Err(ComplianceError::invalid(
                 "mana ability choice requires a positive printed ability ordinal",
             ));
         };
         let source = self.object(engine, &action.source)?;
-        let mana_kind = chosen_mana_kind(action)?;
+        let mana_kind = chosen_mana_kind(action)?.map(Into::into);
         let requested = ManaAbilityActivation {
             source,
             ability_ordinal,
@@ -236,7 +208,6 @@ impl Driver {
             counters_removed: None,
         };
         if !pending.sources.contains(&requested) {
-            self.pending_mana_ability = Some(pending);
             return Ok(ActionStatus::Rejected(
                 "chosen mana ability is not available".to_owned(),
             ));
@@ -253,10 +224,7 @@ impl Driver {
                 activation: requested,
             },
         )?;
-        if let MagicOutcome::SuspendedManaAbility(pending) = outcome {
-            return self.await_mana_ability(pending, next);
-        }
-        outcome_status(&outcome)
+        answered(engine, &outcome, next)
     }
 }
 

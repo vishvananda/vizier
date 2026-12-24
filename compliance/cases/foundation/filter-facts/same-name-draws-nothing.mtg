@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.filter_facts.same_name_draws_nothing";
+case = "Guardian Project draws no card for a name that another creature or a graveyard card has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-same-name-draws-nothing"];
+covers = ["201.2a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4f9e07ae-6341-4b46-9f77-f17ab659d266" as $project { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears2 { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn { owner = A; zone = library; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $bears2 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $lions2;
+}

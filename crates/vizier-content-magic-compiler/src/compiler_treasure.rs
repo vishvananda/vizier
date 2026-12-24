@@ -1,11 +1,18 @@
-#[cfg(test)]
-use crate::EffectSpec;
 use crate::ability_spec::mana_ability;
 use crate::{AbilityAst, ManaColor, TokenSpec};
 
 /// Treasure is a predefined artifact token. Its rules text belongs to the
 /// token definition, so every creator receives the same executable ability.
 pub(crate) fn token() -> TokenSpec {
+    sacrifice_for_color("Treasure", true)
+}
+
+/// Gold has the same choice of colors as Treasure, but no tap cost (111.10c).
+pub(crate) fn gold() -> TokenSpec {
+    sacrifice_for_color("Gold", false)
+}
+
+fn sacrifice_for_color(name: &str, taps: bool) -> TokenSpec {
     let colors = vec![
         ManaColor::White,
         ManaColor::Blue,
@@ -13,11 +20,13 @@ pub(crate) fn token() -> TokenSpec {
         ManaColor::Red,
         ManaColor::Green,
     ];
-    super::artifact_token("Treasure", mana_ability(None, true, true, colors, 1, true))
+    super::artifact_token(name, mana_ability(None, taps, true, colors, 1, true))
 }
 
 pub(crate) fn named(name: &str) -> Option<TokenSpec> {
     match name {
+        "Gold" => Some(gold()),
+        "Vibranium" => Some(vibranium()),
         "Treasure" => Some(token()),
         "Map" => {
             let mut activation = crate::ability_spec::ordinary_activation(
@@ -36,16 +45,28 @@ pub(crate) fn named(name: &str) -> Option<TokenSpec> {
 }
 
 pub(crate) fn powerstone() -> TokenSpec {
+    restricted_mana("Powerstone")
+}
+
+/// Vibranium retains the Powerstone spending restriction and has
+/// indestructible as a copiable characteristic (111.10w).
+pub(crate) fn vibranium() -> TokenSpec {
+    let mut token = restricted_mana("Vibranium");
+    token.keywords.push(crate::GrantedKeyword::Indestructible);
+    token
+}
+
+fn restricted_mana(name: &str) -> TokenSpec {
     let mut ability = mana_ability(None, true, false, vec![ManaColor::Colorless], 1, false);
     let AbilityAst::ActivatedEffects { activation, .. } = &mut ability else {
         unreachable!("fixed mana is an activated ability");
     };
     activation.mana_spend_restrictions = vec![
-        crate::ManaSpendRestrictionSpec::CastSpellWithPermanentTypeOrNonSpellCosts(
-            crate::PermanentType::Artifact,
+        crate::ManaSpendRestrictionSpec::cast_card_type_or_non_spell_costs(
+            crate::RegionCardType::Permanent(crate::PermanentType::Artifact),
         ),
     ];
-    super::artifact_token("Powerstone", ability)
+    super::artifact_token(name, ability)
 }
 
 pub(crate) fn map(activation: crate::ActivationSpec) -> TokenSpec {
@@ -53,66 +74,6 @@ pub(crate) fn map(activation: crate::ActivationSpec) -> TokenSpec {
         "Map",
         crate::compiler_explore_target::targeted(activation, Vec::new()).0,
     )
-}
-
-pub(crate) fn reminder_mechanic(
-    clause: &str,
-    source: &str,
-    start: usize,
-    mechanic: &'static str,
-) -> &'static str {
-    if mechanic == "object.endure"
-        && source
-            .get(start..)
-            .and_then(|tail| tail.lines().next())
-            .is_some_and(|line| line.contains("(Put "))
-    {
-        return "object.endure.reminder";
-    }
-    let mechanic = crate::compiler_bolster::reminder_mechanic(source, mechanic);
-    let mechanic = crate::compiler_amass::reminder_mechanic(source, mechanic);
-    let mechanic = crate::compiler_earthbend::reminder_mechanic(source, mechanic);
-    let source_line = source
-        .get(start..)
-        .and_then(|tail| tail.lines().next())
-        .unwrap_or_default();
-    if mechanic == "keyword.fabricate" && source_line.contains("(When this creature enters,") {
-        return "keyword.fabricate.reminder";
-    }
-    if mechanic == "object.adapt"
-        && source_line.contains("(If this creature has no +1/+1 counters on it,")
-    {
-        return "object.adapt.reminder";
-    }
-    if mechanic == "object.populate"
-        && source_line.contains("copy of a creature token you control.")
-    {
-        return "object.populate.reminder";
-    }
-    if mechanic == "object.saddle" && source_line.contains("(Tap any number of other creatures") {
-        return "object.saddle.reminder";
-    }
-    if mechanic == "keyword.renown"
-        && source_line.contains("(When this creature deals combat damage")
-    {
-        return "keyword.renown.reminder";
-    }
-    if mechanic == "object.monstrosity"
-        && source_line.contains("(If this creature isn't monstrous,")
-    {
-        return "object.monstrosity.reminder";
-    }
-    if clause.contains("Treasure token") && source_line.contains("(It's an artifact with") {
-        match mechanic {
-            "object.create_token" => "object.create_token.treasure_reminder",
-            "object.draw_then_create_token" => "object.draw_then_create_token.treasure_reminder",
-            "object.amass" => "object.amass.treasure_reminder",
-            "object.amass.reminder" => "object.amass.treasure_reminder.reminder",
-            _ => mechanic,
-        }
-    } else {
-        mechanic
-    }
 }
 
 #[cfg(test)]
@@ -141,14 +102,24 @@ pub(crate) mod tests {
                     && activation.source_disposition == crate::ActivationSourceDisposition::Sacrifice
                     && matches!(effects.as_slice(), [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources { .. })])
         ));
+        // Node lowering: the token is created as one event of the program.
+        assert!(card.abilities[0].display.is_some());
         assert!(matches!(
             &card.abilities[0].ast,
-            AbilityAst::ActivatedEffects { activation, additional_costs, effects, .. }
+            AbilityAst::ActivatedEffects { activation, additional_costs, .. }
                 if activation.taps_source
                     && activation.mana_cost.as_ref().is_some_and(|cost| cost.symbols == [crate::ManaSymbol::Generic(2)])
                     && matches!(additional_costs.as_slice(), [crate::AdditionalCostSpec::PayLife(_)])
-                    && matches!(effects.as_slice(), [EffectSpec::CreateToken { .. }])
         ));
+        assert_eq!(
+            crate::compiler_drk_capability_tests::steps(&card.abilities[0]),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(1),
+                crate::compiler_drk_capability_tests::Step::Event(
+                    vizier_rules::ProposalKind::CreateToken
+                ),
+            ]
+        );
     }
 
     pub(crate) fn treasure_creation_and_draw_sequence_render_from_typed_tokens() {
@@ -198,11 +169,20 @@ pub(crate) mod tests {
                 .render_card(pack.catalog.cards[0].id);
             assert!(report.errors.is_empty(), "{:?}", report.errors);
             let oracle: serde_json::Value = serde_json::from_str(source).expect("source JSON");
+            let oracle = oracle["oracle_text"].as_str().expect("Oracle text");
+            // A node-lowered ability's template omits printed reminder text;
+            // the source display keeps it.
+            let expected =
+                if crate::catalog_builder::display::is_node_lowered(&compiled.abilities[0]) {
+                    crate::compiler_reminder::strip(oracle).expect("reminder text")
+                } else {
+                    oracle.to_owned()
+                };
             assert_eq!(
                 report.blocks[0]
                     .plain_text(&pack.catalog)
                     .expect("rendered text"),
-                oracle["oracle_text"].as_str().expect("Oracle text"),
+                expected.trim(),
             );
         }
     }

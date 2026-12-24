@@ -10,7 +10,12 @@ covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
 state {
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
-  mana B = { colorless: 3, black: 1, red: 2 };
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
   card "Firmament Sage" as $subject { owner = B; zone = graveyard; }
   zone B.library bottom_to_top {
     card "Island" as $b0;

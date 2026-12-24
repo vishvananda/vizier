@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.cost_branches.promised_wider_target";
+case = "A promised gift widens the target and is delivered first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "gift"];
+covers = ["601.2b", "601.2c", "702.174a", "702.174f", "702.174j", "702.174m"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "8cb36a67-9206-4665-a03f-64f52ba559c4" as $spell { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$artifact]; choice 0 = B; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.INV.captain-sisay";
+case = "Captain Sisay searches for a legendary card, puts it into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Captain Sisay"];
+covers = ["602.2b", "701.23a", "701.24a", "205.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e7a9ea9-f76c-4c12-950f-c613fa16cfa8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; zone = library; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $b_azusa { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = 1;
+}

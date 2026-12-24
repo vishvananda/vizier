@@ -109,6 +109,58 @@ fn library_choice_scope(
     Some(ordered_scope)
 }
 
+/// Only a region card move states the region that its selection reads.
+fn selection_region(
+    request: Option<&crate::state::EvaluationRequest>,
+) -> Option<crate::state::ObjectLocation> {
+    match request {
+        Some(crate::state::EvaluationRequest::RegionCardMove(request)) => Some(request.source),
+        None
+        | Some(
+            crate::state::EvaluationRequest::AttackingCopies(_)
+            | crate::state::EvaluationRequest::OutsideCard(_)
+            | crate::state::EvaluationRequest::Clash(_)
+            | crate::state::EvaluationRequest::Vote(_)
+            | crate::state::EvaluationRequest::ManaPayment(_)
+            | crate::state::EvaluationRequest::CounterPayment(_)
+            | crate::state::EvaluationRequest::EntryDevour(_)
+            | crate::state::EvaluationRequest::EntryInteger(_)
+            | crate::state::EvaluationRequest::BasicLandSearch(_)
+            | crate::state::EvaluationRequest::PerformBlight(_)
+            | crate::state::EvaluationRequest::CloakSubset(_)
+            | crate::state::EvaluationRequest::Populate(_)
+            | crate::state::EvaluationRequest::Proliferate(_)
+            | crate::state::EvaluationRequest::Venture(_)
+            | crate::state::EvaluationRequest::ResourcePayment(_)
+            | crate::state::EvaluationRequest::ValueChoice(_)
+            | crate::state::EvaluationRequest::AdjustExistingCounters(_)
+            | crate::state::EvaluationRequest::Draw(_)
+            | crate::state::EvaluationRequest::DrawCast(_)
+            | crate::state::EvaluationRequest::Discard(_)
+            | crate::state::EvaluationRequest::Discover(_)
+            | crate::state::EvaluationRequest::ConniveDiscard(_)
+            | crate::state::EvaluationRequest::ConniveCounter(_)
+            | crate::state::EvaluationRequest::ObjectSelection(_)
+            | crate::state::EvaluationRequest::BoundedPlayerDraws(_)
+            | crate::state::EvaluationRequest::PublicLibraryPiles(_)
+            | crate::state::EvaluationRequest::CounterDistribution(_)
+            | crate::state::EvaluationRequest::SimultaneousSacrifice(_)
+            | crate::state::EvaluationRequest::PlayersObjectSelection(_)
+            | crate::state::EvaluationRequest::PhaseOutSubset(_)
+            | crate::state::EvaluationRequest::SourceChoice(_)
+            | crate::state::EvaluationRequest::Damage(_)
+            | crate::state::EvaluationRequest::CoordinatedLandSelection(_)
+            | crate::state::EvaluationRequest::LibraryTopChoice(_)
+            | crate::state::EvaluationRequest::MiracleReveal { .. }
+            | crate::state::EvaluationRequest::Scry(_)
+            | crate::state::EvaluationRequest::CalledCoinSeries(_)
+            | crate::state::EvaluationRequest::LibraryMillWalk(_)
+            | crate::state::EvaluationRequest::ObjectCoinFlips(_)
+            | crate::state::EvaluationRequest::RandomHandLife(_),
+        ) => None,
+    }
+}
+
 pub(super) fn restore(
     engine: &mut MagicEngine,
     graph: &SemanticReferenceGraph,
@@ -164,51 +216,7 @@ pub(super) fn restore(
         evaluation.requests.front(),
         Some(crate::state::EvaluationRequest::RegionCardMove(_))
     );
-    let selection_source = match evaluation.requests.front() {
-        Some(crate::state::EvaluationRequest::RegionCardMove(request)) => Some(request.source),
-        None
-        | Some(
-            crate::state::EvaluationRequest::AttackingCopies(_)
-            | crate::state::EvaluationRequest::LearnLesson(_)
-            | crate::state::EvaluationRequest::Clash(_)
-            | crate::state::EvaluationRequest::Vote(_)
-            | crate::state::EvaluationRequest::Waterbend(_)
-            | crate::state::EvaluationRequest::CounterPayment(_)
-            | crate::state::EvaluationRequest::EntryDevour(_)
-            | crate::state::EvaluationRequest::EntryInteger(_)
-            | crate::state::EvaluationRequest::BasicLandSearch(_)
-            | crate::state::EvaluationRequest::PerformBlight(_)
-            | crate::state::EvaluationRequest::CloakSubset(_)
-            | crate::state::EvaluationRequest::Populate(_)
-            | crate::state::EvaluationRequest::Proliferate(_)
-            | crate::state::EvaluationRequest::Venture(_)
-            | crate::state::EvaluationRequest::ResourcePayment(_)
-            | crate::state::EvaluationRequest::ValueChoice(_)
-            | crate::state::EvaluationRequest::AdjustExistingCounters(_)
-            | crate::state::EvaluationRequest::Draw(_)
-            | crate::state::EvaluationRequest::DrawCast(_)
-            | crate::state::EvaluationRequest::Discard(_)
-            | crate::state::EvaluationRequest::Discover(_)
-            | crate::state::EvaluationRequest::ConniveDiscard(_)
-            | crate::state::EvaluationRequest::ConniveCounter(_)
-            | crate::state::EvaluationRequest::ObjectSelection(_)
-            | crate::state::EvaluationRequest::BoundedPlayerDraws(_)
-            | crate::state::EvaluationRequest::PublicLibraryPiles(_)
-            | crate::state::EvaluationRequest::CounterDistribution(_)
-            | crate::state::EvaluationRequest::SimultaneousSacrifice(_)
-            | crate::state::EvaluationRequest::PhaseOutSubset(_)
-            | crate::state::EvaluationRequest::SourceChoice(_)
-            | crate::state::EvaluationRequest::Damage(_)
-            | crate::state::EvaluationRequest::CoordinatedLandSelection(_)
-            | crate::state::EvaluationRequest::LibraryTopChoice(_)
-            | crate::state::EvaluationRequest::MiracleReveal { .. }
-            | crate::state::EvaluationRequest::Scry(_)
-            | crate::state::EvaluationRequest::CalledCoinSeries(_)
-            | crate::state::EvaluationRequest::LibraryMillWalk(_)
-            | crate::state::EvaluationRequest::ObjectCoinFlips(_)
-            | crate::state::EvaluationRequest::RandomHandLife(_),
-        ) => None,
-    };
+    let selection_source = selection_region(evaluation.requests.front());
     let inspected_owner = if let Some(crate::state::EvaluationRequest::ObjectSelection(request)) =
         evaluation.requests.front()
     {
@@ -240,7 +248,25 @@ pub(super) fn restore(
             .map(|card| card.handle)
             .collect::<BTreeSet<_>>();
         let offered = choice.candidates.iter().copied().collect::<BTreeSet<_>>();
-        if inspected != offered
+        // A search of several zones also offers cards of the graveyard and
+        // hand, which the searcher sees without an inspection.
+        let unseen_offer = offered.difference(&inspected).any(|handle| {
+            let graveyard = engine.location(crate::state::ZoneKind::Graveyard, Some(owner));
+            let hand = engine.location(crate::state::ZoneKind::Hand, Some(owner));
+            bindings.get(handle).is_none_or(|object| {
+                !engine.objects_in(graveyard).contains(object)
+                    && (owner != choice.decision_player
+                        || !engine.objects_in(hand).contains(object))
+            })
+        });
+        if unseen_offer
+            || inspected.difference(&offered).any(|handle| {
+                !graph
+                    .resolution_progress
+                    .iter()
+                    .flat_map(crate::game::analysis::semantic_references::value_choice::SemanticResolutionProgress::chosen_present)
+                    .any(|chosen| chosen == *handle)
+            })
             || inspected.len() != choice.inspected.len()
             || choice.inspected.iter().any(|card| {
                 card.owner != owner

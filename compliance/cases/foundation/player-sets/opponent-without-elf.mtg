@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.player_sets.opponent_without_elf";
+case = "Thornbow Archer drains only the opponent who controls no Elf, not the attacked one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-sets"];
+covers = ["102.2", "508.1m", "608.2c", "119.3"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a9b35457-0f1c-495c-a508-6f6693835051" as $archer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A attack [$archer] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -204,6 +204,12 @@ pub(crate) fn encode_duration_condition(
                 counter: u32::from(counter.tag()),
             })
         }
+        vizier_rules::DurationCondition::ObjectInState { object, fact } => {
+            Kind::ObjectInState(wire::DurationStateCondition {
+                object: encode_duration_object(object),
+                fact: u32::from(fact.tag()),
+            })
+        }
         vizier_rules::DurationCondition::CompareCharacteristics {
             left_object,
             left,
@@ -242,6 +248,18 @@ pub(crate) fn decode_duration_condition(
         },
         Kind::ObjectIsTapped(object) => vizier_rules::DurationCondition::ObjectIsTapped {
             object: decode_duration_object(object)?,
+        },
+        Kind::ObjectInState(condition) => vizier_rules::DurationCondition::ObjectInState {
+            object: decode_duration_object(condition.object)?,
+            fact: u8::try_from(condition.fact)
+                .ok()
+                .and_then(vizier_rules::ObjectStateFact::from_tag)
+                .ok_or_else(|| {
+                    WireError::new(
+                        super::WireErrorKind::InvalidEnum,
+                        "duration_state_condition.fact",
+                    )
+                })?,
         },
         Kind::ObjectControlledBy(condition) => {
             vizier_rules::DurationCondition::ObjectControlledBy {

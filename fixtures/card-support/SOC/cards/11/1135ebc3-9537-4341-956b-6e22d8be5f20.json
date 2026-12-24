@@ -5,8 +5,17 @@
   "collector_numbers": [
     "334"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.SOC.troyan-gutsy-explorer",
+    "set.SOC.troyan-gutsy-explorer-draw",
+    "set.SOC.troyan-gutsy-explorer-five",
+    "set.SOC.troyan-gutsy-explorer-four",
+    "set.SOC.troyan-gutsy-explorer-x"
+  ]
 }

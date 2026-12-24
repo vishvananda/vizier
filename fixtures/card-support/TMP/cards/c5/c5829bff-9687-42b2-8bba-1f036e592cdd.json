@@ -5,8 +5,15 @@
   "collector_numbers": [
     "64"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.colorless",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TMP.fylamarid",
+    "set.TMP.fylamarid-flies",
+    "set.TMP.fylamarid-made-blue"
+  ]
 }

@@ -4,11 +4,7 @@ use vizier_magic::Target;
 use vizier_magic::state::ManaKind;
 
 fn puzzle(cards: &[(&str, PlayerId, ZoneKind, bool)]) -> (CardPack, MagicEngine) {
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("pack");
+    let pack = CardPack::supported_playtest().expect("pack");
     let cards = cards
         .iter()
         .map(|(name, owner, zone, tapped)| PuzzleCard {
@@ -124,7 +120,7 @@ fn position_dependent_mana_colors_share_one_payment_offer_list() {
             .filter(|offer| offer.source == Some(handle))
             .collect::<Vec<_>>();
         assert_eq!(choices.len(), 1);
-        assert_eq!(choices[0].mana_kind, Some(color));
+        assert_eq!(choices[0].mana_kind, Some(Into::into(color)));
         assert_eq!(
             visible.sources[0].id,
             payment.expected_revision.0 * 1_000_000 + 1
@@ -274,12 +270,14 @@ fn player_view_library_search_restores_its_spell_owned_choice() {
         submit(&mut engine, PlayerId(1), 2, MagicCommand::PassPriority),
         MagicOutcome::Committed(_)
     ));
-    let MagicOutcome::SuspendedObjectChoice(choice) =
-        submit(&mut engine, PlayerId(2), 3, MagicCommand::PassPriority)
-    else {
-        panic!("library search");
+    // The search action waits for its player's choice of up to one card
+    // (rule 701.23b: a search may fail to find).
+    let outcome = submit(&mut engine, PlayerId(2), 3, MagicCommand::PassPriority);
+    let MagicOutcome::SuspendedObjectGroup(choice) = outcome else {
+        panic!("library search: {outcome:?}");
     };
     assert_eq!(choice.player, PlayerId(1));
+    assert_eq!((choice.minimum, choice.maximum), (0, 1));
     let bytes = crate::encode_compacted_checkpoint_bytes(&engine).expect("compact search");
     let mut restored =
         crate::decode_checkpoint_bytes(&bytes, pack.clone()).expect("restore search");
@@ -290,11 +288,9 @@ fn player_view_library_search_restores_its_spell_owned_choice() {
             round_trip(&restored, &pack, player)
         );
     }
-    let command = MagicCommand::ChooseObject {
-        decision_id: choice.id,
-        decision_revision: choice.expected_revision,
-        object: choice.candidates[0],
-    };
+    let command = choice
+        .choose(vec![choice.candidates[0]])
+        .expect("a legal library selection");
     // The answering seat differs from the seat that passed to resolution;
     // keep the opening command's ID while changing answering authority.
     let expected = submit(&mut engine, PlayerId(1), 3, command.clone());

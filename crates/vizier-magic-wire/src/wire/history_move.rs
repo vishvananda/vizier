@@ -1,0 +1,86 @@
+//! One recorded move of the rules history, shared by the state, client and
+//! recipient encodings.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+use std::sync::Arc;
+use vizier_content_magic::{KeywordAbilityId, SubtypeId};
+use vizier_core::PlayerId;
+use vizier_magic::state::HistoryMove;
+use vizier_protocol::vizier::mtg::v2 as wire;
+use vizier_rules::HistoryZone;
+
+pub(super) fn encode_history_move(value: &HistoryMove) -> wire::HistoryMove {
+    wire::HistoryMove {
+        from: value.from.map_or(0, |zone| u32::from(zone.tag())),
+        to: value.to.map_or(0, |zone| u32::from(zone.tag())),
+        departed: value.departed,
+        card_types: u32::from(value.card_types),
+        supertypes: u32::from(value.supertypes),
+        subtypes: value.subtypes.iter().map(|id| id.index()).collect(),
+        colors: u32::from(value.colors),
+        mana_value: value.mana_value,
+        power: value.power,
+        toughness: value.toughness,
+        token: value.token,
+        attacked: value.attacked,
+        kindred: value.kindred,
+        sacrificed: value.sacrificed,
+        kicked: value.kicked,
+        face_down: value.face_down,
+        keywords: value.keywords.iter().map(|id| id.index()).collect(),
+        controller: value.controller.map(|player| player.0),
+        owner: value.owner.0,
+    }
+}
+
+/// The move, or the name of the field that holds no admitted value.
+pub(super) fn decode_history_move(
+    value: wire::HistoryMove,
+) -> Result<Arc<HistoryMove>, &'static str> {
+    let zone = |tag: u32, field: &'static str| {
+        if tag == 0 {
+            return Ok(None);
+        }
+        u8::try_from(tag)
+            .ok()
+            .and_then(HistoryZone::from_tag)
+            .map(Some)
+            .ok_or(field)
+    };
+    let bits = |value: u32, field: &'static str| u8::try_from(value).map_err(|_| field);
+    if !value.subtypes.windows(2).all(|pair| pair[0] < pair[1]) {
+        return Err("history_move.subtypes");
+    }
+    if !value.keywords.windows(2).all(|pair| pair[0] < pair[1]) {
+        return Err("history_move.keywords");
+    }
+    Ok(Arc::new(HistoryMove {
+        from: zone(value.from, "history_move.from")?,
+        to: zone(value.to, "history_move.to")?,
+        departed: value.departed,
+        card_types: bits(value.card_types, "history_move.card_types")?,
+        supertypes: bits(value.supertypes, "history_move.supertypes")?,
+        subtypes: value
+            .subtypes
+            .into_iter()
+            .map(SubtypeId::from_index)
+            .collect(),
+        colors: bits(value.colors, "history_move.colors")?,
+        mana_value: value.mana_value,
+        power: value.power,
+        toughness: value.toughness,
+        token: value.token,
+        attacked: value.attacked,
+        kindred: value.kindred,
+        sacrificed: value.sacrificed,
+        kicked: value.kicked,
+        face_down: value.face_down,
+        keywords: value
+            .keywords
+            .into_iter()
+            .map(KeywordAbilityId::from_index)
+            .collect(),
+        controller: value.controller.map(PlayerId),
+        owner: PlayerId(value.owner),
+    }))
+}

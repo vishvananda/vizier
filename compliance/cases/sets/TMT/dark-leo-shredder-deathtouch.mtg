@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TMT.dark-leo-shredder-deathtouch";
+case = "An attacking Ninja has deathtouch and an attacking Bear does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Dark Leo & Shredder"];
+covers = ["702.2b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3ea6af5-48b9-45d2-9576-46cacb2db5b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c72e6d2-bbb0-42de-b465-438d584cbddc" as $ninja { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ninja, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g1 -> $ninja, $g2 -> $bear];
+  A pass priority;
+  B pass priority;
+}

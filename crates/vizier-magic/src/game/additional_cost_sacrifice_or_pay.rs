@@ -1,7 +1,7 @@
 use super::super::MagicEngine;
 use super::super::in_flight::InFlightSubject;
 use crate::state::{ObjectReference, StackChoices, ZoneKind};
-use vizier_content_magic::AdditionalCostDefinition;
+use vizier_content_magic::{AdditionalCostDefinition, ObjectlessAlternative};
 use vizier_core::{ObjectId, PlayerId};
 
 pub(in crate::game) fn surcharge(
@@ -37,7 +37,11 @@ pub(in crate::game) fn typed_surcharge<'a>(
         .additional_costs
         .iter()
         .find_map(|cost| match cost {
-            AdditionalCostDefinition::SacrificePermanentOrPayMana { mana, .. } => Some(mana),
+            AdditionalCostDefinition::SacrificePermanentOrPayMana { mana, .. }
+            | AdditionalCostDefinition::Alternatives {
+                otherwise: Some(ObjectlessAlternative::Mana(mana)),
+                ..
+            } => Some(mana),
             _ => None,
         })
 }
@@ -51,35 +55,56 @@ pub(super) fn preflight_choices(
     if choices.ordered_objects.is_empty()
         && let Some(ability) = engine.ability_for_subject(subject)
         && let [
-            AdditionalCostDefinition::SacrificePermanentOrPay { predicate, .. }
-            | AdditionalCostDefinition::SacrificePermanentOrPayMana { predicate, .. },
+            cost @ (AdditionalCostDefinition::SacrificePermanentOrPay { .. }
+            | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
+            | AdditionalCostDefinition::Alternatives { .. }),
         ] = ability.additional_costs.as_slice()
-        && let Some(completed) = completion(engine, player, subject, predicate, choices)
+        && let Some(completed) = completion(engine, player, subject, cost, choices)
     {
         return completed;
     }
     choices.clone()
 }
 
+/// Whether the chosen object pays the cost's object alternative.
+fn admits(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    cost: &AdditionalCostDefinition,
+    object: ObjectId,
+) -> bool {
+    match cost {
+        AdditionalCostDefinition::SacrificePermanentOrPay { predicate, .. }
+        | AdditionalCostDefinition::SacrificePermanentOrPayMana { predicate, .. } => {
+            engine.sacrifice_cost_object_matches(player, subject, predicate, object)
+        }
+        cost @ AdditionalCostDefinition::Alternatives { .. } => {
+            super::alternatives::admits(engine, player, subject, cost, object)
+        }
+        _ => false,
+    }
+}
+
 /// Complete a prospective route without sharing one sacrifice between costs.
-/// Printed sacrifices precede static taxes; the mana route contains only taxes.
+/// A printed object precedes static taxes; the other route contains only taxes.
 pub(super) fn completion(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
-    predicate: &vizier_content_magic::TargetPredicate,
+    cost: &AdditionalCostDefinition,
     choices: &StackChoices,
 ) -> Option<StackChoices> {
     let mut routes = Vec::new();
     if choices.ordered_objects.is_empty() {
-        for object in candidates(engine, player, subject, predicate) {
+        for object in candidates(engine, player, subject, cost) {
             let mut route = choices.clone();
             route.ordered_objects.push(ObjectReference::Live(object));
             routes.push((route, 1));
         }
     } else if choices.ordered_objects.first().is_some_and(|reference| {
         matches!(reference, ObjectReference::Live(object)
-            if engine.sacrifice_cost_object_matches(player, subject, predicate, *object))
+            if admits(engine, player, subject, cost, *object))
     }) {
         routes.push((choices.clone(), 1));
     }
@@ -103,15 +128,15 @@ pub(super) fn pending_objects(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
-    predicate: &vizier_content_magic::TargetPredicate,
+    cost: &AdditionalCostDefinition,
     choices: &StackChoices,
 ) -> Vec<ObjectId> {
     let mut objects =
         engine.static_sacrifice_options(player, subject, &[], &choices.ordered_objects);
     match choices.ordered_objects.as_slice() {
-        [] => objects.extend(candidates(engine, player, subject, predicate)),
+        [] => objects.extend(candidates(engine, player, subject, cost)),
         [first @ ObjectReference::Live(object), rest @ ..]
-            if engine.sacrifice_cost_object_matches(player, subject, predicate, *object) =>
+            if admits(engine, player, subject, cost, *object) =>
         {
             objects.extend(engine.static_sacrifice_options(
                 player,
@@ -129,7 +154,7 @@ pub(super) fn pending_objects(
         }
         let mut prefix = choices.clone();
         prefix.ordered_objects.push(ObjectReference::Live(*object));
-        completion(engine, player, subject, predicate, &prefix).is_some()
+        completion(engine, player, subject, cost, &prefix).is_some()
     });
     objects
 }
@@ -138,14 +163,16 @@ fn candidates(
     engine: &MagicEngine,
     player: PlayerId,
     subject: InFlightSubject,
-    predicate: &vizier_content_magic::TargetPredicate,
+    cost: &AdditionalCostDefinition,
 ) -> Vec<ObjectId> {
+    // A chosen card is in the payer's hand; a chosen permanent is not.
     engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
+        .chain(engine.objects_in(engine.location(ZoneKind::Hand, Some(player))))
         .copied()
         .filter(|object| {
-            engine.sacrifice_cost_object_matches(player, subject, predicate, *object)
+            admits(engine, player, subject, cost, *object)
                 && !engine.selected_mana_activation_disposes(*object)
         })
         .collect()

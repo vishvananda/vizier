@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ONE.nimraiser-paladin-toxic";
+case = "Nimraiser Paladin deals four combat damage and gives two poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Nimraiser Paladin"];
+covers = ["702.164c", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c9daff24-1af8-4133-bff1-e0e4d1042db4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

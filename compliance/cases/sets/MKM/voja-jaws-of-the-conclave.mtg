@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MKM.voja-jaws-of-the-conclave";
+case = "Voja attacks with vigilance and trample, puts two counters on each creature of its controller and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Voja, Jaws of the Conclave"];
+covers = ["702.20b", "702.19b", "603.2", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d94ff0b8-5499-4eeb-80f0-20c7fbf07499" as $card { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $e1 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $e2 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $oe { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $ow { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $art { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d1;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$bear: 2, B: 5];
+}

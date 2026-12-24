@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MIR.suq-ata-firewalker";
+case = "Suq'Ata Firewalker taps to deal one damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Suq'Ata Firewalker"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "c9c0bb7e-8dfc-481c-80f7-b6652b63df39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

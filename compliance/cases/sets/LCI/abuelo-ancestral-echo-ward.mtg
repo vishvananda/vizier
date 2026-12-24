@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.abuelo-ancestral-echo-ward";
+case = "B pays two for the ward and Murder destroys Abuelo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Abuelo, Ancestral Echo"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "eaa9baac-72f2-4bde-9146-860878d9860b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card hold;
+  B pass priority; A pass priority;
+  B payment activate $w1; B payment activate $w2; B payment commit;
+  A pass priority; B pass priority;
+}

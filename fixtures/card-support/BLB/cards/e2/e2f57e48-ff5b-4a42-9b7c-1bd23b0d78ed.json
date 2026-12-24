@@ -5,8 +5,17 @@
   "collector_numbers": [
     "232"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.BLB.seedpod-squire",
+    "set.BLB.seedpod-squire-block",
+    "set.BLB.seedpod-squire-flyer",
+    "set.BLB.seedpod-squire-own",
+    "set.BLB.seedpod-squire-theirs"
+  ]
 }

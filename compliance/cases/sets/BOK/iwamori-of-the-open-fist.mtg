@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.iwamori-of-the-open-fist";
+case = "Iwamori lets the opponent put a legendary creature card from hand onto the battlefield, and not its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Iwamori of the Open Fist"];
+covers = ["603.6a", "608.2c", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "35734003-0c94-4a0c-9441-ab989e73bb11" as $card { owner = A; zone = hand; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $mine { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$theirs];
+}

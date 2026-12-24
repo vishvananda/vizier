@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.taborax-hope-s-demise";
+case = "A Cleric and a Bear die, Taborax gets two counters, draws once for one life and with five counters has lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Taborax, Hope's Demise"];
+covers = ["603.6c", "122.1a", "702.15b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2};
+  mana B = {};
+  card oracle "955abada-aba2-41c2-96ff-58e3679ad7e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3}; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $s1 targeting $cl;
+  A choose for $card choice 0 = true;
+  A cast $s2 targeting $bear;
+  A attack [$card] at B;
+}

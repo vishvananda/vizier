@@ -8,8 +8,35 @@ tags = ["foundation:5", "aura", "typed-rules"];
 covers = ["303.4", "611.3b", "613.1", "614.1a", "608.2c"];
 
 state {
-  mana A = { colorless: 3, red: 1 };
-  mana B = { colorless: 7, red: 2, white: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_3 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_4 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_5 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_6 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_7 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_8 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_9 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_10 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_11 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_12 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_13 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_3 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_4 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_5 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_6 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_7 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_8 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_9 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_10 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_11 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_12 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   card "Dryad Arbor" as $land { counters = {"+0/+1": 2}; owner = B; controller = B; zone = battlefield; }

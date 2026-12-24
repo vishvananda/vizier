@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.monarch.monarch_pays_for_two_later_spells";
+case = "The monarch pays for each of two later spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "monarch", "payment", "boundary:recipient-root-order"];
+covers = ["725.1", "725.2", "601.2g", "601.2h", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 3 };
+  card oracle "d29d3b44-06dd-45dd-bbb2-506a6fce6a8d" as $sentinels { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $sentinels;
+  A cast $first targeting $one;
+  A cast $second targeting $two;
+}

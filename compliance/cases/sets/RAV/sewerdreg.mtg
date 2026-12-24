@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.sewerdreg";
+case = "Sewerdreg is sacrificed to exile a card from the graveyard of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Sewerdreg"];
+covers = ["602.2b", "701.21a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f05e3fb4-a7e0-4dfa-9f3e-5109be79ef16" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $dead;
+}

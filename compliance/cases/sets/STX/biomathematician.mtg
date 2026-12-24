@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.STX.biomathematician";
+case = "Biomathematician creates a Fractal and puts one counter on each Fractal of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Biomathematician"];
+covers = ["603.6a", "111.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "70868667-a843-4954-863f-990854188c53" as $card { owner = A; zone = hand; }
+  card oracle "cca03b76-dd3c-4228-b97a-f7fa20819b2e" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "cca03b76-dd3c-4228-b97a-f7fa20819b2e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+}

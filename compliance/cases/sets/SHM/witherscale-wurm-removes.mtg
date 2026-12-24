@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SHM.witherscale-wurm-removes";
+case = "Damage to the opponent removes all minus counters from the Wurm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Witherscale Wurm"];
+covers = ["603.2", "120.3a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "37b7f044-f57b-4d13-82be-46fd01f1dba6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+}
+
+actions {
+  A attack [$card] at B;
+}

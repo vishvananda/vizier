@@ -16,5 +16,8 @@ pub(super) fn hash_traits(
         if let AbilityTrait::ClassLevel(level) = value {
             hash.u32(*level);
         }
+        if let AbilityTrait::TriggerTimesEachTurn(uses) = value {
+            hash.u32(*uses);
+        }
     }
 }

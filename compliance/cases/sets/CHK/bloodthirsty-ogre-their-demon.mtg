@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CHK.bloodthirsty-ogre-their-demon";
+case = "Bloodthirsty Ogre cannot use the second ability when only the opponent controls a Demon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Bloodthirsty Ogre"];
+covers = ["602.5", "122.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "9778dd66-6770-4230-9ee1-9b9419e322e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"devotion": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $demon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $kami;
+}

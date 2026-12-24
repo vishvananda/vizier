@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.armored-armadillo";
+case = "Armadillo gets plus four power from its toughness and attacks for four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Armored Armadillo"];
+covers = ["602.2b", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "dca25245-523a-4587-a059-a14ee2ef908d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+}

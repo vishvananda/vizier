@@ -1,7 +1,5 @@
 //! Life guards follow the current derived controller, independent of ownership.
-use super::super::{
-    CharacteristicError, CharacteristicRules, permanent_set::derive_before_abilities,
-};
+use super::super::{CharacteristicError, CharacteristicRules};
 use crate::state::MagicState;
 use vizier_content_magic::DefinitionCatalog;
 use vizier_core::ObjectId;
@@ -18,7 +16,7 @@ pub(super) fn controller_life_at_most(
         .objects()
         .get(source)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+    let controller = super::source_player(state, catalog, rules, source)?;
     let game = state
         .instances
         .get(object.game)

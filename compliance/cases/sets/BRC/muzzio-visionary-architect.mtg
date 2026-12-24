@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BRC.muzzio-visionary-architect";
+case = "Muzzio looks at three cards for its greatest artifact mana value, puts an artifact among them onto the battlefield and the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Muzzio, Visionary Architect"];
+covers = ["602.2b", "608.2c", "701.20e", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "fc2768a5-621b-48de-9160-4dbaeddb3de1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $t5; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $t4; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $t3;
+  A choose for $card choice 0 = $t1;
+  A cast $mists;
+}

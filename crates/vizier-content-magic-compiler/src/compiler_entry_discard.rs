@@ -1,23 +1,5 @@
 //! Typed source-entry opponent discard.
-use crate::{AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr};
-pub(crate) fn opponents_discard(
-    count: i64,
-    guard: Option<crate::TriggerConditionSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_triggers::source_entry_trigger_ast(
-            guard,
-            None,
-            vec![EffectSpec::Primitive(EffectPrimitive::ChosenDiscard {
-                count: NumberExpr::Constant(count),
-                player: EffectRecipient::OpponentsOfAbilityController,
-                chooser: EffectRecipient::OpponentsOfAbilityController,
-            })],
-        ),
-        "trigger.source_entry_opponent_discard",
-        "discard.each_opponent",
-    )
-}
+use crate::{EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr};
 
 pub(super) fn lower(effect: &EffectSpec) -> Option<vizier_rules::Program> {
     let EffectSpec::Primitive(EffectPrimitive::ChosenDiscard {
@@ -33,6 +15,8 @@ pub(super) fn lower(effect: &EffectSpec) -> Option<vizier_rules::Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use crate::oracle_node::CompilePath;
+
     pub(crate) fn entry_discard_parses_lowers_and_renders_generic_sources() {
         let ruleset = crate::default_ruleset().unwrap();
         for (index, amount) in ["a card", "two cards"].into_iter().enumerate() {
@@ -40,7 +24,13 @@ pub(crate) mod tests {
             let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000000001",
                 "name":"Generic Discard Host", "layout":"normal", "type_line":"Creature",
                 "power":"2", "toughness":"2", "oracle_text":text});
-            let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset).unwrap();
+            let source = serde_json::from_value(source).unwrap();
+            let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+            let (path, result) = compiler.compile_with_path(&source, &ruleset);
+            assert_eq!(path, CompilePath::Node);
+            let card = result.unwrap();
+            let matched = compiler.compile(&source, &ruleset).unwrap();
+            assert_eq!(card.abilities[0].program, matched.abilities[0].program);
             assert_eq!(
                 vizier_content_magic::decode_opponent_discard(&card.abilities[0].program),
                 Some(i64::try_from(index).unwrap() + 1)

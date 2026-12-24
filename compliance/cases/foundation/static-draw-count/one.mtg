@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_draw_count.one";
+case = "Eyekite and Gnarled Sage retain printed stats after one draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-draw-count", "persistence:static-draw-count-one"];
+covers = ["121.1", "121.2", "611.3a", "613.1f", "613.4c"];
+
+state {
+  card oracle "fb3f2677-a31d-49ad-a9d1-7324733938d6" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c36d7c2b-204f-432e-b8e2-ffb3ffb49231" as $sage { owner = A; zone = battlefield; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

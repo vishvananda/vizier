@@ -84,7 +84,7 @@ pub(crate) fn cumulative_mana_actions(
     if !activation.taps_source
         || !activation.is_mana_ability
         || activation.mana_spend_restrictions
-            != [vizier_content_magic::ManaSpendRestrictionDefinition::PayCumulativeUpkeep]
+            != [vizier_content_magic::ManaSpendRestrictionDefinition::cumulative_upkeep()]
         || row.controller != payment.subject
     {
         return None;
@@ -370,7 +370,7 @@ pub(super) fn payment_source_produces(
     color: ManaKind,
 ) -> bool {
     if let Some(offered) = offer.mana_kind {
-        return offered == color;
+        return offered.kind() == Some(color);
     }
     crate::MANA_KINDS
         .iter()
@@ -454,7 +454,7 @@ pub(super) fn mana_source_ability_matches(
                     candidate.source == offer.source
                         && candidate.ability_ordinal == offer.ability_ordinal
                 })
-                .filter_map(|candidate| candidate.mana_kind),
+                .filter_map(|candidate| candidate.mana_kind?.kind()),
         )
 }
 

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_position.draws_after_shuffle";
+case = "Oblation shuffles the permanent into the library before its owner draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-position"];
+covers = ["608.2c", "701.24a"];
+
+state {
+  mana A = { white: 3, blue: 3, green: 3, colorless: 6 };
+  card oracle "860e744d-899c-43c7-84bb-d52c69d2f45a" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $subject { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $only;
+  }
+}
+
+actions {
+  A cast $spell targeting $subject;
+}

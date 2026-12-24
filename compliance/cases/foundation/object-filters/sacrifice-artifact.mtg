@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.object_filters.sacrifice_artifact";
+case = "Malevolent Noble sacrifices an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters"];
+covers = ["602.2", "118.12"];
+
+state {
+  card oracle "4c23ae3a-108f-4a09-b89f-8c43c33dd144" as $noble { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $noble ability printed 1 choosing { sacrifice = $splitter; };
+}

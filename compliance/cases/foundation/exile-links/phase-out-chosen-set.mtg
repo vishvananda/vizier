@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.exile_links.phase_out_chosen_set";
+case = "Clever Concealment phases out each chosen permanent and no other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "exile-links", "phasing"];
+covers = ["608.2b", "702.26a", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "42bb7ea9-f6e4-4551-8d93-3b1eae84b865" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $unchosen { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$first, $second]; };
+  A pass priority;
+  B pass priority;
+}

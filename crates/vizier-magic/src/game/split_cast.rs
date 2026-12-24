@@ -95,7 +95,7 @@ impl MagicEngine {
                 player,
             )
             .is_none()
-            && !super::rule_query_effect::cast_spells_as_flash(self, player)
+            && !self.flash_permitted(player, object, Some(face))
             && !self.sorcery_timing(player)
         {
             return Err(CommandRejection::SorceryTiming);
@@ -109,6 +109,11 @@ impl MagicEngine {
     pub(super) fn selected_spell_face(&self, object: ObjectId) -> Option<FaceDefId> {
         let card = self.card_definition(object)?;
         let definition = self.pack.catalog().card(card)?;
+        // A card cast as an Adventure has the alternative characteristics
+        // only (rule 715.3).
+        if self.chose_adventure_face(object) {
+            return super::adventure_layout::spell_face(&self.pack, card);
+        }
         if self.pack.split_halves(card).is_none() {
             return super::prepared::cast_face(self.rules_query(), object)
                 .or(Some(definition.default_face));

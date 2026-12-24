@@ -13,12 +13,20 @@ fn staged_sacrifice_search_compiles_from_composable_typed_parts() {
         "oracle_text": oracle_text,
     })
     .to_string();
-    let card = crate::compile_json_line(&source, &base).expect("staged search spell");
-    let ability = &card.abilities[0];
+    let input = serde_json::from_str(&source).unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&input, &base);
     assert_eq!(
-        ability.mechanic_id,
-        "zone.staged_filtered_region_choice_dynamic_payment"
+        path,
+        crate::oracle_node::CompilePath::Node,
+        "{:?}",
+        compiler.audit_nodes(&input)
     );
+    let card = result.expect("staged search spell");
+    let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card.clone()], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let ability = &card.abilities[0];
     assert!(matches!(
         ability.spec.resolution_payment.as_ref().map(|value| &value.cost),
         Some(ResolutionPaymentCostSpec::DynamicGeneric(
@@ -32,7 +40,7 @@ fn staged_sacrifice_search_compiles_from_composable_typed_parts() {
             unless_opponent_counters: None,
             predicate: TargetSpecPredicate::PermanentTypes(types),
             ..
-        }) if types.len() == 1
+        }) if types == &[PermanentType::Artifact]
     ));
     assert!(matches!(
         ability.spec.resolution_object_choice.as_ref(),
@@ -46,7 +54,7 @@ fn staged_sacrifice_search_compiles_from_composable_typed_parts() {
             maximum: 1,
             reveal: false,
             ..
-        }) if card_types.len() == 1
+        }) if card_types == &[PermanentType::Artifact]
     ));
     assert_eq!(
         ability.program.parameters,
@@ -80,10 +88,6 @@ fn staged_sacrifice_search_compiles_from_composable_typed_parts() {
 
     let lore = r#"{"oracle_id":"00000000-0000-0000-0000-000000000111","name":"Any Repeated Graveyard Choice","layout":"normal","mana_cost":"{G}","type_line":"Sorcery","oracle_text":"Target opponent chooses a card in your graveyard. You may pay {G}. If you do, repeat this process except that opponent can't choose a card already chosen for Any Repeated Graveyard Choice. Then put the last chosen card into your hand."}"#;
     let lore = crate::compile_json_line(lore, &base).expect("repeated graveyard choice");
-    assert_eq!(
-        lore.abilities[0].mechanic_id,
-        "zone.repeated_opponent_graveyard_choice_optional_payment"
-    );
     assert!(
         lore.abilities[0]
             .program
@@ -103,11 +107,41 @@ fn staged_sacrifice_search_compiles_from_composable_typed_parts() {
     );
 
     let ordering = r#"{"oracle_id":"00000000-0000-0000-0000-000000000110","name":"Any Hand Ordering","layout":"normal","mana_cost":"{3}{G}{G}","type_line":"Sorcery","oracle_text":"Target player chooses three cards from their hand and puts them on top of their library in any order."}"#;
-    let ordering = crate::compile_json_line(ordering, &base).expect("hand ordering spell");
-    assert_eq!(
-        ordering.abilities[0].mechanic_id,
-        "zone.choose_target_player_hand_cards_in_chosen_order"
+    let ordering = crate::compile_oracle_fixture(ordering, &base).expect("hand ordering spell");
+    assert!(matches!(
+        ordering.abilities[0].program.operations.as_slice(),
+        [Operation::ValidateTarget { .. }, ..]
+    ));
+    assert!(
+        ordering.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ResolveRegion {
+                    kind: RegionKind::Hand,
+                    owner: Some(_),
+                    ..
+                }
+            ))
     );
+    assert!(
+        ordering.abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ResolveRegion {
+                    kind: RegionKind::Library,
+                    owner: Some(_),
+                    ..
+                }
+            ))
+    );
+    base.verify(&ordering.abilities[0].program)
+        .expect("hand ordering program");
     assert!(
         ordering.abilities[0]
             .program
@@ -228,21 +262,9 @@ fn controller_region_move_and_shuffle_is_typed_and_identity_independent() {
     let grove = r#"{"oracle_id":"00000000-0000-4000-8000-000000000306","name":"Generic Grove","layout":"normal","type_line":"Land","oracle_text":"{0}: You may put a basic Forest card from your hand onto the battlefield. Activate only as a sorcery and only once each turn."}"#;
     let grove =
         crate::compile_oracle_fixture(grove, &base).expect("optional basic Forest movement");
-    assert!(matches!(
-        grove.abilities[0].spec.resolution_object_choice.as_ref(),
-        Some(crate::ResolutionObjectChoiceSpec {
-            predicate: TargetSpecPredicate::ZoneCards {
-                zone: crate::AbilityZone::Hand,
-                card_types,
-                required_supertypes,
-                required_subtypes,
-            },
-            minimum: 0,
-            maximum: 1,
-            ..
-        }) if card_types == &[PermanentType::Land]
-            && required_supertypes == &["Basic"]
-            && required_subtypes == &["Forest"]
+    assert!(grove.abilities[0].spec.resolution_object_choice.is_none());
+    assert!(vizier_rules::choice_prefix::staged_sequence(
+        &grove.abilities[0].program
     ));
     let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&grove))
         .expect("linked optional hand movement rules");
@@ -333,77 +355,44 @@ fn dependent_zone_targets_move_in_chosen_order_without_card_identity() {
     );
 }
 
+/// Whether a program reads an object's owner, in any nested block.
+fn owner_query(operations: &[Operation]) -> bool {
+    operations.iter().any(|operation| match operation {
+        Operation::Query {
+            kind: vizier_rules::QueryKind::Owner,
+            ..
+        } => true,
+        Operation::Simultaneous { operations, .. } | Operation::ForEach { operations, .. } => {
+            owner_query(operations)
+        }
+        _ => false,
+    })
+}
+
 #[test]
 fn exact_ordered_zone_clauses_are_identity_independent() {
     crate::compiler_pump_surveil_tests::targeted_pump_then_surveil_is_one_ordered_rendered_spell();
     crate::compiler_ordered_zones_surveil_composed_tests::destroy_then_surveil_is_one_spell_program_in_oracle_order();
-    crate::compiler_activated::attached_effect::tests::compiles_attached_object_owner_library_shuffle();
     crate::compiler_activated::attached_effect::tests::compiles_aura_reattachment_with_attached_creature_exclusion();
     assert_attached_library_shuffle();
     super::scry::tests::check_scry_compilation();
-    let sacrifice =
-        lower_effect(&EffectSpec::SacrificeBoundObject).expect("linked creature sacrifice program");
-    let sacrifice_spec = crate::AbilitySpec::from_ast(&AbilityAst::TriggeredEffects {
-        trigger: Box::new(source_zone_trigger(Some(AbilityZone::Any))),
-        active_zones: vec![AbilityZone::Battlefield],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::SacrificeBoundObject],
-        duration: None,
-    });
-    assert!(sacrifice_spec.uses_attached_object());
-    assert!(sacrifice.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ApplyAction {
-            kind: ActionKind::SacrificeObject,
-            ..
-        }
-    )));
-    assert!(
-        !sacrifice
-            .operations
-            .iter()
-            .any(|operation| matches!(operation, Operation::NativeCall { .. }))
+    let tapped_aura = r#"{"oracle_id":"15d5b198-edbe-40f3-87e2-d72f7f0c58ab","name":"Dance of the Dead","layout":"normal","mana_cost":"{1}{B}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature card in a graveyard\nWhen this Aura enters, if it's on the battlefield, it loses \"enchant creature card in a graveyard\" and gains \"enchant creature put onto the battlefield with this Aura.\" Put enchanted creature card onto the battlefield tapped under your control and attach this Aura to it. When this Aura leaves the battlefield, that creature's controller sacrifices it.\nEnchanted creature gets +1/+1 and doesn't untap during its controller's untap step.\nAt the beginning of the upkeep of enchanted creature's controller, that player may pay {1}{B}. If the player does, untap that creature.","keywords":["Enchant"]}"#;
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    let tapped_aura =
+        crate::compile_oracle_fixture(tapped_aura, &ruleset).expect("tapped reanimation");
+    let entry = &tapped_aura.abilities[1];
+    assert_eq!(
+        vizier_content_magic::aura_reanimation::enters_tapped(&entry.program),
+        Some(true)
     );
-    let reanimate = lower_effect(&EffectSpec::Primitive(
-        crate::EffectPrimitive::MoveAttachedObject {
-            policy: crate::MagicAttachedMovementPolicy {
-                tapped: false,
-                shuffle_library: false,
-            },
-            destination: ZoneMoveDestination::SourceControllerBattlefield,
-        },
-    ))
-    .expect("attached-object move program");
-    assert!(reanimate.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ApplyAction {
-            kind: ActionKind::MoveAttachedObject,
-            ..
-        }
-    )));
-    let tapped_reanimate = lower_effect(&EffectSpec::Primitive(
-        crate::EffectPrimitive::MoveAttachedObject {
-            policy: crate::MagicAttachedMovementPolicy {
-                tapped: true,
-                shuffle_library: false,
-            },
-            destination: ZoneMoveDestination::SourceControllerBattlefield,
-        },
-    ))
-    .expect("tapped attached-object move program");
-    assert!(tapped_reanimate.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ApplyAction {
-            kind: ActionKind::RelocateAttachedObjectWithTapState,
-            ..
-        }
-    )));
+    ruleset
+        .verify(&entry.program)
+        .expect("tapped reanimation program");
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&tapped_aura)).unwrap();
+    let catalog = crate::build_catalog(vec![tapped_aura], &linked).unwrap();
     assert!(
-        !reanimate
-            .operations
-            .iter()
-            .any(|operation| matches!(operation, Operation::NativeCall { .. }))
+        vizier_content_magic::aura_reanimation::linked_sacrifice(&catalog, catalog.abilities[1].id)
+            .is_some()
     );
     target_library_reorder_inspects_before_reordering();
 
@@ -413,31 +402,35 @@ fn exact_ordered_zone_clauses_are_identity_independent() {
             &ruleset,
         )
         .expect("owned artifact return");
-    assert!(matches!(
-        recall.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::Primitive(crate::EffectPrimitive::MoveObjectSet {
-                choice: vizier_content_text::effect::ObjectSetChoice::All, selection: crate::MagicMovementSetSelection { selector: ObjectSetSelector { permanent_types, .. }, object_owner: Some(EffectRecipient::Target) }, destination: ZoneMoveDestination::OwnerHand })] if permanent_types == &[PermanentType::Artifact]
-    ));
-    assert!(
-        recall.abilities[0]
-            .program
-            .operations
-            .iter()
-            .any(|operation| {
-                matches!(
-                    operation,
-                    Operation::Select {
-                        selector: SelectorKind::ObjectsInSetOwnedByPlayer,
-                        ..
-                    }
-                )
-            })
+    // The selection reads the announced player as its owner input.
+    let ability = &recall.abilities[0];
+    assert_eq!(
+        ability.selection_conjuncts(),
+        [
+            vizier_rules::ObjectPredicate::CardTypes(PermanentType::Artifact.runtime_bit()),
+            vizier_rules::ObjectPredicate::OwnedBy(0),
+        ]
     );
-    assert!(crate::compile_json_line(
+    assert!(ability.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::SelectMatching { inputs, .. } if inputs == &[ability.program.parameters[0]]
+    )));
+    // Artifacts the player controls go to their owners' hands (rule
+    // 400.3), so the move reads each artifact's owner.
+    let near = crate::compile_json_line(
             r#"{"oracle_id":"00000000-0000-4000-8000-00000000018b","name":"Near Recall","layout":"normal","mana_cost":"{1}{U}","type_line":"Instant","oracle_text":"Return all artifacts target player controls to their hand."}"#,
             &ruleset,
         )
-        .is_err());
+        .expect("controlled artifact return");
+    let ability = &near.abilities[0];
+    assert_eq!(
+        ability.selection_conjuncts(),
+        [
+            vizier_rules::ObjectPredicate::CardTypes(PermanentType::Artifact.runtime_bit()),
+            vizier_rules::ObjectPredicate::ControlledBy(0),
+        ]
+    );
+    assert!(owner_query(&ability.program.operations));
 }
 
 #[test]
@@ -454,12 +447,14 @@ fn ordered_zone_cards_compile_from_oracle_text() {
         let compiled = crate::compile_json_line(source, &ruleset)
             .expect("ordered-zone card compiles");
         if index == 0 {
-            assert!(compiled.abilities.iter().any(|ability| matches!(
-                &ability.ast,
-                AbilityAst::TriggeredEffects { active_zones, effects, .. }
-                    if active_zones == &[AbilityZone::Battlefield]
-                    && effects == &[EffectSpec::ReanimateAttachedGraveyardCreature { tapped: false }]
-            )));
+            let entry = &compiled.abilities[1];
+            assert_eq!(entry.spec.active_zones, [AbilityZone::Battlefield]);
+            assert_eq!(vizier_content_magic::aura_reanimation::enters_tapped(&entry.program), Some(false));
+            ruleset.verify(&entry.program).expect("aura return program");
+            let rules = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
+            let catalog = crate::build_catalog(vec![compiled.clone()], &rules).unwrap();
+            assert_eq!(vizier_content_magic::aura_reanimation::linked_sacrifice(
+                &catalog, catalog.abilities[1].id), Some(catalog.abilities.last().unwrap().id));
         }
         if index == 2 {
             let ability = compiled.abilities.iter().find(|ability| {
@@ -495,44 +490,26 @@ fn ordered_zone_cards_compile_from_oracle_text() {
         .map(|source| crate::compile_json_line(source, &ruleset).expect("ICE card compiles"))
         .collect::<Vec<_>>();
 
-    assert_eq!(
-        cards[0].abilities[0].mechanic_id,
-        "zone.exile_top_card_for_play"
-    );
-    #[cfg(feature = "oracle-grammar")]
-    {
-        let compiled = crate::OracleGrammarCompiler::shared()
-            .unwrap()
-            .compile_json_line(sources[0], &ruleset)
-            .expect("Elkin Bottle compiles from the timed Oracle AST");
-        assert_eq!(compiled.abilities[0].program, cards[0].abilities[0].program);
-    }
     assert!(
         cards[0].abilities[0]
             .program
             .operations
             .iter()
-            .any(|operation| matches!(
-                operation,
-                Operation::ApplyAction {
-                    kind: ActionKind::ExileTopForPlay,
-                    inputs,
-                    continuation_slot: None,
-                    ..
-                }
-                if inputs.len() == 3
-            ))
+            .any(|operation| matches!(operation, Operation::EmitPlayPermission { .. }))
     );
-    assert_eq!(cards[1].abilities[0].mechanic_id, "zone.simultaneous_exile");
+    assert!(cards[1].abilities[0].display.is_some());
+    assert!(
+        cards[1].abilities[0]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::Simultaneous { maximum: 2, .. }))
+    );
     assert!(matches!(
         cards[1].abilities[0].spec.targets[0].predicate,
         TargetSpecPredicate::AttackingSourceControllerCreature { ref excluded_keywords }
             if excluded_keywords == &[crate::GrantedKeyword::Flying]
     ));
-    assert_eq!(
-        cards[2].abilities[0].mechanic_id,
-        "zone.random_exile_top_then_reorder"
-    );
     assert_eq!(
         cards[2].abilities[0]
             .program
@@ -564,11 +541,38 @@ fn ordered_zone_cards_compile_from_oracle_text() {
             ))
     );
     let ashen_activation = &cards[3].abilities[0];
-    assert_eq!(
-        ashen_activation.mechanic_id,
-        "zone.return_source_to_battlefield"
-    );
     assert_eq!(ashen_activation.spec.active_zones, [AbilityZone::Graveyard]);
+    let activation = ashen_activation
+        .spec
+        .activation
+        .as_ref()
+        .expect("activation");
+    assert!(!activation.taps_source);
+    assert_eq!(
+        activation
+            .mana_cost
+            .as_ref()
+            .expect("activation mana")
+            .symbols,
+        [crate::ManaSymbol::Kind(crate::ManaKind::Black)]
+    );
+    assert!(
+        ashen_activation
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(
+                operation,
+                Operation::ResolveRegion {
+                    kind: RegionKind::Battlefield,
+                    owner: None,
+                    ..
+                }
+            ))
+    );
+    ruleset
+        .verify(&ashen_activation.program)
+        .expect("graveyard activation program");
     assert_eq!(
         ashen_activation
             .spec
@@ -666,24 +670,30 @@ fn ordered_graveyard_return_publishes_a_source_relative_condition_program() {
     )
     .expect("ordered graveyard return");
     let ability = &compiled.abilities[0];
-    assert!(matches!(
-        &ability.ast,
-        AbilityAst::TriggeredEffects { active_zones, effects, .. }
-            if active_zones == &[AbilityZone::Graveyard]
-                && effects == &[EffectSpec::ConditionalSourceGraveyardReturn]
-    ));
+    assert_eq!(ability.spec.active_zones, [AbilityZone::Graveyard]);
+    let trigger = ability.spec.trigger.as_ref().expect("upkeep trigger");
+    assert_eq!(trigger.step, Some(crate::TriggerStep::Upkeep));
     let condition = ability
         .condition_program
         .as_ref()
         .expect("typed trigger condition");
+    let ruleset = crate::default_ruleset().expect("ruleset");
+    ruleset
+        .verify(condition)
+        .expect("trigger condition program");
+    ruleset
+        .verify(&ability.program)
+        .expect("trigger resolution program");
     assert_eq!(condition.kind, ProgramKind::TriggerCondition);
-    assert!(condition.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::Query {
-            kind: QueryKind::ObjectsAboveSourceByCardTypeCount,
-            ..
-        }
-    )));
+    assert!(matches!(condition.operations.as_slice(),
+        [Operation::ConstInt { out: card_types, value },
+         Operation::Query { out: count, kind: QueryKind::ObjectsAboveSourceByCardTypeCount, inputs },
+         Operation::ConstInt { out: minimum, value: 3 },
+         Operation::CompareInt { out: holds, left, right, comparison: IntegerComparison::GreaterThanOrEqual },
+         Operation::If { condition: result, .. }]
+        if *value == i64::from(PermanentType::Creature.runtime_bit())
+            && inputs == &[condition.parameters[0], *card_types]
+            && left == count && right == minimum && result == holds));
     let resolution = &compiled.abilities[0].program;
     assert!(resolution.operations.iter().any(|operation| matches!(
         operation,
@@ -743,35 +753,20 @@ fn crown_attachment_clause_compiles_renders_and_rejects_near_miss_text() {
 }
 
 fn assert_attached_library_shuffle() {
-    let program = super::attached_library::lower_program();
-    for tapped in [false, true] {
-        for shuffle_library in [false, true] {
-            let spec = AbilitySpec::from_ast(&spell_effects(
-                Vec::new(),
-                vec![EffectSpec::Primitive(
-                    crate::EffectPrimitive::MoveAttachedObject {
-                        destination: ZoneMoveDestination::OwnerRegion {
-                            region: RegionKind::Library,
-                            placement: ZoneMovePlacement::Top,
-                        },
-                        policy: crate::MagicAttachedMovementPolicy {
-                            tapped,
-                            shuffle_library,
-                        },
-                    },
-                )],
-                None,
-            ));
-            assert_eq!(
-                super::attached_library::lower_effects(&spec),
-                (!tapped && shuffle_library).then(|| program.clone()),
-                "library movement retains the exact admitted game policy",
-            );
-        }
-    }
+    let card = crate::compiler_activated_tests::compile_activation_fixture(
+        "Enchant creature\n{2}{U}: Shuffle enchanted creature into its owner's library.",
+        "Enchantment — Aura",
+    );
+    let ability = card
+        .abilities
+        .iter()
+        .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
+        .expect("attached shuffle activation");
+    assert!(ability.uses_attached_object);
+    let program = &ability.program;
     crate::default_ruleset()
         .expect("ruleset")
-        .verify(&program)
+        .verify(program)
         .expect("attached library IR");
     assert!(matches!(
         program.operations.as_slice(),

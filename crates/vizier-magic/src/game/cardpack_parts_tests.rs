@@ -1,0 +1,655 @@
+//! A match that loads only its own cards plays as it does with the whole pack.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+use std::sync::OnceLock;
+
+use vizier_content_magic::content_parts::{
+    FragmentInput, MatchParts, PartsError, ProducedRelease, ReleaseRoot, ShardInput,
+    load_match_content, load_pack, produce_release, write_release_directory,
+};
+use vizier_content_magic::{CardDefId, LoadedCardPack};
+use vizier_core::{Hash256, MatchId, ObjectId, PlayerId};
+
+use super::test_support::{Driver, floating_step, object_in};
+use crate::state::{DecisionValue, PriorityState, StateContentError, ZoneKind};
+use crate::{
+    CardPack, MagicCommand, MagicEngine, MagicOutcome, ManaAbilityActivation,
+    PendingCardNameDecision, SetupError, Target,
+};
+
+/// A double-faced card, a token maker, a modal spell and a spell that names a
+/// card.
+const MESSENGER: &str = "f6634a84-a9ce-4bbd-bc2c-3f9179b7f16a";
+const ALARM: &str = "5b2364d7-a811-4595-a1b4-224c70555ffa";
+const SALVE: &str = "8da8644c-75a1-4fe9-8e94-900d948d631c";
+const CONSULTATION: &str = "9a1412db-45ad-46ea-8f12-a85d203113d8";
+/// A name of the release that no card of this match has.
+const ABSENT_NAME: &str = "Plague Rats";
+
+const P1: PlayerId = PlayerId(1);
+const P2: PlayerId = PlayerId(2);
+const OPENING_HAND: usize = 7;
+
+struct Release {
+    pack: LoadedCardPack,
+    parts: ProducedRelease,
+}
+
+fn release() -> &'static Release {
+    static RELEASE: OnceLock<Release> = OnceLock::new();
+    RELEASE.get_or_init(|| {
+        let pack = load_pack(&vizier_content_magic::content_parts::supported_playtest_pack())
+            .expect("supported pack");
+        let parts = produce_release(&pack).expect("release parts");
+        Release { pack, parts }
+    })
+}
+
+fn definition(oracle: &str) -> CardDefId {
+    release()
+        .pack
+        .catalog
+        .id_for_oracle(oracle)
+        .expect("released card")
+}
+
+fn named(name: &str) -> CardDefId {
+    release()
+        .pack
+        .catalog
+        .id_for_name(name)
+        .expect("released card")
+}
+
+/// Ten basic lands in the library, then the opening hand.
+fn decks() -> [(PlayerId, Vec<CardDefId>); 2] {
+    let mountain = named("Mountain");
+    let mut first = vec![mountain; 10];
+    first.extend([
+        mountain,
+        definition(MESSENGER),
+        named("Plains"),
+        definition(ALARM),
+        named("Swamp"),
+        definition(CONSULTATION),
+        definition(SALVE),
+    ]);
+    [(P1, first), (P2, vec![mountain; 17])]
+}
+
+fn roots() -> BTreeSet<CardDefId> {
+    decks().into_iter().flat_map(|(_, deck)| deck).collect()
+}
+
+fn oracle(id: CardDefId) -> &'static str {
+    &release()
+        .pack
+        .catalog
+        .card(id)
+        .expect("released card")
+        .oracle_id
+}
+
+fn prefix(id: CardDefId) -> u8 {
+    u8::from_str_radix(&oracle(id)[..2], 16).expect("Oracle prefix")
+}
+
+/// Loads `roots` with the fragments of `sent`.
+fn load(
+    root: ReleaseRoot,
+    roots: &BTreeSet<CardDefId>,
+    sent: &BTreeSet<CardDefId>,
+) -> Result<CardPack, PartsError> {
+    let parts = &release().parts;
+    let prefixes: BTreeSet<u8> = sent.iter().map(|&id| prefix(id)).collect();
+    let shards: Vec<_> = prefixes
+        .iter()
+        .map(|&prefix| ShardInput {
+            prefix,
+            bytes: &parts.shards[usize::from(prefix)],
+        })
+        .collect();
+    let fragments: Vec<_> = sent
+        .iter()
+        .map(|&id| FragmentInput {
+            oracle_id: oracle(id),
+            bytes: &parts.fragments[&id],
+        })
+        .collect();
+    let content = load_match_content(MatchParts {
+        release: root,
+        descriptor: &parts.descriptor,
+        core: &parts.core,
+        roots,
+        shards: &shards,
+        fragments: &fragments,
+    })?;
+    Ok(CardPack::from_parts(content).expect("admitted match pack"))
+}
+
+fn match_pack(roots: &BTreeSet<CardDefId>) -> CardPack {
+    load(release().parts.root, roots, roots).expect("match content")
+}
+
+fn engine(pack: CardPack) -> Result<MagicEngine, SetupError> {
+    MagicEngine::new_with_opening_hands(
+        MatchId(*b"content-parts-01"),
+        [7; 32],
+        pack,
+        decks(),
+        OPENING_HAND,
+    )
+}
+
+fn card_name(id: CardDefId) -> &'static str {
+    let catalog = &release().pack.catalog;
+    let name = catalog.card(id).expect("released card").name;
+    &catalog
+        .registries
+        .card_names
+        .get(name)
+        .expect("released name")
+        .external_id
+}
+
+/// The same game on the whole pack and on the match pack.
+struct Pair {
+    whole: MagicEngine,
+    parts: MagicEngine,
+    driver: Driver,
+    /// The script's current step, for a failure message.
+    step: String,
+}
+
+impl Pair {
+    fn new() -> Self {
+        let whole = super::test_support::supported_playtest_pack();
+        let pair = Self {
+            whole: engine(whole).expect("whole game"),
+            parts: engine(match_pack(&roots())).expect("match game"),
+            driver: Driver::new(),
+            step: "reach the first main phase".to_owned(),
+        };
+        pair.assert_equal("setup");
+        pair
+    }
+
+    /// Everything but the content identity of the header must be equal.
+    fn assert_equal(&self, step: &str) {
+        let mut normalized = self.parts.state().clone();
+        assert_ne!(
+            normalized.header.cardpack_hash,
+            self.whole.state().header.cardpack_hash
+        );
+        normalized.header.cardpack_hash = self.whole.state().header.cardpack_hash;
+        assert_eq!(
+            normalized.canonical_hash(),
+            self.whole.state().canonical_hash(),
+            "state after {step}"
+        );
+        assert_eq!(self.whole.batches().len(), self.parts.batches().len());
+        if let (Some(whole), Some(parts)) =
+            (self.whole.batches().last(), self.parts.batches().last())
+        {
+            assert_eq!(whole.events, parts.events, "events after {step}");
+            assert_eq!(whole.event_chain_hash, parts.event_chain_hash);
+        }
+        for player in [P1, P2] {
+            assert_eq!(
+                self.whole.project(player),
+                self.parts.project(player),
+                "view and actions of {player:?} after {step}"
+            );
+        }
+    }
+
+    /// Submits one command to both games.
+    fn submit(&mut self, player: PlayerId, command: MagicCommand) -> MagicOutcome {
+        let step = format!("{command:?}");
+        let mut meta = self.driver.meta(&self.whole, player);
+        // An answer continues the command that asked, also one that committed.
+        if let Some(command_id) = self.whole.pending_command_id() {
+            meta.command_id = command_id;
+        }
+        let whole = self.whole.submit(meta, command.clone());
+        let mut parts = self.parts.submit(meta, command);
+        if let (MagicOutcome::Committed(whole), MagicOutcome::Committed(parts)) =
+            (&whole, &mut parts)
+        {
+            parts.state_hash = whole.state_hash;
+        }
+        assert_eq!(whole, parts, "outcome of {step}");
+        self.assert_equal(&step);
+        whole
+    }
+
+    /// Where the game stands and each decision that it waits for.
+    fn waiting(&self) -> String {
+        let game = &self.whole;
+        let flow = game.active_flow();
+        format!(
+            "step `{}`; turn {:?} of {:?}, {:?} {:?}, priority {:?}; command {:?}, value {:?}, \
+             modes {:?}, targets {:?}, payment {:?}, object {:?}, object group {:?}, \
+             replacement {:?}, trigger order {:?}, variables {:?}",
+            self.step,
+            flow.turn.turn,
+            game.active_player(),
+            flow.turn.phase,
+            flow.turn.step,
+            flow.priority,
+            game.pending_command_id(),
+            game.pending_value_decision(),
+            game.pending_mode_decision(),
+            game.pending_target_decision(),
+            game.pending_payment(),
+            game.pending_object_choice_decision(),
+            game.pending_object_group_decision(),
+            game.pending_replacement_decision(),
+            game.pending_trigger_order_decision(),
+            game.pending_variable_decision(),
+        )
+    }
+
+    /// A choice that opens while a spell resolves can follow a commit, so the
+    /// outcome does not say that the command ended.
+    fn open_decision(&self) -> Option<MagicOutcome> {
+        let game = &self.whole;
+        game.pending_value_decision()
+            .map(MagicOutcome::SuspendedValueChoice)
+            .or_else(|| {
+                game.pending_mode_decision()
+                    .map(MagicOutcome::SuspendedModes)
+            })
+            .or_else(|| game.pending_target_decision().map(MagicOutcome::Suspended))
+            .or_else(|| game.pending_payment().map(MagicOutcome::SuspendedPayment))
+    }
+
+    /// Sends a command and answers each decision that it asks for, until the
+    /// game waits for none.
+    fn play(&mut self, player: PlayerId, command: MagicCommand) {
+        let sent = format!("{command:?} by {player:?}");
+        let mut outcome = self.submit(player, command);
+        for _ in 0..16 {
+            if matches!(outcome, MagicOutcome::Committed(_)) {
+                if let Some(decision) = self.open_decision() {
+                    outcome = decision;
+                } else {
+                    assert!(
+                        self.whole.pending_command_id().is_none(),
+                        "{sent} leaves a decision that the script does not answer: {}",
+                        self.waiting()
+                    );
+                    self.driver.next_command += 1;
+                    return;
+                }
+            }
+            let (actor, answer) = match &outcome {
+                MagicOutcome::SuspendedPayment(pending) => (
+                    pending.player,
+                    floating_step(&self.whole, pending).expect("floating mana pays"),
+                ),
+                MagicOutcome::SuspendedModes(pending) => (
+                    pending.player,
+                    pending.choose_one(pending.modes[0]).expect("first mode"),
+                ),
+                MagicOutcome::Suspended(pending) => (
+                    pending.player,
+                    pending
+                        .choose_single(Target::Player(P1))
+                        .expect("own player is a target"),
+                ),
+                MagicOutcome::SuspendedValueChoice(pending) => {
+                    let name = self
+                        .whole
+                        .card_pack()
+                        .catalog()
+                        .registries
+                        .card_names
+                        .id_for(ABSENT_NAME)
+                        .expect("released name");
+                    assert!(pending.candidates.contains(&DecisionValue::CardName(name)));
+                    let decision = PendingCardNameDecision::from_value_choice(pending)
+                        .expect("card name choice");
+                    (pending.player, decision.choose(name).expect("offered name"))
+                }
+                other => panic!(
+                    "unexpected outcome of {sent}: {other:?}; {}",
+                    self.waiting()
+                ),
+            };
+            outcome = self.submit(actor, answer);
+        }
+        panic!("the decisions of {sent} must end: {}", self.waiting());
+    }
+
+    /// Takes the one action that the game waits for when nobody casts.
+    fn advance(&mut self) {
+        match self.whole.active_flow().priority {
+            PriorityState::Window { holder, .. } => {
+                self.play(holder, MagicCommand::PassPriority);
+            }
+            PriorityState::Unavailable => {
+                let active = self.whole.active_player().expect("active player");
+                let step = self.whole.active_flow().turn.step;
+                let defender = self.whole.next_player(active);
+                if step == Some(crate::state::StepKind::DeclareAttackers) {
+                    self.play(
+                        active,
+                        MagicCommand::DeclareAttackers {
+                            attacker_defenders: Vec::new(),
+                            attackers: Vec::new(),
+                            defender,
+                            bands: Vec::new(),
+                        },
+                    );
+                } else {
+                    assert_eq!(step, Some(crate::state::StepKind::DeclareBlockers));
+                    self.play(
+                        defender,
+                        MagicCommand::DeclareBlockers { blocks: Vec::new() },
+                    );
+                }
+            }
+            PriorityState::TriggerPlacement { .. } => {
+                panic!("unexpected trigger order: {}", self.waiting())
+            }
+        }
+    }
+
+    fn count(&self, zone: ZoneKind, player: Option<PlayerId>) -> usize {
+        self.whole
+            .objects_in(self.whole.location(zone, player))
+            .len()
+    }
+
+    /// Passes to the first main phase of the next turn of `player`.
+    fn next_main(&mut self, player: PlayerId) {
+        self.step = format!("pass to the next main phase of {player:?}");
+        let start = self.whole.active_flow().turn.turn;
+        for _ in 0..200 {
+            let turn = &self.whole.active_flow().turn;
+            if turn.turn != start
+                && self.whole.active_player() == Some(player)
+                && turn.phase == crate::state::PhaseKind::PrecombatMain
+                && self.count(ZoneKind::Stack, None) == 0
+            {
+                return;
+            }
+            self.advance();
+        }
+        panic!("the next turn of {player:?} must come: {}", self.waiting());
+    }
+
+    fn resolve_stack(&mut self) {
+        for _ in 0..16 {
+            if self.count(ZoneKind::Stack, None) == 0 {
+                return;
+            }
+            self.advance();
+        }
+        panic!("the stack must empty: {}", self.waiting());
+    }
+
+    fn land(&mut self, player: PlayerId, name: &str) {
+        self.step = format!("{player:?} plays {name}");
+        let object = object_in(
+            &self.whole,
+            Some(player),
+            ZoneKind::Hand,
+            oracle(named(name)),
+        );
+        self.play(player, MagicCommand::PlayLand { object });
+    }
+
+    fn tap(&mut self, name: &str) {
+        self.step = format!("tap {name}");
+        // Both players have Mountains, so take the one of the first player.
+        let definition = Some(named(name));
+        let source = self
+            .whole
+            .objects_in(self.whole.location(ZoneKind::Battlefield, None))
+            .iter()
+            .copied()
+            .find(|&object| {
+                self.whole.card_definition(object) == definition
+                    && self.whole.owner(object) == Some(P1)
+            })
+            .expect("land of the first player");
+        self.play(
+            P1,
+            MagicCommand::ActivateManaAbility {
+                activation: ManaAbilityActivation {
+                    source,
+                    ability_ordinal: 0,
+                    mana_kind: None,
+                    sacrifice: None,
+                    counters_removed: None,
+                },
+            },
+        );
+    }
+
+    fn cast(&mut self, card: &str) {
+        let name = release().pack.catalog.id_for_oracle(card).map(card_name);
+        self.step = format!("cast and resolve {}", name.unwrap_or(card));
+        let object = object_in(&self.whole, Some(P1), ZoneKind::Hand, card);
+        self.play(P1, MagicCommand::CastSpell { object });
+        self.resolve_stack();
+    }
+
+    fn face_index(&self, object: ObjectId) -> usize {
+        let face = self
+            .whole
+            .state()
+            .objects()
+            .get(object)
+            .and_then(|state| state.representation.card_like())
+            .expect("card object")
+            .face
+            .face;
+        release()
+            .pack
+            .catalog
+            .card(definition(MESSENGER))
+            .expect("released card")
+            .faces
+            .iter()
+            .position(|&printed| printed == face)
+            .expect("face of the card")
+    }
+}
+
+#[test]
+fn a_match_pack_plays_like_the_whole_pack() {
+    let mut pair = Pair::new();
+    for _ in 0..8 {
+        if pair.whole.active_flow().turn.phase == crate::state::PhaseKind::PrecombatMain {
+            break;
+        }
+        pair.advance();
+    }
+
+    pair.land(P1, "Mountain");
+    pair.tap("Mountain");
+    pair.cast(MESSENGER);
+    let messenger = object_in(&pair.whole, None, ZoneKind::Battlefield, MESSENGER);
+    assert_eq!(pair.face_index(messenger), 0);
+
+    pair.next_main(P2);
+    pair.land(P2, "Mountain");
+
+    // No spell was cast in the turn before, so the card transforms.
+    pair.next_main(P1);
+    assert_eq!(pair.face_index(messenger), 1);
+    pair.land(P1, "Plains");
+    pair.tap("Mountain");
+    pair.tap("Plains");
+    let permanents = pair.count(ZoneKind::Battlefield, None);
+    pair.cast(ALARM);
+    assert_eq!(pair.count(ZoneKind::Battlefield, None), permanents + 2);
+
+    pair.next_main(P2);
+    pair.land(P2, "Mountain");
+
+    pair.next_main(P1);
+    pair.land(P1, "Swamp");
+    pair.tap("Plains");
+    pair.cast(SALVE);
+    assert_eq!(
+        pair.whole.state().root_instance().players[&P1].life.get(),
+        23
+    );
+    pair.tap("Swamp");
+    pair.cast(CONSULTATION);
+    assert_eq!(pair.count(ZoneKind::Library, Some(P1)), 0);
+
+    // Two spells were cast in the turn before, so the card transforms back.
+    pair.next_main(P2);
+    assert_eq!(pair.face_index(messenger), 0);
+
+    // The match pack restores its own game and no other pack does.
+    let record = pair.parts.serialization_record();
+    let restored =
+        MagicEngine::from_serialization_record(pair.parts.card_pack().clone(), record.clone())
+            .expect("restore with the match pack");
+    assert_eq!(restored.state(), pair.parts.state());
+    assert!(
+        MagicEngine::from_serialization_record(pair.whole.card_pack().clone(), record).is_err()
+    );
+}
+
+#[test]
+fn a_match_pack_has_the_identity_of_its_release_and_cards() {
+    let pack = match_pack(&roots());
+    let (root, closure) = pack.match_content().expect("match identity");
+    assert_eq!(root, release().parts.root);
+    assert_eq!(pack.canonical_hash(), closure.0);
+    let mut more = roots();
+    more.insert(named("Lightning Bolt"));
+    let other = match_pack(&more);
+    assert_ne!(other.canonical_hash(), pack.canonical_hash());
+    assert!(
+        super::test_support::supported_playtest_pack()
+            .match_content()
+            .is_none()
+    );
+    let game = engine(pack).expect("match game");
+    assert_eq!(
+        crate::state::validate_pinned_content(game.state(), &other),
+        Err(StateContentError::HeaderMismatch)
+    );
+}
+
+#[test]
+fn a_card_outside_the_match_is_refused() {
+    let mut fewer = roots();
+    fewer.remove(&definition(SALVE));
+    assert!(matches!(
+        engine(match_pack(&fewer)),
+        Err(SetupError::UnknownDefinition)
+    ));
+    let pack = match_pack(&fewer);
+    assert!(pack.get(definition(SALVE)).is_none());
+    assert!(pack.id_for_oracle(SALVE).is_none());
+}
+
+#[test]
+fn a_missing_or_extra_fragment_or_a_wrong_root_is_refused() {
+    let declared = roots();
+    let root = release().parts.root;
+    let mut fewer = declared.clone();
+    fewer.remove(&definition(SALVE));
+    assert_eq!(
+        load(root, &declared, &fewer).map(|_| ()),
+        Err(PartsError::InventoryMismatch)
+    );
+    let mut more = declared.clone();
+    more.insert(named("Lightning Bolt"));
+    assert_eq!(
+        load(root, &declared, &more).map(|_| ()),
+        Err(PartsError::InventoryMismatch)
+    );
+    let mut wrong = root.0.0;
+    wrong[0] ^= 1;
+    assert_eq!(
+        load(ReleaseRoot(Hash256(wrong)), &declared, &declared).map(|_| ()),
+        Err(PartsError::HashMismatch)
+    );
+}
+
+/// The loader reads the vertical slice from its artifact and from a release
+/// directory of the same rows.
+#[test]
+fn a_path_loads_the_same_pack_from_either_form() {
+    const MOUNTAIN: &str = "a3fb7228-e76b-4e96-a40e-20b5fed75685";
+    const BOLT: &str = "4457ed35-7c10-48c8-9776-456485fdf070";
+
+    let slice =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/cardpacks/vertical-slice.vzc");
+    let directory = std::env::temp_dir().join(format!("vizier-pack-load-{}", std::process::id()));
+    let linked = load_pack(&slice).expect("vertical slice");
+    let parts = produce_release(&linked).expect("release parts");
+    write_release_directory(&parts, &directory).expect("release directory");
+
+    let whole =
+        CardPack::from_artifact(&std::fs::read(&slice).expect("fixture")).expect("whole pack");
+    for path in [&slice, &directory] {
+        let loaded = CardPack::load(path, None).expect("every card");
+        assert!(loaded == whole, "the pack of {}", path.display());
+    }
+
+    let [from_artifact, from_directory] = [&slice, &directory]
+        .map(|path| CardPack::load(path, Some(&[MOUNTAIN, BOLT])).expect("named cards"));
+    assert_eq!(from_artifact.catalog(), from_directory.catalog());
+    let mountain = from_artifact.id_for_oracle(MOUNTAIN).expect("Mountain");
+    let mut first = vec![mountain; 11];
+    first.extend([from_artifact.id_for_oracle(BOLT).expect("Bolt"); 6]);
+    let decks = [(P1, first), (P2, vec![mountain; 17])];
+    let [whole, parts] = [from_artifact, from_directory].map(|pack| {
+        MagicEngine::new_with_opening_hands(
+            MatchId(*b"content-parts-02"),
+            [7; 32],
+            pack,
+            decks.clone(),
+            OPENING_HAND,
+        )
+        .expect("game")
+    });
+    let mut pair = Pair {
+        whole,
+        parts,
+        driver: Driver::new(),
+        step: "reach the first main phase".to_owned(),
+    };
+    pair.assert_equal("setup");
+    for _ in 0..8 {
+        if pair.whole.active_flow().turn.phase == crate::state::PhaseKind::PrecombatMain {
+            break;
+        }
+        pair.advance();
+    }
+    let land = object_in(&pair.whole, Some(P1), ZoneKind::Hand, MOUNTAIN);
+    pair.play(P1, MagicCommand::PlayLand { object: land });
+    let source = object_in(&pair.whole, None, ZoneKind::Battlefield, MOUNTAIN);
+    pair.play(
+        P1,
+        MagicCommand::ActivateManaAbility {
+            activation: ManaAbilityActivation {
+                source,
+                ability_ordinal: 0,
+                mana_kind: None,
+                sacrifice: None,
+                counters_removed: None,
+            },
+        },
+    );
+    let object = object_in(&pair.whole, Some(P1), ZoneKind::Hand, BOLT);
+    pair.play(P1, MagicCommand::CastSpell { object });
+    pair.resolve_stack();
+    assert_eq!(
+        pair.whole.state().root_instance().players[&P1].life.get(),
+        17
+    );
+    std::fs::remove_dir_all(&directory).expect("remove the directory");
+}

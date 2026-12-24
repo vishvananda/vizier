@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.dread-drone";
+case = "Dread Drone makes two colorless Eldrazi Spawn that can each be sacrificed for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Dread Drone"];
+covers = ["603.6a", "111.4", "605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b6821131-9ae1-4a3c-8235-90deae33c05f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A activate $created_token_1 ability printed 1;
+}

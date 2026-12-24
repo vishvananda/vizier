@@ -1,0 +1,343 @@
+//! The recorded public events of this turn that a count reads.
+//!
+//! The rules history records one public fact for each move of an object, a
+//! cast being the move of a spell to the stack, and one for the first time
+//! each turn that a permanent is declared as an attacker. The fact of a
+//! departure says whether it was a sacrifice. A query names the
+//! events it reads and the number it makes from them; an object predicate
+//! then selects among them. It also records each damage dealt, whose amount
+//! one object's read sums.
+
+use crate::{ObjectNumber, ObjectPredicate, ObjectStateFact};
+
+/// A zone as a rules history fact names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum HistoryZone {
+    Library,
+    Hand,
+    Graveyard,
+    Battlefield,
+    Stack,
+    Exile,
+    Command,
+    Ante,
+}
+
+impl HistoryZone {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Library => 1,
+            Self::Hand => 2,
+            Self::Graveyard => 3,
+            Self::Battlefield => 4,
+            Self::Stack => 5,
+            Self::Exile => 6,
+            Self::Command => 7,
+            Self::Ante => 8,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Library),
+            2 => Some(Self::Hand),
+            3 => Some(Self::Graveyard),
+            4 => Some(Self::Battlefield),
+            5 => Some(Self::Stack),
+            6 => Some(Self::Exile),
+            7 => Some(Self::Command),
+            8 => Some(Self::Ante),
+            _ => None,
+        }
+    }
+}
+
+/// The recorded events that a query reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum HistoryEvent {
+    /// A change of zone. A spell cast this turn is a move to the stack; "from
+    /// your hand" is a move from the caster's own hand.
+    Move {
+        /// The zone left, or any zone and a created token.
+        from: Option<HistoryZone>,
+        /// The zone entered, or any zone.
+        to: Option<HistoryZone>,
+        /// A zone the move did not leave: "from anywhere other than".
+        except: Option<HistoryZone>,
+    },
+    /// The creation of a token on the battlefield. A token that was a copy of
+    /// a permanent spell was not created (rule 608.3f).
+    Creation,
+    /// A permanent's first declaration as an attacker this turn. A permanent
+    /// put onto the battlefield attacking never attacked (rule 508.4).
+    Attack,
+    /// Damage dealt to an object, by any source (rule 120.3). The record
+    /// keeps the recipient's identity, so the predicate names one object.
+    DamageTaken,
+    /// A permanent sacrificed by its controller, as it last was on the
+    /// battlefield (rules 701.21a, 603.10a).
+    Sacrifice,
+}
+
+/// The number that a query makes from the events it selects. No event makes
+/// zero.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum HistoryReduction {
+    Count,
+    /// The sum of one characteristic of the recorded objects.
+    Total(ObjectNumber),
+    /// The greatest value of one characteristic of the recorded objects.
+    Greatest(ObjectNumber),
+    /// How many different card types the recorded objects have.
+    CardTypes,
+    /// The amount of the selected damage.
+    Amount,
+    /// The place of one spell among the selected casts, counted from one in
+    /// the order they were cast. The last input names the spell, or the
+    /// permanent it became. A spell that is not one of them makes zero.
+    Position,
+}
+
+/// One read of this turn's history.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct HistoryMoveQuery {
+    pub event: HistoryEvent,
+    pub reduction: HistoryReduction,
+}
+
+impl HistoryMoveQuery {
+    /// Whether the records that the query reads can answer `predicate`. A move
+    /// to the stack is a cast, whose record also keeps the spell's keywords and
+    /// whether it was kicked or cast face down (rules 601.2i and 608.2i).
+    #[must_use]
+    pub fn answers(self, predicate: &ObjectPredicate) -> bool {
+        let cast = matches!(
+            self.event,
+            HistoryEvent::Move {
+                to: Some(HistoryZone::Stack),
+                ..
+            }
+        );
+        recorded(predicate, cast)
+    }
+
+    /// The count of the moves from `from` to `to`.
+    #[must_use]
+    pub const fn moves(from: Option<HistoryZone>, to: Option<HistoryZone>) -> Self {
+        Self {
+            event: HistoryEvent::Move {
+                from,
+                to,
+                except: None,
+            },
+            reduction: HistoryReduction::Count,
+        }
+    }
+
+    /// Leaving the battlefield or a graveyard reads the object as it last was
+    /// there (rule 603.10a). Every other move reads it where it arrived, and
+    /// so do an entry and a cast from a graveyard.
+    #[must_use]
+    pub const fn looks_back(self) -> bool {
+        matches!(self.event, HistoryEvent::Sacrifice)
+            || matches!(
+                self.event,
+                HistoryEvent::Move {
+                    from: Some(HistoryZone::Battlefield | HistoryZone::Graveyard),
+                    to,
+                    ..
+                } if !matches!(to, Some(HistoryZone::Battlefield | HistoryZone::Stack))
+            )
+    }
+
+    /// Whether the objects this query reads are public. An object that arrived
+    /// in a hand or a library has no public characteristics.
+    #[must_use]
+    pub const fn is_public(self) -> bool {
+        match self.event {
+            HistoryEvent::Creation
+            | HistoryEvent::Attack
+            | HistoryEvent::DamageTaken
+            | HistoryEvent::Sacrifice => true,
+            HistoryEvent::Move { to, .. } => {
+                self.looks_back()
+                    || matches!(
+                        to,
+                        Some(
+                            HistoryZone::Battlefield
+                                | HistoryZone::Graveyard
+                                | HistoryZone::Exile
+                                | HistoryZone::Stack
+                        )
+                    )
+            }
+        }
+    }
+
+    /// The zones of a plain count of moves, which keeps the encoding of
+    /// operation 45. Every other query takes `tags`.
+    #[must_use]
+    pub fn plain_moves(self) -> Option<(Option<HistoryZone>, Option<HistoryZone>)> {
+        if let HistoryEvent::Move {
+            from,
+            to,
+            except: None,
+        } = self.event
+            && matches!(self.reduction, HistoryReduction::Count)
+        {
+            return Some((from, to));
+        }
+        None
+    }
+
+    /// The bytes that name this query in the catalog encoding and the program
+    /// hash: event, from, to, except, reduction and characteristic.
+    #[must_use]
+    pub const fn tags(self) -> [u8; 6] {
+        const fn zone(zone: Option<HistoryZone>) -> u8 {
+            match zone {
+                Some(zone) => zone.tag(),
+                None => 0,
+            }
+        }
+        let (event, from, to, except) = match self.event {
+            HistoryEvent::Move { from, to, except } => (1, zone(from), zone(to), zone(except)),
+            HistoryEvent::Creation => (2, 0, 0, 0),
+            HistoryEvent::Attack => (3, 0, 0, 0),
+            HistoryEvent::DamageTaken => (4, 0, 0, 0),
+            HistoryEvent::Sacrifice => (5, 0, 0, 0),
+        };
+        let (reduction, number) = match self.reduction {
+            HistoryReduction::Count => (1, 0),
+            HistoryReduction::Total(number) => (2, number.tag()),
+            HistoryReduction::Greatest(number) => (3, number.tag()),
+            HistoryReduction::CardTypes => (4, 0),
+            HistoryReduction::Amount => (5, 0),
+            HistoryReduction::Position => (6, 0),
+        };
+        [event, from, to, except, reduction, number]
+    }
+
+    /// Damage has an amount and no other event does. Only casts have a
+    /// position.
+    #[must_use]
+    pub const fn pairs(self) -> bool {
+        matches!(self.event, HistoryEvent::DamageTaken)
+            == matches!(self.reduction, HistoryReduction::Amount)
+            && (!matches!(self.reduction, HistoryReduction::Position)
+                || matches!(
+                    self.event,
+                    HistoryEvent::Move {
+                        to: Some(HistoryZone::Stack),
+                        ..
+                    }
+                ))
+    }
+
+    /// The query that `tags` names. Bytes that no query produces are refused.
+    #[must_use]
+    pub fn from_tags(tags: [u8; 6]) -> Option<Self> {
+        let [event, from, to, except, reduction, number] = tags;
+        let zone = |tag: u8| {
+            if tag == 0 {
+                Some(None)
+            } else {
+                HistoryZone::from_tag(tag).map(Some)
+            }
+        };
+        let event = match event {
+            1 => HistoryEvent::Move {
+                from: zone(from)?,
+                to: zone(to)?,
+                except: zone(except)?,
+            },
+            2 => HistoryEvent::Creation,
+            3 => HistoryEvent::Attack,
+            4 => HistoryEvent::DamageTaken,
+            5 => HistoryEvent::Sacrifice,
+            _ => return None,
+        };
+        let reduction = match reduction {
+            1 => HistoryReduction::Count,
+            2 => HistoryReduction::Total(ObjectNumber::from_tag(number)?),
+            3 => HistoryReduction::Greatest(ObjectNumber::from_tag(number)?),
+            4 => HistoryReduction::CardTypes,
+            5 => HistoryReduction::Amount,
+            6 => HistoryReduction::Position,
+            _ => return None,
+        };
+        let query = Self { event, reduction };
+        (query.tags() == tags && query.pairs()).then_some(query)
+    }
+}
+
+/// Whether the record of every move can answer every atom of `predicate`. A
+/// move keeps no keyword, counter, combat state, tapped state, other state or
+/// name.
+#[must_use]
+pub fn history_predicate(predicate: &ObjectPredicate) -> bool {
+    recorded(predicate, false)
+}
+
+fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
+            members.iter().all(|member| recorded(member, cast))
+        }
+        ObjectPredicate::Not(member) => recorded(member, cast),
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::Token => true,
+        ObjectPredicate::Keyword(_) => cast,
+        ObjectPredicate::State(fact) => {
+            cast && matches!(fact, ObjectStateFact::Kicked | ObjectStateFact::FaceDown)
+        }
+        ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::CompareInput { .. }
+        // A recorded move does not keep the choice of another object.
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        // A recorded move keeps no card representation and no chosen name.
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        // A recorded move does not keep the host of an attachment.
+        | ObjectPredicate::AttachedTo(_)
+        // A recorded move does not keep a name, a keyword family or an attack.
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        // A recorded move does not keep the payment.
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPermanent(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => false,
+    }
+}

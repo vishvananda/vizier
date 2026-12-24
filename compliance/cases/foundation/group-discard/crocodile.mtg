@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.group_discard.crocodile";
+case = "Marsh Crocodile can have each player discard before it returns to its owner’s hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-crocodile"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b", "603.3b", "603.6a"];
+
+state {
+  card oracle "1d6f3934-d8f1-4758-b87a-8df8d7dc492c" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, blue: 1, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$a];
+  checkpoint;
+  B choose for $spell choice 0 = [$b];
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = $spell;
+}

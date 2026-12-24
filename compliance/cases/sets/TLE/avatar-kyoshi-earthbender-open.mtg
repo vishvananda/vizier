@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLE.avatar-kyoshi-earthbender-open";
+case = "An opponent can target Kyoshi during the opponents turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Avatar Kyoshi, Earthbender"];
+covers = ["702.11b", "115.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fd751ed4-4002-4cae-9d1d-1fe0f1fd4965" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bolt targeting $card;
+}

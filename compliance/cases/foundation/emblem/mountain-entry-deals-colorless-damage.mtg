@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.emblem.mountain_entry_deals_colorless_damage";
+case = "Koth's emblem has no color, so it can target and damage a creature with protection from red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "entry-trigger", "targeting", "protection", "loyalty", "boundary:recipient-root-order", "persistence:emblem-mountain-entry-deals-colorless-damage"];
+covers = ["113.6p", "114.3", "114.4", "603.2", "603.3d", "702.16b", "702.16e", "704.5i"];
+
+state {
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $koth { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 7}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+  card oracle "fb37ff1c-7461-4a16-b27f-6eef0db937fe" as $firewalker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $koth ability printed 3;
+  A play $mountain;
+  A choose for $created_emblem_1 choice 0 = $firewalker;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

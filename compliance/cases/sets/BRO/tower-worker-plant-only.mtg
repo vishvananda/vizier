@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRO.tower-worker-plant-only";
+case = "With only Power Plant Worker the Tower Worker adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Tower Worker"];
+covers = ["605.1a", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f995678-c315-4afe-845b-8c8ae863de6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "054c6250-ac96-42f6-931d-925761ab7764" as $plant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

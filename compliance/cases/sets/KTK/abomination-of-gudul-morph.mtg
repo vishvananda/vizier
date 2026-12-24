@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KTK.abomination-of-gudul-morph";
+case = "Abomination of Gudul cast face down is turned face up as a three four with its own name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Abomination of Gudul"];
+covers = ["702.37a", "702.37e", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "3d98af5f-7a0b-4a5a-b3e4-f3c9d150c993" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

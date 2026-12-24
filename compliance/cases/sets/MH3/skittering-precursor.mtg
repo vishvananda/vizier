@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH3.skittering-precursor";
+case = "Sacrificing a nontoken permanent creates a colorless 0/1 Eldrazi Spawn and the opponent sacrificing one creates nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Skittering Precursor"];
+covers = ["603.2", "701.21a", "111.1", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7b1519b1-665c-47b8-8f96-0027410ed81c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $seal ability printed 1 targeting B;
+  A pass priority;
+  B activate $theirs ability printed 1 targeting A;
+}

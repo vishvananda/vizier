@@ -6,7 +6,9 @@ use super::{
     WireError, decode_location, decode_player, decode_target, encode_location, encode_player,
     encode_target, required,
 };
-use crate::state::{EvaluatedProposal, EvaluatedZoneMove, EvaluationGroup, TargetRef};
+use crate::state::{
+    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationGroup, TargetRef,
+};
 
 #[cfg(test)]
 #[path = "evaluation_group_tests.rs"]
@@ -82,6 +84,21 @@ fn encode_proposal(value: &EvaluatedProposal) -> private::EvaluatedProposal {
                 player: Some(encode_player(*player)),
                 count: *count,
             }),
+            EvaluatedProposal::LifeChange { player, amount } => {
+                Kind::LifeChange(private::EvaluatedLifeChange {
+                    player: Some(encode_player(*player)),
+                    amount: *amount,
+                })
+            }
+            EvaluatedProposal::CreateToken(creation) => {
+                Kind::TokenCreation(private::EvaluatedTokenCreation {
+                    definition: creation.definition.index(),
+                    creation_x: creation.creation_x,
+                    controller: Some(encode_player(creation.controller)),
+                    count: u32::from(creation.count),
+                    tapped: creation.tapped,
+                })
+            }
             EvaluatedProposal::ZoneMove(movement) => Kind::ZoneMove(encode_move(movement)),
             EvaluatedProposal::ZoneMoveBatch { moves } => {
                 Kind::ZoneMoveBatch(private::EvaluatedZoneMoves {
@@ -135,6 +152,17 @@ fn decode_proposal(value: private::EvaluatedProposal) -> Result<EvaluatedProposa
                 count: value.count,
             }
         }
+        Kind::LifeChange(value) => EvaluatedProposal::LifeChange {
+            player: decode_player(required(value.player, "evaluation.life.player")?),
+            amount: value.amount,
+        },
+        Kind::TokenCreation(value) => EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
+            definition: vizier_content_magic::TokenDefId::from_index(value.definition),
+            creation_x: value.creation_x,
+            controller: decode_player(required(value.controller, "evaluation.token.controller")?),
+            count: index16(value.count)?,
+            tapped: value.tapped,
+        }),
         Kind::ZoneMove(value) => EvaluatedProposal::ZoneMove(decode_move(value)?),
         Kind::ZoneMoveBatch(value) => {
             if value.moves.is_empty() || value.moves.len() > usize::from(u16::MAX) {
@@ -200,6 +228,8 @@ pub(super) fn decode(value: private::EvaluationGroup) -> Result<EvaluationGroup,
                         | EvaluatedProposal::DamageBatch { .. }
                         | EvaluatedProposal::CounterChange { .. }
                         | EvaluatedProposal::CounterChangeBatch { .. }
+                        | EvaluatedProposal::LifeChange { .. }
+                        | EvaluatedProposal::CreateToken(_)
                 )
             }) {
                 return Err(invalid());

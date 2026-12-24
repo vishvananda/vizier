@@ -5,8 +5,14 @@
   "collector_numbers": [
     "233"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.DMC.oketra-s-monument",
+    "set.DMC.oketra-s-monument-vigilance"
+  ]
 }

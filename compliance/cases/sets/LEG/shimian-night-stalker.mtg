@@ -9,9 +9,9 @@ covers = ["115.1a", "120.3", "506.4", "508.1", "602.2b", "608.2c", "614.1a", "61
 
 state {
   turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
-  mana B = { red: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   card "Serra's Blessing" as $vigilance { owner = B; controller = B; zone = battlefield; }
-  mana A = { black: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
   card "Shimian Night Stalker" as $stalker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

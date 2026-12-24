@@ -1,0 +1,11 @@
+legal;
+$reaver.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$thopter.zone = A.graveyard;
+$card.zone = A.graveyard;
+$top.zone = battlefield;
+$second.zone = A.library;
+$created_token_1.subtypes = ["Treasure"];
+battlefield.objects = [$crystal, $top, $created_token_1];
+stack.objects = [];

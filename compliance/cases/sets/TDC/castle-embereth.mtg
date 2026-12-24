@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDC.castle-embereth";
+case = "The Castle enters tapped without a Mountain, untapped with one, and adds red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Castle Embereth"];
+covers = ["614.1c", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $az { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91fbb25b-8521-483f-88b0-77778d25f7fd" as $c1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = A; zone = hand; }
+  card oracle "91fbb25b-8521-483f-88b0-77778d25f7fd" as $c2 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $e { owner = A; zone = hand; }
+}
+
+actions {
+  A play $c1;
+  A play $basic;
+  A play $c2;
+  A activate $c2 ability printed 2;
+  A cast $e;
+}

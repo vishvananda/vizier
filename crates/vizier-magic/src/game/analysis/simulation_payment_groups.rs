@@ -24,7 +24,7 @@ struct SourceFacts {
     permanent: AnalysisPermanentFacts,
     controlled_since_turn_start: bool,
     ordinal: u32,
-    option: Option<ManaKind>,
+    option: Option<crate::state::ManaPick>,
     output: ManaKind,
 }
 
@@ -160,7 +160,7 @@ impl HypotheticalPosition {
         battlefield: &BTreeMap<AnalysisHandle, &VisiblePermanent>,
         source: AnalysisHandle,
         ordinal: u32,
-        mana: Option<ManaKind>,
+        mana: Option<crate::state::ManaPick>,
     ) -> Result<bool, SimulationError> {
         if !certified(self) {
             return Ok(false);

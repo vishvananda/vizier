@@ -5,8 +5,18 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.ECC.secluded-courtyard",
+    "set.ECC.secluded-courtyard-ability",
+    "set.ECC.secluded-courtyard-dwarf",
+    "set.ECC.secluded-courtyard-other",
+    "set.ECC.secluded-courtyard-spell",
+    "set.ECC.secluded-courtyard-wrong"
+  ]
 }

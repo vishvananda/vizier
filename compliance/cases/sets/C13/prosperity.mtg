@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C13.prosperity";
+case = "Prosperity with X equal to two makes each player draw two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Prosperity"];
+covers = ["107.3a", "121.2", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c586312d-d04a-4bfb-bbb2-b41186ca178e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alow; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $amid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blow; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bmid; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

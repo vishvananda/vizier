@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MID.rite-of-harmony";
+case = "Rite of Harmony draws for a creature and an enchantment its controller gets, not for an artifact or the creatures of the opponent, and a flashback adds a second draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Rite of Harmony"];
+covers = ["603.7a", "603.2", "121.1", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, white: 2, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "af94fd87-ea37-49eb-b5e6-0b1846f23859" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $aura { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d6; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A cast $g1;
+  A cast $aura targeting $land;
+  A cast $art;
+  A pass priority;
+  B cast $alarm;
+  A cast $card;
+  A cast $g2;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

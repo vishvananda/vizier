@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.IKO.blade-banish-three";
+case = "Blade Banish cannot target a creature with power three, whatever its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Blade Banish"];
+covers = ["115.1a", "601.2c", "208.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "041cc2d0-eb67-484e-8da1-e91ddb2b3f70" as $four { owner = B; controller = B; zone = battlefield; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $three { owner = B; controller = B; zone = battlefield; }
+  card oracle "d8838e16-96ca-4f73-ad61-7e98a76c4baf" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $free { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $free;
+  A cast $card targeting $three;
+}

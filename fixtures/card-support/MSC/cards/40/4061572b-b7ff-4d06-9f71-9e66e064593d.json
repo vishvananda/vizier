@@ -6,7 +6,13 @@
     "718"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.evolve.both_greater_one_counter"
+  ],
+  "set_cases": [
+    "set.MSC.darwin-adaptive-mutant",
+    "set.MSC.darwin-adaptive-mutant-small"
+  ]
 }

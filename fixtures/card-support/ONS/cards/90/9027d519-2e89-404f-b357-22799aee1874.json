@@ -5,8 +5,20 @@
   "collector_numbers": [
     "311"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.effects.spell_pump_trample_expires"
+  ],
+  "set_cases": [
+    "set.ONS.tribal-golem",
+    "set.ONS.tribal-golem-flying-blocked",
+    "set.ONS.tribal-golem-new-goblin",
+    "set.ONS.tribal-golem-new-no-goblin",
+    "set.ONS.tribal-golem-no-wizard",
+    "set.ONS.tribal-golem-no-zombie",
+    "set.ONS.tribal-golem-regenerate",
+    "set.ONS.tribal-golem-zombie-paid"
+  ]
 }

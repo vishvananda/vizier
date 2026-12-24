@@ -5,8 +5,15 @@
   "collector_numbers": [
     "60"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.enchant_creature_pump",
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.CHK.field-of-reality",
+    "set.CHK.field-of-reality-nonspirit",
+    "set.CHK.field-of-reality-spirit"
+  ]
 }

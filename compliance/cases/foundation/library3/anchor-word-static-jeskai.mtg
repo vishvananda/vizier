@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library3.anchor_word_static_jeskai";
+case = "Frostcliff Siege with Jeskai chosen does not have the Temur ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "anchor-word", "entry-choice", "static", "near-miss"];
+covers = ["607.2m", "614.12c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 1 };
+  card oracle "e7af31ff-fa1b-4225-b3bc-fde80ac72d0a" as $siege { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their_bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $siege;
+  A choose for $siege choice 0 = 1;
+}

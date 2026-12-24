@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.player_events2.syr_konrad_opposing_card_leaves";
+case = "Syr Konrad ignores a creature card that leaves an opponent graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.2", "603.6", "603.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "14c3ff84-1e82-4606-a433-869fc52cc382" as $konrad { owner = A; controller = A; zone = battlefield; }
+  card oracle "cbc9c731-181a-4f00-a7b0-eb7e56eac2ea" as $raise { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = graveyard; }
+  mana A = { black: 0 };
+  mana B = { black: 1 };
+}
+
+actions {
+  B cast $raise targeting $bears;
+}

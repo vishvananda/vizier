@@ -45,6 +45,8 @@ pub fn decode_morph(
         conditions: Vec::new(),
         tracking: ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        cost_adjustment: None,
+        mana_colors_among: None,
     };
     let cost = &catalog.cost(activation.mana_cost?)?.symbols;
     if **activation != expected

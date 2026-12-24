@@ -8,7 +8,13 @@ tags = ["set:TLA", "earthbend"];
 covers = ["701.66a", "603.7", "122.1", "302.6"];
 
 state {
-  mana A = { colorless: 4, black: 3 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
   card "Tree of Tales" as $land { owner = A; controller = A; zone = battlefield; }
   card "Earth Village Ruffians" as $ruffians { owner = A; controller = A; zone = battlefield; }
 }

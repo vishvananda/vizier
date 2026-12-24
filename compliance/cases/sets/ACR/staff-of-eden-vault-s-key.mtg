@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ACR.staff-of-eden-vault-s-key";
+case = "The Staff takes a legendary card from the graveyard of the opponent and then draws for each permanent you control but do not own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Staff of Eden, Vault's Key"];
+covers = ["603.3d", "110.2", "602.2b", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "c4fe63e7-bb4c-4aff-b74f-d385d0128def" as $card { owner = A; zone = hand; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $borrowed { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lent { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $thalia;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

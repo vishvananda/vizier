@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.ogre-battledriver";
+case = "Another creature of its controller gets plus two and haste, an opponent's tokens get nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Ogre Battledriver"];
+covers = ["603.6a", "702.10b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "c834c4b5-c122-4c63-81c7-884ca4c0dc3b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+  A pass priority;
+  B cast $raise;
+  A attack [$new] at B;
+}

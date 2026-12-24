@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DIS.stoic-ephemera";
+case = "The Ephemera blocks a flying attacker and is sacrificed at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Stoic Ephemera"];
+covers = ["702.9b", "603.7", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "eee83439-2dee-47d7-97f8-d75bef70c40e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$hawk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $hawk];
+}

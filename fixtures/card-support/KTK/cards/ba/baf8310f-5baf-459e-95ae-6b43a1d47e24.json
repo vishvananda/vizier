@@ -5,8 +5,15 @@
   "collector_numbers": [
     "25"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.until_leaves_returns_the_card",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.KTK.suspension-field",
+    "set.KTK.suspension-field-partner",
+    "set.KTK.suspension-field-too-small"
+  ]
 }

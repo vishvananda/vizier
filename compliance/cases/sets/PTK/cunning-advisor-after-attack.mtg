@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.cunning-advisor-after-attack";
+case = "Cunning Advisor cannot be activated after attackers have been declared";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Cunning Advisor"];
+covers = ["602.5b", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b80b6dd3-320b-4304-8073-f74c54e9a8fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $h2 { owner = B; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A activate $card ability printed 1 targeting B;
+}

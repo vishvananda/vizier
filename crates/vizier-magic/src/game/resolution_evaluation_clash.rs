@@ -21,6 +21,7 @@ pub(super) fn evaluated_request(
         ProgramEffect::CoreAction(CoreActionEffect::Clash {
             player,
             repeat_process,
+            opponent,
         }),
     ] = effects
     else {
@@ -29,7 +30,7 @@ pub(super) fn evaluated_request(
     Some(EvaluationRequest::Clash(ClashInstruction {
         controller: *player,
         repeat_process: *repeat_process,
-        opponent: None,
+        opponent: *opponent,
         revealed: false,
         cards: Vec::new(),
     }))
@@ -158,10 +159,20 @@ pub(super) fn validate_evaluation(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    let [player, repeat] = inputs.as_slice() else {
-        return Err(EngineFault::InvalidInFlightCursor);
+    let (player, repeat, opponent) = match inputs.as_slice() {
+        [player, repeat] => (player, repeat, None),
+        [player, repeat, opponent] => (player, repeat, Some(opponent)),
+        _ => return Err(EngineFault::InvalidInFlightCursor),
     };
     let values = &evaluation.continuation.registers.values;
+    if opponent.is_some_and(|opponent| {
+        let value = values
+            .get(usize::from(opponent.index))
+            .and_then(Option::as_ref);
+        !matches!(value, Some(EvaluationValue::Player(player)) if Some(*player) == request.opponent)
+    }) {
+        return Err(EngineFault::InvalidInFlightCursor);
+    }
     if !evaluation.continuation.cursor.frames.is_empty()
         || values
             .get(usize::from(player.index))
@@ -524,6 +535,7 @@ pub(crate) mod tests {
             clash_replenished_work: 0,
             completed_vote: None,
             entry_copy_answers: Vec::new(),
+            awaits_discard_placement: false,
             continuation: EvaluationContinuation::new(&program, Vec::new(), 0, 1).unwrap(),
             requests: [EvaluationRequest::Clash(ClashInstruction {
                 controller: PlayerId(1),

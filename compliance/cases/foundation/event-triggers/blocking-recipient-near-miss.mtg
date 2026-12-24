@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.event_triggers.blocking_recipient_near_miss";
+case = "Damage that a blocker deals to an attacker is not damage to a blocking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-triggers", "combat", "trigger", "counterexample", "persistence:event-triggers-blocking-recipient-near-miss"];
+covers = ["509.1g", "510.2", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  card oracle "75c81ce4-ca1d-464a-bb39-e568f8ebf71f" as $beast { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  A block [$beast -> $attacker];
+  checkpoint;
+  B pass priority; A pass priority;
+}

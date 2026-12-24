@@ -1,0 +1,24 @@
+compliance = 3;
+id = "node.tap_state.ability";
+case = "A single-target activated ability untaps across checkpoint";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tap", "boundary:recipient-root-order"];
+covers = ["701.21a", "701.21b", "608.2b"];
+definitions {
+  card @source { name = "Generic Tap Source"; types = [creature]; power = 2; toughness = 2; oracle_text = "{0}: You may tap or untap target artifact, creature, or land."; }
+  card @target { name = "Generic Tapped Target"; types = [creature]; power = 2; toughness = 2; }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @target as $target { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+actions {
+  A activate $source ability printed 1 targeting $target;
+  checkpoint;
+  A choose for $source choice 0 = untap;
+  checkpoint;
+}

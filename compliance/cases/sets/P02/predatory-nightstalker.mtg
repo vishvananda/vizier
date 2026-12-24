@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.P02.predatory-nightstalker";
+case = "Predatory Nightstalker may make the target opponent sacrifice a creature of their choice, and a second one may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:P02", "Predatory Nightstalker"];
+covers = ["603.6a", "701.21a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "9d2ad65f-fba0-45e9-a5e6-bec63a9db979" as $n1 { owner = A; zone = hand; }
+  card oracle "9d2ad65f-fba0-45e9-a5e6-bec63a9db979" as $n2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $n1;
+  A choose for $n1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $n1 choice 0 = true;
+  B choose for $n1 choice 0 = [$b1];
+  A cast $n2;
+  A choose for $n2 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $n2 choice 0 = false;
+}

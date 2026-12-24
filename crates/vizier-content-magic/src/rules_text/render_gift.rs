@@ -225,11 +225,8 @@ pub(crate) mod tests {
     use super::*;
 
     pub(crate) fn gift_text_retains_the_parameter_and_delivery_boundary() {
-        let mut catalog = crate::load_cardpack(include_bytes!(
-            "../../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let mut catalog = crate::test_packs::supported().catalog;
+        let first = catalog.faces.indices().next().unwrap();
         let creature = catalog.registries.card_types.id_for("Creature").unwrap();
         let instant = catalog.registries.card_types.id_for("Instant").unwrap();
         for kind in [
@@ -244,7 +241,7 @@ pub(crate) mod tests {
                 (creature, "when it enters"),
                 (instant, "before its other effects"),
             ] {
-                let face = &mut catalog.faces[0];
+                let face = &mut catalog.faces[first];
                 face.gift = Some(kind);
                 face.type_line.card_types = [card_type].into();
                 let face = face.clone();
@@ -263,9 +260,9 @@ pub(crate) mod tests {
                 );
             }
         }
-        catalog.faces[0].gift = None;
+        catalog.faces[first].gift = None;
         assert_eq!(
-            block(&catalog, &catalog.faces[0], ReminderPolicy::None),
+            block(&catalog, &catalog.faces[first], ReminderPolicy::None),
             None
         );
     }

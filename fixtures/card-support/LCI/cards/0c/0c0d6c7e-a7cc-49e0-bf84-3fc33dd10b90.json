@@ -6,8 +6,14 @@
     "228",
     "385"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.sequence_decisions.explore_twice_keeps_the_card"
+  ],
+  "set_cases": [
+    "set.LCI.deepfathom-echo",
+    "set.LCI.deepfathom-echo-land"
+  ]
 }

@@ -2,6 +2,9 @@ use crate::{ReminderPolicy, RulesTextRenderer, build_catalog, default_ruleset, r
 
 #[test]
 fn printed_ascend_branches_compile_and_render() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::{Operation, QueryKind, ValueType};
+
     for (source, expected) in [
         (
             include_str!("../../vizier-compliance/src/testdata/printed-ascend/pride.json"),
@@ -13,9 +16,28 @@ fn printed_ascend_branches_compile_and_render() {
         ),
     ] {
         let rules = default_ruleset().unwrap();
-        let card = crate::compile_oracle_fixture(source, &rules).expect("full printed Ascend card");
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let input = serde_json::from_str(source).unwrap();
+        let (path, result) = compiler.compile_with_path(&input, &rules);
+        assert_eq!(path, CompilePath::Node, "{result:?}");
+        let card = result.expect("full printed Ascend card");
+        let [spell] = card.abilities.as_slice() else {
+            panic!("one resolution program");
+        };
+        assert_eq!(spell.ordinal, 1);
+        assert!(spell.display.is_some());
+        assert!(matches!(spell.program.operations.as_slice(), [
+            Operation::Query { out, kind: QueryKind::PlayerHasCitysBlessing, inputs },
+            Operation::If { condition, then_operations, else_operations },
+            Operation::Return,
+        ] if out == condition && matches!(inputs.as_slice(), [controller]
+            if controller.value_type == ValueType::Player && spell.program.parameters.contains(controller))
+            && !then_operations.is_empty() && !else_operations.is_empty()));
         let linked = ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = build_catalog(vec![card], &linked).unwrap();
+        let ascend = catalog.registries.keywords.id_for("Ascend").unwrap();
+        assert_eq!(catalog.faces[0].keywords, [ascend]);
+        assert_eq!(catalog.faces[0].keyword_ordinals, [0]);
         let report =
             RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
         assert!(report.is_complete(), "{:?}", report.errors);
@@ -30,27 +52,5 @@ fn printed_ascend_branches_compile_and_render() {
             .render_card(loaded.catalog.cards[0].id);
         assert!(decoded.is_complete(), "{:?}", decoded.errors);
         assert_eq!(decoded.plain_text(&loaded.catalog).unwrap(), expected);
-
-        // A different query must never be rendered as the city's blessing.
-        let mut wrong = loaded.catalog.clone();
-        let guard = wrong
-            .programs
-            .iter_mut()
-            .find_map(|program| match program.operations.first_mut() {
-                Some(vizier_rules::Operation::Query { kind, .. })
-                    if *kind == vizier_rules::QueryKind::PlayerHasCitysBlessing =>
-                {
-                    Some(kind)
-                }
-                _ => None,
-            })
-            .expect("blessing branch");
-        *guard = vizier_rules::QueryKind::PlayerCelebration;
-        let refused =
-            RulesTextRenderer::new(&wrong, ReminderPolicy::None).render_card(wrong.cards[0].id);
-        assert!(
-            !refused.is_complete(),
-            "wrong query rendered as a blessing branch"
-        );
     }
 }

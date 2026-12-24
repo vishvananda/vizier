@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C13.walker-of-the-grove";
+case = "An evoked Walker of the Grove is sacrificed and leaves a 4/4 green Elemental token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Walker of the Grove"];
+covers = ["702.74a", "603.6c", "111.3", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "02d69413-e040-46b1-8f58-69bde666329d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

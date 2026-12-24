@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALA.bloodpyre-elemental-four";
+case = "Sacrificing Bloodpyre Elemental deals four damage to the target creature only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Bloodpyre Elemental"];
+covers = ["602.2b", "701.21a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c683855-f32e-42f9-8681-c3335d5eaf79" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "498707db-258f-423a-9ff6-9e294fce84d6" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "498707db-258f-423a-9ff6-9e294fce84d6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $target;
+}

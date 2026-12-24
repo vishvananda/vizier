@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$top.zone = B.hand;
+$under.zone = B.library;
+$mine.zone = A.library;
+B.cards_drawn = 1;
+A.cards_drawn = 0;
+A.mana[0].amount = absent;
+stack.objects = [];

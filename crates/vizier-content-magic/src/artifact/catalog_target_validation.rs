@@ -42,6 +42,220 @@ pub(super) fn validate_target_predicate_preserving_subtype_order(
     )
 }
 
+/// Each count of a target predicate names a program that only reads the game
+/// (rules 601.2c and 608.2b).
+pub(super) fn validate_target_counts(
+    catalog: &super::DefinitionCatalog,
+    targets: &[super::TargetGroupDefinition],
+) -> Result<(), ArtifactError> {
+    for target in targets {
+        let mut predicate = &target.predicate;
+        // The inputs that the wrappers of the group read.
+        let mut group_inputs = Vec::new();
+        loop {
+            match predicate {
+                TargetPredicate::UpToCount { count, inner } => {
+                    group_inputs.push(count);
+                    predicate = inner;
+                }
+                TargetPredicate::Related { relation, inner } => {
+                    group_inputs.extend(relation.input());
+                    predicate = inner;
+                }
+                TargetPredicate::SameController(inner) | TargetPredicate::SameOwner(inner) => {
+                    predicate = inner;
+                }
+                _ => break,
+            }
+        }
+        if let TargetPredicate::PlayerHolding { program } = predicate
+            && !catalog.program(*program).is_some_and(tests_a_player)
+        {
+            return Err(ArtifactError::InvalidReference);
+        }
+        let inputs: &[crate::TargetPredicateInput] =
+            if let TargetPredicate::ObjectMatching { inputs, .. } = predicate {
+                inputs
+            } else if let TargetPredicate::StackObject(crate::StackObjectTarget {
+                matching: Some(matching),
+                ..
+            }) = predicate
+            {
+                &matching.inputs
+            } else {
+                &[]
+            };
+        for input in group_inputs.into_iter().chain(inputs) {
+            if let crate::TargetPredicateInput::Counted { program, .. } = input
+                && !catalog
+                    .program(*program)
+                    .is_some_and(crate::guards_declared_rule)
+            {
+                return Err(ArtifactError::InvalidReference);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// A test of a target player reads the source, the controller and the
+/// player, and it changes nothing.
+fn tests_a_player(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ProgramKind, ValueType};
+    let parameters = program
+        .parameters
+        .iter()
+        .map(|parameter| parameter.value_type)
+        .eq([ValueType::Object, ValueType::Player, ValueType::Player]);
+    program.kind == ProgramKind::TriggerCondition && program.captures.is_empty() && parameters
+}
+
+/// Admit an object predicate the engine evaluates for a target. It reads
+/// each input by position with the input's type, names registered subtypes,
+/// and uses only supertypes, keywords and colors the evaluator knows.
+/// The two predicates of one target over two kinds. An empty conjunction
+/// accepts every object of its kind, and an input can belong to one kind
+/// alone, so the two are checked as one predicate.
+fn validate_two_kinds(
+    spell: &vizier_rules::ObjectPredicate,
+    permanent: &vizier_rules::ObjectPredicate,
+    inputs: &[crate::TargetPredicateInput],
+    subtype_count: usize,
+) -> Result<(), ArtifactError> {
+    use vizier_rules::ObjectPredicate;
+    let every = ObjectPredicate::All(Vec::new());
+    let members = [spell, permanent]
+        .into_iter()
+        .filter(|predicate| **predicate != every)
+        .cloned()
+        .collect::<Vec<_>>();
+    if members.is_empty() {
+        return if inputs.is_empty() {
+            Ok(())
+        } else {
+            Err(ArtifactError::InvalidReference)
+        };
+    }
+    validate_matching_predicate(&ObjectPredicate::All(members), inputs, subtype_count)
+}
+
+pub(crate) fn validate_matching_predicate(
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[crate::TargetPredicateInput],
+    subtype_count: usize,
+) -> Result<(), ArtifactError> {
+    use vizier_rules::ObjectPredicate;
+    let types = inputs
+        .iter()
+        .map(|input| match input {
+            crate::TargetPredicateInput::Source | crate::TargetPredicateInput::SourceSuccessor => {
+                Ok(vizier_rules::ValueType::Object)
+            }
+            crate::TargetPredicateInput::Controller
+            | crate::TargetPredicateInput::EventPlayer
+            | crate::TargetPredicateInput::DefendingPlayer
+            | crate::TargetPredicateInput::ActivePlayer => Ok(vizier_rules::ValueType::Player),
+            crate::TargetPredicateInput::EventAmount
+            | crate::TargetPredicateInput::EventObject(_) => Ok(vizier_rules::ValueType::Int),
+            crate::TargetPredicateInput::Subtype(subtype) => {
+                require_ids(std::slice::from_ref(subtype), subtype_count)
+                    .map(|()| vizier_rules::ValueType::Subtype)
+            }
+            // The program of a count is checked with its ability.
+            crate::TargetPredicateInput::ChosenX | crate::TargetPredicateInput::Counted { .. } => {
+                Ok(vizier_rules::ValueType::Int)
+            }
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    vizier_rules::verify_predicate_inputs(predicate, &types)
+        .map_err(|_| ArtifactError::InvalidReference)?;
+    let mut known = true;
+    predicate.visit(&mut |node| {
+        known &= match node {
+            ObjectPredicate::Supertype(tag) => crate::Supertype::from_runtime_tag(*tag).is_some(),
+            ObjectPredicate::Keyword(tag) => {
+                crate::GrantedKeyword::from_runtime_tag(*tag).is_some()
+            }
+            // A target predicate has no register of a chosen color.
+            ObjectPredicate::HasColorInput(_) | ObjectPredicate::HasCardNameInput(_) => false,
+            ObjectPredicate::Colors(mask) => mask & !0b1_1111 == 0,
+            ObjectPredicate::All(_)
+            | ObjectPredicate::Any(_)
+            | ObjectPredicate::Not(_)
+            | ObjectPredicate::CardTypes(_)
+            | ObjectPredicate::Subtype(_)
+            | ObjectPredicate::Colorless
+            | ObjectPredicate::ControlledBy(_)
+            | ObjectPredicate::ControlledByOpponentOf(_)
+            | ObjectPredicate::SameObject(_)
+            | ObjectPredicate::OwnedBy(_) | ObjectPredicate::OwnedByOpponentOf(_)
+            | ObjectPredicate::Token
+            | ObjectPredicate::Tapped
+            | ObjectPredicate::Attacking
+            | ObjectPredicate::Modified
+            | ObjectPredicate::HasCounter
+            | ObjectPredicate::CounterCount { .. }
+            | ObjectPredicate::Compare { .. }
+            // Its input is a computed value, as the input types state.
+            | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::State(_)
+            | ObjectPredicate::ChosenBySource { .. }
+            | ObjectPredicate::AttachedTo(_)
+            // The verifier admits only the form that compares with one
+            // object: a target predicate has no set input.
+            | ObjectPredicate::KeywordFamily(_)
+            | ObjectPredicate::AttackingPlayer { .. }
+            | ObjectPredicate::InSet { .. }
+            | ObjectPredicate::AttachedToPlayer { .. }
+            | ObjectPredicate::HasAttached(_)
+            | ObjectPredicate::InBlockWith { .. }
+            | ObjectPredicate::PairedWith(_)
+            | ObjectPredicate::ManaSpentFrom { .. }
+            // The engine reads the targets and the cast record of a spell.
+            | ObjectPredicate::TargetsPermanent(_)
+            | ObjectPredicate::TargetsPlayer(_)
+            | ObjectPredicate::OnStack(_)
+            | ObjectPredicate::AbilityOf(_)
+            | ObjectPredicate::CastFrom { .. }
+            | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::DamagedPlayerThisTurn(_)
+            | ObjectPredicate::NonManaActivatedAbility
+            | ObjectPredicate::HasBasicLandType
+            | ObjectPredicate::BlockRelation { .. }
+            | ObjectPredicate::Shares { .. }
+            // The evaluator resolves a card name for one object as it does
+            // for a selection.
+            | ObjectPredicate::CardName(_)
+            | ObjectPredicate::CardProperty(_)
+            | ObjectPredicate::Blocking => true,
+        };
+    });
+    if known && !negates_chosen_x(predicate, inputs, false) {
+        Ok(())
+    } else {
+        Err(ArtifactError::InvalidReference)
+    }
+}
+
+/// Before X is chosen the engine accepts every candidate of a comparison with
+/// it, so no negation can enclose one.
+fn negates_chosen_x(
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[crate::TargetPredicateInput],
+    negated: bool,
+) -> bool {
+    use vizier_rules::ObjectPredicate;
+    if let ObjectPredicate::CompareInput { input, .. } = predicate {
+        return negated
+            && inputs.get(usize::from(*input)) == Some(&crate::TargetPredicateInput::ChosenX);
+    }
+    let negated = negated != matches!(predicate, ObjectPredicate::Not(_));
+    predicate
+        .children()
+        .iter()
+        .any(|child| negates_chosen_x(child, inputs, negated))
+}
+
 fn validate_target_predicate_order(
     predicate: &TargetPredicate,
     card_type_count: usize,
@@ -50,6 +264,8 @@ fn validate_target_predicate_order(
     supertype_count: usize,
     require_subtype_order: bool,
 ) -> Result<(), ArtifactError> {
+    // What a group states about its targets together names nothing.
+    let predicate = predicate.individual();
     let (card_types, require_nonempty) = if let Some(types) =
         zone_characteristics::card_types(predicate, subtype_count)
     {
@@ -128,6 +344,30 @@ fn validate_target_predicate_order(
             | TargetPredicate::PermanentAttachedToTypesByController {
                 attached_to_types, ..
             } => (Some(attached_to_types), true),
+            TargetPredicate::ObjectMatching {
+                predicate, inputs, ..
+            } => {
+                validate_matching_predicate(predicate, inputs, subtype_count)?;
+                (None, false)
+            }
+            TargetPredicate::SpellOrPermanentMatching {
+                spell,
+                permanent,
+                inputs,
+            } => {
+                validate_two_kinds(spell, permanent, inputs, subtype_count)?;
+                (None, false)
+            }
+            TargetPredicate::StackObject(filter) => {
+                if let Some(matching) = &filter.matching {
+                    validate_matching_predicate(
+                        &matching.predicate,
+                        &matching.inputs,
+                        subtype_count,
+                    )?;
+                }
+                (None, false)
+            }
             _ => (None, false),
         }
     };
@@ -232,7 +472,10 @@ fn validate_target_predicate_order(
         return Err(ArtifactError::InvalidReference);
     }
     if let TargetPredicate::ObjectNumericComparison(comparison) = predicate
-        && matches!(comparison.value, crate::TargetNumericValue::Counter(_))
+        && matches!(
+            comparison.value,
+            crate::TargetNumericValue::Counter(_) | crate::TargetNumericValue::Toughness
+        )
         && comparison.role != crate::TargetObjectRole::Permanent
     {
         return Err(ArtifactError::InvalidReference);

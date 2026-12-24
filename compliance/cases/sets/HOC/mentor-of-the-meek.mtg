@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.HOC.mentor-of-the-meek";
+case = "Paying one draws a card for a small creature, declining draws none, other creatures do not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Mentor of the Meek"];
+covers = ["603.6a", "603.12", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 2, red: 1, colorless: 6 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "b9f4f96b-6e54-4fe6-8df7-623e0fc72409" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new2 { owner = A; zone = hand; }
+  card oracle "b92fc9c1-7264-4894-90b8-a193039489c5" as $big { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+  A payment auto;
+  A cast $new2;
+  A payment cancel;
+  A cast $big;
+  A pass priority;
+  B cast $raise;
+}

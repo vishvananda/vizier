@@ -44,6 +44,7 @@ pub(super) fn decode(
             | vizier_magic::ManaPaymentChoice::Pay(_)
             | vizier_magic::ManaPaymentChoice::AutoPay { .. }
             | vizier_magic::ManaPaymentChoice::Kick
+            | vizier_magic::ManaPaymentChoice::KickSecond
             | vizier_magic::ManaPaymentChoice::Bargain
             | vizier_magic::ManaPaymentChoice::Buyback
             | vizier_magic::ManaPaymentChoice::Splice { .. }

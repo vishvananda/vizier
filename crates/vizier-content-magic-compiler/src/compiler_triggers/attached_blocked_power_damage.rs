@@ -1,51 +1,5 @@
-use crate::{
-    AbilityAst, EffectSpec, SourceTapCondition, TargetChooser, TargetSpec, TargetSpecPredicate,
-    TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerSubject,
-};
-
-pub(crate) fn attached_blocked_power_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::trigger_ast_with_targets(
-            TriggerSpec {
-                event: TriggerEventKind::BecomesBlocked,
-                step: None,
-                source_tap_condition: SourceTapCondition::Any,
-                additional_events: Vec::new(),
-                activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-                activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-                observation_condition: None,
-                intervening_condition: None,
-                from_zone: None,
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                object_filter: None,
-                controller_scope: TriggerControllerScope::Any,
-                exclude_source: false,
-                subject: TriggerSubject::AttachedObject,
-                resolution_payment: None,
-                resolution_sacrifice: None,
-            },
-            vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 1,
-                maximum: 1,
-                predicate: TargetSpecPredicate::PermanentTypes(vec![
-                    crate::PermanentType::Creature,
-                ]),
-                distinct: true,
-                chooser: TargetChooser::AbilityController,
-            }],
-            vec![EffectSpec::DealPowerDamageToTargetAndPreventCombatDamage],
-        ),
-        "trigger.attached_blocked_power_damage",
-        "trigger.attached_blocked_power_damage",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
-
     const CLAUSE: &str = "Whenever enchanted creature becomes blocked, you may have it deal damage equal to its power to target creature. If you do, the first creature assigns no combat damage this turn.";
 
     pub(crate) fn laccolith_rig_compiles_and_renders_the_complete_trigger() {
@@ -55,31 +9,14 @@ pub(crate) mod tests {
             .unwrap_or_else(|error| panic!("Laccolith Rig should compile: {error:?}"));
         assert_eq!(compiled.abilities.len(), 2);
         let ability = &compiled.abilities[1];
-        let AbilityAst::TriggeredEffects {
-            trigger,
-            targets,
-            effects,
-            ..
-        } = &ability.ast
-        else {
-            panic!("triggered effects");
-        };
-        assert_eq!(trigger.event, TriggerEventKind::BecomesBlocked);
-        assert_eq!(trigger.subject, TriggerSubject::AttachedObject);
-        assert_eq!(trigger.controller_scope, TriggerControllerScope::Any);
-        assert_eq!(targets.len(), 1);
-        assert_eq!(targets[0].minimum, 1);
-        assert_eq!(targets[0].maximum, 1);
-        assert_eq!(
-            targets[0].predicate,
-            TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature])
-        );
-        assert_eq!(
-            effects.as_slice(),
-            [EffectSpec::DealPowerDamageToTargetAndPreventCombatDamage]
-        );
-        assert_eq!(ability.mechanic_id, "trigger.attached_blocked_power_damage");
-        assert_eq!(ability.syntax_form, "trigger.attached_blocked_power_damage");
+        assert!(ability.display.is_some());
+        let trigger = ability.spec.trigger.as_ref().expect("blocked trigger");
+        assert_eq!(trigger.event, crate::TriggerEventKind::BecomesBlocked);
+        assert_eq!(trigger.subject, crate::TriggerSubject::AttachedObject);
+        assert_eq!(trigger.controller_scope, crate::TriggerControllerScope::Any);
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert_eq!(ability.spec.targets[0].minimum, 1);
+        assert_eq!(ability.spec.targets[0].maximum, 1);
         let compiled = vec![compiled];
         let evidence = crate::draft_evidence(&compiled).expect("Laccolith Rig evidence");
         let artifact = crate::compile_oracle_fixture_artifact(source, &evidence)

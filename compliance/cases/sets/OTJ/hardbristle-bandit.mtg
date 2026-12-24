@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.OTJ.hardbristle-bandit";
+case = "Five Bandits make one mana of each of the five colors and stay tapped without a crime";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hardbristle Bandit"];
+covers = ["605.1a", "605.3b", "106.1b", "700.13"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $h2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $h3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $h4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "116eea43-4235-4608-8c6a-599e860ae2f1" as $h5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $w { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $u { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $b { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; }
+}
+
+actions {
+  A cast $w choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $u;
+  A choose for $u choice 0 = [];
+  A cast $b;
+  A cast $r targeting A;
+  A cast $g;
+}

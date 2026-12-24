@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.tests_i.interface_ace_other_turn";
+case = "Interface Ace stays tapped when it becomes tapped on the opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tests-i", "boundary:recipient-root-order", "foundation:5"];
+covers = ["603.2", "603.2e", "702.122a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "c4272676-a38a-4b23-988e-9cdb2feb46c1" as $ace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $copter ability printed 3 choosing { sacrifice = $ace; };
+}

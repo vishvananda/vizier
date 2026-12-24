@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKC.tangletrove-kelp-their-turn";
+case = "At the combat of the opponent your other Clues also become 6/6 creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Tangletrove Kelp"];
+covers = ["603.2", "507.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d7d9404-cad6-4c1a-bd47-7a31ebb2791c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "49c0aac5-d650-4ada-a194-3bf77f104bc1" as $note { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

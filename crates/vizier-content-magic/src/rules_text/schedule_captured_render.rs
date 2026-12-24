@@ -61,7 +61,7 @@ pub(super) fn render_related_combat_destroy(
         .and_then(|id| catalog.program(id))
         .ok_or(invalid("related-combat linked resolution"))?;
     let linked_decoder = ProgramDecoder::new(linked_program)?;
-    if !linked_decoder.destroy_related_objects(ObjectRelationKind::CombatOpponent)? {
+    if !linked_decoder.destroy_related_objects(ObjectRelationKind::CombatOpponentThisTurn)? {
         return Err(invalid("regenerable related-combat destruction"));
     }
     let mut output = TokenBuilder::default();
@@ -326,8 +326,15 @@ fn append_rule_immediate(
         | CapturedRuleKind::PlayerLifeTotalLocked
         | CapturedRuleKind::PlayerProtectionFromEverything
         | CapturedRuleKind::Goad
-        | CapturedRuleKind::BlockSourceIfAble
-        | CapturedRuleKind::Detain => {
+        | CapturedRuleKind::Detain
+        | CapturedRuleKind::MustBeBlockedIfAble
+        | CapturedRuleKind::MustBeBlockedByAllAble
+        | CapturedRuleKind::BlockIfAble
+        | CapturedRuleKind::ExileDyingCreatures
+        | CapturedRuleKind::ExileDyingOpposingCreatures
+        | CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying
+        | CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard
+        | CapturedRuleKind::LastingGoad => {
             return Err(invalid("unsupported captured rule rendering"));
         }
         CapturedRuleKind::ControlBlockers => return Err(invalid("schedule.captured_rule")),

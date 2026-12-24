@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BFZ.ruin-processor";
+case = "The first cast declines; the second puts the opponent's exiled card into the graveyard and gains five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Ruin Processor"];
+covers = ["603.2", "118.12", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 14 };
+  mana B = {};
+  card oracle "1cf82e44-99dd-48d3-a272-8df9835ebc0d" as $first { owner = A; zone = hand; }
+  card oracle "1cf82e44-99dd-48d3-a272-8df9835ebc0d" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  A pass priority; B pass priority;
+  A cast $second hold;
+  A pass priority; B pass priority;
+  A choose for $second choice 0 = [$theirs];
+  A pass priority; B pass priority;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "228"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.player_loop.life_from_own_creatures"
+  ],
+  "set_cases": [
+    "set.RNA.revival",
+    "set.RNA.revival-four",
+    "set.RNA.revival-revenge",
+    "set.RNA.revival-theirs"
+  ]
 }

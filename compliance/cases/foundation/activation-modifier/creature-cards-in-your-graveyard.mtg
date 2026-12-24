@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.activation_modifier.creature_cards_in_your_graveyard";
+case = "Battlefield Butcher counts only the creature cards in its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "activation-modifier", "persistence:activation-modifier-creature-cards-in-your-graveyard"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2978ba77-c0ce-4411-99c7-ef05dd602c8d" as $butcher { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $butcher ability printed 1 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

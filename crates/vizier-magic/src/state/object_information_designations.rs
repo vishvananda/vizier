@@ -11,6 +11,7 @@ pub(super) fn freeze_self_lifetimes(snapshot: &mut LastKnownState) {
                 source: reference, ..
             }
             | Duration::WhileSource(reference)
+            | Duration::WhileSourceControlled(reference)
             | Duration::WhileSourceRemainsTapped {
                 source: reference, ..
             } => {
@@ -19,6 +20,7 @@ pub(super) fn freeze_self_lifetimes(snapshot: &mut LastKnownState) {
                 }
             }
             Duration::Permanent
+            | Duration::DuringNextTurn { .. }
             | Duration::UntilEndOfTurn(_)
             | Duration::UntilEndOfCombat(_)
             | Duration::UntilNextTurn { .. }

@@ -6,51 +6,20 @@ use crate::state::{
     EffectKind, ObjectReference, ObjectRole, RuleTag, RulesSource, StepKind, ZoneKind,
 };
 use vizier_content_magic::{BasicLandType, CounterKind};
-use vizier_content_magic_compiler::{
-    AbilityAst, CardCompilerInput, EffectSpec, TargetSpecPredicate,
-};
+use vizier_content_magic_compiler::CardCompilerInput;
 use vizier_core::{MatchId, ObjectId, PlayerId};
 
 const MARKER: &str = "00000000-0000-4000-8000-000000000952";
 
 fn board(counter: CounterKind, land: BasicLandType) -> (MagicEngine, Driver, ObjectId, ObjectId) {
+    let counter_article = counter.source_article();
+    let counter = counter.source_name();
+    let land = land.oracle_name();
+    let land_article = if land == "Island" { "an" } else { "a" };
     let row = format!(
-        r#"{{"oracle_id":"{MARKER}","name":"Generic Land Marker","layout":"normal","mana_cost":"{{0}}","type_line":"Artifact","oracle_text":"{{0}}: Put a mire counter on target non-Swamp land. That land is a Swamp for as long as it has a mire counter on it. Activate only during your upkeep.\nWhen this artifact is put into a graveyard from the battlefield, at the beginning of each of your upkeeps for the rest of the game, remove all mire counters from a land that a mire counter was put onto with this artifact but that a mire counter has not been removed from with this artifact."}}"#
+        r#"{{"oracle_id":"{MARKER}","name":"Generic Land Marker","layout":"normal","mana_cost":"{{0}}","type_line":"Artifact","oracle_text":"{{0}}: Put {counter_article}{counter} counter on target non-{land} land. That land is {land_article} {land} for as long as it has {counter_article}{counter} counter on it. Activate only during your upkeep.\nWhen this artifact is put into a graveyard from the battlefield, at the beginning of each of your upkeeps for the rest of the game, remove all {counter} counters from a land that {counter_article}{counter} counter was put onto with this artifact but that {counter_article}{counter} counter has not been removed from with this artifact."}}"#
     );
-    let marker = test_support::structured_fixture_input(&row, |_, abilities| {
-        let [activation, cleanup] = abilities else {
-            panic!("land marker abilities");
-        };
-        let AbilityAst::ActivatedEffects {
-            targets, effects, ..
-        } = &mut activation.ast
-        else {
-            panic!("land marker activation");
-        };
-        let TargetSpecPredicate::PermanentCharacteristics {
-            excluded_subtypes, ..
-        } = &mut targets[0].predicate
-        else {
-            panic!("land marker target");
-        };
-        *excluded_subtypes = vec![land.oracle_name().to_owned()];
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::PutCounterSetBasicLandType { .. }]
-        ));
-        *effects = vec![EffectSpec::PutCounterSetBasicLandType {
-            counter,
-            land_type: land,
-        }];
-        let AbilityAst::TriggeredEffects { effects, .. } = &mut cleanup.ast else {
-            panic!("land marker cleanup trigger");
-        };
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::ArmCounterCleanup { .. }]
-        ));
-        *effects = vec![EffectSpec::ArmCounterCleanup { counter }];
-    });
+    let marker = CardCompilerInput::Oracle(serde_json::from_str(&row).unwrap());
     let basics = ["Swamp", "Island"].into_iter().enumerate().map(|(i, name)| {
         let id = 953 + i;
         format!(r#"{{"oracle_id":"00000000-0000-4000-8000-{id:012}","name":"{name}","layout":"normal","type_line":"Basic Land — {name}","oracle_text":""}}"#)
@@ -101,6 +70,17 @@ fn activate(
     source: ObjectId,
     target: ObjectId,
 ) -> crate::state::StackAbilityState {
+    let ability = start_placement(engine, driver, source, target);
+    driver.resolve(engine);
+    ability
+}
+
+fn start_placement(
+    engine: &mut MagicEngine,
+    driver: &mut Driver,
+    source: ObjectId,
+    target: ObjectId,
+) -> crate::state::StackAbilityState {
     let ordinal = engine
         .pack
         .activated_ability_definitions(engine.card_definition(source).unwrap())[0]
@@ -134,9 +114,57 @@ fn activate(
     else {
         panic!("activated ability");
     };
-    let ability = ability.as_ref().clone();
-    driver.resolve(engine);
-    ability
+    ability.as_ref().clone()
+}
+
+#[test]
+fn marked_land_registers_before_the_first_placement_resolves() {
+    let (mut engine, mut driver, source, target) = board(CounterKind::Mire, BasicLandType::Swamp);
+    let placement = start_placement(&mut engine, &mut driver, source, target);
+    test_support::move_to_zone(
+        &mut engine,
+        source,
+        ZoneKind::Graveyard,
+        Some(PlayerId(1)),
+        ObjectRole::ZoneCard,
+        900,
+    );
+    driver.resolve(&mut engine);
+    let registration = |engine: &MagicEngine| {
+        engine.state.active_effects().find_map(|(_,effect)|{
+        matches!(&effect.kind,EffectKind::DelayedTrigger(delayed) if delayed.event_kind==super::marked_land::COUNTER_CLEANUP_UPKEEP).then_some(effect.captured.len())
+    })
+    };
+    assert_eq!(registration(&engine), Some(1));
+    driver.resolve(&mut engine);
+    assert_eq!(registration(&engine), Some(2));
+    assert_type(&engine, target, BasicLandType::Swamp);
+    driver.finish_turn(&mut engine);
+    driver.finish_turn(&mut engine);
+    driver.pass_holder(&mut engine);
+    let outcome = driver.pass_holder(&mut engine);
+    let MagicOutcome::SuspendedObjectChoice(choice) = outcome else {
+        panic!("missing delayed choice {outcome:?}");
+    };
+    driver.commit(&mut engine, PlayerId(1), choice.choose(target).unwrap());
+    assert_eq!(registration(&engine), Some(1));
+    assert_type(&engine, target, BasicLandType::Mountain);
+    // Placement history must outlive the first real removal.
+    let mut ids = engine.state.effects().next_ids(2).unwrap().into_iter();
+    let events = super::marked_land::mark_mutations(
+        &engine,
+        &mut ids,
+        &placement,
+        &crate::state::TargetRef::Object(target),
+        CounterKind::Mire,
+        BasicLandType::Swamp,
+    )
+    .unwrap();
+    assert!(
+        !events
+            .iter()
+            .any(|event| matches!(event, crate::state::MagicEventKind::EffectChanged { .. }))
+    );
 }
 
 fn assert_type(engine: &MagicEngine, target: ObjectId, land: BasicLandType) {
@@ -304,6 +332,37 @@ fn marked_land_cleanup_survives_source_departure_and_uses_typed_counter() {
             cleanup_lifecycle(counter, land, mixed);
         }
     }
+}
+
+#[test]
+fn marked_land_zero_counter_choice_remains_eligible_next_upkeep() {
+    let (mut engine, mut driver, target) =
+        pending_cleanup(CounterKind::Mire, BasicLandType::Swamp, false);
+    change(&mut engine, &mut driver, target, CounterKind::Mire, -1);
+    driver.pass_holder(&mut engine);
+    let outcome = driver.pass_holder(&mut engine);
+    let MagicOutcome::SuspendedObjectChoice(decision) = outcome else {
+        panic!("cleanup choice: {outcome:?}");
+    };
+    driver.commit(&mut engine, PlayerId(1), decision.choose(target).unwrap());
+    change(&mut engine, &mut driver, target, CounterKind::Mire, 1);
+    driver.finish_turn(&mut engine);
+    driver.finish_turn(&mut engine);
+    driver.pass_holder(&mut engine);
+    let outcome = driver.pass_holder(&mut engine);
+    let MagicOutcome::SuspendedObjectChoice(decision) = outcome else {
+        panic!("recurring cleanup choice: {outcome:?}");
+    };
+    driver.commit(&mut engine, PlayerId(1), decision.choose(target).unwrap());
+    assert!(
+        !engine
+            .state
+            .objects()
+            .get(target)
+            .unwrap()
+            .counters
+            .contains_key(&source_counter::kind_id(CounterKind::Mire))
+    );
 }
 
 #[test]

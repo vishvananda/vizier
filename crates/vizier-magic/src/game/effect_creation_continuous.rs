@@ -32,6 +32,11 @@ pub(super) fn continuous_effect_count(
         if mana_marker_active && mana_marker.is_none() {
             continue;
         }
+        if let Some(creation) = creation_marker(&operation)
+            && !captures.iter().any(|capture| capture.tag == creation)
+        {
+            continue;
+        }
         if let Some(marker) = mana_marker
             && !captures.iter().any(|capture| capture.tag == marker)
         {
@@ -70,6 +75,20 @@ pub(super) fn mana_production_marker(
     }
 }
 
+/// The capture that a creation wrote for a contribution that names no object.
+/// Another creation of the same ability does not write it.
+pub(super) fn creation_marker(operation: &vizier_content_magic::StaticOperation) -> Option<u16> {
+    if let vizier_content_magic::StaticOperation::RuleMatching {
+        creation_capture, ..
+    }
+    | vizier_content_magic::StaticOperation::PlayerRule { creation_capture } = operation
+    {
+        Some(*creation_capture)
+    } else {
+        None
+    }
+}
+
 pub(super) fn mana_marker_active(
     engine: RulesQuery<'_>,
     contributions: &[vizier_content_magic::ProgramId],
@@ -103,7 +122,7 @@ pub(super) fn characteristic_target_capture(
         vizier_content_magic::StaticOperation::GrantAbility { .. }
             if targeted_grant_ability_program(program) =>
         {
-            Ok(Some(0))
+            Ok(program.captures.first().map(|capture| capture.tag))
         }
         _ => operation
             .characteristic_target_capture_for_program(program)

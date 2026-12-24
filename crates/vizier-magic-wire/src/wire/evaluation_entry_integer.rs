@@ -1,3 +1,4 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
 //! Checkpoint the operands already evaluated before an as-enters integer choice.
 use super::super::{
     WireError, decode_entity, decode_object_id, decode_player, decode_reference, decode_target,
@@ -44,6 +45,13 @@ pub(super) fn encode(value: &EntryIntegerInstruction) -> private::EvaluationEntr
             .copied()
             .map(encode_object_id)
             .collect(),
+        recorded: value
+            .recorded
+            .as_ref()
+            .map(|cards| private::EvaluationRecordedEntry {
+                entrants: cards.iter().copied().map(encode_object_id).collect(),
+            }),
+        copies_settled: value.copies_settled,
     }
 }
 pub(super) fn decode(
@@ -55,6 +63,9 @@ pub(super) fn decode(
         || value.values.iter().any(|values| values.chosen.len() > 16)
         || value.defenders.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         || value.answered.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+        || value.recorded.as_ref().is_some_and(|recorded| {
+            recorded.entrants.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+        })
     {
         return Err(super::invalid());
     }
@@ -101,6 +112,17 @@ pub(super) fn decode(
             .into_iter()
             .map(decode_object_id)
             .collect::<Result<_, _>>()?,
+        recorded: value
+            .recorded
+            .map(|recorded| {
+                recorded
+                    .entrants
+                    .into_iter()
+                    .map(decode_object_id)
+                    .collect::<Result<_, _>>()
+            })
+            .transpose()?,
+        copies_settled: value.copies_settled,
     })
 }
 pub(super) fn encode_mutation(value: &Mutation) -> private::PendingResolutionMutation {
@@ -115,6 +137,13 @@ pub(super) fn encode_mutation(value: &Mutation) -> private::PendingResolutionMut
             result.kind = 1;
             result.target = Some(encode_object_id(*target));
             result.attacking = Some(encode_attacking(entry));
+        }
+        Mutation::RevealKnowledge(events) => {
+            result.kind = 16;
+            result.events = events
+                .iter()
+                .map(super::super::event::encode_event_kind)
+                .collect();
         }
         Mutation::Events(events) => {
             result.kind = 2;
@@ -248,6 +277,17 @@ pub(super) fn decode_mutation(
             target: decode_object_id(required(value.target, "entry.target")?)?,
             entry: decode_attacking(required(value.attacking, "entry.attacking")?)?,
         },
+        16 => {
+            let events = value
+                .events
+                .into_iter()
+                .map(|event| super::super::event::decode_event_kind(event, match_id))
+                .collect::<Result<Vec<_>, _>>()?;
+            if events.is_empty() || events.iter().any(|event| {
+                !matches!(event, crate::state::MagicEventKind::ObjectKnowledgeGranted { grants, .. } if !grants.is_empty())
+            }) { return Err(super::invalid()); }
+            Mutation::RevealKnowledge(events)
+        }
         2 => Mutation::Events(
             value
                 .events

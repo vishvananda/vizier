@@ -1,0 +1,11 @@
+legal;
+$forest.tapped = true;
+$elf.tapped = true;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;
+A.mana[0].source = $forest;
+A.mana[1].kind = green;
+A.mana[1].amount = 1;
+A.mana[1].source = $elf;
+A.mana[2].amount = absent;
+stack.objects = [];

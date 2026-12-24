@@ -1,0 +1,31 @@
+compliance = 5;
+id = "node.trigger.death_opponent_discard";
+case = "Each opponent discards after Elvish Doomsayer dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "death", "multiplayer", "discard"];
+covers = ["101.4", "603.6c", "608.2c", "701.9a"];
+
+state {
+  mana A = { red: 1 };
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "5fba553e-81b9-419b-aa20-b2a7cfcd042b" as $source { owner = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $own { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_pay { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $b_keep { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $c_pay { owner = C; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $c_keep { owner = C; zone = hand; }
+}
+actions {
+  A cast $bolt targeting $source hold;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  B choose for $source choice 0 = [$b_pay];
+  checkpoint;
+  C choose for $source choice 0 = [$c_pay];
+}

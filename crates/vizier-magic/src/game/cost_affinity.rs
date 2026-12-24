@@ -34,10 +34,37 @@ impl MagicEngine {
                 });
             }
         }
+        // A spell with undaunted costs {1} less for each opponent of its
+        // caster (rule 702.125a).
+        let undaunted = self
+            .pack
+            .catalog()
+            .registries
+            .keywords
+            .id_for("Undaunted")
+            .is_some_and(|keyword| characteristics.keywords.contains(&keyword));
+        if undaunted {
+            let amount = reduce_generic_cost(requirements, self.opponent_count(caster)?, 0)?;
+            if amount > GameInt::ZERO {
+                reductions.push(AppliedCostAdjustment {
+                    source: RulesSource::Object(ObjectReference::Live(spell)),
+                    amount,
+                });
+            }
+        }
         Some(reductions)
     }
 
-    fn affinity_permanent_count(
+    pub(super) fn opponent_count(&self, player: PlayerId) -> Option<u32> {
+        let query = self.rules_query();
+        let count = query
+            .players_in_apnap_order_iter()
+            .filter(|other| query.players_are_opponents(player, *other))
+            .count();
+        u32::try_from(count).ok()
+    }
+
+    pub(super) fn affinity_permanent_count(
         &self,
         spell: ObjectId,
         caster: PlayerId,

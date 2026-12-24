@@ -5,8 +5,17 @@
   "collector_numbers": [
     "195"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.M21.portcullis-vine",
+    "set.M21.portcullis-vine-attack",
+    "set.M21.portcullis-vine-attack-legal",
+    "set.M21.portcullis-vine-nondefender",
+    "set.M21.portcullis-vine-nondefender-legal"
+  ]
 }

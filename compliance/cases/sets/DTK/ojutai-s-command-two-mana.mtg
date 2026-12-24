@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DTK.ojutai-s-command-two-mana";
+case = "Ojutai's Command returns a creature card with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Ojutai's Command"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  card oracle "c1fafe93-8fd2-44c1-a4a0-5c9ecee550cc" as $card { owner = A; zone = hand; }
+  card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$bears]; };
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.NEO.kami-of-transience";
+case = "Casting an enchantment gives Kami one counter and it tramples over a blocker, while an opponent enchantment going to their graveyard returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kami of Transience"];
+covers = ["603.2", "122.1", "702.19b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7baffe00-78a4-4675-9c74-29eb3882bd01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7baffe00-78a4-4675-9c74-29eb3882bd01" as $dead { owner = A; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $bseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $seal;
+  A pass priority;
+  B activate $bseal ability printed 1 targeting A;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$t -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$t: 1, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

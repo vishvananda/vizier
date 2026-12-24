@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BLB.huskburster-swarm-three-lands";
+case = "Three lands are one too few";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Huskburster Swarm"];
+covers = ["601.2f", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "faefb352-575c-49f7-9f7a-96f2279a077b" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1 { owner = A; zone = exile;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e2 { owner = A; zone = exile;  }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $gn { owner = A; zone = graveyard;  }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $en { owner = A; zone = exile;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bg { owner = B; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $be { owner = B; zone = exile;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+}

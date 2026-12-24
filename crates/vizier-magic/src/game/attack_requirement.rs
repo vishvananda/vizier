@@ -1,15 +1,21 @@
+#[cfg(test)]
 use std::collections::BTreeSet;
 
+#[cfg(test)]
 use vizier_core::{ObjectId, PlayerId};
 
+#[cfg(test)]
 use super::MagicEngine;
 use crate::state::RuleTag;
 
 #[path = "attack_requirements.rs"]
 mod requirements;
 
+pub(super) use requirements::AttackConditions;
+
 pub(super) const ATTACK_IF_ABLE: RuleTag = RuleTag(44);
 
+#[cfg(test)]
 pub(super) fn satisfied(
     engine: &MagicEngine,
     player: PlayerId,
@@ -20,15 +26,7 @@ pub(super) fn satisfied(
         .iter()
         .map(|object| (*object, crate::state::DefenderRef::Player(defender)))
         .collect();
-    satisfied_declarations(engine, player, &defenders)
-}
-
-pub(super) fn satisfied_declarations(
-    engine: &MagicEngine,
-    player: PlayerId,
-    defenders: &std::collections::BTreeMap<ObjectId, crate::state::DefenderRef>,
-) -> bool {
-    requirements::satisfied(engine, player, defenders)
+    requirements::satisfied(engine, player, &defenders)
 }
 
 #[cfg(test)]

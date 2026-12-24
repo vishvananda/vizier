@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.throw-from-the-saddle-theirs";
+case = "The first target must be a creature you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Throw from the Saddle"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d6780d29-0dd7-4f04-95b8-4ca6a55308f2" as $first { owner = A; zone = hand; }
+  card oracle "d6780d29-0dd7-4f04-95b8-4ca6a55308f2" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $mount { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { target_group 1 = [$crab]; target_group 2 = [$crab_2]; };
+}

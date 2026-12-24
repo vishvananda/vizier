@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cost_branches.behold_offer_reveals";
+case = "A behold offered on resolution reveals a card of the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "triggered", "behold", "optional", "persistence:cost-branches-behold-offer"];
+covers = ["701.4a", "608.2c", "118.12"];
+
+state {
+  mana A = { red: 1, colorless: 1 };
+  card oracle "71cb48e2-2328-471c-a04a-7b6461f378f4" as $sarkhan { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sarkhan hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $sarkhan choice 0 = true;
+  checkpoint;
+  A choose for $sarkhan choice 0 = [$dragon];
+}

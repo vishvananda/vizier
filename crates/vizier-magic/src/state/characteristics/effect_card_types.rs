@@ -51,6 +51,40 @@ pub(super) fn apply_captured_card_type_change(
     )
 }
 
+/// The source holds one chosen value of each kind (rule 614.12a). Before the
+/// choice the change adds nothing.
+pub(super) fn apply_source_chosen_subtype(
+    state: &crate::state::MagicState,
+    catalog: &DefinitionCatalog,
+    source: ObjectId,
+    current: &mut CurrentCharacteristics,
+    land: bool,
+    type_change: CardTypeChangeMode,
+) -> Result<bool, CharacteristicError> {
+    let kind = if land {
+        vizier_rules::EntryValueKind::BasicLandType
+    } else {
+        vizier_rules::EntryValueKind::CreatureType
+    };
+    let chosen = state
+        .objects()
+        .get(source)
+        .and_then(|source| super::permanent_condition::entry_choice(state, source, kind));
+    let subtype = match chosen {
+        Some(TypedValue::CreatureType(subtype)) if !land => *subtype,
+        Some(TypedValue::BasicLandType(chosen)) if land => catalog
+            .registries
+            .subtypes
+            .id_for(chosen.oracle_name())
+            .ok_or(CharacteristicError::UnknownEffectSelector)?,
+        Some(_) => return Err(CharacteristicError::InvalidEffectCapture),
+        None => return Ok(false),
+    };
+    let before = current.type_line.clone();
+    super::type_change::apply_card_type_change(catalog, current, 0, type_change, Some(subtype))?;
+    Ok(current.type_line != before)
+}
+
 pub(super) fn apply_selected_card_types(
     catalog: &DefinitionCatalog,
     rules: &super::CharacteristicRules,
@@ -70,6 +104,11 @@ pub(super) fn apply_selected_card_types(
                 .ok_or(CharacteristicError::UnknownEffectSelector)
         })
         .collect::<Result<Vec<CardTypeId>, _>>()?;
+    // An added artifact or land type needs its card type (CR 205.3d).
+    let gained = type_change != CardTypeChangeMode::RetainExisting
+        || subtype.is_none_or(|name| {
+            super::type_change::can_gain_subtype(catalog, &current.type_line, &card_types, name)
+        });
     let subtype = subtype
         .map(|name| {
             catalog
@@ -78,8 +117,25 @@ pub(super) fn apply_selected_card_types(
                 .id_for(name)
                 .ok_or(CharacteristicError::UnknownEffectSelector)
         })
-        .transpose()?;
+        .transpose()?
+        .filter(|_| gained);
     let before = current.type_line.clone();
+    if type_change == CardTypeChangeMode::ClearCreatureSubtypes {
+        super::type_change::remove_creature_subtypes(catalog, &mut current.type_line);
+        return Ok(current.type_line != before);
+    }
+    if type_change == CardTypeChangeMode::AllCreatureSubtypes {
+        super::type_change::add_creature_subtypes(catalog, &mut current.type_line);
+        return Ok(current.type_line != before);
+    }
+    if type_change == CardTypeChangeMode::RemoveCardTypes {
+        super::type_change::remove_card_types(catalog, &mut current.type_line, &card_types);
+        return Ok(current.type_line != before);
+    }
+    if type_change == CardTypeChangeMode::RemoveSubtype {
+        current.type_line.subtypes.retain(|id| Some(*id) != subtype);
+        return Ok(current.type_line != before);
+    }
     if type_change == CardTypeChangeMode::ReplaceLandSubtypes {
         super::land_types::replace_land_subtypes(catalog, current);
     }

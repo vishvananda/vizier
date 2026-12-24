@@ -91,10 +91,15 @@ pub(crate) fn role(name: &str) -> Option<TokenSpec> {
         subtypes: vec!["Aura".to_owned(), "Role".to_owned()],
         power: 0,
         toughness: 0,
+        loyalty: None,
         keywords: Vec::new(),
         abilities,
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     })
 }
 

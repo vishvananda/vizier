@@ -1,5 +1,3 @@
-use std::collections::BTreeSet;
-
 use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
 
@@ -15,14 +13,17 @@ use super::{
     PendingReplacementDecision, PendingReplacementOption, ReplacementChoiceKind,
 };
 
+#[path = "skip_replacement_draw_body.rs"]
+mod draw_body;
 #[path = "skip_replacement_draw_denial.rs"]
 mod draw_denial;
 use crate::state::{
     Duration, EffectKind, EffectState, MagicEventKind, ObjectReference, ObjectRole,
-    RegionPlacement, RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TypedValue,
-    ZoneChangeRequest, ZoneKind, duration_active,
+    RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TypedValue, ZoneKind, duration_active,
 };
-use draw_denial::{DenialAnswer, DenialOffer, DenialProgress, RevealedDrawDenial};
+use draw_denial::{
+    DenialAnswer, DenialOffer, DenialProgress, DrawStepContext, Queued, RevealedDrawDenial,
+};
 
 pub(super) const ISLAND_SANCTUARY_ATTACK_RESTRICTION: RuleTag = RuleTag(49);
 
@@ -34,11 +35,28 @@ pub(super) enum DrawReplacementPlan {
     },
 }
 
+#[derive(Clone)]
 enum DrawStep {
     Kept(crate::state::DrawInstruction),
     Denied(RevealedDrawDenial, vizier_core::PlayerId, Option<ObjectId>),
     Skipped(ObjectId),
     Dredged(Vec<InitialMutation>),
+    LoseLife(vizier_core::PlayerId, u32),
+    SourceCounters {
+        source: ObjectId,
+        counter: i64,
+        amount: u32,
+    },
+    EventBody {
+        source: ObjectId,
+        program: vizier_content_magic::ProgramId,
+    },
+}
+
+/// What happens to one draw after its replacements.
+enum DrawOutcome {
+    Drawn,
+    Replaced,
 }
 
 /// What a turn boundary has been told so far: the skips chosen, in order,
@@ -303,7 +321,6 @@ pub(super) fn plan_draw_replacements(
         })
         .unwrap_or_default();
     let mut selection_index = 0_usize;
-    let mut occurrence = 0_u32;
     let mut selected_sources = Vec::new();
     let mut skipped_life_gains = Vec::new();
     let mut draw_steps = Vec::new();
@@ -316,6 +333,13 @@ pub(super) fn plan_draw_replacements(
     let ordered = draws_are_revealed || super::dredge::in_pack(engine);
     let mut progress = DenialProgress::default();
     let mut progress_player = None;
+    let mut win = Vec::new();
+    let bodies = engine.pack.has_draw_bodies();
+    // The condition of a body can turn true after an earlier draw of the plan,
+    // as "while your library has no cards" does.
+    let prefix =
+        (bodies && engine.pack.guards_static_abilities()).then(|| draw_body::prefix(&plan));
+    let mut original_index = 0_u32;
     for instruction in &mut plan.draws {
         if instruction.count <= 0 {
             return Err(EngineFault::DrawCountOverflow);
@@ -335,107 +359,152 @@ pub(super) fn plan_draw_replacements(
             progress = DenialProgress::default();
             progress_player = Some(instruction.player);
         }
+        let context = DrawStepContext {
+            draw_step: draw_step_player == Some(instruction.player),
+            turn_draw_step: turn_draw_step_player == Some(instruction.player),
+            // A step that this plan enters has no earlier draw.
+            drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
+        };
         let mut kept = 0_i64;
         for _ in 0..instruction.count {
-            let proposal = RuleReplacementProposal::Draw {
-                player: instruction.player,
-                occurrence,
-            };
-            progress.begin_draw();
-            // One draw collects an answer from each player the denial is
-            // offered to until someone pays or every one of them declines.
-            let drawn = loop {
-                if let Some(selection) = selections
-                    .get(selection_index)
-                    .filter(|selection| selection.proposal == proposal)
-                {
-                    // This rule has already applied. Its source need not remain a
-                    // candidate for a later draw in the same request.
-                    if !valid_applied_draw(engine, selection) {
-                        return Err(EngineFault::InvalidInFlightChoices);
-                    }
-                    selection_index += 1;
-                    let offset = progress.consumed;
-                    let offer = progress.offer(engine, instruction.player)?;
-                    match progress.answer(offer, selection)? {
-                        DenialAnswer::Continue => continue,
-                        DenialAnswer::Denied(denial) => {
-                            let card = library_card_from_top(engine, instruction.player, offset);
-                            draw_steps.push(DrawStep::Denied(denial, instruction.player, card));
-                            break false;
+            // The game has ended, so no later draw happens.
+            if !win.is_empty() {
+                break;
+            }
+            progress.start_original();
+            let mut sub = 0_u32;
+            while let Some(item) = progress.next_item() {
+                let original = match item {
+                    Queued::Step(step) => {
+                        draw_body::apply(engine, step, &mut draw_steps, &mut win)?;
+                        if !win.is_empty() {
+                            progress.stop();
                         }
-                        DenialAnswer::OtherReplacement
-                            if is_revealed_draw_denial(engine, selection) =>
-                        {
+                        continue;
+                    }
+                    Queued::Draw { original } => original,
+                };
+                if !draw_steps.is_empty()
+                    && let Some(prefix) = &prefix
+                {
+                    progress.view =
+                        Some(Box::new(draw_body::preview(engine, prefix, &draw_steps)?));
+                }
+                let proposal = RuleReplacementProposal::Draw {
+                    player: instruction.player,
+                    occurrence: draw_denial::occurrence(bodies, original_index, sub)?,
+                };
+                // One draw collects an answer from each player the denial is
+                // offered to until someone pays or every one of them declines.
+                let outcome = loop {
+                    if let Some(selection) = selections
+                        .get(selection_index)
+                        .filter(|selection| selection.proposal == proposal)
+                    {
+                        // This rule has already applied. Its source need not remain
+                        // a candidate for a later draw in the same request.
+                        if !valid_applied_draw(engine, selection) {
                             return Err(EngineFault::InvalidInFlightChoices);
                         }
-                        DenialAnswer::OtherReplacement => {}
-                    }
-                    if selection.selected.is_none() {
-                        break true;
-                    }
-                    if let Some(count) = super::dredge::selected_count(engine, selection) {
-                        let source = selection
-                            .selected
-                            .and_then(|option| option.source)
-                            .ok_or(EngineFault::InvalidInFlightSource)?;
-                        let mutations = super::dredge::mutations(
-                            engine.rules_query(),
-                            instruction.player,
-                            source,
-                            count,
-                        )?;
-                        progress.consumed +=
-                            usize::try_from(count).map_err(|_| EngineFault::DrawCountOverflow)?;
-                        draw_steps.push(DrawStep::Dredged(mutations));
-                    } else {
-                        if let Some(StaticRestriction::OptionalSkipDrawStepGainLife { life }) =
-                            selection
-                                .applied_program
-                                .and_then(|program| engine.pack.static_restriction(program))
-                        {
-                            skipped_life_gains.push((instruction.player, life));
+                        selection_index += 1;
+                        let offset = progress.consumed;
+                        let offer = progress.offer(engine, instruction.player, context)?;
+                        match progress.answer(offer, selection)? {
+                            DenialAnswer::Continue => continue,
+                            DenialAnswer::Denied(denial) => {
+                                let card =
+                                    library_card_from_top(engine, instruction.player, offset);
+                                draw_steps.push(DrawStep::Denied(denial, instruction.player, card));
+                                break DrawOutcome::Replaced;
+                            }
+                            DenialAnswer::Replaced(rule) => {
+                                progress.expand(engine, instruction.player, rule)?;
+                                break DrawOutcome::Replaced;
+                            }
+                            DenialAnswer::Kept => break DrawOutcome::Drawn,
+                            DenialAnswer::OtherReplacement
+                                if is_revealed_draw_denial(engine, selection) =>
+                            {
+                                return Err(EngineFault::InvalidInFlightChoices);
+                            }
+                            DenialAnswer::OtherReplacement => {}
                         }
-                        if progress.revealed()
-                            && let Some(card) =
-                                library_card_from_top(engine, instruction.player, progress.consumed)
-                        {
-                            draw_steps.push(DrawStep::Skipped(card));
+                        if selection.selected.is_none() {
+                            break DrawOutcome::Drawn;
                         }
-                        selected_sources.push(selection);
+                        if let Some((source, count)) = super::dredge::selected(engine, selection)? {
+                            let mutations = super::dredge::mutations(
+                                engine.rules_query(),
+                                instruction.player,
+                                source,
+                                count,
+                                progress.consumed,
+                            )?;
+                            progress.dredge(source, count)?;
+                            draw_steps.push(DrawStep::Dredged(mutations));
+                        } else {
+                            if let Some(StaticRestriction::OptionalSkipDrawStepGainLife { life }) =
+                                selection
+                                    .applied_program
+                                    .and_then(|program| engine.pack.static_restriction(program))
+                            {
+                                skipped_life_gains.push((instruction.player, life));
+                            }
+                            if progress.revealed()
+                                && let Some(card) = library_card_from_top(
+                                    engine,
+                                    instruction.player,
+                                    progress.consumed,
+                                )
+                            {
+                                draw_steps.push(DrawStep::Skipped(card));
+                            }
+                            selected_sources.push(selection);
+                        }
+                        break DrawOutcome::Replaced;
                     }
-                    break false;
+                    if context.draw_step && mandatory_draw_skip(engine, instruction.player)? {
+                        // A mandatory skip replaces this draw without creating a
+                        // choice. Optional skip effects still use the normal
+                        // replacement cursor below.
+                        break DrawOutcome::Replaced;
+                    }
+                    let offer = progress.offer(engine, instruction.player, context)?;
+                    if let DenialOffer::Replace(rule) = offer {
+                        progress.expand(engine, instruction.player, rule)?;
+                        break DrawOutcome::Replaced;
+                    }
+                    let options =
+                        draw_options(engine, instruction.player, &offer, context, &progress)?;
+                    if options.is_empty() {
+                        break DrawOutcome::Drawn;
+                    }
+                    return Ok(DrawReplacementPlan::Choice { proposal, options });
+                };
+                match outcome {
+                    DrawOutcome::Replaced => {}
+                    DrawOutcome::Drawn => {
+                        progress.keep();
+                        if original {
+                            kept = kept.checked_add(1).ok_or(EngineFault::DrawCountOverflow)?;
+                        }
+                        if ordered {
+                            // "Reveal it" is about the instructed draw, not one
+                            // that a body makes (rule 614.11b).
+                            let observation = instruction
+                                .observation
+                                .filter(|_| original || draws_are_revealed);
+                            draw_steps.push(DrawStep::Kept(crate::state::DrawInstruction {
+                                count: 1,
+                                observation,
+                                ..*instruction
+                            }));
+                        }
+                    }
                 }
-                let draw_step = draw_step_player == Some(instruction.player);
-                if draw_step && mandatory_draw_skip(engine, instruction.player)? {
-                    // A mandatory skip replaces this draw without creating a
-                    // choice. Optional skip effects still use the normal
-                    // replacement cursor below.
-                    break false;
-                }
-                let options = draw_options(
-                    engine,
-                    instruction.player,
-                    &mut progress,
-                    draw_step,
-                    turn_draw_step_player == Some(instruction.player),
-                )?;
-                if options.is_empty() {
-                    break true;
-                }
-                return Ok(DrawReplacementPlan::Choice { proposal, options });
-            };
-            if drawn {
-                kept = kept.checked_add(1).ok_or(EngineFault::DrawCountOverflow)?;
-                progress.consumed += 1;
-                if ordered {
-                    draw_steps.push(DrawStep::Kept(crate::state::DrawInstruction {
-                        count: 1,
-                        ..*instruction
-                    }));
-                }
+                sub += 1;
             }
-            occurrence = occurrence
+            original_index = original_index
                 .checked_add(1)
                 .ok_or(EngineFault::DrawCountOverflow)?;
         }
@@ -446,7 +515,12 @@ pub(super) fn plan_draw_replacements(
     }
     plan.draws.retain(|instruction| instruction.count > 0);
     if ordered {
-        install_ordered_revealed_draws(engine, &mut plan, draw_steps)?;
+        plan.draws.clear();
+        // A plan can already hold ordered mutations without a draw: the reveals
+        // of a cast, and the answer to a miracle reveal.
+        let draws = draw_body::ordered(engine, &plan.before, draw_steps)?;
+        plan.ordered_draws.extend(draws);
+        plan.after.append(&mut win);
     }
     for (player, life) in skipped_life_gains {
         if let Some(event) = super::effect_creation::life_change_mutation(engine, player, *life)? {
@@ -478,62 +552,6 @@ pub(super) fn plan_draw_replacements(
             .push(attack_restriction_event(engine, source, effect)?);
     }
     Ok(DrawReplacementPlan::Complete(Box::new(plan)))
-}
-
-fn install_ordered_revealed_draws(
-    engine: &MagicEngine,
-    plan: &mut BoundaryPlan,
-    steps: Vec<DrawStep>,
-) -> Result<(), EngineFault> {
-    plan.draws.clear();
-    let mut projected = plan.before.clone();
-    let mut revealed = BTreeSet::new();
-    for step in steps {
-        match step {
-            DrawStep::Dredged(mutations) => plan.ordered_draws.extend(mutations),
-            DrawStep::Kept(instruction) => {
-                plan.ordered_draws.push(InitialMutation::Draw(instruction));
-            }
-            DrawStep::Skipped(card) => {
-                if revealed.insert(card) {
-                    plan.ordered_draws.push(InitialMutation::Reveal(card));
-                }
-            }
-            DrawStep::Denied(denial, owner, card) => {
-                if let Some(card) = card
-                    && revealed.insert(card)
-                {
-                    plan.ordered_draws.push(InitialMutation::Reveal(card));
-                }
-                let payment = super::additional_cost::life_payment_mutation(
-                    engine
-                        .player(denial.payer)
-                        .ok_or(EngineFault::DrawPlayer)?
-                        .life,
-                    engine.state.active_game_id(),
-                    denial.payer,
-                    &projected,
-                    u32::try_from(denial.life).map_err(|_| EngineFault::DrawPlayer)?,
-                )
-                .ok_or(EngineFault::DrawPlayer)?;
-                projected.push(payment.clone());
-                plan.ordered_draws
-                    .push(InitialMutation::Events(vec![payment]));
-                if let Some(card) = card {
-                    plan.ordered_draws.push(InitialMutation::ZoneChanges(vec![
-                        ZoneChangeRequest::move_to(
-                            card,
-                            engine.state.active_game_id(),
-                            engine.location(ZoneKind::Graveyard, Some(owner)),
-                            RegionPlacement::Top,
-                            ObjectRole::ZoneCard,
-                        ),
-                    ]));
-                }
-            }
-        }
-    }
-    Ok(())
 }
 
 pub(super) fn suspend_draw_choice(
@@ -600,23 +618,14 @@ fn current_draw_choice_with_turn_boundary(
     let (draw_player, occurrence, options) = match proposal {
         RuleReplacementProposal::Draw { player, occurrence } => {
             let mut progress = denial_progress(engine, selections, proposal).ok()?;
-            let draw_step = engine.active_player() == Some(*player)
-                && matches!(
-                    (
-                        engine.active_flow().turn.phase,
-                        engine.active_flow().turn.step
-                    ),
-                    (
-                        crate::state::PhaseKind::Beginning,
-                        Some(crate::state::StepKind::Upkeep | crate::state::StepKind::Draw)
-                    )
-                );
-            let options =
-                draw_options(engine, *player, &mut progress, draw_step, turn_draw_step).ok()?;
+            let context = draw_context(engine, *player, turn_draw_step);
+            let offer = progress.offer(engine, *player, context).ok()?;
+            let options = draw_options(engine, *player, &offer, context, &progress).ok()?;
             (*player, *occurrence, options)
         }
         RuleReplacementProposal::Turn { .. }
         | RuleReplacementProposal::LifeGain { .. }
+        | RuleReplacementProposal::CountedEvent { .. }
         | RuleReplacementProposal::DeathZoneMove { .. }
         | RuleReplacementProposal::Destruction { .. } => {
             return None;
@@ -630,6 +639,7 @@ fn current_draw_choice_with_turn_boundary(
             } => candidate_player == draw_player && selected_occurrence <= occurrence,
             RuleReplacementProposal::Turn { .. }
             | RuleReplacementProposal::LifeGain { .. }
+            | RuleReplacementProposal::CountedEvent { .. }
             | RuleReplacementProposal::DeathZoneMove { .. }
             | RuleReplacementProposal::Destruction { .. } => false,
         };
@@ -684,22 +694,53 @@ fn draw_source_options(
         .collect()
 }
 
+/// Whether this is a draw of `player`'s draw step, for a draw that is asked
+/// about again.
+fn draw_context(engine: &MagicEngine, player: PlayerId, turn_draw_step: bool) -> DrawStepContext {
+    let draw_step = engine.active_player() == Some(player)
+        && match (
+            engine.active_flow().turn.phase,
+            engine.active_flow().turn.step,
+        ) {
+            (crate::state::PhaseKind::Beginning, Some(crate::state::StepKind::Draw)) => true,
+            // The boundary that asks is still in the upkeep it leaves.
+            (crate::state::PhaseKind::Beginning, Some(crate::state::StepKind::Upkeep)) => {
+                turn_draw_step
+            }
+            _ => false,
+        };
+    DrawStepContext {
+        draw_step,
+        turn_draw_step,
+        drew: drew_in_draw_step(engine, player),
+    }
+}
+
+/// Whether the state records a draw of `player` in the draw step that is
+/// running.
+fn drew_in_draw_step(engine: &MagicEngine, player: PlayerId) -> bool {
+    engine.active_flow().turn.step == Some(crate::state::StepKind::Draw)
+        && engine
+            .player(player)
+            .is_some_and(|state| state.turn_usage.drew_in_draw_step)
+}
+
 fn draw_options(
     engine: &MagicEngine,
     player: PlayerId,
-    progress: &mut DenialProgress,
-    draw_step: bool,
-    turn_draw_step: bool,
+    offer: &DenialOffer,
+    context: DrawStepContext,
+    progress: &DenialProgress,
 ) -> Result<Vec<PendingReplacementOption>, EngineFault> {
-    if let Some(options) = progress.offer(engine, player)?.options()? {
+    if let Some(options) = offer.options()? {
         return Ok(options);
     }
-    let mut options = if draw_step {
-        draw_source_options(engine, player, turn_draw_step)?
+    let mut options = if context.draw_step {
+        draw_source_options(engine, player, context.turn_draw_step)?
     } else {
         Vec::new()
     };
-    super::dredge::append_options(engine.rules_query(), player, &mut options)?;
+    super::dredge::append_options(engine.rules_query(), player, progress.taken(), &mut options)?;
     Ok(options)
 }
 
@@ -728,7 +769,8 @@ pub(super) fn pending_revealed_draw(engine: &MagicEngine) -> Option<ObjectId> {
     };
     let mut progress =
         denial_progress(engine, &in_flight.rule_replacement_selections, proposal).ok()?;
-    progress.offer(engine, *player).ok()?;
+    let context = draw_context(engine, *player, pending_turn_draw_step(engine));
+    progress.offer(engine, *player, context).ok()?;
     progress
         .revealed()
         .then(|| library_card_from_top(engine, *player, progress.consumed))
@@ -767,7 +809,8 @@ pub(super) fn pending_revealed_draws(engine: &MagicEngine) -> Option<Vec<ObjectI
             &selection.proposal,
         )
         .ok()?;
-        let offer = progress.offer(engine, *player).ok()?;
+        let context = draw_context(engine, *player, pending_turn_draw_step(engine));
+        let offer = progress.offer(engine, *player, context).ok()?;
         if matches!(offer, DenialOffer::Order(_)) {
             progress.answer(offer, selection).ok()?;
         }
@@ -807,6 +850,53 @@ fn has_reveal_replacement(engine: &MagicEngine, player: PlayerId) -> Result<bool
         .any(|rule| matches!(rule.kind, DrawRuleKind::RevealWithLifePayment(_))))
 }
 
+/// Where the replay of a request is among the draws that a body can make.
+#[derive(Default)]
+struct Walk {
+    /// The instructed draw whose draws the replay is among.
+    original: Option<u32>,
+    /// The next draw within it.
+    next: u32,
+}
+
+impl Walk {
+    /// Go to the draw at `occurrence`, through the draws that asked nothing.
+    fn begin(
+        &mut self,
+        engine: &MagicEngine,
+        drawing: PlayerId,
+        progress: &mut DenialProgress,
+        occurrence: u32,
+    ) -> Result<(), EngineFault> {
+        let (original, sub) = draw_denial::draw_of(engine.pack.has_draw_bodies(), occurrence);
+        if self.original != Some(original) {
+            progress.start_original();
+            self.original = Some(original);
+            self.next = 0;
+        }
+        let context = draw_context(engine, drawing, pending_turn_draw_step(engine));
+        while self.next < sub {
+            progress.next_draw()?;
+            draw_body::read_after_draws(engine, drawing, progress)?;
+            self.next += 1;
+            if context.draw_step && mandatory_draw_skip(engine, drawing)? {
+                continue;
+            }
+            match progress.offer(engine, drawing, context)? {
+                DenialOffer::Replace(rule) => progress.expand(engine, drawing, rule)?,
+                DenialOffer::None => progress.keep(),
+                DenialOffer::Order(_) | DenialOffer::Payment(_) => {
+                    return Err(EngineFault::InvalidInFlightChoices);
+                }
+            }
+        }
+        progress.next_draw()?;
+        draw_body::read_after_draws(engine, drawing, progress)?;
+        self.next = sub + 1;
+        Ok(())
+    }
+}
+
 /// Replays the recorded answers for `open`'s drawing player: every answer to
 /// an earlier draw, then the declines already given to `open` itself.
 fn denial_progress(
@@ -822,6 +912,7 @@ fn denial_progress(
         return Ok(DenialProgress::default());
     };
     let mut progress = DenialProgress::default();
+    let mut walk = Walk::default();
     let mut current = None;
     let mut settled = true;
     for selection in selections {
@@ -833,6 +924,7 @@ fn denial_progress(
             // player changes. A prior player's answers cannot offset this
             // player's revealed card or disclose a future library card.
             progress = DenialProgress::default();
+            walk = Walk::default();
             current = None;
             settled = true;
             continue;
@@ -843,37 +935,46 @@ fn denial_progress(
         if current != Some(occurrence) {
             if !settled {
                 // Every player declined the previous draw, so it was drawn.
-                progress.consumed += 1;
+                progress.keep();
             }
             current = Some(occurrence);
-            progress.begin_draw();
+            walk.begin(engine, *drawing, &mut progress, occurrence)?;
             settled = false;
         }
         if settled || !valid_applied_draw(engine, selection) {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        let offer = progress.offer(engine, *drawing)?;
+        let context = draw_context(engine, *drawing, pending_turn_draw_step(engine));
+        let offer = progress.offer(engine, *drawing, context)?;
         match progress.answer(offer, selection)? {
             DenialAnswer::Continue => {}
             DenialAnswer::Denied(_) => settled = true,
+            DenialAnswer::Replaced(rule) => {
+                progress.expand(engine, *drawing, rule)?;
+                settled = true;
+            }
+            DenialAnswer::Kept => {
+                progress.keep();
+                settled = true;
+            }
             DenialAnswer::OtherReplacement => {
                 if is_revealed_draw_denial(engine, selection) {
                     return Err(EngineFault::InvalidInFlightChoices);
                 }
-                progress.consumed += if selection.selected.is_none() {
-                    1
-                } else {
-                    super::dredge::selected_count(engine, selection).unwrap_or(0) as usize
-                };
+                if selection.selected.is_none() {
+                    progress.keep();
+                } else if let Some((source, count)) = super::dredge::selected(engine, selection)? {
+                    progress.dredge(source, count)?;
+                }
                 settled = true;
             }
         }
     }
     if current != Some(*open_occurrence) {
         if !settled {
-            progress.consumed += 1;
+            progress.keep();
         }
-        progress.begin_draw();
+        walk.begin(engine, *drawing, &mut progress, *open_occurrence)?;
     } else if settled {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -981,13 +1082,10 @@ fn selected_draw_program(
         return Err(EngineFault::InvalidInFlightChoices);
     };
     let mut progress = denial_progress(engine, &cursor.rule_replacement_selections, proposal)?;
-    let offer = progress.offer(engine, *player)?;
-    if !matches!(offer, DenialOffer::None) {
-        return selected
-            .source
-            .and_then(|source| offer.program(source))
-            .map(Some)
-            .ok_or(EngineFault::InvalidInFlightSource);
+    let context = draw_context(engine, *player, pending_turn_draw_step(engine));
+    let offer = progress.offer(engine, *player, context)?;
+    if let Some(program) = selected.source.and_then(|source| offer.program(source)) {
+        return Ok(Some(program));
     }
     draw_rules::live(engine.rules_query(), *player)?
         .into_iter()
@@ -1003,12 +1101,20 @@ fn selected_draw_program(
                     }
                     ReplacementChoiceKind::SkipTurn
                     | ReplacementChoiceKind::LifeGainWithDraw
+                    | ReplacementChoiceKind::LifeGainAsLoss
+                    | ReplacementChoiceKind::LifeGainPrevented
                     | ReplacementChoiceKind::DeathExile
                     | ReplacementChoiceKind::DeathReturnToHand
+                    | ReplacementChoiceKind::DeathToLibrary
                     | ReplacementChoiceKind::Regeneration
                     | ReplacementChoiceKind::UmbraArmor
                     | ReplacementChoiceKind::AuraIndestructible
-                    | ReplacementChoiceKind::DestructionRemoveDamage => false,
+                    | ReplacementChoiceKind::DestructionRemoveDamage
+                    | ReplacementChoiceKind::ShieldCounter
+                    | ReplacementChoiceKind::CountMultiplied
+                    | ReplacementChoiceKind::CountIncreased
+                    | ReplacementChoiceKind::CountHalved
+                    | ReplacementChoiceKind::CountOfTokens => false,
                 }
         })
         .map(|rule| Some(rule.program))
@@ -1027,6 +1133,8 @@ fn valid_applied_draw(engine: &MagicEngine, selection: &RuleReplacementSelection
                 (
                     Some(
                         StaticRestriction::Dredge { .. }
+                            | StaticRestriction::DrawRule(_)
+                            | StaticRestriction::CountRule(_)
                             | StaticRestriction::OptionalSkipDrawDuringDrawStep
                             | StaticRestriction::RevealedDrawDeniableForLife { .. }
                     ),
@@ -1194,7 +1302,7 @@ fn turn_choice(
     let query = super::turn_queries::UntapQuery::new(engine, advance.query_state.as_deref()).rules;
     let mut sources = query
         .live_static_restrictions()?
-        .into_iter()
+        .iter()
         .filter(|restriction| {
             restriction.restriction == StaticRestriction::OptionalSkipTurnWhileTapped
                 && query.controller(restriction.source) == Some(prospective.player)
@@ -1260,6 +1368,7 @@ const fn proposal_player(proposal: &RuleReplacementProposal) -> vizier_core::Pla
         RuleReplacementProposal::Draw { player, .. }
         | RuleReplacementProposal::Turn { player, .. }
         | RuleReplacementProposal::LifeGain { player, .. }
+        | RuleReplacementProposal::CountedEvent { player, .. }
         | RuleReplacementProposal::DeathZoneMove { player, .. }
         | RuleReplacementProposal::Destruction { player, .. } => *player,
     }
@@ -1286,7 +1395,8 @@ pub(super) fn public_draw_replacement_chooser(
         return None;
     };
     let mut progress = denial_progress(engine, selections, proposal).ok()?;
-    let offer = progress.offer(engine, *player).ok()?;
+    let context = draw_context(engine, *player, pending_turn_draw_step(engine));
+    let offer = progress.offer(engine, *player, context).ok()?;
     let expected = offer.options().ok()??;
     if expected.len() != options.len()
         || !expected.iter().all(|item| {
@@ -1300,7 +1410,7 @@ pub(super) fn public_draw_replacement_chooser(
     match offer {
         DenialOffer::Order(_) => Some(*player),
         DenialOffer::Payment(denial) => Some(denial.payer),
-        DenialOffer::None => None,
+        DenialOffer::Replace(_) | DenialOffer::None => None,
     }
 }
 
@@ -1315,9 +1425,10 @@ pub(super) fn draw_replacement_order_required(engine: &MagicEngine) -> bool {
     else {
         return false;
     };
+    let context = draw_context(engine, *player, pending_turn_draw_step(engine));
     denial_progress(engine, &cursor.rule_replacement_selections, proposal)
-        .and_then(|mut progress| progress.offer(engine, *player))
-        .is_ok_and(|offer| matches!(offer, DenialOffer::Order(_)))
+        .and_then(|mut progress| progress.offer(engine, *player, context))
+        .is_ok_and(|offer| offer.requires_order())
 }
 
 enum TurnReplacementProgress {

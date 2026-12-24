@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MKM.projektor-inspector-face-up";
+case = "A Detective that is turned face up lets its controller draw and discard, a face-down entry does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Projektor Inspector"];
+covers = ["708.7", "603.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "58b27a79-ba63-45d4-84ee-423ce0d91f6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "37f2ec12-d703-40cd-a155-053ae2e4ddcc" as $witness { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1; }
+}
+
+actions {
+  A activate $witness ability printed 2;
+  A activate $witness ability printed 2;
+  A choose for $witness choice 0 = ordered [1, 2];
+  A choose for $witness choice 0 = $card;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $junk;
+  A pass priority; B pass priority;
+  A choose for $witness choice 0 = decline;
+}

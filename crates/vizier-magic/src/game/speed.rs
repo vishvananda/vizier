@@ -232,6 +232,9 @@ pub(super) fn resolve(
         InherentAbilityKind::TakeInitiative(_) | InherentAbilityKind::VentureIntoUndercity => {
             return super::initiative::resolve(engine, meta, object, ability);
         }
+        InherentAbilityKind::Radiation => {
+            return super::radiation::resolve(engine, meta, object, ability);
+        }
     };
     let result = (|| {
         let report = engine
@@ -292,6 +295,7 @@ pub(super) fn visible_text(kind: InherentAbilityKind) -> Vec<crate::VisibleRules
             "Whenever one or more creatures a player controls deal combat damage to the player who has the initiative, the controller of those creatures takes the initiative."
         }
         InherentAbilityKind::VentureIntoUndercity => "Venture into Undercity.",
+        InherentAbilityKind::Radiation => super::radiation::RULES_TEXT,
         InherentAbilityKind::IncreaseSpeed => {
             "Whenever one or more opponents lose life during your turn, if your speed is less than 4, increase your speed by 1. This ability triggers only once each turn."
         }

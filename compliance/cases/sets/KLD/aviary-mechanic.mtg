@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.KLD.aviary-mechanic";
+case = "Aviary Mechanic cannot return itself or an opposing permanent, may return another one of its controller, and may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aviary Mechanic"];
+covers = ["603.6a", "608.2d", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 3 };
+  mana B = {};
+  card oracle "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684" as $v1 { owner = A; zone = hand; }
+  card oracle "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684" as $v2 { owner = A; zone = hand; }
+  card oracle "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684" as $v3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $v1;
+  A cast $v2;
+  A choose for $v2 choice 0 = [$v1];
+  A cast $v3;
+  A choose for $v3 choice 0 = [];
+}

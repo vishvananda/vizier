@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.VIS.juju-bubble-spell";
+case = "Casting a spell is playing a card, so Juju Bubble is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Juju Bubble"];
+covers = ["601.2i", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9344ae2e-cb2e-400d-9157-e8158ce31813" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+}

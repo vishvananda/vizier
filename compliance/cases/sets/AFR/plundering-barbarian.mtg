@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.AFR.plundering-barbarian";
+case = "One Barbarian destroys an artifact and another creates a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Plundering Barbarian"];
+covers = ["700.2", "701.8a", "111.10", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "da2d27f7-cced-4118-bddc-41712e37e916" as $smash { owner = A; zone = hand; }
+  card oracle "da2d27f7-cced-4118-bddc-41712e37e916" as $pry { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $smash;
+  A choose for $smash choice 0 = 1;
+  A choose for $smash choice 0 = $artifact;
+  A pass priority;
+  B pass priority;
+  A cast $pry;
+  A choose for $pry choice 0 = 2;
+  A pass priority;
+  B pass priority;
+}

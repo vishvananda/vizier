@@ -24,6 +24,7 @@ pub(super) fn encode_numeric_comparison(
         match comparison.value {
             crate::TargetNumericValue::ManaValue => encoder.u8(1),
             crate::TargetNumericValue::Power => encoder.u8(2),
+            crate::TargetNumericValue::Toughness => encoder.u8(4),
             crate::TargetNumericValue::Counter(kind) => {
                 encoder.u8(3);
                 encoder.u8(super::counter_kind_tag(kind));

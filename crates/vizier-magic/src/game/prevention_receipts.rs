@@ -43,10 +43,12 @@ pub(super) fn append(
     let after = capture(damage)?;
     let by = match interception {
         DamageInterception::StaticAbility { source, .. }
-        | DamageInterception::StaticAbilityForOccurrence { source, .. } => {
+        | DamageInterception::StaticAbilityForOccurrence { source, .. }
+        | DamageInterception::StaticAbilityForAffected { source, .. } => {
             Some(ObjectReference::Live(source))
         }
-        DamageInterception::CounterBacked { object, .. } => Some(ObjectReference::Live(object)),
+        DamageInterception::CounterBacked { object, .. }
+        | DamageInterception::ShieldCounter { object } => Some(ObjectReference::Live(object)),
         DamageInterception::Effect(effect) | DamageInterception::EffectForObject { effect, .. } => {
             query
                 .effect(effect)

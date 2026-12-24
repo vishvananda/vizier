@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FDN.heraldic-banner";
+case = "Heraldic Banner pumps its controller's creatures of the chosen color and makes one mana of that color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Heraldic Banner"];
+covers = ["614.12", "613.4c", "605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "3525e263-e29a-49bf-a29f-fb3ce43bbd33" as $banner { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $banner;
+  A choose for $banner choice 0 = 4;
+  A cast $bolt targeting B;
+  A attack [$horde, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

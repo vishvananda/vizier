@@ -1,4 +1,5 @@
-//! Export a Lesson selection only after exact canonical program reconstruction.
+//! Export the choice of a card from outside the game that an instruction
+//! waits on, only after exact reconstruction of its evaluation.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::super::{Context, SemanticValueChoiceSubject};
 use super::{SemanticComponentChoiceOrigin, SemanticPendingComponentChoice, component_definitions};
@@ -34,6 +35,7 @@ pub(super) fn export(
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Ok(None),
@@ -45,13 +47,18 @@ pub(super) fn export(
     {
         return Ok(None);
     }
-    let rebuilt = crate::game::resolution_evaluation::learn::rebuild_component_evaluation(
+    let rebuilt = crate::game::resolution_evaluation::outside_card::rebuild(
         engine,
         object,
         cursor.decision_player,
     )
     .map_err(|_| SimulationError::InvalidObservation)?;
-    if cursor.evaluation.as_ref() != Some(&rebuilt) {
+    if !cursor.evaluation.as_ref().is_some_and(|waiting| {
+        *waiting == rebuilt
+            || crate::game::resolution_evaluation::equivalent_region_card_pending(
+                engine, &rebuilt, waiting,
+            )
+    }) {
         return Ok(None);
     }
     let handle = context.bound_object(object)?;

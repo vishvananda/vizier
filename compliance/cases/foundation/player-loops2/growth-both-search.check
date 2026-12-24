@@ -1,0 +1,11 @@
+legal;
+$a_forest.zone = battlefield;
+$a_forest.controller = A;
+$b_island.zone = battlefield;
+$b_island.controller = B;
+$b_mountain.zone = battlefield;
+$b_mountain.controller = B;
+$a_bears.zone = A.library;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+stack.objects = [];

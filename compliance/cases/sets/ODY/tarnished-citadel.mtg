@@ -24,7 +24,12 @@ actions {
   A activate $colorless_source ability printed 1;
   A cast "Eldrazi Ravager" as $colorless_spell;
   A payment spend colorless from $colorless_source;
-  A payment auto;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment spend colorless;
+  A payment commit;
   A activate $colored_source ability printed 2 producing blue;
   A cast "Fugitive Wizard" as $blue_spell;
   A activate $white_source ability printed 2 producing white;

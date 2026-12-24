@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOC.dragon-cursed-halls-mana";
+case = "Dragon-Cursed Halls taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Dragon-Cursed Halls"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5be7a4d5-33b7-464b-8851-d4ad35302e62" as $card { owner = A; controller = A; zone = battlefield;  }
+
+}
+
+actions {
+  A activate $card ability printed 1;
+}

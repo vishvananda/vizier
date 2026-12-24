@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.10E.dreamborn-muse";
+case = "In each upkeep the player of that upkeep mills as many cards as that player holds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Dreamborn Muse"];
+covers = ["503.1a", "603.2", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "68d7f338-c6e7-4372-b41c-901e39e08bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $h3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $g2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a3;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b3;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1;
+  }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

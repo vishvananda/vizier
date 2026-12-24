@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.spell_cost.source_leaves";
+case = "A destroyed Helm of Awakening no longer reduces the next spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "spell-cost"];
+covers = ["601.2f", "604.2", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f2fcef65-4873-4b1f-a257-b8648097c990" as $helm { owner = A; controller = A; zone = battlefield; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+}
+
+actions {
+  A cast $shatter hold choosing { target_group 1 = [$helm]; };
+  A pass priority;
+  B pass priority;
+  A cast $bears hold;
+  A pass priority;
+  B pass priority;
+}

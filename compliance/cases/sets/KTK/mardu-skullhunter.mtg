@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KTK.mardu-skullhunter";
+case = "It enters tapped, and only the copy that enters after an attack makes the opponent discard one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Mardu Skullhunter"];
+covers = ["603.4", "508.1", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2a87e3a9-10e3-4b00-aeb9-d3336b2fa3b3" as $card { owner = A; zone = A.hand; }
+  card oracle "2a87e3a9-10e3-4b00-aeb9-d3336b2fa3b3" as $early { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h1 { owner = B; zone = B.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = B.hand; }
+}
+
+actions {
+  A cast $early;
+  A attack [$bears] at B;
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $h1;
+}

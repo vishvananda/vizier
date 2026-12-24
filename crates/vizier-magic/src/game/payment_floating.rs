@@ -17,6 +17,39 @@ impl MagicEngine {
         let InFlightStage::Payment(choices) = &in_flight.stage else {
             return None;
         };
+        // A payment of any amount can take each floating mana.
+        if let Some(any) = in_flight.evaluation.as_ref().and_then(|evaluation| {
+            super::resolution_evaluation::mana_payment::any_amount(self, evaluation)
+        }) {
+            let total = self
+                .player(in_flight.decision_player)?
+                .mana
+                .iter()
+                .fold(0_i64, |total, unit| total.saturating_add(unit.amount.get()));
+            let mut cost = super::resolution_evaluation::mana_payment::current(self)
+                .map(|request| request.cost.clone())
+                .unwrap_or_default();
+            if any.repeated {
+                // The least number of whole times that can take all of it.
+                let number = total
+                    .saturating_add(any.fixed - 1)
+                    .checked_div(any.fixed)
+                    .unwrap_or(1)
+                    .max(1);
+                return Some(vec![super::resolution_evaluation::mana_payment::times(
+                    &cost, number,
+                )]);
+            }
+            let mut amount = total.saturating_sub(any.fixed).max(0);
+            // The greatest amount, when the payment has one.
+            if any.bounded
+                && let Some(ManaRequirement::Generic(maximum)) = cost.pop()
+            {
+                amount = amount.min(maximum.get());
+            }
+            cost.push(ManaRequirement::Generic(amount.into()));
+            return Some(vec![cost]);
+        }
         let mut sources = Vec::new();
         for activation in &in_flight.activated_mana_abilities {
             sources.extend(self.mana_activation_requirements(*activation)?);
@@ -250,39 +283,57 @@ impl MagicEngine {
     /// pays the cost in full: the first alternative it pays in full, or the
     /// first alternative.
     fn auto_floating(&self, in_flight: &InFlightAction) -> Option<(bool, Vec<u32>)> {
+        self.auto_floating_for(in_flight, &self.floating_owes(in_flight)?)
+    }
+
+    /// Reuse a quote only when no activation added a cost to the alternatives.
+    pub(super) fn choose_quoted_floating(
+        &mut self,
+        alternatives: &[Vec<ManaRequirement>],
+    ) -> Option<()> {
+        let cursor = self.in_flight.as_ref()?;
+        debug_assert!(cursor.activated_mana_abilities.is_empty());
+        let (_, choice) = self.auto_floating_for(cursor, alternatives)?;
+        let cursor = self.in_flight.as_mut()?;
+        cursor.spent_floating = choice;
+        cursor.refresh_hash();
+        Some(())
+    }
+
+    fn auto_floating_for(
+        &self,
+        in_flight: &InFlightAction,
+        alternatives: &[Vec<ManaRequirement>],
+    ) -> Option<(bool, Vec<u32>)> {
         let player = in_flight.decision_player;
         let pool = &self.player(player)?.mana;
         let spend_kind = self.mana_spend_kind_for_subject(in_flight.subject);
         let permissions = self.mana_spend_permissions_for_subject(player, in_flight.subject);
         let unlimited = self.unlimited_mana_for(player);
-        let choices = self
-            .floating_owes(in_flight)?
-            .into_iter()
-            .filter_map(|owes| {
-                let choice = super::mana_floating::auto_choice(
-                    pool,
-                    &in_flight.spent_floating,
-                    &owes,
-                    &spend_kind,
-                    &permissions,
-                    unlimited,
-                )?;
-                let chosen = super::mana_floating::split(pool, &choice)?.chosen;
-                let paid = super::mana::remaining_requirements(
-                    &chosen,
-                    &owes,
-                    &spend_kind,
-                    &permissions,
-                    unlimited,
-                )
-                .is_empty();
-                Some((paid, choice))
-            })
-            .collect::<Vec<_>>();
-        choices
-            .iter()
-            .find(|(paid, _)| *paid)
-            .or_else(|| choices.first())
-            .cloned()
+        let mut choices = alternatives.iter().filter_map(|owes| {
+            let choice = super::mana_floating::auto_choice(
+                pool,
+                &in_flight.spent_floating,
+                owes,
+                &spend_kind,
+                &permissions,
+                unlimited,
+            )?;
+            let chosen = super::mana_floating::split(pool, &choice)?.chosen;
+            let paid = super::mana::remaining_requirements(
+                &chosen,
+                owes,
+                &spend_kind,
+                &permissions,
+                unlimited,
+            )
+            .is_empty();
+            Some((paid, choice))
+        });
+        let first = choices.next()?;
+        if first.0 {
+            return Some(first);
+        }
+        Some(choices.find(|(paid, _)| *paid).unwrap_or(first))
     }
 }

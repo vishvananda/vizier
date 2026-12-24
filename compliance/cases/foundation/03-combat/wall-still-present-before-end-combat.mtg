@@ -9,8 +9,12 @@ covers = ["509.1h", "603.2", "603.7", "701.8"];
 
 
 state {
-  mana A = { white: 1, colorless: 2 };
-  mana B = { white: 1, colorless: 2 };
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
   card oracle "1ecd7248-ff28-4e12-b72a-0cb279ec7561" as $protect_a { owner = A; zone = hand; }
   card oracle "0c017406-7fc3-4701-93ec-ddb02044c12a" as $protect_b { owner = B; zone = hand; }
   card oracle "e7b91fba-8d96-4040-95e8-f0023b65c497" as $attacking_source {

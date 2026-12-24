@@ -1,8 +1,12 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 use super::{
     ArtifactError, Decoder, Encoder, decode_id, decode_ids, decode_mana_color, encode_id,
     encode_ids, mana_color_tag, unknown,
 };
-use crate::{StaticContribution, StaticControllerScope, StaticSelectorDefinition};
+use crate::{
+    StaticContribution, StaticContributionValue, StaticControllerScope, StaticSelectorDefinition,
+};
 
 pub(crate) fn encode_static_contribution(
     encoder: &mut Encoder,
@@ -15,6 +19,10 @@ pub(crate) fn encode_static_contribution(
     if let Some(layer) = value.layer {
         encoder.u16(layer);
     }
+    encoder.u8(match value.selector.type_match {
+        crate::StaticTypeMatch::Any => 0,
+        crate::StaticTypeMatch::All => 1,
+    });
     encode_ids(encoder, &value.selector.permanent_types)?;
     encode_ids(encoder, &value.selector.excluded_permanent_types)?;
     encode_ids(encoder, &value.selector.subtypes)?;
@@ -49,19 +57,64 @@ pub(crate) fn encode_static_contribution(
     })?;
     encoder.bool(value.selector.attacking);
     encoder.bool(value.selector.blocking);
-    let relation = value.selector.object_relation.tag();
-    if let Some(counter) = value.selector.with_counter {
+    let relation = value.selector.object_relation.tag()
+        | if value.value.is_some() {
+            COUNTED_VALUE
+        } else {
+            0
+        }
+        | if value.selector.predicate.is_some() {
+            SHARED_PREDICATE
+        } else {
+            0
+        };
+    if let Some(filter) = value.selector.object_filter {
         encoder.u8(relation | 128);
-        encoder.i64(counter.runtime_tag());
+        encode_zone_domain(encoder, value.selector.object_relation);
+        encoder.i64(filter.runtime_tag());
     } else {
         encoder.u8(relation);
+        encode_zone_domain(encoder, value.selector.object_relation);
     }
     encoder.option(
         value.condition.as_ref(),
         super::super::permanent_condition::encode,
     )?;
+    if let Some(counted) = value.value {
+        encode_id(encoder, counted.program);
+        encoder.u16(counted.register);
+    }
+    if let Some(predicate) = &value.selector.predicate {
+        super::encode_selection_predicate(encoder, predicate)?;
+    }
     Ok(())
 }
+
+/// The zones and subject of a zone domain, after its relation byte.
+fn encode_zone_domain(encoder: &mut Encoder, relation: crate::StaticObjectRelation) {
+    if let Some(domain) = relation.zone_domain() {
+        encoder.u8(domain.zones.bits());
+        encoder.u8(domain.subject.tag());
+    }
+}
+
+fn decode_zone_domain(decoder: &mut Decoder<'_>) -> Result<crate::StaticZoneDomain, ArtifactError> {
+    let zones = decoder.u8()?;
+    let zones =
+        crate::StaticZones::from_bits(zones).ok_or_else(|| unknown("static_zones", zones))?;
+    let subject = decoder.u8()?;
+    let subject = crate::StaticZoneSubject::from_tag(subject)
+        .ok_or_else(|| unknown("static_zone_subject", subject))?;
+    Ok(crate::StaticZoneDomain { zones, subject })
+}
+
+/// The bit of the relation byte that states a counted value follows the
+/// condition. A contribution without one keeps its earlier bytes.
+const COUNTED_VALUE: u8 = 64;
+
+/// The bit of the relation byte that states a shared object predicate follows
+/// the other fields. A contribution without one keeps its earlier bytes.
+const SHARED_PREDICATE: u8 = 32;
 
 pub(crate) fn decode_static_contribution(
     decoder: &mut Decoder<'_>,
@@ -70,6 +123,11 @@ pub(crate) fn decode_static_contribution(
 ) -> Result<StaticContribution, ArtifactError> {
     let program = decode_id(decoder)?;
     let layer = decoder.option(Decoder::u16)?;
+    let type_match = match decoder.u8()? {
+        0 => crate::StaticTypeMatch::Any,
+        1 => crate::StaticTypeMatch::All,
+        tag => return Err(unknown("static_type_match", tag)),
+    };
     let permanent_types = decode_ids(decoder)?;
     let excluded_permanent_types = decode_ids(decoder)?;
     let subtypes = decode_ids(decoder)?;
@@ -106,7 +164,7 @@ pub(crate) fn decode_static_contribution(
         false
     };
     let relation_tag = decoder.u8()?;
-    let object_relation = match relation_tag & 127 {
+    let object_relation = match relation_tag & (SHARED_PREDICATE - 1) {
         1 => crate::StaticObjectRelation::Any,
         2 => crate::StaticObjectRelation::Source,
         3 => crate::StaticObjectRelation::OtherThanSource,
@@ -123,16 +181,37 @@ pub(crate) fn decode_static_contribution(
             crate::SpellGrantFilter::InstantOrSorcery,
         ),
         10 => crate::StaticObjectRelation::EnchantedByAnyAura,
+        16 => crate::StaticObjectRelation::EquippedByAnyEquipment,
+        14 => crate::StaticObjectRelation::Token,
+        15 => crate::StaticObjectRelation::OtherTokenThanSource,
         11 => crate::StaticObjectRelation::Nontoken,
         12 => crate::StaticObjectRelation::OtherNontokenThanSource,
         13 => crate::StaticObjectRelation::CardsInSourceControllerGraveyard,
+        17 => crate::StaticObjectRelation::ChosenColor,
+        18 => crate::StaticObjectRelation::InZones(decode_zone_domain(decoder)?),
         tag => return Err(unknown("static_object_relation", tag)),
     };
-    let with_counter = if relation_tag & 128 != 0 {
+    let object_filter = if relation_tag & 128 != 0 {
         Some(
-            crate::CounterKind::from_runtime_tag(decoder.i64()?)
+            crate::StaticObjectFilter::from_runtime_tag(decoder.i64()?)
                 .ok_or(ArtifactError::InvalidReference)?,
         )
+    } else {
+        None
+    };
+    let condition = decoder.option(|decoder| {
+        super::super::permanent_condition::decode(decoder, includes_required_supertypes)
+    })?;
+    let value = if relation_tag & COUNTED_VALUE != 0 {
+        Some(StaticContributionValue {
+            program: decode_id(decoder)?,
+            register: decoder.u16()?,
+        })
+    } else {
+        None
+    };
+    let predicate = if relation_tag & SHARED_PREDICATE != 0 {
+        Some(Box::new(super::decode_selection_predicate(decoder)?))
     } else {
         None
     };
@@ -141,6 +220,7 @@ pub(crate) fn decode_static_contribution(
         layer,
         selector: StaticSelectorDefinition {
             permanent_types,
+            type_match,
             excluded_permanent_types,
             subtypes,
             supertype,
@@ -149,14 +229,14 @@ pub(crate) fn decode_static_contribution(
             controller,
             tapped,
             source_tapped,
-            with_counter,
+            object_filter,
             attacking,
             blocking,
             object_relation,
+            predicate,
         },
-        condition: decoder.option(|decoder| {
-            super::super::permanent_condition::decode(decoder, includes_required_supertypes)
-        })?,
+        condition,
+        value,
     })
 }
 
@@ -171,6 +251,7 @@ mod tests {
             layer: None,
             selector: StaticSelectorDefinition {
                 permanent_types: Vec::new(),
+                type_match: crate::StaticTypeMatch::Any,
                 excluded_permanent_types: Vec::new(),
                 subtypes: Vec::new(),
                 supertype: None,
@@ -179,17 +260,92 @@ mod tests {
                 controller: StaticControllerScope::SourceController,
                 tapped: None,
                 source_tapped: None,
-                with_counter: None,
+                object_filter: None,
                 attacking: false,
                 blocking: false,
                 object_relation: relation,
+                predicate: None,
             },
             condition: None,
+            value: None,
         }
     }
 
     #[test]
-    fn nontoken_relations_have_distinct_tags_and_refuse_unknown() {
+    fn static_filters_preserve_named_counter_tags_and_reject_unknown_values() {
+        use crate::{CounterKind, StaticObjectFilter};
+        let original = CounterKind::PlusOnePlusOne;
+        assert_eq!(
+            StaticObjectFilter::Counter(original).runtime_tag(),
+            original.runtime_tag()
+        );
+        for filter in [
+            StaticObjectFilter::Counter(original),
+            StaticObjectFilter::AnyCounter,
+            StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Flying),
+            StaticObjectFilter::HasKeyword(crate::GrantedKeyword::Defender),
+            StaticObjectFilter::Modified,
+            StaticObjectFilter::State(vizier_rules::ObjectStateFact::Commander),
+            StaticObjectFilter::State(vizier_rules::ObjectStateFact::FaceDown),
+        ] {
+            let mut value = contribution(StaticObjectRelation::OtherThanSource);
+            value.selector.object_filter = Some(filter);
+            let mut encoder = Encoder::default();
+            encode_static_contribution(&mut encoder, &value, true).unwrap();
+            let bytes = encoder.finish();
+            let mut decoder = Decoder::new(&bytes).unwrap();
+            assert_eq!(
+                decode_static_contribution(&mut decoder, true, true).unwrap(),
+                value
+            );
+            decoder.finish().unwrap();
+        }
+        for unknown in [-999_999, i64::MIN, i64::MAX] {
+            assert_eq!(StaticObjectFilter::from_runtime_tag(unknown), None);
+        }
+    }
+
+    #[test]
+    fn static_type_match_roundtrips_and_rejects_unknown_tags() {
+        let mut value = contribution(StaticObjectRelation::OtherThanSource);
+        let first = crate::CardTypeId::from_index(0);
+        let second = crate::CardTypeId::from_index(1);
+        value.selector.permanent_types = vec![first, second];
+        let encode = |value: &StaticContribution| {
+            let mut encoder = Encoder::default();
+            encode_static_contribution(&mut encoder, value, true).unwrap();
+            encoder.finish()
+        };
+        let any = encode(&value);
+        assert!(value.selector.matches_permanent_types(&[first]));
+        value.selector.type_match = crate::StaticTypeMatch::All;
+        let both = encode(&value);
+        let mut decoder = Decoder::new(&both).unwrap();
+        assert_eq!(
+            decode_static_contribution(&mut decoder, true, true).unwrap(),
+            value
+        );
+        decoder.finish().unwrap();
+        let mode = any.iter().zip(&both).position(|(a, b)| a != b).unwrap();
+        let mut invalid = both;
+        invalid[mode] = 2;
+        assert!(
+            decode_static_contribution(&mut Decoder::new(&invalid).unwrap(), true, true).is_err()
+        );
+
+        let selector = &mut value.selector;
+        assert!(selector.valid_type_match());
+        assert!(!selector.matches_permanent_types(&[first]));
+        assert!(!selector.matches_permanent_types(&[second]));
+        assert!(selector.matches_permanent_types(&[second, first]));
+        for invalid in [vec![], vec![first], vec![first, first], vec![second, first]] {
+            selector.permanent_types = invalid;
+            assert!(!selector.valid_type_match());
+        }
+    }
+
+    #[test]
+    fn static_relations_have_distinct_tags_and_refuse_unknown() {
         let encode = |relation| {
             let mut encoder = Encoder::default();
             encode_static_contribution(&mut encoder, &contribution(relation), true).unwrap();
@@ -197,9 +353,14 @@ mod tests {
         };
         let legacy = encode(StaticObjectRelation::OtherThanSource);
         for relation in [
+            StaticObjectRelation::Token,
+            StaticObjectRelation::OtherTokenThanSource,
             StaticObjectRelation::Nontoken,
             StaticObjectRelation::OtherNontokenThanSource,
             StaticObjectRelation::CardsInSourceControllerGraveyard,
+            StaticObjectRelation::EnchantedByAnyAura,
+            StaticObjectRelation::EquippedByAnyEquipment,
+            StaticObjectRelation::ChosenColor,
         ] {
             let bytes = encode(relation);
             let differences = legacy
@@ -215,12 +376,14 @@ mod tests {
                 contribution(relation)
             );
             decoder.finish().unwrap();
-            let mut invalid = bytes;
-            invalid[differences[0]] = 14;
-            assert!(
-                decode_static_contribution(&mut Decoder::new(&invalid).unwrap(), true, true)
-                    .is_err()
-            );
+            for unknown in [0, 18, 127, 145, u8::MAX] {
+                let mut invalid = bytes.clone();
+                invalid[differences[0]] = unknown;
+                assert!(
+                    decode_static_contribution(&mut Decoder::new(&invalid).unwrap(), true, true)
+                        .is_err()
+                );
+            }
         }
     }
 }

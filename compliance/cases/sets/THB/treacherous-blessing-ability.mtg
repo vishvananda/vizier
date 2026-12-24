@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THB.treacherous-blessing-ability";
+case = "Treacherous Blessing is sacrificed when an ability targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Treacherous Blessing"];
+covers = ["603.2", "115.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17f573c4-3ed4-453e-bfbe-4e42d54633e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "31ec6a73-f742-4dc6-809d-28d3c461c2a0" as $sliver { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $sliver ability printed 2 targeting $card;
+}

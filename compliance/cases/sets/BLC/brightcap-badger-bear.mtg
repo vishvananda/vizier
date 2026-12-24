@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.brightcap-badger-bear";
+case = "A Bear does not get the mana ability of Brightcap Badger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Brightcap Badger // Fungus Frolic"];
+covers = ["611.3a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f61c0fc0-7241-455e-bbf5-f1f3862d46e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa7c13c0-350b-4ed6-8c16-590d2b988184" as $crawler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $bear ability printed 1;
+}

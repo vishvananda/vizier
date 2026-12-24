@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MSC.n-yami-class-mother-ship-instant";
+case = "N'Yami-Class Mother Ship puts a card that is not a permanent card into the hand without a question";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "N'Yami-Class Mother Ship"];
+covers = ["110.4a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5dec1b09-4df0-4e9b-9dca-b80134be3343" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $below; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $pilot; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

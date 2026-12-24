@@ -6,6 +6,7 @@ use super::{
 };
 use indices::Shape;
 use std::collections::BTreeSet;
+use vizier_engine::target_relation::answer_holds;
 
 pub const MAX_ENUMERATED_TARGET_GROUPS: usize = 64;
 pub const MAX_ENUMERATED_TARGET_CANDIDATES: usize = 1024;
@@ -84,7 +85,22 @@ impl PendingTargetDecision {
                                 .collect(),
                             divisions: Vec::new(),
                         })
-                        .collect()
+                        .collect::<Vec<_>>()
+                })
+                .filter(|answer| {
+                    let answered = self
+                        .groups
+                        .iter()
+                        .zip(answer)
+                        .map(|(group, selected)| {
+                            (
+                                group.id,
+                                group.relations.as_slice(),
+                                selected.targets.as_slice(),
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    answer_holds(&answered)
                 })
                 .collect(),
         })
@@ -154,7 +170,22 @@ impl VisibleTargetDecision {
                                 .collect(),
                             divisions: Vec::new(),
                         })
-                        .collect()
+                        .collect::<Vec<_>>()
+                })
+                .filter(|answer| {
+                    let answered = self
+                        .groups
+                        .iter()
+                        .zip(answer)
+                        .map(|(group, selected)| {
+                            (
+                                group.id,
+                                group.relations.as_slice(),
+                                selected.targets.as_slice(),
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    answer_holds(&answered)
                 })
                 .collect(),
         })

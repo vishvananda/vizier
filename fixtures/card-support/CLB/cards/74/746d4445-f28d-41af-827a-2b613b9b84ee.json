@@ -5,8 +5,17 @@
   "collector_numbers": [
     "814"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.CLB.warmonger-hellkite",
+    "set.CLB.warmonger-hellkite-goes",
+    "set.CLB.warmonger-hellkite-ground",
+    "set.CLB.warmonger-hellkite-stay",
+    "set.CLB.warmonger-hellkite-unblocked"
+  ]
 }

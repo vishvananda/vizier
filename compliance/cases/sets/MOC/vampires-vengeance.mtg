@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOC.vampires-vengeance";
+case = "Vampires' Vengeance deals two damage to each non-Vampire creature and gives its caster one Blood token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Vampires' Vengeance"];
+covers = ["120.3e", "111.10g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3a82e724-28f6-430f-a474-ab4276197963" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e85d957b-35a8-48a9-8d63-90e3c680e0dd" as $vampire { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

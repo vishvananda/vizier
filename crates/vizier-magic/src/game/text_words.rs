@@ -171,12 +171,21 @@ pub(super) fn mana_color_word(
     color
 }
 
-pub(super) fn static_cost_modifier(
-    mut modifier: vizier_content_magic::StaticCostModifier,
+pub(super) fn static_cost_modifier<'a>(
+    mut modifier: vizier_content_magic::StaticCostModifier<'a>,
     substitutions: &[TextWordSubstitution],
-) -> vizier_content_magic::StaticCostModifier {
+) -> vizier_content_magic::StaticCostModifier<'a> {
     use vizier_content_magic::StaticCostModifier;
 
+    if let StaticCostModifier::FilteredSpellReduction {
+        colors: Some(colors),
+        ..
+    } = &mut modifier
+    {
+        *colors =
+            vizier_content_magic::ColorSet::from_bits(color_bits(colors.bits(), substitutions))
+                .expect("substituting color words preserves color bits");
+    }
     // Spell filters contain color words. The colored cost itself is made
     // of mana symbols and is unaffected by a text-changing effect.
     if let StaticCostModifier::Spell { color, .. }
@@ -347,11 +356,22 @@ fn substitute_program_effect(
             }
             ProgramEffect::CreateContinuousEffect {
                 ability, captures, ..
+            }
+            | ProgramEffect::EntryContinuousEffect {
+                ability, captures, ..
             } => substitute_continuous_color(pack, *ability, captures, from, to),
             ProgramEffect::CreateChosenSourcePreventionShield {
                 filter: ChosenSourceFilter::Color(color_mask),
+            }
+            | ProgramEffect::ChooseDamageSource {
+                filter: ChosenSourceFilter::Color(color_mask),
             } => {
                 *color_mask = substitute_color_mask(*color_mask, from, to);
+            }
+            ProgramEffect::CreateDamageEffect(request) => {
+                if let Some(color_mask) = request.chosen_colors_mut() {
+                    *color_mask = substitute_color_mask(*color_mask, from, to);
+                }
             }
             _ => {}
         },
@@ -389,6 +409,34 @@ fn substitute_continuous_color(
     if *value == color_to_mana(from) as i64 {
         *value = color_to_mana(to) as i64;
     }
+}
+
+/// The runtime color bits of an object predicate's color atom after the
+/// source's color word substitutions. The predicate itself is unchanged.
+pub(in crate::game) fn color_bits(mut mask: u8, substitutions: &[TextWordSubstitution]) -> u8 {
+    for substitution in substitutions {
+        if let TextWordSubstitution::Color { from, to } = *substitution {
+            mask = substitute_color_mask(mask, from, to);
+        }
+    }
+    mask
+}
+
+/// A subtype after the source's basic land type substitutions.
+pub(in crate::game) fn subtype_id(
+    pack: &crate::CardPack,
+    mut subtype: vizier_content_magic::SubtypeId,
+    substitutions: &[TextWordSubstitution],
+) -> vizier_content_magic::SubtypeId {
+    for substitution in substitutions {
+        if let TextWordSubstitution::BasicLandType { from, to } = *substitution
+            && let Some((from, to)) = basic_land_subtype_ids(pack, from, to)
+            && subtype == from
+        {
+            subtype = to;
+        }
+    }
+    subtype
 }
 
 fn substitute_color_mask(mask: u8, from: Color, to: Color) -> u8 {

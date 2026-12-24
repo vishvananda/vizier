@@ -1,0 +1,13 @@
+legal;
+$card.damage = 0;
+$creature.damage = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.damage = 0;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_2.damage = 0;
+battlefield.objects = [$card, $creature, $m1, $n1, $n2, $n3, $g1, $g2, $created_token_1, $created_token_2];
+B.life = 13;
+A.life = 19;
+stack.objects = [];

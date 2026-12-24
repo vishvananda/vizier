@@ -1,4 +1,4 @@
-use vizier_content_magic::EntryTapException;
+use vizier_content_magic::{EntryTapException, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::{EngineFault, query::RulesQuery};
@@ -28,22 +28,29 @@ impl RulesQuery<'_> {
         });
         let default_face = self.pack.default_face(definition).map(|face| face.id);
         if let Some(face) = current_face.filter(|face| Some(*face) != default_face) {
-            if self.pack.face_enters_tapped(face) {
-                return Ok(true);
-            }
-            self.entry_tap_exception_unsatisfied(
-                self.pack.face_entry_tap_exceptions(face),
-                object,
-                controller,
-            )
-        } else if self.pack.enters_tapped(definition) {
-            Ok(true)
+            Ok(self.pack.face_enters_tapped(face)
+                || self.entry_tap_exception_unsatisfied(
+                    self.pack.face_entry_tap_exceptions(face),
+                    object,
+                    controller,
+                )?
+                || self.entry_tap_condition_holds(
+                    self.pack.face_entry_tap_conditions(face),
+                    object,
+                    controller,
+                )?)
         } else {
-            self.entry_tap_exception_unsatisfied(
-                self.pack.entry_tap_exceptions(definition),
-                object,
-                controller,
-            )
+            Ok(self.pack.enters_tapped(definition)
+                || self.entry_tap_exception_unsatisfied(
+                    self.pack.entry_tap_exceptions(definition),
+                    object,
+                    controller,
+                )?
+                || self.entry_tap_condition_holds(
+                    self.pack.entry_tap_conditions(definition),
+                    object,
+                    controller,
+                )?)
         }
     }
 
@@ -53,14 +60,33 @@ impl RulesQuery<'_> {
         abilities: &[vizier_content_magic::AbilityDefId],
         controller: PlayerId,
     ) -> Result<bool, EngineFault> {
-        if self.pack.abilities_enter_tapped(abilities) {
-            return Ok(true);
+        Ok(self.pack.abilities_enter_tapped(abilities)
+            || self.entry_tap_exception_unsatisfied(
+                self.pack.abilities_entry_tap_exceptions(abilities),
+                object,
+                controller,
+            )?
+            || self.entry_tap_condition_holds(
+                self.pack.abilities_entry_tap_conditions(abilities),
+                object,
+                controller,
+            )?)
+    }
+
+    /// Whether any condition to enter tapped holds. One program for each
+    /// such ability of the entering object, before it moves.
+    fn entry_tap_condition_holds(
+        &self,
+        conditions: impl IntoIterator<Item = ProgramId>,
+        object: ObjectId,
+        controller: PlayerId,
+    ) -> Result<bool, EngineFault> {
+        for program in conditions {
+            if super::condition_program::holds_for_entry(*self, program, object, controller)? {
+                return Ok(true);
+            }
         }
-        self.entry_tap_exception_unsatisfied(
-            self.pack.abilities_entry_tap_exceptions(abilities),
-            object,
-            controller,
-        )
+        Ok(false)
     }
 
     fn entry_tap_exception_unsatisfied(

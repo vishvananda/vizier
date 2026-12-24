@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_position.short_library";
+case = "A card put fourth from the top of a one-card library goes on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library-position"];
+covers = ["401.7"];
+
+state {
+  mana A = { white: 3, blue: 3, green: 3, colorless: 6 };
+  card oracle "a92edf30-6c7f-481c-855e-2a7dc4963ea7" as $spell { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $subject { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $only;
+  }
+}
+
+actions {
+  A cast $spell targeting $subject;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ROE.unified-will";
+case = "Unified Will counters while its caster controls more creatures and does nothing when both control the same number";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Unified Will"];
+covers = ["608.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, red: 1};
+  mana B = {blue: 2, colorless: 2};
+  card oracle "f90cc072-750c-4a87-bf6c-37192d15e691" as $w1 { owner = B; zone = hand; }
+  card oracle "f90cc072-750c-4a87-bf6c-37192d15e691" as $w2 { owner = B; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $first { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inst { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $first hold;
+  A pass priority;
+  B cast $w1 targeting $first;
+  A cast $inst targeting $memnite;
+  A cast $second hold;
+  A pass priority;
+  B cast $w2 targeting $second;
+}

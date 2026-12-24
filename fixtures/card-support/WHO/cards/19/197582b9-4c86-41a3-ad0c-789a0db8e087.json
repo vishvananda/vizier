@@ -8,8 +8,15 @@
     "657",
     "959"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.MSC.quantum-misalignment",
+    "set.MSC.quantum-misalignment-exiled",
+    "set.MSC.quantum-misalignment-yours-bad",
+    "set.MSC.quantum-misalignment-yours-ok"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.breathe-your-last";
+case = "Three copies destroy a two colored creature, a colorless creature and a white planeswalker and gain life for each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Breathe Your Last"];
+covers = ["105.2", "701.8a", "119.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "dc3af7cb-03b9-445f-82eb-18798ec92934" as $first { owner = A; zone = hand; }
+  card oracle "dc3af7cb-03b9-445f-82eb-18798ec92934" as $second { owner = A; zone = hand; }
+  card oracle "dc3af7cb-03b9-445f-82eb-18798ec92934" as $third { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $gold { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $first targeting $gold;
+  A cast $second targeting $colorless;
+  A cast $third targeting $walker;
+}

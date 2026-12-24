@@ -5,8 +5,17 @@
   "collector_numbers": [
     "252"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.skip_turn",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TSP.chronatog-totem",
+    "set.TSP.chronatog-totem-first",
+    "set.TSP.chronatog-totem-noncreature",
+    "set.TSP.chronatog-totem-stats",
+    "set.TSP.chronatog-totem-twice"
+  ]
 }

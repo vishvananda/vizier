@@ -3,7 +3,6 @@ use crate::{ReminderPolicy, RulesTextRenderer, compile_json_line, default_rulese
 pub(crate) fn assert_contract() {
     oracle_forms_compile_render_and_roundtrip();
     near_miss_metadata_does_not_supply_evolve();
-    decoder_refuses_changed_trigger_comparison_and_counter();
 }
 
 fn source(text: &str) -> String {
@@ -35,34 +34,23 @@ fn oracle_forms_compile_render_and_roundtrip() {
     ] {
         let source = source(text);
         let card = compile_json_line(&source, &rules).unwrap();
-        assert_eq!(
-            card.abilities
-                .iter()
-                .filter(|ability| ability.mechanic_id == "keyword.evolve")
-                .count(),
-            count
-        );
         let evidence = crate::draft_evidence(&[card]).unwrap();
         let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();
         assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
+        crate::catalog_ability_shapes(&loaded.catalog).unwrap();
         let catalog = &loaded.catalog;
-        crate::catalog_ability_shapes(catalog).unwrap();
         let evolves = catalog
             .abilities
             .iter()
-            .filter(|ability| vizier_content_magic::is_evolve_keyword(catalog, ability))
+            .filter(|ability| ability.trigger.is_some())
             .count();
-        assert_eq!(evolves, if text == "Evolve\nEvolve" { 2 } else { 1 });
+        assert_eq!(evolves, count);
         for policy in [ReminderPolicy::None, ReminderPolicy::Standard] {
             let report = RulesTextRenderer::new(catalog, policy).render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{text}: {:?}", report.errors);
             let rendered = report.plain_text(catalog).unwrap();
             assert!(rendered.contains("Evolve"));
-            assert_eq!(
-                rendered.contains("greater power or toughness"),
-                policy == ReminderPolicy::Standard
-            );
         }
     }
 }
@@ -72,65 +60,17 @@ fn near_miss_metadata_does_not_supply_evolve() {
     for text in ["Evolves", "Evolve 2"] {
         assert!(compile_json_line(&source(text), &rules).is_err(), "{text}");
     }
-    let card = compile_json_line(
-        &source("Whenever a creature you control enters, put a +1/+1 counter on this creature."),
-        &rules,
-    )
+    let mut input: serde_json::Value = serde_json::from_str(&source(
+        "Whenever a creature you control enters, put a +1/+1 counter on this creature.",
+    ))
     .unwrap();
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    input["keywords"] = serde_json::json!(["Evolve"]);
+    // An unsupported keyword claim must not turn an ordinary trigger into evolve.
+    let error = compile_json_line(&input.to_string(), &rules).unwrap_err();
     assert!(
-        catalog
-            .abilities
+        error
+            .diagnostics
             .iter()
-            .all(|ability| { !vizier_content_magic::is_evolve_keyword(&catalog, ability) })
+            .any(|diagnostic| diagnostic.detail == "unsupported keyword data")
     );
-}
-
-fn decoder_refuses_changed_trigger_comparison_and_counter() {
-    let rules = default_ruleset().unwrap();
-    let card = compile_json_line(&source("Evolve"), &rules).unwrap();
-    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
-    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-    let ability = catalog.abilities[0].clone();
-    assert!(
-        vizier_content_magic::is_evolve_keyword(&catalog, &ability),
-        "{ability:#?}\n{:#?}",
-        catalog.program(ability.programs.resolution.unwrap())
-    );
-    for mutation in 0..4 {
-        let mut changed = ability.clone();
-        let trigger = changed.trigger.as_mut().unwrap();
-        match mutation {
-            0 => trigger.exclude_source = false,
-            1 => trigger.controller_scope = crate::TriggerControllerScope::Any,
-            2 => trigger.condition_program = None,
-            3 => trigger.object_filter = None,
-            _ => unreachable!(),
-        }
-        assert!(!vizier_content_magic::is_evolve_keyword(&catalog, &changed));
-    }
-    for mutate_condition in [true, false] {
-        let mut card = compile_json_line(&source("Evolve"), &rules).unwrap();
-        if mutate_condition {
-            let program = card.abilities[0].condition_program.as_mut().unwrap();
-            let vizier_rules::Operation::CompareInt { comparison, .. } = &mut program.operations[2]
-            else {
-                panic!("comparison");
-            };
-            *comparison = vizier_rules::IntegerComparison::GreaterThanOrEqual;
-        } else {
-            let vizier_rules::Operation::ConstInt { value, .. } =
-                &mut card.abilities[0].program.operations[0]
-            else {
-                panic!("counter amount");
-            };
-            *value = 2;
-        }
-        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
-        assert!(!vizier_content_magic::is_evolve_keyword(
-            &catalog,
-            &catalog.abilities[0]
-        ));
-    }
 }

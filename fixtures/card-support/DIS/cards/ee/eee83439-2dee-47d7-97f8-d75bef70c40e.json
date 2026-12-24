@@ -6,7 +6,14 @@
     "19"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.DIS.stoic-ephemera",
+    "set.DIS.stoic-ephemera-defender",
+    "set.DIS.stoic-ephemera-partner"
+  ]
 }

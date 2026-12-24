@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+A.life = 22;
+B.life = 18;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+$created_token_1.colors = [black, green];
+$created_token_1.subtypes = ["Pest"];
+battlefield.objects = [$s1, $s2, $s3, $created_token_1, $created_token_2];

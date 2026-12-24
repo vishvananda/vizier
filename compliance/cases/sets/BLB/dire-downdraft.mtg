@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BLB.dire-downdraft";
+case = "A tapped target costs one less, an untapped one costs full price, and the owner chooses top or bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Dire Downdraft"];
+covers = ["601.2f", "108.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "a45065e9-951a-4c6d-80b6-bd86a49f7439" as $first { owner = A; zone = hand; }
+  card oracle "a45065e9-951a-4c6d-80b6-bd86a49f7439" as $second { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; }
+}
+
+actions {
+  A cast $first targeting $tapped;
+  B choose for $first choice 0 = true;
+  A cast $second targeting $stolen;
+  B choose for $second choice 0 = false;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

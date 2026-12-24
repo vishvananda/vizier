@@ -5,8 +5,19 @@
   "collector_numbers": [
     "66"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_kinds.shield_order",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MIC.eater-of-hope",
+    "set.MIC.eater-of-hope-block",
+    "set.MIC.eater-of-hope-block-ok",
+    "set.MIC.eater-of-hope-other",
+    "set.MIC.eater-of-hope-other-ok",
+    "set.MIC.eater-of-hope-self",
+    "set.MIC.eater-of-hope-self-ok"
+  ]
 }

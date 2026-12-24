@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WAR.gateway-plaza";
+case = "Gateway Plaza enters tapped and stays when its controller pays one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Gateway Plaza"];
+covers = ["614.1c", "603.6a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a6543f71-0326-4e1f-b58f-9ce325d5d036" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A payment activate $pl;
+  A payment commit;
+}

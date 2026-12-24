@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.ONE.adaptive-sporesinger";
+case = "One Sporesinger pumps a Bear and gives it vigilance, another proliferates, and a vigilant Sporesinger and the Bear attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Adaptive Sporesinger"];
+covers = ["702.20b", "700.2", "701.34a", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "f6311b7a-7482-4b13-9f8f-13e80c98e98e" as $pump { owner = A; zone = hand; }
+  card oracle "f6311b7a-7482-4b13-9f8f-13e80c98e98e" as $prolif { owner = A; zone = hand; }
+  card oracle "f6311b7a-7482-4b13-9f8f-13e80c98e98e" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $marked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $pump;
+  A choose for $pump choice 0 = 1;
+  A choose for $pump choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $prolif;
+  A choose for $prolif choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $prolif choice 0 = [$marked];
+  A attack [$old, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

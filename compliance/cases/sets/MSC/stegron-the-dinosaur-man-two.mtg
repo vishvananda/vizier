@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.stegron-the-dinosaur-man-two";
+case = "Two creatures can block Stegron";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Stegron the Dinosaur Man"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5c94b616-8edf-465c-b316-4599df95c52a" as $steg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$steg] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $steg, $b2 -> $steg];
+  A assign combat_damage from $steg = [$b1: 3, $b2: 2];
+}

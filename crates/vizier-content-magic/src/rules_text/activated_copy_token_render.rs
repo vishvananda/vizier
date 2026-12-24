@@ -1,8 +1,8 @@
 //! Render an activated copy token with its linked end-step exile.
 use super::super::{RulesTextErrorKind, RulesTextToken};
 use super::TokenBuilder;
-use crate::{AbilityDefinition, AbilityKind, AbilitySource, DefinitionCatalog, GrantedKeyword};
-use vizier_rules::{ProgramKind, ScheduleBoundaryKind, ScheduleStep};
+use crate::{AbilityDefinition, AbilityKind, AbilitySource, DefinitionCatalog};
+use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
 
 pub(super) fn render(
     catalog: &DefinitionCatalog,
@@ -28,23 +28,12 @@ pub(super) fn render(
         .resolution
         .and_then(|id| catalog.program(id))
         .ok_or_else(|| invalid("registered activated copy token program"))?;
-    let [vizier_rules::Operation::ConstInt { value: tag, .. }, ..] = program.operations.as_slice()
-    else {
-        return Err(invalid("activated copy token keyword"));
-    };
-    let keyword = GrantedKeyword::from_runtime_tag(*tag)
-        .ok_or_else(|| invalid("activated copy token keyword"))?;
     let boundary = ScheduleBoundaryKind::any(ScheduleStep::End);
-    if *program
-        != crate::token_copy_program::program(
-            keyword.runtime_tag(),
-            false,
-            boundary,
-            ProgramKind::Resolution,
-        )
-    {
+    let Some((keyword, false)) =
+        crate::token_copy_program::decode_keyword(ability, program, boundary)
+    else {
         return Err(invalid("typed activated copy token program"));
-    }
+    };
     let (payload, _) =
         super::super::schedule_payload::linked_payload(catalog, ability, Some(boundary))
             .ok_or_else(|| invalid("linked next end-step exile payload"))?;
@@ -86,7 +75,7 @@ pub(super) fn render_plain_source_copy(
         .resolution
         .and_then(|id| catalog.program(id))
         .ok_or_else(invalid)?;
-    if *program != crate::token_copy_program::plain_source_copy() {
+    if *program != crate::token_copy_program::plain_for(ability) {
         return Err(invalid());
     }
     let mut output = TokenBuilder::default();

@@ -1,7 +1,7 @@
 use crate::{CounterKind, OpponentCounterThreshold, StaticCostModifier, StaticCostModifierError};
 use vizier_rules::{Operation, Program, RestrictionKind};
 
-pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier, StaticCostModifierError> {
+pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, StaticCostModifierError> {
     let [
         Operation::ConstInt {
             out: a,

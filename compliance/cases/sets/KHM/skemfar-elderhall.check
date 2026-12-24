@@ -1,0 +1,16 @@
+legal;
+$new.tapped = true;
+$card.zone = A.graveyard;
+$other.tapped = true;
+$s4.tapped = true;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;
+stack.objects = [];
+$crab.power = -1;
+$crab.toughness = 4;
+$crab2.power = 1;
+battlefield.objects = [$new, $other, $s1, $s2, $s3, $s4, $crab, $crab2, $created_token_1, $created_token_2];

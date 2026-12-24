@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KLD.confiscation-coup";
+case = "Confiscation Coup gives four energy and pays two of it to take a creature of mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Confiscation Coup"];
+covers = ["122.1", "613.1b", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c246cdb4-2fd8-487e-944e-3e52fbd1bbaa" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $t;
+  A choose for $card choice 0 = true;
+}

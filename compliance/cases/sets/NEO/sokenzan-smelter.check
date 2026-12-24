@@ -1,0 +1,13 @@
+legal;
+A.life = 18;
+B.life = 17;
+$bauble.zone = A.graveyard;
+$spare.zone = battlefield;
+$created_token_1.power = 3;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Construct"];
+battlefield.objects = [$card, $second, $spare, $m1, $m2, $walker, $created_token_1];
+$m1.tapped = true;
+$m2.tapped = false;

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.statics.graveyard_grant_flying";
+case = "Wonder in the graveyard gives flying to its owner's creatures, so a creature without flying or reach cannot block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "statics", "persistence:statics-graveyard-grant-flying"];
+covers = ["108.4a", "113.6b", "509.1b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "232284f7-c623-4895-9ab9-8b1a39926830" as $wonder { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$ogre] at B hold;
+  checkpoint;
+  B block [$lions -> $ogre];
+}

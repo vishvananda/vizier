@@ -1,0 +1,21 @@
+compliance = 4;
+id = "foundation.casting.subtype_reduction_banneret_warrior";
+case = "A Warrior matches the second subtype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "spell-cost-reduction"];
+covers = ["601.2f", "601.2h"];
+
+template {
+  subject @reducer from "Brighthearth Banneret";
+}
+
+state {
+  mana A = { colorless: 1, red: 2 };
+  card @reducer as $reducer { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast "Keldon Raider" as $spell;
+}

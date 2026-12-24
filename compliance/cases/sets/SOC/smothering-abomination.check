@@ -1,0 +1,10 @@
+legal;
+$card.colors = [];
+$card.zone = battlefield;
+$petal.zone = A.graveyard;
+$ally.zone = A.graveyard;
+$foe.zone = battlefield;
+$first.zone = A.hand;
+$second.zone = A.library;
+A.cards_drawn = 1;
+turn.step = upkeep;

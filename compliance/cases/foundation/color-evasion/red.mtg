@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.color_evasion.red";
+case = "Barrenton Cragtreads refuses a red blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "color-evasion"];
+covers = ["509.1a", "509.1b", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "969233f8-a644-4297-a2bf-b1ca7a58bb0b" as $attacker { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blocker { owner = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  B block [$blocker -> $attacker];
+}

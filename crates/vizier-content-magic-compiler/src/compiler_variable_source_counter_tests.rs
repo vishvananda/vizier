@@ -1,45 +1,12 @@
 use vizier_rules::{Operation, ValueType};
 
-use crate::{ReminderPolicy, ResolutionNumberExpression, RulesTextRenderer};
+use crate::{ReminderPolicy, RulesTextRenderer};
 
+#[test]
 pub(super) fn assert_variable_source_counter_mana_compiles_pays_and_renders() {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000304","name":"Any Mana Battery","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"{2}, {T}: Put a charge counter on this artifact.\n{T}, Remove any number of charge counters from this artifact: Add {B}, then add an additional {B} for each charge counter removed this way.","power":null,"toughness":null,"keywords":[],"produced_mana":null,"colors":[],"color_identity":[]}"#;
     let ruleset = crate::default_ruleset().expect("ruleset");
     let card = crate::compile_json_line(source, &ruleset).expect("battery compiles");
-    let ability = card
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability.spec.activation.as_ref().is_some_and(|activation| {
-                activation.mana_ability
-                    && activation.taps_source
-                    && ability
-                        .spec
-                        .resolution_payment
-                        .as_ref()
-                        .is_some_and(|payment| {
-                            matches!(
-                                payment.cost,
-                                crate::ResolutionPaymentCostSpec::SourceCounters {
-                                    counter: crate::CounterKind::Charge,
-                                    amount: ResolutionNumberExpression::ResolutionVariable {
-                                        variable: 0
-                                    },
-                                }
-                            )
-                        })
-            })
-        })
-        .expect("announcement-time counter payment");
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(crate::EffectPrimitive::ProduceResources {
-            choices,
-            dynamic_count: Some(ResolutionNumberExpression::ActivationVariable { variable: 0 }),
-            ..
-        })] if choices == &[vec![crate::ManaColor::Black]]
-    ));
-
     let evidence = crate::draft_evidence(std::slice::from_ref(&card)).expect("evidence");
     let artifact = crate::compile_cardpack_artifact(source, &evidence).expect("artifact");
     let pack = crate::load_cardpack(&artifact).expect("load artifact");

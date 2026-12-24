@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana3.glinting_creeper_three_colors";
+case = "Glinting Creeper gets two counters for each of three colors spent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["207.2c", "601.2h", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0e252f94-7731-45e1-bdbb-1bd11441577e" as $creeper { owner = A; zone = hand; }
+  mana A = { green: 1, blue: 2, red: 2 };
+}
+
+actions {
+  A cast $creeper;
+  A pass priority;
+  B pass priority;
+}

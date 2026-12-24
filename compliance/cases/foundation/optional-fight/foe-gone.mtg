@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.optional_fight.foe_gone";
+case = "Neither creature fights if the target leaves before the trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-fight", "persistence:optional-fight-foe-gone"];
+covers = ["701.14a", "701.14b", "608.2b", "608.2c", "603.6a", "113.7a"];
+
+state {
+  card oracle "01499544-6850-49f0-a66e-113df19c4340" as $source { owner = A; zone = hand; }
+  mana A = { green: 2, colorless: 4 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $foe;
+  A pass priority;
+  B cast $bounce targeting $foe hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

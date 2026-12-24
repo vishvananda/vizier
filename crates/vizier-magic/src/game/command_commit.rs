@@ -75,6 +75,12 @@ impl MagicEngine {
             Ok(value) => value,
             Err(error) => return faulted(error),
         };
+        let (count_order, counted) =
+            match crate::game::counted_replacement::plan_command(self, &source, &plan) {
+                Ok(value) => value,
+                Err(error) => return faulted(error),
+            };
+        let life_order = life_order.or(counted);
         match self.prepare_after_life_replacements(plan) {
             Ok(BoundaryPreparation::Ready(plan)) => {
                 // A life-order answer can resume this same uncommitted plan.
@@ -82,7 +88,10 @@ impl MagicEngine {
                 if let Some(order) = life_order {
                     return life_replacement::suspend(self, meta, order.proposal, order.options);
                 }
-                self.commit_prepared_plan(meta, source, *plan, priority_holder)
+                self.count_order = count_order;
+                let outcome = self.commit_prepared_plan(meta, source, *plan, priority_holder);
+                self.count_order.clear();
+                outcome
             }
             Ok(BoundaryPreparation::Discard {
                 player,
@@ -194,7 +203,15 @@ impl MagicEngine {
         plan: BoundaryPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
-        self.commit_prepared_initial(meta, source, initial_mutations(plan), priority_holder)
+        let mut initial = initial_mutations(plan);
+        crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+        crate::game::resolution_evaluation::commit_asking_entries(
+            self,
+            meta,
+            source,
+            initial,
+            priority_holder,
+        )
     }
 
     pub(in crate::game) fn commit_prepared_initial(
@@ -218,9 +235,15 @@ impl MagicEngine {
         meta: MagicCommandMeta,
         source: RulesSource,
         initial_prefixes: Vec<Vec<crate::state::ResolutionMutation>>,
-        initial: super::InitialPlan,
+        mut initial: super::InitialPlan,
         priority_holder: Option<PlayerId>,
     ) -> MagicOutcome {
+        crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+        if let Err(error) =
+            crate::game::spell_exit::add_shuffle(self.rules_query(), &source, &mut initial)
+        {
+            return faulted(error);
+        }
         let suspended = crate::game::mana_damage::clear_completed_cursor(self)
             .or_else(|| crate::game::resolution_evaluation::clear_completed_cursor(self))
             .or_else(|| skip_replacement::clear_completed_draw_cursor(self))
@@ -241,7 +264,8 @@ impl MagicEngine {
                 &self.pack,
                 &self.characteristic_rules,
                 self.cost_query_regions.as_deref(),
-            ),
+            )
+            .ordering(&self.count_order),
             BoundaryTransactionPlan {
                 meta,
                 source,

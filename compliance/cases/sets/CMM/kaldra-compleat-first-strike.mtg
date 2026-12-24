@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.kaldra-compleat-first-strike";
+case = "The equipped creature deals its damage before a blocker with power 2 can deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Kaldra Compleat"];
+covers = ["702.7b", "702.19b", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "7359e82b-db79-488d-a1d4-75a00f12a4cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting $host;
+  A attack [$host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$ogre -> $host];
+  A assign combat_damage from $host = [$ogre: 2, B: 5];
+  A pass priority;
+  B pass priority;
+}

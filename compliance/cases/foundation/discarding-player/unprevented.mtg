@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.discarding_player.unprevented";
+case = "Healing Salve leaves life loss from Liliana’s Caress unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discarding-player", "persistence:discarding-player-unprevented"];
+covers = ["701.9a", "603.2", "603.3", "608.2c", "120.3a", "615.1a", "119.3"];
+
+state {
+  card oracle "a4aec0d6-13fa-4709-b1a9-2f483f032744" as $source { owner = A; zone = battlefield; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $spell { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $ward { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 2, white: 1 };
+}
+
+actions {
+  A cast $ward choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $spell targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = [$b];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

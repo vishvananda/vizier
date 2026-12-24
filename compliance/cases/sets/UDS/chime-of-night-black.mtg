@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UDS.chime-of-night-black";
+case = "A black creature is not a legal target for the trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Chime of Night"];
+covers = ["603.6c", "704.5m", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "09b41783-0583-4486-99e8-3f8a11ae37fd" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "028fa430-722d-45aa-b415-3f84076091a9" as $black { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $host;
+  A cast $shock targeting $host;
+  A choose for $card choice 0 = $black;
+}

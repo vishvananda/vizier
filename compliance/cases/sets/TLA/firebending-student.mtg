@@ -8,7 +8,7 @@ tags = ["set:TLA", "firebending"];
 covers = ["702.189", "106.4", "603.1"];
 
 state {
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Firebending Student" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

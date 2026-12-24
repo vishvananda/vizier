@@ -226,6 +226,8 @@ fn finish_visit(
         initial
             .mutations
             .push(InitialMutation::ZoneChanges(vec![request.clone()]));
+        // An entrant with a question is staged below with a new request.
+        super::resolution_evaluation::entry_integer::settle_offers(engine, &mut initial.mutations)?;
         let source = RulesSource::Object(ObjectReference::Live(stack));
         let (state, events) = engine.preview_initial_mutations(
             &engine.state,
@@ -236,7 +238,7 @@ fn finish_visit(
         let arrived =
             super::command::conditional_zone_move_successor(&events, request, false).is_some();
         if arrived
-            && super::resolution_evaluation::freeze_entry_plan(engine, initial.clone(), false)?
+            && super::resolution_evaluation::freeze_entry_plan(engine, initial.clone(), false, &[])?
                 .is_err()
         {
             return Ok(staged::begin(engine, meta, stack, spell, request.object));

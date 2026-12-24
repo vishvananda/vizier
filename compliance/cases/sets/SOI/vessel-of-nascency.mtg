@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.SOI.vessel-of-nascency";
+case = "Vessel of Nascency takes a card of each listed kind from the top four, or nothing, and puts the rest into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Vessel of Nascency"];
+covers = ["602.2b", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 6, colorless: 6 };
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e33dec01-c114-436a-befc-dab4e806c10b" as $v6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $declinedc; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $declinedb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $declineda; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $declined; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $walkerc; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $walkerb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $walkera; card oracle "05e6b243-48a6-4a42-bc5f-413441de9c33" as $walker; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $landc; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $landb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $landa; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $enchantmentc; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $enchantmentb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $enchantmenta; card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $enchantment; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $artifactc; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $artifactb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $artifacta; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $creaturec; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $creatureb; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $creaturea; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature; }
+}
+
+actions {
+  A activate $v1 ability printed 1;
+  A choose for $v1 choice 0 = $creature;
+  A activate $v2 ability printed 1;
+  A choose for $v2 choice 0 = $artifact;
+  A activate $v3 ability printed 1;
+  A choose for $v3 choice 0 = $enchantment;
+  A activate $v4 ability printed 1;
+  A choose for $v4 choice 0 = $land;
+  A activate $v5 ability printed 1;
+  A choose for $v5 choice 0 = $walker;
+  A activate $v6 ability printed 1;
+  A choose for $v6 choice 0 = [];
+}

@@ -13,8 +13,9 @@ state {
   card "Lich" as $lich { owner = A; controller = A; zone = battlefield; }
   card "Lightning Bolt" as $bolt { owner = B; zone = hand; }
   card "Reconstructed Thopter" as $unearther { owner = A; controller = A; zone = graveyard; }
-  mana A = { colorless: 2 };
-  mana B = { red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   card "Forest" as $forest { owner = A; zone = battlefield; }
   card "Plains" as $stolen { owner = B; controller = A; zone = battlefield; }
 }

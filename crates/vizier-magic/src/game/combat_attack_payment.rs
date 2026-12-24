@@ -7,7 +7,7 @@
 //! an attack costs is asked for after the lands, by
 //! [`super::combat_declaration_payment`].
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::PermanentType;
 use vizier_core::{ObjectId, PlayerId};
@@ -18,7 +18,7 @@ use super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     ObjectGroupChoiceKind,
 };
-use crate::state::ZoneKind;
+use crate::state::{DefenderRef, ZoneKind};
 
 /// The declaration a suspended payment belongs to. The engine keeps the
 /// originating command, so the pending attack needs no second copy.
@@ -72,12 +72,85 @@ struct PaymentSpec {
     candidates: Vec<ObjectId>,
 }
 
+/// What each attacker of a declaration attacks: its stated defender, or the
+/// defending player of the declaration.
+pub(super) fn targets(
+    attackers: &[ObjectId],
+    defender: PlayerId,
+    stated: &[super::AttackerDefender],
+) -> BTreeMap<ObjectId, DefenderRef> {
+    let mut targets = stated
+        .iter()
+        .map(|choice| (choice.attacker, choice.defender.clone()))
+        .collect::<BTreeMap<_, _>>();
+    for attacker in attackers {
+        targets
+            .entry(*attacker)
+            .or_insert(DefenderRef::Player(defender));
+    }
+    targets
+}
+
+/// The generic mana that attacking `target` adds to this attacker's cost.
+pub(super) fn target_cost(
+    engine: &MagicEngine,
+    attacker: ObjectId,
+    target: &DefenderRef,
+) -> Result<u32, EngineFault> {
+    let Some(defending) = engine.controller(attacker).and_then(|controller| {
+        super::attack_defenders::defending_player(engine, controller, target)
+    }) else {
+        return Ok(0);
+    };
+    defender_charge(
+        engine,
+        attacker,
+        defending,
+        matches!(target, DefenderRef::Planeswalker(_)),
+    )
+}
+
+fn defender_charge(
+    engine: &MagicEngine,
+    attacker: ObjectId,
+    defending: PlayerId,
+    planeswalker: bool,
+) -> Result<u32, EngineFault> {
+    crate::state::attack_defender_mana_cost(
+        &engine.state,
+        engine.pack.catalog(),
+        &engine.characteristic_rules,
+        attacker,
+        defending,
+        planeswalker,
+    )
+    .map_err(|_| EngineFault::Characteristics)
+}
+
+/// Whether one of `defenders` charges this attacker, for itself or for its
+/// planeswalkers. It reads no target.
+fn any_defender_charges(
+    engine: &MagicEngine,
+    attacker: ObjectId,
+    defenders: &[PlayerId],
+) -> Result<bool, EngineFault> {
+    for &defender in defenders {
+        for planeswalker in [false, true] {
+            if defender_charge(engine, attacker, defender, planeswalker)? != 0 {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
 /// The lands `player` owes for this declaration and the lands they may pay
-/// with. Nothing is owed when no attacker carries the cost.
+/// with. Nothing is owed when no attacker carries a cost.
 fn payment_spec(
     engine: &MagicEngine,
     player: PlayerId,
     attackers: &[ObjectId],
+    targets: &BTreeMap<ObjectId, DefenderRef>,
 ) -> Result<Option<PaymentSpec>, EngineFault> {
     let requirements = attackers.iter().try_fold(Vec::new(), |mut all, attacker| {
         all.extend(
@@ -104,7 +177,13 @@ fn payment_spec(
             *attacker,
         )
         .map_err(|_| EngineFault::Characteristics)?;
+        let defender_cost = targets
+            .get(attacker)
+            .map(|target| target_cost(engine, *attacker, target))
+            .transpose()?
+            .unwrap_or(0);
         cost.checked_add(generic_cost)
+            .and_then(|cost| cost.checked_add(defender_cost))
             .ok_or(EngineFault::ProgramEvaluation)
     })?;
     if required == 0 && generic_cost == 0 {
@@ -134,11 +213,41 @@ fn payment_spec(
     }))
 }
 
-/// CR 508.1d exempts an omitted attacker whose declaration has a cost.
+/// Whether no attack that `object` may make is free. Then no requirement
+/// makes it attack (rule 508.1d).
 pub(super) fn attacker_has_cost(
     engine: &MagicEngine,
     object: ObjectId,
 ) -> Result<bool, EngineFault> {
+    if every_attack_has_cost(engine, object)? {
+        return Ok(true);
+    }
+    let Some(player) = engine.controller(object) else {
+        return Ok(false);
+    };
+    // Finding the targets reads the battlefield, so a creature that no
+    // defender charges stops here.
+    let defenders = engine.legal_defenders(player);
+    if !any_defender_charges(engine, object, &defenders)? {
+        return Ok(false);
+    }
+    let mut charged = false;
+    for defender in defenders {
+        for target in super::attack_defenders::choices(engine, player, defender) {
+            if !engine.can_attack_target(object, player, &target) {
+                continue;
+            }
+            if target_cost(engine, object, &target)? == 0 {
+                return Ok(false);
+            }
+            charged = true;
+        }
+    }
+    Ok(charged)
+}
+
+/// Whether this attacker carries a cost for each attack it makes.
+fn every_attack_has_cost(engine: &MagicEngine, object: ObjectId) -> Result<bool, EngineFault> {
     let state = &engine.state;
     let catalog = engine.pack.catalog();
     let rules = &engine.characteristic_rules;
@@ -152,13 +261,25 @@ pub(super) fn attacker_has_cost(
     Ok(lands.iter().any(|cost| cost.count != 0))
 }
 
+/// Whether some attack that `player` may declare with `object` costs mana.
+pub(super) fn attack_may_cost_mana(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+) -> bool {
+    generic_cost(engine, player, &[object], &BTreeMap::new()).is_some_and(|cost| cost > 0)
+        || any_defender_charges(engine, object, &engine.legal_defenders(player))
+            .is_ok_and(|charged| charged)
+}
+
 /// The generic mana declaring `attackers` costs `player`.
 pub(super) fn generic_cost(
     engine: &MagicEngine,
     player: PlayerId,
     attackers: &[ObjectId],
+    targets: &BTreeMap<ObjectId, DefenderRef>,
 ) -> Option<u32> {
-    payment_spec(engine, player, attackers)
+    payment_spec(engine, player, attackers, targets)
         .ok()
         .map(|spec| spec.map_or(0, |spec| spec.generic_cost))
 }
@@ -189,10 +310,20 @@ pub(super) fn current_choice(
     {
         return None;
     }
-    let SuspendedAttackDeclaration { attackers, .. } = suspended_declaration(engine, cursor)?;
-    let spec = payment_spec(engine, cursor.decision_player, &attackers)
-        .ok()
-        .flatten()?;
+    let SuspendedAttackDeclaration {
+        attackers,
+        defender,
+        attacker_defenders,
+        ..
+    } = suspended_declaration(engine, cursor)?;
+    let spec = payment_spec(
+        engine,
+        cursor.decision_player,
+        &attackers,
+        &targets(&attackers, defender, &attacker_defenders),
+    )
+    .ok()
+    .flatten()?;
     if forced_lands(&spec).is_some()
         || usize::try_from(spec.required).ok()? > spec.candidates.len()
         || !requirements_assignable(engine, &spec.requirements, &spec.candidates)
@@ -268,7 +399,7 @@ pub(super) fn commit_paid(
     ) else {
         return rejected(CommandRejection::IllegalAttacker);
     };
-    let spec = match payment_spec(engine, meta.player, attackers) {
+    let spec = match payment_spec(engine, meta.player, attackers, &band_ids.defenders) {
         Ok(Some(spec)) => spec,
         Ok(None) => return faulted(EngineFault::InvalidInFlightCursor),
         Err(error) => return faulted(error),
@@ -363,7 +494,7 @@ pub(super) fn begin(
     bands: &[super::AttackBand],
     band_ids: &super::attack_defenders::AttackPlan,
 ) -> Option<MagicOutcome> {
-    let spec = match payment_spec(engine, meta.player, attackers) {
+    let spec = match payment_spec(engine, meta.player, attackers, &band_ids.defenders) {
         Ok(Some(spec)) => spec,
         Ok(None) => return None,
         Err(error) => return Some(faulted(error)),
@@ -464,7 +595,12 @@ pub(super) fn resume(
     {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
-    let Ok(Some(expected)) = payment_spec(engine, meta.player, &attackers) else {
+    let Ok(Some(expected)) = payment_spec(
+        engine,
+        meta.player,
+        &attackers,
+        &targets(&attackers, defender, &attacker_defenders),
+    ) else {
         return rejected(CommandRejection::IllegalObjectDecision);
     };
     let in_flight = engine.in_flight.as_ref().expect("pending decision");
@@ -522,9 +658,5 @@ pub(super) fn resume(
     if outcome.refused() {
         engine.in_flight = Some(cursor);
     }
-    if let Some(stored) = engine.idempotency.get_mut(&key) {
-        stored.record_resume(meta, command);
-        stored.outcome = outcome.clone();
-    }
-    outcome
+    engine.record_resumed_outcome(key, meta, command, outcome)
 }

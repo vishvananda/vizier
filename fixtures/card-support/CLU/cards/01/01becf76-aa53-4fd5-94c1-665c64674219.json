@@ -5,8 +5,13 @@
   "collector_numbers": [
     "47"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_condition.dies_own_turn",
+    "foundation.extort.white_creature_cast"
+  ],
+  "set_cases": [
+    "set.CLU.syndicate-heavy"
+  ]
 }

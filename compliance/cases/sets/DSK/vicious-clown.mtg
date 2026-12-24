@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.vicious-clown";
+case = "Only another own creature with power two or less gives Vicious Clown plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Vicious Clown"];
+covers = ["603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 4 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "e02abbc0-687b-4aef-95b8-bf18e199725a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "b92fc9c1-7264-4894-90b8-a193039489c5" as $big { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $new;
+  A cast $big;
+  A pass priority;
+  B cast $raise;
+}

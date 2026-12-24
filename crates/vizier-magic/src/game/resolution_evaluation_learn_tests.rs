@@ -31,6 +31,40 @@ fn engine() -> MagicEngine {
     .expect("match")
 }
 
+/// The Lessons that a player may choose from outside the game.
+fn candidates(engine: &MagicEngine, player: PlayerId) -> Result<Vec<CardComponentId>, EngineFault> {
+    crate::game::outside_game_choice::candidates(
+        &engine.rules_query(),
+        player,
+        &vizier_rules::ObjectPredicate::Subtype(0),
+        &[crate::game::evaluator::PredicateInput::SubtypeName(
+            "Lesson",
+        )],
+        &[],
+        &[],
+    )
+    .ok_or(EngineFault::ProgramEvaluation)
+}
+
+fn revealed_entry(
+    engine: &MagicEngine,
+    events: &mut Vec<MagicEventKind>,
+    player: PlayerId,
+    component: CardComponentId,
+) -> Result<(), EngineFault> {
+    entry(
+        engine,
+        events,
+        &OutsideCardInstruction {
+            player,
+            candidates: vec![component],
+            reveal: true,
+            top_of_library: false,
+        },
+        component,
+    )
+}
+
 pub(crate) fn lesson_candidates_exclude_nonlessons_other_owners_and_cards_in_the_game() {
     let engine = engine();
     for player in [PlayerId(1), PlayerId(2)] {
@@ -64,8 +98,8 @@ pub(crate) fn learned_lesson_is_revealed_to_both_players_and_keeps_its_physical_
         let event = crate::state::CommittedEvent {
             sequence: state.next_event,
             provenance: crate::state::EventProvenance {
-                source: RulesSource::Rule(crate::state::RuleTag(70148)),
-                cause: CauseRef::Rule(crate::state::RuleTag(70148)),
+                source: RulesSource::Rule(crate::state::RuleTag(400)),
+                cause: CauseRef::Rule(crate::state::RuleTag(400)),
                 parent: None,
                 transaction: state.next_transaction,
             },

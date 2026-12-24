@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.blight-mound-menace-free";
+case = "One creature may block the Pest while Blight Mound is only in a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Blight Mound"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c4fe854e-8783-492e-bb2e-9f242ada8a5b" as $card { owner = A; zone = hand; }
+  card oracle "b8ecddf7-ba89-40dd-9f63-5bad27dd850d" as $pest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$pest] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $pest];
+}

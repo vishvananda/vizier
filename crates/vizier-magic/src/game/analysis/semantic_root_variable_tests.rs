@@ -91,11 +91,7 @@ fn variable_mana_ability_keeps_its_activation_in_the_recipient_root() {
 
 #[test]
 fn pending_activation_variables_build_an_independent_recipient_root() {
-    let pack = CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let cauldron = pack.id_for_oracle(ICE_CAULDRON).expect("Ice Cauldron");
     let viewer = PlayerId(1);
     let mut engine = MagicEngine::new_puzzle(

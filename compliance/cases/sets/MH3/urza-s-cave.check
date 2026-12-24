@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$m1.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;
+$found.zone = battlefield;
+$found.tapped = true;
+$basic.zone = A.library;
+$creature.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

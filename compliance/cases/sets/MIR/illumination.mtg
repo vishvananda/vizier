@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MIR.illumination";
+case = "Illumination counters an artifact spell and another counters an enchantment spell, and their controller gains two and three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Illumination"];
+covers = ["701.6a", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 4 };
+  mana B = { red: 1, colorless: 4 };
+  card oracle "cd1a6508-aaba-4515-9496-057915d02040" as $card { owner = A; zone = hand; }
+  card oracle "cd1a6508-aaba-4515-9496-057915d02040" as $card2 { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $tang { owner = B; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $tang hold;
+  B pass priority;
+  A cast $card targeting $tang;
+  B cast $fervor hold;
+  B pass priority;
+  A cast $card2 targeting $fervor;
+}

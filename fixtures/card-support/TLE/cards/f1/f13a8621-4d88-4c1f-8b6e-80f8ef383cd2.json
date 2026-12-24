@@ -5,8 +5,16 @@
   "collector_numbers": [
     "102"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.TLE.dai-li-censor",
+    "set.TLE.dai-li-censor-itself",
+    "set.TLE.dai-li-censor-once",
+    "set.TLE.dai-li-censor-twice"
+  ]
 }

@@ -7,7 +7,6 @@ use super::{
 pub(super) fn announce(
     setup: &mut SemanticSetup,
     references: &super::super::SemanticObjectReferences,
-    allow_unselected_modes: bool,
     binder: &mut RootBinder<'_>,
 ) -> Result<ObjectId, SimulationError> {
     let engine = setup.engine();
@@ -21,7 +20,7 @@ pub(super) fn announce(
         references,
         object,
         engine.state.next_trigger,
-        allow_unselected_modes,
+        true,
         binder,
     )?;
     setup

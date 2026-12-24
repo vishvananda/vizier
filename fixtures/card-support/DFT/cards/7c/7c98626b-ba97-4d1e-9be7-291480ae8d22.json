@@ -8,8 +8,16 @@
     "449",
     "537"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.DFT.gas-guzzler",
+    "set.DFT.gas-guzzler-self",
+    "set.DFT.gas-guzzler-slow",
+    "set.DFT.gas-guzzler-tapped"
+  ]
 }

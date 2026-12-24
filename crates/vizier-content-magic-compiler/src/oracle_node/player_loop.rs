@@ -1,0 +1,746 @@
+//! Owner of a player loop (rules 101.4 and 608.2f). For a body without a
+//! decision, the ordinary operation lowering produces one player's part with
+//! the loop player bound. The proposals it emits then decide how the parts
+//! of all players combine. The engine cannot wait for a choice inside a loop,
+//! so a choice of each player's own objects leaves the loop: see
+//! `each_player_choice`. Another decision is refused.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use std::collections::BTreeSet;
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    ActionKind, GATHERED_PLAYERS_CAPTURE, HandLibraryTransfer, IterationAuthority,
+    MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, Register, ValueType,
+};
+
+use super::bindings::{Extent, Resolution, Scope};
+use super::body::lower_program;
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::hands::Transfer;
+use super::{operation, players, receipt};
+
+/// What one player's part does, and which registers hold that player's own
+/// players, regions and objects.
+#[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one independent fact about the part"
+)]
+struct Part {
+    own: BTreeSet<u16>,
+    moves: bool,
+    life: bool,
+    shuffles: bool,
+    tokens: bool,
+    /// Damage, which the source deals to all of its recipients at once.
+    damage: bool,
+    /// Continuous effects, one for each object of the part (rule 611.2c).
+    effects: bool,
+    /// The body ends in a shuffle instruction of its own.
+    separate_shuffle: bool,
+    /// Shuffles taken out of the part, to follow the moves of all players.
+    deferred_shuffle: bool,
+}
+
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Lowered<()> {
+    // A public choice in each visit, in the order that the loop names.
+    if let Some(lowered) = super::each_player_choice::lower_ordered(lowering, scope, instruction) {
+        return lowered;
+    }
+    // Each player in turn pays the mana they choose.
+    if let Some(lowered) = super::join_forces::lower(lowering, scope, instruction) {
+        return lowered;
+    }
+    // Each player in turn pays any amount of life.
+    if let Some(lowered) = super::paid_amount::in_turn(lowering, scope, instruction) {
+        return lowered;
+    }
+    let ir::Instruction::ForEachPlayer {
+        players: domain,
+        binding,
+        starting_with: None,
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("player loop in a chosen order or direction"),
+        ));
+    };
+    // The engine has one batch action for every player's whole hand.
+    if let Some(transfer) = super::hands::transfer(instruction) {
+        match transfer {
+            Transfer::DiscardAll => return whole_hands(lowering, scope, instruction, false),
+            Transfer::ShuffleAllWithGraveyards => {
+                return whole_hands(lowering, scope, instruction, true);
+            }
+            // These results are counted per player by a later draw.
+            Transfer::ShuffleHands(_)
+            | Transfer::ShuffleController(_)
+            | Transfer::DiscardController(_) => {}
+        }
+    }
+    // The engine discards the hands of any set of players at once.
+    if !matches!(domain, ir::PlayerSet::All)
+        && let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice()
+        && super::hands::discards_own_hand(operation, binding.0)
+    {
+        return some_hands(lowering, scope, instruction, domain);
+    }
+    // Each player chooses, and then one action takes all chosen objects.
+    if let Some(lowered) =
+        super::each_player_choice::lower(lowering, scope, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // Each player answers, and then those who accepted act.
+    if let Some(lowered) =
+        super::loop_offers::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // Each player searches, and then what they found moves.
+    if let Some(lowered) =
+        super::loop_search::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // Each player pays or chooses what to give up, and then it goes.
+    if let Some(lowered) =
+        super::loop_unless::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // A move into a library lowers together with that player's shuffle.
+    if let [
+        ir::Instruction::Effect {
+            operation: ir::Operation::Move { .. },
+            ..
+        },
+        ir::Instruction::Effect {
+            operation: ir::Operation::Shuffle { .. },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    {
+        return one_part_each(lowering, scope, instruction, domain, binding.0, body, true);
+    }
+    // Each player gives up one of their own, as told of that player.
+    if let Some(lowered) =
+        super::operation::each_players_own(lowering, scope, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // An instruction about each player's own objects and about no number of
+    // the player is one action of all players, so the body lowers as such.
+    if !keeps_one_part_each(scope, body)
+        && let Some(lowered) = super::joint_step::lower(lowering, scope, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    // Each player changes their life and then gives up their own number.
+    if let Some(lowered) =
+        super::loop_gather::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
+    let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
+        // The engine cannot wait for an answer inside a loop.
+        let gap = if super::joint_step::holds_decision(body) {
+            "decision inside a player loop"
+        } else {
+            "steps of one player inside a player loop"
+        };
+        return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
+    };
+    if let ir::Operation::Together(operations) = operation
+        && (matches!(
+            domain,
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        ) || operations
+            .iter()
+            .all(|one| matches!(one, ir::Operation::Sacrifice { .. })))
+    {
+        let visited = Some((domain, binding.0));
+        return super::sacrifice_pair::lower(lowering, scope, operation, operations, visited);
+    }
+    // All damage from this instruction is dealt simultaneously, even
+    // when it has a different amount for every player (120.4). The body's
+    // owner reads each player's number, which can be relative to that
+    // player. Every number is read before the first effect (rule 608.2h).
+    let (players, timing) = if let ir::Operation::Draw { players, .. }
+    | ir::Operation::GainLife { players, .. }
+    | ir::Operation::LoseLife { players, .. } = operation
+    {
+        (players, players::Timing::TurnOrder)
+    } else if let ir::Operation::DealDamage {
+        source: ir::ObjectRef::Source,
+        recipients: ir::Recipients::Players(players),
+        additional,
+        ..
+    } = operation
+        && additional.is_empty()
+    {
+        (players, players::Timing::Simultaneous)
+    } else {
+        return one_part_each(lowering, scope, instruction, domain, binding.0, body, false);
+    };
+    if !matches!(players, ir::PlayerSet::One(ir::PlayerRef::Bound(id)) if id.0 == binding.0)
+        || scope.loop_player.is_some()
+    {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            players,
+            NodeCapability::Engine("effect of one visit on another player"),
+        ));
+    }
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player(scope, visited, timing, |scope, item| {
+        scope.loop_player = Some((binding.0, item));
+        let lowered = lowering.field("body", |lowering| lower_program(lowering, scope, body));
+        scope.loop_player = None;
+        lowered
+    })
+}
+
+/// The bodies that lower one player's part at a time: each player has an own
+/// number, or the parts form the one batch of the whole program.
+fn keeps_one_part_each(scope: &Scope, body: &ir::Program) -> bool {
+    let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
+        return false;
+    };
+    matches!(
+        operation,
+        ir::Operation::Draw { .. }
+            | ir::Operation::GainLife { .. }
+            | ir::Operation::LoseLife { .. }
+            | ir::Operation::DealDamage {
+                source: ir::ObjectRef::Source,
+                ..
+            }
+    ) || alone(scope)
+        && matches!(
+            operation,
+            ir::Operation::Move { .. } | ir::Operation::Mill { .. } | ir::Operation::Shuffle { .. }
+        )
+        // Cards that enter "under their control" enter under their owners'.
+        && !matches!(
+            operation,
+            ir::Operation::Move {
+                destination: ir::MovementDestination::Battlefield {
+                    controller: ir::EntryController::Player(_),
+                    ..
+                },
+                ..
+            }
+        )
+}
+
+/// Whether a batch of several players can stand among other effects. The
+/// instruction evaluator commits it at its own instruction
+/// (`choice_prefix::batch_among_effects`). It runs the programs of spells and
+/// abilities, and each mode of a modal one.
+pub(super) fn batches_among_effects(scope: &Scope) -> bool {
+    scope.spell_mode
+        || scope.triggered_mode
+        || matches!(
+            scope.resolution,
+            Resolution::Spell | Resolution::Activated | Resolution::Triggered
+        )
+}
+
+/// A batch of the whole instruction is the only effect of its program.
+pub(super) fn alone(scope: &Scope) -> bool {
+    scope.extent == Extent::Whole
+        && scope.emitter.body_is_empty()
+        && matches!(
+            scope.resolution,
+            Resolution::Spell | Resolution::Activated | Resolution::Triggered
+        )
+}
+
+/// Every player discards a whole hand, or shuffles the hand and graveyard
+/// into the library. All cards move as one event (rules 101.4 and 603.10a).
+/// Other instructions may surround it (rule 608.2c).
+fn whole_hands(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    shuffle: bool,
+) -> Lowered<()> {
+    if scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("loop over players inside a loop over players"),
+        ));
+    }
+    let set = players::turn_order(scope);
+    if !shuffle {
+        operation::apply(
+            scope,
+            ActionKind::DiscardHands,
+            vec![set],
+            MAXIMUM_BOUNDED_ITEMS,
+        );
+        return Ok(());
+    }
+    let mode = scope
+        .emitter
+        .constant(i64::from(HandLibraryTransfer::HandAndGraveyard.tag()));
+    operation::apply(
+        scope,
+        ActionKind::MoveHandsToLibraries,
+        vec![set, mode],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    let item = scope.emitter.register(ValueType::Player);
+    scope.emitter.open_block();
+    operation::apply(
+        scope,
+        ActionKind::ShuffleLibrary,
+        vec![item],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: set,
+        item,
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+    Ok(())
+}
+
+/// Each player of a set discards a whole hand, all cards as one event (rule
+/// 101.4). The loop only collects the players.
+///
+/// Work: one visit of each player and then one action.
+fn some_hands(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    domain: &ir::PlayerSet,
+) -> Lowered<()> {
+    if !matches!(
+        domain,
+        ir::PlayerSet::OpponentsOf(..) | ir::PlayerSet::OthersThan(..)
+    ) || scope.loop_player.is_some()
+    {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("discard of the hands of a selected set of players"),
+        ));
+    }
+    let Some(set) = receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
+    else {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+        scope.emitter.push(Operation::Capture {
+            capture_tag: set,
+            value: item,
+        });
+    });
+    let players = receipt::load(scope, set, ValueType::PlayerSet);
+    operation::apply(
+        scope,
+        ActionKind::DiscardHands,
+        vec![players],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
+}
+
+/// Lower one player's part with the ordinary operation lowering. Moves of
+/// all players form one batch (rule 603.10a). Among other effects, so do the
+/// life changes and the token creations of all players (rule 608.2f). Alone
+/// they are the whole program, which commits at once. Shuffles follow turn
+/// order, and the shuffles of a body follow the moves of all players (rule
+/// 608.2e). Work is linear in the emitted operations here and in players,
+/// moved cards and created tokens when the program runs.
+fn one_part_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    domain: &ir::PlayerSet,
+    binding: u32,
+    body: &ir::Program,
+    separate_shuffle: bool,
+) -> Lowered<()> {
+    if scope.loop_player.is_some() {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("loop over players inside a loop over players"),
+        ));
+    }
+    let among = !alone(scope);
+    let within = NodeCapability::Engine("one batch of several players within a sequence");
+    if among && !batches_among_effects(scope) {
+        return Err(lowering.refuse("Instruction", instruction, within));
+    }
+    // Each proposal of attackers replaces the same combat record.
+    if among
+        && matches!(
+            body.instructions.as_slice(),
+            [ir::Instruction::Effect {
+                operation: ir::Operation::CreateTokens { entry, .. },
+                ..
+            }] if entry
+                .states
+                .iter()
+                .any(|state| matches!(state, ir::BattlefieldState::Attacking { .. }))
+        )
+    {
+        let gap = NodeCapability::Engine("several creations of attacking tokens in one event");
+        return Err(lowering.refuse("Instruction", instruction, gap));
+    }
+    // A later shuffle reads the set of players again. A body that only
+    // creates tokens or sets life totals reads it once, so it takes every
+    // set that names its members by a test.
+    let once = matches!(
+        body.instructions.as_slice(),
+        [ir::Instruction::Effect {
+            operation: ir::Operation::CreateTokens { .. } | ir::Operation::SetLifeTotal { .. },
+            ..
+        }]
+    );
+    let rereadable = matches!(
+        domain,
+        ir::PlayerSet::All | ir::PlayerSet::OpponentsOf(..) | ir::PlayerSet::OthersThan(..)
+    ) || once
+        && matches!(
+            domain,
+            ir::PlayerSet::Matching { .. } | ir::PlayerSet::Intersection(..)
+        );
+    let selected = NodeCapability::Engine("one batch over a selected set of players");
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    let mut part = Part {
+        separate_shuffle,
+        ..Part::default()
+    };
+    scope.emitter.open_block();
+    let lowered =
+        players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+            part.own.insert(item.index);
+            scope.loop_player = Some((binding, item));
+            let lowered = lowering.field("body", |lowering| lower_program(lowering, scope, body));
+            scope.loop_player = None;
+            lowered
+        });
+    let emitted = scope.emitter.close_block();
+    lowered?;
+    let mut operations = match combine(emitted, &mut part) {
+        Ok(operations) => operations,
+        Err(gap) => {
+            return Err(lowering.refuse("Instruction", instruction, NodeCapability::Engine(gap)));
+        }
+    };
+    // Damage of all parts is one event, also when it is the whole program
+    // (rule 608.2f). Every amount is read before it (rule 608.2h).
+    if part.damage {
+        if part.moves || part.life || part.shuffles || part.tokens || part.effects {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine("one batch of different effects over several players"),
+            ));
+        }
+        let each = operations.pop().into_iter().gather();
+        operations.push(Operation::Simultaneous {
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+            operations: each,
+        });
+        for operation in operations {
+            scope.emitter.push(operation);
+        }
+        return Ok(());
+    }
+    // Any other selection is read once, so the whole part must be one
+    // batch that no later instruction of this body follows.
+    let batched = matches!(
+        (
+            part.moves,
+            part.life,
+            part.shuffles,
+            part.tokens,
+            part.effects
+        ),
+        (true, false, false, false, false)
+            | (false, true, false, false, false)
+            | (false, false, false, true, false)
+    );
+    if !(rereadable || batched && !part.deferred_shuffle) {
+        return Err(lowering.refuse("PlayerSet", domain, selected));
+    }
+    match (
+        part.moves,
+        part.life,
+        part.shuffles,
+        part.tokens,
+        part.effects,
+    ) {
+        (false, true, false, false, false)
+        | (false, false, true, false, false)
+        | (false, false, false, true, false)
+        | (false, false, false, false, true)
+            if !among => {}
+        (true, false, false, false, false)
+        | (false, true, false, false, false)
+        | (false, false, false, true, false) => {
+            // `each_player` ends with the loop over the players.
+            let each = operations.pop().into_iter().gather();
+            operations.push(Operation::Simultaneous {
+                maximum: MAXIMUM_BOUNDED_ITEMS,
+                operations: each,
+            });
+        }
+        (false, false, true, false, false) | (false, false, false, false, true) => {
+            return Err(lowering.refuse("Instruction", instruction, within));
+        }
+        _ => {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine("one batch of different effects over several players"),
+            ));
+        }
+    }
+    for operation in operations {
+        scope.emitter.push(operation);
+    }
+    if part.deferred_shuffle {
+        // Each player shuffles, also one who moved no card (rule 701.24c).
+        let visited = lowering.field("players", |lowering| {
+            players::visited_players(lowering, scope, domain)
+        })?;
+        players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+            operation::apply(
+                scope,
+                ActionKind::ShuffleLibrary,
+                vec![item],
+                MAXIMUM_BOUNDED_ITEMS,
+            );
+        });
+    }
+    Ok(())
+}
+
+/// Record the effects of one player's part. Each effect must act on a
+/// player or an object that the part reached through the loop player, or all
+/// players would act on the same thing. Inner batches join the outer one.
+fn combine(operations: Vec<Operation>, part: &mut Part) -> Result<Vec<Operation>, &'static str> {
+    let mut combined = Vec::with_capacity(operations.len());
+    for mut operation in operations {
+        match &mut operation {
+            Operation::Simultaneous { operations, .. } => {
+                combined.extend(combine(std::mem::take(operations), part)?);
+                continue;
+            }
+            Operation::ForEach {
+                collection,
+                item,
+                operations,
+                ..
+            } => {
+                derive(part, &[*collection], *item);
+                *operations = combine(std::mem::take(operations), part)?;
+            }
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                *then_operations = combine(std::mem::take(then_operations), part)?;
+                *else_operations = combine(std::mem::take(else_operations), part)?;
+            }
+            Operation::ResolveRegion { out, owner, .. } => {
+                derive(part, owner.as_slice(), *out);
+            }
+            Operation::Select { out, inputs, .. } | Operation::Query { out, inputs, .. } => {
+                derive(part, inputs, *out);
+            }
+            Operation::SelectMatching {
+                out,
+                objects,
+                inputs,
+                ..
+            }
+            | Operation::SelectEntering {
+                out,
+                objects,
+                inputs,
+                ..
+            } => {
+                derive(part, &[*objects], *out);
+                derive(part, inputs, *out);
+            }
+            Operation::AsTarget { out, input } | Operation::AsObjectSet { out, input } => {
+                derive(part, &[*input], *out);
+            }
+            Operation::ProposeEvent { kind, inputs } => {
+                match kind {
+                    ProposalKind::ZoneMove => part.moves = true,
+                    ProposalKind::LifeChange => part.life = true,
+                    // The second operand names the player who creates, and
+                    // the fifth of six a stated defender. A creation that
+                    // attacks the visited player is the visit's own, also
+                    // when you create each one (rule 508.4).
+                    ProposalKind::CreateToken => {
+                        part.tokens = true;
+                        let attacks_own = inputs.len() == 6
+                            && require_own(part, inputs.get(4..).unwrap_or_default()).is_ok();
+                        if !attacks_own {
+                            require_own(part, inputs.get(1..).unwrap_or_default())?;
+                        }
+                        combined.push(operation);
+                        continue;
+                    }
+                    // Also a copy names its creator third. Players may
+                    // copy the same object (rule 707.2).
+                    ProposalKind::CreateTokenCopy => {
+                        part.tokens = true;
+                        require_own(part, inputs.get(2..).unwrap_or_default())?;
+                        combined.push(operation);
+                        continue;
+                    }
+                    ProposalKind::Damage => part.damage = true,
+                    ProposalKind::Discard => {
+                        return Err("chosen discards of several players in one body");
+                    }
+                    ProposalKind::Draw
+                    | ProposalKind::CounterChange
+                    | ProposalKind::TapState
+                    | ProposalKind::Reveal
+                    | ProposalKind::RecordChosenValue
+                    | ProposalKind::DestroyObjects => {
+                        return Err("one batch of this effect over several players");
+                    }
+                }
+                require_own(part, inputs)?;
+            }
+            // The captures name the objects and values of the next effect,
+            // so each one must come from this player's part.
+            Operation::Capture { value, .. } => {
+                require_own(part, std::slice::from_ref(value))?;
+                part.effects = true;
+            }
+            Operation::ApplyAction {
+                kind: ActionKind::CreateContinuousEffect,
+                ..
+            } => part.effects = true,
+            // A skip waits for its own player's next turn part (CR
+            // 614.10a). No player can see the order of these records.
+            Operation::ApplyAction {
+                kind: ActionKind::SkipTurnPart,
+                inputs,
+                ..
+            } => {
+                require_own(part, inputs)?;
+                part.effects = true;
+            }
+            Operation::ApplyAction { kind, inputs, .. } => {
+                if *kind != ActionKind::ShuffleLibrary {
+                    return Err("one batch of this action over several players");
+                }
+                require_own(part, inputs)?;
+                if part.separate_shuffle && part.moves {
+                    part.deferred_shuffle = true;
+                    continue;
+                }
+                part.shuffles = true;
+            }
+            Operation::Choose { .. }
+            | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. } => {
+                return Err("decision inside a player loop");
+            }
+            Operation::ConstInt { .. }
+            | Operation::ConstBool { .. }
+            | Operation::ConstDuration { .. }
+            | Operation::ConstScheduleBoundary { .. }
+            | Operation::ConstVoteDomain { .. }
+            | Operation::ConstEntryValueDomain { .. }
+            | Operation::ConstCapturedRule { .. }
+            | Operation::ConstCombatMembership { .. }
+            | Operation::ConstSubtype { .. }
+            | Operation::LoadCapture { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
+            | Operation::ValidateTarget { .. }
+            | Operation::CheckedSubtractFloorZero { .. }
+            | Operation::CheckedAdd { .. }
+            | Operation::CheckedSubtract { .. }
+            | Operation::CompareInt { .. }
+            | Operation::CheckedDivide { .. }
+            | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
+            | Operation::CheckedMultiply { .. } => {}
+            Operation::CalculateCost { .. }
+            | Operation::ProposeEventWithResult { .. }
+            | Operation::ProposeZoneMoveThen { .. }
+            | Operation::ReplaceDamage { .. }
+            | Operation::NativeCall { .. }
+            | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
+            | Operation::EmitRestriction { .. }
+            | Operation::Return
+            | Operation::Fail { .. } => {
+                return Err("one batch of this operation over several players");
+            }
+        }
+        combined.push(operation);
+    }
+    Ok(combined)
+}
+
+/// A count or a test says nothing about whose objects a value holds.
+fn derive(part: &mut Part, inputs: &[Register], out: Register) {
+    if inputs.iter().any(|input| {
+        input.value_type != ValueType::Int
+            && input.value_type != ValueType::Bool
+            && part.own.contains(&input.index)
+    }) {
+        part.own.insert(out.index);
+    }
+}
+
+/// The first of these operands names what the effect acts on.
+fn require_own(part: &Part, inputs: &[Register]) -> Result<(), &'static str> {
+    if inputs
+        .first()
+        .is_some_and(|input| part.own.contains(&input.index))
+    {
+        Ok(())
+    } else {
+        Err("effect of one visit on a shared object")
+    }
+}

@@ -230,8 +230,13 @@ pub(crate) fn artifact_count_tracks_control_entry_departure_and_self() {
         &run(SYNERGIST, usize::MAX, true),
         &["$synergist.power = 2;", "$borrowed.zone = B.graveyard;"],
     );
+    let two_mountains = SYNERGIST.replace(
+        "state {",
+        "state {\n  card \"Mountain\" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }",
+    );
+    assert_ne!(two_mountains, SYNERGIST);
     let source = actions(
-        &SYNERGIST.replace("red: 1", "red: 2"),
+        &two_mountains,
         "A cast \"Smelt\" as $first targeting $owned; A cast \"Smelt\" as $last targeting $borrowed;",
     );
     facts(
@@ -315,7 +320,7 @@ pub(crate) fn adventure_creates_treasure_and_grants_only_main_face_cast() {
         &run(DRAGON, 1, true),
         &[
             "$adventure.zone = exile;",
-            "$created_token_1.name = \"Treasure\";",
+            "$created_token_1.name = \"Treasure Token\";",
             "$created_token_1.controller = A;",
             "$created_token_1.card_types = [\"Artifact\"];",
             "$created_token_1.subtypes = [\"Treasure\"];",
@@ -373,22 +378,33 @@ pub(crate) fn lookout_draws_before_choice_and_enforces_tap_and_mana_costs() {
             "$lookout.tapped = true;",
         ],
     );
+    let island =
+        "card \"Island\" as $a_island_1 { owner = A; controller = A; zone = battlefield; }";
+    let wastes =
+        "card \"Wastes\" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }";
+    assert!(LOOKOUT.contains(island) && LOOKOUT.contains(wastes));
     for source in [
-        LOOKOUT.replace("blue: 1, colorless: 1", "blue: 1"),
-        LOOKOUT.replace("blue: 1, colorless: 1", "colorless: 2"),
+        LOOKOUT.replace(wastes, ""),
+        LOOKOUT.replace(island, &island.replace("\"Island\"", "\"Wastes\"")),
     ] {
+        assert_ne!(source, LOOKOUT);
         run(
             &actions(&source, "A activate $lookout ability printed 2;"),
             usize::MAX,
             false,
         );
     }
-    let fresh = LOOKOUT
-        .replace(
-            "zone = battlefield; controlled_since = before_current_turn;",
-            "zone = A.hand;",
-        )
-        .replace("blue: 1, colorless: 1", "blue: 2, colorless: 2");
+    // Enough lands for every payment, so each refusal below is not about mana.
+    let more_lands = LOOKOUT.replace(
+        "state {",
+        "state {\n  card \"Island\" as $a_island_2 { owner = A; controller = A; zone = battlefield; }\n  card \"Wastes\" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }",
+    );
+    assert_ne!(more_lands, LOOKOUT);
+    let fresh = more_lands.replace(
+        "zone = battlefield; controlled_since = before_current_turn;",
+        "zone = A.hand;",
+    );
+    assert_ne!(fresh, more_lands);
     run(
         &actions(
             &fresh,
@@ -398,14 +414,10 @@ pub(crate) fn lookout_draws_before_choice_and_enforces_tap_and_mana_costs() {
         false,
     );
     let repeat = actions(
-        LOOKOUT,
+        &more_lands,
         "A activate $lookout ability printed 2; A choose for $lookout choice 0 = $drawn; A activate $lookout ability printed 2;",
     );
-    run(
-        &repeat.replace("blue: 1, colorless: 1", "blue: 2, colorless: 2"),
-        usize::MAX,
-        false,
-    );
+    run(&repeat, usize::MAX, false);
 }
 
 pub(crate) fn stoic_angel_limits_both_players_only_while_present() {

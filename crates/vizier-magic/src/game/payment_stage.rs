@@ -26,6 +26,8 @@ pub enum PaymentPart {
     Special(EffectId),
     /// An object sacrificed for an additional cost.
     Sacrifice(ObjectId),
+    /// One counter named for a cost that takes counters of any kind.
+    Counter(crate::state::CounterPick),
     /// One mana of the payer's pool unit at this index.
     Floating(u32),
 }
@@ -105,6 +107,9 @@ impl MagicEngine {
                 )
                 .contains(&object),
             PaymentPart::Floating(unit) => self.choosable_floating().contains(&unit),
+            PaymentPart::Counter(pick) => self
+                .pending_counter_picks(in_flight.decision_player, in_flight.subject, choices)
+                .contains(&pick),
             PaymentPart::SourceWithRewards(_, _) => unreachable!("handled before ordinary sources"),
         };
         if !allowed {
@@ -114,14 +119,41 @@ impl MagicEngine {
             .in_flight
             .as_mut()
             .ok_or(Refusal::Faulted(EngineFault::InvalidInFlightSource))?;
+        let sacrificed = matches!(part, PaymentPart::Sacrifice(_));
         match part {
             PaymentPart::Source(activation) => in_flight.record_source(activation),
             PaymentPart::Special(effect) => in_flight.record_special_source(effect),
             PaymentPart::Sacrifice(object) => in_flight.record_sacrifice(object),
+            PaymentPart::Counter(pick) => in_flight.record_counter_pick(pick),
             PaymentPart::Floating(unit) => in_flight.record_floating(unit),
             PaymentPart::SourceWithRewards(_, _) => unreachable!("handled before ordinary sources"),
         }
-        .map_err(Refusal::Faulted)
+        .map_err(Refusal::Faulted)?;
+        if sacrificed {
+            self.order_staged_cost_objects()?;
+        }
+        Ok(())
+    }
+
+    /// A cost with several parts keeps its chosen objects in the order of the
+    /// slots that they fill, so that the order of the choices does not matter.
+    fn order_staged_cost_objects(&mut self) -> Result<(), Refusal> {
+        let Some(in_flight) = self.in_flight.as_ref() else {
+            return Ok(());
+        };
+        let super::in_flight::InFlightStage::Payment(choices) = &in_flight.stage else {
+            return Ok(());
+        };
+        let Some(ordered) =
+            self.slot_ordered_cost_objects(in_flight.decision_player, in_flight.subject, choices)
+        else {
+            return Ok(());
+        };
+        self.in_flight
+            .as_mut()
+            .ok_or(Refusal::Faulted(EngineFault::InvalidInFlightSource))?
+            .order_sacrifices(ordered)
+            .map_err(Refusal::Faulted)
     }
 
     /// Stages `part` for a fixture that builds a payment part by part, as a

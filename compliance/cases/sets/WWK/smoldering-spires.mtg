@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.WWK.smoldering-spires";
+case = "Smoldering Spires enters tapped, keeps one creature from blocking so that another blocks the lured attacker, and another one adds red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Smoldering Spires"];
+covers = ["614.1d", "603.6a", "509.1b", "509.1c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cfa3288d-e521-4a13-bcb3-7950a94e1746" as $new { owner = A; zone = hand; }
+  card oracle "cfa3288d-e521-4a13-bcb3-7950a94e1746" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $new;
+  A choose for $new choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A cast $lure targeting $mine;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $mine];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $red ability printed 3;
+}

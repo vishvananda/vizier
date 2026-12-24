@@ -5,8 +5,16 @@
   "collector_numbers": [
     "216"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.AKH.reduce",
+    "set.AKH.reduce-four",
+    "set.AKH.reduce-from-hand",
+    "set.AKH.reduce-graveyard"
+  ]
 }

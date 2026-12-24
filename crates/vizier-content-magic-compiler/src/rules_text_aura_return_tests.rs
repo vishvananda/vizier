@@ -56,7 +56,7 @@ fn text(catalog: &DefinitionCatalog) -> Option<String> {
 #[test]
 fn aura_return_accepts_colors_and_renamed_consumers() {
     attached_tap_destroy_preserves_land_subject_with_subtype_enchant();
-    for colors in ["white", "blue", "red", "white or blue"] {
+    for colors in ["white", "blue", "red", "white or blue", "colorless"] {
         for renamed in [false, true] {
             let mut row = source(colors);
             if renamed {
@@ -68,15 +68,9 @@ fn aura_return_accepts_colors_and_renamed_consumers() {
 }
 
 #[test]
-fn aura_return_rejects_invalid_source_colors_and_ownership() {
+fn aura_return_rejects_invalid_colors_and_keeps_the_controller() {
     let ruleset = crate::default_ruleset().unwrap();
-    for colors in [
-        "colorless",
-        "purple",
-        "white or white",
-        "white and blue",
-        "",
-    ] {
+    for colors in ["purple", "white or white", "white and blue", ""] {
         assert!(
             crate::compile_oracle_fixture(&source(colors).to_string(), &ruleset).is_err(),
             "{colors}"
@@ -88,12 +82,29 @@ fn aura_return_rejects_invalid_source_colors_and_ownership() {
         .unwrap()
         .replace("you own", "you control")
         .into();
-    assert!(crate::compile_oracle_fixture(&row.to_string(), &ruleset).is_err());
+    assert_eq!(text(&catalog(&row)).as_deref(), row["oracle_text"].as_str());
+}
+
+// A node ability normally renders its attributed display. Remove it here to
+// exercise the independent program decoder, including its refusal paths.
+fn program_catalog() -> DefinitionCatalog {
+    let rules = crate::default_ruleset().unwrap();
+    let mut card = crate::compile_oracle_fixture(&source("white").to_string(), &rules).unwrap();
+    let ability = &mut card.abilities[0];
+    ability.display = None;
+    "zone.return_target_and_white_auras_to_hands".clone_into(&mut ability.mechanic_id);
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let original = crate::build_catalog(vec![card], &linked).unwrap();
+    assert_eq!(
+        text(&original).as_deref(),
+        source("white")["oracle_text"].as_str()
+    );
+    original
 }
 
 #[test]
 fn aura_return_renderer_reads_mask_and_rejects_invalid_masks() {
-    let original = catalog(&source("white"));
+    let original = program_catalog();
     for (mask, expected) in [
         (1, Some("white")),
         (2, Some("blue")),
@@ -123,7 +134,7 @@ fn aura_return_renderer_reads_mask_and_rejects_invalid_masks() {
 fn aura_return_renderer_rejects_different_program_wiring() {
     attached_aura_catalog_tests::attached_source_return_refuses_changed_contracts();
     attached_aura_catalog_tests::attached_animation_refuses_extra_operations();
-    let original = catalog(&source("white"));
+    let original = program_catalog();
     for mutation in 0..4 {
         let mut changed = original.clone();
         let program = resolution(&mut changed);
@@ -186,7 +197,7 @@ fn aura_return_renderer_rejects_unmatched_target_and_staging_metadata() {
             a.programs.condition = a.programs.resolution;
         }),
     ];
-    let original = catalog(&source("white"));
+    let original = program_catalog();
     for (label, mutate) in mutations {
         let mut changed = original.clone();
         mutate(spell(&mut changed));
@@ -243,18 +254,5 @@ fn attached_tap_destroy_preserves_land_subject_with_subtype_enchant() {
         let loaded = crate::load_cardpack(&bytes).unwrap();
         assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
         assert_eq!(text(&loaded.catalog).as_deref(), Some(oracle.as_str()));
-
-        let mut changed = original;
-        let ability = changed
-            .abilities
-            .iter_mut()
-            .find(|ability| {
-                ability.trigger.as_ref().is_some_and(|trigger| {
-                    trigger.event == crate::TriggerEventKind::PermanentTapped
-                })
-            })
-            .unwrap();
-        ability.trigger.as_mut().unwrap().object_filter = Some(crate::TargetPredicate::Player);
-        assert!(text(&changed).is_none());
     }
 }

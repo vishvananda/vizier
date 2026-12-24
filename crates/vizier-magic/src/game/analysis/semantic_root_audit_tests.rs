@@ -121,6 +121,8 @@ mod outside_game;
 mod payments;
 #[path = "semantic_root_player_choice_tests.rs"]
 mod player_choices;
+#[path = "semantic_root_players_selection_tests.rs"]
+mod players_selection_views;
 #[path = "semantic_root_public_draw_tests.rs"]
 mod public_draw;
 #[path = "semantic_root_random_block_tests.rs"]
@@ -495,6 +497,7 @@ fn semantic_root_restores_chosen_copiable_characteristics() {
                 copiable,
                 copied_from: ObjectReference::Live(forest_object),
                 established_at: engine.state.next_timestamp,
+                beneath: Vec::new(),
             })),
         }],
         PlayerId(1),
@@ -1315,3 +1318,9 @@ mod random;
 
 #[path = "semantic_root_search_tests.rs"]
 mod search;
+
+#[path = "semantic_root_sequences_tests.rs"]
+mod sequence_waits;
+
+#[path = "semantic_root_loop_tests.rs"]
+mod loop_waits;

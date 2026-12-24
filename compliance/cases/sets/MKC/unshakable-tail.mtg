@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MKC.unshakable-tail";
+case = "Unshakable Tail surveils on entering and at its upkeep, investigates for a creature card only, and returns for a Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Unshakable Tail"];
+covers = ["701.25a", "603.2c", "701.16a", "602.2b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "3d28e89d-d5e2-46b1-8dd2-d808b78f08fe" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield;  tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield;  tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield;  tapped = true; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $first; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bdraw; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$first];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$second];
+  A pass priority; B pass priority;
+  A cast $bolt targeting $card;
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_1; };
+}

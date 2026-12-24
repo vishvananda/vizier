@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BRO.terror-ballista-two-blockers";
+case = "Two creatures can block the Ballista, and without another creature it cannot sacrifice itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Terror Ballista"];
+covers = ["702.111b", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3044a00d-7f88-47e8-9110-2e898b20416c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+  B block [$t1 -> $card, $t2 -> $card];
+  A assign combat_damage from $card = [$t1: 1, $t2: 4];
+}

@@ -29,7 +29,7 @@ pub(crate) fn program(generic: u32) -> Program {
     }
 }
 
-pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier, StaticCostModifierError> {
+pub(crate) fn decode(program: &Program) -> Result<StaticCostModifier<'_>, StaticCostModifierError> {
     let [
         Operation::ConstInt { out, value },
         Operation::EmitRestriction {

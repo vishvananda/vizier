@@ -112,8 +112,8 @@ pub(crate) fn printed_bodies_keep_their_existing_programs_under_fuse() {
                 .join("\n")
                 .into();
         }
-        if let Ok(unfused) = crate::compile_json_line(&card.to_string(), &rules) {
-            let fused = crate::compile_json_line(line, &rules)
+        if let Ok(unfused) = crate::compiler::compile_oracle_fixture(&card.to_string(), &rules) {
+            let fused = crate::compiler::compile_oracle_fixture(line, &rules)
                 .unwrap_or_else(|error| panic!("{}: {:?}", card["name"], error.diagnostics));
             for (first, second) in unfused.abilities.iter().zip(&fused.abilities) {
                 assert_eq!(first.program, second.program);
@@ -123,4 +123,20 @@ pub(crate) fn printed_bodies_keep_their_existing_programs_under_fuse() {
         }
     }
     assert!(checked >= 3);
+}
+
+pub(crate) fn a_half_that_arms_a_trigger_refuses_fuse() {
+    let mut source: serde_json::Value = serde_json::from_str(SOURCE).unwrap();
+    source["card_faces"][0]["oracle_text"] =
+        serde_json::json!("Whenever a creature enters this turn, you may draw a card.\nFuse");
+    let rules = crate::default_ruleset().unwrap();
+    let coverage = crate::compile_json_line(&source.to_string(), &rules).unwrap_err();
+    assert!(
+        coverage
+            .diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.detail.contains("no link to the delayed trigger")),
+        "{:?}",
+        coverage.diagnostics
+    );
 }

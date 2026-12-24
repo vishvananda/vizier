@@ -1,0 +1,23 @@
+{
+ "key": "grammar/both/counter-1-1-,power,toughness",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/counter-1-1-,power,toughness",
+   "kind": "grammar",
+   "card": "43a6de3e-152e-4af1-acec-53405742425c",
+   "name": "Otterball Antics",
+   "case": "set.BLB.otterball-antics-copy",
+   "task": "A454",
+   "kit": "K10",
+   "catalog_hash": "d205b2f03c683fbf40fd847715a80c7dbc66f3a45bc05c6739aa075feafd40af",
+   "boundary": "both",
+   "rule": "707.10",
+   "note": "The copy of Twincast was never cast, so 'If this spell was cast from anywhere other than your hand' is false for it and its Otter gets no counter. The AST says Not(Cast(from hand)), which is also true for a spell that was not cast; one of the two Otters gets a +1/+1 counter on both boundaries.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='created_token_2', key='+1/+1'): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='created_token_2', key='+1/+1'): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='created_token_2', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "b7c16a0f4e8aebd4",
+   "mtg_sha": "d3e6c4229b1826b7",
+   "state": "open"
+  }
+ ]
+}

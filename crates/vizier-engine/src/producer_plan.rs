@@ -90,6 +90,12 @@ pub trait SearchRules: ProductionRules {
     /// Options retain game-defined preference order.
     fn options(&self, source: &Self::Source) -> Vec<Self::Activation>;
     fn penalty(&self, activation: &Self::Activation) -> u64;
+    /// Whether `activation` may follow `chosen`. A game with interchangeable
+    /// sources accepts one naming of each selection, so that the search visits
+    /// multisets of their options instead of every sequence.
+    fn admits(&self, _chosen: &[Self::Activation], _activation: &Self::Activation) -> bool {
+        true
+    }
     fn candidate(&mut self, chosen: &[Self::Activation], payment: Self::Payment);
     fn stop(&self) -> bool;
     fn visit(&mut self, depth: usize, exhausted: bool);
@@ -173,7 +179,9 @@ impl<R: SearchRules> Traversal<'_, R> {
                 else {
                     return false;
                 };
-                if next_penalty > self.config.penalty_ceiling {
+                if next_penalty > self.config.penalty_ceiling
+                    || !self.rules.admits(chosen, &activation)
+                {
                     continue;
                 }
                 let Some(next_pool) = produce(self.rules, &activation, pool) else {

@@ -15,6 +15,12 @@ pub enum DurationKind {
         step: DurationStep,
     },
     Permanent,
+    /// "During that player's next turn": the effect applies only in that
+    /// turn and ends with it (rule 611.2a). The creation captures the player
+    /// under this tag.
+    DuringNextTurn {
+        capture: u16,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -51,6 +57,11 @@ pub enum DurationCondition {
         object: DurationObject,
         player: DurationPlayer,
     },
+    /// The object is in this state, for example enchanted or equipped.
+    ObjectInState {
+        object: DurationObject,
+        fact: crate::ObjectStateFact,
+    },
     CompareCharacteristics {
         left_object: DurationObject,
         left: DurationCharacteristic,
@@ -64,6 +75,10 @@ pub enum DurationCondition {
 pub enum DurationStep {
     Upkeep,
     Cleanup,
+    /// The next end step, which can be the one of the current turn.
+    End,
+    /// The end of the player's next upkeep step.
+    UpkeepEnd,
 }
 
 impl DurationStep {
@@ -73,6 +88,8 @@ impl DurationStep {
         match self {
             Self::Upkeep => 1,
             Self::Cleanup => 2,
+            Self::End => 3,
+            Self::UpkeepEnd => 4,
         }
     }
 
@@ -81,6 +98,8 @@ impl DurationStep {
         match tag {
             1 => Some(Self::Upkeep),
             2 => Some(Self::Cleanup),
+            3 => Some(Self::End),
+            4 => Some(Self::UpkeepEnd),
             _ => None,
         }
     }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFR.feign-death";
+case = "Feign Death returns the target that dies tapped with one counter under its owner's control, and not another creature that dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Feign Death"];
+covers = ["603.6c", "611.2a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f718e507-296b-4f22-842b-5fb91322069b" as $first { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt_2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $stolen;
+  A cast $bolt_1 targeting $stolen;
+  A cast $bolt_2 targeting $plain;
+}

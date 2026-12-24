@@ -42,7 +42,13 @@ pub(in crate::game) fn rebuild_values_from(
     entry_answers: &[Option<vizier_core::ObjectId>],
     initial: Option<ProgramEvaluation>,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    if crate::game::tribute::applicable(view, subject.object()) {
+    // A return from temporary exile has no program to replay.
+    let returning = matches!(subject, InFlightSubject::ReturnEntry(_));
+    let initial = match initial {
+        None if returning => Some(crate::game::linked_exile::entry::initial(view)?),
+        given => given,
+    };
+    if !returning && crate::game::tribute::applicable(view, subject.object()) {
         let mut evaluation = crate::game::tribute::initial(view, subject.object())?;
         let Some(EvaluationRequest::EntryInteger(request)) = evaluation.requests.front_mut() else {
             return Err(EngineFault::InvalidInFlightCursor);
@@ -58,10 +64,11 @@ pub(in crate::game) fn rebuild_values_from(
         }
         return Ok(evaluation);
     }
-    if !matches!(
+    let resolving = matches!(
         subject,
         InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
-    ) || !view.rules_query().is_resolving_object(subject.object())
+    ) && view.rules_query().is_resolving_object(subject.object());
+    if !(returning || resolving)
         || defenders.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         || answers.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         || values.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) * 16
@@ -81,6 +88,14 @@ pub(in crate::game) fn rebuild_values_from(
     } else {
         rebuild_program(view, subject.object(), entry_answers)?
     };
+    if evaluation.entry_copy_answers.is_empty() && !entry_answers.is_empty() {
+        // A recorded or retained entry starts before the first copy answer.
+        let Some(EvaluationRequest::EntryInteger(request)) = evaluation.requests.front_mut() else {
+            return Err(EngineFault::InvalidInFlightCursor);
+        };
+        super::super::entry_copy::settle(view, request, entry_answers)?;
+        evaluation.entry_copy_answers = entry_answers.to_vec();
+    }
     if evaluation.entry_copy_answers != entry_answers {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -107,10 +122,12 @@ pub(in crate::game) fn rebuild_values_from(
         if next(view, request)?.is_some() {
             return Err(EngineFault::InvalidInFlightCursor);
         }
-        super::defender::answer(view, request, subject.object(), defender.clone())?;
+        super::answer_entry_target(view, request, subject.object(), defender.clone())?;
     }
-    if next(view, request)?.is_none()
+    if super::super::entry_copy::offer(view, request, entry_answers)?.is_none()
+        && next(view, request)?.is_none()
         && super::values::choice(view, request).is_none()
+        && !super::host::open(view, request)?
         && super::defender::next(view, request, Some(subject.object())).is_none()
     {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -126,6 +143,17 @@ fn rebuild_program(
     let context = super::super::context::Context::load(view.rules_query(), object)?;
     let mut evaluation = context.new_evaluation(view.rules_query())?;
     evaluation.entry_copy_answers = entry_answers.to_vec();
+    continue_to_entry(view, object, &context, &mut evaluation)?;
+    Ok(evaluation)
+}
+
+/// Evaluate from the cursor to the entry that asks.
+pub(in crate::game::resolution_evaluation) fn continue_to_entry(
+    view: &MagicEngine,
+    object: vizier_core::ObjectId,
+    context: &super::super::context::Context<'_>,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
     // Earlier instruction chunks have already committed at this public boundary.
     // Reconstruct their verified cursor without applying their effects twice.
     for _ in 0..vizier_rules::MAXIMUM_BOUNDED_ITEMS {
@@ -133,12 +161,19 @@ fn rebuild_program(
         let step = super::super::evaluate_step(
             view,
             object,
-            &context,
-            &mut evaluation,
+            context,
+            evaluation,
             CauseRef::Command(vizier_core::ClientCommandId(0)),
             work,
             true,
         )?;
+        // The entry may ask for a copy, which is a choice of an object.
+        if matches!(
+            evaluation.requests.front(),
+            Some(EvaluationRequest::EntryInteger(_))
+        ) {
+            break;
+        }
         if matches!(
             step.decision,
             Some((
@@ -148,17 +183,17 @@ fn rebuild_program(
         ) {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-        if matches!(
-            evaluation.requests.front(),
-            Some(EvaluationRequest::EntryInteger(_))
-        ) {
-            break;
-        }
         if step.complete || step.decision.is_some() || !evaluation.requests.is_empty() {
             return Err(EngineFault::InvalidInFlightCursor);
         }
+        // An entry of a later mode asks after the modes before it (CR 608.2c).
+        if evaluation.continuation.cursor.complete
+            && let Some(next) = super::super::modal::next(view.rules_query(), context, evaluation)?
+        {
+            *evaluation = next;
+        }
     }
-    Ok(evaluation)
+    Ok(())
 }
 
 pub(in crate::game) fn history(
@@ -201,16 +236,19 @@ pub(in crate::game) fn history(
         .as_ref()
         .ok_or(EngineFault::InvalidInFlightCursor)?
         .entry_copy_answers;
-    let recovered = rebuild_values(
-        view,
-        cursor.subject,
-        &answers,
-        &values,
-        &defenders,
-        entry_answers,
-    )?;
-    if cursor.evaluation.as_ref() != Some(&recovered) {
-        return Err(EngineFault::InvalidInFlightCursor);
+    // A recorded request holds what the program replay cannot derive.
+    if request.recorded.is_none() {
+        let recovered = rebuild_values(
+            view,
+            cursor.subject,
+            &answers,
+            &values,
+            &defenders,
+            entry_answers,
+        )?;
+        if cursor.evaluation.as_ref() != Some(&recovered) {
+            return Err(EngineFault::InvalidInFlightCursor);
+        }
     }
     Ok(EntryHistory {
         integers: answers,

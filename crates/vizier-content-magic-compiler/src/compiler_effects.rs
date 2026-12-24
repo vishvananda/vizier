@@ -19,7 +19,7 @@ mod composed_draw;
 #[path = "compiler_effects_granting_source_controller_sacrifice_draw.rs"]
 pub(crate) mod granting_source_controller_sacrifice_draw;
 #[path = "compiler_optional_target_move.rs"]
-mod optional_target_move;
+pub(crate) mod optional_target_move;
 #[path = "compiler_ordered_object_effects.rs"]
 mod ordered_object_effects;
 pub(super) use ordered_object_effects::lower_ranged_tap;
@@ -56,7 +56,6 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
         .or_else(|| crate::compiler_parley::lower(spec))
         .or_else(|| crate::compiler_chroma_reveal::lower(spec))
         .or_else(|| crate::compiler_triggers::ingest::lower(spec))
-        .or_else(|| crate::compiler_voting::lower(spec))
         .or_else(|| crate::compiler_counter_mana_convert::lower(spec))
         .or_else(|| crate::compiler_annihilator_control::lower(spec))
         .or_else(|| crate::compiler_revealed_creature::lower(spec))
@@ -86,7 +85,6 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
         .or_else(|| crate::compiler_learn::lower_composed(spec))
         .or_else(|| crate::compiler_copy_token::lower(spec))
         .or_else(|| crate::compiler_counter_move::lower(spec))
-        .or_else(|| crate::compiler_named_conjure::lower(spec))
         .or_else(|| crate::compiler_emblem::lower(spec))
         .or_else(|| crate::compiler_discard_trigger::lower(spec))
         .or_else(|| crate::compiler_expansion::lower_state_trigger(spec))
@@ -133,7 +131,6 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
         .or_else(|| crate::compiler_exploit::lower(spec))
         .or_else(|| crate::compiler_endure::lower(spec))
         .or_else(|| crate::compiler_explore::lower_effects(spec))
-        .or_else(|| crate::compiler_triggers::provoke::lower(spec))
         .or_else(|| crate::compiler_venture::lower_effects(spec))
         .or_else(|| crate::compiler_amass::lower_composed(spec))
         .or_else(|| crate::compiler_food::lower_destroy_then_create(spec))
@@ -445,11 +442,15 @@ fn lower_text_change_and_grant_ability(spec: &crate::AbilitySpec) -> Option<Prog
     else {
         return None;
     };
+    Some(text_change_and_grant(*domain))
+}
+
+pub(super) fn text_change_and_grant(domain: crate::TextWordDomain) -> Program {
     let target = Register::new(0, ValueType::Target);
     let ability = Register::new(1, ValueType::Ability);
     let domain_register = Register::new(2, ValueType::Int);
     let duration = Register::new(3, ValueType::Duration);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -468,7 +469,7 @@ fn lower_text_change_and_grant_ability(spec: &crate::AbilitySpec) -> Option<Prog
             },
             Operation::ConstInt {
                 out: domain_register,
-                value: *domain as i64,
+                value: domain as i64,
             },
             Operation::ApplyAction {
                 kind: ActionKind::ChooseTextWordSubstitution,
@@ -492,7 +493,7 @@ fn lower_text_change_and_grant_ability(spec: &crate::AbilitySpec) -> Option<Prog
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 #[path = "compiler_effects_mana.rs"]
@@ -841,7 +842,7 @@ pub(super) fn choose_tapped_state() -> Program {
     public_target_decision_program(ActionKind::ChooseTappedState, None)
 }
 
-fn public_target_decision_program(kind: ActionKind, operand: Option<i64>) -> Program {
+pub(super) fn public_target_decision_program(kind: ActionKind, operand: Option<i64>) -> Program {
     debug_assert!(matches!(
         (kind, operand),
         (ActionKind::ChooseTextWordSubstitution, Some(_)) | (ActionKind::ChooseTappedState, None)
@@ -1377,7 +1378,7 @@ include!("compiler_effects_validation.rs");
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use vizier_rules::{ActionKind, Operation, ProposalKind, QueryKind};
 
     #[test]
     fn public_object_decisions_compile_to_typed_actions() {
@@ -1427,10 +1428,6 @@ mod tests {
         let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("compound exile");
         let ability = &compiled.abilities[0];
 
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [crate::EffectSpec::ExileTargetGainLifeEqualPower]
-        ));
         assert!(matches!(
             &ability.spec.targets[0].predicate,
             crate::TargetSpecPredicate::PermanentTypes(types)

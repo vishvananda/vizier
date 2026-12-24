@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.attack_pump_flying_loss_next_turn";
+case = "A creature that lost flying cannot block Fear of Falling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "flying", "duration", "trigger"];
+covers = ["508.1", "509.1b", "603.3d", "608.2c", "611.2a", "613.1f", "702.9b"];
+
+state {
+  card oracle "00ba96e0-42a7-432a-a500-5e607d75a358" as $source {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $target {
+    owner = B; controller = B; zone = battlefield;
+  }
+}
+actions {
+  A attack [$source] at B hold;
+  A choose for $source choice 0 = $target;
+  A pass priority; B pass priority;
+  B block [$target -> $source];
+}

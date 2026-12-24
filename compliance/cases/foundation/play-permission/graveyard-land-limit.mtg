@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.play_permission.graveyard_land_limit";
+case = "A permission to play lands from a graveyard gives no additional land play";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permission"];
+covers = ["305.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "46c3a69a-4984-40b0-905f-4b0762c7ad72" as $titania { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $first;
+  A pass priority;
+  B pass priority;
+  A play $second;
+}

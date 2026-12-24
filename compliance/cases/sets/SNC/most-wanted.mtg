@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SNC.most-wanted";
+case = "Cast with flash on the other turn, Most Wanted gives +2/+1, and its dead host gives its controller two Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Most Wanted"];
+covers = ["702.8a", "613.4c", "603.6c", "111.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "140d38cc-0ae6-4e9b-a60f-a51d2947e07b" as $card { owner = A; zone = hand; }
+  card oracle "140d38cc-0ae6-4e9b-a60f-a51d2947e07b" as $card2 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $stays { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $dies { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $stays;
+  B pass priority;
+  A cast $card2 targeting $dies;
+  B pass priority;
+  A cast $bolt targeting $dies;
+}

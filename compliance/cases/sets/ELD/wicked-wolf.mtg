@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ELD.wicked-wolf";
+case = "Wicked Wolf fights on entry and then eats a Food to grow, turn indestructible and tap, so it survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Wicked Wolf"];
+covers = ["603.6a", "701.14a", "602.2b", "702.12b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "19cede61-1982-47d1-9e0e-49ac6de00798" as $card { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $food; };
+  A pass priority;
+  B cast $murder targeting $card;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.keywords4.junk_token_timing";
+case = "The Junk token activates only as a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4", "near-miss"];
+covers = ["111.10t", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0347b8b7-0553-4a1f-9677-ad730470c345" as $jet { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = library; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A cast $jet;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

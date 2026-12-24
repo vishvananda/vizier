@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.dormant-volcano-none";
+case = "Dormant Volcano is sacrificed when its controller has only a tapped Mountain and the opponent has an untapped one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Dormant Volcano"];
+covers = ["603.6a", "701.21a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "38ba1956-5505-4a7a-b6af-e75715b1401f" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+}

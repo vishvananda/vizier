@@ -5,8 +5,15 @@
   "collector_numbers": [
     "636"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts"
+  ],
+  "set_cases": [
+    "set.FDN.bite-down",
+    "set.FDN.bite-down-own",
+    "set.FDN.bite-down-theirs",
+    "set.FDN.bite-down-walker"
+  ]
 }

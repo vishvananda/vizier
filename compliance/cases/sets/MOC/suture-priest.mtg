@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MOC.suture-priest";
+case = "Suture Priest gains its controller one life for another creature and drains one from the opponent for theirs, each only when chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Suture Priest"];
+covers = ["603.2", "603.5", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c4d36522-3ace-4bfb-bf2d-1a366f458698" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $t2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+A cast $card;
+A cast $m1;
+A choose for $card choice 0 = true;
+A cast $m2;
+A choose for $card choice 0 = false;
+A attack [] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+B pass priority; A pass priority;
+B pass priority; A pass priority;
+B cast $t1;
+A choose for $card choice 0 = true;
+B cast $t2;
+A choose for $card choice 0 = false;
+}

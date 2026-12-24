@@ -5,8 +5,17 @@
   "collector_numbers": [
     "13"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.combat.attack_restriction_rejects_missing_defender_land"
+  ],
+  "set_cases": [
+    "set.J25.recumbent-bliss",
+    "set.J25.recumbent-bliss-attack",
+    "set.J25.recumbent-bliss-attack-other",
+    "set.J25.recumbent-bliss-block",
+    "set.J25.recumbent-bliss-block-other"
+  ]
 }

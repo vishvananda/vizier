@@ -1,0 +1,13 @@
+legal;
+$top.zone = A.hand;
+$next.zone = A.library;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 6;
+$created_token_1.tapped = true;
+$created_token_1.subtypes = ["Powerstone"];
+$created_token_1.card_types = ["Artifact"];
+battlefield.objects = [$card, $w1, $w2, $w3, $w4, $w5, $w6, $created_token_1];
+$w1.tapped = true; $w6.tapped = true;
+turn.active_player = B;
+stack.objects = [];

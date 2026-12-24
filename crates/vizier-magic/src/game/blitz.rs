@@ -228,6 +228,7 @@ pub(super) fn append_entry(
         engine.rules_query().grant_ability_effect(
             ids[1],
             super::effect_creation::ContinuousEffectContext {
+                color_words: None,
                 source_object: &source,
                 duration_source: &source,
                 controller: spell_state.controller,

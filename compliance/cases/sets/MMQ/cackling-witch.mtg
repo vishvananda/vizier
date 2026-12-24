@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MMQ.cackling-witch";
+case = "Cackling Witch gives a target creature plus three plus zero for X of three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cackling Witch"];
+covers = ["602.2b", "107.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  card oracle "ee608650-410a-4d6b-be6e-63d7955cff39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; discard = $d; target_group 1 = [$target]; };
+}

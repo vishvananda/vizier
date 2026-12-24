@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MKM.benthic-criminologists";
+case = "Benthic Criminologists trades one artifact for one card when it enters and may decline when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Benthic Criminologists"];
+covers = ["603.6a", "701.21a", "121.1", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "5539d78c-1acc-46dd-ba6d-cc0cdad6ff44" as $new { owner = A; zone = hand; }
+  card oracle "5539d78c-1acc-46dd-ba6d-cc0cdad6ff44" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar_one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar_two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $new;
+  A choose for $new choice 0 = [$jar_one];
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A cancel decision;
+  B block [];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.10E.puppeteer";
+case = "Puppeteer taps one creature, untaps another, and a third use declines to change its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Puppeteer"];
+covers = ["602.2b", "608.2d", "701.26a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "b6597ae6-ae32-4409-8ba9-1015b6ffe2d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6597ae6-ae32-4409-8ba9-1015b6ffe2d2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b6597ae6-ae32-4409-8ba9-1015b6ffe2d2" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $up { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $down { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $left { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $up hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = tap;
+  A activate $second ability printed 1 targeting $down hold;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = untap;
+  A activate $third ability printed 1 targeting $left hold;
+  A pass priority;
+  B pass priority;
+  A choose for $third choice 0 = decline;
+}

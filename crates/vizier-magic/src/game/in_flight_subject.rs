@@ -9,6 +9,7 @@ impl InFlightSubject {
             Self::Cast(object)
             | Self::CastBack(object)
             | Self::PlayLand(object)
+            | Self::ReturnEntry(object)
             | Self::ResolutionAbility(object)
             | Self::ResolutionSpell(object)
             | Self::TurnUntap(object) => Some(object),

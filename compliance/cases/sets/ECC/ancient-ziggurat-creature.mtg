@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.ancient-ziggurat-creature";
+case = "The second Ancient Ziggurat can cast a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Ancient Ziggurat"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0baabe39-72ae-47bd-a095-cbf7eb8a6361" as $z0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0baabe39-72ae-47bd-a095-cbf7eb8a6361" as $z1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $first { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+}

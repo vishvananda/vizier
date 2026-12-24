@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SOC.turbulent-wilderness";
+case = "Turbulent Wilderness enters untapped while the opponent has exactly eight lands and tapped after one of them is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Turbulent Wilderness"];
+covers = ["614.1c", "614.12", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $exploration { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd8adca6-4f16-45f8-994a-fe55bd573bd0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd8adca6-4f16-45f8-994a-fe55bd573bd0" as $first { owner = A; zone = hand; }
+  card oracle "bd8adca6-4f16-45f8-994a-fe55bd573bd0" as $second { owner = A; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $upheaval { owner = A; zone = hand; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $spell1 { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $spell2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe7 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe8 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $first;
+  A cast $upheaval targeting $foe8;
+  A play $second;
+  A cast $spell1;
+  A cast $spell2;
+}

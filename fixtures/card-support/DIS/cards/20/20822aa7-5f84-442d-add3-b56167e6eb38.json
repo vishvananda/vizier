@@ -5,8 +5,13 @@
   "collector_numbers": [
     "10"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker"
+  ],
+  "set_cases": [
+    "set.DIS.guardian-of-the-guildpact",
+    "set.DIS.guardian-of-the-guildpact-mono"
+  ]
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.quarry-beetle";
+case = "Quarry Beetle returns the targeted land card from the graveyard to the battlefield without playing a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Quarry Beetle"];
+covers = ["603.6a", "115.1a", "305.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "fff66029-24bb-4354-a650-99a205fd168f" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

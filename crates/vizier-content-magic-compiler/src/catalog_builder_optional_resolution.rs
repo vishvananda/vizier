@@ -15,7 +15,6 @@ pub(super) fn has_optional_resolution(spec: &AbilitySpec) -> bool {
             .effects
             .iter()
             .any(crate::compiler_converge_entry_draw::is_effect)
-        || crate::compiler_triggers::provoke::is_effects(&spec.effects)
         || matches!(
             spec.effects.as_slice(),
             [EffectSpec::SelectedLibraryEffects { optional: true, .. }]

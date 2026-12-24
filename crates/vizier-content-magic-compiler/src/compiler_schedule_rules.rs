@@ -14,7 +14,7 @@ use super::{
     DelayedTiming, SCHEDULED_OBJECT_CAPTURE, ScheduledAction, ScheduledLink, plan::ScheduledPlan,
 };
 
-pub(super) fn scheduled_rule_program(boundary_value: ScheduleBoundaryKind) -> Program {
+pub(crate) fn scheduled_rule_program(boundary_value: ScheduleBoundaryKind) -> Program {
     let subject = Register::new(0, ValueType::Object);
     let ability = Register::new(1, ValueType::Ability);
     let boundary = Register::new(2, ValueType::ScheduleBoundary);

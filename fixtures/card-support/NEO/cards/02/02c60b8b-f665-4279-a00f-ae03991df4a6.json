@@ -5,8 +5,17 @@
   "collector_numbers": [
     "172"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.timed_rules.explore_second_land"
+  ],
+  "set_cases": [
+    "set.NEO.azusa-s-many-journeys",
+    "set.NEO.azusa-s-many-journeys-ended",
+    "set.NEO.azusa-s-many-journeys-second-turn",
+    "set.NEO.azusa-s-many-journeys-third",
+    "set.NEO.azusa-s-many-journeys-transform"
+  ]
 }

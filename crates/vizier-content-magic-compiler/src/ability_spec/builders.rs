@@ -1,8 +1,9 @@
 use super::{
-    AbilityAst, ActivationSpec, ActivationTiming, EffectDuration, EffectSpec, ManaColor,
-    ManaCostExpr, SourceTapCondition, TargetSpec, TargetSpecPredicate, TriggerControllerScope,
-    TriggerEventKind, TriggerSpec, TriggerStep, TriggerSubject,
+    AbilityAst, EffectDuration, EffectSpec, SourceTapCondition, TargetSpec, TargetSpecPredicate,
+    TriggerControllerScope, TriggerEventKind, TriggerSpec, TriggerStep, TriggerSubject,
 };
+#[cfg(test)]
+use super::{ActivationSpec, ActivationTiming, ManaColor, ManaCostExpr};
 
 pub(crate) fn step_trigger_ast(
     step: TriggerStep,
@@ -35,21 +36,6 @@ pub(crate) fn trigger_ast_with_targets(
     }
 }
 
-pub(crate) fn trigger_ast_with_duration(
-    trigger: TriggerSpec,
-    effects: Vec<EffectSpec>,
-    duration: Option<EffectDuration>,
-) -> AbilityAst {
-    AbilityAst::TriggeredEffects {
-        trigger: Box::new(trigger),
-        active_zones: vec![crate::AbilityZone::Battlefield],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects,
-        duration,
-    }
-}
-
 pub(crate) fn step_trigger_spec(
     step: TriggerStep,
     controller_scope: TriggerControllerScope,
@@ -76,6 +62,7 @@ pub(crate) fn step_trigger_spec(
     }
 }
 
+#[cfg(test)]
 pub(crate) fn activation(
     mana_cost: Option<ManaCostExpr>,
     taps_source: bool,
@@ -106,6 +93,7 @@ pub(crate) fn activation(
         graveyard_subtype: None,
         tracking: crate::ActivationTracking::None,
         authority: crate::ActivationAuthority::Controller,
+        equip: false,
         resolution_payment: None,
         resolution_object_choice: None,
         resolution_objects: Vec::new(),
@@ -132,19 +120,6 @@ pub(crate) fn one(predicate: TargetSpecPredicate) -> TargetSpec {
         count_binding: crate::TargetCountBinding::Fixed,
         minimum: 1,
         maximum: 1,
-        predicate,
-        distinct: true,
-        chooser: super::TargetChooser::AbilityController,
-    }
-}
-
-/// "X target creatures" announces one distinct target for each mana spent on
-/// X, so the compiled group stays open and the chosen value fixes its size.
-pub(crate) fn chosen_x(predicate: TargetSpecPredicate) -> TargetSpec {
-    TargetSpec {
-        count_binding: crate::TargetCountBinding::ExactlyChosenX,
-        minimum: 0,
-        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
         predicate,
         distinct: true,
         chooser: super::TargetChooser::AbilityController,

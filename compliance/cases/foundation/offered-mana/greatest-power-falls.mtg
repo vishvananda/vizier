@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.offered_mana.greatest_power_falls";
+case = "Spell Rupture reads the greatest power after the largest creature left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-greatest-power-falls"];
+covers = ["118.12", "118.12a", "608.2h"];
+
+state {
+  mana A = { red: 2, colorless: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "934c50aa-7d2e-4c9e-b91b-1e8c4055e1c6" as $counter { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $counter targeting $shock hold;
+  B pass priority;
+  A cast $bolt targeting $giant hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment auto;
+}

@@ -5,6 +5,17 @@ pub enum CardTypeChangeMode {
     /// Set land subtypes with the ability replacement required by CR 305.7.
     ReplaceLandSubtypes,
     RetainCardTypesReplaceCreatureSubtypes,
+    /// Remove every creature type and keep all other types (CR 205.1a). The
+    /// operation names no card type and no subtype.
+    ClearCreatureSubtypes,
+    /// Remove the one named subtype and keep all other types.
+    RemoveSubtype,
+    /// A creature gains every creature type and keeps all other types
+    /// (CR 205.3m, 613.1d). The operation names no card type and no subtype.
+    AllCreatureSubtypes,
+    /// Remove the named card types and the subtypes that no remaining card
+    /// type can have (CR 205.1a). The operation names no subtype.
+    RemoveCardTypes,
 }
 
 impl CardTypeChangeMode {
@@ -15,6 +26,10 @@ impl CardTypeChangeMode {
             Self::RetainExisting => 1,
             Self::ReplaceLandSubtypes => 3,
             Self::RetainCardTypesReplaceCreatureSubtypes => 2,
+            Self::ClearCreatureSubtypes => 4,
+            Self::RemoveSubtype => 5,
+            Self::AllCreatureSubtypes => 6,
+            Self::RemoveCardTypes => 7,
         }
     }
 
@@ -25,6 +40,10 @@ impl CardTypeChangeMode {
             1 => Some(Self::RetainExisting),
             3 => Some(Self::ReplaceLandSubtypes),
             2 => Some(Self::RetainCardTypesReplaceCreatureSubtypes),
+            4 => Some(Self::ClearCreatureSubtypes),
+            5 => Some(Self::RemoveSubtype),
+            6 => Some(Self::AllCreatureSubtypes),
+            7 => Some(Self::RemoveCardTypes),
             _ => None,
         }
     }
@@ -54,7 +73,7 @@ pub(super) fn decode_operands(
             count += 1;
         }
     }
-    if (count == 0 && subtype == -1) || mask & !known_mask != 0 {
+    if mask & !known_mask != 0 {
         return Err(StaticProgramError);
     }
     let subtype = match subtype {
@@ -62,6 +81,22 @@ pub(super) fn decode_operands(
         value => Some(crate::characteristic_subtype_name(value).ok_or(StaticProgramError)?),
     };
     let mode = CardTypeChangeMode::from_runtime_tag(type_change).ok_or(StaticProgramError)?;
+    let valid_operands = match mode {
+        CardTypeChangeMode::Replace
+        | CardTypeChangeMode::RetainExisting
+        | CardTypeChangeMode::ReplaceLandSubtypes
+        | CardTypeChangeMode::RetainCardTypesReplaceCreatureSubtypes => {
+            count != 0 || subtype.is_some()
+        }
+        CardTypeChangeMode::ClearCreatureSubtypes | CardTypeChangeMode::AllCreatureSubtypes => {
+            count == 0 && subtype.is_none()
+        }
+        CardTypeChangeMode::RemoveCardTypes => count != 0 && subtype.is_none(),
+        CardTypeChangeMode::RemoveSubtype => count == 0 && subtype.is_some(),
+    };
+    if !valid_operands {
+        return Err(StaticProgramError);
+    }
     if mode == CardTypeChangeMode::ReplaceLandSubtypes
         && (card_types != [Some(PermanentType::Land), None, None, None]
             || !subtype.is_some_and(|name| {

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKC.hostile-desert";
+case = "One Desert taps for colorless to animate the other, which exiles a land card and attacks as a 3/4 Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Hostile Desert"];
+covers = ["602.2b", "205.1b", "613.4b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "41459587-7509-404e-bd7d-fb8831dee789" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41459587-7509-404e-bd7d-fb8831dee789" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $other ability printed 1;
+  A activate $m ability printed 1;
+  A activate $card ability printed 2 choosing { exile = $forest; };
+  A attack [$card] at B;
+}

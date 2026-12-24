@@ -147,6 +147,11 @@ impl CardPack {
             result.names.insert(face.name);
             let mut type_line = face.type_line.clone();
             vizier_content_magic::apply_changeling(&self.catalog, &mut type_line, &face.keywords);
+            vizier_content_magic::apply_defined_subtypes(
+                &self.catalog,
+                &face.abilities,
+                &mut type_line,
+            );
             result.types.extend(type_line.card_types);
             result.subtypes.extend(type_line.subtypes);
             result.symbols.extend(

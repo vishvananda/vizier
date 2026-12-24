@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.skyclave-sentinel-one";
+case = "One counter is enough for the flying Sentinel to attack despite defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Skyclave Sentinel"];
+covers = ["702.3b", "702.9b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 3 };
+  card oracle "3b7b166b-4329-4194-a9a7-f1fec7a92cec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $fault choosing { variable x = 3; };
+  A attack [$card] at B;
+}

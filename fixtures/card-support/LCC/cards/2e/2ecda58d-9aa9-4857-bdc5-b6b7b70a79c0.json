@@ -5,8 +5,15 @@
   "collector_numbers": [
     "257"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_fight.pump_before_fight",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.J25.savage-stomp",
+    "set.J25.savage-stomp-full-price",
+    "set.J25.savage-stomp-not-reduced"
+  ]
 }

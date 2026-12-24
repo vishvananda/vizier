@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TLE.mai-and-zuko-bears";
+case = "A creature spell that is no Ally and no artifact cannot be cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Mai and Zuko"];
+covers = ["117.1a", "302.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b86ba0aa-89f3-4924-b3c4-f7ca44468e9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $thopter;
+  B pass priority;
+  A cast $bears;
+}

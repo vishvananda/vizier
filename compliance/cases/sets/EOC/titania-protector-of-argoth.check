@@ -1,0 +1,11 @@
+legal;
+$back.zone = battlefield;
+$mine.zone = A.graveyard;
+$bland.zone = B.graveyard;
+battlefield.objects = [$card, $back, $created_token_1];
+$created_token_1.power = 5;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.controller = A;
+stack.objects = [];

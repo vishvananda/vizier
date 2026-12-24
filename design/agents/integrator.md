@@ -39,7 +39,8 @@ gates. Within the batch you may:
 
 You still never weaken, skip or delete tests, lints, budgets or gates; edit a
 `PROTECTED` gate file (report the batch blocked when the gate itself is
-wrong); change a retained command trace; hand-edit a baseline or regenerated
+wrong); change a retained command trace (except as the lowering reset
+permits below); hand-edit a baseline or regenerated
 artifact instead of running its tool; add a native card implementation; push;
 or touch another worktree. Narrow, full and executor validation, PlayerView
 compliance, the gate-file and test-loss checks, the characterization trace
@@ -137,10 +138,18 @@ registered baseline and existing migration. Old saves need not keep working.
   outright: on 2026-09-27 an integrator built a Phyrexian life payment
   through the wire crate, the client protocol and
   `policy/version-migrations.json` that no packet could claim.
+- While the [Oracle lowering reset](../oracle-lowering-reset.md#reset-rules)
+  is open (the `reset` entry of `policy/serialized-boundaries.json`), packets
+  do not move versions. Move each version of every boundary the merged batch
+  changes once, by one. No move needs a migration record; reset close
+  appends one per boundary. The characterization refresh re-records a moved
+  command trace with its event chain, and the retained case's own checks
+  decide the behavior.
 - Shared owners ([card-worker.md](card-worker.md#shared-owners)).
   When two candidates add the same procedure or effect in different owners,
-  keep the shared one (`vizier-engine`, `EffectPrimitive`) and route the
-  Magic one through it. A Magic-only owner added where a shared one already
+  keep the shared one (`vizier-engine`) and route the Magic one through it.
+  During the reset no candidate adds an `EffectPrimitive`, `EffectSpec` or
+  `AbilityAst` variant or a matcher; drop one that does. A Magic-only owner added where a shared one already
   exists is a packet defect review should have caught: port it to the shared
   owner in the batch when you can, otherwise name it in the merge commit's
   body so the separate porting pass picks it up. `check-kernel.sh` is part of
@@ -290,7 +299,8 @@ workflow repair, so report the batch blocked and name it.
   warms the gate's own stage. On a normalized tree a failing characterization
   shard is a failing test. When narrow could not normalize, a
   `characterization-preview` finding is full's refresh refusing a moved
-  command trace: repair the behavior; a `characterization_preview` record of
+  command trace (never while the lowering reset is open): repair the
+  behavior; a `characterization_preview` record of
   moved event chains is what the refresh re-records: leave
   `policy/card-scale-behavior.json` as the target's. A
   `bench-board-keys` finding is publication preparation's refusal of a key

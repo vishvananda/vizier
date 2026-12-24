@@ -15,12 +15,19 @@ pub(super) fn can_look(engine: &MagicEngine, player: PlayerId) -> bool {
 }
 
 pub(super) fn reveals_top(engine: &MagicEngine, player: PlayerId) -> bool {
-    allows(engine, player, |permission| match permission {
-        StaticLibraryTopPermission::Reveal => true,
-        StaticLibraryTopPermission::Look
-        | StaticLibraryTopPermission::PlayTypes { .. }
-        | StaticLibraryTopPermission::CastSubtype(_) => false,
-    })
+    // "Players play with the top card of their libraries revealed."
+    engine
+        .rules_query()
+        .has_live_static_restriction(
+            &vizier_content_magic::StaticRestriction::PlayersTopCardsRevealed,
+        )
+        .is_ok_and(|found| found)
+        || allows(engine, player, |permission| match permission {
+            StaticLibraryTopPermission::Reveal => true,
+            StaticLibraryTopPermission::Look
+            | StaticLibraryTopPermission::PlayTypes { .. }
+            | StaticLibraryTopPermission::CastSubtype(_) => false,
+        })
 }
 
 /// A current static look is a transient position right, not an object grant.
@@ -71,6 +78,48 @@ pub(super) fn can_cast(
         };
         card.type_line
     };
+    if type_line_allows(engine, player, &type_line) {
+        return true;
+    }
+    super::play_permission::announced_face(engine, object, back).is_some_and(|face| {
+        let choices = engine
+            .in_flight
+            .as_ref()
+            .filter(|_| announced_subject(engine) == Some((object, back)))
+            .map_or_else(Default::default, |cursor| cursor.cast_choices.clone());
+        let grants =
+            super::graveyard_spell_permission::grants(engine, player, object, face, &choices);
+        grants.allows_one()
+    })
+}
+
+/// Whether a permission for card types lets `player` cast a face from the top
+/// of the library. It has no use limit.
+pub(super) fn type_permission_allows(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+) -> bool {
+    // The face that the card shows has the values that effects on the cards of
+    // its zone give it (rules 601.3e and 613.1).
+    if super::cost_spell_filter::shows(engine.rules_query(), card, face) {
+        return engine
+            .current_characteristics(card)
+            .is_ok_and(|current| type_line_allows(engine, player, &current.type_line));
+    }
+    engine
+        .pack
+        .catalog()
+        .face(face)
+        .is_some_and(|face| type_line_allows(engine, player, &face.type_line))
+}
+
+fn type_line_allows(
+    engine: &MagicEngine,
+    player: PlayerId,
+    type_line: &vizier_content_magic::TypeLine,
+) -> bool {
     if engine
         .pack
         .land_type()
@@ -111,14 +160,19 @@ pub(super) fn can_cast(
 
 pub(super) fn can_play_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     is_top(engine, player, object)
-        && allows(engine, player, |permission| match permission {
+        && (allows(engine, player, |permission| match permission {
             StaticLibraryTopPermission::PlayTypes { types, .. } => {
                 types & u32::from(vizier_content_magic::PermanentType::Land.runtime_bit()) != 0
             }
             StaticLibraryTopPermission::Look
             | StaticLibraryTopPermission::Reveal
             | StaticLibraryTopPermission::CastSubtype(_) => false,
-        })
+        }) || super::play_permission::land(
+            engine,
+            player,
+            object,
+            vizier_rules::PlayZone::LibraryTop,
+        ))
 }
 
 fn allows(
@@ -144,24 +198,45 @@ fn allows(
                 .abilities
                 .iter()
                 .filter_map(|id| catalog.ability(*id))
-                .flat_map(|ability| &ability.programs.continuous)
-                .filter_map(|id| catalog.program(*id))
-                .filter_map(|program| decode_static_library_top_permission(program).ok())
-                .any(&matches)
+                .filter(|ability| {
+                    ability
+                        .programs
+                        .continuous
+                        .iter()
+                        .filter_map(|id| catalog.program(*id))
+                        .filter_map(|program| decode_static_library_top_permission(program).ok())
+                        .any(&matches)
+                })
+                // The condition of the ability holds now, or it permits
+                // nothing (rule 604.2).
+                .any(|ability| {
+                    engine
+                        .rules_query()
+                        .static_guard_holds(source, ability.programs.condition)
+                        .is_ok_and(|holds| holds)
+                })
     })
 }
 
 pub(super) fn announced_cast(engine: &MagicEngine, viewer: PlayerId, object: ObjectId) -> bool {
-    use crate::game::in_flight::InFlightSubject;
     let Some(cursor) = &engine.in_flight else {
         return false;
     };
     if engine.decision_authority(cursor.decision_player) != Some(viewer) {
         return false;
     }
-    let (source, back) = match cursor.subject {
-        InFlightSubject::Cast(source) => (source, false),
-        InFlightSubject::CastBack(source) => (source, true),
+    announced_subject(engine) == Some((object, false))
+        && can_cast(engine, cursor.meta.player, object, false)
+        || announced_subject(engine) == Some((object, true))
+            && can_cast(engine, cursor.meta.player, object, true)
+}
+
+/// The card and face of the cast that is being announced.
+fn announced_subject(engine: &MagicEngine) -> Option<(ObjectId, bool)> {
+    use crate::game::in_flight::InFlightSubject;
+    match engine.in_flight.as_ref()?.subject {
+        InFlightSubject::Cast(source) => Some((source, false)),
+        InFlightSubject::CastBack(source) => Some((source, true)),
         InFlightSubject::ActivatedAbility(_)
         | InFlightSubject::ResolutionAbility(_)
         | InFlightSubject::ResolutionSpell(_)
@@ -171,14 +246,14 @@ pub(super) fn announced_cast(engine: &MagicEngine, viewer: PlayerId, object: Obj
         | InFlightSubject::CombatDamage
         | InFlightSubject::CombatDamageAssignment
         | InFlightSubject::CombatDeclaration
+        | InFlightSubject::ReturnEntry(_)
         | InFlightSubject::TurnBoundary
         | InFlightSubject::TriggerPlacement(_)
-        | InFlightSubject::OpeningHand => return false,
-    };
-    source == object && can_cast(engine, cursor.meta.player, object, back)
+        | InFlightSubject::OpeningHand => None,
+    }
 }
 
-fn is_top(engine: &MagicEngine, owner: PlayerId, object: ObjectId) -> bool {
+pub(super) fn is_top(engine: &MagicEngine, owner: PlayerId, object: ObjectId) -> bool {
     let location = engine.location(ZoneKind::Library, Some(owner));
     if let Some(domain) = engine.cost_query_regions.as_deref() {
         let Ok(context) = engine.state.active_flow_context() else {

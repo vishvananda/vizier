@@ -7,7 +7,7 @@ use crate::state::{
 use vizier_core::{MatchId, ObjectId, PlayerId};
 
 const SUBJECT: &str = "00000000-0000-4000-8000-00000000a049";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-00000000a049","name":"Generic Ninjutsu Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Ninja","oracle_text":"Ninjutsu {0}\nHaste","power":"1","toughness":"3","keywords":["Ninjutsu","Haste"]}"#;
+pub(crate) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-00000000a049","name":"Generic Ninjutsu Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Ninja","oracle_text":"Ninjutsu {0}\nHaste","power":"1","toughness":"3","keywords":["Ninjutsu","Haste"]}"#;
 
 fn board() -> (MagicEngine, Driver, ObjectId, ObjectId) {
     let mut engine = engine_with_card_source_and_opening(
@@ -226,7 +226,23 @@ fn defender_capture_preserves_planeswalker_incarnation() {
     );
 }
 
+/// Rule 506.3b: a permanent of a player who is not attacking is never an
+/// attacking creature, also when an instruction puts it in "attacking".
+fn a_player_who_is_not_attacking_gets_no_attacking_creature() {
+    let (engine, _, attacker, _) = board();
+    let query = engine.rules_query();
+    let combat = query.active_flow().combat.as_ref().expect("combat");
+    let entry = crate::state::AttackingEntry {
+        controller: PlayerId(2),
+        defender: TargetRef::Player(PlayerId(1)),
+        defending_player: PlayerId(1),
+    };
+    let events = super::enter_attacking_in_combat(query, attacker, &entry, combat).expect("entry");
+    assert!(events.is_empty());
+}
+
 pub(crate) fn assert_ninjutsu_regressions() {
+    a_player_who_is_not_attacking_gets_no_attacking_creature();
     cost_reveals_hand_source_and_returns_attacker_before_resolution();
     can_activate_after_damage_and_does_not_deal_damage_again();
     source_departure_prevents_returning_its_successor();

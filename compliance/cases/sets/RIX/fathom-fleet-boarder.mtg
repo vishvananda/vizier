@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.fathom-fleet-boarder";
+case = "Only the first of three Boarders costs two life, because a Pirate of the opponent does not count and the later ones find another Pirate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Fathom Fleet Boarder"];
+covers = ["603.6a", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 6 };
+  mana B = {};
+  card oracle "cffcd887-660c-4646-9333-bcc8549f6609" as $first { owner = A; zone = hand; }
+  card oracle "cffcd887-660c-4646-9333-bcc8549f6609" as $second { owner = A; zone = hand; }
+  card oracle "cffcd887-660c-4646-9333-bcc8549f6609" as $third { owner = A; zone = hand; }
+  card oracle "cffcd887-660c-4646-9333-bcc8549f6609" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first;
+  A cast $second;
+  A cast $third;
+}

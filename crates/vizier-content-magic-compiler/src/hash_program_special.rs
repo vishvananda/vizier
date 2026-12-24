@@ -531,6 +531,11 @@ pub(super) fn hash_trigger_subject(hash: &mut CanonicalHasher, subject: crate::T
     if let crate::TriggerSubject::ControlledCreatureSubtypeCombatDamage(subtype) = subject {
         hash.u32(subtype.index());
     }
+    if let crate::TriggerSubject::MatchingDamage(watch) = subject
+        && watch.fixed_tag().is_none()
+    {
+        hash.u32(u32::from(watch.code()));
+    }
 }
 
 pub(super) fn hash_trigger_player_change(
@@ -749,6 +754,10 @@ pub(super) fn hash_resolution_payment(
             crate::hash::hash_ability_ast(hash, &reflexive.ability);
         }
         crate::ability_spec::ResolutionPaymentCostSpec::AnyAmount => hash.tag(2),
+        crate::ability_spec::ResolutionPaymentCostSpec::AnyLife { optional } => {
+            hash.tag(30);
+            hash.bool(*optional);
+        }
         crate::ability_spec::ResolutionPaymentCostSpec::SourceCounters { counter, amount } => {
             hash.tag(8);
             hash.i64(counter.runtime_tag());
@@ -833,6 +842,35 @@ pub(super) fn hash_resolution_payment(
                 hash.i64(counter.runtime_tag());
             }
         }
+        crate::ability_spec::ResolutionPaymentCostSpec::MoveSelectedCards {
+            zone,
+            owner,
+            object,
+            count,
+            destination,
+        } => {
+            hash.tag(28);
+            super::hash_option_ability_zone(hash, Some(*zone));
+            hash.tag(match owner {
+                crate::TargetOwnerRelation::Any => 1,
+                crate::TargetOwnerRelation::SourceController => 2,
+                crate::TargetOwnerRelation::OpponentOfSourceController => 3,
+            });
+            hash.bool(object.is_some());
+            if let Some(object) = object {
+                hash_selection_predicate(hash, object);
+            }
+            hash.u32(u32::from(*count));
+            super::hash_option_ability_zone(hash, Some(*destination));
+        }
+        crate::ability_spec::ResolutionPaymentCostSpec::CostList { mana, parts } => {
+            hash.tag(29);
+            hash.bool(mana.is_some());
+            if let Some(mana) = mana {
+                super::types::hash_mana_cost(hash, mana);
+            }
+            super::costs::hash(hash, parts);
+        }
         crate::ability_spec::ResolutionPaymentCostSpec::DiscardCards { count } => {
             hash.tag(4);
             hash.u32(u32::from(*count));
@@ -840,6 +878,11 @@ pub(super) fn hash_resolution_payment(
         crate::ability_spec::ResolutionPaymentCostSpec::MillCards { count } => {
             hash.tag(25);
             hash.u32(u32::from(*count));
+        }
+        crate::ability_spec::ResolutionPaymentCostSpec::FixedPlayerCounters { counter, amount } => {
+            hash.tag(26);
+            hash.i64(counter.runtime_tag());
+            hash.u32(u32::from(*amount));
         }
         crate::ability_spec::ResolutionPaymentCostSpec::Life { amount } => {
             hash.tag(7);
@@ -918,27 +961,7 @@ pub(super) fn hash_resolution_staging(hash: &mut CanonicalHasher, value: &crate:
         }
     }
     super::hash_len(hash, value.resolution_mana_spend_restrictions.len());
-    for restriction in &value.resolution_mana_spend_restrictions {
-        match restriction {
-            crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(permanent_type) => {
-                hash.tag(1);
-                hash.tag(permanent_type.runtime_bit());
-            }
-            crate::ManaSpendRestrictionSpec::ActivateAbilityOfPermanentType(permanent_type) => {
-                hash.tag(2);
-                hash.tag(permanent_type.runtime_bit());
-            }
-            crate::ManaSpendRestrictionSpec::CastSpellWithPermanentTypeOrNonSpellCosts(kind) => {
-                hash.tag(4);
-                hash.u32(u32::from(kind.runtime_bit()));
-            }
-            crate::ManaSpendRestrictionSpec::PayCumulativeUpkeep => hash.tag(3),
-            crate::ManaSpendRestrictionSpec::CastEquipmentOrActivateEquip => hash.tag(5),
-            crate::ManaSpendRestrictionSpec::NotForGenericCosts => hash.tag(6),
-            crate::ManaSpendRestrictionSpec::CastAnySpell => hash.tag(7),
-            crate::ManaSpendRestrictionSpec::ActivateAbility => hash.tag(8),
-        }
-    }
+    super::dynamic_mana_restrictions::hash(hash, &value.resolution_mana_spend_restrictions);
 }
 
 pub(super) fn hash_resolution_number_expression(
@@ -1021,18 +1044,10 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
         // Preserve the published hashes of the two migrated declarations.
         let implicit_end_of_turn = *rule == vizier_rules::CapturedRuleKind::AttackIfAble
             && *duration == crate::EffectDuration::UntilEndOfTurn;
-        if matches!(
-            rule,
-            vizier_rules::CapturedRuleKind::BlockSourceIfAble
-                | vizier_rules::CapturedRuleKind::CantBlockSource
-        ) {
+        if *rule == vizier_rules::CapturedRuleKind::CantBlockSource {
             crate::semantic_tag::hash_extended_tag(
                 hash,
-                if *rule == vizier_rules::CapturedRuleKind::CantBlockSource {
-                    crate::semantic_tag::objects::EFFECT_CREATE_SOURCE_BLOCKING_PROHIBITION
-                } else {
-                    crate::semantic_tag::objects::EFFECT_BLOCK_SOURCE_IF_ABLE
-                },
+                crate::semantic_tag::objects::EFFECT_CREATE_SOURCE_BLOCKING_PROHIBITION,
             );
         } else if matches!(
             rule,
@@ -1046,6 +1061,8 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
                     crate::semantic_tag::objects::EFFECT_GOAD_OBJECT
                 },
             );
+        } else if *rule == vizier_rules::CapturedRuleKind::LastingGoad {
+            hash.bytes(b"rule-lasting-goad-v1");
         } else if *rule == vizier_rules::CapturedRuleKind::AssignsNoCombatDamage {
             hash.bytes(b"rule-assigns-no-combat-damage-v1");
         } else if *rule == vizier_rules::CapturedRuleKind::CantRegenerate {
@@ -1056,6 +1073,22 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
             hash.bytes(b"rule-player-protection-from-everything-v1");
         } else if *rule == vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash {
             hash.bytes(b"rule-cast-spells-as-though-flash-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::MustBeBlockedIfAble {
+            hash.bytes(b"rule-must-be-blocked-if-able-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::MustBeBlockedByAllAble {
+            hash.bytes(b"rule-must-be-blocked-by-all-able-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::BlockIfAble {
+            hash.bytes(b"rule-block-if-able-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::ExileDyingCreatures {
+            hash.bytes(b"rule-exile-dying-creatures-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures {
+            hash.bytes(b"rule-exile-dying-opposing-creatures-v1");
+        } else if *rule
+            == vizier_rules::CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying
+        {
+            hash.bytes(b"rule-exile-damaged-permanents-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard {
+            hash.bytes(b"rule-exile-owned-cards-v1");
         } else {
             hash.tag(match rule {
             vizier_rules::CapturedRuleKind::AttackIfAble if implicit_end_of_turn => 61,
@@ -1086,7 +1119,7 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
             vizier_rules::CapturedRuleKind::CantAttack => {
                 crate::semantic_tag::objects::EFFECT_CREATE_ATTACK_PROHIBITION
             }
-            vizier_rules::CapturedRuleKind::AssignsNoCombatDamage | vizier_rules::CapturedRuleKind::CantRegenerate | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything | vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash | vizier_rules::CapturedRuleKind::BlockSourceIfAble | vizier_rules::CapturedRuleKind::CantBlockSource | vizier_rules::CapturedRuleKind::Goad | vizier_rules::CapturedRuleKind::Detain => unreachable!("handled above"),
+            vizier_rules::CapturedRuleKind::AssignsNoCombatDamage | vizier_rules::CapturedRuleKind::CantRegenerate | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything | vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash | vizier_rules::CapturedRuleKind::CantBlockSource | vizier_rules::CapturedRuleKind::Goad | vizier_rules::CapturedRuleKind::Detain | vizier_rules::CapturedRuleKind::MustBeBlockedIfAble | vizier_rules::CapturedRuleKind::MustBeBlockedByAllAble | vizier_rules::CapturedRuleKind::BlockIfAble | vizier_rules::CapturedRuleKind::ExileDyingCreatures | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures | vizier_rules::CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard | vizier_rules::CapturedRuleKind::LastingGoad => unreachable!("handled above"),
         });
         }
         super::hash_effect_recipient(hash, *recipient);

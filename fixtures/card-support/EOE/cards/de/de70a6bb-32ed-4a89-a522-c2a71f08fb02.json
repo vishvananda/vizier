@@ -5,8 +5,17 @@
   "collector_numbers": [
     "110"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.sequences.hand_size_before_draw",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.EOE.monoist-circuit-feeder",
+    "set.EOE.monoist-circuit-feeder-ground",
+    "set.EOE.monoist-circuit-feeder-ground-none",
+    "set.EOE.monoist-circuit-feeder-mine",
+    "set.EOE.monoist-circuit-feeder-theirs"
+  ]
 }

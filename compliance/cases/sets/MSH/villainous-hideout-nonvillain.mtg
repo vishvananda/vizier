@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSH.villainous-hideout-nonvillain";
+case = "Villainous Hideout cannot make a creature that is not a Villain connive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Villainous Hideout"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd2888aa-71f3-47ee-ba33-7bb95d5bc836" as $h1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "cd2888aa-71f3-47ee-ba33-7bb95d5bc836" as $h2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "cd2888aa-71f3-47ee-ba33-7bb95d5bc836" as $h3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $villain { owner = A; zone = hand; }
+  card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $imp { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "63c1ac21-e3d8-40c2-8c09-3f31c52992ef" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $h1 ability printed 1;
+  A activate $h2 ability printed 2 producing black;
+  A cast $villain;
+  A activate $h3 ability printed 3 targeting $hero;
+}

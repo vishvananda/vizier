@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PTK.liu-bei-lord-of-shu-zhang";
+case = "With its controller controlling Zhang Fei, Fierce Warrior, Liu Bei is 4/6 and deals 4 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Liu Bei, Lord of Shu"];
+covers = ["611.3a", "613.4c", "702.31b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f46416cc-0c3d-4d90-bdcb-910c5d4a2014" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3f815b8-75c6-40e0-9716-872f0f5c9d46" as $zhang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -3,8 +3,8 @@ use vizier_core::ObjectId;
 
 use super::super::{
     CharacteristicError, CharacteristicRules, CurrentCharacteristics, MatchingStaticContribution,
-    condition_text, duration_active, static_selector, static_selector_matches,
-    substitute_permanent_condition, substitute_static_operation,
+    condition_text, duration_active, static_selector_matches, substitute_permanent_condition,
+    substitute_static_operation,
 };
 use crate::state::{GameInstanceId, MagicState, ObjectRole, retained_static};
 
@@ -44,18 +44,14 @@ pub(in crate::state::characteristics) fn matching<'a>(
         let text = &source.characteristics.text_substitutions;
         let selector =
             condition_text::substitute_static_selector(catalog, &contribution.selector, text)?;
-        let enchanted = selector.object_relation
-            == vizier_content_magic::StaticObjectRelation::EnchantedByAnyAura
-            && static_selector::is_enchanted_by_any_aura(state, catalog, rules, object)?;
         if !static_selector_matches(
             state,
-            object,
-            source.object.id,
+            catalog,
+            rules,
+            (object, current),
+            (source.object.id, controller),
             &selector,
-            controller,
-            current,
-            enchanted,
-        ) {
+        )? {
             continue;
         }
         let condition = contribution
@@ -67,6 +63,7 @@ pub(in crate::state::characteristics) fn matching<'a>(
         for (index, operation) in operations.iter().enumerate() {
             if retained_static::continues_after_departure(operation) {
                 result.push(MatchingStaticContribution {
+                    required_keyword: None,
                     started_before_power_toughness: true,
                     excludes_creatures: creature.is_some_and(|creature| {
                         selector.excluded_permanent_types.contains(&creature)
@@ -79,6 +76,8 @@ pub(in crate::state::characteristics) fn matching<'a>(
                     operation: substitute_static_operation(operation.clone(), text),
                     selected_keyword: None,
                     condition: condition.clone(),
+                    // No operation that outlasts its source counts.
+                    value: None,
                 });
             }
         }

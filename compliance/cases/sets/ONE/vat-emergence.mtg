@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ONE.vat-emergence";
+case = "Vat Emergence puts a creature card from the graveyard of the opponent onto the battlefield under the control of its caster and then proliferates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Vat Emergence"];
+covers = ["110.2a", "400.7", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "03e59169-d8f8-40da-b5f7-645d16365e7b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $marked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $card targeting $dead hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$marked];
+}

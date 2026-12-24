@@ -5,8 +5,14 @@
   "collector_numbers": [
     "107"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.CLU.corpse-churn",
+    "set.CLU.corpse-churn-decline"
+  ]
 }

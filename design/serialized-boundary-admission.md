@@ -139,6 +139,31 @@ and the `serialized-boundary-published` row records. Frozen candidates keep
 the packet rule: a candidate whose diff breaks its own claims is still
 refused, and the integrator drops that packet rather than ship it.
 
+## Lowering reset
+
+Owner decision, 2026-12-11: the
+[Oracle lowering reset](oracle-lowering-reset.md#reset-rules) starts a new
+IR baseline with no compatibility path from earlier versions. While it is
+open, the obligations for the boundaries it touches change as follows.
+
+- A version constant moves once per integration batch that changes its
+  boundary, on the integrator's merged tree. A packet does not move it.
+- No migration record or predecessor compatibility test is required per
+  move. Reset close appends one record per boundary.
+- IR tags are reassigned for the target vocabulary. Tags of removed
+  pre-reset entries are not reserved.
+- Readers still reject every other version, the diff rule still refuses a
+  boundary change under a job that does not claim it, and a moved version
+  still needs a claimed or integrator-opened boundary.
+
+The `reset` entry of `policy/serialized-boundaries.json` opens these rules,
+and reset close removes it. `scripts/lowering_reset.py` reads the entry
+from the base tree, so a diff cannot open the reset for itself.
+`require_obligations` refuses a version move in a packet and holds the
+merged batch (`merged=True`) to one move per changed boundary with no
+record. The characterization gate and the integrator's refresh re-record a
+moved command trace.
+
 ## Out of scope
 
 Automatic tier-3 approval. Backward-readable upcasters and a boundary that

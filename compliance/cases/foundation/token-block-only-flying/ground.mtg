@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.token_block_only_flying.ground";
+case = "The Faerie token cannot block a ground attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "token-block-only-flying"];
+covers = ["111.3", "509.1b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8db0a379-4cf2-43a7-932b-c5646a604578" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { colorless: 3, blue: 2 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw0 { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw1 { owner = A; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; zone = library; }
+}
+
+actions {
+  A cast $spell;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$attacker] at A hold;
+  A block [$created_token_1 -> $attacker];
+}

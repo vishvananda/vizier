@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.life_amount.granted";
+case = "Sunbond gives the enchanted creature the trigger that counts the gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-amount", "persistence:life-amount-granted"];
+covers = ["119.3", "603.2", "603.3", "119.9", "122.1a", "113.1a", "613.1f"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $source { owner = A; zone = battlefield; }
+  card oracle "163ece8a-0479-4bb2-b559-581985d1898b" as $sun { owner = A; zone = hand; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $spell { owner = A; zone = hand; }
+  mana A = { white: 3, colorless: 5 };
+}
+
+actions {
+  A cast $sun targeting $source;
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

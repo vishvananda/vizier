@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C19.big-game-hunter-four";
+case = "The enter trigger names the creature with power four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Big Game Hunter"];
+covers = ["601.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ab55834f-c935-4773-89c6-bec9712284eb" as $card { owner = A; zone = hand; }
+  card oracle "d9b6656d-d71f-4359-bf6f-b76089741e29" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $four;
+}

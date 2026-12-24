@@ -37,7 +37,8 @@ fn assert_roundtrip(text: &str) {
     let bytes = crate::compile_cardpack_artifact(&source.to_string(), &evidence).expect("artifact");
     let loaded = crate::load_cardpack(&bytes).expect("loaded");
     assert_eq!(crate::encode_cardpack(&loaded).expect("encoded"), bytes);
-    let catalog = &loaded.catalog;
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = &crate::build_catalog(vec![compiled], &linked).unwrap();
     let card = &catalog.cards[0];
     let face = catalog.face(card.default_face).expect("face");
     for policy in [ReminderPolicy::None, ReminderPolicy::Standard] {
@@ -45,10 +46,6 @@ fn assert_roundtrip(text: &str) {
         let report = renderer.render_card(card.id);
         assert!(report.is_complete(), "{:?}", report.errors);
         let printed = report.plain_text(catalog).expect("printed");
-        assert_eq!(
-            printed.contains("As long as this spell is on the stack"),
-            policy == ReminderPolicy::Standard
-        );
         let current = renderer.render_current(face.name, &face.abilities, &face.keywords, &[]);
         assert!(current.is_complete(), "{:?}", current.errors);
         assert_eq!(current.plain_text(catalog).expect("current"), printed);

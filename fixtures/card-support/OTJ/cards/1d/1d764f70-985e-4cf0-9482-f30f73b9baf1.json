@@ -5,8 +5,15 @@
   "collector_numbers": [
     "214"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.second_draw_late_source"
+  ],
+  "set_cases": [
+    "set.OTJ.kraum-violent-cacophony",
+    "set.OTJ.kraum-violent-cacophony-fly",
+    "set.OTJ.kraum-violent-cacophony-fly-legal"
+  ]
 }

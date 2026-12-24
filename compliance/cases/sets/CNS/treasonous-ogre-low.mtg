@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.treasonous-ogre-low";
+case = "Dethrone does not trigger when the attacked player does not have the most life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Treasonous Ogre"];
+covers = ["702.105a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "826d4279-1576-4898-a1c2-26fd547fb0d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  player A { life = 20; }
+  player B { life = 10; }
+}
+
+actions {
+  A cast $b1 targeting B;
+  A attack [$card] at B;
+}

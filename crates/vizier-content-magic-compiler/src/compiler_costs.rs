@@ -5,108 +5,7 @@ use vizier_rules::{
     ProgramKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
-use crate::{
-    AbilityAst, AdditionalCostSpec, EffectSpec, ManaColor, ManaSpendRestrictionSpec,
-    ManaValueOutput, PermanentType, SpellEffectSpec, TargetSpecPredicate,
-};
-
-pub(super) fn fixed_mana_value_spell(
-    sacrificed_type: PermanentType,
-    color: ManaColor,
-) -> (AbilityAst, &'static str, &'static str) {
-    mana_value_spell(
-        sacrificed_type,
-        vec![object_mana_value_effect(color, 0, Vec::new())],
-    )
-}
-
-pub(super) fn chosen_color_mana_value_spell(
-    sacrificed_type: PermanentType,
-    additional: u32,
-    restriction: ManaSpendRestrictionSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    mana_value_spell(
-        sacrificed_type,
-        vec![EffectSpec::AddControllerManaFromObjectManaValue {
-            output: ManaValueOutput::ChosenColor,
-            object_index: 0,
-            additional,
-            spend_restrictions: vec![restriction],
-        }],
-    )
-}
-
-fn mana_value_spell(
-    sacrificed_type: PermanentType,
-    effects: Vec<EffectSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: vec![AdditionalCostSpec::Sacrifice(
-                TargetSpecPredicate::PermanentTypes(vec![sacrificed_type]),
-            )],
-            targets: Vec::new(),
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects,
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.additional_sacrifice_for_mana_value",
-        "cost.sacrifice_permanent_and_mana.add_mana_value",
-    )
-}
-
-pub(super) fn mana_value_combination_ast(
-    sacrificed_type: PermanentType,
-    colors: [ManaColor; 2],
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: vec![AdditionalCostSpec::Sacrifice(
-                TargetSpecPredicate::PermanentTypes(vec![sacrificed_type]),
-            )],
-            targets: Vec::new(),
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::AddControllerManaFromObjectManaValue {
-                output: ManaValueOutput::Combination(colors),
-                object_index: 0,
-                additional: 0,
-                spend_restrictions: Vec::new(),
-            }],
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.additional_sacrifice_for_mana_value_combination",
-        "cost.object_mana_value_combination",
-    )
-}
-
-fn object_mana_value_effect(
-    color: ManaColor,
-    additional: u32,
-    spend_restrictions: Vec<ManaSpendRestrictionSpec>,
-) -> EffectSpec {
-    EffectSpec::AddControllerManaFromObjectManaValue {
-        output: ManaValueOutput::Fixed(color),
-        object_index: 0,
-        additional,
-        spend_restrictions,
-    }
-}
+use crate::{EffectSpec, ManaColor, ManaValueOutput};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let EffectSpec::AddControllerManaFromObjectManaValue {
@@ -329,8 +228,7 @@ mod tests {
     use vizier_rules::{ActionKind, DecisionKind, Operation, QueryKind, SelectorKind};
 
     use crate::{
-        AdditionalCostSpec, EffectSpec, ManaColor, ManaValueOutput, PermanentType,
-        TargetSpecPredicate, default_ruleset,
+        AdditionalCostSpec, ManaColor, PermanentType, TargetSpecPredicate, default_ruleset,
     };
 
     #[test]
@@ -339,44 +237,28 @@ mod tests {
         let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000702","name":"Generic Sacrifice","layout":"normal","mana_cost":"{B}","type_line":"Instant","oracle_text":"As an additional cost to cast this spell, sacrifice a creature.\nAdd an amount of {B} equal to the sacrificed creature's mana value."}"#;
         let compiled = crate::compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
             .expect("sacrifice-for-mana spell");
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::AddControllerManaFromObjectManaValue {
-                output: ManaValueOutput::Fixed(ManaColor::Black),
-                object_index: 0,
-                additional: 0,
-                spend_restrictions,
-            }] if spend_restrictions.is_empty()
-        ));
-        assert!(matches!(
-            &compiled.abilities[0].spec.additional_costs[0],
-            AdditionalCostSpec::Sacrifice(TargetSpecPredicate::PermanentTypes(types))
-                if types == &[PermanentType::Creature]
-        ));
-        assert!(matches!(
-            &compiled.abilities[0].spec.effects[0],
-            EffectSpec::AddControllerManaFromObjectManaValue {
-                output: ManaValueOutput::Fixed(ManaColor::Black),
-                object_index: 0,
-                additional: 0,
-                spend_restrictions,
-            } if spend_restrictions.is_empty()
-        ));
-        assert!(matches!(
-            compiled.abilities[0].program.operations.as_slice(),
-            [
-                Operation::Query {
-                    kind: QueryKind::ObjectManaValue,
-                    ..
-                },
-                Operation::ConstInt { .. },
-                Operation::ApplyAction {
-                    kind: ActionKind::AddResource,
-                    ..
-                },
-                Operation::Return,
-            ]
-        ));
+        let ability = &compiled.abilities[0];
+        assert!(ability.spec.effects.is_empty());
+        assert!(matches!(ability.spec.additional_costs.as_slice(),
+            [AdditionalCostSpec::Sacrifice(TargetSpecPredicate::PermanentTypes(types))]
+                if types == &[PermanentType::Creature]));
+        assert!(ability.spec.resolution_mana_spend_restrictions.is_empty());
+        let program = &ability.program;
+        let [paid] = program
+            .parameters
+            .iter()
+            .filter(|p| p.value_type == vizier_rules::ValueType::Object)
+            .collect::<Vec<_>>()[..]
+        else {
+            panic!("one sacrificed object");
+        };
+        let has_payment=program.operations.iter().any(|op| {
+            let Operation::ApplyAction {kind:ActionKind::AddResource, inputs, ..}=op else {return false;};
+            let [_, kind, amount]=inputs.as_slice() else {return false;};
+            program.operations.iter().any(|op| matches!(op,Operation::ConstInt {out,value} if out==kind && *value==ManaColor::Black as i64))
+                && program.operations.iter().any(|op| matches!(op,Operation::Query {kind:QueryKind::ObjectManaValue,out,inputs} if out==amount && inputs==&[*paid]))
+        });
+        assert!(has_payment, "{program:?}");
         assert!(
             !compiled.abilities[0]
                 .program
@@ -393,12 +275,12 @@ mod tests {
             .expect("chosen-color sacrifice-for-mana spell");
         let ability = &compiled.abilities[0];
         assert!(ability.modes.is_empty());
-        assert!(matches!(
-            ability.spec.resolution_mana_spend_restrictions.as_slice(),
-            [crate::ManaSpendRestrictionSpec::CastSpellWithPermanentType(
-                PermanentType::Creature
+        assert_eq!(
+            ability.spec.resolution_mana_spend_restrictions,
+            [crate::ManaSpendRestrictionSpec::cast_card_type(
+                crate::RegionCardType::Permanent(PermanentType::Creature)
             )]
-        ));
+        );
         assert!(matches!(
             ability.program.operations.as_slice(),
             [

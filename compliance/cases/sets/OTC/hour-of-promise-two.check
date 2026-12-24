@@ -1,0 +1,9 @@
+legal;
+$desert.zone = battlefield;
+$desert.tapped = true;
+$forest.zone = battlefield;
+$forest.tapped = true;
+$swamp.zone = A.library;
+battlefield.objects = [$old, $theirs, $theirs_two, $desert, $forest];
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.damage_trigger.filtered_out";
+case = "Combat damage from Humans alone does not match a non-Human source filter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-trigger", "persistence:damage-trigger-filtered-out"];
+covers = ["510.2", "603.2"];
+
+state {
+  card oracle "c8ca3116-e0f0-4e27-aa0f-99ed85927040" as $keeper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $vanguard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A attack [$vanguard, $cadet] at B hold;
+  B block [];
+  checkpoint;
+  A pass priority; B pass priority;
+}

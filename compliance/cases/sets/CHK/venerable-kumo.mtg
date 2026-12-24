@@ -10,7 +10,12 @@ covers = ["702.17a", "702.46a", "603.3d", "608.2d", "603.2"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { black: 4, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
   card "Venerable Kumo" as $kumo { owner = B; controller = B; zone = battlefield; }
   card "Aven Envoy" as $flyer { counters = {"+0/+2": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Venerable Kumo" as $decliner { owner = B; controller = B; zone = battlefield; }

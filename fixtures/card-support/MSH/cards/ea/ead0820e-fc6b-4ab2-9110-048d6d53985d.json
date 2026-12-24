@@ -5,8 +5,15 @@
   "collector_numbers": [
     "29"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_rider_survive_the_night_expires",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.MSH.panther-pounce",
+    "set.MSH.panther-pounce-flying-block",
+    "set.MSH.panther-pounce-ground-block"
+  ]
 }

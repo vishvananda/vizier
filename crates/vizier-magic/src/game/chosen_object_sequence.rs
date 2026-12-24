@@ -10,39 +10,19 @@ use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{MagicEventKind, ObjectReference, SpellState};
 
 fn tail_start(program: &vizier_rules::Program) -> Option<usize> {
-    if let [
-        Operation::ConstInt { out: life, value },
-        Operation::ProposeEvent {
-            kind: vizier_rules::ProposalKind::LifeChange,
-            inputs: gained,
-        },
-        Operation::ConstInt { out: amount, .. },
-        Operation::ApplyAction {
-            kind: ActionKind::Bolster,
-            inputs,
-            ..
-        },
-        Operation::Return,
-    ] = program.operations.as_slice()
-    {
-        let [player] = program.parameters.as_slice() else {
-            return None;
-        };
-        return (*value > 0
-            && gained.as_slice() == [*player, *life]
-            && inputs.as_slice() == [*player, *amount])
-        .then_some(2);
+    if let Some(start) = vizier_content_magic::sequence_staging::bolster_after_life_gain(program) {
+        return Some(start);
     }
     let prefix = program.operations.iter().position(|operation| {
-        matches!(
-            operation,
-            Operation::ApplyAction {
-                kind: ActionKind::CounterTargetUnlessControllerPays
-                    | ActionKind::RelocateObject
-                    | ActionKind::RevealHandDiscardByChooser,
-                ..
-            }
-        )
+        relocates(operation)
+            || matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CounterTargetUnlessControllerPays
+                        | ActionKind::RevealHandDiscardByChooser,
+                    ..
+                }
+            )
     })?;
     // The compiler's composed tail is self contained: a controller parameter,
     // two typed constants and one Amass action. Never skip arbitrary control flow.
@@ -76,14 +56,28 @@ pub(in crate::game) fn has_choice_tail(engine: &MagicEngine, object: ObjectId) -
         .is_some_and(|program| tail_start(program).is_some())
 }
 
+/// Both movement instructions yield a zone move. Apply it before asking
+/// which creature to choose, since the move can remove the only candidate.
+fn relocates(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::ZoneMove,
+            ..
+        } | Operation::ApplyAction {
+            kind: ActionKind::RelocateObject,
+            ..
+        }
+    )
+}
+
 pub(in crate::game) fn has_relocation_prefix(engine: &MagicEngine, object: ObjectId) -> bool {
     engine
         .rules_query()
         .stack_spell(object)
         .and_then(|spell| engine.pack.catalog().program(spell.program))
         .is_some_and(|program| {
-            tail_start(program).is_some()
-                && super::program_action::contains(&program.operations, ActionKind::RelocateObject)
+            tail_start(program).is_some_and(|start| relocates(&program.operations[start - 1]))
         })
 }
 

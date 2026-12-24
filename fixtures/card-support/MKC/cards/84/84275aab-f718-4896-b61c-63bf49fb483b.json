@@ -6,8 +6,15 @@
     "11",
     "322"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.exalted_self_and_expiry",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.MKC.merchant-of-truth",
+    "set.MKC.merchant-of-truth-block",
+    "set.MKC.merchant-of-truth-noblock"
+  ]
 }

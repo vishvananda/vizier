@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONS.aphetto-vulture";
+case = "The dying Vulture puts the chosen Zombie card on top of the library, and a later draw takes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Aphetto Vulture"];
+covers = ["603.6c", "603.3d", "401.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "aeba5c63-aa80-4f31-90fb-f404c9a3057d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; }
+}
+
+actions {
+  A cast $m targeting $card;
+  A choose for $card choice 0 = $zombie;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $r;
+}

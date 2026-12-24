@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers.the_last_exiled_creature_gives_types_and_values";
+case = "A source takes the power, toughness and creature types of the card that it exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["205.1a", "607.2a", "613.1d", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ea86abfa-6cab-4ef0-8463-34136fc25b59" as $duplicant { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 6 };
+}
+
+actions {
+  A cast $duplicant;
+  A choose for $duplicant choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  A choose for $duplicant choice 0 = true;
+}

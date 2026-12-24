@@ -44,3 +44,45 @@ pub(super) fn event(
 pub(super) fn allowed(query: RulesQuery<'_>) -> bool {
     !query.effects().any(|(_, effect)| matches!(&effect.kind, EffectKind::Query(rule) if rule.kind == RuleQueryKind::Restriction && rule.query == CANT_CAST_SPELLS) && query.duration_active(&effect.duration))
 }
+
+/// CR 601.2e, 601.2i and 611.3b. Count casts by the prospective caster
+/// this turn, including casts before a restriction became active. Removing
+/// its source lifts the restriction, but countering a spell never undoes a cast.
+pub(super) fn within_spell_limit(engine: &super::MagicEngine, caster: PlayerId) -> bool {
+    use vizier_content_magic::{SpellLimitSubject, StaticRestriction};
+    let Some(minimum) = engine.pack.minimum_spell_limit() else {
+        return true;
+    };
+    let Some(state) = engine.player(caster) else {
+        return false;
+    };
+    let usage = &state.turn_usage;
+    let cast = if usage.turn == engine.active_flow().turn.turn {
+        usage.spells_cast.get()
+    } else {
+        0
+    };
+    if cast < i64::from(minimum) {
+        return true;
+    }
+    let query = engine.rules_query();
+    engine.live_static_restrictions().is_ok_and(|live| {
+        live.iter().all(|row| {
+            let StaticRestriction::SpellLimitPerTurn { subject, maximum } = row.restriction else {
+                return true;
+            };
+            if cast < i64::from(maximum) {
+                return true;
+            }
+            match subject {
+                SpellLimitSubject::EachPlayer => false,
+                SpellLimitSubject::Controller => {
+                    row.you(query).is_some_and(|player| player != caster)
+                }
+                SpellLimitSubject::EnchantedPlayer => {
+                    query.attached_player(row.source) != Some(caster)
+                }
+            }
+        })
+    })
+}

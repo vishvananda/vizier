@@ -12,7 +12,7 @@ pub(super) fn position(
         .map(|id| catalog.ability(*id))
         .collect::<Option<Vec<_>>>()?;
     if !definitions.iter().any(|ability| {
-        crate::mobilize_count(catalog, ability).is_some()
+        crate::is_mobilize(catalog, ability)
             || ability
                 .additional_costs
                 .iter()

@@ -4,7 +4,9 @@
 
 use super::{hash_entity_id, hash_len, hash_object_reference};
 use crate::state::hash_key::StateHasher;
-use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, RulesHistory};
+use crate::state::{
+    HistoryFact, HistoryFactKind, HistoryMove, HistoryRecipient, HistorySpan, RulesHistory,
+};
 
 pub(in crate::state) fn hash_rules_history<H: StateHasher>(hash: &mut H, value: &RulesHistory) {
     hash_len(hash, value.facts.len());
@@ -80,9 +82,25 @@ fn hash_fact<H: StateHasher>(hash: &mut H, value: &HistoryFact) {
             hash_option_reference(hash, permanent.as_ref());
             hash_object_reference(hash, source);
         }
-        HistoryFactKind::LifeGained { player } => {
+        HistoryFactKind::LifeGained { player, amount } => {
             hash.tag(11);
             hash.u32(player.0);
+            hash.i64(amount.get());
+        }
+        HistoryFactKind::Tallied {
+            player,
+            tally,
+            amount,
+        } => {
+            hash.tag(15);
+            hash.u32(player.0);
+            hash.tag(tally.tag());
+            hash.i64(amount.get());
+        }
+        HistoryFactKind::Moved { object, change } => {
+            hash.tag(16);
+            hash_option_reference(hash, object.as_ref());
+            hash_move(hash, change);
         }
         HistoryFactKind::PermanentLeft { controller } => {
             hash.tag(7);
@@ -102,6 +120,48 @@ fn hash_fact<H: StateHasher>(hash: &mut H, value: &HistoryFact) {
             hash.u32(player.0);
         }
     }
+}
+
+fn hash_move<H: StateHasher>(hash: &mut H, value: &HistoryMove) {
+    hash.tag(value.from.map_or(0, vizier_rules::HistoryZone::tag));
+    hash.tag(value.to.map_or(0, vizier_rules::HistoryZone::tag));
+    // The higher bits are clear for a move that is no attack, no Kindred
+    // object, no sacrifice and no cast with a recorded fact, which keeps its
+    // earlier hash.
+    hash.tag(
+        u8::from(value.departed)
+            | u8::from(value.attacked) << 1
+            | u8::from(value.kindred) << 2
+            | u8::from(value.sacrificed) << 3
+            | u8::from(value.kicked) << 4
+            | u8::from(value.face_down) << 5
+            | u8::from(!value.keywords.is_empty()) << 6,
+    );
+    if !value.keywords.is_empty() {
+        hash_len(hash, value.keywords.len());
+        for keyword in &value.keywords {
+            hash.u32(keyword.index());
+        }
+    }
+    hash.u32(u32::from(value.card_types));
+    hash.u32(u32::from(value.supertypes));
+    hash_len(hash, value.subtypes.len());
+    for subtype in &value.subtypes {
+        hash.u32(subtype.index());
+    }
+    hash.u32(u32::from(value.colors));
+    hash.i64(value.mana_value);
+    hash.i64(value.power);
+    hash.i64(value.toughness);
+    hash.tag(u8::from(value.token));
+    match value.controller {
+        Some(controller) => {
+            hash.tag(1);
+            hash.u32(controller.0);
+        }
+        None => hash.tag(0),
+    }
+    hash.u32(value.owner.0);
 }
 
 fn hash_option_reference<H: StateHasher>(

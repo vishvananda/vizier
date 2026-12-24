@@ -1,0 +1,8 @@
+legal;
+$source.counter["+1/+1"] = 3;
+battlefield.objects = [$source, $created_token_1, $created_token_2];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.subtypes = ["Food"];
+$created_token_2.subtypes = ["Food"];
+stack.objects = [];

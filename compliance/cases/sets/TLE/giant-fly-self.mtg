@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLE.giant-fly-self";
+case = "A sacrificed Giant Fly does not trigger itself, while a second Giant Fly gets +1/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Giant Fly"];
+covers = ["603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "439ae30b-348d-480c-8d3d-fe105167bdc4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "439ae30b-348d-480c-8d3d-fe105167bdc4" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342df67f-44d8-4b0a-b1d7-4241966d0598" as $outlet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $outlet ability printed 2 hold choosing { sacrifice = $card; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

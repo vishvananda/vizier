@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SHM.murderous-redcap";
+case = "Redcap deals two damage on entering, persists and deals one damage as a 1/1, and then stays dead with its counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Murderous Redcap"];
+covers = ["603.6a", "702.79a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2, red: 2 };
+  mana B = {};
+  card oracle "a498bc70-36e7-4454-bc44-906893df38b8" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $s1 targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $sp targeting $card;
+}

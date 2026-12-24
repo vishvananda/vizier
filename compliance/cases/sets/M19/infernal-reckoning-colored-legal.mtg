@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M19.infernal-reckoning-colored-legal";
+case = "A colorless creature can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Infernal Reckoning"];
+covers = ["105.2c", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32aa920c-0d91-4bc9-803c-d13857688d10" as $c1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A play $spare;
+  A cast $c1 targeting $drone;
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "443"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.FIC.the-destined-warrior",
+    "set.FIC.the-destined-warrior-cost",
+    "set.FIC.the-destined-warrior-menace",
+    "set.FIC.the-destined-warrior-party"
+  ]
 }

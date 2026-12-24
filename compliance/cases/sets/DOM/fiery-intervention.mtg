@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.fiery-intervention";
+case = "Fiery Intervention deals five damage to a creature, and destroys an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Fiery Intervention"];
+covers = ["700.2", "120.3e", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 8 };
+  mana B = {};
+  card oracle "a8cd3a52-1056-4664-ae55-eb0ba3a43a15" as $burn { owner = A; zone = hand; }
+  card oracle "a8cd3a52-1056-4664-ae55-eb0ba3a43a15" as $smash { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $burn choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A cast $smash choosing { mode_group 1 = [mode 2]; target_group 1 = [$bauble]; };
+}

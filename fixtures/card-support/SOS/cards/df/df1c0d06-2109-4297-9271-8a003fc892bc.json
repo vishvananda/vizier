@@ -5,8 +5,15 @@
   "collector_numbers": [
     "198"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_acts.duelist_draws_for_two_counters",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.SOS.kirol-history-buff",
+    "set.SOS.kirol-history-buff-own",
+    "set.SOS.kirol-history-buff-theirs"
+  ]
 }

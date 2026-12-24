@@ -8,6 +8,7 @@ tags = ["set:ICE", "Halls of Mist", "cumulative-upkeep", "combat", "attack-restr
 covers = ["503.1", "508.1c", "611.3b"];
 
 state {
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card "Halls of Mist" as $halls {
     owner = B; controller = B; zone = battlefield;

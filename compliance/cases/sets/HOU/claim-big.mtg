@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.claim-big";
+case = "Claim cannot return a creature with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Claim // Fame"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "16da9e4b-c6ee-4e70-8653-31ca147f3b01" as $split { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "c071be90-0531-40cc-af46-0cbe80c4ddd4" as $big { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting B;
+  A cast $split choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; };
+}

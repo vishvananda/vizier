@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.sower-of-temptation";
+case = "Sower of Temptation gains control of the target creature only, and it flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Sower of Temptation"];
+covers = ["603.3d", "611.2b", "613.1b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "5881aac2-4f31-45cb-bdb5-64a29ec23316" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

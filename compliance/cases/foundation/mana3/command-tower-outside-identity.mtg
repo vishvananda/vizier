@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana3.command_tower_outside_identity";
+case = "Command Tower cannot add a color outside the identity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.7", "903.4", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0895c9b7-ae7d-4bb3-af17-3b75deb50a25" as $tower { owner = A; controller = A; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  mana A = {};
+}
+
+actions {
+  A activate $tower ability printed 1 producing green;
+}

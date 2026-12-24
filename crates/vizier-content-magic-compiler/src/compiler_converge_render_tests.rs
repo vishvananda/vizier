@@ -5,7 +5,7 @@ use crate::{
 
 // Recipient impact: compiler_converge and rules_text/converge_render preserve
 // the existing payment query, entry replacement, token and discard actions;
-// only the rules-text mechanic ID changes. Positive set.ZNR.springmantle-cleric
+// Positive set.ZNR.springmantle-cleric
 // and set.MH2.sweep-the-skies exercise counters and tokens; negative
 // foundation.converge.entry_colorless and
 // foundation.converge.flying_tokens_reject_ground_blocker cover the limits.
@@ -14,21 +14,21 @@ use crate::{
 // compiler and compliance evidence.
 pub(crate) fn assert_rendering_preserves_ability_word_presence() {
     let ruleset = default_ruleset().expect("ruleset");
-    for (type_line, body, mechanic) in [
+    for (type_line, body, is_token_case) in [
         (
             "Creature — Elf Cleric",
             "This creature enters with a +1/+1 counter on it for each color of mana spent to cast it.",
-            "entry_counters",
+            false,
         ),
         (
             "Sorcery",
             "Create a 1/1 colorless Thopter artifact creature token with flying for each color of mana spent to cast this spell.",
-            "tokens",
+            true,
         ),
         (
             "Sorcery",
             "Target player discards X cards, where X is the number of colors of mana spent to cast this spell.",
-            "discard",
+            false,
         ),
     ] {
         for has_ability_word in [false, true] {
@@ -50,15 +50,20 @@ pub(crate) fn assert_rendering_preserves_ability_word_presence() {
             })
             .to_string();
             let compiled = compile_json_line(&source, &ruleset).expect("compile card");
-            let prefix = if has_ability_word {
-                "converge"
-            } else {
-                "mana.colors_spent"
-            };
-            assert_eq!(
-                compiled.abilities[0].mechanic_id,
-                format!("{prefix}.{mechanic}")
-            );
+            if is_token_case {
+                use vizier_rules::{Operation, ProposalKind, QueryKind};
+                let ability = &compiled.abilities[0];
+                assert!(crate::catalog_builder::display::is_node_lowered(ability));
+                assert!(
+                    matches!(ability.program.operations.as_slice(), [
+                    Operation::Query { kind: QueryKind::SpellManaColorsSpent, out, inputs: payment },
+                    Operation::ProposeEvent { kind: ProposalKind::CreateToken, inputs },
+                    Operation::Return,
+                ] if payment.is_empty() && inputs[2] == *out),
+                    "{:?}",
+                    ability.program
+                );
+            }
             let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
                 .expect("linked ruleset");
             let evidence =

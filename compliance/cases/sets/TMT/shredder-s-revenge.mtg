@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TMT.shredder-s-revenge";
+case = "The opponent discards two of three cards, then draws two and loses two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Shredder's Revenge"];
+covers = ["700.2", "601.2c", "701.9a", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "5dd31fcd-72db-4daf-b127-ceb27bf25a94" as $one { owner = A; zone = hand; }
+  card oracle "5dd31fcd-72db-4daf-b127-ceb27bf25a94" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $y { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $z { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  B choose for $one choice 0 = $x;
+  B choose for $one choice 0 = $y;
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

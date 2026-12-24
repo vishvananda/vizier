@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EVE.duergar-mine-captain";
+case = "Duergar Mine-Captain untaps while attacking and gives only the attacking creatures plus one power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Duergar Mine-Captain"];
+covers = ["107.6", "602.5a", "611.2c", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3ac276ca-91d5-4c7d-a355-e56c67ac3ba9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield;  }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

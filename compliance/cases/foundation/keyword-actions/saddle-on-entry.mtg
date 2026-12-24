@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.keyword_actions.saddle_on_entry";
+case = "An entering Mount that becomes saddled can use its saddled attack trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-saddle-on-entry"];
+covers = ["508.1m", "603.6a", "702.10b", "702.171b"];
+
+state {
+  card oracle "45682055-d02a-450c-a41d-aa67162ff015" as $kolodin { owner = A; zone = battlefield; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $jaguar { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+}
+
+actions {
+  A cast $jaguar;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A attack [$jaguar] at B;
+}

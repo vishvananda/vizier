@@ -9,6 +9,8 @@ covers = ["603.6a", "701.35a", "611.2a", "608.2b", "508.1c", "509.1b", "602.1"];
 
 
 state {
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
   card "Forest" as $a_draw { owner = A; zone = library; }
   card "Forest" as $b_draw { owner = B; zone = library; }
   mana B = { colorless: 2 };

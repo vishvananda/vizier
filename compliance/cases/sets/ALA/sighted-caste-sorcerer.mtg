@@ -12,8 +12,13 @@ state {
   card "Dwarven Trader" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Bilbo's Deadly Slice" as $removal { owner = B; zone = hand; }
   card "Bilbo's Deadly Slice" as $later_removal { owner = B; zone = hand; }
-  mana A = { blue: 1 };
-  mana B = { black: 4, colorless: 2 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_3 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_4 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

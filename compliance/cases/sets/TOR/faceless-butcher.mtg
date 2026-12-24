@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TOR.faceless-butcher";
+case = "Faceless Butcher exiles a creature when it enters and returns it under its owner control when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Faceless Butcher"];
+covers = ["603.6a", "406.6", "607.2a", "603.6c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "5237a105-60c4-4597-b24e-84c12ce7b01f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

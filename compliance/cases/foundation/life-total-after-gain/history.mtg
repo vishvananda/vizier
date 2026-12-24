@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.life_total_after_gain.history";
+case = "Fortifying Draught counts each gain even after the player takes damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "life-total-after-gain", "persistence:life-total-after-gain-history"];
+covers = ["119.3", "119.9", "608.2c", "608.2h", "613.4c", "120.3a"];
+
+state {
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $target { owner = A; zone = battlefield; }
+  card oracle "a34c78c6-ffbc-4461-a66d-1253a7aa963b" as $spell { owner = A; zone = hand; }
+  card oracle "b1385b03-cb4b-4812-857f-7421f1df39af" as $prior { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { green: 1, white: 1, red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $prior;
+  A cast $shock targeting A;
+  checkpoint;
+  A cast $spell targeting $target;
+}

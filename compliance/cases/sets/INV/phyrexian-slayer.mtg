@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.INV.phyrexian-slayer";
+case = "A white blocker is destroyed despite a regeneration shield and a blue blocker of a second Slayer only takes combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Phyrexian Slayer"];
+covers = ["509.3c", "701.8a", "701.19c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "da74cb57-f6de-4d05-a339-6412beb8df25" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da74cb57-f6de-4d05-a339-6412beb8df25" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c34b2e4-e600-4688-86cb-8a1c11fdc770" as $gryff { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $ward { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B cast $ward targeting $gryff hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$gryff -> $card, $talon -> $second];
+}

@@ -1,0 +1,13 @@
+legal;
+$dead.zone = exile;
+$spell.zone = B.graveyard;
+$card.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Saproling Token";
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.colors = [green];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+A.mana[0].amount = absent;
+battlefield.objects = [$card, $created_token_1];

@@ -41,6 +41,13 @@ class MovedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"command traces moved for compliance/cases/sets/TST/c05\.mtg.*never command traces"):
             gate.moved(baseline(), baseline({5: ("command_trace_hash", "event_chain_hash"), 6: ("event_chain_hash",)}))
 
+    def test_the_lowering_reset_rerecords_a_moved_command_trace(self):
+        moves = baseline({5: ("command_trace_hash", "event_chain_hash"), 6: ("event_chain_hash",)})
+        self.assertEqual(gate.moved(baseline(), moves, reset=True),
+                         ["compliance/cases/sets/TST/c05.mtg", "compliance/cases/sets/TST/c06.mtg"])
+        with self.assertRaisesRegex(ValueError, "identity moved"):
+            gate.moved(baseline(), baseline({2: ("card",)}), reset=True)
+
     def test_a_moved_identity_is_refused(self):
         with self.assertRaisesRegex(ValueError, "identity moved"):
             gate.moved(baseline(), baseline({2: ("card",)}))
@@ -82,6 +89,15 @@ class RerecordedTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "command traces moved"):
                 with gate.rerecorded(self.root, {}):
                     self.fail("the tests must not run")
+        self.assertEqual(self.path.read_bytes(), baseline())
+
+    def test_the_open_reset_notes_a_moved_command_trace_instead_of_failing(self):
+        policy = self.root / "policy/serialized-boundaries.json"
+        policy.parent.mkdir(parents=True, exist_ok=True)
+        policy.write_text(json.dumps({"reset": {"design": "d", "opened": "2026-12-11", "obligation": "o"}}))
+        with self.recomputing(baseline({1: ("command_trace_hash",)})), gate.rerecorded(self.root, {}) as note:
+            self.assertIn("1 retained case(s) move (compliance/cases/sets/TST/c01.mtg) while the Oracle lowering "
+                          "reset is open", note)
         self.assertEqual(self.path.read_bytes(), baseline())
 
     def test_a_worktree_that_already_changed_the_baseline_is_refused_before_recomputing(self):

@@ -414,6 +414,19 @@ pub(super) fn validate(
         .ok_or(EngineFault::InvalidInFlightCursor)
 }
 
+pub(super) fn discard_restock(engine: &MagicEngine, object: ObjectId) -> Option<(PlayerId, u16)> {
+    let (program, _, controller) = stack_program_and_choices(&engine.state, object)?;
+    let HandRestockPlan::DiscardControllerHand { bonus_draws } = engine
+        .pack
+        .catalog()
+        .program(program)
+        .and_then(hand_restock_plan)?
+    else {
+        return None;
+    };
+    Some((controller, bonus_draws))
+}
+
 /// Recreate the first pending placement from the typed program and the full
 /// still-live hand. No movement or knowledge is committed by this probe.
 pub(super) fn rebuild_discard_placement(
@@ -423,15 +436,7 @@ pub(super) fn rebuild_discard_placement(
     cards: &[ObjectId],
 ) -> Option<Result<ProgramEvaluation, EngineFault>> {
     let query = engine.rules_query();
-    let (program, _, controller) = stack_program_and_choices(&engine.state, object)?;
-    let HandRestockPlan::DiscardControllerHand { bonus_draws } = query
-        .pack
-        .catalog()
-        .program(program)
-        .and_then(hand_restock_plan)?
-    else {
-        return None;
-    };
+    let (controller, bonus_draws) = discard_restock(engine, object)?;
     if !query.is_resolving_object(object) {
         return None;
     }

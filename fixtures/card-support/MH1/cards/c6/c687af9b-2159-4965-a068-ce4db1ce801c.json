@@ -5,8 +5,16 @@
   "collector_numbers": [
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.MH1.blizzard-strix",
+    "set.MH1.blizzard-strix-exiled",
+    "set.MH1.blizzard-strix-flying",
+    "set.MH1.blizzard-strix-flying-legal"
+  ]
 }

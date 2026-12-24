@@ -1,31 +1,4 @@
-pub(super) fn reveal_hand_white_damage() -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: vec![TargetSpec {
-                count_binding: crate::TargetCountBinding::Fixed,
-                minimum: 1,
-                maximum: 1,
-                predicate: TargetSpecPredicate::Player,
-                distinct: true,
-                chooser: crate::TargetChooser::AbilityController,
-            }],
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::RevealTargetHandAndDealDamageForWhiteCards],
-            duration: None,
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.target_hand_white_damage",
-        "damage.target_hand_white_count",
-    )
-}
+
 
 fn lower_controlled_basic_land_damage(spec: &crate::AbilitySpec) -> Option<Program> {
     let [target_spec] = spec.targets.as_slice() else {

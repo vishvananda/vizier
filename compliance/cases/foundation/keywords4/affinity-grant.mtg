@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.keywords4.affinity_grant";
+case = "Mycosynth Golem gives an artifact creature spell affinity for artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "keywords4"];
+covers = ["601.2f", "613.1f", "702.41a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ebcd864a-b7dd-4330-89e1-80576a9437ec" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "645571f1-a775-4834-8b79-8852d38c9587" as $soldier { owner = A; zone = hand; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A cast $soldier;
+}

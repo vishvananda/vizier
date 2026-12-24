@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.chosen_self.chosen_type_at_resolution";
+case = "Distant Melody counts the permanents that have the chosen type when it resolves, also by an effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "chosen-value", "creature-type", "draw", "persistence:chosen-self-chosen-type-at-resolution"];
+covers = ["608.2c", "608.2d", "613.1d"];
+
+state {
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; }
+  card oracle "5c679c43-5990-4dcf-a36e-865c17bdea32" as $dreamer { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $their_piker { owner = B; controller = B; zone = battlefield; }
+  card oracle "ac6c5852-71c7-4f19-8c87-ccb345052862" as $melody { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A activate $dreamer ability printed 2;
+  A choose for $dreamer choice 0 = Goblin;
+  A cast $melody hold;
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $goblin hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $melody choice 0 = Goblin;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.LEG.remove-enchantments-given";
+case = "Remove Enchantments returns Auras its caster owns but no longer controls, on the caster's own creature and on an opposing attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Remove Enchantments"];
+covers = ["108.3", "608.2c", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fa879d99-3d2b-4a9a-a17f-d5ac109f8f44" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura2 { owner = A; zone = hand; }
+  card oracle "f5d32e5f-066b-42cf-8dd1-072a96275313" as $give1 { owner = A; zone = hand; }
+  card oracle "f5d32e5f-066b-42cf-8dd1-072a96275313" as $give2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib; }
+}
+
+actions {
+  A cast $aura1 targeting $abear;
+  A cast $aura2 targeting $attacker;
+  A cast $give1 choosing { target_group 1 = [B]; target_group 2 = [$aura1]; };
+  A cast $give2 choosing { target_group 1 = [B]; target_group 2 = [$aura2]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

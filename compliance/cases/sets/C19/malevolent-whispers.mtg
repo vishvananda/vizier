@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C19.malevolent-whispers";
+case = "Cast normally and by madness, Malevolent Whispers steals tapped creatures that untap, gain +2/+0 and haste, and attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Malevolent Whispers"];
+covers = ["613.1b", "702.10b", "702.35a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 6 };
+  card oracle "b7ff27b6-7591-44b9-86b9-ee12f795ec25" as $plain { owner = A; zone = hand; }
+  card oracle "b7ff27b6-7591-44b9-86b9-ee12f795ec25" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $plain targeting $b1;
+  A activate $tribe ability printed 1 hold choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A attack [$b1, $b2] at B;
+}

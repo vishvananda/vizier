@@ -10,8 +10,9 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use vizier_content_magic::{BasicLandType, PermanentType, StaticRestriction};
+use vizier_content_magic::{BasicLandType, LandType, PermanentType, StaticRestriction};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
+use vizier_rules::{BlockEvasion, ProhibitedAct};
 
 use super::MagicEngine;
 use crate::state::{CurrentCharacteristics, derive_characteristics_shared};
@@ -117,7 +118,19 @@ impl<'a> BlockOracle<'a> {
             .ok()
         });
         grants.as_deref().is_some_and(|grants| {
-            !super::protection::protection_matches(grants, colors, artifact, None)
+            super::protection::protection_matches(grants, colors, artifact, None, &|quality| {
+                super::protection::object_quality_holds(
+                    super::query::RulesQuery::new(
+                        &self.engine.state,
+                        &self.engine.pack,
+                        &self.engine.characteristic_rules,
+                    ),
+                    &crate::state::ObjectReference::Live(blocker),
+                    quality,
+                    colors,
+                )
+            })
+            .is_ok_and(|protected| !protected)
         })
     }
 
@@ -125,8 +138,9 @@ impl<'a> BlockOracle<'a> {
     /// engine knows, as `MagicEngine::can_block_attacker` answers.
     pub(in crate::game) fn can_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
         !self.unblockable(attacker)
-            && self.has_keyword(attacker, "Shadow") == self.has_keyword(blocker, "Shadow")
-            && self.flying_allows_block(blocker, attacker)
+            && self.shadow_allows_block(blocker, attacker)
+            && (self.flying_allows_block(blocker, attacker)
+                || self.sets_aside(blocker, attacker, BlockEvasion::Flying))
             && (!self.has_keyword(attacker, "Horsemanship")
                 || self.has_keyword(blocker, "Horsemanship"))
             && self.fear_allows_block(blocker, attacker)
@@ -137,6 +151,8 @@ impl<'a> BlockOracle<'a> {
             && self.protection_allows_block(blocker, attacker)
             && !super::rule_query_effect::cant_block_source(self.engine, blocker, attacker)
             && self.static_restrictions_allow_block(blocker, attacker)
+            && !super::unblockable::described_blockers_prohibit(self.engine, blocker, attacker)
+            && !super::live_rules::prohibits_pair(self.engine, blocker, attacker)
             && super::combat_partition::allows_block(self.engine, blocker, attacker)
     }
 
@@ -307,6 +323,28 @@ impl<'a> BlockOracle<'a> {
         )
     }
 
+    fn shadow_allows_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
+        let shadow = self.has_keyword(attacker, "Shadow");
+        shadow == self.has_keyword(blocker, "Shadow")
+            || shadow && self.sets_aside(blocker, attacker, BlockEvasion::Shadow)
+    }
+
+    /// Whether a permission lets this pair ignore one evasion ability of the
+    /// attacker: a rule of the attacker or of the blocker (rule 609.4).
+    fn sets_aside(&self, blocker: ObjectId, attacker: ObjectId, evasion: BlockEvasion) -> bool {
+        let holds = |object, act| {
+            self.restrictions(object).is_some_and(|restrictions| {
+                restrictions.contains(&StaticRestriction::Prohibition {
+                    act,
+                    predicate: None,
+                    words: Vec::new(),
+                })
+            })
+        };
+        holds(attacker, ProhibitedAct::EvasionOfRecipient(evasion))
+            || holds(blocker, ProhibitedAct::EvasionAgainstRecipient(evasion))
+    }
+
     fn fear_allows_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
         if !self.has_keyword(attacker, "Fear") {
             return true;
@@ -421,7 +459,8 @@ impl<'a> BlockOracle<'a> {
     }
 
     fn landwalk_allows_block(&self, blocker: ObjectId, attacker: ObjectId) -> bool {
-        if self.landwalk_is_ignored() {
+        if self.landwalk_is_ignored() || self.sets_aside(blocker, attacker, BlockEvasion::Landwalk)
+        {
             return true;
         }
         let Some(defending_player) = self.engine.controller(blocker) else {
@@ -430,6 +469,7 @@ impl<'a> BlockOracle<'a> {
         BasicLandType::ALL
             .into_iter()
             .filter(|land_type| self.has_keyword(attacker, land_type.landwalk_name()))
+            .filter(|land_type| !self.sets_aside(blocker, attacker, walk_of(*land_type)))
             .all(|land_type| !self.controls_land_subtype(defending_player, land_type.oracle_name()))
             && vizier_content_magic::LandwalkLandQuality::ALL
                 .into_iter()
@@ -455,7 +495,10 @@ impl<'a> BlockOracle<'a> {
                 .characteristics(attacker)
                 .is_some_and(|characteristics| {
                     characteristics.landwalk_land_types.iter().all(|land_type| {
-                        !self.controls_land_subtype(defending_player, land_type.oracle_name())
+                        walk_of_land(*land_type)
+                            .is_some_and(|walk| self.sets_aside(blocker, attacker, walk))
+                            || !self
+                                .controls_land_subtype(defending_player, land_type.oracle_name())
                     }) && characteristics
                         .landwalk_snow_land_types
                         .iter()
@@ -496,6 +539,27 @@ impl<'a> BlockOracle<'a> {
                     attacker_power < CheckedI64::new(minimum_power)
                         || !attacker_characteristics.colors.contains(color)
                 }
+                StaticRestriction::DescribedBlock {
+                    act: vizier_rules::ProhibitedAct::BlockByAffected,
+                    predicate,
+                    operands,
+                } => super::unblockable::allows_other(
+                    self.engine.rules_query(),
+                    &predicate,
+                    &operands,
+                    attacker,
+                ),
+                StaticRestriction::ByPlayer {
+                    rule,
+                    predicate,
+                    operands,
+                    you,
+                } => !super::combat_player_rule::forbids_block(
+                    self.engine,
+                    (rule, predicate.as_ref(), &operands),
+                    you,
+                    attacker,
+                ),
                 _ => true,
             });
         if !blocker_allowed {
@@ -548,9 +612,35 @@ impl<'a> BlockOracle<'a> {
                         .is_some_and(|(attacker_power, blocker_power)| {
                             blocker_power >= attacker_power
                         }),
+                    StaticRestriction::CantBeBlockedByGreaterPower => self
+                        .power(attacker)
+                        .zip(blocker_characteristics.power)
+                        .is_some_and(|(attacker_power, blocker_power)| {
+                            blocker_power <= attacker_power
+                        }),
                     StaticRestriction::CantBeBlockedByPermanentTypes { permanent_types } => !self
                         .engine
                         .blocker_has_permanent_types(&blocker_characteristics, &permanent_types),
+                    StaticRestriction::DescribedBlock {
+                        act: vizier_rules::ProhibitedAct::BlockAffected,
+                        predicate,
+                        operands,
+                    } => super::unblockable::allows_other(
+                        self.engine.rules_query(),
+                        &predicate,
+                        &operands,
+                        blocker,
+                    ),
+                    StaticRestriction::ByPlayer {
+                        rule,
+                        predicate,
+                        operands,
+                        you: _,
+                    } => !super::combat_player_rule::forbids_being_blocked(
+                        self.engine,
+                        (rule, predicate.as_ref(), &operands),
+                        blocker,
+                    ),
                     StaticRestriction::CantBeBlockedByColors { colors } => !colors
                         .iter()
                         .any(|color| blocker_characteristics.colors.contains(*color)),
@@ -624,5 +714,40 @@ impl MagicEngine {
     /// object's facts across the pairs it is asked about.
     pub(in crate::game) fn block_oracle(&self) -> BlockOracle<'_> {
         BlockOracle::new(self)
+    }
+}
+
+/// The permission that sets aside the landwalk of this basic land type.
+fn walk_of(land_type: BasicLandType) -> BlockEvasion {
+    match land_type {
+        BasicLandType::Plains => BlockEvasion::Plainswalk,
+        BasicLandType::Island => BlockEvasion::Islandwalk,
+        BasicLandType::Swamp => BlockEvasion::Swampwalk,
+        BasicLandType::Mountain => BlockEvasion::Mountainwalk,
+        BasicLandType::Forest => BlockEvasion::Forestwalk,
+    }
+}
+
+/// The permission for the landwalk of this land type alone. Only the basic
+/// types have one; "landwalk abilities" sets aside every type.
+fn walk_of_land(land_type: LandType) -> Option<BlockEvasion> {
+    match land_type {
+        LandType::Plains => Some(BlockEvasion::Plainswalk),
+        LandType::Island => Some(BlockEvasion::Islandwalk),
+        LandType::Swamp => Some(BlockEvasion::Swampwalk),
+        LandType::Mountain => Some(BlockEvasion::Mountainwalk),
+        LandType::Forest => Some(BlockEvasion::Forestwalk),
+        LandType::Cave
+        | LandType::Desert
+        | LandType::Gate
+        | LandType::Lair
+        | LandType::Locus
+        | LandType::Mine
+        | LandType::Planet
+        | LandType::PowerPlant
+        | LandType::Sphere
+        | LandType::Tower
+        | LandType::Town
+        | LandType::Urzas => None,
     }
 }

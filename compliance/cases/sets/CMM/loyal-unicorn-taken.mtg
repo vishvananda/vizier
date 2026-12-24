@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CMM.loyal-unicorn-taken";
+case = "A creature that the opponent controlled when the ability resolved gets no vigilance, so it taps when it attacks for its new controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Loyal Unicorn"];
+covers = ["702.20b", "611.2c", "508.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6cf8191c-acca-4145-86c2-53a138b3fe4a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a" as $bridge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $taken { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "77db8db4-9fe4-478e-b919-5348b0b87b0d" as $dom { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $dom hold choosing { variable x = 2; target_group 1 = [$taken]; };
+  A pass priority;
+  B pass priority;
+  A activate $bridge ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $taken] at B hold;
+}

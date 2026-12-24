@@ -7,6 +7,33 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
     hash_len(hash, costs.len());
     for cost in costs {
         match cost {
+            crate::AdditionalCostDefinition::Counted {
+                each,
+                amount,
+                reduces,
+            } => {
+                hash.tag(57);
+                hash.u32(u32::from(*reduces));
+                match amount {
+                    crate::CostAmount::ChosenX => hash.tag(1),
+                    crate::CostAmount::All => hash.tag(2),
+                    crate::CostAmount::HalfLife => hash.tag(4),
+                    crate::CostAmount::Optional => hash.tag(5),
+                    crate::CostAmount::Chosen { least, most } => {
+                        hash.tag(3);
+                        hash.u32(u32::from(*least));
+                        hash.bool(most.is_some());
+                        hash.u32(u32::from(most.unwrap_or_default()));
+                    }
+                }
+                self::hash(hash, std::slice::from_ref(each));
+            }
+            crate::AdditionalCostDefinition::DiscardHand => hash.tag(48),
+            crate::AdditionalCostDefinition::PayPlayerCounters { counter, count } => {
+                hash.tag(47);
+                hash.i64(counter.runtime_tag());
+                hash.u32(u32::from(*count));
+            }
             crate::AdditionalCostDefinition::CollectEvidence(requirement) => {
                 hash.tag(39);
                 match requirement {
@@ -42,6 +69,13 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 hash.u32(u32::from(*minimum));
             }
             crate::AdditionalCostDefinition::ExileXCardsFromYourGraveyard => hash.tag(31),
+            crate::AdditionalCostDefinition::DiscardXCards(permanent_type) => {
+                hash.tag(50);
+                hash.bool(permanent_type.is_some());
+                if let Some(permanent_type) = permanent_type {
+                    hash.bytes(permanent_type.oracle_name().as_bytes());
+                }
+            }
             crate::AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(power) => {
                 hash.tag(32);
                 hash.u32(u32::from(*power));
@@ -65,7 +99,16 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 subtype,
                 or_pay,
                 grants_flash,
+                hand_only,
+                exiled,
             } => {
+                if *exiled {
+                    hash.tag(62);
+                }
+                // Absent for a behold, so its hash is unchanged.
+                if *hand_only {
+                    hash.tag(53);
+                }
                 hash.tag(29);
                 hash.u32(subtype.index());
                 hash.bool(or_pay.is_some());
@@ -125,10 +168,21 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             }
             crate::AdditionalCostDefinition::ExileCardsFromYourGraveyard {
                 count,
+                card_types,
                 exclude_source,
             } => {
-                hash.tag(if *exclude_source { 23 } else { 43 });
-                hash.u32(u32::from(*count));
+                if card_types.is_empty() {
+                    hash.tag(if *exclude_source { 23 } else { 43 });
+                    hash.u32(u32::from(*count));
+                } else {
+                    hash.tag(49);
+                    hash.u32(u32::from(*count));
+                    hash.bool(*exclude_source);
+                    hash_len(hash, card_types.len());
+                    for card_type in card_types {
+                        hash.u32(card_type.index());
+                    }
+                }
             }
             crate::AdditionalCostDefinition::ExileCardsFromSingleGraveyard {
                 count,
@@ -142,6 +196,18 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 }
             }
             crate::AdditionalCostDefinition::ExileTopCardOfYourGraveyard => hash.tag(42),
+            crate::AdditionalCostDefinition::SacrificeGrantingObject => hash.tag(60),
+            crate::AdditionalCostDefinition::UnattachGrantingObject => hash.tag(61),
+            crate::AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => hash.tag(58),
+            crate::AdditionalCostDefinition::MoveLibraryTop { count, destination } => {
+                hash.tag(56);
+                hash.u32(u32::from(*count));
+                hash.tag(match destination {
+                    crate::LibraryTopDestination::Exile => 1,
+                    crate::LibraryTopDestination::Graveyard => 2,
+                });
+            }
+            crate::AdditionalCostDefinition::BlightX => hash.tag(63),
             crate::AdditionalCostDefinition::Blight(amount) => {
                 hash.tag(27);
                 hash.u32(u32::from(*amount));
@@ -178,6 +244,39 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 hash.tag(if *exclude_source { 24 } else { 19 });
                 hash.u32(u32::from(*minimum_power));
             }
+            crate::AdditionalCostDefinition::DiscardMatching { count, object } => {
+                hash.tag(51);
+                hash.u32(u32::from(*count));
+                super::hash_selection_predicate(hash, object);
+            }
+            crate::AdditionalCostDefinition::RemoveCountersExact {
+                predicate,
+                counter,
+                count,
+            } => {
+                hash.tag(52);
+                hash_target_predicate(hash, predicate);
+                hash.i64(counter.runtime_tag());
+                hash.u32(u32::from(*count));
+            }
+            crate::AdditionalCostDefinition::RemoveAnyCounters { predicate, count } => {
+                hash.tag(55);
+                hash_target_predicate(hash, predicate);
+                hash.u32(u32::from(*count));
+            }
+            crate::AdditionalCostDefinition::Alternatives {
+                permanent,
+                discard,
+                otherwise,
+            } => {
+                hash.tag(54);
+                hash_alternatives(
+                    hash,
+                    permanent.as_ref(),
+                    discard.as_ref(),
+                    otherwise.as_ref(),
+                );
+            }
             crate::AdditionalCostDefinition::DiscardLastCardDrawnThisTurn => hash.tag(2),
             crate::AdditionalCostDefinition::DiscardRandomCards(count) => {
                 hash.tag(3);
@@ -199,9 +298,26 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                     hash_number(hash, Some(count));
                 }
             }
-            crate::AdditionalCostDefinition::ExileCardFromHand { color } => {
-                hash.tag(20);
-                hash_mana_color(hash, *color);
+            crate::AdditionalCostDefinition::RevealCardsFromHand { card, count } => {
+                hash.tag(59);
+                hash.tag(card.tag());
+                hash.u32(u32::from(*count));
+            }
+            crate::AdditionalCostDefinition::ExileCardFromHand {
+                color,
+                mana_value_x,
+            } => {
+                if let (Some(color), false) = (color, mana_value_x) {
+                    hash.tag(20);
+                    hash_mana_color(hash, *color);
+                } else {
+                    hash.tag(65);
+                    hash.bool(*mana_value_x);
+                    hash.bool(color.is_some());
+                    if let Some(color) = color {
+                        hash_mana_color(hash, *color);
+                    }
+                }
             }
             crate::AdditionalCostDefinition::DiscardCard { color, nonmatching } => {
                 hash.tag(9);
@@ -235,4 +351,45 @@ fn blight_has_a_distinct_semantic_identity_from_excluding_source_power_cost() {
         hashes[0], hashes[2],
         "blight must not share the power cost's semantic identity"
     );
+}
+
+fn hash_alternatives(
+    hash: &mut CanonicalHasher,
+    permanent: Option<&crate::PermanentAlternative>,
+    discard: Option<&crate::DiscardAlternative>,
+    otherwise: Option<&crate::ObjectlessAlternative>,
+) {
+    match permanent {
+        None => hash.tag(0),
+        Some(crate::PermanentAlternative::Sacrifice(predicate)) => {
+            hash.tag(1);
+            hash_target_predicate(hash, predicate);
+        }
+        Some(crate::PermanentAlternative::Tap(predicate)) => {
+            hash.tag(2);
+            hash_target_predicate(hash, predicate);
+        }
+        Some(crate::PermanentAlternative::Blight(amount)) => {
+            hash.tag(3);
+            hash.u32(u32::from(*amount));
+        }
+    }
+    hash.bool(discard.is_some());
+    if let Some(discard) = discard {
+        hash.bool(discard.object.is_some());
+        if let Some(object) = &discard.object {
+            super::hash_selection_predicate(hash, object);
+        }
+    }
+    match otherwise {
+        None => hash.tag(0),
+        Some(crate::ObjectlessAlternative::Mana(mana)) => {
+            hash.tag(1);
+            super::hash_mana_cost(hash, mana);
+        }
+        Some(crate::ObjectlessAlternative::Life(amount)) => {
+            hash.tag(2);
+            hash.u32(u32::from(*amount));
+        }
+    }
 }

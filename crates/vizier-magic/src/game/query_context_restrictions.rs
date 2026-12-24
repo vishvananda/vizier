@@ -1,15 +1,30 @@
 use super::RulesQuery;
 use crate::game::query::TargetingContext;
 use crate::game::{EngineFault, protection, targeting_restriction};
-use crate::state::{ObjectReference, ObjectRole};
+use crate::state::{ObjectReference, ObjectRole, ZoneKind};
+use vizier_content_magic::StaticRestriction;
 use vizier_core::ObjectId;
 
 impl RulesQuery<'_> {
     pub(in crate::game) fn memoized_activation_trigger_sources(
         &self,
-        scan: impl FnOnce() -> bool,
-    ) -> bool {
+        scan: impl FnOnce() -> Vec<ObjectId>,
+    ) -> std::sync::Arc<[ObjectId]> {
         crate::game::payment_memo::activation_trigger_sources(self.state, self.address(), scan)
+    }
+
+    /// The rules that static contributions give to this object.
+    pub(in crate::game) fn contributed_restrictions(
+        &self,
+        object: ObjectId,
+    ) -> Result<Vec<vizier_content_magic::StaticRestriction>, EngineFault> {
+        crate::state::combat_participation_restrictions(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            object,
+        )
+        .map_err(|_| EngineFault::Characteristics)
     }
 
     /// The active flow shares the existing revision-fenced restriction memo
@@ -20,6 +35,9 @@ impl RulesQuery<'_> {
     ) -> Result<bool, EngineFault> {
         use crate::game::payment_memo;
 
+        if !crate::state::verifying_memos() && self.has_stable_battlefield() {
+            return Ok(false);
+        }
         let is_active = self.address() == self.state.active_flow_address();
         let contains = |live: &[crate::game::turn::LiveStaticRestriction]| {
             live.iter().any(|row| row.restriction == *restriction)
@@ -37,9 +55,6 @@ impl RulesQuery<'_> {
             return Ok(found);
         }
         let live = self.live_static_restrictions()?;
-        if is_active {
-            payment_memo::remember_live_static_restrictions(self.state, &live);
-        }
         Ok(contains(&live))
     }
 
@@ -201,6 +216,28 @@ impl RulesQuery<'_> {
         .map_err(|_| EngineFault::Characteristics)
     }
 
+    /// Whether `target` is a card in a graveyard while a rule bans targeting
+    /// there. Only a release with such a rule scans the permanents: one pass
+    /// over their abilities for each player.
+    fn banned_graveyard_target(&self, target: ObjectId) -> bool {
+        self.pack.rules_graveyard_cards()
+            && self.object(target).is_some_and(|object| {
+                self.state
+                    .instances
+                    .get(object.game)
+                    .and_then(|instance| instance.regions.get(object.location.region))
+                    .is_some_and(|region| region.kind == ZoneKind::Graveyard)
+            })
+            && self.participating_players().into_iter().any(|player| {
+                crate::game::loss::has_restriction(
+                    *self,
+                    player,
+                    &StaticRestriction::GraveyardCardsCantBeTargeted,
+                )
+                .unwrap_or(true)
+            })
+    }
+
     pub(in crate::game) fn allows_targeting(
         &self,
         target: ObjectId,
@@ -209,6 +246,19 @@ impl RulesQuery<'_> {
     ) -> bool {
         if self.object(target).is_none() || self.reference_object(source).is_none() {
             return false;
+        }
+        if self.banned_graveyard_target(target) {
+            return false;
+        }
+        if !crate::state::verifying_memos()
+            && self
+                .object(target)
+                .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)))
+            && self.has_stable_battlefield()
+        {
+            // A plain permanent has no protection, shroud, hexproof or
+            // targeting restriction, and no external source can grant one.
+            return true;
         }
         if self.prevents_keyword_targeting(target, source, context) {
             return false;
@@ -232,12 +282,7 @@ impl RulesQuery<'_> {
                         self.characteristic_rules,
                         target,
                         colors,
-                        protection::reference_protection_types(
-                            self.state,
-                            self.pack,
-                            self.characteristic_rules,
-                            source,
-                        )?,
+                        protection::ProtectionSource::Object(source),
                     )
                 },
             )
@@ -252,6 +297,17 @@ impl RulesQuery<'_> {
                     kind,
                 )
                 .is_ok_and(|prevented| !prevented)
+                    && targeting_restriction::described_prevents(
+                        self,
+                        self.state,
+                        target,
+                        source,
+                        kind,
+                        context
+                            .source_controller
+                            .or_else(|| self.source_controller_for_targeting(source)),
+                    )
+                    .is_ok_and(|prevented| !prevented)
             })
     }
 

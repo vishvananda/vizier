@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.timed_sets.granted_rule_skips_later_creature";
+case = "A creature that entered after the grant has no granted rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["timed-sets", "foundation:5", "boundary:recipient-root-order"];
+covers = ["509.1b", "611.2c", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "65e64c50-4757-4e8e-8043-bc61a5f21750" as $steam { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $steam;
+  A cast $goblin;
+  A attack [$goblin] at B hold;
+  B block [$first -> $goblin, $second -> $goblin];
+  A assign combat_damage from $goblin = [$first: 1, $second: 0];
+}

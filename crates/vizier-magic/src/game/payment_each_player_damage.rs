@@ -140,5 +140,6 @@ fn is_accepted_payment_outcome(outcome: &MagicOutcome) -> bool {
             | MagicOutcome::Suspended(_)
             | MagicOutcome::SuspendedObjectChoice(_)
             | MagicOutcome::SuspendedReplacement(_)
+            | MagicOutcome::SuspendedModes(_)
     )
 }

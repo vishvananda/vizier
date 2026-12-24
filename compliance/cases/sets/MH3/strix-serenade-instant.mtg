@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.strix-serenade-instant";
+case = "Strix Serenade cannot target an instant spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Strix Serenade"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "7ca3aa03-e62d-464a-9111-e754abe17f76" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

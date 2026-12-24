@@ -36,35 +36,6 @@ pub(super) fn record(coverage: &mut CardCoverage) {
     coverage.mechanic_ids.insert("casting.evoke".to_owned());
 }
 
-pub(super) fn trigger_ast() -> crate::AbilityAst {
-    crate::AbilityAst::TriggeredEffects {
-        trigger: Box::new(crate::TriggerSpec {
-            event: crate::TriggerEventKind::ZoneChange,
-            step: None,
-            source_tap_condition: crate::SourceTapCondition::Any,
-            additional_events: Vec::new(),
-            activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-            activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-            observation_condition: None,
-            intervening_condition: Some(crate::TriggerConditionSpec::SourceWasEvoked),
-            from_zone: None,
-            to_zone: Some(crate::AbilityZone::Battlefield),
-            zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-            object_filter: None,
-            controller_scope: crate::TriggerControllerScope::Any,
-            exclude_source: false,
-            subject: crate::TriggerSubject::Source,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-        }),
-        active_zones: vec![crate::AbilityZone::Battlefield],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![crate::EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice],
-        duration: None,
-    }
-}
-
 #[derive(Clone, Copy)]
 pub(super) enum EvokeForm {
     Exile,

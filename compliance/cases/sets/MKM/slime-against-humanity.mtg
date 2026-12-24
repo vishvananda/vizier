@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MKM.slime-against-humanity";
+case = "Two plus three matching cards of its caster give the trampling Ooze five counters, and its trample damages the player through a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Slime Against Humanity"];
+covers = ["122.1a", "702.19b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b53597f4-1a0f-4fa8-9c17-29178cdc4d2b" as $card { owner = A; zone = hand; }
+  card oracle "7a11b4ed-430d-4ef8-b0c1-6a022f12448c" as $g_ooze { owner = A; zone = graveyard; }
+  card oracle "b53597f4-1a0f-4fa8-9c17-29178cdc4d2b" as $g_slime { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g_bear { owner = A; zone = graveyard; }
+  card oracle "a0892be5-3272-431e-bbed-fc6520b259a7" as $x_ooze { owner = A; zone = exile; }
+  card oracle "7a11b4ed-430d-4ef8-b0c1-6a022f12448c" as $their_g { owner = B; zone = graveyard; }
+  card oracle "b53597f4-1a0f-4fa8-9c17-29178cdc4d2b" as $their_x { owner = B; zone = exile; }
+  card oracle "328d5ef0-b25e-4f2a-80fe-35c6ae419e8a" as $bridge { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $bridge ability printed 2;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$blocker: 2, B: 3];
+}

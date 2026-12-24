@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.event_operands.offer_declined";
+case = "Durable Handicraft puts no counter when its controller does not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-operands", "persistence:event-operands-offer-declined", "near-miss"];
+covers = ["118.12", "603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8b85a5d4-1cc3-412d-99e7-778af68d79a5" as $craft { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

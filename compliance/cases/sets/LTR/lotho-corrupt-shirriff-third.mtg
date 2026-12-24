@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTR.lotho-corrupt-shirriff-third";
+case = "A third spell in the turn does not trigger Lotho again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Lotho, Corrupt Shirriff"];
+covers = ["603.2", "603.3", "111.10a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "135cc078-1c45-465e-b0b9-7168c89f56f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B;
+  A cast $s2 targeting B;
+  A cast $s3 targeting B;
+}

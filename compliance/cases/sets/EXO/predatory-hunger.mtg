@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EXO.predatory-hunger";
+case = "Predatory Hunger puts one counter on its host only for a creature spell of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Predatory Hunger"];
+covers = ["303.4a", "603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = { red: 1, white: 1, colorless: 2 };
+  card oracle "eed2606b-9a27-4af3-8120-c45a1d6b5c00" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $knight { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A cast $own;
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B cast $knight;
+}

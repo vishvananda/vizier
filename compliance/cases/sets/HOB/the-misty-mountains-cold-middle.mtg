@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOB.the-misty-mountains-cold-middle";
+case = "Chapters II and III each create a Treasure, and the Treasures of the opponent do not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "The Misty Mountains Cold"];
+covers = ["714.2b", "714.2c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c50282bd-4b57-4c7b-9598-ea67ba49248b" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "c50282bd-4b57-4c7b-9598-ea67ba49248b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "00cd3bf9-0dd6-4ec0-a841-1839a71604ab" as $t0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00cd3bf9-0dd6-4ec0-a841-1839a71604ab" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00cd3bf9-0dd6-4ec0-a841-1839a71604ab" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

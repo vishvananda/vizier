@@ -38,6 +38,7 @@ pub(super) fn restore(
         | SemanticPendingSubject::ResolutionSpell(_)
         | SemanticPendingSubject::ResolutionAbility(_)
         | SemanticPendingSubject::RetainedResolutionAbility(_)
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => {}
     }
@@ -248,6 +249,7 @@ pub(super) fn restore(
         | SemanticPendingSubject::RetainedResolutionAbility(_)
         | SemanticPendingSubject::SpecialAction(_)
         | SemanticPendingSubject::ActivatedAbility { .. }
+        | SemanticPendingSubject::ReturnEntry(_)
         | SemanticPendingSubject::TurnBoundary
         | SemanticPendingSubject::CombatDeclaration => return Err(Error::InvalidObservation),
     }
@@ -273,6 +275,7 @@ pub(super) fn restore(
             | SemanticPendingSubject::RetainedResolutionAbility(_)
             | SemanticPendingSubject::SpecialAction(_)
             | SemanticPendingSubject::ActivatedAbility { .. }
+            | SemanticPendingSubject::ReturnEntry(_)
             | SemanticPendingSubject::TurnBoundary
             | SemanticPendingSubject::CombatDeclaration => {
                 unreachable!("checked resolving subject")

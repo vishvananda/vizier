@@ -5,8 +5,15 @@
   "collector_numbers": [
     "34"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.effects.source_bounded_basic_land_type"
+  ],
+  "set_cases": [
+    "set.MOR.floodchaser",
+    "set.MOR.floodchaser-attack",
+    "set.MOR.floodchaser-no-island"
+  ]
 }

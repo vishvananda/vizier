@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MID.brutal-cathar";
+case = "Brutal Cathar exiles a creature of the opponent when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Brutal Cathar // Moonrage Brute"];
+covers = ["603.6a", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1ed2d8e0-462b-468e-8fd3-1f3c6d99fb8a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $alib4; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blib4; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority; B pass priority;
+}

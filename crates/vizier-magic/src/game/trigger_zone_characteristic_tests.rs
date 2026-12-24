@@ -111,6 +111,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
                 copiable: copy,
                 copied_from: ObjectReference::Live(hand[1]),
                 established_at: engine.state.next_timestamp,
+                beneath: Vec::new(),
             })])
             .unwrap();
         let old = batch.transitions[0].successors[0].object.id;
@@ -167,6 +168,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
             ));
             assert!(object_matches(
                 &departing[0],
+                departing[0].to,
                 &TargetPredicate::PermanentTypes(creature_types.clone())
             ));
             assert_eq!(departing[0].to, None);
@@ -176,6 +178,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
         assert_eq!(
             object_matches(
                 &entering[0],
+                entering[0].to,
                 &TargetPredicate::PermanentTypes(creature_types.clone())
             ),
             animate_child
@@ -206,6 +209,7 @@ fn cross_game_observations_use_parent_lki_and_child_continuous_characteristics()
         assert_eq!(
             object_matches(
                 &observed[0],
+                observed[0].to,
                 &TargetPredicate::PermanentTypes(creature_types)
             ),
             animate_child

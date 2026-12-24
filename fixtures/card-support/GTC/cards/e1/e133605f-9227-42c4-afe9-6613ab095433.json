@@ -5,8 +5,15 @@
   "collector_numbers": [
     "14"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.rule_changes.timed_block_capacity_admits_two"
+  ],
+  "set_cases": [
+    "set.CN2.guardian-of-the-gateless",
+    "set.CN2.guardian-of-the-gateless-flying",
+    "set.CN2.guardian-of-the-gateless-flying-block"
+  ]
 }

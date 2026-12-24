@@ -4,13 +4,12 @@ use crate::state::{
     HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicState, ObjectRole,
     ZoneChangeBatch, ZoneKind,
 };
-use std::collections::BTreeMap;
 use vizier_core::PlayerId;
 
 pub(super) fn departure_facts(
     state: &MagicState,
     changes: &ZoneChangeBatch,
-    facts: &mut BTreeMap<crate::state::GameInstanceId, Vec<HistoryObservation>>,
+    facts: &mut super::turn_history::GameObservations,
 ) {
     let Some(context) = state.active_or_enclosing_flow(changes.game) else {
         return;
@@ -30,14 +29,14 @@ pub(super) fn departure_facts(
         let Some(controller) = transition.last_known.characteristics.controller else {
             continue;
         };
-        facts
-            .entry(changes.game)
-            .or_default()
-            .push(HistoryObservation {
+        facts.push(
+            changes.game,
+            HistoryObservation {
                 flow,
                 turn,
                 kind: HistoryObservationKind::PermanentLeft { controller },
-            });
+            },
+        );
     }
 }
 

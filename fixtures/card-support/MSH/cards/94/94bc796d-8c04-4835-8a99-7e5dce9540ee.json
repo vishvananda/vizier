@@ -5,8 +5,16 @@
   "collector_numbers": [
     "216"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.MSH.iron-man-master-of-machines",
+    "set.MSH.iron-man-master-of-machines-blocked",
+    "set.MSH.iron-man-master-of-machines-their-artifact",
+    "set.MSH.iron-man-master-of-machines-unblocked"
+  ]
 }

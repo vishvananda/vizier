@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.nyxborn-unicorn";
+case = "Nyxborn Unicorn attacks and mentor puts a counter on a weaker attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Nyxborn Unicorn"];
+covers = ["702.134a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b9304d88-a1de-4300-9425-50350969bd70" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $small] at B hold;
+  A choose for $card choice 0 = $small;
+  A pass priority; B pass priority;
+}

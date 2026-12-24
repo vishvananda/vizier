@@ -50,7 +50,7 @@ fn keyword_costs_bind_to_the_printed_procedure() {
         let definition = &result.frame_syntax.records[0].definition;
         match id {
             "mtg.keyword.evoke.exile" => assert!(
-                matches!(definition, FrameDefinition::Evoke { additional, .. } if additional == &[AdditionalCostDefinition::ExileCardFromHand { color: crate::ManaColor::Green }])
+                matches!(definition, FrameDefinition::Evoke { additional, .. } if additional == &[AdditionalCostDefinition::ExileCardFromHand { color: Some(crate::ManaColor::Green), mana_value_x: false }])
             ),
             "mtg.keyword.suspend.mana" => assert!(matches!(
                 definition,
@@ -134,7 +134,7 @@ fn mixed_keyword_dispatch_preserves_positions_and_warp_permission() {
     let warp = card
         .abilities
         .iter()
-        .find(|ability| ability.syntax_form == "keyword.warp")
+        .find(|ability| ability.mechanic_id == "warp")
         .unwrap();
     assert!(
         warp.spec

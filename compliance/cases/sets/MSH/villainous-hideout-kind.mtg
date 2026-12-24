@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.villainous-hideout-kind";
+case = "The first mana ability of Villainous Hideout adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Villainous Hideout"];
+covers = ["106.1b", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd2888aa-71f3-47ee-ba33-7bb95d5bc836" as $card { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

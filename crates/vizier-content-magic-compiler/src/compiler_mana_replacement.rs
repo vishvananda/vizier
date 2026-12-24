@@ -5,42 +5,10 @@ use vizier_rules::{
     IR_VERSION, Operation, Program, ProgramKind, Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, AbilitySpec, BasicLandType, EffectDuration, EffectSpec, ManaColor, SpellEffectSpec,
-};
+use crate::{AbilitySpec, EffectDuration, EffectSpec};
 
 pub(super) const ACTIVATED_MANA_REPLACE_MARKER_CAPTURE: u16 = 6;
-const TEMPORARY_BASIC_LAND_MANA_ADD_MARKER_CAPTURE: u16 = 7;
-
-pub(crate) fn temporary_basic_land_mana_addition(
-    land_type: BasicLandType,
-    output: ManaColor,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        AbilityAst::SpellEffects(SpellEffectSpec {
-            additional_costs: Vec::new(),
-            targets: Vec::new(),
-            target_count_cost_increase: None,
-            mode_choice: None,
-            effects: vec![EffectSpec::ManaProduction {
-                land_type: Some(land_type),
-                controller: None,
-                output,
-                amount: Some(1),
-            }],
-            duration: Some(EffectDuration::UntilEndOfTurn),
-            casting_restriction: None,
-            variable_mana_requirement: None,
-            variable_maximum: None,
-            variable_definition: None,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-            resolution_object_choice: None,
-        }),
-        "spell.temporary_basic_land_mana_addition",
-        "replacement.basic_land_mana_addition",
-    )
-}
+pub(crate) const TEMPORARY_BASIC_LAND_MANA_ADD_MARKER_CAPTURE: u16 = 7;
 
 pub(super) fn continuous_contributions(spec: &AbilitySpec) -> Option<Vec<Program>> {
     if spec.duration != Some(EffectDuration::UntilEndOfTurn) {
@@ -102,65 +70,9 @@ pub(super) fn lower_temporary_basic_land_mana_addition(spec: &AbilitySpec) -> Op
     else {
         return None;
     };
-    let ability = Register::new(0, ValueType::Ability);
-    let marker = Register::new(1, ValueType::Int);
-    let duration = Register::new(2, ValueType::Duration);
-    Some(Program {
-        version: IR_VERSION,
-        continuation_version: CONTINUATION_VERSION,
-        kind: ProgramKind::Resolution,
-        parameters: vec![ability],
-        captures: vec![CaptureSpec {
-            tag: TEMPORARY_BASIC_LAND_MANA_ADD_MARKER_CAPTURE,
-            kind: CaptureKind::ChosenValue,
-            value_type: ValueType::Int,
-        }],
-        required_capabilities: BTreeSet::from([Capability::CoreAction(
-            ActionKind::CreateContinuousEffect,
-        )]),
-        operations: vec![
-            Operation::ConstInt {
-                out: marker,
-                value: 1,
-            },
-            Operation::Capture {
-                capture_tag: TEMPORARY_BASIC_LAND_MANA_ADD_MARKER_CAPTURE,
-                value: marker,
-            },
-            Operation::ConstDuration {
-                out: duration,
-                value: DurationKind::UntilEndOfTurn,
-            },
-            Operation::ApplyAction {
-                kind: ActionKind::CreateContinuousEffect,
-                inputs: vec![ability, duration],
-                continuation_slot: None,
-                item_bound: 1,
-            },
-            Operation::Return,
-        ],
-    })
-}
-
-pub(crate) fn temporary_land_mana_kind(
-    activation: crate::ActivationSpec,
-    output: ManaColor,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::ManaProduction {
-                land_type: None,
-                controller: Some(crate::EffectRecipient::AbilityController),
-                output,
-                amount: None,
-            }],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.create_land_mana_kind_replacement",
-        "replacement.land_mana_kind_override",
-    )
+    Some(temporary_program(
+        TEMPORARY_BASIC_LAND_MANA_ADD_MARKER_CAPTURE,
+    ))
 }
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
@@ -173,16 +85,22 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     else {
         return None;
     };
+    Some(temporary_program(ACTIVATED_MANA_REPLACE_MARKER_CAPTURE))
+}
+
+/// Both temporary land-mana changes use the same lifetime and capture
+/// contract. The contribution decides whether to add or replace mana.
+pub(crate) fn temporary_program(tag: u16) -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let marker = Register::new(1, ValueType::Int);
     let duration = Register::new(2, ValueType::Duration);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
         parameters: vec![ability],
         captures: vec![CaptureSpec {
-            tag: ACTIVATED_MANA_REPLACE_MARKER_CAPTURE,
+            tag,
             kind: CaptureKind::ChosenValue,
             value_type: ValueType::Int,
         }],
@@ -195,7 +113,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
                 value: 1,
             },
             Operation::Capture {
-                capture_tag: ACTIVATED_MANA_REPLACE_MARKER_CAPTURE,
+                capture_tag: tag,
                 value: marker,
             },
             Operation::ConstDuration {
@@ -210,5 +128,5 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
             },
             Operation::Return,
         ],
-    })
+    }
 }

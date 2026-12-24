@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.scenario_faults.damage_trigger_per_source";
+case = "Sources that damage permanents and players at once give one trigger each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-triggers", "combat", "trigger"];
+covers = ["510.2", "603.2c", "603.3b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "557bd3c9-1c60-480d-9650-30c317506097" as $terror { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "21dd60d5-76c8-469e-8c4e-112e377d2d59" as $dinosaur { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$dinosaur, $ogre] at B hold;
+  B block [$bears -> $dinosaur];
+  A assign combat_damage from $dinosaur = [$bears: 2, B: 3];
+  A choose for $terror choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

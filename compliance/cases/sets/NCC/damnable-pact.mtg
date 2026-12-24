@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.damnable-pact";
+case = "Damnable Pact makes the targeted opponent draw 3 cards and lose 3 life, and changes nothing for its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Damnable Pact"];
+covers = ["121.2", "119.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "28dd0ae4-fc56-4abf-af24-6c6c8d0a10cd" as $spell { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib1;
+  }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; variable x = 3; };
+}

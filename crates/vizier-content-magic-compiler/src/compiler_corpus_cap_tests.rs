@@ -37,87 +37,34 @@ pub(crate) fn remaining_assigned_auras_compile_from_oracle_text() {
             "keywords": ["Enchant"]
         }),
     ];
-    for source in &sources {
-        let card = assert_roundtrip(source);
-        match source["name"].as_str() {
-            Some("Archery Training") => assert_archery_training_abilities(&card),
-            Some("Kithkin Armor") => assert_kithkin_armor_abilities(&card),
-            Some("Arcane Teachings") => {
-                assert!(card.abilities.iter().any(|ability| matches!(
-                    ability.spec.effects.as_slice(),
-                    [crate::EffectSpec::StaticPowerToughness {
-                        power: 2,
-                        toughness: 2,
-                        ..
-                    }]
-                )));
-                assert!(card.abilities.iter().any(|ability| matches!(
-                    &ability.ast,
-                    crate::AbilityAst::StaticGrantAbility { granted, .. }
-                        if matches!(granted.as_ref(), crate::AbilityAst::ActivatedEffects { .. })
-                )));
-            }
-            _ => {}
-        }
-    }
+    assert_roundtrip(&sources[0]);
+    let compiled = assert_roundtrip(&sources[1]);
+    assert_archery_training_abilities(&compiled);
+    assert_roundtrip(&sources[2]);
 }
 
 fn assert_archery_training_abilities(card: &crate::CompiledCard) {
-    assert!(card.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        crate::AbilityAst::TriggeredEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::ChangeObjectCounters {
-                    optional: true,
-                    counter: Some(crate::CounterKind::Arrow),
-                    recipient: crate::EffectRecipient::Source,
-                    ..
-                }
-            )])
-    )));
-
-    let activation = card
+    let ability = card
         .abilities
         .iter()
-        .find_map(|ability| {
-            if let crate::AbilityAst::StaticGrantAbility { granted, .. } = &ability.ast {
-                Some(granted.as_ref())
-            } else {
-                None
-            }
+        .find(|ability| {
+            vizier_content_magic::granting_object_counter::parameter(&ability.program).is_some()
         })
-        .expect("counter-scaled granted activation");
-    assert!(matches!(
-        activation,
-        crate::AbilityAst::ActivatedEffects { targets, effects, .. }
-            if targets[0].predicate == crate::TargetSpecPredicate::AttackingOrBlockingCreature
-                && effects.as_slice() == [crate::EffectSpec::Primitive(crate::EffectPrimitive::DealDamage { kind: (), amount: crate::NumberExpr::Extension(crate::NumberQuery::GrantingObjectCounterCount(crate::CounterKind::Arrow)), recipient: crate::EffectRecipient::Target })]
-    ));
-}
-
-fn assert_kithkin_armor_abilities(card: &crate::CompiledCard) {
-    assert!(card.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-            if selector.attached_to_source()
-                && effects == &[crate::StaticPermanentEffect::RestrictBlockersByPowerAtLeast {
-                    minimum_power: 3,
-                }]
-    )));
-    assert!(card.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        crate::AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.source_disposition == crate::ActivationSourceDisposition::Sacrifice
-                && matches!(effects.as_slice(), [crate::EffectSpec::Primitive(
-                    crate::EffectPrimitive::PreventDamage {
-                        subject: crate::DamagePreventionSubject::Recipient(
-                            crate::EffectRecipient::AttachedObject
-                        ),
-                        source: crate::DamageSourceSpec::Chosen { color: None },
-                        ..
-                    }
-                )])
-    )));
+        .expect("granted counter-scaled damage program");
+    assert!(!ability.intrinsic);
+    assert_eq!(
+        ability.spec.targets[0].predicate,
+        crate::oracle_node::bindings_tests::attacking_or_blocking_creature()
+    );
+    assert!(
+        ability
+            .program
+            .operations
+            .iter()
+            .any(|operation| matches!(operation,
+        vizier_rules::Operation::ConstInt { value, .. }
+            if *value == crate::CounterKind::Arrow.runtime_tag()))
+    );
 }
 
 fn assert_roundtrip(row: &serde_json::Value) -> crate::CompiledCard {

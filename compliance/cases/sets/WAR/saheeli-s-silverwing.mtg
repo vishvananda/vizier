@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WAR.saheeli-s-silverwing";
+case = "Entering puts the trigger that targets the opponent on the stack and then resolves it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Saheeli's Silverwing"];
+covers = ["603.6a", "603.3d", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ab5f6e83-a151-48b6-8cc5-3b2dae94079c" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

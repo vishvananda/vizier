@@ -44,6 +44,7 @@ mod expansion;
 mod gift;
 #[path = "query_numeric_target.rs"]
 mod numeric_target;
+pub(super) use numeric_target::death_numeric_matches;
 #[cfg(test)]
 pub(super) use numeric_target::power_tests::{
     power_numeric_target_rejects_noncreatures, power_target_bounds_use_current_power_and_chosen_x,
@@ -52,6 +53,8 @@ pub(super) use numeric_target::power_tests::{
 mod face_target;
 #[path = "query_target_player_zone_cards.rs"]
 mod player_zone;
+#[path = "query_stack_object.rs"]
+mod stack_object;
 #[path = "query_state_access.rs"]
 mod state_access;
 #[path = "query_target_helpers.rs"]
@@ -67,7 +70,8 @@ mod teamwork;
 mod zone_card_characteristics;
 pub(super) use expansion::object_has_original_expansion;
 pub(super) use state_access::{
-    active_flow_id, active_game, location, objects_in, owner, players_are_opponents,
+    active_flow_id, active_game, active_permanents, location, objects_in, owner,
+    players_are_opponents,
 };
 pub(super) use target_helpers::permanent_characteristics_match;
 use target_helpers::{
@@ -203,15 +207,6 @@ impl MagicEngine {
         self.rules_query().controller(object)
     }
 
-    pub(super) fn continuously_controlled_since_turn_start(
-        &self,
-        object: ObjectId,
-        player: PlayerId,
-    ) -> bool {
-        self.rules_query()
-            .continuously_controlled_since_turn_start(object, player)
-    }
-
     pub(super) fn continuously_controlled_since_controllers_turn(
         &self,
         object: ObjectId,
@@ -314,10 +309,25 @@ pub(super) fn target_matches_with_context<'a>(
     context: TargetingContext,
 ) -> bool {
     let engine = engine.into();
-    let predicate = match predicate {
-        TargetPredicate::SameController(individual) => individual.as_ref(),
-        predicate => predicate,
-    };
+    let predicate = predicate.individual();
+    if let Some(bounded) = super::query_target_bounds::read(
+        engine,
+        predicate,
+        source_controller,
+        source,
+        variables,
+        context.observation.event_object().as_ref(),
+    ) {
+        return target_matches_with_context(
+            engine,
+            &bounded,
+            source_controller,
+            source,
+            variables,
+            target,
+            context,
+        );
+    }
     if let Some(effective) = teamwork::effective(predicate, context.teamwork_paid) {
         return target_matches_with_context(
             engine,
@@ -357,16 +367,78 @@ pub(super) fn target_matches_with_context<'a>(
     {
         return false;
     }
-    let predicate = super::text_words::target_predicate(engine, source, predicate);
-    let predicate_satisfied = context_predicate_matches(
-        engine,
+    let predicate_satisfied = if let TargetPredicate::ObjectMatching {
+        domain,
         predicate,
-        source_controller,
-        source,
-        variables,
-        target,
-        context,
-    );
+        inputs,
+    } = predicate
+    {
+        // The source's text substitutions map the predicate's words as it
+        // is evaluated.
+        match target {
+            crate::state::TargetRef::Object(object) => target_object_matches_for_event(
+                engine,
+                source_controller,
+                context.observation.event_player(),
+                Some(source),
+                *object,
+                (*domain, predicate, inputs),
+                &super::text_words::substitutions(engine, source),
+            ),
+            crate::state::TargetRef::Player(player) => {
+                domain_admits_player(engine, *domain, source_controller, *player)
+            }
+            crate::state::TargetRef::Team(_) => false,
+        }
+    } else if let TargetPredicate::PlayerHolding { program } = predicate {
+        // A program that the engine cannot run accepts nobody.
+        matches!(target, crate::state::TargetRef::Player(player) if super::condition_program::holds_for_candidate(
+            engine,
+            *program,
+            source,
+            source_controller,
+            *player,
+        )
+        .unwrap_or(false))
+    } else if let (TargetPredicate::StackObject(filter), crate::state::TargetRef::Object(object)) =
+        (predicate, target)
+    {
+        stack_object::matches(
+            engine,
+            (
+                source,
+                source_controller,
+                context.observation.event_player(),
+            ),
+            *object,
+            filter,
+        )
+    } else if let TargetPredicate::SpellOrPermanentMatching {
+        spell,
+        permanent,
+        inputs,
+    } = predicate
+    {
+        matches!(target, crate::state::TargetRef::Object(object) if spell_or_permanent_matches(
+            engine,
+            (source_controller, context.observation.event_player()),
+            Some(source),
+            *object,
+            (spell, permanent, inputs),
+            &super::text_words::substitutions(engine, source),
+        ))
+    } else {
+        let predicate = super::text_words::target_predicate(engine, source, predicate);
+        context_predicate_matches(
+            engine,
+            predicate,
+            source_controller,
+            source,
+            variables,
+            target,
+            context,
+        )
+    };
     if !predicate_satisfied {
         return false;
     }
@@ -510,6 +582,261 @@ fn target_is_present(query: RulesQuery<'_>, target: &crate::state::TargetRef) ->
     }
 }
 
+/// An object in the target domain that satisfies a predicate, whose input
+/// atoms read the ability's source, controller and typed subtypes. The
+/// source's text substitutions map its words. A predicate query the state
+/// cannot answer makes the target illegal.
+pub(in crate::game) fn target_object_matches(
+    engine: RulesQuery<'_>,
+    controller: PlayerId,
+    source: Option<&crate::state::ObjectReference>,
+    object: vizier_core::ObjectId,
+    definition: (
+        vizier_content_magic::TargetObjectDomain,
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    target_object_matches_for_event(
+        engine,
+        controller,
+        None,
+        source,
+        object,
+        definition,
+        substitutions,
+    )
+}
+
+/// Whether a target of `domain` can be `player`.
+fn domain_admits_player(
+    engine: RulesQuery<'_>,
+    domain: vizier_content_magic::TargetObjectDomain,
+    controller: PlayerId,
+    player: PlayerId,
+) -> bool {
+    use vizier_content_magic::TargetObjectDomain;
+    match domain {
+        TargetObjectDomain::PermanentOrPlayer => engine.player_is_playing(player),
+        TargetObjectDomain::PermanentOrOpponent => {
+            engine.player_is_playing(player) && engine.players_are_opponents(controller, player)
+        }
+        TargetObjectDomain::Permanent
+        | TargetObjectDomain::Graveyard
+        | TargetObjectDomain::ControllerGraveyard
+        | TargetObjectDomain::Spell
+        | TargetObjectDomain::SpellOrPermanent
+        | TargetObjectDomain::ExiledWithSource
+        | TargetObjectDomain::CommanderIdentity => false,
+    }
+}
+
+/// `target_object_matches` for a predicate that can read the player of the
+/// event (rule 603.2).
+fn target_object_matches_for_event(
+    engine: RulesQuery<'_>,
+    controller: PlayerId,
+    event_player: Option<PlayerId>,
+    source: Option<&crate::state::ObjectReference>,
+    object: vizier_core::ObjectId,
+    (domain, predicate, inputs): (
+        vizier_content_magic::TargetObjectDomain,
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    use vizier_content_magic::TargetObjectDomain;
+    #[cfg(any(test, feature = "runtime-profiling"))]
+    crate::state::profile::record_target_predicate_visit();
+    // Recheck membership at resolution as well as during announcement
+    // (rule 608.2b). A new object in a different zone is not this target.
+    let in_domain = match domain {
+        TargetObjectDomain::Permanent => engine
+            .object(object)
+            .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))),
+        TargetObjectDomain::Graveyard => zone_card_matches_with_subtypes(
+            engine,
+            vizier_content_magic::AbilityZone::Graveyard,
+            &[],
+            &[],
+            &[],
+            object,
+        ),
+        TargetObjectDomain::ControllerGraveyard => source_controller_zone_card_matches(
+            engine,
+            vizier_content_magic::AbilityZone::Graveyard,
+            controller,
+            object,
+            &[],
+            None,
+        ),
+        TargetObjectDomain::Spell => engine
+            .object(object)
+            .is_some_and(|state| matches!(state.role, ObjectRole::Spell(_))),
+        // "Any target" admits creatures, planeswalkers and battles beside
+        // players (rule 115.4). The predicate narrows them.
+        TargetObjectDomain::PermanentOrPlayer | TargetObjectDomain::PermanentOrOpponent => {
+            damageable_permanent_matches(engine, object)
+        }
+        TargetObjectDomain::SpellOrPermanent => engine.object(object).is_some_and(|state| {
+            matches!(state.role, ObjectRole::Spell(_) | ObjectRole::Permanent(_))
+        }),
+        TargetObjectDomain::ExiledWithSource => source
+            .and_then(|source| super::evaluator::RuntimeQueries::cards_exiled_with(&engine, source))
+            .is_some_and(|cards| cards.contains(&crate::state::ObjectReference::Live(object))),
+        // A color identity is no set of targets.
+        TargetObjectDomain::CommanderIdentity => false,
+    };
+    if !in_domain {
+        return false;
+    }
+    bound_predicate_holds_for_event(
+        engine,
+        controller,
+        event_player,
+        source,
+        &crate::state::ObjectReference::Live(object),
+        (predicate, inputs),
+        substitutions,
+    )
+}
+
+/// One target over two kinds of object: a spell satisfies the spell's
+/// predicate and every other object the permanent's (rule 115.1).
+fn spell_or_permanent_matches(
+    engine: RulesQuery<'_>,
+    (controller, event_player): (PlayerId, Option<PlayerId>),
+    source: Option<&crate::state::ObjectReference>,
+    object: vizier_core::ObjectId,
+    (spell, permanent, inputs): (
+        &vizier_rules::ObjectPredicate,
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    use vizier_content_magic::TargetObjectDomain;
+    let on_stack = engine
+        .object(object)
+        .is_some_and(|state| matches!(state.role, ObjectRole::Spell(_)));
+    let domain = if on_stack {
+        (TargetObjectDomain::Spell, spell, inputs)
+    } else {
+        (TargetObjectDomain::Permanent, permanent, inputs)
+    };
+    target_object_matches_for_event(
+        engine,
+        controller,
+        event_player,
+        source,
+        object,
+        domain,
+        substitutions,
+    )
+}
+
+/// Whether an object satisfies a predicate whose inputs name the ability's
+/// source, controller and typed subtypes. A last-known reference answers from
+/// its snapshot (rule 603.10a). A query the state cannot answer is no match.
+pub(in crate::game) fn bound_predicate_holds(
+    engine: RulesQuery<'_>,
+    controller: PlayerId,
+    source: Option<&crate::state::ObjectReference>,
+    object: &crate::state::ObjectReference,
+    definition: (
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    bound_predicate_holds_for_event(
+        engine,
+        controller,
+        None,
+        source,
+        object,
+        definition,
+        substitutions,
+    )
+}
+
+/// The object that `source` became when it left its zone. A source that is
+/// still there has no successor.
+fn source_successor(
+    engine: RulesQuery<'_>,
+    source: &crate::state::ObjectReference,
+) -> Option<crate::state::ObjectReference> {
+    let left = match source {
+        crate::state::ObjectReference::LastKnown(id) => engine.last_known(*id)?.object.id,
+        crate::state::ObjectReference::Live(id) => {
+            if engine.object(*id).is_some() {
+                return None;
+            }
+            *id
+        }
+    };
+    vizier_engine::transition::successor_id(left)
+        .ok()
+        .map(crate::state::ObjectReference::Live)
+}
+
+fn bound_predicate_holds_for_event(
+    engine: RulesQuery<'_>,
+    controller: PlayerId,
+    event_player: Option<PlayerId>,
+    source: Option<&crate::state::ObjectReference>,
+    object: &crate::state::ObjectReference,
+    (predicate, inputs): (
+        &vizier_rules::ObjectPredicate,
+        &[vizier_content_magic::TargetPredicateInput],
+    ),
+    substitutions: &[crate::state::TextWordSubstitution],
+) -> bool {
+    use super::evaluator::PredicateInput;
+    use vizier_content_magic::TargetPredicateInput;
+    // A departed source left one successor, which a moved card is again
+    // after it leaves that zone too, as a new object (rule 400.7).
+    let successor = source.and_then(|source| source_successor(engine, source));
+    let Some(inputs) = inputs
+        .iter()
+        .map(|input| {
+            Some(match input {
+                TargetPredicateInput::Source => PredicateInput::Object(source?),
+                TargetPredicateInput::SourceSuccessor => {
+                    PredicateInput::Object(successor.as_ref()?)
+                }
+                TargetPredicateInput::Controller => PredicateInput::Player(controller),
+                // Only a triggered ability's target check states this.
+                TargetPredicateInput::EventPlayer => PredicateInput::Player(event_player?),
+                TargetPredicateInput::DefendingPlayer => PredicateInput::Player(
+                    super::player_relations::defending_player(engine, source?)?,
+                ),
+                TargetPredicateInput::ActivePlayer => {
+                    PredicateInput::Player(engine.active_player()?)
+                }
+                TargetPredicateInput::Subtype(subtype) => PredicateInput::Subtype(
+                    super::text_words::subtype_id(engine.pack, *subtype, substitutions),
+                ),
+                // A target's check reads these first (`query_target_bounds`).
+                // No other consumer's predicate states one.
+                TargetPredicateInput::ChosenX
+                | TargetPredicateInput::Counted { .. }
+                | TargetPredicateInput::EventObject(_)
+                | TargetPredicateInput::EventAmount => {
+                    return None;
+                }
+            })
+        })
+        .collect::<Option<Vec<_>>>()
+    else {
+        return false;
+    };
+    super::evaluator::predicate_holds(&engine, object, predicate, &inputs, substitutions)
+        .unwrap_or(false)
+}
+
 pub(super) fn predicate_matches<'a>(
     engine: impl Into<RulesQuery<'a>>,
     predicate: &TargetPredicate,
@@ -526,6 +853,10 @@ pub(super) fn predicate_matches<'a>(
             TargetPredicate::Any | TargetPredicate::Player | TargetPredicate::PlayerOrPlaneswalker,
             crate::state::TargetRef::Player(player),
         ) => engine.player_is_playing(*player),
+        (
+            TargetPredicate::ObjectMatching { domain, .. },
+            crate::state::TargetRef::Player(player),
+        ) => domain_admits_player(engine, *domain, source_controller, *player),
         (
             TargetPredicate::OpponentPlayer | TargetPredicate::OpponentPlayerOrPlaneswalker,
             crate::state::TargetRef::Player(player),
@@ -580,6 +911,36 @@ pub(super) fn predicate_matches<'a>(
                 .copied()
                 .any(|card_type| object_has_type(engine, *object, Some(card_type)))
         }
+        (
+            TargetPredicate::ObjectMatching {
+                domain,
+                predicate,
+                inputs,
+            },
+            crate::state::TargetRef::Object(object),
+        ) => target_object_matches(
+            engine,
+            source_controller,
+            None,
+            *object,
+            (*domain, predicate, inputs),
+            &[],
+        ),
+        (
+            TargetPredicate::SpellOrPermanentMatching {
+                spell,
+                permanent,
+                inputs,
+            },
+            crate::state::TargetRef::Object(object),
+        ) => spell_or_permanent_matches(
+            engine,
+            (source_controller, None),
+            None,
+            *object,
+            (spell, permanent, inputs),
+            &[],
+        ),
         (TargetPredicate::ActivatedOrTriggeredAbility, crate::state::TargetRef::Object(object)) => {
             engine
                 .object(*object)
@@ -619,10 +980,6 @@ pub(super) fn predicate_matches<'a>(
             source_controller,
             excluded_keywords,
         ),
-        (
-            TargetPredicate::DefendingPlayerPermanentTypes(card_types),
-            crate::state::TargetRef::Object(object),
-        ) => defending_player_permanent_types_match(engine, card_types, *object),
         (
             predicate @ (TargetPredicate::TappedCreature
             | TargetPredicate::TappedCreatureControlledBy(_)
@@ -924,6 +1281,7 @@ fn defending_player_permanent_types_match(
     engine: RulesQuery<'_>,
     card_types: &[vizier_content_magic::CardTypeId],
     object: ObjectId,
+    defender: PlayerId,
 ) -> bool {
     card_types
         .iter()
@@ -932,13 +1290,7 @@ fn defending_player_permanent_types_match(
         && engine
             .object(object)
             .is_some_and(|value| matches!(value.role, ObjectRole::Permanent(_)))
-        && engine.controller(object).is_some_and(|controller| {
-            engine
-                .active_flow()
-                .combat
-                .as_ref()
-                .is_some_and(|combat| combat.defending_players.contains(&controller))
-        })
+        && engine.controller(object) == Some(defender)
 }
 
 fn colored_spell_or_permanent_matches(
@@ -980,13 +1332,10 @@ fn colored_spell_or_creature_matches(
 }
 
 fn noncreature_spell_matches(engine: RulesQuery<'_>, object: ObjectId) -> bool {
-    engine.object(object).is_some_and(|value| {
-        matches!(&value.role, ObjectRole::Spell(_))
-            && !engine
-                .pack
-                .creature_type()
-                .is_some_and(|creature_type| object_has_type(engine, object, Some(creature_type)))
-    })
+    // A spell has its card types on the stack (112.1, 205.2a). The
+    // permanent filter only sees objects on the battlefield.
+    spell_target_matches(engine, object)
+        && !object_card_has_type(engine, object, engine.pack.creature_type())
 }
 
 pub(super) fn source_controller_zone_card_matches(
@@ -1363,6 +1712,15 @@ fn context_predicate_matches(
                     if target_helpers::defending_player_creature(engine, *object, player)
             )
         }
+        TargetPredicate::DefendingPlayerPermanentTypes(ref card_types)
+            if let TargetObservation::DefendingPlayer(defender) = context.observation =>
+        {
+            matches!(
+                (target, defender),
+                (crate::state::TargetRef::Object(object), Some(player))
+                    if defending_player_permanent_types_match(engine, card_types, *object, player)
+            )
+        }
         TargetPredicate::TargetPlayerZoneCards {
             zone, card_types, ..
         } => player_zone::matches(engine, target, (zone, &card_types), context.target_player),
@@ -1511,7 +1869,8 @@ fn context_predicate_matches(
             }
             _ => false,
         },
-        TargetPredicate::SourceControllerLibraryCardWithSourceManaValue => {
+        TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+        | TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => {
             super::query_transmute::matches(engine, &predicate, source_controller, source, target)
         }
         TargetPredicate::CreatureBlockedBySource

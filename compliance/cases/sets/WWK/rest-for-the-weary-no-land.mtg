@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WWK.rest-for-the-weary-no-land";
+case = "Rest for the Weary gives four life when no land entered this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Rest for the Weary"];
+covers = ["119.3", "608.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c7f08962-6c54-4fd5-a55e-7513e758af32" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting A;
+}

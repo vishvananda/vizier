@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.CMM.avacyn-angel-of-hope";
+case = "Avacyn and the other permanents of its controller survive destruction, and Avacyn flies and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Avacyn, Angel of Hope"];
+covers = ["702.9b", "702.20b", "702.12b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, black: 6, colorless: 6 };
+  card oracle "216cb26e-8da9-478b-bfbc-8030f7adee72" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = B; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $upheaval { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+  A pass priority;
+  B cast $m2 targeting $bear;
+  A pass priority;
+  B cast $m3 targeting $enemy;
+  A pass priority;
+  B cast $upheaval targeting $plains;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

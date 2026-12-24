@@ -5,8 +5,18 @@
   "collector_numbers": [
     "122"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.DFT.dracosaur-auxiliary",
+    "set.DFT.dracosaur-auxiliary-flyer",
+    "set.DFT.dracosaur-auxiliary-ground",
+    "set.DFT.dracosaur-auxiliary-saddle-four",
+    "set.DFT.dracosaur-auxiliary-saddle-two",
+    "set.DFT.dracosaur-auxiliary-unsaddled"
+  ]
 }

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "152"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.first_life_loss_before_the_observer",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.ZNR.attended-healer",
+    "set.ZNR.attended-healer-self",
+    "set.ZNR.attended-healer-self-partner"
+  ]
 }

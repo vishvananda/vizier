@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LGN.shaleskin-plower";
+case = "Shaleskin Plower is cast face down, and turning it face up destroys the chosen land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Shaleskin Plower"];
+covers = ["702.37a", "702.37e", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "859502df-127f-4577-88c0-923119d37b9d" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $land;
+  A pass priority;
+  B pass priority;
+}

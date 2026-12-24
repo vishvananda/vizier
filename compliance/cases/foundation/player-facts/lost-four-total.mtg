@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.player_facts.lost_four_total";
+case = "Knight of the Ebon Legion adds separate losses of three and two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-facts", "persistence:player-facts-lost-four-total"];
+covers = ["120.3a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 2 };
+  card oracle "3b4eaa50-dff6-4825-97da-42b2f5554218" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spike targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

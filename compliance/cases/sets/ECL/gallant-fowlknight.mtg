@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ECL.gallant-fowlknight";
+case = "Gallant Fowlknight gives its creatures one power and only its Kithkin first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Gallant Fowlknight"];
+covers = ["603.6a", "702.7b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4e0ba9d5-4bd6-49a0-ae00-70818738d0ba" as $card { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $kithkin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $theirkith { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$kithkin, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirkith -> $kithkin, $theirbear -> $other];
+}

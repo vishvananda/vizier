@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.weather-maker-damage";
+case = "Three charge counters deal three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Weather Maker"];
+covers = ["602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4097fea2-ae34-4b99-ab7e-a276d608b489" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 4}; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting B;
+}

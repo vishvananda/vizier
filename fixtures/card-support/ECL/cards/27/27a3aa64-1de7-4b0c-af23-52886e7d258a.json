@@ -5,8 +5,14 @@
   "collector_numbers": [
     "189"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.timed_rules.explore_second_land"
+  ],
+  "set_cases": [
+    "set.ECL.prismatic-undercurrents",
+    "set.ECL.prismatic-undercurrents-none"
+  ]
 }

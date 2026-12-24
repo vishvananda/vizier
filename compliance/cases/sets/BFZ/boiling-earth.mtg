@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BFZ.boiling-earth";
+case = "Boiling Earth deals one damage to each creature of the opponent only, and awakened it also makes a land a 0/0 Elemental with four counters that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Boiling Earth"];
+covers = ["120.3e", "702.113a", "608.2c", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {};
+  card oracle "fb34b671-b61a-47e2-90fa-dbe5cf6d3743" as $normal { owner = A; zone = hand; }
+  card oracle "fb34b671-b61a-47e2-90fa-dbe5cf6d3743" as $awaken { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $land;
+  A cast $normal choosing { mode_group 1 = [mode 1]; };
+  A cast $awaken choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+  A attack [$land] at B;
+}

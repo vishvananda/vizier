@@ -5,8 +5,17 @@
   "collector_numbers": [
     "995"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.CMM.forge-of-heroes",
+    "set.CMM.forge-of-heroes-noncommander",
+    "set.CMM.forge-of-heroes-noncommander-partner",
+    "set.CMM.forge-of-heroes-old",
+    "set.CMM.forge-of-heroes-old-partner"
+  ]
 }

@@ -1740,6 +1740,7 @@ def validate_proposed_paths(paths: list[str], set_code: str, route: str) -> list
         "policy/card-scale-architecture.json",
         "policy/compatibility-versions.json",
         "policy/version-migrations.json",
+        "policy/vocabulary-budget.json",
     }
     forbidden_prefixes = (
         "crates/vizier-magic/src/game/command",

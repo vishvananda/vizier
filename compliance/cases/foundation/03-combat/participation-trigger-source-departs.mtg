@@ -13,7 +13,9 @@ state {
     controlled_since = before_current_turn;
   }
   card "Bilbo's Deadly Slice" as $destroy { owner = B; controller = B; zone = hand; }
-  mana B = { black: 2, colorless: 1 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

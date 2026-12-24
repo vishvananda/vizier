@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOS.applied-geometry";
+case = "Applied Geometry makes 0/0 Fractal creature copies of a creature and of an artifact, each with six counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Applied Geometry"];
+covers = ["707.9b", "707.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "88fc179c-055b-47c2-b830-1fd2b1377147" as $card { owner = A; zone = hand; }
+  card oracle "88fc179c-055b-47c2-b830-1fd2b1377147" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $second targeting $jar;
+}

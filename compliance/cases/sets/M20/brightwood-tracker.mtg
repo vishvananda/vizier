@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.brightwood-tracker";
+case = "Brightwood Tracker looks at exactly four cards, takes the creature among them and puts the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Brightwood Tracker"];
+covers = ["602.2b", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f8d44858-1d21-43fd-b193-59ddf7c53785" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $six; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $five; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $three; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $four;
+  A cast $mists;
+}

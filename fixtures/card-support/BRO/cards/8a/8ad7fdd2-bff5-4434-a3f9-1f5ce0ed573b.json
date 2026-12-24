@@ -5,8 +5,14 @@
   "collector_numbers": [
     "69"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.discarding_player.multi",
+    "foundation.effects.draw_then_discard_chosen"
+  ],
+  "set_cases": [
+    "set.BRO.urza-powerstone-prodigy",
+    "set.BRO.urza-powerstone-prodigy-nonartifact"
+  ]
 }

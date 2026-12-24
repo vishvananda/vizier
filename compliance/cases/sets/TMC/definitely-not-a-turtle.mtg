@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMC.definitely-not-a-turtle";
+case = "The death of the card lets its controller take a legendary Turtle from the sixth place and not look at the seventh";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Definitely Not a Turtle"];
+covers = ["603.6c", "401.4", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "3d8dfd57-7d26-4a3b-a9c3-33077c85b3db" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $seventh; card oracle "22008c3b-6e15-41cc-a15c-7871495191aa" as $pick; card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $horned; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; }
+}
+
+actions {
+  A pass priority;
+  B cast $m1 targeting $card;
+  A choose for $card choice 0 = $pick;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

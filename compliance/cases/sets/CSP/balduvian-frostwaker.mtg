@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CSP.balduvian-frostwaker";
+case = "The snow land becomes a blue 2/2 Elemental that flies and is still a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Balduvian Frostwaker"];
+covers = ["602.2b", "613.1d", "702.9b", "205.4g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2cff1f9e-11a6-460c-8f5f-4c02424357e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $land;
+  A cast $fault choosing { variable x = 1; };
+}

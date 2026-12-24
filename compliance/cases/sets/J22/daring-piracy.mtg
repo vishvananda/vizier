@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J22.daring-piracy";
+case = "Daring Piracy makes a hasty Pirate that attacks and is exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Daring Piracy"];
+covers = ["603.2", "702.10b", "603.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "ae74efc6-4649-4783-a3a5-7a34d4667f64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

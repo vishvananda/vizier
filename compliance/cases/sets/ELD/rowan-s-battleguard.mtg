@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.rowan-s-battleguard";
+case = "Only the Battleguard whose controller has a Rowan planeswalker gets +3/+0, and first strike saves it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Rowan's Battleguard"];
+covers = ["611.3a", "613.4c", "702.7b", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ce07104c-8573-4dc0-a492-f9548d4317d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd83f886-c651-4ad7-82ca-2446c60c8f94" as $rowan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "ce07104c-8573-4dc0-a492-f9548d4317d2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$big -> $card];
+}

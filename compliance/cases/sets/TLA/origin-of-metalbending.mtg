@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.origin-of-metalbending";
+case = "It destroys an artifact, destroys an enchantment, and gives a counter and indestructible to a creature that then survives Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Origin of Metalbending"];
+covers = ["700.2", "701.8a", "702.12b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, black: 2, colorless: 4 };
+  card oracle "177113f8-1188-4e5e-8ad7-34a7bb8ca7f1" as $first { owner = A; zone = hand; }
+  card oracle "177113f8-1188-4e5e-8ad7-34a7bb8ca7f1" as $second { owner = A; zone = hand; }
+  card oracle "177113f8-1188-4e5e-8ad7-34a7bb8ca7f1" as $third { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $enchantment { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$artifact]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$enchantment]; };
+  A cast $third choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; };
+  A cast $murder targeting $mine;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.live_conditions.returned_angel_gets_counters";
+case = "The returned creature is an Angel, so it gets the counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-change", "counter", "persistence:live-conditions-returned-angel-gets-counters"];
+covers = ["400.7", "608.2c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "dbf9c3e8-35dd-4b80-bd23-f43e21cfd991" as $defy { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $returned { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $defy targeting $returned hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

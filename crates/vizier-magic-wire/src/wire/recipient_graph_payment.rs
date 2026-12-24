@@ -4,8 +4,9 @@ use super::super::{decode_requirement, encode_requirement};
 use vizier_content_magic::AbilityDefId;
 use vizier_core::PlayerId;
 use vizier_magic::{
-    AnalysisHandle, SemanticEffectHandle, SemanticEffectManaOffer, SemanticPendingPayment,
-    SemanticPendingSubject, SemanticSuspendedManaAbility, SemanticTriggeredManaSelection,
+    AnalysisHandle, SemanticCounterOffer, SemanticEffectHandle, SemanticEffectManaOffer,
+    SemanticPendingPayment, SemanticPendingSubject, SemanticSuspendedManaAbility,
+    SemanticTriggeredManaSelection,
 };
 
 use super::{
@@ -55,14 +56,14 @@ fn check_combat_subject(subject: SemanticPendingSubject, declaration: bool) -> W
 fn check_mode_position(
     subject: SemanticPendingSubject,
     position: Option<u32>,
-    waterbend: bool,
+    instruction_payment: bool,
 ) -> Wired<()> {
     if let Some(position) = position {
         let field = "graph.pending_payment.mode_position";
         if position == 0 || position > 64 {
             return Err(WireError::new(WireErrorKind::OutOfRange, field));
         }
-        if waterbend || !subject.is_resolving_spell() {
+        if instruction_payment || !subject.is_resolving_spell() {
             return Err(WireError::new(WireErrorKind::InvalidDomain, field));
         }
     }
@@ -234,11 +235,15 @@ pub(super) fn encode_pending_payment(
     payment: &SemanticPendingPayment,
 ) -> Wired<proto::PendingPayment> {
     check_combat_subject(payment.subject, payment.combat_declaration.is_some())?;
-    check_mode_position(payment.subject, payment.mode_position, payment.waterbend)?;
+    check_mode_position(
+        payment.subject,
+        payment.mode_position,
+        payment.instruction_payment,
+    )?;
     check_payment_sizes(
         payment.offered_sources.len(),
         payment.offered_special_sources.len(),
-        payment.offered_sacrifices.len(),
+        payment.offered_sacrifices.len() + payment.offered_counters.len(),
         payment.choosable_floating.len(),
         payment.remaining.len(),
     )?;
@@ -345,6 +350,16 @@ pub(super) fn encode_pending_payment(
             .iter()
             .map(|handle| handle.0)
             .collect(),
+        offered_counters: payment
+            .offered_counters
+            .iter()
+            .map(|offer| proto::OfferedCounter {
+                object: offer.object.0,
+                kind: Some(vizier_protocol::vizier::mtg::v2::CounterKindId {
+                    value: offer.kind.0,
+                }),
+            })
+            .collect(),
         choosable_floating: payment.choosable_floating.clone(),
         cancelable: payment.cancelable,
         remaining: payment
@@ -367,7 +382,7 @@ pub(super) fn encode_pending_payment(
             .transpose()?,
         ability_ordinal,
         drawn_card_life_queue: queue,
-        waterbend: payment.waterbend,
+        instruction_payment: payment.instruction_payment,
         mode_position: payment.mode_position,
     })
 }
@@ -382,12 +397,12 @@ pub(super) fn semantic_pending_payment(
         value.cast_face,
     )?;
     check_combat_subject(subject, value.combat_declaration.is_some())?;
-    check_mode_position(subject, value.mode_position, value.waterbend)?;
+    check_mode_position(subject, value.mode_position, value.instruction_payment)?;
     let queue = drawn_card_queue(subject, &value.drawn_card_life_queue)?;
     check_payment_sizes(
         value.offered_sources.len(),
         value.offered_special_sources.len(),
-        value.offered_sacrifices.len(),
+        value.offered_sacrifices.len() + value.offered_counters.len(),
         value.choosable_floating.len(),
         value.remaining.len(),
     )?;
@@ -503,6 +518,29 @@ pub(super) fn semantic_pending_payment(
                 nonzero(handle, "graph.pending_payment.offered_sacrifices").map(AnalysisHandle)
             })
             .collect::<Wired<_>>()?,
+        offered_counters: value
+            .offered_counters
+            .into_iter()
+            .map(|offer| {
+                Ok(SemanticCounterOffer {
+                    object: AnalysisHandle(nonzero(
+                        offer.object,
+                        "graph.pending_payment.offered_counters",
+                    )?),
+                    kind: vizier_magic::state::CounterKindId(
+                        offer
+                            .kind
+                            .ok_or_else(|| {
+                                WireError::new(
+                                    WireErrorKind::OutOfRange,
+                                    "graph.pending_payment.offered_counters",
+                                )
+                            })?
+                            .value,
+                    ),
+                })
+            })
+            .collect::<Wired<_>>()?,
         choosable_floating: value.choosable_floating,
         cancelable: value.cancelable,
         remaining: value
@@ -523,7 +561,7 @@ pub(super) fn semantic_pending_payment(
             .map(semantic_suspended_mana_ability)
             .transpose()?,
         drawn_card_life_queue: queue,
-        waterbend: value.waterbend,
+        instruction_payment: value.instruction_payment,
         mode_position: value.mode_position,
     })
 }

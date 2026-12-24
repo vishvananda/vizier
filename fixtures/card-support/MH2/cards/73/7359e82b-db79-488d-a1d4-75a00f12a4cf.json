@@ -6,8 +6,15 @@
     "227",
     "379"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.granted_trigger.combat_damage"
+  ],
+  "set_cases": [
+    "set.CMM.kaldra-compleat",
+    "set.CMM.kaldra-compleat-equip",
+    "set.CMM.kaldra-compleat-first-strike"
+  ]
 }

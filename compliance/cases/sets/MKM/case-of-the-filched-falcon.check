@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$jar.zone = battlefield;
+$jar.counter["+1/+1"] = 4;
+$jar.power = 4;
+$jar.toughness = 4;
+$jar.subtypes = ["Bird"];
+battlefield.objects = [$jar, $memnite, $isl_1, $isl_2, $isl_3, $isl_4, $for_1, $for_2, $for_3, $lure, $bear, $foreign, $created_token_1];
+stack.objects = [];
+B.life = 16;

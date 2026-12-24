@@ -35,6 +35,7 @@ fn pending_targets_require_schema_37_and_checked_candidates() {
             ordered: false,
             allow_repeated: false,
             candidate_partitions: Vec::new(),
+            relations: Vec::new(),
             legal_targets: vec![proto::Target {
                 kind: Some(proto::target::Kind::Player(2)),
             }],

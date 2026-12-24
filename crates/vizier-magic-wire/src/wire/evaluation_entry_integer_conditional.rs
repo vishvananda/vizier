@@ -267,6 +267,10 @@ pub(super) fn decode(
         _ => return Err(super::invalid()),
     })
 }
+/// The mutation kind of an attacking entry whose attacked player or
+/// permanent its controller still chooses. Only a followup holds one.
+const ATTACKING_CHOSEN_KIND: u32 = 17;
+
 fn encode_followup(value: &Followup) -> private::PendingResolutionMutation {
     let placeholder =
         vizier_core::ObjectId::try_from_parts(0, 1).expect("valid placeholder generation");
@@ -279,6 +283,14 @@ fn encode_followup(value: &Followup) -> private::PendingResolutionMutation {
             target: placeholder,
             entry,
         },
+        Followup::EnterAttackingChosen(entry) => {
+            let mut encoded = mutation::encode_mutation(&Mutation::EnterAttacking {
+                target: placeholder,
+                entry,
+            });
+            encoded.kind = ATTACKING_CHOSEN_KIND;
+            return encoded;
+        }
         Followup::ZoneChanges(requests) => Mutation::ZoneChanges(requests),
         Followup::Draw(request) => Mutation::Draw(request),
         Followup::ReleaseLinkedExiles { source, actor } => {
@@ -319,6 +331,15 @@ fn decode_followup(
     value: private::PendingResolutionMutation,
     match_id: vizier_core::MatchId,
 ) -> Result<Followup, WireError> {
+    if value.kind == ATTACKING_CHOSEN_KIND {
+        let mut value = value;
+        value.kind = 1;
+        let Mutation::EnterAttacking { entry, .. } = mutation::decode_mutation(value, match_id)?
+        else {
+            return Err(super::invalid());
+        };
+        return Ok(Followup::EnterAttackingChosen(entry));
+    }
     Ok(match mutation::decode_mutation(value, match_id)? {
         Mutation::ReturnTransformed { controller, .. } => {
             Followup::ReturnTransformed { controller }
@@ -357,7 +378,8 @@ fn decode_followup(
             schedule_effect,
             keyword_until_next_turn,
         },
-        Mutation::Events(_)
+        Mutation::RevealKnowledge(_)
+        | Mutation::Events(_)
         | Mutation::Library(_)
         | Mutation::Reveal(_)
         | Mutation::MiracleReveal(_)

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "275"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.THB.swimmer-in-nightmares",
+    "set.THB.swimmer-in-nightmares-ashiok",
+    "set.THB.swimmer-in-nightmares-theirs"
+  ]
 }

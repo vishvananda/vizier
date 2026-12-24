@@ -8,6 +8,12 @@ tags = ["set:FDN", "Guarded Heir", "create-token", "knight", "lifelink"];
 covers = ["111.1", "111.2", "702.15a", "702.15b"];
 
 state {
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
   mana A = { white: 1, colorless: 5 };
   card "Guarded Heir" as $entered { owner = A; zone = hand; }
   card "Guarded Heir" as $lifelinker {

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.rise-from-the-tides";
+case = "Rise from the Tides makes a tapped 2/2 Zombie for each instant and sorcery card in the graveyard of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Rise from the Tides"];
+covers = ["111.2", "608.2h", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "390b862a-2a85-44bd-832c-f5bbd3eb4ea0" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = A; zone = graveyard; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+}

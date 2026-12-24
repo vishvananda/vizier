@@ -5,8 +5,15 @@
   "collector_numbers": [
     "255"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.static_condition.aura_entered_this_turn"
+  ],
+  "set_cases": [
+    "set.J25.paradise-druid",
+    "set.J25.paradise-druid-tapped",
+    "set.J25.paradise-druid-untapped"
+  ]
 }

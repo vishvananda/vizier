@@ -6,8 +6,16 @@
     "67",
     "322"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.SOS.skycoach-conductor",
+    "set.SOS.skycoach-conductor-legal",
+    "set.SOS.skycoach-conductor-pilot",
+    "set.SOS.skycoach-conductor-theirs"
+  ]
 }

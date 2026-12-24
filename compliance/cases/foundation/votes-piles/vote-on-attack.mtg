@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.votes_piles.vote_on_attack";
+case = "Each vote of an attack trigger counts for its own word";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:votes-piles-vote-on-attack", "voting", "trigger"];
+covers = ["608.2c", "701.38a"];
+
+state {
+  card oracle "c43e7fa5-ff93-42d9-af79-ee417a8e41a7" as $green { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$green] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $green choice 0 = 1;
+  checkpoint;
+  B choose for $green choice 0 = 2;
+}

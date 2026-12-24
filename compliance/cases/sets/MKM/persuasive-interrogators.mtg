@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.persuasive-interrogators";
+case = "The Interrogators investigate on entry; sacrificing a creature does nothing, and sacrificing the Clue gives the opponent two poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Persuasive Interrogators"];
+covers = ["603.6a", "701.16a", "701.21a", "122.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "b401179f-eded-4973-8182-df4627133886" as $card { owner = A; zone = hand; }
+  card oracle "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854" as $den { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d; }
+}
+
+actions {
+  A cast $card;
+  A activate $den ability printed 1 targeting $mm;
+  A activate $created_token_1 ability printed 1;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

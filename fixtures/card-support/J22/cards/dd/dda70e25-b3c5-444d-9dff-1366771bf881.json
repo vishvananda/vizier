@@ -5,8 +5,14 @@
   "collector_numbers": [
     "489"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.effects.enters_draw_creature"
+  ],
+  "set_cases": [
+    "set.ELD.wicked-guardian",
+    "set.ELD.wicked-guardian-alone"
+  ]
 }

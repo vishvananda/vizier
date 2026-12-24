@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.DSK.marina-vendrell-s-grimoire";
+case = "Grimoire draws five when cast, keeps its controller alive at zero life, discards for life lost and draws for life gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Marina Vendrell's Grimoire"];
+covers = ["603.4", "603.6a", "104.3b", "402.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5, white: 1 };
+  mana B = {};
+  card oracle "096eac52-00c2-4439-b2f3-ff555d15ec88" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h2 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h3 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h4 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h5 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h6 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $red { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d9; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d8; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d7; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d6; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $e1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $e2; }
+  player A { life = 3; }
+  player B { life = 20; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $bolt targeting A;
+  A choose for $card choice 0 = $h1;
+  A choose for $card choice 0 = $h2;
+  A choose for $card choice 0 = $h3;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

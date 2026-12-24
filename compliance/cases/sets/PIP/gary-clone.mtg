@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PIP.gary-clone";
+case = "Gary Clone paid its squad cost once makes one copy, a second one cast without it makes none, and an attack gives every Gary Clone of its controller +1/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Gary Clone"];
+covers = ["702.157a", "707.2", "508.1m", "613.4c", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "d9af0da0-5e10-40c5-afb2-3f44c016b927" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9af0da0-5e10-40c5-afb2-3f44c016b927" as $card { owner = A; zone = hand; }
+  card oracle "d9af0da0-5e10-40c5-afb2-3f44c016b927" as $plain { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d9af0da0-5e10-40c5-afb2-3f44c016b927" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 1; };
+  A cast $plain choosing { choice 0 = 0; };
+  A attack [$old] at B;
+}

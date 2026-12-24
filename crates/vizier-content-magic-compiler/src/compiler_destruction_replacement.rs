@@ -7,68 +7,9 @@ use vizier_rules::{
 
 #[cfg(test)]
 use crate::PermanentType;
-use crate::{
-    AbilityAst, EffectDuration, EffectRecipient, EffectSpec, ModeChoiceSpec, ModeSpec,
-    ReplacementEffectSpec, TargetSpecPredicate,
-};
-
-const SYNTAX: &str = "activated.modal_attachment_destroy_or_destruction_replacement";
-const MECHANIC: &str = "zone.destroy_or_destruction.remove_damage";
-
-pub(crate) fn activated(
-    activation: crate::ActivationSpec,
-    destroy_target: TargetSpecPredicate,
-    replacement_target: TargetSpecPredicate,
-    duration: EffectDuration,
-) -> (AbilityAst, &'static str, &'static str) {
-    let destroy_effects = vec![EffectSpec::DestroyObject {
-        recipient: EffectRecipient::Target,
-        regeneration_allowed: true,
-    }];
-    let replacement_effects = vec![EffectSpec::ReplacementEffect(
-        ReplacementEffectSpec::DestroyRemoveDamage {
-            recipient: EffectRecipient::Target,
-        },
-    )];
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: Vec::new(),
-            targets: vec![crate::ability_spec::one(destroy_target.clone())],
-            mode_choice: Some(ModeChoiceSpec {
-                allow_repetition: false,
-                extension: crate::ModeChoiceExtension {
-                    choose_on_resolution: false,
-                    commander_both: false,
-                    spree_costs: Vec::new(),
-                    awaken: None,
-                    cleave: None,
-                    overload: None,
-                    escalate: None,
-                    entwine: None,
-                },
-                minimum: 1,
-                maximum: 1,
-                modes: vec![
-                    ModeSpec {
-                        targets: vec![crate::ability_spec::one(destroy_target)],
-                        effects: destroy_effects.clone(),
-                        duration: None,
-                    },
-                    ModeSpec {
-                        targets: vec![crate::ability_spec::one(replacement_target)],
-                        effects: replacement_effects,
-                        duration: Some(duration),
-                    },
-                ],
-            }),
-            effects: destroy_effects,
-            duration: None,
-        },
-        SYNTAX,
-        MECHANIC,
-    )
-}
+#[cfg(test)]
+use crate::TargetSpecPredicate;
+use crate::{EffectDuration, EffectRecipient, EffectSpec, ReplacementEffectSpec};
 
 pub(super) fn lower_spec(spec: &crate::AbilitySpec) -> Option<Program> {
     if !matches!(
@@ -157,10 +98,23 @@ mod tests {
                     && attached_to_types == &[PermanentType::Land]
             ));
             assert_eq!(destroy.duration, None);
-            assert_eq!(replacement.duration, Some(EffectDuration::UntilEndOfTurn));
+            assert_eq!(replacement.targets.len(), 1);
+            let program = &ability.modes[1].program;
+            assert!(program.operations.iter().any(|op| matches!(
+                op,
+                Operation::ConstDuration {
+                    value: DurationKind::UntilEndOfTurn,
+                    ..
+                }
+            )));
             assert!(matches!(
-                vizier_content_magic::decode_created_replacement(&ability.modes[1].program),
-                Some(vizier_content_magic::CreatedReplacement::DestructionRemoveDamage { .. })
+                vizier_content_magic::decode_created_replacement(program),
+                Some(
+                    vizier_content_magic::CreatedReplacement::DestructionRemoveDamage {
+                        target_capture:
+                            vizier_content_magic::DESTRUCTION_REPLACEMENT_TARGET_CAPTURE
+                    }
+                )
             ));
         }
     }

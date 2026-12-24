@@ -5,8 +5,15 @@
   "collector_numbers": [
     "96"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.incubate_entry",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MOM.compleated-huntmaster",
+    "set.MOM.compleated-huntmaster-other",
+    "set.MOM.compleated-huntmaster-self"
+  ]
 }

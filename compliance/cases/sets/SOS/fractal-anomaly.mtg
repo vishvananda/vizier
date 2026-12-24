@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOS.fractal-anomaly";
+case = "Fractal Anomaly gives its Fractal two counters after its caster drew two cards this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Fractal Anomaly"];
+covers = ["608.2c", "608.2h", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "644379e7-782e-48e1-9b47-c4dc62e62d85" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+}
+
+actions {
+  A cast $divination;
+  A cast $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.the-coming-of-galactus-three";
+case = "Chapter three makes the opponent lose two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Coming of Galactus"];
+covers = ["714.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e05f23ba-f2b2-4c40-83fa-8defce3cb978" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

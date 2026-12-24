@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ONE.armored-scrapgorger-colors";
+case = "Five Armored Scrapgorgers give one mana of each color to cast a creature of that color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Armored Scrapgorger"];
+covers = ["106.1a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $g0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $g3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d3a4db2-df79-4946-8f87-b174cf9c293c" as $g4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $s0 { owner = A; zone = hand; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $s1 { owner = A; zone = hand; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $s2 { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $s3 { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $s4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s0;
+  A cast $s1;
+  A cast $s2;
+  A cast $s3;
+  A cast $s4;
+}

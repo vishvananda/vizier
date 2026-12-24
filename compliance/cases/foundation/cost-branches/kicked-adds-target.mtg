@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cost_branches.kicked_adds_target";
+case = "A kicked spell announces the additional target of its kicked form";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "kicker", "persistence:cost-branches-kicked-adds-target"];
+covers = ["601.2b", "601.2c", "601.2f", "608.2c", "702.33a", "702.33d", "702.33g"];
+
+state {
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  card oracle "382bc554-d170-4c19-82dd-829f254e855e" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bounced { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $burned { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bounced]; target_group 2 = [$burned]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

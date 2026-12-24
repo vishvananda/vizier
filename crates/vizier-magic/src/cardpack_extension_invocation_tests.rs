@@ -42,8 +42,12 @@ fn appended_invocations_check_old_programs_in_every_resolution_branch() {
             0 => ability.programs.resolution = Some(program),
             1 => {
                 ability.mode_choice = Some(Box::new(ModeChoiceDefinition {
+                    chooser: vizier_content_magic::ModeChooser::default(),
+                    branch: None,
+                    unchosen: None,
                     allow_repetition: false,
                     commander_both: false,
+                    maximum_condition: None,
                     awaken: None,
                     spree_costs: Vec::new(),
                     cleave: None,

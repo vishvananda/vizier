@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AFC.scourge-of-valkas-copy";
+case = "A second Scourge entering triggers itself once and the first Scourge once, each for two Dragons";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Scourge of Valkas"];
+covers = ["603.2c", "603.6a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "0a147009-a57c-4ac1-ab81-d8bd8b737631" as $card { owner = A; zone = hand; }
+  card oracle "0a147009-a57c-4ac1-ab81-d8bd8b737631" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $old choice 0 = ordered [1, 2];
+  A choose for $old choice 0 = B;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

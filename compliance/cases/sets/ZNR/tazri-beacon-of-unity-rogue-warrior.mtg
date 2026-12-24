@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZNR.tazri-beacon-of-unity-rogue-warrior";
+case = "Tazri takes a Rogue card and a Warrior card from the top six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Tazri, Beacon of Unity"];
+covers = ["602.2b", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "ce703e1d-b7b2-4b8b-a12c-714fc152d0a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear; card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $war; card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rog; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$rog, $war];
+}

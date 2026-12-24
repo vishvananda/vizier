@@ -8,8 +8,16 @@
     "285",
     "295"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.TMT.super-shredder",
+    "set.TMT.super-shredder-no-blocker",
+    "set.TMT.super-shredder-one-blocker",
+    "set.TMT.super-shredder-two-blockers"
+  ]
 }

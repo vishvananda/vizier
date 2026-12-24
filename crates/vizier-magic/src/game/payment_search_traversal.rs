@@ -33,6 +33,9 @@ impl ProductionRules for PaymentPlanSearch<'_, '_> {
         option.activation.source
     }
     fn pay_activation(&self, option: &PaymentOption, pool: &[ManaUnit]) -> Option<Vec<ManaUnit>> {
+        if option.requirements.is_empty() {
+            return Some(pool.to_vec());
+        }
         super::super::mana::spend_mana(
             pool,
             &option.requirements,
@@ -69,6 +72,11 @@ impl SearchRules for PaymentPlanSearch<'_, '_> {
     }
     fn penalty(&self, option: &PaymentOption) -> u64 {
         option.life_loss
+    }
+    fn admits(&self, chosen: &[PaymentOption], option: &PaymentOption) -> bool {
+        self.symmetry.is_none_or(|symmetry| {
+            symmetry.admits(&self.available, self.order_sensitive, chosen, option)
+        })
     }
     fn candidate(&mut self, chosen: &[PaymentOption], record: Self::Payment) {
         if self.life_budget.is_some_and(|budget| {

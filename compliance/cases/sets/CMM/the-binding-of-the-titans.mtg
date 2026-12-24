@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.CMM.the-binding-of-the-titans";
+case = "Chapter I makes each player mill exactly three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "The Binding of the Titans"];
+covers = ["714.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f0435065-a8ca-4b4d-a7da-0ef41749118f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+  }
+  zone B.library bottom_to_top {
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+}

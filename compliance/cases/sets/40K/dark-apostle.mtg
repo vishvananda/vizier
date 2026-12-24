@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.40K.dark-apostle";
+case = "Dark Apostle gives cascade to the next noncreature spell only, not to a creature spell before it or a noncreature spell after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Dark Apostle"];
+covers = ["602.2b", "702.85a", "611.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 9, green: 1 };
+  mana B = {};
+  card oracle "8a446307-d9ff-4854-90e6-9cdff5b77aa6" as $card { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; zone = hand; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $icy { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $creature;
+  A cast $icy hold;
+  A pass priority;
+  B pass priority;
+  A choose for $icy choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $ring;
+}

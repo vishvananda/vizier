@@ -6,11 +6,29 @@ use vizier_content_magic::ManaColor;
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct CastingMana {
     amounts: [i64; 6],
+    /// How much of those amounts a snow source produced (rule 107.4h).
+    snow: i64,
 }
 
 impl CastingMana {
+    /// The six kinds of mana, then the snow mana.
+    pub(super) fn parts(self) -> [i64; 7] {
+        let [white, blue, black, red, green, colorless] = self.amounts;
+        [white, blue, black, red, green, colorless, self.snow]
+    }
+    pub(super) fn from_parts(parts: [i64; 7]) -> Self {
+        let [white, blue, black, red, green, colorless, snow] = parts;
+        Self {
+            amounts: [white, blue, black, red, green, colorless],
+            snow,
+        }
+    }
+    pub(crate) const fn snow(&self) -> i64 {
+        self.snow
+    }
     pub(super) fn from_payment(payment: &PaymentRecord) -> Self {
         let mut amounts = [0_i64; 6];
+        let mut snow = 0_i64;
         for paid in &payment.payments {
             let index = match paid.kind {
                 ManaKind::White => 0,
@@ -23,9 +41,12 @@ impl CastingMana {
             if paid.amount > GameInt::ZERO {
                 // Threshold queries may saturate; no consumer spends this aggregate.
                 amounts[index] = amounts[index].saturating_add(paid.amount.get());
+                if paid.snow {
+                    snow = snow.saturating_add(paid.amount.get());
+                }
             }
         }
-        Self { amounts }
+        Self { amounts, snow }
     }
     pub(super) fn from_role(role: &ObjectRole) -> Self {
         match role {

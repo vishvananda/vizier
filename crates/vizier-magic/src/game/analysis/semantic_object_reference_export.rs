@@ -21,6 +21,7 @@ impl Closure<'_> {
             | InherentAbilityKind::MonarchDraw
             | InherentAbilityKind::TakeInitiative(_)
             | InherentAbilityKind::VentureIntoUndercity
+            | InherentAbilityKind::Radiation
                 if subject.is_none() =>
             {
                 None
@@ -28,7 +29,8 @@ impl Closure<'_> {
             InherentAbilityKind::IncreaseSpeed
             | InherentAbilityKind::MonarchDraw
             | InherentAbilityKind::TakeInitiative(_)
-            | InherentAbilityKind::VentureIntoUndercity => {
+            | InherentAbilityKind::VentureIntoUndercity
+            | InherentAbilityKind::Radiation => {
                 return Err(SimulationError::InvalidObservation);
             }
         };
@@ -120,9 +122,9 @@ impl Closure<'_> {
         };
         let permitted = redacted.as_ref().unwrap_or(choices);
         let public_activation = matches!(role, ObjectRole::StackAbility(ability)
-            if super::super::semantic_announcement_visibility::public_activation_selection(self.engine, ability));
+            if super::super::semantic_announcement_visibility::public_activation_selection(self.engine, Some(self.context.view.viewer), ability));
         let public_spell_cost = matches!(role, ObjectRole::Spell(spell)
-            if super::super::semantic_announcement_visibility::public_spell_selection(self.engine, state, &spell.choices));
+            if super::super::semantic_announcement_visibility::public_spell_selection(self.engine, Some(self.context.view.viewer), state, &spell.choices));
         let public_trigger = matches!(role, ObjectRole::StackAbility(ability)
             if super::super::semantic_announcement_visibility::public_trigger_selection(self.engine, ability));
         let selection_visible = public_trigger

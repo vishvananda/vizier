@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C16.bruse-tarl-boorish-herder-attack";
+case = "Attacking, Bruse Tarl gives the other attacker you control double strike and lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Bruse Tarl, Boorish Herder"];
+covers = ["508.1m", "702.4b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e39a1f6b-6b13-4a8b-ac0c-63ede4636812" as $bruse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bruse, $bear] at B hold;
+  A choose for $bruse choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

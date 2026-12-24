@@ -5,8 +5,15 @@
   "collector_numbers": [
     "177"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.ELD.syr-faren-the-hengehammer",
+    "set.ELD.syr-faren-the-hengehammer-other",
+    "set.ELD.syr-faren-the-hengehammer-self"
+  ]
 }

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "6"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.group_trigger.blocks_gained_keyword"
+  ],
+  "set_cases": [
+    "set.CSP.gelid-shackles-ability",
+    "set.CSP.gelid-shackles-ability-free",
+    "set.CSP.gelid-shackles-block",
+    "set.CSP.gelid-shackles-bystander",
+    "set.CSP.gelid-shackles-other",
+    "set.CSP.gelid-shackles-stopped"
+  ]
 }

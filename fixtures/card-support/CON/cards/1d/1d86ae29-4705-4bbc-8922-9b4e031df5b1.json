@@ -5,8 +5,15 @@
   "collector_numbers": [
     "116"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_loop.life_from_own_creatures",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.2X2.magister-sphinx",
+    "set.2X2.magister-sphinx-ground",
+    "set.2X2.magister-sphinx-unblocked"
+  ]
 }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.attachments.attached_pump_and_activation_restriction";
+case = "An Aura that shrinks a creature also stops its activated abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments"];
+covers = ["602.5", "611.3a", "613.4c"];
+
+state {
+  mana A = { black: 1, red: 1 };
+  card oracle "35dead9a-20ab-45e9-be3e-36857c928ab9" as $kiss { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $kiss targeting $dragon;
+  A activate $dragon ability printed 2;
+}

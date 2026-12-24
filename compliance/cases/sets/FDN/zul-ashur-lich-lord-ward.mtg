@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.zul-ashur-lich-lord-ward";
+case = "B pays two life for the ward and Shock deals two damage to Zul Ashur, which dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Zul Ashur, Lich Lord"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a7c6c9b3-91f2-4ecf-b2b0-b0edd96974d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card hold;
+  B pass priority; A pass priority;
+  B payment auto;
+  A pass priority; B pass priority;
+}

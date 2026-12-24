@@ -5,8 +5,15 @@
   "collector_numbers": [
     "223"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.THB.mischievous-chimera",
+    "set.THB.mischievous-chimera-block",
+    "set.THB.mischievous-chimera-noblock"
+  ]
 }

@@ -1,0 +1,13 @@
+legal;
+A.life = 25;
+$crab.damage = 0;
+$card.power = 5;
+$card.toughness = 5;
+$second.zone = battlefield;
+$forest.tapped = true;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Nymph"];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+battlefield.objects = [$card, $s1, $s2, $s3, $forest, $first, $second, $crab, $created_token_1];

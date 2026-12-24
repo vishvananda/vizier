@@ -64,10 +64,51 @@ pub enum ContributionKind {
     GrantActivatedAbilitiesFromCraftedExile,
     ProtectionFromMulticolored,
     SetControllerToMonarch,
+    /// Switch the affected object’s current power and toughness in layer 7d.
+    SwitchPowerToughness,
+    /// A single color chosen on resolution for the captured recipient.
+    ProtectionFromCapturedColor,
+    /// Give the affected object the subtype that the source's controller
+    /// chose for the source, in layer 4. The inputs are the type change mode
+    /// and whether the chosen type is a basic land type.
+    SourceChosenSubtype,
+    /// A basic land type chosen on resolution replaces the land types of the
+    /// captured recipient. The engine reads the type from the capture.
+    SetChosenBasicLandType,
+    /// A characteristic-defining power and toughness (rules 604.3 and
+    /// 613.4a). Each axis is a multiple of one value of the object plus a
+    /// constant. The inputs are the value, then for power and for toughness
+    /// whether it is defined, the factor and the constant.
+    DefinePowerToughnessByValue,
+    /// Colors and subtypes that a characteristic-defining ability states
+    /// about its own object (rules 604.3 and 613.3). The inputs are the
+    /// color mask, the recorded choice and four subtype tags.
+    DefineCharacteristics,
+    /// The affected object has the activated abilities of each object that
+    /// the contribution's set program selects (rule 613.1f).
+    GrantActivatedAbilitiesFromSet,
+    /// Each affected object's base power and toughness are its own mana
+    /// value (rule 613.4b). The type change of the same ability chooses the
+    /// objects (rule 613.6).
+    SetBasePowerToughnessToManaValue,
+    /// Each affected object's base power and toughness are the number of
+    /// counters of one kind on it (rule 613.4b). The input is the kind.
+    SetBasePowerToughnessToCounterCount,
+    /// The affected object has the listed keywords of each object that the
+    /// contribution's set program selects, with their qualities (rules 613.1f
+    /// and 702.16). The input is the mask of keyword families.
+    GrantKeywordsFromSet,
+    /// The creature types of the cards that the set program selects.
+    SetCreatureTypesFromSet,
+    /// The activated abilities of the selected objects but mana abilities.
+    GrantNonManaActivatedAbilitiesFromSet,
+    /// The activated abilities of the selected objects, each usable once
+    /// each turn.
+    GrantOnceActivatedAbilitiesFromSet,
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 48] = [
+    pub const ALL: [Self; 61] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -116,6 +157,19 @@ impl ContributionKind {
         Self::GrantActivatedAbilitiesFromCraftedExile,
         Self::ProtectionFromMulticolored,
         Self::SetControllerToMonarch,
+        Self::SwitchPowerToughness,
+        Self::ProtectionFromCapturedColor,
+        Self::SourceChosenSubtype,
+        Self::SetChosenBasicLandType,
+        Self::DefinePowerToughnessByValue,
+        Self::DefineCharacteristics,
+        Self::GrantActivatedAbilitiesFromSet,
+        Self::SetBasePowerToughnessToManaValue,
+        Self::SetBasePowerToughnessToCounterCount,
+        Self::GrantKeywordsFromSet,
+        Self::SetCreatureTypesFromSet,
+        Self::GrantNonManaActivatedAbilitiesFromSet,
+        Self::GrantOnceActivatedAbilitiesFromSet,
     ];
 
     #[must_use]
@@ -169,6 +223,19 @@ impl ContributionKind {
             Self::GrantActivatedAbilitiesFromCraftedExile => 46,
             Self::ProtectionFromMulticolored => 47,
             Self::SetControllerToMonarch => 48,
+            Self::SwitchPowerToughness => 49,
+            Self::ProtectionFromCapturedColor => 50,
+            Self::SourceChosenSubtype => 51,
+            Self::SetChosenBasicLandType => 52,
+            Self::DefinePowerToughnessByValue => 53,
+            Self::DefineCharacteristics => 54,
+            Self::GrantActivatedAbilitiesFromSet => 55,
+            Self::SetBasePowerToughnessToManaValue => 56,
+            Self::SetBasePowerToughnessToCounterCount => 57,
+            Self::GrantKeywordsFromSet => 58,
+            Self::SetCreatureTypesFromSet => 59,
+            Self::GrantNonManaActivatedAbilitiesFromSet => 60,
+            Self::GrantOnceActivatedAbilitiesFromSet => 61,
         }
     }
 
@@ -223,6 +290,19 @@ impl ContributionKind {
             46 => Some(Self::GrantActivatedAbilitiesFromCraftedExile),
             47 => Some(Self::ProtectionFromMulticolored),
             48 => Some(Self::SetControllerToMonarch),
+            49 => Some(Self::SwitchPowerToughness),
+            50 => Some(Self::ProtectionFromCapturedColor),
+            51 => Some(Self::SourceChosenSubtype),
+            52 => Some(Self::SetChosenBasicLandType),
+            53 => Some(Self::DefinePowerToughnessByValue),
+            54 => Some(Self::DefineCharacteristics),
+            55 => Some(Self::GrantActivatedAbilitiesFromSet),
+            56 => Some(Self::SetBasePowerToughnessToManaValue),
+            57 => Some(Self::SetBasePowerToughnessToCounterCount),
+            58 => Some(Self::GrantKeywordsFromSet),
+            59 => Some(Self::SetCreatureTypesFromSet),
+            60 => Some(Self::GrantNonManaActivatedAbilitiesFromSet),
+            61 => Some(Self::GrantOnceActivatedAbilitiesFromSet),
             _ => None,
         }
     }
@@ -233,7 +313,8 @@ impl ContributionKind {
             Self::ModifyPowerToughness
             | Self::SetBasePowerToughness
             | Self::ReplaceManaProduction
-            | Self::ReplaceBasicLandMana => &[ValueType::Int, ValueType::Int],
+            | Self::ReplaceBasicLandMana
+            | Self::SourceChosenSubtype => &[ValueType::Int, ValueType::Int],
             Self::ModifyPowerToughnessBySourceCounters
             | Self::ModifyPowerToughnessByOpponentCounters
             | Self::Animate
@@ -259,7 +340,10 @@ impl ContributionKind {
             | Self::Toxic
             | Self::GrantLandTypeLandwalk
             | Self::GrantSnowLandTypeLandwalk
-            | Self::SetBaseToughness => &[ValueType::Int],
+            | Self::SetBaseToughness
+            | Self::SetBasePowerToughnessToCounterCount
+            | Self::GrantKeywordsFromSet
+            | Self::SetCreatureTypesFromSet => &[ValueType::Int],
             Self::SetCreatureType
             | Self::SetSourceChosenColor
             | Self::GrantActivatedAbilitiesFromLandCardsInGraveyards
@@ -271,13 +355,29 @@ impl ContributionKind {
             | Self::CanAttackAsThoughNoDefender
             | Self::ModifyAttachedPowerToughnessSnowLands
             | Self::GrantActivatedAbilitiesFromAllGraveyards
+            | Self::GrantActivatedAbilitiesFromSet
+            | Self::GrantNonManaActivatedAbilitiesFromSet
+            | Self::GrantOnceActivatedAbilitiesFromSet
+            | Self::SetBasePowerToughnessToManaValue
             | Self::GrantActivatedAbilitiesFromLinkedExile
             | Self::GrantActivatedAbilitiesFromCraftedExile
-            | Self::SetControllerToMonarch => &[],
+            | Self::SetControllerToMonarch
+            | Self::SwitchPowerToughness
+            | Self::SetChosenBasicLandType => &[],
             Self::GrantAbility | Self::GrantAbilityInstance => &[ValueType::Int, ValueType::Bool],
             Self::ProtectionFromColor | Self::AnimateNoncreatureArtifactManaValue => {
                 &[ValueType::Int, ValueType::Bool]
             }
+            Self::DefineCharacteristics => &[ValueType::Int; 6],
+            Self::DefinePowerToughnessByValue => &[
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Int,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Int,
+                ValueType::Int,
+            ],
             Self::SetCardName => &[
                 ValueType::Int,
                 ValueType::Int,
@@ -285,6 +385,7 @@ impl ContributionKind {
                 ValueType::Int,
             ],
             Self::ProtectionFromCapturedColors => &[ValueType::Object, ValueType::Int],
+            Self::ProtectionFromCapturedColor => &[ValueType::Color],
             Self::RemoveAllAbilities | Self::ProtectionFromMulticolored => &[ValueType::Bool],
             Self::SetControllerToCapturedPlayer => &[ValueType::Target],
         }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BBD.dwarven-lightsmith-helped";
+case = "The other player assists and pays five of the cost of Lightsmith, and its controller pays only the white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Dwarven Lightsmith"];
+covers = ["702.132a", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { colorless: 5 };
+  card oracle "cb9210eb-f5cb-430d-b893-b1d814117043" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A payment assist B;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment spend colorless;
+  B payment contribute 5;
+  A payment auto;
+}

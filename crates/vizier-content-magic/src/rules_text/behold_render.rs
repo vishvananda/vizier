@@ -35,6 +35,7 @@ pub(super) fn append_prefix(
             subtype,
             or_pay: None,
             grants_flash: true,
+            ..
         },
     ] = ability.additional_costs.as_slice()
     else {

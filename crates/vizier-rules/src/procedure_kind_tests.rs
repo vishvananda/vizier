@@ -24,6 +24,7 @@ fn procedure_tags_and_choice_requirements_are_stable() {
         (Exile::ExileLinkedTarget, 9),
         (Exile::ReturnAtNextEndStep, 10),
         (Exile::ReturnDelayedGroup, 11),
+        (Exile::ExileAndReturnTransformedUnderOwner, 12),
     ] {
         assert_eq!(kind.tag(), tag);
         assert_eq!(Exile::from_operand(i64::from(tag)), Some(kind));
@@ -34,7 +35,8 @@ fn procedure_tags_and_choice_requirements_are_stable() {
     assert_eq!(Hand::from_operand(8), None);
     assert_eq!(Hand::from_operand(10), None);
     assert_eq!(Hand::from_operand(11), None);
-    for invalid in [i64::MIN, -1, 0, 12, 256, 257, i64::MAX] {
+    assert_eq!(Hand::from_operand(12), None);
+    for invalid in [i64::MIN, -1, 0, 13, 256, 257, i64::MAX] {
         assert_eq!(Hand::from_operand(invalid), None);
         assert_eq!(Exile::from_operand(invalid), None);
     }

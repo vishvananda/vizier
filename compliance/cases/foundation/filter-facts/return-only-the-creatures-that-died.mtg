@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.filter_facts.return_only_the_creatures_that_died";
+case = "Thrilling Encore returns the creature that died this turn and leaves the older card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-return-only-the-creatures-that-died"];
+covers = ["400.7", "700.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "2a114ff8-fa7d-41b8-b412-6232fbb68efc" as $encore { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; zone = graveyard; }
+  mana A = { black: 8 };
+}
+
+actions {
+  A cast $murder targeting $giant;
+  A cast $encore hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

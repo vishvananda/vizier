@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BFZ.kor-bladewhirl";
+case = "A non-Ally and an opposing Ally do not rally, then another Ally gives first strike only to the controller creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Kor Bladewhirl"];
+covers = ["603.2", "702.7b", "611.2c", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, white: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "7024d9db-df2e-4eba-9fa0-76ebe3df05a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "8bc7c769-33e0-4482-95fc-b344b772e174" as $ally { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $plain hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $reinf hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $ally;
+  A attack [$atk] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $atk];
+}

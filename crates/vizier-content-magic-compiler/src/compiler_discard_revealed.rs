@@ -1,31 +1,10 @@
 //! Revealed, controller-chosen nonland discard; no card identity recognition.
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr,
+    AbilityKind, AbilitySpec, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr,
     PermanentType,
 };
 use std::collections::BTreeSet;
 use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
-
-pub(super) fn spell() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(
-                crate::TargetSpecPredicate::OpponentPlayer,
-            )],
-            vec![EffectSpec::Primitive(
-                EffectPrimitive::RevealHandAndChooseDiscard {
-                    count: NumberExpr::Constant(1),
-                    player: EffectRecipient::Target,
-                    chooser: EffectRecipient::AbilityController,
-                    excluded_types: vec![PermanentType::Land],
-                },
-            )],
-            None,
-        ),
-        "spell.revealed_nonland_discard",
-        "discard.revealed_nonland",
-    )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if let [EffectSpec::RevealHandSpellDiscard { filter }] = spec.effects.as_slice() {
@@ -234,6 +213,44 @@ pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
 
 #[cfg(test)]
 pub(crate) mod tests {
+    /// The hand is revealed, the caster chooses one of those cards and that
+    /// card is discarded.
+    pub(crate) fn assert_reveals_chooses_and_discards(operations: &[vizier_rules::Operation]) {
+        use vizier_rules::{ActionKind, Operation, ProposalKind};
+        let reveal = operations.iter().position(|operation| {
+            matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Reveal,
+                    ..
+                }
+            )
+        });
+        let choice = operations.iter().position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ObjectSelection,
+                    continuation_slot: Some(0),
+                    ..
+                }
+            )
+        });
+        let discard = operations.iter().position(|operation| {
+            matches!(
+                operation,
+                Operation::ForEach { operations, .. } if matches!(
+                    operations.as_slice(),
+                    [Operation::ProposeEvent { kind: ProposalKind::Discard, .. }]
+                )
+            )
+        });
+        assert!(
+            reveal.is_some() && reveal < choice && choice < discard,
+            "{operations:?}"
+        );
+    }
+
     pub(crate) fn oracle_compositions_compile_and_render_without_losing_discard() {
         let base = "Target opponent reveals their hand. You choose a nonland card from it. That player discards that card.";
         for (name, suffix, keywords) in [
@@ -251,14 +268,7 @@ pub(crate) mod tests {
                 ability.spec.targets[0].predicate,
                 crate::TargetSpecPredicate::OpponentPlayer
             );
-            assert!(ability.program.operations.iter().any(|operation| matches!(
-                operation,
-                vizier_rules::Operation::ApplyAction {
-                    kind: vizier_rules::ActionKind::RevealHandDiscardByChooser,
-                    continuation_slot: Some(0),
-                    ..
-                }
-            )));
+            assert_reveals_chooses_and_discards(&ability.program.operations);
             let linked =
                 crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
             let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();

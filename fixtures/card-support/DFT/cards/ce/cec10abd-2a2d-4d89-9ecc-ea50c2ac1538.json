@@ -6,8 +6,18 @@
     "190",
     "320"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.DFT.boosted-sloop",
+    "set.DFT.boosted-sloop-crew-one",
+    "set.DFT.boosted-sloop-crew-zero",
+    "set.DFT.boosted-sloop-menace",
+    "set.DFT.boosted-sloop-menace-none",
+    "set.DFT.boosted-sloop-menace-one"
+  ]
 }

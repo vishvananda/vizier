@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.batch_optional_damage.declined";
+case = "Declining the damage leaves the entering Devil on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "optional-payment", "entry-trigger", "damage", "sacrifice", "boundary:recipient-root-order"];
+covers = ["118.12", "603.3", "608.2c", "701.17"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "b582e485-c024-47f0-ad6f-b918d32288ba" as $devil { owner = A; zone = hand; }
+}
+actions {
+  A cast $devil hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cancel decision;
+}

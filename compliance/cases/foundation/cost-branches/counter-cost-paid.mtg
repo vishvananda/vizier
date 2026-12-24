@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.cost_branches.counter_cost_paid";
+case = "A counter cost puts its counter on the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "additional-cost"];
+covers = ["601.2f", "601.2h", "122.1a", "118.8"];
+
+state {
+  mana A = { black: 1, colorless: 1 };
+  card oracle "367ec7c5-8c76-4af6-b941-a3a8c2ff67ff" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $payer { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second;
+  }
+}
+
+actions {
+  A cast $spell choosing { sacrifice = $payer; };
+}

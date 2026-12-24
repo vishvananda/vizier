@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.static_guards.control_gained";
+case = "Grixis Grimblade grows when its controller takes a multicolored permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-guards", "persistence:static-guards-control-gained"];
+covers = ["604.1", "613.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "04b1280a-b084-4f65-a3f4-2ba41d6c26fa" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d08af23-9f4a-4097-9abc-3b17475ab744" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spell hold targeting $other;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

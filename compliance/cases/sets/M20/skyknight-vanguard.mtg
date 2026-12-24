@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M20.skyknight-vanguard";
+case = "Skyknight Vanguard creates a tapped and attacking white Soldier when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Skyknight Vanguard"];
+covers = ["603.2", "508.4", "111.1", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9180f77f-c288-4a24-a35d-a16270b3d737" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.su-chi-cave-guard-attack";
+case = "Su-Chi Cave Guard stays untapped when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Su-Chi Cave Guard"];
+covers = ["702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "28264920-9d14-4661-83b8-56f950fbff39" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

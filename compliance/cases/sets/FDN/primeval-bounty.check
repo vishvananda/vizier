@@ -1,0 +1,14 @@
+legal;
+$mem.counter["+1/+1"] = 3;
+$mem.power = 4;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Beast"];
+$created_token_1.counter["+1/+1"] = absent;
+battlefield.objects = [$card, $mem, $m, $land, $theirs, $created_token_1];
+A.life = 23;
+B.life = 18;
+turn.active_player = B;
+stack.objects = [];

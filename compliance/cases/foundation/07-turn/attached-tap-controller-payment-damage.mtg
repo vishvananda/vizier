@@ -1,0 +1,49 @@
+compliance = 5;
+id = "foundation.turn.attached_tap_controller_payment_damage";
+case = "Separate tapped creatures retain their own controller payment decisions";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "aura", "tap", "damage", "optional-payment", "simultaneous-instances", "persistence:attached-tap-controller-payment-damage"];
+covers = ["303.4m", "603.1", "603.2", "603.3", "608.2c", "118.3", "120.3a"];
+
+state {
+  mana A = { black: 3, colorless: 6 };
+  mana B = { colorless: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $declining {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $paying {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $first_tapper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $second_tapper {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "550921f5-ec65-460d-9ada-f2c5a4c4b2c4" as $declined_aura { owner = A; controller = A; zone = hand; }
+  card oracle "550921f5-ec65-460d-9ada-f2c5a4c4b2c4" as $paid_aura { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $declined_aura targeting $declining;
+  A cast $paid_aura targeting $paying;
+  A activate $first_tapper ability printed 1 targeting $declining hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+  A activate $second_tapper ability printed 1 targeting $paying hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B payment auto;
+}

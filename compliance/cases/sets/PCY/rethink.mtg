@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PCY.rethink";
+case = "Rethink asks mana equal to the mana value of the target spell and counters only the unpaid spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Rethink"];
+covers = ["118.12a", "202.3", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 2, colorless: 8 };
+  card oracle "ede61683-fa78-4103-8248-e0e64162ed49" as $c1 { owner = A; zone = hand; }
+  card oracle "ede61683-fa78-4103-8248-e0e64162ed49" as $c2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $giant hold;
+  B pass priority;
+  A cast $c1 targeting $giant;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $bolt1 targeting A hold;
+  B pass priority;
+  A cast $c2 targeting $bolt1;
+  B payment cancel;
+}

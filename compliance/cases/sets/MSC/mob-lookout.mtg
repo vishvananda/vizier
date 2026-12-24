@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.mob-lookout";
+case = "Mob Lookout makes the chosen other creature connive, so that creature gets the counter and Mob Lookout does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Mob Lookout"];
+covers = ["603.6a", "701.50a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "47654b36-b215-4333-aa70-d88d627447e3" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $x;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $top;
+}

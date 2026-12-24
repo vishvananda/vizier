@@ -5,8 +5,16 @@
   "collector_numbers": [
     "58"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.KHM.frostpyre-arcanist",
+    "set.KHM.frostpyre-arcanist-full",
+    "set.KHM.frostpyre-arcanist-full-partner",
+    "set.KHM.frostpyre-arcanist-giant"
+  ]
 }

@@ -101,8 +101,26 @@ pub(super) fn encode(
         match face.kicker_cost {
             None => encoder.u8(0),
             Some(cost) => {
-                encoder.u8(if cost.repeatable { 2 } else { 1 });
+                // Tag 3 is a kicker cost, paid once, with other components.
+                let components = !face.kicker_additional_costs.is_empty();
+                encoder.u8(match (cost.repeatable, components) {
+                    // Tag 4 is two kicker costs, each paid at most once.
+                    _ if cost.second.is_some() => 4,
+                    (_, true) => 3,
+                    (true, false) => 2,
+                    (false, false) => 1,
+                });
                 encode_id(encoder, cost.mana_cost);
+                if let Some(second) = cost.second {
+                    encode_id(encoder, second);
+                }
+                if components {
+                    super::encode_vec(
+                        encoder,
+                        &face.kicker_additional_costs,
+                        super::additional_cost::encode,
+                    )?;
+                }
             }
         }
     }
@@ -196,6 +214,7 @@ pub(super) fn decode(
     cards: &[CardDefinition],
     split_keywords: [Option<crate::KeywordAbilityId>; 2],
 ) -> Result<FaceDefinition, ArtifactError> {
+    let mut kicker_additional_costs = Vec::new();
     let mut face = FaceDefinition {
         gift: None,
         id: decode_id(decoder)?,
@@ -206,10 +225,18 @@ pub(super) fn decode(
         kicker_cost: if features.kicker() {
             match decoder.u8()? {
                 0 => None,
-                tag @ (1 | 2) => Some(crate::KickerCost {
-                    mana_cost: decode_id(decoder)?,
-                    repeatable: tag == 2,
-                }),
+                tag @ (1..=4) => {
+                    let mana_cost = decode_id(decoder)?;
+                    let cost = crate::KickerCost {
+                        mana_cost,
+                        repeatable: tag == 2,
+                        second: (tag == 4).then(|| decode_id(decoder)).transpose()?,
+                    };
+                    if tag == 3 {
+                        kicker_additional_costs = decoder.vec(super::additional_cost::decode)?;
+                    }
+                    Some(cost)
+                }
                 tag => {
                     return Err(ArtifactError::UnknownTag {
                         kind: "kicker_cost",
@@ -220,6 +247,7 @@ pub(super) fn decode(
         } else {
             None
         },
+        kicker_additional_costs,
         bestow_cost: if features.bestow() {
             decoder.option(decode_id)?
         } else {
@@ -237,6 +265,7 @@ pub(super) fn decode(
         spectacle_ordinal: None,
         escape: None,
         harmonize_cost: None,
+        flashback_additional_costs: Vec::new(),
         flashback_cost: if features.flashback() {
             decoder.option(decode_id)?
         } else {
@@ -356,6 +385,21 @@ pub(super) fn validate_faces(catalog: &super::DefinitionCatalog) -> Result<(), A
         super::validate_additional_costs(catalog, &face.evoke_additional_costs)?;
         if let Some(cost) = face.kicker_cost {
             require_id(cost.mana_cost, &catalog.costs)?;
+            if let Some(second) = cost.second {
+                if cost.repeatable {
+                    return Err(ArtifactError::InvalidReference);
+                }
+                require_id(second, &catalog.costs)?;
+            }
+        }
+        super::validate_additional_costs(catalog, &face.kicker_additional_costs)?;
+        // Components belong to a kicker cost that is paid once.
+        if !face.kicker_additional_costs.is_empty()
+            && face
+                .kicker_cost
+                .is_none_or(|cost| cost.repeatable || cost.second.is_some())
+        {
+            return Err(ArtifactError::InvalidReference);
         }
         if let Some(cost) = face.bestow_cost {
             require_id(cost, &catalog.costs)?;
@@ -414,6 +458,8 @@ pub(super) fn validate_faces(catalog: &super::DefinitionCatalog) -> Result<(), A
         if let Some(cost) = face.flashback_cost {
             require_id(cost, &catalog.costs)?;
         }
+        super::validate_additional_costs(catalog, &face.flashback_additional_costs)?;
+        validate_flashback_costs(&face.flashback_additional_costs, face)?;
         if let Some(suspend) = face.suspend {
             require_id(suspend.cost, &catalog.costs)?;
         }
@@ -426,4 +472,19 @@ pub(super) fn validate_faces(catalog: &super::DefinitionCatalog) -> Result<(), A
         }
     }
     Ok(())
+}
+
+/// Parts other than mana belong to a flashback cost, and several of them must
+/// form a list that one payment takes.
+fn validate_flashback_costs(
+    costs: &[crate::AdditionalCostDefinition],
+    face: &FaceDefinition,
+) -> Result<(), ArtifactError> {
+    if costs.is_empty()
+        || face.flashback_cost.is_some() && (costs.len() == 1 || crate::cost_list_payable(costs))
+    {
+        Ok(())
+    } else {
+        Err(ArtifactError::InvalidReference)
+    }
 }

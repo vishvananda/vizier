@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EMA.sengir-autocrat-tokens";
+case = "Sengir Autocrat creates exactly three black zero-one Serf creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Sengir Autocrat"];
+covers = ["603.6a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0561043a-3896-4bb1-8ff5-ee674ddfea2a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

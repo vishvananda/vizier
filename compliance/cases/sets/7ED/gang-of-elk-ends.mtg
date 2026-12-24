@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.7ED.gang-of-elk-ends";
+case = "Gang of Elk survives its two blockers with the bonus, and the bonus is gone on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Gang of Elk"];
+covers = ["510.1c", "514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b99d6d51-3ead-4b81-8e0c-f458619ebb24" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$subject] at B hold;
+  B block [$first -> $subject, $second -> $subject];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A assign combat_damage from $subject = [$first: 5, $second: 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

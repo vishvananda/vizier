@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOC.vivien-s-talent-land";
+case = "The granted +1 takes a land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Vivien's Talent"];
+covers = ["606.3", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "968f0edb-b81f-465a-84b2-f077af61e51b" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+  A cast $card targeting $pw;
+  A activate $pw ability printed 4;
+  A choose for $pw choice 0 = $land;
+}

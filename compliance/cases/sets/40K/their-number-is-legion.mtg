@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.their-number-is-legion";
+case = "Cast from hand and then from the graveyard, it makes tapped Necron Warriors, gains life for each own artifact, and exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Their Number Is Legion"];
+covers = ["608.2c", "119.3", "601.3", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 8, colorless: 3 };
+  mana B = {};
+  card oracle "8cd45064-2ad9-4247-902e-aefaf3bc1a43" as $card { owner = A; zone = hand; }
+  card oracle "8cd45064-2ad9-4247-902e-aefaf3bc1a43" as $again { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A cast $again choosing { variable x = 1; };
+}

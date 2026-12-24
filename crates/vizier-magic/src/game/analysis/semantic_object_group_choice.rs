@@ -302,8 +302,10 @@ fn inspected_library(
     }
     let visible = super::object_choice::visible_library_cards(context)?;
     let query = engine.rules_query();
-    let mut inspected = Vec::with_capacity(candidates.len());
-    for object in candidates {
+    let earlier =
+        crate::game::resolution_evaluation::object_selection::earlier_library_picks(engine, object);
+    let mut inspected = Vec::with_capacity(candidates.len() + earlier.len());
+    for object in candidates.iter().chain(&earlier) {
         let state = query
             .object(*object)
             .ok_or(SimulationError::IncompleteKnowledge)?;
@@ -312,7 +314,15 @@ fn inspected_library(
             .regions
             .get(state.location.region)
             .ok_or(SimulationError::IncompleteKnowledge)?;
-        if region.kind != ZoneKind::Library || region.scope != RegionScope::Player(owner) {
+        if region.scope != RegionScope::Player(owner) {
+            return Err(SimulationError::InvalidObservation);
+        }
+        // A search of several zones also offers cards that the searcher sees
+        // in their own zones; only the library cards are inspected.
+        if matches!(region.kind, ZoneKind::Graveyard | ZoneKind::Hand) {
+            continue;
+        }
+        if region.kind != ZoneKind::Library {
             return Err(SimulationError::InvalidObservation);
         }
         let handle = context.bound_object(*object)?;
@@ -341,6 +351,7 @@ fn inspected_library(
             definition,
             owner,
             depth,
+            perpetual: Vec::new(),
         });
     }
     inspected.sort_unstable_by_key(|card| card.handle);
@@ -417,18 +428,33 @@ pub(super) fn bound_prior(
     }
     let query = engine.rules_query();
     let bind = |object| represented_handle(&query, context, object);
+    // Players who choose cards in their own hands for one later instruction
+    // do not show them before it (rule 101.4a).
+    let waiting = cursor
+        .evaluation
+        .as_ref()
+        .filter(|_| crate::game::resolution_evaluation::players_selection::pending(engine));
     cursor
         .object_group_selections
         .iter()
         .zip(players)
         .filter(|(selection, player)| {
-            cursor.evaluation.is_some()
-                || !crate::game::multiplayer_group_history::concealed_hand_choice(
+            if let Some(evaluation) = waiting {
+                !crate::game::resolution_evaluation::players_selection::concealed(
                     engine,
+                    evaluation,
                     context.view.viewer,
                     *player,
-                    &selection.choice,
                 )
+            } else {
+                cursor.evaluation.is_some()
+                    || !crate::game::multiplayer_group_history::concealed_hand_choice(
+                        engine,
+                        context.view.viewer,
+                        *player,
+                        &selection.choice,
+                    )
+            }
         })
         .map(|(selection, decision_player)| {
             let choice = &selection.choice;

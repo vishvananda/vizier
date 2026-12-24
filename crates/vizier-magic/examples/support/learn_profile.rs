@@ -246,16 +246,16 @@ pub fn load(pack: &CardPack, path: &str) -> Result<vizier_magic::MagicEngine, Bo
     })
 }
 
-/// The cardpack a run plays with: `pinned`, unless `VIZIER_LEARN_PACK`
-/// names another, so a position kept from another match's cardpack (an
-/// adventure diagnostic's, say) can be searched again.
+/// The cardpack a run plays with: the supported playtest pack, unless
+/// `VIZIER_LEARN_PACK` names another, so a position kept from another
+/// match's cardpack (an adventure diagnostic's, say) can be searched again.
 ///
 /// # Errors
 /// Reports a pack that does not read or decode.
-pub fn pack(pinned: &[u8]) -> Result<CardPack, Box<dyn Error>> {
+pub fn pack() -> Result<CardPack, Box<dyn Error>> {
     Ok(match std::env::var_os("VIZIER_LEARN_PACK") {
-        Some(path) => CardPack::from_artifact(&std::fs::read(path)?)?,
-        None => CardPack::from_artifact(pinned)?,
+        Some(path) => CardPack::load(std::path::Path::new(&path), None)?,
+        None => CardPack::supported_playtest()?,
     })
 }
 

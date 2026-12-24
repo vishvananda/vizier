@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TMT.does-machines";
+case = "Does Machines loots by mill two, draw two, discard two, returns two artifact cards at level 2, and at level 3 makes your noncreature artifact a Robot with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Does Machines"];
+covers = ["716.2a", "603.6a", "701.17a", "122.1a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 6 };
+  mana B = {};
+  card oracle "df54b79d-f31d-4582-86c0-1d34ec77be0f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $old { owner = A; zone = graveyard; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $m2; card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $m1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $junk;
+  A choose for $card choice 0 = $d1;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$m1, $m2];
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 4;
+  A attack [] at B;
+  A choose for $card choice 0 = $art;
+  A pass priority;
+  B pass priority;
+}

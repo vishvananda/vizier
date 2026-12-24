@@ -1,0 +1,9 @@
+legal;
+$maker.tapped = true;
+$drawer.tapped = true;
+$mana.tapped = true;
+$draw.zone = A.hand;
+$below.zone = A.library;
+A.cards_drawn = 1;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 1;

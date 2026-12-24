@@ -7,8 +7,15 @@
     "356",
     "385"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.additional_combat",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.MKM.anzrag-the-quake-mole",
+    "set.MKM.anzrag-the-quake-mole-blocked",
+    "set.MKM.anzrag-the-quake-mole-unblocked"
+  ]
 }

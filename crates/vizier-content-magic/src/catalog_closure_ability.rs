@@ -20,6 +20,7 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         variable_mana_life_gain_bound: _,
         variable_maximum: _,
         trigger,
+        trigger_rule: _,
         resolution_payment,
         resolution_sacrifice: _,
         resolution_object_choice: _,
@@ -38,6 +39,7 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         named_conjure_definition,
         mechanic: _,
         programs,
+        display: _,
     } = value;
     match owner {
         AbilityOwner::Face(id) => add(DefinitionRow::Face(*id)),
@@ -49,8 +51,9 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
         resolution,
         replacement,
         continuous,
+        event_body,
     } = programs;
-    for id in [*condition, *cost, *resolution, *replacement]
+    for id in [*condition, *cost, *resolution, *replacement, *event_body]
         .into_iter()
         .flatten()
         .chain(continuous.iter().copied())
@@ -59,6 +62,9 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
     }
     for entry in static_contributions {
         add(DefinitionRow::Program(entry.program));
+        if let Some(value) = entry.value {
+            add(DefinitionRow::Program(value.program));
+        }
     }
     for definition in [emblem_definition, named_conjure_definition]
         .into_iter()
@@ -71,6 +77,9 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
     }
     if let Some(id) = activation.as_ref().and_then(|a| a.mana_cost) {
         add(DefinitionRow::Cost(id));
+    }
+    if let Some(adjustment) = activation.as_ref().and_then(|a| a.cost_adjustment) {
+        add(DefinitionRow::Program(adjustment.program));
     }
     if let Some(increase) = target_count_cost_increase {
         add(DefinitionRow::Cost(increase.cost));
@@ -99,7 +108,11 @@ pub(super) fn ability(value: &AbilityDefinition, add: &mut impl FnMut(Definition
 
 fn modes(value: &ModeChoiceDefinition, add: &mut impl FnMut(DefinitionRow)) {
     let ModeChoiceDefinition {
+        chooser: _,
+        branch,
+        unchosen: _,
         commander_both: _,
+        maximum_condition,
         allow_repetition: _,
         spree_costs,
         cleave,
@@ -123,6 +136,22 @@ fn modes(value: &ModeChoiceDefinition, add: &mut impl FnMut(DefinitionRow)) {
         .flatten(),
     ) {
         add(DefinitionRow::Cost(id));
+    }
+    match branch {
+        Some(crate::CastingBranch::AdditionalCost(cost)) => {
+            add(DefinitionRow::Cost(cost.mana_cost));
+        }
+        Some(
+            crate::CastingBranch::Kicker
+            | crate::CastingBranch::Gift
+            | crate::CastingBranch::Teamwork
+            | crate::CastingBranch::TeamworkBoth
+            | crate::CastingBranch::KickerModes,
+        )
+        | None => {}
+    }
+    if let Some(program) = maximum_condition.and_then(|count| count.test.program()) {
+        add(DefinitionRow::Program(program));
     }
     for mode in modes {
         add(DefinitionRow::Program(mode.program));
@@ -150,6 +179,7 @@ fn capture_cost(value: TriggerCapture, add: &mut impl FnMut(DefinitionRow)) {
         | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
         | TriggerCapture::DamagedBySourceThisTurnDied
         | TriggerCapture::LifeLost
+        | TriggerCapture::LifeGained
         | TriggerCapture::DefendingPlayer
         | TriggerCapture::GiftRecipient
         | TriggerCapture::SpellManaSpent
@@ -162,6 +192,11 @@ fn capture_cost(value: TriggerCapture, add: &mut impl FnMut(DefinitionRow)) {
         | TriggerCapture::DamageRecipientObject
         | TriggerCapture::StepAttachedObject
         | TriggerCapture::BattlefieldEntryActor
+        | TriggerCapture::DrawingPlayer
+        | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardingPlayer
+        | TriggerCapture::EventMembers
+        | TriggerCapture::BlockPairMembers
         | TriggerCapture::SpellCaster
         | TriggerCapture::SquadPayments(crate::SquadCost::ExileGraveyard(_)) => {}
     }
@@ -187,11 +222,17 @@ fn payment_cost(value: &ResolutionPaymentCost, add: &mut impl FnMut(DefinitionRo
             counter: _,
             life: _,
         } => add(DefinitionRow::Cost(*id)),
+        ResolutionPaymentCost::CostList { mana, parts: _ } => {
+            if let Some(mana) = mana {
+                add(DefinitionRow::Cost(*mana));
+            }
+        }
         ResolutionPaymentCost::CollectEvidence {
             minimum_mana_value: _,
             reflexive_ordinal: _,
         }
         | ResolutionPaymentCost::AnyAmount
+        | ResolutionPaymentCost::AnyLife { .. }
         | ResolutionPaymentCost::DynamicGeneric(_)
         | ResolutionPaymentCost::PlayerCounters { .. }
         | ResolutionPaymentCost::SourceCounters {
@@ -207,6 +248,13 @@ fn payment_cost(value: &ResolutionPaymentCost, add: &mut impl FnMut(DefinitionRo
             exact_source_counter: _,
             mandatory: _,
         }
+        | ResolutionPaymentCost::MoveSelectedCards {
+            zone: _,
+            owner: _,
+            object: _,
+            count: _,
+            destination: _,
+        }
         | ResolutionPaymentCost::PerSourceCounterLife {
             amount: _,
             counter: _,
@@ -218,6 +266,7 @@ fn payment_cost(value: &ResolutionPaymentCost, add: &mut impl FnMut(DefinitionRo
         }
         | ResolutionPaymentCost::DiscardCards { count: _ }
         | ResolutionPaymentCost::MillCards { count: _ }
+        | ResolutionPaymentCost::FixedPlayerCounters { .. }
         | ResolutionPaymentCost::Life { amount: _ }
         | ResolutionPaymentCost::AnteTopCardOfLibrary => {}
     }

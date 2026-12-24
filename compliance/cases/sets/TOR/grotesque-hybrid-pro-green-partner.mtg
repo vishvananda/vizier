@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TOR.grotesque-hybrid-pro-green-partner";
+case = "After the discard, a blue creature with flying can block Grotesque Hybrid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Grotesque Hybrid"];
+covers = ["602.2b", "509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "c37e69a7-5596-4dce-a3c9-41f899e05f24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "241ec1fc-cc50-468e-8ee3-f95a82a3e07b" as $recluse { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $discard { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $discard; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$envoy -> $card];
+}

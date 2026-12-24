@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.IKO.ketria-crystal";
+case = "Ketria Crystal is cycled for a card and three copies on the battlefield make its three colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Ketria Crystal"];
+covers = ["702.29a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3ee5d7b6-0263-4239-a5fb-de1e1a220c55" as $cyc { owner = A; zone = hand; }
+  card oracle "3ee5d7b6-0263-4239-a5fb-de1e1a220c55" as $c0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ee5d7b6-0263-4239-a5fb-de1e1a220c55" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ee5d7b6-0263-4239-a5fb-de1e1a220c55" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $g { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $cyc ability printed 2;
+  A cast $g targeting B;
+  A cast $u;
+  A cast $r targeting B;
+}

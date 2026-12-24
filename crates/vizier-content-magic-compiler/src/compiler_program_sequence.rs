@@ -39,6 +39,17 @@ pub(super) fn sequence_with(
 }
 
 pub(crate) fn bind(primary: &mut Program, branch: Program) -> Option<Vec<Operation>> {
+    bind_placed(primary, branch, &BTreeMap::new())
+}
+
+/// `bind`, with the register of the primary program already chosen for some
+/// parameters of the branch. `placed` is keyed by the branch register. The
+/// other parameters bind by their order among parameters of one type.
+pub(crate) fn bind_placed(
+    primary: &mut Program,
+    branch: Program,
+    placed: &BTreeMap<u16, Register>,
+) -> Option<Vec<Operation>> {
     let occupied = continuation_slots(&primary.operations);
     let incoming = continuation_slots(&branch.operations);
     let slot_offset = if occupied.is_disjoint(&incoming) {
@@ -51,6 +62,10 @@ pub(crate) fn bind(primary: &mut Program, branch: Program) -> Option<Vec<Operati
     let mut next = crate::compiler::spell_cantrip::next_register_index(primary)?;
     let mut bindings = BTreeMap::new();
     for parameter in &branch.parameters {
+        if let Some(value) = placed.get(&parameter.index) {
+            bindings.insert(parameter.index, *value);
+            continue;
+        }
         let ordinal = branch
             .parameters
             .iter()

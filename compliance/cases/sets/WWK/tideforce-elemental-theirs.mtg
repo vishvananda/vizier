@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WWK.tideforce-elemental-theirs";
+case = "A land of the opponent that enters does not untap the Elemental";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Tideforce Elemental"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "bda87ca2-91d0-48fa-bb82-a3396f0438ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $foe;
+  A choose for $card choice 0 = tap;
+  B play $bland;
+  B cast $thopter;
+}

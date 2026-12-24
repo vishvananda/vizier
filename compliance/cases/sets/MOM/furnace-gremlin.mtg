@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.furnace-gremlin";
+case = "Two activations give +2/+0 and the death makes an Incubator with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Furnace Gremlin"];
+covers = ["611.2a", "603.10a", "701.53a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "bcbef58b-0c16-40f2-9b5c-14dfcc00f5e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A cast $bolt targeting $card;
+}

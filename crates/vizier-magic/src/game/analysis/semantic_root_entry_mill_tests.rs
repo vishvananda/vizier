@@ -2,14 +2,37 @@
 use super::library_inspection::{answer, assert_parity, graph_and_bindings, independent};
 use super::projected_view;
 use crate::game::test_support::Driver;
-use crate::state::ZoneKind;
+use crate::state::{DecisionValue, ZoneKind};
 use crate::{
     CardPack, HypotheticalPosition, MagicCommand, MagicEngine, MagicOutcome, PuzzleCard,
     PuzzleSetup,
 };
 use vizier_core::{MatchId, PlayerId};
 
-fn pending(hidden_twin: bool) -> MagicEngine {
+/// Answers the offer to put a land card on top of the library.
+fn answer_offer(engine: &mut MagicEngine, driver: &mut Driver, accept: bool) {
+    let offer = engine.pending_value_decision().expect("recovery offer");
+    let mut meta = driver.meta(engine, PlayerId(1));
+    meta.command_id = engine.pending_command_id().expect("resolution command");
+    let outcome = engine.submit(
+        meta,
+        MagicCommand::ChooseValue {
+            decision_id: offer.id,
+            decision_revision: offer.expected_revision,
+            value: DecisionValue::Bool(accept),
+        },
+    );
+    assert!(
+        matches!(
+            outcome,
+            MagicOutcome::Committed(_) | MagicOutcome::SuspendedObjectGroup(_)
+        ),
+        "{outcome:?}"
+    );
+}
+
+/// The trigger waits for the offer to recover a land card.
+fn offered(hidden_twin: bool) -> (MagicEngine, Driver) {
     let source = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../fixtures/cards/entry-mill-recovery.jsonl"
@@ -59,19 +82,14 @@ fn pending(hidden_twin: bool) -> MagicEngine {
         MagicCommand::CastSpell { object: source },
     );
     for _ in 0..8 {
-        if engine.pending_object_group_decision().is_some() {
-            assert_eq!(
+        if engine.pending_value_decision().is_some() {
+            let zone = |zone| {
                 engine
-                    .objects_in(engine.location(ZoneKind::Library, Some(PlayerId(1))))
-                    .len(),
-                1
-            );
-            assert_eq!(
-                engine
-                    .objects_in(engine.location(ZoneKind::Graveyard, Some(PlayerId(1))))
-                    .len(),
-                4
-            );
+                    .objects_in(engine.location(zone, Some(PlayerId(1))))
+                    .len()
+            };
+            assert_eq!(zone(ZoneKind::Library), 1);
+            assert_eq!(zone(ZoneKind::Graveyard), 4);
             let restored = MagicEngine::from_serialization_record(
                 engine.card_pack().clone(),
                 engine.serialization_record(),
@@ -81,18 +99,24 @@ fn pending(hidden_twin: bool) -> MagicEngine {
                 restored.serialization_record(),
                 engine.serialization_record()
             );
-            return engine;
+            return (engine, driver);
         }
         let outcome = driver.pass_holder(&mut engine);
         assert!(
             matches!(
                 outcome,
-                MagicOutcome::Committed(_) | MagicOutcome::SuspendedObjectGroup(_)
+                MagicOutcome::Committed(_) | MagicOutcome::SuspendedValueChoice(_)
             ),
             "{outcome:?}"
         );
     }
     panic!("recovering mill did not suspend");
+}
+
+fn pending(hidden_twin: bool) -> MagicEngine {
+    let (mut engine, mut driver) = offered(hidden_twin);
+    answer_offer(&mut engine, &mut driver, true);
+    engine
 }
 
 pub(super) fn entry_mill_choice_roots_preserve_new_old_and_decline() {
@@ -105,7 +129,7 @@ pub(super) fn entry_mill_choice_roots_preserve_new_old_and_decline() {
         "unmilled cards remain private"
     );
     let choice = graph.pending_object_group.as_ref().expect("land choice");
-    assert_eq!((choice.minimum, choice.maximum), (0, 1));
+    assert_eq!((choice.minimum, choice.maximum), (1, 1));
     assert_eq!(choice.candidates.len(), 2, "old and newly milled lands");
     assert!(choice.inspected.is_empty());
     assert!(graph.visible_library.is_empty());
@@ -118,12 +142,7 @@ pub(super) fn entry_mill_choice_roots_preserve_new_old_and_decline() {
         native.pending_answers(64).unwrap(),
         root.pending_answers(64).unwrap()
     );
-    for selected in [
-        vec![],
-        vec![choice.candidates[0]],
-        vec![choice.candidates[1]],
-    ] {
-        let recovered = usize::from(!selected.is_empty());
+    for selected in [vec![choice.candidates[0]], vec![choice.candidates[1]]] {
         let actual = answer(&native, &graph, selected.clone());
         let rebuilt = answer(&root, &graph, selected);
         assert_parity(&actual, &rebuilt);
@@ -136,7 +155,7 @@ pub(super) fn entry_mill_choice_roots_preserve_new_old_and_decline() {
                         .location(ZoneKind::Library, Some(PlayerId(1)))
                 )
                 .len(),
-            1 + recovered
+            2
         );
         assert_eq!(
             rebuilt
@@ -147,10 +166,20 @@ pub(super) fn entry_mill_choice_roots_preserve_new_old_and_decline() {
                         .location(ZoneKind::Graveyard, Some(PlayerId(1)))
                 )
                 .len(),
-            4 - recovered
+            3
         );
         assert!(rebuilt.engine.stack_objects().is_empty());
         projected_view(&rebuilt.engine, PlayerId(1));
         projected_view(&rebuilt.engine, PlayerId(2));
     }
+    let (mut declined, mut driver) = offered(false);
+    answer_offer(&mut declined, &mut driver, false);
+    assert!(declined.pending_object_group_decision().is_none());
+    assert!(declined.stack_objects().is_empty());
+    assert_eq!(
+        declined
+            .objects_in(declined.location(ZoneKind::Graveyard, Some(PlayerId(1))))
+            .len(),
+        4
+    );
 }

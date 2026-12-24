@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.mistrise-village-mountain";
+case = "With a Mountain Mistrise Village enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Mistrise Village"];
+covers = ["614.1c", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "339f5334-b65a-445a-a016-20e997e0b4bb" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A cast $wiz;
+}

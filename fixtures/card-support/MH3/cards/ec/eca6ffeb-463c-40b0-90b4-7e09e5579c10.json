@@ -5,8 +5,16 @@
   "collector_numbers": [
     "165"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.MH3.path-of-annihilation",
+    "set.MH3.path-of-annihilation-not-yours",
+    "set.MH3.path-of-annihilation-not-yours-partner",
+    "set.MH3.path-of-annihilation-other-creature"
+  ]
 }

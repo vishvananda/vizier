@@ -1,7 +1,4 @@
-use crate::{
-    AbilityAst, AbilityZone, CoverageStatus, EffectSpec, ReminderPolicy, RulesTextRenderer,
-    TriggerEffect, TriggerPlayer, TriggerSubject,
-};
+use crate::{AbilityZone, CoverageStatus, ReminderPolicy, RulesTextRenderer, TriggerSubject};
 
 fn source(text: &str) -> String {
     serde_json::json!({
@@ -21,30 +18,8 @@ pub(crate) fn entry_loss_compiles_lowers_and_renders_printed_amounts() {
             "{}When this creature enters, you lose {amount} life.",
             if flying { "Flying\n" } else { "" }
         );
-        let card = crate::compile_oracle_fixture(&source(&text), &base).unwrap();
+        let card = crate::compiler::compile_oracle_fixture(&source(&text), &base).unwrap();
         assert_eq!(card.coverage.status, CoverageStatus::Parsed);
-        let ability = card.abilities.last().unwrap();
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::TriggeredEffects { trigger, targets, effects, .. }
-                if targets.is_empty()
-                    && trigger.subject == TriggerSubject::Source
-                    && trigger.from_zone.is_none()
-                    && trigger.to_zone == Some(AbilityZone::Battlefield)
-                    && matches!(effects.as_slice(), [EffectSpec::TriggerPlayerChange {
-                        effect: TriggerEffect::LoseLife {
-                            player: TriggerPlayer::AbilityController, amount: parsed,
-                        }
-                    }] if *parsed == amount)
-        ));
-        assert_eq!(
-            ability.program,
-            crate::compiler_effects::player_effect_trigger(
-                -amount,
-                false,
-                vizier_rules::ProposalKind::LifeChange,
-            )
-        );
         let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         let report =

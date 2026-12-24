@@ -1,0 +1,9 @@
+legal;
+B.life = 18;
+$l1.zone = battlefield;
+$l2.zone = battlefield;
+$created_token_1.subtypes = ["Tyranid", "Warrior"];
+$created_token_1.colors = [green];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+battlefield.objects = [$l1, $l2, $bear, $created_token_1];

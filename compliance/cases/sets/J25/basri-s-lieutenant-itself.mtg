@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.basri-s-lieutenant-itself";
+case = "The counter goes on the chosen creature and the Lieutenant with a counter leaves a Knight when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Basri's Lieutenant"];
+covers = ["603.10a", "122.1a", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "57d0c688-6206-4c83-9fcb-27fd29e2a9ed" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A cast $m1 targeting $card;
+}

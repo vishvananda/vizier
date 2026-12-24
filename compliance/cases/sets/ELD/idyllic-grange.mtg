@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ELD.idyllic-grange";
+case = "Idyllic Grange enters untapped with three other Plains, puts one counter on a creature of its controller and makes white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Idyllic Grange"];
+covers = ["614.1d", "603.6a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23d349a0-e441-40b8-b634-13e61440a7c8" as $card { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $chap { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = $ally;
+  A pass priority; B pass priority;
+  A cast $chap hold;
+  A payment activate $card;
+  A payment commit;
+  A pass priority; B pass priority;
+}

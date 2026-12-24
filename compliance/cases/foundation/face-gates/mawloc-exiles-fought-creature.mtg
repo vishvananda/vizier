@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.face_gates.mawloc_exiles_fought_creature";
+case = "The creature that Mawloc fights is exiled instead of dying, and Mawloc survives with its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "face-gates", "triggered-replacement"];
+covers = ["614.1a", "614.6", "701.14a", "702.156a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  card oracle "e5d928dc-b465-4cf7-ab11-d5bd3328f8e7" as $mawloc { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $mawloc choosing { variable x = 2; };
+  A choose for $mawloc choice 0 = [$bears];
+  A pass priority;
+  B pass priority;
+}

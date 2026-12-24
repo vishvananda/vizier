@@ -5,8 +5,15 @@
   "collector_numbers": [
     "132"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.NEC.spearbreaker-behemoth",
+    "set.NEC.spearbreaker-behemoth-enough",
+    "set.NEC.spearbreaker-behemoth-small"
+  ]
 }

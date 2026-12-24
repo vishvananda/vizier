@@ -19,7 +19,8 @@ state {
   card "Terror" as $terror { owner = B; zone = hand; }
   card "Mountain" as $a_draw { owner = A; zone = library; }
   card "Mountain" as $b_draw { owner = B; zone = library; }
-  mana B = { black: 2 };
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

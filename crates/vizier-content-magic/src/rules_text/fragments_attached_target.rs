@@ -21,7 +21,9 @@ pub(super) fn attached_aura_target<'a>(
                     matches!(
                         mechanic.external_id.as_str(),
                         "attachment.aura" | "attachment.aura_graveyard_card"
-                    )
+                    ) || (mechanic.external_id == "oracle.enchant"
+                        && ability.kind == crate::AbilityKind::Spell
+                        && ability.traits.contains(&crate::AbilityTrait::AuraSpell))
                 })
         })
         .ok_or(RulesTextErrorKind::InvalidProgramShape(

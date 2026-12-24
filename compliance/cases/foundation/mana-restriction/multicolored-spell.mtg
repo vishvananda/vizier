@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_restriction.multicolored_spell";
+case = "Pillar of the Paruns mana casts a multicolored spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "mana-restriction"];
+covers = ["106.6", "601.2h", "105.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00abb43b-550f-42d2-9049-61ac56ff5d8d" as $spell { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $source ability printed 1 producing red;
+  A cast $spell hold;
+}

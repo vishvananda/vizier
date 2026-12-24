@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TLE.many-partings";
+case = "Many Partings takes a basic land card into the hand, shuffles, and creates one Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Many Partings"];
+covers = ["701.23a", "701.20a", "701.24a", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "92ea750e-62b7-4422-a527-ddf435759d08" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nonland;
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+}

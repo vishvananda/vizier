@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NEM.mind-swords";
+case = "With a Swamp the caster sacrifices a creature instead of paying, and each player exiles two cards from hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Mind Swords"];
+covers = ["118.9", "601.2b", "406.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "4af20f8c-2ba0-49d5-a64e-d3668cec30cd" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b1 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2 { owner = B; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b3 { owner = B; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; sacrifice = $fodder; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$a1, $a2];
+  B choose for $card choice 0 = [$b1, $b2];
+}

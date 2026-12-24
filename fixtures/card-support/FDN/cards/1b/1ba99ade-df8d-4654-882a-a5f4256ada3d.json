@@ -5,8 +5,15 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_threshold.giant",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.FDN.grappling-kraken",
+    "set.FDN.grappling-kraken-own",
+    "set.FDN.grappling-kraken-theirs"
+  ]
 }

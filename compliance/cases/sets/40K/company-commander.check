@@ -1,0 +1,9 @@
+legal;
+$cc.zone = battlefield;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+battlefield.objects = [$cc, $created_token_1, $created_token_2];

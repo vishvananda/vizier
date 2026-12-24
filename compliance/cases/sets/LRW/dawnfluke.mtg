@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.dawnfluke";
+case = "Dawnfluke flashed in for its evoke cost prevents 3 of the 4 damage from two Shocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Dawnfluke"];
+covers = ["702.8a", "702.74a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+  card oracle "9ca9168f-54cb-4091-b80c-7c264773c1a2" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [2, 1];
+  A choose for $card choice 0 = A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $s2 targeting A;
+}

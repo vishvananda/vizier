@@ -69,11 +69,9 @@ pub(crate) fn generic_compositions_round_trip_and_reject_other_subjects() {
         );
     }
     let ruleset = default_ruleset().expect("ruleset");
-    for text in [
-        "Enchant land\nWhenever enchanted land becomes untapped, its controller loses 2 life.",
-        "Enchant land\nWhenever enchanted land becomes tapped, its owner loses 2 life.",
-        "Enchant creature\nEquipped creature is an enchantment and loses all other card types.",
-    ] {
+    {
+        let text =
+            "Enchant creature\nEquipped creature is an enchantment and loses all other card types.";
         let source = serde_json::json!({
             "oracle_id": "00000000-0000-4000-8000-00000000af04",
             "name": "Generic Unsupported Attachment Clause",
@@ -83,4 +81,16 @@ pub(crate) fn generic_compositions_round_trip_and_reject_other_subjects() {
         .to_string();
         assert!(compile_json_line(&source, &ruleset).is_err(), "{text}");
     }
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000af04",
+        "name": "Generic Owner Attachment Clause",
+        "layout": "normal", "type_line": "Enchantment — Aura",
+        "oracle_text": "Enchant land\nWhenever enchanted land becomes tapped, its owner loses 2 life.",
+        "keywords": ["Enchant"]
+    }).to_string();
+    let card = compile_json_line(&source, &ruleset).unwrap();
+    let program = &card.abilities[1].program;
+    assert!(program.operations.iter().any(|op| matches!(op,
+        vizier_rules::Operation::Query { kind: vizier_rules::QueryKind::ObjectOwner, inputs, .. }
+            if inputs == &[program.parameters[0]])));
 }

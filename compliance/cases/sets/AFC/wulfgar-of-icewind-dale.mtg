@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFC.wulfgar-of-icewind-dale";
+case = "Melee and exalted each trigger twice for an attacking Wulfgar, and an enters trigger happens once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Wulfgar of Icewind Dale"];
+covers = ["702.121a", "702.83a", "603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b19d1459-eb08-4e75-95f4-402d86371a78" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2b8ef83b-1a1d-4299-ab69-e9e296bb224d" as $squire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $koala;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3, 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.targets3.equipped_attack_taps_defender";
+case = "The attack of the equipped creature taps a creature of the defending player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "triggered"];
+covers = ["508.5", "601.2c", "603.3d"];
+
+state {
+  card oracle "81a602b6-a4f9-4534-a84e-2fa7556c2309" as $sword { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $defender { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { white: 1 };
+}
+
+actions {
+  A activate $sword ability printed 2 targeting $bears;
+  A pass priority;
+  B pass priority;
+  A attack [$bears] at B hold;
+  A choose for $sword choice 0 = $defender;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSC.prognostic-sphinx-flyingpartner";
+case = "A creature with flying can block the Sphinx";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Prognostic Sphinx"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92c470c9-1373-4f3a-9805-5e9613874793" as $card { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $bear { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTC.kirri-talented-sprout";
+case = "Kirri pumps only other Plants and Treefolk of its controller and returns a land card after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Kirri, Talented Sprout"];
+covers = ["611.3a", "603.2b", "505.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f03bc648-08e4-4ecd-b339-ff72b00367c2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $tree { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73a9122c-60d2-4fdc-bc7b-3576bcbca241" as $plant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3090daf-26d9-4ba5-9fa3-42bd128e229d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deadbear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [] at B;
+  A choose for $card choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+}

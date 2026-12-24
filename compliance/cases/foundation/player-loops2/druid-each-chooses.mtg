@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.player_loops2.druid_each_chooses";
+case = "Druid of Purification: each player in turn chooses a permanent that the caster does not control, and all chosen ones are destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-loop", "destroy", "public-choice", "persistence:player-loops2-druid-each-chooses"];
+covers = ["101.4", "608.2d", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 3 };
+  card oracle "5bb32efd-9e58-4021-bbda-4ffccfa1d601" as $druid { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a_ring { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b_ring1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b_ring2 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $druid;
+  A choose for $druid choice 0 = [$b_ring1];
+  checkpoint;
+  B choose for $druid choice 0 = [$b_ring2];
+}

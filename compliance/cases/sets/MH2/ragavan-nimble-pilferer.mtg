@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MH2.ragavan-nimble-pilferer";
+case = "A dashed Ragavan attacks, makes a Treasure, exiles B's top card, A casts it with the Treasure's mana, and Ragavan returns at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Ragavan, Nimble Pilferer"];
+covers = ["702.109a", "603.2", "111.10a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "37108cd4-bbab-4ce3-9ed6-f60e8422e703" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $below; card oracle "25edeff3-7727-4b80-9459-2bb6b8587fb9" as $loot; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $loot targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

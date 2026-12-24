@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.become_copy.target_left";
+case = "Mirage Mirror does not become a copy of a target that left before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "become-copy"];
+covers = ["608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6a84eda1-7e72-4b5a-849f-b6e177565aeb" as $mirror { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  mana A = { colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  A activate $mirror ability printed 1 targeting $giant hold;
+  A pass priority;
+  B cast $murder targeting $giant;
+}

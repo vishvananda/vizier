@@ -1,6 +1,4 @@
 //! Source combat damage draws for the trigger controller, not the damaged player.
-#[cfg(test)]
-use crate::AbilityAst;
 use crate::{
     AbilityKind, AbilitySpec, EffectSpec, TargetSpecPredicate, TriggerEventKind, TriggerPlayer,
     TriggerSubject,
@@ -16,6 +14,7 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
             TriggerSubject::SourceCombatDamage
                 | TriggerSubject::ControlledEnchantedCreatureCombatDamage
                 | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+                | TriggerSubject::ControlledCreatureCombatDamage
         ) || (trigger.subject == TriggerSubject::Any
             && matches!(
                 &trigger.observation_condition,

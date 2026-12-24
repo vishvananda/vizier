@@ -7,7 +7,7 @@ fn drawn_card_life_queue_requires_schema_123_and_bounded_distinct_hand_handles()
     message.pending = true;
     message.pending_payment = Some(proto::PendingPayment {
         assist: None,
-        waterbend: false,
+        instruction_payment: false,
         mode_position: None,
         subject: message.stack[0].object,
         subject_kind: 3,
@@ -106,10 +106,10 @@ fn counter_payment_occurrence_round_trips_only_for_a_resolving_spell() {
             WireErrorKind::OutOfRange
         );
     }
-    for (kind, waterbend) in [(1, false), (3, false), (2, true)] {
+    for (kind, instruction_payment) in [(1, false), (3, false), (2, true)] {
         let mut invalid = message.clone();
         invalid.subject_kind = kind;
-        invalid.waterbend = waterbend;
+        invalid.instruction_payment = instruction_payment;
         assert_eq!(
             semantic_pending_payment(invalid).unwrap_err().kind,
             WireErrorKind::InvalidDomain
@@ -127,7 +127,7 @@ pub(super) fn round_trips_announcement() {
     announcement.triggered = None;
     message.pending_payment = Some(proto::PendingPayment {
         assist: None,
-        waterbend: false,
+        instruction_payment: false,
         mode_position: None,
         cast_face: None,
         combat_declaration: None,
@@ -143,6 +143,7 @@ pub(super) fn round_trips_announcement() {
         offered_sources: Vec::new(),
         offered_special_sources: Vec::new(),
         offered_sacrifices: Vec::new(),
+        offered_counters: Vec::new(),
         choosable_floating: Vec::new(),
         cancelable: false,
         remaining: Vec::new(),

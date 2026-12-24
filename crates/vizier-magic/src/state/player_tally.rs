@@ -1,0 +1,103 @@
+//! Public per-turn acts of a player that leave no object behind. A fact keeps
+//! the act after its card or permanent has gone or changed controller.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PlayerTally {
+    /// The amount is the life lost by one player in one event (119.3).
+    LifeLost,
+    /// One discarded card, wherever it went (701.9).
+    CardDiscarded,
+    /// One permanent card put into its owner's graveyard (700.11).
+    Descended,
+    /// One scry of one or more cards (701.22).
+    Scried,
+    /// One surveil of one or more cards (701.25).
+    Surveilled,
+    /// One `LifeLost` of the turn before, which the history keeps as that
+    /// turn ends.
+    LifeLostLastTurn,
+    /// One spell or ability that targeted an opponent, or something of
+    /// theirs, as it was announced (700.13).
+    CrimeCommitted,
+    /// The mana that one player spent to cast one spell (700.14).
+    ManaSpentOnSpells,
+    /// The amount is the combat damage that one source dealt to the player.
+    CombatDamaged,
+    /// The amount is the other damage that one source dealt to the player.
+    NoncombatDamaged,
+    /// The player who took the first turn of the game (rule 103.1). The fact
+    /// lasts for the game and is recorded only for a player other than the
+    /// lowest-numbered one, who otherwise started.
+    Started,
+    /// A combat phase that began, recorded for the active player (rule
+    /// 506.1).
+    CombatPhaseBegun,
+    /// An end step that began, recorded for the active player (rule 513.1).
+    EndStepBegun,
+    /// The amount is the counters that the player put on one creature (rule
+    /// 122.6).
+    CountersOnCreatures,
+    /// The amount is the +1/+1 counters that the player put on one creature.
+    PlusCountersOnCreatures,
+    /// The amount is the +1/+1 counters that were put on one permanent that
+    /// the player controls, whoever put them.
+    PlusCountersOnYourPermanents,
+    /// The amount is the +1/+1 counters that the player put on one creature
+    /// that they control.
+    PlusCountersOnYourCreatures,
+    /// One loyalty ability that the player activated (rule 606).
+    LoyaltyActivated,
+}
+
+impl PlayerTally {
+    /// Stable tag shared by the state hashes and the wire.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::LifeLost => 1,
+            Self::CardDiscarded => 2,
+            Self::Descended => 3,
+            Self::Scried => 6,
+            Self::Surveilled => 7,
+            Self::LifeLostLastTurn => 8,
+            Self::CrimeCommitted => 13,
+            Self::ManaSpentOnSpells => 9,
+            Self::CombatDamaged => 14,
+            Self::NoncombatDamaged => 15,
+            Self::Started => 57,
+            Self::CombatPhaseBegun => 58,
+            Self::EndStepBegun => 59,
+            Self::CountersOnCreatures => 60,
+            Self::PlusCountersOnCreatures => 61,
+            Self::PlusCountersOnYourPermanents => 62,
+            Self::PlusCountersOnYourCreatures => 63,
+            Self::LoyaltyActivated => 64,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u32) -> Option<Self> {
+        match tag {
+            1 => Some(Self::LifeLost),
+            2 => Some(Self::CardDiscarded),
+            3 => Some(Self::Descended),
+            6 => Some(Self::Scried),
+            7 => Some(Self::Surveilled),
+            8 => Some(Self::LifeLostLastTurn),
+            13 => Some(Self::CrimeCommitted),
+            9 => Some(Self::ManaSpentOnSpells),
+            14 => Some(Self::CombatDamaged),
+            15 => Some(Self::NoncombatDamaged),
+            57 => Some(Self::Started),
+            58 => Some(Self::CombatPhaseBegun),
+            59 => Some(Self::EndStepBegun),
+            60 => Some(Self::CountersOnCreatures),
+            61 => Some(Self::PlusCountersOnCreatures),
+            62 => Some(Self::PlusCountersOnYourPermanents),
+            63 => Some(Self::PlusCountersOnYourCreatures),
+            64 => Some(Self::LoyaltyActivated),
+            _ => None,
+        }
+    }
+}

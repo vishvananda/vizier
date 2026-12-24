@@ -5,8 +5,18 @@
   "collector_numbers": [
     "104"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.GPT.burning-tree-bloodscale",
+    "set.GPT.burning-tree-bloodscale-both",
+    "set.GPT.burning-tree-bloodscale-cant",
+    "set.GPT.burning-tree-bloodscale-cant-other",
+    "set.GPT.burning-tree-bloodscale-must",
+    "set.GPT.burning-tree-bloodscale-must-block"
+  ]
 }

@@ -48,39 +48,11 @@ fn printed_rhythm_of_the_wild_lowers_both_clauses_and_round_trips() {
         .unwrap();
     let base = default_ruleset().unwrap();
     let card = compile_oracle_fixture(source, &base).expect("both printed clauses lower");
-    let mut intrinsic = card.abilities.iter().filter(|ability| ability.intrinsic);
-    let uncounterable = intrinsic.next().expect("printed uncounterable clause");
-    let grant = intrinsic.next().expect("printed riot grant");
-    assert!(intrinsic.next().is_none());
-    assert!(matches!(&uncounterable.ast,
-        crate::AbilityAst::StaticEffects { active_zones, effects, .. }
-        if active_zones == &[crate::AbilityZone::Battlefield]
-        && matches!(effects.as_slice(), [
-            crate::EffectSpec::StaticEffectDiscardMayTopdeck(
-                crate::StaticRuleEffect::ControllerCreatureSpellsCantBeCountered
-            )
-        ])
-    ));
-    assert!(matches!(&grant.ast,
-        crate::AbilityAst::StaticGrantAbility { selector, granted, .. }
-        if selector.permanent_types == [crate::PermanentType::Creature]
-        && selector.controller == crate::StaticControllerScope::SourceController
-        && selector.object_relation == crate::StaticObjectRelation::Nontoken
-        && matches!(granted.as_ref(), crate::AbilityAst::StaticEffects { effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::ReplacementEffect(crate::ReplacementEffectSpec::Riot)]))
-    ));
-    let granted = card
-        .abilities
-        .iter()
-        .filter(|ability| !ability.intrinsic)
-        .collect::<Vec<_>>();
-    let [riot] = granted.as_slice() else {
-        panic!("expected one grant-only definition");
-    };
-    assert_eq!(
-        crate::decode_static_operation(&riot.program),
-        Ok(StaticOperation::Riot)
-    );
+    // The two printed clauses, then the granted riot definition.
+    assert_eq!(card.abilities.len(), 3);
+    assert!(card.abilities[..2].iter().all(|ability| ability.intrinsic));
+    assert!(!card.abilities[2].intrinsic);
+    assert_eq!(card.abilities[2].mechanic_id, "riot.entry");
     let evidence = crate::draft_evidence(&[card]).unwrap();
     let bytes = crate::compile_oracle_fixture_artifact(source, &evidence).unwrap();
     let loaded = crate::load_cardpack(&bytes).unwrap();

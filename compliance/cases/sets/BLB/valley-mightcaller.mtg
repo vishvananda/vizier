@@ -1,0 +1,61 @@
+compliance = 5;
+id = "set.BLB.valley-mightcaller";
+case = "Valley Mightcaller grows for each other Frog, Rabbit, Raccoon and Squirrel of its controller and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Valley Mightcaller"];
+covers = ["603.6a", "122.1", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, white: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "16e9c452-6288-4da8-813d-2eb6b7a538c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16e9c452-6288-4da8-813d-2eb6b7a538c3" as $frog { owner = A; zone = hand; }
+  card oracle "33fcb05b-246d-4b82-8b0f-44d5f891b612" as $rabbit { owner = A; zone = hand; }
+  card oracle "5e0d877c-6ce3-462b-9746-7fc921c93be9" as $raccoon { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squirrel { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $theirs { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; }
+}
+
+actions {
+  A cast $frog;
+  A cast $rabbit;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $raccoon;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $squirrel;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 1, B: 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs;
+}

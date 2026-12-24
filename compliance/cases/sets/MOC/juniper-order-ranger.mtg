@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.juniper-order-ranger";
+case = "Juniper Order Ranger puts one counter on your entering creature and one on itself, not for itself or an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Juniper Order Ranger"];
+covers = ["603.6a", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 3 };
+  mana B = { white: 1 };
+  card oracle "18ca77c9-e7d2-4afc-a72b-98772578fad7" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $guard { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A pass priority;
+  B cast $guard;
+}

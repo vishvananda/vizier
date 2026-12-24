@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.sandsteppe-outcast";
+case = "One Outcast takes one counter and another one makes a white Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Sandsteppe Outcast"];
+covers = ["603.6a", "700.2b", "122.1", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fccd17b1-ca0f-4649-a002-5cbf9666b510" as $card { owner = A; zone = hand; }
+  card oracle "fccd17b1-ca0f-4649-a002-5cbf9666b510" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [1];
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = [2];
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMD.akroma-angel-of-fury-up";
+case = "A face-down Akroma turns face up for her morph cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Akroma, Angel of Fury"];
+covers = ["702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6, red: 3 };
+  mana B = {};
+  card oracle "2b80faaf-92fd-4fa0-a3f6-8bb263e7ff1d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A activate $card ability printed 4;
+}

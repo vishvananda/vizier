@@ -5,8 +5,19 @@
   "collector_numbers": [
     "177"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.controlled_fight.pump_before_fight"
+  ],
+  "set_cases": [
+    "set.BLB.hivespine-wolverine",
+    "set.BLB.hivespine-wolverine-artifact",
+    "set.BLB.hivespine-wolverine-creature",
+    "set.BLB.hivespine-wolverine-mine",
+    "set.BLB.hivespine-wolverine-nontoken",
+    "set.BLB.hivespine-wolverine-theirs",
+    "set.BLB.hivespine-wolverine-token"
+  ]
 }

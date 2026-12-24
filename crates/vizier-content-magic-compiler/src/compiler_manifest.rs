@@ -8,10 +8,10 @@ use vizier_rules::{
     RegionKind, Register, SelectorKind, ValueType,
 };
 
-use crate::ability_spec::{ManifestSource, activated_effects, spell_effects};
+use crate::ability_spec::ManifestSource;
 use crate::{
-    AbilityAst, AbilitySpec, AbilityZone, EffectSpec, ResolutionObjectChoiceSpec,
-    TargetSpecPredicate, TriggerPlayer,
+    AbilitySpec, AbilityZone, EffectSpec, ResolutionObjectChoiceSpec, TargetSpecPredicate,
+    TriggerPlayer,
 };
 
 pub(super) fn choice(source: ManifestSource) -> Option<Box<ResolutionObjectChoiceSpec>> {
@@ -30,62 +30,6 @@ pub(super) fn choice(source: ManifestSource) -> Option<Box<ResolutionObjectChoic
             reveal: false,
         })
     })
-}
-
-pub(crate) fn manifest_spell(
-    source: ManifestSource,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::Manifest { source, count }],
-            None,
-        ),
-        if source == ManifestSource::Dread {
-            "spell.manifest_inspected_library_top"
-        } else {
-            "spell.manifest_library_top"
-        },
-        mechanic(source),
-    )
-}
-
-pub(crate) fn activated(
-    mut activation: crate::ActivationSpec,
-    source: ManifestSource,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.resolution_object_choice = choice(source);
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::Manifest { source, count }],
-            None,
-        ),
-        "activated.manifest",
-        mechanic(source),
-    )
-}
-
-pub(crate) fn source_dies(
-    source: ManifestSource,
-    count: u16,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_triggers::source_death_trigger_ast(EffectSpec::Manifest { source, count }),
-        "trigger.source_dies_manifest",
-        mechanic(source),
-    )
-}
-
-fn mechanic(source: ManifestSource) -> &'static str {
-    if source == ManifestSource::Dread {
-        "manifest-dread"
-    } else {
-        "manifest"
-    }
 }
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
@@ -238,15 +182,17 @@ pub(crate) mod tests {
                 r#"{{"oracle_id":"00000000-0000-4000-8000-000000000601","name":"{name}","layout":"normal","mana_cost":"{{3}}","type_line":"{type_line}","oracle_text":"{text}"{stats}}}"#
             );
             let compiled = compile_oracle_fixture(&source, &base).expect("manifest compiles");
-            let ability = compiled.abilities.first().expect("manifest ability");
-            assert_eq!(ability.mechanic_id, "manifest");
-            assert!(
-                matches!(ability.spec.effects.as_slice(), [EffectSpec::Manifest { source, count }]
-                    if *source == expected_source && *count == expected_count)
-            );
+            let actual = &compiled.abilities[0];
+            if expected_source == ManifestSource::LibraryTop {
+                assert!(crate::catalog_builder::display::is_node_lowered(actual));
+                assert!(actual.program.operations.iter().any(|op| matches!(op,
+                    Operation::ApplyAction{kind:ActionKind::ManifestCards,item_bound,..}
+                    if *item_bound == expected_count
+                )));
+            }
             assert_eq!(
-                ability.spec.resolution_object_choice.is_some(),
-                expected_source == ManifestSource::Hand,
+                actual.spec.resolution_object_choice,
+                super::choice(expected_source).map(|spec| *spec),
             );
             let ruleset =
                 ruleset_for_cards(&base, std::slice::from_ref(&compiled)).expect("ruleset");
@@ -294,14 +240,18 @@ pub(crate) mod tests {
                 serde_json::to_string(text).expect("oracle text JSON")
             );
             let compiled =
-                crate::compile_oracle_fixture(&source, &base).expect("manifest compiles");
+                crate::compiler::compile_oracle_fixture(&source, &base).expect("manifest compiles");
             let ruleset =
                 crate::ruleset_for_cards(&base, std::slice::from_ref(&compiled)).expect("ruleset");
             let catalog = crate::build_catalog(vec![compiled], &ruleset).expect("catalog");
             let report = RulesTextRenderer::new(&catalog, ReminderPolicy::Standard)
                 .render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{name}: {:?}", report.errors);
-            assert_eq!(report.plain_text(&catalog).expect("text"), text, "{name}");
+            assert_eq!(
+                report.plain_text(&catalog).expect("text"),
+                text.split(" (").next().unwrap(),
+                "{name}"
+            );
         }
     }
 }

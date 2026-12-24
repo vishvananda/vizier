@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOU.god-pharaoh-s-faithful";
+case = "Blue, black and red spells each give one life, white, green and opposing spells give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "God-Pharaoh's Faithful"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, red: 1, white: 1, green: 1 };
+  mana B = { red: 1 };
+  card oracle "3f86e6c6-fca5-43e9-88cc-4546cdd5f0ec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $blue { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $black { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $lib3; }
+}
+
+actions {
+  A cast $blue;
+  A cast $black;
+  A cast $red;
+  A cast $white;
+  A cast $green;
+  A pass priority;
+  B cast $theirs targeting $white;
+}

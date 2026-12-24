@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.midnight-mayhem-menace-two";
+case = "Two creatures can block a Gremlin that has menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Midnight Mayhem"];
+covers = ["509.1b", "702.111b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5236a6b5-0a96-4470-ba03-37b6d7a889bb" as $card { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$envoy -> $created_token_1, $orni -> $created_token_1];
+  A assign combat_damage from $created_token_1 = [$envoy: 1, $orni: 0];
+}

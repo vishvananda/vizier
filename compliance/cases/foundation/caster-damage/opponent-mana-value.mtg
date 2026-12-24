@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.caster_damage.opponent_mana_value";
+case = "Scalding Viper observes only opposing spells at the announced mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "cast-trigger", "mana-value", "damage", "persistence:caster-opponent-mana-value"];
+covers = ["202.3e", "601.2b", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { red: 2, colorless: 5 };
+  card oracle "12c71296-1243-49e6-a196-8b016a7b635c" as $viper { owner = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $at_bound { owner = B; zone = hand; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $above_bound { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $at_bound hold choosing { variable x = 2; target_group 1 = [A]; };
+  checkpoint;
+  B pass priority;
+  A cast $counter targeting $at_bound;
+  B cast $above_bound choosing { variable x = 3; target_group 1 = [A]; };
+}

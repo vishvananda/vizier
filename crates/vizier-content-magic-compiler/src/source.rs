@@ -112,6 +112,9 @@ pub struct NormalizedFace {
     pub oracle_id: Option<String>,
     pub name: String,
     pub mana_symbols: Vec<String>,
+    /// Kicker cost components other than mana (rule 702.33a). Node lowering
+    /// sets them beside the face's kicker cost.
+    pub kicker_additional_costs: Vec<crate::AdditionalCostSpec>,
     /// Printed bestow alternative cost for the Aura form of this face.
     pub bestow_cost: Option<vizier_content_magic::ManaCostExpr>,
     /// Printed evoke alternative mana cost, or zero alongside a nonmana cost.
@@ -121,6 +124,8 @@ pub struct NormalizedFace {
     pub sneak_cost: Option<vizier_content_magic::ManaCostExpr>,
     /// Printed flashback alternative cost, when this face has flashback.
     pub flashback_cost: Option<vizier_content_magic::ManaCostExpr>,
+    /// The parts of the flashback cost that are not mana.
+    pub flashback_additional_costs: Vec<crate::AdditionalCostSpec>,
     /// CR 702.180 alternative cost, with an optional creature tap reduction.
     pub harmonize_cost: Option<vizier_content_magic::ManaCostExpr>,
     pub mayhem: Option<crate::compiler_mayhem::MayhemSpec>,
@@ -201,6 +206,9 @@ pub struct NormalizedCard {
     pub printing: PrintingFacts,
     pub unconsumed_source_keys: Vec<String>,
     pub deck_restrictions: BTreeSet<crate::CardDeckRestriction>,
+    /// The card that "Partner with" names (rule 702.124j). The catalog
+    /// resolves it to a card name in the card's deck restrictions.
+    pub partner_with: Option<String>,
     pub casting_restrictions: BTreeSet<crate::CardCastingRestriction>,
     /// Printed room arrows paired with effects taken from the Oracle text.
     pub dungeon: Option<crate::source_dungeon::NormalizedDungeon>,
@@ -413,6 +421,7 @@ fn normalize_source(
         },
         unconsumed_source_keys,
         deck_restrictions: BTreeSet::new(),
+        partner_with: None,
         casting_restrictions: BTreeSet::new(),
         dungeon,
     })
@@ -431,7 +440,10 @@ fn normalize_source(
 /// landwalk, ...) and is never printed itself: it keeps its source slot while
 /// the printed keywords take their order around it. Any other unplaced keyword
 /// leaves the source order unchanged.
-fn order_keywords_by_oracle_text(keywords: Vec<String>, oracle_text: Option<&str>) -> Vec<String> {
+pub(crate) fn order_keywords_by_oracle_text(
+    keywords: Vec<String>,
+    oracle_text: Option<&str>,
+) -> Vec<String> {
     let Some(oracle_text) = oracle_text else {
         return keywords;
     };
@@ -507,7 +519,7 @@ fn order_keywords_by_oracle_text(keywords: Vec<String>, oracle_text: Option<&str
 
 /// Scryfall's keyword-action catalog (`/catalog/keyword-actions`), which the
 /// source's keyword list mixes with keyword abilities.
-fn is_keyword_action(keyword: &str) -> bool {
+pub(crate) fn is_keyword_action(keyword: &str) -> bool {
     const ACTIONS: &[&str] = &[
         "Abandon",
         "Activate",
@@ -654,11 +666,13 @@ fn normalize_face(input: FaceInput) -> Result<NormalizedFace, NormalizeError> {
         oracle_id: input.oracle_id,
         name: input.name,
         mana_symbols: parse_mana_cost(input.mana_cost.as_deref().unwrap_or(""))?,
+        kicker_additional_costs: Vec::new(),
         bestow_cost: None,
         evoke_cost: None,
         sneak_cost: None,
         evoke_exile_color: None,
         flashback_cost: None,
+        flashback_additional_costs: Vec::new(),
         harmonize_cost: None,
         mayhem: None,
         freerunning_cost: None,

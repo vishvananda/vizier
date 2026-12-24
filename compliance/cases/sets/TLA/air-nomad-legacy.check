@@ -1,0 +1,11 @@
+legal;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.card_types = ["Artifact"];
+battlefield.objects = [$card, $mine, $ground, $theirs, $created_token_1];
+$mine.power = 2;
+$mine.toughness = 2;
+$ground.power = 2;
+$ground.toughness = 2;
+$theirs.power = 1;
+$theirs.toughness = 1;
+stack.objects = [];

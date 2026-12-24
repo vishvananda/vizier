@@ -39,10 +39,15 @@ fn nested_fallback_and_aftermath_contribute_all_semantic_references() {
         subtypes: vec!["Insect".to_owned()],
         power: 1,
         toughness: 1,
+        loyalty: None,
         keywords: vec![GrantedKeyword::Flying],
         abilities: Vec::new(),
         abilities_as_sentence: false,
+        ability_identities: std::collections::BTreeMap::default(),
         self_reference_is_creature: false,
+        copy_changes: Vec::new(),
+        named_card: false,
+        size_at_creation: [false; 2],
     };
     let effect = EffectSpec::PlaySubgame {
         definition: ResolutionSubgameDefinition {

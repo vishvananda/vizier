@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DSK.broodspinner-tokens";
+case = "Broodspinner sacrifices itself for one flying Insect for each card type in its graveyard, and a token blocks a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Broodspinner"];
+covers = ["602.2b", "608.2h", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ad50214c-4d0e-4f95-9098-fd7d64dbf7f4" as $card { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $flyer { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3 { owner = A; zone = graveyard; }
+  card oracle "0c3bf4e1-d91e-4dd3-a800-e40971222c71" as $bg { owner = B; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A activate $card ability printed 3 hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $flyer];
+  B pass priority;
+}

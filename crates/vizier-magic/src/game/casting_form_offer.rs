@@ -23,13 +23,18 @@ pub(super) fn can_offer(
         origin: CommandOrigin::Player,
     };
     [ModeId(1), ModeId(2)].into_iter().any(|mode| {
-        if mode == ModeId(2) && !super::casting_form::available(engine, subject) {
+        // A casting branch is no alternative cost, so any way to cast allows it.
+        if mode == ModeId(2)
+            && super::casting_form::cost_id(engine, subject).is_some()
+            && !super::casting_form::available(engine, subject)
+        {
             return false;
         }
-        let choices = StackChoices {
+        let mut choices = StackChoices {
             modes: vec![mode],
             ..StackChoices::default()
         };
+        super::casting_branch::record_choice(engine, subject, &mut choices);
         if !super::actions::target_groups_have_completion(
             &engine.legal_target_groups_for_subject_with_choices(subject, &choices),
         ) {

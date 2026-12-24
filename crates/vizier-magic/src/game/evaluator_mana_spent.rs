@@ -10,19 +10,24 @@ pub(super) fn evaluate(
 ) -> Result<(), EvaluationError> {
     let kind = QueryKind::SpellManaSpent;
     let mask = int_value(registers, color.index)?;
-    let color = if mask == 0 {
-        None
+    let count = if mask == vizier_rules::TOTAL_MANA_SPENT_SELECTOR {
+        queries.spell_mana_total()
+    } else if mask == vizier_rules::SNOW_MANA_SPENT_SELECTOR {
+        queries.spell_snow_mana_spent()
     } else {
-        Some(
-            u8::try_from(mask)
-                .ok()
-                .and_then(vizier_content_magic::ManaColor::from_runtime_bit)
-                .ok_or(EvaluationError::MissingStateQuery(kind))?,
-        )
-    };
-    let count = queries
-        .spell_mana_spent(color)
-        .ok_or(EvaluationError::MissingStateQuery(kind))?;
+        let color = if mask == 0 {
+            None
+        } else {
+            Some(
+                u8::try_from(mask)
+                    .ok()
+                    .and_then(vizier_content_magic::ManaColor::from_runtime_bit)
+                    .ok_or(EvaluationError::MissingStateQuery(kind))?,
+            )
+        };
+        queries.spell_mana_spent(color)
+    }
+    .ok_or(EvaluationError::MissingStateQuery(kind))?;
     registers.insert(out.index, RuntimeValue::Int(count));
     Ok(())
 }

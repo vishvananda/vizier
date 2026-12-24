@@ -1,4 +1,4 @@
-use crate::{CounterKind, EffectSpec, TriggerSubject};
+use crate::TriggerSubject;
 
 pub(super) fn vampiric_embrace_compiles_and_renders_through_generic_owners() {
     let text = "Enchant creature\nEnchanted creature gets +2/+2 and has flying.\nWhenever a creature dealt damage by enchanted creature this turn dies, put a +1/+1 counter on that creature.";
@@ -13,22 +13,12 @@ pub(super) fn vampiric_embrace_compiles_and_renders_through_generic_owners() {
     .to_string();
     let ruleset = crate::default_ruleset().expect("ruleset");
     let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect("compiled aura");
-    let ability = compiled.abilities.last().expect("damage history trigger");
-    let trigger = ability.spec.trigger.as_ref().expect("trigger selector");
+    let node = compiled.abilities.last().expect("damage history trigger");
+    assert!(crate::catalog_builder::display::is_node_lowered(node));
+    let trigger = node.spec.trigger.as_ref().expect("trigger selector");
     assert_eq!(
         trigger.subject,
         TriggerSubject::DamagedByAttachedSourceThisTurn
-    );
-    assert_eq!(
-        ability.spec.effects,
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(CounterKind::PlusOnePlusOne),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: crate::EffectRecipient::AttachedObject,
-            }
-        )]
     );
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("linked ruleset");

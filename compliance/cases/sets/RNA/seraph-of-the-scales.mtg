@@ -8,6 +8,9 @@ tags = ["set:RNA", "flying", "vigilance", "deathtouch", "afterlife", "activated-
 covers = ["702.2", "702.9", "702.20", "702.135a", "702.135b", "602.2b", "611.2a", "510.1", "603.2", "704.5g"];
 
 state {
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   mana A = { white: 1, black: 1, red: 4, colorless: 2 };
   card "Seraph of the Scales" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Sky Ruin Drake" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

@@ -25,6 +25,14 @@ pub(super) fn program_chooses(operations: &[Operation]) -> bool {
     })
 }
 
+/// Every number from zero to `held`, within the bound of one choice.
+fn amounts(held: i64) -> Vec<DecisionValue> {
+    let most = u16::try_from(held.max(0))
+        .unwrap_or(u16::MAX)
+        .min(vizier_rules::MAXIMUM_BOUNDED_ITEMS - 1);
+    (0..=most).map(DecisionValue::VoteOption).collect()
+}
+
 pub(super) fn candidates(
     engine: &MagicEngine,
     request: ValueChoiceInstruction,
@@ -36,7 +44,51 @@ pub(super) fn candidates(
                 && object.counters.len() <= usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS))
             .map_or_else(Vec::new, |object| object.counters.keys().copied().map(DecisionValue::CounterKind).collect()),
         ScalarChoiceKind::VoteOption => Vec::new(),
+        // A payer can pay only what they have (rules 118.3 and 119.4).
+        ScalarChoiceKind::EnergyAmount => engine.player(request.player).map_or_else(Vec::new, |state| {
+            amounts(
+                state
+                    .counters
+                    .get(&crate::game::counter_kind::ENERGY_COUNTER)
+                    .map_or(0, |count| count.get()),
+            )
+        }),
+        ScalarChoiceKind::LifeAmount => engine
+            .player(request.player)
+            .map_or_else(Vec::new, |state| amounts(state.life.get())),
+        ScalarChoiceKind::Player | ScalarChoiceKind::RandomPlayer => engine
+            .rules_query()
+            .participating_players()
+            .into_iter()
+            .map(DecisionValue::Player)
+            .collect(),
+        ScalarChoiceKind::OtherPlayer => engine
+            .rules_query()
+            .participating_players()
+            .into_iter()
+            .filter(|player| *player != request.player)
+            .map(DecisionValue::Player)
+            .collect(),
+        ScalarChoiceKind::Opponent | ScalarChoiceKind::RandomOpponent => engine
+            .rules_query()
+            .resolution_opponents(request.player)
+            .into_iter()
+            .map(DecisionValue::Player)
+            .collect(),
+        ScalarChoiceKind::Branch(count) => (0..u16::from(count))
+            .map(DecisionValue::VoteOption)
+            .collect(),
+        ScalarChoiceKind::BranchSubset(mask) => (0..8_u16)
+            .filter(|place| u16::from(mask) & (1 << place) != 0)
+            .map(DecisionValue::VoteOption)
+            .collect(),
         ScalarChoiceKind::Color => Color::ALL.into_iter().map(DecisionValue::Color).collect(),
+        ScalarChoiceKind::ColorSubset(mask) => Color::ALL
+            .into_iter()
+            .enumerate()
+            .filter(|(place, _)| mask & (1 << place) != 0)
+            .map(|(_, color)| DecisionValue::Color(color))
+            .collect(),
         ScalarChoiceKind::Boolean => [false, true].into_iter().map(DecisionValue::Bool).collect(),
         ScalarChoiceKind::CreatureType => engine
             .pack
@@ -105,17 +157,22 @@ fn validate_counter_source(
         .ok_or(invalid)?;
     let cursor = &evaluation.continuation.cursor;
     let registers = &evaluation.continuation.registers.values;
-    // A dynamic domain is admitted at its verified, linear choice point. Bind
-    // both the persisted domain and the donor register before offering answers.
-    let selection_and_choice = usize::try_from(cursor.root_next)
-        .ok()
-        .and_then(|next| next.checked_sub(2))
-        .and_then(|start| program.operations.get(start..start + 2));
+    // A dynamic domain is admitted at its verified choice point, outside any
+    // loop. Bind both the persisted domain and the donor register before
+    // offering answers.
+    let position = super::staged_prefix::waiting_position(cursor)
+        .filter(|position| !position.in_loop())
+        .ok_or(invalid)?;
+    let blocks = position.blocks(program).ok_or(invalid)?;
+    let selection_and_choice = position
+        .at
+        .checked_sub(1)
+        .and_then(|start| blocks.last()?.get(start..=position.at));
     let Some(
         [
             Operation::Select {
                 out: selected_options,
-                selector: vizier_rules::SelectorKind::CounterKindsForTransfer,
+                selector,
                 inputs,
                 ..
             },
@@ -130,11 +187,12 @@ fn validate_counter_source(
     else {
         return Err(invalid);
     };
-    let [donor, _recipient] = inputs.as_slice() else {
-        return Err(invalid);
+    let donor = match inputs.as_slice() {
+        [donor, _] if *selector == vizier_rules::SelectorKind::CounterKindsForTransfer => donor,
+        [donor, _, _] if *selector == vizier_rules::SelectorKind::CounterKindsToRemove => donor,
+        _ => return Err(invalid),
     };
-    if !cursor.frames.is_empty()
-        || out.index != request.result
+    if out.index != request.result
         || options != selected_options
         || registers.get(usize::from(options.index))
             != Some(&Some(EvaluationValue::CounterKindOptions(Some(source))))
@@ -180,6 +238,9 @@ pub(super) fn step(
     if candidates.is_empty() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
+    if request.domain.by_chance() {
+        return draw(view, object, evaluation, cause, request, &candidates);
+    }
     let (state, initial, events) =
         super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
     Ok(Step {
@@ -187,6 +248,43 @@ pub(super) fn step(
         initial,
         events,
         decision: Some((request.player, InFlightStage::ValueChoice { candidates })),
+        pending: None,
+        complete: false,
+        work_required: None,
+    })
+}
+
+/// Install an answer that chance gives: one recorded outcome of the match's
+/// random source picks among the candidates, and no player is asked.
+fn draw(
+    view: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    request: ValueChoiceInstruction,
+    candidates: &[DecisionValue],
+) -> Result<Step, EngineFault> {
+    let mut plan = super::resolution_prefix(view, object);
+    let domain = u64::try_from(candidates.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+    let (index, _, event) = crate::game::random_outcome::index(
+        view.rules_query().address().game,
+        view.rules_query().rng_snapshot(),
+        domain,
+    )?;
+    let drawn = usize::try_from(index)
+        .ok()
+        .and_then(|index| candidates.get(index))
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    plan.before.push(event);
+    evaluation.continuation.registers.values[usize::from(request.result)] =
+        Some(drawn.evaluation_value());
+    evaluation.requests.pop_front();
+    let (state, initial, events) = super::stage_prepared(view, object, cause, plan)?;
+    Ok(Step {
+        state,
+        initial,
+        events,
+        decision: None,
         pending: None,
         complete: false,
         work_required: None,
@@ -224,7 +322,7 @@ pub(in crate::game) fn resume(
         return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
     };
     if validate_instruction(engine, &evaluation, request).is_err()
-        || selected.domain() != request.domain
+        || !selected.is_in(request.domain)
         || !candidates(engine, request).contains(&selected)
     {
         return crate::game::command::faulted(EngineFault::InvalidInFlightChoices);

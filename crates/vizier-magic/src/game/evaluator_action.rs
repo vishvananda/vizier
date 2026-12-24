@@ -12,8 +12,12 @@ mod class;
 mod copy_base_stats;
 #[path = "evaluator_embalm.rs"]
 mod embalm;
+#[path = "evaluator_action_game.rs"]
+mod game_action;
 #[path = "evaluator_action_keyword_cast.rs"]
 mod keyword_cast;
+#[path = "evaluator_action_perpetual.rs"]
+mod perpetual;
 #[path = "evaluator_action_relocation.rs"]
 mod relocation;
 #[path = "evaluator_action_target_relation.rs"]
@@ -23,11 +27,15 @@ mod win;
 use std::collections::BTreeMap;
 use target_relation::{evaluate_target_relation, is_target_relation_action};
 
+use crate::game::prevention::described::{DamageEffectRequest, DamageOutcome, SideOperand};
 use crate::state::{EvaluatedProposal, ObjectReference, TargetRef};
 use vizier_content_magic::ColorSet;
 use vizier_rules::{
     ActionKind, ChosenSourceFilterKind, DurationKind, HandLibraryTransfer, MAXIMUM_BOUNDED_ITEMS,
     Register, ValueType,
+};
+use vizier_rules::{
+    DamageChange, DamageSideForm, PreventedDamage, PreventionRider, ProtectedPlayers,
 };
 
 use super::{
@@ -141,8 +149,41 @@ include!("evaluator_action_clash.rs");
 include!("evaluator_action_voting.rs");
 use resource_payment::venture;
 include!("evaluator_action_random.rs");
+#[path = "evaluator_action_players_selection.rs"]
+mod players_selection;
 #[path = "evaluator_action_simultaneous_sacrifice.rs"]
 mod simultaneous_sacrifice;
+fn bounded_player_draws(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let kind = ActionKind::BoundedPlayerDraws;
+    let [controller, maximum, others, life] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    let count = |register: &Register| {
+        let value = int_value(registers, register.index)?;
+        u16::try_from(value).map_err(|_| EvaluationError::UnsupportedAction(kind))
+    };
+    let terms = vizier_content_magic::bounded_player_draws::Terms {
+        maximum: count(maximum)?,
+        other_players_only: bool_value(registers, others.index)?,
+        life_per_undrawn_card: count(life)?,
+    };
+    if !terms.valid() {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    }
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::BoundedPlayerDraws(crate::state::BoundedDrawBatch {
+            controller: player_value(registers, controller.index)?,
+            terms,
+            progress: crate::state::BoundedDrawProgress::default(),
+        }),
+    ));
+    Ok(())
+}
+
 pub(super) fn evaluate(
     kind: ActionKind,
     inputs: &[Register],
@@ -152,57 +193,47 @@ pub(super) fn evaluate(
     item_bound: u16,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
-    if kind == ActionKind::BoundedPlayerDraws {
-        let [controller, maximum, others, life] = inputs else {
-            return Err(EvaluationError::UnsupportedAction(kind));
-        };
-        let count = |register: &Register| {
-            let value = int_value(registers, register.index)?;
-            u16::try_from(value).map_err(|_| EvaluationError::UnsupportedAction(kind))
-        };
-        let terms = vizier_content_magic::bounded_player_draws::Terms {
-            maximum: count(maximum)?,
-            other_players_only: bool_value(registers, others.index)?,
-            life_per_undrawn_card: count(life)?,
-        };
-        if !terms.valid() {
-            return Err(EvaluationError::UnsupportedAction(kind));
-        }
-        effects.push(ProgramEffect::CoreAction(
-            CoreActionEffect::BoundedPlayerDraws(crate::state::BoundedDrawBatch {
-                controller: player_value(registers, controller.index)?,
-                terms,
-                progress: crate::state::BoundedDrawProgress::default(),
-            }),
-        ));
+    // The spell finisher reads the exit from the program (CR 608.2n).
+    if kind.is_resolving_spell_exit() {
         return Ok(());
+    }
+    // The entry counter collector reads the number from a count program and
+    // places the counters itself (rule 614.1c).
+    if kind == ActionKind::PutEntryCounters {
+        return Ok(());
+    }
+    if kind == ActionKind::BoundedPlayerDraws {
+        return bounded_player_draws(inputs, registers, effects);
+    }
+    if kind == ActionKind::PlayersObjectSelection {
+        return players_selection::evaluate(inputs, registers, item_bound, effects);
     }
     if kind == ActionKind::SimultaneousSacrifice {
         return simultaneous_sacrifice::evaluate(inputs, registers, item_bound, effects);
     }
-    if kind == ActionKind::ConjureNamedCardToHand {
-        let [player, ability] = inputs else {
-            return Err(EvaluationError::UnsupportedAction(kind));
-        };
-        effects.push(ProgramEffect::CoreAction(
-            CoreActionEffect::ConjureNamedCardToHand {
-                player: player_value(registers, player.index)?,
-                ability: super::ability_value(registers, ability.index)?,
-            },
-        ));
-        return Ok(());
+    if matches!(
+        kind,
+        ActionKind::PerpetualPowerToughness
+            | ActionKind::PerpetualKeyword
+            | ActionKind::PerpetualCost
+            | ActionKind::PerpetualAnyMana
+            | ActionKind::PerpetualCharacteristic
+            | ActionKind::PerpetualSubtype
+            | ActionKind::PerpetualAbility
+    ) {
+        return perpetual::evaluate(kind, inputs, registers, effects);
     }
-    if kind == ActionKind::EmblemCreation {
-        let [player, ability] = inputs else {
-            return Err(EvaluationError::UnsupportedAction(kind));
-        };
-        effects.push(ProgramEffect::CoreAction(
-            CoreActionEffect::EmblemCreation {
-                player: player_value(registers, player.index)?,
-                ability: super::ability_value(registers, ability.index)?,
-            },
-        ));
-        return Ok(());
+    if matches!(
+        kind,
+        ActionKind::ConjureCards | ActionKind::DoubleTeam | ActionKind::ConjureDuplicate
+    ) {
+        return evaluate_conjure(kind, inputs, registers, effects);
+    }
+    if matches!(
+        kind,
+        ActionKind::RingTemptation | ActionKind::EmblemCreation
+    ) {
+        return evaluate_player_mark(kind, inputs, registers, effects);
     }
     if kind == ActionKind::Airbend {
         let [target] = inputs else {
@@ -229,6 +260,18 @@ pub(super) fn evaluate(
             },
         ));
         return Ok(());
+    }
+    if kind == ActionKind::ConditionalEntry {
+        return relocation::conditional_entry(inputs, registers, item_bound, effects);
+    }
+    if kind == ActionKind::MoveResolvingSpell {
+        return relocation::move_resolving_spell(inputs, registers, effects);
+    }
+    if kind == ActionKind::AttachedEntry {
+        return relocation::attached_entry(inputs, registers, item_bound, effects);
+    }
+    if kind == ActionKind::ReturnCardTransformed {
+        return relocation::transformed(inputs, registers, effects);
     }
     if kind == ActionKind::JobSelect {
         return job_select::evaluate(inputs, registers, effects);
@@ -259,6 +302,9 @@ pub(super) fn evaluate(
     }
     if kind == ActionKind::CreateDyingCreatureExileReplacement {
         return evaluate_dying_creature_exile(inputs, registers, effects);
+    }
+    if kind == ActionKind::CreateDepartureExileReplacement {
+        return evaluate_departure_exile(inputs, registers, effects);
     }
     if kind == ActionKind::MayDrawCards {
         return evaluate_optional_draw(inputs, registers, effects);
@@ -378,6 +424,91 @@ pub(super) fn evaluate(
     evaluate_basic_action(kind, inputs, registers, item_bound, effects)
 }
 
+/// The conjure actions make new cards outside the game's deck lists.
+fn evaluate_conjure(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    if kind == ActionKind::ConjureCards {
+        let [player, count, zone] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        let count = int_value(registers, count.index)?.max(0);
+        let count = u16::try_from(count)
+            .ok()
+            .filter(|count| *count <= MAXIMUM_BOUNDED_ITEMS)
+            .ok_or(EvaluationError::UnsupportedAction(kind))?;
+        let zone = vizier_rules::ConjureZone::from_tag(int_value(registers, zone.index)?)
+            .ok_or(EvaluationError::UnsupportedAction(kind))?;
+        effects.push(ProgramEffect::CoreAction(CoreActionEffect::ConjureCards {
+            player: player_value(registers, player.index)?,
+            count,
+            zone,
+        }));
+        return Ok(());
+    }
+    if kind == ActionKind::DoubleTeam {
+        let [] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        effects.push(ProgramEffect::CoreAction(CoreActionEffect::DoubleTeam));
+        return Ok(());
+    }
+    let [player, objects, count, zone] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    let count = u16::try_from(int_value(registers, count.index)?.max(0))
+        .map_err(|_| EvaluationError::UnsupportedAction(kind))?;
+    let zone = vizier_rules::ConjureZone::from_tag(int_value(registers, zone.index)?)
+        .ok_or(EvaluationError::UnsupportedAction(kind))?;
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::ConjureDuplicate {
+            player: player_value(registers, player.index)?,
+            objects: object_set_value(registers, objects.index)?.to_vec(),
+            count,
+            zone,
+        },
+    ));
+    Ok(())
+}
+
+/// The Ring tempts a player, or a player gets an emblem.
+fn evaluate_player_mark(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    if kind == ActionKind::RingTemptation {
+        let [player, chosen] = inputs else {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        };
+        let chosen = object_set_value(registers, chosen.index)?;
+        if chosen.len() > 1 {
+            return Err(EvaluationError::UnsupportedAction(kind));
+        }
+        effects.push(ProgramEffect::CoreAction(
+            CoreActionEffect::RingTemptation {
+                player: player_value(registers, player.index)?,
+                bearer: chosen.first().cloned(),
+            },
+        ));
+        return Ok(());
+    }
+    let [player, ability] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::EmblemCreation {
+            player: player_value(registers, player.index)?,
+            ability: super::ability_value(registers, ability.index)?,
+        },
+    ));
+    Ok(())
+}
+
 fn evaluate_basic_action(
     kind: ActionKind,
     inputs: &[Register],
@@ -433,6 +564,21 @@ fn evaluate_basic_action(
             effects.push(ProgramEffect::CoreAction(
                 CoreActionEffect::CounterStackObject {
                     target: target_value(registers, target.index)?.clone(),
+                    destination: None,
+                },
+            ));
+            Ok(())
+        }
+        (ActionKind::CounterStackObjectTo, [target, destination]) => {
+            let destination = vizier_rules::CounterDestination::from_operand(int_value(
+                registers,
+                destination.index,
+            )?)
+            .ok_or(EvaluationError::UnsupportedAction(kind))?;
+            effects.push(ProgramEffect::CoreAction(
+                CoreActionEffect::CounterStackObject {
+                    target: target_value(registers, target.index)?.clone(),
+                    destination: Some(destination),
                 },
             ));
             Ok(())
@@ -483,6 +629,20 @@ fn evaluate_basic_action(
         (ActionKind::WinIfArtifactNameGroupAtLeast, inputs) => {
             win::evaluate(inputs, registers, effects)
         }
+        (ActionKind::WinGame, [player]) => game_action::win(*player, registers, effects),
+        (ActionKind::EndTheTurn, []) => {
+            effects.push(ProgramEffect::CoreAction(CoreActionEffect::EndTheTurn));
+            Ok(())
+        }
+        (ActionKind::ExchangeControl, [objects]) => {
+            game_action::exchange_control(*objects, registers, effects)
+        }
+        (ActionKind::SkipTurnPart, [player, part, count]) => {
+            game_action::skip([*player, *part, *count], registers, effects)
+        }
+        (ActionKind::AddTurnPhases, [phases]) => {
+            game_action::add_phases(*phases, registers, effects)
+        }
         (ActionKind::Exploit, [target]) => {
             effects.push(ProgramEffect::CoreAction(CoreActionEffect::Exploit {
                 target: target_value(registers, target.index)?.clone(),
@@ -499,6 +659,25 @@ fn evaluate_basic_action(
         }
         (kind, _) => Err(EvaluationError::UnsupportedAction(kind)),
     }
+}
+
+/// The delayed trigger follows exactly the created tokens. Other captures of
+/// the resolution, such as those of a continuous effect, do not travel.
+fn created_captures(objects: &[ObjectReference]) -> Result<Vec<ProgramCapture>, EvaluationError> {
+    let maximum = vizier_rules::MAXIMUM_BOUNDED_ITEMS;
+    if objects.len() > usize::from(maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            maximum,
+            actual: objects.len(),
+        });
+    }
+    Ok((0_u16..)
+        .zip(objects)
+        .map(|(tag, object)| ProgramCapture {
+            tag,
+            value: ProgramCaptureValue::Object(object.clone()),
+        })
+        .collect())
 }
 
 fn evaluate_sacrificed_creatures_power_damage_and_exile(
@@ -648,6 +827,62 @@ fn evaluate_special_action(
                 effects.push(ProgramEffect::StartCalledCoinSeries { ability });
             }))
         }
+        (kind @ (ActionKind::FlipCoins | ActionKind::FlipCalledCoins), [player, count]) => {
+            Some((|| {
+                // The flipper does not change the draws.
+                let player = player_value(registers, player.index)?;
+                let count = int_value(registers, count.index)?;
+                let count = u16::try_from(count)
+                    .ok()
+                    .filter(|count| *count <= item_bound)
+                    .ok_or(EvaluationError::InvalidActionCount(count))?;
+                let caller = (kind == ActionKind::FlipCalledCoins).then_some(player);
+                effects.push(ProgramEffect::FlipCoins {
+                    count,
+                    caller,
+                    until_loss: false,
+                });
+                Ok(())
+            })())
+        }
+        (ActionKind::FlipUntilLoss, [player]) => Some((|| {
+            effects.push(ProgramEffect::FlipCoins {
+                count: item_bound,
+                caller: Some(player_value(registers, player.index)?),
+                until_loss: true,
+            });
+            Ok(())
+        })()),
+        (ActionKind::RollDice, [player, sides, dice]) => Some((|| {
+            let player = player_value(registers, player.index)?;
+            let sides = int_value(registers, sides.index)?;
+            let sides = u32::try_from(sides)
+                .ok()
+                .filter(|sides| *sides > 0)
+                .ok_or(EvaluationError::InvalidActionCount(sides))?;
+            let dice = int_value(registers, dice.index)?;
+            let dice = u16::try_from(dice)
+                .ok()
+                .filter(|dice| *dice <= item_bound)
+                .ok_or(EvaluationError::InvalidActionCount(dice))?;
+            effects.push(ProgramEffect::RollDice {
+                player,
+                sides,
+                dice,
+            });
+            Ok(())
+        })()),
+        (ActionKind::RollDie, [player, sides]) => Some((|| {
+            // Only the sides decide the draw. The roll records the roller.
+            let player = player_value(registers, player.index)?;
+            let sides = int_value(registers, sides.index)?;
+            let sides = u32::try_from(sides)
+                .ok()
+                .filter(|sides| *sides > 0)
+                .ok_or(EvaluationError::InvalidActionCount(sides))?;
+            effects.push(ProgramEffect::RollDie { player, sides });
+            Ok(())
+        })()),
         (ActionKind::SampleUncalledCoinsPerObject, [objects, regeneration]) => Some((|| {
             let objects = object_set_value(registers, objects.index)?;
             if objects.len() > usize::from(item_bound) {
@@ -789,6 +1024,7 @@ const fn is_effect_action(kind: ActionKind) -> bool {
             | ActionKind::AttachmentTapState
             | ActionKind::RelocateObject
             | ActionKind::PlaceTargetAtLibraryBottom
+            | ActionKind::PlaceTargetInLibraryFromTop
             | ActionKind::Unearth
             | ActionKind::CounteredObjectRelocation
             | ActionKind::CreateReplacementEffect
@@ -797,7 +1033,6 @@ const fn is_effect_action(kind: ActionKind) -> bool {
             | ActionKind::ProgramForObjectControllerSchedule
             | ActionKind::ScheduleCancellableProgram
             | ActionKind::CreateDelayedTriggeredAbility
-            | ActionKind::DeferSpellAbility
             | ActionKind::ArmDelayedTriggerAfterTargetDestruction
             | ActionKind::RequireAttackAtPlayer
             | ActionKind::CreateRuleEffect
@@ -815,6 +1050,8 @@ const fn is_ordered_resolution_action(kind: ActionKind) -> bool {
         ActionKind::PartitionDefendersAndRestrictBlocks
             | ActionKind::CreateRandomPileBlockDeclarationReplacement
             | ActionKind::ControlPlayerToPlayChosenHandCard
+            | ActionKind::ForbidDamagePreventionThisTurn
+            | ActionKind::ForbidOwnDamagePrevention
     )
 }
 
@@ -833,6 +1070,14 @@ fn evaluate_ordered_resolution_action(
             effects.push(ProgramEffect::ReplaceBlockDeclarationWithRandomPiles {
                 controller: player_value(registers, controller.index)?,
             });
+        }
+        (ActionKind::ForbidDamagePreventionThisTurn, [controller]) => {
+            let _ = player_value(registers, controller.index)?;
+            effects.push(ProgramEffect::ForbidDamagePrevention { own_damage: false });
+        }
+        (ActionKind::ForbidOwnDamagePrevention, [controller]) => {
+            let _ = player_value(registers, controller.index)?;
+            effects.push(ProgramEffect::ForbidDamagePrevention { own_damage: true });
         }
         (ActionKind::ControlPlayerToPlayChosenHandCard, [player]) => {
             effects.push(ProgramEffect::ControlPlayerToPlayChosenHandCard {
@@ -934,6 +1179,18 @@ fn evaluate_resumable_action(
         ActionKind::SubsetPhaseOut => Some(card_flow::evaluate_may_phase_out_targets(
             inputs, registers, effects,
         )),
+        ActionKind::PhaseOutObjects => Some(card_flow::evaluate_phase_out_objects(
+            inputs, registers, effects,
+        )),
+        ActionKind::TurnExiledCardsFaceUp => Some(card_flow::evaluate_turn_exiled_face_up(
+            inputs, registers, effects,
+        )),
+        ActionKind::GainSuspend => {
+            Some(card_flow::evaluate_gain_suspend(inputs, registers, effects))
+        }
+        ActionKind::PlotExiledCards => {
+            Some(card_flow::evaluate_plot_exiled(inputs, registers, effects))
+        }
         ActionKind::PhaseOutControlledPermanents => Some(card_flow::evaluate_phase_out_controlled(
             inputs, registers, item_bound, effects,
         )),
@@ -1114,6 +1371,22 @@ fn evaluate_choose_and_destroy_one_object(
     Ok(())
 }
 
+fn evaluate_departure_exile(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [objects] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::CreateDepartureExileReplacement,
+        ));
+    };
+    effects.push(ProgramEffect::CreateDepartureExileReplacement {
+        objects: object_set_value(registers, objects.index)?.to_vec(),
+    });
+    Ok(())
+}
+
 fn evaluate_dying_creature_exile(
     inputs: &[Register],
     registers: &RegisterFile,
@@ -1204,10 +1477,11 @@ fn evaluate_effect_action(
         (
             ActionKind::RelocateObject
             | ActionKind::CounteredObjectRelocation
-            | ActionKind::PlaceTargetAtLibraryBottom,
+            | ActionKind::PlaceTargetAtLibraryBottom
+            | ActionKind::PlaceTargetInLibraryFromTop,
             _,
         ) => {
-            return relocation::evaluate(kind, inputs, registers, effects);
+            return relocation::evaluate(kind, inputs, registers, item_bound, effects);
         }
         (ActionKind::Unearth, [_, _, _, _]) => {
             return evaluate_unearth(inputs, registers, effects);
@@ -1236,10 +1510,27 @@ fn evaluate_effect_action(
         }
         (ActionKind::ScheduleProgram, [ability, boundary]) => {
             if invalid_captures.is_empty() {
+                // A movement receipt is one typed capture, including when no
+                // objects arrived. Only scheduling can export this group.
+                let captures = if let Some(RuntimeValue::ObjectSet(objects)) =
+                    captures.get(&vizier_rules::CREATED_OBJECTS_CAPTURE)
+                {
+                    created_captures(objects)?
+                } else if captures.len() == 1
+                    && let Some((&tag, RuntimeValue::ObjectSet(objects))) =
+                        captures.first_key_value()
+                {
+                    vec![ProgramCapture {
+                        tag,
+                        value: ProgramCaptureValue::ObjectSet(objects.clone()),
+                    }]
+                } else {
+                    program_captures(captures)?
+                };
                 effects.push(ProgramEffect::ScheduleProgram {
                     ability: ability_value(registers, ability.index)?,
                     boundary: schedule_boundary_value(registers, boundary.index)?,
-                    captures: program_captures(captures)?,
+                    captures,
                 });
             }
         }
@@ -1269,9 +1560,8 @@ fn evaluate_effect_action(
                 });
             }
         }
-        (ActionKind::CreateDelayedTriggeredAbility | ActionKind::DeferSpellAbility, _) => {
+        (ActionKind::CreateDelayedTriggeredAbility, _) => {
             return delayed_trigger::evaluate(
-                kind,
                 inputs,
                 registers,
                 captures,
@@ -1321,6 +1611,9 @@ fn evaluate_effect_action(
                             | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked
                             | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything
                             | vizier_rules::CapturedRuleKind::CantAttack
+                            | vizier_rules::CapturedRuleKind::ExileDyingCreatures
+                            | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures
+                            | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard
                     ) =>
                 {
                     super::super::rule_query_effect::Subject::Player(*player)
@@ -1489,6 +1782,8 @@ const fn is_prevention_action(kind: ActionKind) -> bool {
             | ActionKind::PreventChosenSourceDamageToTarget
             | ActionKind::CreateChosenSourceDamageReflection
             | ActionKind::CreateUnblockedCombatDamagePrevention
+            | ActionKind::CreateDamageEffect
+            | ActionKind::ChooseDamageSource
     )
 }
 

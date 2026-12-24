@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.turtle-lair-other-spell";
+case = "Lair mana cannot pay for a spell that is neither Ninja nor Turtle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Turtle Lair"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb002bbc-08df-4bf0-bea3-46494ad261b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing green;
+  A cast $spell;
+}

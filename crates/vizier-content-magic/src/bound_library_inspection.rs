@@ -2,7 +2,7 @@
 
 use vizier_rules::{
     ActionKind, LibrarySelectionPolicy, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind,
-    Register, SELECTED_OBJECTS_CAPTURE, SelectorKind, ValueType,
+    Register, SELECTED_OBJECTS_CAPTURE, SelectorKind, ValueType, choice_prefix::read_only,
 };
 
 use crate::{
@@ -10,9 +10,21 @@ use crate::{
     bound_library_search::SelectionBinding,
 };
 
+/// The registers of a window size that the program computes when the
+/// instruction is applied (rule 608.2h). The observation reads
+/// `requested - excess` cards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ComputedWindow {
+    pub requested: Register,
+    pub excess: Register,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InspectedSelection {
+    /// The number of inspected cards. For a computed window this is only the
+    /// bound of each set.
     pub inspected_count: u16,
+    pub computed: Option<ComputedWindow>,
     pub maximum: u16,
     pub require_count: bool,
     pub filter: InspectionFilter,
@@ -38,6 +50,7 @@ impl InspectedSelection {
     ) -> Option<Vec<Operation>> {
         if !(1..=MAXIMUM_BOUNDED_ITEMS).contains(&self.inspected_count)
             || !(1..=self.inspected_count).contains(&self.maximum)
+            || (self.computed.is_some() && self.inspected_count != MAXIMUM_BOUNDED_ITEMS)
         {
             return None;
         }
@@ -57,9 +70,16 @@ impl InspectedSelection {
                 kind: RegionKind::Library,
                 owner: Some(owner),
             },
-            Operation::ConstInt {
-                out: inspected,
-                value: i64::from(self.inspected_count),
+            match self.computed {
+                None => Operation::ConstInt {
+                    out: inspected,
+                    value: i64::from(self.inspected_count),
+                },
+                Some(window) => Operation::CheckedSubtract {
+                    out: inspected,
+                    left: window.requested,
+                    right: window.excess,
+                },
             },
             Operation::Select {
                 out: observed,
@@ -129,12 +149,23 @@ pub(crate) fn decode_prefix(
     viewer: Register,
     owner: Register,
 ) -> Option<DecodedInspection<'_>> {
+    // A computed window follows the reads that give its size.
+    let start = operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::InspectLibraryTop,
+                    ..
+                }
+            )
+        })?
+        .checked_sub(3)?;
+    let (leading, operations) = operations.split_at(start);
     let [
         Operation::ResolveRegion { out: region, .. },
-        Operation::ConstInt {
-            out: look,
-            value: inspected,
-        },
+        size,
         Operation::Select { out: observed, .. },
         Operation::ApplyAction { .. },
         Operation::ConstInt { value: count, .. },
@@ -142,6 +173,20 @@ pub(crate) fn decode_prefix(
     ] = operations
     else {
         return None;
+    };
+    let (look, inspected, computed) = match size {
+        Operation::ConstInt { out, value } if leading.is_empty() => {
+            (*out, u16::try_from(*value).ok()?, None)
+        }
+        Operation::CheckedSubtract { out, left, right } if leading.iter().all(read_only) => (
+            *out,
+            MAXIMUM_BOUNDED_ITEMS,
+            Some(ComputedWindow {
+                requested: *left,
+                excess: *right,
+            }),
+        ),
+        _ => return None,
     };
     let (filter, rest) = bound_inspection_filter::decode(body, *observed)?;
     let (battlefield_eligibility, rest) = match rest {
@@ -184,7 +229,8 @@ pub(crate) fn decode_prefix(
         return None;
     };
     let selection = InspectedSelection {
-        inspected_count: u16::try_from(*inspected).ok()?,
+        inspected_count: inspected,
+        computed,
         maximum: u16::try_from(*count).ok()?,
         require_count,
         filter,

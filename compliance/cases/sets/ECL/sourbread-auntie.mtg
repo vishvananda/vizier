@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.sourbread-auntie";
+case = "Sourbread Auntie creates no token when the blight is declined and two Goblin tokens when its controller blights two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sourbread Auntie"];
+covers = ["603.6a", "608.2c", "111.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 4 };
+  mana B = {};
+  card oracle "6b087ae1-1412-4dd9-9b96-3b45be52d386" as $card { owner = A; zone = hand; }
+  card oracle "6b087ae1-1412-4dd9-9b96-3b45be52d386" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $second;
+}

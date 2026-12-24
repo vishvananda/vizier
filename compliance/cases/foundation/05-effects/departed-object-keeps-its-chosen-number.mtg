@@ -18,7 +18,7 @@ state {
   }
   card "Lightning Bolt" as $bolt { owner = B; zone = hand; }
   card "Mountain" as $a_draw { owner = A; zone = library; }
-  mana B = { red: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

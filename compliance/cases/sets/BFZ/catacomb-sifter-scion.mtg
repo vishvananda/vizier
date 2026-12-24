@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BFZ.catacomb-sifter-scion";
+case = "The Eldrazi Scion sacrifices itself for colorless mana, and its death makes Catacomb Sifter scry";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Catacomb Sifter"];
+covers = ["605.3b", "701.22a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4c2c5f3b-61f3-4772-9ade-f5be80719e9f" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $x { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$top];
+}

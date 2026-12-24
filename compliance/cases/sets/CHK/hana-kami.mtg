@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CHK.hana-kami";
+case = "Hana Kami is sacrificed to return an Arcane card from its controller's graveyard to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Hana Kami"];
+covers = ["602.2b", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7ac433a7-c107-46de-b36b-d7419c9ec565" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $arcane { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $arcane;
+}

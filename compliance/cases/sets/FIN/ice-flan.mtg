@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIN.ice-flan";
+case = "Two Ice Flans tap and stun an artifact and a creature of the opponent, and a third one is islandcycled for an Island card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ice Flan"];
+covers = ["603.6a", "122.1d", "702.29e", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 10 };
+  mana B = {};
+  card oracle "3b7120a6-700b-4c61-bea4-a835f0cc0bcb" as $card { owner = A; zone = hand; }
+  card oracle "3b7120a6-700b-4c61-bea4-a835f0cc0bcb" as $second { owner = A; zone = hand; }
+  card oracle "3b7120a6-700b-4c61-bea4-a835f0cc0bcb" as $third { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "02418479-9455-417f-a6a1-004356faff37" as $land; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $artifact;
+  A pass priority; B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $creature;
+  A pass priority; B pass priority;
+  A activate $third ability printed 2;
+  A choose for $third choice 0 = $land;
+}

@@ -40,3 +40,68 @@ impl MagicEngine {
         Ok(())
     }
 }
+
+/// A private speculative view of the hand after a mana payment's already
+/// planned source costs.  Its object IDs belong to `state`, including any new
+/// incarnation moved to the hand by that prefix.
+pub(in crate::game) struct PostManaHand {
+    pub(in crate::game) state: crate::state::MagicState,
+    pub(in crate::game) cards: Vec<vizier_core::ObjectId>,
+}
+
+impl MagicEngine {
+    /// Stage the same ordered source prefix used by the transaction reducer.
+    /// This never mutates the live state or commits the prospective payment.
+    pub(in crate::game) fn post_mana_hand(
+        &self,
+        player: vizier_core::PlayerId,
+        sources: &ManaSourcePaymentPlan,
+    ) -> Result<PostManaHand, EngineFault> {
+        self.post_mana_cards(player, sources, crate::state::ZoneKind::Hand)
+    }
+
+    /// `post_mana_hand` for any zone of one player, in the order of the zone.
+    pub(in crate::game) fn post_mana_cards(
+        &self,
+        player: vizier_core::PlayerId,
+        sources: &ManaSourcePaymentPlan,
+        zone: crate::state::ZoneKind,
+    ) -> Result<PostManaHand, EngineFault> {
+        // An effect-caused discard can need an owner placement decision. The
+        // caller must arrange that continuation before asking for this view.
+        if sources.zone_change_batches.iter().flatten().any(|request| {
+            request.reason
+                == crate::state::ZoneMoveReason::Discard(crate::state::DiscardCause::Effect)
+        }) {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        let mut sources = sources.clone();
+        let payment_prefix = sources.take_payment_prefix();
+        let mut state = self.state.clone();
+        {
+            let mut transaction = crate::state::EventTransaction::new_production(
+                &mut state,
+                super::super::command::MAXIMUM_EVENT_TRANSACTION_ENTRIES,
+            );
+            self.stage_payment_quote(
+                &mut transaction,
+                super::super::command::BoundaryPlan {
+                    payment_prefix,
+                    before: sources.mutations,
+                    zone_change_batches: sources.zone_change_batches,
+                    ..Default::default()
+                },
+            )?;
+            transaction.persist_slice();
+        }
+        let query = self.query_environment().query(&state);
+        query.player(player).ok_or(EngineFault::AbilityDefinition)?;
+        let hand = query.location(zone, Some(player));
+        let cards = query.objects_in(hand).to_vec();
+        Ok(PostManaHand { state, cards })
+    }
+}
+
+#[cfg(test)]
+#[path = "payment_source_hand_tests.rs"]
+mod hand_tests;

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.effects.activated_search_permanent_battlefield";
+case = "Planar Bridge searches for a permanent and puts it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "artifact", "activated", "search", "battlefield", "shuffle"];
+covers = ["602.2", "608.2d", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 8 };
+  card oracle "853c6cc0-ed2b-4d65-add1-2449ade8cf68" as $source { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "82004860-e589-4e38-8d61-8c0210e4ea39" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $found;
+  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $opposing { owner = B; zone = library; }
+}
+
+actions {
+  A activate $source ability printed 1;
+  A choose for $source choice 0 = [$found];
+}

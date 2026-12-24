@@ -1,0 +1,9 @@
+legal;
+B.life = 17;
+$blocker.zone = B.graveyard;
+$sword.zone = battlefield;
+$created_token_1.subtypes = ["Eldrazi", "Spawn"];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+battlefield.objects = [$card, $sword, $created_token_1, $created_token_2];

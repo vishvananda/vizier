@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.idol-of-false-gods-another";
+case = "An Idol counts the death of another Idol but neither its own death nor the death of an opponent's Eldrazi";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Idol of False Gods"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "b30d583b-e770-47e8-9f26-fca7ef43285c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 8}; }
+  card oracle "b30d583b-e770-47e8-9f26-fca7ef43285c" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 7}; }
+  card oracle "047e09c0-cbd9-45ba-9729-bf35ebe24e69" as $drone { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $drone;
+  A cast $smelt targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

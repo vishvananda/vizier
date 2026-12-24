@@ -1,6 +1,6 @@
 use super::{
     ComplianceError, SourceSpan, Statement, Token, TokenValue, invalid_at, parse_definition_ref,
-    parse_oracle_id, proto, token_alias, token_integer, token_word,
+    parse_oracle_id, proto, token_alias, token_integer, token_string, token_word,
 };
 
 pub(super) struct Cursor<'a> {
@@ -88,6 +88,13 @@ impl<'a> Cursor<'a> {
 
     pub(super) fn word_at(&self, offset: usize) -> Option<&'a str> {
         token_word(self.tokens.get(self.index + offset))
+    }
+
+    pub(super) fn string(&mut self) -> Result<&'a str, ComplianceError> {
+        let value = token_string(self.tokens.get(self.index))
+            .ok_or_else(|| invalid_at(self.span(), "expected a quoted name"))?;
+        self.index += 1;
+        Ok(value)
     }
 
     pub(super) fn object_ref(&mut self) -> Result<String, ComplianceError> {

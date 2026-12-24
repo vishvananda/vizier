@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.replacements3.death_library_over_graveyard_exile";
+case = "The controller of a dying creature chooses its library over the exile of Rest in Peace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "replacement-effect", "boundary:recipient-root-order", "persistence:replacements3-death-library-choice"];
+covers = ["614.1a", "616.1", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = A; zone = hand; }
+  card oracle "d04a836b-7e42-424d-9600-42a40d0dfccd" as $subject { owner = B; controller = B; zone = battlefield; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $rest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $spell targeting $subject;
+  checkpoint;
+  B choose for $subject choice 0 = true;
+}

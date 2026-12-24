@@ -1,0 +1,20 @@
+compliance = 3;
+id = "foundation.count-conditions.spell-subtype";
+case = "A Lesson counts only cards with that subtype in its controller's graveyard at resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "parsed-oracle", "count-conditions"];
+covers = ["205.3k", "608.2h"];
+
+state {
+  card "Combustion Technique" as $spell { owner = A; zone = hand; }
+  card "Combustion Technique" as $lesson { owner = A; zone = graveyard; }
+  card "Combustion Technique" as $other { owner = B; zone = graveyard; }
+  card "Lightning Bolt" as $ordinary { owner = A; zone = graveyard; }
+  card "Air Elemental" as $target { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 1, colorless: 1 };
+}
+actions {
+  A cast $spell choosing { target_group 1 = [$target]; };
+}

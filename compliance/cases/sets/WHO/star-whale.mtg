@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WHO.star-whale";
+case = "The other creature of the Whale's controller has ward, the Whale and the opponent's creature do not, and the attacking Whale stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Star Whale"];
+covers = ["702.21a", "702.20b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "3e84d719-bb76-43a4-b61a-fee30c3aac68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting $theirs;
+  A pass priority;
+  B cast $s1 targeting $card;
+  A pass priority;
+  B cast $s2 targeting $mybear hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A attack [$card] at B;
+}

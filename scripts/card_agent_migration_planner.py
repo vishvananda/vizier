@@ -63,7 +63,9 @@ DIALECT = 'crates/vizier-content-magic-compiler/src/oracle_dialect.rs'
 FORM_ORDER = ('subsumed', 'portable')
 PRIORITY = 'policy/migration-priority.json'
 PROFILE = 'sol-foundation-edit'
-PLANNED = ('template-unit', 'template', 'text-form', 'definition')
+# The Oracle lowering reset (design/oracle-lowering-reset.md, 2026-12-11) retires the owners that text-form and
+# definition packets move one at a time, so the planner offers neither until the reset closes.
+PLANNED = ('template-unit', 'template')
 MAX_PER_KIND = 4
 # The background report refresh (`refresh`): its status file, the bound on one run, and how long a failed run's
 # base waits before it is tried again.

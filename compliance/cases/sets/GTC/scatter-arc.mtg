@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GTC.scatter-arc";
+case = "Scatter Arc counters an instant spell and its controller draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Scatter Arc"];
+covers = ["701.6a", "121.1", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "424683a5-d239-400d-af2b-9c00d1d32d7f" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $top; }
+}
+
+actions {
+  B cast $spell targeting A hold;
+  B pass priority;
+  A cast $card targeting $spell;
+}

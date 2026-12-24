@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.counter_removal.named_kind_only";
+case = "Remove every counter of one kind while preserving other counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counters"];
+covers = ["122.1", "608.2c"];
+
+state {
+  mana A = { green: 1 };
+  card oracle "143d3fcf-2152-4911-b95a-d23b91662f33" as $mark { owner = A; zone = hand; }
+  card oracle "b193a6df-da22-4e3c-a086-5b02c604089e" as $creature { owner = A; controller = A; zone = battlefield; counters = {"-1/-1": 2, "charge": 3}; }
+}
+actions {
+  A cast $mark targeting $creature;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entwine.counter_proliferate";
+case = "Entwine places counters before proliferating";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "entwine", "modal", "proliferate", "counter", "persistence:entwined-counter-proliferate"];
+covers = ["601.2b", "601.2c", "601.2f", "608.2c", "700.2", "701.34", "702.42a"];
+
+state {
+  card oracle "d9ae08cf-eef0-407a-ad2c-08b4c89f99f0" as $spell { owner = A; zone = hand; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $first { owner = B; zone = battlefield; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $second { owner = A; zone = battlefield; }
+  mana A = { white: 2, colorless: 4 };
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 1, mode 2]; target_group 1 = [$first, $second]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = [$first];
+}

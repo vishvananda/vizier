@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.effects.entry_search_any_number_spirit";
+case = "Iname searches for multiple Spirit cards and puts them into their owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "search", "trigger", "optional", "graveyard", "shuffle"];
+covers = ["603.2", "608.2d", "701.23b", "701.24a"];
+
+state {
+  mana A = { colorless: 4, black: 2 };
+  card oracle "46c7f465-304c-4c4b-a1f6-9707706dbf94" as $source { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+    card oracle "46c7f465-304c-4c4b-a1f6-9707706dbf94" as $first;
+    card oracle "46c7f465-304c-4c4b-a1f6-9707706dbf94" as $second;
+  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $opposing { owner = B; zone = library; }
+}
+
+actions {
+  A cast $source;
+  A choose for $source choice 0 = $source;
+  A choose for $source choice 0 = ordered [$first, $second];
+}

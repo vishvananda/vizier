@@ -46,26 +46,6 @@ pub(crate) mod tests {
             rendered.plain_text(catalog).unwrap(),
             "As an additional cost to cast this spell, waterbend {2}.\nFlying, ward {2}\nWhen this creature enters, scry 2."
         );
-        let spell = crate::compile_oracle_fixture(
-            &spell_source("As an additional cost to cast this spell, waterbend {2}."),
-            &base,
-        )
-        .expect("waterbend and draw compile together");
-        let [body] = spell.abilities.as_slice() else {
-            panic!("one spell body");
-        };
-        let body = &body.spec;
-        assert_eq!(
-            body.effects.len(),
-            1,
-            "the casting cost must not discard a joined spell body"
-        );
-        assert_eq!(
-            body.additional_costs,
-            [crate::AdditionalCostSpec::Extension(
-                crate::AdditionalCostExtension::Waterbend(2)
-            )]
-        );
     }
 
     pub(crate) fn casting_cost_requires_its_whole_printed_generic_cost() {
@@ -91,6 +71,53 @@ pub(crate) mod tests {
                     crate::AdditionalCostExtension::Waterbend(amount)
                 )]
             );
+        }
+    }
+}
+
+#[cfg(feature = "oracle-grammar")]
+#[test]
+fn node_waterbend_cast_preserves_the_draw_and_the_generic_component() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::{Operation, ProposalKind};
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    for (kind, rest) in [("Sorcery", "\nDraw a card."), ("Creature", "\nFlying")] {
+        let text = format!("As an additional cost to cast this spell, waterbend {{2}}.{rest}");
+        let source = serde_json::from_value(serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-000000002672",
+            "name": "Generic Waterbend Spell", "layout": "normal",
+            "type_line": kind, "mana_cost": "{2}{U}", "keywords": ["Waterbend"],
+            "power": "1", "toughness": "1", "oracle_text": text,
+        }))
+        .unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(path, CompilePath::Node, "{kind}: {result:?}");
+        let card = result.unwrap();
+        let cost = &card.abilities[0];
+        assert_eq!(
+            cost.spec.additional_costs,
+            [crate::AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::Waterbend(2)
+            )]
+        );
+        if kind == "Sorcery" {
+            assert_eq!(card.abilities.len(), 1);
+            assert!(matches!(
+                cost.program.operations.as_slice(),
+                [
+                    Operation::ConstInt { value: 1, .. },
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::Draw,
+                        ..
+                    },
+                    Operation::Return,
+                ]
+            ));
+        } else {
+            assert_eq!(card.abilities.len(), 1);
+            assert_eq!(card.declared_keywords(), [(0, "Flying")]);
+            assert_eq!(cost.program.operations, [Operation::Return]);
         }
     }
 }

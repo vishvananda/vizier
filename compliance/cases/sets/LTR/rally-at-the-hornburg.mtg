@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTR.rally-at-the-hornburg";
+case = "Rally at the Hornburg creates two white Human Soldiers that attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Rally at the Hornburg"];
+covers = ["111.2", "702.10b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7d3f542a-de64-4de8-9de0-0e25004467f1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1, $created_token_2] at B;
+}

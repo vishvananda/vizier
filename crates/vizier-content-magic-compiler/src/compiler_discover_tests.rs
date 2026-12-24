@@ -59,7 +59,20 @@ pub(crate) fn generic_discover_compiles_renders_and_roundtrips() {
                 1,
                 "keyword metadata duplicates action"
             );
-            assert_eq!(card.abilities[0].mechanic_id, "casting.discover");
+            assert!(
+                card.abilities[0]
+                    .program
+                    .operations
+                    .iter()
+                    .any(|op| matches!(
+                        op,
+                        Operation::ApplyAction {
+                            kind: ActionKind::Discover,
+                            ..
+                        }
+                    )),
+                "{text}"
+            );
             let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
             let catalog = crate::build_catalog(vec![card], &linked).unwrap();
             let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)

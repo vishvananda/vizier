@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LTR.snarling-warg-theirs";
+case = "A Goblin and an Orc of the opponent give the Warg nothing until its controller has a Goblin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Snarling Warg"];
+covers = ["611.3a", "613.4c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = {};
+  card oracle "978a7a96-ca79-4f73-a4c6-99d662605969" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $mine { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $foegob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $foeorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mine;
+}

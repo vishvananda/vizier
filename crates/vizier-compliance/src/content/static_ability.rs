@@ -233,6 +233,7 @@ fn structured_selected_permanent_effects(
         ast: composed_static(EffectSpec::StaticSelectedPermanentEffects {
             selector: StaticPermanentSelector {
                 permanent_types: vec![required],
+                type_match: vizier_content_magic::StaticTypeMatch::Any,
                 excluded_permanent_types,
                 subtypes: Vec::new(),
                 supertype: None,
@@ -241,10 +242,11 @@ fn structured_selected_permanent_effects(
                 controller,
                 tapped: None,
                 source_tapped,
-                with_counter: None,
+                object_filter: None,
                 attacking: false,
                 blocking: false,
                 object_relation: StaticObjectRelation::Any,
+                predicate: None,
             },
             effects,
         }),
@@ -963,6 +965,7 @@ fn positive_u32(value: &proto::Value, label: &str) -> Result<u32, ComplianceErro
 fn land_selector(subtypes: Vec<String>, attached_to_source: bool) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![PermanentType::Land],
+        type_match: vizier_content_magic::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes,
         supertype: None,
@@ -971,7 +974,7 @@ fn land_selector(subtypes: Vec<String>, attached_to_source: bool) -> StaticPerma
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: if attached_to_source {
@@ -979,6 +982,7 @@ fn land_selector(subtypes: Vec<String>, attached_to_source: bool) -> StaticPerma
         } else {
             StaticObjectRelation::Any
         },
+        predicate: None,
     }
 }
 
@@ -992,6 +996,7 @@ pub(super) fn attached_creature_selector(subtypes: Vec<String>) -> StaticPermane
 fn attached_selector(permanent_type: PermanentType) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![permanent_type],
+        type_match: vizier_content_magic::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -1000,10 +1005,11 @@ fn attached_selector(permanent_type: PermanentType) -> StaticPermanentSelector {
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::AttachedToSource,
+        predicate: None,
     }
 }
 

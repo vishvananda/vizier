@@ -68,6 +68,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, face: &FaceDefinition) {
         hash.tag(0xFB);
         hash.u32(cost.index());
     }
+    if !face.flashback_additional_costs.is_empty() {
+        hash.tag(0xE4);
+        super::additional_costs::hash(hash, &face.flashback_additional_costs);
+    }
     if face.graveyard_discard_permission {
         hash.tag(0xE3);
         hash.bool(true);

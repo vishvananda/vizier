@@ -1,22 +1,6 @@
 //! CR 702.95: one shared, non-targeting ETB pairing program.
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, EffectSpec, TriggerConditionSpec,
-    TriggerControllerScope, TriggerSubject,
-};
+use crate::{AbilityKind, AbilitySpec, EffectSpec};
 use vizier_rules::Program;
-
-pub(super) fn pairing_trigger() -> (AbilityAst, &'static str, &'static str) {
-    let mut ast = crate::compiler_triggers::source_death_trigger_ast(EffectSpec::Soulbond);
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        unreachable!()
-    };
-    trigger.from_zone = None;
-    trigger.to_zone = Some(AbilityZone::Battlefield);
-    trigger.subject = TriggerSubject::Any;
-    trigger.controller_scope = TriggerControllerScope::SourceController;
-    trigger.intervening_condition = Some(TriggerConditionSpec::SoulbondAvailable);
-    (ast, "keyword.soulbond", "keyword.soulbond")
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != AbilityKind::Triggered || spec.effects != [EffectSpec::Soulbond] {

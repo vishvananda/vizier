@@ -67,3 +67,53 @@ pub(crate) fn optional_hand_selection_accepts_zero_and_validates_the_full_prefix
     assert!(collect_optional(&Hands, &[(2, 1, 1)], &[vec![], vec![]]).is_err());
     assert_eq!(Hands.candidates(1), Ok(vec![11, 12]));
 }
+
+#[test]
+fn each_discard_prefix_reads_each_hand_once_in_rule_order() {
+    use std::cell::Cell;
+
+    struct Table {
+        size: usize,
+        reads: Cell<[usize; 4]>,
+    }
+    impl HandAccess for Table {
+        type Player = usize;
+        type Card = usize;
+        type Error = ();
+        fn candidates(&self, player: usize) -> Result<Vec<usize>, ()> {
+            let mut reads = self.reads.get();
+            reads[player] += 1;
+            self.reads.set(reads);
+            let start = player * self.size;
+            Ok((start..start + self.size).collect())
+        }
+    }
+
+    let order = [2, 3, 0, 1];
+    let requests = order.map(|player| (player, player, 3));
+    for size in [50, 200, 800] {
+        // Put the selected cards at the far end of each disjoint domain.
+        let selections = order.map(|player| {
+            let end = (player + 1) * size;
+            vec![end - 1, end - 2, end - 3]
+        });
+        for count in 0..=order.len() {
+            let table = Table {
+                size,
+                reads: Cell::default(),
+            };
+            let batch = collect(&table, &requests, &selections[..count]).unwrap();
+            assert_eq!(table.reads.get(), [1; 4]);
+            assert_eq!(batch.choices().len(), order.len());
+            for (i, (choice, answer)) in batch.iter().enumerate() {
+                assert_eq!((choice.player, choice.chooser), (order[i], order[i]));
+                assert_eq!(choice.candidates.len(), size);
+                assert_eq!(answer.as_ref(), selections[..count].get(i));
+            }
+            assert_eq!(
+                batch.pending().next().map(|c| c.player),
+                order.get(count).copied()
+            );
+        }
+    }
+}

@@ -1,0 +1,10 @@
+legal;
+$card.damage = 2;
+$second.damage = 2;
+$basic.zone = battlefield;
+$basic.tapped = true;
+$basic.controller = A;
+$nonbasic.zone = A.library;
+$rest.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

@@ -1,12 +1,12 @@
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{EffectSpec, ZoneMoveDestination};
-
     pub(crate) fn phantom_wings_compiles_its_sacrifice_return_ability() {
         let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000001049","name":"Generic Phantom Wings","layout":"normal","mana_cost":"{1}{U}","type_line":"Enchantment — Aura","keywords":["Enchant"],"oracle_text":"Enchant creature\nEnchanted creature has flying.\nSacrifice this Aura: Return enchanted creature to its owner's hand."}"#;
-        let compiled =
-            crate::compile_oracle_fixture(source, &crate::default_ruleset().expect("ruleset"))
-                .expect("attached return ability");
+        let compiled = crate::compiler::compile_oracle_fixture(
+            source,
+            &crate::default_ruleset().expect("ruleset"),
+        )
+        .expect("attached return ability");
         let ability = compiled
             .abilities
             .iter()
@@ -21,22 +21,24 @@ pub(crate) mod tests {
                 .source_disposition,
             crate::ActivationSourceDisposition::Sacrifice,
         );
-        assert_eq!(
-            ability.spec.effects,
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::MoveAttachedObject {
-                    policy: crate::MagicAttachedMovementPolicy {
-                        tapped: false,
-                        shuffle_library: false
-                    },
-                    destination: ZoneMoveDestination::OwnerHand,
-                }
-            )]
-        );
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
-            vizier_rules::Operation::ApplyAction {
-                kind: vizier_rules::ActionKind::MoveAttachedObject,
+            vizier_rules::Operation::Query {
+                kind: vizier_rules::QueryKind::AttachedObject,
+                ..
+            }
+        )));
+        assert!(ability.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::Query {
+                kind: vizier_rules::QueryKind::Owner,
+                ..
+            }
+        )));
+        assert!(ability.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ProposeEvent {
+                kind: vizier_rules::ProposalKind::ZoneMove,
                 ..
             }
         )));

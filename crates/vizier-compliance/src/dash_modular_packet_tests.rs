@@ -269,7 +269,9 @@ pub(crate) fn identical_modular_sources_keep_distinct_successors_in_root_audit()
 macro_rules! dash_underpayment {
     ($test:ident, $path:literal, $old:literal, $mana:literal, $alias:literal) => {
         pub(crate) fn $test() {
-            let source = include_str!(concat!("../../../compliance/cases/sets/", $path, ".mtg"))
+            let case = include_str!(concat!("../../../compliance/cases/sets/", $path, ".mtg"));
+            assert!(case.contains($old), "{}: {}", $path, $old);
+            let source = case
                 .replace($old, $mana)
                 .replace("active = B;", "active = A;")
                 .replace(
@@ -296,8 +298,9 @@ macro_rules! dash_underpayment {
 dash_underpayment!(
     pitiless_dash_requires_two_black,
     "DTK/pitiless-horde",
-    "colorless: 2, black: 2",
-    "colorless: 2, black: 1",
+    "card \"Swamp\" as $a_swamp_2",
+    // The empty declared pool keeps default completion from adding a source.
+    "mana A = { red: 0 };\n  card \"Wastes\" as $a_swamp_2",
     "dashed"
 );
 dash_underpayment!(

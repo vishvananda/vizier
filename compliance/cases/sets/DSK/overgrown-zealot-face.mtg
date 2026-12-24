@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.overgrown-zealot-face";
+case = "The Zealot gives two blue mana that turns a face-down creature face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Overgrown Zealot"];
+covers = ["605.3a", "702.37e", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "5146b291-1170-481f-a4b9-709dd5c4b09c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374" as $mawcor { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $mawcor ability printed 3;
+  A activate $mawcor ability printed 3;
+}

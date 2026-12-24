@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.C15.kor-sanctifiers";
+case = "Unkicked Sanctifiers destroys nothing and two kicked ones destroy an artifact and an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Kor Sanctifiers"];
+covers = ["702.33a", "702.33d", "603.4", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, colorless: 6 };
+  mana B = {};
+  card oracle "55d8ac5b-622c-42a9-83dc-f2c1c6c2506f" as $card { owner = A; zone = hand; }
+  card oracle "55d8ac5b-622c-42a9-83dc-f2c1c6c2506f" as $k1 { owner = A; zone = hand; }
+  card oracle "55d8ac5b-622c-42a9-83dc-f2c1c6c2506f" as $k2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A cast $k1 choosing { choice 0 = true; };
+  A choose for $k1 choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A cast $k2 choosing { choice 0 = true; };
+  A choose for $k2 choice 0 = $ant;
+  A pass priority;
+  B pass priority;
+}

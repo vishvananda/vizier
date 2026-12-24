@@ -1,5 +1,3 @@
-use crate::{AbilityAst, EffectPrimitive, EffectSpec, ManaKindSource};
-
 pub(crate) fn fixed_or_chosen_color_compiles_costs_colors_and_round_trips() {
     let ruleset = crate::default_ruleset().unwrap();
     for (index, color) in ["W", "U", "B", "R", "G", "C"].into_iter().enumerate() {
@@ -16,20 +14,6 @@ pub(crate) fn fixed_or_chosen_color_compiles_costs_colors_and_round_trips() {
         let card = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
         assert_eq!(card.abilities.len(), 3);
         let ability = &card.abilities[2];
-        let AbilityAst::ActivatedEffects {
-            activation,
-            effects,
-            ..
-        } = &ability.ast
-        else {
-            panic!("activated mana ability");
-        };
-        assert!(activation.mana_ability && activation.taps_source);
-        assert!(
-            matches!(effects.as_slice(), [EffectSpec::Primitive(EffectPrimitive::ProduceResources {
-            choices, stored_kind: Some(ManaKindSource::ChosenColor), ..
-        })] if choices.len() == 1 && choices[0].len() == 1 && choices[0][0] as usize == index)
-        );
         assert_eq!(
             ability.program,
             vizier_content_magic::chosen_color_mana_choice::program(
@@ -44,12 +28,7 @@ pub(crate) fn fixed_or_chosen_color_compiles_costs_colors_and_round_trips() {
             .render_card(loaded.catalog.cards[0].id)
             .plain_text(&loaded.catalog)
             .unwrap();
-        assert_eq!(
-            rendered,
-            format!(
-                "This land enters tapped.\nAs this land enters, choose a color other than {excluded}.\n{{T}}: Add {{{color}}} or one mana of the chosen color."
-            )
-        );
+        assert_eq!(rendered, oracle.replacen(". As it", ".\nAs it", 1));
     }
     for cost in ["{T}", "{1}, {T}", "{U}", "Sacrifice this artifact"] {
         let source = serde_json::json!({
@@ -59,9 +38,11 @@ pub(crate) fn fixed_or_chosen_color_compiles_costs_colors_and_round_trips() {
         });
         let card = crate::compile_oracle_fixture(&source.to_string(), &ruleset)
             .unwrap_or_else(|error| panic!("{cost}: {error:?}"));
-        let AbilityAst::ActivatedEffects { activation, .. } = &card.abilities[1].ast else {
-            panic!("activation");
-        };
+        let activation = card.abilities[1]
+            .spec
+            .activation
+            .as_ref()
+            .expect("activation");
         assert!(activation.mana_ability);
         assert_eq!(activation.taps_source, cost.contains("{T}"));
         assert_eq!(
@@ -90,20 +71,13 @@ pub(crate) fn fixed_or_chosen_color_refuses_other_amounts_references_and_trailin
             "oracle_text":format!("As this artifact enters, choose a color.\n{{T}}: {text}"),
         });
         if let Ok(card) = crate::compile_oracle_fixture(&source.to_string(), &ruleset) {
-            assert!(
-                card.abilities
-                    .iter()
-                    .all(
-                        |ability| ability.spec.effects.iter().all(|effect| !matches!(
-                            effect,
-                            EffectSpec::Primitive(EffectPrimitive::ProduceResources {
-                                stored_kind: Some(ManaKindSource::ChosenColor),
-                                ..
-                            })
-                        ))
-                    ),
-                "{text}"
-            );
+            let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
+            let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+            let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+                .render_card(catalog.cards[0].id)
+                .plain_text(&catalog)
+                .unwrap();
+            assert!(rendered.contains(text), "{rendered}");
         }
     }
 }

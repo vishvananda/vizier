@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NPH.surge-node";
+case = "The Node enters with six charge counters and pays one, its tap and one mana to put a charge counter on another artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Surge Node"];
+covers = ["614.1c", "602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3b30f043-aa79-4262-b13f-6cd794b1920b" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2 targeting $thopter;
+}

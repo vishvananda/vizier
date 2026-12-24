@@ -10934,5 +10934,13 @@
     "reason": "Version the new bounded mill selection receipt and other additive admitted evidence.",
     "compatibility_test": "vizier_compliance::milled_selection_receipt_tests::printed_committed_mill_requires_the_exact_receipt_and_does_not_mill_twice",
     "migration": "Recompile or recreate artifacts under the new version. Older payloads remain pinned to their exact engine."
+  },
+  {
+    "boundary": "rules-program-ir",
+    "from": 139,
+    "to": 140,
+    "reason": "Add SelectMatching, which keeps the members of an object set that satisfy a bounded object predicate.",
+    "compatibility_test": "vizier_rules::verify::predicate_tests::predicate_programs_hash_by_predicate_and_require_the_current_version",
+    "migration": "Recompile or recreate artifacts under the new version. Older payloads remain pinned to their exact engine."
   }
 ]

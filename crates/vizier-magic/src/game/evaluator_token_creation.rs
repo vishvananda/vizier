@@ -1,9 +1,9 @@
 //! Typed decoding of ordinary and combat token-creation proposals.
 use super::{
-    EvaluationError, ProgramEffect, RegisterFile, bool_value, int_value, player_value,
+    EvaluationError, ProgramEffect, RegisterFile, TokenAttack, bool_value, int_value, player_value,
     token_definition_value,
 };
-use vizier_rules::Register;
+use vizier_rules::{Register, ValueType};
 
 pub(super) fn evaluate(
     registers: &RegisterFile,
@@ -15,21 +15,52 @@ pub(super) fn evaluate(
     let count = u16::try_from(count_value.max(0))
         .ok()
         .ok_or(EvaluationError::InvalidTokenCount(count_value))?;
-    Ok(ProgramEffect::CreateToken {
-        definition: token_definition_value(registers, definition.index)?,
-        creation_colors: None,
-        controller: player_value(registers, player.index)?,
-        count,
-        attacking: inputs
+    let tapped = inputs
+        .get(3)
+        .map(|value| bool_value(registers, value.index))
+        .transpose()?
+        .unwrap_or(false);
+    // A player in the fifth input is the player that the effect states, and a
+    // sixth input then says whether that player's planeswalkers serve too.
+    let stated = inputs
+        .get(4)
+        .filter(|value| value.value_type == ValueType::Player);
+    let (attacking, size) = if let Some(player) = stated {
+        let player = player_value(registers, player.index)?;
+        let side = inputs
+            .get(5)
+            .map(|value| bool_value(registers, value.index))
+            .transpose()?
+            .unwrap_or(false);
+        let attacking = if side {
+            TokenAttack::Side(player)
+        } else {
+            TokenAttack::Stated(player)
+        };
+        (attacking, None)
+    } else {
+        let chosen = inputs
             .get(4)
             .map(|value| bool_value(registers, value.index))
             .transpose()?
-            .unwrap_or(false),
-        tapped: inputs
-            .get(3)
-            .map(|value| bool_value(registers, value.index))
-            .transpose()?
-            .unwrap_or(false),
+            .unwrap_or(false);
+        let attacking = if chosen {
+            TokenAttack::Chosen
+        } else {
+            TokenAttack::Not
+        };
+        (attacking, inputs.get(5))
+    };
+    Ok(ProgramEffect::CreateToken {
+        definition: token_definition_value(registers, definition.index)?,
+        creation_colors: None,
+        creation_x: size
+            .map(|value| int_value(registers, value.index))
+            .transpose()?,
+        controller: player_value(registers, player.index)?,
+        count,
+        attacking,
+        tapped,
     })
 }
 

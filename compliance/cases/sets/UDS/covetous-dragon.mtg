@@ -20,7 +20,16 @@ state {
   card "Urza's Bauble" as $opponent_artifact { owner = B; controller = B; zone = battlefield; }
   card "Exploration" as $irrelevant { owner = A; controller = A; zone = battlefield; }
   card "Talonrend" as $blocker { counters = {"+0/+1": 1}; owner = B; controller = B; zone = battlefield; }
-  mana A = { red: 4, colorless: 6 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

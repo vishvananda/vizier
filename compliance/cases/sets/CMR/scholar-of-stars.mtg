@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMR.scholar-of-stars";
+case = "Scholar of Stars draws one card only if its controller has an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Scholar of Stars"];
+covers = ["603.4", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "0753aee4-33db-48c5-9854-16a9d91535b2" as $first { owner = A; zone = hand; }
+  card oracle "0753aee4-33db-48c5-9854-16a9d91535b2" as $second { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+  }
+}
+
+actions {
+  A cast $first;
+  A cast $bauble;
+  A cast $second;
+}

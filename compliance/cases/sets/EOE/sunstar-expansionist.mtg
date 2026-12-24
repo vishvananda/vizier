@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EOE.sunstar-expansionist";
+case = "Sunstar Expansionist makes a Lander while the opponent has more lands, and gets +1/+0 for its controller's land only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Sunstar Expansionist"];
+covers = ["603.4", "603.6a", "111.10", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "944a91ab-c217-4c1d-b920-2e5503c34546" as $card { owner = A; zone = hand; }
+  card oracle "944a91ab-c217-4c1d-b920-2e5503c34546" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $land;
+  A pass priority; B pass priority;
+  A cast $thopter;
+  A pass priority; B pass priority;
+}

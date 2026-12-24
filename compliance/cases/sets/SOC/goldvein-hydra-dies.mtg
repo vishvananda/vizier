@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.goldvein-hydra-dies";
+case = "When Goldvein Hydra dies it creates tapped Treasures equal to the power it last had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Goldvein Hydra"];
+covers = ["603.10a", "700.4", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2b62543f-a475-457a-a96b-b5d070383d3c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A cast $murder targeting $card;
+}

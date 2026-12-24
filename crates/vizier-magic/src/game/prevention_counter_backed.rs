@@ -23,11 +23,12 @@ impl RulesQuery<'_> {
             (before, before)
         });
         for assignment in &mut damage.assignments {
-            let restricted = super::super::damage_interception_policy::forbids_creature_interception(
-                self,
-                &assignment.source,
-            )
-                && super::super::damage_interception_policy::is_creature(self, object)?;
+            let restricted =
+                super::super::damage_prevention_prohibition::holds_for(self, &assignment.source)
+                    || super::super::damage_interception_policy::forbids_creature_interception(
+                        self,
+                        &assignment.source,
+                    ) && super::super::damage_interception_policy::is_creature(self, object)?;
             for recipient in &mut assignment.recipients {
                 let DamageRecipient::Object {
                     object: recipient,

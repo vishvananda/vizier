@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JMP.linvala-keeper-of-silence-opponent-without";
+case = "With Linvala in hand the opponent activates their creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Linvala, Keeper of Silence"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "88dadc31-dfac-41b3-bf2a-65fa89e3c16d" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $seal ability printed 1 targeting A;
+  A pass priority;
+  B activate $foe ability printed 1 targeting A;
+}

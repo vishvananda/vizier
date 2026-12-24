@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M20.vivien-s-crocodile";
+case = "A Vivien planeswalker gives the bonus and another planeswalker does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Vivien's Crocodile"];
+covers = ["611.3a", "613.4c", "205.3j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b49791f9-525c-4b04-954d-d7678c5565e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34fe53c2-8909-4786-b5c0-331de997ff81" as $vivien { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "b49791f9-525c-4b04-954d-d7678c5565e3" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A pass priority;
+}

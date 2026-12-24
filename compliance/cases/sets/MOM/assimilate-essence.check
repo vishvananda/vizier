@@ -1,0 +1,13 @@
+legal;
+$bear.zone = battlefield;
+$bear2.zone = B.graveyard;
+$card.zone = A.graveyard;
+$card2.zone = A.graveyard;
+$created_token_1.name = "Incubator Token";
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Incubator"];
+$created_token_1.counter["+1/+1"] = 2;
+$created_token_2.zone = absent;
+stack.objects = [];
+B.mana[0].amount = absent;

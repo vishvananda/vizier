@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MB2.death-s-shadow";
+case = "Death's Shadow shrinks by its controller's life total and grows when that total falls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Death's Shadow"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 9; }
+  player B { life = 5; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e08722b3-0f79-4c82-b298-603e04a37857" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting A;
+}

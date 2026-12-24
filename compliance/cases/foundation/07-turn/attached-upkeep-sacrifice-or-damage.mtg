@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.turn.attached_upkeep_sacrifice_or_damage";
+case = "The upkeep sacrifice binds the enchanted artifact even with another available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "aura", "artifact", "upkeep", "sacrifice", "damage", "persistence:attached-upkeep-sacrifice-or-damage"];
+covers = ["120.3a", "303.4", "503.1", "603.1", "603.2", "603.3", "608.2c", "701.21a"];
+
+state {
+  player B { life = 20; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $other_artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $a_advance {
+    owner = A; controller = A; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  card oracle "93fdcc49-e3c8-4f8c-a3bc-064c6392b4ca" as $b_advance {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A cast oracle "f08ae501-8b96-40ee-aa7b-c25293ddfa88" as $curse targeting $artifact;
+  A attack [$a_advance] at B;
+  B attack [$b_advance] at A;
+  checkpoint;
+  B choose for $curse choice 0 = $artifact;
+}

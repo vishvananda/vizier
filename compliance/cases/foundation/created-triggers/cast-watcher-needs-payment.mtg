@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.created_triggers.cast_watcher_needs_payment";
+case = "Najal without the payment creates no watcher of the next instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "created-triggers", "persistence:created-triggers-cast-watcher-needs-payment"];
+covers = ["603.7a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2a7504b9-220d-412e-9381-b6a8a3750241" as $najal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain_3 { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A attack [$najal] at B hold;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  checkpoint;
+  A cast $shock targeting B hold;
+  A pass priority;
+  B pass priority;
+}

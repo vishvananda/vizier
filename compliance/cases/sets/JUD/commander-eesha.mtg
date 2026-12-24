@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JUD.commander-eesha";
+case = "Commander Eesha takes no creature damage and escapes Fault Line by flying but is hurt by Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Commander Eesha"];
+covers = ["702.16e", "702.9a", "120.3e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4 };
+  card oracle "b9b9edb2-62f5-499c-b2fc-359dc673c4b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fault choosing { variable x = 1; };
+  B cast $shock targeting $card;
+  B attack [$wurm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $wurm];
+}

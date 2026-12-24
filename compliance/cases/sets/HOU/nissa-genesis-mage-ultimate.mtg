@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.nissa-genesis-mage-ultimate";
+case = "The minus ten puts chosen creature and land cards of the top ten onto the battlefield and the rest on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Nissa, Genesis Mage"];
+covers = ["606.4", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ac905661-37c4-495a-ac76-96032c23a144" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 11}; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $twelfth; card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $eleventh; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j5; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j1; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $j0; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $k4; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $k1; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$k1, $k2, $k3];
+  A cast $div;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MH3.spawn-gang-commander-cast";
+case = "Casting Spawn-Gang Commander makes three 0/1 colorless Eldrazi Spawn before the spell resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Spawn-Gang Commander"];
+covers = ["603.2", "111.3", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3641ceef-4f26-4647-ac12-c958524d68ca" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

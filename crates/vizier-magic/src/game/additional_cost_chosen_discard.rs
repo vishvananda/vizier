@@ -42,6 +42,7 @@ pub(super) fn candidates(
         .copied()
         .filter(|object| {
             can_select(subject, *object)
+                && super::composite::departing_source(engine, subject) != Some(*object)
                 && !choices
                     .ordered_objects
                     .contains(&ObjectReference::Live(*object))
@@ -56,6 +57,7 @@ pub(super) fn eligible(
     object: ObjectId,
 ) -> bool {
     can_select(subject, object)
+        && super::composite::departing_source(engine, subject) != Some(object)
         && engine
             .state
             .active_object(object)

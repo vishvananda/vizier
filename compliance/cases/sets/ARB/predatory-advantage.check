@@ -1,0 +1,10 @@
+legal;
+$created_token_3.subtypes = ["Lizard"];
+$created_token_3.power = 2;
+$created_token_3.toughness = 2;
+$created_token_3.colors = [green];
+$created_token_3.controller = A;
+$bear.zone = battlefield;
+$la1.zone = A.hand;
+battlefield.objects = [$card, $b1, $b2, $b3, $bear, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

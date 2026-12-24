@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOC.goblin-cratermaker";
+case = "One Cratermaker deals two damage to a creature and another destroys a colorless permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Goblin Cratermaker"];
+covers = ["602.2b", "700.2a", "120.3e", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "1962d9b3-f057-4d2c-9c5b-386d9a66148a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1962d9b3-f057-4d2c-9c5b-386d9a66148a" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+  A activate $g2 ability printed 1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$art]; };
+}

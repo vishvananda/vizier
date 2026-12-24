@@ -10,7 +10,7 @@ covers = ["107.4f", "120.3e", "506.3", "601.2h", "608.2c", "704.5g"];
 state {
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Alaborn Trooper" as $attacker_one {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLA.jasmine-dragon-tea-shop-colorless-legal";
+case = "Colorless mana of the Tea Shop pays a generic cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Jasmine Dragon Tea Shop"];
+covers = ["106.6", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d9a24444-289f-473f-9985-8df275257555" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s;
+}

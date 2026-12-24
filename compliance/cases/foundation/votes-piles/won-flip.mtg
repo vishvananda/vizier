@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.votes_piles.won_flip";
+case = "A won flip deals the damage and no player draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 1;
+tags = ["foundation", "boundary:recipient-root-order", "coin-flip"];
+covers = ["608.2c", "705.2"];
+
+state {
+  card oracle "fb150d6a-5f81-4fd8-92b2-22a9615bfd4f" as $sky { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $left { owner = A; zone = library; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $sky;
+}

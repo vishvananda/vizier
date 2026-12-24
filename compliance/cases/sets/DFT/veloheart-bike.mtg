@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.veloheart-bike";
+case = "Veloheart Bike gains two life on entering, taps for blue and red mana, and is crewed by two power to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Veloheart Bike"];
+covers = ["603.6a", "605.1a", "702.122a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "fa123b21-518a-4f1d-9629-c44576d45f21" as $card { owner = A; zone = hand; }
+  card oracle "fa123b21-518a-4f1d-9629-c44576d45f21" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa123b21-518a-4f1d-9629-c44576d45f21" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $second ability printed 3 choosing { sacrifice = $bear; };
+  A attack [$second] at B;
+  A activate $card ability printed 2 producing blue;
+  A activate $third ability printed 2 producing red;
+}

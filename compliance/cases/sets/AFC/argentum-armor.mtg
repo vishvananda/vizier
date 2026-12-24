@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFC.argentum-armor";
+case = "The equipped creature gets +6/+6 and its attack destroys a permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Argentum Armor"];
+covers = ["702.6a", "613.4c", "508.1m", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "d0a1f39b-cda4-4925-83f8-2161f575edfb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B;
+  A choose for $card choice 0 = $land;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+}

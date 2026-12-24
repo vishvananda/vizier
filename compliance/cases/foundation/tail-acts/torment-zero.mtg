@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.tail_acts.torment_zero";
+case = "Torment of Hailfire with X equal to zero runs its process no times";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tail-acts", "persistence:tail-acts-torment-zero"];
+covers = ["107.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "30a0a6c2-1fbb-4784-ab96-22611d57e62c" as $torment { owner = A; zone = hand; }
+  mana A = { black: 2 };
+}
+
+actions {
+  checkpoint;
+  A cast $torment choosing { variable x = 0; };
+}

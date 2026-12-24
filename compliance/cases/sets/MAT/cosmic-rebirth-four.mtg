@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MAT.cosmic-rebirth-four";
+case = "Cosmic Rebirth puts a permanent card of mana value four into the hand without an offer to put it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Cosmic Rebirth"];
+covers = ["608.2c", "119.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  card oracle "add60aad-2532-4f59-bfb9-f0168c2adda6" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $giant;
+}

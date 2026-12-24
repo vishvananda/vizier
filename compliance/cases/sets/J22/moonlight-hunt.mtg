@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J22.moonlight-hunt";
+case = "Only the caster's Wolf and Werewolf deal their power to the chosen creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Moonlight Hunt"];
+covers = ["120.1", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "485e1d84-2867-4c66-a399-cdc2a22f6fc9" as $were { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $theirwolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f38a6cb4-79dd-4c12-9896-8c6655e275f8" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $t;
+}

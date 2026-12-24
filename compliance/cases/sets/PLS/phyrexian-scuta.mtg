@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PLS.phyrexian-scuta";
+case = "A Scuta kicked with 3 life has two counters and an unkicked one has none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Phyrexian Scuta"];
+covers = ["702.33a", "119.4", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "af2845cf-8770-4efa-8a83-bf9eb4122b78" as $card { owner = A; zone = hand; }
+  card oracle "af2845cf-8770-4efa-8a83-bf9eb4122b78" as $plain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A cast $plain choosing { choice 0 = false; };
+}

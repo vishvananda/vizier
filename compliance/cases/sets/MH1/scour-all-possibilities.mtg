@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.scour-all-possibilities";
+case = "Scour All Possibilities scries two and then draws exactly one card, from the hand and again with flashback before it is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Scour All Possibilities"];
+covers = ["701.22a", "121.1", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3fb9f0d9-6514-4005-b65a-7929f7c4df06" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$s1];
+  A cast $card;
+  A choose for $card choice 0 = ordered [$s3];
+}

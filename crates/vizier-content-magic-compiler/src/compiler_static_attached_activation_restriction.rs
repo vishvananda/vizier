@@ -16,14 +16,7 @@ pub(crate) mod tests {
         let rules = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_oracle_fixture(&source, &rules).expect("Aura compiles");
         let ability = &compiled.abilities[1];
-        assert_eq!(
-            ability.syntax_form,
-            "static.attached_activated_ability_restriction"
-        );
-        assert_eq!(
-            ability.mechanic_id,
-            "continuous.attached_permanent_restriction"
-        );
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
         assert!(matches!(
             ability.spec.effects.as_slice(),
             [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]

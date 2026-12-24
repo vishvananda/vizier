@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.restless-vinestalk-mana";
+case = "Restless Vinestalk enters tapped, and two others give green and blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Restless Vinestalk"];
+covers = ["614.1c", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0935faa2-fb90-48db-8a92-906ba0f374c7" as $card { owner = A; zone = hand; }
+  card oracle "0935faa2-fb90-48db-8a92-906ba0f374c7" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0935faa2-fb90-48db-8a92-906ba0f374c7" as $u { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib5; }
+}
+
+actions {
+  A play $card;
+  A cast $elf;
+  A cast $mists;
+}

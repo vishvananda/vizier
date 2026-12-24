@@ -5,8 +5,15 @@
   "collector_numbers": [
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.OGW.corrupted-crossroads",
+    "set.OGW.corrupted-crossroads-devoid",
+    "set.OGW.corrupted-crossroads-sword"
+  ]
 }

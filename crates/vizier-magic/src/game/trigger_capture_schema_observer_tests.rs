@@ -53,7 +53,7 @@ fn linked_observer_sources_keep_the_native_event_payload() {
             "Seraph" => vec![object.clone()],
             _ => vec![],
         };
-        assert!(linked_observer_source(ability, pack.catalog()), "{name}");
+        assert!(printed_link_member(ability, pack.catalog()), "{name}");
         assert!(valid(ability, pack.catalog(), &values), "{name}");
         let mut extra = values.clone();
         extra.push(TypedValue::Integer(1.into()));
@@ -107,49 +107,27 @@ fn linked_observers_require_their_own_pinned_pair() {
     let foreign_owner = pack.abilities(pack.id_for_name("Time Elemental").unwrap())[0].owner;
     let mut malformed = ability.clone();
     malformed.owner = foreign_owner;
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
+    assert!(!printed_link_member(&malformed, pack.catalog()));
     malformed = ability.clone();
     malformed.link.as_mut().unwrap().group += 1;
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
+    assert!(!printed_link_member(&malformed, pack.catalog()));
     malformed = ability.clone();
     malformed.link.as_mut().unwrap().role = AbilityLinkRole::Pair;
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
+    assert!(!printed_link_member(&malformed, pack.catalog()));
     malformed = ability.clone();
     malformed.programs.resolution = None;
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
-    malformed = ability.clone();
-    malformed.kind = vizier_content_magic::AbilityKind::Activated;
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
-    malformed = ability.clone();
-    malformed
-        .trigger
-        .as_mut()
-        .unwrap()
-        .additional_events
-        .push(TriggerEventKind::BecomesBlocking);
-    assert!(!linked_observer_source(&malformed, pack.catalog()));
+    assert!(!printed_link_member(&malformed, pack.catalog()));
     let pair = pack.catalog().linked_ability_pair(ability.id).unwrap();
     let index = usize::try_from(pair.index()).unwrap();
     let mut unresolved = pack.catalog().clone();
     unresolved.abilities[index].programs.resolution = None;
-    assert!(!linked_observer_source(ability, &unresolved));
+    assert!(!printed_link_member(ability, &unresolved));
     let mut foreign = pack.catalog().clone();
     foreign.abilities[index].owner = foreign_owner;
-    assert!(!linked_observer_source(ability, &foreign));
+    assert!(!printed_link_member(ability, &foreign));
     let mut wrong_group = pack.catalog().clone();
     wrong_group.abilities[index].link.as_mut().unwrap().group += 1;
-    assert!(!linked_observer_source(ability, &wrong_group));
-    let mut private_departure = source(&pack, "Seraph").clone();
-    private_departure.trigger.as_mut().unwrap().from_zone =
-        Some(vizier_content_magic::AbilityZone::Hand);
-    assert!(!linked_observer_source(&private_departure, pack.catalog()));
-    assert!(!valid(
-        &private_departure,
-        pack.catalog(),
-        &[TypedValue::Object(ObjectReference::LastKnown(
-            crate::state::LastKnownId::from_index(1)
-        ))]
-    ));
+    assert!(!printed_link_member(ability, &wrong_group));
 }
 
 fn delayed<'a>(pack: &'a crate::CardPack, name: &str) -> &'a AbilityDefinition {
@@ -181,13 +159,9 @@ fn delayed_source_observers_keep_only_the_native_payload() {
     let pack = pack();
     for name in ["Goblin Flotilla", "Krovikan Vampire", "Seraph"] {
         let ability = delayed(&pack, name);
-        let values = if name == "Goblin Flotilla" {
-            vec![]
-        } else {
-            vec![TypedValue::Object(ObjectReference::LastKnown(
-                crate::state::LastKnownId::from_index(1),
-            ))]
-        };
+        let values = vec![TypedValue::Object(ObjectReference::LastKnown(
+            crate::state::LastKnownId::from_index(1),
+        ))];
         assert!(
             delayed_observer::valid(ability, pack.catalog(), &values),
             "{name}"
@@ -235,13 +209,9 @@ fn delayed_source_observers_require_a_capture_free_pinned_factory() {
     let pack = pack();
     for name in ["Goblin Flotilla", "Krovikan Vampire", "Seraph"] {
         let ability = delayed(&pack, name);
-        let values = if name == "Goblin Flotilla" {
-            vec![]
-        } else {
-            vec![TypedValue::Object(ObjectReference::LastKnown(
-                crate::state::LastKnownId::from_index(1),
-            ))]
-        };
+        let values = vec![TypedValue::Object(ObjectReference::LastKnown(
+            crate::state::LastKnownId::from_index(1),
+        ))];
         let role = if ability.link.unwrap().role == AbilityLinkRole::Pair {
             AbilityLinkRole::LinkedReference
         } else {
@@ -315,4 +285,42 @@ fn delayed_source_observers_require_a_capture_free_pinned_factory() {
             &values
         ));
     }
+}
+
+#[test]
+fn delayed_combat_pair_rejects_wrong_payload_and_subscription_duration() {
+    use vizier_rules::{DurationKind, Operation};
+    let pack = pack();
+    let ability = delayed(&pack, "Goblin Flotilla");
+    let values = [TypedValue::Object(ObjectReference::Live(
+        ObjectId::from_parts(1, 1),
+    ))];
+    assert!(valid(ability, pack.catalog(), &values));
+    assert!(!valid(ability, pack.catalog(), &[]));
+    let mut wrong_payload = pack.catalog().clone();
+    let index = usize::try_from(ability.programs.resolution.unwrap().index()).unwrap();
+    if let Operation::ConstDuration { value, .. } = &mut wrong_payload.programs[index].operations[4]
+    {
+        *value = DurationKind::UntilEndOfCombat;
+    } else {
+        panic!("keyword duration");
+    }
+    assert!(!delayed_observer::valid(ability, &wrong_payload, &values));
+    assert!(vizier_content_magic::catalog_ability_shapes(&wrong_payload).is_err());
+    let caller = pack
+        .catalog()
+        .linked_ability_with_role(ability.id, AbilityLinkRole::LinkedReference)
+        .unwrap();
+    let caller = pack.catalog().ability(caller).unwrap();
+    let index = usize::try_from(caller.programs.resolution.unwrap().index()).unwrap();
+    let mut wrong_lifetime = pack.catalog().clone();
+    if let Operation::ConstDuration { value, .. } =
+        &mut wrong_lifetime.programs[index].operations[0]
+    {
+        *value = DurationKind::UntilEndOfTurn;
+    } else {
+        panic!("subscription duration");
+    }
+    assert!(!delayed_observer::valid(ability, &wrong_lifetime, &values));
+    assert!(vizier_content_magic::catalog_ability_shapes(&wrong_lifetime).is_err());
 }

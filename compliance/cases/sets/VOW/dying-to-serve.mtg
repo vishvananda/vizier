@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.VOW.dying-to-serve";
+case = "Its controller gets one tapped Zombie for two discards in one turn, another in the next turn, and none when the opponent discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Dying to Serve"];
+covers = ["603.2c", "603.2h", "701.9a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2b719057-1bc0-4c3a-97c3-8377844570dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $btribe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $j1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $j2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $j3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bj { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b3;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2;
+      card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1;
+    }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $j1; };
+  A activate $tribe ability printed 1 choosing { discard = $j2; };
+  A pass priority;
+  B activate $btribe ability printed 1 choosing { discard = $bj; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $j3; };
+}

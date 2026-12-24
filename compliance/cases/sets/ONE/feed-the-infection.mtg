@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONE.feed-the-infection";
+case = "Feed the Infection draws three and loses three life for its player, and an opponent with three poison counters loses three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Feed the Infection"];
+covers = ["121.2", "119.3", "207.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  player A { life = 20; counters = {"poison": 3}; }
+  player B { life = 20; counters = {"poison": 3}; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a5;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a1;
+  }
+  card oracle "405a2cf9-62a0-460c-bf2a-ce4c351b61ce" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

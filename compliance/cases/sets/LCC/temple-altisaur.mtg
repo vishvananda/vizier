@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCC.temple-altisaur";
+case = "The Altisaur leaves one damage on another Dinosaur of its controller but not on itself, a Elemental or an opposing Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Temple Altisaur"];
+covers = ["615.1a", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 4 };
+  card oracle "1f499d39-b963-45c0-9604-d3cab98c9e05" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $b1 targeting $dino;
+  B cast $s2 targeting $card;
+  B cast $s3 targeting $moss;
+  B cast $s4 targeting $theirs;
+}

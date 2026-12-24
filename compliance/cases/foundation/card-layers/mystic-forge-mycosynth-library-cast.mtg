@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.card_layers.mystic_forge_mycosynth_library_cast";
+case = "A creature card that Encroaching Mycosynth makes an artifact is cast from the library top with Mystic Forge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-mystic-forge-mycosynth"];
+covers = ["613.1d", "601.3e", "109.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "1f0bb053-4967-4289-b2b1-f6309f2eca7d" as $mycosynth { owner = A; controller = A; zone = battlefield; }
+  card oracle "994bc16d-fdc6-475c-96df-beeb4d5aa03e" as $forge { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  checkpoint;
+  A cast $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KLD.night-market-lookout";
+case = "A tapped Night Market Lookout makes the opponent lose one life and its controller gain one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Night Market Lookout"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5f5c5f59-1cc0-4a72-863c-c26db411f114" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+}

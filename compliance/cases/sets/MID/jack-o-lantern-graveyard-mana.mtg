@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MID.jack-o-lantern-graveyard-mana";
+case = "A Lantern in the graveyard is exiled for one mana, which casts a white creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Jack-o'-Lantern"];
+covers = ["605.1a", "602.2b", "113.6b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "192b5dd7-f420-4d5b-86d6-66e86fa67f41" as $card { owner = A; zone = graveyard; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $vanguard { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $vanguard;
+}

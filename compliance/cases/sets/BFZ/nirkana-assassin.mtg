@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.nirkana-assassin";
+case = "Nirkana Assassin gains deathtouch when its controller gains life, so its two damage destroys a 5/5 blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Nirkana Assassin"];
+covers = ["603.2", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "efb64da9-1ca7-4686-a427-e0d67101030c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $colo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mender ability printed 1;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$colo -> $card];
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "10"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_condition.equipped_creature_type",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.SOS.dig-site-inventory",
+    "set.SOS.dig-site-inventory-theirs",
+    "set.SOS.dig-site-inventory-theirs-partner"
+  ]
 }

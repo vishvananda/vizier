@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BOK.lifegift-own";
+case = "Lifegift gains one life when its controller's own land enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Lifegift"];
+covers = ["603.2", "603.5", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c99d4be7-244c-4fb5-877a-8aee961a2666" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland { owner = A; zone = hand; }
+}
+
+actions {
+  A play $aland;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

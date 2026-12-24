@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.copies3.life_paid_zero";
+case = "Minion of the Wastes with no life paid is a 0/0 creature and dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copies3", "persistence:copies3-life-paid-zero"];
+covers = ["119.4", "614.1c", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2593944c-1bde-4307-b3ca-f7ecbeb027c1" as $minion { owner = A; zone = hand; }
+  mana A = { black: 3, colorless: 3 };
+}
+
+actions {
+  A cast $minion hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A variables x = 0;
+}

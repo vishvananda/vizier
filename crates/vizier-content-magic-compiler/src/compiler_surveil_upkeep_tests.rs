@@ -1,6 +1,5 @@
 use crate::{
-    AbilityAst, AbilityZone, SourceTapCondition, TriggerControllerScope, TriggerEventKind,
-    TriggerStep,
+    AbilityZone, SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerStep,
 };
 use vizier_rules::{ActionKind, MAXIMUM_BOUNDED_ITEMS, Operation, ProgramKind};
 
@@ -20,20 +19,19 @@ pub(super) fn upkeep_surveil_compiles_roundtrips_and_renders_without_card_identi
                 source["toughness"] = "3".into();
             }
             let source = source.to_string();
-            let compiled = crate::compile_json_line(&source, &ruleset).expect("upkeep surveil");
+            let compiled =
+                crate::compile_oracle_fixture(&source, &ruleset).expect("upkeep surveil");
             let ability = &compiled.abilities[0];
-            assert!(matches!(
-                &ability.ast,
-                AbilityAst::TriggeredEffects { trigger, active_zones, targets, effects, .. }
-                    if trigger.event == TriggerEventKind::StepOrPhase
-                    && trigger.step == Some(TriggerStep::Upkeep)
-                    && trigger.controller_scope == TriggerControllerScope::SourceController
-                    && trigger.source_tap_condition == SourceTapCondition::Any
-                    && active_zones == &[AbilityZone::Battlefield]
-                    && targets.is_empty()
-                    && effects == &[super::super::effect(count)]
-            ));
-            assert_eq!(ability.mechanic_id, "trigger.upkeep_controller_surveil");
+            let trigger = ability.spec.trigger.as_ref().expect("upkeep trigger");
+            assert_eq!(trigger.event, TriggerEventKind::StepOrPhase);
+            assert_eq!(trigger.step, Some(TriggerStep::Upkeep));
+            assert_eq!(
+                trigger.controller_scope,
+                TriggerControllerScope::SourceController
+            );
+            assert_eq!(trigger.source_tap_condition, SourceTapCondition::Any);
+            assert_eq!(ability.spec.active_zones, [AbilityZone::Battlefield]);
+            assert!(ability.spec.targets.is_empty());
             assert_eq!(ability.program.kind, ProgramKind::TriggerResolution);
             for kind in [ActionKind::InspectLibraryTop, ActionKind::ReorderRegionTop] {
                 assert!(ability.program.operations.iter().any(|op| matches!(op,

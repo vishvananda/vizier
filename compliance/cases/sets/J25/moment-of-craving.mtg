@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.moment-of-craving";
+case = "Moment of Craving gives -2/-2 and its controller gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Moment of Craving"];
+covers = ["613.4c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; }
+  card oracle "1489551f-5714-471b-a0e6-f40bc3085afc" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

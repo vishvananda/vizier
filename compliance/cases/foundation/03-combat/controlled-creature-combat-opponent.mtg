@@ -1,0 +1,22 @@
+compliance = 4;
+id = "foundation.combat.controlled_creature_combat_opponent";
+case = "An opposing creature hitting a player does not trigger the observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:3", "combat", "damage", "trigger"];
+covers = ["510.2", "603.2", "603.3", "121.2"];
+
+template {
+  subject @observer from "Ultimecia, Temporal Threat";
+}
+
+state {
+  card @observer as $observer { owner = B; controller = B; zone = battlefield; }
+  card "Runeclaw Bear" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Island" as $extra { owner = B; zone = library; }
+}
+
+actions {
+  A attack [$one] at B;
+}

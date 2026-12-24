@@ -14,7 +14,6 @@ pub enum CapturedRuleKind {
     CantAttack,
     Goad,
     Detain,
-    BlockSourceIfAble,
     CantBlockSource,
     /// The captured creature assigns no combat damage for the effect duration.
     AssignsNoCombatDamage,
@@ -25,6 +24,27 @@ pub enum CapturedRuleKind {
     PlayerLifeTotalLocked,
     /// The captured player has protection from all objects.
     PlayerProtectionFromEverything,
+    /// The captured creature must be blocked while it attacks, if able.
+    MustBeBlockedIfAble,
+    /// Each creature able to block the captured creature does so.
+    MustBeBlockedByAllAble,
+    /// The captured creature blocks at least one attacker, if able.
+    BlockIfAble,
+    /// A creature that would die is exiled instead (rule 614.6). The captured
+    /// player is the one who created the rule.
+    ExileDyingCreatures,
+    /// The same for the creatures that opponents of the captured player
+    /// control.
+    ExileDyingOpposingCreatures,
+    /// A permanent that the captured object dealt damage to this turn is
+    /// exiled instead of dying.
+    ExilePermanentsDamagedBySourceInsteadOfDying,
+    /// A card that would be put into the captured player's graveyard from
+    /// anywhere is exiled instead (rule 614.6).
+    ExileOwnedCardsInsteadOfGraveyard,
+    /// The captured creature is goaded by the rule's controller for the
+    /// duration that the effect states (rule 701.15a).
+    LastingGoad,
 }
 
 impl CapturedRuleKind {
@@ -42,13 +62,20 @@ impl CapturedRuleKind {
             Self::CantAttack => 10,
             Self::Goad => 11,
             Self::Detain => 12,
-            Self::BlockSourceIfAble => 13,
             Self::CantBlockSource => 14,
             Self::AssignsNoCombatDamage => 15,
             Self::CantRegenerate => 16,
             Self::CastSpellsAsThoughFlash => 17,
             Self::PlayerLifeTotalLocked => 18,
             Self::PlayerProtectionFromEverything => 19,
+            Self::MustBeBlockedIfAble => 20,
+            Self::MustBeBlockedByAllAble => 21,
+            Self::BlockIfAble => 22,
+            Self::ExileDyingCreatures => 33,
+            Self::ExileDyingOpposingCreatures => 34,
+            Self::ExilePermanentsDamagedBySourceInsteadOfDying => 35,
+            Self::ExileOwnedCardsInsteadOfGraveyard => 36,
+            Self::LastingGoad => 27,
         }
     }
 
@@ -66,13 +93,20 @@ impl CapturedRuleKind {
             10 => Some(Self::CantAttack),
             11 => Some(Self::Goad),
             12 => Some(Self::Detain),
-            13 => Some(Self::BlockSourceIfAble),
             14 => Some(Self::CantBlockSource),
             15 => Some(Self::AssignsNoCombatDamage),
             16 => Some(Self::CantRegenerate),
             17 => Some(Self::CastSpellsAsThoughFlash),
             18 => Some(Self::PlayerLifeTotalLocked),
             19 => Some(Self::PlayerProtectionFromEverything),
+            20 => Some(Self::MustBeBlockedIfAble),
+            21 => Some(Self::MustBeBlockedByAllAble),
+            22 => Some(Self::BlockIfAble),
+            27 => Some(Self::LastingGoad),
+            33 => Some(Self::ExileDyingCreatures),
+            34 => Some(Self::ExileDyingOpposingCreatures),
+            35 => Some(Self::ExilePermanentsDamagedBySourceInsteadOfDying),
+            36 => Some(Self::ExileOwnedCardsInsteadOfGraveyard),
             _ => None,
         }
     }

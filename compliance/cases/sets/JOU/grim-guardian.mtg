@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.JOU.grim-guardian";
+case = "Grim Guardian drains one life from the opponent on its own entry and on another enchantment of its controller, not on an opposing one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Grim Guardian"];
+covers = ["603.6a", "119.3", "102.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2, white: 1 }; mana B = {};
+  card oracle "c1f1babf-13d0-4fc4-b192-127d2d5db7f1" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $md { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $md targeting $card;
+  A cast $holy targeting $card;
+}

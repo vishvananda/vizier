@@ -5,8 +5,15 @@
   "collector_numbers": [
     "62"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.CON.dragonsoul-knight",
+    "set.CON.dragonsoul-knight-ground",
+    "set.CON.dragonsoul-knight-unblocked"
+  ]
 }

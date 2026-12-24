@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.herbology-instructor";
+case = "Herbology Instructor gains three life, transforms for six mana and two life, and Malady Invoker shrinks an opposing creature by its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Herbology Instructor // Malady Invoker"];
+covers = ["603.6a", "107.4f", "701.27a", "603.2", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "bf0ff4b9-3543-4cfa-bfcd-f9504d27f00f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $wurm;
+  A pass priority; B pass priority;
+}

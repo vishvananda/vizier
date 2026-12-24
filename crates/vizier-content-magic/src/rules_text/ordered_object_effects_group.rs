@@ -49,6 +49,7 @@ impl Binding {
         let expected_maximum = match group.chooser {
             TargetChooser::AbilityController => group.maximum,
             TargetChooser::AbilityControllerForEachOpponent
+            | TargetChooser::AbilityControllerForEachPlayer
                 if group.minimum == 0
                     && group.maximum == 1
                     && group.maximum_source_counter.is_none() =>
@@ -56,6 +57,7 @@ impl Binding {
                 vizier_rules::MAXIMUM_BOUNDED_ITEMS
             }
             TargetChooser::AbilityControllerForEachOpponent
+            | TargetChooser::AbilityControllerForEachPlayer
             | TargetChooser::OpponentChosenByAbilityController => return Err(invalid()),
         };
         if !group.distinct
@@ -282,7 +284,7 @@ pub(in crate::rules_text) fn group_phrase(
     } else {
         append_plural(catalog, &mut out, &group.predicate)?;
     }
-    if group.chooser == TargetChooser::AbilityControllerForEachOpponent {
+    if crate::opponent_target_groups::per_player(group.chooser) {
         out.text(" that player controls");
     }
     validate_terms(catalog, out.as_slice())?;

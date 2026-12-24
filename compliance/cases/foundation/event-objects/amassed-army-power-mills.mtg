@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.event_objects.amassed_army_power_mills";
+case = "Surrounded by Orcs mills as many cards as the power of the Army it amassed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["608.2h", "701.17a", "701.47c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "65c5e120-7a3d-475f-9bb2-8ddb5062e4ba" as $spell { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deep;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top;
+  }
+  mana A = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; };
+}

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "233"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.BLB.starseer-mentor",
+    "set.BLB.starseer-mentor-discard",
+    "set.BLB.starseer-mentor-ground",
+    "set.BLB.starseer-mentor-quiet",
+    "set.BLB.starseer-mentor-sacrifice",
+    "set.BLB.starseer-mentor-unblocked"
+  ]
 }

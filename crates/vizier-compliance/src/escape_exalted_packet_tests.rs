@@ -266,24 +266,25 @@ pub(crate) fn catalog_activations_enforce_costs_target_domains_and_shroud_scope(
             CaseCategory::Illegal,
         );
     }
+    let plains =
+        "card \"Plains\" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }";
+    assert!(ARCHER.contains(plains));
+    let ping = "A attack [$attacker] at B hold; B block [$blocker -> $attacker]; A activate $archer ability printed 2 targeting $blocker;";
+    run(&actions(ARCHER, ping), CaseCategory::Legal);
     run(
-        &actions(
-            &ARCHER.replace("white: 1", "white: 0"),
-            "A attack [$attacker] at B hold; B block [$blocker -> $attacker]; A activate $archer ability printed 2 targeting $blocker;",
-        ),
+        &actions(&ARCHER.replace(plains, ""), ping),
         CaseCategory::Illegal,
     );
+    // The declared mana pays the cast. The Plains stays for the later ability.
     let archer = ARCHER
         .replace(
             "as $archer { owner = A; controller = A; zone = battlefield;",
             "as $archer { owner = A; controller = A; zone = hand;",
         )
-        .replace("white: 1", "white: 1, blue: 3");
+        .replace("state {", "state {\n  mana A = { white: 1, blue: 3 };");
+    assert!(archer.contains("zone = hand;") && archer.contains("blue: 3"));
     run(
-        &actions(
-            &archer,
-            "A cast $archer; A attack [$attacker] at B hold; B block [$blocker -> $attacker]; A activate $archer ability printed 2 targeting $blocker;",
-        ),
+        &actions(&archer, &format!("A cast $archer; {ping}")),
         CaseCategory::Illegal,
     );
     let destroy = "A activate $pridemage ability printed 2 choosing { sacrifice = $pridemage; target_group 1 = [$target]; };";

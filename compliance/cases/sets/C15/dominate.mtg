@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C15.dominate";
+case = "Dominate with X two takes a creature of mana value two for good";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Dominate"];
+covers = ["107.3a", "202.3", "611.2a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "77db8db4-9fe4-478e-b919-5348b0b87b0d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$bear]; };
+  A attack [] at B;
+A pass priority; B pass priority;
+A pass priority; B pass priority;
+}

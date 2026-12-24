@@ -1,4 +1,7 @@
 use std::collections::BTreeSet;
+use vizier_magic::TargetGroupRelation;
+
+use crate::wire::target_relation_rule;
 
 pub(super) use super::super::variable_domain::{decode_variable_range, encode_variable_range};
 use super::in_flight::{decode_replacement_option, encode_replacement_option};
@@ -730,10 +733,12 @@ pub(super) fn encode_pending_payment(
         sources,
         special_sources,
         sacrifices,
+        counters,
         expected_revision,
         cancelable,
         teamwork_available: _,
         kicker_available: _,
+        second_kicker_available: _,
         replicate_available: _,
         bargain_available: _,
         buyback_available,
@@ -763,6 +768,11 @@ pub(super) fn encode_pending_payment(
             .collect(),
         special_sources: special_sources.iter().copied().map(encode_entity).collect(),
         sacrifices: sacrifices.iter().copied().map(encode_object_id).collect(),
+        counters: counters
+            .iter()
+            .copied()
+            .map(super::encode_counter_pick)
+            .collect(),
         expected_revision: Some(core::StateRevision {
             value: expected_revision.0,
         }),
@@ -788,6 +798,7 @@ pub(super) fn decode_pending_payment(
     Ok(PendingManaPaymentDecision {
         teamwork_available: false.into(),
         kicker_available: false,
+        second_kicker_available: false,
         replicate_available: Vec::new(),
         bargain_available: false.into(),
         buyback_available: value.buyback_available,
@@ -809,6 +820,11 @@ pub(super) fn decode_pending_payment(
             .sacrifices
             .into_iter()
             .map(decode_object_id)
+            .collect::<Result<_, _>>()?,
+        counters: value
+            .counters
+            .into_iter()
+            .map(super::decode_counter_pick)
             .collect::<Result<_, _>>()?,
         expected_revision: StateRevision(
             required(value.expected_revision, "pending_payment.expected_revision")?.value,
@@ -866,6 +882,7 @@ pub(super) fn encode_pending_group(value: &PendingTargetGroup) -> private::Pendi
         allow_repeated,
         legal_targets,
         candidate_partitions,
+        relations,
     } = value;
     private::PendingTargetGroup {
         group_id: Some(wire::TargetGroupId { value: *id }),
@@ -880,7 +897,37 @@ pub(super) fn encode_pending_group(value: &PendingTargetGroup) -> private::Pendi
                 candidates: partition.iter().copied().map(encode_target).collect(),
             })
             .collect(),
+        relations: relations.iter().map(encode_pending_relation).collect(),
     }
+}
+
+fn encode_pending_relation(value: &TargetGroupRelation<Target>) -> private::PendingTargetRelation {
+    let Ok((rule, limit, other_group, members)) =
+        target_relation_rule::split(value, |target, values| {
+            Ok::<_, std::convert::Infallible>(private::PendingTargetRelationMember {
+                target: Some(encode_target(*target)),
+                values,
+            })
+        });
+    private::PendingTargetRelation {
+        rule,
+        limit,
+        other_group,
+        members,
+    }
+}
+
+fn decode_pending_relation(
+    value: private::PendingTargetRelation,
+) -> Result<TargetGroupRelation<Target>, WireError> {
+    target_relation_rule::join(
+        (value.rule, value.limit, value.other_group),
+        value.members,
+        |member| {
+            let target = target_relation_rule::present(member.target)?;
+            Ok((decode_target(target)?, member.values))
+        },
+    )
 }
 
 pub(super) fn decode_pending_group(
@@ -907,6 +954,11 @@ pub(super) fn decode_pending_group(
                     .map(decode_target)
                     .collect()
             })
+            .collect::<Result<_, _>>()?,
+        relations: value
+            .relations
+            .into_iter()
+            .map(decode_pending_relation)
             .collect::<Result<_, _>>()?,
     })
 }

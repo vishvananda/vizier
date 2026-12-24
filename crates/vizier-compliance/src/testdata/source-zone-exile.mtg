@@ -1,0 +1,14 @@
+compliance = 3;
+id = "foundation.source_zone_exile";
+case = "An exile-activated source returns itself tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "source-zone"];
+covers = ["113.6", "400.7", "608.2h"];
+state {
+  card "Exile Witness" as $source { owner = A; zone = exile; }
+}
+actions {
+  A activate $source ability printed 1;
+}

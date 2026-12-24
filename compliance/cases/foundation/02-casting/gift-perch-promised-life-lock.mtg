@@ -7,8 +7,13 @@ defaults = isolated_action_v3;
 tags = ["foundation", "gift", "phasing"];
 covers = ["119.7", "702.174"];
 state {
-  mana A = { white: 6 };
-  mana B = { red: 1 };
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
   card oracle "295fe873-ecb5-4d5e-a73c-3af6c478afc5" as $subject { owner = A; zone = hand; }
   card oracle "37731c49-1238-4e0e-8993-204e36c1f4ee" as $poet { owner = B; controller = B; zone = battlefield; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }

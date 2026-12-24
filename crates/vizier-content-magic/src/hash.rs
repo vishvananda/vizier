@@ -40,6 +40,8 @@ mod strings;
 mod target_predicate;
 #[path = "hash_trigger_observation.rs"]
 mod trigger_observation;
+#[path = "hash_trigger_rule.rs"]
+mod trigger_rule;
 #[path = "hash_trigger_subject.rs"]
 mod trigger_subject;
 #[path = "hash_zone_characteristics.rs"]
@@ -181,23 +183,42 @@ fn hash_cards(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                 crate::CardDeckRestriction::RequiresAnte => 1,
                 crate::CardDeckRestriction::CanBeCommander => 2,
                 crate::CardDeckRestriction::UnlimitedCopies => 3,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::Partner) => 4,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::CharacterSelect) => 5,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::FatherAndSon) => 6,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::FriendsForever) => 7,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::Survivors) => 8,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::With(_)) => 9,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::ChooseBackground) => 10,
+                crate::CardDeckRestriction::Partner(crate::PartnerAbility::DoctorsCompanion) => 11,
+                crate::CardDeckRestriction::CommanderPair(_) => 12,
+                crate::CardDeckRestriction::CommanderDeck(_) => 13,
+                crate::CardDeckRestriction::CopyLimit(_) => 14,
             });
+            if let crate::CardDeckRestriction::CopyLimit(limit) = restriction {
+                hash.tag(*limit);
+            }
+            if let crate::CardDeckRestriction::CommanderPair(pairing) = restriction {
+                hash.tag(pairing.code());
+            }
+            if let crate::CardDeckRestriction::CommanderDeck(allowance) = restriction {
+                hash.tag(allowance.code());
+            }
+            if let crate::CardDeckRestriction::Partner(crate::PartnerAbility::With(name)) =
+                restriction
+            {
+                hash.u32(name.index());
+            }
         }
         hash_len(hash, card.casting_restrictions.len());
         for restriction in &card.casting_restrictions {
             hash.tag(match restriction {
-                crate::CardCastingRestriction::OpponentTurnBeforeAttackers => 1,
                 crate::CardCastingRestriction::DeclareBlockersStep => 2,
                 crate::CardCastingRestriction::CombatBeforeBlockers => 3,
                 crate::CardCastingRestriction::BeforeCombatDamage => 4,
-                crate::CardCastingRestriction::DeclareAttackersStep => 5,
-                crate::CardCastingRestriction::BeforeBlockers => 6,
-                crate::CardCastingRestriction::CombatOnYourTurnBeforeBlockers => 7,
-                crate::CardCastingRestriction::OpponentUpkeep => 8,
                 crate::CardCastingRestriction::NoPermanentNamedOnBattlefield => 9,
-                crate::CardCastingRestriction::ControlledSnowLand => 10,
-                crate::CardCastingRestriction::DeclareAttackersStepIfAttacked => 11,
                 crate::CardCastingRestriction::NoUntappedPermanentTargets => 12,
+                crate::CardCastingRestriction::NoUntappedCreatureTargets => 13,
             });
         }
     }
@@ -219,6 +240,14 @@ fn hash_faces(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
             hash.u32(cost.mana_cost.index());
             if cost.repeatable {
                 hash.tag(0xBD);
+            }
+            if let Some(second) = cost.second {
+                hash.tag(0xC0);
+                hash.u32(second.index());
+            }
+            if !face.kicker_additional_costs.is_empty() {
+                hash.tag(0xBE);
+                additional_costs::hash(hash, &face.kicker_additional_costs);
             }
         }
         if let Some(buyback) = &face.buyback {
@@ -365,6 +394,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                     crate::TriggerActivationKindFilter::Any => 1,
                     crate::TriggerActivationKindFilter::Mana => 2,
                     crate::TriggerActivationKindFilter::NonMana => 3,
+                    crate::TriggerActivationKindFilter::Loyalty => 4,
                 });
                 hash_option_dense_id(hash, trigger.condition_program);
                 hash_trigger_condition(hash, trigger.intervening_condition.as_ref());
@@ -380,7 +410,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
                 }
                 hash.tag(trigger_controller_scope_tag(trigger.controller_scope));
                 hash.bool(trigger.exclude_source);
-                hash.tag(trigger_subject::tag(trigger.subject));
+                trigger_subject::hash(hash, trigger.subject);
                 hash_len(hash, trigger.captures.len());
                 for capture in &trigger.captures {
                     trigger_capture::hash(hash, *capture);
@@ -422,6 +452,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
             hash.tag(match target.chooser {
                 crate::TargetChooser::AbilityController => 1,
                 crate::TargetChooser::AbilityControllerForEachOpponent => 3,
+                crate::TargetChooser::AbilityControllerForEachPlayer => 4,
                 crate::TargetChooser::OpponentChosenByAbilityController => 2,
             });
         }
@@ -436,6 +467,7 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
         hash.tag(match ability.variable_maximum {
             None => 0,
             Some(crate::VariableMaximum::ControlledSnowLands) => 1,
+            Some(crate::VariableMaximum::GreatestControlledToughness) => 2,
         });
         class::hash_traits(hash, &ability.traits);
         hash_len(hash, ability.captures.len());
@@ -461,12 +493,20 @@ fn hash_abilities(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
             hash.bytes(b"named-conjure-definition-v1");
             hash.u32(definition.index());
         }
+        if let Some(rule) = &ability.trigger_rule {
+            trigger_rule::hash(hash, rule);
+        }
         hash.u32(ability.mechanic.index());
         hash_option_dense_id(hash, ability.programs.condition);
         hash_option_dense_id(hash, ability.programs.cost);
         hash_option_dense_id(hash, ability.programs.resolution);
         hash_option_dense_id(hash, ability.programs.replacement);
         hash_dense_ids(hash, &ability.programs.continuous);
+        // A row without a body hashes as before.
+        if let Some(body) = ability.programs.event_body {
+            hash.bytes(b"ability-event-body-v1");
+            hash.u32(body.index());
+        }
     }
 }
 
@@ -489,6 +529,11 @@ fn hash_static_contributions(
         hash_len(hash, contribution.selector.subtypes.len());
         for subtype in &contribution.selector.subtypes {
             hash.u32(subtype.index());
+        }
+        // The next field starts with an option or supertype tag. Reserve a
+        // distinct prefix for intersections and retain every existing union hash.
+        if contribution.selector.type_match == crate::StaticTypeMatch::All {
+            hash.tag(202);
         }
         if let Some(supertype) = contribution.selector.supertype {
             hash_option_dense_id(hash, Some(supertype));
@@ -525,12 +570,31 @@ fn hash_static_contributions(
         if contribution.selector.blocking {
             hash.tag(64);
         }
-        if let Some(counter) = contribution.selector.with_counter {
-            hash.bytes(b"selector-with-counter-v1");
-            hash.i64(counter.runtime_tag());
+        if let Some(filter) = contribution.selector.object_filter {
+            // Keep all previously compiled named counter selectors byte-for-byte stable.
+            if matches!(filter, crate::StaticObjectFilter::Counter(_)) {
+                hash.bytes(b"selector-with-counter-v1");
+            } else {
+                hash.bytes(b"selector-object-filter-v1");
+            }
+            hash.i64(filter.runtime_tag());
         }
         hash.tag(contribution.selector.object_relation.tag());
+        if let Some(domain) = contribution.selector.object_relation.zone_domain() {
+            hash.tag(domain.zones.bits());
+            hash.tag(domain.subject.tag());
+        }
+        if let Some(predicate) = &contribution.selector.predicate {
+            hash.bytes(b"selector-shared-predicate-v1");
+            hash_selection_predicate(hash, predicate);
+        }
         permanent_condition::hash(hash, contribution.condition.as_ref());
+        // Only a counted contribution adds bytes.
+        if let Some(value) = contribution.value {
+            hash.bytes(b"selector-counted-value-v1");
+            hash.u32(value.program.index());
+            hash.u32(u32::from(value.register));
+        }
     }
 }
 fn hash_resolution_number_expression(
@@ -679,6 +743,9 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
     if activation.source_disposition == crate::ActivationSourceDisposition::Discard {
         hash.tag(2);
     }
+    if activation.source_disposition == crate::ActivationSourceDisposition::Cycle {
+        hash.tag(3);
+    }
     hash.bool(activation.source_counter_cost.is_some());
     if let Some(cost) = activation.loyalty_cost {
         hash.tag(8);
@@ -730,6 +797,27 @@ fn hash_activation(hash: &mut CanonicalHasher, activation: Option<&crate::Activa
         _ => {}
     }
     hash.tag(activation.authority.tag());
+    // Absent operands add nothing, so earlier cards keep their hashes.
+    if let Some(predicate) = &activation.mana_colors_among {
+        hash.tag(249);
+        hash_target_predicate(hash, predicate);
+    }
+    if let Some(adjustment) = activation.cost_adjustment {
+        hash.tag(250);
+        hash.u32(adjustment.program.index());
+        match adjustment.count {
+            crate::ActivationCostCount::Condition => hash.tag(1),
+            crate::ActivationCostCount::Register(register) => {
+                hash.tag(2);
+                hash.u32(u32::from(register));
+            }
+        }
+        hash.u32(adjustment.per);
+        hash.tag(match adjustment.direction {
+            crate::ActivationCostDirection::Increase => 1,
+            crate::ActivationCostDirection::Reduction => 2,
+        });
+    }
 }
 fn hash_tokens(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
     hash_len(hash, catalog.tokens.len());
@@ -749,6 +837,17 @@ fn hash_tokens(hash: &mut CanonicalHasher, catalog: &DefinitionCatalog) {
         hash_number(hash, token.toughness.as_ref());
         hash_dense_ids(hash, &token.abilities);
         hash_dense_ids(hash, &token.keywords);
+        if token.loyalty.is_some() {
+            hash.tag(253);
+            hash_number(hash, token.loyalty.as_ref());
+        }
+        if !token.copy_changes.is_empty() {
+            hash.tag(254);
+            hash_len(hash, token.copy_changes.len());
+            for change in &token.copy_changes {
+                hash.tag(change.tag());
+            }
+        }
     }
 }
 
@@ -760,8 +859,35 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
     hash.bool(true);
     hash.u32(u32::from(choice.minimum));
     hash.u32(u32::from(choice.maximum));
+    match choice.unchosen {
+        None => {}
+        Some(crate::ModeHistory::ThisTurn) => hash.bytes(b"mode-unchosen-turn-v1"),
+        Some(crate::ModeHistory::ThisGame) => hash.bytes(b"mode-unchosen-game-v1"),
+    }
     if choice.commander_both {
         hash.tag(5);
+    }
+    match choice.chooser {
+        crate::ModeChooser::Controller => {}
+        crate::ModeChooser::Random => hash.bytes(b"mode-chooser-random-v1"),
+        crate::ModeChooser::Opponent => hash.bytes(b"mode-chooser-opponent-v1"),
+    }
+    if let Some(count) = &choice.maximum_condition {
+        hash.bytes(b"mode-count-condition-v2");
+        match count.test {
+            crate::ModeCountTest::Chooser(program) => {
+                hash.u32(0);
+                hash.u32(program.index());
+            }
+            crate::ModeCountTest::SourceKicked => hash.u32(1),
+            crate::ModeCountTest::Value { program, register } => {
+                hash.u32(2);
+                hash.u32(program.index());
+                hash.u32(u32::from(register));
+            }
+        }
+        hash.u32(u32::from(count.minimum));
+        hash.u32(u32::from(count.otherwise));
     }
     if choice.allow_repetition {
         hash.bytes(b"mode-repetition-v1");
@@ -797,6 +923,23 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
         hash.u32(cost.mana_cost.index());
         additional_costs::hash(hash, &cost.additional_costs);
     }
+    match &choice.branch {
+        None => {}
+        Some(crate::CastingBranch::Kicker) => hash.bytes(b"casting-branch-kicker-v1"),
+        Some(crate::CastingBranch::Gift) => hash.bytes(b"casting-branch-gift-v1"),
+        Some(crate::CastingBranch::Teamwork) => hash.bytes(b"casting-branch-teamwork-v1"),
+        Some(crate::CastingBranch::TeamworkBoth) => {
+            hash.bytes(b"casting-branch-teamwork-both-v1");
+        }
+        Some(crate::CastingBranch::KickerModes) => {
+            hash.bytes(b"casting-branch-kicker-modes-v1");
+        }
+        Some(crate::CastingBranch::AdditionalCost(cost)) => {
+            hash.bytes(b"casting-branch-cost-v1");
+            hash.u32(cost.mana_cost.index());
+            additional_costs::hash(hash, &cost.additional_costs);
+        }
+    }
     hash_len(hash, choice.modes.len());
     for mode in &choice.modes {
         hash.u32(mode.ordinal);
@@ -813,6 +956,7 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
             hash.tag(match target.chooser {
                 crate::TargetChooser::AbilityController => 1,
                 crate::TargetChooser::AbilityControllerForEachOpponent => 3,
+                crate::TargetChooser::AbilityControllerForEachPlayer => 4,
                 crate::TargetChooser::OpponentChosenByAbilityController => 2,
             });
         }
@@ -995,6 +1139,8 @@ const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::Reconfigure => 20,
         AbilityTrait::ShortCardNameSelfReference => 18,
         AbilityTrait::TriggerOnceEachTurn => 23,
+        AbilityTrait::TriggerOnlyOnce => 24,
+        AbilityTrait::TriggerTimesEachTurn(_) => 25,
     }
 }
 
@@ -1010,6 +1156,36 @@ const fn target_controller_relation_tag(value: crate::TargetControllerRelation) 
     }
 }
 
+/// The values that the predicate of a target reads, by position.
+fn hash_target_inputs(hash: &mut CanonicalHasher, inputs: &[crate::TargetPredicateInput]) {
+    hash_len(hash, inputs.len());
+    for input in inputs {
+        match input {
+            crate::TargetPredicateInput::Source => hash.tag(3),
+            crate::TargetPredicateInput::Controller => hash.tag(1),
+            crate::TargetPredicateInput::Subtype(subtype) => {
+                hash.tag(2);
+                hash.u32(subtype.index());
+            }
+            crate::TargetPredicateInput::ChosenX => hash.tag(4),
+            crate::TargetPredicateInput::EventPlayer => hash.tag(6),
+            crate::TargetPredicateInput::EventAmount => hash.tag(7),
+            crate::TargetPredicateInput::SourceSuccessor => hash.tag(8),
+            crate::TargetPredicateInput::DefendingPlayer => hash.tag(9),
+            crate::TargetPredicateInput::ActivePlayer => hash.tag(10),
+            crate::TargetPredicateInput::EventObject(number) => {
+                hash.tag(11);
+                hash.u32(u32::from(number.tag()));
+            }
+            crate::TargetPredicateInput::Counted { program, register } => {
+                hash.tag(5);
+                hash.u32(program.index());
+                hash.u32(u32::from(*register));
+            }
+        }
+    }
+}
+
 pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPredicate) {
     if target_predicate::hash_additional(hash, value) {
         return;
@@ -1019,12 +1195,98 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
             hash.tag(89);
             hash_target_predicate(hash, inner);
         }
+        TargetPredicate::SameOwner(inner) => {
+            hash.tag(103);
+            hash_target_predicate(hash, inner);
+        }
+        TargetPredicate::Related { relation, inner } => {
+            hash.tag(105);
+            hash.tag(relation.tag());
+            match relation {
+                crate::TargetRelation::TotalAtMost { property, limit } => {
+                    hash.tag(property.tag());
+                    match limit {
+                        crate::TargetLimit::Constant(limit) => {
+                            hash.tag(1);
+                            hash.i64(i64::from(*limit));
+                        }
+                        crate::TargetLimit::Input(input) => {
+                            hash.tag(2);
+                            hash_target_inputs(hash, std::slice::from_ref(input));
+                        }
+                    }
+                }
+                crate::TargetRelation::OtherThanTargets { target_group }
+                | crate::TargetRelation::ControlledByTargetPlayer { target_group } => {
+                    hash.u32(u32::from(*target_group));
+                }
+                crate::TargetRelation::ExactCount(input) => {
+                    hash_target_inputs(hash, std::slice::from_ref(input));
+                }
+                crate::TargetRelation::DifferentNames
+                | crate::TargetRelation::DifferentControllers
+                | crate::TargetRelation::DifferentOwners
+                | crate::TargetRelation::DifferentManaValues
+                | crate::TargetRelation::DifferentPowers
+                | crate::TargetRelation::SharedCardType
+                | crate::TargetRelation::SharedCreatureType
+                | crate::TargetRelation::OneOfEachCardType => {}
+            }
+            hash_target_predicate(hash, inner);
+        }
+        TargetPredicate::UpToCount { count, inner } => {
+            hash.tag(104);
+            hash_target_inputs(hash, std::slice::from_ref(count));
+            hash_target_predicate(hash, inner);
+        }
+        TargetPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } => {
+            hash.tag(domain.predicate_tag());
+            vizier_rules::program_hash::hash_predicate(hash, predicate);
+            hash_target_inputs(hash, inputs);
+        }
+        TargetPredicate::SpellOrPermanentMatching {
+            spell,
+            permanent,
+            inputs,
+        } => {
+            hash.tag(98);
+            vizier_rules::program_hash::hash_predicate(hash, spell);
+            vizier_rules::program_hash::hash_predicate(hash, permanent);
+            hash_target_inputs(hash, inputs);
+        }
         TargetPredicate::ActivatedOrTriggeredAbility => hash.tag(77),
+        TargetPredicate::StackObject(filter) => {
+            hash.tag(99);
+            hash.tag(filter.kinds.bits());
+            hash.u32(u32::try_from(filter.spell_types.len()).unwrap_or(u32::MAX));
+            for card_type in &filter.spell_types {
+                hash.u32(card_type.index());
+            }
+            hash.tag(filter.sole.map_or(0, crate::SoleTarget::tag));
+            hash.tag(filter.controller.map_or(0, crate::StackController::tag));
+            hash.u32(u32::try_from(filter.source_types.len()).unwrap_or(u32::MAX));
+            for card_type in &filter.source_types {
+                hash.u32(card_type.index());
+            }
+            if let Some(matching) = &filter.matching {
+                hash.bytes(b"stack-object-matching-v1");
+                vizier_rules::program_hash::hash_predicate(hash, &matching.predicate);
+                hash_target_inputs(hash, &matching.inputs);
+            }
+        }
         TargetPredicate::Any => hash.tag(1),
         TargetPredicate::Player => hash.tag(2),
         TargetPredicate::CreatureOrPlaneswalker => hash.tag(70),
         TargetPredicate::PlayerOrPlaneswalker => hash.tag(54),
         TargetPredicate::PlayerAttackedThisTurn => hash.tag(57),
+        TargetPredicate::PlayerHolding { program } => {
+            hash.tag(109);
+            hash.u32(program.index());
+        }
         TargetPredicate::OpponentPlayer => hash.tag(20),
         TargetPredicate::OpponentPlayerOrPlaneswalker => hash.tag(38),
         TargetPredicate::Spell => hash.tag(4),
@@ -1214,6 +1476,7 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
         }
         TargetPredicate::CapturedCombatDamageGraveyardSpell => hash.tag(78),
         TargetPredicate::SourceControllerLibraryCardWithSourceManaValue => hash.tag(79),
+        TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue => hash.tag(108),
         TargetPredicate::AnteCard => hash.tag(18),
     }
 }

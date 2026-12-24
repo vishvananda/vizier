@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.desert-s-hold";
+case = "Without a Desert of its own the controller gains nothing, and after a Desert is played the second copy gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Desert's Hold"];
+covers = ["603.4", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "a3639381-e401-409e-8f07-0a3bc736c50d" as $card { owner = A; zone = hand; }
+  card oracle "a3639381-e401-409e-8f07-0a3bc736c50d" as $card2 { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $land { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $opp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $oppg { owner = B; zone = B.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A play $land;
+  A cast $card2 targeting $theirs;
+}

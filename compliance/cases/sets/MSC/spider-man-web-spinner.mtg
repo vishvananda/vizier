@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MSC.spider-man-web-spinner";
+case = "Spider-Man attacks the turn he is cast, stops a blocker and deals damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Spider-Man, Web-Spinner"];
+covers = ["702.10b", "702.4b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 }; mana B = {};
+  card oracle "d586ef58-ca9e-4c6d-94d6-3b8d782b11e1" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $their;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

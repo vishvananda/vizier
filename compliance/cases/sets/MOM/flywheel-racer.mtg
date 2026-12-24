@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.MOM.flywheel-racer";
+case = "Crewed Flywheel Racers make each color of mana, and one attacks with vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Flywheel Racer"];
+covers = ["702.20b", "702.122a", "106.1b", "605.3a", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $r3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $r4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0399b932-2a59-471c-828e-2b16614e0dae" as $r5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $newelf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $elf; };
+  A activate $r1 ability printed 3 choosing { sacrifice = $c1; };
+  A activate $r2 ability printed 3 choosing { sacrifice = $c2; };
+  A activate $r3 ability printed 3 choosing { sacrifice = $c3; };
+  A activate $r4 ability printed 3 choosing { sacrifice = $c4; };
+  A activate $r5 ability printed 3 choosing { sacrifice = $c5; };
+  A activate $r1 ability printed 2 producing white;
+  A cast $holy targeting $elf;
+  A activate $r2 ability printed 2 producing blue;
+  A cast $mists;
+  A activate $r3 ability printed 2 producing black;
+  A cast $wisp;
+  A activate $r4 ability printed 2 producing red;
+  A cast $shock targeting B;
+  A activate $r5 ability printed 2 producing green;
+  A cast $newelf;
+  A attack [$card] at B;
+}

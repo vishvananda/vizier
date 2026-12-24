@@ -24,6 +24,8 @@ mod evaluation;
 
 #[path = "command_boundary_triggers.rs"]
 mod boundary_triggers;
+#[path = "command_priority.rs"]
+mod priority;
 #[path = "command_boundary_rules.rs"]
 mod rules;
 use boundary_triggers::{
@@ -46,6 +48,7 @@ pub(super) fn observe_damage(
     state: &MagicState,
     context: &mut BoundaryContext<'_>,
     damage: &crate::state::DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
     caused_by: EventSeq,
 ) -> Result<(), EngineFault> {
     let mut address = state.active_flow_address();
@@ -66,6 +69,7 @@ pub(super) fn observe_damage(
             crate::game::damage_triggers::collect(
                 query,
                 damage,
+                excess,
                 caused_by,
                 context.observed_triggers,
             )?;
@@ -118,12 +122,14 @@ pub(super) fn observe_life_change(
     after: CheckedI64,
     caused_by: EventSeq,
 ) -> Result<(), EngineFault> {
-    let Ok(lost) = before.checked_sub(after) else {
-        return Err(EngineFault::LifeOverflow);
+    // Use the actual, post-replacement magnitude without negating
+    // a signed minimum. One change causes one trigger per observer.
+    let (loss, amount) = match before.cmp(&after) {
+        std::cmp::Ordering::Greater => (true, before.checked_sub(after)),
+        std::cmp::Ordering::Less => (false, after.checked_sub(before)),
+        std::cmp::Ordering::Equal => return Ok(()),
     };
-    if lost == CheckedI64::ZERO {
-        return Ok(());
-    }
+    let amount = amount.map_err(|_| EngineFault::LifeOverflow)?;
     let mut address = state.active_flow_address();
     loop {
         let query = context
@@ -136,11 +142,11 @@ pub(super) fn observe_life_change(
                 crate::state::GameInstanceStatus::Running
             )
         {
-            if lost > CheckedI64::ZERO {
+            if loss {
                 crate::game::life_change_triggers::collect(
                     query,
                     player,
-                    lost,
+                    amount,
                     caused_by,
                     context.observed_triggers,
                 )?;
@@ -148,6 +154,7 @@ pub(super) fn observe_life_change(
                 crate::game::life_change_triggers::collect_gain(
                     query,
                     player,
+                    amount,
                     caused_by,
                     context.observed_triggers,
                 )?;
@@ -168,6 +175,7 @@ pub(super) fn observe_land_play(
     state: &MagicState,
     context: &mut BoundaryContext<'_>,
     event: &CommittedEvent,
+    earlier: &[CommittedEvent],
 ) -> Result<(), EngineFault> {
     let MagicEventKind::TurnUsageChanged {
         game,
@@ -192,9 +200,23 @@ pub(super) fn observe_land_play(
             before,
             after,
             caused_by: event.sequence,
+            from: played_land_origin(earlier),
         },
         context.observed_triggers,
     )
+}
+
+/// The land play commits the move of its land just before its usage record.
+fn played_land_origin(earlier: &[CommittedEvent]) -> Option<crate::state::ObjectLocation> {
+    earlier.iter().rev().find_map(|event| {
+        let MagicEventKind::ZoneChanged(batch) = &event.kind else {
+            return None;
+        };
+        batch
+            .transitions
+            .first()
+            .map(|transition| transition.from.location)
+    })
 }
 
 pub(super) fn observe_becomes_target(
@@ -232,6 +254,8 @@ pub(super) fn observe_permanent_tap(
                 before,
                 after,
                 caused_by: event.sequence,
+                declaration: event.provenance.source
+                    == RulesSource::Rule(crate::game::combat::DECLARATION),
             },
             context.observed_triggers,
             &mut removals,
@@ -240,6 +264,7 @@ pub(super) fn observe_permanent_tap(
     Ok(removals)
 }
 
+#[cold]
 pub(super) fn stage_observation_removals(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
@@ -289,6 +314,9 @@ fn append_observation_events(
     staged: &mut Vec<CommittedEvent>,
     mutations: Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
+    if mutations.is_empty() {
+        return Ok(());
+    }
     let parent = staged.last().unwrap_or(observed).sequence;
     staged.extend(stage_observation_removals(
         transaction,
@@ -300,6 +328,90 @@ fn append_observation_events(
     Ok(())
 }
 
+/// Stage a `RulesHistoryChanged` marker directly when no observer can react
+/// to it on a stable single-game battlefield.
+pub(super) fn stage_isolated_history_marker(
+    transaction: &mut EventTransaction<'_>,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> Result<bool, EngineFault> {
+    if !isolated_update(transaction, context, event) {
+        return Ok(false);
+    }
+    transaction.stage(event).map_err(event_apply)?;
+    Ok(true)
+}
+
+/// Preserve land-play and inherent turn observers, as well as the normal
+/// event sequence and journal. The caller still collects step triggers.
+pub(super) fn stage_isolated_update(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    remaining: &mut std::collections::VecDeque<MagicEventKind>,
+    earlier: &[CommittedEvent],
+) -> Result<bool, EngineFault> {
+    if !isolated_update(transaction, context, event) {
+        return Ok(false);
+    }
+    transaction
+        .stage(event)
+        .map_err(|error| event_apply((error, &event.kind)))?;
+    if matches!(event.kind, MagicEventKind::TurnChanged { .. }) {
+        for mutation in super::inherent_events(transaction.state(), context, event)?
+            .into_iter()
+            .rev()
+        {
+            remaining.push_front(mutation);
+        }
+    }
+    observe_land_play(transaction.state(), context, event, earlier)?;
+    Ok(true)
+}
+
+/// No intrinsic observer on these writes can change a stable battlefield.
+/// Keep the land count observer on usage events, and handle the start of
+/// resolution separately since the spell itself can have Ascend.
+fn isolated_update(
+    transaction: &EventTransaction<'_>,
+    context: &BoundaryContext<'_>,
+    event: &CommittedEvent,
+) -> bool {
+    if transaction.validates_indexes() {
+        return false;
+    }
+    let state = transaction.state();
+    if matches!(&event.kind, MagicEventKind::PriorityChanged { .. }) {
+        return priority::isolated(state, context.pack, context.rules, &event.kind);
+    }
+    let isolated = match &event.kind {
+        MagicEventKind::CombatChanged { .. }
+        | MagicEventKind::TurnUsageChanged { .. }
+        | MagicEventKind::RulesHistoryChanged { .. }
+        | MagicEventKind::ManaChanged { .. }
+        | MagicEventKind::StackResolvingChanged { after: None, .. } => true,
+        // Same-turn transitions do not roll over history. Their inherent
+        // abilities and the boundary's step triggers still run separately.
+        MagicEventKind::TurnChanged { before, after, .. } => before.turn == after.turn,
+        // A tap or untap cannot introduce a source. Phasing can also
+        // release an attachment or restore a prepared permanent.
+        MagicEventKind::PermanentChanged { before, after, .. } => {
+            before.base_controller == after.base_controller
+                && before.phased_out == after.phased_out
+                && before.damage == after.damage
+        }
+        _ => false,
+    };
+    isolated
+        && state.instances.len() == 1
+        && !state.expires_rules_input()
+        && state.has_stable_battlefield(
+            state.active_game_id(),
+            context.pack.catalog(),
+            context.rules,
+        )
+}
+
 /// Stages one boundary event, then queues any delayed ability that the event
 /// made observe its controller losing an object. Returns the events that
 /// retire those one-shot abilities, for the caller to chain and record.
@@ -308,32 +420,41 @@ pub(super) fn stage_with_controller_change_watch(
     context: &mut BoundaryContext<'_>,
     event: &CommittedEvent,
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
-    use crate::game::control_continuity::acquisition;
+    use crate::game::control_continuity::{Observation, acquisition};
     let control_timestamp = transaction.state().next_timestamp;
     let control_snapshot = crate::game::control_continuity::snapshot(
         transaction.state(),
         context.pack,
         context.rules,
-        &event.kind,
+        event,
+        transaction.validates_indexes(),
     )?;
     let snapshot = triggers::snapshot_controller_changes(transaction.state(), context.queries);
     let suspend_snapshot =
         crate::game::suspend_control::snapshot(transaction.state(), context.pack, context.rules)?;
-    // Freerunning reads the damage source before the damage event is staged.
-    let mut ascend = crate::game::freerunning::after_event(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &event.kind,
-        transaction.validates_indexes(),
-    )?;
-    let prowl = crate::game::prowl_history::snapshot(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &event.kind,
-        transaction.validates_indexes(),
-    )?;
+    // Both histories read the damage source before applying the event.
+    let (mut observations, prowl) = if let MagicEventKind::DamageDealt(damage) = &event.kind {
+        let state = transaction.state();
+        let checked = transaction.validates_indexes();
+        (
+            crate::game::freerunning::after_damage(
+                state,
+                context.pack,
+                context.rules,
+                damage,
+                checked,
+            )?,
+            crate::game::prowl_history::snapshot(
+                state,
+                context.pack,
+                context.rules,
+                damage,
+                checked,
+            )?,
+        )
+    } else {
+        (Vec::new(), None)
+    };
     // An authored position establishes current life without inventing prior loss.
     let life_totals =
         if event.provenance.source == RulesSource::Rule(crate::game::puzzle::SETUP_RULE) {
@@ -341,63 +462,88 @@ pub(super) fn stage_with_controller_change_watch(
         } else {
             crate::game::spectacle::life_totals(transaction.state(), &event.kind)
         };
-    let (mut staged, observed) = acquisition::stage(transaction, context, event)?;
+    let (mut staged, observed) = acquisition::stage_observed(
+        transaction,
+        context,
+        event,
+        control_snapshot.as_ref().and_then(Observation::history),
+    )?;
     context.observed_triggers.extend(observed);
-    let control_changes = crate::game::control_continuity::changes(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        control_snapshot,
-        control_timestamp,
-    )?;
-    if let Some(pending) = context.control_changes.as_mut() {
-        crate::game::control_continuity::defer(pending, control_changes);
+    if let Some(control_snapshot) = control_snapshot.as_ref().and_then(Observation::continuity) {
+        let control_changes = crate::game::control_continuity::changes(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            control_snapshot,
+            control_timestamp,
+        )?;
+        if let Some(pending) = context.control_changes.as_mut() {
+            crate::game::control_continuity::defer(pending, control_changes);
+        } else {
+            append_observation_events(transaction, context, event, &mut staged, control_changes)?;
+        }
+    }
+    if !life_totals.is_empty() {
+        observations.extend(crate::game::spectacle::record_losses(
+            transaction.state(),
+            &life_totals,
+            &mut context.deferred_life_losses,
+        ));
+    }
+    let observe_permanents = (context.pack.storied_keyword.is_some()
+        || context.pack.ascend_keyword.is_some())
+        && (transaction.validates_indexes()
+            || !transaction.state().has_stable_battlefield(
+                transaction.state().active_game_id(),
+                context.pack.catalog(),
+                context.rules,
+            ));
+    let observe_ascend_resolving = context.pack.ascend_keyword.is_some()
+        && matches!(
+            event.kind,
+            MagicEventKind::StackResolvingChanged {
+                before: None,
+                after: Some(_),
+                ..
+            }
+        );
+    if !transaction.state().effects().is_empty()
+        || context.pack.looks_at_exile_record()
+        || observe_permanents
+        || observe_ascend_resolving
+        || !observations.is_empty()
+        || prowl.is_some()
+    {
+        stage_rare_watch_observations(
+            transaction,
+            context,
+            event,
+            (observe_permanents, observe_ascend_resolving),
+            observations,
+            prowl,
+            &mut staged,
+        )?;
+    }
+    let mut retirements = if let Some(snapshot) = snapshot {
+        triggers::collect_controller_change_triggers(
+            transaction.state(),
+            context.queries,
+            &snapshot,
+            event.sequence,
+            context.observed_triggers,
+            context.control_changes.as_mut(),
+        )?
     } else {
-        append_observation_events(transaction, context, event, &mut staged, control_changes)?;
+        Vec::new()
+    };
+    if !suspend_snapshot.is_empty() {
+        retirements.extend(crate::game::suspend_control::clear_after_change(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            &suspend_snapshot,
+        )?);
     }
-    ascend.extend(crate::game::spectacle::record_losses(
-        transaction.state(),
-        &life_totals,
-        &mut context.deferred_life_losses,
-    ));
-    // Each iteration grants a previously missing player's knowledge of one
-    // fixed exile incarnation; no iteration changes the finite candidate set.
-    while let Some(grant) = crate::game::library_top_reorder::hideaway::knowledge::next_grant(
-        transaction.state(),
-        context.pack,
-        context.rules,
-    )? {
-        append_observation_events(transaction, context, event, &mut staged, vec![grant])?;
-    }
-    ascend.extend(crate::game::storied::permanent_mutations(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        transaction.validates_indexes(),
-    )?);
-    ascend.extend(crate::game::ascend::after_event(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &event.kind,
-        transaction.validates_indexes(),
-    )?);
-    append_observation_events(transaction, context, event, &mut staged, ascend)?;
-    let grants = crate::game::prowl_history::record(transaction.state(), prowl)?;
-    append_observation_events(transaction, context, event, &mut staged, grants)?;
-    let mut retirements = triggers::collect_controller_change_triggers(
-        transaction.state(),
-        context.queries,
-        &snapshot,
-        event.sequence,
-        context.observed_triggers,
-    )?;
-    retirements.extend(crate::game::suspend_control::clear_after_change(
-        transaction.state(),
-        context.pack,
-        context.rules,
-        &suspend_snapshot,
-    )?);
     let prepared_parent = staged.last().unwrap_or(event).sequence;
     staged.extend(super::prepared::stage_entries(
         transaction,
@@ -416,7 +562,9 @@ pub(super) fn stage_with_controller_change_watch(
             parent,
             kind,
         );
-        transaction.stage(&retirement).map_err(event_apply)?;
+        transaction
+            .stage(&retirement)
+            .map_err(|error| event_apply((error, &retirement.kind)))?;
         parent = Some(retirement.sequence);
         cause = CauseRef::Event(retirement.sequence);
         staged.push(retirement);
@@ -424,6 +572,66 @@ pub(super) fn stage_with_controller_change_watch(
     Ok(staged)
 }
 
+#[cold]
+#[inline(never)]
+fn stage_rare_watch_observations(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    event: &CommittedEvent,
+    (observe_permanents, observe_ascend_resolving): (bool, bool),
+    mut observations: Vec<MagicEventKind>,
+    prowl: Option<crate::game::prowl_history::DamageTypes>,
+    staged: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    if !transaction.state().effects().is_empty() {
+        // Each iteration grants a previously missing player's knowledge of one
+        // fixed exile incarnation; no iteration changes the finite candidate set.
+        while let Some(grant) = crate::game::library_top_reorder::hideaway::knowledge::next_grant(
+            transaction.state(),
+            context.pack,
+            context.rules,
+        )? {
+            append_observation_events(transaction, context, event, staged, vec![grant])?;
+        }
+    }
+    if context.pack.looks_at_exile_record() {
+        // Rule 406.3: a player who may look at a face-down exiled card goes on
+        // looking at it. Each grant removes a pair of the finite set of players
+        // and recorded cards.
+        while let Some(grant) = crate::game::look_permission::next_record_grant(
+            transaction.state(),
+            context.pack,
+            context.rules,
+        )? {
+            append_observation_events(transaction, context, event, staged, vec![grant])?;
+        }
+    }
+    if observe_permanents && context.pack.storied_keyword.is_some() {
+        observations.extend(crate::game::storied::permanent_mutations(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            transaction.validates_indexes(),
+        )?);
+    }
+    if context.pack.ascend_keyword.is_some() && (observe_permanents || observe_ascend_resolving) {
+        observations.extend(crate::game::ascend::after_event(
+            transaction.state(),
+            context.pack,
+            context.rules,
+            &event.kind,
+            transaction.validates_indexes(),
+        )?);
+    }
+    append_observation_events(transaction, context, event, staged, observations)?;
+    if let Some(prowl) = prowl {
+        let grants = crate::game::prowl_history::record(transaction.state(), prowl)?;
+        append_observation_events(transaction, context, event, staged, grants)?;
+    }
+    Ok(())
+}
+
+#[cold]
 pub(super) fn stage_player_departures(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
@@ -458,6 +666,7 @@ pub(super) fn stage_player_departures(
                     source: RulesSource::Rule(crate::game::player_departure::RULE),
                     deferred_life_losses: None,
                     control_changes: None,
+                    lifelink: Vec::new(),
                 },
                 cause,
                 parent,
@@ -478,7 +687,7 @@ pub(super) fn stage_combat_membership(
     context: &mut BoundaryContext<'_>,
     cause: CauseRef,
     parent: Option<EventSeq>,
-    games: &std::collections::BTreeSet<crate::state::GameInstanceId>,
+    games: &[crate::state::GameInstanceId],
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
     let mutations = crate::game::combat_membership::mutations(
         transaction.state(),
@@ -499,6 +708,7 @@ pub(super) fn stage_combat_membership(
             source: RulesSource::Rule(crate::game::combat_membership::COMBAT_MEMBERSHIP_RULE),
             deferred_life_losses: None,
             control_changes: None,
+            lifelink: Vec::new(),
         },
         cause,
         parent,
@@ -541,9 +751,11 @@ impl MagicEngine {
         let mut owners = self.idempotency.values().filter(|stored| {
             stored.outcome == MagicOutcome::WorkYield(pending_work(work))
                 && (MagicCommandMeta {
-                    // Resolution can advance the execution revision while
-                    // retaining the original command's receipt identity.
+                    // Resolution can advance the execution revision, and a cast
+                    // during it names its caster, while the work keeps the
+                    // original command's receipt identity.
                     base_revision: work.meta.base_revision,
+                    player: work.meta.player,
                     ..stored.meta
                 } == work.meta
                     || stored.resumes.iter().any(|answer| answer.meta == work.meta))
@@ -645,7 +857,9 @@ pub(super) fn validate_boundary_work(engine: &MagicEngine) -> Result<(), EngineF
     for event in &work.events {
         crate::state::validate_pinned_event(transaction.state(), event, engine.pack.catalog())
             .map_err(event_apply)?;
-        transaction.stage(event).map_err(event_apply)?;
+        transaction
+            .stage(event)
+            .map_err(|error| event_apply((error, &event.kind)))?;
     }
     if transaction.state() != &work.working_state {
         return Err(EngineFault::InFlightFenceMismatch);
@@ -683,6 +897,7 @@ pub(super) fn advance_boundary_work(
         source: RulesSource::Rule(state_based::STATE_BASED_RULE),
         deferred_life_losses: None,
         control_changes: None,
+        lifelink: Vec::new(),
     };
     let continuation = StateBasedContinuation {
         parent: work.parent.ok_or(EngineFault::EmptyEventTransaction)?,
@@ -917,6 +1132,7 @@ pub(super) fn run_state_based_transaction(
         cause,
         plan.initial.mutations,
         super::super::search_history::take_event_buffer(plan.execution_mode),
+        plan.initial.lifelink,
     )?;
     if !prefix_events.is_empty() {
         prefix_events.append(&mut events);
@@ -956,6 +1172,7 @@ pub(super) fn run_state_based_transaction(
         source: RulesSource::Rule(state_based::STATE_BASED_RULE),
         deferred_life_losses: None,
         control_changes: None,
+        lifelink: Vec::new(),
     };
     let progress = advance_boundary_slice(
         &mut transaction,
@@ -1057,7 +1274,12 @@ pub(super) fn commit_state_based_choice(
     else {
         return super::faulted(EngineFault::DecisionRouting);
     };
-    let stage = match group.stage() {
+    // The entry questions of a return need the committed state.
+    let returning = matches!(
+        group.action,
+        crate::game::state_based_choice::Action::ReturnEntry
+    );
+    let stage = match (!returning).then(|| group.stage()).transpose() {
         Ok(stage) => stage,
         Err(error) => return super::faulted(error),
     };
@@ -1096,6 +1318,7 @@ pub(super) fn commit_state_based_choice(
                 source: RulesSource::Rule(state_based::STATE_BASED_RULE),
                 deferred_life_losses: None,
                 control_changes: None,
+                lifelink: Vec::new(),
             };
             let staged = stage_boundary_events(
                 &mut journal,
@@ -1112,14 +1335,18 @@ pub(super) fn commit_state_based_choice(
         }
         let cursor = journal
             .commit_with(|state| {
-                crate::game::in_flight::InFlightAction::after_boundary(
-                    state,
-                    work.meta,
-                    crate::game::in_flight::InFlightSubject::TurnBoundary,
-                    chooser,
-                    stage,
-                )
-                .map_err(|_| crate::state::EventApplyError::Precondition)
+                stage
+                    .map(|stage| {
+                        crate::game::in_flight::InFlightAction::after_boundary(
+                            state,
+                            work.meta,
+                            crate::game::in_flight::InFlightSubject::TurnBoundary,
+                            chooser,
+                            stage,
+                        )
+                    })
+                    .transpose()
+                    .map_err(|_| crate::state::EventApplyError::Precondition)
             })
             .map_err(event_apply)?;
         Ok((cursor, tail.events))
@@ -1129,8 +1356,28 @@ pub(super) fn commit_state_based_choice(
         Err(error) => return super::faulted(error),
     };
     engine.state = work.working_state;
-    engine.in_flight = Some(cursor);
+    engine.in_flight = cursor;
+    let unasked = match returning
+        .then(|| crate::game::linked_exile::entry::open(engine, work.meta))
+        .transpose()
+    {
+        Ok(value) => value.flatten(),
+        Err(error) => return super::faulted(error),
+    };
     let outcome = engine.accept_events(work.meta, base_revision, events);
+    // The cards had nothing to ask after all.
+    if let Some(events) = unasked
+        && outcome.accepted_boundary()
+    {
+        return crate::game::linked_exile::entry::commit(engine, work.meta, events);
+    }
+    // The command that reached this boundary now waits for the first answer.
+    if returning
+        && matches!(outcome, MagicOutcome::Committed(_))
+        && let Some(pending) = crate::game::resolution_evaluation::entry_choice_pending(engine)
+    {
+        return pending;
+    }
     if matches!(outcome, MagicOutcome::Committed(_))
         && let Some(pending) = engine.pending_replacement_decision()
     {
@@ -1167,6 +1414,7 @@ pub(super) fn run_resolution_pause_transaction(
     }
     let InitialPlan {
         mutations,
+        lifelink,
         mana_activations,
     } = initial;
     let mut transaction = transaction(state, MAXIMUM_EVENT_TRANSACTION_ENTRIES, execution_mode);
@@ -1179,11 +1427,18 @@ pub(super) fn run_resolution_pause_transaction(
         CauseRef::Command(meta.command_id),
         mutations,
         super::super::search_history::take_event_buffer(execution_mode),
+        lifelink,
     )?;
-    if let Some(event) = super::resolution_pause::retain_payment_objects(
+    let retained = super::resolution_pause::retain_payment_objects(
         queries.query(transaction.state()),
         &mut decision,
-    )? {
+    )?;
+    let withdrawn = super::resolution_pause::withdraw_priority(
+        transaction.state(),
+        queries.query(transaction.state()),
+    );
+    let adjustments: Vec<_> = retained.into_iter().chain(withdrawn).collect();
+    if !adjustments.is_empty() {
         let mut context = BoundaryContext {
             pack: queries.pack,
             rules: queries.rules,
@@ -1192,13 +1447,16 @@ pub(super) fn run_resolution_pause_transaction(
             source,
             deferred_life_losses: None,
             control_changes: None,
+            lifelink: Vec::new(),
         };
+        let parent = staged.events.last().map(|event| event.sequence);
         let retained = stage_boundary_events(
             &mut transaction,
             &mut context,
-            CauseRef::Command(meta.command_id),
-            staged.events.last().map(|event| event.sequence),
-            vec![event],
+            // The batch links each event to the one before it.
+            parent.map_or(CauseRef::Command(meta.command_id), CauseRef::Event),
+            parent,
+            adjustments,
         )?;
         staged.events.extend(retained);
     }
@@ -1268,7 +1526,8 @@ fn complete_boundary_transaction(
     let (pack, rules) = (queries.pack, queries.rules);
     let can_place_triggers = can_place_boundary_triggers(transaction.state());
     let placement_pending = can_place_triggers
-        && crate::game::trigger_placement::has_pending(transaction.state(), pack);
+        && crate::game::trigger_placement::has_pending(transaction.state(), pack)
+        && crate::game::event_body::on_stack(queries.query(transaction.state())).is_none();
     if placement_pending {
         crate::game::trigger_placement::validate_decision_capacity(transaction.state())?;
     }
@@ -1288,25 +1547,44 @@ fn complete_boundary_transaction(
         })
     });
     if let Some(priority) = boundary_priority(transaction.state(), holder, placement_pending)? {
-        let mut ignored_triggers = Vec::new();
-        let mut context = BoundaryContext {
-            pack,
-            rules,
-            queries,
-            observed_triggers: &mut ignored_triggers,
-            source: RulesSource::Rule(state_based::STATE_BASED_RULE),
-            deferred_life_losses: None,
-            control_changes: None,
-        };
-        tail.events = super::stage_boundary_events_with_buffer(
-            &mut transaction,
-            &mut context,
-            CauseRef::Event(tail.parent),
-            Some(tail.parent),
-            vec![priority],
-            tail.events,
-            None,
-        )?;
+        let source = RulesSource::Rule(state_based::STATE_BASED_RULE);
+        let cause = CauseRef::Event(tail.parent);
+        if !transaction.validates_indexes()
+            && priority::isolated(transaction.state(), pack, rules, &priority)
+        {
+            let event = super::boundary_event(
+                transaction.state(),
+                source,
+                cause,
+                Some(tail.parent),
+                priority,
+            );
+            transaction
+                .stage(&event)
+                .map_err(|error| event_apply((error, &event.kind)))?;
+            tail.events.push(event);
+        } else {
+            let mut ignored_triggers = Vec::new();
+            let mut context = BoundaryContext {
+                pack,
+                rules,
+                queries,
+                observed_triggers: &mut ignored_triggers,
+                source,
+                deferred_life_losses: None,
+                control_changes: None,
+                lifelink: Vec::new(),
+            };
+            tail.events = super::stage_boundary_events_with_buffer(
+                &mut transaction,
+                &mut context,
+                cause,
+                Some(tail.parent),
+                vec![priority],
+                tail.events,
+                None,
+            )?;
+        }
     }
     if transaction.validates_indexes()
         && !transaction
@@ -1314,7 +1592,7 @@ fn complete_boundary_transaction(
             .validate_static_contribution_source_index(pack.catalog(), rules)
             .map_err(event_apply)?
     {
-        return Err(EngineFault::EventApply);
+        return Err(event_apply("static contribution source index"));
     }
     transaction.commit().map_err(event_apply)?;
     Ok(tail.events)
@@ -1411,6 +1689,9 @@ pub(super) fn flush_control_changes(
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
     let pending = context.control_changes.take().unwrap_or_default();
     let changes = crate::game::control_continuity::finish(transaction.state(), pending);
+    if changes.is_empty() {
+        return Ok(Vec::new());
+    }
     stage_observation_removals(transaction, context, cause, parent, changes)
 }
 

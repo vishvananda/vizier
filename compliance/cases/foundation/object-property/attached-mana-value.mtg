@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.object_property.attached_mana_value";
+case = "Hedron Matrix adds the mana value and not the power of the equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-property"];
+covers = ["202.3", "613.4c", "702.6a"];
+
+state {
+  mana A = { colorless: 4 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "dc748941-fd91-4a0e-b0c4-04c9092ff158" as $matrix { owner = A; controller = A; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $creature { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $matrix ability printed 2 targeting $creature;
+}

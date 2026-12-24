@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.the-coming-of-galactus";
+case = "Chapter one destroys a nonland permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Coming of Galactus"];
+covers = ["714.3a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e05f23ba-f2b2-4c40-83fa-8defce3cb978" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $v { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $o { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $v;
+  A pass priority; B pass priority;
+}

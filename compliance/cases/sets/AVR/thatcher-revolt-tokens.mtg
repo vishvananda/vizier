@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AVR.thatcher-revolt-tokens";
+case = "Three red creature tokens with the printed size arrive and are still there in the main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Thatcher Revolt"];
+covers = ["111.1", "111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "83cdff93-531d-4148-bff7-5312b3b53bf0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

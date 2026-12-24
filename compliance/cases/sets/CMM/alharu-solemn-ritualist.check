@@ -1,0 +1,16 @@
+legal;
+$two.counter["+1/+1"] = 1;
+$three.counter["+1/+1"] = absent;
+$plain.zone = A.graveyard;
+$alh.counter["+1/+1"] = absent;
+$one.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+battlefield.objects = [$alh, $two, $three, $created_token_1, $lure, $ground];
+B.life = 19;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Spirit"];
+$created_token_1.controller = A;
+stack.objects = [];

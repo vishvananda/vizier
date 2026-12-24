@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLU.territorial-boar-stats";
+case = "After a creature with power four enters under its controller, Territorial Boar is 3/3 for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Territorial Boar"];
+covers = ["603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "848fc2b8-7208-4415-8be1-add84c780f6e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $four { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $four;
+  A pass priority;
+  B pass priority;
+}

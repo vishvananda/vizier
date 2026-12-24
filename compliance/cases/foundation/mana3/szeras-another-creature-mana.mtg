@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.mana3.szeras_another_creature_mana";
+case = "Illuminor Szeras adds the mana value of the other creature that it sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["605.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "10f274f9-9044-447b-81c9-d4906ad9e6be" as $szeras { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $tusker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = {};
+}
+
+actions {
+  A activate $szeras ability printed 1 choosing { sacrifice = $tusker; };
+}

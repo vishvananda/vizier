@@ -5,8 +5,14 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.SNC.sky-crier",
+    "set.SNC.sky-crier-ground"
+  ]
 }

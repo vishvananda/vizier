@@ -5,8 +5,19 @@
   "collector_numbers": [
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry-target-characteristics.other-creature-gains-deathtouch",
+    "foundation.life_amount.payment"
+  ],
+  "set_cases": [
+    "set.ORI.gnarlroot-trapper",
+    "set.ORI.gnarlroot-trapper-deathtouch",
+    "set.ORI.gnarlroot-trapper-elf",
+    "set.ORI.gnarlroot-trapper-noncreature",
+    "set.ORI.gnarlroot-trapper-nonelf",
+    "set.ORI.gnarlroot-trapper-own",
+    "set.ORI.gnarlroot-trapper-theirs"
+  ]
 }

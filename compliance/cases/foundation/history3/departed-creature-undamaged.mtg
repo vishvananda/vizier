@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.history3.departed_creature_undamaged";
+case = "A creature that was destroyed without damage counts none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["120.3", "603.6c", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3f01c327-ba50-4fc3-a930-fa1fb02e34b9" as $colony { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $colony;
+  A pass priority;
+  B pass priority;
+}

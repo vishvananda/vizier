@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.drain_loss.two_opponents";
+case = "The controller gains one combined total for both opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "drain-loss"];
+covers = ["107.1b", "119.3", "608.2c"];
+
+state {
+  card oracle "c82665b7-d011-4bdc-b4a2-eca5861b16d2" as $source { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 3 };
+  player C { life = 20; }
+}
+
+actions {
+  A cast $source;
+}

@@ -35,7 +35,7 @@ pub(crate) fn native_prefix(
             "prefix action {index} was rejected"
         );
         assert!(
-            driver.pending_payment.is_none(),
+            fixture.engine.pending_payment().is_none(),
             "prefix helper requires explicit payment fixtures"
         );
     }

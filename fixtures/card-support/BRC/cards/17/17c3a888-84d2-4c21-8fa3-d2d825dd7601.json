@@ -5,8 +5,15 @@
   "collector_numbers": [
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.temporary_grants.lost_flying_is_blocked"
+  ],
+  "set_cases": [
+    "set.MOC.vedalken-humiliator",
+    "set.MOC.vedalken-humiliator-abilities",
+    "set.MOC.vedalken-humiliator-two"
+  ]
 }

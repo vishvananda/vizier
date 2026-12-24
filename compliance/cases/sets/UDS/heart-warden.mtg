@@ -14,7 +14,8 @@ state {
   card "Charge Through" as $payment { owner = A; controller = A; zone = hand; }
   card "Urza's Bauble" as $spell_draw { owner = A; zone = library; }
   card "Urza's Bauble" as $warden_draw { owner = A; zone = library; }
-  mana A = { red: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

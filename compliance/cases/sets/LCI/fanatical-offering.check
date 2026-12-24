@@ -1,0 +1,16 @@
+legal;
+$bear.zone = A.graveyard;
+$art.zone = A.graveyard;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$d3.zone = A.hand;
+$d4.zone = A.hand;
+A.cards_drawn = 4;
+$top.zone = A.hand;
+$extra.zone = A.library;
+battlefield.objects = [$keep, $land, $created_token_1];
+$created_token_1.subtypes = ["Map"];
+$created_token_1.card_types = ["Artifact"];
+$card.zone = A.graveyard;
+$card2.zone = A.graveyard;
+stack.objects = [];

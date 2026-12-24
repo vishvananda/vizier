@@ -54,9 +54,32 @@ fn maximum_operation_register(operation: &Operation) -> u16 {
         | Operation::CheckedMultiply { out, .. }
         | Operation::AsTarget { out, .. }
         | Operation::ProposeEventWithResult { out, .. } => out.index,
-        Operation::Query { out, inputs, .. } | Operation::Select { out, inputs, .. } => {
-            out.index.max(slice(inputs))
+        Operation::Query { out, inputs, .. }
+        | Operation::Select { out, inputs, .. }
+        | Operation::CountMoves { out, inputs, .. }
+        | Operation::IntegerFunction { out, inputs, .. } => out.index.max(slice(inputs)),
+        Operation::ChooseOutsideCard {
+            player,
+            inputs,
+            also,
+            ..
+        } => player
+            .index
+            .max(slice(inputs))
+            .max(also.map_or(0, |also| also.index)),
+        Operation::AggregateObjects { out, objects, .. } => out.index.max(objects.index),
+        Operation::SelectMatching {
+            out,
+            objects,
+            inputs,
+            ..
         }
+        | Operation::SelectEntering {
+            out,
+            objects,
+            inputs,
+            ..
+        } => out.index.max(objects.index).max(slice(inputs)),
         Operation::ValidateTarget { target, .. } | Operation::Capture { value: target, .. } => {
             target.index
         }
@@ -68,8 +91,19 @@ fn maximum_operation_register(operation: &Operation) -> u16 {
         } => out.index.max(player.index).max(options.index),
         Operation::ProposeEvent { inputs, .. }
         | Operation::EmitContribution { inputs, .. }
+        | Operation::EmitSpellCostAdjustment { inputs, .. }
+        | Operation::ChangeSpell { inputs, .. }
+        | Operation::EmitGraveyardExile { inputs, .. }
+        | Operation::EmitPlayPermission { inputs, .. }
+        | Operation::EmitProtection { inputs, .. }
+        | Operation::EmitProhibition { inputs, .. }
         | Operation::EmitRestriction { inputs, .. }
         | Operation::ApplyAction { inputs, .. } => slice(inputs),
+        Operation::EmitDamageRule { rule } => rule
+            .inputs()
+            .map(|register| register.index)
+            .max()
+            .unwrap_or(0),
         Operation::ProposeZoneMoveThen { inputs, operations } => {
             slice(inputs).max(nested(operations))
         }

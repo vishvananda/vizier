@@ -129,10 +129,12 @@ pub(super) fn current_duration(duration: &crate::SemanticDuration) -> bool {
         | Duration::UntilEndOfTurn(_)
         | Duration::UntilEndOfCombat(_)
         | Duration::UntilNextTurn { .. }
+        | Duration::DuringNextTurn { .. }
         | Duration::UntilNextStep { .. } => true,
         Duration::ForecastReveal { source, .. }
         | Duration::UntilControllerUntap(source)
         | Duration::WhileSource(source)
+        | Duration::WhileSourceControlled(source)
         | Duration::WhileSourceRemainsTapped { source, .. }
         | Duration::MiracleReveal { source, .. } => present(source),
         Duration::UntilEvent(_) | Duration::Uses(_) => false,

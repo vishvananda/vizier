@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers.type_change_waits_for_the_change_it_depends_on";
+case = "Blood Moon applies before an older animation of Forests";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["613.1d", "613.7", "613.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8f0179fe-6d7d-49cc-ab06-d3b402c6fc8d" as $lands { owner = A; controller = A; zone = battlefield; }
+  card oracle "16052b52-ade1-406f-a06b-ce7ea607fb63" as $stomping { owner = A; controller = A; zone = battlefield; }
+  card oracle "94fac5fe-97d5-4c12-a80c-8efff9d853ae" as $moon { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 2 };
+}
+
+actions {
+  A cast $moon;
+  A cast $shock targeting $stomping;
+}

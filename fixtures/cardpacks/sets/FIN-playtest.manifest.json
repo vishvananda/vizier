@@ -1,272 +1,1196 @@
 {
-  "-1": {
+  "-12": {
+    "name": "Wizard Token",
+    "cost": "",
+    "type": "Token Creature — Wizard",
+    "rules_text": ""
+  },
+  "-11": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-10": {
+    "name": "Robot Warrior Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Robot Warrior",
+    "rules_text": ""
+  },
+  "-9": {
+    "name": "Moogle Token",
+    "cost": "",
+    "type": "Token Creature — Moogle",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Knight Token",
+    "cost": "",
+    "type": "Token Creature — Knight",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Horror Token",
+    "cost": "",
+    "type": "Token Creature — Horror",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Hero Token",
     "cost": "",
     "type": "Token Creature — Hero",
     "rules_text": ""
   },
+  "-5": {
+    "name": "Food Token",
+    "cost": "",
+    "type": "Token Artifact — Food",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Darkstar",
+    "cost": "",
+    "type": "Token Legendary Creature — Dog",
+    "rules_text": ""
+  },
+  "-3": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Bird Token",
+    "cost": "",
+    "type": "Token Creature — Bird",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Angelo",
+    "cost": "",
+    "type": "Token Legendary Creature — Dog",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Coeurl",
+    "cost": "1W",
+    "type": "Creature — Cat Beast",
+    "rules_text": "{1}{W}, {T}: Tap target nonenchantment creature."
+  },
+  "1": {
     "name": "Snow Villiers",
     "cost": "2W",
     "type": "Legendary Creature — Human Rebel Monk",
     "rules_text": "Vigilance\nSnow Villiers's power is equal to the number of creatures you control."
   },
-  "1": {
+  "2": {
+    "name": "Summon: Primal Odin",
+    "cost": "4BB",
+    "type": "Enchantment Creature — Saga Knight",
+    "rules_text": "I — Gungnir — Destroy target creature an opponent controls.\nII — Zantetsuken — This creature gains \"Whenever this creature deals combat damage to a player, that player loses the game.\"\nIII — Hall of Sorrow — Draw two cards. Each player loses 2 life."
+  },
+  "3": {
+    "name": "Fang, Fearless l'Cie",
+    "cost": "2B",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "Whenever one or more cards leave your graveyard, you draw a card and you lose 1 life. This ability triggers only once each turn."
+  },
+  "4": {
+    "name": "Queen Brahne",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Noble",
+    "rules_text": "Prowess\nWhenever Queen Brahne attacks, create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\""
+  },
+  "5": {
     "name": "Wastes",
     "cost": "",
     "type": "Basic Land",
     "rules_text": "{T}: Add {C}."
   },
-  "2": {
+  "6": {
     "name": "Coliseum Behemoth",
     "cost": "5GG",
     "type": "Creature — Beast",
     "rules_text": "Trample\nWhen this creature enters, choose one —\n• Destroy target artifact or enchantment.\n• Draw a card."
   },
-  "3": {
+  "7": {
+    "name": "Demon Wall",
+    "cost": "1B",
+    "type": "Artifact Creature — Demon Wall",
+    "rules_text": "Defender, Menace\nAs long as this creature has a counter on it, it can attack as though it didn't have defender.\n{5}{B}: Put two +1/+1 counters on this creature."
+  },
+  "8": {
+    "name": "Choco-Comet",
+    "cost": "XRR",
+    "type": "Sorcery",
+    "rules_text": "Choco-Comet deals X damage to any target.\nCreate a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\""
+  },
+  "9": {
+    "name": "Summon: Anima",
+    "cost": "4BB",
+    "type": "Enchantment Creature — Saga Horror",
+    "rules_text": "I, II, III — Pain — You draw a card and you lose 1 life.\nIV — Oblivion — Each opponent sacrifices a creature of their choice and loses 3 life.\nMenace"
+  },
+  "10": {
+    "name": "Gran Pulse Ochu",
+    "cost": "G",
+    "type": "Creature — Plant Beast",
+    "rules_text": "Deathtouch\n{8}: Until end of turn, this creature gets +1/+1 for each permanent card in your graveyard."
+  },
+  "11": {
+    "name": "Sidequest: Card Collection",
+    "cost": "3U",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, draw three cards, then discard two cards.\nAt the beginning of your end step, if eight or more cards are in your graveyard, transform this enchantment."
+  },
+  "12": {
+    "name": "G'raha Tia",
+    "cost": "4W",
+    "type": "Legendary Creature — Cat Archer",
+    "rules_text": "Reach\nThe Allagan Eye — Whenever one or more other creatures and/or artifacts you control die, draw a card. This ability triggers only once each turn."
+  },
+  "13": {
+    "name": "Rufus Shinra",
+    "cost": "1WB",
+    "type": "Legendary Creature — Human Noble",
+    "rules_text": "Whenever Rufus Shinra attacks, if you don't control a creature named Darkstar, create Darkstar, a legendary 2/2 white and black Dog creature token."
+  },
+  "14": {
+    "name": "Rydia's Return",
+    "cost": "3GG",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Creatures you control get +3/+3 until end of turn.\n• Return up to two target permanent cards from your graveyard to your hand."
+  },
+  "15": {
+    "name": "Summon: Esper Ramuh",
+    "cost": "2RR",
+    "type": "Enchantment Creature — Saga Wizard",
+    "rules_text": "I — Judgment Bolt — This creature deals damage equal to the number of noncreature, nonland cards in your graveyard to target creature an opponent controls.\nII, III — Wizards you control get +1/+0 until end of turn."
+  },
+  "16": {
+    "name": "Ultima Weapon",
+    "cost": "7",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Whenever equipped creature attacks, destroy target creature an opponent controls.\nEquipped creature gets +7/+7.\nEquip {7}"
+  },
+  "17": {
+    "name": "Sazh Katzroy",
+    "cost": "3G",
+    "type": "Legendary Creature — Human Pilot",
+    "rules_text": "When Sazh Katzroy enters, you may search your library for a Bird or basic land card, reveal it, put it into your hand, then shuffle.\nWhenever Sazh Katzroy attacks, put a +1/+1 counter on target creature, then double the number of +1/+1 counters on that creature."
+  },
+  "18": {
+    "name": "Magitek Armor",
+    "cost": "3W",
+    "type": "Artifact — Vehicle",
+    "rules_text": "When this Vehicle enters, create a 1/1 colorless Hero creature token.\nCrew 1"
+  },
+  "19": {
     "name": "Fate of the Sun-Cryst",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "This spell costs {2} less to cast if it targets a tapped creature.\nDestroy target nonland permanent."
   },
-  "4": {
+  "20": {
+    "name": "Mysidian Elder",
+    "cost": "2R",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\""
+  },
+  "21": {
     "name": "Valkyrie Aerial Unit",
     "cost": "5UU",
     "type": "Artifact Creature — Construct",
-    "rules_text": "Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)\nFlying\nWhen this creature enters, surveil 2."
+    "rules_text": "Affinity for artifacts\nFlying\nWhen this creature enters, surveil 2."
   },
-  "5": {
+  "22": {
     "name": "Hill Gigas",
     "cost": "4RR",
     "type": "Creature — Giant",
     "rules_text": "Trample, Haste\nMountaincycling {2}"
   },
-  "6": {
+  "23": {
     "name": "Gohn, Town of Ruin",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {G}."
   },
-  "7": {
+  "24": {
+    "name": "Ragnarok, Divine Deliverance",
+    "cost": "",
+    "type": "Legendary Creature — Beast Avatar",
+    "rules_text": "Reach, Vigilance, Menace, Trample, Haste\nWhen Ragnarok dies, destroy target permanent and return target nonlegendary permanent card from your graveyard to the battlefield."
+  },
+  "25": {
+    "name": "Hope Estheim",
+    "cost": "WU",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Lifelink\nAt the beginning of your end step, each opponent mills X cards, where X is the amount of life you gained this turn."
+  },
+  "26": {
+    "name": "Tellah, Great Sage",
+    "cost": "3UR",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Whenever you cast a noncreature spell, create a 1/1 colorless Hero creature token. If four or more mana was spent to cast that spell, draw two cards. If eight or more mana was spent to cast that spell, sacrifice Tellah and it deals that much damage to each opponent."
+  },
+  "27": {
+    "name": "Judge Magister Gabranth",
+    "cost": "WB",
+    "type": "Legendary Creature — Human Advisor Knight",
+    "rules_text": "Menace\nWhenever another creature or artifact you control dies, put a +1/+1 counter on Judge Magister Gabranth."
+  },
+  "28": {
     "name": "Monk's Fist",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Job select\nEquipped creature gets +1/+0 and is a Monk in addition to its other types.\nEquip {2}"
   },
-  "8": {
+  "29": {
+    "name": "Paladin's Arms",
+    "cost": "2W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +2/+1, has ward {1}, and is a Knight in addition to its other types.\nLightbringer and Hero's Shield — Equip {4}"
+  },
+  "30": {
     "name": "Instant Ramen",
     "cost": "2",
     "type": "Artifact — Food",
     "rules_text": "Flash\nWhen this artifact enters, draw a card.\n{2}, {T}, Sacrifice this artifact: You gain 3 life."
   },
-  "9": {
+  "31": {
     "name": "Adventurer's Inn",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "When this land enters, you gain 2 life.\n{T}: Add {C}."
   },
-  "10": {
+  "32": {
+    "name": "Ignis Scientia",
+    "cost": "1GU",
+    "type": "Legendary Creature — Human Advisor",
+    "rules_text": "When Ignis Scientia enters, look at the top six cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the bottom of your library in a random order.\nI've Come Up with a New Recipe! — {1}{G}{U}, {T}: Exile target card from a graveyard. If a creature card was exiled this way, create a Food token."
+  },
+  "33": {
     "name": "Loporrit Scout",
     "cost": "2G",
     "type": "Creature — Rabbit Scout",
     "rules_text": "Whenever another creature you control enters, this creature gets +1/+1 until end of turn."
   },
-  "11": {
+  "34": {
+    "name": "Evil Reawakened",
+    "cost": "4B",
+    "type": "Sorcery",
+    "rules_text": "Return target creature card from your graveyard to the battlefield with two additional +1/+1 counters on it."
+  },
+  "35": {
+    "name": "Combat Tutorial",
+    "cost": "2U",
+    "type": "Sorcery",
+    "rules_text": "Target player draws two cards. Put a +1/+1 counter on up to one target creature you control."
+  },
+  "36": {
+    "name": "Ambrosia Whiteheart",
+    "cost": "1W",
+    "type": "Legendary Creature — Bird",
+    "rules_text": "Flash\nWhen Ambrosia Whiteheart enters, you may return another permanent you control to its owner's hand.\nLandfall — Whenever a land you control enters, Ambrosia Whiteheart gets +1/+0 until end of turn."
+  },
+  "37": {
     "name": "Capital City",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "{T}: Add {C}.\n{1}, {T}: Add one mana of any color.\nCycling {2}"
   },
-  "12": {
+  "38": {
+    "name": "Suplex",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Suplex deals 3 damage to target creature. If that creature would die this turn, exile it instead.\n• Exile target artifact."
+  },
+  "39": {
+    "name": "Circle of Power",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "You draw two cards and you lose 2 life. Create a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\"\nWizards you control get +1/+0 and gain lifelink until end of turn."
+  },
+  "40": {
+    "name": "Bartz and Boko",
+    "cost": "3GG",
+    "type": "Legendary Creature — Human Bird",
+    "rules_text": "Affinity for Birds\nWhen Bartz and Boko enters, each other Bird you control deals damage equal to its power to target creature an opponent controls."
+  },
+  "41": {
+    "name": "Traveling Chocobo",
+    "cost": "2G",
+    "type": "Creature — Bird",
+    "rules_text": "You may look at the top card of your library any time.\nYou may play lands and cast Bird spells from the top of your library.\nIf a land or Bird you control entering the battlefield causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time."
+  },
+  "42": {
+    "name": "Venat, Heart of Hydaelyn",
+    "cost": "1WW",
+    "type": "Legendary Creature — Elder Wizard",
+    "rules_text": "Whenever you cast a legendary spell, draw a card. This ability triggers only once each turn.\nHero's Sundering — {7}, {T}: Exile target nonland permanent. Transform Venat. Activate only as a sorcery."
+  },
+  "43": {
+    "name": "Minwu, White Mage",
+    "cost": "3WW",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "Vigilance, lifelink\nWhenever you gain life, put a +1/+1 counter on each Cleric you control."
+  },
+  "44": {
     "name": "Iron Giant",
     "cost": "7",
     "type": "Artifact Creature — Demon",
     "rules_text": "Reach, Vigilance, Trample"
   },
-  "13": {
+  "45": {
+    "name": "Deadly Embrace",
+    "cost": "3BB",
+    "type": "Sorcery",
+    "rules_text": "Destroy target creature an opponent controls. Then draw a card for each creature that died this turn."
+  },
+  "46": {
+    "name": "Cloud, Midgar Mercenary",
+    "cost": "WW",
+    "type": "Legendary Creature — Human Soldier Mercenary",
+    "rules_text": "When Cloud enters, search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\nAs long as Cloud is equipped, if a triggered ability of Cloud or an Equipment attached to it triggers, that ability triggers an additional time."
+  },
+  "47": {
     "name": "Sleep Magic",
     "cost": "U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.\nWhen enchanted creature is dealt damage, sacrifice this Aura."
   },
-  "14": {
+  "48": {
+    "name": "Gaelicat",
+    "cost": "2W",
+    "type": "Creature — Cat",
+    "rules_text": "Flying, Vigilance\nAs long as you control two or more artifacts, this creature gets +2/+0."
+  },
+  "49": {
+    "name": "Lunatic Pandora",
+    "cost": "1",
+    "type": "Legendary Artifact",
+    "rules_text": "{2}, {T}: Surveil 1.\n{6}, {T}, Sacrifice Lunatic Pandora: Destroy target nonland permanent."
+  },
+  "50": {
+    "name": "Summon: Fenrir",
+    "cost": "2G",
+    "type": "Enchantment Creature — Saga Wolf",
+    "rules_text": "I — Crescent Fang — Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\nII — Heavenward Howl — When you next cast a creature spell this turn, that creature enters with an additional +1/+1 counter on it.\nIII — Ecliptic Growl — Draw a card if you control the creature with the greatest power or tied for the greatest power."
+  },
+  "51": {
+    "name": "Red Mage's Rapier",
+    "cost": "1R",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature has \"Whenever you cast a noncreature spell, this creature gets +2/+0 until end of turn\" and is a Wizard in addition to its other types.\nEquip {3}"
+  },
+  "52": {
+    "name": "Xande, Dark Mage",
+    "cost": "2UB",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Menace\nXande gets +1/+1 for each noncreature, nonland card in your graveyard."
+  },
+  "53": {
+    "name": "Ahriman",
+    "cost": "2B",
+    "type": "Creature — Eye Horror",
+    "rules_text": "Flying, Deathtouch\n{3}, Sacrifice another creature or artifact: Draw a card."
+  },
+  "54": {
+    "name": "Shantotto, Tactician Magician",
+    "cost": "1UR",
+    "type": "Legendary Creature — Dwarf Wizard",
+    "rules_text": "Whenever you cast a noncreature spell, Shantotto gets +X/+0 until end of turn, where X is the amount of mana spent to cast that spell. If X is 4 or more, draw a card."
+  },
+  "55": {
+    "name": "Kuja, Genome Sorcerer",
+    "cost": "2BR",
+    "type": "Legendary Creature — Human Mutant Wizard",
+    "rules_text": "At the beginning of your end step, create a tapped 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\" Then if you control four or more Wizards, transform Kuja."
+  },
+  "56": {
+    "name": "Ice Flan",
+    "cost": "4UU",
+    "type": "Creature — Elemental Ooze",
+    "rules_text": "When this creature enters, tap target artifact or creature an opponent controls. Put a stun counter on it.\nIslandcycling {2}"
+  },
+  "57": {
+    "name": "Diamond Weapon",
+    "cost": "7GG",
+    "type": "Legendary Artifact Creature — Elemental",
+    "rules_text": "This spell costs {1} less to cast for each permanent card in your graveyard.\nReach\nImmune — Prevent all combat damage that would be dealt to Diamond Weapon."
+  },
+  "58": {
+    "name": "Slash of Light",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Slash of Light deals damage equal to the number of creatures you control plus the number of Equipment you control to target creature."
+  },
+  "59": {
     "name": "Balamb T-Rexaur",
     "cost": "4GG",
     "type": "Creature — Dinosaur",
     "rules_text": "Trample\nWhen this creature enters, you gain 3 life.\nForestcycling {2}"
   },
-  "15": {
+  "60": {
+    "name": "Al Bhed Salvagers",
+    "cost": "2B",
+    "type": "Creature — Human Artificer Warrior",
+    "rules_text": "Whenever this creature or another creature or artifact you control dies, target opponent loses 1 life and you gain 1 life."
+  },
+  "61": {
     "name": "Fight On!",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Return up to two target creature cards from your graveyard to your hand."
   },
-  "16": {
+  "62": {
+    "name": "Bard's Bow",
+    "cost": "2G",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +2/+2, has reach, and is a Bard in addition to its other types.\nPerseus's Bow — Equip {6}"
+  },
+  "63": {
+    "name": "Thief's Knife",
+    "cost": "2U",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +1/+1, has \"Whenever this creature deals combat damage to a player, draw a card,\" and is a Rogue in addition to its other types.\nEquip {4}"
+  },
+  "64": {
+    "name": "Laughing Mad",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards.\nFlashback {3}{R}"
+  },
+  "65": {
+    "name": "Relentless X-ATM092",
+    "cost": "6",
+    "type": "Artifact Creature — Robot Spider",
+    "rules_text": "This creature can't be blocked except by three or more creatures.\n{8}: Return this card from your graveyard to the battlefield tapped with a finality counter on it."
+  },
+  "66": {
+    "name": "World Map",
+    "cost": "1",
+    "type": "Artifact",
+    "rules_text": "{1}, {T}, Sacrifice this artifact: Search your library for a basic land card, reveal it, put it into your hand, then shuffle.\n{3}, {T}, Sacrifice this artifact: Search your library for a land card, reveal it, put it into your hand, then shuffle."
+  },
+  "67": {
+    "name": "Cloud of Darkness",
+    "cost": "2BGG",
+    "type": "Legendary Creature — Avatar",
+    "rules_text": "Flying\nParticle Beam — When Cloud of Darkness enters, target creature an opponent controls gets -X/-X until end of turn, where X is the number of permanent cards in your graveyard."
+  },
+  "68": {
     "name": "Auron's Inspiration",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Attacking creatures get +2/+0 until end of turn.\nFlashback {2}{W}{W}"
   },
-  "17": {
+  "69": {
+    "name": "Qiqirn Merchant",
+    "cost": "2U",
+    "type": "Creature — Beast Citizen",
+    "rules_text": "{1}, {T}: Draw a card, then discard a card.\n{7}, {T}, Sacrifice this creature: Draw three cards. This ability costs {1} less to activate for each Town you control."
+  },
+  "70": {
+    "name": "Magitek Infantry",
+    "cost": "W",
+    "type": "Artifact Creature — Robot Soldier",
+    "rules_text": "This creature gets +1/+0 as long as you control another artifact.\n{2}{W}: Search your library for a card named Magitek Infantry, put it onto the battlefield tapped, then shuffle."
+  },
+  "71": {
     "name": "Sharlayan, Nation of Scholars",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}."
   },
-  "18": {
+  "72": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "19": {
+  "73": {
     "name": "Overkill",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Target creature gets -0/-9999 until end of turn."
   },
-  "20": {
+  "74": {
+    "name": "The Fire Crystal",
+    "cost": "2RR",
+    "type": "Legendary Artifact",
+    "rules_text": "Red spells you cast cost {1} less to cast.\nCreatures you control have haste.\n{4}{R}{R}, {T}: Create a token that's a copy of target creature you control. Sacrifice it at the beginning of the next end step."
+  },
+  "75": {
+    "name": "Summon: Shiva",
+    "cost": "3UU",
+    "type": "Enchantment Creature — Saga Elemental",
+    "rules_text": "I, II — Heavenly Strike — Tap target creature an opponent controls. Put a stun counter on it.\nIII — Diamond Dust — Draw a card for each tapped creature your opponents control."
+  },
+  "76": {
+    "name": "Ultimecia, Temporal Threat",
+    "cost": "4UU",
+    "type": "Legendary Creature — Human Warlock",
+    "rules_text": "When Ultimecia enters, tap all creatures your opponents control.\nWhenever a creature you control deals combat damage to a player, draw a card."
+  },
+  "77": {
+    "name": "Buster Sword",
+    "cost": "3",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +3/+2.\nWhenever equipped creature deals combat damage to a player, draw a card, then you may cast a spell from your hand with mana value less than or equal to that damage without paying its mana cost.\nEquip {2}"
+  },
+  "78": {
+    "name": "Scorpion Sentinel",
+    "cost": "1U",
+    "type": "Artifact Creature — Robot Scorpion",
+    "rules_text": "As long as you control seven or more lands, this creature gets +3/+0."
+  },
+  "79": {
     "name": "White Auracite",
     "cost": "2WW",
     "type": "Artifact",
     "rules_text": "When this artifact enters, exile target nonland permanent an opponent controls until this artifact leaves the battlefield.\n{T}: Add {W}."
   },
-  "21": {
+  "80": {
     "name": "Travel the Overworld",
     "cost": "5UU",
     "type": "Sorcery",
-    "rules_text": "Affinity for Towns (This spell costs {1} less to cast for each Town you control.)\nDraw four cards."
+    "rules_text": "Affinity for Towns\nDraw four cards."
   },
-  "22": {
+  "81": {
+    "name": "Sabotender",
+    "cost": "1R",
+    "type": "Creature — Plant",
+    "rules_text": "Reach\nLandfall — Whenever a land you control enters, this creature deals 1 damage to each opponent."
+  },
+  "82": {
+    "name": "Adelbert Steiner",
+    "cost": "1W",
+    "type": "Legendary Creature — Human Knight",
+    "rules_text": "Lifelink\nAdelbert Steiner gets +1/+1 for each Equipment you control."
+  },
+  "83": {
+    "name": "Summon: Titan",
+    "cost": "3GG",
+    "type": "Enchantment Creature — Saga Giant",
+    "rules_text": "I — Mill five cards.\nII — Return all land cards from your graveyard to the battlefield tapped.\nIII — Until end of turn, another target creature you control gains trample and gets +X/+X, where X is the number of lands you control.\nTrample, Reach"
+  },
+  "84": {
+    "name": "Cornered by Black Mages",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "Target opponent sacrifices a creature of their choice.\nCreate a 0/1 black Wizard creature token with \"Whenever you cast a noncreature spell, this token deals 1 damage to each opponent.\""
+  },
+  "85": {
+    "name": "Sephiroth, Planet's Heir",
+    "cost": "4UB",
+    "type": "Legendary Creature — Human Avatar Soldier",
+    "rules_text": "Vigilance\nWhen Sephiroth enters, creatures your opponents control get -2/-2 until end of turn.\nWhenever a creature an opponent controls dies, put a +1/+1 counter on Sephiroth."
+  },
+  "86": {
+    "name": "Shinra Reinforcements",
+    "cost": "2B",
+    "type": "Creature — Human Soldier",
+    "rules_text": "When this creature enters, mill three cards and you gain 3 life."
+  },
+  "87": {
     "name": "Treno, Dark City",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {B}."
   },
-  "23": {
+  "88": {
+    "name": "Resentful Revelation",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Look at the top three cards of your library. Put one of them into your hand and the rest into your graveyard.\nFlashback {6}{B}"
+  },
+  "89": {
+    "name": "Airship Crash",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Destroy target artifact, enchantment, or creature with flying.\nCycling {2}"
+  },
+  "90": {
+    "name": "Summon: Knights of Round",
+    "cost": "6WW",
+    "type": "Enchantment Creature — Saga Knight",
+    "rules_text": "I, II, III, IV — Create three 2/2 white Knight creature tokens.\nV — Ultimate End — Other creatures you control get +2/+2 until end of turn. Put an indestructible counter on each of them.\nIndestructible"
+  },
+  "91": {
+    "name": "Seymour Flux",
+    "cost": "4B",
+    "type": "Legendary Creature — Spirit Avatar",
+    "rules_text": "At the beginning of your upkeep, you may pay 1 life. If you do, draw a card and put a +1/+1 counter on Seymour Flux."
+  },
+  "92": {
+    "name": "Chocobo Racetrack",
+    "cost": "3GG",
+    "type": "Artifact",
+    "rules_text": "Landfall — Whenever a land you control enters, create a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\""
+  },
+  "93": {
+    "name": "Item Shopkeep",
+    "cost": "1R",
+    "type": "Creature — Human Citizen",
+    "rules_text": "Whenever you attack, target attacking equipped creature gains menace until end of turn."
+  },
+  "94": {
     "name": "Hecteyes",
     "cost": "1B",
     "type": "Creature — Ooze Horror",
     "rules_text": "When this creature enters, each opponent discards a card."
   },
-  "24": {
+  "95": {
     "name": "Freya Crescent",
     "cost": "R",
     "type": "Legendary Creature — Rat Knight",
     "rules_text": "Jump — During your turn, Freya Crescent has flying.\n{T}: Add {R}. Spend this mana only to cast an Equipment spell or activate an equip ability."
   },
-  "25": {
+  "96": {
+    "name": "Ride the Shoopuf",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature you control.\n{5}{G}{G}: This enchantment becomes a 7/7 Beast creature in addition to its other types."
+  },
+  "97": {
     "name": "Guadosalam, Farplane Gateway",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}."
   },
-  "26": {
+  "98": {
+    "name": "Stuck in Summoner's Sanctum",
+    "cost": "2U",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant artifact or creature\nWhen this Aura enters, tap enchanted permanent.\nEnchanted permanent doesn't untap during its controller's untap step and its activated abilities can't be activated."
+  },
+  "99": {
+    "name": "Cloud, Planet's Champion",
+    "cost": "3RW",
+    "type": "Legendary Creature — Human Soldier Mercenary",
+    "rules_text": "During your turn, as long as Cloud is equipped, it has double strike and indestructible.\nEquip abilities you activate that target Cloud cost {2} less to activate."
+  },
+  "100": {
+    "name": "Tifa Lockhart",
+    "cost": "1G",
+    "type": "Legendary Creature — Human Monk",
+    "rules_text": "Trample\nLandfall — Whenever a land you control enters, double Tifa Lockhart's power until end of turn."
+  },
+  "101": {
+    "name": "Rinoa Heartilly",
+    "cost": "3GW",
+    "type": "Legendary Creature — Human Rebel Warlock",
+    "rules_text": "When Rinoa Heartilly enters, create Angelo, a legendary 1/1 green and white Dog creature token.\nAngelo Cannon — Whenever Rinoa Heartilly attacks, another target creature you control gets +1/+1 until end of turn for each creature you control."
+  },
+  "102": {
     "name": "Summon: Choco/Mog",
     "cost": "2W",
     "type": "Enchantment Creature — Saga Bird Moogle",
-    "rules_text": "I, II, III, IV — Other creatures you control get +1/+0 until end of turn."
+    "rules_text": "I, II, III, IV — Stampede! — Other creatures you control get +1/+0 until end of turn."
   },
-  "27": {
+  "103": {
+    "name": "Balamb Garden, SeeD Academy",
+    "cost": "",
+    "type": "Land — Town",
+    "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}.\n{5}{G}{U}, {T}: Transform this land. This ability costs {1} less to activate for each other Town you control."
+  },
+  "104": {
+    "name": "Phoenix Down",
+    "cost": "W",
+    "type": "Artifact",
+    "rules_text": "{1}{W}, {T}, Exile this artifact: Choose one —\n• Return target creature card with mana value 4 or less from your graveyard to the battlefield tapped.\n• Exile target Skeleton, Spirit, or Zombie."
+  },
+  "105": {
     "name": "Vector, Imperial Capital",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}."
   },
-  "28": {
+  "106": {
+    "name": "Black Mage's Rod",
+    "cost": "1B",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +1/+0, has \"Whenever you cast a noncreature spell, this creature deals 1 damage to each opponent,\" and is a Wizard in addition to its other types.\nEquip {3}"
+  },
+  "107": {
+    "name": "Commune with Beavers",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Look at the top three cards of your library. You may reveal an artifact, creature, or land card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
+  },
+  "108": {
+    "name": "Barret Wallace",
+    "cost": "3R",
+    "type": "Legendary Creature — Human Rebel",
+    "rules_text": "Reach\nWhenever Barret Wallace attacks, it deals damage equal to the number of equipped creatures you control to defending player."
+  },
+  "109": {
+    "name": "Galuf's Final Act",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature gets +1/+0 and gains \"When this creature dies, put a number of +1/+1 counters equal to its power on up to one target creature.\""
+  },
+  "110": {
+    "name": "Vayne's Treachery",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Kicker—Sacrifice an artifact or creature.\nTarget creature gets -2/-2 until end of turn. If this spell was kicked, that creature gets -6/-6 until end of turn instead."
+  },
+  "111": {
+    "name": "Cargo Ship",
+    "cost": "1U",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Flying, Vigilance\n{T}: Add {C}. Spend this mana only to cast an artifact spell or activate an ability of an artifact source.\nCrew 1"
+  },
+  "112": {
+    "name": "The Gold Saucer",
+    "cost": "",
+    "type": "Land — Town",
+    "rules_text": "{T}: Add {C}.\n{2}, {T}: Flip a coin. If you win the flip, create a Treasure token.\n{3}, {T}, Sacrifice two artifacts: Draw a card."
+  },
+  "113": {
+    "name": "Sephiroth's Intervention",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature. You gain 2 life."
+  },
+  "114": {
+    "name": "Moogles' Valor",
+    "cost": "3WW",
+    "type": "Instant",
+    "rules_text": "For each creature you control, create a 1/2 white Moogle creature token with lifelink. Then creatures you control gain indestructible until end of turn."
+  },
+  "115": {
+    "name": "Summon: G.F. Ifrit",
+    "cost": "2R",
+    "type": "Enchantment Creature — Saga Demon",
+    "rules_text": "I, II — You may discard a card. If you do, draw a card.\nIII, IV — Add {R}."
+  },
+  "116": {
+    "name": "Sage's Nouliths",
+    "cost": "1U",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +1/+0, has \"Whenever this creature attacks, untap target attacking creature,\" and is a Cleric in addition to its other types.\nHagneia — Equip {3}"
+  },
+  "117": {
     "name": "Eject",
     "cost": "3U",
     "type": "Instant",
     "rules_text": "This spell can't be countered.\nReturn target nonland permanent to its owner's hand.\nDraw a card."
   },
-  "29": {
+  "118": {
+    "name": "Samurai's Katana",
+    "cost": "2R",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +2/+2, has trample and haste, and is a Samurai in addition to its other types.\nMurasame — Equip {5}"
+  },
+  "119": {
+    "name": "Rosa, Resolute White Mage",
+    "cost": "3W",
+    "type": "Legendary Creature — Human Noble Cleric",
+    "rules_text": "Reach\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control. It gains lifelink until end of turn."
+  },
+  "120": {
+    "name": "Black Waltz No. 3",
+    "cost": "2BR",
+    "type": "Legendary Creature — Wizard",
+    "rules_text": "Flying, Deathtouch\nWhenever you cast a noncreature spell, Black Waltz No. 3 deals 2 damage to each opponent."
+  },
+  "121": {
+    "name": "Retrieve the Esper",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Create a 3/3 blue Robot Warrior artifact creature token. Then if this spell was cast from a graveyard, put two +1/+1 counters on that token.\nFlashback {5}{U}"
+  },
+  "122": {
+    "name": "You're Not Alone",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Target creature gets +2/+2 until end of turn. If you control three or more creatures, it gets +4/+4 until end of turn instead."
+  },
+  "123": {
+    "name": "Phantom Train",
+    "cost": "3B",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Trample\nSacrifice another artifact or creature: Put a +1/+1 counter on this Vehicle. It becomes a Spirit artifact creature in addition to its other types until end of turn."
+  },
+  "124": {
+    "name": "Call the Mountain Chocobo",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Search your library for a Mountain card, reveal it, put it into your hand, then shuffle. Create a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\"\nFlashback {5}{R}"
+  },
+  "125": {
+    "name": "Tonberry",
+    "cost": "B",
+    "type": "Creature — Salamander Horror",
+    "rules_text": "This creature enters tapped with a stun counter on it.\nChef's Knife — During your turn, this creature has first strike and deathtouch."
+  },
+  "126": {
+    "name": "Warrior's Sword",
+    "cost": "3R",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +3/+2 and is a Warrior in addition to its other types.\nEquip {5}"
+  },
+  "127": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "30": {
+  "128": {
+    "name": "Dragoon's Lance",
+    "cost": "1W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +1/+0 and is a Knight in addition to its other types.\nDuring your turn, equipped creature has flying.\nGae Bolg — Equip {4}"
+  },
+  "129": {
+    "name": "Chocobo Kick",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Kicker—Return a land you control to its owner's hand.\nTarget creature you control deals damage equal to its power to target creature an opponent controls. If this spell was kicked, the creature you control deals twice that much damage instead."
+  },
+  "130": {
+    "name": "Judgment Bolt",
+    "cost": "3R",
+    "type": "Instant",
+    "rules_text": "Judgment Bolt deals 5 damage to target creature and X damage to that creature's controller, where X is the number of Equipment you control."
+  },
+  "131": {
+    "name": "Summon: Primal Garuda",
+    "cost": "3W",
+    "type": "Enchantment Creature — Saga Harpy",
+    "rules_text": "I — Aerial Blast — This creature deals 4 damage to target tapped creature an opponent controls.\nII, III — Slipstream — Another target creature you control gets +1/+0 and gains flying until end of turn.\nFlying"
+  },
+  "132": {
     "name": "Gongaga, Reactor Town",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {G}."
   },
-  "31": {
+  "133": {
+    "name": "Magic Damper",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +1/+1 and gains hexproof until end of turn. Untap it."
+  },
+  "134": {
+    "name": "Sidequest: Raise a Chocobo",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, create a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\"\nAt the beginning of your first main phase, if you control four or more Birds, transform this enchantment."
+  },
+  "135": {
+    "name": "White Mage's Staff",
+    "cost": "1W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +1/+1, has \"Whenever this creature attacks, you gain 1 life,\" and is a Cleric in addition to its other types.\nEquip {3}"
+  },
+  "136": {
+    "name": "PuPu UFO",
+    "cost": "2",
+    "type": "Artifact Creature — Construct Alien",
+    "rules_text": "Flying\n{T}: You may put a land card from your hand onto the battlefield.\n{3}: Until end of turn, this creature's base power becomes equal to the number of Towns you control."
+  },
+  "137": {
+    "name": "Clash of the Eikons",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Choose one or more —\n• Target creature you control fights target creature an opponent controls.\n• Remove a lore counter from target Saga you control.\n• Put a lore counter on target Saga you control."
+  },
+  "138": {
     "name": "Crossroads Village",
     "cost": "",
     "type": "Land — Town",
-    "rules_text": "This land enters tapped.\nAs this land enters, choose a color.\n{T}: Add one mana of the chosen color."
+    "rules_text": "This land enters tapped.\nAs it enters, choose a color.\n{T}: Add one mana of the chosen color."
   },
-  "32": {
+  "139": {
+    "name": "Crystal Fragments",
+    "cost": "W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1.\n{5}{W}{W}: Exile this Equipment, then return it to the battlefield transformed under its owner's control. Activate only as a sorcery.\nEquip {1}"
+  },
+  "140": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "33": {
+  "141": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "34": {
+  "142": {
     "name": "Dwarven Castle Guard",
     "cost": "1W",
     "type": "Creature — Dwarf Soldier",
     "rules_text": "When this creature dies, create a 1/1 colorless Hero creature token."
   },
-  "35": {
+  "143": {
     "name": "Goobbue Gardener",
     "cost": "1G",
     "type": "Creature — Plant Beast",
     "rules_text": "{T}: Add {G}."
   },
-  "36": {
+  "144": {
+    "name": "Summon: Fat Chocobo",
+    "cost": "4G",
+    "type": "Enchantment Creature — Saga Bird",
+    "rules_text": "I — Wark — Create a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\"\nII, III, IV — Kerplunk — Creatures you control gain trample until end of turn."
+  },
+  "145": {
+    "name": "Jecht, Reluctant Guardian",
+    "cost": "3B",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "Menace\nWhenever Jecht deals combat damage to a player, you may exile it, then return it to the battlefield transformed under its owner's control."
+  },
+  "146": {
     "name": "Insomnia, Crown City",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}."
   },
-  "37": {
+  "147": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "38": {
+  "148": {
     "name": "Rabanastre, Royal City",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "39": {
+  "149": {
+    "name": "Lion Heart",
+    "cost": "4",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, it deals 2 damage to any target.\nEquipped creature gets +2/+1.\nEquip {2}"
+  },
+  "150": {
+    "name": "Locke Cole",
+    "cost": "1UB",
+    "type": "Legendary Creature — Human Rogue",
+    "rules_text": "Deathtouch, lifelink\nWhenever Locke Cole deals combat damage to a player, draw a card, then discard a card."
+  },
+  "151": {
+    "name": "Excalibur II",
+    "cost": "1",
+    "type": "Legendary Artifact — Equipment",
+    "rules_text": "Whenever you gain life, put a charge counter on Excalibur II.\nEquipped creature gets +1/+1 for each charge counter on Excalibur II.\nEquip {3}"
+  },
+  "152": {
+    "name": "Sazh's Chocobo",
+    "cost": "G",
+    "type": "Creature — Bird",
+    "rules_text": "Landfall — Whenever a land you control enters, put a +1/+1 counter on this creature."
+  },
+  "153": {
+    "name": "Il Mheg Pixie",
+    "cost": "1U",
+    "type": "Creature — Faerie",
+    "rules_text": "Flying\nWhenever this creature attacks, surveil 1."
+  },
+  "154": {
+    "name": "Rook Turret",
+    "cost": "3U",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Flying\nWhenever another artifact you control enters, you may draw a card. If you do, discard a card."
+  },
+  "155": {
+    "name": "Giott, King of the Dwarves",
+    "cost": "RW",
+    "type": "Legendary Creature — Dwarf Noble",
+    "rules_text": "Double strike\nWhenever Giott or another Dwarf you control enters and whenever an Equipment you control enters, you may discard a card. If you do, draw a card."
+  },
+  "156": {
     "name": "Blitzball Shot",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +3/+3 and gains trample until end of turn."
   },
-  "40": {
+  "157": {
+    "name": "Magic Pot",
+    "cost": "3",
+    "type": "Artifact Creature — Goblin Construct",
+    "rules_text": "When this creature dies, create a Treasure token.\n{2}, {T}: Exile target card from a graveyard."
+  },
+  "158": {
     "name": "Baron, Airship Kingdom",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {R}."
   },
-  "41": {
+  "159": {
+    "name": "Ring of the Lucii",
+    "cost": "4",
+    "type": "Legendary Artifact",
+    "rules_text": "{T}: Add {C}{C}.\n{2}, {T}, Pay 1 life: Tap target nonland permanent."
+  },
+  "160": {
+    "name": "Shambling Cie'th",
+    "cost": "2B",
+    "type": "Creature — Mutant Horror",
+    "rules_text": "This creature enters tapped.\nWhenever you cast a noncreature spell, you may pay {B}. If you do, return this card from your graveyard to your hand."
+  },
+  "161": {
+    "name": "Coral Sword",
+    "cost": "R",
+    "type": "Artifact — Equipment",
+    "rules_text": "Flash\nWhen this Equipment enters, attach it to target creature you control. That creature gains first strike until end of turn.\nEquipped creature gets +1/+0.\nEquip {1}"
+  },
+  "162": {
+    "name": "Sidequest: Hunt the Mark",
+    "cost": "3BB",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, destroy up to one target creature.\nAt the beginning of your end step, if a creature died under an opponent's control this turn, create a Treasure token. Then if you control three or more Treasures, transform this enchantment."
+  },
+  "163": {
+    "name": "Ashe, Princess of Dalmasca",
+    "cost": "2W",
+    "type": "Legendary Creature — Human Rebel Noble",
+    "rules_text": "Whenever Ashe attacks, look at the top five cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "164": {
+    "name": "Relm's Sketching",
+    "cost": "2UU",
+    "type": "Sorcery",
+    "rules_text": "Create a token that's a copy of target artifact, creature, or land."
+  },
+  "165": {
+    "name": "Aerith Gainsborough",
+    "cost": "2W",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "Lifelink\nWhenever you gain life, put a +1/+1 counter on Aerith Gainsborough.\nWhen Aerith Gainsborough dies, put X +1/+1 counters on each legendary creature you control, where X is the number of +1/+1 counters on Aerith Gainsborough."
+  },
+  "166": {
+    "name": "The Crystal's Chosen",
+    "cost": "5WW",
+    "type": "Sorcery",
+    "rules_text": "Create four 1/1 colorless Hero creature tokens. Then put a +1/+1 counter on each creature you control."
+  },
+  "167": {
+    "name": "Dreams of Laguna",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Surveil 1, then draw a card.\nFlashback {3}{U}"
+  },
+  "168": {
+    "name": "Jumbo Cactuar",
+    "cost": "5GG",
+    "type": "Creature — Plant",
+    "rules_text": "10,000 Needles — Whenever this creature attacks, it gets +9999/+0 until end of turn."
+  },
+  "169": {
     "name": "Windurst, Federation Center",
     "cost": "",
     "type": "Land — Town",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "42": {
+  "170": {
+    "name": "Squall, SeeD Mercenary",
+    "cost": "2WB",
+    "type": "Legendary Creature — Human Knight Mercenary",
+    "rules_text": "Rough Divide — Whenever a creature you control attacks alone, it gains double strike until end of turn.\nWhenever Squall deals combat damage to a player, return target permanent card with mana value 3 or less from your graveyard to the battlefield."
+  },
+  "171": {
+    "name": "Adventurer's Airship",
+    "cost": "3",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Flying\nWhenever this Vehicle attacks, draw a card, then discard a card.\nCrew 2"
+  },
+  "172": {
+    "name": "Machinist's Arsenal",
+    "cost": "4W",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +2/+2 for each artifact you control and is an Artificer in addition to its other types.\nMachina — Equip {4}"
+  },
+  "173": {
+    "name": "Nibelheim Aflame",
+    "cost": "2RR",
+    "type": "Sorcery",
+    "rules_text": "Choose target creature you control. It deals damage equal to its power to each other creature. If this spell was cast from a graveyard, discard your hand and draw four cards.\nFlashback {5}{R}{R}"
+  },
+  "174": {
+    "name": "Dark Knight's Greatsword",
+    "cost": "2B",
+    "type": "Artifact — Equipment",
+    "rules_text": "Job select\nEquipped creature gets +3/+0 and is a Knight in addition to its other types.\nChaosbringer — Equip—Pay 3 life. Activate only once each turn."
+  },
+  "175": {
+    "name": "Gysahl Greens",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Create a 2/2 green Bird creature token with \"Whenever a land you control enters, this token gets +1/+0 until end of turn.\"\nFlashback {6}{G}"
+  },
+  "176": {
+    "name": "Matoya, Archon Elder",
+    "cost": "2U",
+    "type": "Legendary Creature — Human Warlock",
+    "rules_text": "Whenever you scry or surveil, draw a card."
+  },
+  "177": {
+    "name": "Tidus, Blitzball Star",
+    "cost": "1WU",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "Whenever an artifact you control enters, put a +1/+1 counter on Tidus.\nWhenever Tidus attacks, tap target creature an opponent controls."
+  },
+  "178": {
+    "name": "Undercity Dire Rat",
+    "cost": "1B",
+    "type": "Creature — Rat",
+    "rules_text": "Rat Tail — When this creature dies, create a Treasure token."
+  },
+  "179": {
+    "name": "Zell Dincht",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Monk",
+    "rules_text": "You may play an additional land on each of your turns.\nZell Dincht gets +1/+0 for each land you control.\nAt the beginning of your end step, return a land you control to its owner's hand."
+  },
+  "180": {
+    "name": "The Final Days",
+    "cost": "2BB",
+    "type": "Sorcery",
+    "rules_text": "Create two tapped 2/2 black Horror creature tokens. If this spell was cast from a graveyard, instead create X of those tokens, where X is the number of creature cards in your graveyard.\nFlashback {4}{B}{B}"
+  },
+  "181": {
     "name": "Dragoon's Wyvern",
     "cost": "2U",
     "type": "Creature — Drake",
     "rules_text": "Flying\nWhen this creature enters, create a 1/1 colorless Hero creature token."
   },
-  "43": {
+  "182": {
     "name": "Cloudbound Moogle",
     "cost": "3WW",
     "type": "Creature — Moogle",
     "rules_text": "Flying\nWhen this creature enters, put a +1/+1 counter on target creature.\nPlainscycling {2}"
+  },
+  "183": {
+    "name": "Gigantoad",
+    "cost": "3G",
+    "type": "Creature — Frog",
+    "rules_text": "As long as you control seven or more lands, this creature gets +2/+2."
+  },
+  "184": {
+    "name": "Gladiolus Amicitia",
+    "cost": "4RG",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "When Gladiolus Amicitia enters, search your library for a land card, put it onto the battlefield tapped, then shuffle.\nLandfall — Whenever a land you control enters, another target creature you control gets +2/+2 and gains trample until end of turn."
+  },
+  "185": {
+    "name": "A Realm Reborn",
+    "cost": "4GG",
+    "type": "Enchantment",
+    "rules_text": "Other permanents you control have \"{T}: Add one mana of any color.\""
+  },
+  "186": {
+    "name": "Summon: Bahamut",
+    "cost": "9",
+    "type": "Enchantment Creature — Saga Dragon",
+    "rules_text": "I, II — Destroy up to one target nonland permanent.\nIII — Draw two cards.\nIV — Mega Flare — This creature deals damage equal to the total mana value of other permanents you control to each opponent.\nFlying"
   }
 }

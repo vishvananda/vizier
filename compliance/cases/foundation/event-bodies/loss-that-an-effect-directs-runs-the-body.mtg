@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.event_bodies.loss_that_an_effect_directs_runs_the_body";
+case = "Exquisite Archangel replaces the loss that Door to Nothingness directs";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-bodies"];
+covers = ["104.3e", "614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "472efb69-47c8-4c93-b60a-f6dba4364b8c" as $angel { owner = A; controller = A; zone = battlefield; }
+  card oracle "b919cca5-88c0-4104-b54e-49644fbf78a5" as $door { owner = B; controller = B; zone = battlefield; }
+  mana B = { white: 2, blue: 2, black: 2, red: 2, green: 2 };
+}
+
+actions {
+  B activate $door ability printed 2 targeting A;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.cost_branches.delirium_needs_both_modes";
+case = "Delirium makes a trigger choose both modes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "cost-branches", "boundary:recipient-root-order", "mode", "trigger", "delirium"];
+covers = ["601.2b", "603.3c", "700.2"];
+
+state {
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  card oracle "224f5f1a-4f31-4935-bf5a-910fd0a666a1" as $titan { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+    card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $blood;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+}
+
+actions {
+  A cast $titan;
+  A choose for $titan choice 0 = [1];
+}

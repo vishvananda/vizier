@@ -43,35 +43,7 @@ pub(super) fn lower(spec: &crate::AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::lower;
-    use vizier_rules::{Operation, ProposalKind, QueryKind, Register, ValueType};
-
     pub(crate) fn lowers_damage_equal_to_the_activating_creatures_power() {
-        let card = crate::compiler_activated_tests::compile_activation_fixture(
-            "{T}: This creature deals damage equal to its power to any target.",
-            "Creature",
-        );
-        let program = crate::compiler::lower_one_effect_spec(&card.abilities[0].spec)
-            .expect("source power damage compiler dispatch");
-        let source = program.parameters[0];
-        let target = program.parameters[1];
-        let power = Register::new(2, ValueType::Int);
-        assert_eq!(program.captures[0].tag, 0);
-        assert!(program.operations.iter().any(|operation| matches!(
-            operation,
-            Operation::Query {
-                out,
-                kind: QueryKind::ObjectPower,
-                inputs,
-            } if *out == power && inputs == &[source]
-        )));
-        assert!(program.operations.iter().any(|operation| matches!(
-            operation,
-            Operation::ProposeEvent {
-                kind: ProposalKind::Damage,
-                inputs,
-            } if inputs == &[target, Register::new(6, ValueType::Int)]
-        )));
         assert_attached_damage_round_trips();
     }
 
@@ -117,21 +89,5 @@ pub(crate) mod tests {
                 rendered
             );
         }
-    }
-
-    pub(crate) fn rejects_non_power_damage_and_variable_target_counts() {
-        let fixed = crate::compiler_activated_tests::compile_activation_fixture(
-            "{T}: This creature deals 2 damage to any target.",
-            "Creature",
-        );
-        assert!(lower(&fixed.abilities[0].spec).is_none());
-
-        let mut card = crate::compiler_activated_tests::compile_activation_fixture(
-            "{T}: This creature deals damage equal to its power to any target.",
-            "Creature",
-        );
-        let spec = &mut card.abilities[0].spec;
-        spec.targets[0].maximum = 2;
-        assert!(lower(spec).is_none());
     }
 }

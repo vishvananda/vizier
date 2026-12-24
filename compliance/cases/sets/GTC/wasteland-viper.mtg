@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.GTC.wasteland-viper";
+case = "Bloodrush gives an attacking creature plus one plus two and deathtouch, and a Wasteland Viper has deathtouch itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Wasteland Viper"];
+covers = ["702.2b", "602.2b", "207.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e30b4eb8-6393-486a-9f8e-970ad2351d8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e30b4eb8-6393-486a-9f8e-970ad2351d8a" as $rush { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A activate $rush ability printed 2 hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$w1 -> $card, $w2 -> $bear];
+  A pass priority;
+  B pass priority;
+}

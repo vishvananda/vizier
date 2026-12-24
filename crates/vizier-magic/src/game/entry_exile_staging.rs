@@ -20,8 +20,12 @@ pub(super) fn start(
     let plan = BoundaryPlan {
         before: vec![super::super::resolve::start_resolving(engine, object)],
         zone_change_batches: vec![
-            super::super::permanent_resolution::entry_exile_moves(engine, selected.iter().copied())
-                .collect(),
+            super::super::permanent_resolution::entry_exile_moves(
+                engine,
+                object,
+                selected.iter().copied(),
+            )
+            .collect(),
         ],
         ..BoundaryPlan::default()
     };

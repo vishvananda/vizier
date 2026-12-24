@@ -1,0 +1,12 @@
+legal;
+$card.power = 4;
+$card.toughness = 4;
+$card.tapped = false;
+B.life = 16;
+C.life = 20;
+$created_token_1.subtypes = ["Knight"];
+$created_token_1.colors = [white];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_2.controller = A;
+battlefield.objects = [$card, $mine, $theirs, $created_token_1, $created_token_2];

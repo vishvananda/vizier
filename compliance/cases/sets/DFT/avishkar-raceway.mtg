@@ -14,7 +14,7 @@ state {
   card "Onyx Goblet" as $loss3 { owner = A; controller = A; zone = battlefield; }
   card "Onyx Goblet" as $loss4 { owner = A; controller = A; zone = battlefield; }
 
-  mana A = { white: 1, blue: 0, black: 0, red: 0, green: 0, colorless: 0 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [A, A, A, B]; }
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }

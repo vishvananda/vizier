@@ -6,7 +6,16 @@
     "25"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.CON.esperzoa",
+    "set.CON.esperzoa-ground",
+    "set.CON.esperzoa-nothing",
+    "set.CON.esperzoa-self",
+    "set.CON.esperzoa-unblocked"
+  ]
 }

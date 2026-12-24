@@ -1,0 +1,15 @@
+legal;
+A.life = 23;
+B.life = 20;
+$envoy.damage = 1;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Thopter"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_2.power = 1;
+battlefield.objects = [$mine, $theirs, $envoy, $p1, $u1, $w1, $w2, $created_token_1, $created_token_2];
+$p1.tapped = true;
+$u1.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;

@@ -16,7 +16,7 @@ use crate::state::{
     ZoneKind,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use vizier_content_magic::AbilityDefId;
+use vizier_content_magic::{AbilityDefId, DevourQuality};
 use vizier_core::{ObjectId, PlayerId};
 #[path = "devour_sacrifices.rs"]
 pub(in crate::game) mod sacrifices;
@@ -26,8 +26,12 @@ struct Choice {
     entrant: ObjectId,
     prospective: bool,
     player: PlayerId,
-    multiplier: u32,
+    /// Counters for each chosen object. `None` is the number of objects
+    /// that were chosen for this ability.
+    multiplier: Option<u32>,
     reveal: bool,
+    /// What devour sacrifices. Amplify reveals cards and reads none.
+    quality: DevourQuality,
     subtypes: Vec<vizier_content_magic::SubtypeId>,
 }
 
@@ -37,18 +41,21 @@ mod amplify;
 #[path = "devour_creation.rs"]
 mod creation;
 
-fn instances(engine: &MagicEngine, abilities: &[AbilityDefId]) -> Vec<(u32, bool)> {
+fn instances(
+    engine: &MagicEngine,
+    abilities: &[AbilityDefId],
+) -> Vec<(Option<u32>, bool, DevourQuality)> {
     engine
         .pack
         .devour_multipliers(abilities)
         .into_iter()
-        .map(|n| (n, false))
+        .map(|(n, quality)| (n, false, quality))
         .chain(
             engine
                 .pack
                 .amplify_multipliers(abilities)
                 .into_iter()
-                .map(|n| (n, true)),
+                .map(|n| (Some(n), true, DevourQuality::Creature)),
         )
         .collect()
 }
@@ -85,30 +92,30 @@ fn choices(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Choice>, Eng
         } => {
             let abilities = spell_abilities(engine, *object, copy.as_deref())
                 .ok_or(EngineFault::SpellDefinition)?;
-            result.extend(
-                instances(engine, &abilities)
-                    .into_iter()
-                    .map(|(multiplier, reveal)| Choice {
-                        entrant: *object,
-                        prospective: false,
-                        player: *controller,
-                        multiplier,
-                        reveal,
-                        subtypes: amplify::subtypes(engine, *object, copy.as_deref()),
-                    }),
-            );
+            result.extend(instances(engine, &abilities).into_iter().map(
+                |(multiplier, reveal, quality)| Choice {
+                    entrant: *object,
+                    prospective: false,
+                    player: *controller,
+                    multiplier,
+                    reveal,
+                    quality,
+                    subtypes: amplify::subtypes(engine, *object, copy.as_deref()),
+                },
+            ));
         }
         DevourEntry::Effects { mutations, .. } => {
             super::entry_integer::inspect(mutations, &mut |operand| {
                 if let Some((player, abilities)) = operand.entry(engine) {
                     let subtypes = amplify::operand_subtypes(engine, &operand);
                     result.extend(instances(engine, &abilities).into_iter().map(
-                        |(multiplier, reveal)| Choice {
+                        |(multiplier, reveal, quality)| Choice {
                             entrant: operand.object(),
                             prospective: matches!(operand, EntryOperandRef::Created(_)),
                             player,
                             multiplier,
                             reveal,
+                            quality,
                             subtypes: subtypes.clone(),
                         },
                     ));
@@ -118,6 +125,26 @@ fn choices(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Choice>, Eng
         }
     }
     Ok(result)
+}
+
+fn has_quality(engine: &MagicEngine, object: ObjectId, quality: DevourQuality) -> bool {
+    let kind = match quality {
+        DevourQuality::Creature => vizier_content_magic::PermanentType::Creature,
+        DevourQuality::Artifact => vizier_content_magic::PermanentType::Artifact,
+        DevourQuality::Land => vizier_content_magic::PermanentType::Land,
+        DevourQuality::Food => {
+            let Some(food) = engine.pack.catalog().registries.subtypes.id_for("Food") else {
+                return false;
+            };
+            return engine
+                .current_characteristics(object)
+                .is_ok_and(|current| current.type_line.subtypes.contains(&food));
+        }
+    };
+    engine
+        .rules_query()
+        .object_has_permanent_type(object, kind)
+        .unwrap_or(false)
 }
 
 fn offered(
@@ -135,12 +162,7 @@ fn offered(
         .filter(|object| {
             !used.contains(object) && engine.controller(*object) == Some(choice.player)
         })
-        .filter(|object| {
-            engine
-                .rules_query()
-                .object_has_permanent_type(*object, vizier_content_magic::PermanentType::Creature)
-                .unwrap_or(false)
-        })
+        .filter(|object| has_quality(engine, *object, choice.quality))
         .filter(|object| {
             crate::game::sacrifice::request(engine.rules_query(), &TargetRef::Object(*object))
                 .is_ok_and(|request| request.is_some())
@@ -378,6 +400,7 @@ pub(super) fn freeze_initial(
 ) -> Result<Result<InitialPlan, EntryDevourInstruction>, EngineFault> {
     let InitialPlan {
         mutations,
+        lifelink,
         mana_activations,
     } = initial;
     let mut request = EntryDevourInstruction {
@@ -394,6 +417,7 @@ pub(super) fn freeze_initial(
         };
         return Ok(Ok(InitialPlan {
             mutations,
+            lifelink,
             mana_activations,
         }));
     }
@@ -477,6 +501,7 @@ pub(super) fn step(
         mutations.insert(0, ResolutionMutation::ZoneChanges(sacrifices));
     }
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations,
         mana_activations: Vec::new(),
     };
@@ -517,10 +542,10 @@ fn payments(
         .iter()
         .zip(&request.answers)
     {
+        let chosen = i64::try_from(answer.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
         let count = GameInt::new(
-            i64::try_from(answer.len())
-                .map_err(|_| EngineFault::ProgramEvaluation)?
-                .checked_mul(i64::from(choice.multiplier))
+            chosen
+                .checked_mul(choice.multiplier.map_or(chosen, i64::from))
                 .ok_or(EngineFault::ProgramEvaluation)?,
         );
         let total = counters.entry(choice.entrant).or_insert(GameInt::ZERO);
@@ -530,7 +555,13 @@ fn payments(
         if choice.reveal {
             reveals.extend(answer.iter().copied());
         } else {
-            sacrifices.extend(sacrifices::requests(engine, choice.player, answer)?);
+            let player = choice.player;
+            sacrifices.extend(sacrifices::requests(
+                engine,
+                player,
+                choice.quality,
+                answer,
+            )?);
         }
     }
     Ok((counters, sacrifices, reveals))
@@ -670,6 +701,7 @@ fn spell_evaluation(
                 }),
                 Some(
                     vizier_content_magic::StaticOperation::Devour { .. }
+                        | vizier_content_magic::StaticOperation::DevourPerDevoured
                         | vizier_content_magic::StaticOperation::Amplify { .. }
                 )
             )
@@ -688,6 +720,7 @@ fn spell_evaluation(
         clash_replenished_work: 0,
         completed_vote: None,
         entry_copy_answers: Vec::new(),
+        awaits_discard_placement: false,
         continuation: crate::state::EvaluationContinuation::new(
             program,
             vec![crate::state::EvaluationValue::Target(TargetRef::Object(

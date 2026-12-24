@@ -45,6 +45,17 @@ impl RegisterFile {
     }
 }
 
+/// One value of one quality of an object.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(in crate::game) enum QualityValue {
+    Name(vizier_content_magic::CardNameId),
+    CardType(vizier_content_magic::CardTypeId),
+    CreatureType(vizier_content_magic::SubtypeId),
+    /// The runtime bit of one color.
+    Color(u8),
+    CounterKind(crate::state::CounterKindId),
+}
+
 /// Absence is a known rules fact, not a substitute for unavailable recipient
 /// information. Only a proven absence may invalidate dependent instructions.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,6 +73,21 @@ impl<T> RuntimeLookup<T> {
     }
 }
 
+/// What a spell or ability on the stack targets.
+#[derive(Debug, Clone, Default)]
+pub(in crate::game) struct StackTargets {
+    pub permanents: Vec<ObjectReference>,
+    pub players: Vec<PlayerId>,
+}
+
+/// The zone a spell was cast from, whose it was, and who cast the spell.
+#[derive(Debug, Clone, Copy)]
+pub(in crate::game) struct CastOriginRead {
+    pub zone: vizier_rules::CastZone,
+    pub owner: Option<PlayerId>,
+    pub caster: PlayerId,
+}
+
 pub(in crate::game) trait RuntimeQueries {
     fn target_object_reference(&self, object: ObjectId) -> ObjectReference {
         ObjectReference::Live(object)
@@ -70,6 +96,44 @@ pub(in crate::game) trait RuntimeQueries {
     /// Complete declared target groups are authoritative when the program
     /// validates some targets directly and selects other groups separately.
     fn declared_targets_all_illegal(&self) -> Option<bool> {
+        None
+    }
+
+    /// The controller of the resolving spell or ability, where these queries
+    /// answer for one.
+    fn resolving_controller(&self) -> Option<PlayerId> {
+        None
+    }
+
+    /// The spells on the stack that are copies of one of these cards.
+    fn stack_copies_of(&self, _cards: &[ObjectReference]) -> Option<usize> {
+        None
+    }
+
+    /// The cards that `player` may choose from outside the game (rule
+    /// 400.11): those of the pool that satisfy the predicate, then the cards
+    /// of `also`.
+    fn outside_game_choices(
+        &self,
+        _player: PlayerId,
+        _predicate: &vizier_rules::ObjectPredicate,
+        _inputs: &[super::PredicateInput<'_>],
+        _substitutions: &[crate::state::TextWordSubstitution],
+        _also: &[ObjectReference],
+    ) -> Option<Vec<crate::state::CardComponentId>> {
+        None
+    }
+
+    /// The members of `objects` that would satisfy the predicate as
+    /// permanents if they entered together (rule 614.12).
+    fn entering_matches(
+        &self,
+        _objects: &[ObjectReference],
+        _owners_control: bool,
+        _predicate: &vizier_rules::ObjectPredicate,
+        _inputs: &[super::PredicateInput<'_>],
+        _substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<Vec<ObjectReference>> {
         None
     }
 
@@ -90,6 +154,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn resolving_source_counter_count(&self, _counter: i64) -> Option<i64> {
         None
     }
+    /// Whether the source of the resolving ability has not yet taken its
+    /// once-each-turn action.
+    fn ability_action_untaken(&self, _ability: AbilityDefId) -> Option<bool> {
+        None
+    }
     fn continuous_capture_tags(
         &self,
         _ability: AbilityDefId,
@@ -103,7 +172,62 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<bool> {
         None
     }
+    /// The permanents and the players that a spell or ability on the stack
+    /// targets (rule 115.1).
+    fn object_stack_targets(&self, _object: &ObjectReference) -> Option<StackTargets> {
+        None
+    }
+    /// A fact about a spell or ability on the stack (rule 113.1). A
+    /// permanent or a card has none.
+    fn object_stack_fact(
+        &self,
+        _object: &ObjectReference,
+        _fact: vizier_rules::StackFact,
+    ) -> Option<bool> {
+        None
+    }
+    /// The source of an ability on the stack (rule 113.7). `Some(None)` is an
+    /// object that is no ability, or an ability that has no source.
+    #[expect(
+        clippy::option_option,
+        reason = "an unknown fact differs from no source"
+    )]
+    fn object_ability_source(&self, _object: &ObjectReference) -> Option<Option<ObjectReference>> {
+        None
+    }
+    /// How a spell was cast. `Some(None)` is a copy, which was not cast
+    /// (rule 707.10).
+    #[expect(
+        clippy::option_option,
+        reason = "no spell differs from a copy, which was not cast"
+    )]
+    fn object_cast_origin(&self, _object: &ObjectReference) -> Option<Option<CastOriginRead>> {
+        None
+    }
+    /// Whether `source` dealt damage to the object this turn (rule 120.3).
+    fn object_was_damaged_by(
+        &self,
+        _object: &ObjectReference,
+        _source: &ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
+    /// Whether the object dealt damage to the player this turn.
+    fn object_damaged_player(&self, _object: &ObjectReference, _player: PlayerId) -> Option<bool> {
+        None
+    }
+    /// The queries that answer for an object other than the candidate, when
+    /// these answer for the candidate alone.
+    fn related_queries(&self) -> Option<&dyn RuntimeQueries> {
+        None
+    }
     fn spell_mana_spent(&self, _color: Option<ManaColor>) -> Option<i64> {
+        None
+    }
+    fn spell_snow_mana_spent(&self) -> Option<i64> {
+        None
+    }
+    fn spell_mana_total(&self) -> Option<i64> {
         None
     }
     fn meld_candidates(
@@ -133,6 +257,9 @@ pub(in crate::game) trait RuntimeQueries {
     fn gift_recipient(&self) -> Option<PlayerId> {
         None
     }
+    fn mode_chooser(&self) -> Option<PlayerId> {
+        None
+    }
     fn spell_used_teamwork(&self) -> Option<bool> {
         None
     }
@@ -142,7 +269,22 @@ pub(in crate::game) trait RuntimeQueries {
     fn spell_was_kicked(&self) -> Option<bool> {
         None
     }
+    fn spell_times_kicked(&self) -> Option<i64> {
+        None
+    }
+    fn conjure_mark(&self) -> Option<i64> {
+        None
+    }
+    fn conjured_since(&self, _mark: i64) -> Option<Vec<ObjectReference>> {
+        None
+    }
+    fn intensity_added(&self, _card: &ObjectReference) -> Option<i64> {
+        None
+    }
     fn spell_prowl_paid(&self) -> Option<bool> {
+        None
+    }
+    fn spell_cast_test(&self, _test: vizier_content_magic::CastTest) -> Option<bool> {
         None
     }
     fn target_is_legal(&self, target_spec: u32, target: &TargetRef) -> bool;
@@ -176,6 +318,101 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<bool> {
         None
     }
+    /// Every value that one object has of a quality (rules 105.2, 122.1,
+    /// 201.2 and 205).
+    fn object_qualities(
+        &self,
+        _object: &ObjectReference,
+        _quality: vizier_rules::ObjectQuality,
+    ) -> Option<Vec<QualityValue>> {
+        None
+    }
+
+    /// Whether the object is attacking and `player` is what `defender` names
+    /// of that attack (rules 508.1 and 508.5).
+    fn object_attacks_player(
+        &self,
+        _object: &ObjectReference,
+        _defender: vizier_rules::AttackedKind,
+        _player: PlayerId,
+    ) -> Option<bool> {
+        None
+    }
+
+    /// Whether `blocker` is blocking `attacker` in the current combat (rules
+    /// 509.1g and 506.4).
+    fn object_blocks(
+        &self,
+        _blocker: &ObjectReference,
+        _attacker: &ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
+
+    /// The creatures that the object blocks, or that block it (rule 509.1).
+    fn object_block_partners(
+        &self,
+        _object: &ObjectReference,
+        _role: vizier_rules::BlockRole,
+    ) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
+    /// The creature that the object is paired with, if it has one.
+    #[expect(
+        clippy::option_option,
+        reason = "an unknown fact differs from no partner"
+    )]
+    fn object_paired_partner(&self, _object: &ObjectReference) -> Option<Option<ObjectReference>> {
+        None
+    }
+
+    /// The sources of the mana spent on the object (rule 601.2h).
+    fn mana_sources(&self, _object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        None
+    }
+    /// The sources of the mana spent to activate the resolving ability.
+    fn activation_mana_sources(&self) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
+    /// The permanents that are attached to the object (rule 301.5).
+    fn object_attachments(&self, _object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
+    /// The permanents that are attached to the player (rule 303.4).
+    fn player_attachments(&self, _player: PlayerId) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
+    /// Whether the object has a keyword of the family (rule 702).
+    fn object_has_keyword_family(
+        &self,
+        _object: &ObjectReference,
+        _family: vizier_rules::KeywordFamilyFact,
+    ) -> Option<bool> {
+        None
+    }
+
+    /// Whether the object has an activated ability that isn't a mana
+    /// ability (rules 602.1 and 605.1a).
+    fn object_has_nonmana_activated_ability(&self, _object: &ObjectReference) -> Option<bool> {
+        None
+    }
+
+    /// The values by which an object is compared with another (rules 105.2,
+    /// 201.2a and 205). An object that left is read as it last was.
+    fn object_shared_values(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        match quality {
+            vizier_rules::SharedQuality::Of(quality) => self.object_qualities(object, quality),
+            vizier_rules::SharedQuality::CardTypeAmong(_) => None,
+        }
+    }
     fn selected_target_division(&self, _target: &TargetRef, _target_group: i64) -> Option<i64> {
         None
     }
@@ -190,6 +427,14 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_owner(&self, object: &ObjectReference) -> Option<PlayerId>;
     fn current_object(&self, _object: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
+    }
+    /// The object as it is, or as it last was once it left (rule 608.2h).
+    fn object_information(&self, _object: &ObjectReference) -> RuntimeLookup<ObjectReference> {
+        RuntimeLookup::Unavailable
+    }
+    /// The cards in exile on the record of an object (rule 607.2a).
+    fn cards_exiled_with(&self, _source: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        None
     }
     fn attached_object(&self, _source: &ObjectReference) -> RuntimeLookup<ObjectReference> {
         RuntimeLookup::Unavailable
@@ -301,6 +546,15 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_has_subtype(&self, _object: &ObjectReference, _subtype: &str) -> Option<bool> {
         None
     }
+    /// The quality of this kind that `source` chose as it entered, or `None`
+    /// when it has no recorded choice. An adapter that cannot read it fails.
+    fn chosen_quality(
+        &self,
+        _source: &ObjectReference,
+        _kind: vizier_rules::EntryValueKind,
+    ) -> Result<Option<super::ChosenQuality>, super::EvaluationError> {
+        Err(super::EvaluationError::MissingPredicateQuery)
+    }
     fn attachment_information(&self, source: &ObjectReference) -> Option<Vec<ObjectReference>> {
         self.related_objects(source, ObjectRelationKind::Attachment)
     }
@@ -353,6 +607,15 @@ pub(in crate::game) trait RuntimeQueries {
     }
 
     fn object_is_suspected(&self, _object: &ObjectReference) -> Option<bool> {
+        None
+    }
+
+    /// Whether the object is in the state, when the engine knows.
+    fn object_has_state(
+        &self,
+        _object: &ObjectReference,
+        _fact: vizier_rules::ObjectStateFact,
+    ) -> Option<bool> {
         None
     }
 
@@ -441,6 +704,17 @@ pub(in crate::game) trait RuntimeQueries {
     }
 
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64>;
+    /// The X announced for the spell, and 0 for another object.
+    fn spell_announced_x(&self, _: &ObjectReference) -> Option<i64> {
+        None
+    }
+    /// The mana that pays the object's mana cost, or `None` if it has none.
+    fn object_payable_mana_cost(
+        &self,
+        _object: &ObjectReference,
+    ) -> Option<Vec<crate::state::ManaRequirement>> {
+        None
+    }
     fn emerge_sacrifice_toughness(
         &self,
         _object: &ObjectReference,
@@ -480,6 +754,14 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<i64> {
         None
     }
+    /// Only the context of a resolving ability knows which ability it is.
+    /// The payment of the spell that the resolving ability's source was.
+    fn permanent_casting_mana(&self, _selector: i64) -> Option<i64> {
+        None
+    }
+    fn ability_resolutions_this_turn(&self) -> Option<i64> {
+        None
+    }
     fn ability_activations_this_turn(
         &self,
         _object: &ObjectReference,
@@ -491,6 +773,13 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn player_attacked_this_turn(&self, _player: PlayerId) -> Option<bool> {
+        None
+    }
+    fn turn_window_is_open(
+        &self,
+        _player: PlayerId,
+        _window: vizier_rules::TurnWindow,
+    ) -> Option<bool> {
         None
     }
     fn object_could_attack_this_turn(&self, _object: &ObjectReference) -> Option<bool> {
@@ -542,7 +831,53 @@ pub(in crate::game) trait RuntimeQueries {
         let hand = self.region(RegionKind::Hand, Some(player))?;
         self.objects_in_region(hand)?.count().map(i64::from)
     }
+    fn opponent_count(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
     fn player_life_total(&self, player: PlayerId) -> Option<i64>;
+    fn player_starting_life(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
+    fn player_fact(&self, _player: PlayerId, _fact: vizier_rules::PlayerFact) -> Option<i64> {
+        None
+    }
+    /// The player that a relation of one object names.
+    fn object_player(
+        &self,
+        _kind: vizier_rules::QueryKind,
+        _object: &ObjectReference,
+    ) -> RuntimeLookup<PlayerId> {
+        RuntimeLookup::Unavailable
+    }
+    /// Whether the object's entry choice is the anchor word with this tag
+    /// (rule 607.2d). `None` when the object cannot be read.
+    fn object_chose_anchor_word(&self, _object: &ObjectReference, _word: i64) -> Option<bool> {
+        None
+    }
+
+    /// The player or planeswalker that one attacker attacks.
+    fn attacked_recipient(&self, _attacker: &ObjectReference) -> RuntimeLookup<TargetRef> {
+        RuntimeLookup::Unavailable
+    }
+    /// Whether the first player attacks, or attacked, the second.
+    fn players_relation(
+        &self,
+        _kind: vizier_rules::QueryKind,
+        _first: PlayerId,
+        _second: PlayerId,
+    ) -> Option<bool> {
+        None
+    }
+    /// The moves of this turn that `moves` reads and that satisfy `predicate`.
+    fn moves_this_turn(
+        &self,
+        _moves: vizier_rules::HistoryMoveQuery,
+        _predicate: Option<&vizier_rules::ObjectPredicate>,
+        _inputs: &[crate::game::evaluator::PredicateInput<'_>],
+        _substitutions: &[crate::state::TextWordSubstitution],
+    ) -> Option<i64> {
+        None
+    }
     fn controlled_permanent_color_count(&self, _player: PlayerId) -> Option<i64> {
         None
     }
@@ -588,6 +923,21 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
 
+    /// The players of the game that `scope` names beside `reference`.
+    fn players_in_scope(
+        &self,
+        _reference: PlayerId,
+        _scope: vizier_rules::PlayerScope,
+    ) -> Option<Vec<PlayerId>> {
+        None
+    }
+    fn player_measure(
+        &self,
+        _player: PlayerId,
+        _measure: vizier_rules::PlayerMeasure,
+    ) -> Option<i64> {
+        None
+    }
     fn controller_devotion(&self, _player: PlayerId, _color: i64) -> Option<i64> {
         None
     }
@@ -612,6 +962,15 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
 
+    fn object_is_modified(&self, _object: &crate::state::ObjectReference) -> Option<bool> {
+        None
+    }
+    fn object_reference_has_counter(
+        &self,
+        _object: &crate::state::ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
     fn object_reference_counter_count(
         &self,
         _object: &ObjectReference,
@@ -620,6 +979,17 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn object_counter_count(&self, target: &TargetRef, counter_kind: i64) -> Option<i64>;
+
+    /// How much more damage from `source` is lethal to the creature that
+    /// `target` names (rules 120.4a and 702.2c). A recipient with no
+    /// toughness takes all damage, so no amount of it is excess.
+    fn damage_until_lethal(&self, _: &TargetRef, _: &ObjectReference) -> Option<i64> {
+        None
+    }
+    /// `damage_until_lethal` for the damage of the resolving spell.
+    fn resolving_damage_until_lethal(&self, _: &TargetRef) -> Option<i64> {
+        None
+    }
     fn departed_object_had_counters(&self, _object: &ObjectReference) -> Option<bool> {
         None
     }
@@ -628,6 +998,14 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn void_condition(&self) -> Option<bool> {
+        None
+    }
+
+    fn filtered_creature_deaths_this_turn(
+        &self,
+        _player: vizier_core::PlayerId,
+        _filter: vizier_rules::CreatureDeathFilter,
+    ) -> Option<i64> {
         None
     }
 
@@ -644,6 +1022,22 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
     fn player_gained_life_this_turn(&self, _player: PlayerId) -> Option<bool> {
+        None
+    }
+    fn player_spells_cast_this_turn(
+        &self,
+        _player: PlayerId,
+        _qualifier: Option<vizier_content_magic::SpellCastQualifier>,
+    ) -> Option<i64> {
+        None
+    }
+    fn player_graveyard_card_type_count(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
+    fn player_party_size(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
+    fn player_life_gained_this_turn(&self, _player: PlayerId) -> Option<i64> {
         None
     }
     fn player_permanent_left_battlefield_this_turn(&self, _player: PlayerId) -> Option<bool> {

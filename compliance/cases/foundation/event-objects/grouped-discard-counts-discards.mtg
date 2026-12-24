@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.event_objects.grouped_discard_counts_discards";
+case = "Scrounging Skyray takes one trigger for two discards and gets two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["603.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3a46d85b-ce1a-4842-a342-92a5bddb1053" as $skyray { owner = A; controller = A; zone = battlefield; }
+  card oracle "32e9aa23-fc0a-4b82-82f9-1659c304428c" as $study { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $first { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $next;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+  mana A = { blue: 1 };
+}
+
+actions {
+  A cast $study;
+  A choose for $study choice 0 = $first;
+  A choose for $study choice 0 = $second;
+  A pass priority;
+  B pass priority;
+}

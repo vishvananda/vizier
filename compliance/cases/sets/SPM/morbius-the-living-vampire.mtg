@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.morbius-the-living-vampire";
+case = "Morbius attacks as a flyer without tapping and its combat damage gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Morbius the Living Vampire"];
+covers = ["702.9b", "702.20b", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "1a947e4d-8a14-45f1-bb80-760a317b1ed0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 1}; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

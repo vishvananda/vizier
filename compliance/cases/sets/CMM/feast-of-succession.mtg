@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CMM.feast-of-succession";
+case = "Feast of Succession gives all creatures minus four and makes the caster the monarch, who draws at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Feast of Succession"];
+covers = ["611.2c", "613.4c", "704.5f", "725.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "c3601f22-7b22-4116-8633-ba67841524bd" as $card { owner = A; zone = hand; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "48cc79b8-f7a5-474b-bd88-7cd6ae673086" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "a13e5a6c-e1aa-44dc-871e-120ea0390026" as $sundew { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -104,7 +104,7 @@ pub(super) fn current_candidates(engine: &MagicEngine, object: ObjectId) -> Opti
                 .is_some_and(|state| state.location == engine.location(ZoneKind::Exile, None))
                 && engine.card_definition(*card).is_some_and(|id| {
                     !engine.pack.is_land(id)
-                        && engine.card_casting_restrictions_allow(ability.controller, id)
+                        && engine.card_casting_restrictions_allow(ability.controller, id, None)
                         && engine.original_expansion_action_allowed(id).ok() == Some(true)
                 })
                 && engine

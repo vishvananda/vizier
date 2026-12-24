@@ -9,13 +9,13 @@ pub(super) fn count(
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
     source: ObjectId,
-    permanent_only: bool,
+    filter: Option<&vizier_content_magic::PermanentSetPredicate>,
 ) -> Result<usize, CharacteristicError> {
     let object = state
         .objects()
         .get(source)
         .ok_or(CharacteristicError::UnknownObject)?;
-    let controller = derive_before_abilities(state, catalog, rules, source)?.controller;
+    let controller = super::source_player(state, catalog, rules, source)?;
     let Some(controller) = controller else {
         return Ok(0);
     };
@@ -42,13 +42,32 @@ pub(super) fn count(
             {
                 return Ok(None);
             }
-            let qualifies = !permanent_only
-                || is_permanent_card(
+            // Unfiltered threshold does not need a characteristic query.
+            let qualifies = match filter {
+                Some(filter)
+                    if filter.card_types.is_empty() && filter.required_subtypes.is_empty() =>
+                {
+                    true
+                }
+                Some(filter) => {
+                    let types = derive_before_abilities(state, catalog, rules, id)?.type_line;
+                    (filter.card_types.is_empty()
+                        || filter
+                            .card_types
+                            .iter()
+                            .any(|ty| types.card_types.contains(ty)))
+                        && filter
+                            .required_subtypes
+                            .iter()
+                            .all(|ty| types.subtypes.contains(ty))
+                }
+                None => is_permanent_card(
                     catalog,
                     &derive_before_abilities(state, catalog, rules, id)?
                         .type_line
                         .card_types,
-                );
+                ),
+            };
             Ok(qualifies.then_some(1))
         },
     )

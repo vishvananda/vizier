@@ -1,0 +1,30 @@
+compliance = 3;
+id = "node.static_subtype_union.live";
+case = "A permanent with both subtypes receives one contribution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-ability", "subtype", "boundary:recipient-root-order"];
+covers = ["205.3m", "604.1", "611.3b", "613.1g"];
+definitions {
+  card @source { name = "Generic Union Lord"; types = [creature]; subtypes = [goblin]; power = 2; toughness = 2; oracle_text = "Other Goblins and Orcs you control get +1/+1."; }
+  card @goblin { name = "Generic Union Goblin"; types = [creature]; subtypes = [goblin]; power = 2; toughness = 2; }
+  card @orc { name = "Generic Union Orc"; types = [creature]; subtypes = [orc]; power = 2; toughness = 2; }
+  card @both { name = "Generic Union Both"; types = [creature]; subtypes = [goblin, orc]; power = 2; toughness = 2; }
+  card @elf { name = "Generic Union Elf"; types = [creature]; subtypes = [elf]; power = 2; toughness = 2; }
+  card @probe { name = "Generic Union Probe"; types = [instant]; mana_cost = [generic 0]; oracle_text = "You gain 1 life."; }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @goblin as $goblin { owner = A; controller = A; zone = battlefield; }
+  card @orc as $orc { owner = A; controller = A; zone = battlefield; }
+  card @both as $both { owner = A; controller = A; zone = battlefield; }
+  card @elf as $elf { owner = A; controller = A; zone = battlefield; }
+  card @goblin as $opponent { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A cast @probe as $probe;
+  checkpoint;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CHK.boseiju-who-shelters-all-sorcery";
+case = "Mana of Boseiju on a sorcery makes it uncounterable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Boseiju, Who Shelters All"];
+covers = ["106.6", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "36937483-30cb-449a-8028-75017a124922" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "49f0da4a-e046-4220-b90e-e105a5f2ef00" as $spell { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+}
+
+actions {
+  A cast $spell targeting $giant hold;
+  A pass priority;
+  B cast $counter targeting $spell hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

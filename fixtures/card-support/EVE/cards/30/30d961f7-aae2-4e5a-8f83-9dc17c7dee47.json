@@ -6,7 +6,14 @@
     "63"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.granted_abilities.persist_from_activation"
+  ],
+  "set_cases": [
+    "set.EVE.thunderblust",
+    "set.EVE.thunderblust-counter",
+    "set.EVE.thunderblust-no-counter"
+  ]
 }

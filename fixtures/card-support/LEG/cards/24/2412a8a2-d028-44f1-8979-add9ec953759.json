@@ -5,8 +5,15 @@
   "collector_numbers": [
     "129"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.skulk.current_blocker_power",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.LEG.wall-of-tombstones",
+    "set.LEG.wall-of-tombstones-attack",
+    "set.LEG.wall-of-tombstones-attack-legal"
+  ]
 }

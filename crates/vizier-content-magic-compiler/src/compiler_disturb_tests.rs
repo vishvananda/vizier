@@ -17,8 +17,11 @@ pub(crate) fn disturb_cost_and_both_faces_compile_roundtrip_and_render() {
             assert!(compiled.abilities.iter().any(|ability| {
                 ability.face_index == 1
                     && ability.spec.active_zones == [crate::AbilityZone::Any]
-                    && crate::decode_static_restriction(&ability.program)
-                        == Ok(crate::StaticRestriction::ExileSourceInsteadOfGraveyard)
+                    && matches!(
+                        crate::decode_static_restriction(&ability.program),
+                        Ok(crate::StaticRestriction::GraveyardExile(rule))
+                            if rule.of_source_anywhere()
+                    )
             }));
         }
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();

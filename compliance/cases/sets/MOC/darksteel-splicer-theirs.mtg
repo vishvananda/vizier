@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOC.darksteel-splicer-theirs";
+case = "A Phyrexian of the controller makes one Golem in a two player game and a Phyrexian of the opponent makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Darksteel Splicer"];
+covers = ["603.6a", "111.1", "102.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "63a0f0a2-bafc-4cd0-a4ed-42ce58cd3e9b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $mine { owner = A; zone = hand; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $yours { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; }
+}
+
+actions {
+  A cast $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $yours;
+}

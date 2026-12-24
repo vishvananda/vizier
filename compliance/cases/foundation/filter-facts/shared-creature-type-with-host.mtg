@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.filter_facts.shared_creature_type_with_host";
+case = "Stoneforge Masterwork counts a changeling and an Elf but no Bear and no Elf of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-shared-creature-type-with-host"];
+covers = ["205.3m", "301.5", "604.3", "613.1d", "613.4c", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "83db5c28-e172-4a4d-9324-ed5ade5255bc" as $masterwork { owner = A; controller = A; zone = battlefield; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $automaton { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $llanowar { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $mystic { owner = B; controller = B; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $masterwork ability printed 2 targeting $warrior hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

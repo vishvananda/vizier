@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.facts.lowest_life_of_all";
+case = "Repay in Kind sets each life total to the lowest among all players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "facts", "persistence:facts-lowest-life-of-all"];
+covers = ["119.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 16; }
+  player B { life = 7; }
+  card oracle "24b8177f-5697-4465-9305-cb84307972ae" as $repay { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+}
+
+actions {
+  A cast $repay hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

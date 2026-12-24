@@ -8,7 +8,12 @@ pub(super) fn add(
     let mana = costs::add_typed_mana_cost(catalog, face.evoke_cost.as_ref())?;
     let additional = face
         .evoke_exile_color
-        .map(|color| vec![AdditionalCostDefinition::ExileCardFromHand { color }])
+        .map(|color| {
+            vec![AdditionalCostDefinition::ExileCardFromHand {
+                color: Some(color),
+                mana_value_x: false,
+            }]
+        })
         .unwrap_or_default();
     Ok((mana, additional))
 }

@@ -239,6 +239,7 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
         turns.push(scope.turn);
     }
     if let crate::state::Duration::UntilNextTurn { created_during, .. }
+    | crate::state::Duration::DuringNextTurn { created_during, .. }
     | crate::state::Duration::UntilNextStep { created_during, .. } = duration
     {
         turns.push(*created_during);
@@ -255,6 +256,8 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
         | crate::state::Duration::UntilNextStep { .. }
         | crate::state::Duration::UntilControllerUntap(_)
         | crate::state::Duration::WhileSource(_)
+        | crate::state::Duration::WhileSourceControlled(_)
+        | crate::state::Duration::DuringNextTurn { .. }
         | crate::state::Duration::ForecastReveal { .. }
         | crate::state::Duration::MiracleReveal { .. }
         | crate::state::Duration::UntilEvent(_)
@@ -269,6 +272,8 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
         | crate::state::Duration::UntilNextStep { .. }
         | crate::state::Duration::UntilControllerUntap(_)
         | crate::state::Duration::WhileSource(_)
+        | crate::state::Duration::WhileSourceControlled(_)
+        | crate::state::Duration::DuringNextTurn { .. }
         | crate::state::Duration::ForecastReveal { .. }
         | crate::state::Duration::MiracleReveal { .. }
         | crate::state::Duration::WhileSourceRemainsTapped { .. }

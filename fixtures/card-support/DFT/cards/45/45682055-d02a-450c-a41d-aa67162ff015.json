@@ -7,8 +7,15 @@
     "364",
     "483"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.DFT.kolodin-triumph-caster",
+    "set.DFT.kolodin-triumph-caster-own",
+    "set.DFT.kolodin-triumph-caster-theirs"
+  ]
 }

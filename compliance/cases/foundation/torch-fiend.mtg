@@ -12,7 +12,7 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   card "Torch Fiend" as $fiend { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $artifact { owner = B; controller = B; zone = battlefield; }
-  mana A = { red: 1 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

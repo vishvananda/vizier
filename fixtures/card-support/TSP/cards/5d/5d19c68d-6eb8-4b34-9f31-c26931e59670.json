@@ -5,8 +5,15 @@
   "collector_numbers": [
     "268"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.color_change.two_colors",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.TSP.weatherseed-totem",
+    "set.TSP.weatherseed-totem-artifact",
+    "set.TSP.weatherseed-totem-dies"
+  ]
 }

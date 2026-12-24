@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.library4.balustrade_spy_mills_a_library_without_lands";
+case = "Balustrade Spy puts a whole library without a land card into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "library", "persistence:library4-balustrade-spy-mills-a-library-without-lands"];
+covers = ["603.6a", "608.2c", "701.20a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "39b4a47a-df51-4bd9-9a20-43ac80a5d352" as $spy { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top;
+  }
+}
+
+actions {
+  A cast $spy;
+  checkpoint;
+  A choose for $spy choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

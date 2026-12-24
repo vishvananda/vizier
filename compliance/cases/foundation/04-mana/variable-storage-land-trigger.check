@@ -1,0 +1,12 @@
+legal;
+$land.tapped = true;
+$land.counter["storage"] = 1;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 2;
+A.mana[0].source = $land;
+A.mana[1].kind = colorless;
+A.mana[1].amount = 1;
+A.mana[1].source = $flare;
+A.mana[2].amount = absent;
+B.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.2X2.pillar-of-the-paruns-gold";
+case = "The same Pillars of the Paruns cast a spell of two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Pillar of the Paruns"];
+covers = ["106.6", "105.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "677b8ce7-f922-4ee3-b311-f199da9b352b" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $first { owner = A; zone = hand; }
+  card oracle "dd0da475-55d0-462e-bfac-6eeb5d39a099" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $crab;
+  A cast $second;
+}

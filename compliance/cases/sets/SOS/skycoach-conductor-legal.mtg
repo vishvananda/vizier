@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOS.skycoach-conductor-legal";
+case = "All Aboard can target the non-Pilot Bears that A controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Skycoach Conductor // All Aboard"];
+covers = ["601.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "788d3cfa-7706-4728-9c48-cf7bc963d002" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $bear;
+}

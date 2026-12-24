@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LCI.dinotomaton-lured";
+case = "With Lure on the targeted creature, one possible blocker does not block it because it has gained menace";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Dinotomaton"];
+covers = ["702.111b", "509.1c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "443f2272-6475-4966-8ca2-717d4cf208ee" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A cast $lure targeting $mine;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -74,6 +74,111 @@ fn selected_history(
 }
 
 #[test]
+fn combat_opponents_are_current_assignments_in_both_directions() {
+    let (mut engine, _, mut driver, attackers, blockers) =
+        setup_battlefield(MatchId(*b"combat-pair-now!"), CARDS, &[BEARS], &[BEARS]);
+    let attacker = attackers[0];
+    let blocker = blockers[0];
+    declare_attack(&mut engine, &mut driver, attacker);
+    driver.commit(
+        &mut engine,
+        PlayerId(2),
+        MagicCommand::DeclareBlockers {
+            blocks: vec![BlockAssignment { blocker, attacker }],
+        },
+    );
+    let opponents = |engine: &MagicEngine, object| {
+        engine.rules_query().related_objects(
+            &ObjectReference::Live(object),
+            vizier_rules::ObjectRelationKind::CombatOpponent,
+        )
+    };
+    assert_eq!(
+        opponents(&engine, attacker),
+        Some(vec![ObjectReference::Live(blocker)])
+    );
+    assert_eq!(
+        opponents(&engine, blocker),
+        Some(vec![ObjectReference::Live(attacker)])
+    );
+
+    let removal = super::super::regeneration::combat_without(
+        engine.rules_query(),
+        blocker,
+        &mut super::super::regeneration::CombatProgress::new(),
+    )
+    .unwrap();
+    commit_events(&mut engine, &mut driver, vec![removal]);
+    assert_eq!(opponents(&engine, attacker), Some(Vec::new()));
+    assert_eq!(opponents(&engine, blocker), Some(Vec::new()));
+    let history = |subject| {
+        engine.rules_query().related_objects(
+            &ObjectReference::Live(subject),
+            vizier_rules::ObjectRelationKind::CombatOpponentThisTurn,
+        )
+    };
+    assert_eq!(
+        history(attacker),
+        Some(vec![ObjectReference::Live(blocker)])
+    );
+    assert_eq!(
+        history(blocker),
+        Some(vec![ObjectReference::Live(attacker)])
+    );
+    crate::game::test_support::assert_recipient_roots(&engine);
+}
+
+fn check_repeated_block_history(engine: &MagicEngine) {
+    use crate::game::combat_opponents::{MARKER, record};
+    use crate::state::DesignationOccurrenceId;
+
+    let mut staged = engine.clone();
+    let mut combat = engine.active_flow().combat.clone().unwrap();
+    let player = combat.blockers[0].controller;
+    let game = staged
+        .state
+        .instances
+        .get_mut(staged.state.root_game)
+        .unwrap();
+    let records = &mut game.players.get_mut(&player).unwrap().designations;
+    // The second pair has only a prior-turn record. Its ID still counts,
+    // and declaring that pair twice must allocate exactly one new ID.
+    let second = records
+        .iter_mut()
+        .filter(|record| record.kind == MARKER)
+        .nth(1)
+        .unwrap();
+    let crate::state::Duration::UntilEndOfTurn(turn) = &mut second.duration else {
+        panic!("expected a turn-scoped pair");
+    };
+    turn.turn.0 = turn.turn.0.wrapping_sub(1);
+    second.id = DesignationOccurrenceId(40);
+    combat.blockers.push(combat.blockers[1].clone());
+    let events = record(&staged, &combat).unwrap();
+    let [MagicEventKind::PlayerDesignationsChanged { before, after, .. }] = events.as_slice()
+    else {
+        panic!("expected one history update");
+    };
+    assert_eq!(after.len(), before.len() + 1);
+    assert_eq!(&after[..before.len()], before);
+    assert_eq!(after.last().unwrap().id, DesignationOccurrenceId(41));
+    let game = staged
+        .state
+        .instances
+        .get_mut(staged.state.root_game)
+        .unwrap();
+    let records = &mut game.players.get_mut(&player).unwrap().designations;
+    records.clone_from(after);
+    records.last_mut().unwrap().id = DesignationOccurrenceId(u64::MAX);
+    assert!(record(&staged, &combat).unwrap().is_empty());
+    combat.blockers[0].blocker = ObjectId::from_parts(99, 1);
+    assert_eq!(
+        record(&staged, &combat),
+        Err(crate::game::EngineFault::ProgramEvaluation)
+    );
+}
+
+#[test]
 fn blocker_history_survives_removal_retirement_and_replay() {
     super::super::combat_casting_restriction::tests::attacked_history_survives_departure_checkpoint_and_both_recipient_roots();
     super::super::combat_casting_restriction::tests::empty_attack_and_planeswalker_defender_do_not_attack_the_player();
@@ -98,6 +203,7 @@ fn blocker_history_survives_removal_retirement_and_replay() {
                 .collect(),
         },
     );
+    check_repeated_block_history(&engine);
     assert_eq!(
         engine.active_flow().combat.as_ref().unwrap().attackers[0]
             .blockers_seen
@@ -171,6 +277,20 @@ fn blocker_history_survives_removal_retirement_and_replay() {
     let restored =
         MagicEngine::from_serialization_record(engine.pack.clone(), engine.serialization_record())
             .expect("history checkpoint");
+    let related = |reference| {
+        restored.rules_query().related_objects(
+            &reference,
+            vizier_rules::ObjectRelationKind::CombatOpponentThisTurn,
+        )
+    };
+    assert_eq!(
+        related(ObjectReference::LastKnown(retired)),
+        Some(vec![ObjectReference::Live(attacker)])
+    );
+    assert_eq!(
+        related(ObjectReference::Live(attacker)),
+        Some(vec![ObjectReference::Live(blockers[0])])
+    );
     // The retired blocker is bound as a snapshot in public order, never
     // omitted, and the restored engine names it the same way.
     let graph = engine

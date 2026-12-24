@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.object_history.attached_host_absent";
+case = "An unattached Ring of Evos Isle puts no counter on a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-history", "persistence:object-history-attached-host-absent"];
+covers = ["301.5", "503.1a", "608.2c", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4548f379-2647-4446-9e56-e7ef0662793a" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10706fd1-7847-4316-be8d-59b56143ce45" as $eel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adraw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  checkpoint;
+  A attack [] at B;
+  B attack [] at A;
+  A attack [] at B;
+}

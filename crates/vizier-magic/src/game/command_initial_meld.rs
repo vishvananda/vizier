@@ -57,7 +57,8 @@ pub(super) fn stage(
     let MagicEventKind::ObjectCreated { object, .. } = &mut join.creation else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
-    object.designations.clone_from(entry_designations);
+    object.designations =
+        crate::state::perpetual::carried(&object.designations, entry_designations.clone());
     crate::game::meld_entry::prepare(
         crate::game::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
         object,

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AVR.crypt-creeper";
+case = "Sacrificing Crypt Creeper exiles one card from a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Crypt Creeper"];
+covers = ["602.2b", "406.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "00b3971b-5bf7-4a3f-9607-6265f9af9098" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $dead;
+}

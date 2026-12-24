@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.open_moves.whispers_delirium";
+case = "Whispers of Emrakul discards two cards with four card types in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "open-moves", "persistence:open-moves-whispers-delirium"];
+covers = ["608.2c", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cf8bc2e3-2f22-45d3-9810-bc039202f41c" as $whispers { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "66d41377-626d-4ae6-ba86-17bf0c8b3362" as $artifact;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; zone = hand; }
+  mana A = { black: 1, colorless: 1 };
+}
+
+actions {
+  A cast $whispers targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

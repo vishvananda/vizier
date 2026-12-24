@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.tenacious-tomeseeker";
+case = "An unbargained Tomeseeker returns nothing and a bargained one returns the chosen instant from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Tenacious Tomeseeker"];
+covers = ["702.166a", "702.166b", "603.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "b07bf08b-d9ec-429f-be6d-a7afa27c60c4" as $plain { owner = A; zone = hand; }
+  card oracle "b07bf08b-d9ec-429f-be6d-a7afa27c60c4" as $paid { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $plain;
+  A cast $paid choosing { choice 0 = true; sacrifice = $thopter; };
+  A choose for $paid choice 0 = $bolt;
+  A pass priority;
+  B pass priority;
+}

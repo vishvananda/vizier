@@ -320,7 +320,7 @@ fn pain_mana_is_immediate_and_resumes_prevention_choices() {
         let chosen = ManaAbilityActivation {
             source,
             ability_ordinal: 1,
-            mana_kind: Some(ManaKind::Green),
+            mana_kind: Some(ManaKind::Green.into()),
             sacrifice: None,
             counters_removed: None,
         };

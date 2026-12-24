@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.trigger_rule.opponent_trigger_once";
+case = "A rule for your permanents does not add a time to the trigger of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger-rule", "trigger", "foundation:5"];
+covers = ["603.2d", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "76678885-3674-443d-b9a2-2a460cf6aac0" as $rule { owner = A; controller = A; zone = battlefield; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $warden { owner = B; controller = B; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $visionary { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second_drawn; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first_drawn; }
+}
+
+actions {
+  A cast $visionary hold;
+  A pass priority; B pass priority;
+  A choose for $visionary choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

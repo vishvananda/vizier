@@ -6,8 +6,17 @@
     "268",
     "389"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.firebending.retained"
+  ],
+  "set_cases": [
+    "set.TLA.fire-nation-palace",
+    "set.TLA.fire-nation-palace-firebending",
+    "set.TLA.fire-nation-palace-foreign",
+    "set.TLA.fire-nation-palace-own",
+    "set.TLA.fire-nation-palace-their-land"
+  ]
 }

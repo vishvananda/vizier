@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.satyr-hoplite";
+case = "The Hoplite gets one counter for a spell on itself and none for a spell on another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Satyr Hoplite"];
+covers = ["603.2", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "ee7dc820-10ee-429a-a1ef-ecd6a11f5608" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g1 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g1 targeting $bear;
+  A cast $g2 targeting $card;
+}

@@ -10,6 +10,8 @@ use super::{
 
 #[path = "recipient_graph_choices.rs"]
 mod choices;
+#[path = "recipient_graph_color_words.rs"]
+mod color_words;
 #[cfg(test)]
 #[path = "offspring_announcement_tests.rs"]
 pub(super) mod offspring_tests;
@@ -73,12 +75,15 @@ pub(super) fn references(value: &SemanticObjectReferences) -> Wired<proto::Refer
             .activated
             .as_ref()
             .map(|activated| {
+                let (color_word, color_words) = color_words::encode(&activated.color_words)?;
                 Ok::<_, WireError>(proto::Activated {
                     is_copy: activated.is_copy,
                     cardpack_hash: activated.cardpack_hash.0.to_vec(),
                     definition: activated.definition.index(),
                     owner: activated.owner.0,
                     controller: activated.controller.0,
+                    color_word,
+                    color_words,
                     source_tap_epoch: activated.source_tap_epoch.map(|epoch| epoch.0),
                     link_origin: activated
                         .link_origin
@@ -139,6 +144,7 @@ pub(super) fn references(value: &SemanticObjectReferences) -> Wired<proto::Refer
                             })
                         })
                         .collect::<Wired<_>>()?,
+                    color_words: color_words::encode_list(&triggered.color_words)?,
                 })
             })
             .transpose()?,
@@ -292,6 +298,7 @@ pub(super) fn semantic_references(value: proto::References) -> Wired<SemanticObj
                     ),
                     owner: PlayerId(activated.owner),
                     controller: PlayerId(activated.controller),
+                    color_words: color_words::decode(activated.color_word, &activated.color_words)?,
                     source_tap_epoch: activated
                         .source_tap_epoch
                         .map(vizier_magic::SemanticTimestamp),
@@ -362,6 +369,7 @@ pub(super) fn semantic_references(value: proto::References) -> Wired<SemanticObj
                             })
                         })
                         .collect::<Wired<_>>()?,
+                    color_words: color_words::decode_list(&triggered.color_words)?,
                 })
             })
             .transpose()?,
@@ -404,6 +412,7 @@ mod tests {
     use vizier_magic::SemanticAnnouncementChoices;
 
     fn linked_exiler_origin_round_trips() {
+        use vizier_magic::state::Color;
         use vizier_magic::{AnalysisHandle, SemanticObjectReference};
         let origin = SemanticObjectReference::Present(AnalysisHandle(7));
         let value = SemanticObjectReferences {
@@ -419,6 +428,7 @@ mod tests {
             ordered: Vec::new(),
             activated: Some(SemanticActivatedAnnouncement {
                 is_copy: false,
+                color_words: Vec::new(),
                 source_tap_epoch: None,
                 cardpack_hash: vizier_core::Hash256([37; 32]),
                 definition: vizier_content_magic::AbilityDefId::from_index(1),
@@ -428,6 +438,46 @@ mod tests {
                 link_origin: Some(origin),
             }),
         };
+        let mut colored = value.clone();
+        colored.activated.as_mut().unwrap().color_words = vec![Color::Blue];
+        let mut wire = references(&colored).unwrap();
+        assert_eq!(wire.activated.as_ref().unwrap().color_word, Some(2));
+        assert!(wire.activated.as_ref().unwrap().color_words.is_empty());
+        assert_eq!(semantic_references(wire.clone()).unwrap(), colored);
+        for bad in [0, 999] {
+            wire.activated.as_mut().unwrap().color_word = Some(bad);
+            assert!(semantic_references(wire.clone()).is_err());
+        }
+        colored.activated.as_mut().unwrap().color_words = vec![Color::Blue, Color::Green];
+        let wire = references(&colored).unwrap();
+        assert_eq!(wire.activated.as_ref().unwrap().color_word, None);
+        assert_eq!(wire.activated.as_ref().unwrap().color_words, vec![2, 5]);
+        assert_eq!(semantic_references(wire.clone()).unwrap(), colored);
+        // Unknown numbers, repeats, a wrong order, a single word in the list,
+        // all five words and both fields at once are refused.
+        for (word, words) in [
+            (None, vec![2, 999]),
+            (None, vec![0, 2]),
+            (None, vec![2, 2]),
+            (None, vec![5, 2]),
+            (None, vec![2]),
+            (None, vec![1, 2, 3, 4, 5]),
+            (Some(2), vec![2, 5]),
+        ] {
+            let mut wrong = wire.clone();
+            let activated = wrong.activated.as_mut().unwrap();
+            activated.color_word = word;
+            activated.color_words = words;
+            assert!(semantic_references(wrong).is_err());
+        }
+        for words in [
+            vec![Color::Green, Color::Blue],
+            vec![Color::Blue, Color::Blue],
+            Color::ALL.to_vec(),
+        ] {
+            colored.activated.as_mut().unwrap().color_words = words;
+            assert!(references(&colored).is_err());
+        }
         let encoded = references(&value).unwrap();
         assert!(encoded.activated.as_ref().unwrap().link_origin.is_some());
         assert_eq!(semantic_references(encoded).unwrap(), value);
@@ -453,6 +503,7 @@ mod tests {
                 definition: vizier_content_magic::AbilityDefId::from_index(1),
                 owner: PlayerId(1),
                 controller: PlayerId(1),
+                color_words: Vec::new(),
                 captures: vec![SemanticTriggerCapture::UnusedObject],
             }),
             inherent: None,
@@ -485,6 +536,7 @@ mod tests {
                 definition: vizier_content_magic::AbilityDefId::from_index(1),
                 owner: PlayerId(1),
                 controller: PlayerId(1),
+                color_words: Vec::new(),
                 captures: vec![SemanticTriggerCapture::Rule(vizier_magic::state::RuleTag(
                     70_263,
                 ))],
@@ -554,9 +606,11 @@ mod tests {
             splices: Vec::new(),
             sneak: None,
             gift: vizier_magic::state::GiftPromise::Unannounced,
+            mode_chooser: None,
             main_phase_caster: None,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
             times_kicked: 0,
+            second_kicker: vizier_magic::state::SecondKickerPayment::Unpaid,
             replicate_payments: std::collections::BTreeMap::new(),
             bargained: false.into(),
             teamwork_paid: false.into(),
@@ -566,6 +620,7 @@ mod tests {
             evoked: false,
             web_slinging: false,
             surged: false.into(),
+            offered: None,
             emerged: false.into(),
             warped: vizier_magic::state::WarpCost::Unpaid,
             blitzed: vizier_magic::state::BlitzCost::Unpaid,
@@ -598,6 +653,7 @@ mod tests {
             ordered: Vec::new(),
             activated: Some(SemanticActivatedAnnouncement {
                 is_copy: false,
+                color_words: Vec::new(),
                 source_tap_epoch: None,
                 cardpack_hash: vizier_core::Hash256([36; 32]),
                 definition: vizier_content_magic::AbilityDefId::from_index(1),

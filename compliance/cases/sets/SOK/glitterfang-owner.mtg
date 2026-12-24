@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOK.glitterfang-owner";
+case = "Glitterfang returns at the opponent end step to the hand of its owner and not of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Glitterfang"];
+covers = ["603.2b", "400.3", "513.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "226dca3d-9da3-4c3f-89d0-67264fd19c51" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

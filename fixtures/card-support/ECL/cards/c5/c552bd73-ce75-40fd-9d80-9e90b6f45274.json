@@ -5,8 +5,18 @@
   "collector_numbers": [
     "139"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.disguise_generic_turn_up",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.ECL.flamebraider",
+    "set.ECL.flamebraider-ability",
+    "set.ECL.flamebraider-other-ability",
+    "set.ECL.flamebraider-other-spell",
+    "set.ECL.flamebraider-spell",
+    "set.ECL.flamebraider-wall-legal"
+  ]
 }

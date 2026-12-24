@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.INV.faerie-squadron";
+case = "A kicked Faerie Squadron has two counters and flying, so Tremor misses it, while an unkicked one dies to Tremor.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Faerie Squadron"];
+covers = ["702.33a", "614.1c", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "109f7a7d-dc08-4c8f-8065-93c620a9194e" as $kicked { owner = A; zone = hand; }
+  card oracle "109f7a7d-dc08-4c8f-8065-93c620a9194e" as $plain { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $kicked choosing { choice 0 = true; };
+  A cast $plain choosing { choice 0 = false; };
+  A cast $tremor;
+}

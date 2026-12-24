@@ -5,8 +5,20 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.effects.crew_repeated_animation_expires"
+  ],
+  "set_cases": [
+    "set.LCI.spring-loaded-sawblades",
+    "set.LCI.spring-loaded-sawblades-attack",
+    "set.LCI.spring-loaded-sawblades-craft",
+    "set.LCI.spring-loaded-sawblades-crew",
+    "set.LCI.spring-loaded-sawblades-oneartifact",
+    "set.LCI.spring-loaded-sawblades-tapped",
+    "set.LCI.spring-loaded-sawblades-twoartifacts",
+    "set.LCI.spring-loaded-sawblades-untapped"
+  ]
 }

@@ -6,8 +6,15 @@
     "17",
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.damage_trigger.dies_in_damage"
+  ],
+  "set_cases": [
+    "set.ONC.contaminant-grafter",
+    "set.ONC.contaminant-grafter-their-attack",
+    "set.ONC.contaminant-grafter-two-poison"
+  ]
 }

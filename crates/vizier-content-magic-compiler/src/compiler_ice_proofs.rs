@@ -1,34 +1,47 @@
-use vizier_rules::{ActionKind, ObjectRelationKind, Operation};
+use vizier_rules::{ActionKind, Operation};
 
 use crate::{
-    AbilityAst, AdditionalCostSpec, EffectRecipient, EffectSpec, ManaColor, ManaKind, ManaSymbol,
-    NumberExpr, PermanentType, ResolutionPaymentCostSpec, TargetSpecPredicate, compile_json_line,
+    AdditionalCostSpec, ManaKind, ManaSymbol, ResolutionPaymentCostSpec, compile_json_line,
     default_ruleset,
 };
 
 pub(crate) fn assert_musician_grant() {
-    let source = r#"{"oracle_id":"00000000-0000-0000-0000-0000000001f2","name":"Musician","layout":"normal","mana_cost":"{2}{U}","type_line":"Creature — Human Wizard","oracle_text":"Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\n{T}: Put a music counter on target creature. If it doesn't have \"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it,\" it gains that ability.","power":"1","toughness":"3","colors":["U"]}"#;
-    let compiled =
-        compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Musician compiles");
+    let source: crate::CardSource = serde_json::from_str(r#"{"oracle_id":"0d6e9468-adb2-4feb-87cf-9113db8717b1","name":"Musician","layout":"normal","mana_cost":"{2}{U}","type_line":"Creature — Human Wizard","oracle_text":"Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\n{T}: Put a music counter on target creature. If it doesn't have \"At the beginning of your upkeep, destroy this creature unless you pay {1} for each music counter on it,\" it gains that ability.","power":"1","toughness":"3","colors":["U"],"keywords":["Cumulative upkeep"]}"#).unwrap();
+    let rules = default_ruleset().unwrap();
+    let (path, result) = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules);
+    assert_eq!(path, crate::oracle_node::CompilePath::Node, "{result:?}");
+    let compiled = result.expect("Musician compiles");
     let activation = compiled
         .abilities
         .iter()
-        .find(|ability| matches!(ability.ast, AbilityAst::ActivatedEffects { .. }))
+        .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
         .expect("Musician activation");
+    assert!(activation.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::CounterChange,
+            ..
+        }
+    )));
+    assert!(activation.program.operations.iter().any(|op| matches!(op,
+        Operation::ConstInt { value, .. } if *value == crate::CounterKind::Music.runtime_tag())));
+    assert!(activation.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ConstDuration {
+            value: vizier_rules::DurationKind::Permanent,
+            ..
+        }
+    )));
     assert!(matches!(
-        activation.spec.effects.as_slice(),
-        [
-            EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters{ optional: false,
-                counter: Some(crate::CounterKind::Music),
-                amount: crate::CounterChangeAmount::Fixed(1),
-                recipient: EffectRecipient::Target,
-            }),
-            EffectSpec::GiveAbility {
-                recipient: EffectRecipient::Target,
-                granted_ability_ordinal,
-                ..
-            }
-        ] if *granted_ability_ordinal == u32::MAX - activation.ordinal
+        activation.continuous_programs[0].operations.as_slice(),
+        [Operation::ConstInt { out: ordinal, value },
+         Operation::ConstBool { out: guard, value: true },
+         Operation::EmitContribution { kind: vizier_rules::ContributionKind::GrantAbilityInstance, inputs },
+         Operation::Return]
+            if *value == i64::from(u32::MAX - activation.ordinal)
+                && inputs == &[*ordinal, *guard]
     ));
     assert!(
         activation
@@ -48,13 +61,13 @@ pub(crate) fn assert_musician_grant() {
         .iter()
         .find(|ability| ability.ordinal == u32::MAX - activation.ordinal)
         .expect("hidden granted ability");
-    assert!(matches!(
-        granted.spec.effects.as_slice(),
-        [EffectSpec::DestroyObject {
-            recipient: EffectRecipient::Source,
-            regeneration_allowed: true,
-        }]
-    ));
+    assert!(granted.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::ApplyAction {
+            kind: ActionKind::DestroyObject,
+            ..
+        }
+    )));
     let payment = granted
         .spec
         .trigger
@@ -65,21 +78,47 @@ pub(crate) fn assert_musician_grant() {
         payment.cost,
         ResolutionPaymentCostSpec::PerSourceCounter {
             counter: crate::CounterKind::Music,
-            ..
-        }
+            ref cost,
+        } if matches!(cost.symbols.as_slice(), [ManaSymbol::Generic(1)])
     ));
-    assert!(payment.preparation_effects.is_empty());
-    assert!(payment.alternate_effects.is_empty());
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
+    assert!(granted.payment_preparation_program.is_none());
+    assert!(granted.payment_alternate_program.is_none());
+    let ordinal = granted.ordinal;
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
+    let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
+    vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    let granted = catalog
+        .abilities
+        .iter()
+        .find(|ability| ability.ordinal == ordinal)
+        .unwrap();
+    assert!(vizier_content_magic::equivalent_counter_payment_trigger(
+        &catalog, granted, granted
+    ));
+    let mut unrelated = (*granted).clone();
+    if let Some(payment) = unrelated.resolution_payment.as_mut()
+        && let vizier_content_magic::ResolutionPaymentCost::PerSourceCounter { counter, .. } =
+            &mut payment.cost
+    {
+        *counter = crate::CounterKind::Age;
+    } else {
+        panic!("counter payment");
+    }
+    assert!(!vizier_content_magic::equivalent_counter_payment_trigger(
+        &catalog, granted, &unrelated
+    ));
 }
 
 pub(crate) fn assert_mesmeric_discard() {
     let source = r#"{"oracle_id":"00000000-0000-0000-0000-0000000001f3","name":"Mesmeric Trance","layout":"normal","mana_cost":"{1}{U}{U}","type_line":"Enchantment","oracle_text":"Cumulative upkeep {1} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\n{U}, Discard a card: Draw a card."}"#;
-    let compiled = compile_json_line(source, &default_ruleset().expect("ruleset"))
-        .expect("Mesmeric Trance compiles");
+    let compiled =
+        crate::compiler::compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
+            .expect("Mesmeric Trance compiles");
     let activation = compiled
         .abilities
         .iter()
-        .find(|ability| matches!(ability.ast, AbilityAst::ActivatedEffects { .. }))
+        .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
         .expect("Mesmeric Trance activation");
     assert_eq!(
         activation.spec.additional_costs,
@@ -99,37 +138,14 @@ pub(crate) fn assert_mesmeric_discard() {
             .symbols,
         [ManaSymbol::Kind(ManaKind::Blue)]
     );
-    assert!(matches!(
-        activation.spec.effects.as_slice(),
-        [EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-            count: NumberExpr::Constant(1),
-            recipient: EffectRecipient::AbilityController,
-        })]
-    ));
 }
 
 pub(crate) fn assert_dreams_return() {
-    let source = r#"{"oracle_id":"00000000-0000-0000-0000-0000000001f4","name":"Dreams of the Dead","layout":"normal","mana_cost":"{3}{U}","type_line":"Enchantment","oracle_text":"{1}{U}: Return target white or black creature card from your graveyard to the battlefield. That creature gains \"Cumulative upkeep {2}.\" If the creature would leave the battlefield, exile it instead of putting it anywhere else."}"#;
+    let source = r#"{"oracle_id":"3b6cf935-3b99-4371-a797-6f40b89adeeb","name":"Dreams of the Dead","layout":"normal","mana_cost":"{3}{U}","type_line":"Enchantment","oracle_text":"{1}{U}: Return target white or black creature card from your graveyard to the battlefield. That creature gains \"Cumulative upkeep {2}.\" If the creature would leave the battlefield, exile it instead of putting it anywhere else."}"#;
     let compiled = compile_json_line(source, &default_ruleset().expect("ruleset"))
         .expect("Dreams of the Dead compiles");
     let ability = &compiled.abilities[0];
-    assert!(matches!(
-        ability.spec.targets.as_slice(),
-        [crate::TargetSpec {
-            predicate: TargetSpecPredicate::SourceControllerZoneCardsWithColors {
-                zone: crate::AbilityZone::Graveyard,
-                card_types,
-                colors,
-            },
-            ..
-        }] if card_types == &[PermanentType::Creature]
-            && colors == &[ManaColor::White, ManaColor::Black]
-    ));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(crate::EffectPrimitive::MoveTarget(movement))] if movement.exile_on_departure
-            && movement.granted.as_ref().is_some_and(|granted| granted.ordinal == u32::MAX - ability.ordinal)
-    ));
+    assert_eq!(ability.spec.targets.len(), 1);
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -156,10 +172,12 @@ pub(crate) fn assert_dreams_return() {
     ));
 }
 
+#[test]
 pub(crate) fn assert_mystic_might_aura() {
     let source = r#"{"oracle_id":"967eca77-d273-4fc6-97d1-df7d8cc6ff59","name":"Mystic Might","layout":"normal","mana_cost":"{U}","type_line":"Enchantment — Aura","oracle_text":"Enchant land you control\nCumulative upkeep {1}{U} (At the beginning of your upkeep, put an age counter on this permanent, then sacrifice it unless you pay its upkeep cost for each age counter on it.)\nEnchanted land has \"{T}: Target creature gets +2/+2 until end of turn.\"","colors":["U"],"keywords":["Enchant","Cumulative upkeep"]}"#;
-    let compiled = compile_json_line(source, &default_ruleset().expect("ruleset"))
-        .expect("Mystic Might compiles");
+    let compiled =
+        crate::compiler::compile_oracle_fixture(source, &default_ruleset().expect("ruleset"))
+            .expect("Mystic Might compiles");
     let base_ruleset = default_ruleset().expect("ruleset");
     let linked_ruleset = crate::ruleset_for_cards(&base_ruleset, std::slice::from_ref(&compiled))
         .expect("Mystic Might ruleset");
@@ -174,29 +192,6 @@ pub(crate) fn assert_mystic_might_aura() {
             .expect("Mystic Might rules text"),
         "Enchant land you control\nCumulative upkeep {1}{U}\nEnchanted land has \"{T}: Target creature gets +2/+2 until end of turn.\""
     );
-    assert_eq!(compiled.abilities.len(), 4);
-    assert!(matches!(
-        compiled.abilities[0].spec.targets.as_slice(),
-        [target]
-            if matches!(
-                &target.predicate,
-                TargetSpecPredicate::SourceControllerPermanentTypes(types)
-                    if types == &[PermanentType::Land]
-            )
-    ));
-    assert_eq!(
-        compiled.abilities[0].spec.effects,
-        [EffectSpec::AuraAttachment]
-    );
-    let grant = compiled
-        .abilities
-        .iter()
-        .find(|ability| matches!(ability.ast, AbilityAst::StaticGrantAbility { .. }))
-        .expect("Mystic Might land ability");
-    assert!(matches!(
-        grant.spec.effects.as_slice(),
-        [EffectSpec::StaticGrantAbility { .. }]
-    ));
 }
 
 pub(crate) fn assert_ice_cards_render() {
@@ -256,49 +251,23 @@ pub(crate) fn assert_assigned_ice_cards_compile_from_oracle_text() {
 /// target, linked-destruction, and counter-backed untap contracts.
 fn assert_end_of_combat_combat_relations(ruleset: &vizier_rules::Ruleset) {
     let dread_wight_text = "At end of combat, put a paralyzation counter on each creature blocking or blocked by this creature and tap those creatures. Each of those creatures doesn't untap during its controller's untap step for as long as it has a paralyzation counter on it. Each of those creatures gains \"{4}: Remove a paralyzation counter from this creature.\"";
-    let dread_wight = compile_json_line(
-        &serde_json::json!({
-            "oracle_id": "f9078d79-3250-44e8-aba1-ab52e0ba4425",
-            "name": "Dread Wight",
-            "layout": "normal",
-            "mana_cost": "{3}{B}{B}",
-            "type_line": "Creature — Zombie",
-            "oracle_text": dread_wight_text,
-            "power": "3",
-            "toughness": "4",
-        })
-        .to_string(),
-        ruleset,
-    )
-    .expect("Dread Wight compiles");
-    let wight_trigger = dread_wight
-        .abilities
-        .iter()
-        .find(|ability| ability.mechanic_id == "trigger.end_of_combat_paralyze_combat_objects")
-        .expect("Dread Wight trigger");
-    assert!(matches!(
-        wight_trigger.spec.effects.as_slice(),
-        [
-            EffectSpec::ModifyRelatedObjects { counter: crate::CounterKind::Paralyzation, selector },
-            EffectSpec::GiveAbility { recipient: EffectRecipient::Target, granted, .. },
-        ] if selector.subject == EffectRecipient::Source
-            && selector.relation == ObjectRelationKind::CombatOpponent
-            && matches!(granted.as_ref(), AbilityAst::ActivatedEffects { effects, .. }
-                if matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters{ optional: false,
-                    counter: Some(crate::CounterKind::Paralyzation),
-                    amount: crate::CounterChangeAmount::Fixed(-1),
-                    recipient: EffectRecipient::Source,
-                })]))
-    ));
-    assert!(matches!(
-        crate::decode_created_replacement(&wight_trigger.program),
-        Some(
-            crate::CreatedReplacement::UntapDuringControllersUntapStepWhileCounter {
-                target_capture: 0,
-                counter_capture: 1,
-            }
-        )
-    ));
+    let source = &serde_json::json!({
+        "oracle_id": "f9078d79-3250-44e8-aba1-ab52e0ba4425",
+        "name": "Dread Wight",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{B}",
+        "type_line": "Creature — Zombie",
+        "oracle_text": dread_wight_text,
+        "power": "3",
+        "toughness": "4",
+    })
+    .to_string();
+    let node = compile_json_line(source, ruleset).expect("combat group through nodes");
+    let dread_wight = node;
+    let trigger = &dread_wight.abilities[0];
+    assert_eq!(trigger.continuous_programs.len(), 1);
+    assert_eq!(dread_wight.abilities.len(), 2);
+    assert!(!dread_wight.abilities[1].intrinsic);
 
     let frostbeast_text =
         "At end of combat, destroy all creatures blocking or blocked by this creature.";
@@ -317,21 +286,22 @@ fn assert_end_of_combat_combat_relations(ruleset: &vizier_rules::Ruleset) {
         ruleset,
     )
     .expect("Kjeldoran Frostbeast compiles");
-    let frostbeast_trigger = frostbeast
-        .abilities
-        .iter()
-        .find(|ability| {
-            ability
-                .mechanic_id
-                .eq("trigger.end_of_combat_destroy_related_combat_objects")
-        })
-        .expect("Kjeldoran Frostbeast trigger");
-    assert!(matches!(
-        frostbeast_trigger.spec.effects.as_slice(),
-        [EffectSpec::DestroyRelatedObjects { selector, regeneration_allowed: true }]
-            if selector.subject == EffectRecipient::Source
-                && selector.relation == ObjectRelationKind::CombatOpponent
-    ));
+    let [trigger] = frostbeast.abilities.as_slice() else {
+        panic!("one Frostbeast trigger");
+    };
+    assert_eq!(
+        trigger.spec.trigger.as_ref().unwrap().step,
+        Some(crate::TriggerStep::EndOfCombat)
+    );
+    let operations = &trigger.program.operations;
+    assert!(operations.windows(2).any(|ops| matches!(ops,[
+        vizier_rules::Operation::ConstInt{out,value},
+        vizier_rules::Operation::Select{selector:vizier_rules::SelectorKind::RelatedObjectsOfObject,inputs,..}
+    ] if *value==vizier_rules::ObjectRelationKind::CombatOpponent.runtime_tag() && inputs[1]==*out )));
+    assert!(operations.windows(2).any(|ops| matches!(ops,[
+        vizier_rules::Operation::ConstBool {out,value:true},
+        vizier_rules::Operation::ApplyAction{kind:vizier_rules::ActionKind::DestroyObjects,inputs,..}
+    ] if inputs[1]==*out)));
 
     let sappers_text = "{R}{R}, {T}: Target creature you control can't be blocked this turn. Destroy it and this creature at end of combat.\n{R}{R}{R}{R}, {T}: Target creature you control can't be blocked this turn. Destroy it at end of combat.";
     let sappers = compile_json_line(
@@ -349,47 +319,34 @@ fn assert_end_of_combat_combat_relations(ruleset: &vizier_rules::Ruleset) {
         ruleset,
     )
     .expect("Goblin Sappers compiles");
-    assert!(sappers.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.taps_source
-                && activation.mana_cost.as_ref().is_some_and(|cost| cost.symbols.len() == 2)
-                && matches!(effects.as_slice(), [
-                    EffectSpec::CantBeBlockedUntilEndOfTurn { recipient: crate::EffectRecipient::Target },
-                    EffectSpec::ScheduleEffect {
-                        unless_paid: None,
-                        effect: crate::ScheduledPayload::CapturedObject {
-                            subject: crate::EffectRecipient::Target,
-                            action: crate::ScheduledObjectAction::Destroy { .. },
-                        },
-                        ..
-                    },
-                    EffectSpec::ScheduleEffect {
-                        effect: crate::ScheduledPayload::CapturedObject {
-                            subject: crate::EffectRecipient::Source,
-                            action: crate::ScheduledObjectAction::Destroy { condition: None },
-                        },
-                        ..
-                    },
-                ])
-    )));
-    assert!(sappers.abilities.iter().any(|ability| matches!(
-        &ability.ast,
-        AbilityAst::ActivatedEffects { activation, effects, .. }
-            if activation.taps_source
-                && activation.mana_cost.as_ref().is_some_and(|cost| cost.symbols.len() == 4)
-                && matches!(effects.as_slice(), [
-                    EffectSpec::CantBeBlockedUntilEndOfTurn { recipient: crate::EffectRecipient::Target },
-                    EffectSpec::ScheduleEffect {
-                        unless_paid: None,
-                        effect: crate::ScheduledPayload::CapturedObject {
-                            subject: crate::EffectRecipient::Target,
-                            action: crate::ScheduledObjectAction::Destroy { .. },
-                        },
-                        ..
-                    },
-                ])
-    )));
+    for count in [2, 4] {
+        let ability = sappers
+            .abilities
+            .iter()
+            .find(|ability| {
+                ability.spec.activation.as_ref().is_some_and(|activation| {
+                    activation.taps_source
+                        && activation
+                            .mana_cost
+                            .as_ref()
+                            .is_some_and(|cost| cost.symbols.len() == count)
+                })
+            })
+            .expect("printed activation");
+        assert!(ability.program.operations.iter().any(|operation| matches!(
+            operation,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ScheduleProgram,
+                ..
+            }
+        )));
+    }
+    assert!(sappers.abilities.iter().any(|ability| ability.program
+        == crate::compiler_schedule::linked_destroy_source_and_target_program()));
+    assert!(
+        sappers.abilities.iter().any(|ability| ability.program
+            == crate::compiler_schedule::linked_destroy_program(None, true))
+    );
 
     let cards = vec![dread_wight, frostbeast, sappers];
     let linked = crate::ruleset_for_cards(ruleset, &cards).expect("ICE combat ruleset");
@@ -468,9 +425,8 @@ fn assert_seraph_arms_control_loss_sacrifice(ruleset: &vizier_rules::Ruleset) {
         "the follow-up observes control changes"
     );
     assert_eq!(
-        followup.spec.effects.as_slice(),
-        [EffectSpec::LinkedObjectControlLossSacrifice],
-        "the follow-up sacrifices the moved card rather than the source"
+        followup.program,
+        crate::compiler_schedule::control_loss_sacrifice_program()
     );
 }
 

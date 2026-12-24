@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ALL.helm-of-obedience";
+case = "Helm of Obedience mills until a creature card, is sacrificed and puts that card onto the battlefield for its activator";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Helm of Obedience"];
+covers = ["107.3a", "701.17a", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "16cadebf-c484-41f8-9e38-5c2c528f5b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $first; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; target_group 1 = [B]; };
+}

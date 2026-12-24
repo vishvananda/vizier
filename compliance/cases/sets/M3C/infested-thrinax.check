@@ -1,0 +1,10 @@
+legal;
+$wurm.zone = A.graveyard;
+$foe.zone = B.graveyard;
+$card.zone = battlefield;
+battlefield.objects = [$card, $w1, $w2, $w3, $r1, $r2, $r3, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Saproling"];
+$created_token_1.controller = A;

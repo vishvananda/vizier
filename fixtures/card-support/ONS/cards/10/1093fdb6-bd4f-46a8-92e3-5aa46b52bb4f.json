@@ -5,8 +5,14 @@
   "collector_numbers": [
     "59"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.grouped_typecycling_mountain",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.2X2.weathered-wayfarer",
+    "set.2X2.weathered-wayfarer-equal"
+  ]
 }

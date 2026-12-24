@@ -465,8 +465,10 @@ fn oracle_drafts_derive_printed_keywords_without_a_second_rules_parser() {
 
 #[test]
 fn oracle_only_adapter_preserves_the_published_catalog() {
-    let published = include_bytes!("../../../fixtures/cardpacks/supported-playtest.vzc");
-    let sources = include_bytes!("../../../fixtures/cards/supported-playtest.jsonl");
+    // The adapter takes one whole artifact, and a release above the artifact
+    // limits has none, so this reads a smaller published pack.
+    let published = include_bytes!("../../../fixtures/cardpacks/unlimited-playtest.vzc");
+    let sources = include_bytes!("../../../fixtures/cards/unlimited-playtest.jsonl");
     let compiler = PreparedMtgCompiler::prepare_published(published.to_vec(), sources).unwrap();
     assert_eq!(
         compiler.compile_oracle(Vec::new()).unwrap().bytes,

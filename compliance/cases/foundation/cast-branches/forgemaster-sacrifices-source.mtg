@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.cast_branches.forgemaster_sacrifices_source";
+case = "A search resolves after its cost sacrificed the source among three artifacts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "cast-branches", "persistence:cast-branches-forgemaster-sacrifices-source"];
+covers = ["602.2b", "608.2h", "701.21a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "b0f99367-4313-4bb1-a9fd-7711bc4ce40e" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7af75024-6c9b-4844-aeb6-81de25464822" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $found;
+  }
+}
+
+actions {
+  A activate $source ability printed 1 choosing { sacrifice = $one; sacrifice = $two; sacrifice = $source; };
+  checkpoint;
+  A choose for $source choice 0 = [$found];
+}

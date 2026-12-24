@@ -52,6 +52,7 @@ pub(crate) fn ordinary_activation(mana_cost: ManaCostExpr, taps_source: bool) ->
         graveyard_subtype: None,
         tracking: crate::ActivationTracking::None,
         authority: ActivationAuthority::Controller,
+        equip: false,
         resolution_payment: None,
         resolution_object_choice: None,
         resolution_objects: Vec::new(),
@@ -116,6 +117,7 @@ pub(crate) fn mana_ability(
             graveyard_subtype: None,
             tracking: crate::ActivationTracking::None,
             authority: ActivationAuthority::Controller,
+            equip: false,
             resolution_payment: None,
             resolution_object_choice: None,
             resolution_objects: Vec::new(),
@@ -157,16 +159,7 @@ pub(crate) fn modal_spell_effects(
     AbilityAst::SpellEffects(SpellEffectSpec {
         mode_choice: Some(super::ModeChoiceSpec {
             allow_repetition: false,
-            extension: crate::ModeChoiceExtension {
-                choose_on_resolution: false,
-                commander_both: false,
-                spree_costs: Vec::new(),
-                awaken: None,
-                cleave: None,
-                overload: None,
-                escalate: None,
-                entwine: None,
-            },
+            extension: crate::ModeChoiceExtension::default(),
             minimum: 1,
             maximum: 1,
             modes,

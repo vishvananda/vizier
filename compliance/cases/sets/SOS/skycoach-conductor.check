@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = false;
+$card.damage = 0;
+$card.power = 2;
+$card.toughness = 3;
+$bear.zone = B.graveyard;
+$fault.zone = A.graveyard;
+A.life = 18;
+B.life = 16;
+turn.active_player = A;
+exile.objects = [];
+stack.objects = [];

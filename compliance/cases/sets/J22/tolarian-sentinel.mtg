@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J22.tolarian-sentinel";
+case = "Tolarian Sentinel returns a permanent its controller controls to the hand of the owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Tolarian Sentinel"];
+covers = ["602.2b", "400.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "bef15918-c0e7-4f6d-a589-f91f3fa11ef1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $mine { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $pitch { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$mine]; discard = $pitch; };
+}

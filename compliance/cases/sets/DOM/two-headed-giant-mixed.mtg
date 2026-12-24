@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DOM.two-headed-giant-mixed";
+case = "Of two attacking Two-Headed Giants only the one with two heads gets double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Two-Headed Giant"];
+seed = 2;
+covers = ["705.2", "702.4b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e0efb48b-e7e5-4ed0-a7de-c8f72d357319" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0efb48b-e7e5-4ed0-a7de-c8f72d357319" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

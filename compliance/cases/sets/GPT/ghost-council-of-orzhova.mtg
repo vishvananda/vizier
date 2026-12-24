@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GPT.ghost-council-of-orzhova";
+case = "Ghost Council drains on entry, exiles itself and returns at the next end step to drain again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GPT", "Ghost Council of Orzhova"];
+covers = ["603.6a", "119.3", "602.2b", "603.7a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2ba16e4d-2de7-4906-801a-4ba2b90b5050" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2 choosing { sacrifice = $bear; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

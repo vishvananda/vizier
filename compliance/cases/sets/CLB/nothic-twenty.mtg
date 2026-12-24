@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.nothic-twenty";
+case = "Nothic dies and a roll of 20 draws 7 and loses 7 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 694;
+tags = ["set:CLB", "Nothic"];
+covers = ["706.3a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "ec8c2927-d857-426e-b81b-c3b1aa81045a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l10;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l9;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l8;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l7;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l6;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l5;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l1;
+  }
+}
+
+actions {
+  A cast $murder targeting $card;
+}

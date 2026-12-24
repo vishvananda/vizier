@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEO.naomi-pillar-of-order";
+case = "Naomi with an artifact and an enchantment creates a vigilant white Samurai when she enters and another when she attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Naomi, Pillar of Order"];
+covers = ["603.4", "603.2", "111.3", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "cd6018de-5791-4c13-b134-38c410f04872" as $card { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $created_token_1] at B;
+}

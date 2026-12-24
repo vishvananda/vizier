@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.SNC.brokers-hideout";
+case = "Brokers Hideout sacrifices itself on entering, then fetches each of its three basic land types tapped, shuffles and gains 1 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Brokers Hideout"];
+covers = ["603.12", "701.21a", "701.23a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $wrong;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $nonbasic;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+  }
+  card oracle "bd002797-a545-4bee-88bf-b878436e7cca" as $card1 { owner = A; zone = hand; }
+  card oracle "bd002797-a545-4bee-88bf-b878436e7cca" as $card2 { owner = A; zone = hand; }
+  card oracle "bd002797-a545-4bee-88bf-b878436e7cca" as $card3 { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card1 choice 0 = $f1;
+  A play $card2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = $f2;
+  A play $card3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card3 choice 0 = $f3;
+}

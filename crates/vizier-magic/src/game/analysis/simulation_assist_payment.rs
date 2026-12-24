@@ -84,5 +84,15 @@ fn bind_payment_selection(
             .iter()
             .map(|handle| context.object(*handle))
             .collect::<Result<_, _>>()?,
+        counters: selection
+            .counters
+            .iter()
+            .map(|offer| {
+                Ok(crate::state::CounterPick {
+                    object: context.object(offer.object)?,
+                    kind: offer.kind,
+                })
+            })
+            .collect::<Result<_, SimulationError>>()?,
     })
 }

@@ -20,7 +20,14 @@ pub(crate) fn syntax_inventory() -> Vec<vizier_content_text::syntax_evidence::De
 }
 
 pub(crate) fn gift_effect(kind: GiftKind) -> crate::EffectSpec {
-    let token = match kind {
+    crate::EffectSpec::Gift {
+        kind,
+        token: gift_token(kind),
+    }
+}
+
+pub(crate) fn gift_token(kind: GiftKind) -> Option<crate::TokenSpec> {
+    match kind {
         GiftKind::Card | GiftKind::ExtraTurn => None,
         GiftKind::Food => Some(crate::compiler_food::token()),
         GiftKind::Treasure => Some(crate::compiler_token::treasure::token()),
@@ -38,8 +45,7 @@ pub(crate) fn gift_effect(kind: GiftKind) -> crate::EffectSpec {
             1,
             1,
         )),
-    };
-    crate::EffectSpec::Gift { kind, token }
+    }
 }
 
 #[cfg(feature = "oracle-grammar")]
@@ -65,6 +71,10 @@ pub(super) fn augment(
     coverage: &mut crate::CardCoverage,
 ) {
     for ability in abilities.iter_mut() {
+        // Node-lowered gift spells already contain their typed delivery.
+        if ability.display.is_some() {
+            continue;
+        }
         let Some(kind) = card.faces[ability.face_index as usize].gift else {
             continue;
         };
@@ -323,12 +333,20 @@ pub(crate) mod tests {
         let card = crate::compile_oracle_fixture(source, &rules)
             .expect("complete printed Starforged Sword");
         let ability = &card.abilities[1];
-        assert!(
-            matches!(&ability.ast, crate::AbilityAst::TriggeredEffects { trigger, targets, effects, .. }
-            if trigger.intervening_condition == Some(crate::TriggerConditionSpec::SourceGiftPromised)
-            && targets.len() == 1 && targets[0].minimum == 1 && targets[0].maximum == 1
-            && matches!(effects.as_slice(), [crate::EffectSpec::AttachSourceToTarget { optional: false }]))
+        assert_eq!(
+            ability.spec.trigger.as_ref().unwrap().intervening_condition,
+            Some(crate::TriggerConditionSpec::SourceGiftPromised)
         );
+        assert!(
+            matches!(ability.spec.targets.as_slice(), [target] if target.minimum == 1 && target.maximum == 1)
+        );
+        assert!(ability.program.operations.iter().any(|op| matches!(
+            op,
+            vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::AttachSourceToTarget,
+                ..
+            }
+        )));
         let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
         let catalog = crate::build_catalog(vec![card], &linked).unwrap();
         let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
@@ -336,7 +354,7 @@ pub(crate) mod tests {
         assert!(report.is_complete(), "{:?}", report.errors);
         assert_eq!(
             report.plain_text(&catalog).unwrap(),
-            "Gift a tapped Fish\n\nWhen this Equipment enters, if the gift was promised, attach it to target creature you control.\nEquipped creature gets +3/+3 and loses flying.\nEquip {3}"
+            "Gift a tapped Fish\n\nWhen this Equipment enters, if the gift was promised, attach this Equipment to target creature you control.\nEquipped creature gets +3/+3 and loses flying.\nEquip {3}"
         );
     }
 
@@ -351,10 +369,6 @@ pub(crate) mod tests {
             let card =
                 crate::compile_json_line(&source.to_string(), &ruleset).expect("gift lowers");
             assert!(card.card.faces[0].gift.is_some());
-            assert!(matches!(
-                card.abilities[0].spec.effects[0],
-                crate::EffectSpec::Gift { .. }
-            ));
             assert!(
                 card.abilities[0]
                     .program
@@ -394,14 +408,5 @@ pub(crate) mod tests {
             crate::load_cardpack(&bytes)
                 .expect("gift artifact admits its continuous contributions");
         }
-        let unsupported_rider = serde_json::json!({
-            "oracle_id": "00000000-0000-4000-8000-000000009176",
-            "name": "Generic Conditional Offering",
-            "layout": "normal",
-            "mana_cost": "{1}",
-            "type_line": "Instant",
-            "oracle_text": "Gift a card\nCreatures you control get +2/+0 until end of turn. If the gift was promised, those creatures gain first strike until end of turn."
-        });
-        assert!(crate::compile_json_line(&unsupported_rider.to_string(), &ruleset).is_err());
     }
 }

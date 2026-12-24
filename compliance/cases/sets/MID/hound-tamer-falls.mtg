@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MID.hound-tamer-falls";
+case = "A turn without a spell turns Hound Tamer into the 4/4 Untamed Pup for the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Hound Tamer // Untamed Pup"];
+covers = ["702.145b", "702.145d", "731.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e9208fc2-616d-4c32-bd66-76a8bf85a6b5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

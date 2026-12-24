@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOI.murderer-s-axe";
+case = "Equip by discarding a card gives the Bears plus two plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Murderer's Axe"];
+covers = ["702.6a", "613.4c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0ea953a-10c3-4ec7-8f03-f7aed75dbb94" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$b]; discard = $junk; };
+}

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.granted_abilities.afterlife_until_end_of_turn"
+  ],
+  "set_cases": [
+    "set.MH3.indebted-spirit",
+    "set.MH3.indebted-spirit-afterlife",
+    "set.MH3.indebted-spirit-token-flies",
+    "set.MH3.indebted-spirit-token-unblocked"
+  ]
 }

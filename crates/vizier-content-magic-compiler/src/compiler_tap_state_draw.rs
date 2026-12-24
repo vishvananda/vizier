@@ -2,8 +2,6 @@
 
 use std::collections::BTreeSet;
 
-#[cfg(test)]
-use crate::AbilityAst;
 use crate::{AbilityKind, EffectRecipient, EffectSpec, NumberExpr, TargetSpecPredicate};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, DecisionKind, IR_VERSION, Operation, Program,
@@ -35,6 +33,37 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
         return None;
     };
 
+    Some(decision_then_draw())
+}
+
+/// A standalone tap choice owns its continuation. When a draw follows,
+/// the engine can instead resume two Boolean decisions in the enclosing
+/// spell. Keep the target validation and the unconditional draw (608.2b–c).
+/// Only replace the exact operations emitted by the two instruction owners.
+#[cfg(feature = "oracle-grammar")]
+pub(crate) fn stage_draw(program: &mut Program) -> bool {
+    let [target, player] = program.parameters.as_slice() else {
+        return false;
+    };
+    if target.value_type != ValueType::Target
+        || player.value_type != ValueType::Player
+        || !program.captures.is_empty()
+        || !matches!(program.operations.as_slice(), [
+            Operation::ValidateTarget { target: checked, target_spec: 1 },
+            Operation::ApplyAction { kind: ActionKind::ChooseTappedState, inputs: choice,
+                continuation_slot: Some(0), item_bound: 1 },
+            Operation::ConstInt { value: 1, out: count },
+            Operation::ProposeEvent { kind: ProposalKind::Draw, inputs: draw },
+            Operation::Return,
+        ] if checked == target && choice == &[*target] && draw == &[*player, *count])
+    {
+        return false;
+    }
+    *program = decision_then_draw();
+    true
+}
+
+fn decision_then_draw() -> Program {
     let target = Register::new(0, ValueType::Target);
     let player = Register::new(1, ValueType::Player);
     let options = Register::new(2, ValueType::DecisionOptionSet);
@@ -44,7 +73,7 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
     let untapped = Register::new(6, ValueType::Bool);
     let draw_count = Register::new(7, ValueType::Int);
     let untap_options = Register::new(8, ValueType::DecisionOptionSet);
-    Some(Program {
+    Program {
         version: IR_VERSION,
         continuation_version: CONTINUATION_VERSION,
         kind: ProgramKind::Resolution,
@@ -129,7 +158,7 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
             },
             Operation::Return,
         ],
-    })
+    }
 }
 
 #[cfg(test)]
@@ -186,24 +215,9 @@ pub(crate) mod tests {
                 crate::compile_oracle_fixture(&source, &ruleset).expect("spell compiles");
             assert_eq!(compiled.abilities.len(), 1, "{name}");
             let ability = &compiled.abilities[0];
-            let AbilityAst::SpellEffects(spell) = &ability.ast else {
-                panic!("{name}: {:?}", ability.ast);
-            };
-            assert_eq!(
-                spell.effects,
-                [
-                    EffectSpec::ChooseTappedState {
-                        recipient: EffectRecipient::Target,
-                    },
-                    EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                        count: NumberExpr::Constant(1),
-                        recipient: EffectRecipient::AbilityController,
-                    }),
-                ],
-                "{name}"
-            );
+            assert!(crate::catalog_builder::display::is_node_lowered(ability));
             assert!(matches!(
-                spell.targets.as_slice(),
+                ability.spec.targets.as_slice(),
                 [target] if target.predicate == TargetSpecPredicate::PermanentTypes(vec![
                     PermanentType::Artifact,
                     PermanentType::Creature,

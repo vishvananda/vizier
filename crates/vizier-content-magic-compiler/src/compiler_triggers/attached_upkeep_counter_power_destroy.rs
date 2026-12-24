@@ -1,61 +1,11 @@
 //! Upkeep counter threshold damage from an Aura's attached creature.
 
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, AbilityZone, CounterChangeAmount, CounterKind,
-    EffectCondition, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr, NumberVariable,
-    SourceTapCondition, TriggerControllerScope, TriggerEventKind, TriggerStep, TriggerSubject,
+    AbilityKind, AbilitySpec, CounterChangeAmount, CounterKind, EffectCondition, EffectPrimitive,
+    EffectRecipient, EffectSpec, NumberExpr, NumberVariable, TriggerControllerScope,
+    TriggerEventKind, TriggerStep, TriggerSubject,
 };
 use vizier_rules::Program;
-
-pub(crate) fn counter_power_destroy(
-    counter: CounterKind,
-    threshold: u32,
-) -> (AbilityAst, &'static str, &'static str) {
-    let condition = EffectCondition::AttachedObjectCounterCountAtLeast { counter, threshold };
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.subject = TriggerSubject::AttachedObject;
-    (
-        AbilityAst::TriggeredEffects {
-            trigger: Box::new(trigger),
-            active_zones: vec![AbilityZone::Battlefield],
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![
-                EffectSpec::Primitive(EffectPrimitive::ChangeObjectCounters {
-                    optional: false,
-                    counter: Some(counter),
-                    amount: CounterChangeAmount::Fixed(1),
-                    recipient: EffectRecipient::AttachedObject,
-                }),
-                EffectSpec::Conditional {
-                    condition: condition.clone(),
-                    effect: Box::new(EffectSpec::Primitive(
-                        EffectPrimitive::AttachedObjectDamage {
-                            amount: NumberExpr::Variable(NumberVariable::Star),
-                            recipient: EffectRecipient::SubjectController,
-                        },
-                    )),
-                    otherwise: None,
-                },
-                EffectSpec::Conditional {
-                    condition,
-                    effect: Box::new(EffectSpec::DestroyObject {
-                        recipient: EffectRecipient::AttachedObject,
-                        regeneration_allowed: false,
-                    }),
-                    otherwise: None,
-                },
-            ],
-            duration: None,
-        },
-        "trigger.attached_upkeep_counter_power_damage_destroy",
-        "trigger.attached_upkeep_counter_power_damage_destroy",
-    )
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let trigger = spec.trigger.as_ref()?;
@@ -128,49 +78,20 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::lower;
-    use crate::{AbilitySpec, EffectCondition, EffectSpec, NumberExpr, TriggerStep};
     use vizier_rules::{ActionKind, Operation, ProposalKind, QueryKind, Register, ValueType};
 
     pub(crate) fn attached_upkeep_counter_threshold_damages_power_then_prevents_regeneration() {
         let clause = "At the beginning of your upkeep, put a +1/+0 counter on enchanted creature. If that creature has three or more +1/+0 counters on it, it deals damage equal to its power to its controller, then destroy that creature and it can't be regenerated.";
         let ability = crate::compiler_aura::compile_attached_fixture("creature", clause);
-        let syntax = ability.syntax_form;
-        let mechanic = ability.mechanic_id;
-        let ast = ability.ast;
+        let program = &ability.program;
         assert_eq!(
-            syntax,
-            "trigger.attached_upkeep_counter_power_damage_destroy"
+            *program,
+            vizier_content_magic::attached_counter_power_damage_destroy_program(
+                crate::CounterKind::PlusOnePlusZero,
+                1,
+                3,
+            )
         );
-        assert_eq!(
-            mechanic,
-            "trigger.attached_upkeep_counter_power_damage_destroy"
-        );
-        let spec = AbilitySpec::from_ast(&ast);
-        assert_eq!(
-            spec.trigger.as_ref().and_then(|trigger| trigger.step),
-            Some(TriggerStep::Upkeep)
-        );
-        assert!(matches!(
-            spec.effects.as_slice(),
-            [
-                EffectSpec::Primitive(crate::EffectPrimitive::ChangeObjectCounters { .. }),
-                EffectSpec::Conditional {
-                    condition: EffectCondition::AttachedObjectCounterCountAtLeast {
-                        threshold: 3,
-                        ..
-                    },
-                    effect,
-                    ..
-                },
-                EffectSpec::Conditional { effect: destroy, .. },
-            ] if matches!(effect.as_ref(), EffectSpec::Primitive(crate::EffectPrimitive::AttachedObjectDamage {
-                amount: NumberExpr::Variable(crate::NumberVariable::Star), ..
-            })) && matches!(destroy.as_ref(), EffectSpec::DestroyObject {
-                regeneration_allowed: false, ..
-            })
-        ));
-        let program = lower(&spec).expect("attached counter threshold program");
         let counter_instruction = program
             .operations
             .iter()

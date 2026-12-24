@@ -5,8 +5,16 @@
   "collector_numbers": [
     "117"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.entry-target-characteristics.land-pump-first-strike"
+  ],
+  "set_cases": [
+    "set.TLE.frantic-confrontation",
+    "set.TLE.frantic-confrontation-ends",
+    "set.TLE.frantic-confrontation-mine",
+    "set.TLE.frantic-confrontation-theirs"
+  ]
 }

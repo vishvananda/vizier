@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FIN.black-mage-s-rod";
+case = "The Rod wielder deals one damage for a noncreature spell, not for a creature spell or a spell of the opponent, and the Rod can move";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Black Mage's Rod"];
+covers = ["702.182a", "702.6a", "603.2", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, green: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "909b3d90-5762-461b-b49a-004a9e72733d" as $rod { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top;
+  }
+}
+
+actions {
+  A cast $rod;
+  A cast $mists;
+  A cast $bears;
+  A activate $rod ability printed 3 targeting $crab;
+  A pass priority;
+  B cast $shock targeting $crab;
+}

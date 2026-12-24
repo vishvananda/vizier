@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PCY.zerapa-minotaur";
+case = "The opponent pays two to take first strike from one Zerapa Minotaur, which then trades with its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Zerapa Minotaur"];
+covers = ["602.2a", "613.1f", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4520c630-3650-462f-ab01-215eb2bdbbf5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4520c630-3650-462f-ab01-215eb2bdbbf5" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $second] at B hold;
+  A pass priority;
+  B activate $card ability printed 2 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$g1 -> $card, $g2 -> $second];
+}

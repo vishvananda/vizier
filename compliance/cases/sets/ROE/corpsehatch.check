@@ -1,0 +1,13 @@
+legal;
+$bear.zone = B.graveyard;
+$other.zone = battlefield;
+$machete.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Eldrazi", "Spawn"];
+$created_token_1.colors = [];
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+battlefield.objects = [$created_token_1, $machete, $other];
+$card.zone = A.graveyard;
+stack.objects = [];

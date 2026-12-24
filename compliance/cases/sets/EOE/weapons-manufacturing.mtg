@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.EOE.weapons-manufacturing";
+case = "Each nontoken artifact of A makes a Munitions token that deals 2 damage when it leaves; a creature and an artifact of B make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Weapons Manufacturing"];
+covers = ["603.2", "603.6a", "111.4", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "e48a8160-cffe-4e00-a3e9-a59d7fc7b3a2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "9d8fe3f8-5027-4f9e-999e-e277caa96478" as $disp { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $born { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $m1;
+  A cast $bear;
+  A cast $disp targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $m2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $born;
+}

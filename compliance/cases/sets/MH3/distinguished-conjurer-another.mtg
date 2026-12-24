@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.distinguished-conjurer-another";
+case = "A second Distinguished Conjurer entering gains life for the first one only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Distinguished Conjurer"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6df57d67-2fd9-4e7a-b67b-f361fc30e496" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6df57d67-2fd9-4e7a-b67b-f361fc30e496" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $second;
+}

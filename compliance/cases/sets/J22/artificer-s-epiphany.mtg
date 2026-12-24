@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.artificer-s-epiphany";
+case = "Artificer's Epiphany draws 2 cards and discards one when only the opponent controls an artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Artificer's Epiphany"];
+covers = ["121.2", "701.9a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "ed10bb4c-f7ef-4046-8dde-465041b55078" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $old { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $dead { owner = A; zone = graveyard; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $rest; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+}

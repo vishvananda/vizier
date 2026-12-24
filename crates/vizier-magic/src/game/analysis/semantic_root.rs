@@ -54,9 +54,11 @@ mod players;
 mod resolving;
 #[path = "semantic_root_retained.rs"]
 mod retained;
+#[path = "semantic_root_revealed_cost.rs"]
+mod revealed_cost;
 #[path = "semantic_root_setup.rs"]
 mod setup;
-use setup::{finish_setup, pending_resolution_ability, setup_error};
+use setup::{finish_setup, setup_error};
 #[path = "semantic_root_standing_damage.rs"]
 mod standing_damage;
 #[path = "semantic_root_trigger_order.rs"]
@@ -108,6 +110,14 @@ pub struct SemanticRootHypothesis {
     /// RNG domain is separate from hidden allocation and the match RNG. None
     /// refuses a missing answer rather than assuming a player declined.
     pub concealed_group_seed: Option<[u8; 32]>,
+    /// The record of a pause inside a resolution that holds objects the
+    /// recipient may not see. None refuses such a pause.
+    ///
+    /// Search cannot fill this yet. The recipient graph of such a pause holds
+    /// no wait, visit or answer. The `PlayerView` would need that skeleton and,
+    /// for each face-down set, its owner, zone and count (rule 101.4a), and a
+    /// hypothesis would need the filter of each choice to sample the set.
+    pub concealed_progress: Option<crate::SemanticConcealedProgress>,
     /// Other players' outside-game inventory, in hypothesized registered
     /// order. An optional own entry must match the graph's exact multiset.
     pub outside_game: BTreeMap<PlayerId, Vec<CardDefId>>,
@@ -184,23 +194,30 @@ struct RootBinder<'a> {
     turns: BTreeMap<SemanticTurn, TurnId>,
 }
 
+/// The object of the root that a reference of the graph names.
+fn resolved_reference(
+    objects: &BTreeMap<AnalysisHandle, ObjectId>,
+    snapshots: &BTreeMap<SemanticSnapshotHandle, LastKnownId>,
+    value: SemanticObjectReference,
+) -> Result<ObjectReference, SimulationError> {
+    match value {
+        SemanticObjectReference::Present(handle) => objects
+            .get(&handle)
+            .map(|object| ObjectReference::Live(*object))
+            .ok_or(SimulationError::IncompleteKnowledge),
+        SemanticObjectReference::Snapshot(handle) => snapshots
+            .get(&handle)
+            .map(|id| ObjectReference::LastKnown(*id))
+            .ok_or(SimulationError::IncompleteKnowledge),
+    }
+}
+
 impl SemanticEffectBinder for RootBinder<'_> {
     fn object(
         &mut self,
         value: &SemanticObjectReference,
     ) -> Result<ObjectReference, SimulationError> {
-        match value {
-            SemanticObjectReference::Present(handle) => self
-                .objects
-                .get(handle)
-                .map(|object| ObjectReference::Live(*object))
-                .ok_or(SimulationError::IncompleteKnowledge),
-            SemanticObjectReference::Snapshot(handle) => self
-                .snapshots
-                .get(handle)
-                .map(|id| ObjectReference::LastKnown(*id))
-                .ok_or(SimulationError::IncompleteKnowledge),
-        }
+        resolved_reference(&self.objects, &self.snapshots, *value)
     }
 
     fn source(&mut self, value: &SemanticCostSource) -> Result<RulesSource, SimulationError> {
@@ -490,8 +507,8 @@ impl MagicEngine {
             events,
             turns: turn_identities(graph)?,
         };
+        bind_opening_emblems(&mut setup, &emblems, &mut binder)?;
         let engine = setup.engine();
-        bind_opening_emblems(engine, &emblems, &mut binder)?;
         // Establish the current scalar turn before staging objects. Grant
         // sources may name live cards or retained occurrences not yet bound.
         // The complete schedule installs after those references exist.
@@ -596,25 +613,37 @@ impl MagicEngine {
     }
 }
 
+/// Bind each emblem handle to its object, and give the object the layer time
+/// of the emblem that it rebuilds (rule 613.7).
 fn bind_opening_emblems(
-    engine: &MagicEngine,
+    setup: &mut SemanticSetup,
     emblems: &[crate::SemanticOpeningEmblem],
     binder: &mut RootBinder<'_>,
 ) -> Result<(), SimulationError> {
     if emblems.is_empty() {
         return Ok(());
     }
+    let engine = setup.engine();
     let command = engine.location(crate::state::ZoneKind::Command, None);
-    let objects = engine.objects_in(command).iter().copied().filter(|object| {
-        engine
-            .rules_query()
-            .object(*object)
-            .is_some_and(|state| matches!(&state.role, crate::state::ObjectRole::Emblem { .. }))
-    });
+    let objects = engine
+        .objects_in(command)
+        .iter()
+        .copied()
+        .filter(|object| {
+            engine
+                .rules_query()
+                .object(*object)
+                .is_some_and(|state| matches!(&state.role, crate::state::ObjectRole::Emblem { .. }))
+        })
+        .collect::<Vec<_>>();
     for (emblem, object) in emblems.iter().zip(objects) {
         if emblem.handle.0 == 0 || binder.objects.insert(emblem.handle, object).is_some() {
             return Err(SimulationError::InvalidObservation);
         }
+        let time = SemanticEffectBinder::timestamp(binder, emblem.created_at)?;
+        setup
+            .rebind_emblem_timestamp(object, time)
+            .map_err(setup_error)?;
     }
     Ok(())
 }
@@ -713,7 +742,7 @@ fn finish_recipient_root(
     let mut setup = setup;
     if matches!(completion, cost_root::RootCompletion::Complete) {
         opaque::install_battlefield_knowledge(&mut setup, graph, &bindings)?;
-        opaque::install_hideaway_knowledge(&mut setup, graph, &bindings)?;
+        opaque::install_exile_knowledge(&mut setup, graph, &bindings)?;
     }
     let revealed = if let Some(choice) = &graph.pending_clash {
         if choice.cards.len() > 2 {
@@ -758,14 +787,67 @@ fn finish_recipient_root(
         .map_err(|_| SimulationError::InvalidObservation)?;
         setup.stage(events).map_err(setup_error)?;
     }
+    revealed_cost::restore(&mut setup, ids)?;
     pending::stage_ordered_observation(&mut setup, graph, &bindings)?;
     let mut engine = completion.finish(setup, graph, &snapshots)?;
     pending::bind_retained_sources(&engine, graph, &snapshots, &mut bindings)?;
+    let progress = if let Some(concealed) = &hypothesis.concealed_progress {
+        Some(super::value_choice::import_concealed(
+            concealed,
+            |reference| match reference {
+                crate::SemanticConcealedReference::Seen(reference) => {
+                    resolved_reference(&bindings, &snapshots, reference)
+                }
+                crate::SemanticConcealedReference::Hidden(slot) => {
+                    hidden_reference(&engine, hypothesis, completion, slot)
+                }
+            },
+        )?)
+    } else {
+        graph
+            .resolution_progress
+            .as_ref()
+            .map(|progress| {
+                super::value_choice::import_progress(progress, |reference| {
+                    resolved_reference(&bindings, &snapshots, reference)
+                })
+            })
+            .transpose()?
+    };
+    engine.resolution_progress = progress;
     restore_pending_private_rows(&mut engine, graph, &bindings, &snapshots, ids, hypothesis)?;
+    let recorded = engine.resolution_progress.take();
+    if recorded.is_some()
+        && crate::game::analysis::semantic_references::resolution_progress(&engine) != recorded
+    {
+        return Err(SimulationError::InvalidObservation);
+    }
     validate_visible_library_positions(&engine, graph, hypothesis, completion, &bindings)?;
     library_cast_sources::validate(&engine, graph, completion, &bindings)?;
     super::super::semantic_prepared::validate(&engine)?;
     Ok((engine, bindings))
+}
+
+/// The card of the root's sampled hidden zone at a slot.
+fn hidden_reference(
+    engine: &MagicEngine,
+    hypothesis: &SemanticRootHypothesis,
+    completion: cost_root::RootCompletion<'_>,
+    slot: SemanticHiddenCardSlot,
+) -> Result<ObjectReference, SimulationError> {
+    let object = if slot.zone == ZoneKind::Library {
+        completion.library_object(engine, hypothesis, slot.owner, slot.index)?
+    } else if slot.zone == ZoneKind::Hand {
+        let index = usize::try_from(slot.index).map_err(|_| SimulationError::InvalidHypothesis)?;
+        engine
+            .objects_in(engine.location(ZoneKind::Hand, Some(slot.owner)))
+            .get(index)
+            .copied()
+            .ok_or(SimulationError::InvalidHypothesis)?
+    } else {
+        return Err(SimulationError::InvalidHypothesis);
+    };
+    Ok(ObjectReference::Live(object))
 }
 
 fn bind_revealed_draws(
@@ -882,12 +964,7 @@ fn install_stack_and_effects(
         } else if entry.references.inherent.is_some() {
             inherent::announce(setup, &entry.references, binder)?
         } else if entry.references.triggered.is_some() {
-            announce_trigger(
-                setup,
-                &entry.references,
-                pending_resolution_ability(graph, entry.object),
-                binder,
-            )?
+            announce_trigger(setup, &entry.references, binder)?
         } else {
             announce(setup, &entry.references, binder)?
         };
@@ -950,6 +1027,7 @@ fn relations_recorded<'a>(
                 relation.kind,
                 crate::state::RelationKind::CombatOpponent
                     | crate::state::RelationKind::CombatBandmate
+                    | crate::state::RelationKind::CombatAttacking
             ) || graph.relations.iter().any(|record| {
                 record.kind == relation.kind
                     && record.from == relation.from
@@ -1421,7 +1499,6 @@ fn install_rights(
 fn announce_trigger(
     setup: &mut SemanticSetup,
     references: &super::SemanticObjectReferences,
-    allow_unselected_modes: bool,
     binder: &mut RootBinder<'_>,
 ) -> Result<ObjectId, SimulationError> {
     use SimulationError as Error;
@@ -1433,7 +1510,7 @@ fn announce_trigger(
     let (game, flow) = (engine.state.active_game_id(), engine.active_flow_id());
     let trigger = engine.state.next_trigger;
     if triggered.is_copy {
-        return trigger_copy::announce(setup, references, allow_unselected_modes, binder);
+        return trigger_copy::announce(setup, references, binder);
     }
     let source = binder.object(
         references
@@ -1442,7 +1519,7 @@ fn announce_trigger(
             .ok_or(Error::InvalidObservation)?,
     )?;
     let triggered = triggered.rebind_registered_timestamp(engine, binder)?;
-    let pending = triggered.reconstruct_pending(
+    let pending = triggered.before_placement().reconstruct_pending(
         engine,
         crate::LocalPendingTrigger {
             source,
@@ -1469,14 +1546,8 @@ fn announce_trigger(
         .objects()
         .next_ids_with_limit(1, crate::MAXIMUM_LIVE_ARENA_ENTRIES)
         .map_err(|_| Error::WorkBudget)?[0];
-    let ability = super::reconstruct_triggered_occurrence(
-        engine,
-        references,
-        object,
-        trigger,
-        allow_unselected_modes,
-        binder,
-    )?;
+    let ability =
+        super::reconstruct_triggered_occurrence(engine, references, object, trigger, true, binder)?;
     let mut placed = queued.clone();
     placed.pop_back();
     setup

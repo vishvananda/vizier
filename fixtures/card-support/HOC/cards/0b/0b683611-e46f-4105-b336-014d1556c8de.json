@@ -5,8 +5,15 @@
   "collector_numbers": [
     "186"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.spell_moves_two_tapped",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.HOC.haunt-of-the-dead-marshes",
+    "set.HOC.haunt-of-the-dead-marshes-legend",
+    "set.HOC.haunt-of-the-dead-marshes-no-legend"
+  ]
 }

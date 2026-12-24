@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.rubblebelt-rioters";
+case = "Rioters attacks the turn it enters and gets plus four from the greatest power among its controller's creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Rubblebelt Rioters"];
+covers = ["702.10b", "508.1m", "608.2h", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d750f1d1-a3f9-4180-a903-2bd3f4cb9674" as $rioter { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rioter;
+  A attack [$rioter] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

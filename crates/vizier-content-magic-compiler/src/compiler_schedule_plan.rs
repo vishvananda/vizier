@@ -179,8 +179,7 @@ pub(crate) fn analyze(spec: &AbilitySpec) -> Option<ScheduledPlan> {
         .or_else(|| token_creation::activated_token_creation(spec))
         .or_else(|| capture_free_schedule(spec))
         .or_else(|| source_amount_schedule(spec))
-        .or_else(|| super::mana_next_spell::analyze(spec))
-        .or_else(|| super::mana_next_spell::delayed_spell_cast_schedule(spec))
+        .or_else(|| super::spell_cast::delayed_spell_cast_schedule(spec))
         .or_else(|| captured_schedule(spec))
 }
 
@@ -226,35 +225,6 @@ fn targeted_related_schedule(spec: &AbilitySpec) -> Option<ScheduledPlan> {
             regeneration_allowed: *regeneration_allowed,
         },
     ))
-}
-
-pub(crate) fn untap_then_repeated_block_pump(
-    selector: crate::ObjectSetSelector,
-) -> (crate::AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![
-                EffectSpec::SetChosenObjectsTapped {
-                    tapped: Some(false),
-                    selector: Some(selector),
-                    combat_roles: Vec::new(),
-                    restrict_next_untap: false,
-                },
-                EffectSpec::DelayedTrigger {
-                    event: crate::TriggerEventKind::BecomesBlocking,
-                    effect: Box::new(EffectSpec::Pump {
-                        power: NumberExpr::Constant(0),
-                        toughness: NumberExpr::Constant(1),
-                        recipient: EffectRecipient::Source,
-                    }),
-                },
-            ],
-            Some(EffectDuration::UntilEndOfTurn),
-        ),
-        "spell.untap_then_delayed_combat_block_pump",
-        "trigger.delayed_combat_block_pump",
-    )
 }
 
 fn combat_block_trigger_schedule(spec: &AbilitySpec) -> Option<ScheduledPlan> {
@@ -322,7 +292,7 @@ fn combat_block_trigger_schedule(spec: &AbilitySpec) -> Option<ScheduledPlan> {
             Recipient::Source,
             Immediate::None,
             Registration::CombatBlock,
-            DurationKind::UntilEndOfTurn,
+            DurationKind::UntilEndOfCombat,
         )?,
     };
     let mut plan = ScheduledPlan::new(
@@ -343,7 +313,9 @@ fn combat_block_trigger_schedule(spec: &AbilitySpec) -> Option<ScheduledPlan> {
     Some(plan)
 }
 
-fn untap_then_combat_block_schedule(selector: &crate::ObjectSetSelector) -> Option<Program> {
+pub(crate) fn untap_then_combat_block_schedule(
+    selector: &crate::ObjectSetSelector,
+) -> Option<Program> {
     let source = Register::new(0, ValueType::Object);
     let ability = Register::new(1, ValueType::Ability);
     let controller = Register::new(2, ValueType::Player);
@@ -410,7 +382,7 @@ fn exile_top_card_face_down_schedule(spec: &AbilitySpec) -> Option<ScheduledPlan
     ))
 }
 
-fn top_card_face_down_schedule_program() -> Program {
+pub(crate) fn top_card_face_down_schedule_program() -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let controller = Register::new(1, ValueType::Player);
     let library = Register::new(2, ValueType::Region);
@@ -644,7 +616,7 @@ fn combat_target_payment(spec: &AbilitySpec) -> Option<ScheduledPlan> {
     ))
 }
 
-fn combat_target_payment_program(maximum: u16, full: i64, partial: i64) -> Program {
+pub(crate) fn combat_target_payment_program(maximum: u16, full: i64, partial: i64) -> Program {
     let ability = Register::new(0, ValueType::Ability);
     let targets = Register::new(1, ValueType::TargetSet);
     let full_payment = Register::new(2, ValueType::Int);

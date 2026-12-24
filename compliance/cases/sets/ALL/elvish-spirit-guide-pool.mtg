@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ALL.elvish-spirit-guide-pool";
+case = "Exiled from the hand it adds exactly one green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Elvish Spirit Guide"];
+covers = ["605.1a", "605.3a", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6b0e23cf-7d68-4329-86db-7adc26abd86b" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

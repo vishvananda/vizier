@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BBD.impulse";
+case = "Impulse takes one of the top 4 cards and puts the others on the bottom of the library in the chosen order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Impulse"];
+covers = ["401.4", "608.2c", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $under;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c1;
+  }
+  card oracle "f6bd2902-7f8b-419e-bbc7-bcab0c1b7e01" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c3;
+  A choose for $card choice 0 = $c4;
+  A choose for $card choice 0 = $c1;
+}

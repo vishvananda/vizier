@@ -21,10 +21,22 @@ impl MagicEngine {
         effects: InstantResolutionEffects,
         middle: Vec<MagicEventKind>,
     ) -> MagicOutcome {
-        let plan = match self.instant_finish_plan(spell_object, effects, middle) {
+        self.finish_instant_with_reveals(meta, spell_object, effects, middle, Vec::new())
+    }
+
+    pub(in crate::game) fn finish_instant_with_reveals(
+        &mut self,
+        meta: MagicCommandMeta,
+        spell_object: ObjectId,
+        effects: InstantResolutionEffects,
+        middle: Vec<MagicEventKind>,
+        reveal_grants: Vec<Vec<MagicEventKind>>,
+    ) -> MagicOutcome {
+        let mut plan = match self.instant_finish_plan(spell_object, effects, middle) {
             Ok(plan) => plan,
             Err(error) => return faulted(error),
         };
+        plan.reveal_grants = reveal_grants;
         self.commit_with_state_based_plan(
             meta,
             RulesSource::Object(ObjectReference::Live(spell_object)),
@@ -49,6 +61,8 @@ impl MagicEngine {
         let mut after = effects.after;
         after.push(stop_resolving(self, spell_object));
         Ok(BoundaryPlan {
+            lifelink: None,
+            reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
             before: effects.mutations,
             before_zone_change_batches: effects.before_zone_change_batches,

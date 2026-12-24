@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MIR.purraj-of-urborg-block";
+case = "A blocking Purraj has no first strike, so the creature it blocks deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Purraj of Urborg"];
+covers = ["510.1d", "702.7b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1 };
+  card oracle "ae86965c-3330-48bf-abf7-3142c61099ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $rb { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $rb hold;
+  B pass priority;
+  A pass priority;
+  A payment auto;
+  B pass priority;
+  A pass priority;
+  B attack [$foe] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $foe];
+}

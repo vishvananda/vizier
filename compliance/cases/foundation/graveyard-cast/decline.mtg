@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.graveyard_cast.decline";
+case = "Declining the optional payment leaves the Phantom in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "cast", "trigger", "graveyard", "optional-payment", "persistence:graveyard-cast-decline"];
+covers = ["108.4a", "113.6m", "118.12", "601.2i", "603.3a"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "76164af1-275e-4d68-9df5-9801768512ef" as $observer { owner = A; zone = graveyard; }
+  card oracle "76164af1-275e-4d68-9df5-9801768512ef" as $opposing { owner = B; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A payment cancel;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.selections.library_lands_return";
+case = "Hedge Shredder returns tapped only the lands that the mill put into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "selections", "persistence:selections-library-lands-return"];
+covers = ["603.2c", "701.17a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "f22665cd-4710-48df-83c1-3c9081097cb5" as $shredder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old;
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake;
+    card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk;
+  }
+}
+
+actions {
+  A cast $scour targeting A hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

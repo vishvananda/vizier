@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.delayed_arrivals.tapped";
+case = "Mistmeadow Vanisher triggers from becoming tapped as an attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "delayed-arrivals"];
+covers = ["400.7", "603.7", "603.7c", "608.2c", "508.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "5d11ada1-6459-4a91-bd10-66673dc1ad3c" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; zone = battlefield; controller = B; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A attack [$source] at B hold;
+  A choose for $source choice 0 = [$target];
+  A pass priority;
+  B pass priority;
+}

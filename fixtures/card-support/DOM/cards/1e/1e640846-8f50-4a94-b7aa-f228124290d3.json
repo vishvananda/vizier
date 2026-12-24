@@ -5,8 +5,15 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.protection.mana_value_below"
+  ],
+  "set_cases": [
+    "set.DOM.sanctum-spirit",
+    "set.DOM.sanctum-spirit-bear",
+    "set.DOM.sanctum-spirit-bear-legal"
+  ]
 }

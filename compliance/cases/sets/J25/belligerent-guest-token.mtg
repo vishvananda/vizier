@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.J25.belligerent-guest-token";
+case = "The token of Belligerent Guest is a colorless Blood artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Belligerent Guest"];
+covers = ["111.10g", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "417e798d-9ca6-4cd0-adb4-f61d3becb201" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

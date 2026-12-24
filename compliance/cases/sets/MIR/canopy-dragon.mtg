@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MIR.canopy-dragon";
+case = "One Dragon tramples over a ground blocker while the activated one flies, is blocked by a flyer and does not trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Canopy Dragon"];
+covers = ["602.2b", "702.19b", "702.9b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 }; mana B = {};
+  card oracle "a9e59ee4-02a6-498c-82f0-f4f2ff334d65" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9e59ee4-02a6-498c-82f0-f4f2ff334d65" as $flier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $flier ability printed 2;
+  A attack [$plain, $flier] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $plain, $hawk -> $flier];
+  A assign combat_damage from $plain = [$bear: 2, B: 2];
+}

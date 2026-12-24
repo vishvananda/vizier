@@ -1,0 +1,15 @@
+legal;
+$created_token_1.power = 1;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Spider"];
+$created_token_1.controller = A;
+$created_token_1.damage = 1;
+$created_token_2.controller = A;
+$h.zone = B.graveyard;
+$d.zone = B.graveyard;
+$card.damage = 2;
+$bear.zone = battlefield;
+A.life = 17;
+B.life = 22;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $bear];

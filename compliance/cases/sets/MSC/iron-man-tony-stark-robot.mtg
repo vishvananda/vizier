@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSC.iron-man-tony-stark-robot";
+case = "The Robot token blocks a flyer and the attackers of the opponent get no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Iron Man, Tony Stark"];
+covers = ["702.9b", "509.1b", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "188e1516-5766-406b-aacb-468f2d9a530a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $bolt targeting B;
+  B attack [$envoy, $raider] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $envoy];
+}

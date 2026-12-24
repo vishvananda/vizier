@@ -5,8 +5,13 @@
   "collector_numbers": [
     "2"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.turn_history.commander_target"
+  ],
+  "set_cases": [
+    "set.TDC.commander-s-insignia"
+  ]
 }

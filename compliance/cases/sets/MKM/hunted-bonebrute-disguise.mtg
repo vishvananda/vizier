@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKM.hunted-bonebrute-disguise";
+case = "Cast face down and turned face up for its disguise cost it is a 6/2 and makes no Dog";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Hunted Bonebrute"];
+covers = ["702.168a", "702.168d", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c1d9c41a-0941-4b7e-b8a6-890d30386458" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4;
+  A activate $card ability printed 4;
+}

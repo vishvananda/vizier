@@ -22,13 +22,16 @@ use super::random_discard::RandomDiscardInstruction;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
     EffectId, EndReason, MagicEventKind, ObjectReference, ObjectRole, RegionPlacement,
-    RegionRandomSelectionEvent, RulesSource, TargetRef, TurnMachineState, ZoneChangeRequest,
+    RegionRandomSelectionEvent, RulesSource, TargetRef, TurnMachineState, TypedValue,
+    ZoneChangeRequest,
 };
 
 #[path = "core_action_plan_discard.rs"]
 mod discard;
 #[path = "core_action_plan_emblem.rs"]
 mod emblem;
+#[path = "core_action_plan_ring.rs"]
+mod ring;
 
 /// Which resolution owns the action. Spells suspend chosen and ordered work
 /// before planning; triggers do not support that work yet.
@@ -206,27 +209,63 @@ pub(super) fn plan(
             plan_hand_ownership_exchange(query, source, *player, sink)?;
         }
         CoreActionEffect::DiscardObject { object } => discard::plan(engine, object, sink)?,
-        CoreActionEffect::ConjureNamedCardToHand { player, ability } => {
-            super::conjured_card::plan(engine, source, *player, *ability, sink.mutations)?;
+        CoreActionEffect::PerpetualChange { objects, change } => {
+            let change = super::perpetual::named(engine, source, change)?;
+            let objects = super::perpetual::selected(engine, source.controller, objects, &change);
+            super::perpetual::plan(engine, &objects, &change, sink.mutations)?;
+        }
+        CoreActionEffect::ConjureCards {
+            player,
+            count,
+            zone,
+        } => {
+            super::conjured_card::plan_cards(
+                engine,
+                source,
+                (*player, *count, *zone),
+                sink.mutations,
+            )?;
+        }
+        CoreActionEffect::DoubleTeam => {
+            super::conjured_card::plan_double_team(engine, source, sink.mutations)?;
+        }
+        CoreActionEffect::ConjureDuplicate {
+            player,
+            objects,
+            count,
+            zone,
+        } => {
+            super::conjured_card::plan_duplicates(
+                engine,
+                (*player, objects, *count, *zone),
+                false,
+                sink.mutations,
+            )?;
         }
         CoreActionEffect::EmblemCreation { player, ability } => {
             emblem::plan(engine, *player, *ability, sink.mutations)?;
         }
+        CoreActionEffect::RingTemptation { player, bearer } => {
+            ring::plan(engine, *player, bearer.as_ref(), sink.mutations)?;
+        }
         CoreActionEffect::SetObjectsTapped { objects, tapped } => {
-            for object in objects {
-                if let ObjectReference::Live(id) = object {
-                    attached_tapped::plan_target(
-                        engine,
-                        source,
-                        &TargetRef::Object(*id),
-                        *tapped,
-                        sink,
-                    )?;
-                }
-            }
+            plan_objects_tapped(engine, source, objects, *tapped, sink)?;
         }
         CoreActionEffect::ObjectSetZoneChange { objects, procedure } => {
             object_set_zone_change::plan(query, source, objects, *procedure, sink)?;
+        }
+        CoreActionEffect::MoveResolvingSpell { destination } => {
+            sink.requests
+                .extend(crate::game::spell_exit::instructed_move(
+                    query,
+                    &source.stack_object,
+                    *destination,
+                )?);
+        }
+        CoreActionEffect::ConditionalEntry { .. }
+        | CoreActionEffect::AttachedEntry { .. }
+        | CoreActionEffect::ReturnWithCounters { .. } => {
+            plan_worded_entry(engine, source, action, sink)?;
         }
         CoreActionEffect::TransferCounters { .. }
         | CoreActionEffect::DuplicateDepartedCounters { .. }
@@ -235,6 +274,8 @@ pub(super) fn plan(
         | CoreActionEffect::TakeInitiative { .. }
         | CoreActionEffect::DrainOpponentLife { .. }
         | CoreActionEffect::BecomeMonarch { .. }
+        | CoreActionEffect::MakeDayOrNight { .. }
+        | CoreActionEffect::TakeAbilityAction { .. }
         | CoreActionEffect::Ascend { .. }
         | CoreActionEffect::IncreaseSpeed { .. }
         | CoreActionEffect::DiscardRandom { .. }
@@ -246,6 +287,7 @@ pub(super) fn plan(
         | CoreActionEffect::Earthbend { .. }
         | CoreActionEffect::ZoneMoveWithTapState { .. }
         | CoreActionEffect::PlaceTargetInLibrary { .. }
+        | CoreActionEffect::PlaceTargetFromLibraryTop { .. }
         | CoreActionEffect::PositionAttachedObjectInLibrary { .. }
         | CoreActionEffect::Phasing { .. }
         | CoreActionEffect::PhaseOutAttachedObjectUntilNextUntap
@@ -257,14 +299,18 @@ pub(super) fn plan(
         | CoreActionEffect::Incubate { .. }
         | CoreActionEffect::FlipObject { .. }
         | CoreActionEffect::TransformObject { .. }
+        | CoreActionEffect::TurnFaceDown { .. }
         | CoreActionEffect::MeldObjects { .. }
         | CoreActionEffect::BecomeSaddled { .. }
         | CoreActionEffect::TransformThroughExile { .. }
+        | CoreActionEffect::ReturnCardTransformed { .. }
         | CoreActionEffect::RelocateWithAttachmentChoice { .. }
         | CoreActionEffect::ReturnCraftedSource { .. }
         | CoreActionEffect::AttackingTokenBatchWithDelayedSacrifice { .. }
         | CoreActionEffect::CreationBatchWithDelayedEffect { .. }
+        | CoreActionEffect::CreateCopiesForEachOpponent { .. }
         | CoreActionEffect::TokenCopyWithKeywordException { .. }
+        | CoreActionEffect::BecomeCopy { .. }
         | CoreActionEffect::PairObjects { .. }
         | CoreActionEffect::Renown { .. }
         | CoreActionEffect::RemoveSuspectedObject { .. }
@@ -277,6 +323,9 @@ pub(super) fn plan(
         | CoreActionEffect::TapTargetForManaValue { .. }
         | CoreActionEffect::WinIfArtifactNameGroupAtLeast { .. } => {
             return Err(EngineFault::InvalidResolutionEffect);
+        }
+        CoreActionEffect::ExileSetFaceDown { objects, viewer } => {
+            super::face_down_cast::plan_exile_set(query, objects, *viewer, sink)?;
         }
         CoreActionEffect::ExileObjectFaceDown {
             target,
@@ -296,6 +345,14 @@ pub(super) fn plan(
         CoreActionEffect::BatchSacrifice { objects } => {
             object_selection::sacrifice(engine, source, objects, sink)?;
         }
+        CoreActionEffect::AttachObjects {
+            attachments,
+            target,
+        } => sink.mutations.extend(super::attach_object::set_events(
+            engine,
+            attachments,
+            target,
+        )?),
         CoreActionEffect::BindReanimatedAura {
             ability,
             controller,
@@ -306,8 +363,11 @@ pub(super) fn plan(
         CoreActionEffect::SacrificeObject { target } => {
             super::blitz::plan_sacrifice(engine, source, target, sink)?;
         }
-        CoreActionEffect::CounterStackObject { target } => {
-            plan_counter_stack(query, target, sink)?;
+        CoreActionEffect::CounterStackObject {
+            target,
+            destination,
+        } => {
+            plan_counter_stack(query, target, *destination, sink)?;
         }
         CoreActionEffect::Airbend { target } => super::airbend::plan(engine, source, target, sink)?,
         CoreActionEffect::RegenerateObject { target } => {
@@ -338,17 +398,7 @@ pub(super) fn plan(
             query.next_timestamp(),
         ),
         CoreActionEffect::InspectObject { viewer, target } => {
-            let TargetRef::Object(object) = target else {
-                return Err(EngineFault::InvalidResolutionEffect);
-            };
-            sink.mutations
-                .extend(super::knowledge::inspected_objects_mutations(
-                    query,
-                    &RulesSource::Object(source.source.clone()),
-                    *viewer,
-                    &[*object],
-                    &super::knowledge::ObjectKnowledgeSpec::REVEALED,
-                )?);
+            plan_inspect_object(query, source, *viewer, target, sink)?;
         }
         CoreActionEffect::InspectHand {
             viewer,
@@ -368,36 +418,43 @@ pub(super) fn plan(
             player,
             objects,
         } => {
-            let objects = super::library_inspection::exact_top(query, *player, objects)?;
-            let order = engine
-                .pack
-                .verified_program(source.program)
-                .is_some_and(|(program, _)| {
-                    vizier_content_magic::bound_library_remainder::decode(program).is_some()
-                });
-            let grant_source = if order {
-                &source.stack_object
-            } else {
-                &source.source
-            };
-            sink.mutations.extend(super::library_inspection::grant(
-                query,
-                &RulesSource::Object(grant_source.clone()),
-                *viewer,
-                &objects,
-            )?);
+            let players = (*viewer, *player);
+            plan_named_library_inspection(engine, source, players, objects, sink)?;
+        }
+        CoreActionEffect::PhaseOutObjects { objects } => {
+            let staged = super::phasing::state_after(engine, &source.source, sink.mutations)?;
+            sink.mutations
+                .extend(super::phasing::phase_out_objects_for_state(
+                    engine, &staged, objects,
+                )?);
+        }
+        CoreActionEffect::GainSuspend {
+            objects,
+            only_if_lacking,
+        } => super::gained_suspend::grant(query, source, objects, *only_if_lacking, sink)?,
+        CoreActionEffect::PlotExiledCards { objects } => {
+            super::gained_suspend::plot(query, source, objects, sink)?;
+        }
+        CoreActionEffect::TurnExiledCardsFaceUp { objects } => {
+            sink.mutations
+                .extend(super::exile_record::turned_face_up(engine, objects));
         }
         CoreActionEffect::PhaseOutControlledPermanents { player, maximum } => {
+            let staged = super::phasing::state_after(engine, &source.source, sink.mutations)?;
             sink.mutations
                 .extend(super::phasing::phase_out_controlled_permanents_for_state(
-                    engine,
-                    &engine.state,
-                    *player,
-                    *maximum,
+                    engine, &staged, *player, *maximum,
                 )?);
         }
         CoreActionEffect::LoseGame { player } => {
             plan_loss(query, source, *player, sink)?;
+        }
+        CoreActionEffect::WinGame { .. }
+        | CoreActionEffect::EndTheTurn
+        | CoreActionEffect::ExchangeControl { .. }
+        | CoreActionEffect::SkipTurnPart { .. }
+        | CoreActionEffect::AddTurnPhases { .. } => {
+            super::game_action::plan(engine, source, action, sink)?;
         }
         CoreActionEffect::CloakTargetAndLibrary { .. }
         | CoreActionEffect::CloakDisguiseSubset { .. }
@@ -417,7 +474,7 @@ pub(super) fn plan(
         | CoreActionEffect::Explore { .. }
         | CoreActionEffect::Connive { .. }
         | CoreActionEffect::SubsetPhaseOut { .. }
-        | CoreActionEffect::LearnLesson { .. }
+        | CoreActionEffect::ChooseOutsideCard(_)
         | CoreActionEffect::DiscardUnlessWaterbend(_)
         | CoreActionEffect::DrawThenDiscardChosen { .. }
         | CoreActionEffect::LibraryTopChoiceAfterDraw { .. }
@@ -430,6 +487,7 @@ pub(super) fn plan(
         | CoreActionEffect::AdjustExistingCounters(_)
         | CoreActionEffect::CounterDistribution(_)
         | CoreActionEffect::SimultaneousSacrifice(_)
+        | CoreActionEffect::PlayersObjectSelection(_)
         | CoreActionEffect::ThisTurnDrawnCardsLifeSettlement { .. }
         | CoreActionEffect::TargetHandDiscardByChooser { .. }
         | CoreActionEffect::LoseLifeDiscardAndSacrificeFraction { .. }
@@ -454,6 +512,128 @@ pub(super) fn plan(
             plan_resumable_action(source)?;
         }
     }
+    Ok(())
+}
+
+/// Put a set of objects onto the battlefield with the words of its entry.
+fn plan_worded_entry(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    action: &CoreActionEffect,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    if let CoreActionEffect::ConditionalEntry {
+        objects,
+        owners_control,
+        tapped,
+        counted,
+    } = action
+    {
+        let entry = object_set_zone_change::ConditionalEntry {
+            owners_control: *owners_control,
+            tapped,
+            counted,
+        };
+        object_set_zone_change::plan_conditional(query, source, objects, &entry, sink)?;
+    } else if let CoreActionEffect::AttachedEntry {
+        objects,
+        host,
+        owners_control,
+    } = action
+    {
+        let entry = object_set_zone_change::AttachedEntry {
+            host,
+            owners_control: *owners_control,
+        };
+        object_set_zone_change::plan_attached(query, source, objects, &entry, sink)?;
+    } else if let CoreActionEffect::ReturnWithCounters {
+        objects,
+        owners_control,
+        tapped,
+        counter,
+        amount,
+    } = action
+    {
+        let entry = object_set_zone_change::CounteredEntry {
+            owners_control: *owners_control,
+            tapped: *tapped,
+            counter: *counter,
+            amount: *amount,
+        };
+        object_set_zone_change::plan_countered(query, source, objects, entry, sink)?;
+    } else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    Ok(())
+}
+
+/// Tap or untap each object of the set that is still live.
+fn plan_objects_tapped(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    objects: &[ObjectReference],
+    tapped: bool,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    for object in objects {
+        if let ObjectReference::Live(id) = object {
+            attached_tapped::plan_target(engine, source, &TargetRef::Object(*id), tapped, sink)?;
+        }
+    }
+    Ok(())
+}
+
+/// The viewer learns one object that is revealed.
+fn plan_inspect_object(
+    query: RulesQuery<'_>,
+    source: &CoreActionSource<'_>,
+    viewer: PlayerId,
+    target: &TargetRef,
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let TargetRef::Object(object) = target else {
+        return Err(EngineFault::InvalidResolutionEffect);
+    };
+    sink.mutations
+        .extend(super::knowledge::inspected_objects_mutations(
+            query,
+            &RulesSource::Object(source.source.clone()),
+            viewer,
+            &[*object],
+            &super::knowledge::ObjectKnowledgeSpec::REVEALED,
+        )?);
+    Ok(())
+}
+
+/// The viewer learns exactly these cards of the library top. A program that
+/// orders a bound remainder grants them to its stack object.
+fn plan_named_library_inspection(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    (viewer, player): (PlayerId, PlayerId),
+    objects: &[ObjectReference],
+    sink: &mut CoreActionSink<'_>,
+) -> Result<(), EngineFault> {
+    let query = engine.rules_query();
+    let objects = super::library_inspection::exact_top(query, player, objects)?;
+    let order = engine
+        .pack
+        .verified_program(source.program)
+        .is_some_and(|(program, _)| {
+            vizier_content_magic::bound_library_remainder::decode(program).is_some()
+        });
+    let grant_source = if order {
+        &source.stack_object
+    } else {
+        &source.source
+    };
+    sink.mutations.extend(super::library_inspection::grant(
+        query,
+        &RulesSource::Object(grant_source.clone()),
+        viewer,
+        &objects,
+    )?);
     Ok(())
 }
 
@@ -488,7 +668,13 @@ fn plan_aura_return(
                 engine, target, *player, *colors,
             )?),
         CoreActionEffect::ReturnSourceAuraAttachedToObject { host } => {
-            super::aura_return_attached::plan(engine, &source.source, host, sink)?;
+            super::aura_return_attached::plan(
+                engine,
+                &source.source,
+                host,
+                source.controller,
+                sink,
+            )?;
         }
         CoreActionEffect::ReturnTargetAndAllAttachedAurasToOwnersHands { target } => sink
             .requests
@@ -589,9 +775,11 @@ fn plan_prehandled(
         controller,
         amount,
         subtype,
+        chosen,
     } = action
     {
-        super::amass::plan(engine, source, sink, *controller, *amount, subtype)?;
+        let army = (*amount, subtype.as_str(), *chosen);
+        super::amass::plan(engine, source, sink, *controller, army)?;
         return Ok(true);
     }
     if let CoreActionEffect::CreateTokenWithAttachmentCounters {
@@ -936,20 +1124,19 @@ pub(super) fn push_before(
 /// controller announced. A target that became illegal is simply skipped, so
 /// the rest of the division still applies (CR 608.2b).
 pub(super) fn announced_shares(
-    spell: &crate::state::SpellState,
+    choices: &crate::state::StackChoices,
     target_group: u32,
     total: i64,
     legal: &[crate::state::TargetRef],
 ) -> Result<Vec<(crate::state::TargetRef, i64)>, EngineFault> {
     let occurrence = crate::state::TargetOccurrenceId(u64::from(target_group));
-    let group = spell
-        .choices
+    let group = choices
         .target_groups
         .iter()
         .find(|group| group.occurrence == occurrence)
         .ok_or(EngineFault::InvalidResolutionEffect)?;
     let mut shares = vec![None; group.targets.len()];
-    for division in &spell.choices.divisions {
+    for division in &choices.divisions {
         let index = usize::from(division.target_index);
         if division.occurrence != occurrence
             || division.amount <= vizier_core::CheckedI64::ZERO
@@ -1054,7 +1241,16 @@ fn plan_loss(
         player,
         EndReason::Rule(super::loss::DIRECTED_LOSS_RULE),
     )? {
-        after.push(loss);
+        let rules = super::event_body::rules(
+            query,
+            player,
+            &vizier_content_magic::StaticRestriction::ReplaceGameLossWithBody,
+        )?;
+        if rules.is_empty() {
+            after.push(loss);
+        } else {
+            super::event_body::record(query, after, rules, &[TypedValue::Player(player)])?;
+        }
     }
     Ok(())
 }
@@ -1077,10 +1273,16 @@ fn plan_plot_card(
 fn plan_counter_stack(
     query: RulesQuery<'_>,
     target: &TargetRef,
+    destination: Option<vizier_rules::CounterDestination>,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
     if let Some(request) = super::zone_move::counter_request(query, target)? {
-        sink.requests.push(request);
+        sink.requests.push(match destination {
+            None => request,
+            Some(destination) => {
+                super::zone_move::countered_to(query, target, request, destination)?
+            }
+        });
     }
     Ok(())
 }

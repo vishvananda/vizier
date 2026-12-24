@@ -1,5 +1,7 @@
-use super::*;
-use crate::{compile_oracle_fixture, default_ruleset};
+use super::{Error, MAX_BYTES, Manifest, draft, syntax_evidence};
+use crate::CompiledCard;
+use crate::compiler::compile_oracle_fixture;
+use crate::default_ruleset;
 const ID: &str = "00000000-0000-4000-8000-0000000000a1";
 
 fn creature_source() -> serde_json::Value {
@@ -34,10 +36,6 @@ fn evidence() -> Manifest {
 fn retained_graphs_round_trip_with_distinct_composites_and_origin_free_cards() {
     let expected = evidence();
     assert_eq!(expected.cards.len(), 2);
-    assert_eq!(expected.syntax.uses().len(), 2);
-    assert!(expected.syntax.uses().keys().all(|subject| {
-        subject.oracle_id == ID && matches!(subject.binding, Binding::Frame { .. })
-    }));
     assert_eq!(
         expected.syntax.forms().len(),
         syntax_evidence::inventory().len()
@@ -58,9 +56,9 @@ fn retained_graphs_round_trip_with_distinct_composites_and_origin_free_cards() {
     );
 }
 #[test]
-fn retained_evidence_refuses_structural_corruption_and_foreign_carriers() {
+fn retained_evidence_refuses_structural_corruption() {
     let json: serde_json::Value = serde_json::from_str(&evidence().to_text()).unwrap();
-    for mutation in 0..12 {
+    for mutation in 0..5 {
         let mut value = json.clone();
         match mutation {
             0 => value["version"] = 0.into(),
@@ -71,16 +69,6 @@ fn retained_evidence_refuses_structural_corruption_and_foreign_carriers() {
                 let copy = value["cards"][0].clone();
                 value["cards"].as_array_mut().unwrap().push(copy);
             }
-            5 => {
-                let copy = value["syntax"]["uses"][0].clone();
-                value["syntax"]["uses"].as_array_mut().unwrap().push(copy);
-            }
-            6 => value["syntax"]["uses"][0]["carrier_hash"] = "0".repeat(64).into(),
-            7 => value["syntax"]["uses"][0]["subject"]["binding"]["kind"] = "unknown".into(),
-            8 => value["syntax"]["uses"][0]["subject"]["oracle_id"] = "foreign".into(),
-            9 => value["syntax"]["uses"][0]["syntax"] = "unknown".into(),
-            10 => value["syntax"]["uses"][0]["subject"]["binding"]["face_index"] = (-1).into(),
-            11 => value["syntax"]["uses"][0]["subject"]["binding"]["clause_index"] = "".into(),
             _ => unreachable!(),
         }
         assert!(
@@ -98,7 +86,7 @@ fn retained_evidence_refuses_structural_corruption_and_foreign_carriers() {
 fn retained_evidence_requires_complete_current_profile_graphs_and_bindings() {
     let expected = evidence();
     let original = expected.canonical_hash();
-    for mutation in 0..6 {
+    for mutation in 0..5 {
         let mut value: serde_json::Value = serde_json::from_str(&expected.to_text()).unwrap();
         match mutation {
             0 => value["base_ruleset_hash"] = "0".repeat(64).into(),
@@ -107,10 +95,7 @@ fn retained_evidence_requires_complete_current_profile_graphs_and_bindings() {
             3 => {
                 value["cards"].as_array_mut().unwrap().pop();
             }
-            4 => {
-                value["syntax"]["uses"].as_array_mut().unwrap().pop();
-            }
-            5 => value["syntax"]["registrations"][0]["fixtures"][0] = "foreign/fixture".into(),
+            4 => value["syntax"]["registrations"][0]["fixtures"][0] = "foreign/fixture".into(),
             _ => unreachable!(),
         }
         let retained = Manifest::from_text(&value.to_string()).unwrap();

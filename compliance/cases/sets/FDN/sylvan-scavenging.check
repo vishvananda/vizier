@@ -1,0 +1,11 @@
+legal;
+$horde.counter["+1/+1"] = 1;
+$horde.power = 4;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Raccoon"];
+$created_token_1.colors = [green];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+battlefield.objects = [$card, $horde, $wurm, $created_token_1];
+stack.objects = [];

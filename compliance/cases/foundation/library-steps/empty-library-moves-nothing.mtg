@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.library_steps.empty_library_moves_nothing";
+case = "Dark Confidant with an empty library moves no card and no life is lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "library-steps", "boundary:recipient-root-order"];
+covers = ["608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "2068185c-1b50-47d0-aa3f-bf505d199428" as $confidant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

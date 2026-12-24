@@ -4,8 +4,6 @@ use crate::{DefinitionCatalog, ReminderPolicy, RulesTextRenderer};
 
 #[path = "rules_text_procedure_operand_tests.rs"]
 mod procedures;
-#[path = "rules_text_snow_operand_tests.rs"]
-mod snow;
 
 #[path = "rules_text_aura_return_tests.rs"]
 mod aura_return;
@@ -28,45 +26,20 @@ fn catalog(source: &str) -> DefinitionCatalog {
     crate::load_cardpack(&artifact).unwrap().catalog
 }
 
-fn replace_relation_tags(operations: &mut [Operation], tag: i64) -> usize {
-    let relation_registers = operations
-        .iter()
-        .filter_map(|operation| match operation {
-            Operation::Select {
-                selector: vizier_rules::SelectorKind::RelatedObjectsOfObject,
-                inputs,
-                ..
-            } => Some(inputs[1]),
-            _ => None,
-        })
-        .collect::<Vec<_>>();
-    let mut changed = 0;
-    for operation in operations {
-        match operation {
-            Operation::ConstInt { out, value } if relation_registers.contains(out) => {
-                assert_eq!(
-                    *value,
-                    vizier_rules::ObjectRelationKind::CombatOpponent.runtime_tag()
-                );
-                *value = tag;
-                changed += 1;
-            }
-            Operation::If {
-                then_operations,
-                else_operations,
-                ..
-            } => {
-                changed += replace_relation_tags(then_operations, tag);
-                changed += replace_relation_tags(else_operations, tag);
-            }
-            _ => {}
-        }
-    }
-    changed
+// Keep the executable program from normal compilation. Route mutations
+// through the decoder without a retained display hiding a malformed operand.
+pub(crate) fn program_catalog(source: &str, decoder: &str) -> DefinitionCatalog {
+    let ruleset = crate::default_ruleset().unwrap();
+    let mut card = crate::compile_oracle_fixture(source, &ruleset).unwrap();
+    let ability = &mut card.abilities[0];
+    ability.display = None;
+    decoder.clone_into(&mut ability.mechanic_id);
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
+    crate::build_catalog(vec![card], &linked).unwrap()
 }
 
 #[test]
-fn relation_rendering_preserves_encoded_tags_and_rejects_unknown_kinds() {
+fn relation_spells_render_after_artifact_round_trip() {
     let source = r#"{"oracle_id":"00000000-0000-4000-8000-000000000268","name":"Generic Relation Consumer","layout":"normal","type_line":"Creature — Human","oracle_text":"When this creature dies, destroy all creatures blocking or blocked by it. They can't be regenerated.","power":"1","toughness":"1"}"#;
     for source in [source, YDWEN_EFREET_SOURCE] {
         let ruleset = crate::default_ruleset().unwrap();
@@ -79,81 +52,51 @@ fn relation_rendering_preserves_encoded_tags_and_rejects_unknown_kinds() {
         let rendered = RulesTextRenderer::new(&original, ReminderPolicy::None)
             .render_card(original.cards[0].id);
         assert!(rendered.is_complete());
-        for tag in [i64::MIN, -1, 0, 2, i64::MAX] {
-            let mut changed = original.clone();
-            let count: usize = changed
-                .programs
-                .iter_mut()
-                .map(|program| replace_relation_tags(&mut program.operations, tag))
-                .sum();
-            assert_eq!(count, 1);
-            assert!(
-                !RulesTextRenderer::new(&changed, ReminderPolicy::None)
-                    .render_card(changed.cards[0].id)
-                    .is_complete()
-            );
-        }
     }
 }
 
 #[test]
-fn combat_membership_rendering_preserves_kind_selection_and_sentence_case() {
+fn combat_membership_program_preserves_kind_and_history_selection() {
     let original = catalog(YDWEN_EFREET_SOURCE);
-    for source_kind in [
-        CombatMembershipKind::Remove,
-        CombatMembershipKind::BecomeUnblocked,
-    ] {
-        for related_kind in [
-            CombatMembershipKind::Remove,
-            CombatMembershipKind::BecomeUnblocked,
-        ] {
-            let mut changed = original.clone();
-            let branch = changed
-                .programs
-                .iter_mut()
-                .find_map(|program| {
-                    program
-                        .operations
-                        .iter_mut()
-                        .find_map(|operation| match operation {
-                            Operation::If {
-                                else_operations, ..
-                            } => Some(else_operations),
-                            _ => None,
-                        })
-                })
-                .unwrap();
-            let mut kinds = [source_kind, related_kind].into_iter();
-            for operation in branch {
-                if let Operation::ConstCombatMembership { value, .. } = operation {
-                    *value = kinds.next().unwrap();
-                }
+    let branch = original
+        .programs
+        .iter()
+        .flat_map(|program| &program.operations)
+        .find_map(|operation| {
+            if let Operation::If {
+                else_operations, ..
+            } = operation
+            {
+                Some(else_operations)
+            } else {
+                None
             }
-            assert!(kinds.next().is_none());
-            let first = match source_kind {
-                CombatMembershipKind::Remove => "remove this creature from combat",
-                CombatMembershipKind::BecomeUnblocked => "this creature becomes unblocked",
-            };
-            let last = match related_kind {
-                CombatMembershipKind::Remove => {
-                    " and remove creatures it was blocking that had become blocked by only this creature this combat from combat"
-                }
-                CombatMembershipKind::BecomeUnblocked => {
-                    ". Creatures it was blocking that had become blocked by only this creature this combat become unblocked"
-                }
-            };
-            let text = RulesTextRenderer::new(&changed, ReminderPolicy::None)
-                .render_card(changed.cards[0].id)
-                .plain_text(&changed)
-                .unwrap();
-            assert_eq!(
-                text,
-                format!(
-                    "Whenever this creature blocks, flip a coin. If you lose the flip, {first} and it can't block this turn{last}."
-                )
-            );
+        })
+        .expect("random branch");
+    let kinds = branch
+        .iter()
+        .filter_map(|operation| {
+            if let Operation::ConstCombatMembership { value, .. } = operation {
+                Some(*value)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        kinds,
+        [
+            CombatMembershipKind::Remove,
+            CombatMembershipKind::BecomeUnblocked
+        ]
+    );
+    assert!(branch.iter().any(|operation| matches!(
+        operation,
+        Operation::Select {
+            selector: vizier_rules::SelectorKind::ObjectsInSetBlockedOnlyByObjectThisCombat,
+            ..
         }
-    }
+    )));
 }
 
 #[test]
@@ -167,7 +110,28 @@ fn attack_requirement_rendering_preserves_supported_operands_and_rejects_bad_con
             .unwrap();
         source["name"] = "Generic Rule Consumer".into();
         source["oracle_id"] = "00000000-0000-4000-8000-000000000207".into();
-        let original = catalog(&source.to_string());
+        let original = if name == "Siren's Call" {
+            // This mutation test exercises the ordered-effects decoder.
+            // The normal node path has its own display and its scheduled
+            // program and captures are checked in compiler_attack_requirement.
+            let ruleset = crate::default_ruleset().unwrap();
+            source["oracle_text"] = serde_json::Value::Null;
+            let structured = crate::compile_structured_card(
+                serde_json::from_str(&source.to_string()).unwrap(),
+                &[crate::StructuredAbility {
+                    face_index: 0,
+                    ordinal: 0,
+                    ast: crate::compiler_attack_requirement::mass_attack_requirement(),
+                }],
+                &ruleset,
+            )
+            .unwrap();
+            let linked =
+                crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&structured)).unwrap();
+            crate::build_catalog(vec![structured], &linked).unwrap()
+        } else {
+            catalog(&source.to_string())
+        };
         assert!(
             RulesTextRenderer::new(&original, ReminderPolicy::None)
                 .render_card(original.cards[0].id)

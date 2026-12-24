@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TSP.flagstones-of-trokair";
+case = "The legend rule puts one Flagstones into the graveyard and its controller fetches a nonbasic Plains tapped, while the other one pays a white spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Flagstones of Trokair"];
+covers = ["106.3", "704.5j", "603.6c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra;
+  }
+  card oracle "f73979bb-91a5-4388-b70b-0cd7a4e14291" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f73979bb-91a5-4388-b70b-0cd7a4e14291" as $second { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; zone = hand; }
+}
+
+actions {
+  A play $second;
+  A choose for $card choice 0 = $second;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $tundra;
+  A cast $lions;
+}

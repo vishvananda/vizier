@@ -1,23 +1,29 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[cfg(test)]
 use vizier_content_magic_compiler::OracleGrammarCompiler;
 use vizier_content_magic_compiler::OracleGrammarSnapshot;
 use vizier_content_magic_compiler::{
-    CardCoverage, CardSource, CompiledCard, CoverageReport, default_ruleset,
+    CardCoverage, CardSource, CompiledCard, decode_scryfall_json_line, default_ruleset,
     import_scryfall_sets_json_lines,
 };
 use vizier_rules::Ruleset;
 
-use super::admission::admit_set_with;
+use super::admission::{SetAdmission, admit_set_with};
 use super::set_audit::machine_audit_with_hash;
 use super::{ToolError, create_parent, path_argument, read_source, require_end};
 
 #[cfg(test)]
 #[path = "refresh_tests.rs"]
 mod tests;
+
+/// Each thread holds the compiled cards of one set.
+const MAXIMUM_REFRESH_THREADS: usize = 16;
 
 struct Outputs {
     inventory: String,
@@ -27,6 +33,7 @@ struct Outputs {
 }
 
 struct RefreshInputs {
+    source: String,
     sets: Vec<Vec<CardSource>>,
     outputs: Vec<Outputs>,
 }
@@ -40,6 +47,11 @@ fn command(arguments: &mut impl Iterator<Item = OsString>, batch: bool) -> Resul
         inputs,
         OracleGrammarCompiler::compiler_hash().0,
         |card, ruleset| grammar.compile(card, ruleset),
+        |card, ruleset| {
+            grammar
+                .compile(card, ruleset)
+                .map_err(|coverage| first_diagnostic(&coverage))
+        },
     )
 }
 
@@ -61,7 +73,40 @@ pub(super) fn published_command(
         inputs,
         OracleGrammarSnapshot::compiler_hash().0,
         |card, ruleset| snapshot.compile(card, ruleset),
+        // A named card need not be in the sets, so its faces load by themselves.
+        |card, ruleset| {
+            OracleGrammarSnapshot::load(archive, &BTreeSet::from([card.oracle_id.clone()]))
+                .map_err(|error| error.to_string())?
+                .compile(card, ruleset)
+                .map_err(|coverage| first_diagnostic(&coverage))
+        },
     )
+}
+
+fn first_diagnostic(coverage: &CardCoverage) -> String {
+    coverage
+        .diagnostics
+        .first()
+        .map_or_else(String::new, |diagnostic| diagnostic.detail.clone())
+}
+
+/// The one ordinary printed card that has `name` in the source.
+fn named_source(source: &str, name: &str) -> Result<CardSource, String> {
+    let mut found: Option<CardSource> = None;
+    for line in source.lines().filter(|line| line.contains(name)) {
+        let card = decode_scryfall_json_line(line).map_err(|error| error.to_string())?;
+        if card.name != name || !card.layout.eq_ignore_ascii_case("normal") {
+            continue;
+        }
+        if found
+            .as_ref()
+            .is_some_and(|previous| previous.oracle_id != card.oracle_id)
+        {
+            return Err(format!("ambiguous named definition {name:?}"));
+        }
+        found = Some(card);
+    }
+    found.ok_or_else(|| format!("missing named definition {name:?}"))
 }
 
 fn read_inputs(
@@ -94,46 +139,97 @@ fn read_inputs(
         .map(|output| output.inventory.as_str())
         .collect::<Vec<_>>();
     let sets = import_scryfall_sets_json_lines(&source, &inventories)?;
-    Ok(RefreshInputs { sets, outputs })
+    Ok(RefreshInputs {
+        source,
+        sets,
+        outputs,
+    })
 }
 
 fn write_sets(
     inputs: RefreshInputs,
     compiler_hash: [u8; 32],
-    compile: impl Fn(&CardSource, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>>,
+    compile: impl Fn(&CardSource, &Ruleset) -> Result<CompiledCard, Box<CardCoverage>> + Sync,
+    compile_named: impl Fn(&CardSource, &Ruleset) -> Result<CompiledCard, String> + Sync,
 ) -> Result<(), ToolError> {
-    let RefreshInputs { sets, outputs } = inputs;
+    let RefreshInputs {
+        source,
+        sets,
+        outputs,
+    } = inputs;
     let ruleset = default_ruleset()?;
-    let admissions = sets
-        .iter()
-        .zip(&outputs)
-        .map(|(cards, output)| {
-            admit_set_with(cards, &ruleset, &compile).map_err(|error| ToolError::SetAdmission {
-                inventory: output.inventory_path.clone(),
+    let loaded = Mutex::new(BTreeMap::<String, Result<CompiledCard, String>>::new());
+    let load = |name: &str| {
+        let mut loaded = loaded.lock().map_err(|error| error.to_string())?;
+        if let Some(card) = loaded.get(name) {
+            return card.clone();
+        }
+        let card = named_source(&source, name).and_then(|card| {
+            compile_named(&card, &ruleset)
+                .map_err(|detail| format!("named definition {name:?} does not compile: {detail}"))
+        });
+        loaded.insert(name.to_owned(), card.clone());
+        card
+    };
+    let admissions = in_order(sets.len(), |index| {
+        admit_set_with(&sets[index], &ruleset, &compile, &mut |name| load(name)).map_err(|error| {
+            ToolError::SetAdmission {
+                inventory: outputs[index].inventory_path.clone(),
                 error: Box::new(error),
-            })
+            }
         })
-        .collect::<Result<Vec<_>, _>>()?;
+    })?;
     for ((cards, admission), output) in sets.iter().zip(admissions).zip(outputs) {
-        write_outputs(
-            cards,
-            &admission.admitted,
-            &admission.coverage,
-            &output,
-            compiler_hash,
-        )?;
+        write_outputs(cards, &admission, &output, compiler_hash)?;
     }
     Ok(())
 }
 
+/// Runs `work` for each index on a few threads and returns the results in
+/// index order, or the first error in that order.
+fn in_order<T: Send>(
+    count: usize,
+    work: impl Fn(usize) -> Result<T, ToolError> + Sync,
+) -> Result<Vec<T>, ToolError> {
+    let threads = std::thread::available_parallelism()
+        .map_or(1, usize::from)
+        .min(MAXIMUM_REFRESH_THREADS);
+    let next = AtomicUsize::new(0);
+    let mut results = std::thread::scope(|scope| {
+        let workers = (0..threads.min(count))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut done = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, Ordering::Relaxed);
+                        if index >= count {
+                            return done;
+                        }
+                        done.push((index, work(index)));
+                    }
+                })
+            })
+            .collect::<Vec<_>>();
+        workers
+            .into_iter()
+            .flat_map(|worker| match worker.join() {
+                Ok(done) => done,
+                Err(panic) => std::panic::resume_unwind(panic),
+            })
+            .collect::<Vec<_>>()
+    });
+    results.sort_by_key(|(index, _)| *index);
+    results.into_iter().map(|(_, result)| result).collect()
+}
+
 fn write_outputs(
     cards: &[CardSource],
-    admitted: &[&CardSource],
-    coverage: &CoverageReport,
+    admission: &SetAdmission<'_>,
     output: &Outputs,
     compiler_hash: [u8; 32],
 ) -> Result<(), ToolError> {
-    let admitted = admitted
+    let admitted = admission
+        .admitted
         .iter()
         .map(serde_json::to_string)
         .collect::<Result<Vec<_>, _>>()?;
@@ -142,8 +238,12 @@ fn write_outputs(
     create_parent(&output.audit)?;
     fs::write(
         &output.audit,
-        serde_json::to_string_pretty(&machine_audit_with_hash(cards, coverage, compiler_hash))?
-            + "\n",
+        serde_json::to_string_pretty(&machine_audit_with_hash(
+            cards,
+            &admission.coverage,
+            &admission.named,
+            compiler_hash,
+        ))? + "\n",
     )?;
     Ok(())
 }

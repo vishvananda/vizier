@@ -1,5 +1,6 @@
 //! Evaluated proposal operands shared by resolution and its saved groups.
 
+use vizier_content_magic::TokenDefId;
 use vizier_core::PlayerId;
 
 use super::{ObjectLocation, TargetRef};
@@ -29,6 +30,19 @@ impl EvaluatedZoneMove {
     }
 }
 
+/// The tokens that one player creates in a batch (rule 608.2f). A batch holds
+/// no attacker and no token with given colors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EvaluatedTokenCreation {
+    pub definition: TokenDefId,
+    /// The X of a token definition whose power or toughness is given when the
+    /// token is created (111.3, 111.4).
+    pub creation_x: Option<i64>,
+    pub controller: PlayerId,
+    pub count: u16,
+    pub tapped: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EvaluatedProposal {
     CounterChange {
@@ -50,6 +64,11 @@ pub enum EvaluatedProposal {
         player: PlayerId,
         count: i64,
     },
+    LifeChange {
+        player: PlayerId,
+        amount: i64,
+    },
+    CreateToken(EvaluatedTokenCreation),
     ZoneMove(EvaluatedZoneMove),
     ZoneMoveBatch {
         moves: Vec<EvaluatedZoneMove>,
@@ -64,7 +83,12 @@ impl EvaluatedProposal {
             Self::CounterChange { .. } => Some(vizier_rules::ProposalKind::CounterChange),
             Self::Damage { .. } => Some(vizier_rules::ProposalKind::Damage),
             Self::ZoneMove(_) => Some(vizier_rules::ProposalKind::ZoneMove),
-            _ => None,
+            Self::LifeChange { .. } => Some(vizier_rules::ProposalKind::LifeChange),
+            Self::CreateToken(_) => Some(vizier_rules::ProposalKind::CreateToken),
+            Self::CounterChangeBatch { .. }
+            | Self::DamageBatch { .. }
+            | Self::Draw { .. }
+            | Self::ZoneMoveBatch { .. } => None,
         }
     }
 }

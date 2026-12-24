@@ -14,7 +14,9 @@ covers = ["602.2b", "121.2a", "119.3", "509.1b", "702.111a"];
 # admission. No new representation or recipient mapping is introduced.
 
 state {
-  mana A = { black: 1, colorless: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   player A { life = 20; }
   card "Unwilling Ingredient" as $ingredient { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Unwilling Ingredient" as $grave_ingredient { owner = A; zone = A.graveyard; }

@@ -1,0 +1,12 @@
+legal;
+$target.tapped = true;
+$target.counter["stun"] = 1;
+$other.tapped = false;
+$other.counter["stun"] = absent;
+$card.power = 5;
+$card.toughness = 5;
+$card.damage = 2;
+$mem.zone = battlefield;
+A.life = 18;
+B.life = 13;
+stack.objects = [];

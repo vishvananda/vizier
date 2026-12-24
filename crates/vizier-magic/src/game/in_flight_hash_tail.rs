@@ -49,6 +49,11 @@ pub(super) fn hash_replacement_proposal(
             hash.i64(*amount);
             hash.u32(*occurrence);
         }
+        RuleReplacementProposal::CountedEvent { player, occurrence } => {
+            hash.tag(5);
+            hash.u32(player.0);
+            hash.u32(*occurrence);
+        }
         RuleReplacementProposal::Draw { player, occurrence } => {
             hash.tag(1);
             hash.u32(player.0);
@@ -94,6 +99,14 @@ pub(super) fn hash_replacement_option(
         crate::ReplacementChoiceKind::UmbraArmor => 8,
         crate::ReplacementChoiceKind::AuraIndestructible => 9,
         crate::ReplacementChoiceKind::DestructionRemoveDamage => 10,
+        crate::ReplacementChoiceKind::ShieldCounter => 11,
+        crate::ReplacementChoiceKind::DeathToLibrary => 12,
+        crate::ReplacementChoiceKind::LifeGainAsLoss => 13,
+        crate::ReplacementChoiceKind::LifeGainPrevented => 14,
+        crate::ReplacementChoiceKind::CountMultiplied => 21,
+        crate::ReplacementChoiceKind::CountIncreased => 22,
+        crate::ReplacementChoiceKind::CountHalved => 23,
+        crate::ReplacementChoiceKind::CountOfTokens => 24,
     });
     if let Some(source) = option.source {
         hash.tag(1);
@@ -137,6 +150,43 @@ pub(super) fn hash_target_groups(hash: &mut CanonicalHasher, groups: &[PendingTa
         );
         for partition in &group.candidate_partitions {
             hash_targets(hash, partition);
+        }
+        // A group without a relation keeps its earlier bytes.
+        if !group.relations.is_empty() {
+            hash.tag(3);
+            hash.u64(group.relations.len().try_into().expect("relation count"));
+            for relation in &group.relations {
+                hash_relation(hash, relation);
+            }
+        }
+    }
+}
+
+fn hash_relation(hash: &mut CanonicalHasher, relation: &crate::game::TargetGroupRelation<Target>) {
+    use crate::game::TargetGroupRule;
+    match relation.rule {
+        TargetGroupRule::Distinct => hash.tag(1),
+        TargetGroupRule::Shared => hash.tag(2),
+        TargetGroupRule::OnePerKey => hash.tag(3),
+        TargetGroupRule::TotalAtMost(limit) => {
+            hash.tag(4);
+            hash.i64(limit);
+        }
+        TargetGroupRule::OtherThanGroup(group) => {
+            hash.tag(5);
+            hash.u32(group);
+        }
+        TargetGroupRule::ControlledByChosenOf(group) => {
+            hash.tag(6);
+            hash.u32(group);
+        }
+    }
+    hash.u64(relation.members.len().try_into().expect("member count"));
+    for (target, values) in &relation.members {
+        hash_targets(hash, std::slice::from_ref(target));
+        hash.u64(values.len().try_into().expect("value count"));
+        for value in values {
+            hash.i64(*value);
         }
     }
 }

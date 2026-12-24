@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.tail_reads.sixth_quest_counter";
+case = "Conquest Mission makes two tokens in place of one when the sixth counter arrives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "tail-reads"];
+covers = ["122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "35906166-71d1-4089-bbe4-4055edb81fb0" as $mission { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"quest": 5}; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $relic { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A cast $relic;
+}

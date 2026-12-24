@@ -1,40 +1,10 @@
 //! Hideaway is an entry trigger, independent of the separate enters-tapped rule.
-use crate::{AbilityAst, AbilitySpec, EffectSpec};
+use crate::{AbilitySpec, EffectSpec};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, Capability, HideawayProcedureKind, Operation, Program, ProgramKind, Register,
     ValueType,
 };
-
-pub(crate) fn hideaway(count: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_triggers::enter_draw::source_entry_effects(
-            vec![EffectSpec::Hideaway {
-                kind: HideawayProcedureKind::Inspect,
-                count,
-            }],
-            Vec::new(),
-        ),
-        "keyword.hideaway",
-        "hideaway",
-    )
-}
-
-pub(crate) fn return_to_hand() -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut ast = crate::compiler_triggers::source_death_trigger_ast(EffectSpec::Hideaway {
-        kind: HideawayProcedureKind::ReturnToHand,
-        count: 0,
-    });
-    let AbilityAst::TriggeredEffects { trigger, .. } = &mut ast else {
-        return None;
-    };
-    trigger.to_zone = None;
-    Some((
-        ast,
-        "trigger.hideaway_return_to_hand",
-        "hideaway.return_to_hand",
-    ))
-}
 
 pub(super) fn primary_link(
     spec: &AbilitySpec,

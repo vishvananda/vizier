@@ -1,3 +1,5 @@
+#![forbid(clippy::wildcard_enum_match_arm)]
+
 #[allow(
     clippy::wildcard_imports,
     reason = "private codec shard shares the canonical catalog encoders"
@@ -26,6 +28,10 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 encode_id(encoder, *cost);
             }
             crate::ResolutionPaymentCost::AnyAmount => encoder.u8(2),
+            crate::ResolutionPaymentCost::AnyLife { optional } => {
+                encoder.u8(30);
+                encoder.bool(*optional);
+            }
             crate::ResolutionPaymentCost::SourceCounters { counter, amount } => {
                 encoder.u8(8);
                 encoder.u8(super::super::counter_kind_tag(*counter));
@@ -36,6 +42,10 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 encode_resolution_number_expression(encoder, expression)?;
             }
             crate::ResolutionPaymentCost::PerSelectedPermanent { cost, selection } => {
+                // No consumer prices a predicate selection per permanent.
+                if selection.object.is_some() {
+                    return Err(ArtifactError::InvalidReference);
+                }
                 let extended = !selection.excluded_keywords.is_empty();
                 let includes_required_subtypes = !selection.required_subtypes.is_empty();
                 encoder.u8(if includes_required_subtypes {
@@ -65,17 +75,60 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 let keywords = !selection.excluded_keywords.is_empty() || *mandatory;
                 let subtypes = !selection.required_subtypes.is_empty() || *mandatory;
                 let counter_scaled = exact_source_counter.is_some();
-                encoder.u8(if *mandatory {
-                    24
+                if let Some(object) = &selection.object {
+                    // A predicate selection states every field itself.
+                    if counter_scaled {
+                        return Err(ArtifactError::InvalidReference);
+                    }
+                    encoder.u8(27);
+                    encoder.bool(*mandatory);
+                    encoder.u8(ability_zone_tag(*destination));
+                    encode_resolution_selection(encoder, selection, true, true)?;
+                    encode_selection_predicate(encoder, object)?;
                 } else {
-                    ice::move_selected_tag(keywords, counter_scaled, subtypes)
-                });
-                encoder.u8(ability_zone_tag(*destination));
-                encode_resolution_selection(encoder, selection, keywords || subtypes, subtypes)?;
+                    encoder.u8(if *mandatory {
+                        24
+                    } else {
+                        ice::move_selected_tag(keywords, counter_scaled, subtypes)
+                    });
+                    encoder.u8(ability_zone_tag(*destination));
+                    encode_resolution_selection(
+                        encoder,
+                        selection,
+                        keywords || subtypes,
+                        subtypes,
+                    )?;
+                }
                 encoder.u16(*quantity_variable);
                 encoder.u16(*minimum);
                 encoder.u16(*maximum);
                 ice::encode_counter(encoder, *exact_source_counter);
+            }
+            crate::ResolutionPaymentCost::MoveSelectedCards {
+                zone,
+                owner,
+                object,
+                count,
+                destination,
+            } => {
+                encoder.u8(28);
+                encoder.u8(ability_zone_tag(*zone));
+                encoder.u8(match owner {
+                    crate::TargetOwnerRelation::Any => 1,
+                    crate::TargetOwnerRelation::SourceController => 2,
+                    crate::TargetOwnerRelation::OpponentOfSourceController => 3,
+                });
+                encoder.option(object.as_ref(), encode_selection_predicate)?;
+                encoder.u16(*count);
+                encoder.u8(ability_zone_tag(*destination));
+            }
+            crate::ResolutionPaymentCost::CostList { mana, parts } => {
+                encoder.u8(29);
+                encoder.option(mana.as_ref(), |encoder, mana| {
+                    encode_id(encoder, *mana);
+                    Ok(())
+                })?;
+                super::super::encode_vec(encoder, parts, super::super::additional_cost::encode)?;
             }
             crate::ResolutionPaymentCost::DiscardCards { count } => {
                 encoder.u8(4);
@@ -103,6 +156,11 @@ pub(in crate::artifact) fn encode_resolution_payment(
                 counter,
                 life,
             } => compound_payment::encode(encoder, *cost, *counter, *life),
+            crate::ResolutionPaymentCost::FixedPlayerCounters { counter, amount } => {
+                encoder.u8(26);
+                encoder.u8(super::super::counter_kind_tag(*counter));
+                encoder.u16(*amount);
+            }
             crate::ResolutionPaymentCost::Life { amount } => {
                 encoder.u8(7);
                 encoder.u16(*amount);
@@ -143,6 +201,9 @@ pub(in crate::artifact) fn decode_resolution_payment(
             23 => super::reflexive_payment::decode(decoder, 23)?,
             1 => crate::ResolutionPaymentCost::Fixed(decode_id(decoder)?),
             2 => crate::ResolutionPaymentCost::AnyAmount,
+            30 => crate::ResolutionPaymentCost::AnyLife {
+                optional: decoder.bool()?,
+            },
             8 => crate::ResolutionPaymentCost::SourceCounters {
                 counter: super::super::decode_counter_kind(decoder.u8()?)?,
                 amount: decode_resolution_number_expression(decoder)?,
@@ -171,6 +232,21 @@ pub(in crate::artifact) fn decode_resolution_payment(
                 maximum: decoder.u16()?,
                 exact_source_counter: None,
             },
+            27 => {
+                let mandatory = decoder.bool()?;
+                let destination = decode_ability_zone(decoder.u8()?)?;
+                let mut selection = decode_resolution_selection(decoder, true, true)?;
+                selection.object = Some(decode_selection_predicate(decoder)?);
+                crate::ResolutionPaymentCost::MoveSelectedPermanents {
+                    mandatory,
+                    destination,
+                    selection,
+                    quantity_variable: decoder.u16()?,
+                    minimum: decoder.u16()?,
+                    maximum: decoder.u16()?,
+                    exact_source_counter: None,
+                }
+            }
             tag @ (9 | 12 | 18) => crate::ResolutionPaymentCost::MoveSelectedPermanents {
                 destination: decode_ability_zone(decoder.u8()?)?,
                 selection: decode_resolution_selection(decoder, tag != 9, tag == 18)?,
@@ -183,6 +259,18 @@ pub(in crate::artifact) fn decode_resolution_payment(
             tag @ (13 | 14 | 19) => {
                 ice::decode_counter_scaled_move_selected(decoder, tag == 14, tag == 19)?
             }
+            28 => crate::ResolutionPaymentCost::MoveSelectedCards {
+                zone: decode_ability_zone(decoder.u8()?)?,
+                owner: match decoder.u8()? {
+                    1 => crate::TargetOwnerRelation::Any,
+                    2 => crate::TargetOwnerRelation::SourceController,
+                    3 => crate::TargetOwnerRelation::OpponentOfSourceController,
+                    tag => return Err(unknown("card payment owner", tag)),
+                },
+                object: decoder.option(decode_selection_predicate)?,
+                count: decoder.u16()?,
+                destination: decode_ability_zone(decoder.u8()?)?,
+            },
             4 => crate::ResolutionPaymentCost::DiscardCards {
                 count: decoder.u16()?,
             },
@@ -199,6 +287,10 @@ pub(in crate::artifact) fn decode_resolution_payment(
             },
             20 => counter_placement::decode(decoder)?,
             16 => compound_payment::decode(decoder)?,
+            26 => crate::ResolutionPaymentCost::FixedPlayerCounters {
+                counter: super::super::decode_counter_kind(decoder.u8()?)?,
+                amount: decoder.u16()?,
+            },
             7 => crate::ResolutionPaymentCost::Life {
                 amount: decoder.u16()?,
             },
@@ -211,6 +303,10 @@ pub(in crate::artifact) fn decode_resolution_payment(
                 },
             },
             10 => crate::ResolutionPaymentCost::AnteTopCardOfLibrary,
+            29 => crate::ResolutionPaymentCost::CostList {
+                mana: decoder.option(decode_id)?,
+                parts: decoder.vec(super::super::additional_cost::decode)?,
+            },
             tag => return Err(unknown("resolution payment cost", tag)),
         };
         let payer = decode_trigger_player(decoder)?;

@@ -80,6 +80,7 @@ impl<C, O, R, E, B> CombatState<C, O, R, E, B> {
             phase_owner,
             attacking_players,
             defending_players,
+            declared_defenders,
             player_attacks,
             had_attackers,
             stage,
@@ -92,6 +93,7 @@ impl<C, O, R, E, B> CombatState<C, O, R, E, B> {
             phase_owner: *phase_owner,
             attacking_players: attacking_players.clone(),
             defending_players: defending_players.clone(),
+            declared_defenders: declared_defenders.clone(),
             player_attacks: player_attacks.clone(),
             had_attackers: *had_attackers,
             stage: *stage,
@@ -122,8 +124,8 @@ impl<C, O, R, E, B> CombatState<C, O, R, E, B> {
                 })
                 .collect::<Result<_, M::Error>>()?,
             damage_step: damage_step
-                .as_ref()
-                .map(|value| map_damage::<C, O, R, E, B, M>(value, mapper))
+                .as_deref()
+                .map(|value| map_damage::<C, O, R, E, B, M>(value, mapper).map(Box::new))
                 .transpose()?,
         })
     }

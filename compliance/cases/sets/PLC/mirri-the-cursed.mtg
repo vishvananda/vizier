@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PLC.mirri-the-cursed";
+case = "Mirri attacks the turn it is cast, is blocked by a creature that blocks only flyers, and kills it with first strike before being dealt damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Mirri the Cursed"];
+covers = ["702.9b", "702.7b", "702.10b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "19d6a20b-4641-4c79-ae70-ed1ad5085472" as $card { owner = A; zone = hand; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

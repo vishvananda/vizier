@@ -8,6 +8,9 @@ tags = ["set:BNG", "Herald of Torment", "bestow", "aura", "flying", "power-tough
 covers = ["303.4", "603.2", "702.9a", "702.103a", "702.103f", "611.2a", "613.4c"];
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 1, black: 2 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }

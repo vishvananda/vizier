@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DKA.thraben-heretic";
+case = "Thraben Heretic taps to exile a creature card from a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Thraben Heretic"];
+covers = ["602.2b", "608.2c", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67247945-17b7-4cb8-ba65-d0dfec367b77" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = B; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $instant { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $creature;
+}

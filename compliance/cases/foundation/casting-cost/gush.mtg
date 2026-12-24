@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.casting_cost.gush";
+case = "Gush returns two tapped Islands instead of paying mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost", "persistence:casting-cost-gush"];
+covers = ["118.9", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "16d8ee99-8ec8-429f-9ba7-818a74b6f910" as $gush { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $one { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2 { owner = A; zone = library; }
+  mana A = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $two { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $gush hold choosing { mode_group 1 = [mode 2]; return = [$one, $two]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.mana3.sacrificed_source_counts_its_counters";
+case = "Lotus Blossom adds mana for the petal counters that it had as it was sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["605.1a", "605.3b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "32e66ea0-5f35-4df8-8d00-580403c51bb5" as $blossom { owner = A; controller = A; zone = battlefield; counters = {"petal": 2}; }
+  mana A = {};
+}
+
+actions {
+  A activate $blossom ability printed 2 producing red;
+}

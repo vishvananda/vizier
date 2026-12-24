@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.korvold-and-the-noble-thief-second";
+case = "Chapter II creates one Treasure token whose mana pays for a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Korvold and the Noble Thief"];
+covers = ["714.2b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bcae7f20-b601-4669-b3a7-c32ed0c6b9d3" as $card { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

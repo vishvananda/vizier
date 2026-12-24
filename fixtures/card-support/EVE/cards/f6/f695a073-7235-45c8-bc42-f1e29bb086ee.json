@@ -5,8 +5,16 @@
   "collector_numbers": [
     "154"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_flight.enchantment_controlled",
+    "foundation.source-pump.expires"
+  ],
+  "set_cases": [
+    "set.EVE.groundling-pouncer",
+    "set.EVE.groundling-pouncer-grounded",
+    "set.EVE.groundling-pouncer-once",
+    "set.EVE.groundling-pouncer-twice"
+  ]
 }

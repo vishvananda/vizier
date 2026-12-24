@@ -5,8 +5,14 @@
   "collector_numbers": [
     "230"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry-target-characteristics.other-creature-gains-deathtouch",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.SOC.witch-of-the-moors",
+    "set.SOC.witch-of-the-moors-nogain"
+  ]
 }

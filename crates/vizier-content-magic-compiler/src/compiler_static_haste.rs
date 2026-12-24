@@ -1,22 +1,9 @@
-use crate::{
-    AbilityAst, EffectSpec, PermanentType, StaticControllerScope, StaticPermanentSelector,
-};
-
-pub(crate) fn attack_as_though_haste_unless_entered_this_turn()
--> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticAttachedCanAttackAsThoughHaste {
-            selector: source_creature_selector(),
-            unless_entered_this_turn: true,
-        }),
-        "static.can_attack_as_though_haste_unless_entered_this_turn",
-        "combat.ignore_summoning_sickness_unless_entered_this_turn",
-    )
-}
+use crate::{PermanentType, StaticControllerScope, StaticPermanentSelector};
 
 pub(crate) fn source_creature_selector() -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![PermanentType::Creature],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -25,9 +12,10 @@ pub(crate) fn source_creature_selector() -> StaticPermanentSelector {
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: crate::StaticObjectRelation::Source,
+        predicate: None,
     }
 }

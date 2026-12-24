@@ -89,8 +89,13 @@ pub(super) fn unblocked(
         | Operation::Query { .. }
         | Operation::ResolveRegion { .. }
         | Operation::Select { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
         | Operation::CalculateCost { .. }
         | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
         | Operation::Choose { .. }
         | Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedAdd { .. }
@@ -98,6 +103,7 @@ pub(super) fn unblocked(
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }
         | Operation::ProposeEvent { .. }
         | Operation::ProposeEventWithResult { .. }
@@ -106,6 +112,13 @@ pub(super) fn unblocked(
         | Operation::NativeCall { .. }
         | Operation::ApplyAction { .. }
         | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
         | Operation::EmitRestriction { .. }
         | Operation::If { .. }
         | Operation::ForEach { .. }
@@ -186,6 +199,10 @@ fn capture_free_prefix(operations: &[Operation], protected: &[Register]) -> bool
             | Operation::ConstBool { out, .. }
             | Operation::ResolveRegion { out, .. }
             | Operation::Select { out, .. }
+            | Operation::SelectMatching { out, .. }
+            | Operation::SelectEntering { out, .. }
+            | Operation::CountMoves { out, .. }
+            | Operation::AggregateObjects { out, .. }
             | Operation::AsTarget { out, .. } => *out,
             Operation::ForEach {
                 item, operations, ..
@@ -212,6 +229,7 @@ fn capture_free_prefix(operations: &[Operation], protected: &[Register]) -> bool
             | Operation::ValidateTarget { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::Choose { .. }
             | Operation::Capture { .. }
             | Operation::CheckedSubtractFloorZero { .. }
@@ -220,6 +238,7 @@ fn capture_free_prefix(operations: &[Operation], protected: &[Register]) -> bool
             | Operation::CompareInt { .. }
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::CheckedMultiply { .. }
             | Operation::ProposeEvent { .. }
             | Operation::ProposeEventWithResult { .. }
@@ -228,6 +247,13 @@ fn capture_free_prefix(operations: &[Operation], protected: &[Register]) -> bool
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::If { .. }
             | Operation::Simultaneous { .. }

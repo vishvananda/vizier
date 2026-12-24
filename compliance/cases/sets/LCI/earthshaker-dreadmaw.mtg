@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LCI.earthshaker-dreadmaw";
+case = "Dreadmaw draws one card for each of the two other Dinosaurs of its controller, and an older Dreadmaw tramples over its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Earthshaker Dreadmaw"];
+covers = ["702.19b", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "454cbc6a-b7f0-445e-842c-5db267917a18" as $card { owner = A; zone = hand; }
+  card oracle "454cbc6a-b7f0-445e-842c-5db267917a18" as $older { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [$older] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $older];
+  A assign combat_damage from $older = [$blocker: 2, B: 4];
+}

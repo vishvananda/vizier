@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.gruff-triplets";
+case = "Gruff Triplets makes two copies and gives each its last power in counters when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Gruff Triplets"];
+covers = ["603.4", "707.2", "603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 7, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "32de1b70-f993-4423-b0ef-0762c2b4d1b1" as $card { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32de1b70-f993-4423-b0ef-0762c2b4d1b1" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $growth targeting $card;
+  A cast $murder targeting $card;
+}

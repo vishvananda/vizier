@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RAV.tidewater-minion";
+case = "The Minion loses defender and attacks, and a second Minion untaps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Tidewater Minion"];
+covers = ["702.3b", "602.2b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "80b4a9f7-008d-4979-a3df-7637fae68167" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "80b4a9f7-008d-4979-a3df-7637fae68167" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A activate $second ability printed 3 targeting $card;
+}

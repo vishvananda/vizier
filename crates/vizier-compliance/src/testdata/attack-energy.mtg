@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.energy.attack_payment";
+case = "A creature controller pays energy for the attacking creature's counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "combat", "energy", "boundary:recipient-root-order"];
+covers = ["118.12", "107.14", "508.1m"];
+
+state {
+  player A { life = 20; counters = {"energy": 3}; }
+  player B { life = 20; counters = {"energy": 2}; }
+  card oracle "30ec09e4-82bf-4a6b-b6c8-ff267447e0a9" as $grubs { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$grubs] at B;
+  checkpoint;
+  A payment auto;
+  checkpoint;
+}

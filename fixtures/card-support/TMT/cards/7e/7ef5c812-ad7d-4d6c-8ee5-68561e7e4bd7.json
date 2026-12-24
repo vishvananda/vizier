@@ -5,8 +5,15 @@
   "collector_numbers": [
     "132"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.TMT.saved-by-the-shell",
+    "set.TMT.saved-by-the-shell-own-turtle",
+    "set.TMT.saved-by-the-shell-their-turtle"
+  ]
 }

@@ -1,0 +1,11 @@
+legal;
+$food.zone = exile;
+B.life = 17;
+$grave.zone = battlefield;
+$grave.controller = A;
+$grave.power = 3;
+$grave.toughness = 1;
+$grave.colors = [black, red];
+$grave.card_types = ["Creature"];
+$grave.subtypes = ["Graveborn"];
+battlefield.objects = [$card, $grave];

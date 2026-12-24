@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.runaway-boulder";
+case = "Boulder is flashed in during the turn of the opponent and deals six damage, and a second copy is cycled for two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Runaway Boulder"];
+covers = ["702.8a", "603.6a", "120.3e", "702.29a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "57f15861-82cf-4faf-827c-9bc7f4844d2a" as $card { owner = A; zone = hand; }
+  card oracle "57f15861-82cf-4faf-827c-9bc7f4844d2a" as $cycled { owner = A; zone = hand; }
+  card oracle "7185e345-d8a1-4dd3-a071-f90f265634b4" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $big;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $cycled ability printed 3;
+}

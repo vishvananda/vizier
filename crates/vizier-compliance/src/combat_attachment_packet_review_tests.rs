@@ -422,7 +422,7 @@ fn myriad_choices_copy_keywords_and_trigger_only_on_player_combat_damage() {
         &[
             "C.life = 20;",
             "D.life = 16;",
-            "$created_token_1.name = \"Treasure\";",
+            "$created_token_1.name = \"Treasure Token\";",
             "battlefield.objects = [$blocker, $created_token_1, $triad];",
         ],
     );

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AKH.luxa-river-shrine";
+case = "The Shrine gains one life and gets its third brick counter, then gains two life on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Luxa River Shrine"];
+covers = ["602.2b", "122.1", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1eb64899-8865-48cc-bd58-529b1294ec99" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"brick": 2}; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

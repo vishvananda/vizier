@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.darwin-adaptive-mutant-small";
+case = "Fortress Crab gives Darwin a counter by its toughness and Grizzly Bears gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Darwin, Adaptive Mutant"];
+covers = ["702.100a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "4061572b-b7ff-4d06-9f71-9e66e064593d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $crab;
+  A cast $bear;
+}

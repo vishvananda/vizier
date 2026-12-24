@@ -8,7 +8,9 @@ tags = ["set:BOK", "upkeep", "life-loss"];
 covers = ["119.3", "503.1", "603.2", "608.2c", "603.4"];
 
 state {
-  mana A = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
   priority { holder = B; started_with = B; passed = []; }
   player A { life = 20; }

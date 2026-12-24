@@ -1,11 +1,15 @@
 //! Attached-land tap triggers that destroy, damage, and reattach their Aura.
 
+#[cfg(test)]
 use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, PermanentType, SourceTapCondition,
-    TargetSpecPredicate, TriggerControllerScope, TriggerEffect, TriggerEventKind, TriggerPlayer,
-    TriggerSpec, TriggerSubject,
+    AbilityAst, PermanentType, SourceTapCondition, TargetSpecPredicate, TriggerControllerScope,
+    TriggerSpec,
+};
+use crate::{
+    EffectRecipient, EffectSpec, TriggerEffect, TriggerEventKind, TriggerPlayer, TriggerSubject,
 };
 
+#[cfg(test)]
 pub(crate) fn destroy_damage_reattach(amount: i64) -> (AbilityAst, &'static str, &'static str) {
     (
         crate::ability_spec::trigger_ast(

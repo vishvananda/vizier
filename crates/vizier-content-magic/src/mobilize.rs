@@ -5,8 +5,34 @@ use crate::{
     TriggerDefinition, TriggerEventKind, TriggerSubject,
 };
 
+/// The number of a mobilize ability that prints it.
 #[must_use]
 pub fn mobilize_count(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> Option<i64> {
+    let program = mobilize_batch(catalog, ability)?;
+    let [vizier_rules::Operation::ConstInt { value: count, .. }, ..] =
+        program.operations.as_slice()
+    else {
+        return None;
+    };
+    ((0..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(count)
+        && *program == crate::mobilize_program::program(*count))
+    .then_some(*count)
+}
+
+/// Whether the ability is mobilize, with a printed number or one that its
+/// program reads.
+#[must_use]
+pub fn is_mobilize(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    mobilize_batch(catalog, ability).is_some()
+}
+
+/// The program of an ability that has the complete mobilize contract: its
+/// attack trigger, its Warrior token, its delayed sacrifice, and a program
+/// that creates the batch of attacking tokens as its only action.
+fn mobilize_batch<'a>(
+    catalog: &'a DefinitionCatalog,
+    ability: &AbilityDefinition,
+) -> Option<&'a vizier_rules::Program> {
     let expected = TriggerDefinition {
         event: TriggerEventKind::AttackersDeclared,
         additional_events: Vec::new(),
@@ -49,14 +75,7 @@ pub fn mobilize_count(catalog: &DefinitionCatalog, ability: &AbilityDefinition) 
         .programs
         .resolution
         .and_then(|id| catalog.program(id))?;
-    let [vizier_rules::Operation::ConstInt { value: count, .. }, ..] =
-        program.operations.as_slice()
-    else {
-        return None;
-    };
-    if !(0..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(count)
-        || *program != crate::mobilize_program::program(*count)
-    {
+    if !creates_one_batch(program) {
         return None;
     }
     let token = catalog.token(ability.token_definitions[0])?;
@@ -107,5 +126,21 @@ pub fn mobilize_count(catalog: &DefinitionCatalog, ability: &AbilityDefinition) 
             .resolution
             .and_then(|id| catalog.program(id))
             .is_some_and(|program| *program == crate::mobilize_program::sacrifice_program()))
-    .then_some(*count)
+    .then_some(program)
+}
+
+/// One scheduled boundary, one creation of the attacking batch at it, and no
+/// other action. The number of tokens is whatever the program reads.
+fn creates_one_batch(program: &vizier_rules::Program) -> bool {
+    use vizier_rules::{ActionKind, Operation};
+    let mut actions = program.operations.iter().filter_map(|operation| {
+        let Operation::ApplyAction { kind, .. } = operation else {
+            return None;
+        };
+        Some(*kind)
+    });
+    program.kind == vizier_rules::ProgramKind::TriggerResolution
+        && program.captures.is_empty()
+        && actions.next() == Some(ActionKind::AttackingTokenBatchWithDelayedSacrifice)
+        && actions.next().is_none()
 }

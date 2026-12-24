@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.crystal-inhuman-princess-blue";
+case = "Crystal makes blue mana for a blue enchantment and deals one damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Crystal, Inhuman Princess"];
+covers = ["605.1a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "32c14d7f-fdaa-4340-af94-1f10bf064f51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $seal;
+}

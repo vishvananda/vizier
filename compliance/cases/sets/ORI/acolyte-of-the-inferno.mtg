@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ORI.acolyte-of-the-inferno";
+case = "When a creature blocks the Acolyte it deals 2 damage to that creature before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Acolyte of the Inferno"];
+covers = ["509.3d", "603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "35bf67e0-8141-4664-b762-2c613353e1eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16dfd80a-9847-45b8-954f-2af9b7cfa21d" as $egg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$egg -> $card];
+  A pass priority;
+  B pass priority;
+}

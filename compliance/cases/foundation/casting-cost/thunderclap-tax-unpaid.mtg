@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.casting_cost.thunderclap_tax_unpaid";
+case = "Sacrificing a Mountain does not pay a cost increase on Thunderclap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:2", "casting", "alternative-cost"];
+covers = ["118.9d", "601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "02f5ceb4-8b9c-4107-972b-6eec365c4a6c" as $clap { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A cast $clap choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; sacrifice = $land; };
+}

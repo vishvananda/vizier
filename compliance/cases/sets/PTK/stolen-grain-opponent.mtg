@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PTK.stolen-grain-opponent";
+case = "Stolen Grain may target an opponent and not its caster (opponent)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PTK", "Stolen Grain"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  card oracle "dc17836d-8edf-44bd-a9ee-346d6af25dbf" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting B;
+}

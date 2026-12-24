@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLB.castle-locthwain-their-land";
+case = "A Swamp of the opponent does not let Castle Locthwain enter untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Castle Locthwain"];
+covers = ["614.1c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be811e70-aaaa-41f3-bf9e-5d3f9f719b49" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.druid-of-the-spade-on";
+case = "A token gives the Druid exactly two more power and no toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Druid of the Spade"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  card oracle "9740ce6d-ef6b-4d70-839a-8bd5e0e1e0a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1;
+  A attack [$card] at B;
+}

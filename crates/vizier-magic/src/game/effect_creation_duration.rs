@@ -87,6 +87,9 @@ pub(super) fn effect_duration<'a>(
             step: match step {
                 vizier_rules::DurationStep::Upkeep => crate::state::StepKind::Upkeep,
                 vizier_rules::DurationStep::Cleanup => crate::state::StepKind::Cleanup,
+                vizier_rules::DurationStep::End => crate::state::StepKind::End,
+                // A draw deadline is the end of the upkeep (`boundary`).
+                vizier_rules::DurationStep::UpkeepEnd => crate::state::StepKind::Draw,
             },
             created_during: engine.active_flow().turn.turn,
         },
@@ -99,7 +102,58 @@ pub(super) fn effect_duration<'a>(
             created_during: engine.active_flow().turn.turn,
         },
         vizier_rules::DurationKind::Permanent => Duration::Permanent,
+        // Only a creation with captures can name the player
+        // (`requested_duration`). Every other path gets a spent duration,
+        // which validation rejects.
+        vizier_rules::DurationKind::DuringNextTurn { .. } => {
+            Duration::Uses(crate::state::GameInt::ZERO)
+        }
     }
+}
+
+/// The duration of an effect that keeps no duration conditions of its own: a
+/// rule or a permission. "While you control it" is then part of the duration.
+pub(super) fn query_duration<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    duration: vizier_rules::DurationKind,
+    source: &ObjectReference,
+    controller: PlayerId,
+) -> Duration {
+    if is_source_control(&duration) {
+        return match source {
+            ObjectReference::Live(_) => Duration::WhileSourceControlled(source.clone()),
+            ObjectReference::LastKnown(_) => Duration::Uses(crate::state::GameInt::ZERO),
+        };
+    }
+    effect_duration(engine, duration, source, controller)
+}
+
+pub(super) fn is_source_control(duration: &vizier_rules::DurationKind) -> bool {
+    matches!(duration, vizier_rules::DurationKind::WhileConditions(conditions)
+    if matches!(conditions.as_slice(), [vizier_rules::DurationCondition::ObjectControlledBy {
+        object: vizier_rules::DurationObject::Source,
+        player: vizier_rules::DurationPlayer::EffectController,
+    }]))
+}
+
+/// Whether every condition reads the affected object, so that the interval
+/// belongs to that object and the source may leave first.
+fn reads_only_affected(conditions: &[vizier_rules::DurationCondition]) -> bool {
+    !conditions.is_empty()
+        && conditions.iter().all(|condition| {
+            matches!(
+                condition,
+                vizier_rules::DurationCondition::ObjectHasCounter {
+                    object: vizier_rules::DurationObject::Affected,
+                    ..
+                } | vizier_rules::DurationCondition::ObjectIsTapped {
+                    object: vizier_rules::DurationObject::Affected
+                } | vizier_rules::DurationCondition::ObjectInState {
+                    object: vizier_rules::DurationObject::Affected,
+                    ..
+                }
+            )
+        })
 }
 
 #[cfg(test)]

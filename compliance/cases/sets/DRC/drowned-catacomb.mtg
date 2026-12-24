@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DRC.drowned-catacomb";
+case = "With a Island the land enters untapped and pays a B spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRC", "Drowned Catacomb"];
+covers = ["614.1d", "614.12", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "819fc966-434e-470f-91e9-a38df974ad17" as $card { owner = A; zone = hand; }
+  card oracle "9d8c39f2-ddb5-4b79-861a-e1e25f447c29" as $spell { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $basic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A cast $spell;
+}

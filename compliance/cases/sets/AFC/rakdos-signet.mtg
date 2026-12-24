@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFC.rakdos-signet";
+case = "Rakdos Signet pays one mana and taps for {B}{R}, which pays for what needs those colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Rakdos Signet"];
+covers = ["605.1a", "605.3b", "106.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "3adb7681-977f-4a32-9ec8-51481b958268" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ritual;
+  A cast $shock targeting B;
+}

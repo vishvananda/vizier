@@ -83,7 +83,6 @@ pub(crate) fn assigned_aura_cards_compile_and_render_from_oracle_text() {
 
 #[cfg(test)]
 pub(crate) fn assert_aura_damage_destroy_contracts() {
-    crate::compiler_triggers::attached_combat_sacrifice_destroy::tests::optional_aura_sacrifice_gates_destroy_of_the_named_target_type();
     crate::compiler_triggers::attached_entry_sacrifice::tests::target_player_chooses_a_creature_other_than_the_enchanted_creature();
     crate::compiler_triggers::attached_upkeep_counter_power_destroy::tests::attached_upkeep_counter_threshold_damages_power_then_prevents_regeneration();
 }

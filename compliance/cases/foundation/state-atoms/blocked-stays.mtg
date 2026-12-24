@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.state_atoms.blocked_stays";
+case = "Tattermunge Witch pumps a creature that stays blocked after its blocker leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "state-atoms"];
+covers = ["509.1h", "702.19b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b1696989-7f00-41ec-82a4-fd10aed7a7f9" as $witch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $unblocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp3 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$blocked, $unblocked] at B hold;
+  B block [$blocker -> $blocked];
+  A pass priority;
+  B cast $murder hold choosing { target_group 1 = [$blocker]; };
+  B pass priority;
+  A pass priority;
+  A activate $witch ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

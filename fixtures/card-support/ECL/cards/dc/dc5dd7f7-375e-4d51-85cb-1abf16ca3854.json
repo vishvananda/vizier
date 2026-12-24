@@ -6,8 +6,16 @@
     "222",
     "294"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.source-pump.hybrid-wall",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.ECL.emptiness",
+    "set.ECL.emptiness-black",
+    "set.ECL.emptiness-mana-value-four",
+    "set.ECL.emptiness-mana-value-three"
+  ]
 }

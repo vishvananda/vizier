@@ -1,27 +1,10 @@
 //! Rebound's printed keyword lowers to a delayed, optional free-cast action.
 
-use crate::{
-    AbilityAst, AbilityZone, EffectSpec, SourceTapCondition, TriggerControllerScope, TriggerStep,
-};
+use crate::EffectSpec;
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
 };
-
-pub(super) fn rebound() -> (AbilityAst, &'static str, &'static str) {
-    let mut ast = crate::ability_spec::step_trigger_ast(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-        EffectSpec::ReboundChoice,
-    );
-    // This definition supplies the delayed trigger's program. It is armed only
-    // by a successfully resolving spell, never by ordinary step observation.
-    if let AbilityAst::TriggeredEffects { active_zones, .. } = &mut ast {
-        *active_zones = vec![AbilityZone::Stack];
-    }
-    (ast, "keyword.rebound", "casting.rebound")
-}
 
 pub(super) fn remove_lowered_keyword(
     card: &mut crate::source::NormalizedCard,

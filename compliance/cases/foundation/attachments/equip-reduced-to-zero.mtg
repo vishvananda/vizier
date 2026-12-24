@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.attachments.equip_reduced_to_zero";
+case = "A cost reduction for equip abilities applies to an equip ability with a quality";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-equip-reduced-to-zero"];
+covers = ["118.7", "601.2f", "602.2b", "702.6c"];
+
+state {
+  mana A = {};
+  card oracle "bfe06fb5-83b5-4212-86f8-947dfba15b26" as $lance { owner = A; controller = A; zone = battlefield; }
+  card oracle "8de50bda-1ef6-4ccf-9efc-fab10b7eb2e5" as $champion { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $lance ability printed 2 targeting $champion hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

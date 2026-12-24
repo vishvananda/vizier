@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLE.frantic-confrontation";
+case = "With X = 3 the 1/1 deals first-strike damage that destroys its blocker before it is hit, and tramples the rest over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Frantic Confrontation"];
+covers = ["702.7b", "702.19b", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "a866cc05-69b0-45f2-8829-b6ef08193ed1" as $card { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$target]; variable x = 3; };
+  A attack [$target] at B hold;
+  B block [$blocker -> $target];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $target = [$blocker: 2, B: 2];
+}

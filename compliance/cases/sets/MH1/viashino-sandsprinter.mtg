@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH1.viashino-sandsprinter";
+case = "Sandsprinter attacks at once and tramples, returns to hand at the end step, and a second copy is cycled for one red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Viashino Sandsprinter"];
+covers = ["702.10b", "702.19b", "513.1a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 1 };
+  mana B = {};
+  card oracle "6560517d-41c0-4c9c-b9d5-3ecfcb2b99fd" as $card { owner = A; zone = hand; }
+  card oracle "6560517d-41c0-4c9c-b9d5-3ecfcb2b99fd" as $second { owner = A; zone = hand; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $drawn; }
+}
+
+actions {
+  A cast $card;
+  A activate $second ability printed 3;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

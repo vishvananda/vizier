@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JUD.balthor-the-defiled";
+case = "Minions of both players get +1/+1 and Balthor and a Bear do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Balthor the Defiled"];
+covers = ["611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dfd8e6c2-e425-41fa-af55-985271f771b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d93f82ce-0eed-45cc-a7b1-50fd4cbb6152" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d93f82ce-0eed-45cc-a7b1-50fd4cbb6152" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [] at B;
+}

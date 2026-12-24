@@ -158,25 +158,4 @@ pub(super) fn replace_land_subtypes(
     current.keywords.clear();
 }
 
-/// Basic-land replacement removes the source's own rules text in layer 4.
-pub(crate) fn removes_abilities_in_type_layer(
-    operation: &vizier_content_magic::StaticOperation,
-) -> bool {
-    use vizier_content_magic::{CardTypeChangeMode, PermanentType, StaticOperation};
-    match operation {
-        StaticOperation::SetBasicLandType(_)
-        | StaticOperation::SetNonbasicLandType(_)
-        | StaticOperation::SetAttachedChosenBasicLandType => true,
-        StaticOperation::ChangeSelectedCardTypes {
-            card_types,
-            subtype: Some(subtype),
-            type_change: CardTypeChangeMode::Replace,
-        } => {
-            card_types.contains(&Some(PermanentType::Land))
-                && BasicLandType::ALL
-                    .into_iter()
-                    .any(|land| land.oracle_name() == *subtype)
-        }
-        _ => false,
-    }
-}
+pub(crate) use vizier_content_magic::removes_abilities_in_type_layer;

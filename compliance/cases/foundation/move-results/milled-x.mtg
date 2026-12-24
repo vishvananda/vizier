@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.move_results.milled_x";
+case = "Liliana's Indignation counts the creature cards that it milled for X and no older graveyard card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "move-results"];
+covers = ["107.3a", "608.2h", "701.17a", "701.17c"];
+
+state {
+  card oracle "c724dd2e-c62d-4a20-a1b9-54264d0b811a" as $spell { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $older { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first;
+  }
+  mana A = { black: 1, colorless: 3 };
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 3; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.scenario_faults2.land_death_returns_graveyard_card";
+case = "A land put into a graveyard triggers Centaur Vinecrasher in its owner graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["113.6m", "603.2", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "90629e9c-83c0-4eca-b4ed-d0494ded6704" as $vine { owner = A; zone = graveyard; }
+  card oracle "6e880df6-fc00-43d2-a9c8-f575f40b78c6" as $rain { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $rain targeting $forest;
+  A payment auto;
+}

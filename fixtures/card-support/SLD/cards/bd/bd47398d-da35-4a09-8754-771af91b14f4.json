@@ -5,8 +5,17 @@
   "collector_numbers": [
     "650"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell"
+  ],
+  "set_cases": [
+    "set.CMM.manaweft-sliver",
+    "set.CMM.manaweft-sliver-colors",
+    "set.CMM.manaweft-sliver-nonsliver",
+    "set.CMM.manaweft-sliver-nonsliver-legal",
+    "set.CMM.manaweft-sliver-opponent",
+    "set.CMM.manaweft-sliver-opponent-legal"
+  ]
 }

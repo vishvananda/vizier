@@ -10,7 +10,8 @@ covers = ["303.4", "602.2b", "608.2c", "115.1a", "120.3"];
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { blue: 1, colorless: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Ajani's Sunstriker" as $enchanted { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Hermetic Study" as $aura { owner = A; controller = A; zone = hand; }
 }

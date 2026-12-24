@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.PIP.cathedral-acolyte";
+case = "The new creature gets a counter and ward one; creatures without a counter and opposing creatures have no ward";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Cathedral Acolyte"];
+covers = ["602.2b", "702.21a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 };
+  mana B = { red: 3, colorless: 1 };
+  card oracle "85fa4ed3-14e3-4eb0-b31b-62e2088321d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A activate $card ability printed 2 targeting $bear;
+  A cast $ashock targeting $theirs;
+  A pass priority;
+  B cast $s3 targeting $other;
+  A pass priority;
+  B cast $s1 targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

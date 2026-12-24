@@ -1,5 +1,15 @@
+/// A union of card types or one exact subtype, with no implied card type.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GraveyardCardFilter {
+    Types(Vec<vizier_content_magic::RegionCardType>),
+    Subtype(String),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum EffectCondition {
+    /// A read-only program over the source and its controller, for a static
+    /// ability whose condition no other form states.
+    Program(Box<vizier_rules::Program>),
     SourceCountAtLeast {
         count: crate::CharacteristicCount,
         minimum: u32,
@@ -20,10 +30,19 @@ pub enum EffectCondition {
     SourceControllerHasEnduringStory,
     SourceControllerHandEmpty,
     SourceControllerHandSizeAtLeast(u32),
+    /// The source has a live Equipment attached to it.
+    SourceEquipped,
     SourcePowerAtLeast(i64),
     SourceControllerLifeAtMost(i64),
     SourceControllerControlsOwnCommander,
     SourceControllerGainedLifeThisTurn,
+    /// Positive threshold on the current controller’s actual draws.
+    SourceControllerCardsDrawnThisTurnAtLeast(u32),
+    /// Positive threshold on the current controller's spells at cast time.
+    SourceControllerSpellsCastThisTurnAtLeast(
+        Option<vizier_content_magic::SpellCastQualifier>,
+        u32,
+    ),
     Not(Box<Self>),
     AbilityActivationsThisTurnAtLeast(u32),
     ObjectAttackedThisTurn,
@@ -87,6 +106,10 @@ pub enum EffectCondition {
     /// Permanent cards (CR 110.4a), counted once each in the controller's graveyard.
     SourceControllerGraveyardPermanentCardCountAtLeast(u32),
     SourceControllerGraveyardCardCountAtLeast(u32),
+    SourceControllerGraveyardFilteredCountAtLeast {
+        filter: super::GraveyardCardFilter,
+        minimum: u32,
+    },
     SourceCounterCountAfterChangeAtLeast {
         counter: super::CounterKind,
         change: i64,
@@ -131,9 +154,12 @@ impl EffectCondition {
                 | Self::SourceControllerHasEnduringStory
                 | Self::SourceControllerCelebration
                 | Self::SourceControllerHandEmpty
+                | Self::SourceEquipped
                 | Self::SourceControllerLifeAtMost(_)
                 | Self::SourceControllerControlsOwnCommander
                 | Self::SourceControllerGainedLifeThisTurn
+                | Self::SourceControllerCardsDrawnThisTurnAtLeast(_)
+                | Self::SourceControllerSpellsCastThisTurnAtLeast(_, _)
                 | Self::SourceControllerControlsSnowLand
                 | Self::SourceControllerGraveyardCardTypesAtLeast(_)
                 | Self::AttachedObjectIsBasicLand(_)
@@ -146,14 +172,37 @@ impl EffectCondition {
                 | Self::SourceCounterCountAtLeast { .. }
                 | Self::SourceControllerGraveyardPermanentCardCountAtLeast(_)
                 | Self::SourceControllerGraveyardCardCountAtLeast(_)
+                | Self::SourceControllerGraveyardFilteredCountAtLeast { .. }
         )
+    }
+
+    pub(crate) fn graveyard_card_types(&self) -> &[vizier_content_magic::RegionCardType] {
+        match self.unnegated() {
+            Self::SourceControllerGraveyardFilteredCountAtLeast {
+                filter: super::GraveyardCardFilter::Types(types),
+                ..
+            } => types,
+            _ => &[],
+        }
     }
 
     pub(crate) fn referenced_subtype(&self) -> Option<&str> {
         match self.unnegated() {
-            Self::ResolutionObjectHasSubtype(subtype)
+            Self::SourceControllerGraveyardFilteredCountAtLeast {
+                filter: super::GraveyardCardFilter::Subtype(subtype),
+                ..
+            }
+            | Self::ResolutionObjectHasSubtype(subtype)
             | Self::AdditionalCostObjectHasPermanentSubtype(subtype) => Some(subtype),
             _ => None,
+        }
+    }
+
+    pub(crate) fn program(&self) -> Option<&vizier_rules::Program> {
+        if let Self::Program(program) = self.unnegated() {
+            Some(program)
+        } else {
+            None
         }
     }
 

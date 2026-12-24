@@ -2,7 +2,7 @@
 
 use super::super::{EngineFault, evaluator::RuntimeValue, query::RulesQuery};
 use crate::state::ObjectReference;
-use vizier_content_magic::TriggerDefinition;
+use vizier_content_magic::{EventRole, TriggerDefinition, event_parameter};
 use vizier_core::PlayerId;
 use vizier_rules::{Program, ValueType};
 
@@ -35,11 +35,67 @@ pub(super) fn for_program(
         return Ok(matches!(donor, ObjectReference::LastKnown(_))
             .then(|| vec![RuntimeValue::Object(donor.clone())]));
     }
+    if vizier_content_magic::reads_event_values(program) {
+        return by_role(query, source, controller, program, captured);
+    }
+    // A cast trigger keeps the mana spent on the spell (rule 601.2h), so both
+    // checks of an intervening "if" read it. A source that left is read as it
+    // last existed (rules 603.4 and 608.2h). The program names the source if it
+    // reads it, then the controller, then the payment.
+    if trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
+        && trigger.subject != vizier_content_magic::TriggerSubject::AttachedObject
+        && source_controller_payment(&program.parameters)
+    {
+        // A body that names the caster stores that player first.
+        let values = match captured {
+            [crate::state::TypedValue::Player(_), rest @ ..] => rest,
+            all => all,
+        };
+        let [
+            crate::state::TypedValue::Object(_),
+            crate::state::TypedValue::Integer(paid),
+        ] = values
+        else {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        };
+        if query.reference_object(source).is_none() {
+            return Ok(None);
+        }
+        return program
+            .parameters
+            .iter()
+            .map(|parameter| {
+                if parameter.value_type == ValueType::Object {
+                    Some(RuntimeValue::Object(source.clone()))
+                } else if parameter.value_type == ValueType::Player {
+                    Some(RuntimeValue::Player(controller))
+                } else {
+                    (parameter.value_type == ValueType::Int).then(|| RuntimeValue::Int(paid.get()))
+                }
+            })
+            .collect::<Option<Vec<_>>>()
+            .map(Some)
+            .ok_or(EngineFault::TriggerConditionProgramUnhandled);
+    }
     // A condition on the captured controller has no dependency on its source
     // surviving. Two-object contracts retain both live and last-known references;
     // the remaining object-dependent contracts require a live subject.
     if matches!(program.parameters.as_slice(), [player] if player.value_type == ValueType::Player) {
         return Ok(Some(vec![RuntimeValue::Player(controller)]));
+    }
+    // The step boundary supplies its active player, and the trigger
+    // retains that same player until its ability resolves.
+    if trigger.event == vizier_content_magic::TriggerEventKind::StepOrPhase
+        && matches!(program.parameters.as_slice(), [controller, active]
+            if controller.value_type == ValueType::Player && active.value_type == ValueType::Player)
+    {
+        let [crate::state::TypedValue::Player(active), ..] = captured else {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        };
+        return Ok(Some(vec![
+            RuntimeValue::Player(controller),
+            RuntimeValue::Player(*active),
+        ]));
     }
     if matches!(program.parameters.as_slice(), [source, observed]
         if source.value_type == ValueType::Object && observed.value_type == ValueType::Object)
@@ -54,6 +110,34 @@ pub(super) fn for_program(
             RuntimeValue::Object(source.clone()),
             RuntimeValue::Object(observed.clone()),
         ]));
+    }
+    // A two-parameter source condition may compare another permanent's
+    // identity with the source. If it has left, its last-known reference
+    // still identifies that incarnation (rules 400.7 and 608.2h).
+    if trigger.subject == vizier_content_magic::TriggerSubject::Source
+        && matches!(source, ObjectReference::LastKnown(_))
+        && matches!(program.parameters.as_slice(), [object, player]
+            if object.value_type == ValueType::Object && player.value_type == ValueType::Player)
+    {
+        return Ok(query.reference_object(source).map(|_| {
+            vec![
+                RuntimeValue::Object(source.clone()),
+                RuntimeValue::Player(controller),
+            ]
+        }));
+    }
+    // A test on the source's characteristics reads its last-known
+    // information after it leaves, for any event (rules 113.7a and 608.2h).
+    if trigger.subject != vizier_content_magic::TriggerSubject::AttachedObject
+        && matches!(source, ObjectReference::LastKnown(_))
+        && vizier_content_magic::tests_source_object(program)
+    {
+        return Ok(query.reference_object(source).map(|_| {
+            vec![
+                RuntimeValue::Object(source.clone()),
+                RuntimeValue::Player(controller),
+            ]
+        }));
     }
     // Attachment conditions use the same current-or-last-known Aura relation
     // as resolution effects. A source departure does not erase its ability.
@@ -149,6 +233,8 @@ pub(super) fn for_program(
                 RuntimeValue::Player(controller),
             ]
         }
+        // A condition that reads only the turn or the game takes no operand.
+        [] => Vec::new(),
         [object] if object.value_type == vizier_rules::ValueType::Object => {
             vec![RuntimeValue::Object(ObjectReference::Live(
                 condition_object,
@@ -158,3 +244,101 @@ pub(super) fn for_program(
     };
     Ok(Some(parameters))
 }
+
+/// A condition that names the object or the player of the event takes it by
+/// role, as a resolving program does (rule 603.4). The source and that object
+/// are each given as their current or last known information (rule 608.2h).
+/// `None` is information that no longer exists. The work is linear in the
+/// parameters and the stored values.
+fn by_role(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+    controller: PlayerId,
+    program: &Program,
+    captured: &[crate::state::TypedValue],
+) -> Result<Option<Vec<RuntimeValue>>, EngineFault> {
+    // A watched dealer has no binding here.
+    if program.captures.iter().any(|capture| {
+        capture.tag != EventRole::Object.capture_tag()
+            && capture.tag != EventRole::Player.capture_tag()
+            && capture.tag != EventRole::Amount.capture_tag()
+    }) {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    let event_object = event_parameter(program, EventRole::Object);
+    let event_player = event_parameter(program, EventRole::Player);
+    let event_amount = event_parameter(program, EventRole::Amount);
+    if event_object.is_none() && event_player.is_none() && event_amount.is_none() {
+        return Err(EngineFault::TriggerConditionProgramUnhandled);
+    }
+    let mut values = Vec::with_capacity(program.parameters.len());
+    for parameter in &program.parameters {
+        let value = if Some(*parameter) == event_object {
+            let observed = captured
+                .iter()
+                .find_map(|value| {
+                    if let crate::state::TypedValue::Object(object) = value {
+                        Some(object)
+                    } else {
+                        None
+                    }
+                })
+                .ok_or(EngineFault::TriggerConditionProgramUnhandled)?;
+            query
+                .information_reference(observed)
+                .map(RuntimeValue::Object)
+        } else if Some(*parameter) == event_player {
+            let player = captured
+                .iter()
+                .find_map(|value| {
+                    if let crate::state::TypedValue::Player(player) = value {
+                        Some(*player)
+                    } else {
+                        None
+                    }
+                })
+                .ok_or(EngineFault::TriggerConditionProgramUnhandled)?;
+            Some(RuntimeValue::Player(player))
+        } else if Some(*parameter) == event_amount {
+            let amount = captured
+                .iter()
+                .find_map(|value| {
+                    if let crate::state::TypedValue::Integer(amount) = value {
+                        Some(amount.get())
+                    } else {
+                        None
+                    }
+                })
+                .ok_or(EngineFault::TriggerConditionProgramUnhandled)?;
+            Some(RuntimeValue::Int(amount))
+        } else if parameter.value_type == ValueType::Object {
+            query
+                .information_reference(source)
+                .map(RuntimeValue::Object)
+        } else if parameter.value_type == ValueType::Player {
+            Some(RuntimeValue::Player(controller))
+        } else {
+            return Err(EngineFault::TriggerConditionProgramUnhandled);
+        };
+        let Some(value) = value else {
+            return Ok(None);
+        };
+        values.push(value);
+    }
+    Ok(Some(values))
+}
+
+/// Whether the parameters are an optional source, the controller and the mana
+/// spent on the triggering spell.
+fn source_controller_payment(parameters: &[vizier_rules::Register]) -> bool {
+    let rest = match parameters {
+        [source, rest @ ..] if source.value_type == ValueType::Object => rest,
+        all => all,
+    };
+    matches!(rest, [controller, paid]
+        if controller.value_type == ValueType::Player && paid.value_type == ValueType::Int)
+}
+
+#[cfg(test)]
+#[path = "trigger_condition_parameters_tests.rs"]
+mod tests;

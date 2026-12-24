@@ -1,0 +1,94 @@
+//! The rule of a static ability about how often abilities trigger.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use super::{ArtifactError, Decoder, Encoder, decode_id, encode_id, unknown};
+use crate::{
+    TargetPredicateInput, TriggerCause, TriggerCauseEvent, TriggerRuleDefinition,
+    TriggerRuleEffect, TriggerRuleFilter,
+};
+
+pub(super) fn encode(
+    encoder: &mut Encoder,
+    rule: &TriggerRuleDefinition,
+) -> Result<(), ArtifactError> {
+    encoder.u8(match rule.effect {
+        TriggerRuleEffect::AdditionalTime => 1,
+        TriggerRuleEffect::DoesNotTrigger => 2,
+    });
+    encoder.option(rule.abilities.as_ref(), encode_filter)?;
+    encoder.option(rule.cause.as_ref(), |encoder, cause| {
+        encoder.u8(match cause.event {
+            TriggerCauseEvent::Enters => 1,
+            TriggerCauseEvent::Dies => 2,
+            TriggerCauseEvent::LeavesBattlefield => 3,
+            TriggerCauseEvent::Attacks => 4,
+        });
+        encoder.option(cause.object.as_ref(), encode_filter)
+    })
+}
+
+pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerRuleDefinition, ArtifactError> {
+    let effect = match decoder.u8()? {
+        1 => TriggerRuleEffect::AdditionalTime,
+        2 => TriggerRuleEffect::DoesNotTrigger,
+        tag => return Err(unknown("trigger rule effect", tag)),
+    };
+    let abilities = decoder.option(decode_filter)?;
+    let cause = decoder.option(|decoder| {
+        let event = match decoder.u8()? {
+            1 => TriggerCauseEvent::Enters,
+            2 => TriggerCauseEvent::Dies,
+            3 => TriggerCauseEvent::LeavesBattlefield,
+            4 => TriggerCauseEvent::Attacks,
+            tag => return Err(unknown("trigger cause event", tag)),
+        };
+        Ok(TriggerCause {
+            event,
+            object: decoder.option(decode_filter)?,
+        })
+    })?;
+    Ok(TriggerRuleDefinition {
+        abilities,
+        cause,
+        effect,
+    })
+}
+
+fn encode_filter(encoder: &mut Encoder, filter: &TriggerRuleFilter) -> Result<(), ArtifactError> {
+    vizier_content_codec::encode_predicate(encoder, &filter.predicate)?;
+    encoder.len(filter.inputs.len())?;
+    for input in &filter.inputs {
+        match input {
+            TargetPredicateInput::Controller => encoder.u8(1),
+            TargetPredicateInput::Subtype(subtype) => {
+                encoder.u8(2);
+                encode_id(encoder, *subtype);
+            }
+            TargetPredicateInput::Source => encoder.u8(3),
+            // A rule about triggered abilities reads no computed value.
+            TargetPredicateInput::ChosenX
+            | TargetPredicateInput::Counted { .. }
+            | TargetPredicateInput::EventPlayer
+            | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::DefendingPlayer
+            | TargetPredicateInput::ActivePlayer
+            | TargetPredicateInput::EventObject(_)
+            | TargetPredicateInput::EventAmount => {
+                return Err(ArtifactError::InvalidReference);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn decode_filter(decoder: &mut Decoder<'_>) -> Result<TriggerRuleFilter, ArtifactError> {
+    Ok(TriggerRuleFilter {
+        predicate: vizier_content_codec::decode_predicate(decoder)?,
+        inputs: decoder.vec(|decoder| match decoder.u8()? {
+            1 => Ok(TargetPredicateInput::Controller),
+            2 => Ok(TargetPredicateInput::Subtype(decode_id(decoder)?)),
+            3 => Ok(TargetPredicateInput::Source),
+            tag => Err(unknown("trigger rule input", tag)),
+        })?,
+    })
+}

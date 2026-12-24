@@ -6,7 +6,7 @@ use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
-use super::mana::{ManaSpendKind, spend_mana};
+use super::mana::{ManaSpendKind, SpendTraits, spend_mana};
 use super::payment::ManaSourcePaymentPlan;
 use super::{
     AbilityActivation, CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
@@ -49,6 +49,18 @@ pub(super) fn ability_face_down_tag(
 
 pub(super) fn is_morph_ability(engine: &MagicEngine, ability: &AbilityDefinition) -> bool {
     ability_face_down_tag(&engine.pack, ability).is_some()
+}
+
+/// The printed morph special action: its program does nothing, and its cost
+/// is any list of payment components (rule 702.37e).
+pub(super) fn is_printed_morph(pack: &crate::CardPack, ability: &AbilityDefinition) -> bool {
+    pack.catalog().registries.mechanics.id_for("morph") == Some(ability.mechanic)
+        && ability.activation.is_some()
+        && ability
+            .programs
+            .resolution
+            .and_then(|program| pack.catalog().program(program))
+            .is_some_and(|program| program.operations == [vizier_rules::Operation::Return])
 }
 
 pub(super) fn face_down_tag(engine: &MagicEngine, object: ObjectId) -> RuleTag {
@@ -134,10 +146,13 @@ pub(super) fn valid_cast_cursor(engine: &MagicEngine, cursor: &InFlightAction) -
 pub(super) fn cast_allowed(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
     !super::airbend::can_cast(engine, object, player)
         && engine.can_play_card_from_hand_or_exile(object, player)
-        && (engine.sorcery_timing(player)
-            || super::rule_query_effect::cast_spells_as_flash(engine, player))
+        && (engine.sorcery_timing(player) || engine.face_down_flash_permitted(player, object))
         && engine.card_definition(object).is_some_and(|definition| {
-            engine.card_casting_restrictions_allow(player, definition)
+            engine.casting_restrictions_allow_any_face(player, definition)
+                && engine
+                    .described_face_down_allowed(player, Some(object))
+                    .ok()
+                    == Some(true)
                 && engine.original_expansion_action_allowed(definition).ok() == Some(true)
         })
 }
@@ -147,7 +162,8 @@ pub(super) fn cast_requirements() -> Vec<ManaRequirement> {
 }
 
 pub(super) fn cast_spend_kind(engine: &MagicEngine, object: ObjectId) -> ManaSpendKind {
-    ManaSpendKind::SpellWithObject(
+    // A face-down spell is a colorless creature with no other types (708.2a).
+    let mut traits = SpendTraits::from(
         engine
             .pack
             .catalog()
@@ -155,9 +171,22 @@ pub(super) fn cast_spend_kind(engine: &MagicEngine, object: ObjectId) -> ManaSpe
             .card_types
             .id_for("Creature")
             .into_iter()
-            .collect(),
-        object,
-    )
+            .collect::<Vec<_>>(),
+    );
+    traits.colors = Some(vizier_content_magic::ColorSet::default());
+    // It has mana value zero and no abilities (708.2a).
+    traits.spell = super::mana::SpellFacts {
+        mana_value: Some(0),
+        variable_cost: false,
+        x_open: false,
+        without_abilities: true,
+        commander: engine.is_payers_commander(object),
+    };
+    engine.set_cast_facts(&mut traits, object, None);
+    traits
+        .subject
+        .set(vizier_content_magic::ManaSpendSubjectFact::FaceDown, true);
+    ManaSpendKind::SpellWithObject(traits, object)
 }
 
 pub(super) fn cast_face_down(
@@ -180,8 +209,12 @@ pub(super) fn cast_face_down(
         return rejected(CommandRejection::UnknownAbility);
     };
     if !(engine.sorcery_timing(meta.player)
-        || super::rule_query_effect::cast_spells_as_flash(engine, meta.player))
-        || !engine.card_casting_restrictions_allow(meta.player, definition)
+        || engine.face_down_flash_permitted(meta.player, object))
+        || !engine.casting_restrictions_allow_any_face(meta.player, definition)
+        || engine
+            .described_face_down_allowed(meta.player, Some(object))
+            .ok()
+            != Some(true)
     {
         return rejected(CommandRejection::CastTimingRestriction);
     }
@@ -199,9 +232,15 @@ pub(super) fn cast_face_down(
         .expect("priority player")
         .mana
         .clone();
+    // An effect that waits for this spell can change its cost (rule 601.2f).
+    let Some(requirements) =
+        super::spell_change::face_down_requirements(engine, meta.player, object)
+    else {
+        return rejected(CommandRejection::CannotPay);
+    };
     if let Some(payment) = spend_mana(
         &before_mana,
-        &cast_requirements(),
+        &requirements,
         &cast_spend_kind(engine, object),
         &engine.mana_spend_permissions_for_subject(meta.player, subject),
         engine.unlimited_mana_for(meta.player),
@@ -265,9 +304,13 @@ pub(super) fn finish_paid_cast(
         Ok(permissions) => permissions,
         Err(error) => return faulted(error),
     };
+    let Some(requirements) = super::spell_change::face_down_requirements(engine, player, object)
+    else {
+        return rejected(CommandRejection::CannotPay);
+    };
     let Some(payment) = spend_mana(
         &mana,
-        &cast_requirements(),
+        &requirements,
         &cast_spend_kind(engine, object),
         &permissions,
         engine.unlimited_mana_for(player),
@@ -301,6 +344,7 @@ pub(super) fn stack_entry(
     player: PlayerId,
     object: ObjectId,
     face_down_tag: RuleTag,
+    requirements: Vec<ManaRequirement>,
     payment: PaymentRecord,
 ) -> Result<(MagicEventKind, ZoneChangeRequest), EngineFault> {
     let entry = state
@@ -325,7 +369,7 @@ pub(super) fn stack_entry(
         cast_via: CastMethod::Alternative(face_down_tag),
         program: super::query_spell_program::CORE_SPELL_PROGRAM,
         choices: StackChoices::default(),
-        cost: LockedCost::spell(cast_requirements(), 0),
+        cost: LockedCost::spell(requirements, 0),
         payment,
         cast_event: state.next_event,
     }));
@@ -348,7 +392,20 @@ fn commit_cast(
     payment: PaymentRecord,
 ) -> MagicOutcome {
     let tag = face_down_tag(engine, object);
-    let (face, request) = match stack_entry(&engine.state, meta.player, object, tag, payment) {
+    let Some(requirements) =
+        super::spell_change::face_down_requirements(engine, meta.player, object)
+    else {
+        return faulted(EngineFault::ProgramEvaluation);
+    };
+    let entry = stack_entry(
+        &engine.state,
+        meta.player,
+        object,
+        tag,
+        requirements,
+        payment,
+    );
+    let (face, request) = match entry {
         Ok(entry) => entry,
         Err(error) => return faulted(error),
     };
@@ -424,6 +481,18 @@ pub(super) fn turn_face_up(
     let Some(ability) = ability(engine, object) else {
         return rejected(CommandRejection::UnknownAbility);
     };
+    // A cost with other components is paid by the activation procedure,
+    // which offers their choices (rules 116.2b and 702.37e).
+    if !ability.additional_costs.is_empty() {
+        let ordinal = ability.ordinal;
+        return engine.begin_activation(
+            meta,
+            AbilityActivation {
+                source: object,
+                ability_ordinal: ordinal,
+            },
+        );
+    }
     let Some(requirements) = turn_up_requirements(engine, object, ability, BTreeMap::new()) else {
         return faulted(EngineFault::AbilityDefinition);
     };
@@ -435,7 +504,8 @@ pub(super) fn turn_face_up(
     let Some(payment) = spend_mana(
         &before_mana,
         &requirements,
-        &ManaSpendKind::Other,
+        // Disguise and megamorph left above, so this pays a morph cost.
+        &engine.turn_face_up_spend_kind(object, true),
         &engine.mana_spend_permissions(meta.player),
         engine.unlimited_mana_for(meta.player),
     ) else {
@@ -449,20 +519,24 @@ pub(super) fn turn_face_up(
     };
     let mut after_face = before_face.clone();
     after_face.face_down = None;
+    let mut before = vec![
+        MagicEventKind::ManaChanged {
+            game: engine.state.active_game_id(),
+            player: meta.player,
+            before: before_mana,
+            after: payment.remaining,
+        },
+        MagicEventKind::FaceStateChanged {
+            object,
+            before: before_face,
+            after: after_face,
+        },
+    ];
+    if let Err(error) = super::core_action_face_up::as_turned_face_up(engine, object, &mut before) {
+        return faulted(error);
+    }
     let plan = BoundaryPlan {
-        before: vec![
-            MagicEventKind::ManaChanged {
-                game: engine.state.active_game_id(),
-                player: meta.player,
-                before: before_mana,
-                after: payment.remaining,
-            },
-            MagicEventKind::FaceStateChanged {
-                object,
-                before: before_face,
-                after: after_face,
-            },
-        ],
+        before,
         ..Default::default()
     };
     engine.commit_with_state_based_plan(

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.EOE.sami-s-curiosity";
+case = "Sami's Curiosity gains two life and creates a Lander artifact token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Sami's Curiosity"];
+covers = ["119.3", "111.2", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "5f532b7f-cb76-4be7-b361-0106c561dcb2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

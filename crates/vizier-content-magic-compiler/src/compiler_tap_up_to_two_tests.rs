@@ -1,7 +1,7 @@
 use crate::{
-    AbilityAst, AbilityTrait, CoverageStatus, EffectRecipient, EffectSpec, PermanentType,
-    ReminderPolicy, RulesTextRenderer, TargetSpecPredicate, audit_oracle_fixtures, build_catalog,
-    compile_json_line, default_ruleset, ruleset_for_cards,
+    AbilityTrait, CoverageStatus, PermanentType, ReminderPolicy, RulesTextRenderer,
+    TargetSpecPredicate, audit_oracle_fixtures, build_catalog, compile_json_line, default_ruleset,
+    ruleset_for_cards,
 };
 use vizier_rules::{ActionKind, Operation, SelectorKind};
 
@@ -19,20 +19,20 @@ fn source(text: &str) -> String {
 
 fn bounded_tap_uses_distinct_optional_targets_and_one_action() {
     let ruleset = default_ruleset().expect("ruleset");
-    let card = compile_json_line(&source("Tap up to two target creatures."), &ruleset)
-        .expect("bounded creature tap");
-    assert!(
-        matches!(&card.abilities[0].ast, AbilityAst::SpellEffects(spell)
-        if matches!(spell.targets.as_slice(), [target]
-            if target.minimum == 0 && target.maximum == 2 && target.distinct
-                && target.predicate == TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature]))
-        && spell.effects == [EffectSpec::SetTapped { tapped: true, recipient: EffectRecipient::AnnouncedTargets }])
-    );
+    let card = crate::compiler::compile_oracle_fixture(
+        &source("Tap up to two target creatures."),
+        &ruleset,
+    )
+    .expect("bounded creature tap");
+    assert!(matches!(card.abilities[0].spec.targets.as_slice(), [target]
+        if target.minimum == 0 && target.maximum == 2 && target.distinct
+            && target.predicate == TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])));
     assert!(matches!(
         card.abilities[0].program.operations.as_slice(),
         [
+            Operation::ConstInt { value: 1, .. },
             Operation::Select {
-                selector: SelectorKind::LegalTargets,
+                selector: SelectorKind::LegalTargetsInGroup,
                 maximum: 2,
                 ..
             },
@@ -95,7 +95,10 @@ fn bounded_tap_rejects_nonbattlefield_and_mixed_player_domains() {
 
 fn chosen_x_tap_keeps_its_variable_target_contract() {
     let ruleset = default_ruleset().expect("ruleset");
-    let card = compile_json_line(&source("Tap X target creatures."), &ruleset).expect("X tap");
+    let mut input: serde_json::Value =
+        serde_json::from_str(&source("Tap X target creatures.")).unwrap();
+    input["mana_cost"] = "{X}{W}".into();
+    let card = compile_json_line(&input.to_string(), &ruleset).expect("X tap");
     let card_ruleset = ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).expect("ruleset");
     let catalog = build_catalog(vec![card], &card_ruleset).expect("catalog");
     assert!(
@@ -109,7 +112,7 @@ fn chosen_x_tap_keeps_its_variable_target_contract() {
 fn following_draw_is_in_the_same_spell_after_the_tap() {
     let ruleset = default_ruleset().expect("ruleset");
     for separator in [" ", "\n"] {
-        let card = compile_json_line(
+        let card = crate::compiler::compile_oracle_fixture(
             &source(&format!(
                 "Tap up to two target creatures.{separator}Draw a card."
             )),
@@ -117,15 +120,15 @@ fn following_draw_is_in_the_same_spell_after_the_tap() {
         )
         .expect("tap then draw");
         assert_eq!(card.abilities.len(), 1);
-        assert!(
-            matches!(&card.abilities[0].ast, AbilityAst::SpellEffects(spell)
-            if matches!(spell.effects.as_slice(), [EffectSpec::SetTapped { .. },
-                EffectSpec::Primitive(crate::EffectPrimitive::Draw { count: crate::NumberExpr::Constant(1), recipient: EffectRecipient::AbilityController })]))
-        );
         assert!(matches!(
             card.abilities[0].program.operations.as_slice(),
             [
-                Operation::Select { maximum: 2, .. },
+                Operation::ConstInt { value: 1, .. },
+                Operation::Select {
+                    selector: SelectorKind::LegalTargetsInGroup,
+                    maximum: 2,
+                    ..
+                },
                 Operation::Select {
                     selector: SelectorKind::ObjectsFromTargets,
                     maximum: 2,

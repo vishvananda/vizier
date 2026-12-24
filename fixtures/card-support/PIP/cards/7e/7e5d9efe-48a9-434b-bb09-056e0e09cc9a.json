@@ -8,8 +8,15 @@
     "797",
     "1028"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.number_readers.entry_count_of_times_kicked"
+  ],
+  "set_cases": [
+    "set.DOM.isolated-chapel",
+    "set.DOM.isolated-chapel-second",
+    "set.DOM.isolated-chapel-tapped"
+  ]
 }

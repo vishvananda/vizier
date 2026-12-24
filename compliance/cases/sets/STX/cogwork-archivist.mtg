@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.STX.cogwork-archivist";
+case = "Cogwork Archivist puts a card of the opponent from a graveyard on the bottom of that library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Cogwork Archivist"];
+covers = ["602.2b", "115.1", "401.4", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "60674ef7-f8e2-41e8-bab3-0100cfc9fbe9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $target { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $target;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

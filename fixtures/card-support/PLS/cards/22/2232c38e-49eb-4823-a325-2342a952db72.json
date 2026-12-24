@@ -6,7 +6,14 @@
     "113"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.effects.inspected_library_hand_decline"
+  ],
+  "set_cases": [
+    "set.PLS.lava-zombie",
+    "set.PLS.lava-zombie-black",
+    "set.PLS.lava-zombie-only"
+  ]
 }

@@ -30,8 +30,8 @@ state {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;
   }
-  mana B = { colorless: 1 };
-  mana A = { colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

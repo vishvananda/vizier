@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.8ED.mogg-sentry";
+case = "Mogg Sentry gets plus two plus two for an opponent's spell, survives its two damage, and does not grow for its controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Mogg Sentry"];
+covers = ["603.2", "613.4c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "ac6f490b-6cf7-4afc-910e-4c8b51fcb2de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B;
+  A pass priority;
+  B cast $theirs targeting $card;
+}

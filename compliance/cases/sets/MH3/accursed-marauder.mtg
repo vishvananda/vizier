@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.accursed-marauder";
+case = "Accursed Marauder makes each player sacrifice a nontoken creature of their choice and leaves the tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Accursed Marauder"];
+covers = ["603.6a", "701.21a", "101.4", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d8ad23a1-0b43-48ea-9fbe-d89b29194509" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $card;
+  A choose for $card choice 0 = [$mine];
+  B choose for $card choice 0 = [$theirs];
+}

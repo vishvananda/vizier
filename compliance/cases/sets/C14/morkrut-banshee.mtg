@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C14.morkrut-banshee";
+case = "Morkrut Banshee does nothing without a death and after a death gives the chosen creature minus four minus four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Morkrut Banshee"];
+covers = ["603.4", "603.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "e2fe1847-4003-41c5-a64b-03afd888b81e" as $card { owner = A; zone = hand; }
+  card oracle "e2fe1847-4003-41c5-a64b-03afd888b81e" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $victim;
+  A cast $second;
+  A choose for $second choice 0 = $big;
+  A pass priority;
+  B pass priority;
+}

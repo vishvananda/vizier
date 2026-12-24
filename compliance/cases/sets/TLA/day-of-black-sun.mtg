@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TLA.day-of-black-sun";
+case = "Day of Black Sun with X three strips abilities from creatures of mana value three or less and destroys them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Day of Black Sun"];
+covers = ["107.3a", "202.3", "613.1f", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "dc857129-533c-41d1-8e8b-1c0443030d69" as $card { owner = A; zone = hand; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "789b6a61-656e-40c0-be78-9c89c4ecfb0b" as $efreet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

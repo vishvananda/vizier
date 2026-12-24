@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.mana_limits.rider_counter_per_mana";
+case = "Two Biophagus mana give one creature two counters after a source has died";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-rider-counter-per-mana"];
+covers = ["106.6", "106.6a", "614.1c"];
+
+state {
+  card oracle "7c06a368-3306-48e0-825e-a8fdc81fa343" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7c06a368-3306-48e0-825e-a8fdc81fa343" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { black: 3 };
+}
+
+actions {
+  A activate $first ability printed 1 producing green;
+  A activate $second ability printed 1 producing green;
+  checkpoint;
+  A cast $spell hold;
+  A pass priority;
+  B cast $removal targeting $first;
+}

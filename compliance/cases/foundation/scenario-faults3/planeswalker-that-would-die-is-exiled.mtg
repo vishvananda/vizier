@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.scenario-faults3.planeswalker-that-would-die-is-exiled";
+case = "A planeswalker that the spell would make die is exiled instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Bouncer's Beatdown", "replacement"];
+covers = ["700.4", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "36ac8fc6-98ad-499b-9adf-046433e2c122" as $card { owner = A; zone = hand; }
+  card oracle "36ac8fc6-98ad-499b-9adf-046433e2c122" as $second { owner = A; zone = hand; }
+  card oracle "36ac8fc6-98ad-499b-9adf-046433e2c122" as $third { owner = A; zone = hand; }
+  card oracle "c37f1921-7ac3-4185-8579-1dfdfe647ea2" as $spray { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $colossus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $walker;
+  A cast $second targeting $colossus;
+  A cast $third targeting $victim;
+  A cast $spray targeting $small;
+}

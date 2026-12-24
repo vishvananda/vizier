@@ -1,18 +1,5 @@
 //! CR 702.117: a printed alternative cost gated by an earlier friendly spell.
-use crate::{AbilityAst, AbilityZone, CardCoverage};
-
-pub(super) fn surge(mana: crate::ManaCostExpr) -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(mana, false);
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: Vec::new(),
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: Vec::new(),
-        duration: None,
-    }
-}
+use crate::CardCoverage;
 
 pub(super) fn finish(card: &mut crate::source::NormalizedCard, coverage: &mut CardCoverage) {
     if coverage.mechanic_ids.contains("surge") {

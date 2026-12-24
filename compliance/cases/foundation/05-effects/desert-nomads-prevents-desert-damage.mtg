@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.desert_nomads_prevents_desert_damage";
+case = "Desert Nomads prevents damage from Desert";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "prevention", "subtype"];
+covers = ["615.1", "615.6", "614.7"];
+
+state {
+  card oracle "3247fca3-7458-47ee-875b-c55f2a3e2962" as $nomads { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$nomads] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B activate $desert ability printed 2 targeting $nomads;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEM.lin-sivvi-defiant-hero";
+case = "Lin Sivvi finds a Rebel with mana value X and not one with mana value above X, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Lin Sivvi, Defiant Hero"];
+covers = ["602.2b", "107.3a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "396efb56-7a54-4d91-b2ce-7f3c62c3238b" as $seekers; card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $volunteers; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 2; };
+  A choose for $card choice 0 = 1;
+}

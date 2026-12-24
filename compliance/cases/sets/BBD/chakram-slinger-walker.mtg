@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BBD.chakram-slinger-walker";
+case = "Chakram Slinger deals two damage to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Chakram Slinger"];
+covers = ["602.2b", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "5a2568fd-4c22-413e-87e2-a384002ded38" as $sling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $sling ability printed 2 targeting $jace;
+}

@@ -127,6 +127,93 @@ fn number(amount: i64) -> Vec<ProgramEffect> {
     }]
 }
 
+#[test]
+fn evaluator_undefined_toughness_needs_a_live_or_retained_object() {
+    let mut engine = engine();
+    let land = object_in(&engine, Some(PlayerId(1)), ZoneKind::Hand, FOREST);
+    let land = move_card(&mut engine, land, ZoneKind::Battlefield);
+    let live = ObjectReference::Live(land);
+    assert_eq!(engine.rules_query().object_toughness(&live), Some(0));
+    move_card(&mut engine, land, ZoneKind::Graveyard);
+    let retained = ObjectReference::LastKnown(known_id(&engine, land));
+    let query = engine.rules_query();
+    assert_eq!(query.object_toughness(&live), None);
+    assert_eq!(query.object_toughness(&retained), Some(0));
+}
+
+#[test]
+fn evaluator_death_counts_require_a_known_selector_and_player() {
+    use vizier_rules::CreatureDeathFilter;
+    let engine = engine();
+    let kind = QueryKind::FilteredCreatureDeathsThisTurn;
+    let run = |tag, player| {
+        evaluate_number(
+            engine.rules_query(),
+            kind,
+            vec![
+                (ValueType::Player, RuntimeValue::Player(PlayerId(player))),
+                (ValueType::Int, RuntimeValue::Int(tag)),
+            ],
+        )
+    };
+    for filter in CreatureDeathFilter::ALL {
+        assert_eq!(run(i64::from(filter.tag()), 1), Ok(number(0)));
+        assert_eq!(
+            run(i64::from(filter.tag()), 99),
+            Err(EvaluationError::MissingStateQuery(kind))
+        );
+    }
+    for tag in [-1, 0, 6, 255, 256, 257] {
+        assert_eq!(run(tag, 1), Err(EvaluationError::MissingStateQuery(kind)));
+    }
+}
+
+#[test]
+fn starting_life_uses_the_requested_players_setup_instead_of_current_life() {
+    let mut engine = engine();
+    let game = engine.state.active_game_id();
+    let players = &mut engine.state.instances.get_mut(game).unwrap().players;
+    for (player, starting) in [(PlayerId(1), 30), (PlayerId(2), 17)] {
+        let row = players.get_mut(&player).unwrap();
+        row.starting_life = starting.into();
+        row.life = 4.into();
+    }
+    let kind = QueryKind::PlayerStartingLife;
+    let read = |id| {
+        evaluate_number(
+            engine.rules_query(),
+            kind,
+            vec![(ValueType::Player, RuntimeValue::Player(PlayerId(id)))],
+        )
+    };
+    assert_eq!(read(1), Ok(number(30)));
+    assert_eq!(read(2), Ok(number(17)));
+    assert_eq!(read(99), Err(EvaluationError::MissingStateQuery(kind)));
+}
+
+#[test]
+fn evaluator_spell_counts_reject_unknown_and_out_of_range_selectors() {
+    let engine = engine();
+    let kind = QueryKind::PlayerSpellsCastThisTurn;
+    let evaluate = |tag| {
+        evaluate_number(
+            engine.rules_query(),
+            kind,
+            vec![
+                (ValueType::Player, RuntimeValue::Player(PlayerId(1))),
+                (ValueType::Int, RuntimeValue::Int(tag)),
+            ],
+        )
+    };
+    assert_eq!(evaluate(0), Ok(number(0)));
+    for qualifier in vizier_content_magic::SpellCastQualifier::ALL {
+        assert_eq!(evaluate(i64::from(qualifier.tag())), Ok(number(0)));
+    }
+    for tag in [-1, 255, 256, 257] {
+        assert_eq!(evaluate(tag), Err(EvaluationError::MissingStateQuery(kind)));
+    }
+}
+
 fn counter_query(
     query: RulesQuery<'_>,
     object: ObjectId,
@@ -164,6 +251,7 @@ fn assert_departed_banded_attacker_still_selects_its_surviving_bandmate() {
         phase_owner: PlayerId(1),
         attacking_players: vec![PlayerId(1)],
         defending_players: vec![PlayerId(2)],
+        declared_defenders: std::collections::BTreeSet::new(),
         player_attacks: std::collections::BTreeSet::new(),
         had_attackers: true,
         stage: CombatStage::AttackersDeclared,
@@ -242,6 +330,7 @@ fn evaluator_counters_are_scoped_and_keep_phasing_semantics() {
                 kind: crate::game::PLUS_ONE_PLUS_ONE_COUNTER,
                 before: GameInt::ZERO,
                 after: GameInt::new(count),
+                by: None,
             }],
         ));
     }
@@ -428,6 +517,25 @@ fn evaluator_death_history_rejects_same_region_in_a_different_game() {
         RulesSource::Rule(RuleTag(998)),
         vec![MagicEventKind::ZoneChanged(batch)],
     ));
+    for filter in vizier_rules::CreatureDeathFilter::ALL {
+        let inputs = vec![
+            (ValueType::Player, RuntimeValue::Player(player)),
+            (ValueType::Int, RuntimeValue::Int(i64::from(filter.tag()))),
+        ];
+        let kind = QueryKind::FilteredCreatureDeathsThisTurn;
+        assert_eq!(
+            evaluate_number(
+                RulesQuery::for_engine_flow(&engine, parent).unwrap(),
+                kind,
+                inputs.clone()
+            ),
+            Ok(number(1))
+        );
+        assert_eq!(
+            evaluate_number(engine.rules_query(), kind, inputs),
+            Ok(number(0))
+        );
+    }
     assert_eq!(
         evaluate_number(
             RulesQuery::for_engine_flow(&engine, parent).unwrap(),

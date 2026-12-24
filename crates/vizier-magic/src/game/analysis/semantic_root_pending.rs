@@ -31,7 +31,7 @@ use untap::{restore_constrained_untap, restore_optional_untap};
 mod cast_subject;
 #[path = "semantic_root_pending_cloak_subset.rs"]
 mod cloak_subset;
-use cast_subject::{restore_cast_form, restore_subject};
+use cast_subject::{entry_question_subject, restore_cast_form, restore_subject};
 
 #[path = "semantic_root_pending_blight.rs"]
 mod blight;
@@ -91,6 +91,8 @@ mod payment;
 mod payment_offers;
 #[path = "semantic_root_pending_phase_out.rs"]
 mod phase_out;
+#[path = "semantic_root_pending_players_selection.rs"]
+mod players_selection;
 #[path = "semantic_root_pending_populate.rs"]
 mod populate;
 #[path = "semantic_root_pending_proliferate.rs"]
@@ -134,6 +136,8 @@ pub(super) fn restore(
     } else {
         None
     };
+    // A recorded entry question replaces any other seed of its evaluation.
+    let entry_seed = graph.recorded_entry_seed(engine, bindings)?.or(mill_seed);
     if !graph.pending_batch_optional_payment_answers.is_empty()
         && !graph
             .pending_object_group
@@ -175,7 +179,9 @@ pub(super) fn restore(
         else {
             return Err(SimulationError::InvalidHypothesis);
         };
-        if !crate::game::multiplayer_group_history::supports(engine, spell) {
+        if !crate::game::multiplayer_group_history::supports(engine, spell)
+            && !crate::game::resolution_evaluation::players_selection::supports(engine, spell)
+        {
             return Err(SimulationError::InvalidHypothesis);
         }
     }
@@ -204,7 +210,7 @@ pub(super) fn restore(
             bindings,
             players,
             values,
-            mill_seed.clone(),
+            entry_seed.clone(),
         )?;
     }
     if let Some(payment) = &graph.pending_payment {
@@ -218,12 +224,12 @@ pub(super) fn restore(
             snapshots,
             players,
             variables,
-            mill_seed.clone(),
+            entry_seed.clone(),
         )?;
     }
     if let Some(targets) = &graph.pending_targets {
         target_choice::restore(
-            engine, graph, bindings, snapshots, players, targets, mill_seed,
+            engine, graph, bindings, snapshots, players, targets, entry_seed,
         )?;
     }
     if let Some(choice) = &graph.pending_object_choice {
@@ -403,6 +409,23 @@ fn bound_battlefield(
     bindings
         .get(&handle)
         .copied()
+        .ok_or(SimulationError::InvalidObservation)
+}
+
+/// A permanent, or a card of the viewer's hand or graveyard: only those are
+/// bound and can have a mana ability (rule 605.3a).
+fn bound_mana_source(
+    engine: &MagicEngine,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    handle: AnalysisHandle,
+) -> Result<ObjectId, SimulationError> {
+    bindings
+        .get(&handle)
+        .copied()
+        .filter(|object| {
+            engine.is_zone_card(*object)
+                || engine.source_ability_zone(*object) == Some(crate::state::ZoneKind::Battlefield)
+        })
         .ok_or(SimulationError::InvalidObservation)
 }
 
@@ -611,6 +634,9 @@ fn restore_object_group(
             Err(Error::InvalidObservation)
         };
     }
+    if players_selection::restore(engine, graph, bindings, choice, subject, hypothesis)? {
+        return Ok(());
+    }
     if milled_selection::restore(
         engine,
         bindings,
@@ -763,7 +789,7 @@ fn mill_entry_seed(
     bindings: &BTreeMap<AnalysisHandle, ObjectId>,
     hypothesis: &crate::SemanticRootHypothesis,
 ) -> Result<Option<crate::state::ProgramEvaluation>, SimulationError> {
-    use crate::{ObjectGroupChoiceKind, SemanticTargetChoicePurpose};
+    use crate::ObjectGroupChoiceKind;
     let Some(admitted) = hypothesis.library_mill_receipt else {
         return Ok(None);
     };
@@ -784,8 +810,7 @@ fn mill_entry_seed(
             .as_ref()
             .is_some_and(|choice| choice.effect_entry && choice.spell == receipt.stack_object)
         || graph.pending_targets.as_ref().is_some_and(|choice| {
-            choice.subject == subject
-                && choice.purpose == SemanticTargetChoicePurpose::EntryDefender
+            choice.subject == subject && choice.purpose.asks_entry_question()
         });
     let invalid = SimulationError::InvalidObservation;
     if !pending_entry {
@@ -1049,7 +1074,6 @@ fn restore_text_word(
     let meta = pending_meta(engine, choice.command_player);
     let outcome = engine.suspend_resolution_for_text_word_choice_subject(
         meta,
-        subject.object(),
         subject,
         choice.decision_player,
         target,
@@ -1078,7 +1102,7 @@ fn restore_suspended_mana_ability(
         return Ok(None);
     };
     let selected = &value.activation;
-    let source = bound_battlefield(graph, bindings, selected.source)?;
+    let source = bound_mana_source(engine, bindings, selected.source)?;
     let activation = ManaAbilityActivation {
         source,
         ability_ordinal: selected.ability_ordinal,
@@ -1096,7 +1120,9 @@ fn restore_suspended_mana_ability(
             subject,
             InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
         );
-    if !(standalone || during_resolution) || engine.controller(source) != Some(player) {
+    if !(standalone || during_resolution)
+        || engine.rules_query().mana_source_player(source) != Some(player)
+    {
         return Err(Error::InvalidObservation);
     }
     let ability = engine
@@ -1193,6 +1219,19 @@ fn restore_variables(
             .is_some_and(|object| {
                 object.location == engine.location(crate::state::ZoneKind::Exile, None)
             });
+    // A cast-copy trigger, of cipher or paradigm, offers its cast after the
+    // same kind of pass. Bind the pass to the exact copy that the live
+    // trigger made.
+    let copy_cast = matches!(
+        subject,
+        InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+    ) && engine
+        .stack_object_after_pass(variables.command_player)
+        .is_some_and(|stack| {
+            crate::game::cipher::casting::copy_source(engine, stack) == Some(subject.object())
+                && crate::game::cipher::casting::source(engine, stack)
+                    == Some((subject.object(), variables.decision_player))
+        });
     // A Madness cast can likewise be offered by a trigger resolved by the
     // other player's pass. Bind both the pass and the exact exiled candidate
     // to the same live Madness instruction; card identity alone is not a
@@ -1210,7 +1249,7 @@ fn restore_variables(
     let room_cast = matches!(
         subject,
         InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
-    ) && crate::game::resolution_evaluation::draw_cast::normal_play(engine)
+    ) && crate::game::resolution_evaluation::draw_cast::chooses_face(engine)
         && crate::game::resolution_evaluation::draw_cast::cast_context(
             engine,
             subject.object(),
@@ -1229,6 +1268,7 @@ fn restore_variables(
         ) && variables.command_player != variables.decision_player
             && !room_cast
             && !rebound_cast
+            && !copy_cast
             && !madness_cast
             && controlled_cast.is_none())
     {
@@ -1305,8 +1345,16 @@ fn restore_variables(
                             crate::SemanticEntryValue::CardType(t) => {
                                 crate::state::TypedValue::CardType(t)
                             }
+                            crate::SemanticEntryValue::CardName(name) => {
+                                crate::state::TypedValue::CardName(name)
+                            }
                             crate::SemanticEntryValue::BasicLandType(t) => {
                                 crate::state::TypedValue::BasicLandType(t)
+                            }
+                            crate::SemanticEntryValue::Payment(ordinal) => {
+                                crate::state::TypedValue::Integer(vizier_core::CheckedI64::new(
+                                    i64::from(ordinal),
+                                ))
                             }
                         })
                     })
@@ -1410,6 +1458,7 @@ fn restore_modes(
             || modes.maximum != 1
             || modes.gift != crate::state::GiftPromise::Unannounced
             || modes.collect_evidence.is_some()
+            || modes.offered.is_some()
             || pending.mana_ability.is_some()
         {
             return Err(Error::InvalidObservation);
@@ -1447,7 +1496,7 @@ fn restore_modes(
     let room_cast = matches!(
         subject,
         InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
-    ) && draw_cast::normal_play(engine)
+    ) && draw_cast::chooses_face(engine)
         && draw_cast::cast_context(engine, subject.object(), modes.decision_player).is_some();
     let controlled_face = crate::game::controlled_play::land::face_context(
         engine,
@@ -1466,6 +1515,10 @@ fn restore_modes(
         && engine
             .card_definition(subject.object())
             .is_some_and(|card| faces::public_land_forms(&engine.pack, card));
+    // An opponent chooses the mode of this spell (rule 700.2e).
+    let handed = crate::game::mode_chooser::by_opponent(engine, subject)
+        && crate::game::mode_chooser::candidates(engine, modes.command_player)
+            .contains(&modes.decision_player);
     if modes.minimum > modes.maximum
         || (!engine.mode_subject_allows_repetition(subject)
             && modes.maximum as usize > modes.modes.len())
@@ -1478,6 +1531,7 @@ fn restore_modes(
                 | SemanticPendingSubject::CastFace { .. }
                 | SemanticPendingSubject::ActivatedAbility { .. }
         ) && ((modes.command_player != modes.decision_player
+            && !handed
             && !room_cast
             && controlled_face.is_none()
             && controlled_cast.is_none()
@@ -1525,6 +1579,9 @@ fn restore_modes(
     if let InFlightStage::Modes { gift, .. } = &mut cursor.stage {
         *gift = modes.gift;
     }
+    if handed {
+        cursor.cast_choices.mode_chooser = Some(modes.decision_player);
+    }
     restore_cast_form(engine, &mut cursor, modes.subject)?;
     cursor.mana_ability = restore_suspended_mana_ability(
         engine,
@@ -1541,6 +1598,7 @@ fn restore_modes(
     {
         return Err(Error::InvalidObservation);
     }
+    cursor.cast_choices.offered = modes.offered;
     cursor.cast_choices.collect_evidence = modes
         .collect_evidence
         .as_ref()

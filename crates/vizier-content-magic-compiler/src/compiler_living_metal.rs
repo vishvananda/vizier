@@ -1,44 +1,4 @@
 //! CR 702.161: living metal is a conditional type-layer contribution.
-use crate::{
-    AbilityAst, CardTypeChangeMode, EffectCondition, EffectSpec, PermanentType,
-    StaticControllerScope, StaticObjectRelation, StaticPermanentEffect, StaticPermanentSelector,
-};
-
-pub(crate) fn living_metal() -> (AbilityAst, &'static str, &'static str) {
-    let selector = StaticPermanentSelector {
-        permanent_types: Vec::new(),
-        excluded_permanent_types: Vec::new(),
-        subtypes: Vec::new(),
-        supertype: None,
-        color: None,
-        color_negated: false,
-        controller: StaticControllerScope::Any,
-        tapped: None,
-        source_tapped: None,
-        with_counter: None,
-        attacking: false,
-        blocking: false,
-        object_relation: StaticObjectRelation::Source,
-    };
-    let effect = EffectSpec::StaticSelectedPermanentEffects {
-        selector,
-        effects: vec![StaticPermanentEffect::ChangeCardTypes {
-            card_types: vec![PermanentType::Creature],
-            subtype: None,
-            type_change: CardTypeChangeMode::RetainExisting,
-        }],
-    };
-    (
-        crate::ability_spec::static_effect_ast(
-            crate::compiler_permanent_condition::wrap_static_effect(
-                effect,
-                Some(EffectCondition::SourceControllerIsActivePlayer),
-            ),
-        ),
-        "keyword.living_metal",
-        "continuous.living_metal",
-    )
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

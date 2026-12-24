@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AFR.choose-your-weapon-archery";
+case = "The second mode deals five damage to a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Choose Your Weapon"];
+covers = ["700.2a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a3acb58d-3fb1-4602-8575-d78b716b0ea5" as $card { owner = A; zone = hand; }
+  card oracle "e4541d02-2860-46ef-b630-1d6307b60766" as $fly { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$fly]; };
+}

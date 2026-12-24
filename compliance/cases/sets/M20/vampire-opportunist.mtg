@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.vampire-opportunist";
+case = "Vampire Opportunist makes each of two opponents lose two life while its controller gains two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Vampire Opportunist"];
+covers = ["602.2b", "119.3", "800.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana C = {};
+  mana A = { black: 1, colorless: 6 };
+  mana B = {};
+  card oracle "6f525ccd-4776-492c-a1f9-8bce5740fb28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

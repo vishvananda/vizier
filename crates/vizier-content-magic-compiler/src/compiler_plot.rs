@@ -1,68 +1,10 @@
 //! Plot lowers hand special actions and effect-created permissions.
-use crate::{AbilityAst, AbilitySpec, AbilityZone, ActivationTiming, EffectSpec, LibraryTopAction};
+use crate::{AbilitySpec, EffectSpec, LibraryTopAction};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
 };
-
-pub(crate) fn plot_nonland_rest_to_hand(count: u16) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            Vec::new(),
-            vec![EffectSpec::LibraryTop(
-                LibraryTopAction::PlotNonlandRestToHand { count },
-            )],
-            None,
-        ),
-        "spell.look_plot_nonland_rest_hand",
-        "casting.plot_library",
-    )
-}
-
-pub(crate) fn plotted_damage(
-    spell: crate::SpellEffectSpec,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let mut ast =
-        crate::compiler_triggers::source_death_trigger_ast(spell.effects.first()?.clone());
-    let AbilityAst::TriggeredEffects {
-        trigger,
-        active_zones,
-        targets,
-        effects,
-        ..
-    } = &mut ast
-    else {
-        return None;
-    };
-    trigger.event = crate::TriggerEventKind::BecomesPlotted;
-    trigger.from_zone = None;
-    trigger.to_zone = None;
-    *active_zones = vec![AbilityZone::Exile];
-    *targets = spell.targets;
-    *effects = spell.effects;
-    Some((
-        ast,
-        "trigger.source_becomes_plotted_damage",
-        "trigger.plotted_damage",
-    ))
-}
-
-pub(crate) fn plot(cost: crate::ManaCostExpr) -> (AbilityAst, &'static str, &'static str) {
-    let mut activation = crate::ability_spec::ordinary_activation(cost, false);
-    activation.active_zones = Some(vec![AbilityZone::Hand]);
-    activation.timing = ActivationTiming::Sorcery;
-    (
-        crate::ability_spec::activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::PlotSource],
-            None,
-        ),
-        "keyword.plot_mana",
-        "casting.plot",
-    )
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let player = Register::new(0, ValueType::Player);
@@ -117,15 +59,27 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     })
 }
 
-/// Plot is represented by its lowered action, rather than a permanent keyword.
+/// An effect can plot a card directly without a plot cost on the spell.
+pub(super) fn plots_library_card(ability: &crate::CompiledAbility) -> bool {
+    ability.program.operations.iter().any(|op| {
+        matches!(
+            op,
+            Operation::ApplyAction {
+                kind: ActionKind::PlotLibraryTop,
+                ..
+            }
+        )
+    })
+}
+
+/// The action supplies the Plot metadata.
 pub(super) fn remove_lowered_keyword(
     card: &mut crate::source::NormalizedCard,
-    coverage: &crate::CardCoverage,
+    abilities: &[crate::CompiledAbility],
 ) {
-    if coverage
-        .mechanic_ids
+    if abilities
         .iter()
-        .any(|id| id.starts_with("casting.plot"))
+        .any(|ability| ability.mechanic_id == "casting.plot" || plots_library_card(ability))
     {
         card.keywords.retain(|keyword| keyword != "Plot");
     }
@@ -167,10 +121,21 @@ pub(crate) mod tests {
                     .expect("render");
             assert_eq!(rendered, text);
             if text.ends_with("Plot {0}") {
+                // Source templates omit reminder text. Also check the
+                // zero-cost reminder for a catalog without that template.
+                let mut card = compiled;
+                let plot = card
+                    .abilities
+                    .iter_mut()
+                    .find(|ability| ability.mechanic_id == "casting.plot")
+                    .expect("plot action");
+                assert!(plot.display.take().is_some());
+                let linked = crate::ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
+                let catalog = crate::build_catalog(vec![card], &linked).unwrap();
                 let reminded =
-                    crate::RulesTextRenderer::new(&loaded.catalog, crate::ReminderPolicy::Standard)
-                        .render_card(loaded.catalog.cards[0].id)
-                        .plain_text(&loaded.catalog)
+                    crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::Standard)
+                        .render_card(catalog.cards[0].id)
+                        .plain_text(&catalog)
                         .expect("reminder render");
                 assert!(
                     reminded.contains("You may pay {0} and exile this card"),

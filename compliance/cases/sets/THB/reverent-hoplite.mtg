@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.THB.reverent-hoplite";
+case = "Reverent Hoplite makes four Soldiers for the four white mana symbols among its controller's permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Reverent Hoplite"];
+covers = ["603.6a", "700.5", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "8cb6dbb5-9ea2-4c19-8173-148080fb898e" as $card { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8dac693b-c5c5-4d80-9739-a3b95949a213" as $an { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "8dac693b-c5c5-4d80-9739-a3b95949a213" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $g { owner = A; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $hh { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

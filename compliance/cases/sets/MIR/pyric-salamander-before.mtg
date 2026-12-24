@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MIR.pyric-salamander-before";
+case = "Pyric Salamander is still on the battlefield with plus one power before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Pyric Salamander"];
+covers = ["602.2b", "613.4c", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "745a2815-8487-4b78-93b7-d1d4ef6adc8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

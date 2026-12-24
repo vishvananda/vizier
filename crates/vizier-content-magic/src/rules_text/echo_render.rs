@@ -91,7 +91,8 @@ pub(super) fn render(
             && selection.tapped.is_none()
             && selection.excluded_keywords.is_empty()
             && selection.controller == Some(TriggerPlayer::AbilityController)
-            && selection.creator.is_none() =>
+            && selection.creator.is_none()
+            && selection.object.is_none() =>
         {
             output.text("Echo—Sacrifice two lands.");
         }

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EOE.starfield-shepherd-limit";
+case = "The search of Starfield Shepherd offers no creature with mana value 2 and no nonbasic Plains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Starfield Shepherd"];
+covers = ["701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, red: 1 };
+  mana B = {};
+  card oracle "42fa99ab-d35f-4439-ab00-fe99bad626ac" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $b_lions; card oracle "02418479-9455-417f-a6a1-004356faff37" as $a_tundra; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = 1;
+  A cast $tremor;
+}

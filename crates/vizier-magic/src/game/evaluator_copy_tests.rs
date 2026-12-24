@@ -69,6 +69,8 @@ fn copy_actions_preserve_explicit_runtime_policies() {
             replace_colors: true,
             colors: blue_red,
             may_choose_new_targets: false,
+            controller: None,
+            exceptions: None,
         }])
     );
 

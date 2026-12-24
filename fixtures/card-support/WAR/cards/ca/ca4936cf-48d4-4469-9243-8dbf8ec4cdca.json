@@ -5,8 +5,19 @@
   "collector_numbers": [
     "213"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.NCC.roalesk-apex-hybrid",
+    "set.NCC.roalesk-apex-hybrid-flyer-block",
+    "set.NCC.roalesk-apex-hybrid-ground-block",
+    "set.NCC.roalesk-apex-hybrid-no-block",
+    "set.NCC.roalesk-apex-hybrid-other",
+    "set.NCC.roalesk-apex-hybrid-self",
+    "set.NCC.roalesk-apex-hybrid-trample"
+  ]
 }

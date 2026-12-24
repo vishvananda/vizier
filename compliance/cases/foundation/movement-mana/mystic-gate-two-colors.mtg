@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.movement_mana.mystic_gate_two_colors";
+case = "A filter land pays its hybrid cost and adds the chosen pair of mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "movement-mana"];
+covers = ["107.4e", "605.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  card oracle "e9f5feb2-2c1a-46ce-885a-4f378d7d10af" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $gate ability printed 2 choosing { mode_group 1 = [mode 2]; };
+}

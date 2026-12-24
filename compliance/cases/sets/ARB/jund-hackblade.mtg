@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ARB.jund-hackblade";
+case = "With another multicolored permanent the new Hackblade has haste and attacks as a 3/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Jund Hackblade"];
+covers = ["611.3a", "613.4c", "702.10b", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "e0e2184e-d4e3-4620-89c4-8378ce3a59c3" as $card { owner = A; zone = hand; }
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $multi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5cf1d7c3-6ebe-440b-88c8-33b7f6aa0d7c" as $opp { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

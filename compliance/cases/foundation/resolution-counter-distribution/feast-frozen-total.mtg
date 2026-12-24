@@ -10,7 +10,10 @@ covers = ["107.1c", "603.4", "608.2d", "608.2h", "702.18a"];
 state {
   turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { black: 2, colorless: 2 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card oracle "7e4e1d13-db1a-48e5-9b5f-f3e71d10c23e" as $subject { owner = A; zone = battlefield; }
   card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $destroy_step { owner = A; zone = hand; }
   card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $destroy_response { owner = A; zone = hand; }

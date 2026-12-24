@@ -20,6 +20,15 @@ pub(super) const fn contract() -> ActionContract {
     }
 }
 
+/// A spell, an activated ability and a triggered ability can each move a
+/// named number of counters.
+pub(super) const fn transfer_contract() -> ActionContract {
+    ActionContract {
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        ..contract()
+    }
+}
+
 pub(super) const fn chosen_contract() -> ActionContract {
     ActionContract {
         inputs: &[
@@ -36,6 +45,7 @@ pub(super) const fn chosen_contract() -> ActionContract {
 pub(super) const fn duplicate_departed_contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Object, ValueType::Target],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
         ..contract()
     }
 }

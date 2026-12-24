@@ -5,8 +5,15 @@
   "collector_numbers": [
     "128"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_facts.untap_a_permanent_with_another_name",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.HOB.little-bear",
+    "set.HOB.little-bear-self",
+    "set.HOB.little-bear-self-partner"
+  ]
 }

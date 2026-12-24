@@ -9,7 +9,31 @@ covers = ["602.2b", "608.2c", "701.17a", "701.21a", "702.19b", "702.29a", "702.2
 
 state {
   player B { life = 20; }
-  mana A = { red: 5, colorless: 20 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_7 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_8 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_9 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_10 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_11 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_12 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_13 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_14 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_15 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_16 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_17 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_18 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_19 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_20 { owner = A; controller = A; zone = battlefield; }
   card "Seismic Monstrosaur" as $entering { owner = A; controller = A; zone = hand; }
   card "Seismic Monstrosaur" as $sacrificer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Seismic Monstrosaur" as $declining_cycler { owner = A; zone = hand; }

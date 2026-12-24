@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$created_token_1.name = "Gruff Triplets";
+$created_token_2.name = "Gruff Triplets";
+$created_token_1.counter["+1/+1"] = 6;
+$created_token_2.counter["+1/+1"] = 6;
+$created_token_1.power = 9;
+$created_token_2.toughness = 9;
+$bear.counter["+1/+1"] = absent;
+$theirs.counter["+1/+1"] = absent;
+battlefield.objects = [$bear, $theirs, $created_token_1, $created_token_2];
+stack.objects = [];

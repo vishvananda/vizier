@@ -1,13 +1,11 @@
 #[cfg(test)]
-use crate::{
-    AbilityAst, AbilityZone, EffectSpec, PermanentType, TriggerSubject, ZoneMoveDestination,
-};
+use crate::{AbilityZone, PermanentType, TriggerSubject};
 #[cfg(test)]
 pub(super) use tests::assert_contract;
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use super::{AbilityZone, PermanentType, TriggerSubject};
 
     pub(crate) fn assert_contract() {
         returns_the_dying_attached_land_to_its_owners_hand();
@@ -22,18 +20,15 @@ pub(crate) mod tests {
             "land",
             "When enchanted land dies, return that card to its owner's hand.",
         );
-        let ast = ability.ast;
-        assert!(matches!(
-            ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.subject == TriggerSubject::AttachedObject
-                    && trigger.from_zone == Some(AbilityZone::Battlefield)
-                    && trigger.to_zone == Some(AbilityZone::Graveyard)
-                    && trigger.object_filter == Some(crate::TargetSpecPredicate::PermanentTypes(vec![PermanentType::Land]))
-                    && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::MoveResolutionObject {
-                        destination: ZoneMoveDestination::OwnerHand,
-                        ..
-                    })])
-        ));
+        let trigger = ability.spec.trigger.expect("land death trigger");
+        assert_eq!(trigger.subject, TriggerSubject::AttachedObject);
+        assert_eq!(trigger.from_zone, Some(AbilityZone::Battlefield));
+        assert_eq!(trigger.to_zone, Some(AbilityZone::Graveyard));
+        assert_eq!(
+            trigger.object_filter,
+            Some(crate::TargetSpecPredicate::PermanentTypes(vec![
+                PermanentType::Land
+            ]))
+        );
     }
 }

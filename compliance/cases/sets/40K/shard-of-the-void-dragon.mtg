@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.40K.shard-of-the-void-dragon";
+case = "The flying Shard makes each opponent sacrifice a nonland permanent and gets two counters for each artifact that is exiled or put into a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Shard of the Void Dragon"];
+covers = ["702.9b", "701.21a", "603.6c", "603.10a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { green: 2, colorless: 2, red: 1 };
+  card oracle "d04d2434-121e-4420-abfc-fa21ad5577c3" as $shard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "dc9374df-134d-4d32-842e-991e2bfb2dc1" as $blow { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $myown { owner = A; controller = A; zone = battlefield; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = B; controller = B; zone = battlefield; }
+  card oracle "67419470-3418-466f-b3c1-4ded1d0ee34b" as $wall { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = C; controller = C; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = C; controller = C; zone = battlefield; }
+}
+
+actions {
+  A cast $lure targeting $shard;
+  A cast $blow targeting $mine;
+  A attack [$shard] at B hold;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $shard choice 0 = [$construct];
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+}

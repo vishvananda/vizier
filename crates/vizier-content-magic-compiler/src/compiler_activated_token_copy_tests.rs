@@ -1,48 +1,24 @@
-use crate::{AbilityAst, EffectSpec, GrantedKeyword, TokenEntryMode};
-use vizier_rules::{ScheduleBoundaryKind, ScheduleStep};
-
 pub(crate) fn compiles_activated_hasty_copy_with_next_end_step_exile() {
-    let compiled = crate::compiler_activated_tests::compile_activation_fixture(
-        "{T}: Create a token that's a copy of this creature, except it has haste. Exile that token at the beginning of the next end step.",
-        "Creature — Shapeshifter",
-    );
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000001263",
+        "name": "Generic Activation Subject", "layout": "normal", "mana_cost": "{2}",
+        "type_line": "Creature — Shapeshifter", "power": "2", "toughness": "3",
+        "oracle_text": "{T}: Create a token that's a copy of this creature, except it has haste. Exile that token at the beginning of the next end step.",
+    })
+    .to_string();
+    let compiled = crate::compile_oracle_fixture(&source, &crate::default_ruleset().unwrap())
+        .expect("hasty token copy");
     let ability = &compiled.abilities[0];
-    let AbilityAst::ActivatedEffects {
-        activation,
-        targets,
-        effects,
-        ..
-    } = &ability.ast
-    else {
-        panic!("activated effects");
-    };
-    assert!(activation.taps_source);
-    assert!(targets.is_empty());
-    assert_eq!(
-        effects.as_slice(),
-        [EffectSpec::TokenCopyWithKeywordException {
-            token: crate::TokenSpec {
-                mana_cost: None,
-                transform_into: None,
-                entry_mode: TokenEntryMode::Standard,
-                name: "Copy Token".to_owned(),
-                copy_target: true,
-                colors: Vec::new(),
-                supertypes: Vec::new(),
-                permanent_types: vec![crate::PermanentType::Creature],
-                subtypes: Vec::new(),
-                power: 0,
-                toughness: 0,
-                keywords: vec![GrantedKeyword::Haste],
-                abilities: Vec::new(),
-                abilities_as_sentence: false,
-                self_reference_is_creature: true,
-            },
-            keyword: GrantedKeyword::Haste,
-            loses_soulbond: false,
-            boundary: ScheduleBoundaryKind::any(ScheduleStep::End),
-        }]
+    assert!(
+        ability
+            .spec
+            .activation
+            .as_ref()
+            .expect("activation")
+            .taps_source
     );
+    assert!(ability.spec.targets.is_empty());
+    crate::compiler::assert_packet_artifact_round_trip(&source);
 }
 
 #[test]

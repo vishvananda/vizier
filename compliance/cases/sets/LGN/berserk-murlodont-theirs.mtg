@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LGN.berserk-murlodont-theirs";
+case = "A Beast of the opponent that becomes blocked gets the bonus too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Berserk Murlodont"];
+covers = ["509.1h", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a762e8cb-9d33-41fc-b2e8-0c5ad4d7268e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $beast { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$beast] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$crab -> $beast];
+}

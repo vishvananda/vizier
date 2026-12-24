@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MH2.burdened-aerialist-nontoken";
+case = "Sacrificing a creature card gives no flying, so the ground creature may block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Burdened Aerialist"];
+covers = ["603.2", "702.9b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "dd39cccb-095c-4ef4-8423-f4d328849295" as $k { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dd39cccb-095c-4ef4-8423-f4d328849295" as $n { owner = A; zone = hand; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $al { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+A cast $n;
+  A activate $al ability printed 1 choosing { sacrifice = $g; };
+  A attack [$k] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$bb -> $k];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

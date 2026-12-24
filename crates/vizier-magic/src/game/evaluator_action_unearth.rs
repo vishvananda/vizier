@@ -11,7 +11,9 @@ fn evaluate_unearth(
         destination: region_value(registers, destination.index)?,
         controller: player_value(registers, controller.index)?,
         followups: super::RelocationEffects {
+            tapped: false,
             attacking: None,
+            chooses_attacked: false,
             granted: None,
             exile_on_departure: true,
             counter_change: None,

@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$second.zone = battlefield;
+$created_token_1.tapped = true;
+$created_token_1.subtypes = ["Vibranium"];
+$legend.zone = battlefield;
+$legend.damage = 3;
+$ally.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$blocker.zone = B.graveyard;
+$old.zone = battlefield;
+$old.damage = 0;
+$land.tapped = false;
+$mountain.tapped = false;
+battlefield.objects = [$old, $legend, $mountain, $land, $second, $created_token_1];

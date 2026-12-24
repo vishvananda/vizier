@@ -450,7 +450,7 @@ fn upkeep_trigger_order_and_group_ordinals_use_the_existing_choice_action() {
     crate::sorcerer_role_foundation_tests::reflexive_declined();
     crate::aura_counter_damage_packet_tests::optional_upkeep_counter_can_be_declined();
 
-    super::variable_continuation::tests::tribute_foundations_agree_through_both_views();
+    super::tribute_tests::tribute_foundations_agree_through_both_views();
     crate::prowl_packet_tests::foundation_goblin_agrees_through_recipient_roots();
     crate::fading_foundation_tests::generic_fading_foundation_cases_match_through_both_recipients();
 

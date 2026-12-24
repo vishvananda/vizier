@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/counter-time",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-time",
+   "kind": "engine",
+   "card": "247a0c13-c611-4c00-bedf-ecf7ea6bb956",
+   "name": "Time Beetle",
+   "case": "set.WHO.time-beetle",
+   "task": "A017",
+   "kit": "K02",
+   "catalog_hash": "7a2593641a19b8755da8aad4f193215138b6af85d2b44bb75cc1e9e504f8e5e2",
+   "boundary": "both",
+   "rule": "701.56a",
+   "note": "Combat damage triggers time travel; on resolution A must be asked and can add a counter to the permanent with 2 time counters (3). Seen: the trigger resolves with no choice offered (choose lines find no pending choice), and the counter is not 3. The skulk cases pass.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='eye', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='eye', key='time'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "9bf65a907cbabbb5",
+   "mtg_sha": "69ae5c1f2f80a8d5",
+   "state": "open"
+  }
+ ]
+}

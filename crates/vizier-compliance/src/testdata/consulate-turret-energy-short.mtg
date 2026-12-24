@@ -1,0 +1,16 @@
+compliance = 5;
+id = "node.activation.energy_turret_short";
+case = "An activation cannot tap or pay part of an unaffordable energy cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["energy", "activation", "boundary:recipient-root-order"];
+covers = ["118.3", "107.14", "602.2"];
+state {
+  player A { life = 20; counters = {"energy": 2}; }
+  card oracle "14d71432-c2e6-4c81-92ef-cf98e1fcf5f8" as $source { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  checkpoint;
+  A activate $source ability printed 2 targeting B;
+}

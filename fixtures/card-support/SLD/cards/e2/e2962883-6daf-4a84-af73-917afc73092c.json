@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1880"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.crew_repeated_animation_expires",
+    "foundation.pilot.crew_four"
+  ],
+  "set_cases": [
+    "set.NEC.shorikai-genesis-engine",
+    "set.NEC.shorikai-genesis-engine-crew-enough",
+    "set.NEC.shorikai-genesis-engine-crew-short"
+  ]
 }

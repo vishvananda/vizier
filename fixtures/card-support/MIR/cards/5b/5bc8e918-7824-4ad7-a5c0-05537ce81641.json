@@ -5,8 +5,15 @@
   "collector_numbers": [
     "223"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_before_counters",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.MIR.jungle-patrol",
+    "set.MIR.jungle-patrol-defender",
+    "set.MIR.jungle-patrol-token"
+  ]
 }

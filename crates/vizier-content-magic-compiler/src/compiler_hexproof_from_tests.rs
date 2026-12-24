@@ -53,12 +53,29 @@ pub(crate) fn qualified_keyword_lists_preserve_plain_hexproof_only_when_printed(
             vec!["Hexproof from blue", "Hexproof from red"],
         ),
         (
+            "Flying, hexproof from blue, hexproof from red",
+            vec!["Flying", "Hexproof from blue", "Hexproof from red"],
+        ),
+        (
             "Hexproof\nHexproof from monocolored",
             vec!["Hexproof", "Hexproof from monocolored"],
         ),
+        (
+            "Hexproof, hexproof from monocolored",
+            vec!["Hexproof", "Hexproof from monocolored"],
+        ),
     ] {
-        let compiled =
-            compile_json_line(&source(text, &["Hexproof", "Hexproof from"]), &base).unwrap();
+        let input = source(text, &["Hexproof", "Hexproof from"]);
+        let card_source = serde_json::from_str(&input).unwrap();
+        let (path, result) = crate::OracleGrammarCompiler::shared()
+            .unwrap()
+            .compile_with_path(&card_source, &base);
+        assert_eq!(
+            path,
+            crate::oracle_node::CompilePath::Node,
+            "{text}: {result:?}"
+        );
+        let compiled = result.unwrap();
         assert_eq!(compiled.card.keywords, expected);
         let linked = ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();
         let catalog = build_catalog(vec![compiled], &linked).unwrap();

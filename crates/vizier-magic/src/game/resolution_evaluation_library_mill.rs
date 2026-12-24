@@ -257,7 +257,7 @@ fn payoff(
     {
         plan.middle_zone_change_batches.push(vec![movement]);
     }
-    super::freeze_entry_plan(view, super::initial_mutations(plan), true)
+    super::freeze_entry_plan(view, super::initial_mutations(plan), true, &[])
 }
 
 fn yield_work(view: &MagicEngine, required: u64) -> Step {

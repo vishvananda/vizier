@@ -5,8 +5,14 @@
   "collector_numbers": [
     "2468"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MB2.abrupt-decay",
+    "set.MB2.abrupt-decay-four",
+    "set.MB2.abrupt-decay-three"
+  ]
 }

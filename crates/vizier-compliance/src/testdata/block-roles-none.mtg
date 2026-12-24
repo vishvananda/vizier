@@ -1,0 +1,21 @@
+compliance = 5;
+id = "node.combat.block_roles_none";
+case = "An unblocked Tantiv deals two damage without either life gain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["combat", "trigger", "boundary:recipient-root-order"];
+covers = ["509.3a", "509.3c", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "3b31a9a7-6c97-4e82-bf72-de83034f81a9" as $attacker { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6b2d396f-802d-4b49-8418-5a96b8a12226" as $guardian { owner = A; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$attacker] at B hold;
+  B block [];
+  checkpoint;
+}

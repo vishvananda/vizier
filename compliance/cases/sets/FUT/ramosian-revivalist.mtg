@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FUT.ramosian-revivalist";
+case = "A Rebel card with mana value five returns from the graveyard to the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Ramosian Revivalist"];
+covers = ["602.2b", "202.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "f62b38d5-0bf9-4805-814a-d15689114817" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8896c74b-d466-4c25-94cf-82b5e2b1fdef" as $rinoa { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $rinoa;
+}

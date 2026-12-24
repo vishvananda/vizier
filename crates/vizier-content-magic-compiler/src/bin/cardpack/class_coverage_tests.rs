@@ -240,16 +240,31 @@ fn class_shape_rejects_uncovered_characteristic_and_casting_rules() {
     let mut catalog = catalog("Flying", &["Flying"], &json!({}));
     catalog.cards[0]
         .casting_restrictions
-        .insert(vizier_content_magic_compiler::CardCastingRestriction::OpponentTurnBeforeAttackers);
+        .insert(vizier_content_magic_compiler::CardCastingRestriction::DeclareBlockersStep);
     assert!(coverage(&catalog, catalog.cards[0].id).shape.is_none());
 }
 
 #[test]
 fn rendering_failures_remain_separate_from_template_shape() {
-    let mut catalog = catalog("{T}: Draw a card.", &[], &json!({}));
+    let mut catalog = catalog("{T}: Draw a card, then discard a card.", &[], &json!({}));
     let id = catalog.cards[0].id;
     assert!(coverage(&catalog, id).render_complete);
+    assert!(catalog.abilities[0].display.is_some());
+    let text = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
+        .render_card(id)
+        .plain_text(&catalog)
+        .unwrap();
+    assert_eq!(text, "{T}: Draw a card, then discard a card.");
     catalog.programs.clear();
+    assert!(coverage(&catalog, id).render_complete);
+    assert_eq!(
+        RulesTextRenderer::new(&catalog, ReminderPolicy::None)
+            .render_card(id)
+            .plain_text(&catalog)
+            .unwrap(),
+        text
+    );
+    catalog.abilities.clear();
     let found = coverage(&catalog, id);
     assert!(!found.render_complete);
     assert!(found.shape.is_none());
@@ -377,8 +392,8 @@ fn entry_life_shape_requires_exact_source_trigger_and_ability_controller() {
 }
 
 #[test]
-fn entry_draw_shape_requires_one_card_from_its_source_trigger() {
-    let mut catalog = catalog("When this creature enters, draw a card.", &[], &json!({}));
+fn entry_draw_program_is_refused_by_the_class_decoder() {
+    let catalog = catalog("When this creature enters, draw a card.", &[], &json!({}));
     let card = catalog.cards[0].id;
     let ability = catalog.faces[0].abilities[0];
     let resolution = catalog
@@ -387,33 +402,26 @@ fn entry_draw_shape_requires_one_card_from_its_source_trigger() {
         .programs
         .resolution
         .unwrap();
+    let program = &catalog.programs[resolution.index() as usize];
+    assert_eq!(program.kind, vizier_rules::ProgramKind::TriggerResolution);
+    assert!(matches!(program.operations.as_slice(), [
+        vizier_rules::Operation::ConstInt { out: count, value: 1 },
+        vizier_rules::Operation::ProposeEvent {
+            kind: vizier_rules::ProposalKind::Draw,
+            inputs,
+        },
+        vizier_rules::Operation::Return,
+    ] if matches!(program.parameters.as_slice(), [player] if inputs.as_slice() == [*player, *count])));
+    let trigger = catalog.ability(ability).unwrap().trigger.as_ref().unwrap();
     assert_eq!(
-        coverage(&catalog, card).shape.unwrap().abilities,
-        vec![printed(
-            1,
-            UnitParameters::EntersDraw(EntersDrawShape { count: 1 })
-        )]
+        trigger.subject,
+        vizier_content_magic_compiler::TriggerSubject::Source
     );
-
-    let original = catalog.clone();
-    catalog.abilities[0]
-        .trigger
-        .as_mut()
-        .unwrap()
-        .exclude_source = true;
-    assert!(coverage(&catalog, card).shape.is_none());
-
-    catalog = original.clone();
-    let vizier_rules::Operation::ConstInt { value, .. } =
-        &mut catalog.programs[resolution.index() as usize].operations[0]
-    else {
-        panic!("a fixed draw count")
-    };
-    *value = 2;
-    assert!(coverage(&catalog, card).shape.is_none());
-
-    catalog = original;
-    catalog.faces[0].abilities.push(ability);
+    assert_eq!(
+        trigger.to_zone,
+        Some(vizier_content_magic_compiler::AbilityZone::Battlefield)
+    );
+    // The class decoder only admits its exact supported program contract.
     assert!(coverage(&catalog, card).shape.is_none());
 }
 
@@ -744,6 +752,19 @@ fn equip_pump_shape_reports_the_bonus_and_the_equip_cost_as_one_unit() {
         "{:?}",
         found.reason
     );
+    // A missing cost must never be reported as an explicit zero cost.
+    let mut missing = equipment(
+        "Equipped creature gets +1/+1.\nEquip {0}",
+        "Artifact — Equipment",
+    );
+    let equip = missing
+        .abilities
+        .iter_mut()
+        .find_map(|a| a.activation.as_mut())
+        .unwrap();
+    equip.mana_cost = None;
+    assert!(coverage(&missing, missing.cards[0].id).shape.is_none());
+
     // A granted keyword or a bonus without Equip is outside the shape.
     for text in [
         "Equipped creature gets +1/+1 and has flying.\nEquip {1}",

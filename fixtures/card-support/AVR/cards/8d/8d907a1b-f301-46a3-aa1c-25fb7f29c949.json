@@ -5,8 +5,14 @@
   "collector_numbers": [
     "219"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.AVR.otherworld-atlas",
+    "set.AVR.otherworld-atlas-counter"
+  ]
 }

@@ -44,6 +44,7 @@ pub(crate) fn valid_dynamic_resolution_staging(ability: &AbilityDefinition) -> b
             && matches!(
                 choice.predicate,
                 crate::TargetPredicate::SourceControllerLibraryCardWithSourceManaValue
+                    | crate::TargetPredicate::SourceControllerLibraryCreatureCardWithSourceManaValue
                     | crate::TargetPredicate::SourceControllerZoneCardsWithAnySubtype { .. }
                     | crate::TargetPredicate::SourceControllerZoneCardsWithSubtypesAndManaValue { .. }
                     | crate::TargetPredicate::ZoneCards { .. }

@@ -20,18 +20,26 @@ impl RulesQuery<'_> {
         let EffectKind::Prevention(prevention) = &before.kind else {
             return self.apply_persisted_redirection(damage, before, mutations);
         };
-        let consume_after_match = matches!(
-            prevention.predicate,
-            Some(
-                FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
-                    | CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
-                    | CHOSEN_SOURCE_OBJECT_DAMAGE_PREVENTION_PREDICATE
-                    | CHOSEN_SOURCE_DAMAGE_PREVENTION_GAIN_LIFE_PREDICATE
-                    | CHOSEN_SOURCE_DAMAGE_HALF_PREVENTION_PREDICATE
-                    | CHOSEN_SOURCE_DAMAGE_PREVENTION_TO_TARGET_PREDICATE
-                    | CHOSEN_UNBLOCKED_COMBAT_DAMAGE_PREVENTION_PREDICATE
-            )
-        );
+        let general = super::described::is_general(&before);
+        if general
+            && super::described::kind(self, &before)? != super::DamageInterceptionKind::Prevention
+        {
+            return super::described::alter(self, damage, before, mutations);
+        }
+        let ends_general = general && super::described::ends_after_match(self, &before)?;
+        let consume_after_match = ends_general
+            || matches!(
+                prevention.predicate,
+                Some(
+                    FILTERED_CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
+                        | CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
+                        | CHOSEN_SOURCE_OBJECT_DAMAGE_PREVENTION_PREDICATE
+                        | CHOSEN_SOURCE_DAMAGE_PREVENTION_GAIN_LIFE_PREDICATE
+                        | CHOSEN_SOURCE_DAMAGE_HALF_PREVENTION_PREDICATE
+                        | CHOSEN_SOURCE_DAMAGE_PREVENTION_TO_TARGET_PREDICATE
+                        | CHOSEN_UNBLOCKED_COMBAT_DAMAGE_PREVENTION_PREDICATE
+                )
+            );
         let prevented = match prevention.predicate {
             Some(
                 CHOSEN_SOURCE_DAMAGE_PREVENTION_PREDICATE
@@ -66,6 +74,9 @@ impl RulesQuery<'_> {
             Some(CHOSEN_UNBLOCKED_COMBAT_DAMAGE_PREVENTION_PREDICATE) => {
                 prevent_chosen_unblocked_combat(damage, &before.captured)?
             }
+            Some(crate::state::CREATED_DAMAGE_EFFECT_PREDICATE) => {
+                super::described::prevent(self, damage, &before, prevention.shield)?
+            }
             _ => {
                 let recipient = before
                     .captured
@@ -76,27 +87,41 @@ impl RulesQuery<'_> {
                 })?
             }
         };
-        if prevented <= CheckedI64::ZERO {
+        // An effect that also counts what it can't prevent can prevent nothing
+        // (rule 615.12).
+        if prevented < CheckedI64::ZERO
+            || prevented == CheckedI64::ZERO
+                && !(general && super::described::counts_unpreventable(self, &before)?)
+        {
             return Err(EngineFault::ProgramEvaluation);
         }
         let shield_after = prevention
             .shield
             .checked_sub(prevented)
             .map_err(|_| EngineFault::ProgramEvaluation)?;
-        damage
-            .prevention
-            .push(crate::state::DamagePrevention::Shield(
-                DamagePreventionResult {
-                    effect: id,
-                    prevented,
-                    shield_before: prevention.shield,
-                    shield_after,
-                },
-            ));
-        if prevention.predicate == Some(CHOSEN_SOURCE_DAMAGE_PREVENTION_GAIN_LIFE_PREDICATE)
+        if prevented > CheckedI64::ZERO {
+            damage
+                .prevention
+                .push(crate::state::DamagePrevention::Shield(
+                    DamagePreventionResult {
+                        effect: id,
+                        prevented,
+                        shield_before: prevention.shield,
+                        shield_after,
+                    },
+                ));
+        }
+        let gains = if general {
+            super::described::life_rider(self, &before)?
+        } else if prevention.predicate == Some(CHOSEN_SOURCE_DAMAGE_PREVENTION_GAIN_LIFE_PREDICATE)
             && let Some(TypedValue::Player(player)) = before.captured.first()
         {
-            let total = life_gains.entry(*player).or_insert(CheckedI64::ZERO);
+            Some(*player)
+        } else {
+            None
+        };
+        if let Some(player) = gains {
+            let total = life_gains.entry(player).or_insert(CheckedI64::ZERO);
             *total = total
                 .checked_add(prevented)
                 .map_err(|_| EngineFault::LifeOverflow)?;

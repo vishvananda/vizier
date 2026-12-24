@@ -1,0 +1,9 @@
+legal;
+B.life = 16;
+$card.zone = battlefield;
+$card.power = 1;
+$card.toughness = 1;
+battlefield.objects = [$card, $b1, $b2, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.subtypes = ["Clue"];
+stack.objects = [];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.truck-toss";
+case = "Truck Toss costs full price while only the opponent has a Vehicle and two less with an own Vehicle, and deals four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Truck Toss"];
+covers = ["601.2f", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 5 };
+  mana B = {};
+  card oracle "7d765055-da62-43f7-9580-98e9d164753b" as $card { owner = A; zone = hand; }
+  card oracle "7d765055-da62-43f7-9580-98e9d164753b" as $second { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $own { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $colossus { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $own;
+  A cast $second targeting $colossus;
+}

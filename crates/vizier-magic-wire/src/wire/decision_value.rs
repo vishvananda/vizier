@@ -43,6 +43,7 @@ pub(super) fn encode(value: DecisionValue) -> wire::DecisionValue {
             DecisionValue::CounterKind(value) => {
                 Kind::CounterKind(wire::CounterKindId { value: value.0 })
             }
+            DecisionValue::Player(value) => Kind::Player(wire::DecisionPlayerId { value: value.0 }),
         }),
     }
 }
@@ -68,6 +69,7 @@ pub(super) fn decode(value: wire::DecisionValue) -> Result<DecisionValue, WireEr
         Kind::CounterKind(value) => {
             DecisionValue::CounterKind(crate::state::CounterKindId(value.value))
         }
+        Kind::Player(value) => DecisionValue::Player(vizier_core::PlayerId(value.value)),
         Kind::LandType(value) => DecisionValue::LandType(
             u8::try_from(value)
                 .ok()
@@ -127,14 +129,25 @@ pub(super) fn encode_visible(value: &crate::VisibleValueDecision) -> wire::Typed
         authority: Some(encode_player(value.authority)),
         cancelable: false,
         prompt: match value.candidates.first() {
+            Some(DecisionValue::VoteOption(_))
+                if value
+                    .labels
+                    .iter()
+                    .all(|label| label.starts_with("Option ")) =>
+            {
+                "Choose one"
+            }
             Some(DecisionValue::VoteOption(_)) => "Cast a vote",
             Some(DecisionValue::CreatureType(_)) => "Choose a creature type",
-            Some(DecisionValue::CardName(_)) => "Choose a card name",
-            Some(DecisionValue::Bool(_)) => "Choose whether to flip again",
+            // A card name choice as a permanent enters lists no candidate.
+            Some(DecisionValue::CardName(_)) | None => "Choose a card name",
+            Some(DecisionValue::Bool(_)) if value.labels == ["Yes", "No"] => "Choose yes or no",
+            Some(DecisionValue::Bool(_)) => "Choose one",
             Some(DecisionValue::BasicLandType(_)) => "Choose a basic land type",
             Some(DecisionValue::LandType(_)) => "Choose a land type",
             Some(DecisionValue::CounterKind(_)) => "Choose a counter kind",
-            Some(DecisionValue::Color(_)) | None => "Choose a color",
+            Some(DecisionValue::Player(_)) => "Choose a player",
+            Some(DecisionValue::Color(_)) => "Choose a color",
         }
         .to_owned(),
         request: Some(wire::typed_decision::Request::ValueChoice(

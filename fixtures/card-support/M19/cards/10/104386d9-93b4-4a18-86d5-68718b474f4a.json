@@ -5,8 +5,18 @@
   "collector_numbers": [
     "224"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.M19.skyrider-patrol",
+    "set.M19.skyrider-patrol-declined",
+    "set.M19.skyrider-patrol-ground",
+    "set.M19.skyrider-patrol-mine",
+    "set.M19.skyrider-patrol-own",
+    "set.M19.skyrider-patrol-self"
+  ]
 }

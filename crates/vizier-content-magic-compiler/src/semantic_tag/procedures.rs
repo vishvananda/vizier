@@ -35,7 +35,7 @@ semantic_tags! {
         EFFECT_REVEAL_HAND_AND_DISCARD_RANDOM_CREATURE = 249;
     }
     extended {
-        EFFECT_CONJURE_NAMED_CARD = 7061;
+        // 7061 belonged to the retired one-card named conjure; do not reuse.
         EFFECT_REPLACE_TOP_EXILE_GRANT = 7066;
         EFFECT_FIXED_COIN_BATCH = 7057;
         EFFECT_UNCALLED_OBJECT_COINS = 7060;

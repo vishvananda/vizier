@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RIX.daring-buccaneer";
+case = "The first cast reveals a card of the type and the second cast pays generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Daring Buccaneer"];
+covers = ["601.2b", "118.8", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "1e6f2997-a84b-4302-9d8b-ca4928961d24" as $first { owner = A; zone = hand; }
+  card oracle "1e6f2997-a84b-4302-9d8b-ca4928961d24" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first choosing { sacrifice = $second; };
+  A cast $second;
+}

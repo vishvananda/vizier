@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.FIN.warrior-s-sword-hero";
+case = "The Hero created by job select is a 4/3 Hero Warrior while equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Warrior's Sword"];
+covers = ["702.182a", "613.1d", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "a339961e-3555-467f-a4f8-c5eaac7e7ed1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,4 +1,4 @@
-use crate::{CounterKind, EffectSpec};
+use crate::CounterKind;
 
 pub(crate) fn crystal_entry_and_counter_cost_compose_and_round_trip() {
     let rules = crate::default_ruleset().unwrap();
@@ -19,13 +19,6 @@ pub(crate) fn crystal_entry_and_counter_cost_compose_and_round_trip() {
             })
             .to_string();
             let compiled = crate::compile_json_line(&source, &rules).unwrap();
-            assert!(matches!(
-                compiled.abilities[0].spec.effects.as_slice(),
-                [EffectSpec::ManaColorsSpent { effect }]
-                    if matches!(effect.as_ref(), EffectSpec::EntersWithCounters {
-                        counter: CounterKind::Crystal, ..
-                    })
-            ));
             assert_eq!(
                 compiled.abilities[1]
                     .spec

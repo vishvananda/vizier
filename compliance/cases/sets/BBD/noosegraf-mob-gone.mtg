@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.noosegraf-mob-gone";
+case = "A Noosegraf Mob trigger that resolves after the Mob has died creates no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Noosegraf Mob"];
+covers = ["603.2", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "f27fb53f-a983-410a-821b-e48cd8c01f2e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $a { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $a targeting B hold;
+  A pass priority;
+  B cast $murder targeting $card;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OGW.tyrant-of-valakut-full";
+case = "Tyrant of Valakut cast for its mana cost after another spell deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Tyrant of Valakut"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  card oracle "a4ddd9e2-ea59-4bba-bb2f-a655cabbb65c" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A pass priority; B pass priority;
+}

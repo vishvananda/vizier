@@ -1,0 +1,25 @@
+compliance = 5;
+id = "node.condition.negated_late";
+case = "Recheck whether a creature of the named type remains (late)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["condition", "boundary:recipient-root-order"];
+covers = ["603.4", "608.2a"];
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0817d902-08c8-4ec3-9a84-2de65bc70e6a" as $creature { owner = A; controller = A; zone = battlefield; }
+  card oracle "79cd09e8-d738-47c0-9473-b6281bec6935" as $tokens { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land3 { owner = A; controller = A; zone = battlefield; }
+}
+actions {
+  A pass priority; B pass priority;
+  A activate $land1 ability printed 1;
+  A activate $land2 ability printed 1;
+  A activate $land3 ability printed 1;
+  A cast $tokens choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+}

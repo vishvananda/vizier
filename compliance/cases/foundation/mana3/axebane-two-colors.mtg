@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana3.axebane_two_colors";
+case = "Axebane Guardian divides its mana between two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.4", "605.3b", "702.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "060e0378-e335-4b3d-82aa-ae36639339f6" as $guardian { owner = A; zone = battlefield; }
+  card oracle "5f601f48-d24b-4883-9fde-b3f620e7c9ea" as $wall { owner = A; zone = battlefield; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $guardian ability printed 2 producing green white;
+  A cast $wolf;
+  A pass priority;
+  B pass priority;
+}

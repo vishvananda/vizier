@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BNG.plea-for-guidance";
+case = "Plea for Guidance puts two enchantment cards into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Plea for Guidance"];
+covers = ["701.23", "701.20a", "701.24"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "358cfcf3-8ad0-4877-a59a-76ee269169fb" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal;
+    card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$anthem, $seal];
+}

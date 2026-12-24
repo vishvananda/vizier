@@ -1,46 +1,5 @@
 //! Targeted attack requirements lower independently of their source trigger.
-use crate::{AbilityAst, EffectSpec, PermanentType, TargetSpecPredicate};
-
-#[cfg(feature = "oracle-grammar")]
-pub(crate) fn source_entry_requirement() -> Option<(AbilityAst, &'static str, &'static str)> {
-    targeted_requirement(crate::compiler_triggers::source_entry_trigger_ast(
-        None,
-        None,
-        Vec::new(),
-    ))
-}
-
-fn targeted_requirement(mut ast: AbilityAst) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::TriggeredEffects {
-        effects,
-        targets,
-        trigger,
-        ..
-    } = &mut ast
-    else {
-        return None;
-    };
-    if trigger.event != crate::TriggerEventKind::ZoneChange
-        || trigger.subject != crate::TriggerSubject::Source
-        || trigger.to_zone != Some(crate::AbilityZone::Battlefield)
-        || trigger.from_zone.is_some()
-        || trigger.intervening_condition.is_some()
-    {
-        return None;
-    }
-    *effects = vec![EffectSpec::RequireAttackAtPlayer];
-    *targets = vec![
-        crate::ability_spec::one(TargetSpecPredicate::PermanentTypes(vec![
-            PermanentType::Creature,
-        ])),
-        crate::ability_spec::one(TargetSpecPredicate::OpponentPlayer),
-    ];
-    Some((
-        ast,
-        "trigger.require_attack_at_player",
-        "combat.require_attack_at_player",
-    ))
-}
+use crate::EffectSpec;
 
 pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &EffectSpec) -> bool {
     if matches!(effect, EffectSpec::RequireSourceAttackAtRandomOpponent) {

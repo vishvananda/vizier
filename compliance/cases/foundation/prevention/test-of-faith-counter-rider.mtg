@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.prevention.test_of_faith_counter_rider";
+case = "Test of Faith puts its counters on the creature before state-based actions check the unprevented damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention", "damage", "persistence:prevention-test-of-faith-counter-rider"];
+covers = ["615.5", "615.7", "704.3", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3397aa3d-bf73-4ca3-a806-059361603079" as $faith { owner = A; zone = hand; }
+  card oracle "8d98d674-6811-4d45-b22a-63792e272a2b" as $slash { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  mana A = { white: 1, red: 2, colorless: 1 };
+}
+
+actions {
+  A cast $faith targeting $wizard;
+  checkpoint;
+  A cast $slash targeting $wizard;
+  A cast $s1 targeting $other;
+}

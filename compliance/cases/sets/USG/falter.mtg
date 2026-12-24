@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.USG.falter";
+case = "Falter lets only the flyer block a lured attacker this turn, and the ground creature must block it again on a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Falter"];
+covers = ["509.1b", "509.1c", "514.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 2 };
+  mana B = {};
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "d4b50749-a016-4aff-8d70-a1707cabf57b" as $spell { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1;
+  }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $spell;
+  A attack [$attacker] at B hold;
+  A pass priority; B pass priority;
+  B block [$flyer -> $attacker];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$attacker] at B hold;
+  A pass priority; B pass priority;
+  B block [$ground -> $attacker, $flyer -> $attacker];
+  A assign combat_damage from $attacker = [$ground: 1, $flyer: 0];
+}

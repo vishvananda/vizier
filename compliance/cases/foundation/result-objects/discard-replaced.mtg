@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.result_objects.discard_replaced";
+case = "A madness card that Borrowed Knowledge discards into exile still counts for the draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "result-objects", "persistence:result-objects-discard-replaced"];
+covers = ["608.2c", "701.9a", "702.35a"];
+
+state {
+  card oracle "0d6507b0-c986-49d1-aea3-77b2cf2a7433" as $spell { owner = A; zone = hand; }
+  card oracle "b2ec080f-ad5d-4274-91e3-bc6ac89fc3e4" as $mad { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A cast $spell hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+}

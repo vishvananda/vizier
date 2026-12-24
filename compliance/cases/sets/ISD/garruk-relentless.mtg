@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ISD.garruk-relentless";
+case = "Garruk fights a creature, drops to two loyalty, transforms and then makes a deathtouch Wolf that kills a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Garruk Relentless // Garruk, the Veil-Cursed"];
+covers = ["606.3", "603.8", "712.8", "702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7cec9021-6f25-4fd8-b40e-adf4ffd3a7b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $crab;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

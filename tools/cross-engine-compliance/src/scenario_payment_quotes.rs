@@ -580,7 +580,9 @@ fn unpayable_waterbend(
         .players
         .iter()
         .find(|player| player.id == payment.subject)?;
-    if !pending.waterbend
+    // A payment instruction of a resolving program is offered only when the
+    // payer can pay, so only an unpayable waterbend matches here.
+    if !pending.instruction_payment
         || !payment.cancelable
         || player.unlimited_mana
         || !pending.selected_sources.is_empty()

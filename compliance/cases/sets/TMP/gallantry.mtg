@@ -8,7 +8,8 @@ tags = ["set:TMP", "Gallantry", "instant", "blocking", "power-toughness", "until
 covers = ["509.1g", "608.2c", "611.2a", "613.4c", "121.1"];
 
 state {
-  mana A = { white: 1, colorless: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Gallantry" as $spell { owner = A; controller = A; zone = hand; }
   card "Colossapede" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Balduvian Bears" as $target { owner = B; controller = B; zone = battlefield; }

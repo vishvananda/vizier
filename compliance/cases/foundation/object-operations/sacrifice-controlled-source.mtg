@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.object_operations.sacrifice_controlled_source";
+case = "Mogg Bombers is sacrificed by the controller of its trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-operations"];
+covers = ["701.21a", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "69812cd2-9885-45ed-9d79-658597bfeb8b" as $bombers { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority; B pass priority;
+  A choose for $bombers choice 0 = B;
+  A pass priority; B pass priority;
+}

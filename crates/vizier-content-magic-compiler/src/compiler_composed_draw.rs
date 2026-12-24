@@ -1,11 +1,7 @@
 //! Spell instructions that combine a combat restriction with a controller draw.
 
 #[cfg(test)]
-use crate::{AbilityAst, EffectRecipient, EffectSpec};
-
-#[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
 
     pub(crate) fn assert_composed_draw_contract() {
         compiled_spell_applies_unblockable_and_draw_effects();
@@ -29,18 +25,10 @@ pub(crate) mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let compiled = crate::compile_json_line(&source, &ruleset).expect("compiled spell");
         let ability = &compiled.abilities[0];
-        assert!(matches!(
-            &ability.ast,
-            AbilityAst::SpellEffects(spell)
-                if spell.targets.len() == 1
-                    && spell.effects.as_slice() == [
-                        EffectSpec::CantBeBlockedUntilEndOfTurn { recipient: EffectRecipient::Target },
-                        EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                            count: crate::NumberExpr::Constant(1),
-                            recipient: crate::EffectRecipient::AbilityController,
-                        })
-                    ]
-        ));
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+        assert_eq!(ability.spec.targets.len(), 1);
+        assert!(ability.spec.effects.is_empty());
+        assert!(compiled.face_declares_devoid(0));
         assert!(ability.program.operations.iter().any(|operation| matches!(
             operation,
             vizier_rules::Operation::ApplyAction {

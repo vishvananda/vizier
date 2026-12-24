@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SHM.chainbreaker";
+case = "A cast Chainbreaker enters with two counters and an older one removes exactly one of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Chainbreaker"];
+covers = ["614.1c", "122.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "02765930-e15e-4cc1-ac0d-040334a9c5bc" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02765930-e15e-4cc1-ac0d-040334a9c5bc" as $new { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A activate $old ability printed 2 targeting $new;
+}

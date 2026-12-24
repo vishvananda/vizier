@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C13.hunted-troll";
+case = "Hunted Troll gives the opponent four blue flying Faerie tokens and regenerates against Fault Line, which the flyers escape";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Hunted Troll"];
+covers = ["603.6a", "111.2", "702.9a", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "1f789fcf-3df6-45a6-a732-9f43e33718d6" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $fault hold choosing { variable x = 4; };
+  A activate $card ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

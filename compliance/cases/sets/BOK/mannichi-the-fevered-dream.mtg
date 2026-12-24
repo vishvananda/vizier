@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.mannichi-the-fevered-dream";
+case = "Mannichi switches the power and toughness of each creature of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Mannichi, the Fevered Dream"];
+covers = ["602.2b", "613.4d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3aafbf63-35c0-4f62-9281-a4d460e8d6f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

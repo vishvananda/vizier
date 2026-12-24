@@ -140,6 +140,9 @@ pub fn observe(
         if let Some(card) = current.representation.card_like() {
             if let Some(face) = object.face.as_mut() {
                 face.face_down = card.face.face_down.is_some();
+                if let Some(shown) = crate::fixture::face::shown(card, engine.card_pack()) {
+                    shown.clone_into(&mut face.face);
+                }
             }
             object.definition = Some(match &card.substrate {
                 CardSubstrate::Opaque { .. } => {

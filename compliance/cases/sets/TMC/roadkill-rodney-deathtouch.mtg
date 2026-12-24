@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMC.roadkill-rodney-deathtouch";
+case = "Deathtouch kills a bigger blocker, and damage to a creature makes no Mutagen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Roadkill Rodney"];
+covers = ["702.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd8761ef-b57b-456b-aa12-374ac825087e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g -> $card];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.witch-enchanter-tapped";
+case = "Declining the payment, the land enters tapped and no life is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Witch Enchanter // Witch-Blessed Meadow"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "0355249a-8e4e-41db-9cea-1b901faffbe6" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card face back;
+  A choose for $card choice 0 = 1;
+}

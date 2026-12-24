@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LGN.goblin-turncoat";
+case = "Goblin Turncoat sacrifices another Goblin and survives lethal damage by regeneration";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LGN", "Goblin Turncoat"];
+covers = ["602.2b", "701.21a", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "297c2ddf-6d2d-4ed4-ab37-716514d5e3b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $goblin; };
+  A pass priority;
+  B cast $shock targeting $card;
+}

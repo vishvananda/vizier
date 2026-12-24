@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+A.mana[0].kind = colorless;
+A.mana[0].amount = 3;
+battlefield.objects = [$card, $theirs, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.subtypes = ["Food"];
+$created_token_3.controller = A;
+stack.objects = [];

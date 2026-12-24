@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLE.diresight";
+case = "Diresight surveils two, then draws two cards, and its controller alone goes down two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Diresight"];
+covers = ["701.25a", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a7b12df9-fddd-4cd4-8c09-d54a47867ab6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $t4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$t2];
+}

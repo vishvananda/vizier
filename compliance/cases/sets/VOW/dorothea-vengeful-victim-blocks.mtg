@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.dorothea-vengeful-victim-blocks";
+case = "A blocking Dorothea is sacrificed at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Dorothea, Vengeful Victim // Dorothea's Retribution"];
+covers = ["603.2", "511.2", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "2cef4171-8151-4ee9-83a7-bcb5116451bf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $att];
+}

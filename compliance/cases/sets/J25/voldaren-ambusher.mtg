@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.J25.voldaren-ambusher";
+case = "Voldaren Ambusher counts your Vampires and damages a creature or a planeswalker only after an opponent lost life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Voldaren Ambusher"];
+covers = ["603.4", "603.6a", "120.3c", "120.3e", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $reaver { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+  card oracle "897f666e-0dda-4577-a3d7-792e3ac2f460" as $first { owner = A; zone = hand; }
+  card oracle "897f666e-0dda-4577-a3d7-792e3ac2f460" as $second { owner = A; zone = hand; }
+  card oracle "897f666e-0dda-4577-a3d7-792e3ac2f460" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A activate $goblet ability printed 1 targeting B;
+  A cast $second;
+  A choose for $second choice 0 = [$crab];
+  A pass priority;
+  B pass priority;
+  A cast $third;
+  A choose for $third choice 0 = [$jace];
+  A pass priority;
+  B pass priority;
+}

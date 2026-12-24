@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SCG.putrid-raptor";
+case = "Putrid Raptor is cast face down for three and turned face up by discarding a Zombie card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Putrid Raptor"];
+covers = ["702.37a", "702.37c", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "31b43ad8-a20b-4948-bfd2-56d7fe1a78f0" as $card { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 choosing { discard = $zombie; };
+}

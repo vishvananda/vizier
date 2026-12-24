@@ -1,13 +1,14 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::{MagicEngine, PlayerId, TargetGroupRequest, ViewerProjection};
 use crate::game::{actions::target_reference, in_flight::InFlightSubject, target_reassignment};
-use crate::state::{ObjectReference, ObjectRole};
+use crate::state::{DefenderRef, ObjectReference, ObjectRole};
 use crate::{
-    ActionOffer, VisibleActionKind, VisibleActionPreview, VisibleAttackOption, VisibleBlockGroup,
-    VisibleBlockOption, VisibleDecisionSource,
+    ActionOffer, VisibleActionKind, VisibleActionPreview, VisibleAttackDemand, VisibleAttackLimit,
+    VisibleAttackOption, VisibleBlockGroup, VisibleBlockOption, VisibleCombatLimits,
+    VisibleDecisionSource,
 };
 
 impl MagicEngine {
@@ -70,6 +71,7 @@ impl MagicEngine {
                     | InFlightSubject::CombatDamage
                     | InFlightSubject::CombatDamageAssignment
                     | InFlightSubject::CombatDeclaration
+                    | InFlightSubject::ReturnEntry(_)
                     | InFlightSubject::TurnBoundary
                     | InFlightSubject::TriggerPlacement(_)
                     | InFlightSubject::OpeningHand => false,
@@ -121,6 +123,11 @@ impl MagicEngine {
                             .into_iter()
                             .map(|target| super::project_domain_target(target, projection))
                             .collect(),
+                        relations: group
+                            .relations
+                            .iter()
+                            .map(|relation| super::project_relation(relation, projection))
+                            .collect(),
                         candidate_partitions: group
                             .candidate_partitions
                             .into_iter()
@@ -136,12 +143,13 @@ impl MagicEngine {
             }
             if action.kind == VisibleActionKind::DeclareAttackers {
                 let _span = crate::state::profile::span("preview_attacks");
-                preview.attacks =
+                (preview.attacks, preview.limits) =
                     self.project_attack_options(viewer, projection, &action.player_candidates);
             }
             if action.kind == VisibleActionKind::DeclareBlockers {
                 let _span = crate::state::profile::span("preview_blocks");
                 preview.blocks = self.project_block_options(viewer, projection);
+                preview.limits.blockers = self.blockers_left();
             }
             action.preview = Some(preview);
         }
@@ -152,46 +160,101 @@ impl MagicEngine {
         viewer: PlayerId,
         projection: &mut ViewerProjection,
         defenders: &[PlayerId],
-    ) -> Vec<VisibleAttackOption> {
+    ) -> (Vec<VisibleAttackOption>, VisibleCombatLimits) {
         let mut options = Vec::new();
+        let mut limits = VisibleCombatLimits::default();
+        // The limits and requirements are read once for every attacker.
+        let Some(conditions) =
+            crate::game::attack_requirement::AttackConditions::read(self, viewer)
+        else {
+            return (options, limits);
+        };
         let creatures = self.creatures();
         let oracle = self.block_oracle();
-        for defender in defenders {
-            let all = creatures
+        let mut capped = BTreeMap::new();
+        for &defender in defenders {
+            let targets = crate::game::attack_defenders::choices(self, viewer, defender);
+            let choices = targets
+                .iter()
+                .filter_map(|target| {
+                    let shown = crate::game::attack_defenders::project(target, projection)?;
+                    if let Some(key) = crate::game::attack_cap::Capped::of(target) {
+                        capped.insert(key, shown);
+                    }
+                    Some(shown)
+                })
+                .collect::<Vec<_>>();
+            let blocking = creatures
                 .iter()
                 .copied()
-                .filter(|object| self.can_attack_defender(*object, viewer, *defender))
-                .collect::<BTreeSet<_>>();
-            for attacker in &all {
-                let mut without = all.clone();
-                without.remove(attacker);
-                let required =
-                    !crate::game::attack_requirement::satisfied(self, viewer, *defender, &without)
-                        || !self
-                            .intrinsic_attack_requirements_satisfied(viewer, *defender, &without);
-                let blockers = creatures
+                .filter(|blocker| self.can_block(*blocker, defender))
+                .collect::<Vec<_>>();
+            for &attacker in &creatures {
+                if !self.can_attack_defender(attacker, viewer, defender) {
+                    continue;
+                }
+                let count = |player: bool| {
+                    targets
+                        .iter()
+                        .filter(|target| matches!(target, DefenderRef::Player(_)) == player)
+                        .map(|target| conditions.count(self, attacker, target))
+                        .max()
+                        .map_or(0, saturating_u32)
+                };
+                let blockers = blocking
                     .iter()
                     .copied()
-                    .filter(|blocker| {
-                        self.can_block(*blocker, *defender) && oracle.can_block(*blocker, *attacker)
-                    })
+                    .filter(|blocker| oracle.can_block(*blocker, attacker))
                     .map(|object| projection.handle(object))
                     .collect();
                 options.push(VisibleAttackOption {
-                    defender_choices: crate::game::attack_defenders::choices(
-                        self, viewer, *defender,
-                    )
-                    .iter()
-                    .filter_map(|target| crate::game::attack_defenders::project(target, projection))
-                    .collect(),
-                    attacker: projection.handle(*attacker),
-                    defender: *defender,
-                    required,
+                    defender_choices: choices.clone(),
+                    attacker: projection.handle(attacker),
+                    defender,
+                    required: conditions.must_attack(attacker),
                     blockers,
+                    requirement_count: count(true),
+                    other_requirement_count: count(false),
                 });
             }
         }
-        options
+        limits.attack_requirements = saturating_u32(conditions.minimum());
+        limits.demands = conditions
+            .demands()
+            .iter()
+            .map(|&(defender, count)| VisibleAttackDemand {
+                defender,
+                count: saturating_u32(count),
+            })
+            .collect();
+        limits.attackers = conditions
+            .caps()
+            .attackers
+            .iter()
+            .filter_map(|(key, &most)| {
+                let defender = match key {
+                    crate::game::attack_cap::Capped::Any => None,
+                    crate::game::attack_cap::Capped::Player(_)
+                    | crate::game::attack_cap::Capped::Permanent(_) => Some(*capped.get(key)?),
+                };
+                Some(VisibleAttackLimit {
+                    defender,
+                    most: saturating_u32(most),
+                })
+            })
+            .collect();
+        (options, limits)
+    }
+
+    /// The limit on blockers, less those that other players declared.
+    fn blockers_left(&self) -> Option<u32> {
+        let limit = crate::game::attack_cap::Caps::read(self)?.blockers?;
+        let declared = self
+            .active_flow()
+            .combat
+            .as_ref()
+            .map_or(0, |combat| combat.blockers.len());
+        Some(saturating_u32(limit.saturating_sub(declared)))
     }
 
     fn project_block_options(
@@ -213,7 +276,8 @@ impl MagicEngine {
                 }
                 true
             }
-            None => false,
+            None if self.blocker_due(combat) == Some(viewer) => false,
+            None => return Vec::new(),
         };
         let span_blockers = crate::state::profile::span("preview_block_blockers");
         let blockers = self
@@ -233,6 +297,9 @@ impl MagicEngine {
             let mut seen = BTreeSet::new();
             let mut groups = Vec::new();
             let span_groups = crate::state::profile::span("preview_block_groups");
+            let any = crate::game::forced_blocking::any_block_requirement_count(self, blocker);
+            // A requirement never obliges the player to pay a blocking cost.
+            let mut free = false;
             for attack in &combat.attackers {
                 if (attack.defending_player != viewer && !controls_blockers)
                     || !seen.insert(attack.attacker)
@@ -257,7 +324,12 @@ impl MagicEngine {
                 };
                 let requirement_count =
                     crate::game::forced_blocking::requirement_count(self, blocker, &members)
-                        + crate::game::forced_blocking::required_block_count(self, &members);
+                        + crate::game::forced_blocking::required_block_count(self, &members)
+                        + crate::game::forced_blocking::described_one_count(
+                            self, blocker, &members,
+                        )
+                        + any;
+                free |= any != 0 && self.paid_block_cost(blocker, &members) == 0;
                 groups.push(VisibleBlockGroup {
                     attacker: projection.handle(representative),
                     members: members
@@ -271,16 +343,20 @@ impl MagicEngine {
             drop(span_groups);
             let _span_capacity = crate::state::profile::span("preview_block_capacity");
             let capacity = self.block_capacity(blocker).min(groups.len());
+            // Every group shows the requirement that any block meets, and the
+            // minimum counts it once.
+            let shown = u32::try_from(any).expect("bounded combat requirements");
+            let once = if free && capacity != 0 { shown } else { 0 };
             let mut counts = groups
                 .iter()
-                .map(|group| group.requirement_count)
+                .map(|group| group.requirement_count - shown)
                 .collect::<Vec<_>>();
             counts.sort_unstable_by(|a, b| b.cmp(a));
             options.push(VisibleBlockOption {
                 blocker: projection.handle(blocker),
                 capacity: u32::try_from(capacity).expect("bounded combat"),
                 required_count: minima.as_ref().map_or_else(
-                    || counts.into_iter().take(capacity).sum(),
+                    || once + counts.into_iter().take(capacity).sum::<u32>(),
                     |minima| {
                         u32::try_from(minima.get(&blocker).copied().unwrap_or(0))
                             .expect("bounded combat requirements")
@@ -343,6 +419,7 @@ impl MagicEngine {
             | InFlightSubject::CombatDamage
             | InFlightSubject::CombatDamageAssignment
             | InFlightSubject::CombatDeclaration
+            | InFlightSubject::ReturnEntry(_)
             | InFlightSubject::TurnBoundary
             | InFlightSubject::TriggerPlacement(_)
             | InFlightSubject::OpeningHand => (false, None),
@@ -353,4 +430,8 @@ impl MagicEngine {
             is_ability,
         })
     }
+}
+
+fn saturating_u32(value: usize) -> u32 {
+    u32::try_from(value).unwrap_or(u32::MAX)
 }

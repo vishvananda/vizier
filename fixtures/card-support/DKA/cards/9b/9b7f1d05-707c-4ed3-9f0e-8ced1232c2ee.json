@@ -5,8 +5,13 @@
   "collector_numbers": [
     "24"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.channel_first_strike_expires",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.VOW.thalia-guardian-of-thraben"
+  ]
 }

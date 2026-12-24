@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.valentina-allegra-de-fontaine";
+case = "Valentina makes only her controller's other Villains Heroes and taps to have one of them connive";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Valentina Allegra de Fontaine"];
+covers = ["205.1b", "613.1d", "602.5d", "701.50a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "58ce3c79-8903-41be-8494-56d7953074ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $villain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $undrawn;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $drawn;
+  }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $villain;
+  A choose for $card choice 0 = $drawn;
+}

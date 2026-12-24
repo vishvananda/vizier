@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.JOU.ajani-s-presence";
+case = "Ajani's Presence with two targets costs one strive payment and gives both +1/+1 and indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Ajani's Presence"];
+covers = ["601.2f", "702.12b", "611.2a", "701.8b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_first { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill_other { owner = A; zone = hand; }
+  card oracle "925a0b9b-a1fa-4aad-89d9-e2698ac3582f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$first, $second]; };
+  A cast $kill_first targeting $first;
+  A cast $kill_other targeting $other;
+}

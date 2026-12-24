@@ -1,4 +1,9 @@
-use crate::*;
+use crate::{
+    CoverageStatus, NumberExpr, NumberVariable, PermanentType, ReminderPolicy, RulesTextRenderer,
+    TargetSpecComparison, TargetSpecNumericComparison, TargetSpecNumericValue,
+    TargetSpecObjectRole, TargetSpecPredicate, compile_cardpack_artifact, default_ruleset,
+    draft_evidence, encode_cardpack, load_cardpack,
+};
 
 fn source(text: &str, activated: bool) -> String {
     let (kind, stats, cost) = if activated {
@@ -46,21 +51,37 @@ pub(in crate::compiler_destruction) fn power_bounds_compile_render_and_round_tri
         ),
     ] {
         let json = source(text, activated);
-        let card = compile_json_line(&json, &base).expect("power-bounded destruction");
+        let card = crate::compiler::compile_oracle_fixture(&json, &base)
+            .expect("power-bounded destruction");
         assert_eq!(card.coverage.status, CoverageStatus::Parsed);
-        assert_eq!(
-            card.abilities[0].spec.targets[0].predicate,
-            TargetSpecPredicate::ObjectNumericComparison(TargetSpecNumericComparison {
+        let expected = match operand.clone() {
+            NumberExpr::Constant(value) => TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(vec![
+                    vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit()),
+                    vizier_rules::ObjectPredicate::Compare {
+                        number: vizier_rules::ObjectNumber::Power,
+                        comparison: match comparison {
+                            LessThanOrEqual => vizier_rules::IntegerComparison::LessThanOrEqual,
+                            GreaterThanOrEqual => {
+                                vizier_rules::IntegerComparison::GreaterThanOrEqual
+                            }
+                            other => panic!("unexpected comparison: {other:?}"),
+                        },
+                        value,
+                    },
+                ]),
+                inputs: Vec::new(),
+            },
+            operand => TargetSpecPredicate::ObjectNumericComparison(TargetSpecNumericComparison {
                 role: TargetSpecObjectRole::Permanent,
                 required_types: vec![PermanentType::Creature],
                 value: TargetSpecNumericValue::Power,
                 comparison,
-                operand: operand.clone(),
-            })
-        );
-        assert!(matches!(card.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::DestroyObject { recipient: EffectRecipient::Target, regeneration_allowed }]
-            if *regeneration_allowed == regenerate));
+                operand,
+            }),
+        };
+        assert_eq!(card.abilities[0].spec.targets[0].predicate, expected);
         assert!(
             card.abilities[0]
                 .program
@@ -68,6 +89,7 @@ pub(in crate::compiler_destruction) fn power_bounds_compile_render_and_round_tri
                 .iter()
                 .all(|op| !matches!(op, vizier_rules::Operation::NativeCall { .. }))
         );
+        assert!(card.abilities[0].program.operations.iter().any(|op| matches!(op, vizier_rules::Operation::ConstBool { value, .. } if *value == regenerate)));
         let evidence = draft_evidence(std::slice::from_ref(&card)).expect("evidence");
         let bytes = compile_cardpack_artifact(&json, &evidence).expect("artifact");
         let loaded = load_cardpack(&bytes).expect("decode");

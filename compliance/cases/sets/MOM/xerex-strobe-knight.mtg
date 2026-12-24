@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MOM.xerex-strobe-knight";
+case = "After two spells Xerex makes a vigilant Knight token, and on the next turn both attack and stay untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Xerex Strobe-Knight"];
+covers = ["602.5b", "702.20b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e150f97-5688-4559-94b8-86c33fda28a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $one { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $two { owner = A; zone = hand; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $three; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $second; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $top; }
+}
+
+actions {
+  A cast $one;
+  A cast $two;
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $card];
+}

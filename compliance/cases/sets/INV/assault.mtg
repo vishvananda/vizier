@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.INV.assault";
+case = "Assault deals two damage to a creature and Battery creates a 3/3 green Elephant token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Assault // Battery"];
+covers = ["709.3", "120.3e", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fcdeb83f-531c-4087-9254-7f19eb065f00" as $assault { owner = A; zone = hand; }
+  card oracle "fcdeb83f-531c-4087-9254-7f19eb065f00" as $battery { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $assault choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+  A cast $battery choosing { mode_group 1 = [mode 2]; };
+}

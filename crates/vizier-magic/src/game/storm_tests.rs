@@ -230,7 +230,7 @@ pub(in crate::game) fn permanent_spell_copies_resolve_without_retriggering_storm
         comparison: TargetComparison::Equal,
         operand: NumberExpr::Constant(2),
     };
-    for id in stack {
+    for &id in stack {
         assert!(!engine.state.objects().get(id).unwrap().is_token());
         assert_eq!(
             engine

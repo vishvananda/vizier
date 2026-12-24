@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.loki-s-scepter";
+case = "The Scepter borrows a tapped Ogre that attacks as a hasty Villain";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Loki's Scepter"];
+covers = ["603.6a", "613.1b", "613.1d", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5f8941d8-f8f7-4ec3-86c3-88af8829080b" as $card { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ogre;
+  A pass priority;
+  B pass priority;
+  A attack [$ogre] at B;
+}

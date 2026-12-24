@@ -8,7 +8,9 @@ tags = ["foundation:5", "blocking", "combat", "continuous-effect", "object-set",
 covers = ["509.1", "608.2c", "611.2c", "613.4c"];
 
 state {
-  mana B = { white: 2, colorless: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
+  card "Plains" as $b_plains_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Balduvian Bears" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.HOU.liliana-s-defeat";
+case = "Three copies destroy a black creature, a black Liliana and another black planeswalker, and only the Liliana costs her controller 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Liliana's Defeat"];
+covers = ["115.1a", "701.8a", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "7c8b38b3-b808-4ad8-b4e5-39e216063ff6" as $one { owner = A; zone = hand; }
+  card oracle "7c8b38b3-b808-4ad8-b4e5-39e216063ff6" as $two { owner = A; zone = hand; }
+  card oracle "7c8b38b3-b808-4ad8-b4e5-39e216063ff6" as $three { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a6c05941-2cfb-4dac-a7c0-ab808187eb7c" as $liliana { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "65481ae1-54b2-44d2-91e1-20cd486386da" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $one targeting $creature;
+  A cast $two targeting $liliana;
+  A cast $three targeting $other;
+}

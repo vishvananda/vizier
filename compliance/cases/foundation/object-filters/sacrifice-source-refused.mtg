@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.object_filters.sacrifice_source_refused";
+case = "Malevolent Noble cannot sacrifice itself as another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-filters", "illegal"];
+covers = ["201.5", "602.2"];
+
+state {
+  card oracle "4c23ae3a-108f-4a09-b89f-8c43c33dd144" as $noble { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+}
+
+actions {
+  A activate $noble ability printed 1 choosing { sacrifice = $noble; };
+}

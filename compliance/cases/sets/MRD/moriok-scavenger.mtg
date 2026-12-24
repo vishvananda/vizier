@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MRD.moriok-scavenger";
+case = "Moriok Scavenger may return an artifact creature card from the graveyard to the hand, and a second one may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Moriok Scavenger"];
+covers = ["603.6a", "608.2d", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 6 };
+  mana B = {};
+  card oracle "fdccdd9f-6bf9-4339-ad7a-e9dd8f771b22" as $s1 { owner = A; zone = hand; }
+  card oracle "fdccdd9f-6bf9-4339-ad7a-e9dd8f771b22" as $s2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $want { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $stays { owner = A; zone = graveyard; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cre { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $s1;
+  A choose for $s1 choice 0 = $want;
+  A pass priority;
+  B pass priority;
+  A choose for $s1 choice 0 = true;
+  A cast $s2;
+  A choose for $s2 choice 0 = $stays;
+  A pass priority;
+  B pass priority;
+  A choose for $s2 choice 0 = false;
+}

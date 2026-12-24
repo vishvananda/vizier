@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.changes.resolved_toxic";
+case = "A Bear that gains toxic gives a poison counter with its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:changes", "persistence:changes-resolved-toxic"];
+covers = ["120.3b", "611.2a", "702.164a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 20; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed9c488a-9d44-4d2d-bcf8-81352193b8c2" as $ascent { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1, white: 1 };
+}
+
+actions {
+  A cast $ascent choosing { target_group 1 = [$bear]; };
+  checkpoint;
+  A attack [$bear] at B;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.anarchist";
+case = "Anarchist returns the targeted sorcery card from the graveyard to the hand and no other card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Anarchist"];
+covers = ["603.6a", "115.1a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "82b9ad93-df75-4417-9746-798db8fe6ba0" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorc { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $stays { owner = A; zone = graveyard; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $instant { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sorc;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

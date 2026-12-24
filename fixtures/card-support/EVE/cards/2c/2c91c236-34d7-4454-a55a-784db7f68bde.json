@@ -5,8 +5,14 @@
   "collector_numbers": [
     "86"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.C13.divinity-of-pride",
+    "set.C13.divinity-of-pride-low"
+  ]
 }

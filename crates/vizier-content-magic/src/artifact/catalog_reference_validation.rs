@@ -1,8 +1,9 @@
 //! Validate the decoded catalog against its typed registries and program references.
 use super::{
     ArtifactError, DefinitionCatalog, check_id, face_codec, finish, permanent_condition,
-    require_id, require_ids, token_transform, validate_additional_costs, validate_canonical_ids,
-    validate_expansion_codes, validate_target_dependencies, validate_target_predicate,
+    require_id, require_ids, token_transform, validate_ability_costs, validate_additional_costs,
+    validate_canonical_ids, validate_expansion_codes, validate_target_dependencies,
+    validate_target_predicate,
 };
 
 pub(in crate::artifact) fn validate_catalog(
@@ -17,6 +18,13 @@ pub(in crate::artifact) fn validate_catalog(
         require_ids(&card.components, &catalog.components)?;
         require_id(card.printing, &catalog.printings)?;
         require_ids(&card.keywords, catalog.registries.keywords.entries().len())?;
+        for restriction in &card.deck_restrictions {
+            if let crate::CardDeckRestriction::Partner(crate::PartnerAbility::With(partner)) =
+                restriction
+            {
+                require_id(*partner, catalog.registries.card_names.entries().len())?;
+            }
+        }
     }
     face_codec::validate_faces(catalog)?;
     for (index, ability) in catalog.abilities.indexed() {
@@ -29,6 +37,7 @@ pub(in crate::artifact) fn validate_catalog(
             ability.mechanic,
             catalog.registries.mechanics.entries().len(),
         )?;
+        super::display::validate(catalog, ability.display.as_deref())?;
         if ability.activation.as_ref().is_some_and(|activation| {
             matches!(
                 activation.tracking,
@@ -47,18 +56,71 @@ pub(in crate::artifact) fn validate_catalog(
             )?;
         }
         validate_target_dependencies(&ability.targets)?;
+        super::validate_target_counts(catalog, &ability.targets)?;
         if let Some(choice) = &ability.mode_choice {
             super::casting_form_references::validate(catalog, choice)?;
+            if let Some(program) = choice
+                .maximum_condition
+                .and_then(|count| count.test.program())
+            {
+                require_id(program, &catalog.programs)?;
+            }
         }
-        validate_additional_costs(catalog, &ability.additional_costs)?;
+        if ability.additional_costs == [crate::AdditionalCostDefinition::DiscardHand] {
+            if ability.kind != crate::AbilityKind::Activated
+                || ability.active_zones.zones != [crate::AbilityZone::Battlefield]
+                || ability
+                    .activation
+                    .as_ref()
+                    .is_none_or(|activation| activation.is_mana_ability)
+            {
+                return Err(ArtifactError::InvalidReference);
+            }
+        } else {
+            validate_ability_costs(catalog, ability)?;
+        }
+        if let Some(predicate) = ability
+            .activation
+            .as_ref()
+            .and_then(|activation| activation.mana_colors_among.as_ref())
+        {
+            validate_target_predicate(
+                predicate,
+                catalog.registries.card_types.entries().len(),
+                catalog.registries.keywords.entries().len(),
+                catalog.registries.subtypes.entries().len(),
+                catalog.registries.supertypes.entries().len(),
+            )?;
+        }
+        if let Some(crate::ResolutionPaymentCost::CostList { mana, parts }) = ability
+            .resolution_payment
+            .as_ref()
+            .map(|payment| &payment.cost)
+        {
+            if let Some(mana) = mana {
+                require_id(*mana, &catalog.costs)?;
+            }
+            validate_additional_costs(catalog, parts)?;
+        }
         if let Some(increase) = &ability.target_count_cost_increase {
             require_id(increase.cost, &catalog.costs)?;
         }
-        if let Some(predicate) = ability
-            .trigger
-            .as_ref()
-            .and_then(|trigger| trigger.object_filter.as_ref())
-        {
+        for predicate in ability.trigger.iter().flat_map(|trigger| {
+            let observed =
+                if let Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) =
+                    &trigger.observation_condition
+                {
+                    Some(predicate.as_ref())
+                } else if let Some(crate::TriggerObservationCondition::TargetedBy {
+                    spell, ..
+                }) = &trigger.observation_condition
+                {
+                    spell.as_deref()
+                } else {
+                    None
+                };
+            trigger.object_filter.iter().chain(observed)
+        }) {
             validate_target_predicate(
                 predicate,
                 catalog.registries.card_types.entries().len(),
@@ -149,11 +211,10 @@ pub(in crate::artifact) fn validate_catalog(
             }
         }
         finish::validate_ability_programs(ability, &catalog.programs, &catalog.costs)?;
-        if ability
-            .traits
-            .contains(&crate::AbilityTrait::TriggerOnceEachTurn)
-            && !valid_once_each_turn(ability)
-        {
+        if !crate::ability_contract::marked_land::valid(catalog, ability) {
+            return Err(ArtifactError::InvalidReference);
+        }
+        if crate::trigger_use_limit(ability).is_some() && !valid_once_each_turn(ability) {
             return Err(ArtifactError::InvalidReference);
         }
         if let Some(trigger) = &ability.trigger {
@@ -161,6 +222,17 @@ pub(in crate::artifact) fn validate_catalog(
         }
         require_ids(&ability.token_definitions, &catalog.tokens)?;
     }
+    validate_tokens(catalog)?;
+    validate_components(catalog)?;
+    for (index, printing) in catalog.printings.indexed() {
+        check_id(printing.id, index)?;
+        require_id(printing.card, &catalog.cards)?;
+    }
+    Ok(())
+}
+
+/// A token's references resolve, and only a planeswalker token states a starting loyalty.
+fn validate_tokens(catalog: &DefinitionCatalog) -> Result<(), ArtifactError> {
     token_transform::validate(&catalog.tokens)?;
     for (index, token) in catalog.tokens.indexed() {
         check_id(token.id, index)?;
@@ -176,11 +248,16 @@ pub(in crate::artifact) fn validate_catalog(
         )?;
         require_ids(&token.abilities, &catalog.abilities)?;
         require_ids(&token.keywords, catalog.registries.keywords.entries().len())?;
-    }
-    validate_components(catalog)?;
-    for (index, printing) in catalog.printings.indexed() {
-        check_id(printing.id, index)?;
-        require_id(printing.card, &catalog.cards)?;
+        // Only a planeswalker has a starting loyalty, and the creating
+        // effect states a number of counters (rule 306.5b).
+        if let Some(loyalty) = &token.loyalty {
+            let planeswalker = catalog.registries.card_types.id_for("Planeswalker");
+            if !matches!(loyalty, crate::NumberExpr::Constant(value) if *value > 0)
+                || planeswalker.is_none_or(|id| !token.type_line.card_types.contains(&id))
+            {
+                return Err(ArtifactError::InvalidReference);
+            }
+        }
     }
     Ok(())
 }
@@ -202,18 +279,34 @@ fn valid_once_each_turn(ability: &crate::AbilityDefinition) -> bool {
         && ability.active_zones.zones.as_slice() == [crate::AbilityZone::Battlefield]
         && !ability.traits.contains(&crate::AbilityTrait::ManaAbility)
         && ability.trigger.as_ref().is_some_and(|trigger| {
-            trigger
-                .event
-                .supports_once_each_turn(trigger.from_zone, trigger.to_zone)
-                && trigger.additional_events.is_empty()
-                && trigger.condition_program.is_none()
-                && trigger.intervening_condition.is_none()
-                && (!trigger
+            trigger.event.supports_once_each_turn()
+                && trigger
                     .event
-                    .observes_battlefield_death(trigger.from_zone, trigger.to_zone)
+                    .shares_once_each_turn(&trigger.additional_events)
+                // A queued trigger passed its conditions before it takes a use,
+                // and the tap observer tests an event condition first.
+                && (trigger.event.admits_limit_when_queued()
+                    || trigger.intervening_condition.is_none()
+                        && (trigger.condition_program.is_none()
+                            || trigger.event.tests_turn_condition_first()
+                                && trigger.captures.is_empty()
+                            || matches!(
+                                trigger.event,
+                                crate::TriggerEventKind::PermanentTapped
+                                    | crate::TriggerEventKind::BecomesUntapped
+                            ) && trigger.additional_events.is_empty()))
+                // A grouped departure that is not a death keeps its own shape.
+                && (!trigger.event.observes_battlefield_departure(trigger.from_zone)
+                    || (trigger.subject == crate::TriggerSubject::SimultaneousMatching
+                        && !trigger
+                            .event
+                            .observes_battlefield_death(trigger.from_zone, trigger.to_zone))
                     || (matches!(
                         trigger.subject,
-                        crate::TriggerSubject::Any | crate::TriggerSubject::Source
+                        crate::TriggerSubject::Any
+                            | crate::TriggerSubject::SourceOrMatching
+                            | crate::TriggerSubject::Source
+                            | crate::TriggerSubject::SimultaneousMatching
                     ) && trigger.observation_condition.is_none()
                         && trigger.captures.is_empty()))
         })

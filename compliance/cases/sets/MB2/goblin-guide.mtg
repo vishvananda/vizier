@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MB2.goblin-guide";
+case = "Two Goblin Guides attack: the defending player takes a revealed land into the hand and then keeps a revealed nonland card on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Goblin Guide"];
+covers = ["702.10b", "603.2", "701.20a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "51d9564b-44fc-4de1-9119-09d7b4089378" as $card { owner = A; zone = hand; }
+  card oracle "51d9564b-44fc-4de1-9119-09d7b4089378" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $nonland; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $other] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

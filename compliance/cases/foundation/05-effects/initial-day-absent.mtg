@@ -8,7 +8,12 @@ tags = ["foundation:5", "day-night-entry"];
 covers = ["614.1c", "614.12", "730.1", "730.2", "603.2"];
 
 state {
-  mana A = { colorless: 4, green: 1, red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $plain { owner = A; zone = hand; }
   card "Firmament Sage" as $subject { owner = A; zone = hand; }
   card "Tavern Ruffian // Tavern Smasher" as $probe { owner = A; zone = hand; }

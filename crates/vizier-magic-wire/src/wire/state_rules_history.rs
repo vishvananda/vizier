@@ -4,7 +4,10 @@
 use super::{
     WireError, decode_entity, decode_player, encode_entity, encode_player, required, wire,
 };
-use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, RulesHistory};
+use crate::state::{
+    HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, PlayerTally, RulesHistory,
+};
+use crate::wire::history_move::{decode_history_move, encode_history_move};
 use crate::wire::{decode_reference, decode_turn_id, encode_reference, encode_turn_id};
 
 pub(crate) fn encode_rules_history(value: &RulesHistory) -> wire::RulesHistory {
@@ -91,9 +94,21 @@ pub(crate) fn encode_fact(value: &HistoryFact) -> wire::HistoryFact {
                     source: Some(encode_reference(source)),
                 })
             }
-            HistoryFactKind::LifeGained { player } => {
-                Kind::LifeGainedPlayer(encode_player(*player))
+            HistoryFactKind::LifeGained { player, amount } => {
+                Kind::LifeGained(wire::HistoryLifeGain {
+                    player: Some(encode_player(*player)),
+                    amount: amount.get(),
+                })
             }
+            HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => Kind::Tallied(wire::HistoryPlayerTally {
+                player: Some(encode_player(*player)),
+                tally: u32::from(tally.tag()),
+                amount: amount.get(),
+            }),
             HistoryFactKind::PermanentLeft { controller } => {
                 Kind::PermanentLeftController(encode_player(*controller))
             }
@@ -107,6 +122,10 @@ pub(crate) fn encode_fact(value: &HistoryFact) -> wire::HistoryFact {
                 })
             }
             HistoryFactKind::TurnEnded { player } => Kind::TurnEnded(encode_player(*player)),
+            HistoryFactKind::Moved { object, change } => Kind::Moved(wire::HistoryMoved {
+                object: object.as_ref().map(encode_reference),
+                change: Some(encode_history_move(change)),
+            }),
         }),
     }
 }
@@ -173,9 +192,42 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
                 "history_fact.damaged_this_game.recipient",
             )?)?,
         },
-        Kind::LifeGainedPlayer(player) => HistoryFactKind::LifeGained {
-            player: decode_player(player),
-        },
+        Kind::LifeGainedPlayer(_) => {
+            return Err(WireError::new(
+                crate::WireErrorKind::InvalidEnum,
+                "history_fact.life_gained_player",
+            ));
+        }
+        Kind::LifeGained(gain) => {
+            if gain.amount <= 0 {
+                return Err(WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history_fact.life_gained.amount",
+                ));
+            }
+            HistoryFactKind::LifeGained {
+                player: decode_player(required(gain.player, "history_fact.life_gained.player")?),
+                amount: gain.amount.into(),
+            }
+        }
+        Kind::Tallied(value) => {
+            if value.amount <= 0 {
+                return Err(WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history_fact.tallied.amount",
+                ));
+            }
+            HistoryFactKind::Tallied {
+                player: decode_player(required(value.player, "history_fact.tallied.player")?),
+                tally: PlayerTally::from_tag(value.tally).ok_or_else(|| {
+                    WireError::new(
+                        crate::WireErrorKind::InvalidEnum,
+                        "history_fact.tallied.tally",
+                    )
+                })?,
+                amount: value.amount.into(),
+            }
+        }
         Kind::PermanentLeftController(controller) => HistoryFactKind::PermanentLeft {
             controller: decode_player(controller),
         },
@@ -213,6 +265,11 @@ pub(crate) fn decode_fact(value: wire::HistoryFact) -> Result<HistoryFact, WireE
         },
         Kind::TurnEnded(player) => HistoryFactKind::TurnEnded {
             player: decode_player(player),
+        },
+        Kind::Moved(moved) => HistoryFactKind::Moved {
+            object: moved.object.map(decode_reference).transpose()?,
+            change: decode_history_move(required(moved.change, "history_fact.moved.change")?)
+                .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))?,
         },
     };
     Ok(HistoryFact {

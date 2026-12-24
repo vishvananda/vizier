@@ -118,7 +118,9 @@ impl Board {
             .engine
             .available_mana_abilities(PlayerId(1))
             .into_iter()
-            .find(|source| source.source == lotus && source.mana_kind == Some(ManaKind::Green))
+            .find(|source| {
+                source.source == lotus && source.mana_kind == Some(ManaKind::Green.into())
+            })
             .unwrap();
         self.driver.commit(
             &mut self.fixture.engine,

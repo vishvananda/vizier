@@ -11,6 +11,7 @@ use vizier_rules::{
     ProposalKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
+#[derive(Clone, Copy)]
 enum PlacementAmount {
     Fixed(i64),
     PerObject(ObjectNumericValue),
@@ -53,6 +54,39 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if !spec.targets.is_empty() {
         return None;
     }
+    set_program(
+        spec.kind,
+        counter,
+        amount,
+        selection,
+        required_keyword,
+        explicit_simultaneous || fixed_placement_is_simultaneous(spec),
+    )
+}
+
+pub(crate) fn each(
+    counter: crate::CounterKind,
+    amount: ObjectNumericValue,
+    selection: &crate::ObjectSetSelector,
+) -> Option<Program> {
+    set_program(
+        AbilityKind::Triggered,
+        counter,
+        PlacementAmount::PerObject(amount),
+        selection,
+        None,
+        true,
+    )
+}
+
+fn set_program(
+    ability_kind: AbilityKind,
+    counter: crate::CounterKind,
+    amount: PlacementAmount,
+    selection: &crate::ObjectSetSelector,
+    required_keyword: Option<crate::GrantedKeyword>,
+    simultaneous: bool,
+) -> Option<Program> {
     let controller = Register::new(0, ValueType::Player);
     let source = Register::new(1, ValueType::Object);
     let mut allocator = crate::compiler_object_set::RegisterAllocator::after(source);
@@ -101,7 +135,7 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
                     value: amount,
                 },
             ];
-            if explicit_simultaneous || fixed_placement_is_simultaneous(spec) {
+            if simultaneous {
                 let recipients = if let Some(keyword) = required_keyword {
                     let value = allocator.next(ValueType::Int);
                     let selected = allocator.next(ValueType::ObjectSet);
@@ -171,7 +205,7 @@ pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     Some(Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
-        kind: match spec.kind {
+        kind: match ability_kind {
             AbilityKind::Triggered => ProgramKind::TriggerResolution,
             AbilityKind::Activated | AbilityKind::Spell => ProgramKind::Resolution,
             AbilityKind::Static => return None,

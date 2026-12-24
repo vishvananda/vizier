@@ -159,7 +159,8 @@ pub(super) fn prepare(
         InFlightStage::ObjectChoice { candidates, chosen }
             if matches!(
                 payment.cost,
-                vizier_content_magic::ResolutionPaymentCost::Life { .. }
+                vizier_content_magic::ResolutionPaymentCost::FixedPlayerCounters { .. }
+                    | vizier_content_magic::ResolutionPaymentCost::Life { .. }
                     | vizier_content_magic::ResolutionPaymentCost::SourceCounters { .. }
             ) && chosen.is_empty()
                 && crate::game::resolution_resource_payment::current_candidates(
@@ -176,6 +177,7 @@ pub(super) fn prepare(
                 (&payment.cost, &definition.resolution_number_choice),
                 (
                     vizier_content_magic::ResolutionPaymentCost::AnyAmount
+                        | vizier_content_magic::ResolutionPaymentCost::AnyLife { .. }
                         | vizier_content_magic::ResolutionPaymentCost::PlayerCounters { .. },
                     None
                 ) | (

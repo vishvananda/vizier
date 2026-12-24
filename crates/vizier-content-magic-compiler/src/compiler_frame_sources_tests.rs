@@ -79,6 +79,7 @@ fn erase(card: &mut CompiledCard, source: &FrameSource) {
         S::SuspendCost => face.suspend = None,
         S::MutateCost => face.mutate = None,
         S::MutateGraveyardPermission => face.mutate.as_mut().unwrap().from_graveyard = false,
+        S::PartnerWith(_) => card.card.partner_with = None,
     }
     card.frame_syntax.retain(|r| {
         r.value().subject != source.subject || r.value().face_index != source.face_index
@@ -202,6 +203,7 @@ fn change_value(card: &mut CompiledCard, source: &FrameSource) -> bool {
             .symbols
             .push(ManaSymbol::Generic(1)),
         S::MutateGraveyardPermission => face.mutate.as_mut().unwrap().from_graveyard = false,
+        S::PartnerWith(_) => card.card.partner_with = Some("Another Partner".to_owned()),
     }
     true
 }
@@ -216,6 +218,13 @@ fn owned_frame_obligations_survive_field_and_receipt_erasure() {
             let mut changed = original.clone();
             erase(&mut changed, origin.value());
             assert_eq!(changed.abilities, original.abilities);
+            refused(changed);
+            checked += 1;
+        }
+        // A node declaration binds its keyword as a frame receipt does.
+        for (_, keyword) in original.declared_keywords() {
+            let mut changed = original.clone();
+            changed.card.keywords.retain(|listed| listed != keyword);
             refused(changed);
             checked += 1;
         }
@@ -257,18 +266,22 @@ fn owned_frame_obligations_bind_exact_values_under_unchanged_receipts() {
 #[test]
 fn owned_frame_obligations_require_unique_ordered_source_occurrences() {
     let mut source: serde_json::Value =
-        serde_json::from_str(FIXTURES[2].lines().next().unwrap()).unwrap();
+        serde_json::from_str(FIXTURES[2].lines().nth(9).unwrap()).unwrap();
     let text = source["oracle_text"].as_str().unwrap();
     let mut duplicate = source.clone();
     duplicate["oracle_text"] = format!("{text}\n{}", text.lines().last().unwrap()).into();
     let error =
         compile_oracle_fixture(&duplicate.to_string(), &default_ruleset().unwrap()).unwrap_err();
-    assert!(error.diagnostics.iter().any(|diagnostic| {
-        diagnostic.reason == crate::UnsupportedReason::UnsupportedSyntax
-            && diagnostic.detail == "casting cost has no unique matching source clause"
-    }));
-    source["oracle_text"] =
-        format!("{text}\nCast this spell only if you control a snow land.").into();
+    assert!(
+        error
+            .diagnostics
+            .iter()
+            .any(|diagnostic| { diagnostic.reason == crate::UnsupportedReason::UnsupportedSyntax })
+    );
+    source["oracle_text"] = format!(
+        "{text}\nRemove this card from your deck before playing if you're not playing for ante."
+    )
+    .into();
     let original = compile(&source.to_string());
     assert_eq!(original.frame_syntax.len(), 2);
     for mutation in 0..5 {

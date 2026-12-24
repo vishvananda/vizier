@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BRO.raze-to-the-ground";
+case = "Raze to the Ground resolves through Counterspell, draws for an artifact of mana value 1 and not for mana value 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Raze to the Ground"];
+covers = ["701.6a", "101.2", "608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = { blue: 2 };
+  card oracle "efe24eed-e1e2-4807-ae61-2e5be529ae3c" as $r1 { owner = A; zone = hand; }
+  card oracle "efe24eed-e1e2-4807-ae61-2e5be529ae3c" as $r2 { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $r1 targeting $one hold;
+  A pass priority;
+  B cast $counter targeting $r1 hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $r2 targeting $two;
+}

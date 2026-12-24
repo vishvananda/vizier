@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DGM.awe-for-the-guilds";
+case = "Awe for the Guilds stops a green creature from blocking but not a colorless or a two-colored creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Awe for the Guilds"];
+covers = ["509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3, red: 1 };
+  mana B = {};
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "cb50ec2e-cb27-4ee5-a7de-64ab93619cea" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $colorless { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4cd9b48e-5774-4a1c-857f-9f4a92db9b41" as $gold { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $lure targeting $attacker;
+  A cast $card;
+  A attack [$attacker] at B hold;
+  A pass priority; B pass priority;
+  B block [$colorless -> $attacker, $gold -> $attacker];
+  A assign combat_damage from $attacker = [$colorless: 0, $gold: 1];
+}

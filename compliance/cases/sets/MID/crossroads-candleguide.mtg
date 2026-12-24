@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MID.crossroads-candleguide";
+case = "Crossroads Candleguide exiles a chosen card from a graveyard and turns two mana into mana of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Crossroads Candleguide"];
+covers = ["603.6a", "605.1a", "106.1b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 14 };
+  mana B = {};
+  card oracle "1b817184-4965-4186-bfa9-6d9cf198050e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stay { owner = B; zone = graveyard; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $w { owner = A; zone = hand; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $b { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gy;
+  A pass priority; B pass priority;
+  A cast $wiz;
+  A cast $w;
+  A cast $b;
+  A cast $r;
+  A cast $g;
+}

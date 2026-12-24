@@ -28,6 +28,15 @@ impl MiddleTierUsage {
             if let Some(condition) = &ability.condition_program {
                 collect_program(condition, &mut usage.action_kind);
             }
+            if let Some(adjustment) = &ability.activation_cost_adjustment {
+                collect_program(&adjustment.program, &mut usage.action_kind);
+            }
+            if let Some(value) = &ability.static_value {
+                collect_program(&value.program, &mut usage.action_kind);
+            }
+            for program in ability.target_bound_programs() {
+                collect_program(program, &mut usage.action_kind);
+            }
             if let Some(preparation) = &ability.payment_preparation_program {
                 collect_program(preparation, &mut usage.action_kind);
             }
@@ -39,6 +48,15 @@ impl MiddleTierUsage {
             }
             for mode in &ability.modes {
                 collect_program(&mode.program, &mut usage.action_kind);
+            }
+            if let Some(count) = ability
+                .spec
+                .mode_choice
+                .as_ref()
+                .and_then(|choice| choice.extension.maximum_condition.as_ref())
+                .and_then(crate::ModeCountSpec::program)
+            {
+                collect_program(count, &mut usage.action_kind);
             }
         }
         usage

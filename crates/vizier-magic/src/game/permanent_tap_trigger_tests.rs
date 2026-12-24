@@ -47,6 +47,7 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
             before: &before,
             after: &after,
             caused_by: engine.state.next_event,
+            declaration: false,
         },
         &mut observed,
     )
@@ -56,7 +57,13 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
         panic!("one tap trigger")
     };
     assert_eq!(trigger.controller, PlayerId(1));
-    assert_eq!(trigger.captured, [TypedValue::Player(PlayerId(2))]);
+    // The node program reads both the observed controller and the
+    // tapped land. They must stay bound to the parent flow.
+    let captured = [
+        TypedValue::Player(PlayerId(2)),
+        TypedValue::Object(ObjectReference::Live(land)),
+    ];
+    assert_eq!(trigger.captured, captured);
     assert_eq!(trigger.source, ObjectReference::Live(aura));
 
     let parent = engine.state.active_flow_address();
@@ -104,6 +111,7 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
             before: &before,
             after: &after,
             caused_by: engine.state.next_event,
+            declaration: false,
         },
         &mut observed,
     )
@@ -111,7 +119,7 @@ fn attached_tap_trigger_uses_aura_controller_and_captures_land_controller() {
     assert_eq!(observed.len(), 1);
     assert_eq!(observed[0].address, parent);
     assert_eq!(observed[0].source, ObjectReference::Live(aura));
-    assert_eq!(observed[0].captured, [TypedValue::Player(PlayerId(2))]);
+    assert_eq!(observed[0].captured, captured);
 }
 
 #[test]
@@ -145,7 +153,8 @@ fn artifact_tap_or_nontap_activation_creates_exactly_one_trigger() {
 
         let triggered = engine
             .stack_objects()
-            .into_iter()
+            .iter()
+            .copied()
             .filter_map(|object| match &engine.state.objects().get(object)?.role {
                 ObjectRole::StackAbility(ability)
                     if matches!(ability.kind, StackAbilityKind::Triggered { .. }) =>
@@ -180,7 +189,8 @@ fn artifact_tap_or_nontap_activation_creates_exactly_one_trigger() {
     );
     let triggered = engine
         .stack_objects()
-        .into_iter()
+        .iter()
+        .copied()
         .filter_map(|object| match &engine.state.objects().get(object)?.role {
             ObjectRole::StackAbility(ability)
                 if matches!(ability.kind, StackAbilityKind::Triggered { .. }) =>
@@ -256,8 +266,7 @@ fn kudzu_destroys_the_tapped_land_and_can_move_to_another_land() {
             },
         },
     );
-    let stack = engine.stack_objects();
-    let [trigger] = stack.as_slice() else {
+    let [trigger] = engine.stack_objects() else {
         panic!("Kudzu tap trigger")
     };
     let trigger = *trigger;

@@ -1,22 +1,17 @@
 pub(super) use crate::compiler_static_selected::static_selected_permanent_effects_program;
 use crate::{
-    AbilityAst, BasicLandType, BlockPowerRestriction, EffectSpec, EntryCharacteristicsOptionSpec,
-    ManaColor, PermanentType, StaticControllerScope, StaticPermanentEffect,
-    StaticPermanentSelector,
+    AbilityAst, BasicLandType, BlockPowerRestriction, EffectSpec, ManaColor, PermanentType,
+    StaticControllerScope, StaticPermanentEffect, StaticPermanentSelector,
 };
 #[cfg(test)]
-use crate::{CardTypeChangeMode, GrantedKeyword, SourceTapCondition};
+use crate::{GrantedKeyword, SourceTapCondition};
 
 #[cfg(test)]
 #[path = "compiler_static_control_equipment.rs"]
 mod control_equipment;
 use std::collections::BTreeSet;
-#[path = "compiler_static_entry.rs"]
-mod entry;
 #[path = "compiler_static_ice.rs"]
 pub(super) mod ice;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use entry::{enters_tapped, enters_tapped_unless};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, ContributionKind, IR_VERSION, Operation, Program,
     ProgramKind, QueryKind, Register, RestrictionKind, ValueType,
@@ -25,10 +20,6 @@ use vizier_rules::{
 mod attached_attack_prohibition;
 #[path = "compiler_static/attached_attack_requirement.rs"]
 mod attached_attack_requirement;
-#[cfg(feature = "oracle-grammar")]
-pub(super) use attached_attack_requirement::require_each_combat as require_attached_attack;
-#[path = "compiler_static/attached_aura_abilities.rs"]
-pub(crate) mod attached_aura_abilities;
 #[cfg(test)]
 #[path = "compiler_static_attached_aura_assigned_tests.rs"]
 pub(super) mod attached_aura_assigned_tests;
@@ -56,12 +47,6 @@ mod attached_conditional_keyword;
 mod attached_control;
 #[path = "compiler_static/attached_controller_attack_requirement.rs"]
 pub(super) mod attached_controller_attack_requirement;
-#[path = "compiler_static/attached_granted_characteristics.rs"]
-pub(crate) mod attached_granted_characteristics;
-#[path = "compiler_static/attached_job.rs"]
-mod attached_job;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use attached_job::pump_and_add_subtype;
 #[cfg(test)]
 #[path = "compiler_static/attached_enchantment_damage.rs"]
 pub(crate) mod attached_enchantment_damage;
@@ -74,14 +59,6 @@ pub(crate) mod attached_land_animation;
 mod attached_subtype_condition;
 #[path = "compiler_static_blocking_requirement.rs"]
 mod blocking_requirement;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use {
-    attached_combat_prohibition::attached_creature_combat_prohibition,
-    attached_control::control_attached,
-    blocking_requirement::{
-        attached_must_be_blocked_by_all_able, source_must_be_blocked_by_all_able,
-    },
-};
 #[cfg(test)]
 #[path = "compiler_static_cant_be_blocked_tests.rs"]
 pub(crate) mod cant_be_blocked_tests;
@@ -89,6 +66,7 @@ pub(crate) mod cant_be_blocked_tests;
 mod chosen_color_protection;
 #[cfg(test)]
 pub(crate) use blocking_requirement::assert_contract as assert_blocking_requirement_contract;
+pub(crate) use chosen_color_protection::color_program as protection_from_color;
 #[cfg(test)]
 mod assign_as_unblocked;
 #[path = "compiler_static/attack_power.rs"]
@@ -101,15 +79,13 @@ mod blocker_count;
 mod blocker_minimum;
 #[path = "compiler_static_colored_block.rs"]
 mod colored_block;
+#[cfg(test)]
+pub(super) use colored_block::assert_colored_block_power_support;
 pub(super) use colored_block::lower_block_power_restriction;
 #[cfg(test)]
 mod blocker_power;
 #[cfg(test)]
 pub(crate) use attack_restriction::assert_intrinsic_blocker_qualification_support;
-#[path = "compiler_static_attack_sacrifice.rs"]
-mod attack_sacrifice;
-#[path = "compiler_static_card_packet.rs"]
-pub(super) mod card_packet;
 #[path = "compiler_static_conditional.rs"]
 mod conditional;
 use conditional::lower_conditional_static_effect;
@@ -125,15 +101,9 @@ pub(crate) fn assert_assigned_attached_aura_support() {
 pub(super) use crate::compiler_entry_choice::{
     enters_choose_characteristics_program, enters_choose_values_program,
 };
-#[path = "compiler_static_arctic_foxes.rs"]
-pub(crate) mod arctic_foxes;
-#[path = "compiler_static_snowblind.rs"]
-pub(crate) mod snowblind;
 #[path = "compiler_static_subtype.rs"]
 pub(crate) mod subtype;
 pub(super) use attack_power::static_attack_power_restriction_program;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use attack_sacrifice::attack_unless_sacrifices_basic_lands;
 #[cfg(test)]
 pub(crate) use subtype::tests as subtype_test_assertions;
 #[path = "compiler_static_haste.rs"]
@@ -154,7 +124,7 @@ pub(super) use restriction_programs::{
     static_can_attack_as_though_haste_program, static_cant_be_blocked_by_walls_program,
     static_cant_be_blocked_program, static_cant_block_program,
     static_define_power_toughness_program, static_mana_spend_as_program,
-    static_redirect_unblocked_combat_damage_to_self_program,
+    static_own_ability_mana_program, static_redirect_unblocked_combat_damage_to_self_program,
 };
 pub(super) use untap::{
     static_optional_source_untap_program, static_players_skip_untap_steps_program,
@@ -166,29 +136,7 @@ pub(super) use programs::{
     lower_conditional_static_effects, static_power_toughness_by_counter_program,
     static_power_toughness_program, supplemental_conditional_static_effects,
 };
-pub(crate) fn attached_plus_one_and_untap() -> Vec<(AbilityAst, &'static str, &'static str)> {
-    let (characteristics, characteristics_syntax, _) =
-        attached_characteristics::fixed_characteristics(
-            attached_selector(PermanentType::Creature),
-            Some((1, 1)),
-            Vec::new(),
-            None,
-        );
-    vec![
-        (
-            characteristics,
-            characteristics_syntax,
-            "continuous.dance_attached_characteristics",
-        ),
-        (
-            crate::ability_spec::static_effect_ast(EffectSpec::StaticUntapRestriction(
-                crate::UntapRestrictionSubject::AttachedObject,
-            )),
-            "static.does_not_untap_during_controller_untap_step",
-            "turn.dance_untap_restriction",
-        ),
-    ]
-}
+
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     if let Some(program) = crate::activated_ability_cards::lower_effect(effect) {
         return Some(program);
@@ -367,12 +315,10 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
         EffectSpec::EntersTapped { .. } => crate::compiler_entry::lower_tapped(effect),
         EffectSpec::EntersAsCopy {
             permanent_type,
-            add_card_type,
             copy_colors,
             retain_companion_ability,
         } => crate::compiler_copy::lower_entry_copy(
             *permanent_type,
-            *add_card_type,
             *copy_colors,
             *retain_companion_ability,
         ),
@@ -398,44 +344,13 @@ fn lower_entry_choice(choices: &crate::ability_spec::EntryChoiceSpec) -> Option<
     }
 }
 
-pub(crate) fn entry_characteristics_choice(
-    options: Vec<EntryCharacteristicsOptionSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::EntersChooseValues {
-            choices: crate::ability_spec::EntryChoiceSpec::Characteristics(options),
-        }),
-        "replacement.as_enters_choose_characteristics",
-        "choice.entry_characteristics",
-    )
-}
-pub(super) fn chosen_basic_land_type(attached: bool) -> (AbilityAst, &'static str, &'static str) {
-    let (syntax, mechanic) = if attached {
-        (
-            "static.attached_chosen_basic_land_type",
-            "continuous.chosen_basic_land_type",
-        )
-    } else {
-        (
-            "static.chosen_basic_land_type_substitution",
-            "continuous.chosen_basic_land_type_substitution",
-        )
-    };
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticAttachedChosenBasicLandType {
-            selector: land_selector(Vec::new(), attached),
-        }),
-        syntax,
-        mechanic,
-    )
-}
-
 pub(crate) fn land_selector(
     subtypes: Vec<String>,
     attached_to_source: bool,
 ) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![PermanentType::Land],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes,
         supertype: None,
@@ -444,7 +359,7 @@ pub(crate) fn land_selector(
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: if attached_to_source {
@@ -452,6 +367,7 @@ pub(crate) fn land_selector(
         } else {
             crate::StaticObjectRelation::Any
         },
+        predicate: None,
     }
 }
 
@@ -465,6 +381,7 @@ pub(super) fn attached_creature_selector(subtypes: Vec<String>) -> StaticPermane
 pub(crate) fn attached_selector(permanent_type: PermanentType) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![permanent_type],
+        type_match: crate::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -473,10 +390,11 @@ pub(crate) fn attached_selector(permanent_type: PermanentType) -> StaticPermanen
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: crate::StaticObjectRelation::AttachedToSource,
+        predicate: None,
     }
 }
 
@@ -487,14 +405,6 @@ pub(crate) fn source_cant_block() -> (AbilityAst, &'static str, &'static str) {
         )),
         "static.cant_block",
         "combat.cant_block",
-    )
-}
-
-pub(crate) fn source_must_attack() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticAttacksEachCombatIfAble),
-        "static.attacks_each_combat_if_able",
-        "combat.attack_requirement",
     )
 }
 

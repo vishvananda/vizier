@@ -148,7 +148,7 @@ pub(super) fn apply(
                     .get(object.game)
                     .and_then(|game| game.regions.get(object.location.region))
                     .is_some_and(|region| region.kind == super::ZoneKind::Hand)))
-        || snapshot.relations != super::transition::relation_snapshots(state, object.id)
+        || snapshot.relations != super::transition::last_known_relations(state, object.id)
     {
         return Err(EventApplyError::Precondition);
     }

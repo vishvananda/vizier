@@ -1,27 +1,4 @@
 //! CR 702.86: each instance is an independent, mandatory attack trigger.
-use crate::{AbilityAst, SourceTapCondition, TriggerControllerScope, TriggerPlayer, TriggerStep};
-
-pub(crate) fn ability(amount: u16) -> AbilityAst {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::EndOfCombat,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::AttackersDeclared;
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    trigger.resolution_sacrifice = Some(crate::ResolutionSacrificeSpec {
-        unless_opponent_counters: None,
-        predicate: crate::TargetSpecPredicate::Permanent,
-        controller: TriggerPlayer::DefendingPlayer,
-        chooser: crate::ResolutionSacrificeChooser::Controller,
-        exclude_source: false,
-        source_only: false,
-        minimum: amount,
-        effect_on: crate::ResolutionSacrificeOutcome::Always,
-    });
-    crate::ability_spec::trigger_ast(trigger, Vec::new())
-}
 
 #[cfg(test)]
 pub(crate) mod tests {

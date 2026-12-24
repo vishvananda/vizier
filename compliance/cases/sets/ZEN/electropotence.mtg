@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZEN.electropotence";
+case = "Electropotence lets the entering creature deal damage equal to its power when two generic and one red are paid, and does nothing when declined or for an opposing creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Electropotence"];
+covers = ["603.2", "603.3d", "608.2c", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, colorless: 5 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "c2459c41-82b4-4ca2-b634-11b55ddb63d9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; zone = hand; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $dwarf;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A cast $sloth;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority;
+  B cast $raise;
+}

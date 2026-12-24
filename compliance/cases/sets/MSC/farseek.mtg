@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MSC.farseek";
+case = "Four Farseeks put a Plains, an Island that is also a Forest, a Swamp and a Mountain onto the battlefield tapped and never a plain Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Farseek"];
+covers = ["205.3i", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 4 };
+  card oracle "495e52e6-4c2b-4574-9474-eadbdcc8b4ac" as $card_1 { owner = A; zone = hand; }
+  card oracle "495e52e6-4c2b-4574-9474-eadbdcc8b4ac" as $card_2 { owner = A; zone = hand; }
+  card oracle "495e52e6-4c2b-4574-9474-eadbdcc8b4ac" as $card_3 { owner = A; zone = hand; }
+  card oracle "495e52e6-4c2b-4574-9474-eadbdcc8b4ac" as $card_4 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; zone = library; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = library; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = library; }
+}
+
+actions {
+  A cast $card_1;
+  A choose for $card_1 choice 0 = 1;
+  A cast $card_2;
+  A choose for $card_2 choice 0 = 1;
+  A cast $card_3;
+  A choose for $card_3 choice 0 = 1;
+  A cast $card_4;
+  A choose for $card_4 choice 0 = 1;
+}

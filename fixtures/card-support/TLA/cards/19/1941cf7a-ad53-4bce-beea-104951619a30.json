@@ -5,8 +5,15 @@
   "collector_numbers": [
     "101"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.TLA.foggy-swamp-hunters",
+    "set.TLA.foggy-swamp-hunters-one",
+    "set.TLA.foggy-swamp-hunters-one-draw",
+    "set.TLA.foggy-swamp-hunters-open"
+  ]
 }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMP.serene-offering";
+case = "Serene Offering destroys an enchantment of mana value 3 and its caster gains 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Serene Offering"];
+covers = ["701.8a", "119.3", "202.3", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6cef0548-6010-4781-8e83-431d014dd1da" as $card { owner = A; zone = hand; }
+  card oracle "0114f97f-b196-4af1-90aa-eba164cb8f22" as $etch { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $etch;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "177"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.INV.turf-wound",
+    "set.INV.turf-wound-refused",
+    "set.INV.turf-wound-self"
+  ]
 }

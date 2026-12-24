@@ -94,7 +94,7 @@ pub(super) fn spell_characteristics_match(
         };
         characteristics.name
     };
-    !engine.stack_objects().into_iter().any(|stack_object| {
+    !engine.stack_objects().iter().copied().any(|stack_object| {
         let Some(ObjectRole::StackAbility(ability)) =
             engine.object(stack_object).map(|value| &value.role)
         else {
@@ -128,7 +128,7 @@ pub(super) fn permanent_colors_match(
             .is_ok_and(|current| colors.iter().any(|color| current.colors.contains(*color)))
 }
 
-fn reference_characteristics(
+pub(super) fn reference_characteristics(
     engine: RulesQuery<'_>,
     reference: &ObjectReference,
 ) -> Option<crate::state::CurrentCharacteristics> {

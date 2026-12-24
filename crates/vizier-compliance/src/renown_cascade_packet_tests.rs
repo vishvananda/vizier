@@ -150,6 +150,29 @@ fn next_turns(source: &str) -> String {
     source.replace("state {", "state {\n  card \"Island\" as $draw_a { owner = A; zone = library; }\n  card \"Island\" as $draw_b { owner = B; zone = library; }")
 }
 
+/// Add `count` more untapped lands for player A; `first` numbers the aliases.
+fn more_lands(source: &str, name: &str, first: usize, count: usize) -> String {
+    let alias = format!("a_{}", name.to_lowercase());
+    let cards = crate::script_permanents::named("A", name, &alias, first..first + count);
+    assert!(source.contains("state {"));
+    source.replacen("state {", &format!("state {{{cards}"), 1)
+}
+
+/// Remove one declared land, or put a different land in its place.
+fn swap_land(source: &str, name: &str, index: usize, other: Option<&str>) -> String {
+    let alias = format!("$a_{}_{index} ", name.to_lowercase());
+    let line = source
+        .lines()
+        .find(|line| line.contains(&alias))
+        .expect("declared land");
+    let replacement = other.map_or_else(String::new, |other| {
+        line.replace(&format!("card \"{name}\""), &format!("card \"{other}\""))
+    });
+    let changed = source.replace(line, &replacement);
+    assert_ne!(changed, source);
+    changed
+}
+
 fn cascade_cast_and_blocking_restriction() {
     let text = facts(DREAD);
     assert!(text.contains("$cheap.zone = A.graveyard;"), "{text}");
@@ -248,15 +271,24 @@ fn regeneration_taps_and_heals() {
 }
 
 fn regeneration_shields_are_consumed_individually() {
-    let paid = TROLL.replace("green: 3", "green: 3, colorless: 2, black: 4");
+    // Every payment is in the first step, so a declared pool pays it. Lands of
+    // several kinds would leave the generic choice to automatic payment.
+    let lands_free = TROLL
+        .lines()
+        .filter(|line| !line.contains(" as $a_forest_"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert_ne!(lands_free, TROLL.trim_end_matches('\n'));
+    let declared = |pool: &str| {
+        lands_free.replacen("state {", &format!("state {{\n  mana A = {{ {pool} }};"), 1)
+    };
     let source = actions(
-        &paid,
+        &declared("green: 3, colorless: 2, black: 4"),
         "A activate $regenerator ability printed 2;\nA cast $destroy_spell targeting $regenerator;\nA cast \"Murder\" as $second_destroy targeting $regenerator;",
     );
     assert!(facts(&source).contains("$regenerator.zone = A.graveyard;"));
-    let source = paid.replace("green: 3", "green: 6");
     let source = actions(
-        &source,
+        &declared("green: 6, colorless: 2, black: 4"),
         "A activate $regenerator ability printed 2;\nA activate $regenerator ability printed 2;\nA cast $destroy_spell targeting $regenerator;\nA choose for $regenerator choice 0 = 1;\nA cast \"Murder\" as $second_destroy targeting $regenerator;",
     );
     assert!(facts(&source).contains("$regenerator.zone = battlefield;"));
@@ -283,7 +315,7 @@ fn regeneration_removes_the_attacker_from_combat() {
 fn regeneration_requires_three_mana_including_green() {
     run(
         &actions(
-            &TROLL.replace("green: 3", "green: 2"),
+            &swap_land(TROLL, "Forest", 3, None),
             "A activate $regenerator ability printed 2;",
         ),
         true,
@@ -291,7 +323,7 @@ fn regeneration_requires_three_mana_including_green() {
 }
 
 fn irregulars_repeated_taps_require_two_white_and_no_tap_cost() {
-    let source = IRREGULARS.replace("white: 2", "white: 6");
+    let source = more_lands(IRREGULARS, "Plains", 3, 4);
     let source = actions(
         &source,
         "A attack [$irregulars] at B;\nA activate $irregulars ability printed 2 targeting $target;\nA activate $irregulars ability printed 2 targeting $target;\nA activate $irregulars ability printed 2 targeting $irregulars;",
@@ -302,13 +334,23 @@ fn irregulars_repeated_taps_require_two_white_and_no_tap_cost() {
 }
 
 fn irregulars_requires_two_white() {
-    run(&IRREGULARS.replace("white: 2", "white: 1"), true);
+    run(&swap_land(IRREGULARS, "Plains", 2, None), true);
 }
 
 fn regeneration_requires_green_not_just_three_mana() {
     run(
         &actions(
-            &TROLL.replace("green: 3", "blue: 3"),
+            &swap_land(
+                &swap_land(
+                    &swap_land(TROLL, "Forest", 1, Some("Island")),
+                    "Forest",
+                    2,
+                    Some("Island"),
+                ),
+                "Forest",
+                3,
+                Some("Island"),
+            ),
             "A activate $regenerator ability printed 2;",
         ),
         true,
@@ -316,7 +358,7 @@ fn regeneration_requires_green_not_just_three_mana() {
 }
 
 fn irregulars_rejects_mixed_payment_and_noncreature_target() {
-    run(&IRREGULARS.replace("white: 2", "white: 1, blue: 1"), true);
+    run(&swap_land(IRREGULARS, "Plains", 2, Some("Island")), true);
     let source = IRREGULARS.replace("state {", "state {\n card \"Urza's Bauble\" as $artifact { owner = B; controller = B; zone = battlefield; }");
     run(
         &actions(

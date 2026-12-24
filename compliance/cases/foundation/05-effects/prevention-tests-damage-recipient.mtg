@@ -1,0 +1,26 @@
+compliance = 3;
+id = "foundation.effects.prevention_tests_damage_recipient";
+case = "Elvish Healer prevents two damage to a green creature and one to a white creature or player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "conditional", "damage-prevention", "targeting", "activated-ability"];
+covers = ["602.2b", "608.2b", "608.2c", "615.1a", "615.7"];
+
+state {
+  mana A = { red: 3 };
+  card "Elvish Healer" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Healer" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Elvish Healer" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card "Kalonian Tusker" as $green { owner = B; controller = B; zone = battlefield; }
+  card "Serra Angel" as $white { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $first ability printed 1 targeting $green;
+  A activate $second ability printed 1 targeting $white;
+  A activate $third ability printed 1 targeting B;
+  A cast "Lightning Bolt" as $one targeting $green;
+  A cast "Lightning Bolt" as $two targeting $white;
+  A cast "Lightning Bolt" as $three targeting B;
+}

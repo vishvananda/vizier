@@ -49,7 +49,7 @@ pub(super) fn restore(
             });
         })?
     };
-    if (payment.waterbend || payment.mode_position.is_some())
+    if (payment.instruction_payment || payment.mode_position.is_some())
         && let InFlightSubject::ResolutionSpell(object) = subject
     {
         subject = InFlightSubject::ResolutionAbility(object);
@@ -119,7 +119,8 @@ pub(super) fn restore(
                 )
             }
             SemanticPendingSubject::ResolutionSpell(_) => {
-                let constructor = if payment.waterbend || payment.mode_position.is_some() {
+                let constructor = if payment.instruction_payment || payment.mode_position.is_some()
+                {
                     InFlightAction::for_resolution_payment
                 } else {
                     InFlightAction::for_spell_resolution_payment
@@ -153,14 +154,16 @@ pub(super) fn restore(
                 },
                 choices,
             ),
-            SemanticPendingSubject::TurnBoundary | SemanticPendingSubject::CombatDeclaration => {
+            SemanticPendingSubject::ReturnEntry(_)
+            | SemanticPendingSubject::TurnBoundary
+            | SemanticPendingSubject::CombatDeclaration => {
                 return Err(Error::InvalidObservation);
             }
         }
         .map_err(|_| Error::InvalidObservation)?
     };
     restore_assist(engine, bindings, payment, &mut cursor)?;
-    restore_waterbend_prefix(engine, payment, &mut cursor)?;
+    restore_instruction_payment_prefix(engine, payment, &mut cursor)?;
     restore_counter_payment(engine, payment, &mut cursor)?;
     restore_cast_form(engine, &mut cursor, payment.subject)?;
     cursor.mana_ability = restore_suspended_mana_ability(
@@ -298,7 +301,7 @@ fn restore_sources(
         let accepted = if crate::game::payment::delve::is_delve(activation) {
             None
         } else {
-            bind(selected.source)?;
+            super::bound_mana_source(engine, bindings, selected.source)?;
             rewards.get(&activation.source)
         };
         match accepted {
@@ -392,7 +395,7 @@ fn restore_counter_payment(
         return Ok(());
     };
     if !payment.subject.is_resolving_spell()
-        || payment.waterbend
+        || payment.instruction_payment
         || payment.assist.is_some()
         || payment.mana_ability.is_some()
         || !payment.drawn_card_life_queue.is_empty()
@@ -414,13 +417,13 @@ fn restore_counter_payment(
     Ok(())
 }
 
-fn restore_waterbend_prefix(
+fn restore_instruction_payment_prefix(
     engine: &mut MagicEngine,
     payment: &SemanticPendingPayment,
     cursor: &mut InFlightAction,
 ) -> Result<(), SimulationError> {
     use SimulationError as Error;
-    if payment.waterbend {
+    if payment.instruction_payment {
         if !matches!(
             cursor.subject,
             InFlightSubject::ResolutionAbility(_) | InFlightSubject::ResolutionSpell(_)
@@ -430,7 +433,7 @@ fn restore_waterbend_prefix(
             return Err(Error::InvalidObservation);
         }
         cursor.evaluation = Some(
-            crate::game::resolution_evaluation::rebuild_waterbend_prefix(
+            crate::game::resolution_evaluation::rebuild_mana_payment_prefix(
                 engine,
                 cursor.subject.object(),
                 payment.decision_player,
@@ -515,6 +518,19 @@ fn restore_assist(
                                 .ok_or(SimulationError::InvalidObservation)
                         })
                         .collect::<Result<_, _>>()?,
+                    counters: selection
+                        .counters
+                        .iter()
+                        .map(|pick| {
+                            Ok(crate::state::CounterPick {
+                                object: bindings
+                                    .get(&pick.object)
+                                    .copied()
+                                    .ok_or(SimulationError::InvalidObservation)?,
+                                kind: pick.kind,
+                            })
+                        })
+                        .collect::<Result<_, SimulationError>>()?,
                 },
             })
         })

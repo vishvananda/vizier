@@ -1,7 +1,6 @@
 use crate::{
-    AbilityAst, ActivationSourceDisposition, AdditionalCostSpec, CounterKind, EffectCondition,
-    EffectRecipient, EffectSpec, PermanentType, ProposalKind, TargetSpecPredicate,
-    compile_json_line, default_ruleset,
+    ActivationSourceDisposition, AdditionalCostSpec, PermanentType, ProposalKind,
+    TargetSpecPredicate, compile_json_line, default_ruleset,
 };
 use vizier_rules::{Operation, QueryKind};
 
@@ -20,23 +19,25 @@ pub(crate) fn freyalise_supplicant_compiler_assertions() {
         )] if permanent_types == &[PermanentType::Creature]
             && colors == &[crate::ManaColor::White, crate::ManaColor::Red]
     ));
-    assert_eq!(
-        ability.spec.effects,
-        [EffectSpec::ObjectValueChange {
-            object: EffectRecipient::AdditionalCostObject,
-            player: EffectRecipient::Target,
-            value: crate::ObjectNumericValue::Power,
-            proposal: ProposalKind::Damage,
-            divisor: 2,
-        }]
+    assert!(crate::catalog_builder::display::is_node_lowered(ability));
+    assert!(
+        matches!(
+            ability.program.operations.as_slice(),
+            [
+                ..,
+                Operation::Query { kind: QueryKind::ObjectPower, inputs, out: power },
+                Operation::ConstInt { value: 2, out: two },
+                Operation::CheckedDivide { dividend, divisor, rounding: vizier_rules::IntegerDivisionRounding::Floor, out: half },
+                Operation::ConstInt { value: 0, out: zero },
+                Operation::CheckedSubtractFloorZero { left, right, out: amount },
+                Operation::ProposeEvent { kind: ProposalKind::Damage, inputs: damage },
+                Operation::Return,
+            ] if matches!(inputs.as_slice(), [paid] if paid.value_type == vizier_rules::ValueType::Object && ability.program.parameters.contains(paid))
+                && dividend == power && divisor == two && left == half && right == zero && damage.last() == Some(amount)
+        ),
+        "{:?}",
+        ability.program
     );
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::CheckedDivide {
-            rounding: vizier_rules::IntegerDivisionRounding::Floor,
-            ..
-        }
-    )));
     assert_rendered(
         source,
         compiled,
@@ -48,7 +49,7 @@ pub(crate) fn freyalise_supplicant_compiler_assertions() {
 pub(crate) fn sunstone_compiler_assertions() {
     let source = r#"{"oracle_id":"300ad0f7-92a7-450d-a9de-b658836fe3cb","name":"Sunstone","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{2}, Sacrifice a snow land: Prevent all combat damage that would be dealt this turn."}"#;
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Sunstone");
+    let compiled = crate::compiler::compile_oracle_fixture(source, &ruleset).expect("Sunstone");
     let [ability] = compiled.abilities.as_slice() else {
         panic!("Sunstone activation");
     };
@@ -64,18 +65,6 @@ pub(crate) fn sunstone_compiler_assertions() {
         )] if required_types == &[PermanentType::Land]
             && required_supertypes == &["Snow"]
     ));
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Primitive(
-            crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::All,
-                subject: crate::DamagePreventionSubject::All,
-                source: crate::DamageSourceSpec::Any,
-                kind: crate::PreventedDamageKind::Combat,
-                rider: crate::DamagePreventionRider::None,
-            }
-        )]
-    ));
     assert_rendered(
         source,
         compiled,
@@ -87,27 +76,17 @@ pub(crate) fn sunstone_compiler_assertions() {
 pub(crate) fn gangrenous_zombies_compiler_assertions() {
     let source = r#"{"oracle_id":"d0d844f2-6cf4-49f2-95db-64e932a15b17","name":"Gangrenous Zombies","layout":"normal","mana_cost":"{2}{B}","type_line":"Creature — Zombie","oracle_text":"{T}, Sacrifice this creature: This creature deals 1 damage to each creature and each player. If you control a snow Swamp, this creature deals 2 damage to each creature and each player instead.","power":"2","toughness":"2"}"#;
     let ruleset = default_ruleset().expect("ruleset");
-    let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("Gangrenous Zombies");
-    let [ability] = compiled.abilities.as_slice() else {
-        panic!("Gangrenous Zombies activation");
-    };
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [EffectSpec::Conditional {
-            condition: EffectCondition::SourceControllerControlsSnowSwamp,
-            ..
-        }]
+    let current = crate::compile_oracle_fixture(source, &ruleset).unwrap();
+    let node = &current.abilities[0];
+    assert!(node.display.is_some());
+    let operations = &node.program.operations;
+    assert!(operations.iter().any(
+        |op| matches!(op, vizier_rules::Operation::ConstSubtype { value, .. } if value == "Swamp")
     ));
-    assert!(ability.program.operations.iter().any(|operation| matches!(
-        operation,
-        Operation::Query {
-            kind: QueryKind::PlayerControlsSnowSwamp,
-            ..
-        }
-    )));
+    assert!(operations.iter().any(|op| matches!(op, Operation::If { then_operations, else_operations, .. } if !then_operations.is_empty() && !else_operations.is_empty())));
     assert_rendered(
         source,
-        compiled,
+        current,
         &ruleset,
         "{T}, Sacrifice this creature: This creature deals 1 damage to each creature and each player. If you control a snow Swamp, this creature deals 2 damage to each creature and each player instead.",
     );
@@ -140,18 +119,26 @@ pub(crate) fn hecatomb_compiler_assertions() {
         )] if required_types == &[PermanentType::Land]
             && required_subtypes == &["Swamp"]
     ));
-    assert!(matches!(
-        trigger.spec.trigger.as_ref().and_then(|trigger| trigger.resolution_payment.as_ref()),
-        Some(crate::ResolutionPaymentSpec {
-            cost: crate::ResolutionPaymentCostSpec::MoveSelectedPermanents {
-                minimum: 4,
-                maximum: 4,
-                ..
-            },
-            alternate_effects,
-            ..
-        }) if alternate_effects == &[EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
+    let payment = trigger
+        .spec
+        .trigger
+        .as_ref()
+        .and_then(|trigger| trigger.resolution_payment.as_ref())
+        .unwrap();
+    assert_eq!(payment.effect_on, crate::ResolutionPaymentOutcome::Declined);
+    assert_eq!(payment.payer, crate::TriggerPlayer::AbilityController);
+    assert!(matches!(&payment.cost,
+        crate::ResolutionPaymentCostSpec::MoveSelectedPermanents {
+            destination: crate::AbilityZone::Graveyard,
+            selection, mandatory: false, minimum: 4, maximum: 4, ..
+        } if selection.permanent_types == [PermanentType::Creature]
+            && selection.controller == Some(crate::TriggerPlayer::AbilityController)
     ));
+    assert!(matches!(trigger.program.operations.as_slice(), [
+        vizier_rules::Operation::ValidateTarget { target, target_spec: u32::MAX },
+        vizier_rules::Operation::ApplyAction { kind: vizier_rules::ActionKind::SacrificeObject, inputs, .. },
+        vizier_rules::Operation::Return,
+    ] if inputs.as_slice() == [*target] && *target == trigger.program.parameters[0]));
     assert_rendered(
         source,
         compiled,
@@ -182,87 +169,76 @@ pub(crate) fn goblin_lyre_compiler_assertions() {
             ..
         }]
     ));
-    let Operation::If {
-        then_operations,
-        else_operations,
-        ..
-    } = &linked.program.operations[0]
-    else {
-        panic!("random branch");
-    };
-    let operations = then_operations
-        .iter()
-        .chain(else_operations)
-        .collect::<Vec<_>>();
-    assert!(operations.iter().any(|operation| matches!(
-        operation,
-        Operation::Query {
-            kind: QueryKind::ObjectSetSize,
-            ..
-        }
-    )));
-    assert!(operations.iter().any(|operation| matches!(
-        operation,
+    let [
         Operation::Query {
             kind: QueryKind::TargetController,
+            out: opponent,
             ..
-        }
-    )));
-    assert!(operations.iter().any(|operation| matches!(
-        operation,
-        Operation::ProposeEvent {
-            kind: ProposalKind::Damage,
+        },
+        Operation::If {
+            then_operations,
+            else_operations,
             ..
-        }
-    )));
+        },
+        Operation::Return,
+    ] = linked.program.operations.as_slice()
+    else {
+        panic!("target controller and flip")
+    };
+    for (branch, player) in [
+        (then_operations, linked.program.parameters[0]),
+        (else_operations, *opponent),
+    ] {
+        assert!(
+            branch
+                .iter()
+                .any(|op| matches!(op,Operation::SelectMatching{inputs,..} if inputs==&[player]))
+        );
+        assert!(branch.iter().any(|op| matches!(
+            op,
+            Operation::Query {
+                kind: QueryKind::ObjectSetSize,
+                ..
+            }
+        )));
+        assert!(branch.iter().any(|op| matches!(
+            op,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Damage,
+                ..
+            }
+        )));
+    }
 }
 
 pub(crate) fn time_bomb_compiler_assertions() {
     let source = r#"{"oracle_id":"29062094-594d-4557-9496-11a15d7e3bb0","name":"Time Bomb","layout":"normal","mana_cost":"{4}","type_line":"Artifact","oracle_text":"At the beginning of your upkeep, put a time counter on this artifact.\n{1}, {T}, Sacrifice this artifact: This artifact deals damage equal to the number of time counters on it to each creature and each player."}"#;
     let compiled =
         compile_json_line(source, &default_ruleset().expect("ruleset")).expect("Time Bomb");
-    let [trigger, activation] = compiled.abilities.as_slice() else {
+    let [_entry, resolution] = compiled.abilities.as_slice() else {
         panic!("Time Bomb trigger and activation");
     };
-    assert!(matches!(
-        &trigger.ast,
-        AbilityAst::TriggeredEffects { effects, .. }
-            if effects == &[EffectSpec::ChangeSourceCounters {
-                counter: CounterKind::Time,
-                amount: crate::ResolutionNumberExpression::Constant(1),
-                maximum: None,
-            }]
-    ));
+    assert!(
+        compiled
+            .abilities
+            .iter()
+            .all(crate::catalog_builder::display::is_node_lowered)
+    );
     assert_eq!(
-        activation
+        resolution
             .spec
             .activation
             .as_ref()
             .map(|activation| activation.source_disposition),
         Some(ActivationSourceDisposition::Sacrifice)
     );
-    assert!(matches!(
-        activation.spec.effects.as_slice(),
-        [EffectSpec::SetChangeBySourceCounters {
-            counter: CounterKind::Time,
-            proposal: ProposalKind::Damage,
-            permanent_types,
-            players: true,
-        }] if permanent_types == &[PermanentType::Creature]
-    ));
-    assert!(
-        activation
-            .program
-            .operations
-            .iter()
-            .any(|operation| matches!(
-                operation,
-                Operation::Query {
-                    kind: QueryKind::ObjectCounterCount,
-                    ..
-                }
-            ))
-    );
+    assert!(resolution.program.operations.iter().any(|op| matches!(
+        op,
+        Operation::Query {
+            kind: QueryKind::ObjectReferenceCounterCount,
+            ..
+        }
+    )));
 }
 
 fn assert_rendered(

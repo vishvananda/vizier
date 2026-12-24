@@ -1,0 +1,57 @@
+compliance = 5;
+id = "set.OTC.octavia-living-thesis";
+case = "An instant, a copy and a sorcery each give a target creature base 8/8, and a creature spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Octavia, Living Thesis"];
+covers = ["207.2c", "603.2", "707.10", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 5 };
+  mana B = {};
+  card oracle "65681a2a-8395-4390-845f-9be974994dcb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3;
+  }
+}
+
+actions {
+  A cast $mem;
+  A cast $shock targeting B hold;
+  A choose for $card choice 0 = $b1;
+  A pass priority;
+  B pass priority;
+  A cast $twin targeting $shock hold;
+  A choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $twin choice 0 = B;
+  A choose for $card choice 0 = $b3;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $div hold;
+  A choose for $card choice 0 = $b4;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

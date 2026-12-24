@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.M20.diamond-knight-vigilance";
+case = "Diamond Knight does not tap to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Diamond Knight"];
+covers = ["702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "29ae4471-c28f-4e43-8afb-fee5023e4d08" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$knight] at B;
+}

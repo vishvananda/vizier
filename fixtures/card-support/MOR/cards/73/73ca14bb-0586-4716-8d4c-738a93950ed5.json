@@ -5,8 +5,16 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.attached_tapped.untapped",
+    "foundation.attachments.count_equipment_on_the_host"
+  ],
+  "set_cases": [
+    "set.MOR.cloak-and-dagger",
+    "set.MOR.cloak-and-dagger-attach",
+    "set.MOR.cloak-and-dagger-bare",
+    "set.MOR.cloak-and-dagger-shroud"
+  ]
 }

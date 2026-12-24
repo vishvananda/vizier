@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.ability_kinds.unleash_counter";
+case = "Unleash puts its optional counter on the entrant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ability-kinds", "persistence:ability-kinds-unleash-counter"];
+covers = ["614.1c", "702.98a"];
+
+state {
+  mana A = { red: 1 };
+  card oracle "763a2d27-52a8-43d9-b649-0f6c0cf87a07" as $subject { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $subject hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = 1;
+}

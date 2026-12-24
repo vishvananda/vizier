@@ -5,8 +5,16 @@
   "collector_numbers": [
     "142"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.state_atoms.blocked_stays",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.FUT.baru-fist-of-krosa",
+    "set.FUT.baru-fist-of-krosa-forest",
+    "set.FUT.baru-fist-of-krosa-other-card",
+    "set.FUT.baru-fist-of-krosa-pump"
+  ]
 }

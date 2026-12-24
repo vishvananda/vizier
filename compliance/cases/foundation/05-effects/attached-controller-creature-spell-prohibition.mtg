@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.effects.attached_controller_creature_spell_prohibition";
+case = "An enchanted creature's controller cannot cast creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "attachment", "spell-prohibition"];
+covers = ["601.2e", "604.1", "611.3b"];
+state {
+  mana A = { red: 1, colorless: 3 };
+  mana B = { white: 1 };
+  card oracle "947bd180-ee95-4db4-b5d9-432428018eb8" as $aura { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $enchanted { owner = B; zone = battlefield; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $spell { owner = B; zone = hand; }
+}
+actions {
+  A cast $aura targeting $enchanted;
+  B cast $spell;
+}

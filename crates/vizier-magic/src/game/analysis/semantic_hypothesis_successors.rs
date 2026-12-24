@@ -1,7 +1,7 @@
 //! Sample the current physical card corresponding to each retained snapshot.
 //! A hidden successor is a root-only slot, never an exported identity link.
 
-use super::{augment, is_token, shuffle};
+use super::{augment, shuffle};
 use crate::state::ZoneKind;
 use crate::{
     AnalysisHandle, CardPack, SemanticHiddenCardSlot, SemanticReferenceGraph,
@@ -29,8 +29,7 @@ pub(super) fn sample(
         .snapshots
         .iter()
         .filter(|row| {
-            !is_token(row)
-                && !row.representation.is_spell_copy()
+            !row.representation.leaves_no_card()
                 && match row.incarnation {
                     crate::SemanticIncarnation::Present(_) => false,
                     crate::SemanticIncarnation::Departed(incarnation) => {
@@ -46,7 +45,7 @@ pub(super) fn sample(
         .battlefield
         .iter()
         .chain(graph.zones.iter().flat_map(|zone| &zone.cards))
-        .filter(|row| !is_token(row) && !row.representation.is_spell_copy())
+        .filter(|row| !row.representation.leaves_no_card())
         .filter_map(|row| {
             let definition = row
                 .representation

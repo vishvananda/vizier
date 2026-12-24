@@ -44,6 +44,16 @@ pub(super) fn exhaust_tracks_ability_and_object_before_resolution_across_turns_a
         activation(subject, 0),
         CommandRejection::CannotPay,
     );
+    assert_eq!(
+        engine.activation_refusal(
+            player,
+            AbilityActivation {
+                source: subject,
+                ability_ordinal: 0,
+            },
+        ),
+        Some("activation_limit")
+    );
     driver.resolve(&mut engine);
     driver.commit(&mut engine, player, activation(subject, 1));
     driver.resolve(&mut engine);

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_mana_value.arcane_true";
+case = "Bounteous Kirin adds mana value to the life gained from Vital Surge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-mana-value", "persistence:cast-mana-value-arcane-true"];
+covers = ["601.2i", "603.2", "202.3", "608.2h", "603.5", "119.3"];
+
+state {
+  card oracle "31d572b8-2c5e-4819-b2a6-e7ef90872d9e" as $source { owner = A; zone = battlefield; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $source choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

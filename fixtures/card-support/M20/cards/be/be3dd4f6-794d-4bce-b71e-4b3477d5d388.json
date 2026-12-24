@@ -5,8 +5,13 @@
   "collector_numbers": [
     "121"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.events.first_life_loss_before_the_observer"
+  ],
+  "set_cases": [
+    "set.M20.vengeful-warchief"
+  ]
 }

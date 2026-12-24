@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$fed.zone = A.graveyard;
+$stays.zone = battlefield;
+$d2.zone = A.hand;
+$d1.zone = exile;
+$d3.zone = exile;
+$d4.zone = exile;
+$d5.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

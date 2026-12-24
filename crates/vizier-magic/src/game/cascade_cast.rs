@@ -90,7 +90,21 @@ pub(in crate::game) fn finish_cast_plan(
         match mutation {
             super::super::command::InitialMutation::Events(events) => random.extend(events),
             super::super::command::InitialMutation::ZoneChanges(requests) => batches.push(requests),
-            _ => return Err(EngineFault::ProgramEvaluation),
+            super::super::command::InitialMutation::RevealKnowledge(_)
+            | super::super::command::InitialMutation::Library(_)
+            | super::super::command::InitialMutation::Reveal(_)
+            | super::super::command::InitialMutation::MiracleReveal(_)
+            | super::super::command::InitialMutation::Draw(_)
+            | super::super::command::InitialMutation::RandomDiscard(_)
+            | super::super::command::InitialMutation::ConditionalZoneMove(_)
+            | super::super::command::InitialMutation::ReturnTransformed { .. }
+            | super::super::command::InitialMutation::EnterAttacking { .. }
+            | super::super::command::InitialMutation::ReleaseLinkedExiles { .. }
+            | super::super::command::InitialMutation::ApplyMovedObjectEffects { .. }
+            | super::super::command::InitialMutation::CaptureTurnStart(_)
+            | super::super::command::InitialMutation::CompleteOpeningRound => {
+                return Err(EngineFault::ProgramEvaluation);
+            }
         }
     }
     prepared.plan.zone_change_batches.extend(batches);

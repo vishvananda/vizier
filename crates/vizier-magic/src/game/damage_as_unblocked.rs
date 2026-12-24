@@ -24,16 +24,9 @@ impl MagicEngine {
     }
 
     pub(super) fn may_assign_combat_damage_as_unblocked(&self, source: ObjectId) -> bool {
-        self.current_characteristics_shared(source)
-            .is_ok_and(|characteristics| {
-                characteristics
-                    .abilities
-                    .iter()
-                    .filter_map(|ability| self.pack.catalog().ability(*ability))
-                    .flat_map(|ability| self.pack.ability_static_restrictions(ability))
-                    .any(|(_, restriction)| {
-                        *restriction == StaticRestriction::MayAssignCombatDamageAsUnblocked
-                    })
+        self.static_restrictions(source)
+            .is_some_and(|restrictions| {
+                restrictions.contains(&StaticRestriction::MayAssignCombatDamageAsUnblocked)
             })
     }
 

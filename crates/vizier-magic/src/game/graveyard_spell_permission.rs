@@ -1,5 +1,7 @@
-//! Source-scoped graveyard cast grants and their committed use receipts.
+//! Source-scoped cast grants from a graveyard or a library top, and their
+//! committed use receipts.
 
+use super::play_permission::Grants;
 use crate::state::TurnId;
 use std::collections::BTreeSet;
 use vizier_content_magic::AbilityDefId;
@@ -23,6 +25,7 @@ pub(super) struct GrantKey {
 
 /// Typed source-controlled permission. It neither changes mana costs nor
 /// changes the timing rules for the spell.
+#[cfg(test)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct PermanentGraveyardGrant {
     pub key: GrantKey,
@@ -42,7 +45,7 @@ pub(super) struct CastObservation {
     pub card: ObjectId,
     pub graveyard_owner: PlayerId,
     /// Authenticated player's graveyard location at announcement.
-    pub graveyard_location: crate::state::ObjectLocation,
+    pub origin: crate::state::ObjectLocation,
     pub grant_live_and_controlled: bool,
     pub permanent_spell: bool,
     pub spell_mana_value: i64,
@@ -59,7 +62,7 @@ pub(super) struct PreparedUse {
     key: GrantKey,
     turn: TurnId,
     card: ObjectId,
-    graveyard_location: crate::state::ObjectLocation,
+    origin: crate::state::ObjectLocation,
 }
 
 /// A prepared grant becomes a use only after the casting path records this
@@ -110,7 +113,7 @@ impl CompletedCastReceipt {
             || *game != scope.game
             || *location != stack
             || spell.controller != prepared.key.player
-            || spell.cast_from != prepared.graveyard_location
+            || spell.cast_from != prepared.origin
             || matches!(spell.cast_via, crate::state::CastMethod::Copy)
         {
             return None;
@@ -173,7 +176,7 @@ impl CommittedUses {
             key: grant.key,
             turn: observed.turn,
             card: observed.card,
-            graveyard_location: observed.graveyard_location,
+            origin: observed.origin,
         })
     }
 
@@ -200,13 +203,13 @@ impl CommittedUses {
             .iter()
             .filter(|transition| {
                 transition.old_object == prepared.card
-                    && transition.from.location == prepared.graveyard_location
+                    && transition.from.location == prepared.origin
             })
             .flat_map(|transition| transition.successors.iter())
             .filter_map(|successor| match &successor.object.role {
                 crate::state::ObjectRole::Spell(spell)
                     if successor.object.location == receipt.stack
-                        && spell.cast_from == prepared.graveyard_location =>
+                        && spell.cast_from == prepared.origin =>
                 {
                     match spell.cast_via {
                         crate::state::CastMethod::Normal
@@ -254,7 +257,35 @@ fn grant_program(
     query: super::query::RulesQuery<'_>,
     ability: AbilityDefId,
 ) -> Option<vizier_content_magic::ProgramId> {
-    decode_grant(query.pack, ability).map(|(id, _)| id)
+    decode_grant(query.pack, ability)
+        .map(|(id, _)| id)
+        .or_else(|| super::play_permission::limited_program(query.pack, ability))
+        .or_else(|| super::offered_cost::limited_program(query.pack, ability))
+}
+
+/// Whether the recipient's public effects record this turn's use of the
+/// permission of `ability` on the object at `handle`.
+pub(crate) fn recipient_spent(
+    graph: &crate::SemanticReferenceGraph,
+    player: PlayerId,
+    handle: crate::AnalysisHandle,
+    ability: AbilityDefId,
+    program: vizier_content_magic::ProgramId,
+) -> bool {
+    use crate::state::{Duration, EffectKind, RuleQueryKind, TypedValue};
+    graph.effects.iter().any(|effect| {
+        effect.source
+            == crate::SemanticCostSource::Object(crate::SemanticObjectReference::Present(handle))
+            && effect.controller == Some(player)
+            && effect.program == program
+            && matches!(&effect.duration, Duration::UntilEndOfTurn(turn) if turn.turn == graph.turn.turn)
+            && matches!(&effect.kind, EffectKind::Query(rule)
+                if rule.kind == RuleQueryKind::Restriction
+                    && rule.query == USED_GRAVEYARD_GRANT
+                    && rule.priority == 0
+                    && rule.predicate.is_none())
+            && matches!(&effect.captured[..], [TypedValue::AbilityDefinition(id)] if *id == ability)
+    })
 }
 
 pub(super) fn spent_key(
@@ -301,7 +332,7 @@ pub(super) fn spent_key(
 
 pub(super) fn spent(query: super::query::RulesQuery<'_>, grant: GrantKey) -> bool {
     query
-        .effects()
+        .rule_effects(USED_GRAVEYARD_GRANT)
         .any(|(_, effect)| spent_key(query, effect) == Some(grant))
 }
 
@@ -339,16 +370,34 @@ pub(super) fn permanent_spell_value(
     (!excluded).then_some(value.get())
 }
 
-/// A caller must first establish a legal announcement or preview the exact
-/// face with its current variable choices. This is only an additional zone
-/// permission, never an alternate cost or a timing exception.
-pub(super) fn eligible_grants(
+/// The permissions that allow this cast, from the graveyard or from the top
+/// of the library. A caller must first establish a legal announcement or
+/// preview the exact face with its current variable choices. This is only an
+/// additional zone permission, never an alternate cost or a timing exception.
+pub(super) fn grants(
     engine: &super::MagicEngine,
     player: PlayerId,
     card: ObjectId,
     face: vizier_content_magic::FaceDefId,
     announced: &crate::state::StackChoices,
-) -> Vec<PermanentGraveyardGrant> {
+) -> Grants {
+    let mut grants = super::play_permission::cast_grants(engine, player, card, face, announced);
+    grants
+        .once
+        .extend(permanent_grants(engine, player, card, face, announced));
+    grants.once.sort_unstable();
+    grants.once.dedup();
+    grants
+}
+
+/// The unused once-each-turn permanent spell permissions.
+fn permanent_grants(
+    engine: &super::MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: vizier_content_magic::FaceDefId,
+    announced: &crate::state::StackChoices,
+) -> Vec<GrantKey> {
     use crate::state::{ObjectRole, ZoneKind};
     let query = engine.rules_query();
     if engine.active_player() != Some(player)
@@ -359,10 +408,19 @@ pub(super) fn eligible_grants(
     let Some(value) = permanent_spell_value(&engine.pack, face, announced) else {
         return Vec::new();
     };
-    let sources = engine
-        .static_ability_source_candidates(|ability| grant_program(query, ability.id).is_some());
+    let sources = super::payment_memo::permission_sources(
+        engine,
+        super::payment_memo::PermissionKind::GraveyardSpell,
+        || {
+            engine
+                .static_ability_source_candidates(|ability| {
+                    decode_grant(&engine.pack, ability.id).is_some()
+                })
+                .sources
+        },
+    );
     let mut grants = Vec::new();
-    for source in sources.sources {
+    for &source in sources.iter() {
         if !query
             .object(source)
             .is_some_and(|row| matches!(row.role, ObjectRole::Permanent(_)))
@@ -385,20 +443,17 @@ pub(super) fn eligible_grants(
                 player,
             };
             if value <= i64::from(maximum_mana_value) && !spent(query, key) {
-                grants.push(PermanentGraveyardGrant {
-                    key,
-                    maximum_mana_value: u32::from(maximum_mana_value),
-                });
+                grants.push(key);
             }
         }
     }
-    grants.sort_unstable_by_key(|grant| grant.key);
-    grants.dedup_by_key(|grant| grant.key);
     grants
 }
 
 /// Whether the available source can open an ordinary graveyard announcement.
 /// The exact announced face and paid mana value are checked again before commit.
+/// Two different limited permissions are ambiguous: the engine has no choice
+/// between them, so the card is not offered.
 pub(super) fn can_start(
     engine: &super::MagicEngine,
     player: PlayerId,
@@ -406,25 +461,77 @@ pub(super) fn can_start(
     back: bool,
     choices: &crate::state::StackChoices,
 ) -> bool {
-    let query = engine.rules_query();
-    let Some(definition) = engine.card_definition(card) else {
-        return false;
-    };
-    let face = if back {
-        engine.pack.cast_back_face(definition)
-    } else {
-        engine.selected_spell_face(card).or_else(|| {
-            query
-                .object(card)
-                .and_then(|row| row.representation.card_like())
-                .map(|card| card.face.face)
+    engine.object_in_player_region(card, crate::state::ZoneKind::Graveyard, player)
+        && super::play_permission::announced_face(engine, card, back).is_some_and(|face| {
+            let grants = grants(engine, player, card, face, choices);
+            grants.allows_one() && payable_with_added_costs(engine, face, &grants)
         })
-    };
-    face.is_some_and(|face| eligible_grants(engine, player, card, face, choices).len() == 1)
 }
 
-/// Attach only a uniquely determined grant to the paid zone move. Other
-/// cast methods keep their own provenance and never consume this rule.
+/// Whether one payment can fill the spell's own costs beside the costs that
+/// the permission adds.
+fn payable_with_added_costs(
+    engine: &super::MagicEngine,
+    face: vizier_content_magic::FaceDefId,
+    grants: &Grants,
+) -> bool {
+    let catalog = engine.pack.catalog();
+    let Some(added) = grants
+        .termed_only()
+        .and_then(|termed| catalog.ability(termed.key.ability))
+    else {
+        return true;
+    };
+    let mut costs = added.additional_costs.clone();
+    for ability in engine.pack.abilities_of_face(face) {
+        if ability.kind == vizier_content_magic::AbilityKind::Spell {
+            costs.extend_from_slice(&ability.additional_costs);
+        }
+    }
+    costs.len() < 2 || vizier_content_magic::cost_list_payable(&costs)
+}
+
+/// The entry record of the termed permission that allowed this cast, once the
+/// spell is on the stack.
+pub(super) fn entry_for_staged_cast(
+    query: super::query::RulesQuery<'_>,
+    request: &crate::state::ZoneChangeRequest,
+    batch: &crate::state::ZoneChangeBatch,
+) -> Result<Option<crate::state::MagicEventKind>, super::EngineFault> {
+    use crate::state::{ObjectReference, ObjectRole, ZoneDestination};
+    let Some(grant) = request.graveyard_cast_grant else {
+        return Ok(None);
+    };
+    let invalid = super::EngineFault::InvalidResolutionEffect;
+    let ZoneDestination::Move { role, .. } = &request.destination else {
+        return Err(invalid);
+    };
+    let ObjectRole::Spell(spell) = role.as_ref() else {
+        return Err(invalid);
+    };
+    let arrived = batch
+        .transitions
+        .iter()
+        .find(|transition| transition.old_object == request.object)
+        .and_then(|transition| transition.successors.first())
+        .ok_or(invalid)?
+        .object
+        .id;
+    let mut source = ObjectReference::Live(grant.source);
+    query
+        .resume_information_reference(&mut source)
+        .ok_or(invalid)?;
+    let key = GrantKey {
+        source: grant.source,
+        ability: grant.ability,
+        player: spell.controller,
+    };
+    super::play_permission::entry_record(query, key, source, arrived)
+}
+
+/// Attach only a uniquely determined grant to the paid zone move. An
+/// unlimited permission and other cast methods keep their own provenance and
+/// never consume a limited one.
 pub(super) fn bind_paid_request(
     engine: &super::MagicEngine,
     request: &mut crate::state::ZoneChangeRequest,
@@ -437,9 +544,28 @@ pub(super) fn bind_paid_request(
     let ObjectRole::Spell(spell) = role.as_ref() else {
         return false;
     };
-    if spell.cast_via != CastMethod::Normal
-        || spell.cast_from != query.location(ZoneKind::Graveyard, Some(spell.controller))
+    // An offered cost that applies once each turn records its use on the
+    // permanent that offers it.
+    if let Some(ability) = spell.choices.offered
+        && super::offered_cost::limited_program(query.pack, ability).is_some()
     {
+        let source = super::offered_cost::source_of(engine, spell.controller, ability);
+        request.graveyard_cast_grant =
+            source.map(|source| crate::state::GraveyardCastGrant { source, ability });
+        return true;
+    }
+    let library = spell.cast_from == query.location(ZoneKind::Library, Some(spell.controller));
+    let exile = spell.cast_from == query.location(ZoneKind::Exile, None);
+    if spell.cast_via != CastMethod::Normal
+        || !(library
+            || exile
+            || spell.cast_from == query.location(ZoneKind::Graveyard, Some(spell.controller)))
+    {
+        return true;
+    }
+    // In exile only a permission for an exile record records a use or states
+    // terms.
+    if exile && !super::play_permission::records(engine, spell.controller, request.object) {
         return true;
     }
     let Some(physical) = query
@@ -453,24 +579,71 @@ pub(super) fn bind_paid_request(
         .or(request.face)
         .or(*face)
         .unwrap_or(physical.face.face);
-    let grants = eligible_grants(
+    // A cast that something else allows takes nothing from a record.
+    if exile
+        && super::exile_play_permission::allows_unrecorded(
+            engine,
+            spell.controller,
+            request.object,
+            engine
+                .card_definition(request.object)
+                .and_then(|definition| engine.pack.cast_back_face(definition))
+                == Some(face),
+        )
+    {
+        return true;
+    }
+    // A permission to cast card types from the library has no use limit.
+    if library
+        && super::library_top_permission::type_permission_allows(
+            engine,
+            spell.controller,
+            request.object,
+            face,
+        )
+    {
+        return true;
+    }
+    let found = grants(
         engine,
         spell.controller,
         request.object,
         face,
         &spell.choices,
     );
-    if let [grant] = grants.as_slice() {
+    if found.unlimited {
+        return true;
+    }
+    if let Some(termed) = found.termed_only() {
         request.graveyard_cast_grant = Some(crate::state::GraveyardCastGrant {
-            source: grant.key.source,
-            ability: grant.key.ability,
+            source: termed.key.source,
+            ability: termed.key.ability,
+        });
+        if termed.terms.exiles
+            && let ZoneDestination::Move { role, .. } = &mut request.destination
+            && let ObjectRole::Spell(spell) = role.as_mut()
+        {
+            spell.cast_via = CastMethod::Alternative(super::cast_method::OFFER_EXILE_CAST);
+        }
+        return true;
+    }
+    if let [key] = found.once.as_slice()
+        && found.termed.is_empty()
+    {
+        request.graveyard_cast_grant = Some(crate::state::GraveyardCastGrant {
+            source: key.source,
+            ability: key.ability,
         });
         return true;
     }
     let mut zero = spell.choices.clone();
     zero.variables.clear();
-    let potential = eligible_grants(engine, spell.controller, request.object, face, &zero);
-    grants.is_empty() && potential.is_empty()
+    let potential = grants(engine, spell.controller, request.object, face, &zero);
+    found.once.is_empty()
+        && found.termed.is_empty()
+        && !potential.unlimited
+        && potential.once.is_empty()
+        && potential.termed.is_empty()
 }
 
 /// Recreate the receipt from the marked request and the already-staged move.
@@ -483,6 +656,10 @@ pub(super) fn use_for_staged_cast(
     let Some(grant) = request.graveyard_cast_grant else {
         return Ok(None);
     };
+    // A termed permission without a use limit records no use.
+    if grant_program(query, grant.ability).is_none() {
+        return Ok(None);
+    }
     let invalid = super::EngineFault::InvalidResolutionEffect;
     let ZoneDestination::Move { role, .. } = &request.destination else {
         return Err(invalid);
@@ -494,6 +671,13 @@ pub(super) fn use_for_staged_cast(
         game: query.address().game,
         flow: query.active_flow_id(),
     };
+    if spell.cast_from != query.location(ZoneKind::Graveyard, Some(spell.controller))
+        && spell.cast_from != query.location(ZoneKind::Library, Some(spell.controller))
+        && spell.cast_from != query.location(ZoneKind::Exile, None)
+        && spell.cast_from != query.location(ZoneKind::Hand, Some(spell.controller))
+    {
+        return Err(invalid);
+    }
     let selected = SelectedUse(PreparedUse {
         scope,
         key: GrantKey {
@@ -503,7 +687,7 @@ pub(super) fn use_for_staged_cast(
         },
         turn: query.active_flow().turn.turn,
         card: request.object,
-        graveyard_location: query.location(ZoneKind::Graveyard, Some(spell.controller)),
+        origin: spell.cast_from,
     });
     let receipt = CompletedCastReceipt::from_request(
         selected,
@@ -599,7 +783,7 @@ mod tests {
                 turn: TurnId(1),
                 card: ObjectId::from_parts(2, 1),
                 graveyard_owner: player,
-                graveyard_location: crate::state::ObjectLocation {
+                origin: crate::state::ObjectLocation {
                     region: vizier_engine::ids::RegionId::from_index(1),
                     container: None,
                 },
@@ -755,7 +939,7 @@ mod tests {
         };
         let spell = SpellState {
             controller: observed.player,
-            cast_from: observed.graveyard_location,
+            cast_from: observed.origin,
             cast_via: CastMethod::Normal,
             program: vizier_content_magic::ProgramId::from_index(0),
             choices: StackChoices::default(),
@@ -872,7 +1056,7 @@ mod tests {
         };
         observed.turn = flow.flow().turn.turn;
         observed.card = card;
-        observed.graveyard_location = graveyard;
+        observed.origin = graveyard;
         first.key.source = ObjectId::from_parts(44, 1);
         let second = PermanentGraveyardGrant {
             key: GrantKey {

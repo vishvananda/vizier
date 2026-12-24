@@ -5,14 +5,18 @@ use std::collections::BTreeMap;
 use vizier_content_magic::{AbilityDefinition, SuspendDefinition};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
-use super::command::{BoundaryPlan, rejected};
+use super::command::{BoundaryPlan, faulted, rejected};
+use super::in_flight::{InFlightAction, InFlightStage};
 use super::mana::{ManaSpendKind, spend_mana};
 use super::query::RulesQuery;
 use super::triggers::ObservedTrigger;
-use super::{AbilityActivation, CommandRejection, MagicCommandMeta, MagicEngine, MagicOutcome};
+use super::{
+    AbilityActivation, CommandRejection, MagicCommandMeta, MagicEngine, MagicOutcome,
+    PendingVariable,
+};
 use crate::state::{
     CommittedEvent, MagicEventKind, ObjectReference, ObjectRole, RegionPlacement, RuleTag,
-    RulesSource, TypedValue, ZoneChangeRequest, ZoneKind,
+    RulesSource, TypedValue, VariableId, ZoneChangeRequest, ZoneKind,
 };
 
 pub(super) const SUSPEND_RULE: RuleTag = RuleTag(70_262);
@@ -30,6 +34,14 @@ pub(super) fn last_counter_capture_valid(
     let vizier_content_magic::AbilityOwner::Face(face) = ability.owner else {
         return false;
     };
+    if catalog
+        .registries
+        .mechanics
+        .id_for("internal.gained_suspend")
+        == Some(ability.mechanic)
+    {
+        return captured == [TypedValue::Rule(LAST_REMOVED_RULE)];
+    }
     captured == [TypedValue::Rule(LAST_REMOVED_RULE)]
         && catalog.registries.mechanics.id_for("casting.suspend") == Some(ability.mechanic)
         && catalog
@@ -51,21 +63,13 @@ pub(super) fn collect_last_removed(
     events: &[CommittedEvent],
     output: &mut Vec<ObservedTrigger>,
 ) {
-    let Some(mechanic) = query
-        .pack
-        .catalog()
-        .registries
-        .mechanics
-        .id_for("casting.suspend")
-    else {
-        return;
-    };
     for event in events {
         let MagicEventKind::ObjectCounterChanged {
             object,
             kind,
             before,
             after,
+            ..
         } = &event.kind
         else {
             continue;
@@ -79,6 +83,7 @@ pub(super) fn collect_last_removed(
         if current.location != query.location(ZoneKind::Exile, None) {
             continue;
         }
+        super::gained_suspend::collect_last_removed(query, *object, event.sequence, output);
         let Some(definition) = query.card_definition(*object) else {
             continue;
         };
@@ -89,6 +94,15 @@ pub(super) fn collect_last_removed(
         {
             continue;
         }
+        let Some(mechanic) = query
+            .pack
+            .catalog()
+            .registries
+            .mechanics
+            .id_for("casting.suspend")
+        else {
+            return;
+        };
         let Some(owner) = query.owner(*object) else {
             continue;
         };
@@ -123,13 +137,11 @@ pub(super) fn source_is_suspended(query: RulesQuery<'_>, object: ObjectId) -> bo
     {
         return false;
     }
-    let Some(definition) = query.card_definition(object) else {
-        return false;
-    };
-    query
-        .pack
-        .default_face(definition)
-        .is_some_and(|face| face.suspend.is_some())
+    let printed = query
+        .card_definition(object)
+        .and_then(|definition| query.pack.default_face(definition))
+        .is_some_and(|face| face.suspend.is_some());
+    printed || super::gained_suspend::gained(query, object)
 }
 
 fn ability(engine: &MagicEngine, object: ObjectId) -> Option<&AbilityDefinition> {
@@ -171,20 +183,27 @@ fn can_suspend(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool
     };
     definition(engine, object).is_some()
         && ability(engine, object).is_some()
-        && engine.card_casting_restrictions_allow(player, card)
+        && engine.card_casting_restrictions_allow(player, card, None)
         && engine.original_expansion_action_allowed(card).ok() == Some(true)
-        && (engine.pack.can_cast_at_instant_speed(card) || engine.sorcery_timing(player))
+        && (engine.pack.can_cast_at_instant_speed(card)
+            || engine.flash_permitted(player, object, None)
+            || engine.sorcery_timing(player))
 }
 
 fn payable(
     engine: &MagicEngine,
     object: ObjectId,
     player: PlayerId,
+    x: Option<CheckedI64>,
 ) -> Option<(Vec<crate::state::ManaRequirement>, super::mana::ManaPayment)> {
     let suspend = definition(engine, object)?;
+    let variables = x
+        .map(|x| (VariableId(0), x))
+        .into_iter()
+        .collect::<BTreeMap<_, _>>();
     let options = engine
         .pack
-        .locked_cost_options(suspend.cost, &BTreeMap::new(), false)?;
+        .locked_cost_options(suspend.cost, &variables, false)?;
     let pool = &engine.player(player)?.mana;
     let subject = super::in_flight::InFlightSubject::Cast(object);
     let permissions = engine.mana_spend_permissions_for_subject(player, subject);
@@ -200,10 +219,101 @@ fn payable(
     })
 }
 
+/// The least X of "Suspend X": the card states that X can't be 0.
+const MINIMUM_X: i64 = 1;
+
+/// The values of X that the player can pay from the mana pool now. A larger X
+/// costs more mana, so the values are one interval, and the pool bounds it.
+pub(super) fn variable_range(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+) -> Option<PendingVariable> {
+    if !definition(engine, object)?.announces_x() {
+        return None;
+    }
+    let pays = |x| payable(engine, object, player, Some(CheckedI64::new(x))).is_some();
+    if !pays(MINIMUM_X) {
+        return None;
+    }
+    let unlimited = engine.unlimited_mana_for(player);
+    let assumed = if unlimited.every_kind || !unlimited.kinds.is_empty() {
+        engine.assumed_mana_horizon()
+    } else {
+        0
+    };
+    let bound = engine
+        .player(player)?
+        .mana
+        .iter()
+        .fold(assumed, |total, unit| {
+            total.saturating_add(unit.amount.get())
+        });
+    let maximum = (MINIMUM_X + 1..=bound)
+        .take_while(|x| pays(*x))
+        .last()
+        .unwrap_or(MINIMUM_X);
+    Some(PendingVariable {
+        allowed_values: Vec::new(),
+        id: VariableId(0),
+        minimum: CheckedI64::new(MINIMUM_X),
+        maximum: CheckedI64::new(maximum),
+    })
+}
+
+/// Take the suspend action. "Suspend X" first announces X, as casting does
+/// (rules 107.3a and 601.2b).
+pub(super) fn begin(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    activation: AbilityActivation,
+) -> MagicOutcome {
+    if !definition(engine, activation.source).is_some_and(SuspendDefinition::announces_x) {
+        return execute(engine, meta, activation.source, None);
+    }
+    if engine.priority_holder() != Some(meta.player) {
+        return rejected(CommandRejection::NoPriority);
+    }
+    if !can_suspend(engine, activation.source, meta.player) {
+        return rejected(CommandRejection::CastTimingRestriction);
+    }
+    let Some(range) = variable_range(engine, activation.source, meta.player) else {
+        return rejected(CommandRejection::CannotPay);
+    };
+    let cursor = match InFlightAction::for_activation_variables(
+        &engine.state,
+        meta,
+        activation,
+        vec![range],
+    ) {
+        Ok(cursor) => cursor,
+        Err(error) => return faulted(error),
+    };
+    engine.in_flight = Some(cursor);
+    let pending = engine
+        .pending_variable_decision()
+        .expect("validated variable decision");
+    MagicOutcome::SuspendedVariables(pending)
+}
+
+/// Whether the cursor is the announcement of X for this suspend action.
+pub(super) fn valid_cursor(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+    activation: AbilityActivation,
+) -> bool {
+    matches!(cursor.stage, InFlightStage::Variables { .. })
+        && cursor.decision_player == cursor.meta.player
+        && is_suspend_action(engine, activation)
+        && definition(engine, activation.source).is_some_and(SuspendDefinition::announces_x)
+        && can_suspend(engine, activation.source, cursor.meta.player)
+}
+
 pub(super) fn execute(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     object: ObjectId,
+    x: Option<CheckedI64>,
 ) -> MagicOutcome {
     if engine.priority_holder() != Some(meta.player) {
         return rejected(CommandRejection::NoPriority);
@@ -214,7 +324,10 @@ pub(super) fn execute(
     let Some(suspend) = definition(engine, object) else {
         return rejected(CommandRejection::UnknownAbility);
     };
-    let Some((_, payment)) = payable(engine, object, meta.player) else {
+    if suspend.announces_x() != x.is_some() {
+        return rejected(CommandRejection::IllegalVariableDecision);
+    }
+    let Some((_, payment)) = payable(engine, object, meta.player, x) else {
         return rejected(CommandRejection::CannotPay);
     };
     let before_mana = engine
@@ -222,7 +335,7 @@ pub(super) fn execute(
         .expect("priority player")
         .mana
         .clone();
-    let time_counters = CheckedI64::new(i64::from(suspend.time_counters));
+    let time_counters = x.unwrap_or_else(|| CheckedI64::new(i64::from(suspend.time_counters)));
     let request = ZoneChangeRequest::move_to(
         object,
         engine.state.active_game_id(),
@@ -255,7 +368,10 @@ pub(super) fn hand_action_ordinal(
     object: ObjectId,
 ) -> Option<u32> {
     let ability = ability(engine, object)?;
-    if !can_suspend(engine, object, viewer) || payable(engine, object, viewer).is_none() {
+    let least = definition(engine, object)?
+        .announces_x()
+        .then(|| CheckedI64::new(MINIMUM_X));
+    if !can_suspend(engine, object, viewer) || payable(engine, object, viewer, least).is_none() {
         return None;
     }
     Some(ability.ordinal)
@@ -380,6 +496,7 @@ pub(crate) mod tests {
                 kind: super::super::TIME_COUNTER,
                 before: CheckedI64::new(before),
                 after: CheckedI64::new(after),
+                by: None,
             },
         };
         let mut observed = Vec::new();

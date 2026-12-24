@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.BNG.thassa-s-rebuff";
+case = "Thassa's Rebuff asks mana equal to its caster's devotion to blue and counters only the unpaid spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Thassa's Rebuff"];
+covers = ["700.5", "118.12a", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2, colorless: 5 };
+  card oracle "bc5d9899-1a1c-4779-b9f0-b00f2c233699" as $c1 { owner = A; zone = hand; }
+  card oracle "bc5d9899-1a1c-4779-b9f0-b00f2c233699" as $c2 { owner = A; zone = hand; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $scholar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d137586f-83b0-40af-8100-443460b07ac0" as $archivist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt1 { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt2 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bolt1 targeting A hold;
+  B pass priority;
+  A cast $c1 targeting $bolt1;
+  B payment auto;
+  B pass priority;
+  A pass priority;
+  B cast $bolt2 targeting A hold;
+  B pass priority;
+  A cast $c2 targeting $bolt2;
+  B payment cancel;
+}

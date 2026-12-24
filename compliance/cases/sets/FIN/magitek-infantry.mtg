@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.magitek-infantry";
+case = "The search puts a second Infantry onto the battlefield tapped and each then sees another artifact, while the lone opposing one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Magitek Infantry"];
+covers = ["611.3a", "613.4c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "563992ff-6fdf-45a0-afc2-7c73c2ec6f74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "563992ff-6fdf-45a0-afc2-7c73c2ec6f74" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "563992ff-6fdf-45a0-afc2-7c73c2ec6f74" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $decoy; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $second;
+}

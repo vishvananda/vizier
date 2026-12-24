@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.confirm-suspicions";
+case = "Confirm Suspicions counters a creature spell and its controller investigates three times";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Confirm Suspicions"];
+covers = ["701.6a", "701.16a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "a30d076b-c942-45e4-b943-3749ce955291" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear hold;
+  B pass priority;
+  A cast $card targeting $bear;
+}

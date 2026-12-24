@@ -1,5 +1,6 @@
 //! Single-export graph construction and its private binding capture.
 #![forbid(clippy::wildcard_enum_match_arm)]
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
@@ -18,6 +19,7 @@ use super::{
     visible_recipient_hand, zones,
 };
 use crate::recipient::history::HistoryPosition;
+use crate::state::{ObjectReference, ObjectRole, ObjectState};
 use crate::{RecipientHistoryBindings, RecipientHistoryRebind};
 
 /// Build the recipient graph from the presentation view's existing object
@@ -61,8 +63,86 @@ pub(in crate::game::analysis) fn export(
 pub(super) struct BoundExport {
     pub(super) graph: SemanticReferenceGraph,
     pub(super) history: Option<RecipientHistoryRebind>,
+    /// The record of the pause, when the graph cannot hold all of it.
+    pub(super) concealed_progress: Option<super::SemanticConcealedProgress>,
     #[cfg(any(debug_assertions, feature = "performance-harness"))]
     pub(super) snapshots: BTreeMap<crate::state::LastKnownId, super::SemanticSnapshotHandle>,
+}
+
+/// Each object on the stack: its references first, then its spell facts.
+fn export_stack(
+    closure: &mut Closure<'_>,
+    namespaces: &mut Namespaces,
+) -> Result<Vec<SemanticStackReferences>, SimulationError> {
+    let mut stack = Vec::new();
+    for entry in &closure.context.view.stack {
+        let object = closure.context.handle(entry.handle)?;
+        let state = closure
+            .engine
+            .rules_query()
+            .object(closure.context.object(object)?)
+            .ok_or(SimulationError::IncompleteKnowledge)?;
+        let references = export_stage(closure.references(state, namespaces), "stack references")?;
+        stack.push(SemanticStackReferences {
+            object,
+            references,
+            spell: None,
+        });
+    }
+    for entry in &mut stack {
+        entry.spell = closure.stack_spell(entry.object, namespaces)?;
+    }
+    Ok(stack)
+}
+
+/// Each card that this recipient may see states its perpetual record.
+fn attach_perpetual_records(
+    closure: &mut Closure<'_>,
+    history: &mut super::super::semantic_history::History,
+    (recipient_hand, visible_other_hands): (
+        &mut [SemanticHandCard],
+        &mut [SemanticVisibleHandCard],
+    ),
+    (prior_revealed_draws, revealed_draw, visible_library): (
+        &mut [super::SemanticRevealedDrawCard],
+        &mut Option<super::SemanticRevealedDrawCard>,
+        &mut [super::SemanticRevealedDrawCard],
+    ),
+    (pending_object_choice, pending_object_group): (
+        &mut Option<super::SemanticPendingObjectChoice>,
+        &mut Option<super::SemanticPendingObjectGroup>,
+    ),
+) -> Result<(), SimulationError> {
+    super::perpetual_rows::attach(
+        closure,
+        history,
+        recipient_hand
+            .iter_mut()
+            .map(|row| (row.handle, &mut row.perpetual))
+            .chain(
+                visible_other_hands
+                    .iter_mut()
+                    .map(|row| (row.handle, &mut row.perpetual)),
+            )
+            .chain(
+                prior_revealed_draws
+                    .iter_mut()
+                    .chain(revealed_draw.iter_mut())
+                    .chain(visible_library)
+                    .map(|row| (row.handle, &mut row.perpetual)),
+            )
+            .chain(
+                pending_object_choice
+                    .iter_mut()
+                    .flat_map(|choice| &mut choice.inspected)
+                    .chain(
+                        pending_object_group
+                            .iter_mut()
+                            .flat_map(|group| &mut group.inspected),
+                    )
+                    .map(|row| (row.handle, &mut row.perpetual)),
+            ),
+    )
 }
 
 pub(super) fn export_bound(
@@ -83,31 +163,12 @@ pub(super) fn export_bound(
         abilities: BTreeMap::new(),
         pending_abilities: Vec::new(),
     };
-    let mut stack = Vec::new();
     let mut namespaces = Namespaces {
         history: super::super::semantic_history::History::new(engine)?,
         events: PaymentEvents::new(engine.state.next_event),
         locations: super::super::semantic_locations::Locations::default(),
     };
-    for entry in &context.view.stack {
-        let object = context.handle(entry.handle)?;
-        let state = engine
-            .rules_query()
-            .object(context.object(object)?)
-            .ok_or(SimulationError::IncompleteKnowledge)?;
-        let references = export_stage(
-            closure.references(state, &mut namespaces),
-            "stack references",
-        )?;
-        stack.push(SemanticStackReferences {
-            object,
-            references,
-            spell: None,
-        });
-    }
-    for entry in &mut stack {
-        entry.spell = closure.stack_spell(entry.object, &mut namespaces)?;
-    }
+    let stack = export_stack(&mut closure, &mut namespaces)?;
     let resolving = export_stage(stack_resolving::export(&mut closure), "resolving")?;
     let resolving_since = engine
         .active_flow()
@@ -116,9 +177,9 @@ pub(super) fn export_bound(
         .map(|time| namespaces.history.timestamp(time))
         .transpose()?;
     let battlefield = export_stage(closure.battlefield(&mut namespaces), "battlefield")?;
-    let recipient_hand = visible_recipient_hand(context)?;
+    let mut recipient_hand = visible_recipient_hand(context)?;
     let recipient_outside_game = outside_inventory::export(engine, context.view.viewer)?;
-    let visible_other_hands = visible_other_hands(engine, context)?;
+    let mut visible_other_hands = visible_other_hands(engine, context)?;
     let zones = export_stage(zones::export(&mut closure, &mut namespaces), "zones")?;
     let scenario_cards = scenario_cards(
         engine,
@@ -146,10 +207,6 @@ pub(super) fn export_bound(
         ),
         "effects",
     )?;
-    let rules_history = export_stage(
-        rules_history::export(&mut closure, &mut namespaces.history),
-        "history",
-    )?;
     let relations = export_stage(
         stored_relations::export(&mut closure, &mut namespaces.history),
         "relations",
@@ -164,11 +221,11 @@ pub(super) fn export_bound(
     let pending_modes = mode_choice::export(engine, context, &mut closure)?;
     let pending_variables = pending_variables(engine, context, &mut closure)?;
     let pending_targets = pending_targets(engine, context, &mut closure)?;
-    let pending_object_choice = export_stage(
+    let mut pending_object_choice = export_stage(
         object_choice::export(engine, context, &mut closure),
         "object choice",
     )?;
-    let pending_object_group = object_group_choice::export(engine, context, &mut closure)?;
+    let mut pending_object_group = object_group_choice::export(engine, context, &mut closure)?;
     let pending_text_word = text_word_choice::export(engine, context)?;
     let pending_tap_state = tap_state_choice::export(engine, context)?;
     let pending_mana_ability_choice = mana_ability_choice::export(engine, context)?;
@@ -186,7 +243,7 @@ pub(super) fn export_bound(
     let pending_death_replacement = super::death_replacement_choice::export(engine, context)?;
     let pending_destruction_protection =
         super::destruction_protection_choice::export(engine, context)?;
-    let (revealed_draw, prior_revealed_draws) = revealed_draws(engine, context)?;
+    let (mut revealed_draw, mut prior_revealed_draws) = revealed_draws(engine, context)?;
     let bound_library = bound_library_handles(
         &zones,
         pending_object_choice.as_ref(),
@@ -196,13 +253,20 @@ pub(super) fn export_bound(
             .chain(revealed_draw.iter())
             .map(|card| card.handle),
     );
-    let visible_library = visible_library_cards(engine, context, &bound_library)?;
+    let mut visible_library = visible_library_cards(engine, context, &bound_library)?;
     let library_cast_sources = super::library_cast_sources::export(engine, context)?;
     let pending_cleanup_discard = cleanup_discard_choice::export(engine, context)?;
     let pending_legend_rule = legend_rule_choice::export(engine, context)?;
-    let pending_value_choice = value_choice::export(engine, context)?;
     let pending_discard_placement = discard_placement_choice::export(engine, context)?;
     let pending_voting = super::voting_choice::export(engine, context, &mut closure)?;
+    let (resolution_progress, concealed_progress) =
+        value_choice::export_progress(engine, &mut closure)?;
+    // The history follows every other owner, because a move binds a departed
+    // object only if one of them names it.
+    let rules_history = export_stage(
+        rules_history::export(&mut closure, &mut namespaces.history),
+        "history",
+    )?;
     let (past, abilities) = export_stage(retained_rows(&mut closure, &mut namespaces), "retained")?;
     let turn_bindings = history_bindings.map(|_| namespaces.history.turn_bindings().clone());
     let (commanders, commander_history_incomplete) =
@@ -214,6 +278,17 @@ pub(super) fn export_bound(
             || pending_component_choice.is_some(),
         pending_object_group.as_ref(),
     );
+    attach_perpetual_records(
+        &mut closure,
+        &mut namespaces.history,
+        (&mut recipient_hand, &mut visible_other_hands),
+        (
+            &mut prior_revealed_draws,
+            &mut revealed_draw,
+            &mut visible_library,
+        ),
+        (&mut pending_object_choice, &mut pending_object_group),
+    )?;
     let mut graph = SemanticReferenceGraph {
         bounded_draw_progress,
         commanders,
@@ -248,6 +323,7 @@ pub(super) fn export_bound(
         pending_variables,
         pending_targets,
         effect_copy_entry: None,
+        entry_selection: None,
         pending_object_choice,
         pending_clash: clash_choice::export(engine, context)?,
         pending_public_library_piles: super::public_library_piles::export(engine, context)?,
@@ -277,8 +353,9 @@ pub(super) fn export_bound(
         visible_library,
         pending_cleanup_discard,
         pending_legend_rule,
-        pending_value_choice,
+        pending_value_choice: value_choice::export(engine, context)?,
         pending_discard_placement,
+        resolution_progress: None,
         players,
         zones,
         relations,
@@ -291,6 +368,7 @@ pub(super) fn export_bound(
         locations: namespaces.locations.finish(),
     };
     super::super::semantic_effect_copy_entry::complete_graph(engine, context, &mut graph)?;
+    value_choice::record_progress(&mut graph, resolution_progress);
     let bindings = bind_history(
         engine,
         &graph,
@@ -301,6 +379,7 @@ pub(super) fn export_bound(
     Ok(BoundExport {
         graph,
         history: bindings,
+        concealed_progress,
         #[cfg(any(debug_assertions, feature = "performance-harness"))]
         snapshots: closure.past,
     })
@@ -396,8 +475,9 @@ fn retained_rows(
             .ok_or(SimulationError::IncompleteKnowledge)?;
         let handle = closure.past[&id];
         let incarnation = incarnations.bind(engine, context, id)?;
+        let object = without_spell_strikers(engine, &snapshot.object);
         past.push(closure.object_state(
-            &snapshot.object,
+            &object,
             &snapshot.characteristics,
             RecipientRowVisibility {
                 owner: snapshot.effective_owner,
@@ -414,6 +494,38 @@ fn retained_rows(
         index += 1;
     }
     Ok((past, abilities))
+}
+
+/// A spell with deathtouch that destroyed a permanent also targeted it, so a
+/// root could rebuild neither record before the other. Deathtouch damage counts
+/// only until the next check of state-based actions (rule 704.5h), and no rule
+/// reads the sources of a departed permanent. Its record omits the spells.
+fn without_spell_strikers<'a>(
+    engine: &MagicEngine,
+    object: &'a ObjectState,
+) -> Cow<'a, ObjectState> {
+    let query = engine.rules_query();
+    let is_spell = |source: &ObjectReference| {
+        let mut source = source.clone();
+        query.resume_information_reference(&mut source).is_some()
+            && query
+                .reference_object(&source)
+                .is_some_and(|source| matches!(source.role, ObjectRole::Spell(_)))
+    };
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return Cow::Borrowed(object);
+    };
+    if !permanent.damage.deathtouch_sources.iter().any(&is_spell) {
+        return Cow::Borrowed(object);
+    }
+    let mut object = object.clone();
+    if let ObjectRole::Permanent(permanent) = &mut object.role {
+        permanent
+            .damage
+            .deathtouch_sources
+            .retain(|source| !is_spell(source));
+    }
+    Cow::Owned(object)
 }
 
 fn scenario_cards(

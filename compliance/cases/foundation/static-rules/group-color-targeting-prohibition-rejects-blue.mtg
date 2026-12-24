@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_rules.group_color_targeting_prohibition_rejects_blue";
+case = "A blue spell cannot target a creature of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-rules", "foundation:5", "boundary:recipient-root-order"];
+covers = ["105.2", "601.2c", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana B = { blue: 1 };
+  card oracle "81de0cb1-6665-41eb-8dfc-bb30192e1359" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell targeting $creature;
+}

@@ -20,6 +20,9 @@ pub enum CharacteristicEffectOperation {
     AddCardType {
         card_type: CardTypeId,
     },
+    SwitchPowerToughness {
+        target_capture: usize,
+    },
     SetPowerToughness {
         target_capture: usize,
         power_capture: Option<usize>,
@@ -33,9 +36,18 @@ pub enum CharacteristicEffectOperation {
         target_capture: usize,
         color_captures: [usize; 5],
     },
+    /// The target gains these colors and keeps its own (rule 105.3).
+    AddColors {
+        target_capture: usize,
+        color_captures: [usize; 5],
+    },
     SetColor {
         target_capture: usize,
         color_capture: usize,
+    },
+    /// The target loses its colors (rule 105.3).
+    SetColorless {
+        target_capture: usize,
     },
     GrantKeyword {
         target_capture: usize,
@@ -67,6 +79,9 @@ pub enum CharacteristicEffectOperation {
     },
     BecomeAura,
     BecomeNonAura,
+    /// A copy effect (CR 613.2a). The copied values are stored on the object,
+    /// so this part has nothing to derive.
+    CopyValues,
     RemoveAbility {
         ability_capture: usize,
     },

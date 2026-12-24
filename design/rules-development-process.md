@@ -185,17 +185,25 @@ The current card path is:
 
 ```text
 Scryfall or custom source
-  -> normalized structured facts and Oracle clauses
-  -> AbilityAst
-  -> compositional AbilitySpec
+  -> normalized structured facts and the Oracle Grammar AST
+  -> node lowering: frames, instructions and operands, one owner per AST type
   -> verified Program IR
   -> typed evaluator effects
   -> decisions, proposals, committed events, and reducer state
   -> viewer projection, checkpoint, replay, and clients
 ```
 
-Fixture-local card definitions join at `AbilityAst` and `AbilitySpec`. They do
-not own alternate game behavior.
+The [Oracle lowering reset](oracle-lowering-reset.md) defines this path and
+takes precedence over this page where they differ. The compiler reports a
+refusal when a node cannot lower. There is no matcher fallback. Keep new work
+in the typed node owners. Do not add `AbilityAst` or `EffectSpec` variants, shape-specific renderers or card-shaped actions,
+queries or selectors.
+
+Structured and fixture-local card definitions build the Oracle AST, or
+`ProgramIr` for a narrow engine test, under the reset's rule for
+[sources other than Oracle text](oracle-lowering-reset.md#sources-other-than-oracle-text).
+Until they move, they join at `AbilityAst` and `AbilitySpec`. They do not
+own alternate game behavior.
 
 ### 2.1 Content and compiler ownership
 
@@ -204,7 +212,7 @@ not own alternate game behavior.
 | Source normalization | `crates/vizier-content-magic-compiler/src/source.rs`, `scryfall.rs` | The upstream source has a new typed field, layout, or component relation. |
 | Source semantic AST | `crates/vizier-content-magic-compiler/src/authoring.rs` | The source grammar needs a reusable node that cannot use `SpellEffects`, `ActivatedEffects`, `TriggeredEffects`, or another existing shape. |
 | Ability composition | `crates/vizier-content-magic-compiler/src/ability_spec.rs` and `ability_spec/*.rs` | The mechanic needs a reusable cost, target, trigger, condition, recipient, effect, or duration. |
-| Oracle parsing and lowering | Focused `crates/vizier-content-magic-compiler/src/compiler_<domain>.rs` modules, routed by `compiler.rs` and `compiler_effects.rs` | Oracle wording needs a semantic production or an `EffectSpec` needs a verified IR program. |
+| Oracle node lowering | One owner module per Oracle AST type in `crates/vizier-content-magic-compiler/src`, under the [lowering reset](oracle-lowering-reset.md#one-owner-per-ast-type) | An AST variant, operand or frame needs lowering. Extend the owner of that AST type. |
 | Semantic hashing | `crates/vizier-content-magic-compiler/src/semantic_tag/*.rs` and the focused compiler module | A new semantic node has been added. Existing nodes use their existing hash path. |
 | Ruleset capability publication | `crates/vizier-content-magic-compiler/src/compiler_ruleset.rs` | A program requires a new query, action, selector, contribution, or registered extension. |
 | Cardpack codec | `crates/vizier-content-magic/src/artifact/*.rs` | A serialized IR or catalog shape changes. Ordinary card composition does not change it. |
@@ -284,7 +292,7 @@ rework, with its rebuild cost separate from test execution.
 | Concern | Primary location | Change it when |
 |---|---|---|
 | IR values, queries, selectors, operations, and actions | `crates/vizier-rules/src/model.rs` | No existing typed contract can express one reusable rule operation. |
-| Stable action tags | `crates/vizier-rules/src/action_kind_tags.rs` | A new `ActionKind` is serialized. Removed tags remain reserved. |
+| Stable action tags | `crates/vizier-rules/src/action_kind_tags.rs` | A new `ActionKind` is serialized. Removed tags remain reserved, except under the [reset rules](oracle-lowering-reset.md#reset-rules). |
 | Action contract | `decision_action_contract.rs` or `effect_action_contract.rs` | A new action needs exact operands, capabilities, program kinds, visibility, suspension, and work charges. |
 | IR verification | `crates/vizier-rules/src/verify.rs` and focused `verify_*_tests.rs` | A contract, type, bound, control-flow rule, or continuation rule changes. |
 | Artifact round trip | `crates/vizier-content-magic/src/artifact/catalog.rs` and focused `catalog_*_tests.rs` | A new serialized tag or operand shape is introduced. |
@@ -341,8 +349,9 @@ client.
 | Compiler evidence | `fixtures/cardpacks/sets/<SET>-playtest.evidence` (or `fixtures/cardpacks/unlimited-playtest.evidence` for 2ED) | The promoted card's rows in the canonical aggregate evidence change. |
 
 Compliance grammar is authoring infrastructure. Adding a phrase there does not
-implement a mechanic. Each phrase must lower to the same `AbilitySpec` used by
-the Oracle compiler.
+implement a mechanic. Each phrase must lower through the same path as the
+Oracle compiler: the Oracle AST for new phrases, and `AbilitySpec` only for
+phrases that have not moved.
 
 Keep activation restrictions and scheduled payloads separate from immediate
 fixture operations. Cross those operands in adapter/Oracle equivalence tests,
@@ -369,6 +378,7 @@ when a card foundation changes one of these paths:
 |---|---|---|
 | Proposal, replacement, prevention, tap, or untap candidate selection | U100, X, or payment-tap as appropriate | Production examines the indexed `ProposalKind` candidates, not the full effect arena; checked mode compares the complete scan. |
 | Continuous effects, affected-object policy, relations, zones, or characteristic invalidation | L200, T500, and C4 as appropriate | Candidate indexes and dirty reasons cover the new dependency; checked mode derives the complete reference result. |
+| Object selection, aggregates, or trigger and replacement candidate collection | A scaling fixture at 50, 200 and 800 candidates, plus L200 or T500 as appropriate | Candidates examined, allocations and proposals grow linearly. One pass evaluates the whole predicate. An effect over a set proposes one batch. Checked mode compares an indexed candidate source with the complete scan. |
 | Permanent-set conditions on continuous modifiers | L200-conditions, plus L200/C4 if derivation changes | Exercise existence and absence, including a late matching candidate; report condition queries, candidate visits, and earlier-layer reads. Measure an ordinary command and projection against their latency limits; a bulk sweep does not establish those budgets. |
 | Mana production, restrictions, source preference, affordability, or automatic payment | P32, payment-tap, and C4 as appropriate | Record sources, options, visited nodes, pruning, depth, and limit exhaustion; retain the exhaustive small-source oracle. |
 | IR evaluation or verifier behavior | X custom IR | Programs verify at cardpack load and the dispatch-time verification counter remains zero. |
@@ -438,9 +448,10 @@ queries, and actions already express the card.
 
 Typical changes:
 
-- add or extend a semantic Oracle production;
-- emit generic `SpellEffects`, `ActivatedEffects`, or `TriggeredEffects`;
-- reuse existing `EffectSpec` values and IR lowering;
+- none in the compiler when every node on the card already lowers;
+- accept another variant or operand in the owner of its AST type, using
+  existing queries, predicates and actions;
+- add a row to a vocabulary table;
 - add compiler and compliance evidence; and
 - update the card's support and evidence shards.
 
@@ -746,9 +757,9 @@ schema, runner, typed-fact vocabulary, or adapter protocol changes.
 
 For Route A:
 
-1. Add the semantic Oracle production to the closest compiler domain module.
-2. Emit existing generic AST and `AbilitySpec` parts.
-3. Reuse existing lowering, reference discovery, hashing, and metadata.
+1. Find the refusing node in the audit and extend the owner of its AST type.
+2. Emit IR from existing queries, predicates, actions and contributions.
+3. Reuse existing bindings, reference discovery, hashing, and metadata.
 4. Add the exact compiler tests described in section 4.
 5. Add or update the foundation and set cases.
 6. Declare the exact promotion evidence to the focused gate; it updates the
@@ -784,6 +795,13 @@ dispatch, and card-shaped runtime branch. Keep shared mechanic code when the
 typed resolver still owns it; rename it by rules concept if it is card-named.
 
 ### 5.3 Version and tag rules
+
+During the [Oracle lowering reset](oracle-lowering-reset.md#reset-rules), IR
+tags are reassigned for the target vocabulary, hashes may change, and each
+affected version moves once per integration batch with no per-step migration
+record. Readers still reject every version they were not built for. The
+rules in this section apply to boundaries the reset does not touch and to
+all boundaries once it closes.
 
 Stable serialized tags never move and are never reused. Coordinate tag ranges
 before parallel IR work. A new serialized meaning requires a recorded migration
@@ -829,7 +847,8 @@ Extend the fixture language only when a generic local definition cannot express
 an existing production semantic:
 
 1. Add typed grammar and Protobuf vocabulary only as needed.
-2. Lower the new authoring form to `AbilityAst` and `AbilitySpec`.
+2. Lower the new authoring form to the Oracle AST. Do not add an
+   `AbilityAst` or `AbilitySpec` form.
 3. Update `compliance/spec/fixtures.md`, valid and invalid parser vectors, the Python
    typed decoder, Rust parser tests, and codec tests.
 4. Increment a language, schema, profile, or adapter version when an existing
@@ -853,7 +872,12 @@ The gate runs the declared evidence as exact filters. It sets that Oracle ID's
 support shard to `compiled` and `verified`, records the declared foundation and
 set cases, and regenerates that Oracle ID's evidence shard after each selected
 case passes. A promotion requires at least
-one `set.SET.*` case and rejects unproved or cross-set evidence. It then rebuilds
+one `set.SET.*` case and rejects unproved or cross-set evidence. The set
+cases or template instances must exercise each ability of the card. A
+foundation case that uses the card is not card-specific coverage, and a
+foundation witness needs its own set cases before promotion. Review the
+card's pinned AST against its printed Oracle text and rulings first, under
+the [second pass](oracle-lowering-reset.md#second-pass-card-verification). It then rebuilds
 the ephemeral set cardpack and requires all support and evidence shards to
 reproduce it, so an evidence change to an unrelated verified card fails instead
 of being swept into the card commit.
@@ -876,6 +900,12 @@ oversized definition expansion through the renderer's bounded failure path.
 Review any non-exact source comparison: reminder-text differences
 may be intentional, but a semantic difference must be fixed or represented by
 an explicit renderer test before the card is verified.
+
+An ability that node lowering admits takes its text from a display template
+under the reset's [rules text](oracle-lowering-reset.md#rules-text)
+decision. Compare the template text with the pinned Oracle text. A
+difference there is an Oracle Grammar finding. Add no decoder or formatter
+for a program shape.
 
 Review the changed Oracle-ID evidence file. A card worker must not hand-edit or
 commit generated coverage indexes, suite indexes, aggregate sources, aggregate

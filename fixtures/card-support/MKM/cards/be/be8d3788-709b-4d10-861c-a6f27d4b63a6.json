@@ -5,8 +5,17 @@
   "collector_numbers": [
     "31"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.controlled_entry_damage.entry_type_overlap",
+    "foundation.shared_filters.returned_entrant_deals_damage"
+  ],
+  "set_cases": [
+    "set.MKM.perimeter-enforcer",
+    "set.MKM.perimeter-enforcer-block",
+    "set.MKM.perimeter-enforcer-faceup",
+    "set.MKM.perimeter-enforcer-foe",
+    "set.MKM.perimeter-enforcer-noblock"
+  ]
 }

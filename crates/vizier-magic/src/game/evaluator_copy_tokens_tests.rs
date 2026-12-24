@@ -33,7 +33,7 @@ pub(crate) fn copy_batch_preserves_last_known_source_and_refuses_out_of_bound_co
         if (0..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(&count) {
             result.unwrap();
             assert!(
-                matches!(effects.as_slice(), [ProgramEffect::CopyObjectTokens { copied, definition, controller: PlayerId(1), count: n }] if copied == &source && *definition == token && i64::from(*n) == count)
+                matches!(effects.as_slice(), [ProgramEffect::CopyObjectTokens { copied, definition, controller: PlayerId(1), count: n, tapped: false, attacking: false }] if copied == &source && *definition == token && i64::from(*n) == count)
             );
         } else {
             assert!(result.is_err());

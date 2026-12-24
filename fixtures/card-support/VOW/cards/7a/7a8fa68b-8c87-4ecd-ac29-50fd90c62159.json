@@ -5,8 +5,15 @@
   "collector_numbers": [
     "27"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.static_draw_count.deathtouch"
+  ],
+  "set_cases": [
+    "set.VOW.ollenbock-escort",
+    "set.VOW.ollenbock-escort-no-counter",
+    "set.VOW.ollenbock-escort-theirs"
+  ]
 }

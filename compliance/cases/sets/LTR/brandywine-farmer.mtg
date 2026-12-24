@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTR.brandywine-farmer";
+case = "Brandywine Farmer makes one Food when it enters and another when it is returned to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Brandywine Farmer"];
+covers = ["603.6a", "603.6c", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0fea3406-e5c7-4d5c-9890-6f1bc04a7cb8" as $card { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $seal ability printed 1 targeting $card;
+}

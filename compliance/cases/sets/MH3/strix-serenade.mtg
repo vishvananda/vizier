@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.MH3.strix-serenade";
+case = "Strix Serenade counters an artifact, a creature and a planeswalker spell, and each time the controller of the spell gets a flying Bird that can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Strix Serenade"];
+covers = ["701.6a", "111.2", "702.9b", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3 };
+  mana B = { green: 1, blue: 2, colorless: 3 };
+  card oracle "7ca3aa03-e62d-464a-9111-e754abe17f76" as $card { owner = A; zone = hand; }
+  card oracle "7ca3aa03-e62d-464a-9111-e754abe17f76" as $card2 { owner = A; zone = hand; }
+  card oracle "7ca3aa03-e62d-464a-9111-e754abe17f76" as $card3 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $draw; }
+}
+
+actions {
+  B cast $ring hold;
+  B pass priority;
+  A cast $card targeting $ring;
+  B cast $spell hold;
+  B pass priority;
+  A cast $card2 targeting $spell;
+  B cast $walker hold;
+  B pass priority;
+  A cast $card3 targeting $walker;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$flyer] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$created_token_1 -> $flyer];
+}

@@ -6,8 +6,16 @@
     "27",
     "114"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attached_opponent_optional_draw",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.MOC.locthwain-lancer",
+    "set.MOC.locthwain-lancer-no-blocker",
+    "set.MOC.locthwain-lancer-one-blocker",
+    "set.MOC.locthwain-lancer-two-blockers"
+  ]
 }

@@ -21,16 +21,20 @@ pub(crate) fn sources(
     let contributions = matching_static_contributions(state, catalog, rules, object, &current)?;
     let effects = layer_order::ordered_applicable_effects(state, object)?;
     let mut query = CharacteristicQuery::reference(state, catalog, rules);
-    let mut removal = effects
-        .iter()
-        .filter(|part| {
-            matches!(
-                rules.effect_operation(part.operation),
-                Some(CharacteristicEffectOperation::RemoveAllAbilities)
-            )
-        })
-        .map(|part| part.timestamp)
-        .max();
+    let mut removal =
+        effects
+            .iter()
+            .filter(|part| {
+                matches!(
+                    rules.effect_operation(part.operation),
+                    Some(CharacteristicEffectOperation::RemoveAllAbilities)
+                )
+            })
+            .map(|part| part.timestamp)
+            .max()
+            .max(state.objects().get(object).and_then(|object| {
+                crate::state::perpetual::lost_all_abilities(&object.designations)
+            }));
     for contribution in &contributions {
         if matches!(
             contribution.operation,

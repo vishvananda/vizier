@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DGM.blaze-commando";
+case = "Blaze Commando makes two hasty Soldiers for an instant and for a sorcery of its controller that deal damage, and none for a spell of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Blaze Commando"];
+covers = ["603.2", "120.1", "111.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "92e2f982-f8b9-4c3b-ab50-14c025370e5c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $spear targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+  A attack [$created_token_1] at B;
+}

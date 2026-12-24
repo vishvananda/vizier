@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M21.rin-and-seri-inseparable";
+case = "Rin and Seri makes a Cat for a Dog spell and a Dog for a Cat spell, then damages by Dogs and gains by Cats";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Rin and Seri, Inseparable"];
+covers = ["603.2", "111.1", "602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, red: 1, green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "28c46eb7-bdfc-44b9-b7e9-b073260851f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $bigdog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $cat { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $their_dog { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $their_cat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $dog;
+  A cast $cat;
+  A cast $bear;
+  A activate $card ability printed 3 targeting B;
+}

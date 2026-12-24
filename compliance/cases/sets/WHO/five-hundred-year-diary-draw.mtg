@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.five-hundred-year-diary-draw";
+case = "The Diary is sacrificed for two mana to draw one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Five Hundred Year Diary"];
+covers = ["602.2b", "121.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "9bdd6fea-d436-412b-a7b7-bbdba73dc986" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top {
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $undrawn;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $drawn;
+  }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

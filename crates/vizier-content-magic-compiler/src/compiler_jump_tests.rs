@@ -1,4 +1,30 @@
-use crate::{EffectCondition, EffectSpec, GrantedKeyword, StaticObjectRelation};
+/// Equipment spells and equip abilities, as the two groups of one predicate.
+fn equipment_restriction() -> crate::ManaSpendRestrictionSpec {
+    use crate::{ManaPayments, ManaSpendAtom, ManaSpendQualitySpec, ManaSpendSubjectFact};
+    let term = |group, payments, atom| {
+        Some(crate::ManaSpendTerm {
+            group,
+            payments,
+            negated: false,
+            atom,
+        })
+    };
+    let mut terms = [None; crate::MAXIMUM_MANA_SPEND_RESTRICTIONS];
+    terms[0] = term(
+        0,
+        ManaPayments::CAST,
+        ManaSpendAtom::Quality(ManaSpendQualitySpec::Subtype("Equipment")),
+    );
+    terms[1] = term(
+        1,
+        ManaPayments::ACTIVATE,
+        ManaSpendAtom::Subject(ManaSpendSubjectFact::Equip),
+    );
+    crate::ManaSpendRestrictionSpec::Predicate(crate::ManaSpendPredicateSpec {
+        terms,
+        riders: [None; crate::MAXIMUM_MANA_SPEND_RIDERS],
+    })
+}
 
 pub(crate) fn jump_and_equipment_mana_compile_roundtrip_and_render() {
     let ruleset = crate::default_ruleset().unwrap();
@@ -33,21 +59,8 @@ pub(crate) fn jump_and_equipment_mana_compile_roundtrip_and_render() {
                 .as_ref()
                 .unwrap()
                 .mana_spend_restrictions,
-            [crate::ManaSpendRestrictionSpec::CastEquipmentOrActivateEquip]
+            [equipment_restriction()]
         );
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::Conditional {
-                condition: EffectCondition::SourceControllerIsActivePlayer,
-                effect,
-                otherwise: None,
-            }] if matches!(effect.as_ref(), EffectSpec::StaticPowerToughness {
-                power: 0,
-                toughness: 0,
-                selector,
-                keyword: Some(GrantedKeyword::Flying),
-            } if selector.object_relation == StaticObjectRelation::Source)
-        ));
         let evidence = crate::draft_evidence(&[compiled]).unwrap();
         let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
         let decoded = crate::load_cardpack(&bytes).unwrap();

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.group_discard.delve";
+case = "Tasigur’s Cruelty also requires each opponent to discard two cards when cast for its full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-discard", "persistence:group-discard-delve"];
+covers = ["101.4", "101.4a", "608.2c", "701.9a", "701.9b"];
+
+state {
+  card oracle "a232daf3-db54-4711-88b0-e5072c05f58e" as $spell { owner = A; zone = hand; }
+  mana A = { black: 1, colorless: 5 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+  checkpoint;
+  B choose for $spell choice 0 = [$b2, $b3];
+}

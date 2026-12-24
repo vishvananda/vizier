@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH3.solar-transformer";
+case = "Solar Transformer enters tapped and gives its controller three energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Solar Transformer"];
+covers = ["614.1c", "603.6a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "cb377c27-39a6-42b4-8c89-80a9a2350e81" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

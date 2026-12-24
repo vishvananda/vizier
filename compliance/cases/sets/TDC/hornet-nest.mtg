@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.hornet-nest";
+case = "Two damage to Hornet Nest makes two green flying deathtouch Insects, and one of them blocks and destroys a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Hornet Nest"];
+covers = ["120.3", "603.2", "111.4", "702.2b", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "123d2b6e-114e-4767-860d-50790382ca4a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $shock targeting $card;
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $drake];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NEO.reito-sentinel";
+case = "The entering Sentinel mills three of the player B and puts one of those cards on the bottom of that library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Reito Sentinel"];
+covers = ["603.6a", "701.17a", "602.2b", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "e574bfdb-505b-4d61-a376-6d26f03cd9b1" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $k3; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $k2; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $k1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3 targeting $k1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

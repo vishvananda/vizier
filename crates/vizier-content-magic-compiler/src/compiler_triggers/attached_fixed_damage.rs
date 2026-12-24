@@ -1,52 +1,11 @@
 //! Fixed damage tied to an Aura's attached creature.
 
-use crate::{
-    AbilityAst, AbilityKind, EffectRecipient, EffectSpec, NumberExpr, SourceTapCondition,
-    TriggerControllerScope, TriggerStep, TriggerSubject,
-};
+use crate::{AbilityKind, EffectRecipient, EffectSpec, NumberExpr};
 use std::collections::BTreeSet;
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
     Register, ValueType,
 };
-
-pub(crate) fn entry_damage(amount: i64, legacy: bool) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::compiler_triggers::source_entry_trigger_ast(
-            None,
-            None,
-            vec![attached_damage_effect(amount)],
-        ),
-        if legacy {
-            "trigger.aura_named_legacy_enters_damage_attached_creature"
-        } else {
-            "trigger.aura_enters_damage_attached_creature"
-        },
-        "trigger.source_entry_attached_damage",
-    )
-}
-
-pub(crate) fn upkeep_damage(amount: i64) -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.subject = TriggerSubject::AttachedObject;
-    (
-        crate::ability_spec::trigger_ast(trigger, vec![attached_damage_effect(amount)]),
-        "trigger.upkeep_damage_attached_creature",
-        "trigger.upkeep_attached_damage",
-    )
-}
-
-fn attached_damage_effect(amount: i64) -> EffectSpec {
-    EffectSpec::Primitive(crate::EffectPrimitive::DealDamage {
-        kind: (),
-        amount: NumberExpr::Constant(amount),
-        recipient: EffectRecipient::AttachedObject,
-    })
-}
 
 pub(crate) fn lower_attached_object_damage(spec: &crate::AbilitySpec) -> Option<Program> {
     let [
@@ -87,7 +46,7 @@ pub(crate) fn lower_attached_object_damage(spec: &crate::AbilitySpec) -> Option<
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use super::{AbilityKind, Operation, ProgramKind, ProposalKind};
 
     pub(crate) fn attached_entry_and_upkeep_damage_compile_with_damage_proposals() {
         let rules = crate::default_ruleset().expect("ruleset");
@@ -111,15 +70,15 @@ pub(crate) mod tests {
             })
             .to_string();
             crate::compiler::assert_packet_artifact_round_trip(&source);
-            let compiled = crate::compile_oracle_fixture(&source, &rules).unwrap_or_else(|failure| {
-                panic!("Oracle compilation failed: {:#?}", failure.diagnostics)
-            });
+            let compiled = crate::compiler::compile_oracle_fixture(&source, &rules)
+                .unwrap_or_else(|failure| {
+                    panic!("Oracle compilation failed: {:#?}", failure.diagnostics)
+                });
             let ability = compiled
                 .abilities
                 .iter()
                 .find(|ability| ability.spec.kind == AbilityKind::Triggered)
                 .expect("damage trigger");
-            assert!(ability.spec.uses_attached_object());
             assert_eq!(ability.program.kind, ProgramKind::TriggerResolution);
             assert!(ability.program.operations.iter().any(|operation| matches!(
                 operation,

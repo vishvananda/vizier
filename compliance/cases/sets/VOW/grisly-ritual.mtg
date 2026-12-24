@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.grisly-ritual";
+case = "Grisly Ritual destroys a creature or a planeswalker and creates two Blood tokens each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Grisly Ritual"];
+covers = ["115.1a", "701.8a", "111.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 10 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { counters = {"loyalty": 5}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56c78349-e4fa-48ba-ae8e-d2312ae6edc6" as $first { owner = A; zone = hand; }
+  card oracle "56c78349-e4fa-48ba-ae8e-d2312ae6edc6" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first targeting $creature;
+  A cast $second targeting $walker;
+}

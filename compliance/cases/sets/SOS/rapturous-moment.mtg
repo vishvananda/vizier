@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOS.rapturous-moment";
+case = "Rapturous Moment draws three, discards two and adds two blue and three red mana that pay for a UU and an RRR spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Rapturous Moment"];
+covers = ["121.2", "701.9a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c997afb7-82cb-4579-885e-3628cb1b51e4" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old2 { owner = A; zone = hand; }
+  card oracle "249b722e-2f4c-4884-bebb-e967f4fd3238" as $strider { owner = A; zone = hand; }
+  card oracle "8ad4f2fe-6d98-4279-a331-3817d40ae46d" as $assault { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old1;
+  A choose for $card choice 0 = $d1;
+  A cast $strider;
+  A cast $assault;
+}

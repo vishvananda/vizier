@@ -24,7 +24,8 @@ pub(super) fn untap_mutations(
         .id_for(GrantedKeyword::Phasing.oracle_name())
         .is_some()
     {
-        for object in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
+        for object in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None))
+        {
             if matches!(query.object(*object).map(|object| &object.role),
                 Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out)
                 && query.controller(*object) == Some(player)
@@ -35,6 +36,7 @@ pub(super) fn untap_mutations(
         }
     }
     let mut mutations = super::phasing::next_turn_phase_in_mutations(state, player)?;
+    super::phasing_prohibition::withhold_phase_ins(query, &mut mutations)?;
     if !targets.is_empty() {
         mutations.extend(super::phasing::phase_out_until_next_turn_for_state(
             engine, state, &targets, player,

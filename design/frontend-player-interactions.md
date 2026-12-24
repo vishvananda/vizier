@@ -1,6 +1,6 @@
 # PlayerView client interaction contract
 
-Status: normative
+Status: active
 
 Hosts consume the shared client decoder and the published payment and action
 ports from a matching Vizier build. The

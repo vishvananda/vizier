@@ -6,8 +6,15 @@
     "222",
     "677"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.player_facts.monarch_counter"
+  ],
+  "set_cases": [
+    "set.CMR.dawnglade-regent",
+    "set.CMR.dawnglade-regent-draw",
+    "set.CMR.dawnglade-regent-hexproof"
+  ]
 }

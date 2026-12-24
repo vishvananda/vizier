@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDC.jaws-of-defeat";
+case = "Jaws of Defeat makes the opponent lose the difference of power and toughness in both directions, for own creatures only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Jaws of Defeat"];
+covers = ["603.6a", "119.3", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, white: 1, colorless: 4 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "46327e52-b04a-4155-bda6-9559e46fb9ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor { owner = A; zone = hand; }
+  card oracle "8957f7c2-040c-4048-9f21-efa7c97682b7" as $viper { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $crab;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $raptor;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $viper;
+}

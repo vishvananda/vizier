@@ -12,13 +12,8 @@ use vizier_magic::{
     CardPack, MagicEngine, SemanticLocation, SemanticRegionHandle, ViewerProjection,
 };
 
-const PACK: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../fixtures/cardpacks/supported-playtest.vzc"
-));
-
 fn main() -> Result<(), Box<dyn Error>> {
-    let pack = CardPack::from_artifact(PACK).map_err(|error| format!("{error:?}"))?;
+    let pack = CardPack::supported_playtest().map_err(|error| format!("{error:?}"))?;
     let details = std::env::var_os("VIZIER_VIEW_AUDIT_DETAILS").is_some();
     for path in std::env::args().skip(1) {
         println!("checkpoint: {path}");

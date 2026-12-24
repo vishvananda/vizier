@@ -1,24 +1,22 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum CardCastingRestriction {
-    OpponentTurnBeforeAttackers,
     DeclareBlockersStep,
     CombatBeforeBlockers,
-    CombatOnYourTurnBeforeBlockers,
     BeforeCombatDamage,
-    DeclareAttackersStep,
-    BeforeBlockers,
-    OpponentUpkeep,
     NoPermanentNamedOnBattlefield,
-    ControlledSnowLand,
-    DeclareAttackersStepIfAttacked,
     /// Applies only when targets are chosen as the spell is cast.
     NoUntappedPermanentTargets,
+    /// The same restriction as an Aura of a creature prints it. Every target
+    /// of such a spell is a creature (rule 303.4a).
+    NoUntappedCreatureTargets,
 }
 
 /// Spell-level bound on the chosen value of X, independent of its effects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum VariableMaximum {
     ControlledSnowLands,
+    /// The greatest toughness among creatures that the caster controls.
+    GreatestControlledToughness,
 }
 
 /// Mutate's alternative mana cost and an explicit permission to use it from a graveyard.

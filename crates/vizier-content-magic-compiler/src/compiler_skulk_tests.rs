@@ -46,7 +46,11 @@ pub(crate) fn stable_tag_grants_targets_and_near_miss_share_one_keyword() {
     assert_eq!(keyword.oracle_name(), "Skulk");
     assert_eq!(keyword.runtime_tag(), 31);
     assert_eq!(crate::GrantedKeyword::from_runtime_tag(31), Some(keyword));
-    assert_eq!(crate::GrantedKeyword::from_runtime_tag(38), None);
+    assert_eq!(
+        crate::GrantedKeyword::from_runtime_tag(38),
+        Some(crate::GrantedKeyword::Flash)
+    );
+    assert_eq!(crate::GrantedKeyword::from_runtime_tag(39), None);
     assert_eq!(
         crate::GrantedKeyword::from_runtime_tag(29),
         Some(crate::GrantedKeyword::Wither)
@@ -65,23 +69,28 @@ pub(crate) fn stable_tag_grants_targets_and_near_miss_share_one_keyword() {
         &base,
     )
     .unwrap();
-    assert!(matches!(
-        &targeted.abilities[0].spec.targets[0].predicate,
-        crate::TargetSpecPredicate::PermanentCharacteristics { required_keywords, .. }
-            if required_keywords == &[keyword]
-    ));
+    assert_eq!(
+        targeted.abilities[0].spec.targets[0].predicate,
+        crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(vec![
+                vizier_rules::ObjectPredicate::CardTypes(
+                    crate::PermanentType::Creature.runtime_bit()
+                ),
+                vizier_rules::ObjectPredicate::Keyword(keyword.runtime_tag()),
+            ]),
+            inputs: vec![],
+        }
+    );
     let granted = compile_json_line(
         &source("{T}: Target creature gains skulk until end of turn.", &[]),
         &base,
     )
     .unwrap();
-    assert!(matches!(
-        granted.abilities[0].spec.effects.as_slice(),
-        [crate::EffectSpec::GrantKeyword {
-            keyword: crate::GrantedKeyword::Skulk,
-            ..
-        }]
-    ));
+    assert_eq!(
+        granted.abilities[0].keywords,
+        [crate::GrantedKeyword::Skulk]
+    );
     let evidence = crate::draft_evidence(&[granted]).unwrap();
     let text = source("{T}: Target creature gains skulk until end of turn.", &[]);
     let bytes = crate::compile_cardpack_artifact(&text, &evidence).unwrap();

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOC.goro-goro-and-satoru-together";
+case = "Two creatures that entered this turn deal combat damage to a player at the same time and make exactly one Dragon Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Goro-Goro and Satoru"];
+covers = ["603.2c", "702.10b", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "854bdd4a-d549-41d5-af43-0e2154ed017e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+  A activate $card ability printed 2;
+  A attack [$m1, $m2] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,9 +1,9 @@
 use vizier_content_magic::{
     AbilityDefinition, SourceTapCondition, TriggerConditionDefinition, TriggerDefinition,
 };
-use vizier_rules::ProgramKind;
 
-use super::evaluator::{EvaluationError, evaluate_verified};
+#[path = "trigger_event_condition.rs"]
+pub(super) mod event;
 #[path = "trigger_condition_parameters.rs"]
 mod parameters;
 use super::query::RulesQuery;
@@ -47,6 +47,20 @@ pub(super) fn retain_intervening_triggers(
     }
     *triggers = retained;
     Ok(())
+}
+
+impl super::MagicEngine {
+    /// Tests the intervening "if" of each trigger of a block declaration or
+    /// of an effect that blocks, which no event boundary observes (rule
+    /// 603.4). The state does not yet record the blocks, so the compiler
+    /// gives such a trigger no condition that reads them. One program runs
+    /// for each observed trigger.
+    pub(super) fn retain_declaration_triggers(
+        &self,
+        observed: &mut Vec<super::triggers::ObservedTrigger>,
+    ) -> Result<(), super::EngineFault> {
+        retain_intervening_triggers(&self.state, self.query_environment(), observed)
+    }
 }
 
 pub(super) fn resolution_holds<'a>(
@@ -113,6 +127,13 @@ pub(super) fn boundary_holds_with_captures(
         .trigger
         .as_ref()
         .ok_or(super::EngineFault::ZoneTriggerMissingMetadata)?;
+    // An ability does not trigger after its source took the action that it
+    // limits to once each turn (rule 603.2h).
+    if !super::trigger_once_each_turn::uses_limit(ability)
+        && super::trigger_once_each_turn::action_taken(query, source, ability.id)
+    {
+        return Ok(false);
+    }
     Ok(intervening_holds(query, source, controller, trigger)?
         && condition_program_holds(query, source, controller, trigger, captured, ability.id)?)
 }
@@ -134,8 +155,8 @@ fn condition_program_holds(
         .pack
         .verified_program(program)
         .ok_or(super::EngineFault::AbilityProgram)?;
-    if program.kind != ProgramKind::TriggerCondition {
-        return Err(super::EngineFault::TriggerConditionProgramUnhandled);
+    if program.kind == vizier_rules::ProgramKind::TriggerEventCondition {
+        return event::tested_at_event(trigger);
     }
     let Some(parameters) = parameters::for_program(
         query, source, controller, trigger, program, captured, ability,
@@ -143,18 +164,7 @@ fn condition_program_holds(
     else {
         return Ok(false);
     };
-    match evaluate_verified(
-        &query,
-        query.pack.ruleset(),
-        program,
-        verification,
-        parameters,
-    ) {
-        Ok(effects) if effects.is_empty() => Ok(true),
-        Ok(_) => Err(super::EngineFault::TriggerConditionProgramUnhandled),
-        Err(EvaluationError::ExplicitFailure(_)) => Ok(false),
-        Err(_) => Err(super::EngineFault::ProgramEvaluation),
-    }
+    super::condition_program::evaluate(query, program, verification, parameters)
 }
 
 fn intervening_holds(
@@ -183,6 +193,18 @@ fn intervening_holds(
             .players
             .values()
             .any(|player| player.turn_usage.previous_turn_spells_cast.get() >= 2)),
+        TriggerConditionDefinition::SourceImpending => {
+            Ok(query.reference_object(source).is_some_and(|object| {
+                object
+                    .representation
+                    .card_like()
+                    .is_some_and(|card| card.face.cast_method == Some(super::impending::IMPENDING_CAST))
+                    && object
+                        .counters
+                        .get(&super::TIME_COUNTER)
+                        .is_some_and(|count| count.get() > 0)
+            }))
+        }
         TriggerConditionDefinition::SourceNotSolved => {
             Ok(query.reference_object(source).is_some_and(|object| {
                 !object
@@ -211,6 +233,8 @@ fn intervening_holds(
         TriggerConditionDefinition::SourceChosenXAtLeast { .. }
         | TriggerConditionDefinition::SourceManaSpentAtLeast { .. }
         | TriggerConditionDefinition::SourceWasCast
+        // Fixed when the spell was cast; checked at observation (603.4).
+        | TriggerConditionDefinition::CastFact(_)
         | TriggerConditionDefinition::SourceWasEvoked
         | TriggerConditionDefinition::SourceProwlPaid
         | TriggerConditionDefinition::SourceWasWebSlung

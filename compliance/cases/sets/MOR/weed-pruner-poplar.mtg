@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOR.weed-pruner-poplar";
+case = "Weed-Pruner Poplar gives another target creature minus one minus one in the upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Weed-Pruner Poplar"];
+covers = ["503.1a", "603.3d", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40e8ade9-9cec-4983-ab11-d9e6278fb29f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,598 @@
+//! Observing an activation without binding the activated object.
+use super::context::{Lowered, Lowering, NodeCapability};
+use super::trigger::{self, NodeTrigger};
+use crate::gather::Gather as _;
+use crate::{
+    TriggerActivationKindFilter, TriggerControllerScope, TriggerEventKind, TriggerSubject,
+};
+use oracle_ir_grammar::model::ir;
+
+pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTrigger> {
+    if lowering
+        .zones
+        .as_deref()
+        .is_some_and(|zones| zones != [crate::AbilityZone::Battlefield])
+    {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("activation observer outside the battlefield"),
+        ));
+    }
+    let ir::EventSpec::Activated { players, abilities } = event else {
+        return Err(lowering.refuse("EventSpec", event, NodeCapability::Lowering));
+    };
+    let controller_scope = trigger::scope_of(players).ok_or_else(|| {
+        lowering.field("players", |lowering| {
+            lowering.refuse(
+                "PlayerSet",
+                players,
+                NodeCapability::Slot("activation player"),
+            )
+        })
+    })?;
+    if attached_tapped_nonmana(lowering, abilities) {
+        let mut spec = trigger::spec(
+            TriggerEventKind::AbilityActivated,
+            TriggerSubject::AttachedObject,
+        );
+        spec.controller_scope = controller_scope;
+        spec.activation_kind_filter = TriggerActivationKindFilter::NonMana;
+        spec.activation_cost_filter = crate::TriggerActivationCostFilter::TapsSource;
+        return Ok(NodeTrigger::single(spec, true));
+    }
+    if let Some((kind, source)) = permanent_ability(abilities) {
+        let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
+        spec.controller_scope = controller_scope;
+        spec.activation_kind_filter = kind;
+        // The activated ability is one of a permanent.
+        spec.from_zone = Some(crate::AbilityZone::Battlefield);
+        spec.object_filter = source;
+        return Ok(NodeTrigger::single(spec, true));
+    }
+    if matches!(
+        abilities,
+        ir::ObjectFilter::OnStack(ir::StackTrait::Loyalty)
+    ) {
+        let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
+        spec.controller_scope = controller_scope;
+        spec.activation_kind_filter = TriggerActivationKindFilter::Loyalty;
+        return Ok(NodeTrigger::single(spec, true));
+    }
+    if !matches!(abilities, ir::ObjectFilter::Not(filter) if matches!(filter.as_ref(), ir::ObjectFilter::OnStack(ir::StackTrait::Mana)))
+    {
+        return Err(lowering.field("abilities", |lowering| {
+            lowering.refuse(
+                "ObjectFilter",
+                abilities,
+                NodeCapability::Engine(activation_gap(abilities)),
+            )
+        }));
+    }
+    let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, TriggerSubject::Any);
+    spec.controller_scope = controller_scope;
+    spec.activation_kind_filter = TriggerActivationKindFilter::NonMana;
+    Ok(NodeTrigger::single(spec, true))
+}
+
+/// "Whenever you activate an ability, if it isn't a mana ability": whether
+/// an ability is a mana ability does not change after the activation, so the
+/// observer can exclude it, and the "if" holds at both checks (rule 603.4).
+pub(super) fn excluding_mana(
+    event: &ir::EventSpec,
+    condition: Option<&ir::Condition>,
+) -> Option<ir::EventSpec> {
+    use ir::ObjectFilter as F;
+    let ir::EventSpec::Activated { players, abilities } = event else {
+        return None;
+    };
+    let (condition, inverted) = super::flow::polarity(condition?);
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::EventSubject | ir::ObjectRef::EventStackObject,
+        filter,
+    } = condition
+    else {
+        return None;
+    };
+    let mana = |filter: &F| matches!(filter, F::OnStack(ir::StackTrait::Mana));
+    let excludes = if let F::Not(inner) = filter {
+        !inverted && mana(inner)
+    } else {
+        let other = filter;
+        inverted && mana(other)
+    };
+    if !excludes {
+        return None;
+    }
+    let nonmana = F::Not(Box::new(F::OnStack(ir::StackTrait::Mana)));
+    Some(ir::EventSpec::Activated {
+        players: players.clone(),
+        abilities: if matches!(abilities, F::Any) {
+            nonmana
+        } else {
+            F::AllOf(vec![abilities.clone(), nonmana])
+        },
+    })
+}
+
+/// "An ability of a creature", which can exclude mana abilities. Rule 109.2:
+/// the description names permanents, so an ability of a card in another zone
+/// does not count.
+fn permanent_ability(
+    filter: &ir::ObjectFilter,
+) -> Option<(
+    TriggerActivationKindFilter,
+    Option<crate::TargetSpecPredicate>,
+)> {
+    use ir::ObjectFilter as F;
+    let mut kind = TriggerActivationKindFilter::Any;
+    let mut source = None;
+    // Only a permanent's loyalty ability is activated (rule 606.3), so its
+    // description needs no zone.
+    let loyalty = conjuncts(filter)
+        .iter()
+        .any(|part| matches!(part, F::OnStack(ir::StackTrait::Loyalty)));
+    for part in conjuncts(filter) {
+        if let F::AbilityOf(subject) = part
+            && source.is_none()
+        {
+            source = Some(permanents(subject, loyalty)?);
+        } else if matches!(kind, TriggerActivationKindFilter::Any)
+            && matches!(part, F::Not(inner) if matches!(inner.as_ref(), F::OnStack(ir::StackTrait::Mana)))
+        {
+            kind = TriggerActivationKindFilter::NonMana;
+        } else if matches!(part, F::OnStack(ir::StackTrait::Loyalty))
+            && matches!(
+                kind,
+                TriggerActivationKindFilter::Any | TriggerActivationKindFilter::NonMana
+            )
+        {
+            // A loyalty ability is no mana ability (rule 605.1a).
+            kind = TriggerActivationKindFilter::Loyalty;
+        } else {
+            return None;
+        }
+    }
+    Some((kind, source?))
+}
+
+fn conjuncts(filter: &ir::ObjectFilter) -> &[ir::ObjectFilter] {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts
+    } else {
+        std::slice::from_ref(filter)
+    }
+}
+
+/// The permanents that a description names: every permanent, those of some
+/// card types, or those of one subtype.
+#[expect(
+    clippy::option_option,
+    reason = "a filter that is not one of these differs from every permanent"
+)]
+fn permanents(
+    subject: &ir::ObjectFilter,
+    implied: bool,
+) -> Option<Option<crate::TargetSpecPredicate>> {
+    use ir::ObjectFilter as F;
+    let mut on_battlefield = false;
+    let mut types = None;
+    let mut subtype = None;
+    let mut walker = false;
+    for part in conjuncts(subject) {
+        if matches!(
+            part,
+            F::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
+        ) && !on_battlefield
+        {
+            on_battlefield = true;
+        } else if let F::CardType(kind) = part
+            && types.is_none()
+        {
+            types = Some(vec![super::vocabulary::permanent_type(kind)?]);
+        } else if let F::AnyOf(kinds) = part
+            && types.is_none()
+        {
+            types = Some(
+                kinds
+                    .iter()
+                    .map(|kind| {
+                        if let F::CardType(kind) = kind {
+                            super::vocabulary::permanent_type(kind)
+                        } else {
+                            None
+                        }
+                    })
+                    .gather::<Option<Vec<_>>>()?,
+            );
+        } else if let F::Subtype(kind) = part
+            && subtype.is_none()
+        {
+            subtype = Some(super::vocabulary::permanent_subtype_name(kind)?);
+            walker = super::vocabulary::planeswalker_subtype_name(kind).is_some();
+        } else {
+            return None;
+        }
+    }
+    if !on_battlefield && !implied {
+        return None;
+    }
+    let predicate = match (types, subtype) {
+        (None, None) => None,
+        (Some(types), None) => Some(crate::TargetSpecPredicate::PermanentTypes(types)),
+        (None, Some(name)) => Some(crate::TargetSpecPredicate::PermanentSubtype(name.into())),
+        // "A Sarkhan planeswalker": an object has the subtype only with its
+        // card type (rule 205.3d), so the subtype states both.
+        (Some(types), Some(name)) => {
+            let implied = vizier_content_magic::noncreature_subtype_card_type(name)
+                .or_else(|| walker.then_some(crate::PermanentType::Planeswalker))?;
+            if types != [implied] {
+                return None;
+            }
+            Some(crate::TargetSpecPredicate::PermanentSubtype(name.into()))
+        }
+    };
+    Some(predicate)
+}
+
+/// What an activation observer does not read of the activated ability.
+fn activation_gap(filter: &ir::ObjectFilter) -> &'static str {
+    use ir::ObjectFilter as F;
+    let parts = if let F::AllOf(parts) = filter {
+        parts.as_slice()
+    } else {
+        std::slice::from_ref(filter)
+    };
+    if parts.iter().any(|part| matches!(part, F::AbilityOf(..))) {
+        // The observer tests that the source is a permanent, with its card
+        // types or one subtype, and no other fact or zone of it.
+        "test of the source of an observed activation"
+    } else if parts
+        .iter()
+        .any(|part| matches!(part, F::OnStack(ir::StackTrait::Keyword(..))))
+    {
+        "keyword of an observed activated ability"
+    } else {
+        "test of an observed activated ability"
+    }
+}
+
+/// An activated ability of the attached creature, restricted to a tap-symbol
+/// cost and excluding mana abilities. Every conjunct must be present once.
+fn attached_tapped_nonmana(lowering: &Lowering, filter: &ir::ObjectFilter) -> bool {
+    if lowering.host_type() != Some(crate::PermanentType::Creature) {
+        return false;
+    }
+    let ir::ObjectFilter::AllOf(parts) = filter else {
+        return false;
+    };
+    if parts.len() != 3 {
+        return false;
+    }
+    let mut tap = false;
+    let mut nonmana = false;
+    let mut attached = false;
+    for part in parts {
+        if matches!(
+            part,
+            ir::ObjectFilter::OnStack(ir::StackTrait::TapSymbolInCost)
+        ) && !tap
+        {
+            tap = true;
+        } else if matches!(part, ir::ObjectFilter::Not(inner) if matches!(inner.as_ref(), ir::ObjectFilter::OnStack(ir::StackTrait::Mana)))
+            && !nonmana
+        {
+            nonmana = true;
+        } else if matches!(part, ir::ObjectFilter::AbilityOf(inner) if trigger::is_attached_host(inner))
+            && !attached
+        {
+            attached = true;
+        } else {
+            return false;
+        }
+    }
+    tap && nonmana && attached
+}
+
+/// Rule 106.12. The observed activation must be a mana ability that
+/// actually taps its own source. Keep the host relation on the trigger.
+pub(super) fn mana_tap(subject: TriggerSubject, filter: crate::TargetSpecPredicate) -> NodeTrigger {
+    let mut spec = trigger::spec(TriggerEventKind::AbilityActivated, subject);
+    spec.activation_kind_filter = TriggerActivationKindFilter::Mana;
+    spec.activation_cost_filter = crate::TriggerActivationCostFilter::TapsSource;
+    spec.object_filter = Some(filter);
+    NodeTrigger::single(spec, true)
+}
+
+pub(super) fn land_tap(lowering: &mut Lowering, filter: &ir::ObjectFilter) -> Lowered<NodeTrigger> {
+    if lowering.battlefield_only() {
+        if let ir::ObjectFilter::Subtype(kind) = filter
+            && let Some(name) = super::vocabulary::land_subtype_name(kind)
+        {
+            return Ok(mana_tap(
+                TriggerSubject::Any,
+                crate::TargetSpecPredicate::PermanentSubtype(name.into()),
+            ));
+        }
+        if trigger::is_attached_host(filter)
+            && lowering.host_type() == Some(crate::PermanentType::Land)
+        {
+            return Ok(mana_tap(
+                TriggerSubject::AttachedObject,
+                crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Land]),
+            ));
+        }
+    }
+    Err(lowering.refuse(
+        "ObjectFilter",
+        filter,
+        NodeCapability::Engine("mana tap observer that tests its land with a predicate"),
+    ))
+}
+
+/// A tap and an activation without the tap symbol form one subscription.
+/// Both halves must name exactly the same permanents (603.2c).
+pub(super) fn tap_or_activation(
+    lowering: &Lowering,
+    events: &[ir::EventSpec],
+) -> Option<NodeTrigger> {
+    use ir::{EventSpec, ObjectFilter as F};
+    let [first, second] = events else {
+        return None;
+    };
+    let (tap, activation) = if matches!(first, EventSpec::Activated { .. }) {
+        (second, first)
+    } else {
+        (first, second)
+    };
+    let EventSpec::Object {
+        event: ir::ObjectEvent::BecomesTapped,
+        objects,
+    } = tap
+    else {
+        return None;
+    };
+    let EventSpec::Activated {
+        players,
+        abilities: F::AllOf(parts),
+    } = activation
+    else {
+        return None;
+    };
+    let ([F::AbilityOf(subject), F::Not(excluded)] | [F::Not(excluded), F::AbilityOf(subject)]) =
+        parts.as_slice()
+    else {
+        return None;
+    };
+    if !matches!(
+        excluded.as_ref(),
+        F::OnStack(ir::StackTrait::TapSymbolInCost)
+    ) {
+        return None;
+    }
+    // The player restriction on the activation must coincide with
+    // the controller restriction on the tapped permanent.
+    let (objects, controller_scope) = if matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) && let F::AllOf(filters) = objects
+    {
+        let ([
+            object,
+            F::ControlledBy(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)),
+        ]
+        | [
+            F::ControlledBy(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)),
+            object,
+        ]) = filters.as_slice()
+        else {
+            return None;
+        };
+        (object, TriggerControllerScope::OpponentOfSourceController)
+    } else if matches!(players, ir::PlayerSet::All) {
+        (objects, TriggerControllerScope::Any)
+    } else {
+        return None;
+    };
+    let (kind, role) = if trigger::is_attached_host(objects)
+        && trigger::is_attached_host(subject)
+        && lowering.host_type() == Some(crate::PermanentType::Artifact)
+    {
+        (
+            crate::PermanentType::Artifact,
+            TriggerSubject::AttachedObject,
+        )
+    } else if let (F::CardType(left), F::CardType(right)) = (objects, subject.as_ref()) {
+        let kind = super::vocabulary::permanent_type(left)?;
+        if super::vocabulary::permanent_type(right)? != kind {
+            return None;
+        }
+        (kind, TriggerSubject::Any)
+    } else {
+        return None;
+    };
+    let mut spec = trigger::spec(TriggerEventKind::PermanentTapped, role);
+    spec.controller_scope = controller_scope;
+    spec.additional_events
+        .push(TriggerEventKind::AbilityActivated);
+    spec.activation_cost_filter = crate::TriggerActivationCostFilter::DoesNotTapSource;
+    spec.object_filter = Some(crate::TargetSpecPredicate::PermanentTypes(vec![kind]));
+    Some(NodeTrigger::single(spec, true))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn attached_activation_keeps_cost_kind_and_subject_filters() {
+        let value = serde_json::json!({"Activated":{
+            "players":{"kind":"All"},
+            "abilities":{"kind":"AllOf","args":[
+                {"kind":"OnStack","args":"TapSymbolInCost"},
+                {"kind":"Not","args":{"kind":"OnStack","args":"Mana"}},
+                {"kind":"AbilityOf","args":{"kind":"SameObject","args":{
+                    "kind":"AttachedTo","args":{"kind":"Source"}}}}
+            ]}
+        }});
+        let parse = |value| serde_json::from_value::<ir::EventSpec>(value).unwrap();
+        let mut lowering = Lowering::default();
+        lowering.host = Some(super::super::context::Host::Typed(
+            crate::PermanentType::Creature,
+        ));
+        let lowered = lower(&mut lowering, &parse(value.clone())).unwrap();
+        assert_eq!(lowered.spec.subject, TriggerSubject::AttachedObject);
+        assert_eq!(lowered.spec.controller_scope, TriggerControllerScope::Any);
+        assert_eq!(
+            lowered.spec.activation_cost_filter,
+            crate::TriggerActivationCostFilter::TapsSource
+        );
+        assert_eq!(
+            lowered.spec.activation_kind_filter,
+            TriggerActivationKindFilter::NonMana
+        );
+        for index in 0..3 {
+            let mut missing = value.clone();
+            missing["Activated"]["abilities"]["args"]
+                .as_array_mut()
+                .unwrap()
+                .remove(index);
+            assert!(lower(&mut lowering, &parse(missing)).is_err());
+        }
+        let mut wrong = value.clone();
+        wrong["Activated"]["abilities"]["args"][2]["args"]["args"]["args"] =
+            serde_json::json!({"kind":"EventSubject"});
+        assert!(lower(&mut lowering, &parse(wrong)).is_err());
+        lowering.host = None;
+        assert!(lower(&mut lowering, &parse(value)).is_err());
+    }
+
+    fn event(players: ir::PlayerSet, abilities: ir::ObjectFilter) -> ir::EventSpec {
+        ir::EventSpec::Activated { players, abilities }
+    }
+
+    #[test]
+    fn activated_subscription_names_its_player_and_mana_filter() {
+        for (players, scope) in [
+            (ir::PlayerSet::All, TriggerControllerScope::Any),
+            (
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                TriggerControllerScope::SourceController,
+            ),
+            (
+                ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
+                TriggerControllerScope::OpponentOfSourceController,
+            ),
+        ] {
+            let filter =
+                ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::OnStack(ir::StackTrait::Mana)));
+            let lowered = lower(&mut Lowering::default(), &event(players, filter)).unwrap();
+            assert_eq!(lowered.spec.controller_scope, scope);
+            assert_eq!(
+                lowered.spec.activation_kind_filter,
+                TriggerActivationKindFilter::NonMana
+            );
+            assert_eq!(lowered.spec.subject, TriggerSubject::Any);
+        }
+        let loyalty = ir::ObjectFilter::OnStack(ir::StackTrait::Loyalty);
+        let lowered = lower(
+            &mut Lowering::default(),
+            &event(ir::PlayerSet::All, loyalty.clone()),
+        )
+        .unwrap();
+        assert_eq!(
+            lowered.spec.activation_kind_filter,
+            TriggerActivationKindFilter::Loyalty
+        );
+        assert_eq!(lowered.spec.controller_scope, TriggerControllerScope::Any);
+        for refusal in [
+            // No filter states "an ability that isn't a loyalty ability".
+            event(ir::PlayerSet::All, ir::ObjectFilter::Not(Box::new(loyalty))),
+            event(ir::PlayerSet::All, ir::ObjectFilter::Any),
+            event(
+                ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController),
+                ir::ObjectFilter::Any,
+            ),
+        ] {
+            assert!(lower(&mut Lowering::default(), &refusal).is_err());
+        }
+        let mut hand = Lowering::default();
+        let _ = hand.zones.replace(vec![crate::AbilityZone::Hand]);
+        assert!(lower(&mut hand, &event(ir::PlayerSet::All, ir::ObjectFilter::Any)).is_err());
+        let nonmana =
+            || ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::OnStack(ir::StackTrait::Mana)));
+        let alternatives = ir::EventSpec::AnyOf(vec![
+            event(ir::PlayerSet::All, nonmana()),
+            event(ir::PlayerSet::All, nonmana()),
+        ]);
+        assert!(trigger::lower_event(&mut Lowering::default(), &alternatives).is_err());
+    }
+
+    #[test]
+    fn attached_activation_filter_preserves_all_conjuncts() {
+        let value = serde_json::json!({"Activated":{"players":{"kind":"All"},"abilities":{"kind":"AllOf","args":[
+            {"kind":"OnStack","args":"TapSymbolInCost"},
+            {"kind":"Not","args":{"kind":"OnStack","args":"Mana"}},
+            {"kind":"AbilityOf","args":{"kind":"SameObject","args":{"kind":"AttachedTo","args":{"kind":"Source"}}}}
+        ]}}});
+        let node: ir::EventSpec = serde_json::from_value(value.clone()).unwrap();
+        let mut lowering = Lowering::default();
+        lowering.host = Some(super::super::context::Host::Typed(
+            crate::PermanentType::Creature,
+        ));
+        let result = lower(&mut lowering, &node).unwrap();
+        assert_eq!(result.spec.subject, TriggerSubject::AttachedObject);
+        assert_eq!(
+            result.spec.activation_cost_filter,
+            crate::TriggerActivationCostFilter::TapsSource
+        );
+        assert_eq!(
+            result.spec.activation_kind_filter,
+            TriggerActivationKindFilter::NonMana
+        );
+        let mut wrong = value;
+        wrong["Activated"]["abilities"]["args"][0]["args"] = "Loyalty".into();
+        let node: ir::EventSpec = serde_json::from_value(wrong).unwrap();
+        assert!(lower(&mut lowering, &node).is_err());
+    }
+
+    #[test]
+    fn nonmana_observer_binds_the_activating_player() {
+        let audits = super::super::tests::audit(
+            "Creature",
+            "Whenever a player activates an ability that isn't a mana ability, this creature deals 1 damage to that player.",
+        );
+        assert!(
+            audits.iter().all(super::super::AbilityAudit::admitted),
+            "{audits:?}"
+        );
+        let controller = super::super::tests::audit(
+            "Enchantment",
+            "Whenever a player activates an ability that isn't a mana ability, you gain 1 life.",
+        );
+        assert!(
+            controller.iter().all(super::super::AbilityAudit::admitted),
+            "{controller:?}"
+        );
+        let opponent = super::super::tests::audit(
+            "Enchantment",
+            "Whenever an opponent activates an ability that isn't a mana ability, you gain 1 life.",
+        );
+        assert!(
+            opponent.iter().all(super::super::AbilityAudit::admitted),
+            "{opponent:?}"
+        );
+    }
+
+    #[test]
+    fn an_opponent_who_activates_is_the_event_player() {
+        let audits = super::super::tests::audit(
+            "Creature",
+            "Whenever an opponent activates an ability that isn't a mana ability, this creature deals 1 damage to that player.",
+        );
+        assert!(
+            audits.iter().all(super::super::AbilityAudit::admitted),
+            "{audits:?}"
+        );
+    }
+}

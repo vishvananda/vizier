@@ -50,6 +50,7 @@ pub(super) fn counter_event(
         kind,
         before: card.counters.get(&kind).copied().unwrap_or(GameInt::ZERO),
         after: value,
+        by: None,
     })
 }
 
@@ -166,6 +167,7 @@ pub(super) fn controller_event(
         .map_err(|_| PositionEditError::Bounds)?[0];
     let reference = ObjectReference::Live(object);
     let context = ContinuousEffectContext {
+        color_words: None,
         source_object: &reference,
         duration_source: &reference,
         controller: player,

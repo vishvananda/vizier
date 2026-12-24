@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.APC.manacles-of-decay";
+case = "The black ability of Manacles of Decay gives -1/-1 to the enchanted creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Manacles of Decay"];
+covers = ["602.2b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, black: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69095c25-6ae6-42f5-9c3d-1d8f86f03fae" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A activate $card ability printed 3;
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

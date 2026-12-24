@@ -34,6 +34,7 @@ const PRESENTATION_AND_PRINTING_FIELDS: &[&str] = &[
     "frame_effects",
     "full_art",
     "game_changer",
+    "game_changer_category",
     "highres_image",
     "illustration_id",
     "image_status",

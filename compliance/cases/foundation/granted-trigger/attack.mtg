@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.granted_trigger.attack";
+case = "Creatures controlled as the spell resolves gain an attack trigger and a later creature does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "trigger", "persistence:granted-trigger-attack"];
+covers = ["508.3a", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $home { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d870948e-721a-46fd-86b6-ecd42e3aa9bd" as $root { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $late { owner = A; zone = hand; }
+  mana A = { black: 1, green: 1, red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $root;
+  checkpoint;
+  A cast $late;
+  A attack [$attacker, $late] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

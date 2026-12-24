@@ -8,6 +8,11 @@ tags = ["set:MH1", "Arcum's Astrolabe", "snow", "artifact", "triggered-ability",
 covers = ["106.3", "106.4", "107.4h", "305.6", "601.2a", "603.2", "608.2c", "605.1a", "605.1b"];
 
 state {
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Arcum's Astrolabe" as $astrolabe { owner = A; controller = A; zone = A.hand; }

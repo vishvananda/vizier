@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana3.graveyard_color_of_another_card";
+case = "The Grey Havens offers no color of a card that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["106.7", "106.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a1a9695e-073b-4a65-b3ec-2cfddc23202a" as $havens { owner = A; controller = A; zone = battlefield; }
+  card oracle "9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee" as $thalia { owner = A; zone = graveyard; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = graveyard; }
+  mana A = {};
+}
+
+actions {
+  A activate $havens ability printed 3 producing green;
+}

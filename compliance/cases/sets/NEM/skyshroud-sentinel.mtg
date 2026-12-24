@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEM.skyshroud-sentinel";
+case = "Skyshroud Sentinel enters and takes three of the four cards with its name, reveals them and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Skyshroud Sentinel"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4f437f42-1ac5-4681-9b16-4eae9f49bb22" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4f437f42-1ac5-4681-9b16-4eae9f49bb22" as $four; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "4f437f42-1ac5-4681-9b16-4eae9f49bb22" as $one; card oracle "4f437f42-1ac5-4681-9b16-4eae9f49bb22" as $two; card oracle "4f437f42-1ac5-4681-9b16-4eae9f49bb22" as $three; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$one, $two, $three];
+}

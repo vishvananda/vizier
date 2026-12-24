@@ -1,33 +1,6 @@
 //! Optional entry draws bind the casting predecessor, not the new permanent.
-use crate::{AbilityAst, EffectPrimitive, EffectRecipient, EffectSpec};
+use crate::{EffectPrimitive, EffectRecipient, EffectSpec};
 use vizier_rules::Program;
-
-pub(crate) fn entry_draw(count: u16, labelled: bool) -> (AbilityAst, &'static str, &'static str) {
-    let ast = crate::compiler_triggers::source_zone_change_effect_ast(
-        None,
-        Some(crate::AbilityZone::Battlefield),
-        EffectSpec::ManaColorsSpent {
-            effect: Box::new(EffectSpec::Primitive(
-                EffectPrimitive::DrawThenDiscardChosen {
-                    draw_count: 1,
-                    discard_count: count,
-                    recipient: EffectRecipient::AbilityController,
-                    only_if_drawn: true,
-                    optional: true,
-                },
-            )),
-        },
-    );
-    (
-        ast,
-        "mana.colors_spent",
-        if labelled {
-            "converge.entry_draw"
-        } else {
-            "mana.colors_spent.entry_draw"
-        },
-    )
-}
 
 pub(super) fn is_effect(effect: &EffectSpec) -> bool {
     matches!(effect, EffectSpec::ManaColorsSpent { effect } if matches!(effect.as_ref(),

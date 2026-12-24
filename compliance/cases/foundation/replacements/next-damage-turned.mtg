@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.replacements.next_damage_turned";
+case = "Mirrorwood Treefolk redirects only the next damage dealt to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement"];
+covers = ["614.9", "615.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "fec51ab9-484f-46a8-b2b0-772a61d89e41" as $treefolk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+  mana A = { red: 3, white: 1, colorless: 2 };
+}
+
+actions {
+  A activate $treefolk ability printed 1 targeting B;
+  A cast $first targeting $treefolk;
+  A cast $second targeting $treefolk;
+}

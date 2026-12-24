@@ -5,8 +5,18 @@
   "collector_numbers": [
     "235"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.J25.rishkar-peema-renegade",
+    "set.J25.rishkar-peema-renegade-nocounter",
+    "set.J25.rishkar-peema-renegade-own",
+    "set.J25.rishkar-peema-renegade-theirs",
+    "set.J25.rishkar-peema-renegade-three",
+    "set.J25.rishkar-peema-renegade-two"
+  ]
 }

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.amounts3.excess_damage_none_below_lethal";
+case = "A creature that survives Flame Spill takes all of its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "amounts3"];
+covers = ["120.4a", "120.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de6ebf55-f1df-4c3c-bba5-8655b7daf488" as $spill { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 2 };
+}
+
+actions {
+  A cast $spill targeting $wall;
+}

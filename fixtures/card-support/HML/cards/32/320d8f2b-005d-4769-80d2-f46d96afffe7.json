@@ -5,8 +5,20 @@
   "collector_numbers": [
     "15"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.5ED.serra-bestiary",
+    "set.5ED.serra-bestiary-attack",
+    "set.5ED.serra-bestiary-attack-ok",
+    "set.5ED.serra-bestiary-block",
+    "set.5ED.serra-bestiary-block-ok",
+    "set.5ED.serra-bestiary-tap",
+    "set.5ED.serra-bestiary-tap-ok",
+    "set.5ED.serra-bestiary-unpaid"
+  ]
 }

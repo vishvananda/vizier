@@ -2,12 +2,12 @@
 
 use super::{
     BoundaryTail, MAXIMUM_BOUNDARY_EVENTS, MAXIMUM_EVENT_TRANSACTION_ENTRIES,
-    boundary_observed_trigger, enqueue_observed_triggers, restore_observed_triggers,
-    stage_initial_mutations, transaction,
+    boundary_observed_trigger, enqueue_observed_triggers, mana_activation_triggers,
+    restore_observed_triggers, stage_initial_mutations, transaction,
 };
-use crate::game::command::{InitialPlan, ResolutionDecision, faulted};
+use crate::game::command::{InitialMutation, InitialPlan, ResolutionDecision, faulted};
 use crate::game::{BoundaryWork, EngineFault, MagicEngine, MagicOutcome};
-use crate::state::{CauseRef, RulesSource};
+use crate::state::{CauseRef, ObjectReference, RulesSource};
 
 impl MagicEngine {
     pub(in crate::game) fn append_evaluation_initial(
@@ -16,9 +16,6 @@ impl MagicEngine {
         source: RulesSource,
         initial: InitialPlan,
     ) -> Result<(), EngineFault> {
-        if !initial.mana_activations.is_empty() {
-            return Err(EngineFault::InvalidResolutionEffect);
-        }
         let mut observed = restore_observed_triggers(&self.pack, work.observed_triggers.clone())?;
         let mut journal = transaction(
             &mut work.working_state,
@@ -33,6 +30,14 @@ impl MagicEngine {
             work.parent
                 .map_or(CauseRef::Command(work.meta.command_id), CauseRef::Event),
             initial.mutations,
+        )?;
+        // A payment of the resolution can tap permanents for mana.
+        mana_activation_triggers::collect(
+            journal.state(),
+            self.query_environment(),
+            &initial.mana_activations,
+            &staged.events,
+            &mut observed,
         )?;
         if staged.turn_start.is_some()
             || staged.priority_holder.is_some()
@@ -54,6 +59,31 @@ impl MagicEngine {
         Ok(())
     }
 
+    /// The slices of a resolution can cast a spell before they ask for a
+    /// decision.
+    fn append_priority_withdrawal(&self, work: &mut BoundaryWork) -> Result<(), EngineFault> {
+        let query = self.query_environment().query(&work.working_state);
+        let Some(event) =
+            crate::game::command::resolution_pause::withdraw_priority(&work.working_state, query)
+        else {
+            return Ok(());
+        };
+        let object = work
+            .evaluation
+            .as_ref()
+            .map(|evaluation| evaluation.object)
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        self.append_evaluation_initial(
+            work,
+            RulesSource::Object(ObjectReference::Live(object)),
+            InitialPlan {
+                lifelink: Vec::new(),
+                mutations: vec![InitialMutation::Events(vec![event])],
+                mana_activations: Vec::new(),
+            },
+        )
+    }
+
     pub(in crate::game) fn commit_evaluation_work_choice(
         &mut self,
         mut work: BoundaryWork,
@@ -61,6 +91,9 @@ impl MagicEngine {
     ) -> MagicOutcome {
         if work.events.is_empty() {
             return self.open_event_free_work_choice(&work, decision);
+        }
+        if let Err(error) = self.append_priority_withdrawal(&mut work) {
+            return faulted(error);
         }
         let base_revision = self.state.revision;
         let result = (|| {

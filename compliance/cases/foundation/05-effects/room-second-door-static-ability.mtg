@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.effects.room_second_door_static_ability";
+case = "A static ability behind the second door works after the unlock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "room", "hexproof"];
+covers = ["709.5", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, colorless: 7 };
+  mana B = { red: 1 };
+  card oracle "b36286fa-4007-4276-af9c-d8f0da9e94d1" as $room { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 1]; };
+  A activate $room ability printed 4;
+  A pass priority;
+  B cast $shock targeting $bear;
+}

@@ -5,8 +5,18 @@
   "collector_numbers": [
     "108"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.TSP.faceless-devourer",
+    "set.TSP.faceless-devourer-block",
+    "set.TSP.faceless-devourer-blockbear",
+    "set.TSP.faceless-devourer-exile",
+    "set.TSP.faceless-devourer-plain",
+    "set.TSP.faceless-devourer-self"
+  ]
 }

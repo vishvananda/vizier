@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.ainok-artillerist-no-counter";
+case = "Ainok Artillerist has reach and blocks a flyer only with a plus one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ainok Artillerist"];
+covers = ["702.17b", "509.1b", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "860d0449-8032-458b-8335-30be238d6689" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bbd30183-524c-4b93-b953-90853ec3f39f" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  A block [$card -> $flyer];
+}

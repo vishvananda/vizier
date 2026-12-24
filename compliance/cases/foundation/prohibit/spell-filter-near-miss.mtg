@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.prohibit.spell_filter_near_miss";
+case = "Steel Golem allows its controller to cast a noncreature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-spell-filter-near-miss"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b5cd9c55-34ad-4e1f-92b2-527c9babc4d4" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  checkpoint;
+  A cast $shock targeting B;
+}

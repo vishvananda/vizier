@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FUT.ravaging-riftwurm-counters";
+case = "An unkicked Riftwurm enters with two time counters and a kicked one with five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Ravaging Riftwurm"];
+covers = ["702.33a", "702.63a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 6 };
+  mana B = {};
+  card oracle "a71448ce-8d57-418e-b862-bd526726074d" as $plain { owner = A; zone = hand; }
+  card oracle "a71448ce-8d57-418e-b862-bd526726074d" as $kicked { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain;
+  A cast $kicked choosing { choice 0 = true; };
+}

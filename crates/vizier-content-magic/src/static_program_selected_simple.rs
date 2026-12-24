@@ -51,6 +51,23 @@ pub(super) fn decode(
         )));
     }
 
+    if let [
+        Operation::ConstInt { out, value },
+        Operation::EmitContribution {
+            kind: ContributionKind::SetBasePowerToughnessToCounterCount,
+            inputs,
+        },
+        ..,
+    ] = operations
+        && inputs.as_slice() == [*out]
+    {
+        let counter = crate::CounterKind::from_runtime_tag(*value).ok_or(StaticProgramError)?;
+        return Ok(Some((
+            StaticOperation::SetBasePowerToughnessToCounterCount { counter },
+            2,
+        )));
+    }
+
     match operations {
         [
             Operation::EmitContribution {
@@ -59,6 +76,13 @@ pub(super) fn decode(
             },
             ..,
         ] if inputs.is_empty() => Ok(Some((StaticOperation::SetToSourceChosenColor, 1))),
+        [
+            Operation::EmitContribution {
+                kind: ContributionKind::SetBasePowerToughnessToManaValue,
+                inputs,
+            },
+            ..,
+        ] if inputs.is_empty() => Ok(Some((StaticOperation::SetBasePowerToughnessToManaValue, 1))),
         [
             Operation::EmitContribution {
                 kind: ContributionKind::GrantActivatedAbilitiesFromLandCardsInGraveyards,
@@ -76,6 +100,21 @@ pub(super) fn decode(
             },
             ..,
         ] if inputs.is_empty() => Ok(Some((StaticOperation::AddSourceChosenColor, 1))),
+        [
+            Operation::ConstInt { out, value },
+            Operation::EmitContribution {
+                kind: kind @ (ContributionKind::SetBasePower | ContributionKind::SetBaseToughness),
+                inputs,
+            },
+            ..,
+        ] if out.value_type == ValueType::Int && inputs.as_slice() == [*out] => Ok(Some((
+            if *kind == ContributionKind::SetBasePower {
+                StaticOperation::SetConstantBasePower { power: *value }
+            } else {
+                StaticOperation::SetConstantBaseToughness { toughness: *value }
+            },
+            2,
+        ))),
         [
             Operation::ConstInt {
                 out: colors_register,

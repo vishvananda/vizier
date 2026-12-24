@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THS.kragma-warcaller-opponent";
+case = "A Minotaur of the opponent gets no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Kragma Warcaller"];
+covers = ["702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 2 };
+  card oracle "da04b438-aa49-4736-b0ed-131bbe70b566" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $fresh { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $fresh;
+  B attack [$fresh] at A;
+}

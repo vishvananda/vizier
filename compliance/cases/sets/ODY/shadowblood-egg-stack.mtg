@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ODY.shadowblood-egg-stack";
+case = "Shadowblood Egg draws from a library, so its ability waits on the stack and a creature spell cannot be cast yet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Shadowblood Egg"];
+covers = ["605.1a", "602.2a", "117.1a", "302.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "9b58e7fa-4259-4d6b-8b5d-33fb37fe489f" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A cast $spell;
+}

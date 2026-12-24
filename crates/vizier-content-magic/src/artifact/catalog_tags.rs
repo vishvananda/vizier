@@ -97,6 +97,8 @@ pub(super) const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::Reconfigure => 20,
         AbilityTrait::ShortCardNameSelfReference => 18,
         AbilityTrait::TriggerOnceEachTurn => 23,
+        AbilityTrait::TriggerOnlyOnce => 24,
+        AbilityTrait::TriggerTimesEachTurn(_) => 25,
     }
 }
 
@@ -119,6 +121,8 @@ pub(super) fn decode_ability_trait(tag: u8) -> Result<AbilityTrait, ArtifactErro
         15 => AbilityTrait::OptionalResolution,
         22 => AbilityTrait::ChooseModesOnResolution,
         23 => AbilityTrait::TriggerOnceEachTurn,
+        24 => AbilityTrait::TriggerOnlyOnce,
+        25 => AbilityTrait::TriggerTimesEachTurn(0),
         17 => AbilityTrait::ClassLevel(0),
         21 => AbilityTrait::Solved,
         16 => AbilityTrait::Equip,
@@ -135,6 +139,10 @@ pub(super) fn decode_ability_trait(tag: u8) -> Result<AbilityTrait, ArtifactErro
 pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
     match value {
         TriggerEventKind::LastCounterRemoved(_) => 28,
+        TriggerEventKind::CountersPlaced(_) => 41,
+        TriggerEventKind::CounterPlaced(_) => 42,
+        TriggerEventKind::CounterRemoved(_) => 60,
+        TriggerEventKind::CountersRemoved(_) => 61,
         TriggerEventKind::Reflexive => 33,
         TriggerEventKind::ZoneChange => 1,
         TriggerEventKind::SpellCast => 2,
@@ -162,6 +170,11 @@ pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
         TriggerEventKind::RoomFullyUnlocked => 30,
         TriggerEventKind::RoomDoorUnlocked => 34,
         TriggerEventKind::TurnsFaceUp => 35,
+        TriggerEventKind::Transforms => 38,
+        TriggerEventKind::PhasesIn => 39,
+        TriggerEventKind::PhasesOut => 40,
+        TriggerEventKind::Mutates => 59,
+        TriggerEventKind::BecomesMonstrous => 36,
         TriggerEventKind::DrawCard => 20,
         TriggerEventKind::EnlistedAsAttacker => 31,
         TriggerEventKind::ExertedAsAttacker => 21,
@@ -169,12 +182,17 @@ pub(super) const fn trigger_event_tag(value: TriggerEventKind) -> u8 {
         TriggerEventKind::SpellCopied => 23,
         TriggerEventKind::LifeGain => 24,
         TriggerEventKind::DungeonRoomEntered(_) => 26,
+        TriggerEventKind::PlayerAction(_) => 37,
     }
 }
 
 pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, ArtifactError> {
     Ok(match tag {
         28 => TriggerEventKind::LastCounterRemoved(crate::CounterKind::Time),
+        41 => TriggerEventKind::CountersPlaced(crate::CounterKind::Time),
+        42 => TriggerEventKind::CounterPlaced(crate::CounterKind::Time),
+        60 => TriggerEventKind::CounterRemoved(crate::CounterKind::Time),
+        61 => TriggerEventKind::CountersRemoved(crate::CounterKind::Time),
         1 => TriggerEventKind::ZoneChange,
         2 => TriggerEventKind::SpellCast,
         3 => TriggerEventKind::AbilityActivated,
@@ -201,6 +219,11 @@ pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, Artifact
         30 => TriggerEventKind::RoomFullyUnlocked,
         34 => TriggerEventKind::RoomDoorUnlocked,
         35 => TriggerEventKind::TurnsFaceUp,
+        38 => TriggerEventKind::Transforms,
+        39 => TriggerEventKind::PhasesIn,
+        40 => TriggerEventKind::PhasesOut,
+        59 => TriggerEventKind::Mutates,
+        36 => TriggerEventKind::BecomesMonstrous,
         32 => TriggerEventKind::DayNightChanged,
         20 => TriggerEventKind::DrawCard,
         31 => TriggerEventKind::EnlistedAsAttacker,
@@ -209,6 +232,8 @@ pub(super) fn decode_trigger_event(tag: u8) -> Result<TriggerEventKind, Artifact
         23 => TriggerEventKind::SpellCopied,
         24 => TriggerEventKind::LifeGain,
         26 => TriggerEventKind::DungeonRoomEntered(crate::dungeon::DungeonRoomId(0)),
+        // The payload follows the tag; this is a placeholder.
+        37 => TriggerEventKind::PlayerAction(crate::PlayerAction::Scry),
         _ => return Err(unknown("trigger_event", tag)),
     })
 }
@@ -341,7 +366,11 @@ fn copy_trigger_tag_roundtrips_without_reinterpreting_existing_events() {
         decode_trigger_event(32).unwrap(),
         TriggerEventKind::DayNightChanged
     );
-    assert!(decode_trigger_event(36).is_err());
+    assert_eq!(
+        decode_trigger_event(41).unwrap(),
+        TriggerEventKind::CountersPlaced(crate::CounterKind::Time)
+    );
+    assert!(decode_trigger_event(200).is_err());
     assert!(decode_trigger_event(255).is_err());
 }
 #[cfg(test)]
@@ -458,13 +487,9 @@ pub(in crate::artifact::catalog) mod dungeons {
         use crate::{AbilityOwner, CardTypeId};
 
         pub(crate) fn assert_roundtrip() {
-            let mut catalog = crate::load_cardpack(include_bytes!(
-                "../../../../fixtures/cardpacks/supported-playtest.vzc"
-            ))
-            .unwrap()
-            .catalog;
+            let mut catalog = crate::test_packs::slice().catalog;
             let old = catalog.clone();
-            assert_eq!(decode(&encode(&old, false).unwrap(), false).unwrap(), old);
+            assert_eq!(decode(&encode(&old, true).unwrap(), true).unwrap(), old);
             let face = catalog
                 .faces
                 .iter()
@@ -523,20 +548,15 @@ pub(in crate::artifact::catalog) mod dungeons {
             )
             .unwrap();
             catalog.dungeons.insert(face.card, dungeon);
-            for local in [false, true] {
-                let bytes = encode(&catalog, local).unwrap();
-                assert_eq!(decode(&bytes, local).unwrap(), catalog);
-                assert!(decode(&bytes[..bytes.len() - 1], local).is_err());
-            }
-            let bytes = encode(&catalog, false).unwrap();
-            let restored = decode(&bytes, false).unwrap();
+            let bytes = encode(&catalog, true).unwrap();
+            let restored = decode(&bytes, true).unwrap();
             assert_eq!(restored, catalog);
             assert_eq!(restored.canonical_hash(), catalog.canonical_hash());
             assert_ne!(old.canonical_hash(), catalog.canonical_hash());
-            assert!(decode(&bytes[..bytes.len() - 1], false).is_err());
+            assert!(decode(&bytes[..bytes.len() - 1], true).is_err());
             let mut trailing = bytes.clone();
             trailing.push(0);
-            assert!(decode(&trailing, false).is_err());
+            assert!(decode(&trailing, true).is_err());
             let mut invalid_ability = catalog.clone();
             let other = invalid_ability
                 .abilities
@@ -560,17 +580,14 @@ pub(in crate::artifact::catalog) mod dungeons {
                 .unwrap(),
             );
             assert_eq!(
-                encode(&invalid_ability, false),
+                encode(&invalid_ability, true),
                 Err(ArtifactError::InvalidReference)
             );
             catalog.faces[face.id.index() as usize]
                 .type_line
                 .card_types
                 .clear();
-            assert_eq!(
-                encode(&catalog, false),
-                Err(ArtifactError::InvalidReference)
-            );
+            assert_eq!(encode(&catalog, true), Err(ArtifactError::InvalidReference));
         }
     }
 }

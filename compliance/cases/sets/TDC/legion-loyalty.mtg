@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TDC.legion-loyalty";
+case = "A creature of the controller attacks with myriad and an attacking creature of an opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Legion Loyalty"];
+covers = ["702.116a", "613.1f"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = C; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "24e39d26-6a2b-461e-b194-bda575bcf898" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  C attack [$theirs] at B;
+  C pass priority; A pass priority; B pass priority;
+  C pass priority; A pass priority; B pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$mine] at B;
+  A choose for $mine choice 0 = C;
+  B block [];
+}

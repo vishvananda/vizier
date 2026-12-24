@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.STX.make-your-mark";
+case = "A marked attacker dies and leaves a Spirit token, while a second marked creature that lives leaves none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Make Your Mark"];
+covers = ["603.7a", "603.7c", "111.4", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  card oracle "1c7ca399-7d85-452b-97c0-5d7f6c0eeb12" as $card { owner = A; zone = hand; }
+  card oracle "1c7ca399-7d85-452b-97c0-5d7f6c0eeb12" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+  A cast $second targeting $idle;
+  A attack [$target] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $target];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "22"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.modifier_and_tap.untap_replaced"
+  ],
+  "set_cases": [
+    "set.GTC.nav-squad-commandos",
+    "set.GTC.nav-squad-commandos-turns"
+  ]
 }

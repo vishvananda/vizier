@@ -1,25 +1,48 @@
-//! A draw observation must read committed history after the preceding draw.
-use vizier_rules::{Operation, Program, QueryKind};
+//! A draw or life query observes earlier instructions after replacements
+//! and prevention have been applied (rule 608.2c).
+use vizier_rules::{Capability, Operation, Program, QueryKind};
 
 pub(super) fn requires_staging(program: &Program) -> bool {
-    reads_draw_history(&program.operations)
+    let changes_life = program.required_capabilities.iter().any(|capability| {
+        matches!(
+            capability,
+            Capability::LifeChangeProposal | Capability::DamageProposal
+        )
+    });
+    reads_history(&program.operations, changes_life, false)
 }
 
-fn reads_draw_history(operations: &[Operation]) -> bool {
-    operations.iter().any(|operation| match operation {
-        Operation::Query {
-            kind: QueryKind::PlayerCardsDrawnThisTurn,
-            ..
-        } => true,
-        Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } => reads_draw_history(then_operations) || reads_draw_history(else_operations),
-        Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
-            reads_draw_history(operations)
-        }
-        _ => false,
+// A read that computes the first change needs no committed prefix. For
+// example, each subgame participant's life is read to compute their loss.
+fn reads_history(operations: &[Operation], changes_life: bool, mut prior_effect: bool) -> bool {
+    operations.iter().any(|operation| {
+        let stage = match operation {
+            Operation::Query {
+                kind: QueryKind::PlayerCardsDrawnThisTurn,
+                ..
+            } => true,
+            Operation::Query {
+                kind:
+                    QueryKind::PlayerGainedLifeThisTurn
+                    | QueryKind::PlayerLifeGainedThisTurn
+                    | QueryKind::PlayerLifeTotal,
+                ..
+            } => changes_life && prior_effect,
+            Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } => {
+                reads_history(then_operations, changes_life, prior_effect)
+                    || reads_history(else_operations, changes_life, prior_effect)
+            }
+            Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } => {
+                reads_history(operations, changes_life, prior_effect)
+            }
+            _ => false,
+        };
+        prior_effect |= !super::read_only_operation(operation);
+        stage
     })
 }
 

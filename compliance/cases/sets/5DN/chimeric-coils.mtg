@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.5DN.chimeric-coils";
+case = "Chimeric Coils with X 3 becomes a 3/3 Construct artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Chimeric Coils"];
+covers = ["602.2b", "107.3a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "dd42b9eb-c341-4712-88ee-fce38aace663" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; };
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AKH.never";
+case = "Never destroys a creature and a planeswalker, then Return exiles one of those cards and makes a Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Never // Return"];
+covers = ["701.8a", "702.127a", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, colorless: 5 };
+  mana B = {};
+  card oracle "bf276236-18a6-4a48-b47d-5227832d26e6" as $card { owner = A; zone = hand; }
+  card oracle "bf276236-18a6-4a48-b47d-5227832d26e6" as $second { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $bystander { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$wolf]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$jace]; };
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$wolf]; };
+}

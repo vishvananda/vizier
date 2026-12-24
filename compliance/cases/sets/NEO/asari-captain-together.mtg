@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.asari-captain-together";
+case = "Asari Captain attacks in the turn it is cast together with a Warrior and neither gets a bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Asari Captain"];
+covers = ["702.10b", "506.5", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "32e7385e-525e-4925-8cfd-bfea21fcd1bf" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $piker] at B;
+}

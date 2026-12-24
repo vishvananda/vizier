@@ -1,0 +1,8 @@
+legal;
+$bear.zone = A.graveyard;
+$cadet.zone = B.graveyard;
+$giant.damage = 2;
+battlefield.objects = [$source, $giant, $created_token_1];
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Treasure"];
+stack.objects = [];

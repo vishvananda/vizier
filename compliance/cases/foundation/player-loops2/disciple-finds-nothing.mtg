@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.player_loops2.disciple_finds_nothing";
+case = "Disciple of Deceit: a library without a card of the discarded mana value gives nothing to find";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "staged-capture", "library-search", "hidden-zone", "shuffle", "zone-change", "persistence:player-loops2-disciple-finds-nothing"];
+covers = ["202.3", "608.2h", "701.23a", "701.23b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "34ace274-8401-4e3c-89cd-75fe2337bf7d" as $disciple { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $disciple choice 0 = true;
+  checkpoint;
+  A choose for $disciple choice 0 = [$held];
+}

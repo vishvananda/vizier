@@ -1,350 +1,1238 @@
 {
-  "-2": {
+  "-8": {
+    "name": "Treasure Token",
+    "cost": "",
+    "type": "Token Artifact — Treasure",
+    "rules_text": ""
+  },
+  "-7": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Pest Token",
+    "cost": "",
+    "type": "Token Creature — Pest",
+    "rules_text": ""
+  },
+  "-5": {
     "name": "Inkling Token",
     "cost": "",
     "type": "Token Creature — Inkling",
     "rules_text": ""
   },
-  "-1": {
+  "-4": {
+    "name": "Fractal Token",
+    "cost": "",
+    "type": "Token Creature — Fractal",
+    "rules_text": ""
+  },
+  "-3": {
     "name": "Elemental Token",
     "cost": "",
     "type": "Token Creature — Elemental",
     "rules_text": ""
   },
+  "-2": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature — Fractal",
+    "rules_text": ""
+  },
+  "-1": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Creature",
+    "rules_text": ""
+  },
   "0": {
+    "name": "Oracle's Restoration",
+    "cost": "G",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control gets +1/+1 until end of turn. You draw a card and gain 1 life."
+  },
+  "1": {
     "name": "Stand Up for Yourself",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Destroy target creature with power 3 or greater."
   },
-  "1": {
+  "2": {
+    "name": "Bogwater Lumaret",
+    "cost": "BG",
+    "type": "Creature — Spirit Frog",
+    "rules_text": "Whenever this creature or another creature you control enters, you gain 1 life."
+  },
+  "3": {
+    "name": "Adventurous Eater",
+    "cost": "2B",
+    "type": "Creature — Human Warlock",
+    "rules_text": "This creature enters prepared."
+  },
+  "4": {
+    "name": "Maelstrom Artisan",
+    "cost": "1RR",
+    "type": "Creature — Minotaur Sorcerer",
+    "rules_text": "Haste\nThis creature enters prepared."
+  },
+  "5": {
     "name": "Mindful Biomancer",
     "cost": "1G",
     "type": "Creature — Dryad Druid",
     "rules_text": "When this creature enters, you gain 1 life.\n{2}{G}: This creature gets +2/+2 until end of turn. Activate only once each turn."
   },
-  "2": {
+  "6": {
+    "name": "Traumatic Critique",
+    "cost": "XUR",
+    "type": "Instant",
+    "rules_text": "Traumatic Critique deals X damage to any target. Draw two cards, then discard a card."
+  },
+  "7": {
     "name": "Eager Glyphmage",
     "cost": "3W",
     "type": "Creature — Cat Cleric",
     "rules_text": "When this creature enters, create a 1/1 white and black Inkling creature token with flying."
   },
-  "3": {
+  "8": {
+    "name": "Postmortem Professor",
+    "cost": "1B",
+    "type": "Creature — Zombie Warlock",
+    "rules_text": "This creature can't block.\nWhenever this creature attacks, each opponent loses 1 life and you gain 1 life.\n{1}{B}, Exile an instant or sorcery card from your graveyard: Return this card from your graveyard to the battlefield."
+  },
+  "9": {
     "name": "Biblioplex Tomekeeper",
     "cost": "4",
     "type": "Artifact Creature — Construct",
     "rules_text": "When this creature enters, choose up to one —\n• Target creature becomes prepared.\n• Target creature becomes unprepared."
   },
-  "4": {
+  "10": {
+    "name": "Daydream",
+    "cost": "W",
+    "type": "Sorcery",
+    "rules_text": "Exile target creature you control, then return that card to the battlefield under its owner's control with a +1/+1 counter on it.\nFlashback {2}{W}"
+  },
+  "11": {
+    "name": "Artistic Process",
+    "cost": "3RR",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Artistic Process deals 6 damage to target creature.\n• Artistic Process deals 2 damage to each creature you don't control.\n• Create a 3/3 blue and red Elemental creature token with flying. It gains haste until end of turn."
+  },
+  "12": {
+    "name": "Tragedy Feaster",
+    "cost": "2BB",
+    "type": "Creature — Demon",
+    "rules_text": "Trample\nWard—Discard a card.\nInfusion — At the beginning of your end step, sacrifice a permanent unless you gained life this turn."
+  },
+  "13": {
+    "name": "Borrowed Knowledge",
+    "cost": "2RW",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Discard your hand, then draw cards equal to the number of cards in target opponent's hand.\n• Discard your hand, then draw cards equal to the number of cards discarded this way."
+  },
+  "14": {
+    "name": "Tenured Concocter",
+    "cost": "4G",
+    "type": "Creature — Troll Druid",
+    "rules_text": "Vigilance\nWhenever this creature becomes the target of a spell or ability an opponent controls, you may draw a card.\nInfusion — This creature gets +2/+0 as long as you gained life this turn."
+  },
+  "15": {
+    "name": "Inkling Mascot",
+    "cost": "WB",
+    "type": "Creature — Inkling Cat",
+    "rules_text": "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, this creature gains flying until end of turn. Surveil 1."
+  },
+  "16": {
     "name": "Noxious Newt",
     "cost": "1G",
     "type": "Creature — Salamander",
     "rules_text": "Deathtouch\n{T}: Add {G}."
   },
-  "5": {
+  "17": {
+    "name": "Teacher's Pest",
+    "cost": "BG",
+    "type": "Creature — Skeleton Pest",
+    "rules_text": "Menace\nWhenever this creature attacks, you gain 1 life.\n{B}{G}: Return this card from your graveyard to the battlefield tapped."
+  },
+  "18": {
+    "name": "Eternal Student",
+    "cost": "3B",
+    "type": "Creature — Zombie Warlock",
+    "rules_text": "{1}{B}, Exile this card from your graveyard: Create two 1/1 white and black Inkling creature tokens with flying."
+  },
+  "19": {
+    "name": "Harsh Annotation",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Destroy target creature. Its controller creates a 1/1 white and black Inkling creature token with flying."
+  },
+  "20": {
+    "name": "Efflorescence",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Put two +1/+1 counters on target creature.\nInfusion — If you gained life this turn, that creature also gains trample and indestructible until end of turn."
+  },
+  "21": {
+    "name": "Terramorphic Expanse",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "22": {
+    "name": "Blazing Firesinger",
+    "cost": "2R",
+    "type": "Creature — Dwarf Bard",
+    "rules_text": "This creature enters prepared."
+  },
+  "23": {
+    "name": "Stadium Tidalmage",
+    "cost": "2UR",
+    "type": "Creature — Djinn Sorcerer",
+    "rules_text": "Whenever this creature enters or attacks, you may draw a card. If you do, discard a card."
+  },
+  "24": {
     "name": "Masterful Flourish",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature you control gets +1/+0 and gains indestructible until end of turn."
   },
-  "6": {
+  "25": {
+    "name": "Growth Curve",
+    "cost": "GU",
+    "type": "Sorcery",
+    "rules_text": "Put a +1/+1 counter on target creature you control, then double the number of +1/+1 counters on that creature."
+  },
+  "26": {
     "name": "Cuboid Colony",
     "cost": "GU",
     "type": "Creature — Insect",
     "rules_text": "Flash, Flying, Trample\nIncrement"
   },
-  "7": {
+  "27": {
+    "name": "Sneering Shadewriter",
+    "cost": "4B",
+    "type": "Creature — Vampire Warlock",
+    "rules_text": "Flying\nWhen this creature enters, each opponent loses 2 life and you gain 2 life."
+  },
+  "28": {
+    "name": "Together as One",
+    "cost": "6",
+    "type": "Sorcery",
+    "rules_text": "Converge — Target player draws X cards, Together as One deals X damage to any target, and you gain X life, where X is the number of colors of mana spent to cast this spell."
+  },
+  "29": {
+    "name": "Goblin Glasswright",
+    "cost": "1R",
+    "type": "Creature — Goblin Sorcerer",
+    "rules_text": "This creature enters prepared."
+  },
+  "30": {
+    "name": "Paradox Surveyor",
+    "cost": "GG/UU",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Reach\nWhen this creature enters, look at the top five cards of your library. You may reveal a land card or a card with {X} in its mana cost from among them and put it into your hand. Put the rest on the bottom of your library in a random order."
+  },
+  "31": {
+    "name": "Emeritus of Ideation",
+    "cost": "3UU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Flying, ward {2}\nThis creature enters prepared.\nWhenever this creature attacks, you may exile eight cards from your graveyard. If you do, this creature becomes prepared."
+  },
+  "32": {
+    "name": "Splatter Technique",
+    "cost": "1UURR",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Draw four cards.\n• Splatter Technique deals 4 damage to each creature and planeswalker."
+  },
+  "33": {
+    "name": "Duel Tactics",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Duel Tactics deals 1 damage to target creature. It can't block this turn.\nFlashback {1}{R}"
+  },
+  "34": {
+    "name": "Scathing Shadelock",
+    "cost": "4B",
+    "type": "Creature — Snake Warlock",
+    "rules_text": "At the beginning of your first main phase, this creature becomes prepared."
+  },
+  "35": {
+    "name": "Ascendant Dustspeaker",
+    "cost": "4W",
+    "type": "Creature — Orc Cleric",
+    "rules_text": "Flying\nWhen this creature enters, put a +1/+1 counter on another target creature you control.\nAt the beginning of combat on your turn, exile up to one target card from a graveyard."
+  },
+  "36": {
+    "name": "Pestbrood Sloth",
+    "cost": "3G",
+    "type": "Creature — Plant Sloth",
+    "rules_text": "Reach\nWhen this creature dies, create two 1/1 black and green Pest creature tokens with \"Whenever this token attacks, you gain 1 life.\""
+  },
+  "37": {
     "name": "Lecturing Scornmage",
     "cost": "B",
     "type": "Creature — Human Warlock",
     "rules_text": "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on this creature."
   },
-  "8": {
+  "38": {
     "name": "Skycoach Waypoint",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{3}, {T}: Target creature becomes prepared."
   },
-  "9": {
+  "39": {
     "name": "Old-Growth Educator",
     "cost": "2BG",
     "type": "Creature — Treefolk Druid",
     "rules_text": "Reach, Vigilance\nInfusion — When this creature enters, put two +1/+1 counters on it if you gained life this turn."
   },
-  "10": {
+  "40": {
+    "name": "Wild Hypothesis",
+    "cost": "XG",
+    "type": "Sorcery",
+    "rules_text": "Create a 0/0 green and blue Fractal creature token. Put X +1/+1 counters on it.\nSurveil 2."
+  },
+  "41": {
     "name": "Tackle Artist",
     "cost": "3R",
     "type": "Creature — Orc Sorcerer",
     "rules_text": "Trample\nOpus — Whenever you cast an instant or sorcery spell, put a +1/+1 counter on this creature. If five or more mana was spent to cast that spell, put two +1/+1 counters on this creature instead."
   },
-  "11": {
+  "42": {
+    "name": "Abigale, Poet Laureate",
+    "cost": "1WB",
+    "type": "Legendary Creature — Bird Bard",
+    "rules_text": "Flying\nWhenever you cast a creature spell, Abigale becomes prepared."
+  },
+  "43": {
     "name": "Muse Seeker",
     "cost": "1U",
     "type": "Creature — Elf Wizard",
     "rules_text": "Opus — Whenever you cast an instant or sorcery spell, draw a card. Then discard a card unless five or more mana was spent to cast that spell."
   },
-  "12": {
+  "44": {
     "name": "Spectacle Summit",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U} or {R}.\n{2}{U}{R}, {T}: Surveil 1."
   },
-  "13": {
+  "45": {
     "name": "Forum of Amity",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}.\n{2}{W}{B}, {T}: Surveil 1."
   },
-  "14": {
+  "46": {
+    "name": "Spirit Mascot",
+    "cost": "RW",
+    "type": "Creature — Spirit Ox",
+    "rules_text": "Whenever one or more cards leave your graveyard, put a +1/+1 counter on this creature."
+  },
+  "47": {
     "name": "Melancholic Poet",
     "cost": "1B",
     "type": "Creature — Elf Bard",
     "rules_text": "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, each opponent loses 1 life and you gain 1 life."
   },
-  "15": {
+  "48": {
+    "name": "Snarl Song",
+    "cost": "5G",
+    "type": "Sorcery",
+    "rules_text": "Converge — Create two 0/0 green and blue Fractal creature tokens. Put X +1/+1 counters on each of them and you gain X life, where X is the number of colors of mana spent to cast this spell."
+  },
+  "49": {
+    "name": "Scolding Administrator",
+    "cost": "WB",
+    "type": "Creature — Dwarf Cleric",
+    "rules_text": "Menace\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on this creature.\nWhen this creature dies, if it had counters on it, put those counters on up to one target creature."
+  },
+  "50": {
+    "name": "Stirring Honormancer",
+    "cost": "2WW/BB",
+    "type": "Creature — Rhino Bard",
+    "rules_text": "When this creature enters, look at the top X cards of your library, where X is the number of creatures you control. Put one of those cards into your hand and the rest into your graveyard."
+  },
+  "51": {
+    "name": "Wilt in the Heat",
+    "cost": "2RW",
+    "type": "Instant",
+    "rules_text": "This spell costs {2} less to cast if one or more cards left your graveyard this turn.\nWilt in the Heat deals 5 damage to target creature. If that creature would die this turn, exile it instead."
+  },
+  "52": {
+    "name": "Arnyn, Deathbloom Botanist",
+    "cost": "2B",
+    "type": "Legendary Creature — Vampire Druid",
+    "rules_text": "Deathtouch\nWhenever a creature you control with power or toughness 1 or less dies, target opponent loses 2 life and you gain 2 life."
+  },
+  "53": {
+    "name": "Mage Tower Referee",
+    "cost": "2",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Whenever you cast a multicolored spell, put a +1/+1 counter on this creature."
+  },
+  "54": {
     "name": "Graduation Day",
     "cost": "W",
     "type": "Enchantment",
     "rules_text": "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on target creature you control."
   },
-  "16": {
+  "55": {
+    "name": "Deluge Virtuoso",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, tap target creature an opponent controls and put a stun counter on it.\nOpus — Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn. If five or more mana was spent to cast that spell, this creature gets +2/+2 until end of turn instead."
+  },
+  "56": {
+    "name": "Pursue the Past",
+    "cost": "RW",
+    "type": "Sorcery",
+    "rules_text": "You gain 2 life. You may discard a card. If you do, draw two cards.\nFlashback {2}{R}{W}"
+  },
+  "57": {
+    "name": "Thunderdrum Soloist",
+    "cost": "1R",
+    "type": "Creature — Dwarf Bard",
+    "rules_text": "Reach\nOpus — Whenever you cast an instant or sorcery spell, this creature deals 1 damage to each opponent. If five or more mana was spent to cast that spell, this creature deals 3 damage to each opponent instead."
+  },
+  "58": {
+    "name": "Scheming Silvertongue",
+    "cost": "1B",
+    "type": "Creature — Vampire Warlock",
+    "rules_text": "Flying, lifelink\nAt the beginning of your second main phase, if you gained 2 or more life this turn, this creature becomes prepared."
+  },
+  "59": {
     "name": "Essence Scatter",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Counter target creature spell."
   },
-  "17": {
+  "60": {
+    "name": "Stormcarved Coast",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {U} or {R}."
+  },
+  "61": {
     "name": "Interjection",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+2 and gains first strike until end of turn."
   },
-  "18": {
+  "62": {
+    "name": "Colorstorm Stallion",
+    "cost": "1UR",
+    "type": "Creature — Elemental Horse",
+    "rules_text": "Ward {1}, haste\nOpus — Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn. If five or more mana was spent to cast that spell, create a token that's a copy of this creature."
+  },
+  "63": {
     "name": "Molten-Core Maestro",
     "cost": "1R",
     "type": "Creature — Goblin Bard",
     "rules_text": "Menace\nOpus — Whenever you cast an instant or sorcery spell, put a +1/+1 counter on this creature. If five or more mana was spent to cast that spell, add an amount of {R} equal to this creature's power."
   },
-  "19": {
+  "64": {
+    "name": "Inkshape Demonstrator",
+    "cost": "3W",
+    "type": "Creature — Elephant Cleric",
+    "rules_text": "Ward {2}\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, this creature gets +1/+0 and gains lifelink until end of turn."
+  },
+  "65": {
+    "name": "Poisoner's Apprentice",
+    "cost": "2B",
+    "type": "Creature — Orc Warlock",
+    "rules_text": "Infusion — When this creature enters, target creature an opponent controls gets -4/-4 until end of turn if you gained life this turn."
+  },
+  "66": {
+    "name": "Infirmary Healer",
+    "cost": "1G",
+    "type": "Creature — Cat Cleric",
+    "rules_text": "This creature enters prepared."
+  },
+  "67": {
+    "name": "Rabid Attack",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Until end of turn, any number of target creatures you control each get +1/+0 and gain \"When this creature dies, draw a card.\""
+  },
+  "68": {
+    "name": "Forum Necroscribe",
+    "cost": "5B",
+    "type": "Creature — Troll Warlock",
+    "rules_text": "Ward—Discard a card.\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, return target creature card from your graveyard to the battlefield."
+  },
+  "69": {
+    "name": "Primary Research",
+    "cost": "4W",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, return target nonland permanent card with mana value 3 or less from your graveyard to the battlefield.\nAt the beginning of your end step, if a card left your graveyard this turn, draw a card."
+  },
+  "70": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "20": {
+  "71": {
     "name": "Shattered Acolyte",
     "cost": "1W",
     "type": "Creature — Dwarf Warlock",
     "rules_text": "Lifelink\n{1}, Sacrifice this creature: Destroy target artifact or enchantment."
   },
-  "21": {
+  "72": {
+    "name": "Studious First-Year",
+    "cost": "G",
+    "type": "Creature — Bear Wizard",
+    "rules_text": "This creature enters prepared."
+  },
+  "73": {
+    "name": "Seize the Spoils",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create a Treasure token."
+  },
+  "74": {
     "name": "Titan's Grave",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {G}.\n{2}{B}{G}, {T}: Surveil 1."
   },
-  "22": {
+  "75": {
+    "name": "Emeritus of Conflict",
+    "cost": "1R",
+    "type": "Creature — Human Wizard",
+    "rules_text": "First strike\nWhenever you cast your third spell each turn, this creature becomes prepared."
+  },
+  "76": {
+    "name": "Sundown Pass",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {R} or {W}."
+  },
+  "77": {
+    "name": "Landscape Painter",
+    "cost": "1U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "This creature enters prepared."
+  },
+  "78": {
+    "name": "Startled Relic Sloth",
+    "cost": "2RW",
+    "type": "Creature — Sloth Beast",
+    "rules_text": "Trample, lifelink\nAt the beginning of combat on your turn, exile up to one target card from a graveyard."
+  },
+  "79": {
+    "name": "Garrison Excavator",
+    "cost": "3R",
+    "type": "Creature — Orc Sorcerer",
+    "rules_text": "Menace\nWhenever one or more cards leave your graveyard, create a 2/2 red and white Spirit creature token."
+  },
+  "80": {
+    "name": "Comforting Counsel",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Whenever you gain life, put a growth counter on this enchantment.\nAs long as there are five or more growth counters on this enchantment, creatures you control get +3/+3."
+  },
+  "81": {
     "name": "Muse's Encouragement",
     "cost": "4U",
     "type": "Instant",
     "rules_text": "Create a 3/3 blue and red Elemental creature token with flying.\nSurveil 2."
   },
-  "23": {
+  "82": {
     "name": "Paradox Gardens",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {U}.\n{2}{G}{U}, {T}: Surveil 1."
   },
-  "24": {
+  "83": {
+    "name": "Fractal Anomaly",
+    "cost": "U",
+    "type": "Instant",
+    "rules_text": "Create a 0/0 green and blue Fractal creature token and put X +1/+1 counters on it, where X is the number of cards you've drawn this turn."
+  },
+  "84": {
+    "name": "Honorbound Page",
+    "cost": "3W",
+    "type": "Creature — Cat Cleric",
+    "rules_text": "First strike\nThis creature enters prepared."
+  },
+  "85": {
     "name": "Summoned Dromedary",
     "cost": "3W",
     "type": "Creature — Spirit Camel",
     "rules_text": "Vigilance\n{1}{W}: Return this card from your graveyard to your hand. Activate only as a sorcery."
   },
-  "25": {
+  "86": {
     "name": "Rancorous Archaic",
     "cost": "5",
     "type": "Creature — Avatar",
     "rules_text": "Reach, Trample\nConverge — This creature enters with a +1/+1 counter on it for each color of mana spent to cast it."
   },
-  "26": {
+  "87": {
+    "name": "Spectacular Skywhale",
+    "cost": "2UR",
+    "type": "Creature — Elemental Whale",
+    "rules_text": "Flying\nOpus — Whenever you cast an instant or sorcery spell, this creature gets +3/+0 until end of turn. If five or more mana was spent to cast that spell, put three +1/+1 counters on this creature instead."
+  },
+  "88": {
     "name": "Banishing Betrayal",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Return target nonland permanent to its owner's hand. Surveil 1."
   },
-  "27": {
+  "89": {
+    "name": "Grave Researcher",
+    "cost": "2B",
+    "type": "Creature — Troll Warlock",
+    "rules_text": "At the beginning of your upkeep, surveil 1. Then if there are three or more creature cards in your graveyard, this creature becomes prepared."
+  },
+  "90": {
+    "name": "Procrastinate",
+    "cost": "XU",
+    "type": "Sorcery",
+    "rules_text": "Tap target creature. Put twice X stun counters on it."
+  },
+  "91": {
+    "name": "Tam, Observant Sequencer",
+    "cost": "2GU",
+    "type": "Legendary Creature — Gorgon Wizard",
+    "rules_text": "Landfall — Whenever a land you control enters, Tam becomes prepared."
+  },
+  "92": {
+    "name": "Stirring Hopesinger",
+    "cost": "2W",
+    "type": "Creature — Bird Bard",
+    "rules_text": "Flying, lifelink\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, put a +1/+1 counter on each creature you control."
+  },
+  "93": {
+    "name": "Dissection Practice",
+    "cost": "B",
+    "type": "Instant",
+    "rules_text": "Target opponent loses 1 life and you gain 1 life.\nUp to one target creature gets +1/+1 until end of turn.\nUp to one target creature gets -1/-1 until end of turn."
+  },
+  "94": {
+    "name": "Run Behind",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "This spell costs {1} less to cast if it targets an attacking creature.\nTarget creature's owner puts it on their choice of the top or bottom of their library."
+  },
+  "95": {
+    "name": "Skycoach Conductor",
+    "cost": "2U",
+    "type": "Creature — Bird Pilot",
+    "rules_text": "Flash, Flying, Vigilance\nThis creature enters prepared."
+  },
+  "96": {
     "name": "Quick Study",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Draw two cards."
   },
-  "28": {
+  "97": {
+    "name": "Fix What's Broken",
+    "cost": "2WB",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, pay X life.\nReturn each artifact and creature card with mana value X from your graveyard to the battlefield."
+  },
+  "98": {
+    "name": "Leech Collector",
+    "cost": "1B",
+    "type": "Creature — Human Warlock",
+    "rules_text": "Whenever you gain life for the first time each turn, this creature becomes prepared."
+  },
+  "99": {
     "name": "Arcane Omens",
     "cost": "4B",
     "type": "Sorcery",
     "rules_text": "Converge — Target player discards X cards, where X is the number of colors of mana spent to cast this spell."
   },
-  "29": {
+  "100": {
+    "name": "Applied Geometry",
+    "cost": "2GU",
+    "type": "Sorcery",
+    "rules_text": "Create a token that's a copy of target non-Aura permanent you control, except it's a 0/0 Fractal creature in addition to its other types. Put six +1/+1 counters on it."
+  },
+  "101": {
+    "name": "Molten Note",
+    "cost": "XRW",
+    "type": "Sorcery",
+    "rules_text": "Molten Note deals damage to target creature equal to the amount of mana spent to cast this spell. Untap all creatures you control.\nFlashback {6}{R}{W}"
+  },
+  "102": {
+    "name": "Chelonian Tackle",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control gets +0/+10 until end of turn. Then it fights up to one target creature an opponent controls."
+  },
+  "103": {
+    "name": "Vicious Rivalry",
+    "cost": "2BG",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, pay X life.\nDestroy all artifacts and creatures with mana value X or less."
+  },
+  "104": {
+    "name": "Hardened Academic",
+    "cost": "RW",
+    "type": "Creature — Bird Cleric",
+    "rules_text": "Flying, Haste\nDiscard a card: This creature gains lifelink until end of turn.\nWhenever one or more cards leave your graveyard, put a +1/+1 counter on target creature you control."
+  },
+  "105": {
+    "name": "Resonating Lute",
+    "cost": "2UR",
+    "type": "Artifact",
+    "rules_text": "Lands you control have \"{T}: Add two mana of any one color. Spend this mana only to cast instant and sorcery spells.\"\n{T}: Draw a card. Activate only if you have seven or more cards in your hand."
+  },
+  "106": {
+    "name": "Emeritus of Woe",
+    "cost": "3B",
+    "type": "Creature — Vampire Warlock",
+    "rules_text": "This creature enters prepared.\nAt the beginning of your end step, if two or more creatures died this turn, this creature becomes prepared."
+  },
+  "107": {
+    "name": "Matterbending Mage",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, return up to one other target creature to its owner's hand.\nWhenever you cast a spell with {X} in its mana cost, this creature can't be blocked this turn."
+  },
+  "108": {
     "name": "Hungry Graffalon",
     "cost": "3G",
     "type": "Creature — Giraffe",
     "rules_text": "Reach\nIncrement"
   },
-  "30": {
+  "109": {
+    "name": "Send in the Pest",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Each opponent discards a card. You create a 1/1 black and green Pest creature token with \"Whenever this token attacks, you gain 1 life.\""
+  },
+  "110": {
+    "name": "Hydro-Channeler",
+    "cost": "1U",
+    "type": "Creature — Merfolk Wizard",
+    "rules_text": "{T}: Add {U}. Spend this mana only to cast an instant or sorcery spell.\n{1}, {T}: Add one mana of any color. Spend this mana only to cast an instant or sorcery spell."
+  },
+  "111": {
     "name": "Rearing Embermare",
     "cost": "4R",
     "type": "Creature — Horse Beast",
     "rules_text": "Reach, Haste"
   },
-  "31": {
+  "112": {
+    "name": "Dig Site Inventory",
+    "cost": "W",
+    "type": "Sorcery",
+    "rules_text": "Put a +1/+1 counter on target creature you control. It gains vigilance until end of turn.\nFlashback {W}"
+  },
+  "113": {
+    "name": "Ennis, Debate Moderator",
+    "cost": "1W",
+    "type": "Legendary Creature — Human Cleric",
+    "rules_text": "When Ennis enters, exile up to one other target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step.\nAt the beginning of your end step, if one or more cards were put into exile this turn, put a +1/+1 counter on Ennis."
+  },
+  "114": {
+    "name": "Diary of Dreams",
+    "cost": "2",
+    "type": "Artifact — Book",
+    "rules_text": "Whenever you cast an instant or sorcery spell, put a page counter on this artifact.\n{5}, {T}: Draw a card. This ability costs {1} less to activate for each page counter on this artifact."
+  },
+  "115": {
+    "name": "Campus Composer",
+    "cost": "3U",
+    "type": "Creature — Merfolk Bard",
+    "rules_text": "Ward {2}\nThis creature enters prepared."
+  },
+  "116": {
     "name": "Chase Inspiration",
     "cost": "U",
     "type": "Instant",
     "rules_text": "Target creature you control gets +0/+3 and gains hexproof until end of turn."
   },
-  "32": {
+  "117": {
+    "name": "Antiquities on the Loose",
+    "cost": "1WW",
+    "type": "Sorcery",
+    "rules_text": "Create two 2/2 red and white Spirit creature tokens. Then if this spell was cast from anywhere other than your hand, put a +1/+1 counter on each Spirit you control.\nFlashback {4}{W}{W}"
+  },
+  "118": {
     "name": "Foolish Fate",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Destroy target creature.\nInfusion — If you gained life this turn, that creature's controller loses 3 life."
   },
-  "33": {
+  "119": {
+    "name": "Unsubtle Mockery",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Unsubtle Mockery deals 4 damage to target creature. Surveil 1."
+  },
+  "120": {
     "name": "Ulna Alley Shopkeep",
     "cost": "2B",
     "type": "Creature — Goblin Warlock",
     "rules_text": "Menace\nInfusion — This creature gets +2/+0 as long as you gained life this turn."
   },
-  "34": {
+  "121": {
+    "name": "Fractalize",
+    "cost": "XU",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature becomes a green and blue Fractal with base power and toughness each equal to X plus 1."
+  },
+  "122": {
+    "name": "Practiced Scrollsmith",
+    "cost": "RR/WW",
+    "type": "Creature — Dwarf Cleric",
+    "rules_text": "First strike\nWhen this creature enters, exile target noncreature, nonland card from your graveyard. Until the end of your next turn, you may cast that card."
+  },
+  "123": {
+    "name": "Aberrant Manawurm",
+    "cost": "3G",
+    "type": "Creature — Wurm",
+    "rules_text": "Trample\nWhenever you cast an instant or sorcery spell, this creature gets +X/+0 until end of turn, where X is the amount of mana spent to cast that spell."
+  },
+  "124": {
+    "name": "Vibrant Outburst",
+    "cost": "UR",
+    "type": "Instant",
+    "rules_text": "Vibrant Outburst deals 3 damage to any target. Tap up to one target creature."
+  },
+  "125": {
+    "name": "Cauldron of Essence",
+    "cost": "1BG",
+    "type": "Artifact",
+    "rules_text": "Whenever a creature you control dies, each opponent loses 1 life and you gain 1 life.\n{1}{B}{G}, {T}, Sacrifice a creature: Return target creature card from your graveyard to the battlefield. Activate only as a sorcery."
+  },
+  "126": {
     "name": "Fields of Strife",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}.\n{2}{R}{W}, {T}: Surveil 1."
   },
-  "35": {
+  "127": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "36": {
+  "128": {
+    "name": "Living History",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, create a 2/2 red and white Spirit creature token.\nWhenever you attack, if a card left your graveyard this turn, target attacking creature gets +2/+0 until end of turn."
+  },
+  "129": {
+    "name": "Proctor's Gaze",
+    "cost": "2GU",
+    "type": "Instant",
+    "rules_text": "Return up to one target nonland permanent to its owner's hand. Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "130": {
     "name": "Last Gasp",
     "cost": "1B",
     "type": "Instant",
     "rules_text": "Target creature gets -3/-3 until end of turn."
   },
-  "37": {
+  "131": {
+    "name": "Sanar, Unfinished Genius",
+    "cost": "UR",
+    "type": "Legendary Creature — Goblin Sorcerer",
+    "rules_text": "Sanar enters prepared.\n{T}: Create a Treasure token. Activate only if you've cast an instant or sorcery spell this turn."
+  },
+  "132": {
+    "name": "Glorious Decay",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Destroy target artifact.\n• Glorious Decay deals 4 damage to target creature with flying.\n• Exile target card from a graveyard. Draw a card."
+  },
+  "133": {
     "name": "Charging Strifeknight",
     "cost": "2R",
     "type": "Creature — Spirit Knight",
     "rules_text": "Haste\n{T}, Discard a card: Draw a card."
   },
-  "38": {
+  "134": {
     "name": "Wander Off",
     "cost": "3B",
     "type": "Instant",
     "rules_text": "Exile target creature."
   },
-  "39": {
+  "135": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "40": {
+  "136": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "41": {
+  "137": {
+    "name": "Cost of Brilliance",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Target player draws two cards and loses 2 life. Put a +1/+1 counter on up to one target creature."
+  },
+  "138": {
     "name": "Pest Mascot",
     "cost": "1BG",
     "type": "Creature — Pest Ape",
     "rules_text": "Trample\nWhenever you gain life, put a +1/+1 counter on this creature."
   },
-  "42": {
+  "139": {
+    "name": "Embrace the Paradox",
+    "cost": "3GU",
+    "type": "Instant",
+    "rules_text": "Draw three cards. You may put a land card from your hand onto the battlefield tapped."
+  },
+  "140": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "43": {
+  "141": {
+    "name": "Abstract Paintmage",
+    "cost": "UU/RR",
+    "type": "Creature — Djinn Sorcerer",
+    "rules_text": "At the beginning of your first main phase, add {U}{R}. Spend this mana only to cast instant and sorcery spells."
+  },
+  "142": {
+    "name": "Quill-Blade Laureate",
+    "cost": "1W",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Double strike\nThis creature enters prepared."
+  },
+  "143": {
     "name": "Ajani's Response",
     "cost": "4W",
     "type": "Instant",
     "rules_text": "This spell costs {3} less to cast if it targets a tapped creature.\nDestroy target creature."
   },
-  "44": {
+  "144": {
+    "name": "Pigment Wrangler",
+    "cost": "4R",
+    "type": "Creature — Orc Sorcerer",
+    "rules_text": "Flying\nThis creature enters prepared."
+  },
+  "145": {
+    "name": "Blech, Loafing Pest",
+    "cost": "1BG",
+    "type": "Legendary Creature — Pest",
+    "rules_text": "Whenever you gain life, put a +1/+1 counter on each Pest, Bat, Insect, Snake, and Spider you control."
+  },
+  "146": {
+    "name": "Burrog Barrage",
+    "cost": "1G",
+    "type": "Instant",
+    "rules_text": "Target creature you control gets +1/+0 until end of turn if you've cast another instant or sorcery spell this turn. Then it deals damage equal to its power to up to one target creature an opponent controls."
+  },
+  "147": {
     "name": "Burrog Banemaker",
     "cost": "B",
     "type": "Creature — Frog Warlock",
     "rules_text": "Deathtouch\n{1}{B}: This creature gets +1/+1 until end of turn."
   },
-  "45": {
+  "148": {
+    "name": "Pull from the Grave",
+    "cost": "2B",
+    "type": "Sorcery",
+    "rules_text": "Return up to two target creature cards from your graveyard to your hand. You gain 2 life."
+  },
+  "149": {
+    "name": "Jadzi, Steward of Fate",
+    "cost": "2U",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Jadzi enters prepared.\nWhen Jadzi enters, draw two cards, then discard two cards."
+  },
+  "150": {
+    "name": "Shattered Sanctum",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {W} or {B}."
+  },
+  "151": {
+    "name": "Rapturous Moment",
+    "cost": "4UR",
+    "type": "Sorcery",
+    "rules_text": "Draw three cards, then discard two cards. Add {U}{U}{R}{R}{R}."
+  },
+  "152": {
+    "name": "Visionary's Dance",
+    "cost": "5UR",
+    "type": "Sorcery",
+    "rules_text": "Create two 3/3 blue and red Elemental creature tokens with flying.\n{2}, Discard this card: Look at the top two cards of your library. Put one of them into your hand and the other into your graveyard."
+  },
+  "153": {
+    "name": "Lluwen, Exchange Student",
+    "cost": "2BG",
+    "type": "Legendary Creature — Elf Druid",
+    "rules_text": "Lluwen enters prepared.\nExile a creature card from your graveyard: Lluwen becomes prepared. Activate only as a sorcery."
+  },
+  "154": {
     "name": "Pterafractyl",
     "cost": "XGU",
     "type": "Creature — Dinosaur Fractal",
     "rules_text": "Flying\nThis creature enters with X +1/+1 counters on it.\nWhen this creature enters, you gain 2 life."
   },
-  "46": {
+  "155": {
+    "name": "Fractal Mascot",
+    "cost": "4GU",
+    "type": "Creature — Fractal Elk",
+    "rules_text": "Trample\nWhen this creature enters, tap target creature an opponent controls. Put a stun counter on it."
+  },
+  "156": {
+    "name": "Additive Evolution",
+    "cost": "3GG",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, create a 0/0 green and blue Fractal creature token. Put three +1/+1 counters on it.\nAt the beginning of combat on your turn, put a +1/+1 counter on target creature you control. It gains vigilance until end of turn."
+  },
+  "157": {
+    "name": "Rapier Wit",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Tap target creature. If it's your turn, put a stun counter on it.\nDraw a card."
+  },
+  "158": {
+    "name": "Orysa, Tide Choreographer",
+    "cost": "4U",
+    "type": "Legendary Creature — Merfolk Bard",
+    "rules_text": "This spell costs {3} less to cast if creatures you control have total toughness 10 or greater.\nWhen Orysa enters, draw two cards."
+  },
+  "159": {
     "name": "Thornfist Striker",
     "cost": "2G",
     "type": "Creature — Elf Druid",
     "rules_text": "Ward {1}\nInfusion — Creatures you control get +1/+0 and have trample as long as you gained life this turn."
   },
-  "47": {
+  "160": {
+    "name": "Informed Inkwright",
+    "cost": "1W",
+    "type": "Creature — Human Wizard",
+    "rules_text": "Vigilance\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, create a 1/1 white and black Inkling creature token with flying."
+  },
+  "161": {
     "name": "Exhibition Tidecaller",
     "cost": "U",
     "type": "Creature — Djinn Wizard",
     "rules_text": "Opus — Whenever you cast an instant or sorcery spell, target player mills three cards. If five or more mana was spent to cast that spell, that player mills ten cards instead."
   },
-  "48": {
+  "162": {
+    "name": "Potioner's Trove",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add one mana of any color.\n{T}: You gain 2 life. Activate only if you've cast an instant or sorcery spell this turn."
+  },
+  "163": {
+    "name": "Encouraging Aviator",
+    "cost": "2U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flying\nWhenever this creature attacks, it becomes prepared."
+  },
+  "164": {
+    "name": "Conciliator's Duelist",
+    "cost": "WWBB",
+    "type": "Creature — Kor Warlock",
+    "rules_text": "When this creature enters, draw a card. Each player loses 1 life.\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, exile up to one target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "165": {
+    "name": "Root Manipulation",
+    "cost": "3BG",
+    "type": "Sorcery",
+    "rules_text": "Until end of turn, creatures you control get +2/+2 and gain menace and \"Whenever this creature attacks, you gain 1 life.\""
+  },
+  "166": {
+    "name": "Wisdom of Ages",
+    "cost": "4UUU",
+    "type": "Sorcery",
+    "rules_text": "Return all instant and sorcery cards from your graveyard to your hand. You have no maximum hand size for the rest of the game.\nExile Wisdom of Ages."
+  },
+  "167": {
+    "name": "Elite Interceptor",
+    "cost": "W",
+    "type": "Creature — Human Wizard",
+    "rules_text": "This creature enters prepared."
+  },
+  "168": {
+    "name": "Silverquill Charm",
+    "cost": "WB",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Put two +1/+1 counters on target creature.\n• Exile target creature with power 2 or less.\n• Each opponent loses 3 life and you gain 3 life."
+  },
+  "169": {
+    "name": "Stone Docent",
+    "cost": "1W",
+    "type": "Creature — Spirit Chimera",
+    "rules_text": "{W}, Exile this card from your graveyard: You gain 2 life. Surveil 1. Activate only as a sorcery."
+  },
+  "170": {
+    "name": "Grapple with Death",
+    "cost": "1BG",
+    "type": "Sorcery",
+    "rules_text": "Destroy target artifact or creature. You gain 1 life."
+  },
+  "171": {
+    "name": "Essenceknit Scholar",
+    "cost": "BB/GG",
+    "type": "Creature — Dryad Warlock",
+    "rules_text": "When this creature enters, create a 1/1 black and green Pest creature token with \"Whenever this token attacks, you gain 1 life.\"\nAt the beginning of your end step, if a creature died under your control this turn, draw a card."
+  },
+  "172": {
+    "name": "Dreamroot Cascade",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {G} or {U}."
+  },
+  "173": {
+    "name": "Kirol, History Buff",
+    "cost": "RW",
+    "type": "Legendary Creature — Vampire Cleric",
+    "rules_text": "Whenever one or more cards leave your graveyard, Kirol becomes prepared."
+  },
+  "174": {
+    "name": "Spellbook Seeker",
+    "cost": "3U",
+    "type": "Creature — Bird Wizard",
+    "rules_text": "Flying\nThis creature enters prepared."
+  },
+  "175": {
+    "name": "Ancestral Anger",
+    "cost": "R",
+    "type": "Sorcery",
+    "rules_text": "Target creature gains trample and gets +X/+0 until end of turn, where X is 1 plus the number of cards named Ancestral Anger in your graveyard.\nDraw a card."
+  },
+  "176": {
+    "name": "Owlin Historian",
+    "cost": "2W",
+    "type": "Creature — Bird Cleric",
+    "rules_text": "Flying\nWhen this creature enters, surveil 1.\nWhenever one or more cards leave your graveyard, this creature gets +1/+1 until end of turn."
+  },
+  "177": {
+    "name": "Strixhaven Skycoach",
+    "cost": "3",
+    "type": "Artifact — Vehicle",
+    "rules_text": "Flying\nWhen this Vehicle enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle.\nCrew 2"
+  },
+  "178": {
     "name": "Rehearsed Debater",
     "cost": "2W",
     "type": "Creature — Djinn Bard",
     "rules_text": "Vigilance\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, this creature gets +1/+1 until end of turn."
   },
-  "49": {
+  "179": {
+    "name": "Emeritus of Abundance",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Vigilance\nThis creature enters prepared.\nWhenever this creature attacks, if you control eight or more lands, this creature becomes prepared."
+  },
+  "180": {
+    "name": "Shopkeeper's Bane",
+    "cost": "2G",
+    "type": "Creature — Badger Pest",
+    "rules_text": "Trample\nWhenever this creature attacks, you gain 2 life."
+  },
+  "181": {
+    "name": "Strife Scholar",
+    "cost": "2R",
+    "type": "Creature — Orc Sorcerer",
+    "rules_text": "Ward—Pay 2 life.\nThis creature enters prepared."
+  },
+  "182": {
     "name": "Textbook Tabulator",
     "cost": "2U",
     "type": "Creature — Frog Wizard",
     "rules_text": "Increment\nWhen this creature enters, surveil 2."
   },
-  "50": {
+  "183": {
+    "name": "Joined Researchers",
+    "cost": "1W",
+    "type": "Creature — Human Cleric Wizard",
+    "rules_text": "First strike\nAt the beginning of each end step, if an opponent has more cards in hand than you, this creature becomes prepared."
+  },
+  "184": {
+    "name": "Witherbloom Charm",
+    "cost": "BG",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• You may sacrifice a permanent. If you do, draw two cards.\n• You gain 5 life.\n• Destroy target nonland permanent with mana value 2 or less."
+  },
+  "185": {
+    "name": "Homesickness",
+    "cost": "4UU",
+    "type": "Instant",
+    "rules_text": "Target player draws two cards. Tap up to two target creatures. Put a stun counter on each of them."
+  },
+  "186": {
     "name": "Tome Blast",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Tome Blast deals 2 damage to any target.\nFlashback {4}{R}"
   },
-  "51": {
+  "187": {
+    "name": "Snooping Page",
+    "cost": "1WB",
+    "type": "Creature — Human Cleric",
+    "rules_text": "Repartee — Whenever you cast an instant or sorcery spell that targets a creature, this creature can't be blocked this turn.\nWhenever this creature deals combat damage to a player, you draw a card and lose 1 life."
+  },
+  "188": {
+    "name": "Expressive Firedancer",
+    "cost": "1R",
+    "type": "Creature — Human Sorcerer",
+    "rules_text": "Opus — Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn. If five or more mana was spent to cast that spell, this creature also gains double strike until end of turn."
+  },
+  "189": {
     "name": "Environmental Scientist",
     "cost": "1G",
     "type": "Creature — Human Druid",
     "rules_text": "When this creature enters, you may search your library for a basic land card, reveal it, put it into your hand, then shuffle."
   },
-  "52": {
+  "190": {
+    "name": "Quandrix Charm",
+    "cost": "GU",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Counter target spell unless its controller pays {2}.\n• Destroy target enchantment.\n• Target creature has base power and toughness 5/5 until end of turn."
+  },
+  "191": {
     "name": "Harmonized Trio",
     "cost": "U",
     "type": "Creature — Merfolk Bard Wizard",
     "rules_text": "{T}, Tap two untapped creatures you control: This creature becomes prepared."
   },
-  "53": {
+  "192": {
+    "name": "Deathcap Glade",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\n{T}: Add {B} or {G}."
+  },
+  "193": {
     "name": "Zealous Lorecaster",
     "cost": "5R",
     "type": "Creature — Giant Sorcerer",
     "rules_text": "When this creature enters, return target instant or sorcery card from your graveyard to your hand."
   },
-  "54": {
+  "194": {
     "name": "Imperious Inkmage",
     "cost": "1WB",
     "type": "Creature — Orc Warlock",
     "rules_text": "Vigilance\nWhen this creature enters, surveil 2."
   },
-  "55": {
+  "195": {
+    "name": "Cheerful Osteomancer",
+    "cost": "3B",
+    "type": "Creature — Orc Warlock",
+    "rules_text": "This creature enters prepared."
+  },
+  "196": {
     "name": "Transcendent Archaic",
     "cost": "7",
     "type": "Creature — Avatar",
     "rules_text": "Vigilance\nConverge — When this creature enters, you may draw X cards, where X is the number of colors of mana spent to cast this spell. If you draw one or more cards this way, discard two cards."
+  },
+  "197": {
+    "name": "Withering Curse",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "All creatures get -2/-2 until end of turn.\nInfusion — If you gained life this turn, destroy all creatures instead."
   }
 }

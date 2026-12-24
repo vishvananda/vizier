@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.LRW.quill-slinger-boggart";
+case = "Each Kithkin spell may make the targeted player lose one life, and another creature spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Quill-Slinger Boggart"];
+covers = ["603.2", "603.3d", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 3, green: 1, colorless: 7 };
+  card oracle "593b229b-579b-4052-8a00-dac787b149b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $k1 { owner = B; zone = hand; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $k2 { owner = B; zone = hand; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $k3 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $k1 hold;
+  A choose for $card choice 0 = A;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  B cast $k2 hold;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  B cast $k3 hold;
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = false;
+  B pass priority;
+  A pass priority;
+  B cast $bear;
+}

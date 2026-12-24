@@ -66,7 +66,7 @@ fn sources_match(visible: &VisibleManaPaymentDecision, pending: &SemanticPending
                     && source.effect_handle == Some(bound.effect)
                     && source.special_source.is_none()
                     && source.ability_ordinal == 0
-                    && source.mana_kind == Some(bound.mana_kind)
+                    && source.mana_kind == Some(bound.mana_kind.into())
                     && source.sacrifice.is_none()
             })
 }
@@ -75,15 +75,27 @@ fn sacrifices_match(
     visible: &VisibleManaPaymentDecision,
     pending: &SemanticPendingPayment,
 ) -> bool {
-    visible.sacrifices.len() == pending.offered_sacrifices.len()
-        && visible
-            .sacrifices
+    let objects = pending.offered_sacrifices.len();
+    if visible.sacrifices.len() != objects + pending.offered_counters.len() {
+        return false;
+    }
+    visible.sacrifices[..objects]
+        .iter()
+        .zip(&pending.offered_sacrifices)
+        .enumerate()
+        .all(|(index, (offer, bound))| {
+            Some(offer.id) == offer_id(visible.revision.0, index, 500_001)
+                && offer.object == bound.0
+                && offer.counter.is_none()
+        })
+        && visible.sacrifices[objects..]
             .iter()
-            .zip(&pending.offered_sacrifices)
+            .zip(&pending.offered_counters)
             .enumerate()
             .all(|(index, (offer, bound))| {
-                Some(offer.id) == offer_id(visible.revision.0, index, 500_001)
-                    && offer.object == bound.0
+                Some(offer.id) == offer_id(visible.revision.0, index, 700_001)
+                    && offer.object == bound.object.0
+                    && offer.counter == Some(bound.kind)
             })
 }
 

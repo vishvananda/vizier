@@ -5,8 +5,16 @@
   "collector_numbers": [
     "8"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.TDC.teval-the-balanced-scale",
+    "set.TDC.teval-the-balanced-scale-ground-block",
+    "set.TDC.teval-the-balanced-scale-no-block",
+    "set.TDC.teval-the-balanced-scale-two"
+  ]
 }

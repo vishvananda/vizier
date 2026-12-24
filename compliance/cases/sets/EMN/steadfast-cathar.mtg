@@ -8,7 +8,8 @@ tags = ["set:EMN", "Steadfast Cathar", "attack", "trigger", "power-toughness", "
 covers = ["508.1", "603.2", "603.3", "611.2a", "613.4c"];
 
 state {
-  mana B = { red: 2 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Steadfast Cathar" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RNA.charging-war-boar-domri";
+case = "With a Domri planeswalker the Boar is a 4/2 and tramples over the blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Charging War Boar"];
+covers = ["611.3a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2b04b60b-0c4c-4fee-a54b-7052ca5190e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c4a2c42-0874-40b4-8d12-47eeadc3e976" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$chump -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$chump: 1, B: 3];
+}

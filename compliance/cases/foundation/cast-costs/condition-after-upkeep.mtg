@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.cast_costs.condition_after_upkeep";
+case = "Reset is cast in the opponent's draw step, after their upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cast-costs", "persistence:cast-costs-condition-after-upkeep"];
+covers = ["601.3", "504.1", "117.1a"];
+
+state {
+  turn { number = 3; active = B; phase = beginning; step = draw; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  card oracle "4faa5a70-ac0c-4a29-8bec-218a35a29fdf" as $reset { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = B; zone = library; }
+  mana A = { blue: 2 };
+}
+
+actions {
+  A cast $reset hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -10,7 +10,11 @@ covers = ["603.2", "603.3", "122.1", "508.1", "121.1"];
 # Native behavior proof; PlayerView admission on the unified integration base remains unverified.
 
 state {
-  mana A = { colorless: 2, black: 2, green: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
   card "Level Up" as $aura { owner = A; zone = hand; }
   card "Balduvian Bears" as $creature { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 7, "charge": 5}; }
   card "Urza's Bauble" as $drawn { owner = A; zone = library; }

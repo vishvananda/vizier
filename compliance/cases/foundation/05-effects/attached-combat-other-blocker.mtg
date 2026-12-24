@@ -13,7 +13,11 @@ state {
   priority { holder = A; started_with = A; passed = []; }
   player A { life = 20; }
   player B { life = 20; }
-  mana A = { black: 3, colorless: 2 };
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
   card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $paid_creature { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $declined_creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.eye-of-malcator-self";
+case = "Eye of Malcator scries two when it enters and neither its own entry nor a nonartifact creature animates it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "7270b5b6-a571-4e6d-91de-03f7cc035b3c"];
+covers = ["603.6a", "701.22a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7270b5b6-a571-4e6d-91de-03f7cc035b3c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$second];
+  A cast $bear;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EVE.cinder-pyromancer";
+case = "Cinder Pyromancer pings a player, untaps for a red spell, pings a planeswalker and stays tapped after a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Cinder Pyromancer"];
+covers = ["602.2b", "603.2", "120.3a", "120.3c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "47bfee3e-34b4-4b89-aaf8-f74e0c3d3c62" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A cast $shock targeting A;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1 targeting $jace;
+  A cast $elf;
+}

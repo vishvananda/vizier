@@ -341,7 +341,7 @@ fn validate_mana(
                 .restrictions
                 .iter()
                 .any(|value| value.definition().is_none())
-            || unit.riders.iter().any(|value| value.0 != 1)
+            || unit.riders.iter().any(|value| value.definition().is_none())
             || super::validate::validate_object_reference(state, game_id, &unit.source).is_err()
             || unit
                 .cast_only
@@ -398,7 +398,7 @@ fn validate_designations_at(
                 std::slice::from_ref(&value.value),
             )
             .is_err()
-                && !was_live_craft_material(state, game_id, observed_at, value))
+                && !was_live_when_observed(state, game_id, observed_at, value))
         {
             return Err(StateValidationError::InvalidPlayerState);
         }
@@ -406,32 +406,36 @@ fn validate_designations_at(
     Ok(())
 }
 
-fn was_live_craft_material(
+/// Whether an immutable snapshot names an object that left after it was taken.
+/// That later move ends the live link of a card that the host had in exile,
+/// and of a source of the mana that paid for the host (rule 106.3).
+fn was_live_when_observed(
     state: &MagicState,
     game: GameInstanceId,
     observed_at: Option<EventSeq>,
     designation: &super::DesignationState,
 ) -> bool {
-    let (Some(observed_at), super::TypedValue::Object(super::ObjectReference::Live(material))) =
+    let (Some(observed_at), super::TypedValue::Object(super::ObjectReference::Live(named))) =
         (observed_at, &designation.value)
     else {
         return false;
     };
-    // An immutable host snapshot can still name the exact card it had in
-    // exile when it left. Moving that material ends the live link.
-    designation.kind == super::craft::MATERIAL_DESIGNATION
+    let exiled = super::exile_record::entry_rule(designation.kind).is_some();
+    let paid = designation.kind == crate::game::casting_mana::MARKER;
+    (exiled || paid)
         && state
             .last_known
-            .latest_for(*material)
+            .latest_for(*named)
             .and_then(|id| state.last_known.get(id))
             .is_some_and(|known| {
                 known.game == game
                     && known.observed_at >= observed_at
-                    && !known.object.is_token()
-                    && state
-                        .instances
-                        .region_kind(game, known.object.location.region)
-                        == Some(super::ZoneKind::Exile)
+                    && (paid
+                        || (!known.object.is_token()
+                            && state
+                                .instances
+                                .region_kind(game, known.object.location.region)
+                                == Some(super::ZoneKind::Exile)))
             })
 }
 
@@ -500,8 +504,10 @@ fn validate_rules_history(
                 references.extend(permanent.iter().cloned());
                 references.push(source.clone());
             }
-            HistoryFactKind::LifeGained { player } => {
-                if !state.instances.has_player(game_id, *player) {
+            HistoryFactKind::LifeGained { player, amount }
+            | HistoryFactKind::Tallied { player, amount, .. } => {
+                if *amount <= super::GameInt::ZERO || !state.instances.has_player(game_id, *player)
+                {
                     return Err(StateValidationError::InvalidRulesHistory);
                 }
             }
@@ -512,6 +518,12 @@ fn validate_rules_history(
                 }
             }
             HistoryFactKind::Discarded { card, .. } => references.push(card.clone()),
+            HistoryFactKind::Moved { object, change } => {
+                if !valid_move(state, game_id, object.as_ref(), change) {
+                    return Err(StateValidationError::InvalidRulesHistory);
+                }
+                references.extend(object.iter().cloned());
+            }
             HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
             | HistoryFactKind::TurnEnded { .. } => {}
@@ -533,6 +545,22 @@ fn validate_rules_history(
         }
     }
     Ok(())
+}
+
+/// A move names players of its game, and a departure names its snapshot.
+fn valid_move(
+    state: &MagicState,
+    game_id: GameInstanceId,
+    object: Option<&ObjectReference>,
+    change: &crate::state::HistoryMove,
+) -> bool {
+    state.instances.has_player(game_id, change.owner)
+        && change.consistent()
+        && change
+            .controller
+            .is_none_or(|controller| state.instances.has_player(game_id, controller))
+        && !(change.departed && matches!(object, Some(ObjectReference::Live(_))))
+        && change.subtypes.windows(2).all(|pair| pair[0] < pair[1])
 }
 
 pub(crate) fn valid_control_acquisition(

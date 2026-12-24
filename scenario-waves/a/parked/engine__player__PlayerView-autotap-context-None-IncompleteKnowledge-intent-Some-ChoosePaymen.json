@@ -1,0 +1,23 @@
+{
+ "key": "engine/player/PlayerView-autotap-context-None-IncompleteKnowledge-intent-Some-ChoosePaymen",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/player/PlayerView-autotap-context-None-IncompleteKnowledge-intent-Some-ChoosePaymen",
+   "kind": "engine",
+   "card": "2317a33f-665e-4cbc-bb5c-16b912ac2eef",
+   "name": "Angel of Condemnation",
+   "case": "set.HOU.angel-of-condemnation-leaves-auto",
+   "task": "A483",
+   "kit": "K10",
+   "catalog_hash": "222d7187e148bbae51d2509bd20306fe81718e36924b498732ed0d0aedfab8d5",
+   "boundary": "player",
+   "rule": "601.2h",
+   "note": "After the exert ability has exiled a creature until Angel leaves the battlefield, the player view cannot pay any spell automatically: PlayerView autotap IncompleteKnowledge, also for a Bolt at a player. Native pays. A named payment (case -leaves) and the ability without exert (printed 2) pass.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 3; PlayerView autotap; context: None: IncompleteKnowledge; intent=Some(ChoosePayment { decision_id: DecisionId(1027), decision_revision: StateRevision(5), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "5cc7f5d54cbee99e",
+   "mtg_sha": "cbb57d340451b8d1",
+   "state": "open"
+  }
+ ]
+}

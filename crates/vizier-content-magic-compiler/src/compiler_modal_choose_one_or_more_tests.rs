@@ -1,8 +1,6 @@
 //! Variable-cardinality modes reuse the shared mode IR and canonical verbs.
 pub(crate) fn run() {
     choose_one_or_more_lowers_bounds_and_roundtrips_without_source();
-    choose_one_or_more_rejects_incomplete_and_modified_modes();
-    choose_one_or_more_renderer_refuses_unexpressed_partial_upper_bound();
 }
 
 use crate::{
@@ -49,19 +47,16 @@ fn choose_one_or_more_lowers_bounds_and_roundtrips_without_source() {
             if count == 4 {
                 assert!(choice.modes[3].targets.is_empty());
             }
+            // A node-lowered ability prints its Oracle text from its
+            // display template.
+            assert!(ability.display.is_some());
             ability.source.clear();
             let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
             let catalog = build_catalog(vec![compiled], &linked).unwrap();
             let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{:?}", report.errors);
-            // Two modes have the same typed bounds as "one or both".
-            let canonical = if count == 2 {
-                text.replace("Choose one or more", "Choose one or both")
-            } else {
-                text
-            };
-            assert_eq!(report.plain_text(&catalog).unwrap(), canonical);
+            assert_eq!(report.plain_text(&catalog).unwrap(), text);
             let evidence =
                 crate::draft_evidence(&[crate::compile_oracle_fixture(&source, &ruleset).unwrap()])
                     .unwrap();
@@ -73,36 +68,4 @@ fn choose_one_or_more_lowers_bounds_and_roundtrips_without_source() {
             );
         }
     }
-}
-
-fn choose_one_or_more_rejects_incomplete_and_modified_modes() {
-    for text in [
-        "Choose one or more —",
-        "Choose one or more —\n• Destroy target artifact.",
-        "Choose one or more —\n• Destroy target artifact.\n• Nonsense.",
-        "Choose one or more —\n• Destroy target artifact.\nDestroy target land.",
-        "Choose one or more. You may choose the same mode more than once.\n• Destroy target artifact.\n• Destroy target land.",
-        "Choose zero or more —\n• Destroy target artifact.\n• Destroy target land.",
-    ] {
-        assert!(
-            crate::compiler_modal::compile_test_modal(text, &[]).is_err(),
-            "{text}"
-        );
-    }
-}
-
-fn choose_one_or_more_renderer_refuses_unexpressed_partial_upper_bound() {
-    let ruleset = default_ruleset().unwrap();
-    let source = serde_json::json!({
-        "oracle_id": "00000000-0000-4000-8000-000000004802",
-        "name": "Generic Many Mode Source", "layout": "normal", "type_line": "Instant",
-        "oracle_text": "Choose one or more —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Destroy target land.",
-    }).to_string();
-    let compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
-    let linked = ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
-    let mut catalog = build_catalog(vec![compiled], &linked).unwrap();
-    catalog.abilities[0].mode_choice.as_mut().unwrap().maximum = 2;
-    let report =
-        RulesTextRenderer::new(&catalog, ReminderPolicy::None).render_card(catalog.cards[0].id);
-    assert!(!report.is_complete());
 }

@@ -36,6 +36,7 @@ mod multikicker_tests;
 pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackChoices {
     let StackChoices {
         collect_evidence,
+        mode_chooser,
         splices,
         modes,
         empty_modes_selected,
@@ -46,6 +47,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         main_phase_caster,
         cast_outside_sorcery_timing,
         times_kicked,
+        second_kicker,
         replicate_payments,
         bargained,
         casualty_paid,
@@ -55,6 +57,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         evoked,
         web_slinging,
         surged,
+        offered,
         emerged,
         warped,
         blitzed,
@@ -65,8 +68,14 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         sneak,
         sneak_defender,
         gift,
+        counter_picks,
     } = value;
     wire::StackChoices {
+        counter_picks: counter_picks
+            .iter()
+            .copied()
+            .map(crate::wire::encode_counter_pick)
+            .collect(),
         replicate_payments: crate::wire::replicate::encode_elections(replicate_payments),
         collect_evidence: collect_evidence.as_ref().map(|(minimum, cards)| {
             wire::CollectEvidenceElection {
@@ -85,7 +94,9 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         main_phase_caster: main_phase_caster.map(super::encode_player),
         cast_outside_sorcery_timing: crate::wire::cast_timing::encode(*cast_outside_sorcery_timing),
         gift: crate::wire::gift::encode(*gift),
+        second_kicker: crate::wire::second_kicker::encode(*second_kicker),
         offspring: crate::wire::offspring_cost::encode(*offspring),
+        mode_chooser: mode_chooser.map(|player| player.0),
         buyback_paid: *buyback_paid,
         bargained: bargained.is_paid(),
         teamwork_paid: teamwork_paid.tag(),
@@ -93,6 +104,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         evoked: *evoked,
         web_slinging: u32::from(*web_slinging),
         surged: crate::wire::surge_cost::encode(*surged),
+        offered_cost_ability: offered.map(vizier_content_magic::AbilityDefId::index),
         emerged: crate::wire::emerge_cost::encode(*emerged),
         warped: crate::wire::warp_cost::encode(*warped),
         blitzed: crate::wire::blitz_cost::encode(*blitzed),
@@ -197,7 +209,9 @@ pub(crate) fn decode_choices_for_execution(
             ));
         }
     };
+    let second_kicker = crate::wire::second_kicker::decode(value.second_kicker, times_kicked)?;
     Ok(StackChoices {
+        second_kicker,
         empty_modes_selected,
         splices: value
             .splices
@@ -214,6 +228,7 @@ pub(crate) fn decode_choices_for_execution(
             })
             .collect::<Result<_, WireError>>()?,
         gift: crate::wire::gift::decode(value.gift)?,
+        mode_chooser: value.mode_chooser.map(vizier_core::PlayerId),
         collect_evidence: value
             .collect_evidence
             .map(|election| {
@@ -237,6 +252,11 @@ pub(crate) fn decode_choices_for_execution(
             })
             .transpose()?,
         buyback_paid: value.buyback_paid,
+        counter_picks: value
+            .counter_picks
+            .into_iter()
+            .map(crate::wire::decode_counter_pick)
+            .collect::<Result<_, _>>()?,
         bargained: value.bargained.into(),
         casualty_paid: crate::wire::casualty_payment::decode(value.casualty_paid)?,
         main_phase_caster: value.main_phase_caster.map(super::decode_player),
@@ -261,6 +281,9 @@ pub(crate) fn decode_choices_for_execution(
         evoked: value.evoked,
         web_slinging: decode_web_slinging(value.web_slinging)?,
         surged: crate::wire::surge_cost::decode(value.surged)?,
+        offered: value
+            .offered_cost_ability
+            .map(vizier_content_magic::AbilityDefId::from_index),
         emerged: crate::wire::emerge_cost::decode(value.emerged)?,
         warped: crate::wire::warp_cost::decode(value.warped)?,
         blitzed: crate::wire::blitz_cost::decode(value.blitzed)?,
@@ -727,6 +750,7 @@ mod kicker_choice_tests {
                 times_kicked,
                 evoked: false,
                 surged: false.into(),
+                offered: None,
                 warped: vizier_magic::state::WarpCost::Unpaid,
                 blitzed: vizier_magic::state::BlitzCost::Unpaid,
                 dashed: vizier_magic::state::DashCost::Unpaid,

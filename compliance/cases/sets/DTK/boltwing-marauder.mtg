@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DTK.boltwing-marauder";
+case = "Boltwing Marauder gives plus two power when another creature of its controller enters, and not when it enters itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Boltwing Marauder"];
+covers = ["603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1a0162b9-7a7a-4ed9-9a70-189433932449" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

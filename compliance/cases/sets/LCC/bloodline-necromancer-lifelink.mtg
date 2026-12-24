@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LCC.bloodline-necromancer-lifelink";
+case = "Bloodline Necromancer gains life with its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Bloodline Necromancer"];
+covers = ["702.15b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f2a54e85-dd8b-462c-a811-c9553dc349a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

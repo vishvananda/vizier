@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BIG.vaultborn-tyrant-opponent";
+case = "An opposing creature with power four does not trigger Vaultborn Tyrant, which later tramples over it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Vaultborn Tyrant"];
+covers = ["603.2", "702.19b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 4 };
+  card oracle "e8d0accc-b320-4c07-8a71-a09db860351e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8bb2ac6c-20aa-46dd-883f-b629855cabb0" as $boars { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  B cast $boars;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$boars -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$boars: 4, B: 2];
+}

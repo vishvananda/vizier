@@ -12,7 +12,7 @@ state {
   card "Marble Chalice" as $artifact { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana B = { colorless: 1 };
+  card "Snow-Covered Swamp" as $snow_2 { owner = B; controller = B; zone = battlefield; }
   card "Snow-Covered Swamp" as $snow { owner = B; controller = B; zone = battlefield; }
   card "Forest" as $frog_draw { owner = A; zone = library; }
   mana A = { white: 10, blue: 10, green: 3, colorless: 3, black: 2 };

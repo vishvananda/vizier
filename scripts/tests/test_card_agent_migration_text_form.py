@@ -1,15 +1,10 @@
-"""A `text-form` migration moves one legacy syntax form's clauses onto the selector grammar on Luna, accepted only
-when the whole supported pack compiles to the base's identical catalog and the form reads no clause any more."""
+"""Existing text-form packets retain their contract after the planner stops offering them."""
 
-from contextlib import closing
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import card_agent_class_assignment as assignment
@@ -20,7 +15,6 @@ import card_agent_migration_acceptance as acceptance
 import card_agent_migration_planner as planner
 import card_agent_migration_reports as reports
 import card_agent_model_group_proof as model_groups
-import card_agent_optimistic as staging
 import card_agent_optimistic_dispatch as dispatch
 import card_agent_optimistic_remote_editor as remote_editor
 import card_agent_provenance as provenance
@@ -43,42 +37,17 @@ def forms(base, compared=True):
         'static.other': {'status': 'spells-subject', 'uses': 99, 'cards': 99, 'examples': []}}}
 
 
-def git(root, *arguments):
-    return subprocess.run(('git', '-c', 'user.name=T', '-c', 'user.email=t@example.test', *arguments), cwd=root,
-                          check=True, capture_output=True, text=True).stdout.strip()
-
-
-class TextFormPlanningTests(unittest.TestCase):
-    def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.home = Path(temporary.name)
-        repo = self.home / 'repo'
-        repo.mkdir()
-        git(repo, 'init', '-q')
-        (repo / 'README').write_text('x\n')
-        git(repo, 'add', '-A')
-        git(repo, 'commit', '-qm', 'base')
-        self.base = git(repo, 'rev-parse', 'HEAD')
-        self.database = self.home / 'staging.sqlite'
-        staging.initialize(self.database, repo, self.base)
-        self.intake = self.home / 'intake'
-        self.intake.mkdir()
-        self.root = self.home / 'checkout'
-        (self.root / 'policy').mkdir(parents=True)
-
-    def tick(self):
-        return planner.tick(self.database, self.intake, {'text-form': 1}, manifests=self.home / 'manifests',
-                            root=self.root)
-
+class TextFormContractTests(unittest.TestCase):
     def job(self):
-        with closing(staging.connect(self.database)) as db:
-            return json.loads(db.execute('SELECT job FROM packets').fetchone()[0])
+        unit = planner.text_forms(forms('a' * 40))[0]
+        return planner.text_form_job('a' * 40, unit, '/m.json', 'c' * 64)
 
-    def test_a_subsumed_form_becomes_one_luna_packet_under_an_exact_grant_over_its_owners(self):
-        (self.intake / planner.FORMS).write_text(json.dumps(forms(self.base)))
-        report = self.tick()
-        self.assertEqual((report['status'], report['kind'], report['unit']), ('admitted', 'text-form', SUBSUMED))
+    def test_retired_planner_refuses_new_text_form_work(self):
+        with self.assertRaisesRegex(ValueError, 'nonzero only for'):
+            planner.tick(Path('/unused'), Path('/intake'), {'text-form': 1},
+                         manifests=Path('/manifests'), root=Path('/checkout'))
+
+    def test_retained_packet_has_an_exact_grant_and_migration_roles(self):
         job = self.job()
         contract.parse_job(job)
         self.assertNotIn('execution_profile', job)   # Luna, the default editor
@@ -92,19 +61,6 @@ class TextFormPlanningTests(unittest.TestCase):
         self.assertEqual(dispatch.workload_class(json.dumps(job), 'implement'), 'migration')
         self.assertEqual(dispatch.workload_class(json.dumps(job), 'review'), 'review')
         self.assertEqual(remote_editor.slot_class(json.dumps(job)), 'migration')
-
-    def test_a_report_written_without_the_comparison_waits_for_a_compiled_refresh(self):
-        (self.intake / planner.FORMS).write_text(json.dumps(forms(self.base, compared=False)))
-        with mock.patch.object(planner, '_spawn', return_value=os.getpid()) as spawn:
-            held = self.tick()
-        self.assertEqual((held['status'], held['refresh']), ('held', 'started'))
-        self.assertIn('--compile', spawn.call_args.args[0])
-
-
-class TextFormContractTests(unittest.TestCase):
-    def job(self):
-        unit = planner.text_forms(forms('a' * 40))[0]
-        return planner.text_form_job('a' * 40, unit, '/m.json', 'c' * 64)
 
     def test_portable_forms_follow_the_subsumed_ones_and_others_are_not_offered(self):
         self.assertEqual([unit['unit'] for unit in planner.text_forms(forms('a' * 40))], [SUBSUMED, PORTABLE])
@@ -158,7 +114,7 @@ class TextFormAcceptanceTests(unittest.TestCase):
             acceptance.text_form_verdict(self.job(), changed, self.evidence('other'))
         # The alpha dry run (2026-10-15): with the legacy branch gone, a subtype anthem read "Attacking" as a
         # creature type, which renumbered every card's subtypes.
-        with self.assertRaisesRegex(ValueError, 'registry entries changed: subtypes \+Attacking'):
+        with self.assertRaisesRegex(ValueError, r'registry entries changed: subtypes \+Attacking'):
             acceptance.text_form_verdict(self.job(), {**changed, 'registry_changes': ['subtypes +Attacking']},
                                          self.evidence('other'))
         with self.assertRaisesRegex(ValueError, '1 supported clause.*still read'):

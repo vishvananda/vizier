@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$bear.power = 2;
+$theirs.power = 1;
+$theirs.toughness = 1;
+battlefield.objects = [$card, $bear, $theirs, $created_token_1, $created_token_2];
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Dwarf"];
+$created_token_1.power = 4;
+$created_token_1.toughness = 4;
+$created_token_2.colors = [red];
+$created_token_2.subtypes = ["Dwarf"];
+$created_token_2.power = 4;
+$created_token_2.toughness = 4;

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LRW.caterwauling-boggart-elemental-bear";
+case = "A single blocker may block the Bear although a Elemental with menace is lured";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Caterwauling Boggart"];
+covers = ["702.111b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ab3f4455-7329-4145-b9c4-93eef38bf327" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a6e8369-241f-4ddc-b4cd-a974d6b689a7" as $elem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $elem;
+  A attack [$card, $elem, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $bear];
+}

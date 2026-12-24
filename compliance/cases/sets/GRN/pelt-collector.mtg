@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.GRN.pelt-collector";
+case = "A larger creature entering and dying each give Pelt Collector a counter, and with three it tramples";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Pelt Collector"];
+covers = ["603.4", "603.10a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = { black: 1, colorless: 1 };
+  card oracle "2348f3d4-02cc-4611-a7e0-b77604d5f2e8" as $card { owner = A; controller = A; zone = battlefield; counters = {"+1/+1": 1}; controlled_since = before_current_turn; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = A; zone = hand; }
+  card oracle "5f444efc-3bc2-4ca8-986c-f804f9e1a95e" as $demon { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "2f092562-9e17-43cd-aeb8-d0567f99363e" as $throat { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $archer;
+  A pass priority;
+  B cast $throat targeting $demon;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 2];
+}

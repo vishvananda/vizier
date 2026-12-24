@@ -1,19 +1,3 @@
-use crate::{AbilityAst, EffectSpec, TriggerPlayer};
-
-pub(crate) fn attack_draw() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::trigger_ast(
-            source_attack_trigger(),
-            vec![EffectSpec::TriggerPlayerDraw {
-                player: TriggerPlayer::AbilityController,
-                count: 1,
-            }],
-        ),
-        "trigger.source_attacks_draw_card",
-        "trigger.source_attack_controller_draw",
-    )
-}
-
 pub(crate) fn source_attack_trigger() -> crate::TriggerSpec {
     crate::TriggerSpec {
         event: crate::TriggerEventKind::AttackersDeclared,
@@ -38,27 +22,9 @@ pub(crate) fn source_attack_trigger() -> crate::TriggerSpec {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use crate::{AbilityAst, EffectSpec, TriggerEventKind, TriggerPlayer, TriggerSubject};
+    use crate::{TriggerEventKind, TriggerSubject};
 
     pub(crate) fn source_attacks_draws_for_the_ability_controller() {
-        let (ast, syntax, mechanic) = super::attack_draw();
-        assert_eq!(syntax, "trigger.source_attacks_draw_card");
-        assert_eq!(mechanic, "trigger.source_attack_controller_draw");
-        let AbilityAst::TriggeredEffects {
-            trigger, effects, ..
-        } = ast
-        else {
-            panic!("triggered ability");
-        };
-        assert_eq!(trigger.event, TriggerEventKind::AttackersDeclared);
-        assert_eq!(trigger.subject, TriggerSubject::Source);
-        assert!(matches!(
-            effects.as_slice(),
-            [EffectSpec::TriggerPlayerDraw {
-                player: TriggerPlayer::AbilityController,
-                count: 1,
-            }]
-        ));
         let source = serde_json::json!({
             "oracle_id":"00000000-0000-4000-8000-00000000f904",
             "name":"Generic Attacking Scholar", "layout":"normal",
@@ -90,10 +56,18 @@ pub(crate) mod tests {
             "You may exert this creature as it attacks. When you do, draw a card.",
         );
         let compiled = crate::compile_json_line(&exerted, &ruleset).expect("exert draw");
-        assert!(matches!(&compiled.abilities[0].ast,
-            AbilityAst::TriggeredEffects { trigger, effects, .. }
-                if trigger.event == TriggerEventKind::ExertedAsAttacker
-                && matches!(effects.as_slice(), [EffectSpec::Primitive(crate::EffectPrimitive::Draw { .. })])));
+        let node = &compiled.abilities[0];
+        let trigger = node.spec.trigger.as_ref().expect("exert trigger");
+        assert_eq!(trigger.event, TriggerEventKind::ExertedAsAttacker);
+        assert_eq!(trigger.subject, TriggerSubject::Source);
+        assert!(node.spec.effects.is_empty());
+        assert_eq!(
+            crate::compiler_drk_capability_tests::steps(node),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(1),
+                crate::compiler_drk_capability_tests::Step::Event(vizier_rules::ProposalKind::Draw),
+            ]
+        );
         crate::compiler::assert_packet_artifact_round_trip(&exerted);
     }
 }

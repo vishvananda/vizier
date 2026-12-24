@@ -5,8 +5,16 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.defender_after_counters",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.MH1.wall-of-one-thousand-cuts",
+    "set.MH1.wall-of-one-thousand-cuts-defender",
+    "set.MH1.wall-of-one-thousand-cuts-defender-legal",
+    "set.MH1.wall-of-one-thousand-cuts-flying"
+  ]
 }

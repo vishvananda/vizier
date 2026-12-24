@@ -8,6 +8,12 @@ pub(super) fn selected_effect_subtypes<'a>(
         .iter()
         .map(String::as_str)
         .collect::<Vec<_>>();
+    subtypes.extend(
+        selector
+            .predicate
+            .iter()
+            .flat_map(|predicate| predicate.subtypes()),
+    );
     subtypes.extend(effects.iter().filter_map(|effect| match effect {
                     crate::StaticPermanentEffect::ChangeCardTypes {
                         subtype: Some(subtype),
@@ -17,6 +23,7 @@ pub(super) fn selected_effect_subtypes<'a>(
                     | crate::StaticPermanentEffect::ControlByMonarch
                     | crate::StaticPermanentEffect::RequireAttackEachCombatIfAble
                     | crate::StaticPermanentEffect::RestrictAttackOfSourceController
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerOrPlaneswalkers
                     | crate::StaticPermanentEffect::RemoveAllAbilities
                     | crate::StaticPermanentEffect::SetCardName(_)
                     | crate::StaticPermanentEffect::SetColors(_)
@@ -27,6 +34,9 @@ pub(super) fn selected_effect_subtypes<'a>(
                     | crate::StaticPermanentEffect::SetSourceChosenColor
                     | crate::StaticPermanentEffect::AddSourceChosenColorToAllObjects
                     | crate::StaticPermanentEffect::SetBasePowerToughness { .. }
+                    | crate::StaticPermanentEffect::SetBasePower(_)
+                    | crate::StaticPermanentEffect::SourceChosenSubtype { .. }
+                    | crate::StaticPermanentEffect::SetBaseToughness(_)
                     | crate::StaticPermanentEffect::ModifyPowerToughness { .. }
                     | crate::StaticPermanentEffect::ModifyPowerToughnessSnowLands
                     | crate::StaticPermanentEffect::GrantKeyword(_)
@@ -47,6 +57,7 @@ pub(super) fn selected_effect_subtypes<'a>(
                     | crate::StaticPermanentEffect::RestrictTargetingUnlessAttackedOrBlocked
                     | crate::StaticPermanentEffect::RestrictBlockUnlessControllerPays { .. }
                     | crate::StaticPermanentEffect::RestrictAttackUnlessControllerPays { .. }
+                    | crate::StaticPermanentEffect::RestrictAttackOfSourceControllerUnlessPaid { .. }
                     | crate::StaticPermanentEffect::RestrictTargetingByColor { .. }
                     | crate::StaticPermanentEffect::RestrictAttackersToAlone
                     | crate::StaticPermanentEffect::CombatParticipationRequirement { .. }

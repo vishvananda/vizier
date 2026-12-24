@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WAR.awakening-of-vitu-ghazi";
+case = "Awakening of Vitu-Ghazi turns a land played this turn into a legendary 9/9 hasty Elemental that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Awakening of Vitu-Ghazi"];
+covers = ["122.1a", "613.4b", "702.10b", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "5c326102-005d-463c-b9f7-14b034b66baa" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $land;
+  A attack [$land] at B;
+}

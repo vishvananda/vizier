@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.turn_history.greatest_mana_value";
+case = "The greatest mana value is neither the number nor the total of the spells cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "turn-history", "persistence:turn-history-greatest-mana-value"];
+covers = ["202.3", "603.4", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "348c67ef-9ccc-4651-9038-efdf1ad1b36a" as $rootha { owner = A; controller = A; zone = battlefield; }
+  mana A = { blue: 4 };
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A cast $divination;
+  A cast $scour targeting B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

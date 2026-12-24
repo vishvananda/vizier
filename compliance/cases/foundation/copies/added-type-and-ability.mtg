@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.copies.added_type_and_ability";
+case = "Phantasmal Image adds Illusion and its sacrifice ability to the copied values";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "copy", "persistence:copies-added-type-and-ability"];
+covers = ["614.12a", "707.2", "707.9a", "707.9b"];
+
+state {
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "bde94af8-faea-41ff-8eed-ba642eac9968" as $image { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $bounce { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $image;
+  A choose for $image choice 0 = $bears;
+  A pass priority;
+  B cast $bounce targeting $image hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

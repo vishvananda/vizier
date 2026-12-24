@@ -11,7 +11,7 @@ use crate::vizier::{core::v1 as core, mtg::v2 as mtg, protocol::v1 as protocol};
 /// Public MTG command, decision and projection meaning.
 ///
 /// Version 116 retains whether a creature participated as an attacker this combat.
-pub const MTG_SCHEMA_VERSION: u32 = 158;
+pub const MTG_SCHEMA_VERSION: u32 = 159;
 /// Existing public scalar encoding for a Boolean false, not a printed name.
 pub const BOOLEAN_FALSE_CARD_NAME: u32 = u32::MAX - 1;
 /// Existing public scalar encoding for a Boolean true, not a printed name.
@@ -628,6 +628,12 @@ fn validate_handle_references(value: &mtg::MagicClientState) -> Result<(), Frame
     }
     for action in &value.actions {
         if let Some(preview) = &action.preview {
+            bounded(preview.attack_limits.len(), "action.preview.attack_limits")?;
+            for limit in &preview.attack_limits {
+                if let Some(defender) = &limit.defender {
+                    attack_defenders::known(defender, &defined)?;
+                }
+            }
             bounded(preview.attacks.len(), "action.preview.attacks")?;
             for attack in &preview.attacks {
                 known_handle(
@@ -981,12 +987,19 @@ fn validate_replacement_request(
         match kind {
             mtg::ReplacementChoiceKind::SkipDraw | mtg::ReplacementChoiceKind::SkipTurn => {}
             mtg::ReplacementChoiceKind::DeathExile
-            | mtg::ReplacementChoiceKind::DeathReturnToHand => {
+            | mtg::ReplacementChoiceKind::DeathReturnToHand
+            | mtg::ReplacementChoiceKind::DeathToLibrary => {
                 if value.options.len() < 2 {
                     return invalid(FrameErrorKind::InvalidShape, "replacement.death");
                 }
             }
-            mtg::ReplacementChoiceKind::LifeGainWithDraw => {
+            mtg::ReplacementChoiceKind::LifeGainWithDraw
+            | mtg::ReplacementChoiceKind::LifeGainAsLoss
+            | mtg::ReplacementChoiceKind::LifeGainPrevented
+            | mtg::ReplacementChoiceKind::CountMultiplied
+            | mtg::ReplacementChoiceKind::CountIncreased
+            | mtg::ReplacementChoiceKind::CountHalved
+            | mtg::ReplacementChoiceKind::CountOfTokens => {
                 if option.source.is_none() || value.options.len() < 2 {
                     return invalid(FrameErrorKind::InvalidShape, "replacement.life_gain");
                 }
@@ -998,7 +1011,8 @@ fn validate_replacement_request(
                 }
             }
             mtg::ReplacementChoiceKind::UmbraArmor
-            | mtg::ReplacementChoiceKind::AuraIndestructible => {
+            | mtg::ReplacementChoiceKind::AuraIndestructible
+            | mtg::ReplacementChoiceKind::ShieldCounter => {
                 if option.source.is_none() || value.options.len() < 2 {
                     return invalid(FrameErrorKind::InvalidShape, "replacement.destruction");
                 }

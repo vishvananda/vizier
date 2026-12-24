@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EOE.interceptor-mechan-warped";
+case = "A warped spell alone fulfils the condition of Void";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Interceptor Mechan"];
+covers = ["702.185a", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ded2b1b7-8c12-4f6f-a3be-a8f7b62b0819" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c71d3775-0c71-4e37-979d-35e319f357f0" as $leader { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $leader choosing { mode_group 1 = [mode 2]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

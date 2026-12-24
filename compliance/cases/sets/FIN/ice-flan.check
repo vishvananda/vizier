@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$third.zone = A.graveyard;
+$artifact.tapped = true;
+$artifact.counter["stun"] = 1;
+$creature.tapped = true;
+$creature.counter["stun"] = 1;
+$own.tapped = false;
+$land.zone = A.hand;
+A.library.identity_epoch = 1;
+stack.objects = [];

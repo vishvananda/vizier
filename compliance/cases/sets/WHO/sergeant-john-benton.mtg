@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.WHO.sergeant-john-benton";
+case = "Sergeant John Benton attacks on the turn it is cast and both players draw two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Sergeant John Benton"];
+covers = ["702.10b", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "987a0b61-2ce4-47bd-8f5e-1e7bf01d0869" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a4;
+  }
+  zone B.library bottom_to_top {
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3;
+    card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

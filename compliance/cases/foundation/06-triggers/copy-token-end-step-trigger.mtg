@@ -1,0 +1,25 @@
+compliance = 5;
+id = "trigger.copy-token-end-step-trigger";
+case = "A token copy has the end step trigger of the creature that it copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:6", "trigger", "token", "copy"];
+covers = ["111.4", "513.1a", "603.2b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 3 };
+  mana B = {};
+  card oracle "f5bd96dd-0d1f-4923-a014-6c8dcb3b2266" as $swarm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $copy { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $destroy { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $copy targeting $swarm;
+  A cast $destroy targeting $swarm;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

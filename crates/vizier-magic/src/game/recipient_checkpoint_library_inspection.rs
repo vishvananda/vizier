@@ -19,6 +19,22 @@ pub(super) fn permitted_positions(
             card.depth,
         ))
     }));
+    // A search found these cards, and its entry question waits before they move.
+    // Only the deciding player's graph names them.
+    if graph.pending
+        && graph
+            .decision_control
+            .is_some_and(|control| control.authority == graph.viewer)
+    {
+        let found = graph.entry_selection.as_deref().unwrap_or_default();
+        positions.extend(
+            graph
+                .visible_library
+                .iter()
+                .filter(|card| found.contains(&card.handle))
+                .map(|card| (card.handle, card.owner, card.depth)),
+        );
+    }
     positions.extend(
         graph
             .announced_library_casts()

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.counter_objects.double_group_departed";
+case = "Kalonian Hydra doubles the creatures its controller still has when the trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "counter-objects", "persistence:counter-objects-double-group-departed"];
+covers = ["508.3a", "603.2", "608.2h", "701.10e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "7bd36106-04fe-481f-b16e-e076dcbb183b" as $hydra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $enemy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $blade { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$hydra] at B hold;
+  A pass priority;
+  B cast $blade targeting $victim hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

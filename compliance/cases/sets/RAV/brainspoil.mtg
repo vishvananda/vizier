@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.RAV.brainspoil";
+case = "Brainspoil destroys a creature despite a regeneration shield and a second copy is transmuted for a card with mana value 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Brainspoil"];
+covers = ["701.8a", "701.19c", "702.53a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = { black: 1 };
+  card oracle "dd464a76-5f96-4e21-b7c6-4a476e7f9ce6" as $spoil { owner = A; zone = hand; }
+  card oracle "dd464a76-5f96-4e21-b7c6-4a476e7f9ce6" as $other { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $skel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $spoil targeting $skel hold;
+  A pass priority;
+  B activate $skel ability printed 1;
+  A activate $other ability printed 2;
+  A choose for $other choice 0 = $angel;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.digital.perpetual_after_death";
+case = "Tomakul Phoenix keeps the +2/+2 that its death gives it in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "digital", "persistence:digital-perpetual-after-death"];
+covers = ["400.7", "603.6c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ee853994-e3e6-4b9c-84fd-7c5cb9a8db88" as $phoenix { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { red: 1 };
+}
+
+actions {
+  A cast $shock targeting $phoenix hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

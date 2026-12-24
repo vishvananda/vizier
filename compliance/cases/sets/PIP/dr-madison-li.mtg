@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PIP.dr-madison-li";
+case = "Only the artifact spell gives energy, which pays for +1/+0, trample and haste on a creature cast this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Dr. Madison Li"];
+covers = ["122.1", "603.2", "702.10b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, red: 1 }; mana B = {};
+  card oracle "9c4ff8fe-7d69-42b9-bad1-9e2c8a3e29f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $bear;
+  A cast $shock targeting B;
+  A cast $thop;
+  A activate $card ability printed 2 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$elf -> $bear];
+  A pass priority; B pass priority;
+  A assign combat_damage from $bear = [$elf: 1, B: 2];
+}

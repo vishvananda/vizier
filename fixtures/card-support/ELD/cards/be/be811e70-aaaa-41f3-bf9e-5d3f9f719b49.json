@@ -6,8 +6,15 @@
     "241",
     "389"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.drain_loss.activated"
+  ],
+  "set_cases": [
+    "set.CLB.castle-locthwain",
+    "set.CLB.castle-locthwain-draw",
+    "set.CLB.castle-locthwain-their-land"
+  ]
 }

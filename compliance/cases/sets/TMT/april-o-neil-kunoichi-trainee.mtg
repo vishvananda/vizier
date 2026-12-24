@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.april-o-neil-kunoichi-trainee";
+case = "April O'Neil scries two when she enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "April O'Neil, Kunoichi Trainee"];
+covers = ["603.6a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3f166376-2739-411c-8f42-96f2ef28ef86" as $card { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t1 { owner = A; zone = hand; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $t2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bottom; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $third; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $second; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$second];
+  A cast $t1;
+  A cast $t2;
+}

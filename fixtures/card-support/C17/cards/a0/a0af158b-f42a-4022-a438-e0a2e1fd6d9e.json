@@ -5,8 +5,13 @@
   "collector_numbers": [
     "160"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.effects.enters_draw_creature"
+  ],
+  "set_cases": [
+    "set.C17.zendikar-resurgent"
+  ]
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.epistolary-librarian-too-big";
+case = "With two attackers a mana value 3 spell cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Epistolary Librarian"];
+covers = ["608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cb4f65b0-2841-42bf-8e18-d04a3b9f1a76" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $spell { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [$card, $attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $big;
+}

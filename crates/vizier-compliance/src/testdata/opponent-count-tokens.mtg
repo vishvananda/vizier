@@ -1,0 +1,20 @@
+compliance = 5;
+id = "node.players.opponents_tokens";
+case = "Two opponents supply exactly two tokens in one instruction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["tokens", "multiplayer", "boundary:recipient-root-order"];
+covers = ["608.2h", "806.1"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 3, green: 1 };
+}
+actions {
+  A cast oracle "33a45c4a-1481-4c7e-b823-435cb84231e8" as $spell hold;
+  checkpoint;
+  A pass priority; B pass priority; C pass priority;
+}

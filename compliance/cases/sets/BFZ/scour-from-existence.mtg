@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BFZ.scour-from-existence";
+case = "Scour from Existence exiles a land and a creature, each as any permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Scour from Existence"];
+covers = ["115.1a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 14 };
+  mana B = {};
+  card oracle "241a50c5-f65f-4847-89c7-5c0ef6025dc1" as $card { owner = A; zone = hand; }
+  card oracle "241a50c5-f65f-4847-89c7-5c0ef6025dc1" as $card2 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A cast $card2 targeting $bear;
+}

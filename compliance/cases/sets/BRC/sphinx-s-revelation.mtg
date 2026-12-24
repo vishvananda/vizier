@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BRC.sphinx-s-revelation";
+case = "Sphinx's Revelation with X of three gains its controller three life and draws three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Sphinx's Revelation"];
+covers = ["107.3a", "601.2b", "119.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "71d83fca-e40e-4d0e-956d-d0d6da9cc472" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a5; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a4; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

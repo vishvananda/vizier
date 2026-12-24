@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/counter-unless-its-controller-pays-as-a-mode-of-an-ability",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-unless-its-controller-pays-as-a-mode-of-an-ability",
+   "kind": "engine",
+   "card": "f06209e6-475e-47e0-b84c-3ec1215633a9",
+   "name": "Disciple of the Ring",
+   "case": "set.2X2.disciple-of-the-ring",
+   "task": "B376",
+   "kit": "B10",
+   "catalog_hash": "479059d207a1c222588d29f2bf366f3c017ce2fe672bf3b0263bfcc713670640",
+   "boundary": "both",
+   "rule": "118.12a",
+   "note": "Mode 1 resolving must ask the spell's controller to pay 2 and counter the noncreature spell if unpaid; instead the run stops with ENGINE FAULT unsupported_trigger_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "1e1da0edd0405131",
+   "mtg_sha": "6b343d455391dab3",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/counter-unless-its-controller-pays-as-a-mode-of-an-ability",
+   "kind": "engine",
+   "card": "f06209e6-475e-47e0-b84c-3ec1215633a9",
+   "name": "Disciple of the Ring",
+   "case": "set.2X2.disciple-of-the-ring-paid",
+   "task": "B376",
+   "kit": "B10",
+   "catalog_hash": "479059d207a1c222588d29f2bf366f3c017ce2fe672bf3b0263bfcc713670640",
+   "boundary": "both",
+   "rule": "118.12a",
+   "note": "Controller of the targeted spell pays 2, so the spell must resolve; instead mode 1 stops with ENGINE FAULT unsupported_trigger_effect.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "9d3c8eb5df371b3e",
+   "mtg_sha": "bd5a91ff84d61ddd",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.2X2.disciple-of-the-ring",
+  "mtg": "compliance = 5;\nid = \"set.2X2.disciple-of-the-ring\";\ncase = \"All four modes: pump, tap, untap, and counter a noncreature spell whose controller does not pay\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:2X2\", \"Disciple of the Ring\"];\ncovers = [\"602.2b\", \"700.2a\", \"701.6a\", \"701.26a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 4 };\n  mana B = { red: 1 };\n  card oracle \"f06209e6-475e-47e0-b84c-3ec1215633a9\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $i1 { owner = A; zone = graveyard; }\n  card oracle \"0c3bf4e1-d91e-4dd3-a800-e40971222c71\" as $s1 { owner = A; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $i2 { owner = A; zone = graveyard; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $i3 { owner = A; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $bolt { owner = B; zone = hand; }\n}\n\nactions {\n  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; exile = $i1; };\n  A activate $card ability printed 1 choosing { mode_group 1 = [mode 3]; target_group 1 = [$theirs]; exile = $s1; };\n  A activate $card ability printed 1 choosing { mode_group 1 = [mode 4]; target_group 1 = [$mine]; exile = $i2; };\n  A pass priority;\n  B cast $bolt targeting A hold;\n  B pass priority;\n  A activate $card ability printed 1 hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$bolt]; exile = $i3; };\n  A pass priority;\n  B pass priority;\n  B payment cancel;\n}\n",
+  "check": "legal;\n$card.power = 4;\n$card.toughness = 5;\n$theirs.tapped = true;\n$mine.tapped = false;\n$i1.zone = exile;\n$s1.zone = exile;\n$i2.zone = exile;\n$i3.zone = exile;\n$bolt.zone = B.graveyard;\nA.life = 20;\nstack.objects = [];\n"
+ }
+}

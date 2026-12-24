@@ -7,7 +7,14 @@
     "334"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.SOS.maelstrom-artisan",
+    "set.SOS.maelstrom-artisan-basic",
+    "set.SOS.maelstrom-artisan-nonbasic"
+  ]
 }

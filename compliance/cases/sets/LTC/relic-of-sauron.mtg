@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LTC.relic-of-sauron";
+case = "The mana ability adds one blue and one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Relic of Sauron"];
+covers = ["106.1b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b3a81bb1-cbd5-41a0-8dd4-faea06593f84" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; };
+}

@@ -311,8 +311,58 @@ pub fn plan_recipient_payment_with_draft(
     if !pending.is_empty() {
         return Err(SimulationError::InvalidAction);
     }
-    let staged = stage(&root, &actions)?;
+    let mut staged = stage(&root, &actions)?;
+    // Automatic payment takes the counters that the rules leave no choice
+    // about, as the engine's own automatic payment does.
+    let forced = forced_counter_actions(&root, &staged, view)?;
+    if !forced.is_empty() {
+        actions.splice(0..0, forced);
+        staged = stage(&root, &actions)?;
+    }
     plan_position_with_selected(&root, &staged, &actions, limits, |_, _, _| {})
+}
+
+/// The offered counter removals that complete the staged payment without a
+/// choice (CR 601.2h).
+fn forced_counter_actions(
+    root: &PaymentPosition,
+    staged: &PaymentPosition,
+    view: &MagicView,
+) -> Result<Vec<SimulationAction>, SimulationError> {
+    let engine = staged.engine();
+    let Some(cursor) = engine.in_flight.as_ref() else {
+        return Ok(Vec::new());
+    };
+    let crate::game::in_flight::InFlightStage::Payment(choices) = &cursor.stage else {
+        return Ok(Vec::new());
+    };
+    let forced = engine.forced_counter_picks(staged.payer(), cursor.subject, choices);
+    if forced.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut offered = std::collections::BTreeMap::new();
+    for offer in view.payment.iter().flat_map(|payment| &payment.sacrifices) {
+        if offer.counter.is_none() {
+            continue;
+        }
+        for action in
+            selections_with_counters(view, &[offer.id], &std::collections::BTreeMap::default())?
+        {
+            let crate::game::PaymentPart::Counter(pick) = root.payment_part(&action)? else {
+                return Err(SimulationError::InvalidAction);
+            };
+            offered.insert(pick, action);
+        }
+    }
+    forced
+        .iter()
+        .map(|pick| {
+            offered
+                .get(pick)
+                .cloned()
+                .ok_or(SimulationError::InvalidAction)
+        })
+        .collect()
 }
 
 /// Quote this payer's explicit life election on its opened payment. The
@@ -583,7 +633,16 @@ fn selections_with_counters(
         } else if let Some(offer) = payment.sacrifices.iter().find(|offer| offer.id == *id) {
             // Each staged production cost validates eligibility. A behold
             // witness may also satisfy a separate sacrifice cost.
-            SimulationActionKind::SacrificeForPayment(AnalysisHandle(offer.object))
+            let object = AnalysisHandle(offer.object);
+            match offer.counter {
+                Some(kind) => {
+                    SimulationActionKind::RemoveCounterForPayment(super::SemanticCounterOffer {
+                        object,
+                        kind,
+                    })
+                }
+                None => SimulationActionKind::SacrificeForPayment(object),
+            }
         } else {
             return Err(SimulationError::InvalidAction);
         };
@@ -594,7 +653,8 @@ fn selections_with_counters(
     }
     // Stable sort preserves ordinary/effect order within their families.
     actions.sort_by_key(|action| match action.kind {
-        SimulationActionKind::SacrificeForPayment(_) => 0,
+        SimulationActionKind::SacrificeForPayment(_)
+        | SimulationActionKind::RemoveCounterForPayment(_) => 0,
         SimulationActionKind::PaySpecial(_) => 1,
         SimulationActionKind::PaySource { .. } => 2,
         SimulationActionKind::SpendFloating(_) => 3,
@@ -615,6 +675,7 @@ fn selections_with_counters(
         | SimulationActionKind::PayAlternativeLife
         | SimulationActionKind::Replicate(_)
         | SimulationActionKind::Kick
+        | SimulationActionKind::KickSecond
         | SimulationActionKind::Buyback
         | SimulationActionKind::Splice { .. }
         | SimulationActionKind::Pay(_)

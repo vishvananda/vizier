@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.play_rules.record_permission_casts_the_exiled_card";
+case = "Rona casts the card that its own ability exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["601.3", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "409305b3-5373-4376-8096-c04a73184cef" as $rona { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under;
+    card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $top;
+  }
+  mana A = { colorless: 6, blue: 1 };
+}
+
+actions {
+  A activate $rona ability printed 3;
+  A cast $top;
+}

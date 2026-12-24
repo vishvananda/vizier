@@ -6,7 +6,15 @@
     "57"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_restriction.myr_union_keeps_unspent",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.MSH.hydraulic-helper",
+    "set.MSH.hydraulic-helper-defender",
+    "set.MSH.hydraulic-helper-nonartifact",
+    "set.MSH.hydraulic-helper-partner"
+  ]
 }

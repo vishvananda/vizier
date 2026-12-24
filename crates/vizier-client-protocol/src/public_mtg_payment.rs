@@ -21,6 +21,7 @@ pub(crate) fn validate_payment_answer(value: &mtg::ManaPaymentDecision) -> Resul
         | mtg::PaymentChoiceKind::Cancel
         | mtg::PaymentChoiceKind::Bargain
         | mtg::PaymentChoiceKind::Kick
+        | mtg::PaymentChoiceKind::KickSecond
         | mtg::PaymentChoiceKind::Replicate
         | mtg::PaymentChoiceKind::Teamwork
         | mtg::PaymentChoiceKind::Buyback
@@ -61,6 +62,7 @@ pub(crate) fn validate_payment_answer(value: &mtg::ManaPaymentDecision) -> Resul
                 | mtg::PaymentChoiceKind::Teamwork
                 | mtg::PaymentChoiceKind::Bargain
                 | mtg::PaymentChoiceKind::Kick
+                | mtg::PaymentChoiceKind::KickSecond
                 | mtg::PaymentChoiceKind::Buyback
         ) && !value.payment_offer_ids.is_empty()
     {

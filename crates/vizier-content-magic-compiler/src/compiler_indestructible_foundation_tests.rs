@@ -52,6 +52,6 @@ pub(crate) fn indestructible_lowers_on_creatures_and_artifact_lands() {
 
 pub(crate) fn a_keyword_hint_does_not_turn_a_near_miss_into_indestructible() {
     let ruleset = default_ruleset().expect("ruleset");
-    let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000d713","name":"Generic Near Miss","layout":"normal","type_line":"Creature — Golem","oracle_text":"Destroy this creature.","power":"1","toughness":"1","keywords":["Indestructible"]}"#;
+    let source = r#"{"oracle_id":"00000000-0000-4000-8000-00000000d713","name":"Generic Near Miss","layout":"normal","type_line":"Creature — Golem","oracle_text":"When this creature enters, target creature you control becomes hard to destroy.","power":"1","toughness":"1","keywords":["Indestructible"]}"#;
     assert!(compile_json_line(source, &ruleset).is_err());
 }

@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/subtypes",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/subtypes",
+   "kind": "grammar",
+   "card": "99f4a22a-ba33-43f0-bc58-9df8388706cd",
+   "name": "Wild Shape",
+   "case": "set.AFR.wild-shape",
+   "task": "B143",
+   "kit": "B06",
+   "catalog_hash": "ce6c479a93b4c664f26e1e7fa20dff283d00372b1938abd8f9cb5c88e606586c",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "Becomes that creature type replaces all creature types (also the 2021-07-23 ruling); the AST uses Subtypes Add, so a Crab, Wurm and Bear keep their old types.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Turtle'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Crab'), TypedValue(kind='string', value='Turtle')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='y', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Spider'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Spider'), TypedValue(kind='string', value='Wurm')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Elephant'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Bear'), TypedValue(kind='string', value='Elephant')), False)); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Turtle'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Crab'), TypedValue(kind='string', value='Turtle')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='y', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Spider'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Spider'), TypedValue(kind='string', value='Wurm')), False)); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Elephant'),), False)); observed TypedValue(kind='list', value=((TypedValue(kind='string', value='Bear'), TypedValue(kind='string', value='Elephant')), False)); ",
+   "check_sha": "9edc4614a178bc53",
+   "mtg_sha": "1567fb89c95438cb",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.AFR.wild-shape",
+  "mtg": "compliance = 5;\nid = \"set.AFR.wild-shape\";\ncase = \"Each mode sets base power and toughness and replaces the creature type\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AFR\", \"Wild Shape\"];\ncovers = [\"205.1a\", \"613.4b\", \"700.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 3 };\n  mana B = {};\n  card oracle \"99f4a22a-ba33-43f0-bc58-9df8388706cd\" as $w1 { owner = A; zone = hand; }\n  card oracle \"99f4a22a-ba33-43f0-bc58-9df8388706cd\" as $w2 { owner = A; zone = hand; }\n  card oracle \"99f4a22a-ba33-43f0-bc58-9df8388706cd\" as $w3 { owner = A; zone = hand; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6a462a69-3e42-41de-a3aa-a488d9f38d69\" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $w1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$x]; };\n  A cast $w2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$y]; };\n  A cast $w3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$z]; };\n}\n",
+  "check": "legal;\n$x.power = 1;\n$x.toughness = 3;\n$x.subtypes = [\"Turtle\"];\n$y.power = 1;\n$y.toughness = 5;\n$y.subtypes = [\"Spider\"];\n$z.power = 3;\n$z.toughness = 3;\n$z.subtypes = [\"Elephant\"];\nA.mana[0].amount = absent;\n"
+ }
+}

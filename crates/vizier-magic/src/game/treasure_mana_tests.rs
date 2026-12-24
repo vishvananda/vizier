@@ -53,7 +53,7 @@ pub(super) fn a_treasure_tokens_own_ability_sacrifices_it_for_selected_mana() {
     let activation = engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|ability| ability.source == token && ability.mana_kind == Some(ManaKind::Blue))
+        .find(|ability| ability.source == token && ability.mana_kind == Some(ManaKind::Blue.into()))
         .expect("Treasure offers blue mana");
     engine =
         MagicEngine::from_serialization_record(engine.pack.clone(), engine.serialization_record())

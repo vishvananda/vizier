@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSC.romantic-rendezvous-empty";
+case = "Romantic Rendezvous discards before it draws, so a caster with no other card keeps both new cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Romantic Rendezvous"];
+covers = ["121.2", "609.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8ca585b5-25c4-41cc-a0b9-dc66ae803d04" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $rest; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+}
+
+actions {
+  A cast $card;
+}

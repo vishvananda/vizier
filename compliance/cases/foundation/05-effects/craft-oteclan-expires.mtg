@@ -7,6 +7,8 @@ defaults = isolated_action_v3;
 tags = ["foundation:5", "craft", "combat", "flying", "targeting", "boundary:recipient-root-order", "persistence:oteclan-expires"];
 covers = ["115.1d", "508.1", "603.3d", "608.2b", "611.2a", "702.9", "702.167a", "702.167b"];
 state {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
   mana A = { colorless: 2, white: 1 };
   mana B = { green: 2 };
   card oracle "2420828e-b886-42d3-81ba-8ee81b6e1eb8" as $host { owner = A; controller = A; zone = battlefield; }

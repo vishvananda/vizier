@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFR.goblin-javelineer";
+case = "Goblin Javelineer attacks at once and deals one damage to the creature that blocks it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Goblin Javelineer"];
+covers = ["702.10b", "509.3c", "603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e35c8206-98d0-44ab-8770-823a5ff7ab72" as $card { owner = A; zone = hand;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A choose for $card choice 0 = $blocker;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.cast_branches.unkicked_permanent_sacrificed";
+case = "An unkicked permanent is sacrificed in the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "cast-branches", "persistence:cast-branches-unkicked-permanent-sacrificed"];
+covers = ["400.7d", "603.4", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "0c77d37e-791c-415e-b369-55e93147ec34" as $skizzik { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $skizzik hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

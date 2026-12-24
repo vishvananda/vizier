@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.changes.set_card_types";
+case = "An enchantment that becomes a creature stops being an enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:changes", "persistence:changes-set-card-types"];
+covers = ["205.1a", "603.2", "611.2a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2315b044-bfd2-40dd-a73e-4cf064b36999" as $gibbons { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $blade { owner = B; zone = hand; }
+  mana B = { black: 1, colorless: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $blade hold choosing { target_group 1 = [$bear]; };
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

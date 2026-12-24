@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.choices4.listed_card_type_reduces";
+case = "Cloud Key reduces a creature spell after creature is chosen from its list";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-listed-card-type-reduces"];
+covers = ["601.2f", "607.2d"];
+
+state {
+  mana A = { colorless: 3, red: 1 };
+  card oracle "2a838818-d590-4374-9a63-d9e6381a0f0d" as $key { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $key hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $key choice 0 = Creature;
+  checkpoint;
+  A cast $piker;
+}

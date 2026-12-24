@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.player_rules.defender_group_other_player";
+case = "High Alert gives no exception to a creature of another player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-rules", "foundation:5", "illegal"];
+covers = ["609.4", "702.3b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "5f657279-cc0f-4431-b517-47bd1c7109b6" as $alert { owner = B; controller = B; zone = battlefield; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $wall { controlled_since = before_current_turn; owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$wall] at B;
+}

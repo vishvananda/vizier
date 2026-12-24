@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.history3.equipped_creature_death_is_observed";
+case = "A creature that dies with an Equipment on it was equipped as it last existed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "history3"];
+covers = ["301.5", "603.10a", "608.2h"];
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card oracle "8e646a6b-77ba-4f7d-8ee9-b0b084453f77" as $outfitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A activate $splitter ability printed 2 targeting $bears;
+  A cast $murder targeting $bears;
+  A pass priority;
+  B pass priority;
+}

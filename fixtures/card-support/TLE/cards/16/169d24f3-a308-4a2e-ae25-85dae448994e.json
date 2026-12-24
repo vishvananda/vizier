@@ -5,8 +5,16 @@
   "collector_numbers": [
     "232"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.effects.source_death_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.TLE.lion-vulture",
+    "set.TLE.lion-vulture-blocked-by-flyer",
+    "set.TLE.lion-vulture-bonus",
+    "set.TLE.lion-vulture-ground-block"
+  ]
 }

@@ -45,7 +45,7 @@ pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
+    use vizier_rules::{ActionKind, Operation};
 
     pub(crate) fn ward_of_piety_redirects_attached_damage_to_any_target() {
         let source = r#"{"oracle_id":"0fe4767b-2023-49fc-bc93-b73b43f70b76","name":"Ward of Piety","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment — Aura","oracle_text":"Enchant creature\n{1}{W}: The next 1 damage that would be dealt to enchanted creature this turn is dealt to any target instead."}"#;
@@ -56,22 +56,10 @@ pub(crate) mod tests {
             .iter()
             .find(|ability| ability.spec.kind == crate::AbilityKind::Activated)
             .expect("redirection activation");
-        assert_eq!(
-            ability.mechanic_id,
-            "damage.redirection.attached_damage_to_any_target"
-        );
+        assert!(ability.uses_attached_object);
         assert!(
-            matches!(ability.spec.targets.as_slice(), [target] if target.predicate == TargetSpecPredicate::Any)
+            matches!(ability.spec.targets.as_slice(), [target] if target.predicate == crate::TargetSpecPredicate::Any)
         );
-        assert!(matches!(
-            ability.spec.effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::ReplaceDamage {
-                    outcome: DamageReplacementOutcome::RedirectToTarget,
-                    ..
-                }
-            )]
-        ));
         let program = &ability.program;
         assert!(program.operations.iter().any(|operation| matches!(
             operation,

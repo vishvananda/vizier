@@ -17,11 +17,13 @@ pub(super) fn evaluate(
         destination: super::region_value(registers, battlefield.index)?,
         controller,
         followups: crate::game::evaluator::RelocationEffects {
+            tapped: false,
             attacking: Some(crate::game::ninjutsu::AttackingEntry {
                 controller,
                 defender: target_value(registers, defender.index)?.clone(),
                 defending_player: player_value(registers, defending_player.index)?,
             }),
+            chooses_attacked: false,
             granted: None,
             exile_on_departure: false,
             counter_change: None,

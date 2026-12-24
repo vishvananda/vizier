@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMR.simic-charm-hexproof";
+case = "After the hexproof mode an opponent cannot destroy the caster's land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Simic Charm"];
+covers = ["702.11b", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = { red: 1, colorless: 3 };
+  card oracle "c767aa2e-0a95-401f-8e36-d90a87648eab" as $c { owner = A; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $u { owner = B; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c choosing { mode_group 1 = [mode 2]; };
+  A pass priority;
+  B cast $u targeting $land;
+}

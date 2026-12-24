@@ -31,6 +31,38 @@ object. Those annotations must remain distinct from the object's rules text.
 A power-and-toughness bonus or attack restriction from another permanent can
 affect the object without becoming text on that object.
 
+## Lowering reset decision
+
+Owner decision, 2026-12-11: the
+[Oracle lowering reset](oracle-lowering-reset.md#rules-text) takes
+effective text from the Oracle AST. Each ability's AST node becomes a
+template of typed tokens at pack build, from its Oracle source text or a
+verified Oracle Grammar print. The pack stores the template in a display
+section outside the catalog and program hashes. The engine joins the templates of the effective ability and
+keyword IDs and applies the typed substitutions.
+
+The decision keeps the goal, the exact source sidecar, the token and
+projection model, provenance, the cache, the reminder and layout policy
+and applied-effect annotations. It replaces these parts of this page:
+
+- the decision below to decode typed programs, and the rule that the
+  cardpack stores no display model;
+- the formatter rule per action, contribution and program pattern under
+  [backend renderability](#backend-renderability); and
+- the checked decoder and canonical formatter that the
+  [completeness contract](#completeness-contract) requires for each
+  semantic addition. Every ability ID that can appear in
+  `CurrentCharacteristics.abilities` still needs text.
+
+Text no longer shows what the engine executes. Card-specific compliance
+and the AST review of the reset's
+[second pass](oracle-lowering-reset.md#second-pass-card-verification)
+carry that check.
+
+The sections below describe the implemented path until the reset replaces
+it. An ability that node lowering admits gets a template. No change adds a
+decoder for a program shape.
+
 ## Decision after the typed refactor
 
 Render canonical rules text from `CardDefinition`, `AbilityDefinition`, and

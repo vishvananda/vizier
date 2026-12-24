@@ -16,7 +16,7 @@ enum Family {
 fn family(engine: &MagicEngine, spell: ObjectId) -> Option<Family> {
     if super::destruction_life_payment::allocation::is_spell(engine, spell) {
         Some(Family::AllocatedLife)
-    } else if super::chosen_hand_discard::group::is_group(engine, spell) {
+    } else if super::chosen_hand_discard::group::supports_history(engine, spell) {
         Some(Family::ChosenHand)
     } else if super::resource_equalization::is_spell(engine, spell) {
         Some(Family::Equalize)

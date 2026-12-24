@@ -8,7 +8,10 @@ tags = ["set:FUT", "Sarcomite Myr", "activated-ability", "flying", "sacrifice", 
 covers = ["602.2b", "608.2c", "611.2a", "509.1b", "702.9b", "701.21a", "121.1"];
 
 state {
-  mana B = { blue: 4 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_2 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_3 { owner = B; controller = B; zone = battlefield; }
+  card "Island" as $b_island_4 { owner = B; controller = B; zone = battlefield; }
   card "Sarcomite Myr" as $myr {
     owner = B; controller = B; zone = battlefield;
   }

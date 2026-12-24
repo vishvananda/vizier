@@ -5,8 +5,16 @@
   "collector_numbers": [
     "131"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block"
+  ],
+  "set_cases": [
+    "set.TLA.deserter-s-disciple",
+    "set.TLA.deserter-s-disciple-big",
+    "set.TLA.deserter-s-disciple-blocked",
+    "set.TLA.deserter-s-disciple-lure",
+    "set.TLA.deserter-s-disciple-self"
+  ]
 }

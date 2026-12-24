@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.ixalli-s-lorekeeper-ability";
+case = "Ixalli's Lorekeeper mana pays for an activated ability of a Dinosaur";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Ixalli's Lorekeeper"];
+covers = ["106.6", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3ce0fa9-8742-4e2c-a8a0-00fc009f998a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dc0bd3a3-f34e-4d81-b9e8-b172b005d671" as $arma { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wastes { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$arma] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $arma];
+  A activate $arma ability printed 2 targeting $wall hold;
+  A pass priority;
+  B pass priority;
+}

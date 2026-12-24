@@ -1,0 +1,262 @@
+//! How the source or the event's subject was cast (CR 400.7d, 601.2).
+//!
+//! One classifier reads the filter. An entry trigger holds the fact as its
+//! intervening condition; a resolving spell queries it about itself. Facts
+//! with an older dedicated condition or query keep that reading.
+use oracle_ir_grammar::model::ir;
+use vizier_content_magic::{CastCostKind, CastFact, CastOrigin, CastOriginOwner, CastTest};
+use vizier_rules::{Capability, Operation, QueryKind, Register, ValueType};
+
+use super::bindings::{Resolution, Scope};
+use super::trigger::NodeTrigger;
+use crate::{AbilityZone, TriggerConditionSpec, TriggerEventKind, TriggerSubject};
+
+/// The optional additional cost that a face prints.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum OptionalCost {
+    Evidence,
+    Other,
+}
+
+/// The optional additional cost among the abilities of a face.
+pub(super) fn optional_cost(abilities: &[ir::Ability]) -> Option<OptionalCost> {
+    abilities.iter().find_map(|mut ability| {
+        while let ir::Ability::WithPresentation { ability: inner, .. } = ability {
+            ability = inner;
+        }
+        let ir::Ability::Casting(ir::CastingRule::AdditionalCost {
+            cost,
+            optional: true,
+            repetition: ir::CostRepetition::Once,
+        }) = ability
+        else {
+            return None;
+        };
+        Some(
+            if matches!(
+                cost.parts.as_slice(),
+                [ir::CostPart::Keyword {
+                    action: ir::CostKeyword::CollectEvidence,
+                    ..
+                }]
+            ) {
+                OptionalCost::Evidence
+            } else {
+                OptionalCost::Other
+            },
+        )
+    })
+}
+
+/// "If evidence was collected" (CR 701.59c) beside an optional evidence cost.
+fn evidence_collected(condition: &ir::Condition) -> bool {
+    matches!(
+        condition,
+        ir::Condition::Compare {
+            left: ir::Expr::Earlier {
+                what: ir::EarlierObjects::Evidence,
+                measure: ir::ObjectMeasure::Count,
+                result: None,
+                filter: None,
+                by: None,
+            },
+            test: ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            },
+        }
+    )
+}
+
+const ADDITIONAL_PAID: CastTest = CastTest {
+    fact: CastFact::CostPaid(CastCostKind::Additional),
+    negated: false,
+};
+
+/// "If this spell was ..." read by the spell, or a copy of it, as it resolves.
+pub(super) fn spell_condition(
+    scope: &mut Scope,
+    condition: &ir::Condition,
+    optional: Option<OptionalCost>,
+) -> Option<Register> {
+    if scope.resolution != Resolution::Spell {
+        return None;
+    }
+    let test = if let ir::Condition::Outcome(ir::PriorOutcome::MayhemPaid) = condition {
+        CastTest {
+            fact: CastFact::CostPaid(CastCostKind::Mayhem),
+            negated: false,
+        }
+    } else if let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter,
+    } = condition
+    {
+        cast_test(filter, optional)?
+    } else if optional == Some(OptionalCost::Evidence) && evidence_collected(condition) {
+        ADDITIONAL_PAID
+    } else {
+        return None;
+    };
+    let code = scope.emitter.constant(i64::from(test.code()));
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::SpellCastTest,
+        inputs: vec![code],
+    });
+    Some(out)
+}
+
+/// The intervening condition of an entry trigger about the entering object.
+/// The observation of the entry holds the predecessor spell's facts, so both
+/// checks of the "if" agree (CR 603.4).
+pub(super) fn entry_condition(
+    condition: &ir::Condition,
+    trigger: &mut NodeTrigger,
+    optional: Option<OptionalCost>,
+) -> bool {
+    let spec = &trigger.spec;
+    if spec.event != TriggerEventKind::ZoneChange
+        || spec.from_zone.is_some()
+        || spec.to_zone != Some(AbilityZone::Battlefield)
+        || !spec.additional_events.is_empty()
+        || !trigger.alternatives.is_empty()
+    {
+        return false;
+    }
+    let (condition, inverted) = super::flow::polarity(condition);
+    if optional == Some(OptionalCost::Evidence) && evidence_collected(condition) {
+        if spec.subject != TriggerSubject::Source {
+            return false;
+        }
+        let mut test = ADDITIONAL_PAID;
+        test.negated = inverted;
+        trigger.spec.intervening_condition = Some(TriggerConditionSpec::CastFact(test));
+        return true;
+    }
+    let ir::Condition::ObjectMatches { object, filter } = condition else {
+        return false;
+    };
+    let source = matches!(object, ir::ObjectRef::Source) && spec.subject == TriggerSubject::Source;
+    let entering_subject = matches!(object, ir::ObjectRef::EventSubject)
+        && matches!(
+            spec.subject,
+            TriggerSubject::Any
+                | TriggerSubject::SourceOrMatching
+                | TriggerSubject::EnteredTappedPermanent
+        );
+    if !source && !entering_subject {
+        return false;
+    }
+    let Some(mut test) = cast_test(filter, optional) else {
+        return false;
+    };
+    test.negated ^= inverted;
+    // "You cast it", "it was bargained" and the spectacle payment of the
+    // source already have their own conditions.
+    if source
+        && !test.negated
+        && matches!(
+            test.fact,
+            CastFact::Cast {
+                origin: CastOrigin::Anywhere,
+                by_controller: true,
+            } | CastFact::Bargained
+                | CastFact::CostPaid(CastCostKind::Spectacle)
+        )
+    {
+        return false;
+    }
+    trigger.spec.intervening_condition = Some(TriggerConditionSpec::CastFact(test));
+    true
+}
+
+fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> Option<CastTest> {
+    let mut negated = false;
+    while let ir::ObjectFilter::Not(inner) = filter {
+        filter = inner;
+        negated = !negated;
+    }
+    let fact = if let ir::ObjectFilter::Cast { by, from } = filter {
+        cast_origin(by.as_ref(), from.as_ref())?
+    } else if let ir::ObjectFilter::State(state) = filter {
+        if matches!(state, ir::ObjectState::Bargained) {
+            CastFact::Bargained
+        } else if matches!(state, ir::ObjectState::Foretold) {
+            CastFact::Foretold
+        } else if let ir::ObjectState::CostPaid(cost) = state {
+            CastFact::CostPaid(cost_kind(*cost, optional)?)
+        } else {
+            return None;
+        }
+    } else {
+        return None;
+    };
+    Some(CastTest { fact, negated })
+}
+
+fn cost_kind(cost: ir::CastCost, optional: Option<OptionalCost>) -> Option<CastCostKind> {
+    match cost {
+        ir::CastCost::Surge => Some(CastCostKind::Surge),
+        ir::CastCost::Sneak => Some(CastCostKind::Sneak),
+        ir::CastCost::Spectacle => Some(CastCostKind::Spectacle),
+        ir::CastCost::Emerge => Some(CastCostKind::Emerge),
+        ir::CastCost::Madness => Some(CastCostKind::Madness),
+        // Only the optional cost that the face prints is recorded; a cost
+        // with a choice between parts is not.
+        ir::CastCost::Additional => optional.map(|_| CastCostKind::Additional),
+        // Prowl and web-slinging keep their own readings. The engine records
+        // no single fact for teamwork.
+        ir::CastCost::Prowl | ir::CastCost::WebSlinging | ir::CastCost::Teamwork => None,
+    }
+}
+
+fn cast_origin(by: Option<&ir::PlayerSet>, from: Option<&ir::ZoneScope>) -> Option<CastFact> {
+    let by_controller = by.is_some();
+    if by.is_some_and(|by| !matches!(by, ir::PlayerSet::One(ir::PlayerRef::AbilityController))) {
+        return None;
+    }
+    let origin = match from {
+        None => CastOrigin::Anywhere,
+        Some(ir::ZoneScope::Shared(zone)) => {
+            if !matches!(zone, ir::EventZone::Exile) {
+                return None;
+            }
+            CastOrigin::Exile
+        }
+        Some(ir::ZoneScope::Players { zone, players }) => {
+            let owner = if matches!(players, ir::PlayerSet::All) {
+                CastOriginOwner::Any
+            } else if matches!(
+                players,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            ) {
+                CastOriginOwner::Controller
+            } else if matches!(players, ir::PlayerSet::One(ir::PlayerRef::CasterOf(spell))
+                if matches!(spell.as_ref(), ir::ObjectRef::Candidate))
+            {
+                CastOriginOwner::Caster
+            } else {
+                return None;
+            };
+            if matches!(zone, ir::EventZone::Graveyard) {
+                CastOrigin::Graveyard(owner)
+            } else if matches!(zone, ir::EventZone::Hand) {
+                // A hand is private. A reading that names neither its owner
+                // nor the caster has lost the printed "you".
+                if owner == CastOriginOwner::Any && !by_controller {
+                    return None;
+                }
+                CastOrigin::Hand(owner)
+            } else {
+                return None;
+            }
+        }
+    };
+    Some(CastFact::Cast {
+        origin,
+        by_controller,
+    })
+}

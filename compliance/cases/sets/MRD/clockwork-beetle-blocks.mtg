@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MRD.clockwork-beetle-blocks";
+case = "A blocking Beetle deals two damage, then loses a counter at end of combat and dies from the damage marked on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Clockwork Beetle"];
+covers = ["509.1i", "511.2", "603.7a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7b9ddff4-82f5-4068-8105-116b8a6180d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $crab];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

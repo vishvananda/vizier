@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ONE.magmatic-sprinter-own";
+case = "Magmatic Sprinter can put oil counters on its controller's artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Magmatic Sprinter"];
+covers = ["115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "85d025d9-158d-4bf1-b3b2-361f3fe59663" as $one { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one;
+  A choose for $one choice 0 = $jar;
+  A pass priority; B pass priority;
+}

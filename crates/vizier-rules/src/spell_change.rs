@@ -1,0 +1,340 @@
+//! Changes that an effect makes to a spell (rules 601.2f and 611.2), and the
+//! description of the spells that receive them.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::{CounterKind, ObjectPredicate, ProhibitedPlayers, Register};
+
+/// The most changes one effect makes to a spell.
+pub const MAXIMUM_SPELL_CHANGES: usize = 8;
+
+/// One change to a spell.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellChange {
+    CantBeCountered,
+    /// The spell costs less generic mana to cast (rule 601.2f).
+    ReduceGeneric(u32),
+    /// The spell costs more generic mana to cast (rule 601.2f).
+    IncreaseGeneric(u32),
+    /// The permanent that the spell becomes enters with additional counters
+    /// (rule 614.1c).
+    EntersWithCounters {
+        kind: CounterKind,
+        count: u16,
+    },
+    /// The spell gains an ability that applies while it is cast or when it
+    /// becomes cast (rules 601.2f-i).
+    GrantAbility(SpellAbility),
+    /// The spell can be cast as though it had flash (rule 601.3b). A static
+    /// rule or an effect that waits for the next spell makes this change.
+    AsThoughFlash,
+    /// The permanent that the spell becomes enters tapped (rule 614.1d).
+    EntersTapped,
+    /// The spell costs less generic mana by the number that the last input of
+    /// the operation holds as the effect is created (rules 608.2h and
+    /// 601.2f).
+    ReduceGenericRead,
+}
+
+/// An ability that a waiting effect gives to the next spell.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellAbility {
+    /// Rule 702.51.
+    Convoke,
+    /// Rule 702.126.
+    Improvise,
+    /// Rule 702.125.
+    Undaunted,
+    /// Rule 702.41.
+    Affinity(SpellAffinity),
+    /// Rule 702.85.
+    Cascade,
+    /// Rule 702.40.
+    Storm,
+    /// Rule 702.66.
+    Delve,
+}
+
+/// The permanents that an affinity counts.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellAffinity {
+    /// The runtime bit of one permanent type.
+    PermanentType(u8),
+    Subtype(String),
+    Tokens,
+}
+
+impl SpellAbility {
+    /// The tag in hashes and on the wire.
+    #[must_use]
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::Convoke => 1,
+            Self::Improvise => 2,
+            Self::Undaunted => 3,
+            Self::Affinity(_) => 4,
+            Self::Cascade => 5,
+            Self::Storm => 6,
+            Self::Delve => 7,
+        }
+    }
+
+    /// Whether the ability is a trigger of the spell, which the effect links
+    /// to the ability that declares it.
+    #[must_use]
+    pub const fn triggers(&self) -> bool {
+        match self {
+            Self::Cascade | Self::Storm => true,
+            Self::Convoke | Self::Improvise | Self::Undaunted | Self::Affinity(_) | Self::Delve => {
+                false
+            }
+        }
+    }
+}
+
+impl SpellAffinity {
+    /// The tag in hashes and on the wire.
+    #[must_use]
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::PermanentType(_) => 1,
+            Self::Subtype(_) => 2,
+            Self::Tokens => 3,
+        }
+    }
+}
+
+impl SpellChange {
+    /// The tag in hashes and on the wire.
+    #[must_use]
+    pub const fn tag(&self) -> u8 {
+        match self {
+            Self::CantBeCountered => 1,
+            Self::ReduceGeneric(_) => 2,
+            Self::IncreaseGeneric(_) => 3,
+            Self::EntersWithCounters { .. } => 4,
+            Self::GrantAbility(_) => 5,
+            Self::AsThoughFlash => 6,
+            Self::EntersTapped => 7,
+            Self::ReduceGenericRead => 8,
+        }
+    }
+
+    /// Whether the change applies as the spell is cast, so it can only be
+    /// part of an effect that waits for the next spell.
+    #[must_use]
+    pub const fn applies_as_cast(&self) -> bool {
+        match self {
+            Self::ReduceGeneric(_)
+            | Self::IncreaseGeneric(_)
+            | Self::ReduceGenericRead
+            | Self::GrantAbility(_)
+            | Self::AsThoughFlash => true,
+            Self::CantBeCountered | Self::EntersWithCounters { .. } | Self::EntersTapped => false,
+        }
+    }
+
+    /// Whether the change gives the spell a triggered ability.
+    #[must_use]
+    pub const fn grants_trigger(&self) -> bool {
+        match self {
+            Self::GrantAbility(ability) => ability.triggers(),
+            Self::CantBeCountered
+            | Self::ReduceGeneric(_)
+            | Self::IncreaseGeneric(_)
+            | Self::EntersWithCounters { .. }
+            | Self::AsThoughFlash
+            | Self::EntersTapped
+            | Self::ReduceGenericRead => false,
+        }
+    }
+
+    /// Whether a static rule of a permanent can make this change to each
+    /// spell that it describes. The engine reads each of these from the live
+    /// rules: the permission to cast, the payment, a counter request or the
+    /// triggers of the cast spell.
+    #[must_use]
+    pub const fn stands(&self) -> bool {
+        match self {
+            Self::AsThoughFlash | Self::CantBeCountered => true,
+            Self::GrantAbility(ability) => match ability {
+                SpellAbility::Convoke
+                | SpellAbility::Improvise
+                | SpellAbility::Delve
+                | SpellAbility::Undaunted
+                | SpellAbility::Affinity(_)
+                // The static ability links the trigger that the spell gains.
+                | SpellAbility::Cascade
+                | SpellAbility::Storm => true,
+            },
+            Self::ReduceGeneric(_)
+            | Self::IncreaseGeneric(_)
+            | Self::ReduceGenericRead
+            | Self::EntersWithCounters { .. }
+            | Self::EntersTapped => false,
+        }
+    }
+
+    /// Whether the change names a positive quantity and no empty name.
+    #[must_use]
+    pub fn is_positive(&self) -> bool {
+        match self {
+            Self::CantBeCountered
+            | Self::AsThoughFlash
+            | Self::EntersTapped
+            | Self::ReduceGenericRead => true,
+            Self::ReduceGeneric(amount) | Self::IncreaseGeneric(amount) => *amount > 0,
+            Self::EntersWithCounters { count, .. } => *count > 0,
+            Self::GrantAbility(ability) => match ability {
+                SpellAbility::Affinity(SpellAffinity::PermanentType(bit)) => bit.is_power_of_two(),
+                SpellAbility::Affinity(SpellAffinity::Subtype(name)) => !name.is_empty(),
+                SpellAbility::Affinity(SpellAffinity::Tokens)
+                | SpellAbility::Convoke
+                | SpellAbility::Improvise
+                | SpellAbility::Undaunted
+                | SpellAbility::Cascade
+                | SpellAbility::Storm
+                | SpellAbility::Delve => true,
+            },
+        }
+    }
+}
+
+/// The inputs of `ChangeSpell` in their parts: the subject, the subtype words
+/// that the predicate reads, and the number that a change reads.
+#[must_use]
+pub fn spell_change_operands<'a>(
+    inputs: &'a [Register],
+    changes: &[SpellChange],
+) -> Option<(Register, &'a [Register], Option<Register>)> {
+    let (subject, rest) = inputs.split_first()?;
+    if changes.contains(&SpellChange::ReduceGenericRead) {
+        let (amount, words) = rest.split_last()?;
+        Some((*subject, words, Some(*amount)))
+    } else {
+        Some((*subject, rest, None))
+    }
+}
+
+/// The spell that a waiting effect changes: the first one that the player
+/// casts and that satisfies this description. `predicate` reads the subtype
+/// words that follow the subject in the operation's inputs.
+///
+/// With `standing`, the description is of a static rule: it changes each such
+/// spell of the players that it names, while the rule applies. Its inputs
+/// have no subject, and at most the source follows the words.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct NextSpell {
+    pub predicate: Option<ObjectPredicate>,
+    /// The effect ends with the turn (rule 514.2).
+    pub this_turn: bool,
+    pub standing: Option<StandingSpells>,
+}
+
+/// Whose spells a rule changes, which of them and for how long.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct StandingSpells {
+    pub players: ProhibitedPlayers,
+    pub frequency: SpellFrequency,
+    /// The zone that the spell is cast from. `None` is each zone.
+    pub origin: Option<CastOrigin>,
+    pub span: StandingSpan,
+}
+
+/// How long a rule about spells holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum StandingSpan {
+    /// While the permanent whose static ability states it applies it.
+    Static,
+    /// A resolving effect's rule that ends with the turn (rule 514.2).
+    ThisTurn,
+    /// A resolving effect's rule that ends as the next turn of its
+    /// controller begins (rule 611.2a).
+    UntilYourNextTurn,
+}
+
+impl StandingSpan {
+    /// The tag of a rule with this span, in hashes and on the wire. The
+    /// tags below 2 mark a change of the next spell.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Static => 2,
+            Self::ThisTurn => 3,
+            Self::UntilYourNextTurn => 4,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            2 => Some(Self::Static),
+            3 => Some(Self::ThisTurn),
+            4 => Some(Self::UntilYourNextTurn),
+            _ => None,
+        }
+    }
+}
+
+/// A zone that a player casts a spell from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CastOrigin {
+    /// The hand of the caster.
+    Hand,
+    Exile,
+}
+
+impl CastOrigin {
+    /// The tag in hashes and on the wire. Zero is each zone.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Hand => 1,
+            Self::Exile => 2,
+        }
+    }
+
+    /// Refuses every unknown tag.
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Hand),
+            2 => Some(Self::Exile),
+            _ => None,
+        }
+    }
+}
+
+/// Which of the spells that a static rule describes it changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellFrequency {
+    Every,
+    /// The first such spell that its caster casts in a turn.
+    FirstEachTurn,
+    /// Each such spell that the player controls, also a copy that was not
+    /// cast (rule 707.10).
+    EveryControlled,
+}
+
+impl SpellFrequency {
+    /// The tag in hashes and on the wire.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Every => 1,
+            Self::FirstEachTurn => 2,
+            Self::EveryControlled => 3,
+        }
+    }
+
+    /// Refuses every unknown tag.
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Every),
+            2 => Some(Self::FirstEachTurn),
+            3 => Some(Self::EveryControlled),
+            _ => None,
+        }
+    }
+}

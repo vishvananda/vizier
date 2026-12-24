@@ -5,8 +5,15 @@
   "collector_numbers": [
     "562"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.LCC.kari-zev-skyship-raider",
+    "set.LCC.kari-zev-skyship-raider-one-blocker",
+    "set.LCC.kari-zev-skyship-raider-token"
+  ]
 }

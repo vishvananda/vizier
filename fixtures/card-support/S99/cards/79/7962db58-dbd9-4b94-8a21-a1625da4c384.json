@@ -5,8 +5,14 @@
   "collector_numbers": [
     "16"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.skip_combat_phases"
+  ],
+  "set_cases": [
+    "set.S99.false-peace",
+    "set.S99.false-peace-illegal",
+    "set.S99.false-peace-partner"
+  ]
 }

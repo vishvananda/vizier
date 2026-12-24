@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.8ED.urza-s-armor";
+case = "Each source of either player deals one less damage to the controller but not to a creature or to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Urza's Armor"];
+covers = ["615.1a", "615.10", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2 };
+  mana B = { red: 2 };
+  card oracle "e5fa232a-c8f2-4532-88bf-60d1223181b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $pik { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sc { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $out { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting A;
+  B cast $sc targeting $mine;
+  B pass priority;
+  A cast $own targeting A;
+  B pass priority;
+  A cast $out targeting B;
+  B attack [$bear, $pik] at A;
+}

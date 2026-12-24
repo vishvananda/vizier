@@ -31,6 +31,8 @@ message ManaAction {
   optional vizier.mtg.v2.ManaTriggeredSelections triggered_mana = 4;
   optional uint32 counters_removed = 5;
   optional uint64 sacrifice = 6;
+  // In place of mana, as in ManaAbilityCommand.
+  optional uint32 mana_combination = 7;
 }
 message AbilityAction { uint64 source = 1; uint32 ordinal = 2; }
 message ProliferateAction { repeated uint64 objects = 1; repeated uint32 players = 2; }
@@ -58,6 +60,12 @@ message PaymentAction {
   repeated uint64 sacrifices = 3;
   repeated uint64 special_sources = 4;
   repeated FloatingManaAssignment floating_assignments = 9;
+  repeated CounterPayment counters = 10;
+}
+// One counter named for a cost of counters of any kind.
+message CounterPayment {
+  uint64 object = 1;
+  vizier.mtg.v2.CounterKindId kind = 2;
 }
 message FloatingManaAssignment {
   // Index into this payment's chosen floating picks.
@@ -109,6 +117,7 @@ message SimulationAction {
     uint32 choose_component_definition = 38;
     uint64 activate_special_mana = 39;
     EmptyAction kick = 40;
+    EmptyAction kick_second = 56;
     EmptyAction bargain = 50;
     uint32 replicate = 51;
     EmptyAction teamwork = 52;
@@ -119,5 +128,6 @@ message SimulationAction {
     EmptyAction buyback = 43;
     AbilityAction splice = 49;
     vizier.mtg.v2.VentureOption choose_venture = 44;
+    CounterPayment remove_counter_for_payment = 55;
   }
 }

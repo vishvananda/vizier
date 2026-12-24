@@ -105,6 +105,22 @@ mod tests {
                 } else {
                     vec![object.clone()]
                 };
+                let mut predicate = vizier_rules::ObjectPredicate::CardName(Box::new(hash));
+                if excluded {
+                    predicate = vizier_rules::ObjectPredicate::Not(Box::new(predicate));
+                }
+                assert_eq!(
+                    super::super::super::predicate::select(
+                        &queries,
+                        objects,
+                        &predicate,
+                        &[],
+                        1,
+                        &registers
+                    ),
+                    Ok(RuntimeValue::ObjectSet(expected.clone())),
+                    "{name}, excluded={excluded}",
+                );
                 assert_eq!(
                     select(
                         &engine.rules_query(),

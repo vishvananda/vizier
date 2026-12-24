@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FDN.deathmark-black";
+case = "Deathmark cannot target a black creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Deathmark"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "cf09b0af-3cf1-4486-8f65-8cfd2410314a" as $d1 { owner = A; zone = hand; }
+  card oracle "cf09b0af-3cf1-4486-8f65-8cfd2410314a" as $d2 { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $guard { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $d1 targeting $bear;
+  A cast $d2 targeting $guard;
+}

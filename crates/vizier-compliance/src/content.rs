@@ -640,6 +640,7 @@ fn structured_static(
 fn attached_permanent_selector(permanent_type: PermanentType) -> StaticPermanentSelector {
     StaticPermanentSelector {
         permanent_types: vec![permanent_type],
+        type_match: vizier_content_magic::StaticTypeMatch::Any,
         excluded_permanent_types: Vec::new(),
         subtypes: Vec::new(),
         supertype: None,
@@ -648,10 +649,11 @@ fn attached_permanent_selector(permanent_type: PermanentType) -> StaticPermanent
         controller: StaticControllerScope::Any,
         tapped: None,
         source_tapped: None,
-        with_counter: None,
+        object_filter: None,
         attacking: false,
         blocking: false,
         object_relation: StaticObjectRelation::AttachedToSource,
+        predicate: None,
     }
 }
 
@@ -1102,8 +1104,8 @@ fn mana_spend_restriction(
             ));
         }
     };
-    Ok(ManaSpendRestrictionSpec::CastSpellWithPermanentType(
-        permanent_type,
+    Ok(ManaSpendRestrictionSpec::cast_card_type(
+        vizier_content_magic::RegionCardType::Permanent(permanent_type),
     ))
 }
 

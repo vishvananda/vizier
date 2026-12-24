@@ -115,11 +115,7 @@ fn a_token_on_the_battlefield_does_not_stop_the_search() {
 /// one, the reading is already right and already checked.
 #[test]
 fn the_pack_answers_a_token_the_questions_a_combat_analysis_asks() {
-    let pack = crate::CardPack::from_artifact(include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/cardpacks/supported-playtest.vzc"
-    )))
-    .expect("the shipped pack");
+    let pack = crate::game::test_support::supported_playtest_pack();
     let flying = pack.keyword_id("Flying");
     let wasp = (0..256)
         .map(vizier_content_magic::TokenDefId::from_index)

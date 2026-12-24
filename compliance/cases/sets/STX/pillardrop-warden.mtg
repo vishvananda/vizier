@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.pillardrop-warden";
+case = "Two Pillardrop Wardens return an instant card and a sorcery card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Pillardrop Warden"];
+covers = ["602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "6ee2a7ba-a676-4d05-b214-7db52e41afe7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ee2a7ba-a676-4d05-b214-7db52e41afe7" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sorcery { owner = A; zone = graveyard; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $instant;
+  A activate $second ability printed 2 targeting $sorcery;
+}

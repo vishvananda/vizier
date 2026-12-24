@@ -2,7 +2,6 @@ use crate::{
     CoverageStatus, ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line,
     default_ruleset, normalize_oracle_for_comparison, ruleset_for_cards,
 };
-use crate::{PermanentType, TargetSpecPredicate};
 
 fn source(text: &str, types: &str) -> String {
     serde_json::json!({
@@ -44,11 +43,35 @@ fn assert_renders(text: &str, types: &str) {
 }
 
 pub(crate) fn enchant_artifact_you_control_uses_source_controller_targeting() {
-    let ability = crate::compiler_aura::compile_enchant_fixture("Enchant artifact you control");
-    assert_eq!(
-        ability.spec.targets[0].predicate,
-        TargetSpecPredicate::SourceControllerPermanentTypes(vec![PermanentType::Artifact])
-    );
+    use crate::{PermanentType, TargetSpecPredicate, TargetSpecPredicateInput};
+    use vizier_rules::ObjectPredicate;
+
+    let compiled = compile("Enchant artifact you control", "Enchantment — Aura");
+    let TargetSpecPredicate::ObjectMatching {
+        domain,
+        predicate,
+        inputs,
+    } = &compiled.abilities[0].spec.targets[0].predicate
+    else {
+        panic!("expected a controlled artifact target");
+    };
+    assert_eq!(*domain, vizier_content_magic::TargetObjectDomain::Permanent);
+    let controller = u16::try_from(
+        inputs
+            .iter()
+            .position(|input| *input == TargetSpecPredicateInput::Controller)
+            .expect("controller input"),
+    )
+    .unwrap();
+    let ObjectPredicate::All(parts) = predicate else {
+        panic!("expected artifact and controller predicates");
+    };
+    assert_eq!(inputs.len(), 1);
+    assert_eq!(parts.len(), 2);
+    assert!(parts.contains(&ObjectPredicate::CardTypes(
+        PermanentType::Artifact.runtime_bit()
+    )));
+    assert!(parts.contains(&ObjectPredicate::ControlledBy(controller)));
 }
 
 pub(crate) fn attached_base_power_toughness_compiles_and_renders() {

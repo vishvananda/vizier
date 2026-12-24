@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ALA.obelisk-of-grixis";
+case = "Obelisk of Grixis pays for spells that need blue, black, red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Obelisk of Grixis"];
+covers = ["106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e193ae18-91a0-4870-b8a1-f8dedf744708" as $source_1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $spell_1 { owner = A; zone = hand; }
+  card oracle "e193ae18-91a0-4870-b8a1-f8dedf744708" as $source_2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $spell_2 { owner = A; zone = hand; }
+  card oracle "e193ae18-91a0-4870-b8a1-f8dedf744708" as $source_3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell_1;
+  A cast $spell_2;
+  A cast $spell_3;
+}

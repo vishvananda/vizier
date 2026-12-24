@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOK.kiku-s-shadow-deathtouch";
+case = "The creature is the source of the damage, so its own deathtouch destroys it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kiku's Shadow"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  card oracle "ce1678a1-441a-4303-a83a-d7d138b366fd" as $card { owner = A; zone = hand; }
+  card oracle "557485d9-7537-4297-a589-c29d0f1ecd98" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

@@ -3,15 +3,21 @@
 #[path = "evaluation_simultaneous_sacrifice.rs"]
 mod simultaneous_sacrifice;
 
+#[path = "evaluation_players_selection.rs"]
+mod players_selection;
+
 #[path = "evaluation_blight.rs"]
 mod blight;
+
+#[path = "evaluation_mana_payment.rs"]
+mod mana_payment;
 
 use vizier_protocol::vizier::mtg::private::v2 as private;
 
 use super::super::{
-    WireError, decode_counter_kind_id, decode_object_id, decode_player, decode_reference,
-    decode_target, encode_counter_kind_id, encode_object_id, encode_player, encode_reference,
-    encode_target, required,
+    WireError, decode_component_id, decode_counter_kind_id, decode_object_id, decode_player,
+    decode_reference, decode_target, encode_component_id, encode_counter_kind_id, encode_object_id,
+    encode_player, encode_reference, encode_target, required,
 };
 use crate::state::{
     ConniveCounterInstruction, ConniveDiscardInstruction, CoordinatedLandSelectionInstruction,
@@ -33,8 +39,18 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
             EvaluationRequest::AttackingCopies(request) => {
                 private::evaluation_request::Kind::AttackingCopies(encode_attacking_copies(request))
             }
-            EvaluationRequest::LearnLesson(player) => {
-                private::evaluation_request::Kind::LearnLesson(encode_player(*player))
+            EvaluationRequest::OutsideCard(request) => {
+                private::evaluation_request::Kind::OutsideCard(private::EvaluationOutsideCard {
+                    player: Some(encode_player(request.player)),
+                    candidates: request
+                        .candidates
+                        .iter()
+                        .copied()
+                        .map(encode_component_id)
+                        .collect(),
+                    reveal: request.reveal,
+                    top_of_library: request.top_of_library,
+                })
             }
             EvaluationRequest::ObjectSelection(request) => object_selection::encode(request),
             EvaluationRequest::BoundedPlayerDraws(request) => {
@@ -51,6 +67,11 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
             EvaluationRequest::SimultaneousSacrifice(request) => {
                 private::evaluation_request::Kind::SimultaneousSacrifice(
                     simultaneous_sacrifice::encode(request),
+                )
+            }
+            EvaluationRequest::PlayersObjectSelection(request) => {
+                private::evaluation_request::Kind::PlayersObjectSelection(
+                    players_selection::encode(request),
                 )
             }
             EvaluationRequest::PublicLibraryPiles(request) => {
@@ -107,12 +128,8 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                     },
                 )
             }
-            EvaluationRequest::Waterbend(request) => {
-                private::evaluation_request::Kind::Waterbend(private::EvaluationWaterbend {
-                    player: Some(encode_player(request.player)),
-                    cost: request.cost,
-                    discard_count: u32::from(request.discard_count),
-                })
+            EvaluationRequest::ManaPayment(request) => {
+                private::evaluation_request::Kind::ManaPayment(mana_payment::encode(request))
             }
             EvaluationRequest::EntryDevour(request) => {
                 private::evaluation_request::Kind::EntryDevour(super::entry_devour::encode(request))
@@ -160,6 +177,11 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                         Some(crate::state::ExilePlayStage::ExileTop) => 1,
                         Some(crate::state::ExilePlayStage::PlayArrivals) => 2,
                     },
+                    offer: request.offer.map(|offer| private::EvaluationOfferCast {
+                        card_types: u32::from(offer.card_types),
+                        maximum_mana_value: offer.maximum_mana_value,
+                        terms: u32::try_from(offer.terms.code()).unwrap_or_default(),
+                    }),
                 })
             }
             EvaluationRequest::ResourcePayment(request) => {
@@ -355,42 +377,16 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
         private::evaluation_request::Kind::SimultaneousSacrifice(request) => {
             EvaluationRequest::SimultaneousSacrifice(simultaneous_sacrifice::decode(request)?)
         }
+        private::evaluation_request::Kind::PlayersObjectSelection(request) => {
+            EvaluationRequest::PlayersObjectSelection(players_selection::decode(request)?)
+        }
         private::evaluation_request::Kind::PublicLibraryPiles(request) => {
             EvaluationRequest::PublicLibraryPiles(crate::wire::library_piles::decode_request(
                 request,
             )?)
         }
         private::evaluation_request::Kind::CounterDistribution(request) => {
-            if request.total < 0
-                || request.candidates.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
-            {
-                return Err(super::invalid());
-            }
-            let candidates = request
-                .candidates
-                .into_iter()
-                .map(decode_object_id)
-                .collect::<Result<Vec<_>, _>>()?;
-            if candidates
-                .iter()
-                .collect::<std::collections::BTreeSet<_>>()
-                .len()
-                != candidates.len()
-            {
-                return Err(super::invalid());
-            }
-            EvaluationRequest::CounterDistribution(CounterDistributionInstruction {
-                chooser: decode_player(required(
-                    request.chooser,
-                    "evaluation.distribution.chooser",
-                )?),
-                counter: decode_counter_kind_id(
-                    request.counter,
-                    "evaluation.distribution.counter",
-                )?,
-                total: request.total,
-                candidates,
-            })
+            decode_counter_distribution(request)?
         }
         private::evaluation_request::Kind::Vote(request) => {
             EvaluationRequest::Vote(Box::new(crate::wire::voting::decode(request)?))
@@ -407,8 +403,19 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
                 limit: request.limit,
             })
         }
-        private::evaluation_request::Kind::LearnLesson(player) => {
-            EvaluationRequest::LearnLesson(decode_player(player))
+        private::evaluation_request::Kind::OutsideCard(request) => {
+            EvaluationRequest::OutsideCard(crate::state::OutsideCardInstruction {
+                player: decode_player(required(request.player, "evaluation.outside_card.player")?),
+                candidates: request
+                    .candidates
+                    .into_iter()
+                    .map(|candidate| {
+                        decode_component_id(Some(candidate), "evaluation.outside_card.candidate")
+                    })
+                    .collect::<Result<_, _>>()?,
+                reveal: request.reveal,
+                top_of_library: request.top_of_library,
+            })
         }
         private::evaluation_request::Kind::CounterPayment(request) => {
             if request.amount < 0 {
@@ -453,13 +460,8 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
                 add: request.add,
             })
         }
-        private::evaluation_request::Kind::Waterbend(request) => {
-            EvaluationRequest::Waterbend(crate::state::WaterbendInstruction {
-                player: decode_player(required(request.player, "evaluation.waterbend.player")?),
-                cost: request.cost,
-                discard_count: u16::try_from(request.discard_count)
-                    .map_err(|_| super::invalid())?,
-            })
+        private::evaluation_request::Kind::ManaPayment(request) => {
+            EvaluationRequest::ManaPayment(mana_payment::decode(request)?)
         }
         private::evaluation_request::Kind::EntryDevour(request) => {
             EvaluationRequest::EntryDevour(super::entry_devour::decode(request)?)
@@ -691,6 +693,40 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
             }
         }
     })
+}
+
+fn decode_counter_distribution(
+    request: private::EvaluationCounterDistribution,
+) -> Result<EvaluationRequest, WireError> {
+    if request.total < 0
+        || request.candidates.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
+    {
+        return Err(super::invalid());
+    }
+    let candidates = request
+        .candidates
+        .into_iter()
+        .map(decode_object_id)
+        .collect::<Result<Vec<_>, _>>()?;
+    if candidates
+        .iter()
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+        != candidates.len()
+    {
+        return Err(super::invalid());
+    }
+    Ok(EvaluationRequest::CounterDistribution(
+        CounterDistributionInstruction {
+            chooser: decode_player(required(
+                request.chooser,
+                "evaluation.distribution.chooser",
+            )?),
+            counter: decode_counter_kind_id(request.counter, "evaluation.distribution.counter")?,
+            total: request.total,
+            candidates,
+        },
+    ))
 }
 
 fn decode_bounded_player_draws(
@@ -1106,8 +1142,13 @@ fn decode_draw_cast(
         _ => return Err(super::invalid()),
     };
     if count == 0
-        || count > 1024
-        || drawn.len() > usize::from(count)
+        || count > vizier_rules::MAXIMUM_OFFERED_PLAYS
+        || drawn.len()
+            > usize::from(if request.offer.is_some() {
+                vizier_rules::MAXIMUM_OFFERED_PLAYS
+            } else {
+                count
+            })
         || drawn
             .iter()
             .copied()
@@ -1117,11 +1158,27 @@ fn decode_draw_cast(
         || selected.is_some_and(|id| !drawn.contains(&id))
         || (exile_play.is_some()
             && (request.copy_target.is_some() || request.convert_source.is_some()))
+        || (request.offer.is_some()
+            && (exile_play.is_some()
+                || request.copy_target.is_some()
+                || request.convert_source.is_some()))
     {
         return Err(super::invalid());
     }
+    let offer = request
+        .offer
+        .map(|offer| {
+            Ok::<_, WireError>(crate::state::OfferCast {
+                terms: vizier_rules::OfferTerms::from_code(i64::from(offer.terms))
+                    .ok_or_else(super::invalid)?,
+                card_types: u8::try_from(offer.card_types).map_err(|_| super::invalid())?,
+                maximum_mana_value: offer.maximum_mana_value,
+            })
+        })
+        .transpose()?;
     Ok(crate::state::DrawCastInstruction {
         exile_play,
+        offer,
         copy: match (request.copy_target, request.convert_source) {
             (None, None) => None,
             (Some(target), Some(source)) => Some(crate::state::CopyCastInstruction {

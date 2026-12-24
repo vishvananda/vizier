@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.spellseeker";
+case = "Each Spellseeker takes an instant or sorcery card of mana value two, not one of mana value three and not a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Spellseeker"];
+covers = ["603.6a", "701.23a", "701.20a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "47a785ed-8095-4685-8daa-02c4e2b0ffcd" as $card { owner = A; zone = hand; }
+  card oracle "47a785ed-8095-4685-8daa-02c4e2b0ffcd" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $three; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder; card oracle "8f968470-ce00-43a3-95f5-2e3fe987be19" as $sorcery; card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $instant; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = 1;
+}

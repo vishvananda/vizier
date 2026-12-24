@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.event_bodies.unpreventable_damage_still_runs_the_body";
+case = "Angel of Suffering mills twice that many cards for damage that can't be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-bodies"];
+covers = ["615.5", "615.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  card oracle "92380c57-0a92-48eb-b562-2be149b5792a" as $angel { owner = A; controller = A; zone = battlefield; }
+  card oracle "a6fc0b0c-9ba2-47f2-ab92-26fd20d0f86d" as $crack { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  B cast $crack targeting A;
+}

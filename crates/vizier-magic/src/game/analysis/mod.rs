@@ -34,6 +34,8 @@ pub use recipient_payment_root::{
     RecipientPaymentFacts, RecipientPaymentFactsSource, RecipientPaymentRoot,
 };
 #[cfg(test)]
+mod recipient_payment_departed_source_tests;
+#[cfg(test)]
 mod recipient_payment_prefix_tests;
 #[cfg(test)]
 mod recipient_phyrexian_payment_tests;
@@ -81,6 +83,7 @@ pub use semantic_draw_cast_source::SemanticDrawCastSource;
 use semantic_references::dungeon::draw_cast as semantic_draw_cast_source;
 mod semantic_discard_placement_choices;
 mod semantic_effect_copy_entry;
+mod semantic_entry_selection;
 mod semantic_history;
 mod semantic_incarnations;
 mod semantic_intrinsic_costs;
@@ -210,7 +213,8 @@ pub use semantic_references::{
 pub use semantic_references::{
     SemanticAssistManaWindows, SemanticBandHandle, SemanticClashCard, SemanticCombatDamageChoice,
     SemanticCombatDeclaration, SemanticCombatHandle, SemanticCombatState,
-    SemanticComponentChoiceOrigin, SemanticCounterAdjustmentProgress, SemanticDamageOrderOption,
+    SemanticComponentChoiceOrigin, SemanticConcealedProgress, SemanticConcealedReference,
+    SemanticCounterAdjustmentProgress, SemanticCounterOffer, SemanticDamageOrderOption,
     SemanticDamageOrderSubject, SemanticDecisionControl, SemanticDiscardPlacementOrigin,
     SemanticDrawReplacementAnswer, SemanticEffectManaOffer, SemanticEntryValue, SemanticHandCard,
     SemanticInherentAnnouncement, SemanticInspectedCard, SemanticLibraryCastSource,
@@ -227,13 +231,15 @@ pub use semantic_references::{
     SemanticPendingTextWord, SemanticPendingTriggerOrder, SemanticPendingTurnReplacement,
     SemanticPendingValueChoice, SemanticPendingVariables, SemanticPendingVoting,
     SemanticPriorDiscardPlacement, SemanticPriorObjectGroup, SemanticQueuedTrigger,
-    SemanticReferenceGraph, SemanticReferenceTarget, SemanticResolvingReference,
-    SemanticRevealedDrawCard, SemanticScalarPlayerIteration, SemanticScalarQueryObservation,
-    SemanticScenarioCard, SemanticSelectedManaSource, SemanticSnapshotHandle,
-    SemanticSnapshotIdentity, SemanticStackReferences, SemanticSuspendedManaAbility,
-    SemanticTargetChoicePurpose, SemanticTimeTravelProgress, SemanticTopology,
-    SemanticTriggeredManaSelection, SemanticTurnState, SemanticValueChoiceSubject,
-    SemanticVisibleHandCard, SemanticVotingPayoff, SemanticVotingSubject, VotingPayoffStage,
+    SemanticRecordedDamage, SemanticRecordedRecipient, SemanticRecordedTarget,
+    SemanticRecordedValue, SemanticReferenceGraph, SemanticReferenceTarget,
+    SemanticResolutionProgress, SemanticResolvingReference, SemanticRevealedDrawCard,
+    SemanticScalarPlayerIteration, SemanticScalarQueryObservation, SemanticScenarioCard,
+    SemanticSelectedManaSource, SemanticSnapshotHandle, SemanticSnapshotIdentity,
+    SemanticStackReferences, SemanticSuspendedManaAbility, SemanticTargetChoicePurpose,
+    SemanticTimeTravelProgress, SemanticTopology, SemanticTriggeredManaSelection,
+    SemanticTurnState, SemanticValueChoiceSubject, SemanticVisibleHandCard, SemanticVotingPayoff,
+    SemanticVotingSubject, VotingPayoffStage, perpetual_row_admitted,
 };
 pub use semantic_references::{
     SemanticCompletedSacrificeSlot, SemanticDungeonProgress, SemanticDungeonVisit,

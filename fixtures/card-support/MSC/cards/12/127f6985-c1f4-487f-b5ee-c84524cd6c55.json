@@ -6,8 +6,15 @@
     "114",
     "450"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.destroy-gain-life.invoke-indestructible",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.MSC.shuri-s-fabricator",
+    "set.MSC.shuri-s-fabricator-entered",
+    "set.MSC.shuri-s-fabricator-return"
+  ]
 }

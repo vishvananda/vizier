@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.eriette-s-whisper-none";
+case = "Eriette's Whisper with no creature target makes the opponent discard and creates no Role";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Eriette's Whisper"];
+covers = ["601.2c", "701.9a", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "27ca3201-a374-4a9d-b0ba-93b391f36844" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; target_group 2 = []; };
+  B choose for $card choice 0 = $h1;
+  B choose for $card choice 0 = $h2;
+}

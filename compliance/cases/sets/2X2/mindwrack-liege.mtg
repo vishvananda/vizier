@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.2X2.mindwrack-liege";
+case = "Mindwrack Liege pumps only other blue and red creatures of its controller and puts a blue and then a red creature card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Mindwrack Liege"];
+covers = ["613.4c", "602.2b", "107.4e", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, red: 4 };
+  mana B = {};
+  card oracle "c24b3135-5f23-461c-9e57-de747ca8978a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $tblue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $tred { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hbear { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $wiz;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ogre;
+}

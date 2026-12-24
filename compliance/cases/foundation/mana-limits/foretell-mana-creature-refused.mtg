@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_limits.foretell_mana_creature_refused";
+case = "Karfell Harbinger mana cannot cast a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-foretell-mana-creature-refused"];
+covers = ["106.6", "601.2h"];
+
+state {
+  card oracle "0507a9d2-cbad-4a7b-b888-fbd5ac1ed02f" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = A; zone = hand; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A activate $source ability printed 1;
+  checkpoint;
+  A cast $spell;
+}

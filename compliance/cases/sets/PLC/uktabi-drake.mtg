@@ -13,7 +13,9 @@ state {
   card "Uktabi Drake" as $attacker { owner = A; controller = A; zone = battlefield; }
   card "Uktabi Drake" as $source { owner = B; controller = B; zone = battlefield; }
   card "Aven Envoy" as $flyer { counters = {"+0/+1": 3}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana B = { green: 2, colorless: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Forest" as $b_forest_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
 }
 
 actions {

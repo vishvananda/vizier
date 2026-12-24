@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.effects.controlled_creature_damage_prevention";
+case = "Damage is prevented only for creatures controlled by the enchantment's controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "damage", "prevention", "static-ability"];
+covers = ["604.1", "611.3b", "615.1a"];
+
+state {
+  card oracle "2ae36d31-08b7-481a-bfa1-a5c65921dee0" as $sanctum { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $first { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $second { owner = B; zone = hand; }
+  mana B = { red: 2 };
+}
+actions {
+  B cast $first targeting $own;
+  B cast $second targeting $opposing;
+}

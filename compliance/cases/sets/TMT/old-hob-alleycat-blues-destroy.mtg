@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.old-hob-alleycat-blues-destroy";
+case = "Without protection the Mutant attacks with haste and is destroyed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Old Hob, Alleycat Blues"];
+covers = ["603.2", "603.7", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "e88b1520-aa9a-41ee-9036-4d4bebd1a0c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$created_token_1] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -6,8 +6,16 @@
     "37",
     "73"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.death_numeric.sacrifice"
+  ],
+  "set_cases": [
+    "set.OTC.bounty-board",
+    "set.OTC.bounty-board-own",
+    "set.OTC.bounty-board-tapped",
+    "set.OTC.bounty-board-unmarked"
+  ]
 }

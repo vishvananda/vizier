@@ -59,6 +59,17 @@ fn encode_standard_event(value: &MagicEventKind) -> wire::magic_event_kind::Kind
             player: Some(super::encode_player(*player)),
             count: *count,
         }),
+        MagicEventKind::KeywordActionPerformed {
+            game,
+            player,
+            action,
+            amount,
+        } => Kind::KeywordActionPerformed(wire::KeywordActionPerformed {
+            game: Some(super::encode_game_id(*game)),
+            player: Some(super::encode_player(*player)),
+            action: u32::from(action.tag()),
+            amount: *amount,
+        }),
         MagicEventKind::Surveilled {
             game,
             player,
@@ -313,11 +324,13 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
             kind,
             before,
             after,
+            by,
         } => Kind::ObjectCounterChanged(wire::ObjectCounterChanged {
             object: Some(encode_object_id(*object)),
             kind: Some(encode_counter_kind_id(*kind)),
             before: before.get(),
             after: after.get(),
+            by: by.map(encode_player),
         }),
         MagicEventKind::PermanentChanged {
             object,
@@ -370,6 +383,7 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
         | MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::RoomDoorsUnlocked { .. }
         | MagicEventKind::OpeningHandChanged { .. }
@@ -812,6 +826,7 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
         MagicEventKind::EvidenceCollected { .. }
         | MagicEventKind::CardsLookedAt { .. }
         | MagicEventKind::Surveilled { .. }
+        | MagicEventKind::KeywordActionPerformed { .. }
         | MagicEventKind::RoomFullyUnlocked { .. }
         | MagicEventKind::RoomDoorsUnlocked { .. }
         | MagicEventKind::RegionShuffled(_)

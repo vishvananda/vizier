@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AKH.destined";
+case = "Destined gives plus one and indestructible, then Lead from the graveyard makes every able creature block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Destined // Lead"];
+covers = ["702.127a", "702.12b", "509.1c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "7ebde396-6672-491a-a6ce-1de49b12379b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84c30e7-2ea8-43ff-9356-1f907558cfd9" as $turtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tapped { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$attacker]; };
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  A attack [$attacker] at B hold;
+  A pass priority; B pass priority;
+  B block [$wurm -> $attacker, $turtle -> $attacker];
+  A assign combat_damage from $attacker = [$wurm: 2, $turtle: 1];
+}

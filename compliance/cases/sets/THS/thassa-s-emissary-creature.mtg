@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THS.thassa-s-emissary-creature";
+case = "As a creature it draws one card when it hits a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Thassa's Emissary"];
+covers = ["603.2", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "fcb97d06-e0b8-4a13-ab7c-1304ccb7ace2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A attack [$card] at B;
+}

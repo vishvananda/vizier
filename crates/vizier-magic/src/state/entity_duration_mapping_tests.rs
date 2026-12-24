@@ -35,6 +35,13 @@ fn durations(game: u8, flow: u8, turn: u64, object: u8, time: u16, event: u32) -
         },
         Duration::UntilEvent(event),
         Duration::Uses(3.into()),
+        Duration::WhileSourceControlled(object),
+        Duration::DuringNextTurn {
+            game,
+            flow,
+            player: PlayerId(2),
+            created_during: turn,
+        },
     ]
 }
 
@@ -83,6 +90,8 @@ fn duration_mapping_rejects_missing_bindings_without_fabricating_history() {
             | Duration::ForecastReveal { .. }
             | Duration::UntilControllerUntap(_)
             | Duration::WhileSource(_)
+            | Duration::WhileSourceControlled(_)
+            | Duration::DuringNextTurn { .. }
             | Duration::MiracleReveal { .. }
             | Duration::WhileSourceRemainsTapped { .. }
             | Duration::UntilEvent(_) => assert!(mapped.is_err()),

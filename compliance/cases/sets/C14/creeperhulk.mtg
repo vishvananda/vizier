@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C14.creeperhulk";
+case = "Creeperhulk gives a creature base 5/5 and trample, and both trample over their blockers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Creeperhulk"];
+covers = ["602.2b", "613.4b", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 }; mana B = {};
+  card oracle "c6423251-759a-48f1-a9ae-b49b98172c08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $pet;
+  A attack [$card, $pet] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $pet];
+  A assign combat_damage from $card = [$b1: 2, B: 3];
+  A assign combat_damage from $pet = [$b2: 2, B: 4];
+}

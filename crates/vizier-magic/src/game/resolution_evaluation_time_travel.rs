@@ -22,9 +22,9 @@ fn request(
             EvaluationRequest::CloakSubset(..)
             | EvaluationRequest::Vote(..)
             | EvaluationRequest::AttackingCopies(..)
-            | EvaluationRequest::LearnLesson(..)
+            | EvaluationRequest::OutsideCard(..)
             | EvaluationRequest::Clash(..)
-            | EvaluationRequest::Waterbend(..)
+            | EvaluationRequest::ManaPayment(..)
             | EvaluationRequest::CounterPayment(..)
             | EvaluationRequest::AdjustExistingCounters(_)
             | EvaluationRequest::EntryDevour(..)
@@ -42,6 +42,7 @@ fn request(
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
+            | EvaluationRequest::PlayersObjectSelection(_)
             | EvaluationRequest::Draw(..)
             | EvaluationRequest::MiracleReveal { .. }
             | EvaluationRequest::DrawCast(..)
@@ -84,11 +85,19 @@ pub(in crate::game) fn recover(
     {
         return Err(EngineFault::ProgramEvaluation);
     }
+    let (program, _) = engine
+        .pack
+        .verified_program(retained.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let first_batch = 4 + u32::try_from(vizier_content_magic::time_travel::controller_prefix(
+        program,
+    ))
+    .map_err(|_| EngineFault::InvalidInFlightCursor)?;
     let repetition = retained
         .continuation
         .cursor
         .root_next
-        .checked_sub(4)
+        .checked_sub(first_batch)
         .and_then(|n| u16::try_from(n).ok())
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let progress = SemanticTimeTravelProgress {
@@ -138,6 +147,8 @@ pub(in crate::game) fn recover(
             | EvaluatedProposal::Damage { .. }
             | EvaluatedProposal::DamageBatch { .. }
             | EvaluatedProposal::Draw { .. }
+            | EvaluatedProposal::LifeChange { .. }
+            | EvaluatedProposal::CreateToken(_)
             | EvaluatedProposal::ZoneMove(_)
             | EvaluatedProposal::ZoneMoveBatch { .. } => None,
         });
@@ -200,7 +211,28 @@ fn start(
         vizier_content_magic::CounterKind::Time.runtime_tag(),
     ));
     evaluation.continuation.registers.values[3] = Some(EvaluationValue::Int(1));
-    evaluation.continuation.cursor.root_next = 3 + u32::from(progress.repetition);
+    let prefix = vizier_content_magic::time_travel::controller_prefix(program);
+    // The resumed cursor skips the controller capture, so record it here.
+    if prefix == 1
+        && let Some(Operation::Capture { capture_tag, value }) = program.operations.first()
+    {
+        let controller = evaluation
+            .continuation
+            .registers
+            .values
+            .get(usize::from(value.index))
+            .cloned()
+            .flatten()
+            .ok_or(EngineFault::InvalidInFlightCursor)?;
+        evaluation
+            .continuation
+            .state
+            .captures
+            .insert(*capture_tag, controller);
+    }
+    evaluation.continuation.cursor.root_next = u32::try_from(prefix + 3)
+        .map_err(|_| EngineFault::InvalidInFlightCursor)?
+        + u32::from(progress.repetition);
     Ok(evaluation)
 }
 
@@ -266,9 +298,14 @@ fn normalize(engine: &MagicEngine, evaluation: &mut ProgramEvaluation) -> Result
                 | Operation::Query { .. }
                 | Operation::ResolveRegion { .. }
                 | Operation::Select { .. }
+                | Operation::SelectMatching { .. }
+                | Operation::SelectEntering { .. }
+                | Operation::CountMoves { .. }
+                | Operation::AggregateObjects { .. }
                 | Operation::ValidateTarget { .. }
                 | Operation::CalculateCost { .. }
                 | Operation::PayCost { .. }
+                | Operation::ChooseOutsideCard { .. }
                 | Operation::Choose { .. }
                 | Operation::Capture { .. }
                 | Operation::CheckedSubtractFloorZero { .. }
@@ -277,6 +314,7 @@ fn normalize(engine: &MagicEngine, evaluation: &mut ProgramEvaluation) -> Result
                 | Operation::CompareInt { .. }
                 | Operation::CheckedDivide { .. }
                 | Operation::CheckedNegate { .. }
+                | Operation::IntegerFunction { .. }
                 | Operation::CheckedMultiply { .. }
                 | Operation::AsTarget { .. }
                 | Operation::ProposeEvent { .. }
@@ -286,6 +324,13 @@ fn normalize(engine: &MagicEngine, evaluation: &mut ProgramEvaluation) -> Result
                 | Operation::NativeCall { .. }
                 | Operation::ApplyAction { .. }
                 | Operation::EmitContribution { .. }
+                | Operation::EmitSpellCostAdjustment { .. }
+                | Operation::ChangeSpell { .. }
+                | Operation::EmitPlayPermission { .. }
+                | Operation::EmitProtection { .. }
+                | Operation::EmitProhibition { .. }
+                | Operation::EmitGraveyardExile { .. }
+                | Operation::EmitDamageRule { .. }
                 | Operation::EmitRestriction { .. }
                 | Operation::Simultaneous { .. }
                 | Operation::Return
@@ -360,9 +405,14 @@ fn block_work(ruleset: &vizier_rules::Ruleset, operations: &[Operation]) -> Opti
             | Operation::Query { .. }
             | Operation::ResolveRegion { .. }
             | Operation::Select { .. }
+            | Operation::SelectMatching { .. }
+            | Operation::SelectEntering { .. }
+            | Operation::CountMoves { .. }
+            | Operation::AggregateObjects { .. }
             | Operation::ValidateTarget { .. }
             | Operation::CalculateCost { .. }
             | Operation::PayCost { .. }
+            | Operation::ChooseOutsideCard { .. }
             | Operation::Choose { .. }
             | Operation::Capture { .. }
             | Operation::CheckedSubtractFloorZero { .. }
@@ -371,6 +421,7 @@ fn block_work(ruleset: &vizier_rules::Ruleset, operations: &[Operation]) -> Opti
             | Operation::CompareInt { .. }
             | Operation::CheckedDivide { .. }
             | Operation::CheckedNegate { .. }
+            | Operation::IntegerFunction { .. }
             | Operation::CheckedMultiply { .. }
             | Operation::AsTarget { .. }
             | Operation::ProposeEvent { .. }
@@ -380,6 +431,13 @@ fn block_work(ruleset: &vizier_rules::Ruleset, operations: &[Operation]) -> Opti
             | Operation::NativeCall { .. }
             | Operation::ApplyAction { .. }
             | Operation::EmitContribution { .. }
+            | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::ChangeSpell { .. }
+            | Operation::EmitPlayPermission { .. }
+            | Operation::EmitProtection { .. }
+            | Operation::EmitProhibition { .. }
+            | Operation::EmitGraveyardExile { .. }
+            | Operation::EmitDamageRule { .. }
             | Operation::EmitRestriction { .. }
             | Operation::Return
             | Operation::Fail { .. } => 0,

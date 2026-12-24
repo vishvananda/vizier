@@ -1,17 +1,8 @@
 //! Bloodthirst is an entry replacement, never an enters-the-battlefield trigger.
-use crate::{AbilityAst, EffectSpec};
 use vizier_rules::{
     ActionKind, Capability, IntegerComparison, Operation, Program, ProgramKind, QueryKind,
     Register, ValueType,
 };
-
-pub(super) fn bloodthirst(amount: Option<u32>) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Bloodthirst(amount)),
-        "keyword.bloodthirst",
-        "bloodthirst.entry_counters",
-    )
-}
 
 pub(super) fn program(amount: Option<u32>) -> Program {
     let incoming = Register::new(0, ValueType::Target);

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.AFR.lightfoot-rogue-twenty";
+case = "A die result of 20 gives +3/+0, first strike and deathtouch: the 5/1 kills a 1/6 blocker before it deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Lightfoot Rogue"];
+seed = 232;
+covers = ["508.1m", "706.3", "702.2b", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "8a825e4c-4a87-4b8d-84f7-3e50b896d7cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $card];
+}

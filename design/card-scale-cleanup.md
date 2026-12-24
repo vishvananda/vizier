@@ -1731,13 +1731,33 @@ Acceptance:
 
 ### C7. Prove 10,000-card capacity and parallel onboarding
 
-Progress: complete. The checked release fixture builds 10,000 definitions
-across 20 supported semantic families, measures each cardpack stage, and stays
-within the recorded size, memory, timing, and lookup budgets. Derived indexes
-removed the three runtime catalog scans found by the audit. A four-branch drill
-adds 100 worker-owned cards, produces the same tree in either merge
-order, and performs one publication refresh. See the
-[capacity results](card-build-validation-optimization.md#capacity-proof).
+The 2026-12-15 [release gate](../scripts/check-cardpack-capacity.sh)
+builds 10,000 distinct definitions across 20 supported semantic families.
+It parses every source with the bundled Oracle Grammar and checks 100,000
+indexed lookups. The [capacity policy](../policy/cardpack-capacity.json)
+retains the 8 MiB pack limit. Cardpack v106 stores equal syntax and mechanic
+sets once, reducing the fixture from 8,418,168 to 8,239,668 bytes with the
+same catalog hash.
+
+Two release runs with Oracle Grammar 0.22.3 measured the following costs.
+Stage times use thread CPU. RSS is sampled after the lookup stage.
+
+| Measure | First run | Second run | Limit |
+| --- | ---: | ---: | ---: |
+| Live source compilation | 87.077 s | 88.655 s | 110 s |
+| Independent card evidence | 1.652 s | 1.606 s | 2.1 s |
+| Process RSS | 638,828 KiB | 638,588 KiB | 768 MiB |
+
+The previous matcher budgets allowed 2 s for compilation, 1.5 s for
+evidence and 256 MiB for the process. A separate cold-load probe grew
+from 23,192 to 424,388 KiB before the first card. The new limits include
+grammar loading and attribution. Link, codec, validation and lookup
+budgets are unchanged. Use these limits to detect growth while measuring
+compiler and runtime performance separately.
+
+Derived indexes removed the three runtime catalog scans found by the audit.
+A four-branch drill added 100 worker-owned cards, produced the same tree in
+either merge order and performed one publication refresh.
 
 Add a deterministic capacity fixture containing at least 10,000 definitions
 and representative abilities, references, tokens, and registries. Measure

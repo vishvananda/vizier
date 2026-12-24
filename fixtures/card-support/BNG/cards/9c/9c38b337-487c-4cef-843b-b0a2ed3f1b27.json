@@ -5,8 +5,16 @@
   "collector_numbers": [
     "83"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.BNG.shrike-harpy",
+    "set.BNG.shrike-harpy-flying-air",
+    "set.BNG.shrike-harpy-flying-ground",
+    "set.BNG.shrike-harpy-paid"
+  ]
 }

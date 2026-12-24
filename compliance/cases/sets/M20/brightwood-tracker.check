@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$four.zone = A.hand;
+$five.zone = A.hand;
+$six.zone = A.library;
+$one.zone = A.library;
+$two.zone = A.library;
+$three.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

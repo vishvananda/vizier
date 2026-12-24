@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.targets3.x_any_targets";
+case = "X any targets take damage each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "targets3", "sorcery", "any-target", "x-count"];
+covers = ["115.4", "601.2b", "601.2c"];
+
+state {
+  card oracle "0ba1837b-67a1-40d1-b617-8c94834d02ba" as $blast { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 3, colorless: 2 };
+}
+
+actions {
+  A cast $blast choosing { target_group 1 = [B, $bears]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+}

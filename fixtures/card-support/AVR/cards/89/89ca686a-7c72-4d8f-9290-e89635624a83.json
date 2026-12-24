@@ -5,8 +5,22 @@
   "collector_numbers": [
     "226"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.mana_limits.rider_counter_condition",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.LCI.cavern-of-souls",
+    "set.LCI.cavern-of-souls-bear",
+    "set.LCI.cavern-of-souls-black",
+    "set.LCI.cavern-of-souls-blue",
+    "set.LCI.cavern-of-souls-colorless",
+    "set.LCI.cavern-of-souls-goblin",
+    "set.LCI.cavern-of-souls-green",
+    "set.LCI.cavern-of-souls-kindred",
+    "set.LCI.cavern-of-souls-red",
+    "set.LCI.cavern-of-souls-wrong-type"
+  ]
 }

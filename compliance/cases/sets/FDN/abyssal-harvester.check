@@ -1,0 +1,15 @@
+legal;
+$bear.zone = exile;
+$ogre1.zone = exile;
+$ogre2.zone = exile;
+$card.tapped = true;
+$second.tapped = true;
+$theirs.tapped = true;
+$pang.zone = battlefield;
+$created_token_1.name = "Gray Ogre";
+$created_token_2.name = "Gray Ogre";
+$created_token_1.subtypes = ["Nightmare", "Ogre"];
+$created_token_2.subtypes = ["Nightmare", "Ogre"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+battlefield.objects = [$card, $second, $theirs, $pang, $created_token_1, $created_token_2];

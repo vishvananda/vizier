@@ -76,7 +76,7 @@ impl InFlightAction {
             return Err(EngineFault::InvalidInFlightCursor);
         }
         self.validate_replacement_history_stage()?;
-        if self.resume_hash != self.calculate_hash() {
+        if hashed && self.resume_hash != self.calculate_hash() {
             return Err(EngineFault::InFlightResumeHashMismatch);
         }
         Ok(())

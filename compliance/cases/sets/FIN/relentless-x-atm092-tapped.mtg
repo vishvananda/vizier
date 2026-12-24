@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.relentless-x-atm092-tapped";
+case = "X-ATM092 returns from the graveyard tapped with one finality counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Relentless X-ATM092"];
+covers = ["602.2b", "113.6k", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "50994df7-300d-4e30-897a-0974dc0820ee" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

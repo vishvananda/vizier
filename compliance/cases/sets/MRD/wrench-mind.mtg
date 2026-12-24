@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MRD.wrench-mind";
+case = "The player discards one artifact card for the first Wrench Mind and, with no artifact left, two cards for the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Wrench Mind"];
+covers = ["701.9a", "118.12a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4 };
+  mana B = {};
+  card oracle "484eeb13-fe74-45fe-b089-7beec87cfcdb" as $card { owner = A; zone = hand; }
+  card oracle "484eeb13-fe74-45fe-b089-7beec87cfcdb" as $card2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $h2 { owner = B; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $art;
+  A cast $card2 targeting B;
+  B choose for $card2 choice 0 = false;
+  B choose for $card2 choice 0 = $h1;
+  B choose for $card2 choice 0 = $h2;
+}

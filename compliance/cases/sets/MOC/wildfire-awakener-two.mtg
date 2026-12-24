@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.wildfire-awakener-two";
+case = "Wildfire Awakener cast with X two by convoke creates two red Elementals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Wildfire Awakener"];
+covers = ["702.51a", "603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "d22196b5-b111-45ce-ae51-a06ca02533b6" as $card { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

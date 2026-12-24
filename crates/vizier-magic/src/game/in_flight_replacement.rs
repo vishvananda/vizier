@@ -76,7 +76,7 @@ impl InFlightAction {
         let evaluated_payment = matches!(self.stage, InFlightStage::Payment(_))
             && matches!(
                 prior_request,
-                Some(EvaluationRequest::Waterbend(_) | EvaluationRequest::CounterPayment(_))
+                Some(EvaluationRequest::ManaPayment(_) | EvaluationRequest::CounterPayment(_))
             );
         let later_tax_mode = matches!(prior_request, Some(EvaluationRequest::CounterPayment(_)))
             && self.evaluation.as_ref().is_some_and(|prior| {
@@ -145,13 +145,23 @@ impl InFlightAction {
                     expected == evaluation
                 })
         );
+        // A spell that waits at a held discard asks the next owner too.
+        let held_discard_placement = evaluation.awaits_discard_placement
+            && matches!(stage, InFlightStage::DiscardPlacementChoice { .. });
+        // A spell that puts cards into play asks its next entry question too.
+        let asks_entry = matches!(
+            evaluation.requests.front(),
+            Some(EvaluationRequest::EntryInteger(_))
+        );
         if (!later_tax_mode && self
             .evaluation
             .as_ref()
             .is_none_or(|value| value.program != evaluation.program))
             || !(matches!(self.subject, InFlightSubject::ResolutionAbility(_))
                 || matches!(self.subject, InFlightSubject::ResolutionSpell(_))
-                    && revealed_discard_placement)
+                    && (revealed_discard_placement
+                        || held_discard_placement
+                        || effect_entry && asks_entry))
             || !match &stage {
                 InFlightStage::Targets { .. } => matches!(
                     evaluation.requests.front(),
@@ -193,7 +203,7 @@ impl InFlightAction {
                 ),
                 InFlightStage::Payment(_) => matches!(
                     evaluation.requests.front(),
-                    Some(EvaluationRequest::Waterbend(_) | EvaluationRequest::CounterPayment(_))
+                    Some(EvaluationRequest::ManaPayment(_) | EvaluationRequest::CounterPayment(_))
                 ),
                 InFlightStage::DiscardPlacementChoice { .. } => evaluation.requests.is_empty(),
                 InFlightStage::ValueChoice { .. } => matches!(
@@ -207,9 +217,8 @@ impl InFlightAction {
                 ),
                 InFlightStage::ObjectChoice { .. } => {
                     evaluation.requests.is_empty()
-                        || (effect_entry
-                            && !evaluation.entry_copy_answers.is_empty()
-                            && matches!(evaluation.requests.front(), Some(EvaluationRequest::EntryInteger(_))))
+                        // An entry copy can follow any choice that led to the entry.
+                        || asks_entry
                         || matches!(
                             evaluation.requests.front(),
                             Some(
@@ -228,6 +237,10 @@ impl InFlightAction {
                                     exile_play: Some(crate::state::ExilePlayStage::PlayArrivals),
                                     selected: None,
                                     ..
+                                } | crate::state::DrawCastInstruction {
+                                    offer: Some(_),
+                                    selected: None,
+                                    ..
                                 }
                             ))
                         )
@@ -240,6 +253,7 @@ impl InFlightAction {
                         Some(
                             crate::state::EvaluationRequest::Scry(_)
                                 | crate::state::EvaluationRequest::SimultaneousSacrifice(_)
+                                | crate::state::EvaluationRequest::PlayersObjectSelection(_)
                                 | crate::state::EvaluationRequest::ResourcePayment(
                                     crate::state::ResourcePaymentInstruction {
                                         resource: vizier_rules::ResourcePaymentKind::SacrificeArtifactCreatureAndLand,
@@ -500,6 +514,19 @@ impl InFlightAction {
 
     #[doc(hidden)]
     pub fn select_object_group(&mut self, objects: Vec<ObjectId>) -> Result<(), EngineFault> {
+        if self.try_select_object_group(objects)? {
+            Ok(())
+        } else {
+            Err(EngineFault::InvalidInFlightCursor)
+        }
+    }
+
+    /// A well-formed choice can receive an illegal answer. Rejecting it must
+    /// preserve the pending request for a subsequent legal command.
+    pub(super) fn try_select_object_group(
+        &mut self,
+        objects: Vec<ObjectId>,
+    ) -> Result<bool, EngineFault> {
         let InFlightStage::ObjectGroupChoice {
             source,
             kind,
@@ -521,7 +548,7 @@ impl InFlightAction {
             |object| Ok::<_, EngineFault>(candidates.contains(object)),
         )?;
         if !valid {
-            return Err(EngineFault::InvalidInFlightCursor);
+            return Ok(false);
         }
         self.object_group_selections.push(ObjectGroupSelection {
             choice: ObjectGroupChoiceSpec {
@@ -535,7 +562,7 @@ impl InFlightAction {
             objects,
         });
         self.refresh_hash();
-        Ok(())
+        Ok(true)
     }
 
     pub(crate) fn continue_object_group_choice(

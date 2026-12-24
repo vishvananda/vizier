@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.distinct_values.copy_has_the_name";
+case = "A Clone that copied Grizzly Bears shares its name, whoever controls the other one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values", "persistence:distinct-values-copy-has-the-name"];
+covers = ["201.2a", "707.2", "608.2h"];
+
+state {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+  card oracle "a1e46cc7-47da-4165-8c6b-f1cd2aa79aa5" as $decay { owner = A; zone = hand; }
+  mana A = { blue: 1, black: 1, colorless: 4 };
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $bears;
+  A cast $decay targeting $clone hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

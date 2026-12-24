@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.undercity-dire-rat";
+case = "Undercity Dire Rat makes one Treasure when it dies and none when another creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Undercity Dire Rat"];
+covers = ["603.6c", "111.10a", "700.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "f09811d0-c5da-4061-aaa7-835ccee3b05a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $bear;
+  A pass priority;
+  B cast $s2 targeting $card;
+  A pass priority;
+  B pass priority;
+}

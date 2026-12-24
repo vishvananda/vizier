@@ -9,7 +9,9 @@ covers = ["120.3e", "400.7", "603.4", "608.2c"];
 
 
 state {
-  mana A = { black: 2, colorless: 1 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Krovikan Vampire" as $observer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Crimson Kobolds" as $early { owner = B; controller = B; zone = battlefield; }
   card "Valiant Guard" as $late { owner = B; controller = B; zone = battlefield; }

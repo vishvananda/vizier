@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.library_looks.reorder_every_wizard";
+case = "Information Dealer counts Wizards of each player and reorders that many cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["library", "hidden-zone", "boundary:recipient-root-order", "persistence:library-looks-reorder-every-wizard"];
+covers = ["401.2", "602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "52d10e81-c8ae-44bb-bb83-f4fe737f30d7" as $dealer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1cf3126e-fbac-4245-beba-3d4eedda24bf" as $opposing { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;
+    card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $first;
+  }
+}
+
+actions {
+  A activate $dealer ability printed 1;
+  checkpoint;
+  A choose for $dealer choice 0 = $second;
+}

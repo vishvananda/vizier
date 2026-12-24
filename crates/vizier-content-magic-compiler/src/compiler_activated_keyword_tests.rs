@@ -1,6 +1,6 @@
 use crate::{
-    EffectDuration, EffectRecipient, EffectSpec, GrantedKeyword, ManaColor, NumberExpr,
-    PermanentType, StaticOperation, TargetSpecPredicate, compile_json_line, default_ruleset,
+    GrantedKeyword, ManaColor, PermanentType, TargetSpecPredicate, compile_json_line,
+    default_ruleset,
 };
 
 pub(crate) const ICE_ACTIVATED_SOURCES: [&str; 4] = [
@@ -15,64 +15,49 @@ pub(crate) fn assert_targeted_keyword_and_combined_self_effect_clauses() {
     let ruleset = default_ruleset().expect("ruleset");
     let [bow, glider, ranger, lemure] = ICE_ACTIVATED_SOURCES
         .map(|source| compile_json_line(source, &ruleset).expect("ICE activated clause"));
-    assert!(matches!(
-        bow.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::GrantKeyword {
-            keyword: GrantedKeyword::FirstStrike,
-            recipient: EffectRecipient::Target,
-        }]
-    ));
+    // Node lowering: the target gains first strike.
     assert_eq!(
-        bow.abilities[0].spec.duration,
-        Some(EffectDuration::UntilEndOfTurn)
+        bow.abilities[0].spec.targets[0].predicate,
+        TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
     );
+    assert_eq!(bow.abilities[0].keywords, [GrantedKeyword::FirstStrike]);
     assert_eq!(
         glider.abilities[0].spec.targets[0].predicate,
-        TargetSpecPredicate::CreaturePowerAtMost(3)
+        crate::oracle_node::bindings_tests::creature_with_power_at_most(3)
     );
-    assert!(matches!(
-        glider.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::GrantKeyword {
-            keyword: GrantedKeyword::Flying,
-            recipient: EffectRecipient::Target,
-        }]
-    ));
-    assert!(matches!(
+    assert_eq!(glider.abilities[0].keywords, [GrantedKeyword::Flying]);
+    let creature = vizier_rules::ObjectPredicate::CardTypes(PermanentType::Creature.runtime_bit());
+    assert_eq!(
         ranger.abilities[0].spec.targets[0].predicate,
-        TargetSpecPredicate::PermanentCharacteristics {
-            ref required_types,
-            ref required_colors,
-            ..
-        } if required_types == &[PermanentType::Creature]
-            && required_colors == &[ManaColor::Green]
-    ));
+        TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: vizier_rules::ObjectPredicate::All(vec![
+                creature.clone(),
+                vizier_rules::ObjectPredicate::Colors(ManaColor::Green.runtime_bit()),
+            ]),
+            inputs: vec![],
+        }
+    );
     let original_hash = ranger.abilities[0].evidence_hash();
     let mut unrestricted = ranger.abilities[0].clone();
-    let TargetSpecPredicate::PermanentCharacteristics {
-        required_colors, ..
-    } = &mut unrestricted.spec.targets[0].predicate
-    else {
-        panic!("required-color target")
+    unrestricted.spec.targets[0].predicate = TargetSpecPredicate::ObjectMatching {
+        domain: vizier_content_magic::TargetObjectDomain::Permanent,
+        predicate: creature,
+        inputs: vec![],
     };
-    required_colors.clear();
     assert_ne!(original_hash, unrestricted.evidence_hash());
-    assert!(matches!(
-        lemure.abilities[0].spec.effects.as_slice(),
-        [
-            EffectSpec::Pump {
-                power: NumberExpr::Constant(-1),
-                toughness: NumberExpr::Constant(0),
-                recipient: EffectRecipient::Source,
-            },
-            EffectSpec::GrantKeyword {
-                keyword: GrantedKeyword::Flying,
-                recipient: EffectRecipient::Source,
-            },
-        ]
-    ));
+    // Node lowering: one effect on the source changes it and grants flying.
+    assert_eq!(lemure.abilities[0].keywords, [GrantedKeyword::Flying]);
     assert_eq!(
-        lemure.abilities[0].spec.duration,
-        Some(EffectDuration::UntilEndOfTurn)
+        crate::compiler_drk_capability_tests::steps(&lemure.abilities[0]),
+        [
+            crate::compiler_drk_capability_tests::Step::Int(-1),
+            crate::compiler_drk_capability_tests::Step::Int(0),
+            crate::compiler_drk_capability_tests::Step::Int(GrantedKeyword::Flying.runtime_tag()),
+            crate::compiler_drk_capability_tests::Step::Action(
+                vizier_rules::ActionKind::CreateContinuousEffect
+            ),
+        ]
     );
     assert_targeted_keyword_grants_bind_to_the_target();
     assert_targeted_keyword_removal_and_wall_restriction();
@@ -96,11 +81,11 @@ fn assert_targeted_keyword_grants_bind_to_the_target() {
         })
         .to_string();
         let card = compile_json_line(&source, &ruleset).expect("registered keyword grant");
-        assert!(matches!(
-            card.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::GrantKeyword { keyword, recipient: EffectRecipient::Target }]
-                if *keyword == expected
-        ));
+        assert_eq!(
+            card.abilities[0].spec.targets[0].predicate,
+            TargetSpecPredicate::PermanentTypes(vec![PermanentType::Creature])
+        );
+        assert_eq!(card.abilities[0].keywords, [expected]);
     }
 }
 
@@ -111,48 +96,38 @@ pub(crate) fn assert_targeted_keyword_removal_and_wall_restriction() {
         &ruleset,
     )
     .expect("keyword removal");
-    let removal = hag
-        .abilities
-        .iter()
-        .find(|ability| ability.mechanic_id == "continuous.remove_keyword_until_end_of_turn")
-        .expect("keyword-removal ability");
-    assert_eq!(
-        removal.spec.effects,
-        vec![EffectSpec::RemoveKeyword {
-            keyword: GrantedKeyword::Forestwalk,
-            recipient: EffectRecipient::Target,
-        }]
-    );
-    assert_eq!(
+    let removal = &hag.abilities[0];
+    assert!(
         removal
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(StaticOperation::RemoveCapturedKeywordFromTarget {
-            target_capture: 0,
-            keyword_capture: 1,
-        })]
+            .referenced_keywords()
+            .any(|keyword| keyword == GrantedKeyword::Forestwalk)
     );
+    assert!(removal.continuous_programs.iter().any(|program| {
+        program.operations.iter().any(|op| {
+            matches!(
+                op,
+                vizier_rules::Operation::EmitContribution {
+                    kind: vizier_rules::ContributionKind::RemoveKeyword,
+                    ..
+                }
+            )
+        })
+    }));
 
-    let tower = compile_json_line(
+    let tower = crate::compiler::compile_oracle_fixture(
         r#"{"oracle_id":"00000000-0000-4000-8000-000000000903","name":"Generic Tower","layout":"normal","mana_cost":"{3}","type_line":"Artifact","oracle_text":"{T}: Target creature can't be blocked by Walls this turn."}"#,
         &ruleset,
     )
     .expect("wall-blocking restriction");
     let restriction = &tower.abilities[0];
-    assert_eq!(
-        restriction.spec.effects,
-        vec![EffectSpec::WallEvasionUntilEndOfTurn]
-    );
-    assert_eq!(
-        restriction
-            .continuous_programs
-            .iter()
-            .map(crate::decode_static_operation)
-            .collect::<Vec<_>>(),
-        [Ok(StaticOperation::CantBeBlockedByWallsForTarget {
-            target_capture: 0,
-        })]
-    );
+    assert!(restriction.continuous_programs.iter().any(|program| {
+        program.operations.iter().any(|op| {
+            matches!(op,
+                vizier_rules::Operation::EmitRestriction {
+                    kind: vizier_rules::RestrictionKind::CantBeBlockedByWalls,
+                    inputs,
+                } if inputs.is_empty()
+            )
+        })
+    }));
 }

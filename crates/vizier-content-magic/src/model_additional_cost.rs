@@ -1,16 +1,104 @@
 //! Typed additional payment costs shared by casting and activation.
 use super::{CardTypeId, ManaColor, NumberExpr, PermanentType, SubtypeId, TargetPredicate};
 
+/// How many times a counted cost takes its one object or counter. The payer
+/// announces the number as X (rules 107.3a and 601.2b), so one decision, one
+/// payment and one record serve every amount.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CostAmount {
+    /// The X that the text prints.
+    ChosenX,
+    /// Every object that the cost accepts, or every counter.
+    All,
+    /// Half the payer's life total, rounded up.
+    HalfLife,
+    /// The payer chooses at least `least` and at most `most`.
+    Chosen { least: u16, most: Option<u16> },
+    /// "You may": the payer takes the part as printed once, or not at all.
+    Optional,
+}
+
+/// Where a library-top cost puts its cards.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LibraryTopDestination {
+    Exile,
+    /// Mill.
+    Graveyard,
+}
+
+/// The cards that a reveal cost takes from a hand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RevealedCard {
+    Color(ManaColor),
+    Creature,
+    ColorlessCreature,
+}
+
+impl RevealedCard {
+    /// The byte that the hashes and the catalog write. A color keeps its mana
+    /// color byte.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Color(ManaColor::White) => 1,
+            Self::Color(ManaColor::Blue) => 2,
+            Self::Color(ManaColor::Black) => 3,
+            Self::Color(ManaColor::Red) => 4,
+            Self::Color(ManaColor::Green) => 5,
+            Self::Color(ManaColor::Colorless) => 6,
+            Self::Creature => 100,
+            Self::ColorlessCreature => 101,
+        }
+    }
+
+    /// The kind that `tag` names. A cost of a color names one of the five
+    /// colors.
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        Some(match tag {
+            1 => Self::Color(ManaColor::White),
+            2 => Self::Color(ManaColor::Blue),
+            3 => Self::Color(ManaColor::Black),
+            4 => Self::Color(ManaColor::Red),
+            5 => Self::Color(ManaColor::Green),
+            100 => Self::Creature,
+            101 => Self::ColorlessCreature,
+            _ => return None,
+        })
+    }
+}
+
 #[allow(
     clippy::large_enum_variant,
     reason = "Additional costs keep their existing inline target predicate representation"
 )]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AdditionalCostDefinition {
+    /// `each` with its number fixed by `amount`. The announced number
+    /// replaces the printed count before anything is paid; see
+    /// `AdditionalCostDefinition::counted`.
+    Counted {
+        each: Box<AdditionalCostDefinition>,
+        amount: CostAmount,
+        /// The generic mana that each one takes off the total cost
+        /// (rule 601.2f).
+        reduces: u16,
+    },
+    /// Move this many cards from the top of the payer's library (rules 118.3
+    /// and 701.17b). The payer chooses nothing.
+    MoveLibraryTop {
+        count: u16,
+        destination: LibraryTopDestination,
+    },
     /// CR 701.59 mandatory graveyard payment, evaluated after choosing targets.
     CollectEvidence(crate::EvidenceRequirement),
     /// Mandatory generic mana cost with artifact and creature tapping assistance (CR 701.67).
     Waterbend(u16),
+    /// Pay counters from the activating player.
+    PayPlayerCounters {
+        counter: crate::CounterKind,
+        count: u16,
+    },
     /// Optional additional mana granting flash for this casting only.
     Flash(crate::ManaCostExpr),
     RemoveCounters {
@@ -31,6 +119,11 @@ pub enum AdditionalCostDefinition {
         subtype: SubtypeId,
         or_pay: Option<u16>,
         grants_flash: bool,
+        /// Only a card revealed from hand is a witness.
+        hand_only: bool,
+        /// "Behold a Kithkin and exile it": the witness moves to exile, on
+        /// the record of the spell (rules 607.2a and 701.4a).
+        exiled: bool,
     },
     CraftMaterials(crate::craft::CraftRecipe),
     /// CR 702.57: reveal the activating hand card through the upkeep.
@@ -63,8 +156,17 @@ pub enum AdditionalCostDefinition {
         amount: u16,
     },
     ExilePermanent(TargetPredicate),
+    /// Exile one card from the hand: of `color`, and with mana value X
+    /// where `mana_value_x` states it.
     ExileCardFromHand {
-        color: ManaColor,
+        color: Option<ManaColor>,
+        mana_value_x: bool,
+    },
+    /// Reveal `count` cards of one kind from the hand; they stay there
+    /// (rule 701.20a).
+    RevealCardsFromHand {
+        card: RevealedCard,
+        count: u16,
     },
     SacrificeAnotherPermanent(TargetPredicate),
     SacrificePermanents {
@@ -78,17 +180,54 @@ pub enum AdditionalCostDefinition {
     },
     /// Put this many -1/-1 counters on one creature the payer controls (CR 701.68).
     Blight(u16),
+    /// "Blight X": the announced X is the number of counters (rule 107.3a).
+    BlightX,
+    /// Discard the entire hand as one cost, including an empty hand.
+    DiscardHand,
     DiscardChosenCard,
     DiscardPermanentsOfType {
         count: u16,
         permanent_type: PermanentType,
     },
     SacrificeTokenSubtype(SubtypeId),
+    /// Alternatives chosen as the cost is determined (CR 601.2b). A chosen
+    /// permanent pays `permanent`, a chosen card from hand pays `discard`,
+    /// and no choice pays `otherwise`. At most one of each, so the chosen
+    /// object states which alternative was chosen.
+    Alternatives {
+        permanent: Option<PermanentAlternative>,
+        discard: Option<DiscardAlternative>,
+        otherwise: Option<ObjectlessAlternative>,
+    },
+    /// Discard this many cards from hand that the object predicate accepts.
+    DiscardMatching {
+        count: u16,
+        object: super::SelectionPredicateDefinition,
+    },
+    /// Remove exactly this many counters of one kind from permanents the
+    /// payer controls and chooses (CR 601.2h). A permanent chosen twice
+    /// loses two.
+    RemoveCountersExact {
+        predicate: TargetPredicate,
+        counter: crate::CounterKind,
+        count: u16,
+    },
+    /// Remove exactly this many counters from permanents that the payer
+    /// controls and the predicate accepts. The payer names the permanent
+    /// and the kind of each counter as the cost is paid (CR 601.2h).
+    RemoveAnyCounters {
+        predicate: TargetPredicate,
+        count: u16,
+    },
     TapAttachedPermanent,
     ExertSource,
     ExileXCardsFromYourGraveyard,
+    /// Discard the announced X cards (CR 107.3a). `None` admits any card.
+    DiscardXCards(Option<PermanentType>),
     ExileCardsFromYourGraveyard {
         count: u16,
+        /// A card must have at least one of these types. Empty admits any card.
+        card_types: Vec<CardTypeId>,
         exclude_source: bool,
     },
     ExileCardsFromSingleGraveyard {
@@ -97,6 +236,15 @@ pub enum AdditionalCostDefinition {
     },
     /// Exile the current top card of the activating player's graveyard.
     ExileTopCardOfYourGraveyard,
+    /// Sacrifice the object that granted this ability (rules 113.7a and
+    /// 701.21a).
+    SacrificeGrantingObject,
+    /// Unattach the object that granted this ability from the object that has
+    /// it (rule 701.3d).
+    UnattachGrantingObject,
+    /// Put one card that an opponent owns from exile into that player's
+    /// graveyard (rules 118.3 and 601.2h).
+    PutOpponentExiledCardIntoGraveyard,
 
     TapPermanent(TargetPredicate),
     TapPermanentCount {
@@ -122,4 +270,97 @@ pub enum AdditionalCostDefinition {
         color: ManaColor,
         nonmatching: bool,
     },
+}
+
+impl AdditionalCostDefinition {
+    /// The cost that takes `count` objects or counters of this one-unit form.
+    /// `None` for a form that states no count. A counted cost is never zero:
+    /// a caller drops the part instead.
+    #[must_use]
+    pub fn with_count(&self, count: u16) -> Option<Self> {
+        let mut cost = self.clone();
+        match &mut cost {
+            Self::SacrificePermanents { count: held, .. }
+            | Self::TapPermanentCount { count: held, .. }
+            | Self::UntapPermanentCount { count: held, .. }
+            | Self::ExileCardsFromYourGraveyard { count: held, .. }
+            | Self::DiscardMatching { count: held, .. }
+            | Self::RevealCardsFromHand { count: held, .. } => *held = count,
+            Self::ReturnPermanentsToHand { count: held, .. }
+            | Self::RemoveSourceCounters { count: held, .. } => {
+                *held = NumberExpr::Constant(i64::from(count));
+            }
+            Self::PayLife(held) => *held = NumberExpr::Constant(i64::from(count)),
+            Self::Counted { .. }
+            | Self::MoveLibraryTop { .. }
+            | Self::CollectEvidence(_)
+            | Self::Waterbend(_)
+            | Self::PayPlayerCounters { .. }
+            | Self::Flash(_)
+            | Self::RemoveCounters { .. }
+            | Self::PutSourceCounters { .. }
+            | Self::Behold { .. }
+            | Self::CraftMaterials(_)
+            | Self::ForecastReveal { .. }
+            | Self::RevealSourceReturnUnblockedAttacker
+            | Self::ReturnUnblockedAttacker
+            | Self::SacrificeArtifactEnchantmentOrToken
+            | Self::SacrificeCreaturePowerAtLeast(_)
+            | Self::SacrificePermanent(_)
+            | Self::SacrificeAttachedCreature
+            | Self::SacrificePermanentWithManaValue { .. }
+            | Self::SacrificePermanentOrPayMana { .. }
+            | Self::SacrificePermanentOrPay { .. }
+            | Self::ExilePermanent(_)
+            | Self::ExileCardFromHand { .. }
+            | Self::SacrificeAnotherPermanent(_)
+            | Self::SacrificeAnyNumber(_)
+            | Self::Blight(_)
+            | Self::BlightX
+            | Self::DiscardHand
+            | Self::DiscardChosenCard
+            | Self::DiscardPermanentsOfType { .. }
+            | Self::SacrificeTokenSubtype(_)
+            | Self::Alternatives { .. }
+            | Self::RemoveCountersExact { .. }
+            | Self::RemoveAnyCounters { .. }
+            | Self::TapAttachedPermanent
+            | Self::ExertSource
+            | Self::ExileXCardsFromYourGraveyard
+            | Self::DiscardXCards(_)
+            | Self::ExileCardsFromSingleGraveyard { .. }
+            | Self::ExileTopCardOfYourGraveyard
+            | Self::SacrificeGrantingObject
+            | Self::UnattachGrantingObject
+            | Self::PutOpponentExiledCardIntoGraveyard
+            | Self::TapPermanent(_)
+            | Self::TapCreaturesTotalPower { .. }
+            | Self::DiscardLastCardDrawnThisTurn
+            | Self::DiscardRandomCards(_)
+            | Self::GainLife { .. }
+            | Self::DiscardCard { .. } => return None,
+        }
+        Some(cost)
+    }
+}
+
+/// What a chosen permanent pays.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PermanentAlternative {
+    Sacrifice(TargetPredicate),
+    Tap(TargetPredicate),
+    Blight(u16),
+}
+
+/// What a chosen card from hand pays. `None` admits any card.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DiscardAlternative {
+    pub object: Option<super::SelectionPredicateDefinition>,
+}
+
+/// The alternative that takes no object.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ObjectlessAlternative {
+    Mana(crate::ManaCostExpr),
+    Life(u16),
 }

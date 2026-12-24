@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.famished-foragers-mana";
+case = "After an opponent lost life the entering Foragers adds exactly three red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Famished Foragers"];
+covers = ["603.4", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "e95f22dd-b89a-4836-86ad-5a9a1627af38" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A cast $card;
+}

@@ -5,8 +5,15 @@
   "collector_numbers": [
     "87"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.death_numeric.sacrifice",
+    "foundation.life_amount.nested_gains"
+  ],
+  "set_cases": [
+    "set.JMP.blood-host",
+    "set.JMP.blood-host-self",
+    "set.JMP.blood-host-twice"
+  ]
 }

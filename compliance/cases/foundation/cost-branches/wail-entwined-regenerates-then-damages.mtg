@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.cost_branches.wail_entwined_regenerates_then_damages";
+case = "An entwined spell regenerates the creatures of its caster before its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "entwine", "modal", "additional-cost", "cost-branches", "boundary:recipient-root-order"];
+covers = ["601.2b", "608.2c", "701.19a", "702.42a", "702.42b"];
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card oracle "dcf503b5-c7ef-49e5-87ed-3b8758197446" as $wail { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $wail choosing { mode_group 1 = [mode 1, mode 2]; };
+}

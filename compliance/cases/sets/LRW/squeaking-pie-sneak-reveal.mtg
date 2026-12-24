@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LRW.squeaking-pie-sneak-reveal";
+case = "Sneak is cast for its mana cost with a revealed Goblin card, and a black creature can block another Sneak";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Squeaking Pie Sneak"];
+covers = ["601.2b", "601.2f", "701.20a", "702.36b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7243b935-73fc-47d2-ac65-ab390ed94f3f" as $card { owner = A; zone = hand; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $gob { owner = A; zone = hand; }
+  card oracle "7243b935-73fc-47d2-ac65-ab390ed94f3f" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5791710d-c718-4f64-9c14-3668154716f1" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $gob; };
+  A attack [$other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $other];
+}

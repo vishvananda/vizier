@@ -1,0 +1,18 @@
+legal;
+$card.tapped = true;
+$second.tapped = true;
+$victim.zone = B.graveyard;
+$standing.zone = battlefield;
+$fiend.zone = battlefield;
+$fiend.controller = A;
+$robber.zone = A.library;
+A.life = 20;
+B.life = 20;
+A.library.identity_epoch = 1;
+$s1.tapped = true;
+$s2.tapped = true;
+$w1.tapped = true;
+$w2.tapped = true;
+$w3.tapped = true;
+$w4.tapped = true;
+stack.objects = [];

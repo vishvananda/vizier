@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.attachments.count_auras_attached_to_creatures";
+case = "A count of your Auras attached to creatures leaves out an Aura on a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "attachments", "persistence:attachments-count-auras-attached-to-creatures"];
+covers = ["303.4b", "608.2h", "613.4c"];
+
+state {
+  mana A = { white: 3, green: 1, colorless: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $corpse { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $strength { owner = A; zone = hand; }
+  card oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $growth { owner = A; zone = hand; }
+  card oracle "bd92cacd-c7d8-43a2-a261-ea4754fefdc5" as $reverie { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bottom { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $middle { owner = A; zone = library; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A cast $growth targeting $swamp;
+  A cast $strength targeting $corpse;
+  A cast $reverie targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

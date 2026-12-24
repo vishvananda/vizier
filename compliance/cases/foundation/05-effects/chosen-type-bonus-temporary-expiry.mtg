@@ -8,8 +8,11 @@ tags = ["foundation:5", "chosen-type", "continuous"];
 covers = ["611.2a", "611.2c", "611.3b", "613.4c", "614.12"];
 
 state {
-  mana A = { colorless: 1, white: 1 };
-  mana B = { colorless: 1, black: 2 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Urza's Bauble" as $draw { owner = B; zone = library; }

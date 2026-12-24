@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.marionette-apprentice-counter";
+case = "Marionette Apprentice may take its fabricate counter instead of a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Marionette Apprentice"];
+covers = ["702.123a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "726d9d2c-736a-4852-9938-a0f50d8fd89f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

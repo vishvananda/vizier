@@ -10,7 +10,8 @@ covers = ["702.49a", "702.49b", "702.49c", "508.4", "509.1h"];
 state {
   card "Mukotai Ambusher" as $ninja { owner = A; controller = A; zone = hand; }
   card "Staunch Shieldmate" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { colorless: 1, black: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

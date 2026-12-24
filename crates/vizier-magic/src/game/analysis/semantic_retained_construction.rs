@@ -376,6 +376,17 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                     card.substrate,
                     crate::state::CardSubstrate::Components { .. }
                 ) && (crate::game::aftermath::has(&engine.pack, card.face.face)
+                    // A granted ability is not on the face, and these
+                    // markers are set by a graveyard cast alone.
+                    || (engine.pack.rules_graveyard_cards()
+                        && [
+                            crate::game::graveyard_power_cast::HARMONIZE_CAST,
+                            crate::game::escape::ESCAPE_CAST,
+                            crate::game::jump_start::JUMP_START_CAST,
+                            crate::game::retrace::RETRACE_CAST,
+                        ]
+                        .into_iter()
+                        .any(|marker| cast_method == Some(marker)))
                     || (cast_method == Some(crate::game::graveyard_power_cast::HARMONIZE_CAST)
                         && engine
                             .pack

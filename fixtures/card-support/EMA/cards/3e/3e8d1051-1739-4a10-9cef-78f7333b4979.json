@@ -6,7 +6,15 @@
     "149"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.turn.echo_second_upkeep_no_trigger"
+  ],
+  "set_cases": [
+    "set.EMA.stingscourger",
+    "set.EMA.stingscourger-echo",
+    "set.EMA.stingscourger-foe",
+    "set.EMA.stingscourger-own"
+  ]
 }

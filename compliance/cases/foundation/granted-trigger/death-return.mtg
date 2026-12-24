@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.granted_trigger.death_return";
+case = "A creature that dies with a granted death trigger returns tapped as a new object without the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granted-ability", "trigger", "persistence:granted-trigger-death-return"];
+covers = ["603.3a", "603.10a", "611.2a", "613.1f", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "65756e6d-9825-4ed6-91c4-79f1e3bd4ae5" as $stamina { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { black: 1, red: 1 };
+}
+
+actions {
+  A cast $stamina targeting $bears;
+  checkpoint;
+  A cast $shock targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

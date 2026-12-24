@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C19.purify-the-grave";
+case = "Purify the Grave exiles a card from the graveyard of the opponent, and with flashback a card from your own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Purify the Grave"];
+covers = ["406.2", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "1dafc03b-6c45-4f28-8a1f-b4f1044adc97" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mine { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $stays { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+  A cast $card targeting $mine;
+}

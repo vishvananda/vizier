@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$victim.tapped = true;
+$victim.counter["stun"] = 2;
+$other.tapped = false;
+$other.counter["stun"] = absent;
+A.cards_drawn = 3;
+$a1.zone = A.graveyard;
+$a2.zone = A.hand;
+$a3.zone = A.hand;
+$a4.zone = A.library;
+stack.objects = [];

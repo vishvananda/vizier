@@ -1,5 +1,3 @@
-use crate::{AbilityAst, EffectDuration, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr};
-
 pub(crate) fn controlled_team_boost_preserves_typed_effect_and_round_trips() {
     let ruleset = crate::default_ruleset().unwrap();
     for (cost, power, toughness, type_line) in [
@@ -24,49 +22,30 @@ pub(crate) fn controlled_team_boost_preserves_typed_effect_and_round_trips() {
         })
         .to_string();
         let compiled = crate::compile_oracle_fixture(&source, &ruleset).unwrap();
-        let AbilityAst::ActivatedEffects {
-            activation,
-            targets,
-            effects,
-            duration,
-            ..
-        } = &compiled.abilities[0].ast
-        else {
-            panic!("expected activation");
-        };
+        // Node lowering: the creatures the controller controls as it
+        // resolves get the change.
+        let ability = &compiled.abilities[0];
+        let activation = ability.spec.activation.as_ref().unwrap();
         let symbols = crate::source::parse_mana_cost(cost).unwrap();
         assert_eq!(
             activation.mana_cost.as_ref(),
             Some(&crate::catalog_builder::parse_mana_cost(&symbols).unwrap())
         );
         assert!(!activation.taps_source);
-        assert!(targets.is_empty());
-        assert_eq!(*duration, Some(EffectDuration::UntilEndOfTurn));
-        let [
-            EffectSpec::Primitive(EffectPrimitive::ModifyCharacteristicsOfSet {
-                changes,
-                selection,
-                scale_by_count,
-                rider,
-            }),
-        ] = effects.as_slice()
-        else {
-            panic!("shared characteristic-set primitive");
-        };
+        assert!(ability.spec.targets.is_empty());
         assert_eq!(
-            changes.values,
-            [NumberExpr::Constant(power), NumberExpr::Constant(toughness)]
+            crate::compiler_drk_capability_tests::selected_set(&compiled),
+            vizier_rules::ObjectPredicate::All(vec![
+                vizier_rules::ObjectPredicate::CardTypes(
+                    crate::PermanentType::Creature.runtime_bit()
+                ),
+                vizier_rules::ObjectPredicate::ControlledBy(0),
+            ])
         );
-        assert!(!*scale_by_count);
-        assert!(rider.is_none());
-        let selector = selection.selector.as_ref().unwrap();
         assert_eq!(
-            selector.controller,
-            Some(EffectRecipient::AbilityController)
+            crate::compiler_drk_capability_tests::set_change(&compiled),
+            [power, toughness]
         );
-        assert_eq!(selector.permanent_types, [crate::PermanentType::Creature]);
-        assert!(!selector.exclude_source);
-        assert!(!selection.attacking && !selection.blocking);
 
         let evidence = crate::draft_evidence(&[compiled]).unwrap();
         let bytes = crate::compile_oracle_fixture_artifact(&source, &evidence).unwrap();

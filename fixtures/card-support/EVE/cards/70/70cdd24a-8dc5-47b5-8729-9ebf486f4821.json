@@ -5,8 +5,16 @@
   "collector_numbers": [
     "65"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.granted_abilities.persist_from_activation"
+  ],
+  "set_cases": [
+    "set.EVE.aerie-ouphes",
+    "set.EVE.aerie-ouphes-flying-target",
+    "set.EVE.aerie-ouphes-ground-target",
+    "set.EVE.aerie-ouphes-weakened"
+  ]
 }

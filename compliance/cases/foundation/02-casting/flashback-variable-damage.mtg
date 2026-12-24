@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.casting.flashback_variable_damage";
+case = "Devil's Play uses the announced X when cast for its flashback cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "flashback", "variable-cost", "damage"];
+covers = ["107.3a", "601.2", "702.34a"];
+
+state {
+  card oracle "ee9f0b29-8a54-4cb8-8e2c-7bd67c2184ba" as $spell { owner = A; zone = graveyard; }
+  mana A = { red: 3, colorless: 2 };
+}
+actions {
+  A cast $spell hold choosing { variable x = 2; target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+}

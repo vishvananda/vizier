@@ -5,8 +5,14 @@
   "collector_numbers": [
     "118"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.condition_reads.night_reduction",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.MID.olivia-s-midnight-ambush",
+    "set.MID.olivia-s-midnight-ambush-night"
+  ]
 }

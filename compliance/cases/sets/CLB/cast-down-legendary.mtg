@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLB.cast-down-legendary";
+case = "Cast Down cannot target a legendary creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Cast Down"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "cdaab6b0-1a2d-4809-8e6b-56013acd8f78" as $card { owner = A; zone = hand; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $land { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $spared { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A play $land;
+  A cast $card targeting $spared;
+}

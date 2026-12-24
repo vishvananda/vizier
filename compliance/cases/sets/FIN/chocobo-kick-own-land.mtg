@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.chocobo-kick-own-land";
+case = "Chocobo Kick can be kicked by returning a land its caster controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Chocobo Kick"];
+covers = ["702.33a", "601.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  card oracle "aa00c18b-8719-4095-940a-8e35a57b46c2" as $plain { owner = A; zone = hand; }
+  card oracle "aa00c18b-8719-4095-940a-8e35a57b46c2" as $kicked { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; target_group 1 = [$mine]; target_group 2 = [$t1]; };
+  A cast $kicked choosing { choice 0 = true; sacrifice = $land; target_group 1 = [$mine]; target_group 2 = [$t1]; };
+}

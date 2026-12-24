@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.untap_targets.two";
+case = "Both chosen creatures skip one untap and an unrelated creature untaps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "untap-targets"];
+covers = ["502.3", "608.2b", "611.2a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 6 };
+  card oracle "382097b3-f753-493c-bde4-101c0538feb4" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = battlefield; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $two { owner = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ordinary { owner = B; zone = battlefield; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw0 { owner = B; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw1 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$one, $two]; };
+  A attack [] at B;
+  B attack [] at A;
+}

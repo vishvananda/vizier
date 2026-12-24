@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J22.clockwork-hydra";
+case = "Clockwork Hydra loses a counter to deal damage when it blocks, and taps to get one back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Clockwork Hydra"];
+covers = ["509.1a", "603.12", "120.3a", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6fd37ff3-e75d-459a-8717-8f6a9865fb32" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $bear];
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 3;
+}

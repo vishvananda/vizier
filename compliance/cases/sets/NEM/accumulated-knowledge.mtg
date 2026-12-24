@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NEM.accumulated-knowledge";
+case = "Accumulated Knowledge draws one card and one more for each card of that name in both graveyards but not for itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Accumulated Knowledge"];
+covers = ["121.2", "608.2c", "608.2m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $card { owner = A; zone = hand; }
+  card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $mine { owner = A; zone = graveyard; }
+  card oracle "1ca25379-d194-4670-a7bf-525ad11cf436" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A cast $card;
+}

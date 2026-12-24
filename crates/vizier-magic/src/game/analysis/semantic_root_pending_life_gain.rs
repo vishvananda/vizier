@@ -2,6 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{bound_battlefield, pending_meta, record_pending};
+use crate::game::analysis::semantic_references::life_gain_choice;
 use crate::game::in_flight::{InFlightStage, RuleReplacementProposal};
 use crate::game::life_replacement as life;
 use crate::state::ObjectRole;
@@ -28,7 +29,7 @@ pub(super) fn restore(
         || choice.options.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES
         || choice.prior.len()
             > crate::game::analysis::semantic_references::MAXIMUM_LIFE_GAIN_ANSWERS
-        || choice.gain <= 0
+        || (choice.gain <= 0) != choice.counted
         || graph
             .stack
             .last()
@@ -87,21 +88,12 @@ pub(super) fn restore(
         return Err(invalid);
     };
     let cursor = engine.in_flight.as_mut().ok_or(invalid)?;
-    let InFlightStage::ReplacementChoice {
-        proposal:
-            RuleReplacementProposal::LifeGain {
-                player,
-                amount,
-                occurrence,
-            },
-        options,
-    } = &mut cursor.stage
-    else {
+    let InFlightStage::ReplacementChoice { proposal, options } = &mut cursor.stage else {
         return Err(invalid);
     };
-    if *player != choice.decision_player
-        || *amount != choice.gain
-        || *occurrence != choice.occurrence
+    if life_gain_choice::asked(proposal)
+        != Some((choice.decision_player, choice.gain, choice.occurrence))
+        || matches!(proposal, RuleReplacementProposal::CountedEvent { .. }) != choice.counted
         || pending.authority != graph.viewer
         || pending.options != *options
         || cursor.rule_replacement_selections.len() != choice.prior.len()

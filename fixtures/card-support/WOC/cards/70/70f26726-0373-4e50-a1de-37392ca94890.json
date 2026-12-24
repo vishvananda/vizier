@@ -6,8 +6,15 @@
     "6",
     "42"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.enters_draw_creature"
+  ],
+  "set_cases": [
+    "set.WOC.ox-drover",
+    "set.WOC.ox-drover-bear",
+    "set.WOC.ox-drover-ox"
+  ]
 }

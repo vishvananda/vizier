@@ -1,36 +1,6 @@
 //! Printed clause order is settled once here; execution uses typed grants only.
-use crate::{AbilityAst, AbilitySpec, CardCoverage, CompiledAbility, EffectSpec};
+use crate::{AbilitySpec, CardCoverage, CompiledAbility, EffectSpec};
 use vizier_rules::Program;
-
-pub(crate) fn ability(
-    amount: i64,
-    keywords: Vec<crate::GrantedKeyword>,
-    abilities: Vec<u32>,
-) -> AbilityAst {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        crate::TriggerStep::Upkeep,
-        crate::TriggerControllerScope::Any,
-        crate::SourceTapCondition::Any,
-    );
-    trigger.event = crate::TriggerEventKind::ZoneChange;
-    trigger.step = None;
-    trigger.subject = crate::TriggerSubject::Source;
-    trigger.to_zone = Some(crate::AbilityZone::Battlefield);
-    AbilityAst::TriggeredEffects {
-        trigger: Box::new(trigger),
-        active_zones: vec![crate::AbilityZone::Battlefield],
-        targets: vec![crate::ability_spec::one(
-            crate::TargetSpecPredicate::PermanentTypes(vec![crate::PermanentType::Creature]),
-        )],
-        mode_choice: None,
-        effects: vec![EffectSpec::Backup {
-            amount,
-            keywords,
-            abilities,
-        }],
-        duration: None,
-    }
-}
 
 pub(crate) fn validate_source_keyword(
     card: &crate::NormalizedCard,

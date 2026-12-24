@@ -1,15 +1,16 @@
 use std::collections::BTreeSet;
 
+#[cfg(test)]
+use vizier_rules::IntegerDivisionRounding;
 use vizier_rules::{
-    CONTINUATION_VERSION, Capability, IR_VERSION, IntegerDivisionRounding, IterationAuthority,
-    MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramKind, Register, Ruleset, RulesetError,
-    ValueType, VerificationError, VerificationErrorKind,
+    CONTINUATION_VERSION, Capability, IR_VERSION, IterationAuthority, MAXIMUM_BOUNDED_ITEMS,
+    Operation, Program, ProgramKind, Register, Ruleset, RulesetError, ValueType, VerificationError,
+    VerificationErrorKind,
 };
 
-use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, ResolutionSubgameDefinition,
-    SubgameDeckSource, SubgameResultPlayers,
-};
+#[cfg(test)]
+use crate::{AbilityAst, SubgameDeckSource, SubgameResultPlayers};
+use crate::{AbilityKind, AbilitySpec, EffectSpec, ResolutionSubgameDefinition};
 
 #[cfg(test)]
 #[path = "compiler_subgame_tests.rs"]
@@ -98,6 +99,7 @@ fn contains_stage(effect: &EffectSpec) -> bool {
     }
 }
 
+#[cfg(test)]
 pub(crate) fn library_subgame_life_loss(
     result_players: SubgameResultPlayers,
     divisor: u16,

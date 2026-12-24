@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFR.mimic";
+case = "Two Mimics are sacrificed for red and green mana and a third becomes a 3/3 Shapeshifter creature that attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Mimic"];
+covers = ["605.3a", "611.2a", "613.4b", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $anim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "998484cc-fefc-4da5-9987-5d6e89599c34" as $dryads { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $red ability printed 1 producing red;
+  A cast $bolt targeting B;
+  A activate $green ability printed 1 producing green;
+  A cast $dryads;
+  A activate $anim ability printed 2;
+  A attack [$anim] at B;
+}

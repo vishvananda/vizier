@@ -1,0 +1,23 @@
+{
+ "key": "engine/both/tapped",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/tapped",
+   "kind": "engine",
+   "card": "0a73289f-0f0b-4316-be21-8edcbb08bd7c",
+   "name": "Anep, Vizier of Hazoret",
+   "case": "set.J25.anep-vizier-of-hazoret",
+   "task": "A462",
+   "kit": "K10",
+   "catalog_hash": "4512efbd24c8e7696024fa172987d2ddc6bb1e2383bbb4ed4462c49740cfa3b5",
+   "boundary": "both",
+   "rule": "701.43a",
+   "note": "Anep was exerted on turn 2 as it attacked. By 701.43a it does not untap during A's next untap step (turn 4), so it must still be tapped in A's main phase of turn 4. It is not; all other facts (two exiled cards played, third card drawn, damage) hold.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); ",
+   "check_sha": "a6a400b24b53788a",
+   "mtg_sha": "fb06ab6cf6e85c64",
+   "state": "open"
+  }
+ ]
+}

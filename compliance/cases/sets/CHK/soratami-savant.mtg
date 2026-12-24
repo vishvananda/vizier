@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CHK.soratami-savant";
+case = "The controller of the targeted spell does not pay three, so Soratami Savant counters it, and the Savant flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Soratami Savant"];
+covers = ["602.2b", "118.12a", "701.6a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "33cbb650-a756-4e06-8b18-6cc97b2340b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 2 targeting $bolt hold choosing { return = [$land]; };
+  A pass priority;
+  B pass priority;
+  B payment cancel;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

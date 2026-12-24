@@ -50,6 +50,15 @@ pub(super) fn begin(
         .filter(|successor| successor.object.location == engine.location(ZoneKind::Exile, None))
         .map(|successor| successor.object.id);
     let mut mutations = vec![MagicEventKind::ZoneChanged(batch)];
+    // The record of the source takes the card too (rule 607.2a), for an
+    // ability of the card that reads "cards exiled with" it.
+    if let Some(card) = card
+        && let Some(holder) =
+            super::exile_record::source_holder(&engine.pack, ability.definition, &ability.source)
+        && let Some(record) = super::exile_record::entries(&engine.state, holder, &[card])
+    {
+        mutations.push(record);
+    }
     if let Some(card) = card
         && let ObjectReference::Live(source) = &ability.source
         && engine.state.active_object(*source).is_some()

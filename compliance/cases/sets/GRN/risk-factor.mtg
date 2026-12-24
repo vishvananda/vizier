@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.GRN.risk-factor";
+case = "The opponent declines Risk Factor so its caster draws three, then takes the four damage from the jump-start cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Risk Factor"];
+covers = ["702.133a", "608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7f61a2a6-2fe2-48ec-8e2e-74d147be0a0a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = false;
+  A cast $card choosing { target_group 1 = [B]; discard = $junk; };
+  B choose for $card choice 0 = true;
+}

@@ -116,6 +116,22 @@ pub(super) fn characteristic_resolution(spec: &AbilitySpec) -> Option<Program> {
         && power_toughness_changes <= 1
         && (card_type_changes + power_toughness_changes > 0 || grant_ability_seen.is_some()))
     .then_some(())?;
+    characteristic_program(
+        recipient,
+        duration,
+        counter_change,
+        fixed_power_toughness,
+        color_change,
+    )
+}
+
+pub(crate) fn characteristic_program(
+    recipient: EffectRecipient,
+    duration: DurationKind,
+    counter_change: Option<(crate::CounterKind, i64)>,
+    fixed_power_toughness: Option<(i64, i64)>,
+    color_change: Option<crate::ManaColor>,
+) -> Option<Program> {
     let recipient_value_type = match recipient {
         EffectRecipient::Source => ValueType::Object,
         EffectRecipient::Target | EffectRecipient::AttachedObject => ValueType::Target,
@@ -191,4 +207,3 @@ pub(super) fn characteristic_resolution(spec: &AbilitySpec) -> Option<Program> {
         operations,
     })
 }
-

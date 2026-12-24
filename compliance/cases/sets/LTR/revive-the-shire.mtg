@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTR.revive-the-shire";
+case = "Revive the Shire returns a noncreature permanent card from the graveyard to hand and creates a Food";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Revive the Shire"];
+covers = ["608.2c", "111.10b", "110.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "67afcfef-3f0c-4823-b690-01732f28a005" as $card { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $rod;
+}

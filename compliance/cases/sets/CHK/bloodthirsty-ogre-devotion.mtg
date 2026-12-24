@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.CHK.bloodthirsty-ogre-devotion";
+case = "Bloodthirsty Ogre taps to get one devotion counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Bloodthirsty Ogre"];
+covers = ["602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "9778dd66-6770-4230-9ee1-9b9419e322e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

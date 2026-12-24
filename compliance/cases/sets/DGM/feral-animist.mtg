@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DGM.feral-animist";
+case = "Two activations double the power two times, from two to four to eight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Feral Animist"];
+covers = ["608.2h", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  card oracle "beebed34-3a9b-4b51-aacb-1e85d76cf326" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+}

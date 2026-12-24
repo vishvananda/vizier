@@ -5,8 +5,14 @@
   "collector_numbers": [
     "182"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.mana_restriction.dragon_changeling_spell"
+  ],
+  "set_cases": [
+    "set.BFZ.drowner-of-hope",
+    "set.BFZ.drowner-of-hope-tap"
+  ]
 }

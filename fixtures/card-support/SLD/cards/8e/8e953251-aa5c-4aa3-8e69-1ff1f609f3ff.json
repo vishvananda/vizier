@@ -5,8 +5,14 @@
   "collector_numbers": [
     "7152"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.dynamic_compare.departed_source_power",
+    "foundation.tapped-creature-tokens.source-sacrifice-creates-tapped"
+  ],
+  "set_cases": [
+    "set.IKO.general-s-enforcer",
+    "set.IKO.general-s-enforcer-kind"
+  ]
 }

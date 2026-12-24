@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.imotekh-the-stormlord-target";
+case = "Imotekh empowers another artifact creature of its controller at combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Imotekh the Stormlord"];
+covers = ["603.2", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "425fea06-76ec-4cd9-bd3b-750504fd7fd2" as $imo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $foe { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $imo choice 0 = $ally;
+  A pass priority;
+  B pass priority;
+}

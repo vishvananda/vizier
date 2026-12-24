@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZEN.tanglesap";
+case = "Tanglesap prevents the combat damage of creatures without trample and lets trample creatures and noncombat damage through";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Tanglesap"];
+covers = ["615.1a", "702.19b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "a533df83-782f-4f77-a0be-312ae56f6447" as $card { owner = A; zone = hand; }
+  card oracle "e4c96980-31ed-494e-89db-c0a0f1fd23fd" as $trampler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a72f9437-d652-4a64-99df-a307a6dd9a0d" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $pinger ability printed 1 targeting B;
+  A attack [$trampler, $plain] at B;
+}

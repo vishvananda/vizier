@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLU.senator-peacock-boar";
+case = "A Nessian Boar made unblockable by the Clue trigger is not blocked although all able creatures must block it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Senator Peacock"];
+covers = ["602.2b", "603.2", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "10d8f29a-d483-4f06-bc13-d41d62847ffe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; controller = A; zone = battlefield; }
+  card oracle "139a5f0b-6f76-4918-96e6-cdcf27253230" as $boar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A activate $construct ability printed 1;
+  A choose for $card choice 0 = $boar;
+  A attack [$boar] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -70,13 +70,7 @@ pub(super) fn begin_for_effects(
     let [effect, tail @ ..] = effects else {
         return None;
     };
-    if !has_supported_tail(tail)
-        && !engine
-            .rules_query()
-            .stack_spell(spell_object)
-            .and_then(|spell| engine.pack.catalog().program(spell.program))
-            .is_some_and(super::counter_unless_paid_sequence::has_tail)
-    {
+    if !has_supported_tail(tail) {
         return None;
     }
     match effect {
@@ -404,27 +398,11 @@ fn counter_action_effect(
     spell_object: ObjectId,
     spell: &crate::state::SpellState,
 ) -> Option<ProgramEffect> {
-    action_effects(engine, spell_object, spell).map(|(counter, _)| counter)
-}
-
-fn trailing_action_effect(
-    engine: &MagicEngine,
-    spell_object: ObjectId,
-    spell: &crate::state::SpellState,
-) -> Option<ProgramEffect> {
-    action_effects(engine, spell_object, spell).and_then(|(_, schedule)| schedule)
-}
-
-fn action_effects(
-    engine: &MagicEngine,
-    spell_object: ObjectId,
-    spell: &crate::state::SpellState,
-) -> Option<(ProgramEffect, Option<ProgramEffect>)> {
     let ability = engine.spell_ability(spell_object)?;
     let (program, verification) = engine.pack.verified_program(spell.program)?;
     // A mode's first selected program also sits on the spell row. Its tax
     // belongs to the retained occurrence, never the standalone spell owner.
-    if ability.mode_choice.is_some() && CounterPaymentSpec::fixed_mana_mode(program).is_some() {
+    if ability.mode_choice.is_some() && CounterPaymentSpec::announced_mana_mode(program) {
         return None;
     }
     let parameters = super::resolve::spell_program_inputs_for_source(
@@ -444,20 +422,6 @@ fn action_effects(
         source: ObjectReference::Live(spell_object),
         variables: Some(&spell.choices.variables),
     };
-    if super::counter_unless_paid_sequence::has_tail(program) {
-        let effects = super::counter_unless_paid_sequence::prefix_effects(
-            &queries,
-            engine.pack.ruleset(),
-            program,
-            verification,
-            parameters,
-        )
-        .ok()?;
-        let [counter] = effects.as_slice() else {
-            return None;
-        };
-        return Some((counter.clone(), None));
-    }
     let effects = super::evaluator::evaluate_verified(
         &queries,
         engine.pack.ruleset(),
@@ -472,22 +436,18 @@ fn action_effects(
     if !has_supported_tail(tail) {
         return None;
     }
-    Some((counter.clone(), tail.first().cloned()))
+    Some(counter.clone())
 }
 
+/// A counter payment is the whole program, or an Amass follows it. Every
+/// other program pays in its instructions.
 fn has_supported_tail(effects: &[ProgramEffect]) -> bool {
-    effects.len() <= 1
-        && effects.iter().all(|effect| {
-            matches!(
-                effect,
-                ProgramEffect::ScheduleProgram { .. }
-                    | ProgramEffect::CoreAction(
-                        super::evaluator::CoreActionEffect::Amass { .. }
-                            | super::evaluator::CoreActionEffect::SuspectObject { .. }
-                    )
-                    | ProgramEffect::Proposal(crate::state::EvaluatedProposal::Draw { .. })
-            )
-        })
+    matches!(
+        effects,
+        [] | [ProgramEffect::CoreAction(
+            super::evaluator::CoreActionEffect::Amass { .. }
+        )]
+    )
 }
 
 pub(super) fn finish_paid(
@@ -806,6 +766,7 @@ fn finish_resolution_ability(
         meta,
         object,
         super::triggers::StackEffectCommit {
+            reveal_grants: Vec::new(),
             finalize: true,
             source_plan,
             payment_change: payment_change.into_iter().collect(),
@@ -843,50 +804,6 @@ fn finish(
     let Some(spell) = engine.rules_query().stack_spell(spell_object).cloned() else {
         return faulted(EngineFault::StackObject);
     };
-    let tail = trailing_action_effect(engine, spell_object, &spell);
-    let instruction_pending = matches!(
-        tail,
-        Some(ProgramEffect::CoreAction(
-            super::evaluator::CoreActionEffect::SuspectObject { .. }
-        ))
-    ) || engine
-        .pack
-        .catalog()
-        .program(spell.program)
-        .is_some_and(super::counter_unless_paid_sequence::has_tail)
-        || matches!(tail, Some(ProgramEffect::Proposal(crate::state::EvaluatedProposal::Draw { count, .. })) if count > 0);
-    if let Some(ProgramEffect::ScheduleProgram {
-        ability,
-        boundary,
-        captures,
-    }) = tail
-    {
-        let Some(effect_id) = engine
-            .state
-            .effects()
-            .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
-            .ok()
-            .and_then(|mut ids| ids.pop())
-        else {
-            return faulted(EngineFault::EffectIdentity);
-        };
-        let event = match super::schedule::program_event(
-            engine.rules_query(),
-            effect_id,
-            super::schedule::ScheduledProgramContext {
-                source: ObjectReference::Live(spell_object),
-                controller: spell.controller,
-                provenance_program: spell.program,
-            },
-            ability,
-            boundary,
-            captures.as_slice(),
-        ) {
-            Ok(event) => event,
-            Err(error) => return faulted(error),
-        };
-        before.push(event);
-    }
     let mut middle = Vec::new();
     if paid {
         before.append(&mut source_plan.mutations);
@@ -948,9 +865,9 @@ fn finish(
         Err(error) => return faulted(error),
     };
     let amass_pending = has_amass_tail(engine, spell_object);
-    // The instruction cursor stages the payment and unpaid outcome before
-    // evaluating the remaining instructions and their replacements, then exits the spell last.
-    if !amass_pending && !instruction_pending {
+    // The Amass stages the payment and unpaid outcome before its army choice,
+    // then exits the spell last.
+    if !amass_pending {
         zone_change_batches.push(vec![stack_exit]);
     }
     let plan = BoundaryPlan {
@@ -958,7 +875,7 @@ fn finish(
         before_zone_change_batches: source_plan.zone_change_batches,
         middle,
         zone_change_batches,
-        after: if amass_pending || instruction_pending {
+        after: if amass_pending {
             Vec::new()
         } else {
             vec![stop_resolving(engine, spell_object)]
@@ -966,14 +883,6 @@ fn finish(
         mana_activations: source_plan.mana_activations,
         ..BoundaryPlan::default()
     };
-    if instruction_pending {
-        return super::resolution_evaluation::begin_after_counter_payment(
-            engine,
-            meta,
-            spell_object,
-            plan,
-        );
-    }
     if amass_pending {
         return finish_payment_prefix(engine, meta, spell_object, &spell, plan);
     }

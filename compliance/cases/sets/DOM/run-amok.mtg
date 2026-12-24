@@ -8,7 +8,8 @@ tags = ["set:DOM", "Run Amok", "instant", "attacking", "power-toughness", "tramp
 covers = ["508.1c", "608.2c", "611.2a", "613.4c", "510.1c", "702.19b"];
 
 state {
-  mana A = { colorless: 1, red: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
   card "Balduvian Bears" as $attacker {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

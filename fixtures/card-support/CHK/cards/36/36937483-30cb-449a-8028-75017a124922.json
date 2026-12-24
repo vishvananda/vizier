@@ -5,8 +5,16 @@
   "collector_numbers": [
     "273"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.entry_payment.life_paid",
+    "foundation.mana_limits.rider_counter_condition"
+  ],
+  "set_cases": [
+    "set.CHK.boseiju-who-shelters-all",
+    "set.CHK.boseiju-who-shelters-all-creature",
+    "set.CHK.boseiju-who-shelters-all-enters",
+    "set.CHK.boseiju-who-shelters-all-sorcery"
+  ]
 }

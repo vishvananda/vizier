@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.player_event.crime_watched_from_a_graveyard";
+case = "Forsaken Miner sees a crime from the graveyard while no permanent has a triggered ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "player-event", "graveyard", "persistence:player-event-crime-watched-from-a-graveyard"];
+covers = ["113.6k", "603.2", "700.13"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "d37e0127-6f68-438e-8b9e-a71bb3c34733" as $miner { owner = A; zone = graveyard; }
+  card oracle "d37e0127-6f68-438e-8b9e-a71bb3c34733" as $opposing { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = {};
+  mana B = {};
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A payment auto;
+}

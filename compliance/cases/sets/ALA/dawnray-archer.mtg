@@ -11,7 +11,7 @@ state {
   card "Dawnray Archer" as $archer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Valiant Guard" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Kraken Hatchling" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

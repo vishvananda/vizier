@@ -5,12 +5,11 @@ use vizier_rules::{
     IR_VERSION, Operation, Program, ProgramKind, QueryKind, Register, ValueType,
 };
 
-use crate::ability_spec::{activated_effects, ordinary_activation};
 use crate::{
-    AbilityAst, DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
+    DamagePreventionAmount, DamagePreventionRider, DamagePreventionSubject,
     DamageReplacementAmount, DamageReplacementOutcome, DamageSourceSpec, EffectPlayer,
-    EffectRecipient, EffectSpec, ManaCostExpr, ManaSymbol, NumberExpr, NumberVariable,
-    PermanentType, PreventedDamageKind, TargetSpecPredicate,
+    EffectRecipient, EffectSpec, ManaSymbol, NumberExpr, NumberVariable, PermanentType,
+    PreventedDamageKind, TargetSpecPredicate,
 };
 
 #[path = "compiler_prevention_attached_object.rs"]
@@ -88,62 +87,6 @@ pub(super) fn lower_composed_effects(spec: &crate::AbilitySpec) -> Option<Progra
             Operation::Return,
         ],
     })
-}
-
-pub(crate) fn owner_damage_shield(
-    mana_cost: ManaCostExpr,
-    taps_source: bool,
-    amount: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut activation = ordinary_activation(mana_cost, taps_source);
-    activation.authority = crate::ActivationAuthority::SourceOwner;
-    (
-        activated_effects(
-            activation,
-            Vec::new(),
-            vec![EffectSpec::Primitive(
-                crate::EffectPrimitive::ReplaceDamage {
-                    amount: DamageReplacementAmount::Next(NumberExpr::Constant(amount)),
-                    recipient: EffectRecipient::Source,
-                    source: DamageSourceSpec::Any,
-                    outcome: DamageReplacementOutcome::RedirectTo(EffectPlayer::SourceOwner),
-                },
-            )],
-            None,
-        ),
-        "activated.source_damage_redirection_to_owner",
-        "damage.redirection.source_to_owner",
-    )
-}
-
-pub(crate) fn target_mana_value_prevention(
-    activation: crate::ActivationSpec,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        activated_effects(
-            activation,
-            vec![crate::ability_spec::one(
-                TargetSpecPredicate::SourceControllerPermanentTypes(vec![PermanentType::Creature]),
-            )],
-            vec![
-                EffectSpec::Primitive(crate::EffectPrimitive::PreventDamage {
-                    amount: DamagePreventionAmount::All,
-                    subject: DamagePreventionSubject::All,
-                    source: DamageSourceSpec::Target,
-                    kind: PreventedDamageKind::Any,
-                    rider: DamagePreventionRider::None,
-                }),
-                EffectSpec::Pump {
-                    power: NumberExpr::Constant(0),
-                    toughness: NumberExpr::Variable(NumberVariable::TargetManaValue),
-                    recipient: EffectRecipient::Target,
-                },
-            ],
-            Some(crate::EffectDuration::UntilEndOfTurn),
-        ),
-        "activated.target_mana_value_pump_prevention",
-        "damage.prevention.target_source_controller_and_mana_value_pump",
-    )
 }
 
 fn lower_target_mana_value_prevention(spec: &crate::AbilitySpec) -> Option<Program> {
@@ -451,43 +394,48 @@ fn lower_fixed_damage_redirection(effect: &EffectSpec) -> Option<Program> {
         outcome: DamageReplacementOutcome::RedirectTo(crate::EffectPlayer::SourceOwner),
     }) = effect
     {
-        if *amount <= 0 {
-            return None;
-        }
-        let target = Register::new(0, ValueType::Target);
-        let owner = Register::new(1, ValueType::Player);
-        let amount_register = Register::new(2, ValueType::Int);
-        return Some(Program {
-            version: IR_VERSION,
-            continuation_version: CONTINUATION_VERSION,
-            kind: ProgramKind::Resolution,
-            parameters: vec![target],
-            captures: Vec::new(),
-            required_capabilities: BTreeSet::from([
-                Capability::OwnerQuery,
-                Capability::CoreAction(ActionKind::CreateDamageRedirectionToPlayer),
-            ]),
-            operations: vec![
-                Operation::Query {
-                    out: owner,
-                    kind: QueryKind::Owner,
-                    inputs: vec![target],
-                },
-                Operation::ConstInt {
-                    out: amount_register,
-                    value: *amount,
-                },
-                Operation::ApplyAction {
-                    kind: ActionKind::CreateDamageRedirectionToPlayer,
-                    inputs: vec![target, owner, amount_register],
-                    continuation_slot: None,
-                    item_bound: 1,
-                },
-                Operation::Return,
-            ],
-        });
+        return source_owner_redirection(*amount);
     }
     None
+}
+
+/// The source target keeps its last known incarnation while this shield resolves.
+pub(crate) fn source_owner_redirection(amount: i64) -> Option<Program> {
+    if amount <= 0 {
+        return None;
+    }
+    let target = Register::new(0, ValueType::Target);
+    let owner = Register::new(1, ValueType::Player);
+    let amount_register = Register::new(2, ValueType::Int);
+    Some(Program {
+        version: IR_VERSION,
+        continuation_version: CONTINUATION_VERSION,
+        kind: ProgramKind::Resolution,
+        parameters: vec![target],
+        captures: Vec::new(),
+        required_capabilities: BTreeSet::from([
+            Capability::OwnerQuery,
+            Capability::CoreAction(ActionKind::CreateDamageRedirectionToPlayer),
+        ]),
+        operations: vec![
+            Operation::Query {
+                out: owner,
+                kind: QueryKind::Owner,
+                inputs: vec![target],
+            },
+            Operation::ConstInt {
+                out: amount_register,
+                value: amount,
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::CreateDamageRedirectionToPlayer,
+                inputs: vec![target, owner, amount_register],
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ],
+    })
 }
 
 fn lower_other_prevention_effect(effect: &EffectSpec) -> Option<Program> {

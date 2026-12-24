@@ -15,6 +15,7 @@ use super::{
     encode_pending_subject, encode_semantic_target, entry_values, ids, invalid, object_group,
     payment, references, required, semantic_cast_subject, semantic_references,
 };
+use crate::wire::target_relation_rule;
 
 pub(super) fn encode_pending_variables(
     value: &SemanticPendingVariables,
@@ -63,6 +64,7 @@ pub(super) fn encode_pending_targets(
         Purpose::Targets => (1, None, None),
         Purpose::CounterDistribution => (8, None, None),
         Purpose::EntryDefender => (6, None, None),
+        Purpose::EntryHost => (9, None, None),
         Purpose::EntryAura {
             aura,
             mode_position,
@@ -71,6 +73,7 @@ pub(super) fn encode_pending_targets(
         Purpose::TargetChooser => (2, None, None),
         Purpose::ResolutionOpponent => (3, None, None),
         Purpose::ResolutionNumber => (4, None, None),
+        Purpose::ModeChooser => (10, None, None),
     };
     Ok(proto::PendingTargets {
         entry_values: entry_values::encode_choices(&value.entry_values),
@@ -119,6 +122,25 @@ pub(super) fn encode_pending_targets(
                             })
                         })
                         .collect::<Wired<_>>()?,
+                    relations: group
+                        .relations
+                        .iter()
+                        .map(|relation| {
+                            let (rule, limit, other_group, members) =
+                                target_relation_rule::split(relation, |target, values| {
+                                    Ok::<_, WireError>(proto::PendingTargetRelationMember {
+                                        target: Some(encode_semantic_target(target)?),
+                                        values,
+                                    })
+                                })?;
+                            Ok(proto::PendingTargetRelation {
+                                rule,
+                                limit,
+                                other_group,
+                                members,
+                            })
+                        })
+                        .collect::<Wired<_>>()?,
                     division_total: group.division_total,
                 })
             })
@@ -147,6 +169,7 @@ pub(super) fn encode_pending_modes(modes: &SemanticPendingModes) -> Wired<proto:
                 selected: selected.iter().map(|handle| handle.0).collect(),
             }
         }),
+        offered_cost_ability: modes.offered.map(vizier_content_magic::AbilityDefId::index),
         gift: match modes.gift {
             vizier_magic::state::GiftPromise::Unannounced => None,
             vizier_magic::state::GiftPromise::Declined => {
@@ -198,6 +221,9 @@ pub(super) fn semantic_pending_modes(value: proto::PendingModes) -> Wired<Semant
                 ))
             })
             .transpose()?,
+        offered: value
+            .offered_cost_ability
+            .map(vizier_content_magic::AbilityDefId::from_index),
         gift: match value.gift {
             None => vizier_magic::state::GiftPromise::Unannounced,
             Some(proto::pending_modes::Gift::GiftDeclined(true)) => {
@@ -336,6 +362,7 @@ pub(super) fn semantic_pending_targets(
         purpose: match value.purpose {
             1 => Purpose::Targets,
             6 => Purpose::EntryDefender,
+            9 => Purpose::EntryHost,
             7 => Purpose::EntryAura {
                 aura: AnalysisHandle(
                     value
@@ -350,6 +377,7 @@ pub(super) fn semantic_pending_targets(
             2 => Purpose::TargetChooser,
             3 => Purpose::ResolutionOpponent,
             4 => Purpose::ResolutionNumber,
+            10 => Purpose::ModeChooser,
             _ => return Err(invalid("graph.pending_targets.purpose")),
         },
         subject: semantic_cast_subject(
@@ -392,6 +420,20 @@ pub(super) fn semantic_pending_targets(
                                 .collect()
                         })
                         .collect::<Wired<_>>()?,
+                    relations: group
+                        .relations
+                        .into_iter()
+                        .map(|relation| {
+                            target_relation_rule::join(
+                                (relation.rule, relation.limit, relation.other_group),
+                                relation.members,
+                                |member| {
+                                    let target = target_relation_rule::present(member.target)?;
+                                    Ok((decode_target(target)?, member.values))
+                                },
+                            )
+                        })
+                        .collect::<Wired<_>>()?,
                     division_total: group.division_total,
                 })
             })
@@ -403,7 +445,7 @@ pub(super) fn semantic_pending_targets(
     };
     if targets.entry_integers.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         || targets.entry_defenders.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
-        || (targets.purpose != Purpose::EntryDefender
+        || (!targets.purpose.asks_entry_question()
             && (!targets.entry_integers.is_empty()
                 || !targets.entry_defenders.is_empty()
                 || !targets.entry_values.is_empty()))
@@ -414,6 +456,7 @@ pub(super) fn semantic_pending_targets(
         targets.purpose,
         Purpose::Targets
             | Purpose::EntryDefender
+            | Purpose::EntryHost
             | Purpose::EntryAura { .. }
             | Purpose::CounterDistribution
     ) {
@@ -425,6 +468,7 @@ pub(super) fn semantic_pending_targets(
             || group.maximum != 1
             || group.ordered
             || group.allow_repeated
+            || !group.relations.is_empty()
             || group.division_total.is_some()
             || (group.legal_targets.is_empty() && targets.purpose != Purpose::Gift)
             || group
@@ -463,6 +507,7 @@ pub(super) fn semantic_pending_targets(
             || group.ordered
             || group.allow_repeated
             || !group.candidate_partitions.is_empty()
+            || !group.relations.is_empty()
             || group.legal_targets.iter().any(|candidate| {
                 !matches!(
                     candidate,

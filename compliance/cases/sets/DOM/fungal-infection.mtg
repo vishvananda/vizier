@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DOM.fungal-infection";
+case = "Fungal Infection gives one creature -1/-1 and creates a 1/1 green Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Fungal Infection"];
+covers = ["608.2c", "611.2a", "613.4c", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "04a8858e-9033-403e-9346-5a2ad1bdf680" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $crab;
+}

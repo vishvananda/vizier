@@ -20,9 +20,11 @@ pub(super) fn public_selection(
         return false;
     };
     let catalog = engine.card_pack().catalog();
-    let Some(mechanic) = catalog.registries.mechanics.id_for("emerge") else {
-        return false;
-    };
+    // Offering sacrifices its permanent through the same election (702.48).
+    let mechanics = [
+        catalog.registries.mechanics.id_for("emerge"),
+        catalog.registries.mechanics.id_for("offering"),
+    ];
     choices.emerged.is_paid()
         && spell.choices == *choices
         && spell.cost.has_single_additional_object_cost()
@@ -34,7 +36,9 @@ pub(super) fn public_selection(
                 face.abilities
                     .iter()
                     .filter_map(|id| catalog.ability(*id))
-                    .any(|ability| ability.mechanic == mechanic && ability.activation.is_some())
+                    .any(|ability| {
+                        mechanics.contains(&Some(ability.mechanic)) && ability.activation.is_some()
+                    })
             })
         && super::public_cost_object(engine, reference)
 }

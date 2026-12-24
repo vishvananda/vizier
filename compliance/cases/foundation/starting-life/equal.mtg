@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.starting_life.equal";
+case = "Cosmos Elixir gains two at exactly the starting life total";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "starting-life", "persistence:starting-life-equal"];
+covers = ["103.4", "119.1", "608.2h", "513.1", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ed7300f4-831a-4ba4-b5e6-ceba8d079eaa" as $source { owner = A; zone = battlefield; }
+  player A { life = 20; }
+  player B { life = 40; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1;
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

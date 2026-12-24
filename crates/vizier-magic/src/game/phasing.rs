@@ -47,7 +47,10 @@ pub(super) fn begin(
         return Ok(Vec::new());
     }
 
-    let group = attachment_closure(&engine.state, *target);
+    let group = attachment_closure(engine.rules_query(), *target);
+    if group.is_empty() {
+        return Ok(Vec::new());
+    }
     let marker = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
     let mut mutations = phase_out_mutations(engine, &group)?;
     mutations.push(MagicEventKind::EffectCreated(EffectState {
@@ -68,6 +71,27 @@ pub(super) fn begin(
         captured: vec![TypedValue::Bool(phase_in_tapped)],
     }));
     Ok(mutations)
+}
+
+/// The state after the events that the same instruction has planned before a
+/// phase out. The information that a phased permanent leaves behind is read
+/// there, so a counter that was put first is part of it (rule 702.26b).
+pub(super) fn state_after(
+    engine: &MagicEngine,
+    source: &ObjectReference,
+    planned: &[MagicEventKind],
+) -> Result<crate::state::MagicState, EngineFault> {
+    if planned.is_empty() {
+        return Ok(engine.state.clone());
+    }
+    engine
+        .preview_initial_mutations(
+            &engine.state,
+            RulesSource::Object(source.clone()),
+            crate::state::CauseRef::Rule(PHASING_RULE),
+            vec![super::command::InitialMutation::Events(planned.to_vec())],
+        )
+        .map(|(state, _)| state)
 }
 
 pub(crate) fn phase_out_mutations(
@@ -189,12 +213,66 @@ pub(super) fn phase_out_controlled_permanents_for_state(
         .collect::<Vec<_>>();
     let members: BTreeSet<_> = targets
         .iter()
-        .flat_map(|target| attachment_closure(state, *target))
+        .flat_map(|target| attachment_closure(query, *target))
         .collect();
     if members.len() > usize::from(maximum) {
         return Err(EngineFault::InvalidResolutionEffect);
     }
     phase_out_until_next_turn_for_state(engine, state, &targets, player)
+}
+
+/// Phase out the permanents of a set and what is attached to them as one
+/// group. Each phases in before the next untap step of the player who controls
+/// the permanent that the set names (rule 702.26). One pass over the set and
+/// its attachments.
+pub(super) fn phase_out_objects_for_state(
+    engine: &MagicEngine,
+    state: &crate::state::MagicState,
+    objects: &[crate::state::ObjectReference],
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    use crate::state::{DesignationOccurrenceId, DesignationState, Duration, ObjectReference};
+    let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
+    let battlefield = query.location(crate::state::ZoneKind::Battlefield, None);
+    let mut group = Vec::new();
+    let mut phase_in = std::collections::BTreeMap::new();
+    for object in objects {
+        // A permanent that left is not phased out (rule 608.2h).
+        let ObjectReference::Live(object) = object else {
+            continue;
+        };
+        let present = query.object(*object).is_some_and(|object| {
+            object.location == battlefield
+                && matches!(&object.role, crate::state::ObjectRole::Permanent(p) if !p.phased_out)
+        });
+        let Some(player) = query.controller(*object).filter(|_| present) else {
+            continue;
+        };
+        for member in attachment_closure(query, *object) {
+            if let std::collections::btree_map::Entry::Vacant(entry) = phase_in.entry(member) {
+                entry.insert(player);
+                group.push(member);
+            }
+        }
+    }
+    let mut mutations = phase_out_mutations_for_state(engine, state, &group)?;
+    for mutation in &mut mutations {
+        let MagicEventKind::ObjectDesignationsChanged { object, after, .. } = mutation else {
+            continue;
+        };
+        let Some(player) = phase_in.get(object) else {
+            continue;
+        };
+        after.push(DesignationState {
+            id: DesignationOccurrenceId(state.next_transaction.0 + 1),
+            kind: NEXT_TURN_PHASE_IN,
+            slot: 0,
+            value: TypedValue::Player(*player),
+            source: RulesSource::Rule(PHASING_RULE),
+            created_at: state.next_timestamp,
+            duration: Duration::Permanent,
+        });
+    }
+    Ok(mutations)
 }
 
 pub(super) fn phase_out_until_next_turn_mutations(
@@ -212,10 +290,11 @@ pub(super) fn phase_out_until_next_turn_for_state(
     phase_in_player: vizier_core::PlayerId,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     use crate::state::{DesignationOccurrenceId, DesignationState, Duration};
+    let query = super::query::RulesQuery::new(state, &engine.pack, &engine.characteristic_rules);
     let mut group = Vec::new();
     let mut seen = BTreeSet::new();
     for target in targets {
-        for member in attachment_closure(state, *target) {
+        for member in attachment_closure(query, *target) {
             if seen.insert(member) {
                 group.push(member);
             }
@@ -303,7 +382,14 @@ pub(super) fn next_turn_phase_in_reference(
     Ok(mutations)
 }
 
-fn attachment_closure(state: &crate::state::MagicState, target: ObjectId) -> Vec<ObjectId> {
+/// The permanent and what is attached to it, without a permanent that a rule
+/// keeps from phasing out and what is attached to that one (rule 702.26g).
+fn attachment_closure(query: super::query::RulesQuery<'_>, target: ObjectId) -> Vec<ObjectId> {
+    use super::phasing_prohibition::cant_phase_out;
+    if cant_phase_out(query, target) {
+        return Vec::new();
+    }
+    let state = query.magic_state();
     let mut group = vec![target];
     let mut seen = BTreeSet::from([target]);
     let mut cursor = 0;
@@ -326,6 +412,7 @@ fn attachment_closure(state: &crate::state::MagicState, target: ObjectId) -> Vec
                     Some(ObjectRole::Permanent(permanent)) if !permanent.phased_out
                 )
                 .then_some(object)
+                .filter(|object| !cant_phase_out(query, *object))
             })
             .collect::<Vec<_>>();
         attached.sort_unstable();

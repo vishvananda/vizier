@@ -4,6 +4,7 @@ fn static_selector_definition(
 ) -> Result<StaticSelectorDefinition, CatalogError> {
     Ok(StaticSelectorDefinition {
         permanent_types: card_type_ids(registries, &selector.permanent_types)?,
+        type_match: selector.type_match,
         excluded_permanent_types: card_type_ids(registries, &selector.excluded_permanent_types)?,
         subtypes: selector
             .subtypes
@@ -19,9 +20,11 @@ fn static_selector_definition(
         controller: selector.controller,
         tapped: selector.tapped,
         source_tapped: selector.source_tapped,
-        with_counter: selector.with_counter,
+        object_filter: selector.object_filter,
         attacking: selector.attacking,
         blocking: selector.blocking,
         object_relation: selector.object_relation,
+        predicate: programs::selection_predicate(registries, selector.predicate.as_deref())?
+            .map(Box::new),
     })
 }

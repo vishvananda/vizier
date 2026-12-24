@@ -9,7 +9,16 @@ covers = ["702.19b", "702.29a", "702.29b", "702.29d", "701.23a", "701.24a"];
 
 state {
   player B { life = 20; }
-  mana A = { green: 4, colorless: 6 };
+  card "Forest" as $a_forest_1 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_2 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_3 { owner = A; controller = A; zone = battlefield; }
+  card "Forest" as $a_forest_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_6 { owner = A; controller = A; zone = battlefield; }
   card "Topiary Panther" as $entering { owner = A; controller = A; zone = hand; }
   card "Topiary Panther" as $declining_cycler { owner = A; zone = hand; }
   card "Topiary Panther" as $cycler { owner = A; zone = hand; }

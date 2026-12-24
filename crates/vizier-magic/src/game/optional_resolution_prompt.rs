@@ -10,3 +10,12 @@ pub(crate) fn is_pending(engine: &MagicEngine, object: ObjectId) -> bool {
             && current_candidates(engine, object).as_deref() == Some(&[object])
     })
 }
+
+impl MagicEngine {
+    /// Whether the current decision offers the resolving trigger itself as
+    /// the sole marker for accepting an optional effect (rule 603.5).
+    #[must_use]
+    pub fn offers_optional_resolution(&self, object: ObjectId) -> bool {
+        is_pending(self, object)
+    }
+}

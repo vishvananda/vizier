@@ -6,8 +6,15 @@
     "32",
     "54"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.investigate_death_creates_clue"
+  ],
+  "set_cases": [
+    "set.OTC.hazezon-shaper-of-sand",
+    "set.OTC.hazezon-shaper-of-sand-nodesert",
+    "set.OTC.hazezon-shaper-of-sand-walk"
+  ]
 }

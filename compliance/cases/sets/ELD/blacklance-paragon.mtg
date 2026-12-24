@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ELD.blacklance-paragon";
+case = "Blacklance Paragon gives a blocking Knight deathtouch and lifelink at flash speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Blacklance Paragon"];
+covers = ["702.8a", "702.2b", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "258a78cc-a9f3-459a-9837-93a9856f72db" as $card { owner = A; zone = hand; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$wurm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$knight -> $wurm];
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $knight;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

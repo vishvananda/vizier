@@ -5,8 +5,16 @@
   "collector_numbers": [
     "332"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.CLB.patriar-s-seal",
+    "set.CLB.patriar-s-seal-nonlegend",
+    "set.CLB.patriar-s-seal-own",
+    "set.CLB.patriar-s-seal-theirs"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DKA.death-s-caress";
+case = "Death's Caress gains life equal to the toughness of a destroyed Human and nothing for a Wurm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Death's Caress"];
+covers = ["608.2c", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 6 };
+  mana B = {};
+  card oracle "aac711d1-2fa0-42f9-9eda-a1642f3ff016" as $first { owner = A; zone = hand; }
+  card oracle "aac711d1-2fa0-42f9-9eda-a1642f3ff016" as $second { owner = A; zone = hand; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $human { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $human;
+  A cast $second targeting $wurm;
+}

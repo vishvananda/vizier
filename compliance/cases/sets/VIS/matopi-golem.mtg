@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VIS.matopi-golem";
+case = "A regenerated Matopi Golem survives Murder and gets one minus counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Matopi Golem"];
+covers = ["602.2b", "701.19a", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "0308b9f2-11da-41d0-8d18-18e8c0c600ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $murder targeting $card;
+}

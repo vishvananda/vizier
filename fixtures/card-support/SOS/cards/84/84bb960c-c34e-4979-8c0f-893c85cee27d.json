@@ -5,8 +5,16 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.first_life_loss_before_the_observer",
+    "foundation.life_amount.target"
+  ],
+  "set_cases": [
+    "set.SOS.leech-collector-again",
+    "set.SOS.leech-collector-salve-a",
+    "set.SOS.leech-collector-salve-b",
+    "set.SOS.leech-collector-two"
+  ]
 }

@@ -119,11 +119,7 @@ mod tests {
 
     #[test]
     fn canonical_cache_tracks_every_input_and_matches_full_traversal() {
-        let mut original = crate::load_cardpack(include_bytes!(
-            "../../../fixtures/cardpacks/supported-playtest.vzc"
-        ))
-        .unwrap()
-        .catalog;
+        let mut original = crate::test_packs::supported().catalog;
         // This exercises hashing, not admission: one representative row per
         // input keeps exhaustive invalidation checks independent of catalog size.
         original.cards.truncate(1);

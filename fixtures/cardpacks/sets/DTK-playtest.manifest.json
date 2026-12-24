@@ -1,4 +1,16 @@
 {
+  "-5": {
+    "name": "Zombie Token",
+    "cost": "",
+    "type": "Token Creature — Zombie",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Warrior Token",
+    "cost": "",
+    "type": "Token Creature — Warrior",
+    "rules_text": ""
+  },
   "-3": {
     "name": "Goblin Token",
     "cost": "",
@@ -18,498 +30,1152 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Rending Volley",
+    "cost": "R",
+    "type": "Instant",
+    "rules_text": "This spell can't be countered.\nRending Volley deals 4 damage to target white or blue creature."
+  },
+  "1": {
     "name": "Spidersilk Net",
     "cost": "0",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +0/+2 and has reach.\nEquip {2}"
   },
-  "1": {
+  "2": {
     "name": "Segmented Krotiq",
     "cost": "5G",
     "type": "Creature — Insect",
     "rules_text": "Megamorph {6}{G}"
   },
-  "2": {
+  "3": {
+    "name": "Deadly Wanderings",
+    "cost": "3BB",
+    "type": "Enchantment",
+    "rules_text": "As long as you control exactly one creature, that creature gets +2/+0 and has deathtouch and lifelink."
+  },
+  "4": {
+    "name": "Youthful Scholar",
+    "cost": "3U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature dies, draw two cards."
+  },
+  "5": {
+    "name": "Profound Journey",
+    "cost": "5WW",
+    "type": "Sorcery",
+    "rules_text": "Return target permanent card from your graveyard to the battlefield.\nRebound"
+  },
+  "6": {
+    "name": "Kolaghan Stormsinger",
+    "cost": "R",
+    "type": "Creature — Human Shaman",
+    "rules_text": "Haste\nMegamorph {R}\nWhen this creature is turned face up, target creature gains haste until end of turn."
+  },
+  "7": {
     "name": "Kolaghan Forerunners",
     "cost": "2R",
     "type": "Creature — Human Berserker",
     "rules_text": "Trample\nKolaghan Forerunners's power is equal to the number of creatures you control.\nDash {2}{R}"
   },
-  "3": {
+  "8": {
+    "name": "Student of Ojutai",
+    "cost": "3W",
+    "type": "Creature — Human Monk",
+    "rules_text": "Whenever you cast a noncreature spell, you gain 2 life."
+  },
+  "9": {
+    "name": "Glaring Aegis",
+    "cost": "W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nWhen this Aura enters, tap target creature an opponent controls.\nEnchanted creature gets +1/+3."
+  },
+  "10": {
     "name": "Tread Upon",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+2 and gains trample until end of turn."
   },
-  "4": {
+  "11": {
+    "name": "Silumgar Monument",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {U} or {B}.\n{4}{U}{B}: This artifact becomes a 4/4 blue and black Dragon artifact creature with flying until end of turn."
+  },
+  "12": {
+    "name": "Collected Company",
+    "cost": "3G",
+    "type": "Instant",
+    "rules_text": "Look at the top six cards of your library. Put up to two creature cards with mana value 3 or less from among them onto the battlefield. Put the rest on the bottom of your library in any order."
+  },
+  "13": {
     "name": "Marang River Skeleton",
     "cost": "1B",
     "type": "Creature — Skeleton",
     "rules_text": "{B}: Regenerate this creature.\nMegamorph {3}{B}"
   },
-  "5": {
+  "14": {
     "name": "Custodian of the Trove",
     "cost": "3",
     "type": "Artifact Creature — Golem",
     "rules_text": "Defender\nThis creature enters tapped."
   },
-  "6": {
+  "15": {
+    "name": "Stormwing Dragon",
+    "cost": "5R",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, First strike\nMegamorph {5}{R}{R}\nWhen this creature is turned face up, put a +1/+1 counter on each other Dragon creature you control."
+  },
+  "16": {
     "name": "Dromoka's Gift",
     "cost": "4G",
     "type": "Instant",
-    "rules_text": "Bolster 4. (Choose a creature with the least toughness among creatures you control and put four +1/+1 counters on it.)"
+    "rules_text": "Bolster 4."
   },
-  "7": {
+  "17": {
     "name": "Resupply",
     "cost": "5W",
     "type": "Instant",
     "rules_text": "You gain 6 life.\nDraw a card."
   },
-  "8": {
+  "18": {
+    "name": "Avatar of the Resolute",
+    "cost": "GG",
+    "type": "Creature — Avatar",
+    "rules_text": "Reach, Trample\nThis creature enters with a +1/+1 counter on it for each other creature you control with a +1/+1 counter on it."
+  },
+  "19": {
+    "name": "Atarka Efreet",
+    "cost": "3R",
+    "type": "Creature — Efreet Shaman",
+    "rules_text": "Megamorph {2}{R}\nWhen this creature is turned face up, it deals 1 damage to any target."
+  },
+  "20": {
     "name": "Vial of Dragonfire",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{2}, {T}, Sacrifice this artifact: It deals 2 damage to target creature."
   },
-  "9": {
+  "21": {
+    "name": "Atarka's Command",
+    "cost": "RG",
+    "type": "Instant",
+    "rules_text": "Choose two —\n• Your opponents can't gain life this turn.\n• Atarka's Command deals 3 damage to each opponent.\n• You may put a land card from your hand onto the battlefield.\n• Creatures you control get +1/+1 and gain reach until end of turn."
+  },
+  "22": {
+    "name": "Boltwing Marauder",
+    "cost": "3BR",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nWhenever another creature you control enters, target creature gets +2/+0 until end of turn."
+  },
+  "23": {
+    "name": "Illusory Gains",
+    "cost": "3UU",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nYou control enchanted creature.\nWhenever a creature an opponent controls enters, attach this Aura to that creature."
+  },
+  "24": {
+    "name": "Dromoka Monument",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {G} or {W}.\n{4}{G}{W}: This artifact becomes a 4/4 green and white Dragon artifact creature with flying until end of turn."
+  },
+  "25": {
+    "name": "Monastery Loremaster",
+    "cost": "3U",
+    "type": "Creature — Djinn Wizard",
+    "rules_text": "Megamorph {5}{U}\nWhen this creature is turned face up, return target noncreature, nonland card from your graveyard to your hand."
+  },
+  "26": {
     "name": "Lightning Berserker",
     "cost": "R",
     "type": "Creature — Human Berserker",
     "rules_text": "{R}: This creature gets +1/+0 until end of turn.\nDash {R}"
   },
-  "10": {
+  "27": {
     "name": "Defeat",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Destroy target creature with power 2 or less."
   },
-  "11": {
+  "28": {
+    "name": "Hardened Berserker",
+    "cost": "2R",
+    "type": "Creature — Human Berserker",
+    "rules_text": "Whenever this creature attacks, the next spell you cast this turn costs {1} less to cast."
+  },
+  "29": {
+    "name": "Self-Inflicted Wound",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Target opponent sacrifices a green or white creature of their choice. If that player does, they lose 2 life."
+  },
+  "30": {
+    "name": "Damnable Pact",
+    "cost": "XBB",
+    "type": "Sorcery",
+    "rules_text": "Target player draws X cards and loses X life."
+  },
+  "31": {
+    "name": "Sabertooth Outrider",
+    "cost": "3R",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Trample\nFormidable — Whenever this creature attacks, if creatures you control have total power 8 or greater, this creature gains first strike until end of turn."
+  },
+  "32": {
+    "name": "Guardian Shield-Bearer",
+    "cost": "1G",
+    "type": "Creature — Human Soldier",
+    "rules_text": "Megamorph {3}{G}\nWhen this creature is turned face up, put a +1/+1 counter on another target creature you control."
+  },
+  "33": {
     "name": "Ojutai's Breath",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Tap target creature. It doesn't untap during its controller's next untap step.\nRebound"
   },
-  "12": {
+  "34": {
     "name": "Dragon-Scarred Bear",
     "cost": "2G",
     "type": "Creature — Bear",
     "rules_text": "Formidable — {1}{G}: Regenerate this creature. Activate only if creatures you control have total power 8 or greater."
   },
-  "13": {
+  "35": {
+    "name": "Graceblade Artisan",
+    "cost": "2W",
+    "type": "Creature — Human Monk",
+    "rules_text": "This creature gets +2/+2 for each Aura attached to it."
+  },
+  "36": {
     "name": "Glint",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Target creature you control gets +0/+3 and gains hexproof until end of turn."
   },
-  "14": {
+  "37": {
+    "name": "Epic Confrontation",
+    "cost": "1G",
+    "type": "Sorcery",
+    "rules_text": "Target creature you control gets +1/+2 until end of turn. It fights target creature you don't control."
+  },
+  "38": {
+    "name": "Harbinger of the Hunt",
+    "cost": "3RG",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\n{2}{R}: This creature deals 1 damage to each creature without flying.\n{2}{G}: This creature deals 1 damage to each other creature with flying."
+  },
+  "39": {
+    "name": "Sarkhan's Rage",
+    "cost": "4R",
+    "type": "Instant",
+    "rules_text": "Sarkhan's Rage deals 5 damage to any target. If you control no Dragons, Sarkhan's Rage deals 2 damage to you."
+  },
+  "40": {
+    "name": "Kolaghan Aspirant",
+    "cost": "1R",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Whenever this creature becomes blocked by a creature, this creature deals 1 damage to that creature."
+  },
+  "41": {
+    "name": "Negate",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Counter target noncreature spell."
+  },
+  "42": {
+    "name": "Silumgar Spell-Eater",
+    "cost": "2U",
+    "type": "Creature — Snake Wizard",
+    "rules_text": "Megamorph {4}{U}\nWhen this creature is turned face up, counter target spell unless its controller pays {3}."
+  },
+  "43": {
+    "name": "Seismic Rupture",
+    "cost": "2R",
+    "type": "Sorcery",
+    "rules_text": "Seismic Rupture deals 2 damage to each creature without flying."
+  },
+  "44": {
     "name": "Aerie Bowmasters",
     "cost": "2GG",
     "type": "Creature — Dog Archer",
     "rules_text": "Reach\nMegamorph {5}{G}"
   },
-  "15": {
+  "45": {
+    "name": "Dragonlord Silumgar",
+    "cost": "4UB",
+    "type": "Legendary Creature — Elder Dragon",
+    "rules_text": "Flying, Deathtouch\nWhen Dragonlord Silumgar enters, gain control of target creature or planeswalker for as long as you control Dragonlord Silumgar."
+  },
+  "46": {
     "name": "Kolaghan's Command",
     "cost": "1BR",
     "type": "Instant",
     "rules_text": "Choose two —\n• Return target creature card from your graveyard to your hand.\n• Target player discards a card.\n• Destroy target artifact.\n• Kolaghan's Command deals 2 damage to any target."
   },
-  "16": {
+  "47": {
+    "name": "Zurgo Bellstriker",
+    "cost": "R",
+    "type": "Legendary Creature — Orc Warrior",
+    "rules_text": "Zurgo can't block creatures with power 2 or greater.\nDash {1}{R}"
+  },
+  "48": {
+    "name": "Sibsig Icebreakers",
+    "cost": "2B",
+    "type": "Creature — Zombie",
+    "rules_text": "When this creature enters, each player discards a card."
+  },
+  "49": {
     "name": "Atarka Pummeler",
     "cost": "4R",
     "type": "Creature — Ogre Warrior",
     "rules_text": "Formidable — {3}{R}{R}: Creatures you control gain menace until end of turn. Activate only if creatures you control have total power 8 or greater."
   },
-  "17": {
+  "50": {
+    "name": "Assault Formation",
+    "cost": "1G",
+    "type": "Enchantment",
+    "rules_text": "Each creature you control assigns combat damage equal to its toughness rather than its power.\n{G}: Target creature with defender can attack this turn as though it didn't have defender.\n{2}{G}: Creatures you control get +0/+1 until end of turn."
+  },
+  "51": {
+    "name": "Shieldhide Dragon",
+    "cost": "5W",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, lifelink\nMegamorph {5}{W}{W}\nWhen this creature is turned face up, put a +1/+1 counter on each other Dragon creature you control."
+  },
+  "52": {
+    "name": "Sight of the Scalelords",
+    "cost": "4G",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of combat on your turn, creatures you control with toughness 4 or greater get +2/+2 and gain vigilance until end of turn."
+  },
+  "53": {
+    "name": "Stormrider Rig",
+    "cost": "2",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1.\nWhenever a creature you control enters, you may attach this Equipment to it.\nEquip {2}"
+  },
+  "54": {
     "name": "Dragon Whisperer",
     "cost": "RR",
     "type": "Creature — Human Shaman",
     "rules_text": "{R}: This creature gains flying until end of turn.\n{1}{R}: This creature gets +1/+0 until end of turn.\nFormidable — {4}{R}{R}: Create a 4/4 red Dragon creature token with flying. Activate only if creatures you control have total power 8 or greater."
   },
-  "18": {
+  "55": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "19": {
+  "56": {
+    "name": "Lurking Arynx",
+    "cost": "4G",
+    "type": "Creature — Cat Beast",
+    "rules_text": "Formidable — {2}{G}: Target creature blocks this creature this turn if able. Activate only if creatures you control have total power 8 or greater."
+  },
+  "57": {
+    "name": "Arashin Foremost",
+    "cost": "1WW",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Double strike\nWhenever this creature enters or attacks, another target Warrior creature you control gains double strike until end of turn."
+  },
+  "58": {
+    "name": "Den Protector",
+    "cost": "1G",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Creatures with power less than this creature's power can't block it.\nMegamorph {1}{G}\nWhen this creature is turned face up, return target card from your graveyard to your hand."
+  },
+  "59": {
+    "name": "Dance of the Skywise",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Until end of turn, target creature you control becomes a blue Dragon Illusion with base power and toughness 4/4, loses all abilities, and gains flying."
+  },
+  "60": {
     "name": "Dromoka Dunecaster",
     "cost": "W",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}{W}, {T}: Tap target creature without flying."
   },
-  "20": {
+  "61": {
+    "name": "Stratus Dancer",
+    "cost": "1U",
+    "type": "Creature — Djinn Monk",
+    "rules_text": "Flying\nMegamorph {1}{U}\nWhen this creature is turned face up, counter target instant or sorcery spell."
+  },
+  "62": {
+    "name": "Surge of Righteousness",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Destroy target black or red creature that's attacking or blocking. You gain 2 life."
+  },
+  "63": {
     "name": "Pacifism",
     "cost": "1W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature can't attack or block."
   },
-  "21": {
+  "64": {
     "name": "Aven Sunstriker",
     "cost": "1WW",
     "type": "Creature — Bird Warrior",
     "rules_text": "Flying, Double strike\nMegamorph {4}{W}"
   },
-  "22": {
+  "65": {
     "name": "Conifer Strider",
     "cost": "3G",
     "type": "Creature — Elemental",
     "rules_text": "Hexproof"
   },
-  "23": {
+  "66": {
     "name": "Dragon's Eye Sentry",
     "cost": "W",
     "type": "Creature — Human Monk",
     "rules_text": "Defender, First strike"
   },
-  "24": {
+  "67": {
     "name": "Misthoof Kirin",
     "cost": "2W",
     "type": "Creature — Kirin",
     "rules_text": "Flying, Vigilance\nMegamorph {1}{W}"
   },
-  "25": {
+  "68": {
+    "name": "Center Soul",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Target creature you control gains protection from the color of your choice until end of turn.\nRebound"
+  },
+  "69": {
+    "name": "Gleam of Authority",
+    "cost": "1W",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 for each +1/+1 counter on other creatures you control.\nEnchanted creature has vigilance and \"{W}, {T}: Bolster 1.\""
+  },
+  "70": {
     "name": "Volcanic Rush",
     "cost": "4R",
     "type": "Instant",
     "rules_text": "Attacking creatures get +2/+0 and gain trample until end of turn."
   },
-  "26": {
+  "71": {
+    "name": "Ruthless Deathfang",
+    "cost": "4UB",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nWhenever you sacrifice a creature, target opponent sacrifices a creature of their choice."
+  },
+  "72": {
+    "name": "Tail Slash",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Target creature you control deals damage equal to its power to target creature you don't control."
+  },
+  "73": {
     "name": "Sandcrafter Mage",
     "cost": "2W",
     "type": "Creature — Human Wizard",
-    "rules_text": "When this creature enters, bolster 1. (Choose a creature with the least toughness among creatures you control and put a +1/+1 counter on it.)"
+    "rules_text": "When this creature enters, bolster 1."
   },
-  "27": {
+  "74": {
+    "name": "Magmatic Chasm",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "Creatures without flying can't block this turn."
+  },
+  "75": {
+    "name": "Lightwalker",
+    "cost": "1W",
+    "type": "Creature — Human Warrior",
+    "rules_text": "This creature has flying as long as it has a +1/+1 counter on it."
+  },
+  "76": {
+    "name": "Silumgar's Command",
+    "cost": "3UB",
+    "type": "Instant",
+    "rules_text": "Choose two —\n• Counter target noncreature spell.\n• Return target permanent to its owner's hand.\n• Target creature gets -3/-3 until end of turn.\n• Destroy target planeswalker."
+  },
+  "77": {
+    "name": "Dragonloft Idol",
+    "cost": "4",
+    "type": "Artifact Creature — Gargoyle",
+    "rules_text": "As long as you control a Dragon, this creature gets +1/+1 and has flying and trample."
+  },
+  "78": {
+    "name": "Lose Calm",
+    "cost": "3R",
+    "type": "Sorcery",
+    "rules_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste and menace until end of turn."
+  },
+  "79": {
     "name": "Scion of Ugin",
     "cost": "6",
     "type": "Creature — Dragon Spirit",
     "rules_text": "Flying"
   },
-  "28": {
+  "80": {
+    "name": "Dromoka Captain",
+    "cost": "2W",
+    "type": "Creature — Human Soldier",
+    "rules_text": "First strike\nWhenever this creature attacks, bolster 1."
+  },
+  "81": {
     "name": "Sandsteppe Scavenger",
     "cost": "4G",
     "type": "Creature — Dog Scout",
-    "rules_text": "When this creature enters, bolster 2. (Choose a creature with the least toughness among creatures you control and put two +1/+1 counters on it.)"
+    "rules_text": "When this creature enters, bolster 2."
   },
-  "29": {
+  "82": {
     "name": "Wandering Tombshell",
     "cost": "3B",
     "type": "Creature — Zombie Turtle",
     "rules_text": ""
   },
-  "30": {
+  "83": {
+    "name": "Press the Advantage",
+    "cost": "2GG",
+    "type": "Instant",
+    "rules_text": "Up to two target creatures each get +2/+2 and gain trample until end of turn."
+  },
+  "84": {
+    "name": "Ainok Survivalist",
+    "cost": "1G",
+    "type": "Creature — Dog Shaman",
+    "rules_text": "Megamorph {1}{G}\nWhen this creature is turned face up, destroy target artifact or enchantment an opponent controls."
+  },
+  "85": {
     "name": "Artful Maneuver",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "Target creature gets +2/+2 until end of turn.\nRebound"
   },
-  "31": {
+  "86": {
+    "name": "Servant of the Scale",
+    "cost": "G",
+    "type": "Creature — Human Soldier",
+    "rules_text": "This creature enters with a +1/+1 counter on it.\nWhen this creature dies, put X +1/+1 counters on target creature you control, where X is the number of +1/+1 counters on this creature."
+  },
+  "87": {
     "name": "Reduce in Stature",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has base power and toughness 0/2."
   },
-  "32": {
+  "88": {
     "name": "Fate Forgotten",
     "cost": "2W",
     "type": "Instant",
     "rules_text": "Exile target artifact or enchantment."
   },
-  "33": {
+  "89": {
+    "name": "Ire Shaman",
+    "cost": "1R",
+    "type": "Creature — Orc Shaman",
+    "rules_text": "Menace\nMegamorph {R}\nWhen this creature is turned face up, exile the top card of your library. Until end of turn, you may play that card."
+  },
+  "90": {
     "name": "Dragonlord Dromoka",
     "cost": "4GW",
     "type": "Legendary Creature — Elder Dragon",
     "rules_text": "This spell can't be countered.\nFlying, lifelink\nYour opponents can't cast spells during your turn."
   },
-  "34": {
+  "91": {
     "name": "Ancient Carp",
     "cost": "4U",
     "type": "Creature — Fish",
     "rules_text": ""
   },
-  "35": {
+  "92": {
     "name": "Berserkers' Onslaught",
     "cost": "3RR",
     "type": "Enchantment",
     "rules_text": "Attacking creatures you control have double strike."
   },
-  "36": {
+  "93": {
+    "name": "Ainok Artillerist",
+    "cost": "2G",
+    "type": "Creature — Dog Archer",
+    "rules_text": "This creature has reach as long as it has a +1/+1 counter on it."
+  },
+  "94": {
+    "name": "Hidden Dragonslayer",
+    "cost": "1W",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Lifelink\nMegamorph {2}{W}\nWhen this creature is turned face up, destroy target creature with power 4 or greater an opponent controls."
+  },
+  "95": {
+    "name": "Strongarm Monk",
+    "cost": "4W",
+    "type": "Creature — Human Monk",
+    "rules_text": "Whenever you cast a noncreature spell, creatures you control get +1/+1 until end of turn."
+  },
+  "96": {
     "name": "Vandalize",
     "cost": "4R",
     "type": "Sorcery",
     "rules_text": "Choose one or both —\n• Destroy target artifact.\n• Destroy target land."
   },
-  "37": {
+  "97": {
+    "name": "Crater Elemental",
+    "cost": "2R",
+    "type": "Creature — Elemental",
+    "rules_text": "{R}, {T}, Sacrifice this creature: It deals 4 damage to target creature.\nFormidable — {2}{R}: This creature has base power 8 until end of turn. Activate only if creatures you control have total power 8 or greater."
+  },
+  "98": {
+    "name": "Silkwrap",
+    "cost": "1W",
+    "type": "Enchantment",
+    "rules_text": "When this enchantment enters, exile target creature with mana value 3 or less an opponent controls until this enchantment leaves the battlefield."
+  },
+  "99": {
+    "name": "Impact Tremors",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control enters, this enchantment deals 1 damage to each opponent."
+  },
+  "100": {
+    "name": "Tapestry of the Ages",
+    "cost": "4",
+    "type": "Artifact",
+    "rules_text": "{2}, {T}: Draw a card. Activate only if you've cast a noncreature spell this turn."
+  },
+  "101": {
     "name": "Salt Road Quartermasters",
     "cost": "2G",
     "type": "Creature — Human Soldier",
     "rules_text": "This creature enters with two +1/+1 counters on it.\n{2}{G}, Remove a +1/+1 counter from this creature: Put a +1/+1 counter on target creature."
   },
-  "38": {
+  "102": {
+    "name": "Skywise Teachings",
+    "cost": "3U",
+    "type": "Enchantment",
+    "rules_text": "Whenever you cast a noncreature spell, you may pay {1}{U}. If you do, create a 2/2 blue Djinn Monk creature token with flying."
+  },
+  "103": {
+    "name": "Ambuscade Shaman",
+    "cost": "2B",
+    "type": "Creature — Orc Shaman",
+    "rules_text": "Whenever this creature or another creature you control enters, that creature gets +2/+2 until end of turn.\nDash {3}{B}"
+  },
+  "104": {
     "name": "Marsh Hulk",
     "cost": "4BB",
     "type": "Creature — Zombie Ogre",
     "rules_text": "Megamorph {6}{B}"
   },
-  "39": {
+  "105": {
     "name": "Echoes of the Kin Tree",
     "cost": "1W",
     "type": "Enchantment",
-    "rules_text": "{2}{W}: Bolster 1. (Choose a creature with the least toughness among creatures you control and put a +1/+1 counter on it.)"
+    "rules_text": "{2}{W}: Bolster 1."
   },
-  "40": {
+  "106": {
     "name": "Great Teacher's Decree",
     "cost": "3W",
     "type": "Sorcery",
     "rules_text": "Creatures you control get +2/+1 until end of turn.\nRebound"
   },
-  "41": {
+  "107": {
+    "name": "Inspiring Call",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Draw a card for each creature you control with a +1/+1 counter on it. Those creatures gain indestructible until end of turn."
+  },
+  "108": {
+    "name": "Herdchaser Dragon",
+    "cost": "5G",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, Trample\nMegamorph {5}{G}{G}\nWhen this creature is turned face up, put a +1/+1 counter on each other Dragon creature you control."
+  },
+  "109": {
+    "name": "Shambling Goblin",
+    "cost": "B",
+    "type": "Creature — Zombie Goblin",
+    "rules_text": "When this creature dies, target creature an opponent controls gets -1/-1 until end of turn."
+  },
+  "110": {
     "name": "Battle Mastery",
     "cost": "2W",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature\nEnchanted creature has double strike."
   },
-  "42": {
+  "111": {
+    "name": "Explosive Vegetation",
+    "cost": "3G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle."
+  },
+  "112": {
+    "name": "Zephyr Scribe",
+    "cost": "2U",
+    "type": "Creature — Human Monk",
+    "rules_text": "{U}, {T}: Draw a card, then discard a card.\nWhenever you cast a noncreature spell, untap this creature."
+  },
+  "113": {
     "name": "Colossodon Yearling",
     "cost": "2G",
     "type": "Creature — Beast",
     "rules_text": ""
   },
-  "43": {
+  "114": {
     "name": "Updraft Elemental",
     "cost": "2U",
     "type": "Creature — Elemental",
     "rules_text": "Flying"
   },
-  "44": {
+  "115": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "45": {
+  "116": {
     "name": "Contradict",
     "cost": "3UU",
     "type": "Instant",
     "rules_text": "Counter target spell.\nDraw a card."
   },
-  "46": {
+  "117": {
     "name": "Encase in Ice",
     "cost": "1U",
     "type": "Enchantment — Aura",
     "rules_text": "Flash\nEnchant red or green creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step."
   },
-  "47": {
+  "118": {
+    "name": "Death Wind",
+    "cost": "XB",
+    "type": "Instant",
+    "rules_text": "Target creature gets -X/-X until end of turn."
+  },
+  "119": {
+    "name": "Blood-Chin Rager",
+    "cost": "1B",
+    "type": "Creature — Human Warrior",
+    "rules_text": "Whenever this creature attacks, Warrior creatures you control gain menace until end of turn."
+  },
+  "120": {
+    "name": "Evolving Wilds",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "121": {
+    "name": "Anticipate",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Look at the top three cards of your library. Put one of them into your hand and the rest on the bottom of your library in any order."
+  },
+  "122": {
     "name": "Sandstorm Charger",
     "cost": "4W",
     "type": "Creature — Beast",
     "rules_text": "Megamorph {4}{W}"
   },
-  "48": {
+  "123": {
+    "name": "Haven of the Spirit Dragon",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Dragon creature spell.\n{2}, {T}, Sacrifice this land: Return target Dragon creature card or Ugin planeswalker card from your graveyard to your hand."
+  },
+  "124": {
     "name": "Mind Rot",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Target player discards two cards."
   },
-  "49": {
+  "125": {
     "name": "Territorial Roc",
     "cost": "1W",
     "type": "Creature — Bird",
     "rules_text": "Flying"
   },
-  "50": {
+  "126": {
     "name": "Kolaghan Skirmisher",
     "cost": "1B",
     "type": "Creature — Human Warrior",
     "rules_text": "Dash {2}{B}"
   },
-  "51": {
+  "127": {
+    "name": "Virulent Plague",
+    "cost": "2B",
+    "type": "Enchantment",
+    "rules_text": "Creature tokens get -2/-2."
+  },
+  "128": {
+    "name": "Necromaster Dragon",
+    "cost": "3UB",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nWhenever this creature deals combat damage to a player, you may pay {2}. If you do, create a 2/2 black Zombie creature token and each opponent mills two cards."
+  },
+  "129": {
+    "name": "Secure the Wastes",
+    "cost": "XW",
+    "type": "Instant",
+    "rules_text": "Create X 1/1 white Warrior creature tokens."
+  },
+  "130": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "52": {
+  "131": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "53": {
+  "132": {
     "name": "Roast",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Roast deals 5 damage to target creature without flying."
   },
-  "54": {
+  "133": {
+    "name": "Radiant Purge",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Exile target multicolored creature or multicolored enchantment."
+  },
+  "134": {
+    "name": "Elusive Spellfist",
+    "cost": "1U",
+    "type": "Creature — Human Monk",
+    "rules_text": "Whenever you cast a noncreature spell, this creature gets +1/+0 until end of turn and can't be blocked this turn."
+  },
+  "135": {
+    "name": "Dragon Tempest",
+    "cost": "1R",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control with flying enters, it gains haste until end of turn.\nWhenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control."
+  },
+  "136": {
+    "name": "Cunning Breezedancer",
+    "cost": "4WU",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nWhenever you cast a noncreature spell, this creature gets +2/+2 until end of turn."
+  },
+  "137": {
     "name": "Flatten",
     "cost": "3B",
     "type": "Instant",
     "rules_text": "Target creature gets -4/-4 until end of turn."
   },
-  "55": {
+  "138": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "56": {
+  "139": {
+    "name": "Butcher's Glee",
+    "cost": "2B",
+    "type": "Instant",
+    "rules_text": "Target creature gets +3/+0 and gains lifelink until end of turn. Regenerate it."
+  },
+  "140": {
     "name": "Naturalize",
     "cost": "1G",
     "type": "Instant",
     "rules_text": "Destroy target artifact or enchantment."
   },
-  "57": {
+  "141": {
     "name": "Gudul Lurker",
     "cost": "U",
     "type": "Creature — Salamander",
     "rules_text": "This creature can't be blocked.\nMegamorph {U}"
   },
-  "58": {
+  "142": {
     "name": "Dirgur Nemesis",
     "cost": "5U",
     "type": "Creature — Serpent",
     "rules_text": "Defender\nMegamorph {6}{U}"
   },
-  "59": {
+  "143": {
+    "name": "Ojutai's Command",
+    "cost": "2WU",
+    "type": "Instant",
+    "rules_text": "Choose two —\n• Return target creature card with mana value 2 or less from your graveyard to the battlefield.\n• You gain 4 life.\n• Counter target creature spell.\n• Draw a card."
+  },
+  "144": {
+    "name": "Sight Beyond Sight",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library.\nRebound"
+  },
+  "145": {
+    "name": "Sarkhan's Triumph",
+    "cost": "2R",
+    "type": "Instant",
+    "rules_text": "Search your library for a Dragon creature card, reveal it, put it into your hand, then shuffle."
+  },
+  "146": {
     "name": "Summit Prowler",
     "cost": "2RR",
     "type": "Creature — Yeti",
     "rules_text": ""
   },
-  "60": {
+  "147": {
+    "name": "Sunscorch Regent",
+    "cost": "3WW",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying\nWhenever an opponent casts a spell, put a +1/+1 counter on this creature and you gain 1 life."
+  },
+  "148": {
+    "name": "Shaman of Forgotten Ways",
+    "cost": "2G",
+    "type": "Creature — Human Shaman",
+    "rules_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast creature spells.\nFormidable — {9}{G}{G}, {T}: Each player's life total becomes the number of creatures they control. Activate only if creatures you control have total power 8 or greater."
+  },
+  "149": {
     "name": "Coat with Venom",
     "cost": "B",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+2 and gains deathtouch until end of turn."
   },
-  "61": {
+  "150": {
     "name": "Dragon Fodder",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Create two 1/1 red Goblin creature tokens."
   },
-  "62": {
+  "151": {
+    "name": "Belltoll Dragon",
+    "cost": "5U",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, Hexproof\nMegamorph {5}{U}{U}\nWhen this creature is turned face up, put a +1/+1 counter on each other Dragon creature you control."
+  },
+  "152": {
     "name": "Ukud Cobra",
     "cost": "3B",
     "type": "Creature — Snake",
     "rules_text": "Deathtouch"
   },
-  "63": {
+  "153": {
     "name": "Pitiless Horde",
     "cost": "2B",
     "type": "Creature — Orc Berserker",
     "rules_text": "At the beginning of your upkeep, you lose 2 life.\nDash {2}{B}{B}"
   },
-  "64": {
+  "154": {
+    "name": "Ojutai Monument",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {W} or {U}.\n{4}{W}{U}: This artifact becomes a 4/4 white and blue Dragon artifact creature with flying until end of turn."
+  },
+  "155": {
+    "name": "Ultimate Price",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Destroy target monocolored creature."
+  },
+  "156": {
+    "name": "Mystic Meditation",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Draw three cards. Then discard two cards unless you discard a creature card."
+  },
+  "157": {
+    "name": "Kolaghan Monument",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {B} or {R}.\n{4}{B}{R}: This artifact becomes a 4/4 black and red Dragon artifact creature with flying until end of turn."
+  },
+  "158": {
     "name": "Shape the Sands",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Target creature gets +0/+5 and gains reach until end of turn."
   },
-  "65": {
+  "159": {
+    "name": "Ancestral Statue",
+    "cost": "4",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "When this creature enters, return a nonland permanent you control to its owner's hand."
+  },
+  "160": {
     "name": "Palace Familiar",
     "cost": "1U",
     "type": "Creature — Bird",
     "rules_text": "Flying\nWhen this creature dies, draw a card."
   },
-  "66": {
+  "161": {
     "name": "Herald of Dromoka",
     "cost": "1W",
     "type": "Creature — Human Warrior",
     "rules_text": "Vigilance\nOther Warrior creatures you control have vigilance."
   },
-  "67": {
+  "162": {
+    "name": "Dragonlord Atarka",
+    "cost": "5RG",
+    "type": "Legendary Creature — Elder Dragon",
+    "rules_text": "Flying, Trample\nWhen Dragonlord Atarka enters, it deals 5 damage divided as you choose among any number of target creatures and/or planeswalkers your opponents control."
+  },
+  "163": {
     "name": "Ojutai's Summons",
     "cost": "3UU",
     "type": "Sorcery",
     "rules_text": "Create a 2/2 blue Djinn Monk creature token with flying.\nRebound"
   },
-  "68": {
+  "164": {
+    "name": "Qarsi Deceiver",
+    "cost": "1U",
+    "type": "Creature — Snake Wizard",
+    "rules_text": "{T}: Add {C}. Spend this mana only to cast a face-down creature spell, pay a mana cost to turn a manifested creature face up, or pay a morph cost."
+  },
+  "165": {
     "name": "Hand of Silumgar",
     "cost": "1B",
     "type": "Creature — Human Warrior",
     "rules_text": "Deathtouch"
   },
-  "69": {
+  "166": {
     "name": "Sprinting Warbrute",
     "cost": "4R",
     "type": "Creature — Ogre Berserker",
     "rules_text": "This creature attacks each combat if able.\nDash {3}{R}"
   },
-  "70": {
+  "167": {
     "name": "Profaner of the Dead",
     "cost": "3U",
     "type": "Creature — Snake Wizard",
-    "rules_text": "Exploit (When this creature enters, you may sacrifice a creature.)\nWhen this creature exploits a creature, return to their owners' hands all creatures your opponents control with toughness less than the exploited creature's toughness."
+    "rules_text": "Exploit\nWhen this creature exploits a creature, return to their owners' hands all creatures your opponents control with toughness less than the exploited creature's toughness."
   },
-  "71": {
+  "168": {
     "name": "Void Squall",
     "cost": "4U",
     "type": "Sorcery",
     "rules_text": "Return target nonland permanent to its owner's hand.\nRebound"
   },
-  "72": {
+  "169": {
     "name": "Reckless Imp",
     "cost": "2B",
     "type": "Creature — Imp",
     "rules_text": "Flying\nThis creature can't block.\nDash {1}{B}"
   },
-  "73": {
+  "170": {
+    "name": "Atarka Monument",
+    "cost": "3",
+    "type": "Artifact",
+    "rules_text": "{T}: Add {R} or {G}.\n{4}{R}{G}: This artifact becomes a 4/4 red and green Dragon artifact creature with flying until end of turn."
+  },
+  "171": {
     "name": "Kindled Fury",
     "cost": "R",
     "type": "Instant",
     "rules_text": "Target creature gets +1/+0 and gains first strike until end of turn."
   },
-  "74": {
+  "172": {
     "name": "Ojutai Interceptor",
     "cost": "3U",
     "type": "Creature — Bird Soldier",
     "rules_text": "Flying\nMegamorph {3}{U}"
   },
-  "75": {
+  "173": {
+    "name": "Taigam's Strike",
+    "cost": "3U",
+    "type": "Sorcery",
+    "rules_text": "Target creature gets +2/+0 until end of turn and can't be blocked this turn.\nRebound"
+  },
+  "174": {
     "name": "Stormcrag Elemental",
     "cost": "5R",
     "type": "Creature — Elemental",
     "rules_text": "Trample\nMegamorph {4}{R}{R}"
   },
-  "76": {
+  "175": {
     "name": "Sheltered Aerie",
     "cost": "2G",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}: Add two mana of any one color.\""
   },
-  "77": {
+  "176": {
     "name": "Aven Tactician",
     "cost": "4W",
     "type": "Creature — Bird Soldier",
-    "rules_text": "Flying\nWhen this creature enters, bolster 1. (Choose a creature with the least toughness among creatures you control and put a +1/+1 counter on it.)"
+    "rules_text": "Flying\nWhen this creature enters, bolster 1."
   },
-  "78": {
+  "177": {
+    "name": "Tormenting Voice",
+    "cost": "1R",
+    "type": "Sorcery",
+    "rules_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards."
+  },
+  "178": {
+    "name": "Learn from the Past",
+    "cost": "3U",
+    "type": "Instant",
+    "rules_text": "Target player shuffles their graveyard into their library.\nDraw a card."
+  },
+  "179": {
+    "name": "Acid-Spewer Dragon",
+    "cost": "5B",
+    "type": "Creature — Dragon",
+    "rules_text": "Flying, Deathtouch\nMegamorph {5}{B}{B}\nWhen this creature is turned face up, put a +1/+1 counter on each other Dragon creature you control."
+  },
+  "180": {
+    "name": "Commune with Lava",
+    "cost": "XRR",
+    "type": "Instant",
+    "rules_text": "Exile the top X cards of your library. Until the end of your next turn, you may play those cards."
+  },
+  "181": {
     "name": "Dromoka Warrior",
     "cost": "1W",
     "type": "Creature — Human Warrior",
     "rules_text": ""
   },
-  "79": {
+  "182": {
     "name": "Champion of Arashin",
     "cost": "3W",
     "type": "Creature — Dog Warrior",
     "rules_text": "Lifelink"
   },
-  "80": {
+  "183": {
+    "name": "Glade Watcher",
+    "cost": "1G",
+    "type": "Creature — Elemental",
+    "rules_text": "Defender\nFormidable — {G}: This creature can attack this turn as though it didn't have defender. Activate only if creatures you control have total power 8 or greater."
+  },
+  "184": {
     "name": "Circle of Elders",
     "cost": "2GG",
     "type": "Creature — Human Shaman",
     "rules_text": "Vigilance\nFormidable — {T}: Add {C}{C}{C}. Activate only if creatures you control have total power 8 or greater."
   },
-  "81": {
+  "185": {
+    "name": "Anafenza, Kin-Tree Spirit",
+    "cost": "WW",
+    "type": "Legendary Creature — Spirit Soldier",
+    "rules_text": "Whenever another nontoken creature you control enters, bolster 1."
+  },
+  "186": {
+    "name": "Surrak, the Hunt Caller",
+    "cost": "2GG",
+    "type": "Legendary Creature — Human Warrior",
+    "rules_text": "Formidable — At the beginning of combat on your turn, if creatures you control have total power 8 or greater, target creature you control gains haste until end of turn."
+  },
+  "187": {
+    "name": "Dragonlord's Servant",
+    "cost": "1R",
+    "type": "Creature — Goblin Shaman",
+    "rules_text": "Dragon spells you cast cost {1} less to cast."
+  },
+  "188": {
+    "name": "Stampeding Elk Herd",
+    "cost": "3GG",
+    "type": "Creature — Elk",
+    "rules_text": "Formidable — Whenever this creature attacks, if creatures you control have total power 8 or greater, creatures you control gain trample until end of turn."
+  },
+  "189": {
     "name": "Atarka Beastbreaker",
     "cost": "1G",
     "type": "Creature — Human Warrior",
     "rules_text": "Formidable — {4}{G}: This creature gets +4/+4 until end of turn. Activate only if creatures you control have total power 8 or greater."
   },
-  "82": {
+  "190": {
+    "name": "Volcanic Vision",
+    "cost": "5RR",
+    "type": "Sorcery",
+    "rules_text": "Return target instant or sorcery card from your graveyard to your hand. Volcanic Vision deals damage equal to that card's mana value to each creature your opponents control. Exile Volcanic Vision."
+  },
+  "191": {
     "name": "Screamreach Brawler",
     "cost": "2R",
     "type": "Creature — Orc Berserker",

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "146"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.10E.razormane-masticore",
+    "set.10E.razormane-masticore-sacrifice"
+  ]
 }

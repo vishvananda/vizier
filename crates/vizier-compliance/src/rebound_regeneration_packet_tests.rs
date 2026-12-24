@@ -160,15 +160,11 @@ pub(crate) fn rebound_effects_expire_and_optional_casts_are_free() {
 }
 
 fn invalid_search_choice(source: &str) {
-    let (_, result) = execute(source);
-    let error = result
-        .err()
-        .expect("a card outside the offered search domain is refused");
-    assert_eq!(error.kind(), crate::ComplianceErrorKind::Invalid);
-    assert!(
-        error
-            .to_string()
-            .contains("object-group answer is outside the pending choice")
+    // A card outside the offered search domain is an illegal answer.
+    let result = run(source, true);
+    assert_eq!(
+        result.report.diagnostic.as_deref(),
+        Some("object-group answer is outside the pending choice")
     );
 }
 
@@ -290,10 +286,12 @@ pub(crate) fn aura_regeneration_preserves_attachment_and_sacrifice_contracts() {
     assert!(facts(&carapace).contains("$bear.zone = A.graveyard;"));
     let embrace = run(EMBRACE, false);
     keyword(&embrace, "bear", "Trample", true);
+    // No green source is left for the activation after the cast.
     let unpaid = EMBRACE.replace(
-        "colorless: 3, green: 3, black: 2",
-        "colorless: 3, green: 2, black: 2",
+        "card \"Forest\" as $a_forest_",
+        "card \"Island\" as $a_forest_",
     );
+    assert_ne!(unpaid, EMBRACE);
     run(
         &actions(
             &unpaid,

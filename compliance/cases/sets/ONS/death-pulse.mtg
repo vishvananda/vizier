@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ONS.death-pulse";
+case = "Death Pulse gives minus four, and cycling it gives minus one only if its controller chooses to";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Death Pulse"];
+covers = ["611.2a", "613.4c", "702.29a", "702.29c", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 4 };
+  mana B = {};
+  card oracle "2227bab2-36a0-47f1-a797-7b82323eca9d" as $c1 { owner = A; zone = hand; }
+  card oracle "2227bab2-36a0-47f1-a797-7b82323eca9d" as $c2 { owner = A; zone = hand; }
+  card oracle "2227bab2-36a0-47f1-a797-7b82323eca9d" as $c3 { owner = A; zone = hand; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $none { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $libA4; }
+}
+
+actions {
+  A cast $c1 targeting $big;
+  A activate $c2 ability printed 2;
+  A choose for $c2 choice 0 = $one;
+  A pass priority;
+  B pass priority;
+  A choose for $c2 choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A activate $c3 ability printed 2;
+  A choose for $c3 choice 0 = $none;
+  A pass priority;
+  B pass priority;
+  A choose for $c3 choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

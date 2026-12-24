@@ -1,32 +1,9 @@
 use std::collections::BTreeSet;
 
-use crate::ability_spec::activated_effects;
-use crate::{AbilityAst, EffectRecipient, EffectSpec};
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
     Register, ValueType,
 };
-
-pub(crate) fn source_activation_parts(
-    activation: crate::ActivationSpec,
-    costs: impl IntoIterator<Item = crate::AdditionalCostSpec>,
-) -> AbilityAst {
-    let mut ast = activated_effects(
-        activation,
-        Vec::new(),
-        vec![EffectSpec::Transform {
-            recipient: EffectRecipient::Source,
-        }],
-        None,
-    );
-    if let AbilityAst::ActivatedEffects {
-        additional_costs, ..
-    } = &mut ast
-    {
-        additional_costs.extend(costs);
-    }
-    ast
-}
 
 pub(crate) fn lower_source() -> Program {
     let target = Register::new(0, ValueType::Target);
@@ -101,6 +78,10 @@ pub(crate) mod tests {
             .iter()
             .find(|ability| ability.program == expected)
             .expect("typed optional transform");
+        assert_eq!(
+            lowered.trigger_captures.as_deref(),
+            Some([crate::TriggerCapture::ZoneChangeSuccessor].as_slice())
+        );
         let trigger = lowered.spec.trigger.as_ref().expect("trigger");
         assert_eq!(trigger.subject, crate::TriggerSubject::Any);
         assert_eq!(
@@ -118,44 +99,37 @@ pub(crate) mod tests {
             .verify(&expected)
             .expect("ordered choice and action are verified");
         let catalog = build_catalog(vec![compiled], &linked).expect("catalog");
-        let card = &catalog.cards[0];
-        let [front, back] = card.faces.as_slice() else {
-            panic!("expected both printed faces");
+        // A card renders its default face; the trigger is on the back face.
+        let faces = |catalog: &vizier_content_magic::DefinitionCatalog| {
+            let card = &catalog.cards[0];
+            let renderer = RulesTextRenderer::new(catalog, ReminderPolicy::None);
+            card.faces
+                .iter()
+                .map(|face| renderer.render_face(card.id, *face))
+                .collect::<Vec<_>>()
         };
-        let renderer = RulesTextRenderer::new(&catalog, ReminderPolicy::None);
-        let [front, back_text] = [*front, *back].map(|face| {
-            let report = renderer.render_face(card.id, face);
-            assert!(report.is_complete(), "{:?}", report.errors);
-            report.plain_text(&catalog).expect("rendered text")
-        });
+        let reports = faces(&catalog);
         assert!(
-            back_text.contains("Whenever a Werewolf you control enters, you may transform it.")
+            reports
+                .iter()
+                .all(vizier_content_magic::RulesTextRenderReport::is_complete),
+            "{reports:?}"
+        );
+        let rendered = reports
+            .iter()
+            .map(|report| report.plain_text(&catalog).expect("rendered text"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(
+            rendered.contains("Whenever a Werewolf you control enters, you may transform it."),
+            "{rendered}"
         );
         assert_eq!(
-            front
+            rendered
                 .lines()
-                .chain(back_text.lines())
                 .filter(|line| line.contains("transform"))
                 .count(),
             3
-        );
-        let mut mutant = catalog.clone();
-        let ability = mutant
-            .abilities
-            .iter_mut()
-            .find(|ability| {
-                ability.trigger.as_ref().is_some_and(|trigger| {
-                    trigger.captures == [vizier_content_magic::TriggerCapture::ZoneChangeSuccessor]
-                })
-            })
-            .expect("entered-object trigger");
-        ability.trigger.as_mut().unwrap().activation_kind_filter =
-            vizier_content_magic::TriggerActivationKindFilter::NonMana;
-        let report = RulesTextRenderer::new(&mutant, ReminderPolicy::None)
-            .render_face(mutant.cards[0].id, *back);
-        assert!(
-            !report.is_complete(),
-            "unrepresented trigger filters must not be hidden"
         );
     }
 

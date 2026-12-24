@@ -11,13 +11,22 @@ use vizier_core::PlayerId;
 
 pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleValueDecision> {
     let cursor = engine.in_flight.as_ref()?;
-    let candidates = scalar_candidates(&cursor.stage)?;
+    // A card name choice as a permanent enters lists no candidate.
+    let candidates = if matches!(
+        super::entry_values::current_kind(engine, cursor),
+        Some(vizier_content_magic::EntryValueKind::CardName(_))
+    ) {
+        &[]
+    } else {
+        scalar_candidates(&cursor.stage)?
+    };
     let authority = engine.decision_authority(cursor.decision_player)?;
     if viewer != authority {
         return None;
     }
     let adjustment = super::resolution_evaluation::counter_adjustment::current_kind(cursor);
     let coin_call = super::resolution_evaluation::called_coins::current(cursor).is_some();
+    let amounts = super::resolution_evaluation::chooses_amount(engine);
     Some(VisibleValueDecision {
         id: cursor.decision,
         revision: cursor.decision_revision,
@@ -26,9 +35,13 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
         labels: candidates
             .iter()
             .map(|value| match value {
+                // A vote names its options. A choice among instructions
+                // numbers them in the printed order.
+                DecisionValue::VoteOption(index) if amounts => index.to_string(),
                 DecisionValue::VoteOption(index) => {
                     super::resolution_evaluation::voting::option_label(engine, *index)
-                        .unwrap_or_default()
+                        .or_else(|| super::resolution_evaluation::piles::label(engine, *index))
+                        .unwrap_or_else(|| format!("Option {}", u32::from(*index) + 1))
                 }
                 DecisionValue::CardName(name) => engine
                     .pack
@@ -60,13 +73,14 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                 DecisionValue::BasicLandType(land_type) => land_type.oracle_name().to_owned(),
                 DecisionValue::CounterKind(id) => counter_name(*id),
                 DecisionValue::LandType(land_type) => land_type.oracle_name().to_owned(),
+                DecisionValue::Player(player) => format!("Player {}", player.0),
             })
             .collect(),
         candidates: candidates.to_vec(),
     })
 }
 
-fn counter_name(id: crate::state::CounterKindId) -> String {
+pub(super) fn counter_name(id: crate::state::CounterKindId) -> String {
     vizier_content_magic::CounterKind::ALL
         .iter()
         .find(|kind| super::source_counter::kind_id(**kind) == id)
@@ -136,6 +150,14 @@ pub(super) fn pending(
     engine: &MagicEngine,
     cursor: &super::in_flight::InFlightAction,
 ) -> Option<super::PendingValueDecision> {
+    if let Some(vizier_content_magic::EntryValueKind::CardName(_)) =
+        super::entry_values::current_kind(engine, cursor)
+    {
+        return Some(super::entry_values::name_choice::decision(
+            cursor,
+            engine.decision_authority(cursor.decision_player)?,
+        ));
+    }
     let candidates = scalar_candidates(&cursor.stage)?;
     Some(super::PendingValueDecision {
         id: cursor.decision,

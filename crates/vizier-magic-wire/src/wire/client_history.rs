@@ -4,8 +4,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_protocol::vizier::mtg::v2 as wire;
 
+use super::history_move::{decode_history_move, encode_history_move};
 use super::{WireError, decode_card_id, decode_player, encode_card_id, encode_player, required};
-use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan};
+use crate::state::{HistoryFact, HistoryFactKind, HistoryRecipient, HistorySpan, PlayerTally};
 use crate::{VisibleHistoryFact, VisibleHistoryObject};
 
 pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::VisibleHistoryFact {
@@ -64,9 +65,21 @@ pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::V
                     source: Some(encode_object(source)),
                 })
             }
-            HistoryFactKind::LifeGained { player } => {
-                Kind::LifeGainedPlayer(encode_player(*player))
+            HistoryFactKind::LifeGained { player, amount } => {
+                Kind::LifeGained(wire::VisibleHistoryLifeGain {
+                    player: Some(encode_player(*player)),
+                    amount: amount.get(),
+                })
             }
+            HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => Kind::Tallied(wire::VisibleHistoryPlayerTally {
+                player: Some(encode_player(*player)),
+                tally: u32::from(tally.tag()),
+                amount: amount.get(),
+            }),
             HistoryFactKind::PermanentLeft { controller } => {
                 Kind::PermanentLeftController(encode_player(*controller))
             }
@@ -80,6 +93,10 @@ pub(super) fn encode_visible_history_fact(value: &VisibleHistoryFact) -> wire::V
                 })
             }
             HistoryFactKind::TurnEnded { player } => Kind::TurnEnded(encode_player(*player)),
+            HistoryFactKind::Moved { object, change } => Kind::Moved(wire::VisibleHistoryMoved {
+                object: object.as_ref().map(encode_object),
+                change: Some(encode_history_move(change)),
+            }),
         }),
     }
 }
@@ -121,9 +138,39 @@ pub(super) fn decode_visible_history_fact(
                 "history.damaged_this_game.recipient",
             )?)?,
         },
-        Kind::LifeGainedPlayer(player) => HistoryFactKind::LifeGained {
-            player: decode_player(player),
-        },
+        Kind::LifeGainedPlayer(_) => {
+            return Err(WireError::new(
+                crate::WireErrorKind::InvalidEnum,
+                "history.life_gained_player",
+            ));
+        }
+        Kind::LifeGained(gain) => {
+            if gain.amount <= 0 {
+                return Err(WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history.life_gained.amount",
+                ));
+            }
+            HistoryFactKind::LifeGained {
+                player: decode_player(required(gain.player, "history.life_gained.player")?),
+                amount: gain.amount.into(),
+            }
+        }
+        Kind::Tallied(value) => {
+            if value.amount <= 0 {
+                return Err(WireError::new(
+                    crate::WireErrorKind::InvalidBits,
+                    "history.tallied.amount",
+                ));
+            }
+            HistoryFactKind::Tallied {
+                player: decode_player(required(value.player, "history.tallied.player")?),
+                tally: PlayerTally::from_tag(value.tally).ok_or_else(|| {
+                    WireError::new(crate::WireErrorKind::InvalidEnum, "history.tallied.tally")
+                })?,
+                amount: value.amount.into(),
+            }
+        }
         Kind::PermanentLeftController(controller) => HistoryFactKind::PermanentLeft {
             controller: decode_player(controller),
         },
@@ -171,6 +218,11 @@ pub(super) fn decode_visible_history_fact(
         },
         Kind::TurnEnded(player) => HistoryFactKind::TurnEnded {
             player: decode_player(player),
+        },
+        Kind::Moved(moved) => HistoryFactKind::Moved {
+            object: moved.object.map(decode_object).transpose()?,
+            change: decode_history_move(required(moved.change, "history.moved.change")?)
+                .map_err(|field| WireError::new(crate::WireErrorKind::InvalidBits, field))?,
         },
     };
     Ok(HistoryFact {

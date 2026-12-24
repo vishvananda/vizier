@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.play_rules.lifted_loyalty_timing_is_of_its_source";
+case = "Teferi, Master of Time lifts no timing rule of another planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-rules"];
+covers = ["606.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "e802fb53-7cf5-46bc-8a0b-f99cf5c20f74" as $teferi { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 3}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next { owner = A; zone = library; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  B pass priority;
+  A activate $jace ability printed 1;
+}

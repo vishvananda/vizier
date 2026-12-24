@@ -8,7 +8,8 @@ tags = ["foundation", "planeswalker", "loyalty", "persistence:planeswalker-defen
 covers = ["306.5b", "306.8", "606.3", "606.4", "606.5", "508.1b", "506.4"];
 
 state {
-  mana A = { blue: 1, colorless: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
   card "Disperse" as $recall { owner = A; zone = hand; }
   card "Chandra, Novice Pyromancer" as $walker { owner = B; controller = B; zone = battlefield; }
   card "Chandra, Novice Pyromancer" as $own { owner = A; controller = A; zone = battlefield; }

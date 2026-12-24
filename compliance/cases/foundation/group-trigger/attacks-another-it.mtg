@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.group_trigger.attacks_another_it";
+case = "Glory Bearers pumps another attacking creature and not itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "group-trigger", "persistence:group-trigger-attacks-another-it"];
+covers = ["508.1m", "508.3a", "603.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f446660-f72a-454f-bc96-3b6dd8633228" as $bearers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bearers, $bear] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

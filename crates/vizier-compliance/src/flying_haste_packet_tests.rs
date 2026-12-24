@@ -362,8 +362,10 @@ pub(crate) fn unearth_end_step_departure_and_timing_use_the_catalog_ability() {
             ],
         );
     }
+    // Untapped lands keep the later cost payable, so only timing refuses it.
+    let lands = crate::script_permanents::named("A", "Mountain", "a_mountain", 1..=6);
     let timing = actions(
-        THUNDER,
+        &THUNDER.replacen("state {", &format!("state {{{lands}"), 1),
         "A attack [] at B hold; A activate $unearth_leaves ability printed 3;",
     );
     run(&timing, usize::MAX, CaseCategory::Illegal);

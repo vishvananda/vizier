@@ -156,6 +156,7 @@ fn counter_on(object: ObjectId) -> MagicEventKind {
         kind: crate::game::PLUS_ONE_PLUS_ONE_COUNTER,
         before: 0_i64.into(),
         after: 1_i64.into(),
+        by: None,
     }
 }
 

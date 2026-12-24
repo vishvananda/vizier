@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.JMP.archon-of-redemption";
+case = "Archon of Redemption gains life for itself and another flyer, may decline, and ignores a creature without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Archon of Redemption"];
+covers = ["603.6a", "603.5", "119.3", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, blue: 2, colorless: 8 };
+  mana B = {};
+  card oracle "434e58f4-4237-454f-a2d0-61885c9aafaa" as $card { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $walker { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A cast $drake;
+  A choose for $card choice 0 = true;
+  A cast $walker;
+  A cast $hawk;
+  A choose for $card choice 0 = false;
+}

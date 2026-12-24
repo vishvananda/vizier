@@ -13,9 +13,15 @@ covers = ["119.4", "302.6", "514.2", "601.2f", "611.2a", "702.2a", "702.137a"];
 # foundation.spectacle.no_loss pair payment permission with refusal.
 # Recipient support is unverified on this base; native proof is not admission.
 state {
-  mana B = { blue: 1 };
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
-  mana A = { black: 3, red: 4 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
   player B { life = 20; }
   card "Hackrobat" as $spectacle { owner = A; controller = A; zone = A.hand; }
   card "Hackrobat" as $source { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }

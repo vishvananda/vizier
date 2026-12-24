@@ -367,6 +367,24 @@ pub fn compile_catalog(
     pipeline::compile(base_ruleset, cards, canonical_hash, rules_text_policy)
 }
 
+/// As [`compile_catalog`], for a release: each row and name keeps the ID that
+/// the ledger holds, and the ledger takes the IDs of the new ones.
+///
+/// # Errors
+/// Returns a catalog compilation error; the ledger is then unchanged.
+pub fn compile_release_catalog(
+    base_ruleset: &Ruleset,
+    cards: Vec<CompiledCard>,
+    ledger: &mut crate::IdLedger,
+) -> Result<CompiledCatalog, CatalogCompilationError> {
+    let cards = link_catalog_dependencies(cards, base_ruleset)?;
+    // A refused link gives no IDs.
+    let mut next = ledger.clone();
+    let compiled = pipeline::compile_release(base_ruleset, cards, &mut next)?;
+    *ledger = next;
+    Ok(compiled)
+}
+
 /// Collect the bundled and ability-owned definitions for a fresh catalog.
 ///
 /// # Errors

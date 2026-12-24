@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.verdant-confluence-permanent";
+case = "A creature card in the graveyard is a legal target for the return mode, and counters mode twice gives four counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Verdant Confluence"];
+covers = ["115.1a", "601.2c", "700.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "0f786c99-d245-4b11-bcce-6e13fb1255cc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A cast $card choosing { mode_group 1 = [mode 1, mode 1, mode 2]; target_group 1 = [$bear]; target_group 2 = [$bear]; target_group 3 = [$dead]; };
+}

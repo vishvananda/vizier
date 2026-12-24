@@ -5,45 +5,7 @@ use vizier_rules::{
     Register, ValueType,
 };
 
-use crate::ability_spec::activated_effects;
-use crate::{
-    AbilityAst, ActivationSpec, EffectDuration, EffectRecipient, EffectSpec, ResolutionObjectSpec,
-};
-
-pub(super) fn remember(mut activation: ActivationSpec) -> (AbilityAst, &'static str, &'static str) {
-    activation.resolution_objects = vec![ResolutionObjectSpec::Source];
-    let effect = EffectSpec::CreateRuleEffect {
-        rule: vizier_rules::CapturedRuleKind::RememberLinkedExilePayment,
-        recipient: EffectRecipient::ResolutionObject { index: 1 },
-        duration: EffectDuration::Permanent,
-    };
-    (
-        activated_effects(activation, Vec::new(), vec![effect], None),
-        "activated.remember_linked_exile_payment",
-        "card_flow.remember_linked_exile_payment",
-    )
-}
-
-pub(super) fn restore(mut activation: ActivationSpec) -> (AbilityAst, &'static str, &'static str) {
-    if activation
-        .mana_cost
-        .as_ref()
-        .is_some_and(|cost| cost.symbols.is_empty())
-    {
-        activation.mana_cost = None;
-    }
-    activation.mana_ability = true;
-    let effect = EffectSpec::CreateRuleEffect {
-        rule: vizier_rules::CapturedRuleKind::RestoreLinkedExilePayment,
-        recipient: EffectRecipient::Source,
-        duration: EffectDuration::Permanent,
-    };
-    (
-        activated_effects(activation, Vec::new(), vec![effect], None),
-        "activated.restore_linked_exile_payment",
-        "mana.restore_linked_exile_payment",
-    )
-}
+use crate::{EffectDuration, EffectRecipient, EffectSpec};
 
 pub(super) fn lower_effect(effect: &EffectSpec) -> Option<Program> {
     let (rule, parameters, subject, capabilities) = match effect {

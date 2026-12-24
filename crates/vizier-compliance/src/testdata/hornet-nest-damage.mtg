@@ -1,0 +1,16 @@
+compliance = 5;
+id = "node.trigger.hornet_nest";
+case = "Hornet Nest creates three Insects after taking lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "damage", "tokens", "boundary:recipient-root-order"];
+covers = ["120.3e", "603.2", "704.5g"];
+
+state {
+  card oracle "123d2b6e-114e-4767-860d-50790382ca4a" as $nest { owner = A; zone = battlefield; }
+}
+actions {
+  B cast oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt targeting $nest;
+  checkpoint;
+}

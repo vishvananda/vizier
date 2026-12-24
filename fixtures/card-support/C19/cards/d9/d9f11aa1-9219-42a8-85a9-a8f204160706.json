@@ -5,8 +5,14 @@
   "collector_numbers": [
     "218"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets"
+  ],
+  "set_cases": [
+    "set.MSC.meteor-golem",
+    "set.MSC.meteor-golem-land",
+    "set.MSC.meteor-golem-own"
+  ]
 }

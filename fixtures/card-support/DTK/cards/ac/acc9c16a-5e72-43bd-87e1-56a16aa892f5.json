@@ -5,8 +5,20 @@
   "collector_numbers": [
     "249"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.TDC.haven-of-the-spirit-dragon-colorless",
+    "set.TDC.haven-of-the-spirit-dragon-colorless-legal",
+    "set.TDC.haven-of-the-spirit-dragon-nondragon",
+    "set.TDC.haven-of-the-spirit-dragon-nondragon-legal",
+    "set.TDC.haven-of-the-spirit-dragon-pool",
+    "set.TDC.haven-of-the-spirit-dragon-return",
+    "set.TDC.haven-of-the-spirit-dragon-target",
+    "set.TDC.haven-of-the-spirit-dragon-target-legal"
+  ]
 }

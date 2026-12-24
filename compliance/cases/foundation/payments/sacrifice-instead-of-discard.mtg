@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.payments.sacrifice_instead_of_discard";
+case = "Bone Shards sacrifices a creature and keeps the card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payments", "persistence:payments-sacrifice-instead-of-discard"];
+covers = ["601.2b", "601.2h", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "6e760cfe-45b9-4a3f-b2e2-4ca6ec2bd13a" as $shards { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shards targeting $victim hold choosing { sacrifice = $own; };
+  A payment activate $swamp;
+  checkpoint;
+  A payment commit;
+  A pass priority;
+  B pass priority;
+}

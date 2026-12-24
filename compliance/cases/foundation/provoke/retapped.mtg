@@ -8,7 +8,7 @@ tags = ["foundation", "provoke", "combat", "trigger", "targeting", "persistence:
 covers = ["702.39a", "702.39b", "508.1", "509.1c", "603.3d", "608.2b"];
 
 state {
-  mana A = { blue: 1 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   card oracle "de06b33f-0793-419a-bf65-1961634af8e7" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "1ef5003c-f540-4cdc-913f-7d5280ad9f62" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $blocker { owner = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }

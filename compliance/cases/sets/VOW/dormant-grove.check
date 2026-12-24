@@ -1,0 +1,12 @@
+legal;
+$card.name = "Gnarled Grovestrider";
+$card.power = 3;
+$card.toughness = 6;
+$talon.counter["+1/+1"] = 1;
+$talon.toughness = 6;
+$card.tapped = false;
+$mine.tapped = false;
+$theirs.tapped = true;
+B.life = 15;
+A.life = 18;
+turn.active_player = B;

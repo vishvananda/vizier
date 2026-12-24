@@ -104,7 +104,7 @@ fn tomb_fixture(hidden: &str) -> Fixture {
         .engine
         .available_mana_abilities(PlayerId(1))
         .into_iter()
-        .find(|activation| activation.mana_kind == Some(ManaKind::Green))
+        .find(|activation| activation.mana_kind == Some(ManaKind::Green.into()))
         .unwrap();
     driver.next_command = 200;
     driver.commit(

@@ -1,32 +1,5 @@
-use crate::{AbilityAst, EffectSpec};
-
-pub(crate) fn opponent_counter_pump(
-    counter: crate::CounterKind,
-    power: i64,
-    toughness: i64,
-) -> (AbilityAst, &'static str, &'static str) {
-    let mut selector = crate::compiler_static_power_toughness::creature_selector(None);
-    selector.object_relation = crate::StaticObjectRelation::Source;
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::Primitive(
-            crate::EffectPrimitive::ScaleCharacteristicsByCounters {
-                changes: crate::CharacteristicValues {
-                    values: [power, toughness],
-                    keys: std::marker::PhantomData,
-                },
-                counter,
-                selector,
-                count_source: crate::ability_spec::CounterCountSource::Opponents,
-            },
-        )),
-        "static.modify_power_toughness_by_opponent_counters",
-        "continuous.opponent_counter_power_toughness",
-    )
-}
-
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use vizier_rules::{ContributionKind, Operation};
 
     pub(crate) fn opponent_counter_modifier_is_typed_and_not_a_source_counter_modifier() {
@@ -49,15 +22,6 @@ pub(crate) mod tests {
         let compiled =
             crate::compile_oracle_fixture(source, &ruleset).expect("full static compilation");
         assert_eq!(compiled.abilities.len(), 1, "compiled static ability");
-        assert!(matches!(
-            compiled.abilities[0].spec.effects.as_slice(),
-            [EffectSpec::Primitive(
-                crate::EffectPrimitive::ScaleCharacteristicsByCounters {
-                    count_source: crate::ability_spec::CounterCountSource::Opponents,
-                    ..
-                }
-            )]
-        ));
         let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).unwrap();
         let catalog = crate::build_catalog(vec![compiled], &linked).unwrap();
         assert_eq!(catalog.abilities.len(), 1);

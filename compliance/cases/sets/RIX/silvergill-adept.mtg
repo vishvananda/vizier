@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.silvergill-adept";
+case = "One Adept is cast by revealing a Merfolk and one by paying three more, and each draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Silvergill Adept"];
+covers = ["601.2b", "601.2f", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "cb66c5ec-e7a4-4bd2-b825-6c9b846ba40d" as $card { owner = A; zone = hand; }
+  card oracle "cb66c5ec-e7a4-4bd2-b825-6c9b846ba40d" as $paid { owner = A; zone = hand; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $fish { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $third; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $second; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $top; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $fish; };
+  A cast $paid;
+}

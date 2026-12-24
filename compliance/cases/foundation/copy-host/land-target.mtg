@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.copy_host.land_target";
+case = "A token copy of a tapped land is an untapped land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copy-host", "persistence:copy-host-land-target"];
+covers = ["110.5b", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $original { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "dd6601c6-810d-4883-89d2-5d31419fb1cc" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 2 };
+}
+
+actions {
+  A cast $spell targeting $original hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

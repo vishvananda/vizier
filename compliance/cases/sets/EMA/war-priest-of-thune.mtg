@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EMA.war-priest-of-thune";
+case = "War Priest of Thune may destroy a target enchantment and its controller may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "War Priest of Thune"];
+covers = ["603.6a", "603.3d", "701.8a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2e44fd5c-5c7f-4ca8-90cd-34015047eb26" as $card { owner = A; zone = hand; }
+  card oracle "2e44fd5c-5c7f-4ca8-90cd-34015047eb26" as $second { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $kept { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ench;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $second;
+  A choose for $second choice 0 = $kept;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = false;
+}

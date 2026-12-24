@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.oashra-cultivator";
+case = "Oashra Cultivator is sacrificed to put a basic land from the library onto the battlefield tapped, then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Oashra Cultivator"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c07bbe66-96ae-4fab-82b9-fc6dc4f549c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other; }
+}
+
+actions {
+  A activate $card ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $basic;
+}

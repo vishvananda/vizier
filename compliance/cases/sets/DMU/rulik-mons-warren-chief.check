@@ -1,0 +1,7 @@
+legal;
+$top.zone = battlefield;
+$top.tapped = true;
+A.lands_played = 0;
+$under.zone = A.library;
+battlefield.objects = [$card, $theirs, $top];
+stack.objects = [];

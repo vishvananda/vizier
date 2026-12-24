@@ -123,6 +123,30 @@ pub(in crate::game) fn aura_target_legal(
                 &ObjectReference::Live(aura),
             )
         }
+        // The Aura's controller reads the predicate's controller input, and
+        // the Aura's text substitutions map its words (rule 303.4d).
+        TargetPredicate::ObjectMatching {
+            domain,
+            predicate,
+            inputs,
+        } => {
+            let Some(aura_controller) = derive_controller(state, pack.catalog(), rules, aura)
+                .map_err(|_| EngineFault::Characteristics)?
+            else {
+                return Ok(false);
+            };
+            crate::game::query::target_object_matches(
+                queries.query(state),
+                aura_controller,
+                Some(&ObjectReference::Live(aura)),
+                target,
+                (*domain, predicate, inputs),
+                &crate::game::text_words::substitutions(
+                    queries.query(state),
+                    &ObjectReference::Live(aura),
+                ),
+            )
+        }
         TargetPredicate::PermanentCharacteristics { .. } => {
             let aura_controller =
                 crate::state::derive_characteristics(state, pack.catalog(), rules, aura)

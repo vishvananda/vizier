@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.object_moments.no_draw_for_opposing_creature";
+case = "Dreamdew Entrancer draws nothing for the creature of an opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-moments", "persistence:object-moments-no-draw-for-opposing-creature"];
+covers = ["603.3d", "608.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  card oracle "b6b2d63f-5b8c-47ee-8712-58596e0e9e94" as $dreamdew { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $opposing { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; zone = library; }
+}
+
+actions {
+  A cast $dreamdew hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dreamdew choice 0 = [$opposing];
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

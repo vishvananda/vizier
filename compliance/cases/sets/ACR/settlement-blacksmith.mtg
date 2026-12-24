@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ACR.settlement-blacksmith";
+case = "Settlement Blacksmith draws nothing without your own Equipment and one card with it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Settlement Blacksmith"];
+covers = ["603.4", "603.6a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 7 };
+  mana B = {};
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $sword { owner = A; zone = hand; }
+  card oracle "f98d0f8a-c8b5-4fb8-b598-e70ffab3c0ff" as $first { owner = A; zone = hand; }
+  card oracle "f98d0f8a-c8b5-4fb8-b598-e70ffab3c0ff" as $second { owner = A; zone = hand; }
+  card oracle "f98d0f8a-c8b5-4fb8-b598-e70ffab3c0ff" as $third { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; }
+}
+
+actions {
+  A cast $first;
+  A cast $sword;
+  A cast $second;
+  A cast $third;
+}

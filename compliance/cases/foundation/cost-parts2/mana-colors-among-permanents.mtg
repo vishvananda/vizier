@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.cost_parts2.mana_colors_among_permanents";
+case = "Mox Amber makes a color of the legendary creature its controller has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "cost-parts2"];
+covers = ["105.2", "106.7", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7a43bd27-fdd8-41f0-9bc4-92568f3408f1" as $mox { owner = A; controller = A; zone = battlefield; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $hound { owner = A; controller = A; zone = battlefield; }
+  mana A = {};
+}
+
+actions {
+  A activate $mox ability printed 1 producing white;
+}

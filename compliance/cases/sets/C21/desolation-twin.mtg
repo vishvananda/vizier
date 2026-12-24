@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C21.desolation-twin";
+case = "Desolation Twin gives a 10/10 colorless Eldrazi token when it is cast, while the spell still waits on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Desolation Twin"];
+covers = ["603.2", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "c0cb1f37-1679-42c7-a794-81e088157eeb" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

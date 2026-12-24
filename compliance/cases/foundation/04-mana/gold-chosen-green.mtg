@@ -1,0 +1,24 @@
+compliance = 4;
+id = "foundation.mana_tokens.gold_chosen_green";
+case = "Gild Gold can be sacrificed for green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "tokens"];
+covers = ["106.6", "111.10c"];
+
+template {
+  subject @source from "Gild";
+}
+
+state {
+  mana A = { black: 1, colorless: 4 };
+  card @source as $spell { owner = A; zone = hand; }
+  card "Grizzly Bears" as $victim { owner = B; controller = B; zone = battlefield; }
+  card "Grizzly Bears" as $bear { owner = A; zone = hand; }
+}
+actions {
+  A cast $spell targeting $victim;
+  A activate $created_token_1 ability printed 1 producing green;
+  A cast $bear;
+}

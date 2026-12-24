@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.kari-zev-skyship-raider-token";
+case = "Ragavan is a tapped and attacking legendary 2/1 red Monkey token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Kari Zev, Skyship Raider"];
+covers = ["111.3", "111.4", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "786baa29-afd4-40f0-95c8-920a972b9175" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.fragmentize-big";
+case = "Fragmentize cannot target a permanent with mana value 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Fragmentize"];
+covers = ["202.3", "701.8a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  card oracle "f025c1da-734e-4cbb-99d8-9d700d6edbde" as $card { owner = A; zone = hand; }
+  card oracle "f025c1da-734e-4cbb-99d8-9d700d6edbde" as $card2 { owner = A; zone = hand; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "a8da7c57-c60f-42b1-b611-64a0a43295f2" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $bigger { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $artifact;
+  A cast $card2 targeting $bigger;
+}

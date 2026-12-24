@@ -1,5 +1,5 @@
 use crate::{
-    AbilityAst, EffectSpec, PermanentType, TargetSpecPredicate,
+    AbilityAst, EffectSpec, TargetSpecPredicate,
     ability_spec::{one, spell_effects},
 };
 
@@ -33,17 +33,14 @@ pub(crate) mod power;
 #[cfg(test)]
 #[path = "compiler_aura_subtype_controller.rs"]
 mod subtype_controller;
-#[path = "compiler_aura_supertype_controller.rs"]
-mod supertype_controller;
-#[cfg(feature = "oracle-grammar")]
-pub(crate) use supertype_controller::basic_land_you_control_target;
 
 #[cfg(test)]
 pub(crate) fn assert_color_or_aura_support() {
     color_or::assert_support();
 }
 
-#[cfg(test)]
+/// Compile an Aura fixture for typed attachment tests.
+#[cfg(all(test, feature = "oracle-grammar"))]
 fn compile_aura_fixture(text: &str) -> crate::CompiledCard {
     let source = serde_json::json!({
         "oracle_id": "00000000-0000-4000-8000-000000000a46",
@@ -55,18 +52,18 @@ fn compile_aura_fixture(text: &str) -> crate::CompiledCard {
         "keywords": ["Enchant"],
     });
     let ruleset = crate::default_ruleset().expect("ruleset");
-    crate::compile_oracle_fixture(&source.to_string(), &ruleset)
+    crate::compiler::compile_oracle_fixture(&source.to_string(), &ruleset)
         .unwrap_or_else(|coverage| panic!("compile {text}: {:?}", coverage.diagnostics))
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "oracle-grammar"))]
 pub(crate) fn compile_enchant_fixture(text: &str) -> crate::CompiledAbility {
     let mut card = compile_aura_fixture(text);
     assert_eq!(card.abilities.len(), 1, "{text}");
     card.abilities.pop().expect("Aura attachment ability")
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "oracle-grammar"))]
 pub(crate) fn compile_attached_fixture(enchant: &str, clause: &str) -> crate::CompiledAbility {
     let mut card = compile_aura_fixture(&format!("Enchant {enchant}\n{clause}"));
     assert_eq!(card.abilities.len(), 2, "{clause}");
@@ -77,46 +74,11 @@ pub(super) fn aura(predicate: TargetSpecPredicate) -> AbilityAst {
     spell_effects(vec![one(predicate)], vec![EffectSpec::AuraAttachment], None)
 }
 
+#[cfg(test)]
 /// Words that say what a creature is doing, never what it is: "Attacking creatures get -1/-0." names the
 /// attacking creatures, and reading it as a subtype anthem registered "Attacking" as a creature type, which
 /// renumbered every subtype in the catalog (text-form dry run, 2026-10-16).
 pub(super) const STATUS_WORDS: [&str; 4] = ["Attacking", "Blocking", "Tapped", "Untapped"];
-
-pub(super) fn is_subtype_name(value: &str) -> bool {
-    value.chars().next().is_some_and(char::is_uppercase)
-        && value.split(' ').all(|word| {
-            !word.is_empty()
-                && !STATUS_WORDS.contains(&word)
-                && word
-                    .chars()
-                    .all(|character| character.is_alphabetic() || character == '-')
-        })
-}
-
-pub(super) fn tribal_selector(
-    subtype: &str,
-    creatures_only: bool,
-) -> crate::StaticPermanentSelector {
-    crate::StaticPermanentSelector {
-        permanent_types: if creatures_only {
-            vec![PermanentType::Creature]
-        } else {
-            PermanentType::ALL.to_vec()
-        },
-        excluded_permanent_types: Vec::new(),
-        subtypes: vec![subtype.to_owned()],
-        supertype: None,
-        color: None,
-        color_negated: false,
-        controller: crate::StaticControllerScope::Any,
-        tapped: None,
-        source_tapped: None,
-        with_counter: None,
-        attacking: false,
-        blocking: false,
-        object_relation: crate::StaticObjectRelation::OtherThanSource,
-    }
-}
 
 #[cfg(test)]
 pub(crate) fn assert_packet_contracts() {

@@ -4,7 +4,12 @@ use std::sync::Arc;
 
 use vizier_rules::ProposalKind;
 
-use super::{EffectId, EffectKind, EffectState, GameInstanceId, MagicState};
+use vizier_core::ObjectId;
+
+use super::{
+    EffectId, EffectKind, EffectState, GameInstanceId, MagicState, ObjectReference,
+    PLAY_GRANTED_CARD, RuleTag, TypedValue,
+};
 
 /// The index behind a shared pointer, as the characteristic index is: a
 /// clone shares it, an incremental update copies it first.
@@ -36,9 +41,22 @@ impl PartialEq for ProposalEffectIndexCache {
 
 impl Eq for ProposalEffectIndexCache {}
 
+// Both subscriptions follow the same retained effect lifecycle. Eligibility
+// such as flow and duration is evaluated at the observation boundary.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Subscription {
+    Proposal(ProposalKind),
+    Delayed(RuleTag),
+    /// A query effect, by the tag that its reader asks for.
+    Rule(RuleTag),
+    /// A permission to play one card, by that card. A zone change drops the
+    /// index, so a card that moved is not found under its old identity.
+    Granted(ObjectId),
+}
+
 #[derive(Debug, Clone, Default)]
 struct ProposalEffectIndex {
-    by_kind: BTreeMap<ProposalKind, Vec<EffectId>>,
+    by_kind: BTreeMap<Subscription, Vec<EffectId>>,
 }
 
 impl MagicState {
@@ -61,6 +79,36 @@ impl MagicState {
         game: GameInstanceId,
         kind: ProposalKind,
     ) -> Vec<EffectId> {
+        self.subscribers(game, Subscription::Proposal(kind))
+    }
+
+    pub(crate) fn delayed_trigger_candidates(
+        &self,
+        game: GameInstanceId,
+        kind: RuleTag,
+    ) -> Vec<EffectId> {
+        self.subscribers(game, Subscription::Delayed(kind))
+    }
+
+    /// The query effects of one tag.
+    pub(crate) fn rule_effect_candidates(
+        &self,
+        game: GameInstanceId,
+        tag: RuleTag,
+    ) -> Vec<EffectId> {
+        self.subscribers(game, Subscription::Rule(tag))
+    }
+
+    /// The permissions that name one card.
+    pub(crate) fn granted_effect_candidates(
+        &self,
+        game: GameInstanceId,
+        card: ObjectId,
+    ) -> Vec<EffectId> {
+        self.subscribers(game, Subscription::Granted(card))
+    }
+
+    fn subscribers(&self, game: GameInstanceId, kind: Subscription) -> Vec<EffectId> {
         let Some(runtime) = self.instances.runtime(game) else {
             return Vec::new();
         };
@@ -130,7 +178,7 @@ impl ProposalEffectIndex {
     }
 
     fn add(&mut self, effect: &EffectState) {
-        let Some(kind) = proposal_kind(effect) else {
+        let Some(kind) = subscription(effect) else {
             return;
         };
         let effects = self.by_kind.entry(kind).or_default();
@@ -140,7 +188,7 @@ impl ProposalEffectIndex {
     }
 
     fn remove(&mut self, effect: &EffectState) {
-        let Some(kind) = proposal_kind(effect) else {
+        let Some(kind) = subscription(effect) else {
             return;
         };
         let Some(effects) = self.by_kind.get_mut(&kind) else {
@@ -155,14 +203,20 @@ impl ProposalEffectIndex {
     }
 }
 
-fn proposal_kind(effect: &EffectState) -> Option<ProposalKind> {
+fn subscription(effect: &EffectState) -> Option<Subscription> {
     match &effect.kind {
-        EffectKind::Replacement(effect) => Some(effect.proposal_kind),
-        EffectKind::Prevention(effect) => Some(effect.proposal_kind),
-        EffectKind::Continuous(_)
-        | EffectKind::Query(_)
-        | EffectKind::DelayedTrigger(_)
-        | EffectKind::Scheduled(_) => None,
+        EffectKind::DelayedTrigger(trigger) => Some(Subscription::Delayed(trigger.event_kind)),
+        EffectKind::Replacement(effect) => Some(Subscription::Proposal(effect.proposal_kind)),
+        EffectKind::Prevention(effect) => Some(Subscription::Proposal(effect.proposal_kind)),
+        EffectKind::Query(rule) => Some(match effect.captured.first() {
+            Some(TypedValue::Object(ObjectReference::Live(card)))
+                if rule.query == PLAY_GRANTED_CARD =>
+            {
+                Subscription::Granted(*card)
+            }
+            Some(_) | None => Subscription::Rule(rule.query),
+        }),
+        EffectKind::Continuous(_) | EffectKind::Scheduled(_) => None,
     }
 }
 

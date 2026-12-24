@@ -5,8 +5,17 @@
   "collector_numbers": [
     "207"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.number_readers.reduction_locked_before_mana_sacrifice",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.CMM.karador-ghost-chieftain",
+    "set.CMM.karador-ghost-chieftain-first",
+    "set.CMM.karador-ghost-chieftain-flash-own",
+    "set.CMM.karador-ghost-chieftain-flash-their",
+    "set.CMM.karador-ghost-chieftain-second"
+  ]
 }

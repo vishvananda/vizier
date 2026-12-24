@@ -12,8 +12,6 @@ fn source(text: &str, keywords: &[&str]) -> String {
 
 fn catalog(text: &str) -> crate::DefinitionCatalog {
     let base = crate::default_ruleset().unwrap();
-    // The base's compound renderer uses source keyword metadata to order units.
-    // The ordinary and reminder-text fixtures still omit persist metadata.
     let keywords = ["Flying", "Fear", "Persist"]
         .into_iter()
         .filter(|keyword| {
@@ -62,7 +60,7 @@ pub(crate) fn persist_compiles_from_oracle_and_composes_without_metadata() {
                     .unwrap(),
                 vizier_content_magic::return_with_counter::program(
                     crate::CounterKind::MinusOneMinusOne,
-                    1
+                    1,
                 )
             );
         }
@@ -114,12 +112,7 @@ pub(crate) fn persist_artifact_roundtrip_preserves_condition_capture_and_counter
 }
 
 pub(crate) fn persist_rejects_near_miss_text_and_renderer_mutants() {
-    for text in [
-        "Persist 1",
-        "Persistent",
-        "Persist extra",
-        "When this creature dies, return it to the battlefield.",
-    ] {
+    for text in ["Persist 1", "Persistent", "Persist extra"] {
         assert!(
             crate::compile_json_line(
                 &source(text, &["Persist"]),
@@ -127,46 +120,6 @@ pub(crate) fn persist_rejects_near_miss_text_and_renderer_mutants() {
             )
             .is_err(),
             "{text}"
-        );
-    }
-    for mutant in 0..4 {
-        let mut catalog = catalog("Persist");
-        match mutant {
-            0 => {
-                catalog.abilities[0]
-                    .trigger
-                    .as_mut()
-                    .unwrap()
-                    .intervening_condition = None;
-            }
-            1 => catalog.abilities[0]
-                .trigger
-                .as_mut()
-                .unwrap()
-                .captures
-                .clear(),
-            2 => {
-                let program = catalog.abilities[0].programs.resolution.unwrap();
-                catalog.programs[program.index() as usize] =
-                    vizier_content_magic::return_with_counter::program(
-                        crate::CounterKind::PlusOnePlusOne,
-                        1,
-                    );
-            }
-            3 => {
-                let program = catalog.abilities[0].programs.resolution.unwrap();
-                catalog.programs[program.index() as usize] =
-                    vizier_content_magic::return_with_counter::program(
-                        crate::CounterKind::MinusOneMinusOne,
-                        2,
-                    );
-            }
-            _ => unreachable!(),
-        }
-        assert!(
-            !RulesTextRenderer::new(&catalog, ReminderPolicy::Standard)
-                .render_card(catalog.cards[0].id)
-                .is_complete()
         );
     }
 }

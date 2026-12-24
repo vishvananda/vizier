@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOS.artistic-process-block";
+case = "A creature without flying or reach cannot block the Elemental of Artistic Process";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Artistic Process"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c061a1b-206a-4fcc-92e5-30c8ed9d65c1" as $three { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $three choosing { mode_group 1 = [mode 3]; };
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $created_token_1];
+}

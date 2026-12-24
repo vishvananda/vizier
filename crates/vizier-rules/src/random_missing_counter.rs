@@ -82,6 +82,9 @@ mod tests {
                 .is_none()
         );
         assert!(RandomMissingCounterKinds::new([CounterKind::Flying; 2]).is_none());
+        // The six-bit random choice format must never truncate a wider
+        // ordinary counter tag into a different kind.
+        assert!(RandomMissingCounterKinds::new([CounterKind::Quest]).is_none());
         let first = CounterKind::Flying.runtime_tag();
         let later = CounterKind::Trample.runtime_tag() << (2 * KIND_BITS);
         for malformed in [0, -1, first | later, encoded | (1 << 60)] {

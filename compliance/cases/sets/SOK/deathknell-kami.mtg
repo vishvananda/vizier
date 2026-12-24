@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOK.deathknell-kami";
+case = "Deathknell Kami grows, attacks for one, is sacrificed at the end step and soulshifts back a Spirit of mana value one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Deathknell Kami"];
+covers = ["602.2b", "603.7a", "701.21a", "702.46a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "4d324f8c-2139-4910-b3c3-731a2e820d6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spirit { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $spirit;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

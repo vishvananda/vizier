@@ -77,7 +77,9 @@ pub(super) fn evaluate_resource_action(
     if amount == 0 || ((kind == ActionKind::ProducePhaseMana || expiry.is_some()) && amount < 0) {
         return Ok(());
     }
-    let effect = if validation == vizier_rules::RESOURCE_VALIDATION_NONE {
+    let effect = if validation == vizier_rules::RESOURCE_VALIDATION_NONE
+        || validation == vizier_rules::RESOURCE_VALIDATION_COMBINATION
+    {
         CoreActionEffect::AddResource {
             player,
             kind: resource,

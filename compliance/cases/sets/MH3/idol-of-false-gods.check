@@ -1,0 +1,16 @@
+legal;
+$ring.zone = battlefield;
+$w1.tapped = true;
+$w2.tapped = true;
+$card.tapped = true;
+$card.counter["+1/+1"] = 8;
+$other.counter["+1/+1"] = 8;
+$third.counter["+1/+1"] = 7;
+$other.card_types = ["Artifact", "Creature", "Kindred"];
+$other.power = 8;
+$other.toughness = 8;
+$third.card_types = ["Artifact", "Kindred"];
+$v1.zone = B.graveyard;
+$v2.zone = B.graveyard;
+$v3.zone = battlefield;
+stack.objects = [];

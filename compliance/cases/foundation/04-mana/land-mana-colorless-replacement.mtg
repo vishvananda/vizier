@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.mana.land_mana_colorless_replacement";
+case = "A land's mana becomes colorless while a nonland producer still produces green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana", "land", "replacement-effect"];
+covers = ["106.12", "605.3b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e0587218-206e-41ed-af3c-f06b7a668e90" as $ritual { owner = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+  A activate $elf ability printed 1;
+}

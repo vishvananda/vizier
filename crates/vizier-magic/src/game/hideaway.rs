@@ -197,6 +197,17 @@ fn exile(
         )? {
             mutations.push(event);
         }
+        // The record of the source takes the card too (rule 607.2a), for
+        // an ability of the card that reads "cards exiled with" it.
+        if let Some(holder) = crate::game::exile_record::source_holder(
+            &engine.pack,
+            ability.definition,
+            &ability.source,
+        ) && let Some(record) =
+            crate::game::exile_record::entries(&engine.state, holder, &[card])
+        {
+            mutations.push(record);
+        }
         mutations.push(MagicEventKind::EffectCreated(EffectState {
             id,
             game: engine.state.active_game_id(),

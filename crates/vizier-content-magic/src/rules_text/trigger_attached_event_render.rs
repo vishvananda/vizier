@@ -68,7 +68,11 @@ pub(super) fn render_attached_destroy(
             trigger.additional_events == [TriggerEventKind::Damage]
                 && trigger.object_filter.is_none()
         }
-        TriggerEventKind::LastCounterRemoved(_)
+        TriggerEventKind::CountersPlaced(_)
+        | TriggerEventKind::CounterPlaced(_)
+        | TriggerEventKind::LastCounterRemoved(_)
+        | TriggerEventKind::CounterRemoved(_)
+        | TriggerEventKind::CountersRemoved(_)
         | TriggerEventKind::ZoneChange
         | TriggerEventKind::SpellCast
         | TriggerEventKind::AbilityActivated
@@ -86,6 +90,7 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::BecomesTarget
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::ClassLevel(_)
+        | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::DrawCard
         | TriggerEventKind::ExertedAsAttacker
         | TriggerEventKind::CreatureBlocks
@@ -94,13 +99,18 @@ pub(super) fn render_attached_destroy(
         | TriggerEventKind::EnlistedAsAttacker
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
+        | TriggerEventKind::PlayerAction(_)
         | TriggerEventKind::EvidenceCollected
         | TriggerEventKind::DayNightChanged
         | TriggerEventKind::Reflexive
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::RoomFullyUnlocked
         | TriggerEventKind::RoomDoorUnlocked
-        | TriggerEventKind::TurnsFaceUp => false,
+        | TriggerEventKind::TurnsFaceUp
+        | TriggerEventKind::Transforms
+        | TriggerEventKind::PhasesIn
+        | TriggerEventKind::PhasesOut
+        | TriggerEventKind::Mutates => false,
     };
     if !valid_shape
         || !super::super::trigger_destroy_damage_render::unqualified_attachment_axes(ability)

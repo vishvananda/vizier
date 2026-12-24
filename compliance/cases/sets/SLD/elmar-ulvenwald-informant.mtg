@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SLD.elmar-ulvenwald-informant";
+case = "Elmar's controller's second spell untaps a creature and investigates once, and Elmar attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Elmar, Ulvenwald Informant"];
+covers = ["702.10b", "603.2", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 3, colorless: 3 };
+  mana B = {};
+  card oracle "5a35201d-e9b1-433a-bb70-3280ceedbcd6" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $t { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $two;
+  A choose for $card choice 0 = $t;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $three;
+  A attack [$card] at B;
+}

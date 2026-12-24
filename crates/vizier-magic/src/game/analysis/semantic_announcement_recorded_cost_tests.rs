@@ -364,7 +364,7 @@ fn recorded_cost_visibility_rejects_private_occurrences_and_invalid_groups() {
                 Some(ability.clone())
             })
             .unwrap();
-        assert!(public_activation_selection(&engine, &stack));
+        assert!(public_activation_selection(&engine, None, &stack));
         for mutation in 0..6 {
             let mut denied = stack.clone();
             match mutation {
@@ -396,14 +396,14 @@ fn recorded_cost_visibility_rejects_private_occurrences_and_invalid_groups() {
                 }
             }
             assert!(
-                !public_activation_selection(&engine, &denied),
+                !public_activation_selection(&engine, None, &denied),
                 "{scene:?} {mutation}"
             );
         }
         let mut private = stack.clone();
         private.choices.ordered_objects[0] =
             ObjectReference::Live(object(&engine, "Recorded Cost Creature", ZoneKind::Library));
-        assert!(!public_activation_selection(&engine, &private));
+        assert!(!public_activation_selection(&engine, None, &private));
         let ObjectReference::LastKnown(snapshot) = stack.choices.ordered_objects[0] else {
             panic!("historical selection")
         };
@@ -414,7 +414,7 @@ fn recorded_cost_visibility_rejects_private_occurrences_and_invalid_groups() {
             let mut hidden = engine.clone();
             std::sync::Arc::make_mut(&mut hidden.state.last_known)
                 .edit(snapshot, |row| row.visibility = scope);
-            assert!(!public_activation_selection(&hidden, &stack));
+            assert!(!public_activation_selection(&hidden, None, &stack));
             assert!(hidden.semantic_reference_graph(PlayerId(2)).is_err());
         }
         let mut duplicate = stack.clone();
@@ -422,7 +422,7 @@ fn recorded_cost_visibility_rejects_private_occurrences_and_invalid_groups() {
             .choices
             .ordered_objects
             .push(duplicate.choices.ordered_objects[0].clone());
-        assert!(!public_activation_selection(&engine, &duplicate));
+        assert!(!public_activation_selection(&engine, None, &duplicate));
     }
 }
 

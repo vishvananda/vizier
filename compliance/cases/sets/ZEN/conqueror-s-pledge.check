@@ -1,0 +1,17 @@
+legal;
+battlefield.objects = [$created_token_1, $created_token_2, $created_token_3, $created_token_4, $created_token_5, $created_token_6, $created_token_7, $created_token_8, $created_token_9, $created_token_10, $created_token_11, $created_token_12, $created_token_13, $created_token_14, $created_token_15, $created_token_16, $created_token_17, $created_token_18];
+$plain.zone = A.graveyard;
+$kicked.zone = A.graveyard;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Kor", "Soldier"];
+$created_token_18.controller = A;
+$created_token_18.power = 1;
+$created_token_18.toughness = 1;
+$created_token_18.colors = [white];
+$created_token_18.card_types = ["Creature"];
+$created_token_18.subtypes = ["Kor", "Soldier"];
+A.mana[0].amount = absent;

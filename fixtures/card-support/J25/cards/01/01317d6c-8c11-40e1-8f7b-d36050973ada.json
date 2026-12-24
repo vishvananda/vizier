@@ -5,8 +5,17 @@
   "collector_numbers": [
     "261"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.J25.starnheim-courser",
+    "set.J25.starnheim-courser-fly",
+    "set.J25.starnheim-courser-own",
+    "set.J25.starnheim-courser-theirs",
+    "set.J25.starnheim-courser-walk"
+  ]
 }

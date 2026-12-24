@@ -5,8 +5,16 @@
   "collector_numbers": [
     "39"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.C20.tidal-barracuda",
+    "set.C20.tidal-barracuda-locked",
+    "set.C20.tidal-barracuda-locked-own-turn",
+    "set.C20.tidal-barracuda-locked-without"
+  ]
 }

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "164"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.granted_trigger.combat_damage",
+    "foundation.turn_history.surveilled"
+  ],
+  "set_cases": [
+    "set.GRN.darkblade-agent",
+    "set.GRN.darkblade-agent-next-turn"
+  ]
 }

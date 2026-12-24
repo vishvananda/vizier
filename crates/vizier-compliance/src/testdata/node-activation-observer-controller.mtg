@@ -1,0 +1,29 @@
+compliance = 3;
+id = "node.activation_observer.controller";
+case = "Mana is ignored and the controller's nonmana activation is observed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "activation", "boundary:recipient-root-order"];
+covers = ["602.2", "603.2", "605.1a"];
+definitions {
+  card @shaman { name = "Burning-Tree Shaman"; types = [creature]; subtypes = ["Centaur", "Shaman"]; colors = [green, red]; power = 3; toughness = 4; oracle_text = "Whenever a player activates an ability that isn't a mana ability, this creature deals 1 damage to that player."; }
+  card @probe { name = "Generic Activation Probe"; types = [artifact]; oracle_text = "{0}: Draw a card."; }
+  card @land { name = "Generic Mana Source"; types = [land]; oracle_text = "{T}: Add {U}."; }
+  card @filler { name = "Generic Library Card"; types = [creature]; power = 1; toughness = 1; }
+}
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card @shaman as $shaman { owner = B; controller = B; zone = battlefield; }
+  card @probe as $probe { owner = B; controller = B; zone = battlefield; }
+  card @land as $land { owner = B; controller = B; zone = battlefield; }
+  card @filler as $filler { owner = B; zone = library; }
+}
+actions {
+  B activate $land ability printed 1;
+  checkpoint;
+  B activate $probe ability printed 1;
+  checkpoint;
+}

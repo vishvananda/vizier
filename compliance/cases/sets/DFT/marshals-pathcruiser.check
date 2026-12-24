@@ -1,0 +1,11 @@
+legal;
+turn.active_player = B;
+$basic.zone = A.hand;
+$dual.zone = A.library;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+$card.card_types = ["Artifact", "Creature"];
+$card.power = 8;
+$card.toughness = 7;
+$card.counter["+1/+1"] = 2;
+stack.objects = [];

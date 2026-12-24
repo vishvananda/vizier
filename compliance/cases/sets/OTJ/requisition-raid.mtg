@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.requisition-raid";
+case = "Requisition Raid with all three modes destroys an artifact and an enchantment and puts one counter on each creature of a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Requisition Raid"];
+covers = ["702.172a", "701.8a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "09669283-eb14-46a2-b37a-51d7a52da891" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $spare_artifact { owner = B; controller = B; zone = battlefield; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $spare_enchantment { owner = B; controller = B; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $horde { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2, mode 3]; target_group 1 = [$artifact]; target_group 2 = [$enchantment]; target_group 3 = [A]; };
+}

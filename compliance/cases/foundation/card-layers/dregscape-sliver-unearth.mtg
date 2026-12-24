@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.card_layers.dregscape_sliver_unearth";
+case = "A Sliver creature card in the graveyard has unearth from Dregscape Sliver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-dregscape"];
+covers = ["702.84a", "613.1f", "113.6b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  card oracle "d1678eed-a335-454c-9fa1-749317500a36" as $dregscape { owner = A; controller = A; zone = battlefield; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $sliver { owner = A; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  A activate $sliver ability granted $dregscape slot 1;
+}

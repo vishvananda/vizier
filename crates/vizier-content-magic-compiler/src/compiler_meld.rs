@@ -532,10 +532,7 @@ pub(crate) mod tests {
 
 pub(crate) mod abilities {
     //! Meld choice and ownership conditions shared by the spell and trigger lowerers.
-    use crate::{
-        AbilityAst, EffectSpec, PermanentType, ResolutionObjectChoiceSpec, SourceTapCondition,
-        TargetSpecPredicate, TriggerConditionSpec, TriggerPlayer,
-    };
+    use crate::{PermanentType, ResolutionObjectChoiceSpec, TargetSpecPredicate, TriggerPlayer};
 
     pub(crate) fn choice() -> ResolutionObjectChoiceSpec {
         ResolutionObjectChoiceSpec {
@@ -549,85 +546,12 @@ pub(crate) mod abilities {
             reveal: false,
         }
     }
-
-    pub(crate) fn step_trigger(
-        step: crate::TriggerStep,
-        controller_scope: crate::TriggerControllerScope,
-        effect: EffectSpec,
-    ) -> (AbilityAst, &'static str, &'static str) {
-        let mut trigger =
-            crate::ability_spec::step_trigger_spec(step, controller_scope, SourceTapCondition::Any);
-        trigger.intervening_condition = Some(TriggerConditionSpec::MeldPartners);
-        (
-            crate::ability_spec::trigger_ast(trigger, vec![effect]),
-            "trigger.meld",
-            "layout.meld",
-        )
-    }
-
-    pub(crate) fn activated(
-        mut activation: crate::ActivationSpec,
-        additional: Vec<crate::AdditionalCostSpec>,
-        effect: EffectSpec,
-    ) -> (AbilityAst, &'static str, &'static str) {
-        activation.resolution_object_choice = Some(Box::new(choice()));
-        let mut ast =
-            crate::ability_spec::activated_effects(activation, Vec::new(), vec![effect], None);
-        if let AbilityAst::ActivatedEffects {
-            additional_costs, ..
-        } = &mut ast
-        {
-            *additional_costs = additional;
-        }
-        (ast, "activated.meld", "layout.meld")
-    }
 }
 
 pub(crate) mod attack {
     //! A declared-attack life change followed by the conditional attacking meld.
-    use crate::{AbilityAst, AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, NumberQuery};
+    use crate::{AbilitySpec, EffectRecipient, EffectSpec, NumberExpr, NumberQuery};
     use vizier_rules::{Capability, Program, ProgramKind};
-
-    pub(crate) fn ability(meld: crate::MeldSpec) -> (AbilityAst, &'static str, &'static str) {
-        let amount = NumberExpr::Extension(NumberQuery::ControllerAttackingCreatureCount);
-        let trigger = crate::TriggerSpec {
-            event: crate::TriggerEventKind::AttackersDeclared,
-            additional_events: Vec::new(),
-            step: None,
-            source_tap_condition: crate::SourceTapCondition::Any,
-            activation_cost_filter: crate::TriggerActivationCostFilter::Any,
-            activation_kind_filter: crate::TriggerActivationKindFilter::Any,
-            observation_condition: None,
-            intervening_condition: None,
-            from_zone: None,
-            to_zone: None,
-            zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-            object_filter: None,
-            controller_scope: crate::TriggerControllerScope::SourceController,
-            exclude_source: false,
-            subject: crate::TriggerSubject::Any,
-            resolution_payment: None,
-            resolution_sacrifice: None,
-        };
-        (
-            crate::ability_spec::trigger_ast(
-                trigger,
-                vec![
-                    EffectSpec::LoseLife {
-                        amount: amount.clone(),
-                        recipient: EffectRecipient::OpponentsOfAbilityController,
-                    },
-                    EffectSpec::Primitive(crate::EffectPrimitive::LifeGain {
-                        amount,
-                        recipient: EffectRecipient::AbilityController,
-                    }),
-                    EffectSpec::Meld(meld),
-                ],
-            ),
-            "trigger.attacking_meld",
-            "layout.meld",
-        )
-    }
 
     pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
         let [
@@ -647,6 +571,10 @@ pub(crate) mod attack {
         if !meld.attacking || spec.kind != crate::AbilityKind::Triggered {
             return None;
         }
+        Some(resolution())
+    }
+
+    pub(crate) fn resolution() -> Program {
         let mut program =
             crate::compiler_meld_program::resolution(true, ProgramKind::TriggerResolution);
         program.operations.splice(
@@ -659,7 +587,7 @@ pub(crate) mod attack {
             Capability::StateQuery,
             Capability::LifeChangeProposal,
         ]);
-        Some(program)
+        program
     }
 }
 

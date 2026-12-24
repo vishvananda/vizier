@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TDC.timeless-witness";
+case = "The eternalized Witness token returns a noncreature card from its controller's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Timeless Witness"];
+covers = ["702.129a", "603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "a52a06aa-56fc-4845-bbcd-a54f16369b34" as $card { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stays { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $created_token_1 choice 0 = $shock;
+  A pass priority;
+  B pass priority;
+}

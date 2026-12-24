@@ -5,8 +5,16 @@
   "collector_numbers": [
     "141"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.DOM.seismic-shift",
+    "set.DOM.seismic-shift-none",
+    "set.DOM.seismic-shift-three",
+    "set.DOM.seismic-shift-two"
+  ]
 }

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.KTK.flying-crane-technique";
+case = "Flying Crane Technique untaps only its controller's creatures, which fly past a block limit and deal damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Flying Crane Technique"];
+covers = ["702.4b", "702.9b", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "44cf99b0-8a5e-4df9-abc5-552f8b838c56" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; tapped = true; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$one, $two] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $one];
+}

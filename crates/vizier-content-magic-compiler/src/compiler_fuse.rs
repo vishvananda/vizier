@@ -25,6 +25,7 @@ pub(crate) fn augment(card: &mut CompiledCard) -> Result<(), Box<crate::CardCove
     };
     // Per-body resolution staging is not a modal declaration. Refuse it rather
     // than discarding a continuation or copying one half's contract to the other.
+    // A linked half arms a trigger of its own face, which the fused form lacks.
     if [left, right].iter().any(|half| {
         half.spec.mode_choice.is_some()
             || half.spec.resolution_payment.is_some()
@@ -35,6 +36,12 @@ pub(crate) fn augment(card: &mut CompiledCard) -> Result<(), Box<crate::CardCove
         return Err(failure(
             card,
             "Fused bodies require ordered per-body staging support",
+        ));
+    }
+    if left.link.is_some() || right.link.is_some() {
+        return Err(failure(
+            card,
+            "a fused spell has no link to the delayed trigger that one half creates (rule 702.102)",
         ));
     }
     let modes = [left, right]

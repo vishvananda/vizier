@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.roil-eruption";
+case = "It deals 3 damage unkicked and 5 damage kicked, to a creature and to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Roil Eruption"];
+covers = ["702.33a", "702.33d", "115.4", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {};
+  card oracle "6798163a-864f-4844-96b1-77585a7e7ab4" as $first { owner = A; zone = hand; }
+  card oracle "6798163a-864f-4844-96b1-77585a7e7ab4" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first choosing { choice 0 = false; target_group 1 = [$t]; };
+  A cast $second choosing { choice 0 = true; target_group 1 = [B]; };
+}

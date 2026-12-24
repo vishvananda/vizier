@@ -1,116 +1,10 @@
 //! Station and its striations share tap costs, counter proposals and static gates.
-use crate::{AbilityAst, EffectCondition, EffectSpec, StaticPermanentSelector};
+#[cfg(test)]
+use crate::AbilityAst;
 
 pub(super) fn symbol(clause: &str) -> Option<(u32, &str)> {
     let (number, text) = clause.split_once("+ |")?;
     Some((number.parse().ok()?, text.trim()))
-}
-
-pub(super) fn activation() -> AbilityAst {
-    let mut activation = crate::ability_spec::ordinary_activation(
-        crate::ManaCostExpr {
-            symbols: Vec::new(),
-        },
-        false,
-    );
-    activation.timing = crate::ActivationTiming::Sorcery;
-    let predicate = crate::TargetSpecPredicate::PermanentCharacteristics {
-        required_types: vec![crate::PermanentType::Creature],
-        required_supertypes: Vec::new(),
-        required_subtypes: Vec::new(),
-        required_keywords: Vec::new(),
-        required_colors: Vec::new(),
-        excluded_types: Vec::new(),
-        excluded_colors: Vec::new(),
-        excluded_supertypes: Vec::new(),
-        excluded_subtypes: Vec::new(),
-        excluded_keywords: Vec::new(),
-        controller: crate::TargetSpecControllerRelation::SourceController,
-        owner: crate::TargetSpecOwnerRelation::Any,
-        nontoken: false,
-        attacking: None,
-        exclude_source: true,
-        comparisons: Vec::new(),
-    };
-    AbilityAst::ActivatedEffects {
-        activation,
-        additional_costs: vec![crate::AdditionalCostSpec::Exhaust(predicate)],
-        targets: Vec::new(),
-        mode_choice: None,
-        effects: vec![EffectSpec::Primitive(
-            crate::EffectPrimitive::ChangeObjectCounters {
-                optional: false,
-                counter: Some(crate::CounterKind::Charge),
-                amount: crate::CounterChangeAmount::AdditionalCostObjectPower,
-                recipient: crate::EffectRecipient::Source,
-            },
-        )],
-        duration: None,
-    }
-}
-
-pub(super) fn animation(count: u32, power: i64, toughness: i64) -> AbilityAst {
-    gated(
-        count,
-        EffectSpec::StaticAnimateBasicLand {
-            power,
-            toughness,
-            color: None,
-            selector: selector(),
-        },
-    )
-}
-
-pub(super) fn keyword_stage(count: u32, keywords: Vec<crate::GrantedKeyword>) -> AbilityAst {
-    gated(
-        count,
-        EffectSpec::StaticSelectedPermanentEffects {
-            selector: selector(),
-            effects: keywords
-                .into_iter()
-                .map(crate::StaticPermanentEffect::GrantKeyword)
-                .collect(),
-        },
-    )
-}
-
-pub(super) fn granted_stage(count: u32, granted_ability_ordinal: u32) -> AbilityAst {
-    gated(
-        count,
-        EffectSpec::StaticGrantAbility {
-            selector: selector(),
-            granted_ability_ordinal,
-        },
-    )
-}
-
-fn selector() -> StaticPermanentSelector {
-    StaticPermanentSelector {
-        permanent_types: Vec::new(),
-        excluded_permanent_types: Vec::new(),
-        subtypes: Vec::new(),
-        supertype: None,
-        color: None,
-        color_negated: false,
-        controller: crate::StaticControllerScope::Any,
-        tapped: None,
-        source_tapped: None,
-        with_counter: None,
-        attacking: false,
-        blocking: false,
-        object_relation: crate::StaticObjectRelation::Source,
-    }
-}
-
-fn gated(count: u32, effect: EffectSpec) -> AbilityAst {
-    crate::ability_spec::static_effect_ast(EffectSpec::Conditional {
-        condition: EffectCondition::SourceCounterCountAtLeast {
-            counter: crate::CounterKind::Charge,
-            count,
-        },
-        effect: Box::new(effect),
-        otherwise: None,
-    })
 }
 
 pub(super) fn apply(card: &mut crate::source::NormalizedCard) {
@@ -255,21 +149,21 @@ pub(crate) mod tests {
             standard.plain_text(&pack.catalog).unwrap(),
             printed["oracle_text"].as_str().unwrap()
         );
-        // Two legacy rows with the same threshold leave the printed P/T box ambiguous.
+        // An independently printed equal-threshold stage is not a continuation.
+        // Oracle Grammar refuses it: the printed box cannot name the one
+        // stage that animates.
         let separate = source.replace(
             r"\nWhenever this Spacecraft attacks",
             r"\n9+ | Whenever this Spacecraft attacks",
         );
         assert_ne!(separate, source);
-        let refused = crate::compile_json_line(&separate, &ruleset).expect_err("ambiguous P/T box");
+        let refused = crate::compile_json_line(&separate, &ruleset).expect_err("separate stages");
         assert!(
-            refused.diagnostics.iter().any(|diagnostic| {
-                diagnostic
-                    .detail
-                    .contains("printed Station box requires one legacy animation row")
-            }),
-            "{:?}",
-            refused.diagnostics
+            refused
+                .diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.detail.contains("Station box")),
+            "{refused:?}"
         );
         // A controller-mill program without the defender capture must not render as this rule.
         let trigger = pack

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.10E.midnight-ritual";
+case = "Midnight Ritual with X of two exiles two creature cards from the graveyard and creates two 2/2 black Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Midnight Ritual"];
+covers = ["107.3a", "111.4", "608.2c", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "389ad507-8a14-4856-8d19-c90e3104aca8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $g2 { owner = A; zone = graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $g3 { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $gb { owner = A; zone = graveyard; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $old { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [$g1, $g2]; };
+}

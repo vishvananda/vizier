@@ -3,6 +3,7 @@ use super::{
     CharacteristicError, CharacteristicQuery, CurrentCharacteristics, MatchingStaticContribution,
     Phase, apply_one,
 };
+use crate::state::perpetual::{self, ColorChange};
 use crate::state::{ContinuousLayer, EffectId, MagicState, Timestamp};
 use vizier_content_magic::{AbilityTrait, ColorSet, ManaColor, StaticOperation};
 use vizier_core::ObjectId;
@@ -11,12 +12,14 @@ use vizier_core::ObjectId;
 enum ColorContribution<'a, 'catalog, 'state> {
     Static(&'a MatchingStaticContribution<'catalog>),
     Resolved(&'a layer_order::ApplicableEffectPart<'state>),
+    Record(Timestamp, ColorChange),
 }
 
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 enum TimestampTie {
     Static(ObjectId, (u32, usize, usize)),
     Resolved(EffectId, usize),
+    Record,
 }
 
 impl ColorContribution<'_, '_, '_> {
@@ -30,6 +33,7 @@ impl ColorContribution<'_, '_, '_> {
                 effect.timestamp,
                 TimestampTie::Resolved(effect.effect, effect.part),
             ),
+            Self::Record(timestamp, _) => (*timestamp, TimestampTie::Record),
         }
     }
 }
@@ -66,7 +70,14 @@ pub(super) fn apply_layer(
     let resolved = effects
         .iter()
         .filter(|effect| effect.layer == ContinuousLayer::Color);
-    if statics.peek().is_none() {
+    let record = query
+        .state
+        .objects()
+        .get(object)
+        .map_or_else(Vec::new, |object| {
+            perpetual::color_changes(&object.designations)
+        });
+    if statics.peek().is_none() && record.is_empty() {
         for effect in resolved {
             application.apply_one(effect, current, None)?;
         }
@@ -75,6 +86,11 @@ pub(super) fn apply_layer(
     let combined = statics
         .map(ColorContribution::Static)
         .chain(resolved.map(ColorContribution::Resolved))
+        .chain(
+            record
+                .into_iter()
+                .map(|(timestamp, change)| ColorContribution::Record(timestamp, change)),
+        )
         .collect();
     let ordered = vizier_engine::effect_order::order_with_cycle_fallback(
         combined,
@@ -87,7 +103,7 @@ pub(super) fn apply_layer(
                         .traits
                         .contains(&AbilityTrait::CharacteristicDefining)
                 }),
-            ColorContribution::Resolved(_) => true,
+            ColorContribution::Resolved(_) | ColorContribution::Record(..) => true,
         },
         ColorContribution::timestamp_order,
         |entry, other| match (entry, other) {
@@ -103,12 +119,15 @@ pub(super) fn apply_layer(
                 apply_one(query, object, current, Phase::Color, contribution)?;
             }
             ColorContribution::Resolved(effect) => application.apply_one(effect, current, None)?,
+            ColorContribution::Record(_, change) => {
+                super::super::perpetual_layers::apply_colors(change, current);
+            }
         }
     }
     Ok(current.colors != before)
 }
 
-pub(super) fn apply(
+pub(in crate::state::characteristics) fn apply(
     current: &mut CurrentCharacteristics,
     mask: u8,
     additive: bool,

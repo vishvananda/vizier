@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NEO.go-shintai-of-shared-purpose-decline";
+case = "Go-Shintai of Shared Purpose makes no Spirit when its controller does not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Go-Shintai of Shared Purpose"];
+covers = ["702.20b", "603.2", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4cab6ea8-4a80-4b34-b758-7f2aa4d540e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $shrine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

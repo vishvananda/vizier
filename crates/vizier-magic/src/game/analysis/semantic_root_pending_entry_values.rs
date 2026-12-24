@@ -3,6 +3,7 @@ use super::{
     AnalysisHandle, BTreeMap, InFlightAction, MagicEngine, ObjectId, PlayerId,
     SemanticReferenceGraph, SimulationError, pending_meta, record_pending,
 };
+use crate::state::{ObjectReference, TypedValue};
 use crate::{SemanticEntryValue, SemanticPendingEntryValues};
 pub(super) fn restore_entry_values(
     engine: &mut MagicEngine,
@@ -17,6 +18,8 @@ pub(super) fn restore_entry_values(
         || !players.contains(&values.decision_player)
         || (values.effect_entry && values.land_play)
         || (values.land_face.is_some() && !values.land_play)
+        || (values.land_copy.is_some()
+            && (!values.land_play || values.chosen.first() != Some(&None)))
         || if values.land_play {
             !graph
                 .recipient_hand
@@ -30,10 +33,21 @@ pub(super) fn restore_entry_values(
                     .zones
                     .iter()
                     .any(|zone| zone.cards.iter().any(|card| card.handle == values.spell))
+                && !graph
+                    .visible_library
+                    .iter()
+                    .any(|card| card.handle == values.spell)
         } else {
-            !graph.stack.iter().any(|entry| {
+            let on_stack = graph.stack.iter().any(|entry| {
                 entry.object == values.spell && (entry.spell.is_some() || values.effect_entry)
-            })
+            });
+            // A card that returns from exile asks where it waits.
+            let in_zone = values.effect_entry
+                && graph
+                    .zones
+                    .iter()
+                    .any(|zone| zone.cards.iter().any(|card| card.handle == values.spell));
+            !on_stack && !in_zone
         }
     {
         return Err(Error::InvalidObservation);
@@ -92,13 +106,10 @@ pub(super) fn restore_entry_values(
         cursor.refresh_hash();
     }
     if values.effect_entry {
-        let subject = if crate::game::tribute::applicable(engine, object)
-            || crate::game::each_player_put_permanent::is_spell(engine, object)
-        {
-            crate::game::in_flight::InFlightSubject::ResolutionSpell(object)
-        } else {
-            crate::game::in_flight::InFlightSubject::ResolutionAbility(object)
-        };
+        let subject = super::entry_question_subject(
+            engine,
+            crate::game::in_flight::InFlightSubject::ResolutionAbility(object),
+        );
         let evaluation =
             crate::game::resolution_evaluation::entry_integer::rebuild_public_values_from(
                 engine,
@@ -122,11 +133,15 @@ pub(super) fn restore_entry_values(
         cursor.refresh_hash();
     }
     if !values.chosen.is_empty() {
-        let chosen = values
+        let mut chosen: Vec<_> = values
             .chosen
             .iter()
             .map(|value| value.map(SemanticEntryValue::typed))
             .collect();
+        if let (Some(source), Some(first)) = (&values.land_copy, chosen.first_mut()) {
+            let source = *bindings.get(source).ok_or(Error::InvalidObservation)?;
+            *first = Some(TypedValue::Object(ObjectReference::Live(source)));
+        }
         cursor
             .advance_entry_values(chosen)
             .map_err(|_| Error::InvalidObservation)?;

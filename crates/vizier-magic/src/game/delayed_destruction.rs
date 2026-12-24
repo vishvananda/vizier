@@ -2,7 +2,8 @@
 pub(super) mod combat_role_capture;
 
 use super::combat_pair_triggers::{CombatPairObservation, observe_pair};
-use vizier_content_magic::TriggerSubject;
+use std::collections::BTreeMap;
+use vizier_content_magic::{TriggerEventKind, TriggerSubject};
 
 use crate::state::RulesSource;
 use vizier_core::{EventSeq, ObjectId};
@@ -16,16 +17,32 @@ pub(super) fn combat_block_triggers(
     caused_by: EventSeq,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
     let mut observed = Vec::new();
+    let declared = combat
+        .blockers
+        .iter()
+        .filter(|blocker| blocker.origin != crate::state::BlockOrigin::PutBlocking)
+        .map(|blocker| blocker.blocker)
+        .collect::<Vec<_>>();
+    super::described_subjects::observe_blocks(engine, combat, &declared, caused_by, &mut observed)?;
+    // Declarations group each blocker once. Collect the reverse direction
+    // while observing pairs, keeping the declaration order for predicates.
+    let mut blocked_by = BTreeMap::<ObjectId, Vec<ObjectId>>::new();
     for blocker in &combat.blockers {
         if blocker.origin != crate::state::BlockOrigin::PutBlocking {
-            observed.extend(becomes_blocking_triggers(
+            observed.extend(declaration_triggers(
                 engine,
                 combat,
                 blocker.blocker,
+                TriggerEventKind::BecomesBlocking,
+                &blocker.attackers,
                 caused_by,
             )?);
         }
         for attacker in &blocker.attackers {
+            blocked_by
+                .entry(*attacker)
+                .or_default()
+                .push(blocker.blocker);
             observe_pair(
                 engine,
                 *attacker,
@@ -51,21 +68,25 @@ pub(super) fn combat_block_triggers(
         }
     }
     for attacker in &combat.attackers {
+        let blockers = blocked_by
+            .get(&attacker.attacker)
+            .map_or(&[][..], Vec::as_slice);
         if attacker.block_status == (crate::state::BlockStatus::BecameBlocked { event: caused_by })
-            || combat
-                .blockers
-                .iter()
-                .any(|blocker| blocker.attackers.contains(&attacker.attacker))
+            || !blockers.is_empty()
         {
-            observed.extend(becomes_blocked_triggers(
+            observed.extend(declaration_triggers(
                 engine,
                 combat,
                 attacker.attacker,
+                TriggerEventKind::BecomesBlocked,
+                blockers,
                 caused_by,
             )?);
         }
     }
-    observed.extend(delayed_combat_block_triggers(engine, combat, caused_by)?);
+    observed.extend(delayed_combat_block_triggers(
+        engine, combat, caused_by, false,
+    )?);
     Ok(observed)
 }
 
@@ -73,6 +94,7 @@ fn delayed_combat_block_triggers(
     engine: &MagicEngine,
     combat: &CombatState,
     caused_by: EventSeq,
+    pair_only: bool,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
     let query = engine.rules_query();
     let mut observed = Vec::new();
@@ -95,7 +117,9 @@ fn delayed_combat_block_triggers(
             .trigger
             .as_ref()
             .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
-        if trigger.event != vizier_content_magic::TriggerEventKind::BecomesBlocking {
+        if trigger.event != TriggerEventKind::BecomesBlocking
+            || (pair_only && !trigger.observes(TriggerEventKind::BecomesBlocked))
+        {
             continue;
         }
         if ability.kind != vizier_content_magic::AbilityKind::Triggered
@@ -137,30 +161,60 @@ fn delayed_combat_block_triggers(
         let ObjectReference::Live(source) = effect_source else {
             continue;
         };
-        let became_blocking = combat.blockers.iter().any(|declaration| {
-            declaration.origin != crate::state::BlockOrigin::PutBlocking
-                && declaration.blocker == *source
-                && trigger.observes(vizier_content_magic::TriggerEventKind::BecomesBlocking)
-        });
-        let became_blocked = combat.blockers.iter().any(|declaration| {
-            declaration.origin != crate::state::BlockOrigin::PutBlocking
-                && declaration.attackers.contains(source)
-                && trigger.observes(vizier_content_magic::TriggerEventKind::BecomesBlocked)
-        });
-        if !became_blocking && !became_blocked {
-            continue;
-        }
         if trigger.subject != vizier_content_magic::TriggerSubject::Source {
             return Err(EngineFault::UnsupportedTriggerEffect);
         }
-        observed.push(super::triggers::ObservedTrigger {
-            address: query.address(),
-            ability: ability.clone(),
-            source: effect_source.clone(),
-            controller,
-            caused_by,
-            captured: Vec::new(),
-        });
+        if trigger.observes(TriggerEventKind::BecomesBlocked) {
+            for declaration in &combat.blockers {
+                if declaration.origin == crate::state::BlockOrigin::PutBlocking {
+                    continue;
+                }
+                for attacker in &declaration.attackers {
+                    let other = if declaration.blocker == *source
+                        && trigger.observes(TriggerEventKind::BecomesBlocking)
+                    {
+                        Some(*attacker)
+                    } else if *attacker == *source {
+                        Some(declaration.blocker)
+                    } else {
+                        None
+                    };
+                    if let Some(other) = other {
+                        if !trigger.object_filter.as_ref().is_none_or(|predicate| {
+                            super::query::predicate_matches(
+                                engine,
+                                predicate,
+                                controller,
+                                None,
+                                &crate::state::TargetRef::Object(other),
+                            )
+                        }) {
+                            continue;
+                        }
+                        observed.push(super::triggers::ObservedTrigger {
+                            address: query.address(),
+                            ability: ability.clone(),
+                            source: effect_source.clone(),
+                            controller,
+                            caused_by,
+                            captured: vec![TypedValue::Object(ObjectReference::Live(other))],
+                        });
+                    }
+                }
+            }
+        } else if combat.blockers.iter().any(|declaration| {
+            declaration.origin != crate::state::BlockOrigin::PutBlocking
+                && declaration.blocker == *source
+        }) {
+            observed.push(super::triggers::ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: effect_source.clone(),
+                controller,
+                caused_by,
+                captured: Vec::new(),
+            });
+        }
     }
     Ok(observed)
 }
@@ -180,28 +234,28 @@ pub(super) fn becomes_blocking_triggers(
     source: ObjectId,
     caused_by: EventSeq,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
-    let mut observed = source_combat_event_triggers(
+    let opponents = combat
+        .blockers
+        .iter()
+        .filter(|declaration| declaration.blocker == source)
+        .flat_map(|declaration| declaration.attackers.iter().copied())
+        .collect::<Vec<_>>();
+    declaration_triggers(
         engine,
         combat,
         source,
-        vizier_content_magic::TriggerEventKind::BecomesBlocking,
+        TriggerEventKind::BecomesBlocking,
+        &opponents,
         caused_by,
-    )?;
-    super::combat_attached_triggers::observe_declaration(
-        engine,
-        source,
-        vizier_content_magic::TriggerEventKind::BecomesBlocking,
-        caused_by,
-        &mut observed,
-    )?;
-    Ok(observed)
+    )
 }
 
-fn source_combat_event_triggers(
+fn declaration_triggers(
     engine: &MagicEngine,
     combat: &CombatState,
     source: ObjectId,
-    event: vizier_content_magic::TriggerEventKind,
+    event: TriggerEventKind,
+    opponents: &[ObjectId],
     caused_by: EventSeq,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
     let characteristics = engine
@@ -210,26 +264,16 @@ fn source_combat_event_triggers(
     let controller = characteristics
         .controller
         .ok_or(EngineFault::TriggerPlayer)?;
-    let opponents = match event {
-        vizier_content_magic::TriggerEventKind::BecomesBlocking => combat
-            .blockers
-            .iter()
-            .filter(|declaration| declaration.blocker == source)
-            .flat_map(|declaration| declaration.attackers.iter().copied())
-            .collect::<Vec<_>>(),
-        vizier_content_magic::TriggerEventKind::BecomesBlocked => combat
-            .blockers
-            .iter()
-            .filter(|declaration| declaration.attackers.contains(&source))
-            .map(|declaration| declaration.blocker)
-            .collect::<Vec<_>>(),
-        _ => return Err(EngineFault::UnsupportedTriggerEffect),
-    };
     let mut observed = Vec::new();
-    for ability in characteristics
-        .abilities
-        .iter()
-        .filter_map(|ability| engine.pack.catalog().ability(*ability))
+    for ability in engine
+        .rules_query()
+        .ability_instances(source, &characteristics.abilities, |ability| {
+            ability
+                .trigger
+                .as_ref()
+                .is_some_and(|trigger| trigger.observes(event))
+        })
+        .map_err(|_| EngineFault::Characteristics)?
     {
         let Some(trigger) = ability.trigger.as_ref() else {
             continue;
@@ -240,7 +284,10 @@ fn source_combat_event_triggers(
                 .active_zones
                 .zones
                 .contains(&vizier_content_magic::AbilityZone::Battlefield)
-            || !trigger.observes(event)
+            // The filter describes the combatant itself, not an opponent.
+            || trigger.described_subject().is_some()
+            // The declaration collects one trigger for all its members.
+            || trigger.subject == TriggerSubject::SimultaneousMatching
             || !trigger.object_filter.as_ref().is_none_or(|predicate| {
                 opponents.iter().any(|opponent| {
                     super::query::predicate_matches(
@@ -264,6 +311,13 @@ fn source_combat_event_triggers(
             captured: combat_role_capture::capture(combat, source, &trigger.captures)?,
         });
     }
+    super::combat_attached_triggers::observe_declaration(
+        engine,
+        source,
+        event,
+        caused_by,
+        &mut observed,
+    )?;
     Ok(observed)
 }
 
@@ -275,21 +329,20 @@ pub(super) fn becomes_blocked_triggers(
     source: ObjectId,
     caused_by: EventSeq,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
-    let mut observed = source_combat_event_triggers(
+    let opponents = combat
+        .blockers
+        .iter()
+        .filter(|declaration| declaration.attackers.contains(&source))
+        .map(|declaration| declaration.blocker)
+        .collect::<Vec<_>>();
+    declaration_triggers(
         engine,
         combat,
         source,
-        vizier_content_magic::TriggerEventKind::BecomesBlocked,
+        TriggerEventKind::BecomesBlocked,
+        &opponents,
         caused_by,
-    )?;
-    super::combat_attached_triggers::observe_declaration(
-        engine,
-        source,
-        vizier_content_magic::TriggerEventKind::BecomesBlocked,
-        caused_by,
-        &mut observed,
-    )?;
-    Ok(observed)
+    )
 }
 
 pub(super) fn combat_block_pair_triggers(
@@ -297,6 +350,7 @@ pub(super) fn combat_block_pair_triggers(
     blocker: ObjectId,
     attacker: ObjectId,
     caused_by: EventSeq,
+    combat: &CombatState,
 ) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
     let mut observed = Vec::new();
     observe_pair(
@@ -321,5 +375,134 @@ pub(super) fn combat_block_pair_triggers(
         caused_by,
         &mut observed,
     )?;
+    let mut pair = combat.clone();
+    pair.blockers.retain(|entry| entry.blocker == blocker);
+    for entry in &mut pair.blockers {
+        entry.attackers.retain(|object| *object == attacker);
+        entry.origin = crate::state::BlockOrigin::EffectMadeBlocking;
+    }
+    observed.extend(delayed_combat_block_triggers(
+        engine, &pair, caused_by, true,
+    )?);
     Ok(observed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::test_support::{BEARS, setup_battlefield_with_pack, supported_playtest_pack};
+    use crate::state::{
+        BlockOrigin, BlockerAssignment, CombatId, CombatStage, MagicEventKind, TargetRef,
+    };
+    use vizier_core::{MatchId, PlayerId};
+    use vizier_rules::DurationKind;
+
+    #[test]
+    fn delayed_combat_observes_each_pair_and_retains_its_opponent() {
+        let (mut engine, _, _, attackers, blockers) = setup_battlefield_with_pack(
+            MatchId(*b"pair-delay-test1"),
+            supported_playtest_pack(),
+            &["014ca38f-d4ac-4417-bfa8-785a7d6fce43"],
+            &[BEARS, BEARS],
+        );
+        let source = attackers[0];
+        let primary = engine
+            .pack
+            .abilities(engine.card_definition(source).unwrap())
+            .into_iter()
+            .find(|ability| {
+                ability.trigger.as_ref().is_some_and(|trigger| {
+                    trigger.step == Some(vizier_content_magic::TriggerStep::BeginningOfCombat)
+                })
+            })
+            .unwrap();
+        let primary_id = primary.id;
+        let program = primary.programs.resolution.unwrap();
+        let id = engine.state.effects().next_ids(1).unwrap()[0];
+        let event = super::super::schedule::triggered_program_event(
+            engine.rules_query(),
+            id,
+            super::super::schedule::ScheduledProgramContext {
+                source: ObjectReference::Live(source),
+                controller: PlayerId(1),
+                provenance_program: program,
+            },
+            primary_id,
+            &TargetRef::Object(source),
+            DurationKind::UntilEndOfCombat,
+            &[],
+        )
+        .unwrap();
+        let MagicEventKind::EffectCreated(effect) = event else {
+            panic!("delayed effect");
+        };
+        engine.state.effects_mut().insert_with(|_| effect).unwrap();
+        crate::game::test_support::assert_recipient_roots(&engine);
+        let caused_by = engine.state.next_event;
+        let mut combat = CombatState {
+            id: CombatId(1),
+            phase_owner: PlayerId(1),
+            attacking_players: vec![PlayerId(1)],
+            defending_players: vec![PlayerId(2)],
+            player_attacks: std::collections::BTreeSet::default(),
+            declared_defenders: std::collections::BTreeSet::new(),
+            had_attackers: true,
+            stage: CombatStage::BlockersDeclared,
+            attackers: Vec::new(),
+            blockers: blockers
+                .iter()
+                .map(|blocker| BlockerAssignment {
+                    blocker: *blocker,
+                    controller: PlayerId(2),
+                    attackers: vec![source],
+                    origin: BlockOrigin::Declared,
+                    declared_at: caused_by,
+                })
+                .collect(),
+            damage_step: None,
+        };
+        let made_blocking =
+            combat_block_pair_triggers(&engine, blockers[0], source, caused_by, &combat).unwrap();
+        assert_eq!(made_blocking.len(), 1);
+        assert_eq!(
+            made_blocking[0].captured,
+            [TypedValue::Object(ObjectReference::Live(blockers[0]))]
+        );
+        let observed = delayed_combat_block_triggers(&engine, &combat, caused_by, false).unwrap();
+        assert_eq!(observed.len(), 2);
+        for (trigger, blocker) in observed.iter().zip(&blockers) {
+            assert_eq!(trigger.source, ObjectReference::Live(source));
+            assert_eq!(
+                trigger.captured,
+                [TypedValue::Object(ObjectReference::Live(*blocker))]
+            );
+            assert!(super::super::trigger_capture_schema::valid(
+                &trigger.ability,
+                engine.pack.catalog(),
+                &trigger.captured
+            ));
+        }
+        combat.blockers[0].origin = BlockOrigin::PutBlocking;
+        assert_eq!(
+            delayed_combat_block_triggers(&engine, &combat, caused_by, false)
+                .unwrap()
+                .len(),
+            1
+        );
+        combat.blockers = vec![BlockerAssignment {
+            blocker: source,
+            controller: PlayerId(1),
+            attackers: blockers.clone(),
+            origin: BlockOrigin::Declared,
+            declared_at: caused_by,
+        }];
+        let blocking = delayed_combat_block_triggers(&engine, &combat, caused_by, false).unwrap();
+        assert_eq!(blocking.len(), 2);
+        for (trigger, attacker) in blocking.iter().zip(&blockers) {
+            assert_eq!(
+                trigger.captured,
+                [TypedValue::Object(ObjectReference::Live(*attacker))]
+            );
+        }
+    }
 }

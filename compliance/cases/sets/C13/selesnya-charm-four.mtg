@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C13.selesnya-charm-four";
+case = "Selesnya Charm cannot exile a creature with power four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Selesnya Charm"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2 };
+  mana B = {};
+  card oracle "a1a49639-bcc4-4522-8862-c9fb13d40880" as $exile { owner = A; zone = hand; }
+  card oracle "a45e0854-28c7-41f5-a9fe-5b76a8070c5b" as $zheng { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; }
+  card oracle "a1a49639-bcc4-4522-8862-c9fb13d40880" as $first { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 2]; target_group 1 = [$pede]; };
+  A cast $exile choosing { mode_group 1 = [mode 2]; target_group 1 = [$zheng]; };
+}

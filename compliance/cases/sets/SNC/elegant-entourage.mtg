@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.SNC.elegant-entourage";
+case = "Entourage ignores its own and an opposing entry, and another own creature entering gives a chosen other creature plus one and trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Elegant Entourage"];
+covers = ["603.2", "611.2a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "e049eb22-a01a-463e-8de9-705d6eaf84e2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $alarm;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$created_token_1 -> $bear];
+  A pass priority; B pass priority;
+  A assign combat_damage from $bear = [$created_token_1: 1, B: 2];
+}

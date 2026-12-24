@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.mana3.kyren_toy_x_plus_one";
+case = "Kyren Toy adds one mana more than the counters it removes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana3"];
+covers = ["605.1a", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f1a0d112-9e1b-4354-bd7f-0051bff8f904" as $toy { owner = A; controller = A; zone = battlefield; counters = {"charge": 2}; }
+  mana A = {};
+}
+
+actions {
+  A activate $toy ability printed 2 choosing { variable x = 2; };
+}

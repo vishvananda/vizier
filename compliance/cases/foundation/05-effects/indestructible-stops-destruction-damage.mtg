@@ -1,0 +1,31 @@
+compliance = 3;
+id = "foundation.effects.indestructible_stops_destruction_damage";
+case = "Declining the upkeep payment deals no damage if Cosmic Horror is indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "indestructible", "upkeep", "optional-payment", "destroy", "damage"];
+covers = ["118.12", "120.3", "603.1", "603.2", "603.3", "608.2c", "701.8a", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  card "Cosmic Horror" as $horror {
+    owner = B; controller = B; zone = battlefield;
+    controlled_since = before_current_turn;
+  }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { black: 3, colorless: 3 };
+}
+
+actions {
+  A cast "Indestructibility" as $aura targeting $horror;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

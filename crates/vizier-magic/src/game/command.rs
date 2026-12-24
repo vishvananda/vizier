@@ -35,7 +35,7 @@ mod prepared;
 mod zone_changes;
 use zone_changes::{stage_zone_changes, stage_zone_changes_with_attachment};
 #[path = "command_trigger_modes.rs"]
-mod trigger_modes;
+pub(super) mod trigger_modes;
 #[path = "command_zone_triggers.rs"]
 mod zone_triggers;
 use draw::stage_draw;
@@ -58,6 +58,8 @@ pub(in crate::game) use initial::conditional_zone_move_successor;
 #[path = "command_resolution_pause.rs"]
 mod resolution_pause;
 pub(super) use resolution_pause::{ResolutionAnswers, ResolutionDecision};
+#[path = "command_color_sets.rs"]
+mod color_sets;
 #[path = "command_supertype.rs"]
 mod supertype;
 #[cfg(test)]
@@ -77,6 +79,8 @@ pub(super) fn validate_boundary_work(engine: &MagicEngine) -> Result<(), EngineF
 
 #[derive(Clone, Default)]
 pub(super) struct BoundaryPlan {
+    /// Exact grant batches produced by typed reveal effects in this plan.
+    pub reveal_grants: Vec<Vec<MagicEventKind>>,
     /// Source costs whose checked order must precede the remaining payment.
     pub payment_prefix: Vec<InitialMutation>,
     pub before: Vec<MagicEventKind>,
@@ -87,6 +91,9 @@ pub(super) struct BoundaryPlan {
     pub conditional_zone_moves: Vec<ConditionalZoneMovePlan>,
     pub library_edits: Vec<crate::state::LibraryEdit>,
     pub draws: Vec<super::draw::DrawInstruction>,
+    /// The lifelink gains of the damage in this plan, once they are read. The
+    /// draws that replace them are then in the plan.
+    pub lifelink: Option<Vec<super::damage_life_gain::PlannedLifelink>>,
     /// Rare draw-replacement paths that must interleave kept draws, payments,
     /// and denied-card moves instead of grouping all draws before all moves.
     pub ordered_draws: Vec<InitialMutation>,
@@ -95,6 +102,12 @@ pub(super) struct BoundaryPlan {
     pub post_zone_change_library_edits: Vec<crate::state::LibraryEdit>,
     pub after: Vec<MagicEventKind>,
     pub mana_activations: Vec<ManaActivationObservation>,
+}
+
+/// What the lifelink of committed damage events asks of the commit.
+enum LifelinkPlan {
+    Events(Vec<super::damage_life_gain::PlannedLifelink>),
+    Draws(Box<BoundaryPlan>),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -107,13 +120,19 @@ pub(super) struct ManaActivationObservation {
 #[derive(Clone, Default)]
 pub(super) struct InitialPlan {
     pub(super) mutations: Vec<InitialMutation>,
+    /// The lifelink gains that the plan of this damage read.
+    pub(super) lifelink: Vec<super::damage_life_gain::PlannedLifelink>,
     pub(super) mana_activations: Vec<ManaActivationObservation>,
 }
 
 impl InitialPlan {
-    fn events(mutations: Vec<MagicEventKind>) -> Self {
+    fn events(
+        mutations: Vec<MagicEventKind>,
+        lifelink: Vec<super::damage_life_gain::PlannedLifelink>,
+    ) -> Self {
         Self {
             mutations: vec![InitialMutation::Events(mutations)],
+            lifelink,
             mana_activations: Vec::new(),
         }
     }
@@ -139,6 +158,7 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
     let mut rules = CharacteristicRules::default();
     rules.daybound = pack.bound_keywords[0];
     rules.land_type = pack.land_type();
+    rules.pack = pack.guards_static_abilities().then(|| pack.clone());
     register_counter_rules(&mut rules);
     super::licid::register(&mut rules);
     super::aura_reincarnation::register(&mut rules);
@@ -172,6 +192,12 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
             },
         )
         .expect("unique base-power effect operation");
+    rules
+        .register_effect_operation(
+            SWITCH_POWER_TOUGHNESS_EFFECT,
+            CharacteristicEffectOperation::SwitchPowerToughness { target_capture: 0 },
+        )
+        .expect("unique power/toughness switch effect operation");
     register_base_toughness_rule(&mut rules);
     rules
         .register_effect_operation(
@@ -212,22 +238,17 @@ pub(crate) fn characteristic_rules(pack: &crate::CardPack) -> CharacteristicRule
         .expect("unique mana-value power/toughness operation");
     rules
         .register_effect_operation(
-            SET_COLORS_EFFECT,
-            CharacteristicEffectOperation::SetColors {
-                target_capture: 0,
-                color_captures: [1, 2, 3, 4, 5],
-            },
+            BECOME_COPY_EFFECT,
+            CharacteristicEffectOperation::CopyValues,
         )
-        .expect("unique chosen colors operation");
+        .expect("unique copy effect operation");
     rules
         .register_effect_operation(
-            SET_COLOR_EFFECT,
-            CharacteristicEffectOperation::SetColor {
-                target_capture: 0,
-                color_capture: 1,
-            },
+            REMOVE_ALL_ABILITIES_EFFECT,
+            CharacteristicEffectOperation::RemoveAllAbilities,
         )
-        .expect("unique built-in effect operation");
+        .expect("unique ability-removal effect operation");
+    color_sets::register(&mut rules);
     rules
         .register_effect_operation(
             GRANT_KEYWORD_EFFECT,
@@ -437,7 +458,9 @@ impl MagicEngine {
     }
 
     fn submit_once(&mut self, meta: MagicCommandMeta, command: MagicCommand) -> MagicOutcome {
-        if matches!(command, MagicCommand::ChooseValue { .. }) {
+        if matches!(command, MagicCommand::ChooseValue { .. })
+            && !super::entry_values::is_pending(self)
+        {
             return super::value_choice::resume(self, meta, command);
         }
         if super::entry_values::handles(self, &command) {
@@ -560,8 +583,8 @@ impl MagicEngine {
             return super::resolution_evaluation::resume_proliferate(self, meta, command);
         }
         if matches!(command, MagicCommand::ChooseComponent { .. }) {
-            if super::resolution_evaluation::learn::pending(self) {
-                return super::resolution_evaluation::learn::resume(self, meta, &command);
+            if super::resolution_evaluation::outside_card::pending(self) {
+                return super::resolution_evaluation::outside_card::resume(self, meta, &command);
             }
             return super::outside_game_replacement::resume(self, meta, &command);
         }
@@ -654,7 +677,7 @@ impl MagicEngine {
                 if super::plot::is_plot_action(self, *activation) {
                     super::plot::execute(self, meta, *activation)
                 } else if super::suspend::is_suspend_action(self, *activation) {
-                    super::suspend::execute(self, meta, activation.source)
+                    super::suspend::begin(self, meta, *activation)
                 } else if super::manifest::is_face_up_action(self, *activation) {
                     super::manifest::turn_face_up(self, meta, activation.source)
                 } else if super::morph::is_morph_action(self, *activation) {
@@ -758,6 +781,11 @@ impl MagicEngine {
         mutations: Vec<MagicEventKind>,
     ) -> MagicOutcome {
         let _span = crate::state::profile::span("commit");
+        let lifelink = match self.lifelink_plan(&mutations) {
+            Ok(LifelinkPlan::Draws(plan)) => return self.commit_plan(meta, source, *plan),
+            Ok(LifelinkPlan::Events(lifelink)) => lifelink,
+            Err(error) => return faulted(error),
+        };
         let mutations = super::face_down_cast::events_with_reveals(self, mutations);
         self.invalidate_changed_commit_hash();
         let base_revision = self.state.revision;
@@ -772,7 +800,7 @@ impl MagicEngine {
                 meta,
                 source,
                 initial_prefixes: Vec::new(),
-                initial: InitialPlan::events(mutations),
+                initial: InitialPlan::events(mutations, lifelink),
                 priority_holder: None,
                 work_budget: self.work_budget,
                 execution_mode: self.execution_mode,
@@ -784,6 +812,25 @@ impl MagicEngine {
         self.finish_boundary_progress(meta, base_revision, progress)
     }
 
+    /// Combat damage is committed without a plan. A lifelink gain that its
+    /// player replaces with draws needs one. The reading of the gains goes on
+    /// to the staging either way.
+    fn lifelink_plan(&self, mutations: &[MagicEventKind]) -> Result<LifelinkPlan, EngineFault> {
+        let query = self.rules_query();
+        let planned = super::damage_life_gain::planned(query, mutations)?;
+        let draws = super::life_replacement::lifelink_draws(query, &planned)?;
+        Ok(if draws.is_empty() {
+            LifelinkPlan::Events(planned)
+        } else {
+            LifelinkPlan::Draws(Box::new(BoundaryPlan {
+                before: mutations.to_vec(),
+                draws,
+                lifelink: Some(planned),
+                ..BoundaryPlan::default()
+            }))
+        })
+    }
+
     pub(super) fn commit_with_state_based(
         &mut self,
         meta: MagicCommandMeta,
@@ -792,6 +839,13 @@ impl MagicEngine {
         priority_holder: PlayerId,
     ) -> MagicOutcome {
         let _span = crate::state::profile::span("commit_with_state_based");
+        let lifelink = match self.lifelink_plan(&mutations) {
+            Ok(LifelinkPlan::Draws(plan)) => {
+                return self.commit_with_state_based_plan(meta, source, *plan, priority_holder);
+            }
+            Ok(LifelinkPlan::Events(lifelink)) => lifelink,
+            Err(error) => return faulted(error),
+        };
         let mutations = super::face_down_cast::events_with_reveals(self, mutations);
         self.invalidate_changed_commit_hash();
         let base_revision = self.state.revision;
@@ -806,7 +860,7 @@ impl MagicEngine {
                 meta,
                 source,
                 initial_prefixes: Vec::new(),
-                initial: InitialPlan::events(mutations),
+                initial: InitialPlan::events(mutations, lifelink),
                 priority_holder: Some(priority_holder),
                 work_budget: self.work_budget,
                 execution_mode: self.execution_mode,
@@ -840,6 +894,7 @@ impl MagicEngine {
                 source,
                 initial_prefixes,
                 initial: InitialPlan {
+                    lifelink: Vec::new(),
                     mutations,
                     mana_activations: Vec::new(),
                 },
@@ -907,8 +962,12 @@ impl MagicEngine {
         if self.in_flight.is_some() {
             return;
         }
-        let Some((object, controller, groups)) =
-            self.stack_objects().into_iter().rev().find_map(|object| {
+        let Some((object, controller, groups)) = self
+            .stack_objects()
+            .iter()
+            .copied()
+            .rev()
+            .find_map(|object| {
                 let ability = self.state.objects().get(object).and_then(|object| {
                     let ObjectRole::StackAbility(ability) = &object.role else {
                         return None;
@@ -1081,6 +1140,7 @@ pub(in crate::game) struct BoundaryContext<'a> {
     pub(in crate::game) source: RulesSource,
     pub(in crate::game) deferred_life_losses: Option<Vec<super::spectacle::LifeLoss>>,
     pub(in crate::game) control_changes: Option<super::control_continuity::Pending>,
+    pub(in crate::game) lifelink: Vec<super::damage_life_gain::PlannedLifelink>,
 }
 
 fn observe_life_change_event(
@@ -1220,6 +1280,8 @@ fn stage_boundary_events_with_buffer(
     let mut next_cause = cause;
     let mut remaining = VecDeque::from(kinds);
     let mut state_based_removals = Vec::new();
+    let observed_before = context.observed_triggers.len();
+    let mut counting = super::counted_replacement::Staging::default();
     while let Some(mut kind) = super::day_night_abilities::next_boundary_event(
         transaction.state(),
         context.pack,
@@ -1236,11 +1298,21 @@ fn stage_boundary_events_with_buffer(
             }
             _ => Vec::new(),
         };
+        super::ability_resolutions::keep_concurrent_records(transaction.state(), &mut kind);
         let span_proposal = crate::state::profile::span("stage_proposal");
         ensure_boundary_proposal_resolved(transaction, context, &kind)?;
         drop(span_proposal);
+        super::counter_actor::record(transaction.state(), context, &mut kind)?;
+        counting.apply(transaction.state(), context.queries, &mut kind)?;
+        // The event does not keep the excess of its damage, so a watch of it
+        // takes this reading of the state before the damage (rule 120.10).
+        let mut excess = std::collections::BTreeMap::new();
+        let mut lifelink = super::damage_life_gain::Gains::new();
         if let MagicEventKind::DamageDealt(damage) = &mut kind {
-            super::damage_life_loss::record(context.queries.query(transaction.state()), damage)?;
+            let query = context.queries.query(transaction.state());
+            lifelink = super::damage_life_gain::gains_of(query, &mut context.lifelink, damage)?;
+            super::damage_life_loss::record(query, damage, &lifelink)?;
+            excess = super::damage_triggers::excess_before(query, damage)?;
         }
         if let MagicEventKind::ObjectCreated { object, .. } = &mut kind {
             super::conjured_card::seal_creation(object, transaction.state().next_event);
@@ -1252,32 +1324,38 @@ fn stage_boundary_events_with_buffer(
             next_parent,
             kind,
         );
+        let observed = context.observed_triggers.len();
+        if boundary_work::stage_isolated_update(
+            transaction,
+            context,
+            &event,
+            &mut remaining,
+            &events,
+        )? {
+            next_parent = Some(event.sequence);
+            next_cause = CauseRef::Event(event.sequence);
+            events.push(event);
+            continue;
+        }
         let mut departure_limits =
             zone_triggers::snapshot_departure_limits(transaction, context, &event)?;
         let span_apply = crate::state::profile::span("stage_apply");
         let mut controller_retirements =
             boundary_work::stage_with_controller_change_watch(transaction, context, &event)?;
         drop(span_apply);
-        let damage_parent = controller_retirements
-            .last()
-            .map_or(event.sequence, |last| last.sequence);
-        controller_retirements.extend(damage_toxic::stage(
-            transaction,
-            context,
-            &event,
-            damage_parent,
-        )?);
         let _span_observe = crate::state::profile::span("stage_observe");
         if let MagicEventKind::DamageDealt(damage) = &event.kind {
-            boundary_work::observe_damage(transaction.state(), context, damage, event.sequence)?;
+            stage_damage_event_observations(
+                transaction,
+                context,
+                damage,
+                &excess,
+                event.sequence,
+                &mut controller_retirements,
+            )?;
         }
         if let MagicEventKind::RegenerationShieldUsed { before, .. } = &event.kind {
-            super::regeneration_reflexive::observe(
-                context.queries.query(transaction.state()),
-                before,
-                event.sequence,
-                context.observed_triggers,
-            )?;
+            observe_regeneration_reflexive(transaction.state(), context, before, event.sequence)?;
         }
         observe_life_change_event(transaction.state(), context, &event)?;
         let inherent = inherent_events(transaction.state(), context, &event)?;
@@ -1286,7 +1364,7 @@ fn stage_boundary_events_with_buffer(
         }
         let tap_removals =
             boundary_work::observe_permanent_tap(transaction.state(), context, &event)?;
-        boundary_work::observe_land_play(transaction.state(), context, &event)?;
+        boundary_work::observe_land_play(transaction.state(), context, &event, &events)?;
         boundary_work::observe_becomes_target(transaction.state(), context, &event)?;
         let mut release_parent = Some(
             controller_retirements
@@ -1303,33 +1381,13 @@ fn stage_boundary_events_with_buffer(
             tap_removals,
             &mut release_events,
         )?;
-        for mutation in super::phasing::release_mutations(transaction.state(), &phasing_markers)? {
-            ensure_boundary_proposal_resolved(transaction, context, &mutation)?;
-            let release = boundary_event(
-                transaction.state(),
-                RulesSource::Rule(super::phasing::PHASING_RULE),
-                release_cause,
-                release_parent,
-                mutation,
-            );
-            let controller_retirements =
-                boundary_work::stage_with_controller_change_watch(transaction, context, &release)?;
-            let release_removals =
-                boundary_work::observe_permanent_tap(transaction.state(), context, &release)?;
-            release_parent = Some(
-                controller_retirements
-                    .last()
-                    .map_or(release.sequence, |last| last.sequence),
-            );
-            release_cause = CauseRef::Event(release_parent.expect("staged release sequence"));
-            release_events.push(release);
-            release_events.extend(controller_retirements);
-            stage_release_removals(
+        if !phasing_markers.is_empty() {
+            stage_phasing_releases(
                 transaction,
                 context,
+                &phasing_markers,
                 &mut release_cause,
                 &mut release_parent,
-                release_removals,
                 &mut release_events,
             )?;
         }
@@ -1339,6 +1397,7 @@ fn stage_boundary_events_with_buffer(
             &event,
             &mut state_based_removals,
             &mut departure_limits,
+            observed,
         )?;
         stage_release_removals(
             transaction,
@@ -1356,8 +1415,8 @@ fn stage_boundary_events_with_buffer(
         next_parent = release_parent;
         next_cause = release_cause;
         let gains = match &event.kind {
-            MagicEventKind::DamageDealt(damage) => {
-                super::damage_life_gain::gain_events(transaction.state(), context.queries, damage)?
+            MagicEventKind::DamageDealt(_) => {
+                super::damage_life_gain::events(transaction.state(), context.queries, &lifelink)?
             }
             _ => Vec::new(),
         };
@@ -1367,6 +1426,7 @@ fn stage_boundary_events_with_buffer(
             context.pack,
             context.rules,
             &event.kind,
+            event.provenance.source == RulesSource::Rule(super::puzzle::SETUP_RULE),
         )?;
         let cast_usage = if let MagicEventKind::ZoneChanged(batch) = &event.kind
             && let Some(card) = completed_cast.take()
@@ -1385,50 +1445,186 @@ fn stage_boundary_events_with_buffer(
             events.push(event);
             events.extend(retirements);
         }
+        super::trigger_condition::event::retain_boundary(transaction.state(), context, observed)?;
         for gain in gains.into_iter().rev() {
             remaining.push_front(gain);
         }
         if let Some(usage) = cast_usage {
             remaining.push_front(usage);
         }
-        if remaining.is_empty() {
-            remaining.extend(super::day_night::synchronize(
-                transaction.state(),
-                context.pack,
-                context.rules,
-            )?);
+        if remaining.is_empty()
+            && context.pack.bound_keywords != [None; 2]
+            && (transaction.validates_indexes()
+                || !transaction.state().has_stable_battlefield(
+                    transaction.state().active_game_id(),
+                    context.pack.catalog(),
+                    context.rules,
+                ))
+        {
+            synchronize_day_night(transaction.state(), context, &mut remaining)?;
         }
     }
-    let departure_events = boundary_work::stage_player_departures(
+    stage_group_consequences(
         transaction,
         context,
-        next_cause,
-        next_parent,
-        &departures,
+        (next_cause, next_parent),
+        (&departures, &combat_games, owns_control_changes),
+        &mut events,
     )?;
-    if let Some(last) = departure_events.last() {
-        next_parent = Some(last.sequence);
-        next_cause = CauseRef::Event(last.sequence);
+    collect_state_based_counter_removals(transaction, context, state_based_removals)?;
+    super::event_group_triggers::merge(context.observed_triggers, observed_before)?;
+    Ok(events)
+}
+
+/// The consequences that wait for the whole group: players who leave, combat
+/// membership and the held control changes.
+fn stage_group_consequences(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    (mut next_cause, mut next_parent): (CauseRef, Option<EventSeq>),
+    (departures, combat_games, owns_control_changes): (
+        &std::collections::BTreeMap<
+            crate::state::GameInstanceId,
+            std::collections::BTreeSet<PlayerId>,
+        >,
+        &[crate::state::GameInstanceId],
+        bool,
+    ),
+    events: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    if !departures.is_empty() {
+        let departure_events = boundary_work::stage_player_departures(
+            transaction,
+            context,
+            next_cause,
+            next_parent,
+            departures,
+        )?;
+        if let Some(last) = departure_events.last() {
+            next_parent = Some(last.sequence);
+            next_cause = CauseRef::Event(last.sequence);
+        }
+        events.extend(departure_events);
     }
-    events.extend(departure_events);
-    events.extend(boundary_work::stage_combat_membership(
-        transaction,
-        context,
-        next_cause,
-        next_parent,
-        &combat_games,
-    )?);
+    if !combat_games.is_empty() {
+        events.extend(boundary_work::stage_combat_membership(
+            transaction,
+            context,
+            next_cause,
+            next_parent,
+            combat_games,
+        )?);
+    }
     if owns_control_changes {
         boundary_work::flush_control_changes_after_events(
             transaction,
             context,
             next_cause,
             next_parent,
-            &mut events,
+            events,
         )?;
     }
-    collect_state_based_counter_removals(transaction, context, state_based_removals)?;
-    Ok(events)
+    Ok(())
+}
+
+#[cold]
+#[inline(never)]
+fn stage_damage_event_observations(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    damage: &crate::state::DamageEvent,
+    excess: &std::collections::BTreeMap<vizier_core::ObjectId, i64>,
+    sequence: EventSeq,
+    controller_retirements: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    let damage_parent = controller_retirements
+        .last()
+        .map_or(sequence, |last| last.sequence);
+    controller_retirements.extend(damage_toxic::stage(
+        transaction,
+        context,
+        damage,
+        damage_parent,
+    )?);
+    boundary_work::observe_damage(transaction.state(), context, damage, excess, sequence)
+}
+
+#[cold]
+#[inline(never)]
+fn observe_regeneration_reflexive(
+    state: &MagicState,
+    context: &mut BoundaryContext<'_>,
+    before: &crate::state::EffectState,
+    sequence: EventSeq,
+) -> Result<(), EngineFault> {
+    super::regeneration_reflexive::observe(
+        context.queries.query(state),
+        before,
+        sequence,
+        context.observed_triggers,
+    )
+}
+
+#[cold]
+#[inline(never)]
+fn synchronize_day_night(
+    state: &MagicState,
+    context: &BoundaryContext<'_>,
+    remaining: &mut VecDeque<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    remaining.extend(super::day_night::synchronize(
+        state,
+        context.pack,
+        context.rules,
+    )?);
+    Ok(())
+}
+
+#[cold]
+fn stage_phasing_releases(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    markers: &[crate::state::EffectId],
+    release_cause: &mut CauseRef,
+    release_parent: &mut Option<EventSeq>,
+    release_events: &mut Vec<CommittedEvent>,
+) -> Result<(), EngineFault> {
+    let mut mutations = super::phasing::release_mutations(transaction.state(), markers)?;
+    super::phasing_prohibition::withhold_phase_ins(
+        super::query::RulesQuery::new(transaction.state(), context.pack, context.rules),
+        &mut mutations,
+    )?;
+    for mutation in mutations {
+        ensure_boundary_proposal_resolved(transaction, context, &mutation)?;
+        let release = boundary_event(
+            transaction.state(),
+            RulesSource::Rule(super::phasing::PHASING_RULE),
+            *release_cause,
+            *release_parent,
+            mutation,
+        );
+        let controller_retirements =
+            boundary_work::stage_with_controller_change_watch(transaction, context, &release)?;
+        let release_removals =
+            boundary_work::observe_permanent_tap(transaction.state(), context, &release)?;
+        *release_parent = Some(
+            controller_retirements
+                .last()
+                .map_or(release.sequence, |last| last.sequence),
+        );
+        *release_cause = CauseRef::Event(release_parent.expect("staged release sequence"));
+        release_events.push(release);
+        release_events.extend(controller_retirements);
+        stage_release_removals(
+            transaction,
+            context,
+            release_cause,
+            release_parent,
+            release_removals,
+            release_events,
+        )?;
+    }
+    Ok(())
 }
 
 /// Stages an observation's removals after the release chain and advances the
@@ -1441,6 +1637,9 @@ fn stage_release_removals(
     removals: Vec<MagicEventKind>,
     release_events: &mut Vec<CommittedEvent>,
 ) -> Result<(), EngineFault> {
+    if removals.is_empty() {
+        return Ok(());
+    }
     let cleanup = boundary_work::stage_observation_removals(
         transaction,
         context,
@@ -1469,7 +1668,21 @@ fn inherent_events(
         event,
         &inherent,
     )?);
+    inherent.extend(super::ring::after_event(
+        state,
+        context.pack,
+        context.rules,
+        &inherent,
+        event,
+    )?);
     inherent.extend(super::initiative::after_event(
+        state,
+        context.pack,
+        context.rules,
+        event,
+        &inherent,
+    )?);
+    inherent.extend(super::radiation::after_event(
         state,
         context.pack,
         context.rules,
@@ -1493,6 +1706,10 @@ fn stage_history_marker(
         parent,
         marker,
     );
+    if boundary_work::stage_isolated_history_marker(transaction, context, &event)? {
+        let last = event.sequence;
+        return Ok((event, Vec::new(), last));
+    }
     let retirements =
         boundary_work::stage_with_controller_change_watch(transaction, context, &event)?;
     let last = retirements
@@ -1523,6 +1740,7 @@ pub(crate) fn stage_dungeon_test_events(
         source: RulesSource::Rule(crate::state::RuleTag(70149)),
         deferred_life_losses: None,
         control_changes: None,
+        lifelink: Vec::new(),
     };
     let mut transaction = EventTransaction::new(&mut engine.state, 256);
     let events = crate::game::command::stage_boundary_events(

@@ -1,0 +1,15 @@
+legal;
+$card.power = 2;
+$card.toughness = 2;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Jellyfish"];
+$mine.power = 2;
+$mine.toughness = 2;
+$ground.power = 2;
+$ground.toughness = 2;
+$theirs.power = 1;
+$theirs.toughness = 1;
+battlefield.objects = [$card, $mine, $ground, $theirs, $created_token_1];
+stack.objects = [];

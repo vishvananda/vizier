@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.stack_copies.paid_exile_returns";
+case = "Sentinel of the Pearl Trident returns the card that it exiled at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "delayed-trigger", "persistence:stack-copies-paid-exile-returns"];
+covers = ["118.12", "400.7", "603.7b", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2bddbd7d-9b6b-4166-88de-368d91c7fe4f" as $source { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = battlefield; tapped = true; }
+  mana A = { blue: 1, colorless: 4 };
+}
+
+actions {
+  A cast $source hold;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = $thopter;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = true;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

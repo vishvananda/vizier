@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers.borrowed_abilities_skip_an_opponents_graveyard";
+case = "A card in an opponent's graveyard lends no ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "layers", "static-ability"];
+covers = ["113.6", "602.1", "605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1ef3b48a-55ef-422e-ac7f-e1c1057eec2c" as $trazyn { owner = A; controller = A; zone = battlefield; }
+  card oracle "3212e47a-5492-4c50-9d4a-6ea562f1a6e1" as $millstone { owner = A; zone = hand; }
+  zone B.graveyard bottom_to_top {
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+  }
+  mana A = {};
+}
+
+actions {
+  A cast $millstone;
+  A payment activate $trazyn;
+  A payment commit;
+}

@@ -8,12 +8,6 @@ use vizier_content_magic::CostExprId;
 use vizier_core::ObjectId;
 
 pub(super) fn cost_id(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
-    if engine
-        .owner(object)
-        .is_some_and(|player| super::airbend::can_cast(engine, object, player))
-    {
-        return None;
-    }
     let face = engine
         .state
         .objects()
@@ -22,7 +16,14 @@ pub(super) fn cost_id(engine: &MagicEngine, object: ObjectId) -> Option<CostExpr
         .card_like()?
         .face
         .face;
-    engine.pack.catalog().face(face)?.bestow_cost
+    let cost = engine.pack.catalog().face(face)?.bestow_cost?;
+    if engine
+        .owner(object)
+        .is_some_and(|player| super::airbend::can_cast(engine, object, player))
+    {
+        return None;
+    }
+    Some(cost)
 }
 
 pub(super) fn variable_cost(engine: &MagicEngine, object: ObjectId) -> bool {
@@ -47,7 +48,7 @@ pub(super) fn selected(engine: &MagicEngine, object: ObjectId) -> bool {
     let Some(cursor) = engine.in_flight.as_ref() else {
         return false;
     };
-    if cursor.subject != InFlightSubject::Cast(object) || cost_id(engine, object).is_none() {
+    if cursor.subject != InFlightSubject::Cast(object) {
         return false;
     }
     let (InFlightStage::Payment(choices)
@@ -56,7 +57,7 @@ pub(super) fn selected(engine: &MagicEngine, object: ObjectId) -> bool {
     else {
         return false;
     };
-    choices.modes.first() == Some(&crate::state::ModeId(2))
+    choices.modes.first() == Some(&crate::state::ModeId(2)) && cost_id(engine, object).is_some()
 }
 
 pub(super) fn strip_form_mode(
@@ -64,7 +65,7 @@ pub(super) fn strip_form_mode(
     object: ObjectId,
     choices: &mut crate::state::StackChoices,
 ) {
-    if cost_id(engine, object).is_some() && !choices.modes.is_empty() {
+    if !choices.modes.is_empty() && cost_id(engine, object).is_some() {
         choices.modes.remove(0);
     }
 }

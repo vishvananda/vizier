@@ -5,8 +5,15 @@
   "collector_numbers": [
     "226"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.C17.mystifying-maze",
+    "set.C17.mystifying-maze-before",
+    "set.C17.mystifying-maze-idle"
+  ]
 }

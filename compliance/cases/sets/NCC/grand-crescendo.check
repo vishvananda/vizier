@@ -1,0 +1,11 @@
+legal;
+$card.zone = A.graveyard;
+$mine.zone = battlefield;
+$theirs.zone = B.graveyard;
+$m1.zone = B.graveyard;
+$m2.zone = B.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green, white];
+$created_token_1.subtypes = ["Citizen"];
+battlefield.objects = [$mine, $created_token_1, $created_token_2];

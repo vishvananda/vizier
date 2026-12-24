@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.object-refs.damaged-returned";
+case = "Vampire Slayer does not destroy the new permanent that Cloudshift returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "object-refs", "persistence:object-refs-damaged-returned"];
+covers = ["510.2", "603.2", "608.2h", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "bae41d41-9dbe-4d6b-bf5d-8a7d7041462c" as $slayer { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $vampire { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land_1 { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$slayer] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$vampire -> $slayer];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B cast $shift targeting $vampire;
+  A pass priority;
+  B pass priority;
+}

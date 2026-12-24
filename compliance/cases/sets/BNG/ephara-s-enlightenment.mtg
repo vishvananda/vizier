@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.BNG.ephara-s-enlightenment";
+case = "Ephara's Enlightenment puts one counter on its flying host, ignores an opposing creature entering, and may return when its controller's creature enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Ephara's Enlightenment"];
+covers = ["603.6a", "702.9b", "509.1b", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da848568-1c66-4ce1-87f0-a35c317f2c61" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = A; zone = hand; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A pass priority;
+  B cast $archer;
+  A cast $o1;
+  A choose for $card choice 0 = false;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$sprite -> $bear];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $o2;
+  A choose for $card choice 0 = true;
+}

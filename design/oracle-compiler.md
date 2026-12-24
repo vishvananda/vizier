@@ -56,11 +56,37 @@ source text and positions for diagnostics, review and display.
 
 ## 4. Typed lowering
 
-Lower individual AST forms and validate their operands and bindings. Use
-shared effect IR, linked definitions and registered native operations with
-explicit contracts. A form becomes available to every card for which its
-supported operands and composition apply. Track scope and prove behavior at
-the engine boundary with [printed-card compliance](real-card-compliance.md).
+Each Oracle AST enum has exactly one lowering owner. Operand, instruction
+and frame lowerings compose over one typed binding environment and emit
+effect IR and linked definitions directly. No lowering matches a whole
+ability, and none passes through an intermediate effect vocabulary. The
+[lowering reset](oracle-lowering-reset.md#target-pipeline) defines the
+owners, bindings, frames and structured operands.
+
+Magic has one authoring AST. A source that is not Oracle text builds the
+Oracle AST, or builds `ProgramIr` directly for a narrow engine test. It
+does not use a second authoring AST. See
+[sources other than Oracle text](oracle-lowering-reset.md#sources-other-than-oracle-text).
+
+- An owner MUST match its enum exhaustively. It MUST name every handled or
+  refused variant and MUST NOT use a wildcard arm.
+- An owner MUST NOT inspect its parent, a sibling instruction or another
+  ability to decide what a node means. Cross-node facts arrive through
+  bindings.
+- A form its owner accepts is available to every consumer whose slot admits
+  its typed result. A consumer MAY restrict a slot only by result type or
+  by a recorded slot restriction.
+- Lowering is one pass over the AST and dispatches by variant. Admission
+  MUST NOT depend on the order of alternatives.
+- Recognizing a multi-instruction idiom is an optimization over emitted IR.
+  Its output is verified again and it MUST NOT make a card admissible.
+- An effect over a set lowers to one proposal batch unless the rules
+  require sequential events. Programs carry registry IDs, never vocabulary
+  strings.
+
+Use registered native operations only for rule-level actions with explicit
+contracts. Track scope per form and prove behavior at the engine boundary
+with [printed-card compliance](real-card-compliance.md).
 
 ## 5. Linking
 
@@ -96,6 +122,10 @@ Unseen -> InProgress -> Complete
                      -> Failed(reason, source range, capability)
 ```
 
+A lowering refusal names the AST form, the consumer slot, the node path and
+the missing capability. Compilation continues past a refused ability and
+reports every refusal on the card.
+
 Card coverage statuses are `DataOnly`, `Parsed`, `Native`, `Unsupported`, and
 `Verified`. An unknown sentence, extra trailing token, unsupported layout,
 absent capability, invalid IR, ambiguous reference, or missing fixture prevents
@@ -106,7 +136,7 @@ absent capability, invalid IR, ambiguous reference, or missing fixture prevents
 Each card record reports Oracle ID, dense definition ID, layout, faces, status,
 source/compiler hashes, ability source ranges, semantic AST hashes, syntax and
 mechanic IDs, required capabilities, native operations, fixtures, annotations,
-and typed failure details.
+and typed failure details, including every refusing AST node.
 
 Aggregate tables group by Oracle ID, ability, syntax form, mechanic capability,
 layout, keyword, and unsupported reason. Counts are deterministic and sum to
@@ -132,5 +162,7 @@ compares the semantic report with the reviewed baseline.
 
 A `Verified` card needs complete parsing or reviewed native lowering, a verified
 program for each ability, and fixtures for every legal path plus declared
-interactions. Cardpack loading verifies compiler, source, ruleset, IR, native
+interactions. Those fixtures are card-specific. A foundation case that uses
+the card does not verify it. Its AST is reviewed against the printed Oracle
+text before promotion. Cardpack loading verifies compiler, source, ruleset, IR, native
 registry, and coverage hashes before deck admission.

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ORI.prickleboar";
+case = "The boar is a five power first striker only on the turn of its controller.";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Prickleboar"];
+covers = ["702.7b", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone B.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $top; }
+  card oracle "a023deaa-c393-44f9-9c9c-6bb9aae05c1a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a023deaa-c393-44f9-9c9c-6bb9aae05c1a" as $blocked { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a023deaa-c393-44f9-9c9c-6bb9aae05c1a" as $home { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $blocked] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $blocked];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$raider] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$home -> $raider];
+}

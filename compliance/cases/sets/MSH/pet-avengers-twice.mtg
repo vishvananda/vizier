@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSH.pet-avengers-twice";
+case = "The power-up cannot be activated a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Pet Avengers"];
+covers = ["602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 9 };
+  mana B = {};
+  card oracle "bbee7921-19c9-4c70-8462-f16e7e9c25db" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C21.ichor-wellspring";
+case = "Entering and then going from the battlefield to the graveyard each give one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Ichor Wellspring"];
+covers = ["603.2", "603.6a", "603.6c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5b5ef43b-13fd-4461-8d2d-18be65e9a790" as $card { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4; }
+}
+
+actions {
+  A cast $card;
+  A cast $smelt targeting $card;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.anim-pakal-thousandth-moon";
+case = "A Gnome attack does nothing, and a later attack with a bear adds a counter and creates two tapped attacking Gnomes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Anim Pakal, Thousandth Moon"];
+covers = ["508.4", "603.2c", "111.1", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "05551d91-50c6-46d1-86a4-cd3d177d0923" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54b5e429-7a44-480d-bea4-4f8eeb7449b5" as $gnome { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d2; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $d1; }
+}
+
+actions {
+  A attack [$gnome] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear, $gnome] at B;
+}

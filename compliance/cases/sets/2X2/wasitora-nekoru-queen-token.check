@@ -1,0 +1,13 @@
+legal;
+$created_token_1.controller = A;
+$created_token_1.colors = [black, red, green];
+$created_token_1.subtypes = ["Cat", "Dragon"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.damage = 0;
+$card.damage = 0;
+$bear.zone = A.graveyard;
+$m1.tapped = true;
+B.life = 13;
+A.life = 18;
+battlefield.objects = [$card, $created_token_1, $m1, $m2, $m3, $m4];

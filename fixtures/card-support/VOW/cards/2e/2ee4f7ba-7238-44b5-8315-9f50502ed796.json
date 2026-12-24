@@ -5,8 +5,15 @@
   "collector_numbers": [
     "51"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.VOW.chill-of-the-grave",
+    "set.VOW.chill-of-the-grave-cost",
+    "set.VOW.chill-of-the-grave-no-zombie"
+  ]
 }

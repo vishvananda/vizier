@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH1.goblin-engineer-partner";
+case = "The Engineer may return an artifact card with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Goblin Engineer"];
+covers = ["115.1", "202.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "c1d6cce8-085f-42cb-8b0c-b6fbbf88b16a" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $three { owner = A; zone = graveyard; }
+  card oracle "d2d477a5-f055-4d47-a852-26e8239f2a01" as $four { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $old ability printed 2 choosing { target_group 1 = [$three]; sacrifice = $jar; };
+}

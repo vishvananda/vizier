@@ -10,7 +10,14 @@ covers = ["602.2b", "611.2a", "702.2a", "704.5h", "702.9b", "514.2"];
 state {
   turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
-  mana A = { colorless: 6, black: 2 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
   card "Searchlight Geist" as $expired { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Searchlight Geist" as $active { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Silent Observer" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

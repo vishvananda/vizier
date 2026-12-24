@@ -1,0 +1,493 @@
+//! Owner of the alternative costs that a permanent offers to a player's
+//! spells (rules 118.9, 118.9a and 601.2b). As a player announces a spell,
+//! one decision lists every way to pay: the mana cost, the collect-evidence
+//! cost and each cost that a static ability offers. At most one is taken. The
+//! printed and keyword alternatives are asked after the mana cost is chosen.
+//!
+//! Work: one visit of each ability of the player's permanents and one filter
+//! evaluation for each offer, so linear in the size of the game.
+
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, OfferedFrom, SpellCostOffer, SpellCostPayer,
+    decode_spell_cost_offer,
+};
+use vizier_core::{ObjectId, PlayerId};
+
+use super::command::{faulted, rejected};
+use super::graveyard_spell_permission::{GrantKey, spent};
+use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use super::{
+    CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
+    collect_evidence_cast,
+};
+use crate::state::{
+    Color, GameInt, ManaRequirement, ModeId, RuleTag, StackChoices, VariableId, ZoneKind,
+};
+
+/// How a spell that was cast for an offered cost records its cast.
+pub(super) const CAST_TAG: RuleTag = RuleTag(70_160);
+/// The election of the mana cost, and of the collect-evidence cost.
+const PRINTED: ModeId = collect_evidence_cast::MODES[0];
+const EVIDENCE: ModeId = collect_evidence_cast::MODES[1];
+/// The first offered cost. The others follow in the order of the list.
+const FIRST_OFFER: u32 = 701_600;
+
+/// One offered cost: the permanent and its ability.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Offer {
+    pub source: ObjectId,
+    pub ability: AbilityDefId,
+}
+
+fn offer_of<'a>(
+    engine: &'a MagicEngine,
+    ability: &AbilityDefinition,
+) -> Option<SpellCostOffer<'a>> {
+    let catalog = engine.pack.catalog();
+    ability
+        .programs
+        .continuous
+        .iter()
+        .filter_map(|id| catalog.program(*id))
+        .find_map(decode_spell_cost_offer)
+}
+
+/// Whether `ability` offers a cost once each turn, with the program that
+/// records the use.
+pub(super) fn limited_program(
+    pack: &crate::CardPack,
+    ability: AbilityDefId,
+) -> Option<vizier_content_magic::ProgramId> {
+    let catalog = pack.catalog();
+    catalog
+        .ability(ability)?
+        .programs
+        .continuous
+        .iter()
+        .copied()
+        .find(|id| {
+            catalog
+                .program(*id)
+                .and_then(decode_spell_cost_offer)
+                .is_some_and(|offer| offer.once_each_turn)
+        })
+}
+
+/// The offers of the permanents that `player` controls.
+fn offered_by(engine: &MagicEngine, player: PlayerId) -> Vec<Offer> {
+    let catalog = engine.pack.catalog();
+    let candidates =
+        engine.static_ability_source_candidates(|ability| offer_of(engine, ability).is_some());
+    let mut offers = Vec::new();
+    for source in candidates.sources {
+        let Ok(current) = engine.current_characteristics(source) else {
+            continue;
+        };
+        if current.controller != Some(player) {
+            continue;
+        }
+        offers.extend(
+            current
+                .abilities
+                .into_iter()
+                .filter(|id| {
+                    catalog
+                        .ability(*id)
+                        .is_some_and(|ability| offer_of(engine, ability).is_some())
+                })
+                .map(|ability| Offer { source, ability }),
+        );
+    }
+    offers.sort_unstable();
+    offers.dedup();
+    offers
+}
+
+/// Whether the spell, as it is announced with `choices`, can take this offer.
+fn applies(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+    offer: Offer,
+) -> bool {
+    let catalog = engine.pack.catalog();
+    let Some(stated) = catalog
+        .ability(offer.ability)
+        .and_then(|ability| offer_of(engine, ability))
+    else {
+        return false;
+    };
+    let query = engine.rules_query();
+    let object = subject.object();
+    let Some(card) = query.object(object) else {
+        return false;
+    };
+    let from_hand = query
+        .owner(object)
+        .is_some_and(|owner| card.location == query.location(ZoneKind::Hand, Some(owner)));
+    let in_zone = match stated.from {
+        OfferedFrom::Any => true,
+        OfferedFrom::Hand => from_hand,
+        OfferedFrom::Exile => card.location == query.location(ZoneKind::Exile, None),
+    };
+    if !in_zone
+        || stated.own_turn && engine.active_player() != Some(player)
+        || stated.once_each_turn
+            && spent(
+                query,
+                GrantKey {
+                    source: offer.source,
+                    ability: offer.ability,
+                    player,
+                },
+            )
+    {
+        return false;
+    }
+    let Ok(characteristics) = engine.current_characteristics(object) else {
+        return false;
+    };
+    super::cost_spell_filter::matches(
+        engine,
+        subject,
+        &characteristics,
+        &super::cost_spell_filter::Filter {
+            source: offer.source,
+            payer: SpellCostPayer::SourceController,
+            predicate: stated.predicate,
+            words: stated.words,
+            bound: &[],
+        },
+        Some(player),
+        choices,
+    )
+}
+
+/// The choices of a spell that takes an offered cost. Its X is zero (rule
+/// 107.3b): no offered cost has an X.
+fn choices_of(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    ability: AbilityDefId,
+) -> StackChoices {
+    let mut choices = StackChoices {
+        offered: Some(ability),
+        ..StackChoices::default()
+    };
+    if engine.subject_has_variable_cost(subject) {
+        choices.variables.insert(VariableId(0), GameInt::ZERO);
+    }
+    choices
+}
+
+/// The offers that the announcement of this spell lists.
+fn offers(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Vec<Offer> {
+    let back = matches!(subject, InFlightSubject::CastBack(_));
+    if !collect_evidence_cast::alternative_allowed(engine, subject.object(), player, back) {
+        return Vec::new();
+    }
+    offered_by(engine, player)
+        .into_iter()
+        .filter(|offer| {
+            let choices = StackChoices {
+                offered: Some(offer.ability),
+                ..StackChoices::default()
+            };
+            applies(engine, player, subject, &choices, *offer)
+                && engine.additional_costs_have_completion(player, subject, &choices)
+        })
+        .collect()
+}
+
+/// The election that the announcement of this spell asks, or `None` when the
+/// mana cost is the only way that this list holds.
+pub(super) fn election(
+    engine: &MagicEngine,
+    player: PlayerId,
+    subject: InFlightSubject,
+) -> Option<Vec<ModeId>> {
+    let back = matches!(subject, InFlightSubject::CastBack(_));
+    let mut modes = vec![PRINTED];
+    if collect_evidence_cast::can_elect_face(engine, subject.object(), player, back) {
+        modes.push(EVIDENCE);
+    }
+    let offered = u32::try_from(offers(engine, player, subject).len()).ok()?;
+    modes.extend((0..offered).map(|index| ModeId(FIRST_OFFER + index)));
+    (modes.len() > 1).then_some(modes)
+}
+
+/// Whether a mode decision is this election.
+pub(super) fn is_election(modes: &[ModeId]) -> bool {
+    modes.len() > 1 && modes.first() == Some(&PRINTED)
+}
+
+pub(super) fn begin(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    modes: Vec<ModeId>,
+) -> MagicOutcome {
+    if engine.priority_holder() != Some(meta.player) {
+        return rejected(CommandRejection::NoPriority);
+    }
+    let cursor = match InFlightAction::for_subject_modes(&engine.state, meta, subject, 1, 1, modes)
+    {
+        Ok(cursor) => cursor,
+        Err(error) => return faulted(error),
+    };
+    engine.in_flight = Some(cursor);
+    engine.pending_mode_decision().map_or_else(
+        || faulted(EngineFault::DecisionRouting),
+        MagicOutcome::SuspendedModes,
+    )
+}
+
+pub(super) fn mode_contract(
+    engine: &MagicEngine,
+    cursor: &InFlightAction,
+) -> Option<(u32, u32, Vec<ModeId>)> {
+    if !matches!(
+        cursor.subject,
+        InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+    ) {
+        return None;
+    }
+    let InFlightStage::Modes { modes, .. } = &cursor.stage else {
+        return None;
+    };
+    if !is_election(modes) {
+        return None;
+    }
+    election(engine, cursor.meta.player, cursor.subject)
+        .filter(|expected| expected == modes)
+        .map(|expected| (1, 1, expected))
+}
+
+/// The label of one way to pay.
+pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId) -> String {
+    if mode == PRINTED {
+        return "Pay mana cost".to_owned();
+    }
+    if mode == EVIDENCE {
+        return "Collect evidence".to_owned();
+    }
+    mode.0
+        .checked_sub(FIRST_OFFER)
+        .and_then(|index| usize::try_from(index).ok())
+        .and_then(|index| {
+            offers(engine, cursor.meta.player, cursor.subject)
+                .get(index)
+                .copied()
+        })
+        .and_then(|offer| engine.card_definition(offer.source))
+        .and_then(|definition| engine.pack.default_face(definition))
+        .and_then(|face| engine.pack.catalog().registries.card_names.get(face.name))
+        .map_or_else(
+            || "Pay alternative cost".to_owned(),
+            |name| format!("Pay alternative cost of {}", name.external_id),
+        )
+}
+
+pub(super) fn resume(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    selections: &[ModeId],
+) -> MagicOutcome {
+    let object = subject.object();
+    let [selected] = selections else {
+        return rejected(CommandRejection::IllegalModeDecision);
+    };
+    if *selected == PRINTED {
+        return if matches!(subject, InFlightSubject::CastBack(_)) {
+            engine.begin_cast_selected_face(meta, object, true, StackChoices::default(), false)
+        } else {
+            engine.begin_cast_without_offered_cost(meta, object)
+        };
+    }
+    if *selected == EVIDENCE {
+        return collect_evidence_cast::choose_evidence(engine, meta, subject);
+    }
+    let Some(offer) = selected
+        .0
+        .checked_sub(FIRST_OFFER)
+        .and_then(|index| usize::try_from(index).ok())
+        .and_then(|index| offers(engine, meta.player, subject).get(index).copied())
+    else {
+        return rejected(CommandRejection::CannotPay);
+    };
+    let choices = choices_of(engine, subject, offer.ability);
+    if let Some(cursor) = engine.in_flight.as_mut() {
+        cursor.cast_choices = choices.clone();
+    }
+    proceed(engine, meta, subject, choices)
+}
+
+/// Go on with the announcement after the way to pay is chosen.
+pub(super) fn proceed(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    choices: StackChoices,
+) -> MagicOutcome {
+    let object = subject.object();
+    if matches!(subject, InFlightSubject::CastBack(_)) {
+        return engine.begin_cast_selected_face(meta, object, true, choices, false);
+    }
+    if !super::adventure_layout::is_hand_cast_choice(engine, object, meta.player) {
+        return engine.resume_cast_choices(meta, object, choices);
+    }
+    let mut cursor = match InFlightAction::for_subject_modes(
+        &engine.state,
+        meta,
+        InFlightSubject::Cast(object),
+        1,
+        1,
+        vec![ModeId(1), ModeId(2)],
+    ) {
+        Ok(cursor) => cursor,
+        Err(error) => return faulted(error),
+    };
+    cursor.cast_choices = choices;
+    cursor.refresh_hash();
+    engine.in_flight = Some(cursor);
+    engine.pending_mode_decision().map_or_else(
+        || faulted(EngineFault::DecisionRouting),
+        MagicOutcome::SuspendedModes,
+    )
+}
+
+/// The non-mana components that the offered cost adds to the spell's cost.
+pub(super) fn added_costs<'a>(
+    engine: &'a MagicEngine,
+    choices: &StackChoices,
+) -> &'a [vizier_content_magic::AdditionalCostDefinition] {
+    choices
+        .offered
+        .and_then(|ability| engine.pack.catalog().ability(ability))
+        .map_or(&[][..], |ability| ability.additional_costs.as_slice())
+}
+
+/// The offered cost that the current announcement took.
+pub(super) fn elected(engine: &MagicEngine, object: ObjectId) -> Option<AbilityDefId> {
+    let cursor = engine.in_flight.as_ref().filter(|cursor| {
+        matches!(
+            cursor.subject,
+            InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+        ) && cursor.subject.object() == object
+    })?;
+    if let InFlightStage::Payment(choices)
+    | InFlightStage::Variables { choices, .. }
+    | InFlightStage::Targets { choices, .. } = &cursor.stage
+    {
+        choices.offered
+    } else {
+        cursor.cast_choices.offered
+    }
+}
+
+/// The permanent whose offer this cast uses: the first that offers this
+/// ability and has not used it.
+pub(super) fn source_of(
+    engine: &MagicEngine,
+    player: PlayerId,
+    ability: AbilityDefId,
+) -> Option<ObjectId> {
+    let query = engine.rules_query();
+    offered_by(engine, player)
+        .into_iter()
+        .filter(|offer| offer.ability == ability)
+        .map(|offer| offer.source)
+        .find(|source| {
+            !spent(
+                query,
+                GrantKey {
+                    source: *source,
+                    ability,
+                    player,
+                },
+            )
+        })
+}
+
+pub(super) fn requirements(mana: [u8; 7]) -> Vec<ManaRequirement> {
+    let [generic, white, blue, black, red, green, colorless] = mana;
+    let mut requirements = Vec::new();
+    for (color, count) in [
+        (Color::White, white),
+        (Color::Blue, blue),
+        (Color::Black, black),
+        (Color::Red, red),
+        (Color::Green, green),
+    ] {
+        if count > 0 {
+            requirements.push(ManaRequirement::Colored(color, i64::from(count).into()));
+        }
+    }
+    if colorless > 0 {
+        requirements.push(ManaRequirement::Colorless(i64::from(colorless).into()));
+    }
+    if generic > 0 {
+        requirements.push(ManaRequirement::Generic(i64::from(generic).into()));
+    }
+    requirements
+}
+
+/// What the offered cost asks in mana. The face that the caster chose after
+/// the election must still be one that the offer is for.
+pub(super) fn payment_options(
+    engine: &MagicEngine,
+    owner: PlayerId,
+    subject: InFlightSubject,
+    choices: &StackChoices,
+) -> Option<Vec<crate::cardpack::CostPaymentOption>> {
+    let ability = choices.offered?;
+    // The caster is the player who announced the spell.
+    let player = engine
+        .in_flight
+        .as_ref()
+        .filter(|cursor| cursor.subject == subject)
+        .map_or(owner, |cursor| cursor.decision_player);
+    let stated = engine
+        .pack
+        .catalog()
+        .ability(ability)
+        .and_then(|ability| offer_of(engine, ability))?;
+    // A payment can remove the source. The cost is then already determined
+    // (rule 601.2f).
+    let sources = offered_by(engine, player);
+    let mut own = sources.iter().filter(|offer| offer.ability == ability);
+    if own.clone().next().is_some()
+        && !own.any(|offer| applies(engine, player, subject, choices, *offer))
+    {
+        return None;
+    }
+    Some(vec![crate::cardpack::CostPaymentOption {
+        requirements: requirements(stated.mana),
+        life: 0,
+    }])
+}
+
+/// The payment options of every offer of this spell, for the check that the
+/// player can cast it at all.
+pub(super) fn offer_options(
+    engine: &MagicEngine,
+    subject: InFlightSubject,
+    player: PlayerId,
+) -> Vec<(
+    Vec<ManaRequirement>,
+    super::cost_increase::AppliedStaticCostModifiers,
+    u32,
+)> {
+    offers(engine, player, subject)
+        .into_iter()
+        .filter_map(|offer| {
+            let choices = choices_of(engine, subject, offer.ability);
+            engine.spell_payment_options_with_static_modifiers(subject, &choices)
+        })
+        .flatten()
+        .collect()
+}

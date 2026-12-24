@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOK.feral-lightning-tokens";
+case = "Three red creature tokens with the printed size arrive and are still there in the main phase";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Feral Lightning"];
+covers = ["111.1", "111.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "acd17fbf-645b-4c4d-b2c6-44127e3b743d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

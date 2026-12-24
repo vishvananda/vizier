@@ -6,7 +6,14 @@
     "160"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.BLB.war-squeak",
+    "set.BLB.war-squeak-cannot-block",
+    "set.BLB.war-squeak-cannot-block-legal"
+  ]
 }

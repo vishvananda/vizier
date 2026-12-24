@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.payment_actions.counters_put";
+case = "Three counters pay for the awakening of a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "optional-cost", "payment-actions", "persistence:payment-actions-counters-put"];
+covers = ["118.12", "122.1", "608.2d"];
+
+state {
+  card oracle "8771e241-e69b-4e21-9108-223a9488e9c7" as $wall { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $wall hold;
+  A pass priority;
+  B pass priority;
+  A choose for $wall choice 0 = $land;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $wall choice 0 = true;
+}

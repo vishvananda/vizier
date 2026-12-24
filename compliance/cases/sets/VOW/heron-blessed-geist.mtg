@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.heron-blessed-geist";
+case = "With an enchantment the exiled Geist makes two white flying Spirits, which Fault Line does not hit, and a second Geist is not hit either";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Heron-Blessed Geist"];
+covers = ["602.2b", "602.5b", "111.4", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9c5897cd-f209-4e51-adc2-d791e5671029" as $card { owner = A; zone = graveyard; }
+  card oracle "9c5897cd-f209-4e51-adc2-d791e5671029" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $fault choosing { variable x = 1; };
+}

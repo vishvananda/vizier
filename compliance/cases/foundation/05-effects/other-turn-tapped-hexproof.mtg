@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.effects.other_turn_tapped_hexproof";
+case = "A tapped creature has hexproof during another player's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "continuous-effect", "turn", "hexproof", "illegal"];
+covers = ["109.5", "611.3a", "613.1f", "702.11b"];
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { black: 2, colorless: 1 };
+  card oracle "1fa94925-04e5-4073-91af-1857dbc09991" as $innkeeper { owner = A; controller = A; zone = battlefield; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+actions {
+  B cast oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $removal targeting $bear;
+}

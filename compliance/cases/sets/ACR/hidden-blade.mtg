@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ACR.hidden-blade";
+case = "Hidden Blade is flashed in during blocks, attaches to an Assassin blocker and gives it +1/+0, first strike and deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Hidden Blade"];
+covers = ["702.8a", "603.6a", "702.7b", "702.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $duelist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "37ec9b95-8c9a-4dd5-9ff2-3d6527984126" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$wurm] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$duelist -> $wurm];
+  B pass priority;
+  A cast $card;
+  A choose for $card choice 0 = $duelist;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

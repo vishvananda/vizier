@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.card_layers.gisa_geralf_maskwood_graveyard_cast";
+case = "A creature card that Maskwood Nexus makes a Zombie is cast from the graveyard with Gisa and Geralf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "card-layers", "persistence:card-layers-gisa-geralf-maskwood"];
+covers = ["613.1d", "601.3e", "109.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $mask { owner = A; controller = A; zone = battlefield; }
+  card oracle "20e94d0f-6887-45f8-a137-877011d786c6" as $gisa { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  A cast $bears hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

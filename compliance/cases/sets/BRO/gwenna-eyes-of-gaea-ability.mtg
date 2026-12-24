@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BRO.gwenna-eyes-of-gaea-ability";
+case = "Gwenna's two mana pay an activated ability of a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Gwenna, Eyes of Gaea"];
+covers = ["106.6", "602.2b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7d95e72a-461e-4993-a190-847466a4b17c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137e0ad2-e10a-4327-86a3-5ac7bc7fc469" as $spirit { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { mode_group 1 = [mode 2]; };
+  A activate $spirit ability printed 1;
+}

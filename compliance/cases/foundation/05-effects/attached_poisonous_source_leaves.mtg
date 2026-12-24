@@ -8,7 +8,17 @@ tags = ["foundation:5", "Aura", "poisonous"];
 covers = ["702.70", "603.3", "113.7a"];
 
 state {
-  mana A = { colorless: 7, black: 4 };
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_9 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_10 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_11 { owner = A; controller = A; zone = battlefield; }
   card "Giant Octopus" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
 }
 

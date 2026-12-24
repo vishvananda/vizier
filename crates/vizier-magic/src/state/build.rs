@@ -429,6 +429,8 @@ fn new_flow(
             upcoming_turns: VecDeque::new(),
             skipped: BTreeSet::new(),
             extra_phases: VecDeque::new(),
+            resume_phase: None,
+            pending_skips: BTreeMap::new(),
         },
         stack: StackState {
             region: super::RegionId::from_index(u32::MAX),
@@ -490,6 +492,7 @@ fn new_player(
             turn: TurnId(1),
             lands_played: CheckedI64::ZERO,
             cards_drawn: CheckedI64::ZERO,
+            drew_in_draw_step: false,
             spells_cast: CheckedI64::ZERO,
             previous_turn_spells_cast: CheckedI64::ZERO,
             nonhand_spells_cast: CheckedI64::ZERO,

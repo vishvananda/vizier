@@ -5,8 +5,15 @@
   "collector_numbers": [
     "96"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.DGM.render-silent",
+    "set.DGM.render-silent-again",
+    "set.DGM.render-silent-response"
+  ]
 }

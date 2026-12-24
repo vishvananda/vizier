@@ -5,8 +5,15 @@
   "collector_numbers": [
     "107"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.nested_gains",
+    "foundation.player_events.opponent_gains_life"
+  ],
+  "set_cases": [
+    "set.MOC.sunscorch-regent",
+    "set.MOC.sunscorch-regent-block",
+    "set.MOC.sunscorch-regent-unblocked"
+  ]
 }

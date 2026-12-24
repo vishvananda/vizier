@@ -1,0 +1,11 @@
+legal;
+A.cards_drawn = 2;
+$top.zone = A.hand;
+$second.zone = A.hand;
+$bottom.zone = A.library;
+$card.counter["charge"] = absent;
+$card.tapped = true;
+$land.zone = A.graveyard;
+$w1.tapped = true;
+$w2.tapped = true;
+stack.objects = [];

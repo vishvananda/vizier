@@ -92,6 +92,7 @@ pub(super) fn validate_ability_programs(
         ability.programs.cost,
         ability.programs.resolution,
         ability.programs.replacement,
+        ability.programs.event_body,
     ]
     .into_iter()
     .flatten()
@@ -106,6 +107,13 @@ pub(super) fn validate_ability_programs(
     {
         require_id(cost, cost_count)?;
     }
+    if let Some(adjustment) = ability
+        .activation
+        .as_ref()
+        .and_then(|activation| activation.cost_adjustment)
+    {
+        require_id(adjustment.program, program_count)?;
+    }
     if let Some(trigger) = &ability.trigger
         && let Some(program) = trigger.condition_program
     {
@@ -113,6 +121,9 @@ pub(super) fn validate_ability_programs(
     }
     for contribution in &ability.static_contributions {
         require_id(contribution.program, program_count)?;
+        if let Some(value) = contribution.value {
+            require_id(value.program, program_count)?;
+        }
     }
     Ok(())
 }

@@ -13,6 +13,7 @@ template {
 }
 
 state {
+  card "Island" as $b_island_1 { owner = B; controller = B; zone = battlefield; }
   card "Ornithopter" as $advance {
     owner = A; controller = A; zone = battlefield;
     controlled_since = before_current_turn;

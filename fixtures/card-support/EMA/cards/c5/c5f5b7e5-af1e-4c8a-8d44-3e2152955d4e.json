@@ -5,8 +5,16 @@
   "collector_numbers": [
     "75"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.EMA.tidal-wave",
+    "set.EMA.tidal-wave-defender",
+    "set.EMA.tidal-wave-defender-partner",
+    "set.EMA.tidal-wave-sacrifice"
+  ]
 }

@@ -13,7 +13,37 @@ state {
   card "Survive the Night" as $spell { owner = A; zone = hand; }
   card "Amphin Cutthroat" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Canal Monitor" as $blocker { owner = B; controller = B; zone = battlefield; }
-  mana A = { white: 1, colorless: 7, black: 6 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_4 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_5 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_6 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_7 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_8 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_9 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_10 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_11 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_12 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_13 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_14 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_8 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_9 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_10 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_11 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_12 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_13 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_14 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_15 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_16 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_17 { owner = A; controller = A; zone = battlefield; }
   card "Forest" as $drawn { owner = A; zone = library; }
 }
 

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DTK.blood-chin-rager-self";
+case = "One creature cannot block the Rager itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Blood-Chin Rager"];
+covers = ["508.1m", "509.1b", "603.2", "702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a7036d08-6ee4-49b1-bbbf-c96a937afa15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $blocker { owner = B; controller = B; zone = battlefield; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card, $piker, $mybear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

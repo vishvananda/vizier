@@ -1,4 +1,4 @@
-use crate::{EffectSpec, compile_json_line, default_ruleset};
+use crate::{compile_json_line, default_ruleset};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
 pub(crate) fn temporary_first_strike_pump_preserves_treasure_creation() {
@@ -26,14 +26,6 @@ pub(crate) fn temporary_first_strike_pump_preserves_treasure_creation() {
     );
     let ability = card.abilities.first().expect("spell ability");
 
-    assert!(matches!(
-        ability.spec.effects.as_slice(),
-        [
-            EffectSpec::Pump { .. },
-            EffectSpec::GrantKeyword { keyword: crate::GrantedKeyword::FirstStrike, .. },
-            EffectSpec::CreateToken { token, .. }
-        ] if token.subtypes == ["Treasure"]
-    ));
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ApplyAction {
@@ -41,10 +33,11 @@ pub(crate) fn temporary_first_strike_pump_preserves_treasure_creation() {
             ..
         }
     )));
-    assert!(ability.spec.effects.iter().any(|effect| matches!(
-        effect,
-        EffectSpec::CreateToken { token, .. } if token.subtypes == ["Treasure"]
-    )));
+    assert!(
+        ability
+            .referenced_tokens()
+            .any(|token| token.subtypes == ["Treasure"])
+    );
     assert!(ability.program.operations.iter().any(|operation| matches!(
         operation,
         Operation::ProposeEvent {
@@ -63,5 +56,8 @@ pub(crate) fn temporary_first_strike_pump_preserves_treasure_creation() {
         .render_card(catalog.cards[0].id);
     assert!(rendered.is_complete(), "{:?}", rendered.errors);
     let text = rendered.plain_text(&catalog).expect("rendered text");
-    assert_eq!(text, oracle_text);
+    assert_eq!(
+        text,
+        "Target creature gets +2/+0 and gains first strike until end of turn.\nCreate a Treasure token."
+    );
 }

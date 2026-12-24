@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.muxus-goblin-grandee";
+case = "Muxus puts exactly the Goblin creature cards with mana value five or less of the top six onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Muxus, Goblin Grandee"];
+covers = ["603.6a", "701.20a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "07c82cde-f00d-4454-9df4-9286e344c9bb" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $seventh; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; card oracle "07c82cde-f00d-4454-9df4-9286e344c9bb" as $big; card oracle "f07b821c-bbc1-4def-b009-6c03689478d0" as $kindred; card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero; card oracle "50608184-90d3-43d2-a221-deb186c78323" as $piker; card oracle "29781b19-0917-4d8f-abe3-df0b7e96d8a6" as $four; }
+}
+
+actions {
+  A cast $card;
+  A cast $reach;
+}

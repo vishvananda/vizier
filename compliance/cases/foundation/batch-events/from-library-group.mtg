@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.batch_events.from_library_group";
+case = "Sidisi makes one token for two creature cards milled together and none for a destroyed creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "batch-events", "trigger", "persistence:batch-events-from-library-group"];
+covers = ["603.2", "603.2c", "701.8a", "701.17a"];
+
+state {
+  mana A = { blue: 1, black: 2, colorless: 1 };
+  card oracle "3fad7072-21e3-446e-a28f-615038c8bfea" as $sidisi { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = A; controller = A; zone = battlefield; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three;
+  }
+}
+
+actions {
+  A cast $scour targeting A hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A cast $murder targeting $victim hold;
+  A pass priority;
+  B pass priority;
+}

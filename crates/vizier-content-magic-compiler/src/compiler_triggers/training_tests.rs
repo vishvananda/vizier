@@ -114,8 +114,7 @@ fn token_training_uses_the_same_executable_keyword_and_roundtrips() {
         let rendered = RulesTextRenderer::new(&loaded.catalog, ReminderPolicy::None)
             .render_card(loaded.catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
-        let expected = text.replace("training and reach", "reach and training");
-        assert_eq!(rendered.plain_text(&loaded.catalog).unwrap(), expected);
+        assert_eq!(rendered.plain_text(&loaded.catalog).unwrap(), text);
     }
 }
 

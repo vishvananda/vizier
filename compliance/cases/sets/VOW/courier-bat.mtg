@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOW.courier-bat";
+case = "Courier Bat returns nothing before life was gained and returns a creature card after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Courier Bat"];
+covers = ["603.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "d8ff239c-cd71-4cd2-9e96-792a116989ca" as $first { owner = A; zone = hand; }
+  card oracle "d8ff239c-cd71-4cd2-9e96-792a116989ca" as $second { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $dead2 { owner = A; zone = graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $first;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $second;
+  A choose for $second choice 0 = [$dead];
+  A pass priority;
+  B pass priority;
+}

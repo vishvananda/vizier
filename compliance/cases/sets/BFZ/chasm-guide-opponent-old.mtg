@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BFZ.chasm-guide-opponent-old";
+case = "An older creature of the opponent attacks after the rally of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Chasm Guide"];
+covers = ["611.2c", "508.1a", "302.6"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "446d3207-bff8-4edf-9b20-62abcc56427e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fresh { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $fresh;
+  B pass priority;
+  A cast $reinf;
+  A choose for $reinf choice 0 = ordered [1, 2];
+  B attack [$old] at A;
+}

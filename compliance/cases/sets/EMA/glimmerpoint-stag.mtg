@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EMA.glimmerpoint-stag";
+case = "Stag exiles another permanent, which returns under its owner at the next end step, and a Stag attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMA", "Glimmerpoint Stag"];
+covers = ["603.6a", "603.7", "400.7", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "9620c8a2-63a8-4151-b4fd-a15db191a7b0" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9620c8a2-63a8-4151-b4fd-a15db191a7b0" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A attack [$old] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

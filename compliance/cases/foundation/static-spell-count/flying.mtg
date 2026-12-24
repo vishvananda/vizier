@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.static_spell_count.flying";
+case = "Casting a sorcery lets Leapfrog fly over a ground blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static-spell-count", "persistence:static-spell-count-flying"];
+covers = ["601.2i", "611.3a", "509.1b", "613.1f", "702.9b"];
+
+state {
+  card oracle "6614dbe5-d7c7-4a51-91db-912764050269" as $source { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = battlefield; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $spell { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 1 };
+}
+
+actions {
+  A cast $spell targeting B;
+  checkpoint;
+  A attack [$source] at B hold;
+  B block [$foe -> $source];
+}

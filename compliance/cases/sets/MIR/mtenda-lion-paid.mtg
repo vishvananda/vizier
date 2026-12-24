@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MIR.mtenda-lion-paid";
+case = "The defending player pays blue and takes no combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Mtenda Lion"];
+covers = ["615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af029853-cfb0-403b-af51-141ba02ae2e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B payment activate $island;
+  B payment commit;
+  B block [];
+}

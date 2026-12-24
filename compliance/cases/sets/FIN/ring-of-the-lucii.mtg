@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.ring-of-the-lucii";
+case = "The first ability adds two colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ring of the Lucii"];
+covers = ["605.3b", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d37e595f-afe7-4ad9-87db-b9ceb3f435e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AER.wrangle-power";
+case = "Wrangle cannot target a creature with power five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Wrangle"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6c7d8b6b-9890-4a94-85fc-f7545c4b1cf7" as $card { owner = A; zone = hand; }
+  card oracle "041cc2d0-eb67-484e-8da1-e91ddb2b3f70" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $five { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A cast $card targeting $five;
+}

@@ -261,6 +261,7 @@ fn general_activated_ast(
             ("equip", []) if !ability.taps_source => {
                 let mut activation = ordinary_activation(mana_cost, false);
                 activation.timing = ActivationTiming::Sorcery;
+                activation.equip = true;
                 activated_effects(
                     activation,
                     vec![vizier_content_magic::equip_target_spec()],
@@ -440,7 +441,7 @@ fn general_activated_ast(
             {
                 activated_effects(
                     ordinary_activation(mana_cost, ability.taps_source),
-                    vec![one(TargetSpecPredicate::SpellColor(color_operand(color)?))],
+                    vec![one(TargetSpecPredicate::spell_color(color_operand(color)?))],
                     vec![EffectSpec::CounterTarget(EffectRecipient::Target)],
                     None,
                 )

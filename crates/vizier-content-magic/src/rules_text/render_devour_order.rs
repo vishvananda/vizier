@@ -10,7 +10,7 @@ pub(super) fn precedes_intrinsic(
     let program = catalog.program(ability.programs.replacement?)?;
     let name = match crate::decode_static_operation(program).ok()? {
         StaticOperation::Amplify { .. } => "Amplify",
-        StaticOperation::Devour { .. } => "Devour",
+        StaticOperation::Devour { .. } | StaticOperation::DevourPerDevoured => "Devour",
         StaticOperation::Riot => "Riot",
         StaticOperation::Tribute { .. } => "Tribute",
         _ => return None,

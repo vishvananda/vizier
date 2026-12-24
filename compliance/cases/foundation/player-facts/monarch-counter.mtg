@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.player_facts.monarch_counter";
+case = "Throne Warden triggers at the end step of the monarch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-facts", "persistence:player-facts-monarch-counter"];
+covers = ["725.1", "725.2", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "b50c1dd3-0495-427f-b5a9-9ac44a4554d1" as $source { owner = A; controller = A; zone = battlefield; }
+  card oracle "d29d3b44-06dd-45dd-bbb2-506a6fce6a8d" as $sentinels { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = A; zone = library; }
+}
+
+actions {
+  A cast $sentinels hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $source choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

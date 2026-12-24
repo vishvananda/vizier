@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entry_cast_x.artifact";
+case = "Awakened Awareness puts counters on an artifact without making it a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-cast-x", "persistence:entry-cast-x-artifact"];
+covers = ["107.3m", "400.7", "603.3", "303.4", "613.1d", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6629e5f3-ac59-48f8-b09c-3b98f59b9922" as $source { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $host { owner = A; zone = battlefield; }
+  mana A = { blue: 4 };
+}
+
+actions {
+  A cast $source hold choosing { variable x = 2; target_group 1 = [$host]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.summon-primal-odin-lose";
+case = "After chapter II, a player dealt combat damage by Primal Odin loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Primal Odin"];
+covers = ["714.2b", "714.3c", "603.2", "104.3e"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "032f59c3-9f47-4db3-a43c-065a99ed7efe" as $odin { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$odin] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

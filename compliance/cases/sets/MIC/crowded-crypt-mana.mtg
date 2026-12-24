@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIC.crowded-crypt-mana";
+case = "Crowded Crypt taps for the black mana that pays for a black spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Crowded Crypt"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "25712827-626a-484d-bc52-f3bd6087857f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ritual;
+}

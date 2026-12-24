@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.discard_trigger_modifier.opponent_only";
+case = "Only the opposing observer gets the temporary boost for a discard cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "discard", "persistence:discard-opponent-only"];
+covers = ["603.2", "603.2c", "701.9a", "611.2a"];
+
+state {
+  card oracle "b79c4066-66a9-4a53-8716-23f7a340a85f" as $observer { owner = A; controller = A; zone = battlefield; }
+  card oracle "b79c4066-66a9-4a53-8716-23f7a340a85f" as $own { owner = B; controller = B; zone = battlefield; }
+  card oracle "37d5c720-d090-44bc-91df-0a7bab79a03e" as $cookbook { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $card { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $cookbook ability printed 1 hold choosing { discard = $card; };
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,359 @@
+//! The values that a trigger event supplies to its resolving body.
+use super::{EventPlayer, Frame, NodeTrigger, captures, ir, observes_other_player, staged};
+
+/// The source attacks the same defender when either block status
+/// becomes known. A creature that blocks supplies no defender.
+pub(super) fn supplies_defender(event: crate::TriggerEventKind) -> bool {
+    use crate::TriggerEventKind;
+    matches!(
+        event,
+        TriggerEventKind::AttackersDeclared
+            | TriggerEventKind::BecomesBlocked
+            | TriggerEventKind::AttackerUnblocked
+    )
+}
+
+/// Choose the bindings the event makes available to the resolving body.
+/// A refused event still gets a body audit, with no implicit event values.
+pub(super) fn trigger_frame(
+    host: Option<super::super::context::Host>,
+    trigger: Option<&mut NodeTrigger>,
+    unconditional: bool,
+    card_readable: bool,
+    announcement: &ir::Announcement,
+    body: &ir::Program,
+) -> Frame {
+    frame_by_role(
+        host,
+        trigger,
+        unconditional,
+        card_readable,
+        announcement,
+        body,
+        false,
+    )
+}
+
+/// "At the beginning of each (other) player's step", without a condition.
+fn other_players_step(trigger: &NodeTrigger) -> bool {
+    let spec = &trigger.spec;
+    spec.event == crate::TriggerEventKind::StepOrPhase
+        && observes_other_player(spec)
+        && spec.additional_events.is_empty()
+        && spec.observation_condition.is_none()
+        && trigger.captures.is_none()
+}
+
+/// "Whenever a player casts a spell", without a condition.
+fn any_spell_cast(trigger: &NodeTrigger) -> bool {
+    let spec = &trigger.spec;
+    spec.event == crate::TriggerEventKind::SpellCast
+        && spec.subject == crate::TriggerSubject::Any
+        && spec.controller_scope == crate::TriggerControllerScope::Any
+        && spec.object_filter == Some(crate::TargetSpecPredicate::Spell)
+        && spec.additional_events.is_empty()
+        && spec.observation_condition.is_none()
+        && trigger.captures.is_none()
+}
+
+/// "Whenever this or another permanent dies".
+fn observes_deaths(trigger: &NodeTrigger) -> bool {
+    let spec = &trigger.spec;
+    spec.event == crate::TriggerEventKind::ZoneChange
+        && spec.subject == crate::TriggerSubject::SourceOrMatching
+        && spec.from_zone == Some(crate::AbilityZone::Battlefield)
+        && spec.to_zone == Some(crate::AbilityZone::Graveyard)
+        && trigger.captures.as_deref() == Some(&[crate::TriggerCapture::ZoneChangePredecessor])
+}
+
+/// [`trigger_frame`], with the player of the event named by role where
+/// `by_role` is set and every observer supplies it.
+pub(super) fn frame_by_role(
+    host: Option<super::super::context::Host>,
+    trigger: Option<&mut NodeTrigger>,
+    unconditional: bool,
+    card_readable: bool,
+    announcement: &ir::Announcement,
+    body: &ir::Program,
+    by_role: bool,
+) -> Frame {
+    use crate::{AbilityZone, TriggerCapture, TriggerEventKind, TriggerSubject};
+    let Some(trigger) = trigger else {
+        // The event is refused already. Its body reads the source as any
+        // triggered body can, so only its own gaps are reported.
+        let mut frame = captures::unbound_trigger();
+        if let Frame::Triggered { reads_source, .. } = &mut frame {
+            *reads_source = true;
+        }
+        return frame;
+    };
+    let spec = &trigger.spec;
+    let single = trigger.alternatives.is_empty();
+    let source_changes_zone =
+        spec.event == TriggerEventKind::ZoneChange && spec.subject == TriggerSubject::Source;
+    let departs = single && source_changes_zone && spec.from_zone == Some(AbilityZone::Battlefield);
+    let host_departs = staged::attached_departure(trigger);
+    if host_departs && staged::aura_successor(host, trigger, unconditional, announcement, body) {
+        trigger.spec.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;
+        trigger.captures = Some(vec![TriggerCapture::SourceZoneChangeSuccessor]);
+        return Frame::AuraSuccessor;
+    }
+    if departs {
+        return Frame::SourceDeparture {
+            successor_zone: captures::event_successor_zone(trigger, card_readable, announcement),
+        };
+    }
+    if single && observes_deaths(trigger) {
+        return Frame::ObservedDeparture;
+    }
+    let event_player = if attack_group(trigger) {
+        // The lowering of the group names the one player that "that
+        // player" can be.
+        if trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]) {
+            EventPlayer::GroupDefender(None)
+        } else if trigger
+            .captures
+            .as_ref()
+            .is_some_and(|named| !named.is_empty())
+        {
+            EventPlayer::CaptureOnRead
+        } else {
+            EventPlayer::Unavailable
+        }
+    } else if by_role && super::super::event_player::supplied(trigger) {
+        EventPlayer::Requested
+    } else if unconditional && whole_declaration(trigger) {
+        // The capture is named only for a body that reads the player.
+        EventPlayer::CaptureOnRead
+    } else if single
+        && spec.event == TriggerEventKind::AttackersDeclared
+        && spec.additional_events.is_empty()
+        && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer])
+        && (spec.subject == TriggerSubject::Source
+            || super::super::group_trigger::is_described(spec))
+    {
+        // "That player" of an attack on described defenders, which the
+        // trigger keeps already. A read names it by role, so that it takes
+        // neither the attacker's nor the source's parameter.
+        EventPlayer::Requested
+    } else if single
+        && unconditional
+        && spec.event == TriggerEventKind::AbilityActivated
+        && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+        && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource
+        // The observer stores an opponent only for a program that names the
+        // role, which the request below does.
+        && spec.controller_scope != crate::TriggerControllerScope::OpponentOfSourceController
+    {
+        EventPlayer::ManaActivator {
+            own: spec.controller_scope == crate::TriggerControllerScope::SourceController,
+        }
+    } else if single
+        && unconditional
+        && trigger.captures.as_deref() == Some(&[TriggerCapture::BattlefieldEntryActor])
+    {
+        EventPlayer::EntryActor
+    } else if single && unconditional && other_players_step(trigger) {
+        EventPlayer::TurnPlayer
+    } else if single && unconditional && any_spell_cast(trigger) {
+        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Paid)
+    } else if single
+        && unconditional
+        && spec.event == TriggerEventKind::SpellCast
+        && spec.subject == TriggerSubject::Any
+        && spec.controller_scope == crate::TriggerControllerScope::OpponentOfSourceController
+        && (matches!(
+            spec.object_filter,
+            Some(
+                crate::TargetSpecPredicate::Spell
+                    | crate::TargetSpecPredicate::SpellNoncreature
+                    | crate::TargetSpecPredicate::SpellType(crate::PermanentType::Creature)
+            )
+        ) || (spec.object_filter.is_none()
+            && matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
+            )))
+        && spec.additional_events.is_empty()
+        && (spec.observation_condition.is_none()
+            || matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
+            ))
+        && trigger.captures.is_none()
+    {
+        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Declined)
+    } else if single
+        && unconditional
+        && super::super::event_subject::Role::of(trigger)
+            == super::super::event_subject::Role::AttachedDamagePlayer
+    {
+        // The recipient is separate from target selection and is bound
+        // only when a body actually reads it.
+        EventPlayer::CaptureOnRead
+    } else if single
+        && unconditional
+        && spec.additional_events.is_empty()
+        && trigger.captures.is_none()
+        && (spec.observation_condition.is_none()
+            && (matches!(
+                spec.event,
+                TriggerEventKind::LifeChange | TriggerEventKind::LifeGain
+            ) || (spec.event == TriggerEventKind::AbilityActivated
+                && spec.controller_scope
+                    == crate::TriggerControllerScope::OpponentOfSourceController))
+            // The condition of a targeting event only filters its cause.
+            || spec.event == TriggerEventKind::BecomesTarget)
+    {
+        EventPlayer::Requested
+    } else if single && observes_other_player(spec) {
+        EventPlayer::Available
+    } else if single
+        && unconditional
+        && (spec.event == TriggerEventKind::SpellCast
+            || (trigger.observes_discard() && announcement.targets.is_empty())
+            || (spec.event == TriggerEventKind::DrawCard
+                && matches!(spec.observation_condition, None | Some(crate::TriggerObservationCondition::DrawOrdinal(1..)))
+                // The attached player filters the event but is not an
+                // admitted DrawingPlayer capture in the catalog.
+                && spec.controller_scope != crate::TriggerControllerScope::AttachedController)
+            || (spec.event == TriggerEventKind::ZoneChange
+                && spec.from_zone.is_none()
+                && spec.to_zone == Some(AbilityZone::Battlefield)
+                && spec.controller_scope
+                    == crate::TriggerControllerScope::OpponentOfSourceController
+                && spec.observation_condition.is_none()))
+        && spec.subject == TriggerSubject::Any
+        && trigger.captures.is_none()
+    {
+        EventPlayer::CaptureOnRead
+    } else if single
+        && supplies_defender(spec.event)
+        && spec.additional_events.is_empty()
+        && spec.subject == TriggerSubject::Source
+        && trigger.captures.is_none()
+        && ((unconditional && spec.observation_condition.is_none())
+            || matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_))
+            ))
+    {
+        EventPlayer::Defender(None)
+    } else {
+        EventPlayer::Unavailable
+    };
+    let damage_amount = captures::event_amount(trigger, unconditional, announcement);
+    Frame::Triggered {
+        reads_source: trigger.reads_source,
+        schedule_parent: super::super::delayed::general::Parent::of(trigger),
+        step_event: single && spec.event == TriggerEventKind::StepOrPhase,
+        beginning_combat: single && unconditional && staged::beginning_combat(trigger),
+        attack_declaration: single
+            && unconditional
+            && staged::declaration_capture(trigger, announcement),
+        controlled_attack_declaration: single
+            && unconditional
+            && staged::controlled_declaration(trigger, announcement),
+        attached_departure: host_departs
+            && unconditional
+            && captures::attached_creature_departure(host, trigger, announcement),
+        attached_graveyard_event: host_departs
+            && unconditional
+            && staged::attached_graveyard(host, trigger, announcement),
+        event_successor_zone: captures::event_successor_zone(trigger, card_readable, announcement),
+        subject_role: staged::subject_role(trigger, unconditional),
+        pair: (single
+            && unconditional
+            && (spec.event == TriggerEventKind::CombatBlock
+                // "Equipped creature blocks a creature" observes one side.
+                || (spec.event == TriggerEventKind::CreatureBlocks
+                    && spec.subject == TriggerSubject::AttachedObject)
+                || (spec.event == TriggerEventKind::AttackersDeclared
+                    && matches!(
+                        spec.subject,
+                        TriggerSubject::AttacksAttachedPlayer
+                            | TriggerSubject::PlayerAttacksSourceController
+                    )))
+            && announcement.targets.is_empty()
+            && announcement.modes.is_none())
+        .then_some(spec.subject),
+        source_entry: source_changes_zone && spec.to_zone == Some(AbilityZone::Battlefield),
+        // "Deals damage" of the source itself names the source as dealer.
+        source_dealer: std::iter::once(spec)
+            .chain(&trigger.alternatives)
+            .all(|event| {
+                event.event == TriggerEventKind::Damage
+                    && matches!(
+                        event.subject,
+                        TriggerSubject::Source | TriggerSubject::SourceCombatDamage
+                    )
+            }),
+        // A damage event can distinguish the other object instead.
+        source_subject: std::iter::once(spec)
+            .chain(&trigger.alternatives)
+            .all(|event| {
+                event.subject == TriggerSubject::Source && event.event != TriggerEventKind::Damage
+            }),
+        // A condition program reads the event's object by its role, so it
+        // takes nothing from the body. A condition that the event's observer
+        // holds as a typed test has its own inputs.
+        observed_permanent: if trigger.spec.intervening_condition.is_none() {
+            super::super::event_subject::ObservedPermanent::available(trigger, announcement)
+        } else {
+            None
+        },
+        discarded_card: if unconditional && announcement.targets.is_empty() {
+            trigger.controller_discard()
+        } else {
+            None
+        },
+        attached_tap_source: !single && staged::shares_attached_host(trigger),
+        // The entry actor is a player. This event has no object parameter
+        // competing with the source of a public selection.
+        observes_object: event_player != EventPlayer::EntryActor
+            && std::iter::once(spec)
+                .chain(&trigger.alternatives)
+                .any(|event| {
+                    super::super::group_trigger::is_described(event)
+                        || event.subject != TriggerSubject::Source
+                            // A damage watch stores no object that could
+                            // take the place of the source.
+                            && !matches!(event.subject, TriggerSubject::MatchingDamage(_))
+                            && vizier_content_magic::stored_event_values(
+                                event.event,
+                                event.subject,
+                                &[],
+                                false,
+                                false,
+                            )
+                            .holds(vizier_content_magic::EventRole::Object)
+                }),
+        event_player,
+        damage_amount,
+    }
+}
+
+/// A grouped declaration that names its player in the trigger itself: one
+/// trigger for each attacked player or planeswalker, or one for a declaration
+/// whose printed subject is the attacking player.
+pub(super) fn attack_group(trigger: &NodeTrigger) -> bool {
+    matches!(
+        trigger.spec.observation_condition,
+        Some(crate::TriggerObservationCondition::AttackGroup { .. })
+    ) || trigger.spec.event == crate::TriggerEventKind::AttackersDeclared
+        && trigger.spec.subject == crate::TriggerSubject::SimultaneousMatching
+        && trigger.captures.as_deref() == Some(&[crate::TriggerCapture::AttackingPlayer])
+}
+
+/// "Whenever a player attacks": one trigger for a whole declaration, whose
+/// one player is the attacking player (rule 508.1). "Whenever you attack" has
+/// no "that player".
+pub(super) fn whole_declaration(trigger: &NodeTrigger) -> bool {
+    trigger.alternatives.is_empty()
+        && trigger.captures.is_none()
+        && trigger.spec.event == crate::TriggerEventKind::AttackersDeclared
+        && trigger.spec.subject == crate::TriggerSubject::Any
+        && trigger.spec.controller_scope == crate::TriggerControllerScope::Any
+        && trigger.spec.additional_events.is_empty()
+        && trigger.spec.observation_condition.is_none()
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TDM.frontline-rush";
+case = "Frontline Rush makes two red Goblins, and its other mode gives a creature plus one for each of the three creatures of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Frontline Rush"];
+covers = ["700.2a", "111.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2 };
+  card oracle "b80d21de-2ace-4e0d-92b2-6f0273512621" as $make { owner = A; zone = hand; }
+  card oracle "b80d21de-2ace-4e0d-92b2-6f0273512621" as $pump { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $make choosing { mode_group 1 = [mode 1]; };
+  A cast $pump choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+}

@@ -58,7 +58,9 @@ pub(super) fn insert(
     let first_source = actions.partition_point(|action| {
         matches!(
             action.kind,
-            SimulationActionKind::SacrificeForPayment(_) | SimulationActionKind::PaySpecial(_)
+            SimulationActionKind::SacrificeForPayment(_)
+                | SimulationActionKind::RemoveCounterForPayment(_)
+                | SimulationActionKind::PaySpecial(_)
         )
     });
     let mut count = actions[first_source..]

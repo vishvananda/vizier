@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.STX.archway-commons";
+case = "Archway Commons is sacrificed when the payment is declined, and enters tapped and stays when one mana is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Archway Commons"];
+covers = ["614.1c", "603.6a", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "69c63055-ed44-4b32-b591-f3c6c2f3e7d1" as $first { owner = A; zone = hand; }
+  card oracle "69c63055-ed44-4b32-b591-f3c6c2f3e7d1" as $second { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; }
+}
+
+actions {
+  A play $first;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $second;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

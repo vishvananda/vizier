@@ -539,6 +539,7 @@ class GatewayChannelTests(unittest.TestCase):
         self.addCleanup(self.root.cleanup)
         self.environ = {
             "VIZIER_CLAUDE_CAPACITY_HOLD": str(Path(self.root.name) / "anthropic.json"),
+            "VIZIER_OPENAI_CAPACITY_HOLD": str(Path(self.root.name) / "openai.json"),
             "VIZIER_OPENROUTER_CAPACITY_HOLD": str(Path(self.root.name) / "openrouter.json"),
         }
 

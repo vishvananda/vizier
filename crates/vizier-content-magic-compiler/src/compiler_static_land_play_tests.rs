@@ -1,5 +1,18 @@
-use crate::*;
+use crate::{
+    CounterKind, EffectCondition, ReminderPolicy, RulesTextRenderer, StaticLandPlayPermission,
+    decode_static_land_play_permission, default_ruleset, draft_evidence, encode_cardpack,
+    load_cardpack,
+};
 use vizier_rules::{Operation, ProgramKind, RestrictionKind, ValueType};
+
+fn assert_additional_land_plays(program: &vizier_rules::Program, additional: i64) {
+    assert!(program.operations.iter().any(|op| matches!(op,
+        Operation::EmitRestriction { kind: RestrictionKind::AdditionalLandPlays, inputs }
+            if inputs.len() == 1 && program.operations.iter().any(|constant| matches!(constant,
+                Operation::ConstInt { out, value } if *out == inputs[0] && *value == additional
+            ))
+    )));
+}
 
 pub(crate) fn numeric_land_allowances_compile_render_and_round_trip_generically() {
     for (text, additional, card_type) in [
@@ -36,10 +49,7 @@ pub(crate) fn numeric_land_allowances_compile_render_and_round_trip_generically(
         let program = catalog
             .program(catalog.abilities[0].primary_program().unwrap())
             .unwrap();
-        assert_eq!(
-            decode_static_land_play_permission(program),
-            Ok(StaticLandPlayPermission::Additional(additional))
-        );
+        assert_additional_land_plays(program, additional);
     }
 }
 
@@ -95,18 +105,41 @@ fn station_grants_land_allowances_through_the_ordinary_static_owner() {
     .to_string();
     let ruleset = default_ruleset().unwrap();
     let card = crate::compile_oracle_fixture(&source, &ruleset).expect("station allowance");
-    assert!(card.abilities.iter().any(|ability| !ability.intrinsic
-        && decode_static_land_play_permission(&ability.program)
-            == Ok(StaticLandPlayPermission::Additional(1))));
-    assert!(
-        card.abilities
-            .iter()
-            .any(|ability| matches!(ability.spec.effects.as_slice(),
-        [EffectSpec::Conditional { condition: EffectCondition::SourceCounterCountAtLeast {
-            counter: CounterKind::Charge, count: 3,
-        }, effect, otherwise: None }]
-        if matches!(effect.as_ref(), EffectSpec::StaticGrantAbility { .. })))
-    );
+    let ability = card
+        .abilities
+        .iter()
+        .find(|ability| {
+            !ability.intrinsic
+                && ability.program.operations.iter().any(|op| {
+                    matches!(
+                        op,
+                        Operation::EmitRestriction {
+                            kind: RestrictionKind::AdditionalLandPlays,
+                            ..
+                        }
+                    )
+                })
+        })
+        .expect("granted land allowance");
+    assert_additional_land_plays(&ability.program, 1);
+    let grant = card
+        .abilities
+        .iter()
+        .find(|grant| {
+            grant.static_condition
+                == Some(EffectCondition::SourceCounterCountAtLeast {
+                    counter: CounterKind::Charge,
+                    count: 3,
+                })
+        })
+        .expect("station threshold grant");
+    assert!(matches!(grant.program.operations.as_slice(),
+        [Operation::ConstInt { out: ordinal, value },
+         Operation::ConstBool { out: absent, value: false },
+         Operation::EmitContribution { kind: vizier_rules::ContributionKind::GrantAbility, inputs },
+         Operation::Return]
+            if *value == i64::from(ability.ordinal) && inputs == &[*ordinal, *absent]
+    ));
     let evidence = draft_evidence(&[card]).unwrap();
     let bytes =
         crate::compile_oracle_fixture_artifact(&source, &evidence).expect("station artifact");

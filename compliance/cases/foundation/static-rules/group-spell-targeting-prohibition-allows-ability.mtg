@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.static_rules.group_spell_targeting_prohibition_allows_ability";
+case = "An ability can target a creature that spells cannot target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["static-rules", "foundation:5", "boundary:recipient-root-order"];
+covers = ["613.11", "602.2b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "fb1369aa-25a2-4e2a-9cbe-6cfe7e238b1b" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fada1102-bbb7-4c90-a72e-6c595c08a55d" as $flame { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $flame ability printed 1 targeting $creature;
+}

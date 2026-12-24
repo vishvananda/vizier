@@ -2,7 +2,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{HistoryFactKind, HistorySpan};
 
-pub const RULES_HISTORY_FAMILY_COUNT: usize = 13;
+pub const RULES_HISTORY_FAMILY_COUNT: usize = 15;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RulesHistoryFamily {
@@ -19,6 +19,8 @@ pub enum RulesHistoryFamily {
     Void,
     NonlandPermanentEntered,
     PermanentAcquired,
+    PlayerTally,
+    Moved,
 }
 
 impl RulesHistoryFamily {
@@ -36,6 +38,8 @@ impl RulesHistoryFamily {
         Self::NonlandPermanentEntered,
         Self::FriendlyTargeted,
         Self::PermanentAcquired,
+        Self::PlayerTally,
+        Self::Moved,
     ];
 
     #[must_use]
@@ -54,6 +58,8 @@ impl RulesHistoryFamily {
             Self::Void => 8,
             Self::NonlandPermanentEntered => 10,
             Self::PermanentAcquired => 12,
+            Self::PlayerTally => 13,
+            Self::Moved => 14,
         }
     }
 
@@ -71,7 +77,9 @@ impl RulesHistoryFamily {
             | Self::Discarded
             | Self::Void
             | Self::NonlandPermanentEntered
-            | Self::PermanentAcquired => HistorySpan::Turn,
+            | Self::PermanentAcquired
+            | Self::PlayerTally
+            | Self::Moved => HistorySpan::Turn,
         }
     }
 }
@@ -89,10 +97,17 @@ impl<R> HistoryFactKind<R> {
             Self::PermanentLeft { .. } => RulesHistoryFamily::PermanentLeft,
             Self::Drew { .. } => RulesHistoryFamily::Drew,
             Self::TappedForAbility { .. } => RulesHistoryFamily::TappedForAbility,
-            Self::TurnEnded { .. } => RulesHistoryFamily::TurnEnded,
+            // Both are facts of the game about the order of its turns.
+            Self::TurnEnded { .. }
+            | Self::Tallied {
+                tally: super::PlayerTally::Started,
+                ..
+            } => RulesHistoryFamily::TurnEnded,
             Self::Discarded { .. } => RulesHistoryFamily::Discarded,
             Self::NonlandPermanentEntered { .. } => RulesHistoryFamily::NonlandPermanentEntered,
             Self::PermanentAcquired { .. } => RulesHistoryFamily::PermanentAcquired,
+            Self::Tallied { .. } => RulesHistoryFamily::PlayerTally,
+            Self::Moved { .. } => RulesHistoryFamily::Moved,
         }
     }
 }

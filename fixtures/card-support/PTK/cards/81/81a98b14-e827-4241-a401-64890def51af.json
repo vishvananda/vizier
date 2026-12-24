@@ -5,8 +5,15 @@
   "collector_numbers": [
     "68"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.turn_first_strike_inactive",
+    "foundation.group_discard.raker"
+  ],
+  "set_cases": [
+    "set.PTK.cao-cao-lord-of-wei",
+    "set.PTK.cao-cao-lord-of-wei-after-attack",
+    "set.PTK.cao-cao-lord-of-wei-other-turn"
+  ]
 }

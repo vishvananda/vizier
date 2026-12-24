@@ -4,6 +4,7 @@ use super::{
     ObjectId, ObjectRole, StaticContributionSourceIndex, StaticContributionSourceScope,
     StaticOperation,
 };
+use crate::state::CardSubstrate;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct SourceCandidates {
@@ -45,6 +46,22 @@ impl SourceCandidates {
         candidates
     }
 
+    /// The sources of `for_object` for a spell or a card outside the
+    /// battlefield: those that reach such an object, and the object itself.
+    pub(super) fn reaching(&self, object: ObjectId, reaching: &[ObjectId]) -> Vec<ObjectId> {
+        let mut candidates = reaching
+            .iter()
+            .copied()
+            .filter(|source| self.external.binary_search(source).is_ok())
+            .collect::<Vec<_>>();
+        if self.all.binary_search(&object).is_ok()
+            && let Err(position) = candidates.binary_search(&object)
+        {
+            candidates.insert(position, object);
+        }
+        candidates
+    }
+
     #[cfg(all(test, feature = "performance-harness"))]
     pub(super) fn clear(&mut self) {
         self.all.clear();
@@ -77,6 +94,37 @@ impl StaticContributionSourceIndex {
 }
 
 impl MagicState {
+    /// Every object of `game` that can be the source of a contribution to
+    /// some object.
+    pub(crate) fn static_contribution_sources_in_game(
+        &self,
+        catalog: &DefinitionCatalog,
+        rules: &CharacteristicRules,
+        game: GameInstanceId,
+    ) -> Result<Vec<ObjectId>, CharacteristicError> {
+        if self.characteristic_effects_may_grant_abilities(game, rules)? {
+            return Ok(self.objects_that_may_hold_a_static(game));
+        }
+        self.with_static_source_index(game, catalog, rules, |index| {
+            index
+                .candidates(StaticContributionSourceScope::All)
+                .all
+                .clone()
+        })
+    }
+
+    fn objects_that_may_hold_a_static(&self, game: GameInstanceId) -> Vec<ObjectId> {
+        self.objects_in_game(game)
+            .filter_map(|(id, object)| {
+                (matches!(
+                    object.role,
+                    ObjectRole::Permanent(_) | ObjectRole::Emblem { .. }
+                ) || (matches!(object.role, ObjectRole::ZoneCard) && !object.is_token()))
+                .then_some(id)
+            })
+            .collect()
+    }
+
     pub(crate) fn static_contribution_sources_for_object(
         &self,
         catalog: &DefinitionCatalog,
@@ -84,28 +132,37 @@ impl MagicState {
         scope: StaticContributionSourceScope,
         object: ObjectId,
     ) -> Result<Vec<ObjectId>, CharacteristicError> {
-        let game = self
+        let target = self
             .objects()
             .get(object)
-            .ok_or(CharacteristicError::UnknownObject)?
-            .game;
+            .ok_or(CharacteristicError::UnknownObject)?;
+        let game = target.game;
+        let permanent = matches!(target.role, ObjectRole::Permanent(_));
         // A temporary grant can introduce a new static ability. Its recipient
         // need not have been a printed static source; retain all permanents.
         let sources = if self.characteristic_effects_may_grant_abilities(game, rules)? {
-            self.objects_in_game(game)
-                .filter_map(|(id, object)| {
-                    (matches!(object.role, ObjectRole::Permanent(_))
-                        || (matches!(object.role, ObjectRole::ZoneCard) && !object.is_token()))
-                    .then_some(id)
-                })
-                .collect()
+            let mut sources = self.objects_that_may_hold_a_static(game);
+            // A spell states its own characteristics on the stack (rule
+            // 113.6).
+            if matches!(target.role, ObjectRole::Spell(_))
+                && let Err(position) = sources.binary_search(&object)
+            {
+                sources.insert(position, object);
+            }
+            sources
         } else {
             self.with_static_source_index(game, catalog, rules, |index| {
                 // A narrower selection must retain the original board dependency.
                 if !index.sources(scope).is_empty() {
                     super::super::note_board_read();
                 }
-                index.candidates(scope).for_object(object)
+                if permanent {
+                    index.candidates(scope).for_object(object)
+                } else {
+                    index
+                        .candidates(scope)
+                        .reaching(object, &index.zone_reaching)
+                }
             })?
         };
         if !sources.is_empty() {
@@ -174,9 +231,20 @@ pub(super) fn printed_keyword_changes(
     let Some(source) = state.objects().get(object) else {
         return (false, false, true);
     };
-    if !matches!(source.role, ObjectRole::Permanent(_)) {
-        return (false, false, true);
-    }
+    let zone = match source.role {
+        ObjectRole::Permanent(_) => vizier_content_magic::AbilityZone::Battlefield,
+        ObjectRole::ZoneCard => {
+            let Some((zone, _)) = super::super::characteristics::static_source_scope(state, source)
+            else {
+                return (false, false, true);
+            };
+            zone
+        }
+        ObjectRole::Spell(_)
+        | ObjectRole::StackAbility(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => return (false, false, true),
+    };
     let Some(face) = source
         .representation
         .card_like()
@@ -184,19 +252,29 @@ pub(super) fn printed_keyword_changes(
     else {
         return (false, false, true);
     };
+    // A Room permanent has the abilities of its unlocked halves (rule 709.5).
+    let room = matches!(source.role, ObjectRole::Permanent(_))
+        .then(|| super::super::room_doors::room_faces(source, catalog))
+        .flatten();
+    let abilities = match room {
+        Some(faces) => std::borrow::Cow::Owned(
+            faces
+                .iter()
+                .filter_map(|face| catalog.face(*face))
+                .flat_map(|face| face.abilities.iter().copied())
+                .collect::<Vec<_>>(),
+        ),
+        None => std::borrow::Cow::Borrowed(face.abilities.as_slice()),
+    };
     let mut removes = false;
     let mut grants = false;
     let mut self_only = true;
-    for ability in face
-        .abilities
+    for ability in abilities
         .iter()
         .filter_map(|id| catalog.ability(*id))
         .filter(|ability| {
             ability.kind == vizier_content_magic::AbilityKind::Static
-                && ability
-                    .active_zones
-                    .zones
-                    .contains(&vizier_content_magic::AbilityZone::Battlefield)
+                && ability.active_zones.zones.contains(&zone)
         })
     {
         removes |= ability
@@ -242,4 +320,47 @@ pub(super) fn printed_keyword_changes(
         }
     }
     (removes, grants, self_only)
+}
+
+/// Whether the card of `object` has an ability that functions in a zone
+/// outside the battlefield and affects other objects from there (rule 113.6b).
+/// Every face counts, so the answer holds for the card in every zone.
+pub(super) fn supplies_from_a_zone(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    object: ObjectId,
+) -> bool {
+    let Some(card) = state
+        .objects()
+        .get(object)
+        .and_then(|object| object.representation.card_like())
+    else {
+        return false;
+    };
+    let definition = match &card.substrate {
+        CardSubstrate::Components { definition, .. }
+        | CardSubstrate::Virtual { definition, .. } => *definition,
+        CardSubstrate::Token { .. } | CardSubstrate::Opaque { .. } => return false,
+    };
+    catalog.card(definition).is_some_and(|card| {
+        card.faces
+            .iter()
+            .filter_map(|face| catalog.face(*face))
+            .flat_map(|face| &face.abilities)
+            .filter_map(|ability| catalog.ability(*ability))
+            .any(|ability| {
+                ability.kind == vizier_content_magic::AbilityKind::Static
+                    && ability.active_zones.zones.iter().any(|zone| {
+                        !matches!(
+                            zone,
+                            vizier_content_magic::AbilityZone::Battlefield
+                                | vizier_content_magic::AbilityZone::Any
+                        )
+                    })
+                    && ability.static_contributions.iter().any(|contribution| {
+                        contribution.selector.object_relation
+                            != vizier_content_magic::StaticObjectRelation::Source
+                    })
+            })
+    })
 }

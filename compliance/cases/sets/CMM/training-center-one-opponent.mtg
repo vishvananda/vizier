@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.CMM.training-center-one-opponent";
+case = "Training Center enters tapped when its controller has only one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Training Center"];
+covers = ["102.2", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "e3570ac7-c593-40e3-bbd6-ec3da6d8158d" as $played { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+}

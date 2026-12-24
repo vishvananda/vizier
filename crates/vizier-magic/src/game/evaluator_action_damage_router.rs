@@ -1,9 +1,10 @@
-use vizier_rules::{ActionKind, Register};
+use vizier_rules::{ActionKind, Register, ValueType};
 
 use super::{
     EvaluationError, ProgramEffect, RegisterFile, object_set_value, target_set_value, target_value,
 };
 use crate::game::damage::PowerDamageSources;
+use crate::state::{ObjectReference, TargetRef};
 
 pub(super) fn evaluate(
     kind: ActionKind,
@@ -40,17 +41,34 @@ fn from_each_target(
             ActionKind::ApplySourcePowerDamageToTarget,
         ));
     };
-    let sources = target_set_value(registers, sources.index)?;
+    let sources = dealers(*sources, registers)?;
     check_bound(sources.len(), item_bound)?;
     if !sources.is_empty() {
         effects.push(ProgramEffect::DamageFromEach(
             PowerDamageSources::ToTarget {
-                sources: sources.to_vec(),
+                sources,
                 recipient: target_value(registers, recipient.index)?.clone(),
             },
         ));
     }
     Ok(())
+}
+
+/// The dealers are an announced group, or permanents that the instruction
+/// reads as it is performed.
+fn dealers(sources: Register, registers: &RegisterFile) -> Result<Vec<TargetRef>, EvaluationError> {
+    if sources.value_type != ValueType::ObjectSet {
+        return Ok(target_set_value(registers, sources.index)?.to_vec());
+    }
+    object_set_value(registers, sources.index)?
+        .iter()
+        .map(|reference| match reference {
+            ObjectReference::Live(object) => Ok(TargetRef::Object(*object)),
+            ObjectReference::LastKnown(_) => Err(EvaluationError::UnsupportedAction(
+                ActionKind::ApplySourcePowerDamageToTarget,
+            )),
+        })
+        .collect()
 }
 
 fn from_each_object_to_itself(

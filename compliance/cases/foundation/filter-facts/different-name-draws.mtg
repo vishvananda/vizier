@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.filter_facts.different_name_draws";
+case = "Guardian Project draws a card for a creature whose name nothing else has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "filter-facts", "persistence:filter-facts-different-name-draws"];
+covers = ["201.2a", "603.4", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4f9e07ae-6341-4b46-9f77-f17ab659d266" as $project { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $dead { owner = A; zone = graveyard; }
+  card oracle "3f3b2c10-21f8-4e13-be83-4ef3fa36e123" as $mystic { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $drawn { owner = A; zone = library; }
+  mana A = { green: 1 };
+}
+
+actions {
+  A cast $mystic hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

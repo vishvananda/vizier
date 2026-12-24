@@ -229,7 +229,8 @@ fn duration_condition_uses_affected(condition: vizier_rules::DurationCondition) 
     match condition {
         vizier_rules::DurationCondition::ObjectIsTapped { object }
         | vizier_rules::DurationCondition::ObjectHasCounter { object, .. }
-        | vizier_rules::DurationCondition::ObjectControlledBy { object, .. } => {
+        | vizier_rules::DurationCondition::ObjectControlledBy { object, .. }
+        | vizier_rules::DurationCondition::ObjectInState { object, .. } => {
             object == vizier_rules::DurationObject::Affected
         }
         vizier_rules::DurationCondition::CompareCharacteristics {
@@ -325,6 +326,12 @@ pub(in crate::state) fn validate_duration(
             player,
             created_during,
         }
+        | super::super::Duration::DuringNextTurn {
+            game: duration_game,
+            flow,
+            player,
+            created_during,
+        }
         | super::super::Duration::UntilNextStep {
             game: duration_game,
             flow,
@@ -352,7 +359,8 @@ pub(in crate::state) fn validate_duration(
                 if state.objects().get(*object).is_some_and(|row| row.game == game
                     && matches!(row.role, super::super::ObjectRole::Permanent(_))))
         }
-        super::super::Duration::WhileSource(reference) => {
+        super::super::Duration::WhileSource(reference)
+        | super::super::Duration::WhileSourceControlled(reference) => {
             validate_object_reference(state, game, reference).is_ok()
         }
         super::super::Duration::WhileSourceRemainsTapped {

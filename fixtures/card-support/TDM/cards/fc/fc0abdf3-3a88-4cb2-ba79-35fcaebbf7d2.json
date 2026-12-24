@@ -5,8 +5,15 @@
   "collector_numbers": [
     "98"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.TDM.wail-of-war",
+    "set.TDM.wail-of-war-return",
+    "set.TDM.wail-of-war-three"
+  ]
 }

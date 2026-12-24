@@ -8,7 +8,9 @@ tags = ["foundation:5", "static", "controller", "power", "toughness"];
 covers = ["109.5", "611.3", "613.1", "613.4"];
 
 state {
-  mana A = { white: 3 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_3 { owner = A; controller = A; zone = battlefield; }
   card "Anthem of Champions" as $first { owner = B; controller = A; zone = battlefield; }
   card "Anthem of Champions" as $second { owner = A; controller = A; zone = battlefield; }
   card "Armored Warhorse" as $friendly { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }

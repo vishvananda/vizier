@@ -316,6 +316,7 @@ fn finish_visit(
             object,
             chooser,
             InitialPlan {
+                lifelink: Vec::new(),
                 mutations,
                 ..InitialPlan::default()
             },

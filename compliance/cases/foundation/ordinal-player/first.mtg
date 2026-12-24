@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.ordinal_player.first";
+case = "An opponent’s first draw leaves both life totals unchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "ordinal-player", "persistence:ordinal-player-first"];
+covers = ["121.1", "121.2", "603.2", "603.3", "119.3"];
+
+state {
+  card oracle "85f20d9d-588a-4b18-8cc3-3796150630ba" as $source { owner = B; zone = battlefield; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 1 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw { owner = A; zone = library; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

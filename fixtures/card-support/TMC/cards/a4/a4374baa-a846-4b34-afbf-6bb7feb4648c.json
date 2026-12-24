@@ -5,8 +5,16 @@
   "collector_numbers": [
     "23"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.death_from_creating_spell",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.TMC.electric-seaweed",
+    "set.TMC.electric-seaweed-attack",
+    "set.TMC.electric-seaweed-attack-partner",
+    "set.TMC.electric-seaweed-tapped"
+  ]
 }

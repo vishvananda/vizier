@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ARB.slave-of-bolas-before";
+case = "Before the end step the creature that Slave of Bolas took is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Slave of Bolas"];
+covers = ["603.7a", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "07190a8b-2a59-45b3-9fbf-505161698a9c" as $card { owner = A; zone = hand; }
+  card oracle "041cc2d0-eb67-484e-8da1-e91ddb2b3f70" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A cast $card targeting $giant;
+  A attack [$giant] at B;
+}

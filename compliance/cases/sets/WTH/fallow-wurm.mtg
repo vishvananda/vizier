@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WTH.fallow-wurm";
+case = "Fallow Wurm stays when a land card is discarded and is sacrificed when the hand holds no land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Fallow Wurm"];
+covers = ["603.6a", "118.12a", "701.9a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7b414f70-a9b1-42c3-9655-6aa520d3b19b" as $card { owner = A; zone = hand; }
+  card oracle "7b414f70-a9b1-42c3-9655-6aa520d3b19b" as $second { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+  A cast $second;
+  A choose for $second choice 0 = false;
+}

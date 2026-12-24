@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.you-see-a-pair-of-goblins";
+case = "You See a Pair of Goblins creates two red Goblins, or gives only the creatures of its controller +2/+0";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "You See a Pair of Goblins"];
+covers = ["700.2", "111.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {  };
+  card oracle "77d016e3-f652-4827-b49a-8044f6d2d45b" as $c1 { owner = A; zone = hand; }
+  card oracle "77d016e3-f652-4827-b49a-8044f6d2d45b" as $c2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 2]; };
+  A cast $c2 choosing { mode_group 1 = [mode 1]; };
+}

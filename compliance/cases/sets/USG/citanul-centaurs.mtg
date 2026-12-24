@@ -8,6 +8,10 @@ tags = ["set:USG", "Citanul Centaurs", "echo", "shroud", "targeting", "illegal"]
 covers = ["115.1a", "115.1c", "702.18a", "702.30a"];
 
 state {
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_3 { owner = B; controller = B; zone = battlefield; }
   card "Swamp" as $black_one { owner = A; controller = A; zone = battlefield; }
   card "Swamp" as $black_two { owner = A; controller = A; zone = battlefield; }
   card "Plains" as $generic { owner = A; controller = A; zone = battlefield; }

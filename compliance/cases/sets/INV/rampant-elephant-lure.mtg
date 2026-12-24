@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.INV.rampant-elephant-lure";
+case = "The targeted Spider may block the Elephant although Lure is on the other attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Rampant Elephant"];
+covers = ["602.2b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, colorless: 1 };
+  mana B = {};
+  card oracle "aaaaf370-6486-4e17-9a93-92e05ebcf29f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $lure targeting $other;
+  A activate $card ability printed 1 targeting $spider;
+  A attack [$card, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card, $second -> $other];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOC.viridescent-bog";
+case = "Viridescent Bog pays one mana and taps for {B}{G}, which pays for what needs those colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Viridescent Bog"];
+covers = ["605.1a", "605.3b", "106.4", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "6bd6d259-1af7-4dff-a79c-48a616d2a36e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $ritual { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ritual;
+  A cast $elf;
+}

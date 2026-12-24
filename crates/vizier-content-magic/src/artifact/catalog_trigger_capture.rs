@@ -18,6 +18,7 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
         | TriggerCapture::ActivePlayerUntappedLandsAtTurnStart
         | TriggerCapture::DamagedBySourceThisTurnDied
         | TriggerCapture::LifeLost
+        | TriggerCapture::LifeGained
         | TriggerCapture::DefendingPlayer
         | TriggerCapture::GiftRecipient
         | TriggerCapture::PriorSpellsCastThisTurn
@@ -31,7 +32,12 @@ pub(super) fn encode(encoder: &mut Encoder, capture: &TriggerCapture) {
         | TriggerCapture::DamageRecipientObject
         | TriggerCapture::StepAttachedObject
         | TriggerCapture::BattlefieldEntryActor
+        | TriggerCapture::DrawingPlayer
+        | TriggerCapture::BattlefieldEntryController
+        | TriggerCapture::DiscardingPlayer
         | TriggerCapture::SpellCaster
+        | TriggerCapture::EventMembers
+        | TriggerCapture::BlockPairMembers
         | TriggerCapture::AttackingPlayer => {}
     }
 }
@@ -56,6 +62,12 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<TriggerCapture, Artifa
         25 => Ok(crate::TriggerCapture::StepAttachedObject),
         26 => Ok(crate::TriggerCapture::BattlefieldEntryActor),
         27 => Ok(crate::TriggerCapture::SpellCaster),
+        28 => Ok(crate::TriggerCapture::DrawingPlayer),
+        29 => Ok(crate::TriggerCapture::BattlefieldEntryController),
+        30 => Ok(crate::TriggerCapture::LifeGained),
+        31 => Ok(crate::TriggerCapture::DiscardingPlayer),
+        33 => Ok(crate::TriggerCapture::EventMembers),
+        34 => Ok(crate::TriggerCapture::BlockPairMembers),
         20 => Ok(crate::TriggerCapture::ReplicatePayments(
             crate::ReplicateCost::Energy(decoder.u16()?),
         )),
@@ -103,6 +115,12 @@ pub(super) mod tests {
             (TriggerCapture::StepAttachedObject, vec![25]),
             (TriggerCapture::BattlefieldEntryActor, vec![26]),
             (TriggerCapture::SpellCaster, vec![27]),
+            (TriggerCapture::DrawingPlayer, vec![28]),
+            (TriggerCapture::BattlefieldEntryController, vec![29]),
+            (TriggerCapture::LifeGained, vec![30]),
+            (TriggerCapture::DiscardingPlayer, vec![31]),
+            (TriggerCapture::EventMembers, vec![33]),
+            (TriggerCapture::BlockPairMembers, vec![34]),
         ] {
             let mut encoder = Encoder::default();
             encode(&mut encoder, &capture);
@@ -110,7 +128,14 @@ pub(super) mod tests {
             assert_eq!(bytes, expected);
             assert_eq!(decode(&mut Decoder::new(&bytes).unwrap()).unwrap(), capture);
         }
-        for bytes in [&[255][..], &[20, 3][..], &[11, 7][..]] {
+        for bytes in [
+            &[0][..],
+            &[32][..],
+            &[35][..],
+            &[255][..],
+            &[20, 3][..],
+            &[11, 7][..],
+        ] {
             assert!(decode(&mut Decoder::new(bytes).unwrap()).is_err());
         }
     }

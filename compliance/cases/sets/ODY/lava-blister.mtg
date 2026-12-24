@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ODY.lava-blister";
+case = "The controller of the land takes six damage to keep it against one Lava Blister and lets the other Lava Blister destroy a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Lava Blister"];
+covers = ["118.12a", "701.8a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "3260bede-d78d-41a6-8fe1-95ce14a2ba8c" as $one { owner = A; zone = hand; }
+  card oracle "3260bede-d78d-41a6-8fe1-95ce14a2ba8c" as $two { owner = A; zone = hand; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $kept { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $lost { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $basic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one targeting $kept;
+  B choose for $one choice 0 = true;
+  A cast $two targeting $lost;
+  B choose for $two choice 0 = false;
+}

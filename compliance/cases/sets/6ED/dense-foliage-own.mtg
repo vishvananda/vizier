@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.6ED.dense-foliage-own";
+case = "A spell cannot target a creature of its controller under Dense Foliage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Dense Foliage"];
+covers = ["601.2c", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "fb1369aa-25a2-4e2a-9cbe-6cfe7e238b1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195f4bda-a5b9-4ac7-aa32-9ae5e5b0d374" as $maw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $maw ability printed 2 targeting $theirs;
+  A cast $bolt targeting $mine;
+}

@@ -115,7 +115,7 @@ fn validate_source_cost_grant(
         || s.controller != crate::StaticControllerScope::Any
         || s.tapped.is_some()
         || s.source_tapped.is_some()
-        || s.with_counter.is_some()
+        || s.object_filter.is_some()
         || s.attacking
         || s.blocking
     {
@@ -145,20 +145,6 @@ pub(super) fn render_source_cost_grant(
         tokens.push(RulesTextToken::Text(" (Exile a creature card from your graveyard and pay its mana cost: Put a number of +1/+1 counters equal to that card's power on target creature. Scavenge only as a sorcery.)".to_owned()));
     }
     Ok(Some(tokens))
-}
-
-/// Whether a linked static contribution is the supported source-mana-cost
-/// Scavenge grant, as proven by its typed selector and activation program.
-#[must_use]
-pub fn is_source_cost_scavenge_grant(
-    catalog: &DefinitionCatalog,
-    contribution: &crate::StaticContribution,
-    granted: &AbilityDefinition,
-) -> bool {
-    matches!(
-        validate_source_cost_grant(catalog, contribution, granted),
-        Ok(Some(_))
-    )
 }
 
 fn source_power_program(program: &Program) -> bool {

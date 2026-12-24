@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EVE.clout-of-the-dominus-shroud-partner";
+case = "The enchanted red creature has no shroud and can be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Clout of the Dominus"];
+covers = ["702.18a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1 };
+  mana B = {};
+  card oracle "6e412163-a93a-4738-a8f0-a4d27c960360" as $card { owner = A; zone = hand; }
+  card oracle "6e412163-a93a-4738-a8f0-a4d27c960360" as $second { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $blue;
+  A cast $second targeting $red;
+  A cast $growth targeting $red;
+}

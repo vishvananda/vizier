@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZNR.silundi-vision-isle-early";
+case = "Silundi Isle cannot pay on the turn it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Silundi Vision // Silundi Isle"];
+covers = ["614.1c", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b0182ca0-f353-4012-9121-6f4ac9f7a046" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A play $card face back;
+  A cast $mists;
+}

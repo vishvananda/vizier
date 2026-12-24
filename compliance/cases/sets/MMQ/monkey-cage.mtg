@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MMQ.monkey-cage";
+case = "A noncreature artifact does nothing; the creature of the opponent with mana value 4 sacrifices the Cage and gives its controller four 2/2 green Monkeys";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Monkey Cage"];
+covers = ["603.2", "603.6a", "111.2", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "33a11c01-89a6-446b-84da-e48fd1f27446" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $stone { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $stone;
+  B cast $giant;
+}

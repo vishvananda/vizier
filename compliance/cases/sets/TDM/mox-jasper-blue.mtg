@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.mox-jasper-blue";
+case = "Mox Jasper makes blue mana while its controller controls a Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Mox Jasper"];
+covers = ["605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5fca77c-377f-41b4-a9e9-e91a89d351cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5666c68-059d-4e32-9b04-548b3058430d" as $men { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $men;
+}

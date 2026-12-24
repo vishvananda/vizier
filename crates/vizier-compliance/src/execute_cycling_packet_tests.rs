@@ -62,8 +62,11 @@ pub(super) fn cycling_requires_hand_control_and_colored_payment(
         SPARK.split("actions {").next().unwrap()
     );
     assert_eq!(execute(&source, &pack).report.category, CaseCategory::Legal);
+    // Islands give no red mana.
+    let no_red = source.replace("card \"Mountain\"", "card \"Island\"");
+    assert_ne!(no_red, source);
     for invalid in [
-        source.replace("red: 5", "colorless: 5"),
+        no_red,
         source.replace(
             "as $cycler { owner = A; controller = A; zone = hand; }",
             "as $cycler { owner = A; controller = A; zone = graveyard; }",
@@ -88,11 +91,19 @@ pub(super) fn cycling_requires_hand_control_and_colored_payment(
         "{}actions {{ A activate $cycler ability printed 2; }}",
         suns.split("actions {").next().unwrap()
     );
-    for (mana, category) in [
-        ("colorless: 2", CaseCategory::Illegal),
-        ("colorless: 3", CaseCategory::Legal),
-    ] {
-        let variant = source.replace("red: 2, colorless: 4", mana);
+    // Cycling costs three: keep two Wastes, then three.
+    for (lands, category) in [(2, CaseCategory::Illegal), (3, CaseCategory::Legal)] {
+        let variant = source
+            .lines()
+            .filter(|line| !line.contains("card \"Mountain\""))
+            .filter(|line| {
+                line.split_once("as $a_wastes_")
+                    .and_then(|(_, rest)| rest.split_whitespace().next()?.parse::<usize>().ok())
+                    .is_none_or(|index| index <= lands)
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_ne!(variant, source);
         let result = execute(&variant, &pack);
         assert_eq!(result.report.category, category);
         assert_eq!(result.report.outcomes.len(), 1);

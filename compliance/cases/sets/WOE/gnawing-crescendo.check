@@ -1,0 +1,13 @@
+legal;
+$kept.power = 4;
+$kept.toughness = 2;
+$enemy.power = 6;
+$first.zone = A.graveyard;
+$third.zone = A.graveyard;
+$enemy2.zone = B.graveyard;
+battlefield.objects = [$kept, $enemy, $created_token_1];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Rat"];
+stack.objects = [];

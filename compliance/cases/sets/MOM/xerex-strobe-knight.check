@@ -1,0 +1,10 @@
+legal;
+$card.tapped = false;
+$card.damage = 1;
+$sprite.zone = B.graveyard;
+$created_token_1.tapped = false;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [white, blue];
+$created_token_1.subtypes = ["Knight"];
+B.life = 18;

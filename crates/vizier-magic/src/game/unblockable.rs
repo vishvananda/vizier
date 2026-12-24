@@ -1,5 +1,8 @@
+use super::evaluator::{PredicateInput, predicate_holds};
 use super::query::RulesQuery;
-use vizier_content_magic::ProgramId;
+use vizier_content_magic::{
+    BlockOperand, ProgramId, StaticOperation, StaticRestriction, decode_static_operation,
+};
 use vizier_core::{ObjectId, PlayerId};
 
 use crate::state::{
@@ -12,6 +15,15 @@ pub(super) const CANT_BE_BLOCKED: RuleTag = RuleTag(41);
 /// can't be prevented", so each of the three read as the others.
 pub(super) const CANT_BE_BLOCKED_BY_WALLS: RuleTag = RuleTag(60);
 pub(super) const CAN_ATTACK_AS_THOUGH_NO_DEFENDER: RuleTag = RuleTag(56);
+/// A block prohibition over described blockers. The effect's program is the
+/// contribution that holds the filter.
+pub(super) const CANT_BE_BLOCKED_BY_DESCRIBED: RuleTag = RuleTag(120_007);
+/// A restriction of one object for a duration (rule 611.2a). The effect's
+/// program is the contribution that states the restriction.
+pub(super) const TIMED_OBJECT_RULE: RuleTag = RuleTag(611_003);
+/// "Creatures that match block this creature this turn if able", on the
+/// captured attacker (rule 509.1c).
+pub(super) const TIMED_BLOCK_REQUIREMENT: RuleTag = RuleTag(120_008);
 
 pub(super) fn effect<'a>(
     engine: impl Into<RulesQuery<'a>>,
@@ -28,7 +40,7 @@ pub(super) fn effect<'a>(
         controller,
         program,
         target,
-        CANT_BE_BLOCKED,
+        (RuleQueryKind::Restriction, CANT_BE_BLOCKED),
     )
 }
 
@@ -39,7 +51,7 @@ fn targeted_restriction_effect<'a>(
     controller: PlayerId,
     program: ProgramId,
     target: ObjectId,
-    query: RuleTag,
+    (kind, query): (RuleQueryKind, RuleTag),
 ) -> MagicEventKind {
     let engine = engine.into();
     MagicEventKind::EffectCreated(EffectState {
@@ -56,7 +68,7 @@ fn targeted_restriction_effect<'a>(
         }),
         program,
         kind: EffectKind::Query(RuleQueryEffect {
-            kind: RuleQueryKind::Restriction,
+            kind,
             query,
             predicate: None,
             priority: 0,
@@ -85,7 +97,7 @@ pub(super) fn cant_be_blocked_by_walls_effect<'a>(
         controller,
         program,
         target,
-        CANT_BE_BLOCKED_BY_WALLS,
+        (RuleQueryKind::Restriction, CANT_BE_BLOCKED_BY_WALLS),
     )
 }
 
@@ -112,7 +124,7 @@ pub(super) fn defender_exception_effect<'a>(
         controller,
         program,
         target,
-        CAN_ATTACK_AS_THOUGH_NO_DEFENDER,
+        (RuleQueryKind::Restriction, CAN_ATTACK_AS_THOUGH_NO_DEFENDER),
     )
 }
 
@@ -122,4 +134,170 @@ pub(super) fn can_attack_as_though_no_defender<'a>(
 ) -> bool {
     let engine = engine.into();
     super::rule_query_effect::restricts_object(engine, CAN_ATTACK_AS_THOUGH_NO_DEFENDER, attacker)
+}
+
+pub(super) fn described_blockers_effect<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    effect_id: EffectId,
+    source_object: &ObjectReference,
+    controller: PlayerId,
+    contribution: ProgramId,
+    target: ObjectId,
+) -> MagicEventKind {
+    targeted_restriction_effect(
+        engine,
+        effect_id,
+        source_object,
+        controller,
+        contribution,
+        target,
+        (RuleQueryKind::Restriction, CANT_BE_BLOCKED_BY_DESCRIBED),
+    )
+}
+
+pub(super) fn timed_rule_effect<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    effect_id: EffectId,
+    source_object: &ObjectReference,
+    controller: PlayerId,
+    contribution: ProgramId,
+    target: ObjectId,
+) -> MagicEventKind {
+    targeted_restriction_effect(
+        engine,
+        effect_id,
+        source_object,
+        controller,
+        contribution,
+        target,
+        (RuleQueryKind::Restriction, TIMED_OBJECT_RULE),
+    )
+}
+
+pub(super) fn timed_block_requirement_effect<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    effect_id: EffectId,
+    source_object: &ObjectReference,
+    controller: PlayerId,
+    contribution: ProgramId,
+    target: ObjectId,
+) -> MagicEventKind {
+    targeted_restriction_effect(
+        engine,
+        effect_id,
+        source_object,
+        controller,
+        contribution,
+        target,
+        (RuleQueryKind::Requirement, TIMED_BLOCK_REQUIREMENT),
+    )
+}
+
+/// The restrictions that resolved effects put on `object` now. One pass over
+/// the live effects; each timed rule decodes its own small program.
+pub(super) fn timed_object_rules<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+) -> Vec<StaticRestriction> {
+    let engine = engine.into();
+    engine
+        .effects()
+        .filter(|(_, effect)| {
+            matches!(&effect.kind, EffectKind::Query(value)
+                if value.kind == RuleQueryKind::Restriction && value.query == TIMED_OBJECT_RULE)
+                && effect.captured.first()
+                    == Some(&TypedValue::Object(ObjectReference::Live(object)))
+                && engine.duration_active(&effect.duration)
+        })
+        .filter_map(|(_, effect)| {
+            let program = engine.pack.catalog().program(effect.program)?;
+            vizier_content_magic::decode_timed_object_rule(program).map(|(_, rule)| rule)
+        })
+        .collect()
+}
+
+/// Whether an active prohibition on `attacker` covers this blocker (rule
+/// 509.1b). The blocker's characteristics are read now. Each effect visits
+/// each atom of its filter once, and the catalog bounds the atoms.
+pub(super) fn described_blockers_prohibit<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    blocker: ObjectId,
+    attacker: ObjectId,
+) -> bool {
+    let engine = engine.into();
+    engine.effects().any(|(_, effect)| {
+        matches!(&effect.kind, EffectKind::Query(value)
+            if value.kind == RuleQueryKind::Restriction
+                && value.query == CANT_BE_BLOCKED_BY_DESCRIBED)
+            && effect.captured.first() == Some(&TypedValue::Object(ObjectReference::Live(attacker)))
+            && engine.duration_active(&effect.duration)
+            && covers(engine, effect.program, blocker)
+    })
+}
+
+/// A contribution that cannot be read forbids the block.
+fn covers(engine: RulesQuery<'_>, contribution: ProgramId, blocker: ObjectId) -> bool {
+    let operation = engine
+        .pack
+        .catalog()
+        .program(contribution)
+        .and_then(|program| decode_static_operation(program).ok());
+    let Some(StaticOperation::CantBeBlockedByObjects {
+        blockers, words, ..
+    }) = operation
+    else {
+        return true;
+    };
+    !allows_blocker(engine, &blockers, &words, blocker)
+}
+
+/// Whether `blocker` does not satisfy the predicate of a block prohibition
+/// (rule 509.1b). A predicate that cannot be read forbids the block.
+pub(super) fn allows_blocker(
+    engine: RulesQuery<'_>,
+    blockers: &vizier_rules::ObjectPredicate,
+    words: &[String],
+    blocker: ObjectId,
+) -> bool {
+    let inputs = words
+        .iter()
+        .map(|word| PredicateInput::SubtypeName(word))
+        .collect::<Vec<_>>();
+    satisfies_none(engine, blockers, &inputs, blocker)
+}
+
+/// [`allows_blocker`] for a rule of a static ability, whose inputs the
+/// source of the rule gave. The tested object is the other side of the pair
+/// from the one that the rule binds.
+pub(super) fn allows_other(
+    engine: RulesQuery<'_>,
+    predicate: &vizier_rules::ObjectPredicate,
+    operands: &[BlockOperand],
+    other: ObjectId,
+) -> bool {
+    let inputs = operands
+        .iter()
+        .map(|operand| match operand {
+            BlockOperand::Word(word) => PredicateInput::SubtypeName(word),
+            BlockOperand::Player(player) => PredicateInput::Player(*player),
+            BlockOperand::Number(number) => PredicateInput::Int(*number),
+        })
+        .collect::<Vec<_>>();
+    satisfies_none(engine, predicate, &inputs, other)
+}
+
+fn satisfies_none(
+    engine: RulesQuery<'_>,
+    predicate: &vizier_rules::ObjectPredicate,
+    inputs: &[PredicateInput<'_>],
+    object: ObjectId,
+) -> bool {
+    !predicate_holds(
+        &engine,
+        &ObjectReference::Live(object),
+        predicate,
+        inputs,
+        &[],
+    )
+    .unwrap_or(true)
 }

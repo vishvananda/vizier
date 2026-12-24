@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C13.divinity-of-pride";
+case = "Divinity of Pride flies, gains life with its damage, and gets plus four at 25 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Divinity of Pride"];
+covers = ["702.9b", "702.15b", "611.3a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 21; }
+  player B { life = 20; }
+  card oracle "2c91c236-34d7-4454-a55a-784db7f68bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $widow { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$widow -> $card];
+}

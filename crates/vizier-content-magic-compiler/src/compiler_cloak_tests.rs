@@ -16,14 +16,9 @@ fn cloak_lowers_to_distinct_action_and_grants_ward_only_to_hidden_profile() {
     for (text, kind) in [
         ("Cloak the top card of your library.", "Sorcery"),
         ("{T}: Cloak a card from your hand.", "Artifact"),
+        ("{T}: Cloak the top card of your library.", "Artifact"),
     ] {
         let card = compile_oracle_fixture(&source(text, kind), &base).expect("cloak compiles");
-        assert_eq!(card.abilities[0].mechanic_id, "cloak");
-        assert!(
-            card.abilities
-                .iter()
-                .any(|ability| ability.mechanic_id == "cloak.ward")
-        );
         let ruleset = ruleset_for_cards(&base, std::slice::from_ref(&card)).unwrap();
         let catalog = build_catalog(vec![card], &ruleset).unwrap();
         assert_eq!(

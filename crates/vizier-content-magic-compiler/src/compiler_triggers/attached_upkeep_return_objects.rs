@@ -1,11 +1,14 @@
 //! Return an enchanted creature and its attached Auras at upkeep.
 
+#[cfg(test)]
+use crate::AbilityAst;
 use crate::{
-    AbilityAst, AbilityKind, AbilitySpec, EffectSpec, TriggerControllerScope, TriggerEventKind,
-    TriggerStep, TriggerSubject,
+    AbilityKind, AbilitySpec, EffectSpec, TriggerControllerScope, TriggerEventKind, TriggerStep,
+    TriggerSubject,
 };
 use vizier_rules::Program;
 
+#[cfg(test)]
 pub(crate) fn return_host_and_auras() -> (AbilityAst, &'static str, &'static str) {
     let mut trigger = crate::ability_spec::step_trigger_spec(
         TriggerStep::Upkeep,
@@ -89,6 +92,15 @@ pub(crate) mod tests {
         let compiled =
             crate::compile_oracle_fixture(&source, &crate::default_ruleset().expect("ruleset"))
                 .expect("generic upkeep Aura return compiles");
+        assert_eq!(
+            compiled
+                .abilities
+                .iter()
+                .find(|a| a.spec.trigger.is_some())
+                .unwrap()
+                .program,
+            vizier_content_magic::attached_upkeep_object_return::program()
+        );
         let evidence = crate::draft_evidence(&[compiled]).expect("evidence");
         let artifact =
             crate::compile_oracle_fixture_artifact(&source, &evidence).expect("cardpack");
@@ -107,6 +119,9 @@ pub(crate) mod tests {
                 .iter_mut()
                 .find(|ability| ability.kind == crate::AbilityKind::Triggered)
                 .unwrap();
+            // Also exercise the semantic renderer independently of the
+            // attributed display, which retains the printed words.
+            ability.display = None;
             if exclude_source {
                 ability.trigger.as_mut().unwrap().exclude_source = true;
             } else {

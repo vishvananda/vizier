@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DKA.avacyn-s-collar";
+case = "The creature with Avacyn's Collar gets plus one power and does not tap to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Avacyn's Collar"];
+covers = ["702.6a", "613.4c", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "842e3835-fff3-4684-bfd1-e7064a1fd2e6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $cadet;
+  A attack [$cadet] at B;
+}

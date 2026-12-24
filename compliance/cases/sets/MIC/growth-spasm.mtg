@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIC.growth-spasm";
+case = "Growth Spasm puts a basic land onto the battlefield tapped and creates a 0/1 colorless Eldrazi Spawn creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Growth Spasm"];
+covers = ["701.23a", "111.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6c022656-2b97-46c5-8f7b-72a71996457a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $nonbasic;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $land;
+}

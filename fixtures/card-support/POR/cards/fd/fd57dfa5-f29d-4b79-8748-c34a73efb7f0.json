@@ -6,7 +6,16 @@
     "48"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.POR.command-of-unsummoning",
+    "set.POR.command-of-unsummoning-attacked",
+    "set.POR.command-of-unsummoning-early",
+    "set.POR.command-of-unsummoning-late",
+    "set.POR.command-of-unsummoning-one",
+    "set.POR.command-of-unsummoning-unattacked"
+  ]
 }

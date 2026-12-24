@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.WOE.kellan-the-fae-blooded";
+case = "Birthright Boon finds an Equipment, and Kellan cast from exile gives only its other creatures +1/+0 for each Aura and Equipment on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Kellan, the Fae-Blooded // Birthright Boon"];
+covers = ["715.3d", "701.23a", "613.4c", "301.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "10c48d19-d91f-4674-b186-477acaf08e5a" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $rest; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = $sword;
+  A cast $card;
+  A cast $sword;
+  A activate $sword ability printed 2 targeting $card;
+  A cast $aura targeting $card;
+  A activate $other ability printed 2 targeting $mine;
+}

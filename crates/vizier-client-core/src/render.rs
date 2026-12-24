@@ -524,6 +524,20 @@ fn render_target(value: &mtg::ViewerTarget) -> Result<RenderTarget, RenderError>
     }
 }
 
+fn render_attack_defender(value: &mtg::AttackDefender) -> Result<RenderTarget, RenderError> {
+    use mtg::attack_defender::Kind;
+    match value.kind.as_ref().ok_or(RenderError::MissingTargetKind)? {
+        Kind::Player(player) => Ok(RenderTarget {
+            kind: "player".to_owned(),
+            value: u64::from(player.value),
+        }),
+        Kind::Planeswalker(handle) => Ok(RenderTarget {
+            kind: "object".to_owned(),
+            value: handle.value,
+        }),
+    }
+}
+
 fn render_combat(value: &mtg::VisibleCombat) -> Result<RenderCombat, RenderError> {
     Ok(RenderCombat {
         id: value
@@ -999,6 +1013,7 @@ fn render_payment(value: &mtg::ManaPaymentRequest) -> Result<RenderPayment, Rend
         assist_maximum: value.assist_maximum,
         phyrexian_life_available: value.phyrexian_life_available,
         kicker_available: value.kicker_available,
+        second_kicker_available: value.second_kicker_available,
         replicate_available: value.replicate_available.clone(),
         bargain_available: value.bargain_available,
         teamwork_available: value.teamwork_available,
@@ -1139,7 +1154,8 @@ fn render_preview(
     value: &mtg::ActionPreview,
 ) -> Result<crate::model::RenderActionPreview, RenderError> {
     use crate::model::{
-        RenderActionPreview, RenderAttackOption, RenderBlockGroup, RenderBlockOption,
+        RenderActionPreview, RenderAttackDemand, RenderAttackLimit, RenderAttackOption,
+        RenderBlockGroup, RenderBlockOption,
     };
     Ok(RenderActionPreview {
         variables: render_variable_ranges(&mtg::VariableSelectionRequest {
@@ -1158,6 +1174,32 @@ fn render_preview(
                 defender: a.defender,
                 required: a.required,
                 blockers: a.blockers.clone(),
+                requirement_count: a.requirement_count,
+                other_requirement_count: a.other_requirement_count,
+            })
+            .collect(),
+        attack_limits: value
+            .attack_limits
+            .iter()
+            .map(|limit| {
+                Ok(RenderAttackLimit {
+                    defender: limit
+                        .defender
+                        .as_ref()
+                        .map(render_attack_defender)
+                        .transpose()?,
+                    most: limit.most,
+                })
+            })
+            .collect::<Result<_, RenderError>>()?,
+        block_limit: value.block_limit,
+        attack_requirement_count: value.attack_requirement_count,
+        attack_demands: value
+            .attack_demands
+            .iter()
+            .map(|demand| RenderAttackDemand {
+                defender: demand.defender.as_ref().map(|player| player.value),
+                count: demand.count,
             })
             .collect(),
         blocks: value

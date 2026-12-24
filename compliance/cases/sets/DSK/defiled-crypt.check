@@ -1,0 +1,11 @@
+legal;
+$mine.zone = A.hand;
+$rest.zone = exile;
+$foreign.zone = exile;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Horror"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.delayed_created.activated_source_left_before_resolution";
+case = "In the Trenches exiles nothing when it is destroyed with its ability on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "linked-exile", "zone-change", "persistence:delayed-created-activated-source-left-before-resolution"];
+covers = ["610.3a"];
+
+state {
+  mana A = { white: 3, colorless: 5 };
+  card oracle "1612a08f-fc1f-45cf-ae03-5f021a46869d" as $trenches { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $trenches ability printed 2 targeting $giant hold;
+  checkpoint;
+  A pass priority;
+  B cast $naturalize targeting $trenches;
+  A pass priority; B pass priority;
+}

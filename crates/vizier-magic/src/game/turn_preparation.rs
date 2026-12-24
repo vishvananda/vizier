@@ -123,36 +123,44 @@ impl MagicEngine {
         &self,
         advance: &mut PreparedTurnAdvance,
         player: PlayerId,
-    ) -> Result<(bool, Vec<super::turn::LiveStaticRestriction>), EngineFault> {
+        skips_untap: bool,
+    ) -> Result<(bool, super::turn::LiveStaticRestrictions), EngineFault> {
         use vizier_content_magic::StaticRestriction;
 
         let query =
             super::turn_queries::UntapQuery::new(self, advance.query_state.as_deref()).rules;
         let restrictions = query.live_static_restrictions()?;
-        if restrictions
-            .iter()
-            .any(|restriction| restriction.restriction == StaticRestriction::PlayersSkipUntapSteps)
+        // A skipped untap step has no phasing and no untap (CR 500.11).
+        if skips_untap
+            || restrictions.iter().any(|restriction| {
+                restriction.restriction == StaticRestriction::PlayersSkipUntapSteps
+            })
         {
             return Ok((true, restrictions));
         }
         // The turn and its untap step have survived replacement. Resolve
         // deadlines against the current controllers before phasing begins.
-        let expiring = query
-            .effects()
-            .filter_map(|(effect, value)| {
-                let Duration::UntilControllerUntap(crate::state::ObjectReference::Live(object)) =
-                    value.duration
-                else {
-                    return None;
-                };
-                (value.flow == Some(query.active_flow_id())
-                    && query.controller(object) == Some(player))
-                .then(|| MagicEventKind::EffectRemoved {
-                    effect,
-                    before: value.clone(),
+        let expiring = if query.magic_state().effects().is_empty() {
+            Vec::new()
+        } else {
+            query
+                .effects()
+                .filter_map(|(effect, value)| {
+                    let Duration::UntilControllerUntap(crate::state::ObjectReference::Live(
+                        object,
+                    )) = value.duration
+                    else {
+                        return None;
+                    };
+                    (value.flow == Some(query.active_flow_id())
+                        && query.controller(object) == Some(player))
+                    .then(|| MagicEventKind::EffectRemoved {
+                        effect,
+                        before: value.clone(),
+                    })
                 })
-            })
-            .collect::<Vec<_>>();
+                .collect::<Vec<_>>()
+        };
         let expired = !expiring.is_empty();
         self.preview_untap_prefix(advance, &expiring, RuleTag(25))?;
         advance.untap_expirations = expiring;
@@ -228,6 +236,12 @@ impl MagicEngine {
                     player,
                     created_during,
                 }
+                | Duration::DuringNextTurn {
+                    game,
+                    flow,
+                    player,
+                    created_during,
+                }
                 | Duration::UntilNextStep {
                     game,
                     flow,
@@ -292,6 +306,7 @@ impl MagicEngine {
                 tapped_by: None,
             });
         }
+        super::copy_effect::end_layers(state, &mut events, 0);
         Ok(events)
     }
 }

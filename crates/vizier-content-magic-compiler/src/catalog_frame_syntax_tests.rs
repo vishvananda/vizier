@@ -221,7 +221,9 @@ fn supported_corpus_binds_frames_without_changing_runtime_catalog() {
         )
         .collect::<Vec<_>>();
     let diagram_count = diagrams.len();
-    let mut cards = input.clone();
+    // An emblem template is no source of its own: its creator holds it.
+    let mut cards =
+        crate::compiler_emblem::with_dependencies(input.clone(), &base_ruleset, None).unwrap();
     cards.extend(diagrams);
     let ability_count = cards
         .iter()

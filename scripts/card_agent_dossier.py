@@ -163,7 +163,7 @@ def assignment(job: dict) -> dict:
 def representation_facts(root: Path, terms: list[str]) -> list[str]:
     facts = []
     cost_owner = (
-        root / "crates/vizier-content-magic-compiler/src/compiler_oracle_grammar_activation_costs.rs"
+        root / "crates/vizier-content-magic-compiler/src/oracle_node/activation.rs"
     )
     cost_source = cost_owner.read_text(encoding="utf-8") if cost_owner.is_file() else ""
     if {"activated", "sacrifice"}.issubset(terms) and all(
@@ -171,15 +171,16 @@ def representation_facts(root: Path, terms: list[str]) -> list[str]:
         for token in (
             "ir::CostPart::Sacrifice",
             "ir::ObjectSet::One(ir::ObjectRef::Source)",
-            "activation.source_disposition = ActivationSourceDisposition::Sacrifice",
+            "dispose(activation, ActivationSourceDisposition::Sacrifice)",
+            "std::mem::replace(&mut activation.source_disposition, disposition)",
         )
     ):
         facts.append(
-            "compiler_oracle_grammar_activation_costs.rs already lowers the Oracle Grammar "
+            "oracle_node/activation.rs already lowers the Oracle Grammar "
             "cost for 'Sacrifice this <type>' "
-            "as source_disposition: ActivationSourceDisposition::Sacrifice. "
-            "AdditionalCostSpec::Sacrifice instead asks for a matching permanent; "
-            "it does not require sacrificing the ability's source. Inspect the complete "
+            "as ActivationSourceDisposition::Sacrifice. "
+            "AdditionalCostSpec::Sacrifice asks for a matching permanent. "
+            "The chosen permanent can differ from the source. Inspect the complete "
             "effect and existing tests before classifying the missing capability."
         )
     if "creatures" in terms and any(

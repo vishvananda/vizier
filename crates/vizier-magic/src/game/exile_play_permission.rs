@@ -1,15 +1,73 @@
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::PlayZone;
 
 use super::MagicEngine;
-use crate::state::{EffectKind, ObjectReference, ObjectRole, RuleQueryKind, TypedValue, ZoneKind};
+use crate::state::{
+    EffectKind, ObjectReference, ObjectRole, RuleQueryKind, StackChoices, TypedValue, ZoneKind,
+};
 
-/// Whether an exact exiled card incarnation may be played by `player`.
+/// Whether an exact exiled card incarnation may be played by `player`, or a
+/// card in the player's graveyard that a resolution named.
 ///
 /// Each permission captures the object immediately before its move to exile.
 /// Only that move's direct successor qualifies; later objects in the same
 /// physical lineage do not regain an expired permission.
 pub(super) fn allows(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
-    allows_for(engine, player, object, true)
+    allows_for(engine, player, object, Use::Cast(Faces::Some))
+}
+
+/// `allows` for a cast of one announced face, which a filtered grant can
+/// leave out.
+pub(super) fn allows_face(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    allows_for(engine, player, object, Use::Cast(Faces::Announced { back }))
+}
+
+/// Whether an offer of this face is kept back: a grant names the card, and
+/// neither it nor another permission lets this face be cast.
+pub(super) fn withholds_face(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    engine
+        .rules_query()
+        .object(object)
+        .is_some_and(|card| card.location == engine.location(ZoneKind::Exile, None))
+        && super::play_grant::names(engine, player, object)
+        && !super::play_grant::may_cast(engine, player, object, back)
+        && !allows_for(engine, player, object, Use::Cast(Faces::Ungranted))
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Faces {
+    /// Some spell face of the card, at a cost that a grant does not waive.
+    Some,
+    Announced {
+        back: bool,
+    },
+    /// Only the permissions that no resolution gave.
+    Ungranted,
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Use {
+    Land,
+    Cast(Faces),
+}
+
+/// Whether the static permissions for this card in exile allow a cast of the
+/// face.
+fn permission_allows(engine: &MagicEngine, player: PlayerId, object: ObjectId, back: bool) -> bool {
+    super::play_permission::announced_face(engine, object, back).is_some_and(|face| {
+        super::play_permission::cast_grants(engine, player, object, face, &StackChoices::default())
+            .allows_one()
+    })
 }
 
 /// Land plays cannot use a cast-only airbend permission.
@@ -22,19 +80,57 @@ pub(super) fn land_origin_allowed(
         || super::graveyard_land_play::allows(engine, player, object)
         || super::mayhem::can_play(engine, object, player)
         || super::warp::graveyard_allowed(engine, object, player)
-        || allows_for(engine, player, object, false)
+        || allows_for(engine, player, object, Use::Land)
         || super::library_top_permission::can_play_land(engine, player, object)
 }
 
-fn allows_for(engine: &MagicEngine, player: PlayerId, object: ObjectId, casting: bool) -> bool {
+fn allows_for(engine: &MagicEngine, player: PlayerId, object: ObjectId, used: Use) -> bool {
+    allows_by(engine, player, object, used, true)
+}
+
+/// Whether something other than a permission for an exile record lets
+/// `player` cast the card. Such a cast uses no permission of that record.
+pub(super) fn allows_unrecorded(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    let used = Use::Cast(Faces::Announced { back });
+    allows_by(engine, player, object, used, false)
+}
+
+fn allows_by(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    used: Use,
+    recorded: bool,
+) -> bool {
     let query = engine.rules_query();
     let Some(card) = query.object(object) else {
         return false;
     };
-    if card.location != query.location(ZoneKind::Exile, None)
-        || !matches!(card.role, ObjectRole::ZoneCard)
-    {
+    if !matches!(card.role, ObjectRole::ZoneCard) {
         return false;
+    }
+    let exiled = card.location == query.location(ZoneKind::Exile, None);
+    if !exiled && card.location != query.location(ZoneKind::Graveyard, Some(player)) {
+        return false;
+    }
+    let casting = matches!(used, Use::Cast(_));
+    // A grant names players, who need not own the card.
+    let granted = match used {
+        Use::Land => super::play_grant::may_play_land(engine, player, object),
+        Use::Cast(Faces::Some) => super::play_grant::may_cast_paid(engine, player, object),
+        Use::Cast(Faces::Announced { back }) => {
+            super::play_grant::may_cast(engine, player, object, back)
+        }
+        Use::Cast(Faces::Ungranted) => false,
+    };
+    // Every other permission here is for a card in exile.
+    if granted || !exiled {
+        return granted;
     }
     if casting
         && super::resolution_evaluation::draw_cast::normal_play(engine)
@@ -61,10 +157,28 @@ fn allows_for(engine: &MagicEngine, player: PlayerId, object: ObjectId, casting:
                         .any(|designation| designation.kind == crate::state::PREPARED_DESIGNATION)
             });
     }
+    // A permission for an exile record names cards of any owner.
+    let through_record = recorded && super::play_permission::records(engine, player, object);
+    if through_record {
+        let permitted = match used {
+            Use::Land => super::play_permission::land(engine, player, object, PlayZone::Exile),
+            Use::Cast(faces) => {
+                let back = matches!(faces, Faces::Announced { back: true });
+                permission_allows(engine, player, object, back)
+            }
+        };
+        if permitted {
+            return true;
+        }
+    }
     if query.owner(object) != Some(player) {
         return false;
     }
     if super::plot::can_cast(engine, player, object) {
+        return true;
+    }
+    // A record's permission was read above. What is left is the card's own.
+    if casting && !through_record && permission_allows(engine, player, object, false) {
         return true;
     }
     if super::adventure_layout::exiled_main_face_is_castable(query, object) {

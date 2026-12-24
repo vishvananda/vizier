@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$basic.zone = battlefield;
+$basic.tapped = true;
+$basic.controller = A;
+$snow.zone = A.library;
+$nonbasic.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

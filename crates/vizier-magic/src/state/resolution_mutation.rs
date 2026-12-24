@@ -13,6 +13,8 @@ pub enum ResolutionMutation {
         entry: AttackingEntry,
     },
     Events(Vec<MagicEventKind>),
+    /// Knowledge events created by one explicit reveal proposal (rule 701.20a).
+    RevealKnowledge(Vec<MagicEventKind>),
     Library(LibraryEdit),
     Reveal(vizier_core::ObjectId),
     MiracleReveal(vizier_core::ObjectId),
@@ -155,6 +157,10 @@ pub enum ConditionalZoneMoveFollowup {
         controller: PlayerId,
     },
     EnterAttacking(AttackingEntry),
+    /// Enter attacking the player or planeswalker that the controller of
+    /// the creature chooses as it enters (rule 508.4). The entry holds the
+    /// first legal choice until the controller answers.
+    EnterAttackingChosen(AttackingEntry),
     ZoneChanges(Vec<ZoneChangeRequest>),
     Draw(DrawInstruction),
     ReleaseLinkedExiles {

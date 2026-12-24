@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.6ED.balduvian-horde";
+case = "Balduvian Horde stays when its controller discards the only card in hand at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Balduvian Horde"];
+covers = ["603.6a", "608.2d", "118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "fd2a94d3-901d-4b46-aa9b-a30ed6dea6bd" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.effects.creature_or_vehicle_attached_pump";
+case = "An Aura's power change applies when its Vehicle host becomes a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "aura", "vehicle", "continuous-effect"];
+covers = ["208.3a", "303.4c", "613.1g", "702.122a"];
+state {
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "03ad624e-71f6-4f72-8ce0-7700e83458d9" as $pilot { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc822c9a-633f-4830-9cb3-9af6a80622e4" as $vehicle { owner = A; controller = A; zone = battlefield; }
+  card oracle "c0162a6c-12d9-4b84-811a-ee6e39401863" as $aura { owner = A; controller = A; zone = A.hand; }
+}
+actions {
+  A cast $aura targeting $vehicle;
+  A activate $vehicle ability printed 1 choosing { sacrifice = $pilot; };
+}

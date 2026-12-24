@@ -1,12 +1,15 @@
 //! Leaf operations shared by draining and resumable evaluation.
 
 use super::{
-    EvaluationError, EvaluationState, ObjectReference, Operation, ProgramEffect, RegisterFile,
-    Ruleset, RuntimeQueries, RuntimeValue, TargetRef, action, constant, evaluate_capture,
-    evaluate_integer_operation, evaluate_native, evaluate_proposal, evaluate_query,
-    evaluate_resolve_region, evaluate_result_proposal, evaluate_select, has_invalid_register,
-    is_runtime_query, require, target_reference,
+    EvaluationError, EvaluationState, ObjectReference, Operation, PredicateInput, ProgramEffect,
+    RegisterFile, Ruleset, RuntimeQueries, RuntimeValue, TargetRef, action, constant,
+    evaluate_capture, evaluate_integer_operation, evaluate_native, evaluate_proposal,
+    evaluate_query, evaluate_resolve_region, evaluate_result_proposal, evaluate_select,
+    evaluate_select_matching, has_invalid_register, int_value, is_runtime_query, object_set_value,
+    object_value, payment, player_value, require, subtype_value, target_reference,
 };
+use crate::game::spell_change::{Requested, Subject};
+use vizier_rules::{NextSpell, PlayPermissionCards, Register, SpellChange, ValueType};
 
 pub(super) fn evaluate_operation(
     queries: &dyn RuntimeQueries,
@@ -96,6 +99,7 @@ pub(super) fn evaluate_operation(
                 .captures
                 .get(capture_tag)
                 .cloned()
+                .or_else(|| no_discard(*capture_tag, out.value_type))
                 .ok_or(EvaluationError::MissingRegister(out.index))?;
             if out.value_type != value.value_type() {
                 return Err(EvaluationError::RegisterType {
@@ -121,11 +125,60 @@ pub(super) fn evaluate_operation(
         operation @ Operation::Select { .. } => {
             evaluate_select(queries, operation, registers, state)?;
         }
+        operation @ Operation::SelectEntering { .. } => {
+            evaluate_entering_selection(queries, operation, registers, state)?;
+        }
+        operation @ Operation::SelectMatching { .. } => {
+            evaluate_select_matching(queries, operation, registers, state)?;
+        }
+        Operation::CountMoves {
+            out,
+            moves,
+            predicate,
+            inputs,
+        } => {
+            if has_invalid_register(inputs, &state.invalid_registers) {
+                state.invalid_registers.insert(out.index);
+            } else {
+                let values = inputs
+                    .iter()
+                    .map(|register| predicate_input(registers, *register))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let count = queries
+                    .moves_this_turn(
+                        *moves,
+                        predicate.as_ref(),
+                        &values,
+                        &queries.source_text_substitutions(),
+                    )
+                    .ok_or(EvaluationError::MissingPredicateQuery)?;
+                registers.insert(out.index, RuntimeValue::Int(count));
+            }
+        }
+        Operation::AggregateObjects {
+            out,
+            objects,
+            measure,
+            reduction,
+            maximum,
+        } => {
+            if state.invalid_registers.contains(&objects.index) {
+                state.invalid_registers.insert(out.index);
+            } else {
+                let items = super::object_set_value(registers, objects.index)?;
+                let result =
+                    super::predicate::aggregate(queries, items, *measure, *reduction, *maximum)?;
+                registers.insert(out.index, result);
+            }
+        }
         Operation::CalculateCost { .. } => {
             return Err(EvaluationError::UnsupportedOperation("CalculateCost"));
         }
-        Operation::PayCost { .. } => {
-            return Err(EvaluationError::UnsupportedOperation("PayCost"));
+        operation @ Operation::ChooseOutsideCard { .. } => {
+            evaluate_outside_choice(queries, operation, registers, state, effects)?;
+        }
+        Operation::PayCost { out, cost, payer } => {
+            payment::evaluate(queries, *out, cost, *payer, registers, state, effects)?;
         }
         Operation::Choose { .. } => {
             evaluate_choice(operation, registers, effects, state)?;
@@ -136,7 +189,8 @@ pub(super) fn evaluate_operation(
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedMultiply { .. }
-        | Operation::CheckedNegate { .. } => {
+        | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. } => {
             evaluate_integer_operation(operation, registers, state)?;
         }
         Operation::AsTarget { out, input } if state.invalid_registers.contains(&input.index) => {
@@ -158,6 +212,8 @@ pub(super) fn evaluate_operation(
                     });
                 }
             };
+            // A fresh target supersedes a missing item from a previous iteration.
+            state.invalid_registers.remove(&out.index);
             registers.insert(out.index, RuntimeValue::Target(target));
         }
         Operation::ReplaceDamage { .. } => {
@@ -176,6 +232,53 @@ pub(super) fn evaluate_operation(
         }
         Operation::EmitContribution { .. } => {
             return Err(EvaluationError::UnsupportedOperation("EmitContribution"));
+        }
+        Operation::EmitSpellCostAdjustment { .. } => {
+            return Err(EvaluationError::UnsupportedOperation(
+                "EmitSpellCostAdjustment",
+            ));
+        }
+        Operation::EmitGraveyardExile { .. } => {
+            return Err(EvaluationError::UnsupportedOperation("EmitGraveyardExile"));
+        }
+        Operation::EmitDamageRule { .. } => {
+            return Err(EvaluationError::UnsupportedOperation("EmitDamageRule"));
+        }
+        Operation::EmitProhibition { .. } => {
+            return Err(EvaluationError::UnsupportedOperation("EmitProhibition"));
+        }
+        Operation::ChangeSpell {
+            inputs,
+            next,
+            changes,
+        } => {
+            if !has_invalid_register(inputs, &state.invalid_registers) {
+                effects.extend(change_spell(registers, inputs, next.as_ref(), changes)?);
+            }
+        }
+        Operation::EmitPlayPermission {
+            permission,
+            predicate,
+            inputs,
+        } => match permission.cards {
+            PlayPermissionCards::Granted => {
+                if !has_invalid_register(inputs, &state.invalid_registers) {
+                    effects.push(grant_play(
+                        registers,
+                        *permission,
+                        predicate.as_ref(),
+                        inputs,
+                    )?);
+                }
+            }
+            PlayPermissionCards::OwnCard
+            | PlayPermissionCards::ZoneCards
+            | PlayPermissionCards::ExiledWith => {
+                return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
+            }
+        },
+        Operation::EmitProtection { .. } => {
+            return Err(EvaluationError::UnsupportedOperation("EmitProtection"));
         }
         Operation::EmitRestriction { .. } => {
             return Err(EvaluationError::UnsupportedOperation("EmitRestriction"));
@@ -221,9 +324,16 @@ fn evaluate_choice(
             }
             _ => return Err(EvaluationError::UnsupportedOperation("Choose")),
         };
+        let domain = domain.drawn_as(*kind);
         if domain.decision_kind() != *kind || *maximum != 1 || out.value_type != domain.value_type()
         {
             return Err(EvaluationError::UnsupportedOperation("Choose"));
+        }
+        // No instruction of the list can be carried out, so nothing is asked
+        // and no branch has this number (rule 608.2d).
+        if domain == vizier_rules::ScalarChoiceKind::BranchSubset(0) {
+            registers.insert(out.index, RuntimeValue::Int(-1));
+            return Ok(());
         }
         let player = super::player_value(registers, player.index)?;
         registers.insert(out.index, RuntimeValue::PendingChoice(domain));
@@ -235,4 +345,252 @@ fn evaluate_choice(
         });
     }
     Ok(())
+}
+
+/// The candidates are fixed as the instruction is followed. The engine asks
+/// the chooser, and nothing is asked when there is no card (rule 609.3).
+fn evaluate_entering_selection(
+    queries: &dyn RuntimeQueries,
+    operation: &Operation,
+    registers: &mut RegisterFile,
+    state: &mut EvaluationState,
+) -> Result<(), EvaluationError> {
+    let Operation::SelectEntering {
+        out,
+        objects,
+        predicate,
+        inputs,
+        maximum,
+        owners_control,
+    } = operation
+    else {
+        unreachable!("entering selection dispatcher only accepts SelectEntering")
+    };
+    if state.invalid_registers.contains(&objects.index)
+        || has_invalid_register(inputs, &state.invalid_registers)
+    {
+        state.invalid_registers.insert(out.index);
+        return Ok(());
+    }
+    let members = object_set_value(registers, objects.index)?;
+    if members.len() > usize::from(*maximum) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: members.len(),
+            maximum: *maximum,
+        });
+    }
+    let values = inputs
+        .iter()
+        .map(|register| predicate_input(registers, *register))
+        .collect::<Result<Vec<_>, _>>()?;
+    let selected = queries
+        .entering_matches(
+            members,
+            *owners_control,
+            predicate,
+            &values,
+            &queries.source_text_substitutions(),
+        )
+        .ok_or(EvaluationError::MissingPredicateQuery)?;
+    registers.insert(out.index, RuntimeValue::ObjectSet(selected));
+    Ok(())
+}
+
+fn evaluate_outside_choice(
+    queries: &dyn RuntimeQueries,
+    operation: &Operation,
+    registers: &RegisterFile,
+    state: &EvaluationState,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let Operation::ChooseOutsideCard {
+        player,
+        predicate,
+        inputs,
+        also,
+        top_of_library,
+        reveal,
+        continuation_slot: _,
+    } = operation
+    else {
+        unreachable!("outside card dispatcher only accepts ChooseOutsideCard")
+    };
+    if has_invalid_register(&[*player], &state.invalid_registers)
+        || has_invalid_register(inputs, &state.invalid_registers)
+    {
+        return Ok(());
+    }
+    let player = player_value(registers, player.index)?;
+    let values = inputs
+        .iter()
+        .map(|register| predicate_input(registers, *register))
+        .collect::<Result<Vec<_>, _>>()?;
+    let exiled = match also {
+        Some(set) if !state.invalid_registers.contains(&set.index) => {
+            object_set_value(registers, set.index)?
+        }
+        Some(_) | None => &[],
+    };
+    let candidates = queries
+        .outside_game_choices(
+            player,
+            predicate,
+            &values,
+            &queries.source_text_substitutions(),
+            exiled,
+        )
+        .ok_or(EvaluationError::MissingPredicateQuery)?;
+    if candidates.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(EvaluationError::SelectionBoundExceeded {
+            actual: candidates.len(),
+            maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        });
+    }
+    effects.push(ProgramEffect::CoreAction(
+        super::CoreActionEffect::ChooseOutsideCard(crate::state::OutsideCardInstruction {
+            player,
+            candidates,
+            reveal: *reveal,
+            top_of_library: *top_of_library,
+        }),
+    ));
+    Ok(())
+}
+
+/// The value of one input of a counted move's predicate, by its declared type.
+fn predicate_input(
+    registers: &RegisterFile,
+    register: vizier_rules::Register,
+) -> Result<PredicateInput<'_>, EvaluationError> {
+    if register.value_type == ValueType::Object {
+        return object_value(registers, register.index).map(PredicateInput::Object);
+    }
+    if register.value_type == ValueType::Player {
+        return player_value(registers, register.index).map(PredicateInput::Player);
+    }
+    let value = require(registers, register.index, ValueType::Subtype)?;
+    if let RuntimeValue::Subtype(name) = value {
+        return Ok(PredicateInput::SubtypeName(name));
+    }
+    if let RuntimeValue::CreatureType(id) = value {
+        return Ok(PredicateInput::Subtype(*id));
+    }
+    Err(EvaluationError::MissingPredicateQuery)
+}
+
+/// The grant of a play permission. The operands are the predicate's words,
+/// then the cards, the player and the duration.
+fn grant_play(
+    registers: &RegisterFile,
+    permission: vizier_rules::PlayPermission,
+    predicate: Option<&vizier_rules::ObjectPredicate>,
+    inputs: &[Register],
+) -> Result<ProgramEffect, EvaluationError> {
+    let [words @ .., cards, player, duration] = inputs else {
+        return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
+    };
+    Ok(ProgramEffect::GrantPlay(Box::new(
+        crate::game::play_grant::Requested {
+            cards: object_set_value(registers, cards.index)?.to_vec(),
+            player: player_value(registers, player.index)?,
+            duration: crate::game::play_grant::duration_value(require(
+                registers,
+                duration.index,
+                vizier_rules::ValueType::Duration,
+            )?)?,
+            zone: permission.zone,
+            actions: permission.actions,
+            terms: permission.terms,
+            predicate: predicate.cloned(),
+            uses: match permission.frequency {
+                vizier_rules::PlayFrequency::Total(uses) => Some(uses),
+                vizier_rules::PlayFrequency::Unlimited
+                | vizier_rules::PlayFrequency::OnceEachTurn => None,
+            },
+            words: words
+                .iter()
+                .map(|word| subtype_value(registers, word.index).map(str::to_owned))
+                .collect::<Result<Vec<_>, _>>()?,
+        },
+    )))
+}
+
+/// The effect of `ChangeSpell`, with its subject and words read. A target that
+/// is not an object names no spell.
+fn change_spell(
+    registers: &RegisterFile,
+    inputs: &[Register],
+    next: Option<&NextSpell>,
+    changes: &[SpellChange],
+) -> Result<Option<ProgramEffect>, EvaluationError> {
+    let (subject, words, amount) = vizier_rules::spell_change_operands(inputs, changes)
+        .ok_or(EvaluationError::UnsupportedOperation("ChangeSpell"))?;
+    let subject = if next.is_some() {
+        Subject::Next(player_value(registers, subject.index)?)
+    } else if subject.value_type == vizier_rules::ValueType::Object {
+        Subject::Spell(object_value(registers, subject.index)?.clone())
+    } else if let TargetRef::Object(spell) = target_reference(registers, subject.index)? {
+        Subject::Spell(ObjectReference::Live(spell))
+    } else {
+        return Ok(None);
+    };
+    let words = words
+        .iter()
+        .map(|word| subtype_value(registers, word.index).map(str::to_owned))
+        .collect::<Result<Vec<_>, _>>()?;
+    let amount = amount
+        .map(|amount| int_value(registers, amount.index))
+        .transpose()?;
+    Ok(Some(ProgramEffect::ChangeSpell(Box::new(Requested {
+        subject,
+        inputs: inputs.to_vec(),
+        words,
+        amount,
+        next: next.cloned(),
+        changes: changes.to_vec(),
+    }))))
+}
+
+/// What a discard record holds before a step writes it. An instruction that
+/// discards no card emits no effect, so no step need record it (rule 701.9a).
+/// The engine steps each program that reads these records.
+fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
+    // No visit named an object or a player for this set.
+    if (vizier_rules::GATHERED_STEP_CAPTURE
+        ..vizier_rules::GATHERED_STEP_CAPTURE + vizier_rules::GATHERED_STEP_CAPTURES)
+        .contains(&capture_tag)
+    {
+        return Some(if wanted == ValueType::PlayerSet {
+            RuntimeValue::PlayerSet(Vec::new())
+        } else {
+            RuntimeValue::ObjectSet(Vec::new())
+        });
+    }
+    // The move or destruction was offered, and no one made it.
+    if vizier_rules::holds_graveyard_departures(capture_tag) && wanted == ValueType::ObjectSet {
+        return Some(RuntimeValue::ObjectSet(Vec::new()));
+    }
+    match capture_tag {
+        vizier_rules::DISCARDED_CARDS_CAPTURE
+        | vizier_rules::GATHERED_OBJECTS_CAPTURE
+        | vizier_rules::GATHERED_DISCARDS_CAPTURE => Some(RuntimeValue::ObjectSet(Vec::new())),
+        // No payment of the loop spent mana.
+        // No instruction has done anything of this kind.
+        vizier_rules::DISCARDED_COUNT_CAPTURE
+        | vizier_rules::GATHERED_AMOUNT_CAPTURE
+        | vizier_rules::PERFORMED_DAMAGE_CAPTURE
+        | vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE
+        | vizier_rules::PERFORMED_LIFE_GAIN_CAPTURE
+        | vizier_rules::PERFORMED_DRAWS_CAPTURE
+        | vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE
+        | vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => Some(RuntimeValue::Int(0)),
+        vizier_rules::PERFORMED_ENTRIES_CAPTURE | vizier_rules::PERFORMED_DAMAGED_CAPTURE => {
+            Some(RuntimeValue::ObjectSet(Vec::new()))
+        }
+        // No visit of the loop named a player or an object.
+        vizier_rules::GATHERED_PLAYERS_CAPTURE | vizier_rules::TALLIED_PLAYERS_CAPTURE => {
+            Some(RuntimeValue::PlayerSet(Vec::new()))
+        }
+        _ => None,
+    }
 }

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OGW.birthing-hulk";
+case = "Birthing Hulk's two Scions pay for its regeneration, which saves it from Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Birthing Hulk"];
+covers = ["603.6a", "605.1a", "701.19a", "702.114a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 6 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "33899675-0de2-4adb-bf3f-55e18b493015" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A activate $created_token_1 ability printed 1;
+  A activate $card ability printed 3;
+  A pass priority;
+  B cast $murder targeting $card;
+}

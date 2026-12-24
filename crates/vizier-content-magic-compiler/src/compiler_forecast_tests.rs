@@ -56,9 +56,13 @@ pub(crate) fn forecast_composes_effects_and_round_trips() {
             spec.additional_costs,
             [AdditionalCostSpec::Extension(
                 AdditionalCostExtension::ForecastReveal {
-                    creature_word: reveal == "creature"
+                    creature_word: false,
                 }
             )]
+        );
+        assert_eq!(
+            spec.activation.as_ref().unwrap().timing,
+            crate::ActivationTiming::during_step(crate::TriggerStep::Upkeep, true)
         );
         let ruleset = crate::ruleset_for_cards(&base, std::slice::from_ref(&compiled)).unwrap();
         let evidence = crate::draft_evidence(std::slice::from_ref(&compiled)).unwrap();

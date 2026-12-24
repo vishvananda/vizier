@@ -1,0 +1,11 @@
+legal;
+$card.tapped = true;
+$food.zone = A.graveyard;
+$three.zone = battlefield;
+$three.controller = A;
+$two.zone = A.library;
+$four.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+A.life = 20;
+stack.objects = [];

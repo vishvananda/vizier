@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.STX.grinning-ignus";
+case = "Grinning Ignus returns to hand as a cost and adds two colorless and one red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Grinning Ignus"];
+covers = ["605.1a", "605.3b", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "eca27964-accc-46cc-8aff-a06183e61e9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { return = [$card]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOE.fell-gravship";
+case = "Fell Gravship mills three cards and returns the milled creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Fell Gravship"];
+covers = ["603.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1a82be68-3b74-4dfc-9068-3abea61db709" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $fourth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pick; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+}

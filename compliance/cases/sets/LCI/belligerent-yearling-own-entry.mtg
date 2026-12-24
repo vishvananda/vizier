@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LCI.belligerent-yearling-own-entry";
+case = "Belligerent Yearling does not trigger when it enters itself, and does when another Dinosaur enters after it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Belligerent Yearling"];
+covers = ["603.6a", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2d785e3e-8e19-4eea-b09f-9a30c792dba1" as $card { owner = A; zone = hand; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $dino { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $dino;
+  A choose for $card choice 0 = true;
+}

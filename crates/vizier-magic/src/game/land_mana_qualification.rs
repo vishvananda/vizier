@@ -250,16 +250,19 @@ fn direct_kinds(
     let mut result = ManaKinds::default();
     let kinds = &activation.mana_kind_choices;
     let fixed = kinds.is_empty().then_some(None);
-    let alternatives = kinds
-        .iter()
-        .copied()
-        .map(crate::cardpack::map_mana_kind)
-        .map(Some);
+    let offered = kinds.iter().copied().map(crate::cardpack::map_mana_kind);
+    let offered = match &activation.mana_colors_among {
+        Some(predicate) => {
+            crate::game::mana_colors_among::narrow(query, land.object, predicate, offered.collect())
+        }
+        None => offered.collect(),
+    };
+    let alternatives = offered.into_iter().map(Some);
     for mana_kind in fixed.into_iter().chain(alternatives) {
         let sample = ManaAbilityActivation {
             source: land.object,
             ability_ordinal: 0,
-            mana_kind,
+            mana_kind: mana_kind.map(Into::into),
             counters_removed: None,
             sacrifice: None,
         };

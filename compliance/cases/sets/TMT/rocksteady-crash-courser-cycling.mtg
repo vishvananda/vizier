@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.rocksteady-crash-courser-cycling";
+case = "Forestcycling discards Rocksteady, finds a Forest card and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Rocksteady, Crash Courser"];
+covers = ["702.29e", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f9330a7b-8a65-4e04-a777-bf6512332850" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $other; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $forest;
+}

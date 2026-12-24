@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.RNA.carnival";
+case = "Carnival damages a creature or planeswalker and its controller, paid once with black and once with red, and Carnage deals three damage and makes the opponent discard two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Carnival // Carnage"];
+covers = ["115.1a", "120.3a", "120.3c", "107.4e", "701.9a", "709.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0" as $c1 { owner = A; zone = hand; }
+  card oracle "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0" as $c2 { owner = A; zone = hand; }
+  card oracle "b996ae86-3bf6-4e84-8302-6ec6edaa6ff0" as $c3 { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$crab]; };
+  A payment activate $s1; A payment commit;
+  A cast $c2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$jace]; };
+  A payment activate $m1; A payment commit;
+  A cast $c3 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $c3 choice 0 = $h1;
+  B choose for $c3 choice 0 = $h2;
+}

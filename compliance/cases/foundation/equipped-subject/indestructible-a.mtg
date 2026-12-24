@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.equipped_subject.indestructible_a";
+case = "Zamriel protects an equipped creature only during the Angel’s controller’s turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "equipped-subject"];
+covers = ["301.5", "613.1d", "613.1f", "702.4", "702.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "acb0fa6a-89c8-4957-881e-c61659e86f97" as $source { owner = A; zone = battlefield; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $spell { owner = A; zone = hand; }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A activate $axe ability printed 2 targeting $host;
+  A cast $spell targeting $host;
+}

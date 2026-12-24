@@ -27,6 +27,7 @@ import card_agent_optimistic_remote_editor as remote_editor
 import card_agent_provenance as provenance
 import card_agent_resources as resources
 import card_agent_tools as tools
+import supported_pack
 
 SPEC = reports.EFFECT_SPEC
 HASH = 'crates/vizier-content-magic-compiler/src/hash_program.rs'
@@ -232,8 +233,15 @@ class DefinitionPlanningTests(unittest.TestCase):
         (self.intake / planner.DEFINITIONS).write_text(json.dumps({'base': self.base, 'schema': 1, 'groups': groups}))
 
     def tick(self):
-        return planner.tick(self.database, self.intake, {'definition': 1}, manifests=self.home / 'manifests',
-                            root=self.root)
+        # Exercise the retained planner for bases that still offer definition packets.
+        with mock.patch.object(planner, 'PLANNED', (*planner.PLANNED, 'definition')):
+            return planner.tick(self.database, self.intake, {'definition': 1},
+                                manifests=self.home / 'manifests', root=self.root)
+
+    def test_lowering_reset_refuses_new_definition_work(self):
+        with self.assertRaisesRegex(ValueError, 'nonzero only for'):
+            planner.tick(self.database, self.intake, {'definition': 1},
+                         manifests=self.home / 'manifests', root=self.root)
 
     def job(self):
         with closing(staging.connect(self.database)) as db:
@@ -665,7 +673,7 @@ class DefinitionToolsTests(unittest.TestCase):
         verdicts, stages = [], []
         committed = {'cards': [{'oracle_id': BIRD, 'structured_import_hash': 'a', 'catalog_hash': 'b',
                                 'semantic_catalog_hash': 'c'}]}
-        write(self.root, acceptance.SUPPORTED_EVIDENCE, json.dumps(committed))
+        write(self.root, supported_pack.ARTIFACT_EVIDENCE, json.dumps(committed))
 
         def cardpack(command, root, environment):
             if command[1] == 'catalog-identity':

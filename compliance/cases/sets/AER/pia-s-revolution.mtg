@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.AER.pia-s-revolution";
+case = "An artifact of A returns when B declines the 3 damage and stays when B takes it; a token artifact and an artifact of B do not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Pia's Revolution"];
+covers = ["603.2", "603.6c", "118.12", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "edce515d-828e-49ae-8651-6d14f7470a62" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bmem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "76a6ddc2-f894-4331-89a9-87ca16efd0c0" as $servo { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s1 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s2 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $s3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $servo;
+  A cast $shock targeting $created_token_1;
+  A cast $s1 targeting $bmem;
+  A cast $s2 targeting $mem hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = false;
+  A cast $s3 targeting $orn hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = true;
+}

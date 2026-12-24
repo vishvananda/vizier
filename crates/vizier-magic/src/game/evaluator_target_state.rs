@@ -13,6 +13,8 @@ pub(super) const fn is_action(kind: ActionKind) -> bool {
             | ActionKind::PhaseOutUntilSourceLeaves
             | ActionKind::ExileTargetAndAttachedAurasUntilSourceLeavesOrUntaps
             | ActionKind::ManageLinkedExile
+            | ActionKind::ManageLinkedExileSet
+            | ActionKind::ManageMonarchExile
             | ActionKind::TapLandsControlledByTargetPlayer
             | ActionKind::EmptyTargetPlayerManaPool
     )
@@ -77,6 +79,18 @@ pub(super) fn evaluate(
                 },
             );
         }
+        (ActionKind::ManageLinkedExileSet, [objects]) => {
+            effects.push(ProgramEffect::ExileSetUntilSourceLeaves {
+                objects: object_set_value(registers, objects.index)?.to_vec(),
+                until_monarch: false,
+            });
+        }
+        (ActionKind::ManageMonarchExile, [objects]) => {
+            effects.push(ProgramEffect::ExileSetUntilSourceLeaves {
+                objects: object_set_value(registers, objects.index)?.to_vec(),
+                until_monarch: true,
+            });
+        }
         (ActionKind::ManageLinkedExile, [target, mode]) => {
             let target = target_value(registers, target.index)?.clone();
             let procedure =
@@ -130,7 +144,18 @@ pub(super) fn evaluate(
                 }
                 LinkedExileProcedureKind::ExileAndReturnTransformed => {
                     effects.push(ProgramEffect::CoreAction(
-                        CoreActionEffect::TransformThroughExile { target },
+                        CoreActionEffect::TransformThroughExile {
+                            target,
+                            under_owner: false,
+                        },
+                    ));
+                }
+                LinkedExileProcedureKind::ExileAndReturnTransformedUnderOwner => {
+                    effects.push(ProgramEffect::CoreAction(
+                        CoreActionEffect::TransformThroughExile {
+                            target,
+                            under_owner: true,
+                        },
                     ));
                 }
                 LinkedExileProcedureKind::SacrificeSourceAndReturn => {

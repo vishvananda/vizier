@@ -181,9 +181,7 @@ def _check(root, job, adapter, pending=()):
 
 
 # A text-form packet's acceptance (card_agent_tools runs the compiler; this judges what it wrote).
-SUPPORTED_PACK = 'fixtures/cardpacks/supported-playtest.vzc'
 SUPPORTED_SOURCE = 'fixtures/cards/supported-playtest.jsonl'
-SUPPORTED_EVIDENCE = 'fixtures/cardpacks/supported-playtest.evidence'
 
 
 def form_clauses(evidence, form):

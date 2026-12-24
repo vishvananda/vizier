@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIR.energy-vortex-upkeep";
+case = "Energy Vortex can be activated in its controller's upkeep and gets one vortex counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Energy Vortex"];
+covers = ["602.5b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "bcb2f489-9d58-424d-96c1-a124a8d25a14" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting B;
+  A activate $card ability printed 4 choosing { variable x = 1; };
+}

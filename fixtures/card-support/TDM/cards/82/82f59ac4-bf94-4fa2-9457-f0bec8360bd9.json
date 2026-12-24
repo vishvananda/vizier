@@ -5,8 +5,15 @@
   "collector_numbers": [
     "143"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attached_combat_prohibition_overrides_requirements",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.TDM.formation-breaker",
+    "set.TDM.formation-breaker-nocounter",
+    "set.TDM.formation-breaker-small"
+  ]
 }

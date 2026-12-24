@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOB.long-bodied-grey-dog";
+case = "Grey Dog is cast in the turn of the opponent with a tapped Treasure and blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Long-Bodied Grey Dog"];
+covers = ["702.8a", "702.17b", "111.10a", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 3 };
+  mana B = {  };
+  card oracle "6f83da19-fd89-44ec-88f3-0c3fddfbd1b2" as $card { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B attack [$s] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $s];
+}

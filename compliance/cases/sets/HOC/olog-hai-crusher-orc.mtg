@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOC.olog-hai-crusher-orc";
+case = "With an Orc the Crusher can block";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Olog-hai Crusher"];
+covers = ["509.1b", "611.3a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fb6f04bc-3514-49b2-9d17-f80980d996a8" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $ally { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fb6f04bc-3514-49b2-9d17-f80980d996a8" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear, $runner] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $bear, $wall -> $runner];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $runner = [$wall: 2, B: 2];
+}

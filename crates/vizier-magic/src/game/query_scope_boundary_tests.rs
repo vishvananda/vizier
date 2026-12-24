@@ -15,6 +15,9 @@ fn query_consumers_cannot_access_the_match_or_replace_the_flow_context() {
         let probe = format!(
             r"
             #![allow(dead_code)]
+            mod state {{
+                pub(crate) struct PaymentRecord;
+            }}
             mod game {{
                 mod cost_query_regions {{
                     pub(crate) struct CostQueryRegions;
@@ -22,9 +25,11 @@ fn query_consumers_cannot_access_the_match_or_replace_the_flow_context() {
                 mod query {{
                     mod context {{
                         type MagicState = ();
+                        type ObjectId = ();
                         type FlowContext<'a> = &'a ();
                         type CardPack = ();
                         type CharacteristicRules = ();
+                        type TextWordSubstitution = ();
                         {declaration}
                     }}
                     pub(super) use context::RulesQuery;

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "80"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.PCY.wall-of-vipers",
+    "set.PCY.wall-of-vipers-defender",
+    "set.PCY.wall-of-vipers-partner",
+    "set.PCY.wall-of-vipers-unblocked"
+  ]
 }

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MSC.rocket-powered-goblin-glider";
+case = "A discarded Glider is cast for its mayhem cost, attaches itself, and gives a new creature +2/+0, haste and flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Rocket-Powered Goblin Glider"];
+covers = ["702.187a", "603.4", "702.10b", "702.9b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5db9121d-934a-44f1-b178-b389c6595af7" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $host { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $host;
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A cast $card;
+  A choose for $card choice 0 = $host;
+  A pass priority;
+  B pass priority;
+  A attack [$host] at B;
+  A cast $tremor;
+}

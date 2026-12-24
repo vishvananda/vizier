@@ -5,8 +5,17 @@
   "collector_numbers": [
     "234"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.KHM.waking-the-trolls",
+    "set.KHM.waking-the-trolls-more",
+    "set.KHM.waking-the-trolls-not-fewer",
+    "set.KHM.waking-the-trolls-three",
+    "set.KHM.waking-the-trolls-two"
+  ]
 }

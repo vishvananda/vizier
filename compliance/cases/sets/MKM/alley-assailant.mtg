@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.alley-assailant";
+case = "Alley Assailant cast face up enters tapped, and a second one turned face up drains the opponent for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Alley Assailant"];
+covers = ["614.1c", "702.168a", "702.168d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 9 };
+  mana B = {};
+  card oracle "57eba48e-87bd-4b54-8635-7348020f2ba4" as $up { owner = A; zone = hand; }
+  card oracle "57eba48e-87bd-4b54-8635-7348020f2ba4" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $up;
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

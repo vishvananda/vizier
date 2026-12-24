@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WOE.pollen-shield-hare";
+case = "Hare Raising gives a Bear vigilance and +3/+3, then the Hare is cast from exile and grows only its controller's creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Pollen-Shield Hare // Hare Raising"];
+covers = ["715.3d", "613.4c", "611.2a", "608.2h", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 2, green: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "3ef02f2b-b611-40c3-a1d5-8b34989643cf" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$knight]; };
+  A cast $card;
+  A attack [$knight] at B;
+}

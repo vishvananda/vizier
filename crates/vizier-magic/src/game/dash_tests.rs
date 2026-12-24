@@ -11,7 +11,7 @@ use vizier_core::{MatchId, PlayerId};
 const A: PlayerId = PlayerId(1);
 const B: PlayerId = PlayerId(2);
 const SUBJECT: &str = "00000000-0000-4000-8000-000000007109";
-const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007109","name":"Generic Dash Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nDash {0}","power":"3","toughness":"3","keywords":["Flash","Dash"]}"#;
+pub(super) const SOURCE: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000007109","name":"Generic Dash Subject","layout":"normal","mana_cost":"{0}","type_line":"Creature — Robot","oracle_text":"Flash\nDash {0}","power":"3","toughness":"3","keywords":["Flash","Dash"]}"#;
 
 pub(super) fn cost_election_checkpoint_haste_and_delayed_return() {
     for dashed in [DashCost::Unpaid, DashCost::Paid] {

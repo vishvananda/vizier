@@ -14,7 +14,7 @@
 use std::sync::Arc;
 use vizier_core::PlayerId;
 
-use super::{FlowId, GameInt, ObjectReference, TurnId, ZoneTransition};
+use super::{FlowId, GameInt, HistoryMove, ObjectReference, PlayerTally, TurnId, ZoneTransition};
 
 /// The facts of a game's past that its rules read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,8 +82,9 @@ pub enum HistoryFactKind<R = ObjectReference> {
     Died { creature: R, arrivals: Vec<R> },
     /// A permanent departed under this controller, regardless of destination.
     PermanentLeft { controller: PlayerId },
-    /// Actual positive life gain, retained even if life is subsequently lost.
-    LifeGained { player: PlayerId },
+    /// One actual positive gain event, retained until the turn ends even if
+    /// life is subsequently lost. Its amount adds no new per-event facts.
+    LifeGained { player: PlayerId, amount: GameInt },
     /// Two or more nonland permanents entered under this controller this turn (celebration).
     NonlandPermanentEntered { controller: PlayerId },
     /// A player drew a card (121.1), the `ordinal`th they drew this turn,
@@ -97,6 +98,18 @@ pub enum HistoryFactKind<R = ObjectReference> {
     TappedForAbility { permanent: Option<R>, source: R },
     /// A player's turn ended: one fact a player, the latest.
     TurnEnded { player: PlayerId },
+    /// One public act of a player this turn. It names no object.
+    Tallied {
+        player: PlayerId,
+        tally: PlayerTally,
+        amount: GameInt,
+    },
+    /// One move of an object this turn, with its public characteristics. The
+    /// reference identifies the object for "another".
+    Moved {
+        object: Option<R>,
+        change: Arc<HistoryMove>,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,9 +188,19 @@ impl<R, T, F> HistoryFact<R, T, F> {
                     permanent: permanent.as_ref().map(&mut reference).transpose()?,
                 }
             }
-            HistoryFactKind::LifeGained { player } => {
-                HistoryFactKind::LifeGained { player: *player }
-            }
+            HistoryFactKind::LifeGained { player, amount } => HistoryFactKind::LifeGained {
+                player: *player,
+                amount: *amount,
+            },
+            HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => HistoryFactKind::Tallied {
+                player: *player,
+                tally: *tally,
+                amount: *amount,
+            },
             HistoryFactKind::PermanentLeft { controller } => HistoryFactKind::PermanentLeft {
                 controller: *controller,
             },
@@ -193,6 +216,10 @@ impl<R, T, F> HistoryFact<R, T, F> {
             HistoryFactKind::NonlandPermanentLeft => HistoryFactKind::NonlandPermanentLeft,
             HistoryFactKind::SpellWarped => HistoryFactKind::SpellWarped,
             HistoryFactKind::TurnEnded { player } => HistoryFactKind::TurnEnded { player: *player },
+            HistoryFactKind::Moved { object, change } => HistoryFactKind::Moved {
+                object: object.as_ref().map(&mut reference).transpose()?,
+                change: change.clone(),
+            },
         };
         Ok(HistoryFact {
             flow: flow(&self.flow)?,
@@ -267,9 +294,19 @@ impl<R, T, F> HistoryFact<R, T, F> {
                     permanent: permanent.as_ref().and_then(&mut reference),
                 }
             }
-            HistoryFactKind::LifeGained { player } => {
-                HistoryFactKind::LifeGained { player: *player }
-            }
+            HistoryFactKind::LifeGained { player, amount } => HistoryFactKind::LifeGained {
+                player: *player,
+                amount: *amount,
+            },
+            HistoryFactKind::Tallied {
+                player,
+                tally,
+                amount,
+            } => HistoryFactKind::Tallied {
+                player: *player,
+                tally: *tally,
+                amount: *amount,
+            },
             HistoryFactKind::PermanentLeft { controller } => HistoryFactKind::PermanentLeft {
                 controller: *controller,
             },
@@ -285,6 +322,10 @@ impl<R, T, F> HistoryFact<R, T, F> {
             HistoryFactKind::NonlandPermanentLeft => HistoryFactKind::NonlandPermanentLeft,
             HistoryFactKind::SpellWarped => HistoryFactKind::SpellWarped,
             HistoryFactKind::TurnEnded { player } => HistoryFactKind::TurnEnded { player: *player },
+            HistoryFactKind::Moved { object, change } => HistoryFactKind::Moved {
+                object: object.as_ref().and_then(&mut reference),
+                change: change.clone(),
+            },
         };
         Some(HistoryFact {
             flow: flow(&self.flow)?,
@@ -340,10 +381,12 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 permanent.as_ref() == Some(old) || source == old
             }
             HistoryFactKind::Discarded { card, .. } => card == old,
+            HistoryFactKind::Moved { object, .. } => object.as_ref() == Some(old),
             HistoryFactKind::PermanentLeft { .. }
             | HistoryFactKind::NonlandPermanentLeft
             | HistoryFactKind::SpellWarped
             | HistoryFactKind::LifeGained { .. }
+            | HistoryFactKind::Tallied { .. }
             | HistoryFactKind::NonlandPermanentEntered { .. }
             | HistoryFactKind::TurnEnded { .. } => false,
         };
@@ -400,10 +443,17 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                         return false;
                     }
                 }
+                // "Another" still names an object that has moved on.
+                HistoryFactKind::Moved { object, .. } => {
+                    if let Some(object) = object {
+                        follow(object);
+                    }
+                }
                 HistoryFactKind::PermanentLeft { .. }
                 | HistoryFactKind::NonlandPermanentLeft
                 | HistoryFactKind::SpellWarped
                 | HistoryFactKind::LifeGained { .. }
+                | HistoryFactKind::Tallied { .. }
                 | HistoryFactKind::NonlandPermanentEntered { .. }
                 | HistoryFactKind::TurnEnded { .. } => {}
             }

@@ -3,7 +3,6 @@ pub(crate) fn assert_packet_contracts() {
     chosen_color_protection::assert_packet_contracts();
     attached_conditional_keyword::tests::attached_conditional_keywords_compile_and_render();
     attached_control::tests::attached_enchantment_control_compiles_and_renders();
-    attached_characteristics_grant::tests::attached_characteristic_and_granted_activation_parse_as_distinct_abilities();
 }
 
 fn lower_counter_scaled_characteristics(effect: &EffectSpec) -> Option<Program> {

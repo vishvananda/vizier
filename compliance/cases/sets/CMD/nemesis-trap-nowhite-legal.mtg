@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMD.nemesis-trap-nowhite-legal";
+case = "With a white attacker the alternative cost is available";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Nemesis Trap"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c6f95fd-f8d0-4d22-aa21-29e5c70b2f85" as $c1 { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$white, $wurm] at B hold;
+  A pass priority;
+  B cast $c1 hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$wurm]; };
+  B pass priority;
+  A pass priority;
+}

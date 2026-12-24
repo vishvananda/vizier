@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DSK.altanak-the-thrice-called-return";
+case = "Discarding Altanak from the hand returns a land card from the graveyard to the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Altanak, the Thrice-Called"];
+covers = ["602.2b", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6591f243-f94c-4a83-bb16-1fb838d9eb14" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $land;
+}

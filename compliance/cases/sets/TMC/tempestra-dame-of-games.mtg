@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMC.tempestra-dame-of-games";
+case = "Tempestra copies a legendary creature, the copy attacks at once and is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Tempestra, Dame of Games"];
+covers = ["707.2", "702.10b", "603.7a", "513.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "12401ad1-b5c9-43dc-9389-04aaf5db8b26" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [$lady]; sacrifice = $bauble; };
+  A attack [$created_token_1] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

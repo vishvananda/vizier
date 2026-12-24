@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.5DN.battered-golem";
+case = "Battered Golem may untap when an artifact of the opponent enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Battered Golem"];
+covers = ["603.6a", "608.2d", "701.26b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "066dfefd-eef5-4c81-8e8a-310bac01674f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $orni;
+  A choose for $card choice 0 = true;
+}

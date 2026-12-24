@@ -5,8 +5,15 @@
   "collector_numbers": [
     "247"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.MSH.h-e-r-b-i-e-scout-unit",
+    "set.MSH.h-e-r-b-i-e-scout-unit-flies",
+    "set.MSH.h-e-r-b-i-e-scout-unit-reach"
+  ]
 }

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "66"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.AER.midnight-entourage",
+    "set.AER.midnight-entourage-self"
+  ]
 }

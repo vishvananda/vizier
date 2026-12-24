@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entry_subject.mana_low";
+case = "A creature with mana value four does not trigger Doc Ock’s Tentacles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "entry-subject", "persistence:entry-subject-mana-low"];
+covers = ["603.2", "603.6a", "400.7", "701.3a", "301.5", "202.3"];
+
+state {
+  card oracle "a5a18764-eb29-4bd8-a2e9-0ce55f4f6c88" as $source { owner = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $new { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $new hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EMN.docent-of-perfection-two-wizards";
+case = "With only two Wizards of its controller Docent stays on its front face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Docent of Perfection // Final Iteration"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "85e797de-da27-4cd5-8fa4-4aef948988b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $fug { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $scholar { owner = B; controller = B; zone = battlefield; }
+  card oracle "8a268636-75d5-4631-8272-8b001f569db5" as $scholar2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+}

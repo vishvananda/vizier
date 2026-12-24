@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.terrapact-intimidator";
+case = "The opponent refuses and the creature gets two +1/+1 counters and no Lander is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Terrapact Intimidator"];
+covers = ["603.6a", "608.2c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c08e0958-8fa2-49c7-ab17-a70dfc1ef33a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = false;
+}

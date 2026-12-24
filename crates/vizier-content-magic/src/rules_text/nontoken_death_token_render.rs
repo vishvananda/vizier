@@ -64,7 +64,11 @@ pub(in crate::rules_text) fn append_prefix(
     } else {
         "a nontoken "
     });
-    let artifact = match filter {
+    let graveyard = match filter {
+        NontokenDeathFilter::Permanent => {
+            output.text("permanent");
+            true
+        }
         NontokenDeathFilter::CardType(kind) => {
             output.token(RulesTextToken::CardType(kind, TermCase::Lowercase));
             catalog.registries.card_types.id_for("Artifact") == Some(kind)
@@ -79,7 +83,7 @@ pub(in crate::rules_text) fn append_prefix(
     }
     output.text(if own_graveyard {
         " is put into your graveyard from the battlefield"
-    } else if artifact {
+    } else if graveyard {
         " is put into a graveyard from the battlefield"
     } else {
         " dies"

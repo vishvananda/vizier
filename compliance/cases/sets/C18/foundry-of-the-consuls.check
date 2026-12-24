@@ -1,0 +1,11 @@
+legal;
+$two.zone = A.graveyard;
+$ring.zone = battlefield;
+$sprite.zone = B.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Thopter"];
+battlefield.objects = [$card, $ring, $created_token_1];
+stack.objects = [];

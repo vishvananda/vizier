@@ -1,0 +1,11 @@
+legal;
+$stolen.zone = battlefield;
+$stolen.controller = B;
+$stolen.counter["+1/+1"] = absent;
+$mine.zone = battlefield;
+$mine.controller = A;
+$mine.counter["+1/+1"] = absent;
+$card.zone = A.graveyard;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

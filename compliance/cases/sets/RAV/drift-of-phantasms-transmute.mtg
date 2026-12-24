@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.drift-of-phantasms-transmute";
+case = "Transmute discards Drift of Phantasms, finds a card with mana value three and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Drift of Phantasms"];
+covers = ["702.53a", "202.3", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "6ee51134-c4ad-4101-8ce2-23dde9359cd4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $stone; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $stone;
+}

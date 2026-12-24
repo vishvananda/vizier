@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ECC.jungle-shrine";
+case = "Jungle Shrine enters tapped and each of three untapped copies pays for a spell of one printed color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Jungle Shrine"];
+covers = ["106.1", "605.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "2e69537c-c898-4e13-a72d-ce3957a90304" as $entered { owner = A; zone = hand; }
+  card oracle "2e69537c-c898-4e13-a72d-ce3957a90304" as $land_red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $spell_red { owner = A; zone = hand; }
+  card oracle "2e69537c-c898-4e13-a72d-ce3957a90304" as $land_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $spell_green { owner = A; zone = hand; }
+  card oracle "2e69537c-c898-4e13-a72d-ce3957a90304" as $land_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $spell_white { owner = A; zone = hand; }
+}
+
+actions {
+  A play $entered;
+  A cast $spell_red;
+  A cast $spell_green;
+  A cast $spell_white;
+}

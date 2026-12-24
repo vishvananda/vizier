@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.C16.waste-not";
+case = "An opponent's discarded creature, noncreature nonland and land card give a Zombie, a card and two black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Waste Not"];
+covers = ["603.2", "701.9a", "111.1", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "00fdcc19-88ed-46c3-91f0-095806228105" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c1 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c2 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $c3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $beast { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $next; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $c1 targeting B hold;
+  A pass priority; B pass priority;
+  B choose for $c1 choice 0 = $beast;
+  A pass priority; B pass priority;
+  A cast $c2 targeting B hold;
+  A pass priority; B pass priority;
+  B choose for $c2 choice 0 = $spell;
+  A pass priority; B pass priority;
+  A cast $c3 targeting B hold;
+  A pass priority; B pass priority;
+  B choose for $c3 choice 0 = $land;
+  A pass priority; B pass priority;
+}

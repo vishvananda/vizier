@@ -1,0 +1,10 @@
+legal;
+$card.zone = battlefield;
+$card.counter["time"] = 3;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.library;
+A.cards_drawn = 2;
+turn.active_player = A;
+turn.phase = precombat_main;
+stack.objects = [];

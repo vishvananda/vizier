@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.PIP.assaultron-dominator-theirs";
+case = "An artifact creature of the opponent attacks without a trigger, and then the one of its controller gets the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Assaultron Dominator"];
+covers = ["603.2", "508.1m", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 2}; }
+  card oracle "2c7818f4-a818-4603-9af1-05aee2d56ec8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a382165d-d715-4836-b1ce-9e5d8dc56fb4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$golem] at B hold;
+  A pass priority; B pass priority;
+  A payment auto;
+  A choose for $card choice 0 = 1;
+}

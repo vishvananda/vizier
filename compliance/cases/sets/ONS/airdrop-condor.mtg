@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.airdrop-condor";
+case = "Airdrop Condor sacrifices a Goblin with power three and deals three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Airdrop Condor"];
+covers = ["602.2b", "608.2h", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "25fc274f-d5af-4174-b8e8-c2e65bb4c13f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B choosing { sacrifice = $goblin; };
+}

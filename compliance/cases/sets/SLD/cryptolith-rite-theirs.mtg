@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.cryptolith-rite-theirs";
+case = "Only a creature that the controller of Cryptolith Rite controls has the mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Cryptolith Rite"];
+covers = ["605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "043f869d-b11c-4c0d-9591-2bf0df7bde55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 1 producing green;
+  A pass priority;
+  B activate $other ability printed 1 producing red;
+}

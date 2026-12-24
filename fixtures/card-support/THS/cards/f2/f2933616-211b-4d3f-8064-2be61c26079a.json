@@ -5,8 +5,15 @@
   "collector_numbers": [
     "55"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.player_rules.defender_before_counters"
+  ],
+  "set_cases": [
+    "set.C13.mnemonic-wall",
+    "set.C13.mnemonic-wall-defender",
+    "set.C13.mnemonic-wall-partner"
+  ]
 }

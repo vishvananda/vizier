@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.distinct_values.all_graveyards_without_the_spell";
+case = "Aven Shrine counts cards in every graveyard and not the spell on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "distinct-values"];
+covers = ["201.2a", "405.1", "603.3", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "09c450cf-5f22-45c2-86ed-21b85552a96f" as $shrine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; zone = graveyard; }
+  mana B = { green: 1, colorless: 1 };
+}
+
+actions {
+  B cast $spell;
+}

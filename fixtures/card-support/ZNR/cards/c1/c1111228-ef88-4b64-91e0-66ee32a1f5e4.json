@@ -6,8 +6,15 @@
     "118",
     "342"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.FDN.nullpriest-of-oblivion",
+    "set.FDN.nullpriest-of-oblivion-one-blocker",
+    "set.FDN.nullpriest-of-oblivion-two-blockers"
+  ]
 }

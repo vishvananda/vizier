@@ -1,4 +1,25 @@
+#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
 use sha2::{Digest, Sha256};
+
+// Use the native block compressor on Linux x86-64, including AVX2 machines
+// without SHA extensions. Keep the canonical byte stream in one place below.
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+struct Sha256(ring::digest::Context);
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+impl Sha256 {
+    fn new() -> Self {
+        Self(ring::digest::Context::new(&ring::digest::SHA256))
+    }
+
+    fn update(&mut self, bytes: &[u8]) {
+        self.0.update(bytes);
+    }
+
+    fn finalize(self) -> ring::digest::Digest {
+        self.0.finish()
+    }
+}
 
 /// A SHA-256 digest used by the first canonical hash profile.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -126,7 +147,9 @@ impl CanonicalHasher {
     #[must_use]
     pub fn finish(mut self) -> Hash256 {
         self.flush();
-        Hash256(self.inner.finalize().into())
+        let mut bytes = [0; 32];
+        bytes.copy_from_slice(self.inner.finalize().as_ref());
+        Hash256(bytes)
     }
 }
 
@@ -172,7 +195,8 @@ mod tests {
 
 #[cfg(test)]
 mod streaming_tests {
-    use super::*;
+    use super::{CanonicalHasher, Hash256};
+    use sha2::{Digest, Sha256};
 
     #[test]
     fn buffered_canonical_encoding_matches_unbuffered_sha_at_boundaries() {

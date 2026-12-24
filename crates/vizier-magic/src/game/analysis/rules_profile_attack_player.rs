@@ -2,7 +2,7 @@
 pub(super) fn supports_stable_extension(
     pack: &crate::CardPack,
 ) -> Result<bool, super::CombatAnalysisError> {
-    super::supports_stable_extension(pack, vizier_rules::ActionKind::RequireAttackAtPlayer, &[])
+    super::supports_stable_extension(pack, &[vizier_rules::ActionKind::RequireAttackAtPlayer])
 }
 
 #[cfg(test)]

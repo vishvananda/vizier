@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.zone_costs.casting_graveyard_short";
+case = "Skaab Goliath cannot be cast with one creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zone-costs", "persistence:zone-costs-casting-graveyard-short"];
+covers = ["118.3", "118.8", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 5 };
+  card oracle "498707db-258f-423a-9ff6-9e294fce84d6" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+}
+
+actions {
+  checkpoint;
+  A cast $spell choosing { exile = $one; };
+}

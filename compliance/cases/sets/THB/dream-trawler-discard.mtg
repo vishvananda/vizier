@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.dream-trawler-discard";
+case = "Discarding a card taps Dream Trawler and leaves the other creature targetable";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Dream Trawler"];
+covers = ["602.2b", "701.9a", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "661b2159-4040-4a44-b182-46085416ebd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $fodder { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 4 choosing { discard = $fodder; };
+  A pass priority;
+  B cast $bolt targeting $bear;
+}

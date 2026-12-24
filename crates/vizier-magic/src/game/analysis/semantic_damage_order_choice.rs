@@ -171,7 +171,8 @@ pub(super) fn export(
                     .collect::<Result<_, SimulationError>>()?,
             )
         }
-        InFlightSubject::Cast(_)
+        InFlightSubject::ReturnEntry(_)
+        | InFlightSubject::Cast(_)
         | InFlightSubject::CastBack(_)
         | InFlightSubject::PlayLand(_)
         | InFlightSubject::ActivatedAbility(_)

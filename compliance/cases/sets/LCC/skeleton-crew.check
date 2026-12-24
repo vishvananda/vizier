@@ -1,0 +1,17 @@
+legal;
+$dead.zone = exile;
+$card.power = 3;
+$card.toughness = 3;
+$skel.power = 2;
+$skel.toughness = 2;
+$pirate.power = 3;
+$pirate.toughness = 3;
+$plain.power = 2;
+$enemy.power = 2;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Skeleton", "Pirate"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $skel, $pirate, $plain, $enemy, $created_token_1];
+stack.objects = [];

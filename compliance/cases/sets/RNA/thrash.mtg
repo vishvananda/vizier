@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RNA.thrash";
+case = "Thrash makes a controlled creature deal damage equal to its power to an opposing creature and to an opposing planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Thrash // Threat"];
+covers = ["709.3", "120.1", "120.3c", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2 };
+  mana B = {};
+  card oracle "342d20ca-178d-433e-9630-6fed33a8d0bc" as $t1 { owner = A; zone = hand; }
+  card oracle "342d20ca-178d-433e-9630-6fed33a8d0bc" as $t2 { owner = A; zone = hand; }
+  card oracle "15d460da-9110-4f33-a24f-8582a2bcd96f" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $kami { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $t1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$big]; target_group 2 = [$kami]; };
+  A cast $t2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$small]; target_group 2 = [$jace]; };
+}

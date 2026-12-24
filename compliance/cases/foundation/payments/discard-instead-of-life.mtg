@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.payments.discard_instead_of_life";
+case = "Bitter Triumph discards a card and costs no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "payments"];
+covers = ["118.3", "601.2b", "601.2h", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, black: 1 };
+  card oracle "776341cb-d2ec-423f-9250-92dc8bd8d503" as $triumph { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $triumph targeting $victim choosing { discard = $held; };
+}

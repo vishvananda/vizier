@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.combat3.attacks_you";
+case = "Hissing Miasma counts an attack on its controller and not one on their planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat3", "persistence:combat3-attacks-you"];
+covers = ["508.3a", "603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e257d8e0-06e9-433d-a750-1962db399388" as $miasma { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+}
+
+actions {
+  A attack [$first -> B, $second -> $walker] at B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

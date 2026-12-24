@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.changes.modal_color_word";
+case = "A mode of a spell turns a Bear into a white Rabbit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:changes", "persistence:changes-modal-color-word"];
+covers = ["105.3", "612.2", "613.1e", "702.172a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "69c8e690-c0a2-4c4e-910d-123c9c5b922f" as $blast { owner = A; zone = hand; }
+  mana A = { blue: 1, colorless: 1 };
+}
+
+actions {
+  A cast $blast choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+  checkpoint;
+  A pass priority;
+}

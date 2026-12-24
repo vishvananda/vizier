@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.sedris-the-traitor-king";
+case = "A creature card in the own graveyard is unearthed, attacks with haste and is exiled at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Sedris, the Traitor King"];
+covers = ["702.84a", "702.10b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "48054407-b5e1-431c-ad03-c12a31d0d9a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $dead ability printed 1;
+  A attack [$dead] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

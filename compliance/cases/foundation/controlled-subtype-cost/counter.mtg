@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.controlled_subtype_cost.counter";
+case = "A responding spell uses its own caster’s Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b828251c-86a9-454f-9852-d0876d0f5153" as $subject { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wizard { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $spell { owner = A; zone = hand; }
+  mana A = { blue: 2, colorless: 1 };
+}
+
+actions {
+  A cast $spell hold;
+  A cast $subject targeting $spell hold;
+  A pass priority; B pass priority;
+}

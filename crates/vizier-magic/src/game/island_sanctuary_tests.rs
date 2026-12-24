@@ -703,7 +703,7 @@ fn stock_second_player_library(engine: &mut MagicEngine, command_base: u64, coun
 fn assert_two_revealed_draws(view: &crate::PlayerView) {
     let graph = view.recipient().graph();
     assert_eq!(graph.prior_revealed_draws.len(), 1);
-    let current = graph.revealed_draw.expect("current reveal");
+    let current = graph.revealed_draw.as_ref().expect("current reveal");
     assert_ne!(graph.prior_revealed_draws[0].handle, current.handle);
     assert_eq!(graph.prior_revealed_draws[0].depth, 0);
     assert_eq!(current.depth, 1);
@@ -885,6 +885,7 @@ fn public_denial_by_opponent_precedes_own_second_draw_choice() {
         .recipient()
         .graph()
         .revealed_draw
+        .as_ref()
         .expect("publicly revealed draw");
     assert_eq!(revealed.owner, PlayerId(2));
     assert_eq!(revealed.depth, 0);
@@ -957,6 +958,7 @@ fn public_denial_by_opponent_precedes_own_second_draw_choice() {
     assert!(pending.prior[0].source.is_some());
     let second_card = graph
         .revealed_draw
+        .as_ref()
         .expect("second revealed card")
         .definition;
     let mut root = independent_root(&engine, &graph, 211);

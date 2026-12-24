@@ -9,6 +9,7 @@ pub(crate) fn domain_value(value: mtg::DecisionValue) -> Option<(&'static str, u
         mtg::decision_value::Kind::VoteOption(index) => ("vote_option", *index),
         mtg::decision_value::Kind::CreatureType(id) => ("creature_type", id.value),
         mtg::decision_value::Kind::CounterKind(id) => ("counter_kind", id.value),
+        mtg::decision_value::Kind::Player(id) => ("player", id.value),
         mtg::decision_value::Kind::LandType(land_type) => {
             ("land_type", u32::try_from(*land_type).ok()?)
         }

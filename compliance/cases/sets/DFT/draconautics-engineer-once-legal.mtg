@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DFT.draconautics-engineer-once-legal";
+case = "The exhaust ability of Draconautics Engineer is activated once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Draconautics Engineer"];
+covers = ["702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "380d8d64-9aec-4656-b5b8-d336ebf803c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

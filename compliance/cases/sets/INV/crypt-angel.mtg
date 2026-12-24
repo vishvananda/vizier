@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.INV.crypt-angel";
+case = "Each Crypt Angel that enters returns a creature card from your graveyard: one a blue card and one a red card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Crypt Angel"];
+covers = ["603.6a", "608.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  mana B = {};
+  card oracle "665f3e52-c536-481b-8b29-fe68f08d1fdf" as $card { owner = A; zone = A.hand; }
+  card oracle "665f3e52-c536-481b-8b29-fe68f08d1fdf" as $second { owner = A; zone = A.hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = A.graveyard; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $drake;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = $ogre;
+  A pass priority;
+  B pass priority;
+}

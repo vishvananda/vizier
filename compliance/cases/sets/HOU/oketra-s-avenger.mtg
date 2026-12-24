@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.oketra-s-avenger";
+case = "An exerted Avenger takes no combat damage and still deals its own, while a copy that declines dies to its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Oketra's Avenger"];
+covers = ["701.43a", "615.1a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f064160-3afe-408a-85b4-b335eae8571c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f064160-3afe-408a-85b4-b335eae8571c" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $plain] at B hold;
+  A choose for $card choice 0 = [$card];
+  A pass priority; B pass priority;
+  B block [$giant -> $card, $bear -> $plain];
+}

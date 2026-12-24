@@ -278,6 +278,7 @@ pub(super) fn commit_entry(
         meta,
         source,
         super::command::InitialPlan {
+            lifelink: Vec::new(),
             mutations: vec![
                 super::command::InitialMutation::Events(mutations),
                 super::command::InitialMutation::EnterAttacking {

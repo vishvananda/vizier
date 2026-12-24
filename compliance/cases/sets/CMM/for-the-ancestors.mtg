@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.for-the-ancestors";
+case = "For the Ancestors takes Elves from the top six cards and does it again with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "For the Ancestors"];
+covers = ["702.34a", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "4caa3c55-41b3-48a3-b6a8-4d23aff7d00d" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t8; card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $t7; card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $t6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t5; card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $t4; card oracle "2d425f5d-326f-46f8-ab84-852b01db4adb" as $t3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2; card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A choose for $card choice 0 = [$t1, $t4, $t6];
+  A cast $reach;
+  A cast $card;
+  A choose for $card choice 0 = Elf;
+  A choose for $card choice 0 = [$t3];
+}

@@ -62,6 +62,18 @@ pub(in crate::game) const fn mana_add_label(value: ManaKind) -> &'static str {
     }
 }
 
+/// "Add {R}{R}{G}": each mana of a combination of colors.
+pub(in crate::game) fn combination_label(value: crate::state::ManaCombination) -> String {
+    value
+        .parts()
+        .fold("Add ".to_owned(), |mut label, (kind, amount)| {
+            for _ in 0..amount {
+                label.push_str(mana_label(kind));
+            }
+            label
+        })
+}
+
 const fn mana_label(value: ManaKind) -> &'static str {
     match value {
         ManaKind::White => "{W}",

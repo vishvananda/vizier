@@ -3,50 +3,11 @@
 use vizier_rules::{Program, Ruleset};
 
 use crate::{
-    AbilityAst, AbilityLink, AbilityLinkRole, AbilitySpec, AbilityZone, CompiledAbility,
-    EffectSpec, PermanentType, TargetSpecPredicate, TriggerSubject,
+    AbilityLink, AbilityLinkRole, AbilitySpec, AbilityZone, CompiledAbility, EffectSpec,
+    TriggerSubject,
 };
 
 use super::source_zone_trigger;
-
-pub(crate) fn enchant() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(TargetSpecPredicate::ZoneCards {
-                zone: AbilityZone::Graveyard,
-                card_types: vec![PermanentType::Creature],
-                required_supertypes: Vec::new(),
-                required_subtypes: Vec::new(),
-            })],
-            vec![EffectSpec::AuraAttachment],
-            None,
-        ),
-        "keyword.enchant_creature_card_in_a_graveyard",
-        "attachment.aura_graveyard_card",
-    )
-}
-
-pub(crate) fn entry(tapped: bool) -> (AbilityAst, &'static str, &'static str) {
-    let (syntax, mechanic) = if tapped {
-        (
-            "trigger.source_entry_reanimate_attached_creature_card_tapped",
-            "zone.reanimate_attached_creature_card_tapped",
-        )
-    } else {
-        (
-            "trigger.source_entry_reanimate_attached_creature_card",
-            "zone.reanimate_attached_creature_card",
-        )
-    };
-    (
-        crate::ability_spec::trigger_ast(
-            source_zone_trigger(Some(AbilityZone::Battlefield)),
-            vec![EffectSpec::ReanimateAttachedGraveyardCreature { tapped }],
-        ),
-        syntax,
-        mechanic,
-    )
-}
 
 pub(crate) fn is_entry(spec: &AbilitySpec) -> bool {
     matches!(
@@ -100,10 +61,28 @@ pub(crate) fn departure(
         ast,
         program,
         condition_program: None,
+        activation_cost_adjustment: None,
+        activation_mana_colors_among: None,
+        static_value: None,
         payment_preparation_program: None,
         payment_alternate_program: None,
+        event_body: None,
         continuous_programs: Vec::new(),
         verification,
         modes: Vec::new(),
+        display: None,
+        tokens: Vec::new(),
+        keywords: Vec::new(),
+        trigger_captures: None,
+        payment_capture: None,
+        entry_subtype: None,
+        trigger_optional: false,
+        uses_attached_object: false,
+        resolution_number_choice: None,
+        resolution_subgame: None,
+        static_selector: None,
+        static_condition: None,
+        named_conjure: None,
+        rampage: false,
     })
 }

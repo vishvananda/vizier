@@ -160,8 +160,7 @@ pub(super) fn replay(
     } else if !matches!(outcome, MagicOutcome::Committed(_)) || !plan.is_empty() {
         return Err(SimulationError::Construction);
     }
-    let stack = engine.stack_objects();
-    let [successor] = stack.as_slice() else {
+    let [successor] = engine.stack_objects() else {
         return Err(SimulationError::Construction);
     };
     bindings.insert(spell.handle, *successor);
@@ -187,6 +186,7 @@ fn payment_plan(
     let activation_permissions = engine.mana_spend_permissions(player);
     let static_cost_sources = engine.static_cost_source_candidates();
     crate::game::payment_search::find_plan(&crate::game::payment_search::PlanRequest {
+        ranks: &crate::game::payment_rank::SourceRanks::new(player, &[]),
         engine,
         player,
         subject,
@@ -198,7 +198,6 @@ fn payment_plan(
         activation_permissions: &activation_permissions,
         selected: &[],
         base_pool: &[],
-        protected_sources: &[],
         static_cost_sources: &static_cost_sources,
         required_taps: &[],
     })

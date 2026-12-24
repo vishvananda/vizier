@@ -55,6 +55,8 @@ pub(super) fn open(
             candidates,
             count: 1,
             library_owner: None,
+            by_chance: false,
+            test: None,
             policy: vizier_rules::LibrarySelectionPolicy {
                 require_count: false,
                 ordered: false,
@@ -161,6 +163,7 @@ pub(super) fn answer(
         None
     };
     let initial = InitialPlan {
+        lifelink: Vec::new(),
         mutations: vec![ResolutionMutation::ConditionalZoneMove(
             ConditionalZoneMovePlan::Single {
                 request: movement,

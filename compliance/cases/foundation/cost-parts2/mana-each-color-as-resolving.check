@@ -1,0 +1,9 @@
+legal;
+A.mana[0].kind = blue;
+A.mana[0].amount = 1;
+A.mana[1].kind = red;
+A.mana[1].amount = 1;
+A.mana[2].amount = absent;
+$spell.zone = A.graveyard;
+$drawn.zone = A.hand;
+stack.objects = [];

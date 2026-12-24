@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FDN.painful-quandary";
+case = "Painful Quandary takes five life from an opponent who casts a spell unless that player discards a card, and nothing for its controller's spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Painful Quandary"];
+covers = ["603.2", "118.12a", "119.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "c37051cc-6683-4dbb-b5ff-5c3a5bdab1df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $pays { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $declines { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B;
+  A pass priority;
+  B cast $pays targeting A hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $fodder;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $declines targeting A hold;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

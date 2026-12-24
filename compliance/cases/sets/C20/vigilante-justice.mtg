@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C20.vigilante-justice";
+case = "Vigilante Justice deals one damage when a Human of its controller enters, not for another creature type and not for an opposing Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Vigilante Justice"];
+covers = ["603.2", "603.3d", "120.3a", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "9610176a-dcd6-4117-89db-45f56b16cdd6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $human { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $human;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs;
+}

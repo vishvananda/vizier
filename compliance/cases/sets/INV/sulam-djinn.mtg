@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.INV.sulam-djinn";
+case = "Sulam Djinn tramples as a 6/6 while white is most common and is 4/4 when a white creature dies and green ties";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Sulam Djinn"];
+covers = ["611.3a", "613.4c", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01e311d2-8fe6-4e64-9575-3ef266985f0b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $h1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29233aa4-3fa0-4074-ad0f-c8e7101052f3" as $h2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$h1 -> $card];
+  A assign combat_damage from $card = [$h1: 3, B: 3];
+}

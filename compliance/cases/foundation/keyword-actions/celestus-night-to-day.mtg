@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.keyword_actions.celestus_night_to_day";
+case = "The Celestus makes it day when it is night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "keyword-actions", "boundary:recipient-root-order", "persistence:keyword-actions-celestus-night-to-day"];
+covers = ["602.2a", "608.2c", "702.145f", "731.1a"];
+
+state {
+  card oracle "c0ad2b5f-066b-424b-bddf-d3014731e599" as $celestus { owner = A; zone = battlefield; }
+  card oracle "2af1930c-a5f2-4e7e-910f-e84458b051ac" as $warrior { owner = A; zone = battlefield; }
+  card oracle "73a3b9a1-37a0-469a-9557-8c118a1ee78f" as $wolf { owner = A; zone = hand; }
+  card oracle "df33b298-9e4b-4522-96e5-c8d8d6af2bb4" as $moonrise { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top { owner = A; zone = library; }
+  mana A = { red: 2, green: 1, colorless: 6 };
+  mana B = {};
+}
+
+actions {
+  A cast $moonrise choosing { target_group 1 = [$warrior]; };
+  A cast $wolf;
+  A activate $celestus ability printed 3 hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $celestus choice 0 = false;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOM.corpse-cur-attack";
+case = "Corpse Cur deals its combat damage to a player as poison counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Corpse Cur"];
+covers = ["702.90b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f59e4d9-67ba-4dc6-ae3e-183e63673318" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

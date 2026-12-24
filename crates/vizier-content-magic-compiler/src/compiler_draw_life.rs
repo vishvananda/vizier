@@ -3,7 +3,7 @@ use crate::semantic_tag::players::{
     BOUND_DRAW_LIFE_CHOSEN_X, BOUND_DRAW_LIFE_DEVOTION, BOUND_DRAW_LIFE_MANA_COLORS,
     BOUND_DRAW_LIFE_PERMANENTS, EFFECT_BOUND_DRAW_LIFE,
 };
-use crate::{AbilityAst, AbilityKind, EffectPrimitive, EffectRecipient, EffectSpec};
+use crate::{AbilityKind, EffectPrimitive, EffectRecipient, EffectSpec};
 use vizier_content_magic::draw_life_program::{self, Count};
 use vizier_rules::{Program, ProgramKind};
 
@@ -14,42 +14,6 @@ pub enum DrawLifeCount {
     Devotion(crate::ManaColor),
     Creatures(Option<String>),
     ManaColorsSpent,
-}
-
-pub(super) fn draw_then_loss(count: DrawLifeCount) -> EffectSpec {
-    EffectSpec::Primitive(EffectPrimitive::BoundDrawAndLifeLoss {
-        count,
-        recipient: EffectRecipient::AbilityController,
-    })
-}
-
-pub(super) fn chosen_x() -> (AbilityAst, &'static str, &'static str) {
-    bound_spell(DrawLifeCount::ChosenX)
-}
-
-pub(super) fn targeted_chosen_x() -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(
-            vec![crate::ability_spec::one(crate::TargetSpecPredicate::Player)],
-            vec![EffectSpec::Primitive(
-                EffectPrimitive::BoundDrawAndLifeLoss {
-                    count: DrawLifeCount::ChosenX,
-                    recipient: EffectRecipient::Target,
-                },
-            )],
-            None,
-        ),
-        "card_flow.bound_draw_life",
-        "card_flow.bound_draw_life",
-    )
-}
-
-pub(crate) fn bound_spell(count: DrawLifeCount) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::spell_effects(vec![], vec![draw_then_loss(count)], None),
-        "card_flow.bound_draw_life",
-        "card_flow.bound_draw_life",
-    )
 }
 
 fn count(spec: &crate::AbilitySpec) -> Option<&DrawLifeCount> {

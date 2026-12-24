@@ -2,6 +2,706 @@
 
 Status: active
 
+## Search cache misses and stalls
+
+On the Xeon E5-2696 v4, Vizier executes fewer instructions per matched
+game but spends more cycles fetching code and waiting for data. The
+largest measured difference is instruction delivery. At 60 cards the
+gap is 7.28 million cycles per game, and the difference in instruction
+fetch stall counts alone is 4.16 million cycles. These counters overlap.
+Their differences measure the size of the symptoms. Adding them or
+subtracting them from runtime would overstate the potential savings.
+
+### Hardware counters
+
+The [Linux counter procedure](../tools/engine-comparison/README.md#search-hardware-counters-on-linux)
+used engine `73efc1f320` and Cantrip `bf480c7c269f` in the same executable.
+Rust 1.98.0 used Cantrip's native release profile with optimization level
+3, line tables and 16 codegen units. The builds used the system allocator,
+no additional compiler flags, no profile feedback and no post-link changes.
+These results cover the nine-turn Bolt/Bears scenario. The libraries change
+size while the actions and the small battlefield stay the same.
+
+Each counter group ran in three alternating process pairs per deck size.
+Each process measured 3 rounds of 16 games after warmup, counting one
+engine's game loops. The two CPUs were 87 for 60 cards and 32 for 240.
+All groups ran without multiplexing. The table gives median counts per
+game, with millions marked M. Cycles and instructions were present in all
+nine groups. Ratios use each engine's medians. The host was shared.
+
+| Measure | Search 60 | Cantrip 60 | Search 240 | Cantrip 240 |
+| --- | ---: | ---: | ---: | ---: |
+| Core cycles | 25.32 M | 18.04 M | 25.11 M | 20.35 M |
+| Retired instructions | 18.47 M | 26.29 M | 19.60 M | 30.99 M |
+| Instructions per cycle | 0.73 | 1.46 | 0.78 | 1.52 |
+| Cycles with no micro-ops delivered to a ready back end | 14.77 M | 5.75 M | 13.36 M | 6.03 M |
+| Instruction-cache misses | 738,000 | 386,000 | 686,000 | 394,000 |
+| Fetch stall cycles | 8.16 M | 4.00 M | 7.06 M | 3.59 M |
+| L2 code read misses | 863,000 | 306,000 | 868,000 | 330,000 |
+| Instruction address translation walks | 9,581 | 977 | 9,847 | 2,544 |
+| Micro-ops from the decoded instruction cache | 3.43 M | 9.67 M | 4.06 M | 13.35 M |
+| Branch mispredictions | 117,664 | 51,780 | 137,281 | 63,903 |
+| Mispredictions per branch | 3.86% | 1.04% | 4.18% | 1.05% |
+| Recovery cycles | 0.67 M | 0.29 M | 0.78 M | 0.37 M |
+| Stall cycles with a pending load | 6.19 M | 3.44 M | 5.95 M | 3.72 M |
+| Stall cycles with a pending L2 miss | 3.06 M | 1.26 M | 2.86 M | 1.50 M |
+| Retired loads missing L2 | 64,998 | 39,084 | 75,873 | 67,721 |
+| Retired loads missing L3 | 987 | 587 | 2,609 | 2,049 |
+
+When the execution units could accept work, Vizier went through many
+more cycles with no micro-ops arriving. This includes more than cache
+misses. The row uses `idq_uops_not_delivered.cycles_0_uops_deliv.core`.
+The narrower fetch stall count uses `icache.ifdata_stall`.
+Fetch stalls ran 2.01–2.07 times Cantrip in the three 60-card pairs
+and 1.87–1.98 times at 240. Both engines delivered about 17 million
+micro-ops through the legacy decoders. Cantrip reused many more decoded
+instructions. Vizier also mispredicted more branches despite executing
+fewer of them. Recovery includes other machine clears, so it gives only
+a rough indication of the cost of branch misses.
+
+At 60 cards Vizier had fewer retired loads missing L1 data cache
+(111,380 versus 150,024), but substantially more of its loads missed L2.
+Only about 1.5% of either engine's retired L2 load misses also missed L3.
+This points to locality within the cache hierarchy. The larger deck adds
+cost to Cantrip while the Vizier code footprint remains expensive in both
+games. The shrinking relative gap at 240 cards is sensitive to that
+workload difference.
+
+### Where the stalls occur
+
+In separate 60-card runs, the smallest set covering 90% of cycle samples
+spanned 620 code pages and 857 symbols for Vizier, versus 196 pages and
+192 symbols for Cantrip. Pages and symbols are ranked independently.
+Each page represents a sampled 4 KiB address range. This measure counts
+code locations and says little about total resident memory.
+The top 20 symbols account for 27% of Vizier cycle samples and 46% of
+Cantrip's. Fetch stalls spread even further, across 673 versus 266 pages
+for 90% of the samples. The largest individual Vizier function,
+`stage_boundary_events_with_buffer`, accounts for only 2.8% of the fetch
+stall samples. Sampling can attribute a stall to a nearby instruction.
+
+Hardware branch stacks help group this dispersed cost by caller. The
+following are inclusive shares of Vizier samples with the named frame
+present. The stacks are shallow and can omit callers. The rows nest.
+
+| Frame | Fetch stall samples | L2 load miss samples |
+| --- | ---: | ---: |
+| `run_state_based_transaction` | 51.0% | 53.8% |
+| `stage_initial_mutations_with_buffer` | 34.9% | 38.2% |
+| `stage_boundary_events_with_buffer` | 31.0% | 29.8% |
+| `stage_with_controller_change_watch` | 16.6% | 19.0% |
+| `EventTransaction::stage` | 8.7% | 13.6% |
+
+Cantrip's `priority_options` appears in 41% of its fetch stall samples.
+Vizier's `auto_pay` appears in 8% of its own. The engines split casting
+and payment into different numbers of commands, so comparing command
+names alone misses the work each engine does to advance the rules.
+
+### How much does repeating nearby code help?
+
+An isolated scheduling experiment used engine `8fc788ebe7` and the same
+Cantrip revision. Prepare 24 independent 60-card games and an owned
+command iterator per game. Split the games into groups of width W. For
+each command index, advance every game in the group by one command
+before moving to the next index. Finish a group before starting the
+next. Keep the same submissions, Search history trimming and final
+state assertions. Width one plays the games sequentially through the
+same loop. This experiment left the ordinary timing harness unchanged.
+
+A first run overlapped heavy validation and had unstable cycle counts.
+The repeat on CPU 86 after the release build used three passes, rotating
+the starting width through 1, 12 and 4. Each width used three rounds of
+24 games per process and two event groups. The table reports medians
+per game across passes.
+
+| Width | Search cycles | Cantrip cycles | Search branch misses | Cantrip branch misses | Search fetch stalls | Cantrip fetch stalls |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 24.63 M | 18.41 M | 115,000 | 52,000 | 8.04 M | 3.85 M |
+| 4 | 22.20 M | 17.44 M | 62,000 | 35,000 | 7.30 M | 3.61 M |
+| 12 | 21.39 M | 17.52 M | 34,000 | 26,000 | 7.02 M | 3.55 M |
+
+At width 12 Vizier retired slightly more instructions (18.25 million
+against 18.06 million) and used 13% fewer cycles. Repeating each command
+cut branch misses by 70%, yet the instruction fetch stall count was
+still about twice Cantrip's. The scheduling change also affects data
+locality and allocator reuse. Real search branches can diverge, so this
+is a test of reuse potential, outside the single-game CPU target.
+
+### Source changes and next measurements
+
+Skip empty observer removals, player departures and combat membership
+work. Only damage events enter the toxic counter path. Keep controller
+observation, deadline expiry, knowledge changes and trigger ordering on
+the shared path. A wider experiment that bypassed groups of observers by
+event kind showed little extra benefit and would have duplicated rule
+dispatch.
+
+For a payment with no selected mana activations, read the player's pool
+directly and skip enumerating battlefield sources at commit. Preserve
+Forecast captures, special sources and player checks. Convert the life
+payment choice before entering the cast finalizer. This consolidated
+three generated function bodies into one in the measured build. Code
+size alone does not establish a runtime gain.
+
+Compare `400cdb22ab` with `8fc788ebe7` using the same harness from
+`940900b35f` and the Cantrip revision above. The
+[paired Search runner](../tools/engine-comparison/README.md#search-comparisons)
+used CPU 28, four pairs, six timed rounds and 24 games per round at
+each size. The table shows median thread CPU in milliseconds per game.
+Both engines share a binary for each revision. Each ratio divides the
+Search median by its own Cantrip control. No hardware counters ran
+inside these processes.
+
+| Cards | Search before | Cantrip before | Ratio before | Search after | Cantrip after | Ratio after |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 7.994 | 5.641 | 1.417 | 7.853 | 5.743 | 1.368 |
+| 240 | 9.048 | 7.179 | 1.260 | 8.773 | 7.149 | 1.227 |
+| 960 | 9.582 | 11.087 | 0.864 | 8.850 | 10.839 | 0.816 |
+
+At 60 and 240 cards every individual process pair improved relative
+to its control. At 960 cards three of four improved. The shared host
+introduced variation in absolute times. At the measured Cantrip speeds
+the 1.10 target still requires about 20% less Search CPU at 60 cards
+and 10% less at 240 cards. A separate Production replay matched all
+624 outcomes and state hashes across the three deck sizes.
+
+The final counter check on CPU 13 compared those same two binaries at
+60 cards. Alternate revisions three times using the first three counter
+groups above. Each group measured three rounds of 16 games per engine.
+For each revision, take the median per game within each capture, then
+the median across the three captures.
+
+| Per game | Search before | Search after | Cantrip in updated build |
+| --- | ---: | ---: | ---: |
+| Core cycles | 24.74 M | 23.84 M | 17.57 M |
+| Retired instructions | 19.07 M | 18.03 M | 26.39 M |
+| Instruction-cache misses | 743,690 | 689,247 | 367,172 |
+| Fetch stall cycles | 7.55 M | 7.20 M | 3.29 M |
+| Branch mispredictions | 118,070 | 114,175 | 52,367 |
+| Stall cycles with a pending load | 5.72 M | 5.35 M | 2.98 M |
+| Stall cycles with a pending L2 miss | 2.67 M | 2.50 M | 0.99 M |
+
+The changes saved about 5.5% of retired instructions and 3.6% of
+cycles. Fetch stalls still differ by 3.91 million cycles per game and
+stalls with an outstanding L2 miss by 1.50 million. Both differences
+persist across captures. These numbers describe the same shared host
+at different times, so compare columns within each table.
+
+## Event dispatch and grouped Search
+
+The largest remaining opportunity appears to be how many rule handlers
+each command enters. The December 15 measurements below cover one
+nine-turn Bolt/Bears game. They support testing a smaller common execution
+path. They do not predict the savings on a full catalog or a wide board.
+
+### Proposed architecture
+
+Select observers from data at the event boundary. Keep a single ordered
+transaction, including the existing proposal, expiry, state-based fixpoint,
+trigger placement and priority rules.
+
+1. At pack admission and extension, record which rule families the
+   definitions can supply, including granted abilities. Keep an exhaustive
+   mapping from event kinds to the facts they may change, such as life,
+   controller, zone and time. Each observer declares the facts it reads
+   and whether it needs a before image. Keep rules with unknown dependencies
+   enabled.
+2. Maintain game-local indexes of active sources, permissions, scheduled
+   effects and deadlines. Account for copies, grants, phasing, expiration
+   and subgames. A pack can contain many rules absent from the game.
+   Rebuild these derived indexes on restore and invalidate them on rollback.
+3. Intersect the event's possible changes with live subscriptions. Run
+   selected observers in the existing order with typed inputs. Preserve
+   pre-event captures for departures and recheck live subscriptions after
+   staging and after observer writes. Even a priority event can advance
+   past a deadline. Keep the journal and all externally visible events.
+4. In Checked mode compare the selection with the existing full traversal
+   on independent state. Compare ordered events, provenance, pending
+   decisions, trigger captures, errors, work accounting and rollback.
+   Start with control history and delayed control watchers. For example,
+   both control continuity and acquisition history can request a controller
+   snapshot before the same mutation. Share the snapshot when the two
+   eligibility checks agree. Preserve their distinct handling of newly
+   created control effects. Measure full games, mixed search lines and
+   large live boards before expanding to other families.
+
+The aim is to keep common work in a short loop over a few typed operations.
+New rules that reuse an operation would add data to the plan. Keep unusual
+rule bodies out of that loop. Measure instruction delivery alongside data
+misses and branch misses, since a large indirect dispatch table can trade
+one cost for another.
+
+### Live battlefield checks
+
+The per-game static source index records which permanents might supply
+triggers, keywords or continuous abilities or require state-based actions.
+The index follows object writes and undo. Clones share its immutable result
+until a write. A missing definition or an index error keeps the full path.
+
+The shortcut admits ordinary single-face lands and creatures. Creatures
+need fixed positive toughness above their marked damage. Damage from a
+source with deathtouch always requires full derivation. So do copies,
+tokens, face-down cards, special types, counters, grants, attachments,
+retained effects and nonactivated abilities. Attack and block history may
+stay on the object if the rules give the marker no characteristic delta.
+The marker index separately tracks event deadlines so history that lasts
+through a turn does not require rereading the marked objects at each event.
+
+The state-based check also rules out tokens, prepared copies and potential
+commander returns. It still checks player and team outcomes. Checked mode
+compares the batch to full derivation. Payment tests the selected pool
+before enumerating more sources unless an untap cost requires a specific
+tap. Mana programs still execute. The same live-source check rules out
+irrelevant permission, cost and output modifiers.
+
+Eligible priority, usage, mana, combat, tap and same-turn events use the
+regular event journal directly. Keep proposal checks, deadlines, land
+plays, inherent abilities and step triggers. Turn rollover, controller
+changes, phasing and the start of resolution retain their normal observers.
+Other zones, last-known information and trigger ordering remain in scope.
+
+#### Sequential Search results
+
+We compared `cc2ded2c60` with `6bc2eb5789` using the
+[same driver](../tools/engine-comparison/README.md#search-comparisons),
+Cantrip `bf480c7c269f` and its Rust 1.98.0 release settings. Both used
+the system allocator without extra compiler flags, profile feedback or
+post-link changes. Each process ran four rounds of 16 games. Process order
+alternated within each pack and deck size. We kept pairs only when the
+sibling hardware thread was at most 5% busy during each process. The
+60-card rows include a repeat on a second core. Each entry is the median
+of process medians in thread CPU milliseconds per game. The ratio uses
+Cantrip in the updated build.
+
+| Catalog | Cards per player | Pairs kept | Search before | Search after | Cantrip after | Ratio |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vertical | 60 | 7/29 | 8.305 | 6.499 | 6.386 | 1.018 |
+| Vertical | 240 | 6/18 | 8.297 | 6.467 | 7.340 | 0.881 |
+| Vertical | 960 | 6/15 | 9.462 | 7.520 | 11.700 | 0.643 |
+| Supported | 60 | 8/40 | 10.647 | 6.634 | 6.356 | 1.044 |
+| Supported | 240 | 6/17 | 11.099 | 7.152 | 7.664 | 0.933 |
+| Supported | 960 | 6/13 | 12.225 | 8.106 | 12.110 | 0.669 |
+
+Individual accepted 60-card Search/Cantrip ratios ranged from 0.978
+to 1.036 on the vertical slice and 1.018 to 1.086 on the supported pack.
+In a separate six-pair run during heavy compilation, Cantrip took over
+11 ms at 60 cards on both catalogs. That run overstates the relative
+speedup. The small battlefield here makes the absence checks useful.
+Games with active effects or triggered permanents still need full queries.
+Production hashing and checkpoints are outside the timed Search loop.
+
+After the attack-history change, the additional combat, deadline and
+observer checks reduced median paired 60-card Search CPU another 1.5%
+on the vertical slice and 2.7% on the supported pack. Six of 32 and
+five of 20 pairs respectively passed the sibling filter. Treat small
+differences as estimates on this shared host.
+
+The untimed replay compared all 624 submissions per catalog across the
+three deck sizes. Production and Checked outcomes and canonical roots
+agreed. Search matched command results and events before history trimming,
+excluding hashes. The earlier vertical-slice trace and all 190 committed
+roots in the supported 60-card game matched the updated build.
+
+#### Instruction delivery after narrowing the observers
+
+The 60-card hardware counters used three rounds of 12 games per process.
+Each pair ran on the same core, selected for low activity before the
+pair. Four pairs per catalog passed the same 5% sibling filter, from ten
+attempts for the vertical slice and eight for the supported pack. Counts
+are medians per game. Fetch stalls overlap other events.
+
+| Catalog and engine | Instructions | Cycles | Instruction cache misses | Fetch stalls | Branch misses |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vertical before | 16.38 M | 22.60 M | 654,000 | 6.96 M | 112,000 |
+| Vertical after | 12.42 M | 17.81 M | 518,000 | 5.60 M | 98,000 |
+| Vertical Cantrip after | 26.34 M | 17.92 M | 374,000 | 3.71 M | 52,000 |
+| Supported before | 24.20 M | 30.29 M | 808,000 | 8.33 M | 137,000 |
+| Supported after | 13.00 M | 18.21 M | 501,000 | 5.25 M | 109,000 |
+| Supported Cantrip after | 26.29 M | 17.36 M | 363,000 | 3.39 M | 52,000 |
+
+The engine executed fewer instructions and incurred fewer fetch stalls.
+The hot code still spans many pages. Separate captures on CPU 24 used
+12 rounds of 20 games and `search-footprint.py` with 10,000 samples per
+draw. The 4 KiB pages covering 90% of cycle samples went from 587 to
+600 on the vertical slice and 545 to 607 on the supported pack. Cantrip
+used 188 and 189 pages in the updated builds. Removing repeated visits
+can redistribute samples across the remaining code. These counts measure
+where CPU time is spent across the executable.
+
+### Priority handoffs and battlefield counts
+
+The supported catalog exposed work hidden by the vertical slice. Ascend
+and Storied both looked through every object to find permanents, including
+cards still in libraries. With these rules in the pack the cost grew with
+events times objects, even if the battlefield stayed small. In
+`1fb0633b12` both count observers visit the active game's battlefield
+regions and their containers. They still use current characteristics and
+exclude phased-out permanents. Checked compares membership with the old
+object traversal. This uses existing zone membership and adds no mutable
+index to a search copy.
+
+Separately, `da132cfb04` handles settled priority handoffs through the
+event journal directly. Of 510 events in the vertical slice, 191 changed
+priority, including 76 handoffs and 27 final grants. The shortcut only
+applies when moving priority and advancing the event cursor cannot cause
+other work. Checked keeps the full traversal. Retained effects, relevant
+deadlines and pack-wide observers can all require that traversal. The
+supported catalog enables those observers even in this Bolt/Bears game.
+
+Compare engine `09e2d949fa` with `1fb0633b12` using the native profile
+and Cantrip revision above. The [comparison tool](../tools/engine-comparison/README.md#search-comparisons)
+now has a `supported-pack` feature for reproducing the second workload.
+Measurements used the same driver on both sides of each comparison,
+with an untimed state hash probe in the supported version. All 624
+vertical-slice Production outcomes and hashes matched. The 208 Production
+hashes for the supported 60-card game also matched.
+
+Median thread CPU milliseconds per sequential game follow. The vertical
+slice ran five alternating process pairs on CPU 20 with five rounds of
+20 games each. The 8,640-card supported pack ran four pairs on CPU 18
+with four rounds of 12. The last column divides updated Search by
+Cantrip in the same build.
+
+| Pack | Cards per player | Search before | Search after | Cantrip before | Cantrip after | Ratio after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vertical | 60 | 8.680 | 8.493 | 6.465 | 6.404 | 1.326 |
+| Vertical | 240 | 9.053 | 8.819 | 7.833 | 7.775 | 1.134 |
+| Vertical | 960 | 9.933 | 10.065 | 12.374 | 12.847 | 0.783 |
+| Supported | 60 | 11.080 | 10.630 | 6.554 | 6.211 | 1.711 |
+| Supported | 240 | 13.054 | 11.179 | 7.563 | 7.859 | 1.422 |
+| Supported | 960 | 21.697 | 11.904 | 11.901 | 11.846 | 1.005 |
+
+The supported timings repeat a run during compilation where the 240-card
+Cantrip control drifted from 11.59 to 7.81 ms. The repeat still shows
+host noise. Treat small differences cautiously. On separate 60-card runs
+with at most 5% sibling activity, median paired Search CPU fell 3.65%
+on the vertical slice (5 of 20 pairs retained) and 3.26% on the supported
+pack (6 of 17). At that point both 60-card games still missed the 10% target.
+
+The supported pack instruction counts isolate the scaling change.
+Each entry gives millions retired per Search game, taking the median of
+three runs of three rounds of 16 games on CPU 21.
+
+| Cards per player | Before | Priority only | Both changes |
+| ---: | ---: | ---: | ---: |
+| 60 | 26.104 | 26.047 | 24.201 |
+| 240 | 35.970 | 35.938 | 25.350 |
+| 960 | 75.389 | 75.435 | 29.843 |
+
+Increasing decks from 60 to 960 added 5.64 million instructions per game,
+down from 49.29 million. This removes about 89% of the incremental work.
+The remaining gap on small decks still includes instruction delivery.
+Across 33 vertical-slice 60-card counter pairs of three rounds of 24
+games, Search retired 17.35 then 16.41 million instructions. Only two
+pairs met the 5% sibling threshold. In those pairs instruction-cache
+misses were about 615,000 then 614,000 and fetch stalls 5.97 then 6.10
+million cycles, compared with 3.11 million for Cantrip in the new build.
+
+Three pairs of 28-round captures used 32 games per round and 15 draws
+of 20,000 samples each. The median number of 4 KiB pages covering 90%
+of cycle samples rose from 619 to 649 and fetch stall pages from 697 to
+746. Sibling activity varied across builds. There is no evidence yet of
+a smaller active code footprint. In a supported-pack capture, repeated
+characteristic memo lookups and Storied counts stood out even without
+a source of either keyword in play. Test whether live sources, copies
+and grants can rule out both observers before reading characteristics.
+
+### Control observer results
+
+The first dispatch change helped when most retained effects were
+irrelevant. It did little for the nine-turn game. Expanding the index
+to every observer is unlikely to close the measured gap on that path.
+
+In `8c004eec35` acquisition history and control continuity share a
+pre-event controller snapshot. The two post-event reads stay separate
+because history markers can advance past an expiry. New control effects
+supply their own timestamp. Without retained effects, the catalog profile
+and the game's static source index can rule out control modifiers.
+Direct changes and incoming sources still go through event selection.
+In `b268ddd01f` the game-local effect index also stores delayed trigger
+IDs by schedule. Flow, duration and subject checks remain live.
+Checked execution compares both snapshot requests with the previous
+selectors and compares the ordered watcher IDs with a full traversal.
+
+Compare `a4191b83b6` with `b268ddd01f` on the same Xeon and Cantrip
+revision as above. Both used the native release profile, system
+allocator, no additional flags, no profile feedback and no post-link
+changes. The table gives median thread CPU milliseconds per game.
+Each process ran four timed rounds of 16 games. Alternate process order
+and take the median of six process medians per build. Keep a pair only
+when the sibling hardware thread was busy at most 5% of the time during
+each process. Other activity on the shared host can still affect results.
+
+| Cards per player | Search before | Search after | Cantrip before | Cantrip after | Ratio before | Ratio after |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 8.636 | 8.553 | 6.506 | 6.443 | 1.327 | 1.327 |
+| 240 | 8.711 | 8.690 | 7.661 | 7.632 | 1.137 | 1.139 |
+| 960 | 9.859 | 9.966 | 12.243 | 12.332 | 0.805 | 0.808 |
+
+CPU 20 needed 7, 6 and 11 pairs respectively. Search won three of
+six retained pairs at 60 cards. A repeat with the standard paired
+runner on CPU 23 kept all six pairs of six rounds of 24 games. At 60
+cards the Search to Cantrip ratio moved from 1.310 to 1.309 and at
+240 from 1.192 to 1.181. All 624 Production outcomes and state hashes
+matched across the three deck sizes.
+
+On CPU 17 two additional 60-card probes enabled
+acquisition history, first by adding a reader to the small catalog
+and then by using the 8,640-card supported pack. Each needed 13 pairs
+and produced nine history markers and identical Production hashes
+across revisions. Search took 8.005 then 7.995 ms with the added reader
+and 10.583 then 10.666 ms with the supported pack. Separate counters
+showed 1.8% and 0.8% fewer retired instructions respectively.
+
+The clearest gain came from a three-permanent puzzle. Resolve a
+temporary loan of an artifact with a delayed loss-of-control trigger.
+Vary the number of unrelated grants of flying on another creature.
+Time two priority passes on independent copies of the resulting position.
+With 32 and 128 unrelated effects the median paired CPU change was
+−5.1% and −7.1%. Both improved in all six retained pairs. With zero
+it was +1.6%. Timing the creation and resolution of one, four and eight
+loans instead gave +1.3%, +0.8% and +0.5%. These local probes used CPUs
+16 and 19, six timed rounds per process and the same sibling filter.
+Every final position matched across builds.
+
+At 60 cards, four of nine counter pairs on CPU 18 met the sibling
+threshold. Each process counted three rounds of 24 games per engine.
+Median Search cycles stayed at 22.87 million per game. Retired
+instructions fell from 17.40 to 17.36 million, instruction-cache
+misses went from 655,000 to 674,000 and fetch stalls rose from 6.58
+to 6.84 million cycles. The controller observation function shrank
+from 8,842 to 7,660 bytes and the outer staging function from 24,805
+to 17,668. The executable's entire `.text` section grew by 448 bytes
+to 26,259,843. Function sizes alone miss work moved into callees.
+
+Five separate pairs of 60-card captures used 24 to 32 rounds of 32 games.
+The footprint tool sampled 20,000 addresses per event in each of 15
+draws. Across captures the median number of 4 KiB pages covering 90%
+of cycle samples moved from 613 to 611 and the corresponding 64-byte
+region count from 4,492 to 4,557. Fetch stall samples covered 692 then
+689 pages. These captures include concurrent builds and varying sibling
+activity. They show no consistent reduction in the active code footprint.
+
+### Single-game results
+
+Compare `91333ca822` and `632f3ea282` with the same sequential harness
+from `91333ca822` and Cantrip `bf480c7c269f`. Both use Cantrip's ordinary
+release profile, the system allocator and no additional flags, profile
+feedback or post-link changes. CPU 36 ran four alternating process pairs,
+six measured rounds of 24 games per process. Each engine used the same
+initial transcript and final state across revisions. The cross-engine
+checks cover 152 priority boundaries, 208 Vizier submissions, 182 Cantrip
+answers and final life 18 and −1. Values are median thread CPU milliseconds
+per game. The ratio uses the Cantrip control in that column's build.
+
+| Cards | Vizier before | Cantrip before | Ratio before | Vizier after | Cantrip after | Ratio after |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 8.547 | 6.325 | 1.351 | 8.333 | 6.306 | 1.321 |
+| 240 | 8.989 | 7.215 | 1.246 | 8.664 | 7.315 | 1.184 |
+| 960 | 9.906 | 11.979 | 0.827 | 9.627 | 12.045 | 0.799 |
+
+Skipping empty follow-ups, using typed damage history, caching Ascend
+and Storied IDs, and separating phasing releases in `ca57f73626` saved about 3.8%
+at both 60 and 240 in an isolated comparison. With the memo changes alone, CPU time
+moved from 8.946 to 8.868 ms at 60 and from 9.124 to 9.136 at 240.
+These two experiments each used three pairs of four rounds of 24 games
+on CPU 58. The host was shared and validation was in progress. Treat
+the memo CPU effect as unresolved.
+
+The memo keeps short object lists inline, bypasses empty layers when
+safe for forks and flattens with one cumulative exclusion set. In a
+separate allocation build, adding this to the event changes reduced
+60-card allocations from 7,550 to 7,257 and requested bytes from
+1,647,490 to 1,620,344 per game. At 240 the reduction was also about
+293 calls. Medians use three rounds of 12 games. The counter wraps
+the system allocator. Timings above exclude this instrumentation.
+
+### How much code executes?
+
+The [footprint tool](../tools/engine-comparison/README.md#search-hardware-counters-on-linux)
+compares separate captures on CPU 77 with 24 rounds of 32 games at 60
+cards. The periods were 350,029 for cycles and 95,003 for fetch stalls
+(Broadwell event 0x80, mask 0x4). Each cell is the median smallest set
+covering 90% of 20,000 samples over 15 draws. Each address region is
+aligned to its own size. Symbols are ranked independently. These samples
+measure concentration of execution and cannot measure exact resident bytes.
+
+| Cycle samples | 64-byte regions | 256-byte regions | 4 KiB pages | Symbols |
+| --- | ---: | ---: | ---: | ---: |
+| Vizier before | 4,589 | 2,510 | 633 | 851 |
+| Vizier after | 4,627 | 2,540 | 627 | 852 |
+| Cantrip in updated build | 1,642 | 792 | 202 | 196 |
+
+The boundary loop shrank from 26,321 to 24,805 bytes, while the
+controller observation routine grew from 6,802 to 8,842 bytes in the
+same sequential builds. Their sizes alone miss the much wider cost
+of the functions they call. Fetch stalls in the updated build spread
+across 735 pages for Vizier versus 274 for Cantrip. Even at 64-byte
+granularity Vizier needed 4,804 regions versus 2,132. A narrower
+execution path could address both the number and spread of routines
+visited. The local changes above saved work with little change in the
+sampled footprint.
+
+### Interleaving search lines
+
+`MagicEngine::run_search_group` lets a policy advance independent
+disposable Search positions on one thread. It preserves pending receipts and
+lets other lines continue when one finishes or fails. Existing policies
+keep their move order. The [comparison harness](../tools/engine-comparison/README.md#search-comparisons)
+at `213f107d0d` accepts `--group-width` for both engines. The repeat
+on CPU 4 rotated the order of sequential play and widths 1, 4 and 12
+over four passes of five rounds of 24 games. Width one includes scheduling.
+The first run overlapped heavy validation and produced unstable timings,
+including a 60-card sequential median of 11.17 ms on CPU 5. The table
+uses the repeat. Each cell gives Vizier / Cantrip milliseconds per game.
+
+| Cards | Sequential | Width 1 | Width 4 | Width 12 |
+| ---: | ---: | ---: | ---: | ---: |
+| 60 | 8.205 / 6.284 | 8.123 / 6.256 | 6.911 / 5.727 | 6.824 / 6.121 |
+| 240 | 8.576 / 7.348 | 8.384 / 7.185 | 7.614 / 7.133 | 7.059 / 6.939 |
+| 960 | 9.075 / 11.394 | 9.183 / 11.741 | 8.237 / 11.556 | 7.592 / 11.234 |
+
+A separate 60-card diagnostic began line i after playing the first
+`floor((i % 12) * command_count / 12)` commands outside timing. Every
+line then played to its verified final state. The workload per engine
+stays fixed as width changes. The two engines have different command
+boundaries, so compare widths within each engine. CPU 24 ran four passes
+of five rounds of 24 lines. Vizier took 4.721, 4.999 and 5.051 ms per
+remaining line at widths 1, 4 and 12. Cantrip took 3.575, 3.726 and
+3.764 ms. The benefit depends on positions doing similar work together.
+Keep grouping optional and measure the actual policy before adoption.
+
+For the 60-card counter repeat on CPU 1, each of three passes used two
+counter groups in separate processes, three rounds of 24 games per
+process and no multiplexing. The table shows medians per game across
+passes. The first four rows use the original sequential harness. The
+width rows use the grouped harness. Counts marked M are millions and
+counts marked k are thousands. Stall counts can overlap.
+
+| Engine and schedule | Cycles | Instructions | Instruction misses | Fetch stalls | Branch misses | Stalls with a pending load | Stalls with a pending L2 miss |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vizier before | 24.31 M | 18.06 M | 720 k | 7.57 M | 115 k | 5.67 M | 2.79 M |
+| Cantrip before | 17.95 M | 26.35 M | 373 k | 3.68 M | 53 k | 3.20 M | 1.10 M |
+| Vizier after | 23.46 M | 17.39 M | 657 k | 6.89 M | 115 k | 5.70 M | 2.68 M |
+| Cantrip after | 17.92 M | 26.35 M | 374 k | 3.74 M | 52 k | 3.11 M | 1.11 M |
+| Vizier width 1 | 23.52 M | 17.40 M | 677 k | 7.13 M | 115 k | 5.62 M | 2.61 M |
+| Cantrip width 1 | 18.15 M | 26.35 M | 376 k | 3.73 M | 53 k | 3.36 M | 1.16 M |
+| Vizier width 12 | 20.07 M | 17.56 M | 574 k | 6.24 M | 34 k | 5.14 M | 2.49 M |
+| Cantrip width 12 | 17.82 M | 26.34 M | 367 k | 3.64 M | 26 k | 3.59 M | 1.36 M |
+
+The sequential changes reduced instruction-cache misses by about 9%.
+Stalls with a pending load were flat. Grouping 12 identical lines cut
+branch misses by about 70% relative to width one. The remaining gap in
+fetch stalls is 2.60 million cycles per game even with that reuse.
+
+The workspace passed 7,853 tests and four doc tests. Both release-only
+tests passed separately, including the 10,000-card capacity gate. All
+19,415 compliance cases passed through both normal and PlayerView
+execution. The 624 production roots across the three deck sizes matched
+the previous trace. Workspace and harness Clippy and formatting passed.
+
+## Trigger cleanup, blocking and canonical SHA-256
+
+The December 2026 pass used the [matched game benchmark](../tools/engine-comparison/README.md)
+to isolate search and production costs with fixed commands, hash profile
+and replay contract. A second benchmark exercised large blocks because the
+nine-turn game has few combatants even when its libraries grow.
+
+### Scans during play
+
+In a Linux `perf record -e instructions:u` sample, once-per-turn trigger
+cleanup rose from 5.3% of search instructions with 60-card decks to 38.3%
+with 960-card decks. Each cleanup during state-based actions visited every
+object, including both libraries. Cleanup now visits objects from the
+existing designation index, in global object order. Debug tests compare that
+list with a full scan. The index retains its existing change tracking, undo
+invalidation and verification.
+
+Block declarations look up defenders and bands in a temporary index.
+The declaration validates blocker counts once, including menace and stronger
+minimums. Forced blocking, random assignment and simulation payment queries
+reuse whole bands when pricing blocks. At payment completion the engine marks
+surviving attackers as blocked before discarding blockers that left. Trigger
+filters share the reverse list of blockers built in declaration order.
+
+Combat history used two scans of a growing list per pair. Each player's
+existing designations now seed a set of live pairs for this turn and the
+maximum occurrence ID across all turns and kinds. New records still follow
+declaration order. With H prior designations and P pairs for one player,
+deduplication and ID assignment take O((H + P) log(H + P)) in the worst
+case, down from O(P × (H + P)).
+Repeated pairs allocate no IDs. The history test covers a prior turn, a
+repeated pair, ID exhaustion and replay.
+
+A separate release microbenchmark called both versions of
+`combat_opponents::record` with two players, empty history and one distinct
+attacker per blocker. It compared the complete event vectors before timing.
+These are median wall times over three runs of seven alternating samples,
+with ⌊30,000 / pairs⌋ calls per sample. The extra set costs
+77 ns at eight pairs. The 1,024-pair case is about 15 times faster.
+
+| Pairs | Before | After |
+| ---: | ---: | ---: |
+| 8 | 311 ns | 388 ns |
+| 64 | 5.14 µs | 2.99 µs |
+| 256 | 68.28 µs | 17.40 µs |
+| 1,024 | 1.34 ms | 90.28 µs |
+
+### Production hashing
+
+On this Xeon E5-2696 v4, software SHA-256 accounted for 80% and 89% of
+sampled production instructions at 60 and 960 cards. The CPU supports AVX2
+and lacks SHA extensions. Linux x86-64 builds now use the native SHA-256
+implementation in `ring`, which requires a C toolchain to build. Other targets
+keep `sha2`. Both consume the same buffered canonical bytes. The streaming
+test computes an independent `sha2` reference across block boundaries.
+Commit roots, continuation fences, replay and the cardpack format are
+unchanged. Hardware with SHA extensions can show different gains.
+
+### Matched games
+
+Compare `021321e1a0` with `f545d7ce08`, using Cantrip `bf480c7c26` for
+both. Each release build runs the same nine-turn Bolt/Bears scenario, with
+208 Vizier submissions, 182 Cantrip answers and 152 matched priority passes.
+Both games end at 18 and −1 life. A separate replay compared the outcomes
+and committed roots after each submission. All 624 pairs matched across
+the three deck sizes.
+
+The table reports median thread CPU in milliseconds per game. Both
+binaries ran on logical CPU 62 in baseline, candidate, candidate, baseline
+order at each size. Use `--games 12 --rounds 3 --branches 1` and
+`--deck-size` 60, 240 or 960. Each median covers six timed rounds. The
+Cantrip column shows the control from the two builds.
+
+| Cards per deck | Production before | Production after | Search before | Search after | Cantrip before / after |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 35.88 | 27.37 | 9.21 | 9.27 | 6.25 / 6.29 |
+| 240 | 72.22 | 48.27 | 10.30 | 9.35 | 7.28 / 7.30 |
+| 960 | 206.89 | 133.13 | 13.47 | 10.51 | 11.86 / 11.97 |
+
+Production CPU per game fell 24%, 33% and 36%. The 60-card search
+difference was under 1%. Larger searches improved 9% and 22%. In an
+unpinned run during compilation, Cantrip medians varied by up to 26%
+between the two builds. With one fixed CPU the control stayed within 1%
+at every deck size.
+
+Linux `perf stat -e instructions:u` provides a separate check on work.
+For this check, a temporary driver called the [engine-profile loop](../tools/engine-comparison/src/bin/engine-profile.rs)
+a fixed number of times. Subtract a one-game run from a 13-game run,
+then divide by 12 to remove startup and transcript preparation. The loop includes
+initial clones and disposal, which the timing harness excludes.
+
+| Cards per deck | Production, million instructions | Search, million instructions |
+| ---: | ---: | ---: |
+| 60 | 197.5 → 140.1 | 20.3 → 19.2 |
+| 240 | 469.3 → 320.6 | 24.3 → 20.3 |
+| 960 | 1,556.0 → 1,041.8 | 40.4 → 24.9 |
+
+The remaining production cost still scales with the size of changed
+hash sections. A finer-grained object tree would change the hash profile
+and needs a separate compatibility decision. Forced-blocking searches
+can still visit many legal combinations when restrictions interact.
+
 ## Recipient disclosure and payment quotes
 
 Knowledge export previously rebuilt a region's retained visibility for every

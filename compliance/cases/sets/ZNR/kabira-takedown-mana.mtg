@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ZNR.kabira-takedown-mana";
+case = "Kabira Plateau pays white for a spell on the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Kabira Takedown // Kabira Plateau"];
+covers = ["106.4", "712.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bb73c07-0220-4ba9-8d85-3c357c223833" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libA3; }
+}
+
+actions {
+  A play $card face back;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $hero;
+}

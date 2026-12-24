@@ -14,7 +14,8 @@ fn hash(value: &EntryIntegerInstruction) -> vizier_core::Hash256 {
     hash.value(value);
     hash.finish()
 }
-pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknown_tags() {
+
+fn frozen_mutations() -> EntryIntegerInstruction {
     let draw = DrawInstruction {
         player: PlayerId(1),
         count: 1,
@@ -50,10 +51,12 @@ pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknow
         defender: TargetRef::Player(PlayerId(2)),
         defending_player: PlayerId(2),
     };
-    let value = EntryIntegerInstruction {
+    EntryIntegerInstruction {
         complete: true,
         match_id: MatchId([5; 16]),
         values: Vec::new(),
+        recorded: Some(vec![id(4), id(5)]),
+        copies_settled: true,
         answered: vec![id(4)],
         defenders: vec![(id(4), TargetRef::Player(PlayerId(2)))],
         mutations: vec![
@@ -66,6 +69,7 @@ pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknow
                 kind: crate::state::CounterKindId(39),
                 before: 1.into(),
                 after: 2.into(),
+                by: None,
             }]),
             Mutation::Library(crate::state::LibraryEdit::Shuffle(
                 crate::state::LibraryShuffle {
@@ -81,6 +85,20 @@ pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknow
                     random: true,
                 },
             )),
+            Mutation::RevealKnowledge(vec![crate::state::MagicEventKind::ObjectKnowledgeGranted {
+                game: crate::state::GameInstanceId::from_index(0),
+                viewer: PlayerId(2),
+                grants: vec![crate::state::ObjectKnowledgeGrant {
+                    id: crate::state::KnowledgeGrantId(9),
+                    game: crate::state::GameInstanceId::from_index(0),
+                    object: id(4),
+                    facts: crate::state::KnowledgeMask::ALL,
+                    source: crate::state::RulesSource::Rule(crate::state::RuleTag(701_020)),
+                    created_at: crate::state::Timestamp(3),
+                    duration: crate::state::Duration::Permanent,
+                }],
+                observation: None,
+            }]),
             Mutation::Reveal(id(4)),
             Mutation::Draw(draw),
             Mutation::RandomDiscard(RandomDiscardInstruction {
@@ -163,10 +181,17 @@ pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknow
                 attacking: Some(entry.clone()),
             }),
         ],
-    };
+    }
+}
+
+pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknown_tags() {
+    let value = frozen_mutations();
     let restored = decode(encode(&value)).unwrap();
     assert_eq!(restored, value);
     assert_eq!(hash(&restored), hash(&value));
+    let mut unrecorded = restored.clone();
+    unrecorded.recorded = None;
+    assert_ne!(hash(&unrecorded), hash(&value));
     let mut changed = restored.clone();
     let Some(Mutation::ApplyMovedObjectEffects { suspect, .. }) = changed
         .mutations
@@ -197,6 +222,28 @@ pub(in crate::wire::evaluation) fn frozen_mutations_round_trip_and_refuse_unknow
     let mut invalid = encode(&value);
     invalid.mutations[0].kind = 99;
     assert!(decode(invalid).is_err());
+    let mut invalid = encode(&value);
+    invalid
+        .mutations
+        .iter_mut()
+        .find(|mutation| mutation.kind == 16)
+        .unwrap()
+        .events
+        .clear();
+    assert!(decode(invalid).is_err());
+    let mut changed = restored.clone();
+    let Some(Mutation::RevealKnowledge(events)) = changed
+        .mutations
+        .iter_mut()
+        .find(|mutation| matches!(mutation, Mutation::RevealKnowledge(_)))
+    else {
+        panic!("reveal");
+    };
+    let crate::state::MagicEventKind::ObjectKnowledgeGranted { viewer, .. } = &mut events[0] else {
+        panic!("grant");
+    };
+    *viewer = PlayerId(1);
+    assert_ne!(hash(&changed), hash(&value));
     let mut changed = restored.clone();
     let Some(Mutation::Library(crate::state::LibraryEdit::Reorder(reorder))) =
         changed.mutations.iter_mut().find(|mutation| {

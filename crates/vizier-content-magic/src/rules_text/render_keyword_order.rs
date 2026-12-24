@@ -33,6 +33,7 @@ pub(super) fn is_intrinsic_keyword(catalog: &DefinitionCatalog, id: KeywordAbili
         !matches!(
             keyword,
             "Companion"
+                | "Beam me up"
                 | "Afflict"
                 | "Afterlife"
                 | "Battle cry"
@@ -138,6 +139,7 @@ pub(super) fn is_intrinsic_keyword(catalog: &DefinitionCatalog, id: KeywordAbili
                 | "Split second"
                 | "Eternalize"
                 | "Unearth"
+                | "Unleash"
         ) && !keyword.ends_with("cycling")
             && (!keyword.ends_with("walk")
                 || matches!(
@@ -176,6 +178,8 @@ pub(super) fn ability_precedes_intrinsic_keywords(
                                 "protection.from_color"
                                     | "protection.from_artifacts"
                                     | "protection.from_instants"
+                                    | "protection.from_multicolored"
+                                    | "protection.from_quality"
                             )
                         })
             })
@@ -306,7 +310,9 @@ pub(super) fn ability_precedes_intrinsic_keywords(
         catalog.program(*id).is_some_and(|program| {
             matches!(
                 crate::decode_static_operation(program),
-                Ok(crate::StaticOperation::ProtectionFromColor { .. })
+                Ok(crate::StaticOperation::ProtectionFromColor { .. }
+                    | crate::StaticOperation::ProtectionFromMulticolored { .. }
+                    | crate::StaticOperation::ProtectionFromObjects { .. })
             ) || matches!(
                 crate::decode_static_restriction(program),
                 Ok(crate::StaticRestriction::ProtectionFromArtifacts
@@ -420,7 +426,9 @@ pub(super) fn protection_keyword_split(
                                 Ok(crate::StaticOperation::ProtectionFromColor {
                                     source_attachment_exempt: false,
                                     ..
-                                })
+                                } | crate::StaticOperation::ProtectionFromMulticolored {
+                                    source_attachment_exempt: false,
+                                } | crate::StaticOperation::ProtectionFromObjects { .. })
                             ) || matches!(
                                 crate::decode_static_restriction(program),
                                 Ok(crate::StaticRestriction::ProtectionFromArtifacts

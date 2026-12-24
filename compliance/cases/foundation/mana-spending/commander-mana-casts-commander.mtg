@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_spending.commander_mana_casts_commander";
+case = "Mana for casting your commander casts it from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mana-spending"];
+covers = ["106.6", "903.3", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "23216e59-f147-4bb7-a698-12777c2f8584" as $lotus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+  mana A = {};
+}
+
+actions {
+  A activate $lotus ability printed 1 producing white;
+  A cast $leader;
+}

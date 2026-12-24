@@ -1,7 +1,11 @@
 //! Admission contracts for handlers that consume one complete effect list.
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use vizier_content_magic::{AbilityDefinition, AbilityKind, ProgramId, ResolutionSacrificeOutcome};
-use vizier_rules::{ActionInvocation, ActionKind, Program, ProgramInvocations};
+use vizier_rules::{
+    ActionInvocation, ActionKind, Program, ProgramInvocations, choice_prefix, register_flow,
+};
 
 #[path = "resolution_whole_effect_copy_target.rs"]
 mod copy_target;
@@ -26,7 +30,7 @@ fn owner(action: &ActionInvocation) -> Option<Owner> {
         | ActionKind::DestroyTargetsThenDamageCreaturesAndPlayersByDestroyedCount
         | ActionKind::ForceLandManaAbilitiesAndTransferPool => Some(Owner::Spell),
         ActionKind::CopyTargetSpell => Some(Owner::CopyTargetSpell),
-        ActionKind::ReassignSpellTarget
+        ActionKind::RetargetStackObject
         | ActionKind::AttachTargetToTarget
         | ActionKind::DetachSource
         | ActionKind::ChooseTappedState => Some(Owner::Either),
@@ -77,8 +81,18 @@ pub(super) fn supports_invocation(
     {
         return false;
     }
-    if vizier_content_magic::decode_opponent_discard(program).is_some() {
-        return definition.kind == AbilityKind::Triggered
+    if vizier_content_magic::decode_group_discard(program).is_some() {
+        return matches!(
+            (definition.kind, program.kind),
+            (
+                AbilityKind::Triggered,
+                vizier_rules::ProgramKind::TriggerResolution
+            ) | (
+                AbilityKind::Activated | AbilityKind::Spell,
+                vizier_rules::ProgramKind::Resolution
+            )
+        ) && definition.targets.is_empty()
+            && definition.mode_choice.is_none()
             && definition.programs.resolution == Some(id)
             && definition.resolution_sacrifice.is_none()
             && definition.resolution_payment.is_none()
@@ -146,11 +160,10 @@ pub(super) fn supports_invocation(
         Owner::Ability => ability && ordinary,
         Owner::Either => (spell || ability) && ordinary,
         Owner::CopyTargetSpell => {
-            (spell && ordinary)
-                || copy_target::supports_ability(definition, id, program, invocations)
+            (spell && ordinary) || copy_target::supports_ability(definition, id, invocations)
         }
         Owner::ChosenDiscard => {
-            ((spell || targeted_discard_trigger(definition, program)) && ordinary)
+            ((spell || targeted_discard_ability(definition, program)) && ordinary)
                 || (ability
                     && definition
                         .resolution_sacrifice
@@ -162,18 +175,25 @@ pub(super) fn supports_invocation(
     })
 }
 
-/// An ordinary trigger owns a private counted discard only after announcing and
+/// An ordinary ability owns a private counted discard only after announcing and
 /// validating its player target. Captured-player sacrifice procedures retain
 /// their separate owner and cannot bypass their payment by dropping metadata.
-fn targeted_discard_trigger(definition: &AbilityDefinition, program: &Program) -> bool {
-    use vizier_rules::{Operation, ValueType};
+fn targeted_discard_ability(definition: &AbilityDefinition, program: &Program) -> bool {
+    use vizier_rules::ValueType;
     let [target] = definition.targets.as_slice() else {
         return false;
     };
-    let [player] = program.parameters.as_slice() else {
+    let Some((&player, extra)) = program.parameters.split_first() else {
         return false;
     };
-    if definition.kind != AbilityKind::Triggered
+    let activated = definition.kind == AbilityKind::Activated
+        && definition.activation.is_some()
+        && definition.trigger.is_none()
+        && definition.mode_choice.is_none()
+        && definition.resolution_number_choice.is_none()
+        && definition.resolution_objects.is_empty()
+        && program.kind == vizier_rules::ProgramKind::Resolution;
+    if !(activated || definition.kind == AbilityKind::Triggered)
         || player.value_type != ValueType::Player
         || !matches!(
             target.predicate,
@@ -185,11 +205,197 @@ fn targeted_discard_trigger(definition: &AbilityDefinition, program: &Program) -
     {
         return false;
     }
-    matches!(program.operations.as_slice(), [
-        Operation::ValidateTarget { target: validated, target_spec: 1 },
-        Operation::ConstInt { out: count, value },
-        Operation::ApplyAction { kind: ActionKind::TargetHandDiscardByChooser, inputs, continuation_slot: Some(0), .. },
+    // With no paid or attached objects, an activation's object parameter
+    // is its source, including the last known object after paying a cost.
+    let source = match extra {
+        [] => None,
+        [object]
+            if activated
+                && object.value_type == ValueType::Object
+                && definition.additional_costs.is_empty()
+                && definition.link.is_none()
+                && !definition
+                    .traits
+                    .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject) =>
+        {
+            Some(*object)
+        }
+        _ => return false,
+    };
+    self_discard_inputs(&program.operations, player, source)
+}
+
+/// The private hand belongs to the validated target and that player alone
+/// chooses. The engine evaluates the whole program again at each answer, so
+/// the count can be any value that the program reads or computes from its
+/// player, its source and the state. A printed count has the hand selection's
+/// bound, and the selection limits the discard to the cards there are (609.3).
+/// Work is linear in the program.
+fn self_discard_inputs(
+    operations: &[vizier_rules::Operation],
+    player: vizier_rules::Register,
+    source: Option<vizier_rules::Register>,
+) -> bool {
+    use vizier_rules::{CounterKind, Operation, QueryKind};
+    let [
+        instructions @ ..,
+        Operation::ApplyAction {
+            kind: ActionKind::TargetHandDiscardByChooser,
+            inputs: discard,
+            continuation_slot: Some(0),
+            ..
+        },
         Operation::Return,
-    ] if validated == player && (1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(value)
-        && inputs.as_slice() == [*player, *player, *count])
+    ] = operations
+    else {
+        return false;
+    };
+    let [_, _, count] = discard.as_slice() else {
+        return false;
+    };
+    let mut validated = false;
+    let mut constants = BTreeMap::new();
+    let mut known = BTreeSet::from([player.index]);
+    known.extend(source.map(|source| source.index));
+    for operation in instructions {
+        if let Operation::ValidateTarget {
+            target,
+            target_spec: 1,
+        } = operation
+        {
+            if validated || *target != player {
+                return false;
+            }
+            validated = true;
+            continue;
+        }
+        // A capture is a value of an earlier time, not of this resolution.
+        if !choice_prefix::read_only(operation)
+            || matches!(
+                operation,
+                Operation::Capture { .. }
+                    | Operation::LoadCapture { .. }
+                    | Operation::ValidateTarget { .. }
+            )
+            || !register_flow::reads(operation)
+                .iter()
+                .all(|register| known.contains(&register.index))
+        {
+            return false;
+        }
+        if let Operation::ConstInt { out, value } = operation {
+            constants.insert(out.index, *value);
+        }
+        if let Operation::Query {
+            kind: QueryKind::ObjectReferenceCounterCount,
+            inputs,
+            ..
+        } = operation
+            && inputs
+                .get(1)
+                .and_then(|tag| constants.get(&tag.index))
+                .is_none_or(|tag| CounterKind::from_runtime_tag(*tag).is_none())
+        {
+            return false;
+        }
+        known.extend(register_flow::defines(operation).map(|register| register.index));
+    }
+    validated
+        && discard.as_slice() == [player, player, *count]
+        && known.contains(&count.index)
+        && constants.get(&count.index).is_none_or(|value| {
+            (1..=i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)).contains(value)
+        })
+}
+
+/// The printed text compiles, builds its catalog and passes this admission.
+#[test]
+fn a_targeted_trigger_admits_a_discard_count_that_it_computes() {
+    let source = r#"{"oracle_id":"d17bfa94-5046-46ae-80af-be5d1d35af13","name":"Lord Xander, the Collector","layout":"normal","mana_cost":"{4}{U}{B}{R}","type_line":"Legendary Creature — Vampire Demon Noble","power":"6","toughness":"6","keywords":["Mill"],"oracle_text":"When Lord Xander enters, target opponent discards half the cards in their hand, rounded down.\nWhenever Lord Xander attacks, defending player mills half their library, rounded down.\nWhen Lord Xander dies, target opponent sacrifices half the nonland permanents they control of their choice, rounded down."}"#;
+    let pack = crate::CardPack::from_json_lines(source).unwrap();
+    super::verify_invocations(pack.catalog()).unwrap();
+}
+
+#[test]
+fn counted_discard_requires_a_validated_chooser_and_a_bound_amount() {
+    use vizier_rules::{CounterKind, Operation, QueryKind, Register, ValueType};
+
+    let player = Register::new(0, ValueType::Player);
+    let source = Register::new(1, ValueType::Object);
+    let tag = Register::new(2, ValueType::Int);
+    let count = Register::new(3, ValueType::Int);
+    let validate = Operation::ValidateTarget {
+        target: player,
+        target_spec: 1,
+    };
+    let constant = |value| Operation::ConstInt { out: tag, value };
+    let read = Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectReferenceCounterCount,
+        inputs: vec![source, tag],
+    };
+    let choose = |chooser, amount| Operation::ApplyAction {
+        kind: ActionKind::TargetHandDiscardByChooser,
+        inputs: vec![player, chooser, amount],
+        continuation_slot: Some(0),
+        item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+    };
+    let counter = |kind, chooser| {
+        [
+            validate.clone(),
+            constant(kind),
+            read.clone(),
+            choose(chooser, count),
+            Operation::Return,
+        ]
+    };
+    let charge = CounterKind::Charge.runtime_tag();
+    let paid = counter(charge, player);
+    assert!(self_discard_inputs(&paid, player, Some(source)));
+    assert!(!self_discard_inputs(&paid[1..], player, Some(source)));
+    assert!(!self_discard_inputs(&paid, player, None));
+    assert!(!self_discard_inputs(
+        &counter(-1, player),
+        player,
+        Some(source)
+    ));
+    let other = Register::new(4, ValueType::Player);
+    assert!(!self_discard_inputs(
+        &counter(charge, other),
+        player,
+        Some(source)
+    ));
+    for amount in [0, 2, i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) + 1] {
+        let fixed = [
+            validate.clone(),
+            constant(amount),
+            choose(player, tag),
+            Operation::Return,
+        ];
+        assert_eq!(self_discard_inputs(&fixed, player, None), amount == 2);
+    }
+    // Half of the cards in the hand: a count that the program computes.
+    let size = Register::new(5, ValueType::Int);
+    let half = Register::new(6, ValueType::Int);
+    let computed = [
+        validate.clone(),
+        Operation::Query {
+            out: size,
+            kind: QueryKind::PlayerHandSize,
+            inputs: vec![player],
+        },
+        constant(2),
+        Operation::CheckedDivide {
+            out: half,
+            dividend: size,
+            divisor: tag,
+            rounding: vizier_rules::IntegerDivisionRounding::Floor,
+        },
+        choose(player, half),
+        Operation::Return,
+    ];
+    assert!(self_discard_inputs(&computed, player, None));
+    let mut unread = computed.to_vec();
+    unread.remove(1);
+    assert!(!self_discard_inputs(&unread, player, None));
 }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.STX.symmetry-sage-crab";
+case = "A sorcery gives a 1/6 creature base power 2 and no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Symmetry Sage"];
+covers = ["613.4b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "16cb916d-bb19-42ec-9a01-969e9d067b40" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spike targeting B;
+  A choose for $card choice 0 = $crab;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

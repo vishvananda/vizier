@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ELD.claim-the-firstborn-four";
+case = "Claim the Firstborn cannot target a creature with mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Claim the Firstborn"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9bb82829-05e8-4cdd-91e4-b837a620bfc8" as $spell { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "fb9af562-7384-4575-93bb-34f1ada23735" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A play $land;
+  A cast $spell targeting $big;
+}

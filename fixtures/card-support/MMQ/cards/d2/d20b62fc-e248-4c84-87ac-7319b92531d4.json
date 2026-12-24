@@ -5,8 +5,17 @@
   "collector_numbers": [
     "100"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.MMQ.saprazzan-legate",
+    "set.MMQ.saprazzan-legate-ground-block",
+    "set.MMQ.saprazzan-legate-ground-no-block",
+    "set.MMQ.saprazzan-legate-own-mountain",
+    "set.MMQ.saprazzan-legate-their-island"
+  ]
 }

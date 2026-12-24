@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.RAV.congregation-at-dawn";
+case = "Congregation at Dawn puts three creature cards on top of the shuffled library, where all three are drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Congregation at Dawn"];
+covers = ["701.23", "701.24", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 1, blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b63dad39-4dd5-4340-953e-b05df1a3c776" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $draw { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake;
+    card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear, $drake, $ogre];
+  A choose for $card choice 0 = ordered [$bear, $drake, $ogre];
+  A cast $div;
+  A cast $draw;
+}

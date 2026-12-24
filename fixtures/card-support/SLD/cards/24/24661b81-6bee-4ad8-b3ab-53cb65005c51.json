@@ -5,8 +5,16 @@
   "collector_numbers": [
     "215"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created_at_end.three",
+    "foundation.draw_hand_entry.attack"
+  ],
+  "set_cases": [
+    "set.J25.goblin-rabblemaster",
+    "set.J25.goblin-rabblemaster-back",
+    "set.J25.goblin-rabblemaster-both",
+    "set.J25.goblin-rabblemaster-must"
+  ]
 }

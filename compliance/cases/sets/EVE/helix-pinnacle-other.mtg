@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EVE.helix-pinnacle-other";
+case = "Another enchantment can be targeted beside Helix Pinnacle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Helix Pinnacle"];
+covers = ["702.18a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "9ddc5a06-b4e1-459a-9e39-7cd1aa994fe1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d52c4a5-e5c8-4fb4-be50-78d5482dd1ae" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $d { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $d targeting $other;
+}

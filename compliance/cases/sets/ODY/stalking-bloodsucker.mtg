@@ -13,7 +13,8 @@ state {
   card "Stalking Bloodsucker" as $bloodsucker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Gloomwidow" as $blocker { counters = {"-1/-1": 3, "+0/+1": 7}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Urza's Bauble" as $discard { owner = A; zone = A.hand; }
-  mana A = { colorless: 1, black: 1 };
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {

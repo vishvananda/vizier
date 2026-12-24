@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ONS.piety-charm";
+case = "The modes destroy an Aura on a creature, give a Soldier two and two, and give your creatures vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Piety Charm"];
+covers = ["700.2", "701.8a", "611.2a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4 };
+  mana B = {};
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "3d4ec57a-8541-42ed-9790-7933f96c8adf" as $kill { owner = A; zone = hand; }
+  card oracle "3d4ec57a-8541-42ed-9790-7933f96c8adf" as $boost { owner = A; zone = hand; }
+  card oracle "3d4ec57a-8541-42ed-9790-7933f96c8adf" as $vigil { owner = A; zone = hand; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $aura targeting $soldier;
+  A cast $kill choosing { mode_group 1 = [mode 1]; target_group 1 = [$aura]; };
+  A cast $boost choosing { mode_group 1 = [mode 2]; target_group 1 = [$soldier]; };
+  A cast $vigil choosing { mode_group 1 = [mode 3]; };
+  A attack [$ally, $soldier] at B;
+}

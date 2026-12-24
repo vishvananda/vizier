@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ARB.jhessian-zombies";
+case = "Islandcycling finds only an Island card and swampcycling only a Swamp card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Jhessian Zombies"];
+covers = ["702.29e", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "40cc8ac6-114f-439d-816d-f65cd52bbbd2" as $h1 { owner = A; zone = hand; }
+  card oracle "40cc8ac6-114f-439d-816d-f65cd52bbbd2" as $h2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $isle; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; }
+}
+
+actions {
+  A activate $h1 ability printed 2;
+  A choose for $h1 choice 0 = 1;
+  A activate $h2 ability printed 1;
+  A choose for $h2 choice 0 = 1;
+}

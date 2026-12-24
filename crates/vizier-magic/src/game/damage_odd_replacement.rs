@@ -26,7 +26,7 @@ pub(in crate::game) fn offers(
         return Err(EngineFault::InvalidInFlightCursor);
     }
     let mut result = Vec::new();
-    for rule in query.live_static_restrictions()? {
+    for rule in query.live_static_restrictions()?.iter() {
         if rule.restriction != StaticRestriction::DoubleDamageFromControlledOddManaSources {
             continue;
         }

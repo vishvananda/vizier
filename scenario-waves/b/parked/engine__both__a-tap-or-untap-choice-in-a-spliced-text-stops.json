@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-tap-or-untap-choice-in-a-spliced-text-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-tap-or-untap-choice-in-a-spliced-text-stops",
+   "kind": "engine",
+   "card": "8d3c4e50-6709-42f9-97e7-3165ee501684",
+   "name": "Psychic Puppetry",
+   "case": "set.CHK.psychic-puppetry-splice",
+   "task": "B519",
+   "kit": "B13",
+   "catalog_hash": "98aa32a264c0b5f0546510dab3d83491924d8c8d10ccc758f577fffa3ab2817a",
+   "boundary": "both",
+   "rule": "702.47a",
+   "note": "Reach Through Mists with Psychic Puppetry spliced onto it must draw, then let its controller tap or untap the target of the added text (608.2c). Instead the engine stops with 'engine fault: program_evaluation' when the spell resolves. Puppetry cast by itself works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "6ef4226a768d8f18",
+   "mtg_sha": "3941027a1d4cc93f",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CHK.psychic-puppetry-splice",
+  "mtg": "compliance = 5;\nid = \"set.CHK.psychic-puppetry-splice\";\ncase = \"Psychic Puppetry spliced onto Reach Through Mists draws a card, taps a creature and stays in hand\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CHK\", \"Psychic Puppetry\"];\ncovers = [\"702.47a\", \"701.26a\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2 };\n  mana B = {};\n  card oracle \"8d3c4e50-6709-42f9-97e7-3165ee501684\" as $card { owner = A; zone = hand; }\n  card oracle \"c81ca8ff-92f3-481e-82f7-0673b6c74ea0\" as $host { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $foe { owner = B; controller = B; zone = battlefield; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $second; card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $top; }\n}\n\nactions {\n  A begin_cast $host;\n  A payment splice $card;\n  A choose for $host choice 0 = $foe;\n  A payment auto;\n  A pass priority;\n  B pass priority;\n  A choose for $host choice 0 = tap;\n}\n",
+  "check": "legal;\n$foe.tapped = true;\n$top.zone = A.hand;\n$host.zone = A.graveyard;\n$card.zone = A.hand;\nstack.objects = [];\n"
+ }
+}

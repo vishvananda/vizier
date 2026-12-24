@@ -126,6 +126,10 @@ pub(super) fn advance_boundary_slice(
         },
         work_budget,
         |transaction, waiting| {
+            // Nothing else happens while an event body waits.
+            if crate::game::event_body::pending(queries.query(transaction.state())) {
+                return Ok(BatchDerivation::Actions(Vec::new()));
+            }
             // An initial transaction that preserves state-based inputs stays
             // settled. Checked execution still audits the full rule derivation.
             if pass.initial && transaction.preserves_state_based_inputs() && !pass.checked {

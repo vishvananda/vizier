@@ -6,33 +6,7 @@ use vizier_rules::{
 };
 
 use crate::ability_spec::{AbilitySpec, EffectSpec};
-use crate::{
-    AbilityAst, AbilityKind, AbilityZone, EffectPlayer, InspectionSubject, LibraryTopAction,
-    TargetSpecPredicate, ZoneMoveDestination,
-};
-
-pub(crate) fn activated_graveyard_return(
-    mut activation: crate::ActivationSpec,
-    additional: Vec<crate::AdditionalCostSpec>,
-) -> (AbilityAst, &'static str, &'static str) {
-    activation.active_zones = Some(vec![AbilityZone::Graveyard]);
-    (
-        AbilityAst::ActivatedEffects {
-            activation,
-            additional_costs: additional,
-            targets: Vec::new(),
-            mode_choice: None,
-            effects: vec![
-                crate::compiler_activated::source_return::move_source_effect(
-                    ZoneMoveDestination::SourceControllerBattlefield,
-                ),
-            ],
-            duration: None,
-        },
-        "activated.return_source_from_graveyard",
-        "zone.return_source_to_battlefield",
-    )
-}
+use crate::{AbilityKind, EffectPlayer, InspectionSubject, LibraryTopAction, TargetSpecPredicate};
 
 pub(crate) fn inspected_hand_choice(
     effects: &[EffectSpec],

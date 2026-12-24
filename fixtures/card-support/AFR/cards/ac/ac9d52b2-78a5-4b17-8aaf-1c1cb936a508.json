@@ -5,8 +5,16 @@
   "collector_numbers": [
     "29"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_hand_entry.attack",
+    "foundation.spell_cost.source_leaves"
+  ],
+  "set_cases": [
+    "set.AFR.paladin-class",
+    "set.AFR.paladin-class-level-one",
+    "set.AFR.paladin-class-level-two",
+    "set.AFR.paladin-class-turn"
+  ]
 }

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "13"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.effects.channel_first_strike_expires"
+  ],
+  "set_cases": [
+    "set.ISD.elite-inquisitor",
+    "set.ISD.elite-inquisitor-vampire",
+    "set.ISD.elite-inquisitor-werewolf",
+    "set.ISD.elite-inquisitor-zombie"
+  ]
 }

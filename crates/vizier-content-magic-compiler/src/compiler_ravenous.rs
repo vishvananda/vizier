@@ -1,32 +1,4 @@
 //! CR 702.156: X entry counters and an intervening-if draw using casting X.
-use crate::{
-    AbilityAst, CounterKind, EffectPrimitive, EffectRecipient, EffectSpec, NumberExpr,
-    TriggerConditionSpec,
-};
-
-pub(crate) fn ravenous() -> Vec<(AbilityAst, &'static str, &'static str)> {
-    vec![
-        (
-            crate::ability_spec::static_effect_ast(EffectSpec::EntersWithVariableCounters {
-                counter: CounterKind::PlusOnePlusOne,
-            }),
-            "keyword.ravenous.entry",
-            "keyword.ravenous.entry",
-        ),
-        (
-            crate::compiler_triggers::source_entry_trigger_ast(
-                Some(TriggerConditionSpec::SourceChosenXAtLeast { minimum: 5 }),
-                None,
-                vec![EffectSpec::Primitive(EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::AbilityController,
-                })],
-            ),
-            "keyword.ravenous.draw",
-            "keyword.ravenous.draw",
-        ),
-    ]
-}
 
 pub(super) fn validate_source_keyword(
     card: &crate::NormalizedCard,

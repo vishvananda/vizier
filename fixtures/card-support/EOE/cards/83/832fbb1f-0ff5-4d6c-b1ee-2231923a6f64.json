@@ -5,8 +5,18 @@
   "collector_numbers": [
     "70"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.stack.ward_three_paid",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.EOE.mouth-of-the-storm",
+    "set.EOE.mouth-of-the-storm-duration",
+    "set.EOE.mouth-of-the-storm-flyer-block",
+    "set.EOE.mouth-of-the-storm-ground-block",
+    "set.EOE.mouth-of-the-storm-ward-declined",
+    "set.EOE.mouth-of-the-storm-ward-paid"
+  ]
 }

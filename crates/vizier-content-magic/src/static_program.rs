@@ -37,22 +37,31 @@ mod count_scaled;
 mod day_entry;
 #[path = "static_program_death_history.rs"]
 pub(crate) mod death_history;
+#[path = "static_program_defined_value.rs"]
+mod defined_value;
+pub use defined_value::DefinedChoice;
 #[path = "static_program_devour.rs"]
 mod devour;
+#[path = "static_program_entry_copy.rs"]
+mod entry_copy;
+#[path = "static_program_entry_count.rs"]
+mod entry_count;
 #[path = "static_program_entry_exile.rs"]
 mod entry_exile;
 #[path = "static_program_entry_prepared.rs"]
 mod entry_prepared;
+#[path = "static_program_entry_program.rs"]
+mod entry_program;
 #[path = "static_program_entry_tapped_life.rs"]
 mod entry_tapped_life;
+#[path = "static_program_face_up.rs"]
+mod face_up;
 #[path = "static_program_ferocious.rs"]
 pub(crate) mod ferocious;
 #[path = "static_program_grant_ability.rs"]
 mod grant_ability;
 #[path = "static_program_graveyard_abilities.rs"]
 mod graveyard_abilities;
-#[path = "static_program_graveyard_count.rs"]
-mod graveyard_count;
 #[cfg(test)]
 #[path = "static_program_hand_size_tests.rs"]
 pub(crate) mod hand_size_tests;
@@ -66,6 +75,8 @@ mod kicked_entry;
 mod land;
 #[path = "static_program_mana.rs"]
 mod mana;
+#[path = "static_program_object_protection.rs"]
+pub(crate) mod object_protection;
 #[path = "static_program_protection.rs"]
 mod protection;
 #[path = "static_program_resolution.rs"]
@@ -76,6 +87,8 @@ pub(crate) mod revolt;
 pub(crate) mod selected;
 #[path = "static_program_selected_count.rs"]
 mod selected_count;
+#[path = "static_program_value_scaled.rs"]
+mod value_scaled;
 #[cfg(test)]
 pub(crate) use selected::assert_selected_type_change_contract;
 #[path = "static_program_stored_integer.rs"]
@@ -88,9 +101,14 @@ mod toxic;
 pub(crate) use toxic::tests::typed_toxic_decoder_rejects_invalid_operands_and_context;
 #[path = "static_program_type_change.rs"]
 mod type_change;
-use helpers::{
-    basic_land_type, granted_keyword, permanent_type_from_runtime_bit, protection_color,
+pub use entry_copy::{
+    EntryCopyChanges, EntryCopyCondition, EntryCopyCounter, EntryCopyPool, EntryCopyZone,
 };
+pub use entry_program::{
+    EntryChange, EntryCost, EntryInput, EntryProgram, EntryQuestion, EntryTest,
+    decode_entry_program,
+};
+use helpers::{basic_land_type, granted_keyword, protection_color};
 pub use stored_integer::{
     decode_entry_life_payment, decode_entry_stored_integer, decode_object_stored_integer,
 };
@@ -98,7 +116,7 @@ pub use type_change::CardTypeChangeMode;
 
 #[path = "static_program_operation.rs"]
 mod operation;
-pub use operation::StaticOperation;
+pub use operation::{DevourQuality, StaticOperation};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntryCharacteristicsChoice {
     pub options: Vec<EntryCharacteristicsOption>,
@@ -135,6 +153,18 @@ pub fn is_entry_event_program(program: &Program) -> bool {
             .required_capabilities
             .contains(&vizier_rules::Capability::LifeChangeProposal)
 }
+fn timed_object_rule_operation(program: &Program) -> Option<StaticOperation> {
+    crate::decode_timed_object_rule(program)
+        .map(|(target_capture, _)| StaticOperation::TimedObjectRule { target_capture })
+        .or_else(|| {
+            crate::decode_timed_block_requirement(program).map(|requirement| {
+                StaticOperation::TimedBlockRequirement {
+                    target_capture: requirement.target_capture,
+                }
+            })
+        })
+}
+
 /// Decodes the bounded execution plan for a verified static contribution.
 ///
 /// # Errors
@@ -142,10 +172,26 @@ pub fn is_entry_event_program(program: &Program) -> bool {
 /// Returns an error unless the program has the canonical typed shape for a
 /// supported static contribution.
 pub fn decode_static_operation(program: &Program) -> Result<StaticOperation, StaticProgramError> {
+    if let Some(operation) = timed_object_rule_operation(program) {
+        return Ok(operation);
+    }
+    if let Some((creation_capture, _)) = crate::decode_player_rule_contribution(program) {
+        return Ok(StaticOperation::PlayerRule { creation_capture });
+    }
+    // A block prohibition without a captured attacker is a static rule.
+    if let Some(operation) = crate::static_block_rule::decode(program) {
+        return Ok(operation);
+    }
     if let Some(operation) = artifact_animation::decode_remove_all_abilities(program)? {
         return Ok(operation);
     }
     if let Some(operations) = selected::decode_selected_permanent_effects(program)? {
+        let [operation] = operations.as_slice() else {
+            return Err(StaticProgramError);
+        };
+        return Ok(operation.clone());
+    }
+    if let Some(operations) = value_scaled::decode(program) {
         let [operation] = operations.as_slice() else {
             return Err(StaticProgramError);
         };
@@ -162,6 +208,16 @@ pub fn decode_static_operation(program: &Program) -> Result<StaticOperation, Sta
 pub fn decode_static_operations(
     program: &Program,
 ) -> Result<Vec<StaticOperation>, StaticProgramError> {
+    if let Some(operation) = timed_object_rule_operation(program) {
+        return Ok(vec![operation]);
+    }
+    if let Some((creation_capture, _)) = crate::decode_player_rule_contribution(program) {
+        return Ok(vec![StaticOperation::PlayerRule { creation_capture }]);
+    }
+    // A block prohibition without a captured attacker is a static rule.
+    if let Some(operation) = crate::static_block_rule::decode(program) {
+        return Ok(vec![operation]);
+    }
     // A contribution supplies the selector for this identity-free operand.
     // Keep the single-operation decoder's legacy/captured distinction.
     if let Some(keyword) = decode_static_global_keyword_removal(program) {
@@ -174,6 +230,9 @@ pub fn decode_static_operations(
         return Ok(operations);
     }
     if let Some(operations) = selected::decode_selected_permanent_effects(program)? {
+        return Ok(operations);
+    }
+    if let Some(operations) = value_scaled::decode(program) {
         return Ok(operations);
     }
     decode_single_static_operation(program).map(|operation| vec![operation])
@@ -212,6 +271,21 @@ pub fn decode_static_global_keyword_removal(program: &Program) -> Option<Granted
 fn decode_single_static_operation(
     program: &Program,
 ) -> Result<StaticOperation, StaticProgramError> {
+    if let Some(operation) = entry_copy::decode(program)? {
+        return Ok(operation);
+    }
+    if let Some(operation) = object_protection::decode(program)? {
+        return Ok(operation);
+    }
+    if let Some(operation) = crate::static_prohibition::of_recipient(program) {
+        return Ok(operation);
+    }
+    if let Some(operation) = crate::static_prohibition::captured_block(program)? {
+        return Ok(operation);
+    }
+    if let Some(operation) = crate::static_prohibition::captured_matching_rule(program)? {
+        return Ok(operation);
+    }
     // This exact contribution shape must precede entry recognizers whose
     // scalar prefix can otherwise resemble a zero-mask subtype-only addition.
     if let Some(operation) = characteristic_change::decode_captured_card_type_change(program)? {
@@ -244,6 +318,9 @@ fn decode_single_static_operation(
     {
         return Ok(StaticOperation::OpponentsMustChooseFlagbearer);
     }
+    if let Some(operation) = entry_count::decode(program) {
+        return Ok(operation);
+    }
     if let Some(operation) = day_entry::decode(program)? {
         return Ok(operation);
     }
@@ -260,9 +337,6 @@ fn decode_single_static_operation(
         return Ok(operation);
     }
     if let Some(operation) = crate::sunburst::decode(program) {
-        return Ok(operation);
-    }
-    if let Some(operation) = graveyard_count::decode(program) {
         return Ok(operation);
     }
     if let Some(operation) = converge::decode(program)? {
@@ -283,9 +357,6 @@ fn decode_single_static_operation(
     if let Some(operation) = death_history::decode_entry(program)? {
         return Ok(operation);
     }
-    if let Some(quantity) = crate::entry_counter_quantity::decode(program) {
-        return Ok(StaticOperation::EntersWithCountedCounters(quantity));
-    }
     if let Some(operation) = decode_typed_entry_operation(program)? {
         return Ok(operation);
     }
@@ -304,6 +375,12 @@ fn decode_single_static_operation(
         return Ok(operation);
     }
     if let Some(operation) = characteristic::decode(program)? {
+        return Ok(operation);
+    }
+    if let Some(operation) = defined_value::decode_characteristics(program) {
+        return Ok(operation);
+    }
+    if let Some(operation) = defined_value::decode(program) {
         return Ok(operation);
     }
     if let Some(operation) = decode_attached_half_basic_land_count(program)? {
@@ -405,6 +482,9 @@ fn decode_typed_entry_operation(
         return Ok(Some(operation));
     }
     if let Some(operation) = devour::decode(program)? {
+        return Ok(Some(operation));
+    }
+    if let Some(operation) = face_up::decode(program)? {
         return Ok(Some(operation));
     }
     if let Some(operation) = entry_prepared::decode(program) {
@@ -975,7 +1055,7 @@ fn decode_captured_power_toughness(
     Ok(Some(operation))
 }
 
-fn valid_object_capture(capture: vizier_rules::CaptureSpec) -> bool {
+pub(crate) fn valid_object_capture(capture: vizier_rules::CaptureSpec) -> bool {
     matches!(
         (capture.kind, capture.value_type),
         (
@@ -1095,8 +1175,14 @@ fn decode_entry_operation(
     if decode_entry_characteristics(program)?.is_some() {
         return Ok(Some(StaticOperation::EntersChooseCharacteristics));
     }
+    if let Some(steps) = decode_entry_program(program)? {
+        return Ok(Some(StaticOperation::EntersByProgram(steps)));
+    }
     if let Some(operation) = stored_integer::decode_entry_life_payment_operation(program)? {
         return Ok(Some(operation));
+    }
+    if let Some(choice) = crate::entry_counter_choice::decode(program)? {
+        return Ok(Some(StaticOperation::EntersChooseCounters(choice)));
     }
     if let Some(choice) = decode_entry_stored_integer(program)? {
         return Ok(Some(StaticOperation::EntersChooseStoredInteger {
@@ -1104,58 +1190,6 @@ fn decode_entry_operation(
             minimum: choice.minimum,
             maximum: choice.maximum,
         }));
-    }
-    if let [
-        Operation::ConstInt {
-            out: permanent_type_register,
-            value: permanent_type,
-        },
-        Operation::ConstInt {
-            out: add_card_type_register,
-            value: add_card_type,
-        },
-        Operation::ConstBool {
-            out: copy_colors_register,
-            value: copy_colors,
-        },
-        Operation::ConstBool {
-            out: retain_companion_ability_register,
-            value: retain_companion_ability,
-        },
-        Operation::ApplyAction {
-            kind: ActionKind::ChooseEntryCopy,
-            inputs,
-            continuation_slot: Some(0),
-            item_bound: 1,
-        },
-        Operation::Return,
-    ] = program.operations.as_slice()
-    {
-        let permanent_type = permanent_type_from_runtime_bit(*permanent_type);
-        let add_card_type = if *add_card_type == 0 {
-            Some(None)
-        } else {
-            permanent_type_from_runtime_bit(*add_card_type).map(Some)
-        };
-        return (program.kind == ProgramKind::Replacement
-            && inputs.as_slice()
-                == [
-                    *permanent_type_register,
-                    *add_card_type_register,
-                    *copy_colors_register,
-                    *retain_companion_ability_register,
-                ])
-        .then(|| {
-            Some(StaticOperation::EntersAsCopy {
-                permanent_type: permanent_type?,
-                add_card_type: add_card_type?,
-                copy_colors: *copy_colors,
-                retain_companion_ability: *retain_companion_ability,
-            })
-        })
-        .flatten()
-        .map(Some)
-        .ok_or(StaticProgramError);
     }
     decode_entry_values(program)
 }

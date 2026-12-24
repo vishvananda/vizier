@@ -5,8 +5,15 @@
   "collector_numbers": [
     "242"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.game_actions.skip_turn",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.CHK.shisato-whispering-hunter",
+    "set.CHK.shisato-whispering-hunter-own-untap",
+    "set.CHK.shisato-whispering-hunter-untap"
+  ]
 }

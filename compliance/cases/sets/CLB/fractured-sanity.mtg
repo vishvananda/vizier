@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.CLB.fractured-sanity";
+case = "Fractured Sanity mills fourteen cards from the opponent when cast and four more when another copy is cycled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Fractured Sanity"];
+covers = ["701.17a", "702.29a", "702.29c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, colorless: 1 };
+  mana B = {};
+  card oracle "cf32524e-0df9-4af8-9371-84feeb0a86c6" as $card { owner = A; zone = hand; }
+  card oracle "cf32524e-0df9-4af8-9371-84feeb0a86c6" as $c1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b20;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b19;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b18;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b17;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b16;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b15;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b14;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b13;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b12;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b9;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b7;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+  A activate $c1 ability printed 2;
+}

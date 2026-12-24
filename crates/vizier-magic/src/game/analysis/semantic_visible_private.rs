@@ -27,6 +27,7 @@ pub(super) fn visible_recipient_hand(
             Ok(SemanticHandCard {
                 handle: context.handle(card.handle)?,
                 definition: card.definition,
+                perpetual: Vec::new(),
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
@@ -86,6 +87,7 @@ fn revealed_draw_card(
         definition,
         owner,
         depth,
+        perpetual: Vec::new(),
     })
 }
 
@@ -180,6 +182,7 @@ pub(super) fn visible_other_hands(
                 handle,
                 definition: card.definition,
                 owner,
+                perpetual: Vec::new(),
             });
             if rows.len() > crate::MAX_ENUMERATED_OBJECT_CANDIDATES {
                 return Err(SimulationError::WorkBudget);

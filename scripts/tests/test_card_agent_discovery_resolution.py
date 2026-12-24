@@ -211,7 +211,8 @@ class SweepResolutionTests(unittest.TestCase):
             return True, {'verdict': {'status': 'passed'}}
 
         with mock.patch.object(sweep.run, 'replay_one', replay_one), \
-                mock.patch.object(sweep.Path, 'is_file', return_value=True):
+                mock.patch.object(sweep.Path, 'is_file', return_value=True), \
+                mock.patch.object(sweep.Path, 'exists', return_value=True):
             outcomes = sweep.resolve(self.state, self.state / 'worktree', '/runner', BASE, ssh='ralph',
                                      ralph_runtime='/rt', ralph_state='/st', ralph_root='/r', execute=self.execute)
         self.assertEqual(outcomes, [{'batch_id': FIX, 'status': 'resolved', 'passed': 1, 'cases': 1, 'samples_resolved': 1},

@@ -5,8 +5,14 @@
   "collector_numbers": [
     "216"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.DOM.guardians-of-koilos",
+    "set.DOM.guardians-of-koilos-itself",
+    "set.DOM.guardians-of-koilos-itself-partner"
+  ]
 }

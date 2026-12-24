@@ -5,30 +5,6 @@ use vizier_rules::{
     QueryKind, Register, ValueType,
 };
 
-use crate::{
-    AbilityAst, EffectRecipient, EffectSpec, SourceTapCondition, TriggerConditionSpec,
-    TriggerControllerScope, TriggerStep,
-};
-
-pub(crate) fn upkeep_unique_life_leader() -> (AbilityAst, &'static str, &'static str) {
-    let mut trigger = crate::ability_spec::step_trigger_spec(
-        TriggerStep::Upkeep,
-        TriggerControllerScope::SourceController,
-        SourceTapCondition::Any,
-    );
-    trigger.intervening_condition = Some(TriggerConditionSpec::UniqueGreatestLifePlayerExists);
-    (
-        crate::ability_spec::trigger_ast(
-            trigger,
-            vec![EffectSpec::SetControllerToUniqueGreatestLifePlayer {
-                recipient: EffectRecipient::Source,
-            }],
-        ),
-        "trigger.upkeep_unique_greatest_life_controller",
-        "continuous.set_controller_to_unique_greatest_life_player",
-    )
-}
-
 pub(super) fn lose_current_total_on_entry() -> Program {
     let player = Register::new(0, ValueType::Player);
     let life = Register::new(1, ValueType::Int);
@@ -75,9 +51,11 @@ pub(super) fn lose_current_total_on_entry() -> Program {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "oracle-grammar")]
     use vizier_rules::{ActionKind, Operation, SelectorKind};
 
     #[test]
+    #[cfg(feature = "oracle-grammar")]
     fn unique_life_leader_control_compiles_across_card_identities() {
         let ruleset = crate::default_ruleset().expect("ruleset");
         for (oracle_id, name) in [
@@ -92,14 +70,6 @@ mod tests {
                 panic!("one triggered ability")
             };
             assert_eq!(compiled.coverage.status, crate::CoverageStatus::Parsed);
-            assert!(matches!(
-                ability
-                    .spec
-                    .trigger
-                    .as_ref()
-                    .and_then(|trigger| trigger.intervening_condition.as_ref()),
-                Some(crate::TriggerConditionSpec::UniqueGreatestLifePlayerExists)
-            ));
             assert!(ability.program.operations.iter().any(|operation| matches!(
                 operation,
                 Operation::Select {

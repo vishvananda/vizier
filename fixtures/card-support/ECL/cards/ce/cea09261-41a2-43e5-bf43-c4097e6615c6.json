@@ -5,8 +5,15 @@
   "collector_numbers": [
     "5"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.casting.convoke_buyback",
+    "foundation.event_triggers.each_damaged_creature"
+  ],
+  "set_cases": [
+    "set.ECL.appeal-to-eirdu",
+    "set.ECL.appeal-to-eirdu-one",
+    "set.ECL.appeal-to-eirdu-three"
+  ]
 }

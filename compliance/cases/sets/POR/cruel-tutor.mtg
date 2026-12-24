@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.POR.cruel-tutor";
+case = "Cruel Tutor finds the bottom card of the library, shuffles, puts it on top and costs its controller 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:POR", "Cruel Tutor"];
+covers = ["119.3", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $chosen;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other;
+  }
+  card oracle "d9353eb6-c7e7-4d85-a0c2-32b1d091881a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $chosen;
+}

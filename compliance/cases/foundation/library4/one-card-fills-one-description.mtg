@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.library4.one_card_fills_one_description";
+case = "A Forest Plains card found as the Forest card is not found again as the Plains card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "library4", "search", "library", "near-miss"];
+covers = ["608.2c", "701.23a", "701.23b", "701.23h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "d9a10971-f32b-4978-952d-fed0a5bc9e36" as $verge { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "703243f0-8cb3-420f-958f-5fd4bde30293" as $savannah;
+  }
+}
+
+actions {
+  A activate $verge ability printed 3;
+  A choose for $verge choice 0 = [$savannah];
+}

@@ -1,14 +1,50 @@
 {
-  "-3": {
+  "-9": {
+    "name": "Thopter Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Thopter",
+    "rules_text": ""
+  },
+  "-8": {
     "name": "Spirit Token",
     "cost": "",
     "type": "Token Creature — Spirit",
     "rules_text": ""
   },
-  "-2": {
+  "-7": {
+    "name": "Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Soldier",
+    "rules_text": ""
+  },
+  "-6": {
+    "name": "Servo Token",
+    "cost": "",
+    "type": "Token Artifact Creature — Servo",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Pegasus Token",
+    "cost": "",
+    "type": "Token Creature — Pegasus",
+    "rules_text": ""
+  },
+  "-4": {
+    "name": "Kithkin Soldier Token",
+    "cost": "",
+    "type": "Token Creature — Kithkin Soldier",
+    "rules_text": ""
+  },
+  "-3": {
     "name": "Elf Warrior Token",
     "cost": "",
     "type": "Token Creature — Elf Warrior",
+    "rules_text": ""
+  },
+  "-2": {
+    "name": "Elemental Token",
+    "cost": "",
+    "type": "Token Creature — Elemental",
     "rules_text": ""
   },
   "-1": {
@@ -18,150 +54,522 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Reclamation Sage",
+    "cost": "2G",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "When this creature enters, you may destroy target artifact or enchantment."
+  },
+  "1": {
+    "name": "Eerie Interlude",
+    "cost": "2W",
+    "type": "Instant",
+    "rules_text": "Exile any number of target creatures you control. Return those cards to the battlefield under their owner's control at the beginning of the next end step."
+  },
+  "2": {
+    "name": "Wolverine Riders",
+    "cost": "4GG",
+    "type": "Creature — Elf Warrior",
+    "rules_text": "At the beginning of each upkeep, create a 1/1 green Elf Warrior creature token.\nWhenever another Elf you control enters, you gain life equal to its toughness."
+  },
+  "3": {
+    "name": "Mist Raven",
+    "cost": "2UU",
+    "type": "Creature — Bird",
+    "rules_text": "Flying\nWhen this creature enters, return target creature to its owner's hand."
+  },
+  "4": {
+    "name": "Voice of the Woods",
+    "cost": "3GG",
+    "type": "Creature — Elf",
+    "rules_text": "Tap five untapped Elves you control: Create a 7/7 green Elemental creature token with trample."
+  },
+  "5": {
+    "name": "Thunderclap Wyvern",
+    "cost": "2WU",
+    "type": "Creature — Drake",
+    "rules_text": "Flash, Flying\nOther creatures you control with flying get +1/+1."
+  },
+  "6": {
     "name": "Azorius Chancery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {W}{U}."
   },
-  "1": {
+  "7": {
     "name": "Golgari Rot Farm",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {B}{G}."
   },
-  "2": {
+  "8": {
     "name": "Sky Diamond",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {U}."
   },
-  "3": {
+  "9": {
+    "name": "Mulldrifter",
+    "cost": "4U",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nWhen this creature enters, draw two cards.\nEvoke {2}{U}"
+  },
+  "10": {
+    "name": "Empyrean Eagle",
+    "cost": "1WU",
+    "type": "Creature — Bird Spirit",
+    "rules_text": "Flying\nOther creatures you control with flying get +1/+1."
+  },
+  "11": {
     "name": "Meandering River",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}."
   },
-  "4": {
+  "12": {
+    "name": "Storm Herd",
+    "cost": "8WW",
+    "type": "Sorcery",
+    "rules_text": "Create X 1/1 white Pegasus creature tokens with flying, where X is your life total."
+  },
+  "13": {
+    "name": "Dwynen, Gilt-Leaf Daen",
+    "cost": "2GG",
+    "type": "Legendary Creature — Elf Warrior",
+    "rules_text": "Reach\nOther Elf creatures you control get +1/+1.\nWhenever Dwynen attacks, you gain 1 life for each attacking Elf you control."
+  },
+  "14": {
+    "name": "Prowess of the Fair",
+    "cost": "1B",
+    "type": "Kindred Enchantment — Elf",
+    "rules_text": "Whenever another nontoken Elf is put into your graveyard from the battlefield, you may create a 1/1 green Elf Warrior creature token."
+  },
+  "15": {
+    "name": "Mistmeadow Witch",
+    "cost": "1W/U",
+    "type": "Creature — Kithkin Wizard",
+    "rules_text": "{2}{W}{U}: Exile target creature. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "16": {
+    "name": "Shaman of the Pack",
+    "cost": "1BG",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "When this creature enters, target opponent loses life equal to the number of Elves you control."
+  },
+  "17": {
+    "name": "Eyeblight Massacre",
+    "cost": "2BB",
+    "type": "Sorcery",
+    "rules_text": "Non-Elf creatures get -2/-2 until end of turn."
+  },
+  "18": {
+    "name": "Goldnight Commander",
+    "cost": "3W",
+    "type": "Creature — Human Cleric Soldier",
+    "rules_text": "Whenever another creature you control enters, creatures you control get +1/+1 until end of turn."
+  },
+  "19": {
+    "name": "Lys Alana Huntmaster",
+    "cost": "2GG",
+    "type": "Creature — Elf Warrior",
+    "rules_text": "Whenever you cast an Elf spell, you may create a 1/1 green Elf Warrior creature token."
+  },
+  "20": {
     "name": "Elvish Mystic",
     "cost": "G",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}."
   },
-  "5": {
+  "21": {
     "name": "Imperious Perfect",
     "cost": "2G",
     "type": "Creature — Elf Warrior",
     "rules_text": "Other Elves you control get +1/+1.\n{G}, {T}: Create a 1/1 green Elf Warrior creature token."
   },
-  "6": {
+  "22": {
+    "name": "Elderfang Venom",
+    "cost": "2BG",
+    "type": "Enchantment",
+    "rules_text": "Attacking Elves you control have deathtouch.\nWhenever an Elf you control dies, each opponent loses 1 life and you gain 1 life."
+  },
+  "23": {
+    "name": "Angel of Finality",
+    "cost": "3W",
+    "type": "Creature — Angel",
+    "rules_text": "Flying\nWhen this creature enters, exile target player's graveyard."
+  },
+  "24": {
+    "name": "Farhaven Elf",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "When this creature enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "25": {
+    "name": "Nullmage Shepherd",
+    "cost": "3G",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "Tap four untapped creatures you control: Destroy target artifact or enchantment."
+  },
+  "26": {
+    "name": "Evangel of Heliod",
+    "cost": "4WW",
+    "type": "Creature — Human Cleric",
+    "rules_text": "When this creature enters, create a number of 1/1 white Soldier creature tokens equal to your devotion to white."
+  },
+  "27": {
+    "name": "Timberwatch Elf",
+    "cost": "2G",
+    "type": "Creature — Elf",
+    "rules_text": "{T}: Target creature gets +X/+X until end of turn, where X is the number of Elves on the battlefield."
+  },
+  "28": {
     "name": "Casualties of War",
     "cost": "2BBGG",
     "type": "Sorcery",
     "rules_text": "Choose one or more —\n• Destroy target artifact.\n• Destroy target creature.\n• Destroy target enchantment.\n• Destroy target land.\n• Destroy target planeswalker."
   },
-  "7": {
+  "29": {
     "name": "Tranquil Cove",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}."
   },
-  "8": {
+  "30": {
+    "name": "Beast Whisperer",
+    "cost": "2GG",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Whenever you cast a creature spell, draw a card."
+  },
+  "31": {
     "name": "Wall of Omens",
     "cost": "1W",
     "type": "Creature — Wall",
     "rules_text": "Defender\nWhen this creature enters, draw a card."
   },
-  "9": {
+  "32": {
+    "name": "Inspired Sphinx",
+    "cost": "5UU",
+    "type": "Creature — Sphinx",
+    "rules_text": "Flying\nWhen this creature enters, draw cards equal to the number of opponents you have.\n{3}{U}: Create a 1/1 colorless Thopter artifact creature token with flying."
+  },
+  "33": {
+    "name": "Ruthless Winnower",
+    "cost": "3BB",
+    "type": "Creature — Elf Rogue",
+    "rules_text": "At the beginning of each player's upkeep, that player sacrifices a non-Elf creature of their choice."
+  },
+  "34": {
     "name": "Twinblade Assassins",
     "cost": "3BG",
     "type": "Creature — Elf Assassin",
     "rules_text": "At the beginning of your end step, if a creature died this turn, draw a card."
   },
-  "10": {
+  "35": {
+    "name": "Moldervine Reclamation",
+    "cost": "3BG",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature you control dies, you gain 1 life and draw a card."
+  },
+  "36": {
+    "name": "Miara, Thorn of the Glade",
+    "cost": "1B",
+    "type": "Legendary Creature — Elf Scout",
+    "rules_text": "Whenever Miara or another Elf you control dies, you may pay {1} and 1 life. If you do, draw a card.\nPartner"
+  },
+  "37": {
+    "name": "End-Raze Forerunners",
+    "cost": "5GGG",
+    "type": "Creature — Boar",
+    "rules_text": "Vigilance, Trample, Haste\nWhen this creature enters, other creatures you control get +2/+2 and gain vigilance and trample until end of turn."
+  },
+  "38": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "11": {
+  "39": {
     "name": "Jungle Hollow",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {G}."
   },
-  "12": {
+  "40": {
+    "name": "Elvish Archdruid",
+    "cost": "1GG",
+    "type": "Creature — Elf Druid",
+    "rules_text": "Other Elf creatures you control get +1/+1.\n{T}: Add {G} for each Elf you control."
+  },
+  "41": {
+    "name": "Whirler Rogue",
+    "cost": "2UU",
+    "type": "Creature — Human Rogue Artificer",
+    "rules_text": "When this creature enters, create two 1/1 colorless Thopter artifact creature tokens with flying.\nTap two untapped artifacts you control: Target creature can't be blocked this turn."
+  },
+  "42": {
+    "name": "Elvish Rejuvenator",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "When this creature enters, look at the top five cards of your library. You may put a land card from among them onto the battlefield tapped. Put the rest on the bottom of your library in a random order."
+  },
+  "43": {
     "name": "Sejiri Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}."
   },
-  "13": {
+  "44": {
+    "name": "Rhys the Exiled",
+    "cost": "2G",
+    "type": "Legendary Creature — Elf Warrior",
+    "rules_text": "Whenever Rhys attacks, you gain 1 life for each Elf you control.\n{B}, Sacrifice an Elf: Regenerate Rhys."
+  },
+  "45": {
+    "name": "Springbloom Druid",
+    "cost": "2G",
+    "type": "Creature — Elf Druid",
+    "rules_text": "When this creature enters, you may sacrifice a land. If you do, search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle."
+  },
+  "46": {
+    "name": "Elvish Promenade",
+    "cost": "3G",
+    "type": "Kindred Sorcery — Elf",
+    "rules_text": "Create a 1/1 green Elf Warrior creature token for each Elf you control."
+  },
+  "47": {
     "name": "Pride of the Perfect",
     "cost": "3B",
     "type": "Enchantment",
     "rules_text": "Elves you control get +2/+0."
   },
-  "14": {
+  "48": {
+    "name": "Ambition's Cost",
+    "cost": "3B",
+    "type": "Sorcery",
+    "rules_text": "You draw three cards and lose 3 life."
+  },
+  "49": {
+    "name": "Burnished Hart",
+    "cost": "3",
+    "type": "Artifact Creature — Elk",
+    "rules_text": "{3}, Sacrifice this creature: Search your library for up to two basic land cards, put them onto the battlefield tapped, then shuffle."
+  },
+  "50": {
+    "name": "Wood Elves",
+    "cost": "2G",
+    "type": "Creature — Elf Scout",
+    "rules_text": "When this creature enters, search your library for a Forest card, put that card onto the battlefield, then shuffle."
+  },
+  "51": {
     "name": "Marble Diamond",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {W}."
   },
-  "15": {
+  "52": {
+    "name": "Soulherder",
+    "cost": "1WU",
+    "type": "Creature — Spirit",
+    "rules_text": "Whenever a creature is exiled from the battlefield, put a +1/+1 counter on this creature.\nAt the beginning of your end step, you may exile another target creature you control, then return that card to the battlefield under its owner's control."
+  },
+  "53": {
     "name": "Putrefy",
     "cost": "1BG",
     "type": "Instant",
     "rules_text": "Destroy target artifact or creature. It can't be regenerated."
   },
-  "16": {
+  "54": {
+    "name": "Lathril, Blade of the Elves",
+    "cost": "2BG",
+    "type": "Legendary Creature — Elf Noble",
+    "rules_text": "Menace\nWhenever Lathril deals combat damage to a player, create that many 1/1 green Elf Warrior creature tokens.\n{T}, Tap ten untapped Elves you control: Each opponent loses 10 life and you gain 10 life."
+  },
+  "55": {
+    "name": "Momentary Blink",
+    "cost": "1W",
+    "type": "Instant",
+    "rules_text": "Exile target creature you control, then return it to the battlefield under its owner's control.\nFlashback {3}{U}"
+  },
+  "56": {
+    "name": "Kor Cartographer",
+    "cost": "3W",
+    "type": "Creature — Kor Scout",
+    "rules_text": "When this creature enters, you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle."
+  },
+  "57": {
+    "name": "Ghostly Flicker",
+    "cost": "2U",
+    "type": "Instant",
+    "rules_text": "Exile two target artifacts, creatures, and/or lands you control, then return those cards to the battlefield under your control."
+  },
+  "58": {
     "name": "Azorius Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {U}."
   },
-  "17": {
+  "59": {
     "name": "Foul Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {G}."
   },
-  "18": {
+  "60": {
+    "name": "Cleansing Nova",
+    "cost": "3WW",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy all creatures.\n• Destroy all artifacts and enchantments."
+  },
+  "61": {
+    "name": "Flickerwisp",
+    "cost": "1WW",
+    "type": "Creature — Elemental",
+    "rules_text": "Flying\nWhen this creature enters, exile another target permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "62": {
+    "name": "Sun Titan",
+    "cost": "4WW",
+    "type": "Creature — Giant",
+    "rules_text": "Vigilance\nWhenever this creature enters or attacks, you may return target permanent card with mana value 3 or less from your graveyard to the battlefield."
+  },
+  "63": {
+    "name": "Cryptic Caves",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this land: Draw a card. Activate only if you control five or more lands."
+  },
+  "64": {
+    "name": "Sea Gate Oracle",
+    "cost": "2U",
+    "type": "Creature — Human Wizard",
+    "rules_text": "When this creature enters, look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library."
+  },
+  "65": {
+    "name": "Eyeblight Cullers",
+    "cost": "4B",
+    "type": "Creature — Elf Warrior",
+    "rules_text": "When this creature dies, create three 1/1 green Elf Warrior creature tokens, then mill three cards."
+  },
+  "66": {
+    "name": "Lys Alana Scarblade",
+    "cost": "2B",
+    "type": "Creature — Elf Assassin",
+    "rules_text": "{T}, Discard an Elf card: Target creature gets -X/-X until end of turn, where X is the number of Elves you control."
+  },
+  "67": {
+    "name": "Spectral Deluge",
+    "cost": "4UU",
+    "type": "Sorcery",
+    "rules_text": "Return each creature your opponents control with toughness X or less to its owner's hand, where X is the number of Islands you control.\nForetell {1}{U}{U}"
+  },
+  "68": {
     "name": "Swiftfoot Boots",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has hexproof and haste.\nEquip {1}"
   },
-  "19": {
+  "69": {
     "name": "Mind Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
   },
-  "20": {
+  "70": {
+    "name": "Cultivator of Blades",
+    "cost": "3GG",
+    "type": "Creature — Elf Artificer",
+    "rules_text": "Fabricate 2\nWhenever this creature attacks, you may have other attacking creatures get +X/+X until end of turn, where X is this creature's power."
+  },
+  "71": {
     "name": "Llanowar Tribe",
     "cost": "GGG",
     "type": "Creature — Elf Druid",
     "rules_text": "{T}: Add {G}{G}{G}."
   },
-  "21": {
+  "72": {
+    "name": "Poison-Tip Archer",
+    "cost": "2BG",
+    "type": "Creature — Elf Archer",
+    "rules_text": "Reach, Deathtouch\nWhenever another creature dies, each opponent loses 1 life."
+  },
+  "73": {
+    "name": "Meteor Golem",
+    "cost": "7",
+    "type": "Artifact Creature — Golem",
+    "rules_text": "When this creature enters, destroy target nonland permanent an opponent controls."
+  },
+  "74": {
+    "name": "Crown of Skemfar",
+    "cost": "2GG",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets +1/+1 for each Elf you control and has reach.\n{2}{G}: Return this card from your graveyard to your hand."
+  },
+  "75": {
+    "name": "Restoration Angel",
+    "cost": "3W",
+    "type": "Creature — Angel",
+    "rules_text": "Flash, Flying\nWhen this creature enters, you may exile target non-Angel creature you control, then return that card to the battlefield under your control."
+  },
+  "76": {
+    "name": "Azorius Signet",
+    "cost": "2",
+    "type": "Artifact",
+    "rules_text": "{1}, {T}: Add {W}{U}."
+  },
+  "77": {
+    "name": "Cloudgoat Ranger",
+    "cost": "3WW",
+    "type": "Creature — Giant Warrior Ranger",
+    "rules_text": "When this creature enters, create three 1/1 white Kithkin Soldier creature tokens.\nTap three untapped Kithkin you control: This creature gets +2/+0 and gains flying until end of turn."
+  },
+  "78": {
+    "name": "Golgari Findbroker",
+    "cost": "BBGG",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "When this creature enters, return target permanent card from your graveyard to your hand."
+  },
+  "79": {
     "name": "Geist-Honored Monk",
     "cost": "3WW",
     "type": "Creature — Human Monk",
     "rules_text": "Vigilance\nGeist-Honored Monk's power and toughness are each equal to the number of creatures you control.\nWhen this creature enters, create two 1/1 white Spirit creature tokens with flying."
   },
-  "22": {
+  "80": {
+    "name": "Masked Admirers",
+    "cost": "2GG",
+    "type": "Creature — Elf Shaman",
+    "rules_text": "When this creature enters, draw a card.\nWhenever you cast a creature spell, you may pay {G}{G}. If you do, return this card from your graveyard to your hand."
+  },
+  "81": {
+    "name": "Harvest Season",
+    "cost": "2G",
+    "type": "Sorcery",
+    "rules_text": "Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle."
+  },
+  "82": {
+    "name": "Pact of the Serpent",
+    "cost": "1BB",
+    "type": "Sorcery",
+    "rules_text": "Choose a creature type. Target player draws X cards and loses X life, where X is the number of creatures they control of the chosen type."
+  },
+  "83": {
     "name": "Banishing Light",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, exile target nonland permanent an opponent controls until this enchantment leaves the battlefield."
   },
-  "23": {
+  "84": {
     "name": "Migratory Route",
     "cost": "3WU",
     "type": "Sorcery",
     "rules_text": "Create four 1/1 white Bird creature tokens with flying.\nBasic landcycling {2}"
   },
-  "24": {
+  "85": {
+    "name": "Cloudblazer",
+    "cost": "3WU",
+    "type": "Creature — Human Scout",
+    "rules_text": "Flying\nWhen this creature enters, you gain 2 life and draw two cards."
+  },
+  "86": {
     "name": "Golgari Guildgate",
     "cost": "",
     "type": "Land — Gate",

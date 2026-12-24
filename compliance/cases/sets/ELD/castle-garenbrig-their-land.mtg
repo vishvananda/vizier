@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ELD.castle-garenbrig-their-land";
+case = "A Forest of the opponent does not let Castle Garenbrig enter untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Castle Garenbrig"];
+covers = ["614.1c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de75e5dd-8a52-406c-b55c-96d686885500" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MSC.hawkeye-trick-shot";
+case = "Hawkeye entering deals 2 and another own Hero entering deals 3, a non-Hero creature does nothing and an opposing Hero is not counted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hawkeye, Trick Shot"];
+covers = ["603.2", "603.6a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 5 }; mana B = {};
+  card oracle "ead2aee3-4f95-4ff1-8be9-ea9619e2386e" as $card { owner = A; zone = hand; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $widow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "aa86bce1-9cde-44d8-9455-24502221f31d" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $widow;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+}

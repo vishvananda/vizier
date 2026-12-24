@@ -1,5 +1,5 @@
-//! Printed damage subjects are presentation traits, independent of loyalty and
-//! source identity. Artifact loading has no Oracle sidecar to repair the text.
+//! Printed damage subjects survive as attributed display tokens.
+//! Artifact loading has no Oracle sidecar.
 pub(super) fn named_damage_subjects_survive_artifact_and_text_round_trips() {
     let ruleset = crate::default_ruleset().unwrap();
     for (index, name) in ["Generic, Flame Student", "Another, Flame Student"]
@@ -40,16 +40,27 @@ pub(super) fn named_damage_subjects_survive_artifact_and_text_round_trips() {
                 crate::compile_oracle_fixture_artifact(&source.to_string(), &evidence).unwrap();
             let loaded = crate::load_cardpack(&bytes).unwrap();
             assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
-            let traits = &loaded.catalog.abilities[0].traits;
-            for candidate in [
-                crate::AbilityTrait::CardNameSelfReference,
-                crate::AbilityTrait::ShortCardNameSelfReference,
-            ] {
-                assert_eq!(
-                    traits.contains(&candidate),
-                    expected_trait == Some(candidate)
-                );
-            }
+            let ability = &loaded.catalog.abilities[0];
+            let display = ability.display.as_ref().expect("attributed node text");
+            let references: Vec<_> = display
+                .tokens
+                .iter()
+                .filter_map(|token| {
+                    use vizier_content_magic::RulesTextToken;
+                    if matches!(token, RulesTextToken::CardName(_)) {
+                        Some(crate::AbilityTrait::CardNameSelfReference)
+                    } else if matches!(token, RulesTextToken::ShortCardName(_)) {
+                        Some(crate::AbilityTrait::ShortCardNameSelfReference)
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            assert_eq!(
+                references,
+                expected_trait.into_iter().collect::<Vec<_>>(),
+                "{text}"
+            );
             let render = |catalog: &crate::DefinitionCatalog| {
                 let report = crate::RulesTextRenderer::new(catalog, crate::ReminderPolicy::None)
                     .render_card(catalog.cards[0].id);

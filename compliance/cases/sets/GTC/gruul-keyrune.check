@@ -1,0 +1,14 @@
+legal;
+$card.power = 3;
+$card.toughness = 2;
+$card.colors = [red, green];
+$card.subtypes = ["Beast"];
+$card.card_types = ["Artifact", "Creature"];
+$card.tapped = true;
+$a.tapped = true;
+$b.tapped = true;
+$a.card_types = ["Artifact"];
+B.life = 18;
+A.life = 20;
+$wall.zone = B.graveyard;
+$card.damage = 1;

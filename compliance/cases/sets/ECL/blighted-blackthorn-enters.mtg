@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ECL.blighted-blackthorn-enters";
+case = "Blackthorn blights two as it enters to draw one card and lose one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Blighted Blackthorn"];
+covers = ["603.2", "603.6a", "508.3a", "701.68a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a294968e-9a7f-4d66-bde0-e775ae5f8197" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $card;
+}

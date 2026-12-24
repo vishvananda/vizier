@@ -7,8 +7,15 @@
     "319",
     "373"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.protection.mana_value_below",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.TDM.teval-arbiter-of-virtue",
+    "set.TDM.teval-arbiter-of-virtue-blocked",
+    "set.TDM.teval-arbiter-of-virtue-unblocked"
+  ]
 }

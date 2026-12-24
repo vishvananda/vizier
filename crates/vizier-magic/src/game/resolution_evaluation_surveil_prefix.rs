@@ -38,6 +38,7 @@ fn permitted(operation: &Operation, controller: Register) -> bool {
             kind:
                 ActionKind::CreateContinuousEffect
                 | ActionKind::CounterStackObject
+                | ActionKind::CounterStackObjectTo
                 | ActionKind::RelocateObject
                 | ActionKind::DestroyObject,
             continuation_slot: None,
@@ -52,6 +53,10 @@ fn permitted(operation: &Operation, controller: Register) -> bool {
         | Operation::ConstDuration { .. }
         | Operation::ResolveRegion { .. }
         | Operation::Select { .. }
+        | Operation::SelectMatching { .. }
+        | Operation::SelectEntering { .. }
+        | Operation::CountMoves { .. }
+        | Operation::AggregateObjects { .. }
         | Operation::AsTarget { .. }
         | Operation::ValidateTarget { .. }
         | Operation::Capture { .. } => true,
@@ -65,6 +70,7 @@ fn permitted(operation: &Operation, controller: Register) -> bool {
         | Operation::LoadCapture { .. }
         | Operation::CalculateCost { .. }
         | Operation::PayCost { .. }
+        | Operation::ChooseOutsideCard { .. }
         | Operation::Choose { .. }
         | Operation::CheckedSubtractFloorZero { .. }
         | Operation::CheckedAdd { .. }
@@ -72,6 +78,7 @@ fn permitted(operation: &Operation, controller: Register) -> bool {
         | Operation::CompareInt { .. }
         | Operation::CheckedDivide { .. }
         | Operation::CheckedNegate { .. }
+        | Operation::IntegerFunction { .. }
         | Operation::CheckedMultiply { .. }
         | Operation::ProposeEvent { .. }
         | Operation::ProposeEventWithResult { .. }
@@ -80,6 +87,13 @@ fn permitted(operation: &Operation, controller: Register) -> bool {
         | Operation::NativeCall { .. }
         | Operation::ApplyAction { .. }
         | Operation::EmitContribution { .. }
+        | Operation::EmitSpellCostAdjustment { .. }
+        | Operation::ChangeSpell { .. }
+        | Operation::EmitPlayPermission { .. }
+        | Operation::EmitProtection { .. }
+        | Operation::EmitProhibition { .. }
+        | Operation::EmitGraveyardExile { .. }
+        | Operation::EmitDamageRule { .. }
         | Operation::EmitRestriction { .. }
         | Operation::If { .. }
         | Operation::Simultaneous { .. }

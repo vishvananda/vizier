@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WHO.rotating-fireplace-travel";
+case = "Paying four and tapping travels time to add a counter, another Fireplace loses one, and then makes colorless mana equal to its two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Rotating Fireplace"];
+covers = ["701.56a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "f07a8c8d-73a1-44cc-9313-05f3bcf1a67c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2}; }
+  card oracle "f07a8c8d-73a1-44cc-9313-05f3bcf1a67c" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 3}; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A activate $source ability printed 2;
+}

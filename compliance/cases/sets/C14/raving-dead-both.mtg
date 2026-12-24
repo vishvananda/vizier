@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C14.raving-dead-both";
+case = "Both copies of Raving Dead attack the chosen player and are both declared as attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Raving Dead"];
+covers = ["508.1d", "508.1f"];
+
+state {
+  player B { life = 21; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30e5d70e-6547-483a-a4ab-4c2eed296543" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30e5d70e-6547-483a-a4ab-4c2eed296543" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card, $second] at B hold;
+}

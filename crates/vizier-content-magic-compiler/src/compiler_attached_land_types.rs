@@ -1,39 +1,9 @@
-use crate::{
-    AbilityAst, BasicLandType, CardTypeChangeMode, EffectSpec, PermanentType,
-    StaticPermanentEffect, StaticPermanentSelector,
-};
+#[cfg(test)]
+use crate::EffectSpec;
+#[cfg(test)]
+use crate::{CardTypeChangeMode, PermanentType, StaticPermanentEffect};
 
-pub(crate) fn attached_land_types(
-    selector: StaticPermanentSelector,
-    land_types: &[BasicLandType],
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    (land_types.len() > 1).then_some(())?;
-    let mut seen = std::collections::BTreeSet::new();
-    land_types.iter().all(|ty| seen.insert(*ty)).then_some(())?;
-    let effects = land_types
-        .iter()
-        .enumerate()
-        .map(|(index, ty)| {
-            land_type(
-                ty.oracle_name(),
-                if index == 0 {
-                    CardTypeChangeMode::ReplaceLandSubtypes
-                } else {
-                    CardTypeChangeMode::RetainExisting
-                },
-            )
-        })
-        .collect();
-    Some((
-        crate::ability_spec::static_effect_ast(EffectSpec::StaticSelectedPermanentEffects {
-            selector,
-            effects,
-        }),
-        "static.attached_land_types",
-        "continuous.attached_land_types",
-    ))
-}
-
+#[cfg(test)]
 fn land_type(subtype: &str, type_change: CardTypeChangeMode) -> StaticPermanentEffect {
     StaticPermanentEffect::ChangeCardTypes {
         card_types: vec![PermanentType::Land],

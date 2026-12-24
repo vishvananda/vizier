@@ -63,6 +63,7 @@ pub enum SemanticPaymentAnswer {
     Bargain,
     Teamwork,
     Kick,
+    KickSecond,
     Replicate(vizier_content_magic::AbilityDefId),
     Buyback,
     Cancel,

@@ -5,8 +5,16 @@
   "collector_numbers": [
     "610"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.modifier_and_tap.untap_replaced",
+    "foundation.ordered_object_effects.burst_of_strength_stun_replacement"
+  ],
+  "set_cases": [
+    "set.MSC.stunning-shot",
+    "set.MSC.stunning-shot-none",
+    "set.MSC.stunning-shot-two-mine",
+    "set.MSC.stunning-shot-two-theirs"
+  ]
 }

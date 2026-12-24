@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.scrap-compactor";
+case = "Scrap Compactor deals 3 damage to a creature, and others destroy a creature and a Vehicle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Scrap Compactor"];
+covers = ["602.2b", "120.3e", "701.8a", "301.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 15 };
+  mana B = {};
+  card oracle "7f113875-a411-463b-8b4d-91d1dee95c2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f113875-a411-463b-8b4d-91d1dee95c2a" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f113875-a411-463b-8b4d-91d1dee95c2a" as $three { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $crab;
+  A activate $two ability printed 2 targeting $bear;
+  A activate $three ability printed 2 targeting $boat;
+}

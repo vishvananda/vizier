@@ -1,0 +1,17 @@
+legal;
+$card.zone = A.graveyard;
+battlefield.objects = [$willow, $hero, $bear, $enemy, $created_token_1, $created_token_2];
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.colors = [green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elf", "Warrior"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.colors = [green];
+$created_token_2.card_types = ["Creature"];
+$created_token_2.subtypes = ["Elf", "Warrior"];
+$created_token_2.power = 1;
+$created_token_2.toughness = 1;

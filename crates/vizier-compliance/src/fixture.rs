@@ -4,17 +4,17 @@ use std::collections::{BTreeMap, VecDeque};
 
 use vizier_core::{EventSeq, MatchId, ObjectId, PlayerId, ValidateDomain};
 use vizier_magic::state::{
-    CardLikeRepresentation, CounterKindId, DamageState, GameInt, ManaExpiry, ManaKind,
-    ManaRestrictionId, ManaRiderId, ManaUnit, ObjectLocation, ObjectReference, ObjectRole,
-    PermanentState, PhaseKind, PlayerTopology, PriorityState, RegionId, RegionScope, SeatId,
-    StepKind, Timestamp, TopologyDescriptor, TurnGrant, TurnId, ZoneKind,
+    CardLikeRepresentation, CounterKindId, DamageState, GameInt, ManaExpiry, ManaKind, ManaRiderId,
+    ManaUnit, ObjectLocation, ObjectReference, ObjectRole, PermanentState, PhaseKind,
+    PlayerTopology, PriorityState, RegionId, RegionScope, SeatId, StepKind, Timestamp,
+    TopologyDescriptor, TurnGrant, TurnId, ZoneKind,
 };
 use vizier_magic::{CardPack, DefinitionId, MagicEngine};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use crate::ComplianceError;
 #[path = "fixture_face.rs"]
-mod face;
+pub(crate) mod face;
 
 #[derive(Clone)]
 pub struct BuiltFixture {
@@ -23,6 +23,8 @@ pub struct BuiltFixture {
     pub objects: BTreeMap<String, ObjectId>,
 }
 
+#[path = "fixture_mana_restriction.rs"]
+mod mana_restriction;
 #[path = "fixture_timestamp.rs"]
 mod timestamp;
 
@@ -586,6 +588,8 @@ fn apply_turn_and_priority(
     flow.turn.upcoming_turns = upcoming_turns;
     flow.turn.skipped.clear();
     flow.turn.extra_phases.clear();
+    flow.turn.resume_phase = None;
+    flow.turn.pending_skips.clear();
 
     let priority = source
         .priority
@@ -839,7 +843,9 @@ fn role(
                     deathtouch_sources: Vec::new(),
                     last_marked_at: None,
                 },
-                battlefield_timestamp: Timestamp(1),
+                // The seeded turn starts at time 1. A permanent controlled
+                // since before that turn also entered before it.
+                battlefield_timestamp: Timestamp(u64::from(object.controlled_since >= 0)),
                 last_declared_attacker_turn: None,
             }))
         }
@@ -884,11 +890,11 @@ fn apply_mana(
                 let source = objects.get(alias).ok_or_else(|| {
                     ComplianceError::invalid(format!("unknown mana source ${alias}"))
                 })?;
-                let mut restrictions = unit
-                    .restrictions
-                    .iter()
-                    .map(|key| mana_restriction(catalog, key))
-                    .collect::<Result<Vec<_>, _>>()?;
+                // One name can stand for several terms.
+                let mut restrictions = Vec::new();
+                for key in &unit.restrictions {
+                    restrictions.extend(mana_restriction::parse(&catalog.registries, key)?);
+                }
                 restrictions.sort_unstable();
                 restrictions.dedup();
                 let mut riders = unit
@@ -913,28 +919,6 @@ fn apply_mana(
             .collect::<Result<Vec<_>, ComplianceError>>()?;
     }
     Ok(())
-}
-
-fn mana_restriction(
-    catalog: &vizier_content_magic::DefinitionCatalog,
-    key: &str,
-) -> Result<ManaRestrictionId, ComplianceError> {
-    let card_type = key
-        .strip_prefix("cast_")
-        .and_then(|value| value.strip_suffix("_spells"))
-        .ok_or_else(|| ComplianceError::invalid(format!("unknown mana restriction {key}")))?;
-    let mut characters = card_type.chars();
-    let first = characters
-        .next()
-        .ok_or_else(|| ComplianceError::invalid("mana restriction has no card type"))?;
-    let external_id = first.to_ascii_uppercase().to_string() + characters.as_str();
-    let card_type = catalog
-        .registries
-        .card_types
-        .id_for(&external_id)
-        .ok_or_else(|| ComplianceError::invalid(format!("unknown mana card type {card_type}")))?;
-    ManaRestrictionId::cast_spell_with_card_type(card_type)
-        .ok_or_else(|| ComplianceError::invalid("mana restriction card type exceeds state bounds"))
 }
 
 fn mana_rider(key: &str) -> Result<ManaRiderId, ComplianceError> {

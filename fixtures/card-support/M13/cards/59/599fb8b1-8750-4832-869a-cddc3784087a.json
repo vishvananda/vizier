@@ -5,8 +5,15 @@
   "collector_numbers": [
     "53"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.attack_restriction_rejects_missing_defender_land",
+    "foundation.land-subtype-lowering.snow-forestwalk"
+  ],
+  "set_cases": [
+    "set.M13.harbor-serpent",
+    "set.M13.harbor-serpent-five",
+    "set.M13.harbor-serpent-four"
+  ]
 }

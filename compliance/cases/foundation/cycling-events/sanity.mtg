@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.cycling_events.sanity";
+case = "Fractured Sanity mills exactly four cards for each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cycling-events", "persistence:cycling-events-sanity"];
+covers = ["602.2b", "701.9a", "702.29a", "702.29c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 1 };
+  card oracle "cf32524e-0df9-4af8-9371-84feeb0a86c6" as $cycler { owner = A; zone = hand; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $drawn { owner = A; zone = library; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m4; }
+}
+
+actions {
+  checkpoint;
+  A activate $cycler ability printed 2;
+}

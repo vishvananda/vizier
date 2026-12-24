@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.sword-coast-serpent-creature-spell";
+case = "Sword Coast Serpent can be blocked after only a creature spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sword Coast Serpent // Capsizing Wave"];
+covers = ["509.1a", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d60e14b4-f750-40cc-85b5-17c87ae8a584" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $sp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sp;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+}

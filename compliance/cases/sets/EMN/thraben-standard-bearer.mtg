@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EMN.thraben-standard-bearer";
+case = "Thraben Standard Bearer discards a card to create one 1/1 white Human Soldier creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Thraben Standard Bearer"];
+covers = ["602.2b", "111.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "679d5a1d-8da8-4142-924b-97b359f55309" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h1 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $h1; };
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DTK.self-inflicted-wound";
+case = "The opponent sacrifices a white creature, then a green one, losing two life each time, and loses nothing when only a blue creature remains";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Self-Inflicted Wound"];
+covers = ["701.21a", "608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 3 };
+  mana B = {};
+  card oracle "28956db0-985c-402d-abae-1075c68b97e7" as $card { owner = A; zone = hand; }
+  card oracle "28956db0-985c-402d-abae-1075c68b97e7" as $card2 { owner = A; zone = hand; }
+  card oracle "28956db0-985c-402d-abae-1075c68b97e7" as $card3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blue { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = [$white];
+  A cast $card2 targeting B;
+  B choose for $card2 choice 0 = [$green];
+  A cast $card3 targeting B;
+}

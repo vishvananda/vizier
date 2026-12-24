@@ -48,6 +48,11 @@ pub enum FrameDefinition {
     },
     MutateGraveyardPermission(bool),
     GraveyardDiscardPermission(bool),
+    /// A flashback cost with parts other than mana.
+    Flashback {
+        mana: ManaCostExpr,
+        additional: Vec<AdditionalCostDefinition>,
+    },
 }
 pub type FrameBinding = SyntaxBinding<FrameSubject, FrameDefinition>;
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,7 +72,9 @@ pub(crate) struct PendingFrame {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum ExpectedFrame {
     Ready(FrameDefinition),
+    PartnerWith(String),
     Buyback(crate::compiler_buyback::BuybackSpec),
+    Flashback(ManaCostExpr, Vec<crate::AdditionalCostSpec>),
     Splice(crate::compiler_splice::SpliceSpec),
 }
 
@@ -156,7 +163,12 @@ pub(crate) fn capture(
                 .clone(),
         )),
         FrameSyntaxSubject::FlashbackCost => {
-            ExpectedFrame::Ready(FrameDefinition::Mana(typed_mana(&face.flashback_cost)?))
+            let mana = typed_mana(&face.flashback_cost)?;
+            if face.flashback_additional_costs.is_empty() {
+                ExpectedFrame::Ready(FrameDefinition::Mana(mana))
+            } else {
+                ExpectedFrame::Flashback(mana, face.flashback_additional_costs.clone())
+            }
         }
         FrameSyntaxSubject::HarmonizeCost => {
             ExpectedFrame::Ready(FrameDefinition::Mana(typed_mana(&face.harmonize_cost)?))
@@ -194,7 +206,12 @@ pub(crate) fn capture(
             mana: typed_mana(&face.evoke_cost)?,
             additional: face
                 .evoke_exile_color
-                .map(|color| vec![AdditionalCostDefinition::ExileCardFromHand { color }])
+                .map(|color| {
+                    vec![AdditionalCostDefinition::ExileCardFromHand {
+                        color: Some(color),
+                        mana_value_x: false,
+                    }]
+                })
                 .unwrap_or_default(),
         }),
         FrameSyntaxSubject::SuspendCost => {
@@ -227,6 +244,12 @@ pub(crate) fn capture(
                 return Err(CatalogError::InvalidReference);
             }
             ExpectedFrame::Ready(FrameDefinition::GraveyardDiscardPermission(permission))
+        }
+        FrameSyntaxSubject::PartnerWith(ref partner) => {
+            if card.partner_with.as_ref() != Some(partner) {
+                return Err(CatalogError::InvalidReference);
+            }
+            ExpectedFrame::PartnerWith(partner.clone())
         }
     };
     Ok(PendingFrame {
@@ -274,6 +297,16 @@ fn locate(
         .ok_or(CatalogError::InvalidReference)?;
     let definition = match pending.expected {
         ExpectedFrame::Ready(value) => value,
+        ExpectedFrame::Flashback(mana, additional) => FrameDefinition::Flashback {
+            mana,
+            additional: crate::catalog_builder::lower_additional_costs(
+                &additional,
+                &catalog.registries,
+            )?,
+        },
+        ExpectedFrame::PartnerWith(partner) => FrameDefinition::DeckRestriction(
+            partner_with(catalog, &partner).ok_or(CatalogError::InvalidReference)?,
+        ),
         ExpectedFrame::Splice(spec) => FrameDefinition::Splice {
             mana: spec.mana_cost.clone(),
             qualification: spec.qualification,
@@ -342,6 +375,10 @@ fn project(catalog: &DefinitionCatalog, subject: &FrameSubject) -> Option<FrameD
             FrameDefinition::Kicker(crate::KickerCost {
                 mana_cost: mana(cost.mana_cost)?,
                 repeatable: cost.repeatable,
+                second: match cost.second {
+                    Some(second) => Some(mana(second)?),
+                    None => None,
+                },
             })
         }
         FrameSyntaxSubject::FreerunningCost => FrameDefinition::Mana(mana(face.freerunning_cost?)?),
@@ -351,7 +388,13 @@ fn project(catalog: &DefinitionCatalog, subject: &FrameSubject) -> Option<FrameD
             Some(cost) => Some(mana(cost)?),
             None => None,
         }),
-        FrameSyntaxSubject::FlashbackCost => FrameDefinition::Mana(mana(face.flashback_cost?)?),
+        FrameSyntaxSubject::FlashbackCost if face.flashback_additional_costs.is_empty() => {
+            FrameDefinition::Mana(mana(face.flashback_cost?)?)
+        }
+        FrameSyntaxSubject::FlashbackCost => FrameDefinition::Flashback {
+            mana: mana(face.flashback_cost?)?,
+            additional: face.flashback_additional_costs.clone(),
+        },
         FrameSyntaxSubject::HarmonizeCost => FrameDefinition::Mana(mana(face.harmonize_cost?)?),
         FrameSyntaxSubject::DisturbCost => FrameDefinition::Mana(mana(face.disturb_cost?)?),
         FrameSyntaxSubject::ConvertedCastCost => {
@@ -393,7 +436,18 @@ fn project(catalog: &DefinitionCatalog, subject: &FrameSubject) -> Option<FrameD
         FrameSyntaxSubject::GraveyardDiscardPermission => {
             FrameDefinition::GraveyardDiscardPermission(face.graveyard_discard_permission)
         }
+        FrameSyntaxSubject::PartnerWith(ref partner) => catalog
+            .card(subject.card)?
+            .deck_restrictions
+            .get(&partner_with(catalog, partner)?)
+            .copied()
+            .map(FrameDefinition::DeckRestriction)?,
     })
+}
+fn partner_with(catalog: &DefinitionCatalog, partner: &str) -> Option<crate::CardDeckRestriction> {
+    Some(crate::CardDeckRestriction::Partner(
+        crate::PartnerAbility::With(catalog.registries.card_names.id_for(partner)?),
+    ))
 }
 fn project_splice(
     catalog: &DefinitionCatalog,

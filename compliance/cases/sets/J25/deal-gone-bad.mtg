@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.deal-gone-bad";
+case = "Deal Gone Bad gives the target creature minus three minus three and mills exactly three cards of the target player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Deal Gone Bad"];
+covers = ["613.4c", "611.2a", "701.17a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e9ede348-f1dc-45ba-9e31-3129ccc182d1" as $card { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $victim { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $deep;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $m3;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $m2;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $m1;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$victim]; target_group 2 = [B]; };
+}

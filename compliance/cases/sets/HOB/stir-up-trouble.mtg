@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOB.stir-up-trouble";
+case = "Stir Up Trouble is paid with a sacrificed artifact, a sacrificed creature and four generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Stir Up Trouble"];
+covers = ["601.2b", "601.2f", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "dda607bd-f419-4b7f-b052-a5ce6ce22bfe" as $first { owner = A; zone = hand; }
+  card oracle "dda607bd-f419-4b7f-b052-a5ce6ce22bfe" as $second { owner = A; zone = hand; }
+  card oracle "dda607bd-f419-4b7f-b052-a5ce6ce22bfe" as $third { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $t1 choosing { sacrifice = $bauble; };
+  A cast $second targeting $t2 choosing { sacrifice = $fodder; };
+  A cast $third targeting $t3;
+}

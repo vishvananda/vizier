@@ -1,0 +1,13 @@
+legal;
+B.counter["poison"] = 1;
+B.life = 19;
+A.life = 19;
+$card.zone = battlefield;
+$card.damage = 0;
+$card.power = 1;
+$card.toughness = 1;
+$card.card_types = ["Artifact", "Creature", "Land"];
+$card.subtypes = ["Phyrexian", "Blinkmoth"];
+$card.tapped = true;
+$second.tapped = true;
+$fault.zone = A.graveyard;

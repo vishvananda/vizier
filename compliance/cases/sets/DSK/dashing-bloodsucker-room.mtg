@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSK.dashing-bloodsucker-room";
+case = "An entering Glimmer enchantment token and then fully unlocking the Room each give Dashing Bloodsucker two power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Dashing Bloodsucker"];
+covers = ["603.2", "709.5", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "211dca11-b633-4deb-9d51-210fd3843995" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f7574379-d10e-4bbf-b0b1-13feee753d8b" as $room { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $room ability printed 2;
+  A activate $room ability printed 4;
+  A choose for $room choice 0 = ordered [1, 2];
+  A choose for $room choice 0 = [];
+  A attack [$card] at B;
+}

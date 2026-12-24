@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.OTJ.iron-fist-pulverizer-third";
+case = "The first and third spell of a turn do not trigger the Pulverizer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Iron-Fist Pulverizer"];
+covers = ["603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "e5cea282-9e61-47da-8c5d-f5fca6a508a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o2 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a; }
+}
+
+actions {
+  A cast $o1;
+  A cast $o2;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $a;
+  A pass priority; B pass priority;
+  A cast $o3;
+}

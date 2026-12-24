@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DIS.momir-vig-simic-visionary";
+case = "A blue creature spell leaves a land on top; a green creature spell searches a creature to the top, and the next blue one puts it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Momir Vig, Simic Visionary"];
+covers = ["603.2", "603.5", "701.20a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = {};
+  card oracle "6202d1cf-5359-4783-846d-7f35460e42b4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $blue1 { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $blue2 { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $green { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $found; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $filler; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $blue1;
+  A cast $green;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+  A pass priority;
+  B pass priority;
+  A cast $blue2;
+}

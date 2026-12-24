@@ -5,8 +5,14 @@
   "collector_numbers": [
     "313"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.C14.tectonic-edge",
+    "set.C14.tectonic-edge-three"
+  ]
 }

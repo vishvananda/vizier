@@ -67,6 +67,52 @@ fn decode_resolution_selection(
             )),
             tag => Err(unknown("resolution selection creator", tag)),
         })?,
+        // Only the payment tags that carry a predicate fill this.
+        object: None,
+    })
+}
+
+pub(super) fn encode_selection_predicate(
+    encoder: &mut Encoder,
+    object: &crate::SelectionPredicateDefinition,
+) -> Result<(), ArtifactError> {
+    vizier_content_codec::encode_predicate(encoder, &object.predicate)?;
+    encoder.len(object.inputs.len())?;
+    for input in &object.inputs {
+        match input {
+            crate::TargetPredicateInput::Source => encoder.u8(3),
+            crate::TargetPredicateInput::Controller => encoder.u8(1),
+            crate::TargetPredicateInput::Subtype(subtype) => {
+                encoder.u8(2);
+                encode_id(encoder, *subtype);
+            }
+            // A selection is made while its ability resolves.
+            crate::TargetPredicateInput::ChosenX
+            | crate::TargetPredicateInput::Counted { .. }
+            | crate::TargetPredicateInput::EventPlayer
+            | crate::TargetPredicateInput::SourceSuccessor
+            | crate::TargetPredicateInput::DefendingPlayer
+            | crate::TargetPredicateInput::ActivePlayer
+            | crate::TargetPredicateInput::EventObject(_)
+            | crate::TargetPredicateInput::EventAmount => {
+                return Err(ArtifactError::InvalidReference);
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn decode_selection_predicate(
+    decoder: &mut Decoder<'_>,
+) -> Result<crate::SelectionPredicateDefinition, ArtifactError> {
+    Ok(crate::SelectionPredicateDefinition {
+        predicate: vizier_content_codec::decode_predicate(decoder)?,
+        inputs: decoder.vec(|decoder| match decoder.u8()? {
+            1 => Ok(crate::TargetPredicateInput::Controller),
+            3 => Ok(crate::TargetPredicateInput::Source),
+            2 => Ok(crate::TargetPredicateInput::Subtype(decode_id(decoder)?)),
+            tag => Err(unknown("resolution selection predicate input", tag)),
+        })?,
     })
 }
 

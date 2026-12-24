@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CMM.skittering-cicada-flash";
+case = "Cicada flashes in on the other turn and grows only for its controller's colorless spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Skittering Cicada"];
+covers = ["702.8a", "601.3b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {red: 1, colorless: 4};
+  mana B = {colorless: 3};
+  card oracle "ac141679-6ada-49a8-b225-d1a20c3838db" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $theirs { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $card;
+  B pass priority;
+  A cast $shock targeting $crab;
+  B pass priority;
+  A cast $ring;
+}

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "230"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block",
+    "foundation.token_block_only_flying.air"
+  ],
+  "set_cases": [
+    "set.EOE.station-monitor",
+    "set.EOE.station-monitor-flying",
+    "set.EOE.station-monitor-flying-legal",
+    "set.EOE.station-monitor-ground",
+    "set.EOE.station-monitor-ground-legal"
+  ]
 }

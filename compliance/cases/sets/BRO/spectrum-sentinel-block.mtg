@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BRO.spectrum-sentinel-block";
+case = "Spectrum Sentinel blocks a multicolored creature and takes no damage from it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Spectrum Sentinel"];
+covers = ["702.16e", "509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7c13d0ad-1235-41f7-8f9a-f39d7c544b74" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "814a30dc-14e4-45cb-9320-b043e686b8ba" as $outlander { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$outlander] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $outlander];
+}

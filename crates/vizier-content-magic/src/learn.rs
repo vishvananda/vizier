@@ -1,7 +1,7 @@
 //! Canonical CR 701.48 program: Lesson, discard to draw, or neither.
 use vizier_rules::{
-    ActionKind, Capability, DecisionKind, Operation, Program, ProgramKind, Register, SelectorKind,
-    ValueType,
+    Capability, DecisionKind, ObjectPredicate, Operation, Program, ProgramKind, Register,
+    SelectorKind, ValueType,
 };
 
 #[must_use]
@@ -60,6 +60,8 @@ pub fn learn_program_with_controller_at(
     );
     let lesson = Register::new(register_offset.checked_add(2)?, ValueType::Bool);
     let rummage = Register::new(register_offset.checked_add(3)?, ValueType::Bool);
+    // Above the registers of the discard branch and of a prefix.
+    let subtype = Register::new(register_offset.checked_add(11)?, ValueType::Subtype);
     let mut discard = crate::discard_followup_program(1, kind)?;
     // The nested program shares only its controller parameter. Keep registers
     // disjoint from the two answers retained by the enclosing Learn program.
@@ -77,7 +79,7 @@ pub fn learn_program_with_controller_at(
         maximum: 1,
     };
     let mut capabilities = discard.required_capabilities;
-    capabilities.insert(Capability::CoreAction(ActionKind::LearnLesson));
+    capabilities.insert(Capability::PlayerDecision);
     let mut program = Program {
         version: vizier_rules::IR_VERSION,
         continuation_version: vizier_rules::CONTINUATION_VERSION,
@@ -95,12 +97,23 @@ pub fn learn_program_with_controller_at(
             choose(lesson, 1),
             Operation::If {
                 condition: lesson,
-                then_operations: vec![Operation::ApplyAction {
-                    kind: ActionKind::LearnLesson,
-                    inputs: vec![player],
-                    continuation_slot: Some(2),
-                    item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
-                }],
+                // The Lesson is one card from outside the game with that
+                // subtype (rule 701.48a).
+                then_operations: vec![
+                    Operation::ConstSubtype {
+                        out: subtype,
+                        value: "Lesson".to_owned(),
+                    },
+                    Operation::ChooseOutsideCard {
+                        player,
+                        predicate: ObjectPredicate::Subtype(0),
+                        inputs: vec![subtype],
+                        also: None,
+                        top_of_library: false,
+                        reveal: true,
+                        continuation_slot: 2,
+                    },
+                ],
                 else_operations: vec![
                     choose(rummage, 3),
                     Operation::If {

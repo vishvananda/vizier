@@ -1,5 +1,5 @@
-use crate::{AbilityAst, EffectSpec, StaticControllerScope, StaticObjectRelation};
 use crate::{ReminderPolicy, RulesTextRenderer};
+use crate::{StaticControllerScope, StaticObjectRelation};
 
 pub(super) fn assert_other_subtype_lord_compiles_each_plain_modifier() {
     assert_tribal_plural_subjects_round_trip();
@@ -9,8 +9,8 @@ pub(super) fn assert_other_subtype_lord_compiles_each_plain_modifier() {
         crate::compile_json_line(source, &ruleset).expect("plain subtype lord modifiers compile");
 
     assert_eq!(compiled.abilities.len(), 2);
-    assert_subtype_modifier(&compiled.abilities[0].ast, "Bird");
-    assert_subtype_modifier(&compiled.abilities[1].ast, "Soldier");
+    assert_subtype_modifier(&compiled.abilities[0], "Bird");
+    assert_subtype_modifier(&compiled.abilities[1], "Soldier");
 
     let linked =
         crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled)).expect("lord ruleset");
@@ -23,21 +23,22 @@ pub(super) fn assert_other_subtype_lord_compiles_each_plain_modifier() {
     );
 }
 
-fn assert_subtype_modifier(ast: &AbilityAst, expected_subtype: &str) {
-    let AbilityAst::StaticEffects { effects, .. } = ast else {
-        panic!("expected a static effect ability, got {ast:#?}");
-    };
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::StaticPowerToughness {
+fn assert_subtype_modifier(ability: &crate::CompiledAbility, expected_subtype: &str) {
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(selector.subtypes, [expected_subtype]);
+    assert_eq!(selector.controller, StaticControllerScope::Any);
+    assert_eq!(
+        selector.object_relation,
+        StaticObjectRelation::OtherThanSource
+    );
+    assert_eq!(
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::ModifyPowerToughness {
             power: 1,
             toughness: 1,
-            selector,
-            keyword: None,
-        }] if selector.subtypes == [expected_subtype]
-            && selector.controller == StaticControllerScope::Any
-            && selector.object_relation == StaticObjectRelation::OtherThanSource
-    ));
+            keyword: None
+        })
+    );
 }
 
 fn assert_tribal_plural_subjects_round_trip() {

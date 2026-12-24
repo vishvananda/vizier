@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ISD.urgent-exorcism";
+case = "Urgent Exorcism destroys a Spirit that is no enchantment and an enchantment that is no Spirit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ISD", "Urgent Exorcism"];
+covers = ["115.1a", "205.3m", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2f87ebc6-68b0-4121-bfaf-b412b077d75b" as $card { owner = A; zone = hand; }
+  card oracle "2f87ebc6-68b0-4121-bfaf-b412b077d75b" as $card2 { owner = A; zone = hand; }
+  card oracle "575d08b2-3150-47d2-8f83-e8bb1f184c0f" as $spirit { owner = B; controller = B; zone = battlefield; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting $spirit;
+  A cast $card2 targeting $anthem;
+}

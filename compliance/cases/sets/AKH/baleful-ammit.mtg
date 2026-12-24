@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AKH.baleful-ammit";
+case = "One Ammit puts one -1/-1 counter on a creature of its controller when it enters, and another gains life with its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Baleful Ammit"];
+covers = ["603.6a", "122.1a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1cfa9f7d-ef1f-4907-aeb1-15c0df33fccc" as $card { owner = A; zone = hand; }
+  card oracle "1cfa9f7d-ef1f-4907-aeb1-15c0df33fccc" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A attack [$attacker] at B;
+}

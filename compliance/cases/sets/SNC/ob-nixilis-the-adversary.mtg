@@ -34,6 +34,7 @@ actions {
   A cast $second choosing { mode_group 1 = [mode 1]; };
   A activate $second ability printed 2 hold;
   A pass priority; B pass priority;
+  B choose for $second choice 0 = true;
   B choose for $second choice 0 = [$draw7];
   A cast "Hero's Downfall" as $remove_devil targeting $devil hold;
   A pass priority; B pass priority;
@@ -43,5 +44,5 @@ actions {
   A cast $third choosing { mode_group 1 = [mode 1]; };
   A activate $third ability printed 2 hold;
   A pass priority; B pass priority;
-  B choose for $third choice 0 = [];
+  B choose for $third choice 0 = false;
 }

@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "compiler_hash": "f2b3a76c13e0a2468436cc96d5c9e43e9e80da10c97f9fc20b7b30b3ec0e71b1",
+  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
   "format_versions": {
     "audit_report": 3,
-    "cardpack_artifact": 101,
+    "cardpack_artifact": 108,
     "evidence_manifest": 1
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 117,
-    "unsupported": 53
+    "parsed": 166,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -29,19 +29,9 @@
     {
       "name": "Balance of Power",
       "oracle_id": "c57ee68e-6832-4d4c-b710-fc03a2c10a9c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Barbarian General",
@@ -67,19 +57,9 @@
     {
       "name": "Borrowing 100,000 Arrows",
       "oracle_id": "a3f10772-d055-419d-a535-4f094eaf437c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Borrowing the East Wind",
@@ -112,36 +92,16 @@
     {
       "name": "Burning of Xinye",
       "oracle_id": "3a3cec13-4766-40d2-88e0-41bcdd5249e9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cao Cao, Lord of Wei",
       "oracle_id": "81a98b14-e827-4241-a401-64890def51af",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cao Ren, Wei Commander",
@@ -167,53 +127,23 @@
     {
       "name": "Coercion",
       "oracle_id": "68413337-ddb9-46f8-8c8e-f3d2d672c652",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Control of the Court",
       "oracle_id": "755034b1-1859-4f18-9394-c0e1914a5b83",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Corrupt Court Official",
       "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Corrupt Eunuchs",
@@ -239,19 +169,9 @@
     {
       "name": "Cunning Advisor",
       "oracle_id": "b80b6dd3-320b-4304-8073-f74c54e9a8fe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Deception",
@@ -277,36 +197,16 @@
     {
       "name": "Diaochan, Artful Beauty",
       "oracle_id": "bf20bc37-3205-45af-a3be-05d6835c0d87",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dong Zhou, the Tyrant",
       "oracle_id": "a1da64bc-8cff-4c89-9b9c-db0ddff5abc4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Eightfold Maze",
@@ -318,53 +218,36 @@
     {
       "name": "Empty City Ruse",
       "oracle_id": "b0391ea4-e37d-48c9-91df-79aefe376bcc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Eunuchs' Intrigues",
       "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Exhaustion",
       "oracle_id": "0e7b9caf-8285-4386-98bc-9a809827f447",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Extinguish",
@@ -404,36 +287,16 @@
     {
       "name": "Fire Bowman",
       "oracle_id": "3f23d7d3-28c6-4388-afb5-8f101b973083",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Flanking Troops",
       "oracle_id": "47bbb630-2bf7-47a2-93bb-266e491803c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Forced Retreat",
@@ -466,19 +329,9 @@
     {
       "name": "Guan Yu's 1,000-Li March",
       "oracle_id": "a1b87d5d-9493-4001-8c7e-553f40de61ea",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Guan Yu, Sainted Warrior",
@@ -488,9 +341,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -500,36 +362,16 @@
     {
       "name": "Heavy Fog",
       "oracle_id": "a2006755-8812-4aad-8567-e8df6e8923da",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hua Tuo, Honored Physician",
       "oracle_id": "00284955-0a1b-4939-9567-a7d34cbcee51",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Huang Zhong, Shu General",
@@ -541,70 +383,30 @@
     {
       "name": "Hunting Cheetah",
       "oracle_id": "057e1cfc-d528-49e1-a386-9fb1edc1d135",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Imperial Edict",
       "oracle_id": "ac2b3adb-45bb-4f56-9d52-e08771164b35",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Imperial Recruiter",
       "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Imperial Seal",
       "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Independent Troops",
@@ -623,19 +425,9 @@
     {
       "name": "Kongming's Contraptions",
       "oracle_id": "c3327ffe-f47f-4f5b-b929-a7706ef4932d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kongming, \"Sleeping Dragon\"",
@@ -647,19 +439,9 @@
     {
       "name": "Lady Sun",
       "oracle_id": "dcc363a7-652d-4d2b-9081-3e5735120f21",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lady Zhurong, Warrior Queen",
@@ -671,19 +453,9 @@
     {
       "name": "Liu Bei, Lord of Shu",
       "oracle_id": "f46416cc-0c3d-4d90-bdcb-910c5d4a2014",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lone Wolf",
@@ -695,19 +467,9 @@
     {
       "name": "Loyal Retainers",
       "oracle_id": "55b88d43-ec45-4435-a316-1c8aee249ff0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lu Bu, Master-at-Arms",
@@ -726,70 +488,30 @@
     {
       "name": "Lu Su, Wu Advisor",
       "oracle_id": "59238ba1-fde4-4e43-9f24-b24125e59de0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lu Xun, Scholar General",
       "oracle_id": "ea658352-abef-4201-b20c-f5c5809d1d3e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ma Chao, Western Warrior",
       "oracle_id": "023e26d8-b67d-43dd-89b1-8905b1183094",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Marshaling the Troops",
       "oracle_id": "f82c628c-c01a-4a1c-af9a-e296ba50f12f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Meng Huo's Horde",
@@ -808,19 +530,9 @@
     {
       "name": "Misfortune's Gain",
       "oracle_id": "01b778d7-0965-48ab-a81f-e29f8a233d07",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mountain",
@@ -846,36 +558,16 @@
     {
       "name": "Overwhelming Forces",
       "oracle_id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Pang Tong, \"Young Phoenix\"",
       "oracle_id": "6d9dc632-414e-480c-85ef-c2b98a6460ad",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Peach Garden Oath",
@@ -936,19 +628,9 @@
     {
       "name": "Relentless Assault",
       "oracle_id": "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Renegade Troops",
@@ -974,19 +656,9 @@
     {
       "name": "Riding the Dilu Horse",
       "oracle_id": "b7162f90-8430-4c1d-9f9a-a912bf1e9f50",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rockslide Ambush",
@@ -1040,19 +712,9 @@
     {
       "name": "Shu Farmer",
       "oracle_id": "0d059577-0790-4033-b719-a74b6a62262e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shu Foot Soldiers",
@@ -1127,36 +789,16 @@
     {
       "name": "Stolen Grain",
       "oracle_id": "dc17836d-8edf-44bd-a9ee-346d6af25dbf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stone Catapult",
       "oracle_id": "c3ead850-3f22-4edb-ac96-40abbdf27905",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Stone Rain",
@@ -1182,19 +824,9 @@
     {
       "name": "Sun Ce, Young Conquerer",
       "oracle_id": "93b0185c-b86f-4137-bc6d-96212eee1708",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sun Quan, Lord of Wu",
@@ -1227,19 +859,9 @@
     {
       "name": "Taunting Challenge",
       "oracle_id": "50c52320-9f84-4655-a91a-e09b71f9025c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Three Visits",
@@ -1294,16 +916,19 @@
       "name": "Warrior's Oath",
       "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1324,19 +949,9 @@
     {
       "name": "Wei Assassins",
       "oracle_id": "e87dd341-416c-4e93-8eb4-1519ecd2674c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wei Elite Companions",
@@ -1355,19 +970,9 @@
     {
       "name": "Wei Night Raiders",
       "oracle_id": "d24ee48a-86a9-4a72-9311-79b6ea3f41f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wei Scout",
@@ -1428,19 +1033,9 @@
     {
       "name": "Wu Longbowman",
       "oracle_id": "68fc55b9-55cc-4caf-a052-b44ddc0b346f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wu Scout",
@@ -1452,19 +1047,9 @@
     {
       "name": "Wu Spy",
       "oracle_id": "4b681770-eea3-459c-ad5b-138834213f8c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wu Warship",
@@ -1476,36 +1061,16 @@
     {
       "name": "Xiahou Dun, the One-Eyed",
       "oracle_id": "9602f262-62cb-4c1e-91b6-d94780e571cf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Xun Yu, Wei Advisor",
       "oracle_id": "fb5fea4a-1b04-45c6-a207-e2e8493ea968",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Yellow Scarves Cavalry",
@@ -1538,36 +1103,16 @@
     {
       "name": "Yuan Shao's Infantry",
       "oracle_id": "8ad91015-db7f-43ea-97c9-bf2bf5656858",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Yuan Shao, the Indecisive",
       "oracle_id": "2fc5fffa-2eb1-4a3c-af47-3ff8c7df608d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zhang Fei, Fierce Warrior",
@@ -1586,19 +1131,9 @@
     {
       "name": "Zhang Liao, Hero of Hefei",
       "oracle_id": "244541f6-cbfc-4e89-9156-64e412f745a7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zhao Zilong, Tiger General",
@@ -1617,19 +1152,9 @@
     {
       "name": "Zhuge Jin, Wu Strategist",
       "oracle_id": "ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
-          "semantic_fragments": [
-            "ability:unsupported_syntax"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zodiac Dog",
@@ -1646,9 +1171,18 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "unsupported oracle ast operands",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
           "semantic_fragments": [
-            "ability:unsupported_syntax"
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1737,721 +1271,139 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "unsupported oracle ast operands",
+      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated",
+        "action:create-token"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 53,
-      "complete_unlock_count": 53,
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 58295,
+      "score": 1095,
       "blocked_cards": [
-        {
-          "name": "Balance of Power",
-          "oracle_id": "c57ee68e-6832-4d4c-b710-fc03a2c10a9c"
-        },
-        {
-          "name": "Borrowing 100,000 Arrows",
-          "oracle_id": "a3f10772-d055-419d-a535-4f094eaf437c"
-        },
-        {
-          "name": "Burning of Xinye",
-          "oracle_id": "3a3cec13-4766-40d2-88e0-41bcdd5249e9"
-        },
-        {
-          "name": "Cao Cao, Lord of Wei",
-          "oracle_id": "81a98b14-e827-4241-a401-64890def51af"
-        },
-        {
-          "name": "Coercion",
-          "oracle_id": "68413337-ddb9-46f8-8c8e-f3d2d672c652"
-        },
-        {
-          "name": "Control of the Court",
-          "oracle_id": "755034b1-1859-4f18-9394-c0e1914a5b83"
-        },
-        {
-          "name": "Corrupt Court Official",
-          "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae"
-        },
-        {
-          "name": "Cunning Advisor",
-          "oracle_id": "b80b6dd3-320b-4304-8073-f74c54e9a8fe"
-        },
-        {
-          "name": "Diaochan, Artful Beauty",
-          "oracle_id": "bf20bc37-3205-45af-a3be-05d6835c0d87"
-        },
-        {
-          "name": "Dong Zhou, the Tyrant",
-          "oracle_id": "a1da64bc-8cff-4c89-9b9c-db0ddff5abc4"
-        },
-        {
-          "name": "Empty City Ruse",
-          "oracle_id": "b0391ea4-e37d-48c9-91df-79aefe376bcc"
-        },
         {
           "name": "Eunuchs' Intrigues",
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b"
-        },
-        {
-          "name": "Exhaustion",
-          "oracle_id": "0e7b9caf-8285-4386-98bc-9a809827f447"
-        },
-        {
-          "name": "Fire Bowman",
-          "oracle_id": "3f23d7d3-28c6-4388-afb5-8f101b973083"
-        },
-        {
-          "name": "Flanking Troops",
-          "oracle_id": "47bbb630-2bf7-47a2-93bb-266e491803c3"
-        },
-        {
-          "name": "Guan Yu's 1,000-Li March",
-          "oracle_id": "a1b87d5d-9493-4001-8c7e-553f40de61ea"
-        },
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
-        },
-        {
-          "name": "Heavy Fog",
-          "oracle_id": "a2006755-8812-4aad-8567-e8df6e8923da"
-        },
-        {
-          "name": "Hua Tuo, Honored Physician",
-          "oracle_id": "00284955-0a1b-4939-9567-a7d34cbcee51"
-        },
-        {
-          "name": "Hunting Cheetah",
-          "oracle_id": "057e1cfc-d528-49e1-a386-9fb1edc1d135"
-        },
-        {
-          "name": "Imperial Edict",
-          "oracle_id": "ac2b3adb-45bb-4f56-9d52-e08771164b35"
-        },
-        {
-          "name": "Imperial Recruiter",
-          "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f"
-        },
-        {
-          "name": "Imperial Seal",
-          "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3"
-        },
-        {
-          "name": "Kongming's Contraptions",
-          "oracle_id": "c3327ffe-f47f-4f5b-b929-a7706ef4932d"
-        },
-        {
-          "name": "Lady Sun",
-          "oracle_id": "dcc363a7-652d-4d2b-9081-3e5735120f21"
-        },
-        {
-          "name": "Liu Bei, Lord of Shu",
-          "oracle_id": "f46416cc-0c3d-4d90-bdcb-910c5d4a2014"
-        },
-        {
-          "name": "Loyal Retainers",
-          "oracle_id": "55b88d43-ec45-4435-a316-1c8aee249ff0"
-        },
-        {
-          "name": "Lu Su, Wu Advisor",
-          "oracle_id": "59238ba1-fde4-4e43-9f24-b24125e59de0"
-        },
-        {
-          "name": "Lu Xun, Scholar General",
-          "oracle_id": "ea658352-abef-4201-b20c-f5c5809d1d3e"
-        },
-        {
-          "name": "Ma Chao, Western Warrior",
-          "oracle_id": "023e26d8-b67d-43dd-89b1-8905b1183094"
-        },
-        {
-          "name": "Marshaling the Troops",
-          "oracle_id": "f82c628c-c01a-4a1c-af9a-e296ba50f12f"
-        },
-        {
-          "name": "Misfortune's Gain",
-          "oracle_id": "01b778d7-0965-48ab-a81f-e29f8a233d07"
-        },
-        {
-          "name": "Overwhelming Forces",
-          "oracle_id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185"
-        },
-        {
-          "name": "Pang Tong, \"Young Phoenix\"",
-          "oracle_id": "6d9dc632-414e-480c-85ef-c2b98a6460ad"
-        },
-        {
-          "name": "Relentless Assault",
-          "oracle_id": "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc"
-        },
-        {
-          "name": "Riding the Dilu Horse",
-          "oracle_id": "b7162f90-8430-4c1d-9f9a-a912bf1e9f50"
-        },
-        {
-          "name": "Shu Farmer",
-          "oracle_id": "0d059577-0790-4033-b719-a74b6a62262e"
-        },
-        {
-          "name": "Stolen Grain",
-          "oracle_id": "dc17836d-8edf-44bd-a9ee-346d6af25dbf"
-        },
-        {
-          "name": "Stone Catapult",
-          "oracle_id": "c3ead850-3f22-4edb-ac96-40abbdf27905"
-        },
-        {
-          "name": "Sun Ce, Young Conquerer",
-          "oracle_id": "93b0185c-b86f-4137-bc6d-96212eee1708"
-        },
-        {
-          "name": "Taunting Challenge",
-          "oracle_id": "50c52320-9f84-4655-a91a-e09b71f9025c"
-        },
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
-        },
-        {
-          "name": "Wei Assassins",
-          "oracle_id": "e87dd341-416c-4e93-8eb4-1519ecd2674c"
-        },
-        {
-          "name": "Wei Night Raiders",
-          "oracle_id": "d24ee48a-86a9-4a72-9311-79b6ea3f41f2"
-        },
-        {
-          "name": "Wu Longbowman",
-          "oracle_id": "68fc55b9-55cc-4caf-a052-b44ddc0b346f"
-        },
-        {
-          "name": "Wu Spy",
-          "oracle_id": "4b681770-eea3-459c-ad5b-138834213f8c"
-        },
-        {
-          "name": "Xiahou Dun, the One-Eyed",
-          "oracle_id": "9602f262-62cb-4c1e-91b6-d94780e571cf"
-        },
-        {
-          "name": "Xun Yu, Wei Advisor",
-          "oracle_id": "fb5fea4a-1b04-45c6-a207-e2e8493ea968"
-        },
-        {
-          "name": "Yuan Shao's Infantry",
-          "oracle_id": "8ad91015-db7f-43ea-97c9-bf2bf5656858"
-        },
-        {
-          "name": "Yuan Shao, the Indecisive",
-          "oracle_id": "2fc5fffa-2eb1-4a3c-af47-3ff8c7df608d"
-        },
-        {
-          "name": "Zhang Liao, Hero of Hefei",
-          "oracle_id": "244541f6-cbfc-4e89-9156-64e412f745a7"
-        },
-        {
-          "name": "Zhuge Jin, Wu Strategist",
-          "oracle_id": "ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf"
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Balance of Power",
-          "oracle_id": "c57ee68e-6832-4d4c-b710-fc03a2c10a9c"
-        },
-        {
-          "name": "Borrowing 100,000 Arrows",
-          "oracle_id": "a3f10772-d055-419d-a535-4f094eaf437c"
-        },
-        {
-          "name": "Burning of Xinye",
-          "oracle_id": "3a3cec13-4766-40d2-88e0-41bcdd5249e9"
-        },
-        {
-          "name": "Cao Cao, Lord of Wei",
-          "oracle_id": "81a98b14-e827-4241-a401-64890def51af"
-        },
-        {
-          "name": "Coercion",
-          "oracle_id": "68413337-ddb9-46f8-8c8e-f3d2d672c652"
-        },
-        {
-          "name": "Control of the Court",
-          "oracle_id": "755034b1-1859-4f18-9394-c0e1914a5b83"
-        },
-        {
-          "name": "Corrupt Court Official",
-          "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae"
-        },
-        {
-          "name": "Cunning Advisor",
-          "oracle_id": "b80b6dd3-320b-4304-8073-f74c54e9a8fe"
-        },
-        {
-          "name": "Diaochan, Artful Beauty",
-          "oracle_id": "bf20bc37-3205-45af-a3be-05d6835c0d87"
-        },
-        {
-          "name": "Dong Zhou, the Tyrant",
-          "oracle_id": "a1da64bc-8cff-4c89-9b9c-db0ddff5abc4"
-        },
-        {
-          "name": "Empty City Ruse",
-          "oracle_id": "b0391ea4-e37d-48c9-91df-79aefe376bcc"
-        },
-        {
           "name": "Eunuchs' Intrigues",
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b"
-        },
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
         {
-          "name": "Exhaustion",
-          "oracle_id": "0e7b9caf-8285-4386-98bc-9a809827f447"
-        },
+          "name": "Warrior's Oath",
+          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
+        }
+      ],
+      "unlocked_cards": [
         {
-          "name": "Fire Bowman",
-          "oracle_id": "3f23d7d3-28c6-4388-afb5-8f101b973083"
-        },
-        {
-          "name": "Flanking Troops",
-          "oracle_id": "47bbb630-2bf7-47a2-93bb-266e491803c3"
-        },
-        {
-          "name": "Guan Yu's 1,000-Li March",
-          "oracle_id": "a1b87d5d-9493-4001-8c7e-553f40de61ea"
-        },
+          "name": "Warrior's Oath",
+          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
         {
           "name": "Guan Yu, Sainted Warrior",
           "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
         },
         {
-          "name": "Heavy Fog",
-          "oracle_id": "a2006755-8812-4aad-8567-e8df6e8923da"
-        },
+          "name": "Zodiac Dragon",
+          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 195,
+      "blocked_cards": [
         {
-          "name": "Hua Tuo, Honored Physician",
-          "oracle_id": "00284955-0a1b-4939-9567-a7d34cbcee51"
-        },
-        {
-          "name": "Hunting Cheetah",
-          "oracle_id": "057e1cfc-d528-49e1-a386-9fb1edc1d135"
-        },
-        {
-          "name": "Imperial Edict",
-          "oracle_id": "ac2b3adb-45bb-4f56-9d52-e08771164b35"
-        },
-        {
-          "name": "Imperial Recruiter",
-          "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f"
-        },
-        {
-          "name": "Imperial Seal",
-          "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3"
-        },
-        {
-          "name": "Kongming's Contraptions",
-          "oracle_id": "c3327ffe-f47f-4f5b-b929-a7706ef4932d"
-        },
-        {
-          "name": "Lady Sun",
-          "oracle_id": "dcc363a7-652d-4d2b-9081-3e5735120f21"
-        },
-        {
-          "name": "Liu Bei, Lord of Shu",
-          "oracle_id": "f46416cc-0c3d-4d90-bdcb-910c5d4a2014"
-        },
-        {
-          "name": "Loyal Retainers",
-          "oracle_id": "55b88d43-ec45-4435-a316-1c8aee249ff0"
-        },
-        {
-          "name": "Lu Su, Wu Advisor",
-          "oracle_id": "59238ba1-fde4-4e43-9f24-b24125e59de0"
-        },
-        {
-          "name": "Lu Xun, Scholar General",
-          "oracle_id": "ea658352-abef-4201-b20c-f5c5809d1d3e"
-        },
-        {
-          "name": "Ma Chao, Western Warrior",
-          "oracle_id": "023e26d8-b67d-43dd-89b1-8905b1183094"
-        },
-        {
-          "name": "Marshaling the Troops",
-          "oracle_id": "f82c628c-c01a-4a1c-af9a-e296ba50f12f"
-        },
-        {
-          "name": "Misfortune's Gain",
-          "oracle_id": "01b778d7-0965-48ab-a81f-e29f8a233d07"
-        },
-        {
-          "name": "Overwhelming Forces",
-          "oracle_id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185"
-        },
-        {
-          "name": "Pang Tong, \"Young Phoenix\"",
-          "oracle_id": "6d9dc632-414e-480c-85ef-c2b98a6460ad"
-        },
-        {
-          "name": "Relentless Assault",
-          "oracle_id": "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc"
-        },
-        {
-          "name": "Riding the Dilu Horse",
-          "oracle_id": "b7162f90-8430-4c1d-9f9a-a912bf1e9f50"
-        },
-        {
-          "name": "Shu Farmer",
-          "oracle_id": "0d059577-0790-4033-b719-a74b6a62262e"
-        },
-        {
-          "name": "Stolen Grain",
-          "oracle_id": "dc17836d-8edf-44bd-a9ee-346d6af25dbf"
-        },
-        {
-          "name": "Stone Catapult",
-          "oracle_id": "c3ead850-3f22-4edb-ac96-40abbdf27905"
-        },
-        {
-          "name": "Sun Ce, Young Conquerer",
-          "oracle_id": "93b0185c-b86f-4137-bc6d-96212eee1708"
-        },
-        {
-          "name": "Taunting Challenge",
-          "oracle_id": "50c52320-9f84-4655-a91a-e09b71f9025c"
-        },
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
-        },
-        {
-          "name": "Wei Assassins",
-          "oracle_id": "e87dd341-416c-4e93-8eb4-1519ecd2674c"
-        },
-        {
-          "name": "Wei Night Raiders",
-          "oracle_id": "d24ee48a-86a9-4a72-9311-79b6ea3f41f2"
-        },
-        {
-          "name": "Wu Longbowman",
-          "oracle_id": "68fc55b9-55cc-4caf-a052-b44ddc0b346f"
-        },
-        {
-          "name": "Wu Spy",
-          "oracle_id": "4b681770-eea3-459c-ad5b-138834213f8c"
-        },
-        {
-          "name": "Xiahou Dun, the One-Eyed",
-          "oracle_id": "9602f262-62cb-4c1e-91b6-d94780e571cf"
-        },
-        {
-          "name": "Xun Yu, Wei Advisor",
-          "oracle_id": "fb5fea4a-1b04-45c6-a207-e2e8493ea968"
-        },
-        {
-          "name": "Yuan Shao's Infantry",
-          "oracle_id": "8ad91015-db7f-43ea-97c9-bf2bf5656858"
-        },
-        {
-          "name": "Yuan Shao, the Indecisive",
-          "oracle_id": "2fc5fffa-2eb1-4a3c-af47-3ff8c7df608d"
-        },
-        {
-          "name": "Zhang Liao, Hero of Hefei",
-          "oracle_id": "244541f6-cbfc-4e89-9156-64e412f745a7"
-        },
-        {
-          "name": "Zhuge Jin, Wu Strategist",
-          "oracle_id": "ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf"
+          "name": "Guan Yu, Sainted Warrior",
+          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
         },
         {
           "name": "Zodiac Dragon",
           "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
         }
-      ]
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:unsupported_syntax"
+        "ability:activated"
       ],
       "ability_clauses": [
-        "unsupported oracle ast operands"
+        "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
+        "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 53,
-      "complete_unlock_count": 53,
-      "score": 58301,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "Balance of Power",
-          "oracle_id": "c57ee68e-6832-4d4c-b710-fc03a2c10a9c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Borrowing 100,000 Arrows",
-          "oracle_id": "a3f10772-d055-419d-a535-4f094eaf437c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Burning of Xinye",
-          "oracle_id": "3a3cec13-4766-40d2-88e0-41bcdd5249e9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cao Cao, Lord of Wei",
-          "oracle_id": "81a98b14-e827-4241-a401-64890def51af",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Coercion",
-          "oracle_id": "68413337-ddb9-46f8-8c8e-f3d2d672c652",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Control of the Court",
-          "oracle_id": "755034b1-1859-4f18-9394-c0e1914a5b83",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Corrupt Court Official",
-          "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cunning Advisor",
-          "oracle_id": "b80b6dd3-320b-4304-8073-f74c54e9a8fe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Diaochan, Artful Beauty",
-          "oracle_id": "bf20bc37-3205-45af-a3be-05d6835c0d87",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dong Zhou, the Tyrant",
-          "oracle_id": "a1da64bc-8cff-4c89-9b9c-db0ddff5abc4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Empty City Ruse",
-          "oracle_id": "b0391ea4-e37d-48c9-91df-79aefe376bcc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Eunuchs' Intrigues",
-          "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Exhaustion",
-          "oracle_id": "0e7b9caf-8285-4386-98bc-9a809827f447",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Fire Bowman",
-          "oracle_id": "3f23d7d3-28c6-4388-afb5-8f101b973083",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Flanking Troops",
-          "oracle_id": "47bbb630-2bf7-47a2-93bb-266e491803c3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Guan Yu's 1,000-Li March",
-          "oracle_id": "a1b87d5d-9493-4001-8c7e-553f40de61ea",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Guan Yu, Sainted Warrior",
           "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Heavy Fog",
-          "oracle_id": "a2006755-8812-4aad-8567-e8df6e8923da",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hua Tuo, Honored Physician",
-          "oracle_id": "00284955-0a1b-4939-9567-a7d34cbcee51",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hunting Cheetah",
-          "oracle_id": "057e1cfc-d528-49e1-a386-9fb1edc1d135",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Imperial Edict",
-          "oracle_id": "ac2b3adb-45bb-4f56-9d52-e08771164b35",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Imperial Recruiter",
-          "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Imperial Seal",
-          "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kongming's Contraptions",
-          "oracle_id": "c3327ffe-f47f-4f5b-b929-a7706ef4932d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lady Sun",
-          "oracle_id": "dcc363a7-652d-4d2b-9081-3e5735120f21",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Liu Bei, Lord of Shu",
-          "oracle_id": "f46416cc-0c3d-4d90-bdcb-910c5d4a2014",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Loyal Retainers",
-          "oracle_id": "55b88d43-ec45-4435-a316-1c8aee249ff0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lu Su, Wu Advisor",
-          "oracle_id": "59238ba1-fde4-4e43-9f24-b24125e59de0",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lu Xun, Scholar General",
-          "oracle_id": "ea658352-abef-4201-b20c-f5c5809d1d3e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ma Chao, Western Warrior",
-          "oracle_id": "023e26d8-b67d-43dd-89b1-8905b1183094",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Marshaling the Troops",
-          "oracle_id": "f82c628c-c01a-4a1c-af9a-e296ba50f12f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Misfortune's Gain",
-          "oracle_id": "01b778d7-0965-48ab-a81f-e29f8a233d07",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Overwhelming Forces",
-          "oracle_id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pang Tong, \"Young Phoenix\"",
-          "oracle_id": "6d9dc632-414e-480c-85ef-c2b98a6460ad",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Relentless Assault",
-          "oracle_id": "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Riding the Dilu Horse",
-          "oracle_id": "b7162f90-8430-4c1d-9f9a-a912bf1e9f50",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Shu Farmer",
-          "oracle_id": "0d059577-0790-4033-b719-a74b6a62262e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stolen Grain",
-          "oracle_id": "dc17836d-8edf-44bd-a9ee-346d6af25dbf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Stone Catapult",
-          "oracle_id": "c3ead850-3f22-4edb-ac96-40abbdf27905",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sun Ce, Young Conquerer",
-          "oracle_id": "93b0185c-b86f-4137-bc6d-96212eee1708",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Taunting Challenge",
-          "oracle_id": "50c52320-9f84-4655-a91a-e09b71f9025c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wei Assassins",
-          "oracle_id": "e87dd341-416c-4e93-8eb4-1519ecd2674c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wei Night Raiders",
-          "oracle_id": "d24ee48a-86a9-4a72-9311-79b6ea3f41f2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wu Longbowman",
-          "oracle_id": "68fc55b9-55cc-4caf-a052-b44ddc0b346f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wu Spy",
-          "oracle_id": "4b681770-eea3-459c-ad5b-138834213f8c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Xiahou Dun, the One-Eyed",
-          "oracle_id": "9602f262-62cb-4c1e-91b6-d94780e571cf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Xun Yu, Wei Advisor",
-          "oracle_id": "fb5fea4a-1b04-45c6-a207-e2e8493ea968",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Yuan Shao's Infantry",
-          "oracle_id": "8ad91015-db7f-43ea-97c9-bf2bf5656858",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Yuan Shao, the Indecisive",
-          "oracle_id": "2fc5fffa-2eb1-4a3c-af47-3ff8c7df608d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zhang Liao, Hero of Hefei",
-          "oracle_id": "244541f6-cbfc-4e89-9156-64e412f745a7",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zhuge Jin, Wu Strategist",
-          "oracle_id": "ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf",
           "remaining_blocker_count": 0
         },
         {
@@ -2462,216 +1414,52 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Balance of Power",
-          "oracle_id": "c57ee68e-6832-4d4c-b710-fc03a2c10a9c"
+          "name": "Guan Yu, Sainted Warrior",
+          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
         },
         {
-          "name": "Borrowing 100,000 Arrows",
-          "oracle_id": "a3f10772-d055-419d-a535-4f094eaf437c"
+          "name": "Zodiac Dragon",
+          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Eunuchs' Intrigues",
+          "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b",
+          "remaining_blocker_count": 0
         },
         {
-          "name": "Burning of Xinye",
-          "oracle_id": "3a3cec13-4766-40d2-88e0-41bcdd5249e9"
-        },
-        {
-          "name": "Cao Cao, Lord of Wei",
-          "oracle_id": "81a98b14-e827-4241-a401-64890def51af"
-        },
-        {
-          "name": "Coercion",
-          "oracle_id": "68413337-ddb9-46f8-8c8e-f3d2d672c652"
-        },
-        {
-          "name": "Control of the Court",
-          "oracle_id": "755034b1-1859-4f18-9394-c0e1914a5b83"
-        },
-        {
-          "name": "Corrupt Court Official",
-          "oracle_id": "ec84201d-757f-4a7a-b3a2-85ccd5ee81ae"
-        },
-        {
-          "name": "Cunning Advisor",
-          "oracle_id": "b80b6dd3-320b-4304-8073-f74c54e9a8fe"
-        },
-        {
-          "name": "Diaochan, Artful Beauty",
-          "oracle_id": "bf20bc37-3205-45af-a3be-05d6835c0d87"
-        },
-        {
-          "name": "Dong Zhou, the Tyrant",
-          "oracle_id": "a1da64bc-8cff-4c89-9b9c-db0ddff5abc4"
-        },
-        {
-          "name": "Empty City Ruse",
-          "oracle_id": "b0391ea4-e37d-48c9-91df-79aefe376bcc"
-        },
+          "name": "Warrior's Oath",
+          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
         {
           "name": "Eunuchs' Intrigues",
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b"
         },
         {
-          "name": "Exhaustion",
-          "oracle_id": "0e7b9caf-8285-4386-98bc-9a809827f447"
-        },
-        {
-          "name": "Fire Bowman",
-          "oracle_id": "3f23d7d3-28c6-4388-afb5-8f101b973083"
-        },
-        {
-          "name": "Flanking Troops",
-          "oracle_id": "47bbb630-2bf7-47a2-93bb-266e491803c3"
-        },
-        {
-          "name": "Guan Yu's 1,000-Li March",
-          "oracle_id": "a1b87d5d-9493-4001-8c7e-553f40de61ea"
-        },
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
-        },
-        {
-          "name": "Heavy Fog",
-          "oracle_id": "a2006755-8812-4aad-8567-e8df6e8923da"
-        },
-        {
-          "name": "Hua Tuo, Honored Physician",
-          "oracle_id": "00284955-0a1b-4939-9567-a7d34cbcee51"
-        },
-        {
-          "name": "Hunting Cheetah",
-          "oracle_id": "057e1cfc-d528-49e1-a386-9fb1edc1d135"
-        },
-        {
-          "name": "Imperial Edict",
-          "oracle_id": "ac2b3adb-45bb-4f56-9d52-e08771164b35"
-        },
-        {
-          "name": "Imperial Recruiter",
-          "oracle_id": "4d6a1391-817a-4ddc-840d-886b138eeb3f"
-        },
-        {
-          "name": "Imperial Seal",
-          "oracle_id": "16cd0b90-f70c-4efa-b252-8de8784ef9a3"
-        },
-        {
-          "name": "Kongming's Contraptions",
-          "oracle_id": "c3327ffe-f47f-4f5b-b929-a7706ef4932d"
-        },
-        {
-          "name": "Lady Sun",
-          "oracle_id": "dcc363a7-652d-4d2b-9081-3e5735120f21"
-        },
-        {
-          "name": "Liu Bei, Lord of Shu",
-          "oracle_id": "f46416cc-0c3d-4d90-bdcb-910c5d4a2014"
-        },
-        {
-          "name": "Loyal Retainers",
-          "oracle_id": "55b88d43-ec45-4435-a316-1c8aee249ff0"
-        },
-        {
-          "name": "Lu Su, Wu Advisor",
-          "oracle_id": "59238ba1-fde4-4e43-9f24-b24125e59de0"
-        },
-        {
-          "name": "Lu Xun, Scholar General",
-          "oracle_id": "ea658352-abef-4201-b20c-f5c5809d1d3e"
-        },
-        {
-          "name": "Ma Chao, Western Warrior",
-          "oracle_id": "023e26d8-b67d-43dd-89b1-8905b1183094"
-        },
-        {
-          "name": "Marshaling the Troops",
-          "oracle_id": "f82c628c-c01a-4a1c-af9a-e296ba50f12f"
-        },
-        {
-          "name": "Misfortune's Gain",
-          "oracle_id": "01b778d7-0965-48ab-a81f-e29f8a233d07"
-        },
-        {
-          "name": "Overwhelming Forces",
-          "oracle_id": "bdccceb6-ad3c-4a75-a8a6-ca796ede4185"
-        },
-        {
-          "name": "Pang Tong, \"Young Phoenix\"",
-          "oracle_id": "6d9dc632-414e-480c-85ef-c2b98a6460ad"
-        },
-        {
-          "name": "Relentless Assault",
-          "oracle_id": "dc1c0e8c-d0c1-445c-968f-7dec91e5d5fc"
-        },
-        {
-          "name": "Riding the Dilu Horse",
-          "oracle_id": "b7162f90-8430-4c1d-9f9a-a912bf1e9f50"
-        },
-        {
-          "name": "Shu Farmer",
-          "oracle_id": "0d059577-0790-4033-b719-a74b6a62262e"
-        },
-        {
-          "name": "Stolen Grain",
-          "oracle_id": "dc17836d-8edf-44bd-a9ee-346d6af25dbf"
-        },
-        {
-          "name": "Stone Catapult",
-          "oracle_id": "c3ead850-3f22-4edb-ac96-40abbdf27905"
-        },
-        {
-          "name": "Sun Ce, Young Conquerer",
-          "oracle_id": "93b0185c-b86f-4137-bc6d-96212eee1708"
-        },
-        {
-          "name": "Taunting Challenge",
-          "oracle_id": "50c52320-9f84-4655-a91a-e09b71f9025c"
-        },
-        {
           "name": "Warrior's Oath",
           "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
-        },
-        {
-          "name": "Wei Assassins",
-          "oracle_id": "e87dd341-416c-4e93-8eb4-1519ecd2674c"
-        },
-        {
-          "name": "Wei Night Raiders",
-          "oracle_id": "d24ee48a-86a9-4a72-9311-79b6ea3f41f2"
-        },
-        {
-          "name": "Wu Longbowman",
-          "oracle_id": "68fc55b9-55cc-4caf-a052-b44ddc0b346f"
-        },
-        {
-          "name": "Wu Spy",
-          "oracle_id": "4b681770-eea3-459c-ad5b-138834213f8c"
-        },
-        {
-          "name": "Xiahou Dun, the One-Eyed",
-          "oracle_id": "9602f262-62cb-4c1e-91b6-d94780e571cf"
-        },
-        {
-          "name": "Xun Yu, Wei Advisor",
-          "oracle_id": "fb5fea4a-1b04-45c6-a207-e2e8493ea968"
-        },
-        {
-          "name": "Yuan Shao's Infantry",
-          "oracle_id": "8ad91015-db7f-43ea-97c9-bf2bf5656858"
-        },
-        {
-          "name": "Yuan Shao, the Indecisive",
-          "oracle_id": "2fc5fffa-2eb1-4a3c-af47-3ff8c7df608d"
-        },
-        {
-          "name": "Zhang Liao, Hero of Hefei",
-          "oracle_id": "244541f6-cbfc-4e89-9156-64e412f745a7"
-        },
-        {
-          "name": "Zhuge Jin, Wu Strategist",
-          "oracle_id": "ce995d3f-be7c-4d2a-8ec4-c7f7f831f0bf"
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
         }
       ]
     }

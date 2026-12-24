@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.VOW.sawblade-slinger";
+case = "One Sawblade Slinger destroys an artifact of the opponent and another one fights a Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Sawblade Slinger"];
+covers = ["603.3c", "700.2", "701.8a", "701.14a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "df7397b6-9a37-4012-8677-ae8e3b7c4bc3" as $c1 { owner = A; zone = hand; }
+  card oracle "df7397b6-9a37-4012-8677-ae8e3b7c4bc3" as $c2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $c1;
+  A choose for $c1 choice 0 = 1;
+  A choose for $c1 choice 0 = $art;
+  A pass priority;
+  B pass priority;
+  A cast $c2;
+  A choose for $c2 choice 0 = 2;
+  A choose for $c2 choice 0 = $z;
+  A pass priority;
+  B pass priority;
+}

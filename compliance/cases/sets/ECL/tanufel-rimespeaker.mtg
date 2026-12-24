@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.tanufel-rimespeaker";
+case = "A mana value 3 spell draws nothing and a mana value 4 spell draws exactly one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Tanufel Rimespeaker"];
+covers = ["603.2", "202.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "bf8de96b-0a75-4459-a123-dcf95e1b89f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $three { owner = A; zone = hand; }
+  card oracle "2fcb2342-202d-4baa-82ad-66d782142264" as $four { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $left; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A cast $three targeting $ally;
+  A cast $four targeting $victim;
+}

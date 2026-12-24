@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.JMP.spiteful-prankster-trade";
+case = "On the other turn Prankster trades with a blocker-sized attacker and triggers only for the other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Spiteful Prankster"];
+covers = ["611.3a", "603.10a", "510.2", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "58cbac5c-d58e-4794-87f3-9563fce1b53f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $bear];
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = B;
+  B pass priority; A pass priority;
+}

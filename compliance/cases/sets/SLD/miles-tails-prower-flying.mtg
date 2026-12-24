@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.miles-tails-prower-flying";
+case = "Tails blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Miles \"Tails\" Prower"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "98dd8231-5679-404a-b976-0bbfa6a8493c" as $tails { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $th { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$th] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$tails -> $th];
+}

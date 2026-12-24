@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MMQ.task-force";
+case = "Task Force gets +0/+3 for an ability and again for a spell that targets it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Task Force"];
+covers = ["603.2", "611.2a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "b80415cd-5887-4146-852e-73119fcd3ec6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $ping { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $ping ability printed 1 targeting $card;
+  A pass priority;
+  B cast $shock targeting $card;
+}

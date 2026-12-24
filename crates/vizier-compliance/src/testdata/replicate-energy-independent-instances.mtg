@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["replicate", "energy", "casting", "spell-copy", "persistence:replicate-energy-independent_instances"];
-covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10", "122.1b"];
+covers = ["601.2b", "601.2f", "702.56a", "702.56b", "707.10", "107.14"];
 
 definitions {
   card @subject { name = "Generic Replicate Energy subject"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Replicate—Pay {E}.\nReplicate—Pay {E}{E}.\nYou gain 3 life."; }

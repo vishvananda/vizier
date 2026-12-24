@@ -98,9 +98,17 @@ fn payer(engine: &MagicEngine, declarer: PlayerId, declaration: &Declaration) ->
 /// The generic mana `declaration` costs `player`.
 fn cost(engine: &MagicEngine, player: PlayerId, declaration: &Declaration) -> Option<u32> {
     match declaration {
-        Declaration::Attack { attackers, .. } => {
-            super::combat_attack_payment::generic_cost(engine, player, attackers)
-        }
+        Declaration::Attack {
+            attackers,
+            defender,
+            attacker_defenders,
+            ..
+        } => super::combat_attack_payment::generic_cost(
+            engine,
+            player,
+            attackers,
+            &super::combat_attack_payment::targets(attackers, *defender, attacker_defenders),
+        ),
         Declaration::Block { blocks } => Some(engine.block_cost(blocks)),
     }
 }

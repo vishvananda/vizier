@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.2X2.ruric-thar-the-unbowed-reach";
+case = "Reach lets this creature block a flying Ornithopter and kill it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Ruric Thar, the Unbowed"];
+covers = ["702.17b", "509.1b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6ed13a89-4284-4c01-8099-75e2d68c8c63" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $fly { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B attack [$fly] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $fly];
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.noble-s-purse-enters";
+case = "The Purse enters tapped with three coin counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Noble's Purse"];
+covers = ["614.1c", "614.1d", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f3f10173-fead-48a2-9726-a4e7efec3951" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

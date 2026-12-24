@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMD.goblin-cadets-blocks";
+case = "Goblin Cadets that blocks goes to the opponent and takes no combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Goblin Cadets"];
+covers = ["509.3a", "506.4", "613.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32dc847a-d8e9-4bc5-aa73-dfe69ff330a2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $crab];
+  A choose for $card choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

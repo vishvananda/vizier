@@ -1,8 +1,7 @@
 //! The departed enchanted object's controller returns its Aura from the owner's graveyard.
 use crate::{
-    AbilityAst, AbilitySpec, AbilityZone, EffectPrimitive, EffectSpec, PermanentType,
-    SourceMovement, SourceMovementObject, TriggerControllerScope, TriggerSubject,
-    ZoneMoveDestination, ZoneMovePlacement,
+    AbilitySpec, AbilityZone, EffectPrimitive, EffectSpec, SourceMovement, SourceMovementObject,
+    TriggerSubject, ZoneMoveDestination, ZoneMovePlacement,
 };
 
 fn effect() -> EffectSpec {
@@ -18,26 +17,6 @@ fn effect() -> EffectSpec {
         },
         followup: None,
     }))
-}
-
-pub(crate) fn return_attached_creature() -> (AbilityAst, &'static str, &'static str) {
-    (
-        super::event_ast::zone_change_effect_trigger_ast(
-            super::event_ast::ZoneChangeTriggerParts {
-                from_zone: Some(AbilityZone::Battlefield),
-                to_zone: None,
-                zone_change_reason: crate::ZoneChangeReasonFilter::Any,
-                permanent_types: vec![PermanentType::Creature],
-                controller_scope: TriggerControllerScope::Any,
-                exclude_source: false,
-                subject: TriggerSubject::AttachedObject,
-            },
-            None,
-            effect(),
-        ),
-        "trigger.attached_departure_controller_returns_source",
-        "trigger.attached_departure_controller_returns_source",
-    )
 }
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<vizier_rules::Program> {

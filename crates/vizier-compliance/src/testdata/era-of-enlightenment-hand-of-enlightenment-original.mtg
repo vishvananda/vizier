@@ -25,7 +25,8 @@ state {
     card @next as $next;
     card "Urza's Bauble" as $top;
   }
-  mana A = { colorless: 1, white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
+  card "Plains" as $a_plains_2 { owner = A; controller = A; zone = battlefield; }
 }
 
 actions {
@@ -38,14 +39,13 @@ actions {
   B pass priority;
   A pass priority;
   B pass priority;
-  A choose for $chapter_one choice 0 = $top;
-  A choose for $chapter_one choice 0 = [];
+  A choose for $chapter_one choice 0 = ordered [$top];
   A cast $entry hold;
   A pass priority;
   B pass priority;
   A pass priority;
   B pass priority;
-  A choose for $entry choice 0 = [];
-  A choose for $entry choice 0 = $bottom;
+  A choose for $entry choice 0 = ordered [];
+  A choose for $entry choice 0 = ordered [$bottom, $next];
   A cast @strike_probe as $probe;
 }

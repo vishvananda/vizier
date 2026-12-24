@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.hoarding-ogre-low";
+case = "Hoarding Ogre attacks, rolls a d20 and creates one Treasure on a low roll";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Hoarding Ogre"];
+seed = 1;
+covers = ["706.2", "706.3a", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "faeee3a7-c66c-48d8-a994-12377d3bb729" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

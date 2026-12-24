@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DOM.teferi-s-sentinel";
+case = "The Sentinel gets +4/+0 with a Teferi of its controller and not with a Teferi of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Teferi's Sentinel"];
+covers = ["611.3a", "613.4c", "205.3j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf24c063-dd9a-4381-b94e-682b0cb0c03d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf24c063-dd9a-4381-b94e-682b0cb0c03d" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "761bb894-d3f9-4248-af76-1559c502e342" as $teferi { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A attack [$card] at B;
+}

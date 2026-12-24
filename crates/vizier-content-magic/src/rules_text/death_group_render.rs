@@ -32,6 +32,10 @@ pub(super) fn append_prefix(
     let subtypes;
     let types;
     match nontoken.as_ref() {
+        Some(NontokenDeathFilter::Permanent) => {
+            types = &[][..];
+            subtypes = &[][..];
+        }
         Some(NontokenDeathFilter::CardType(kind)) => {
             types = std::slice::from_ref(kind);
             subtypes = &[][..];

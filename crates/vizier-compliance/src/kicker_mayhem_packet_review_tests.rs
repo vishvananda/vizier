@@ -209,26 +209,40 @@ pub(crate) fn kavu_block_is_rejected_after_both_casts_and_attack_succeed() {
     )]);
 }
 
+/// Keep four of the nine Swamps. The empty declared pool keeps default
+/// completion from paying the cast.
+fn four_swamps(source: &str) -> String {
+    let mut short = source.to_owned();
+    for index in 5..=9 {
+        let line = format!(
+            "card \"Swamp\" as $a_swamp_{index} {{ owner = A; controller = A; zone = battlefield; }}"
+        );
+        assert!(short.contains(&line));
+        short = short.replace(&line, "");
+    }
+    short.replacen("state {", "state {\n  mana A = { black: 0 };", 1)
+}
+
 pub(crate) fn kicker_is_additional_and_cannot_be_paid_with_one_less_mana() {
     let cases = [
         (KAVU, "colorless: 8", "colorless: 7", "B", "A", "kavu"),
         (SPIDER, "colorless: 7", "colorless: 6", "B", "A", "entrant"),
-        (
-            SKELETON,
-            "colorless: 4, black: 5",
-            "colorless: 2, black: 2",
-            "A",
-            "B",
-            "skeleton",
-        ),
+        // An empty pair marks the case that pays from lands.
+        (SKELETON, "", "", "A", "B", "skeleton"),
         (ELITE, "colorless: 8", "colorless: 7", "A", "B", "entrant"),
         (UNTAMED, "colorless: 5", "colorless: 4", "A", "B", "entrant"),
         (SOLDIER, "colorless: 4", "colorless: 3", "A", "B", "entrant"),
     ]
     .map(|(source, from, to, caster, opponent, alias)| {
+        let short = if from.is_empty() {
+            four_swamps(source)
+        } else {
+            assert!(source.contains(from));
+            source.replace(from, to)
+        };
         (
             with_actions(
-                &source.replace(from, to),
+                &short,
                 &format!(
                     "{caster} cast $plain hold choosing {{ choice 0 = false; }};
              {caster} pass priority; {opponent} pass priority;

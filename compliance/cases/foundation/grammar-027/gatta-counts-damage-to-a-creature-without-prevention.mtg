@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.grammar_027.gatta_counts_damage_to_a_creature_without_prevention";
+case = "Gatta and Luzzu gives that many counters to a creature whose damage cannot be prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "damage-replacement"];
+covers = ["615.12", "615.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "c01d6fde-1bd2-4412-932a-9bc97d4e5aef" as $gatta { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84050a10-e1f1-413e-aa21-5c1f47bb2a64" as $bird { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  mana A = { white: 1, red: 1, green: 2, colorless: 2 };
+}
+
+actions {
+  A cast $gatta hold;
+  A pass priority; B pass priority;
+  A choose for $gatta choice 0 = $bears;
+  A pass priority; B pass priority;
+  A activate $bird ability printed 1 targeting $bears;
+  A cast $shock targeting $bears;
+}

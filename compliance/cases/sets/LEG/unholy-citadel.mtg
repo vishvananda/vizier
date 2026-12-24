@@ -8,7 +8,19 @@ tags = ["set:LEG", "Unholy Citadel", "bands-with-other", "legendary", "black"];
 covers = ["508.1e", "702.22c"];
 
 state {
-  mana A = { colorless: 3, red: 1, black: 2 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_2 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_3 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_4 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_5 { owner = A; controller = A; zone = battlefield; }
+  card "Mountain" as $a_mountain_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_6 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_7 { owner = A; controller = A; zone = battlefield; }
   card "Pestilence" as $pestilence { owner = A; controller = A; zone = battlefield; }
   card "Unholy Citadel" as $source { owner = A; controller = A; zone = battlefield; }
   card "Whisper, Blood Liturgist" as $black_legend { counters = {"+0/+1": 2};

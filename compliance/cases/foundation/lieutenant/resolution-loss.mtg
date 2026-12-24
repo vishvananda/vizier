@@ -7,7 +7,9 @@ defaults = isolated_action_v3;
 tags = ["foundation", "lieutenant", "commander", "draw"];
 covers = ["207.2c", "603.4", "903.3"];
 state {
-  mana A = { colorless: 1, black: 2 };
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
   turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card oracle "daebf011-ec85-4cbd-9445-02ac59675c58" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }

@@ -45,7 +45,7 @@ mod override_render;
 #[path = "static_selected_participation_render.rs"]
 mod participation_render;
 #[path = "static_selected_restriction_render.rs"]
-mod restriction_render;
+pub(super) mod restriction_render;
 #[path = "static_selected_subtype_condition_render.rs"]
 mod subtype_condition_render;
 
@@ -74,13 +74,17 @@ pub(super) fn is_selected_permanent_operation(operation: &StaticOperation) -> bo
             | StaticOperation::AuraAttachmentRestriction { .. }
             | StaticOperation::ControllerChangeToOtherPlayerRestriction
             | StaticOperation::LandManaProduction(_)
+            | StaticOperation::ManaMultiplier(_)
             | StaticOperation::CantAttackIfAttackedDuringControllersLastTurn
             | StaticOperation::CantAttack
             | StaticOperation::AttacksEachCombatIfAble
             | StaticOperation::CantAttackSourceController
+            | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
+            | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
             | StaticOperation::AssignCombatDamageUsingToughness
             | StaticOperation::CantBlock
             | StaticOperation::CantBeBlockedByMoreThanOne
+            | StaticOperation::CantBeBlockedByGreaterPower
             | StaticOperation::CantActivateAbilities
             | StaticOperation::AllowControllerIgnoreAttachedRestrictions { .. }
             | StaticOperation::CantCastSpellsWithPermanentType(_)
@@ -234,6 +238,16 @@ fn render_unconditional(
     }
     if let Some(rendered) = land_effects_render::render(catalog, selector, operations)? {
         return Ok(rendered);
+    }
+    if let [StaticOperation::ManaMultiplier(factor)] = operations {
+        let what = if selector.supertype.is_some() {
+            "basic land"
+        } else {
+            "permanent"
+        };
+        return Ok(vec![RulesTextToken::Text(format!(
+            "If a {what} is tapped for mana, it produces {factor} times as much of that mana instead."
+        ))]);
     }
     if let Some(rendered) = render_land_mana_production(catalog, selector, operations)? {
         return Ok(rendered);
@@ -695,7 +709,8 @@ pub(in crate::rules_text) fn exact_creature_selector(
         && !selector.attacking
         && !selector.blocking
         && selector.supertype.is_none()
-        && selector.with_counter.is_none()
+        && selector.object_filter.is_none()
+        && selector.predicate.is_none()
         && !selector.color_negated
         && selector.object_relation == relation
 }

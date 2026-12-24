@@ -1,0 +1,14 @@
+legal;
+$card.tapped = true;
+$two.tapped = true;
+$b1.zone = A.graveyard;
+$b2.zone = A.graveyard;
+$theirs.zone = battlefield;
+$ring.zone = battlefield;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Zombie"];
+A.mana[0].amount = absent;
+stack.objects = [];

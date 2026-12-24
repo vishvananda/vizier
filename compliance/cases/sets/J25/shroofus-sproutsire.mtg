@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.shroofus-sproutsire";
+case = "Shroofus tramples two damage through to the player and makes two Saprolings, while the unblocked Bear makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Shroofus Sproutsire"];
+covers = ["702.19b", "603.2", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "e0cebb09-d10d-4b70-96be-82df0e5d52d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $g { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g targeting $card;
+  A attack [$card, $bear] at B hold;
+  A pass priority;
+  B block [$blocker -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$blocker: 2, B: 2];
+}

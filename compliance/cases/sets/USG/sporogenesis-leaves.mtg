@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.USG.sporogenesis-leaves";
+case = "When Sporogenesis leaves the battlefield all fungus counters are removed from all creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Sporogenesis"];
+covers = ["603.10a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "33005c63-fe9f-4051-b781-eacf1ca5eec6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fungus": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"fungus": 1, "+1/+1": 1}; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $dm { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $dm targeting $card;
+}

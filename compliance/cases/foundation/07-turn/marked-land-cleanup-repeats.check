@@ -1,0 +1,9 @@
+legal;
+$marker.zone = A.graveyard;
+$first_land.subtypes = ["Island"];
+$second_land.subtypes = ["Island"];
+$first_land.counter["mire"] = absent;
+$second_land.counter["mire"] = absent;
+turn.active_player = A;
+turn.step = upkeep;
+stack.objects = [];

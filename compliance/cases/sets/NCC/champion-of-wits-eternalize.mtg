@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.champion-of-wits-eternalize";
+case = "Champion of Wits is eternalized into a 4/4 black Zombie copy that draws four cards and discards two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Champion of Wits"];
+covers = ["702.129a", "603.6a", "707.2", "121.1", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3fd8ba0c-75ec-43ea-8706-f71e6cf1d236" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $created_token_1 choice 0 = true;
+  A choose for $created_token_1 choice 0 = $d1;
+  A choose for $created_token_1 choice 0 = $d2;
+}

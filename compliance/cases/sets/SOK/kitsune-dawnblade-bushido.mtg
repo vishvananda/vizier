@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOK.kitsune-dawnblade-bushido";
+case = "Bushido makes a blocked Kitsune Dawnblade 3/4, so it kills a 3/3 blocker and survives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Kitsune Dawnblade"];
+covers = ["702.45a", "509.1h", "510.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd954a2a-5799-4c65-af8a-47adb1ce5e91" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+}

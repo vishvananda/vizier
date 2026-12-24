@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.STX.spectacle-mage-creature";
+case = "A creature spell with mana value six is not reduced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Spectacle Mage"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "71920c05-7061-4ba5-8903-cffd3d2f85f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $in { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $cr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $in choosing { variable x = 3; };
+  A cast $cr;
+}

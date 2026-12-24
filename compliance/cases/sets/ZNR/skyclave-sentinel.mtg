@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.ZNR.skyclave-sentinel";
+case = "A kicked Sentinel gets two counters and attacks despite defender, and both Sentinels fly over a ground sweeper";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Skyclave Sentinel"];
+covers = ["702.33d", "614.1c", "702.3b", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 10 };
+  mana B = { red: 2, colorless: 3 };
+  card oracle "3b7b166b-4329-4194-a9a7-f1fec7a92cec" as $card { owner = A; zone = hand; }
+  card oracle "3b7b166b-4329-4194-a9a7-f1fec7a92cec" as $plain { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A cast $plain choosing { choice 0 = false; };
+  A pass priority;
+  B cast $fault choosing { variable x = 3; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TLE.the-cabbage-merchant";
+case = "Opposing noncreature spells give Food tokens, two tokens pay for a red mana, and combat damage takes a token and not the Food card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "The Cabbage Merchant"];
+covers = ["603.2", "605.3b", "510.3a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "e31808bb-fb6e-487b-a973-db44961c84ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mn { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $bauble;
+  B cast $bshock targeting A;
+  B cast $mn;
+  B pass priority;
+  A activate $card ability printed 3 producing red choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; };
+  A cast $shock targeting B;
+  B attack [$bear] at A;
+  A choose for $card choice 0 = [$created_token_1];
+}

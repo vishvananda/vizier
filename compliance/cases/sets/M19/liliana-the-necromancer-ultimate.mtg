@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M19.liliana-the-necromancer-ultimate";
+case = "The minus seven destroys two target creatures and puts two chosen creature cards from graveyards onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Liliana, the Necromancer"];
+covers = ["606.4", "701.8a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f3ad60a6-05d0-48a1-a804-7900d306d613" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $v1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $v2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $v3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $g1 { owner = B; zone = graveyard; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $g2 { owner = A; zone = graveyard; }
+  card oracle "3c46f309-69ae-43b1-adf6-bdb26599c1f4" as $g3 { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { target_group 1 = [$v1, $v2]; };
+  A choose for $card choice 0 = [$g1, $v1];
+}

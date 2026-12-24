@@ -219,3 +219,61 @@ pub(in crate::game) fn entry_counter_adds_to_the_creatures_intrinsic_counters() 
     );
     driver.checkpoint(&engine);
 }
+
+#[test]
+fn the_trigger_returns_only_the_card_that_left_the_enchanted_creature() {
+    use super::super::test_support::assert_recipient_roots;
+    for moved_again in [false, true] {
+        let (mut engine, mut driver) = scene(
+            "Enchant creature\nEnchanted creature has toxic 2.\nWhen enchanted creature dies, return that card to the battlefield under your control.",
+        );
+        let original = object(&engine, HOST, ZoneKind::Battlefield, B);
+        assert_recipient_roots(&engine);
+        kill(&mut engine, &mut driver);
+        driver.checkpoint(&engine);
+        assert_recipient_roots(&engine);
+        let card = object(&engine, HOST, ZoneKind::Graveyard, B);
+        if moved_again {
+            move_object(&mut engine, card, ZoneKind::Hand, B);
+            let card = object(&engine, HOST, ZoneKind::Hand, B);
+            move_object(&mut engine, card, ZoneKind::Graveyard, B);
+            // The fixture's out-of-band moves bypass the previous checkpoint.
+            driver = Driver::new();
+            driver.next_command = 1000;
+            driver.checkpoint(&engine);
+        }
+        driver.resolve(&mut engine);
+        object(&engine, AURA, ZoneKind::Graveyard, A);
+        if moved_again {
+            assert_ne!(card, object(&engine, HOST, ZoneKind::Graveyard, B));
+        } else {
+            let returned = object(&engine, HOST, ZoneKind::Battlefield, B);
+            assert_ne!(original, returned);
+            assert_eq!(engine.controller(returned), Some(A));
+        }
+        driver.checkpoint(&engine);
+        assert_recipient_roots(&engine);
+    }
+}
+
+#[test]
+fn delayed_aura_enters_under_delayed_ability_controller() {
+    let (mut engine, mut driver) = scene(
+        "Enchant creature\nWhen enchanted creature dies, return that card to the battlefield under its owner's control. Return this card to the battlefield attached to that creature at the beginning of the next end step.",
+    );
+    let aura = object(&engine, AURA, ZoneKind::Battlefield, A);
+    let ObjectRole::Permanent(permanent) =
+        &mut engine.state.objects_mut().get_mut(aura).unwrap().role
+    else {
+        panic!("aura permanent")
+    };
+    permanent.base_controller = B;
+    kill(&mut engine, &mut driver);
+    driver.resolve(&mut engine);
+    driver.finish_turn(&mut engine);
+    let aura = object(&engine, AURA, ZoneKind::Battlefield, A);
+    let host = object(&engine, HOST, ZoneKind::Battlefield, B);
+    assert_eq!(engine.owner(aura), Some(A));
+    assert_eq!(engine.controller(aura), Some(B));
+    assert_eq!(engine.rules_query().attached_object(aura), Some(host));
+}

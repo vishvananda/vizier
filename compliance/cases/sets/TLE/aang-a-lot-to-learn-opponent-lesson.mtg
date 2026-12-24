@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TLE.aang-a-lot-to-learn-opponent-lesson";
+case = "A Lesson card in the graveyard of the opponent gives Aang no vigilance while the death of your other creature still gives a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Aang, A Lot to Learn"];
+covers = ["603.6c", "122.1", "611.3a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "854278bc-2bcf-45dd-abd5-6aca7a1e5fc9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $lesson { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $mine;
+
+  A attack [$card] at B;
+}

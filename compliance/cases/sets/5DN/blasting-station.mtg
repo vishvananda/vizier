@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.5DN.blasting-station";
+case = "Blasting Station sacrifices a creature for 1 damage, untaps when a creature enters and does it again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Blasting Station"];
+covers = ["602.2b", "701.21a", "120.3a", "603.6a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a38d2d1-c4ff-4088-b1df-5feb9602ee2e" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { target_group 1 = [B]; sacrifice = $bear; };
+  A cast $memnite;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 1 choosing { target_group 1 = [B]; sacrifice = $memnite; };
+}

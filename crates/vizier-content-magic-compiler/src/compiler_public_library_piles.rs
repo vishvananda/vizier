@@ -1,25 +1,6 @@
 //! Spell and source-entry lowering for public library piles.
-use crate::{AbilityAst, AbilityKind, AbilitySpec, EffectSpec, LibraryTopAction};
+use crate::{AbilityKind, AbilitySpec, EffectSpec, LibraryTopAction};
 use vizier_rules::{Program, ProgramKind};
-
-pub(crate) fn ability(
-    count: u16,
-    opponent_separates: bool,
-    source_entry: bool,
-) -> (AbilityAst, &'static str, &'static str) {
-    let effects = vec![EffectSpec::LibraryTop(
-        LibraryTopAction::PublicLibraryPiles {
-            count,
-            opponent_separates,
-        },
-    )];
-    let ast = if source_entry {
-        crate::compiler_triggers::source_entry_trigger_ast(None, None, effects)
-    } else {
-        crate::ability_spec::spell_effects(Vec::new(), effects, None)
-    };
-    (ast, "library.public_piles", "library.public_piles")
-}
 
 pub(crate) fn lower(spec: &AbilitySpec) -> Option<Program> {
     let [

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EVE.belligerent-hatchling";
+case = "A red spell and a white spell each remove one counter, a red and white spell removes two, and other spells and opposing spells remove none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EVE", "Belligerent Hatchling"];
+covers = ["603.2", "122.1", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7bd4e504-541e-4b2c-9f1d-3c67957aef2e" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $red { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $white { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $black { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $black;
+  A cast $red targeting B;
+  A cast $white choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}

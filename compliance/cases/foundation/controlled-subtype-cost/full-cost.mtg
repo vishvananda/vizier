@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.controlled_subtype_cost.full_cost";
+case = "The spell still casts at full price without a Wizard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "casting", "boundary:recipient-root-order"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "2bd81743-84c8-43ec-86f5-68230036827b" as $subject { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = battlefield; }
+  mana A = { colorless: 2, red: 1 };
+}
+
+actions {
+  A cast $subject targeting B;
+}

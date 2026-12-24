@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.rest_acts.keeping_three_lands_sacrifices_the_rest";
+case = "Keldon Firebombers leaves each player three lands of their choice, or all of fewer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:rest-acts", "persistence:rest-acts-keeping-three-lands-sacrifices-the-rest"];
+covers = ["101.4", "609.3", "701.21a"];
+
+state {
+  mana A = { red: 2, colorless: 3 };
+  card oracle "d5e02fa5-827e-414b-acb5-932de4bb3ee3" as $bombers { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4 { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $bombers;
+  A choose for $bombers choice 0 = [$a1, $a2, $a3];
+  checkpoint;
+  B choose for $bombers choice 0 = [$b1, $b2, $b4];
+}

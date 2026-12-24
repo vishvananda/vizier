@@ -21,23 +21,45 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::BasicLandType => "two basic land types",
             crate::EntryValueKind::CreatureType => "two creature types",
             crate::EntryValueKind::CardType => "two card types",
+            crate::EntryValueKind::Player => "two players",
+            crate::EntryValueKind::Listed(_) => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one listed type choice",
+                ));
+            }
+            crate::EntryValueKind::CardName(_) => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one card name choice",
+                ));
+            }
+            // The two words of one choice are one entry question.
+            crate::EntryValueKind::AnchorWords { .. } => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one anchor word choice",
+                ));
+            }
         };
         return Ok(render_entry_choice(catalog, face, text));
     }
     let terms = choices
         .iter()
         .map(|choice| match choice {
-            crate::EntryValueKind::Opponent => "an opponent",
-            crate::EntryValueKind::Color => "a color",
-            crate::EntryValueKind::ColorExceptWhite => "a color other than white",
-            crate::EntryValueKind::ColorExceptBlue => "a color other than blue",
-            crate::EntryValueKind::ColorExceptBlack => "a color other than black",
-            crate::EntryValueKind::ColorExceptRed => "a color other than red",
-            crate::EntryValueKind::ColorExceptGreen => "a color other than green",
-
-            crate::EntryValueKind::BasicLandType => "a basic land type",
-            crate::EntryValueKind::CreatureType => "a creature type",
-            crate::EntryValueKind::CardType => "a card type",
+            crate::EntryValueKind::Player => "a player".to_owned(),
+            crate::EntryValueKind::AnchorWords { first, second } => {
+                format!("{} or {}", first.printed(), second.printed())
+            }
+            crate::EntryValueKind::Opponent => "an opponent".to_owned(),
+            crate::EntryValueKind::Color => "a color".to_owned(),
+            crate::EntryValueKind::ColorExceptWhite => "a color other than white".to_owned(),
+            crate::EntryValueKind::ColorExceptBlue => "a color other than blue".to_owned(),
+            crate::EntryValueKind::ColorExceptBlack => "a color other than black".to_owned(),
+            crate::EntryValueKind::ColorExceptRed => "a color other than red".to_owned(),
+            crate::EntryValueKind::ColorExceptGreen => "a color other than green".to_owned(),
+            crate::EntryValueKind::BasicLandType => "a basic land type".to_owned(),
+            crate::EntryValueKind::CreatureType => "a creature type".to_owned(),
+            crate::EntryValueKind::CardType => "a card type".to_owned(),
+            crate::EntryValueKind::Listed(list) => listed(*list),
+            crate::EntryValueKind::CardName(restriction) => restriction.printed().to_owned(),
         })
         .collect::<Vec<_>>();
     let Some((last, leading)) = terms.split_last() else {
@@ -46,7 +68,7 @@ pub(super) fn render_entry_values(
         ));
     };
     let text = match leading {
-        [] => (*last).to_owned(),
+        [] => last.clone(),
         [first] => format!("{first} and {last}"),
         _ => format!("{}, and {last}", leading.join(", ")),
     };
@@ -65,4 +87,24 @@ fn render_entry_choice(
     output.text(choice);
     output.text(".");
     output.finish()
+}
+
+/// The words of a listed type choice. A creature type keeps its capital.
+pub(super) fn listed(list: vizier_rules::ListedTypes) -> String {
+    let words = list
+        .words()
+        .iter()
+        .map(|word| {
+            if list.quality() == crate::EntryValueKind::CardType {
+                word.to_ascii_lowercase()
+            } else {
+                (*word).to_owned()
+            }
+        })
+        .collect::<Vec<_>>();
+    words
+        .split_last()
+        .map_or_else(String::new, |(last, leading)| {
+            format!("{}, or {last}", leading.join(", "))
+        })
 }

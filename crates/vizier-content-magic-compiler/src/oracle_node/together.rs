@@ -1,0 +1,93 @@
+//! Effects that happen together (rules 608.2f, 120.4). Each operation is
+//! lowered by its own owner, and the proposals of all of them form one batch.
+//!
+//! The batch takes zone moves, damage, counter changes, life changes or token
+//! creations, of one kind at a time. An action of the engine does not join a
+//! batch.
+
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, choice_prefix::read_only};
+
+use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability, PathStep};
+
+/// Lower each operation into one simultaneous batch. Work: that of the
+/// operations.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    together: &ir::Operation,
+    operations: &[ir::Operation],
+) -> Lowered<()> {
+    scope.emitter.open_block();
+    let lowered = operations.iter().enumerate().try_for_each(|(index, one)| {
+        lowering.at(PathStep::Index(index), |lowering| {
+            super::operation::lower_operation(lowering, scope, one)
+        })
+    });
+    let block = flatten(scope.emitter.close_block());
+    lowered?;
+    let mut kind = None;
+    if !batches(&block, &mut kind) || kind.is_none() {
+        return Err(lowering.refuse(
+            "Operation",
+            together,
+            NodeCapability::Engine("no simultaneous batch of these effects"),
+        ));
+    }
+    scope.emitter.push(Operation::Simultaneous {
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+        operations: block,
+    });
+    Ok(())
+}
+
+/// The operations of the block, with those of each batch inside it in their
+/// place: one batch holds them all.
+fn flatten(block: Vec<Operation>) -> Vec<Operation> {
+    let mut flat = Vec::with_capacity(block.len());
+    for mut operation in block {
+        if let Operation::Simultaneous { operations, .. } = operation {
+            flat.extend(flatten(operations));
+            continue;
+        }
+        if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = &mut operation
+        {
+            *then_operations = flatten(std::mem::take(then_operations));
+            *else_operations = flatten(std::mem::take(else_operations));
+        }
+        flat.push(operation);
+    }
+    flat
+}
+
+/// Whether one batch can hold the block: reads, and proposals of one kind.
+fn batches(block: &[Operation], kind: &mut Option<ProposalKind>) -> bool {
+    block.iter().all(|operation| {
+        if let Operation::ProposeEvent { kind: proposed, .. } = operation {
+            matches!(
+                proposed,
+                ProposalKind::ZoneMove
+                    | ProposalKind::Damage
+                    | ProposalKind::CounterChange
+                    | ProposalKind::LifeChange
+                    | ProposalKind::CreateToken
+            ) && *kind.get_or_insert(*proposed) == *proposed
+        } else if let Operation::ForEach { operations, .. } = operation {
+            batches(operations, kind)
+        } else if let Operation::If {
+            then_operations,
+            else_operations,
+            ..
+        } = operation
+        {
+            batches(then_operations, kind) && batches(else_operations, kind)
+        } else {
+            !matches!(operation, Operation::ApplyAction { .. }) && read_only(operation)
+        }
+    })
+}

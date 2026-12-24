@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.J25.servant-of-the-scale";
+case = "Each dying Servant of the Scale puts as many counters as it had +1/+1 counters on a creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Servant of the Scale"];
+covers = ["614.1c", "603.10a", "122.1a", "115.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { black: 4, colorless: 2 };
+  card oracle "7d404420-e3de-47a8-a159-2f634a73f2c9" as $card { owner = A; zone = hand; }
+  card oracle "7d404420-e3de-47a8-a159-2f634a73f2c9" as $grown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3, "charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $kill1 targeting $card;
+  A choose for $card choice 0 = $b1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $kill2 targeting $grown;
+  A choose for $grown choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+}

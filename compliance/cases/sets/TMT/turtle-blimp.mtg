@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.turtle-blimp";
+case = "Turtle Blimp creates a red Mutant that crews a second Blimp for an attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Turtle Blimp"];
+covers = ["603.6a", "111.4", "702.122a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "bb8c6dd2-1abe-4eb2-be1f-b0c078e5f257" as $card { owner = A; zone = hand; }
+  card oracle "bb8c6dd2-1abe-4eb2-be1f-b0c078e5f257" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $old ability printed 3 choosing { sacrifice = $created_token_1; };
+  A attack [$old] at B;
+}

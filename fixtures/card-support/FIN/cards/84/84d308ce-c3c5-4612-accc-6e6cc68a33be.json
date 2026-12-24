@@ -5,8 +5,17 @@
   "collector_numbers": [
     "76"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.aura_activation_lock_rejects_nonmana",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.FIN.stuck-in-summoner-s-sanctum",
+    "set.FIN.stuck-in-summoner-s-sanctum-activate",
+    "set.FIN.stuck-in-summoner-s-sanctum-artifact",
+    "set.FIN.stuck-in-summoner-s-sanctum-creature",
+    "set.FIN.stuck-in-summoner-s-sanctum-other"
+  ]
 }

@@ -2,7 +2,7 @@
 pub(crate) mod tests {
 
     pub(crate) fn assert_source_death_draw_contract() {
-        use crate::{AbilityAst, EffectSpec, TriggerPlayer};
+        use crate::AbilityAst;
 
         super::artifact_tests::artifact_death_draw_compiles_renders_and_roundtrips();
         super::aura_attached_tests::attached_creature_death_draw_renders_dies();
@@ -11,15 +11,20 @@ pub(crate) mod tests {
             "Creature — Human",
         );
         let ability = &card.abilities[0];
-        let ast = &ability.ast;
-        let syntax = &ability.syntax_form;
-        let mechanic = &ability.mechanic_id;
-        assert_eq!(syntax, "trigger.source_dies_draw");
-        assert_eq!(mechanic, "trigger.source_death_controller_draw");
-        assert!(matches!(ast, AbilityAst::TriggeredEffects { effects, .. }
-        if matches!(effects.as_slice(), [EffectSpec::TriggerPlayerDraw {
-            player: TriggerPlayer::AbilityController, count: 1
-        }])));
+        // The trigger lowers through nodes: the controller draws one card.
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+        assert!(
+            matches!(&ability.ast, AbilityAst::TriggeredEffects { trigger, .. }
+            if trigger.from_zone == Some(crate::AbilityZone::Battlefield)
+                && trigger.to_zone == Some(crate::AbilityZone::Graveyard))
+        );
+        assert_eq!(
+            crate::compiler_drk_capability_tests::steps(ability),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(1),
+                crate::compiler_drk_capability_tests::Step::Event(vizier_rules::ProposalKind::Draw),
+            ]
+        );
     }
 }
 

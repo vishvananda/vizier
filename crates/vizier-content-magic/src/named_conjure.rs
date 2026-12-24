@@ -1,72 +1,14 @@
-//! One printed card created into the resolving ability controller's hand.
+//! The named card that an ability creates, not a token, in a zone.
 
-use vizier_rules::{ActionKind, Capability, Operation, Program, ProgramKind, Register, ValueType};
+use vizier_rules::{ActionKind, ConjureZone, Operation, Register};
 
 use crate::{
-    AbilityDefinition, AbilityKind, AbilityZone, CardDefId, DefinitionCatalog, FaceDefinition,
-    Layout, SourceTapCondition, TargetPredicate, TriggerActivationCostFilter,
-    TriggerActivationKindFilter, TriggerControllerScope, TriggerEventKind, TriggerStep,
-    TriggerSubject, ZoneChangeReasonFilter,
+    AbilityDefinition, AbilityTrait, CardDefId, DefinitionCatalog, FaceDefinition, Layout,
+    StaticOperation,
 };
 
-pub(crate) enum PublicTrigger {
-    Entry,
-    EntryOrAttack,
-    ControllerUpkeep,
-    CombatDamageToPlayer,
-}
-
-pub(crate) fn public_trigger(ability: &AbilityDefinition) -> Option<PublicTrigger> {
-    let trigger = ability.trigger.as_ref()?;
-    if ability.active_zones.zones != [AbilityZone::Battlefield]
-        || trigger.from_zone.is_some()
-        || trigger.source_tap_condition != SourceTapCondition::Any
-        || trigger.activation_cost_filter != TriggerActivationCostFilter::Any
-        || trigger.activation_kind_filter != TriggerActivationKindFilter::Any
-        || trigger.zone_change_reason != ZoneChangeReasonFilter::Any
-        || trigger.exclude_source
-        || trigger.condition_program.is_some()
-        || trigger.observation_condition.is_some()
-        || trigger.intervening_condition.is_some()
-        || !trigger.captures.is_empty()
-    {
-        return None;
-    }
-    if trigger.event == TriggerEventKind::StepOrPhase {
-        return (trigger.step == Some(TriggerStep::Upkeep)
-            && trigger.subject == TriggerSubject::Any
-            && trigger.controller_scope == TriggerControllerScope::SourceController
-            && trigger.to_zone.is_none()
-            && trigger.object_filter.is_none()
-            && trigger.additional_events.is_empty())
-        .then_some(PublicTrigger::ControllerUpkeep);
-    }
-    if trigger.step.is_some() || trigger.controller_scope != TriggerControllerScope::Any {
-        return None;
-    }
-    if trigger.event == TriggerEventKind::Damage {
-        return (trigger.subject == TriggerSubject::SourceCombatDamage
-            && trigger.object_filter == Some(TargetPredicate::Player)
-            && trigger.to_zone.is_none()
-            && trigger.additional_events.is_empty())
-        .then_some(PublicTrigger::CombatDamageToPlayer);
-    }
-    if trigger.event != TriggerEventKind::ZoneChange
-        || trigger.to_zone != Some(AbilityZone::Battlefield)
-        || trigger.subject != TriggerSubject::Source
-        || trigger.object_filter.is_some()
-    {
-        return None;
-    }
-    match trigger.additional_events.as_slice() {
-        [] => Some(PublicTrigger::Entry),
-        [TriggerEventKind::AttackersDeclared] => Some(PublicTrigger::EntryOrAttack),
-        _ => None,
-    }
-}
-
-/// Resolve the ordinary printed, single-face definition supported by the first
-/// fixed-name Conjure action.
+/// Resolve the ordinary printed, single-face definition that a named conjure
+/// supports.
 #[must_use]
 pub fn default_face(catalog: &DefinitionCatalog, definition: CardDefId) -> Option<&FaceDefinition> {
     let card = catalog.card(definition)?;
@@ -78,53 +20,105 @@ pub fn default_face(catalog: &DefinitionCatalog, definition: CardDefId) -> Optio
         .then_some(face)
 }
 
-/// The verifier can bind both operands directly to the trigger's own context.
+/// Whether any operation of the program, nested or not, is this action.
 #[must_use]
-pub fn trigger_program() -> Program {
-    let controller = Register::new(0, ValueType::Player);
-    let ability = Register::new(1, ValueType::Ability);
-    Program {
-        version: vizier_rules::IR_VERSION,
-        continuation_version: vizier_rules::CONTINUATION_VERSION,
-        kind: ProgramKind::TriggerResolution,
-        parameters: vec![controller, ability],
-        captures: vec![],
-        required_capabilities: [Capability::CoreAction(ActionKind::ConjureNamedCardToHand)].into(),
-        operations: vec![
-            Operation::ApplyAction {
-                kind: ActionKind::ConjureNamedCardToHand,
-                inputs: vec![controller, ability],
-                continuation_slot: None,
-                item_bound: 1,
-            },
-            Operation::Return,
-        ],
+pub fn applies(operations: &[Operation], action: ActionKind) -> bool {
+    crate::any_operation(
+        operations,
+        &|operation| matches!(operation, Operation::ApplyAction { kind, .. } if *kind == action),
+    )
+}
+
+/// An ability links a definition exactly when a program of it conjures: its
+/// resolution, one of its modes or a branch of its payment.
+pub(crate) fn valid_binding(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    let modes = ability
+        .mode_choice
+        .iter()
+        .flat_map(|choice| choice.modes.iter().map(|mode| mode.program));
+    let payment = ability.resolution_payment.iter().flat_map(|payment| {
+        [payment.preparation_program, payment.alternate_program]
+            .into_iter()
+            .flatten()
+    });
+    let programs = ability
+        .programs
+        .resolution
+        .into_iter()
+        .chain(modes)
+        .chain(payment)
+        .filter_map(|id| catalog.program(id));
+    let mut conjures = false;
+    let mut enters = false;
+    for program in programs {
+        conjures |= applies(&program.operations, ActionKind::ConjureCards);
+        enters |= conjures_onto_battlefield(&program.operations);
+    }
+    match ability.named_conjure_definition {
+        Some(id) => {
+            conjures
+                && default_face(catalog, id)
+                    .is_some_and(|face| !enters || enters_without_choice(catalog, face))
+        }
+        None => !conjures,
     }
 }
 
-pub(crate) fn valid_binding(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
-    let program = ability
-        .programs
-        .resolution
-        .and_then(|id| catalog.program(id));
-    match ability.named_conjure_definition {
-        Some(id) => {
-            default_face(catalog, id).is_some()
-                && ability.kind == AbilityKind::Triggered
-                && public_trigger(ability).is_some()
-                && ability.targets.is_empty()
-                && program == Some(&trigger_program())
+/// Whether a conjure of the program puts its cards onto the battlefield.
+fn conjures_onto_battlefield(operations: &[Operation]) -> bool {
+    let zones = std::cell::RefCell::new(Vec::<Register>::new());
+    crate::any_operation(operations, &|operation| {
+        if let Operation::ConstInt { out, value } = operation
+            && ConjureZone::from_tag(*value).is_some_and(|zone| zone.entry().is_some())
+        {
+            zones.borrow_mut().push(*out);
         }
-        None => program.is_none_or(|program| {
-            !program.operations.iter().any(|operation| {
-                matches!(
-                    operation,
-                    Operation::ApplyAction {
-                        kind: ActionKind::ConjureNamedCardToHand,
-                        ..
-                    }
-                )
-            })
-        }),
-    }
+        false
+    });
+    let zones = zones.into_inner();
+    crate::any_operation(operations, &|operation| {
+        matches!(
+            operation,
+            Operation::ApplyAction { kind: ActionKind::ConjureCards, inputs, .. }
+                if inputs.last().is_some_and(|zone| zones.contains(zone))
+        )
+    })
+}
+
+/// A conjured card enters with the counters and the tapped state that its
+/// abilities give. A card that must choose something as it enters, or that
+/// needs a host, has no way to do that here.
+fn enters_without_choice(catalog: &DefinitionCatalog, face: &FaceDefinition) -> bool {
+    face.abilities.iter().all(|id| {
+        let Some(ability) = catalog.ability(*id) else {
+            return false;
+        };
+        if ability.traits.contains(&AbilityTrait::AuraSpell) {
+            return false;
+        }
+        let Some(program) = ability
+            .programs
+            .replacement
+            .and_then(|id| catalog.program(id))
+        else {
+            return true;
+        };
+        !matches!(
+            crate::decode_static_operation(program),
+            Ok(StaticOperation::EntersAsCopy { .. }
+                | StaticOperation::EntersChooseValues { .. }
+                | StaticOperation::EntersByProgram(_)
+                | StaticOperation::EntersChooseCharacteristics
+                | StaticOperation::EntersChooseStoredInteger { .. }
+                | StaticOperation::EntersChooseCounters(_)
+                | StaticOperation::EntersPayLifeAndStore { .. }
+                | StaticOperation::EntersPrepared
+                | StaticOperation::EntersExilesCreatureCardsWithVariableCounters { .. }
+                | StaticOperation::Devour { .. }
+                | StaticOperation::Amplify { .. }
+                | StaticOperation::Tribute { .. }
+                | StaticOperation::Riot
+                | StaticOperation::InitializeDayAsEnters)
+        ) && !crate::is_entry_event_program(program)
+    })
 }

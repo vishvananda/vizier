@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.hulldrifter";
+case = "A cast Hulldrifter draws two cards, and another one is crewed and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Hulldrifter"];
+covers = ["603.6a", "121.2", "702.122a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a0a7319d-9441-4aed-a351-9ff3fb3b1d9e" as $card { owner = A; zone = hand; }
+  card oracle "a0a7319d-9441-4aed-a351-9ff3fb3b1d9e" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $third; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $first; }
+}
+
+actions {
+  A cast $card;
+  A activate $old ability printed 3 choosing { sacrifice = $bear; sacrifice = $one; };
+  A attack [$old] at B;
+}

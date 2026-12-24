@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH3.priest-of-titania";
+case = "Priest of Titania makes one green for each Elf on the battlefield of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Priest of Titania"];
+covers = ["605.1a", "106.4", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a198a16-17b9-481e-b516-5bc945c7e247" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $dead { owner = A; zone = graveyard; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $held { owner = A; zone = hand; }
+  card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $ranger { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ranger;
+}

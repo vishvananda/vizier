@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DMC.jenson-carthalion-druid-exile-mana";
+case = "Jenson taps with five mana to add one mana of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jenson Carthalion, Druid Exile"];
+covers = ["605.1a", "106.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "68cefb44-afad-4638-8fdc-65a099b51d55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+
+}
+
+actions {
+  A activate $card ability printed 2;
+}

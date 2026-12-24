@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.JUD.nantuko-monastery-mana";
+case = "Nantuko Monastery is tapped for the one mana that casts Sol Ring";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Nantuko Monastery"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c6de0ee9-785d-4cd8-8a7f-5bb715763131" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ring;
+}

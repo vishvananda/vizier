@@ -1,0 +1,13 @@
+legal;
+$created_token_1.power = 3;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Goblin"];
+$created_token_2.power = 3;
+$created_token_2.toughness = 1;
+$mine.power = 4;
+$mine.toughness = 2;
+$theirs.power = 2;
+battlefield.objects = [$mine, $theirs, $created_token_1, $created_token_2];
+$c1.zone = A.graveyard;
+$c2.zone = A.graveyard;

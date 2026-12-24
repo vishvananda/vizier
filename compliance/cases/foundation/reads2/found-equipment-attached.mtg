@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.reads2.found_equipment_attached";
+case = "Stonehewer Giant attaches the Equipment that the search put onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "reads2", "persistence:reads2-found-equipment-attached"];
+covers = ["400.7j", "608.2c", "701.3a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b3d99ea0-d61f-4394-8913-b4057c38ff3e" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = A; zone = library; }
+  mana A = { white: 1, colorless: 1 };
+}
+
+actions {
+  A activate $giant ability printed 2;
+  checkpoint;
+  A choose for $giant choice 0 = [$sword];
+  A choose for $giant choice 0 = [$bear];
+}

@@ -1,0 +1,23 @@
+{
+ "key": "harness/both/Oracle-card-NabN-N-N-aeN-NaNeefaNa-is-unavailable-in-this-adapter",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/Oracle-card-NabN-N-N-aeN-NaNeefaNa-is-unavailable-in-this-adapter",
+   "kind": "harness",
+   "card": "2a2376b8-6962-4f9e-ba36-fd7de87dc77d",
+   "name": "Nikara, Lair Scavenger",
+   "case": "set.C20.nikara-lair-scavenger-partner",
+   "task": "A019",
+   "kit": "K02",
+   "catalog_hash": "e19c90c25d82009507fe65ece84c5b3c32cfb9f11ab5207fbd6a7a66d7a239b1",
+   "boundary": "both",
+   "rule": "702.124j",
+   "note": "702.124j: the target player takes Yannik, Scavenging Sentinel from the library into the hand. The script puts Yannik, Scavenging Sentinel (81ab8947-8046-4944-ae58-006a6eefa08a) there, but the card is unavailable in this adapter (UNSUPPORTED), so no script can show the search.",
+   "observed": "native: expected legal; adapter returned category 3; Oracle card 81ab8947-8046-4944-ae58-006a6eefa08a is unavailable in this adapter\nplayer-view: expected legal; adapter returned category 3; Oracle card 81ab8947-8046-4944-ae58-006a6eefa08a is unavailable in this adapter",
+   "check_sha": "17056b82654ea740",
+   "mtg_sha": "1f17101b152a3be2",
+   "state": "open"
+  }
+ ]
+}

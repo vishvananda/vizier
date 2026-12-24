@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.AER.gonti-s-aether-heart";
+case = "Gonti's Aether Heart gives two energy for itself and each other artifact of its controller, and eight energy and its exile give an extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Gonti's Aether Heart"];
+covers = ["603.6a", "107.14", "602.2b", "500.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "69428825-3c40-486d-b051-14e97a598ce6" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1 { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a2 { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $a3 { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $a4 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d1; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d2; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $d3; }
+  zone B.library bottom_to_top { card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $e1; card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $e2; }
+}
+
+actions {
+  A cast $card;
+  A cast $a1;
+  A cast $a2;
+  A cast $a3;
+  A cast $a4;
+  A cast $bear;
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

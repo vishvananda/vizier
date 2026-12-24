@@ -293,6 +293,8 @@ fn selection(
         candidates,
         count: 1,
         library_owner: None,
+        by_chance: false,
+        test: None,
         policy: vizier_rules::LibrarySelectionPolicy {
             require_count: true,
             ordered: false,

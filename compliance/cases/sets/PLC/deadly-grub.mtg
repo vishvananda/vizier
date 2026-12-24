@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.PLC.deadly-grub";
+case = "Deadly Grub that is sacrificed with no time counters makes a 6/1 Insect, and Grubs that die with time counters make nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Deadly Grub"];
+covers = ["702.63a", "603.4", "603.10a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "093112dd-ebfd-4983-9357-0a9b07e10bb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  card oracle "093112dd-ebfd-4983-9357-0a9b07e10bb1" as $early { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2}; }
+  card oracle "093112dd-ebfd-4983-9357-0a9b07e10bb1" as $second { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $x1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  A cast $second;
+  A cast $shock targeting $early;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

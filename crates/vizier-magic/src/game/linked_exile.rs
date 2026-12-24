@@ -3,16 +3,22 @@ use vizier_core::{ObjectId, PlayerId};
 use super::{EngineFault, MagicEngine};
 use crate::CardPack;
 use crate::state::{
-    CharacteristicRules, Duration, EffectId, EffectKind, EffectKindId, EffectState, MagicEventKind,
-    MagicState, ObjectReference, ObjectRole, RegionPlacement, RelationEndpoint, RelationKind,
-    RelationState, RuleTag, RulesSource, ScheduledEffect, StackAbilityState, TargetRef, TypedValue,
-    ZoneChangeContext, ZoneChangeRequest, ZoneKind, propose_zone_changes,
+    CharacteristicRules, Duration, EffectId, EffectKind, EffectKindId, EffectState,
+    MONARCH_DESIGNATION, MagicEventKind, MagicState, ObjectReference, ObjectRole, RegionPlacement,
+    RelationEndpoint, RelationKind, RelationState, RuleTag, RulesSource, ScheduledEffect,
+    StackAbilityState, TargetRef, TypedValue, ZoneChangeContext, ZoneChangeRequest, ZoneKind,
+    propose_zone_changes,
 };
 
 #[path = "linked_exile_delayed.rs"]
 pub(super) mod delayed;
+#[path = "linked_exile_entry.rs"]
+pub(super) mod entry;
 #[path = "linked_exile_move.rs"]
 mod movement;
+#[path = "linked_exile_set.rs"]
+mod set;
+pub(super) use set::begin_set;
 #[path = "linked_exile_return_auras.rs"]
 mod return_auras;
 use movement::begin_group;
@@ -21,8 +27,24 @@ pub(super) const LINKED_EXILE_RULE: RuleTag = RuleTag(702_027);
 pub(super) const LINKED_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(8);
 pub(super) const TARGET_EXILE_RULE: RuleTag = RuleTag(702_028);
 pub(super) const TARGET_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(9);
+pub(super) const SET_EXILE_RULE: RuleTag = RuleTag(702_032);
+pub(super) const SET_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(43);
+/// A set of cards of a hand, or of a graveyard: they return to that zone.
+pub(super) const HAND_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(53);
+pub(super) const GRAVEYARD_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(54);
+/// Permanents exiled until an opponent becomes the monarch.
+pub(super) const MONARCH_EXILE_RETURN_OPERATION: EffectKindId = EffectKindId(55);
 pub(super) const RETAINED_EXILE_RULE: RuleTag = RuleTag(702_030);
 pub(super) const RETAINED_EXILE_OPERATION: EffectKindId = EffectKindId(10);
+
+/// Whether a scheduled operation returns cards that were exiled face up
+/// until a permanent leaves.
+pub(super) const fn returns_exiled_cards(operation: EffectKindId) -> bool {
+    matches!(
+        operation,
+        LINKED_EXILE_RETURN_OPERATION | TARGET_EXILE_RETURN_OPERATION | HAND_EXILE_RETURN_OPERATION
+    )
+}
 
 pub(super) fn begin(
     engine: &MagicEngine,
@@ -158,94 +180,147 @@ fn retained_marker_for_source(state: &MagicState, effect: &EffectState, source: 
     }
 }
 
+/// A marker whose duration has ended, and what releases it.
+struct Release<'a> {
+    effect_id: EffectId,
+    effect: &'a EffectState,
+    scheduled: &'a ScheduledEffect,
+    primary_lki: crate::state::LastKnownId,
+}
+
+/// The first marker that releases now. One read of each active effect.
+fn releasable(state: &MagicState) -> Option<Release<'_>> {
+    state.active_effects().find_map(|(effect_id, effect)| {
+        let EffectKind::Scheduled(scheduled) = &effect.kind else {
+            return None;
+        };
+        let [TypedValue::Object(ObjectReference::LastKnown(primary_lki))] =
+            effect.captured.as_slice()
+        else {
+            return None;
+        };
+        let target_only = scheduled.operation == TARGET_EXILE_RETURN_OPERATION
+            && scheduled.event_kind == TARGET_EXILE_RULE;
+        let linked_group = scheduled.operation == LINKED_EXILE_RETURN_OPERATION
+            && scheduled.event_kind == LINKED_EXILE_RULE;
+        let whole_set = set::is_marker(scheduled);
+        // This marker cannot return anything after its sole target leaves
+        // exile, including a token ceasing to exist. Retire it at that
+        // boundary instead of keeping a reference until the source leaves.
+        let target_gone = match scheduled.tracked.as_slice() {
+            [ObjectReference::Live(target)] => !object_is_in_exile(state, *target),
+            [ObjectReference::LastKnown(_)] => true,
+            _ => false,
+        };
+        ((target_only || linked_group || whole_set)
+            && !scheduled.tracked.is_empty()
+            && (target_only && target_gone || source_released(state, effect)))
+        .then_some(Release {
+            effect_id,
+            effect,
+            scheduled,
+            primary_lki: *primary_lki,
+        })
+    })
+}
+
+/// The moves of the cards that the release returns, before any entry choice.
+fn returning(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    release: &Release<'_>,
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    if set::is_marker(release.scheduled) {
+        return set::returning(state, pack, rules, release.effect, release.scheduled);
+    }
+    let Some(ObjectReference::Live(primary)) = release.scheduled.tracked.first() else {
+        return Ok(Vec::new());
+    };
+    if !object_is_in_exile(state, *primary) {
+        return Ok(Vec::new());
+    }
+    let owner = super::query::owner(state, *primary).ok_or(EngineFault::CreatureOwner)?;
+    let counters = (release.scheduled.operation == LINKED_EXILE_RETURN_OPERATION)
+        .then(|| {
+            state
+                .last_known
+                .get(release.primary_lki)
+                .map(|snapshot| snapshot.object.counters.clone())
+        })
+        .flatten();
+    let Some(mut request) = return_request(state, pack, rules, *primary, owner, counters)? else {
+        return Ok(Vec::new());
+    };
+    if let Some(actor) = release.effect.controller {
+        request = request.with_battlefield_actor(actor);
+    }
+    Ok(vec![request])
+}
+
+/// The events that return these cards and retire the marker.
+fn release_events(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    release: &Release<'_>,
+    requests: Vec<ZoneChangeRequest>,
+) -> Result<Vec<MagicEventKind>, EngineFault> {
+    if set::is_marker(release.scheduled) {
+        return set::release(state, pack, rules, release, requests);
+    }
+    release_group(state, pack, rules, release, requests.into_iter().next())
+}
+
 pub(super) fn release_mutations(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    let Some((effect_id, effect, scheduled, primary_lki)) =
-        state.active_effects().find_map(|(effect_id, effect)| {
-            let EffectKind::Scheduled(scheduled) = &effect.kind else {
-                return None;
-            };
-            let [TypedValue::Object(ObjectReference::LastKnown(primary_lki))] =
-                effect.captured.as_slice()
-            else {
-                return None;
-            };
-            let target_only = scheduled.operation == TARGET_EXILE_RETURN_OPERATION
-                && scheduled.event_kind == TARGET_EXILE_RULE;
-            let linked_group = scheduled.operation == LINKED_EXILE_RETURN_OPERATION
-                && scheduled.event_kind == LINKED_EXILE_RULE;
-            // This marker cannot return anything after its sole target leaves
-            // exile, including a token ceasing to exist. Retire it at that
-            // boundary instead of keeping a reference until the source leaves.
-            let target_gone = match scheduled.tracked.as_slice() {
-                [ObjectReference::Live(target)] => !object_is_in_exile(state, *target),
-                [ObjectReference::LastKnown(_)] => true,
-                _ => false,
-            };
-            ((target_only || linked_group)
-                && !scheduled.tracked.is_empty()
-                && (target_only && target_gone || source_released(state, effect)))
-            .then_some((effect_id, effect, scheduled, *primary_lki))
-        })
-    else {
+    let Some(release) = releasable(state) else {
         return Ok(Vec::new());
     };
-    release_group(
-        state,
-        pack,
-        rules,
-        effect_id,
-        effect,
-        scheduled,
-        primary_lki,
-    )
+    let requests = returning(state, pack, rules, &release)?;
+    // A release that asks waits for its answers.
+    let queries = super::query_environment::RulesEnvironment::new(pack, rules, None);
+    if entry::may_ask(state, queries, &requests)? {
+        return Ok(Vec::new());
+    }
+    release_events(state, pack, rules, &release, requests)
 }
 
 fn release_group(
     state: &MagicState,
     pack: &CardPack,
     rules: &CharacteristicRules,
-    effect_id: EffectId,
-    effect: &EffectState,
-    scheduled: &ScheduledEffect,
-    primary_lki: crate::state::LastKnownId,
+    release: &Release<'_>,
+    request: Option<ZoneChangeRequest>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
+    let Release {
+        effect_id,
+        effect,
+        scheduled,
+        ..
+    } = *release;
     let remove_only = || {
         vec![MagicEventKind::EffectRemoved {
             effect: effect_id,
             before: effect.clone(),
         }]
     };
-    let Some(ObjectReference::Live(primary)) = scheduled.tracked.first() else {
+    let Some(request) = request else {
         return Ok(remove_only());
     };
-    if !object_is_in_exile(state, *primary) {
-        return Ok(remove_only());
-    }
-    let owner = super::query::owner(state, *primary).ok_or(EngineFault::CreatureOwner)?;
-    let counters = (scheduled.operation == LINKED_EXILE_RETURN_OPERATION)
-        .then(|| {
-            state
-                .last_known
-                .get(primary_lki)
-                .map(|snapshot| snapshot.object.counters.clone())
-        })
-        .flatten();
-    let Some(mut request) = return_request(state, pack, rules, *primary, owner, counters)? else {
+    let queries = super::query_environment::RulesEnvironment::new(pack, rules, None);
+    let Some(request) = super::aura_entry::forced_host(state, queries, request)? else {
         return Ok(remove_only());
     };
-    if let Some(actor) = effect.controller {
-        request = request.with_battlefield_actor(actor);
-    }
     let context = ZoneChangeContext {
         catalog: pack.catalog(),
         characteristic_rules: rules,
     };
-    let primary_batch =
-        propose_zone_changes(state, &context, &[request]).map_err(|_| EngineFault::ZoneChange)?;
+    let primary_batch = propose_zone_changes(state, &context, std::slice::from_ref(&request))
+        .map_err(|_| EngineFault::ZoneChange)?;
     let Some(successor) = primary_batch
         .transitions
         .first()
@@ -257,7 +332,14 @@ fn release_group(
     let mut preview = state.clone();
     crate::state::apply_zone_change_batch_in_event(&mut preview, &primary_batch)
         .map_err(|_| EngineFault::ZoneChange)?;
+    let attachments = super::aura_entry::requested_attachments(
+        state,
+        queries,
+        &primary_batch,
+        std::slice::from_ref(&request),
+    )?;
     let mut events = vec![MagicEventKind::ZoneChanged(primary_batch)];
+    events.extend(attachments);
     // The primary enters first. Its resulting characteristics and controller
     // determine which of the linked Auras can enter attached to it.
     let requests = return_auras::requests(
@@ -309,8 +391,28 @@ fn release_group(
     Ok(events)
 }
 
+/// An opponent of the controller became the monarch after the exile.
+fn opponent_became_monarch(state: &MagicState, effect: &EffectState) -> bool {
+    let Some(controller) = effect.controller else {
+        return false;
+    };
+    let game = state.active_instance();
+    game.players.iter().any(|(player, value)| {
+        value.designations.iter().any(|record| {
+            record.kind == MONARCH_DESIGNATION
+                && record.value == TypedValue::Bool(true)
+                && record.created_at > effect.created_at
+        }) && crate::state::players_are_opponents(game, controller, *player)
+    })
+}
+
 fn source_released(state: &MagicState, effect: &EffectState) -> bool {
-    let target_only = matches!(&effect.kind, EffectKind::Scheduled(scheduled) if scheduled.operation == TARGET_EXILE_RETURN_OPERATION);
+    if matches!(&effect.kind, EffectKind::Scheduled(scheduled) if scheduled.operation == MONARCH_EXILE_RETURN_OPERATION)
+    {
+        return opponent_became_monarch(state, effect);
+    }
+    // Only a departure of the source ends these; an untap does not.
+    let departure_only = matches!(&effect.kind, EffectKind::Scheduled(scheduled) if scheduled.operation == TARGET_EXILE_RETURN_OPERATION || set::is_marker(scheduled));
     match &effect.source {
         RulesSource::Object(ObjectReference::LastKnown(_)) => true,
         RulesSource::Object(ObjectReference::Live(source)) => {
@@ -319,7 +421,7 @@ fn source_released(state: &MagicState, effect: &EffectState) -> bool {
             else {
                 return true;
             };
-            !target_only && !permanent.tapped && permanent.tap_state_epoch > effect.created_at
+            !departure_only && !permanent.tapped && permanent.tap_state_epoch > effect.created_at
         }
         RulesSource::Ability(_) | RulesSource::Rule(_) | RulesSource::Format(_) => false,
     }

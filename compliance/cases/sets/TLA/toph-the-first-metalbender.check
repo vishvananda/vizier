@@ -1,0 +1,12 @@
+legal;
+$art.card_types = ["Artifact", "Land", "Creature"];
+$art.counter["+1/+1"] = 2;
+$art.power = 2;
+$art.toughness = 2;
+$theirs.card_types = ["Artifact"];
+turn.active_player = B;
+turn.step = end;
+stack.objects = [];
+$inn.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Artifact"];

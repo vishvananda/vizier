@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.number_values.copy_spent_no_mana";
+case = "A copy of Molten Note deals no damage because no mana was spent on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "number-values", "boundary:recipient-root-order", "persistence:number-values-copy-spent-no-mana", "mana-spent", "spell-copy"];
+covers = ["601.2h", "608.2h", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = { red: 2 };
+  card oracle "8c179b8f-3a83-49d6-9e7f-9e17c293ccbb" as $note { owner = A; zone = hand; }
+  card oracle "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca" as $copy { owner = B; zone = hand; }
+  card oracle "6189cd17-61aa-420a-ba53-5ddaf2bbc2ba" as $baloth { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $note hold choosing { variable x = 1; target_group 1 = [$baloth]; };
+  A pass priority;
+  B cast $copy targeting $note hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B choose for $copy choice 0 = $baloth;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

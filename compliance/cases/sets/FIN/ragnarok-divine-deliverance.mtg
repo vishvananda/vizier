@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FIN.ragnarok-divine-deliverance";
+case = "Ragnarok attacks at once after a control change, stays untapped, tramples over two blockers, and on death destroys a permanent and returns a permanent card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ragnarok, Divine Deliverance"];
+covers = ["702.20b", "702.19b", "702.10b", "702.111b", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "14b839ef-80b1-4e7d-b2fd-38e973899cde" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $magic { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ret { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $magic targeting $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$b1 -> $card, $b2 -> $card];
+  A assign combat_damage from $card = [$b1: 2, $b2: 2, B: 3];
+  A cast $bolt targeting $card;
+  A choose for $card choice 0 = $plains;
+  A choose for $card choice 1 = $ret;
+  A pass priority; B pass priority;
+}

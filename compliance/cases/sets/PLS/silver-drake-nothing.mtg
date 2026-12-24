@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.PLS.silver-drake-nothing";
+case = "Silver Drake dies in response to its own trigger, so its controller has no white or blue creature to return and the creature of the opponent stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Silver Drake"];
+covers = ["603.6a", "608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "ec7eb7d8-92b2-4442-856e-a9790301c3b3" as $p1 { owner = A; zone = hand; }
+  card oracle "ec7eb7d8-92b2-4442-856e-a9790301c3b3" as $p2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $p1 hold;
+  A pass priority; B pass priority;
+  A cast $kill targeting $p1 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $p2 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $p2 choice 0 = $p2;
+}

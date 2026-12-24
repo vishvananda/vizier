@@ -6,8 +6,18 @@
     "240",
     "388"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.mana_restriction.myr_union_keeps_unspent"
+  ],
+  "set_cases": [
+    "set.ELD.castle-garenbrig",
+    "set.ELD.castle-garenbrig-ability",
+    "set.ELD.castle-garenbrig-creature",
+    "set.ELD.castle-garenbrig-noncreature",
+    "set.ELD.castle-garenbrig-six",
+    "set.ELD.castle-garenbrig-their-land"
+  ]
 }

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.BLB.baylen-the-haymaker-colors";
+case = "Two tapped tokens give one mana of each of the five colors in turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Baylen, the Haymaker"];
+covers = ["605.1a", "605.3a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5, colorless: 5 };
+  mana B = {};
+  card oracle "73dc28a7-37ac-4b16-aa00-967c9c44d979" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r1 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r2 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r3 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r4 { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r5 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $chap { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $rit { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A cast $r1;
+  A cast $r2;
+  A cast $r3;
+  A cast $r4;
+  A cast $r5;
+  A activate $card ability printed 1 producing white choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; };
+  A cast $chap;
+  A activate $card ability printed 1 producing blue choosing { sacrifice = $created_token_3; sacrifice = $created_token_4; };
+  A cast $reach;
+  A activate $card ability printed 1 producing black choosing { sacrifice = $created_token_5; sacrifice = $created_token_6; };
+  A cast $rit;
+  A activate $card ability printed 1 producing red choosing { sacrifice = $created_token_7; sacrifice = $created_token_8; };
+  A cast $shock targeting B;
+  A activate $card ability printed 1 producing green choosing { sacrifice = $created_token_9; sacrifice = $created_token_10; };
+  A cast $sprout;
+}

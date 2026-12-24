@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.choices4.returned_creature_sacrificed";
+case = "Footsteps of the Goryo sacrifices the permanent its target card became at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "choices4", "persistence:choices4-returned-creature-sacrificed"];
+covers = ["400.7j", "603.7b", "603.7c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "d0e8d9f0-86e9-46b7-ba6f-2976ff9148d6" as $footsteps { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A cast $footsteps targeting $bear;
+  checkpoint;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 3;
+id = "node.effect.remove_all_counters";
+case = "Remove every counter kind before gaining life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activation", "counters", "boundary:recipient-root-order"];
+covers = ["122.1", "608.2c"];
+definitions {
+  card @source { name = "Generic Remove Counters"; types = [artifact]; mana_cost = [generic 1]; oracle_text = "{T}: Remove all counters from target permanent. You gain 1 life."; }
+  card @body { name = "Generic Countered Permanent"; types = [artifact]; }
+}
+state {
+  card @source as $source { owner = A; controller = A; zone = battlefield; }
+  card @body as $body { owner = B; controller = B; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+}
+actions {
+  checkpoint;
+  A activate $source ability printed 1 targeting $body;
+  checkpoint;
+}

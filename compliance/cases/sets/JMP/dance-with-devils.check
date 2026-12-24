@@ -1,0 +1,15 @@
+legal;
+$created_token_1.controller = A;
+$created_token_1.zone = battlefield;
+$created_token_1.name = "Devil Token";
+$created_token_1.colors = [red];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Devil"];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$created_token_1, $bear, $land1, $land2, $land3, $land4];
+$bear.damage = 1;
+B.life = 19;
+A.life = 20;
+$card.zone = A.graveyard;
+stack.objects = [];

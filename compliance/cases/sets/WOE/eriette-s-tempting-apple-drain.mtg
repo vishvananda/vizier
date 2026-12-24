@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.WOE.eriette-s-tempting-apple-drain";
+case = "The Apple is sacrificed to make the opponent lose three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Eriette's Tempting Apple"];
+covers = ["602.2b", "701.21a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "b26a2875-c704-491a-b82d-07c316e53611" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting B;
+}

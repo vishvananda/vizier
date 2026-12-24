@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.event_objects.blocked_creature_destroyed";
+case = "Loyal Sentry destroys the creature that it blocks and itself before combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-objects"];
+covers = ["509.3b", "603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant {
+    owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;
+  }
+  card oracle "54b1a496-1f8e-4581-8260-bad57b25c6e3" as $sentry {
+    owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;
+  }
+}
+
+actions {
+  A attack [$giant] at B hold;
+  B block [$sentry -> $giant];
+  A pass priority;
+  B pass priority;
+}

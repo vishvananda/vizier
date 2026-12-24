@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.5DN.bringer-of-the-blue-dawn";
+case = "Bringer of the Blue Dawn is cast for five colors, draws two cards in the upkeep and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Bringer of the Blue Dawn"];
+covers = ["118.9", "603.2", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7d4676fa-4bfe-43b4-9241-c2a33214852a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c4;
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c3;
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c2;
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $c1;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$wall -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$wall: 2, B: 3];
+}

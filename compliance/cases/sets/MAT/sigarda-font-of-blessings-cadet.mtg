@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MAT.sigarda-font-of-blessings-cadet";
+case = "A Human spell can be cast from the top of the library with the same mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Sigarda, Font of Blessings"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "5fe07a76-f261-4f16-8a15-571bed707261" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rest;
+    card oracle "17969b71-9612-45ff-b789-1c033f832154" as $topcard;
+  }
+}
+
+actions {
+  A cast $topcard;
+}

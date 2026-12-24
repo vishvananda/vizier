@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.sequence_decisions.countered_spell_draw_asks_its_controller";
+case = "The controller of Vex cannot answer for the controller of the countered spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "sequence-decisions", "persistence:sequence-decisions-countered-spell-draw-asks-its-controller"];
+covers = ["608.2d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "fd6ba826-e7b1-4375-8aaf-c3cd3dc7ba07" as $vex { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A pass priority;
+  B cast $vex targeting $shock hold;
+  B pass priority;
+  A pass priority;
+  checkpoint;
+  B choose for $vex choice 0 = true;
+}

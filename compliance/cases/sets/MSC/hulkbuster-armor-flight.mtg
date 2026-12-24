@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.hulkbuster-armor-flight";
+case = "Equip Hero for three sets the Hero to base 9/9, a counter still applies on top, and the unblocked Hero deals ten damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hulkbuster Armor"];
+covers = ["702.6c", "613.4b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "abc3f55e-5fc6-44b3-a2f5-b8f49d93249f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd403866-bef1-413a-85e2-c86e295b3589" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "51af8662-07e6-4771-8ff2-c54364987698" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $hero;
+  A attack [$hero] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

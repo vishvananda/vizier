@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EXO.welkin-hawk";
+case = "The dying Hawk fetches the other Welkin Hawk into the hand and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Welkin Hawk"];
+covers = ["603.6c", "701.23a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "4547625a-0caf-4ecc-a65f-0fd2cad70294" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "4547625a-0caf-4ecc-a65f-0fd2cad70294" as $other;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $filler;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $other;
+}

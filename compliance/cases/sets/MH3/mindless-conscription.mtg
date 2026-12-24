@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH3.mindless-conscription";
+case = "Conscription amasses three on entering and three more on the third card drawn in a turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Mindless Conscription"];
+covers = ["603.2", "603.6a", "121.2", "701.47a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "bf65e547-9d81-4f4b-8adb-46aee9088906" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib4; }
+}
+
+actions {
+  A cast $card;
+  A cast $div;
+  A cast $reach;
+}

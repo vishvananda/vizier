@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.player_events2.dragonborn_champion_five_damage";
+case = "Dragonborn Champion draws when a source of its controller deals five damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["120.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9e51ccf9-d55d-4231-8ff5-ef3ca1485c8d" as $champion { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+}
+
+actions {
+  A cast $axe targeting B;
+}

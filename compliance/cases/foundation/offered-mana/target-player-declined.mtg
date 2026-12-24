@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.offered_mana.target_player_declined";
+case = "Kalastria Highborn does nothing when its controller declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "offered-mana", "optional-payment", "persistence:offered-mana-target-player-declined"];
+covers = ["118.12", "603.3d", "608.2b"];
+
+state {
+  mana A = { black: 1 };
+  card oracle "77e319da-d782-4258-bf0e-626755e5adc9" as $highborn { owner = A; controller = A; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $highborn hold;
+  B pass priority;
+  A pass priority;
+  A choose for $highborn choice 0 = B;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A payment cancel;
+}

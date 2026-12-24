@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.goldspan-dragon-other-artifact";
+case = "Only Treasures of the controller get the two-mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Goldspan Dragon"];
+covers = ["613.1f", "604.2", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "716b3ea2-45b7-4a8f-af72-de7f4e510eff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A activate $memnite ability printed 1 producing red;
+}

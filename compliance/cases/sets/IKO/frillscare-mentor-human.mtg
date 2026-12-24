@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.frillscare-mentor-human";
+case = "Frillscare Mentor can target a non-Human creature but not a Human one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Frillscare Mentor"];
+covers = ["115.1d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3c9d217e-d7f8-43df-9bb6-58d29f93e2c4" as $second { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = $second;
+}

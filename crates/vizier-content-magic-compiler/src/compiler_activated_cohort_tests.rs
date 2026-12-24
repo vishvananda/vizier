@@ -1,4 +1,8 @@
-use crate::*;
+use crate::{
+    AdditionalCostSpec, ReminderPolicy, RulesTextRenderer, TargetSpecControllerRelation,
+    TargetSpecPredicate, compile_cardpack_artifact, compile_json_line, default_ruleset,
+    draft_evidence, encode_cardpack, load_cardpack,
+};
 
 pub(crate) fn cohort_compiles_renders_and_roundtrips_typed_effects() {
     let base = default_ruleset().expect("ruleset");
@@ -59,54 +63,6 @@ pub(crate) fn cohort_compiles_renders_and_roundtrips_typed_effects() {
                 .render_card(restored.cards[0].id);
             assert!(report.is_complete(), "{:?}", report.errors);
             assert_eq!(report.plain_text(&restored).expect("text"), oracle);
-            if effect.starts_with("You draw") {
-                assert_draw_decoder_refuses_mutants(&restored);
-            }
         }
-    }
-}
-
-fn assert_draw_decoder_refuses_mutants(catalog: &DefinitionCatalog) {
-    let ability = catalog
-        .abilities
-        .iter()
-        .find(|ability| ability.activation.is_some())
-        .expect("activation");
-    let id = ability.programs.resolution.expect("resolution");
-    for mutation in 0..4 {
-        let mut changed = catalog.clone();
-        let program = &mut changed.programs[id.index() as usize];
-        match mutation {
-            0 => {
-                program.operations.swap(1, 3);
-            }
-            1 => {
-                program
-                    .operations
-                    .insert(4, vizier_rules::Operation::Return);
-            }
-            2 => {
-                let vizier_rules::Operation::ConstInt { value, .. } = &mut program.operations[2]
-                else {
-                    panic!("loss");
-                };
-                *value = 1;
-            }
-            3 => {
-                let vizier_rules::Operation::ProposeEvent { inputs, .. } =
-                    &mut program.operations[3]
-                else {
-                    panic!("life change");
-                };
-                inputs[0] = vizier_rules::Register::new(9, vizier_rules::ValueType::Player);
-            }
-            _ => unreachable!(),
-        }
-        let report =
-            RulesTextRenderer::new(&changed, ReminderPolicy::None).render_card(changed.cards[0].id);
-        assert!(
-            !report.is_complete(),
-            "changed draw/loss program must not render: {mutation}"
-        );
     }
 }

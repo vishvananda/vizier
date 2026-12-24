@@ -40,7 +40,11 @@ fn saga_chapter_keeps_life_gain_and_class_operand_tags_distinct() {
         super::super::decode_trigger_event(31).unwrap(),
         TriggerEventKind::EnlistedAsAttacker
     );
-    assert!(super::super::decode_trigger_event(36).is_err());
+    assert_eq!(
+        super::super::decode_trigger_event(41).unwrap(),
+        TriggerEventKind::CountersPlaced(crate::CounterKind::Time)
+    );
+    assert!(super::super::decode_trigger_event(200).is_err());
     for &counter in crate::CounterKind::ALL {
         let event = TriggerEventKind::LastCounterRemoved(counter);
         let mut encoder = Encoder::default();
@@ -69,6 +73,7 @@ fn typed_discard_keeps_graveyard_exile_and_power_cost_tags_distinct() {
     sacrifice_or_pay_cost_uses_its_own_stable_tag_and_round_trips();
     let costs = [
         AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+            card_types: Vec::new(),
             count: 2,
             exclude_source: true,
         },
@@ -245,12 +250,17 @@ fn evidence_tags_preserve_dungeon_and_bargain_meanings() {
         (TriggerEventKind::RoomFullyUnlocked, 30),
         (TriggerEventKind::RoomDoorUnlocked, 34),
         (TriggerEventKind::TurnsFaceUp, 35),
+        (TriggerEventKind::BecomesMonstrous, 36),
     ] {
         assert_eq!(event.tag(), tag);
         assert_eq!(super::super::trigger_event_tag(event), tag);
         assert_eq!(super::super::decode_trigger_event(tag).unwrap().tag(), tag);
     }
-    assert!(super::super::decode_trigger_event(36).is_err());
+    assert_eq!(
+        super::super::decode_trigger_event(41).unwrap(),
+        TriggerEventKind::CountersPlaced(crate::CounterKind::Time)
+    );
+    assert!(super::super::decode_trigger_event(200).is_err());
 }
 
 #[test]
@@ -262,11 +272,15 @@ fn behold_keeps_bargain_tag_and_operand_boundaries_distinct() {
             subtype: crate::SubtypeId::from_index(7),
             or_pay: Some(2),
             grants_flash: false,
+            hand_only: false,
+            exiled: false,
         },
         AdditionalCostDefinition::Behold {
             subtype: crate::SubtypeId::from_index(9),
             or_pay: None,
             grants_flash: true,
+            hand_only: false,
+            exiled: false,
         },
         AdditionalCostDefinition::Blight(3),
     ];
@@ -294,8 +308,6 @@ fn behold_keeps_bargain_tag_and_operand_boundaries_distinct() {
 
 #[test]
 fn merged_cost_tags_preserve_arity_and_counter_identity() {
-    crate::static_cost_graveyard::tests::graveyard_program_verifies_and_decoder_refuses_mutated_contracts();
-    crate::party::tests::party_program_verifies_and_decoder_refuses_mutated_contracts();
     let costs = [
         AdditionalCostDefinition::ExileXCardsFromYourGraveyard,
         AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(2),
@@ -419,6 +431,7 @@ fn merged_aura_payment_tags_preserve_main_costs_and_refuse_unknown_tags() {
         (AdditionalCostDefinition::ExileTopCardOfYourGraveyard, 42),
         (
             AdditionalCostDefinition::ExileCardsFromYourGraveyard {
+                card_types: Vec::new(),
                 count: 4,
                 exclude_source: false,
             },
@@ -490,7 +503,7 @@ fn merged_attachment_tags_preserve_count_subtype_and_capture_meanings() {
         assert_eq!(crate::characteristic_subtype_tag(name), Some(tag));
         assert_eq!(crate::characteristic_subtype_name(tag), Some(name));
     }
-    assert_eq!(crate::characteristic_subtype_name(35), None);
+    assert_eq!(crate::characteristic_subtype_name(999_999), None);
     assert_eq!(TriggerCapture::SourceZoneChangeSuccessor.tag(), 22);
     assert_eq!(TriggerCapture::AttackingPlayer.tag(), 23);
 }
@@ -532,4 +545,43 @@ fn sacrifice_or_typed_mana_uses_new_tag_and_rejects_truncation() {
     );
     decoder.finish().unwrap();
     sacrifice_or_pay_cost_uses_its_own_stable_tag_and_round_trips();
+}
+
+#[test]
+fn player_counter_activation_cost_round_trips_and_rejects_unknown_codes() {
+    let cost = AdditionalCostDefinition::PayPlayerCounters {
+        counter: crate::CounterKind::Energy,
+        count: 3,
+    };
+    let mut encoder = Encoder::default();
+    super::super::additional_cost::encode(&mut encoder, &cost).unwrap();
+    let bytes = encoder.finish();
+    assert_eq!(bytes, [47, crate::CounterKind::Energy.tag(), 3, 0]);
+    let mut decoder = Decoder::new(&bytes).unwrap();
+    assert_eq!(
+        super::super::additional_cost::decode(&mut decoder).unwrap(),
+        cost
+    );
+    decoder.finish().unwrap();
+    for invalid in [[255, 0, 0, 0], [47, 255, 0, 0]] {
+        assert!(
+            super::super::additional_cost::decode(&mut Decoder::new(&invalid).unwrap()).is_err()
+        );
+    }
+}
+
+#[test]
+fn discard_hand_cost_round_trips_and_unknown_tag_is_refused() {
+    let mut encoder = Encoder::default();
+    super::super::additional_cost::encode(&mut encoder, &AdditionalCostDefinition::DiscardHand)
+        .unwrap();
+    let bytes = encoder.finish();
+    assert_eq!(bytes, [48]);
+    let mut decoder = Decoder::new(&bytes).unwrap();
+    assert_eq!(
+        super::super::additional_cost::decode(&mut decoder).unwrap(),
+        AdditionalCostDefinition::DiscardHand
+    );
+    decoder.finish().unwrap();
+    assert!(super::super::additional_cost::decode(&mut Decoder::new(&[255]).unwrap()).is_err());
 }

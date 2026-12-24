@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LEG.elder-spawn-none";
+case = "With no Island Elder Spawn is sacrificed and deals six damage to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Elder Spawn"];
+covers = ["503.1", "603.2", "120.3a", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "363b2213-4c70-4cb0-b895-81393c1082a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

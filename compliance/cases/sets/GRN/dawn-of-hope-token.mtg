@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.GRN.dawn-of-hope-token";
+case = "The ability makes a 1/1 white Soldier creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Dawn of Hope"];
+covers = ["602.2b", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d7a38484-2acc-49a6-b32d-d54dddb14d31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

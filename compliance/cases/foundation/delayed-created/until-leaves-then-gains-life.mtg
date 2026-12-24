@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.delayed_created.until_leaves_then_gains_life";
+case = "Makeshift Binding exiles its target and then gains its controller life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "linked-exile", "zone-change", "persistence:delayed-created-until-leaves-then-gains-life"];
+covers = ["608.2c", "610.3"];
+
+state {
+  mana A = { white: 3, colorless: 4 };
+  card oracle "942f3f06-1df0-40b4-8537-71cbec111852" as $binding { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $binding;
+  A choose for $binding choice 0 = $giant;
+  checkpoint;
+  A pass priority; B pass priority;
+}

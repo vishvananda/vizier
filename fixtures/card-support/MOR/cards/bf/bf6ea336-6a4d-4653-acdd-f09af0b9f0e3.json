@@ -6,7 +6,14 @@
     "81"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MOR.violet-pall",
+    "set.MOR.violet-pall-black",
+    "set.MOR.violet-pall-legal"
+  ]
 }

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ZNR.smite-the-monstrous-illegal";
+case = "Smite the Monstrous cannot target a creature with power three and toughness six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Smite the Monstrous"];
+covers = ["115.1a", "601.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "649512ed-4908-450a-9652-b2c80df5e24d" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $four { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2cdebbc2-2e0b-4d26-bb7f-4736f0318ca7" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $forest;
+  A cast $card targeting $three;
+}

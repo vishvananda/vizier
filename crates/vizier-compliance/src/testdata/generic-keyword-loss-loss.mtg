@@ -1,0 +1,29 @@
+compliance = 3;
+id = "node.keyword_loss.loss";
+case = "Loss affects only the selected creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["continuous", "keyword", "boundary:recipient-root-order"];
+covers = ["514.2", "611.2c", "613.1f", "613.7"];
+definitions {
+  card @loss { name = "Generic Keyword Loss"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Target creature loses flying until end of turn."; }
+  card @grant { name = "Generic Keyword Grant"; types = [instant]; mana_cost = [generic 0]; oracle_text = "Target creature gains flying until end of turn."; }
+  card @first { name = "Generic Flying Target"; types = [creature]; power = 2; toughness = 3; abilities { keyword flying; keyword vigilance; } }
+  card @second { name = "Generic Other Flyer"; types = [creature]; power = 2; toughness = 3; abilities { keyword flying; } }
+  card @probe { name = "Generic Flying Probe"; types = [instant]; mana_cost = [generic 0]; abilities { spell deal_damage_each 1 creature with_keyword flying and_players; } }
+}
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card @first as $first { owner = A; controller = A; zone = battlefield; }
+  card @second as $second { owner = B; controller = B; zone = battlefield; }
+  card @loss as $loss { owner = A; zone = hand; }
+  card @grant as $grant { owner = A; zone = hand; }
+}
+actions {
+  A cast $loss targeting $first;
+  checkpoint;
+  A cast @probe as $probe;
+  checkpoint;
+}

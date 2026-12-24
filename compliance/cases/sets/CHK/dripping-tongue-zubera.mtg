@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CHK.dripping-tongue-zubera";
+case = "With one other Zubera and one Bear dead this turn, Dripping-Tongue Zubera makes exactly two Spirits";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CHK", "Dripping-Tongue Zubera"];
+covers = ["603.6c", "603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "78b1cb2d-1b48-4068-b6f3-8727ef9e8080" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d2e9712-d546-40ac-a5ea-2dd7b7d9e0c1" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_below; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b_top; }
+}
+
+actions {
+  A cast $s1 targeting $bear;
+  A cast $s2 targeting $other;
+  A cast $s3 targeting $card;
+}

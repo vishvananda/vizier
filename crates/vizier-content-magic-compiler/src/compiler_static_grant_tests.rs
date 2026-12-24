@@ -1,58 +1,22 @@
 #[path = "compiler_static_subtype_roundtrip_tests.rs"]
 mod subtype_roundtrip;
 
-use crate::{AbilityAst, EffectSpec, ReminderPolicy, RulesTextRenderer, StaticPermanentSelector};
-
-fn a_chosen_color_plurality_condition_compiles_into_a_buff_and_a_state_trigger() {
-    let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000613","name":"Generic Call to Arms","layout":"normal","mana_cost":"{1}{W}","type_line":"Enchantment","oracle_text":"As this enchantment enters, choose a color and an opponent.\nWhite creatures get +1/+1 as long as the chosen color is the most common color among nontoken permanents the chosen player controls but isn't tied for most common.\nWhen the chosen color isn't the most common color among nontoken permanents the chosen player controls or is tied for most common, sacrifice this enchantment."}"#;
-    let compiled = crate::compile_json_line(source, &crate::default_ruleset().expect("ruleset"))
-        .expect("Call to Arms compiles");
-    assert_eq!(compiled.abilities.len(), 3);
-    let static_effect = compiled
-        .abilities
-        .iter()
-        .find(|ability| {
-            matches!(
-                ability.ast,
-                AbilityAst::StaticEffects { ref effects, .. }
-                    if matches!(effects.as_slice(), [EffectSpec::Conditional { condition, .. }]
-                        if matches!(condition, crate::EffectCondition::ChosenColorIsUniqueMostCommonNontokenColor))
-            )
-        })
-        .expect("conditional buff");
-    assert!(matches!(
-        static_effect.ast,
-        AbilityAst::StaticEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [EffectSpec::Conditional { .. }])
-    ));
-    let trigger = compiled
-        .abilities
-        .iter()
-        .find(|ability| ability.spec.trigger.is_some())
-        .expect("state trigger");
-    assert!(matches!(
-        trigger.spec.trigger.as_ref().and_then(|value| value.observation_condition.as_ref()),
-        Some(crate::TriggerObservationCondition::PermanentSet(crate::EffectCondition::Not(inner)))
-            if matches!(inner.as_ref(), crate::EffectCondition::ChosenColorIsUniqueMostCommonNontokenColor)
-    ));
-}
+use crate::{ReminderPolicy, RulesTextRenderer};
+use vizier_rules::{ActionKind, Operation, ProposalKind};
 
 fn a_colored_attack_cost_compiles_into_a_typed_selected_permanent_effect() {
     let card = crate::compiler_activated_tests::compile_activation_fixture(
         "Green creatures can't attack unless their controller sacrifices a land of their choice for each green creature they control that's attacking.",
         "Enchantment",
     );
-    let effects = &card.abilities[0].spec.effects;
-    let [EffectSpec::StaticSelectedPermanentEffects { selector, effects }] = effects.as_slice()
-    else {
-        panic!("one static selected effect list");
-    };
+    let ability = &card.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
     assert_eq!(selector.permanent_types, [crate::PermanentType::Creature]);
     assert_eq!(selector.color, Some(crate::ManaColor::Green));
     assert_eq!(selector.object_relation, crate::StaticObjectRelation::Any);
     assert_eq!(
-        effects,
-        &[crate::StaticPermanentEffect::RestrictAttackUnlessControllerSacrificesLand]
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::CantAttackUnlessControllerSacrificesLand)
     );
 }
 
@@ -67,7 +31,6 @@ fn parses_subtype_grants_without_card_identity() {
     crate::compiler_static::subtype_test_assertions::compiles_frenzy_oracle_reminder_as_a_granted_trigger();
     crate::compiler_triggers::unblocked_pump_turn_test_assertions::unblocked_pump_retains_end_of_turn_duration();
     crate::compiler_static_sliver_tests::assert_all_sliver_creatures_compile_to_a_global_power_toughness_modifier();
-    a_chosen_color_plurality_condition_compiles_into_a_buff_and_a_state_trigger();
     a_colored_attack_cost_compiles_into_a_typed_selected_permanent_effect();
     controller_creatures_menace_compiles_without_card_identity();
     crate::compiler_land_subtypes::tests::conditional_vigilance_on_a_gate_compiles_into_a_typed_static_effect();
@@ -82,13 +45,13 @@ fn controller_creatures_menace_compiles_without_card_identity() {
         "Creatures you control have menace.",
         "Enchantment",
     );
-    let effects = &card.abilities[0].spec.effects;
-    assert!(matches!(
-        effects.as_slice(),
-        [EffectSpec::StaticSelectedPermanentEffects { selector, effects }]
-            if selector.controller == crate::StaticControllerScope::SourceController
-                && effects == &[crate::StaticPermanentEffect::GrantKeyword(crate::GrantedKeyword::Menace)]
-    ));
+    let ability = &card.abilities[0];
+    let selector = ability.static_selector.as_ref().expect("typed selector");
+    assert_eq!(
+        selector.controller,
+        crate::StaticControllerScope::SourceController
+    );
+    assert!(ability.keywords.contains(&crate::GrantedKeyword::Menace));
 }
 
 #[test]
@@ -98,19 +61,14 @@ fn subtype_grants_compile_intrinsic_and_granted_definitions() {
     let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("subtype grants");
 
     assert_eq!(compiled.abilities.len(), 3);
-    assert!(matches!(
-        compiled.abilities[0].spec.effects.as_slice(),
-        [EffectSpec::StaticPowerToughness {
-            power: 0,
-            toughness: 0,
-            keyword: Some(crate::GrantedKeyword::Swampwalk),
-            selector: StaticPermanentSelector {
-                subtypes,
-                object_relation: crate::StaticObjectRelation::OtherThanSource,
-                ..
-            },
-        }] if subtypes == &["Zombie"]
-    ));
+    let ability = &compiled.abilities[0];
+    assert!(ability.keywords.contains(&crate::GrantedKeyword::Swampwalk));
+    let selector = ability.static_selector.as_ref().expect("Zombie selector");
+    assert_eq!(selector.subtypes, ["Zombie"]);
+    assert_eq!(
+        selector.object_relation,
+        crate::StaticObjectRelation::OtherThanSource
+    );
     assert_eq!(
         compiled
             .abilities
@@ -124,16 +82,31 @@ fn subtype_grants_compile_intrinsic_and_granted_definitions() {
         .iter()
         .find(|ability| !ability.intrinsic)
         .expect("granted regeneration definition");
-    assert!(matches!(
-        granted.ast,
-        AbilityAst::ActivatedEffects { ref effects, .. }
-            if matches!(effects.as_slice(), [crate::EffectSpec::Regenerate {
-                recipient: crate::EffectRecipient::Source,
-                rider: None,
-            }])
-    ));
+    assert!(
+        granted
+            .spec
+            .activation
+            .as_ref()
+            .is_some_and(|activation| activation.mana_cost.is_some())
+    );
+    assert!(granted.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::RegenerateObject,
+            ..
+        }
+    )));
+    assert!(compiled.abilities.iter().any(|ability| matches!(
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::GrantAbility { ordinal, .. }) if ordinal == granted.ordinal
+    )));
     let content_ruleset = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("content ruleset");
+    for ability in &compiled.abilities {
+        content_ruleset
+            .verify(&ability.program)
+            .expect("verified ability");
+    }
     let catalog = crate::build_catalog(vec![compiled], &content_ruleset).expect("catalog");
     let card = &catalog.cards[0];
     assert_eq!(
@@ -152,18 +125,30 @@ fn subtype_grants_compile_intrinsic_and_granted_definitions() {
     )
     .expect("object-set triggered ability grant");
     assert_eq!(energy_flux.abilities.len(), 2);
-    assert!(matches!(
-        energy_flux.abilities[0].ast,
-        AbilityAst::StaticGrantAbility {
-            selector: StaticPermanentSelector {
-                ref permanent_types,
-                ..
-            },
-            ..
-        } if permanent_types == &[crate::PermanentType::Artifact]
-    ));
+    let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&energy_flux))
+        .expect("energy flux ruleset");
+    let catalog =
+        crate::build_catalog(vec![energy_flux.clone()], &linked).expect("energy flux catalog");
+    vizier_content_magic::validate_catalog(&catalog, &linked).expect("valid energy flux catalog");
+    let face = catalog.face(catalog.cards[0].default_face).expect("face");
+    let grant = catalog.ability(face.abilities[0]).expect("intrinsic grant");
+    let selector = &grant.static_contributions[0].selector;
+    assert_eq!(
+        selector.permanent_types,
+        [catalog
+            .registries
+            .card_types
+            .id_for("Artifact")
+            .expect("artifact type")]
+    );
+    assert_eq!(selector.controller, crate::StaticControllerScope::Any);
+    assert_eq!(selector.object_relation, crate::StaticObjectRelation::Any);
     let granted = &energy_flux.abilities[1];
     assert!(!granted.intrinsic);
+    assert_eq!(
+        energy_flux.abilities[0].program,
+        crate::compiler_static::static_grant_ability_program(granted.ordinal)
+    );
     let trigger = granted.spec.trigger.as_ref().expect("granted trigger");
     assert_eq!(
         trigger
@@ -173,10 +158,13 @@ fn subtype_grants_compile_intrinsic_and_granted_definitions() {
             .effect_on,
         crate::ResolutionPaymentOutcome::Declined
     );
-    assert!(matches!(
-        granted.spec.effects.as_slice(),
-        [crate::EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
-    ));
+    assert!(granted.program.operations.iter().any(|operation| matches!(
+        operation,
+        vizier_rules::Operation::ApplyAction {
+            kind: vizier_rules::ActionKind::SacrificeObject,
+            ..
+        }
+    )));
 
     let cases = [
         (
@@ -193,85 +181,95 @@ fn subtype_grants_compile_intrinsic_and_granted_definitions() {
         ),
     ];
 
-    for (source, name) in cases {
-        let compiled = crate::compile_oracle_fixture(source, &ruleset)
+    let cards: Vec<_> = cases.iter().map(|(source, name)| {
+        let card = crate::compile_oracle_fixture(source, &ruleset)
             .unwrap_or_else(|error| panic!("{name} should compile: {error:?}"));
-        assert!(matches!(
-            compiled.abilities[0].spec.targets.as_slice(),
-            [crate::TargetSpec {
-                predicate: crate::TargetSpecPredicate::SourceControllerPermanentTypes(types),
-                ..
-            }] if types == &[crate::PermanentType::Land]
+        assert!(matches!(card.abilities[0].spec.targets.as_slice(),
+            [crate::TargetSpec { predicate: crate::TargetSpecPredicate::ObjectMatching {
+                domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                predicate: vizier_rules::ObjectPredicate::All(filters), inputs,
+            }, .. }] if filters.len() == 2
+                && filters.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Land.runtime_bit()))
+                && filters.contains(&vizier_rules::ObjectPredicate::ControlledBy(0))
+                && inputs == &[crate::TargetSpecPredicateInput::Controller]
         ));
-        if name == "Earthlore" {
-            assert!(compiled.abilities.iter().any(|ability| {
-                ability.spec.additional_costs
-                    == [crate::AdditionalCostSpec::Extension(
-                        crate::AdditionalCostExtension::TapAttachedPermanent,
-                    )]
-            }));
-            assert!(
-                !compiled
-                    .abilities
-                    .iter()
-                    .any(|ability| matches!(ability.ast, AbilityAst::StaticGrantAbility { .. }))
-            );
-        } else {
-            assert!(
-                compiled
-                    .abilities
-                    .iter()
-                    .any(|ability| matches!(ability.ast, AbilityAst::StaticGrantAbility { .. }))
-            );
+        let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&card)).unwrap();
+        for ability in &card.abilities {
+            linked.verify(&ability.program).expect("verified ability");
+            for program in &ability.continuous_programs {
+                linked.verify(program).expect("verified contribution");
+            }
         }
-    }
+        card
+    }).collect();
 
-    let caribou = crate::compile_oracle_fixture(cases[0].0, &ruleset).expect("Caribou Range");
+    let caribou = &cards[0];
+    let hot_springs = &cards[1];
+    let earthlore = &cards[2];
+    for card in [caribou, hot_springs] {
+        assert!(card.abilities.iter().any(|ability| matches!(
+            crate::decode_static_operation(&ability.program),
+            Ok(crate::StaticOperation::GrantAbility { ordinal, .. })
+                if card.abilities.iter().any(|granted| !granted.intrinsic && granted.ordinal == ordinal)
+        )));
+    }
     assert!(caribou.abilities.iter().any(|ability| matches!(
         ability.spec.additional_costs.as_slice(),
         [crate::AdditionalCostSpec::Extension(crate::AdditionalCostExtension::SacrificeTokenSubtype(subtype))] if subtype == "Caribou"
     )));
-    assert!(caribou.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::LifeGain {
-                amount: crate::NumberExpr::Constant(1),
-                recipient: crate::EffectRecipient::AbilityController,
-            }
-        )]
-    )));
-
-    let hot_springs = crate::compile_oracle_fixture(cases[1].0, &ruleset).expect("Hot Springs");
-    assert!(hot_springs.abilities.iter().any(|ability| matches!(
-        ability.spec.effects.as_slice(),
-        [crate::EffectSpec::Primitive(
-            crate::EffectPrimitive::PreventDamage {
-                amount: crate::DamagePreventionAmount::Next(crate::NumberExpr::Constant(1)),
-                subject: crate::DamagePreventionSubject::Recipient(crate::EffectRecipient::Target),
-                ..
-            }
-        )]
-    )));
-
-    let earthlore = crate::compile_oracle_fixture(cases[2].0, &ruleset).expect("Earthlore");
-    assert!(earthlore.abilities.iter().any(|ability| {
+    assert!(caribou.abilities.iter().any(|ability| {
         ability
-            .spec
-            .activation
-            .as_ref()
-            .is_some_and(|activation| !activation.taps_source)
-            && ability.spec.additional_costs
-                == [crate::AdditionalCostSpec::Extension(
-                    crate::AdditionalCostExtension::TapAttachedPermanent,
-                )]
-            && matches!(
-                ability.spec.targets.as_slice(),
-                [crate::TargetSpec {
-                    predicate: crate::TargetSpecPredicate::BlockingCreature,
-                    ..
-                }]
+            .program
+            .operations
+            .iter()
+            .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+            && ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ProposeEvent {
+                        kind: ProposalKind::LifeChange,
+                        ..
+                    } | Operation::ProposeEventWithResult {
+                        kind: ProposalKind::LifeChange,
+                        ..
+                    }
+                )
+            })
+    }));
+    assert!(hot_springs.abilities.iter().any(|ability| {
+        !ability.intrinsic
+            && ability
+                .program
+                .operations
+                .iter()
+                .any(|op| matches!(op, Operation::ConstInt { value: 1, .. }))
+            && ability.program.operations.iter().any(|op| {
+                matches!(
+                    op,
+                    Operation::ApplyAction {
+                        kind: ActionKind::CreatePreventionShield,
+                        ..
+                    }
+                )
+            })
+    }));
+    assert!(earthlore.abilities.iter().any(|ability| {
+        ability.spec.activation.as_ref().is_some_and(|activation| !activation.taps_source)
+            && ability.spec.additional_costs == [crate::AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::TapAttachedPermanent,
+            )]
+            && matches!(ability.spec.targets.as_slice(),
+                [crate::TargetSpec { predicate: crate::TargetSpecPredicate::ObjectMatching {
+                    domain: vizier_content_magic::TargetObjectDomain::Permanent,
+                    predicate: vizier_rules::ObjectPredicate::All(filters), .. }, .. }]
+                    if filters.contains(&vizier_rules::ObjectPredicate::CardTypes(crate::PermanentType::Creature.runtime_bit()))
+                        && filters.contains(&vizier_rules::ObjectPredicate::Blocking)
             )
     }));
+    assert!(!earthlore.abilities.iter().any(|ability| matches!(
+        crate::decode_static_operation(&ability.program),
+        Ok(crate::StaticOperation::GrantAbility { .. })
+    )));
     assert_breath_of_dreams_compiles_green_cumulative_upkeep_grant();
 }
 
@@ -293,10 +291,13 @@ fn assert_breath_of_dreams_compiles_green_cumulative_upkeep_grant() {
             .map(|payment| &payment.effect_on),
         Some(&crate::ResolutionPaymentOutcome::Declined)
     );
-    assert!(matches!(
-        grant.spec.effects.as_slice(),
-        [crate::EffectSpec::MoveSourceToOwnerGraveyardAsSacrifice]
-    ));
+    assert!(grant.program.operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::SacrificeObject,
+            ..
+        }
+    )));
     let linked = crate::ruleset_for_cards(&ruleset, std::slice::from_ref(&compiled))
         .expect("Breath ruleset");
     let catalog = crate::build_catalog(vec![compiled], &linked).expect("Breath catalog");

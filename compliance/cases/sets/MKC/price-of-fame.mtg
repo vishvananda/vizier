@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKC.price-of-fame";
+case = "Price of Fame costs two less on a legendary creature, destroys its target and surveils two each time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Price of Fame"];
+covers = ["601.2f", "701.8a", "701.25a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "45d5cd4c-7285-4507-8cbf-eace7a734f41" as $card { owner = A; zone = hand; }
+  card oracle "45d5cd4c-7285-4507-8cbf-eace7a734f41" as $card2 { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bottom; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card targeting $isa;
+  A choose for $card choice 0 = ordered [$second];
+  A cast $card2 targeting $bear;
+  A choose for $card2 choice 0 = ordered [$third];
+}

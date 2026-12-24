@@ -56,6 +56,7 @@ pub(crate) mod tests {
     fn attached_selector() -> StaticSelectorDefinition {
         StaticSelectorDefinition {
             permanent_types: vec![],
+            type_match: crate::StaticTypeMatch::Any,
             excluded_permanent_types: vec![],
             subtypes: vec![],
             supertype: None,
@@ -64,10 +65,11 @@ pub(crate) mod tests {
             controller: crate::StaticControllerScope::Any,
             tapped: None,
             source_tapped: None,
-            with_counter: None,
+            object_filter: None,
             attacking: false,
             blocking: false,
             object_relation: StaticObjectRelation::AttachedToSource,
+            predicate: None,
         }
     }
 

@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.OTJ.miriam-herd-whisperer";
+case = "Miriam puts one counter on its controller's attacking Mount and Vehicle only, and they lose hexproof on the other turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Miriam, Herd Whisperer"];
+covers = ["603.2", "122.1a", "702.11b", "611.3a", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1d88014b-8189-4a88-bee3-c2310d36f6e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $jag { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "caeb4ec1-a8ba-4ac4-ad32-edbc671e5a39" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $boltA { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $boltB { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $ma { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mb { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; }
+}
+
+actions {
+  A cast $boltA targeting $lagac;
+  A activate $ship ability printed 1 choosing { sacrifice = $card; };
+  A attack [$jag, $ship, $bear] at B;
+  A choose for $card choice 0 = ordered [1, 2];
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $boltB targeting $jag;
+  B attack [$theirs] at A;
+}

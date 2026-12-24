@@ -5,8 +5,17 @@
   "collector_numbers": [
     "36"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.zone_choice.mill_return"
+  ],
+  "set_cases": [
+    "set.SPM.madame-web-clairvoyant",
+    "set.SPM.madame-web-clairvoyant-creature",
+    "set.SPM.madame-web-clairvoyant-creature-partner",
+    "set.SPM.madame-web-clairvoyant-decline",
+    "set.SPM.madame-web-clairvoyant-mill"
+  ]
 }

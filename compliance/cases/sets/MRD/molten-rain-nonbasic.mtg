@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MRD.molten-rain-nonbasic";
+case = "A single Molten Rain on a nonbasic land deals 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Molten Rain"];
+covers = ["701.8a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "e9774695-b2f1-4014-8504-04b2339be568" as $first { owner = A; zone = hand; }
+  card oracle "a4580a1d-141e-449b-9018-e0258130634b" as $nonbasic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $first targeting $nonbasic;
+}

@@ -16,23 +16,23 @@ pub(crate) mod tests {
             panic!("activated mana ability");
         };
         assert!(activation.mana_ability && activation.taps_source);
+        // Node lowering holds the kinds in the activation and the amount in
+        // the program: one validated resource action of two mana.
+        let ability = &card.abilities[0];
+        assert!(crate::catalog_builder::display::is_node_lowered(ability));
+        assert_eq!(activation.mana_kind_choices, ManaColor::ALL);
+        assert!(effects.is_empty());
         assert_eq!(
-            effects.as_slice(),
-            [crate::EffectSpec::Primitive(
-                crate::EffectPrimitive::ProduceResources {
-                    choices: vec![
-                        vec![ManaColor::White; 2],
-                        vec![ManaColor::Blue; 2],
-                        vec![ManaColor::Black; 2],
-                        vec![ManaColor::Red; 2],
-                        vec![ManaColor::Green; 2]
-                    ],
-                    recipient: crate::ResourceRecipient::ActivatingPlayer,
-                    stored_kind: None,
-                    dynamic_count: None,
-                    validation: false,
-                }
-            )]
+            crate::compiler_drk_capability_tests::steps(ability),
+            [
+                crate::compiler_drk_capability_tests::Step::Int(2),
+                crate::compiler_drk_capability_tests::Step::Int(
+                    vizier_rules::RESOURCE_VALIDATION_NONE
+                ),
+                crate::compiler_drk_capability_tests::Step::Action(
+                    vizier_rules::ActionKind::AddValidatedResource
+                ),
+            ]
         );
     }
 }

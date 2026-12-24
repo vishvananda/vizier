@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOC.emry-lurker-of-the-loch";
+case = "With one artifact of yours Emry costs one generic less, the artifacts of the opponent do not count, and she mills four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Emry, Lurker of the Loch"];
+covers = ["702.41a", "603.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "da3e7d3d-2ca0-40c3-9602-fca37c92f507" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bottom; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $m2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; }
+}
+
+actions {
+  A cast $card;
+}

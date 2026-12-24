@@ -1,66 +1,53 @@
 use super::{
     ActionStatus, ComplianceError, Driver, MAXIMUM_AUTOMATIC_COMMANDS, MagicCommand, MagicEngine,
-    MagicOutcome, PlayerId, VisibleActionKind, committed,
+    OpenDecision, PlayerId, VisibleActionKind, committed, primitive_outcome,
 };
 use vizier_magic::state::{PhaseKind, StepKind};
 
+/// Whether the player can take an action of this kind now.
+fn offers(engine: &MagicEngine, player: PlayerId, kind: VisibleActionKind) -> bool {
+    crate::fixture_projection::rules_view(engine, player)
+        .actions
+        .iter()
+        .any(|offer| offer.kind == kind)
+}
+
 impl Driver {
+    /// Pass to the next declaration of attackers. `false` when the turn of the
+    /// attacking player ends without the combat phase that was still to come:
+    /// the turn skips it (CR 506.1, 614.10). An attack after the combat phase
+    /// is one of the next turn.
     pub(super) fn advance_to_attack_declaration(
         &mut self,
         engine: &mut MagicEngine,
-    ) -> Result<(), ComplianceError> {
+        actor: PlayerId,
+    ) -> Result<bool, ComplianceError> {
+        let start = crate::fixture_projection::rules_view(engine, engine.players()[0]).turn;
         for _ in 0..MAXIMUM_AUTOMATIC_COMMANDS {
             if self.resolve_unambiguous_trigger_order(engine)? {
                 continue;
             }
-            if self.capture_pending_rule_choice(engine) {
-                return Ok(());
+            if self.rule_choice_waits(engine) {
+                return Ok(true);
             }
             let view = crate::fixture_projection::rules_view(engine, engine.players()[0]);
+            if start.active_player == Some(actor)
+                && matches!(start.phase, PhaseKind::Beginning | PhaseKind::PrecombatMain)
+                && view.turn.id != start.id
+            {
+                return Ok(false);
+            }
             if view.turn.phase == PhaseKind::Combat
                 && view.turn.step == Some(StepKind::DeclareAttackers)
                 && view.priority.holder.is_none()
             {
-                return Ok(());
+                return Ok(true);
             }
             let holder = view.priority.holder.ok_or_else(|| {
                 ComplianceError::fault("turn advance reached unavailable non-attack priority")
             })?;
-            let outcome = self.submit_new(engine, holder, MagicCommand::PassPriority)?;
-            match outcome {
-                MagicOutcome::Committed(_) if self.capture_pending_rule_choice(engine) => {
-                    return Ok(());
-                }
-                MagicOutcome::Suspended(choice) => {
-                    self.pending_target_choice = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedVenture(choice) => {
-                    self.pending_venture = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedObjectChoice(choice) => {
-                    self.pending_object_choice = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedObjectGroup(choice) => {
-                    self.pending_object_group = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedDamageOrder(choice) => {
-                    self.pending_damage_order = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedReplacement(choice) => {
-                    self.pending_replacement = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedPayment(payment) => {
-                    self.pending_payment = Some(payment);
-                    self.settle_after_payment = true;
-                    return Ok(());
-                }
-                outcome => committed(&outcome)?,
+            if self.pass_for_combat(engine, holder)? {
+                return Ok(true);
             }
         }
         Err(ComplianceError::fault(
@@ -68,81 +55,39 @@ impl Driver {
         ))
     }
 
-    pub(super) fn combat_choice_status(&self, engine: &MagicEngine) -> ActionStatus {
-        if self.has_pending_rule_choice() || engine.pending_trigger_order_decision().is_some() {
+    pub(super) fn combat_choice_status(engine: &MagicEngine) -> ActionStatus {
+        if engine.open_decision().is_some() {
             ActionStatus::Suspended
         } else {
             ActionStatus::Committed
         }
     }
 
-    fn has_pending_rule_choice(&self) -> bool {
-        self.pending_venture.is_some()
-            || self.pending_variables.is_some()
-            || self.pending_modes.is_some()
-            || self.pending_object_choice.is_some()
-            || self.pending_target_choice.is_some()
-            || self.pending_tap_state.is_some()
-            || self.pending_basic_land_type.is_some()
-            || self.pending_text_word.is_some()
-            || self.pending_value.is_some()
-            || self.pending_mana_ability.is_some()
-            || self.pending_payment.is_some()
-            || self.pending_replacement.is_some()
-            || self.pending_object_group.is_some()
-            || self.pending_component.is_some()
-            || self.pending_discard_placement.is_some()
-            || self.pending_damage_order.is_some()
+    /// Whether the engine waits for a choice, which stops the automatic
+    /// advance so that the next action can answer it. A payment that waits
+    /// here settles the stack after it is paid.
+    pub(super) fn rule_choice_waits(&mut self, engine: &MagicEngine) -> bool {
+        let open = engine.open_decision();
+        if matches!(open, Some(OpenDecision::Payment(_))) {
+            self.settle_after_payment = true;
+        }
+        open.is_some()
     }
 
-    pub(super) fn capture_pending_rule_choice(&mut self, engine: &MagicEngine) -> bool {
-        if let Some(choice) = engine.pending_venture_decision() {
-            self.pending_venture = Some(choice);
-            return true;
+    /// Pass priority once on the way through combat. Returns whether the
+    /// advance stops at a choice.
+    fn pass_for_combat(
+        &mut self,
+        engine: &mut MagicEngine,
+        holder: PlayerId,
+    ) -> Result<bool, ComplianceError> {
+        let outcome = self.submit_new(engine, holder, MagicCommand::PassPriority)?;
+        if matches!(primitive_outcome(&outcome)?, ActionStatus::Suspended) {
+            self.rule_choice_waits(engine);
+            return Ok(true);
         }
-        // Ordering more than one simultaneous trigger belongs to the controller.
-        // Pause automatic combat progress so the next fixture action can answer it.
-        if engine.pending_trigger_order_decision().is_some() {
-            return true;
-        }
-        if let Some(choice) = engine.pending_mode_decision() {
-            self.pending_modes = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_target_decision() {
-            self.pending_target_choice = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_object_choice_decision() {
-            self.pending_object_choice = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_value_decision() {
-            self.pending_value = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_payment() {
-            self.pending_payment = Some(choice);
-            self.settle_after_payment = true;
-            return true;
-        }
-        if let Some(choice) = engine.pending_replacement_decision() {
-            self.pending_replacement = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_object_group_decision() {
-            self.pending_object_group = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_proliferate_decision() {
-            self.pending_proliferate = Some(choice);
-            return true;
-        }
-        if let Some(choice) = engine.pending_discard_placement_decision() {
-            self.pending_discard_placement = Some(choice);
-            return true;
-        }
-        false
+        committed(&outcome)?;
+        Ok(self.rule_choice_waits(engine))
     }
 
     /// A single pending trigger has only one legal stack order, so it does not
@@ -181,7 +126,7 @@ impl Driver {
             if self.resolve_unambiguous_trigger_order(engine)? {
                 continue;
             }
-            if self.capture_pending_rule_choice(engine) {
+            if self.rule_choice_waits(engine) {
                 return Ok(());
             }
             let view = crate::fixture_projection::rules_view(engine, attacker);
@@ -191,25 +136,34 @@ impl Driver {
             if view.combat.is_none() || view.terminal.is_some() {
                 return Ok(());
             }
-            if engine.pending_target_decision().is_some()
-                || engine.pending_object_choice_decision().is_some()
+            // The next combat phase of this turn starts with its own attack
+            // declaration (rule 500.8), which a later action makes.
+            if view.turn.step == Some(StepKind::DeclareAttackers) && view.priority.holder.is_none()
             {
                 return Ok(());
             }
             if view.turn.step == Some(StepKind::DeclareBlockers) && view.priority.holder.is_none() {
-                committed(&self.submit_new(
-                    engine,
-                    defender,
-                    MagicCommand::DeclareBlockers { blocks: Vec::new() },
-                )?)?;
+                // Each defending player declares, in turn order (rule 509.1).
+                let declares = engine
+                    .players()
+                    .iter()
+                    .copied()
+                    .find(|player| offers(engine, *player, VisibleActionKind::DeclareBlockers))
+                    .unwrap_or(defender);
+                let none = MagicCommand::DeclareBlockers { blocks: Vec::new() };
+                committed(&self.submit_new(engine, declares, none)?).map_err(|error| {
+                    ComplianceError::invalid(format!(
+                        "attack: the defending player cannot declare no blockers, so the \
+                         attack needs `hold` and a `block` action ({error})"
+                    ))
+                })?;
                 continue;
             }
-            if engine.players().iter().copied().any(|player| {
-                crate::fixture_projection::rules_view(engine, player)
-                    .actions
-                    .iter()
-                    .any(|offer| offer.kind == VisibleActionKind::AssignCombatDamage)
-            }) {
+            if engine
+                .players()
+                .iter()
+                .any(|player| offers(engine, *player, VisibleActionKind::AssignCombatDamage))
+            {
                 return Ok(());
             }
             let holder = view.priority.holder.ok_or_else(|| {
@@ -217,36 +171,8 @@ impl Driver {
                     "combat needs an assignment choice absent from the case",
                 )
             })?;
-            let outcome = self.submit_new(engine, holder, MagicCommand::PassPriority)?;
-            match outcome {
-                MagicOutcome::Committed(_) if self.capture_pending_rule_choice(engine) => {
-                    return Ok(());
-                }
-                MagicOutcome::Suspended(choice) => {
-                    self.pending_target_choice = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedVenture(choice) => {
-                    self.pending_venture = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedObjectChoice(choice) => {
-                    self.pending_object_choice = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedObjectGroup(choice) => {
-                    self.pending_object_group = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedDamageOrder(choice) => {
-                    self.pending_damage_order = Some(choice);
-                    return Ok(());
-                }
-                MagicOutcome::SuspendedReplacement(choice) => {
-                    self.pending_replacement = Some(choice);
-                    return Ok(());
-                }
-                outcome => committed(&outcome)?,
+            if self.pass_for_combat(engine, holder)? {
+                return Ok(());
             }
         }
         Err(ComplianceError::fault(
@@ -259,9 +185,7 @@ impl Driver {
         engine: &mut MagicEngine,
     ) -> Result<(), ComplianceError> {
         for _ in 0..MAXIMUM_AUTOMATIC_COMMANDS {
-            if self.resolve_unambiguous_trigger_order(engine)?
-                || self.capture_pending_rule_choice(engine)
-            {
+            if self.resolve_unambiguous_trigger_order(engine)? || self.rule_choice_waits(engine) {
                 return Ok(());
             }
             let view = crate::fixture_projection::rules_view(engine, engine.players()[0]);
@@ -271,7 +195,9 @@ impl Driver {
             let holder = view.priority.holder.ok_or_else(|| {
                 ComplianceError::fault("turn advance reached unavailable non-block priority")
             })?;
-            committed(&self.submit_new(engine, holder, MagicCommand::PassPriority)?)?;
+            if self.pass_for_combat(engine, holder)? {
+                return Ok(());
+            }
         }
         Err(ComplianceError::fault(
             "blocker declaration advance exceeded the automatic command limit",

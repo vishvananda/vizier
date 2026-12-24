@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 2;
+$zombie.zone = A.graveyard;
+$other.zone = A.graveyard;
+$kept.zone = A.library;
+$created_token_1.zone = battlefield;
+$created_token_1.tapped = true;
+$created_token_1.subtypes = ["Zombie"];
+$created_token_2.zone = absent;
+stack.objects = [];

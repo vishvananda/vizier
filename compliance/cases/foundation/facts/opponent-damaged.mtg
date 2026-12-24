@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.facts.opponent_damaged";
+case = "War Elemental stays when an opponent was dealt damage before it entered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "facts", "persistence:facts-opponent-damaged"];
+covers = ["603.3", "608.2h", "608.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "07947d01-ebb1-46b7-9bdd-ea00e034805b" as $elemental { owner = A; zone = hand; }
+  mana A = { red: 4 };
+  mana B = {};
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $elemental hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

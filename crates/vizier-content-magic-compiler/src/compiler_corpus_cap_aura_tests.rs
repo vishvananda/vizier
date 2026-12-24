@@ -6,8 +6,6 @@ pub(crate) fn assert_contracts() {
     crate::compiler_source_counter_draw::tests::source_counter_draw_queries_its_source_and_proposes_that_many_cards();
     crate::compiler_source_power_condition::tests::guards_against_the_current_source_power();
     crate::compiler_trigger_died_condition::tests::builds_a_fail_fast_creature_death_count_guard();
-    crate::compiler_triggers::attached_counter_draw::tests::attached_creature_death_draws_for_the_source_aura_counter_count();
-    crate::compiler_triggers::entry_attached_counter::tests::aura_entry_places_the_counter_on_its_attached_creature();
     crate::compiler_triggers::source_attack_double_counter::tests::counter_doubling_checks_the_resulting_power_threshold();
     crate::compiler_triggers::source_attack_hand_size::tests::attaches_the_intervening_hand_size_condition_to_the_attack_trigger();
 }

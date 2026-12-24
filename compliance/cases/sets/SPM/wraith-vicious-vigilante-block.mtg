@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.wraith-vicious-vigilante-block";
+case = "A creature cannot block Wraith";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Wraith, Vicious Vigilante"];
+covers = ["702.4b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "38684c31-e8c6-4825-8740-1a3d34b58b39" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$wraith, $other] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $wraith];
+}

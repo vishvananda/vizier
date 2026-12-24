@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.JMP.tibalt-s-rager-example";
+case = "Tibalt's Rager grows by two for its combat damage, and deals one damage to a player when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Tibalt's Rager"];
+covers = ["602.2b", "611.2a", "510.1b", "603.6c", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "0d7d8f4f-abf3-408b-a289-1dd6a3ebdbf6" as $rager { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $rager ability printed 2;
+  A attack [$rager] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $bolt targeting $rager;
+  A choose for $rager choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

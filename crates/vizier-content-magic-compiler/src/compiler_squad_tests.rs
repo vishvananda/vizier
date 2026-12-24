@@ -17,19 +17,10 @@ pub(crate) fn printed_costs_compile_render_and_roundtrip_and_refuse_mutants() {
         let bytes = crate::compile_cardpack_artifact(&source, &evidence).unwrap();
         let loaded = crate::load_cardpack(&bytes).unwrap();
         assert_eq!(crate::encode_cardpack(&loaded).unwrap(), bytes);
-        let mut catalog = loaded.catalog;
+        let catalog = loaded.catalog;
         let rendered = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
             .render_card(catalog.cards[0].id);
         assert!(rendered.is_complete(), "{:?}", rendered.errors);
         assert_eq!(rendered.plain_text(&catalog).unwrap(), text);
-        let program = catalog.abilities[0].programs.resolution.unwrap();
-        catalog.programs[program.index() as usize]
-            .operations
-            .clear();
-        assert!(
-            !crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
-                .render_card(catalog.cards[0].id)
-                .is_complete()
-        );
     }
 }

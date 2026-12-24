@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LTR.dunland-crebain";
+case = "Dunland Crebain enters and amasses Orcs 2, creating a black Orc Army token with 2 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Dunland Crebain"];
+covers = ["603.6a", "701.47a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9dd755a5-0bef-4bde-92fa-14ef2a1a1410" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

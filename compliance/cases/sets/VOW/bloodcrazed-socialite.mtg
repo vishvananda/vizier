@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOW.bloodcrazed-socialite";
+case = "Bloodcrazed Socialite makes a Blood token and, on its next attack, sacrifices it to get +2/+2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Bloodcrazed Socialite"];
+covers = ["603.6a", "508.1m", "611.2a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7e165b4e-4c8f-4a0f-bd6e-7b0a15b12d1d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+  A choose for $card choice 0 = [$created_token_1];
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

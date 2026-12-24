@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SOI.alms-of-the-vein";
+case = "Alms of the Vein drains three from the opponent, and a discarded copy is cast for its madness cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Alms of the Vein"];
+covers = ["119.3", "702.35a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2013a774-e6ab-4f2d-a84f-fd277a637d7e" as $card { owner = A; zone = hand; }
+  card oracle "2013a774-e6ab-4f2d-a84f-fd277a637d7e" as $mad { owner = A; zone = hand; }
+  card oracle "4f65e6a9-0d90-44b9-9b76-00814db2dbd8" as $outlet { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $outlet choosing { discard = $mad; };
+  A choose for $mad choice 0 = $mad;
+  A choose for $mad choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -61,11 +61,11 @@ pub(super) fn hash_effect(hash: &mut vizier_core::CanonicalHasher, effect: &Effe
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use super::*;
     use crate::{
         ReminderPolicy, RulesTextRenderer, build_catalog, compile_json_line, default_ruleset,
         ruleset_for_cards,
     };
+    use vizier_rules::{ActionKind, Operation};
 
     pub(crate) fn assertions() {
         oracle_quantities_costs_reminders_and_ir_round_trip();
@@ -117,12 +117,13 @@ pub(crate) mod tests {
                         }
                     ))
             );
+            let expected = oracle.strip_suffix(reminder).unwrap();
             let linked = ruleset_for_cards(&rules, std::slice::from_ref(&compiled)).unwrap();
             let catalog = build_catalog(vec![compiled], &linked).unwrap();
             let report = RulesTextRenderer::new(&catalog, ReminderPolicy::None)
                 .render_card(catalog.cards[0].id);
             assert!(report.is_complete(), "{oracle}: {:?}", report.errors);
-            assert_eq!(report.plain_text(&catalog).unwrap(), oracle);
+            assert_eq!(report.plain_text(&catalog).unwrap(), expected);
         }
     }
 

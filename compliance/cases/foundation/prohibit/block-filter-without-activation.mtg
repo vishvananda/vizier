@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.prohibit.block_filter_without_activation";
+case = "Verdant Outrider can be blocked by power 2 before it is activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prohibit", "persistence:prohibit-block-filter-without-activation"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8fc049e7-a16d-4b48-b930-5c346f6718b9" as $outrider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+  A attack [$outrider] at B hold;
+  checkpoint;
+  B block [$bears -> $outrider];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEC.vedalken-engineer-other-ability";
+case = "The mana cannot activate an ability of a creature that is no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Vedalken Engineer"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "b36accb4-cde6-4b1d-b549-8c975cfa999d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85c6290e-2bf2-4666-a606-326a8209ace6" as $talon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "87edb566-8929-4961-9c03-d3657a8c6feb" as $cyc { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m; }
+}
+
+actions {
+  A activate $card ability printed 1 producing blue;
+  A activate $talon ability printed 2;
+}

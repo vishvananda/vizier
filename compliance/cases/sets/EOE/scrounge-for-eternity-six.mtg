@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.EOE.scrounge-for-eternity-six";
+case = "A creature card of mana value six is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Scrounge for Eternity"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "71982b17-1d9a-4f98-b8b5-d232e3a8cf1d" as $card { owner = A; zone = hand; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $cost { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $five { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $six choosing { sacrifice = $cost; };
+}

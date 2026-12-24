@@ -1,0 +1,12 @@
+legal;
+$a1.zone = A.hand;
+$a2.zone = A.hand;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 4;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue];
+$created_token_1.subtypes = ["Tentacle"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

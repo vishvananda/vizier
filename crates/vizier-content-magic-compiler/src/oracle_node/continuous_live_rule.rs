@@ -1,0 +1,585 @@
+//! A rule that a resolving spell or ability states for a set of permanents
+//! that a description gives, not the identities (rules 611.2a and 611.2c).
+//! The rule changes no characteristic, so the effect keeps the predicate and
+//! the engine asks it at the time of each rules question. The players,
+//! objects and numbers that the description names are read once, as the
+//! effect is created (rule 608.2h).
+//!
+//! Work: one pass over the atoms of the filter.
+#![forbid(clippy::wildcard_enum_match_arm)]
+
+use crate::gather::Gather as _;
+use oracle_ir_grammar::model::ir;
+use vizier_rules::{
+    CaptureKind, CaptureSpec, DurationKind, IterationAuthority, LiveRule, LiveWindow,
+    ObjectPredicate, Operation, ProgramKind, ProhibitedAct, Register, ValueType,
+};
+
+use super::{
+    AFFECTED, Effect, check_effect_source, create_effect, creation, lower_duration, source_presence,
+};
+use crate::oracle_node::bindings::{Resolution, Scope};
+use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::{filter, object_refs, objects, players};
+
+/// What the rule says about each permanent.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::oracle_node) enum Stated {
+    /// "Can't block" (rule 509.1b).
+    CantBlock,
+    Rule(LiveRule),
+}
+
+/// The permanents that the effect describes.
+enum Members<'a> {
+    Matching(&'a ir::ObjectFilter),
+    /// One permanent, which the effect names by identity.
+    Object(&'a ir::ObjectRef),
+    /// One permanent that the program already holds.
+    Register(Register),
+}
+
+/// Whether the set holds identities that the effect fixes as it begins, so
+/// each member can keep the rule itself (rules 608.2b and 611.2c).
+pub(in crate::oracle_node) fn fixed_set(
+    affected: &ir::EffectSubjects,
+    evaluation: &ir::EffectEvaluation,
+) -> bool {
+    let ir::EffectSubjects::Objects(set) = affected else {
+        return false;
+    };
+    matches!(evaluation, ir::EffectEvaluation::Snapshot) || names_identities(set)
+}
+
+fn names_identities(set: &ir::ObjectSet) -> bool {
+    if let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    } = set
+    {
+        return identity_filter(filter);
+    }
+    matches!(
+        set,
+        ir::ObjectSet::One(..)
+            | ir::ObjectSet::Targets(..)
+            | ir::ObjectSet::Created(..)
+            | ir::ObjectSet::Selected(..)
+            | ir::ObjectSet::Recorded(..)
+            | ir::ObjectSet::Affected(..)
+            | ir::ObjectSet::Transition { .. }
+            | ir::ObjectSet::MovedBy { .. }
+    )
+}
+
+/// Whether every object that the filter accepts is one that the effect or an
+/// earlier instruction names. A later permanent cannot join them.
+fn identity_filter(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        return parts.iter().any(identity_filter);
+    }
+    if let ir::ObjectFilter::AnyOf(parts) = filter {
+        return !parts.is_empty() && parts.iter().all(identity_filter);
+    }
+    matches!(
+        filter,
+        ir::ObjectFilter::SameObject(..)
+            | ir::ObjectFilter::DamagedBy(..)
+            | ir::ObjectFilter::InSet(..)
+    )
+}
+
+/// The filter of a subject that describes permanents on the battlefield and
+/// gains and loses members while the effect lasts.
+pub(in crate::oracle_node) fn described<'a>(
+    affected: &'a ir::EffectSubjects,
+    evaluation: &ir::EffectEvaluation,
+) -> Option<&'a ir::ObjectFilter> {
+    if fixed_set(affected, evaluation) {
+        return None;
+    }
+    if let ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter,
+    }) = affected
+    {
+        Some(filter)
+    } else {
+        None
+    }
+}
+
+/// State the rule for the described permanents, or for the one permanent that
+/// keeps it through changes of control.
+pub(in crate::oracle_node) fn create(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    stated: Stated,
+) -> Lowered<()> {
+    state(lowering, scope, operation, effect, stated, Second::None)
+}
+
+/// "Target creature blocks it this turn if able": the effect captures the
+/// attacker too (rules 509.1c and 608.2h).
+pub(in crate::oracle_node) fn create_block_requirement(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    attacker: &ir::ObjectRef,
+) -> Lowered<()> {
+    // "Blocks that creature" names a creature, which a spell is not.
+    if matches!(attacker, ir::ObjectRef::Source) && scope.resolution == Resolution::Spell {
+        return Err(unsupported(lowering, operation));
+    }
+    let stated = Stated::Rule(LiveRule::BlocksCapturedIfAble);
+    let second = Second::Attacker(attacker);
+    let ir::EffectSubjects::Objects(set) = effect.affected else {
+        return state(lowering, scope, operation, effect, stated, second);
+    };
+    if matches!(set, ir::ObjectSet::One(..)) || !fixed_set(effect.affected, effect.evaluation) {
+        return state(lowering, scope, operation, effect, stated, second);
+    }
+    // Each creature that the effect fixes keeps its own requirement
+    // (rules 509.1c and 611.2c).
+    let members = lowering.field("affected", |lowering| {
+        lowering.field("Objects", |lowering| {
+            objects::lower_objects(lowering, scope, set)
+        })
+    })?;
+    match members {
+        objects::Objects::One(member) => {
+            let second = Second::Member(member, attacker);
+            state(lowering, scope, operation, effect, stated, second)
+        }
+        objects::Objects::Set(collection, maximum) => {
+            let item = scope.emitter.register(ValueType::Object);
+            scope.emitter.open_block();
+            let second = Second::Member(item, attacker);
+            let created = state(lowering, scope, operation, effect, stated, second);
+            let operations = scope.emitter.close_block();
+            scope.emitter.push(Operation::ForEach {
+                collection,
+                item,
+                maximum,
+                authority: IterationAuthority::FiniteCollection,
+                operations,
+            });
+            created
+        }
+    }
+}
+
+/// "Creatures that match can't be blocked this turn by creatures that match"
+/// (rules 509.1b and 611.2c): each set is described, and neither is fixed.
+pub(super) fn create_block_restriction(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    blockers: &ir::ObjectFilter,
+) -> Lowered<()> {
+    state(
+        lowering,
+        scope,
+        operation,
+        effect,
+        Stated::Rule(LiveRule::CantBeBlockedByDescribed),
+        Second::Blockers(blockers),
+    )
+}
+
+/// What a rule names besides its members.
+#[derive(Clone, Copy)]
+enum Second<'a> {
+    None,
+    Attacker(&'a ir::ObjectRef),
+    /// One member of a fixed set, already in a register, and its attacker.
+    Member(Register, &'a ir::ObjectRef),
+    Blockers(&'a ir::ObjectFilter),
+}
+
+fn state(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    stated: Stated,
+    second: Second<'_>,
+) -> Lowered<()> {
+    let members = match effect.affected {
+        ir::EffectSubjects::Objects(..) if matches!(second, Second::Member(..)) => {
+            let Second::Member(member, _) = second else {
+                return Err(unsupported(lowering, operation));
+            };
+            Members::Register(member)
+        }
+        ir::EffectSubjects::Objects(ir::ObjectSet::One(object))
+            if matches!(
+                stated,
+                Stated::Rule(
+                    LiveRule::DoesNotUntap
+                        | LiveRule::AttacksOtherThanControllerIfAble
+                        | LiveRule::BlocksCapturedIfAble
+                        | LiveRule::CantAttackController
+                        | LiveRule::CantAttackControllerOrPlaneswalkers
+                )
+            ) =>
+        {
+            Members::Object(object)
+        }
+        ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter,
+        }) if matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects) => {
+            Members::Matching(filter)
+        }
+        ir::EffectSubjects::Objects(..) | ir::EffectSubjects::Players(..) => {
+            return Err(lowering.field("affected", |lowering| {
+                lowering.refuse(
+                    "EffectSubjects",
+                    effect.affected,
+                    NodeCapability::Engine("timed rule over a set that no predicate describes"),
+                )
+            }));
+        }
+    };
+    let source = check_effect_source(lowering, effect);
+    // The ability parameter precedes the values, as in every effect the
+    // engine creates for an ability.
+    let ability = scope.ability();
+    let timing = timing(lowering, scope, effect, stated, &members);
+    let (window, named, mut duration) = timing?;
+    source?;
+    let (predicate, inputs) = lowering.field("affected", |lowering| {
+        describe(lowering, scope, operation, &members)
+    })?;
+    let tag = if scope.continuous.is_empty() {
+        AFFECTED.tag
+    } else {
+        creation::next(lowering, scope, operation, &[])?.tag
+    };
+    // The first capture is the controller of the effect, which names this
+    // creation. A player that bounds the window is the second.
+    let controller = scope.controller();
+    let controller = objects::as_target(scope, controller);
+    let mut captured = Captured {
+        first: tag,
+        captures: vec![capture(tag, ValueType::Target)],
+        values: vec![controller],
+    };
+    if let Some(player) = named {
+        let player = players::lower_player(lowering, scope, player)?;
+        let player = objects::as_target(scope, player);
+        let position = captured.add(ValueType::Target, player);
+        if let DurationKind::DuringNextTurn { capture } = &mut duration {
+            *capture = captured.captures[position].tag;
+        }
+    }
+    // The engine reads the attacker as the second capture.
+    if let Second::Attacker(attacker) | Second::Member(_, attacker) = second {
+        if captured.captures.len() != 1 {
+            return Err(unsupported(lowering, operation));
+        }
+        let attacker = lowering.field("attacker", |lowering| {
+            objects::lower_object(lowering, scope, attacker)
+        })?;
+        let attacker = object_refs::object_of(scope, attacker);
+        captured.add(ValueType::Object, attacker);
+    }
+    let blockers = match second {
+        Second::Blockers(blockers) => Some(lowering.field("changes", |lowering| {
+            describe(lowering, scope, operation, &Members::Matching(blockers))
+        })?),
+        Second::None | Second::Attacker(..) | Second::Member(..) => None,
+    };
+    let mut contribution = Scope::default();
+    let mut registers = Vec::with_capacity(inputs.len());
+    for input in inputs {
+        registers.push(load(
+            lowering,
+            scope,
+            operation,
+            &mut captured,
+            &mut contribution,
+            input,
+        )?);
+    }
+    let blockers = match blockers {
+        Some((predicate, inputs)) => {
+            let mut registers = Vec::with_capacity(inputs.len());
+            for input in inputs {
+                registers.push(load(
+                    lowering,
+                    scope,
+                    operation,
+                    &mut captured,
+                    &mut contribution,
+                    input,
+                )?);
+            }
+            Some((predicate, registers))
+        }
+        None => None,
+    };
+    // The engine keeps the controller and at most two other values.
+    if captured.captures.len() > 3 {
+        return Err(unsupported(lowering, operation));
+    }
+    let act = match stated {
+        Stated::CantBlock => ProhibitedAct::Block,
+        Stated::Rule(rule) => ProhibitedAct::Live(rule, window),
+    };
+    contribution.emitter.push(Operation::EmitProhibition {
+        act,
+        predicate: Some(predicate),
+        inputs: registers,
+    });
+    if let Some((predicate, inputs)) = blockers {
+        contribution.emitter.push(Operation::EmitProhibition {
+            act: ProhibitedAct::Block,
+            predicate: Some(predicate),
+            inputs,
+        });
+    }
+    let mut program = contribution
+        .emitter
+        .finish(ProgramKind::ContinuousContribution);
+    program.captures.clone_from(&captured.captures);
+    scope.continuous_repeatable = false;
+    scope.continuous.push(program);
+    for capture in &captured.captures {
+        scope.emitter.capture(*capture);
+    }
+    let present = source_presence(lowering, scope, effect.duration, &duration)?;
+    if matches!(scope.resolution, Resolution::Activated)
+        && let Some(source) = scope.bindings.bound_source_object()
+    {
+        scope.emitter.capture_source(source);
+    }
+    for (capture, value) in captured.captures.iter().zip(captured.values) {
+        scope.emitter.push(Operation::Capture {
+            capture_tag: capture.tag,
+            value,
+        });
+    }
+    create_effect(scope, ability, duration, present);
+    Ok(())
+}
+
+/// The register of the contribution that holds one input of a predicate.
+fn load(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    captured: &mut Captured,
+    contribution: &mut Scope,
+    input: filter::Input,
+) -> Lowered<Register> {
+    let (position, value_type) = match input {
+        filter::Input::Subtype(value) => {
+            let register = contribution.emitter.register(ValueType::Subtype);
+            contribution.emitter.push(Operation::ConstSubtype {
+                out: register,
+                value,
+            });
+            return Ok(register);
+        }
+        filter::Input::Controller => (0, ValueType::Target),
+        filter::Input::Source => {
+            let source = scope.source_object().ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectRef",
+                    &ir::ObjectRef::Source,
+                    NodeCapability::Engine("the source as an object in this frame"),
+                )
+            })?;
+            (captured.add(ValueType::Object, source), ValueType::Object)
+        }
+        filter::Input::Register(value) if value.value_type == ValueType::Player => {
+            let player = objects::as_target(scope, value);
+            (captured.add(ValueType::Target, player), ValueType::Target)
+        }
+        // An object and a number are captured as they are.
+        filter::Input::Register(value)
+            if matches!(value.value_type, ValueType::Object | ValueType::Int) =>
+        {
+            (captured.add(value.value_type, value), value.value_type)
+        }
+        filter::Input::Register(..)
+        | filter::Input::ChosenX
+        | filter::Input::Counted(_)
+        | filter::Input::SourceSuccessor
+        | filter::Input::DefendingPlayer
+        | filter::Input::ActivePlayer
+        | filter::Input::EventObject(_)
+        | filter::Input::EventPlayer => {
+            return Err(unsupported(lowering, operation));
+        }
+    };
+    let register = contribution.emitter.register(value_type);
+    contribution.emitter.push(Operation::LoadCapture {
+        out: register,
+        capture_tag: captured.captures[position].tag,
+    });
+    Ok(register)
+}
+
+/// The predicate of the members and the inputs that it names.
+fn describe(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    members: &Members<'_>,
+) -> Lowered<(ObjectPredicate, Vec<filter::Input>)> {
+    if let Members::Register(member) = members {
+        return Ok((
+            ObjectPredicate::SameObject(0),
+            vec![filter::Input::Register(*member)],
+        ));
+    }
+    let lowered = match members {
+        Members::Matching(members) => filter::lower_performed(lowering, scope, members)?,
+        Members::Object(object) => filter::lower_performed(
+            lowering,
+            scope,
+            &ir::ObjectFilter::SameObject((*object).clone()),
+        )?,
+        Members::Register(_) => return Err(unsupported(lowering, operation)),
+    };
+    let inputs = lowered.inputs.into_iter().gather::<Vec<_>>();
+    match lowered.predicate {
+        Some(predicate) if vizier_content_magic::matching_predicate_is_supported(&predicate) => {
+            Ok((predicate, inputs))
+        }
+        Some(_) | None => Err(unsupported(lowering, operation)),
+    }
+}
+
+fn unsupported(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+) -> crate::oracle_node::context::Refused {
+    lowering.refuse(
+        "Operation",
+        operation,
+        NodeCapability::Engine("timed rule over a set that no predicate describes"),
+    )
+}
+
+struct Captured {
+    first: u16,
+    captures: Vec<CaptureSpec>,
+    values: Vec<Register>,
+}
+
+impl Captured {
+    /// The position of the added value.
+    fn add(&mut self, value_type: ValueType, value: Register) -> usize {
+        let position = self.captures.len();
+        let offset = u16::try_from(position).expect("a filter names few values");
+        self.captures.push(capture(self.first + offset, value_type));
+        self.values.push(value);
+        position
+    }
+}
+
+/// A value that the creation captures.
+fn capture(tag: u16, value_type: ValueType) -> CaptureSpec {
+    CaptureSpec {
+        tag,
+        kind: CaptureKind::ChosenValue,
+        value_type,
+    }
+}
+
+/// The window of the rule, the player who bounds it, and the duration of its
+/// effect. A window that ends with a step or a turn of a named player takes
+/// its deadline from that player as the engine creates the effect, so the
+/// duration here is the placeholder of the current turn.
+fn timing<'a>(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    effect: &Effect<'a>,
+    stated: Stated,
+    members: &Members<'a>,
+) -> Lowered<(LiveWindow, Option<&'a ir::PlayerRef>, DurationKind)> {
+    let refuse = |lowering: &mut Lowering, part: &'static str| {
+        Err(lowering.field("duration", |lowering| {
+            lowering.refuse("Duration", effect.duration, NodeCapability::Engine(part))
+        }))
+    };
+    if stated == Stated::Rule(LiveRule::DoesNotUntap) {
+        // "Their controllers' next untap steps" name one player when one
+        // player controls each member.
+        let player = if let ir::Duration::DuringNextUntapStep(player) = effect.duration {
+            Some(player)
+        } else if matches!(
+            effect.duration,
+            ir::Duration::DuringControllersNextUntapStep
+        ) && let Members::Matching(members) = members
+        {
+            sole_controller(members)
+        } else {
+            None
+        };
+        // Another duration bounds the rule as it bounds any other rule.
+        let untap_step = matches!(
+            effect.duration,
+            ir::Duration::DuringNextUntapStep(..)
+                | ir::Duration::DuringControllersNextUntapStep
+                | ir::Duration::UntilNextUntapStep(..)
+                | ir::Duration::DuringControllersNextUntapSteps(..)
+        );
+        if untap_step {
+            return match player {
+                Some(ir::PlayerRef::AbilityController) => Ok((
+                    LiveWindow::ControllerUntapStep,
+                    None,
+                    DurationKind::UntilEndOfTurn,
+                )),
+                Some(player) => Ok((
+                    LiveWindow::NamedPlayerUntapStep,
+                    Some(player),
+                    DurationKind::UntilEndOfTurn,
+                )),
+                None => refuse(lowering, "untap restriction for this duration"),
+            };
+        }
+    }
+    // The creation names the capture of the player (`create`).
+    if let ir::Duration::DuringNextTurn(player) = effect.duration {
+        return Ok((
+            LiveWindow::Lasting,
+            Some(player),
+            DurationKind::DuringNextTurn { capture: 0 },
+        ));
+    }
+    let duration = lowering.field("duration", |lowering| {
+        lower_duration(lowering, effect.duration, Some(scope.resolution))
+    })?;
+    // A rule keeps no condition of its own. "While you control it" is part
+    // of its duration (`query_duration`).
+    if let DurationKind::WhileConditions(conditions) = &duration
+        && !super::is_source_control(conditions)
+    {
+        return refuse(lowering, "timed rule while this condition holds");
+    }
+    Ok((LiveWindow::Lasting, None, duration))
+}
+
+/// The one player whom the filter requires to control each member.
+fn sole_controller(filter: &ir::ObjectFilter) -> Option<&ir::PlayerRef> {
+    if let ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(player)) = filter {
+        return Some(player);
+    }
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        return parts.iter().find_map(sole_controller);
+    }
+    None
+}

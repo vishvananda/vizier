@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.prevention.safe_passage_later_creature";
+case = "Safe Passage protects its controller and a creature that enters after it resolves, but not the opponent creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "prevention", "damage", "persistence:prevention-safe-passage-later-creature"];
+covers = ["120.3", "611.2c", "615.1a", "615.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "dfa459a1-b065-4488-88d3-4da388261b52" as $passage { owner = A; zone = hand; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $early { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = { red: 4 };
+}
+
+actions {
+  A cast $passage;
+  checkpoint;
+  A cast $late;
+  A pass priority;
+  B cast $s1 targeting $late;
+  A pass priority;
+  B cast $s2 targeting A;
+  A pass priority;
+  B cast $s3 targeting $early;
+  A pass priority;
+  B cast $s4 targeting $theirs;
+}

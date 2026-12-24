@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.ornate-kanzashi-land";
+case = "The exiled land of the opponent can be played this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Ornate Kanzashi"];
+covers = ["602.2b", "305.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "3c41c666-5cf4-4f35-9cb8-c41f1f78f31e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A play $top;
+}

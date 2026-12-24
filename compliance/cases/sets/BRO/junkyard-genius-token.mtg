@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRO.junkyard-genius-token";
+case = "Junkyard Genius enters and creates a tapped Powerstone artifact token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Junkyard Genius"];
+covers = ["603.6a", "111.10", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "68d4d753-5e53-48a6-8ba2-56020893c239" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -6,8 +6,15 @@
     "282",
     "810"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.effects.activated_controller_draws_card"
+  ],
+  "set_cases": [
+    "set.NEO.roadside-reliquary",
+    "set.NEO.roadside-reliquary-artifact",
+    "set.NEO.roadside-reliquary-enchantment"
+  ]
 }

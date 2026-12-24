@@ -7,8 +7,14 @@
     "42",
     "77"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.cake_enters_and_is_sacrificed",
+    "foundation.life.bolt_damages_player"
+  ],
+  "set_cases": [
+    "set.BIG.legion-extruder",
+    "set.BIG.legion-extruder-self"
+  ]
 }

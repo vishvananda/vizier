@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.THB.heliod-s-pilgrim";
+case = "Heliod's Pilgrim finds an Aura card and no other enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Heliod's Pilgrim"];
+covers = ["603.6a", "701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0fe01c7d-f435-44c1-82f1-0ec2c47d4704" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "fc5d3341-cbce-49e5-93cc-8add92479dca" as $badmoon_w;
+    card oracle "d2b29bb0-9fb5-46cd-a546-fa6c4ff6113c" as $archon_w;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $found;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears_w;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = 1;
+}

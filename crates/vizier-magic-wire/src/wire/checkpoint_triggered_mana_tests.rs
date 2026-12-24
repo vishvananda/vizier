@@ -15,8 +15,9 @@ const CARDS: &str = r#"{"oracle_id":"00000000-0000-4000-8000-0000000003a2","name
 {"oracle_id":"00000000-0000-4000-8000-0000000003a3","name":"Test Snowfall","layout":"normal","mana_cost":"{2}{U}","type_line":"Enchantment","oracle_text":"Whenever an Island is tapped for mana, its controller may add an additional {U}. If that Island is snow, its controller may add an additional {U}{U} instead. Spend this mana only to pay cumulative upkeep costs."}
 {"oracle_id":"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6","name":"Forest","layout":"normal","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)","produced_mana":["G"]}"#;
 
-fn fixture_for_snow(
+fn island_fixture(
     snow: bool,
+    paid: bool,
 ) -> (
     MagicEngine,
     CardPack,
@@ -30,6 +31,11 @@ fn fixture_for_snow(
         )
     } else {
         CARDS.to_owned()
+    };
+    let cards = if paid {
+        cards
+    } else {
+        cards.replace("{1}, {T}: Add", "{T}: Add")
     };
     let pack = CardPack::from_json_lines(&cards).expect("pack");
     let island = pack.id_for_name("Paid Island").unwrap();
@@ -87,7 +93,7 @@ fn fixture() -> (
     ManaAbilityActivation,
     TriggeredManaSelection,
 ) {
-    fixture_for_snow(false)
+    island_fixture(false, true)
 }
 
 #[test]
@@ -101,7 +107,7 @@ fn optional_mana_checkpoint_preserves_choices_and_resumes() {
         (true, Some(1)),
         (true, Some(2)),
     ] {
-        let (mut engine, pack, activation, selection) = fixture_for_snow(snow);
+        let (mut engine, pack, activation, selection) = island_fixture(snow, true);
         let command = selected.map_or(MagicCommand::ActivateManaAbility { activation }, |amount| {
             let accepted = std::num::NonZeroU32::new(amount)
                 .map(|amount| TriggeredManaSelection {
@@ -263,4 +269,41 @@ fn previous_codec_checkpoint_is_refused() {
         .unwrap()
         .state_codec_version = 66;
     assert!(decode_checkpoint_bytes(&checkpoint.encode_to_vec(), pack).is_err());
+}
+
+#[test]
+fn priority_mana_checkpoint_retains_the_pending_trigger_question() {
+    let (mut engine, pack, activation, selection) = island_fixture(true, false);
+    let outcome = engine.submit(
+        meta(&engine, 2),
+        MagicCommand::ActivateManaAbility { activation },
+    );
+    let MagicOutcome::SuspendedModes(request) = outcome else {
+        panic!("{outcome:?}")
+    };
+    let bytes = encode_checkpoint_bytes(&engine);
+    let mut malformed = private::PrivateCheckpoint::decode(bytes.as_slice()).unwrap();
+    let pending = malformed.in_flight.as_mut().unwrap();
+    pending.paid_mana_triggers = Some(super::super::triggered_mana::encode(&[selection]));
+    assert!(decode_checkpoint_bytes(&malformed.encode_to_vec(), pack.clone()).is_err());
+    let mut restored = decode_checkpoint_bytes(&bytes, pack).expect("pending mana decision");
+    assert_eq!(
+        restored.serialization_record(),
+        engine.serialization_record()
+    );
+    for game in [&mut engine, &mut restored] {
+        let result = game.submit(
+            meta(game, 2),
+            MagicCommand::ChooseModes {
+                decision_id: request.id,
+                decision_revision: request.expected_revision,
+                modes: vec![*request.modes.last().unwrap()],
+            },
+        );
+        assert!(matches!(result, MagicOutcome::Committed(_)), "{result:?}");
+    }
+    assert_eq!(
+        restored.serialization_record(),
+        engine.serialization_record()
+    );
 }

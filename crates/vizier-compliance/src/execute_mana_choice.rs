@@ -1,3 +1,4 @@
+use vizier_magic::state::{ManaCombination, ManaKind, ManaPick};
 use vizier_protocol::vizier::test::compliance::v1 as proto;
 
 use crate::ComplianceError;
@@ -34,4 +35,53 @@ pub(super) fn first_mana_kind(
         }
     };
     Ok(Some(value))
+}
+
+/// The pick that "producing" names. Several colors are one combination of
+/// them, with each color as often as the case writes it.
+pub(super) fn named_mana_pick(
+    choices: Option<&proto::ChoiceSet>,
+) -> Result<Option<ManaPick>, ComplianceError> {
+    let Some(first) = first_mana_kind(choices)? else {
+        return Ok(None);
+    };
+    let named = choices
+        .into_iter()
+        .flat_map(|choices| &choices.choices)
+        .filter(|choice| {
+            matches!(
+                choice.value.as_ref().and_then(|value| value.kind.as_ref()),
+                Some(proto::value::Kind::ManaKind(_))
+            )
+        })
+        .collect::<Vec<_>>();
+    if named.len() == 1 {
+        return Ok(Some(first.into()));
+    }
+    let mut counts = [0_u32; 5];
+    for choice in &named {
+        let single = proto::ChoiceSet {
+            choices: vec![(*choice).clone()],
+            ..proto::ChoiceSet::default()
+        };
+        let slot = match first_mana_kind(Some(&single))? {
+            Some(ManaKind::White) => 0,
+            Some(ManaKind::Blue) => 1,
+            Some(ManaKind::Black) => 2,
+            Some(ManaKind::Red) => 3,
+            Some(ManaKind::Green) => 4,
+            Some(ManaKind::Colorless) | None => {
+                return Err(ComplianceError::invalid(
+                    "a combination of mana has colors only",
+                ));
+            }
+        };
+        counts[slot] += 1;
+    }
+    if counts.iter().filter(|count| **count != 0).count() == 1 {
+        return Ok(Some(first.into()));
+    }
+    ManaCombination::new(counts)
+        .map(|combination| Some(ManaPick::Combination(combination)))
+        .ok_or_else(|| ComplianceError::invalid("activation names too much mana of one color"))
 }

@@ -5,8 +5,17 @@
   "collector_numbers": [
     "2"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.GPT.belfry-spirit",
+    "set.GPT.belfry-spirit-block",
+    "set.GPT.belfry-spirit-token-attack",
+    "set.GPT.belfry-spirit-token-block",
+    "set.GPT.belfry-spirit-unblocked"
+  ]
 }

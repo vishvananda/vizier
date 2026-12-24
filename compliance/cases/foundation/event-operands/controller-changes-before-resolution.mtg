@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.event_operands.controller_changes_before_resolution";
+case = "Synapse Sliver offers the card to the player who controls the damaging Sliver when the trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-operands", "persistence:event-operands-controller-changes-before-resolution"];
+covers = ["603.5", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b76f123d-7b78-42a1-a66e-0dee6f773687" as $synapse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $metallic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island4 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $kept { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$metallic] at B hold;
+  B block [];
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B activate $island1 ability printed 1;
+  B activate $island2 ability printed 1;
+  B activate $island3 ability printed 1;
+  B activate $island4 ability printed 1;
+  B cast $ray targeting $metallic hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $synapse choice 0 = true;
+}

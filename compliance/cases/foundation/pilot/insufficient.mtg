@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.pilot.insufficient";
+case = "One power plus the Crew bonus is short of four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "pilot"];
+covers = ["602.2b", "601.2h", "702.122a", "702.122b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "be96b9e1-10ef-4955-8d23-c39384def86d" as $subject { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f9ef763-22aa-4d43-b084-ef02465b489c" as $pilot { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $subject ability printed 2 choosing { sacrifice = $pilot; };
+}

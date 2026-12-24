@@ -48,6 +48,13 @@ pub(in crate::game) fn rebuild(
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let remaining = live_observation(engine, object, chooser, order.maximum)?;
     let continuation = &mut evaluation.continuation;
+    // The cursor skips the capture of the controller that `decode` admits.
+    if let Some(vizier_rules::Operation::Capture { capture_tag, .. }) = program.operations.first() {
+        continuation
+            .state
+            .captures
+            .insert(*capture_tag, EvaluationValue::Player(chooser));
+    }
     continuation.cursor.root_next =
         u32::try_from(order.start).map_err(|_| EngineFault::InvalidInFlightCursor)?;
     let register = usize::from(order.remaining.index);
@@ -79,6 +86,7 @@ pub(in crate::game) fn rebuild(
             evaluation.requests = requests;
         }
     }
+    super::staged_prefix::restore_recorded(engine, &mut evaluation)?;
     if !pending(engine, &evaluation) || evaluation.requests.len() != 1 {
         return Err(EngineFault::InvalidInFlightCursor);
     }

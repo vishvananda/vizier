@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMR.transguild-promenade-declined";
+case = "Transguild Promenade is sacrificed when its controller does not pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Transguild Promenade"];
+covers = ["118.12", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "98334bfa-c516-4c20-bdc5-9e32e7127adc" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/another-target-of-a-leaves-trigger-accepts-the-source-itself",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/another-target-of-a-leaves-trigger-accepts-the-source-itself",
+   "kind": "engine",
+   "card": "b7efcb42-aa52-4d13-8c7c-b2db2dd51afd",
+   "name": "Deadwood Treefolk",
+   "case": "set.C13.deadwood-treefolk-self",
+   "task": "B540",
+   "kit": "B13",
+   "catalog_hash": "ca51346f888aa678f587f8f344c5af4f0c19a5cca3325912a4b7cb7db3ed4977",
+   "boundary": "both",
+   "rule": "400.7e",
+   "note": "The leaves-the-battlefield ability says 'another target creature card', so the Deadwood Treefolk card that died must not be a legal target. The engine accepts it as the target (the AST excludes only the battlefield object, not the new graveyard card).",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "33ce352b922804c5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.C13.deadwood-treefolk-self",
+  "mtg": "compliance = 5;\nid = \"set.C13.deadwood-treefolk-self\";\ncase = \"The card that died cannot return itself\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C13\", \"Deadwood Treefolk\"];\ncovers = [\"115.1\", \"603.3d\", \"603.6c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"b7efcb42-aa52-4d13-8c7c-b2db2dd51afd\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $first { owner = A; zone = graveyard; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $murder targeting $card;\n  A choose for $card choice 0 = $card;\n}\n",
+  "check": "illegal;\n"
+ }
+}

@@ -185,10 +185,15 @@ fn resolution_operations<'a>(
             [Operation::Capture { capture_tag, value }, operations @ ..],
         ) if *value == owner
             && !ability.traits.contains(&AbilityTrait::OptionalResolution)
+            // The engine tests an intervening "if" before it offers the
+            // choice (rule 603.4).
             && ability.trigger.as_deref().is_some_and(|trigger| {
-                trigger.intervening_condition.is_none()
-                    && (crate::card_shape::is_source_entry_trigger(trigger)
-                        || matches!(trigger.event, TriggerEventKind::SagaChapter(_)))
+                matches!(trigger.event, TriggerEventKind::SagaChapter(_))
+                    || crate::card_shape::is_source_entry_trigger(&crate::TriggerDefinition {
+                        condition_program: None,
+                        intervening_condition: None,
+                        ..trigger.clone()
+                    })
             })
             && program.captures.iter().any(|capture| {
                 capture.tag == *capture_tag && capture.kind == CaptureKind::ControllerAtCreation

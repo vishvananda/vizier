@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOC.workshop-elders";
+case = "A noncreature artifact becomes a 4/4 flying artifact creature, and only artifact creatures of the controller fly";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Workshop Elders"];
+covers = ["507.1", "603.3d", "611.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9e9164be-3534-4445-bfad-00d16a50575c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $jar;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A attack [$jar, $bears] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$guard -> $bears];
+}

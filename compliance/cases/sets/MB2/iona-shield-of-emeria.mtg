@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MB2.iona-shield-of-emeria";
+case = "Iona naming red lets its controller cast a red spell and lets the opponent cast a white one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MB2", "Iona, Shield of Emeria"];
+covers = ["614.12", "101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 6, red: 1 };
+  mana B = {};
+  card oracle "5e816472-561d-43d1-ad28-80a829e2a91a" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

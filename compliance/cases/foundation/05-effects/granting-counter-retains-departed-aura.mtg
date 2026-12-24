@@ -8,11 +8,11 @@ tags = ["set:UDS", "Archery Training", "Aura", "upkeep", "optional trigger", "Ar
 covers = ["115.1a", "503.1", "603.1", "603.2", "603.3", "602.2b", "608.2c", "120.3"];
 
 state {
-  mana B = { white: 1 };
+  card "Plains" as $b_plains_1 { owner = B; controller = B; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Archery Training" as $archery { owner = A; controller = A; zone = hand; }
-  mana A = { white: 1 };
+  card "Plains" as $a_plains_1 { owner = A; controller = A; zone = battlefield; }
   card "Urza's Bauble" as $draw_a { owner = A; zone = library; }
   card "Urza's Bauble" as $draw_b { owner = B; zone = library; }
   card "Amphin Cutthroat" as $carrier { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }

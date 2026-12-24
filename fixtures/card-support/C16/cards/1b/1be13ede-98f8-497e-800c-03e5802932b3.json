@@ -5,8 +5,18 @@
   "collector_numbers": [
     "74"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed_token_owners.source_departs",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.2X2.reveillark",
+    "set.2X2.reveillark-big",
+    "set.2X2.reveillark-big-legal",
+    "set.2X2.reveillark-bounced",
+    "set.2X2.reveillark-flies",
+    "set.2X2.reveillark-full"
+  ]
 }

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MH2.spreading-insurrection";
+case = "Spreading Insurrection and its storm copy each take control of a tapped creature of the opponent, untap it and give it haste, until end of turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Spreading Insurrection"];
+covers = ["702.40a", "613.1b", "302.6", "702.10b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "bc59977f-b3a7-4bc1-9f20-0a1e36d418ae" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $card hold targeting $bear;
+  A pass priority;
+  B pass priority;
+  A choose for $created_ability_1 choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$bear, $giant] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

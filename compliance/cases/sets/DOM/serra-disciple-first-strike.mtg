@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DOM.serra-disciple-first-strike";
+case = "Serra Disciple blocks a 1/1 and kills it with first strike before it can deal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Serra Disciple"];
+covers = ["702.7b", "704.5g"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0f052d9f-5a40-4eb9-9d8a-e01dec1db191" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$cadet] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $cadet];
+}

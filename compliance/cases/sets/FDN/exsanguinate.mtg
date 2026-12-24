@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.exsanguinate";
+case = "Exsanguinate with X of three makes each of two opponents lose three life and its controller gain six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Exsanguinate"];
+covers = ["107.3a", "119.3", "800.4a", "608.2c"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 2, colorless: 3 };
+  card oracle "8164b1e8-3350-465e-8a17-75f57d326344" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.holy-justiciar";
+case = "Holy Justiciar taps a creature that is no Zombie and leaves it, and taps and exiles a Zombie";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Holy Justiciar"];
+covers = ["602.2b", "701.26a", "701.13a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9edcf49b-2767-48bd-8fbe-968527cbddf4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9edcf49b-2767-48bd-8fbe-968527cbddf4" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $x;
+  A activate $second ability printed 1 targeting $z;
+}

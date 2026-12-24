@@ -9,7 +9,9 @@ covers = ["120.3e", "400.7", "510.1b", "510.2", "603.1", "603.2", "603.3", "608.
 
 state {
   player B { life = 20; }
-  mana B = { red: 2, colorless: 1 };
+  card "Mountain" as $b_mountain_1 { owner = B; controller = B; zone = battlefield; }
+  card "Mountain" as $b_mountain_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   card "Ashnod's Transmogrant" as $transmogrant { owner = A; controller = A; zone = battlefield; }
   card "Aladdin" as $control { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card "Krovikan Vampire" as $vampire {

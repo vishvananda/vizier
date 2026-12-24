@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.stack_copies.second_spell_copy";
+case = "Tomb of Horrors Adventurer copies the second spell once when no dungeon is complete";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "stack-copies", "spell-copy", "persistence:stack-copies-second-spell-copy"];
+covers = ["111.1", "603.2", "608.3f", "707.10", "707.10f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  card oracle "4f429b99-6aca-409f-9d2e-5743d81f1f22" as $tomb { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $bear hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,4 +1,6 @@
 pub(crate) fn detain_compiles_targets_triggers_cantrip_and_renders() {
+    use crate::oracle_node::CompilePath;
+    use vizier_rules::ObjectPredicate as P;
     let ruleset = crate::default_ruleset().unwrap();
     let texts = [
         (
@@ -25,24 +27,34 @@ pub(crate) fn detain_compiles_targets_triggers_cantrip_and_renders() {
     ];
     for (kind, text) in texts {
         let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-000000001235", "name":"Generic Detainer", "layout":"normal", "type_line":kind, "mana_cost":"{1}{U}", "oracle_text":text, "power":"2", "toughness":"2", "keywords":["Detain"]}).to_string();
-        let card = crate::compile_json_line(&source, &ruleset).expect(text);
-        assert!(
-            card.coverage.status != crate::CoverageStatus::Unsupported,
-            "{:?}",
-            card.coverage
-        );
-        if matches!(
-            text,
-            "Detain target creature an opponent controls."
-                | "Detain up to two target creatures your opponents control."
-        ) {
+        let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+        let source = serde_json::from_str(&source).unwrap();
+        let (path, result) = compiler.compile_with_path(&source, &ruleset);
+        assert_eq!(path, CompilePath::Node, "{text}");
+        let card = result.expect(text);
+        let matched = compiler.compile(&source, &ruleset).unwrap();
+        let mut expected = matched.abilities[0].spec.targets.clone();
+        // Node predicates bind the controller explicitly.
+        let types = if text.contains("nonland") {
+            P::Not(Box::new(P::CardTypes(
+                crate::PermanentType::Land.runtime_bit(),
+            )))
+        } else {
+            P::CardTypes(crate::PermanentType::Creature.runtime_bit())
+        };
+        expected[0].predicate = crate::TargetSpecPredicate::ObjectMatching {
+            domain: vizier_content_magic::TargetObjectDomain::Permanent,
+            predicate: P::All(vec![types, P::ControlledByOpponentOf(0)]),
+            inputs: vec![crate::TargetSpecPredicateInput::Controller],
+        };
+        assert_eq!(card.abilities[0].spec.targets, expected, "{text}");
+        if kind != "Sorcery" {
             assert_eq!(
-                card.abilities[0].spec.targets[0].predicate,
-                crate::TargetSpecPredicate::OpponentPermanentTypes(vec![
-                    crate::PermanentType::Creature
-                ])
+                card.abilities[0].program, matched.abilities[0].program,
+                "{text}"
             );
         }
+        assert_ne!(card.coverage.status, crate::CoverageStatus::Unsupported);
         let catalog = crate::compile_catalog(
             &ruleset,
             vec![card],

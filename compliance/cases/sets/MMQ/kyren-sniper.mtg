@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MMQ.kyren-sniper";
+case = "Two Kyren Snipers deal one damage each in the upkeep, one to a player and one to a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ"];
+covers = ["115.4", "120.3c", "603.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7661dda6-4e7b-42d0-8374-0a1fe65b83e4" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7661dda6-4e7b-42d0-8374-0a1fe65b83e4" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $koth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $one choice 0 = ordered [1, 2];
+  A choose for $one choice 0 = B;
+  A choose for $two choice 0 = $koth;
+  A pass priority; B pass priority;
+  A choose for $two choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $one choice 0 = true;
+}

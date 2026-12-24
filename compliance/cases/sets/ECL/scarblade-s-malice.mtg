@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECL.scarblade-s-malice";
+case = "A creature with deathtouch and lifelink kills a larger blocker, dies, and leaves a 2/2 Elf token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Scarblade's Malice"];
+covers = ["702.2b", "702.15b", "603.7a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "66d57851-2844-4b9d-be78-e90fc620b750" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $mine;
+  A attack [$mine] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $mine];
+}

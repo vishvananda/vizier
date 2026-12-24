@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M19.isolate-two";
+case = "Isolate cannot target a permanent with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Isolate"];
+covers = ["202.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1 };
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $one { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $zero { owner = B; controller = B; zone = battlefield; }
+  card oracle "f42d4556-5be2-4861-9f88-1b630b43eff2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $two;
+}

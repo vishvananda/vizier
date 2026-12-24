@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH2.clattering-augur-return";
+case = "Clattering Augur returns itself from the graveyard to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Clattering Augur"];
+covers = ["602.1", "113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "d88f249f-5bf1-448a-91d1-f81538dfd475" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

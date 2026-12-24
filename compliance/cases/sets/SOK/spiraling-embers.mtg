@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.spiraling-embers";
+case = "Spiraling Embers deals damage equal to the number of cards in the hand of its caster as it resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Spiraling Embers"];
+covers = ["120.3a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "25a2f4c8-cdab-49a5-80fd-a75230829f3f" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $h1 { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $h2 { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h3 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.return-upon-the-tide";
+case = "Returning an Elf creates two Elf Warriors and returning a Bear creates none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Return Upon the Tide"];
+covers = ["608.2c", "400.7", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 8 };
+  mana B = {};
+  card oracle "b0bd6135-4257-4f71-bdfe-71fb3f7a36a5" as $card { owner = A; zone = hand; }
+  card oracle "b0bd6135-4257-4f71-bdfe-71fb3f7a36a5" as $card2 { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $elf;
+  A cast $card2 targeting $bear;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FIN.summon-primal-odin";
+case = "Primal Odin destroys a creature of B, then draws two cards and each player loses two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Primal Odin"];
+covers = ["714.2b", "714.3a", "714.3c", "701.8a", "121.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "032f59c3-9f47-4db3-a43c-065a99ed7efe" as $odin { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A cast $odin;
+  A choose for $odin choice 0 = $victim;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

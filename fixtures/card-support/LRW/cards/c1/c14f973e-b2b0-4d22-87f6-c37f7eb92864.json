@@ -5,8 +5,18 @@
   "collector_numbers": [
     "184"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.LRW.lowland-oaf",
+    "set.LRW.lowland-oaf-bear",
+    "set.LRW.lowland-oaf-flying",
+    "set.LRW.lowland-oaf-own",
+    "set.LRW.lowland-oaf-theirs",
+    "set.LRW.lowland-oaf-unblocked"
+  ]
 }

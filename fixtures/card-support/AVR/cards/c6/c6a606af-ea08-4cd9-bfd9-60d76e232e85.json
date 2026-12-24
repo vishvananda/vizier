@@ -5,8 +5,15 @@
   "collector_numbers": [
     "1"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.MIC.angel-of-glory-s-rise",
+    "set.MIC.angel-of-glory-s-rise-air",
+    "set.MIC.angel-of-glory-s-rise-ground"
+  ]
 }

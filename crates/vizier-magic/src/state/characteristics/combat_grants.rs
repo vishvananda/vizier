@@ -1,29 +1,125 @@
 //! What the static operations grant a permanent in combat: protection
 //! from a source quality, being blockable only by walls, having to be blocked by
 //! every able creature, and attacking as though it had haste or no
-//! defender. Each reads the permanent without static abilities and the
-//! static contributions that match it.
+//! defender. Each reads the static contributions that match the permanent.
+//! The defender exception derives it with its static abilities; the others
+//! derive it without them.
 
 use vizier_content_magic::{
     DefinitionCatalog, ManaColor, ManaKind, StaticOperation, decode_static_operation,
 };
 use vizier_core::ObjectId;
+use vizier_rules::ObjectPredicate;
 
 use super::{
-    CharacteristicError, CharacteristicRules, MagicState, derive_without_static,
-    matching_static_contributions, substitute_static_operation,
+    CharacteristicError, CharacteristicRules, MagicState, derive_characteristics_shared,
+    derive_without_static, matching_static_contributions, rule_contributions,
+    substitute_static_operation,
 };
 
 /// The source quality named by protection; artifact is independent of color.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum ProtectionQuality {
     Color(ManaColor),
     Multicolored,
     Artifacts,
     Instants,
+    /// Each source that satisfies the predicate (rule 702.16a).
+    Objects(Box<ObjectQuality>),
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// An object predicate and the subtype words its inputs name, by position.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ObjectQuality {
+    pub predicate: ObjectPredicate,
+    pub subtypes: Vec<String>,
+}
+
+fn object_grant(
+    predicate: &ObjectPredicate,
+    subtypes: &[String],
+    source: Option<ObjectId>,
+) -> ProtectionGrant {
+    ProtectionGrant {
+        quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
+            predicate: predicate.clone(),
+            subtypes: subtypes.to_vec(),
+        })),
+        source,
+        source_attachment_exempt: false,
+    }
+}
+
+/// Applies a color word substitution to each color atom of a quality
+/// (rule 612.2).
+pub(super) fn substitute_quality_color(
+    predicate: &mut ObjectPredicate,
+    from: ManaColor,
+    to: ManaColor,
+) {
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
+            for member in members {
+                substitute_quality_color(member, from, to);
+            }
+        }
+        ObjectPredicate::Not(member)
+        | ObjectPredicate::AttachedTo(member)
+        | ObjectPredicate::TargetsPermanent(member)
+        | ObjectPredicate::AbilityOf(member)
+        | ObjectPredicate::ManaSpentFrom { source: member, .. } => {
+            substitute_quality_color(member, from, to);
+        }
+        ObjectPredicate::Colors(mask) => {
+            if *mask & from.runtime_bit() != 0 {
+                *mask = (*mask & !from.runtime_bit()) | to.runtime_bit();
+            }
+        }
+        ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::SameObject(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Token
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::CardName(_) => {}
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ProtectionGrant {
     pub quality: ProtectionQuality,
     pub source: Option<ObjectId>,
@@ -38,7 +134,11 @@ pub(crate) fn protection_grants(
 ) -> Result<Vec<ProtectionGrant>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     let mut grants = Vec::new();
-    for ability_id in &current.abilities {
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let contributions = matching_static_contributions(state, catalog, rules, object, &current)?;
+    let lent =
+        super::static_borrowed_keywords::protections(&mut query, object, &current, &contributions)?;
+    for ability_id in current.abilities.iter().chain(&lent) {
         let ability = catalog
             .ability(*ability_id)
             .ok_or(CharacteristicError::UnknownAbility)?;
@@ -76,6 +176,9 @@ pub(crate) fn protection_grants(
             if let Ok(operation) = decode_static_operation(program).map(|operation| {
                 substitute_static_operation(operation, &current.text_substitutions)
             }) {
+                if let StaticOperation::ProtectionFromObjects { quality, subtypes } = &operation {
+                    grants.push(object_grant(quality, subtypes, None));
+                }
                 let (color, source_attachment_exempt) = match operation {
                     StaticOperation::ProtectionFromColor {
                         color,
@@ -108,7 +211,23 @@ pub(crate) fn protection_grants(
             }
         }
     }
-    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+    for contribution in contributions {
+        // A guarded protection asks its guard at each read (rule 611.3a).
+        if !matches!(
+            contribution.operation,
+            StaticOperation::ProtectionFromColor { .. }
+                | StaticOperation::ProtectionFromChosenColor { .. }
+                | StaticOperation::ProtectionFromMulticolored { .. }
+                | StaticOperation::ProtectionFromObjects { .. }
+        ) || !contribution.condition_holds(&mut query)?
+        {
+            continue;
+        }
+        if let StaticOperation::ProtectionFromObjects { quality, subtypes } =
+            &contribution.operation
+        {
+            grants.push(object_grant(quality, subtypes, Some(contribution.source)));
+        }
         let (color, source_attachment_exempt) = match contribution.operation {
             StaticOperation::ProtectionFromColor {
                 color,
@@ -194,9 +313,11 @@ pub(crate) fn can_block_any_number(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| contribution.operation == StaticOperation::CanBlockAnyNumber),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::CanBlockAnyNumber)
+        })?
+        .into_iter()
+        .any(|contribution| contribution.operation == StaticOperation::CanBlockAnyNumber),
     )
 }
 
@@ -208,9 +329,11 @@ pub(crate) fn blockable_only_by_walls(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| contribution.operation == StaticOperation::BlockableOnlyByWalls),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::BlockableOnlyByWalls)
+        })?
+        .into_iter()
+        .any(|contribution| contribution.operation == StaticOperation::BlockableOnlyByWalls),
     )
 }
 
@@ -222,16 +345,21 @@ pub(crate) fn blockable_only_by_permanent_types_or_color(
 ) -> Result<Vec<(Vec<vizier_content_magic::PermanentType>, ManaColor)>, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .filter_map(|contribution| match contribution.operation {
-                StaticOperation::BlockableOnlyByPermanentTypesOrColor {
-                    permanent_types,
-                    color,
-                } => Some((permanent_types, color)),
-                _ => None,
-            })
-            .collect(),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::BlockableOnlyByPermanentTypesOrColor { .. }
+            )
+        })?
+        .into_iter()
+        .filter_map(|contribution| match contribution.operation {
+            StaticOperation::BlockableOnlyByPermanentTypesOrColor {
+                permanent_types,
+                color,
+            } => Some((permanent_types, color)),
+            _ => None,
+        })
+        .collect(),
     )
 }
 
@@ -259,7 +387,9 @@ pub(crate) fn land_mana_productions(
     }
     let current = derive_without_static(state, catalog, rules, object)?;
     let mut kinds = Vec::new();
-    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+    for contribution in rule_contributions(state, catalog, rules, object, &current, |operation| {
+        matches!(operation, StaticOperation::LandManaProduction(_))
+    })? {
         let StaticOperation::LandManaProduction(kind) = contribution.operation else {
             continue;
         };
@@ -270,6 +400,47 @@ pub(crate) fn land_mana_productions(
     Ok(kinds)
 }
 
+/// How many times as much mana `object` produces when it is tapped for it.
+/// Every applicable rule applies once, so their factors multiply (rule
+/// 614.5).
+pub(crate) fn mana_multiplier(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<i64, CharacteristicError> {
+    let game = state
+        .objects()
+        .get(object)
+        .ok_or(CharacteristicError::UnknownObject)?
+        .game;
+    if state
+        .static_contribution_source_candidates(
+            game,
+            catalog,
+            rules,
+            crate::state::StaticContributionSourceScope::LandManaProduction,
+        )?
+        .is_empty()
+    {
+        return Ok(1);
+    }
+    let current = derive_without_static(state, catalog, rules, object)?;
+    Ok(
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::ManaMultiplier(_))
+        })?
+        .into_iter()
+        .fold(1_i64, |product, contribution| {
+            if let StaticOperation::ManaMultiplier(factor) = contribution.operation {
+                product.saturating_mul(i64::from(factor))
+            } else {
+                product
+            }
+        }),
+    )
+}
+
 pub(crate) fn must_be_blocked_by_all_able(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -278,9 +449,11 @@ pub(crate) fn must_be_blocked_by_all_able(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| contribution.operation == StaticOperation::MustBeBlockedByAllAble),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::MustBeBlockedByAllAble)
+        })?
+        .into_iter()
+        .any(|contribution| contribution.operation == StaticOperation::MustBeBlockedByAllAble),
     )
 }
 
@@ -292,28 +465,36 @@ pub(crate) fn must_be_blocked_by_all_flying(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation == StaticOperation::MustBeBlockedByAllFlying
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(operation, StaticOperation::MustBeBlockedByAllFlying)
+        })?
+        .into_iter()
+        .any(|contribution| contribution.operation == StaticOperation::MustBeBlockedByAllFlying),
     )
 }
 
+/// Whether a static ability states this requirement of `object` now. A
+/// requirement under a condition asks its guard at each declaration (rule
+/// 611.3a).
 pub(crate) fn can_attack_as_though_no_defender(
     state: &MagicState,
     catalog: &DefinitionCatalog,
     rules: &CharacteristicRules,
     object: ObjectId,
 ) -> Result<bool, CharacteristicError> {
-    let current = derive_without_static(state, catalog, rules, object)?;
-    Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| {
-                contribution.operation == StaticOperation::CanAttackAsThoughNoDefender
-            }),
-    )
+    // A rule applies after every layer (rule 613.11), so a group reads the
+    // keywords, power and toughness that static abilities give.
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        // The exception keeps its guard. Ask it at this declaration.
+        if contribution.operation == StaticOperation::CanAttackAsThoughNoDefender
+            && contribution.condition_holds(&mut query)?
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(crate) fn can_attack_as_though_haste(
@@ -324,22 +505,22 @@ pub(crate) fn can_attack_as_though_haste(
 ) -> Result<bool, CharacteristicError> {
     let current = derive_without_static(state, catalog, rules, object)?;
     let entered_this_turn = state
-        .active_flow_context()
-        .ok()
-        .and_then(|context| {
-            state
-                .objects()
-                .get(object)
-                .map(|value| value.entered_location_at >= context.flow().turn.started_at)
-        })
-        .unwrap_or(false);
+        .objects()
+        .get(object)
+        .is_some_and(|value| super::object_state::entered_this_turn(state, value));
     Ok(
-        matching_static_contributions(state, catalog, rules, object, &current)?
-            .into_iter()
-            .any(|contribution| match contribution.operation {
-                StaticOperation::CanAttackAsThoughHaste => true,
-                StaticOperation::CanAttackAsThoughHasteUnlessEnteredThisTurn => !entered_this_turn,
-                _ => false,
-            }),
+        rule_contributions(state, catalog, rules, object, &current, |operation| {
+            matches!(
+                operation,
+                StaticOperation::CanAttackAsThoughHaste
+                    | StaticOperation::CanAttackAsThoughHasteUnlessEnteredThisTurn
+            )
+        })?
+        .into_iter()
+        .any(|contribution| match contribution.operation {
+            StaticOperation::CanAttackAsThoughHaste => true,
+            StaticOperation::CanAttackAsThoughHasteUnlessEnteredThisTurn => !entered_this_turn,
+            _ => false,
+        }),
     )
 }

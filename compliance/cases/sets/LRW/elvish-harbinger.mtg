@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.LRW.elvish-harbinger";
+case = "Elvish Harbinger puts an Elf card on top of the library and its copies make mana of each of the five colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Elvish Harbinger"];
+covers = ["603.6a", "701.23a", "605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $second { owner = A; zone = hand; }
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $h_white { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; zone = hand; }
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $h_blue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $h_black { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8b60fcfe-fb90-4a00-a708-25b59bfc9b5a" as $wisp { owner = A; zone = hand; }
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $h_red { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; zone = hand; }
+  card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $h_green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $welf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "28ddc23c-5b0b-4747-9a33-6845acf27bec" as $found; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a; card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $b; card oracle "45b94e3c-a905-435b-aee5-bec9239fd24c" as $c; }
+}
+
+actions {
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $found;
+  A cast $mists;
+  A cast $hawk;
+  A cast $wisp;
+  A cast $goat;
+  A cast $welf;
+}

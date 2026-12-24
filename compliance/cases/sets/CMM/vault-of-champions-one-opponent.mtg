@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.CMM.vault-of-champions-one-opponent";
+case = "Vault of Champions enters tapped when its controller has only one opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Vault of Champions"];
+covers = ["102.2", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "ebc5ac83-08d4-4d6b-b840-0c4ba71a38ab" as $played { owner = A; zone = hand; }
+}
+
+actions {
+  A play $played;
+}

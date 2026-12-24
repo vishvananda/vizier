@@ -1,0 +1,17 @@
+compliance = 5;
+id = "node.search.forerunner_coalition";
+case = "Forerunner's other printed entry trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["trigger", "subtype", "boundary:recipient-root-order"];
+covers = ["603.2", "603.3"];
+state {
+  mana A = { colorless: 2, red: 1, black: 1, green: 1 };
+  card oracle "d6458cf6-eb1f-448b-8205-1b5d887ff2bf" as $source { owner = A; zone = battlefield; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $guest { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $library_card; }
+}
+actions {
+  A cast $guest;
+}

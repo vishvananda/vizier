@@ -5,8 +5,19 @@
   "collector_numbers": [
     "88"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.raker",
+    "foundation.trigger_types.overlap"
+  ],
+  "set_cases": [
+    "set.WOE.eriette-s-whisper",
+    "set.WOE.eriette-s-whisper-creature-bad",
+    "set.WOE.eriette-s-whisper-creature-ok",
+    "set.WOE.eriette-s-whisper-none",
+    "set.WOE.eriette-s-whisper-opponent-bad",
+    "set.WOE.eriette-s-whisper-opponent-ok",
+    "set.WOE.eriette-s-whisper-role"
+  ]
 }

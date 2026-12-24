@@ -117,7 +117,7 @@ fn public_object_selection_refuses_an_ineligible_object_or_short_answer() {
         for path in [ExecutionPath::Native, ExecutionPath::PlayerView] {
             let result =
                 execute_source_with_path(mutated.as_bytes(), "public-object-selection", path);
-            assert_eq!(result.code, 2, "{path:?}");
+            assert_eq!(result.code, 1, "{path:?}");
             assert!(
                 String::from_utf8_lossy(&result.output)
                     .contains("object-group answer is outside the pending choice"),

@@ -1,3 +1,4 @@
+use std::borrow::Cow;
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::faulted;
@@ -100,16 +101,16 @@ fn current_plan<'a>(
     spell: &SpellState,
 ) -> Option<(
     SearchPlan,
-    &'a vizier_content_magic::AbilityDefinition,
+    Cow<'a, vizier_content_magic::AbilityDefinition>,
     Option<ProgramEffect>,
 )> {
     if engine.stack_spell(stack_object)? != spell {
         return None;
     }
-    let ability = engine.spell_ability(stack_object)?;
+    let ability = engine.resolving_spell_ability(stack_object)?;
     let (program, verification) = engine.pack.verified_program(spell.program)?;
     let parameters =
-        super::resolve::spell_program_inputs(program, ability, &spell.choices, spell.controller)?;
+        super::resolve::spell_program_inputs(program, &ability, &spell.choices, spell.controller)?;
     let queries = AbilityTargetQueries {
         observation: crate::game::query::TargetObservation::default(),
         query: engine,
@@ -178,6 +179,18 @@ fn choice(
         .collect::<Vec<_>>();
     sort_inspected_candidates(engine, &mut candidates);
     Some((plan, candidates))
+}
+
+/// Whether `finish_declined` completes the resolution of this object.
+pub(super) fn completes(query: RulesQuery<'_>, stack_object: ObjectId) -> bool {
+    query.resolution_ability(stack_object).map_or_else(
+        || {
+            query
+                .stack_spell(stack_object)
+                .is_some_and(|spell| choice(query, stack_object, spell).is_some())
+        },
+        |ability| ability_choice(query, &ability).is_some(),
+    )
 }
 
 fn ability_choice(

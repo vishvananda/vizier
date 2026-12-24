@@ -3,6 +3,7 @@ use super::super::{
     ActionKind, CoreActionEffect, EvaluationError, ProgramEffect, Register, RegisterFile,
     int_value, player_value,
 };
+use crate::state::{ManaPaymentInstruction, ManaPaymentSettlement, ManaRequirement};
 
 pub(super) fn evaluate(
     inputs: &[Register],
@@ -19,10 +20,10 @@ pub(super) fn evaluate(
     let discard_count = u16::try_from(int_value(registers, count.index)?)
         .map_err(|_| EvaluationError::UnsupportedAction(ActionKind::WaterbendOrDiscard))?;
     effects.push(ProgramEffect::CoreAction(
-        CoreActionEffect::DiscardUnlessWaterbend(crate::state::WaterbendInstruction {
+        CoreActionEffect::DiscardUnlessWaterbend(ManaPaymentInstruction {
             player: player_value(registers, payer.index)?,
-            cost,
-            discard_count,
+            cost: vec![ManaRequirement::Generic(i64::from(cost).into())],
+            settlement: ManaPaymentSettlement::WaterbendOrDiscard(discard_count),
         }),
     ));
     Ok(())

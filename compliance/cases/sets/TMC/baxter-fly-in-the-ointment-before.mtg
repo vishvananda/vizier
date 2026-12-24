@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TMC.baxter-fly-in-the-ointment-before";
+case = "Without Baxter the same creature with a counter can be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Baxter, Fly in the Ointment"];
+covers = ["509.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { };
+  mana B = {};
+  card oracle "94551fbd-a72c-4a1f-be01-7ba1c7c03eed" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $countered { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$countered] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $countered];
+}

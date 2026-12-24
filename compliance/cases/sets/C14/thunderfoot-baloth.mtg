@@ -8,7 +8,7 @@ tags = ["set:C14", "Thunderfoot Baloth", "lieutenant", "commander", "other-creat
 covers = ["611.3", "613.4", "702.19"];
 
 state {
-  mana A = { blue: 1 };
+  card "Island" as $a_island_1 { owner = A; controller = A; zone = battlefield; }
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card "Isamaru, Hound of Konda" as $commander { owner = A; controller = A; zone = battlefield; commander = A; controlled_since = before_current_turn; }

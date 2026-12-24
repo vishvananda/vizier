@@ -5,8 +5,15 @@
   "collector_numbers": [
     "118"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.ZEN.feast-of-blood",
+    "set.ZEN.feast-of-blood-one-vampire",
+    "set.ZEN.feast-of-blood-vampire-and-bear"
+  ]
 }

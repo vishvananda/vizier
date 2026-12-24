@@ -141,7 +141,7 @@ pub(super) fn render_unblocked_gain_control(
         || trigger.controller_scope != TriggerControllerScope::Any
         || trigger.exclude_source
         || trigger.subject != TriggerSubject::Source
-        || !trigger.captures.is_empty()
+        || trigger.captures != [crate::TriggerCapture::DefendingPlayer]
         || !ability.additional_costs.is_empty()
     {
         return Err(RulesTextErrorKind::InvalidProgramShape(

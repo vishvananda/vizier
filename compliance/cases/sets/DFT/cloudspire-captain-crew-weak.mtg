@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DFT.cloudspire-captain-crew-weak";
+case = "Weakened to power 1, the Captain alone still crews a Vehicle with crew 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Cloudspire Captain"];
+covers = ["702.122a", "702.122c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "c86bac69-96d6-4b9f-87e4-2d7faecaa112" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $curse1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $curse1 targeting A;
+  A activate $ship ability printed 1 choosing { sacrifice = $card; };
+}

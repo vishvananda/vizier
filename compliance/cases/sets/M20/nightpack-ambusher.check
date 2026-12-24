@@ -1,0 +1,15 @@
+legal;
+$card.power = 4;
+$card.toughness = 4;
+$wolf.power = 4;
+$wolf.toughness = 4;
+$were.power = 5;
+$were.toughness = 4;
+$bear.power = 2;
+$foe.power = 3;
+$created_token_1.power = 3;
+$created_token_1.toughness = 3;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Wolf"];
+battlefield.objects = [$card, $wolf, $were, $bear, $foe, $created_token_1];
+$al.zone = A.hand;

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MMQ.tower-of-the-magistrate";
+case = "A blocker with protection from artifacts takes no damage from an artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Tower of the Magistrate"];
+covers = ["702.16e", "602.2b", "605.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ac08fae8-208c-4602-8d39-9bfd29b53a5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac08fae8-208c-4602-8d39-9bfd29b53a5e" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$construct] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $construct];
+  B pass priority;
+  A activate $card ability printed 2 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ALL.sworn-defender-blocking";
+case = "Sworn Defender takes power and toughness from the creature that it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Sworn Defender"];
+covers = ["602.2b", "509.1g", "613.4b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "02197d14-8d9f-4b1f-9ee0-ce8ef690843c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4ac9116f-36bc-4d71-b696-d6ee064e1d58" as $jug { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$jug] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $jug];
+  B pass priority;
+  A activate $card ability printed 1 targeting $jug;
+}

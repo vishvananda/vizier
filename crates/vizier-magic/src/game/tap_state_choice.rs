@@ -130,7 +130,8 @@ impl MagicEngine {
                     let mut effects = InstantResolutionEffects::default();
                     effects.mutations.push(start_resolving(self, stack_object));
                     if let Some(tapped) = tapped {
-                        match self.set_tapped_mutation(&TargetRef::Object(target), tapped) {
+                        let actor = self.rules_query().controller(stack_object);
+                        match self.set_tapped_mutation(&TargetRef::Object(target), tapped, actor) {
                             Ok(Some(mutation)) => effects.mutations.push(mutation),
                             Ok(None) => {}
                             Err(error) => {
@@ -232,7 +233,8 @@ impl MagicEngine {
         };
         let mut mutations = Vec::new();
         if let Some(tapped) = tapped {
-            match self.set_tapped_mutation(&TargetRef::Object(target), tapped) {
+            let actor = Some(ability.controller);
+            match self.set_tapped_mutation(&TargetRef::Object(target), tapped, actor) {
                 Ok(Some(mutation)) => mutations.push(mutation),
                 Ok(None) => {}
                 Err(error) => return faulted(error),
@@ -242,6 +244,8 @@ impl MagicEngine {
             meta,
             crate::state::RulesSource::Object(ability.source),
             BoundaryPlan {
+                lifelink: None,
+                reveal_grants: Vec::new(),
                 payment_prefix: Vec::new(),
                 before: vec![start_resolving(self, stack_object)],
                 before_zone_change_batches: Vec::new(),

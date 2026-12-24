@@ -1,0 +1,23 @@
+{
+ "key": "harness/both/unknown_ability",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/unknown_ability",
+   "kind": "harness",
+   "card": "755e2f3e-bb32-4902-af8d-d80f9899c69f",
+   "name": "Setessan Tactics",
+   "case": "set.JOU.setessan-tactics",
+   "task": "A013",
+   "kit": "K02",
+   "catalog_hash": "592c6c1af5d77b1a95e039b8fab66d980a4bd261a32b65f9a998cd79c17280d9",
+   "boundary": "both",
+   "rule": "113.3b",
+   "note": "After the spell resolves, A must be able to activate the granted fight ability of the targeted creature. The script cannot name it: 'granted ALIAS slot N' needs an effect object alias, and the spell card alias gives unknown_ability.",
+   "observed": "native: expected legal; adapter returned category 1; unknown_ability\nplayer-view: expected legal; adapter returned category 1; unknown_ability",
+   "check_sha": "71a8ffde47ef82c7",
+   "mtg_sha": "31768c7e4db640bd",
+   "state": "open"
+  }
+ ]
+}

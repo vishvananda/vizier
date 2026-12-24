@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.TMT.dark-leo-shredder-theirs";
+case = "The own attacking Ninja has deathtouch, and on the next turn an opposing attacking Ninja and a blocking own Ninja have none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Dark Leo & Shredder"];
+covers = ["702.2b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3ea6af5-48b9-45d2-9576-46cacb2db5b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "594c6b1f-ff0e-4122-8b29-852632a22a79" as $ninja { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c72e6d2-bbb0-42de-b465-438d584cbddc" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2c72e6d2-bbb0-42de-b465-438d584cbddc" as $braph { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1e79b7bf-8a2d-4585-81d0-755dce78a4ea" as $bdok { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $spare2; }
+}
+
+actions {
+  A attack [$ninja] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$g1 -> $ninja];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$braph, $bdok] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$g -> $braph, $mine -> $bdok];
+  B pass priority;
+  A pass priority;
+}

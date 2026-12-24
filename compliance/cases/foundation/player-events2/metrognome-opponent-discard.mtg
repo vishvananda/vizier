@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.player_events2.metrognome_opponent_discard";
+case = "Metrognome makes four Gnomes when an opponent spell makes its owner discard it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "player-events"];
+covers = ["603.2", "701.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "57fe5c94-ee93-45c6-bf7e-89d177d0fe70" as $gnome { owner = A; zone = hand; }
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $rot { owner = B; zone = hand; }
+  mana A = {};
+  mana B = { black: 1, colorless: 2 };
+}
+
+actions {
+  B cast $rot targeting A;
+  A choose for $rot choice 0 = [$gnome];
+  B pass priority;
+  A pass priority;
+}

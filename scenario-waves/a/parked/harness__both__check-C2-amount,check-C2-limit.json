@@ -1,0 +1,23 @@
+{
+ "key": "harness/both/check-C2-amount,check-C2-limit",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/check-C2-amount,check-C2-limit",
+   "kind": "harness",
+   "card": "58c33104-2406-4849-88f3-d629e433aca0",
+   "name": "Pious Kitsune",
+   "case": "set.CHK.pious-kitsune",
+   "task": "A108",
+   "kit": "K04",
+   "catalog_hash": "67fff2632d8ad05b5a1b0771c32bd272fc1e278e70ba112c2c6acd8e205cb2e6",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "No card of the sources is named Eight-and-a-Half-Tails, so no script can show the life for each devotion counter. The counter at the upkeep and the tap ability pass on both boundaries.",
+   "observed": "native: the case passes, and `scn check` finds: C2-limit p1:limit:for-each: no case fails when this part is taken away: limit:for-each in \"At the beginning of your upkeep, put a devotion counter on this creature. Then if a creature named Eight-and-a\"; C2-amount p1:amount:life: no case fails when this part is made larger by one: amount:life in \"At the beginning of your upkeep, put a devotion counter on this creature. Then if a creature named Eight-and-a\"",
+   "check_sha": "878ebe9e21b1350b",
+   "mtg_sha": "26d7ca3420a8ef09",
+   "state": "open"
+  }
+ ]
+}

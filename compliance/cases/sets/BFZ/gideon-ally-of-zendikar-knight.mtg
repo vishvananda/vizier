@@ -1,0 +1,18 @@
+compliance = 5;
+id = "set.BFZ.gideon-ally-of-zendikar-knight";
+case = "Gideon creates a 2/2 white Knight Ally token for no loyalty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Gideon, Ally of Zendikar"];
+covers = ["606.4", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "51eae7ff-fed9-4afe-8053-7690379449dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

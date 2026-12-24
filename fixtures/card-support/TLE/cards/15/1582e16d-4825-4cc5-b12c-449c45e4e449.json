@@ -5,8 +5,14 @@
   "collector_numbers": [
     "30"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.tap_artifact_sacrifice_draw_self_or_other",
+    "foundation.second_effect.stolen_creature"
+  ],
+  "set_cases": [
+    "set.OTC.humble-defector",
+    "set.OTC.humble-defector-other-turn"
+  ]
 }

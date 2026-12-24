@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOB.goblin-town-flunkies";
+case = "Goblin-town Flunkies amasses one Goblins on entering and attacks the same turn with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Goblin-town Flunkies"];
+covers = ["603.6a", "701.47a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "85ceb4ac-7a1c-4c7e-95a3-515a5b5d6116" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

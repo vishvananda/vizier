@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J25.favored-hoplite";
+case = "Heroic puts one counter on Favored Hoplite and prevents the damage of a later Lightning Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Favored Hoplite"];
+covers = ["603.2", "122.1a", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+  card oracle "145a15f9-89a9-4eb7-9924-e768f17e7e68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A pass priority;
+  B cast $bolt targeting $card;
+}

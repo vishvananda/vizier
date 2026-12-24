@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ECL.sapling-nursery-kind";
+case = "A land entering makes a Treefolk, and an artifact creature entering afterwards does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Sapling Nursery"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8bcbae66-1854-480e-a449-33e5389610ab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $f1;
+  A pass priority;
+  B pass priority;
+  A cast $orn hold;
+  A pass priority;
+  B pass priority;
+}

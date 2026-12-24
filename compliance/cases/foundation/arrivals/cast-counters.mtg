@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.arrivals.cast_counters";
+case = "A permanent cast from hand enters with the counters that its cast condition gives";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals", "persistence:arrivals-cast-counters"];
+covers = ["400.7d", "614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0b7e950a-89e1-4ec4-94af-5af2f1252b12" as $toy { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 2 };
+}
+
+actions {
+  A cast $toy hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

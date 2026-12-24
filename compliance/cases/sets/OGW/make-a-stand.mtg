@@ -9,6 +9,9 @@ covers = ["611.2a", "611.2c", "514.2", "613.4c", "701.8a", "702.12", "704.5g"];
 
 
 state {
+  card "Swamp" as $b_swamp_1 { owner = B; controller = B; zone = battlefield; }
+  card "Swamp" as $b_swamp_2 { owner = B; controller = B; zone = battlefield; }
+  card "Wastes" as $b_wastes_1 { owner = B; controller = B; zone = battlefield; }
   mana B = { colorless: 1, black: 2 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   player A { life = 100; }

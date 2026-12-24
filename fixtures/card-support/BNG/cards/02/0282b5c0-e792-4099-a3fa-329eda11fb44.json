@@ -5,8 +5,23 @@
   "collector_numbers": [
     "79"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.BNG.odunos-river-trawler",
+    "set.BNG.odunos-river-trawler-activate-partner",
+    "set.BNG.odunos-river-trawler-aura",
+    "set.BNG.odunos-river-trawler-aura-activate",
+    "set.BNG.odunos-river-trawler-aura-partner",
+    "set.BNG.odunos-river-trawler-creature",
+    "set.BNG.odunos-river-trawler-creature-activate",
+    "set.BNG.odunos-river-trawler-partner",
+    "set.BNG.odunos-river-trawler-theirs",
+    "set.BNG.odunos-river-trawler-theirs-activate",
+    "set.BNG.odunos-river-trawler-theirs-partner"
+  ]
 }

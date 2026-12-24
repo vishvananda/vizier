@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.players2.roll_own_die";
+case = "Brazen Dwarf damages each opponent when its controller rolls a die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "players2", "persistence:players2-roll-own-die"];
+covers = ["603.2", "706.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "256ab1e2-0c6a-41c1-ba01-021f3c90cfa2" as $dwarf { owner = A; controller = A; zone = battlefield; }
+  card oracle "927d74c4-afe0-4856-9a02-c3fca9535c2f" as $spell { owner = A; zone = hand; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; }
+  mana A = { red: 5 };
+}
+
+actions {
+  checkpoint;
+  A cast $spell targeting $lions;
+  A pass priority;
+  B pass priority;
+}

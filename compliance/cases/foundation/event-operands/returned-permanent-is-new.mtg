@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.event_operands.returned_permanent_is_new";
+case = "A creature that leaves and returns in response gets no counter from the older Juniper Order Ranger trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "event-operands", "persistence:event-operands-returned-permanent-is-new"];
+covers = ["400.7", "603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  card oracle "18ca77c9-e7d2-4afc-a72b-98772578fad7" as $ranger { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $cloudshift { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bears hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $cloudshift targeting $bears hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

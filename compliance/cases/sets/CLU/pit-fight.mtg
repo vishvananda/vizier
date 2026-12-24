@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLU.pit-fight";
+case = "Pit Fight makes your creature fight an opposing creature and then another creature of your own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Pit Fight"];
+covers = ["601.2c", "701.14a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ef4b0ced-70a1-41d8-9aed-34e75f979c5f" as $card { owner = A; zone = hand; }
+  card oracle "ef4b0ced-70a1-41d8-9aed-34e75f979c5f" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eca9cb24-4dc8-48eb-b055-5fdf7c67bd43" as $ally { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; };
+  A cast $second choosing { target_group 1 = [$ally]; target_group 2 = [$mine]; };
+}

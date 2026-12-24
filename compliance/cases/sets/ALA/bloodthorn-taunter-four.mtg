@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ALA.bloodthorn-taunter-four";
+case = "Bloodthorn Taunter cannot target a creature with power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Bloodthorn Taunter"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "b59da333-e658-447e-a8bd-8c0124d8b905" as $card { owner = A; zone = hand; }
+  card oracle "a17a86a3-9f9c-4e09-93e6-e543a70733bc" as $big { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $four { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $big;
+  A activate $card ability printed 2 targeting $four;
+}

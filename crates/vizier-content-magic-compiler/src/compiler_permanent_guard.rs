@@ -1,28 +1,6 @@
 //! Leading permanent-control guards compose selection with ordinary destruction.
-use crate::{AbilityAst, AbilitySpec, EffectCondition, EffectSpec};
+use crate::{AbilitySpec, EffectCondition, EffectSpec};
 use vizier_rules::{Capability, IntegerComparison, Operation, Program, QueryKind, ValueType};
-
-pub(super) fn guard_destroy(
-    ast: AbilityAst,
-    condition: EffectCondition,
-) -> Option<(AbilityAst, &'static str, &'static str)> {
-    let AbilityAst::SpellEffects(mut spell) = ast else {
-        return None;
-    };
-    let [effect @ EffectSpec::DestroyObject { .. }] = spell.effects.as_mut_slice() else {
-        return None;
-    };
-    *effect = EffectSpec::Conditional {
-        condition,
-        effect: Box::new(effect.clone()),
-        otherwise: None,
-    };
-    Some((
-        AbilityAst::SpellEffects(spell),
-        "spell.permanent_guard_destroy",
-        "destroy.permanent_guard",
-    ))
-}
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     if spec.kind != crate::AbilityKind::Spell {

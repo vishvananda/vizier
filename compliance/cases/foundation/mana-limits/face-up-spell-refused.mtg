@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.mana_limits.face_up_spell_refused";
+case = "Tin Street Gossip mana cannot cast the same card face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mana-limits", "persistence:mana-limits-face-up-spell-refused"];
+covers = ["106.6", "601.2h"];
+
+state {
+  card oracle "19dc29a7-8ccc-4e54-829b-86cc102b082d" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "19dc29a7-8ccc-4e54-829b-86cc102b082d" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a084bca4-fe72-443e-adf4-ab5456c7e699" as $card { owner = A; zone = hand; }
+  mana A = {};
+}
+
+actions {
+  A activate $first ability printed 2;
+  A activate $second ability printed 2;
+  checkpoint;
+  A cast $card;
+}

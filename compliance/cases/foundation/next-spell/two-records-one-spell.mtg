@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.next_spell.two_records_one_spell";
+case = "Overmaster and Xho Cai both apply to the next sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "next-spell", "persistence:next-spell-two-records-one-spell"];
+covers = ["101.2", "601.2f", "601.2i", "611.2a", "701.6a"];
+
+state {
+  mana A = { red: 2, blue: 2, white: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card oracle "acc842a4-26e8-435a-b717-c1043b581ff8" as $overmaster { owner = A; zone = hand; }
+  card oracle "0988d2cd-4e1d-47c6-b0db-0ff0335b12e6" as $xho { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divination { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $three { owner = A; zone = library; }
+}
+
+actions {
+  A cast $overmaster hold;
+  A pass priority;
+  B pass priority;
+  A cast $xho hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $divination hold;
+  A pass priority;
+  B cast $counter targeting $divination hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

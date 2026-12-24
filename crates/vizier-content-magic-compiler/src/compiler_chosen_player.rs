@@ -1,55 +1,11 @@
 use std::collections::BTreeSet;
 
+use crate::HandSizeDifference;
 use crate::compiler_clause_parts::{ClauseCursor, take_source_reference};
-use crate::{
-    AbilityAst, EffectSpec, HandSizeDifference, SourceTapCondition, TriggerControllerScope,
-};
 use vizier_rules::{
     CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind, ProposalKind,
     QueryKind, Register, ValueType,
 };
-
-pub(crate) fn upkeep_damage(
-    difference: HandSizeDifference,
-) -> (AbilityAst, &'static str, &'static str) {
-    (
-        crate::ability_spec::step_trigger_ast(
-            crate::TriggerStep::Upkeep,
-            TriggerControllerScope::ChosenPlayer,
-            SourceTapCondition::Any,
-            crate::EffectSpec::TriggerPlayerChange {
-                effect: crate::TriggerEffect::PlayerChangeByHandSize {
-                    player: crate::TriggerPlayer::ActivePlayer,
-                    proposal: ProposalKind::Damage,
-                    difference,
-                },
-            },
-        ),
-        "trigger.chosen_player_upkeep_hand_size_change",
-        "trigger.chosen_player_dynamic_hand_change",
-    )
-}
-
-pub(crate) fn choose_entries(
-    choices: Vec<crate::EntryValueKind>,
-) -> (AbilityAst, &'static str, &'static str) {
-    use crate::EntryValueKind::{BasicLandType, Opponent};
-    let (syntax, mechanic) = match choices.as_slice() {
-        [Opponent] => ("replacement.as_enters_choose_opponent", "choice.opponent"),
-        [BasicLandType] => (
-            "replacement.as_enters_choose_basic_land_type",
-            "choice.basic_land_type",
-        ),
-        _ => ("replacement.as_enters_choose_values", "choice.entry_values"),
-    };
-    (
-        crate::ability_spec::static_effect_ast(EffectSpec::EntersChooseValues {
-            choices: choices.into(),
-        }),
-        syntax,
-        mechanic,
-    )
-}
 
 pub(super) fn split_tapped_entry(clause: &str) -> Option<(&str, &str)> {
     let (lead, _) = clause.split_once(". As ")?;
@@ -170,13 +126,6 @@ mod tests {
             );
             let compiled = crate::compile_oracle_fixture(&source, &ruleset).expect(name);
             assert_eq!(compiled.abilities.len(), 2);
-            assert!(matches!(
-                compiled.abilities[0].ast,
-                crate::AbilityAst::StaticEffects { ref effects, .. }
-                    if effects == &[crate::EffectSpec::EntersChooseValues {
-                        choices: vec![crate::EntryValueKind::Opponent].into(),
-                    }]
-            ));
             assert_eq!(
                 crate::decode_static_operation(&compiled.abilities[0].program),
                 Ok(crate::StaticOperation::EntersChooseValues {
@@ -203,17 +152,7 @@ mod tests {
                     .iter()
                     .all(|operation| !matches!(operation, Operation::NativeCall { .. }))
             );
-            assert!(matches!(
-                &compiled.abilities[1].ast,
-                crate::AbilityAst::TriggeredEffects { trigger, effects, .. }
-                    if trigger.controller_scope == crate::TriggerControllerScope::ChosenPlayer
-                        && matches!(effects.as_slice(), [crate::EffectSpec::TriggerPlayerChange {
-                            effect: crate::TriggerEffect::PlayerChangeByHandSize {
-                        proposal: vizier_rules::ProposalKind::Damage,
-                        difference: crate::HandSizeDifference::HandSizeMinus(value),
-                        ..
-                    }}] if *value == minus)
-            ));
+            assert_hand_size_damage(&compiled.abilities[1].program, minus, false);
             assert_eq!(
                 compiled.abilities[1]
                     .spec
@@ -231,14 +170,64 @@ mod tests {
         let ruleset = crate::default_ruleset().expect("ruleset");
         let source = r#"{"oracle_id":"00000000-0000-0000-0000-000000000003","name":"Reverse Hand Gauge","layout":"normal","mana_cost":"{1}","type_line":"Artifact","oracle_text":"As this artifact enters, choose an opponent.\nAt the beginning of the chosen player's upkeep, this artifact deals X damage to that player, where X is 3 minus the number of cards in their hand."}"#;
         let compiled = crate::compile_oracle_fixture(source, &ruleset).expect("reverse hand gauge");
-        assert!(matches!(
-            &compiled.abilities[1].ast,
-            crate::AbilityAst::TriggeredEffects { effects, .. }
-                if matches!(effects.as_slice(), [crate::EffectSpec::TriggerPlayerChange {
-                    effect: crate::TriggerEffect::PlayerChangeByHandSize {
-                    difference: crate::HandSizeDifference::ConstantMinusHandSize(3),
-                    ..
-                }}])
-        ));
+        assert_eq!(
+            compiled.abilities[1]
+                .spec
+                .trigger
+                .as_ref()
+                .unwrap()
+                .controller_scope,
+            crate::TriggerControllerScope::ChosenPlayer
+        );
+        assert_hand_size_damage(&compiled.abilities[1].program, 3, true);
+    }
+
+    fn assert_hand_size_damage(program: &vizier_rules::Program, value: i64, reverse: bool) {
+        use vizier_rules::{ProposalKind, QueryKind};
+
+        let [player] = program.parameters.as_slice() else {
+            panic!("expected trigger player");
+        };
+        let mut hand = None;
+        let mut constant = None;
+        let mut difference = None;
+        let mut damage = false;
+        for operation in &program.operations {
+            match operation {
+                Operation::Query {
+                    out,
+                    kind: QueryKind::PlayerHandSize,
+                    inputs,
+                } => {
+                    assert_eq!(inputs, &[*player]);
+                    hand = Some(*out);
+                }
+                Operation::ConstInt { out, value: actual } => {
+                    assert_eq!(*actual, value);
+                    constant = Some(*out);
+                }
+                Operation::CheckedSubtractFloorZero { out, left, right } => {
+                    assert_eq!(
+                        (Some(*left), Some(*right)),
+                        if reverse {
+                            (constant, hand)
+                        } else {
+                            (hand, constant)
+                        }
+                    );
+                    assert!(hand.is_some() && constant.is_some());
+                    difference = Some(*out);
+                }
+                Operation::ProposeEvent {
+                    kind: ProposalKind::Damage,
+                    inputs,
+                } => {
+                    assert_eq!(inputs, &[*player, difference.expect("difference")]);
+                    damage = true;
+                }
+                _ => {}
+            }
+        }
+        assert!(damage);
     }
 }

@@ -7,74 +7,10 @@ use vizier_rules::{
     Operation, Program, ProgramKind, ProposalKind, RegionKind, Register, SelectorKind, ValueType,
 };
 
-use crate::ability_spec::spell_effects;
 use crate::{
-    AbilityAst, EffectPlayer, EffectRecipient, EffectSpec, ManaColor, ObjectSetSelector,
-    ObjectSetZoneChangeFollowup, ObjectSetZoneChangeReason, ObjectSetZoneChangeSelection,
-    PermanentType, TargetSpecPredicate, ZoneMoveDestination, ZoneMovePlacement,
+    EffectPlayer, EffectRecipient, EffectSpec, ObjectSetZoneChangeFollowup,
+    ObjectSetZoneChangeReason, ObjectSetZoneChangeSelection, PermanentType, ZoneMoveDestination,
 };
-
-pub(super) fn reveal_and_discard_nonlands() -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            vec![crate::ability_spec::one(TargetSpecPredicate::Player)],
-            vec![EffectSpec::ObjectSetZoneChange {
-                selection: ObjectSetZoneChangeSelection::Region(ObjectSetSelector {
-                    color: None,
-                    color_negated: false,
-                    region: RegionKind::Hand,
-                    region_owner: Some(EffectPlayer::Target),
-                    permanent_types: Vec::new(),
-                    controller: None,
-                    owner: None,
-                    required_subtypes: Vec::new(),
-                    excluded_subtypes: Vec::new(),
-                    excluded_keywords: Vec::new(),
-                    nontoken: false,
-                    tapped: None,
-                    tap_history: crate::ObjectSetTapHistory::Any,
-                    original_expansion: None,
-                    exclude_source: false,
-                }),
-                excluded_types: vec![PermanentType::Land],
-                destination: ZoneMoveDestination::OwnerRegion {
-                    region: RegionKind::Graveyard,
-                    placement: ZoneMovePlacement::Top,
-                },
-                reason: ObjectSetZoneChangeReason::Discard,
-                reveal: true,
-                followup: ObjectSetZoneChangeFollowup::None,
-            }],
-            None,
-        ),
-        "spell.targeted_reveal_discard_nonlands",
-        "discard.targeted_reveal_nonlands",
-    )
-}
-
-pub(crate) fn exile_creatures_draw(color: ManaColor) -> (AbilityAst, &'static str, &'static str) {
-    (
-        spell_effects(
-            Vec::new(),
-            vec![EffectSpec::ObjectSetZoneChange {
-                selection: ObjectSetZoneChangeSelection::Region(
-                    crate::compiler_object_set::creature_selector(Some(color), None),
-                ),
-                excluded_types: Vec::new(),
-                destination: ZoneMoveDestination::SharedRegion {
-                    region: RegionKind::Exile,
-                    placement: ZoneMovePlacement::Top,
-                },
-                reason: ObjectSetZoneChangeReason::Move,
-                reveal: false,
-                followup: ObjectSetZoneChangeFollowup::DrawPreviousController,
-            }],
-            None,
-        ),
-        "spell.exile_white_creatures_controller_draw",
-        "zone.exile_object_set_controller_draw",
-    )
-}
 
 pub(crate) fn is_damage_death_control_loss_move(effect: &EffectSpec) -> bool {
     matches!(

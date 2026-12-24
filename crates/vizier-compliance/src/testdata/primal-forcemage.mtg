@@ -1,0 +1,18 @@
+compliance = 3;
+id = "set.PLC.primal-forcemage";
+case = "Primal Forcemage gives the entering creature +3/+3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Primal Forcemage", "zone-change", "trigger"];
+covers = ["400.7", "603.2", "603.6a", "611.2c"];
+
+state {
+  card "Primal Forcemage" as $observer { owner = A; controller = A; zone = battlefield; }
+  card "Balduvian Bears" as $entrant { owner = A; zone = hand; }
+  card "Balduvian Bears" as $other { owner = B; controller = B; zone = battlefield; }
+  mana A = { green: 1, colorless: 1 };
+}
+actions {
+  A cast $entrant;
+}

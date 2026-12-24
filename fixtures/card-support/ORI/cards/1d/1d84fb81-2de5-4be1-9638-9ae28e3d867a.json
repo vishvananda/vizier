@@ -5,8 +5,14 @@
   "collector_numbers": [
     "232"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.damage_death_rider_lethal_amounts",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.ORI.mage-ring-responder",
+    "set.ORI.mage-ring-responder-untap"
+  ]
 }

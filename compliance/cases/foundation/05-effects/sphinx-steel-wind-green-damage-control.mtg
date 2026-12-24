@@ -7,7 +7,7 @@ defaults = isolated_action_v3;
 tags = ["protection", "damage", "green"];
 covers = ["702.16a", "702.16e"];
 state {
-  mana B = { green: 1 };
+  card "Forest" as $b_forest_1 { owner = B; controller = B; zone = battlefield; }
   card "Sphinx of the Steel Wind" as $sphinx { owner = A; zone = battlefield; controlled_since = before_current_turn; }
   card "Aven Envoy" as $other { owner = A; zone = battlefield; controlled_since = before_current_turn; }
 }

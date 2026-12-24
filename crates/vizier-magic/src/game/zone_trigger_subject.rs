@@ -18,6 +18,7 @@ pub(super) fn matches(
 ) -> bool {
     match subject {
         TriggerSubject::Any
+        | TriggerSubject::SimultaneousMatching
         | TriggerSubject::EnteredTappedPermanent
         | TriggerSubject::SourceOrMatching => true,
         TriggerSubject::Source => is_source,
@@ -51,8 +52,10 @@ pub(super) fn matches(
         | TriggerSubject::AttachedObjectCombatDamage
         | TriggerSubject::EnchantedCreatureCombatDamage
         | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
+        | TriggerSubject::ControlledCreatureCombatDamage
         | TriggerSubject::ControlledEnchantedCreatureCombatDamage
         | TriggerSubject::ControlledCreatureTokensCombatDamage
+        | TriggerSubject::MatchingDamage(_)
         | TriggerSubject::DamageRecipientSource
         | TriggerSubject::DamageRecipientController
         | TriggerSubject::SourceCombatDamage
@@ -62,6 +65,7 @@ pub(super) fn matches(
         | TriggerSubject::LoneAttacker
         | TriggerSubject::SourceWithGreaterPowerAttacker
         | TriggerSubject::SourceAttackingMostLifePlayer
+        | TriggerSubject::SourceAttackingAlone
         | TriggerSubject::SourceWithTwoOtherAttackers
         | TriggerSubject::AttacksAttachedPlayer
         | TriggerSubject::AttacksAttachedOrSourcePlayer

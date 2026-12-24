@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.replacements3.reflection_doubles_tapped_mana";
+case = "Mana Reflection doubles the mana of each permanent that its controller taps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mana", "replacement-effect", "boundary:recipient-root-order"];
+covers = ["106.12b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a3a8a044-283d-443e-bc40-c2f826d70c22" as $reflection { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $forest ability printed 1;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mana_restriction.source_ability_of_ally";
+case = "Ally mana activates an ability of a changeling source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:4", "mana", "mana-restriction"];
+covers = ["106.6", "601.2h", "602.2b", "702.73a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d9a24444-289f-473f-9985-8df275257555" as $source { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7b8f1458-c638-4907-9363-f7cc22d04605" as $subject { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { green: 2, colorless: 1 };
+}
+
+actions {
+  A activate $source ability printed 2 producing green;
+  A activate $subject ability printed 3 hold;
+}

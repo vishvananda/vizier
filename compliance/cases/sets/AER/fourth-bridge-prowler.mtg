@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AER.fourth-bridge-prowler";
+case = "Fourth Bridge Prowler may give a target creature minus one minus one, and a second one may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Fourth Bridge Prowler"];
+covers = ["603.6a", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "da18d97c-85f3-4395-9af5-bca72e33ebfc" as $p1 { owner = A; zone = hand; }
+  card oracle "da18d97c-85f3-4395-9af5-bca72e33ebfc" as $p2 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $p1;
+  A choose for $p1 choice 0 = $wurm;
+  A pass priority;
+  B pass priority;
+  A choose for $p1 choice 0 = true;
+  A cast $p2;
+  A choose for $p2 choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $p2 choice 0 = false;
+}

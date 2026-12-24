@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JOU.swarmborn-giant-no-reach";
+case = "A Swarmborn Giant that is not monstrous cannot block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JOU", "Swarmborn Giant"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9d09697f-8c5c-4bf9-811f-2f847ee374f0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$orn] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $orn];
+}

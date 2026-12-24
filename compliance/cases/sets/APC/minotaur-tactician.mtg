@@ -8,7 +8,16 @@ tags = ["set:APC", "Minotaur Tactician", "haste", "conditional", "white", "blue"
 covers = ["611.3a", "611.3b", "613.4c", "702.10a"];
 
 state {
-  mana A = { red: 1, colorless: 5, black: 4 };
+  card "Mountain" as $a_mountain_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_1 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_2 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_3 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_4 { owner = A; controller = A; zone = battlefield; }
+  card "Wastes" as $a_wastes_5 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_1 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_2 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_3 { owner = A; controller = A; zone = battlefield; }
+  card "Swamp" as $a_swamp_4 { owner = A; controller = A; zone = battlefield; }
   card "Eager Cadet" as $white_a { owner = A; controller = A; zone = battlefield; }
   card "Eager Cadet" as $extra_white_a { owner = B; controller = A; zone = battlefield; }
   card "Merfolk of the Pearl Trident" as $blue_a { owner = A; controller = A; zone = battlefield; }

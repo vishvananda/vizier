@@ -5,8 +5,16 @@
   "collector_numbers": [
     "203"
   ],
-  "import_status": "unsupported",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "import_status": "compiled",
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.untap_targets.two"
+  ],
+  "set_cases": [
+    "set.ONS.flamestick-courier",
+    "set.ONS.flamestick-courier-goblin",
+    "set.ONS.flamestick-courier-nongoblin",
+    "set.ONS.flamestick-courier-untap"
+  ]
 }

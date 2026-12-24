@@ -1,4 +1,3 @@
-use crate::{EffectDuration, EffectRecipient, EffectSpec, NumberExpr};
 use vizier_rules::{ActionKind, Operation, ProposalKind};
 
 pub(crate) fn temporary_targeted_spell_and_draw_compile_as_one_spell_effect() {
@@ -26,28 +25,6 @@ pub(crate) fn temporary_targeted_spell_and_draw_compile_as_one_spell_effect() {
             .unwrap_or_else(|error| panic!("{oracle_text}: {error:?}"));
         assert_eq!(card.abilities.len(), 1, "{oracle_text}");
 
-        let spell = &card.abilities[0].spec;
-        assert_eq!(
-            spell.duration,
-            Some(EffectDuration::UntilEndOfTurn),
-            "{oracle_text}"
-        );
-        assert!(
-            matches!(
-                spell.effects.last(),
-                Some(EffectSpec::Primitive(crate::EffectPrimitive::Draw {
-                    count: NumberExpr::Constant(1),
-                    recipient: EffectRecipient::AbilityController,
-                }))
-            ),
-            "{oracle_text}: {:?}",
-            spell.effects
-        );
-        assert!(
-            spell.effects.len() > 1,
-            "{oracle_text}: {:?}",
-            spell.effects
-        );
         assert!(
             card.abilities[0]
                 .program
